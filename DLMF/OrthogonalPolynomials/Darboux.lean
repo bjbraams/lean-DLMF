@@ -16,7 +16,7 @@ The full `O(n^(-3/2))` interior-angle remainder of Andrews, Askey and Roy,
 of Jacobi parameters, including exceptional negative integers.
 -/
 
-@[expose] public section
+public section
 
 open scoped Real
 

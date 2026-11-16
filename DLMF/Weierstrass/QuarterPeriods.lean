@@ -34,7 +34,7 @@ otherwise. Here the branch is made precise as follows.
 * For rectangular lattices the square-root forms hold with principal (positive) roots.
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair DLMF.Elliptic DLMF.JacobiElliptic DLMF.Theta
 open scoped Real

@@ -93,9 +93,11 @@ public theorem norm_compEllIntLogCoeff_le (n : ℕ) :
     push_cast
     linarith only [H, ih, hb]
 
+/-- The coefficient `((1/2)_n/n!)²` of the complete elliptic logarithmic series. -/
 private noncomputable def ellipticLogSeriesCoeff (n : ℕ) : ℂ :=
   ((ascPochhammer ℂ n).eval (1 / 2 : ℂ)) ^ 2 / (n.factorial : ℂ) ^ 2
 
+/-- A norm majorant for the complete elliptic logarithmic-series coefficient. -/
 private theorem norm_ellipticLogSeriesCoeff_le (n : ℕ) :
     ‖ellipticLogSeriesCoeff n‖ ≤ 1 := by
   dsimp only [ellipticLogSeriesCoeff]
@@ -109,12 +111,14 @@ end DLMF.EllipticIntegrals
 namespace DLMF.EllipticIntegrals
 open DLMF.JacobiElliptic DLMF.Hypergeometric
 
+/-- Absolute convergence of the weighted elliptic logarithmic coefficients. -/
 private theorem summable_norm_ellipticLogSeriesCoeff {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Summable (fun n => ‖ellipticLogSeriesCoeff n‖ * r ^ n) :=
   (summable_geometric_of_lt_one hr0 hr1).of_nonneg_of_le (fun n => by positivity) fun n => by
     exact mul_le_of_le_one_left (pow_nonneg hr0 n)
       (norm_ellipticLogSeriesCoeff_le n)
 
+/-- The logarithmically weighted elliptic coefficients are absolutely summable. -/
 private theorem summable_norm_ellipticLogSeriesCoeff_mul_logCoeff {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Summable (fun n => ‖ellipticLogSeriesCoeff n * compEllIntLogCoeff n‖ * r ^ n) := by
@@ -132,6 +136,7 @@ private theorem summable_norm_ellipticLogSeriesCoeff_mul_logCoeff {r : ℝ}
   exact (mul_le_of_le_one_left (norm_nonneg _) (norm_ellipticLogSeriesCoeff_le n)).trans
     (norm_compEllIntLogCoeff_le n)
 
+/-- The complete elliptic logarithmic series has its stated sum. -/
 private theorem ellipticLogSeries_hasSum {w : ℂ} (hw : ‖w‖ < 1) :
     HasSum (fun n => ellipticLogSeriesCoeff n * w ^ n *
         (-(1 / 2 : ℂ) * log w + compEllIntLogCoeff n))
@@ -227,6 +232,7 @@ public theorem symmetricEllipticRF_zero_hasSum_log {w : ℂ}
   rw [← H] at HS
   exact HS
 
+/-- The logarithm of the reciprocal complementary modulus has the stated principal value. -/
 private theorem log_one_div_jacobiComodulus {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) :
     log (1 / jacobiComodulus k) = -(1 / 2 : ℂ) * log (1 - k ^ 2) := by
   rw [one_div, jacobiComodulus, cpow_def_of_ne_zero (slitPlane_ne_zero hk), ← Complex.exp_neg,
@@ -259,9 +265,11 @@ end DLMF.EllipticIntegrals
 namespace DLMF.EllipticIntegrals
 open DLMF.Hypergeometric DLMF.JacobiElliptic
 
+/-- The second logarithmic-series coefficient is `(2n+1)/(n+1)` times the first coefficient. -/
 private noncomputable def ellipticSecondLogSeriesCoeff (n : ℕ) : ℂ :=
   ((2 * n + 1 : ℂ) / (n + 1)) * ellipticLogSeriesCoeff n
 
+/-- An equivalent Pochhammer formula for the second elliptic logarithmic coefficient. -/
 private theorem ellipticSecondLogSeriesCoeff_eq (n : ℕ) :
     ellipticSecondLogSeriesCoeff n =
       (ascPochhammer ℂ n).eval (1 / 2) * (ascPochhammer ℂ n).eval (3 / 2) /
@@ -282,6 +290,7 @@ private theorem ellipticSecondLogSeriesCoeff_eq (n : ℕ) :
   push_cast
   field_simp
 
+/-- A bound for the ratio of consecutive second logarithmic-series coefficients. -/
 private theorem norm_ellipticSecondLogSeriesRatio_le (n : ℕ) :
     ‖((2 * n + 1 : ℂ) / (n + 1))‖ ≤ 2 := by
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg _
@@ -290,9 +299,11 @@ private theorem norm_ellipticSecondLogSeriesRatio_le (n : ℕ) :
   rw [hr, norm_real, Real.norm_of_nonneg (by positivity)]
   exact (div_le_iff₀ (by positivity : (0 : ℝ) < n + 1)).mpr (by linarith [hn])
 
+/-- The rational correction `1/((2n+1)(2n+2))` in the second logarithmic series. -/
 private noncomputable def ellipticSecondLogCorrection (n : ℕ) : ℂ :=
   1 / ((2 * n + 1) * (2 * n + 2))
 
+/-- The rational correction in the second logarithmic series is bounded in norm. -/
 private theorem norm_ellipticSecondLogCorrection_le (n : ℕ) :
     ‖ellipticSecondLogCorrection n‖ ≤ 1 := by
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg _
@@ -303,6 +314,7 @@ private theorem norm_ellipticSecondLogCorrection_le (n : ℕ) :
   apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 * n + 1) * (2 * n + 2))).mpr
   nlinarith [hn]
 
+/-- Absolute convergence of the second elliptic logarithmic coefficients. -/
 private theorem summable_norm_ellipticSecondLogSeriesCoeff {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Summable (fun n => ‖ellipticSecondLogSeriesCoeff n‖ * r ^ n) := by
@@ -313,6 +325,7 @@ private theorem summable_norm_ellipticSecondLogSeriesCoeff {r : ℝ}
   have H := norm_ellipticSecondLogSeriesRatio_le n
   nlinarith [mul_nonneg (norm_nonneg (ellipticLogSeriesCoeff n)) (pow_nonneg hr0 n)]
 
+/-- Absolute convergence after the second elliptic coefficients are logarithmically weighted. -/
 private theorem summable_norm_ellipticSecondLogSeriesCoeff_mul_logCoeff {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Summable (fun n => ‖ellipticSecondLogSeriesCoeff n *
@@ -331,6 +344,7 @@ private theorem summable_norm_ellipticSecondLogSeriesCoeff_mul_logCoeff {r : ℝ
           exact H.trans (by linarith [h2])
        _ = _ := by rw [norm_mul]; ring
 
+/-- The second complete elliptic logarithmic series has its asserted sum. -/
 private theorem ellipticSecondLogSeries_hasSum {w : ℂ} (hw : ‖w‖ < 1) :
     HasSum (fun n => (1 / 2 : ℂ) * ellipticSecondLogSeriesCoeff n * w ^ (n + 1) *
         (-(1 / 2 : ℂ) * log w + compEllIntLogCoeff n - ellipticSecondLogCorrection n))
@@ -348,6 +362,7 @@ private theorem ellipticSecondLogSeries_hasSum {w : ℂ} (hw : ‖w‖ < 1) :
   exact (((hs.hasSum.mul_left (-(1 / 2 : ℂ) * log w)).add ht.hasSum).mul_left
     (w / 2)).congr_fun fun n => by rw [pow_succ]; ring
 
+/-- The normalized difference of `R_F` and `R_D` has the stated logarithmic series. -/
 private theorem symmetricEllipticRF_sub_RD_hasSum_log {w : ℂ}
     (hw : w ∈ slitPlane) (hwn : ‖w‖ < 1) :
     HasSum (fun n => (1 / 2 : ℂ) * ellipticSecondLogSeriesCoeff n * w ^ (n + 1) *

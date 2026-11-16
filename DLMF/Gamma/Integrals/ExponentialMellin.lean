@@ -19,7 +19,7 @@ on vertical lines and the identity theorem extend it to the right half-plane. Th
 exponential kernel used in the Mellin-transform methods of DLMF §2.5.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter MeasureTheory Set
 open scoped Real Topology

@@ -14,7 +14,7 @@ Temme, *Special Functions* (1996), §§1.1 and 1.3, (1.1)–(1.3), (1.24).
 Analytic logarithms are normalized at zero on the full disk of convergence.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Polynomial
 open scoped Nat Real
 namespace DLMF.BernoulliEuler.ComplexOrder

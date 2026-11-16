@@ -38,7 +38,7 @@ of the Mathieu coefficient recurrence 28.14.4, and an abstract cross-product the
   at most `R^{|n|} |n|!` their Casoratian with `c` vanishes, so `S_n = L c_n`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real Nat
@@ -90,6 +90,7 @@ theorem differentiable_besselJExp_order {h : ℂ} (hh : h ≠ 0) (z : ℂ) :
     ((DLMF.Bessel.differentiable_regularized0F1_param _).comp (differentiable_id.add_const 1))
 
 /-- The numerator `J_μ cos μπ - J_{-μ}` of the continued `Y_μ`. -/
+@[expose]
 def besselYExpNumerator (μ h z : ℂ) : ℂ :=
   besselJExp μ h z * Complex.cos (μ * π) - besselJExp (-μ) h z
 
@@ -464,6 +465,7 @@ private lemma factorial_add_le_two_pow_mul (a b : ℕ) : ((a + b) ! : ℝ) ≤ 2
   exact_mod_cast this
 
 /-- The terms `(-1)^ℓ c_ℓ J_{ℓ+α} 𝒞_{β+ℓ}` of the cross-product series. -/
+@[expose]
 def crossTerm (c Jx Cy : ℤ → ℂ) (α β ℓ : ℤ) : ℂ :=
   (-1 : ℂ) ^ ℓ * c ℓ * Jx (ℓ + α) * Cy (β + ℓ)
 

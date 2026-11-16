@@ -45,7 +45,7 @@ The transforms, integrals and sums of §§6.14–6.15 use the results of
 the Gamma area.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -53,16 +53,19 @@ open DLMF.Core
 namespace DLMF.Confluent
 
 /-- The unique real zero of Ei. -/
-@[dlmf 6.13.E1]
+@[expose,
+  dlmf 6.13.E1]
 def Real.expIntEiZero  : ℝ :=
   Classical.epsilon (fun x : ℝ => x ≠ 0 ∧ Real.expIntegralEi x=0)
 
 /-- Positive Ci zeros, indexed from zero. -/
+@[expose]
 def Real.cosIntZero (k : ℕ) : ℝ :=
   Classical.epsilon (fun x : ℝ => 0 < x ∧ Real.cosIntegral x=0 ∧
       ({y : ℝ | 0 < y ∧ y < x ∧ Real.cosIntegral y=0} : Set ℝ).ncard=k)
 
 /-- Positive si zeros, indexed from zero. -/
+@[expose]
 def Real.sinIntTailZero (k : ℕ) : ℝ :=
   Classical.epsilon (fun x : ℝ => 0 < x ∧ Real.sinIntegral x-π/2=0 ∧
       ({y : ℝ | 0 < y ∧ y < x ∧ Real.sinIntegral y-π/2=0} : Set ℝ).ncard=k)
@@ -265,6 +268,7 @@ theorem ExpIntegralZeros.ci_mono (m : ℕ) :
   exact div_pos hc hx0
 
 /-- The separating points for the zeros of `Ci`. -/
+@[expose]
 noncomputable def ExpIntegralZeros.cosIntSeparator (n : ℕ) : ℝ := if n = 0 then 0 else
     (n - 1 / 2) * π
 
@@ -784,17 +788,20 @@ theorem trigIntegral_hasSum_4  :
     push_cast; ring
 
 /-- Acton auxiliary integral. -/
-@[dlmf 6.18.E1]
+@[expose,
+  dlmf 6.18.E1]
 def expIntActonA (n : ℕ) (z : ℂ) : ℂ :=
   ∫ t : ℝ in Ioi 0, (t : ℂ)^1*exp (-z*t)/((t : ℂ)^2+1) * ((t : ℂ)^2/(1+(t : ℂ)^2))^n
 
 /-- Acton auxiliary integral. -/
-@[dlmf 6.18.E1]
+@[expose,
+  dlmf 6.18.E1]
 def expIntActonB (n : ℕ) (z : ℂ) : ℂ :=
   ∫ t : ℝ in Ioi 0, (t : ℂ)^0*exp (-z*t)/((t : ℂ)^2+1) * ((t : ℂ)^2/(1+(t : ℂ)^2))^n
 
 /-- Acton auxiliary integral. -/
-@[dlmf 6.18.E1]
+@[expose,
+  dlmf 6.18.E1]
 def expIntActonC (n : ℕ) (z : ℂ) : ℂ :=
   ∫ t : ℝ in Ioi 0, (t : ℂ)^0*exp (-z*t)/1 * ((t : ℂ)^2/(1+(t : ℂ)^2))^n
 

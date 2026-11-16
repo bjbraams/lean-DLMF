@@ -15,13 +15,14 @@ conditional ordered convergence. Duverney, *An Introduction to Hypergeometric Fu
 Chapter 2, equations (2.81) and (2.86).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Zeta.Real
 
 /-- The real alternating Hurwitz zeta is the real part of the principal Lerch
 continuation at `z = -1`. Its ordered alternating series converges for `s,a > 0`.
 Duverney (2.81), synopsis DU-2.20. -/
+@[expose]
 def alternatingHurwitzZeta (s a : ℝ) : ℝ :=
   (lerchPhi (-1) s a).re
 
@@ -31,6 +32,7 @@ theorem alternatingHurwitzZeta_def (s a : ℝ) :
 
 /-- Dirichlet beta as a scaled real Lerch value. This agrees with the ordered
 alternating odd-denominator series for `s > 0`. Duverney (2.86), synopsis DU-2.21. -/
+@[expose]
 def dirichletBeta (s : ℝ) : ℝ :=
   (2 : ℝ) ^ (-s) * alternatingHurwitzZeta s (1 / 2)
 

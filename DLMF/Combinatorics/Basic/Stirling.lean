@@ -42,7 +42,7 @@ The explicit forms, the falling-factorial expansions and the generating function
 the other modules of `DLMF.Combinatorics.Stirling`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,7 +53,8 @@ namespace DLMF.Combinatorics
 /-- DLMF §26.8(i): the (signed) Stirling number of the first kind
 `s(n, k) = (-1)^{n-k} · #{permutations of {1,…,n} with exactly k cycles}`, written with
 Mathlib's unsigned `Nat.stirlingFirst`. It is `0` for `k > n`. -/
-@[dlmf 26.8.i]
+@[expose,
+  dlmf 26.8.i]
 def signedStirlingFirst (n k : ℕ) : ℤ := (-1) ^ (n - k) * (Nat.stirlingFirst n k : ℤ)
 
 /-- Identity under the stated parameter and domain assumptions: `signedStirlingFirst 0 0 = 1`. -/

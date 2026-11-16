@@ -6,18 +6,22 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
 
 /-!
 # Products on compatible asymptotic scales
 
 Olver, *Asymptotics and Special Functions*, Chapter 1, §10, pp. 24–26,
 synopsis O-1.16. Multiplication is asserted only when the scale has the displayed
-multiplicative compatibility; it is not an arbitrary-scale rule.
+multiplicative compatibility; it is not an arbitrary-scale rule. Compatibility reduces the
+scale to powers of its first term, so the proof reuses the formal power-series product
+theorem `HasAsymptoticPowerSeries.mul` and Mathlib's antidiagonal coefficient formula.
 -/
 
 @[expose] public section
 
 open Filter Finset
+open scoped Topology
 
 namespace Asymptotics
 
@@ -30,6 +34,22 @@ theorem HasAsymptoticExpansion.mul_of_compatible_scale {α K : Type*} [NormedFie
     (hf : HasAsymptoticExpansion l φ a f) (hg : HasAsymptoticExpansion l φ b g) :
     HasAsymptoticExpansion l φ
       (fun n => ∑ j ∈ range (n + 1), a j * b (n - j)) (fun x => f x * g x) := by
-  sorry
+  have hpow (n : ℕ) : φ n =ᶠ[l] (fun x => φ 1 x ^ n) := by
+    induction n with
+    | zero => simpa only [pow_zero] using hzero
+    | succ n ih =>
+      filter_upwards [hmul n 1, ih] with x hx hxn
+      rw [← hx, hxn, pow_succ]
+  have hw : Tendsto (φ 1) l (𝓝 0) :=
+    (isLittleO_one_iff K).mp ((hφ 0).congr' EventuallyEq.rfl hzero)
+  have hf' : HasAsymptoticPowerSeries l (φ 1) (PowerSeries.mk a) f := by
+    simpa only [HasAsymptoticPowerSeries, PowerSeries.coeff_mk] using hf.congr_scale hpow
+  have hg' : HasAsymptoticPowerSeries l (φ 1) (PowerSeries.mk b) g := by
+    simpa only [HasAsymptoticPowerSeries, PowerSeries.coeff_mk] using hg.congr_scale hpow
+  have h := (hf'.mul hw hg').congr_scale (fun n => (hpow n).symm)
+  apply h.congr_coeff
+  funext n
+  simp only [PowerSeries.coeff_mul, PowerSeries.coeff_mk]
+  exact Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => a i * b j) n
 
 end Asymptotics

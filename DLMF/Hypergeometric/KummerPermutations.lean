@@ -20,7 +20,7 @@ Source: Kristensson, *Second Order Differential Equations*, Chapter 5,
 Theorem 5.2, pp. 73–76; DLMF §15.10(ii).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real
@@ -29,6 +29,7 @@ namespace DLMF.Hypergeometric.KummerPermutations
 
 /-- The exponent pairs at `0,1,infinity`, indexed in that order.
 Kristensson, Chapter 5, Theorem 5.2, pp. 73–76. -/
+@[expose]
 def exponents (a b c : ℂ) : Fin 3 → ℂ × ℂ := ![(0, 1 - c), (0, c - a - b), (a, b)]
 
 /-- The defining three exponent pairs. -/
@@ -38,6 +39,7 @@ theorem exponents_def (a b c : ℂ) :
 /-- The unique one of the six standard Möbius maps taking the marked points
 `σ 0,σ 1,σ 2` to `0,1,infinity`, respectively. The index `2` denotes infinity.
 Kristensson, Chapter 5, Theorem 5.2, pp. 73–76. -/
+@[expose]
 def coordinate (σ : Equiv.Perm (Fin 3)) (z : ℂ) : ℂ :=
   if σ 0 = 0 then if σ 1 = 1 then z else z / (z - 1)
   else if σ 0 = 1 then if σ 1 = 0 then 1 - z else (z - 1) / z
@@ -54,6 +56,7 @@ theorem coordinate_def (σ : Equiv.Perm (Fin 3)) (z : ℂ) : coordinate σ z =
   simp [coordinate]
 
 /-- Select one exponent from a pair; false selects the first, true the second. -/
+@[expose]
 def selectedExponent (p : ℂ × ℂ) (second : Bool) : ℂ := if second then p.2 else p.1
 
 /-- The defining binary exponent choice. -/
@@ -62,6 +65,7 @@ theorem selectedExponent_def (p : ℂ × ℂ) (second : Bool) :
 
 /-- The transformed upper and lower parameters `(A,B,C)` in the finite algorithm.
 Kristensson, Chapter 5, Theorem 5.2, pp. 73–76. -/
+@[expose]
 def parameters (a b c : ℂ) (σ : Equiv.Perm (Fin 3)) (first second : Bool) : ℂ × ℂ × ℂ :=
   let p := exponents a b c
   let r := selectedExponent (p (σ 0)) first
@@ -81,6 +85,7 @@ theorem parameters_def (a b c : ℂ) (σ : Equiv.Perm (Fin 3)) (first second : B
 /-- The explicit gauge multiplying the transformed Gauss function. Principal
 powers are used only on the stated common branch domain in the ODE theorem.
 Kristensson, Chapter 5, Theorem 5.2, pp. 73–76. -/
+@[expose]
 def gauge (a b c : ℂ) (σ : Equiv.Perm (Fin 3)) (first second : Bool) (z : ℂ) : ℂ :=
   coordinate σ z ^ selectedExponent (exponents a b c (σ 0)) first *
     (1 - coordinate σ z) ^ selectedExponent (exponents a b c (σ 1)) second
@@ -94,6 +99,7 @@ theorem gauge_def (a b c : ℂ) (σ : Equiv.Perm (Fin 3)) (first second : Bool) 
 /-- The continued regularized expression belonging to one of the twenty-four
 indices. At admissible `C`, multiplication by `Gamma(C)` recovers the book's
 ordinary normalization. Kristensson, Chapter 5, Theorem 5.2, pp. 73–76. -/
+@[expose]
 def solution (a b c : ℂ) (σ : Equiv.Perm (Fin 3)) (first second : Bool) (z : ℂ) : ℂ :=
   let p := parameters a b c σ first second
   gauge a b c σ first second z * regularizedGaussHypergeometric p.1 p.2.1 p.2.2 (coordinate σ z)

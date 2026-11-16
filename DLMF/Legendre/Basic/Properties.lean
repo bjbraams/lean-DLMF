@@ -35,7 +35,7 @@ in `DLMF.Legendre.FirstKindProperties`, the value `Q₀` in `DLMF.Legendre.Secon
 Wronskians in `DLMF.Legendre.Associated`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set DLMF.Hypergeometric
 open scoped Topology Real

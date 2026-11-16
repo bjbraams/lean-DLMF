@@ -15,7 +15,7 @@ Lemma 12.1.1 (synopsis AAR-12.1.1). Integer exponents avoid a square-root
 branch and retain the value at zero base.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.QSeries
 
 /-- The bilateral numerator for the first Rogers–Ramanujan identity.

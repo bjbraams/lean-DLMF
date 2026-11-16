@@ -45,7 +45,7 @@ Their real-variable forms are Mathlib's `bernoulliFun n : ℝ → ℝ` and the p
   `periodizedBernoulli`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -58,12 +58,14 @@ namespace DLMF.BernoulliEuler
 
 /-- The Bernoulli polynomial `Bₙ(x)` of DLMF §24.2(i) at a complex argument `x`: the complex
 evaluation of Mathlib's `Polynomial.bernoulli n` (DLMF 24.2.3, 24.2.5). -/
-@[dlmf 24.2.i]
+@[expose,
+  dlmf 24.2.i]
 def bernoulliPolyB (n : ℕ) (x : ℂ) : ℂ := aeval x (Polynomial.bernoulli n)
 
 /-- The Euler polynomial `Eₙ(x)` of DLMF §24.2(ii) at a complex argument `x`: the complex
 evaluation of the project's `Polynomial.euler n` (DLMF 24.2.8). -/
-@[dlmf 24.2.ii]
+@[expose,
+  dlmf 24.2.ii]
 def eulerPolyE (n : ℕ) (x : ℂ) : ℂ := aeval x (Polynomial.euler n)
 
 /-- Complex evaluation of a rational polynomial at a real point is the real evaluation. -/

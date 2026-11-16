@@ -39,7 +39,7 @@ and are not treated here; Mathlib has them as
 `Real.geom_mean_le_arith_mean_weighted` and `Real.rpow_arith_mean_le_arith_mean_rpow`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Topology Real
 

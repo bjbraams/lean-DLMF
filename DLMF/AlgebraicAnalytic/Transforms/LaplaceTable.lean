@@ -38,7 +38,7 @@ the complex Gamma integral `integral_cpow_mul_cexp_neg_mul_Ioi`; the logarithmic
 `DLMFMathlib.Analysis.Integral.Frullani`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology
 open scoped Nat

@@ -34,7 +34,7 @@ The domination argument adapts `hasSum_deriv_regularizedGaussHypergeometricFun_c
 `DLMF.Hypergeometric.ConnectionFormulas`, using the entire confluent majorant.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set FormalMultilinearSeries DLMF.Hypergeometric
 open scoped Real Nat Topology ENNReal

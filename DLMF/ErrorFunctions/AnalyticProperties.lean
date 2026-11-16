@@ -32,7 +32,7 @@ derivatives, entireness, power series and real restrictions are in
   `tendsto_erfc_zero_of_re`: Laplace form, bounds and limits of `erf` and `erfc`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core

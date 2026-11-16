@@ -28,7 +28,7 @@ to three sums of squares of spherical Bessel functions, each of which does teles
   functions weighted by geometrically growing coefficients.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set
 open scoped Real Topology Nat
 

@@ -32,7 +32,7 @@ are in `DLMF.Hypergeometric.Basic.ParameterAnalyticity`.
 * G. E. Andrews, R. Askey, R. Roy, *Special Functions*, §2.5 and §3.7.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 

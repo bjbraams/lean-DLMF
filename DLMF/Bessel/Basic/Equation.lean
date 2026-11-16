@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Bessel.Basic.RegularizedSeries
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -36,7 +36,7 @@ All functions use the principal branch of `(z/2)^ν`, so the statements hold on 
 Integer orders of `Y_ν` and `K_ν` are treated in `DLMF.Bessel.Basic.SecondKind`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real Nat Topology

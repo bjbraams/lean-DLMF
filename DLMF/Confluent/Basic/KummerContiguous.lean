@@ -34,7 +34,7 @@ for Tricomi's `U` and the iterated-derivative formulas are in
 `DLMF.Confluent.Recurrence.Contiguous`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter FormalMultilinearSeries
 open scoped Real Topology ComplexConjugate

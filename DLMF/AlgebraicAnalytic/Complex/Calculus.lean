@@ -93,7 +93,7 @@ absolutely continuous Jordan index APIs; the contour hypotheses provide the requ
 continuity and injectivity without further regularity assumptions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Metric MeasureTheory
 open scoped Topology OnePoint ComplexConjugate

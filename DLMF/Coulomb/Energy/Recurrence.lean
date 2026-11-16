@@ -28,7 +28,7 @@ The statements were also checked numerically (mpmath, 30 digits) for `ε ∈ {0.
 both signs of `r`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Asymptotics
 open scoped Real Nat Topology

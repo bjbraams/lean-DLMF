@@ -15,7 +15,7 @@ The remaining identities in Andrews, Askey and Roy, *Special Functions*, §11.7.
 The congruences modulo five and seven and the five-dissection are already present.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.NumberTheory
 

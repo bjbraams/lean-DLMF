@@ -58,7 +58,7 @@ Euler–Maclaurin representations 25.2.8–25.2.10 and the Hadamard product 25.2
 zeros of §25.10 in `DLMF.Zeta.Zeros`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology MeasureTheory Set Finset
 open scoped Real Nat
@@ -231,9 +231,11 @@ theorem hasSum_deriv_riemannZeta {s : ℂ} (hs : 1 < s.re) :
   exact this.congr_fun fun n => by ring
 
 /-- `g_σ(x) = (ln x)ⁿ x^{-σ}`. -/
+@[expose]
 noncomputable def logPowMulRpowNeg (n : ℕ) (σ x : ℝ) : ℝ := Real.log x ^ n * x ^ (-σ)
 
 /-- `c_k(σ) = g_σ(k+1) - ∫_{k+1}^{k+2} g_σ`. -/
+@[expose]
 noncomputable def stieltjesIncrement (n : ℕ) (σ : ℝ) (k : ℕ) : ℝ :=
   logPowMulRpowNeg n σ (k + 1) - ∫ x in ((k : ℝ) + 1)..((k : ℝ) + 2), logPowMulRpowNeg n σ x
 
@@ -460,6 +462,7 @@ private lemma hasSum_stieltjesIncrement (n : ℕ) {σ : ℝ} (hσ1 : 1 < σ) (h�
   exact h1.sub h2
 
 /-- The regular part `ζ(s) - 1/(s-1)` of `ζ` at `s = 1`, extended by `γ` at `s = 1`. -/
+@[expose]
 noncomputable def riemannZetaRegular : ℂ → ℂ :=
   Function.update (fun s : ℂ => riemannZeta s - 1 / (s - 1)) 1 (Real.eulerMascheroniConstant : ℂ)
 

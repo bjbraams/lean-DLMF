@@ -25,7 +25,7 @@ the Poisson kernel of the disk and `Matrix.specialUnitaryGroup`, but not these r
 
 * `poissonKernelBall`: the Poisson kernel of the unit ball in `ℝⁿ` (AAR §9.9), before
   division by the sphere area.
-* `SU2`: the special unitary group `SU(2)`.
+* `specialUnitaryGroupTwo`: the special unitary group `SU(2)`.
 * `compactSO3EquivMatrix`: the TauCeti Clifford-form special orthogonal group in matrix
   coordinates.
 
@@ -53,7 +53,7 @@ the constant term is fixed by integrating against `sin^{2λ-1} ψ`, using the pr
 DLMF 18.17.5 and the vanishing of the integrals of `C_j^{λ-1/2}(cos ψ)`, `j ≥ 1`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Matrix MeasureTheory intervalIntegral Metric Set Filter InnerProductSpace
 open scoped Real Topology
@@ -92,15 +92,16 @@ theorem funk_hecke {k : ℕ} {f : ℝ → ℂ}
   exact zonal_funk_hecke hf S hS x
 
 /-- The coefficient in Gegenbauer's addition theorem (AAR (9.8.5')). -/
-private noncomputable def gegAdd_coef (lam : ℝ) (n j : ℕ) : ℂ :=
+private noncomputable def GegenbauerAddition.coefficient (lam : ℝ) (n j : ℕ) : ℂ :=
   Gamma (2 * lam - 1) * 4 ^ j * (n - j).factorial *
     Gamma (j + (lam : ℂ)) ^ 2 * (2 * j + 2 * (lam : ℂ) - 1) /
       (Gamma (lam : ℂ) ^ 2 * Gamma (j + n + 2 * (lam : ℂ)))
 
 /-- Raising the degree and the order together scales the coefficient by `2λ/(2λ-1)`. -/
-private lemma gegAdd_coef_succ {lam : ℝ} (hlam : 1 / 2 < lam) (n i : ℕ) :
-    gegAdd_coef lam (n + 1) (i + 1) * (2 * lam - 1) = 2 * lam * gegAdd_coef (lam + 1) n i := by
-  simp only [gegAdd_coef]
+private lemma GegenbauerAddition.coefficient_succ {lam : ℝ} (hlam : 1 / 2 < lam) (n i : ℕ) :
+    GegenbauerAddition.coefficient lam (n + 1) (i + 1) * (2 * lam - 1) = 2 * lam *
+      GegenbauerAddition.coefficient (lam + 1) n i := by
+  simp only [GegenbauerAddition.coefficient]
   have h1 : Gamma (2 * ((lam + 1 : ℝ) : ℂ) - 1) = 2 * lam * (2 * lam - 1) *
       Gamma (2 * lam - 1) := by
     rw [show 2 * ((lam + 1 : ℝ) : ℂ) - 1 = (2 * lam - 1 + 1) + 1 by push_cast; ring,
@@ -127,7 +128,7 @@ private lemma gegAdd_coef_succ {lam : ℝ} (hlam : 1 / 2 < lam) (n i : ℕ) :
   ring
 
 /-- `Γ(k + 2λ) = (2λ)_k Γ(2λ)`. -/
-private lemma gegAdd_Gamma_pochhammer {lam : ℝ} (hlam : 0 < lam) (k : ℕ) :
+private lemma GegenbauerAddition.Gamma_pochhammer {lam : ℝ} (hlam : 0 < lam) (k : ℕ) :
     Gamma ((k : ℂ) + 2 * lam) = DLMF.Hypergeometric.pochhammer (2 * lam) k * Gamma (2 * lam) := by
   induction k with
   | zero => simp [DLMF.Hypergeometric.pochhammer_zero]
@@ -141,11 +142,12 @@ private lemma gegAdd_Gamma_pochhammer {lam : ℝ} (hlam : 0 < lam) (k : ℕ) :
     ring
 
 /-- The constant coefficient is the reciprocal of `C_n^λ(1)`. -/
-private lemma gegAdd_coef_zero {lam : ℝ} (hlam : 1 / 2 < lam) (n : ℕ) :
-    gegAdd_coef lam n 0 * ultrasphericalPolynomial lam n 1 = 1 := by
+private lemma GegenbauerAddition.coefficient_zero {lam : ℝ} (hlam : 1 / 2 < lam) (n : ℕ) :
+    GegenbauerAddition.coefficient lam n 0 * ultrasphericalPolynomial lam n 1 = 1 := by
   have hlre : -1 / 2 < (lam : ℂ).re := by simp; linarith
-  simp only [gegAdd_coef, Nat.cast_zero, zero_add, pow_zero, mul_one, Nat.sub_zero, mul_zero]
-  rw [ultrasphericalPolynomial_at_one, gegAdd_Gamma_pochhammer (by linarith),
+  simp only [GegenbauerAddition.coefficient, Nat.cast_zero, zero_add, pow_zero, mul_one,
+    Nat.sub_zero, mul_zero]
+  rw [ultrasphericalPolynomial_at_one, GegenbauerAddition.Gamma_pochhammer (by linarith),
     show (2 * (lam : ℂ)) = (2 * lam - 1) + 1 by ring, Complex.Gamma_add_one _ (by
       intro h; have := congrArg Complex.re h; simp at this; linarith)]
   rw [show (2 * (lam : ℂ) - 1) + 1 = 2 * lam by ring]
@@ -159,12 +161,13 @@ private lemma gegAdd_coef_zero {lam : ℝ} (hlam : 1 / 2 < lam) (n : ℕ) :
   field_simp
 
 /-- Gegenbauer polynomials are continuous. -/
-private lemma gegAdd_continuous (lam : ℂ) (n : ℕ) : Continuous (ultrasphericalPolynomial lam n) :=
+private lemma GegenbauerAddition.continuous_ultrasphericalPolynomial (lam : ℂ) (n : ℕ) : Continuous
+    (ultrasphericalPolynomial lam n) :=
   continuousOn_univ.1 (analyticOnNhd_ultrasphericalPolynomial lam n).continuousOn
 
 /-- For `λ > 1/2`, the Gegenbauer polynomials `C_{j+1}^{λ-1/2}(cos s)` integrate to zero against
 `sin^{2λ-1} s` on `[0, π]`. -/
-private lemma gegAdd_integral_vanish {lam : ℝ} (hlam : 1 / 2 < lam) (j : ℕ) :
+private lemma GegenbauerAddition.integral_vanish {lam : ℝ} (hlam : 1 / 2 < lam) (j : ℕ) :
     ∫ s : ℝ in (0 : ℝ)..π, ultrasphericalPolynomial ((lam : ℂ) - 1 / 2) (j + 1) (Real.cos s) *
       ((Real.sin s ^ (2 * lam - 1) : ℝ) : ℂ) = 0 := by
   set μ : ℂ := (lam : ℂ) - 1 / 2 with hμ
@@ -213,7 +216,7 @@ private lemma gegAdd_integral_vanish {lam : ℝ} (hlam : 1 / 2 < lam) (j : ℕ) 
     Complex.continuous_ofReal.comp ((Real.continuous_rpow_const (by linarith)).comp
       Real.continuous_sin)
   have hCc : ∀ (ν : ℂ) (k : ℕ), Continuous fun s : ℝ => ultrasphericalPolynomial ν k (Real.cos s) :=
-    fun ν k => (gegAdd_continuous ν k).comp
+    fun ν k => (GegenbauerAddition.continuous_ultrasphericalPolynomial ν k).comp
       (Complex.continuous_ofReal.comp Real.continuous_cos)
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le Real.pi_pos.le
     ((Complex.continuous_ofReal.comp ((Real.continuous_rpow_const (by positivity)).comp
@@ -225,19 +228,20 @@ private lemma gegAdd_integral_vanish {lam : ℝ} (hlam : 1 / 2 < lam) (j : ℕ) 
   exact (mul_eq_zero.1 hFTC).resolve_left hκ0
 
 /-- The coefficient of `C_j^{λ-1/2}(cos ψ)` in Gegenbauer's addition theorem. -/
-private noncomputable def gegAdd_term (lam : ℝ) (n j : ℕ) (θ φ : ℝ) : ℂ :=
-  gegAdd_coef lam n j * (Real.sin θ : ℂ) ^ j *
+private noncomputable def GegenbauerAddition.term (lam : ℝ) (n j : ℕ) (θ φ : ℝ) : ℂ :=
+  GegenbauerAddition.coefficient lam n j * (Real.sin θ : ℂ) ^ j *
       ultrasphericalPolynomial (j + (lam : ℂ)) (n - j) (Real.cos θ) *
     (Real.sin φ : ℂ) ^ j * ultrasphericalPolynomial (j + (lam : ℂ)) (n - j) (Real.cos φ)
 
 /-- For `λ > 1/2`, the Gegenbauer addition-theorem terms satisfy `T_λ(n+1, i+1) (2λ - 1) = 2λ sin θ
 sin φ T_{λ+1}(n, i)`. -/
-private lemma gegAdd_term_succ {lam : ℝ} (hlam : 1 / 2 < lam) (n i : ℕ) (θ φ : ℝ) :
-    gegAdd_term lam (n + 1) (i + 1) θ φ * (2 * lam - 1) =
-      2 * lam * ((Real.sin θ * Real.sin φ : ℝ) : ℂ) * gegAdd_term (lam + 1) n i θ φ := by
-  have hc := gegAdd_coef_succ hlam n i
+private lemma GegenbauerAddition.term_succ {lam : ℝ} (hlam : 1 / 2 < lam) (n i : ℕ) (θ φ : ℝ) :
+    GegenbauerAddition.term lam (n + 1) (i + 1) θ φ * (2 * lam - 1) =
+      2 * lam * ((Real.sin θ * Real.sin φ : ℝ) : ℂ) * GegenbauerAddition.term (lam + 1) n i θ φ :=
+        by
+  have hc := GegenbauerAddition.coefficient_succ hlam n i
   have hp : ((i + 1 : ℕ) : ℂ) + lam = (i : ℂ) + ((lam + 1 : ℝ) : ℂ) := by push_cast; ring
-  simp only [gegAdd_term]
+  simp only [GegenbauerAddition.term]
   rw [hp, show n + 1 - (i + 1) = n - i by omega, Complex.ofReal_mul, pow_succ, pow_succ]
   linear_combination (Real.sin θ : ℂ) ^ i * (Real.sin θ : ℂ) *
     ultrasphericalPolynomial ((i : ℂ) + ((lam + 1 : ℝ) : ℂ)) (n - i) (Real.cos θ) *
@@ -246,7 +250,7 @@ private lemma gegAdd_term_succ {lam : ℝ} (hlam : 1 / 2 < lam) (n i : ℕ) (θ 
         (Real.cos φ) * hc
 
 /-- The constant `∫₀^π sin^{2λ-1} s ds = √π Γ(λ)/Γ(λ+1/2)` is nonzero for `λ > 0`. -/
-private lemma gegAdd_weight_ne_zero {lam : ℝ} (hlam0 : 0 < lam) :
+private lemma GegenbauerAddition.weight_ne_zero {lam : ℝ} (hlam0 : 0 < lam) :
     ((Real.sqrt π * Real.Gamma lam / Real.Gamma (lam + 1 / 2) : ℝ) : ℂ) ≠ 0 := by
   have hG1 : 0 < Real.Gamma (lam + 1 / 2) := Real.Gamma_pos_of_pos (by linarith)
   have hG2 : 0 < Real.Gamma lam := Real.Gamma_pos_of_pos hlam0
@@ -256,7 +260,8 @@ private lemma gegAdd_weight_ne_zero {lam : ℝ} (hlam0 : 0 < lam) :
 /-- Product formula in integrated form: for `λ > 1/2`,
 `∫₀^π C^λ_m(cos θ cos φ + sin θ sin φ cos s) sin^{2λ-1} s ds =
 √π Γ(λ)/Γ(λ+1/2) · C^λ_m(cos θ) C^λ_m(cos φ) / C^λ_m(1)` (from DLMF 18.17.5). -/
-private lemma gegAdd_integral_L {lam : ℝ} (hlam : 1 / 2 < lam) (m : ℕ) (θ φ : ℝ) :
+private lemma GegenbauerAddition.integral_ultrasphericalPolynomial {lam : ℝ} (hlam : 1 / 2 < lam) (m
+    : ℕ) (θ φ : ℝ) :
     ∫ s : ℝ in (0 : ℝ)..π,
       ultrasphericalPolynomial lam m
           ((Real.cos θ * Real.cos φ + Real.sin θ * Real.sin φ * Real.cos s : ℝ)) *
@@ -295,22 +300,23 @@ private lemma gegAdd_integral_L {lam : ℝ} (hlam : 1 / 2 < lam) (m : ℕ) (θ �
     push_cast
     ring
   rw [hGG, hint] at hPF
-  have hm0 : mC ≠ 0 := gegAdd_weight_ne_zero hlam0
+  have hm0 : mC ≠ 0 := GegenbauerAddition.weight_ne_zero hlam0
   rw [eq_div_iff h1]
   field_simp at hPF
   linear_combination -hPF
 
 /-- Gegenbauer's addition theorem with `cos ψ` replaced by an arbitrary real `t`. -/
-private lemma gegAdd_main (n : ℕ) : ∀ lam : ℝ, 1 / 2 < lam → ∀ θ φ t : ℝ,
+private lemma GegenbauerAddition.ultrasphericalPolynomial_addition (n : ℕ) : ∀ lam : ℝ, 1 / 2 < lam
+    → ∀ θ φ t : ℝ,
     ultrasphericalPolynomial lam n ((Real.cos θ * Real.cos φ + Real.sin θ * Real.sin φ * t : ℝ)) =
-      ∑ j ∈ Finset.range (n + 1), gegAdd_term lam n j θ φ *
+      ∑ j ∈ Finset.range (n + 1), GegenbauerAddition.term lam n j θ φ *
           ultrasphericalPolynomial ((lam : ℂ) - 1 / 2) j t := by
   induction n with
   | zero =>
     intro lam hlam θ φ t
-    have h := gegAdd_coef_zero hlam 0
+    have h := GegenbauerAddition.coefficient_zero hlam 0
     simp only [ultrasphericalPolynomial_zero, mul_one] at h
-    simp [gegAdd_term, ultrasphericalPolynomial_zero, h]
+    simp [GegenbauerAddition.term, ultrasphericalPolynomial_zero, h]
   | succ n ih =>
   intro lam hlam θ φ t
   set A : ℝ := Real.cos θ * Real.cos φ with hA
@@ -323,7 +329,7 @@ private lemma gegAdd_main (n : ℕ) : ∀ lam : ℝ, 1 / 2 < lam → ∀ θ φ t
     show (lam : ℂ) + 1 - 1 / 2 = μ + 1 by simp only [hμ]; ring] at IH
   set L : ℝ → ℂ := fun t => ultrasphericalPolynomial lam (n + 1) ((A + B * t : ℝ)) with hL
   set R : ℝ → ℂ := fun t => ∑ j ∈ Finset.range (n + 1 + 1),
-    gegAdd_term lam (n + 1) j θ φ * ultrasphericalPolynomial μ j t with hR
+    GegenbauerAddition.term lam (n + 1) j θ φ * ultrasphericalPolynomial μ j t with hR
   -- derivatives
   have hLd : ∀ t : ℝ, HasDerivAt L
       (2 * lam * ultrasphericalPolynomial ((lam : ℂ) + 1) n ((A + B * t : ℝ)) * B)
@@ -340,14 +346,14 @@ private lemma gegAdd_main (n : ℕ) : ∀ lam : ℝ, 1 / 2 < lam → ∀ θ φ t
     exact HasDerivAt.comp (h₂ := ultrasphericalPolynomial (lam : ℂ) (n + 1))
       (h := fun t : ℝ => ((A + B * t : ℝ) : ℂ)) t h1 h2
   have hRd : ∀ t : ℝ, HasDerivAt R (∑ j ∈ Finset.range (n + 1 + 1),
-      gegAdd_term lam (n + 1) j θ φ * deriv (ultrasphericalPolynomial μ j) t) t := by
+      GegenbauerAddition.term lam (n + 1) j θ φ * deriv (ultrasphericalPolynomial μ j) t) t := by
     intro t
     refine HasDerivAt.fun_sum fun j _ => ?_
     exact ((analyticAt_ultrasphericalPolynomial _ _
         _).differentiableAt.hasDerivAt.comp_ofReal).const_mul _
   have hderiv : ∀ t : ℝ, 2 * lam *
       ultrasphericalPolynomial ((lam : ℂ) + 1) n ((A + B * t : ℝ)) * B =
-      ∑ j ∈ Finset.range (n + 1 + 1), gegAdd_term lam (n + 1) j θ φ *
+      ∑ j ∈ Finset.range (n + 1 + 1), GegenbauerAddition.term lam (n + 1) j θ φ *
           deriv (ultrasphericalPolynomial μ j) t := by
     intro t
     have h0 : deriv (ultrasphericalPolynomial μ 0) (t : ℂ) = 0 := by
@@ -357,7 +363,7 @@ private lemma gegAdd_main (n : ℕ) : ∀ lam : ℝ, 1 / 2 < lam → ∀ θ φ t
     rw [Finset.sum_range_succ', h0, mul_zero, add_zero, IH t, Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [ultrasphericalPolynomial_derivative hμre i]
-    have hts := gegAdd_term_succ hlam n i θ φ
+    have hts := GegenbauerAddition.term_succ hlam n i θ φ
     have h3 : (2 * lam - 1 : ℂ) ≠ 0 := by
       intro h; have := congrArg Complex.re h; simp at this; linarith
     rw [← hB] at hts
@@ -384,22 +390,25 @@ private lemma gegAdd_main (n : ℕ) : ∀ lam : ℝ, 1 / 2 < lam → ∀ θ φ t
     rw [ultrasphericalPolynomial_at_one]
     exact div_ne_zero (pochhammer_ne_zero_of_re_pos (by simp; linarith) _)
       (by exact_mod_cast (n + 1).factorial_ne_zero)
-  have hm0 : mC ≠ 0 := gegAdd_weight_ne_zero hlam0
+  have hm0 : mC ≠ 0 := GegenbauerAddition.weight_ne_zero hlam0
   have hLint : ∫ s : ℝ in (0 : ℝ)..π, L (Real.cos s) * ρ s =
       mC * ultrasphericalPolynomial lam (n + 1) (Real.cos θ) *
           ultrasphericalPolynomial lam (n + 1) (Real.cos φ) /
-        ultrasphericalPolynomial lam (n + 1) 1 := gegAdd_integral_L hlam (n + 1) θ φ
+        ultrasphericalPolynomial lam (n + 1) 1 :=
+          GegenbauerAddition.integral_ultrasphericalPolynomial hlam (n + 1) θ φ
   have hRint : ∫ s : ℝ in (0 : ℝ)..π, R (Real.cos s) * ρ s =
-      gegAdd_term lam (n + 1) 0 θ φ * mC := by
+      GegenbauerAddition.term lam (n + 1) 0 θ φ * mC := by
     simp only [hR, Finset.sum_mul]
-    rw [intervalIntegral.integral_finsetSum (f := fun j s => gegAdd_term lam (n + 1) j θ φ *
+    rw [intervalIntegral.integral_finsetSum (f := fun j s => GegenbauerAddition.term lam (n + 1) j θ
+      φ *
         ultrasphericalPolynomial μ j (Real.cos s) * ρ s) fun j _ =>
-      Continuous.intervalIntegrable ((continuous_const.mul ((gegAdd_continuous μ j).comp
+      Continuous.intervalIntegrable ((continuous_const.mul
+        ((GegenbauerAddition.continuous_ultrasphericalPolynomial μ j).comp
         (Complex.continuous_ofReal.comp Real.continuous_cos))).mul hρc) 0 π]
     rw [Finset.sum_range_succ']
     simp only [mul_assoc, intervalIntegral.integral_const_mul]
     rw [Finset.sum_eq_zero fun i _ => by
-      rw [gegAdd_integral_vanish hlam i, mul_zero]]
+      rw [GegenbauerAddition.integral_vanish hlam i, mul_zero]]
     simp only [ultrasphericalPolynomial_zero, one_mul, hmρ, zero_add]
   have hDint : ∫ s : ℝ in (0 : ℝ)..π, (L (Real.cos s) - R (Real.cos s)) * ρ s =
       (L 0 - R 0) * mC := by
@@ -409,16 +418,19 @@ private lemma gegAdd_main (n : ℕ) : ∀ lam : ℝ, 1 / 2 < lam → ∀ θ φ t
           R (Real.cos s) * ρ s := by
     rw [← intervalIntegral.integral_sub]
     · exact intervalIntegral.integral_congr fun s _ => by ring
-    · exact (((gegAdd_continuous _ _).comp (Complex.continuous_ofReal.comp
+    · exact (((GegenbauerAddition.continuous_ultrasphericalPolynomial _ _).comp
+      (Complex.continuous_ofReal.comp
         (continuous_const.add (continuous_const.mul Real.continuous_cos)))).mul
             hρc).intervalIntegrable _ _
-    · exact ((continuous_finsetSum _ fun j _ => continuous_const.mul ((gegAdd_continuous _ _).comp
+    · exact ((continuous_finsetSum _ fun j _ => continuous_const.mul
+      ((GegenbauerAddition.continuous_ultrasphericalPolynomial _ _).comp
         (Complex.continuous_ofReal.comp Real.continuous_cos))).mul hρc).intervalIntegrable _ _
-  have h0 : gegAdd_term lam (n + 1) 0 θ φ = ultrasphericalPolynomial lam (n + 1) (Real.cos θ) *
+  have h0 : GegenbauerAddition.term lam (n + 1) 0 θ φ = ultrasphericalPolynomial lam (n + 1)
+    (Real.cos θ) *
       ultrasphericalPolynomial lam (n + 1) (Real.cos φ) /
           ultrasphericalPolynomial lam (n + 1) 1 := by
-    have hc := gegAdd_coef_zero hlam (n + 1)
-    simp only [gegAdd_term, Nat.cast_zero, zero_add, pow_zero, mul_one, Nat.sub_zero]
+    have hc := GegenbauerAddition.coefficient_zero hlam (n + 1)
+    simp only [GegenbauerAddition.term, Nat.cast_zero, zero_add, pow_zero, mul_one, Nat.sub_zero]
     rw [eq_div_iff h1]
     linear_combination ultrasphericalPolynomial lam (n + 1) (Real.cos θ) *
       ultrasphericalPolynomial lam (n + 1) (Real.cos φ) * hc
@@ -442,7 +454,7 @@ theorem ultrasphericalPolynomial_addition {lam : ℝ} (hlam : 1 / 2 < lam)
             ultrasphericalPolynomial (j + (lam : ℂ)) (n - j) (Real.cos theta) *
         (Real.sin phi : ℂ) ^ j * ultrasphericalPolynomial (j + (lam : ℂ)) (n - j) (Real.cos phi) *
         ultrasphericalPolynomial ((lam : ℂ) - 1 / 2) j (Real.cos psi) := by
-  have h := gegAdd_main n lam hlam theta phi (Real.cos psi)
+  have h := GegenbauerAddition.ultrasphericalPolynomial_addition n lam hlam theta phi (Real.cos psi)
   rw [show ((Real.cos theta * Real.cos phi + Real.sin theta * Real.sin phi * Real.cos psi : ℝ) : ℂ)
     = (Real.cos theta : ℂ) * Real.cos phi + Real.sin theta * Real.sin phi * Real.cos psi by
     push_cast; ring] at h
@@ -451,6 +463,7 @@ theorem ultrasphericalPolynomial_addition {lam : ℝ} (hlam : 1 / 2 < lam)
 /-- Poisson kernel of the unit ball in `ℝⁿ` (AAR §9.9), before division by sphere area.
 In the supplied printing, (9.9.2) and Theorem 9.9.1 put an extra `cos` around the
 Euclidean inner product. The denominator intended there is `1 - 2r(α·η) + r²`. -/
+@[expose]
 def poissonKernelBall {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
   (1 - ∑ i, x i ^ 2) / (∑ i, (x i - y i) ^ 2) ^ (n / 2 : ℝ)
 
@@ -497,16 +510,18 @@ theorem poissonKernelBall_reproduces {n : ℕ} (hn : 2 ≤ n)
       ballPoissonIntegral_reproduces hn0 hf hcont hx]
 
 /-- Special unitary group `SU(2)`. -/
-abbrev SU2 := specialUnitaryGroup (Fin 2) ℂ
+abbrev specialUnitaryGroupTwo := specialUnitaryGroup (Fin 2) ℂ
 
-/-! The Jacobi-polynomial interpretation as matrix coefficients of irreducible
-`SU(2)` representations (AAR §9.14) remains to be formulated using a representation
-and a specified basis. The former reflexive placeholder has been removed: it
-provided no representation-theoretic content. -/
+/-! ### Compact rotation groups
+
+The compact groups `SU(2)` and `SO(3)` are related through the three-dimensional
+spin group. Matrix equivalences identify these groups with the corresponding
+Clifford-algebra constructions. -/
 
 open CliffordAlgebra TauCeti
 
 /-- The Tau Ceti Clifford-form special orthogonal group in matrix coordinates. -/
+@[expose]
 def compactSO3EquivMatrix :
     QuadraticMap.specialOrthogonalGroup (realCliffordForm 3 0) ≃*
       Matrix.specialOrthogonalGroup (Fin 3) ℝ := by
@@ -530,7 +545,7 @@ theorem realSpinThreeEquivSpecialUnitary_negOne :
 
 /-- The double cover `SU(2) → SO(3)` (AAR §9.16). -/
 private lemma exists_doubleCover_SU2 :
-    ∃ Φ : SU2 →* specialOrthogonalGroup (Fin 3) ℝ, Function.Surjective Φ ∧
+    ∃ Φ : specialUnitaryGroupTwo →* specialOrthogonalGroup (Fin 3) ℝ, Function.Surjective Φ ∧
       (∀ g, Φ g = 1 ↔ g = 1 ∨ g.1 = (-1 : Matrix (Fin 2) (Fin 2) ℂ)) := by
   let E := realSpinThreeEquivSpecialUnitary
   let C := compactSO3EquivMatrix

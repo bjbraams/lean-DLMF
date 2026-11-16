@@ -28,7 +28,7 @@ This file provides estimates for the Barnes integral of `𝐇_ν` (DLMF 11.5.8),
   integrable on `ℝ`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

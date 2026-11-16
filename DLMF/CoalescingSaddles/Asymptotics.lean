@@ -66,7 +66,7 @@ rotation of that ray to the angle `π/6` (the `θ`-derivative of the ray integra
 it equals `e^{iπ/6} Γ(4/3)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Asymptotics
 open scoped Real Topology ComplexConjugate
@@ -98,6 +98,7 @@ section CanonicalIntegrals
 open MeasureTheory Set
 
 /-- The Pearcey integrand on the symmetry line after the scaling `t = u/√y`. -/
+@[expose]
 def pearceySymmetryLineScaled (y u : ℝ) : ℂ :=
   exp (((π / 8 : ℝ) : ℂ) * I) *
     exp (-((u ^ 4 / y ^ 2 : ℝ) : ℂ) + I * exp (((π / 4 : ℝ) : ℂ) * I) * (u : ℂ) ^ 2)
@@ -215,10 +216,12 @@ private lemma integral_pearceyGaussianLimit :
   congr 1; push_cast; ring
 
 /-- The cubic ray integrand `e^{iθ} exp(i (r e^{iθ})³)`. -/
+@[expose]
 def cubicRayIntegrand (θ r : ℝ) : ℂ :=
   exp ((θ : ℂ) * I) * exp (I * ((r : ℂ) * exp ((θ : ℂ) * I)) ^ 3)
 
 /-- Its `θ`-derivative `i e^{iθ} exp(i (r e^{iθ})³) (1 + 3i (r e^{iθ})³)`. -/
+@[expose]
 def cubicRayIntegrandDeriv (θ r : ℝ) : ℂ :=
   I * exp ((θ : ℂ) * I) * exp (I * ((r : ℂ) * exp ((θ : ℂ) * I)) ^ 3) *
     (1 + 3 * I * ((r : ℂ) * exp ((θ : ℂ) * I)) ^ 3)
@@ -355,6 +358,7 @@ private lemma norm_cubicRayIntegrand_le {θ r : ℝ} (h1 : π / 12 ≤ θ) (h2 :
   exact le_mul_of_one_le_left (by positivity) (by linarith)
 
 /-- The cubic ray integral `G(θ) = ∫_0^∞ e^{iθ} exp(i(re^{iθ})³) dr`. -/
+@[expose]
 def cubicRayIntegral (θ : ℝ) : ℂ := ∫ r in Ioi (0 : ℝ), cubicRayIntegrand θ r
 
 /-- The cubic ray integral `G(θ)` has derivative `0` for `π/10 ≤ θ ≤ π/6` (Cauchy's theorem in
@@ -428,6 +432,7 @@ private lemma cuspoidPotential_three_zAxis (z : ℝ) (t : ℂ) :
   simp [cuspoidPotential, Fin.sum_univ_three]
 
 /-- The swallowtail integrand on the `z`-axis. -/
+@[expose]
 def swallowtailZAxisIntegrand (z r : ℝ) : ℂ :=
   cuspoidContourDir 3 r * exp (I * cuspoidPotential 3 (cuspoidContour 3 r) ![0, 0, z])
 
@@ -474,6 +479,7 @@ private lemma cuspoidIntegral_three_zAxis_eq_two_re (z : ℝ) :
   rw [this, ← h, hc, add_conj]
 
 /-- The swallowtail integrand after the scaling `r = u/s`, `z = s³`. -/
+@[expose]
 def swallowtailZAxisScaled (s u : ℝ) : ℂ :=
   exp (((π / 10 : ℝ) : ℂ) * I) *
     exp (-((u ^ 5 / s ^ 5 : ℝ) : ℂ) + I * ((u : ℂ) * exp (((π / 10 : ℝ) : ℂ) * I)) ^ 3)

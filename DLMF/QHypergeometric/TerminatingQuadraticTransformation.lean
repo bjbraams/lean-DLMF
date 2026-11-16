@@ -16,9 +16,21 @@ public import Mathlib.Algebra.Polynomial.BigOperators
 Finite q-binomial coefficients convert the terminating quadratic transformation of
 DLMF 17.9.17 to a finite q-Pfaff–Saalschütz sum. The polynomial shifted factorial is reused
 from `DixonPolynomial.pochhammerPolynomial`; all lower-parameter products are retained.
+
+## Main results
+
+* `QHypergeometric.qPhi3_terminating_quadratic`: DLMF 17.9.E17: qPhi3 terminating quadratic.
+* `QHypergeometric.QuadraticTransformation.pochhammerPolynomial_eq_sum`: The polynomial shifted
+  factorial has the finite q-binomial expansion.
+* `QHypergeometric.QuadraticTransformation.coeff_pochhammerPolynomial`: Coefficients of a finite
+  shifted factorial are Gaussian binomial coefficients.
+* `QHypergeometric.QuadraticTransformation.half_power_pairs`: The four half-power upper factors
+  combine to one even-index shifted factorial.
+* `QHypergeometric.QuadraticTransformation.qPochhammerInf_ratio_eq`: The infinite prefactor of the
+  quadratic transformation is a finite shifted factorial.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set Polynomial
 open scoped Topology
@@ -340,6 +352,7 @@ lemma coefficient_factor {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) (N j k : �
       field_simp [hR, hS, hJ, hNJ]
 
 /-- The scalar multiplying the shifted-factorial polynomial in a quadratic summand. -/
+@[expose]
 def summandCoefficient (b c q : ℂ) (N k : ℕ) : ℂ :=
   qPochhammer (q ^ (-(N : ℤ))) q (2 * k) *
     qPochhammer (q ^ (-(N : ℤ)) * q / (b * c)) q k /
@@ -349,11 +362,13 @@ def summandCoefficient (b c q : ℂ) (N k : ℕ) : ℂ :=
 
 /-- The polynomial obtained after multiplying the five-phi-four series by its finite prefactor.
 -/
+@[expose]
 def quadraticPolynomial (b c q : ℂ) (N : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (N / 2 + 1), C (summandCoefficient b c q N k) *
     (X ^ k * DixonPolynomial.pochhammerPolynomial (q ^ ((k : ℤ) - N)) q (N - 2 * k))
 
 /-- The coefficient of the terminating three-phi-two on the other side. -/
+@[expose]
 def leftCoefficient (b c q : ℂ) (N j : ℕ) : ℂ :=
   qPochhammer (q ^ (-(N : ℤ))) q j * qPochhammer b q j * qPochhammer c q j /
     (qPochhammer (q ^ (-(N : ℤ)) * q / b) q j *

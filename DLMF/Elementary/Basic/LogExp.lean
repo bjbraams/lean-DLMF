@@ -15,8 +15,8 @@ public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Echelon.Zsqrtd
 public import Mathlib.Tactic.Inclusion.Extension.Core.Core
 public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
@@ -83,7 +83,7 @@ Mathlib's upper-side convention. Upstream declarations are indexed in
 `DLMF.Elementary.MathlibCoverage`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology Real
@@ -91,15 +91,18 @@ noncomputable section
 namespace DLMF.Elementary
 
 /-- Every value of the complex logarithm, as an inverse relation of `exp` (4.2.25). -/
-@[dlmf 4.2.E25]
+@[expose,
+  dlmf 4.2.E25]
 def generalLogValues (z : ℂ) : Set ℂ := {w | Complex.exp w = z}
 
 /-- The closed principal logarithm, retaining both sides of the negative-axis cut. -/
+@[expose]
 def closedLogValues (z : ℂ) : Set ℂ :=
   {w | Complex.exp w = z ∧ |w.im| ≤ Real.pi}
 
 /-- A specified sheet of the general logarithm (4.2.6). -/
-@[dlmf 4.2.E6]
+@[expose,
+  dlmf 4.2.E6]
 def logSheet (k : ℤ) (z : ℂ) : ℂ := Complex.log z + k * (2 * Real.pi * I)
 
 /-- All general logarithms are the integer translates of the principal logarithm. -/
@@ -110,7 +113,8 @@ theorem mem_generalLogValues_iff {z w : ℂ} (hz : z ≠ 0) :
     (Complex.exp_eq_exp_iff_exists_int (x := w) (y := Complex.log z))
 
 /-- The negative real axis used as the logarithm branch cut (4.2.4). -/
-@[dlmf 4.2.E4]
+@[expose,
+  dlmf 4.2.E4]
 def logBranchCut : Set ℂ := {z | z.im = 0 ∧ z.re < 0}
 
 /-- The two closed logarithm values on the cut (4.2.7). -/
@@ -373,7 +377,8 @@ theorem log_eq_zero_iff {z : ℂ} (hz : z ≠ 0) : Complex.log z = 0 ↔ z = 1 :
   · rintro rfl; exact Complex.log_one
 
 /-- Complex logarithm to an arbitrary base, using principal logarithms (4.2.8). -/
-@[dlmf 4.2.E8]
+@[expose,
+  dlmf 4.2.E8]
 def complexLogb (a z : ℂ) : ℂ := Complex.log z / Complex.log a
 
 /-- Complex change of logarithm base; both bases are nonzero and different from one. -/
@@ -416,11 +421,13 @@ theorem log_eq_log_ten_mul_logb (z : ℂ) :
   field_simp
 
 /-- General powers, retaining all sheets of the base logarithm (4.2.26). -/
-@[dlmf 4.2.E26]
+@[expose,
+  dlmf 4.2.E26]
 def generalPowerValues (z a : ℂ) : Set ℂ :=
   {w | ∃ l ∈ generalLogValues z, w = Complex.exp (a * l)}
 
 /-- Closed principal powers, retaining the two cut values. -/
+@[expose]
 def closedPowerValues (z a : ℂ) : Set ℂ :=
   {w | ∃ l ∈ closedLogValues z, w = Complex.exp (a * l)}
 

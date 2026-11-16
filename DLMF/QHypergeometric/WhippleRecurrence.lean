@@ -16,7 +16,7 @@ truncation parameter by two. A rational telescoping certificate proves this recu
 without division by any upper shifted factorial, so zero upper parameters are retained.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries
@@ -24,6 +24,7 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.WhippleRecurrence
 
 /-- The q-Whipple summand, with its squared upper parameter written as `x`. -/
+@[expose]
 def kernel (e x q N : ℂ) (k : ℕ) : ℂ :=
   qPochhammer N⁻¹ q k * qPochhammer (N * q) q k * qPochhammer x (q ^ 2) k /
     (qPochhammer e q k * qPochhammer (x * q / e) q k *
@@ -75,15 +76,18 @@ lemma kernel_mul_shift {e x q N : ℂ} (hq : q ≠ 0) (hN : N ≠ 0) (k : ℕ) :
         qPochhammer (q ^ 2) (q ^ 2) k) * q ^ k) * hu
 
 /-- The rational telescoping certificate multiplying the summand at truncation `n+2`. -/
+@[expose]
 def certificateFactor (e x q N t : ℂ) : ℂ :=
   e * N * q ^ 2 * (N ^ 2 * q ^ 3 - 1) *
     (1 - e * t / q) * (1 - x * t / e) * (1 - t ^ 2) /
       (t * (1 - N * q * t) * (1 - N * q ^ 2 * t))
 
 /-- The coefficient of the sum at truncation `n+2`. -/
+@[expose]
 def nextFactor (e x q N : ℂ) : ℂ := (1 - e * N * q) * (e - x * N * q ^ 2)
 
 /-- The coefficient of the sum at truncation `n`. -/
+@[expose]
 def currentFactor (e x q N : ℂ) : ℂ := (e - N * q ^ 2) * (x - e * N * q)
 
 /-- The summand has its rational index ratio, also at totalized lower parameters. -/
@@ -149,10 +153,12 @@ lemma kernel_contiguous {e x q N : ℂ} (he : e ≠ 0) (hq0 : q ≠ 0) (hN : N �
   ring
 
 /-- The terminating q-Whipple sum through its natural truncation index. -/
+@[expose]
 def finiteSum (e x q : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (n + 1), kernel e x q (q ^ n) k
 
 /-- The telescoping certificate at natural powers of the base. -/
+@[expose]
 def certificate (e x q : ℂ) (n k : ℕ) : ℂ :=
   certificateFactor e x q (q ^ n) (q ^ k) * kernel e x q (q ^ n * q ^ 2) k
 

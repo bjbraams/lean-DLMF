@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import TauCeti.Analysis.SpecialFunctions.BesselI
 
 /-!
@@ -21,7 +21,7 @@ complex series formula. This file identifies it with the restriction of the comp
 * `DLMF.Bessel.besselI_ofReal`: `I_ν(x) = Real.besselI ν x` for real `ν` and `x ≥ 0`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 

@@ -25,7 +25,7 @@ formulas) are in `DLMF.Airy.Basic.Connections`, and the Maclaurin series of DLMF
 `DLMF.Airy.Basic.Maclaurin`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 open scoped Real Topology Nat
 namespace DLMF.Airy

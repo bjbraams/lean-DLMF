@@ -36,7 +36,7 @@ term `0⁰/0! = 1` matters only there. Both are stated for `n ≥ 1`, together w
 forms valid for all `n`. The floor form of 26.7.4 holds for all `n ≥ 0`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter Topology Asymptotics
 

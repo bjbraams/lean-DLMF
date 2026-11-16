@@ -43,7 +43,7 @@ defines Jacobi's amplitude as the inverse of `φ ↦ F(φ|m)`, together with `sn
 For `m ≥ 1` the amplitude is set to `am(u|m) = u`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Real Set Filter
 open scoped Topology
@@ -175,22 +175,27 @@ theorem Real.surjective_incompleteEllipticFOfParameter {m : ℝ} (hm : m < 1) :
     linarith
 
 /-- For `m < 1`, `φ ↦ F(φ|m)` as an order isomorphism of `ℝ`. -/
+@[expose]
 def Real.incompleteEllipticFOfParameterOrderIso {m : ℝ} (hm : m < 1) : ℝ ≃o ℝ :=
   StrictMono.orderIsoOfSurjective _ (Real.strictMono_incompleteEllipticFOfParameter hm)
       (Real.surjective_incompleteEllipticFOfParameter hm)
 
 /-- Jacobi's amplitude `am(u|m)`, the inverse of `φ ↦ F(φ|m)` for `m < 1` (Temme (12.21),
 DLMF §22.16(i)); it is set to `u` for `m ≥ 1`. -/
+@[expose]
 def Real.jacobiAmOfParameter (u m : ℝ) : ℝ := if h : m < 1 then
     (Real.incompleteEllipticFOfParameterOrderIso h).symm u else u
 
 /-- Jacobi's elliptic function `sn(u|m) = sin am(u|m)`. -/
+@[expose]
 def Real.jacobiSnOfParameter (u m : ℝ) : ℝ := sin (Real.jacobiAmOfParameter u m)
 
 /-- Jacobi's elliptic function `cn(u|m) = cos am(u|m)`. -/
+@[expose]
 def Real.jacobiCnOfParameter (u m : ℝ) : ℝ := cos (Real.jacobiAmOfParameter u m)
 
 /-- Jacobi's elliptic function `dn(u|m) = (1 - m sn²(u|m))^{1/2}` (DLMF 22.6.1). -/
+@[expose]
 def Real.jacobiDnOfParameter (u m : ℝ) : ℝ :=
     (1 - m * Real.jacobiSnOfParameter u m ^ 2) ^ (1 / 2 : ℝ)
 

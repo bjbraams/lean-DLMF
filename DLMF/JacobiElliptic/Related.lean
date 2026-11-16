@@ -68,7 +68,7 @@ All functions are real, with `0 < k < 1` (or `m < 1`) as in DLMF §22.16, `K = K
 `E = E(k²)` in the parameter convention of `DLMF.Elliptic.Complete`, and `k'² = 1 - k²`.
 -/
 
-@[expose] public section
+public section
 
 open Real DLMF.Elliptic Filter Asymptotics
 open scoped Topology
@@ -468,8 +468,7 @@ theorem integral_comp_strictMonoOn_eq {f f' g h : ℝ → ℝ} {a b : ℝ} (hab 
       by simp only [smul_eq_mul]; exact hg θ hθ
 
 /-- DLMF 22.16.14: `ℰ(x, k) = ∫₀^{sn(x,k)} √((1 - k²t²)/(1 - t²)) dt` for `-K < x < K`
-(the corrected form, DLMF erratum of 2010-07
-  -08 reported by C. Karney); substitution `t = sin θ` in `E(am x, k)`. -/
+(the corrected DLMF form), by the substitution `t = sin θ` in `E(am x, k)`. -/
 @[dlmf 22.16.E14 "special case: real modulus 0 < k < 1"]
 theorem Real.jacobiEpsilon_eq_integral_sn (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
     (hx0 : -Real.completeEllipticKOfParameter (k ^ 2) < x)

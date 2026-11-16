@@ -39,7 +39,7 @@ MacMahon's box formula, the symmetry-class counts and the generating functions a
 `DLMF.Combinatorics.PlanePartitions.GeneratingFunctions`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -48,13 +48,15 @@ open Finset
 namespace DLMF.Combinatorics
 
 /-- (26.12.3): the box `B(r, s, t) = {(h, j, k) | 1 ≤ h ≤ r, 1 ≤ j ≤ s, 1 ≤ k ≤ t}`. -/
-@[dlmf 26.12.E3]
+@[expose,
+  dlmf 26.12.E3]
 def planeBox (r s t : ℕ) : Finset (ℕ × ℕ × ℕ) := Icc 1 r ×ˢ Icc 1 s ×ˢ Icc 1 t
 
 /-- A plane partition (DLMF §26.12(i), second definition): a finite set of points of
 `ℕ × ℕ × ℕ` with positive coordinates such that `(r, s, t) ∈ π` and
 `(1, 1, 1) ≤ (h, j, k) ≤ (r, s, t)` imply `(h, j, k) ∈ π`. -/
-@[dlmf 26.12.i]
+@[expose,
+  dlmf 26.12.i]
 def IsPlanePartition (π : Finset (ℕ × ℕ × ℕ)) : Prop :=
   ∀ x ∈ π, 1 ≤ x.1 ∧ 1 ≤ x.2.1 ∧ 1 ≤ x.2.2 ∧ planeBox x.1 x.2.1 x.2.2 ⊆ π
 
@@ -63,6 +65,7 @@ instance (π : Finset (ℕ × ℕ × ℕ)) : Decidable (IsPlanePartition π) := 
   unfold IsPlanePartition; infer_instance
 
 /-- The plane partitions contained in the box `B(r, s, t)`. -/
+@[expose]
 def planePartitionsIn (r s t : ℕ) : Finset (Finset (ℕ × ℕ × ℕ)) :=
   (planeBox r s t).powerset.filter IsPlanePartition
 
@@ -85,7 +88,8 @@ lemma mem_of_isPlanePartition_of_le {π : Finset (ℕ × ℕ × ℕ)} (hπ : IsP
 
 /-- `pp(n)`: the number of plane partitions of `n` (DLMF §26.12(i)). A plane partition with `n`
 points lies in `B(n, n, n)`. -/
-@[dlmf 26.12.i]
+@[expose,
+  dlmf 26.12.i]
 def planePartitionCount (n : ℕ) : ℕ :=
   #{π ∈ (planeBox n n n).powerset | IsPlanePartition π ∧ π.card = n}
 
@@ -101,24 +105,29 @@ theorem planePartitionCount_one_two : planePartitionCount 1 = 1 ∧ planePartiti
   decide +kernel
 
 /-- Symmetric plane partition: `(h, j, k) ∈ π` implies `(j, h, k) ∈ π`. -/
-@[dlmf 26.12.i]
+@[expose,
+  dlmf 26.12.i]
 def IsSymmetricPP (π : Finset (ℕ × ℕ × ℕ)) : Prop := ∀ x ∈ π, (x.2.1, x.1, x.2.2) ∈ π
 
 /-- Cyclically symmetric plane partition: `(h, j, k) ∈ π` implies `(j, k, h) ∈ π`. -/
-@[dlmf 26.12.i]
+@[expose,
+  dlmf 26.12.i]
 def IsCyclicallySymmetricPP (π : Finset (ℕ × ℕ × ℕ)) : Prop := ∀ x ∈ π, (x.2.1, x.2.2, x.1) ∈ π
 
 /-- Totally symmetric: symmetric and cyclically symmetric. -/
-@[dlmf 26.12.i]
+@[expose,
+  dlmf 26.12.i]
 def IsTotallySymmetricPP (π : Finset (ℕ × ℕ × ℕ)) : Prop :=
   IsSymmetricPP π ∧ IsCyclicallySymmetricPP π
 
 /-- The complement `π^c = {(h, j, k) | (r-h+1, s-j+1, t-k+1) ∉ π}` of `π ⊆ B(r, s, t)`. -/
-@[dlmf 26.12.i]
+@[expose,
+  dlmf 26.12.i]
 def planeComplement (r s t : ℕ) (π : Finset (ℕ × ℕ × ℕ)) : Finset (ℕ × ℕ × ℕ) :=
   (planeBox r s t).filter fun x => (r + 1 - x.1, s + 1 - x.2.1, t + 1 - x.2.2) ∉ π
 
 /-- The transpose `{(j, h, k) | (h, j, k) ∈ π}`. -/
+@[expose]
 def planeTranspose (π : Finset (ℕ × ℕ × ℕ)) : Finset (ℕ × ℕ × ℕ) :=
   π.map ⟨fun x => (x.2.1, x.1, x.2.2), fun x y h => by
     simp only [Prod.mk.injEq] at h; exact Prod.ext h.2.1 (Prod.ext h.1 h.2.2)⟩
@@ -138,7 +147,8 @@ instance (π : Finset (ℕ × ℕ × ℕ)) : Decidable (IsTotallySymmetricPP π)
 indented `i` places, rows weakly decreasing, columns strictly decreasing; the row lengths are
 strictly decreasing (each entry has an entry above it). Entry `p` of row `i+1` lies below entry
 `p+1` of row `i`. -/
-@[dlmf 26.12.i]
+@[expose,
+  dlmf 26.12.i]
 def IsStrictShiftedPP (d : List (List ℕ)) : Prop :=
   (∀ row ∈ d, row ≠ [] ∧ (∀ a ∈ row, 1 ≤ a) ∧ row.Pairwise (· ≥ ·)) ∧
     ∀ i (hi : i + 1 < d.length),
@@ -148,13 +158,15 @@ def IsStrictShiftedPP (d : List (List ℕ)) : Prop :=
 /-- A descending plane partition (DLMF §26.12(i)): a strict shifted plane partition in which the
 number of parts of each row is strictly less than the largest part of that row and at least the
 largest part of the next row. -/
-@[dlmf 26.12.i]
+@[expose,
+  dlmf 26.12.i]
 def IsDescendingPlanePartition (d : List (List ℕ)) : Prop :=
   IsStrictShiftedPP d ∧
     ∀ i (hi : i < d.length), (d[i]).length < (d[i]).headD 0 ∧
       ∀ hi' : i + 1 < d.length, (d[i + 1]).headD 0 ≤ (d[i]).length
 
 /-- The descending plane partitions with all parts at most `r` ("in `B(r, r, r)`"). -/
+@[expose]
 def DescendingPlanePartitionIn (r : ℕ) : Type :=
   {d : List (List ℕ) // IsDescendingPlanePartition d ∧ ∀ row ∈ d, ∀ a ∈ row, a ≤ r}
 

@@ -35,7 +35,7 @@ The variation-of-parameters formulas, connection formulas, the Maclaurin series 
 the integral representations are in `DLMF.Airy.Scorer.Representations`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex FormalMultilinearSeries
 open scoped Real Nat NNReal ENNReal
@@ -43,23 +43,29 @@ open scoped Real Nat NNReal ENNReal
 namespace DLMF.Airy
 
 /-- Maclaurin coefficient of Hi, DLMF 9.12.17. -/
+@[expose]
 def scorerHiCoeff (k : ℕ) : ℂ :=
   (3 : ℂ) ^ (((k : ℂ) - 2) / 3) * Gamma (((k : ℂ) + 1) / 3) / (π * k.factorial)
 
 /-- The entire Scorer function Hi, specified by its Maclaurin series. -/
-@[dlmf 9.12.E17]
+@[expose,
+  dlmf 9.12.E17]
 def scorerHi (z : ℂ) : ℂ := ∑' k : ℕ, scorerHiCoeff k * z ^ k
 
 /-- The complementary Scorer function Gi, with Gi+Hi=Bi. -/
+@[expose]
 def scorerGi (z : ℂ) : ℂ := airyBi z - scorerHi z
 
 /-- The derivative of Hi. -/
+@[expose]
 def scorerHiDeriv : ℂ → ℂ := deriv scorerHi
 
 /-- The derivative of Gi. -/
+@[expose]
 def scorerGiDeriv : ℂ → ℂ := deriv scorerGi
 
 /-- The inhomogeneous Airy equation with forcing 1/π. -/
+@[expose]
 def IsScorerSolution (w w' : ℂ → ℂ) : Prop :=
   ∀ z, HasDerivAt w (w' z) z ∧ HasDerivAt w' (z * w z + 1 / π) z
 

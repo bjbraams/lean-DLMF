@@ -16,9 +16,22 @@ public import DLMFMathlib.Topology.Algebra.InfiniteSum.Int
 The bilateral Watson transformation has a Gaussian limit. The two halves of its
 four-psi-four series are controlled by geometric majorants; the moving ratios are
 those of the terminating Sears limit. Gaussian majorants control the eight-psi-eight.
+
+## Main results
+
+* `QHypergeometric.BilateralGaussian.fourPositiveTerm`: The natural-index half of the finite
+  four-psi-four, with its moving ratio normalized.
+* `QHypergeometric.BilateralGaussian.tendsto_fourPositiveTerm`: For fixed index the moving finite
+  four-psi-four term approaches its bilateral-series term.
+* `QHypergeometric.BilateralGaussian.exists_norm_fourPositiveTerm_le`: The finite four-psi-four
+  terms have a geometric majorant uniform in the truncation.
+* `QHypergeometric.BilateralGaussian.tendsto_tsum_fourPositiveTerm`: Dominated convergence gives
+  the natural-index limit of the finite four-psi-four series.
+* `QHypergeometric.BilateralGaussian.qPsiTerm_natCast_eq_fourPositiveTerm`: The normalized
+  natural-index term equals the corresponding terminating four-psi-four term.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset
 open scoped Topology
@@ -27,6 +40,7 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.BilateralGaussian
 
 /-- The natural-index half of the finite four-psi-four, with its moving ratio normalized. -/
+@[expose]
 def fourPositiveTerm (a b c d w z q : ℂ) (N k : ℕ) : ℂ :=
   SearsLimit.coefficient a b q c d q k * SearsLimit.ratio z q N k *
     qPochhammer (w * q ^ N) q k / qPochhammer (q * q ^ N) q k
@@ -118,12 +132,14 @@ lemma qPsiTerm_natCast_eq_fourPositiveTerm {a b c d w z q : ℂ} (hz0 : z ≠ 0)
 
 /-- The coefficient of the Gaussian four-parameter bilateral summation at a natural index.
 -/
+@[expose]
 def gaussianCoefficient (a c d e f q : ℂ) (k : ℕ) : ℂ :=
   (1 - a * q ^ (2 * k)) / (1 - a) * qPochhammerList [c, d, e, f] q k /
     qPochhammerList [a * q / c, a * q / d, a * q / e, a * q / f] q k
 
 /-- The natural-index half of the finite eight-psi-eight after reversing its two moving uppers.
 -/
+@[expose]
 def eightPositiveTerm (a c d e f q : ℂ) (N k : ℕ) : ℂ :=
   if k ≤ N then
     gaussianCoefficient a c d e f q k * (q * a ^ 3 / (c * d * e * f)) ^ k * q ^ (k * k) *
@@ -546,6 +562,7 @@ lemma qPsiTerm_eight_reflect {a r c d e f q : ℂ} (hr : r ^ 2 = a)
     and_intros <;> field_simp
 
 /-- The bilateral Gaussian summand in DLMF 17.10.4, with its integer-index products. -/
+@[expose]
 def gaussianTerm (a c d e f q : ℂ) (k : ℤ) : ℂ :=
   (1 - a * q ^ (2 * k)) / (1 - a) * qPochhammerListInt [c, d, e, f] q k /
     qPochhammerListInt [a * q / c, a * q / d, a * q / e, a * q / f] q k *

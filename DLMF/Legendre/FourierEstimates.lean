@@ -25,7 +25,7 @@ are used in `DLMF.Legendre.Series`.
   of `bₙ` and `cₙ → 0` of bounded variation.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core

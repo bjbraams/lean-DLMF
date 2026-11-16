@@ -18,7 +18,7 @@ public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
   by termwise integration (dominated convergence) and the Beta integral.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter FormalMultilinearSeries MeasureTheory Set
 open scoped Topology Nat

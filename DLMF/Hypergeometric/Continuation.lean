@@ -39,7 +39,7 @@ The joint statement `entire_regularized_parameters` is in `DLMF.Hypergeometric.A
 and is not derived here.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set FormalMultilinearSeries
 open scoped Topology

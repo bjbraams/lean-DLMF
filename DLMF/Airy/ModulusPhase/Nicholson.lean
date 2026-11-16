@@ -32,7 +32,7 @@ remainder estimates for the expansions of `M²` and `N²` at `-∞` (DLMF §9.8(
   on `(-∞, 0]` (DLMF §9.8(iii)).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -47,6 +47,7 @@ section Nicholson
 open scoped Nat
 
 /-- The real Nicholson kernel `e^{xt} e^{-t³/12} t^{-1/2}`. -/
+@[expose]
 noncomputable def ModulusPhase.kernel (x t : ℝ) : ℝ :=
   Real.exp (x * t) * (Real.exp (-(t ^ 3 / 12)) * t ^ (-(1 / 2) : ℝ))
 
@@ -149,6 +150,7 @@ theorem ModulusPhase.scaled_integrable {s : ℝ} (hs : 0 ≤ s) : IntegrableOn (
       _ = _ := by ring
 
 /-- The remainder of the exponential series for `e^{-w}` after `K` terms. -/
+@[expose]
 noncomputable def ModulusPhase.remainder (K : ℕ) (w : ℝ) : ℝ :=
   Real.exp (-w) - ∑ k ∈ Finset.range K, (-w) ^ k / k !
 
@@ -373,6 +375,7 @@ theorem ModulusPhase.sq_error_bound {x : ℝ} (hx : x < 0) (N : ℕ) :
     exact mul_nonneg (mul_nonneg hc.le hJ1) (mul_nonneg hc.le hG)
 
 /-- The second Nicholson kernel `e^{xt} e^{-t³/12} t^{3/2}`. -/
+@[expose]
 noncomputable def ModulusPhase.kernel2 (x t : ℝ) : ℝ :=
   Real.exp (x * t) * (Real.exp (-(t ^ 3 / 12)) * (t ^ 2 * t ^ (-(1 / 2) : ℝ)))
 
@@ -906,6 +909,7 @@ theorem ModulusPhase.derivSq_error_integral {s : ℝ} (hs : 0 < s) (K : ℕ) :
   ring
 
 /-- The cross-term Nicholson kernel `e^{xt} e^{-t³/12} t^{1/2}`. -/
+@[expose]
 noncomputable def ModulusPhase.kernel1 (x t : ℝ) : ℝ :=
   Real.exp (x * t) * (Real.exp (-(t ^ 3 / 12)) * (t ^ 1 * t ^ (-(1 / 2) : ℝ)))
 

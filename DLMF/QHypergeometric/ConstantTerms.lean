@@ -50,13 +50,14 @@ sums are values of the Rogers–Szegő polynomials `∑_j [N j]_{q²} xʲ` at `x
 `(-q;q)_N`) and `x = -1` (Gauss's alternating sum).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Finset MeasureTheory
 open scoped Real
 open DLMF.QSeries DLMF.QSeries.TripleProduct
 namespace DLMF.QHypergeometric
 
 /-- The finite q-Dyson Laurent polynomial in `n` variables. -/
+@[expose]
 def qDysonLaurent (n : ℕ) (a : Fin n → ℕ) (q : ℂ) :
     AddMonoidAlgebra ℂ (Fin n → ℤ) :=
   ∏ j : Fin n, ∏ k : Fin n, if j < k then
@@ -82,10 +83,12 @@ theorem qDyson_constantTerm (n : ℕ) (a : Fin n → ℕ) (q : ℂ)
     (qDyson_constantTerm_mul n a q)
 
 /-- Laurent coefficient of order zero on a specified positively oriented circle. -/
+@[expose]
 def circleConstantTerm (f : ℂ → ℂ) (ρ : ℝ) : ℂ :=
   (2 * Real.pi : ℂ)⁻¹ * ∫ θ : ℝ in 0..(2 * Real.pi), f (ρ * exp (θ * I))
 
 /-- The Jacobi triple-product numerator used in the four constant-term identities. -/
+@[expose]
 def rogersThetaProduct (q z : ℂ) : ℂ :=
   qPochhammerInf (-z*q) (q^2) * qPochhammerInf (-q/z) (q^2) *
     qPochhammerInf (q^2) (q^2)

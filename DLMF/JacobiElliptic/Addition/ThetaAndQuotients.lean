@@ -35,7 +35,7 @@ The addition theorems hold at points `u`, `v` where the functions involved are f
 (`IsJacobiRegular`) and the printed denominator is nonzero.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 

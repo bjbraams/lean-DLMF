@@ -64,7 +64,7 @@ they grow like `n²` is not stated, and 28.6.20 is stated in terms of analytic c
 discs.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real

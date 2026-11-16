@@ -57,7 +57,7 @@ DLMF §§22.2, 23.6(i)) is treated in the Chapter 22 and 23 modules.
 nome in the form `m = 1 - θ₄⁴/θ₃⁴`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology
 open scoped Real
@@ -70,10 +70,12 @@ open DLMF.Elliptic DLMF.JacobiElliptic
 open DLMF.EllipticIntegrals (symmetricEllipticRF)
 
 /-- DLMF 20.9.1: the modulus `k = θ₂²(0|τ)/θ₃²(0|τ)`. -/
-@[dlmf 20.9.E1]
+@[expose,
+  dlmf 20.9.E1]
 def thetaModulusK (τ : ℂ) : ℂ := jacobiThetaTwoNullTau τ ^ 2 / jacobiThetaThreeNullTau τ ^ 2
 
 /-- The complementary modulus `k' = θ₄²(0|τ)/θ₃²(0|τ)` (DLMF 20.9.1 with 20.7.5). -/
+@[expose]
 def thetaComplModulusK (τ : ℂ) : ℂ := jacobiThetaFourNullTau τ ^ 2 / jacobiThetaThreeNullTau τ ^ 2
 
 /-- On the imaginary axis `k(it) = ρ(t)` is real (from

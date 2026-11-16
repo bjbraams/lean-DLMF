@@ -38,7 +38,7 @@ The mapping statement for `η` assumes `0 < α`: at `α = 0` the relation is `�
 `η → π²` as `x → -1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre
@@ -67,20 +67,23 @@ theorem conicalQHat_large_tau_uniform {μ : ℝ} (hμ : 0 ≤ μ) {δ : ℝ} (h�
 
 /-- DLMF 14.20.19: the ratio `α = μ/τ` used in the uniform large-`τ` asymptotics of conical
 functions. -/
-@[dlmf 14.20.E19]
+@[expose,
+  dlmf 14.20.E19]
 def conicalAlpha (μ τ : ℝ) : ℝ :=
   μ/τ
 
 /-- DLMF 14.20.20: the normalizing factor `σ(μ, τ) = exp(μ - τ arctan(μ/τ))/(μ²+τ²)^{μ/2}` of the
 uniform large-`τ` conical-function asymptotics. -/
-@[dlmf 14.20.E20]
+@[expose,
+  dlmf 14.20.E20]
 def conicalSigma (μ τ : ℝ) : ℝ :=
   Real.exp (μ-τ*Real.arctan (conicalAlpha μ τ))/(μ^2+τ^2)^(μ/2)
 
 /-- DLMF 14.20.21: the relation `√(α²+η) + (α/2) ln η - α ln(√(α²+η) + α) = arccos(x/√(1+α²)) +
 (α/2) ln((1+α²+(α²-1)x² - 2αx√(1+α²-x²))/((1+α²)(1-x²)))` defining the variable `η` of the uniform
 conical-function asymptotics. -/
-@[dlmf 14.20.E21]
+@[expose,
+  dlmf 14.20.E21]
 def ConicalEtaRelation (α x η : ℝ) : Prop :=
   Real.sqrt (α^2+η)+α/2*Real.log η-α*Real.log (Real.sqrt (α^2+η)+α)=Real.arccos
       (x/Real.sqrt (1+α^2))+α/2*Real.log
@@ -88,11 +91,13 @@ def ConicalEtaRelation (α x η : ℝ) : Prop :=
 
 /-- DLMF 14.20.21: the variable `η(α, x)`, chosen as a positive solution of the relation
 `ConicalEtaRelation α x η` (and characterized as the unique one by `conicalEta_spec`). -/
-@[dlmf 14.20.E21]
+@[expose,
+  dlmf 14.20.E21]
 def conicalEta (α x : ℝ) : ℝ :=
   Classical.epsilon (fun η : ℝ => 0 < η ∧ ConicalEtaRelation α x η)
 
 /-- The left side of DLMF 14.20.21 as a function of `η`. -/
+@[expose]
 noncomputable def ConicalEta.lhs (α η : ℝ) : ℝ :=
   Real.sqrt (α^2+η)+α/2*Real.log η-α*Real.log (Real.sqrt (α^2+η)+α)
 
@@ -189,6 +194,7 @@ theorem conicalEta_spec {α x : ℝ} (hα : 0 ≤ α) (hx : x ∈ Ioo (-1:ℝ) 1
   exact (ConicalEta.lhs_strictMonoOn hα).injOn hη hs.1 (((hrel η).1 h).trans ((hrel _).1 hs.2).symm)
 
 /-- The right side of DLMF 14.20.21 as a function of `x`. -/
+@[expose]
 noncomputable def ConicalEta.rhs (α x : ℝ) : ℝ :=
   Real.arccos (x/Real.sqrt (1+α^2))+α/2*Real.log
       ((1+α^2+(α^2-1)*x^2-2*α*x*Real.sqrt (1+α^2-x^2))/((1+α^2)*(1-x^2)))
@@ -330,8 +336,8 @@ theorem ConicalEta.rhs_tendsto_one {α : ℝ} (hα : 0 < α) :
   simp only [Function.comp]
   rw [ConicalEta.rhs_symm hα hx]; ring
 
-/-- Mapping and endpoints in DLMF 14.20(viii). The hypothesis is `0 < α` (corrected
-2026-10-20): at `α = 0` the relation is `sqrt η = arccos x`, so `η → π^2` as `x → -1`. -/
+/-- Mapping and endpoints in DLMF 14.20(viii). The hypothesis is `0 < α` : at `α = 0` the relation
+is `sqrt η = arccos x`, so `η → π^2` as `x → -1`. -/
 theorem conicalEta_mapping {α : ℝ} (hα : 0 < α) :
     Set.BijOn (conicalEta α) (Ioo (-1:ℝ) 1) (Ioi 0) ∧ StrictAntiOn (conicalEta α) (Ioo (-1:ℝ) 1) ∧
         Tendsto (conicalEta α) (𝓝[>] (-1:ℝ)) atTop ∧ Tendsto (conicalEta α) (𝓝[<] (1:ℝ)) (𝓝 0) := by
@@ -413,13 +419,15 @@ theorem conicalQHat_two_large_tau_uniform {A δ : ℝ} (hA : 0 < A) (hδ : 0 < �
 
 /-- DLMF 14.20.23: the ratio `β = τ/μ` used in the uniform large-`μ` asymptotics of conical
 functions. -/
-@[dlmf 14.20.E23]
+@[expose,
+  dlmf 14.20.E23]
 def conicalBeta (μ τ : ℝ) : ℝ :=
   τ/μ
 
 /-- DLMF 14.20.24: the variable `ρ(β, x) = (1/2) ln(((1-β²)x² + 1 + β² + 2x√(1+β²-β²x²))/(1-x²)) + β
 arctan(βx/√(1+β²-β²x²)) - (1/2) ln(1+β²)` of the uniform conical-function asymptotics. -/
-@[dlmf 14.20.E24]
+@[expose,
+  dlmf 14.20.E24]
 def conicalRho (β x : ℝ) : ℝ :=
   Real.log (((1-β^2)*x^2+1+β^2+2*x*Real.sqrt (1+β^2-β^2*x^2))/(1-x^2))/2+β*Real.arctan
       (β*x/Real.sqrt (1+β^2-β^2*x^2))-Real.log (1+β^2)/2

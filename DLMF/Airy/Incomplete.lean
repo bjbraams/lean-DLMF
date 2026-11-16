@@ -29,7 +29,7 @@ derivatives with respect to the finite endpoint and the recovery of the complete
 * `incompleteAiryAi_split`: splitting the complete contour at a finite point.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 open scoped Real Topology
 open DLMF.Core
@@ -38,6 +38,7 @@ namespace DLMF.Airy
 
 /-- The incomplete contour integral, replacing the upper endpoint of 9.5.4 by a.
 The lower endpoint remains infinity on the ray of angle -π/3. -/
+@[expose]
 def incompleteAiryAi (a z : ℂ) : ℂ :=
   (-rayIntegral (fun t => exp (t ^ 3 / 3 - z * t)) (-π / 3) 1 +
     segmentIntegral (fun t => exp (t ^ 3 / 3 - z * t)) (exp (-π * I / 3)) a) / (2 * π * I)
@@ -158,6 +159,7 @@ theorem incompleteAiryAi_complete_limit (z : ℂ) :
   ring
 
 /-- The incomplete integral with variable lower endpoint and the upper endpoint at infinity. -/
+@[expose]
 def incompleteAiryAiLower (a z : ℂ) : ℂ :=
   (segmentIntegral (fun t => exp (t ^ 3 / 3 - z * t)) a (exp (π * I / 3)) +
     rayIntegral (fun t => exp (t ^ 3 / 3 - z * t)) (π / 3) 1) / (2 * π * I)

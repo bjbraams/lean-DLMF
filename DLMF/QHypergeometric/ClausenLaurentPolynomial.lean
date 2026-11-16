@@ -16,7 +16,7 @@ Multiplication by the truncation power of `z` yields ordinary polynomials, allow
 square identity to be extended from a geometric sequence to every nonzero argument.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Polynomial
 open DLMF.QSeries
@@ -24,6 +24,7 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.ClausenLaurentPolynomial
 
 /-- The polynomial obtained by clearing the negative powers in two opposite Laurent parameters. -/
+@[expose]
 def pairPolynomial (β q : ℂ) (k : ℕ) : Polynomial ℂ :=
   ∏ j ∈ range k, (X - C (β * q ^ j)) * (1 - C (β * q ^ j) * X)
 
@@ -39,6 +40,7 @@ lemma eval_pairPolynomial {z : ℂ} (hz : z ≠ 0) (β q : ℂ) (k : ℕ) :
   field_simp
 
 /-- A finite Laurent sum with its negative powers cleared by the truncation degree. -/
+@[expose]
 def sumPolynomial (β q : ℂ) (n : ℕ) (w : ℕ → ℂ) : Polynomial ℂ :=
   ∑ k ∈ range (n + 1), C (w k) * X ^ (n - k) * pairPolynomial β q k
 

@@ -18,7 +18,7 @@ A differentiated remainder gives absolute convergence after one integration by p
 the real parts need not tend to infinity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology Real

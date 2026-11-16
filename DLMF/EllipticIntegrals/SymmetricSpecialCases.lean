@@ -65,7 +65,7 @@ the two sides differ by a factor `-i`).
 * NIST DLMF §19.20.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory Asymptotics
 open scoped Real Topology
@@ -321,8 +321,7 @@ theorem symmetricEllipticRF_lemniscatic {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
 /-- DLMF 19.20.3, corrected complex form: `R_F(x, a, y) = R_{-1 / 4}(3 / 4, 1/2; a², xy)`,
 `a = (x + y)/2`, for complex `x, y` with `ℜ x > 0` and `ℜ y > 0`. **Corrected from the printed DLMF
 formula**: DLMF states it under the 19.16(i) constraints only, but it fails there, e.g. at
-`x = -1 + i`, `y = -1 + 2i` the two sides differ by a factor `±i` (independent mpmath check,
-2026-10-25). -/
+`x = -1 + i`, `y = -1 + 2i` the two sides differ by a factor `±i`. -/
 @[dlmf 19.20.E3 "corrected: complex x, y with Re x, Re y > 0"]
 theorem symmetricEllipticRF_lemniscatic_complex {x y : ℂ} (hx : 0 < x.re) (hy : 0 < y.re) :
     symmetricEllipticRF x ((x + y) / 2) y =

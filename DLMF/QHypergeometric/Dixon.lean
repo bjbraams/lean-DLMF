@@ -16,7 +16,7 @@ The reduced product retains every parameter allowed by the terminating series.
 The literal printed quotient is recovered when its denominator is nonzero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open DLMF.QSeries

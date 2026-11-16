@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
-public import DLMF.Airy.Basic
+public import DLMF.Bessel.Basic.Definitions
+public import DLMF.Airy.Basic.Definitions
 public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
 public import Mathlib.Analysis.Complex.SqrtDeriv
 public import Mathlib.Data.Set.Function
@@ -21,7 +21,7 @@ separately, preserving the recessive Hankel error. Source: Olver,
 *Asymptotics and Special Functions*, Chapter 11, §10, pp. 419–426.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex ODE Set Filter Finset
 open scoped Real Topology
@@ -30,6 +30,7 @@ namespace DLMF.Bessel.TurningPoint
 
 /-- The analytic weighted action ratio before its `2/3` power.
 Olver, Chapter 11, (10.03)–(10.05), pp. 420–421. -/
+@[expose]
 def actionRatio (z : ℂ) : ℂ :=
   (3 / 2 : ℂ) * ∫ t : ℝ in 0..1,
     (Real.sqrt t : ℂ) * sqrt (2 + t * (z - 1)) / (1 + t * (z - 1))
@@ -42,6 +43,7 @@ theorem actionRatio_def (z : ℂ) : actionRatio z =
 /-- The principal Bessel turning-point coordinate, positive for `0<z<1` and
 negative for `z>1`, with the analytic removable value zero at one.
 Olver, Chapter 11, (10.03), (10.07), pp. 420–421. -/
+@[expose]
 def coordinate (z : ℂ) : ℂ := (1 - z) * actionRatio z ^ (2 / 3 : ℂ)
 
 /-- The defining removable action ratio. -/
@@ -50,6 +52,7 @@ theorem coordinate_def (z : ℂ) : coordinate z = (1 - z) * actionRatio z ^ (2 /
 /-- The cylinder-function prefactor `(4*zeta/(1-z^2))^(1/4)`, expressed without
 a zero denominator at one. All powers have their principal analytic branches.
 Olver, Chapter 11, (10.17)–(10.20), pp. 422–423. -/
+@[expose]
 def prefactor (z : ℂ) : ℂ :=
   (Real.sqrt 2 : ℂ) * actionRatio z ^ (1 / 6 : ℂ) / (1 + z) ^ (1 / 4 : ℂ)
 
@@ -59,6 +62,7 @@ theorem prefactor_def (z : ℂ) : prefactor z =
 
 /-- The Liouville amplitude for the normal equation satisfied by `sqrt(z)*C_nu`.
 Olver, Chapter 11, §10, p. 420. -/
+@[expose]
 def amplitude (z : ℂ) : ℂ := sqrt z * prefactor z / (Real.sqrt 2 : ℂ)
 
 /-- The defining amplitude branch. -/
@@ -66,6 +70,7 @@ theorem amplitude_def (z : ℂ) : amplitude z = sqrt z * prefactor z / (Real.sqr
 
 /-- The analytic transformed perturbation, evaluated with the actual inverse
 coordinate and nonsingular amplitude formula. Olver, Chapter 11, (10.06), p. 420. -/
+@[expose]
 def perturbation (ζ : ℂ) : ℂ :=
   let z := Function.invFunOn coordinate slitPlane ζ
   (-1 / (4 * z ^ 2) - deriv (deriv amplitude) z / amplitude z) / deriv coordinate z ^ 2
@@ -106,6 +111,7 @@ theorem perturbation_coordinate_eq {z : ℂ} (hz : z ∈ slitPlane) (hz_one : z 
 
 /-- The four separately normalized Airy comparison functions for `J,Y,H1,H2`.
 Olver, Chapter 11, (10.17)–(10.20), pp. 422–423. -/
+@[expose]
 def airyComparison (k : Fin 4) (ζ : ℂ) : ℂ :=
   if k = 0 then DLMF.Airy.airyAi ζ else if k = 1 then -DLMF.Airy.airyBi ζ else
     let σ : ℂ := if k = 2 then 1 else -1
@@ -118,6 +124,7 @@ theorem airyComparison_def (k : Fin 4) (ζ : ℂ) : airyComparison k ζ =
       2 * exp (-σ * Real.pi * I / 3) * DLMF.Airy.airyAi (exp (σ * 2 * Real.pi * I / 3) * ζ) := rfl
 
 /-- The corresponding four canonical cylinder functions. -/
+@[expose]
 def cylinder (k : Fin 4) (ν z : ℂ) : ℂ :=
   if k = 0 then besselJ ν z else if k = 1 then besselY ν z else
     if k = 2 then hankelH1 ν z else hankelH2 ν z
@@ -129,6 +136,7 @@ theorem cylinder_def (k : Fin 4) (ν z : ℂ) : cylinder k ν z =
 
 /-- The actual two-series finite Airy approximation, with both series truncated
 before index `N`. Olver, Chapter 11, (10.17)–(10.20), pp. 422–423. -/
+@[expose]
 def approximation (A B : ℕ → ℂ → ℂ) (k : Fin 4) (ν : ℝ) (N : ℕ) (z : ℂ) : ℂ :=
   let ζ := coordinate z
   let x := (ν ^ (2 / 3 : ℝ) : ℝ) * ζ

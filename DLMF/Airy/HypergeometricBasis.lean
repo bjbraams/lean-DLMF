@@ -16,7 +16,7 @@ gives a basis of real solutions of Airy's equation using the entire `₀F₁` fu
 with lower parameters `2/3` and `4/3`. Their initial data are `(1, 0)` and `(0, 1)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Airy.Real
 

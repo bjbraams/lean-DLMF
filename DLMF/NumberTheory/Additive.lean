@@ -59,7 +59,7 @@ as propositions and not asserted. Lagrange's four-square theorem is Mathlib's
 `Nat.sum_four_squares`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter ArithmeticFunction
 open scoped ArithmeticFunction.sigma ArithmeticFunction.Omega Real
@@ -70,7 +70,8 @@ namespace DLMF.NumberTheory
 
 /-- §27.13(ii): Goldbach's conjecture, every even integer `n > 4` is the sum of two odd primes
 (an open problem; stated as a proposition only). -/
-@[dlmf 27.13.ii]
+@[expose,
+  dlmf 27.13.ii]
 def GoldbachConjecture : Prop :=
   ∀ n : ℕ, Even n → 4 < n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ Odd p ∧ Odd q ∧ n = p + q
 
@@ -93,17 +94,20 @@ theorem chen_even :
 
 /-- DLMF 27.13.1: every `n ≥ 1` is a sum `x₁^k + ⋯ + x_m^k` of `m` `k`th powers of
 nonnegative integers. -/
-@[dlmf 27.13.E1]
+@[expose,
+  dlmf 27.13.E1]
 def IsWaringNumber (k m : ℕ) : Prop :=
   ∀ n : ℕ, 1 ≤ n → ∃ x : Fin m → ℕ, n = ∑ i, x i ^ k
 
 /-- §27.13(iii): `g(k)`, the smallest `m` for which 27.13.1 is solvable for all `n ≥ 1`. -/
-@[dlmf 27.13.E1]
+@[expose,
+  dlmf 27.13.E1]
 def waringSmallG (k : ℕ) : ℕ := sInf {m | IsWaringNumber k m}
 
 /-- §27.13(iii): `G(k)`, the smallest `m` for which 27.13.1 is solvable for all sufficiently
 large `n`. -/
-@[dlmf 27.13.E1]
+@[expose,
+  dlmf 27.13.E1]
 def waringBigG (k : ℕ) : ℕ :=
   sInf {m | ∀ᶠ n : ℕ in atTop, ∃ x : Fin m → ℕ, n = ∑ i, x i ^ k}
 
@@ -202,7 +206,8 @@ theorem waringBigG_bounds :
 
 /-- §27.13(iii): the Hardy–Littlewood conjectures `G(k) < 2k + 1` for `k` not a power of `2`
 and `G(k) ≤ 4k` for `k` a power of `2` (open; stated as a proposition only). -/
-@[dlmf 27.13.iii]
+@[expose,
+  dlmf 27.13.iii]
 def HardyLittlewoodWaringConjecture : Prop :=
   ∀ k : ℕ, 2 ≤ k → ((¬ ∃ j, k = 2 ^ j) → waringBigG k < 2 * k + 1) ∧
     ((∃ j, k = 2 ^ j) → waringBigG k ≤ 4 * k)
@@ -239,6 +244,7 @@ private lemma sum_piFinset_succ_eq_sum_cons {k : ℕ} (I : Finset ℤ) (g : (Fin
   · intro v _; simp
 
 /-- The number of `v ∈ [-B, B]^k` with `∑ vᵢ² = m`. -/
+@[expose]
 def boxSquaresCount (k B : ℕ) (m : ℤ) : ℤ :=
   ∑ v ∈ Fintype.piFinset (fun _ : Fin k ↦ Icc (-(B : ℤ)) B), if ∑ i, v i ^ 2 = m then 1 else 0
 
@@ -290,6 +296,7 @@ private lemma boxSquaresCount_of_neg (k B : ℕ) {m : ℤ} (hm : m < 0) : boxSqu
   simp [h]
 
 /-- `∑_{x ∈ ℤ} X^{x²}` as an integer power series (coefficients `r₁(n)`). -/
+@[expose]
 def thetaPowerSeries : PowerSeries ℤ := PowerSeries.mk fun n ↦ (sumSquaresCount 1 n : ℤ)
 
 /-- The coefficients of `ϑ^k` are `r_k(n)` (formal identity). -/

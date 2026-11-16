@@ -56,7 +56,7 @@ Mappings `f : N → K` from a set `N` of `n` balls to a set `K` of `k` boxes are
 * NIST DLMF §26.17; R. P. Stanley, Enumerative Combinatorics I (1997), p. 33.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,6 +78,7 @@ inductive MapRestriction
   deriving DecidableEq
 
 /-- The predicate on maps selected by a column of Table 26.17.1. -/
+@[expose]
 def MapRestriction.Holds {n k : ℕ} : MapRestriction → (Fin n → Fin k) → Prop
   | .unrestricted, _ => True
   | .injective, f => Function.Injective f
@@ -85,13 +86,15 @@ def MapRestriction.Holds {n k : ℕ} : MapRestriction → (Fin n → Fin k) → 
 
 /-- Two maps are identified when they differ by a permutation of the unlabeled sides:
 `g = τ ∘ f ∘ σ` with `σ = 1` if the balls are labeled and `τ = 1` if the boxes are labeled. -/
+@[expose]
 def TwelvefoldRel {n k : ℕ} (balls boxes : Labeling) (f g : Fin n → Fin k) : Prop :=
   ∃ σ : Perm (Fin n), ∃ τ : Perm (Fin k), (balls = .labeled → σ = 1) ∧ (boxes = .labeled → τ = 1) ∧
     g = τ ∘ f ∘ σ
 
 /-- The entry of Table 26.17.1: the number of classes of maps `Fin n → Fin k` satisfying the
 restriction `r`, up to the permutations of the unlabeled sides (DLMF §26.17). -/
-@[dlmf 26.17]
+@[expose,
+  dlmf 26.17]
 def twelvefoldCount (balls boxes : Labeling) (r : MapRestriction) (n k : ℕ) : ℕ :=
   Nat.card (Quot fun f g : {f : Fin n → Fin k // r.Holds f} => TwelvefoldRel balls boxes f.1 g.1)
 
@@ -143,6 +146,7 @@ private lemma natCard_quot_injective {n k : ℕ} (r : {f : Fin n → Fin k // Fu
     omega
 
 /-- The kernel of `f` (the blocks of the set partition of the domain induced by `f`). -/
+@[expose]
 def mapKernel {n : ℕ} {β : Type*} [DecidableEq β] (f : Fin n → β) : Fin n → Finset (Fin n) :=
   fun i => univ.filter fun i' => f i' = f i
 
@@ -293,6 +297,7 @@ private lemma twelvefoldCount_labeled_unlabeled_surjective (n k : ℕ) :
   exact (Nat.eq_of_mul_eq_mul_right this htot).symm
 
 /-- The `Sym` of values of a map. -/
+@[expose]
 def symOfMap {n k : ℕ} (f : Fin n → Fin k) : Sym (Fin k) n := ⟨univ.val.map f, by simp⟩
 
 /-- The multiset of all multiplicities of `s` is its partition padded by zeros. -/

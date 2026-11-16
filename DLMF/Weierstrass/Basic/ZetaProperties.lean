@@ -20,7 +20,7 @@ See Lang, *Elliptic Functions*, Chapter 18, §1, and Chandrasekharan,
 *Elliptic Functions*, Chapter IV, §1.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Weierstrass
 

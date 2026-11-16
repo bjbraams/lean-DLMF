@@ -16,7 +16,7 @@ synopsis TEM-12-02. The endpoint at the turning angle is integrable for every
 strictly subcritical nonzero amplitude.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set MeasureTheory
 open scoped Real

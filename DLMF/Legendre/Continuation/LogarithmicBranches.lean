@@ -50,7 +50,7 @@ two terms are complex conjugates and the right side is real, as `𝖰̂` is. The
 assumptions `τ ≥ 0`, `μ ≥ 0` of §14.20 are not needed (stronger than DLMF).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -59,6 +59,7 @@ open scoped Real Topology Nat ComplexConjugate
 namespace DLMF.Legendre
 
 /-- Boundary value with convergence asserted separately. -/
+@[expose]
 def legendreBoundary (F : ℂ → ℂ) (s x : ℝ) : ℂ :=
   limUnder (𝓝[>] (0:ℝ)) (fun ε : ℝ => F (x+s*I*ε))
 
@@ -150,10 +151,12 @@ theorem legendre_eq_of_continuousAt_off_countable {f g : ℂ → ℂ} {μ₀ : �
     ((hg.tendsto.mono_left nhdsWithin_le_nhds).congr' hev.symm)
 
 /-- `𝖯^μ_ν` continued analytically off `(-1,1)` into the unit disk. -/
+@[expose]
 noncomputable def ferrersPCont (ν μ z : ℂ) : ℂ :=
   exp (μ/2*(log (1+z)-log (1-z)))*regularizedGaussHypergeometric (ν+1) (-ν) (1-μ) ((1-z)/2)
 
 /-- `𝖰^μ_ν` continued analytically off `(-1,1)` into the unit disk. -/
+@[expose]
 noncomputable def ferrersQCont (ν μ z : ℂ) : ℂ :=
   -π/2*sin ((ν+μ)*π/2)*(2^μ*Gamma ((ν+μ+1)/2)/Gamma ((ν-μ+2)/2)*(1-z^2)^(-μ/2)*
     regularizedGaussHypergeometric (-(ν+μ)/2) ((ν-μ+1)/2) (1/2) (z^2))+
@@ -289,6 +292,7 @@ theorem associatedP_eq_ferrersPCont {s : ℝ} (hs : s = 1 ∨ s = -1) (ν μ : �
   congr 2; ring
 
 /-- The boundary representative: `e^{sμπi/2}/Γ(ν+μ+1) (𝖰 - sπi/2 𝖯)` continued into the disk. -/
+@[expose]
 noncomputable def olverQSide (s : ℝ) (ν μ z : ℂ) : ℂ :=
   exp ((s:ℂ)*μ*π*I/2)/Gamma (ν+μ+1)*(ferrersQCont ν μ z-(s:ℂ)*π*I/2*ferrersPCont ν μ z)
 
@@ -412,6 +416,7 @@ theorem legendre_cos_sub_sin_exp {s : ℝ} (hs : s = 1 ∨ s = -1) (θ : ℂ) :
     push_cast; ring
 
 /-- The right side of DLMF 14.23.3, continued into the unit disk. -/
+@[expose]
 noncomputable def olverQSideHyp (s : ℝ) (ν μ z : ℂ) : ℂ :=
   exp (-(s:ℂ)*ν*π*I/2)*(π:ℂ)^(3/2:ℂ)*(1-z^2)^(μ/2)*((2:ℂ)^(ν+1))⁻¹*
     (z*regularizedGaussHypergeometric ((μ-ν+1)/2) ((ν+μ+2)/2) (3/2)
@@ -788,6 +793,7 @@ theorem conicalQHat_boundary {τ μ : ℝ} (hex : τ ≠ 0 ∨ ∀ n : ℕ, μ �
 
 /-- Continuation of the value and complex derivative along a path, by its first-order differential
 system. -/
+@[expose]
 def IsLegendreTransport (ν μ : ℂ) (γ : ℝ → ℂ) (a b : ℂ) (u v : ℝ → ℂ) : Prop :=
   u 0=a ∧ v 0=b ∧ ContinuousOn u (Icc 0 1) ∧ ContinuousOn v (Icc 0 1) ∧ ∀ t ∈ Icc (0:ℝ) 1,
       HasDerivWithinAt u (deriv γ t*v t) (Icc 0 1) t ∧
@@ -796,6 +802,7 @@ def IsLegendreTransport (ν μ : ℂ) (γ : ℝ → ℂ) (a b : ℂ) (u v : ℝ 
 
 /-- Endpoint value of the continued solution; existence and endpoint uniqueness are not consequences
 of choice. -/
+@[expose]
 def legendreTransport (ν μ : ℂ) (γ : ℝ → ℂ) (a b : ℂ) : ℂ :=
   let uv:=Classical.epsilon (fun p : (ℝ → ℂ) × (ℝ → ℂ) => IsLegendreTransport ν μ γ a b p.1 p.2);
       uv.1 1
@@ -874,6 +881,7 @@ theorem legendreTransport_unique (ν μ a b : ℂ) (γ : ℝ → ℂ) (hγ : Con
 
 /-- The right side of the `ζ`-form of `𝑸^μ_ν`:
 `√π (1-w²)^μ w^{ν+1} 𝐅(μ+1/2, ν+μ+1; ν+3/2; w²)`. -/
+@[expose]
 def OlverQZetaForm.rhs (ν μ w : ℂ) : ℂ :=
   Real.sqrt π * (1 - w^2)^μ * w^(ν+1) * regularizedGaussHypergeometric (μ+1/2) (ν+μ+1) (ν+3/2) (w^2)
 
@@ -940,11 +948,13 @@ theorem OlverQZetaForm.olverQ_eq_rhs (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitP
   ring
 
 /-- Half-circuits of the confocal ellipse, with inherited path orientation. -/
+@[expose]
 def legendreEllipsePath (z : ℂ) (s : ℤ) (t : ℝ) : ℂ :=
   let q:=z+exp ((log (z-1)+log (z+1))/2); (q*exp (s*π*I*t)+q⁻¹*exp (-s*π*I*t))/2
 
 /-- The value obtained by continuing the solution `F` of the associated Legendre equation (with its
 derivative at `z`) along `s` half-circuits of the confocal ellipse through `z`. -/
+@[expose]
 def legendreEllipseContinued (F : ℂ → ℂ) (ν μ z : ℂ) (s : ℤ) : ℂ :=
   legendreTransport ν μ (legendreEllipsePath z s) (F z) (deriv F z)
 

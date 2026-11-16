@@ -42,7 +42,7 @@ Initial values, explicit sums, endpoint values and the bridges to Mathlib's Herm
 Legendre and Chebyshev polynomials are in `DLMF.OrthogonalPolynomials.Basic.Classical`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory intervalIntegral
 open scoped Real Nat

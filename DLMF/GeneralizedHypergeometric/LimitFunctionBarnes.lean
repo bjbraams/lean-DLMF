@@ -19,7 +19,7 @@ the stated vertical-line range; no open complex sector of absolute convergence
 is asserted for this `₀F₁` Barnes integrand.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Set
 open scoped Topology

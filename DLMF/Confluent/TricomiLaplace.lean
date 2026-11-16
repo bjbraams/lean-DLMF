@@ -33,7 +33,7 @@ inequalities. The regularized Gauss contiguous relation satisfies the same recur
 its denominator parameter is singular.
 -/
 
-@[expose] public section
+public section
 open Complex Filter MeasureTheory Set
 open scoped Real Topology
 open DLMF.Hypergeometric
@@ -41,6 +41,7 @@ noncomputable section
 namespace DLMF.Confluent
 
 /-- The kernel of the weighted Tricomi Laplace transform. -/
+@[expose]
 def tricomiLaplaceKernel (a b c z : ℂ) (t : ℝ) : ℂ :=
   exp (-z * t) * (t : ℂ) ^ (b - 1) * kummerU a c t
 

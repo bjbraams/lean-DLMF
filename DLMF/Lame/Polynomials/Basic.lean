@@ -53,7 +53,7 @@ No choice is involved. The identification with the eigenfunctions `Ec`, `Es` of 
 `DLMF.Lame.Polynomials.Series`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Polynomial
 open scoped Real
@@ -71,12 +71,14 @@ namespace LamePolynomialType
 
 /-- The three-term recurrence (§§29.3(iii), 29.6) whose truncation gives the Fourier or
 Chebyshev coefficients of a Lamé polynomial type (DLMF §29.15(i)). -/
+@[expose]
 def recurrence : LamePolynomialType → LameRecurrence
   | uE => .A0 | sE => .A1 | cE => .B1 | dE => .C0
   | scE => .B2 | sdE => .C1 | cdE => .D1 | scdE => .D2
 
 /-- The order `ν` of the Lamé polynomial of type `t` with index `n` (Table 29.12.1):
 `2n`, `2n+1` (`sE, cE, dE`), `2n+2` (`scE, sdE, cdE`) or `2n+3` (`scdE`). -/
+@[expose]
 def order : LamePolynomialType → ℕ → ℕ
   | uE, n => 2 * n
   | sE, n => 2 * n + 1 | cE, n => 2 * n + 1 | dE, n => 2 * n + 1
@@ -86,7 +88,8 @@ def order : LamePolynomialType → ℕ → ℕ
 /-- The normalization quadratic form of the coefficient vector `c₀, …, cₙ` (DLMF 29.15.5,
 29.15.10, 29.15.15, 29.15.20, 29.15.25, 29.15.30, 29.15.35, 29.15.40); the normalization is
 `t.normForm k n c = 1`. -/
-@[dlmf 29.15.E5, dlmf 29.15.E10, dlmf 29.15.E15, dlmf 29.15.E20, dlmf 29.15.E25,
+@[expose,
+  dlmf 29.15.E5, dlmf 29.15.E10, dlmf 29.15.E15, dlmf 29.15.E20, dlmf 29.15.E25,
   dlmf 29.15.E30, dlmf 29.15.E35, dlmf 29.15.E40]
 def normForm (t : LamePolynomialType) (k : ℝ) (n : ℕ) (c : ℕ → ℝ) : ℝ :=
   let sq := ∑ p ∈ Finset.range (n + 1), c p ^ 2
@@ -101,7 +104,8 @@ def normForm (t : LamePolynomialType) (k : ℝ) (n : ℕ) (c : ℕ → ℝ) : �
 
 /-- The linear form of the sign condition (DLMF 29.15.6, 29.15.11, 29.15.16, 29.15.21,
 29.15.26, 29.15.31, 29.15.36, 29.15.41); the condition is `0 < t.signForm n c`. -/
-@[dlmf 29.15.E6, dlmf 29.15.E11, dlmf 29.15.E16, dlmf 29.15.E21, dlmf 29.15.E26,
+@[expose,
+  dlmf 29.15.E6, dlmf 29.15.E11, dlmf 29.15.E16, dlmf 29.15.E21, dlmf 29.15.E26,
   dlmf 29.15.E31, dlmf 29.15.E36, dlmf 29.15.E41]
 def signForm (t : LamePolynomialType) (n : ℕ) (c : ℕ → ℝ) : ℝ :=
   match t with
@@ -112,6 +116,7 @@ def signForm (t : LamePolynomialType) (n : ℕ) (c : ℕ → ℝ) : ℝ :=
 
 /-- The prefactor of the Chebyshev series of type `t` (DLMF 29.15.43–29.15.50): `1`, `1`,
 `cn`, `dn`, `cn`, `dn`, `cn dn`, `cn dn`. -/
+@[expose]
 def prefactor : LamePolynomialType → ℂ → ℂ → ℂ
   | uE, _, _ => 1
   | sE, _, _ => 1
@@ -125,6 +130,7 @@ def prefactor : LamePolynomialType → ℂ → ℂ → ℂ
 /-- The `p`th Chebyshev basis function of type `t` at `s = sn(z, k)` (DLMF 29.15.43–29.15.50):
 `½T₀, T_{2p}` (`uE`, `dE`), `T_{2p+1}` (`sE`, `sdE`), `U_{2p}` (`cE`, `cdE`), `U_{2p+1}`
 (`scE`, `scdE`). -/
+@[expose]
 def basis : LamePolynomialType → ℕ → ℂ → ℂ
   | uE, p, s => (if p = 0 then 1 / 2 else 1) * (Chebyshev.T ℂ (2 * p : ℕ)).eval s
   | dE, p, s => (if p = 0 then 1 / 2 else 1) * (Chebyshev.T ℂ (2 * p : ℕ)).eval s
@@ -139,7 +145,8 @@ end LamePolynomialType
 
 /-- The `(n+1) × (n+1)` tridiagonal matrix of DLMF 29.15.2 for the recurrence `r`:
 `β_p` on the diagonal, `α_p` above and `γ_p` below it (row `p`, `0 ≤ p ≤ n`). -/
-@[dlmf 29.15.E2]
+@[expose,
+  dlmf 29.15.E2]
 def lameMatrix (r : LameRecurrence) (ν k : ℝ) (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.of fun i j =>
     if (j : ℕ) = i + 1 then r.alpha ν k i
@@ -150,11 +157,13 @@ def lameMatrix (r : LameRecurrence) (ν k : ℝ) (n : ℕ) : Matrix (Fin (n + 1)
 /-- The `m`th smallest eigenvalue `H_m` of the matrix 29.15.2: the `m`th element (from `0`) of
 the increasingly sorted list of roots of its characteristic polynomial (junk `0` past the end).
 DLMF 29.15.3 states that the eigenvalues are real and simple. -/
+@[expose]
 def lameMatrixEigenvalue (r : LameRecurrence) (ν k : ℝ) (n m : ℕ) : ℝ :=
   ((lameMatrix r ν k n).charpoly.roots.sort (· ≤ ·)).getD m 0
 
 /-- The pair `(v_{p-1}, v_p)` of the forward recursion for an eigenvector of 29.15.2:
 `v₋₁ = 0`, `v₀ = 1`, `v_{p+1} = ((H - β_p)v_p - γ_p v_{p-1})/α_p` (rows `p` of `M v = H v`). -/
+@[expose]
 def lameRecurrenceVectorPair (r : LameRecurrence) (ν k H : ℝ) : ℕ → ℝ × ℝ
   | 0 => (0, 1)
   | p + 1 =>
@@ -163,11 +172,13 @@ def lameRecurrenceVectorPair (r : LameRecurrence) (ν k H : ℝ) : ℕ → ℝ �
           r.gamma ν k p * (lameRecurrenceVectorPair r ν k H p).1) / r.alpha ν k p)
 
 /-- The unnormalized eigenvector `v_p` of 29.15.2 by forward recursion from `v₀ = 1`. -/
+@[expose]
 def lameRecurrenceVector (r : LameRecurrence) (ν k H : ℝ) (p : ℕ) : ℝ :=
     (lameRecurrenceVectorPair r ν k H p).2
 
 /-- The eigenvalue `H_m` of the matrix 29.15.2 for the Lamé polynomial of type `t`, index `n`
 (order `ν = t.order n`) and modulus `k`. -/
+@[expose]
 def lamePolynomialH (t : LamePolynomialType) (n m : ℕ) (k : ℝ) : ℝ :=
   lameMatrixEigenvalue t.recurrence (t.order n) k n m
 
@@ -177,7 +188,8 @@ of type `t` (DLMF 29.15.4, 29.15.9, 29.15.14, 29.15.19, 29.15.24, 29.15.29, 29.1
 the sign condition `t.signForm > 0`. For `uE` these are `A₀, A₂, …, A_{2n}`; for `sE`
 `A₁, …, A_{2n+1}`; for `cE` `B₁, …`; for `dE` `C₀, …`; for `scE` `B₂, …`; for `sdE` `C₁, …`;
 for `cdE` `D₁, …`; for `scdE` `D₂, …`. -/
-@[dlmf 29.15.E4, dlmf 29.15.E9, dlmf 29.15.E14, dlmf 29.15.E19, dlmf 29.15.E24,
+@[expose,
+  dlmf 29.15.E4, dlmf 29.15.E9, dlmf 29.15.E14, dlmf 29.15.E19, dlmf 29.15.E24,
   dlmf 29.15.E29, dlmf 29.15.E34, dlmf 29.15.E39]
 def lamePolynomialCoeff (t : LamePolynomialType) (n m : ℕ) (k : ℝ) (p : ℕ) : ℝ :=
   if p ≤ n then
@@ -191,61 +203,73 @@ def lamePolynomialCoeff (t : LamePolynomialType) (n m : ℕ) (k : ℝ) (p : ℕ)
 /-- The Lamé polynomial of type `t`, index `n` and number of zeros `m` in `(0, K)`, as an
 explicit Chebyshev series in `sn(z, k)` (DLMF 29.15.43–29.15.50):
 `prefactor(z) · ∑_{p=0}^n c_p basis_p(sn(z, k))`. -/
+@[expose]
 def lamePolynomialE (t : LamePolynomialType) (n m : ℕ) (z : ℂ) (k : ℝ) : ℂ :=
   t.prefactor z k *
     ∑ p ∈ Finset.range (n + 1), (lamePolynomialCoeff t n m k p : ℂ) * t.basis p (jacobiSn z k)
 
 /-- `uE^m_{2n}(z, k²) = ½A₀ + ∑_{p=1}^n A_{2p} T_{2p}(sn(z, k))` (DLMF 29.15.43). -/
-@[dlmf 29.15.E43]
+@[expose,
+  dlmf 29.15.E43]
 def lameUE (n m : ℕ) (z : ℂ) (k : ℝ) : ℂ := lamePolynomialE .uE n m z k
 
 /-- `sE^m_{2n+1}(z, k²) = ∑_{p=0}^n A_{2p+1} T_{2p+1}(sn(z, k))` (DLMF 29.15.44). -/
-@[dlmf 29.15.E44]
+@[expose,
+  dlmf 29.15.E44]
 def lameSE (n m : ℕ) (z : ℂ) (k : ℝ) : ℂ := lamePolynomialE .sE n m z k
 
 /-- `cE^m_{2n+1}(z, k²) = cn(z, k) ∑_{p=0}^n B_{2p+1} U_{2p}(sn(z, k))` (DLMF 29.15.45). -/
-@[dlmf 29.15.E45]
+@[expose,
+  dlmf 29.15.E45]
 def lameCE (n m : ℕ) (z : ℂ) (k : ℝ) : ℂ := lamePolynomialE .cE n m z k
 
 /-- `dE^m_{2n+1}(z, k²) = dn(z, k)(½C₀ + ∑_{p=1}^n C_{2p} T_{2p}(sn(z, k)))` (DLMF 29.15.46). -/
-@[dlmf 29.15.E46]
+@[expose,
+  dlmf 29.15.E46]
 def lameDE (n m : ℕ) (z : ℂ) (k : ℝ) : ℂ := lamePolynomialE .dE n m z k
 
 /-- `scE^m_{2n+2}(z, k²) = cn(z, k) ∑_{p=0}^n B_{2p+2} U_{2p+1}(sn(z, k))` (DLMF 29.15.47). -/
-@[dlmf 29.15.E47]
+@[expose,
+  dlmf 29.15.E47]
 def lameSCE (n m : ℕ) (z : ℂ) (k : ℝ) : ℂ := lamePolynomialE .scE n m z k
 
 /-- `sdE^m_{2n+2}(z, k²) = dn(z, k) ∑_{p=0}^n C_{2p+1} T_{2p+1}(sn(z, k))` (DLMF 29.15.48). -/
-@[dlmf 29.15.E48]
+@[expose,
+  dlmf 29.15.E48]
 def lameSDE (n m : ℕ) (z : ℂ) (k : ℝ) : ℂ := lamePolynomialE .sdE n m z k
 
 /-- `cdE^m_{2n+2}(z, k²) = cn(z, k) dn(z, k) ∑_{p=0}^n D_{2p+1} U_{2p}(sn(z, k))`
 (DLMF 29.15.49). -/
-@[dlmf 29.15.E49]
+@[expose,
+  dlmf 29.15.E49]
 def lameCDE (n m : ℕ) (z : ℂ) (k : ℝ) : ℂ := lamePolynomialE .cdE n m z k
 
 /-- `scdE^m_{2n+3}(z, k²) = cn(z, k) dn(z, k) ∑_{p=0}^n D_{2p+2} U_{2p+1}(sn(z, k))`
 (DLMF 29.15.50). -/
-@[dlmf 29.15.E50]
+@[expose,
+  dlmf 29.15.E50]
 def lameSCDE (n m : ℕ) (z : ℂ) (k : ℝ) : ℂ := lamePolynomialE .scdE n m z k
 
 /-! ### The inner product of §29.14 -/
 
 /-- The weight `w(s, t) = sn²(K + it, k) - sn²(s, k)` of DLMF 29.14.3 (real `s, t`; it is real
 and nonnegative on `[0, K] × [0, K']`). -/
-@[dlmf 29.14.E3]
+@[expose,
+  dlmf 29.14.E3]
 def lameOrthWeight (k s t : ℝ) : ℂ :=
   jacobiSn ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * t) k ^ 2 - jacobiSn s k ^ 2
 
 /-- The inner product `⟨g, h⟩ = ∫₀^a ∫₀^b w(s, t) g(s, t) h(s, t) dt ds` of DLMF 29.14.2
 (`a = K`, `b = K'`) and 29.14.11 (`a = 4K`, `b = 2K'`); no complex conjugation, as in DLMF. -/
-@[dlmf 29.14.E2, dlmf 29.14.E11]
+@[expose,
+  dlmf 29.14.E2, dlmf 29.14.E11]
 def lameInner (k a b : ℝ) (g h : ℝ → ℝ → ℂ) : ℂ :=
   ∫ s in (0 : ℝ)..a, ∫ t in (0 : ℝ)..b, lameOrthWeight k s t * g s t * h s t
 
 /-- The product `E(s, k²) E(K + it, k²)` of a Lamé polynomial of type `t` at `s` and at
 `K + it` (DLMF 29.14.1, 29.14.4–29.14.10). -/
-@[dlmf 29.14.E1, dlmf 29.14.E4, dlmf 29.14.E5, dlmf 29.14.E6, dlmf 29.14.E7, dlmf 29.14.E8,
+@[expose,
+  dlmf 29.14.E1, dlmf 29.14.E4, dlmf 29.14.E5, dlmf 29.14.E6, dlmf 29.14.E7, dlmf 29.14.E8,
   dlmf 29.14.E9, dlmf 29.14.E10]
 def lameProduct (t : LamePolynomialType) (n m : ℕ) (k : ℝ) (s τ : ℝ) : ℂ :=
   lamePolynomialE t n m s k *

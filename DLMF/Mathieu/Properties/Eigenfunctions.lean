@@ -35,7 +35,7 @@ carries the hypothesis `n ≠ 0`: for `n = 0` it fails
 the sign conventions and the parity of `ce_n`, `se_n` are in `DLMF.Mathieu.Basic.Eigenfunctions`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ComplexConjugate
 
@@ -352,9 +352,10 @@ lemma integral_mathieuCe_zero_mul_mathieuSe_zero_ne_zero :
     nlinarith
   exact this.ne'
 
-/-- **Orthogonality** (DLMF 28.2.33): `∫₀^{2π} ce_m se_n = 0` for `n ≥ 1`. The hypothesis
-`n ≠ 0` was added on 2026-10-26: DLMF does not define `se_0`, and for the junk value `n = 0`
-the statement fails (`integral_mathieuCe_zero_mul_mathieuSe_zero_ne_zero`). -/
+/-- DLMF 28.2.33: `∫₀^{2π} ce_m se_n = 0` for `n ≥ 1`.
+The positive-index condition is essential because DLMF has no `se_0`;
+the totalized index-zero value violates the identity
+(`integral_mathieuCe_zero_mul_mathieuSe_zero_ne_zero`). -/
 @[dlmf 28.2.E33]
 theorem integral_mathieuCe_mul_mathieuSe (m n : ℕ) (hn : n ≠ 0) (q : ℝ) :
     ∫ x in (0 : ℝ)..2 * π, mathieuCe m x q * mathieuSe n x q = 0 := by

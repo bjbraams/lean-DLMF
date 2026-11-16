@@ -16,7 +16,7 @@ opposite pairs `(0,5)`, `(1,4)`, `(2,3)`. A vertex is its incident-face triple;
 an unoriented body diagonal is the pair of its antipodal vertices.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Equiv Finset
 
@@ -24,6 +24,7 @@ namespace DLMF.Hypergeometric.TransformationGroups
 
 /-- Opposite faces in the book's six-face labelling.
 Rao–Lakshminarayanan (3.6)–(3.7), synopsis RL-3.01. -/
+@[expose]
 def cubeOppositeFace : Perm (Fin 6) :=
   { toFun := fun i => ⟨5 - i.val, by omega⟩
     invFun := fun i => ⟨5 - i.val, by omega⟩
@@ -32,6 +33,7 @@ def cubeOppositeFace : Perm (Fin 6) :=
 
 /-- The four actual unoriented body diagonals, represented by antipodal incident-face
 triples. Rao–Lakshminarayanan (3.6)–(3.7), synopsis RL-3.01. -/
+@[expose]
 def cubeBodyDiagonal (i : Fin 4) : Finset (Finset (Fin 6)) :=
   let v : Finset (Fin 6) :=
     {0, if i.val % 2 = 0 then 1 else 4, if i.val / 2 = 0 then 2 else 3}

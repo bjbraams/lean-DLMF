@@ -15,7 +15,7 @@ integral is little-o of the new line's power. Applied to the four truncated conv
 this gives the residue expansion and remainder in DLMF 2.5.33–2.5.36.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Topology

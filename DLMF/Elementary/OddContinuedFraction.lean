@@ -37,7 +37,7 @@ Convergence follows from the ratio form of Pincherle's theorem,
 `GenContFract.tendsto_ofFun_convs_of_ratio`, since `1·3···(2k-1) w_k(c) = 1 + O(1/k)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Finset GenContFract
 open scoped Topology Nat
@@ -47,6 +47,7 @@ noncomputable section
 namespace DLMF.Elementary
 
 /-- The odd products `1·3···(2k-1)`, with the empty product `1` at `k = 0`. -/
+@[expose]
 def oddFactorialProd (k : ℕ) : ℕ := ∏ i ∈ range k, (2 * i + 1)
 
 /-- The odd products are positive. -/
@@ -83,10 +84,12 @@ private lemma oddFactorialProd_le_add (k m : ℕ) (hm : 1 ≤ m) :
   rw [← oddFactorialProd_succ]; exact oddFactorialProd_mono (by omega)
 
 /-- The terms of `oddFractionTail`. -/
+@[expose]
 def oddFractionTerm (c : ℂ) (k m : ℕ) : ℂ := (c / 2) ^ m / (m ! * oddFactorialProd (k + m))
 
 /-- The entire backward solution `w_k(c) = ∑ₘ (c/2)^m / (m! · 1·3···(2k+2m-1))` of the
 recurrence `w_k = (2k+1) w_{k+1} + c w_{k+2}`; for `c = -z²` it is `z^{1-k} j_{k-1}(z)`. -/
+@[expose]
 def oddFractionTail (c : ℂ) (k : ℕ) : ℂ := ∑' m, oddFractionTerm c k m
 
 /-- Termwise bound by the exponential series. -/

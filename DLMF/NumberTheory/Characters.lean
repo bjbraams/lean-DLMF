@@ -65,7 +65,7 @@ DLMF's sum over `m = 1, …, k`. Mathlib's `gaussSum χ ψ` sums over `ZMod k` w
 character `ψ`; `G(n, χ)` is `gaussSum χ (ZMod.stdAddChar.mulShift n)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Complex ArithmeticFunction
 open scoped ArithmeticFunction.Moebius Real
@@ -428,7 +428,8 @@ theorem jacobiSym_reciprocity {P Q : ℕ} (hP : Odd P) (hQ : Odd Q) (hPQ : P.Cop
 /-! ### §27.10 Periodic number-theoretic functions -/
 
 /-- DLMF 27.10.3: the finite Fourier coefficients `g(m) = k⁻¹ ∑_{n=1}^k f(n) e^{-2πimn/k}`. -/
-@[dlmf 27.10.E3]
+@[expose,
+  dlmf 27.10.E3]
 def finiteFourierCoeff (k : ℕ) (f : ℕ → ℂ) (m : ℕ) : ℂ :=
   (k : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 k, f n * Complex.exp (-(2 * π * I * m * n / k))
 
@@ -722,7 +723,8 @@ theorem ramanujanSum_eq_sum_divisors {k : ℕ} (hk : 0 < k) (n : ℕ) :
   exact ramanujanSum_eq_sum_divisors_gcd hk n
 
 /-- DLMF 27.10.6: `s_k(n) = ∑_{d∣(n,k)} f(d) g(k/d)`. -/
-@[dlmf 27.10.E6]
+@[expose,
+  dlmf 27.10.E6]
 def divisorConvolutionSum (f g : ℕ → ℂ) (k n : ℕ) : ℂ :=
   ∑ d ∈ (n.gcd k).divisors, f d * g (k / d)
 

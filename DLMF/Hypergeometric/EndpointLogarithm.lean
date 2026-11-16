@@ -16,7 +16,7 @@ equation (4.61). Reciprocal gamma factors retain the limit also at exceptional u
 parameters; the source's ordinary statement follows by multiplication by `Γ(a+b)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology

@@ -1,0 +1,676 @@
+{
+  "date": "2026-11-14",
+  "baseline_commit": "2da387eeb95c8bb7ff1712ef8112e3eee0df07a0",
+  "scope": "Parallel admission removal in elementary, theta, exponential-integral, Gamma and polynomial APIs",
+  "parallel_agents": 3,
+  "baseline_direct_admissions": 2399,
+  "remaining_direct_admissions": 2370,
+  "removed_direct_admissions": 29,
+  "new_admissions": 0,
+  "new_axioms": 0,
+  "changed_assumptions": [],
+  "changed_lean_files": [
+    "DLMF/Elementary/ExponentialTailStability.lean",
+    "DLMF/ExpIntegrals/ConvergingFactors.lean",
+    "DLMF/ExpIntegrals/EnvelopingModel.lean",
+    "DLMF/ExpIntegrals/GibbsLimit.lean",
+    "DLMF/Gamma/Characterizations.lean",
+    "DLMF/Gamma/DigammaPoles.lean",
+    "DLMF/Theta/JointConvergence.lean",
+    "DLMFMathlib/Algebra/Polynomial/DerivativeResolvent.lean",
+    "DLMFMathlib/Algebra/Polynomial/PartialFractionNumerator.lean"
+  ],
+  "admission_counts_by_file": {
+    "DLMF/Elementary/ExponentialTailStability.lean": {
+      "before": 8,
+      "after": 0
+    },
+    "DLMF/ExpIntegrals/ConvergingFactors.lean": {
+      "before": 5,
+      "after": 2
+    },
+    "DLMF/ExpIntegrals/EnvelopingModel.lean": {
+      "before": 5,
+      "after": 0
+    },
+    "DLMF/ExpIntegrals/GibbsLimit.lean": {
+      "before": 4,
+      "after": 3
+    },
+    "DLMF/Gamma/Characterizations.lean": {
+      "before": 1,
+      "after": 0
+    },
+    "DLMF/Gamma/DigammaPoles.lean": {
+      "before": 1,
+      "after": 0
+    },
+    "DLMF/Theta/JointConvergence.lean": {
+      "before": 3,
+      "after": 0
+    },
+    "DLMFMathlib/Algebra/Polynomial/DerivativeResolvent.lean": {
+      "before": 3,
+      "after": 0
+    },
+    "DLMFMathlib/Algebra/Polynomial/PartialFractionNumerator.lean": {
+      "before": 4,
+      "after": 0
+    }
+  },
+  "resolved_declarations": [
+    {
+      "name": "DLMF.Elementary.Real.summable_exponentialTail",
+      "module": "DLMF/Elementary/ExponentialTailStability.lean",
+      "line": 40,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Elementary.Real.exponentialTail_add_partialSum",
+      "module": "DLMF/Elementary/ExponentialTailStability.lean",
+      "line": 47,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Elementary.Real.exponentialTail_succ",
+      "module": "DLMF/Elementary/ExponentialTailStability.lean",
+      "line": 56,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Elementary.Real.exponentialTail_recurrence",
+      "module": "DLMF/Elementary/ExponentialTailStability.lean",
+      "line": 64,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Elementary.Real.tendsto_exponentialTail",
+      "module": "DLMF/Elementary/ExponentialTailStability.lean",
+      "line": 77,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Elementary.Real.exponentialTail_eq_regularizedGamma",
+      "module": "DLMF/Elementary/ExponentialTailStability.lean",
+      "line": 86,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Elementary.Real.tendsto_abs_error_div_exponentialTail",
+      "module": "DLMF/Elementary/ExponentialTailStability.lean",
+      "line": 111,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Elementary.Real.exponentialTail_sub_backward_sum",
+      "module": "DLMF/Elementary/ExponentialTailStability.lean",
+      "line": 124,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Confluent.ExponentialConvergingFactor.value_differential_equation",
+      "module": "DLMF/ExpIntegrals/ConvergingFactors.lean",
+      "line": 93,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Confluent.ExponentialConvergingFactor.first_coefficients",
+      "module": "DLMF/ExpIntegrals/ConvergingFactors.lean",
+      "line": 110,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Confluent.ExponentialConvergingFactor.coefficient_unique",
+      "module": "DLMF/ExpIntegrals/ConvergingFactors.lean",
+      "line": 142,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Confluent.Real.envelopingExpIntegral_eq_integral",
+      "module": "DLMF/ExpIntegrals/EnvelopingModel.lean",
+      "line": 50,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Confluent.Real.envelopingExpIntegral_eq_sum_add_remainder",
+      "module": "DLMF/ExpIntegrals/EnvelopingModel.lean",
+      "line": 81,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Confluent.Real.envelopingExpIntegralRemainder_sign",
+      "module": "DLMF/ExpIntegrals/EnvelopingModel.lean",
+      "line": 110,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Confluent.Real.abs_envelopingExpIntegralRemainder_le",
+      "module": "DLMF/ExpIntegrals/EnvelopingModel.lean",
+      "line": 126,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Confluent.Real.not_tendsto_envelopingExpIntegral_terms",
+      "module": "DLMF/ExpIntegrals/EnvelopingModel.lean",
+      "line": 169,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Confluent.Real.one_lt_gibbs_peak",
+      "module": "DLMF/ExpIntegrals/GibbsLimit.lean",
+      "line": 58,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Gamma.Real.eq_Gamma_of_tendsto_ratio",
+      "module": "DLMF/Gamma/Characterizations.lean",
+      "line": 28,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Gamma.tendsto_mul_digamma_neg_nat",
+      "module": "DLMF/Gamma/DigammaPoles.lean",
+      "line": 38,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Theta.tendstoLocallyUniformlyOn_jacobiThetaTau_series",
+      "module": "DLMF/Theta/JointConvergence.lean",
+      "line": 86,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Theta.analyticOnNhd_jacobiThetaTau_joint",
+      "module": "DLMF/Theta/JointConvergence.lean",
+      "line": 193,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Theta.deriv_jacobiThetaTau_tau",
+      "module": "DLMF/Theta/JointConvergence.lean",
+      "line": 331,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Polynomial.mul_derivativeResolvent_sub_derivative",
+      "module": "DLMFMathlib/Algebra/Polynomial/DerivativeResolvent.lean",
+      "line": 37,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Polynomial.mul_sub_derivative_eq_iff",
+      "module": "DLMFMathlib/Algebra/Polynomial/DerivativeResolvent.lean",
+      "line": 55,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Polynomial.natDegree_derivativeResolvent_le",
+      "module": "DLMFMathlib/Algebra/Polynomial/DerivativeResolvent.lean",
+      "line": 77,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Polynomial.sum_div_sub_eq_eval_simplePoleNumerator_div_prod",
+      "module": "DLMFMathlib/Algebra/Polynomial/PartialFractionNumerator.lean",
+      "line": 50,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Polynomial.coeff_simplePoleNumerator_pred",
+      "module": "DLMFMathlib/Algebra/Polynomial/PartialFractionNumerator.lean",
+      "line": 64,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Polynomial.coeff_simplePoleNumerator_sub_two",
+      "module": "DLMFMathlib/Algebra/Polynomial/PartialFractionNumerator.lean",
+      "line": 77,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Polynomial.natDegree_simplePoleNumerator_le_of_sum_eq_zero",
+      "module": "DLMFMathlib/Algebra/Polynomial/PartialFractionNumerator.lean",
+      "line": 96,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "new_proved_helpers": [
+    {
+      "name": "DLMF.Confluent.ExponentialConvergingFactor.value_eq_expIntegralE",
+      "module": "DLMF/ExpIntegrals/ConvergingFactors.lean",
+      "line": 62,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Confluent.Real.envelopingExpIntegralRemainder_eq_expIntegralE",
+      "module": "DLMF/ExpIntegrals/EnvelopingModel.lean",
+      "line": 56,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "formerly_admission_dependent_corollaries_audited": [
+    {
+      "name": "DLMF.Confluent.Real.hasAsymptoticExpansion_envelopingExpIntegral",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Elementary.Real.sub_exponentialTail_eq_initial_error",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Polynomial.coeff_simplePoleNumerator_sub_two_of_sum_eq_zero",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "preservation": {
+    "report": "reports/ProofRound20261114Preservation.json",
+    "status": "passed",
+    "checked_public_declarations": 28054,
+    "existing_public_statement_changes": [],
+    "definition_body_changes": [],
+    "dlmf_tag_changes": [],
+    "public_renames": [],
+    "new_modules": []
+  },
+  "validation": {
+    "ordinary_build": {
+      "command": "flock /tmp/lean-DLMF-proof-build.lock -c 'lake build > /tmp/DLMF-build.log 2>&1'",
+      "exit_code": 0,
+      "jobs": 19798
+    },
+    "entry_build": {
+      "command": [
+        "lake",
+        "build",
+        "DLMF",
+        "DLMF.Basic",
+        "DLMFMathlib"
+      ],
+      "exit_code": 0,
+      "jobs": 19797
+    },
+    "targeted_module_builds": [
+      {
+        "modules": [
+          "DLMF.Gamma.Characterizations",
+          "DLMF.Gamma.DigammaPoles",
+          "DLMFMathlib.Algebra.Polynomial.DerivativeResolvent"
+        ],
+        "exit_code": 0,
+        "jobs": 7842
+      },
+      {
+        "modules": [
+          "DLMF.Elementary.ExponentialTailStability"
+        ],
+        "exit_code": 0
+      },
+      {
+        "modules": [
+          "DLMFMathlib.Algebra.Polynomial.PartialFractionNumerator"
+        ],
+        "exit_code": 0,
+        "jobs": 6327
+      },
+      {
+        "modules": [
+          "DLMF.ExpIntegrals.EnvelopingModel",
+          "DLMF.ExpIntegrals.GibbsLimit",
+          "DLMF.ExpIntegrals.ConvergingFactors"
+        ],
+        "exit_code": 0,
+        "jobs": 10377
+      },
+      {
+        "modules": [
+          "DLMF.Theta.JointConvergence"
+        ],
+        "exit_code": 0,
+        "jobs": 6514
+      }
+    ],
+    "direct_source_checks": [
+      {
+        "file": "DLMF/Gamma/Characterizations.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/Gamma/Characterizations.lean"
+        ],
+        "exit_code": 0
+      },
+      {
+        "file": "DLMF/Gamma/DigammaPoles.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/Gamma/DigammaPoles.lean"
+        ],
+        "exit_code": 0
+      },
+      {
+        "file": "DLMFMathlib/Algebra/Polynomial/DerivativeResolvent.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Algebra/Polynomial/DerivativeResolvent.lean"
+        ],
+        "exit_code": 0
+      },
+      {
+        "file": "DLMF/ExpIntegrals/EnvelopingModel.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/ExpIntegrals/EnvelopingModel.lean"
+        ],
+        "exit_code": 0
+      },
+      {
+        "file": "DLMF/ExpIntegrals/GibbsLimit.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/ExpIntegrals/GibbsLimit.lean"
+        ],
+        "exit_code": 0
+      },
+      {
+        "file": "DLMF/ExpIntegrals/ConvergingFactors.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/ExpIntegrals/ConvergingFactors.lean"
+        ],
+        "exit_code": 0
+      },
+      {
+        "file": "DLMF/Elementary/ExponentialTailStability.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/Elementary/ExponentialTailStability.lean"
+        ],
+        "exit_code": 0
+      },
+      {
+        "file": "DLMFMathlib/Algebra/Polynomial/PartialFractionNumerator.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Algebra/Polynomial/PartialFractionNumerator.lean"
+        ],
+        "exit_code": 0
+      },
+      {
+        "file": "DLMF/Theta/JointConvergence.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/Theta/JointConvergence.lean"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "axiom_audit": {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "/tmp/DLMF-proof-final-axioms.lean"
+      ],
+      "exit_code": 0,
+      "declarations": 34,
+      "sorryAx": false,
+      "only_standard_axioms": true
+    },
+    "import_survey": {
+      "command": "python3 scripts/import_survey.py",
+      "exit_code": 0,
+      "new_two_way_area_pairs": [],
+      "foundational_violations": 0,
+      "foundational_closure_violations": 0,
+      "missing_imports": 0,
+      "file_import_cycles": 0
+    },
+    "file_length_check": {
+      "command": "python3 scripts/check_file_lengths.py",
+      "exit_code": 0,
+      "files": 2270
+    },
+    "maximum_affected_source_line_length": 96,
+    "git_diff_check": {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  },
+  "source_hashes": {
+    "DLMF/Elementary/ExponentialTailStability.lean": "21388bcd4e0d55e7f5bf923ea8faaac76f62bdf5b5363367df4b02253a94c098",
+    "DLMF/ExpIntegrals/ConvergingFactors.lean": "20e043ede391bd501dbafd9fddab93617f1e82a9015b6120e57e680e31e9e25e",
+    "DLMF/ExpIntegrals/EnvelopingModel.lean": "8812e7fa90cf38cfd2c848f381d15e8f6cbc639f8e8d2cc2af8800fc4b6f2ac9",
+    "DLMF/ExpIntegrals/GibbsLimit.lean": "51840d90066b658749eb1c056b129dbd482d37b5581b3bc32f381f67863d4e31",
+    "DLMF/Gamma/Characterizations.lean": "5d2421dec9e0aabe5a474723806d3cea391b2723a1fc68cdc05cb60d96462b0e",
+    "DLMF/Gamma/DigammaPoles.lean": "345075f0ee2c5e52aa3c1f5cb549eebd8abb941451d58ce31ab7f79f9cf6e5d3",
+    "DLMF/Theta/JointConvergence.lean": "313820859e80749c5971d472431b814c150360e1861520ba81eb549f56ed33e5",
+    "DLMFMathlib/Algebra/Polynomial/DerivativeResolvent.lean": "79605ca23284c29ceb4b58651916a98d31b0eef2ba6111f4a46ad6ded3f0a4a5",
+    "DLMFMathlib/Algebra/Polynomial/PartialFractionNumerator.lean": "b7c751744625fd029d08dd20514c7563c26ad9159cffaefabc5016282930d956",
+    "README.md": "94e3c2a6d537f0b69fe49fc957bc84afee28a96d2c73254c9fcef9f492a3047f",
+    "CREDITS.md": "09d024f438ef334c1ba5772d182652f789c43f0f1de98aa5f1fda5da98bb0ec7",
+    "REVIEW.md": "43c218f31fca333104562af5fab08d143b439715df94fa82723c7eade21c7498",
+    "reports/ProofRound20261114Preservation.json": "edc59a794ff54b3b074f9f26158936dc75f941a5934bb451aac36749396e2cbb"
+  },
+  "suspected_false_statements": [],
+  "remaining_in_edited_modules": [
+    {
+      "module": "DLMF/ExpIntegrals/GibbsLimit.lean",
+      "admissions": 3,
+      "scope": "Fourier approximation, scaled limit and finite first-peak extremum"
+    },
+    {
+      "module": "DLMF/ExpIntegrals/ConvergingFactors.lean",
+      "admissions": 2,
+      "scope": "Rotated integral and uniform growing-index remainder"
+    }
+  ]
+}

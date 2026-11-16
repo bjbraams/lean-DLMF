@@ -5,6 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexKernels
+public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.CosSqChainRule
+public import DLMFMathlib.Analysis.SpecialFunctions.Elliptic.LatticeContinuity
+public import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
+public import DLMFMathlib.Order.Set.NthLeast
+public import DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration
+
+public import DLMFMathlib.Analysis.Integral.PolynomialExponential
 public import DLMFMathlib.Analysis.Complex.LatticeMultipliers
 public import DLMFMathlib.Combinatorics.SimpleGraph.MatchingInvolution
 public import DLMFMathlib.Combinatorics.BinomialDifferences
@@ -64,6 +72,7 @@ public import DLMFMathlib.Analysis.ODE.ParameterDependence
 public import DLMFMathlib.Analysis.Asymptotics.PerturbedLaplace
 public import DLMFMathlib.Analysis.Calculus.SeparationCoordinates
 public import DLMFMathlib.Analysis.Asymptotics.EulerTransformation
+public import DLMFMathlib.Analysis.Asymptotics.ConvergentInversePowerSeries
 public import DLMFMathlib.Analysis.Complex.CoefficientAsymptotics
 public import DLMFMathlib.Combinatorics.SimpleGraph.MatchingPolynomial
 public import DLMFMathlib.NumberTheory.LcmGrowth
@@ -1340,6 +1349,23 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 
 * `DLMFMathlib.Analysis.ODE.VanishingLiouvilleGreenError`:
   Exact vanishing of adjacent complex Liouville–Green endpoint errors.
+
+
+## Shared order and integration APIs
+
+* `DLMFMathlib.Order.Set.NthLeast`: finite-rank order statistics and their uniqueness.
+* `DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration`: continuous simple-zero branches.
+* `DLMFMathlib.MeasureTheory.Integral.IntervalIntegral`: real embeddings of interval-integrable
+  functions into arbitrary `RCLike` targets, and normalized shrinking-segment integral limits.
+
+* `DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.CosSqChainRule`: first and second derivatives
+  through the squared cosine.
+
+* `DLMFMathlib.Analysis.SpecialFunctions.Elliptic.LatticeContinuity`: vanishing of continuous
+  functions off a period lattice.
+
+* `DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexKernels`: continuity and positive norm
+  bounds for complex sine kernels.
 -/
 
 /-!
@@ -1350,4 +1376,9 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 /-!
 * `DLMFMathlib.Analysis.Asymptotics.PowerTailRemainder`:
   Strict first-omitted-term bounds for real power tails.
+
+* `DLMFMathlib.Analysis.Integral.PolynomialExponential`:
+  Integrability of polynomially weighted decaying exponentials on the positive ray.
+* `DLMFMathlib.Analysis.Asymptotics.ConvergentInversePowerSeries`:
+  asymptotic expansions from convergent, geometrically bounded inverse-power series.
 -/

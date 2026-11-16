@@ -47,27 +47,31 @@ specified limit. Formal `E` and `H` series are coefficient families, asserted co
 where DLMF claims convergence (`p = q + 1`, `|z| > 1`). Residues use the TauCeti residue API.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset
 open scoped Topology Real
 noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- The positive exponential index kappa, for p<q+1 (16.11.3). -/
-@[dlmf 16.11.E3]
+@[expose,
+  dlmf 16.11.E3]
 def genAsymptoticKappa (p q : ℕ) : ℕ := q + 1 - p
 
 /-- The full complex exponent nu (16.11.3). -/
-@[dlmf 16.11.E3]
+@[expose,
+  dlmf 16.11.E3]
 def genAsymptoticNu {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) : ℂ :=
   (∑ j, a j) - (∑ j, b j) + ((q : ℂ) - p) / 2
 
 /-- Append the fixed lower parameter b_(q+1)=1 used by the coefficient recurrence. -/
+@[expose]
 def genAsymptoticAugment {q : ℕ} (b : Fin q → ℂ) (j : Fin (q + 1)) : ℂ :=
   if hj : j.val < q then b ⟨j.val, hj⟩ else 1
 
 /-- The raw e_(k,m) coefficient, where the augmented lower parameters are distinct. -/
-@[dlmf 16.11.E5]
+@[expose,
+  dlmf 16.11.E5]
 def genAsymptoticEkm {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (k m : ℕ) : ℂ :=
   ∑ j : Fin (q + 1),
     pochhammer (1 - genAsymptoticNu a b - genAsymptoticKappa p q * genAsymptoticAugment b j + m)
@@ -76,7 +80,8 @@ def genAsymptoticEkm {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (k m : 
       (∏ i ∈ univ.erase j, (genAsymptoticAugment b i - genAsymptoticAugment b j))
 
 /-- Raw c coefficients from the complete finite recurrence (16.11.4). -/
-@[dlmf 16.11.E4]
+@[expose,
+  dlmf 16.11.E4]
 def genAsymptoticCRaw {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) : ℕ → ℂ
   | 0 => 1
   | k + 1 => -(∑ m : Fin (k + 1), genAsymptoticCRaw a b m.val *
@@ -85,15 +90,18 @@ def genAsymptoticCRaw {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) : ℕ 
 termination_by k => k
 
 /-- Distinct generic perturbation of the lower parameters, keeping the appended one fixed. -/
+@[expose]
 def genAsymptoticPerturb {q : ℕ} (b : Fin q → ℂ) (ε : ℂ) (j : Fin q) : ℂ :=
   b j + (j.val + 1) * ε
 
 /-- The coefficient c_k with removable repeated-parameter cases retained by continuation. -/
+@[expose]
 def genAsymptoticC {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (k : ℕ) : ℂ :=
   limUnder (𝓝[≠] (0 : ℂ)) (fun ε => genAsymptoticCRaw a (genAsymptoticPerturb b ε) k)
 
 /-- The kth formal exponential term E_(p,q) on the logarithm sheet w (16.11.1). -/
-@[dlmf 16.11.E1]
+@[expose,
+  dlmf 16.11.E1]
 def genETermLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (w : ℂ) (k : ℕ) : ℂ :=
   let κ := (genAsymptoticKappa p q : ℂ)
   let ν := genAsymptoticNu a b
@@ -102,7 +110,8 @@ def genETermLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (w : ℂ) (k
     Complex.exp ((ν - k) * (Complex.log κ + w / κ))
 
 /-- The formal algebraic simple-pole term H_(p,q) on logarithm sheet w (16.11.2). -/
-@[dlmf 16.11.E2]
+@[expose,
+  dlmf 16.11.E2]
 def genHTermLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     (w : ℂ) (jk : Fin p × ℕ) : ℂ :=
   (-1 : ℂ) ^ jk.2 / jk.2.factorial * Gamma (a jk.1 + jk.2) *
@@ -111,38 +120,46 @@ def genHTermLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     Complex.exp ((-a jk.1 - jk.2) * w)
 
 /-- The distinct upper-pole set, which does not count resonant coincidences twice. -/
+@[expose]
 def genHPoleSet {p : ℕ} (a : Fin p → ℂ) : Set ℂ :=
   {s | ∃ j : Fin p, ∃ k : ℕ, s = -a j - k}
 
 /-- The algebraic formal term at any pole, including logarithmic multiple-pole terms. -/
+@[expose]
 def genHResidueLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (w s : ℂ) : ℂ :=
   TauCeti.Contour.residue (barnesKernelLog (parametersOfFin a) (parametersOfFin b) w) s
 
 /-- A finite set of distinct algebraic poles through order N. -/
+@[expose]
 def genHPoleTrunc {p : ℕ} (a : Fin p → ℂ) (N : ℕ) : Finset ℂ := by
   classical
   exact ((Finset.univ : Finset (Fin p)).product (Finset.range N)).image
       (fun jk : Fin p × ℕ => -a jk.1 - jk.2)
 
 /-- The finite algebraic expansion, retaining full residues at resonant poles. -/
+@[expose]
 def genHTruncLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (w : ℂ) (N : ℕ) : ℂ :=
   ∑ s ∈ genHPoleTrunc a N, genHResidueLog a b w s
 
 /-- The exponential remainder scale, with its branch fixed by w. -/
+@[expose]
 def genEScaleLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (w : ℂ) (N : ℕ) : ℂ :=
   let κ := (genAsymptoticKappa p q : ℂ)
   Complex.exp (κ * Complex.exp (w / κ)) *
     Complex.exp ((genAsymptoticNu a b - N) * (Complex.log κ + w / κ))
 
 /-- An algebraic remainder bound, with sufficient logarithmic degree for repeated poles. -/
+@[expose]
 def genHScaleLog {p : ℕ} (a : Fin p → ℂ) (w : ℂ) (N : ℕ) : ℝ :=
   (1 + ‖w‖) ^ (p - 1) * ∑ j, ‖Complex.exp ((-a j - N) * w)‖
 
 /-- Approach to infinity in a closed half of the full principal logarithm sector. -/
+@[expose]
 def genInfinityLogHalf (ε : ℝ) : Filter ℂ :=
   comap Complex.re atTop ⊓ 𝓟 {w : ℂ | |w.im| ≤ Real.pi ∧ 0 ≤ ε * w.im}
 
 /-- The selected large-parameter shift for16.11.10. -/
+@[expose]
 def genPartialShift {n : ℕ} (a : Fin n → ℂ) (k : ℕ) (r : ℝ) (j : Fin n) : ℂ :=
   if j.val < k then a j + r else a j
 
@@ -257,6 +274,7 @@ private lemma prod_erase_succ {m : ℕ} (f : Fin (m + 1) → ℂ) (k : Fin m) :
 private noncomputable def monomialSum {n : ℕ} (d : ℕ) (x : Fin n → ℂ) : ℂ :=
   ∑ j, x j ^ d / ∏ i ∈ univ.erase j, (x j - x i)
 
+/-- Adding one coefficient gives the recurrence for the finite monomial sum. -/
 private lemma monomialSum_succ {m : ℕ} (d : ℕ) (x : Fin (m + 1) → ℂ) (hx : Function.Injective x) :
     monomialSum (d + 1) x = monomialSum d (Fin.tail x) + x 0 * monomialSum d x := by
   have hsplit : monomialSum (d + 1) x =
@@ -274,6 +292,7 @@ private lemma monomialSum_succ {m : ℕ} (d : ℕ) (x : Fin (m + 1) → ℂ) (hx
   field_simp
 
 
+/-- The finite monomial sum extends continuously with its prescribed parameter values. -/
 private lemma exists_continuous_monomialSum (n d : ℕ) :
     ∃ Q : (Fin n → ℂ) → ℂ, Continuous Q ∧
       ∀ x, Function.Injective x → monomialSum d x = Q x := by
@@ -345,6 +364,7 @@ namespace CoefficientLimit
 
 open Polynomial DividedDifference
 
+/-- An affine perturbation of a nonzero parameter remains nonzero near the base point. -/
 private lemma eventually_affine_ne_zero (α β : ℂ) (hβ : β ≠ 0) :
     ∀ᶠ ε in 𝓝[≠] (0 : ℂ), α + β * ε ≠ 0 := by
   by_cases hα : α = 0
@@ -359,12 +379,14 @@ private lemma eventually_affine_ne_zero (α β : ℂ) (hβ : β ≠ 0) :
 /-- Slopes of the perturbed augmented parameters. -/
 private def augmentSlope (q : ℕ) (j : Fin (q + 1)) : ℂ := if j.val < q then (j.val + 1 : ℂ) else 0
 
+/-- The augmented parameter list agrees with its explicitly perturbed form. -/
 private lemma augment_perturb {q : ℕ} (b : Fin q → ℂ) (ε : ℂ) (j : Fin (q + 1)) :
     genAsymptoticAugment (genAsymptoticPerturb b ε) j =
       genAsymptoticAugment b j + augmentSlope q j * ε := by
   unfold genAsymptoticAugment augmentSlope genAsymptoticPerturb
   split_ifs <;> simp
 
+/-- Distinct augmentation slopes give distinct parameters. -/
 private lemma augmentSlope_injective (q : ℕ) : Function.Injective (augmentSlope q) := by
   intro i j h
   unfold augmentSlope at h
@@ -376,6 +398,7 @@ private lemma augmentSlope_injective (q : ℕ) : Function.Injective (augmentSlop
   · exact absurd h.symm (by norm_cast)
   · omega
 
+/-- The augmented parameter family is injective for sufficiently small perturbations. -/
 private lemma eventually_injective_augment {q : ℕ} (b : Fin q → ℂ) :
     ∀ᶠ ε in 𝓝[≠] (0 : ℂ),
       Function.Injective (genAsymptoticAugment (genAsymptoticPerturb b ε)) := by
@@ -398,17 +421,20 @@ private lemma eventually_injective_augment {q : ℕ} (b : Fin q → ℂ) :
   by_contra hne
   exact hε (i, j) hne he
 
+/-- The augmented perturbation depends continuously on the parameter. -/
 private lemma continuous_augment_perturb {q : ℕ} (b : Fin q → ℂ) :
     Continuous fun ε : ℂ => genAsymptoticAugment (genAsymptoticPerturb b ε) := by
   refine continuous_pi fun j => ?_
   simp_rw [augment_perturb]
   fun_prop
 
+/-- The perturbed exponent depends continuously on the parameter. -/
 private lemma continuous_nu_perturb {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) :
     Continuous fun ε : ℂ => genAsymptoticNu a (genAsymptoticPerturb b ε) := by
   unfold genAsymptoticNu genAsymptoticPerturb
   fun_prop
 
+/-- The coefficient family admits the stated continuous parameter extension. -/
 private lemma exists_continuous_ekm {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (k m : ℕ) :
     ∃ G : ℂ → ℂ, Continuous G ∧ ∀ ε,
       Function.Injective (genAsymptoticAugment (genAsymptoticPerturb b ε)) →
@@ -469,6 +495,7 @@ private lemma exists_continuous_ekm {p q : ℕ} (a : Fin p → ℂ) (b : Fin q �
   simp only [ν, κ]
   ring
 
+/-- The unnormalized asymptotic coefficient admits a continuous parameter extension. -/
 private lemma exists_continuous_cRaw {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (k : ℕ) :
     ∃ G : ℂ → ℂ, Continuous G ∧
       ∀ᶠ ε in 𝓝[≠] (0 : ℂ), genAsymptoticCRaw a (genAsymptoticPerturb b ε) k = G ε := by
@@ -523,6 +550,7 @@ private lemma analyticAt_Gamma_of_ne_neg_nat {c : ℂ} (hc : ∀ m : ℕ, c ≠ 
     (hU.mem_nhds hc)
 
 /-- Local pole factor of Gamma at `-m`. -/
+@[expose]
 noncomputable def gammaPoleFactor (m : ℕ) (x : ℂ) : ℂ :=
   Gamma (x + m + 1) / ∏ k ∈ range m, (x + k)
 
@@ -593,11 +621,13 @@ private lemma Gamma_eq_zpow_mul_gammaPoleFactor (m : ℕ) :
   field_simp
 
 /-- Gamma with its possible simple pole at `c` removed. -/
+@[expose]
 noncomputable def poleRemovedGamma (c : ℂ) (x : ℂ) : ℂ := by
   classical
   exact if h : ∃ m : ℕ, c = -m then gammaPoleFactor h.choose x else Gamma x
 
 /-- The pole exponent of Gamma at `c`. -/
+@[expose]
 noncomputable def gammaPoleOrder (c : ℂ) : ℕ := by
   classical
   exact if ∃ m : ℕ, c = -m then 1 else 0

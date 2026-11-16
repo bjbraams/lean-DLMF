@@ -25,7 +25,7 @@ The numerical root tables of §4.46 are out of scope. The proof uses the project
 evaluations and the three-term recurrence of Bessel functions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real

@@ -32,7 +32,7 @@ recorded.
   §1.2.
 -/
 
-@[expose] public section
+public section
 
 open Finset Set Filter
 

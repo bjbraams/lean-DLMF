@@ -27,7 +27,7 @@ themselves are proved in `DLMF.Airy.Equation`.
   real line and in the closed sector `|arg z| ≤ π/3`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set Asymptotics
 open scoped Real Topology
 namespace DLMF.Airy

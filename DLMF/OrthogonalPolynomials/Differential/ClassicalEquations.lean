@@ -46,7 +46,7 @@ Jacobi and Gegenbauer statements retain regularity hypotheses because the projec
 hypergeometric definitions do not implement continuation in singular parameters.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 

@@ -35,7 +35,7 @@ All maps are stated on open sets where their denominators do not vanish. Square 
 branches are covered at once.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 

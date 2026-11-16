@@ -10,8 +10,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 
@@ -56,7 +56,7 @@ Corrections of the printed text (verified symbolically along the Hamiltonian flo
   `q = κ₀(zσ'' + θσ' + 2κ₀κ∞z)/σ'²` (DLMF prints `p = σ'/(2κ₀)` and `-θσ'`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology

@@ -20,7 +20,7 @@ parity of `θ₁, …, θ₄` are in `DLMF.Elliptic.Basic.ThetaPeriodicity`.
   `z = 0`).
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real

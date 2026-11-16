@@ -59,7 +59,7 @@ multiplicative constant. In 4.8.5 all integer logarithm shifts are retained, not
 of the exponent.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset Polynomial
 open scoped Topology Real
 noncomputable section
@@ -211,6 +211,7 @@ theorem tendsto_cpow_mul_exp_neg_sector (a : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδ
     _ = K * (‖z‖ ^ a.re * Real.exp (-Real.sin δ * ‖z‖)) := by ring
 
 /-- Exact positive cutoff for the logarithm inequality, without a decimal approximation. -/
+@[expose]
 def logInequalityCutoff : ℝ := sSup {x : ℝ | 0 < x ∧ x < 1 ∧ -Real.log (1 - x) ≤ 3 * x / 2}
 
 /-- Members of the logarithm cutoff set lie below `9/10`. -/
@@ -452,6 +453,7 @@ theorem rpow_one_add_bounds {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
   constructor <;> apply Real.exp_lt_exp.mpr <;> nlinarith
 
 /-- Exact nonzero cutoff for the linear exponential upper bound. -/
+@[expose]
 def expInequalityCutoff : ℝ := sSup {x : ℝ | 0 < x ∧ Real.exp (-x) ≤ 1 - x / 2}
 
 /-- Members of the exponential cutoff set lie below two. -/
@@ -798,6 +800,7 @@ theorem log_add_hasSum_odd {a : ℝ} (ha : 0 < a) {z : ℂ} (hz : -a ≤ z.re) (
   simpa only [hratio, hlog] using h
 
 /-- The complex falling factorial, including its empty product. -/
+@[expose]
 def fallingPower (a : ℂ) (n : ℕ) : ℂ := ∏ j ∈ range n, (a - j)
 
 /-- Falling-factorial coefficients agree with Mathlib's generalized binomial coefficients. -/

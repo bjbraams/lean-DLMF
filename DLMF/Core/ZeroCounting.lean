@@ -37,7 +37,7 @@ for an entire function that is not identically zero.
   gives exactly one zero in the disc.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Metric Set Filter
 open scoped Topology
@@ -67,46 +67,50 @@ section Enumeration
 variable {f : ℂ → ℂ} {S : Set ℂ}
 
 /-- The zeros of `f` in `S` of modulus `< r`. -/
-private abbrev B (f : ℂ → ℂ) (S : Set ℂ) (r : ℝ) : Set ℂ := {w : ℂ | w ∈ S ∧ f w = 0 ∧ ‖w‖ < r}
+private abbrev zerosBelowRadius (f : ℂ → ℂ) (S : Set ℂ) (r : ℝ) : Set ℂ := {w : ℂ | w ∈ S ∧ f w = 0
+    ∧ ‖w‖ < r}
 
 /-- Counting smaller zeros is monotone in the modulus. -/
-private lemma B_ncard_le (hfin : ∀ r : ℝ, (B f S r).Finite) {r s : ℝ} (h : r ≤ s) :
-    (B f S r).ncard ≤ (B f S s).ncard :=
+private lemma ncard_zerosBelowRadius_le (hfin : ∀ r : ℝ, (zerosBelowRadius f S r).Finite) {r s : ℝ}
+    (h : r ≤ s) :
+    (zerosBelowRadius f S r).ncard ≤ (zerosBelowRadius f S s).ncard :=
   Set.ncard_le_ncard (fun _ hw => ⟨hw.1, hw.2.1, hw.2.2.trans_le h⟩) (hfin s)
 
 /-- A zero of strictly smaller modulus has strictly fewer zeros below it. -/
-private lemma B_ncard_lt (hfin : ∀ r : ℝ, (B f S r).Finite) {w z : ℂ} (hw : w ∈ S)
-    (hw0 : f w = 0) (h : ‖w‖ < ‖z‖) : (B f S ‖w‖).ncard < (B f S ‖z‖).ncard := by
-  have hsub : insert w (B f S ‖w‖) ⊆ B f S ‖z‖ := by
+private lemma ncard_zerosBelowRadius_lt (hfin : ∀ r : ℝ, (zerosBelowRadius f S r).Finite) {w z : ℂ}
+    (hw : w ∈ S)
+    (hw0 : f w = 0) (h : ‖w‖ < ‖z‖) : (zerosBelowRadius f S ‖w‖).ncard < (zerosBelowRadius f S
+      ‖z‖).ncard := by
+  have hsub : insert w (zerosBelowRadius f S ‖w‖) ⊆ zerosBelowRadius f S ‖z‖ := by
     rintro v (rfl | hv)
     · exact ⟨hw, hw0, h⟩
     · exact ⟨hv.1, hv.2.1, hv.2.2.trans h⟩
-  have hnot : w ∉ B f S ‖w‖ := fun hv => lt_irrefl _ hv.2.2
+  have hnot : w ∉ zerosBelowRadius f S ‖w‖ := fun hv => lt_irrefl _ hv.2.2
   have := Set.ncard_le_ncard hsub (hfin _)
   rw [Set.ncard_insert_of_notMem hnot (hfin _)] at this
   omega
 
 /-- If the enumeration is well defined for every index, the zeros in `S` have distinct moduli. -/
-private lemma injOn_of_spec (hfin : ∀ r : ℝ, (B f S r).Finite)
+private lemma injOn_of_spec (hfin : ∀ r : ℝ, (zerosBelowRadius f S r).Finite)
     (hspec : ∀ k : ℕ, 1 ≤ k → orderedZero f S k ∈ S ∧ f (orderedZero f S k) = 0 ∧
-      (B f S ‖orderedZero f S k‖).ncard = k - 1) :
+      (zerosBelowRadius f S ‖orderedZero f S k‖).ncard = k - 1) :
     InjOn (fun z : ℂ => ‖z‖) {z : ℂ | z ∈ S ∧ f z = 0} := by
   intro z hz z' hz' hzz
   simp only at hzz
   by_contra hne
-  set m := (B f S ‖z‖).ncard
+  set m := (zerosBelowRadius f S ‖z‖).ncard
   obtain ⟨hu, hu0, hcu⟩ := hspec (m + 2) (by omega)
   set u := orderedZero f S (m + 2)
   rcases le_or_gt ‖u‖ ‖z‖ with hle | hlt
-  · have := B_ncard_le hfin hle
+  · have := ncard_zerosBelowRadius_le hfin hle
     omega
-  · have hsub : insert z (insert z' (B f S ‖z‖)) ⊆ B f S ‖u‖ := by
+  · have hsub : insert z (insert z' (zerosBelowRadius f S ‖z‖)) ⊆ zerosBelowRadius f S ‖u‖ := by
       rintro v (rfl | rfl | hv)
       · exact ⟨hz.1, hz.2, hlt⟩
       · exact ⟨hz'.1, hz'.2, hzz ▸ hlt⟩
       · exact ⟨hv.1, hv.2.1, hv.2.2.trans hlt⟩
-    have hz'n : z' ∉ B f S ‖z‖ := fun hv => lt_irrefl _ (hzz ▸ hv.2.2)
-    have hzn : z ∉ insert z' (B f S ‖z‖) := by
+    have hz'n : z' ∉ zerosBelowRadius f S ‖z‖ := fun hv => lt_irrefl _ (hzz ▸ hv.2.2)
+    have hzn : z ∉ insert z' (zerosBelowRadius f S ‖z‖) := by
       rintro (h | hv)
       · exact hne h
       · exact lt_irrefl _ hv.2.2
@@ -116,7 +120,7 @@ private lemma injOn_of_spec (hfin : ∀ r : ℝ, (B f S r).Finite)
     omega
 
 /-- Given distinct moduli and infinitely many zeros, the next zero above any modulus exists. -/
-private lemma exists_next (hfin : ∀ r : ℝ, (B f S r).Finite)
+private lemma exists_next (hfin : ∀ r : ℝ, (zerosBelowRadius f S r).Finite)
     (hinf : {z : ℂ | z ∈ S ∧ f z = 0}.Infinite) (r : ℝ) :
     ∃ z, z ∈ S ∧ f z = 0 ∧ r < ‖z‖ ∧ ∀ w, w ∈ S → f w = 0 → r < ‖w‖ → ‖z‖ ≤ ‖w‖ := by
   obtain ⟨w₀, ⟨hw₀S, hw₀0⟩, hw₀r⟩ : ∃ w ∈ {z : ℂ | z ∈ S ∧ f z = 0}, r < ‖w‖ := by
@@ -133,10 +137,10 @@ private lemma exists_next (hfin : ∀ r : ℝ, (B f S r).Finite)
   · exact hz.2.2.2.trans h.le
 
 /-- With distinct moduli and infinitely many zeros, every count `n` is attained. -/
-private lemma exists_count (hfin : ∀ r : ℝ, (B f S r).Finite)
+private lemma exists_count (hfin : ∀ r : ℝ, (zerosBelowRadius f S r).Finite)
     (hinj : InjOn (fun z : ℂ => ‖z‖) {z : ℂ | z ∈ S ∧ f z = 0})
     (hinf : {z : ℂ | z ∈ S ∧ f z = 0}.Infinite) (n : ℕ) :
-    ∃ z, z ∈ S ∧ f z = 0 ∧ (B f S ‖z‖).ncard = n := by
+    ∃ z, z ∈ S ∧ f z = 0 ∧ (zerosBelowRadius f S ‖z‖).ncard = n := by
   induction n with
   | zero =>
     obtain ⟨z, hzS, hz0, -, hmin⟩ := exists_next hfin hinf (-1)
@@ -149,7 +153,7 @@ private lemma exists_count (hfin : ∀ r : ℝ, (B f S r).Finite)
     obtain ⟨z, hzS, hz0, hzn⟩ := ih
     obtain ⟨z', hz'S, hz'0, hzz', hmin⟩ := exists_next hfin hinf ‖z‖
     refine ⟨z', hz'S, hz'0, ?_⟩
-    have heq : B f S ‖z'‖ = insert z (B f S ‖z‖) := by
+    have heq : zerosBelowRadius f S ‖z'‖ = insert z (zerosBelowRadius f S ‖z‖) := by
       ext w
       constructor
       · rintro ⟨hwS, hw0, hwlt⟩
@@ -160,7 +164,7 @@ private lemma exists_count (hfin : ∀ r : ℝ, (B f S r).Finite)
       · rintro (rfl | hw)
         · exact ⟨hzS, hz0, hzz'⟩
         · exact ⟨hw.1, hw.2.1, hw.2.2.trans hzz'⟩
-    have hnot : z ∉ B f S ‖z‖ := fun hv => lt_irrefl _ hv.2.2
+    have hnot : z ∉ zerosBelowRadius f S ‖z‖ := fun hv => lt_irrefl _ hv.2.2
     rw [heq, Set.ncard_insert_of_notMem hnot (hfin _), hzn]
 
 /-- **The modulus enumeration is well defined** exactly when the zeros of `f` in `S` have
@@ -199,9 +203,9 @@ theorem orderedZero_strictMonoOn
   simp only [mem_Ici] at hk hl
   by_contra hle
   push Not at hle
-  have := B_ncard_le hfin hle
-  have h1 : (B f S ‖orderedZero f S k‖).ncard = k - 1 := (hspec k hk).2.2
-  have h2 : (B f S ‖orderedZero f S l‖).ncard = l - 1 := (hspec l hl).2.2
+  have := ncard_zerosBelowRadius_le hfin hle
+  have h1 : (zerosBelowRadius f S ‖orderedZero f S k‖).ncard = k - 1 := (hspec k hk).2.2
+  have h2 : (zerosBelowRadius f S ‖orderedZero f S l‖).ncard = l - 1 := (hspec l hl).2.2
   omega
 
 /-- **Every zero in `S` is enumerated**: the zero `z` is the `(n+1)`-st, `n` being the number of
@@ -212,16 +216,16 @@ theorem eq_orderedZero
         ({w : ℂ | w ∈ S ∧ f w = 0 ∧ ‖w‖ < ‖orderedZero f S k‖} : Set ℂ).ncard = k - 1)
     {z : ℂ} (hzS : z ∈ S) (hz0 : f z = 0) :
     ∃ k : ℕ, 1 ≤ k ∧ z = orderedZero f S k := by
-  set n := (B f S ‖z‖).ncard
+  set n := (zerosBelowRadius f S ‖z‖).ncard
   refine ⟨n + 1, by omega, ?_⟩
   obtain ⟨huS, hu0, hun⟩ := hspec (n + 1) (by omega)
   set u := orderedZero f S (n + 1)
-  change (B f S ‖u‖).ncard = n + 1 - 1 at hun
+  change (zerosBelowRadius f S ‖u‖).ncard = n + 1 - 1 at hun
   rcases lt_trichotomy ‖u‖ ‖z‖ with h | h | h
-  · have := B_ncard_lt hfin huS hu0 h
+  · have := ncard_zerosBelowRadius_lt hfin huS hu0 h
     omega
   · exact injOn_of_spec hfin hspec ⟨hzS, hz0⟩ ⟨huS, hu0⟩ h.symm
-  · have := B_ncard_lt hfin hzS hz0 h
+  · have := ncard_zerosBelowRadius_lt hfin hzS hz0 h
     omega
 
 end Enumeration
@@ -340,6 +344,19 @@ theorem existsUnique_of_count_eq_one {f : ℂ → ℂ} {c : ℂ} {R : ℝ}
     simp [analyticOrderNatAt, ENat.toNat_eq_zero, h1, hfin_all y (ball_subset_closedBall hy)]
   exact ⟨z, ⟨hz, hzero z hz hzord⟩, fun y hy => huniq y ⟨hy.1, hpos y hy.1 hy.2⟩⟩
 
+/-- **Rouché transfer of a single zero.** If `f` and `g` are analytic on `closedBall c R`, `‖f z -
+g z‖ < ‖g z‖` on the bounding circle, and `g` has zero count `1` in the open disc, then `f`
+has exactly one zero in the open disc.
+No separate assumptions `0 < R` are required. -/
+theorem existsUnique_zero_of_rouche' {f g : ℂ → ℂ} {c : ℂ} {R : ℝ}
+    (hf : AnalyticOnNhd ℂ f (closedBall c R)) (hg : AnalyticOnNhd ℂ g (closedBall c R))
+    (hs : ∀ z ∈ sphere c R, ‖f z - g z‖ < ‖g z‖)
+    (hcount : (∑ᶠ z ∈ ball c R, analyticOrderNatAt g z) = 1) :
+    ∃! z, z ∈ ball c R ∧ f z = 0 := by
+  refine existsUnique_of_count_eq_one hf ?_
+  rw [← TauCeti.rouche hg hf (fun z hz => by rw [norm_sub_rev]; exact hs z hz), hcount]
+
+set_option linter.unusedVariables false in
 /-- **Rouché transfer of a single zero.** If `f` and `g` are analytic on `closedBall c R`,
 `‖f z - g z‖ < ‖g z‖` on the bounding circle, and `g` has zero count `1` in the open disc, then
 `f` has exactly one zero in the open disc. -/
@@ -348,7 +365,7 @@ theorem existsUnique_zero_of_rouche {f g : ℂ → ℂ} {c : ℂ} {R : ℝ} (hR 
     (hs : ∀ z ∈ sphere c R, ‖f z - g z‖ < ‖g z‖)
     (hcount : (∑ᶠ z ∈ ball c R, analyticOrderNatAt g z) = 1) :
     ∃! z, z ∈ ball c R ∧ f z = 0 := by
-  refine existsUnique_of_count_eq_one hf ?_
-  rw [← TauCeti.rouche hg hf (fun z hz => by rw [norm_sub_rev]; exact hs z hz), hcount]
+  exact existsUnique_zero_of_rouche' (f := f) (g := g) (c := c) (R := R) (hf := hf) (hg := hg) (hs
+    := hs) (hcount := hcount)
 
 end DLMF.Core

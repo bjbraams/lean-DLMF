@@ -15,7 +15,7 @@ Andrews, Askey and Roy, *Special Functions*, Appendix F, §F.2, pp. 638–640
 Every chosen analytic logarithm on a punctured subdomain is allowed.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Metric Set
 namespace DLMF.AsymptoticApproximations
 

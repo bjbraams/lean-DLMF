@@ -38,7 +38,7 @@ uniqueness.
 This module uses results of the Tau Ceti contributors; see also `CREDITS.md`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set
 open scoped Real Topology Nat

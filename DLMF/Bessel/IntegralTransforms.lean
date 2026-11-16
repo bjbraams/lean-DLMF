@@ -32,7 +32,7 @@ when the argument leaves the series disk. `DLMF.Bessel.LaplaceTransform` supplie
 conventional quadratic Gauss form without the Kummer representation's order exclusions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set
 open scoped Nat

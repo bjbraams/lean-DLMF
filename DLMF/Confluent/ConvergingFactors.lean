@@ -20,33 +20,38 @@ expansion are separate statements. Nonnegative integral b has an exact finite su
 and is excluded from a quotient whose omitted term vanishes.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Polynomial MeasureTheory Set DLMF.Hypergeometric
 namespace DLMF.Confluent.TricomiConvergingFactor
 
 /-- The omitted term in U(a,a+b+1,z). Olver, Chapter 14, §5. -/
+@[expose]
 def omittedTerm (a b z : ℂ) (n : ℕ) : ℂ :=
   (-1 : ℂ) ^ n * pochhammer a n * pochhammer (-b) n / (n.factorial * z ^ (a + n))
 
 /-- The exact remainder divided by its first omitted term. Olver §5.
 Application theorems impose a>0 and exclude nonnegative integral b. -/
+@[expose]
 def value (a b : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   (kummerU a (a + b + 1) z - ∑ s ∈ Finset.range n, omittedTerm a b z s) /
     omittedTerm a b z n
 
 /-- The coefficient of n^(-1) in the shifted differential equation.
 Olver, Chapter 14, §5, pp. 531–536. -/
+@[expose]
 def firstPerturbation (a b q : ℂ) (p : ℂ[X]) : ℂ[X] :=
   C 2 * X * p.derivative.derivative +
     (C (b - a + 1) - C (2 + 2 * q) * X) * p.derivative + (C (a - b) + C q * X) * p
 
 /-- The coefficient of n^(-2) in the shifted differential equation. Olver §5. -/
+@[expose]
 def secondPerturbation (a b q : ℂ) (p : ℂ[X]) : ℂ[X] :=
   X ^ 2 * p.derivative.derivative +
     (C (b - a + 1) * X - C q * X ^ 2) * p.derivative - C (a * b) * p
 
 /-- The effective polynomial coefficient algorithm obtained from the exact ODE.
 Olver, Chapter 14, §5. Its leading operator is (1-D)(1+q-D). -/
+@[expose]
 def coefficient (a b q : ℂ) (n : ℕ) : ℂ[X] :=
   if n = 0 then C (q / (1 + q)) else
     derivativeResolvent 1 (derivativeResolvent (1 + q)

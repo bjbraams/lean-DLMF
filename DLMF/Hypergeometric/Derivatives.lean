@@ -35,7 +35,7 @@ public import DLMFMathlib.Analysis.Calculus.DifferentialOperators
 `z^s` are differentiated only on the principal logarithm's slit plane.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology ContDiff

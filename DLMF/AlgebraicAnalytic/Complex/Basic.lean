@@ -41,7 +41,7 @@ Tau Ceti. Most notions of these sections are upstream: `Complex.re`, `Complex.im
   products from some index on converge to a nonzero limit).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set
 open scoped Topology OnePoint
@@ -54,7 +54,8 @@ namespace DLMF.AlgebraicAnalytic
 For `z ≠ 0` the values are `θ = arg z + 2nπ`, `n ∈ ℤ` (`isPhase_iff` in
 `DLMF.AlgebraicAnalytic.Complex.Calculus`); for `z = 0` every `θ` qualifies, and DLMF leaves
 the phase undefined. -/
-@[dlmf 1.9.E7]
+@[expose,
+  dlmf 1.9.E7]
 def IsPhase (z : ℂ) (θ : ℝ) : Prop :=
   z = (‖z‖ : ℂ) * exp (θ * I)
 
@@ -62,7 +63,8 @@ def IsPhase (z : ℂ) (θ : ℝ) : Prop :=
 
 /-- DLMF 1.9.36: addition of a complex number to a point of the extended plane `ℂ ∪ {∞}`:
 `∞ + z = ∞`, and ordinary addition on `ℂ`. -/
-@[dlmf 1.9.E36]
+@[expose,
+  dlmf 1.9.E36]
 def extAdd : OnePoint ℂ → ℂ → OnePoint ℂ
   | ∞, _ => ∞
   | (w : ℂ), z => ((w + z : ℂ) : OnePoint ℂ)
@@ -70,7 +72,8 @@ def extAdd : OnePoint ℂ → ℂ → OnePoint ℂ
 /-- DLMF 1.9.37: multiplication of a point of the extended plane by a complex number:
 `∞ · z = ∞` (DLMF requires `z ≠ 0`; the value `∞ · 0 = ∞` is a junk value), and ordinary
 multiplication on `ℂ`. -/
-@[dlmf 1.9.E37]
+@[expose,
+  dlmf 1.9.E37]
 def extMul : OnePoint ℂ → ℂ → OnePoint ℂ
   | ∞, _ => ∞
   | (w : ℂ), z => ((w * z : ℂ) : OnePoint ℂ)
@@ -78,7 +81,8 @@ def extMul : OnePoint ℂ → ℂ → OnePoint ℂ
 /-- DLMF 1.9.38–1.9.39: division of a complex number by a point of the extended plane:
 `z/∞ = 0`, `z/0 = ∞` (DLMF requires `z ≠ 0`; `0/0 = ∞` is a junk value), and ordinary division
 by a nonzero complex number. -/
-@[dlmf 1.9.E38]
+@[expose,
+  dlmf 1.9.E38]
 def extDiv (z : ℂ) : OnePoint ℂ → OnePoint ℂ
   | ∞ => ((0 : ℂ) : OnePoint ℂ)
   | (w : ℂ) => if w = 0 then ∞ else ((z / w : ℂ) : OnePoint ℂ)
@@ -86,31 +90,36 @@ def extDiv (z : ℂ) : OnePoint ℂ → OnePoint ℂ
 /-- DLMF §1.9(iv): `f` is analytic at `∞` with value `L` there: `g(z) = f(1/z)`, completed by
 `g(0) = L`, is analytic at `z = 0`. (The value at `∞` is a parameter because `f : ℂ → ℂ` has no
 value at `∞`; it is the limit of `f` at infinity.) -/
-@[dlmf 1.9.iv]
+@[expose,
+  dlmf 1.9.iv]
 def AnalyticAtInfty (f : ℂ → ℂ) (L : ℂ) : Prop :=
   AnalyticAt ℂ (Function.update (fun z => f z⁻¹) 0 L) 0
 
 /-- DLMF §1.9(iv): `f'(∞) = g'(0)` for `g(z) = f(1/z)`, `g(0) = L`. -/
-@[dlmf 1.9.iv]
+@[expose,
+  dlmf 1.9.iv]
 def derivAtInfty (f : ℂ → ℂ) (L : ℂ) : ℂ :=
   deriv (Function.update (fun z => f z⁻¹) 0 L) 0
 
 /-- DLMF 1.9.40: the bilinear (Möbius) transformation `f(z) = (az + b)/(cz + d)` on `ℂ`
 (with `x/0 = 0` at `z = -d/c`; see `mobiusExt` for the extended plane). -/
-@[dlmf 1.9.E40]
+@[expose,
+  dlmf 1.9.E40]
 def mobiusMap (a b c d : ℂ) (z : ℂ) : ℂ :=
   (a * z + b) / (c * z + d)
 
 /-- DLMF 1.9.40–1.9.41: the bilinear transformation on the extended plane: `f(-d/c) = ∞`,
 `f(∞) = a/c` (for `c ≠ 0`; for `c = 0`, `f(∞) = ∞`). -/
-@[dlmf 1.9.E41]
+@[expose,
+  dlmf 1.9.E41]
 def mobiusExt (a b c d : ℂ) : OnePoint ℂ → OnePoint ℂ
   | ∞ => if c = 0 then ∞ else ((a / c : ℂ) : OnePoint ℂ)
   | (z : ℂ) => if c * z + d = 0 then ∞ else ((mobiusMap a b c d z : ℂ) : OnePoint ℂ)
 
 /-- DLMF 1.9.45: the cross ratio `(z₁ - z₂)(z₃ - z₄) / ((z₁ - z₄)(z₃ - z₂))` of four complex
 numbers (the limiting forms with a point at `∞` are not defined here). -/
-@[dlmf 1.9.E45]
+@[expose,
+  dlmf 1.9.E45]
 def crossRatio (z₁ z₂ z₃ z₄ : ℂ) : ℂ :=
   (z₁ - z₂) * (z₃ - z₄) / ((z₁ - z₄) * (z₃ - z₂))
 
@@ -119,7 +128,8 @@ def crossRatio (z₁ z₂ z₃ z₄ : ℂ) : ℂ :=
 /-- DLMF 1.9.55–1.9.56: the coefficients `b_n` of `1/f(z) = ∑ b_n zⁿ` for
 `f(z) = ∑ a_n zⁿ`, `a_0 ≠ 0`: `b_0 = 1/a_0` and
 `b_n = -(a_1 b_{n-1} + a_2 b_{n-2} + ⋯ + a_n b_0)/a_0` for `n ≥ 1`. -/
-@[dlmf 1.9.E56]
+@[expose,
+  dlmf 1.9.E56]
 def recipCoeff (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   if _h : n = 0 then 1 / a 0
   else -(∑ k : Fin n, a (k + 1) * recipCoeff a (n - 1 - k)) / a 0
@@ -128,7 +138,8 @@ decreasing_by omega
 /-- DLMF 1.9.58–1.9.59: the coefficients `q_n` of `ln f(z) = ∑_{n ≥ 1} q_n zⁿ` for
 `f(z) = 1 + a_1 z + a_2 z² + ⋯`: `q_n = (n a_n - (n-1) a_1 q_{n-1} - ⋯ - a_{n-1} q_1)/n`
 (`q_0 = 0`; for `n = 1` the formula gives `q_1 = a_1`). -/
-@[dlmf 1.9.E59]
+@[expose,
+  dlmf 1.9.E59]
 def logCoeff (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   if _h : n = 0 then 0
   else (n * a n - ∑ k : Fin (n - 1), ((n : ℂ) - (k + 1)) * a (k + 1) *
@@ -139,7 +150,8 @@ decreasing_by omega
 `f(z) = 1 + a_1 z + a_2 z² + ⋯`: `p_0 = 1` and
 `p_n = ((ν - n + 1) a_1 p_{n-1} + (2ν - n + 2) a_2 p_{n-2} + ⋯ + n ν a_n p_0)/n`, that is
 `n p_n = ∑_{k=1}^{n} ((ν + 1)k - n) a_k p_{n-k}`. -/
-@[dlmf 1.9.E62]
+@[expose,
+  dlmf 1.9.E62]
 def powCoeff (ν : ℂ) (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   if _h : n = 0 then 1
   else (∑ k : Fin n, ((ν + 1) * (k + 1) - n) * a (k + 1) * powCoeff ν a (n - 1 - k)) / n
@@ -150,26 +162,30 @@ decreasing_by omega
 /-- DLMF §1.9(iii): `γ : [a, b] → ℂ` is a simple closed contour: piecewise `C¹`
 (`TauCeti.IsPiecewiseC1On`), closed (`γ a = γ b`) and without multiple points other than
 the endpoints (`γ` injective on `[a, b)`), with `a < b`. -/
-@[dlmf 1.9.iii]
+@[expose,
+  dlmf 1.9.iii]
 def IsSimpleClosedContour (γ : ℝ → ℂ) (a b : ℝ) : Prop :=
   a < b ∧ TauCeti.IsPiecewiseC1On γ a b ∧ γ a = γ b ∧ InjOn γ (Ico a b)
 
 /-- DLMF 1.9.28: the contour integral `∫_C f(z) dz = ∫_a^b f(z(t)) z'(t) dt` along
 `z = γ(t)`, `a ≤ t ≤ b` (Tau Ceti's convention `∫ t in a..b, deriv γ t • f (γ t)`; for a
 piecewise `C¹` contour the derivative is junk only at finitely many breakpoints). -/
-@[dlmf 1.9.E28]
+@[expose,
+  dlmf 1.9.E28]
 def contourIntegral (γ : ℝ → ℂ) (a b : ℝ) (f : ℂ → ℂ) : ℂ :=
   ∫ t in a..b, deriv γ t • f (γ t)
 
 /-- DLMF §1.9(iii) (Jordan curve theorem): the interior domain of a closed contour `C`, the
 points off `C` whose component of `ℂ \ C` is bounded (Tau Ceti's filled hull minus the curve). -/
-@[dlmf 1.9.iii]
+@[expose,
+  dlmf 1.9.iii]
 def contourInterior (γ : ℝ → ℂ) (a b : ℝ) : Set ℂ :=
   TauCeti.filledHull (γ '' Icc a b) \ γ '' Icc a b
 
 /-- DLMF §1.9(iii) (Jordan curve theorem): the exterior domain of a closed contour, the union of
 the unbounded components of its complement. -/
-@[dlmf 1.9.iii]
+@[expose,
+  dlmf 1.9.iii]
 def contourExterior (γ : ℝ → ℂ) (a b : ℝ) : Set ℂ :=
   (TauCeti.filledHull (γ '' Icc a b))ᶜ
 
@@ -178,7 +194,8 @@ sense when its winding number about every interior point is `1`. For a simple cl
 the winding number is constant `±1` on the interior
 (`IsSimpleClosedContour.windingNumber_eq_one_or_neg_one`), so exactly one of `γ` and its
 reversal is positively oriented. -/
-@[dlmf 1.9.iii]
+@[expose,
+  dlmf 1.9.iii]
 def IsPositivelyOriented (γ : ℝ → ℂ) (a b : ℝ) : Prop :=
   ∀ z ∈ contourInterior γ a b, TauCeti.Contour.windingNumber γ a b z = 1
 
@@ -187,7 +204,8 @@ def IsPositivelyOriented (γ : ℝ → ℂ) (a b : ℝ) : Prop :=
 /-- DLMF 1.10.7: the Laurent coefficient
 `a_n = (2πi)⁻¹ ∮_{|z - z₀| = r} f(z) (z - z₀)^{-n-1} dz`, `n ∈ ℤ`, the circle described once in
 the positive sense. -/
-@[dlmf 1.10.E7]
+@[expose,
+  dlmf 1.10.E7]
 def laurentCoeff (f : ℂ → ℂ) (z₀ : ℂ) (r : ℝ) (n : ℤ) : ℂ :=
   (2 * Real.pi * I)⁻¹ * ∮ z in C(z₀, r), f z * (z - z₀) ^ (-n - 1)
 
@@ -196,7 +214,8 @@ of its Laurent series in a punctured disc, `(2πi)⁻¹ ∮_{|z - z₀| = r} f(z
 (the value is independent of `r` when `f` is holomorphic in a punctured disc; for other `f` the
 limit is a junk value). This covers essential singularities; at poles it agrees with Tau Ceti's
 `TauCeti.Contour.residue` (`residueAt_eq_residue`). -/
-@[dlmf 1.10.iii]
+@[expose,
+  dlmf 1.10.iii]
 def residueAt (f : ℂ → ℂ) (z₀ : ℂ) : ℂ :=
   limUnder (𝓝[>] (0 : ℝ)) fun r => laurentCoeff f z₀ r (-1)
 
@@ -206,7 +225,8 @@ def residueAt (f : ℂ → ℂ) (z₀ : ℂ) : ℂ :=
 for some `k ≥ 1` the partial products `p_{k,m} = ∏_{n=k}^{m} (1 + a_n)` tend to a nonzero limit
 as `m → ∞` (finitely many zero factors are allowed). The value `a 0` is not used. This differs
 from Mathlib's `Multipliable`, which is unconditional and allows the limit `0`. -/
-@[dlmf 1.10.ix]
+@[expose,
+  dlmf 1.10.ix]
 def InfiniteProductConverges (a : ℕ → ℂ) : Prop :=
   ∃ k ≥ 1, ∃ p : ℂ, p ≠ 0 ∧
     Tendsto (fun m : ℕ => ∏ n ∈ Finset.Icc k m, (1 + a n)) atTop (𝓝 p)

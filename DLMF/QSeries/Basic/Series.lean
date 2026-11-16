@@ -22,7 +22,7 @@ import DLMF.QSeries.Basic.PochhammerProperties
 * `TripleProduct.dprod`: the bound `∏_{j<k} (1 - r^{j+1})⁻¹` for `‖[n k]_q‖`, `r = ‖q‖`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Filter
 open scoped Real Topology
@@ -30,11 +30,13 @@ open scoped Real Topology
 namespace DLMF.QSeries
 
 /-- The integer-index q-Pochhammer symbol, AAR (10.5.2). -/
+@[expose]
 def qPochhammerInt (a q : ℂ) : ℤ → ℂ
   | .ofNat n => qPochhammer a q n
   | .negSucc n => (qPochhammer (a * q ^ (-(n + 1 : ℤ))) q (n + 1))⁻¹
 
 /-- Basic hypergeometric series `ᵣφₛ` with `r = s + 1` (AAR §10.9). -/
+@[expose]
 def basicHypergeometric (a b : List ℂ) (q z : ℂ) : ℂ :=
   ∑' n : ℕ,
     (a.map fun ai => qPochhammer ai q n).prod /
@@ -42,7 +44,8 @@ def basicHypergeometric (a b : List ℂ) (q z : ℂ) : ℂ :=
 
 /-- The Laurent form of the `q`-ultraspherical polynomials (AAR (10.11.1)),
 with `x = exp(iθ)` corresponding to the polynomial argument `cos θ`. -/
-@[dlmf 18.28.E13]
+@[expose,
+  dlmf 18.28.E13]
 def qGegenbauer (beta q : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1),
     qPochhammer beta q k * qPochhammer beta q (n - k) /
@@ -63,12 +66,15 @@ theorem qGegenbauer_one (β q z : ℂ) :
 namespace TripleProduct
 
 /-- The exponent `n(n-1)/2` as an integer. -/
+@[expose]
 def tri (n : ℤ) : ℤ := n * (n - 1) / 2
 
 /-- The summand `(-1)^n q^{n(n-1)/2} z^n` of the triple product. -/
+@[expose]
 def term (q z : ℂ) (n : ℤ) : ℂ := (-1 : ℂ) ^ n * q ^ tri n * z ^ n
 
 /-- `∏_{j<k} (1 - r^{j+1})⁻¹`, a bound for `‖[n k]_q‖` with `r = ‖q‖`. -/
+@[expose]
 def dprod (r : ℝ) (k : ℕ) : ℝ := ∏ j ∈ range k, (1 - r ^ (j + 1))⁻¹
 
 end TripleProduct

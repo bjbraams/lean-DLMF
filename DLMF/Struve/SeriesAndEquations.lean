@@ -45,7 +45,7 @@ reciprocal-Gamma contiguous relations supply the calculus without excluding exce
 orders. Numerical stability of the general solutions is not asserted.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -131,7 +131,7 @@ theorem besselY_analytic (ν : ℂ) : AnalyticOnNhd ℂ (besselY ν) slitPlane :
         isOpen_slitPlane
 
 /-- Adding an analytic particular solution gives every ordinary inhomogeneous Bessel solution.
-This uses the previously proved Bessel fundamental-system theorem for every order. -/
+This uses the Bessel fundamental-system theorem for every order. -/
 theorem bessel_inhomogeneous_general_solution (ν : ℂ) {p f : ℂ → ℂ}
     (hp : AnalyticOnNhd ℂ p slitPlane) :
     (AnalyticOnNhd ℂ f slitPlane ∧ ∀ z ∈ slitPlane,

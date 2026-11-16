@@ -27,7 +27,7 @@ variables. The quadratic transformations of AAR §3.1 are in
 * G. E. Andrews, R. Askey, R. Roy, *Special Functions*, §2.2.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real Topology

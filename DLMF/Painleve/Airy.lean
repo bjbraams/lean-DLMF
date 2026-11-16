@@ -40,7 +40,7 @@ Beals–Wong does not satisfy that identity; it is corrected here. Logarithmic q
 asserted only where their Airy denominator is nonzero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Complex
 open scoped Topology
@@ -58,9 +58,11 @@ theorem isPIIOn_of_riccati {𝕜 : Type*} [RCLike 𝕜] {u : 𝕜 → 𝕜} {s :
     (by ring)
 
 /-- A linear combination of scaled Airy functions used to construct a Painlevé seed. -/
+@[expose]
 def airySeed (k a b : ℂ) (z : ℂ) : ℂ := a * airyAi (k * z) + b * airyBi (k * z)
 
 /-- The explicit derivative of the scaled Airy seed. -/
+@[expose]
 def airySeedDeriv (k a b : ℂ) (z : ℂ) : ℂ :=
   a * k * airyAiDeriv (k * z) + b * k * airyBiDeriv (k * z)
 
@@ -82,6 +84,7 @@ theorem hasDerivAt_airySeedDeriv {k : ℂ} (hk : k ^ 3 = -1 / 2) (a b z : ℂ) :
   linear_combination (z * (a * airyAi (k * z) + b * airyBi (k * z))) * hk
 
 /-- The Airy logarithmic derivative which solves `PII(1/2)`. -/
+@[expose]
 def airyPII (k a b : ℂ) (z : ℂ) : ℂ := airySeedDeriv k a b z / airySeed k a b z
 
 /-- The Airy logarithmic derivative satisfies the Riccati equation off its poles. -/
@@ -118,6 +121,7 @@ theorem airySeed_one_zero_ne_zero (k : ℂ) : airySeed k 1 0 0 ≠ 0 := by
 /-- An explicit rational jet recurrence in the Airy seed, using only arithmetic in
 `z`, the Airy functions, and their first derivatives. This realizes the positive
 half-integer family in Beals–Wong Proposition 15.4.6. -/
+@[expose]
 def airyPIIJet (k a b : ℂ) : ℕ → ℂ → ℂ × ℂ
   | 0, z => (airyPII k a b z, -airyPII k a b z ^ 2 - z / 2)
   | n + 1, z => backlundUpJet ((n : ℂ) + 1 / 2) z
@@ -209,6 +213,7 @@ theorem exists_open_isPIIOn_airyPIIJet {k a b : ℂ} (hk : k ^ 3 = -1 / 2)
       exact ((hd.congr_of_eventuallyEq hnear).congr_deriv hval).deriv
 
 /-- The integer-indexed Airy hierarchy: negative indices are obtained by parameter reflection. -/
+@[expose]
 def airyPIIHierarchy (k a b : ℂ) (n : ℤ) (z : ℂ) : ℂ :=
   if 0 ≤ n then (airyPIIJet k a b n.toNat z).1 else -(airyPIIJet k a b (-n - 1).toNat z).1
 

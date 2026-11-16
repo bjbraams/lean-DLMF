@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+
 public import DLMF.QSeries.Pochhammer
 public import DLMF.Hypergeometric.Basic.SpecialValues
 public import DLMF.Gamma.Integrals.BarnesAndRamanujan
@@ -27,9 +29,17 @@ of degree `n - 1` in the summation index, which vanishes.
 * `szegoAskey`: the Szegő–Askey polynomials (DLMF 18.33.13).
 * `SzegoAskeyOrthogonality.integral_szegoAskey_mul_star_szegoAskey`: the orthogonality relation;
   it gives `szegoAskey_orthogonal` (DLMF 18.33.14) in `DLMF.OrthogonalPolynomials.UnitCircle`.
+
+
+## Upstream results
+
+The proof of `DLMF.OrthogonalPolynomials.SzegoAskeyOrthogonality.inv_Gamma_eq_mul` uses
+`Complex.one_div_Gamma_eq_self_mul_one_div_Gamma_add_one` from
+`Mathlib.Analysis.SpecialFunctions.Gamma.Beta`.
+
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 open scoped Real Nat Topology
@@ -40,7 +50,8 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials
 
 /-- The Szegő–Askey polynomials `∑_k (λ+1)_k (λ)_{n-k} / (k! (n-k)!) zᵏ` (DLMF 18.33.13). -/
-@[dlmf 18.33.E13]
+@[expose,
+  dlmf 18.33.E13]
 def szegoAskey (lam : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), pochhammer (lam + 1) k * pochhammer lam (n - k) /
     ((k.factorial : ℂ) * (n - k).factorial) * z ^ k
@@ -50,9 +61,8 @@ namespace SzegoAskeyOrthogonality
 
 /-- `1/Γ(s) = s/Γ(s+1)` for every `s` (both sides vanish at the poles). -/
 private theorem inv_Gamma_eq_mul (s : ℂ) : (Gamma s)⁻¹ = s * (Gamma (s + 1))⁻¹ := by
-  by_cases hs : s = 0
-  · simp [hs, Complex.Gamma_zero]
-  · rw [Complex.Gamma_add_one s hs, mul_inv, ← mul_assoc, mul_inv_cancel₀ hs, one_mul]
+  apply_rules [Complex.one_div_Gamma_eq_self_mul_one_div_Gamma_add_one]
+
 
 /-- `1/Γ(s) = (s)_p/Γ(s+p)` for every `s`. -/
 private theorem inv_Gamma_eq_pochhammer_mul (s : ℂ) (p : ℕ) :

@@ -2384,3 +2384,252 @@ Joint entire analyticity directly reuses pinned TauCeti's
 convergence and coordinate derivative API. The addition identities use the project's
 proved characteristic addition formula. Genus-one meromorphy uses Mathlib's local
 meromorphic quotient API. No upstream proof body is copied.
+
+The exponential-tail stability proofs use Mathlib's exponential-series summability,
+`NormedSpace.expSeries_div_hasSum_exp` and the ordered-tail limit API. Their Gamma
+interpretation uses the project's proved finite formula for the regularized Gamma
+function. The exponential-integral remainder proofs use the project's proved
+generalized-exponential-integral expansion, positivity and first-omitted-term bounds;
+the converging-factor coefficient equations use the finite polynomial resolvent.
+The Gamma ratio characterization uses Mathlib's `Real.GammaSeq_tendsto_Gamma`.
+The digamma residue proof combines TauCeti's
+`Complex.hasDerivAt_inv_Gamma_neg_nat` with Mathlib's
+`AnalyticAt.tendsto_mul_logDeriv_simple_zero`.
+The polynomial resolvent proofs use Mathlib's iterated derivatives, telescoping sums
+and degree decrease. The partial-fraction numerator proofs use Mathlib's
+`Finset.prod_erase_mul`, `Polynomial.coeff_prod_of_natDegree_le` and
+`Polynomial.prod_X_sub_C_coeff_card_pred`, retaining the original ring hypotheses.
+The joint theta proofs use Mathlib's Gaussian majorants, uniform series convergence
+and `hasFDerivAt_jacobiTheta₂`, together with pinned TauCeti's
+`DifferentiableOn.analyticOnNhd_of_finiteDimensional`. Termwise differentiation for
+the heat equation uses the project's proved locally dominated holomorphic-series API.
+
+The canonical Gaussian-weight proofs identify the weights from the project's proved
+Gaussian quadrature theorem with Lagrange integrals. They reuse Mathlib's Lagrange
+basis and polynomial integration APIs and the project's orthogonal-basis coordinate,
+Christoffel–Darboux and squared-norm identities. Explicit recurrence coefficients use
+the same proved multiplication-by-X coordinate API.
+Cornu-curve geometry uses the project's canonical Fresnel derivatives, Mathlib's
+Euclidean norm and trigonometric identities. Strict erfc bounds reuse the existing
+Stieltjes integral proof, strengthened by strict positivity of that integral;
+asymptotic-term divergence uses Mathlib's Pochhammer and growth APIs.
+The Euler transformations use the polynomial Laplace integrability helper in
+`DLMFMathlib.Analysis.Integral.PolynomialExponential`, proved by polynomial induction
+from pinned TauCeti's `integrableOn_pow_mul_exp_neg_mul_Ioi`. Its factorial coefficients
+use TauCeti's exact monomial Laplace moments. The Gibbs peak proof uses the exact
+trigonometric derivative and Mathlib's monotonicity criteria.
+The Heun termination and accessory criteria are algebraic consequences of the
+project's proved coefficient recurrence. Creative telescoping uses Mathlib's
+finite-support sums, reindexing by integer translation, and integer-interval telescope;
+the infinite-support result retains the specified ordered limits. No external proof
+body is copied in these additions.
+
+The Euler-equation proofs use Mathlib's principal complex power/logarithm derivatives,
+analytic differentiation, and the chain rule for arbitrary analytic logarithm branches.
+The continuant determinant recurrence adapts the last-row and last-column expansions in
+Mathlib's private `CartanMatrix.extendPath_det` and `CartanMatrix.extendPath_minor`
+proofs in `Mathlib.LinearAlgebra.Matrix.Cartan.Basic`; the adaptation allows arbitrary
+complex diagonal and subdiagonal coefficients. Recurrence uniqueness uses Cramer's
+formulas and two-step induction. Miller convergence and its certified relative-error
+bound use Mathlib's ordered partial-sum limits, filter algebra and norm inequalities.
+Laguerre continuation uses the project's proved classical Laguerre identities and
+parameter-analyticity API, with Mathlib's finite-sum and iterated-derivative calculus.
+Mathieu second-solution normalization limits use the project's proved joint fundamental
+solution and eigenvalue continuity, and Mathlib's continuity of parameter-dependent
+interval integrals. No external proof bodies are copied for these analytic additions.
+
+The analytic fundamental-pair theorem combines the project's proved `ODE.eqOn_of_ode`
+with Cramer's formulas; Euler solution bases reuse the proved power/logarithm equations
+and Wronskians. Finite Fuchsian pole proofs use Mathlib's analytic finite sums,
+quotient germs and filter algebra. Turning-point normalization uses Mathlib real-power
+integrals; the local Liouville amplitude uses a principal power of a normalized analytic
+germ near one, selecting either prescribed square-root branch.
+Laguerre Rodrigues uses Mathlib's Leibniz formula, iterated complex-power derivatives,
+Pochhammer identities and factorial identities. Jacobi-to-Laguerre convergence uses
+finite binomial sums, the project's normalized Pochhammer limit and Mathlib's holomorphic
+locally uniform derivative convergence. Jacobi endpoint and reflection identities use
+finite-sum isolation and reversal, including exceptional complex parameters.
+Euler coefficient composition uses Mathlib's `Finset.sum_choose_succ_mul`; its difference
+formula uses `fwdDiff_iter_eq_sum_shift`. Aitken estimates combine an exact difference
+quotient with the original asymptotic remainders and bounded inverse coefficients.
+Power-majorant integrability uses Mathlib's
+`LocallyIntegrableOn.integrableOn_of_isBigO_atTop` and its real-power integrability API;
+the little-oh tail estimate integrates the uniform bound with the exact real-power tail
+integral. No external proof bodies are copied in these additions.
+
+The logarithmic Bessel bridges use Mathlib's `Complex.log_mul_ofReal`,
+`cpow_def_of_ne_zero` and `exp_log`, retaining the defining integer-order second-kind
+limits pointwise. First-kind rotation and monodromy use exact exponential identities;
+coefficient recurrences use the project's Pochhammer API. Argument monotonicity uses
+proved Bessel derivatives and positivity with Mathlib's real restriction and derivative
+sign criteria. The half-order magnitude identity uses the proved half-integer J/Y formulas.
+Continued Jacobi identities use parameter analyticity of finite polynomial sums, the
+project's proved classical identities and exact Pochhammer cancellation. Rodrigues uses
+Mathlib's iterated Leibniz, complex-power and real-restriction calculus with positive bases.
+The Mobius-Euler identities use Mathlib quotient/exponential chain rules and the proved
+analytic fundamental-pair theorem, preserving the supplied logarithm branch.
+Primitive comparison extends the project's continuous comparison proof to functions
+integrable on each finite interval. It uses Mathlib's interval-integral norm estimate,
+adjacent-interval splitting and exact real-power/inverse integrals. The former continuous
+little-oh comparison now follows from the general interval-integrable theorem. No external
+proof bodies are copied in these additions.
+
+
+The lifted-cylinder analyticity and Poisson integral proofs import
+`TauCeti.Analysis.Complex.CauchyIntegralPolydisc`. They reuse
+`ContinuousOn.analyticOnNhd_of_differentiableAt_update` (Osgood),
+`TauCeti.analyticAt_circleIntegral` for joint divided slopes, and
+`TauCeti.analyticAt_integral_smul` for the compact weighted integral. The sine-quotient
+completion combines those results with Mathlib's divided slopes and exact sine derivatives.
+The lifted recurrences and equations use the project's proved principal-branch calculus,
+analytic continuation and these joint completions. Integer half-turn continuation uses
+Mathlib's integer-indexed Chebyshev identities and density. K order monotonicity uses the
+project's proved real integral with Mathlib's hyperbolic cosine inequalities.
+
+The Jacobi circle formula uses `TauCeti.iteratedDeriv_comp_mul_left` from
+`TauCeti.Analysis.Calculus.Deriv.Second`. General-contour Schlafli uses the proved iterated
+Cauchy formula in `TauCeti.Analysis.Contour.Cauchy.HomologyFormula` and winding outside the
+filled hull from `TauCeti.Analysis.Contour.Winding.UnboundedComponent`. Generating
+coefficients use the project's proved Jacobi series and finite polynomial continuation.
+The Jacobi multiplication matrix follows from the proved recurrence and orthogonality.
+Chebyshev uniform convergence uses Mathlib's summable uniform majorant criterion, and
+Charlier's generating series uses Mathlib's binomial series and Cauchy products.
+
+The Euler and Fuchsian infinity proofs use Mathlib's inverse derivative, analytic germs,
+filter limits and Liouville theorem. Primitive asymptotics reuse the project's existing
+power-tail integration estimates. Euler transformation uses Mathlib's antidiagonal
+summation equivalence, geometric binomial sums and absolutely summable double-series
+rearrangement. The convergent inverse-power helper uses Mathlib's geometric tail and
+`HasSum.norm_le_of_bounded`; the finite-point counterexample adds the project's flat
+exponential to the geometric rational expansion. These additions import upstream results;
+no external proof bodies or library files are copied.
+
+
+The Bessel convergence proofs use Mathlib's Weierstrass majorant criteria,
+`tendstoUniformlyOn_tsum` and `tendstoUniformly_tsum_nat`, the compact-tube lemma
+`IsCompact.eventually_forall_of_forall_eventually`, and symmetric finite-cutoff convergence.
+The factorial majorant reuses the project's proved regularized 0F1 norm bound. Uniform
+nonvanishing combines its joint continuity with the project's proved existence and
+monotonicity of the first J zero. No new Bessel dependency is copied or mirrored.
+
+The interior bounded-variation cosine-kernel result reuses the project's proved one-sided
+Dirichlet-Jordan kernel theorem and Mathlib's BV composition and interval-integral APIs.
+Chebyshev convergence follows by the cosine substitution and exact Fourier coefficient
+normalization. Complex Legendre Laplace uses integration by parts and the Legendre
+recurrence; its growth bound uses the exponential convex combination. The unrestricted
+circle formula combines the proved normalized Jacobi coefficient identity with Mathlib's
+analytic identity theorem and Cauchy derivative formula. Complementary Mehler reflects
+the project's proved Dirichlet-Mehler formula using polynomial parity.
+
+The Fuchsian classification imports `TauCeti.Contour.eqOn_sum_div_sub_of_tendsto` from
+`TauCeti.Analysis.Contour.PolarPart.PartialFraction`. Its simple-pole identification is
+applied after analytic divided-slope removal of double poles. Entire representatives,
+coefficient decay and ordinary infinity use Mathlib's analytic germs, meromorphic orders,
+removable singularities, inversion limits and Liouville theorem. Papperitz's rational
+identity is proved algebraically from the infinity moment conditions.
+
+Compatible-scale products reuse the project's proved formal power-series multiplication
+and Mathlib's antidiagonal coefficient formula. Elementary Laplace remainders import
+`TauCeti.integral_Ioi_exp_neg_mul_mul_cos` from
+`TauCeti.Analysis.SpecialFunctions.Integrals.CosinePower`, and the natural-power Gamma
+moments from `TauCeti.MeasureTheory.Integral.Exp.Decay`. They reuse the project's finite
+Stieltjes identity; strict bounds follow from positive integrals, and factorial divergence
+from Mathlib's exponential-series coefficient decay. Quantitative inverse error uses
+Mathlib's intermediate-value theorem, real-power continuity and equivalent quotients.
+The explicit asymptotic counterexamples use the proved flat-exponential comparison,
+Mathlib's logarithmic sequence limits and exact trigonometric and exponential identities.
+These results import upstream APIs; no external proof bodies are copied.
+
+The general Laplace majorants use Mathlib's exact real-power Gamma integral, integrability
+of real powers times a decaying exponential, and Bochner-integral norm comparison. The
+local result splits the integration domain and keeps its actual absolute tail. The phase-gap
+result transfers the assumed baseline integrability by a bounded measurable exponential
+multiplier, without additional measurability or completeness assumptions.
+
+
+The normalized Bessel Poisson-cosine representation and weighted-ray analyticity use
+`TauCeti.analyticAt_integral_smul` from
+`TauCeti.Analysis.Complex.CauchyIntegralPolydisc`. Weighted-ray differentiation also uses
+`TauCeti.hasFDerivAt_integral_smul_of_analyticAt` from that module. The Bessel tail bound
+uses Mathlib exponential-tail estimates and the project's regularized hypergeometric
+series. The sharp complex bound combines the proved Poisson formula with Mathlib's
+`Complex.norm_cos_le_exp_abs_im`; the half-order endpoint uses the exact cosine formula.
+Dini-zero reality and orthogonality reuse the project's proved Sturm and Lommel identities.
+
+The analytic turning-point coordinates use Mathlib's power integrals, analytic divided
+slopes and inverse-function theorem, together with the weighted primitive API. All complex
+powers are applied to germs normalized at one. The inverse helper uses Mathlib's local
+injectivity for a nonzero strict derivative. No branch or normalization is changed.
+
+The Legendre square-integrable extension uses Mathlib's `MemLp.integrable_mul`,
+`MemLp.star`, `MemLp.of_bound` and square-integrability API. Finite-set Bessel inequalities
+use `summable_of_sum_le` and `Real.tsum_le_of_sum_le`. Polynomial spanning uses
+`Polynomial.Sequence.span_degreeLE` and
+`Submodule.mem_span_image_finset_iff_exists_fun'`, with the project's proved Legendre/Jacobi
+polynomial bridges and orthogonality. General projection optimality uses the existing
+orthogonal-polynomial finite expansion and positive squared norms.
+
+Factorial-power series use Mathlib's ratio criterion, locally uniform majorant criterion
+and scalar formal multilinear series. The cubic McMahon coefficient uses the project's
+proved formal reversion specification and Mathlib's truncated coefficient algebra.
+Improper Laplace uniqueness uses Mathlib's fundamental theorem with countably many
+exceptional points. Right-half-plane convergence uses its exact exponential integrability,
+interval-integral limit and derivative APIs; extended-real infima handle both abscissae.
+These developments import upstream APIs; no external proof bodies or library files are copied.
+
+
+The code-review cleanup replaces local proof bodies by the following pinned upstream APIs.
+Each adoption is credited in its module documentation; no external proof bodies are copied.
+
+- `TauCeti.ofReal_add_mem_slitPlane` from `TauCeti.Analysis.Complex.SlitPlane`, used in `DLMF/AsymptoticApproximations/Distributional/Stieltjes.lean`.
+- `Complex.norm_exp_I_mul_ofReal` from `Mathlib.Analysis.Complex.Trigonometric`, used in `DLMF/AsymptoticApproximations/Sums/LegendreDarboux.lean`.
+- `TauCeti.integral_pow_mul_exp_neg_mul_Ioi` from `TauCeti.MeasureTheory.Integral.Exp.Decay`, used in `DLMF/BernoulliEuler/IntegralKernels.lean`.
+- `TauCeti.integrableOn_pow_mul_exp_neg_mul_Ioi` from `TauCeti.MeasureTheory.Integral.Exp.Decay`, used in `DLMF/BernoulliEuler/IntegralKernels.lean`.
+- `Nat.Partition.card_parts_le` from `TauCeti.Combinatorics.Enumerative.Partition.Basic`, used in `DLMF/Combinatorics/Basic/Partitions.lean`.
+- `Real.sqrt_one_sub_tanh_sq` from `TauCeti.Analysis.SpecialFunctions.Hyperbolic`, used in `DLMF/Elementary/Basic/Gudermannian.lean`.
+- `Complex.slitPlane_arg_ne_pi` from `Mathlib.Analysis.SpecialFunctions.Complex.Arg`, used in `DLMF/Elementary/Basic/LambertWConstruction.lean`.
+- `Complex.sq_sqrt` from `TauCeti.Analysis.Complex.Sqrt`, used in `DLMF/Elementary/Basic/Trigonometric.lean`.
+- `Real.tendsto_tanh_atTop` from `TauCeti.Analysis.SpecialFunctions.Hyperbolic`, used in `DLMF/Elementary/Hyperbolic/Integrals.lean`.
+- `Complex.sqrt_im_nonneg` from `TauCeti.Analysis.Complex.Sqrt`, used in `DLMF/Elementary/Hyperbolic/InverseBranches.lean`.
+- `Complex.sqrt_re_nonneg` from `TauCeti.Analysis.Complex.Sqrt`, used in `DLMF/Elementary/Hyperbolic/InverseBranches.lean`.
+- `Complex.sq_sqrt` from `TauCeti.Analysis.Complex.Sqrt`, used in `DLMF/Elementary/Hyperbolic/InverseBranches.lean`.
+- `TauCeti.one_sub_mul_sin_sq_pos` from `TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds`, used in `DLMF/Elliptic/Basic/Integrals.lean`.
+- `TauCeti.ofReal_mul_mem_slitPlane` from `TauCeti.Analysis.Complex.SlitPlane`, used in `DLMF/EllipticIntegrals/SpecialCases.lean`.
+- `Complex.norm_Gamma_le_Gamma_re` from `TauCeti.Analysis.SpecialFunctions.Gamma.Vertical`, used in `DLMF/Gamma/Integrals/BarnesAndRamanujan.lean`.
+- `TauCeti.ofReal_prod_cpow` from `TauCeti.Analysis.SpecialFunctions.Pow.Complex`, used in `DLMF/Gamma/Multidimensional/SelbergLimits.lean`.
+- `Complex.verticalIntegrable_Gamma` from `TauCeti.Analysis.SpecialFunctions.Gamma.Vertical`, used in `DLMF/Gamma/VerticalStrips.lean`.
+- `Complex.cot_neg` from `TauCeti.Analysis.SpecialFunctions.Trigonometric.Cotangent`, used in `DLMF/JacobiElliptic/EisensteinCotSeries.lean`.
+- `TauCeti.integral_cexp_intCast_mul_mul_I` from `TauCeti.Analysis.SpecialFunctions.Integrals.Basic`, used in `DLMF/Legendre/AdditionTools.lean`.
+- `Complex.sqrt_re_nonneg` from `TauCeti.Analysis.Complex.Sqrt`, used in `DLMF/Mathieu/Properties/Floquet.lean`.
+- `Real.sum_log_eq_log_factorial` from `Mathlib.Analysis.SpecialFunctions.Log.Sum`, used in `DLMF/NumberTheory/Asymptotics/PrimeAndComplexSums.lean`.
+- `Complex.one_div_Gamma_eq_self_mul_one_div_Gamma_add_one` from `Mathlib.Analysis.SpecialFunctions.Gamma.Beta`, used in `DLMF/OrthogonalPolynomials/SzegoAskeyOrthogonality.lean`.
+- `TauCeti.integrable_eval_of_forall_integrable_pow` from `TauCeti.MeasureTheory.Function.PolynomialMemLp`, used in `DLMF/Painleve/FreudWeight.lean`.
+- `Complex.sq_sqrt` from `TauCeti.Analysis.Complex.Sqrt`, used in `DLMF/QHypergeometric/VeryWellPoisedSums.lean`.
+- `Real.one_le_sqrt_one_add_sq` from `TauCeti.Analysis.SpecialFunctions.Sqrt`, used in `DLMF/Struve/Asymptotics/InnerExpansions.lean`.
+- `PeriodPair.hasDerivAt_weierstrassP` from `TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem`, used in `DLMF/Weierstrass/Addition.lean`.
+- `PeriodPair.hasDerivAt_derivWeierstrassP` from `TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem`, used in `DLMF/Weierstrass/Addition.lean`.
+- `PeriodPair.ω₁_ne_zero` from `TauCeti.Analysis.Complex.UpperHalfPlane.PeriodPair`, used in `DLMF/Weierstrass/Basic/Periods.lean`.
+- `PeriodPair.deriv_derivWeierstrassP` from `TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem`, used in `DLMF/Weierstrass/DifferentialEquations.lean`.
+- `PeriodPair.exists_g₂_g₃_eq` from `TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification`, used in `DLMF/Weierstrass/EllipticFunctionsAndInvariants.lean`.
+- `PeriodPair.hasDerivAt_derivWeierstrassP` from `TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem`, used in `DLMF/Weierstrass/Integrals.lean`.
+- `TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi` from `TauCeti.MeasureTheory.Integral.RpowLaplace`, used in `DLMF/Zeta/Basic/LerchContinuation.lean`.
+
+The general interval-integrability bridge uses Mathlib `Integrable.ofReal` over an arbitrary measure and `RCLike` target. Finite-rank order statistics and continuous simple-zero enumeration are consolidated from the project's existing Mathieu support into the general library.
+
+
+The review cleanup also uses TauCeti's public `Complex.sqrt_re_pos_iff`,
+`Complex.sqrt_im_nonneg`, `Complex.sqrt_re_nonneg` and `Complex.sq_sqrt` directly in the
+inverse-hyperbolic branch proofs and the general complex square-root API. The canonical
+polynomial derivative is TauCeti's `Polynomial.iteratedDeriv`. The common Wronskian is the
+project's existing `ODE.wronskian`; its deprecated aliases retain the special-function names.
+
+The general shrinking-segment integral, complex trigonometric-kernel bounds, cosine-square
+chain rule and lattice-continuity modules adapt existing project arguments using Mathlib's
+interval-integral, differentiability, compactness and lattice APIs. Their module headers
+identify the main supporting results. The cyclic algebraic certificates and the simple-zero
+enumeration argument are reorganizations of existing project proofs, with their scalar or
+target spaces generalized where the proofs permit it.
+
+The inverse-hyperbolic branch proofs reuse the existing general
+`Complex.log_sq_of_re_pos` from `DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog`.
+Its proof and declaration remain in that canonical module.

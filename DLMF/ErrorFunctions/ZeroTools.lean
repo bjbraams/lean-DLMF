@@ -27,7 +27,7 @@ The single-point count lemma follows the private `TauCeti.count_eq_single` of
 `TauCeti.Analysis.Complex.Conformal.LocalDegree`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Metric Set Filter
 open scoped Topology

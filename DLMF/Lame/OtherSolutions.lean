@@ -30,7 +30,7 @@ affect the integral). The statement is local: on an open set `U` such that the s
 descriptive, with references only, and are not stated.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Set
 open scoped Real

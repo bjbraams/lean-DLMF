@@ -28,7 +28,7 @@ The principal characteristic exponent, Ince's uniqueness theorem and the Fourier
 Floquet solutions are in `DLMF.Mathieu.Properties.Floquet`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 

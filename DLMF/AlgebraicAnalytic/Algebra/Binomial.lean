@@ -40,7 +40,7 @@ for the values of the rational functions at points `x` off the poles, over an ar
 (DLMF: constants, real or complex); 1.2.14–1.2.15 need characteristic zero for the factorials.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Polynomial
 

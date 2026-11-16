@@ -42,7 +42,7 @@ convergent double series in two ways, and then on the star-shaped domain
 convergence at least `1` by DLMF 18.12.1.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -383,6 +383,7 @@ theorem JacobiWeightedGenerating.factorial_two_mul_add_le (k m : ℕ) :
 
 /-- The double-series term behind 18.12.3:
 `(λ)_{2k+m} (-1)^m y^k z^{k+m} / ((β+1)_k k! m!)`. -/
+@[expose]
 noncomputable def jacWTerm (l β y z : ℂ) (p : ℕ × ℕ) : ℂ :=
   pochhammer l (2 * p.1 + p.2) * (-1) ^ p.2 * y ^ p.1 * z ^ (p.1 + p.2) /
     (pochhammer (β + 1) p.1 * p.1 ! * p.2 !)

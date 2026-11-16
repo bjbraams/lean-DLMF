@@ -23,7 +23,7 @@ approximations in DLMF §14.15.
 
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.Bessel
 
 /-- The real part of `K` on the positive axis has its real hyperbolic integral representation. -/
@@ -222,14 +222,18 @@ private lemma hasDerivAt_sqrt_mul_comp_modifiedBessel {G : ℂ → ℂ}
       linear_combination (-16 : ℂ) * ho
 
 /-- The scaled recessive comparison function `sqrt(x) K_ν(μx)` on the positive axis. -/
+@[expose]
 def recessive (ν μ x : ℝ) : ℂ := (Real.sqrt x : ℂ) * besselK ν ((μ : ℂ) * x)
 /-- The scaled dominant comparison function `sqrt(x) I_ν(μx)` on the positive axis. -/
+@[expose]
 def dominant (ν μ x : ℝ) : ℂ := (Real.sqrt x : ℂ) * besselI ν ((μ : ℂ) * x)
 /-- The first derivative of the scaled recessive comparison function on the positive axis. -/
+@[expose]
 def recessiveDerivative (ν μ x : ℝ) : ℂ :=
   (2 * (Real.sqrt x : ℂ))⁻¹ * besselK ν ((μ : ℂ) * x) +
     (Real.sqrt x : ℂ) * μ * deriv (besselK ν) ((μ : ℂ) * x)
 /-- The first derivative of the scaled dominant comparison function on the positive axis. -/
+@[expose]
 def dominantDerivative (ν μ x : ℝ) : ℂ :=
   (2 * (Real.sqrt x : ℂ))⁻¹ * besselI ν ((μ : ℂ) * x) +
     (Real.sqrt x : ℂ) * μ * deriv (besselI ν) ((μ : ℂ) * x)
@@ -349,6 +353,7 @@ lemma norm_recessive_div_norm_dominant_le {ν μ x t : ℝ} (hν : 0 ≤ ν) (h�
   linarith
 
 /-- A derivative envelope for the weighted modified - Bessel Green kernel. -/
+@[expose]
 def derivativeWeight (ν μ x : ℝ) : ℝ :=
   ‖recessiveDerivative ν μ x‖ +
     ‖dominantDerivative ν μ x‖ * (‖recessive ν μ x‖ / ‖dominant ν μ x‖)

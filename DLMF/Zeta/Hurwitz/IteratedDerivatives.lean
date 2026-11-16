@@ -28,7 +28,7 @@ on `Re t > -1`. An explicit family of functions whose derivatives are the next m
 family is checked against `ζ(·, a)` at `k = 0`, which identifies all iterated derivatives.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory HurwitzZeta
 
@@ -39,6 +39,7 @@ noncomputable section
 namespace DLMF.Zeta
 
 
+/-- A polynomial logarithmic factor admits the stated eventual power majorant. -/
 private lemma exists_abs_log_pow_le (n : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ C, 0 ≤ C ∧ ∀ y : ℝ, 0 < y → |Real.log y| ^ n ≤ C * (y ^ δ + y ^ (-δ)) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -70,6 +71,7 @@ private lemma exists_abs_log_pow_le (n : ℕ) {δ : ℝ} (hδ : 0 < δ) :
       rw [abs_of_neg hl]
       linarith [mul_nonneg hC h0'.le]
 
+/-- The prescribed derivative chain determines the iterated derivative. -/
 private lemma iteratedDeriv_eq_of_hasDerivAt {U : Set ℂ} (hU : IsOpen U) {f : ℂ → ℂ}
     {F : ℕ → ℂ → ℂ} (h0 : ∀ t ∈ U, f t = F 0 t)
     (hd : ∀ k, ∀ t ∈ U, HasDerivAt (F k) (F (k + 1) t) t) :
@@ -85,6 +87,7 @@ private lemma iteratedDeriv_eq_of_hasDerivAt {U : Set ℂ} (hU : IsOpen U) {f : 
     rw [hev.deriv_eq]
     exact (hd k t ht).deriv
 
+/-- The reciprocal-power kernel has the stated derivative away from its pole. -/
 private lemma hasDerivAt_inv_sub_one_pow (n : ℕ) {t : ℂ} (ht : t ≠ 1) :
     HasDerivAt (fun u : ℂ => ((u - 1)⁻¹) ^ n) (-(n : ℂ) * ((t - 1)⁻¹) ^ (n + 1)) t := by
   have h1 : t - 1 ≠ 0 := sub_ne_zero.mpr ht
@@ -210,6 +213,7 @@ private lemma hasDerivAt_integral_log_pow_div {f : ℝ → ℝ} (hf : Measurable
 private def powerSum (L u : ℂ) (k : ℕ) : ℂ :=
   ∑ r ∈ Finset.range (k + 1), (k ! / r ! : ℂ) * L ^ r * u ^ (k + 1 - r)
 
+/-- Adding the next term gives the successor recurrence for the finite power sum. -/
 private lemma powerSum_succ (L u : ℂ) (k : ℕ) :
     L * powerSum L u k + ∑ r ∈ Finset.range (k + 1),
       (k ! / r ! : ℂ) * L ^ r * (((k + 1 - r : ℕ) : ℂ) * u ^ (k + 1 - r + 1)) =
@@ -251,6 +255,7 @@ private def logPowIntegral (a : ℝ) (j : ℕ) (t : ℂ) : ℂ :=
   ∫ x in Ioi (0 : ℝ), ((periodicBernoulli 2 x - bernoulli 2 : ℝ) : ℂ) *
     (Real.log (x + a) : ℂ) ^ j / (((x + a : ℝ)) : ℂ) ^ (t + 2)
 
+/-- The logarithmic-power integral has the stated derivative in its endpoint. -/
 private lemma hasDerivAt_logPowIntegral {a : ℝ} (ha : 0 < a) (j : ℕ) {t : ℂ}
     (ht : -1 < t.re) :
     HasDerivAt (logPowIntegral a j) (-logPowIntegral a (j + 1) t) t := by
@@ -269,6 +274,7 @@ private def iteratedDerivFormula (a : ℝ) (k : ℕ) (t : ℂ) : ℂ :=
       k * ((2 * t + 1) / 2) * logPowIntegral a (k - 1) t +
       k * (k - 1) / 2 * logPowIntegral a (k - 2) t)
 
+/-- Termwise differentiation gives the derivative of the finite power sum. -/
 private lemma hasDerivAt_powerSum (L : ℂ) (k : ℕ) {t : ℂ} (ht : t ≠ 1) :
     HasDerivAt (fun u => powerSum L (u - 1)⁻¹ k)
       (-∑ r ∈ Finset.range (k + 1),
@@ -280,6 +286,7 @@ private lemma hasDerivAt_powerSum (L : ℂ) (k : ℕ) {t : ℂ} (ht : t ≠ 1) :
   convert this using 1
   ring
 
+/-- The explicit Hurwitz derivative formula satisfies the required derivative recurrence. -/
 private lemma hasDerivAt_iteratedDerivFormula {a : ℝ} (ha : 0 < a) (k : ℕ) {t : ℂ}
     (ht1 : t ≠ 1) (ht : -1 < t.re) :
     HasDerivAt (iteratedDerivFormula a k) (iteratedDerivFormula a (k + 1) t) t := by

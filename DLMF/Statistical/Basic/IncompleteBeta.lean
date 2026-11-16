@@ -45,7 +45,7 @@ case; `Real.regularizedIncompleteBeta_ofReal` identifies the two.
 The hypergeometric representation (DLMF 8.17.7) is in `DLMF.Statistical.IncompleteBeta`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Set MeasureTheory intervalIntegral
 open scoped Real
@@ -55,12 +55,14 @@ noncomputable section
 namespace DLMF.Statistical
 
 /-- The incomplete Beta function `B_x(a,b) = ∫₀ˣ t^{a-1} (1-t)^{b-1} dt` (DLMF 8.17.1). -/
-@[dlmf 8.17.E1]
+@[expose,
+  dlmf 8.17.E1]
 def Real.incompleteBeta (a b : ℂ) (x : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..x, (t : ℂ) ^ (a - 1) * (1 - (t : ℂ)) ^ (b - 1)
 
 /-- The regularized incomplete Beta function `I_x(a,b) = B_x(a,b)/B(a,b)` (DLMF 8.17.2). -/
-@[dlmf 8.17.E2]
+@[expose,
+  dlmf 8.17.E2]
 def Real.regularizedIncompleteBeta (a b : ℂ) (x : ℝ) : ℂ := Real.incompleteBeta a b x /
     betaIntegral a b
 
@@ -299,7 +301,8 @@ theorem Real.regularizedIncompleteBeta_nat {m n : ℕ} (hm : 1 ≤ m) (hmn : m �
   have hb : (0 : ℝ) < (n : ℝ) - m + 1 := by
     have : (m : ℝ) ≤ n := by exact_mod_cast hmn
     linarith
-  have h := TauCeti.Probability.sum_Icc_choose_mul_pow_eq_regularizedIncompleteBeta (m := m) (n := n) ⟨p, hp⟩
+  have h := TauCeti.Probability.sum_Icc_choose_mul_pow_eq_regularizedIncompleteBeta (m := m) (n :=
+    n) ⟨p, hp⟩
   rw [show Real.regularizedIncompleteBeta (m : ℂ) ((n : ℂ) - m + 1) p =
       Real.regularizedIncompleteBeta ((m : ℝ) : ℂ) (((n : ℝ) - m + 1 : ℝ) : ℂ) p by push_cast; rfl,
     Real.regularizedIncompleteBeta_ofReal hm' hb hp, ← h]

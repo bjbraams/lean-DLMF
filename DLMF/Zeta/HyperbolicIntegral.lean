@@ -18,7 +18,7 @@ The integral in DLMF 25.5.10 is entire in the order. Its Laplace representation 
 from the Fourier transform of the hyperbolic secant and Fubini's theorem.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology
@@ -27,6 +27,7 @@ namespace DLMF.Zeta.HyperbolicIntegral
 
 /-- The kernel in DLMF 25.5.10 for complex order and real positive argument, using the
 principal power of the positive base `1 + x²`. -/
+@[expose]
 def kernel (s : ℂ) (x : ℝ) : ℂ :=
   cos (s * Real.arctan x) / ((1 + x ^ 2 : ℝ) : ℂ) ^ (s / 2) /
     (Real.cosh (π * x / 2) : ℝ)

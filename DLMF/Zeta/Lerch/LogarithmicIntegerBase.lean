@@ -19,7 +19,7 @@ a holomorphic function on `|Im w| < 2π` that vanishes at zero. Its derivative i
 order-zero regularization, providing the base of the positive integer recurrence.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory DLMF.Confluent DLMF.Hypergeometric
 open scoped Real Topology Nat
@@ -27,6 +27,7 @@ open scoped Real Topology Nat
 namespace DLMF.Zeta.LerchLogarithmic
 
 /-- The holomorphic order-one logarithmic remainder, normalized to vanish at zero. -/
+@[expose]
 def integerBase (a w : ℂ) : ℂ :=
   exp (a * w) * (a⁻¹ / 2 + 2 * ∫ x in Ioi (0 : ℝ), LerchHermite.kernel 1 a w x) +
     expIntegralEin (-a * w) - log a + digamma a

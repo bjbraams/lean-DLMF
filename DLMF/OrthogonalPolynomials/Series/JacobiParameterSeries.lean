@@ -40,7 +40,7 @@ DLMF 18.18.29–18.18.40, and the regularized Jacobi generating function (DLMF 1
 * `jacobi_regularized_generating_function`: DLMF 18.12.2.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -425,6 +425,7 @@ theorem legendre_addition (n : ℕ) (θ ψ phi : ℝ) :
   ring
 
 /-- The Gegenbauer product coefficient in the three nonnegative gap indices. -/
+@[expose]
 noncomputable def gegenbauerProductCoeff (lam : ℂ) (a b k : ℕ) : ℂ :=
   (lam + a + b) / (lam + a + b + k) * (a + b).factorial /
     (k.factorial * a.factorial * b.factorial) *
@@ -564,6 +565,7 @@ theorem two_mul_x_ultrasphericalPolynomial {lam : ℂ} (hlam : 0 < lam.re) {d : 
   linear_combination -hh
 
 /-- The finite product expansion with the second degree bounded by the first. -/
+@[expose]
 noncomputable def gegenbauerLinearizationSum (lam : ℂ) (m n : ℕ) (x : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), gegenbauerProductCoeff lam (m - k) (n - k) k *
     ultrasphericalPolynomial lam (m + n - 2 * k) x

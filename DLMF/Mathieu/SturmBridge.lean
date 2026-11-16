@@ -32,7 +32,7 @@ at `π/2` (used for 28.2.34–28.2.37).
   the signs of the basic solutions and their derivatives at `π/2`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real

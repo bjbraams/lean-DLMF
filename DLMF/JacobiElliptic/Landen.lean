@@ -33,7 +33,7 @@ transformation formulas have been checked numerically for real and complex `k` w
 definitions.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 open scoped Real
@@ -43,15 +43,18 @@ noncomputable section
 namespace DLMF.JacobiElliptic
 
 /-- The descending Landen modulus `k₁ = (1 - k')/(1 + k')` (DLMF 22.7.1). -/
-@[dlmf 22.7.E1]
+@[expose,
+  dlmf 22.7.E1]
 def jacobiLandenDescModulus (k : ℂ) : ℂ := (1 - jacobiComodulus k) / (1 + jacobiComodulus k)
 
 /-- The ascending Landen modulus `k₂ = 2√k/(1 + k)` (DLMF 22.7.5, principal square root). -/
-@[dlmf 22.7.E5]
+@[expose,
+  dlmf 22.7.E5]
 def jacobiLandenAscModulus (k : ℂ) : ℂ := 2 * k ^ (1 / 2 : ℂ) / (1 + k)
 
 /-- The ascending complementary Landen modulus `k₂' = (1 - k)/(1 + k)` (DLMF 22.7.5). -/
-@[dlmf 22.7.E5]
+@[expose,
+  dlmf 22.7.E5]
 def jacobiLandenAscComodulus (k : ℂ) : ℂ := (1 - k) / (1 + k)
 
 /-- `k₂'² = 1 - k₂²` for `k ≠ -1` (DLMF 22.7.5). -/

@@ -37,7 +37,7 @@ The inversion proof uses Mathlib's Fourier inversion through the radian-frequenc
 TauCeti supplies the Frobenius trace pairing and its volume comparison with `dX`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset Set
 open scoped ENNReal
@@ -194,6 +194,7 @@ theorem matrixLaplaceTransform_integrableOn_analyticOnNhd {m : ℕ} (f : Matrix 
 
 namespace MatrixLaplaceInversion
 /-- The Laplace damping factor times `f` on the positive cone, extended by zero. -/
+@[expose]
 def damped {m : ℕ} (f : Matrix (Fin m) (Fin m) ℝ → ℂ) (U : SymMatrix m) :
     SymMatrix m → ℂ :=
   (posDefCone m).indicator (fun Y => Complex.exp (-(((U : Matrix (Fin m) (Fin m) ℝ) *

@@ -39,7 +39,7 @@ vertical integrability comes from the bounds of `DLMF.Gamma.VerticalBounds`.
   half-plane.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Topology Real

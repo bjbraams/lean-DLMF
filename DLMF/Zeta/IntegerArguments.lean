@@ -50,7 +50,7 @@ reflection formula 25.4.5.
 `Complex.digamma`, `γ₁` is `stieltjesConstant 1` (25.2.5) and `c` is `reflectionConst` (25.4.6).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology MeasureTheory Set Finset
 open scoped Real Nat

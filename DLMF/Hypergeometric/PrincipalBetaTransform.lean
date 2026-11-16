@@ -16,7 +16,7 @@ Andrews, Askey and Roy, *Special Functions*, Theorem 2.2.4, pp. 67–69
 than the totalized disk series outside its convergence disk, is used throughout.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory
 

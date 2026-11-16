@@ -32,7 +32,7 @@ explicitly. This gives the leading term of the large-`n` expansion at fixed `x`
 * `hermitePolyHR_even_eval_zero`: `H_{2m}(0) = (-1)^m (2m)!/m!`.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Filter Asymptotics Set Real
 
@@ -43,13 +43,16 @@ namespace DLMF.OrthogonalPolynomials
 namespace HermiteFixedX
 
 /-- The Hermite function `e^{-x²/2} H_n(x)`. -/
+@[expose]
 def u (n : ℕ) (x : ℝ) : ℝ := exp (-x ^ 2 / 2) * (hermitePolyHR n).eval x
 
 /-- The derivative of the Hermite function. -/
+@[expose]
 def u' (n : ℕ) (x : ℝ) : ℝ :=
   exp (-x ^ 2 / 2) * ((hermitePolyHR n).derivative.eval x - x * (hermitePolyHR n).eval x)
 
 /-- The frequency `√(2n+1)`. -/
+@[expose]
 def freq (n : ℕ) : ℝ := √(2 * n + 1)
 
 /-- `√(2n+1) > 0`. -/
@@ -188,7 +191,8 @@ end HermiteFixedX
 open HermiteFixedX in
 /-- The constant `λ_n` of DLMF 18.15.25: `Γ(n+1)/Γ(n/2+1)` for even `n` and
 `Γ(n+2)/(√(2n+1) Γ(n/2+3/2))` for odd `n`. -/
-@[dlmf 18.15.E25]
+@[expose,
+  dlmf 18.15.E25]
 def hermiteLambda (n : ℕ) : ℝ :=
   if Even n then Real.Gamma (n + 1) / Real.Gamma (n / 2 + 1)
   else Real.Gamma (n + 2) / (√(2 * n + 1) * Real.Gamma (n / 2 + 3 / 2))
@@ -331,6 +335,7 @@ theorem hermite_div_lambda_isBigO (x : ℝ) :
 namespace HermiteFixedX
 
 /-- Szegő's normalizing constant `Γ(n+1)/Γ(n/2+1)`. -/
+@[expose]
 def szegoConst (n : ℕ) : ℝ := Real.Gamma (n + 1) / Real.Gamma (n / 2 + 1)
 
 /-- Szegő's normalizing constant is positive. -/

@@ -14,7 +14,7 @@ Temme, *Special Functions* (1996), §13.3, Examples 2–3, pp. 338–339.
 Positive integral order is distinguished from a terminating integral degree.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Complex
 open scoped Topology
 namespace DLMF.Legendre

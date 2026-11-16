@@ -16,7 +16,7 @@ allowed to move by a fixed multiple of 1/log|t|. The constant and threshold
 are uniform throughout that region.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.Zeta
 

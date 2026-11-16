@@ -19,7 +19,7 @@ normalization is at the endpoint from which the fractional integral is taken.
 Positive real-part conditions are the precise local endpoint conditions.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory
 open scoped Classical

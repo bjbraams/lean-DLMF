@@ -16,7 +16,7 @@ Scaled positive power coordinates in Andrews, Askey and Roy, *Special Functions*
 are supplied by `dirichlet_simplex` and `dirichlet_simplex_full`.
 -/
 
-@[expose] public section
+public section
 
 open Finset MeasureTheory Set
 open scoped Real

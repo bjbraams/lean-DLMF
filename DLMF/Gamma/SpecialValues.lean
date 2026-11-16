@@ -37,7 +37,7 @@ large-`n` expansion 5.4.20 of the extrema is not included.
 * `digamma_rat_complex`, `digamma_rat`: Gauss's digamma theorem, DLMF 5.4.19.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real ComplexConjugate
@@ -364,6 +364,7 @@ section GaussDigammaTheorem
 open Filter Topology Finset
 
 /-- The primitive `q`-th root of unity `e^{2πi/q}`. -/
+@[expose]
 noncomputable def gaussRoot (q : ℕ) : ℂ := Complex.exp (2 * π * I / q)
 
 /-- `gaussRoot q = e^(2πi/q)` is a primitive `q`-th root of unity. -/

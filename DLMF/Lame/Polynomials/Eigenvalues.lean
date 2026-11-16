@@ -39,7 +39,7 @@ number of zeros equals the number of eigenvalues below `½(H_m + ν(ν+1)k²)`; 
 increase strictly with `m` (29.15.3) and are at most `n`, so they equal `m`.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Complex DLMF.JacobiElliptic DLMF.Elliptic Filter Set
 open scoped Topology Real
@@ -49,16 +49,19 @@ noncomputable section
 namespace DLMF.Lame
 
 /-- The boundary type at `0` of a Lamé polynomial type: odd (`w(0) = 0`) for a factor `sn`. -/
+@[expose]
 def lamePolyOddZero : LamePolynomialType → Bool
   | .sE | .scE | .sdE | .scdE => true
   | _ => false
 
 /-- The boundary type at `K`: odd (`w(K) = 0`) for a factor `cn`. -/
+@[expose]
 def lamePolyOddK : LamePolynomialType → Bool
   | .cE | .scE | .cdE | .scdE => true
   | _ => false
 
 /-- The real prefactor `cn^a dn^b sn^c` of a Lamé polynomial type on the real line. -/
+@[expose]
 def lamePolyPrefactorReal (t : LamePolynomialType) (x k : ℝ) : ℝ :=
   (match t with
     | .uE | .sE => 1

@@ -18,7 +18,7 @@ conditions. Source: Kristensson, *Second Order Differential Equations*,
 Chapter 6, Example 6.2, pp. 120–121; DLMF §14.19.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex EuclideanSpace Laplacian Set
 open scoped Real
@@ -28,6 +28,7 @@ namespace DLMF.Legendre
 /-- The canonical triple-valued toroidal map viewed as a Euclidean chart.
 No normalization is changed: the entries are those of `toroidalCoordinates`.
 Kristensson, Chapter 6, Example 6.2, pp. 120–121. -/
+@[expose]
 def toroidalCoordinateChart (c : ℝ) (q : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   let p := toroidalCoordinates c (q 0) (q 1) (q 2)

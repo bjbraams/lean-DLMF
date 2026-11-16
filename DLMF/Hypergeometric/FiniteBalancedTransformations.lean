@@ -15,7 +15,7 @@ pp. 140–143. The finite sums exclude denominator zeros only through their
 terminating index, retaining poles that occur strictly after termination.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.Hypergeometric
 

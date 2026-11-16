@@ -22,7 +22,7 @@ public import ToMathlib.Analysis.SpecialFunctions.GammaShiftBounds
 The proof uses uniform reciprocal-Gamma bounds from lean-codes.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat

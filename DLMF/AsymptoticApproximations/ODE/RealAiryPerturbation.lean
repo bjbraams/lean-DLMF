@@ -21,7 +21,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 11,
 Theorem 3.1, pp. 399–400.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory
 open scoped Real Topology
@@ -31,6 +31,7 @@ namespace DLMF.AsymptoticApproximations.Real
 /-- The Airy perturbation control primitive, with an arbitrary finite base point.
 Changing that base adds a constant and leaves every error variation unchanged.
 Olver, Chapter 11, Theorem 3.1, pp. 399–400. -/
+@[expose]
 def airyPerturbationControl (ψ : ℝ → ℂ) (c x : ℝ) : ℂ :=
   -∫ t in c..x, ψ t / (Real.sqrt |t| : ℂ)
 

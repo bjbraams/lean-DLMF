@@ -29,7 +29,7 @@ The definition, its derivative and the identification with the series `Li₂` on
 The functional equations are proved by the derivative-equals-zero method.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology Real

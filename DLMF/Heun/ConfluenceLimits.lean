@@ -17,7 +17,7 @@ equation uses the existing `IsConfluentHeunSolutionOn` predicate with its
 constant first-derivative coefficient equal to zero.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology

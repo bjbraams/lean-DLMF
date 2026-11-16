@@ -17,7 +17,7 @@ Theorems 7.1.4–7.1.4′ (synopses AAR-3.1.1–3.1.3, AAR-6.3.1–6.4.3,
 AAR-7.1.1–7.1.4′). Removable Jacobi factors are canceled before specialization.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Polynomial MeasureTheory
 namespace DLMF.OrthogonalPolynomials
 

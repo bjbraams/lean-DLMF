@@ -22,7 +22,7 @@ The change of parameter reduces the logarithmic divergence at zero to that of `R
   the first node vanishes (DLMF 19.20.10).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology

@@ -43,7 +43,7 @@ The Jacobi connection formula uses finite Pochhammer inversion; its regular head
 the case `α + β = -1`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial
 open scoped Real Nat
@@ -187,6 +187,7 @@ theorem sum_choose_recip_pochhammer {a : ℂ} (ha : -1 < a.re) (r : ℕ) :
     simpa [add_comm] using sum_choose_weighted_recip_pochhammer_tail ha N
 
 /-- Inverse triangular Jacobi coefficients for powers of `(1-x)/2`. -/
+@[expose]
 noncomputable def jacobiInverseCoeff (α β : ℂ) (n k : ℕ) : ℂ :=
   (-1) ^ k * (n.factorial : ℂ) / (n - k).factorial * pochhammer (α + k + 1) (n - k) /
     (pochhammer (α + β + k + 1) k * pochhammer (α + β + 2 * k + 2) (n - k))

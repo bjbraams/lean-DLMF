@@ -18,7 +18,7 @@ traverses the positive right lobe before the negative left lobe, as in Olver.
 Gamma-pole values use limits of the complete normalized expression.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open DLMF.AlgebraicAnalytic
@@ -30,21 +30,36 @@ namespace DLMF.Legendre
 continued logarithms normalized at its positive base point.
 Olver, Chapter 5, Theorem 13.1, synopsis O-5.20. -/
 structure SchlafliPBasedLoop (z : ℂ) where
+  /-- The parametrized complex contour. -/
   curve : ℝ → ℂ
+  /-- The real base point at which the contour and its logarithms are normalized. -/
   base : ℝ
+  /-- The contour is simple and closed on the full parameter interval. -/
   simple : IsSimpleClosedContour curve 0 1
+  /-- The full contour has positive orientation. -/
   positive : IsPositivelyOriented curve 0 1
+  /-- The point one lies inside the corresponding contour lobe. -/
   one_inside : (1 : ℂ) ∈ contourInterior curve 0 1
+  /-- The function argument lies inside the contour. -/
   argument_inside : z ∈ contourInterior curve 0 1
+  /-- The contour and its interior keep the factor `t+1` in the principal slit plane. -/
   branch : curve '' Icc 0 1 ∪ contourInterior curve 0 1 ⊆
     {t : ℂ | t + 1 ∈ slitPlane}
+  /-- The contour starts at the specified real base point. -/
   curve_zero : curve 0 = (base : ℂ)
+  /-- The real base point lies beyond the argument and the branch points. -/
   base_large : ‖z‖ + 2 < base
+  /-- The lifted logarithm of `curve(t)-1` along the P-contour. -/
   logarithmOne : ℝ → ℂ
+  /-- The lifted logarithm of `curve(t)-z` along the contour. -/
   logarithmArgument : ℝ → ℂ
+  /-- The selected logarithm lifts the nonvanishing factor `curve(t)-1`. -/
   liftOne : IsLogarithmicLiftOn (fun t => curve t - 1) (Icc 0 1) logarithmOne
+  /-- The argument logarithm lifts the nonvanishing factor `curve(t)-z`. -/
   liftArgument : IsLogarithmicLiftOn (fun t => curve t - z) (Icc 0 1) logarithmArgument
+  /-- The initial logarithm agrees with the principal value at the base point. -/
   logarithmOne_zero : logarithmOne 0 = log (curve 0 - 1)
+  /-- The initial argument-factor logarithm is its principal value. -/
   logarithmArgument_zero : logarithmArgument 0 = log (curve 0 - z)
 
 /-- The geometric and logarithmic data of the source P-loop exist throughout its cut.
@@ -54,17 +69,20 @@ theorem nonempty_schlafliPBasedLoop {z : ℂ} (hz : z + 1 ∈ slitPlane) :
   sorry
 
 /-- The first principal positive-ray integrand of the infinite P-loop. -/
+@[expose]
 def schlafliPFirstTail (ν μ z : ℂ) (t : ℝ) : ℂ :=
   exp (ν * (log ((t : ℂ) - 1) + log ((t : ℂ) + 1)) -
     (ν + μ + 1) * log ((t : ℂ) - z))
 
 /-- The second principal positive-ray integrand of the infinite P-loop. -/
+@[expose]
 def schlafliPSecondTail (ν μ z : ℂ) (t : ℝ) : ℂ :=
   exp ((ν - μ) * log ((t : ℂ) - z) -
     (ν + 1) * (log ((t : ℂ) - 1) + log ((t : ℂ) + 1)))
 
 /-- The complete first infinite based-loop integral, including both oriented real tails.
 The return-tail branch has multiplier `exp(-2*pi*i*mu)`. -/
+@[expose]
 def schlafliPFirstLoopIntegral (ν μ : ℂ) {z : ℂ} (C : SchlafliPBasedLoop z) : ℂ :=
   (∫ t : ℝ in 0..1,
     exp (ν * (C.logarithmOne t + log (C.curve t + 1)) -
@@ -72,6 +90,7 @@ def schlafliPFirstLoopIntegral (ν μ : ℂ) {z : ℂ} (C : SchlafliPBasedLoop z
     (exp (-2 * π * I * μ) - 1) * ∫ t : ℝ in Ioi C.base, schlafliPFirstTail ν μ z t
 
 /-- The complete second infinite based-loop integral, with the same return-tail multiplier. -/
+@[expose]
 def schlafliPSecondLoopIntegral (ν μ : ℂ) {z : ℂ} (C : SchlafliPBasedLoop z) : ℂ :=
   (∫ t : ℝ in 0..1,
     exp ((ν - μ) * C.logarithmArgument t -
@@ -80,12 +99,14 @@ def schlafliPSecondLoopIntegral (ν μ : ℂ) {z : ℂ} (C : SchlafliPBasedLoop 
 
 /-- The whole first Gamma-normalized Schläfli expression before taking any pole limit.
 Olver, Chapter 5, Theorem 13.1, first formula, synopsis O-5.20. -/
+@[expose]
 def schlafliPFirstExpression (ν μ : ℂ) {z : ℂ} (C : SchlafliPBasedLoop z) : ℂ :=
   exp (μ * π * I) * Gamma (-ν) / ((2 : ℂ) ^ (ν + 1) * π * I * Gamma (μ - ν)) *
     legendreBranchPower μ z * schlafliPFirstLoopIntegral ν μ C
 
 /-- The whole second Gamma-normalized Schläfli expression before its pole limits.
 Olver, Chapter 5, Theorem 13.1, second formula, synopsis O-5.20. -/
+@[expose]
 def schlafliPSecondExpression (ν μ : ℂ) {z : ℂ} (C : SchlafliPBasedLoop z) : ℂ :=
   (2 : ℂ) ^ ν * exp (μ * π * I) * Gamma (ν + 1) / (π * I * Gamma (ν + μ + 1)) *
     legendreBranchPower μ z * schlafliPSecondLoopIntegral ν μ C
@@ -175,29 +196,50 @@ theorem tendsto_schlafliPSecondExpression {ν μ z : ℂ} (C : SchlafliPBasedLoo
 The logarithms of `1-t`, `1+t`, and `z-t` start with their principal values at
 an interior real base point. Olver, Theorem 13.2, synopsis O-5.21. -/
 structure SchlafliQOppositeLobes (z : ℂ) where
+  /-- The parametrized complex contour. -/
   curve : ℝ → ℂ
+  /-- The real base point at which the contour and its logarithms are normalized. -/
   base : ℝ
+  /-- The right lobe is simple and closed on the first half of the parameter interval. -/
   right_simple : IsSimpleClosedContour curve 0 (1 / 2)
+  /-- The left lobe is simple and closed on the second half of the parameter interval. -/
   left_simple : IsSimpleClosedContour curve (1 / 2) 1
+  /-- The point one lies inside the corresponding contour lobe. -/
   one_inside : (1 : ℂ) ∈ contourInterior curve 0 (1 / 2)
+  /-- The point minus one lies inside the left lobe. -/
   minus_one_inside : (-1 : ℂ) ∈ contourInterior curve (1 / 2) 1
+  /-- The right lobe has positive orientation. -/
   right_positive : IsPositivelyOriented curve 0 (1 / 2)
+  /-- The winding number of the left lobe is minus one throughout its interior. -/
   left_negative : ∀ t ∈ contourInterior curve (1 / 2) 1,
     TauCeti.Contour.windingNumber curve (1 / 2) 1 t = -1
+  /-- The right lobe and its interior keep `t+1` and `z-t` in the principal slit plane. -/
   right_branch : curve '' Icc 0 (1 / 2) ∪ contourInterior curve 0 (1 / 2) ⊆
     {t : ℂ | t + 1 ∈ slitPlane ∧ z - t ∈ slitPlane}
+  /-- The left lobe and its interior keep `1-t` and `z-t` in the principal slit plane. -/
   left_branch : curve '' Icc (1 / 2) 1 ∪ contourInterior curve (1 / 2) 1 ⊆
     {t : ℂ | 1 - t ∈ slitPlane ∧ z - t ∈ slitPlane}
+  /-- The contour starts at the specified real base point. -/
   curve_zero : curve 0 = (base : ℂ)
+  /-- The real base point lies strictly between the two branch points. -/
   base_mem : base ∈ Ioo (-1) 1
+  /-- The lifted logarithm of `1-curve(t)` along the Q-contour. -/
   logarithmRight : ℝ → ℂ
+  /-- The lifted logarithm of `curve(t)+1` along the Q-contour. -/
   logarithmLeft : ℝ → ℂ
+  /-- The lifted logarithm of `z-curve(t)` along the contour. -/
   logarithmArgument : ℝ → ℂ
+  /-- The right logarithm lifts the nonvanishing factor `1-curve(t)`. -/
   liftRight : IsLogarithmicLiftOn (fun t => 1 - curve t) (Icc 0 1) logarithmRight
+  /-- The left logarithm lifts the nonvanishing factor `curve(t)+1`. -/
   liftLeft : IsLogarithmicLiftOn (fun t => curve t + 1) (Icc 0 1) logarithmLeft
+  /-- The argument logarithm lifts the nonvanishing factor `z-curve(t)`. -/
   liftArgument : IsLogarithmicLiftOn (fun t => z - curve t) (Icc 0 1) logarithmArgument
+  /-- The right logarithm starts with its principal value. -/
   logarithmRight_zero : logarithmRight 0 = log (1 - curve 0)
+  /-- The left logarithm starts with its principal value. -/
   logarithmLeft_zero : logarithmLeft 0 = log (curve 0 + 1)
+  /-- The initial argument-factor logarithm is its principal value. -/
   logarithmArgument_zero : logarithmArgument 0 = log (z - curve 0)
 
 /-- The source Q-loop geometry and lifted branches exist throughout the principal cut.
@@ -208,6 +250,7 @@ theorem nonempty_schlafliQOppositeLobes {z : ℂ} (hz : z - 1 ∈ slitPlane) :
 
 /-- The complete arbitrary-order normalized Olver Q-loop expression.
 Olver, Chapter 5, Theorem 13.2, synopsis O-5.21. -/
+@[expose]
 def schlafliQExpression (ν μ : ℂ) {z : ℂ} (C : SchlafliQOppositeLobes z) : ℂ :=
   exp (-ν * π * I) * Gamma (-ν) / ((2 : ℂ) ^ (ν + 2) * π * I) *
     legendreBranchPower μ z * ∫ t : ℝ in 0..1,

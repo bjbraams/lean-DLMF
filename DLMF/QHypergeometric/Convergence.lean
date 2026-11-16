@@ -56,7 +56,7 @@ directly; it does not impose nonzero upper parameters. The bilateral classical l
 formal (coefficientwise).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set MeasureTheory
 open scoped Real Topology ENNReal NNReal
 namespace DLMF.QHypergeometric

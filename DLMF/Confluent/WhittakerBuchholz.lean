@@ -32,7 +32,7 @@ normalized Whittaker equation.
 * `whittakerM_besselJ_series`: the Whittaker–Buchholz expansion (DLMF 13.24.2).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Real Topology Nat

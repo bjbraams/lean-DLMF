@@ -14,7 +14,7 @@ Squaring the three-term recurrence gives a four-term recurrence. A second finite
 rational certificate verifies the same recurrence for the five-phi-four kernel.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries
@@ -22,33 +22,41 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.ClausenRecurrence
 
 /-- The leading factor of the three-term recurrence. -/
+@[expose]
 def leadingFactor (β q N : ℂ) : ℂ := 1 - β ^ 2 * N * q
 
 /-- The middle factor independent of the symmetric sum of the upper parameters. -/
+@[expose]
 def middleFactor (β q N : ℂ) : ℂ := 1 - β * N * q
 
 /-- The trailing factor of the three-term recurrence. -/
+@[expose]
 def lowerFactor (β q N : ℂ) : ℂ := β * (1 - N * q)
 
 /-- The leading coefficient of the recurrence for the square. -/
+@[expose]
 def squareLeadingCoefficient (β q N : ℂ) : ℂ :=
   leadingFactor β q N * middleFactor β q N * (leadingFactor β q (N * q)) ^ 2
 
 /-- The coefficient at the second latest index in the square recurrence. -/
+@[expose]
 def squareNextCoefficient (S β q N : ℂ) : ℂ :=
   leadingFactor β q N * middleFactor β q N * S ^ 2 * (middleFactor β q (N * q)) ^ 2 -
     (leadingFactor β q N) ^ 2 * middleFactor β q (N * q) * lowerFactor β q (N * q)
 
 /-- The coefficient at the second index in the square recurrence. -/
+@[expose]
 def squareMiddleCoefficient (S β q N : ℂ) : ℂ :=
   leadingFactor β q N * middleFactor β q N * (lowerFactor β q (N * q)) ^ 2 -
     S ^ 2 * (middleFactor β q N) ^ 2 * middleFactor β q (N * q) * lowerFactor β q (N * q)
 
 /-- The coefficient at the earliest index in the square recurrence. -/
+@[expose]
 def squareCurrentCoefficient (β q N : ℂ) : ℂ :=
   middleFactor β q (N * q) * lowerFactor β q (N * q) * (lowerFactor β q N) ^ 2
 
 /-- The certificate multiplier for the four-term recurrence of the second kernel. -/
+@[expose]
 def secondCertificateFactor (β q N t : ℂ) : ℂ :=
   (-N * q ^ 3 * (N * β * q - 1) * (N * β * q ^ 2 - 1) * (N * β ^ 2 * q - 1) *
     (N * β ^ 2 * q ^ 2 - 1) * (N ^ 2 * β ^ 2 * q ^ 3 - 1) / (N * q ^ 3 - 1)) *
@@ -171,10 +179,12 @@ lemma second_certificate_algebra (S β q N t : ℂ)
 
 
 /-- The five-phi-four finite sum in the q-Clausen identity. -/
+@[expose]
 def secondSum (S β q : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (n + 1), secondKernel S β q (q ^ n) k
 
 /-- The finite certificate for the recurrence of the five-phi-four sum. -/
+@[expose]
 def secondCertificate (S β q : ℂ) (n k : ℕ) : ℂ :=
   secondCertificateFactor β q (q ^ n) (q ^ k) * secondKernel S β q (q ^ (n + 3)) k
 

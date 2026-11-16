@@ -29,7 +29,7 @@ which turn terminating summation identities into nonterminating ones.
 See `DLMF.Hypergeometric.Identities` for the overview.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 

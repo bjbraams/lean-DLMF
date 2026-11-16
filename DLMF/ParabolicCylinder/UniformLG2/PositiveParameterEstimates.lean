@@ -17,7 +17,8 @@ every half-line.
 
 ## Main definitions
 
-* `CylinderUniformExpansion.barPoly`, `CylinderUniformExpansion.Q`, `CylinderUniformExpansion.R`:
+* `CylinderUniformExpansion.barPoly`, `CylinderUniformExpansion.qPolynomial`,
+  `CylinderUniformExpansion.rPolynomial`:
   the barred polynomials `Re(i^e P(-it))`, in particular `Q_s(t) = Re(i^s u_s(-it))` (DLMF
   12.10.27).
 * `CylinderUniformExpansion.posAmplitude`, `CylinderUniformExpansion.posAmplitudeDeriv`,
@@ -36,7 +37,7 @@ every half-line.
 * `CylinderUniformExpansion.pos_core`: the whole-line Liouville–Green core for positive parameter.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -51,6 +52,7 @@ open Polynomial
 /-! ### Positive parameter: the whole-line expansion and the normalizer identity -/
 
 /-- The barred polynomial `t ↦ Re(i^e P(-it))`, as a real polynomial. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.barPoly (e : ℕ) (P : Polynomial ℝ) : Polynomial ℝ :=
   ∑ n ∈ Finset.range (P.natDegree + 1), C (P.coeff n * (I^e * (-I)^n).re) * X^n
 
@@ -153,19 +155,22 @@ lemma CylinderUniformExpansion.hasDerivAt_barPoly (e : ℕ) (P : Polynomial ℝ)
       (Eventually.of_forall fun x => CylinderUniformExpansion.barPoly_eval e P x)
 
 /-- `Q_s(t) = Re(i^s u_s(-it))` (DLMF 12.10.27). -/
-noncomputable def CylinderUniformExpansion.Q (s : ℕ) : Polynomial ℝ :=
+@[expose]
+noncomputable def CylinderUniformExpansion.qPolynomial (s : ℕ) : Polynomial ℝ :=
     CylinderUniformExpansion.barPoly s (pcfOlverU s)
 /-- `R_s(t) = Re(i^{s+1} r_{s-1}(-it))`. -/
-noncomputable def CylinderUniformExpansion.R (s : ℕ) : Polynomial ℝ :=
+@[expose]
+noncomputable def CylinderUniformExpansion.rPolynomial (s : ℕ) : Polynomial ℝ :=
     CylinderUniformExpansion.barPoly (s+1) (pcfOlverPair s).2
 
 /-- The barred form of DLMF 12.10.11: `(t²+1)Q_s' - 3stQ_s = R_s`. -/
 lemma CylinderUniformExpansion.QR_eq (s : ℕ) (t : ℝ) :
     (t^2+1) * (CylinderUniformExpansion.barPoly (s+3) (derivative (pcfOlverU s))).eval t -
-      3*s*t*(CylinderUniformExpansion.Q s).eval t = (CylinderUniformExpansion.R s).eval t := by
+      3*s*t*(CylinderUniformExpansion.qPolynomial s).eval t = (CylinderUniformExpansion.rPolynomial
+        s).eval t := by
   have h := congrArg (aeval (-I * (t:ℂ))) (CylinderLiouvilleGreen.olverU_eq s)
   simp only [map_sub, map_mul, map_pow, aeval_X, map_one, aeval_C] at h
-  simp only [CylinderUniformExpansion.Q, CylinderUniformExpansion.R,
+  simp only [CylinderUniformExpansion.qPolynomial, CylinderUniformExpansion.rPolynomial,
       CylinderUniformExpansion.barPoly_eval]
   set U' := aeval (-I * (t:ℂ)) (derivative (pcfOlverU s))
   set U := aeval (-I * (t:ℂ)) (pcfOlverU s)
@@ -182,15 +187,15 @@ lemma CylinderUniformExpansion.QR_eq (s : ℕ) (t : ℝ) :
   linarith
 
 /-- The barred form of DLMF 12.10.12. -/
-lemma CylinderUniformExpansion.R_succ (s : ℕ) (t : ℝ) :
-    (CylinderUniformExpansion.R (s+1)).eval t =
-        1/8*(3*t^2-2)*(CylinderUniformExpansion.Q s).eval t -
-      3/2*(s+1)*t*(CylinderUniformExpansion.R s).eval t +
+lemma CylinderUniformExpansion.rPolynomial_succ (s : ℕ) (t : ℝ) :
+    (CylinderUniformExpansion.rPolynomial (s+1)).eval t =
+        1/8*(3*t^2-2)*(CylinderUniformExpansion.qPolynomial s).eval t -
+      3/2*(s+1)*t*(CylinderUniformExpansion.rPolynomial s).eval t +
       1/2*(t^2+1)*(CylinderUniformExpansion.barPoly (s+1+3)
           (derivative (pcfOlverPair s).2)).eval t := by
   have h := congrArg (aeval (-I * (t:ℂ))) (CylinderLiouvilleGreen.olverPair_snd_succ s)
   simp only [map_sub, map_add, map_mul, map_pow, aeval_X, map_one, aeval_C] at h
-  simp only [CylinderUniformExpansion.Q, CylinderUniformExpansion.R,
+  simp only [CylinderUniformExpansion.qPolynomial, CylinderUniformExpansion.rPolynomial,
       CylinderUniformExpansion.barPoly_eval]
   have hU : pcfOlverU s = (pcfOlverPair s).1 := rfl
   rw [hU]
@@ -226,11 +231,14 @@ lemma CylinderUniformExpansion.hasDerivAt_mul_rpow {q : ℝ → ℝ} {d t : ℝ}
   rw [e]; ring
 
 /-- The amplitude `A = (t²+1)^{-1/4}` for positive parameter. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.posAmplitude (t : ℝ) : ℝ := (t^2+1) ^ (-1/4:ℝ)
 /-- `A'`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.posAmplitudeDeriv (t : ℝ) : ℝ := -(t/2) *
     (t^2+1) ^ (-5/4:ℝ)
 /-- `A''`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.posAmplitudeDeriv2 (t : ℝ) : ℝ := (3*t^2-2)/4 *
     (t^2+1) ^ (-9/4:ℝ)
 
@@ -304,15 +312,18 @@ lemma CylinderUniformExpansion.hasDerivAt_xiBar (t : ℝ) : HasDerivAt pcfXiBar
   nlinarith [hr2]
 
 /-- Coefficient `Ā_s(t) = Q_s(t)/(t²+1)^{3s/2}`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.posCoeff (s : ℕ) (t : ℝ) : ℝ :=
-    (CylinderUniformExpansion.Q s).eval t * (t^2+1) ^ (-(3*s/2:ℝ))
+    (CylinderUniformExpansion.qPolynomial s).eval t * (t^2+1) ^ (-(3*s/2:ℝ))
 /-- `Ā_s' = R_s(t)/(t²+1)^{(3s+2)/2}`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.posCoeffDeriv (s : ℕ) (t : ℝ) : ℝ :=
-  (CylinderUniformExpansion.R s).eval t * (t^2+1) ^ (-((3*s+2)/2:ℝ))
+  (CylinderUniformExpansion.rPolynomial s).eval t * (t^2+1) ^ (-((3*s+2)/2:ℝ))
 /-- `Ā_s''`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.posCoeffDeriv2 (s : ℕ) (t : ℝ) : ℝ :=
   ((CylinderUniformExpansion.barPoly (s+1+3) (derivative (pcfOlverPair s).2)).eval t * (t^2+1) -
-    (3*s+2)*t*(CylinderUniformExpansion.R s).eval t) * (t^2+1) ^ (-((3*s+4)/2):ℝ)
+    (3*s+2)*t*(CylinderUniformExpansion.rPolynomial s).eval t) * (t^2+1) ^ (-((3*s+4)/2):ℝ)
 
 /-- `Ā_s'`. -/
 lemma CylinderUniformExpansion.hasDerivAt_posCoeff (s : ℕ) (t : ℝ) : HasDerivAt
@@ -322,7 +333,7 @@ lemma CylinderUniformExpansion.hasDerivAt_posCoeff (s : ℕ) (t : ℝ) : HasDeri
   unfold CylinderUniformExpansion.posCoeff CylinderUniformExpansion.posCoeffDeriv
   refine this.congr_deriv ?_
   rw [← CylinderUniformExpansion.QR_eq s t, show -(3*(s:ℝ)/2) - 1 = -((3*s+2)/2) by
-      ring, CylinderUniformExpansion.Q]; ring
+      ring, CylinderUniformExpansion.qPolynomial]; ring
 
 /-- `Ā_s''`. -/
 lemma CylinderUniformExpansion.hasDerivAt_posCoeffDeriv (s : ℕ) (t : ℝ) : HasDerivAt
@@ -332,7 +343,7 @@ lemma CylinderUniformExpansion.hasDerivAt_posCoeffDeriv (s : ℕ) (t : ℝ) : Ha
     (-((3*s+2)/2))
   unfold CylinderUniformExpansion.posCoeffDeriv CylinderUniformExpansion.posCoeffDeriv2
   refine this.congr_deriv ?_
-  rw [show -((3*(s:ℝ)+2)/2) - 1 = -((3*s+4)/2) by ring, CylinderUniformExpansion.R]; ring
+  rw [show -((3*(s:ℝ)+2)/2) - 1 = -((3*s+4)/2) by ring, CylinderUniformExpansion.rPolynomial]; ring
 
 /-- Continuity of `Ā_s''`. -/
 lemma CylinderUniformExpansion.continuous_posCoeffDeriv2 (s : ℕ) : Continuous
@@ -365,16 +376,16 @@ lemma CylinderUniformExpansion.P_recursion (s : ℕ) (t : ℝ) :
         CylinderLiouvilleGreen.rpow_mul hy (c := -5/2) (by norm_num)]
     exact CylinderLiouvilleGreen.rpow_mul hy (by ring)
   have e4 : y ^ (-((3*((s+1:ℕ):ℝ)+2)/2)) = Z := by simp only [Z]; congr 1; push_cast; ring
-  have hp := CylinderUniformExpansion.R_succ s t
+  have hp := CylinderUniformExpansion.rPolynomial_succ s t
   simp only [CylinderUniformExpansion.posCoeffDeriv2, CylinderUniformExpansion.posCoeffDeriv,
       CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.posAmplitudeDeriv,
       CylinderUniformExpansion.posAmplitudeDeriv2]
   rw [e4, hp]
   linear_combination
     ((CylinderUniformExpansion.barPoly (s+1+3) (derivative (pcfOlverPair s).2)).eval t * y -
-      (3*s+2)*t*(CylinderUniformExpansion.R s).eval t) * e1 +
-    (-t * (CylinderUniformExpansion.R s).eval t) * e2 +
-        ((3*t^2-2)/4 * (CylinderUniformExpansion.Q s).eval t) * e3
+      (3*s+2)*t*(CylinderUniformExpansion.rPolynomial s).eval t) * e1 +
+    (-t * (CylinderUniformExpansion.rPolynomial s).eval t) * e2 +
+        ((3*t^2-2)/4 * (CylinderUniformExpansion.qPolynomial s).eval t) * e3
 
 /-- `|P(t)| ≤ (∑|coeff|)·(t²+1)^{d/2}` for `deg P ≤ d`. -/
 lemma CylinderUniformExpansion.abs_eval_le (P : Polynomial ℝ) {d : ℕ}
@@ -420,23 +431,25 @@ lemma CylinderUniformExpansion.tail_le {f : ℝ → ℝ} (hf : Continuous f) {K 
     _ = K * π := by rw [integral_const_mul, integral_univ_inv_one_add_sq]
 
 /-- Parity and degree of `Q_s`. -/
-lemma CylinderUniformExpansion.Q_hasParityDegreeSupport (s : ℕ) : HasParityDegreeSupport s (3*s)
-    (CylinderUniformExpansion.Q s) :=
+lemma CylinderUniformExpansion.hasParityDegreeSupport_qPolynomial (s : ℕ) : HasParityDegreeSupport s
+    (3*s)
+    (CylinderUniformExpansion.qPolynomial s) :=
   CylinderUniformExpansion.barPoly_hasParityDegreeSupport
       (CylinderLiouvilleGreen.olverPair_inv s).1 s
 
 /-- `|Ā_s(t)| ≤ K_s` on `ℝ`. -/
 lemma CylinderUniformExpansion.abs_posCoeff_le (s : ℕ) (t : ℝ) :
     |CylinderUniformExpansion.posCoeff s t| ≤ ∑ i ∈
-        Finset.range (3*s+1), |(CylinderUniformExpansion.Q s).coeff i| := by
+        Finset.range (3*s+1), |(CylinderUniformExpansion.qPolynomial s).coeff i| := by
   have hy : 0 < t^2+1 := by positivity
-  have h := CylinderUniformExpansion.abs_eval_le (CylinderUniformExpansion.Q s)
-      (HasParityDegreeSupport.natDegree_le (CylinderUniformExpansion.Q_hasParityDegreeSupport s)) t
+  have h := CylinderUniformExpansion.abs_eval_le (CylinderUniformExpansion.qPolynomial s)
+      (HasParityDegreeSupport.natDegree_le
+        (CylinderUniformExpansion.hasParityDegreeSupport_qPolynomial s)) t
   rw [CylinderUniformExpansion.posCoeff, abs_mul, abs_of_pos (Real.rpow_pos_of_pos hy _)]
   have e : (t^2+1) ^ (((3*s:ℕ):ℝ)/2) * (t^2+1) ^ (-(3*s/2:ℝ)) = 1 := by
     rw [← Real.rpow_add hy]; push_cast; ring_nf; exact Real.rpow_zero _
-  calc |(CylinderUniformExpansion.Q s).eval t| * (t^2+1) ^ (-(3*s/2:ℝ))
-      ≤ (∑ i ∈ Finset.range (3*s+1), |(CylinderUniformExpansion.Q s).coeff i|) *
+  calc |(CylinderUniformExpansion.qPolynomial s).eval t| * (t^2+1) ^ (-(3*s/2:ℝ))
+      ≤ (∑ i ∈ Finset.range (3*s+1), |(CylinderUniformExpansion.qPolynomial s).coeff i|) *
           (t^2+1) ^ (((3*s:ℕ):ℝ)/2) *
           (t^2+1) ^ (-(3*s/2:ℝ)) := by gcongr
     _ = _ := by rw [mul_assoc, e, mul_one]
@@ -446,24 +459,26 @@ lemma CylinderUniformExpansion.abs_posCoeffDeriv_le (N : ℕ) : ∃ K,
     ∀ t, |CylinderUniformExpansion.posCoeffDeriv N t| ≤ K * (1 + t^2)⁻¹ := by
   rcases N with _ | m
   · refine ⟨0, fun t => ?_⟩
-    simp [CylinderUniformExpansion.posCoeffDeriv, CylinderUniformExpansion.R,
+    simp [CylinderUniformExpansion.posCoeffDeriv, CylinderUniformExpansion.rPolynomial,
         CylinderUniformExpansion.barPoly, pcfOlverPair]
-  · have hd : (CylinderUniformExpansion.R (m+1)).natDegree ≤ 3*m+2 :=
+  · have hd : (CylinderUniformExpansion.rPolynomial (m+1)).natDegree ≤ 3*m+2 :=
       CylinderUniformExpansion.natDegree_barPoly _ _
           (CylinderLiouvilleGreen.natDegree_olverPair_snd m)
-    refine ⟨∑ i ∈ Finset.range (3*m+2+1), |(CylinderUniformExpansion.R (m+1)).coeff i|, fun t => ?_⟩
+    refine ⟨∑ i ∈ Finset.range (3*m+2+1), |(CylinderUniformExpansion.rPolynomial (m+1)).coeff i|,
+      fun t => ?_⟩
     have hy : 0 < t^2+1 := by positivity
-    have h := CylinderUniformExpansion.abs_eval_le (CylinderUniformExpansion.R (m+1)) hd t
+    have h := CylinderUniformExpansion.abs_eval_le (CylinderUniformExpansion.rPolynomial (m+1)) hd t
     rw [CylinderUniformExpansion.posCoeffDeriv, abs_mul, abs_of_pos (Real.rpow_pos_of_pos hy _)]
     have e : (t^2+1) ^ (((3*m+2:ℕ):ℝ)/2) * (t^2+1) ^ (-((3*((m+1:ℕ):ℝ)+2)/2)) =
         (t^2+1) ^ (-(3/2):ℝ) := by
       rw [← Real.rpow_add hy]; push_cast; ring_nf
-    have hS : 0 ≤ ∑ i ∈ Finset.range (3*m+2+1), |(CylinderUniformExpansion.R (m+1)).coeff i| :=
+    have hS : 0 ≤ ∑ i ∈ Finset.range (3*m+2+1), |(CylinderUniformExpansion.rPolynomial (m+1)).coeff
+      i| :=
       Finset.sum_nonneg fun _ _ => abs_nonneg _
-    calc |(CylinderUniformExpansion.R (m+1)).eval t| * (t^2+1) ^ (-((3*((m+1:ℕ):ℝ)+2)/2))
-        ≤ (∑ i ∈ Finset.range (3*m+2+1), |(CylinderUniformExpansion.R (m+1)).coeff i|) *
+    calc |(CylinderUniformExpansion.rPolynomial (m+1)).eval t| * (t^2+1) ^ (-((3*((m+1:ℕ):ℝ)+2)/2))
+        ≤ (∑ i ∈ Finset.range (3*m+2+1), |(CylinderUniformExpansion.rPolynomial (m+1)).coeff i|) *
             (t^2+1) ^ (((3*m+2:ℕ):ℝ)/2) * (t^2+1) ^ (-((3*((m+1:ℕ):ℝ)+2)/2)) := by gcongr
-      _ = (∑ i ∈ Finset.range (3*m+2+1), |(CylinderUniformExpansion.R (m+1)).coeff i|) *
+      _ = (∑ i ∈ Finset.range (3*m+2+1), |(CylinderUniformExpansion.rPolynomial (m+1)).coeff i|) *
           (t^2+1) ^ (-(3/2):ℝ) := by
           rw [mul_assoc, e]
       _ ≤ _ := mul_le_mul_of_nonneg_left (CylinderUniformExpansion.rpow_le_recip t) hS
@@ -531,9 +546,10 @@ lemma CylinderUniformExpansion.tendsto_sq_div : Tendsto (fun t : ℝ => t^2/(t^2
 /-- `Ā_s(t) → c̄_s` as `t → ∞`. -/
 lemma CylinderUniformExpansion.tendsto_posCoeff (s : ℕ) :
     Tendsto (CylinderUniformExpansion.posCoeff s) atTop
-        (𝓝 ((CylinderUniformExpansion.Q s).coeff (3*s))) := by
-  have h1 := CylinderLiouvilleGreen.tendsto_eval_div_pow (CylinderUniformExpansion.Q s)
-      (HasParityDegreeSupport.natDegree_le (CylinderUniformExpansion.Q_hasParityDegreeSupport s))
+        (𝓝 ((CylinderUniformExpansion.qPolynomial s).coeff (3*s))) := by
+  have h1 := CylinderLiouvilleGreen.tendsto_eval_div_pow (CylinderUniformExpansion.qPolynomial s)
+      (HasParityDegreeSupport.natDegree_le
+        (CylinderUniformExpansion.hasParityDegreeSupport_qPolynomial s))
   have h2 : Tendsto (fun t : ℝ => (t^2/(t^2+1)) ^ (3*s/2:ℝ)) atTop (𝓝 1) := by
     have := CylinderUniformExpansion.tendsto_sq_div.rpow_const (p := 3*s/2) (Or.inl one_ne_zero)
     simpa using this
@@ -553,12 +569,12 @@ lemma CylinderUniformExpansion.posCoeff_neg (s : ℕ) (t : ℝ) : CylinderUnifor
     (-t) = (-1)^s * CylinderUniformExpansion.posCoeff s t := by
   rw [CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.posCoeff,
       CylinderUniformExpansion.eval_neg
-      (CylinderUniformExpansion.Q_hasParityDegreeSupport s), neg_sq]; ring
+      (CylinderUniformExpansion.hasParityDegreeSupport_qPolynomial s), neg_sq]; ring
 
 /-- `Ā_s(t) → (-1)^s c̄_s` as `t → -∞`. -/
 lemma CylinderUniformExpansion.tendsto_posCoeff_atBot (s : ℕ) :
     Tendsto (CylinderUniformExpansion.posCoeff s) atBot
-        (𝓝 ((-1)^s * (CylinderUniformExpansion.Q s).coeff (3*s))) := by
+        (𝓝 ((-1)^s * (CylinderUniformExpansion.qPolynomial s).coeff (3*s))) := by
   have := ((CylinderUniformExpansion.tendsto_posCoeff s).const_mul ((-1:ℝ)^s)).comp
       tendsto_neg_atBot_atTop
   refine this.congr fun t => ?_
@@ -566,9 +582,10 @@ lemma CylinderUniformExpansion.tendsto_posCoeff_atBot (s : ℕ) :
   rw [← mul_assoc, ← mul_pow]; norm_num
 
 /-- `c̄_s = (-1)^s c_s`. -/
-lemma CylinderUniformExpansion.Q_coeff (s : ℕ) : (CylinderUniformExpansion.Q s).coeff (3*s) =
+lemma CylinderUniformExpansion.qPolynomial_coeff (s : ℕ) : (CylinderUniformExpansion.qPolynomial
+    s).coeff (3*s) =
     (-1)^s * CylinderLiouvilleGreen.limitCoeff s := by
-  rw [CylinderUniformExpansion.Q, CylinderUniformExpansion.barPoly_coeff,
+  rw [CylinderUniformExpansion.qPolynomial, CylinderUniformExpansion.barPoly_coeff,
       CylinderLiouvilleGreen.limitCoeff, pcfOlverU]
   have : I^s * (-I)^(3*s) = (((-1)^s : ℝ) : ℂ) := by
     have h3 : (-I)^3 = I := by rw [show (-I)^3 = -(I^2*I) by ring, I_sq]; ring
@@ -947,8 +964,9 @@ lemma CylinderUniformExpansion.tendsto_posU_div_atBot {μ : ℝ} (hμ : 0 < μ) 
   ring_nf
 
 /-- The limits `c̄_s` of the barred coefficients at `+∞`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.barLimitCoeff (s : ℕ) : ℝ :=
-    (CylinderUniformExpansion.Q s).coeff (3*s)
+    (CylinderUniformExpansion.qPolynomial s).coeff (3*s)
 
 /-- **Whole-line Liouville–Green core for positive parameter**: for `μ ≥ μ₀` and every real `t`,
 `U(μ²/2, μt√2) = H₊/L₊ · A e^{-μ²ξ̄}(S + e)` with `|e| ≤ C μ^{-2N}`, and the corresponding
@@ -978,7 +996,8 @@ lemma CylinderUniformExpansion.pos_core {N : ℕ} (hN : 1 ≤ N) : ∃ C μ₀ :
           CylinderUniformExpansion.posAmplitude t *
               (CylinderUniformExpansion.truncSeries CylinderUniformExpansion.posCoeffDeriv N (μ^2) t
               + e')) : ℝ) : ℂ) := by
-  set K : ℕ → ℝ := fun s => ∑ i ∈ Finset.range (3*s+1), |(CylinderUniformExpansion.Q s).coeff i|
+  set K : ℕ → ℝ := fun s => ∑ i ∈ Finset.range (3*s+1), |(CylinderUniformExpansion.qPolynomial
+    s).coeff i|
   have hK0 : ∀ s, 0 ≤ K s := fun s => Finset.sum_nonneg fun _ _ => abs_nonneg _
   obtain ⟨Kd, hKd⟩ := CylinderUniformExpansion.abs_posCoeffDeriv_le N
   have hcPad : Continuous (CylinderUniformExpansion.posCoeffDeriv N) :=
@@ -1029,9 +1048,10 @@ lemma CylinderUniformExpansion.pos_core {N : ℕ} (hN : 1 ≤ N) : ∃ C μ₀ :
     (fun s _ t _ => CylinderUniformExpansion.hasDerivAt_posCoeff s t)
     (fun s _ t _ => CylinderUniformExpansion.hasDerivAt_posCoeffDeriv s t)
     (fun s _ => (CylinderUniformExpansion.continuous_posCoeffDeriv2 s).continuousOn)
-    (fun t => by simp [CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.Q,
+    (fun t => by simp [CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.qPolynomial,
                    CylinderUniformExpansion.barPoly, pcfOlverU, pcfOlverPair])
-    (fun t _ => by simp [CylinderUniformExpansion.posCoeffDeriv, CylinderUniformExpansion.R,
+    (fun t _ => by simp [CylinderUniformExpansion.posCoeffDeriv,
+      CylinderUniformExpansion.rPolynomial,
                      CylinderUniformExpansion.barPoly, pcfOlverPair])
     (fun s _ t _ => CylinderUniformExpansion.P_recursion s t)
     (fun c _ => (CylinderUniformExpansion.integrable_of_le hcPad hKd).integrableOn)
@@ -1052,7 +1072,7 @@ lemma CylinderUniformExpansion.pos_core {N : ℕ} (hN : 1 ≤ N) : ∃ C μ₀ :
   have hu1 : 1 ≤ μ^2 := by nlinarith
   have hser := CylinderUniformExpansion.abs_sum_sub_one_le hN
       (f := fun s => CylinderUniformExpansion.posCoeff s t)
-    (by simp [CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.Q,
+    (by simp [CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.qPolynomial,
           CylinderUniformExpansion.barPoly, pcfOlverU, pcfOlverPair])
     (fun s _ => CylinderUniformExpansion.abs_posCoeff_le s t) hu1
   refine hser.trans ?_

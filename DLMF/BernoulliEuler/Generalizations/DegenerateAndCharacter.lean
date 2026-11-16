@@ -58,7 +58,7 @@ generating function is proved by summing Cauchy products of absolutely convergen
 * NIST DLMF §24.16; Nörlund (1924), Milne-Thomson (1933), Carlitz (1979), Berndt (1975a).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Polynomial Finset Filter Topology
 
@@ -192,6 +192,7 @@ private lemma neg_log_one_sub_nonneg_and_le {x : ℝ} (hx0 : 0 ≤ x) (hx : x < 
   linarith
 
 /-- The coefficients `e₀ = 0`, `e_{j+1} = (1/j!) ∑_{m ≤ j} (B_{m+1}/(m+1)) s(j, m) λ^{j-m}`. -/
+@[expose]
 noncomputable def degenerateBernoulliCorrection (l : ℝ) : ℕ → ℝ
   | 0 => 0
   | j + 1 => (∑ m ∈ range (j + 1), (bernoulli (m + 1) : ℝ) / (m + 1) *
@@ -459,6 +460,7 @@ section NorlundSums
 open Metric
 
 /-- `t/(eᵗ - 1)`, with its limit `1` at `t = 0`. -/
+@[expose]
 noncomputable def bernoulliGenFun : ℂ → ℂ := Function.update (fun t => t / (Complex.exp t - 1)) 0 1
 
 /-- Nonvanishing under the stated hypotheses: `Complex.exp t - 1 ≠ 0`. -/
@@ -601,6 +603,7 @@ private lemma bernoulliGenFun_mem_slitPlane {t : ℂ} (ht : ‖t‖ < π) : bern
     exact div_pos hqre (Complex.normSq_pos.mpr fun h => by rw [h] at hqre; simp at hqre)
 
 /-- The logarithmic derivative `H'/H`. -/
+@[expose]
 noncomputable def bernoulliGenFunLogDeriv (t : ℂ) : ℂ := deriv bernoulliGenFun t / bernoulliGenFun t
 
 /-- Differentiability throughout the specified domain:
@@ -617,6 +620,7 @@ lemma exists_hasDerivAt_bernoulliGenFunLogDeriv : ∃ L : ℂ → ℂ, L 0 = 0 �
   differentiableOn_bernoulliGenFunLogDeriv.isExactOn_ball.with_val_at 0 0
 
 /-- A holomorphic logarithm of `t/(eᵗ - 1)` on `|t| < 2π`, vanishing at `0`. -/
+@[expose]
 noncomputable def bernoulliGenFunLog : ℂ → ℂ := exists_hasDerivAt_bernoulliGenFunLogDeriv.choose
 
 /-- Identity under the stated parameter and domain assumptions: `bernoulliGenFunLog 0 = 0`. -/
@@ -918,13 +922,15 @@ theorem norlundPolynomial_eval_natCast (ℓ n : ℕ) :
 /-- DLMF 24.16.10: the generalized Bernoulli numbers belonging to a Dirichlet character `χ`
 modulo `f`, by the closed form `B_{n,χ} = f^{n-1} ∑_{a=1}^{f} χ(a) Bₙ(a/f)` (DLMF: `χ`
 primitive with conductor `f`; the generating function is `hasSum_bernoulliChar`). -/
-@[dlmf 24.16.E10]
+@[expose,
+  dlmf 24.16.E10]
 def bernoulliChar {f : ℕ} (χ : DirichletCharacter ℂ f) (n : ℕ) : ℂ :=
   (f : ℂ) ^ ((n : ℤ) - 1) *
     ∑ a ∈ Icc 1 f, χ a * bernoulliPolyB n ((a : ℂ) / f)
 
 /-- DLMF 24.16.11: `B_{n,χ}(x) = ∑ₖ (n choose k) B_{k,χ} x^{n-k}`. -/
-@[dlmf 24.16.E11]
+@[expose,
+  dlmf 24.16.E11]
 def bernoulliCharPoly {f : ℕ} (χ : DirichletCharacter ℂ f) (n : ℕ) (x : ℂ) : ℂ :=
   ∑ k ∈ range (n + 1), (n.choose k : ℂ) * bernoulliChar χ k * x ^ (n - k)
 
@@ -959,6 +965,7 @@ theorem hasSum_bernoulliChar {f : ℕ} (hf : 1 ≤ f) (χ : DirichletCharacter �
 
 /-- The character `χ₄` modulo `4` (`χ₄(1) = 1`, `χ₄(3) = -1`, `χ₄(2) = χ₄(4) = 0`) as a
 complex Dirichlet character (Mathlib's `ZMod.χ₄` composed with `ℤ → ℂ`). -/
+@[expose]
 def chi4 : DirichletCharacter ℂ 4 := ZMod.χ₄.ringHomComp (Int.castRingHom ℂ)
 
 /-- DLMF 24.16.12: `Bₙ(x) = B_{n,χ₀}(x - 1)`, `χ₀` the trivial character (`f = 1`). -/

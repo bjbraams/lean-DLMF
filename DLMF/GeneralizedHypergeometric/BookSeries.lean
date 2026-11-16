@@ -18,7 +18,7 @@ derivative formulas are stated on the actual open convergence region, retaining
 the unrestricted complex argument when the upper count is at most the lower count.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology

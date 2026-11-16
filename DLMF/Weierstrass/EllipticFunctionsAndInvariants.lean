@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification
+
 public import DLMF.Weierstrass.Basic.Invariants
 public import DLMF.Weierstrass.Basic.LatticesAndSigma
 public import DLMFMathlib.NumberTheory.ModularForms.KleinJSurjective
@@ -38,9 +40,16 @@ facts (Liouville's theorem, pole orders) needed to prove them.
 ## References
 
 Source references are collected in `DLMF.Weierstrass.Basic`.
+
+
+## Upstream results
+
+The proof of `DLMF.Weierstrass.exists_periodPair_invariants` uses `PeriodPair.exists_g₂_g₃_eq`
+from `TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification`.
+
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair
 
@@ -664,62 +673,8 @@ surjectivity of the modular invariant `E₄³/(E₄³ - E₆²)` and the homogen
 @[dlmf 23.3.i]
 theorem exists_periodPair_invariants (g₂ g₃ : ℂ) (h : g₂ ^ 3 - 27 * g₃ ^ 2 ≠ 0) :
     ∃ L : PeriodPair, L.g₂ = g₂ ∧ L.g₃ = g₃ := by
-  obtain ⟨τ, hτ⟩ := exists_kleinJ_eq (g₂ ^ 3 / (g₂ ^ 3 - 27 * g₃ ^ 2))
-  set L0 := (HalfPeriods.ofTau (1 / 2) (by norm_num) τ).periodPair with hL0
-  have z4 : riemannZeta ((4 : ℕ) : ℂ) = π ^ 4 / 90 := by exact_mod_cast riemannZeta_four
-  have z6 : riemannZeta ((6 : ℕ) : ℂ) = π ^ 6 / 945 := by exact_mod_cast riemannZeta_six_eq_pi_pow
-  have ha : L0.g₂ = 4 * π ^ 4 / 3 * E₄ τ := by
-    rw [PeriodPair.g₂, G_ofTau_eq_two_mul_riemannZeta_mul_E τ (k := 4) (by norm_num), z4]; ring
-  have hb : L0.g₃ = 8 * π ^ 6 / 27 * E₆ τ := by
-    rw [PeriodPair.g₃, G_ofTau_eq_two_mul_riemannZeta_mul_E τ (k := 6) (by norm_num), z6]; ring
-  have hD := E₄_cube_sub_E₆_sq_ne_zero τ
-  have hΔ0 : L0.g₂ ^ 3 - 27 * L0.g₃ ^ 2 ≠ 0 := latticeDiscriminant_ne_zero' L0
-  have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-  have key : L0.g₂ ^ 3 * g₃ ^ 2 = g₂ ^ 3 * L0.g₃ ^ 2 := by
-    simp only [ModularForm.kleinJ] at hτ
-    rw [div_eq_div_iff hD h] at hτ
-    rw [ha, hb]
-    linear_combination (-(64 : ℂ) * π ^ 12 / 729) * hτ
-  -- a scaling factor `u = c⁻²`
-  obtain ⟨u, hu0, hu2, hu3⟩ : ∃ u : ℂ, u ≠ 0 ∧ u ^ 2 * L0.g₂ = g₂ ∧ u ^ 3 * L0.g₃ = g₃ := by
-    by_cases h2 : g₂ = 0
-    · have h3 : g₃ ≠ 0 := by rintro rfl; simp [h2] at h
-      have ha0 : L0.g₂ = 0 := by
-        rw [h2] at key; simpa [h3] using key
-      have hb0 : L0.g₃ ≠ 0 := by rintro hb0; simp [ha0, hb0] at hΔ0
-      obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (g₃ / L0.g₃) (by norm_num : 0 < 3)
-      refine ⟨u, ?_, by simp [ha0, h2], by rw [hu]; field_simp⟩
-      rintro rfl; exact div_ne_zero h3 hb0 (by simpa using hu.symm)
-    by_cases h3 : g₃ = 0
-    · have hb0 : L0.g₃ = 0 := by
-        rw [h3] at key; simpa [h2] using key.symm
-      have ha0 : L0.g₂ ≠ 0 := by rintro ha0; simp [ha0, hb0] at hΔ0
-      obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (g₂ / L0.g₂) (by norm_num : 0 < 2)
-      refine ⟨u, ?_, by rw [hu]; field_simp, by simp [hb0, h3]⟩
-      rintro rfl; exact div_ne_zero h2 ha0 (by simpa using hu.symm)
-    have ha0 : L0.g₂ ≠ 0 := by
-      rintro ha0
-      have : L0.g₃ = 0 := by simpa [ha0, h2] using key
-      simp [ha0, this] at hΔ0
-    have hb0 : L0.g₃ ≠ 0 := by
-      rintro hb0
-      have : L0.g₂ = 0 := by simpa [hb0, h3] using key
-      simp [hb0, this] at hΔ0
-    refine ⟨g₃ * L0.g₂ / (g₂ * L0.g₃), by simp [h2, h3, ha0, hb0], ?_, ?_⟩
-    · rw [show (g₃ * L0.g₂ / (g₂ * L0.g₃)) ^ 2 * L0.g₂ =
-          g₃ ^ 2 * L0.g₂ ^ 3 / (g₂ ^ 2 * L0.g₃ ^ 2) by ring,
-        div_eq_iff (by simp [h2, hb0])]
-      linear_combination key
-    · rw [show (g₃ * L0.g₂ / (g₂ * L0.g₃)) ^ 3 * L0.g₃ =
-          g₃ ^ 3 * L0.g₂ ^ 3 * L0.g₃ / (g₂ ^ 3 * L0.g₃ ^ 3) by ring,
-        div_eq_iff (by simp [h2, hb0])]
-      linear_combination (g₃ * L0.g₃) * key
-  obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq u⁻¹ (by norm_num : 0 < 2)
-  have hc0 : c ≠ 0 := by rintro rfl; exact hu0 (by simpa using hc.symm)
-  obtain ⟨s2, s3⟩ := invariants_scale c hc0 L0
-  refine ⟨scalePeriodPair c hc0 L0, ?_, ?_⟩
-  · rw [s2, show c ^ 4 = (c ^ 2) ^ 2 by ring, hc, ← hu2]; field_simp
-  · rw [s3, show c ^ 6 = (c ^ 2) ^ 3 by ring, hc, ← hu3]; field_simp
+  apply_rules [PeriodPair.exists_g₂_g₃_eq]
+
 
 section Uniqueness
 open Filter Topology

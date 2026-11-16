@@ -75,7 +75,7 @@ Parameters are complex where DLMF writes `ℜa > 0` or `|ph a| < …`; principal
   condition is `ℜs > |ℑa|`, used here.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology
 open scoped Nat

@@ -17,7 +17,7 @@ a logarithm of the actual nonzero argument; its imaginary part is not reduced mo
 Temme, *Special Functions* (1996), Chapter 7, equations (7.12)–(7.15).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology Classical
@@ -28,6 +28,7 @@ namespace DLMF.Confluent
 parameter through whole connection-formula limits. The value is normalized by the
 principal connection formula when `|Im w|<π`. The definition itself does not establish
 existence of the integer-parameter limit. Temme (7.12)–(7.15), TEM-07-03 and TEM-07-04. -/
+@[expose]
 def kummerUContinuedOnLog (a b w : ℂ) : ℂ :=
   if ∀ k : ℤ, b ≠ k then kummerUConnectionOnLog a b w else
     limUnder (𝓝[integerComplement] b) (fun c => kummerUConnectionOnLog a c w)

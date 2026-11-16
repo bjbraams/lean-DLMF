@@ -45,7 +45,7 @@ Klein's invariant is `ModularForm.kleinJ τ = E₄(τ)³/(E₄(τ)³ - E₆(τ)�
 `DLMF.Weierstrass.kleinJ_eq_jacobiTheta`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Matrix
 open UpperHalfPlane hiding I
@@ -59,7 +59,8 @@ open DLMF.Elliptic DLMF.Theta DLMF.JacobiElliptic
 
 /-- The bilinear transformation `𝒜τ = (aτ + b)/(cτ + d)` (DLMF 23.15.3) of
 `𝒜 = [a b; c d] ∈ SL(2, ℤ)`. -/
-@[dlmf 23.15.E3]
+@[expose,
+  dlmf 23.15.E3]
 def modularMobius (A : SL(2, ℤ)) (τ : ℂ) : ℂ :=
   ((A 0 0 : ℂ) * τ + A 0 1) / ((A 1 0 : ℂ) * τ + A 1 1)
 
@@ -80,7 +81,8 @@ theorem modularMobius_coe (A : SL(2, ℤ)) (τ : ℍ) : ((A • τ : ℍ) : ℂ)
 /-- A modular function of level `ℓ = ℓ₂/2` for a subgroup `Γ ⊆ SL(2, ℤ)` (DLMF 23.15.5,
 §23.15(i)): `f` is meromorphic in `ℑτ > 0` and for each `𝒜 ∈ Γ` there is a constant `c_𝒜` with
 `f(𝒜τ) = c_𝒜 (cτ + d)^ℓ f(τ)` for `ℑτ > 0` (principal power). -/
-@[dlmf 23.15.E5]
+@[expose,
+  dlmf 23.15.E5]
 def IsModularFunction (Γ : Subgroup SL(2, ℤ)) (ℓ₂ : ℤ) (f : ℂ → ℂ) : Prop :=
   MeromorphicOn f {τ : ℂ | 0 < τ.im} ∧
     ∀ A ∈ Γ, ∃ c : ℂ, ∀ τ : ℍ,
@@ -88,13 +90,15 @@ def IsModularFunction (Γ : Subgroup SL(2, ℤ)) (ℓ₂ : ℤ) (f : ℂ → ℂ
 
 /-- A modular form (DLMF §23.15(i)): a modular function that, as a function of `q = e^{iπτ}`,
 is analytic at `q = 0`. -/
-@[dlmf 23.15.i]
+@[expose,
+  dlmf 23.15.i]
 def IsModularForm (Γ : Subgroup SL(2, ℤ)) (ℓ₂ : ℤ) (f : ℂ → ℂ) : Prop :=
   IsModularFunction Γ ℓ₂ f ∧
     ∃ F : ℂ → ℂ, AnalyticAt ℂ F 0 ∧ ∀ τ : ℍ, f τ = F (cexp (π * I * τ))
 
 /-- A cusp form (DLMF §23.15(i)): a modular form with `f(τ) → 0` as `q → 0`. -/
-@[dlmf 23.15.i]
+@[expose,
+  dlmf 23.15.i]
 def IsCuspForm (Γ : Subgroup SL(2, ℤ)) (ℓ₂ : ℤ) (f : ℂ → ℂ) : Prop :=
   IsModularFunction Γ ℓ₂ f ∧
     ∃ F : ℂ → ℂ, AnalyticAt ℂ F 0 ∧ F 0 = 0 ∧ ∀ τ : ℍ, f τ = F (cexp (π * I * τ))
@@ -102,7 +106,8 @@ def IsCuspForm (Γ : Subgroup SL(2, ℤ)) (ℓ₂ : ℤ) (f : ℂ → ℂ) : Pro
 /-! ### §23.15(ii) `λ(τ)` and `J(τ)` -/
 
 /-- The elliptic modular function `λ(τ) = θ₂⁴(0|τ)/θ₃⁴(0|τ)` (DLMF 23.15.6), for `ℑτ > 0`. -/
-@[dlmf 23.15.E6]
+@[expose,
+  dlmf 23.15.E6]
 def modularLambda (τ : ℂ) : ℂ := jacobiThetaTwoNullTau τ ^ 4 / jacobiThetaThreeNullTau τ ^ 4
 
 /-- 23.15.6, "compare also 23.15.2": `λ(τ) = k²` with `k = θ₂²/θ₃²`. -/
@@ -120,12 +125,14 @@ theorem jacobiThetaOneDerivNullTau_eq (τ : ℂ) :
 
 /-- The Dedekind sum `s(d, c) = ∑_{r=1}^{c-1} (r/c)(dr/c - ⌊dr/c⌋ - 1/2)` (DLMF 23.18.7, as
 corrected in DLMF V1.0.11: no coprimality condition on `r`), for `c > 0`. -/
-@[dlmf 23.18.E7]
+@[expose,
+  dlmf 23.18.E7]
 def dedekindSum (d c : ℤ) : ℝ :=
   ∑ r ∈ Finset.Ico (1 : ℤ) c, (r / c : ℝ) * ((d * r / c : ℝ) - ⌊(d * r / c : ℝ)⌋ - 1 / 2)
 
 /-- The eta multiplier `ε(𝒜) = exp(πi((a + d)/(12c) + s(-d, c)))` (DLMF 23.18.6), `c > 0`. -/
-@[dlmf 23.18.E6]
+@[expose,
+  dlmf 23.18.E6]
 def etaMultiplier (A : SL(2, ℤ)) : ℂ :=
   cexp (π * I * (((A 0 0 + A 1 1 : ℤ) : ℂ) / (12 * (A 1 0 : ℂ)) +
     (dedekindSum (-A 1 1) (A 1 0) : ℂ)))

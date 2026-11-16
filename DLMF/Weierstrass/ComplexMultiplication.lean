@@ -24,7 +24,7 @@ The proof reuses TauCeti's lattice classification by `g₂, g₃` and its homoge
 formulas; it does not introduce another Weierstrass function or another lattice model.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Weierstrass
 

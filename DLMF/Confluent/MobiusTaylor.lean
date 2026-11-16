@@ -34,7 +34,7 @@ hypergeometric double series. The coefficient recurrence permits zeros, so termi
 are included.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Topology

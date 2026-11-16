@@ -15,7 +15,7 @@ equations (9.41)–(9.48), permits `-1/2<λ<0` as well as positive `λ`.
 The Gamma quotient is interpreted with its actual signs, including degree zero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real

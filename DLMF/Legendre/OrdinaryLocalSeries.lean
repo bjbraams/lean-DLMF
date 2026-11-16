@@ -17,7 +17,7 @@ entire slit disk, including points outside the lens where both original Gauss
 power series converge.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex DLMF.Hypergeometric
 open scoped Real

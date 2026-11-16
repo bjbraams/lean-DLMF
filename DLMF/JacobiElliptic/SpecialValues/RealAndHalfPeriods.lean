@@ -40,7 +40,7 @@ imaginary transformation. The divergence of `K` and `K'` follows from
 `K(1 - δ²) ≥ log(π/(2δ))/√2`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic Filter
 
@@ -62,7 +62,7 @@ macro "jacobi_value_tac " hk:term:max : tactic => `(tactic|
 For `0 < k < 1` and real `u`, the theta-quotient `sn, cn, dn` agree with the amplitude-based
 `Real.jacobiSnOfParameter, Real.jacobiCnOfParameter, Real.jacobiDnOfParameter` of parameter
 `m = k²`: both triples solve `s' = cd, c' = -sd, d' = -k²sc` with `(s, c, d)(0) = (0, 1, 1)`, so
-they agree by ODE uniqueness (`ODE_solution_unique_of_mem_Ioo`). (Moved here from `Basic`.) -/
+they agree by ODE uniqueness (`ODE_solution_unique_of_mem_Ioo`). -/
 
 /-- For real `0 < k < 1`, the complex `sn, cn, dn` have no pole on the real line. -/
 theorem jacobiLetterTheta_n_ne_zero_of_real {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (u : ℝ) :
@@ -414,6 +414,7 @@ theorem jacobi_specialValues_ThreeHalfK {k : ℂ} (hk : k ∈ jacobiModulusDomai
   simp
 
 /-- `|Im a| < Re a` (argument in `(-π/4, π/4)`). -/
+@[expose]
 def AbsImLtRe (a : ℂ) : Prop := |a.im| < a.re
 
 /-- The stated relation follows from the given hypotheses: `AbsImLtRe (w ^ (1 / 2 : ℂ))`. -/
@@ -576,6 +577,7 @@ private lemma one_add_add_jacobiComodulus_ne_zero {k : ℂ} (hk : k ∈ jacobiMo
   linarith [hk.1, re_jacobiComodulus_pos hk]
 
 /-- Positive reals. -/
+@[expose]
 def IsPosReal (a : ℂ) : Prop := a.im = 0 ∧ 0 < a.re
 
 /-- The stated relation follows from the given hypotheses: `IsPosReal (a * b)`. -/

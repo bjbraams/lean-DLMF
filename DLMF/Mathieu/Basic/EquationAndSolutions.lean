@@ -53,7 +53,7 @@ entire coefficients, by majorant series) and the uniqueness theorem
 `IsMathieuSolution.eq_of_initial` are in `DLMF.Mathieu.Basic.FundamentalSolutions`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real Classical
@@ -73,13 +73,15 @@ structure IsMathieuSolution (a q : ℂ) (w : ℂ → ℂ) : Prop where
 /-- The **basic solution** `w_I(z; a, q)` of Mathieu's equation (DLMF 28.2.5): the solution with
 `w_I(0) = 1`, `w_I'(0) = 0`; defined by choice (junk `0` if no such solution existed, which
 `exists_isMathieuSolution` excludes). -/
-@[dlmf 28.2.E5]
+@[expose,
+  dlmf 28.2.E5]
 def mathieuWI (a q : ℂ) : ℂ → ℂ :=
   if h : ∃ w, IsMathieuSolution a q w ∧ w 0 = 1 ∧ deriv w 0 = 0 then h.choose else 0
 
 /-- The **basic solution** `w_II(z; a, q)` of Mathieu's equation (DLMF 28.2.5): the solution with
 `w_II(0) = 0`, `w_II'(0) = 1`; defined by choice. -/
-@[dlmf 28.2.E5]
+@[expose,
+  dlmf 28.2.E5]
 def mathieuWII (a q : ℂ) : ℂ → ℂ :=
   if h : ∃ w, IsMathieuSolution a q w ∧ w 0 = 0 ∧ deriv w 0 = 1 then h.choose else 0
 
@@ -87,7 +89,8 @@ def mathieuWII (a q : ℂ) : ℂ → ℂ :=
 
 /-- The **monodromy matrix** of Mathieu's equation (DLMF 28.2.15):
 `[[w_I(π), w_II(π)], [w_I'(π), w_II'(π)]]`. -/
-@[dlmf 28.2.E15]
+@[expose,
+  dlmf 28.2.E15]
 def mathieuMonodromy (a q : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![mathieuWI a q π, mathieuWII a q π; deriv (mathieuWI a q) π, deriv (mathieuWII a q) π]
 
@@ -95,13 +98,15 @@ def mathieuMonodromy (a q : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
 solves the characteristic equation `cos(πν) = w_I(π; a, q)` (DLMF 28.2.16). The principal
 exponent `ν̂ = π⁻¹ arccos w_I(π; a, q)` with `0 ≤ ℜν̂ ≤ 1` is one solution; all solutions are
 `±ν̂ + 2n`, `n ∈ ℤ`. -/
-@[dlmf 28.2.E16]
+@[expose,
+  dlmf 28.2.E16]
 def IsMathieuCharExp (a q ν : ℂ) : Prop :=
   Complex.cos (π * ν) = mathieuWI a q π
 
 /-- A **Floquet solution** with respect to `ν` (DLMF 28.2.14, §28.2(iv)): a nontrivial solution of
 Mathieu's equation with `w(z + π) = e^{πiν} w(z)`. -/
-@[dlmf 28.2.E14]
+@[expose,
+  dlmf 28.2.E14]
 def IsFloquetSolution (a q ν : ℂ) (w : ℂ → ℂ) : Prop :=
   IsMathieuSolution a q w ∧ w ≠ 0 ∧ ∀ z, w (z + π) = Complex.exp (π * I * ν) * w z
 

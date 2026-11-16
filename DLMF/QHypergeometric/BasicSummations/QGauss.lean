@@ -25,7 +25,7 @@ theorem, interpolating the terminating values without excluding exceptional uppe
 * `one_phi_one_sum`: 17.5.5.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set MeasureTheory DLMF.QSeries
 open scoped Real Topology
 namespace DLMF.QHypergeometric

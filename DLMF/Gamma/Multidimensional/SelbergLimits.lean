@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.SpecialFunctions.Pow.Complex
+
 public import DLMF.Selberg.ContinuationAndAomoto
 public import Dirichlet.Beta.Complex.Integral
 public import Mathlib.LinearAlgebra.Lagrange
@@ -33,9 +35,16 @@ integrals by scaling, replacing `e^{-x}` by `(1 - x/N)^N` (resp. `e^{-x²/2}` by
 ## References
 
 See `DLMF.Gamma.Multidimensional` for the overview of DLMF §5.14.
+
+
+## Upstream results
+
+The proof of `DLMF.Gamma.ofReal_prod_cpow` uses `TauCeti.ofReal_prod_cpow` from
+`TauCeti.Analysis.SpecialFunctions.Pow.Complex`.
+
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory
 
@@ -46,7 +55,8 @@ noncomputable section
 namespace DLMF.Gamma
 
 /-- Vandermonde product, DLMF 5.14.3. -/
-@[dlmf 5.14.E3]
+@[expose,
+  dlmf 5.14.E3]
 def vandermonde {n : ℕ} (t : Fin n → ℝ) : ℝ :=
   ∏ i : Fin n, ∏ j : Fin n, if i.val < j.val then t i - t j else 1
 
@@ -150,14 +160,8 @@ theorem integral_pi_Ioc_scale {n : ℕ} (g : (Fin n → ℝ) → ℂ) {L : ℝ} 
 /-- `(∏ fᵢ)^w = ∏ fᵢ^w` for nonnegative real factors. -/
 theorem ofReal_prod_cpow {ι : Type*} (s : Finset ι) (f : ι → ℝ) (hf : ∀ i ∈ s, 0 ≤ f i)
     (w : ℂ) : ((∏ i ∈ s, f i : ℝ) : ℂ) ^ w = ∏ i ∈ s, ((f i : ℝ) : ℂ) ^ w := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih =>
-    rw [Finset.prod_insert hj, Finset.prod_insert hj, Complex.ofReal_mul,
-      ← ih fun i hi => hf i (Finset.mem_insert_of_mem hi)]
-    exact Complex.mul_cpow_ofReal_nonneg (hf j (Finset.mem_insert_self j s))
-      (Finset.prod_nonneg fun i hi => hf i (Finset.mem_insert_of_mem hi)) w
+  apply_rules [TauCeti.ofReal_prod_cpow]
+
 
 /-- `(x^k)^w = x^(k w)` for `x > 0`. -/
 theorem ofReal_pow_cpow {x : ℝ} (hx : 0 < x) (k : ℕ) (w : ℂ) :
@@ -207,12 +211,14 @@ theorem two_mul_pairs (n : ℕ) : 2 * (n * (n - 1) / 2) = n * (n - 1) := by
 /-! ### The Laguerre integrand and its approximations -/
 
 /-- The integrand of 5.14.5. -/
+@[expose]
 def lagIntegrand (n m : ℕ) (hm : m ≤ n) (a c : ℂ) (x : Fin n → ℝ) : ℂ :=
   (∏ i : Fin m, (x (Fin.castLE hm i) : ℂ)) *
     (∏ i : Fin n, (x i : ℂ) ^ (a - 1) * Complex.exp (-(x i : ℂ))) *
     ((|vandermonde x| : ℝ) : ℂ) ^ (2 * c)
 
 /-- Its approximation with `(1 - x/N)^N` in place of `e^{-x}`. -/
+@[expose]
 def lagApprox (n m : ℕ) (hm : m ≤ n) (a c : ℂ) (N : ℕ) (x : Fin n → ℝ) : ℂ :=
   (∏ i : Fin m, (x (Fin.castLE hm i) : ℂ)) *
     (∏ i : Fin n, (x i : ℂ) ^ (a - 1) * (((1 - x i / N) ^ N : ℝ) : ℂ)) *
@@ -334,6 +340,7 @@ theorem prod_castLE_le {n m : ℕ} (hm : m ≤ n) {x : Fin n → ℝ} (hx : ∀ 
           (fun i _ => by linarith [hx i]) fun i _ _ => by linarith [hx i]
 
 /-- The one-variable majorant `y^{α-1} e^{-y} (1+y)^M`. -/
+@[expose]
 def lagMajor (α M : ℝ) (y : ℝ) : ℝ := y ^ (α - 1) * Real.exp (-y) * (1 + y) ^ M
 
 /-- `y^(α-1) e^(-y) (1 + y)^M` is integrable on `(0, ∞)` for `α > 0`, `M ≥ 0`. -/
@@ -673,10 +680,12 @@ theorem integral_pi_Icc_affine {n : ℕ} (g : (Fin n → ℝ) → ℂ) {s : ℝ}
 /-! ### The Hermite integrand and its approximations -/
 
 /-- The integrand of 5.14.6. -/
+@[expose]
 def hermIntegrand (n : ℕ) (c : ℂ) (x : Fin n → ℝ) : ℂ :=
   ((|vandermonde x| : ℝ) : ℂ) ^ (2 * c) * ∏ k : Fin n, Complex.exp (-(x k : ℂ) ^ 2 / 2)
 
 /-- Its approximation with `(1 - x²/(2N))^N` in place of `e^{-x²/2}`. -/
+@[expose]
 def hermApprox (n : ℕ) (c : ℂ) (N : ℕ) (x : Fin n → ℝ) : ℂ :=
   ((|vandermonde x| : ℝ) : ℂ) ^ (2 * c) * ∏ k : Fin n, (((1 - x k ^ 2 / (2 * N)) ^ N : ℝ) : ℂ)
 
@@ -958,6 +967,7 @@ theorem mem_selbergConvergenceDomain_herm {n : ℕ} (hn : 0 < n) {c : ℂ}
   refine ⟨by linarith, ?_, ?_⟩ <;> simp <;> linarith
 
 /-- The modulus of the Hermite integrand for a real exponent `σ`. -/
+@[expose]
 def hermBound (n : ℕ) (σ : ℝ) (x : Fin n → ℝ) : ℝ :=
   |vandermonde x| ^ (2 * σ) * ∏ k : Fin n, Real.exp (-x k ^ 2 / 2)
 
@@ -1032,6 +1042,7 @@ theorem norm_hermApprox_le_hermBound {n : ℕ} (c : ℂ) {N : ℕ} {x : Fin n �
   exact h1
 
 /-- The real form of the approximating integrand for a real exponent. -/
+@[expose]
 def hermApproxR (n : ℕ) (σ : ℝ) (N : ℕ) (x : Fin n → ℝ) : ℝ :=
   |vandermonde x| ^ (2 * σ) * ∏ k : Fin n, (1 - x k ^ 2 / (2 * N)) ^ N
 

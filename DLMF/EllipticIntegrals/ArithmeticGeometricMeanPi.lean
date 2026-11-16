@@ -15,7 +15,7 @@ Theorem 3.2.11, pp. 136–139. The canonical arithmetic and geometric sequences
 are reused; the squared difference is kept before any square root is introduced.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter MeasureTheory
 open scoped NNReal

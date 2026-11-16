@@ -42,7 +42,7 @@ The decimal values 36.5.5 (`B_±`) and `X₁, Y₁, X₂, Y₂` are excluded as 
 uses `Y₁` or `X₂` as a threshold the statement asserts the existence of the threshold.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 open scoped Real

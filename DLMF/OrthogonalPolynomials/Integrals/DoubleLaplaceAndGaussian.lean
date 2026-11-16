@@ -39,7 +39,7 @@ singularities. The finite-sum form of DLMF 18.17.40 covers parameters at which t
 hypergeometric quotient has removable singularities.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -66,6 +66,7 @@ open Set
 set_option maxHeartbeats 1000000
 
 /-- Homogenized symmetric Jacobi coefficients from the binomial formula. -/
+@[expose]
 def angularJacobiSum (β : ℂ) (n : ℕ) (x y : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), pochhammer (β + n - k + 1) k / k ! *
     (pochhammer (β + k + 1) (n - k) / (n - k) !) * (-y ^ 2) ^ (n - k) * (x ^ 2) ^ k

@@ -40,7 +40,7 @@ exponent. The locally uniform bound is what holomorphy of parametric integrals o
 in the parameters requires.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Asymptotics MeasureTheory
 open scoped Real Topology Nat
@@ -178,6 +178,7 @@ theorem exists_norm_regularizedHGFun_neg_le (a b : ℂ) :
 /-! ### Locally uniform bounds in the parameters -/
 
 /-- The Euler kernel of 13.4.1 at the argument `-t`. -/
+@[expose]
 def KummerDecayBounds.eulerKernel (a b : ℂ) (t s : ℝ) : ℂ :=
   exp (-(t : ℂ) * s) * (s : ℂ) ^ (a - 1) * (1 - (s : ℂ)) ^ (b - a - 1)
 
@@ -314,6 +315,7 @@ theorem KummerDecayBounds.bound_base {α₀ β₀ : ℂ} (ha : 0 < α₀.re) (hb
           _ ≤ _ := by gcongr
 
 /-- The locally uniform decay property of `𝐌(·,·,-t)` near `(α₀, β₀)`, with exponent loss `ε`. -/
+@[expose]
 def KummerDecayBound (α₀ β₀ : ℂ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ C, ∀ᶠ p : ℂ × ℂ in 𝓝 (α₀, β₀), ∀ t : ℝ, 0 ≤ t →
     ‖regularizedHGFun {p.1} {p.2} (-(t : ℂ))‖ ≤ C * (1 + t) ^ (-α₀.re + ε)

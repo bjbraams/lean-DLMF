@@ -40,7 +40,7 @@ The integral representations DLMF 7.2.2–7.2.4, 7.2.6 and 7.2.12 and the bounds
 `erfc` are in `DLMF.ErrorFunctions.AnalyticProperties`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core

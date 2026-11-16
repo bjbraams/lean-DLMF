@@ -24,7 +24,7 @@ Uniqueness of scalar coefficients from their sums on the unit disk is
 `DLMFMathlib.Analysis.Complex.ScalarSeries`.
 -/
 
-@[expose] public section
+public section
 open Complex Filter
 open scoped Nat Topology
 noncomputable section

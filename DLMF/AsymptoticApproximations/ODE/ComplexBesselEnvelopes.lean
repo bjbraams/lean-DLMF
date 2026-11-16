@@ -19,7 +19,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
 §8, (8.01)–(8.14), pp. 453–457.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 open scoped Real
@@ -28,6 +28,7 @@ namespace DLMF.AsymptoticApproximations.BesselComplexEnvelope
 
 /-- The comparison set `0<=Re(t)<=Re(z), abs(t)<=abs(z)`.
 Olver, Chapter 12, (8.04), p. 454. -/
+@[expose]
 def comparisonRegion (z : ℂ) : Set ℂ :=
   {t | 0 ≤ t.re ∧ t.re ≤ z.re ∧ ‖t‖ ≤ ‖z‖}
 
@@ -37,6 +38,7 @@ theorem mem_comparisonRegion_iff (z t : ℂ) : t ∈ comparisonRegion z ↔
 
 /-- The square of the adaptive weight, using the limiting ratio zero at `t=0`.
 Olver, Chapter 12, (8.03)–(8.04), p. 454. -/
+@[expose]
 def weightSquared (ν : ℝ) (z : ℂ) : ℝ :=
   sSup ((fun t : ℂ => if t = 0 then 0 else
     ‖DLMF.Bessel.besselI ν t / DLMF.Bessel.besselK ν t‖) '' comparisonRegion z)
@@ -47,6 +49,7 @@ theorem weightSquared_def (ν : ℝ) (z : ℂ) : weightSquared ν z =
       ‖DLMF.Bessel.besselI ν t / DLMF.Bessel.besselK ν t‖) '' comparisonRegion z) := rfl
 
 /-- The nonnegative adaptive complex weight. Olver, Chapter 12, §8, p. 454. -/
+@[expose]
 def weight (ν : ℝ) (z : ℂ) : ℝ := Real.sqrt (weightSquared ν z)
 
 /-- The defining nonnegative square root. -/
@@ -54,6 +57,7 @@ theorem weight_def (ν : ℝ) (z : ℂ) : weight ν z = Real.sqrt (weightSquared
 
 /-- The complex modulus on the nonzero right half-plane. Olver,
 Chapter 12, (8.11), p. 456. Its value at zero is a totalization only. -/
+@[expose]
 def modulus (ν : ℝ) (z : ℂ) : ℝ :=
   Real.sqrt ((‖DLMF.Bessel.besselI ν z‖ / weight ν z) ^ 2 +
     (weight ν z * ‖DLMF.Bessel.besselK ν z‖) ^ 2)

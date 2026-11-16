@@ -28,7 +28,7 @@ the Weierstrass approximation theorem. This gives DLMF 14.18.8 in `DLMF.Legendre
 * `ZonalSeries.exists_summable_bound`: a summable majorant for the expansion terms.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Set
 open scoped Real Topology
@@ -173,6 +173,7 @@ private theorem norm_legendrePolynomialP_le_div_sqrt (n : ℕ) {x : ℝ} (hx : x
     simpa [hn.ne'] using h
 
 /-- The Legendre coefficients `(-1)ⁿ (sin νπ/π)(2n+1)/((ν-n)(ν+n+1))` of `𝖯_ν`. -/
+@[expose]
 def legendreCoeff (ν : ℂ) (n : ℕ) : ℂ :=
   sin (ν * π) / π * (-1) ^ n * (2 * n + 1) / ((ν - n) * (ν + n + 1))
 

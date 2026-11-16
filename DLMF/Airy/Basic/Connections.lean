@@ -27,7 +27,7 @@ The numerically satisfactory pairs of DLMF Table 9.2.1 need asymptotics and are 
 `DLMF.Airy.Equation`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real

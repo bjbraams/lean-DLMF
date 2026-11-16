@@ -23,7 +23,7 @@ including the constants `(2/π)(log 2z + γ)`.
 * `struveM_primitive_asymptotic`: the expansion DLMF 11.6.4.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 

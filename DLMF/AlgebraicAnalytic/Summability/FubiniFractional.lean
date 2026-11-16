@@ -18,7 +18,7 @@ than requiring continuity. Abel's half-integral inversion holds almost everywher
 for locally integrable data.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter
 

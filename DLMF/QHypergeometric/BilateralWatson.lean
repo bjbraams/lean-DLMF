@@ -13,9 +13,22 @@ public import DLMF.QHypergeometric.FiniteBilateralTransformations
 Shifting a doubly terminating bilateral series gives Watson's terminating eight-phi-seven
 transformation. Finite product reversal supplies the bilateral prefactor, and continuity
 retains exceptional shifted lower parameters in DLMF 17.10.3.
+
+## Main results
+
+* `QHypergeometric.BilateralWatson.root_factor_eq_unitD`: A very-well-poised factor for either
+  square root agrees with the unit Bailey numerator.
+* `QHypergeometric.BilateralWatson.qPhiTerm_eq_watsonR8`: The eight-phi-seven term is Watson's
+  rational term for either square root.
+* `QHypergeometric.BilateralWatson.qPhiTerm_eq_watsonR4`: The shifted four-phi-three term is
+  Watson's balanced rational term.
+* `QHypergeometric.BilateralWatson.root_products_mul_prefactor`: The shifted root factors and
+  Watson's upper prefactor cancel to one finite factorial.
+* `QHypergeometric.BilateralWatson.reversed_products`: Finite product reversal gives the scalar
+  part of the bilateral Watson prefactor.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Filter
 open scoped Topology
@@ -138,10 +151,12 @@ lemma reversed_products {a c d e f q : ℂ} (ha : a ≠ 0) (hc : c ≠ 0) (hd : 
       ring
 
 /-- The bilateral eight-psi-eight argument after writing `q^(2n)` as `(q^n)^2`. -/
+@[expose]
 def argument (a c d e f q : ℂ) (n : ℕ) : ℂ :=
   a ^ 2 * q ^ 2 * (q ^ n) ^ 2 / (c * d * e * f)
 
 /-- The constant introduced by shifting the eight-psi-eight index by `n`. -/
+@[expose]
 def eightScale (a r c d e f q : ℂ) (n : ℕ) : ℂ :=
   qPochhammer q q n *
     qPochhammerList [r / q ^ n, -r / q ^ n, a * q / (c * q ^ n), a * q / (d * q ^ n),
@@ -151,6 +166,7 @@ def eightScale (a r c d e f q : ℂ) (n : ℕ) : ℂ :=
     argument a c d e f q n ^ (-(n : ℤ))
 
 /-- The constant introduced by shifting the four-psi-four index by `n`. -/
+@[expose]
 def fourScale (a c d e f q : ℂ) (n : ℕ) : ℂ :=
   qPochhammer q q n *
     qPochhammerList [a * q / (c * q ^ n), a * q / (d * q ^ n),
@@ -159,6 +175,7 @@ def fourScale (a c d e f q : ℂ) (n : ℕ) : ℂ :=
     q ^ (-(n : ℤ))
 
 /-- Watson's finite prefactor after shifting its parameters. -/
+@[expose]
 def watsonPrefactor (a e f q : ℂ) (n : ℕ) : ℂ :=
   qProductRatio (2 * n) [a * q / (q ^ n) ^ 2, a * q / (e * f)]
     [a * q / (e * q ^ n), a * q / (f * q ^ n)] q
@@ -297,24 +314,28 @@ lemma shifted_qPhiTerm_eq_watsonR4 {a q : ℂ} (ha0 : a ≠ 0) (hq0 : q ≠ 0)
   exact H
 
 /-- Upper parameters have nonzero finite prefixes after shifting the bilateral index. -/
+@[expose]
 def ShiftedUpperRegular (a r c d e f q : ℂ) (n : ℕ) : Prop :=
   ∀ x ∈ [q * r / q ^ n, -q * r / q ^ n, c / q ^ n, d / q ^ n,
     e / q ^ n, f / q ^ n, a / (q ^ n) ^ 2, 1 / (q ^ n) ^ 2, a * q / (c * d)],
       qPochhammer x q n ≠ 0
 
 /-- Shifted lower parameters are regular throughout the finite Watson transformation. -/
+@[expose]
 def ShiftedLowerRegular (a r c d e f q : ℂ) (n : ℕ) : Prop :=
   ∀ x ∈ [r / q ^ n, -r / q ^ n, a * q / (c * q ^ n), a * q / (d * q ^ n),
     a * q / (e * q ^ n), a * q / (f * q ^ n), a * q, e * f / (a * (q ^ n) ^ 2)],
       qPochhammer x q (2 * n) ≠ 0
 
 /-- The finite bilateral eight-psi-eight with its terminating parameters placed first. -/
+@[expose]
 def eightSeries (a r c d e f q : ℂ) (n : ℕ) : ℂ :=
   qPsi [q ^ (-(n : ℤ)), q * r, -q * r, c, d, e, f, a / q ^ n]
     [q ^ (n + 1), r, -r, a * q / c, a * q / d, a * q / e, a * q / f, a * q * q ^ n]
     q (argument a c d e f q n)
 
 /-- The finite bilateral four-psi-four with its terminating parameters placed first. -/
+@[expose]
 def fourSeries (a c d e f q : ℂ) (n : ℕ) : ℂ :=
   qPsi [q ^ (-(n : ℤ)), e, f, a * q * q ^ n / (c * d)]
     [q ^ (n + 1), a * q / c, a * q / d, e * f / (a * q ^ n)] q q
@@ -518,8 +539,9 @@ lemma eightSeries_eq_fourSeries_of_shifted_regular {a r c d e f q : ℂ} (hr : r
     mul_assoc, ← fourSeries_eq_sum ha0 hc0 hd0 hq0 hq n hup hlo]
 
 /-- All shifted products are regular off a finite set near any root parameter; fixed upper
-parameters need only the negative-index regularity of the original bilateral series. -/
-lemma eventually_shifted_regular {c d e f q : ℂ} (_hc0 : c ≠ 0) (_hd0 : d ≠ 0)
+parameters need only the negative-index regularity of the original bilateral series.
+No separate assumptions `c ≠ 0`; `d ≠ 0` are required. -/
+lemma eventually_shifted_regular' {c d e f q : ℂ}
     (he0 : e ≠ 0) (hf0 : f ≠ 0) (hq0 : q ≠ 0) (n : ℕ) (r₀ : ℂ)
     (hfixed : ∀ x ∈ [c, d, e, f, q ^ (-(n : ℤ))], qPochhammer (x / q ^ n) q n ≠ 0)
     (hden : ∀ x ∈ [q / c, q / d], qPochhammer x q n ≠ 0) :
@@ -612,11 +634,26 @@ lemma eventually_shifted_regular {c d e f q : ℂ} (_hc0 : c ≠ 0) (_hd0 : d �
     · simpa only [div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm] using
         hQ (q / f) (by simp [quadratic]) n (by omega)
 
+set_option linter.unusedVariables false in
+/-- All shifted products are regular off a finite set near any root parameter; fixed upper
+parameters need only the negative-index regularity of the original bilateral series. -/
+lemma eventually_shifted_regular {c d e f q : ℂ} (_hc0 : c ≠ 0) (_hd0 : d ≠ 0)
+    (he0 : e ≠ 0) (hf0 : f ≠ 0) (hq0 : q ≠ 0) (n : ℕ) (r₀ : ℂ)
+    (hfixed : ∀ x ∈ [c, d, e, f, q ^ (-(n : ℤ))], qPochhammer (x / q ^ n) q n ≠ 0)
+    (hden : ∀ x ∈ [q / c, q / d], qPochhammer x q n ≠ 0) :
+    ∀ᶠ r in 𝓝[≠] r₀, r ≠ 0 ∧ r ^ 2 ≠ 1 ∧ r ^ 2 / (q ^ n) ^ 2 ≠ 1 ∧
+      ShiftedUpperRegular (r ^ 2) r c d e f q n ∧
+      ShiftedLowerRegular (r ^ 2) r c d e f q n ∧
+      (∀ x ∈ [q / c, q / d, r ^ 2 * q / e, r ^ 2 * q / f], qPochhammer x q n ≠ 0) := by
+  exact eventually_shifted_regular' (c := c) (d := d) (e := e) (f := f) (q := q) (he0 := he0) (hf0
+    := hf0) (hq0 := hq0) (n := n) (r₀ := r₀) (hfixed := hfixed) (hden := hden)
+
 /-- The finite eight-psi-eight is continuous in a chosen square root on its original regular
-parameter domain, independently of extra shifted product exclusions. -/
-lemma continuousAt_eightSeries {r c d e f q : ℂ} (hr0 : r ≠ 0)
+parameter domain, independently of extra shifted product exclusions.
+No separate assumptions `‖q‖ < 1` are required. -/
+lemma continuousAt_eightSeries' {r c d e f q : ℂ} (hr0 : r ≠ 0)
     (hc0 : c ≠ 0) (hd0 : d ≠ 0) (he0 : e ≠ 0) (hf0 : f ≠ 0)
-    (hq0 : q ≠ 0) (_hq : ‖q‖ < 1) (n : ℕ)
+    (hq0 : q ≠ 0)  (n : ℕ)
     (hB : FiniteBilateral.RegularThrough [q ^ (-(n : ℤ)), q * r, -q * r, c, d, e, f, r ^ 2 / q ^ n]
       [q ^ (n + 1), r, -r, r ^ 2 * q / c, r ^ 2 * q / d, r ^ 2 * q / e,
         r ^ 2 * q / f, r ^ 2 * q * q ^ n] q n) :
@@ -641,10 +678,24 @@ lemma continuousAt_eightSeries {r c d e f q : ℂ} (hr0 : r ≠ 0)
     (argument_ne_zero (pow_ne_zero 2 hr0) hc0 hd0 he0 hf0 hq0 n) n hB
   simpa only [eightSeries, upper, lower, List.map_cons, List.map_nil] using H
 
+set_option linter.unusedVariables false in
+/-- The finite eight-psi-eight is continuous in a chosen square root on its original regular
+parameter domain, independently of extra shifted product exclusions. -/
+lemma continuousAt_eightSeries {r c d e f q : ℂ} (hr0 : r ≠ 0)
+    (hc0 : c ≠ 0) (hd0 : d ≠ 0) (he0 : e ≠ 0) (hf0 : f ≠ 0)
+    (hq0 : q ≠ 0) (_hq : ‖q‖ < 1) (n : ℕ)
+    (hB : FiniteBilateral.RegularThrough [q ^ (-(n : ℤ)), q * r, -q * r, c, d, e, f, r ^ 2 / q ^ n]
+      [q ^ (n + 1), r, -r, r ^ 2 * q / c, r ^ 2 * q / d, r ^ 2 * q / e,
+        r ^ 2 * q / f, r ^ 2 * q * q ^ n] q n) :
+    ContinuousAt (fun s => eightSeries (s ^ 2) s c d e f q n) r := by
+  exact continuousAt_eightSeries' (r := r) (c := c) (d := d) (e := e) (f := f) (q := q) (hr0 := hr0)
+    (hc0 := hc0) (hd0 := hd0) (he0 := he0) (hf0 := hf0) (hq0 := hq0) (n := n) (hB := hB)
+
 /-- The finite four-psi-four is continuous in the same root parameter on its original regular
-parameter domain. -/
-lemma continuousAt_fourSeries {r c d e f q : ℂ} (hr0 : r ≠ 0) (hq0 : q ≠ 0)
-    (_hq : ‖q‖ < 1) (n : ℕ)
+parameter domain.
+No separate assumptions `‖q‖ < 1` are required. -/
+lemma continuousAt_fourSeries' {r c d e f q : ℂ} (hr0 : r ≠ 0) (hq0 : q ≠ 0)
+     (n : ℕ)
     (hB : FiniteBilateral.RegularThrough [q ^ (-(n : ℤ)), e, f, r ^ 2 * q * q ^ n / (c * d)]
       [q ^ (n + 1), r ^ 2 * q / c, r ^ 2 * q / d, e * f / (r ^ 2 * q ^ n)] q n) :
     ContinuousAt (fun s => fourSeries (s ^ 2) c d e f q n) r := by
@@ -664,6 +715,17 @@ lemma continuousAt_fourSeries {r c d e f q : ℂ} (hr0 : r ≠ 0) (hq0 : q ≠ 0
   have H := FiniteBilateral.continuousAt_qPsi_finite_of_regularThrough
     hq0 hU hL continuousAt_const hq0 n hB
   simpa only [fourSeries, upper, lower, List.map_cons, List.map_nil] using H
+
+set_option linter.unusedVariables false in
+/-- The finite four-psi-four is continuous in the same root parameter on its original regular
+parameter domain. -/
+lemma continuousAt_fourSeries {r c d e f q : ℂ} (hr0 : r ≠ 0) (hq0 : q ≠ 0)
+    (_hq : ‖q‖ < 1) (n : ℕ)
+    (hB : FiniteBilateral.RegularThrough [q ^ (-(n : ℤ)), e, f, r ^ 2 * q * q ^ n / (c * d)]
+      [q ^ (n + 1), r ^ 2 * q / c, r ^ 2 * q / d, e * f / (r ^ 2 * q ^ n)] q n) :
+    ContinuousAt (fun s => fourSeries (s ^ 2) c d e f q n) r := by
+  exact continuousAt_fourSeries' (r := r) (c := c) (d := d) (e := e) (f := f) (q := q) (hr0 := hr0)
+    (hq0 := hq0) (n := n) (hB := hB)
 
 /-- The finite product prefactor is continuous wherever its original denominator is regular.
 -/

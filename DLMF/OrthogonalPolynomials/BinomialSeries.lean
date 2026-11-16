@@ -37,7 +37,7 @@ the coefficient series sums to `(1 - u z)^{-a} (1 - z/u)^{-b}`.
 * `hasSum_coeff_binomProductSeries_mul_pow`: the analytic sum of the product series.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Nat
@@ -49,6 +49,7 @@ namespace DLMF.OrthogonalPolynomials
 
 open PowerSeries in
 /-- The binomial series `(1 - X)^{-λ} = ∑ (λ)_n / n! Xⁿ` as a formal power series. -/
+@[expose]
 def binomSeries (lam : ℂ) : PowerSeries ℂ := PowerSeries.mk fun n => pochhammer lam n /
     (n.factorial : ℂ)
 
@@ -160,6 +161,7 @@ theorem summable_norm_pochhammer_div_factorial_mul_pow (lam : ℂ) {u : ℂ} (hu
 
 open PowerSeries in
 /-- The product `G_a(uX) G_b(X/u)` of two rescaled binomial series. -/
+@[expose]
 def binomProductSeries (a b u : ℂ) : PowerSeries ℂ :=
   rescale u (binomSeries a) * rescale u⁻¹ (binomSeries b)
 

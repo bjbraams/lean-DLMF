@@ -35,7 +35,7 @@ inherited branches; they are proved on the real ray `t > 1` (`olverQ_whipple_rea
 `associatedP_whipple_real`) and extended by the identity principle `eq_of_eqOn_Ioo_re_pos`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre

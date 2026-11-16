@@ -54,7 +54,7 @@ Degenerate cases are excluded explicitly: identically zero solutions in the coun
 proportional solutions in `ferrersPQ_interlace`. Helper names live in the namespace `FerrersZeros`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -66,24 +66,28 @@ attribute [local instance] Classical.propDecidable
 
 /-- DLMF 14.16.1: the integer part `⌊μ⌋` of the order `μ`, so that `μ = ⌊μ⌋ + δ_μ` with `0 ≤ δ_μ <
 1`. -/
-@[dlmf 14.16.E1]
+@[expose,
+  dlmf 14.16.E1]
 def legendreIntegerPart (μ : ℝ) : ℤ :=
   ⌊μ⌋
 
 /-- DLMF 14.16.1: the fractional part `δ_μ = μ - ⌊μ⌋`. -/
-@[dlmf 14.16.E1]
+@[expose,
+  dlmf 14.16.E1]
 def legendreFractionalPart (μ : ℝ) : ℝ :=
   μ-⌊μ⌋
 
 /-- The set of zeros in `(-1, 1)` of `𝖰^μ_ν` (if `second`) or of `𝖯^μ_ν` (otherwise), for real `ν,
 μ`. -/
+@[expose]
 def ferrersZeroSet (second : Bool) (ν μ : ℝ) : Set ℝ :=
   {x : ℝ | x ∈ Ioo (-1:ℝ) 1 ∧ (if second then ferrersQ ν μ x else ferrersP ν μ x)=0}
 
 /-- Extra-zero cases in DLMF 14.16(ii), away from integer parameters. DLMF prints the first case
 as `n > m, δν ≤ δμ`; together with its count case `n ≥ m, δν > δμ` this omits `n = m, δν ≤ δμ`,
 where 𝖯^μ_ν has the extra zero (e.g. (ν, μ) = (1/4, 3/4), (1.2, 1.7), (0.3, 0.3): one zero each).
-Corrected 2026-10-22 to `n ≥ m` (DLMF erratum). -/
+Corrected to `n ≥ m` (DLMF erratum). -/
+@[expose]
 def ferrersPExtraZero (ν μ : ℝ) : Bool :=
   decide (0 < μ ∧ ((⌊μ⌋ ≤ ⌊ν⌋ ∧ legendreFractionalPart ν ≤ legendreFractionalPart μ) ∨
       (⌊ν⌋ < ⌊μ⌋ ∧ Even (⌊μ⌋-⌊ν⌋))))
@@ -406,12 +410,16 @@ theorem FerrersZeros.hasDerivAt_re {f : ℝ → ℂ} {x : ℝ} (hd : Differentia
       Complex.ext (by simp) (by simp [h0])⟩
 
 /-- The real part of `𝖯^μ_ν` on `(-1, 1)`. -/
+@[expose]
 def FerrersZeros.reFerrersP (ν μ : ℝ) (x : ℝ) : ℝ := (ferrersP ν μ x).re
 /-- The real part of the derivative of `𝖯^μ_ν`. -/
+@[expose]
 def FerrersZeros.reDerivFerrersP (ν μ : ℝ) (x : ℝ) : ℝ := (deriv (ferrersP ν μ) x).re
 /-- The real part of `𝖰^μ_ν` on `(-1, 1)`. -/
+@[expose]
 def FerrersZeros.reFerrersQ (ν μ : ℝ) (x : ℝ) : ℝ := (ferrersQ ν μ x).re
 /-- The real part of the derivative of `𝖰^μ_ν`. -/
+@[expose]
 def FerrersZeros.reDerivFerrersQ (ν μ : ℝ) (x : ℝ) : ℝ := (deriv (ferrersQ ν μ) x).re
 
 /-- Every point of `(-1, 1)` has a neighbourhood contained in `(-1, 1)`. -/
@@ -668,6 +676,7 @@ theorem ferrersQ_nat_zero_count (n : ℕ) :
     exact hqx _
 
 /-- Separation of successive distinct zeros in both directions. -/
+@[expose]
 def InterlacesZeros (S T : Set ℝ) : Prop :=
   (∀ a ∈ S, ∀ b ∈ S, a < b → (¬∃ c ∈ S, a < c ∧ c < b) → ∃! c : ℝ, c ∈ T ∧ a < c ∧ c < b) ∧
       (∀ a ∈ T, ∀ b ∈ T, a < b → (¬∃ c ∈ T, a < c ∧ c < b) → ∃! c : ℝ, c ∈ S ∧ a < c ∧ c < b)
@@ -739,7 +748,7 @@ theorem ferrersPQ_interlace {ν μ : ℝ} (hr : LegendreQRegular ν μ)
 
 /-- Count range and parity in DLMF 14.16(ii), on the nondegenerate domain. The parity statement
 fails for `μ < 0` (at ν = −0.369, μ = −0.206 both cosines are positive but 𝖰^μ_ν > 0 on (−1, 1)),
-so it is asserted for `0 ≤ μ` only (corrected 2026-10-22; DLMF erratum). -/
+so it is asserted for `0 ≤ μ` only (DLMF erratum). -/
 theorem ferrersQ_zero_count_range {ν μ : ℝ} (hν : -1/2 ≤ ν) (hr : LegendreQRegular ν μ)
     (hind : Gamma (ν+μ+1)/Gamma (ν-μ+1) ≠ 0) :
     Set.Finite (ferrersZeroSet true ν μ) ∧ ∃ k : ℤ, k ∈ Finset.Icc (-1) 2 ∧
@@ -892,8 +901,9 @@ theorem ferrersQ_zero_count_range {ν μ : ℝ} (hν : -1/2 ≤ ν) (hr : Legend
 
 /-- AssociatedPOneZero. DLMF 14.16(iii) case (b) (`μ ≤ ν`, μ non-integer, ⌊μ⌋ odd) needs `μ > 0`:
 for `μ < 0`, P^μ_ν > 0 on (1, ∞) (both the behaviour at `x = 1`, with factor `1/Γ(1−μ) > 0`, and the
-leading term at ∞ are positive), e.g. at ν = 0.184, μ = −0.088 (corrected 2026-10-22; DLMF erratum).
+leading term at ∞ are positive), e.g. at ν = 0.184, μ = −0.088 (DLMF erratum).
 -/
+@[expose]
 def AssociatedPOneZero (ν μ : ℝ) : Prop :=
   (0 < μ ∧ ν < μ ∧ (∀ n : ℤ, μ ≠ n) ∧ Real.sin ((μ-ν)*π)*Real.sin (μ*π) < 0) ∨
       (0 < μ ∧ μ ≤ ν ∧ (∀ n : ℤ, μ ≠ n) ∧ Odd (⌊μ⌋:ℤ))

@@ -20,7 +20,7 @@ circle, agrees there with Mathlib's periodic zeta function, and at `z = 1` gives
 These are the basic properties used in DLMF §§25.12–25.14.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Nat Real Topology

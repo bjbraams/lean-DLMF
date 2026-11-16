@@ -50,7 +50,7 @@ symmetric Legendre relation uses `DLMF.Elliptic.legendre_relation` and analytic 
 * NIST DLMF §19.21.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Real Topology

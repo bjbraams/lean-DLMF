@@ -63,7 +63,7 @@ The phrase "expressible in terms of special functions" (32.10.1 and the "iff" of
 directions are covered for the Riccati cases.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Complex Polynomial
 open scoped Topology
@@ -995,11 +995,10 @@ private lemma isBounded_range_of_two_periods {f : ℂ → ℂ} {ω₁ ω₂ : �
       (a : ℂ) * ω₁ + (b : ℂ) * ω₂ - (⌊a⌋ : ℤ) * ω₁ - (⌊b⌋ : ℤ) * ω₂ := by ring
   rw [this, h2.sub_int_mul_eq, h1.sub_int_mul_eq]
 
-/-- The hypotheses of the first formulation of `painleveVI_picard` (before its restatement on
-2026-10-27) cannot hold at any point of `U`: they make `Λ(·, z)`
-entire, while its periods `2φ₁(z)`, `2φ₂(z)` are `ℝ`-independent at some `z ∈ U` (their ratio
-is holomorphic with nonzero derivative, so it is not real-valued on an open set). By
-Liouville `Λ(·, z)` is then constant, equal to `Λ(0, z) = 0`, contradicting `w(z) ≠ 0`. -/
+/-- An entire function with two real-linearly independent periods is constant.
+Consequently, an entire Picard-type family normalized by `Λ(0, z) = 0` cannot
+represent a nonzero `w(z)`. A nonzero derivative of the holomorphic period ratio guarantees
+real-linear independence at some point of the open parameter domain. -/
 private lemma not_painleveVI_picard_original_hyp {Λ : ℂ → ℂ → ℂ} {φ₁ φ₂ : ℂ → ℂ} {C₁ C₂ : ℂ}
     {U : Set ℂ}
     (hU : IsOpen U) (hΛ : ∀ z ∈ U, ∀ u, DifferentiableAt ℂ (Function.uncurry Λ) (u, z))
@@ -1105,10 +1104,7 @@ hypergeometric equation `z(1-z)φ'' + (1-2z)φ' - φ/4 = 0` (32.10.33, `hφ`). T
 `w(z) = Λ(C₁φ₁(z) + C₂φ₂(z), z)` (32.10.34) solves `PVI` with `(α, β, γ, δ) = (0, 0, 0, 1/2)` on
 the open set `U`, provided `w` stays away from the poles of `Λ` and from `{0, 1, z}`.
 (DLMF adds that the solution is essentially transcendental in both constants; that statement is
-not formalized.)
-
-Restated on 2026-10-27 with user approval: the earlier formulation required `Λ(·, z)` to be
-entire, which made its hypotheses contradictory (`not_painleveVI_picard_original_hyp`). -/
+not formalized.) -/
 @[dlmf 32.10.E32, dlmf 32.10.E33, dlmf 32.10.E34]
 theorem painleveVI_picard {φ₁ φ₂ ω₀ : ℂ → ℂ} {C₁ C₂ : ℂ} {U : Set ℂ} (hU : IsOpen U)
     (h0 : ∀ z ∈ U, z ≠ 0) (h1 : ∀ z ∈ U, z ≠ 1)

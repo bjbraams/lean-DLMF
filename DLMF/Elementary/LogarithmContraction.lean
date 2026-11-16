@@ -17,7 +17,7 @@ Pairing consecutive levels of the Stieltjes fraction for `log(1+z)` gives its od
 fraction. This identifies the even convergents, while positivity identifies the real limit.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set GenContFract
 open scoped Topology Nat
@@ -25,14 +25,17 @@ open scoped Topology Nat
 namespace DLMF.Elementary.LogarithmContraction
 
 /-- The partial numerators of the alternating Stieltjes fraction for `log(1+z)`. -/
+@[expose]
 def numerator (z : ℂ) (k : ℕ) : ℂ :=
   if k = 0 then z else (((k + 1) / 2 : ℕ) : ℂ) ^ 2 * z
 
 /-- The numerator sequence of the contracted logarithmic Jacobi fraction. -/
+@[expose]
 def jacobiNumerator (z : ℂ) (k : ℕ) : ℂ :=
   if k = 0 then z else -(k : ℂ) ^ 2 * z ^ 2
 
 /-- The denominator sequence of the contracted logarithmic Jacobi fraction. -/
+@[expose]
 def jacobiDenominator (z : ℂ) (k : ℕ) : ℂ := (2 * k + 1) * (z + 2)
 
 /-- Pairing the recurrence of the logarithm continuants gives the contracted recurrence. -/
@@ -130,9 +133,11 @@ theorem even_convs (z : ℂ) (n : ℕ) :
   exact_mod_cast Nat.factorial_ne_zero n
 
 /-- The principal logarithm domain with the regular point zero removed. -/
+@[expose]
 def domain : Set ℂ := {z | z ≠ 0 ∧ 1 + z ∈ slitPlane}
 
 /-- The square-root gap which controls logarithmic Stieltjes convergents. -/
+@[expose]
 def gap (z : ℂ) : ℝ :=
   max (Real.sqrt ((‖-z⁻¹‖ + (-z⁻¹).re) / 2) - 1)
     (Real.sqrt ((‖-z⁻¹‖ - (-z⁻¹).re) / 2))

@@ -28,7 +28,7 @@ are bounded below by a nonzero constant times `1/n`. Thus an endpoint assertion 
   `a = -1/2+2i`, `x = y = 0`, `t = π/4` does not have an unordered sum.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent
@@ -63,6 +63,7 @@ namespace RotationalAdditionEndpoint
 
 /-- The even terms of the rotational addition formula at `a = -1/2+2i`, `x = y = 0`,
 omitting the common nonzero cosine factor. -/
+@[expose]
 def evenTerm (n : ℕ) : ℂ :=
   pochhammer (2*I) (2*n)/((2*n).factorial:ℂ) *
     parabolicCylinderU (2*n-1/2+2*I) 0 * parabolicCylinderU (-2*n-1/2) 0

@@ -16,7 +16,7 @@ Kummer's transformation expresses `Ai` through `U(1/6,1/3,2ζ)` throughout the s
 substitution `u = (4/3)t^(3/2)` give the kernel and prefactors of DLMF 9.10.18.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory DLMF.Confluent
 open scoped Real Topology
@@ -25,6 +25,7 @@ namespace DLMF.Airy
 namespace StieltjesRepresentation
 
 /-- Constant in the `U(1/6,1/3,2ζ)` representation of the Airy function. -/
+@[expose]
 def normalization : ℂ :=
   (3 : ℂ) ^ (-1 / 6 : ℂ) * exp (-(2 / 3) * log 2) / Real.sqrt π
 
@@ -123,11 +124,13 @@ theorem transformed_kernel {z : ℂ} {t : ℝ} (ht : 0 < t) :
     _ = _ := by rw [hm, he]; ring
 
 /-- The self-Stieltjes kernel for `U(1/6,1/3,w)` on the positive half-line. -/
+@[expose]
 def tricomiKernel (w : ℂ) (t : ℝ) : ℂ :=
   kummerU (1 / 6) (1 / 3) t * exp (-(t : ℂ)) * (t : ℂ) ^ (-5 / 6 : ℂ) /
     ((t : ℂ) + w)
 
 /-- The Airy Stieltjes kernel in DLMF 9.10.18, with principal complex powers. -/
+@[expose]
 def airyKernel (z : ℂ) (t : ℝ) : ℂ :=
   (t : ℂ) ^ (-3 / 4 : ℂ) * exp (-(airyZeta t : ℂ)) * airyAi t /
     (z ^ (3 / 2 : ℂ) + (t : ℂ) ^ (3 / 2 : ℂ))

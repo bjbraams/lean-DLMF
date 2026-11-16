@@ -46,7 +46,7 @@ The derivatives are computed through `hasDerivAt_sum_range_mul_pow`: the derivat
 `∑_{i ≤ N} cᵢ uⁱ` is `∑_{i < N} (i+1) c_{i+1} uⁱ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Finset Polynomial
 open scoped Real

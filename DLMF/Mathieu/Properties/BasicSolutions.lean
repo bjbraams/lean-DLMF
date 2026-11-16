@@ -34,7 +34,7 @@ The other basic-solution results of §28.2 (symmetries, Wronskian, half-period r
 `DLMF.Mathieu.Basic.Properties`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ComplexConjugate
 

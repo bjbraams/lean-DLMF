@@ -17,7 +17,7 @@ This is the boundary form of DLMF 15.6.8 under `Re d > 0`, `Re(c-d) > 0`,
 `Re(d-a-b) > 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat

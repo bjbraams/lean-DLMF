@@ -13606,3 +13606,187 @@ declaration	DLMF.Confluent.kummerUOnLog	DLMF.Confluent.kummerUConnectionOnLog	Di
 declaration	DLMF.Airy.airyWhittakerWOnLog	DLMF.Airy.airyWhittakerWConnectionOnLog	Distinguish raw noninteger connection formulas from continued functions
 declaration	DLMF.Airy.kummerUOnLog_five_sixths	DLMF.Airy.kummerUConnectionOnLog_five_sixths	Distinguish raw noninteger connection formulas from continued functions
 declaration	DLMF.Airy.kummerUOnLog_seven_sixths	DLMF.Airy.kummerUConnectionOnLog_seven_sixths	Distinguish raw noninteger connection formulas from continued functions
+module	DLMF.Airy.Basic	DLMF.Airy.Basic.Definitions	canonical definitions; old Basic retained as umbrella
+module	DLMF.Bessel.Basic	DLMF.Bessel.Basic.Definitions	canonical definitions; old Basic retained as umbrella
+module	DLMF.Gamma.Basic	DLMF.Gamma.Basic.Definitions	canonical definitions; old Basic retained as umbrella
+module	DLMF.Heun.Basic	DLMF.Heun.Basic.Definitions	canonical definitions; old Basic retained as umbrella
+module	DLMF.WignerSymbols.Basic	DLMF.WignerSymbols.Basic.Definitions	canonical definitions; old Basic retained as umbrella
+module	DLMF.ParabolicCylinder.Integrals	DLMF.ParabolicCylinder.Integrals.Representations	mathematical section; old module retained as umbrella
+module	DLMF.ParabolicCylinder.Integrals	DLMF.ParabolicCylinder.Integrals.Products	mathematical section; old module retained as umbrella
+module	DLMF.ParabolicCylinder.Integrals	DLMF.ParabolicCylinder.Integrals.SquareProducts	mathematical section; old module retained as umbrella
+module	DLMF.Airy.Scorer.ExpansionsAndZeros	DLMF.Airy.Scorer.Expansions	mathematical section; old module retained as umbrella
+module	DLMF.Airy.Scorer.ExpansionsAndZeros	DLMF.Airy.Scorer.RealZeros	mathematical section; old module retained as umbrella
+module	DLMF.Airy.Scorer.ExpansionsAndZeros	DLMF.Airy.Scorer.PrincipalValue	mathematical section; old module retained as umbrella
+declaration	DLMF.Hypergeometric.solutionWronskian	ODE.wronskian	canonical general definition; deprecated compatibility abbreviation retained
+declaration	DLMF.Mathieu.complexWronskian	ODE.wronskian	canonical general definition; deprecated compatibility abbreviation retained
+declaration	DLMF.Legendre.heine_q	DLMF.Legendre.heineChebyshevApproximant	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Confluent.IncompleteGammaBounds.gautschiComparison_continuous	DLMF.Confluent.IncompleteGammaBounds.continuous_gautschiComparison	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Confluent.IncompleteGammaBounds.alzerDifference_continuous	DLMF.Confluent.IncompleteGammaBounds.continuous_alzerDifference	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Hypergeometric.meijerGLog_analytic	DLMF.Hypergeometric.analyticOnNhd_meijerGLog	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Hypergeometric.meijerGLog_parameter_continuous	DLMF.Hypergeometric.tendsto_meijerGLog_of_continuous_parameters	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.mathieuCe_even_zeros_continuous	DLMF.Mathieu.exists_continuous_zeros_mathieuCe_even	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.mathieuCe_odd_zeros_continuous	DLMF.Mathieu.exists_continuous_zeros_mathieuCe_odd	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.mathieuSe_even_zeros_continuous	DLMF.Mathieu.exists_continuous_zeros_mathieuSe_even	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.mathieuSe_odd_zeros_continuous	DLMF.Mathieu.exists_continuous_zeros_mathieuSe_odd	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Legendre.heine_q_natDegree	DLMF.Legendre.heineChebyshevApproximant_natDegree	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_Gamma_pochhammer	DLMF.SphericalHarmonics.GegenbauerAddition.Gamma_pochhammer	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_integral_vanish	DLMF.SphericalHarmonics.GegenbauerAddition.integral_vanish	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_weight_ne_zero	DLMF.SphericalHarmonics.GegenbauerAddition.weight_ne_zero	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_continuous	DLMF.SphericalHarmonics.GegenbauerAddition.continuous_ultrasphericalPolynomial	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_integral_L	DLMF.SphericalHarmonics.GegenbauerAddition.integral_L	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_coef_succ	DLMF.SphericalHarmonics.GegenbauerAddition.coefficient_succ	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_term_succ	DLMF.SphericalHarmonics.GegenbauerAddition.term_succ	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_coef_zero	DLMF.SphericalHarmonics.GegenbauerAddition.coefficient_zero	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_term	DLMF.SphericalHarmonics.GegenbauerAddition.term	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_coef	DLMF.SphericalHarmonics.GegenbauerAddition.coefficient	descriptive mathematical name and conclusion-first style
+declaration	DLMF.SphericalHarmonics.gegAdd_main	DLMF.SphericalHarmonics.GegenbauerAddition.main	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.isMathieuSolution_W	DLMF.Mathieu.SpectralContinuity.isMathieuSolution_fundamentalSolution	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.W_zero	DLMF.Mathieu.SpectralContinuity.fundamentalSolution_zero	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.deriv_W_zero	DLMF.Mathieu.SpectralContinuity.deriv_fundamentalSolution_zero	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.R_real	DLMF.Mathieu.SpectralContinuity.fundamentalSolution_eq_ofReal	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.D_real	DLMF.Mathieu.SpectralContinuity.deriv_fundamentalSolution_eq_ofReal	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.hasDerivAt_R	DLMF.Mathieu.SpectralContinuity.hasDerivAt_realFundamentalSolution	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.hasDerivAt_D	DLMF.Mathieu.SpectralContinuity.hasDerivAt_realFundamentalDerivative	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.R_zero	DLMF.Mathieu.SpectralContinuity.realFundamentalSolution_zero	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.D_zero	DLMF.Mathieu.SpectralContinuity.realFundamentalDerivative_zero	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.sgn_mul_self	DLMF.Mathieu.SpectralContinuity.wronskianSign_mul_self	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.continuous_R	DLMF.Mathieu.SpectralContinuity.continuous_realFundamentalSolution	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.D_eq	DLMF.Mathieu.SpectralContinuity.realFundamentalDerivative_eq_initial_add_integral	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.continuous_D	DLMF.Mathieu.SpectralContinuity.continuous_realFundamentalDerivative	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.R_sub_and_D_sub	DLMF.Mathieu.SpectralContinuity.realFundamentalSolution_sub_and_realFundamentalDerivative_sub	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.continuous_I	DLMF.Mathieu.SpectralContinuity.continuous_productIntegral	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.F_sub	DLMF.Mathieu.SpectralContinuity.characteristicValue_sub	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.continuous_F	DLMF.Mathieu.SpectralContinuity.continuous_characteristicValue	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.continuous_G	DLMF.Mathieu.SpectralContinuity.continuous_differenceSlope	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.hasDerivAt_F	DLMF.Mathieu.SpectralContinuity.hasDerivAt_characteristicValue	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.G_ne_zero	DLMF.Mathieu.SpectralContinuity.differenceSlope_ne_zero	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.F_ne_zero_of_lt	DLMF.Mathieu.SpectralContinuity.characteristicValue_ne_zero_of_lt	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.R_D_ne_zero	DLMF.Mathieu.SpectralContinuity.realFundamentalDerivative_ne_zero_of_solution_eq_zero	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.W	DLMF.Mathieu.SpectralContinuity.fundamentalSolution	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.R	DLMF.Mathieu.SpectralContinuity.realFundamentalSolution	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.D	DLMF.Mathieu.SpectralContinuity.realFundamentalDerivative	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.I	DLMF.Mathieu.SpectralContinuity.productIntegral	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.F	DLMF.Mathieu.SpectralContinuity.characteristicValue	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.G	DLMF.Mathieu.SpectralContinuity.differenceSlope	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.sgn	DLMF.Mathieu.SpectralContinuity.wronskianSign	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Mathieu.SpectralContinuity.fam	DLMF.Mathieu.SpectralContinuity.realFamily	descriptive mathematical name and conclusion-first style
+declaration	DLMF.Legendre.iteratedDeriv_eval_polynomial	Polynomial.iteratedDeriv	general API consolidation
+declaration	DLMF.Gamma.intervalIntegrable_ofReal	IntervalIntegrable.ofReal	general API consolidation
+declaration	DLMF.Mathieu.nthLeast	Set.nthLeast	general API consolidation
+declaration	DLMF.Mathieu.nthLeast_spec	Set.nthLeast_spec	general API consolidation
+declaration	DLMF.Mathieu.nthLeast_eq_of	Set.nthLeast_eq_of	general API consolidation
+declaration	DLMF.Mathieu.SpectralContinuity.exists_continuous_zeros	Real.exists_continuous_zero_enumeration	general API consolidation
+declaration	DLMF.Mathieu.SpectralContinuity.exists_Ioc_ne_zero_of_ne	Real.exists_Ioc_eventually_ne_zero_of_ne	general API consolidation
+declaration	DLMF.Mathieu.SpectralContinuity.exists_Ioc_ne_zero_of_zero	Real.exists_Ioc_eventually_ne_zero_of_eq_zero	general API consolidation
+module	DLMF.Weierstrass.SpecialLattices	DLMF.Weierstrass.SpecialLattices.Geometry	mathematical subsection split; old module remains an umbrella
+module	DLMF.Weierstrass.SpecialLattices	DLMF.Weierstrass.SpecialLattices.EquianharmonicValues	mathematical subsection split; old module remains an umbrella
+declaration	DLMF.Airy.ComplexBiZeros.W	DLMF.Airy.ComplexBiZeros.rotatedInverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.W_eq	DLMF.Airy.ComplexBiZeros.rotatedInverseZeta_eq	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.Z	DLMF.Airy.ComplexBiZeros.inverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.Z_ne_zero	DLMF.Airy.ComplexBiZeros.inverseZeta_ne_zero	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.arg_Z	DLMF.Airy.ComplexBiZeros.arg_inverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.cpow_Z	DLMF.Airy.ComplexBiZeros.cpow_inverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.differentiableAt_Z	DLMF.Airy.ComplexBiZeros.differentiableAt_inverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.log_Z	DLMF.Airy.ComplexBiZeros.log_inverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.norm_Z	DLMF.Airy.ComplexBiZeros.norm_inverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.quarter_W	DLMF.Airy.ComplexBiZeros.quarter_rotatedInverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.quarter_Z	DLMF.Airy.ComplexBiZeros.quarter_inverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.zeta_W	DLMF.Airy.ComplexBiZeros.zeta_rotatedInverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.ComplexBiZeros.zeta_Z	DLMF.Airy.ComplexBiZeros.zeta_inverseZeta	descriptive mathematical helper name
+declaration	DLMF.Airy.DerivativeRemainders.L	DLMF.Airy.DerivativeRemainders.laplaceIntegral	descriptive mathematical helper name
+declaration	DLMF.Airy.DerivativeRemainders.T	DLMF.Airy.DerivativeRemainders.term	descriptive mathematical helper name
+declaration	DLMF.Airy.StieltjesBounds.L	DLMF.Airy.StieltjesBounds.laplaceIntegral	descriptive mathematical helper name
+declaration	DLMF.Airy.StieltjesBounds.M	DLMF.Airy.StieltjesBounds.rayMultiplier	descriptive mathematical helper name
+declaration	DLMF.Airy.StieltjesBounds.M_pos	DLMF.Airy.StieltjesBounds.rayMultiplier_pos	descriptive mathematical helper name
+declaration	DLMF.Airy.StieltjesBounds.Q	DLMF.Airy.StieltjesBounds.remainderFactor	descriptive mathematical helper name
+declaration	DLMF.Airy.StieltjesBounds.T	DLMF.Airy.StieltjesBounds.expansionTerm	descriptive mathematical helper name
+declaration	DLMF.Airy.StieltjesBounds.ai_le_M	DLMF.Airy.StieltjesBounds.ai_le_rayMultiplier	descriptive mathematical helper name
+declaration	DLMF.Airy.StieltjesBounds.continuousAt_T	DLMF.Airy.StieltjesBounds.continuousAt_expansionTerm	descriptive mathematical helper name
+declaration	DLMF.Airy.StieltjesBounds.norm_T	DLMF.Airy.StieltjesBounds.norm_expansionTerm	descriptive mathematical helper name
+declaration	DLMF.Airy.StieltjesBounds.remainder_le_M	DLMF.Airy.StieltjesBounds.remainder_le_rayMultiplier	descriptive mathematical helper name
+declaration	DLMF.Confluent.CylinderUniformExpansion.Q	DLMF.Confluent.CylinderUniformExpansion.qPolynomial	descriptive mathematical helper name
+declaration	DLMF.Confluent.CylinderUniformExpansion.Q_coeff	DLMF.Confluent.CylinderUniformExpansion.qPolynomial_coeff	descriptive mathematical helper name
+declaration	DLMF.Confluent.CylinderUniformExpansion.Q_hasParityDegreeSupport	DLMF.Confluent.CylinderUniformExpansion.qPolynomial_hasParityDegreeSupport	descriptive mathematical helper name
+declaration	DLMF.Confluent.CylinderUniformExpansion.R	DLMF.Confluent.CylinderUniformExpansion.rPolynomial	descriptive mathematical helper name
+declaration	DLMF.Confluent.CylinderUniformExpansion.R_succ	DLMF.Confluent.CylinderUniformExpansion.rPolynomial_succ	descriptive mathematical helper name
+declaration	DLMF.Core.B	DLMF.Core.zerosBelowRadius	descriptive mathematical helper name
+declaration	DLMF.Core.B_ncard_le	DLMF.Core.zerosBelowRadius_ncard_le	descriptive mathematical helper name
+declaration	DLMF.Core.B_ncard_lt	DLMF.Core.zerosBelowRadius_ncard_lt	descriptive mathematical helper name
+declaration	DLMF.Mathieu.Yd	DLMF.Mathieu.characteristicDerivativeFamily	descriptive mathematical helper name
+declaration	DLMF.Mathieu.Yd_ne_zero	DLMF.Mathieu.characteristicDerivativeFamily_ne_zero	descriptive mathematical helper name
+declaration	DLMF.Mathieu.Yf	DLMF.Mathieu.characteristicValueFamily	descriptive mathematical helper name
+declaration	DLMF.Mathieu.Yf_ne_zero_of_lt	DLMF.Mathieu.characteristicValueFamily_ne_zero_of_lt	descriptive mathematical helper name
+declaration	DLMF.Mathieu.continuousOn_Yd	DLMF.Mathieu.continuousOn_characteristicDerivativeFamily	descriptive mathematical helper name
+declaration	DLMF.Mathieu.continuousOn_Yf	DLMF.Mathieu.continuousOn_characteristicValueFamily	descriptive mathematical helper name
+declaration	DLMF.Mathieu.eqOn_of_Yf	DLMF.Mathieu.eqOn_of_characteristicValueFamily	descriptive mathematical helper name
+declaration	DLMF.Mathieu.eventually_Yf_ne_zero	DLMF.Mathieu.eventually_characteristicValueFamily_ne_zero	descriptive mathematical helper name
+declaration	DLMF.Mathieu.hasDerivAt_Yf	DLMF.Mathieu.hasDerivAt_characteristicValueFamily	descriptive mathematical helper name
+declaration	DLMF.SphericalHarmonics.SU2	DLMF.SphericalHarmonics.specialUnitaryGroupTwo	descriptive mathematical helper name
+declaration	DLMF.Mathieu.mathieuFeU_add_pi	DLMF.Mathieu.SecondSolutionNormalization.mathieuFeU_add_pi	shared second-solution normalization helper
+declaration	DLMF.Mathieu.mathieuGeG_neg	DLMF.Mathieu.SecondSolutionNormalization.mathieuGeG_neg	shared second-solution normalization helper
+declaration	DLMF.Mathieu.mathieuFeC_sq_mul_integral_mathieuFeF_sq	DLMF.Mathieu.SecondSolutionNormalization.mathieuFeC_sq_mul_integral_mathieuFeF_sq	shared second-solution normalization helper
+declaration	DLMF.Mathieu.mathieuGeS_sq_mul_integral_mathieuGeG_sq	DLMF.Mathieu.SecondSolutionNormalization.mathieuGeS_sq_mul_integral_mathieuGeG_sq	shared second-solution normalization helper
+declaration	DLMF.Mathieu.mul_norm_div_norm_eq_of_real	DLMF.Mathieu.SecondSolutionNormalization.mul_norm_div_norm_eq_of_real	shared second-solution normalization helper
+declaration	DLMF.Mathieu.mathieuCeZero_even_neg_q	DLMF.Mathieu.SecondSolutionNormalization.mathieuCeZero_even_neg_q	shared second-solution normalization helper
+declaration	DLMF.Mathieu.mathieuFeDerivZero_even_neg_q	DLMF.Mathieu.SecondSolutionNormalization.mathieuFeDerivZero_even_neg_q	shared second-solution normalization helper
+declaration	DLMF.Mathieu.mathieuCeZero_odd_neg_q	DLMF.Mathieu.SecondSolutionNormalization.mathieuCeZero_odd_neg_q	shared second-solution normalization helper
+declaration	DLMF.Mathieu.mathieuFeDerivZero_odd_neg_q	DLMF.Mathieu.SecondSolutionNormalization.mathieuFeDerivZero_odd_neg_q	shared second-solution normalization helper
+declaration	DLMF.Mathieu.mathieuSeDerivZero_even_neg_q	DLMF.Mathieu.SecondSolutionNormalization.mathieuSeDerivZero_even_neg_q	shared second-solution normalization helper
+declaration	DLMF.Mathieu.mathieuGeZero_even_neg_q	DLMF.Mathieu.SecondSolutionNormalization.mathieuGeZero_even_neg_q	shared second-solution normalization helper
+module	DLMF.Mathieu.SecondSolutions	DLMF.Mathieu.SecondSolutions.Ince	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Mathieu.SecondSolutions	DLMF.Mathieu.SecondSolutions.PeriodicParts	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Mathieu.SecondSolutions	DLMF.Mathieu.SecondSolutions.Normalization	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Legendre.SpecialValues	DLMF.Legendre.SpecialValues.IntegerDegrees	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Legendre.SpecialValues	DLMF.Legendre.SpecialValues.HalfOrders	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Legendre.SpecialValues	DLMF.Legendre.SpecialValues.EllipticValues	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Hypergeometric.ConnectionFormulas	DLMF.Hypergeometric.LogConnectionTools	shared parameter differentiation and coefficient tools; names and statements retained
+module	DLMF.Lame.Polynomials.DifferentialEquation	DLMF.Lame.Polynomials.DifferentialEquation.PolynomialOperator	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Lame.Polynomials.DifferentialEquation	DLMF.Lame.Polynomials.DifferentialEquation.GreenIdentities	split along mathematical subsections; existing module remains an umbrella
+declaration	DLMF.SphericalHarmonics.GegenbauerAddition.main	DLMF.SphericalHarmonics.GegenbauerAddition.ultrasphericalPolynomial_addition	name the addition formula explicitly
+declaration	DLMF.SphericalHarmonics.GegenbauerAddition.integral_L	DLMF.SphericalHarmonics.GegenbauerAddition.integral_ultrasphericalPolynomial	descriptive name and conclusion-first style
+declaration	DLMF.Confluent.CylinderUniformExpansion.qPolynomial_hasParityDegreeSupport	DLMF.Confluent.CylinderUniformExpansion.hasParityDegreeSupport_qPolynomial	descriptive name and conclusion-first style
+declaration	DLMF.Core.zerosBelowRadius_ncard_le	DLMF.Core.ncard_zerosBelowRadius_le	conclusion-first cardinality name
+declaration	DLMF.Core.zerosBelowRadius_ncard_lt	DLMF.Core.ncard_zerosBelowRadius_lt	conclusion-first cardinality name
+declaration	DLMF.Heun.deriv_cos_sq_comp	Complex.deriv_const_mul_comp_cos_sq_and_deriv_deriv	ordinary complex chain rule moved to the general analysis API
+module	DLMF.EllipticIntegrals.SymmetricAddition	DLMF.EllipticIntegrals.SymmetricAddition.FirstAndSecondKinds	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.EllipticIntegrals.SymmetricAddition	DLMF.EllipticIntegrals.SymmetricAddition.ThirdKindAndDuplication	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Confluent.ZeroTools	DLMF.Confluent.ZeroTools.SturmComparison	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Confluent.ZeroTools	DLMF.Confluent.ZeroTools.TricomiCounts	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Confluent.LargeA	DLMF.Confluent.LargeA.OscillatorComparison	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Confluent.LargeA	DLMF.Confluent.LargeA.AsymptoticLimits	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.IncompleteGamma.ExponentialIntegral	DLMF.IncompleteGamma.ExponentialIntegral.RepresentationsAndContinuation	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.IncompleteGamma.ExponentialIntegral	DLMF.IncompleteGamma.ExponentialIntegral.RealBoundsAndIntegrals	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.QHypergeometric.BasicSummations.Heine	DLMF.QHypergeometric.BasicSummations.Heine.Transformations	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.QHypergeometric.BasicSummations.Heine	DLMF.QHypergeometric.BasicSummations.Heine.ContiguousAndIntegralRelations	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Legendre.IntegralTools.FractionalAndLaplace	DLMF.Legendre.IntegralTools.FractionalAndLaplace.FractionalAndInfiniteMoments	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Legendre.IntegralTools.FractionalAndLaplace	DLMF.Legendre.IntegralTools.FractionalAndLaplace.FiniteMoments	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Airy.Asymptotics.OscillatoryRemainders	DLMF.Airy.Asymptotics.OscillatoryRemainders.FunctionRemainders	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Airy.Asymptotics.OscillatoryRemainders	DLMF.Airy.Asymptotics.OscillatoryRemainders.DerivativeRemainders	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.BernoulliEuler.Properties	DLMF.BernoulliEuler.Properties.DifferenceAndMultiplication	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.BernoulliEuler.Properties	DLMF.BernoulliEuler.Properties.SpecialValuesAndUmbral	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Heun.Integral	DLMF.Heun.Integral.Quadratures	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Heun.Integral	DLMF.Heun.Integral.Kernels	split along mathematical subsections; existing module remains an umbrella
+declaration	DLMF.Weierstrass.deriv_weierstrassSigma_eq_zeta_mul	DLMF.Weierstrass.deriv_weierstrassSigma_eq_mul	reuse the foundational sigma derivative
+declaration	DLMF.Weierstrass.eq_zero_of_continuous_of_eq_zero_off_lattice	PeriodPair.eq_zero_of_continuous_of_eq_zero_off_lattice	general Hausdorff-valued continuity theorem in DLMFMathlib
+declaration	DLMF.Spheroidal.Real.isSpheroidalSolution_congr	DLMF.Spheroidal.Real.IsSpheroidalSolution.congr	foundational solution congruence with dot-notation name
+module	DLMF.Weierstrass.Addition	DLMF.Weierstrass.Addition.AdditionAndDuplication	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Weierstrass.Addition	DLMF.Weierstrass.Addition.MultiplicationAndHomogeneity	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Spheroidal.Angular	DLMF.Spheroidal.Angular.FirstKind	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Spheroidal.Angular	DLMF.Spheroidal.Angular.SecondKindAndComplex	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Elementary.Hyperbolic.InverseBranches	DLMF.Elementary.Hyperbolic.InverseBranches.PrincipalValues	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.Elementary.Hyperbolic.InverseBranches	DLMF.Elementary.Hyperbolic.InverseBranches.InverseFamiliesAndSeries	split along mathematical subsections; existing module remains an umbrella
+declaration	DLMF.Elementary.complexSqrt_eq_of_sq_of_re_pos	Complex.sqrt_eq_of_sq_eq_of_re_pos	general complex API or direct public upstream theorem
+declaration	DLMF.Elementary.complexSqrt_im_nonpos	Complex.sqrt_im_nonpos_of_im_neg	general complex API or direct public upstream theorem
+declaration	DLMF.Elementary.complexLog_sq_of_re_pos	Complex.log_sq_of_re_pos	general complex API or direct public upstream theorem
+declaration	DLMF.Elementary.complexSqrt_im_nonneg	Complex.sqrt_im_nonneg	general complex API or direct public upstream theorem
+declaration	DLMF.Elementary.complexSqrt_re_nonneg	Complex.sqrt_re_nonneg	general complex API or direct public upstream theorem
+declaration	DLMF.Elementary.sqrt_sq_self	Complex.sq_sqrt	general complex API or direct public upstream theorem
+declaration	DLMF.Elementary.complexSqrt_re_pos	Complex.sqrt_re_pos_iff	general complex API or direct public upstream theorem
+module	DLMF.EllipticIntegrals.SpecialCases	DLMF.EllipticIntegrals.SpecialCases.CompleteAndFirstKinds	split along mathematical subsections; existing module remains an umbrella
+module	DLMF.EllipticIntegrals.SpecialCases	DLMF.EllipticIntegrals.SpecialCases.ThirdKindAndPrincipalValues	split along mathematical subsections; existing module remains an umbrella
+declaration	DLMF.EllipticIntegrals.tendsto_primitive_div	Complex.tendsto_integral_mul_comp_mul_div	general integral or complex-kernel API
+declaration	DLMF.EllipticIntegrals.eventually_continuousAt_one_sub_mul_sin_sq_cpow	Complex.eventually_continuousAt_one_sub_mul_sin_sq_cpow	general integral or complex-kernel API
+declaration	DLMF.EllipticIntegrals.exists_le_norm_one_sub_sq_mul_sin_sq	Complex.exists_pos_le_norm_one_sub_mul_sin_sq	general integral or complex-kernel API
+declaration	DLMF.EllipticIntegrals.integral_sec_sq_mul_inv_ellDelta	DLMF.EllipticIntegrals.SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellDelta	general integral or complex-kernel API
+declaration	DLMF.Mathieu.eq_of_encard_inter_Iio_eq	Set.eq_of_encard_inter_Iio_eq	general order-statistic API consolidation
+declaration	DLMF.Mathieu.SpectralContinuity.exists_encard_inter_Iio_of_encard	Set.exists_encard_inter_Iio_eq	general order-statistic API consolidation

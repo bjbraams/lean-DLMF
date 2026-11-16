@@ -49,7 +49,7 @@ The corrected statement `coulombEnergyH_hasSum` is
   - A(ε,ℓ)(2 ln|2r/κ| + Re ψ(ℓ+1+κ) + Re ψ(-ℓ+κ)) f(ε,ℓ;r)` with `κ = coulombKappa ε 1`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Asymptotics
 open scoped Real Nat Topology

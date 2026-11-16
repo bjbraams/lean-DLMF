@@ -43,7 +43,7 @@ The hypergeometric realizations of `laguerrePolynomialL`, `jacobiPolynomialP` an
 basic API of these families is in `DLMF.OrthogonalPolynomials.Basic.Classical`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -53,6 +53,7 @@ open MeasureTheory intervalIntegral DLMF.Confluent
 namespace DLMF.OrthogonalPolynomials
 
 /-- Physicists' Hermite polynomials, AAR §6.1: `H_{n+1} = 2x H_n - H_n'`. -/
+@[expose]
 def hermitePolynomialH : ℕ → ℤ[X]
   | 0 => 1
   | n + 1 => 2 * X * hermitePolynomialH n - derivative (hermitePolynomialH n)
@@ -60,31 +61,36 @@ def hermitePolynomialH : ℕ → ℤ[X]
 /-- Hypergeometric realization of generalized Laguerre polynomials, AAR §6.2,
 for `α + 1` not a nonpositive integer:
 `L_n^{(α)}(x) = (α+1)_n / n! · ₁F₁(-n; α+1; x)`. -/
-@[dlmf 18.5.E12]
+@[expose,
+  dlmf 18.5.E12]
 def laguerrePolynomialL (α : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   pochhammer (α + 1) n / n ! * kummerM (-n : ℂ) (α + 1) x
 
 /-- Hypergeometric realization of Jacobi polynomials, AAR §6.3,
 for `α + 1` not a nonpositive integer:
 `P_n^{(α,β)}(x) = (α+1)_n / n! · ₂F₁(-n, n+α+β+1; α+1; (1-x)/2)`. -/
-@[dlmf 18.5.E7]
+@[expose,
+  dlmf 18.5.E7]
 def jacobiPolynomialP (α β : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   pochhammer (α + 1) n / n ! * ₂F₁ (-n : ℂ) (n + α + β + 1) (α + 1) ((1 - x) / 2)
 
 /-- Legendre polynomials as Jacobi polynomials with `α = β = 0`. -/
-@[dlmf 18.7.E9]
+@[expose,
+  dlmf 18.7.E9]
 def legendrePolynomialP (n : ℕ) (x : ℂ) : ℂ :=
   jacobiPolynomialP 0 0 n x
 
 /-- Hypergeometric realization of Gegenbauer polynomials, AAR §6.11,
 for `λ + 1/2` not a nonpositive integer:
 `C_n^{(λ)}(x) = (2λ)_n / n! · ₂F₁(-n, n+2λ; λ+1/2; (1-x)/2)`. -/
-@[dlmf 18.5.E9]
+@[expose,
+  dlmf 18.5.E9]
 def ultrasphericalPolynomial (lam : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   pochhammer (2 * lam) n / n ! * ₂F₁ (-n : ℂ) (n + 2 * lam) (lam + 1 / 2) ((1 - x) / 2)
 
 /-- Helper lemma for `eval_U_eq_ultrasphericalPolynomial`. Closed form of the coefficients of
 `C_n^{(1)}`. -/
+@[expose]
 def gegenbauerB (n k : ℕ) : ℂ :=
   if k ≤ n then
     (-1 : ℂ) ^ k * (4 : ℂ) ^ k * (n + k + 1).factorial /
@@ -92,6 +98,7 @@ def gegenbauerB (n k : ℕ) : ℂ :=
   else 0
 
 /-- The Jacobi weight measure on `(-1,1)`. -/
+@[expose]
 def jacobiMeasure (α β : ℝ) : Measure ℝ :=
   (volume.restrict (Set.Ioo (-1 : ℝ) 1)).withDensity
     (fun x => ENNReal.ofReal ((1 - x) ^ α * (1 + x) ^ β))
@@ -99,18 +106,21 @@ def jacobiMeasure (α β : ℝ) : Measure ℝ :=
 /-- Polynomial continuation of Laguerre in its parameter, including negative
 integers. The existing `laguerrePolynomialL` uses a totalized hypergeometric quotient and
 agrees with this definition only at regular denominator parameters. -/
-@[dlmf 18.5.E12]
+@[expose,
+  dlmf 18.5.E12]
 def laguerreExtended (α : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), pochhammer (α + k + 1) (n - k) /
     ((k.factorial : ℂ) * (n - k).factorial) * (-x) ^ k
 
 /-- Chebyshev polynomials of the third kind, in the DLMF normalization. -/
-@[dlmf 18.7.E5]
+@[expose,
+  dlmf 18.7.E5]
 def chebyshevV (n : ℕ) (x : ℂ) : ℂ :=
   jacobiPolynomialP (-1 / 2) (1 / 2) n x / jacobiPolynomialP (-1 / 2) (1 / 2) n 1
 
 /-- Chebyshev polynomials of the fourth kind, in the DLMF normalization. -/
-@[dlmf 18.7.E6]
+@[expose,
+  dlmf 18.7.E6]
 def chebyshevW (n : ℕ) (x : ℂ) : ℂ :=
   (2 * n + 1) * jacobiPolynomialP (1 / 2) (-1 / 2) n x / jacobiPolynomialP (1 / 2) (-1 / 2) n 1
 
@@ -121,6 +131,7 @@ namespace DLMF.Confluent
 open DLMF.OrthogonalPolynomials
 
 /-- Physicists' Hermite polynomial evaluated in `ℂ`. -/
+@[expose]
 def hermitePolynomialHEval (n : ℕ) (z : ℂ) : ℂ :=
   eval z ((hermitePolynomialH n).map (Int.castRingHom ℂ))
 

@@ -50,7 +50,7 @@ half-shifted form), and `sc`, `nd` follow by `z ↦ z + K`. The statements 22.11
 have been checked numerically (mpmath), also for complex `k` in `jacobiModulusDomain`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real

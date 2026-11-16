@@ -53,7 +53,7 @@ For 22.14.16 the substitution `t = Kθ/π` turns `∫₀^{2K} log sn` into the m
 22.14.17 follows from `cn t = sn(K - t) dn t`.
 -/
 
-@[expose] public section
+public section
 
 open Real DLMF.Elliptic
 open scoped Topology

@@ -15,7 +15,7 @@ Transposing parameters from different pairs gives Bailey's first bilateral trans
 DLMF 17.10.1. The convergence assumptions control the four resulting arguments.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology

@@ -15,7 +15,7 @@ This includes negative real parameters, as required by Duverney, *An Introductio
 Hypergeometric Functions*, Chapter 2, equations (2.1)–(2.2).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Gamma
 

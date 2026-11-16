@@ -35,7 +35,7 @@ the Wronskian `p q' - q p'` in `λ` is positive. Hence the zeros of `p` and `q` 
 of `q`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter FormalMultilinearSeries MeasureTheory ComplexConjugate
 open scoped Topology ENNReal ContDiff
@@ -43,10 +43,12 @@ open scoped Topology ENNReal ContDiff
 namespace DLMF.Spheroidal
 
 /-- The value `Y(0)` as an entire function of `λ`. -/
+@[expose]
 def frobeniusValueAtZero (m : ℕ) (γr : ℝ) (w : ℂ) : ℂ :=
     frobeniusSeries m (γr : ℂ) (w - (m : ℂ) * ((m : ℂ) + 1)) (-1)
 
 /-- The derivative `Y'(0)` as an entire function of `λ`. -/
+@[expose]
 def frobeniusDerivAtZero (m : ℕ) (γr : ℝ) (w : ℂ) : ℂ :=
     frobeniusSeriesDeriv m (γr : ℂ) (w - (m : ℂ) * ((m : ℂ) + 1)) (-1)
 
@@ -132,6 +134,7 @@ private lemma frobeniusReal_green_identity (m : ℕ) (γr l₁ l₂ : ℝ) :
   linear_combination hftc
 
 /-- Clamping to `[0, 1]`. -/
+@[expose]
 def unitIntervalClamp (x : ℝ) : ℝ := max 0 (min x 1)
 
 /-- The clamp is continuous. -/

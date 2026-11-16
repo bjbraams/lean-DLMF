@@ -15,7 +15,7 @@ region. The root-pair cancellation then identifies the actual bilateral sum with
 analytic denominator-cleared kernel used in Bailey's summation.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set
 open scoped Topology
 open DLMF.QSeries
@@ -47,9 +47,10 @@ lemma ne_one_of_regular {a b c d e q : ℂ}
   rw [h, sqrt_one] at H
   exact H rfl
 
-/-- Every original clearing factor is nonzero in the six-psi-six convergence region. -/
-lemma denominator_ne_zero_of_regular {a b c d e q : ℂ} (_hq0 : q ≠ 0) (hq : ‖q‖ < 1)
-    (_ha : a ≠ 0) (hz : ‖q * a ^ 2‖ < ‖b * c * d * e‖)
+/-- Every original clearing factor is nonzero in the six-psi-six convergence region.
+No separate assumptions `q ≠ 0`; `a ≠ 0` are required. -/
+lemma denominator_ne_zero_of_regular' {a b c d e q : ℂ}  (hq : ‖q‖ < 1)
+     (hz : ‖q * a ^ 2‖ < ‖b * c * d * e‖)
     (hreg : QBilateralRegular [q * sqrt a, -q * sqrt a, b, c, d, e]
       [sqrt a, -sqrt a, a * q / b, a * q / c, a * q / d, a * q / e] q) :
     denominator a b c d q e⁻¹ ≠ 0 := by
@@ -86,6 +87,16 @@ lemma denominator_ne_zero_of_regular {a b c d e q : ℂ} (_hq0 : q ≠ 0) (hq : 
     ring
   rw [hD]
   exact mul_ne_zero (mul_ne_zero hL hI) hZ
+
+set_option linter.unusedVariables false in
+/-- Every original clearing factor is nonzero in the six-psi-six convergence region. -/
+lemma denominator_ne_zero_of_regular {a b c d e q : ℂ} (_hq0 : q ≠ 0) (hq : ‖q‖ < 1)
+    (_ha : a ≠ 0) (hz : ‖q * a ^ 2‖ < ‖b * c * d * e‖)
+    (hreg : QBilateralRegular [q * sqrt a, -q * sqrt a, b, c, d, e]
+      [sqrt a, -sqrt a, a * q / b, a * q / c, a * q / d, a * q / e] q) :
+    denominator a b c d q e⁻¹ ≠ 0 := by
+  exact denominator_ne_zero_of_regular' (a := a) (b := b) (c := c) (d := d) (e := e) (q := q) (hq :=
+    hq) (hz := hz) (hreg := hreg)
 
 /-- Clearing the actual bilateral series gives the analytic integer-index kernel exactly. -/
 lemma denominator_mul_qPsi_eq_tsum_term {a b c d e q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)

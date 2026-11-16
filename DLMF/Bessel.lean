@@ -5,6 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMF.Bessel.Basic.RealModified
+
+public import DLMF.Bessel.Basic
+
 public import DLMF.Bessel.CompleteZeroExpansions
 public import DLMF.Bessel.LogarithmicDerivativeExpansions
 public import DLMF.Bessel.LogarithmicMonodromy

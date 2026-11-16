@@ -19,7 +19,7 @@ value; the contiguous recurrence and polynomial uniqueness give the general iden
 All products are cleared, retaining their exceptional zeros.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Polynomial
 open DLMF.QSeries DLMF.QSeries.TripleProduct
@@ -27,12 +27,15 @@ open DLMF.QSeries DLMF.QSeries.TripleProduct
 namespace DLMF.QHypergeometric.DixonPolynomial
 
 /-- The integral exponent in the symmetric terminating Dixon weight. -/
+@[expose]
 def exponent (n k : ℕ) : ℤ := (n : ℤ) * k - tri k
 
 /-- The signed symmetric Dixon weight. -/
+@[expose]
 def weight (q : ℂ) (n k : ℕ) : ℂ := (-1) ^ k * q ^ exponent n k
 
 /-- A polynomial shifted factorial in its free argument. -/
+@[expose]
 def pochhammerPolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∏ j ∈ range n, (1 - C a * X * C (q ^ j))
 
@@ -43,16 +46,19 @@ def pochhammerPolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
     qPochhammer_eq_prod]
 
 /-- The symmetric Dixon sum before inserting the second parameter. -/
+@[expose]
 def singleSum (b q : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (2 * n + 1), weight q n k * qPochhammer b q k *
     qPochhammer b q (2 * n - k)
 
 /-- The polynomial corresponding to the symmetric one-parameter sum. -/
+@[expose]
 def singleSumPolynomial (q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (2 * n + 1), C (weight q n k) * pochhammerPolynomial 1 q k *
     pochhammerPolynomial 1 q (2 * n - k)
 
 /-- The polynomial product corresponding to the one-parameter sum. -/
+@[expose]
 def singleValuePolynomial (q : ℂ) (n : ℕ) : Polynomial ℂ :=
   pochhammerPolynomial 1 q n * pochhammerPolynomial (q ^ (n + 1)) q n
 
@@ -129,6 +135,7 @@ theorem pow_mul_weight_succ {q : ℂ} (hq0 : q ≠ 0) (n k : ℕ) (hk : k ≤ 2 
   ring
 
 /-- The odd summand whose reflection changes its sign. -/
+@[expose]
 def oddTerm (b q : ℂ) (n k : ℕ) : ℂ :=
   weight q n k * qPochhammer b q k * qPochhammer b q (2 * n + 1 - k)
 
@@ -203,14 +210,17 @@ theorem singleSum_eq_product (b : ℂ) {q : ℂ} (hq0 : q ≠ 0) (n : ℕ) :
   simpa [singleValuePolynomial, mul_comm] using hv
 
 /-- The paired shifted factorials in a symmetric finite sum. -/
+@[expose]
 def pair (b q : ℂ) (N k : ℕ) : ℂ := qPochhammer b q k * qPochhammer b q (N - k)
 
 /-- The cleared polynomial form of the terminating q-Dixon sum. -/
+@[expose]
 def clearedSum (b c q : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (2 * n + 1), qBinom q (2 * n) k * weight q n k *
     pair b q (2 * n) k * pair c q (2 * n) k
 
 /-- The cleared product value of the terminating q-Dixon sum. -/
+@[expose]
 def clearedValue (b c q : ℂ) (n : ℕ) : ℂ :=
   qPochhammer b q n * qPochhammer c q n * qPochhammer (q ^ (n + 1)) q n *
     qPochhammer (b * c * q ^ n) q n
@@ -318,11 +328,13 @@ theorem clearedSum_self {q : ℂ} (hq0 : q ≠ 0) (b : ℂ) (n : ℕ) :
   ring
 
 /-- The finite Dixon sum as a polynomial in the second parameter. -/
+@[expose]
 def sumPolynomial (b q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (2 * n + 1), C (qBinom q (2 * n) k * weight q n k * pair b q (2 * n) k) *
     pochhammerPolynomial 1 q k * pochhammerPolynomial 1 q (2 * n - k)
 
 /-- The Dixon product as a polynomial in the second parameter. -/
+@[expose]
 def valuePolynomial (b q : ℂ) (n : ℕ) : Polynomial ℂ :=
   C (qPochhammer b q n * qPochhammer (q ^ (n + 1)) q n) *
     pochhammerPolynomial 1 q n * pochhammerPolynomial (b * q ^ n) q n

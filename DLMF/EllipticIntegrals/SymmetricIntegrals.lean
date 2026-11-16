@@ -58,9 +58,8 @@ substitutions. The two-node trigonometric formula uses `lean-codes`'
 integral (19.23.10) comes from `lean-codes`' unit-interval representation
 `Carlson.regCarlsonR_eq_unitIntervalIntegral` (Carlson 1977, (6.8-6)).
 
-The equation (19.23.7) was moved by DLMF to (19.16.2_5), which is the definition
-`DLMF.EllipticIntegrals.symmetricEllipticRG`. The final sentence of the section (19.23.p6) is a
-bibliographic pointer.
+DLMF 19.16.2_5 defines `DLMF.EllipticIntegrals.symmetricEllipticRG`.
+The integral representations in this module use that normalization.
 
 The averages (19.23.4)–(19.23.5) follow from the integral (19.2.17) of `R_C` by Fubini's theorem
 and `∫₀^{π/2} (A cos² θ + B sin² θ)⁻¹ dθ = (π/2) (√A √B)⁻¹` (19.23.8 with `a = 1`); the second
@@ -73,7 +72,7 @@ form of (19.23.4) uses the substitution `θ = arctan (sinh t)`.
   (6.8-2); formalized in `lean-codes` (`Carlson.*`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology
@@ -82,6 +81,7 @@ namespace DLMF.EllipticIntegrals
 
 /-- DLMF 19.23.p3: the domain of (19.23.6) and (19.23.6_5): `x, y, z` have positive real parts,
 except that at most one of them may be `0`. -/
+@[expose]
 def CarlsonRightHalfDomain (x y z : ℂ) : Prop :=
   (0 < x.re ∨ x = 0) ∧ (0 < y.re ∨ y = 0) ∧ (0 < z.re ∨ z = 0) ∧
     (x = 0 → y ≠ 0 ∧ z ≠ 0) ∧ (y = 0 → z ≠ 0)
@@ -532,6 +532,7 @@ theorem symmetricEllipticRF_eq_integral_symmetricEllipticRC {x y z : ℂ} (hx : 
 
 
 /-- The direction cosines `(sin θ cos φ, sin θ sin φ, cos θ)` of (19.23.9). -/
+@[expose]
 def directionCosines (θ φ : ℝ) : Fin 3 → ℝ :=
   ![Real.sin θ * Real.cos φ, Real.sin θ * Real.sin φ, Real.cos θ]
 
@@ -642,6 +643,7 @@ private lemma symmetricEllipticR_three_eq_integral_sphere_identity (a : ℂ)
 /-! ### Averages over the sphere (19.23.6), (19.23.6_5) -/
 
 /-- The quadratic form `x sin² θ cos² φ + y sin² θ sin² φ + z cos² θ` of (19.23.6). -/
+@[expose]
 def sphereQuadraticForm (x y z : ℂ) (θ φ : ℝ) : ℂ :=
   x * (Real.sin θ : ℂ) ^ 2 * (Real.cos φ : ℂ) ^ 2 + y * (Real.sin θ : ℂ) ^ 2 *
       (Real.sin φ : ℂ) ^ 2 +
@@ -978,7 +980,7 @@ private lemma symmetricEllipticRG_eq_sphere_integral_of_path
   exact (symmetricEllipticRG_eq_sphere_integral_of_pos (hp t ht 0) (hp t ht 1) (hp t ht 2)).symm
 
 
-/-- DLMF 19.23.6_5 (formerly 19.16.3): `R_G(x, y, z) = (1/(4π)) ∫₀^{2π} ∫₀^π
+/-- DLMF 19.23.6_5: `R_G(x, y, z) = (1/(4π)) ∫₀^{2π} ∫₀^π
 (x sin² θ cos² φ + y sin² θ sin² φ + z cos² θ)^{1/2} sin θ dθ dφ`, for `x, y, z` with positive
 real parts, at most one of them `0` (19.23.p3). -/
 @[dlmf 19.23.E6_5]

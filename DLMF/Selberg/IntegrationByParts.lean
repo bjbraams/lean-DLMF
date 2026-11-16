@@ -31,7 +31,7 @@ recurrence, which gives the shift of Selberg's integral in `a`.
 * `selbergIntegrand_reflectUnitCube`: the reflection `t ↦ 1 - t` exchanges `a` and `b`.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Set Filter
 

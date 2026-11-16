@@ -1,0 +1,1064 @@
+{
+  "date": "2026-11-15",
+  "scope": "Euler equations, second-order recurrences, Miller bounds, Laguerre continuation and Mathieu normalization limits",
+  "parallel_agents": 3,
+  "baseline": {
+    "description": "Saved working tree after ProofRound20261114b.json; prior uncommitted work preserved",
+    "commit": "2da387eeb95c8bb7ff1712ef8112e3eee0df07a0",
+    "preceding_record": "ProofRound20261114b.json",
+    "preceding_record_sha256": "eb08fb42626e00aa3a001811d1804bd05de3471870c339f1a7f541af49e8c61b",
+    "direct_admissions": 2349,
+    "source_digest_sha256": "f533c51c446ecc12b506c9953baddb19c8568b29de6f5f99c1ed8723b64e13c4"
+  },
+  "removed_direct_admissions": 26,
+  "remaining_direct_admissions": 2323,
+  "new_admissions": 0,
+  "new_axioms": 0,
+  "changed_assumptions": [],
+  "group_counts": {
+    "Euler equations": 11,
+    "Second-order recurrences and Miller estimates": 10,
+    "Laguerre continuation": 4,
+    "Mathieu second-solution limits (four components)": 1
+  },
+  "changed_lean_files": [
+    "DLMF/Mathieu/SecondSolutionContinuity.lean",
+    "DLMF/Mathieu/SecondSolutions.lean",
+    "DLMF/Mathieu/SpectralContinuity.lean",
+    "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+    "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean"
+  ],
+  "new_modules": [
+    "DLMF/Mathieu/SecondSolutionContinuity.lean"
+  ],
+  "module_registration": "SecondSolutions imports SecondSolutionContinuity; existing Mathieu umbrella reaches both.",
+  "admission_counts_by_file": {
+    "DLMF/Mathieu/SecondSolutionContinuity.lean": {
+      "before": 0,
+      "after": 0
+    },
+    "DLMF/Mathieu/SecondSolutions.lean": {
+      "before": 1,
+      "after": 0
+    },
+    "DLMF/Mathieu/SpectralContinuity.lean": {
+      "before": 0,
+      "after": 0
+    },
+    "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean": {
+      "before": 7,
+      "after": 3
+    },
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean": {
+      "before": 23,
+      "after": 12
+    },
+    "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean": {
+      "before": 21,
+      "after": 11
+    }
+  },
+  "resolved_declarations": [
+    {
+      "name": "DLMF.Mathieu.mathieuFeC_mathieuGeS_tendsto",
+      "module": "DLMF/Mathieu/SecondSolutions.lean",
+      "line": 1427,
+      "dlmf_tags": [
+        "dlmf28.5.i"
+      ],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.laguerreExtended_differential_equation",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 67,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.deriv_laguerreExtended",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 92,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.laguerreExtended_recurrence",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 118,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.iteratedDeriv_laguerreExtended_self",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 141,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.euler_equation_cpow",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 69,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.euler_equation_cpow_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 79,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.wronskian_cpow",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 90,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.wronskian_cpow_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 100,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.inverse_exponential_equation",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 180,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_exp_const_div_sub",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 147,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.wronskian_inverse_exponentials",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 205,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.euler_equation_exp_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 360,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.euler_equation_exp_log_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 374,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.wronskian_exp_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 388,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.wronskian_exp_log_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 402,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.continuant_add_two",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 79,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.eq_continuant_mul_initial",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 124,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.div_prod_recurrence",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 136,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.existsUnique_linear_combination",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 167,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.tendsto_ratio_linear_combination",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 194,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.weighted_geometric_convolution_succ",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 329,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.eventually_norm_weighted_geometric_multiplier_le",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 358,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.tendsto_millerApproximation",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 467,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.millerApproximation_relative_error",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 493,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.norm_relative_error_le",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 533,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "new_proved_helpers": [
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuWI_mathieuWII_of_continuous",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 27,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuCeZero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 38,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuSeDerivZero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 51,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuFeMu",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 64,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuGeMu",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 70,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuFeU",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 77,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuGeU",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 83,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.mathieuFeMu_zero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 89,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.mathieuGeMu_zero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 94,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.continuousAt_mathieuFeDerivZero_zero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 100,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.continuousAt_mathieuGeZero_zero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 118,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_deriv_mathieuWI_ofReal",
+      "module": "DLMF/Mathieu/SpectralContinuity.lean",
+      "line": 590,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_deriv_mathieuWII_ofReal",
+      "module": "DLMF/Mathieu/SpectralContinuity.lean",
+      "line": 596,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.differentiable_iteratedDeriv_laguerreExtended",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 38,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_cpow_const",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 37,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_cpow_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 48,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_cpow_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 56,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_exp_const_div_sub",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 157,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_logarithm_of_exp_eq",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 279,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_exp_mul_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 295,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_exp_mul_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 304,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_exp_mul_logarithm_mul_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 325,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_exp_mul_logarithm_mul_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 336,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "preservation": {
+    "record": "reports/ProofRound20261115Preservation.json",
+    "status": "passed",
+    "checked_public_declarations": 28059,
+    "existing_public_statement_changes": [],
+    "definition_body_changes": [],
+    "dlmf_tag_changes": [],
+    "public_renames": [],
+    "final_source_digest_sha256": "0492ebd2076b50fc0380a1caba31b43358bfc93a48beef479a28f17cb0cf9aef"
+  },
+  "validation": {
+    "ordinary_full_build": {
+      "command": "lake build > /tmp/DLMF-build.log 2>&1",
+      "exit_code": 0,
+      "jobs": 19802,
+      "log": "/tmp/DLMF-20261115-full-final.log"
+    },
+    "targeted_and_entry_modules": {
+      "command": [
+        "lake",
+        "build",
+        "DLMF.Mathieu.SecondSolutionContinuity",
+        "DLMF.Mathieu.SecondSolutions",
+        "DLMF.Mathieu.SpectralContinuity",
+        "DLMF.OrthogonalPolynomials.LaguerreContinuation",
+        "DLMFMathlib.Analysis.ODE.EulerEquation",
+        "DLMFMathlib.Analysis.SpecificLimits.SecondOrderRecurrence",
+        "DLMF",
+        "DLMF.Basic",
+        "DLMFMathlib"
+      ],
+      "exit_code": 0,
+      "jobs": 19801,
+      "log": "/tmp/DLMF-20261115-targeted-entry-final.log"
+    },
+    "direct_checks": [
+      {
+        "file": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/Mathieu/SecondSolutionContinuity.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115-continuity-direct-final.log",
+        "sha256": "4173f0c99786a9c25f0e624e6d198101e6fa82b0f348f31c7f6aaea78d69c90c"
+      },
+      {
+        "file": "DLMF/Mathieu/SecondSolutions.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/Mathieu/SecondSolutions.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115-mathieu-solutions-direct.log",
+        "sha256": "fb6b1c411e00f74bb6b64f3a82055c835c33432a41eed892d4096d12f958c954"
+      },
+      {
+        "file": "DLMF/Mathieu/SpectralContinuity.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/Mathieu/SpectralContinuity.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115-mathieu-spectral-direct.log",
+        "sha256": "015117acfa1b58917f18a520379ec880d6be27646be90898907b87d06d018473"
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115-orthogonal-direct.log",
+        "sha256": "6fc9a620394d84a48bf23a68977e5b85ce95ef9d23382372cb0f5bbcc2bd8530"
+      },
+      {
+        "file": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMFMathlib/Analysis/ODE/EulerEquation.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115-euler-direct.log",
+        "sha256": "141a31cafd11c3508a3adb0f88a7a7c9b46b1fed1bb92955f1dad40bd65f47b7"
+      },
+      {
+        "file": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115-parent-direct-final.log",
+        "sha256": "f0220f7f2f3cb55a305289f99dc0772ebc62d230b5dc6d08f8df368580f4ecd3"
+      }
+    ],
+    "axiom_audit": {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "/tmp/DLMF-20261115-final-axioms.lean"
+      ],
+      "declarations": 49,
+      "exit_code": 0,
+      "sorryAx": false,
+      "only_standard_axioms": true,
+      "axioms": {
+        "DLMF.Mathieu.mathieuFeC_mathieuGeS_tendsto": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.laguerreExtended_differential_equation": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.deriv_laguerreExtended": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.laguerreExtended_recurrence": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.iteratedDeriv_laguerreExtended_self": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.euler_equation_cpow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.euler_equation_cpow_mul_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.wronskian_cpow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.wronskian_cpow_mul_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.inverse_exponential_equation": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_exp_const_div_sub": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.wronskian_inverse_exponentials": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.euler_equation_exp_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.euler_equation_exp_log_mul_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.wronskian_exp_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.wronskian_exp_log_mul_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.SecondOrderRecurrence.continuant_add_two": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.SecondOrderRecurrence.eq_continuant_mul_initial": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.SecondOrderRecurrence.div_prod_recurrence": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.SecondOrderRecurrence.existsUnique_linear_combination": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.SecondOrderRecurrence.tendsto_ratio_linear_combination": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.SecondOrderRecurrence.weighted_geometric_convolution_succ": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.SecondOrderRecurrence.eventually_norm_weighted_geometric_multiplier_le": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.SecondOrderRecurrence.tendsto_millerApproximation": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.SecondOrderRecurrence.millerApproximation_relative_error": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.SecondOrderRecurrence.norm_relative_error_le": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuous_mathieuWI_mathieuWII_of_continuous": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuous_mathieuCeZero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuous_mathieuSeDerivZero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuous_mathieuFeMu": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuous_mathieuGeMu": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuous_mathieuFeU": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuous_mathieuGeU": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.mathieuFeMu_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.mathieuGeMu_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuousAt_mathieuFeDerivZero_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuousAt_mathieuGeZero_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuous_deriv_mathieuWI_ofReal": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Mathieu.continuous_deriv_mathieuWII_ofReal": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.differentiable_iteratedDeriv_laguerreExtended": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_deriv_cpow_const": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_cpow_mul_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_deriv_cpow_mul_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_deriv_exp_const_div_sub": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_logarithm_of_exp_eq": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_exp_mul_logarithm": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_deriv_exp_mul_logarithm": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_exp_mul_logarithm_mul_logarithm": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_deriv_exp_mul_logarithm_mul_logarithm": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "log": "/tmp/DLMF-20261115-final-axioms.log"
+    },
+    "import_survey": {
+      "command": "python3 scripts/import_survey.py",
+      "exit_code": 0,
+      "new_two_way_area_pairs": [],
+      "foundational_violations": 0,
+      "foundational_closure_violations": 0,
+      "missing_imports": 0,
+      "file_import_cycles": 0
+    },
+    "file_length_check": {
+      "command": "python3 scripts/check_file_lengths.py",
+      "exit_code": 0,
+      "files": 2272
+    },
+    "maximum_affected_source_line_length": 100,
+    "git_diff_check": {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  },
+  "small_and_totalized_cases": [
+    "Powers alpha=0,1; repeated roots; z=1; inverse exponential c=0 and k=0; arbitrary logarithms permit additive 2*pi*i shifts; slit and exp(L z)=z exclude z=0.",
+    "Positive orders1,2 have mu=0 atq=0, Fe=sin(nz), Ge=cos(nz). n=0 remains excluded as normalization is discontinuous there. Product limits retain punctured filter: at q=0 the totalized quotients in FeF/GeG need not give those limits. Normalizing denominator integrals at0 are pi/n^2 and pi respectively, nonzero under hn.",
+    "L_0=1; L_1=alpha+1-z gives derivative -1",
+    "alpha=-1,n=0 recurrence gives 2 L_2 = z^2-2z",
+    "alpha=-2,n=2 gives L_2=z^2/2 and zero ODE residual at all z, including z=0",
+    "Continuant n=0 gives A1*A0+B1; n=1 gives A2*(A1*A0+B1)+B2*A0. Empty product normalization is 1.",
+    "Fundamental-pair coordinates allow vanishing individual initial values; only the Casoratian is nonzero.",
+    "Weighted convolution n=1 and c=0 agree with the successor identity; complex powers have positive real bases.",
+    "Miller algebra treats f(N+1)/g(N+1) as a totalized scalar, requiring no new assumption on g. Denominator nonvanishing follows from the existing normalized-denominator hypothesis.",
+    "At sigma=tau=epsilon=0 the relative-error bound is equality; its denominator is positive under the original hypothesis."
+  ],
+  "suspected_false_statements": [
+    {
+      "names": [
+        "DLMF.Mathieu.eq_modMathieuM_three_of_isBigO",
+        "DLMF.Mathieu.eq_modMathieuM_four_of_isBigO"
+      ],
+      "file": "DLMF/Mathieu/Modified/Properties.lean",
+      "evidence": "Allowed delta=2*pi reverses strip endpoints in both uniqueness hypotheses; reAtTopStrip=bottom, so every BigO hypothesis is vacuous, while the ODE has multiple entire solutions. Statements unchanged.",
+      "witness_source": "/tmp/DLMF-20261115-mathieu-strip.lean",
+      "witness_log": "/tmp/DLMF-20261115-mathieu-strip.log",
+      "exit_code": 0
+    }
+  ],
+  "empty_strip_witness_source": "import DLMF.Mathieu.Modified.Basic\nopen Complex Filter\nopen scoped Real\nopen DLMF.Mathieu\nexample : reAtTopStrip (-Real.pi + 2 * Real.pi) (2 * Real.pi - 2 * Real.pi) = ⊥ := by\n  have h : {z : ℂ | -Real.pi + 2 * Real.pi ≤ z.im ∧\n      z.im ≤ 2 * Real.pi - 2 * Real.pi} = ∅ := by\n    ext z\n    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]\n    intro hz\n    linarith [Real.pi_pos]\n  rw [reAtTopStrip, h]\n  simp\nexample : reAtTopStrip (-2 * Real.pi + 2 * Real.pi) (Real.pi - 2 * Real.pi) = ⊥ := by\n  have h : {z : ℂ | -2 * Real.pi + 2 * Real.pi ≤ z.im ∧\n      z.im ≤ Real.pi - 2 * Real.pi} = ∅ := by\n    ext z\n    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]\n    intro hz\n    linarith [Real.pi_pos]\n  rw [reAtTopStrip, h]\n  simp\n",
+  "remaining_in_edited_modules": {
+    "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean": 3,
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean": 12,
+    "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean": 11
+  },
+  "deferred": "All 37 modified-Mathieu integral admissions remain; completed normalization continuity supports connected development.",
+  "credit_notes": [
+    "Continuant proof adapts Mathlib.LinearAlgebra.Matrix.Cartan.Basic private CartanMatrix.extendPath_det and extendPath_minor.",
+    "Euler proofs reuse Mathlib complex power, logarithm, exponential and analytic derivative APIs.",
+    "Laguerre proofs analytically continue the existing proved classical identities using finite sums and iterated derivatives.",
+    "Mathieu normalization limits reuse proved joint ODE solution and eigenvalue continuity and Mathlib parameter-dependent interval integrals.",
+    "Recurrence uniqueness and Miller estimates use Cramer formulas, two-step induction, ordered partial-sum convergence, filter algebra and norm inequalities."
+  ],
+  "source_hashes": {
+    "DLMF/Mathieu/SecondSolutionContinuity.lean": "4173f0c99786a9c25f0e624e6d198101e6fa82b0f348f31c7f6aaea78d69c90c",
+    "DLMF/Mathieu/SecondSolutions.lean": "fb6b1c411e00f74bb6b64f3a82055c835c33432a41eed892d4096d12f958c954",
+    "DLMF/Mathieu/SpectralContinuity.lean": "015117acfa1b58917f18a520379ec880d6be27646be90898907b87d06d018473",
+    "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean": "6fc9a620394d84a48bf23a68977e5b85ce95ef9d23382372cb0f5bbcc2bd8530",
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean": "141a31cafd11c3508a3adb0f88a7a7c9b46b1fed1bb92955f1dad40bd65f47b7",
+    "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean": "f0220f7f2f3cb55a305289f99dc0772ebc62d230b5dc6d08f8df368580f4ecd3",
+    "README.md": "6fb763542067e47940fec8142cd7f58460e837241a1934a313461ef00f190b37",
+    "CREDITS.md": "0ad1fc66bd45402854dcbbd6490ca8f1e7bb1f9f60feecea04ca079986a22059",
+    "REVIEW.md": "26bcdb5777fea20d0bd23ccb182be0fff01f8b1edc2ed1c84b75b5d155c6f61d",
+    "reports/ProofRound20261115Preservation.json": "61684c8bc0d6f0038cb854e767841ad74fdd393db246839053f38c9017d46b4d"
+  }
+}

@@ -35,7 +35,7 @@ The normalization integrals use the substitution `φ = π/2 - am(x, k)` and the 
 integrals of `cos(aφ)` and `sin(aφ)` on `[0, π/2]`.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Complex DLMF.JacobiElliptic DLMF.Elliptic Filter Set
 open scoped Topology Real

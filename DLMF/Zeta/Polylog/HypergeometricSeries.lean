@@ -16,7 +16,7 @@ Andrews, Askey and Roy, *Special Functions*, §2.6, pp. 102–107
 hypergeometric power series on the complete complex unit disk.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.Zeta
 

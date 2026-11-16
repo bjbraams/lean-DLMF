@@ -34,7 +34,7 @@ DLMF §7.2.
 On the real line `erf` agrees with TauCeti's `TauCeti.Real.erf`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -46,40 +46,48 @@ namespace DLMF.Confluent
 /-- The error function, entire in `z`, through the confluent series of AAR §4.4:
 `erf z = (2z/√π) M(1/2, 3/2, -z²)`. On the real line it is TauCeti's `TauCeti.Real.erf`
 (`erf_ofReal`). -/
-@[dlmf 13.6.E7]
+@[expose,
+  dlmf 13.6.E7]
 def erf (z : ℂ) : ℂ :=
   (2 : ℂ) / (Real.sqrt π : ℂ) * z * kummerM (1 / 2) (3 / 2) (-(z ^ 2))
 
 /-- Complementary error function `erfc z = 1 - erf z`. -/
+@[expose]
 def erfc (z : ℂ) : ℂ := 1 - erf z
 
 /-- The Fresnel cosine integral `C(x) = ∫₀ˣ cos(π t²/2) dt` (DLMF 7.2.7). -/
-@[dlmf 7.2.E7]
+@[expose,
+  dlmf 7.2.E7]
 def Real.fresnelC (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, Real.cos (π * t ^ 2 / 2)
 
 /-- The Fresnel sine integral `S(x) = ∫₀ˣ sin(π t²/2) dt` (DLMF 7.2.8). -/
-@[dlmf 7.2.E8]
+@[expose,
+  dlmf 7.2.E8]
 def Real.fresnelS (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, Real.sin (π * t ^ 2 / 2)
 
 /-- Dawson's integral `F(x) = e^{-x²} ∫₀ˣ e^{t²} dt` (DLMF 7.2.5). -/
-@[dlmf 7.2.E5]
+@[expose,
+  dlmf 7.2.E5]
 def Real.dawsonF (x : ℝ) : ℝ := Real.exp (-x ^ 2) * ∫ t in (0 : ℝ)..x, Real.exp (t ^ 2)
 
 /-- The auxiliary Fresnel function `f(x) = (1/2 - S(x)) cos(πx²/2) - (1/2 - C(x)) sin(πx²/2)`
 (DLMF 7.2.10). -/
-@[dlmf 7.2.E10]
+@[expose,
+  dlmf 7.2.E10]
 def fresnelAuxiliaryF (x : ℝ) : ℝ :=
   (1 / 2 - Real.fresnelS x) * Real.cos (π * x ^ 2 / 2) - (1 / 2 - Real.fresnelC x)
       * Real.sin (π * x ^ 2 / 2)
 
 /-- The auxiliary Fresnel function `g(x) = (1/2 - C(x)) cos(πx²/2) + (1/2 - S(x)) sin(πx²/2)`
 (DLMF 7.2.11). -/
-@[dlmf 7.2.E11]
+@[expose,
+  dlmf 7.2.E11]
 def fresnelAuxiliaryG (x : ℝ) : ℝ :=
   (1 / 2 - Real.fresnelC x) * Real.cos (π * x ^ 2 / 2) + (1 / 2 - Real.fresnelS x)
       * Real.sin (π * x ^ 2 / 2)
 
 /-- The Fresnel variable `ζ = √π (1 - i) x / 2` of DLMF 7.5.7. -/
+@[expose]
 def fresnelZeta (x : ℝ) : ℂ := (Real.sqrt π : ℂ) * (1 - I) / 2 * x
 
 end DLMF.Confluent

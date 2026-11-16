@@ -35,7 +35,7 @@ All exchanges of finite sums and integrals use absolute integrability, obtained 
 bounds for the Gamma function.
 -/
 
-@[expose] public section
+public section
 open Complex MeasureTheory Filter
 open scoped Real Nat
 open DLMF.Hypergeometric
@@ -44,6 +44,7 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials.HahnMoments
 
 /-- The four-Gamma weight before imposing complex-conjugate parameter pairs. -/
+@[expose]
 def weight (a b c d : ℂ) (x : ℝ) : ℂ :=
   Gamma (a + I * x) * Gamma (b + I * x) * Gamma (c - I * x) * Gamma (d - I * x)
 
@@ -86,6 +87,7 @@ theorem integral_weight {a b c d : ℂ}
   linear_combination h
 
 /-- The mixed Pochhammer moment of a four-Gamma weight. -/
+@[expose]
 def fourGammaMoment (a b c d : ℂ) (k j : ℕ) : ℂ :=
   2 * Real.pi * (Gamma (a + c + k) * Gamma (a + d + j + k) * Gamma (b + c) *
     Gamma (b + d + j) / Gamma (a + b + c + d + j + k))
@@ -134,6 +136,7 @@ theorem fourGammaMoment_factor {a b c d : ℂ}
   ring
 
 /-- The unnormalized terminating continuous Hahn sum. -/
+@[expose]
 def hahnSum (a b c d : ℂ) (n : ℕ) (x : ℝ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1),
     (pochhammer (-(n : ℂ)) k * pochhammer (n + a + b + c + d - 1) k /

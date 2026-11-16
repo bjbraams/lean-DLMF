@@ -29,7 +29,7 @@ used for the expansions 28.6.21–28.6.26 (DLMF §28.6).
   `se_{2n+1}`, `se_{2n+2}` (recurrences 28.4.5–28.4.8).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real

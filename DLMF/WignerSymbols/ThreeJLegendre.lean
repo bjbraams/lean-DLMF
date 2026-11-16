@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.Basic
+public import DLMF.WignerSymbols.Basic.Definitions
 import DLMF.WignerSymbols.LegendreProducts
 public import DLMF.Legendre.Harmonics
 

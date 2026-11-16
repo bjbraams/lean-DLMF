@@ -38,7 +38,7 @@ DLMF §6.15, evaluated through Binet's formulas: the digamma kernel integral DLM
   formulas.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF
 
@@ -194,6 +194,7 @@ theorem ExpIntegralTransforms.integral_sinIntegralTail_sq : ∫ t in Ioi (0:ℝ)
   rw [ExpIntegralTransforms.integral_sinIntegralTail_sq_eq R]
 
 /-- The primitive of `cos t si(t) + sin t Ci(t)`, continuous at `0`. -/
+@[expose]
 noncomputable def ExpIntegralTransforms.cosSiSinCiPrimitive (t : ℝ) : ℝ :=
   Real.sin t * (Real.sinIntegral t - π / 2) - Real.cos t *
       (-Real.cosIntegralCin t + Real.eulerMascheroniConstant) +
@@ -366,6 +367,7 @@ theorem ExpIntegralTransforms.integral_cosIntegral_mul_sinIntegralTail :
   rw [ExpIntegralTransforms.integral_cosIntegral_mul_sinIntegralTail_eq hR]
 
 /-- Real `E₁` through `Ein`, defined for all real `t`. -/
+@[expose]
 noncomputable def ExpIntegralTransforms.realE1 (t : ℝ) : ℝ := Real.expIntegralEin t - Real.log t -
     Real.eulerMascheroniConstant
 
@@ -650,6 +652,7 @@ theorem ExpIntegralTransforms.digamma_two : Gamma.Real.digamma 2 = 1 -
   rw [this, Gamma.Real.digamma_one]; ring
 
 /-- The real auxiliary function `g(x) = ∫₀^∞ u e^{-xu}/(u²+1) du`. -/
+@[expose]
 noncomputable def ExpIntegralTransforms.realAuxG (x : ℝ) : ℝ := ∫ u in Ioi (0:ℝ), u *
     Real.exp (-x * u) / (u ^ 2 + 1)
 
@@ -779,6 +782,7 @@ theorem ExpIntegralTransforms.integral_fermi {c : ℝ} (hc : 0 < c) :
   ring
 
 /-- The real auxiliary function `f(x) = ∫₀^∞ e^{-xu}/(u²+1) du`. -/
+@[expose]
 noncomputable def ExpIntegralTransforms.realAuxF (x : ℝ) : ℝ := ∫ u in Ioi (0:ℝ),
     Real.exp (-x * u) / (u ^ 2 + 1)
 

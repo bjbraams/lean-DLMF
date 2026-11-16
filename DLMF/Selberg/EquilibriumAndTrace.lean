@@ -17,7 +17,7 @@ are products of squared root differences, without a leading-coefficient factor.
 The trace statements retain squarefreeness or irreducibility explicitly.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Finset
 open scoped Real
@@ -28,6 +28,7 @@ namespace DLMF.Selberg
 
 /-- The Jacobi electrostatic product on the unit cube. Andrews–Askey–Roy,
 *Special Functions*, Theorem 8.5.1, p. 415 (synopsis AAR-8.5.1–8.5.5). -/
+@[expose]
 def jacobiElectrostaticProduct {n : ℕ} (p q : ℝ) (x : Fin n → ℝ) : ℝ :=
   (∏ i, x i ^ p * (1 - x i) ^ q) *
     ∏ i, ∏ j, if i < j then |x i - x j| else 1

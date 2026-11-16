@@ -15,7 +15,7 @@ The polynomial `(s)_m` has a simple zero at `s = -n` whenever `n < m`. Factoring
 its unique vanishing linear factor evaluates the derivative without a gamma quotient.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Hypergeometric
 

@@ -35,7 +35,7 @@ identifies the two on the closed disk for `n ≥ 2`.
   `Li₂(±1)` and `Li₃(±1)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology Real

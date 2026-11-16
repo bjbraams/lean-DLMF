@@ -35,7 +35,7 @@ Fourier integrals, by Green's identity (`integral_lame_kernel`,
 `integral_lame_weighted_kernel`); the Parseval sums by termwise integration.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Filter Set
 

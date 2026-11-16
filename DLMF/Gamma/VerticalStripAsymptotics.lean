@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic
+public import DLMF.Gamma.Basic.Definitions
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 
 /-!
@@ -16,7 +16,7 @@ pp. 20–22 (synopsis AAR-1.4.1–1.4.5). Both signs of the imaginary part
 are included. Uniformity is with respect to the real part on any compact interval.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 

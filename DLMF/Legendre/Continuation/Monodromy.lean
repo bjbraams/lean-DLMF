@@ -37,7 +37,7 @@ around loops encircling the singular point `1` (DLMF 14.24.3).
 * `associatedP_one_continuation`: DLMF 14.24.3.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -99,6 +99,7 @@ theorem EllipseTransport.zeta_joukowski {w : ℂ} (hw1 : ‖w‖ < 1) (hw : w �
     linarith
 
 /-- The moving point `w(t) = ζ e^{-sπit}` of DLMF 14.24.2. -/
+@[expose]
 noncomputable def EllipseTransport.movingPoint (ζ : ℂ) (s : ℤ) (t : ℝ) : ℂ := ζ * exp (-(s:ℂ)*π*I*t)
 
 /-- The ellipse path is `J(w(t))`. -/
@@ -136,6 +137,7 @@ theorem EllipseTransport.hasDerivAt_movingPoint (ζ : ℂ) (s : ℤ) (t : ℝ) :
 
 /-- The explicit transport of `𝑸^μ_ν` along the ellipse path:
 `u(t) = √π (1-w²)^μ ζ^{ν+1} e^{-(ν+1)sπit} 𝐅(μ+1/2, ν+μ+1; ν+3/2; w²)`, `w = ζ e^{-sπit}`. -/
+@[expose]
 noncomputable def EllipseTransport.transport (ν μ ζ : ℂ) (s : ℤ) (t : ℝ) : ℂ :=
   Real.sqrt π * (1 - EllipseTransport.movingPoint ζ s t ^ 2)^μ *
       (ζ^(ν+1) * exp (-(ν+1)*((s:ℂ)*π*I*t))) *
@@ -213,6 +215,7 @@ theorem EllipseTransport.transport_local (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ s
   rw [e]; ring
 
 /-- The derivative of the ellipse path, `γ'(t) = -sπi (w - w⁻¹)/2`. -/
+@[expose]
 noncomputable def EllipseTransport.pathDeriv (ζ : ℂ) (s : ℤ) (t : ℝ) : ℂ :=
   -(s:ℂ)*π*I * (EllipseTransport.movingPoint ζ s t - (EllipseTransport.movingPoint ζ s t)⁻¹)/2
 
@@ -482,11 +485,13 @@ theorem olverQ_ellipse_continuation (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPl
     rw [hw1, hexp]; ring
 
 /-- Smooth joining parameter with zero derivatives at both endpoints. -/
+@[expose]
 def legendreSmoothStep (t : ℝ) : ℝ :=
   3*t^2-2*t^3
 
 /-- A joined path from z to 3/2, s circuits about one of radius 1/2, and back; minus one is not
 enclosed. -/
+@[expose]
 def legendreOneLoop (z : ℂ) (s : ℤ) (t : ℝ) : ℂ :=
   if t ≤ 1/3 then z+legendreSmoothStep (3*t)*(3/2-z) else if t ≤ 2/3 then
       1+1/2*exp (2*π*I*s*legendreSmoothStep (3*t-1)) else 3/2+legendreSmoothStep (3*t-2)*(z-3/2)
@@ -494,6 +499,7 @@ def legendreOneLoop (z : ℂ) (s : ℤ) (t : ℝ) : ℂ :=
 /-- The value obtained by continuing the solution `F` of the associated Legendre equation (with its
 derivative at `z`) along a loop from `z` that makes `s` circuits around the branch point `1` but not
 around `-1` (used for DLMF 14.24.3–4). -/
+@[expose]
 def legendreOneContinued (F : ℂ → ℂ) (ν μ z : ℂ) (s : ℤ) : ℂ :=
   legendreTransport ν μ (legendreOneLoop z s) (F z) (deriv F z)
 
@@ -549,6 +555,7 @@ theorem Transport.eventually_eq_of_exp {d : ℝ → ℂ} {s : Set ℝ} {t₀ : �
   rw [hn0] at hn; simp at hn; linear_combination hn
 
 /-- The regular factor `(w+1)^{-μ/2} 𝐅(ν+1, -ν; 1+μ; (1-w)/2)` of `P^{-μ}_ν`. -/
+@[expose]
 noncomputable def Transport.regularFactor (ν μ w : ℂ) : ℂ :=
   exp (-μ/2*log (w+1)) * regularizedGaussHypergeometric (ν+1) (-ν) (1+μ) ((1-w)/2)
 
@@ -650,10 +657,12 @@ theorem Transport.ferrersPCont_ode (ν μ : ℂ) {w : ℂ} (hw : w ∈ Metric.ba
   exact hE.eqOn_zero_of_preconnected_of_eventuallyEq_zero (convex_ball _ _).isPreconnected hI hev hw
 
 /-- The transported value `e^{μℓ(t)/2} K(γ(t))`, with `ℓ` a continuous logarithm of `γ - 1`. -/
+@[expose]
 noncomputable def Transport.transportedValue (ν μ : ℂ) (γ ℓ : ℝ → ℂ) (t : ℝ) : ℂ :=
   exp (μ/2*ℓ t) * Transport.regularFactor ν μ (γ t)
 
 /-- The transported derivative `e^{μℓ(t)/2} (μ K/(2(γ-1)) + K')(γ(t))`. -/
+@[expose]
 noncomputable def Transport.transportedDeriv (ν μ : ℂ) (γ ℓ : ℝ → ℂ) (t : ℝ) : ℂ :=
   exp (μ/2*ℓ t) * (μ/2*Transport.regularFactor ν μ (γ t)/(γ t - 1) +
       deriv (Transport.regularFactor ν μ) (γ t))
@@ -821,9 +830,11 @@ theorem Transport.hasDerivAt_smoothStep (c : ℝ) (t : ℝ) :
   exact h.ofReal_comp
 
 /-- The derivative `(6x-6x²)·3` of `t ↦ S(3t-c)`. -/
+@[expose]
 noncomputable def Transport.smoothStepDeriv (c t : ℝ) : ℂ := (((6*(3*t-c)-6*(3*t-c)^2)*3 : ℝ) : ℂ)
 
 /-- The derivative of `legendreOneLoop`. -/
+@[expose]
 noncomputable def Transport.loopDeriv (z : ℂ) (s : ℤ) (t : ℝ) : ℂ :=
   if t ≤ 1/3 then Transport.smoothStepDeriv 0 t*(3/2-z) else if t ≤ 2/3 then
     1/2*exp (2*π*I*s*legendreSmoothStep (3*t-1))*(2*π*I*s*Transport.smoothStepDeriv 1 t) else
@@ -885,6 +896,7 @@ theorem Transport.contDiff_loop (z : ℂ) (s : ℤ) : ContDiff ℝ 1 (legendreOn
   rw [this]; exact Transport.continuous_loopDeriv z s
 
 /-- A continuous logarithm of `γ - 1` along `legendreOneLoop`. -/
+@[expose]
 noncomputable def Transport.loopLog (z : ℂ) (s : ℤ) (t : ℝ) : ℂ :=
   if t ≤ 1/3 then log (z+legendreSmoothStep (3*t)*(3/2-z)-1) else if t ≤ 2/3 then
     log (1/2)+2*π*I*s*legendreSmoothStep (3*t-1) else

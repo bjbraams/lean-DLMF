@@ -31,7 +31,7 @@ The Wronskian `W{H^+_ℓ, F_ℓ}` reduces to `W{𝐌, U}` at `-2iρ`
   DLMF 33.10.2 and 33.10.1.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Real Topology Nat ComplexConjugate

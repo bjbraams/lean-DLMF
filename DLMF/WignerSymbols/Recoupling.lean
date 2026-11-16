@@ -16,7 +16,7 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
 with the canonical real Clebsch–Gordan phase convention.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Finset
 namespace DLMF.WignerSymbols
 

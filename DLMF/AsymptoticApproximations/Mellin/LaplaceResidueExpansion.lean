@@ -18,7 +18,7 @@ The inversion lines avoid poles; a line through a pole does not define an absolu
 convergent remainder integral.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology Real

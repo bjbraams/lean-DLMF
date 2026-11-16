@@ -25,7 +25,7 @@ classes modulo the lattice. Shifting representatives gives the usual divisor con
 All sigma identities are taken from the project's foundational lattice-product API.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex PeriodPair
 
@@ -37,6 +37,7 @@ variable {ι : Type*}
 
 /-- A finite product of sigma functions with shifted zeros, repeated according to
 multiplicity; it is entire in `z`. -/
+@[expose]
 def sigmaProduct (L : PeriodPair) (s : Finset ι) (a : ι → ℂ) (z : ℂ) : ℂ :=
   ∏ i ∈ s, weierstrassSigma L (z - a i)
 
@@ -46,6 +47,7 @@ theorem sigmaProduct_def (L : PeriodPair) (s : Finset ι) (a : ι → ℂ) (z : 
 
 /-- A quotient of sigma products with equally many zero and pole factors. At zeros of
 the denominator this uses Lean's totalized division; divisor statements use meromorphic orders. -/
+@[expose]
 def sigmaQuotient (L : PeriodPair) (s : Finset ι) (a b : ι → ℂ) (z : ℂ) : ℂ :=
   sigmaProduct L s a z / sigmaProduct L s b z
 

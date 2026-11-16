@@ -51,7 +51,7 @@ Bessel functions are Mathlib's `Complex.besselJ` and the project's `DLMF.Bessel.
 written out by DLMF 10.47.3, `y_ℓ(ρ) = (π/(2ρ))^{1/2} Y_{ℓ+1/2}(ρ)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Asymptotics
 open scoped Real Topology Nat

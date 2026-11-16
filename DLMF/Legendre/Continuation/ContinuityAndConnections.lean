@@ -32,7 +32,7 @@ parameter limit of the complete expression; non-integer orders follow from 14.24
 `P^{±μ}_ν` and the connection formula.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -356,7 +356,7 @@ theorem Transport.ellipse_associatedP_generic (ν μ : ℂ) (hc : cos (ν*π) �
 
 /-- The parameter limit retains odd half-integral degrees.
 
-Moved within this file (round 13) below DLMF 14.24.2–14.24.3: off the zeros of `cos νπ` the
+Off the zeros of `cos νπ`, the
 identity follows from 14.24.2 for `𝑸^μ_ν`, `𝑸^μ_{-ν-1}` and 14.9.12
 (`Transport.ellipse_associatedP_generic`); the limit uses the continuity of the transport in the
 degree (`Transport.tendsto`). -/

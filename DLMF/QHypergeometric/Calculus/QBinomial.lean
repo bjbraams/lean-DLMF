@@ -32,7 +32,7 @@ Mathlib's Dedekind eta S-transformation, including its principal square-root pha
   17.2.38–17.2.40.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set MeasureTheory Asymptotics
 open scoped Real Topology
 namespace DLMF.QHypergeometric
@@ -40,6 +40,7 @@ namespace DLMF.QHypergeometric
 open DLMF.QSeries
 
 /-- Integer-upper Gaussian coefficient, extending the existing natural-upper polynomial. -/
+@[expose]
 def qBinomialInt (q : ℂ) (n : ℤ) (m : ℕ) : ℂ :=
   qPochhammer (q^(n-(m:ℤ)+1)) q m/qPochhammer q q m
 
@@ -389,6 +390,7 @@ lemma jackson_finite_sum_split {q : ℂ} (hq0 : q≠0) (f : ℂ → ℂ) (n M : 
     rw [this,zpow_natCast]
 
 /-- The coefficient in the finite-difference form of the iterated q-derivative. -/
+@[expose]
 noncomputable def qFiniteDiffCoeff (q : ℂ) (n j : ℕ) : ℂ :=
   q^(-(n:ℤ)*j+((j+1).choose 2:ℤ))*(-1:ℂ)^j*qBinom q n j
 

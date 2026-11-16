@@ -29,7 +29,7 @@ it is injective by Rolle's theorem; `MeasureTheory.integral_image_eq_integral_ab
 turns the integral over its image into the length of the side.
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair MeasureTheory Set Filter Topology
 open scoped Real ComplexConjugate

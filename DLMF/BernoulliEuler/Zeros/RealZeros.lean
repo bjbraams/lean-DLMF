@@ -52,7 +52,7 @@ explicit polynomials).
 * NIST DLMF §24.12; Brillhart (1969), Dilcher (1988), Delange (1987).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Asymptotics Topology Polynomial
 
@@ -61,34 +61,40 @@ open scoped Nat Real
 namespace DLMF.BernoulliEuler
 
 /-- The real zeros in `[1/2, ∞)` of a real polynomial, increasing, with multiplicity. -/
+@[expose]
 def realZerosGE (p : ℝ[X]) : List ℝ :=
   (p.roots.filter (fun x => 1 / 2 ≤ x)).sort (· ≤ ·)
 
 /-- DLMF 24.12.1: the real zeros `x_1^{(n)} ≤ x_2^{(n)} ≤ ⋯` of `Bₙ(x)` in `[1/2, ∞)`,
 increasing and counted with multiplicity. -/
-@[dlmf 24.12.E1]
+@[expose,
+  dlmf 24.12.E1]
 def bernoulliRealZerosGE (n : ℕ) : List ℝ :=
   realZerosGE ((Polynomial.bernoulli n).map (algebraMap ℚ ℝ))
 
 /-- DLMF §24.12(i): `x_j^{(n)}`, the `j`-th real zero of `Bₙ` in `[1/2, ∞)` (`j ≥ 1`); the
 totalized value `0` is returned when there is no such zero. -/
-@[dlmf 24.12.E1]
+@[expose,
+  dlmf 24.12.E1]
 def bernoulliRealZero (n j : ℕ) : ℝ := (bernoulliRealZerosGE n).getD (j - 1) 0
 
 /-- DLMF §24.12(i): `R(n)`, the total number of real zeros of `Bₙ(x)` (with multiplicity). -/
-@[dlmf 24.12.i]
+@[expose,
+  dlmf 24.12.i]
 def bernoulliRealZeroCount (n : ℕ) : ℕ :=
   ((Polynomial.bernoulli n).map (algebraMap ℚ ℝ)).roots.card
 
 /-- DLMF 24.12.7: the real zeros `y_1^{(n)} ≤ y_2^{(n)} ≤ ⋯` of `Eₙ(x)` in `[1/2, ∞)`,
 increasing and counted with multiplicity. -/
-@[dlmf 24.12.E7]
+@[expose,
+  dlmf 24.12.E7]
 def eulerRealZerosGE (n : ℕ) : List ℝ :=
   realZerosGE ((Polynomial.euler n).map (algebraMap ℚ ℝ))
 
 /-- DLMF §24.12(ii): `y_j^{(n)}`, the `j`-th real zero of `Eₙ` in `[1/2, ∞)` (`j ≥ 1`); the
 totalized value `0` is returned when there is no such zero. -/
-@[dlmf 24.12.E7]
+@[expose,
+  dlmf 24.12.E7]
 def eulerRealZero (n j : ℕ) : ℝ := (eulerRealZerosGE n).getD (j - 1) 0
 
 /-! ### Basic properties of the zero lists -/
@@ -574,6 +580,7 @@ private lemma sum_fourier_five_terms_eq {N : ℕ} (hN : N ≠ 0) (θ : ℝ) :
   ring
 
 /-- The normalized `B₂ₖ` at `x = 3/4 + θ/(2π)`: `g(θ) = (-1)^{k+1} (2π)^{2k}/(2 (2k)!) B₂ₖ(x)`. -/
+@[expose]
 noncomputable def normalizedBernoulliShift (k : ℕ) (θ : ℝ) : ℝ :=
   (-1 : ℝ) ^ (k + 1) * (2 * π) ^ (2 * k) / 2 / (2 * k)! * bernoulliFun (2 * k) (3 / 4 + θ / (2 * π))
 

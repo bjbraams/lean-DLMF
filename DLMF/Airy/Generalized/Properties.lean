@@ -48,55 +48,67 @@ DLMF defines `W_m(±t)` only for even `m` (9.13.17), and `smirnovAiryU1_olver` a
 in `W_m(-t)` does not cancel.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 open scoped Real Topology
 namespace DLMF.Airy
 
 /-- The fractional Bessel order p=1/(n+2). -/
-@[dlmf 9.13.E3]
+@[expose,
+  dlmf 9.13.E3]
 def generalizedAiryOrder (n : ℕ) : ℝ := 1 / (n + 2 : ℝ)
 /-- The generalized Airy argument. -/
-@[dlmf 9.13.E3]
+@[expose,
+  dlmf 9.13.E3]
 def generalizedAiryZeta (n : ℕ) (z : ℂ) : ℂ := 2 / (n + 2 : ℂ) * z ^ (((n : ℂ) + 2) / 2)
 /-- The even-at-zero generalized fundamental function. -/
+@[expose]
 def generalizedAiryF (n : ℕ) (z : ℂ) : ℂ :=
   regularizedHGFun ∅ {1 - (generalizedAiryOrder n : ℂ)} (z ^ (n + 2) / (n + 2 : ℂ) ^ 2)
 /-- The odd-at-zero generalized fundamental function, including its factor z. -/
+@[expose]
 def generalizedAiryG (n : ℕ) (z : ℂ) : ℂ :=
   z * regularizedHGFun ∅ {1 + (generalizedAiryOrder n : ℂ)} (z ^ (n + 2) / (n + 2 : ℂ) ^ 2)
 /-- Swanson–Headley's entire generalized A_n. -/
+@[expose]
 def generalizedAiryA (n : ℕ) (z : ℂ) : ℂ :=
   let p : ℂ := generalizedAiryOrder n
   p ^ (1 - p) * generalizedAiryF n z - p ^ (p + 1) * generalizedAiryG n z
 /-- Swanson–Headley's entire generalized B_n. -/
+@[expose]
 def generalizedAiryB (n : ℕ) (z : ℂ) : ℂ :=
   let p : ℂ := generalizedAiryOrder n
   p ^ (-1 / 2 : ℂ) * (p ^ (1 - p) * generalizedAiryF n z + p ^ (p + 1) * generalizedAiryG n z)
 /-- The scaled independent variable t in Olver's normalization. -/
-@[dlmf 9.13.E14]
+@[expose,
+  dlmf 9.13.E14]
 def olverAiryVariable (m : ℕ) (z : ℂ) : ℂ := ((m : ℂ) / 2) ^ (-2 / (m : ℂ)) * z
 /-- Olver's U_m (even m) or V_m (odd m), with one entire formula. -/
+@[expose]
 def olverAiryU (m : ℕ) (t : ℂ) : ℂ :=
   (2 * π : ℂ) ^ (1 / 2 : ℂ) * ((m : ℂ) / 2) ^ (((m : ℂ) - 1) / m) / sin (π / m) *
     generalizedAiryA (m - 2) (((m : ℂ) / 2) ^ (2 / (m : ℂ)) * t)
 /-- The separately normalized second solution; for odd m its bar is not complex conjugation. -/
+@[expose]
 def olverAiryVBar (m : ℕ) (t : ℂ) : ℂ :=
   (π : ℂ) ^ (1 / 2 : ℂ) * ((m : ℂ) / 2) ^ (((m : ℂ) - 2) / (2 * m)) / sin (π / m) *
     generalizedAiryB (m - 2) (((m : ℂ) / 2) ^ (2 / (m : ℂ)) * t)
 /-- Smirnov's normalized first solution on the positive real axis. -/
-@[dlmf 9.13.E20]
+@[expose,
+  dlmf 9.13.E20]
 def smirnovAiryU1 (x α : ℝ) : ℂ :=
   ((α + 2 : ℝ) : ℂ) ^ (-1 / ((α : ℂ) + 2)) * Gamma (((α : ℂ) + 1) / (α + 2)) *
     (x : ℂ) ^ (1 / 2 : ℂ) * besselJ (-1 / ((α : ℂ) + 2))
       (2 / ((α : ℂ) + 2) * (x : ℂ) ^ (((α : ℂ) + 2) / 2))
 /-- Smirnov's normalized second solution on the positive real axis. -/
-@[dlmf 9.13.E21]
+@[expose,
+  dlmf 9.13.E21]
 def smirnovAiryU2 (x α : ℝ) : ℂ :=
   ((α + 2 : ℝ) : ℂ) ^ (1 / ((α : ℂ) + 2)) * Gamma (((α : ℂ) + 3) / (α + 2)) *
     (x : ℂ) ^ (1 / 2 : ℂ) * besselJ (1 / ((α : ℂ) + 2))
       (2 / ((α : ℂ) + 2) * (x : ℂ) ^ (((α : ℂ) + 2) / 2))
 /-- The normalized oscillatory W_m, specified by its two entire initial-data solutions. -/
+@[expose]
 def olverAiryW (m : ℕ) (t : ℂ) : ℂ :=
   let p : ℂ := (m : ℂ)⁻¹
   let z := ((m : ℂ) / 2) ^ (2 * p) * t
@@ -134,6 +146,7 @@ theorem hasDerivAt_reg0F1_pow (n : ℕ) (s : ℂ) {c c' : ℂ} (hc : c + 1 = c')
   field_simp
 
 /-- A solution pair of `w'' = s z^n w`. -/
+@[expose]
 def IsGenAirySol (n : ℕ) (s : ℂ) (w w' : ℂ → ℂ) : Prop :=
   ∀ z, HasDerivAt w (w' z) z ∧ HasDerivAt w' (s * z ^ n * w z) z
 
@@ -218,11 +231,13 @@ theorem IsGenAirySol.congr {n : ℕ} {s : ℂ} {f f' g g' : ℂ → ℂ} (hf : I
   rw [← funext h1, ← funext h2]; exact hf
 
 /-- The derivative of `F_n`. -/
+@[expose]
 def generalizedAiryFDeriv (n : ℕ) (z : ℂ) : ℂ :=
   z ^ (n + 1) / ((n : ℂ) + 2) *
     regularizedHGFun ∅ {2 - (generalizedAiryOrder n : ℂ)} (z ^ (n + 2) / ((n : ℂ) + 2) ^ 2)
 
 /-- The derivative of `G_n`. -/
+@[expose]
 def generalizedAiryGDeriv (n : ℕ) (z : ℂ) : ℂ :=
   regularizedHGFun ∅ {1 + (generalizedAiryOrder n : ℂ)} (z ^ (n + 2) / ((n : ℂ) + 2) ^ 2) +
     z ^ (n + 2) / ((n : ℂ) + 2) *
@@ -241,11 +256,13 @@ theorem isGenAirySol_generalizedAiryG (n : ℕ) :
     (fun z => by simp [generalizedAiryGDeriv])
 
 /-- The derivative of `A_n`. -/
+@[expose]
 def generalizedAiryADeriv (n : ℕ) (z : ℂ) : ℂ :=
   (generalizedAiryOrder n : ℂ) ^ (1 - (generalizedAiryOrder n : ℂ)) * generalizedAiryFDeriv n z -
     (generalizedAiryOrder n : ℂ) ^ ((generalizedAiryOrder n : ℂ) + 1) * generalizedAiryGDeriv n z
 
 /-- The derivative of `B_n`. -/
+@[expose]
 def generalizedAiryBDeriv (n : ℕ) (z : ℂ) : ℂ :=
   (generalizedAiryOrder n : ℂ) ^ (-1 / 2 : ℂ) *
     ((generalizedAiryOrder n : ℂ) ^ (1 - (generalizedAiryOrder n : ℂ)) * generalizedAiryFDeriv n z +
@@ -1021,6 +1038,7 @@ theorem olverAiry_rotated_solution {m : ℕ} (hm : 3 ≤ m) (j : ℤ) (z : ℂ) 
   rw [h'.deriv_deriv, Nat.add_sub_cancel]
 
 /-- The Smirnov argument `w(t) = -t^m/m²` as a complex number. -/
+@[expose]
 def smirnovArg (m t : ℝ) : ℂ := ((-(t ^ m / m ^ 2) : ℝ) : ℂ)
 
 /-- Derivative of `₀F̃₁(;c; -t^m/m²)` on `t > 0`. -/
@@ -1277,9 +1295,9 @@ theorem smirnovAiryVariable_ofReal (m : ℕ) (hm : 0 < m) (t : ℝ) :
   push_cast
   ring
 
-/-- smirnovAiryU1 olver (DLMF 9.13.23). DLMF defines `W_m(±t)` for even `m` (9.13.17);
-the evenness hypothesis was added on 2026-10-20, since for odd `m` the term of order
-`t^m` in `W_m(-t)` does not cancel. -/
+/-- Olver's relation for the first generalized Smirnov–Airy function (DLMF 9.13.23).
+DLMF defines `W_m(±t)` for even `m` in 9.13.17. Evenness is essential: for odd `m`,
+the term of order `t^m` in `W_m(-t)` does not cancel. -/
 @[dlmf 9.13.E23]
 theorem smirnovAiryU1_olver {m : ℕ} (hm : 3 ≤ m) (hme : Even m) {t : ℝ} (ht : 0 < t) :
     smirnovAiryU1 (((m : ℝ) / 2) ^ (2 / (m : ℝ)) * t) (m - 2 : ℝ) =
@@ -1303,9 +1321,9 @@ theorem smirnovAiryU1_olver {m : ℕ} (hm : 3 ≤ m) (hme : Even m) {t : ℝ} (h
   field_simp
   exact (mul_div_cancel_right₀ _ (by rwa [one_div])).symm
 
-/-- smirnovAiryU2 olver (DLMF 9.13.24). DLMF defines `W_m(±t)` for even `m` (9.13.17);
-the evenness hypothesis was added on 2026-10-20, since for odd `m` the term of order
-`t^m` in `W_m(-t)` does not cancel. -/
+/-- Olver's relation for the second generalized Smirnov–Airy function (DLMF 9.13.24).
+DLMF defines `W_m(±t)` for even `m` in 9.13.17. Evenness is essential: for odd `m`,
+the term of order `t^m` in `W_m(-t)` does not cancel. -/
 @[dlmf 9.13.E24]
 theorem smirnovAiryU2_olver {m : ℕ} (hm : 3 ≤ m) (hme : Even m) {t : ℝ} (ht : 0 < t) :
     smirnovAiryU2 (((m : ℝ) / 2) ^ (2 / (m : ℝ)) * t) (m - 2 : ℝ) =
@@ -1338,7 +1356,8 @@ theorem smirnovAiryU2_olver {m : ℕ} (hm : 3 ≤ m) (hme : Even m) {t : ℝ} (h
   exact (mul_div_cancel_right₀ _ (by rwa [one_div])).symm
 
 /-- Smirnov/Olver variable conversion, DLMF 9.13.22. -/
-@[dlmf 9.13.E22]
+@[expose,
+  dlmf 9.13.E22]
 def smirnovAiryVariable (m : ℕ) (t : ℝ) : ℝ := ((m : ℝ) / 2) ^ (2 / (m : ℝ)) * t
 
 /-- The generalized equation's global initial-data solution space. -/

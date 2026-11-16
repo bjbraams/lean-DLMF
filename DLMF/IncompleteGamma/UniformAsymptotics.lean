@@ -68,7 +68,7 @@ formula cancels the quotient by `sin(πa)`, so integral `a` is included. Uniform
 DLMF 8.12.18 is for bounded transition variable `χ` and closed right-half-plane sectors.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Topology Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat ENNReal
 open DLMF.Core
@@ -78,19 +78,23 @@ namespace DLMF.Confluent
 open DLMF.Statistical
 
 /-- Scaled Gamma Γ*, as in DLMF 5.11.3; the retired 8.18.13 points there. -/
+@[expose]
 def gammaScaled (z : ℂ) : ℂ :=
   Gamma z/((2*π : ℂ)^(1/2 : ℂ)*exp ((z-1/2)*log z-z))
 
 /-- The Stirling coefficients g_k from the actual scaled Gamma expansion. -/
+@[expose]
 def gammaStirlingCoeff (k : ℕ) : ℂ :=
   asymptoticCoeff (fun t : ℝ => gammaScaled t) k
 
 /-- Nonvanishing analytic factor used to choose the continuous square root. -/
+@[expose]
 def gammaEtaFactor (w : ℂ) : ℂ :=
   if w=0 then 1 else 2*(exp w-1-w)/w^2
 
 /-- η on the logarithmic λ-plane, normalized by η~log λ~λ-1 at λ=1. -/
-@[dlmf 8.12.E1]
+@[expose,
+  dlmf 8.12.E1]
 def gammaUniformEtaOnLog (w : ℂ) : ℂ :=
   w*exp (primitive (fun t => deriv gammaEtaFactor t/gammaEtaFactor t) w/2)
 
@@ -193,6 +197,7 @@ theorem IncompleteGammaUniform.gammaEtaFactor_differentiable : Differentiable �
   · exact hd w hw
 
 /-- The strip `|Im w| < 2π`. -/
+@[expose]
 def IncompleteGammaUniform.strip : Set ℂ := {w : ℂ | |w.im| < 2*π}
 
 /-- The indicated domain is open: `IsOpen IncompleteGammaUniform.strip`. -/
@@ -352,11 +357,13 @@ theorem gammaUniformEta_equation {w : ℂ} (hw : |w.im| < 2*π) :
   IncompleteGammaUniform.gammaUniformEta_sq hw
 
 /-- The exact S remainder, with w the logarithm of λ. -/
-@[dlmf 8.12.E4]
+@[expose,
+  dlmf 8.12.E4]
 def gammaUniformS (a w : ℂ) : ℂ :=
   regularizedIncompleteGammaQOnLog a (log a+w)-erfc (gammaUniformEtaOnLog w*(a/2)^(1/2 : ℂ))/2
 
 /-- The exact T remainder with the removable integer-parameter quotient cancelled. -/
+@[expose]
 def gammaUniformT (a w : ℂ) : ℂ :=
   I*(-exp (π*I*a)*Gamma (a+1)/(2*π*I)*upperIncompleteGammaOnLog (-a) (log a+w+π*I)-erfc
       (I*gammaUniformEtaOnLog w*(a/2)^(1/2 : ℂ))/2)
@@ -494,7 +501,8 @@ theorem gammaUniform_tricomiIncompleteGamma_identity {a : ℂ} (ha : a ∈ slitP
         (gammaUniformEtaOnLog w*(a/2)^(1/2 : ℂ)))*I_sq
 
 /-- Uniform coefficients, with removable singularities filled by limits at w=0. -/
-@[dlmf 8.12.E9, dlmf 8.12.E10]
+@[expose,
+  dlmf 8.12.E9, dlmf 8.12.E10]
 def gammaUniformC : ℕ → ℂ → ℂ
   | 0, w => if w=0 then -1/3 else 1/(exp w-1)-1/gammaUniformEtaOnLog w
   | k+1, w => if w=0 then limUnder (𝓝[≠] (0 : ℂ))
@@ -704,6 +712,7 @@ theorem IncompleteGammaUniform.gammaUniformEta_exists_local_inverse :
   · simpa only [gammaUniformEta_normalization.2] using hs.eventually_right_inverse hd
 
 /-- Uniform large-a filter with independently bounded log arguments of a and λ. -/
+@[expose]
 def gammaUniformFilter (α β : ℝ) : Filter (ℂ × ℂ) :=
   comap (fun p : ℂ × ℂ => Real.exp p.1.re) atTop ⊓ 𝓟 {p : ℂ × ℂ | |p.1.im| ≤ α ∧ |p.2.im| ≤ β}
 
@@ -734,15 +743,18 @@ theorem gammaUniformT_uniform_expansion {δ ε : ℝ} (hδ : 0 < δ) (hδ1 : δ 
   sorry
 
 /-- The normalized analytic inverse of η on its Maclaurin disk. -/
+@[expose]
 def gammaUniformInverseLog  : ℂ → ℂ :=
   Classical.epsilon (fun f : ℂ → ℂ => f 0=0 ∧ deriv f 0=1 ∧ ∀ η : ℂ, ‖η‖ < 2*Real.sqrt π →
       DifferentiableAt ℂ f η ∧ |(f η).im| < 2*π ∧ gammaUniformEtaOnLog (f η)=η)
 
 /-- Inverse λ-series coefficients α_n. -/
+@[expose]
 def gammaUniformAlpha (n : ℕ) : ℂ :=
   iteratedDeriv n (fun η => exp (gammaUniformInverseLog η)) 0/(n.factorial : ℂ)
 
 /-- Maclaurin coefficients d_{k,n}. -/
+@[expose]
 def gammaUniformD (k n : ℕ) : ℂ :=
   iteratedDeriv n (fun η => gammaUniformC k (gammaUniformInverseLog η)) 0/(n.factorial : ℂ)
 
@@ -1239,21 +1251,25 @@ theorem regularizedIncompleteGammaQ_negative_diagonal_asymptotic {δ : ℝ} (hδ
   sorry
 
 /-- The parabolic transition function d(χ). -/
-@[dlmf 8.12.E19]
+@[expose,
+  dlmf 8.12.E19]
 def gammaParisD (χ : ℂ) : ℂ :=
   Real.sqrt (π/2)*exp (χ^2/2)*erfc (χ/Real.sqrt 2)
 
 /-- Transition coefficients extracted in the positive square-root variable. -/
+@[expose]
 def gammaParisRawCoeff (upper : Bool) (χ : ℂ) (k : ℕ) : ℂ :=
   asymptoticCoeff (fun t : ℝ => let z : ℂ := t^2; let a := z-χ*t;
       Gamma a*z^(1/2-a)*exp
       z*(if upper then regularizedIncompleteGammaQ a z else regularizedGamma a z)) k
 
 /-- The coefficients A_k(χ) fixed by the two complementary transitions. -/
+@[expose]
 def gammaParisA (k : ℕ) (χ : ℂ) : ℂ :=
   (gammaParisRawCoeff true χ k+gammaParisRawCoeff false χ k)/(gammaParisD χ+gammaParisD (-χ))
 
 /-- The coefficients B_k(χ). -/
+@[expose]
 def gammaParisB (k : ℕ) (χ : ℂ) : ℂ :=
   gammaParisD χ*gammaParisA k χ-gammaParisRawCoeff true χ k
 
@@ -1284,7 +1300,8 @@ theorem gammaParis_uniform_expansion (upper : Bool) {δ B : ℝ} (hδ : 0 < δ) 
   sorry
 
 /-- The inverse Q, including x=∞ at q=0. -/
-@[dlmf 8.12.E21]
+@[expose,
+  dlmf 8.12.E21]
 def gammaQInverse (a q : ℝ) : ℝ≥0∞ :=
   if q=0 then ∞ else if q=1 then 0 else
       ENNReal.ofReal (Classical.epsilon

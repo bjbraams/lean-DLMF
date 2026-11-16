@@ -7,8 +7,7 @@ module
 
 public import DLMFMathlib.Analysis.Calculus.SeparationCoordinates
 public import DLMF.Legendre.Basic
-public import DLMF.Bessel.Basic
-
+public import DLMF.Bessel.Basic.Definitions
 /-!
 # Product modes in cylindrical and spheroidal coordinates
 
@@ -17,7 +16,7 @@ The equations are stated with their exact separation constants. The
 orthogonal-coordinate Laplacian is linked to Cartesian space by the chart theorem.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex EuclideanSpace Set
 namespace DLMF.WaveEquation
 

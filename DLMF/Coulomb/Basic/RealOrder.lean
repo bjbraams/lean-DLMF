@@ -16,7 +16,7 @@ function reuses the canonical complex-order unnormalized wave; all powers at pos
 radius have their positive-real normalization.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real
@@ -25,26 +25,31 @@ namespace DLMF.Coulomb.Real
 
 /-- The positive Coulomb normalization for `ℓ≥0`, `η∈ℝ`.
 Temme (7.19), synopsis TEM-07-06. -/
+@[expose]
 def coulombNormalization (ℓ η : ℝ) : ℝ :=
   (2 : ℝ) ^ ℓ * _root_.Real.exp (-π * η / 2) *
     ‖Gamma (ℓ + 1 + I * η)‖ / _root_.Real.Gamma (2 * ℓ + 2)
 
 /-- The principal phase shift for real angular momentum.
 Temme (7.19), synopsis TEM-07-06. -/
+@[expose]
 def coulombSigma (ℓ η : ℝ) : ℝ := arg (Gamma (ℓ + 1 + I * η))
 
 /-- The real Coulomb phase, with the natural logarithm of the positive radius.
 Temme (7.19), synopsis TEM-07-06. -/
+@[expose]
 def coulombTheta (ℓ η ρ : ℝ) : ℝ :=
   ρ - η * _root_.Real.log (2 * ρ) - ℓ * π / 2 + coulombSigma ℓ η
 
 /-- The regular normalized real Coulomb wave for `ℓ≥0`, `ρ>0`.
 Temme (7.19), synopsis TEM-07-06. -/
+@[expose]
 def coulombF (ℓ η ρ : ℝ) : ℝ :=
   (coulombNormalization ℓ η * DLMF.Coulomb.coulombWaveComplex ℓ η ρ).re
 
 /-- The incoming solution `iB U(ℓ+1-iη,2ℓ+2,2iρ)` on the positive radius ray.
 Temme (7.19), synopsis TEM-07-06. Principal Tricomi U is used at `2iρ`. -/
+@[expose]
 def coulombIncoming (ℓ η ρ : ℝ) : ℂ :=
   I * exp (π * η / 2 + I * ℓ * π - I * coulombSigma ℓ η - I * ρ) *
     (2 * (ρ : ℂ)) ^ ((ℓ : ℂ) + 1) *
@@ -52,6 +57,7 @@ def coulombIncoming (ℓ η ρ : ℝ) : ℂ :=
 
 /-- The irregular normalized real Coulomb wave for real angular momentum and positive radius.
 Temme (7.19), synopsis TEM-07-06. -/
+@[expose]
 def coulombG (ℓ η ρ : ℝ) : ℝ := (coulombIncoming ℓ η ρ).re
 
 /-- The defining positive-real normalization. -/

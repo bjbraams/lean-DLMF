@@ -28,7 +28,7 @@ Analytic infrastructure for DLMF §19.16, stated for the explicit integrands `s(
   antiderivative `(t (x + y) + xy)/s(t)`, valid also for `x = 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology

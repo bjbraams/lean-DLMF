@@ -29,7 +29,7 @@ representation of the remainder and a shift argument in the parameter `a`.
 * `Gamma_add_nat_eq_pochhammer_mul_Gamma`: `Γ(α + k) = (α)ₖ Γ(α)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory
 
@@ -56,9 +56,11 @@ section RatioThree
 open Set
 
 /-- The binomial coefficient `β(β-1)⋯(β-k+1)/k!`, written with a Pochhammer symbol. -/
+@[expose]
 def recipFacBinom (β : ℂ) (k : ℕ) : ℂ := (-1) ^ k * pochhammer (-β) k / k.factorial
 
 /-- The remainder of the binomial series of `(1+s)^β` after `n` terms. -/
+@[expose]
 def recipFacRem (β : ℂ) (n : ℕ) (s : ℝ) : ℂ :=
   (1 + (s : ℂ)) ^ β - ∑ k ∈ Finset.range n, recipFacBinom β k * (s : ℂ) ^ k
 
@@ -300,11 +302,13 @@ theorem norm_integral_recipFacRem_le {α β B : ℂ} {n : ℕ} {K M : ℝ}
       rw [e1, div_eq_mul_inv, ← e2]; ring
 
 /-- The partial sum of the reciprocal-factorial expansion 5.11.19. -/
+@[expose]
 def ratioThreeSum (a b c : ℂ) (n : ℕ) (t : ℝ) : ℂ :=
   ∑ k ∈ Finset.range n, (-1 : ℂ) ^ k * pochhammer (c - a) k * pochhammer (c - b) k / k.factorial *
     Complex.Gamma (a + b - c + t - k)
 
 /-- The boundary coefficient in the shift identity `ratioThreeSum_shift`. -/
+@[expose]
 def ratioThreeShiftCoeff (a b c : ℂ) : ℕ → ℂ
   | 0 => 0
   | j + 1 => (-1 : ℂ) ^ j * pochhammer (c - a + 1) j * pochhammer (c - b) (j + 1) / j.factorial

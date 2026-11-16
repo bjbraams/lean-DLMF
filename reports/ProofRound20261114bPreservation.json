@@ -1,0 +1,171 @@
+{
+  "baseline": "working tree after ProofRound20261114.json",
+  "baseline_commit": "2da387eeb95c8bb7ff1712ef8112e3eee0df07a0",
+  "checked_public_declarations": 28056,
+  "baseline_direct_admissions": 2370,
+  "remaining_direct_admissions": 2349,
+  "resolved_declarations": [
+    {
+      "name": "DLMF.Heun.heunLocalCoeff_terminates_iff",
+      "module": "DLMF/Heun/PolynomialCriterion.lean",
+      "line": 29,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Heun.heunLocalCoeff_two_eq_zero_iff_accessory_quadratic",
+      "module": "DLMF/Heun/PolynomialCriterion.lean",
+      "line": 102,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.ExponentialEulerRemainder.value_eq_sum_firstTerm_add_error",
+      "module": "DLMF/ExpIntegrals/EulerRemainders.lean",
+      "line": 106,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.ExponentialEulerRemainder.firstTerm_eq_finite_factorial_sum",
+      "module": "DLMF/ExpIntegrals/EulerRemainders.lean",
+      "line": 142,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.ExponentialEulerRemainder.firstError_sign_and_abs_le",
+      "module": "DLMF/ExpIntegrals/EulerRemainders.lean",
+      "line": 166,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.ExponentialEulerRemainder.firstError_eq_sum_secondTerm_add_error",
+      "module": "DLMF/ExpIntegrals/EulerRemainders.lean",
+      "line": 208,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.ExponentialEulerRemainder.secondError_sign_and_abs_le",
+      "module": "DLMF/ExpIntegrals/EulerRemainders.lean",
+      "line": 249,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.Real.squareWaveFourierSum_le_first_peak",
+      "module": "DLMF/ExpIntegrals/GibbsLimit.lean",
+      "line": 54,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.Real.erfc_asymptotic_remainder_strict",
+      "module": "DLMF/ErrorFunctions/AsymptoticStrictBounds.lean",
+      "line": 35,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.Real.tendsto_erfc_asymptotic_term_norm",
+      "module": "DLMF/ErrorFunctions/AsymptoticStrictBounds.lean",
+      "line": 96,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.Real.norm_deriv_cornuCurve",
+      "module": "DLMF/ErrorFunctions/CornuCurve.lean",
+      "line": 82,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.Real.integral_norm_deriv_cornuCurve",
+      "module": "DLMF/ErrorFunctions/CornuCurve.lean",
+      "line": 91,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Confluent.Real.curvature_cornuCurve",
+      "module": "DLMF/ErrorFunctions/CornuCurve.lean",
+      "line": 102,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.gaussWeight_eq_integral_sq",
+      "module": "DLMF/OrthogonalPolynomials/QuadratureAndKernels.lean",
+      "line": 65,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.gaussWeight_inv_eq_kernel",
+      "module": "DLMF/OrthogonalPolynomials/QuadratureAndKernels.lean",
+      "line": 125,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.eval_secondKindPolynomial",
+      "module": "DLMF/OrthogonalPolynomials/QuadratureAndKernels.lean",
+      "line": 214,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.gaussWeight_eq_derivative_quotient",
+      "module": "DLMF/OrthogonalPolynomials/QuadratureError.lean",
+      "line": 27,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.integral_eq_sum_gaussWeight",
+      "module": "DLMF/OrthogonalPolynomials/QuadratureError.lean",
+      "line": 67,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.three_term_recurrence_explicit",
+      "module": "DLMF/OrthogonalPolynomials/GeneralRecurrenceCoefficients.lean",
+      "line": 26,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Finset.sum_finsum_eq_zero_of_telescoping_certificate",
+      "module": "DLMFMathlib/Algebra/BigOperators/CreativeTelescoping.lean",
+      "line": 34,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Finset.sum_eq_zero_of_tendsto_telescoping_certificate",
+      "module": "DLMFMathlib/Algebra/BigOperators/CreativeTelescoping.lean",
+      "line": 58,
+      "dlmf_tags": []
+    }
+  ],
+  "new_public_declarations": [
+    {
+      "name": "DLMF.OrthogonalPolynomials.integral_eq_sum_gaussWeight_of_natDegree_lt",
+      "module": "DLMF/OrthogonalPolynomials/QuadratureAndKernels.lean",
+      "line": 42,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Confluent.erfc_remainder_pos",
+      "module": "DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean",
+      "line": 816,
+      "kind": "theorem"
+    },
+    {
+      "name": "Polynomial.integrableOn_eval_mul_exp_neg_mul_Ioi",
+      "module": "DLMFMathlib/Analysis/Integral/PolynomialExponential.lean",
+      "line": 30,
+      "kind": "theorem"
+    }
+  ],
+  "changed_lean_files": [
+    "DLMF/Heun/PolynomialCriterion.lean",
+    "DLMF/ExpIntegrals/EulerRemainders.lean",
+    "DLMF/ExpIntegrals/GibbsLimit.lean",
+    "DLMF/ErrorFunctions/AsymptoticStrictBounds.lean",
+    "DLMF/ErrorFunctions/CornuCurve.lean",
+    "DLMF/OrthogonalPolynomials/QuadratureAndKernels.lean",
+    "DLMF/OrthogonalPolynomials/QuadratureError.lean",
+    "DLMF/OrthogonalPolynomials/GeneralRecurrenceCoefficients.lean",
+    "DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean",
+    "DLMFMathlib/Algebra/BigOperators/CreativeTelescoping.lean",
+    "DLMFMathlib/Analysis/Integral/PolynomialExponential.lean"
+  ],
+  "source_digest_sha256": "da3570123c9b408888d7171e5dacccfd6c16f279a579ead8a5a27dc672f4a97f",
+  "issues": {},
+  "status": "passed"
+}

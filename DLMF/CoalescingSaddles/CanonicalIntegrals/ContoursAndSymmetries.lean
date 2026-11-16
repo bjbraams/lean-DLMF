@@ -27,7 +27,7 @@ The integrability of the contour integrands, the other special values and the sy
 (DLMF 36.2.12–36.2.27) are in `DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Filter
 

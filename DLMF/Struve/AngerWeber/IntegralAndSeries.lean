@@ -41,7 +41,7 @@ The definitions of `angerJ`, `weberE` and their basic calculus (DLMF 11.10.1–1
 The series `S₁`, `S₂` use reciprocal Gamma factors, so they are entire in `ν`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -88,11 +88,13 @@ theorem sin_pi_mul_ne_zero_of_not_int {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) :
   _root_.sin_pi_mul_ne_zero (Complex.mem_integerComplement_of_forall hν)
 
 /-- Associated Anger–Weber function at nonintegral order. -/
+@[expose]
 def angerARegular (ν z : ℂ) : ℂ :=
   (angerJ ν z-besselJ ν z)/sin (π*ν)
 
 /-- Continuation in order supplies removable values at integral orders. -/
-@[dlmf 11.10.E4]
+@[expose,
+  dlmf 11.10.E4]
 def angerA (ν z : ℂ) : ℂ :=
   limUnder (𝓝[≠] ν) (fun n => angerARegular n z)
 
@@ -269,7 +271,8 @@ theorem hasSum_regularized1F2_one (a b z : ℂ) :
   ring
 
 /-- The even entire Anger series with reciprocal-Gamma factors `Γ(k+ν/2+1)⁻¹ Γ(k-ν/2+1)⁻¹`. -/
-@[dlmf 11.10.E10]
+@[expose,
+  dlmf 11.10.E10]
 def angerS1 (ν z : ℂ) : ℂ :=
   ∑' k : ℕ, (-1)^k*(z/2)^(2*k)/(Gamma (k+ν/2+1)*Gamma (k-ν/2+1))
 
@@ -283,7 +286,8 @@ theorem hasSum_angerS1 (ν z : ℂ) :
   exact h.summable.hasSum
 
 /-- The odd entire Anger series with reciprocal-Gamma factors `Γ(k+ν/2+3/2)⁻¹ Γ(k-ν/2+3/2)⁻¹`. -/
-@[dlmf 11.10.E11]
+@[expose,
+  dlmf 11.10.E11]
 def angerS2 (ν z : ℂ) : ℂ :=
   ∑' k : ℕ, (-1)^k*(z/2)^(2*k+1)/(Gamma (k+ν/2+3/2)*Gamma (k-ν/2+3/2))
 
@@ -361,6 +365,7 @@ theorem sinPow_moment_one (ν : ℂ) {g g1 : ℝ → ℂ} (hg : ∀ θ, HasDeriv
   simp [Φ]
 
 /-- The closed form of the sine-power moments, without the trigonometric factor. -/
+@[expose]
 noncomputable def sinPowR (ν : ℂ) (n : ℕ) : ℂ :=
   π * n ! / 2^n * ((Gamma (1+((n:ℂ)+ν)/2))⁻¹ * (Gamma (1+((n:ℂ)-ν)/2))⁻¹)
 

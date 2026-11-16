@@ -17,7 +17,7 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), Chapter 8
 explicitly, including polynomial prefactors and powers of `1-t`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex MeasureTheory Finset
 open scoped Nat
 namespace DLMF.Hypergeometric.BetaTransform
@@ -25,6 +25,7 @@ namespace DLMF.Hypergeometric.BetaTransform
 /-- The normalized beta transform, Rao–Lakshminarayanan (8.11)–(8.13),
 synopsis RL-8.06. Its analytic domain is `0 < Re d < Re e` and the weighted
 integrand must be integrable; the formula itself uses the totalized integral. -/
+@[expose]
 def value (d e : ℂ) (f : ℝ → ℂ) : ℂ :=
   Gamma e / (Gamma d * Gamma (e - d)) *
     ∫ t : ℝ in (0 : ℝ)..1, (t : ℂ) ^ (d - 1) * (1 - t : ℂ) ^ (e - d - 1) * f t

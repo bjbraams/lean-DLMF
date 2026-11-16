@@ -46,7 +46,7 @@ Jacobi and Gegenbauer statements retain regularity hypotheses because the projec
 hypergeometric definitions do not implement continuation in singular parameters.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -1099,7 +1099,8 @@ theorem laguerrePolynomialL_zero_upper_bound {α : ℝ} (hα : -1 < α) {n : ℕ
 
 /-- Discriminant expressed through a complete root list. The identities below
 assume positive degree; this avoids conventions for the discriminant of a constant. -/
-@[dlmf 18.2.E20]
+@[expose,
+  dlmf 18.2.E20]
 def rootDiscriminant {n : ℕ} (leading : ℝ) (x : Fin n → ℝ) : ℝ :=
   leading ^ (2 * (n : ℤ) - 2) * ∏ i : Fin n, ∏ j : Fin n,
     if i < j then (x i - x j) ^ 2 else 1

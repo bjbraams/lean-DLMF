@@ -16,7 +16,7 @@ to one for the elementary power at zero. Compatible continuation preserves
 these germ identities; disconnected simultaneous convergence regions are avoided.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter
 open scoped Topology
 namespace DLMF.Hypergeometric

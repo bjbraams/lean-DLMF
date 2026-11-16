@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Combinatorics.Enumerative.Partition.Basic
+
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Combinatorics.Enumerative.Composition
 public import Mathlib.Data.Int.ModEq
@@ -46,9 +48,16 @@ The partition function `p(n)` is `DLMF.Partitions.partitionFunction`. The genera
 and further identities are in `DLMF.Combinatorics.RestrictedPartitions`,
 `DLMF.Combinatorics.PartitionIdentities.RestrictedProducts` and
 `DLMF.Combinatorics.Compositions`.
+
+
+## Upstream results
+
+The proof of `DLMF.Combinatorics.card_parts_le` uses `Nat.Partition.card_parts_le` from
+`TauCeti.Combinatorics.Enumerative.Partition.Basic`.
+
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -57,21 +66,22 @@ open Finset
 namespace DLMF.Combinatorics
 
 /-- `p_k(n)`: the number of partitions of `n` into at most `k` parts (DLMF §26.9(i), §27.14(i)). -/
-@[dlmf 26.9.i, dlmf 27.14.i]
+@[expose,
+  dlmf 26.9.i, dlmf 27.14.i]
 def partitionCountAtMostParts (k n : ℕ) : ℕ :=
   #{p : n.Partition | p.parts.card ≤ k}
 
 /-- `p_k(≤ m, n)`: the number of partitions of `n` into at most `k` parts, each at most `m`
 (DLMF §26.9(i)). -/
-@[dlmf 26.9.i]
+@[expose,
+  dlmf 26.9.i]
 def partitionCountBoxed (k m n : ℕ) : ℕ :=
   #{p : n.Partition | p.parts.card ≤ k ∧ ∀ i ∈ p.parts, i ≤ m}
 
 /-- A partition of `n` has at most `n` parts. -/
 theorem card_parts_le {n : ℕ} (p : n.Partition) : p.parts.card ≤ n := by
-  have h : p.parts.card • 1 ≤ p.parts.sum :=
-    Multiset.card_nsmul_le_sum fun x hx => p.parts_pos hx
-  simpa [p.parts_sum] using h
+  apply_rules [Nat.Partition.card_parts_le]
+
 
 /-- (26.9.2): `p_0(n) = 0` for `n > 0`. -/
 @[dlmf 26.9.E2]
@@ -114,25 +124,30 @@ theorem partitionCountAtMostParts_one (n : ℕ) : partitionCountAtMostParts 1 n 
       simp [Nat.Partition.indiscrete, Nat.Partition.ofSums, Multiset.filter_singleton, hn.ne']
 
 /-- `p(𝒟, n)`: partitions of `n` into distinct parts (DLMF §26.10(i)). -/
-@[dlmf 26.10.i]
+@[expose,
+  dlmf 26.10.i]
 def partitionCountDistinct (n : ℕ) : ℕ := #(Nat.Partition.distincts n)
 
 /-- `p(𝒪, n)`: partitions of `n` into odd parts (DLMF §26.10(i)). -/
-@[dlmf 26.10.i]
+@[expose,
+  dlmf 26.10.i]
 def partitionCountOdd (n : ℕ) : ℕ := #(Nat.Partition.odds n)
 
 /-- `p_m(𝒟, n)`: partitions of `n` into at most `m` distinct parts (DLMF §26.10(i)). -/
-@[dlmf 26.10.i]
+@[expose,
+  dlmf 26.10.i]
 def partitionCountAtMostDistinct (m n : ℕ) : ℕ :=
   #{p ∈ Nat.Partition.distincts n | p.parts.card ≤ m}
 
 /-- `p_m(≤ k, 𝒟, n)`: partitions of `n` into at most `m` distinct parts, each at most `k`
 (DLMF (26.10.3)). -/
-@[dlmf 26.10.E3]
+@[expose,
+  dlmf 26.10.E3]
 def partitionCountAtMostDistinctBoxed (m k n : ℕ) : ℕ :=
   #{p ∈ Nat.Partition.distincts n | p.parts.card ≤ m ∧ ∀ i ∈ p.parts, i ≤ k}
 
 /-- Any two parts of `p` (two different occurrences) differ by at least `k`. -/
+@[expose]
 def PartsDifferAtLeast {n : ℕ} (k : ℕ) (p : n.Partition) : Prop :=
   ∀ a ∈ p.parts, ∀ b ∈ p.parts.erase a, a + k ≤ b ∨ b + k ≤ a
 
@@ -141,10 +156,12 @@ instance {n : ℕ} (k : ℕ) (p : n.Partition) : Decidable (PartsDifferAtLeast k
   unfold PartsDifferAtLeast; infer_instance
 
 /-- `p(𝒟k, n)`: partitions of `n` into parts with difference at least `k` (DLMF §26.10(i)). -/
-@[dlmf 26.10.i]
+@[expose,
+  dlmf 26.10.i]
 def partitionCountDiff (k n : ℕ) : ℕ := #{p : n.Partition | PartsDifferAtLeast k p}
 
 /-- Schur's condition: parts differ by at least 3, and multiples of 3 by at least 6. -/
+@[expose]
 def SchurCondition {n : ℕ} (p : n.Partition) : Prop :=
   PartsDifferAtLeast 3 p ∧
     ∀ a ∈ p.parts, ∀ b ∈ p.parts.erase a, 3 ∣ a → 3 ∣ b → a + 6 ≤ b ∨ b + 6 ≤ a
@@ -155,16 +172,19 @@ instance {n : ℕ} (p : n.Partition) : Decidable (SchurCondition p) := by
 
 /-- `p(𝒟'3, n)`: partitions of `n` into parts with difference at least 3, except that
 multiples of 3 must differ by at least 6 (DLMF §26.10(i)). -/
-@[dlmf 26.10.i]
+@[expose,
+  dlmf 26.10.i]
 def partitionCountSchur (n : ℕ) : ℕ := #{p : n.Partition | SchurCondition p}
 
 /-- `p(∈ S, n)`: partitions of `n` into parts taken from `S` (DLMF §26.10(i)). -/
-@[dlmf 26.10.i]
+@[expose,
+  dlmf 26.10.i]
 def partitionCountIn (S : Set ℕ) [DecidablePred (· ∈ S)] (n : ℕ) : ℕ :=
   #(Nat.Partition.restricted n (· ∈ S))
 
 /-- `A_{j,k} = {n ≥ 1 | n ≡ ±j (mod k)}` (DLMF §26.10(i)). -/
-@[dlmf 26.10.i]
+@[expose,
+  dlmf 26.10.i]
 def residueSetPM (j k : ℕ) : Set ℕ :=
   {n | 1 ≤ n ∧ ((n : ℤ) ≡ j [ZMOD k] ∨ (n : ℤ) ≡ -j [ZMOD k])}
 
@@ -173,7 +193,8 @@ instance (j k : ℕ) : DecidablePred (· ∈ residueSetPM j k) := fun n => by
   unfold residueSetPM; simp only [Set.mem_ofPred_eq]; infer_instance
 
 /-- `T = {2, 3, 4, …}` (DLMF §26.10(i)). -/
-@[dlmf 26.10.i]
+@[expose,
+  dlmf 26.10.i]
 def setGeTwo : Set ℕ := {n | 2 ≤ n}
 
 /-- Membership in the set of natural parts at least two is decidable. -/
@@ -181,7 +202,8 @@ instance : DecidablePred (· ∈ setGeTwo) := fun n => by
   unfold setGeTwo; simp only [Set.mem_ofPred_eq]; infer_instance
 
 /-- `p(𝒟2, ∈ T, n)`: difference at least 2 and no part 1. -/
-@[dlmf 26.10.i]
+@[expose,
+  dlmf 26.10.i]
 def partitionCountDiffTwoNoOne (n : ℕ) : ℕ :=
   #{p : n.Partition | PartsDifferAtLeast 2 p ∧ ∀ i ∈ p.parts, i ∈ setGeTwo}
 
@@ -206,16 +228,19 @@ theorem partitionCount_zero (k : ℕ) (S : Set ℕ) [DecidablePred (· ∈ S)] :
     exact combBasic_card_filter_partition_zero _ fun p hp => by rw [hp]; simp
 
 /-- `c(n)`: the number of compositions of `n` (DLMF §26.11). -/
-@[dlmf 26.11]
+@[expose,
+  dlmf 26.11]
 def compositionCount (n : ℕ) : ℕ := Fintype.card (Composition n)
 
 /-- `c_m(n)`: the number of compositions of `n` into exactly `m` parts (DLMF §26.11). -/
-@[dlmf 26.11]
+@[expose,
+  dlmf 26.11]
 def compositionCountLength (m n : ℕ) : ℕ := #{c : Composition n | c.length = m}
 
 /-- `c(∈ T, n)`: the number of compositions of `n` with no part `1`, `T = {2, 3, …}`
 (DLMF §26.11). -/
-@[dlmf 26.11]
+@[expose,
+  dlmf 26.11]
 def compositionCountNoOne (n : ℕ) : ℕ := #{c : Composition n | ∀ i ∈ c.blocks, 2 ≤ i}
 
 /-- (26.11.1): `c(0) = c(∈ T, 0) = 1`. -/

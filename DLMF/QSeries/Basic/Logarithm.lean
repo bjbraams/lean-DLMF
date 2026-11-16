@@ -15,12 +15,13 @@ Duverney, *An Introduction to Hypergeometric Functions*, Chapter 10, equation (1
 defines the unscaled q-logarithm by its convergent partial-fraction series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.QSeries
 
 /-- Duverney's q-logarithm `L_q(z)=∑ q^k z/(1-q^k z)`, defined when `|q|<1`
 and `z≠q⁻ᴺ`, and totalized by `tsum` elsewhere. Duverney (10.30), DU-10.08. -/
+@[expose]
 def qLogarithm (q z : ℂ) : ℂ := ∑' k : ℕ, q ^ k * z / (1 - q ^ k * z)
 
 /-- Defining series for the unscaled q-logarithm. Duverney (10.30), DU-10.08. -/

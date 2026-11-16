@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic
+public import DLMF.Gamma.Basic.Definitions
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -19,13 +19,14 @@ special function of positive real argument. Its Laplace transform includes the
 boundary parameter a=0; the pole at p=1 supplies the separate exponential term.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set Filter Asymptotics
 open scoped Topology
 namespace DLMF.Gamma.Volterra
 
 /-- The Volterra function `V(a,t)` in Olver, Chapter 8, §11, pp. 316–320.
 The intended domain is `a≥0,t>0`; the reciprocal Gamma is totalized at zero. -/
+@[expose]
 def value (a t : ℝ) : ℝ := ∫ v in Ici a, t ^ (v - 1) / Real.Gamma v
 
 /-- The defining integral of the Volterra function. -/

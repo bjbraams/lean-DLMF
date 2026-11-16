@@ -31,7 +31,7 @@ The auxiliary functions `f`, `g` of DLMF 7.2.10–7.2.11 and their asymptotic ex
 need the complementary error function off the real axis, are not yet formalized.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics Set
 open scoped Real Topology Nat

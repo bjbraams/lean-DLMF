@@ -19,7 +19,7 @@ series results of the area, and the numerical approximations of §11.15(ii) are 
 * `struveH_nat_ofReal_im`: Struve functions of natural order are real on the real axis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Struve
@@ -48,6 +48,6 @@ bound is inferred from qualitative computational recommendations. Tables in
 11.14 are bibliographies of external tables, not numeric tables reproduced in DLMF.
 The approximations in 11.15(ii), a polynomial approximation of 𝐇₀, 𝐇₁ on [0, 3] with
 error 12·10⁻⁹ and a rational approximation of 𝐊₀, 𝐊₁ on [3, ∞) with error 25·10⁻⁹, are
-numerical accuracy claims and are excluded: numerical (removed 2026-10-21). -/
+numerical accuracy claims and are excluded: numerical. -/
 
 end DLMF.Struve

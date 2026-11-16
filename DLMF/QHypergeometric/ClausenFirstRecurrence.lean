@@ -15,7 +15,7 @@ normalization appearing on the left of DLMF 17.9.18. The proof combines the uppe
 parameters before dividing, retaining their terminating zeros.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries
@@ -23,6 +23,7 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.ClausenRecurrence
 
 /-- The certificate multiplier for the three-term recurrence of the first kernel. -/
+@[expose]
 def firstCertificateFactor (β q N t : ℂ) : ℂ :=
   (N * q ^ 2 * (N * β * q - 1) * (N * β ^ 2 * q - 1) / (N * q ^ 2 - 1)) *
     (1 - β ^ 2 * t ^ 2 / q) * (1 + β * t / q) * (1 - t) /
@@ -64,10 +65,12 @@ lemma first_certificate_algebra (S β q N t : ℂ)
   ring
 
 /-- The finite first sum of the q-Clausen identity. -/
+@[expose]
 def firstSum (S β q : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (n + 1), firstKernel S β q (q ^ n) k
 
 /-- The finite certificate at natural powers of the base. -/
+@[expose]
 def firstCertificate (S β q : ℂ) (n k : ℕ) : ℂ :=
   firstCertificateFactor β q (q ^ n) (q ^ k) * firstKernel S β q (q ^ (n + 2)) k
 

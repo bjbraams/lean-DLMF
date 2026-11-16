@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic
+public import DLMF.Gamma.Basic.Definitions
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -16,7 +16,7 @@ These strengthen the existing pointwise Euler and Weierstrass product limits wit
 the locally uniform convergence asserted by the book.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 

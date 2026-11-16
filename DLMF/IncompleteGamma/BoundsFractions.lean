@@ -47,7 +47,7 @@ a limit. At `x = 0` the scaled form of DLMF 8.10.10 uses its limiting value `0`.
 form of 8.10.11 excludes the automatic equality at `x = 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -137,7 +137,8 @@ theorem upperIncompleteGamma_bound_ge_one {a x : ℝ} (ha : 1 ≤ a) (hx : 0 < x
     _ ≤ _ := by gcongr
 
 /-- The first-order real incomplete-Gamma remainder ratio. -/
-@[dlmf 8.10.E3]
+@[expose,
+  dlmf 8.10.E3]
 def Real.upperGammaTheta (a x : ℝ) : ℝ :=
   if a=1 then 1 else (x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re-1)*x/(a-1)
 
@@ -258,6 +259,7 @@ theorem Real.upperGammaTheta_bounds {a x : ℝ} (ha : a ≤ 2) (hx : 0 < x) :
         ← Real.rpow_add hx, ← Real.exp_add]; ring_nf; simp
 
 /-- Finite Legendre convergents giving A_n and B_n. -/
+@[expose]
 def Real.upperGammaPade (upper : Bool) (n : ℕ) (a x : ℝ) : ℝ :=
   (continuedFractionTail
       (fun k => if k=0 then x else if Odd k then ((k+1)/2 : ℕ)-a else ((k/2 : ℕ) : ℝ))
@@ -518,12 +520,14 @@ theorem incompleteGamma_positive_exponential_limit {x : ℝ} :
   rw [← ofReal_neg, ← ofReal_exp, ofReal_re]
 
 /-- Constant c_a. -/
-@[dlmf 8.10.E9]
+@[expose,
+  dlmf 8.10.E9]
 def Real.upperGammaCa (a : ℝ) : ℝ :=
   Real.Gamma (1+a)^(1/(a-1))
 
 /-- Constant d_a. -/
-@[dlmf 8.10.E9]
+@[expose,
+  dlmf 8.10.E9]
 def Real.upperGammaDa (a : ℝ) : ℝ :=
   Real.Gamma (1+a)^(-1/a)
 
@@ -597,12 +601,14 @@ theorem upperIncompleteGamma_power_bounds_zero_limit {a : ℝ} (ha : 0 < a) (ha1
   rw [hu, ofReal_re]
 
 /-- Lower bounding constant α_a, with its continuous value at a=1. -/
-@[dlmf 8.10.E12]
+@[expose,
+  dlmf 8.10.E12]
 def Real.gammaPAlpha (a : ℝ) : ℝ :=
   if a < 1 then 1 else Real.upperGammaDa a
 
 /-- Upper bounding constant β_a. -/
-@[dlmf 8.10.E12]
+@[expose,
+  dlmf 8.10.E12]
 def Real.gammaPBeta (a : ℝ) : ℝ :=
   if a < 1 then Real.upperGammaDa a else 1
 

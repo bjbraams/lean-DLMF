@@ -17,7 +17,7 @@ acts faithfully on six exponent labels, preserving their three unordered pairs.
 The induced point permutation and within-pair swaps give the stated group of order 48.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Equiv
 
@@ -26,6 +26,7 @@ namespace DLMF.Hypergeometric.TransformationGroups
 /-- Identify the two exponents at each of three singular points with the opposite-face
 pairs `(0,5)`, `(1,4)`, `(2,3)` of the canonical cube group.
 Rao–Lakshminarayanan (3.14)–(3.18), synopsis RL-3.04. -/
+@[expose]
 def riemannFaceLabelEquiv : Fin 3 × Fin 2 ≃ Fin 6 where
   toFun p := ⟨if p.2 = 0 then p.1.val else 5 - p.1.val, by split_ifs <;> omega⟩
   invFun k := if h : k.val < 3 then (⟨k.val, h⟩, 0)
@@ -35,11 +36,13 @@ def riemannFaceLabelEquiv : Fin 3 × Fin 2 ≃ Fin 6 where
 
 /-- The actual permutation of Riemann exponent labels induced by a cube symmetry.
 Rao–Lakshminarayanan (3.14)–(3.18), synopsis RL-3.04. -/
+@[expose]
 def riemannLabelAction (g : cubeSymmetries) : Perm (Fin 3 × Fin 2) :=
   Equiv.permCongr riemannFaceLabelEquiv.symm g.val
 
 /-- The induced singular-point permutation, read from either exponent of the pair.
 Rao–Lakshminarayanan (3.14)–(3.18), synopsis RL-3.04. -/
+@[expose]
 def riemannPointAction (g : cubeSymmetries) (i : Fin 3) : Fin 3 :=
   (riemannLabelAction g (i, 0)).1
 

@@ -52,7 +52,7 @@ free of the primes `≤ √x`, which are the primes in `(√x, x]`. The correcte
 `primePi_legendre`; checked numerically for `x = 1, 2, 3, 10, 30, 57.5, 100, 200`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Asymptotics ArithmeticFunction
 open scoped Real

@@ -76,7 +76,7 @@ The Mellin convolution theorem uses `hasMellin_integral_mul_div` from the projec
 logarithmic-coordinate adapter to Mathlib's convolution API.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology Asymptotics
 open scoped FourierTransform ENNReal Nat
@@ -383,6 +383,7 @@ theorem hilbertTransform_hilbertTransform {f : ℝ → ℂ} (hf : ContDiff ℝ 1
 
 /-- The Pichorides constant `A_p` of DLMF 1.14.45: `tan(π/(2p))` for `1 < p ≤ 2`,
 `cot(π/(2p))` for `p ≥ 2` (the two agree at `p = 2`). -/
+@[expose]
 def pichoridesConstant (p : ℝ) : ℝ :=
   if p ≤ 2 then Real.tan (Real.pi / (2 * p)) else Real.cot (Real.pi / (2 * p))
 

@@ -15,7 +15,7 @@ The apparent factor `(a/2+1)_k/(a/2)_k` is canceled against `(a)_k`
 before evaluation. Conditional minus-one sums use ordered partial sums.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Complex
 
@@ -26,6 +26,7 @@ namespace VeryWellPoised
 /-- The canceled very-well-poised coefficient, including its removable value at `a = 0`.
 Andrews–Askey–Roy, *Special Functions*, §3.4, pp. 143–144
 (synopsis AAR-3.4.1–3.5.5). Upper parameters other than `a,a/2+1` form `b`. -/
+@[expose]
 def coefficient (a : ℂ) (b : Multiset ℂ) (k : ℕ) : ℂ :=
   if k = 0 then 1 else
     (a + 2 * k) * pochhammer (a + 1) (k - 1) * pochhammerProduct b k /

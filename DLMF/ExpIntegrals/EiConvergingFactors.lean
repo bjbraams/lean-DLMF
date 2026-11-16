@@ -20,23 +20,26 @@ is reused. Its simple pole is subtracted before forming the even Gaussian moment
 and the complete normalization is expanded by a formal exponential.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Polynomial MeasureTheory Set
 open scoped Topology
 open DLMF.Core
 namespace DLMF.Confluent.EiConvergingFactor
 
 /-- The omitted positive Ei term. Olver, Chapter 14, §4, pp. 527–530. -/
+@[expose]
 def omittedTerm (n : ℕ) (x : ℝ) : ℝ := n.factorial / x ^ (n + 1)
 
 /-- The exact Ei remainder divided by its first omitted term, for x>0.
 Olver, Chapter 14, §4, pp. 527–530. -/
+@[expose]
 def value (n : ℕ) (x : ℝ) : ℝ :=
   (Real.exp (-x) * Real.expIntegralEi x - ∑ s ∈ Finset.range n, omittedTerm s x) /
     omittedTerm n x
 
 /-- The regularized amplitude of the signed Gaussian saddle coordinate.
 Olver, Chapter 14, §4. The value at zero removes the -1/s pole. -/
+@[expose]
 def regularizedAmplitude (ζ s : ℝ) : ℝ :=
   if s = 0 then ζ - 1 / 3 else
     Real.exp (-ζ * (DLMF.Gamma.Real.gammaSaddleInverse s - 1)) *
@@ -45,6 +48,7 @@ def regularizedAmplitude (ζ s : ℝ) : ℝ :=
 
 /-- Coefficients of the logarithm of the Gaussian/Stirling prefactor.
 Olver, Chapter 14, §4. The zero constant is required for formal substitution. -/
+@[expose]
 def normalizationLogCoefficient (ζ : ℝ) (j : ℕ) : ℝ :=
   if j = 0 then 0 else
     (-1 : ℝ) ^ j * ζ ^ (j + 1) / (j + 1) +
@@ -52,12 +56,14 @@ def normalizationLogCoefficient (ζ : ℝ) (j : ℕ) : ℝ :=
 
 /-- The reciprocal-Stirling normalization coefficients, by formal exponential.
 Olver, Chapter 14, §4, pp. 527–530. -/
+@[expose]
 def normalizationCoefficient (ζ : ℝ) (j : ℕ) : ℝ :=
   PowerSeries.coeff j ((PowerSeries.exp ℝ).subst
     (PowerSeries.mk (normalizationLogCoefficient ζ)))
 
 /-- The complete effective coefficient algorithm: pole-subtracted even saddle
 moments convolved with the reciprocal-Stirling prefactor. Olver, Chapter 14, §4. -/
+@[expose]
 def coefficient (j : ℕ) (ζ : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (j + 1), normalizationCoefficient ζ (j - k) *
     iteratedDeriv (2 * k) (regularizedAmplitude ζ) 0 / ((2 : ℝ) ^ k * k.factorial)

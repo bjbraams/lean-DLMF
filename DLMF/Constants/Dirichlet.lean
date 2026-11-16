@@ -36,7 +36,7 @@ Mathlib's Leibniz series for `π`. The relations for `η` and `λ` come from spl
 and even terms.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Finset
 open scoped Topology
@@ -75,9 +75,11 @@ theorem tendsto_sum_alternating_harmonic :
   exact tendsto_nhds_unique (abel'.congr' heq) hlog ▸ h
 
 /-- Dirichlet's eta function `η(s) = ∑_{n≥1} (-1)^{n-1} n^{-s}` (Duverney (2.69)). -/
+@[expose]
 def dirichletEta (s : ℂ) : ℂ := ∑' n : ℕ, (-1 : ℂ) ^ n / (n + 1 : ℂ) ^ s
 
 /-- Dirichlet's lambda function `λ(s) = ∑_{n≥0} (2n+1)^{-s}` (Duverney (2.74)). -/
+@[expose]
 def dirichletLambda (s : ℂ) : ℂ := ∑' n : ℕ, 1 / (2 * n + 1 : ℂ) ^ s
 
 /-- `∑ 1/(n+1)^s` converges for `Re s > 1`. -/

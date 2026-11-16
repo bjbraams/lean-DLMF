@@ -46,7 +46,7 @@ the higher coefficients. The asymptotic expansion follows from a rotated Laplace
 Watson's lemma.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat Interval
 open DLMF.Core
@@ -54,6 +54,7 @@ open DLMF.Core
 namespace DLMF.Confluent
 
 /-- Jeffreys probability function Hh_n with its Gaussian-tail normalization. -/
+@[expose]
 def gaussianProbabilityHh (n : ℕ) (z : ℂ) : ℂ :=
   ∫ t : ℝ in Ioi 0, (t : ℂ)^n/(n.factorial : ℂ)*exp (-(z+t)^2/2)
 

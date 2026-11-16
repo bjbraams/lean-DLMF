@@ -39,7 +39,7 @@ denominator polynomials are nonzero. The equation is asserted on the full regula
 constructed quotient. The converse and uniqueness parts of Theorem 15.3.1 are not included.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Polynomial Set Filter
 open scoped Topology
@@ -47,9 +47,11 @@ open scoped Topology
 namespace DLMF.Painleve
 
 /-- A polynomial quotient, with poles excluded in its solution theorems. -/
+@[expose]
 def rationalFn (p q : ℂ[X]) (x : ℂ) : ℂ := p.eval x / q.eval x
 
 /-- The regular set of a polynomial quotient. -/
+@[expose]
 def polynomialDomain (q : ℂ[X]) : Set ℂ := {x | q.eval x ≠ 0}
 
 /-- A polynomial quotient is regular on an open set. -/
@@ -72,6 +74,7 @@ theorem hasDerivAt_rationalFn (p q : ℂ[X]) {x : ℂ} (hx : q.eval x ≠ 0) :
   (p.hasDerivAt x).div (q.hasDerivAt x) hx
 
 /-- The polynomial numerator of the upward-shift denominator after clearing `q²`. -/
+@[expose]
 def rationalStepDenom (p q : ℂ[X]) : ℂ[X] :=
   X * q ^ 2 + C 2 * p ^ 2 - C 2 * p.derivative * q + C 2 * p * q.derivative
 
@@ -122,6 +125,7 @@ theorem backlundUp_rationalFn (p q : ℂ[X]) (c : ℂ) {x : ℂ}
 
 /-- The canonical rational Painlevé II polynomial pair constructed from the zero solution
 by successive upward Bäcklund transformations. Common factors are retained. -/
+@[expose]
 def rationalPIIPair : ℕ → ℂ[X] × ℂ[X]
   | 0 => (0, 1)
   | n + 1 =>

@@ -16,7 +16,7 @@ allowed. At such parameters the finite ordinary polynomial differs from the
 Gamma-product totalization of the principal continued function.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- A terminating ordinary polynomial solves the theta equation whenever every

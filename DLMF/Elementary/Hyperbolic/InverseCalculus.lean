@@ -33,7 +33,7 @@ The analyticity, branch points, reality on the real axis and oddness of the prin
 are in `DLMF.Elementary.Basic.InverseHyperbolic`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 
@@ -42,12 +42,14 @@ open scoped Real Topology
 namespace DLMF.Elementary
 
 /-- A path integral with the square root continued from its value 1 at the origin. -/
+@[expose]
 def IsArcsinhPathValue (z w : ℂ) : Prop := ∃ γ r : ℝ → ℂ,
   ContDiffOn ℝ 1 γ (Icc 0 1) ∧ γ 0=0 ∧ γ 1=z ∧ ContinuousOn r (Icc 0 1) ∧ r 0=1 ∧
   (∀ s ∈ Icc (0:ℝ) 1, γ s≠I ∧ γ s≠ -I ∧ r s^2=1+γ s^2) ∧
   IntervalIntegrable (fun s => deriv γ s/r s) volume 0 1 ∧
   (∫ s : ℝ in 0..1, deriv γ s/r s)=w
 /-- A path integral with the square root selected on an initial positive-real segment. -/
+@[expose]
 def IsArccoshPathValue (z w : ℂ) : Prop := ∃ γ r : ℝ → ℂ,
   ContDiffOn ℝ 1 γ (Icc 0 1) ∧ γ 0=1 ∧ γ 1=z ∧ ContinuousOn r (Icc 0 1) ∧ r 0=0 ∧
   (∀ s ∈ Ioc (0:ℝ) 1, γ s≠1 ∧ γ s≠ -1 ∧ r s^2=γ s^2-1) ∧
@@ -56,6 +58,7 @@ def IsArccoshPathValue (z w : ℂ) : Prop := ∃ γ r : ℝ → ℂ,
   IntervalIntegrable (fun s => deriv γ s/r s) volume 0 1 ∧
   (∫ s : ℝ in 0..1, deriv γ s/r s)=w
 /-- The inverse-tanh path integral, avoiding the two logarithmic branch points. -/
+@[expose]
 def IsArctanhPathValue (z w : ℂ) : Prop := ∃ γ : ℝ → ℂ,
   ContDiffOn ℝ 1 γ (Icc 0 1) ∧ γ 0=0 ∧ γ 1=z ∧
   (∀ s ∈ Icc (0:ℝ) 1, γ s≠1 ∧ γ s≠ -1) ∧
@@ -139,6 +142,7 @@ private def arccoshPath (w : ℂ) (s : ℝ) : ℂ :=
   (1 - (Real.smoothTransition (8 * s - 1) : ℂ)) * s +
     (Real.smoothTransition (8 * s - 1) : ℂ) * (s * w + ((s * (1 - s) : ℝ) : ℂ) * arccoshBulge w)
 
+/-- The arccosh continuation path is smooth in its real parameter. -/
 private lemma contDiff_arccoshPath (w : ℂ) : ContDiff ℝ 1 (arccoshPath w) := by
   have hτ : ContDiff ℝ 1 (fun s : ℝ => (Real.smoothTransition (8 * s - 1) : ℂ)) :=
     ofRealCLM.contDiff.comp (Real.smoothTransition.contDiff.comp
@@ -150,9 +154,11 @@ private lemma contDiff_arccoshPath (w : ℂ) : ContDiff ℝ 1 (arccoshPath w) :=
   exact ((contDiff_const.sub hτ).mul hs).add
     (hτ.mul ((hs.mul contDiff_const).add (hp.mul contDiff_const)))
 
+/-- The arccosh path on the part preceding the joining point. -/
 private lemma arccoshPath_of_le {w : ℂ} {s : ℝ} (hs : s ≤ 1 / 8) : arccoshPath w s = s := by
   simp [arccoshPath, Real.smoothTransition.zero_of_nonpos (by linarith : 8 * s - 1 ≤ 0)]
 
+/-- The arccosh path on the part following the joining point. -/
 private lemma arccoshPath_of_ge {w : ℂ} {s : ℝ} (hs : 1 / 4 ≤ s) :
     arccoshPath w s = s * w + ((s * (1 - s) : ℝ) : ℂ) * arccoshBulge w := by
   simp [arccoshPath, Real.smoothTransition.one_of_one_le (by linarith : 1 ≤ 8 * s - 1)]

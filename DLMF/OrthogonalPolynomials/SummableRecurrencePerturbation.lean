@@ -18,7 +18,7 @@ measure has a continuous positive interior density and only pure point mass
 outside that interval. Endpoint masses are retained explicitly.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Polynomial
 open scoped Topology NNReal ENNReal

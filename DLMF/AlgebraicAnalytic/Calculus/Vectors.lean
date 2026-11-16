@@ -50,7 +50,7 @@ differentiability at the point, second-order ones `C²` at the point (which give
 of mixed partial derivatives, `partialDeriv_comm`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology Matrix

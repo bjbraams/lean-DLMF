@@ -21,7 +21,7 @@ Exact evaluations obtained through contiguous identities and branch calculations
 See `DLMF.Hypergeometric.Elementary` for the conventions.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 
@@ -484,6 +484,7 @@ theorem value_sixth_root_contiguous
   ring_nf
 
 /-- The paired terms of the alternating series `∑ (-1)^k a/(a+k)`. -/
+@[expose]
 def altPair (a : ℂ) (j : ℕ) : ℂ := a / (a + 2 * j) - a / (a + 2 * j + 1)
 
 /-- The paired term `a/(a + 2j) - a/(a + 2j + 1)` equals `a/((a + 2j)(a + 2j + 1))`. -/

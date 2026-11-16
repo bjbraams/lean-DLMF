@@ -51,7 +51,7 @@ Two formulas are DLMF errata:
   `O((2η)^{-1/6} μ^{-4})`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Asymptotics
 open scoped Real Topology Nat

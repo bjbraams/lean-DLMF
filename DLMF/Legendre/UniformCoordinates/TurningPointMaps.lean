@@ -47,7 +47,7 @@ the defining relations and uniqueness. Helper names live in the namespaces `Orde
 `DegreeCoordinate`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -59,26 +59,30 @@ open DLMF.Bessel DLMF.Confluent
 
 /-- DLMF 14.15.5: the ratio `α = (ν+1/2)/μ` used in the large-order uniform expansions
 14.15.4–14.15.10. -/
-@[dlmf 14.15.E5]
+@[expose,
+  dlmf 14.15.E5]
 def legendreOrderAlpha (ν μ : ℝ) : ℝ :=
   (ν+1/2)/μ
 
 /-- DLMF 14.15.6: the auxiliary variable `p = x/(α²x² + 1 − α²)^{1/2}` of the large-order expansion
 14.15.4. -/
-@[dlmf 14.15.E6]
+@[expose,
+  dlmf 14.15.E6]
 def legendreOrderP (α x : ℝ) : ℝ :=
   x/Real.sqrt (α^2*x^2+1-α^2)
 
 /-- DLMF 14.15.7: the exponent `ρ = ½ ln((1+p)/(1−p)) + (α/2) ln((1−αp)/(1+αp))`, with `p` from
 14.15.6, of the large-order expansion 14.15.4. -/
-@[dlmf 14.15.E7]
+@[expose,
+  dlmf 14.15.E7]
 def legendreOrderRho (α x : ℝ) : ℝ :=
   let p:=legendreOrderP α x; Real.log ((1+p)/(1-p))/2+α/2*Real.log ((1-α*p)/(1+α*p))
 
 /-- DLMF 14.15.10: the relation `α ln((α²+η²)^{1/2} + α) − α ln η − (α²+η²)^{1/2} = ½ ln(((1+α²)x² +
 1 − α² − 2x(α²x² − α² + 1)^{1/2})/((x²−1)(1−α²))) + (α/2) ln((α²(2x²−1) + 1 + 2αx(α²x² − α² +
 1)^{1/2})/(1−α²))` defining `η` in 14.15.8–14.15.9. -/
-@[dlmf 14.15.E10]
+@[expose,
+  dlmf 14.15.E10]
 def LegendreEtaRelation (α x η : ℝ) : Prop :=
   α*Real.log (Real.sqrt (α^2+η^2)+α)-α*Real.log η-Real.sqrt (α^2+η^2) =
       Real.log (((1+α^2)*x^2+1-α^2-2*x*Real.sqrt (α^2*x^2-α^2+1))/((x^2-1)*(1-α^2)))/2+α/2*Real.log
@@ -86,11 +90,13 @@ def LegendreEtaRelation (α x η : ℝ) : Prop :=
 
 /-- DLMF 14.15.10: the variable `η`, chosen as a positive solution of `LegendreEtaRelation α x η`
 (unique for `0 ≤ α < 1`, `x > 1`; see `legendreOrderEta_spec`). -/
-@[dlmf 14.15.E10]
+@[expose,
+  dlmf 14.15.E10]
 def legendreOrderEta (α x : ℝ) : ℝ :=
   Classical.epsilon (fun η : ℝ => 0 < η ∧ LegendreEtaRelation α x η)
 
 /-- The left side of DLMF 14.15.10 as a function of `η`. -/
+@[expose]
 noncomputable def OrderEta.lhs (α η : ℝ) : ℝ :=
   α*Real.log (Real.sqrt (α^2+η^2)+α)-α*Real.log η-Real.sqrt (α^2+η^2)
 
@@ -157,6 +163,7 @@ theorem OrderEta.lhs_tendsto_atTop {α : ℝ} (hα : 0 ≤ α) : Tendsto (OrderE
   exact tendsto_atBot_mono' _ hb (tendsto_atBot_add_const_left _ _ tendsto_neg_atTop_atBot)
 
 /-- The right side of DLMF 14.15.10 as a function of `x`. -/
+@[expose]
 noncomputable def OrderEta.rhs (α x : ℝ) : ℝ :=
   Real.log (((1+α^2)*x^2+1-α^2-2*x*Real.sqrt (α^2*x^2-α^2+1))/((x^2-1)*(1-α^2)))/2+α/2*Real.log
       ((α^2*(2*x^2-1)+1+2*α*x*Real.sqrt (α^2*x^2-α^2+1))/(1-α^2))
@@ -441,21 +448,24 @@ theorem legendreOrderEta_bijective {α : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) :
 
 /-- DLMF 14.15.19: the ratio `α = μ/(ν+1/2)` used in the large-degree uniform expansions
 14.15.15–14.15.22. -/
-@[dlmf 14.15.E19]
+@[expose,
+  dlmf 14.15.E19]
 def legendreDegreeAlpha (ν μ : ℝ) : ℝ :=
   μ/(ν+1/2)
 
 /-- DLMF 14.15.20: the normalizing factor `β = e^μ ((ν−μ+1/2)/(ν+μ+1/2))^{ν/2+1/4} ((ν+1/2)² −
 μ²)^{−μ/2}` of the large-degree expansions 14.15.15–14.15.18. -/
-@[dlmf 14.15.E20]
+@[expose,
+  dlmf 14.15.E20]
 def legendreDegreeBeta (ν μ : ℝ) : ℝ :=
   Real.exp μ*((ν-μ+1/2)/(ν+μ+1/2))^(ν/2+1/4)*((ν+1/2)^2-μ^2)^(-μ/2)
 
 /-- LegendreYRelation. For `x ≥ √(1−α²)` the equation 14.15.22 has a root in `(0, α²)` and one
 in `(−∞, 0)` whenever its right side is negative; DLMF's `y` decreases through `0` at `x = 1`, so
-the sign conditions `x < 1 → 0 < y` and `1 < x → y < 0` select it (corrected 2026-10-22; at
+the sign conditions `x < 1 → 0 < y` and `1 < x → y < 0` select it (at
 `α = 0.6`, `x = 0.9` both `y = 0.177237` and `y = −0.116411` solve the equation). -/
-@[dlmf 14.15.E21, dlmf 14.15.E22]
+@[expose,
+  dlmf 14.15.E21, dlmf 14.15.E22]
 def LegendreYRelation (α x y : ℝ) : Prop :=
   if x=1 then y=0 else if x ≤ Real.sqrt (1-α^2) then α^2 ≤ y ∧
       Real.sqrt (y-α^2)-α*Real.arctan (Real.sqrt (y-α^2)/α)=Real.arccos
@@ -467,13 +477,16 @@ def LegendreYRelation (α x y : ℝ) : Prop :=
 
 /-- DLMF 14.15.21–14.15.22: the variable `y`, chosen as a solution of `LegendreYRelation α x y`
 (unique for `0 ≤ α < 1`, `x ≥ 0`; see `legendreDegreeY_spec`). -/
+@[expose]
 def legendreDegreeY (α x : ℝ) : ℝ :=
   Classical.epsilon (LegendreYRelation α x)
 
 /-- Left side of 14.15.21 in the variable `s = √(y - α²)`. -/
+@[expose]
 noncomputable def DegreeCoordinate.lhsLeft (a s : ℝ) : ℝ := s - a * Real.arctan (s / a)
 
 /-- Left side of 14.15.22 in the variable `s = √(α² - y)`. -/
+@[expose]
 noncomputable def DegreeCoordinate.lhsRight (a s : ℝ) : ℝ := s + a/2 * Real.log (a^2 - s^2) - a *
     Real.log (s + a)
 
@@ -634,10 +647,12 @@ theorem DegreeCoordinate.lhsRight_tendsto_atTop {a : ℝ} (ha : 0 ≤ a) : Tends
   simp only [id]; linarith
 
 /-- Right side of 14.15.21. -/
+@[expose]
 noncomputable def DegreeCoordinate.rhsLeft (a x : ℝ) : ℝ :=
   Real.arccos (x/Real.sqrt (1-a^2))-a/2*Real.arccos (((1+a^2)*x^2-1+a^2)/((1-a^2)*(1-x^2)))
 
 /-- Right side of 14.15.22. -/
+@[expose]
 noncomputable def DegreeCoordinate.rhsRight (a x : ℝ) : ℝ :=
   Real.log ((x+Real.sqrt (x^2-1+a^2))/Real.sqrt (1-a^2))+a/2*Real.log
       ((1-a^2)*|1-x^2|/((1+a^2)*x^2-1+a^2+2*a*x*Real.sqrt (x^2-1+a^2)))

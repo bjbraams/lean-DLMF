@@ -47,7 +47,7 @@ shift theorem from lean-codes' `ToMathlib.Analysis.MellinBarnes` and the sine lo
 its `ToMathlib.Analysis.SpecialFunctions.RamanujanMaster`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -587,11 +587,13 @@ theorem eulerNumber_two_mul_eq_integral_sech (n : ℕ) :
 
 /-! ### §24.7(ii) Bernoulli and Euler polynomials -/
 
+/-- A convergent norm admits an eventual constant upper bound. -/
 private lemma exists_eventually_norm_le {f : ℂ → ℂ} (hf : Continuous f) (x₀ : ℂ) :
     ∃ C, 0 ≤ C ∧ ∀ᶠ y in 𝓝 x₀, ‖f y‖ ≤ C :=
   ⟨‖f x₀‖ + 1, by positivity, ((hf.norm.tendsto x₀).eventually
     (gt_mem_nhds (lt_add_one _))).mono fun _ h => h.le⟩
 
+/-- A norm bound for the decaying exponential with frequency `2π`. -/
 private lemma norm_cexp_neg_two_pi_le (t : ℝ) (ht : 0 < t) :
     ‖Complex.exp (-(2 * π * t))‖ ≤ Real.exp (π * t) := by
   rw [Complex.norm_exp]
@@ -599,6 +601,7 @@ private lemma norm_cexp_neg_two_pi_le (t : ℝ) (ht : 0 < t) :
     sub_zero, Complex.re_ofNat, Complex.im_ofNat]
   exact Real.exp_le_exp.mpr (by nlinarith [Real.pi_pos])
 
+/-- The hyperbolic cosine with scale `π` satisfies the exponential norm bound. -/
 private lemma norm_cosh_pi_le {t : ℝ} (ht : 0 < t) :
     ‖Complex.cosh (π * t)‖ ≤ Real.exp (π * t) := by
   rw [show (π : ℂ) * t = ((π * t : ℝ) : ℂ) by push_cast; ring,
@@ -608,6 +611,7 @@ private lemma norm_cosh_pi_le {t : ℝ} (ht : 0 < t) :
     Real.exp_le_exp.mpr (by nlinarith [Real.pi_pos])
   linarith
 
+/-- The hyperbolic sine with scale `π` satisfies the exponential norm bound. -/
 private lemma norm_sinh_pi_le {t : ℝ} (ht : 0 < t) :
     ‖Complex.sinh (π * t)‖ ≤ Real.exp (π * t) := by
   rw [show (π : ℂ) * t = ((π * t : ℝ) : ℂ) by push_cast; ring,

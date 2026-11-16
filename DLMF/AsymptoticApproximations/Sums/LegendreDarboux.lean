@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import Mathlib.Analysis.Complex.Trigonometric
+
 public import DLMF.AsymptoticApproximations.Sums.Basic
 public import DLMF.Gamma.Asymptotics.ShiftedStirling
 public import DLMF.OrthogonalPolynomials.Series
@@ -19,9 +21,16 @@ The generating function for `P_n(cos alpha)` factors into two principal inverse 
 roots on the unit disk. Subtracting the leading term at each boundary singularity gives
 Darboux's comparison function. The local derivative estimates follow the construction
 in Olver, *Asymptotics and Special Functions*, Chapter 8, sections 9–10, pp.310–313.
+
+
+## Upstream results
+
+The proof of `DLMF.AsymptoticApproximations.LegendreDarboux.norm_phase` uses
+`Complex.norm_exp_I_mul_ofReal` from `Mathlib.Analysis.Complex.Trigonometric`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Real Topology Nat
@@ -29,17 +38,19 @@ open scoped Real Topology Nat
 namespace DLMF.AsymptoticApproximations.LegendreDarboux
 
 /-- A principal inverse square root with its singularity on the unit circle. -/
+@[expose]
 def squareRootFactor (alpha : ℝ) (z : ℂ) : ℂ :=
   (1 - z * exp (I * alpha)) ^ (-1 / 2 : ℂ)
 
 /-- The product of the two normalized square-root factors of the Legendre generator. -/
+@[expose]
 def generatingFunction (alpha : ℝ) (z : ℂ) : ℂ :=
   squareRootFactor alpha z * squareRootFactor (-alpha) z
 
 /-- The phase defining either algebraic singularity has unit norm. -/
 theorem norm_phase (alpha : ℝ) : ‖exp (I * alpha)‖ = 1 := by
-  rw [mul_comm I]
-  exact norm_exp_ofReal_mul_I alpha
+  apply_rules [Complex.norm_exp_I_mul_ofReal]
+
 
 /-- The linear factor lies in the right half-plane in the open unit disk. -/
 theorem re_linearFactor_pos (alpha : ℝ) {z : ℂ} (hz : ‖z‖ < 1) :
@@ -234,6 +245,7 @@ theorem legendreComparison_eq {alpha : ℝ} (ha : alpha ∈ Ioo 0 π) (z : ℂ) 
 
 /-- The leading Taylor constants at the two simple linear factors define a comparison
 without choosing polar phases. -/
+@[expose]
 def rootComparison (alpha : ℝ) (z : ℂ) : ℂ :=
   squareRootFactor (-alpha) (exp (-(I * alpha))) * squareRootFactor alpha z +
     squareRootFactor alpha (exp (I * alpha)) * squareRootFactor (-alpha) z

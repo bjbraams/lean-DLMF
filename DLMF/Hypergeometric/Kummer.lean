@@ -39,7 +39,7 @@ series charts have no common open domain and need global continuation, so they a
 included.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology
@@ -49,20 +49,24 @@ noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- Kummer's fifth solution on the local chart at infinity. -/
-@[dlmf 15.10.E15]
+@[expose,
+  dlmf 15.10.E15]
 def kummerFive (a b c z : ℂ) : ℂ := exp (a * Real.pi * I) * infinityFirst a b c z
 
 /-- Kummer's sixth solution on the local chart at infinity. -/
-@[dlmf 15.10.E16]
+@[expose,
+  dlmf 15.10.E16]
 def kummerSix (a b c z : ℂ) : ℂ := exp (b * Real.pi * I) * infinityFirst b a c z
 
 /-- A second chart for Kummer's fifth solution, overlapping the disk at zero. -/
-@[dlmf 15.10.E15]
+@[expose,
+  dlmf 15.10.E15]
 def kummerFiveLeft (a b c z : ℂ) : ℂ :=
   (1 - z) ^ (-a) * ₂F₁ a (c - b) (a - b + 1) (1 / (1 - z))
 
 /-- A second chart for Kummer's sixth solution. -/
-@[dlmf 15.10.E16]
+@[expose,
+  dlmf 15.10.E16]
 def kummerSixLeft (a b c z : ℂ) : ℂ :=
   (1 - z) ^ (-b) * ₂F₁ b (c - a) (b - a + 1) (1 / (1 - z))
 

@@ -40,7 +40,7 @@ Mathlib already defines `gaussSum`. The discriminant of a Jacobi polynomial (AAR
 Theorem 8.5.3) is `DLMF.OrthogonalPolynomials.jacobiPolynomialP_prod_sq_sub`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real Nat
@@ -52,15 +52,18 @@ noncomputable section
 namespace DLMF.Selberg
 
 /-- The polynomial `P_n(t)` in AAR (8.6.2), p. 420. -/
+@[expose]
 def siegelP (n : ℕ) (t : ℝ) : ℝ :=
   1 / (n.factorial : ℝ) *
     ∏ k ∈ Finset.range (n - 1), ((t + k) / ((n : ℝ) - k)) ^ (n - k - 1)
 
 /-- The rational function `Q_n(t)` in AAR (8.6.3), p. 420. -/
+@[expose]
 def siegelQ (n : ℕ) (t : ℝ) : ℝ :=
   ∏ k ∈ Finset.Icc 1 (n - 1), (1 + ((n : ℝ) - k) / (t + k - 1))
 
 /-- The squared Vandermonde product `Δ` used in AAR §8.6, p. 420. -/
+@[expose]
 def siegelDiscriminant {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   ∏ i : Fin n, ∏ j : Fin n, if i.val < j.val then (x i - x j) ^ 2 else 1
 
@@ -357,6 +360,7 @@ theorem hasse_davenport {F E : Type*} [Field F] [Fintype F] [Field E] [Fintype E
   sorry
 
 /-- The monic polynomial with a specified vector of lower coefficients. -/
+@[expose]
 def selbergMonicPolynomial {F : Type*} [Field F] {n : ℕ} (v : Fin n → F) : Polynomial F :=
   Polynomial.X ^ n + ∑ i, Polynomial.C (v i) * Polynomial.X ^ (i : ℕ)
 

@@ -42,7 +42,7 @@ half-line `(-∞, x)` in a finite set.
 `λ`. The Sturm tools come from `DLMFMathlib.Analysis.ODE`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter FormalMultilinearSeries
 
@@ -69,6 +69,7 @@ private lemma differentiable_frobeniusShiftedCoeff (m : ℕ) (γ2 : ℂ) (k : �
         (h0.const_mul _)).div_const _
 
 /-- The derivative series `∑ (n+1) f_{n+1} uⁿ`. -/
+@[expose]
 def frobeniusSeriesDeriv (m : ℕ) (γ2 c : ℂ) (u : ℂ) : ℂ := ∑' n : ℕ, ((n : ℂ) + 1) *
     frobeniusCoeff m γ2 c (n + 1) * u ^ n
 
@@ -199,13 +200,16 @@ theorem differentiable_frobeniusSeries_and_deriv_param (m : ℕ) (γ2 : ℂ) {u 
 /-! ### Real parameters: the real solution on `(-2/3, 8/3)` -/
 
 /-- The parameter `c = λ - m(m+1)` as a complex number. -/
+@[expose]
 def shiftedEigenvalue (m : ℕ) (lam : ℝ) : ℂ := ((lam - (m : ℝ) * (m + 1) : ℝ) : ℂ)
 
 /-- The real Frobenius solution `x ↦ Y(x)` for real `λ`, `γ²`. -/
+@[expose]
 def frobeniusSolutionReal (m : ℕ) (γr lam x : ℝ) : ℝ :=
     (frobeniusSolution m (γr : ℂ) (shiftedEigenvalue m lam) (x : ℂ)).re
 
 /-- Its derivative. -/
+@[expose]
 def frobeniusSolutionRealDeriv (m : ℕ) (γr lam x : ℝ) : ℝ :=
     (deriv (frobeniusSolution m (γr : ℂ) (shiftedEigenvalue m lam)) (x : ℂ)).re
 
@@ -423,6 +427,7 @@ theorem frobeniusReal_mul_deriv_zero_ne_zero (m : ℕ) (γr lam : ℝ)
   exact frobeniusRealDeriv_ne_zero_of_frobeniusReal_eq_zero m γr lam (by norm_num) hy hy'
 
 /-- The clamped reciprocal weight `1/(1-x²)^{m+1}`, continuous on `ℝ`. -/
+@[expose]
 def clampedWeight (m : ℕ) (t : ℝ) : ℝ := 1 / (1 - (max (-3 / 4) (min t (3 / 4))) ^ 2) ^ (m + 1)
 
 /-- The denominator of the clamped weight lies in `(0, 1]`. -/
@@ -654,6 +659,7 @@ private lemma exists_frobeniusReal_zero_eq_zero_gt (m : ℕ) (γr Λ₀ : ℝ) :
   omega
 
 /-- The spectrum of the factor equation with real parameters. -/
+@[expose]
 def factorSpectrum (m : ℕ) (γr : ℝ) : Set ℝ :=
   {lam | ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
       IsFactorSolution m (γr : ℂ) (shiftedEigenvalue m lam) univ g ∧ g ≠ 0}

@@ -46,7 +46,7 @@ The equality case of 1.2.51 as printed ("iff `v` is a scalar multiple of `u`") f
 `u = 0 ≠ v`; it is stated with the alternative `u = 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Topology Matrix ComplexConjugate
 

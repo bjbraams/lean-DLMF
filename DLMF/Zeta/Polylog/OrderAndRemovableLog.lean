@@ -16,7 +16,7 @@ pp. 304–306, synopsis O-8.10. The Gamma pole and the zeta coefficient pole
 must be combined before taking a positive-integer order limit.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter
 open scoped Topology
 namespace DLMF.Zeta

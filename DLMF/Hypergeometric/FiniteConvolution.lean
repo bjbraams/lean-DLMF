@@ -29,7 +29,7 @@ Wilson generating functions.
   integers.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Nat

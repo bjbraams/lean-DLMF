@@ -17,7 +17,7 @@ public import DLMF.QSeries.Basic.Pochhammer
 * `qNum`: the `q`-number `[n]_q = (1 - qⁿ)/(1 - q)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Filter
 open scoped Real Topology
@@ -25,15 +25,18 @@ open scoped Real Topology
 namespace DLMF.QSeries
 
 /-- Gaussian `q`-binomial coefficients `[n k]_q`, by the `q`-Pascal rule. -/
+@[expose]
 def qBinom (q : ℂ) : ℕ → ℕ → ℂ
   | _, 0 => 1
   | 0, _ + 1 => 0
   | n + 1, k + 1 => qBinom q n k + q ^ (k + 1) * qBinom q n (k + 1)
 
 /-- The `q`-derivative `δ_q f(x) = (f(x) - f(qx)) / ((1-q)x)` (Duverney (10.10)). -/
+@[expose]
 def qDeriv (q : ℂ) (f : ℂ → ℂ) (x : ℂ) : ℂ := (f x - f (q * x)) / ((1 - q) * x)
 
 /-- The `q`-number `[n]_q = (1 - qⁿ)/(1 - q)`. -/
+@[expose]
 def qNum (q : ℂ) (n : ℕ) : ℂ := (1 - q ^ n) / (1 - q)
 
 end DLMF.QSeries

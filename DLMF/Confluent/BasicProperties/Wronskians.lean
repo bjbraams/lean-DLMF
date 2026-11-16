@@ -39,7 +39,7 @@ are needed. The full parameter lift is `kummerUContinuedOnLog`.
 The `_all` variants drop nonpole hypotheses on the parameters.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 

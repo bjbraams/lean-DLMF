@@ -17,7 +17,7 @@ identity theorem extends the equality throughout the convergence disk in `x = 1/
 This proves the root-free cleared form underlying DLMF 17.8.7.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Topology

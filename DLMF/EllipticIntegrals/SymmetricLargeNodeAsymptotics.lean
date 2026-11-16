@@ -21,7 +21,7 @@ positive third-kind parameter.
 * `symmetricEllipticRD_asymp_large_x`: its repeated-node specialization, DLMF 19.27.9.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory Asymptotics
 open scoped Real Topology

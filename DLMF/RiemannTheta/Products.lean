@@ -42,7 +42,7 @@ In 21.6.4 DLMF calls the characteristic vectors `c_j, d_j` "h-dimensional"; they
 `g`-dimensional columns of `g × h` matrices, as the formula requires.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Matrix Finset
 open scoped Real
@@ -54,6 +54,7 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 /-! ## The sets `𝒦` and the number `𝒟` (DLMF 21.6.1–21.6.2) -/
 
 /-- A real matrix with integer entries. -/
+@[expose]
 def IsIntegerMatrix {m n : Type*} (A : Matrix m n ℝ) : Prop := ∃ M : Matrix m n ℤ,
     A = M.map Int.cast
 
@@ -67,24 +68,29 @@ lemma equivalence_isInt_sub {m n : Type*} :
     ⟨M₁ + M₂, by rw [show A - C = (A - B) + (B - C) by abel, h₁, h₂]; ext; simp⟩
 
 /-- The set `ℤ^{g×h} T` of `g × h` matrices `N T` with `N` an integer matrix. -/
+@[expose]
 def riemannKSet (ι : Type*) (T : Matrix κ κ ℝ) : Set (Matrix ι κ ℝ) :=
   {A | ∃ N : Matrix ι κ ℤ, A = N.map Int.cast * T}
 
 /-- Equivalence modulo integer matrices on `ℤ^{g×h} T`. -/
+@[expose]
 def riemannKSetoid (ι : Type*) (T : Matrix κ κ ℝ) : Setoid (riemannKSet ι T) where
   r A A' := IsIntegerMatrix (A.1 - A'.1)
   iseqv := ⟨fun A => equivalence_isInt_sub.refl A.1, fun h => equivalence_isInt_sub.symm h,
     fun h h' => equivalence_isInt_sub.trans h h'⟩
 
 /-- `𝒦 = ℤ^{g×h}T / (ℤ^{g×h}T ∩ ℤ^{g×h})` (DLMF 21.6.1). -/
-@[dlmf 21.6.E1]
+@[expose,
+  dlmf 21.6.E1]
 def riemannK (ι : Type*) (T : Matrix κ κ ℝ) : Type _ := Quotient (riemannKSetoid ι T)
 
 /-- The set `Tᵀ ℤ^h` of vectors `Tᵀ m`, `m ∈ ℤ^h`. -/
+@[expose]
 def riemannDSet (T : Matrix κ κ ℝ) : Set (κ → ℝ) :=
   {v | ∃ m : κ → ℤ, v = Tᵀ *ᵥ fun k => (m k : ℝ)}
 
 /-- Equivalence modulo integer vectors on `Tᵀ ℤ^h`. -/
+@[expose]
 def riemannDSetoid (T : Matrix κ κ ℝ) : Setoid (riemannDSet T) where
   r v v' := ∃ m : κ → ℤ, v.1 - v'.1 = fun k => (m k : ℝ)
   iseqv := ⟨fun v => ⟨0, by ext; simp⟩,
@@ -93,10 +99,12 @@ def riemannDSetoid (T : Matrix κ κ ℝ) : Setoid (riemannDSet T) where
       ⟨m₁ + m₂, by rw [show u.1 - w.1 = (u.1 - v.1) + (v.1 - w.1) by abel, h₁, h₂]; ext; simp⟩⟩
 
 /-- `𝒟 = |Tᵀ ℤ^h / (Tᵀ ℤ^h ∩ ℤ^h)|` (DLMF 21.6.2); `Nat.card` of the quotient. -/
-@[dlmf 21.6.E2]
+@[expose,
+  dlmf 21.6.E2]
 def riemannD (T : Matrix κ κ ℝ) : ℕ := Nat.card (Quotient (riemannDSetoid T))
 
 /-- A finite set `R ⊆ ℤ^{g×h}T` of representatives of `𝒦`: the map `R → 𝒦` is bijective. -/
+@[expose]
 def IsRiemannKRepresentatives (T : Matrix κ κ ℝ) (R : Finset (Matrix ι κ ℝ)) : Prop :=
   ∃ hR : ∀ A ∈ R, A ∈ riemannKSet ι T,
     Function.Bijective fun A : R =>
@@ -150,7 +158,8 @@ theorem riemann_identity_char [DecidableEq κ] {T : Matrix κ κ ℝ}
 
 /-- The rational orthogonal matrix `T = ½[[1,1,1,1],[1,1,-1,-1],[1,-1,1,-1],[1,-1,-1,1]]`
 (DLMF 21.6.5). -/
-@[dlmf 21.6.E5]
+@[expose,
+  dlmf 21.6.E5]
 def riemannTExample : Matrix (Fin 4) (Fin 4) ℝ :=
   !![1 / 2, 1 / 2, 1 / 2, 1 / 2; 1 / 2, 1 / 2, -1 / 2, -1 / 2;
      1 / 2, -1 / 2, 1 / 2, -1 / 2; 1 / 2, -1 / 2, -1 / 2, 1 / 2]
@@ -187,6 +196,7 @@ private lemma two_smul_mem_siegelUpperHalfSpace {Ω : Matrix ι ι ℂ}
   exact hΩ.2.add hΩ.2
 
 /-- The residue class `t mod 2` in `Fin 2`. -/
+@[expose]
 def intModTwo (t : ℤ) : Fin 2 :=
   ⟨(t % 2).toNat, by omega⟩
 
@@ -206,6 +216,7 @@ private lemma intModTwo_two_mul_add (l : ℤ) (ν : Fin 2) : intModTwo (2 * l + 
 
 /-- The bijection `(ν, k, l) ↦ (k + l + ν, k - l)` from `{0,1}^g × ℤ^g × ℤ^g` onto
 `ℤ^g × ℤ^g` used in the addition formula. -/
+@[expose]
 def additionIndexEquiv (ι : Type*) :
     (ι → Fin 2) × (ι → ℤ) × (ι → ℤ) ≃ (ι → ℤ) × (ι → ℤ) where
   toFun q := (fun i => q.2.1 i + q.2.2 i + ((q.1 i : ℕ) : ℤ), fun i => q.2.1 i - q.2.2 i)

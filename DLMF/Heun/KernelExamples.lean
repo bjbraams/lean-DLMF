@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic
+public import DLMF.Heun.Basic.Definitions
 public import DLMFMathlib.Analysis.Calculus.Deriv.MulComp
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -26,7 +26,7 @@ functions; the kernel equations themselves are proved in `DLMF.Heun.Integral`.
   of 31.10.10 and 31.10.11.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Complex
 open scoped Topology
@@ -35,6 +35,7 @@ namespace DLMF.Heun
 
 /-- The value of `heunOperator` on `x ↦ P x * F (u x) * G (v x)` in terms of the derivatives
 of the factors. -/
+@[expose]
 def heunOperatorProductValue (a α β γ δ ε z P P1 P2 u1 u2 v1 v2 F0 F1 F2 G0 G1 G2 : ℂ) : ℂ :=
   z * (z - 1) * (z - a) * (P2 * F0 * G0 + 2 * P1 * u1 * F1 * G0 + 2 * P1 * F0 * v1 * G1 +
       P * (u2 * F1 + u1 ^ 2 * F2) * G0 + 2 * P * u1 * v1 * F1 * G1 +

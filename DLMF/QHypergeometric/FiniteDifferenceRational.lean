@@ -19,7 +19,7 @@ finite-difference identity used in Wang–Chu, *Approach of q-Derivative Operato
 to Terminating q-Series Formulae*, equation (3), https://doi.org/10.2478/cm-2018-0007.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Polynomial
 open DLMF.QSeries

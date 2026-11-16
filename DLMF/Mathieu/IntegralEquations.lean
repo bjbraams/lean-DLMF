@@ -47,7 +47,7 @@ derivative at `z = 0` or `π/2` identify `G` as a multiple of `ce_n` or `se_n`, 
 constant is a quarter-period Fourier integral of §28.4.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Topology Real

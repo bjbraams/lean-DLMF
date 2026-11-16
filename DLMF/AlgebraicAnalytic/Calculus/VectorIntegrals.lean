@@ -38,7 +38,7 @@ change-of-variables formula and the determinant law of the tangent cross product
   (DLMF 1.6.59–1.6.60).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology Matrix
@@ -396,13 +396,13 @@ private lemma cross_tangentU_tangentV_comp {Φ : ℝ × ℝ → Fin 3 → ℝ} {
       Matrix.cons_val]
     ring
 
-/-- DLMF §1.6(v): the area is independent of the parametrization: if `Φ₁ = Φ₂ ∘ ψ` with
-`ψ : D₁ → D₂` a `C¹` diffeomorphism of open sets and `Φ₂` of class `C¹`, then
-`A(Φ₁(D₁)) = A(Φ₂(D₂))`. -/
-@[dlmf 1.6.v]
-theorem surfaceArea_comp_diffeomorph {Φ : ℝ × ℝ → Fin 3 → ℝ} {ψ : ℝ × ℝ → ℝ × ℝ}
+/-- DLMF §1.6(v): the area is independent of the parametrization: if `Φ₁ = Φ₂ ∘ ψ` with `ψ : D₁ →
+D₂` a `C¹` diffeomorphism of open sets and `Φ₂` of class `C¹`, then `A(Φ₁(D₁)) = A(Φ₂(D₂))`.
+Stronger than DLMF, which additionally assumes `∀ p ∈ D₁, (fderiv ℝ ψ p).det ≠ 0`. -/
+@[dlmf 1.6.v "stronger than DLMF: redundant hypotheses omitted"]
+theorem surfaceArea_comp_diffeomorph' {Φ : ℝ × ℝ → Fin 3 → ℝ} {ψ : ℝ × ℝ → ℝ × ℝ}
     {D₁ D₂ : Set (ℝ × ℝ)} (hD₁ : IsOpen D₁) (hΦ : ContDiff ℝ 1 Φ) (hψ : ContDiffOn ℝ 1 ψ D₁)
-    (hbij : BijOn ψ D₁ D₂) (hdet : ∀ p ∈ D₁, (fderiv ℝ ψ p).det ≠ 0) :
+    (hbij : BijOn ψ D₁ D₂)  :
     surfaceArea (Φ ∘ ψ) D₁ = surfaceArea Φ D₂ := by
   have := Measure.prod.instIsAddHaarMeasure (volume : Measure ℝ) (volume : Measure ℝ)
   have hψd (p : ℝ × ℝ) (hp : p ∈ D₁) : DifferentiableAt ℝ ψ p :=
@@ -416,13 +416,26 @@ theorem surfaceArea_comp_diffeomorph {Φ : ℝ × ℝ → Fin 3 → ℝ} {ψ : �
   rw [cross_tangentU_tangentV_comp (hΦ.differentiable one_ne_zero _) (hψd p hp), vecNorm_smul,
     smul_eq_mul]
 
-/-- DLMF 1.6.56: the flux is invariant under orientation-preserving reparametrizations and
-changes sign under orientation-reversing ones: for `Φ₁ = Φ₂ ∘ ψ` with `ψ : D₁ → D₂` a `C¹`
-diffeomorphism of open sets and `F` continuous, the fluxes agree if `det Dψ > 0` on `D₁`
-(then `T_u × T_v` has the same direction for both) and are opposite if `det Dψ < 0`. -/
-@[dlmf 1.6.E56]
-theorem fluxIntegral_comp_diffeomorph {F : (Fin 3 → ℝ) → Fin 3 → ℝ} {Φ : ℝ × ℝ → Fin 3 → ℝ}
-    {ψ : ℝ × ℝ → ℝ × ℝ} {D₁ D₂ : Set (ℝ × ℝ)} (hF : Continuous F) (hD₁ : IsOpen D₁)
+set_option linter.unusedVariables false in
+/-- DLMF §1.6(v): the area is independent of the parametrization: if `Φ₁ = Φ₂ ∘ ψ` with
+`ψ : D₁ → D₂` a `C¹` diffeomorphism of open sets and `Φ₂` of class `C¹`, then
+`A(Φ₁(D₁)) = A(Φ₂(D₂))`. -/
+@[dlmf 1.6.v]
+theorem surfaceArea_comp_diffeomorph {Φ : ℝ × ℝ → Fin 3 → ℝ} {ψ : ℝ × ℝ → ℝ × ℝ}
+    {D₁ D₂ : Set (ℝ × ℝ)} (hD₁ : IsOpen D₁) (hΦ : ContDiff ℝ 1 Φ) (hψ : ContDiffOn ℝ 1 ψ D₁)
+    (hbij : BijOn ψ D₁ D₂) (hdet : ∀ p ∈ D₁, (fderiv ℝ ψ p).det ≠ 0) :
+    surfaceArea (Φ ∘ ψ) D₁ = surfaceArea Φ D₂ := by
+  exact surfaceArea_comp_diffeomorph' (Φ := Φ) (ψ := ψ) (D₁ := D₁) (D₂ := D₂) (hD₁ := hD₁) (hΦ :=
+    hΦ) (hψ := hψ) (hbij := hbij)
+
+/-- DLMF 1.6.56: the flux is invariant under orientation-preserving reparametrizations and changes
+sign under orientation-reversing ones: for `Φ₁ = Φ₂ ∘ ψ` with `ψ : D₁ → D₂` a `C¹`
+diffeomorphism of open sets and `F` continuous, the fluxes agree if `det Dψ > 0` on `D₁` (then
+`T_u × T_v` has the same direction for both) and are opposite if `det Dψ < 0`.
+Stronger than DLMF, which additionally assumes `Continuous F`. -/
+@[dlmf 1.6.E56 "stronger than DLMF: redundant hypotheses omitted"]
+theorem fluxIntegral_comp_diffeomorph' {F : (Fin 3 → ℝ) → Fin 3 → ℝ} {Φ : ℝ × ℝ → Fin 3 → ℝ}
+    {ψ : ℝ × ℝ → ℝ × ℝ} {D₁ D₂ : Set (ℝ × ℝ)}  (hD₁ : IsOpen D₁)
     (hΦ : ContDiff ℝ 1 Φ) (hψ : ContDiffOn ℝ 1 ψ D₁) (hbij : BijOn ψ D₁ D₂) :
     ((∀ p ∈ D₁, 0 < (fderiv ℝ ψ p).det) → fluxIntegral F (Φ ∘ ψ) D₁ = fluxIntegral F Φ D₂) ∧
       ((∀ p ∈ D₁, (fderiv ℝ ψ p).det < 0) →
@@ -453,6 +466,21 @@ theorem fluxIntegral_comp_diffeomorph {F : (Fin 3 → ℝ) → Fin 3 → ℝ} {�
       smul_eq_mul, smul_eq_mul, abs_of_neg (hneg p hp)]
     simp only [neg_mul, neg_neg]
     rfl
+
+set_option linter.unusedVariables false in
+/-- DLMF 1.6.56: the flux is invariant under orientation-preserving reparametrizations and
+changes sign under orientation-reversing ones: for `Φ₁ = Φ₂ ∘ ψ` with `ψ : D₁ → D₂` a `C¹`
+diffeomorphism of open sets and `F` continuous, the fluxes agree if `det Dψ > 0` on `D₁`
+(then `T_u × T_v` has the same direction for both) and are opposite if `det Dψ < 0`. -/
+@[dlmf 1.6.E56]
+theorem fluxIntegral_comp_diffeomorph {F : (Fin 3 → ℝ) → Fin 3 → ℝ} {Φ : ℝ × ℝ → Fin 3 → ℝ}
+    {ψ : ℝ × ℝ → ℝ × ℝ} {D₁ D₂ : Set (ℝ × ℝ)} (hF : Continuous F) (hD₁ : IsOpen D₁)
+    (hΦ : ContDiff ℝ 1 Φ) (hψ : ContDiffOn ℝ 1 ψ D₁) (hbij : BijOn ψ D₁ D₂) :
+    ((∀ p ∈ D₁, 0 < (fderiv ℝ ψ p).det) → fluxIntegral F (Φ ∘ ψ) D₁ = fluxIntegral F Φ D₂) ∧
+      ((∀ p ∈ D₁, (fderiv ℝ ψ p).det < 0) →
+        fluxIntegral F (Φ ∘ ψ) D₁ = -fluxIntegral F Φ D₂) := by
+  exact fluxIntegral_comp_diffeomorph' (F := F) (Φ := Φ) (ψ := ψ) (D₁ := D₁) (D₂ := D₂) (hD₁ := hD₁)
+    (hΦ := hΦ) (hψ := hψ) (hbij := hbij)
 
 /-! ### Gauss's theorem and Green's identities -/
 

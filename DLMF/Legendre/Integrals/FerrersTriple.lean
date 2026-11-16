@@ -24,7 +24,7 @@ products and orthogonality make the triple integral symmetric under the triangle
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.Legendre.FerrersTriple
 open DLMF.OrthogonalPolynomials
 
@@ -168,6 +168,7 @@ lemma integral_moments_eq_neg_swap (l k n : ℕ) (hkn : k ≤ n) :
 open Polynomial
 
 /-- The polynomial representing `Q_l P_(l + k) - P_l Q_(l + k)` on `(-1, 1)`. -/
+@[expose]
 def differencePolynomial (l : ℕ) : ℕ → Polynomial ℂ
   | 0 => 0
   | 1 => C (Gamma ((l : ℂ) + 1) / Gamma ((l : ℂ) + 2))
@@ -304,6 +305,7 @@ lemma natDegree_legendrePolyR_le (n : ℕ) : (legendrePolyR n).natDegree ≤ n :
   exact natDegree_comp_le.trans ((Nat.mul_le_mul hm ha).trans (by simp))
 
 /-- The mixed integral of one Ferrers Q function and two Legendre polynomials on `[-1, 1]`. -/
+@[expose]
 def integral (l m n : ℕ) : ℂ :=
   ∫ x : ℝ in -1..1, ferrersQ l 0 x * (legendrePolynomialP m x * legendrePolynomialP n x)
 

@@ -20,7 +20,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 11,
 Theorem 9.1, pp. 417–418.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ODE DLMF.Airy.ComplexEnvelope
 open scoped Real Topology

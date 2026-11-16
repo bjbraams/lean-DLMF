@@ -34,7 +34,7 @@ negative; an energy identity excludes nonreal zeros of `Ai` and `Ai'` (DLMF §9.
 * `NonrealZeros.real_neg`: the energy identity argument.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -43,40 +43,54 @@ open scoped Real Topology
 namespace DLMF.Airy
 
 /-- The k-th negative real zero, ordered from zero towards negative infinity (k≥1). -/
+@[expose]
 def airyRealZero (f : ℝ → ℝ) (k : ℕ) : ℝ :=
   Classical.epsilon (fun x : ℝ => x < 0 ∧ f x = 0 ∧
     ({y : ℝ | x < y ∧ y < 0 ∧ f y = 0} : Set ℝ).ncard = k - 1)
 /-- Negative zeros of Ai. -/
+@[expose]
 def airyAiZero : ℕ → ℝ := airyRealZero DLMF.Airy.Real.airyAi
 /-- Negative zeros of Ai'. -/
+@[expose]
 def airyAiDerivZero : ℕ → ℝ := airyRealZero DLMF.Airy.Real.airyAiDeriv
 /-- Negative zeros of Bi. -/
+@[expose]
 def airyBiZero : ℕ → ℝ := airyRealZero DLMF.Airy.Real.airyBi
 /-- Negative zeros of Bi'. -/
+@[expose]
 def airyBiDerivZero : ℕ → ℝ := airyRealZero DLMF.Airy.Real.airyBiDeriv
 /-- Zeros in the upper complex-zero sector of Bi or Bi'. -/
+@[expose]
 def airyUpperZeroSet (f : ℂ → ℂ) : Set ℂ := {z | π / 3 < arg z ∧ arg z < π / 2 ∧ f z = 0}
 /-- Complex zeros ordered by increasing modulus; the specification theorem establishes existence. -/
+@[expose]
 def airyComplexZero (f : ℂ → ℂ) (k : ℕ) : ℂ :=
   Classical.epsilon (fun z : ℂ => z ∈ airyUpperZeroSet f ∧
     ({w : ℂ | w ∈ airyUpperZeroSet f ∧ ‖w‖ < ‖z‖} : Set ℂ).ncard = k - 1)
 /-- Upper-half-plane complex zeros of Bi. -/
+@[expose]
 def airyBiComplexZero : ℕ → ℂ := airyComplexZero airyBi
 /-- Upper-half-plane complex zeros of Bi'. -/
+@[expose]
 def airyBiDerivComplexZero : ℕ → ℂ := airyComplexZero airyBiDeriv
 /-- The continuous extension of the Ai zero index, via the unwrapped phase. -/
+@[expose]
 def airyAiZeroContinuous (k : ℝ) : ℝ :=
   Classical.epsilon (fun x : ℝ => x ≤ 0 ∧ airyPhase x = k * π)
 /-- The continuous extension of the Ai' zero index. -/
+@[expose]
 def airyAiDerivZeroContinuous (k : ℝ) : ℝ :=
   Classical.epsilon (fun x : ℝ => x ≤ 0 ∧ airyDerivPhase x = (k - 1) * π)
 /-- An all-order expansion in the common reciprocal even-power scale used in 9.9.18–9.9.21. -/
+@[expose]
 def HasAiryZeroExpansion (q : ℝ) (f t : ℕ → ℂ) (c : ℕ → ℂ) : Prop :=
   HasAsymptoticExpansion atTop (fun n k => t k ^ (-2 * (n : ℂ))) c
     (fun k => f k / t k ^ (q : ℂ))
 /-- The real argument of the T,V pair at the (k+1)-st Ai zero. -/
+@[expose]
 def airyZeroArgument (offset : ℝ) (k : ℕ) : ℂ := (3 * π / 8 * (4 * (k + 1 : ℝ) - offset) : ℝ)
 /-- The complex argument of the T,V and U,W pairs for Bi's upper-sector zeros. -/
+@[expose]
 def airyComplexZeroArgument (offset : ℝ) (k : ℕ) : ℂ := airyZeroArgument offset k + 3 *
     I * Real.log 2 / 4
 
@@ -182,6 +196,7 @@ theorem zero_of_level (h : PhaseZeroData f g c) {x : ℝ} (hx : x ≤ 0) {j : �
   exact ⟨hlt, (h.zero_iff x hlt).2 ⟨j, by rw [hg]; norm_cast⟩⟩
 
 /-- The level-`j` point. -/
+@[expose]
 noncomputable def pt (h : PhaseZeroData f g c) (j : ℕ) : ℝ :=
   Classical.choose (h.exists_level (le_max_right (c + j * π) (g 0)))
 

@@ -42,7 +42,7 @@ continuation uses `DLMF.Bessel.frequently_of_forall_nat_add` and
 Gamma-shift formula come from `DLMF.OrthogonalPolynomials.HahnMoments`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat
@@ -50,6 +50,7 @@ open DLMF.Hypergeometric (Gamma_add_nat_eq_pochhammer_mul_Gamma)
 noncomputable section
 namespace DLMF.OrthogonalPolynomials.PollaczekMoments
 /-- A rescaled Gamma pair, suited to the existing half-plane Mellin--Barnes API. -/
+@[expose]
 def pairHalf (a b : ℝ) (y : ℝ) : ℂ :=
   Gamma ((a:ℂ)+I*(y/2)) * Gamma ((b:ℂ)-I*(y/2))
 /-- The rescaled Gamma pair is continuous for positive real parameters. -/
@@ -286,13 +287,17 @@ theorem integrable_tilted_Gamma {a b θ : ℝ} (ha : 0 < a) (hb : 0 < b) (hθ : 
           ring
 open DLMF.Hypergeometric
 /-- The tilted two-Gamma weight. -/
+@[expose]
 def weight (lam θ : ℝ) (x : ℝ) : ℂ :=
   Gamma ((lam:ℂ)+I*x)*Gamma ((lam:ℂ)-I*x)*exp (θ*x)
 /-- The positive scale in the tilted Gamma transform. -/
+@[expose]
 def scale (θ : ℝ) : ℂ := (2*Real.cos (θ/2):ℝ)
 /-- The phase in the tilted Gamma transform. -/
+@[expose]
 def phase (θ : ℝ) : ℂ := exp (I*θ/2)
 /-- The reversed rising-factorial moment. -/
+@[expose]
 def reversedMoment (lam θ : ℝ) (j : ℕ) : ℂ :=
   2*π*Gamma (2*(lam:ℂ)+j)*exp (-I*θ*j/2) / scale θ^(2*(lam:ℂ)+j)
 /-- The transform scale does not vanish inside the convergence strip. -/
@@ -335,6 +340,7 @@ theorem mixed_moment {lam θ : ℝ} (hlam : 0 < lam) (hθ : |θ| < π) (k j : �
   rw [div_pow]
   ring
 /-- A terminating Pollaczek sum with its transform-adapted argument. -/
+@[expose]
 def poly (lam θ : ℝ) (n : ℕ) (x : ℝ) : ℂ :=
   ∑ k ∈ Finset.range (n+1), ((-1:ℂ)^k*n.choose k/pochhammer (2*(lam:ℂ)) k)*
     (scale θ / phase θ)^k * pochhammer ((lam:ℂ)+I*x) k

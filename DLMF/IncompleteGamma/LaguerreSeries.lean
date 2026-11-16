@@ -22,13 +22,14 @@ transform gives an integrable majorant for its tail. Termwise integration of the
 generating function and the substitution `u/(1+u)` then identify the sum with `Γ(a,x)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology Nat
 namespace DLMF.Confluent.IncompleteGammaLaguerre
 open DLMF.Bessel DLMF.OrthogonalPolynomials
 
 /-- The sum of absolute values of the shifted Bessel–Gaussian expansion. -/
+@[expose]
 def normSeries (a : ℂ) (c : ℝ) (N : ℕ) (t : ℝ) : ℝ :=
   t^(a.re+1)*Real.exp (-t^2)*‖besselJ a (c*t)‖ *
     ∑' n : ℕ, (t^2)^(n+N)/((n+N).factorial:ℝ)/(n+N+1)
@@ -149,6 +150,7 @@ theorem integral_gaussian_eq_laguerre {a : ℂ} {n : ℕ}
   linear_combination ((Real.sqrt x:ℂ)^a/2*exp (-(x:ℂ)))*hg'
 
 /-- A normalized Bessel–Gaussian term for the shifted Laguerre series. -/
+@[expose]
 def gaussianTerm (a : ℂ) (c : ℝ) (N n : ℕ) (t : ℝ) : ℂ :=
   (t:ℂ)^(a+1)*exp (-(t:ℂ)^2)*besselJ a (c*t)*
     (t:ℂ)^(2*(n+N))/((n+N).factorial:ℂ)/(n+N+1)
@@ -248,6 +250,7 @@ theorem summable_laguerre_div_succ {a : ℂ} (ha : a.re < 1/2) {x : ℝ} (hx : 0
   simpa only [Nat.cast_add] using hs'''
 
 /-- The Laguerre generating kernel on the open unit interval. -/
+@[expose]
 def generatingKernel (a : ℂ) (x t : ℝ) : ℂ :=
   (1-(t:ℂ))^(-a-1)*exp (-(x:ℂ)*t/(1-t))
 

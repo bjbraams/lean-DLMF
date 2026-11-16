@@ -28,7 +28,7 @@ The condition `z ∉ 𝕃` of DLMF is, eventually as `ℑτ → ∞`, the condit
 §23.13 (zeros of `℘`) only refers to Eichler and Zagier (1982) and contains no formula.
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair Asymptotics UpperHalfPlane Filter
 open scoped Real

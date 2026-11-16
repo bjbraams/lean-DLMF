@@ -35,7 +35,7 @@ being computed by shooting. The Wronskian of two solutions of 29.2.1 is constant
 first-derivative term), so it is evaluated at `0`.
 -/
 
-@[expose] public section
+public section
 
 open DLMF.JacobiElliptic DLMF.Elliptic
 open scoped Real

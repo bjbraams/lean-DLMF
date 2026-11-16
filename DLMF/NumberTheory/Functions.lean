@@ -49,7 +49,7 @@ functions (`⌊1/n⌋`, `φ = φ₀`, `d`, `d_k`, `σ_α`, `J_k`, `μ`, `λ`) ar
 `p^α ≠ 1` for every prime `p ∣ n`, which holds for every real `α ≠ 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Asymptotics ArithmeticFunction
 open scoped ArithmeticFunction.sigma ArithmeticFunction.Moebius ArithmeticFunction.omega
@@ -233,6 +233,7 @@ private lemma jordanTotient_zero_right (k : ℕ) : jordanTotient k 0 = 0 := by
   · simp [jordanTotient]
 
 /-- Jordan's totient as an integer-valued arithmetic function. -/
+@[expose]
 def jordanArithmeticFunction (k : ℕ) : ArithmeticFunction ℤ :=
   ⟨fun n ↦ jordanTotient k n, by simp [jordanTotient_zero_right]⟩
 

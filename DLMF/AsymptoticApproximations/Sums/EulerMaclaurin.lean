@@ -52,7 +52,7 @@ DLMFMathlib's `periodicBernoulli`; `ζ` is Mathlib's `riemannZeta` and `γ` is
 `Real.eulerMascheroniConstant`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset MeasureTheory Set intervalIntegral Filter Asymptotics
 open scoped Nat Topology Real

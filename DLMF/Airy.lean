@@ -5,6 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMF.Airy.ComplexEnvelopes
+
+public import DLMF.Airy.Basic
+
 public import DLMF.Airy.HypergeometricBasis
 
 public import DLMF.Airy.Properties

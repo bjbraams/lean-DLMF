@@ -15,7 +15,7 @@ synopsis O-7.15. The function is Mathlib's canonical reciprocal-Gamma series;
 there is no ordinary-function evaluation at a singular lower parameter.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.Confluent
 

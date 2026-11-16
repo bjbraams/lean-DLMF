@@ -35,7 +35,7 @@ identities for `Li₂` by the derivative-equals-zero method, with the constant f
 `x → 1⁻`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology Real
@@ -47,6 +47,7 @@ namespace DLMF.Polylog
 open DLMF.Zeta (polylogSeries polylogSeries_zero_arg)
 
 /-- The kernel `Li₂(t)/t`, extended by `1` at `t = 0`. -/
+@[expose]
 def trilogKernel (t : ℝ) : ℝ := dslope Real.dilog 0 t
 
 /-- The kernel away from `0`. -/
@@ -73,6 +74,7 @@ theorem continuousOn_trilogKernel_Icc : ContinuousOn trilogKernel (Icc (-1) 1) :
     ⟨Real.continuousOn_dilog, (Real.hasDerivAt_dilog (by norm_num)).differentiableAt⟩
 
 /-- The real trilogarithm `Li₃(x) = ∫₀ˣ Li₂(t)/t dt` for `x ≤ 1` (Duverney (8.28)). -/
+@[expose]
 def Real.trilog (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, trilogKernel t
 
 /-- `Li₃' = Li₂(x)/x` on `(-∞, 1)`. -/

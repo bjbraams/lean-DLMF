@@ -17,7 +17,7 @@ justify the uncancelled quotient at every parameter. The cancelled quotient agre
 regular series at this removable zero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries

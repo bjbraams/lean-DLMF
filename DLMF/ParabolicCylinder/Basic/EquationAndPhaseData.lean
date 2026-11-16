@@ -33,7 +33,7 @@ only away from positive half-integral parameters; the bar does not denote comple
 phases are principal representatives; a continuous lift differs by integral multiples of `2π`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -43,49 +43,58 @@ namespace DLMF.Confluent
 
 /-- The scalar quadratic-potential equation `f″(z) + (az²+bz+c)f(z) = 0`, written using totalized
 iterated derivatives. -/
-@[dlmf 12.2.E1]
+@[expose,
+  dlmf 12.2.E1]
 def IsQuadraticCylinderSolution (a b c : ℂ) (f : ℂ → ℂ) : Prop :=
   ∀ z, iteratedDeriv 2 f z+(a*z^2+b*z+c)*f z=0
 
 /-- The oscillatory Weber equation `f″(z) + (z²/4-a)f(z) = 0`, written using totalized iterated
 derivatives. -/
-@[dlmf 12.2.E3]
+@[expose,
+  dlmf 12.2.E3]
 def IsOscillatoryCylinderSolution (a : ℂ) (f : ℂ → ℂ) : Prop :=
   ∀ z, iteratedDeriv 2 f z+(z^2/4-a)*f z=0
 
 /-- The barred U solution; meaningful only away from positive half-integral parameters, not complex
 conjugation. -/
-@[dlmf 12.2.E21]
+@[expose,
+  dlmf 12.2.E21]
 def parabolicCylinderUBar (a z : ℂ) : ℂ :=
   Gamma (1/2-a)*parabolicCylinderV a z
 
 /-- The derivative of the Gamma-normalized second cylinder solution: `Γ(1/2-a) V′(a,z)`. -/
+@[expose]
 def parabolicCylinderUBarDeriv (a z : ℂ) : ℂ :=
   Gamma (1/2-a)*parabolicCylinderVDeriv a z
 
 /-- The modulus of the complex pair `U(a,x) + i UBar(a,x)` on the real axis. -/
-@[dlmf 12.2.E22]
+@[expose,
+  dlmf 12.2.E22]
 def parabolicCylinderF (a x : ℝ) : ℝ :=
   ‖parabolicCylinderU a x+I*parabolicCylinderUBar a x‖
 
 /-- Principal phase representative; a continuous lift differs by integral multiples of two pi. -/
-@[dlmf 12.2.E22]
+@[expose,
+  dlmf 12.2.E22]
 def parabolicCylinderTheta (a x : ℝ) : ℝ :=
   arg ((parabolicCylinderU a x+I*parabolicCylinderUBar a x))
 
 /-- The modulus of the derivative pair `U′(a,x) + i UBar′(a,x)` on the real axis. -/
-@[dlmf 12.2.E23]
+@[expose,
+  dlmf 12.2.E23]
 def parabolicCylinderG (a x : ℝ) : ℝ :=
   ‖parabolicCylinderUDeriv a x+I*parabolicCylinderUBarDeriv a x‖
 
 /-- Principal phase representative; a continuous lift differs by integral multiples of two pi. -/
-@[dlmf 12.2.E23]
+@[expose,
+  dlmf 12.2.E23]
 def parabolicCylinderPsi (a x : ℝ) : ℝ :=
   arg (-(parabolicCylinderUDeriv a x+I*parabolicCylinderUBarDeriv a x))
 
 /-- The generalized cylinder equation with nonzero exponent parameter `lam`, evaluated at the
 specified argument. -/
-@[dlmf 12.15.E1]
+@[expose,
+  dlmf 12.15.E1]
 def IsGeneralizedCylinderSolution (ν lam : ℂ) (f : ℂ → ℂ) (z : ℂ) : Prop :=
   lam ≠ 0 ∧ iteratedDeriv 2 f z+(ν+1/lam-z^lam/lam^2)*f z=0
 

@@ -37,7 +37,7 @@ explicit loop `pochhammerLoop` (four circles through the base point), with branc
 along the path and principal values at the start (`localBranchCpow`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Polynomial
 open scoped Topology Real

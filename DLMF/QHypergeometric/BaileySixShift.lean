@@ -16,7 +16,7 @@ The root-free central factor supplies the unit Bailey numerator without division
 any shifted lower product.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Topology
@@ -25,9 +25,11 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.BaileySixSummation
 
 /-- The argument of the shifted unilateral sum at the geometric parameter node. -/
+@[expose]
 def shiftArgument (a b c d q : ℂ) (m : ℕ) : ℂ := a * q ^ (m + 1) / (b * c * d)
 
 /-- The constant left by shifting the bilateral series from `-m` to zero. -/
+@[expose]
 def shiftFactor (a b c d q : ℂ) (m : ℕ) : ℂ :=
   (1 - a / q ^ (2 * m)) * qPochhammerInf q q * qPochhammerInf (q / b) q *
     qPochhammerInf (q / c) q * qPochhammerInf (q / d) q *

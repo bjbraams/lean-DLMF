@@ -34,7 +34,7 @@ for `cd`, `dc`, `sd`, `sc` as `k → 1-`, which hold for every `z` (DLMF exclude
 the limit, where Lean's junk values still give the stated limit).
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic Filter
 
@@ -181,6 +181,7 @@ private lemma tendsto_jacobiTheta₂_add_half (hw : Tendsto w l (𝓝 w0))
   exact key
 
 /-- Limits of the normalized theta functions as `Im τ → ∞`. -/
+@[expose]
 noncomputable def jacobiLetterThetaLimit (p : JacobiLetter) (z : ℂ) : ℂ :=
   match p with
   | .s => Complex.sin z
@@ -492,221 +493,156 @@ Complex.cosh z`. -/
 private lemma cos_neg_I_mul_eq_cosh (z : ℂ) : Complex.cos (-I * z) = Complex.cosh z := by
   rw [show -I * z = (-z) * I by ring, Complex.cos_mul_I, Complex.cosh_neg]
 
+/-- The four hyperbolic limit factors: `sinh` for `s`, `cosh` for `n`, and one
+for `c` and `d`. Their quotients give the limiting forms of Table 22.5.4. -/
+@[expose] def jacobiLetterHyperbolicLimit : JacobiLetter → ℂ → ℂ
+  | .s, z => Complex.sinh z
+  | .n, z => Complex.cosh z
+  | .c, _ => 1
+  | .d, _ => 1
+
+/-- The hyperbolic limit factors have the stated four-case definition. -/
+theorem jacobiLetterHyperbolicLimit_def (p : JacobiLetter) (z : ℂ) :
+    jacobiLetterHyperbolicLimit p z =
+      match p with
+      | .s => Complex.sinh z
+      | .n => Complex.cosh z
+      | .c => 1
+      | .d => 1 := by cases p <;> rfl
+
+/-- The imaginary modular swap converts each trigonometric factor to a hyperbolic factor. -/
+private lemma thetaLimit_modularSwap_neg_I (p : JacobiLetter) (z : ℂ) :
+    jacobiLetterThetaLimit (jacobiLetterModularSwap p) (-I * z) =
+      (if p = .s then -I else 1) * jacobiLetterHyperbolicLimit p z := by
+  cases p <;> simp [jacobiLetterThetaLimit, jacobiLetterModularSwap,
+    jacobiLetterHyperbolicLimit, sin_I_mul_eq_sinh_mul_I,
+    cos_I_mul_eq_cosh] <;> ring
+
+/-- Table 22.5.4 in letter-indexed form: the limit at real modulus one is the
+quotient of hyperbolic factors, provided its denominator is nonzero. -/
+@[dlmf 22.5.T4]
+theorem tendsto_jacobiPQ_one {p q : JacobiLetter} (hpq : p ≠ q) (z : ℂ)
+    (hq : jacobiLetterHyperbolicLimit q z ≠ 0) :
+    Tendsto (fun k : ℝ => jacobiPQ p q z k) (𝓝[<] 1)
+      (𝓝 (jacobiLetterHyperbolicLimit p z / jacobiLetterHyperbolicLimit q z)) := by
+  have hq' : jacobiLetterThetaLimit (jacobiLetterModularSwap q) (-I * z) ≠ 0 := by
+    rw [thetaLimit_modularSwap_neg_I]
+    exact mul_ne_zero (by split <;> simp [I_ne_zero]) hq
+  have h := tendsto_jacobiPQ_modulus_one hpq z hq'
+  simp only [thetaLimit_modularSwap_neg_I] at h
+  convert h using 2
+  cases p <;> cases q <;>
+    simp [jacobiLetterHyperbolicLimit] at * <;> field_simp <;> simp [I_sq]
+
 /-- Table T4: `sn(z, k) → Complex.tanh z` as real `k → 1-`, away from the poles of the
 limit. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiSn_one (z : ℂ) (hz : Complex.cosh z ≠ 0) :
     Tendsto (fun k : ℝ => jacobiSn z k) (𝓝[<] 1) (𝓝 (Complex.tanh z)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .s) (q := .n) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, hz, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiSn, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .s) (q := .n) (by decide) z
+      (by simpa [jacobiLetterHyperbolicLimit] using hz)
 
 /-- Table T4: `cd(z, k) → 1` as real `k → 1-`, for every `z`; DLMF excludes
 the poles of the limit, where Lean's division by zero applies. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiCd_one (z : ℂ) :
     Tendsto (fun k : ℝ => jacobiCd z k) (𝓝[<] 1) (𝓝 (1)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .c) (q := .d) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiCd, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .c) (q := .d) (by decide) z
+      (by simp [jacobiLetterHyperbolicLimit])
 
 /-- Table T4: `dc(z, k) → 1` as real `k → 1-`, for every `z`; DLMF excludes
 the poles of the limit, where Lean's division by zero applies. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiDc_one (z : ℂ) :
     Tendsto (fun k : ℝ => jacobiDc z k) (𝓝[<] 1) (𝓝 (1)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .d) (q := .c) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiDc, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .d) (q := .c) (by decide) z
+      (by simp [jacobiLetterHyperbolicLimit])
 
 /-- Table T4: `ns(z, k) → (Complex.tanh z)⁻¹` as real `k → 1-`, away from the poles of
 the limit. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiNs_one (z : ℂ) (hz : Complex.sinh z ≠ 0) :
     Tendsto (fun k : ℝ => jacobiNs z k) (𝓝[<] 1) (𝓝 ((Complex.tanh z)⁻¹)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .n) (q := .s) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, hz, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiNs, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .n) (q := .s) (by decide) z
+      (by simpa [jacobiLetterHyperbolicLimit] using hz)
 
 /-- Table T4: `cn(z, k) → (Complex.cosh z)⁻¹` as real `k → 1-`, away from the poles of
 the limit. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiCn_one (z : ℂ) (hz : Complex.cosh z ≠ 0) :
     Tendsto (fun k : ℝ => jacobiCn z k) (𝓝[<] 1) (𝓝 ((Complex.cosh z)⁻¹)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .c) (q := .n) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, hz, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiCn, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .c) (q := .n) (by decide) z
+      (by simpa [jacobiLetterHyperbolicLimit] using hz)
 
 /-- Table T4: `sd(z, k) → Complex.sinh z` as real `k → 1-`, for every `z`; DLMF excludes
 the poles of the limit, where Lean's division by zero applies. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiSd_one (z : ℂ) :
     Tendsto (fun k : ℝ => jacobiSd z k) (𝓝[<] 1) (𝓝 (Complex.sinh z)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .s) (q := .d) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiSd, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .s) (q := .d) (by decide) z
+      (by simp [jacobiLetterHyperbolicLimit])
 
+set_option linter.unusedVariables false in
 /-- Table T4: `nc(z, k) → Complex.cosh z` as real `k → 1-`, away from the poles of the
 limit. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiNc_one (z : ℂ) (hz : Complex.cosh z ≠ 0) :
     Tendsto (fun k : ℝ => jacobiNc z k) (𝓝[<] 1) (𝓝 (Complex.cosh z)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .n) (q := .c) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, hz, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiNc, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .n) (q := .c) (by decide) z
+      (by simp [jacobiLetterHyperbolicLimit])
 
 /-- Table T4: `ds(z, k) → (Complex.sinh z)⁻¹` as real `k → 1-`, away from the poles of
 the limit. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiDs_one (z : ℂ) (hz : Complex.sinh z ≠ 0) :
     Tendsto (fun k : ℝ => jacobiDs z k) (𝓝[<] 1) (𝓝 ((Complex.sinh z)⁻¹)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .d) (q := .s) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, hz, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiDs, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .d) (q := .s) (by decide) z
+      (by simpa [jacobiLetterHyperbolicLimit] using hz)
 
 /-- Table T4: `dn(z, k) → (Complex.cosh z)⁻¹` as real `k → 1-`, away from the poles of
 the limit. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiDn_one (z : ℂ) (hz : Complex.cosh z ≠ 0) :
     Tendsto (fun k : ℝ => jacobiDn z k) (𝓝[<] 1) (𝓝 ((Complex.cosh z)⁻¹)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .d) (q := .n) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, hz, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiDn, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .d) (q := .n) (by decide) z
+      (by simpa [jacobiLetterHyperbolicLimit] using hz)
 
+set_option linter.unusedVariables false in
 /-- Table T4: `nd(z, k) → Complex.cosh z` as real `k → 1-`, away from the poles of the
 limit. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiNd_one (z : ℂ) (hz : Complex.cosh z ≠ 0) :
     Tendsto (fun k : ℝ => jacobiNd z k) (𝓝[<] 1) (𝓝 (Complex.cosh z)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .n) (q := .d) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, hz, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiNd, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .n) (q := .d) (by decide) z
+      (by simp [jacobiLetterHyperbolicLimit])
 
 /-- Table T4: `sc(z, k) → Complex.sinh z` as real `k → 1-`, for every `z`; DLMF excludes
 the poles of the limit, where Lean's division by zero applies. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiSc_one (z : ℂ) :
     Tendsto (fun k : ℝ => jacobiSc z k) (𝓝[<] 1) (𝓝 (Complex.sinh z)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .s) (q := .c) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiSc, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .s) (q := .c) (by decide) z
+      (by simp [jacobiLetterHyperbolicLimit])
 
 /-- Table T4: `cs(z, k) → (Complex.sinh z)⁻¹` as real `k → 1-`, away from the poles of
 the limit. -/
 @[dlmf 22.5.T4]
 theorem tendsto_jacobiCs_one (z : ℂ) (hz : Complex.sinh z ≠ 0) :
     Tendsto (fun k : ℝ => jacobiCs z k) (𝓝[<] 1) (𝓝 ((Complex.sinh z)⁻¹)) := by
-  have h := tendsto_jacobiPQ_modulus_one (p := .c) (q := .s) (by decide) z
-    (by simp [jacobiLetterThetaLimit, jacobiLetterModularSwap, sin_I_mul_eq_sinh_mul_I,
-          cos_I_mul_eq_cosh, hz, I_ne_zero])
-  convert h using 2
-  · rfl
-  · simp only [jacobiLetterThetaLimit, jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte,
-        sin_neg_I_mul_eq_neg_sinh_mul_I, cos_neg_I_mul_eq_cosh,
-      Complex.tanh_eq_sinh_div_cosh]
-    field_simp
-    try ring_nf
-    try simp only [I_sq]
-    try ring_nf
+  simpa [jacobiCs, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
+    tendsto_jacobiPQ_one (p := .c) (q := .s) (by decide) z
+      (by simpa [jacobiLetterHyperbolicLimit] using hz)
 
 end DLMF.JacobiElliptic
 

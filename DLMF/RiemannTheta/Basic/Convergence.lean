@@ -38,7 +38,7 @@ and a product majorant built from Mathlib's one-variable bound
 `summable_pow_mul_jacobiTheta₂_term_bound`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Matrix Finset Filter Topology
 open scoped Real

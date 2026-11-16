@@ -16,7 +16,7 @@ logarithm of the Laplace parameter. This retains the branch through strips cross
 `Im ζ = ±π`, as required for the continuation in DLMF §2.4(i).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics Complex Finset
 open scoped Topology Real

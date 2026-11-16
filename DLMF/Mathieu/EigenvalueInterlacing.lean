@@ -35,7 +35,7 @@ gives the leading term of `a_m(q) - b_m(q)` (DLMF 28.6.15).
   `a_m(q) - b_m(q) = 2q^m/(2^{m-1}(m-1)!)² (1 + O(q²))` (DLMF 28.6.15).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real
@@ -641,9 +641,11 @@ private lemma isBigO_sub_of_mul_one_add {f : ℝ → ℝ} {K C : ℝ} {m : ℕ} 
 private def descendingCoefficientReal (m k : ℕ) : ℝ :=
   ((m - k - 1).factorial : ℝ) / ((k.factorial : ℝ) * ((m - 1).factorial : ℝ)) / 4 ^ k
 
+/-- The descending real Fourier coefficient is positive. -/
 private lemma descendingCoefficientReal_pos (m k : ℕ) : 0 < descendingCoefficientReal m k := by
   unfold descendingCoefficientReal; positivity
 
+/-- The real descending coefficient embeds as the complex coefficient. -/
 private lemma ofReal_descendingCoefficientReal (m k : ℕ) :
     (descendingCoefficientReal m k : ℂ) = descendingCoefficient m k := by
   simp [descendingCoefficientReal, descendingCoefficient]

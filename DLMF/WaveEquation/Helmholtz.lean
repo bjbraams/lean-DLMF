@@ -42,7 +42,7 @@ The Laplacians are written with iterated one-variable derivatives. In each case 
 computation reduces to the contiguous relation `₀F̃₁(c; w) = c ₀F̃₁(c+1; w) + w ₀F̃₁(c+2; w)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real
@@ -104,11 +104,13 @@ theorem hasDerivAt_pow_affine' (p q : ℂ) (m : ℕ) (t : ℝ) :
   ((hasDerivAt_pow_affine p q (m - 1) t).const_mul (m : ℂ)).mul_const q
 
 /-- The two-dimensional Laplacian in Cartesian coordinates, through second partial derivatives. -/
+@[expose]
 def laplacian2 (u : ℝ → ℝ → ℂ) (x y : ℝ) : ℂ :=
   iteratedDeriv 2 (fun t => u t y) x + iteratedDeriv 2 (fun t => u x t) y
 
 /-- The cylinder wave `(x+iy)ⁿ ₀F̃₁(n+1; -k²(x²+y²)/4)`, which equals `(2/k)ⁿ J_n(kr) e^{inφ}`
 in polar coordinates. -/
+@[expose]
 def cylinderWave (n : ℕ) (k : ℂ) (x y : ℝ) : ℂ :=
   ((x : ℂ) + I * y) ^ n * regularizedHG01 (n + 1) (-(k ^ 2) * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2) / 4)
 
@@ -156,12 +158,14 @@ theorem helmholtz_cylinderWave (n : ℕ) (k : ℂ) (x y : ℝ) :
     ((n : ℂ) * ((n - 1 : ℕ) : ℂ) * ((x : ℂ) + I * y) ^ (n - 1 - 1) * G0) * I_sq
 
 /-- The three-dimensional Laplacian in Cartesian coordinates. -/
+@[expose]
 def laplacian3 (u : ℝ → ℝ → ℝ → ℂ) (x y z : ℝ) : ℂ :=
   iteratedDeriv 2 (fun t => u t y z) x + iteratedDeriv 2 (fun t => u x t z) y +
     iteratedDeriv 2 (fun t => u x y t) z
 
 /-- The spherical wave `(x+iy)ⁿ ₀F̃₁(n+3/2; -k²r²/4)`, proportional to
 `j_n(kr) Pⁿₙ(cos θ) e^{inφ}` in spherical coordinates. -/
+@[expose]
 def sphericalWave (n : ℕ) (k : ℂ) (x y z : ℝ) : ℂ :=
   ((x : ℂ) + I * y) ^ n *
     regularizedHG01 (n + 3 / 2) (-(k ^ 2) * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2 + (z : ℂ) ^ 2) / 4)
@@ -295,6 +299,7 @@ theorem sphericalWave_spherical (n : ℕ) {k : ℂ} {r : ℝ} (hkr : k * r ≠ 0
     regularizedHG01 (n + 3 / 2) (-((k * r) ^ 2 / 4)))) * hinv
 
 /-- Temme's heat-conduction mode in a cylinder (§10.3.1): `J₀(jr) e^{-j²t}`. -/
+@[expose]
 def heatMode (j r t : ℝ) : ℂ := besselJ 0 (j * r) * exp (-(j ^ 2) * t)
 
 /-- The mode solves the radially symmetric heat equation `u_rr + u_r/r = u_t` for `r ≠ 0`. -/

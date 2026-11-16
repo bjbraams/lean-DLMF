@@ -29,7 +29,7 @@ integrand of `Γ_m(s₁, …, s_m)` then factors into one-dimensional Gamma and 
 * `hasIntegralOn_multivariateGammaVecIntegrand`: the factorized evaluation behind 35.3.1–35.3.2.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset Set
 open scoped ENNReal
@@ -39,6 +39,7 @@ namespace DLMF.MatrixArgument
 /-! ## Cholesky coordinates (helpers for 35.3.1–35.3.2) -/
 
 /-- The Cholesky Jacobian `2^m ∏ L_ii^{m-i}`. -/
+@[expose]
 def choleskyJacobian {m : ℕ} (x : TauCeti.lowerTriangle m → ℝ) : ℝ :=
   2 ^ m * ∏ i : Fin m, x ⟨(i, i), le_rfl⟩ ^ (m - i.1)
 
@@ -106,6 +107,7 @@ lemma leadingMinor_lowerTriangleMatrix_mul_transpose {m : ℕ}
 
 /-- The positive-diagonal factor in Cholesky coordinates: the Jacobian `2t` times the Gamma
 density in `t²`, extended by zero to `t ≤ 0`. -/
+@[expose]
 def choleskyDiagFactor (c : ℂ) (t : ℝ) : ℂ :=
   (Ioi (0 : ℝ)).indicator
     (fun t : ℝ => ((2 * t : ℝ) : ℂ) * ((Real.exp (-t ^ 2) : ℂ) * ((t ^ 2 : ℝ) : ℂ) ^ (c - 1))) t
@@ -169,15 +171,18 @@ private lemma sum_ite_sub_succ_eq_sub {m : ℕ} (s : Fin m → ℂ) (p : ℂ) (i
   simp [hS, i.2]
 
 /-- The exponent `s_j - s_{j+1}` (with `s_{m+1} = (m+1)/2`) in 35.3.2. -/
+@[expose]
 def multivariateGammaVecExponent {m : ℕ} (s : Fin m → ℂ) (j : Fin m) : ℂ :=
   s j - if h : j.1 + 1 < m then s ⟨j.1 + 1, h⟩ else ((m : ℂ) + 1) / 2
 
 /-- The integrand of 35.3.2. -/
+@[expose]
 def multivariateGammaVecIntegrand {m : ℕ} (s : Fin m → ℂ) (X : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   (expTrace (-X) : ℂ) * ∏ j : Fin m,
       ((leadingMinor X (j.1 + 1) : ℝ) : ℂ) ^ (multivariateGammaVecExponent s j)
 
 /-- The one-dimensional factors of 35.3.2 in Cholesky coordinates. -/
+@[expose]
 def multivariateGammaVecCholeskyFactor {m : ℕ} (s : Fin m → ℂ)
     (ij : TauCeti.lowerTriangle m) (t : ℝ) : ℂ :=
   if ij.1.1 = ij.1.2 then choleskyDiagFactor (s ij.1.1 - (ij.1.1 : ℂ) / 2) t

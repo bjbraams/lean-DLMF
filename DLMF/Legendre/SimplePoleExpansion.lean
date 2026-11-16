@@ -19,7 +19,7 @@ finite-truncation multiplier. Source: Olver, *Asymptotics and Special Functions*
 Chapter 12, §§12–13, pp. 463–474.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ODE
 open DLMF.AsymptoticApproximations.Real
@@ -30,6 +30,7 @@ namespace DLMF.Legendre.SimplePole
 /-- The analytic perturbation at `zeta=0`, with its exact removable value.
 Its other poles are `zeta=-(k*pi)^2`, `k>=1`.
 Olver, Chapter 12, (12.07), p. 464. -/
+@[expose]
 def perturbation (m ζ : ℂ) : ℂ :=
   if ζ = 0 then -(m ^ 2 - 1 / 4) / 12 else
     (m ^ 2 - 1 / 4) / 4 * ((sinh (sqrt ζ))⁻¹ ^ 2 - ζ⁻¹)
@@ -42,6 +43,7 @@ theorem perturbation_def (m ζ : ℂ) : perturbation m ζ =
 /-- The canonical coefficient normalization is
 `A_(s+1)(0)=2*m*B_s(0)`. Substitution of negative `m` retains that sign.
 Olver, Chapter 12, (12.10)–(12.12), p. 465. -/
+@[expose]
 def IsCoefficientSequence (m : ℂ) (A B : ℕ → ℂ → ℂ) (D : Set ℂ) : Prop :=
   IsSimplePoleCoefficientSequence (perturbation m) m A B D ∧
     ∀ s, A (s + 1) 0 = 2 * m * B s 0
@@ -66,6 +68,7 @@ theorem exists_coefficientSequence {D : Set ℂ} (hD : IsOpen D)
 /-- The actual exterior `P` compound approximation, using the signed coefficients
 at `-m` and the consecutive orders `m,m-1`. Olver, Chapter 12,
 (12.16), p. 466. -/
+@[expose]
 def approximationP (A B : ℕ → ℂ → ℂ) (m u ξ : ℝ) (n : ℕ) : ℂ :=
   DLMF.Bessel.besselI m (u * ξ) * ∑ s ∈ Finset.range (n + 1), A s (ξ ^ 2) / (u : ℂ) ^ (2 * s) +
     (ξ / u : ℝ) * DLMF.Bessel.besselI (m - 1) (u * ξ) *
@@ -81,6 +84,7 @@ theorem approximationP_def (A B : ℕ → ℂ → ℂ) (m u ξ : ℝ) (n : ℕ) 
 
 /-- The actual exterior `Q` compound approximation. Olver, Chapter 12,
 (12.13), p. 465. -/
+@[expose]
 def approximationQ (A B : ℕ → ℂ → ℂ) (m u ξ : ℝ) (n : ℕ) : ℂ :=
   DLMF.Bessel.besselK m (u * ξ) * ∑ s ∈ Finset.range (n + 1), A s (ξ ^ 2) / (u : ℂ) ^ (2 * s) -
     (ξ / u : ℝ) * DLMF.Bessel.besselK (m + 1) (u * ξ) *

@@ -27,7 +27,7 @@ These estimates support DLMF §14.15.
 
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.Bessel.ModifiedComparison
 
 /-- The positive-axis exponential normalization of `K_ν`, for every complex order. -/

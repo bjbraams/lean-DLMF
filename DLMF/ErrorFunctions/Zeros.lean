@@ -44,7 +44,7 @@ The orderings and classifications are derived from the enumeration statements
 `DLMF.ErrorFunctions.ZeroClassification`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -52,12 +52,14 @@ open DLMF.Core
 namespace DLMF.Confluent
 
 /-- The selected upper-half-plane error-function zeros, indexed from one. -/
+@[expose]
 def errorFunctionZero (complement : Bool) (k : ℕ) : ℂ :=
   orderedZero (if complement then erfc else erf)
       (if complement then {z : ℂ | π/2 < arg z ∧ arg z < 3*π/4} else
       {z : ℂ | 0 < z.re ∧ 0 < z.im}) k
 
 /-- Fresnel representatives in the first octant; the other octants follow by symmetry. -/
+@[expose]
 def fresnelFunctionZero (sine : Bool) (k : ℕ) : ℂ :=
   orderedZero (if sine then fresnelS else fresnelC) {z : ℂ | 0 < arg z ∧ arg z < π/4} k
 
@@ -336,12 +338,14 @@ theorem fresnelTail_zero_classification (z : ℂ) :
   rw [ht, mul_eq_zero, or_iff_right hne]
 
 /-- Large error-function zero variable λ. -/
-@[dlmf 7.13.E2, dlmf 7.13.E4]
+@[expose,
+  dlmf 7.13.E2, dlmf 7.13.E4]
 def errorZeroLambda (k : ℕ) : ℝ :=
   Real.sqrt (((k : ℝ)-1/8)*π)
 
 /-- Logarithmic error-function zero variable μ. -/
-@[dlmf 7.13.E2, dlmf 7.13.E4]
+@[expose,
+  dlmf 7.13.E2, dlmf 7.13.E4]
 def errorZeroMu (complement : Bool) (k : ℕ) : ℝ :=
   Real.log ((if complement then 2 else 1)*errorZeroLambda k*Real.sqrt (2*π))
 
@@ -363,12 +367,14 @@ theorem errorFunctionZero_asymptotic (complement : Bool) :
   sorry
 
 /-- Fresnel zero variable λ. -/
-@[dlmf 7.13.E6, dlmf 7.13.E7]
+@[expose,
+  dlmf 7.13.E6, dlmf 7.13.E7]
 def fresnelZeroLambda (sine : Bool) (k : ℕ) : ℝ :=
   if sine then 2*Real.sqrt k else Real.sqrt (4*(k : ℝ)-1)
 
 /-- Fresnel zero logarithmic variable α. -/
-@[dlmf 7.13.E6, dlmf 7.13.E7]
+@[expose,
+  dlmf 7.13.E6, dlmf 7.13.E7]
 def fresnelZeroAlpha (sine : Bool) (k : ℕ) : ℝ :=
   2/π*Real.log (π*fresnelZeroLambda sine k)
 

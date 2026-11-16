@@ -17,13 +17,14 @@ arguments is the Hurwitz zeta value. The logarithmic term tends to zero and the 
 Lerch series converges to its absolutely convergent value on the unit circle.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Set Filter MeasureTheory
 open scoped Real Topology Nat
 
 namespace DLMF.Zeta.LerchLogarithmic
 
 /-- The weighted Lerch function with its positive-integer logarithmic term removed. -/
+@[expose]
 def integerExpression (a : ℂ) (n : ℕ) (w : ℂ) : ℂ :=
   exp (a * w) * lerchPhi (exp w) (n + 1) a -
     w ^ n / n ! * (digamma (n + 1) - digamma a - log (-w))

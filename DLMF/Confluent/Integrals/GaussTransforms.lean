@@ -28,7 +28,7 @@ Laplace transform after `s = t²`, and the outer integral becomes Tricomi's Gaus
 DLMF 13.4.8 after `u = 1/v`. Holomorphy in `z` extends it to the half-plane.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory FormalMultilinearSeries
 

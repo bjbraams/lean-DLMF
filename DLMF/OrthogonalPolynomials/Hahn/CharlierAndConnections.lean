@@ -34,7 +34,7 @@ Laguerre and Hermite polynomials.
 * `charlier_recurrence`: the three-term recurrence of the Charlier polynomials in the degree.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -293,6 +293,7 @@ theorem meixner_limit_charlier {a : ℝ} (ha : 0 < a) (n : ℕ) (x : ℂ) :
       pochhammer (b : ℂ) k) * e
 
 /-- Charlier polynomials as polynomials in `x`. -/
+@[expose]
 def charlierPoly (a : ℂ) (n : ℕ) : ℂ[X] :=
   ∑ k ∈ Finset.range (n + 1), C (pochhammer (-(n : ℂ)) k * (-a⁻¹) ^ k / k.factorial) *
     (ascPochhammer ℂ k).comp (-X)

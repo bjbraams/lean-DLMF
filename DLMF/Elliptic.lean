@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMF.Elliptic.Basic
+
 public import DLMF.Elliptic.PendulumEnergy
 
 public import DLMF.Elliptic.Complete

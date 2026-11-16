@@ -82,7 +82,7 @@ congruence 27.14.20 compares `q`-expansions in `E₁₂ - E₆² = c Δ` (Mathli
 `EisensteinSeries.E_qExpansion_coeff`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Asymptotics ArithmeticFunction Complex
 open UpperHalfPlane hiding I
@@ -99,6 +99,7 @@ open PowerSeries
 open scoped PowerSeries.WithPiTopology
 
 /-- The partition generating function as a formal power series. -/
+@[expose]
 def partitionPowerSeries : PowerSeries ℤ :=
   PowerSeries.mk fun n ↦ (partitionFunction n : ℤ)
 
@@ -502,7 +503,8 @@ theorem dedekindSum_eq (h k : ℤ) :
   rfl
 
 /-- DLMF 27.14.10: `A_k(n) = ∑_{1≤h≤k, (h,k)=1} exp(πi s(h, k) - 2πi n h/k)`. -/
-@[dlmf 27.14.E10]
+@[expose,
+  dlmf 27.14.E10]
 def rademacherA (k n : ℕ) : ℂ :=
   ∑ h ∈ (Finset.Icc 1 k).filter (fun h ↦ h.Coprime k),
     cexp (π * I * (DLMF.Weierstrass.dedekindSum h k : ℂ) - 2 * π * I * n * h / k)
@@ -715,7 +717,8 @@ theorem ramanujanTau_mul {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
 
 /-- §27.14(vi): Lehmer's conjecture `τ(n) ≠ 0` for `n ≥ 1` (open; stated as a proposition
 only). -/
-@[dlmf 27.14.vi]
+@[expose,
+  dlmf 27.14.vi]
 def LehmerConjecture : Prop := ∀ n : ℕ, 1 ≤ n → ramanujanTau n ≠ 0
 
 /-- DLMF 27.14.20: `τ(n) ≡ σ₁₁(n) (mod 691)`. -/

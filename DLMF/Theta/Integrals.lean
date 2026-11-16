@@ -37,7 +37,7 @@ evaluate to `0` there; 20.10.3 is therefore stated for `s ≠ 1`, with the value
 separately.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology MeasureTheory
 open scoped Real
@@ -312,6 +312,7 @@ theorem mellin_jacobiThetaThreeNullTau_sub_one {s : ℂ} (hs : 1 < s.re) :
   field_simp
 
 /-- `1 - θ₄(0|it)` (helper for 20.10.3). -/
+@[expose]
 noncomputable def oneSubJacobiThetaFourNullI (t : ℝ) : ℂ := 1 - jacobiThetaFourNullTau (I * t)
 
 /-- `1/2 ≠ 0` in `UnitAddCircle`. -/

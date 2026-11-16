@@ -64,7 +64,7 @@ convolution `terminating_3F2_convolution`; the balanced `₄F₃` transformation
 convolution form `balanced_4F3_convolution_of_regular` of Whipple's transformation.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset
 open scoped Topology Real
 noncomputable section
@@ -1106,7 +1106,8 @@ theorem generalizedHypergeometric_whipple_general (a b c d e f : ℂ)
 
 /-- The Thomae expression supplies parameter continuation beyond the original unit
 series region; at Gamma poles its totalized value is not an assigned finite limit. -/
-@[dlmf 16.4.E11]
+@[expose,
+  dlmf 16.4.E11]
 def gen3F2UnitThomae (a b c d e : ℂ) : ℂ :=
   Gamma e * Gamma (d + e - a - b - c) /
     (Gamma (e - a) * Gamma (d + e - b - c)) *

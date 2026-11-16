@@ -1,0 +1,216 @@
+{
+  "baseline": "working tree after ProofRound20261115.json",
+  "baseline_commit": "2da387eeb95c8bb7ff1712ef8112e3eee0df07a0",
+  "checked_public_declarations": 28082,
+  "baseline_direct_admissions": 2323,
+  "remaining_direct_admissions": 2301,
+  "resolved_declarations": [
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_one",
+      "module": "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+      "line": 40,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_neg_one",
+      "module": "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+      "line": 56,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_neg",
+      "module": "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+      "line": 72,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.laguerreExtended_rodrigues",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 103,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.tendstoLocallyUniformly_jacobiExtended_laguerreExtended",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 237,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.tendsto_iteratedDeriv_jacobiExtended_laguerreExtended",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 285,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Asymptotics.IsBigO.integrableOn_Ioi_of_rpow",
+      "module": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+      "line": 67,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Asymptotics.IsLittleO.integral_Ioi_rpow",
+      "module": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+      "line": 84,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Asymptotics.eulerCoefficientTransform_comp",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 87,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Asymptotics.eulerCoefficientTransform_eq_fwdDiff",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 126,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Asymptotics.HasAsymptoticExpansion.aitkenTransform",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 186,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Asymptotics.HasAsymptoticExpansion.aitkenTransform_of_eq_zero",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 251,
+      "dlmf_tags": []
+    },
+    {
+      "name": "ODE.RealTurningPoint.values_at_turningPoint",
+      "module": "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean",
+      "line": 86,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.exists_analytic_liouville_coordinate_amplitude",
+      "module": "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean",
+      "line": 214,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.linearODEAtMostRegularAt_partial_fractions",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 122,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.linearODEAtMostRegularAt_gauge_partial_fractions",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 213,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.exists_analytic_weighted_partial_fractions_at",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 255,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.exists_euler_solution_eq_cpow_linear_combination",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 143,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.exists_euler_solution_eq_cpow_log_linear_combination",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 170,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.exists_inverse_exponential_linear_combination",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 286,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.existsUnique_euler_solution_exp_log_linear_combination",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 523,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.existsUnique_euler_solution_exp_log_mul_log_linear_combination",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 547,
+      "dlmf_tags": []
+    }
+  ],
+  "new_public_declarations": [
+    {
+      "name": "DLMF.OrthogonalPolynomials.laguerreExtended_eq_reverse_sum",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 43,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_scaled_eq_sum",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 57,
+      "kind": "theorem"
+    },
+    {
+      "name": "Asymptotics.eulerCoefficientTransform_add",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 51,
+      "kind": "theorem"
+    },
+    {
+      "name": "Asymptotics.eulerCoefficientTransform_const_mul",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 59,
+      "kind": "theorem"
+    },
+    {
+      "name": "Asymptotics.eulerCoefficientTransform_succ",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 70,
+      "kind": "theorem"
+    },
+    {
+      "name": "Asymptotics.aitkenTransform_sub_next",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 175,
+      "kind": "theorem"
+    },
+    {
+      "name": "ODE.existsUnique_linearCombination_of_analytic_of_wronskian_ne_zero",
+      "module": "DLMFMathlib/Analysis/ODE/FundamentalPair.lean",
+      "line": 46,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.exists_analyticAt_sub_div_sub",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 34,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.exists_analytic_weighted_partial_fractions",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 53,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.existsUnique_euler_linear_combination_of_wronskian_ne_zero",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 116,
+      "kind": "theorem"
+    }
+  ],
+  "changed_lean_files": [
+    "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+    "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+    "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+    "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+    "DLMFMathlib/Analysis/ODE/FundamentalPair.lean",
+    "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean",
+    "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean"
+  ],
+  "source_digest_sha256": "0d23b459d863a4cf536a3e32a7803e466b433530bd92378aa00d108fd0d6f8e1",
+  "issues": {},
+  "status": "passed"
+}

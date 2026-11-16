@@ -16,8 +16,7 @@ public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 This file proves the `q`-binomial theorem. The basic properties of the finite and infinite
 `q`-Pochhammer symbols and of the `q`-gamma function are in
-`DLMF.QSeries.Basic.PochhammerProperties`; Mathlib's Pochhammer file lists `q`-factorials as a
-TODO.
+`DLMF.QSeries.Basic.PochhammerProperties`.
 
 ## Main results
 
@@ -25,7 +24,7 @@ TODO.
 * `q_binomial_theorem`: the `q`-binomial theorem (DLMF 17.2.37, 17.5.2).
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset Filter
 open scoped Topology Real

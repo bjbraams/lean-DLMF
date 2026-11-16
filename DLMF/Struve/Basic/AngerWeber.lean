@@ -38,7 +38,7 @@ The series, the associated Anger–Weber function `𝐀_ν` and the relations wi
 are in `DLMF.Struve.AngerWeber.IntegralAndSeries`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology
@@ -46,7 +46,8 @@ open scoped Real Topology
 namespace DLMF.Struve
 
 /-- Anger function defined by the finite cosine integral `π⁻¹ ∫₀π cos (νθ-z sin θ) dθ`. -/
-@[dlmf 11.10.E1]
+@[expose,
+  dlmf 11.10.E1]
 def angerJ (ν z : ℂ) : ℂ :=
   1/π*∫ θ : ℝ in 0..π, cos (ν*θ-z*Real.sin θ)
 
@@ -103,7 +104,8 @@ theorem angerJ_entire_order (z : ℂ) :
   exact fun ν => (angerJ_hasDerivAt_order ν z).differentiableAt
 
 /-- Weber function defined by the finite sine integral `π⁻¹ ∫₀π sin (νθ-z sin θ) dθ`. -/
-@[dlmf 11.10.E2]
+@[expose,
+  dlmf 11.10.E2]
 def weberE (ν z : ℂ) : ℂ :=
   1/π*∫ θ : ℝ in 0..π, sin (ν*θ-z*Real.sin θ)
 

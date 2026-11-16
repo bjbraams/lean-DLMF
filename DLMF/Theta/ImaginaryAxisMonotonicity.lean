@@ -23,7 +23,7 @@ These give the monotonicity of the roots `e_j` of rectangular lattices (DLMF §2
 * `jacobiThetaThreeImag_pow_four_add`: `θ₃⁴(it) + θ₄⁴(it) = 4θ₃⁴(2it) - 2θ₄⁴(2it)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology
 open scoped Real

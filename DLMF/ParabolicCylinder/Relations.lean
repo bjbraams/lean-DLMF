@@ -39,7 +39,7 @@ The Bessel-function cases use principal branches in the right half-plane; contin
 elsewhere inherits the logarithm of `z²`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent
@@ -124,7 +124,8 @@ theorem parabolicCylinderU_nat_add_half_deriv (n : ℕ) (z : ℂ) :
 
 /-- The repeated Gaussian tail integral `∫₀∞ tⁿ/n! exp (-(z+t)²/2) dt`; the index `-1` denotes the
 Gaussian itself. -/
-@[dlmf 12.7.E7]
+@[expose,
+  dlmf 12.7.E7]
 def hhFunction (n : ℤ) (z : ℂ) : ℂ :=
   if n = -1 then exp (-z^2/2) else
       (∫ t : ℝ in Ioi 0, (t:ℂ)^n.toNat/(n.toNat.factorial:ℂ)*exp (-(z+t)^2/2))

@@ -30,7 +30,7 @@ import DLMF.Combinatorics.Stirling.FirstKindEstimates
 * NIST DLMF §26.8.
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial Filter Topology Asymptotics
 
@@ -271,6 +271,7 @@ private lemma sameCycle_le_of_equivalence {α : Type*} {f : Perm α} {R : α →
     exact hR.trans ih (hR.symm h1)
 
 /-- The cycle maxima of a permutation. -/
+@[expose]
 def cycleMaxima {α : Type*} [Fintype α] [LinearOrder α] (σ : Perm α) : Finset α :=
   {a | ∀ b, SameCycle σ a b → b ≤ a}
 

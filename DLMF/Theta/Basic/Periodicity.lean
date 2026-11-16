@@ -25,7 +25,7 @@ The behaviour of the four theta functions under translation of `z` by lattice po
 Results with `q²`, `iq`, … are stated with `2τ`, `τ + 1/2`, … accordingly.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real

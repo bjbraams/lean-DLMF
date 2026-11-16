@@ -16,7 +16,7 @@ complex logarithmic coordinate; all uniform remainder statements remain those of
 `DLMF.IncompleteGamma.UniformAsymptotics`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set
 open scoped Real Topology
@@ -25,11 +25,13 @@ namespace DLMF.Confluent
 
 /-- The real signed saddle coordinate on the positive gamma argument ratio.
 Temme (11.21)–(11.22), synopsis TEM-11-07. -/
+@[expose]
 def Real.gammaTransitionEta (lam : ℝ) : ℝ :=
   (if lam < 1 then -1 else 1) * _root_.Real.sqrt (2 * (lam - 1 - _root_.Real.log lam))
 
 /-- The inverse of the increasing real gamma transition coordinate.
 Temme Exercise 11.4, synopsis TEM-11-07. -/
+@[expose]
 def Real.gammaTransitionInverse (η : ℝ) : ℝ :=
   Classical.epsilon (fun lam : ℝ => 0 < lam ∧ Real.gammaTransitionEta lam = η)
 

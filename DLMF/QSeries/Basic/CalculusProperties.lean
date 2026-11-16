@@ -34,7 +34,7 @@ Cauchy's finite `q`-binomial theorem is in `DLMF.QSeries.QBinomial`; the `q`-fun
 of calculus for the Jackson integral is in `DLMF.QSeries.QCalculus`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset Filter
 open scoped Topology

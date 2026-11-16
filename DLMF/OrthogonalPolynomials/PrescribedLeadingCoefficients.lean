@@ -15,7 +15,7 @@ synopsis O-2.12. Finite moments and infinite essential support are the intrinsic
 measure hypotheses, including positive weights on nonempty intervals.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Polynomial
 

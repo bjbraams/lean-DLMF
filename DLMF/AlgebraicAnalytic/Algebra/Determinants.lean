@@ -43,7 +43,7 @@ DLMF's circulant (1.3.15) has rows `(a₁, …, aₙ)`, `(aₙ, a₁, …, a_{n-
 `a 0`, and the `n`th roots of unity are `ω_k = e^{2πik/n}`, `k = 0, …, n-1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Matrix Filter Topology InnerProductSpace Module Polynomial
 

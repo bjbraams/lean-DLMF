@@ -69,7 +69,7 @@ symbolically, and 28.31.13 and the reflection formulas 28.31.19–28.31.20 numer
 (finite eigenproblems for `p ≤ 6`, `ξ = 0.8`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory intervalIntegral
 open scoped Topology Classical
@@ -243,6 +243,7 @@ private lemma isInceSolution_exp_series_iff {ξ η p ν : ℂ} {c : ℤ → ℂ}
     linear_combination -(hz z)
 
 /-- The two-sided sequence with `c_ℓ = a_ℓ` and `c_{-ℓ-1} = b_ℓ`. -/
+@[expose]
 def twoSidedSeq (a b : ℕ → ℂ) : ℤ → ℂ := fun n => match n with
   | Int.ofNat ℓ => a ℓ
   | Int.negSucc ℓ => b ℓ
@@ -813,7 +814,8 @@ theorem integral_paraboloidal_orthogonal {p m₁ m₂ : ℕ} (h₁ : m₁ ≤ p)
       exact s2.2.2.2.2.2.2.1 m₁ h₁ h₁' hne
     exact integral_whittakerHillSolution_mul_eq_zero
         (paraboloidal_isWhittakerHillSolution h₁ h₁' ξ).1
-      (paraboloidal_isWhittakerHillSolution h₂ h₂' ξ).1 hA (periodic_paraboloidalHc p m₁ ξ) (periodic_paraboloidalHc p m₂ ξ)
+      (paraboloidal_isWhittakerHillSolution h₂ h₂' ξ).1 hA (periodic_paraboloidalHc p m₁ ξ)
+        (periodic_paraboloidalHc p m₂ ξ)
   · have s1 := inceS_spec k₁ h₁ h₁' ξ
     have s2 := inceS_spec k₂ h₂ h₂' ξ
     have hA : (inceB p m₁ ξ : ℂ) - (ξ : ℂ) ^ 2 / 8 ≠ (inceB p m₂ ξ : ℂ) - (ξ : ℂ) ^ 2 / 8 := by
@@ -821,7 +823,8 @@ theorem integral_paraboloidal_orthogonal {p m₁ m₂ : ℕ} (h₁ : m₁ ≤ p)
       exact s2.2.2.2.2.2.2.1 m₁ k₁ h₁ h₁' hne
     exact integral_whittakerHillSolution_mul_eq_zero
         ((paraboloidal_isWhittakerHillSolution h₁ h₁' ξ).2 k₁)
-      ((paraboloidal_isWhittakerHillSolution h₂ h₂' ξ).2 k₂) hA (periodic_paraboloidalHs p m₁ ξ) (periodic_paraboloidalHs p m₂ ξ)
+      ((paraboloidal_isWhittakerHillSolution h₂ h₂' ξ).2 k₂) hA (periodic_paraboloidalHs p m₁ ξ)
+        (periodic_paraboloidalHs p m₂ ξ)
 
 /-- **Double orthogonality of `hc`** (DLMF 28.31.22): for real `ξ ≠ 0` and admissible
 `(p₁, m₁) ≠ (p₂, m₂)`, with `u₀ = 0` (`ξ > 0`) or `u₀ = ½π` (`ξ < 0`),

@@ -1,0 +1,318 @@
+{
+  "baseline": "working tree after ProofRound20261114b.json",
+  "baseline_commit": "2da387eeb95c8bb7ff1712ef8112e3eee0df07a0",
+  "checked_public_declarations": 28059,
+  "baseline_direct_admissions": 2349,
+  "remaining_direct_admissions": 2323,
+  "resolved_declarations": [
+    {
+      "name": "DLMF.Mathieu.mathieuFeC_mathieuGeS_tendsto",
+      "module": "DLMF/Mathieu/SecondSolutions.lean",
+      "line": 1427,
+      "dlmf_tags": [
+        "dlmf28.5.i"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.laguerreExtended_differential_equation",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 67,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.deriv_laguerreExtended",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 92,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.laguerreExtended_recurrence",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 118,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.iteratedDeriv_laguerreExtended_self",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 141,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.euler_equation_cpow",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 69,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.euler_equation_cpow_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 79,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.wronskian_cpow",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 90,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.wronskian_cpow_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 100,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.inverse_exponential_equation",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 180,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.hasDerivAt_exp_const_div_sub",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 147,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.wronskian_inverse_exponentials",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 205,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.euler_equation_exp_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 360,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.euler_equation_exp_log_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 374,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.wronskian_exp_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 388,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.wronskian_exp_log_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 402,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.continuant_add_two",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 79,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.eq_continuant_mul_initial",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 124,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.div_prod_recurrence",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 136,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.existsUnique_linear_combination",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 167,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.tendsto_ratio_linear_combination",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 194,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.weighted_geometric_convolution_succ",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 329,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.eventually_norm_weighted_geometric_multiplier_le",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 358,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.tendsto_millerApproximation",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 467,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.millerApproximation_relative_error",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 493,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.SecondOrderRecurrence.norm_relative_error_le",
+      "module": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 533,
+      "dlmf_tags": []
+    }
+  ],
+  "new_public_declarations": [
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuWI_mathieuWII_of_continuous",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 27,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuCeZero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 38,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuSeDerivZero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 51,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuFeMu",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 64,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuGeMu",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 70,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuFeU",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 77,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_mathieuGeU",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 83,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.mathieuFeMu_zero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 89,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.mathieuGeMu_zero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 94,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.continuousAt_mathieuFeDerivZero_zero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 100,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.continuousAt_mathieuGeZero_zero",
+      "module": "DLMF/Mathieu/SecondSolutionContinuity.lean",
+      "line": 118,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_deriv_mathieuWI_ofReal",
+      "module": "DLMF/Mathieu/SpectralContinuity.lean",
+      "line": 590,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Mathieu.continuous_deriv_mathieuWII_ofReal",
+      "module": "DLMF/Mathieu/SpectralContinuity.lean",
+      "line": 596,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.differentiable_iteratedDeriv_laguerreExtended",
+      "module": "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+      "line": 38,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_cpow_const",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 37,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.hasDerivAt_cpow_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 48,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_cpow_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 56,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_exp_const_div_sub",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 157,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.hasDerivAt_logarithm_of_exp_eq",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 279,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.hasDerivAt_exp_mul_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 295,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_exp_mul_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 304,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.hasDerivAt_exp_mul_logarithm_mul_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 325,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_exp_mul_logarithm_mul_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 336,
+      "kind": "theorem"
+    }
+  ],
+  "changed_lean_files": [
+    "DLMF/Mathieu/SecondSolutionContinuity.lean",
+    "DLMF/Mathieu/SecondSolutions.lean",
+    "DLMF/Mathieu/SpectralContinuity.lean",
+    "DLMF/OrthogonalPolynomials/LaguerreContinuation.lean",
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+    "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean"
+  ],
+  "source_digest_sha256": "0492ebd2076b50fc0380a1caba31b43358bfc93a48beef479a28f17cb0cf9aef",
+  "issues": {},
+  "status": "passed"
+}

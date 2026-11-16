@@ -25,7 +25,7 @@ behaviour of the Airy functions (DLMF 9.8.22, 9.8.23).
 * `airy_phase_printed_coefficients`: every printed coefficient in 9.8.22 and 9.8.23.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 

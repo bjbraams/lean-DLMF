@@ -27,7 +27,7 @@ DLMF 22.14.16–22.14.17.
 * `integral_log_norm_mul_jacobiThetaOneTau_div`: the mean value above, with integrability.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real MeasureTheory
 open DLMF.QSeries DLMF.Elliptic
@@ -73,6 +73,7 @@ private noncomputable def logNormThetaOneDivFour (τ w : ℂ) : ℝ :=
     Real.log ‖qPochhammerInf (cexp (π * I * τ) * w) (cexp (π * I * τ) ^ 2)‖ -
     Real.log ‖qPochhammerInf (cexp (π * I * τ) * w⁻¹) (cexp (π * I * τ) ^ 2)‖
 
+/-- The theta-one product gives the stated decomposition of its logarithmic norm. -/
 private lemma log_norm_mul_jacobiThetaOneTau_div {τ : ℂ} (hτ : 0 < τ.im) {C : ℂ} (hC : C ≠ 0)
     (θ : ℝ) (hw : circleMap 0 1 θ ≠ 1) :
     Real.log ‖C * (jacobiThetaOneTau ((θ / 2 : ℝ) : ℂ) τ /
@@ -125,6 +126,7 @@ private lemma log_norm_mul_jacobiThetaOneTau_div {τ : ℂ} (hτ : 0 < τ.im) {C
   ring
 
 
+/-- The logarithmic norm of the infinite q-product is continuous on the circle. -/
 private lemma continuousOn_log_norm_qPochhammerInf_sphere {c Q : ℂ} (hc : ‖c‖ < 1) (hQ : ‖Q‖ < 1)
     {g : ℂ → ℂ} (hg : ContinuousOn g (Metric.sphere 0 1))
     (hgn : ∀ u ∈ Metric.sphere (0 : ℂ) 1, ‖g u‖ = 1) :
@@ -134,6 +136,7 @@ private lemma continuousOn_log_norm_qPochhammerInf_sphere {c Q : ℂ} (hc : ‖c
   refine norm_ne_zero_iff.mpr (qPochhammerInf_ne_zero_of_norm_lt_one ?_ hQ)
   rw [norm_mul, hgn u hu, mul_one]; exact hc
 
+/-- The logarithmic norm of the theta-one/theta-four quotient is circle integrable. -/
 private lemma circleIntegrable_logNormThetaOneDivFour {τ : ℂ} (hτ : 0 < τ.im) :
     CircleIntegrable (logNormThetaOneDivFour τ) 0 1 := by
   have hQ := norm_nome_sq_lt_one hτ
@@ -158,6 +161,7 @@ private lemma circleIntegrable_logNormThetaOneDivFour {τ : ℂ} (hτ : 0 < τ.i
   have cs := circleIntegrable_log_norm_sub_const (c := 0) (a := (1 : ℂ)) 1
   exact ((((c0.add cs).add c1).add c2).sub c3).sub c4
 
+/-- The circle average of the logarithmic theta quotient has its stated value. -/
 private lemma circleAverage_logNormThetaOneDivFour {τ : ℂ} (hτ : 0 < τ.im) :
     circleAverage (logNormThetaOneDivFour τ) 0 1 = -(π * τ.im / 4) := by
   have hQ := norm_nome_sq_lt_one hτ
@@ -203,6 +207,7 @@ private lemma circleAverage_logNormThetaOneDivFour {τ : ℂ} (hτ : 0 < τ.im) 
   ring
 
 
+/-- At an interior circle parameter, the circle map does not equal its endpoint value one. -/
 private lemma circleMap_ne_one_of_mem_Ioo {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (2 * π)) :
     circleMap 0 1 θ ≠ 1 := by
   intro h

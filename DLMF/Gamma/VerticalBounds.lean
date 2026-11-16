@@ -29,7 +29,7 @@ estimates needed for Mellin–Barnes integrals.
   bounded interval.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Topology Real
@@ -39,6 +39,7 @@ noncomputable section
 namespace DLMF.Gamma
 
 /-- The product `P(x,y) = ∏ₖ (1 + y²/(x+k)²)` of DLMF 5.8.3. -/
+@[expose]
 def gammaVertProd (x y : ℝ) : ℝ := ∏' k : ℕ, (1 + y ^ 2 / (x + k) ^ 2)
 
 /-- The partial products `∏_{k<n} (1 + y²/(x + k)²)` tend to `gammaVertProd x y`. -/

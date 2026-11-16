@@ -38,7 +38,7 @@ series is strictly decreasing on every interval between its parameter poles. Tog
 opposite endpoint signs this proves the exact negative-argument parameter-zero count.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent
@@ -46,10 +46,12 @@ namespace DLMF.Confluent
 open DLMF.Statistical
 
 /-- The negative x-zero when it exists. -/
+@[expose]
 def Real.scIncGammaNegativeZero (a : ℝ) : ℝ :=
   Classical.epsilon (fun x : ℝ => x < 0 ∧ tricomiIncompleteGamma a x=0)
 
 /-- The positive x-zero when it exists. -/
+@[expose]
 def Real.scIncGammaPositiveZero (a : ℝ) : ℝ :=
   Classical.epsilon (fun x : ℝ => 0 < x ∧ tricomiIncompleteGamma a x=0)
 
@@ -164,6 +166,7 @@ theorem IncompleteGammaZeros.ode {a : ℂ} (ha : ∀ n : ℕ, a ≠ -n) (z : ℂ
   ring
 
 /-- The real function `U(x) = e^x γ*(a,x)`. -/
+@[expose]
 noncomputable def IncompleteGammaZeros.expScaled (a x : ℝ) : ℝ :=
     (regularizedHGFun {1} {(a : ℂ) + 1} x).re
 
@@ -830,6 +833,7 @@ theorem IncompleteGammaZeros.existsUnique_parameter_zero_negative_x (m : ℕ) {x
   exact IncompleteGammaZeros.unique_parameter_zero_negative_x m hx ⟨hb.1, hb.2.1⟩ ha hb.2.2 hza
 
 /-- The double parameter-zero pair (a_n*,x_n*). -/
+@[expose]
 def scIncGammaDoubleZero (n : ℕ) : ℝ × ℝ :=
   Classical.epsilon (fun p : ℝ × ℝ => -2*(n : ℝ) < p.1 ∧ p.1 < 1-2*(n : ℝ) ∧ 0 < p.2 ∧
       tricomiIncompleteGamma p.1 p.2=0 ∧ deriv (fun a : ℂ => tricomiIncompleteGamma a p.2) p.1=0)

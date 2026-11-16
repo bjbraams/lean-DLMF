@@ -35,7 +35,7 @@ the Anger–Weber functions, and the large-order expansion of the Anger function
 * `angerJ_large_order`: the large-order expansion DLMF 11.11.5.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -52,6 +52,7 @@ section BinomialRemainder
 open scoped Interval
 
 /-- The binomial remainder `(1+u)^a - ∑_{k<m} (a choose k) u^k`. -/
+@[expose]
 def struveBinomRem (a : ℝ) (m : ℕ) (u : ℝ) : ℝ :=
   (1 + u) ^ a - ∑ k ∈ Finset.range m, Ring.choose a k * u ^ k
 
@@ -289,12 +290,14 @@ theorem struveK_remainder_sign {ν x : ℝ} (hx : 0 < x) (m : ℕ) (hm : ν ≤ 
       _ = _ := by ring
 
 /-- The product of the first `k` factors `ν²-(2j+1)²` in the even Anger asymptotic coefficients. -/
-@[dlmf 11.11.E1]
+@[expose,
+  dlmf 11.11.E1]
 def angerF (ν : ℂ) (k : ℕ) : ℂ :=
   ∏ j ∈ Finset.range k, (ν^2-(2*j+1)^2)
 
 /-- The product of the first `k` factors `ν²-(2j+2)²` in the odd Anger asymptotic coefficients. -/
-@[dlmf 11.11.E1]
+@[expose,
+  dlmf 11.11.E1]
 def angerG (ν : ℂ) (k : ℕ) : ℂ :=
   ∏ j ∈ Finset.range k, (ν^2-(2*j+2)^2)
 
@@ -446,6 +449,7 @@ theorem angerA_large_argument (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ <
   AngerAsymptotics.angerA_paired ν hδ hδπ N
 
 /-- Large orders separated from all integers. -/
+@[expose]
 def nonintegerOrderSector (ε : ℝ) : Filter ℂ :=
   sector π ⊓ 𝓟 {ν : ℂ | ∀ n : ℤ, ε ≤ ‖ν-n‖}
 
@@ -464,10 +468,12 @@ theorem AngerAsymptotics.recipGamma_mul_prod (a b : ℂ) (k : ℕ) :
     ring
 
 /-- The product `∏_{j<k} ((j+1)² - (ν/2)²)`. -/
+@[expose]
 def AngerAsymptotics.integerProduct (ν : ℂ) (k : ℕ) : ℂ := ∏ j ∈ Finset.range k,
     (((j : ℂ) + 1) ^ 2 - (ν / 2) ^ 2)
 
 /-- The product `∏_{j≤k} ((j+1/2)² - (ν/2)²)`. -/
+@[expose]
 def AngerAsymptotics.halfIntegerProduct (ν : ℂ) (k : ℕ) : ℂ :=
   ∏ j ∈ Finset.range (k + 1), (((j : ℂ) + 1 / 2) ^ 2 - (ν / 2) ^ 2)
 

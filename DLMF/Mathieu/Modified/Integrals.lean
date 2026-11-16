@@ -74,7 +74,7 @@ All other formulas of this section were checked numerically (`h = 1.2`, `ν = 0.
 points with the vertical rays in the valleys of `MathieuPathValley`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory intervalIntegral
 open scoped Topology Real

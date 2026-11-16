@@ -30,7 +30,7 @@ in `a` are multiple; at the other (normal) values all roots are simple.
   `hasSum_mathieuB_even_sub`: the sum rules for real `q` (DLMF 28.7.1–28.7.4).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real

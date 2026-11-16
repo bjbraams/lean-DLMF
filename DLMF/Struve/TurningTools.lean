@@ -30,7 +30,7 @@ stationary-phase lemma `Complex.StationaryPhase.tendsto_cubic` gives the limit o
 * `TurningPoint.isEquivalent_of_tendsto`: asymptotic equivalence from a real limit.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology Interval
 namespace DLMF.Struve

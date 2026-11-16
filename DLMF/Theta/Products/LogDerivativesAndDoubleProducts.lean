@@ -37,7 +37,7 @@ the real zeros of `θ₁`, resp. `θ₂`; with Lean's convention `x / 0 = 0` bot
 there, so the statements hold on the whole strip.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology
 
@@ -375,6 +375,7 @@ theorem jacobiTheta_logDeriv_series_uniform {τ : ℂ} (hτ : 0 < τ.im) (K : Se
 /-! ### §20.5(iii) Double products -/
 
 /-- Euler's partial sine product `w ∏_{k<M} (1 - w²/((k+1)π)²)`. -/
+@[expose]
 noncomputable def eulerSinePartialProd (w : ℂ) (M : ℕ) : ℂ :=
   w * ∏ k ∈ Finset.range M, (1 - w ^ 2 / (((k : ℂ) + 1) * π) ^ 2)
 
@@ -756,7 +757,7 @@ theorem jacobiTheta_doubleProd_not_absolutely_convergent {z τ : ℂ} (hz : z �
     field_simp
   exact Real.not_summable_one_div_natCast ((summable_nat_add_iff 1).mp (by exact_mod_cast h3))
 
-/-! ### Null values as products (DLMF 20.4.2–20.4.6), moved from `ZeroValues` -/
+/-! ### Null values as products (DLMF 20.4.2–20.4.6) -/
 
 /-- Euler's identity `∏_{n≥1} (1 + Q^n)(1 - Q^{2n-1}) = 1` for `‖Q‖ < 1` (helper). -/
 private lemma hasProd_one_add_pow_mul_one_sub_pow_odd {Q : ℂ} (hQ : ‖Q‖ < 1) :

@@ -30,7 +30,7 @@ integral equations 28.10.1–28.10.8; they give the values of `Mc^{(1)}_m`, `Ms^
 * `hasSum_mathieuFourierB_even_mul_besselJ_comb`: the analogous sum for `se_{2n+2}`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 

@@ -16,7 +16,7 @@ synopses TEM-03-02 and TEM-03-04. The two banks of the negative cut
 are correlated through the same logarithmic integrand.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter MeasureTheory Set
 open scoped Real Topology
 namespace DLMF.Gamma

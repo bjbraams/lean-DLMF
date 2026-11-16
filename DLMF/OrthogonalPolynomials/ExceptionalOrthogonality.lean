@@ -22,7 +22,7 @@ the exceptional orthogonality relations to the classical ones for `L_n^{(k-1)}` 
 * `exceptionalHermite_orthonormal`: DLMF 18.36.10.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 open scoped Real Nat Topology

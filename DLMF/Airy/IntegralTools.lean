@@ -28,7 +28,7 @@ DLMF §9.10.
   improper integrals at `-∞` and their asymptotics, via the Scorer identities 9.10.2–9.10.3.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 open scoped Real Topology
 open DLMF.Core

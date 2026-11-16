@@ -28,7 +28,7 @@ gives the hypergeometric forms (19.5.1–19.5.2).
   `Real.completeEllipticEOfParameter_eq_ordinaryHypergeometric`.
 -/
 
-@[expose] public section
+public section
 
 open Real Set Filter
 open scoped Topology

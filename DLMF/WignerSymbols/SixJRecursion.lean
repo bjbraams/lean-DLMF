@@ -28,7 +28,7 @@ those of `{j₁ j₂ j₃; l₁ l₂ l₃}` times polynomials. When a shifted sy
 condition, its Racah sum vanishes term by term.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 
@@ -258,6 +258,7 @@ private lemma ratFactorial_add_one {x : ℚ} (hx : IsNatQ x) : ratFactorial (x +
   push_cast
   ring
 
+/-- The rational factorial is positive at an admissible nonnegative integer. -/
 private lemma ratFactorial_pos (x : ℚ) : 0 < ratFactorial x := by unfold ratFactorial; positivity
 
 /-- Combining square roots: `√x (√y √z) = √w √u v` from `x y z = w u v²`. -/

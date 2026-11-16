@@ -24,6 +24,18 @@ Jacobi denominators. Positive rational rescaling makes its Jacobi matrix diagona
 dominant, giving pole-free finite convergents and uniform bounds outside `[-1,1]`.
 
 * `ArcsineContinuedFraction.convergent_bound`: the full exterior-segment value bound.
+
+## Main results
+
+* `Elementary.ArcsineContinuedFraction.pairedIndex`: The even index `2⌈k/2⌉` in each pair of equal
+  arcsine partial numerators.
+* `Elementary.ArcsineContinuedFraction.pairedIndex_def`: The paired index as a natural quotient.
+* `Elementary.ArcsineContinuedFraction.pairedIndex_succ_two_le`: Every noninitial pair index is at
+  least two.
+* `Elementary.ArcsineContinuedFraction.pairedIndex_add_succ`: Consecutive paired indices add to
+  `2k + 2`.
+* `Elementary.ArcsineContinuedFraction.weight`: Positive rational scaling weights making the
+  arcsine Jacobi matrix diagonally dominant.
 -/
 
 public noncomputable section

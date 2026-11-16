@@ -39,7 +39,7 @@ all complex arguments by analytic continuation of `1/Γ`.
 * G. E. Andrews, R. Askey, R. Roy, *Special Functions*, Theorem 1.5.2.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 
@@ -298,6 +298,7 @@ theorem prod_Gamma_div {m : ℕ} (hm : 0 < m) :
   rw [(sq_eq_sq₀ hnn hnn').mp hsq', hsqrt]
 
 /-- Auxiliary function for the Bohr–Mollerup argument: this will equal `Gamma s`. -/
+@[expose]
 def multiplicationGamma (m : ℕ) (s : ℝ) : ℝ :=
   (∏ k ∈ range m, Gamma ((s + k) / m)) * (m : ℝ) ^ (s - 1 / 2) /
     (2 * π) ^ ((m - 1 : ℝ) / 2)
@@ -519,6 +520,7 @@ namespace DLMF.Gamma
 open Complex
 
 /-- `(2π)^((m-1)/2)` as a complex constant, obtained by coercing the real power. -/
+@[expose]
 def gaussMulConst (m : ℕ) : ℂ :=
   ↑(Real.rpow (2 * Real.pi) ((m - 1 : ℝ) / 2))
 

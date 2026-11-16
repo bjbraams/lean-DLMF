@@ -30,7 +30,7 @@ the resulting recurrence has eigenvalue twice the finite harmonic sum.
 * `singular_integral`: the singular integral of a Legendre polynomial, DLMF 18.17.44.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial Filter Set MeasureTheory
 open scoped Nat Topology
@@ -41,8 +41,10 @@ open DLMF.Core
 
 namespace DLMF.OrthogonalPolynomials.LegendreSingular
 /-- The signed kernel of the split singular integral. -/
+@[expose]
 def signKernel (x t : ℝ) : ℂ := (x-t : ℝ) / (|x-t| : ℝ)
 /-- The divided difference with its totalized diagonal value. -/
+@[expose]
 def dq (n : ℕ) (x t : ℝ) : ℂ :=
   (legendrePolynomialP n x-legendrePolynomialP n t) / (|x-t| : ℝ)
 /-- The divided difference extends continuously on either side of the diagonal. -/
@@ -138,6 +140,7 @@ theorem endpoints (n : ℕ) : legendrePolynomialP n 1 = 1 ∧ legendrePolynomial
   rw [jacobi_reflection (by norm_num) (by norm_num), ← legendrePolynomialP, h1, mul_one]
 
 /-- A primitive of a positive-degree Legendre polynomial. -/
+@[expose]
 def primitive (n : ℕ) (t : ℝ) : ℂ :=
   (legendrePolynomialP (n+2) t-legendrePolynomialP n t)/(2*n+3)
 /-- Its endpoint values vanish. -/
@@ -185,6 +188,7 @@ theorem dq_recurrence (n : ℕ) (x t : ℝ) :
   linear_combination (((|x-t| : ℝ) : ℂ))⁻¹ * (hx-ht)
 
 /-- Finite harmonic sums in the normalization of the stated singular integral. -/
+@[expose]
 def harmonicSum (n : ℕ) : ℂ := ∑ k ∈ Finset.range n, (k+1 : ℂ)⁻¹
 /-- Adding the next reciprocal to the finite harmonic sum. -/
 theorem harmonicSum_succ (n : ℕ) : harmonicSum (n+1) = harmonicSum n+(n+1 : ℂ)⁻¹ := by

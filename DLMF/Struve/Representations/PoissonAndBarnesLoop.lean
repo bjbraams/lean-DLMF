@@ -41,7 +41,7 @@ integral for `L_ν` (DLMF 11.5.9).
 `struveK_laplace` retains the reciprocal-Gamma prefactor at exceptional orders.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -577,6 +577,7 @@ theorem struveL_fourier {ν : ℂ} (hν : ν.re < 1/2) {x : ℝ} (hx : 0 < x) :
   exact hL
 
 /-- Separating loop from positive infinity above the poles to positive infinity below them. -/
+@[expose]
 def positiveBarnesLoop (f : ℂ → ℂ) (c h R : ℝ) : ℂ :=
   segmentIntegral f (R+h*I) (c+h*I) + segmentIntegral f (c+h*I) (c-h*I) +
       segmentIntegral f (c-h*I) (R-h*I)
@@ -596,6 +597,7 @@ open scoped Interval
 /-- The boundary integral of `F` over the rectangle `[a, b] × [-h, h]`, in the orientation of
 `Complex.integral_boundary_rect_eq_zero_of_differentiableOn` (counterclockwise, `ds` with the
 factor `I` on the vertical sides). -/
+@[expose]
 def BarnesLoop.rectIntegral (F : ℂ → ℂ) (a b h : ℝ) : ℂ :=
   (∫ x : ℝ in a..b, F (x + (-h : ℝ) * I)) - (∫ x : ℝ in a..b, F (x + h * I)) +
     I • (∫ y : ℝ in (-h)..h, F (b + y * I)) - I • ∫ y : ℝ in (-h)..h, F (a + y * I)
@@ -703,6 +705,7 @@ theorem BarnesLoop.rectIntegral_add {f g : ℂ → ℂ} {a b h : ℝ}
   ring
 
 /-- The boundary of the rectangle `[a, b] × [-h, h]`. -/
+@[expose]
 def BarnesLoop.rectBoundary (a b h : ℝ) : Set ℂ :=
   [[a, b]] ×ℂ [[-h, h]] \ (re ⁻¹' Ioo a b ∩ im ⁻¹' Ioo (-h) h)
 
@@ -847,6 +850,7 @@ theorem BarnesLoop.rectIntegral_adj {F : ℂ → ℂ} {a b d h : ℝ}
   ring
 
 /-- The left end of the `n`-th rectangle: `c` for `n = 0`, `n - 1/2` otherwise. -/
+@[expose]
 def BarnesLoop.cutPoint (c : ℝ) (n : ℕ) : ℝ := if n = 0 then c else (n : ℝ) - 1 / 2
 
 /-- **Residue theorem for the rectangles `[c, N + 1/2] × [-h, h]`** with simple poles at
@@ -966,13 +970,16 @@ theorem BarnesLoop.tail_bound (ν : ℂ) {w : ℂ} (hw : w ≠ 0) (h : ℝ) :
     _ ≤ _ := by gcongr
 
 /-- The integrand of the Barnes loop for `L_ν` (DLMF 11.5.9). -/
+@[expose]
 def BarnesLoop.integrand (ν z : ℂ) : ℂ → ℂ :=
   fun s : ℂ => π/sin (π*s)/(Gamma (3/2+s)*Gamma (3/2+ν+s))*(-z^2/4)^s
 
 /-- `sin(πs)/(s - n)`, holomorphic (removable at `s = n`). -/
+@[expose]
 def BarnesLoop.sinDslope (n : ℕ) : ℂ → ℂ := dslope (fun u : ℂ => sin (π * u)) n
 
 /-- The numerator of the integrand at the pole `n`: `F s = Φ_n s / (s - n)`. -/
+@[expose]
 def BarnesLoop.poleNumerator (ν z : ℂ) (n : ℕ) : ℂ → ℂ :=
   fun s : ℂ => π / BarnesLoop.sinDslope n s / (Gamma (3/2+s)*Gamma (3/2+ν+s)) * (-z^2/4)^s
 

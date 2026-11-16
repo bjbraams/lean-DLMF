@@ -34,7 +34,7 @@ functions (DLMF 9.6.21–9.6.26), on the logarithmic plane and in the principal 
 * `airyBi_eq_kummerM`, `airyBiDeriv_eq_kummerM`: DLMF 9.6.25, 9.6.26.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -65,8 +65,7 @@ theorem besselJ_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (
 
 /-- `I_{±1/3}(ζ) = ½ √(3/z) (∓√3 Ai(z) + Bi(z))` with `ζ = (2/3) z^{3/2}` on the logarithmic
 plane, for `z ≠ 0` (DLMF 9.6.13). The DLMF factor `√(3/z)` is written
-`√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis
-(corrected 2026-10-20). -/
+`√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis. -/
 @[dlmf 9.6.E13]
 theorem besselI_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     airyBesselIOnLog (ε * (1 / 3)) (airyLogZeta z) =
@@ -119,8 +118,7 @@ theorem besselI_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (
 
 /-- `K_{±1/3}(ζ) = π √(3/z) Ai(z)` with `ζ = (2/3) z^{3/2}` on the logarithmic plane, for
 `z ≠ 0` (DLMF 9.6.15). The DLMF factor `√(3/z)` is written
-`√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis
-(corrected 2026-10-20). -/
+`√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis. -/
 @[dlmf 9.6.E15]
 theorem besselK_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     airyBesselKOnLog (ε * (1 / 3)) (airyLogZeta z) = (π * (Real.sqrt 3 * z ^ (-(1 / 2) : ℂ))) *
@@ -149,8 +147,7 @@ theorem besselK_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (
 
 /-- `H⁽¹⁾_{1/3}(ζ) = e^{-πi/6} √(3/z) (Ai(-z) - i Bi(-z))` with `ζ = (2/3) z^{3/2}` on the
 logarithmic plane, for `z ≠ 0` (DLMF 9.6.17). The DLMF factor `√(3/z)` is written
-`√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis
-(corrected 2026-10-20). -/
+`√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis. -/
 @[dlmf 9.6.E17]
 theorem hankel1_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
     airyHankel1OnLog (1 / 3) (airyLogZeta z) = exp (-π * I / 6) *
@@ -244,8 +241,7 @@ theorem hankel1_two_thirds_neg_order (w : ℂ) :
 
 /-- `H⁽²⁾_{1/3}(ζ) = e^{πi/6} √(3/z) (Ai(-z) + i Bi(-z))` with `ζ = (2/3) z^{3/2}` on the
 logarithmic plane, for `z ≠ 0` (DLMF 9.6.19). The DLMF factor `√(3/z)` is written
-`√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis
-(corrected 2026-10-20). -/
+`√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis. -/
 @[dlmf 9.6.E19]
 theorem hankel2_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
     airyHankel2OnLog (1 / 3) (airyLogZeta z) = exp (-(-π * I / 6)) *
@@ -445,9 +441,11 @@ theorem airyBiDeriv_eq_kummerM {z : ℂ} (hz : z ≠ 0) :
     -3 * ((Real.sqrt 3 : ℝ) : ℂ) * (((3 : ℝ) ^ (-(4 / 3 : ℝ)) : ℝ) : ℂ) * hC
 
 /-- Whittaker M on the logarithmic argument plane. -/
+@[expose]
 def airyWhittakerMOnLog (κ μ w : ℂ) : ℂ :=
   exp (-exp w / 2 + (μ + 1 / 2) * w) * kummerM (μ - κ + 1 / 2) (1 + 2 * μ) (exp w)
 /-- Whittaker W on the logarithmic plane at nonintegral second Kummer parameter. -/
+@[expose]
 def airyWhittakerWConnectionOnLog (κ μ w : ℂ) : ℂ :=
   exp (-exp w / 2 + (μ + 1 / 2) * w) * kummerUConnectionOnLog (μ - κ + 1 / 2) (1 + 2 * μ) w
 

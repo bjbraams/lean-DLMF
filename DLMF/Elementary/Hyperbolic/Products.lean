@@ -39,7 +39,7 @@ In the continued half-argument formulas the square root is selected on the posit
 and continued analytically.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 

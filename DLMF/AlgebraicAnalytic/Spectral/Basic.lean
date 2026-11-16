@@ -43,7 +43,7 @@ DLMF's inner product `⟨u, v⟩` is linear in `u`; Mathlib's `⟪u, v⟫` is li
 DLMF's `⟨u, v⟩` is Mathlib's `⟪v, u⟫`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory Complex
 open scoped Topology InnerProductSpace
@@ -54,37 +54,44 @@ namespace DLMF.AlgebraicAnalytic
 
 /-- DLMF 1.18.28: the formally self-adjoint operator `𝓛 f = -f'' + q f` on functions
 `f : ℝ → ℂ`, with a real potential `q`. -/
-@[dlmf 1.18.E28]
+@[expose,
+  dlmf 1.18.E28]
 def schrodingerOperator (q : ℝ → ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   -deriv (deriv f) x + (q x : ℂ) * f x
 
 /-- DLMF 1.18.41: the Hermite operator `-d²/dx² + x²` on `ℝ`. -/
-@[dlmf 1.18.E41]
+@[expose,
+  dlmf 1.18.E41]
 def hermiteOperator : (ℝ → ℂ) → ℝ → ℂ := schrodingerOperator fun x => x ^ 2
 
 /-- DLMF 1.18.55: the Bessel operator `-d²/dx² + (ν² - ¼)/x²` on `(0, ∞)` (real `ν`). -/
-@[dlmf 1.18.E55]
+@[expose,
+  dlmf 1.18.E55]
 def besselOperator (ν : ℝ) : (ℝ → ℂ) → ℝ → ℂ := schrodingerOperator fun x => (ν ^ 2 - 1 / 4) / x ^ 2
 
 /-- DLMF 1.18.67: the radial Schrödinger operator
 `𝓛_ℓ = -½ d²/dr² + ℓ(ℓ+1)/(2r²) + V(r)` on `(0, ∞)`. -/
-@[dlmf 1.18.E67]
+@[expose,
+  dlmf 1.18.E67]
 def radialSchrodingerOperator (ℓ : ℕ) (V : ℝ → ℝ) (f : ℝ → ℂ) (r : ℝ) : ℂ :=
   -(1 / 2 : ℂ) * deriv (deriv f) r + ((ℓ * (ℓ + 1) / (2 * r ^ 2) + V r : ℝ) : ℂ) * f r
 
 /-- DLMF 1.18.36: the Dirichlet eigenfunctions `√(2/π) sin(nx)` on `[0, π]`. -/
-@[dlmf 1.18.E36]
+@[expose,
+  dlmf 1.18.E36]
 def sinEigenfunction (n : ℕ) (x : ℝ) : ℂ := (Real.sqrt (2 / Real.pi) * Real.sin (n * x) : ℝ)
 
 /-- DLMF 1.18.37: the Neumann eigenfunctions `1/√π` (`n = 0`) and `√(2/π) cos(nx)` on
 `[0, π]`. -/
-@[dlmf 1.18.E37]
+@[expose,
+  dlmf 1.18.E37]
 def cosEigenfunction (n : ℕ) (x : ℝ) : ℂ :=
   if n = 0 then ((1 / Real.sqrt Real.pi : ℝ) : ℂ)
   else (Real.sqrt (2 / Real.pi) * Real.cos (n * x) : ℝ)
 
 /-- DLMF 1.18.38: the periodic eigenfunctions `e^{2inx}/√π` on `[0, π]`, `n ∈ ℤ`. -/
-@[dlmf 1.18.E38]
+@[expose,
+  dlmf 1.18.E38]
 def expEigenfunction (n : ℤ) (x : ℝ) : ℂ := exp (2 * I * n * x) / Real.sqrt Real.pi
 
 /-- DLMF 1.18.42: the normalized Hermite functions
@@ -122,56 +129,66 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteS
 
 /-- DLMF 1.18.70: a densely defined operator `T` is symmetric if `⟨Tv, w⟩ = ⟨v, Tw⟩` for
 `v, w ∈ 𝓓(T)` (Mathlib: `T.IsFormalAdjoint T`). -/
-@[dlmf 1.18.E70]
+@[expose,
+  dlmf 1.18.E70]
 def IsSymmetricOperator (T : E →ₗ.[ℂ] E) : Prop :=
   Dense (T.domain : Set E) ∧ T.IsFormalAdjoint T
 
 /-- §1.18(ix): a symmetric operator is essentially self-adjoint if `T** = T*`. -/
-@[dlmf 1.18.ix]
+@[expose,
+  dlmf 1.18.ix]
 def IsEssentiallySelfAdjoint (T : E →ₗ.[ℂ] E) : Prop :=
   IsSymmetricOperator T ∧ T.adjoint.adjoint = T.adjoint
 
 /-- The map `v ↦ z v - T v` on the domain of `T`. -/
+@[expose]
 def shiftedOperator (T : E →ₗ.[ℂ] E) (z : ℂ) : T.domain →ₗ[ℂ] E :=
   z • T.domain.subtype - T.toFun
 
 /-- §1.18(ix): the resolvent set `ρ(T)`: the `z` for which `z - T` is injective with dense
 range and bounded inverse on its range. -/
-@[dlmf 1.18.ix]
+@[expose,
+  dlmf 1.18.ix]
 def operatorResolventSet (T : E →ₗ.[ℂ] E) : Set ℂ :=
   {z | Function.Injective (shiftedOperator T z) ∧ Dense (Set.range (shiftedOperator T z)) ∧
     ∃ C : ℝ, ∀ v : T.domain, ‖(v : E)‖ ≤ C * ‖shiftedOperator T z v‖}
 
 /-- §1.18(ix): the spectrum `σ(T) = ℂ \ ρ(T)`. -/
-@[dlmf 1.18.ix]
+@[expose,
+  dlmf 1.18.ix]
 def operatorSpectrum (T : E →ₗ.[ℂ] E) : Set ℂ := (operatorResolventSet T)ᶜ
 
 /-- §1.18(ix): the point spectrum, the `z` for which `z - T` is not injective (the
 eigenvalues). -/
-@[dlmf 1.18.ix]
+@[expose,
+  dlmf 1.18.ix]
 def operatorPointSpectrum (T : E →ₗ.[ℂ] E) : Set ℂ :=
     {z | ¬ Function.Injective (shiftedOperator T z)}
 
 /-- §1.18(ix): the continuous spectrum: `z - T` injective with dense range but unbounded
 inverse. -/
-@[dlmf 1.18.ix]
+@[expose,
+  dlmf 1.18.ix]
 def operatorContinuousSpectrum (T : E →ₗ.[ℂ] E) : Set ℂ :=
   {z | Function.Injective (shiftedOperator T z) ∧ Dense (Set.range (shiftedOperator T z)) ∧
     ¬ ∃ C : ℝ, ∀ v : T.domain, ‖(v : E)‖ ≤ C * ‖shiftedOperator T z v‖}
 
 /-- §1.18(ix): the residual spectrum: `z - T` injective without dense range. -/
-@[dlmf 1.18.ix]
+@[expose,
+  dlmf 1.18.ix]
 def operatorResidualSpectrum (T : E →ₗ.[ℂ] E) : Set ℂ :=
   {z | Function.Injective (shiftedOperator T z) ∧ ¬ Dense (Set.range (shiftedOperator T z))}
 
 /-- §1.18(ix): the deficiency subspace `N_z`, the `z`-eigenspace of the adjoint `T*`. -/
-@[dlmf 1.18.ix]
+@[expose,
+  dlmf 1.18.ix]
 def deficiencySubspace (T : E →ₗ.[ℂ] E) (z : ℂ) : Submodule ℂ E :=
   (LinearMap.ker (T.adjoint.toFun - z • T.adjoint.domain.subtype)).map T.adjoint.domain.subtype
 
 /-- §1.18(ix): the deficiency indices `n₊ = dim N_z` (`ℑz > 0`) and `n₋ = dim N_z`
 (`ℑz < 0`), here at `z = i` and `z = -i`. -/
-@[dlmf 1.18.ix]
+@[expose,
+  dlmf 1.18.ix]
 def deficiencyIndices (T : E →ₗ.[ℂ] E) : Cardinal × Cardinal :=
   (Module.rank ℂ (deficiencySubspace T I), Module.rank ℂ (deficiencySubspace T (-I)))
 
@@ -181,41 +198,49 @@ end Operators
 
 /-- `f` solves `-f'' + q f = z f` on `S`: `f` and `f'` are differentiable at every point of
 `S` and `f'' = (q - z) f` there. -/
+@[expose]
 def IsSchrodingerSolutionOn (q : ℝ → ℝ) (z : ℂ) (f : ℝ → ℂ) (S : Set ℝ) : Prop :=
   ∀ x ∈ S, HasDerivAt f (deriv f x) x ∧ HasDerivAt (deriv f) (((q x : ℂ) - z) * f x) x
 
 /-- All solutions of `-f'' + q f = z f` on `(a, c]` are square integrable near `a`. -/
+@[expose]
 def AllSolutionsL2Left (q : ℝ → ℝ) (z : ℂ) (a c : ℝ) : Prop :=
   ∀ f, IsSchrodingerSolutionOn q z f (Ioc a c) → MemLp f 2 (volume.restrict (Ioc a c))
 
 /-- All solutions of `-f'' + q f = z f` on `[c, b)` are square integrable near `b`
 (`b = ∞` is `AllSolutionsL2Ici`). -/
+@[expose]
 def AllSolutionsL2Right (q : ℝ → ℝ) (z : ℂ) (c b : ℝ) : Prop :=
   ∀ f, IsSchrodingerSolutionOn q z f (Ico c b) → MemLp f 2 (volume.restrict (Ico c b))
 
 /-- All solutions on `[c, ∞)` are square integrable at `+∞`. -/
+@[expose]
 def AllSolutionsL2Ici (q : ℝ → ℝ) (z : ℂ) (c : ℝ) : Prop :=
   ∀ f, IsSchrodingerSolutionOn q z f (Ici c) → MemLp f 2 (volume.restrict (Ici c))
 
 /-- §1.18(ix): the limit circle case at the left end point `a` (all solutions square
 integrable near `a`, for every `z`); otherwise `a` is in the limit point case. -/
-@[dlmf 1.18.ix]
+@[expose,
+  dlmf 1.18.ix]
 def IsLimitCircleLeft (q : ℝ → ℝ) (a c : ℝ) : Prop := ∀ z : ℂ, AllSolutionsL2Left q z a c
 
 /-- §1.18(ix): the limit circle case at the right end point `b`. -/
-@[dlmf 1.18.ix]
+@[expose,
+  dlmf 1.18.ix]
 def IsLimitCircleRight (q : ℝ → ℝ) (c b : ℝ) : Prop := ∀ z : ℂ, AllSolutionsL2Right q z c b
 
 /-- The space of solutions of `-f'' + q f = z f` on the open interval `S` that are square
 integrable on `S` (DLMF's `N_z`, §1.18(ix): `f ∈ N_z` iff `f` is a `C²` solution in `L²`),
 as the span of the solution set (which is itself a subspace). -/
+@[expose]
 def l2SolutionSpace (q : ℝ → ℝ) (z : ℂ) (S : Set ℝ) : Submodule ℂ (ℝ → ℂ) :=
   Submodule.span ℂ {f | (∀ x ∈ S, DifferentiableAt ℝ f x ∧ DifferentiableAt ℝ (deriv f) x ∧
       deriv (deriv f) x = ((q x : ℂ) - z) * f x) ∧ MemLp f 2 (volume.restrict S)}
 
 /-- DLMF 1.18.71: the boundary value `𝓑(f) = lim_{x→a+} (α(x) f(x) + β(x) f'(x))` at the
 left end point `a` (Lean's `limUnder`; meaningful when the limit exists). -/
-@[dlmf 1.18.E71]
+@[expose,
+  dlmf 1.18.E71]
 def boundaryValueLeft (α β : ℝ → ℂ) (a : ℝ) (f : ℝ → ℂ) : ℂ :=
   limUnder (𝓝[>] a) fun x => α x * f x + β x * deriv f x
 
@@ -223,18 +248,21 @@ def boundaryValueLeft (α β : ℝ → ℂ) (a : ℝ) (f : ℝ → ℂ) : ℂ :=
 `f ∈ L²(a, b)` with `-f'' + q f ∈ L²(a, b)` (the domain `𝓓(𝓛*)` of §1.18(ix) consists of the
 `f` with `f'` locally absolutely continuous and `𝓛 f ∈ L²`; its `C²` elements suffice for the
 statements made here). -/
+@[expose]
 def schrodingerMaxDomainC2 (q : ℝ → ℝ) (a b : ℝ) : Set (ℝ → ℂ) :=
   {f | ContDiffOn ℝ 2 f (Ioo a b) ∧ MemLp f 2 (volume.restrict (Ioo a b)) ∧
     MemLp (schrodingerOperator q f) 2 (volume.restrict (Ioo a b))}
 
 /-- The Wronskian (Lagrange bracket) `W(f, g)(x) = f(x) g'(x) - f'(x) g(x)`. -/
+@[expose]
 def wronskianC (f g : ℝ → ℂ) (x : ℝ) : ℂ := f x * deriv g x - deriv f x * g x
 
 /-! ## §1.18(vi), §1.18(viii): eigenfunction transforms -/
 
 /-- DLMF 1.18.47 and 1.18.32: the eigenfunction coefficient
 `f̂(λ) = ⟨f, φ_λ⟩ = ∫_X f(x) conj(φ_λ(x)) dx`. -/
-@[dlmf 1.18.E47, dlmf 1.18.E32]
+@[expose,
+  dlmf 1.18.E47, dlmf 1.18.E32]
 def eigenCoeff (X : Set ℝ) (φ : ℝ → ℝ → ℂ) (f : ℝ → ℂ) (μ : ℝ) : ℂ :=
   ∫ x in X, f x * starRingEnd ℂ (φ μ x)
 
@@ -247,7 +275,8 @@ map `L²(X) → L²(ℝ, ν)` given on compactly supported continuous functions 
 `f̂ = eigenCoeff X φ f` (1.18.47). Unitarity of `U` is equivalent to the completeness relations
 1.18.45, 1.18.63 (isometry) together with the orthonormality relations 1.18.44,
 1.18.60–1.18.62 (surjectivity). -/
-@[dlmf 1.18.E44, dlmf 1.18.E45, dlmf 1.18.E60, dlmf 1.18.E61, dlmf 1.18.E62,
+@[expose,
+  dlmf 1.18.E44, dlmf 1.18.E45, dlmf 1.18.E60, dlmf 1.18.E61, dlmf 1.18.E62,
   dlmf 1.18.E63]
 def IsEigenfunctionTransform (X : Set ℝ) (ν : Measure ℝ) (φ : ℝ → ℝ → ℂ)
     (U : Lp ℂ 2 (volume.restrict X) ≃ₗᵢ[ℂ] Lp ℂ 2 ν) : Prop :=
@@ -256,7 +285,8 @@ def IsEigenfunctionTransform (X : Set ℝ) (ν : Measure ℝ) (φ : ℝ → ℝ 
 
 /-- DLMF 1.18.49–1.18.50: the operator `T` on `L²(X)` is diagonalized by `U` (the operator
 `F(T)` of 1.18.50 is then `U⁻¹ F(λ) U`): `U(Tf)(λ) = λ (Uf)(λ)` for `f ∈ 𝓓(T)`. -/
-@[dlmf 1.18.E49, dlmf 1.18.E50]
+@[expose,
+  dlmf 1.18.E49, dlmf 1.18.E50]
 def IsDiagonalizedBy {X : Set ℝ} {ν : Measure ℝ}
     (T : Lp ℂ 2 (volume.restrict X) →ₗ.[ℂ] Lp ℂ 2 (volume.restrict X))
     (U : Lp ℂ 2 (volume.restrict X) ≃ₗᵢ[ℂ] Lp ℂ 2 ν) : Prop :=

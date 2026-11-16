@@ -28,7 +28,7 @@ Analyticity of the theta functions in `z` and in `τ`, the entire quotients `θ�
 * `jacobiThetaTau_deriv_hasSum`: termwise differentiated series (DLMF §20.2(i)).
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real
@@ -100,6 +100,7 @@ theorem differentiableAt_jacobiThetaOneTau_tau (z : ℂ) {τ : ℂ} (hτ : 0 < �
 /-! ### Helpers for the quotients `θ₁(z|τ)/sin z`, `θ₂(z|τ)/cos z` -/
 
 /-- Dirichlet kernel `Uₙ(z) = ∑_{k=0}^{2n} e^{2i(k-n)z}`. -/
+@[expose]
 def thetaDirichletKernel (n : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (2 * n + 1), cexp (2 * I * ((k : ℂ) - n) * z)
 
@@ -155,6 +156,7 @@ private lemma differentiable_thetaDirichletKernel (n : ℕ) :
   fun_prop
 
 /-- The terms of the series for `θ₁(z|τ)/sin z`. -/
+@[expose]
 def jacobiThetaOneDivSinTerm (n : ℕ) (z τ : ℂ) : ℂ :=
   2 * (-1 : ℂ) ^ n * cexp (π * I * τ * ((n : ℂ) + 1 / 2) ^ 2) * thetaDirichletKernel n z
 
@@ -257,9 +259,7 @@ upper half-plane for every fixed `z`, including the zeros of `sin z`, `cos z`, w
 are understood as their limits. Formally: there is a function `F(z, τ)` that is entire in `z` for
 each `τ` with `Im τ > 0`, analytic in `τ` on the upper half-plane for each `z`, and equal to
 `θ₁(z|τ)/sin z` wherever `sin z ≠ 0`; continuity in `z` makes `F` unique, so at the zeros of
-`sin z` it is the removable-singularity value. Likewise `G` for `θ₂(z|τ)/cos z`.
-Restated 2026-10-25 (user decision): the earlier form only asked for some analytic function of
-`τ` agreeing with the quotient where `sin z ≠ 0`, which is trivially true at the zeros. -/
+`sin z` it is the removable-singularity value. Likewise `G` for `θ₂(z|τ)/cos z`. -/
 @[dlmf 20.2.ii]
 theorem jacobiThetaOneTau_div_sin_analytic :
     (∃ F : ℂ → ℂ → ℂ, (∀ τ : ℂ, 0 < τ.im → Differentiable ℂ (fun z => F z τ)) ∧

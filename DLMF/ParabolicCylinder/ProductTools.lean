@@ -19,7 +19,7 @@ zero as a beta integral. This supplies initial data for the proof of DLMF 12.12.
 * `CylinderSquareIntegral.base_beta`: the hyperbolic weight of DLMF 12.12.4 as a beta integral.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Set MeasureTheory
 open scoped Real
 namespace DLMF.Confluent

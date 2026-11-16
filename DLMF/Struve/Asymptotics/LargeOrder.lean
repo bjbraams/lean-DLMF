@@ -36,7 +36,7 @@ the reflected polynomials `LargeOrder.binomialPoly`. The leading behavior 11.6.5
 formula for the leading term of the Struve series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -485,6 +485,7 @@ theorem struveL_large_order {z : ℂ} (hz : z ∈ slitPlane) {δ : ℝ} (hδ : 0
   simpa [struveL] using h
 
 /-- Finite polynomial formula for the saddle-endpoint coefficients. -/
+@[expose]
 def struveScaledCoeff (lam : ℂ) (k : ℕ) : ℂ :=
   (∑ j ∈ Finset.range (k+1), if k ≤ 2*j then
     ((2*j).factorial:ℂ)/(j.factorial:ℂ) *
@@ -496,6 +497,7 @@ section StruveLOScaled
 open Polynomial Metric
 
 /-- The polynomial `∏_{r<j} (X - (1/2 + r))` of `struveScaledCoeff`. -/
+@[expose]
 noncomputable def LargeOrder.halfShiftProduct (j : ℕ) : ℂ[X] :=
   ∏ r ∈ Finset.range j, (Polynomial.X - Polynomial.C (1/2 + r : ℂ))
 
@@ -517,6 +519,7 @@ theorem LargeOrder.binomialCoeff_eq_eval (ν : ℂ) (j : ℕ) :
   ring
 
 /-- The polynomial in `w = 1/ν` collecting the binomial terms. -/
+@[expose]
 noncomputable def LargeOrder.binomialPoly (μ : ℂ) (N : ℕ) : ℂ[X] :=
   ∑ j ∈ Finset.range N, C (((2 * j).factorial : ℂ) / ((j.factorial : ℂ) * μ ^ (2 * j))) *
     reflect (2 * j) (LargeOrder.halfShiftProduct j)

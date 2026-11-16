@@ -47,7 +47,7 @@ among the complete elliptic integrals `K`, `E`, with `k' = jacobiComodulus k` (p
 * NIST DLMF §19.7.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 
@@ -247,6 +247,7 @@ private lemma completeEllipticK_completeEllipticE_imag_comodulus {k : ℂ} (hk :
   exact h
 
 /-- The Legendre combination with the literal complementary integrals `K(k')`, `E(k')`. -/
+@[expose]
 noncomputable def legendreCombination (k : ℂ) : ℂ :=
   completeEllipticE k * completeEllipticK (jacobiComodulus k) +
     completeEllipticE (jacobiComodulus k) * completeEllipticK k -

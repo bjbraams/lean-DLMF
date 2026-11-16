@@ -32,7 +32,7 @@ analytic convergence restrictions. The product of binomial series is the Chu–V
 identity `binomSeries_mul`; no summability assumptions enter.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Nat
@@ -57,6 +57,7 @@ theorem coeff_mul_factorial (f g : PowerSeries ℂ) (n : ℕ) :
     Nat.cast_ne_zero.mpr (n - k).factorial_ne_zero]
 
 /-- Formal exponential generating series of the Charlier polynomials. -/
+@[expose]
 def charlierSeries (a x : ℂ) : PowerSeries ℂ :=
   rescale a⁻¹ (binomSeries (-x)) * PowerSeries.exp ℂ
 
@@ -103,6 +104,7 @@ theorem charlierSeries_add_fixed (a x y : ℂ) :
       (PowerSeries.exp_mul_exp_neg_eq_one (A := ℂ))
 
 /-- Formal exponential generating series of `(β)_n M_n(x;β,c)`. -/
+@[expose]
 def meixnerSeries (β c x : ℂ) : PowerSeries ℂ :=
   rescale c⁻¹ (binomSeries (-x)) * binomSeries (x + β)
 
@@ -135,6 +137,7 @@ theorem meixnerSeries_add_fixed (β c x y : ℂ) :
   rw [show -β + (x + y + (β + β)) = x + y + β by ring]
 
 /-- Formal generating series in Beals–Wong's Krawtchouk normalization. -/
+@[expose]
 def krawtchoukSeries (p : ℂ) (N : ℕ) (x : ℂ) : PowerSeries ℂ :=
   rescale p (meixnerSeries (-(N : ℂ)) (1 - p⁻¹)⁻¹ x)
 

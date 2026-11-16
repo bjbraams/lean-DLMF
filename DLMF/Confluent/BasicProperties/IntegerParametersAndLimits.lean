@@ -38,7 +38,7 @@ The `recipGamma` variants write `ψ(a+k)/Γ(a-n)` through the derivative of `1/�
 stronger than DLMF since they hold for all `a`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 

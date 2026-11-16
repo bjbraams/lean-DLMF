@@ -19,7 +19,7 @@ carry absolute-summability conclusions or hypotheses. Upper parameter terminatio
 in the two-index family, including triangular termination by `(-N)_(m+n)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex
 open scoped Nat
 namespace DLMF.Hypergeometric.KampeDeFeriet

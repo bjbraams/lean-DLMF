@@ -17,13 +17,14 @@ by its final retained term, so m means m+1 terms. The complete convergent
 coefficient series sums to twice the Legendre polynomial.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Asymptotics
 open scoped Topology
 namespace DLMF.AsymptoticApproximations.LegendreDarboux
 
 /-- The explicit generalized Darboux term for degree n and local index s.
 Olver, Chapter 8, (10.03)–(10.05), pp. 312–313. -/
+@[expose]
 def term (θ : ℝ) (n s : ℕ) : ℝ :=
   Real.sqrt (2 / Real.sin θ) * Ring.choose (-1 / 2 : ℝ) s *
     Ring.choose ((s : ℝ) - 1 / 2) n *

@@ -36,7 +36,7 @@ ones by `t ↦ 1/t` from `arcdn, arccd, arccn, arcsn, arcsd`, and `arccs x = F(�
 by `t = cot φ`.
 -/
 
-@[expose] public section
+public section
 
 open Real DLMF.Elliptic
 open scoped Topology

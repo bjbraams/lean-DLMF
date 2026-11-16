@@ -34,7 +34,7 @@ so the two continued eigenvalues never meet. This gives the orthogonality 28.12.
   `λ_{ν+2n}`, `m ≠ n`, never meet along the segment.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real

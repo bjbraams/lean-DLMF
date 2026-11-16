@@ -37,13 +37,14 @@ quotient of DLMF 17.13.3 is filled by its complex-parameter limit at removable
 positive-integer values of `α`; the literal totalized `0/0` would be false.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex MeasureTheory Set Filter
 open scoped Topology
 open DLMF.QSeries
 namespace DLMF.QHypergeometric
 
 /-- The two-ended Jackson q-beta kernel. -/
+@[expose]
 def jacksonBetaKernel (a b c d q x : ℂ) : ℂ :=
   qPochhammerInf (-q*x/c) q * qPochhammerInf (q*x/d) q /
     (qPochhammerInf (-a*x/c) q * qPochhammerInf (b*x/d) q)
@@ -77,6 +78,7 @@ theorem jacksonBeta_integral_qGamma (q : ℝ) (hq0 : 0<q) (hq1 : q<1)
   sorry
 
 /-- The meromorphically interpreted Gamma quotient in the ordinary q-beta integral. -/
+@[expose]
 def mellinQBetaValue (q : ℝ) (α β : ℂ) : ℂ :=
   limUnder (𝓝[≠] α) (fun a : ℂ =>
     Complex.Gamma a * Complex.Gamma (1-a) * DLMF.QSeries.qGamma q β /

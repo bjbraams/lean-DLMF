@@ -42,7 +42,7 @@ Wronskians 33.14.16.
 * `coulombEnergyS_re_eq_zero_of_neg`: `s`, `c` are imaginary when `B < 0` (proved).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Set Asymptotics
 open scoped Real Nat Topology ComplexConjugate
@@ -936,6 +936,7 @@ private def hydrogenPoly (n ℓ : ℕ) : ℝ[X] :=
   C ((-1) ^ (ℓ + 1 + n) / (n : ℝ) ^ (ℓ + 2) * Real.sqrt ((n - ℓ - 1)! / (n + ℓ)!)) *
     (C 2 * X) ^ (ℓ + 1) * (laguerrePolyLR (2 * ℓ + 1) (n - ℓ - 1)).comp (C (2 / (n : ℝ)) * X)
 
+/-- The hydrogenic radial function agrees with its polynomial evaluation formula. -/
 private lemma hydrogenRadial_eq_eval (ℓ : ℕ) {n : ℕ} (hn : ℓ + 1 ≤ n) (r : ℝ) :
     hydrogenRadial n ℓ r = (hydrogenPoly n ℓ).eval r * Real.exp (-r / n) := by
   apply Complex.ofReal_injective

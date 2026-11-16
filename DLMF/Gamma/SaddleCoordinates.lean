@@ -15,17 +15,19 @@ Temme, *Special Functions* (1996), §3.7, (3.34)–(3.38), pp. 69–71,
 synopsis TEM-03-11. Removable coordinate values at the saddle are explicit.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter MeasureTheory Set
 open scoped Real Topology
 namespace DLMF.Gamma
 
 /-- The real Gamma saddle coordinate, Temme (3.34)–(3.38), TEM-03-11.
 Its mathematical domain is `t>0`; it is normalized to increase through zero at `t=1`. -/
+@[expose]
 def Real.gammaSaddleCoordinate (t : ℝ) : ℝ :=
   (if t < 1 then -1 else 1) * Real.sqrt (2 * (t - Real.log t - 1))
 
 /-- The real inverse Gamma saddle coordinate, Temme (3.34)–(3.38), TEM-03-11. -/
+@[expose]
 def Real.gammaSaddleInverse (u : ℝ) : ℝ :=
   Classical.epsilon (fun t : ℝ => 0 < t ∧ Real.gammaSaddleCoordinate t = u)
 

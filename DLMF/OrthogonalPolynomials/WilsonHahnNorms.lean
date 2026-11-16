@@ -16,7 +16,7 @@ The Wilson constant polynomial gives Wilson's beta integral. The degree-zero
 continuous Hahn norm cancels the removable factor `(A−1)Γ(A−1)` first.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory DLMF.Hypergeometric
 

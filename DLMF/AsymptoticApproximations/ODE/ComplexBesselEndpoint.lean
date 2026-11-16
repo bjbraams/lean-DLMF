@@ -17,7 +17,7 @@ at a prescribed progressive infinity, rather than by a finite initial jet.
 Every later error bound retains that prescribed initial tail.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Complex ODE
 open scoped Topology

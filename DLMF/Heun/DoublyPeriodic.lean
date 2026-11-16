@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic
+public import DLMF.Heun.Basic.Definitions
 public import DLMF.Heun.LocalSolutions
 public import DLMF.JacobiElliptic.AnalyticProperties
 public import DLMF.JacobiElliptic.SpecialValues
@@ -37,7 +37,7 @@ The remark that the specializations of §31.3(ii) give solutions near `ζ = K, K
 not formalized.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open DLMF.JacobiElliptic DLMF.Weierstrass

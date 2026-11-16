@@ -60,7 +60,7 @@ The transformation `τ ↦ τ + 1` follows from the series, and `τ ↦ -1/τ` f
 `jacobiTheta₂_functional_equation` and the half-period translations of §20.2(iii).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology
 open scoped Real
@@ -77,6 +77,7 @@ open DLMF.Elliptic
 
 /-- The parity splitting `(ℤ × ℤ) ⊕ (ℤ × ℤ) ≃ ℤ × ℤ`, `(j, k) ↦ (j + k, j - k)` on the left and
 `(j, k) ↦ (j + k + 1, j - k)` on the right. -/
+@[expose]
 def parityEquivProd : (ℤ × ℤ) ⊕ (ℤ × ℤ) ≃ ℤ × ℤ where
   toFun := Sum.elim (fun p => (p.1 + p.2, p.1 - p.2)) (fun p => (p.1 + p.2 + 1, p.1 - p.2))
   invFun p := if (p.1 + p.2) % 2 = 0 then Sum.inl ((p.1 + p.2) / 2, (p.1 - p.2) / 2)
@@ -346,6 +347,7 @@ private lemma jacobiThetaTwoNullTau_sq_mul_jacobiThetaThreeTau_sq (z τ : ℂ) (
       jacobiThetaFourTau (z + π * τ / 2) τ ^ 2)) * I_sq
 
 /-- The parity splitting `ℤ ⊕ ℤ ≃ ℤ`, `j ↦ 2j` on the left and `j ↦ 2j + 1` on the right. -/
+@[expose]
 def parityEquivInt : ℤ ⊕ ℤ ≃ ℤ where
   toFun := Sum.elim (fun j => 2 * j) (fun j => 2 * j + 1)
   invFun n := if n % 2 = 0 then Sum.inl (n / 2) else Sum.inr (n / 2)
@@ -653,7 +655,8 @@ theorem jacobiThetaThreeTau_mul_watson (z w τ : ℂ) (hτ : 0 < τ.im) :
 /-! ### §20.7(vi) Landen transformations -/
 
 /-- DLMF 20.7.15: `A(τ) = 1/θ₄(0|2τ)`. -/
-@[dlmf 20.7.E15]
+@[expose,
+  dlmf 20.7.E15]
 def thetaLandenA (τ : ℂ) : ℂ := 1 / jacobiThetaFourNullTau (2 * τ)
 
 /-- DLMF 20.7.16: `θ₁(2z|2τ) = A θ₁(z|τ) θ₂(z|τ)`. -/
@@ -689,7 +692,8 @@ theorem jacobiThetaFourTau_landen (z τ : ℂ) (hτ : 0 < τ.im) :
   rw [thetaLandenA, mul_assoc, jacobiThetaThreeTau_mul_jacobiThetaFourTau z τ hτ]; field_simp
 
 /-- DLMF 20.7.20: `B(τ) = 1/(θ₃(0|τ) θ₄(0|τ) θ₃(π/4|τ))`. -/
-@[dlmf 20.7.E20]
+@[expose,
+  dlmf 20.7.E20]
 def thetaLandenB (τ : ℂ) : ℂ :=
   1 / (jacobiThetaThreeNullTau τ * jacobiThetaFourNullTau τ * jacobiThetaThreeTau (π / 4) τ)
 

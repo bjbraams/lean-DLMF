@@ -29,7 +29,7 @@ the formula.
   endpoints of the support.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Nat
@@ -38,6 +38,7 @@ open DLMF.Hypergeometric
 namespace DLMF.OrthogonalPolynomials
 
 /-- The finite Hahn weight with zero extension at both ends of the support. -/
+@[expose]
 def hahnWeightInt (α β : ℂ) (N : ℕ) (x : ℤ) : ℂ :=
   if 0 ≤ x ∧ x ≤ N then
     pochhammer (α + 1) x.toNat * pochhammer (β + 1) (N - x.toNat) /
@@ -185,6 +186,7 @@ private lemma hahn_rodrigues_step {α β : ℂ} (hα : -1 < α.re) (hβ : -1 < �
 /-- The `n`th shifted Hahn weight, in the original orthogonality normalization.
 For `n ≤ N` it has support `0 ≤ x ≤ N-n` and equals the original weight times the product
 of the `n` shifted forward coefficients. -/
+@[expose]
 def hahnRodriguesWeight (α β : ℂ) (N n : ℕ) (x : ℤ) : ℂ :=
   pochhammer (α + 1) n * pochhammer (β + 1) n * hahnWeightInt (α + n) (β + n) (N - n) x
 

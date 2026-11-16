@@ -36,7 +36,7 @@ sides vanish.
   TauCeti's `regularizedGamma`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex DLMF.Statistical DLMF.Hypergeometric
 open scoped Real Topology Nat

@@ -29,7 +29,7 @@ The vanishing statements 20.4.1 and 20.4.7 follow from the parity of the theta f
 The product forms DLMF 20.4.2–20.4.6 are in `DLMF.Theta.Products`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology
 open scoped Real

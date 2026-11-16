@@ -38,7 +38,7 @@ by continuity in the degree (`eq_zero_of_im_ne_zero`); those for `𝑸^μ_ν` fi
 order.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre

@@ -17,7 +17,7 @@ Andrews, Askey and Roy, *Special Functions*, Corollary 4.15.2, pp. 230–231
 solution. Index zero is the first zero in the selected consecutive sequence.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set
 namespace DLMF.Bessel
 

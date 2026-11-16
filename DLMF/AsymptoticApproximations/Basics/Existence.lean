@@ -15,18 +15,19 @@ in a sector of opening less than `2π`, with uniform remainder bounds on its clo
 Restriction to the positive real axis gives the real-axis existence theorem of DLMF §2.1(iii).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Asymptotics Bornology
 open scoped Topology
 
 namespace DLMF.AsymptoticApproximations
 
-/-- Borel–Ritt existence with remainder estimates on a closed sector of half-opening
-strictly below `π`, and holomorphy on its open part outside the unit disc. -/
-@[dlmf 2.1.iii]
-theorem exists_hasPoincareExpansion_closed_sector (a : ℕ → ℂ) {θ : ℝ}
-    (_hθ : 0 < θ) (hθπ : θ < Real.pi) :
+/-- Borel–Ritt existence with remainder estimates on a closed sector of half-opening strictly
+below `π`, and holomorphy on its open part outside the unit disc.
+Stronger than DLMF, which additionally assumes `0 < θ`. -/
+@[dlmf 2.1.iii "stronger than DLMF: redundant hypotheses omitted"]
+theorem exists_hasPoincareExpansion_closed_sector' (a : ℕ → ℂ) {θ : ℝ}
+     (hθπ : θ < Real.pi) :
     ∃ f : ℂ → ℂ, DifferentiableOn ℂ f {z | 1 < ‖z‖ ∧ |arg z| < θ} ∧
       HasPoincareExpansion {z : ℂ | |arg z| ≤ θ} a f := by
   let ω := (θ + Real.pi) / 2
@@ -44,6 +45,16 @@ theorem exists_hasPoincareExpansion_closed_sector (a : ℕ → ℂ) {θ : ℝ}
     filter_upwards [hnorm, hsec] with z hz hs
     exact ⟨hz, hs.trans_lt hθω⟩
   exact fun N => (hf N).mono hfilter
+
+set_option linter.unusedVariables false in
+/-- Borel–Ritt existence with remainder estimates on a closed sector of half-opening
+strictly below `π`, and holomorphy on its open part outside the unit disc. -/
+@[dlmf 2.1.iii]
+theorem exists_hasPoincareExpansion_closed_sector (a : ℕ → ℂ) {θ : ℝ}
+    (_hθ : 0 < θ) (hθπ : θ < Real.pi) :
+    ∃ f : ℂ → ℂ, DifferentiableOn ℂ f {z | 1 < ‖z‖ ∧ |arg z| < θ} ∧
+      HasPoincareExpansion {z : ℂ | |arg z| ≤ θ} a f := by
+  exact exists_hasPoincareExpansion_closed_sector' (a := a) (θ := θ) (hθπ := hθπ)
 
 /-- Every formal inverse power series with complex coefficients is realized asymptotically
 on the positive real axis. -/

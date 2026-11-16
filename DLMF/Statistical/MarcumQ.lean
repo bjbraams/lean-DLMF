@@ -31,7 +31,7 @@ generalized Marcum Q-function `Q_μ(√(2x), √(2y))`.
   (Temme (11.63)).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Real Nat Topology
@@ -42,6 +42,7 @@ noncomputable section
 namespace DLMF.Statistical
 
 /-- The Poisson weight `e^{-x} xⁿ/n!`. -/
+@[expose]
 def poissonWeight (x : ℝ) (n : ℕ) : ℝ := Real.exp (-x) * x ^ n / n !
 
 /-- The Poisson weights sum to `1`. -/
@@ -60,10 +61,12 @@ theorem poissonWeight_nonneg {x : ℝ} (hx : 0 ≤ x) (n : ℕ) : 0 ≤ poissonW
   unfold poissonWeight; positivity
 
 /-- The noncentral chi-squared distribution function `P_μ(x,y)` (Temme (11.62)). -/
+@[expose]
 def marcumP (μ x y : ℝ) : ℝ :=
   ∑' n : ℕ, poissonWeight x n * TauCeti.regularizedGamma (μ + n) y
 
 /-- The complementary function `Q_μ(x,y)`, the generalized Marcum Q-function (Temme (11.61)). -/
+@[expose]
 def marcumQ (μ x y : ℝ) : ℝ :=
   ∑' n : ℕ, poissonWeight x n * (1 - TauCeti.regularizedGamma (μ + n) y)
 
@@ -159,6 +162,7 @@ theorem marcumQ_add_one {μ x y : ℝ} (hμ : 0 < μ) (hx : 0 < x) (hy : 0 < y) 
   linarith
 
 /-- The coefficient `(y/x)^{ν/2} e^{-x-y}` of the Marcum recurrence. -/
+@[expose]
 def marcumCoeff (ν x y : ℝ) : ℝ := (y / x) ^ (ν / 2) * Real.exp (-x - y)
 
 /-- For `x, y > 0`, `x · marcumCoeff (μ+1) x y = √(xy) · marcumCoeff μ x y`. -/

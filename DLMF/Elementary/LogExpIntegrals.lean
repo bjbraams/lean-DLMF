@@ -47,7 +47,7 @@ the finite convergents. Indefinite integrals are stated as derivative identities
 branch domains.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset MeasureTheory
 open scoped Topology Real
 noncomputable section
@@ -96,6 +96,7 @@ private lemma tendsto_convs_kummer {a z : ℂ} (ha : ∀ n : ℕ, a ≠ -(n + 1)
   · simp only [show 2 * m ≠ 0 by omega, show 2 * m ≠ 1 by omega, ↓reduceIte,
       show (2 * m) % 2 = 0 by omega, show (2 * m) / 2 = m by omega]
 
+/-- A Pochhammer symbol at a positive integer reduces to a factorial ratio. -/
 private lemma pochhammer_nat_add_one_mul_factorial (n k : ℕ) :
     pochhammer ((n : ℂ) + 1) k * n ! = ((n + k)! : ℕ) := by
   induction k with
@@ -121,6 +122,7 @@ private lemma pow_mul_kummerM_one_div_factorial (n : ℕ) (z : ℂ) :
   rw [pochhammer_nat_one, add_comm k n, ← h, pow_add]
   field_simp
 
+/-- A natural-number cast cannot equal a negative successor. -/
 private lemma natCast_ne_neg_succ (n : ℕ) : ∀ j : ℕ, (n : ℂ) ≠ -(j + 1) := fun j h => by
   have := congrArg Complex.re h; simp at this; linarith
 
@@ -259,7 +261,8 @@ theorem exp_continuedFraction_three (z : ℂ) :
 
 /-- The exponential polynomial of degree `n`, `eₙ(z) = ∑_{k ≤ n} zᵏ/k!` (DLMF 4.9.5; the finite
 exponential sum of DLMF 8.4.11). -/
-@[dlmf 4.9.E5, dlmf 8.4.E11]
+@[expose,
+  dlmf 4.9.E5, dlmf 8.4.E11]
 def expPartialSum (n : ℕ) (z : ℂ) : ℂ := ∑ k ∈ range (n + 1), z ^ k / k.factorial
 
 /-- The full n-parameter remainder fraction for every complex argument. -/

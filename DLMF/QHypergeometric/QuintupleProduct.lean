@@ -35,7 +35,7 @@ well, and `S = P` off the zeros `z ∈ q^ℤ` of `Θ`; at those zeros the identi
 continuity, both sides being finite combinations of infinite products.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Filter
 open scoped Topology
@@ -441,6 +441,7 @@ private lemma qPochhammerInf_eq_mul_sq_base {a q : ℂ} (hq : ‖q‖ < 1) :
   · convert multipliable_one_sub_mul_pow (w := a * q) hp using 2; ring
 
 /-- The product side of the quintuple product identity. -/
+@[expose]
 def productSide (q z : ℂ) : ℂ :=
   qPochhammerInf q q * qPochhammerInf (-z) q * qPochhammerInf (-q / z) q *
     (qPochhammerInf (q * z ^ 2) (q ^ 2) * qPochhammerInf (q / z ^ 2) (q ^ 2))

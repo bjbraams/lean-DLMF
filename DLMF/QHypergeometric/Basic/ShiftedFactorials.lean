@@ -35,7 +35,7 @@ The convergence and analyticity of the general series are in
 `DLMF.QHypergeometric.Convergence`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set
 open scoped Real Topology
 open DLMF.QSeries

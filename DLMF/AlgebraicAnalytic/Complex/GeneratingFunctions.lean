@@ -26,7 +26,7 @@ The domain is that of the Chapter 18 statements: real `x ∈ [-1, 1]`, `ℜλ > 
 principal powers.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open DLMF.OrthogonalPolynomials

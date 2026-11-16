@@ -31,7 +31,7 @@ and the integral of `log(sin π x)`.
 * G. E. Andrews, R. Askey, R. Roy, *Special Functions*, §1.7.
 -/
 
-@[expose] public section
+public section
 
 open Set MeasureTheory intervalIntegral Real
 

@@ -19,7 +19,7 @@ Joint holomorphy also gives analyticity and continuity of its order derivatives,
 TauCeti’s finite-dimensional Cauchy integral theorem.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory intervalIntegral
 open scoped Nat Real Topology

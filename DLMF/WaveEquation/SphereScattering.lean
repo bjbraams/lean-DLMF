@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import DLMF.OrthogonalPolynomials.LegendreSeries
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -19,13 +19,14 @@ synopsis TEM-10-07. The field uses the canonical entire spherical Bessel
 function and the outgoing principal spherical Hankel function on positive radii.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set Laplacian
 open scoped Topology
 namespace DLMF.WaveEquation
 
 /-- The `n`th outgoing spherical partial wave, with cosine of polar angle as argument,
 Temme (10.10)–(10.12), synopsis TEM-10-07. -/
+@[expose]
 def sphereScatteringTerm (k r μ : ℝ) (n : ℕ) : ℂ :=
   -(2 * n + 1 : ℂ) * I ^ n *
     DLMF.Bessel.sphericalJ n k / DLMF.Bessel.sphericalH1 n k *
@@ -33,6 +34,7 @@ def sphereScatteringTerm (k r μ : ℝ) (n : ℕ) : ℂ :=
 
 /-- The outgoing sphere field as a sum of partial waves,
 Temme (10.10)–(10.12), synopsis TEM-10-07. -/
+@[expose]
 def sphereScatteredField (k r μ : ℝ) : ℂ := ∑' n : ℕ, sphereScatteringTerm k r μ n
 
 /-- The exact partial-wave normalization, Temme (10.10)–(10.12). -/

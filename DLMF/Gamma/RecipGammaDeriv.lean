@@ -38,7 +38,7 @@ Results stated with `recipGammaDeriv` hold for all parameters; the digamma forms
 complement of the poles.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Nat Topology
@@ -52,6 +52,7 @@ theorem differentiable_recip_Gamma : Differentiable ℂ fun z : ℂ => (Gamma z)
   simpa [one_div] using differentiable_one_div_Gamma
 
 /-- The `n`-th derivative of the reciprocal Gamma function, an entire function. -/
+@[expose]
 def recipGammaDeriv (n : ℕ) (z : ℂ) : ℂ :=
   iteratedDeriv n (fun w : ℂ => (Gamma w)⁻¹) z
 

@@ -49,7 +49,7 @@ and the other properties are in `DLMF.Zeta.LerchContinuation`, `DLMF.Zeta.Polylo
 `polylog`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Set MeasureTheory
 
@@ -58,11 +58,13 @@ noncomputable section
 namespace DLMF.Zeta
 
 /-- The cut plane `ℂ \ [1, ∞)`. -/
+@[expose]
 def slitOne : Set ℂ := {z | z.im ≠ 0 ∨ z.re < 1}
 
 open scoped Classical in
 /-- The analytic continuation of `f` from the open unit disk to `ℂ \ [1, ∞)`, if one exists
 (unique, the cut plane being connected); otherwise `f` itself. -/
+@[expose]
 def slitContinuation (f : ℂ → ℂ) : ℂ → ℂ :=
   if h : ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F slitOne ∧ ∀ z, ‖z‖ < 1 → F z = f z then h.choose
   else f
@@ -70,14 +72,16 @@ def slitContinuation (f : ℂ → ℂ) : ℂ → ℂ :=
 /-- **The polylogarithm series of complex order** `∑_{n≥1} zⁿ/n^s` (DLMF 25.12.10), as a `tsum`
 (principal powers `n^s = e^{s ln n}`). Convergent for `|z| < 1`, and for `|z| = 1` when
 `Re s > 1`. -/
-@[dlmf 25.12.E10]
+@[expose,
+  dlmf 25.12.E10]
 def polylogSeries (s z : ℂ) : ℂ := ∑' n : ℕ, z ^ (n + 1) / ((n : ℂ) + 1) ^ s
 
 open scoped Classical in
 /-- **The polylogarithm** `Li_s(z)` (DLMF §25.12(ii), and `Li₂` of §25.12(i)): the analytic
 continuation of 25.12.10 to `ℂ \ [1, ∞)` (principal branch); on `[1, ∞)` the value of the series
 (so `Li_s(1) = ζ(s)` for `Re s > 1`, and junk on `(1, ∞)`). -/
-@[dlmf 25.12.ii]
+@[expose,
+  dlmf 25.12.ii]
 def polylog (s z : ℂ) : ℂ :=
   if z ∈ slitOne then slitContinuation (polylogSeries s) z else polylogSeries s z
 
@@ -106,26 +110,30 @@ theorem isOpen_slitOne : IsOpen slitOne :=
     (isOpen_lt continuous_re continuous_const)
 
 /-- **Lerch's series** `∑_{n≥0} zⁿ/(a+n)^s` (DLMF 25.14.1), as a `tsum`, principal powers. -/
-@[dlmf 25.14.E1]
+@[expose,
+  dlmf 25.14.E1]
 def lerchPhiSeries (z s a : ℂ) : ℂ := ∑' n : ℕ, z ^ n / (a + n) ^ s
 
 open scoped Classical in
 /-- **Lerch's transcendent** `Φ(z, s, a)` (DLMF §25.14(i)): the analytic continuation in `z` of
 25.14.1 from the unit disk to `ℂ \ [1, ∞)`, and the series on `[1, ∞)`. -/
-@[dlmf 25.14.i]
+@[expose,
+  dlmf 25.14.i]
 def lerchPhi (z s a : ℂ) : ℂ :=
   if z ∈ slitOne then slitContinuation (fun w => lerchPhiSeries w s a) z
   else lerchPhiSeries z s a
 
 /-- **Fermi–Dirac integral** (DLMF 25.12.14): `F_s(x) = (1/Γ(s+1)) ∫_0^∞ t^s/(e^{t-x} + 1) dt`,
 `s > -1`. -/
-@[dlmf 25.12.E14]
+@[expose,
+  dlmf 25.12.E14]
 def fermiDiracF (s x : ℝ) : ℝ :=
   1 / Real.Gamma (s + 1) * ∫ t in Ioi (0 : ℝ), t ^ s / (Real.exp (t - x) + 1)
 
 /-- **Bose–Einstein integral** (DLMF 25.12.15): `G_s(x) = (1/Γ(s+1)) ∫_0^∞ t^s/(e^{t-x} - 1) dt`,
 for `s > -1`, `x < 0`, or `s > 0`, `x ≤ 0`. -/
-@[dlmf 25.12.E15]
+@[expose,
+  dlmf 25.12.E15]
 def boseEinsteinG (s x : ℝ) : ℝ :=
   1 / Real.Gamma (s + 1) * ∫ t in Ioi (0 : ℝ), t ^ s / (Real.exp (t - x) - 1)
 

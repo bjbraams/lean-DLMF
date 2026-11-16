@@ -41,7 +41,7 @@ reduce to the Stieltjes transform of a power on the cut plane
   limit value is `π²/2`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology
 open scoped Nat

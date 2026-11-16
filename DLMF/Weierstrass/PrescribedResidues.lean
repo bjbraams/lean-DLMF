@@ -23,7 +23,7 @@ Armitage–Eberlein, *Elliptic Functions*, Chapter 7.
 Quasi-periodicity is reused from TauCeti through the foundational zeta bridge.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex PeriodPair
 
@@ -33,6 +33,7 @@ variable {ι : Type*}
 
 /-- The finite zeta sum with poles `aᵢ` and residues `rᵢ`, using the regular-part
 totalization of `ζ` at its lattice poles. It is elliptic when the residues sum to zero. -/
+@[expose]
 def zetaSum (L : PeriodPair) (s : Finset ι) (a r : ι → ℂ) (z : ℂ) : ℂ :=
   ∑ i ∈ s, r i * weierstrassZeta L (z - a i)
 

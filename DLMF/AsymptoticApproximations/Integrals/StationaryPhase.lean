@@ -34,7 +34,7 @@ Restriction: in 2.3.23 with `p(b)` finite, `b` is finite here; in case (d) (`p(b
 range is `(a, ∞)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology Real ContDiff

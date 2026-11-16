@@ -33,7 +33,7 @@ Asymptotic expansions (25.11.43–25.11.45) are stated for each truncation order
 remainder `O` of the next power, as `a → ∞` in the sector `|ph a| ≤ π - δ`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory HurwitzZeta Asymptotics
 open scoped Nat Real Topology
@@ -121,6 +121,7 @@ private lemma norm_one_div_cpow_le {s : ℂ} (hs : 0 ≤ s.re) {α β : ℝ} (h�
   rw [div_eq_mul_one_div]
   exact mul_le_mul h1 h3 (by positivity) (Real.exp_pos _).le
 
+/-- The reciprocal quadratic-power sequence is summable in the stated exponent range. -/
 private lemma summable_sq_add_rpow {σ : ℝ} (hσ : 1 < σ) :
     Summable fun n : ℕ => (((n : ℝ) ^ 2 + 1) ^ (-(σ / 2))) := by
   have hs : Summable fun n : ℕ => (2 : ℝ) ^ (σ / 2) * ((n + 1 : ℕ) : ℝ) ^ (-σ) := by
@@ -186,6 +187,7 @@ theorem tendstoUniformlyOn_hurwitzZetaComplex_im {s : ℂ} (hs : 1 < s.re) (A : 
     _ < ε := hgβ
 
 /-- The sector `|ph a| ≤ π - δ` of DLMF §25.11(xii). -/
+@[expose]
 def phaseSector (δ : ℝ) : Set ℂ := {a | |arg a| ≤ π - δ}
 
 /-- **Large-`a` expansion** (DLMF 25.11.43): for `s ≠ 1` and `0 < δ < π`, as `a → ∞` in

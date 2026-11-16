@@ -48,7 +48,7 @@ has `|ζ| < 1`, `ζ ∉ (-∞, 0]` (`ExteriorIntegral.norm_invJoukowski_lt_one`,
 (`OlverQZetaForm.olverQ_eq_rhs`); the boundary values DLMF 14.23.2 then give the identity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set DLMF.Hypergeometric DLMF
 open scoped Real Topology
@@ -281,6 +281,7 @@ theorem FourierHypergeometric.PQ_hypergeometric (ν μ : ℂ) (hr : LegendreQReg
 /-! ### A Tannery limit for `𝐅(a, b+k; c+k; z)` -/
 
 /-- The ratio `(b+k)_n Γ(c+k)/Γ(c+k+n)` appearing in `Γ(c+k) 𝐅(a, b+k; c+k; z)`. -/
+@[expose]
 def TanneryLimit.pochGammaRatio (b c : ℂ) (k n : ℕ) : ℂ := pochhammer (b+k) n *
     Gamma (c+k) / Gamma (c+k+n)
 
@@ -304,7 +305,7 @@ theorem TanneryLimit.pochGammaRatio_zero (b c : ℂ) {k : ℕ} (hk : 0 < (c+k).r
 /-- `(k+β)/(k+γ) → 1`. -/
 theorem TanneryLimit.ratio_tendsto (β γ : ℂ) :
     Tendsto (fun k : ℕ => ((k:ℂ)+β)/((k:ℂ)+γ)) atTop (𝓝 1) := by
-  have h0 : Tendsto (fun k : ℕ => ((k:ℂ))⁻¹) atTop (𝓝 0) := 
+  have h0 : Tendsto (fun k : ℕ => ((k:ℂ))⁻¹) atTop (𝓝 0) :=
     tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℂ)
   have h : Tendsto (fun k : ℕ => (1 + β*(k:ℂ)⁻¹)/(1 + γ*(k:ℂ)⁻¹)) atTop (𝓝 ((1 + β*0)/(1+γ*0))) :=
     ((tendsto_const_nhds.add (h0.const_mul β)).div (tendsto_const_nhds.add (h0.const_mul γ))
@@ -561,6 +562,7 @@ theorem BoundaryIntegral.norm_recip_cpow_le {w a : ℂ} (hw : w ≠ 0) :
     _ ≤ π*|a.im| := by gcongr; exact abs_arg_le_pi w
 
 /-- The boundary integrand of DLMF 14.25.2 at `cos θ + σ i 0`. -/
+@[expose]
 noncomputable def BoundaryIntegral.sideKernel (ν μ : ℂ) (σ θ t : ℝ) : ℂ :=
   Real.sqrt π*exp (μ/2*((Real.log (1-Real.cos θ):ℂ)+σ*π*I+(Real.log (1+Real.cos θ):ℂ)))/
     (2^μ*Gamma (μ+1/2)*Gamma (ν-μ+1))*((Real.sinh t:ℂ)^(2*μ)/
@@ -746,7 +748,7 @@ theorem BoundaryIntegral.side_exp (μ : ℂ) {σ : ℝ} {θ : ℝ} (hθ : 0 < θ
 
 /-- ferrersQ complex integral.
 
-Moved here from `DLMF.Legendre.IntegralRepresentations` (round 13): the proof takes the
+The integral follows from the
 boundary values of DLMF 14.25.2 at `cos θ ± i0` (`olverQ_boundary_upper`/`lower`) under
 dominated convergence. -/
 @[dlmf 14.12.E3]

@@ -17,7 +17,7 @@ parameter, including the zeros of those products. This form of DLMF 17.7.15 supp
 bilateral index shifts without introducing artificial lower-parameter exclusions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Topology
@@ -26,10 +26,12 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.SixPhiFiveCleared
 
 /-- The part of a six-phi-five coefficient independent of the central parameter. -/
+@[expose]
 def coefficient (b c d q : ℂ) (n : ℕ) : ℂ :=
   qPochhammer b q n * qPochhammer c q n * qPochhammer d q n / qPochhammer q q n
 
 /-- A six-phi-five term after clearing every nontrivial lower shifted factorial. -/
+@[expose]
 def term (b c d q a : ℂ) (n : ℕ) : ℂ :=
   DLMF.Bailey.unitD a q n * coefficient b c d q n *
     qPochhammerInf (a * q / b * q ^ n) q *
@@ -37,6 +39,7 @@ def term (b c d q a : ℂ) (n : ℕ) : ℂ :=
     qPochhammerInf (a * q / d * q ^ n) q * (a * q / (b * c * d)) ^ n
 
 /-- The lower-product-cleared value of the six-phi-five sum. -/
+@[expose]
 def productSide (b c d q a : ℂ) : ℂ :=
   qPochhammerListInf [a * q, a * q / (b * c), a * q / (b * d), a * q / (c * d)] q /
     qPochhammerInf (a * q / (b * c * d)) q

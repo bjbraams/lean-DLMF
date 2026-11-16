@@ -42,7 +42,7 @@ principal values at one or two poles and a zero node.
   allowing `p = x` or `q = x`; `SymmetricConnection` gives the DLMF corollary.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology
@@ -507,6 +507,7 @@ lemma neg_two_mul_symmetricEllipticRC_eq_log_abs {x y : ℝ} (hx : 0 ≤ x) (hy 
 namespace SymmetricParameterChange
 
 /-- The square-root rational substitution in the change of parameter of `R_J`. -/
+@[expose]
 def substitution (x y z t : ℝ) : ℝ := Real.sqrt ((t + y) * (t + z) / (t + x))
 
 /-- The substitution is positive in the interior of the integration ray. -/
@@ -677,6 +678,7 @@ lemma symmetricEllipticRJ_of_neg_eq_integral_sub_of_nonneg {x y z p : ℝ} (hx :
 namespace SymmetricParameterChange
 
 /-- The parameter contribution after subtracting a logarithmic comparison kernel. -/
+@[expose]
 def regularizedParameterKernel (x y z A p t : ℝ) : ℂ :=
   -((p - x : ℝ) : ℂ) * (carlsonRootProduct x y z t * ((t : ℂ) + p))⁻¹ -
     (A : ℂ)⁻¹ * (((t : ℂ) + p)⁻¹ - ((t : ℂ) + 1)⁻¹)
@@ -740,6 +742,7 @@ end SymmetricParameterChange
 namespace SymmetricParameterChange
 
 /-- A smooth primitive after all parameter poles have been subtracted. -/
+@[expose]
 def logarithmicPrimitive (x y z A t : ℝ) : ℝ :=
   (2 * Real.log (t + 1) - Real.log (t + x) -
     2 * Real.log (substitution x y z t + A)) / A
@@ -804,9 +807,10 @@ lemma tendsto_logarithmicPrimitive {x y z A : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
   congr 1
   linear_combination hLogSq
 
-/-- The smooth logarithmic primitive is continuous at the endpoint of the integration ray. -/
-lemma continuousAt_logarithmicPrimitive_zero {x y z A : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
-    (hz : 0 ≤ z) (hA : 0 < A) : ContinuousAt (logarithmicPrimitive x y z A) 0 := by
+/-- The smooth logarithmic primitive is continuous at the endpoint of the integration ray.
+No separate assumptions `0 ≤ y`; `0 ≤ z` are required. -/
+lemma continuousAt_logarithmicPrimitive_zero' {x y z A : ℝ} (hx : 0 < x)
+     (hA : 0 < A) : ContinuousAt (logarithmicPrimitive x y z A) 0 := by
   have hu : ContinuousAt (substitution x y z) 0 := by
     change ContinuousAt (fun t : ℝ => Real.sqrt ((t + y) * (t + z) / (t + x))) 0
     fun_prop (disch := positivity)
@@ -814,6 +818,13 @@ lemma continuousAt_logarithmicPrimitive_zero {x y z A : ℝ} (hx : 0 < x) (hy : 
   change ContinuousAt (fun t : ℝ => (2 * Real.log (t + 1) - Real.log (t + x) -
     2 * Real.log (substitution x y z t + A)) / A) 0
   fun_prop (disch := positivity)
+
+set_option linter.unusedVariables false in
+/-- The smooth logarithmic primitive is continuous at the endpoint of the integration ray. -/
+lemma continuousAt_logarithmicPrimitive_zero {x y z A : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
+    (hz : 0 ≤ z) (hA : 0 < A) : ContinuousAt (logarithmicPrimitive x y z A) 0 := by
+  exact continuousAt_logarithmicPrimitive_zero' (x := x) (y := y) (z := z) (A := A) (hx := hx) (hA
+    := hA)
 
 end SymmetricParameterChange
 

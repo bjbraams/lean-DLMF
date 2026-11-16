@@ -48,7 +48,7 @@ its right side is even in `x`; for example `arccos (-1/2) = 2π/3` while the rig
   `lean-codes`, `Carlson.TwoVariable.R.ElementaryValues`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 open scoped Real

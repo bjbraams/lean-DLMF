@@ -33,7 +33,7 @@ Mathlib's Dirichlet series for `hurwitzZeta` covers only `a ∈ [0, 1]`, hence t
 * D. Duverney, *An Introduction to Hypergeometric Functions*, §§2.1.5, 2.5.2.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter HurwitzZeta MeasureTheory Set
 open scoped Nat Real Topology

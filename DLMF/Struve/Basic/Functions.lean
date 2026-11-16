@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Core.Basic
 
 /-!
@@ -31,7 +31,7 @@ The coefficients use reciprocal Gamma functions, so the series retain the except
 at the zeros of `1/Γ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -40,63 +40,88 @@ open MeasureTheory DLMF.Bessel
 namespace DLMF.Struve
 
 /-- The ordinary or modified Bessel differential operator, with its singularity cleared. -/
+@[expose]
 def besselResidual (ν σ : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   z^2*iteratedDeriv 2 f z+z*deriv f z-(σ*z^2+ν^2)*f z
 
 /-- Reciprocal gamma coefficients; zeros of reciprocal gamma retain exceptional orders. -/
+@[expose]
 def struveCoeff (ν : ℂ) (n : ℕ) : ℂ :=
   1 / (Gamma (n+3/2) * Gamma (n+ν+3/2))
 
-/-- Entire normalized Struve series. -/
+/-- The entire normalized ordinary Struve series for complex order `ν` and argument `z`.
+Its coefficient is `(-1)^n / (Γ(n+3/2) Γ(n+ν+3/2))` multiplying `(z/2)^(2n)`.
+Reciprocal Gamma coefficients retain the exceptional orders. -/
+@[expose]
 def struveHCore (ν z : ℂ) : ℂ :=
   ∑' n : ℕ, (-1)^n * (z/2)^(2*n) * struveCoeff ν n
 
-/-- Principal Struve H function. -/
-@[dlmf 11.2.E1]
+/-- The ordinary Struve function `𝐇_ν(z)` of DLMF 11.2.1 for complex `ν` and `z`.
+The normalization is `(z/2)^(ν+1) * struveHCore ν z`, with the principal complex
+power; values at zero use Mathlib's totalized power convention. -/
+@[expose,
+  dlmf 11.2.E1]
 def struveH (ν z : ℂ) : ℂ :=
   (z/2)^(ν+1) * struveHCore ν z
 
-/-- Continuation on the logarithmic plane. -/
+/-- The ordinary Struve function on the logarithmic plane, with `z = exp w`.
+The power factor is `exp((ν+1)(w-log 2))`; the entire core is evaluated at `exp w`.
+The lifted logarithmic coordinate specifies the branch without reducing its argument. -/
+@[expose]
 def struveHOnLog (ν w : ℂ) : ℂ :=
   exp ((ν+1)*(w-log 2)) * struveHCore ν (exp w)
 
-/-- Entire normalized Struve series. -/
+/-- The entire normalized modified Struve series for complex order `ν` and argument `z`.
+Its coefficient is `1 / (Γ(n+3/2) Γ(n+ν+3/2))` multiplying `(z/2)^(2n)`.
+Reciprocal Gamma coefficients retain the exceptional orders. -/
+@[expose]
 def struveLCore (ν z : ℂ) : ℂ :=
   ∑' n : ℕ, 1 * (z/2)^(2*n) * struveCoeff ν n
 
-/-- Principal Struve L function. -/
-@[dlmf 11.2.E2]
+/-- The modified Struve function `𝐋_ν(z)` of DLMF 11.2.2 for complex `ν` and `z`.
+The normalization is `(z/2)^(ν+1) * struveLCore ν z`, with the principal complex
+power; values at zero use Mathlib's totalized power convention. -/
+@[expose,
+  dlmf 11.2.E2]
 def struveL (ν z : ℂ) : ℂ :=
   (z/2)^(ν+1) * struveLCore ν z
 
-/-- Continuation on the logarithmic plane. -/
+/-- The modified Struve function on the logarithmic plane, with `z = exp w`.
+The power factor is `exp((ν+1)(w-log 2))`; the entire core is evaluated at `exp w`.
+The lifted logarithmic coordinate specifies the branch without reducing its argument. -/
+@[expose]
 def struveLOnLog (ν w : ℂ) : ℂ :=
   exp ((ν+1)*(w-log 2)) * struveLCore ν (exp w)
 
 /-- A common signed regularized-series representation of the ordinary and modified Struve functions.
 -/
+@[expose]
 def struveQuadratic (ν σ z : ℂ) : ℂ :=
   (z/2)^(ν+1)*regularizedHGFun {1} {3/2,ν+3/2} (σ*z^2/4)
 
 /-- The auxiliary ordinary Struve function `H_ν(z) - Y_ν(z)`. -/
-@[dlmf 11.2.E5]
+@[expose,
+  dlmf 11.2.E5]
 def struveK (ν z : ℂ) : ℂ :=
   struveH ν z - besselY ν z
 
 /-- The auxiliary modified Struve function `L_ν(z) - I_ν(z)`. -/
-@[dlmf 11.2.E6]
+@[expose,
+  dlmf 11.2.E6]
 def struveM (ν z : ℂ) : ℂ :=
   struveL ν z - besselI ν z
 
 /-- The ordinary or modified inhomogeneous Bessel equation defining a Struve solution, with the
 DLMF reciprocal-Gamma forcing term. -/
-@[dlmf 11.2.E7, dlmf 11.2.E9]
+@[expose,
+  dlmf 11.2.E7, dlmf 11.2.E9]
 def StruveEquation (ν : ℂ) (modified : Bool) (f : ℂ → ℂ) (z : ℂ) : Prop :=
   iteratedDeriv 2 f z + deriv f z/z + ((if modified then -1 else 1)-ν^2/z^2)*f z =
       (z/2)^(ν-1)/(Real.sqrt π*Gamma (ν+1/2))
 
 /-- An analytic function on S satisfying the ordinary or modified Struve differential equation at
 each point of S. -/
+@[expose]
 def IsStruveSolutionOn (ν : ℂ) (modified : Bool) (f : ℂ → ℂ) (S : Set ℂ) : Prop :=
   AnalyticOnNhd ℂ f S ∧ ∀ z ∈ S, StruveEquation ν modified f z
 

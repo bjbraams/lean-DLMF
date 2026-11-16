@@ -35,7 +35,7 @@ inner integrals, and bounds and integrability of `Ci` and `Si - π/2`.
 * `ExpIntegralTransforms.integrableOn_cosIntegral_sq`: `Ci²` is integrable on `(0, ∞)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF
 

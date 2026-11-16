@@ -45,7 +45,7 @@ Replacing the third column by `sn`, or the second by `sn dn`, gives true identit
 stated (`jacobi_det_sum_two_K`, `jacobi_det_sum_two_K'`).
   -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 
@@ -565,6 +565,7 @@ theorem jacobi_det_sum_two_K' {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fi
   exact (FourPointAddition.det_two_K_eq_zero hk z hz hreg).2
 
 /-- The expression of DLMF 22.8.25 at `z₁`, with `z₂ = z₁ - 2K/3`, `z₃ = z₂ - 2K/3`. -/
+@[expose]
 def jacobiDnThreePointExpr (z k : ℂ) : ℂ :=
   let d₁ := jacobiDn z k
   let d₂ := jacobiDn (z - 2 * completeEllipticK k / 3) k

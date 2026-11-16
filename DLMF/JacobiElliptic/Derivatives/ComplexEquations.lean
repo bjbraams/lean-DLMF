@@ -30,7 +30,7 @@ DLMF 22.13.13–22.13.24 for the twelve Jacobian elliptic functions, for complex
 The equations are proved from Table 22.13.1 and the sums of squares (DLMF 22.6.1–22.6.4).
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 

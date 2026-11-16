@@ -30,7 +30,7 @@ Wronskians are in `DLMF.Hypergeometric.Basic.GaussEquation`.
 * `gaussOperator_eq_zero_of_deriv_eq_zero`: uniqueness of solutions on connected open sets.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 
@@ -47,7 +47,8 @@ theorem cpow_eq_exp_of_exp_eq {x L : ℂ} (hx : exp L = x) (h1 : -Real.pi < L.im
   rw [cpow_def_of_ne_zero hx0, ← hx, log_exp h1 h2]
 
 /-- The logarithmic second solution for a positive integral denominator (generic numerators). -/
-@[dlmf 15.10.E8]
+@[expose,
+  dlmf 15.10.E8]
 def logarithmicSecond (a b : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ₂F₁ a b (n : ℂ) z * log z -
     (∑ j ∈ Finset.range (n - 1),
@@ -58,7 +59,8 @@ def logarithmicSecond (a b : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
       (digamma (a + k) + digamma (b + k) - digamma (1 + k) - digamma (n + k))
 
 /-- The logarithmic second solution with one terminating numerator. -/
-@[dlmf 15.10.E9]
+@[expose,
+  dlmf 15.10.E9]
 def logarithmicSecondTerminating (b : ℂ) (m n : ℕ) (z : ℂ) : ℂ :=
   ₂F₁ (-m : ℂ) b (n : ℂ) z * log z -
     (∑ j ∈ Finset.range (n - 1),
@@ -72,7 +74,8 @@ def logarithmicSecondTerminating (b : ℂ) (m n : ℕ) (z : ℂ) : ℂ :=
         (pochhammer n (m + 1 + j) * ((m + 1 + j).factorial : ℂ)) * z ^ (m + 1 + j)
 
 /-- The logarithmic second solution with two terminating numerators. -/
-@[dlmf 15.10.E10]
+@[expose,
+  dlmf 15.10.E10]
 def logarithmicSecondBothTerminating (m l n : ℕ) (z : ℂ) : ℂ :=
   ₂F₁ (-m : ℂ) (-l) (n : ℂ) z * log z -
     (∑ j ∈ Finset.range (n - 1),

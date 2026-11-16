@@ -66,7 +66,7 @@ stated as an exact identity for `|z| > 1`, `|ph z| < π` (for `m ≥ 1` also `a 
 DLMF requires, and `a ≠ 0, -1, …`, needed for `Φ(-z, m, a)`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Nat Real Topology
@@ -211,6 +211,20 @@ theorem lerchPhi_transformation {z s a : ℂ} (ha0 : 0 < a.re) (ha1 : a.re < 1) 
           lerchPhi (cexp (2 * π * I * a)) (1 - s) (1 - Complex.log z / (2 * π * I))) := by
   sorry
 
+/-- **Mellin–Barnes integral** (DLMF 25.14.8): for `|ph z| < π`, `Re a > 0` and `max(-Re a, -1) <
+σ < 0`, `Φ(-z, s, a) = (1/2πi) ∫_{σ-i∞}^{σ+i∞} Γ(1+t)Γ(-t) z^t/(a+t)^s dt`.
+Stronger than DLMF, which additionally assumes `0 < a.re`. -/
+@[dlmf 25.14.E8 "stronger than DLMF: redundant hypotheses omitted"]
+theorem lerchPhi_neg_eq_mellinBarnes' {z s a : ℂ} (hz : z ∈ slitPlane)  {σ : ℝ}
+    (hσ1 : max (-a.re) (-1) < σ) (hσ2 : σ < 0) :
+    lerchPhi (-z) s a = 1 / (2 * π) *
+      ∫ y : ℝ, Gamma (1 + (σ + y * I)) * Gamma (-(σ + y * I)) * z ^ (σ + y * I) /
+        (a + (σ + y * I)) ^ s := by
+  exact LerchBarnes.lerchPhi_neg_eq_integral hz
+    ((le_max_right (-a.re) (-1)).trans_lt hσ1) hσ2
+    (by have h := (le_max_left (-a.re) (-1)).trans_lt hσ1; linarith)
+
+set_option linter.unusedVariables false in
 /-- **Mellin–Barnes integral** (DLMF 25.14.8): for `|ph z| < π`, `Re a > 0` and
 `max(-Re a, -1) < σ < 0`,
 `Φ(-z, s, a) = (1/2πi) ∫_{σ-i∞}^{σ+i∞} Γ(1+t)Γ(-t) z^t/(a+t)^s dt`. -/
@@ -220,9 +234,8 @@ theorem lerchPhi_neg_eq_mellinBarnes {z s a : ℂ} (hz : z ∈ slitPlane) (ha : 
     lerchPhi (-z) s a = 1 / (2 * π) *
       ∫ y : ℝ, Gamma (1 + (σ + y * I)) * Gamma (-(σ + y * I)) * z ^ (σ + y * I) /
         (a + (σ + y * I)) ^ s := by
-  exact LerchBarnes.lerchPhi_neg_eq_integral hz
-    ((le_max_right (-a.re) (-1)).trans_lt hσ1) hσ2
-    (by have h := (le_max_left (-a.re) (-1)).trans_lt hσ1; linarith)
+  exact lerchPhi_neg_eq_mellinBarnes' (z := z) (s := s) (a := a) (hz := hz) (σ := σ) (hσ1 := hσ1)
+    (hσ2 := hσ2)
 
 /-- **Large-`z` expansion for integer order** (DLMF 25.14.9): for integer `m`, `|ph z| < π` and
 `|z| > 1`,

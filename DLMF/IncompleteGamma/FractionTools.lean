@@ -56,7 +56,7 @@ the S-fraction value region `GenContFract.ofFun_sFraction_bound`; the real case 
 `DLMF.Statistical.tendsto_gammaIncContFract`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset GenContFract
 open scoped Topology
@@ -113,6 +113,7 @@ theorem IncompleteGammaFractions.continuedFractionTail_ofReal {A B : ℕ → ℂ
 /-! ### Legendre's fraction for `Γ(a,x)` with first numerator `x` -/
 
 /-- Partial numerators `x, 1-a, 1, 2-a, 2, …` of the fraction for `x^{1-a} e^x Γ(a,x)`. -/
+@[expose]
 def IncompleteGammaFractions.padeNumerator (a x : ℝ) (k : ℕ) : ℝ :=
   if k = 0 then x else DLMF.Statistical.gammaIncCFNum a x k
 
@@ -194,6 +195,7 @@ theorem IncompleteGammaFractions.continuedFractionTail_freeze {a b : ℕ → ℂ
         ring, IncompleteGammaFractions.continuedFractionContinuants_freeze h1]
 
 /-- The product `∏_{j<k} (a+1+j)`. -/
+@[expose]
 def IncompleteGammaFractions.risingProduct (a : ℂ) (k : ℕ) : ℂ := ∏ j ∈ range k, (a + 1 + j)
 
 /-- The partial numerators `IncompleteGammaFractions.risingProduct a k` are nonzero away from
@@ -203,6 +205,7 @@ theorem IncompleteGammaFractions.risingProduct_ne_zero {a : ℂ} (ha : ∀ n : �
   prod_ne_zero_iff.mpr fun j _ h => ha j (by linear_combination h)
 
 /-- The backward solution of the fraction 8.9.1. -/
+@[expose]
 def IncompleteGammaFractions.backwardSolution (a z : ℂ) (k : ℕ) : ℂ :=
   if k = 0 then 1 else KummerContinuedFraction.backwardM 0 a z k /
       IncompleteGammaFractions.risingProduct a (k - 1)
@@ -422,6 +425,7 @@ theorem IncompleteGammaFractions.tendsto_of_slitPlane {F : ℕ → ℂ → ℂ} 
 /-! ### Legendre's fraction for `Γ(a,z)` on the slit plane -/
 
 /-- The partial numerators `1-a, 1, 2-a, 2, …` (index `k ≥ 1`) of Legendre's fraction. -/
+@[expose]
 def IncompleteGammaFractions.legendreNumerator (α : ℝ) (k : ℕ) : ℝ :=
   if k % 2 = 1 then ((k / 2 : ℕ) : ℝ) + 1 - α else ((k / 2 : ℕ) : ℝ)
 
@@ -437,14 +441,17 @@ theorem IncompleteGammaFractions.legendreNumerator_pos {α : ℝ} (hα : α < 1)
 
 /-- Partial numerators `1, (1-a)/z, 1/z, (2-a)/z, 2/z, …` of the normalized fraction
 `1/(1 + ((1-a)/z)/(1 + (1/z)/(1 + ⋯)))`. -/
+@[expose]
 def IncompleteGammaFractions.normalizedNumerator (α : ℝ) (z : ℂ) (k : ℕ) : ℂ := if k = 0 then 1 else
     (IncompleteGammaFractions.legendreNumerator α k : ℂ) / z
 
 /-- The convergents of the normalized Legendre fraction. -/
+@[expose]
 def IncompleteGammaFractions.normalizedConvergent (α : ℝ) (n : ℕ) (z : ℂ) : ℂ :=
     (ofFun 0 (IncompleteGammaFractions.normalizedNumerator α z) (fun _ => 1)).convs n
 
 /-- The bound `‖s‖ / Re s` with `s = z^{-1/2}`. -/
+@[expose]
 def IncompleteGammaFractions.stieltjesBound (z : ℂ) : ℝ := ‖(z ^ (2⁻¹ : ℂ))⁻¹‖ /
     ((z ^ (2⁻¹ : ℂ))⁻¹).re
 
@@ -501,6 +508,7 @@ theorem IncompleteGammaFractions.normalizedConvergent_differentiableOn (α : ℝ
   exact this
 
 /-- The target `z^{1-a} e^z Γ(a,z)` of the normalized fraction. -/
+@[expose]
 def IncompleteGammaFractions.normalizedTarget (α : ℝ) (z : ℂ) : ℂ := z ^ (1 - (α : ℂ)) * exp z *
     upperIncompleteGamma α z
 

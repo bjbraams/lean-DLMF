@@ -1,0 +1,1090 @@
+{
+  "date": "2026-11-15",
+  "scope": "Bessel sharp complex bound, derivative nonvanishing and Dini zeros; analytic Liouville coordinates and weighted primitives; Legendre least squares; factorial-power convergence, cubic McMahon coefficient and Laplace convergence",
+  "parallel_agents": 3,
+  "baseline": {
+    "description": "Saved working tree after ProofRound20261115e.json; earlier uncommitted work preserved",
+    "commit": "2da387eeb95c8bb7ff1712ef8112e3eee0df07a0",
+    "preceding_record": "ProofRound20261115e.json",
+    "preceding_record_sha256": "146f55303d21c5e6f1058c18c17311338b1730976065011bb132c3f3c3484e5e",
+    "direct_admissions": 2221,
+    "source_digest_sha256": "1e0410e31409bed2ccbe2aeb9923a43c557efe2906fd904655d19f21a4872812"
+  },
+  "removed_direct_admissions": 25,
+  "remaining_direct_admissions": 2196,
+  "new_admissions": 0,
+  "new_axioms": 0,
+  "changed_assumptions": [],
+  "group_counts": {
+    "Bessel bounds and zeros": 6,
+    "Weighted primitives and analytic Liouville coordinates": 6,
+    "Orthogonal polynomial least squares": 4,
+    "Series, reversion and Laplace convergence": 9
+  },
+  "changed_lean_files": [
+    "DLMF/Bessel/LargeOrder.lean",
+    "DLMF/Bessel/OrderAndZeroProperties.lean",
+    "DLMF/Bessel/ClassicalIntegralTransforms.lean",
+    "DLMF/Bessel/HankelAndNormalConvergence.lean",
+    "DLMF/Bessel/DiniZeros.lean",
+    "DLMF/OrthogonalPolynomials/LeastSquaresProjection.lean",
+    "DLMF/OrthogonalPolynomials/Legendre.lean",
+    "DLMF/OrthogonalPolynomials/LegendreSeries.lean",
+    "DLMFMathlib/Analysis/Asymptotics/FactorialPowerSum.lean",
+    "DLMFMathlib/Analysis/Asymptotics/McMahonCoefficients.lean",
+    "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean",
+    "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean",
+    "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean",
+    "DLMFMathlib/Analysis/Integral/LaplaceDomain.lean"
+  ],
+  "new_modules": [],
+  "admission_counts_by_file": {
+    "DLMF/Bessel/LargeOrder.lean": {
+      "before": 0,
+      "after": 0
+    },
+    "DLMF/Bessel/OrderAndZeroProperties.lean": {
+      "before": 8,
+      "after": 7
+    },
+    "DLMF/Bessel/ClassicalIntegralTransforms.lean": {
+      "before": 2,
+      "after": 2
+    },
+    "DLMF/Bessel/HankelAndNormalConvergence.lean": {
+      "before": 2,
+      "after": 1
+    },
+    "DLMF/Bessel/DiniZeros.lean": {
+      "before": 9,
+      "after": 5
+    },
+    "DLMF/OrthogonalPolynomials/LeastSquaresProjection.lean": {
+      "before": 1,
+      "after": 0
+    },
+    "DLMF/OrthogonalPolynomials/Legendre.lean": {
+      "before": 0,
+      "after": 0
+    },
+    "DLMF/OrthogonalPolynomials/LegendreSeries.lean": {
+      "before": 9,
+      "after": 6
+    },
+    "DLMFMathlib/Analysis/Asymptotics/FactorialPowerSum.lean": {
+      "before": 4,
+      "after": 1
+    },
+    "DLMFMathlib/Analysis/Asymptotics/McMahonCoefficients.lean": {
+      "before": 1,
+      "after": 0
+    },
+    "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean": {
+      "before": 11,
+      "after": 8
+    },
+    "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean": {
+      "before": 7,
+      "after": 4
+    },
+    "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean": {
+      "before": 6,
+      "after": 2
+    },
+    "DLMFMathlib/Analysis/Integral/LaplaceDomain.lean": {
+      "before": 1,
+      "after": 0
+    }
+  },
+  "resolved_declarations": [
+    {
+      "name": "DLMF.Bessel.exists_uniform_deriv_besselJ_ne_zero",
+      "module": "DLMF/Bessel/OrderAndZeroProperties.lean",
+      "line": 88,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.norm_besselJ_le_exp_abs_im",
+      "module": "DLMF/Bessel/HankelAndNormalConvergence.lean",
+      "line": 167,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.cpow_mul_diniNormalized",
+      "module": "DLMF/Bessel/DiniZeros.lean",
+      "line": 42,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.im_eq_zero_of_normalized_besselJ_eq_zero",
+      "module": "DLMF/Bessel/DiniZeros.lean",
+      "line": 56,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.im_eq_zero_of_besselJ_eq_zero",
+      "module": "DLMF/Bessel/DiniZeros.lean",
+      "line": 67,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.integral_besselJ_mul_eq_zero_of_diniZeros",
+      "module": "DLMF/Bessel/DiniZeros.lean",
+      "line": 109,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.polynomial_projection_leastSquares",
+      "module": "DLMF/OrthogonalPolynomials/LeastSquaresProjection.lean",
+      "line": 30,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.integral_norm_sub_sum_legendrePolynomialP_sq_of_memLp",
+      "module": "DLMF/OrthogonalPolynomials/LegendreSeries.lean",
+      "line": 82,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.summable_legendreCoeff_sq_of_memLp",
+      "module": "DLMF/OrthogonalPolynomials/LegendreSeries.lean",
+      "line": 93,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.legendre_partialSum_unique_leastSquares",
+      "module": "DLMF/OrthogonalPolynomials/LegendreSeries.lean",
+      "line": 177,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.summableLocallyUniformly_factorial_rpow",
+      "module": "DLMFMathlib/Analysis/Asymptotics/FactorialPowerSum.lean",
+      "line": 72,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.analyticOnNhd_tsum_factorial_rpow",
+      "module": "DLMFMathlib/Analysis/Asymptotics/FactorialPowerSum.lean",
+      "line": 95,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Real.summable_factorial_rpow",
+      "module": "DLMFMathlib/Analysis/Asymptotics/FactorialPowerSum.lean",
+      "line": 129,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.mcMahonSeries_coeff_three",
+      "module": "DLMFMathlib/Analysis/Asymptotics/McMahonCoefficients.lean",
+      "line": 28,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.exists_analytic_simpleZero_liouville_coordinate",
+      "module": "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean",
+      "line": 282,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.exists_analytic_simplePole_liouville_coordinate",
+      "module": "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean",
+      "line": 391,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.exists_analytic_simplePole_liouville_perturbation",
+      "module": "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean",
+      "line": 462,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.intervalIntegrable_weightedRayPrimitive",
+      "module": "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean",
+      "line": 62,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.weightedRayPrimitive_zero",
+      "module": "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean",
+      "line": 76,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.analyticOnNhd_weightedRayPrimitive",
+      "module": "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean",
+      "line": 120,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.IsImproperLaplacePrimitive.eqOn",
+      "module": "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean",
+      "line": 102,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.exists_improperLaplace_of_re_lt",
+      "module": "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean",
+      "line": 118,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.exists_improperLaplace_of_abscissa_lt",
+      "module": "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean",
+      "line": 201,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.laplaceConvergenceAbscissa_le_laplaceAbscissa",
+      "module": "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean",
+      "line": 213,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.IsLaplaceTransformable.integrableOn_of_abscissa_lt",
+      "module": "DLMFMathlib/Analysis/Integral/LaplaceDomain.lean",
+      "line": 81,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "new_proved_helpers": [
+    {
+      "name": "DLMF.Bessel.norm_Gamma_mul_regularized0F1_sub_one_le",
+      "module": "DLMF/Bessel/LargeOrder.lean",
+      "line": 271,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.regularized0F1_eq_poisson_cos",
+      "module": "DLMF/Bessel/ClassicalIntegralTransforms.lean",
+      "line": 39,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.integral_norm_sub_sum_legendrePolynomialP_sq_finset",
+      "module": "DLMF/OrthogonalPolynomials/Legendre.lean",
+      "line": 215,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.exists_eq_sum_legendrePolynomialP_of_natDegree_le",
+      "module": "DLMF/OrthogonalPolynomials/LegendreSeries.lean",
+      "line": 145,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Real.summable_pow_div_factorial_rpow",
+      "module": "DLMFMathlib/Analysis/Asymptotics/FactorialPowerSum.lean",
+      "line": 41,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "HasStrictDerivAt.eventually_left_inverse_of_eventually_right_inverse",
+      "module": "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean",
+      "line": 197,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.exists_analytic_normalized_euler_primitive",
+      "module": "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean",
+      "line": 217,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.hasDerivAt_weightedRayPrimitive",
+      "module": "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean",
+      "line": 156,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.weightedRayPrimitive_complex_differential_equation",
+      "module": "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean",
+      "line": 234,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "MeasureTheory.exists_improperLaplace_of_integrableOn",
+      "module": "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean",
+      "line": 72,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "refactored_proofs": [
+    {
+      "name": "DLMF.OrthogonalPolynomials.integral_norm_sub_sum_legendrePolynomialP_sq",
+      "module": "DLMF/OrthogonalPolynomials/Legendre.lean",
+      "line": 340,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "reason": "Reuse the finite-set square-integrable error identity or clean up a redundant conditional rewrite; statement unchanged."
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.tendsto_sqrt_mul_integral_laplace_half",
+      "module": "DLMF/OrthogonalPolynomials/Legendre.lean",
+      "line": 472,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "reason": "Reuse the finite-set square-integrable error identity or clean up a redundant conditional rewrite; statement unchanged."
+    }
+  ],
+  "preservation": {
+    "record": "reports/ProofRound20261115fPreservation.json",
+    "status": "passed",
+    "checked_public_declarations": 28139,
+    "existing_public_statement_changes": [],
+    "definition_body_changes": [],
+    "private_definition_body_changes": [],
+    "dlmf_tag_changes": [],
+    "public_renames": [],
+    "final_source_digest_sha256": "a9f17a1bba1824eeed803631097ccf46eb272f42512703547bd84707b9ad1570"
+  },
+  "validation": {
+    "ordinary_full_build": {
+      "command": "lake build > /tmp/DLMF-build.log 2>&1",
+      "exit_code": 0,
+      "elapsed_seconds": 5.044229745864868,
+      "log": "/tmp/DLMF-20261115f-full-final.log",
+      "jobs": 19822
+    },
+    "targeted_and_entry_modules": {
+      "command": [
+        "lake",
+        "build",
+        "DLMF.Bessel.LargeOrder",
+        "DLMF.Bessel.OrderAndZeroProperties",
+        "DLMF.Bessel.ClassicalIntegralTransforms",
+        "DLMF.Bessel.HankelAndNormalConvergence",
+        "DLMF.Bessel.DiniZeros",
+        "DLMF.OrthogonalPolynomials.LeastSquaresProjection",
+        "DLMF.OrthogonalPolynomials.Legendre",
+        "DLMF.OrthogonalPolynomials.LegendreSeries",
+        "DLMFMathlib.Analysis.Asymptotics.FactorialPowerSum",
+        "DLMFMathlib.Analysis.Asymptotics.McMahonCoefficients",
+        "DLMFMathlib.Analysis.ODE.TurningPointCoordinates",
+        "DLMFMathlib.Analysis.Calculus.WeightedRayPrimitive",
+        "DLMFMathlib.Analysis.Integral.ConditionalLaplace",
+        "DLMFMathlib.Analysis.Integral.LaplaceDomain",
+        "DLMF",
+        "DLMF.Basic",
+        "DLMFMathlib"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 5.102574348449707,
+      "log": "/tmp/DLMF-20261115f-targeted-entry-final.log",
+      "jobs": 19821
+    },
+    "direct_checks": [
+      {
+        "file": "DLMFMathlib/Analysis/Asymptotics/FactorialPowerSum.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMFMathlib/Analysis/Asymptotics/FactorialPowerSum.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "55040a8f157b9eae01eb3b5da42434ae8d061de213d5b2213ba6aeb440ad7683",
+        "log": "/tmp/DLMF-20261115f-parent-FactorialPowerSum-direct.log"
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Asymptotics/McMahonCoefficients.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Analysis/Asymptotics/McMahonCoefficients.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "d11ce1874fd860dede1a205c86798be64b8d5034ac697c639310c4b266e3f452",
+        "log": "/tmp/DLMF-20261115f-parent-McMahonCoefficients-direct.log"
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "1dd39372bbe0375f6afee4005c5cb0d824160ad466486c684af9b2a327b1326a",
+        "log": "/tmp/DLMF-20261115f-parent-ConditionalLaplace-direct.log"
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Integral/LaplaceDomain.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Analysis/Integral/LaplaceDomain.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "1f8c7b6dd064bd0a899ae67d132c6775bbc63ad0a01a3a9fb0deffc54f3a8c76",
+        "log": "/tmp/DLMF-20261115f-parent-LaplaceDomain-direct.log"
+      },
+      {
+        "file": "DLMF/Bessel/LargeOrder.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/Bessel/LargeOrder.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "97cf9943eb1c5a05f8c184182e5293d96e28e6228e5482cf72b325000ea74eef",
+        "log": "/tmp/DLMF-20261115f-direct-DLMF_Bessel_LargeOrder.lean.log",
+        "elapsed_seconds": 4.5873143672943115
+      },
+      {
+        "file": "DLMF/Bessel/OrderAndZeroProperties.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/Bessel/OrderAndZeroProperties.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "159b7c6a8cbbc2917bed1275b626023989f903ece1b4321a7013b3090eb71c5e",
+        "log": "/tmp/DLMF-20261115f-direct-DLMF_Bessel_OrderAndZeroProperties.lean.log",
+        "elapsed_seconds": 5.867081165313721
+      },
+      {
+        "file": "DLMF/Bessel/ClassicalIntegralTransforms.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/Bessel/ClassicalIntegralTransforms.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "6af04da2d6e8de7610f328acb58d4dab07bd96c5f6d3f39da8a6231a13c8002f",
+        "log": "/tmp/DLMF-20261115f-direct-DLMF_Bessel_ClassicalIntegralTransforms.lean.log",
+        "elapsed_seconds": 4.384343862533569
+      },
+      {
+        "file": "DLMF/Bessel/HankelAndNormalConvergence.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/Bessel/HankelAndNormalConvergence.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "cc4660e3ea2fa5cd2eb15d9261544ef5b067058b0558cee46079bdf7a0b6f65f",
+        "log": "/tmp/DLMF-20261115f-direct-DLMF_Bessel_HankelAndNormalConvergence.lean.log",
+        "elapsed_seconds": 4.2581257820129395
+      },
+      {
+        "file": "DLMF/Bessel/DiniZeros.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/Bessel/DiniZeros.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "cd28074c8a9498f8855c23444fe27dd4033c6def6b02776b8c848ddfbb2e9b2c",
+        "log": "/tmp/DLMF-20261115f-direct-DLMF_Bessel_DiniZeros.lean.log",
+        "elapsed_seconds": 3.203172445297241
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/LeastSquaresProjection.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/OrthogonalPolynomials/LeastSquaresProjection.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "60bfd0ae5c193034a0ccc367219e9fae83585e232715a508fce1a0280c306692",
+        "log": "/tmp/DLMF-20261115f-direct-DLMF_OrthogonalPolynomials_LeastSquaresProjection.lean.log",
+        "elapsed_seconds": 3.308164358139038
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/Legendre.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/OrthogonalPolynomials/Legendre.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "afd975c14f64b1244317c0c3e20099a2bbce67dc383c9b07a42ae1603bdd5534",
+        "log": "/tmp/DLMF-20261115f-direct-DLMF_OrthogonalPolynomials_Legendre.lean.log",
+        "elapsed_seconds": 8.285542249679565
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/LegendreSeries.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/OrthogonalPolynomials/LegendreSeries.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "e184a82049e73707979c1e2d8d39fbff4668dcf51fcd71c234013fa84c3ad486",
+        "log": "/tmp/DLMF-20261115f-direct-DLMF_OrthogonalPolynomials_LegendreSeries.lean.log",
+        "elapsed_seconds": 6.2000412940979
+      },
+      {
+        "file": "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "11b8e55e365d77ec2d3df171416134c42fa5ad9306688e3548f81b2d5c75ce71",
+        "log": "/tmp/DLMF-20261115f-direct-DLMFMathlib_Analysis_ODE_TurningPointCoordinates.lean.log",
+        "elapsed_seconds": 5.8249428272247314
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "1eeb4021d6ee80a022890547a2be20afcf36c959780b5d4fa0a777757d1ec759",
+        "log": "/tmp/DLMF-20261115f-direct-DLMFMathlib_Analysis_Calculus_WeightedRayPrimitive.lean.log",
+        "elapsed_seconds": 2.9020960330963135
+      }
+    ],
+    "axiom_audit": {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "/tmp/DLMF-20261115f-final-axioms.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.817702054977417,
+      "log": "/tmp/DLMF-20261115f-final-axioms.log",
+      "declarations": 37,
+      "sorryAx": false,
+      "only_standard_axioms": true,
+      "axioms": {
+        "DLMF.Bessel.exists_uniform_deriv_besselJ_ne_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.norm_besselJ_le_exp_abs_im": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.cpow_mul_diniNormalized": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.im_eq_zero_of_normalized_besselJ_eq_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.im_eq_zero_of_besselJ_eq_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.integral_besselJ_mul_eq_zero_of_diniZeros": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.polynomial_projection_leastSquares": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.integral_norm_sub_sum_legendrePolynomialP_sq_of_memLp": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.summable_legendreCoeff_sq_of_memLp": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.legendre_partialSum_unique_leastSquares": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.summableLocallyUniformly_factorial_rpow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.analyticOnNhd_tsum_factorial_rpow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Real.summable_factorial_rpow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.mcMahonSeries_coeff_three": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.exists_analytic_simpleZero_liouville_coordinate": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.exists_analytic_simplePole_liouville_coordinate": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.exists_analytic_simplePole_liouville_perturbation": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.intervalIntegrable_weightedRayPrimitive": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.weightedRayPrimitive_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.analyticOnNhd_weightedRayPrimitive": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.IsImproperLaplacePrimitive.eqOn": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.exists_improperLaplace_of_re_lt": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.exists_improperLaplace_of_abscissa_lt": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.laplaceConvergenceAbscissa_le_laplaceAbscissa": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.IsLaplaceTransformable.integrableOn_of_abscissa_lt": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.norm_Gamma_mul_regularized0F1_sub_one_le": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.regularized0F1_eq_poisson_cos": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.integral_norm_sub_sum_legendrePolynomialP_sq_finset": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.exists_eq_sum_legendrePolynomialP_of_natDegree_le": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Real.summable_pow_div_factorial_rpow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HasStrictDerivAt.eventually_left_inverse_of_eventually_right_inverse": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.exists_analytic_normalized_euler_primitive": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.hasDerivAt_weightedRayPrimitive": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.weightedRayPrimitive_complex_differential_equation": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "MeasureTheory.exists_improperLaplace_of_integrableOn": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.integral_norm_sub_sum_legendrePolynomialP_sq": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.tendsto_sqrt_mul_integral_laplace_half": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "import_survey": {
+      "command": "python3 scripts/import_survey.py",
+      "exit_code": 0,
+      "new_two_way_area_pairs": [],
+      "foundational_violations": 0,
+      "foundational_closure_violations": 0,
+      "missing_imports": 0,
+      "file_import_cycles": 0
+    },
+    "file_length_check": {
+      "command": "python3 scripts/check_file_lengths.py",
+      "exit_code": 0,
+      "files": 2273
+    },
+    "maximum_affected_source_line_length": 100,
+    "git_diff_check": {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  },
+  "small_and_totalized_cases": [
+    "constant nonzero F: pole coordinate has derivative c*F(z₀); simple linear f: zero coordinate has the chosen cube-root derivative d",
+    "arbitrary complex phase of F(z₀): every complex power is normalized at one",
+    "empty star-shaped domain: analyticity conclusion is vacuous",
+    "negative integrable exponent alpha=-1/2: endpoint totalization is handled by measure-zero equality",
+    "completeness assumptions and all exceptional-point totalizations retained",
+    "perturbation removes only a punctured singularity; no claim about its totalized value at the center",
+    "Arbitrary finite index set, including empty and singleton; prefix N=0.",
+    "Complex-valued full L² data, including zero and constant; no unjustified pointwise regularity.",
+    "Positive weights 2/(2n+1) at n=0 and all natural n.",
+    "Zero polynomial and natural-degree convention; complex polynomial identities hold on all ℂ.",
+    "General real orthogonal-polynomial systems: positive squared norms supply nondegeneracy and uniqueness.",
+    "All integrations backed by MemLp products and square integrability; totalized nonintegrable integral not used.",
+    "The sharp Poisson bound includes ν=-1/2 using the separate exact half-order cosine kernel, so no singular Poisson prefactor is used there.",
+    "Negative-real z are retained through the entire normalized kernel and the exact norm of a real complex power; z≠0 is unchanged.",
+    "Poisson weights retain totalized endpoint values at t=0,1 with the original ν>-1/2 integrability range.",
+    "Normalized kernel tail estimate is exact at v=0 and uniform over every nonnegative real order.",
+    "Uniform derivative zero-free neighborhood handles arbitrarily small positive ε, unbounded ν≥ε, and x≤δ boundaries.",
+    "Dini bridge preserves all real orders, including integer/excluded Gamma-series parameters, on the principal slit plane.",
+    "Dini Robin orthogonality retains positive distinct modes a,b and the endpoint sign condition A+ν=0.",
+    "Factorial-power convergence includes R=0 by finite support, every real p>0, and arbitrary complex z. The local majorant uses a larger nonnegative radius.",
+    "The McMahon coefficient is formal and retains its original NormedField and CharZero assumptions.",
+    "The improper Laplace primitive is normalized at zero and continuous across every finite exceptional point. Uniqueness uses the derivative of the difference, not absolute integrability of the original amplitude.",
+    "Right-half-plane conditional convergence needs only a convergent primitive. Its bounded extension and exponentially weighted integral are constructed explicitly.",
+    "Both Laplace abscissae are extended-real infima. The proofs retain empty-set and infinite-abscissa cases and require strict inequality only where originally stated.",
+    "The absolute-to-improper bridge allows a finite exceptional set; measurability and interval-integral limits follow from actual integrability, without a totalized-integral shortcut."
+  ],
+  "suspected_false_statements": [],
+  "previously_flagged_statements": "The modified-Mathieu uniqueness strip issues in ProofRound20261115.json remain unchanged.",
+  "remaining_in_edited_modules": {
+    "DLMF/Bessel/OrderAndZeroProperties.lean": 7,
+    "DLMF/Bessel/ClassicalIntegralTransforms.lean": 2,
+    "DLMF/Bessel/HankelAndNormalConvergence.lean": 1,
+    "DLMF/Bessel/DiniZeros.lean": 5,
+    "DLMF/OrthogonalPolynomials/LegendreSeries.lean": 6,
+    "DLMFMathlib/Analysis/Asymptotics/FactorialPowerSum.lean": 1,
+    "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean": 8,
+    "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean": 4,
+    "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean": 2
+  },
+  "credit_notes": [
+    {
+      "declarations": [
+        "TauCeti.analyticAt_integral_smul",
+        "TauCeti.hasFDerivAt_integral_smul_of_analyticAt"
+      ],
+      "source": ".lake/packages/TauCeti/TauCeti/Analysis/Complex/CauchyIntegralPolydisc.lean",
+      "use": "analytic weighted ray primitive and differentiation under integral; module header credits both; root to record CREDITS"
+    },
+    {
+      "source": "Mathlib power integrability/integration, analytic divided slopes, inverse function theorem and real FTC",
+      "use": "imported APIs credited in module headers; no external proof copied"
+    },
+    "Mathlib MemLp.integrable_mul, MemLp.star, MemLp.of_bound and L² square-integrability API.",
+    "Mathlib summable_of_sum_le and Real.tsum_le_of_sum_le for finite-set Bessel inequalities.",
+    "Mathlib Polynomial.Sequence.span_degreeLE and Submodule.mem_span_image_finset_iff_exists_fun' for degree-graded finite spanning.",
+    "Existing local Legendre orthogonality, continuous mean-square error algebra, JacobiDisc degree/leading-coefficient/evaluation bridges and OrthogonalPolynomialSystem finite expansion.",
+    {
+      "TauCeti": [
+        "TauCeti.Analysis.Complex.CauchyIntegralPolydisc: analyticAt_integral_smul for the entire normalized Poisson cosine kernel; direct theorem reuse, no copied proof"
+      ],
+      "Mathlib": [
+        "tsum_of_norm_bounded and exponential power-series tail summation",
+        "norm_cpow_of_ne_zero for the exact principal-power normalization, including negative-real arguments",
+        "interval integral norm bounds and casts"
+      ],
+      "local": [
+        "DLMF.Bessel.gammaShiftRatio_* and Gamma_mul_regularized0F1_eq_tsum",
+        "DLMFMathlib Complex.norm_cos_le_exp_abs_im",
+        "DLMF.Bessel.besselJ_eq_poisson_cos and regularized0F1_half_eq_cos",
+        "DLMF.Bessel.besselJ_im_eq_zero_of_eq_zero from SturmZeros",
+        "DLMF.Bessel.integral_mul_besselJ_mul_besselJ from Lommel"
+      ]
+    },
+    "Factorial-power convergence uses Mathlib ratio, majorant and scalar formal-multilinear-series APIs. Cubic McMahon reversion uses the existing local formal specification. Laplace proofs use Mathlib countable-exception FTC, exact exponential integrability, boundedness, improper interval-integral limits and EReal infima. No external proof bodies are copied."
+  ],
+  "source_hashes": {
+    "DLMF/Bessel/LargeOrder.lean": "97cf9943eb1c5a05f8c184182e5293d96e28e6228e5482cf72b325000ea74eef",
+    "DLMF/Bessel/OrderAndZeroProperties.lean": "159b7c6a8cbbc2917bed1275b626023989f903ece1b4321a7013b3090eb71c5e",
+    "DLMF/Bessel/ClassicalIntegralTransforms.lean": "6af04da2d6e8de7610f328acb58d4dab07bd96c5f6d3f39da8a6231a13c8002f",
+    "DLMF/Bessel/HankelAndNormalConvergence.lean": "cc4660e3ea2fa5cd2eb15d9261544ef5b067058b0558cee46079bdf7a0b6f65f",
+    "DLMF/Bessel/DiniZeros.lean": "cd28074c8a9498f8855c23444fe27dd4033c6def6b02776b8c848ddfbb2e9b2c",
+    "DLMF/OrthogonalPolynomials/LeastSquaresProjection.lean": "60bfd0ae5c193034a0ccc367219e9fae83585e232715a508fce1a0280c306692",
+    "DLMF/OrthogonalPolynomials/Legendre.lean": "afd975c14f64b1244317c0c3e20099a2bbce67dc383c9b07a42ae1603bdd5534",
+    "DLMF/OrthogonalPolynomials/LegendreSeries.lean": "e184a82049e73707979c1e2d8d39fbff4668dcf51fcd71c234013fa84c3ad486",
+    "DLMFMathlib/Analysis/Asymptotics/FactorialPowerSum.lean": "55040a8f157b9eae01eb3b5da42434ae8d061de213d5b2213ba6aeb440ad7683",
+    "DLMFMathlib/Analysis/Asymptotics/McMahonCoefficients.lean": "d11ce1874fd860dede1a205c86798be64b8d5034ac697c639310c4b266e3f452",
+    "DLMFMathlib/Analysis/ODE/TurningPointCoordinates.lean": "11b8e55e365d77ec2d3df171416134c42fa5ad9306688e3548f81b2d5c75ce71",
+    "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean": "1eeb4021d6ee80a022890547a2be20afcf36c959780b5d4fa0a777757d1ec759",
+    "DLMFMathlib/Analysis/Integral/ConditionalLaplace.lean": "1dd39372bbe0375f6afee4005c5cb0d824160ad466486c684af9b2a327b1326a",
+    "DLMFMathlib/Analysis/Integral/LaplaceDomain.lean": "1f8c7b6dd064bd0a899ae67d132c6775bbc63ad0a01a3a9fb0deffc54f3a8c76",
+    "README.md": "4658a1d0435bb3b97dde8fda860a7a3a05b000914e84210cbfd894effc9db032",
+    "CREDITS.md": "2f66e81665cdb850429fae025ccad0b0d16e67ad190a2165c05df9f58bcf2f3a",
+    "REVIEW.md": "63615041b448aeffd73cc22648baf01bfcfdecf31de23083984e0bfb3be5ff9a",
+    "reports/ProofRound20261115fPreservation.json": "015d8896ede93c5813fbea3a60026ce8a54f08eab74477c16ed36bffbceb790b"
+  }
+}

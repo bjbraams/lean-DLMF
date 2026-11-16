@@ -8,6 +8,8 @@ module
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 public import DLMFMathlib.Analysis.Asymptotics.ExponentialGrowth
 public import Mathlib.Analysis.Analytic.Constructions
+import DLMFMathlib.Analysis.Asymptotics.ConvergentInversePowerSeries
+import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Exact converging factors and limits of finite-argument inference
@@ -15,6 +17,10 @@ public import Mathlib.Analysis.Analytic.Constructions
 Olver, *Asymptotics and Special Functions*, Chapter 14, §§1–2,
 pp. 519–522, synopsis O-14.01. Least-term choice is a predicate about
 terms alone; it does not assert anything about the actual remainder.
+
+The counterexample adds a flat exponential to the convergent geometric expansion
+of `1 / (x - 1)`. It uses Mathlib analytic functions and geometric summation, and
+`HasAsymptoticExpansion.of_hasSum_of_norm_le_geometric` for the rational term.
 -/
 
 @[expose] public noncomputable section
@@ -80,6 +86,49 @@ theorem exists_analytic_expansion_error_gt_of_decreasing_terms {x₀ : ℝ}
       (∀ j : ℕ, 0 < (x₀ ^ (j + 2))⁻¹ ∧
         (x₀ ^ (j + 2))⁻¹ < (x₀ ^ (j + 1))⁻¹) ∧
       |f x₀ - ∑ j ∈ Finset.range N, (x₀ ^ (j + 1))⁻¹| > B / x₀ ^ (N + 1) := by
-  sorry
+  let S := ∑ j ∈ Finset.range N, (x₀ ^ (j + 1))⁻¹
+  let M := B / x₀ ^ (N + 1) + 1 + S - (x₀ - 1)⁻¹
+  let f (x : ℝ) := (x - 1)⁻¹ + flatExample x₀ M x
+  have hexp : HasAsymptoticExpansion atTop
+      (fun (j : ℕ) (x : ℝ) => (x ^ (j + 1))⁻¹)
+      (fun _ => (1 : ℝ)) (fun x => (x - 1)⁻¹) := by
+    apply HasAsymptoticExpansion.of_hasSum_of_norm_le_geometric
+      (R := 1) (M := 1) (by norm_num) (fun _ => by simp) tendsto_norm_atTop_atTop
+    filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+    have hx0 : 0 < x := by linarith
+    have hinv : |x⁻¹| < 1 := by
+      rw [abs_of_pos (inv_pos.mpr hx0), inv_lt_one₀ hx0]
+      exact hx
+    have h := (hasSum_geometric_of_abs_lt_one hinv).mul_right x⁻¹
+    convert h using 1
+    · funext j
+      simp only [one_div, pow_succ, mul_inv_rev, mul_comm, inv_pow]
+    · field_simp
+  refine ⟨f, ?_, ?_, ?_, ?_⟩
+  · intro x hx
+    have hsub : AnalyticAt ℝ (fun t : ℝ => t - 1) x :=
+      analyticAt_id.sub analyticAt_const
+    have hflat : AnalyticAt ℝ (flatExample x₀ M) x :=
+      analyticAt_const.mul ((analyticAt_const.sub analyticAt_id).rexp)
+    exact (hsub.inv (sub_ne_zero.mpr (ne_of_gt hx))).add hflat
+  · intro n
+    have hflat : flatExample x₀ M =O[atTop] (fun x : ℝ => (x ^ (n + 1))⁻¹) := by
+      simpa only [Real.rpow_neg_eq_inv_rpow, Real.rpow_natCast, inv_pow] using
+        (isLittleO_flatExample x₀ M (-((n + 1 : ℕ) : ℝ))).isBigO
+    exact ((hexp n).add hflat).congr_left fun x => by dsimp only [f]; ring
+  · intro j
+    have hx0 : 0 < x₀ := by linarith
+    refine ⟨inv_pos.mpr (pow_pos hx0 _), inv_lt_inv₀ (pow_pos hx0 _) (pow_pos hx0 _) |>.mpr ?_⟩
+    calc
+      x₀ ^ (j + 1) < x₀ ^ (j + 1) * x₀ :=
+        lt_mul_of_one_lt_right (pow_pos hx0 _) hx₀
+      _ = x₀ ^ (j + 2) := (pow_succ x₀ (j + 1)).symm
+  · have hval : f x₀ - S = B / x₀ ^ (N + 1) + 1 := by
+      simp only [f, flatExample_self, M]
+      ring
+    calc
+      B / x₀ ^ (N + 1) < B / x₀ ^ (N + 1) + 1 := by linarith
+      _ = f x₀ - S := hval.symm
+      _ ≤ |f x₀ - S| := le_abs_self _
 
 end Asymptotics

@@ -36,7 +36,7 @@ the Ferrers Wronskians DLMF 14.2.3, 14.2.4, 14.2.6 and 14.2.7.
 DLMF excludes `ν + μ ∈ {-1, -2, …}` for `𝖰^μ_ν`; there the totalized value is real as well.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -48,6 +48,7 @@ namespace DLMF.Legendre
 
 /-- `f` solves the associated Legendre equation with degree `ν` and order `μ` on `(-1,1)`,
 with a second derivative of `f` in the strong sense. -/
+@[expose]
 def IsFerrersSolution (ν μ : ℂ) (f : ℝ → ℂ) : Prop :=
   ∀ y ∈ Ioo (-1:ℝ) 1, DifferentiableAt ℝ f y ∧ ∃ f2, HasDerivAt (deriv f) f2 y ∧
     (1-(y:ℂ)^2)*f2-2*y*deriv f y+(ν*(ν+1)-μ^2/(1-(y:ℂ)^2))*f y = 0

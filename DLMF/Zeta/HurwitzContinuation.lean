@@ -63,7 +63,7 @@ The general parts, and the definition of `DLMF.Zeta.hurwitzZetaComplex` itself, 
 the pole behaviour from those foundational results.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory intervalIntegral
 open scoped Nat Real Topology
@@ -75,6 +75,7 @@ namespace DLMF.Zeta
 open DLMF.Hypergeometric (pochhammer pochhammer_succ pochhammer_zero)
 
 /-- `(s - 1) E_N(s, a)`, written without division so that it is entire in `s`. -/
+@[expose]
 def subOneMulEulerMaclaurinSeq (M : ℕ) (s a : ℂ) (N : ℕ) : ℂ :=
   (s - 1) * ((∑ n ∈ Finset.range N, (a + n) ^ (-s)) + (a + N) ^ (-s) / 2 +
     ∑ k ∈ Finset.range M, eulerMaclaurinCoeff s k * (a + N) ^ (-s - (2 * k + 1))) +

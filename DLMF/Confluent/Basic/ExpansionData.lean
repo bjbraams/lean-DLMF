@@ -21,7 +21,7 @@ finite Kummer–Bessel expansion and for zero-free regions of parabolic type.
 * `SaffVarga.seriesCoeffRatio`: the ratio of consecutive coefficients `SaffVarga.seriesCoeff`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -30,14 +30,17 @@ open DLMF.Hypergeometric
 namespace DLMF.Confluent
 
 /-- Entire coefficient for the normalized finite Kummer–Bessel expansion. -/
+@[expose]
 noncomputable def kummerBesselCoeff (ν : ℂ) (n k : ℕ) : ℂ :=
   (-1) ^ k * (n.choose k : ℂ) * pochhammer (2 * ν) k * (ν + k) *
     (1 / Gamma (2 * ν + 1 + n + k))
 /-- The ratio `b (k+1) = A k / A (k+1) = (k+1)(c+k)/(a+k)` of consecutive coefficients of
 Kummer's series. -/
+@[expose]
 noncomputable def SaffVarga.seriesCoeffRatio (a c : ℝ) (k : ℕ) : ℝ := k * (c + k - 1) / (a + k - 1)
 
 /-- The real coefficients `(a)_k / ((c)_k k!)` of Kummer's series. -/
+@[expose]
 noncomputable def SaffVarga.seriesCoeff (a c : ℝ) (k : ℕ) : ℝ :=
   (ascPochhammer ℝ k).eval a / ((ascPochhammer ℝ k).eval c * k !)
 

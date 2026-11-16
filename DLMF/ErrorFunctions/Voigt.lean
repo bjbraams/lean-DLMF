@@ -25,7 +25,7 @@ The functions are defined in `DLMF.ErrorFunctions.Basic.Functions`, and their sy
 * `voigt_laplace`: the Laplace representation `U + iV = ∫₀^∞ exp(-s(1 - ix) - t s²) ds`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent

@@ -16,7 +16,7 @@ Duverney, *An Introduction to Hypergeometric Functions*, (4.51) and (4.70),
 and Andrews–Askey–Roy, *Special Functions*, Chapter 2.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 

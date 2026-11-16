@@ -32,32 +32,38 @@ continuation; the series expansions, with their convergence domains, are in
 `DLMF.QHypergeometric.Elementary`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex DLMF.QSeries
 namespace DLMF.QHypergeometric
 
 /-- The scaled little q-exponential, including its meromorphic product continuation. -/
-@[dlmf 17.3.E1]
+@[expose,
+  dlmf 17.3.E1]
 def qExp (q x : ℂ) : ℂ := (qPochhammerInf ((1-q)*x) q)⁻¹
 
 /-- The scaled big q-exponential, an entire product in its argument when |q|<1. -/
-@[dlmf 17.3.E2]
+@[expose,
+  dlmf 17.3.E2]
 def qExpBig (q x : ℂ) : ℂ := qPochhammerInf (-(1-q)*x) q
 
 /-- The little q-sine. -/
-@[dlmf 17.3.E3]
+@[expose,
+  dlmf 17.3.E3]
 def qSin (q x : ℂ) : ℂ := (qExp q (I*x)-qExp q (-I*x))/(2*I)
 
 /-- The big q-sine. -/
-@[dlmf 17.3.E4]
+@[expose,
+  dlmf 17.3.E4]
 def qSinBig (q x : ℂ) : ℂ := (qExpBig q (I*x)-qExpBig q (-I*x))/(2*I)
 
 /-- The little q-cosine. -/
-@[dlmf 17.3.E5]
+@[expose,
+  dlmf 17.3.E5]
 def qCos (q x : ℂ) : ℂ := (qExp q (I*x)+qExp q (-I*x))/2
 
 /-- The big q-cosine. -/
-@[dlmf 17.3.E6]
+@[expose,
+  dlmf 17.3.E6]
 def qCosBig (q x : ℂ) : ℂ := (qExpBig q (I*x)+qExpBig q (-I*x))/2
 
 /-- The little `q`-cosine and `q`-sine combine to the little `q`-exponential. -/

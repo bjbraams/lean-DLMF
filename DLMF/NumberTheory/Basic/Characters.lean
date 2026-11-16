@@ -46,7 +46,7 @@ the converse of `DirichletCharacter.isDirichletCharacterFn`
 `gaussSum χ ψ` sums over `ZMod k` with an additive character `ψ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Complex
 open scoped Real
@@ -57,7 +57,8 @@ namespace DLMF.NumberTheory
 
 /-- DLMF 27.8.1–27.8.4: `χ` is a Dirichlet character mod `k` if `χ(1) = 1`,
 `χ(mn) = χ(m)χ(n)`, `χ(n + k) = χ(n)` (`m, n = 1, 2, …`) and `χ(n) = 0` when `(n, k) > 1`. -/
-@[dlmf 27.8.E1, dlmf 27.8.E2, dlmf 27.8.E3, dlmf 27.8.E4]
+@[expose,
+  dlmf 27.8.E1, dlmf 27.8.E2, dlmf 27.8.E3, dlmf 27.8.E4]
 def IsDirichletCharacterFn (k : ℕ) (χ : ℕ → ℂ) : Prop :=
   χ 1 = 1 ∧ (∀ m n : ℕ, 0 < m → 0 < n → χ (m * n) = χ m * χ n) ∧
     (∀ n : ℕ, 0 < n → χ (n + k) = χ n) ∧ ∀ n : ℕ, 0 < n → n.gcd k ≠ 1 → χ n = 0
@@ -82,20 +83,23 @@ theorem principalCharacter_apply (k n : ℕ) :
 
 /-- §27.8 after 27.8.6: DLMF's definition of a primitive character mod `k`: for every divisor
 `d < k` of `k` there is `a ≡ 1 (mod d)` with `(a, k) = 1` and `χ(a) ≠ 1`. -/
-@[dlmf 27.8]
+@[expose,
+  dlmf 27.8]
 def IsPrimitiveByDivisors {k : ℕ} (χ : DirichletCharacter ℂ k) : Prop :=
   ∀ d, d ∣ k → d < k → ∃ a : ℕ, a ≡ 1 [MOD d] ∧ a.Coprime k ∧ χ a ≠ 1
 
 /-- DLMF 27.8.7: a divisor `d` of `k` is an induced modulus for `χ` if `χ(a) = 1` for all
 `a ≡ 1 (mod d)` with `(a, k) = 1`. -/
-@[dlmf 27.8.E7]
+@[expose,
+  dlmf 27.8.E7]
 def IsInducedModulus {k : ℕ} (χ : DirichletCharacter ℂ k) (d : ℕ) : Prop :=
   d ∣ k ∧ ∀ a : ℕ, a.Coprime k → a ≡ 1 [MOD d] → χ a = 1
 
 /-! ### §27.10 Periodic number-theoretic functions -/
 
 /-- DLMF 27.10.1: `f` is periodic mod `k` if `f(n + k) = f(n)`, `n = 1, 2, …`. -/
-@[dlmf 27.10.E1]
+@[expose,
+  dlmf 27.10.E1]
 def IsPeriodicFn {α : Type*} (k : ℕ) (f : ℕ → α) : Prop :=
   ∀ n : ℕ, 0 < n → f (n + k) = f n
 
@@ -107,6 +111,7 @@ theorem isPeriodicFn_examples {k : ℕ} (χ : DirichletCharacter ℂ k) :
   ⟨χ.isDirichletCharacterFn.2.2.1, fun n _ ↦ Nat.gcd_add_self_left k n⟩
 
 /-- The exponential `e^{2πi m n/k}` of §27.10. -/
+@[expose]
 def expFrac (m n k : ℕ) : ℂ := Complex.exp (2 * π * I * m * n / k)
 
 /-- `∑_{m=1}^k g(m) = ∑_{a ∈ ℤ/k} g(a)`. -/
@@ -138,12 +143,14 @@ private lemma sum_Icc_one_eq_sum_zmod {M : Type*} [AddCommMonoid M] {k : ℕ} [N
 
 /-- DLMF 27.10.4: Ramanujan's sum `c_k(n) = ∑_{m=1}^k χ₁(m) e^{2πimn/k}`, the sum over
 `1 ≤ m ≤ k` with `(m, k) = 1`. -/
-@[dlmf 27.10.E4]
+@[expose,
+  dlmf 27.10.E4]
 def ramanujanSum (k n : ℕ) : ℂ :=
   ∑ m ∈ (Finset.Icc 1 k).filter (fun m ↦ m.Coprime k), expFrac m n k
 
 /-- DLMF 27.10.9: the Gauss sum `G(n, χ) = ∑_{m=1}^k χ(m) e^{2πimn/k}`. -/
-@[dlmf 27.10.E9]
+@[expose,
+  dlmf 27.10.E9]
 def dirichletGaussSum {k : ℕ} (χ : DirichletCharacter ℂ k) (n : ℕ) : ℂ :=
   ∑ m ∈ Finset.Icc 1 k, χ m * expFrac m n k
 
@@ -177,7 +184,8 @@ theorem dirichletGaussSum_eq_gaussSum {k : ℕ} [NeZero k] (χ : DirichletCharac
   exact dirichletGaussSum_eq_gaussSum_mulShift χ n
 
 /-- DLMF 27.10.10: `G(n, χ)` is separable for `n` if `G(n, χ) = χ̄(n) G(1, χ)`. -/
-@[dlmf 27.10.E10]
+@[expose,
+  dlmf 27.10.E10]
 def GaussSumSeparable {k : ℕ} (χ : DirichletCharacter ℂ k) (n : ℕ) : Prop :=
   dirichletGaussSum χ n = starRingEnd ℂ (χ n) * dirichletGaussSum χ 1
 

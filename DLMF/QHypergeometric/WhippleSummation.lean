@@ -17,7 +17,7 @@ sum of DLMF 17.7.11. Its paired upper parameters are combined before taking quot
 so the result includes zero upper parameters and vanishing product values.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries

@@ -15,7 +15,7 @@ The geometric series gives the expansion of `1/(z-1)`. Lagrange reversion for
 `z+a+b/z` gives the first three terms of any inverse branch equivalent to the identity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Finset Asymptotics PowerSeries
 open scoped Topology

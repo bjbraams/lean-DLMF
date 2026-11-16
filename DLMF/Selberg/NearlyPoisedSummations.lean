@@ -15,7 +15,7 @@ with removable parameter factors are canceled before specialization. At k=0
 each sum is one. The corrected first case is already `nearly_poised_3F2`.
 -/
 
-@[expose] public section
+public section
 
 open DLMF.Hypergeometric
 

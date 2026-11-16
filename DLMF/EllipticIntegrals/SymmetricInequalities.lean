@@ -74,7 +74,7 @@ their real parts (`symmetricEllipticRF_ofReal_im` etc. record that the imaginary
 * E. Neuman, *Bounds for symmetric elliptic integrals*, J. Approx. Theory 122 (2003).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set MeasureTheory
 open scoped Real NNReal

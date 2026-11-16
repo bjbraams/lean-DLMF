@@ -19,7 +19,7 @@ series converges in the open unit disk for every order, and on the unit circle w
 of DLMF §25.14(i).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Nat Real Topology
@@ -28,6 +28,7 @@ namespace DLMF.Zeta
 
 /-- DLMF's conditions on `a` in 25.14.1: `|ph a| < π` if `s` is not an integer, and
 `a ≠ 0, -1, -2, …` if `s` is a positive integer (no condition if `s = 0, -1, -2, …`). -/
+@[expose]
 def LerchParamAdmissible (s a : ℂ) : Prop :=
   ((∀ n : ℤ, s ≠ n) → a ∈ slitPlane) ∧ ((∃ n : ℕ, s = n + 1) → ∀ m : ℕ, a ≠ -m)
 

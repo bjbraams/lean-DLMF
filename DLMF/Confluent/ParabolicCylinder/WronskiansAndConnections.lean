@@ -34,7 +34,7 @@ for `V` are in `DLMF.ParabolicCylinder.Basic.Wronskians`.
 
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics Set
 

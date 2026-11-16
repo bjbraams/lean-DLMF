@@ -32,7 +32,7 @@ product rule `qDeriv_product_extended` and the limit `qDeriv_limit`.
 * `qDeriv_iterate_limit`: the iterated q-derivatives tend to ordinary derivatives as `q → 1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set MeasureTheory Asymptotics
 open scoped Real Topology
 open DLMF.QSeries

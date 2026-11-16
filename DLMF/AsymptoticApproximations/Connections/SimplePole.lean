@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import DLMFMathlib.Analysis.ODE.CircuitMonodromy
 public import Mathlib.Analysis.Asymptotics.Defs
 public import DLMFMathlib.Analysis.Normed.Field.RelativeErrorQuotient
@@ -19,18 +19,20 @@ actual Frobenius series with Bessel-I normalization. The second solution's
 coefficient is computed from its continued solution matrix.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set DLMF.Bessel
 open scoped Topology
 namespace DLMF.AsymptoticApproximations.SimplePoleConnection
 
 /-- The normalized simple-pole potential, with u absorbed into the coordinate.
 Olver, Chapter 13, §4, pp. 483–486. -/
+@[expose]
 def potential (ν : ℝ) (ψ : ℂ → ℂ) (z : ℂ) : ℂ :=
   1 / (4 * z) + ((ν : ℂ) ^ 2 - 1) / (4 * z ^ 2) + ψ z / z
 
 /-- The actual normalized recessive Frobenius coefficients.
 Olver, Chapter 13, §4. For ν≥0 every recurrence denominator is nonzero. -/
+@[expose]
 def coefficient (ν : ℝ) (ψ : ℂ → ℂ) : ℕ → ℂ
   | 0 => (2 : ℂ) ^ (-(ν : ℂ)) / Gamma ((ν : ℂ) + 1)
   | n + 1 => (coefficient ν ψ n / 4 + ∑ k : Fin (n + 1),
@@ -39,27 +41,33 @@ def coefficient (ν : ℝ) (ψ : ℂ → ℂ) : ℕ → ℂ
 
 /-- The recessive solution on the logarithmic cover, with leading coefficient
 2^(-ν)/Gamma(ν+1). Olver, Chapter 13, §4. -/
+@[expose]
 def recessive (ν : ℝ) (ψ : ℂ → ℂ) (w : ℂ) : ℂ :=
   exp (((1 + (ν : ℂ)) / 2) * w) * ∑' n : ℕ, coefficient ν ψ n * exp w ^ n
 
 /-- The canonical Bessel-I comparison on the same logarithmic sheet. -/
+@[expose]
 def comparisonRecessive (ν : ℝ) (w : ℂ) : ℂ :=
   exp (w / 2) * DLMF.Bessel.besselIOnLog ν (w / 2)
 
 /-- The canonical Bessel-K comparison on the same logarithmic sheet. -/
+@[expose]
 def comparisonDominant (ν : ℝ) (w : ℂ) : ℂ :=
   exp (w / 2) * DLMF.Bessel.besselKOnLog ν (w / 2)
 
 /-- The actual relative recessive error. -/
+@[expose]
 def recessiveError (ν : ℝ) (ψ : ℂ → ℂ) (w : ℂ) : ℂ :=
   recessive ν ψ w / comparisonRecessive ν w - 1
 
 /-- The actual relative dominant error of a reference-selected solution. -/
+@[expose]
 def dominantError (ν : ℝ) (S : ℂ → ℂ) (w : ℂ) : ℂ :=
   S w / comparisonDominant ν w - 1
 
 /-- The upper-right entry of the actual continued fundamental matrix is A.
 Olver, Chapter 13, §4. Nonzero Wronskian hypotheses are retained by theorems. -/
+@[expose]
 def monodromyCoefficient (ν : ℝ) (ψ S : ℂ → ℂ) (w₀ : ℂ) : ℂ :=
   Complex.CircuitMonodromy.circuitMatrix ![recessive ν ψ, S] w₀ 0 1
 

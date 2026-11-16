@@ -30,7 +30,7 @@ The proof of `cubic_connection` (DLMF 15.8.32) works in the variable `u = 1/ζ`.
   less than `2π`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology

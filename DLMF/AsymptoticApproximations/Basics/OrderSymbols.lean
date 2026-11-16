@@ -44,7 +44,7 @@ generalized expansions of §2.1(iii)–(v).
 * `hasGeneralizedAsymptoticExpansion_convergent_ne`: generalized expansions (§2.1(v)).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset Asymptotics Bornology Complex
 open scoped Topology Real
@@ -611,21 +611,25 @@ private noncomputable def borelRittWeight (a : ℕ → ℂ) (s : ℕ) : ℝ := 1
 private noncomputable def borelRittTerm (a : ℕ → ℂ) (k : ℕ) (z : ℂ) : ℂ :=
   a (k + 1) * z⁻¹ ^ (k + 1) * (1 - exp (-((borelRittWeight a (k + 1) : ℂ) * z ^ (1 / 4 : ℂ))))
 
+/-- The Borel–Ritt weight is positive on the stated sector. -/
 private lemma borelRittWeight_pos (a : ℕ → ℂ) (s : ℕ) : 0 < borelRittWeight a s := by
   unfold borelRittWeight; positivity
 
+/-- A product bound for the Borel–Ritt weight on the integration ray. -/
 private lemma borelRittWeight_mul_le (a : ℕ → ℂ) (s : ℕ) :
     borelRittWeight a s * ‖a s‖ ≤ (1 / 2) ^ s := by
   unfold borelRittWeight
   rw [one_div_pow, div_mul_eq_mul_div, one_mul, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith [norm_nonneg (a s), pow_pos (two_pos (α := ℝ)) s]
 
+/-- The rotated quarter-power weight has nonnegative real part. -/
 private lemma re_weight_mul_cpow_quarter_nonneg (a : ℕ → ℂ) (s : ℕ) {z : ℂ} (hz : z ≠ 0) :
     0 ≤ ((borelRittWeight a s : ℂ) * z ^ (1 / 4 : ℂ)).re := by
   rw [re_ofReal_mul]
   exact mul_nonneg (borelRittWeight_pos a s).le
     ((by positivity : (0 : ℝ) ≤ ‖z‖ ^ (1 / 4 : ℝ) / 2).trans (re_cpow_quarter_ge hz))
 
+/-- The exponential of the negative weight satisfies the decay majorant. -/
 private lemma norm_exp_neg_weight_le (a : ℕ → ℂ) (s : ℕ) {z : ℂ} (hz : z ≠ 0) :
     ‖exp (-((borelRittWeight a s : ℂ) * z ^ (1 / 4 : ℂ)))‖ ≤
       Real.exp (-(borelRittWeight a s / 2 * ‖z‖ ^ (1 / 4 : ℝ))) := by
@@ -635,6 +639,7 @@ private lemma norm_exp_neg_weight_le (a : ℕ → ℂ) (s : ℕ) {z : ℂ} (hz :
   have hw := borelRittWeight_pos a s
   nlinarith
 
+/-- The weighted Borel–Ritt summand satisfies its uniform norm estimate. -/
 private lemma norm_borelRittTerm_le (a : ℕ → ℂ) (k : ℕ) {z : ℂ} (hz : 1 ≤ ‖z‖) :
     ‖borelRittTerm a k z‖ ≤ (1 / 2) ^ k * (‖z‖ ^ (1 / 4 : ℝ) * (‖z‖ ^ (k + 1))⁻¹) := by
   have hz0 : z ≠ 0 := norm_pos_iff.1 (by linarith)
@@ -653,6 +658,7 @@ private lemma norm_borelRittTerm_le (a : ℕ → ℂ) (k : ℕ) {z : ℂ} (hz : 
     _ ≤ 2 * (1 / 2) ^ (k + 1) * (‖z‖ ^ (1 / 4 : ℝ) * (‖z‖ ^ (k + 1))⁻¹) := by gcongr
     _ = _ := by rw [pow_succ]; ring
 
+/-- A refined norm estimate for the weighted Borel–Ritt summand. -/
 private lemma norm_borelRittTerm_le' (a : ℕ → ℂ) (k : ℕ) {z : ℂ} (hz : 1 ≤ ‖z‖) :
     ‖borelRittTerm a k z‖ ≤ (1 / 2) ^ k := by
   refine (norm_borelRittTerm_le a k hz).trans ?_

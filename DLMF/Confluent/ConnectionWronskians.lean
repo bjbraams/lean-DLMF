@@ -14,9 +14,9 @@ Write `F(w) = e^w U(b-a, b, -w)` for the second solution `e^z U(b-a,b,z e^{±πi
 principal branch. On either side of the real axis, the regularized connection formula
 `regularizedHGFun_eq_kummerU_connection` (DLMF 13.2.41) reads `𝐌 = c₁ U + c₂ F` near `z`, so
 `W{𝐌, F} = c₁ W{U, F}` and, when `1/Γ(a) ≠ 0`, `W{U, F} = -W{𝐌, U}/c₂`. Continuity in `a`
-covers the poles of `Γ(a)`. The statements were moved here from `DLMF.Confluent.BasicProperties`
-unchanged, since the derivative of `U` is proved in `DLMF.Confluent.Recurrence`. Hypotheses that the
-proofs do not need are kept with underscore names.
+covers the poles of `Γ(a)`. The derivative formulas for `U` and the connection formula determine the
+Wronskians.
+The primed results omit hypotheses that are unnecessary for the totalized identities.
 
 ## Main results
 
@@ -30,7 +30,7 @@ proofs do not need are kept with underscore names.
   prefactor `e^{-z/2} z^{1/2+μ}` and `(-z)^{1/2+μ} = z^{1/2+μ} e^{±πi(1/2+μ)}`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Real Topology

@@ -31,7 +31,7 @@ the ordinary Gauss summation theorem. The reciprocal Gamma recurrence avoids div
 possibly vanishing numerator Pochhammer symbol.
 -/
 
-@[expose] public section
+public section
 open Complex Filter
 open scoped Nat Topology
 noncomputable section

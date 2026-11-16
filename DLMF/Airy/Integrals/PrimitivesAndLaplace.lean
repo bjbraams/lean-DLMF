@@ -45,7 +45,7 @@ DLMF 9.10.7 prints a plus sign in front of the leading term; the correct sign is
 `airyBi_negative_integral_asymptotic` is stated with it.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -686,6 +686,7 @@ theorem LaplaceTransforms.integrable {p : ℂ} (hp : 0 < p.re) :
     nlinarith [abs_nonneg t, norm_nonneg (exp (p * t) * airyAi t)]
 
 /-- The bilateral Laplace transform `F(q) = ∫ e^{qt} Ai(t) dt`. -/
+@[expose]
 noncomputable def airyLapF (q : ℂ) : ℂ := ∫ t : ℝ, exp (q * t) * airyAi t
 
 /-- `F` is differentiable on `Re q > 0`, with `F'(q) = ∫ t e^{qt} Ai(t) dt`. -/
@@ -832,6 +833,7 @@ theorem LaplaceTransforms.pos_tendsto :
     simpa using this.mono_left nhdsWithin_le_nhds
 
 /-- The running integral `A(s) = ∫₀^s Ai(-u) du`. -/
+@[expose]
 noncomputable def airyLapA (s : ℝ) : ℂ := ∫ u : ℝ in 0..s, airyAi (-(u : ℂ))
 
 /-- `A(s) → 2/3` as `s → ∞` (DLMF 9.10.11), and `A' = Ai(-s)`. -/

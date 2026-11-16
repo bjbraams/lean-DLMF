@@ -29,7 +29,7 @@ cyclic points at multiples of `2K/3`, and the cyclic identities DLMF 22.9.8–22
 * `jacobi_cyclic_s4_triple`: DLMF 22.9.13.
   -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 
@@ -42,23 +42,28 @@ namespace DLMF.JacobiElliptic
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 /-- The cyclic argument `z + N p⁻¹ (m - 1) K(k)` of DLMF 22.9.1–22.9.6 (`N = 2` or `4`). -/
-@[dlmf 22.9.E1, dlmf 22.9.E4]
+@[expose,
+  dlmf 22.9.E1, dlmf 22.9.E4]
 def jacobiCyclicArg (N m p : ℕ) (z k : ℂ) : ℂ := z + N * ((m : ℂ) - 1) / p * completeEllipticK k
 
 /-- `s_{m,p}^{(N)} = sn(z + N p⁻¹(m - 1)K, k)` (DLMF 22.9.1, 22.9.4). -/
-@[dlmf 22.9.E1, dlmf 22.9.E4]
+@[expose,
+  dlmf 22.9.E1, dlmf 22.9.E4]
 def jacobiCyclicS (N m p : ℕ) (z k : ℂ) : ℂ := jacobiSn (jacobiCyclicArg N m p z k) k
 
 /-- `c_{m,p}^{(N)} = cn(z + N p⁻¹(m - 1)K, k)` (DLMF 22.9.2, 22.9.5). -/
-@[dlmf 22.9.E2, dlmf 22.9.E5]
+@[expose,
+  dlmf 22.9.E2, dlmf 22.9.E5]
 def jacobiCyclicC (N m p : ℕ) (z k : ℂ) : ℂ := jacobiCn (jacobiCyclicArg N m p z k) k
 
 /-- `d_{m,p}^{(N)} = dn(z + N p⁻¹(m - 1)K, k)` (DLMF 22.9.3, 22.9.6). -/
-@[dlmf 22.9.E3, dlmf 22.9.E6]
+@[expose,
+  dlmf 22.9.E3, dlmf 22.9.E6]
 def jacobiCyclicD (N m p : ℕ) (z k : ℂ) : ℂ := jacobiDn (jacobiCyclicArg N m p z k) k
 
 /-- `κ = dn(2K/3, k)` (DLMF 22.9.7). -/
-@[dlmf 22.9.E7]
+@[expose,
+  dlmf 22.9.E7]
 def jacobiCyclicKappa (k : ℂ) : ℂ := jacobiDn (2 * completeEllipticK k / 3) k
 
 /-! ### Helpers (quarter-period shifts and the points `2K/3`, `4K/3`) -/

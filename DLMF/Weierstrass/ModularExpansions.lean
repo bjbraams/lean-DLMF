@@ -22,7 +22,7 @@ lacunary theta series.
   `1728J(τ) = q⁻² + 744 + 196884q² + 21493760q⁴ + O(q⁶)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Asymptotics Matrix
 open UpperHalfPlane hiding I
@@ -94,6 +94,7 @@ private lemma jacobiTheta₂_zero_eq_tsum (τ : ℂ) :
     rw [Nat.cast_pow, ← h, Int.cast_natCast]
   rw [this]; ring
 
+/-- The specified integer-linear combination is nonnegative. -/
 private lemma int_mul_add_nonneg (n : ℤ) : 0 ≤ n * n + n := by
   rcases le_or_gt 0 n with h | h <;> nlinarith
 
@@ -110,18 +111,21 @@ private lemma jacobiTheta₂_half_eq_tsum (τ : ℂ) :
     push_cast at h'; rw [h']; ring
   rw [this]; ring
 
+/-- The geometric sequence with base one half and integer absolute-value exponent is summable. -/
 private lemma summable_half_pow_natAbs :
     Summable fun n : ℤ => (1 / 2 : ℝ) ^ n.natAbs := by
   have hg : Summable fun n : ℕ => (1 / 2 : ℝ) ^ n :=
     summable_geometric_of_lt_one (by norm_num) (by norm_num)
   exact Summable.of_nat_of_neg (by simpa using hg) (by simpa using hg)
 
+/-- The square of the integer geometric majorant is summable. -/
 private lemma summable_half_pow_natAbs_sq :
     Summable fun n : ℤ => (1 / 2 : ℝ) ^ (n.natAbs ^ 2) :=
   Summable.of_nonneg_of_le (fun n => by positivity)
     (fun n => pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_self_pow two_ne_zero _))
     summable_half_pow_natAbs
 
+/-- The natural-index geometric majorant with base one half is summable. -/
 private lemma summable_half_pow_toNat :
     Summable fun n : ℤ => (1 / 2 : ℝ) ^ (n * n + n).toNat := by
   refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_)
@@ -137,6 +141,7 @@ private lemma summable_half_pow_toNat :
   linarith
 
 open Filter in
+/-- The exponential nome is eventually bounded by its decaying majorant. -/
 private lemma eventually_norm_exp_pi_I_mul_le :
     ∀ᶠ τ : ℍ in atImInfty, ‖cexp (π * I * τ)‖ ≤ 1 / 2 := by
   have := tendsto_nome_atImInfty.norm

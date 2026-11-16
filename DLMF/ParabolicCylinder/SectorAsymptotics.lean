@@ -55,7 +55,7 @@ DLMF 12.9.3–12.9.4, obtained from the connection formulas 12.2.19–12.2.20. D
 `δ > 0` (no upper bound on `δ` is needed).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat Interval
 open DLMF.Core
@@ -65,6 +65,7 @@ namespace DLMF.Confluent
 /-! ### The Gaussian kernel -/
 
 /-- Coefficients of `e^{-t²/2} = ∑ cₙ tⁿ`. -/
+@[expose]
 def CylinderSectorAsymptotics.gaussCoeff (n : ℕ) : ℂ :=
   if Even n then (-1 / 2 : ℂ) ^ (n / 2) / ((n / 2).factorial : ℂ) else 0
 
@@ -129,6 +130,7 @@ theorem CylinderSectorAsymptotics.cexp_neg_sq_div_two_sub_sum_isBigO (θ : ℝ) 
     _ = 3 * r ^ N := by ring
 
 /-- The Laplace kernel `t^{μ-1} e^{-t²/2}` of DLMF 12.5.1, with `μ = a + 1/2`. -/
+@[expose]
 def CylinderSectorAsymptotics.kernel (μ t : ℂ) : ℂ := t ^ (μ - 1) * cexp (-(t ^ 2 / 2))
 
 /-- Modulus of the Gaussian factor along a ray. -/
@@ -385,14 +387,17 @@ theorem CylinderSectorAsymptotics.kernel_sub_sum_isBigO (μ : ℂ) {θ : ℝ} (h
     rw [show (N : ℝ) + μ.re - 1 = (μ.re - 1) + N by ring, Real.rpow_add hr, Real.rpow_natCast]
 
 /-- The term `(-1)^s (a + 1/2)_{2s} / (s! (2z²)^s)` of DLMF 12.9.1. -/
+@[expose]
 def CylinderSectorAsymptotics.uTerm (a z : ℂ) (s : ℕ) : ℂ :=
   (-1) ^ s * pochhammer (1 / 2 + a) (2 * s) / ((s.factorial : ℂ) * (2 * z ^ 2) ^ s)
 
 /-- The normalized function `e^{z²/4} z^{a+1/2} U(a,z)` of DLMF 12.9.1. -/
+@[expose]
 def CylinderSectorAsymptotics.normalizedU (a z : ℂ) : ℂ := exp (z ^ 2 / 4) *
     z ^ (a + 1 / 2) * parabolicCylinderU a z
 
 /-- The expansion DLMF 12.9.1 along a filter `l`, as a family of `O`-bounds. -/
+@[expose]
 def CylinderSectorAsymptotics.IsExpansion (a : ℂ) (l : Filter ℂ) : Prop :=
   ∀ N : ℕ, (fun z : ℂ => CylinderSectorAsymptotics.normalizedU a z - ∑ s ∈ Finset.range N,
       CylinderSectorAsymptotics.uTerm a z s) =O[l]
@@ -630,6 +635,7 @@ theorem CylinderSectorAsymptotics.arg_exp {v : ℂ} (h1 : -π < v.im) (h2 : v.im
 
 /-- Approach to infinity in logarithmic coordinates: the filter `re w → +∞` with
 `lo ≤ im w ≤ hi`. The argument `im w` is not reduced modulo `2π`. -/
+@[expose]
 def pcfLogWedge (lo hi : ℝ) : Filter ℂ :=
   comap (fun w : ℂ => Real.exp w.re) atTop ⊓ 𝓟 {w : ℂ | lo ≤ w.im ∧ w.im ≤ hi}
 
@@ -722,6 +728,7 @@ theorem CylinderSectorAsymptotics.exp_eq_of_eq_add {X Y : ℂ} (k : ℤ) (h : X 
   rw [h, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
 /-- The term `(1/2 - a)_{2s} / (s! (2z²)^s)` of DLMF 12.9.2. -/
+@[expose]
 def CylinderSectorAsymptotics.vTerm (a z : ℂ) (s : ℕ) : ℂ :=
   pochhammer (1 / 2 - a) (2 * s) / ((s.factorial : ℂ) * (2 * z ^ 2) ^ s)
 

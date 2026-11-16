@@ -47,7 +47,7 @@ Orthogonality, generating functions and the Rodrigues formula are in
 in `DLMF.OrthogonalPolynomials.Explicit`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial
 open scoped Nat

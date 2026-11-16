@@ -49,9 +49,11 @@ At lattice points the summands of the `ζ` series take Lean's totalized values.
 ## References
 
 Source references are collected in `DLMF.Weierstrass.Basic`.
+
+* `deriv_weierstrassSigma_eq_mul`: `σ' = ζ σ` off the lattice.
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair
 
@@ -313,6 +315,7 @@ private lemma norm_elementary_factor_sub_one_le {u : ℂ} (hu : ‖u‖ ≤ 1 / 
     _ ≤ 2 * ‖u‖ ^ 3 := by nlinarith [pow_nonneg (norm_nonneg u) 3]
 
 /-- The Weierstrass factor of `σ` at the lattice point `l`. -/
+@[expose]
 noncomputable def weierstrassSigmaFactor (l z : ℂ) : ℂ :=
     (1 - z / l) * cexp (z / l + z ^ 2 / (2 * l ^ 2))
 
@@ -664,7 +667,7 @@ theorem hasDerivAt_weierstrassSigma_zero (L : PeriodPair) :
   simp [hP0]
 
 /-- `σ'(z) = ζ(z)σ(z)` off the lattice. -/
-private lemma deriv_weierstrassSigma_eq_mul (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
+lemma deriv_weierstrassSigma_eq_mul (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
     deriv (weierstrassSigma L) z = weierstrassZeta L z * weierstrassSigma L z := by
   have h := (weierstrassSigma_eq_zero_iff L).not.mpr hz
   rw [weierstrassZeta_eq_deriv_div L hz, div_mul_cancel₀ _ h]

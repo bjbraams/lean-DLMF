@@ -34,7 +34,7 @@ projections over `projections j`. The relations are stated for all rational argu
 sides vanishing outside the admissible range.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 

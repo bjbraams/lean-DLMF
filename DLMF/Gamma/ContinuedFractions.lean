@@ -25,7 +25,7 @@ made.
 * `logGammaBinet`: Binet's function, the left-hand side of DLMF 5.10.1.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology
@@ -35,7 +35,8 @@ noncomputable section
 namespace DLMF.Gamma
 
 /-- Partial numerators `a_k` in DLMF 5.10.1, with the seven tabulated values. -/
-@[dlmf 5.10.E1]
+@[expose,
+  dlmf 5.10.E1]
 def logGammaContFractCoeff : ℕ → ℂ
   | 0 => 1 / 12
   | 1 => 1 / 30
@@ -48,13 +49,15 @@ def logGammaContFractCoeff : ℕ → ℂ
 
 /-- The generalized continued fraction `0 + a₀/(z + a₁/(z + ⋯))` with the coefficients
 `logGammaContFractCoeff` of DLMF 5.10.1 (Stieltjes's continued fraction for Binet's function). -/
-@[dlmf 5.10.E1]
+@[expose,
+  dlmf 5.10.E1]
 def logGammaContinuedFraction (z : ℂ) : GenContFract ℂ where
   h := 0
   s := Stream'.Seq.ofStream fun k => ⟨logGammaContFractCoeff k, z⟩
 
 /-- Binet's function, the left-hand side of 5.10.1. -/
-@[dlmf 5.10.E1]
+@[expose,
+  dlmf 5.10.E1]
 def logGammaBinet (x : ℝ) : ℝ :=
   Real.log (Real.Gamma x) + x - (x - 1 / 2) * Real.log x - (1 / 2) * Real.log (2 * π)
 

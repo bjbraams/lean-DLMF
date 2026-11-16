@@ -15,8 +15,8 @@ public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 public import Mathlib.Analysis.SpecialFunctions.Integrability.Log
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Echelon.Zsqrtd
 public import Mathlib.Tactic.Inclusion.Extension.Core.Core
 public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
@@ -81,7 +81,7 @@ unique.
 exclude `s = 0`, where `1/Γ(s)` vanishes and `ζ(1 - s, ·)` has its pole.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Nat Real Topology

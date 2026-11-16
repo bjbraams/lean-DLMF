@@ -37,7 +37,7 @@ finite diagonal shifts and a binomial-series majorant independent of the large p
 parameter.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -58,16 +58,19 @@ theorem incompleteBeta_large_a_uniform {b : ℝ} (hb : 0 < b) (N : ℕ) (hN : 1 
   exact DLMF.Confluent.incompleteBeta_large_a_uniform_of_pos_order hb hN
 
 /-- The transition center x₀. -/
-@[dlmf 8.18.E8]
+@[expose,
+  dlmf 8.18.E8]
 def Real.betaCenter (a b : ℝ) : ℝ :=
   a/(a+b)
 
 /-- The signed transition variable, continuous with η/(x-x₀)>0. -/
-@[dlmf 8.18.E10]
+@[expose,
+  dlmf 8.18.E10]
 def Real.betaEta (x₀ x : ℝ) : ℝ :=
   (if x < x₀ then -1 else 1)*Real.sqrt (-2*(x₀*Real.log (x/x₀)+(1-x₀)*Real.log ((1-x)/(1-x₀))))
 
 /-- The real inverse of the monotone signed transition map. -/
+@[expose]
 def Real.betaEtaInverse (x₀ η : ℝ) : ℝ :=
   Classical.epsilon (fun x : ℝ => 0 < x ∧ x < 1 ∧ Real.betaEta x₀ x=η)
 
@@ -215,6 +218,7 @@ theorem Real.betaEtaInverse_spec {x₀ : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ 
   exact Classical.epsilon_spec (IncompleteBetaUniform.betaEta_exists hx₀ hx₀1 η)
 
 /-- The symmetric coefficients c_k(η), with x₀ retained as a parameter. -/
+@[expose]
 def betaSymmetricC (k : ℕ) (x₀ η : ℝ) : ℂ :=
   (-1 : ℂ)^k*asymptoticCoeff
       (fun t : ℝ => let x := Real.betaEtaInverse x₀ η;
@@ -255,13 +259,15 @@ theorem incompleteBeta_symmetric_uniform_expansion {δ : ℝ} (hδ : 0 < δ) (h�
   sorry
 
 /-- The general-case transition variable ζ with its required branch. -/
-@[dlmf 8.18.E15]
+@[expose,
+  dlmf 8.18.E15]
 def Real.betaZeta (μ x : ℝ) : ℝ :=
   if x=1/(1+μ) then μ else
       Classical.epsilon (fun ζ : ℝ => 0 < ζ ∧
       μ*Real.log ζ-ζ=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ ∧ 0 < (ζ-μ)/(1/(1+μ)-x))
 
 /-- The inverse real transition map. -/
+@[expose]
 def Real.betaGeneralX (μ ζ : ℝ) : ℝ :=
   if ζ=μ then 1/(1+μ) else
       Classical.epsilon (fun x : ℝ => 0 < x ∧ x < 1 ∧
@@ -466,6 +472,7 @@ theorem Real.betaZeta_spec {μ x : ℝ} (hμ : 0 < μ) (hx : 0 < x) (hx1 : x < 1
   IncompleteBetaUniform.betaZeta_spec hμ hx hx1
 
 /-- The general coefficients h_k(ζ,μ) extracted from the exact normalized remainder. -/
+@[expose]
 def betaGeneralH (k : ℕ) (ζ μ : ℝ) : ℂ :=
   asymptoticCoeff (fun a : ℝ => let x := Real.betaGeneralX μ ζ; let x₀ := 1/(1+μ);
       -gammaScaled (a*μ)*Real.sqrt (2*π*a*μ)*Real.exp
@@ -505,7 +512,8 @@ theorem incompleteBeta_general_uniform_expansion (N : ℕ) :
   sorry
 
 /-- Inverse of normalized incomplete Beta on [0,1]. -/
-@[dlmf 8.18.E18]
+@[expose,
+  dlmf 8.18.E18]
 def Real.incBetaInverse (a b p : ℝ) : ℝ :=
   if p=0 then 0 else if p=1 then 1 else
       Classical.epsilon (fun x : ℝ => x ∈ Icc (0 : ℝ) 1 ∧ (regularizedIncompleteBeta a b x).re=p)

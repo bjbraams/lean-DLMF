@@ -17,7 +17,7 @@ Andrews, Askey and Roy, *Special Functions*, §4.14, pp. 225–229
 states an entire identity without a choice of power branch.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter
 open scoped Topology
 namespace DLMF.Bessel

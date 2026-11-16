@@ -40,7 +40,7 @@ inversion number and major index over `𝔖_n`.
 * NIST DLMF §26.14.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -192,6 +192,7 @@ private lemma sum_neg_one_pow_choose_mul_choose_eq_ite (k l N : ℕ) (hl : l ≤
     rw [Nat.choose_eq_zero_of_lt (by omega : l < k)]; simp
 
 /-- The right side of (26.14.6). -/
+@[expose]
 def eulerianAlternatingSum (n k : ℕ) : ℤ :=
   ∑ j ∈ range (k + 1), (-1 : ℤ) ^ j * (n + 1).choose j * (k + 1 - j) ^ n
 
@@ -224,7 +225,7 @@ private lemma eulerianAlternatingSum_succ_succ (n k : ℕ) :
   conv_rhs => rw [add_right_comm, ← sum_add_distrib]
   congr 1
   refine sum_congr rfl fun i hi => ?_
-  · 
+  ·
     have hi' : i < k + 1 := mem_range.mp hi
     have h := Nat.choose_succ_right_eq (n + 1) i
     rw [Nat.choose_succ_succ]
@@ -665,6 +666,7 @@ private lemma exp_mul_ne {x t : ℂ} (hx : ‖x‖ < 1) (ht : ‖t‖ < 1) : cex
   linarith
 
 
+/-- A polynomial weight times a geometric sequence is summable inside the unit disc. -/
 private lemma summable_succ_pow_mul_pow {x : ℂ} (hx : ‖x‖ < 1) (n : ℕ) :
     Summable (fun j : ℕ => ((j : ℂ) + 1) ^ n * x ^ j) := by
   have e : ∀ j : ℕ, ((j : ℂ) + 1) ^ n * x ^ j =
@@ -676,6 +678,7 @@ private lemma summable_succ_pow_mul_pow {x : ℂ} (hx : ‖x‖ < 1) (n : ℕ) :
   simp_rw [e]
   exact summable_sum fun m _ => (summable_pow_mul_geometric_of_norm_lt_one m hx).mul_left _
 
+/-- Eulerian numbers vanish when the descent index exceeds its allowed range. -/
 private lemma eulerianNumber_eq_zero_of_lt {n k : ℕ} (hk : n < k) : eulerianNumber n k = 0 := by
   rcases n with _ | n
   · rw [eulerianNumber_zero_left]; simp; omega
@@ -815,6 +818,7 @@ private lemma hasSum_eulerianPoly_of_small {x t : ℂ} (hx : ‖x‖ < 1)
   linear_combination (x - 1) * this
 
 
+/-- The sum of the Eulerian numbers in one row is the corresponding factorial. -/
 private lemma sum_range_succ_eulerianNumber (n : ℕ) :
     ∑ k ∈ range (n + 1), eulerianNumber n k = n.factorial := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -823,6 +827,7 @@ private lemma sum_range_succ_eulerianNumber (n : ℕ) :
     rw [sum_range_succ, sum_eulerianNumber hn,
       eulerianNumber_succ_eq_zero_of_le (n := m + 1) (k := m) le_rfl hn, add_zero]
 
+/-- A uniform norm bound for the Eulerian polynomial. -/
 private lemma norm_eulerianPoly_le {x : ℂ} (hx : ‖x‖ < 1) (n : ℕ) :
     ‖∑ k ∈ range (n + 1), (eulerianNumber n k : ℂ) * x ^ k‖ ≤ n.factorial := by
   calc ‖∑ k ∈ range (n + 1), (eulerianNumber n k : ℂ) * x ^ k‖
@@ -833,6 +838,7 @@ private lemma norm_eulerianPoly_le {x : ℂ} (hx : ‖x‖ < 1) (n : ℕ) :
         exact mul_le_of_le_one_right (by positivity) (pow_le_one₀ (norm_nonneg _) hx.le)
     _ = n.factorial := by exact_mod_cast sum_range_succ_eulerianNumber n
 
+/-- The Eulerian generating-series term satisfies its summable majorant. -/
 private lemma norm_eulerianTerm_le {x t : ℂ} (hx : ‖x‖ < 1) (n : ℕ) :
     ‖(∑ k ∈ range (n + 1), (eulerianNumber n k : ℂ) * x ^ k) * t ^ n / n.factorial‖ ≤
       ‖t‖ ^ n := by

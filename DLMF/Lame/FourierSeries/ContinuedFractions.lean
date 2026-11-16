@@ -26,7 +26,7 @@ Pincherle's theorem `tendsto_nestedFraction_of_minimal`.
   continued-fraction equation 29.3.10 for the four eigenvalue families.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set DLMF.Elliptic
 

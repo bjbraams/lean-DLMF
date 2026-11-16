@@ -36,7 +36,7 @@ it satisfies in the transform variable.
 * `airyAi_repeated_integrals`: DLMF 9.10.22.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -176,6 +176,7 @@ theorem LaplaceTransforms.pos_dominating (R : ℝ) : ∃ K, 0 ≤ K ∧ ∀ q : 
       _ = _ := mul_one _
 
 /-- The one-sided Laplace transform `L(p) = ∫₀^∞ e^{-pt} Ai(t) dt`. -/
+@[expose]
 noncomputable def airyLapL (p : ℂ) : ℂ := ∫ t : ℝ in Ioi 0, exp (-p * t) * airyAi t
 
 /-- Integrability of `e^{-pt} Ai(t)` and `t e^{-pt} Ai(t)` on `(0, ∞)`, for every `p`. -/
@@ -279,6 +280,7 @@ theorem airyLapL_ode (p : ℂ) :
   linear_combination -hftc
 
 /-- The closed form of 9.10.14 before rewriting the constants. -/
+@[expose]
 noncomputable def airyLapR (p : ℂ) : ℂ :=
   exp (-p ^ 3 / 3) * (1 / 3 + airyAiDeriv 0 * (p * kummerM (1 / 3) (4 / 3) (p ^ 3 / 3)) +
     airyAi 0 * (p ^ 2 * kummerM (2 / 3) (5 / 3) (p ^ 3 / 3) / 2))
@@ -536,6 +538,7 @@ theorem airyLapB_bound : ∃ C, 0 ≤ C ∧ ∀ s : ℝ, 0 ≤ s →
     · nlinarith [abs_nonneg c1, abs_nonneg c2]
 
 /-- `∫₀^∞ e^{-qt} Bi(-t) dt`. -/
+@[expose]
 noncomputable def airyLapNB (q : ℂ) : ℂ := ∫ t : ℝ in Ioi 0, exp (-q * t) * airyBi (-t)
 
 /-- Domination for `Re q ≥ a > 0`: `(1+t) |e^{-qt} Bi(-t)|, |e^{-qt} Bi'(-t)| ≤ K e^{-(a/2) t}`. -/
@@ -685,6 +688,7 @@ theorem airyLapNB_ode {p : ℂ} (hp : 0 < p.re) :
   linear_combination hftc
 
 /-- The closed form of 9.10.16 before rewriting the constants. -/
+@[expose]
 noncomputable def airyLapRB (p : ℂ) : ℂ :=
   exp (p ^ 3 / 3) * (airyBiDeriv 0 * (p * kummerM (1 / 3) (4 / 3) (-(p ^ 3 / 3))) -
     airyBi 0 * (p ^ 2 * kummerM (2 / 3) (5 / 3) (-(p ^ 3 / 3)) / 2))
@@ -1049,6 +1053,7 @@ theorem airyBi_double_integral (x : ℝ) :
   exact airySol_double_integral isAirySolution_airyBi x
 
 /-- Repeated upper ordinary improper integrals, including the unintegrated base function. -/
+@[expose]
 def airyRepeatedTail : ℕ → ℝ → ℂ
   | 0 => fun t => airyAi (-t)
   | n + 1 => fun t => improperAtTop (airyRepeatedTail n) t

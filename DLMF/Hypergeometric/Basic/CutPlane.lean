@@ -46,7 +46,7 @@ principle `eqOn_cutPlane_of_eqOn_disk` lifts every identity from the unit disk. 
 relations and transformations on the cut plane are in `DLMF.Hypergeometric.ArgumentContinuation`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory intervalIntegral
 open scoped Real Nat Topology Interval ComplexOrder

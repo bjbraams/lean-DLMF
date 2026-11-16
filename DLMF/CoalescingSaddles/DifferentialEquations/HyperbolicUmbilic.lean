@@ -26,7 +26,7 @@ variable. These give the hyperbolic umbilic equations of DLMF §36.10, proved in
   relations behind DLMF 36.10.15 and 36.10.16.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Filter Function
 

@@ -58,7 +58,7 @@ Statements use DLMF's `ζ(s, a)` in the form `DLMF.Zeta.hurwitzZetaComplex s a` 
   functions) are excluded by a hypothesis `s ≠ 1`, since Lean's value at the pole is junk.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory HurwitzZeta Asymptotics
 open scoped Nat Real Topology
@@ -310,6 +310,7 @@ private lemma norm_binetBeta_mul_cpow_mul_exp_le {s a : ℂ} {x σ₁ σ₂ : �
     nlinarith
 
 /-- The 25.11.27 integrand. -/
+@[expose]
 noncomputable def binetIntegrand (a s : ℂ) (x : ℝ) : ℂ :=
   ((DLMF.Gamma.binetBeta x : ℝ) : ℂ) * (x : ℂ) ^ (s - 1) * cexp (-(a * x))
 
@@ -527,6 +528,7 @@ private lemma norm_bernoulliRemainder_mul_le (n : ℕ) {s a : ℂ} {x σ₁ σ�
 private def bernoulliRemainderIntegrand (n : ℕ) (a s : ℂ) (x : ℝ) : ℂ :=
   ((bernoulliRemainder n x : ℝ) : ℂ) * (x : ℂ) ^ (s - 1) * cexp (-(a * x))
 
+/-- The Bernoulli remainder integrand is almost everywhere strongly measurable. -/
 private lemma aestronglyMeasurable_bernoulliRemainderIntegrand (n : ℕ) (a s : ℂ) :
     AEStronglyMeasurable (bernoulliRemainderIntegrand n a s) (volume.restrict (Ioi 0)) := by
   have hm : Measurable (bernoulliRemainder n) := by
@@ -537,6 +539,7 @@ private lemma aestronglyMeasurable_bernoulliRemainderIntegrand (n : ℕ) (a s : 
   refine this.congr (Eventually.of_forall fun x => ?_)
   simp only [bernoulliRemainderIntegrand, Pi.mul_apply, Function.comp, mul_assoc]
 
+/-- The Bernoulli remainder integrand is integrable on the positive half-line. -/
 private lemma integrableOn_bernoulliRemainderIntegrand (n : ℕ) {a s : ℂ} (ha : 0 < a.re)
     (hs : -(2 * n + 1 : ℝ) < s.re) :
     IntegrableOn (bernoulliRemainderIntegrand n a s) (Ioi 0) := by
@@ -551,6 +554,7 @@ private lemma integrableOn_bernoulliRemainderIntegrand (n : ℕ) {a s : ℂ} (ha
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
   exact norm_bernoulliRemainder_mul_le n hx le_rfl le_rfl
 
+/-- The Bernoulli remainder integral is holomorphic in its stated parameter domain. -/
 private lemma differentiableOn_integral_bernoulliRemainderIntegrand (n : ℕ) {a : ℂ}
     (ha : 0 < a.re) :
     DifferentiableOn ℂ (fun s => ∫ x in Ioi (0 : ℝ), bernoulliRemainderIntegrand n a s x)

@@ -30,7 +30,7 @@ the numerical inequality `e^{-2s}(s^N + (7/72)s^{N-1}) ≤ √(2πN)|v_N|` give 
   (DLMF §9.7(iii)).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 open scoped Real Topology Interval

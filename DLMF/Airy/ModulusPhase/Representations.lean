@@ -36,7 +36,7 @@ The definitions and the real-axis calculus are in `DLMF.Airy.Basic.ModulusPhase`
 * `airy_modulus_ode`, `airy_phase_ode`: DLMF 9.8.18, 9.8.19.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -45,26 +45,33 @@ open scoped Real Topology
 namespace DLMF.Airy
 
 /-- Coefficients of M² at negative infinity. -/
+@[expose]
 def airyModulusCoeff (k : ℕ) : ℝ :=
   (∏ j ∈ Finset.range (3 * k), (2 * (j : ℝ) + 1)) / (k.factorial * 96 ^ k)
 /-- Coefficients of N² at negative infinity. -/
+@[expose]
 def airyDerivModulusCoeff (k : ℕ) : ℝ :=
   airyModulusCoeff k * (1 + 6 * (k : ℝ)) / (1 - 6 * (k : ℝ))
 /-- Formal reciprocal coefficients, with unit constant term. -/
+@[expose]
 def airyReciprocalCoeff (c : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | n + 1 => -∑ j ∈ Finset.range (n + 1), c (j + 1) * airyReciprocalCoeff c (n - j)
 termination_by n => n
 /-- The all-order θ expansion coefficients, obtained by integrating 1/M². -/
+@[expose]
 def airyPhaseCoeff (k : ℕ) : ℝ := airyReciprocalCoeff airyModulusCoeff k / (1 - 2 * (k : ℝ))
 /-- The all-order φ expansion coefficients, obtained by integrating x/N². -/
+@[expose]
 def airyDerivPhaseCoeff (k : ℕ) : ℝ := airyReciprocalCoeff airyDerivModulusCoeff k /
     (1 - 2 * (k : ℝ))
 /-- Modulus-square truncation, before its algebraic prefactor. -/
+@[expose]
 def airyModulusSum (derivative : Bool) (N : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range N, (if derivative then airyDerivModulusCoeff k else airyModulusCoeff k) *
       x ^ (-(3 * k : ℤ))
 /-- Phase truncation, before its leading algebraic prefactor. -/
+@[expose]
 def airyPhaseSum (derivative : Bool) (N : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range N, (if derivative then airyDerivPhaseCoeff k else airyPhaseCoeff k) *
       x ^ (-(3 * k : ℤ))

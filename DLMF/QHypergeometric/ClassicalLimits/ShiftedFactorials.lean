@@ -18,7 +18,7 @@ positive real base approaches one from below. Uniform estimates for its individu
 control the simultaneous limit in which the factor index tends to infinity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Real Topology
@@ -85,6 +85,7 @@ lemma scaling_phase (q z : ℂ) (n : ℕ) (e : ℤ) :
 
 
 /-- A single shifted-factorial factor normalized by the corresponding q-factorial factor. -/
+@[expose]
 def normalizedFactor (a : ℂ) (q : ℝ) (n : ℕ) : ℂ :=
   (1 - (q : ℂ) ^ a * (q : ℂ) ^ n) / (1 - (q : ℂ) ^ (n + 1))
 

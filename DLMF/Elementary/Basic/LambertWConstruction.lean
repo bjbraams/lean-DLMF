@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -42,9 +44,16 @@ compactness argument with a unique solution over the limit point.
   `differentiableAt_lambertBranchValue_zero`: holomorphy of the branches.
 * `tendsto_lambertBranchValue_upper`: upper-side continuity on the negative axis.
 * `lambertBranchValue_one`: the basepoint values `W_k(1)`.
+
+
+## Upstream results
+
+The proof of `DLMF.Elementary.arg_ne_pi_of_mem_slitPlane` uses `Complex.slitPlane_arg_ne_pi` from
+`Mathlib.Analysis.SpecialFunctions.Complex.Arg`.
+
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 
@@ -55,9 +64,11 @@ noncomputable section
 namespace DLMF.Elementary
 
 /-- The map `w ↦ w + log w`, the logarithm of `w e^w` on the slit plane. -/
+@[expose]
 def lambertLogMap (w : ℂ) : ℂ := w + Complex.log w
 
 /-- The real profile `F_b(θ)` of the level curve `Im (w + log w) = b`, with `θ = arg w`. -/
+@[expose]
 def lambertLevelProfile (b θ : ℝ) : ℝ :=
   (b - θ) * Real.cos θ / Real.sin θ + Real.log ((b - θ) / Real.sin θ)
 
@@ -127,17 +138,15 @@ lemma strictAntiOn_lambertLevelProfile (b : ℝ) :
 
 /-- Points of the slit plane do not have argument `π`. -/
 private lemma arg_ne_pi_of_mem_slitPlane {w : ℂ} (hw : w ∈ slitPlane) : arg w ≠ π := by
-  intro h
-  rcases arg_eq_pi_iff.mp h with ⟨h1, h2⟩
-  rcases mem_slitPlane_iff.mp hw with h | h
-  · linarith
-  · exact h h2
+  apply_rules [Complex.slitPlane_arg_ne_pi]
+
 
 /-- Conjugation symmetry of `w + log w` on the slit plane. -/
 lemma lambertLogMap_conj {w : ℂ} (hw : w ∈ slitPlane) :
     lambertLogMap (conj w) = conj (lambertLogMap w) := by
   simp [lambertLogMap, Complex.log_conj w (arg_ne_pi_of_mem_slitPlane hw)]
 
+/-- Complex conjugation preserves the principal slit plane. -/
 private lemma conj_mem_slitPlane {w : ℂ} (hw : w ∈ slitPlane) : conj w ∈ slitPlane := by
   rw [mem_slitPlane_iff] at hw ⊢
   simpa using hw
@@ -508,6 +517,7 @@ lemma exists_lambertLogMap_eq_upper {a b : ℝ} (hb : 0 < b) (hπ : b ≠ π ∨
 
 /-- The image domain of `w + log w` on the slit plane: the plane minus the half-lines
 `Im ζ = ±π`, `Re ζ ≤ -1`. -/
+@[expose]
 def lambertOmegaDomain : Set ℂ := {ζ | -1 < ζ.re ∨ |ζ.im| ≠ π}
 
 /-- The image domain is open. -/
@@ -691,6 +701,7 @@ lemma lambertRealLower_spec {x : ℝ} (hx : -Real.exp (-1) ≤ x) (hx0 : x < 0) 
 
 /-- Upper-side values of the Lambert branch `W_k`: Wright's inverse of `w + log w` evaluated
 at `log z + 2πik` off the cuts, and the real inverses of `y e^y` on the remaining cut pieces. -/
+@[expose]
 def lambertBranchValue (k : ℤ) (z : ℂ) : ℂ :=
   open Classical in if z = 0 then 0
   else if Complex.log z + 2 * π * I * k ∈ lambertOmegaDomain then

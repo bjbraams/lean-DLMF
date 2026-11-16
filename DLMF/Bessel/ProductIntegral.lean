@@ -39,7 +39,7 @@ convergence) gives the product series DLMF 10.8.3 (`besselJ_mul_besselJ`, in
 `DLMF.Bessel.WeberSeries`).
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Set Filter
 open scoped Real Topology Nat Interval
@@ -49,6 +49,7 @@ noncomputable section
 namespace DLMF.Bessel
 
 /-- Right-hand side of the cosine Beta integral DLMF 5.12.5 with reciprocal Gamma factors. -/
+@[expose]
 def cosBetaValue (a b : ℂ) : ℂ :=
   π * Gamma a * (2 : ℂ) ^ (-a) * (Gamma ((a + b + 1) / 2))⁻¹ * (Gamma ((a - b + 1) / 2))⁻¹
 

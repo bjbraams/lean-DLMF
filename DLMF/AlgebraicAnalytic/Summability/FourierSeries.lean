@@ -35,7 +35,7 @@ Throughout, `0 < δ < π` as in DLMF.
   `im_fourierAnalyticExtension`: the analytic extension (DLMF 1.15.25–1.15.28).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology Finset ComplexConjugate
 
@@ -1008,6 +1008,7 @@ private lemma ofReal_mul_cexp_pow (r θ : ℝ) (m : ℕ) :
   push_cast
   ring_nf
 
+/-- The analytic Fourier series is absolutely summable in its convergence domain. -/
 private lemma summable_fourierAnalytic {f : ℝ → ℂ} {z : ℂ} (hz : ‖z‖ < 1) :
     Summable fun n : ℕ => fourierCoeffOn Real.two_pi_pos f (n + 1 : ℕ) * z ^ (n + 1) := by
   set C := (2 * Real.pi)⁻¹ * ∫ t in (0 : ℝ)..2 * Real.pi, ‖f t‖

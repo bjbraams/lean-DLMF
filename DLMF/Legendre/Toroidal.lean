@@ -40,7 +40,7 @@ integral of `₂F₁` with the substitution `u = tan²(θ/2)`, and DLMF 14.19.5 
 `ToroidalIntegral` and `ToroidalFourier`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -49,16 +49,19 @@ namespace DLMF.Legendre
 
 /-- DLMF 14.19.1: the toroidal coordinates map `(η, θ, φ) ↦ (x, y, z) = (c sinh η cos φ, c sinh η
 sin φ, c sin θ)/(cosh η - cos θ)`. -/
-@[dlmf 14.19.E1]
+@[expose,
+  dlmf 14.19.E1]
 def toroidalCoordinates (c η θ phi : ℝ) : ℝ × ℝ × ℝ :=
   (c*Real.sinh η*Real.cos phi/(Real.cosh η-Real.cos θ),
       c*Real.sinh η*Real.sin phi/(Real.cosh η-Real.cos θ), c*Real.sin θ/(Real.cosh η-Real.cos θ))
 
 /-- Toroidal function of the first kind. -/
+@[expose]
 def toroidalP (n : ℕ) (μ : ℂ) (x : ℝ) : ℂ :=
   associatedP (n-1/2) μ x
 
 /-- Regularized toroidal function of the second kind. -/
+@[expose]
 def toroidalQ (n : ℕ) (μ : ℂ) (x : ℝ) : ℂ :=
   olverQ (n-1/2) μ x
 
@@ -427,9 +430,11 @@ theorem toroidalQ_hypergeometric (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
 /-! ### Helpers for DLMF 14.19.4 -/
 
 /-- The half-angle substitution `u = tan²(θ/2) = (1 - cos θ)/(1 + cos θ)`. -/
+@[expose]
 noncomputable def ToroidalIntegral.halfAngle (θ : ℝ) : ℝ := (1 - Real.cos θ) / (1 + Real.cos θ)
 
 /-- Its derivative `2 sin θ/(1 + cos θ)²`. -/
+@[expose]
 noncomputable def ToroidalIntegral.halfAngleDeriv (θ : ℝ) : ℝ := 2 * Real.sin θ /
     (1 + Real.cos θ) ^ 2
 

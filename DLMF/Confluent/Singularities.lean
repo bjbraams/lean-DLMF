@@ -19,7 +19,7 @@ factor of the second `0F1` solution is the existing regularized series at parame
 `2-c`; its powers and Wronskian use the principal slit plane.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real

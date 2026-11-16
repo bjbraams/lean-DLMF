@@ -16,7 +16,7 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), Chapter 9
 is stated as convergence of natural-order partial sums.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset
 open scoped Nat Topology Real
 namespace DLMF.Hypergeometric

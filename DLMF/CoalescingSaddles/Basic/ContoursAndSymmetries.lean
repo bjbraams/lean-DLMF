@@ -42,7 +42,7 @@ in terms of Airy functions (DLMF 36.2.13, 36.2.21) are in
 `DLMF.CoalescingSaddles.CanonicalIntegrals.ContoursAndSymmetries`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Filter
 

@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.Basic
+public import DLMF.WignerSymbols.Basic.Definitions
 public import DLMF.WignerSymbols.Basic.SpinMatrices
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Data.Matrix.Block
@@ -18,11 +18,12 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
 identifies the product magnetic basis with the direct sum of every allowed spin.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.WignerSymbols.SpinCoupling
 
 /-- Twice the coupled spin, with `k=0,…,min(N₁,N₂)`,
 Rao–Lakshminarayanan (5.112)–(5.122), synopsis RL-5.06. -/
+@[expose]
 def degree (N₁ N₂ k : ℕ) : ℕ := N₁ + N₂ - 2 * k
 
 /-- The allowed total-spin blocks and their magnetic coordinates,
@@ -35,6 +36,7 @@ theorem degree_def (N₁ N₂ k : ℕ) : degree N₁ N₂ k = N₁ + N₂ - 2 * 
 
 /-- The Clebsch–Gordan change-of-basis matrix in decreasing magnetic order,
 Rao–Lakshminarayanan (5.112)–(5.122), synopsis RL-5.06. -/
+@[expose]
 def coefficientMatrix (N₁ N₂ : ℕ) :
     Matrix (Fin (N₁ + 1) × Fin (N₂ + 1)) (CoupledIndex N₁ N₂) ℂ :=
   fun p q => (clebschGordan ((N₁ : ℚ) / 2) ((N₁ : ℚ) / 2 - p.1.val)

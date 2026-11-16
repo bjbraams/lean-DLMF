@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.Complex.Sqrt
+
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Complex.SqrtDeriv
 public import Mathlib.Analysis.Meromorphic.Basic
@@ -39,9 +41,16 @@ Pythagorean identities.
 Reciprocal functions are totalized at poles; identities that need finite values state the pole
 exclusions. The identities, inequalities, series and products of DLMF §§4.14–4.22 are in
 `DLMF.Elementary.Trigonometric.DirectIdentities`.
+
+
+## Upstream results
+
+The proof of `DLMF.Elementary.Trigonometric.complexSqrt_sq` uses `Complex.sq_sqrt` from
+`TauCeti.Analysis.Complex.Sqrt`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set
 
@@ -50,11 +59,13 @@ open scoped Real Topology
 namespace DLMF.Elementary
 
 /-- Complex cosecant, totalized to zero at its poles. -/
-@[dlmf 4.14.E5]
+@[expose,
+  dlmf 4.14.E5]
 def csc (z : ℂ) : ℂ := (Complex.sin z)⁻¹
 
 /-- Complex secant, totalized to zero at its poles. -/
-@[dlmf 4.14.E6]
+@[expose,
+  dlmf 4.14.E6]
 def sec (z : ℂ) : ℂ := (Complex.cos z)⁻¹
 
 /-- DLMF 4.14.E7: cot eq inv tan. -/
@@ -188,8 +199,8 @@ theorem csc_sq_eq {z : ℂ} (hz : Complex.sin z≠0) : (csc z)^2=1+(Complex.cot 
 
 /-- Squaring the principal complex square root returns its argument, including zero. -/
 theorem Trigonometric.complexSqrt_sq (z : ℂ) : (Complex.sqrt z)^2=z := by
-  rw [Complex.sqrt,← Complex.cpow_mul_nat]
-  norm_num
+  apply_rules [Complex.sq_sqrt]
+
 
 /-- The cosecant is odd. -/
 theorem csc_neg (z : ℂ) : csc (-z) = -csc z := by

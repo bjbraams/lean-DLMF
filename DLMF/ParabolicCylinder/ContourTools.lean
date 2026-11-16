@@ -63,7 +63,7 @@ residue lemma `Complex.BarnesResidue.vertical_shift` (after rotating by `i`) rel
 the residue at `w = log x + iπ/2` (`CylinderContour.kernel_shift`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Metric DLMF DLMF.Hypergeometric
 open scoped Real Topology
@@ -125,6 +125,7 @@ theorem CylinderContour.norm_cpow_vertical_le (p : ℂ) {c : ℝ} (hc : 0 < c) (
   nlinarith
 
 /-- Dominating Gaussian for the vertical-line integrands. -/
+@[expose]
 noncomputable def CylinderContour.gaussMajorant (Z P c y : ℝ) : ℝ :=
   Real.exp (Z*c + c^2/2 + P*(|Real.log c| + π) + (Z + P/c)^2) * Real.exp (-(1/4) * y^2)
 
@@ -392,18 +393,22 @@ theorem CylinderContour.horizontal_lower (a z : ℂ) {c : ℝ} (hc : 0 < c) :
 
 /-- The Hankel-loop integrand in the logarithmic variable `w = log t`:
 `F(w) = exp(z e^w - e^{2w}/2 + (a+1/2) w)`, entire in `w` and in `a`. -/
+@[expose]
 noncomputable def CylinderContour.loopIntegrand (a z w : ℂ) : ℂ :=
     exp (z * exp w - exp w ^ 2 / 2 + (a + 1/2) * w)
 
 /-- The Laplace integrand `t^{a-1/2} e^{-t²/2-zt}` of DLMF 12.5.1. -/
+@[expose]
 noncomputable def CylinderContour.laplaceIntegrand (a z : ℂ) (t : ℝ) : ℂ := (t:ℂ)^(a-1/2) *
     exp (-(t:ℂ)^2/2 - z*t)
 
 /-- The circle part of the Hankel loop, as an integral of `F` over `log r + iθ`, `|θ| ≤ π`. -/
+@[expose]
 noncomputable def CylinderContour.circleIntegral (a z : ℂ) (r : ℝ) : ℂ :=
   ∫ θ in -π..π, I * CylinderContour.loopIntegrand a z (Real.log r + θ*I)
 
 /-- The jump `e^{-iπ(a-1/2)} - e^{iπ(a-1/2)}` of `t^{a-1/2}` across the negative axis. -/
+@[expose]
 noncomputable def CylinderContour.jump (a : ℂ) : ℂ := exp (-(a-1/2)*π*I) - exp ((a-1/2)*π*I)
 
 /-- `F` is entire. -/
@@ -815,6 +820,7 @@ theorem CylinderContour.loop_value (a z : ℂ) {r : ℝ} (hr : 0 < r) :
     (mem_univ 0) heq (mem_univ a)
 
 /-- The kernel `e^{μw} e^{iσe^w}/(x² + e^{2w})` of the Stieltjes–Fourier integral in `w = log t`. -/
+@[expose]
 noncomputable def CylinderContour.stieltjesKernel (μ : ℂ) (x σ : ℝ) (w : ℂ) : ℂ :=
   exp (μ*w) * exp (I*σ*exp w) / ((x:ℂ)^2 + exp w ^ 2)
 
@@ -856,6 +862,7 @@ theorem CylinderContour.norm_stieltjesKernel_le (μ : ℂ) (x : ℝ) {σ : ℝ} 
     _ = _ := by ring
 
 /-- The Stieltjes–Fourier integrand `t^{μ-1} e^{iσt}/(x² + t²)`. -/
+@[expose]
 noncomputable def CylinderContour.stieltjesIntegrand (μ : ℂ) (x σ : ℝ) (t : ℝ) : ℂ :=
   (t:ℂ)^(μ-1) * exp (I*σ*t) / ((x:ℂ)^2 + (t:ℂ)^2)
 

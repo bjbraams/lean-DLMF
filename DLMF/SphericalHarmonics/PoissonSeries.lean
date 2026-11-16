@@ -17,7 +17,7 @@ Uniformity includes the full closed angular interval and every smaller closed
 radial disk. There is no boundary convergence assertion at radius one.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.SphericalHarmonics
 

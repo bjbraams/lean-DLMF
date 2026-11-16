@@ -82,7 +82,7 @@ of §28.29(iii) and §28.30 assume `Q` real-valued; they take `Q : ℝ → ℝ` 
   `m > p` (and `m = 0` for `S`) the values are junk `0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory intervalIntegral
 open scoped Topology Classical
@@ -118,31 +118,36 @@ structure IsHillPotential (Q : ℝ → ℂ) : Prop where
 28.2(ii)): `w_I(0) = 1`, `w_I'(0) = 0`. Definition by choice: the chosen solution when one
 exists (always for continuous `Q`, `DLMF.Mathieu.hill_exists_solution`; it is unique), else
 `0`. Argument order as in DLMF: potential, then `z`, then `λ`. -/
+@[expose]
 def hillWI (Q : ℝ → ℂ) (z : ℝ) (lam : ℂ) : ℂ :=
   if h : ∃ w : ℝ → ℂ, IsHillSolution Q lam w ∧ w 0 = 1 ∧ deriv w 0 = 0 then h.choose z else 0
 
 /-- The basic solution `w_II(z, λ)` of Hill's equation (DLMF 28.29(ii)): `w_II(0) = 0`,
 `w_II'(0) = 1`. Definition by choice as for `hillWI`. -/
+@[expose]
 def hillWII (Q : ℝ → ℂ) (z : ℝ) (lam : ℂ) : ℂ :=
   if h : ∃ w : ℝ → ℂ, IsHillSolution Q lam w ∧ w 0 = 0 ∧ deriv w 0 = 1 then h.choose z else 0
 
 /-- The **discriminant** of Hill's equation (DLMF 28.29.15),
 `Δ(λ) = w_I(π, λ) + w_II'(π, λ)`, the trace of the monodromy matrix 28.29.8. DLMF introduces
 it in §28.29(iii) for real `Q`; the definition makes sense for every `Q`. -/
-@[dlmf 28.29.E15]
+@[expose,
+  dlmf 28.29.E15]
 def hillDiscriminant (Q : ℝ → ℂ) (lam : ℂ) : ℂ :=
   hillWI Q Real.pi lam + deriv (fun x => hillWII Q x lam) Real.pi
 
 /-- The **monodromy matrix** of Hill's equation (DLMF 28.29.8),
 `[[w_I(π, λ), w_II(π, λ)], [w_I'(π, λ), w_II'(π, λ)]]`. -/
-@[dlmf 28.29.E8]
+@[expose,
+  dlmf 28.29.E8]
 def hillMonodromy (Q : ℝ → ℂ) (lam : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![hillWI Q Real.pi lam, hillWII Q Real.pi lam;
     deriv (fun x => hillWI Q x lam) Real.pi, deriv (fun x => hillWII Q x lam) Real.pi]
 
 /-- A **Floquet solution with respect to `ν`** of Hill's equation (DLMF 28.29.7): a
 nontrivial solution with `w(x + π) = e^{πiν} w(x)`. -/
-@[dlmf 28.29.E7]
+@[expose,
+  dlmf 28.29.E7]
 def IsHillFloquetSolution (Q : ℝ → ℂ) (lam ν : ℂ) (w : ℝ → ℂ) : Prop :=
   IsHillSolution Q lam w ∧ (∃ x, w x ≠ 0) ∧
     ∀ x, w (x + Real.pi) = Complex.exp (Real.pi * I * ν) * w x
@@ -176,6 +181,7 @@ theorem isHillSolution_zero (Q : ℝ → ℂ) (lam : ℂ) : IsHillSolution Q lam
 /-- The solutions of Hill's equation with multiplier `s`, `w(x + π) = s w(x)`, as a
 `ℂ`-submodule of `ℝ → ℂ`. For `s = 1` these are the `π`-periodic solutions, for `s = -1` the
 `π`-antiperiodic solutions (of period `2π`), DLMF 28.29(ii)–(iii). -/
+@[expose]
 def hillMultiplierSolutions (Q : ℝ → ℂ) (lam s : ℂ) : Submodule ℂ (ℝ → ℂ) where
   carrier := {w | IsHillSolution Q lam w ∧ ∀ x, w (x + Real.pi) = s * w x}
   add_mem' := by
@@ -191,6 +197,7 @@ def hillMultiplierSolutions (Q : ℝ → ℂ) (lam s : ℂ) : Submodule ℂ (ℝ
 /-- The number of real `λ ≤ t` for which Hill's equation with the real potential `Q` has a
 nontrivial solution with multiplier `s`, each counted with the dimension of its solution
 space (a `finsum`, so a junk `0` if infinitely many `λ ≤ t` contribute). -/
+@[expose]
 def hillEigenCount (Q : ℝ → ℝ) (s : ℂ) (t : ℝ) : ℕ :=
   ∑ᶠ (lam : ℝ) (_ : lam ≤ t),
     Module.finrank ℂ (hillMultiplierSolutions (fun x => (Q x : ℂ)) lam s)
@@ -199,7 +206,8 @@ def hillEigenCount (Q : ℝ → ℝ) (s : ℂ) (t : ℝ) : ℕ :=
 potential `Q` (DLMF 28.29.16): the real `λ` with a nontrivial `π`-periodic solution, in
 increasing order and repeated according to the dimension of the periodic solution space.
 Definition by counting: `λ_n = inf {t | #{eigenvalues ≤ t} ≥ n + 1}`. -/
-@[dlmf 28.29.E16]
+@[expose,
+  dlmf 28.29.E16]
 def hillPeriodicEigenvalue (Q : ℝ → ℝ) (n : ℕ) : ℝ :=
   sInf {t : ℝ | n + 1 ≤ hillEigenCount Q 1 t}
 
@@ -207,14 +215,16 @@ def hillPeriodicEigenvalue (Q : ℝ → ℝ) (n : ℕ) : ℝ :=
 potential `Q` (DLMF 28.29.17): the real `λ` with a nontrivial solution satisfying
 `w(x + π) = -w(x)` (so of period `2π`), increasing and repeated according to multiplicity.
 Definition by counting: `μ_n = inf {t | #{eigenvalues ≤ t} ≥ n}`; `n = 0` is a junk index. -/
-@[dlmf 28.29.E17]
+@[expose,
+  dlmf 28.29.E17]
 def hillAntiperiodicEigenvalue (Q : ℝ → ℝ) (n : ℕ) : ℝ :=
   sInf {t : ℝ | n ≤ hillEigenCount Q (-1) t}
 
 /-- The characteristic values `λ̂_m`, `m = 0, 1, 2, …` of DLMF 28.30(i): the periodic and
 antiperiodic eigenvalues 28.29.16–28.29.17 merged in their natural order (28.29.18),
 `λ_0, μ_1, μ_2, λ_1, λ_2, μ_3, μ_4, λ_3, λ_4, …`. -/
-@[dlmf 28.30.i]
+@[expose,
+  dlmf 28.30.i]
 def hillEigenvalueHat (Q : ℝ → ℝ) (m : ℕ) : ℝ :=
   if m = 0 then hillPeriodicEigenvalue Q 0
   else if (m - 1) % 4 < 2 then hillAntiperiodicEigenvalue Q (2 * ((m - 1) / 4) + (m - 1) % 4 + 1)
@@ -223,7 +233,8 @@ def hillEigenvalueHat (Q : ℝ → ℝ) (m : ℕ) : ℝ :=
 /-- `w : ℕ → ℝ → ℝ` is an **orthonormal set of eigenfunctions** of Hill's equation with real
 potential `Q` (DLMF 28.30.1–28.30.2): each `w m` is a `2π`-periodic solution with
 `λ = λ̂_m`, and `(2π)⁻¹ ∫₀^{2π} w_m w_n = δ_{mn}`. -/
-@[dlmf 28.30.i]
+@[expose,
+  dlmf 28.30.i]
 def IsHillEigenfunctionFamily (Q : ℝ → ℝ) (w : ℕ → ℝ → ℝ) : Prop :=
   (∀ m, IsHillSolution (fun x => (Q x : ℂ)) (hillEigenvalueHat Q m) (fun x => (w m x : ℂ)) ∧
       Function.Periodic (w m) (2 * Real.pi)) ∧
@@ -231,7 +242,8 @@ def IsHillEigenfunctionFamily (Q : ℝ → ℝ) (w : ℕ → ℝ → ℝ) : Prop
       if m = n then 1 else 0
 
 /-- The **mean square** `N = (1/π) ∫₀^π Q(x)² dx` of a real potential (DLMF 28.29.19). -/
-@[dlmf 28.29.E19]
+@[expose,
+  dlmf 28.29.E19]
 def hillMeanSquare (Q : ℝ → ℝ) : ℝ :=
   (1 / Real.pi) * ∫ x in (0 : ℝ)..Real.pi, Q x ^ 2
 
@@ -240,50 +252,59 @@ def hillMeanSquare (Q : ℝ → ℝ) : ℝ :=
 /-- The **equation of Whittaker–Hill** (DLMF 28.31.1),
 `W'' + (A + B cos 2z - ½ (kc)² cos 4z) W = 0`, for an entire function `W` and constants
 `A, B, k, c`. -/
-@[dlmf 28.31.E1]
+@[expose,
+  dlmf 28.31.E1]
 def IsWhittakerHillSolution (A B k c : ℂ) (W : ℂ → ℂ) : Prop :=
   Differentiable ℂ W ∧ ∀ z : ℂ, HasDerivAt (deriv W)
     (-(A + B * Complex.cos (2 * z) - (k * c) ^ 2 / 2 * Complex.cos (4 * z)) * W z) z
 
 /-- The **equation of Ince** (DLMF 28.31.3),
 `w'' + ξ sin(2z) w' + (η - p ξ cos(2z)) w = 0`, for an entire function `w`. -/
-@[dlmf 28.31.E3]
+@[expose,
+  dlmf 28.31.E3]
 def IsInceSolution (ξ η p : ℂ) (w : ℂ → ℂ) : Prop :=
   Differentiable ℂ w ∧ ∀ z : ℂ, HasDerivAt (deriv w)
     (-(ξ * Complex.sin (2 * z) * deriv w z) - (η - p * ξ * Complex.cos (2 * z)) * w z) z
 
 /-- The summability condition for a Fourier series `∑ A_k cos kz` (or `∑ B_k sin kz`) to
 define an entire function that can be differentiated termwise twice. -/
+@[expose]
 def IsEntireFourierCoeff (A : ℕ → ℂ) : Prop :=
   ∀ R : ℝ, Summable (fun k : ℕ => ‖A k‖ * ((k : ℝ) + 1) ^ 2 * Real.exp (k * R))
 
 /-- The frequencies `k ≤ p` with `k ≡ p (mod 2)` of the Ince polynomials of degree `p`. -/
+@[expose]
 def inceFrequencies (p : ℕ) : Finset ℕ :=
   (Finset.range (p + 1)).filter (fun k => k % 2 = p % 2)
 
 /-- `f` is a cosine Ince polynomial of degree `p`: `f(z) = ∑ A_k cos(kz)` over
 `k ≤ p`, `k ≡ p (mod 2)`, with real coefficients (the form of `C_p^m`, DLMF 28.31.10). -/
+@[expose]
 def IsInceCosPoly (p : ℕ) (f : ℂ → ℂ) : Prop :=
   ∃ A : ℕ → ℝ, ∀ z : ℂ, f z = ∑ k ∈ inceFrequencies p, (A k : ℂ) * Complex.cos (k * z)
 
 /-- `f` is a sine Ince polynomial of degree `p`: `f(z) = ∑ B_k sin(kz)` over `k ≤ p`,
 `k ≡ p (mod 2)`, with real coefficients (the form of `S_p^m`, DLMF 28.31.11). -/
+@[expose]
 def IsInceSinPoly (p : ℕ) (f : ℂ → ℂ) : Prop :=
   ∃ B : ℕ → ℝ, ∀ z : ℂ, f z = ∑ k ∈ inceFrequencies p, (B k : ℂ) * Complex.sin (k * z)
 
 /-- The number of zeros of `f` on the real interval `[0, π)`. -/
+@[expose]
 def zerosIco (f : ℂ → ℂ) : ℕ := {x : ℝ | x ∈ Ico 0 Real.pi ∧ f x = 0}.ncard
 
 /-- The Ince eigenvalue `a_p^m(ξ)` for real `ξ` (DLMF §28.31(ii)): the unique real `η` for
 which Ince's equation 28.31.3 has a nontrivial cosine Ince polynomial solution of degree `p`
 with exactly `m` zeros in `[0, π)`. Definition by choice; `0` if there is no unique such `η`
 (in particular for `m ≢ p (mod 2)` or `m > p`). -/
+@[expose]
 def inceA (p m : ℕ) (ξ : ℝ) : ℝ :=
   if h : ∃! η : ℝ, ∃ f : ℂ → ℂ, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧
       IsInceSolution ξ η p f ∧ zerosIco f = m then h.choose else 0
 
 /-- The Ince eigenvalue `b_p^m(ξ)` for real `ξ` (DLMF §28.31(ii)), as `inceA` with sine Ince
 polynomials (the zero at `z = 0` is counted). -/
+@[expose]
 def inceB (p m : ℕ) (ξ : ℝ) : ℝ :=
   if h : ∃! η : ℝ, ∃ f : ℂ → ℂ, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧
       IsInceSolution ξ η p f ∧ zerosIco f = m then h.choose else 0
@@ -292,7 +313,8 @@ def inceB (p m : ℕ) (ξ : ℝ) : ℝ :=
 polynomial solution of 28.31.3 with `η = a_p^m(ξ)`, normalized by
 `(1/π) ∫₀^{2π} (C_p^m)² dx = 1` (28.31.12) and `C_p^m(0, ξ) > 0`. Definition by choice; `0`
 if it does not exist uniquely. -/
-@[dlmf 28.31.E10]
+@[expose,
+  dlmf 28.31.E10]
 def inceC (p m : ℕ) (z : ℂ) (ξ : ℝ) : ℂ :=
   if h : ∃! f : ℂ → ℂ, IsInceCosPoly p f ∧ IsInceSolution ξ (inceA p m ξ) p f ∧
       (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, f x ^ 2 = 1 ∧ 0 < (f 0).re
@@ -301,7 +323,8 @@ def inceC (p m : ℕ) (z : ℂ) (ξ : ℝ) : ℂ :=
 /-- The **Ince polynomial** `S_p^m(z, ξ)` (DLMF 28.31.11) for real `ξ`: the sine Ince
 polynomial solution of 28.31.3 with `η = b_p^m(ξ)`, normalized by 28.31.12 and with
 `S_p^m'(0, ξ) > 0`. Definition by choice; `0` if it does not exist uniquely. -/
-@[dlmf 28.31.E11]
+@[expose,
+  dlmf 28.31.E11]
 def inceS (p m : ℕ) (z : ℂ) (ξ : ℝ) : ℂ :=
   if h : ∃! f : ℂ → ℂ, IsInceSinPoly p f ∧ IsInceSolution ξ (inceB p m ξ) p f ∧
       (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, f x ^ 2 = 1 ∧ 0 < (deriv f 0).re
@@ -309,13 +332,15 @@ def inceS (p m : ℕ) (z : ℂ) (ξ : ℝ) : ℂ :=
 
 /-- The **paraboloidal wave function** `hc_p^m(z, ξ) = e^{-ξ cos(2z)/4} C_p^m(z, ξ)`
 (DLMF 28.31.16). -/
-@[dlmf 28.31.E16]
+@[expose,
+  dlmf 28.31.E16]
 def paraboloidalHc (p m : ℕ) (z : ℂ) (ξ : ℝ) : ℂ :=
   Complex.exp (-(ξ * Complex.cos (2 * z)) / 4) * inceC p m z ξ
 
 /-- The **paraboloidal wave function** `hs_p^m(z, ξ) = e^{-ξ cos(2z)/4} S_p^m(z, ξ)`
 (DLMF 28.31.17). -/
-@[dlmf 28.31.E17]
+@[expose,
+  dlmf 28.31.E17]
 def paraboloidalHs (p m : ℕ) (z : ℂ) (ξ : ℝ) : ℂ :=
   Complex.exp (-(ξ * Complex.cos (2 * z)) / 4) * inceS p m z ξ
 

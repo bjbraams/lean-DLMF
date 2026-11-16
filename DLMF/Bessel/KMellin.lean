@@ -33,7 +33,7 @@ bounding the absolute integrand) and evaluates the inner Gaussian moment
 * `BesselKMellin.integral_gaussian`: the complex Gaussian moment `∫₀^∞ x^{s-1} e^{-b x²} dx`.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Set Filter
 open scoped Real Topology
@@ -98,6 +98,7 @@ theorem BesselKMellin.integral_gaussian {s : ℂ} (hs : 0 < s.re) {b : ℝ} (hb 
   push_cast; ring_nf
 
 /-- The integrand of the double integral behind 10.43.19, in the variables `(t, x)`. -/
+@[expose]
 def BesselKMellin.kernel (μ ν : ℂ) (p : ℝ × ℝ) : ℂ :=
   (p.1 : ℂ) ^ (-ν - 1) * exp (-(p.1 : ℂ)) *
     ((p.2 : ℂ) ^ (μ + ν - 1) * exp (-(((1 / (4 * p.1) : ℝ) : ℂ) * (p.2 : ℂ) ^ 2)))

@@ -44,7 +44,7 @@ after parameters tending to `∞` are written as `1/t`. Degenerate parameters (`
 `e = 0`) that the limiting statements allow are reached by a second continuity argument.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset
 open scoped Topology
@@ -53,12 +53,14 @@ open DLMF.QSeries DLMF.Bailey
 namespace DLMF.QHypergeometric
 
 /-- The terminating `₄φ₃(q⁻ⁿ,x₁,x₂,x₃;y₁,y₂,y₃;q,q)` as a finite sum. -/
+@[expose]
 def searsSum (q : ℂ) (n : ℕ) (x₁ x₂ x₃ y₁ y₂ y₃ : ℂ) : ℂ :=
   ∑ k ∈ range (n + 1), qPochhammer (q⁻¹ ^ n) q k * qPochhammer x₁ q k * qPochhammer x₂ q k *
     qPochhammer x₃ q k / (qPochhammer y₁ q k * qPochhammer y₂ q k * qPochhammer y₃ q k *
       qPochhammer q q k) * q ^ k
 
 /-- The terminating `₃φ₂(q⁻ⁿ,x₁,x₂;y₁,y₂;q,z)` as a finite sum. -/
+@[expose]
 def phiSum (q : ℂ) (n : ℕ) (x₁ x₂ y₁ y₂ z : ℂ) : ℂ :=
   ∑ k ∈ range (n + 1), qPochhammer (q⁻¹ ^ n) q k * qPochhammer x₁ q k * qPochhammer x₂ q k /
     (qPochhammer y₁ q k * qPochhammer y₂ q k * qPochhammer q q k) * z ^ k

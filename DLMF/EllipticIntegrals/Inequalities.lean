@@ -77,7 +77,7 @@ excluded, except the analytical statement that Ramanujan's approximation is from
 * NIST DLMF §19.9.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology NNReal
@@ -897,7 +897,8 @@ theorem completeEllipticE_div_completeEllipticK_bounds {k : ℝ} (hk0 : 0 < k) (
 
 /-- The perimeter `L(a, b)` of an ellipse with semiaxes `a, b` (DLMF §19.9(i)): the arc length
 `∫₀^{2π} √(a² sin²t + b² cos²t) dt` of `t ↦ (a cos t, b sin t)`. -/
-@[dlmf 19.9.i]
+@[expose,
+  dlmf 19.9.i]
 def ellipsePerimeter (a b : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..(2 * π), Real.sqrt (a ^ 2 * Real.sin t ^ 2 + b ^ 2 * Real.cos t ^ 2)
 

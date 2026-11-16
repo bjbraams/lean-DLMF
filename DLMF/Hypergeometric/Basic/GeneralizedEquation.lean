@@ -27,7 +27,7 @@ valid on the disc of convergence for all parameters (DLMF 16.8.3; Temme (5.30)).
 * `regularizedHGFun_ode`: the generalized hypergeometric equation.
 -/
 
-@[expose] public section
+public section
 
 open Complex FormalMultilinearSeries Polynomial
 open scoped Topology ENNReal Nat
@@ -37,10 +37,12 @@ noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- The Euler operator `θ f = z f'`. -/
-@[dlmf 16.8.E2]
+@[expose,
+  dlmf 16.8.E2]
 def eulerTheta (f : ℂ → ℂ) : ℂ → ℂ := fun z => z * deriv f z
 
 /-- A polynomial in the Euler operator, `P(θ) f = ∑ₖ Pₖ θᵏ f`. -/
+@[expose]
 def thetaPoly (P : ℂ[X]) (f : ℂ → ℂ) : ℂ → ℂ :=
   fun z => ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * (eulerTheta^[k] f) z
 

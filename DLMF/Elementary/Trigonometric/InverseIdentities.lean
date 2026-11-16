@@ -60,7 +60,7 @@ half-angle identity, with its positive real cut values from the lower-bank limit
 `DLMF.Elementary.Trigonometric.InverseBranches`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Polynomial
 
@@ -107,11 +107,13 @@ theorem arctan_general_values {z : ℂ} (hp : z≠I) (hm : z≠ -I) (w : ℂ) :
     · rw [Complex.tan_add_int_mul_pi,hb]
 
 /-- The half-sum of distances to the inverse sine branch points. -/
-@[dlmf 4.23.E37]
+@[expose,
+  dlmf 4.23.E37]
 def inverseTrigAlpha (z : ℂ) : ℝ := (‖z+1‖+‖z-1‖)/2
 
 /-- The half-difference of distances to the inverse sine branch points. -/
-@[dlmf 4.23.E38]
+@[expose,
+  dlmf 4.23.E38]
 def inverseTrigBeta (z : ℂ) : ℝ := (‖z+1‖-‖z-1‖)/2
 
 /-- The principal square root is the square root with positive real part. -/
@@ -1028,6 +1030,7 @@ theorem hasDerivAt_arccot_principal {z : ℂ} (hz : z∈arccotCutPlane) : HasDer
     ring
 
 /-- Minkowski addition with an independently chosen sign. -/
+@[expose]
 def inverseTrigSum (A B : Set ℂ) (σ : ℂ) : Set ℂ := {w | ∃ a∈A,∃ b∈B,w=a+σ*b}
 
 /-- Arcsine addition with root signs correlated to the chosen inverse values. -/

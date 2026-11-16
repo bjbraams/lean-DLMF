@@ -51,7 +51,7 @@ Table 22.4.3, and the inner series is the alternating cotangent expansion
 partial sums; the inner series is the cotangent expansion `tendsto_sum_Icc_one_div_sub`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology

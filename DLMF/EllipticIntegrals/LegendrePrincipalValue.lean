@@ -26,7 +26,7 @@ interval excision about `t = α² - csc² φ`, symmetric to first order.
   allowing a negative third-kind parameter.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology

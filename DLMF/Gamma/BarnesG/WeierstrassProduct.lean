@@ -32,7 +32,7 @@ file proves the integral formula for `ln G(x + 1)` and the zeta form of `ln A`.
 * `glaisherKinkelin_eq_zeta_neg_one`: `ln A = 1/12 - ζ'(-1)` (DLMF 5.17.7).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory intervalIntegral
 
@@ -72,6 +72,7 @@ theorem sub_sq_div_two_le_log_one_add {u : ℝ} (hu : 0 ≤ u) : u - u ^ 2 / 2 �
   linarith
 
 /-- The terms of the Weierstrass series for `log Γ(t+1)`. -/
+@[expose]
 def logGammaTerm (t : ℝ) (n : ℕ) : ℝ := t / (n + 1) - Real.log (1 + t / (n + 1))
 
 /-- `t/(n+1) - log(1 + t/(n+1)) ≥ 0` for `t ≥ 0`. -/
@@ -170,6 +171,7 @@ theorem integral_logGammaTerm {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
   simp
 
 /-- The logarithms of the factors in the Weierstrass product for `G(x+1)`, for real `x`. -/
+@[expose]
 def barnesLogTerm (x : ℝ) (n : ℕ) : ℝ :=
   (n + 1) * Real.log (1 + x / (n + 1)) - x + x ^ 2 / (2 * (n + 1))
 

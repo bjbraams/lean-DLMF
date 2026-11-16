@@ -17,7 +17,7 @@ The statements retain every nonnegative real angular momentum. Oscillatory asymp
 use additive errors, so zeros of sine and cosine impose no excluded subsequences.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Asymptotics
 open scoped Real Topology

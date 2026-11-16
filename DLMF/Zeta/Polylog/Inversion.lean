@@ -18,7 +18,7 @@ equation on the unit circle, analytic continuation in the vertical strip, and th
 recurrence for the polylogarithm.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Nat Real Topology
@@ -28,11 +28,13 @@ namespace DLMF.Zeta
 namespace PolylogInversion
 
 /-- The combination of opposite exponential parameters in the inversion formula. -/
+@[expose]
 def combination (s w : ℂ) : ℂ :=
   polylog s (exp (2 * π * I * w)) + exp (π * I * s) *
     polylog s (exp (-(2 * π * I * w)))
 
 /-- The Gamma-normalized coefficient in the polylogarithm inversion formula. -/
+@[expose]
 def coefficient (s : ℂ) : ℂ :=
   (2 * π) ^ s * exp (π * I * s / 2) / Gamma s
 

@@ -40,7 +40,7 @@ the expansions and `Ec(K) > 0`, and for `B`, `D` by termwise differentiation of 
 at `φ = 0` and `Es'(K) < 0`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Filter Set
 

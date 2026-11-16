@@ -15,7 +15,7 @@ pages 291–292. The approximation is assigned its exact limiting value zero at
 `x=0`, so the uniform error includes both endpoints of the closed interval.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Finset
 open scoped Real Topology
@@ -24,6 +24,7 @@ namespace DLMF.Statistical
 
 /-- The actual finite endpoint expansion, with the limiting value at zero.
 Temme (11.43)–(11.44), synopsis TEM-11-13. -/
+@[expose]
 def betaEndpointApproximation (a b : ℝ) (N : ℕ) (x : ℝ) : ℂ :=
   if x = 0 then 0 else Gamma (a + b) / Gamma a *
     ∑ n ∈ range N, Real.betaGeneratingCoeff b (Real.betaXi x) n *

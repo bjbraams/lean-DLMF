@@ -41,7 +41,7 @@ hypergeometric argument is in the disk. The complex-sector domains of 15.12.1 ar
 turning-point branches and are not included.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology
@@ -152,15 +152,18 @@ theorem large_denominator_expansion (a b : ℂ) {z : ℂ} (hz : ‖z‖ < 1) (m 
     _ = _ := by ring
 
 /-- The removable quotient in the generating function has value `1` at zero. -/
+@[expose]
 def expSubOneDiv (t : ℂ) : ℂ := if t = 0 then 1 else (exp t - 1) / t
 
 /-- Generating function for the large-denominator coefficients. -/
-@[dlmf 15.12.E4]
+@[expose,
+  dlmf 15.12.E4]
 def largeDenominatorGenerating (a b c z t : ℂ) : ℂ :=
   expSubOneDiv t ^ (b - 1) * exp (t * (1 - c)) * (1 - z + z * exp (-t)) ^ (-a)
 
 /-- Taylor coefficients of DLMF's generating function. -/
-@[dlmf 15.12.E4]
+@[expose,
+  dlmf 15.12.E4]
 def largeDenominatorCoeff (a b c z : ℂ) (n : ℕ) : ℂ :=
   iteratedDeriv n (largeDenominatorGenerating a b c z) 0 / (n.factorial : ℂ)
 
@@ -603,6 +606,7 @@ theorem LargeDenominator.isBigO_base (a b c : ℂ) {z : ℂ} (hz : ‖z‖ < 1) 
 
 /-- Coefficients of 15.12.2 (on the ray `c + λ`) re-expanded in powers of `1/λ` after
 multiplication by `λ^b Γ(c-b+λ)/Γ(c+λ)`. -/
+@[expose]
 noncomputable def LargeDenominator.mixedCoeff (a b c z : ℂ) (N : ℕ) : ℂ :=
   ∑ k ∈ Finset.range (N + 1), pochhammer a k * pochhammer b k * z ^ k / k ! *
     DLMF.Gamma.stirlingRatioG (c - b) (c + k) (N - k)

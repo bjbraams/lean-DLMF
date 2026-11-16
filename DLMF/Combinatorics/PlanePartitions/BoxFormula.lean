@@ -64,7 +64,7 @@ and transpose, and the strict shifted and descending plane partitions) are in
 * NIST DLMF §26.12.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,6 +85,7 @@ section MacMahonBox
 open Polynomial
 
 /-- The rectangular Young diagram with `r` rows of length `t`. -/
+@[expose]
 def rectangleDiagram (r t : ℕ) : YoungDiagram where
   cells := range r ×ˢ range t
   isLowerSet := by
@@ -99,6 +100,7 @@ private lemma mem_rectangleDiagram {r t i c : ℕ} : (i, c) ∈ rectangleDiagram
   simp
 
 /-- The column of heights over `(h, k)`. -/
+@[expose]
 def planeColumn (π : Finset (ℕ × ℕ × ℕ)) (s h k : ℕ) : Finset ℕ :=
   (Icc 1 s).filter fun j => (h, j, k) ∈ π
 
@@ -155,6 +157,7 @@ private lemma add_sub_le_ssyt_of_le {μ : YoungDiagram} (T : SemistandardYoungTa
     omega
 
 /-- The tableau of a plane partition. -/
+@[expose]
 def planePartitionToTableau (r s t : ℕ) (π : Finset (ℕ × ℕ × ℕ)) (hπ : IsPlanePartition π) :
     SemistandardYoungTableau (rectangleDiagram r t) where
   entry i c := if i < r ∧ c < t then #(planeColumn π s (r - i) (t - c)) + i else 0
@@ -189,6 +192,7 @@ private lemma planePartitionToTableau_apply (r s t : ℕ) (π : Finset (ℕ × �
   rfl
 
 /-- The plane partition of a tableau. -/
+@[expose]
 def tableauToPlanePartition (r s t : ℕ) (T : SemistandardYoungTableau (rectangleDiagram r t)) :
     Finset (ℕ × ℕ × ℕ) :=
   (planeBox r s t).filter fun x => x.2.1 + (r - x.1) ≤ T (r - x.1) (t - x.2.2)
@@ -659,6 +663,7 @@ private lemma prod_planeBox_div_eq_prod_Icc (r s t : ℕ) :
 /-! The array description of §26.12(i). -/
 
 /-- The array condition of §26.12(i). -/
+@[expose]
 def IsPlaneArray (n : ℕ) (a : ℕ → ℕ → ℕ) : Prop :=
   (∀ i j, a (i + 1) j ≤ a i j) ∧ (∀ i j, a i (j + 1) ≤ a i j) ∧
     (Function.support (Function.uncurry a)).Finite ∧
@@ -705,10 +710,12 @@ private lemma planeArray_bound {n : ℕ} {a : ℕ → ℕ → ℕ} (ha : IsPlane
   · simpa using key {(i, j)}
 
 /-- The array of a plane partition. -/
+@[expose]
 def planePartitionToArray (n : ℕ) (π : Finset (ℕ × ℕ × ℕ)) : ℕ → ℕ → ℕ :=
   fun i j => #(planeColumn π n (i + 1) (j + 1))
 
 /-- The plane partition of an array. -/
+@[expose]
 def arrayToPlanePartition (n : ℕ) (a : ℕ → ℕ → ℕ) : Finset (ℕ × ℕ × ℕ) :=
   (planeBox n n n).filter fun x => x.2.1 ≤ a (x.1 - 1) (x.2.2 - 1)
 
@@ -912,6 +919,7 @@ theorem planePartitionCount_three : planePartitionCount 3 = 6 := by
 
 /-- The plane partition of 75 of (26.12.2), as the set of its blocks: the array
 `6 5 5 4 3 3 / 6 4 3 3 1 / 6 4 3 1 1 / 4 2 2 1 / 3 1 1 / 1 1 1`. -/
+@[expose]
 def planePartitionExample : Finset (ℕ × ℕ × ℕ) :=
   ((planeBox 6 6 6).filter fun x =>
     x.2.2 ≤ ([[6, 5, 5, 4, 3, 3], [6, 4, 3, 3, 1], [6, 4, 3, 1, 1], [4, 2, 2, 1], [3, 1, 1],
@@ -983,6 +991,7 @@ theorem card_totallySymmetric_planePartitionsIn (r : ℕ) :
   sorry
 
 /-- The box product `∏_{h=1}^r ∏_{j=1}^s (h+j+t-1)/(h+j-1)` of (26.12.4). -/
+@[expose]
 def planeBoxProduct (r s t : ℕ) : ℚ :=
   ∏ h ∈ Icc 1 r, ∏ j ∈ Icc 1 s, ((h + j + t - 1 : ℚ) / (h + j - 1))
 
@@ -1052,6 +1061,7 @@ theorem card_cyclicallySymmetric_transposeComplement (r : ℕ) :
   sorry
 
 /-- The product `∏_{h=0}^{r-1} (3h+1)!/(r+h)!` of (26.12.16), (26.12.17), (26.12.19). -/
+@[expose]
 def asmProduct (r : ℕ) : ℚ := ∏ h ∈ range r, ((3 * h + 1).factorial : ℚ) / (r + h).factorial
 
 /-- (26.12.16): the number of cyclically symmetric self-complementary plane partitions in

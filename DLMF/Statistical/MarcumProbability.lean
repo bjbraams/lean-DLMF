@@ -16,7 +16,7 @@ pages 298–299. The noncentral chi-squared bridge reuses TauCeti's existing Poi
 mixture and CDF formula; no competing probability measure is defined here.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set ProbabilityTheory
 open scoped Real NNReal

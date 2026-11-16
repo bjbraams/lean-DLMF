@@ -24,7 +24,7 @@ functions of the second kind gives 28.22.3–28.22.4.
 * `radialMathieuMc_two_eq'`, `radialMathieuMs_two_eq'`: DLMF 28.22.3–28.22.4.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 

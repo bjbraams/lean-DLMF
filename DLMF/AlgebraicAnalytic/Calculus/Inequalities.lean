@@ -60,7 +60,7 @@ powers. The power-mean order uses strict Jensen and the negative-power convexity
 lean-codes (`ToMathlib.Analysis.Convex.NegativePower`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory Finset
 open scoped Topology

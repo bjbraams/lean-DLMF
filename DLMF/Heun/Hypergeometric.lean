@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic
+public import DLMF.Heun.Basic.Definitions
 public import DLMF.Heun.LocalSolutions
 public import DLMF.Hypergeometric.Riemann
 public import Carlson.TwoVariable.RPolynomial.Hypergeometric
@@ -55,7 +55,7 @@ statement that Type II series diverge for Fuchs–Frobenius solutions; and §31.
 doubly-infinite series).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology Real Nat
@@ -512,15 +512,11 @@ private lemma cubic_domain_eq_image {c : ℂ} (hc : ‖c‖ = Real.sqrt 3) :
 
 /-- DLMF 31.7.4: with `a = 1/2 + i√3/2`,
 `Hl(a, αβ(1/2 + i√3/6); α, β, (α+β+1)/3, (α+β+1)/3; z)
-= ₂F₁(α/3, β/3; (α+β+1)/3; 1 - (1 - (3/2 - i√3/2) z)³)` where both series converge and
-`(α + β + 1)/3 ∉ {0, -1, …}`, on the component containing `0` of the set where both series
-converge, selected by `|ph(1 - (3/2 - i√3/2) z)| < π/6`.
-
-DLMF gives no domain. Corrected 2026-10-26 (user decision): the set
-`{‖z‖ < 1, ‖1 - (1 - (3/2 - i√3/2) z)³‖ < 1}` of the original acquisition has three components
-and the identity fails off the one containing `0` (numerically the two sides differ by
-0.36–0.60 there); the phase condition selects exactly that component, which is star-shaped
-about `0`. -/
+= ₂F₁(α/3, β/3; (α+β+1)/3; 1 - (1 - (3/2 - i√3/2) z)³)`.
+Both series converge, `(α + β + 1)/3` is not a nonpositive integer, and
+`|ph(1 - (3/2 - i√3/2) z)| < π/6` selects the component containing zero.
+The full intersection of the two convergence regions has three components;
+the identity requires the component containing zero, which is star-shaped about zero. -/
 @[dlmf 31.7.E4]
 theorem heunLocal_cubic_eq_hypergeometric
     (hγ : ∀ n : ℕ, (α + β + 1) / 3 ≠ -(n : ℂ)) {z : ℂ} (hz : ‖z‖ < 1)
@@ -758,14 +754,11 @@ private lemma riemannNormalOperator_infinityFirst {a b c z : ℂ} (hc : ∀ k : 
   · exact h
 
 /-- DLMF 31.11.2 with 31.11.3_1 and 31.11.3_2: for `λ + μ = γ + δ - 1`, `P_j^5` and `P_j^6`
-belong to the P-symbol `P{0, 1, ∞; 0, 0, λ+j; 1-γ, 1-δ, μ-j; z}`, i.e. solve Riemann's equation
-with these exponents (`riemannNormalOperator`), for `|z| > 1` off the branch cuts.
-
-Correction (2026-10-26): the hypotheses `h5`, `h6` that the third Gauss parameters
-`1 + λ - μ + 2j` and `1 - λ + μ - 2j` of `P_j^5`, `P_j^6` are not in `{0, -1, -2, …}` were
-added. Without them Mathlib's `₂F₁` takes its junk value there and the statement fails:
-`not_heunHypergeometricP5_P6_riemann_of_degenerate` (`γ = 1, δ = -1, λ = -1, μ = 0, j = 0, z = 2`,
-where `P_0^5(z) = z`). -/
+belong to `P{0, 1, ∞; 0, 0, λ+j; 1-γ, 1-δ, μ-j; z}` and solve the corresponding
+Riemann equation for `|z| > 1` off the branch cuts.
+The nonpole conditions on `1 + λ - μ + 2j` and `1 - λ + μ - 2j` are essential:
+otherwise the totalized Gauss series can violate the equation, as in
+`not_heunHypergeometricP5_P6_riemann_of_degenerate`. -/
 @[dlmf 31.11.E2, dlmf 31.11.E3_1, dlmf 31.11.E3_2]
 theorem heunHypergeometricP5_P6_riemann {lam μ : ℂ} (h : lam + μ = γ + δ - 1) (j : ℕ)
     (h5 : ∀ k : ℕ, 1 + lam - μ + 2 * j ≠ -(k : ℂ))

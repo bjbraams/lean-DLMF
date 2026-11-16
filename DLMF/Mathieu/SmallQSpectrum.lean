@@ -35,7 +35,7 @@ consecutive squares (from their explicit values at `q = 0`), this identifies the
   estimates from trial vectors for each of the recurrences 28.4.5–28.4.8.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real

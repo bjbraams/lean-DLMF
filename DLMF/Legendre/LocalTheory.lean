@@ -31,16 +31,18 @@ exponents `-ν` and `ν + 1`, and the linear independence of standard pairs of s
   `Re μ ≥ 0` (DLMF §14.2(iii), §14.21(ii)).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre
 
 /-- Normalized first-derivative coefficient of the associated Legendre equation. -/
+@[expose]
 def legendreEquationP (z : ℂ) : ℂ :=
   -2*z/(1-z^2)
 
 /-- Normalized zeroth-derivative coefficient. -/
+@[expose]
 def legendreEquationQ (ν μ z : ℂ) : ℂ :=
   (ν*(ν+1)-μ^2/(1-z^2))/(1-z^2)
 

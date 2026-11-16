@@ -40,7 +40,7 @@ integrals and the Laplace-type integral for `Ai`, together with the Scorer integ
 The oscillatory integrals are improper integrals, stated as limits of integrals over `[0, R]`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 open scoped Real Topology
 open DLMF.Core
@@ -241,6 +241,7 @@ theorem IntegralRepresentation.integrableOn_ray (z : ℂ) {θ : ℝ} (hθ : exp 
 
 
 /-- The Airy integrand `exp(t³/3 - x t)` for real `x`. -/
+@[expose]
 noncomputable def IntegralRepresentation.kernel (x : ℝ) (t : ℂ) : ℂ := exp (t ^ 3 / 3 - (x : ℂ) * t)
 
 /-- The Airy integrand has an entire primitive. -/
@@ -281,6 +282,7 @@ theorem IntegralRepresentation.integral_ray (x θ : ℝ) (k : ℤ) (h : θ = (2 
   IntegralRepresentation.integrableOn_ray (x : ℂ) (IntegralRepresentation.exp_three_mul θ k h)
 
 /-- The ray integral `w(x) = ∫₀^∞ e^{-iπ/3} exp(-t³/3 - x t e^{-iπ/3}) dt`. -/
+@[expose]
 noncomputable def IntegralRepresentation.w (x : ℝ) : ℂ :=
     rayIntegral (IntegralRepresentation.kernel x) (-π / 3) 0
 
@@ -358,6 +360,7 @@ theorem IntegralRepresentation.pi_airyBi (x : ℝ) : (π : ℂ) * airyBi x -
 
 
 /-- The oscillatory integrand `exp(i(t³/3 + x t))`. -/
+@[expose]
 noncomputable def IntegralRepresentation.oscillatory (x : ℝ) (t : ℂ) : ℂ :=
     exp (I * (t ^ 3 / 3 + (x : ℂ) * t))
 
@@ -946,6 +949,7 @@ theorem IntegralRepresentation.cubic_real {x : ℝ} (hx : 0 < x) :
 
 
 /-- The open sector `|arg z| < α` (origin excluded), `0 < α ≤ π`. -/
+@[expose]
 noncomputable def IntegralRepresentation.sector (α : ℝ) : Set ℂ :=
     slitPlane ∩ (fun z : ℂ => |arg z|) ⁻¹' Iio α
 

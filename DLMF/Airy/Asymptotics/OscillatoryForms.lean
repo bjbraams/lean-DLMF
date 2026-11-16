@@ -32,7 +32,7 @@ of `Ai`, `Bi` and their derivatives on the negative axis, in `|arg z| ≤ 2π/3 
   expansions of `Ai(-z)`, `Ai'(-z)`, `Bi(-z)`, `Bi'(-z)` (DLMF 9.7.9–9.7.12).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -274,10 +274,12 @@ theorem RotatedExpansions.rotation_expansion {F : ℂ → ℂ} {c : ℕ → ℂ}
     simp only [smul_eq_mul]
 
 /-- The even part `(F(z e^{iπ/3}) + F(z e^{-iπ/3}))/2`. -/
+@[expose]
 def RotatedExpansions.even (F : ℂ → ℂ) (z : ℂ) : ℂ :=
   (F (z * exp ((π / 3 : ℝ) * I)) + F (z * exp ((-(π / 3) : ℝ) * I))) / 2
 
 /-- The odd part `(F(z e^{iπ/3}) - F(z e^{-iπ/3}))/(2i)`. -/
+@[expose]
 def RotatedExpansions.odd (F : ℂ → ℂ) (z : ℂ) : ℂ :=
   (F (z * exp ((π / 3 : ℝ) * I)) - F (z * exp ((-(π / 3) : ℝ) * I))) / (2 * I)
 

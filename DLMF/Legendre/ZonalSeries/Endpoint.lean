@@ -18,7 +18,7 @@ the order-zero endpoint in Dougall's expansion, DLMF 14.18.9.
 
 open Complex Filter Set
 open scoped Real Topology
-@[expose] public section
+public section
 
 namespace DLMF.Legendre.ZonalSeries
 

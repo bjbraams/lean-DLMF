@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Core.Basic
 
 /-!
@@ -74,7 +74,7 @@ need the Ferrers functions are in `DLMF.Spheroidal.Basic.Ferrers`.
 * Series in the definitions are `tsum`s (totalized); their convergence is stated separately.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real Classical
@@ -168,14 +168,16 @@ structure IsSpheroidalFactor (m : ℕ) (γ2 lam : ℝ) (g : ℂ → ℂ) : Prop 
 
 /-- **The spectrum** of the spheroidal equation of order `m` (DLMF §30.3(i)): the real `λ` for
 which 30.2.1 with `μ = m` has a nonzero solution `(1-x²)^{m/2} g(x)` with `g` entire. -/
-@[dlmf 30.3.i]
+@[expose,
+  dlmf 30.3.i]
 def spheroidalSpectrum (m : ℕ) (γ2 : ℝ) : Set ℝ :=
   {lam | ∃ g : ℂ → ℂ, IsSpheroidalFactor m γ2 lam g ∧ g ≠ 0}
 
 /-- **The eigenvalue** `λ^m_n(γ²)` (DLMF §30.3(i), 30.3.1), for real `γ²` and `n ≥ m`: the element
 of `spheroidalSpectrum m γ2` with exactly `n - m` smaller elements (junk `0` if there is none;
 `exists_spheroidalEigenvalue` proves existence for `m ≤ n`). -/
-@[dlmf 30.3.i]
+@[expose,
+  dlmf 30.3.i]
 def spheroidalEigenvalue (n m : ℕ) (γ2 : ℝ) : ℝ :=
   if h : ∃ lam ∈ spheroidalSpectrum m γ2,
       (spheroidalSpectrum m γ2 ∩ Iio lam).encard = ((n - m : ℕ) : ℕ∞) then h.choose else 0
@@ -203,26 +205,30 @@ structure IsSpheroidalPsFactor (n m : ℕ) (γ2 : ℝ) (g : ℂ → ℂ) : Prop 
 
 /-- The entire factor `g` of `𝖯s^m_n(x, γ²) = (1-x²)^{m/2} g(x)` (DLMF §30.3(i), §30.4(i)),
 defined by choice (junk `0` if it did not exist). -/
+@[expose]
 def spheroidalPsFactor (n m : ℕ) (γ2 : ℝ) : ℂ → ℂ :=
   if h : ∃ g, IsSpheroidalPsFactor n m γ2 g then h.choose else 0
 
 /-- **The spheroidal wave function of the first kind** `𝖯s^m_n(x, γ²)` (DLMF §30.4(i)):
 `(1-x²)^{m/2} g(x)` with `g = spheroidalPsFactor n m γ2`; meaningful for `-1 ≤ x ≤ 1`. Prolate
 angular function for `γ² > 0`, oblate for `γ² < 0`. -/
-@[dlmf 30.4.i]
+@[expose,
+  dlmf 30.4.i]
 def spheroidalPs (n m : ℕ) (x γ2 : ℝ) : ℝ :=
   (1 - x ^ 2) ^ ((m : ℝ) / 2) * (spheroidalPsFactor n m γ2 x).re
 
 /-- **The spheroidal wave function of the first kind of complex argument** `𝑃s^m_n(z, γ²)`
 (DLMF 30.6.1): `(-1)^m (z-1)^{m/2} (z+1)^{m/2} g(z)` with principal powers and
 `g = spheroidalPsFactor n m γ2`; real on `(1, ∞)` and analytic on `ℂ ∖ (-∞, 1]`. -/
-@[dlmf 30.6.E1]
+@[expose,
+  dlmf 30.6.E1]
 def spheroidalPsC (n m : ℕ) (z : ℂ) (γ2 : ℝ) : ℂ :=
   (-1) ^ m * (z - 1) ^ ((m : ℂ) / 2) * (z + 1) ^ ((m : ℂ) / 2) * spheroidalPsFactor n m γ2 z
 
 /-- **Expansion coefficients** `c_n` of a function `f` in the functions `𝖯s^m_n(x, γ²)`
 (DLMF 30.4.8): `c_n = (n + 1/2) (n-m)!/(n+m)! ∫_{-1}^1 f(t) 𝖯s^m_n(t, γ²) dt`. -/
-@[dlmf 30.4.E8]
+@[expose,
+  dlmf 30.4.E8]
 def spheroidalExpansionCoeff (m : ℕ) (γ2 : ℝ) (f : ℝ → ℝ) (n : ℕ) : ℝ :=
   ((n : ℝ) + 1 / 2) * (((n - m).factorial : ℝ) / (n + m).factorial) *
     ∫ t in (-1 : ℝ)..1, f t * spheroidalPs n m t γ2
@@ -230,50 +236,59 @@ def spheroidalExpansionCoeff (m : ℕ) (γ2 : ℝ) (f : ℝ → ℝ) (n : ℕ) :
 /-! ### Coefficients of the continued fractions and recurrences (§§30.3, 30.8) -/
 
 /-- `α_k = -(k+1)(k+2)` (DLMF 30.3.6), the coefficients of the power-series recurrence 30.4.5. -/
-@[dlmf 30.3.E6]
+@[expose,
+  dlmf 30.3.E6]
 def spheroidalPowerAlpha (_m : ℕ) (_γ2 : ℝ) (k : ℕ) : ℝ := -((k : ℝ) + 1) * ((k : ℝ) + 2)
 
 /-- `β_k = (m+k)(m+k+1) - γ²` (DLMF 30.3.6). -/
-@[dlmf 30.3.E6]
+@[expose,
+  dlmf 30.3.E6]
 def spheroidalPowerBeta (m : ℕ) (γ2 : ℝ) (k : ℕ) : ℝ := ((m : ℝ) + k) * ((m : ℝ) + k + 1) - γ2
 
 /-- `γ_k = γ²` (DLMF 30.3.6). -/
-@[dlmf 30.3.E6]
+@[expose,
+  dlmf 30.3.E6]
 def spheroidalPowerGamma (_m : ℕ) (γ2 : ℝ) (_k : ℕ) : ℝ := γ2
 
 /-- `α_k = γ² (k+2m+1)(k+2m+2)/((2k+2m+3)(2k+2m+5))` (DLMF 30.3.7). -/
-@[dlmf 30.3.E7]
+@[expose,
+  dlmf 30.3.E7]
 def spheroidalLegendreAlpha (m : ℕ) (γ2 : ℝ) (k : ℕ) : ℝ :=
   γ2 * (((k : ℝ) + 2 * m + 1) * ((k : ℝ) + 2 * m + 2)) /
     ((2 * (k : ℝ) + 2 * m + 3) * (2 * (k : ℝ) + 2 * m + 5))
 
 /-- `β_k = (k+m)(k+m+1) - 2γ² ((k+m)(k+m+1) - 1 + m²)/((2k+2m-1)(2k+2m+3))` (DLMF 30.3.7). -/
-@[dlmf 30.3.E7]
+@[expose,
+  dlmf 30.3.E7]
 def spheroidalLegendreBeta (m : ℕ) (γ2 : ℝ) (k : ℕ) : ℝ :=
   ((k : ℝ) + m) * ((k : ℝ) + m + 1) - 2 * γ2 * (((k : ℝ) + m) * ((k : ℝ) + m + 1) - 1 + m ^ 2) /
     ((2 * (k : ℝ) + 2 * m - 1) * (2 * (k : ℝ) + 2 * m + 3))
 
 /-- `γ_k = γ² (k-1)k/((2k+2m-3)(2k+2m-1))` (DLMF 30.3.7). -/
-@[dlmf 30.3.E7]
+@[expose,
+  dlmf 30.3.E7]
 def spheroidalLegendreGamma (m : ℕ) (γ2 : ℝ) (k : ℕ) : ℝ :=
   γ2 * (((k : ℝ) - 1) * k) / ((2 * (k : ℝ) + 2 * m - 3) * (2 * (k : ℝ) + 2 * m - 1))
 
 /-- `A_k = -γ² (n-m+2k-1)(n-m+2k)/((2n+4k-3)(2n+4k-1))` (DLMF 30.8.3), `k ∈ ℤ`. -/
-@[dlmf 30.8.E3]
+@[expose,
+  dlmf 30.8.E3]
 def spheroidalRecurrenceA (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
   -γ2 * (((n : ℝ) - m + 2 * k - 1) * ((n : ℝ) - m + 2 * k)) /
     ((2 * (n : ℝ) + 4 * k - 3) * (2 * (n : ℝ) + 4 * k - 1))
 
 /-- `B_k = (n+2k)(n+2k+1) - 2γ² ((n+2k)(n+2k+1) - 1 + m²)/((2n+4k-1)(2n+4k+3))`
 (DLMF 30.8.3), `k ∈ ℤ`. -/
-@[dlmf 30.8.E3]
+@[expose,
+  dlmf 30.8.E3]
 def spheroidalRecurrenceB (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
   ((n : ℝ) + 2 * k) * ((n : ℝ) + 2 * k + 1) -
     2 * γ2 * (((n : ℝ) + 2 * k) * ((n : ℝ) + 2 * k + 1) - 1 + m ^ 2) /
       ((2 * (n : ℝ) + 4 * k - 1) * (2 * (n : ℝ) + 4 * k + 3))
 
 /-- `C_k = -γ² (n+m+2k+1)(n+m+2k+2)/((2n+4k+3)(2n+4k+5))` (DLMF 30.8.3), `k ∈ ℤ`. -/
-@[dlmf 30.8.E3]
+@[expose,
+  dlmf 30.8.E3]
 def spheroidalRecurrenceC (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
   -γ2 * (((n : ℝ) + m + 2 * k + 1) * ((n : ℝ) + m + 2 * k + 2)) /
     ((2 * (n : ℝ) + 4 * k + 3) * (2 * (n : ℝ) + 4 * k + 5))
@@ -281,7 +296,8 @@ def spheroidalRecurrenceC (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
 /-- The forward solution of the recurrence 30.8.4 used in DLMF §30.8(ii): with
 `N = ⌊(n+m)/2⌋`, `spheroidalFwd n m γ2 j = f_{j-N-1}` where `f_{-N-1} = 0`, `f_{-N} = 1` and
 `A_k f_{k-1} + (B_k - λ^m_n(γ²)) f_k + C_k f_{k+1} = 0`. -/
-@[dlmf 30.8.ii]
+@[expose,
+  dlmf 30.8.ii]
 def spheroidalFwd (n m : ℕ) (γ2 : ℝ) : ℕ → ℝ
   | 0 => 0
   | 1 => 1
@@ -294,7 +310,8 @@ def spheroidalFwd (n m : ℕ) (γ2 : ℝ) : ℕ → ℝ
 
 /-- The constant `C'` of DLMF 30.8.11: `γ²/(4m²-1)` for `n - m` even and
 `-γ²/((2m-1)(2m-3))` for `n - m` odd. -/
-@[dlmf 30.8.E11]
+@[expose,
+  dlmf 30.8.E11]
 def spheroidalCPrime (n m : ℕ) (γ2 : ℝ) : ℝ :=
   if Even (n - m) then γ2 / (4 * (m : ℝ) ^ 2 - 1) else -γ2 / ((2 * (m : ℝ) - 1) * (2 * m - 3))
 
@@ -302,12 +319,14 @@ def spheroidalCPrime (n m : ℕ) (γ2 : ℝ) : ℝ :=
 
 /-- The coefficient `ℓ_{2k}` of `γ^{2k}` in the expansion 30.3.8 of `λ^m_n(γ²)`: the `k`-th
 Taylor coefficient at `0` of `γ² ↦ λ^m_n(γ²)`. -/
-@[dlmf 30.3.E8]
+@[expose,
+  dlmf 30.3.E8]
 def spheroidalEigenvalueCoeff (n m k : ℕ) : ℝ :=
   iteratedDeriv k (fun t => spheroidalEigenvalue n m t) 0 / k.factorial
 
 /-- The auxiliary quantity `A` of DLMF 30.3.12 (entering `ℓ_8`, 30.3.11). -/
-@[dlmf 30.3.E12]
+@[expose,
+  dlmf 30.3.E12]
 def spheroidalEigenvalueAuxA (n m : ℕ) : ℝ :=
   let a : ℝ := n
   let b : ℝ := m
@@ -317,7 +336,8 @@ def spheroidalEigenvalueAuxA (n m : ℕ) : ℝ :=
       ((2 * a - 1) ^ 2 * (2 * a + 1) * (2 * a + 3) ^ 7 * (2 * a + 5) * (2 * a + 7) ^ 2)
 
 /-- The auxiliary quantity `B` of DLMF 30.3.12. -/
-@[dlmf 30.3.E12]
+@[expose,
+  dlmf 30.3.E12]
 def spheroidalEigenvalueAuxB (n m : ℕ) : ℝ :=
   let a : ℝ := n
   let b : ℝ := m
@@ -329,7 +349,8 @@ def spheroidalEigenvalueAuxB (n m : ℕ) : ℝ :=
       ((2 * a + 1) * (2 * a + 3) ^ 4 * (2 * a + 5) ^ 3 * (2 * a + 7) ^ 2 * (2 * a + 9))
 
 /-- The auxiliary quantity `C` of DLMF 30.3.12. -/
-@[dlmf 30.3.E12]
+@[expose,
+  dlmf 30.3.E12]
 def spheroidalEigenvalueAuxC (n m : ℕ) : ℝ :=
   let a : ℝ := n
   let b : ℝ := m
@@ -339,7 +360,8 @@ def spheroidalEigenvalueAuxC (n m : ℕ) : ℝ :=
       ((2 * a - 3) ^ 2 * (2 * a - 1) ^ 7 * (2 * a + 1) ^ 2)
 
 /-- The auxiliary quantity `D` of DLMF 30.3.12. -/
-@[dlmf 30.3.E12]
+@[expose,
+  dlmf 30.3.E12]
 def spheroidalEigenvalueAuxD (n m : ℕ) : ℝ :=
   let a : ℝ := n
   let b : ℝ := m
@@ -349,7 +371,8 @@ def spheroidalEigenvalueAuxD (n m : ℕ) : ℝ :=
 
 /-- The coefficients `β_0, …, β_5` of the prolate expansion 30.9.1 (DLMF 30.9.2, 30.9.3), with
 `q = 2(n-m)+1`; `0` for `j ≥ 6` (not given by DLMF). -/
-@[dlmf 30.9.E2]
+@[expose,
+  dlmf 30.9.E2]
 def spheroidalProlateBeta (n m : ℕ) (j : ℕ) : ℝ :=
   let q : ℝ := 2 * ((n : ℝ) - m) + 1
   let m2 : ℝ := (m : ℝ) ^ 2
@@ -368,12 +391,14 @@ def spheroidalProlateBeta (n m : ℕ) (j : ℕ) : ℝ :=
 
 /-- The parameter `q` of the oblate expansion 30.9.4: `n + 1` for `n - m` even, `n` for `n - m`
 odd. -/
-@[dlmf 30.9.ii]
+@[expose,
+  dlmf 30.9.ii]
 def spheroidalOblateQ (n m : ℕ) : ℝ := if Even (n - m) then (n : ℝ) + 1 else n
 
 /-- The coefficients `c_0, …, c_5` of the oblate expansion 30.9.4 (DLMF 30.9.5, 30.9.6); `0` for
 `j ≥ 6` (not given by DLMF). -/
-@[dlmf 30.9.E5]
+@[expose,
+  dlmf 30.9.E5]
 def spheroidalOblateC (n m : ℕ) (j : ℕ) : ℝ :=
   let q : ℝ := spheroidalOblateQ n m
   let m2 : ℝ := (m : ℝ) ^ 2
@@ -395,7 +420,8 @@ def spheroidalOblateC (n m : ℕ) (j : ℕ) : ℝ :=
 /-- The cylinder functions `𝒞^{(1)}_ν = J_ν`, `𝒞^{(2)}_ν = Y_ν`,
 `𝒞^{(3)}_ν = H^{(1)}_ν = J_ν + iY_ν`, `𝒞^{(4)}_ν = H^{(2)}_ν = J_ν - iY_ν` of DLMF 30.11.2
 (junk `0` for `j ∉ {1, 2, 3, 4}`). -/
-@[dlmf 30.11.E2]
+@[expose,
+  dlmf 30.11.E2]
 def spheroidalCylinder (j : ℕ) (ν z : ℂ) : ℂ :=
   match j with
   | 1 => besselJ ν z
@@ -410,7 +436,8 @@ principal square root; these are the spherical Bessel functions `j_k`, `y_k`, `h
 `DLMF.Bessel.sphericalJ`), since DLMF allows every `z ≠ 0` in 30.11.3 for `j = 1`; it agrees with
 the principal-branch formula off `(-∞, 0]` (`spheroidalPsi_one_eq`), where the formula would change
 sign. -/
-@[dlmf 30.11.E1]
+@[expose,
+  dlmf 30.11.E1]
 def spheroidalPsi (j k : ℕ) (z : ℂ) : ℂ :=
   if j = 1 then DLMF.Bessel.sphericalJ k z
   else ((π : ℂ) / (2 * z)) ^ (1 / 2 : ℂ) * spheroidalCylinder j ((k : ℂ) + 1 / 2) z

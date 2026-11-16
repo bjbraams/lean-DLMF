@@ -23,7 +23,7 @@ estimate behind DLMF 11.11.14.
 * `ScaledAnger.integral_estimate`: the main estimate behind DLMF 11.11.14.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -183,6 +183,7 @@ theorem ScaledAnger.re_one_sub_q {a : ℝ} (ha : |a| < π / 2) (r : ℝ) :
   exact div_nonneg (mul_nonneg (sq_nonneg r) (by nlinarith [sq_nonneg r])) (normSq_nonneg _)
 
 /-- The phase `Ψ(w) = λ w - log (w + (1+w²)^{1/2})` of the scaled `𝐀_{-ν}(λν)` integrand. -/
+@[expose]
 noncomputable def ScaledAnger.phase (lam : ℝ) (w : ℂ) : ℂ :=
   (lam : ℂ) * w - log (w + (1 + w ^ 2) ^ (1 / 2 : ℂ))
 

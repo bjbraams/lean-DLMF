@@ -18,7 +18,7 @@ this larger radius is not attributed to an arbitrary local solution. Convergence
 at the corresponding boundary retains the real-part hypothesis on its exponent.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology

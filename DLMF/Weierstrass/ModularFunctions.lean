@@ -59,7 +59,7 @@ Terminology in §23.18: DLMF calls `J` "a modular form of level zero for `SL(2, 
 §23.15(i); it is a modular function (`isModularFunction_kleinJ`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Asymptotics Matrix
 open UpperHalfPlane hiding I
@@ -316,9 +316,11 @@ private lemma mem_lattice_iff_div_exp_pi_I_div_three {H : HalfPeriods}
     rw [this]; push_cast; linear_combination (2 * n * H.ω₁) * hρ2
 
 /-- The point `i` of `ℍ`. -/
+@[expose]
 def upperHalfPlaneI : ℍ := ⟨I, by simp⟩
 
 /-- The point `e^{πi/3}` of `ℍ`. -/
+@[expose]
 noncomputable def upperHalfPlaneRho : ℍ := ⟨cexp (π * I / 3), by
   rw [HalfPeriods.exp_pi_I_div_three_eq]; simp⟩
 
@@ -516,6 +518,7 @@ theorem modularLambda_hasProd (τ : ℍ) :
 /-! ### §23.18 Modular transformations -/
 
 /-- The anharmonic map attached to a matrix mod 2. -/
+@[expose]
 noncomputable def anharmonicMap (a b c d : ZMod 2) (l : ℂ) : ℂ :=
   if b = 0 ∧ c = 0 then l
   else if a = 0 ∧ d = 0 then 1 - l
@@ -549,6 +552,7 @@ private lemma anharmonicMap_mul (a b c d a' b' c' d' : ZMod 2) (h : a * d - b * 
     (rw [show 1 - 1 / (1 - l) = -l / (1 - l) by field_simp; ring]; field_simp)
 
 /-- The anharmonic map of `A ∈ SL(2, ℤ)`, through its reduction mod 2. -/
+@[expose]
 noncomputable def anharmonicMapSL (A : SL(2, ℤ)) (l : ℂ) : ℂ :=
   anharmonicMap (A 0 0) (A 0 1) (A 1 0) (A 1 1) l
 

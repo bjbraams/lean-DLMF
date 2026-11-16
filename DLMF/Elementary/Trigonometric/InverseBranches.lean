@@ -45,7 +45,7 @@ antiperiodicity give the inverse families; integer parity combines the two sine 
 discarding any branch or endpoint.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Polynomial
 
@@ -56,27 +56,35 @@ namespace DLMF.Elementary
 /-! ## Principal and general inverse functions, including cut banks -/
 
 /-- The sign of the upper bank, or of the right bank for vertical cuts. -/
+@[expose]
 def trigBankSign (upper : Bool) : ℂ := if upper then 1 else -1
 
 /-- General arcsine values, retaining every inverse image. -/
+@[expose]
 def arcsinGeneral (z : ℂ) : Set ℂ := {w | Complex.sin w=z}
 
 /-- General arccosine values, retaining every inverse image. -/
+@[expose]
 def arccosGeneral (z : ℂ) : Set ℂ := {w | Complex.cos w=z}
 
 /-- General arctangent values; totalized tangent poles are excluded. -/
+@[expose]
 def arctanGeneral (z : ℂ) : Set ℂ := {w | Complex.cos w≠0 ∧ Complex.tan w=z}
 
 /-- General inverse cosecant values, excluding poles of cosecant. -/
+@[expose]
 def arccscGeneral (z : ℂ) : Set ℂ := {w | Complex.sin w≠0 ∧ csc w=z}
 
 /-- General inverse secant values, excluding poles of secant. -/
+@[expose]
 def arcsecGeneral (z : ℂ) : Set ℂ := {w | Complex.cos w≠0 ∧ sec w=z}
 
 /-- General inverse cotangent values, excluding poles of cotangent. -/
+@[expose]
 def arccotGeneral (z : ℂ) : Set ℂ := {w | Complex.sin w≠0 ∧ Complex.cot w=z}
 
 /-- A path together with a continuously continued square root starting at +1. -/
+@[expose]
 def ArcsinLift (γ r : ℝ→ℂ) (z : ℂ) : Prop :=
   ContDiffOn ℝ 1 γ (Icc 0 1) ∧ γ 0=0 ∧ γ 1=z ∧ ContinuousOn r (Icc 0 1) ∧ r 0=1 ∧
     ∀ t∈Icc 0 1,r t≠0 ∧ (r t)^2=1-(γ t)^2
@@ -184,19 +192,23 @@ theorem arccot_general_reciprocal {z : ℂ} (hz : z≠0) : arccotGeneral z=arcta
     exact inv_ne_zero hz this
 
 /-- Arcsine on either bank of the positive real cut. -/
-@[dlmf 4.23.E20]
+@[expose,
+  dlmf 4.23.E20]
 def arcsinRightBank (upper : Bool) (x : ℝ) : ℂ :=
   π/2+trigBankSign upper*I*(Real.log (Real.sqrt (x^2-1)+x):ℂ)
 
 /-- Arcsine on either bank of the negative real cut. -/
-@[dlmf 4.23.E21]
+@[expose,
+  dlmf 4.23.E21]
 def arcsinLeftBank (upper : Bool) (x : ℝ) : ℂ :=
   -π/2+trigBankSign upper*I*(Real.log (Real.sqrt (x^2-1)-x):ℂ)
 
 /-- The principal square root formula valid on the lower half-plane, extended continuously. -/
+@[expose]
 def sqrtLowerBank (w : ℂ) : ℂ := (Real.sqrt ((‖w‖ + w.re)/2) : ℂ) - I * Real.sqrt ((‖w‖ - w.re)/2)
 
 /-- The principal square root formula valid on the closed upper half-plane. -/
+@[expose]
 def sqrtUpperBank (w : ℂ) : ℂ := (Real.sqrt ((‖w‖ + w.re)/2) : ℂ) + I * Real.sqrt ((‖w‖ - w.re)/2)
 
 /-- On the lower half-plane the principal root is `sqrtLowerBank`. -/
@@ -399,7 +411,8 @@ theorem arctan_principal_log {z : ℂ} (hz : z∈arctanCutPlane) :
   ring
 
 /-- Arctangent bank values on the two exterior imaginary cuts. -/
-@[dlmf 4.23.E27]
+@[expose,
+  dlmf 4.23.E27]
 def arctanCutBank (right : Bool) (y : ℝ) : ℂ :=
   trigBankSign right*π/2+I/2*(Real.log ((y+1)/(y-1)):ℂ)
 

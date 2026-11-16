@@ -17,7 +17,7 @@ The polynomial continuation `laguerreExtended` retains exceptional negative inte
 parameters, where a totalized ordinary hypergeometric quotient need not agree.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex DLMF.Hypergeometric DLMF.OrthogonalPolynomials
 

@@ -24,7 +24,7 @@ The basic properties of `P_ν(z) = F(-ν, ν+1; 1; (1-z)/2)` (the value at `1`, 
   `μ = 0`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set DLMF.Hypergeometric
 open scoped Topology

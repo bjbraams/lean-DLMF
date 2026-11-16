@@ -17,7 +17,7 @@ Kristensson, *Second Order Differential Equations*, Chapter 8, §8.6,
 pp. 159–161.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex EuclideanSpace Set
 open scoped Real

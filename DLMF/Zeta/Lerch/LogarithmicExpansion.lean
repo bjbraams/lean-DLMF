@@ -16,7 +16,7 @@ supply the finite correction, preserving the principal powers of each shifted pa
 This proves DLMF 25.14.3_1.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology Nat

@@ -18,7 +18,7 @@ public import DLMF.RiemannTheta.Basic.Convergence
   alternative notation of DLMF §21.1.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Matrix Finset Filter Topology
 open scoped Real

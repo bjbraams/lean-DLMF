@@ -23,7 +23,7 @@ characteristics and the genus-one reduction of DLMF §21.2 are in
   DLMF 21.4.2–21.4.3.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Matrix Finset Filter Topology
 open scoped Real

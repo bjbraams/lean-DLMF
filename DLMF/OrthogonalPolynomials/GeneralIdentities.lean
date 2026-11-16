@@ -38,7 +38,7 @@ uses Tau Ceti's polynomial completeness and weighted Hilbert-basis construction,
 hypergeometric definitions do not implement continuation in singular parameters.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 open scoped Real Nat Topology

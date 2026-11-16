@@ -29,7 +29,7 @@ for `Re c > 0`.
 * `selbergIntegral_eq_of_re_pos`: Selberg's integral for `Re a, Re b, Re c > 0`.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Set Filter
 

@@ -14,7 +14,7 @@ Statements from Andrews, Askey and Roy, *Special Functions*, §1.12, pp. 45–46
 (synopsis AAR-1.11–1.12), for odd prime `p`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Topology

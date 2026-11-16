@@ -11,8 +11,8 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Echelon.Zsqrtd
 public import Mathlib.Tactic.Inclusion.Extension.Core.Core
 public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
@@ -60,13 +60,14 @@ The tagged statement of DLMF 18.18.28 is `mehler_formula` in
 `DLMF.OrthogonalPolynomials.Series.JacobiParameterSeries`.
 -/
 
-@[expose] public section
+public section
 open Complex Polynomial Filter
 open scoped Nat Topology
 noncomputable section
 namespace DLMF.OrthogonalPolynomials.Mehler
 
 /-- The closed form of Mehler's bilinear kernel. -/
+@[expose]
 def kernel (x y z : ℂ) : ℂ :=
   (1 - z ^ 2) ^ (-1 / 2 : ℂ) * exp ((2 * x * y * z - (x ^ 2 + y ^ 2) * z ^ 2) / (1 - z ^ 2))
 
@@ -104,6 +105,7 @@ theorem hasDerivAt_kernel (x y : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
   ring
 
 /-- The recurrence for Taylor coefficients of the Mehler equation. -/
+@[expose]
 def Rec (x y : ℂ) (c : ℕ → ℂ) (n : ℕ) : Prop :=
   (n + 1 : ℂ) * c (n + 1) = 2 * x * y * c n +
     (if 1 ≤ n then (2 * n - 1 - 2 * (x ^ 2 + y ^ 2)) * c (n - 1) else 0) +
@@ -199,6 +201,7 @@ theorem exists_coefficients (x y : ℂ) :
       linear_combination hh
 
 /-- The products of Hermite polynomials, with their exponential generating normalization. -/
+@[expose]
 def coeff (x y : ℂ) (n : ℕ) : ℂ :=
   (aeval x (hermitePolynomialH n) : ℂ) * aeval y (hermitePolynomialH n) /
       (2 ^ n * (n.factorial : ℂ))

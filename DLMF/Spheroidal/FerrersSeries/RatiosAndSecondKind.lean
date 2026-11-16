@@ -10,6 +10,12 @@ public import DLMF.Spheroidal.FerrersSeries.RecurrencesAndConvergence
 /-!
 # Ratio asymptotics of spheroidal coefficients and the expansion of `𝖰s` (DLMF §30.8)
 
+For natural indices `m ≤ n` and real parameter `γ²`, successive coefficient ratios
+have inverse-power error bounds as their index tends to infinity. The fourth-order
+bound assumes `γ² ≠ 0`; the leading ratio estimate includes zero by totalized division.
+On `-1 < x < 1`, the second-kind function has a two-part Ferrers expansion under
+the stated nonvanishing condition on its normalization coefficient.
+
 ## Main results
 
 * `spheroidalCoeff_ratio_isBigO`, `spheroidalCoeff_ratio_isBigO_four`: the ratio asymptotics
@@ -18,7 +24,7 @@ public import DLMF.Spheroidal.FerrersSeries.RecurrencesAndConvergence
   functions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics DLMF.Legendre MeasureTheory
 
@@ -459,11 +465,11 @@ private lemma abs_spheroidalRecurrenceA_ge {n m : ℕ} (γ2 : ℝ) {k : ℤ}
   rw [div_le_div_iff₀ (by norm_num) hQ]
   nlinarith
 
-/-- **Ratio asymptotics** (DLMF 30.8.8):
-`(λ^m_n(γ²) - B_k)/A_k · a^m_{n,k}(γ²)/a^m_{n,k-1}(γ²) = 1 + O(k⁻⁴)` as `k → ∞`.
-Corrected: the hypothesis `γ2 ≠ 0` was added (2026-10-26), since at `γ² = 0` the statement fails
-(`not_spheroidalCoeff_ratio_isBigO_zero`). Proved: by 30.8.4 the expression equals
-`C_k (a_k/a_{k-1})(a_{k+1}/a_k)/A_k`, and both ratios are `O(k⁻²)` while `|A_k| ≥ |γ²|/16`. -/
+/-- DLMF 30.8.8: `(λ^m_n(γ²) - B_k)/A_k · a^m_{n,k}/a^m_{n,k-1} = 1 + O(k⁻⁴)`.
+The condition `γ² ≠ 0` is essential; the zero-parameter case fails
+(`not_spheroidalCoeff_ratio_isBigO_zero`). By the recurrence 30.8.4 the difference
+from one is `C_k (a_k/a_{k-1})(a_{k+1}/a_k)/A_k`. Each coefficient ratio is
+`O(k⁻²)`, while `|A_k| ≥ |γ²|/16`. -/
 @[dlmf 30.8.E8]
 theorem spheroidalCoeff_ratio_isBigO_four {n m : ℕ} (hmn : m ≤ n) {γ2 : ℝ} (hγ : γ2 ≠ 0) :
     (fun k : ℕ => (spheroidalEigenvalue n m γ2 - spheroidalRecurrenceB n m γ2 k) /

@@ -53,7 +53,7 @@ along the `t` with `cos √(2πt) ≠ 0`; at the other `t` the printed quotient 
 form. The statement about the first ten billion zeros is numerical and excluded.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology Finset Asymptotics
 open scoped Real
@@ -153,7 +153,8 @@ theorem riemannZeta_one_sub_eq_zero_iff {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re <
   · intro h; rw [h, mul_zero]
 
 /-- DLMF §25.10(i): the set of zeros of `ζ` in the critical strip `0 < Re s < 1`. -/
-@[dlmf 25.10.i]
+@[expose,
+  dlmf 25.10.i]
 def criticalStripZeros : Set ℂ :=
   {ρ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1}
 
@@ -193,6 +194,7 @@ theorem criticalStripZeros_infinite : criticalStripZeros.Infinite := by
 
 /-- The nontrivial zeros `ρ` with `0 < Im ρ < T` (a finite set,
 `finite_criticalStripZerosBelow`). -/
+@[expose]
 def criticalStripZerosBelow (T : ℝ) : Set ℂ :=
   {ρ | ρ ∈ criticalStripZeros ∧ 0 < ρ.im ∧ ρ.im < T}
 
@@ -208,19 +210,22 @@ theorem finite_criticalStripZerosBelow (T : ℝ) : (criticalStripZerosBelow T).F
 
 /-- DLMF §25.10(ii): `N(T)`, the number of zeros of `ζ` in the critical strip with `0 < t < T`,
 counted with multiplicity. -/
-@[dlmf 25.10.ii]
+@[expose,
+  dlmf 25.10.ii]
 def riemannZeroCount (T : ℝ) : ℕ :=
   ∑ᶠ ρ ∈ criticalStripZerosBelow T, analyticOrderNatAt riemannZeta ρ
 
 /-- The number of zeros of `ζ` on the critical line with `0 < t < T`, counted with
 multiplicity. -/
-@[dlmf 25.10.ii]
+@[expose,
+  dlmf 25.10.ii]
 def criticalLineZeroCount (T : ℝ) : ℕ :=
   ∑ᶠ ρ ∈ {ρ | ρ ∈ criticalStripZerosBelow T ∧ ρ.re = 1 / 2}, analyticOrderNatAt riemannZeta ρ
 
 /-- DLMF 25.10.3: the remainder `R(t) = Z(t) - 2 ∑_{n=1}^{m} cos(θ(t) - t ln n)/√n`,
 `m = ⌊√(t/(2π))⌋`, of the Riemann–Siegel formula (`Z` is real, so its real part is taken). -/
-@[dlmf 25.10.E3]
+@[expose,
+  dlmf 25.10.E3]
 def riemannSiegelRemainder (t : ℝ) : ℝ :=
   (riemannSiegelZ t).re - 2 * ∑ n ∈ Icc 1 ⌊√(t / (2 * π))⌋₊,
     Real.cos (riemannSiegelTheta t - t * Real.log n) / √n

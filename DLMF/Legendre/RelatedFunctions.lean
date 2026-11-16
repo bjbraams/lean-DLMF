@@ -33,18 +33,20 @@ Where a representation has removable gamma singularities at exceptional paramete
 statement uses the limit of the whole representation.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre
 
 /-- Gegenbauer function at regular parameters; gamma singularities of representations are handled by
 limits of the complete expression. -/
+@[expose]
 def gegenbauerFunction (α β z : ℂ) : ℂ :=
   Gamma (α+2*β)*Gamma (β+1/2)/(Gamma (2*β)*Gamma (α+1))*regularizedGaussHypergeometric (-α) (α+2*β)
       (β+1/2) ((1-z)/2)
 
 /-- Jacobi function at regular alpha, with Gauss continuation. -/
+@[expose]
 def jacobiFunction (α β lam t : ℂ) : ℂ :=
   Gamma (α+1)*regularizedGaussHypergeometric ((α+β+1+I*lam)/2) ((α+β+1-I*lam)/2) (α+1) (-(sinh t)^2)
 
@@ -202,6 +204,7 @@ theorem associatedP_jacobi (ν μ : ℂ) {x : ℝ} (hx : 1 < x) :
   field_simp
 
 /-- The outside-interval degree-derivative series, convergent when abs(1-z) is less than two. -/
+@[expose]
 def associatedDegreeA (ν μ z : ℂ) : ℂ :=
   sin (ν*π)*exp (μ/2*(log (z+1)-log (z-1)))*∑' k : ℕ,
       ((1-z)/2)^k*Gamma (k-ν)*Gamma

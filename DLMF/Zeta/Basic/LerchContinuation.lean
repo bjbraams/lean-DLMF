@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.MeasureTheory.Integral.RpowLaplace
+
 public import DLMF.Zeta.Basic.Polylog
 public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
 public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
@@ -41,9 +43,16 @@ The cut plane `slitOne` is defined in `DLMF.Zeta.Basic.Polylog`.
   is the integral 25.14.5 for `Re s > 0`, `Re a > 0`.
 * `IsLerchContinuation.hasSum_of_norm_le_one`: for `Re s > 1` the continuation is the sum of the
   series on the closed unit disk (Abel's theorem).
+
+
+## Upstream results
+
+The proof of `DLMF.Zeta.integrableOn_rpow_mul_exp_neg` uses
+`TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi` from `TauCeti.MeasureTheory.Integral.RpowLaplace`.
+
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory Metric
 open scoped Topology Real
@@ -134,6 +143,7 @@ private lemma exists_le_norm_one_sub_mul_ofReal {z₀ : ℂ} (hz₀ : z₀ ∈ s
 /-! ### The integral 25.14.5 -/
 
 /-- The integral `∫_0^∞ x^{s-1} e^{-ax}/(1 - z e^{-x}) dx` of DLMF 25.14.5 (without `1/Γ(s)`). -/
+@[expose]
 def lerchIntegral (s a z : ℂ) : ℂ :=
   ∫ x in Ioi (0 : ℝ), (x : ℂ) ^ (s - 1) * cexp (-(a * x)) / (1 - z * cexp (-(x : ℂ)))
 
@@ -152,9 +162,8 @@ theorem norm_cpow_mul_exp_neg {s b : ℂ} {x : ℝ} (hx : 0 < x) :
 /-- The kernel `(fun x : ℝ => x ^ (σ - 1) * Real.exp (-(β * x)))` is integrable on `(Ioi 0)`. -/
 theorem integrableOn_rpow_mul_exp_neg {σ β : ℝ} (hσ : 0 < σ) (hβ : 0 < β) :
     IntegrableOn (fun x : ℝ => x ^ (σ - 1) * Real.exp (-(β * x))) (Ioi 0) := by
-  refine Integrable.of_integral_ne_zero ?_
-  rw [Real.integral_rpow_mul_exp_neg_mul_Ioi hσ hβ]
-  exact mul_ne_zero (by positivity) (Real.Gamma_pos_of_pos hσ).ne'
+  apply_rules [TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi]
+
 
 /-- Identity under the stated parameter and domain assumptions: `AEStronglyMeasurable (fun x : ℝ
 => (x : ℂ) ^ (s - 1) * cexp (-(b * x))) (volume.restrict (Ioi 0))`. -/
@@ -293,6 +302,7 @@ private lemma summable_norm_mul_pow_of_summable_mul_pow {c : ℕ → ℂ}
 
 /-- The continuation property: `F` is analytic on the cut plane and sums `∑ zⁿ/(a+n)^s` on the
 open unit disk. -/
+@[expose]
 def IsLerchContinuation (s a : ℂ) (F : ℂ → ℂ) : Prop :=
   AnalyticOnNhd ℂ F slitOne ∧ ∀ z, ‖z‖ < 1 → HasSum (fun n : ℕ => z ^ n / (a + n) ^ s) (F z)
 

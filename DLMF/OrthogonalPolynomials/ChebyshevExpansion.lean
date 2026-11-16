@@ -33,7 +33,7 @@ in numerical work.
   `1/(x+a) = (2/√(a²-1)) (1/2 + ∑_{n≥1} (√(a²-1) - a)ⁿ Tₙ(x))` for `a > 1`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Set Polynomial
 open scoped Real Topology Nat
@@ -43,6 +43,7 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials
 
 /-- The Chebyshev coefficient `cₙ = (2/π) ∫₀^π f(cos θ) cos(nθ) dθ` (Temme (6.66)). -/
+@[expose]
 def chebyshevCoeff (f : ℝ → ℝ) (n : ℕ) : ℝ :=
   2 / π * ∫ θ in (0 : ℝ)..π, f (Real.cos θ) * Real.cos (n * θ)
 
@@ -71,6 +72,7 @@ theorem complexCoeff_ofReal (f : ℝ → ℝ) (n : ℕ) :
 
 /-- Clenshaw's backward recurrence `b_k = c_k + 2x b_{k+1} - b_{k+2}`, `b_{N+1} = b_{N+2} = 0`,
 returning `(b₀, b₁)` for the coefficients `c₀, …, c_N`. -/
+@[expose]
 def clenshaw {R : Type*} [CommRing R] (x : R) : ℕ → (ℕ → R) → R × R
   | 0, c => (c 0, 0)
   | N + 1, c =>
@@ -144,6 +146,7 @@ theorem hasSum_chebyshevT_recip_add {a x : ℝ} (ha : 1 < a) (hx : |x| ≤ 1) :
 /-! ### Convergence of Chebyshev series -/
 
 /-- `θ ↦ f(cos θ)` as a continuous function on the circle `ℝ/2πℤ`. -/
+@[expose]
 def chebyshevCircleFun {f : ℝ → ℝ} (hf : ContinuousOn f (Icc (-1) 1)) :
     C(AddCircle (2 * π), ℂ) :=
   Polynomial.Chebyshev.complexCircleFun (Complex.continuous_ofReal.comp_continuousOn hf)

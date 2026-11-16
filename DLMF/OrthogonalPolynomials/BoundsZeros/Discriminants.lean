@@ -34,7 +34,7 @@ at the zeros gives a recursion for the root products `laguerreRootProd` and
 `hermiteRootProd`, which have closed forms.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -158,12 +158,15 @@ namespace LagDisc
 open Polynomial Finset JacobiDisc DLMF.Confluent
 
 /-- Coefficient of `x^j` in `L_n^{(a)}`. -/
+@[expose]
 def lcoef (a : ℂ) (n j : ℕ) : ℂ := pochhammer (a + 1) n / n ! * kummerMCoeff (-(n : ℂ)) (a + 1) j
 
 /-- The Laguerre polynomial as an element of `ℂ[X]`. -/
+@[expose]
 def lagPoly (a : ℂ) (n : ℕ) : ℂ[X] := ∑ j ∈ range (n + 1), C (lcoef a n j) * X ^ j
 
 /-- The leading coefficient `(-1)^n / n!`. -/
+@[expose]
 def laguerreLeadingCoeff (n : ℕ) : ℂ := (-1) ^ n / n !
 
 /-- `lagPoly a n` evaluates to `L_n^{(a)}`. -/
@@ -252,6 +255,7 @@ theorem lagPoly_eq_nodal (hα : -1 < α) {n : ℕ} (x : Fin n → ℝ)
   rw [leadingCoeff_lagPoly hα, roots_lagPoly_eq hα x hroot hinj, Multiset.map_map]
   rfl
 /-- `∏ L_m(y)` over the zeros `y` of `L_{m+1}`. -/
+@[expose]
 def laguerreRootProd (a : ℂ) (m : ℕ) : ℂ :=
     ((lagPoly a (m + 1)).roots.map fun y => (lagPoly a m).eval y).prod
 
@@ -564,6 +568,7 @@ theorem coeff_hermitePolynomialH_self (n : ℕ) :
       ring
 
 /-- The Hermite polynomial over `ℂ`. -/
+@[expose]
 def hP (n : ℕ) : ℂ[X] := (hermitePolynomialH n).map (Int.castRingHom ℂ)
 
 /-- The complex Hermite polynomial `H_n` has degree `n`. -/
@@ -632,6 +637,7 @@ theorem hP_eq_nodal {n : ℕ} (x : Fin n → ℝ)
   rfl
 
 /-- `∏ H_m(y)` over the zeros `y` of `H_{m+1}`. -/
+@[expose]
 def hermiteRootProd (m : ℕ) : ℂ := ((hP (m + 1)).roots.map fun y => (hP m).eval y).prod
 
 /-- `hermiteRootProd 0 = 1`. -/

@@ -26,7 +26,7 @@ induction on `k` along the recurrence gives the leading term of `A^0_{2s}/A^0_0`
   primed forms for `s ≥ 0`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real
@@ -106,6 +106,7 @@ private lemma rec_zero (q : ℝ) :
   simp only [mul_zero] at h
   linear_combination h
 
+/-- The Fourier-coefficient recurrence at the first positive index. -/
 private lemma rec_one (q : ℝ) :
     ((mathieuA 0 q : ℂ) - 4 * ((1 : ℕ) : ℂ) ^ 2) * mathieuFourierA 0 (2 * 1) q =
       q * (2 * mathieuFourierA 0 (2 * 0) q + mathieuFourierA 0 (2 * 2) q) := by
@@ -113,6 +114,7 @@ private lemma rec_one (q : ℝ) :
   simp only [mul_zero] at h
   push_cast; linear_combination h
 
+/-- The Fourier-coefficient recurrence at successor indices. -/
 private lemma rec_succ_succ (q : ℝ) (j : ℕ) :
     ((mathieuA 0 q : ℂ) - 4 * ((j + 2 : ℕ) : ℂ) ^ 2) * mathieuFourierA 0 (2 * (j + 2)) q =
       q * (mathieuFourierA 0 (2 * (j + 1)) q + mathieuFourierA 0 (2 * (j + 3)) q) := by
@@ -235,6 +237,7 @@ private lemma eventually_estimates : ∀ᶠ q : ℝ in 𝓝 0, |mathieuA 0 q| �
 /-- The leading coefficients `(-1)^k 2/((k!)² 4^k)` of DLMF 28.4.21. -/
 private noncomputable def coeff (k : ℕ) : ℂ := (-1) ^ k * 2 / (k.factorial : ℂ) ^ 2 / 4 ^ k
 
+/-- The next normalized small-parameter Fourier coefficient has its explicit value. -/
 private lemma coeff_succ (k : ℕ) : coeff (k + 1) = -coeff k / (4 * ((k + 1 : ℕ) : ℂ) ^ 2) := by
   simp only [coeff, Nat.factorial_succ]
   have : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast k.factorial_ne_zero
@@ -247,6 +250,7 @@ private noncomputable def errConst : ℕ → ℝ
   | 0 => 0
   | k + 1 => errConst k + ‖coeff k‖ + 1
 
+/-- The constant in the small-parameter Fourier error estimate is nonnegative. -/
 private lemma errConst_nonneg (k : ℕ) : 0 ≤ errConst k := by
   induction k with
   | zero => simp [errConst]
@@ -375,6 +379,7 @@ theorem eventually_one_le_norm_sub_diagonal {δ n m : ℕ} {d : ℝ → ℕ → 
 
 
 /-- The coefficient `(m-k-1)!/(k!(m-1)! 4^k)` of 28.4.23. -/
+@[expose]
 def descendingCoefficient (m k : ℕ) : ℂ :=
   ((m - k - 1).factorial : ℂ) / ((k.factorial : ℂ) * ((m - 1).factorial : ℂ)) / 4 ^ k
 

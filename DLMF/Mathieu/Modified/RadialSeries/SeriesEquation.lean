@@ -46,7 +46,7 @@ solves the modified Mathieu equation 28.20.1 (§28.20(iii)).
   `F_{-n,n} / c_n` and solves 28.20.1.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 
@@ -551,9 +551,11 @@ theorem norm_le_factorial_of_besselRec {u : ℤ → ℂ} {ν w : ℂ} {C U : ℝ
         ring_nf; rw [h4]
 
 /-- `k ↦ J_k(h e^{-z})`. -/
+@[expose]
 def besselJExpNegSeq (h z : ℂ) : ℤ → ℂ := fun k => besselJExp k h (-z)
 
 /-- `k ↦ 𝒞^{(j)}_{ν+k}(h e^z)`. -/
+@[expose]
 def mathieuCylExpSeq (j : ℕ) (ν h z : ℂ) : ℤ → ℂ := fun k => mathieuCylExp j (ν + k) h z
 
 /-- For `1 ≤ j ≤ 4` and `h ≠ 0`, `z ↦ 𝒞^{(j)}_μ(h e^z)` is continuous. -/
@@ -681,6 +683,7 @@ private lemma hasDerivAt_crossTerm (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4)
 
 /-- The cross-product series with shifts `α`, `β`:
 `F_{α,β}(z) = ∑_ℓ (-1)^ℓ c_ℓ J_{ℓ+α}(h e^{-z}) 𝒞_{ν+β+ℓ}(h e^z)`. -/
+@[expose]
 def crossSeries (j : ℕ) (ν h : ℂ) (c : ℤ → ℂ) (α β : ℤ) (z : ℂ) : ℂ :=
   ∑' ℓ, crossTerm c (besselJExpNegSeq h z) (mathieuCylExpSeq j ν h z) α β ℓ
 

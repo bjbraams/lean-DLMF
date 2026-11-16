@@ -14,13 +14,14 @@ Andrews, Askey and Roy, *Special Functions*, Theorem 8.11.2 and its induction,
 pp. 435–439. Character powers use `MulChar`'s zero-extension convention.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Selberg
 
 /-- The monic-polynomial finite-field Selberg sum. Andrews–Askey–Roy,
 *Special Functions*, equation (8.11.7), pp. 435–439
 (synopsis AAR-8.10.4–8.11.2). -/
+@[expose]
 def finiteFieldSelbergSum {F : Type*} [Field F] [Fintype F]
     (χ : MulChar F ℂ) (n a b c : ℕ) : ℂ :=
   ∑ v : Fin n → F,

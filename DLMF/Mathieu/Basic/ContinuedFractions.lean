@@ -28,17 +28,19 @@ Divisions are Lean's totalized division; the statements using these definitions 
 needed nonvanishing hypotheses.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Mathieu
 
 /-- The `N`-th truncation `q²/(s₀ - a - q²/(s₁ - a - ⋯ - q²/(s_{N-1} - a)))` of the infinite
 continued fraction of DLMF 28.6.16–28.6.19 (`0` for `N = 0`). -/
+@[expose]
 def mathieuContinuedFractionTail (q a : ℂ) (s : ℕ → ℂ) (N : ℕ) : ℂ :=
   (List.range N).foldr (fun k F => q ^ 2 / (s k - a - F)) 0
 
 /-- The finite continued fraction of the left-hand sides of DLMF 28.6.16–28.6.19:
 `E₀ = e₀`, `E_{k+1} = a - s_k - c_k q²/E_k`. -/
+@[expose]
 def mathieuContinuedFractionHead (q a e₀ : ℂ) (c s : ℕ → ℂ) : ℕ → ℂ
   | 0 => e₀
   | k + 1 => a - s k - c k * q ^ 2 / mathieuContinuedFractionHead q a e₀ c s k

@@ -31,7 +31,7 @@ All integrals are interval integrals, which are `0` for non-integrable integrand
 totalization); the theorems carry integrability hypotheses where DLMF integrates.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Real
 
@@ -39,27 +39,31 @@ namespace DLMF.AlgebraicAnalytic
 
 /-- DLMF 1.8.2 (first formula): the cosine Fourier coefficient
 `a_n = π⁻¹ ∫_{-π}^{π} f(x) cos(nx) dx` of `f : ℝ → ℂ`, `n = 0, 1, 2, …`. -/
-@[dlmf 1.8.E2]
+@[expose,
+  dlmf 1.8.E2]
 def fourierCosCoeff (f : ℝ → ℂ) (n : ℕ) : ℂ :=
   (1 / π : ℂ) * ∫ x in (-π)..π, f x * (Real.cos (n * x) : ℂ)
 
 /-- DLMF 1.8.2 (second formula): the sine Fourier coefficient
 `b_n = π⁻¹ ∫_{-π}^{π} f(x) sin(nx) dx` of `f : ℝ → ℂ`, `n = 1, 2, …` (the value at `n = 0`
 is `0`). -/
-@[dlmf 1.8.E2]
+@[expose,
+  dlmf 1.8.E2]
 def fourierSinCoeff (f : ℝ → ℂ) (n : ℕ) : ℂ :=
   (1 / π : ℂ) * ∫ x in (-π)..π, f x * (Real.sin (n * x) : ℂ)
 
 /-- DLMF 1.8.4: the exponential Fourier coefficient
 `c_n = (2π)⁻¹ ∫_{-π}^{π} f(x) e^{-inx} dx`, `n ∈ ℤ`. -/
-@[dlmf 1.8.E4]
+@[expose,
+  dlmf 1.8.E4]
 def fourierExpCoeff (f : ℝ → ℂ) (n : ℤ) : ℂ :=
   (1 / (2 * π) : ℂ) * ∫ x in (-π)..π, f x * Complex.exp (-(Complex.I * n * x))
 
 /-- DLMF 1.8.8: the Lebesgue constants
 `L_n = π⁻¹ ∫_0^π |sin((n + ½)t)| / sin(½t) dt`, `n = 0, 1, …`. The integrand is bounded
 (by `2n + 1`) on `(0, π]`, so the integral is a proper Lebesgue integral. -/
-@[dlmf 1.8.E8]
+@[expose,
+  dlmf 1.8.E8]
 def lebesgueConstant (n : ℕ) : ℝ :=
   (1 / π) * ∫ t in (0 : ℝ)..π, |Real.sin ((n + 1 / 2) * t)| / Real.sin (t / 2)
 

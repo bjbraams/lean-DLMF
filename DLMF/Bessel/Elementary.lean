@@ -37,7 +37,7 @@ Beals–Wong Ch. 9.
 * `besselI_eq_poisson_integral`: Poisson's integral for `I_ν` (DLMF 10.32.2).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Asymptotics
 open scoped Real Topology Nat
@@ -513,6 +513,7 @@ theorem hasDerivAt_cpow_neg_mul_besselJ' (ν : ℂ) {z : ℂ} (hz : z ∈ slitPl
   ring
 
 /-- The operator `f ↦ z⁻¹ f'`. -/
+@[expose]
 def zRecipDeriv (f : ℂ → ℂ) : ℂ → ℂ := fun z => deriv f z / z
 
 /-- `(z⁻¹ d/dz)^k (z^ν J_ν(z)) = z^{ν-k} J_{ν-k}(z)` (DLMF 10.6.6). -/

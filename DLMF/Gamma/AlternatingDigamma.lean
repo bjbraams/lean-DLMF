@@ -17,7 +17,7 @@ synopsis TEM-03-06. Adjacent pairs are absolutely summable, while the original
 alternating series is expressed by natural finite partial sums.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset
 open scoped Topology

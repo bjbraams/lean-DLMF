@@ -35,25 +35,29 @@ constant along the path, where `W` is the running integral. Existence uses that 
 the complex cosine are real, so the detour keeps `cos` away from zero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set MeasureTheory Filter Topology
 
 namespace DLMF.Elementary
 
+/-- Smoothness on a closed interval gives the ordinary derivative at interior points. -/
 private lemma hasDerivAt_of_contDiffOn_Icc {γ : ℝ → ℂ} (hγ : ContDiffOn ℝ 1 γ (Icc 0 1)) {s : ℝ}
     (hs : s ∈ Ioo (0 : ℝ) 1) : HasDerivAt γ (deriv γ s) s :=
   ((hγ.differentiableOn one_ne_zero s (Ioo_subset_Icc_self hs)).differentiableAt
     (Icc_mem_nhds hs.1 hs.2)).hasDerivAt
 
+/-- The ordinary and within derivatives agree on the interior of the interval. -/
 private lemma deriv_eqOn_derivWithin (γ : ℝ → ℂ) :
     EqOn (deriv γ) (derivWithin γ (Icc 0 1)) (Ioo 0 1) := fun _ hs =>
   (derivWithin_of_mem_nhds (Icc_mem_nhds hs.1 hs.2)).symm
 
+/-- The within derivative is continuous on the closed interval under the stated smoothness. -/
 private lemma continuousOn_derivWithin_Icc {γ : ℝ → ℂ} (hγ : ContDiffOn ℝ 1 γ (Icc 0 1)) :
     ContinuousOn (derivWithin γ (Icc 0 1)) (Icc 0 1) :=
   hγ.continuousOn_derivWithin (uniqueDiffOn_Icc zero_lt_one) le_rfl
 
+/-- The constructed primitive has the required continuity and derivative properties. -/
 private lemma primitive_props {f F : ℝ → ℂ} (hF : ContinuousOn F (Icc 0 1))
     (hfF : EqOn f F (Ioo 0 1)) :
     IntervalIntegrable f volume 0 1 ∧ ContinuousOn (fun s => ∫ t in (0 : ℝ)..s, f t) (Icc 0 1) ∧
@@ -85,6 +89,7 @@ private lemma primitive_props {f F : ℝ → ℂ} (hF : ContinuousOn F (Icc 0 1)
     refine hd.congr_of_eventuallyEq ?_
     filter_upwards [Icc_mem_nhds hs.1 hs.2] with x hx using heq x hx
 
+/-- A function with zero derivative on the connected interval is constant. -/
 private lemma eq_of_hasDerivAt_zero {F : ℝ → ℂ} (hc : ContinuousOn F (Icc 0 1))
     (hd : ∀ s ∈ Ioo (0 : ℝ) 1, HasDerivAt F 0 s) : F 1 = F 0 := by
   have h1 : ∀ t ∈ Ioo (0 : ℝ) 1, F 1 = F t := by
@@ -98,6 +103,7 @@ private lemma eq_of_hasDerivAt_zero {F : ℝ → ℂ} (hc : ContinuousOn F (Icc 
   refine tendsto_nhds_unique (tendsto_const_nhds.congr' ?_) hlim
   filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with t ht using h1 t ht
 
+/-- Differentiating a square identity determines the derivative where the square root is nonzero. -/
 private lemma hasDerivAt_of_sq_eq {γ r : ℝ → ℂ} {s : ℝ} {c σ γ' : ℂ}
     (h : ∀ᶠ x in 𝓝 s, r x ^ 2 = c + σ * γ x ^ 2) (hr : ContinuousAt r s) (hr0 : r s ≠ 0)
     (hγ : HasDerivAt γ γ' s) : HasDerivAt r (σ * γ s * γ' / r s) s := by
@@ -130,6 +136,7 @@ private lemma hasDerivAt_of_sq_eq {γ r : ℝ → ℂ} {s : ℝ} {c σ γ' : ℂ
 
 /-- The parabolic detour `s ↦ s w + i c s (1 - s)` from `0` to `w`; for `c ≠ 0` it leaves the
 real line at interior times whenever `w` is real. -/
+@[expose]
 def pathDetour (w : ℂ) (c : ℝ) (s : ℝ) : ℂ :=
   (s : ℂ) * w + ((c * (s * (1 - s)) : ℝ) : ℂ) * I
 
@@ -247,6 +254,7 @@ theorem sin_of_arcsin_lift {γ r : ℝ → ℂ} {z : ℂ} (hγ : ContDiffOn ℝ 
 
 
 /-- The sign of the detour bulge, chosen to agree with the sign of `w.im`. -/
+@[expose]
 def pathDetourSign (w : ℂ) : ℝ := if 0 ≤ w.im then 1 else -1
 
 /-- If `cos w ≠ 0`, the cosine does not vanish along the detour from `0` to `w`. -/

@@ -44,7 +44,7 @@ are in `DLMF.Confluent.Basic.KummerProperties`; the error-function bridges to Ta
 * G. E. Andrews, R. Askey, R. Roy, *Special Functions*, §§4.1, 4.16.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter intervalIntegral
 open scoped Real Nat Topology ENNReal

@@ -14,7 +14,7 @@ The paired base-square products in DLMF 17.7.11 satisfy the same two-step recurr
 as the finite q-Whipple sum. Their finite-product normalization gives the initial values.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries
@@ -22,11 +22,13 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.WhippleProducts
 
 /-- The pair of base-square products associated with one lower parameter. -/
+@[expose]
 def shiftedProduct (z q : ℂ) (n : ℕ) : ℂ :=
   qPochhammerInf (z * q ^ (-(n : ℤ))) (q ^ 2) *
     qPochhammerInf (z * q ^ (n + 1)) (q ^ 2)
 
 /-- The q-Whipple product value, including all removable zeros of its upper products. -/
+@[expose]
 def productValue (e x q : ℂ) (n : ℕ) : ℂ :=
   q ^ ((n + 1).choose 2) * shiftedProduct e q n * shiftedProduct (x * q / e) q n /
     (qPochhammerInf e q * qPochhammerInf (x * q / e) q)

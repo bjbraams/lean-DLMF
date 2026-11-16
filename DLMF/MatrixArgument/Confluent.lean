@@ -37,7 +37,7 @@ Where DLMF evaluates `₁F₁` at a product `SX` with `X ∈ Ω`, the statements
 `X^{1/2} S X^{1/2}`, which has the same eigenvalues. DLMF §35.6(iv) cites references only.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset Filter
 open scoped Nat MatrixOrder Topology

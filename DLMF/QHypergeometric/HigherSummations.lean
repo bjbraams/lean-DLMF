@@ -67,24 +67,29 @@ https://sites.math.northwestern.edu/~george/preprints/ggLecNotesq-Series/ggLecNo
 The first denominator is `(p;p)_k` and the final shifted-factorial base is `p`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set MeasureTheory DLMF.QSeries
 open scoped Real Topology
 namespace DLMF.QHypergeometric
 
 /-- Shifted upper parameters for the q-Karlsson–Minton formulas. -/
+@[expose]
 def qMintonUpper (p : List (ℂ × ℕ)) (q : ℂ) : List ℂ := p.map fun x => x.1*q^x.2
 /-- The corresponding unshifted lower parameters. -/
+@[expose]
 def qMintonLower (p : List (ℂ × ℕ)) : List ℂ := p.map Prod.fst
 /-- Total nonnegative parameter displacement. -/
+@[expose]
 def qMintonWeight (p : List (ℂ × ℕ)) : ℕ := (p.map Prod.snd).sum
 /-- The square-root-product cancellation in the four-phi-three sum. -/
+@[expose]
 def qFourPhiThreeValue (a b c q : ℂ) : ℂ :=
   let r := Complex.sqrt a
   let t := Complex.sqrt q
   qPochhammerListInf [r*t,-r*t,-r*q,q*r/b,q*r/c,a*q/(b*c)] q/
     qPochhammerListInf [a*q/b,a*q/c,q*r/(b*c)] q
 /-- Pointwise definedness of integer shifted factorials before taking ratios. -/
+@[expose]
 def QIntPochhammerListDefined (p : List ℂ) (q : ℂ) (k : ℤ) : Prop :=
   0≤k ∨ ∀ a∈p, qPochhammer (a*q^k) q (-k).toNat≠0
 attribute [local fun_prop] continuous_qPochhammer
@@ -463,6 +468,7 @@ theorem jackson_eight_phi_seven {a b c d e q : ℂ} (hq0 : q≠0) (hq : ‖q‖<
   exact tendsto_nhds_unique h1 (tendsto_const_nhds.congr' hev.symm)
 
 /-- The rational terms of the terminating very-well-poised `₆φ₅` sum. -/
+@[expose]
 def sixTerm (a b c q : ℂ) (n k : ℕ) : ℂ :=
   DLMF.Bailey.unitD a q k * (qPochhammer b q k * qPochhammer c q k * qPochhammer (q^(-(n:ℤ))) q k) /
     (qPochhammer (a*q/b) q k * qPochhammer (a*q/c) q k * qPochhammer (a*q^(n+1)) q k *
@@ -1263,6 +1269,7 @@ theorem karlsson_printed_counter : qPhi [2] [] (1/2) (1/4)=(1/2:ℂ) := by
   norm_num [sum_range_succ, qPochhammer]
 
 /-- The expression printed in 17.7.23, before the primary-source corrections. -/
+@[expose]
 def bibasicDifferencePrinted (p q a b : ℂ) (n : ℕ) : ℂ :=
   (1-a/q)*(1-b/q)*∑ k∈range (n+1),
     qPochhammerListInt [a*p^k,b*p^(-(k:ℤ))] q ((n:ℤ)-1)*(1-a*p^(2*k)/b)/

@@ -30,7 +30,7 @@ The adjacent Jacobi generating function combines a parameter-raising relation
 the convergence condition `|z| < 1`; the correct disk is `|z| < 1/2`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -229,9 +229,9 @@ theorem hasSum_laguerrePolynomialL_generating_function {α x t : ℂ} (hα : ∀
     exact hne h
   rw [h]; exact hs.hasSum
 
-/-- DLMF 18.12.17 prints the incorrect convergence condition `|z| < 1`
-(checked 2026-09-16). The disk is `|z| < 1/2`: already at `x = 0`,
-the even coefficients are `(-1)^k * (2*k)! / (k!)²`, with radius `1/2`. -/
+/-- The generating function of DLMF 18.12.17 converges on `|z| < 1/2`.
+The printed condition `|z| < 1` is too large: at `x = 0`, its even coefficients
+are `(-1)^k (2k)!/(k!)²`, which give radius `1/2`. -/
 @[dlmf 18.12.E17]
 theorem hermitePolynomialH_half_factorial_generating_function (x : ℂ) {z : ℂ} (hz : ‖z‖ < 1 / 2) :
     HasSum (fun n : ℕ => aeval x (hermitePolynomialH n) / ((n / 2).factorial : ℂ) * z ^ n)

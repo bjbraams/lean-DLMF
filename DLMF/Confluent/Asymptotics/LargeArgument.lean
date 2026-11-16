@@ -50,7 +50,7 @@ results 13.7.5–13.7.9 and 13.7.11–13.7.13, and the uniform turning-point exp
 §§13.20–13.21 are not formalized here.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics
 
@@ -63,6 +63,7 @@ noncomputable section
 namespace DLMF.Confluent
 
 /-- The coefficient `(-1)^s (a)_s (a-b+1)_s / s!` of the Tricomi expansion. -/
+@[expose]
 def tricomiCoeff (a b : ℂ) (s : ℕ) : ℂ :=
   (-1) ^ s * pochhammer a s * pochhammer (a - b + 1) s / s.factorial
 
@@ -441,6 +442,7 @@ theorem one_sub_cpow_sub_sum_isBigO (β : ℂ) (N : ℕ) :
     simp [abs_of_pos (show (0 : ℝ) < t from ht)]
 
 /-- The coefficient `(1-a)_s (b-a)_s / (s! Γ(a))` of the Kummer expansion 13.7.1. -/
+@[expose]
 def kummerCoeff (a b : ℂ) (s : ℕ) : ℂ :=
   pochhammer (1 - a) s * pochhammer (b - a) s / s.factorial * (Gamma a)⁻¹
 
@@ -776,6 +778,7 @@ theorem regularizedConfluent_sum_eq {x : ℝ} (hx : 0 < x) (a b : ℂ) (n : ℕ)
 
 /-- The remainder of the binomial series `(1+t)^{-r} = ∑ (-1)^k (r)_k / k! t^k` after
 `n` terms. -/
+@[expose]
 def binomRem (r : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   (1 + t) ^ (-r) - ∑ k ∈ Finset.range n, (-1) ^ k * (ascPochhammer ℝ k).eval r / k ! * t ^ k
 
@@ -1126,13 +1129,15 @@ theorem kummerM_large_b (a z : ℂ) (n : ℕ) :
   exact hle
 
 /-- Analytic normalization of the generating function in 13.8.3.
-The former product of singular powers assigned zero at the removable point. -/
-@[dlmf 13.8.E3]
+The quotient `(exp t - 1)/t` has its analytic value one at zero. -/
+@[expose,
+  dlmf 13.8.E3]
 def largeBGenerating (a z t : ℂ) : ℂ :=
   DLMF.Hypergeometric.expSubOneDiv t ^ (a - 1) * exp (t + z * (1 - exp (-t)))
 
 /-- The `s`-th Taylor coefficient at `0` of `largeBGenerating a z`. -/
-@[dlmf 13.8.E3]
+@[expose,
+  dlmf 13.8.E3]
 def largeBCoeff (a z : ℂ) (s : ℕ) : ℂ :=
   iteratedDeriv s (largeBGenerating a z) 0 / s.factorial
 

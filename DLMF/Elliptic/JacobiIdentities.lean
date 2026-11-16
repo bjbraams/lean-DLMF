@@ -41,7 +41,7 @@ identity `N'D - ND' = 0` is a polynomial identity modulo `sn² + cn² = 1` and `
 at both points.
 -/
 
-@[expose] public section
+public section
 
 open Real Set Filter
 open scoped Topology
@@ -392,6 +392,7 @@ theorem Real.iteratedDeriv_two_jacobiDnOfParameter {m : ℝ} (hm : m < 1) (u : �
       (2 * Real.jacobiDnOfParameter u m) * h2
 
 /-- The pendulum solution `y(t) = 2 arcsin(k sn(ωt + φ))`, `k = √m`. -/
+@[expose]
 def pendulumAngle (m ω φ t : ℝ) : ℝ := 2 *
     arcsin (Real.sqrt m * Real.jacobiSnOfParameter (ω * t + φ) m)
 

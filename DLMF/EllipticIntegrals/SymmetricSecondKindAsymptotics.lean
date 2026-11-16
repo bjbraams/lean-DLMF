@@ -19,7 +19,7 @@ arithmetic mean, while the regularized third-kind remainder has logarithmic orde
 * `symmetricEllipticRG_asymp_large_z`: the two-small-node approximation, DLMF 19.27.4.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory Asymptotics
 open scoped Real Topology
@@ -30,12 +30,15 @@ namespace SymmetricSecondKindEndpoint
 open SymmetricLogarithmicEndpoint SymmetricThirdKindEndpoint
 
 /-- The coefficient of `R_F` in the regularized second-kind connection. -/
+@[expose]
 def firstKindCoefficient (x y z : ℝ) : ℝ := z - (x - z) * (y - z) / z
 
 /-- The coefficient of the regularized third-kind combination. -/
+@[expose]
 def regularizedCoefficient (x y z : ℝ) : ℝ := (x - z) * (y - z) / (3 * z)
 
 /-- The elementary remainder in the regularized second-kind connection. -/
+@[expose]
 def constantTerm (x y z : ℝ) : ℝ :=
   (x - z) * (y - z) / (z * √z) + ellAsymG x y / √z - √z
 

@@ -15,7 +15,7 @@ The Euler bound retains the absolute value required by the alternating signs
 of the Euler numbers and includes the entire closed interval.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.BernoulliEuler
 

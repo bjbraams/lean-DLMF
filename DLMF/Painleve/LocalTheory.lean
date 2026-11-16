@@ -31,7 +31,7 @@ autonomous system `(x,u,v)' = (1,v,2u³+xu-c)`.
 Complex analytic or global meromorphic continuation is not part of this file.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Metric
 open scoped Topology
@@ -39,6 +39,7 @@ open scoped Topology
 namespace DLMF.Painleve
 
 /-- The autonomous three-dimensional vector field for real Painlevé II. -/
+@[expose]
 def piiVectorField (c : ℝ) (y : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (1, y.2.2, 2 * y.2.1 ^ 3 + y.1 * y.2.1 - c)
 

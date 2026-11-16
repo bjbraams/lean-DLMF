@@ -64,7 +64,7 @@ over the zeros `ρ` with `Re ρ > 0`, counted with multiplicity (`analyticOrderN
 `Bₙ(x)` is `bernoulliFun n x` / `Polynomial.bernoulli n`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology MeasureTheory Set Finset
 open scoped Real Nat
@@ -465,6 +465,7 @@ private lemma choose_mul_integral_periodicBernoulli_double_step {s : ℂ} {n N :
   field_simp
 
 /-- The right side of DLMF 25.2.9. -/
+@[expose]
 noncomputable def eulerMaclaurinZetaRHS (N n : ℕ) (s : ℂ) : ℂ :=
   ∑ k ∈ Finset.Icc (1 : ℕ) N, 1 / (k : ℂ) ^ s + (N : ℂ) ^ (1 - s) / (s - 1) -
     1 / 2 * (N : ℂ) ^ (-s) +

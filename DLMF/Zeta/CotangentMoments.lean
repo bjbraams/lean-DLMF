@@ -20,7 +20,7 @@ for `ζ(3)`.
   integrating the even-zeta series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology MeasureTheory Set Finset
 open scoped Real Nat

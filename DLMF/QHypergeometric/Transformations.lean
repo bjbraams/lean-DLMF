@@ -50,16 +50,18 @@ printed quotients have poles. The general phase factor is the integer exponent o
 in `DLMF.Bailey`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Finset
 open DLMF.QSeries
 namespace DLMF.QHypergeometric
 
 /-- Quotient of finite q-products, retaining all parameter repetitions. -/
+@[expose]
 def qProductRatio (N : ℕ) (a b : List ℂ) (q : ℂ) : ℂ :=
   qPochhammerList a q N / qPochhammerList b q N
 
 /-- Quotient of convergent infinite q-products. -/
+@[expose]
 def qProductRatioInf (a b : List ℂ) (q : ℂ) : ℂ :=
   qPochhammerListInf a q / qPochhammerListInf b q
 

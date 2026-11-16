@@ -28,7 +28,7 @@ constant `C` and a threshold `T₀`, depending only on `σ`, with the error boun
 `n ∈ [1, ⌊x⌋]`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology Finset Asymptotics
 open scoped Real

@@ -54,7 +54,7 @@ for `ℓ = 0, 1, 3`); it follows from 33.9.3 by `t ↦ -t`. Equivalently, `b_k` 
 33.9.5 with `+b_{k-2}` replaced by `-b_{k-2}`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Asymptotics
 open scoped Real Topology Nat

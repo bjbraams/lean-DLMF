@@ -30,7 +30,7 @@ The values follow from the values at `z = 0` (`θ₁(0) = 0`, nonvanishing theta
 the shift Table 22.4.3, in the modulus form via the inversion 22.2.2.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic Filter
 

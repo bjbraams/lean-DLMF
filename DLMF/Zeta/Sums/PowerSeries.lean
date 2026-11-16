@@ -28,7 +28,7 @@ stay off the negative real axis, so DLMF's branches agree with `Complex.log` the
 * `hasSum_riemannZeta_div_mul_pow`, `hasSum_riemannZeta_two_mul_div_mul_pow`: 25.8.7 and 25.8.8.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology Finset
 open scoped Real Nat

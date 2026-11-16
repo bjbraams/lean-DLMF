@@ -29,7 +29,7 @@ nonnegative zero of `U`, or from the values at the origin
   DLMF 14.15.23.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set
 open scoped Real Topology

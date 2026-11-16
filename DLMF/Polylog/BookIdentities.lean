@@ -22,7 +22,7 @@ Duverney, *An Introduction to Hypergeometric Functions*, Chapter 8 and Appendix 
 The complex polylogarithm uses the principal continuation on `ℂ \ [1,∞)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter MeasureTheory Set Finset
 open scoped Topology Real ComplexConjugate
@@ -31,6 +31,7 @@ namespace DLMF.Polylog
 
 /-- The real inverse polytangent, the imaginary part of the principal polylogarithm
 on the imaginary axis. Duverney (8.50)–(8.57), synopsis DU-8.13. -/
+@[expose]
 def Real.inversePolytangent (n : ℕ) (x : ℝ) : ℝ :=
   (DLMF.Zeta.polylog n (x * I)).im
 

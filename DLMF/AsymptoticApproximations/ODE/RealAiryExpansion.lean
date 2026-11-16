@@ -20,7 +20,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 11,
 Theorem 7.1 and its following discussion, pp. 409–412.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set ODE
 open scoped Real Topology Asymptotics

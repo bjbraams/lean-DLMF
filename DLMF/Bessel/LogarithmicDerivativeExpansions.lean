@@ -16,7 +16,7 @@ prefactor. Differentiating in the logarithmic coordinate supplies one factor
 `exp(w)` relative to differentiating in the original argument.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Asymptotics DLMF.Core
 open scoped Real Topology
@@ -25,6 +25,7 @@ namespace DLMF.Bessel
 
 /-- The actual finite lifted Hankel expansion, with the same phase for both choices.
 Olver, Chapter 7, §5, pp. 239–241, synopsis O-7.07. -/
+@[expose]
 def hankelOnLogPartialSum (ν : ℂ) (first : Bool) (N : ℕ) (w : ℂ) : ℂ :=
   let sign : ℂ := if first then 1 else -1
   (Real.sqrt (2 / π) : ℂ) * exp (-w / 2 + sign * I * (exp w - ν * π / 2 - π / 4)) *

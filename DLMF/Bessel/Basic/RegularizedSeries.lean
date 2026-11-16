@@ -35,7 +35,7 @@ All statements hold at every parameter, since the regularized coefficients
 `1 / (n! Γ(c+n))` need no exclusion of poles.
 -/
 
-@[expose] public section
+public section
 
 open Complex FormalMultilinearSeries
 open scoped Real Nat Topology ENNReal ComplexConjugate

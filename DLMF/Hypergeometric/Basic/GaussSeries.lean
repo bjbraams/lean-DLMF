@@ -45,7 +45,7 @@ series is `ordinaryHypergeometricSeries_symm`. Further special values (DLMF §15
 `DLMF.Hypergeometric.Basic.SpecialValues`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Nat FormalMultilinearSeries
 open scoped Topology Real ENNReal

@@ -15,7 +15,7 @@ Temme, *Special Functions* (1996), §13.3, Example 9, p. 342.
 The second kind uses the book's Cauchy-transform normalization.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter MeasureTheory Set Complex
 open scoped Topology
 namespace DLMF.OrthogonalPolynomials
@@ -23,6 +23,7 @@ namespace DLMF.OrthogonalPolynomials
 /-- The Jacobi second-kind Cauchy transform for real parameters greater than minus one,
 with principal powers and complex argument outside `[-1,1]`.
 Temme §13.3, Example 9, synopsis TEM-13-08. -/
+@[expose]
 def jacobiSecondKind (α β : ℝ) (n : ℕ) (z : ℂ) : ℂ :=
   (z - 1) ^ (-(α : ℂ)) * (z + 1) ^ (-(β : ℂ)) / 2 *
     ∫ t : ℝ in (-1 : ℝ)..1, ((1 - t : ℝ) ^ α * (1 + t : ℝ) ^ β : ℝ) *

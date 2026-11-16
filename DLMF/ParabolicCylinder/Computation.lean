@@ -32,7 +32,7 @@ large-argument behaviour DLMF 12.9.1, its first two derivatives tend to `0` at `
 integrations by parts then give Chebyshev coefficients of order `n⁻²`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core

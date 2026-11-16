@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic
+public import DLMF.Gamma.Basic.Definitions
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
@@ -16,7 +16,7 @@ Vertical contours are oriented upward. Integration in the real height variable
 absorbs the factor i in ds, leaving the normalization 1/(2π).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 
@@ -29,6 +29,7 @@ namespace BarnesProducts
 /-- A ratio of Gamma blocks along a vertical line. Lists retain repeated parameters.
 Andrews–Askey–Roy, *Special Functions*, §§2.4, 3.6
 (synopsis AAR-2.4.1–2.4.6 and AAR-3.6.1–3.8.2). -/
+@[expose]
 def verticalKernel (A B C D : List ℂ) (σ t : ℝ) : ℂ :=
   ((A.map fun a => Complex.Gamma (a + σ + Complex.I * t)).prod *
     (B.map fun b => Complex.Gamma (b - σ - Complex.I * t)).prod) /

@@ -33,7 +33,7 @@ viewing both sides as rational functions; that step is not formalized here. The 
 versions are in `DLMF.QHypergeometric.BasicSummations`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset Filter
 open scoped Topology

@@ -27,7 +27,7 @@ The theorem holds for every integer `n` and all complex `u`, `v`, `α`: no restr
 `|v e^{±iα}| < |u|` is needed at integer order of `J`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real Nat

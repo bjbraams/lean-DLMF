@@ -37,7 +37,7 @@ The integrand of `F` is DLMFMathlib's `LiouvilleGreen.errorDensity f f' f'' g` (
 Thm. 2.1) with `u = 1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Asymptotics MeasureTheory
 open scoped Topology
@@ -386,13 +386,18 @@ theorem liouvilleGreen_interval_isEquivalent {a₁ a₂ : ℝ} (ha : a₁ < a₂
       (fun x hx => (hv x hx).1) (fun x hx => (hv x hx).2)
       hnorm₂.1 hnorm₂.2 ((isEquivalent_iff_tendsto_one hnorm₂.1).1 (hve.trans he₂.symm))
 
-/-- DLMF 2.7.28–2.7.30: if in addition `|ξ|` is unbounded as `x → a₁+` and as `x → a₂-`, there
-are solutions `w₃ ∼ f^{-1/4} e^{ξ}` as `x → a₂-` and `w₄ ∼ f^{-1/4} e^{-ξ}` as `x → a₁+`, and
-`w₁/w₄ → 0` as `x → a₁+` (`w₁` recessive, `w₄` dominant), `w₂/w₃ → 0` as `x → a₂-`. -/
-@[dlmf 2.7.E28, dlmf 2.7.E29, dlmf 2.7.E30, dlmf 2.7.iii]
-theorem liouvilleGreen_dominant {a₁ a₂ : ℝ} (ha : a₁ < a₂) {f f' f'' g ξ : ℝ → ℝ}
+/-- DLMF 2.7.28–2.7.30: if in addition `|ξ|` is unbounded as `x → a₁+` and as `x → a₂-`, there are
+solutions `w₃ ∼ f^{-1/4} e^{ξ}` as `x → a₂-` and `w₄ ∼ f^{-1/4} e^{-ξ}` as `x → a₁+`, and
+`w₁/w₄ → 0` as `x → a₁+` (`w₁` recessive, `w₄` dominant), `w₂/w₃ → 0` as `x → a₂-`.
+Stronger than DLMF, which additionally assumes `MeasureTheory.IntegrableOn (fun t =>
+|LiouvilleGreen.errorDensity f f' f'' g t|) (Set.Ioo a₁ a₂) MeasureTheory.volume`. -/
+@[dlmf 2.7.E28 "stronger than DLMF: redundant hypotheses omitted",
+  dlmf 2.7.E29 "stronger than DLMF: redundant hypotheses omitted",
+  dlmf 2.7.E30 "stronger than DLMF: redundant hypotheses omitted",
+  dlmf 2.7.iii "stronger than DLMF: redundant hypotheses omitted"]
+theorem liouvilleGreen_dominant' {a₁ a₂ : ℝ} (ha : a₁ < a₂) {f f' f'' g ξ : ℝ → ℝ}
     (hd : IsLiouvilleGreenData f f' f'' g ξ (Ioo a₁ a₂))
-    (hV : IntegrableOn (fun t => |errorDensity f f' f'' g t|) (Ioo a₁ a₂))
+
     (hξ₁ : ¬ IsBoundedUnder (· ≤ ·) (𝓝[>] a₁) (fun x => |ξ x|))
     (hξ₂ : ¬ IsBoundedUnder (· ≤ ·) (𝓝[<] a₂) (fun x => |ξ x|))
     {w₁ w₂ : ℝ → ℝ} (hw₁ : IsLiouvilleGreenSolutionOn f g w₁ (Ioo a₁ a₂))
@@ -405,7 +410,6 @@ theorem liouvilleGreen_dominant {a₁ a₂ : ℝ} (ha : a₁ < a₂) {f f' f'' g
           w₄ ~[𝓝[>] a₁] liouvilleGreenApproximant f ξ (-1) ∧
       Tendsto (fun x => w₁ x / w₄ x) (𝓝[>] a₁) (𝓝 0) ∧
       Tendsto (fun x => w₂ x / w₃ x) (𝓝[<] a₂) (𝓝 0) := by
-  clear hV
   have hA : ∀ x ∈ Ioo a₁ a₂, 0 < f x ^ (-(1 / 4) : ℝ) :=
     fun x hx => Real.rpow_pos_of_pos (hd.pos x hx) _
   have hξA : ∀ x ∈ Ioo a₁ a₂,
@@ -451,6 +455,30 @@ theorem liouvilleGreen_dominant {a₁ a₂ : ℝ} (ha : a₁ < a₂) {f f' f'' g
     convert he₄ using 1
     ext x
     simp [liouvilleGreenApproximant]
+
+set_option linter.unusedVariables false in
+/-- DLMF 2.7.28–2.7.30: if in addition `|ξ|` is unbounded as `x → a₁+` and as `x → a₂-`, there
+are solutions `w₃ ∼ f^{-1/4} e^{ξ}` as `x → a₂-` and `w₄ ∼ f^{-1/4} e^{-ξ}` as `x → a₁+`, and
+`w₁/w₄ → 0` as `x → a₁+` (`w₁` recessive, `w₄` dominant), `w₂/w₃ → 0` as `x → a₂-`. -/
+@[dlmf 2.7.E28, dlmf 2.7.E29, dlmf 2.7.E30, dlmf 2.7.iii]
+theorem liouvilleGreen_dominant {a₁ a₂ : ℝ} (ha : a₁ < a₂) {f f' f'' g ξ : ℝ → ℝ}
+    (hd : IsLiouvilleGreenData f f' f'' g ξ (Ioo a₁ a₂))
+    (hV : IntegrableOn (fun t => |errorDensity f f' f'' g t|) (Ioo a₁ a₂))
+    (hξ₁ : ¬ IsBoundedUnder (· ≤ ·) (𝓝[>] a₁) (fun x => |ξ x|))
+    (hξ₂ : ¬ IsBoundedUnder (· ≤ ·) (𝓝[<] a₂) (fun x => |ξ x|))
+    {w₁ w₂ : ℝ → ℝ} (hw₁ : IsLiouvilleGreenSolutionOn f g w₁ (Ioo a₁ a₂))
+        (hw₂ : IsLiouvilleGreenSolutionOn f g w₂ (Ioo a₁ a₂))
+    (hw₁e : w₁ ~[𝓝[>] a₁] liouvilleGreenApproximant f ξ 1)
+        (hw₂e : w₂ ~[𝓝[<] a₂] liouvilleGreenApproximant f ξ (-1)) :
+    ∃ w₃ w₄ : ℝ → ℝ, IsLiouvilleGreenSolutionOn f g w₃ (Ioo a₁ a₂) ∧
+        IsLiouvilleGreenSolutionOn f g w₄ (Ioo a₁ a₂) ∧
+      w₃ ~[𝓝[<] a₂] liouvilleGreenApproximant f ξ 1 ∧
+          w₄ ~[𝓝[>] a₁] liouvilleGreenApproximant f ξ (-1) ∧
+      Tendsto (fun x => w₁ x / w₄ x) (𝓝[>] a₁) (𝓝 0) ∧
+      Tendsto (fun x => w₂ x / w₃ x) (𝓝[<] a₂) (𝓝 0) := by
+  exact liouvilleGreen_dominant' (a₁ := a₁) (a₂ := a₂) (ha := ha) (f := f) (f' := f') (f'' := f'')
+    (g := g) (ξ := ξ) (hd := hd) (hξ₁ := hξ₁) (hξ₂ := hξ₂) (w₁ := w₁) (w₂ := w₂) (hw₁ := hw₁)
+    (hw₂ := hw₂) (hw₁e := hw₁e) (hw₂e := hw₂e)
 
 /-- DLMF 2.7.32: `(x + ln x)^{1/2} = x^{1/2} + ½ x^{-1/2} ln x + O(x^{-3/2} (ln x)²)` as
 `x → +∞`. -/

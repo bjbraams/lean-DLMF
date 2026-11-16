@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
-public import DLMF.Airy.Basic
+public import DLMF.Bessel.Basic.Definitions
+public import DLMF.Airy.Basic.Definitions
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -18,7 +18,7 @@ pp. 334–336, synopsis O-9.06. The remainder is absolute and uniform for
 complex shifts in compact sets; no division by an Airy factor occurs.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Asymptotics
 open scoped Topology
 namespace DLMF.Bessel

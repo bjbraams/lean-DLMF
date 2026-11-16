@@ -15,7 +15,7 @@ The first-order shifted Gamma-ratio expansion transfers the first two terms of a
 quadratic-saddle expansion through multiplication by `Γ(b)/Γ(b-a)`, with its remainder.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Asymptotics
 open scoped Topology

@@ -43,7 +43,7 @@ the analytic properties of the inverse functions are in the other modules of
 `DLMF.Elementary.Hyperbolic`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set
 
@@ -52,56 +52,71 @@ open scoped Real Topology
 namespace DLMF.Elementary
 
 /-- The hyperbolic cosecant, totalized at its poles. -/
-@[dlmf 4.28.E5]
+@[expose,
+  dlmf 4.28.E5]
 def csch (z : ℂ) : ℂ := (Complex.sinh z)⁻¹
 
 /-- The hyperbolic secant, totalized at its poles. -/
-@[dlmf 4.28.E6]
+@[expose,
+  dlmf 4.28.E6]
 def sech (z : ℂ) : ℂ := (Complex.cosh z)⁻¹
 
 /-- The hyperbolic cotangent, totalized at its poles. -/
-@[dlmf 4.28.E7]
+@[expose,
+  dlmf 4.28.E7]
 def coth (z : ℂ) : ℂ := Complex.cosh z/Complex.sinh z
 
 /-- The open principal domain of arcsinh (the imaginary rays beyond ±i are cut); it equals
 `arctanCutPlane` (`arcsinhDomain_eq_arctanCutPlane`). -/
+@[expose]
 def arcsinhDomain : Set ℂ := {z | z.re ≠ 0 ∨ |z.im| < 1}
 
 /-- The open principal domain of arccosh, with the real ray up to 1 removed. -/
+@[expose]
 def arccoshDomain : Set ℂ := {z | z.im ≠ 0 ∨ 1 < z.re}
 
 /-- The open principal domain of arctanh (the real rays beyond ±1 are cut). -/
+@[expose]
 def arctanhDomain : Set ℂ := {z | z.im ≠ 0 ∨ |z.re| < 1}
 
 /-- The open principal domain of arccsch, obtained by inversion of the arcsinh domain. -/
+@[expose]
 def arccschDomain : Set ℂ := {z | z ≠ 0 ∧ z⁻¹ ∈ arcsinhDomain}
 
 /-- The open principal domain of arcsech, obtained by inversion of the arccosh domain. -/
+@[expose]
 def arcsechDomain : Set ℂ := {z | z ≠ 0 ∧ z⁻¹ ∈ arccoshDomain}
 
 /-- The open principal domain of arccoth, with the segment [-1,1] removed. -/
+@[expose]
 def arccothDomain : Set ℂ := {z | z.im ≠ 0 ∨ 1 < |z.re|}
 
 /-- Principal inverse sinh; cut-side statements below remove the tie at the square-root cut. -/
-@[dlmf 4.37.E16]
+@[expose,
+  dlmf 4.37.E16]
 def arcsinh (z : ℂ) : ℂ := Complex.log (Complex.sqrt (z^2+1)+z)
 
 /-- Principal inverse cosh, with the square roots factored to preserve the negative half-plane. -/
+@[expose]
 def arccosh (z : ℂ) : ℂ := Complex.log (z+Complex.sqrt (z-1)*Complex.sqrt (z+1))
 
 /-- Principal inverse tanh off its poles, with the principal logarithm's cut convention. -/
-@[dlmf 4.37.E24]
+@[expose,
+  dlmf 4.37.E24]
 def arctanh (z : ℂ) : ℂ := Complex.log ((1+z)/(1-z))/2
 
 /-- Principal inverse hyperbolic cosecant. -/
-@[dlmf 4.37.E7]
+@[expose,
+  dlmf 4.37.E7]
 def arccsch (z : ℂ) : ℂ := arcsinh z⁻¹
 
 /-- Principal inverse hyperbolic secant. -/
-@[dlmf 4.37.E8]
+@[expose,
+  dlmf 4.37.E8]
 def arcsech (z : ℂ) : ℂ := arccosh z⁻¹
 
 /-- Principal inverse hyperbolic cotangent; the value at zero is a cut-side value. -/
+@[expose]
 def arccoth (z : ℂ) : ℂ := if z=0 then π*I/2 else arctanh z⁻¹
 
 /-- Identity under the stated parameter and domain assumptions: `coth z=(Complex.tanh z)⁻¹`. -/

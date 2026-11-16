@@ -42,7 +42,7 @@ agree near `0` (`jacobiSystem_eventuallyEq_of_initial`) and then everywhere by t
 principle `eq_of_eventuallyEq_of_poleDichotomy` (poles included, from Tables 22.4.1–22.4.2).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Topology
@@ -135,7 +135,8 @@ theorem mul_sqrt_one_sub_sq_imagModulus (k : ℝ) :
 
 /-- The modulus `k₁ = k/√(1 + k²)` of DLMF 22.17.5 for complex `k` (principal square root;
 DLMF 22.17(i): either value of the square root can be chosen). -/
-@[dlmf 22.17.E5]
+@[expose,
+  dlmf 22.17.E5]
 def jacobiImagModulusk (k : ℂ) : ℂ := k / (1 + k ^ 2) ^ (1 / 2 : ℂ)
 
 /-- DLMF 22.17.6–22.17.8 jointly (imaginary modulus). -/

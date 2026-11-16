@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.ContinuousBetaIntegrals
-public import DLMF.Gamma.Basic
+public import DLMF.Gamma.Basic.Definitions
 public import Mathlib.Topology.Defs.Filter
 
 /-!
@@ -18,7 +18,7 @@ limit is the actual Wilson half-line Gamma integral, rather than only a formal
 replacement of shifted factorials by Gamma factors.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory DLMF.QSeries
 open scoped Topology

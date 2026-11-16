@@ -16,7 +16,7 @@ its tangent `i` cancels the `i` in `2πi`. Principal powers are used, with their
 positive normalization on the positive real axis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory
 open scoped Real
@@ -25,6 +25,7 @@ namespace DLMF.Statistical
 
 /-- The vertical Marcum inversion kernel with the contour parameter derivative removed.
 Temme (11.67)–(11.69), synopsis TEM-11-17. -/
+@[expose]
 def marcumVerticalKernel (μ x y c t : ℝ) : ℂ :=
   let s : ℂ := c + t * I
   exp (x / s + y * s) * s ^ (-(μ : ℂ)) / (1 - s)

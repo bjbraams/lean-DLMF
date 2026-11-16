@@ -63,7 +63,7 @@ Gauss's arithmetic-geometric mean and its use for computing the complete integra
 * NIST DLMF §19.8.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology NNReal
@@ -75,19 +75,22 @@ open DLMF.JacobiElliptic
 /-! ### §19.8(i) Gauss's arithmetic-geometric mean -/
 
 /-- DLMF's arithmetic means `aₙ` (19.8.1): `a₀`, `a_{n+1} = (aₙ + gₙ)/2`. -/
-@[dlmf 19.8.E1]
+@[expose,
+  dlmf 19.8.E1]
 def agmSeqA (a₀ g₀ : ℝ≥0) : ℕ → ℝ≥0
   | 0 => a₀
   | n + 1 => (NNReal.agmSequences a₀ g₀ n).2
 
 /-- DLMF's geometric means `gₙ` (19.8.1): `g₀`, `g_{n+1} = √(aₙ gₙ)`. -/
-@[dlmf 19.8.E1]
+@[expose,
+  dlmf 19.8.E1]
 def agmSeqG (a₀ g₀ : ℝ≥0) : ℕ → ℝ≥0
   | 0 => g₀
   | n + 1 => (NNReal.agmSequences a₀ g₀ n).1
 
 /-- DLMF 19.8.2: `cₙ = √(aₙ² - gₙ²)`. -/
-@[dlmf 19.8.E2]
+@[expose,
+  dlmf 19.8.E2]
 def agmSeqC (a₀ g₀ : ℝ≥0) (n : ℕ) : ℝ :=
   Real.sqrt ((agmSeqA a₀ g₀ n : ℝ) ^ 2 - (agmSeqG a₀ g₀ n : ℝ) ^ 2)
 
@@ -233,11 +236,11 @@ private lemma agmSeqC_sq_succ (a₀ g₀ : ℝ≥0) (n : ℕ) :
   have h0 : (0 : ℝ) ≤ agmSeqG a₀ g₀ (n + 1) := NNReal.coe_nonneg _
   rw [agmSeqC, Real.sq_sqrt (by nlinarith)]
 
-/-- DLMF 19.8.6: for `-∞ < k² < 1` (`k² = m` real), `a₀ = 1`, `g₀ = k'`,
-`E(k) = (π/(2M(1, k')))(a₀² - ∑ₙ 2^{n-1} cₙ²) = K(k)(a₁² - ∑_{n≥2} 2^{n-1} cₙ²)`.
-The sum is written with `cₙ² = aₙ² - gₙ²` (DLMF 19.8.2), so that `c₀² = k² = m` also for `m < 0`.
-Corrected 2026-10-25: the earlier `agmSeqC 1 g₀ n ^ 2` is a real square root and gave `c₀ = 0`
-for `m < 0`, which made the first identity false (mpmath at `m = -1`). -/
+/-- DLMF 19.8.6: for real `m = k² < 1`, `a₀ = 1`, `g₀ = k'`,
+`E(k) = (π/(2M(1, k')))(a₀² - ∑ₙ 2^{n-1} cₙ²)
+= K(k)(a₁² - ∑_{n≥2} 2^{n-1} cₙ²)`.
+The differences `cₙ² = aₙ² - gₙ²` of DLMF 19.8.2 are signed real quantities:
+in particular `c₀² = k² = m` also when `m < 0`. -/
 @[dlmf 19.8.E6]
 theorem completeEllipticE_eq_agm {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm : m < 1) :
     let g₀ : ℝ≥0 := NNReal.sqrt (1 - m).toNNReal
@@ -326,7 +329,8 @@ theorem completeEllipticE_eq_agm {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm : m < 
 /-- The sequences `(pₙ, εₙ, Qₙ)` of DLMF 19.8.8 with `a₀ = 1`, `g₀`, initial `p₀`, `Q₀ = 1`:
 `p_{n+1} = (pₙ² + aₙgₙ)/(2pₙ)`, `εₙ = (pₙ² - aₙgₙ)/(pₙ² + aₙgₙ)`, `Q_{n+1} = Qₙεₙ/2`
 (returned as `(pₙ, Qₙ)`; `εₙ` is `agmPiEps`). -/
-@[dlmf 19.8.E8]
+@[expose,
+  dlmf 19.8.E8]
 def agmPiSeq (g₀ : ℝ≥0) (p₀ : ℝ) : ℕ → ℝ × ℝ
   | 0 => (p₀, 1)
   | n + 1 =>
@@ -336,7 +340,8 @@ def agmPiSeq (g₀ : ℝ≥0) (p₀ : ℝ) : ℕ → ℝ × ℝ
     ((p ^ 2 + ag) / (2 * p), Q * ((p ^ 2 - ag) / (p ^ 2 + ag)) / 2)
 
 /-- `εₙ = (pₙ² - aₙgₙ)/(pₙ² + aₙgₙ)` (DLMF 19.8.8). -/
-@[dlmf 19.8.E8]
+@[expose,
+  dlmf 19.8.E8]
 def agmPiEps (g₀ : ℝ≥0) (p₀ : ℝ) (n : ℕ) : ℝ :=
   ((agmPiSeq g₀ p₀ n).1 ^ 2 - agmSeqA 1 g₀ n * agmSeqG 1 g₀ n) /
     ((agmPiSeq g₀ p₀ n).1 ^ 2 + agmSeqA 1 g₀ n * agmSeqG 1 g₀ n)

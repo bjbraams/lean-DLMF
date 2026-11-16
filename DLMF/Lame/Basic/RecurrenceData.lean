@@ -29,7 +29,7 @@ variable `φ`, stability (DLMF §29.9) and the asymptotic coefficients of DLMF �
 * `lameODECoeff`: the coefficients of Lamé's equation in the form of `Complex.linearODEValue`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Set Filter
 open scoped Real Topology
@@ -51,7 +51,8 @@ namespace LameRecurrence
 
 /-- The coefficient `α_p` (DLMF 29.3.11, 29.3.14, 29.3.16, 29.3.17, 29.6.11, 29.6.26, 29.6.41,
 29.6.56). -/
-@[dlmf 29.3.E11, dlmf 29.3.E14, dlmf 29.3.E16, dlmf 29.3.E17, dlmf 29.6.E11, dlmf 29.6.E26,
+@[expose,
+  dlmf 29.3.E11, dlmf 29.3.E14, dlmf 29.3.E16, dlmf 29.3.E17, dlmf 29.6.E11, dlmf 29.6.E26,
   dlmf 29.6.E41, dlmf 29.6.E56]
 def alpha : LameRecurrence → ℝ → ℝ → ℕ → ℝ
   | A0, ν, k, p =>
@@ -67,7 +68,8 @@ def alpha : LameRecurrence → ℝ → ℝ → ℕ → ℝ
 
 /-- The coefficient `β_p` (DLMF 29.3.12, 29.3.13, 29.3.15, 29.3.17, 29.6.11, 29.6.26, 29.6.41,
 29.6.56). -/
-@[dlmf 29.3.E12, dlmf 29.3.E13, dlmf 29.3.E15, dlmf 29.3.E17, dlmf 29.6.E11, dlmf 29.6.E26,
+@[expose,
+  dlmf 29.3.E12, dlmf 29.3.E13, dlmf 29.3.E15, dlmf 29.3.E17, dlmf 29.6.E11, dlmf 29.6.E26,
   dlmf 29.6.E41, dlmf 29.6.E56]
 def beta : LameRecurrence → ℝ → ℝ → ℕ → ℝ
   | A0, _, k, p => 4 * p ^ 2 * (2 - k ^ 2)
@@ -85,7 +87,8 @@ def beta : LameRecurrence → ℝ → ℝ → ℕ → ℝ
 
 /-- The coefficient `γ_p` (DLMF 29.3.12, 29.3.14, 29.3.16, 29.3.17, 29.6.11, 29.6.26, 29.6.41,
 29.6.56). -/
-@[dlmf 29.3.E12, dlmf 29.3.E14, dlmf 29.3.E16, dlmf 29.3.E17, dlmf 29.6.E11, dlmf 29.6.E26,
+@[expose,
+  dlmf 29.3.E12, dlmf 29.3.E14, dlmf 29.3.E16, dlmf 29.3.E17, dlmf 29.6.E11, dlmf 29.6.E26,
   dlmf 29.6.E41, dlmf 29.6.E56]
 def gamma : LameRecurrence → ℝ → ℝ → ℕ → ℝ
   | A0, ν, k, p => (ν - 2 * p + 2) * (ν + 2 * p - 1) * k ^ 2 / 2
@@ -101,6 +104,7 @@ def gamma : LameRecurrence → ℝ → ℝ → ℕ → ℝ
 their analogues): `(β₀ - H)c₀ + α₀c₁ = 0` and
 `γ_p c_{p-1} + (β_p - H)c_p + α_p c_{p+1} = 0` for `p ≥ 1`. The index `p` of `c` is the
 position in the coefficient list (`c p = A_{2p}`, `A_{2p+1}`, `B_{2p+2}`, …). -/
+@[expose]
 def Satisfies (r : LameRecurrence) (ν k H : ℝ) (c : ℕ → ℝ) : Prop :=
   (r.beta ν k 0 - H) * c 0 + r.alpha ν k 0 * c 1 = 0 ∧
     ∀ p : ℕ, r.gamma ν k (p + 1) * c p + (r.beta ν k (p + 1) - H) * c (p + 1) +
@@ -110,7 +114,8 @@ end LameRecurrence
 
 /-- The left side of the continued-fraction equation 29.3.10 (finite):
 `β_p - H - α_{p-1}γ_p/(β_{p-1} - H - ⋯ - α₀γ₁/(β₀ - H))`. -/
-@[dlmf 29.3.E10]
+@[expose,
+  dlmf 29.3.E10]
 def lameContinuedFractionLeft (r : LameRecurrence) (ν k H : ℝ) : ℕ → ℝ
   | 0 => r.beta ν k 0 - H
   | p + 1 => r.beta ν k (p + 1) - H - r.alpha ν k p * r.gamma ν k (p + 1) /
@@ -118,7 +123,8 @@ def lameContinuedFractionLeft (r : LameRecurrence) (ν k H : ℝ) : ℕ → ℝ
 
 /-- The truncation at depth `d` of the right side of 29.3.10:
 `α_pγ_{p+1}/(β_{p+1} - H - α_{p+1}γ_{p+2}/(β_{p+2} - H - ⋯))` with `d` partial denominators. -/
-@[dlmf 29.3.E10]
+@[expose,
+  dlmf 29.3.E10]
 def lameContinuedFractionRight (r : LameRecurrence) (ν k H : ℝ) : ℕ → ℕ → ℝ
   | _, 0 => 0
   | p, d + 1 => r.alpha ν k p * r.gamma ν k (p + 1) /
@@ -130,6 +136,7 @@ def lameContinuedFractionRight (r : LameRecurrence) (ν k H : ℝ) : ℕ → ℕ
 of 29.2.5, `(4/π) ∫₀^K w(x) cos(jφ(x)) ρ(x) dx` with `ρ = dn(x, k)` (`weighted`; this is
 `(4/π) ∫₀^{π/2} w cos(jφ) dφ`, giving `A_j` in 29.6.1 and 29.6.16) or `ρ = 1` (giving `C_j` in
 29.6.8 and 29.6.23, where `w/dn` is expanded). -/
+@[expose]
 def Real.lameCosCoeff (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) : ℝ :=
   4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
     w x * Real.cos (j * Real.lamePhi x k) *
@@ -137,6 +144,7 @@ def Real.lameCosCoeff (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) : 
 
 /-- The sine Fourier coefficient `(4/π) ∫₀^K w(x) sin(jφ(x)) ρ(x) dx` (`ρ = dn` if `weighted`,
 giving `B_j` in 29.6.31 and 29.6.46; `ρ = 1` giving `D_j` in 29.6.38 and 29.6.53). -/
+@[expose]
 def Real.lameSinCoeff (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) : ℝ :=
   4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
     w x * Real.sin (j * Real.lamePhi x k) *
@@ -146,37 +154,44 @@ def Real.lameSinCoeff (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) : 
 
 /-- Lamé's equation 29.2.1 with parameters `k, h, ν` is stable if all its real solutions are
 bounded on `ℝ` (DLMF §29.9). -/
-@[dlmf 29.9]
+@[expose,
+  dlmf 29.9]
 def Real.IsLameStable (h ν k : ℝ) : Prop :=
   ∀ w : ℝ → ℝ, Real.IsLameSolution h ν k w → ∃ C, ∀ x, |w x| ≤ C
 
 /-! ### Asymptotic coefficients (§29.7(i)) -/
 
 /-- `κ = k(ν(ν+1))^{1/2}` (DLMF 29.7.2). -/
-@[dlmf 29.7.E2]
+@[expose,
+  dlmf 29.7.E2]
 def lameKappa (ν k : ℝ) : ℝ := k * Real.sqrt (ν * (ν + 1))
 
 /-- The coefficient `τ₀ = (1 + k²)(1 + p²)/2³` (DLMF 29.7.3). -/
-@[dlmf 29.7.E3]
+@[expose,
+  dlmf 29.7.E3]
 def lameTau0 (p k : ℝ) : ℝ := (1 + k ^ 2) * (1 + p ^ 2) / 2 ^ 3
 
 /-- The coefficient `τ₁ = p((1 + k²)²(p² + 3) - 4k²(p² + 5))/2⁶` (DLMF 29.7.4). -/
-@[dlmf 29.7.E4]
+@[expose,
+  dlmf 29.7.E4]
 def lameTau1 (p k : ℝ) : ℝ := p / 2 ^ 6 * ((1 + k ^ 2) ^ 2 * (p ^ 2 + 3) - 4 * k ^ 2 * (p ^ 2 + 5))
 
 /-- The coefficient `τ₂ = (1 + k²)(1 - k²)²(5p⁴ + 34p² + 9)/2¹⁰` (DLMF 29.7.6). -/
-@[dlmf 29.7.E6]
+@[expose,
+  dlmf 29.7.E6]
 def lameTau2 (p k : ℝ) : ℝ := (1 + k ^ 2) * (1 - k ^ 2) ^ 2 * (5 * p ^ 4 + 34 * p ^ 2 + 9) / 2 ^ 10
 
 /-- The coefficient `τ₃` of DLMF 29.7.7. -/
-@[dlmf 29.7.E7]
+@[expose,
+  dlmf 29.7.E7]
 def lameTau3 (p k : ℝ) : ℝ :=
   p / 2 ^ 14 * ((1 + k ^ 2) ^ 4 * (33 * p ^ 4 + 410 * p ^ 2 + 405) -
     24 * k ^ 2 * (1 + k ^ 2) ^ 2 * (7 * p ^ 4 + 90 * p ^ 2 + 95) +
     16 * k ^ 4 * (9 * p ^ 4 + 130 * p ^ 2 + 173))
 
 /-- The coefficient `τ₄` of DLMF 29.7.8. -/
-@[dlmf 29.7.E8]
+@[expose,
+  dlmf 29.7.E8]
 def lameTau4 (p k : ℝ) : ℝ :=
   1 / 2 ^ 16 * ((1 + k ^ 2) ^ 5 * (63 * p ^ 6 + 1260 * p ^ 4 + 2943 * p ^ 2 + 486) -
     8 * k ^ 2 * (1 + k ^ 2) ^ 3 * (49 * p ^ 6 + 1010 * p ^ 4 + 2493 * p ^ 2 + 432) +
@@ -184,6 +199,7 @@ def lameTau4 (p k : ℝ) : ℝ :=
 
 /-- The coefficients of Lamé's equation 29.2.1 in the form of `Complex.linearODEValue`
 (index `0`: coefficient of `w`, index `1`: coefficient of `w'`). -/
+@[expose]
 def lameODECoeff (h ν k : ℂ) : Fin 2 → ℂ → ℂ :=
   ![fun z => h - ν * (ν + 1) * k ^ 2 * jacobiSn z k ^ 2, fun _ => 0]
 

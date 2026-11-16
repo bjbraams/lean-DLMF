@@ -40,7 +40,7 @@ remainder bounded by the comparison integral `∫₀^∞ exp(-½τ² + yτ) |τ 
 term-by-term integration with a uniform Taylor remainder for `f(α, w)` about `w = a`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset
 open scoped Topology

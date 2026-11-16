@@ -23,7 +23,7 @@ singularity at `c = b²/q`, where the product form is replaced by its limit.
 * `q_odd_heine_removable`: the limit of the odd product form at its removable singularity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset DLMF.QSeries
 open scoped Topology
 namespace DLMF.QHypergeometric

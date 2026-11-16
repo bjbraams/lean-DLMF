@@ -50,7 +50,7 @@ Corrections, verified by brute force:
 * NIST DLMF §26.10.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -60,7 +60,7 @@ open DLMF.QSeries DLMF.Partitions
 
 namespace DLMF.Combinatorics
 
-/-! ### Rogers–Ramanujan (agent p26a) -/
+/-! ### Rogers–Ramanujan -/
 
 /-- Coefficients of two natural-number power series agreeing on the unit disk are equal. -/
 private lemma coeff_eq_of_hasSum_nat_mul_pow {a b : ℕ → ℕ} {F : ℂ → ℂ}
@@ -215,6 +215,7 @@ theorem partitionCountSchur_le (n : ℕ) : partitionCountSchur n ≤ partitionCo
   exact Finset.card_le_card fun p => by simp only [mem_filter]; exact fun h => ⟨h.1, h.2.1⟩
 
 /-- A partition of `n` from a multiset of positive parts. -/
+@[expose]
 def partitionOfParts (n : ℕ) (s : Multiset ℕ) (hpos : ∀ i ∈ s, 0 < i) (hs : s.sum = n) :
     n.Partition := ⟨s, fun hi => hpos _ hi, hs⟩
 
@@ -350,17 +351,20 @@ theorem partitionCountDistinct_isEquivalent :
   sorry
 
 /-- (26.10.20): the sawtooth `[[x]] = x - ⌊x⌋ - 1/2` for `x ∉ ℤ`, `[[x]] = 0` for `x ∈ ℤ`. -/
-@[dlmf 26.10.E20]
+@[expose,
+  dlmf 26.10.E20]
 def sawtooth (x : ℝ) : ℝ := if Int.fract x = 0 then 0 else x - ⌊x⌋ - 1 / 2
 
 /-- (26.10.19): `f(h, k) = ∑_{j=1}^k [[(2j-1)/(2k)]] [[h(2j-1)/k]]`. -/
-@[dlmf 26.10.E19]
+@[expose,
+  dlmf 26.10.E19]
 def distinctPartitionDedekindSum (h k : ℕ) : ℝ :=
   ∑ j ∈ Icc 1 k, sawtooth ((2 * j - 1 : ℝ) / (2 * k)) * sawtooth ((h : ℝ) * (2 * j - 1) / k)
 
 /-- (26.10.18), corrected: `A_k(n) = ∑_{1 ≤ h ≤ k, (h,k) = 1} e^{π i f(h,k) - 2π i n h/k}`.
 DLMF prints the range `1 < h ≤ k`, which gives `A_1(n) = 0` (see the module docstring). -/
-@[dlmf 26.10.E18 "corrected: summation range 1 ≤ h ≤ k (printed 1 < h ≤ k)"]
+@[expose,
+  dlmf 26.10.E18 "corrected: summation range 1 ≤ h ≤ k (printed 1 < h ≤ k)"]
 def distinctPartitionKloosterman (k n : ℕ) : ℂ :=
   ∑ h ∈ Icc 1 k with Nat.Coprime h k,
     Complex.exp (Real.pi * Complex.I * distinctPartitionDedekindSum h k -

@@ -34,18 +34,20 @@ hypotheses. The finite-difference form, the Leibniz rule and the limits of itera
 `DLMF.QHypergeometric.Calculus.QDerivative`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter
 open scoped Topology
 open DLMF.QSeries
 namespace DLMF.QHypergeometric
 
 /-- Jackson's q-derivative with the derivative value at the origin specified in DLMF. -/
-@[dlmf 17.2.E41]
+@[expose,
+  dlmf 17.2.E41]
 def qDerivExtended (q : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   if z=0 then deriv f 0 else DLMF.QSeries.qDeriv q f z
 
 /-- The n-fold q-derivative, including its DLMF value at the origin. -/
+@[expose]
 def qDerivIterate (n : ℕ) (q : ℂ) (f : ℂ → ℂ) : ℂ → ℂ :=
   (fun g : ℂ → ℂ => qDerivExtended q g)^[n] f
 
@@ -77,7 +79,8 @@ theorem qDeriv_limit {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℂ f z)
   · simpa [qDerivExtended,hz] using DLMF.QSeries.tendsto_qDeriv hf.hasDerivAt hz
 
 /-- The bilateral Jackson integral, used only together with convergence hypotheses. -/
-@[dlmf 17.2.E48]
+@[expose,
+  dlmf 17.2.E48]
 def jacksonBilateral (q : ℂ) (f : ℂ → ℂ) : ℂ :=
   (1-q)*∑' n : ℤ, q^n*f (q^n)
 

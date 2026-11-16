@@ -5,6 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMF.Theta.Basic
+
+public import DLMF.Theta.Basic.FourierDerivatives
+
 public import DLMF.Theta.JointConvergence
 
 public import DLMF.Theta.SeriesAndZeros

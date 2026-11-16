@@ -14,8 +14,8 @@ public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 public import Mathlib.NumberTheory.LSeries.ZMod
 public import Mathlib.NumberTheory.LSeries.Dirichlet
 public import DLMF.Gamma.Polygamma
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 
 /-!
 # Hurwitz zeta series and continuation
@@ -53,7 +53,7 @@ iterated parameter derivative formula `iteratedDeriv_hurwitzZetaComplex_param`. 
 conventions for the two Hurwitz zeta functions are described in `DLMF.Zeta.Hurwitz`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory HurwitzZeta
 
@@ -67,6 +67,7 @@ namespace DLMF.Zeta
 open DLMF.Hypergeometric (pochhammer)
 
 /-- The Euler–Maclaurin sequence whose limit defines `hurwitzZetaComplex s z`. -/
+@[expose]
 def hurwitzEMSeq (s z : ℂ) (N : ℕ) : ℂ :=
   (∑ n ∈ Finset.range N, (z + n) ^ (-s)) + (z + N) ^ (1 - s) / (s - 1) + (z + N) ^ (-s) / 2 +
     ∑ k ∈ Finset.range (⌈(1 - s.re) / 2⌉₊ + 1),
@@ -917,12 +918,11 @@ theorem iteratedDeriv_hurwitzZetaComplex_param {s a : ℂ} (hs : s ≠ 1) (hs' :
     rw [show s + (n + 1) = s + n + 1 by ring]
     ring
 
-/-- **Taylor series in `a` about `1`** (DLMF 25.11.10): for `s ≠ 1` and `|a - 1| < 1`,
-`ζ(s, a) = ∑_{n≥0} ((s)_n/n!) ζ(n+s) (1-a)^n`.
-
-Corrected statement (2026-10-25): the hypothesis `hs' : ∀ m : ℕ, s ≠ -m` is added. At
-`s = 0, -1, -2, …` the term with `n + s = 1` is DLMF's limit of `(s)_n ζ(n+s)`, whereas Lean's
-`pochhammer s n · ζ(1)` gives `0`; see `not_hasSum_hurwitzZetaComplex_taylor_zero`. -/
+/-- DLMF 25.11.10: for `s ≠ 1`, `|a - 1| < 1` and nonpole `s`,
+`ζ(s,a) = ∑_{n≥0} ((s)_n/n!) ζ(n+s) (1-a)^n`.
+At `s = 0, -1, -2, …`, the term with `n + s = 1` requires the limit of
+`(s)_n ζ(n+s)`. The totalized product gives zero, so the nonpole hypothesis is essential
+for this series formulation (`not_hasSum_hurwitzZetaComplex_taylor_zero`). -/
 @[dlmf 25.11.E10]
 theorem hasSum_hurwitzZetaComplex_taylor {s a : ℂ} (hs : s ≠ 1) (hs' : ∀ m : ℕ, s ≠ -m)
     (ha : ‖a - 1‖ < 1) :

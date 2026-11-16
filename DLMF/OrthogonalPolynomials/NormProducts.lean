@@ -15,7 +15,7 @@ Andrews, Askey and Roy, *Special Functions*, Theorem 5.2.5 and Corollary 5.2.3
 (synopsis AAR-5.2.2–5.2.6). Both statements follow directly from positive norms.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Polynomial MeasureTheory
 namespace DLMF.OrthogonalPolynomials
 

@@ -45,7 +45,7 @@ therefore the continuation. Euler's integral is jointly holomorphic in `(a, b, c
 `Complex.differentiableOn_intervalIntegral_of_locally_dominated`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory intervalIntegral FormalMultilinearSeries
 open scoped Topology Interval
@@ -120,6 +120,7 @@ theorem differentiable_regularizedGaussHypergeometricFun_of_differentiable {E : 
 /-! ### Euler's integral and the fixed-shift recursion -/
 
 /-- The Euler region in `(a, b, c, z)`. -/
+@[expose]
 def eulerRegion : Set (ℂ × ℂ × ℂ × ℂ) :=
   {q | 0 < q.2.1.re ∧ 0 < (q.2.2.1 - q.2.1).re ∧ q.2.2.2 ∈ cutPlane}
 
@@ -236,12 +237,14 @@ theorem differentiableOn_regularizedGaussHypergeometricIntegral_eulerRegion :
 
 /-- The continuation recursion with a fixed number `p` of `b`-shifts, ending in Euler's
 integral. -/
+@[expose]
 def regularizedGaussHGShiftB : ℕ → ℂ → ℂ → ℂ → ℂ → ℂ
   | 0, a, b, c, z => regularizedGaussHypergeometricIntegral a b c z
   | p + 1, a, b, c, z => regularizedGaussHGShiftB p a (b + 1) c z -
       a * z * regularizedGaussHGShiftB p (a + 1) (b + 1) (c + 1) z
 
 /-- The continuation recursion with a fixed number `q` of `c`-shifts followed by `p` `b`-shifts. -/
+@[expose]
 def regularizedGaussHGShift (p : ℕ) : ℕ → ℂ → ℂ → ℂ → ℂ → ℂ
   | 0, a, b, c, z => regularizedGaussHGShiftB p a b c z
   | q + 1, a, b, c, z => (c - a) * regularizedGaussHGShift p q a b (c + 1) z +

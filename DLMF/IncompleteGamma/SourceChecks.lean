@@ -36,7 +36,7 @@ at least `√ξ`, which is unbounded as `x` approaches zero. The proof uses exac
 bounds and is independent of the uniform asymptotic estimate.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex DLMF.Hypergeometric DLMF.OrthogonalPolynomials
 

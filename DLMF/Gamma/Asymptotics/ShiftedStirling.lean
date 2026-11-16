@@ -41,7 +41,7 @@ all-order expansion of `Γ(t + a)/Γ(t + b)`.
 * N. M. Temme, *Special Functions*, Wiley, 1996, §3.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory
 
@@ -71,6 +71,7 @@ open scoped Nat
 /-! ### Expansions at `0⁺` -/
 
 /-- `f(s) = ∑_{n<N} cₙ sⁿ + O(s^N)` as `s → 0⁺`, for every `N`. -/
+@[expose]
 def HasSeriesAtZero (f : ℝ → ℂ) (c : ℕ → ℂ) : Prop :=
   ∀ N : ℕ, (fun s : ℝ => f s - ∑ n ∈ Finset.range N, c n * (s : ℂ) ^ n) =O[𝓝[>] 0]
     fun s => s ^ N
@@ -352,10 +353,12 @@ theorem hasAsymptoticExpansion_binetMu_add (a : ℂ) :
 /-! ### The elementary part of the shifted Stirling expansion -/
 
 /-- `(t + a - 1/2)(log(t + a) - log t) - a`. -/
+@[expose]
 def stirlingLogPart (a : ℂ) (t : ℝ) : ℂ :=
   ((t : ℂ) + a - 1 / 2) * (log ((t : ℂ) + a) - log t) - a
 
 /-- Coefficients of `stirlingLogPart`. -/
+@[expose]
 def stirlingLogCoeff (a : ℂ) (n : ℕ) : ℂ :=
   (-1) ^ n * (a ^ (n + 2) / ((n + 1) * (n + 2)) - a ^ (n + 1) / (2 * (n + 1)))
 
@@ -484,6 +487,7 @@ theorem hasAsymptoticExpansion_stirlingLogPart (a : ℂ) :
 /-! ### The shifted Stirling expansion (DLMF 5.11.8) -/
 
 /-- The coefficients `(-1)ⁿ B_{n+2}(a)/((n+1)(n+2))` of DLMF 5.11.8. -/
+@[expose]
 def stirlingShiftCoeff (a : ℂ) (n : ℕ) : ℂ :=
   (-1) ^ n * Polynomial.aeval a (Polynomial.bernoulli (n + 2)) / ((n + 1) * (n + 2))
 
@@ -560,6 +564,7 @@ theorem stirlingLogCoeff_add_coeff (a : ℂ) (n : ℕ) :
   ring
 
 /-- `B(t + a) - ((t + a - 1/2) log t - t + (1/2) log 2π)`, with `B` the Binet exponent. -/
+@[expose]
 def stirlingShiftRem (a : ℂ) (t : ℝ) : ℂ :=
   binetExponent (t + a) - (((t : ℂ) + a - 1 / 2) * log t - t + (1 / 2) * log (2 * π))
 

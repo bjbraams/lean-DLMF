@@ -30,7 +30,7 @@ conditions explicit.
   satisfying DLMF 12.10.14.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -95,7 +95,7 @@ lemma CylinderUniformExpansion.olverUBar_eq (s : ℕ) (t : ℝ) :
   have e1 : ((t:ℂ)^2+1)^(3*(s:ℂ)/2) = (((t^2+1) ^ (3*(s:ℝ)/2) : ℝ) : ℂ) := by
     rw [Complex.ofReal_cpow hy.le]; push_cast; rfl
   have e0 : I^s * aeval (-I * t) (pcfOlverU s) =
-      (((CylinderUniformExpansion.Q s).eval t : ℝ) : ℂ) :=
+      (((CylinderUniformExpansion.qPolynomial s).eval t : ℝ) : ℂ) :=
     CylinderUniformExpansion.barPoly_real (CylinderLiouvilleGreen.olverPair_inv s).1 t
   rw [pcfOlverUBar, e0, e1, CylinderUniformExpansion.posCoeff,
     Real.rpow_neg hy.le]
@@ -103,6 +103,7 @@ lemma CylinderUniformExpansion.olverUBar_eq (s : ℕ) (t : ℝ) :
   rw [div_eq_mul_inv]
 
 /-- The barred derivative coefficient `B̄_s = Ā_s - AA'Ā_{s-1} - A²Ā_{s-1}'`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.posDerivCoeff (s : ℕ) (t : ℝ) : ℝ :=
   if s = 0 then 1 else CylinderUniformExpansion.posCoeff s t -
       CylinderUniformExpansion.posAmplitude t * CylinderUniformExpansion.posAmplitudeDeriv t *
@@ -119,17 +120,18 @@ lemma CylinderUniformExpansion.olverVBar_eq (s : ℕ) (t : ℝ) :
   · have hV : pcfOlverV (m+1) = pcfOlverU (m+1) + C (1/2:ℝ)*X*pcfOlverU m - (pcfOlverPair m).2 := by
       simp [pcfOlverV]
     have e1 : I^(m+1) * aeval (-I * t) (pcfOlverU (m+1)) =
-        (((CylinderUniformExpansion.Q (m+1)).eval t : ℝ) : ℂ) :=
+        (((CylinderUniformExpansion.qPolynomial (m+1)).eval t : ℝ) : ℂ) :=
       CylinderUniformExpansion.barPoly_real (CylinderLiouvilleGreen.olverPair_inv (m+1)).1 t
     have e2 : I^m * aeval (-I * t) (pcfOlverU m) =
-        (((CylinderUniformExpansion.Q m).eval t : ℝ) : ℂ) :=
+        (((CylinderUniformExpansion.qPolynomial m).eval t : ℝ) : ℂ) :=
       CylinderUniformExpansion.barPoly_real (CylinderLiouvilleGreen.olverPair_inv m).1 t
     have e3 : I^(m+1) * aeval (-I * t) (pcfOlverPair m).2 =
-        (((CylinderUniformExpansion.R m).eval t : ℝ) : ℂ) :=
+        (((CylinderUniformExpansion.rPolynomial m).eval t : ℝ) : ℂ) :=
       CylinderUniformExpansion.barPoly_real (CylinderLiouvilleGreen.olverPair_inv m).2 t
     have hnum : pcfOlverVBar (m+1) t =
-        (((CylinderUniformExpansion.Q (m+1)).eval t + t/2 * (CylinderUniformExpansion.Q m).eval t -
-        (CylinderUniformExpansion.R m).eval t : ℝ) : ℂ) := by
+        (((CylinderUniformExpansion.qPolynomial (m+1)).eval t + t/2 *
+          (CylinderUniformExpansion.qPolynomial m).eval t -
+        (CylinderUniformExpansion.rPolynomial m).eval t : ℝ) : ℂ) := by
       rw [pcfOlverVBar, hV]
       simp only [map_add, map_sub, map_mul, aeval_C, aeval_X]
       push_cast
@@ -139,8 +141,9 @@ lemma CylinderUniformExpansion.olverVBar_eq (s : ℕ) (t : ℝ) :
       rw [Complex.ofReal_cpow hy.le]; push_cast; rfl
     rw [hnum, e4]
     have hPb : CylinderUniformExpansion.posDerivCoeff (m+1) t =
-        ((CylinderUniformExpansion.Q (m+1)).eval t + t/2 * (CylinderUniformExpansion.Q m).eval t -
-        (CylinderUniformExpansion.R m).eval t) * ((t^2+1) ^ (3*((m+1:ℕ):ℝ)/2))⁻¹ := by
+        ((CylinderUniformExpansion.qPolynomial (m+1)).eval t + t/2 *
+          (CylinderUniformExpansion.qPolynomial m).eval t -
+        (CylinderUniformExpansion.rPolynomial m).eval t) * ((t^2+1) ^ (3*((m+1:ℕ):ℝ)/2))⁻¹ := by
       simp only [CylinderUniformExpansion.posDerivCoeff, Nat.succ_ne_zero, ↓reduceIte,
           Nat.add_sub_cancel]
       rw [CylinderUniformExpansion.posAmplitude_mul_posAmplitudeDeriv,
@@ -153,8 +156,8 @@ lemma CylinderUniformExpansion.olverVBar_eq (s : ℕ) (t : ℝ) :
           (t^2+1) ^ (-(3*((m+1:ℕ):ℝ)/2)) := CylinderLiouvilleGreen.rpow_mul hy (by push_cast; ring)
       have a3 : (3*((m+1:ℕ):ℝ)/2) = 3*((m+1 : ℕ) : ℝ)/2 := rfl
       push_cast at a1 a2 ⊢
-      linear_combination ((t/2) * (CylinderUniformExpansion.Q m).eval t) * a1 +
-          (-(CylinderUniformExpansion.R m).eval t) * a2
+      linear_combination ((t/2) * (CylinderUniformExpansion.qPolynomial m).eval t) * a1 +
+          (-(CylinderUniformExpansion.rPolynomial m).eval t) * a2
     rw [hPb]
     push_cast
     rw [div_eq_mul_inv]
@@ -170,7 +173,7 @@ lemma CylinderUniformExpansion.truncSeries_posDerivCoeff (M : ℕ) (u t : ℝ) (
   induction M with
   | zero =>
     simp [CylinderUniformExpansion.truncSeries, CylinderUniformExpansion.posDerivCoeff,
-        CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.Q,
+        CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.qPolynomial,
         CylinderUniformExpansion.barPoly, pcfOlverU, pcfOlverPair]
   | succ M ih =>
     simp only [CylinderUniformExpansion.truncSeries] at ih ⊢
@@ -327,7 +330,7 @@ theorem pcf_positive_parameter_uniform :
         (fun s t => pcfOlverVBar s t/(t^2+1:ℂ)^(3*(s:ℂ)/2)) univ := by
   obtain ⟨Φ, hΦ⟩ := CylinderLiouvilleGreen.exists_asymptotic CylinderUniformExpansion.barLimitCoeff
   have hc0 : CylinderUniformExpansion.barLimitCoeff 0 = 1 := by
-      rw [CylinderUniformExpansion.barLimitCoeff, CylinderUniformExpansion.Q_coeff];
+      rw [CylinderUniformExpansion.barLimitCoeff, CylinderUniformExpansion.qPolynomial_coeff];
       simp [CylinderLiouvilleGreen.limitCoeff_zero]
   obtain ⟨μ₁, hμ₁, hΦb⟩ := borel_sum_bounds_near_one hc0 hΦ
 
@@ -352,7 +355,7 @@ theorem pcf_positive_parameter_uniform :
           CylinderUniformExpansion.signTwist
           (fun s => (CylinderLiouvilleGreen.limitCoeff s : ℂ)) := by
         funext s; simp [CylinderUniformExpansion.signTwist, CylinderUniformExpansion.barLimitCoeff,
-            CylinderUniformExpansion.Q_coeff]
+            CylinderUniformExpansion.qPolynomial_coeff]
       rw [e]; exact CylinderUniformExpansion.signTwistLimitCoeff_mul_halfGammaSum
     have hG : ∀ M : ℕ, (fun μ : ℝ => (g μ * μ * Real.sqrt 2 * pcfH μ) *
         (∑ s ∈ Finset.range M, (CylinderUniformExpansion.barLimitCoeff s : ℂ) /
@@ -397,7 +400,7 @@ theorem pcf_positive_parameter_uniform :
     refine CylinderUniformExpansion.expansion_of_one_le (fun t => by
       show pcfOlverUBar 0 t / _ = 1
       rw [CylinderUniformExpansion.olverUBar_eq]
-      simp [CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.Q,
+      simp [CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.qPolynomial,
           CylinderUniformExpansion.barPoly, pcfOlverU, pcfOlverPair]) fun N hN => ?_
     obtain ⟨C, μ₀, hC, hμ₀, hcore⟩ := CylinderUniformExpansion.pos_core hN
     obtain ⟨B, μ₂, hB, hμ₂, hb⟩ :=
@@ -470,7 +473,7 @@ theorem pcf_positive_parameter_uniform :
       (hKd s t).trans (mul_le_of_le_one_right (hKd0 s)
         (inv_le_one_of_one_le₀ (by nlinarith [sq_nonneg t])))
     set K : ℕ → ℝ := fun s => ∑ i ∈
-        Finset.range (3*s+1), |(CylinderUniformExpansion.Q s).coeff i| with hKdef
+        Finset.range (3*s+1), |(CylinderUniformExpansion.qPolynomial s).coeff i| with hKdef
     have hK0 : ∀ s, 0 ≤ K s := fun s => Finset.sum_nonneg fun _ _ => abs_nonneg _
     have hK : ∀ s t, |CylinderUniformExpansion.posCoeff s t| ≤ K s :=
         CylinderUniformExpansion.abs_posCoeff_le
@@ -735,6 +738,7 @@ lemma CylinderUniformExpansion.neg_amplitude_sq {t : ℝ} (ht : 1 < t) :
       ← Real.rpow_mul hy.le]; norm_num
 
 /-- Olver's derivative coefficient `B_s = A_s - AA'A_{s-1} - A²A_{s-1}'` for `t > 1`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.negDerivCoeff (s : ℕ) (t : ℝ) : ℝ :=
   if s = 0 then 1 else CylinderLiouvilleGreen.coeff s t - CylinderLiouvilleGreen.amplitude t *
       CylinderLiouvilleGreen.amplitudeDeriv t * CylinderLiouvilleGreen.coeff (s-1) t -

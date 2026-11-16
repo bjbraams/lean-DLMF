@@ -42,7 +42,7 @@ restricted to the positive real axis.
   negative axis with explicit error orders.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 open scoped Real Topology Nat
 namespace DLMF.Airy
@@ -81,6 +81,7 @@ theorem ModulusPhase.integrableOn_exp (a : ℝ) :
 
 /-- The closed form `12^{(k+1/2)/3} Γ((k+1/2)/3)/3` of the moment
 `∫₀^∞ t^{k-1/2} e^{-t³/12} dt`. -/
+@[expose]
 noncomputable def ModulusPhase.gammaMoment (k : ℕ) : ℝ :=
   (1 / 12 : ℝ) ^ (-((k : ℝ) + 1 / 2) / 3) * (1 / 3) * Real.Gamma (((k : ℝ) + 1 / 2) / 3)
 

@@ -25,6 +25,7 @@ then give Jacobi's expansion at a vanishing positive real modulus.
 open Complex Set Filter Asymptotics
 open scoped Real Topology
 namespace DLMF.EllipticIntegrals.Real
+/-- Near the limit, the elliptic nome is bounded in norm by the quadratic majorant. -/
 private theorem eventually_norm_jacobiNome_le_sq :
     ∀ᶠ k : ℝ in 𝓝[>] 0, ‖DLMF.JacobiElliptic.jacobiNome k‖ ≤ k ^ 2 := by
   let F : ℝ → ℝ := fun k =>
@@ -129,6 +130,7 @@ public theorem jacobiNome_theta_series_relation {k : ℂ}
 end DLMF.EllipticIntegrals
 
 namespace DLMF.EllipticIntegrals
+/-- The forward elliptic-nome expansion has the stated remainder bound. -/
 private theorem nome_forward_remainder :
     (fun q : ℂ => q * (∑' n : ℕ, q ^ (n * (n + 1))) ^ 4 /
         (2 * (∑' n : ℕ, q ^ (n ^ 2)) - 1) ^ 4 -

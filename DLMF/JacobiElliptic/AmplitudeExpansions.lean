@@ -27,7 +27,7 @@ the second-order Taylor bound of the Gudermannian.
   and `|am(x,k)| ≤ φ₀`.
 -/
 
-@[expose] public section
+public section
 
 open Real DLMF.Elliptic
 

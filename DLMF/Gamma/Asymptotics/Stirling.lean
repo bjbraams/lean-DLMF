@@ -44,7 +44,7 @@ integral, the Bernoulli expansion of its kernel and Watson's lemma. The scaled G
 * N. M. Temme, *Special Functions*, Wiley, 1996, §3.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory
 
@@ -110,10 +110,12 @@ theorem integrableOn_exp_mul_pow {z : ℝ} (hz : 0 < z) (j : ℕ) :
   simp [Real.rpow_one, Real.rpow_natCast, mul_comm]
 
 /-- The Bernoulli polynomial part of `β(t)/t`. -/
+@[expose]
 def binetPoly (n : ℕ) (t : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 n, (bernoulli (2 * k) : ℝ) / (2 * k).factorial * t ^ (2 * k - 2)
 
 /-- `Sₙ = ∑ₘ (2π(m+1))^{-(2n+2)}`. -/
+@[expose]
 def binetRemConst (n : ℕ) : ℝ := ∑' m : ℕ, 1 / (2 * π * (m + 1)) ^ (2 * n + 2)
 
 /-- `binetPoly n t = ∑_{j<n} B_{2j+2}/(2j+2)! t^(2j)`. -/
@@ -437,6 +439,7 @@ series for `log Γ`. -/
 open Set Asymptotics
 
 /-- The Taylor coefficients of `β(t)/t`: `B_{n+2}/(n+2)!`. -/
+@[expose]
 def binetCoeff (n : ℕ) : ℝ := (bernoulli (n + 2) : ℝ) / (n + 2).factorial
 
 /-- `Pₘ(t) = ∑_{n<2m} B_{n+2}/(n+2)! tⁿ`; the odd terms vanish. -/
@@ -520,7 +523,8 @@ end StirlingExpansion
 
 /-- Stirling coefficients, obtained by exponentiating the Bernoulli expansion
 of the logarithm of the scaled Gamma function. This recurrence specifies every order. -/
-@[dlmf 5.11.E4]
+@[expose,
+  dlmf 5.11.E4]
 def stirlingG : ℕ → ℂ
   | 0 => 1
   | n + 1 => (∑ k : Fin (n + 1),
@@ -773,7 +777,8 @@ theorem Gamma_linear_argument {a : ℝ} (ha : 0 < a) {b : ℂ} :
 /-- Gamma-ratio coefficients, obtained by exponentiating the difference of
 Bernoulli-polynomial expansions of `log Γ(z+a)` and `log Γ(z+b)`.
 The recurrence defines all orders, including the higher coefficients needed in remainders. -/
-@[dlmf 5.11.E15]
+@[expose,
+  dlmf 5.11.E15]
 def stirlingRatioG (a b : ℂ) : ℕ → ℂ
   | 0 => 1
   | n + 1 => (∑ k : Fin (n + 1),

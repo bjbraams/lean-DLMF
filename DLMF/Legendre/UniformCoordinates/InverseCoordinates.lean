@@ -12,14 +12,23 @@ public import DLMF.Legendre.UniformCoordinates.CylinderCrossing
 /-!
 # Inverse uniform coordinates for Legendre functions
 
-Inverse coordinate specifications, derivative identities and comparison estimates for uniform
-Legendre expansions.
+The real coordinates `legendreDegreeY` and `legendreCylinderZeta` invert the implicit
+relations used in the uniform Legendre expansions of DLMF §14.15. The degree
+coordinate uses `0 ≤ α < 1` and `x ≥ 0`. The cylinder coordinate uses `ν > -1/2`,
+`μ > 0` and `-1 < x < 1`, with the additional turning-point domain condition
+when `μ ≤ ν+1/2`. The real branches and limiting turning-point values are fixed
+by their defining relations.
 
-Source references and common attribution are retained in
-`DLMF.Legendre.UniformCoordinates`.
+## Main results
+
+* `legendreDegreeY_spec`: the degree-coordinate relation and uniqueness.
+* `legendreCylinderZeta_spec`: the cylinder-coordinate relation and uniqueness.
+* `legendreCylinderAmplitude`: the fourth-root amplitude on the selected real branch.
+* `besselEnvelopeCross_spec` and `cylinderEnvelopeCross_spec`: existence and
+  normalization of the crossings that define the comparison envelopes.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -224,10 +233,12 @@ theorem legendreDegreeY_monotone {α : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) :
     linarith
 
 /-- Removable turning-point amplitude, including x=sqrt(1-alpha squared). -/
+@[expose]
 def legendreDegreeAmplitude (α x : ℝ) : ℝ :=
   limUnder (𝓝[≠] x) (fun t : ℝ => ((legendreDegreeY α t-α^2)/(1-α^2-t^2))^(1/4:ℝ))
 
 /-- Exact Bessel envelopes from DLMF 2.8.33–34, used in 14.15. -/
+@[expose]
 def legendreBesselEnvelope (second : Bool) (ν x : ℝ) : ℝ :=
   if x ≤ AsymptoticApproximations.besselEnvCrit ν then
       Real.sqrt 2*(if second then ‖besselY ν x‖ else (besselJ ν x).re) else
@@ -235,14 +246,16 @@ def legendreBesselEnvelope (second : Bool) (ν x : ℝ) : ℝ :=
 
 /-- DLMF 14.15.23: the crossing point `X_c`, the largest positive root of `U(−c, x) = Ū(−c, x)`,
 that separates the two branches of the parabolic-cylinder envelopes. -/
-@[dlmf 14.15.E23]
+@[expose,
+  dlmf 14.15.E23]
 def cylinderEnvelopeCross (c : ℝ) : ℝ :=
   sSup {x : ℝ | 0 < x ∧ parabolicCylinderU (-c) x=parabolicCylinderUBar (-c) x}
 
 /-- DLMF 14.15.23: the envelope functions `env U(−c, x)` (or `env Ū(−c, x)` when `barred`),
 equal to `(U(−c,x)² + Ū(−c,x)²)^{1/2}` for `x ≤ X_c` and to `√2 U(−c,x)` (resp. `√2 Ū(−c,x)`)
 for `x > X_c`. -/
-@[dlmf 14.15.E23]
+@[expose,
+  dlmf 14.15.E23]
 def legendreCylinderEnvelope (barred : Bool) (c x : ℝ) : ℝ :=
   if x ≤ cylinderEnvelopeCross c then
       Real.sqrt (‖parabolicCylinderU (-c) x‖^2+‖parabolicCylinderUBar (-c) x‖^2) else
@@ -251,20 +264,23 @@ def legendreCylinderEnvelope (barred : Bool) (c x : ℝ) : ℝ :=
 
 /-- DLMF 14.15.26: the turning-point parameter `a = ((ν+μ+1/2)|ν−μ+1/2|)^{1/2}/(ν+1/2)` of the
 parabolic-cylinder expansions 14.15.24–14.15.31. -/
-@[dlmf 14.15.E26]
+@[expose,
+  dlmf 14.15.E26]
 def legendreCylinderA (ν μ : ℝ) : ℝ :=
   Real.sqrt ((ν+μ+1/2)*|ν-μ+1/2|)/(ν+1/2)
 
 /-- DLMF 14.15.26: the parameter `α = (2|ν−μ+1/2|/(ν+1/2))^{1/2}` of the parabolic-cylinder
 expansions 14.15.24–14.15.31. -/
-@[dlmf 14.15.E26]
+@[expose,
+  dlmf 14.15.E26]
 def legendreCylinderAlpha (ν μ : ℝ) : ℝ :=
   Real.sqrt (2*|ν-μ+1/2|/(ν+1/2))
 
 /-- DLMF 14.15.27–14.15.29, 14.15.31: the relation between `x` and `ζ` defining the
 parabolic-cylinder variable, with branches for `a = 0` (`ζ² = −ln(1−x²)`, `xζ ≥ 0`), for `μ ≤ ν+1/2`
 with `x ≥ a` (14.15.27) or `|x| < a` (14.15.28), and for `μ > ν+1/2` (14.15.31). -/
-@[dlmf 14.15.E27, dlmf 14.15.E28, dlmf 14.15.E29, dlmf 14.15.E31]
+@[expose,
+  dlmf 14.15.E27, dlmf 14.15.E28, dlmf 14.15.E29, dlmf 14.15.E31]
 def LegendreCylinderRelation (ν μ x ζ : ℝ) : Prop :=
   let a:=legendreCylinderA ν μ; let α:=legendreCylinderAlpha ν μ; if a=0 then
       ζ^2=-Real.log (1-x^2) ∧ 0 ≤ x*ζ else if μ ≤ ν+1/2 then if x = -a then ζ = -α else if a ≤
@@ -277,10 +293,12 @@ def LegendreCylinderRelation (ν μ x ζ : ℝ) : Prop :=
 
 /-- DLMF 14.15.27–14.15.29, 14.15.31: the variable `ζ`, chosen as a solution of
 `LegendreCylinderRelation ν μ x ζ` (unique under the hypotheses of `legendreCylinderZeta_spec`). -/
+@[expose]
 def legendreCylinderZeta (ν μ x : ℝ) : ℝ :=
   Classical.epsilon (LegendreCylinderRelation ν μ x)
 
 /-- Left side of DLMF 14.15.31 (hyperbolic case). -/
+@[expose]
 noncomputable def CylinderCoordinate.lhsHyperbolic (α ζ : ℝ) : ℝ :=
   ζ*Real.sqrt (ζ^2+α^2)/2+α^2/2*Real.arsinh (ζ/α)
 
@@ -350,6 +368,7 @@ theorem CylinderCoordinate.lhsHyperbolic_surj {α : ℝ} (hα : 0 < α) (c : ℝ
   exact ⟨ζ, h⟩
 
 /-- Left side of DLMF 14.15.27 (oscillatory-free side `ζ ≥ α`). -/
+@[expose]
 noncomputable def CylinderCoordinate.lhsOuter (α ζ : ℝ) : ℝ :=
   ζ*Real.sqrt (ζ^2-α^2)/2-α^2/2*Real.arcosh (ζ/α)
 
@@ -457,6 +476,7 @@ theorem CylinderCoordinate.hasDerivAt_artanh {v : ℝ} (hv : v ∈ Ioo (-1:ℝ) 
   ring
 
 /-- Right side of DLMF 14.15.27 as a function of `x ∈ [a, 1)`. -/
+@[expose]
 noncomputable def CylinderCoordinate.rhsOuter (a x : ℝ) : ℝ :=
   Real.sqrt (1-a^2)*Real.artanh (Real.sqrt ((x^2-a^2)/(1-a^2))/x)-Real.arcosh (x/a)
 
@@ -566,6 +586,7 @@ theorem CylinderCoordinate.rhsOuter_nonneg {a x : ℝ} (ha : 0 < a) (ha1 : a < 1
   exact hmono ⟨le_refl a, ha1⟩ hx hx.1
 
 /-- Left side of DLMF 14.15.28 (oscillatory side `|ζ| ≤ α`). -/
+@[expose]
 noncomputable def CylinderCoordinate.lhsOscillatory (α ζ : ℝ) : ℝ :=
   α^2/2*Real.arcsin (ζ/α)+ζ/2*Real.sqrt (α^2-ζ^2)
 
@@ -623,6 +644,7 @@ theorem CylinderCoordinate.lhsOscillatory_left {α : ℝ} (hα : 0 < α) :
   simp [CylinderCoordinate.lhsOscillatory, hα.ne', Real.arcsin_neg, Real.arcsin_one]; ring
 
 /-- Right side of DLMF 14.15.28 as a function of `x ∈ (-a, a)`. -/
+@[expose]
 noncomputable def CylinderCoordinate.rhsOscillatory (a x : ℝ) : ℝ :=
   Real.arcsin (x/a)-Real.sqrt (1-a^2)*Real.arctan (x*Real.sqrt ((1-a^2)/(a^2-x^2)))
 
@@ -851,12 +873,14 @@ theorem legendreCylinderZeta_spec {ν μ x : ℝ} (hν : -1/2 < ν) (hμ : 0 < �
 /-- The amplitude `((ζ²−α²)/(x²−a²))^{1/4}` (for `μ ≤ ν+1/2`) or `((ζ²+α²)/(x²+a²))^{1/4}` (for `μ >
 ν+1/2`) in DLMF 14.15.24, 14.15.25 and 14.15.30, defined as a punctured limit so that the removable
 singularity at the turning point `x = a` is filled in. -/
+@[expose]
 def legendreCylinderAmplitude (ν μ x : ℝ) : ℝ :=
   limUnder (𝓝[≠] x) (fun t : ℝ => let a:=legendreCylinderA ν μ; let α:=legendreCylinderAlpha ν μ;
       let ζ:=legendreCylinderZeta ν μ t; if μ ≤ ν+1/2 then ((ζ^2-α^2)/(t^2-a^2))^(1/4:ℝ) else
       ((ζ^2+α^2)/(t^2+a^2))^(1/4:ℝ))
 
 /-- Uniform approach in the large first parameter, with both other parameters varying. -/
+@[expose]
 def legendreUniformFilter (S : Set (ℝ × ℝ × ℝ)) : Filter (ℝ × ℝ × ℝ) :=
   comap Prod.fst atTop ⊓ 𝓟 S
 
@@ -1113,7 +1137,7 @@ theorem besselEnvelopeCross_spec {ν : ℝ} (hν : 0 ≤ ν) :
 /-- DLMF 14.15(v): the last positive crossing defining the cylinder envelopes exists.
 At `c = 0` the equation `U(0, x) = Ū(0, x)` holds only at `x = 0` (`U − Ū < 0` on `(0, ∞)`), so
 DLMF's "largest positive root" degenerates and `X₀ = 0` (the supremum of the empty set); positivity
-is asserted only for `c > 0` (corrected 2026-10-22). -/
+is asserted only for `c > 0`. -/
 @[dlmf 14.15.E23]
 theorem cylinderEnvelopeCross_spec {c : ℝ} (hc : 0 ≤ c) :
     (0 < c → 0 < cylinderEnvelopeCross c) ∧

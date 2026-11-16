@@ -19,7 +19,7 @@ equation. Sources: Kristensson, *Second Order Differential Equations*, Chapter 4
 Theorem 8.1, pp. 156–158.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set
 open scoped Topology

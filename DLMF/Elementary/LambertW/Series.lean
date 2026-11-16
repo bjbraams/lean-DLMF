@@ -41,7 +41,7 @@ and integral representations (DLMF §4.13).
   singularity of the nonprincipal branches at zero.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Finset
 
@@ -176,6 +176,7 @@ private lemma iteratedDeriv_pow_mul_exp_zero (j n : ℕ) (c : ℂ) :
     simp [this]
 
 /-- The truncated Taylor coefficient `K_j`. -/
+@[expose]
 def powMulExpTaylorCoeff (n j : ℕ) (c : ℂ) : ℂ := if j ≤ n then (n.choose j * j.factorial : ℂ) * c ^
     (n - j) else 0
 

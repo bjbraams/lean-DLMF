@@ -31,7 +31,7 @@ of this file, which retain their original domains and coefficient conventions.
   the forward recursion.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter DLMF.Legendre
 open scoped Topology Real Classical
@@ -153,6 +153,7 @@ theorem spheroidalPs_neg {n m : ℕ} (hmn : m ≤ n) (x γ2 : ℝ) :
 
 /-! ### Solutions of 30.2.1 on `(-1, 1)` -/
 
+/-- The real hyperbolic arctangent has its usual derivative inside the unit interval. -/
 private lemma hasDerivAt_artanh' {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt Real.artanh (1 / (1 - x ^ 2)) x := by
   have hev : Real.artanh =ᶠ[𝓝 x] fun y => 1 / 2 * Real.log ((1 + y) / (1 - y)) := by
@@ -169,10 +170,12 @@ private lemma hasDerivAt_artanh' {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
   field_simp
   ring
 
+/-- The real hyperbolic arctangent is odd. -/
 private lemma artanh_neg' {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     Real.artanh (-x) = -Real.artanh x := by
   rw [← Real.tanh_artanh hx, ← Real.tanh_neg, Real.artanh_tanh, Real.artanh_tanh]
 
+/-- The reciprocal squared hyperbolic cosine of `artanh x` equals `1-x²`. -/
 private lemma inv_cosh_artanh_sq {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     (Real.cosh (Real.artanh x) ^ 2)⁻¹ = 1 - x ^ 2 := by
   have h : 0 < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
@@ -341,14 +344,27 @@ theorem exists_isSpheroidalQs_of_le {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     · rw [hev rfl x hx, pow_succ, ho.neg_one_pow]; ring
 
 /-- **Existence of `𝖰s^m_n`** (DLMF §30.5, §30.8(ii)): for `m ≤ n`, when the forward recursion of
+§30.8(ii) does not vanish at `k = -R` (otherwise DLMF states that `𝖰s` does not exist).
+Flagged existence theorem, proved by `exists_isSpheroidalQs_of_le`, which does not need the
+hypothesis; uniqueness holds by the parity argument.
+Stronger than DLMF, which additionally assumes `DLMF.Spheroidal.spheroidalFwd n m γ2 ((n + m)
+/ 2 - (n - m) / 2 + 1) ≠ 0`. -/
+@[dlmf 30.5.E1 "stronger than DLMF: redundant hypotheses omitted"]
+theorem exists_isSpheroidalQs' {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
+     :
+    ∃ f, IsSpheroidalQs n m γ2 f :=
+  exists_isSpheroidalQs_of_le hmn γ2
+
+set_option linter.unusedVariables false in
+/-- **Existence of `𝖰s^m_n`** (DLMF §30.5, §30.8(ii)): for `m ≤ n`, when the forward recursion of
 §30.8(ii) does not vanish at `k = -R` (otherwise DLMF states that `𝖰s` does not exist). Flagged
 existence theorem, proved by `exists_isSpheroidalQs_of_le`, which does not need the hypothesis;
 uniqueness holds by the parity argument. -/
 @[dlmf 30.5.E1]
 theorem exists_isSpheroidalQs {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
     (_hf : spheroidalFwd n m γ2 ((n + m) / 2 - (n - m) / 2 + 1) ≠ 0) :
-    ∃ f, IsSpheroidalQs n m γ2 f :=
-  exists_isSpheroidalQs_of_le hmn γ2
+    ∃ f, IsSpheroidalQs n m γ2 f := by
+  exact exists_isSpheroidalQs' (n := n) (m := m) (hmn := hmn) (γ2 := γ2)
 
 /-- The defining property of `𝖰s^m_n` (DLMF 30.5.1), from `exists_isSpheroidalQs_of_le`.
 Stronger than `spheroidalQs_spec`, which assumes that the forward recursion does not vanish. -/

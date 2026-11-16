@@ -20,13 +20,15 @@ condition in DLMF 14.15.2.
 
 open Complex Filter Set DLMF.Hypergeometric
 open scoped Real Topology
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Legendre.HyperbolicAssociatedP
 /-- The associated Legendre solution pulled back by `x = coth u`, for positive `u`. -/
+@[expose]
 noncomputable def value (ν : ℂ) (μ u : ℝ) : ℂ :=
   associatedP ν (-(μ : ℂ)) (Real.cosh u / Real.sinh u)
 /-- The derivative of the associated Legendre solution in the hyperbolic coordinate. -/
+@[expose]
 noncomputable def firstDerivative (ν : ℂ) (μ u : ℝ) : ℂ :=
   (1 - (Real.cosh u / Real.sinh u : ℂ)^2) *
     deriv (associatedP ν (-(μ : ℂ))) (Real.cosh u / Real.sinh u)

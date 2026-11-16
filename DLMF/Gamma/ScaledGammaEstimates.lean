@@ -16,7 +16,7 @@ Binet’s integral and its proved Watson expansion give the first correction for
 controls exponentiation without changing the principal-power normalization.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Asymptotics
 open scoped Real Topology
 

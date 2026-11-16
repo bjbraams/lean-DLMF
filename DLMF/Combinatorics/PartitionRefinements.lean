@@ -17,7 +17,7 @@ partition type and local gap predicate are reused. The counts here refine these
 by exact length, least part or bounded multiplicity.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open DLMF.QSeries
@@ -29,6 +29,7 @@ namespace DLMF.Combinatorics
 
 /-- Partitions with parts in a set and multiplicities at most a fixed bound.
 Andrews–Askey–Roy, *Special Functions*, §11.1 (synopsis AAR-11.1.1–11.3.1). -/
+@[expose]
 def partitionCountMultiplicityIn (S : Set ℕ) (r n : ℕ) : ℕ :=
   #{p : n.Partition | ∀ a ∈ p.parts, a ∈ S ∧ p.parts.count a ≤ r}
 
@@ -40,6 +41,7 @@ theorem partitionCountMultiplicityIn_def (S : Set ℕ) (r n : ℕ) :
 /-- Partitions of an exact length, a minimum gap, and a minimum part.
 Andrews–Askey–Roy, *Special Functions*, Theorem 11.4.2
 (synopsis AAR-11.4.1–11.4.6). -/
+@[expose]
 def partitionCountExactGap (k l m n : ℕ) : ℕ :=
   #{p : n.Partition | p.parts.card = m ∧ PartsDifferAtLeast k p ∧ ∀ a ∈ p.parts, l ≤ a}
 
@@ -134,6 +136,7 @@ theorem nonempty_equiv_selfConjugate_distinct_odd (n : ℕ) :
 
 /-- The number of positive integer triangles with ordered side lengths and perimeter n.
 Andrews–Askey–Roy, *Special Functions*, §11.2 (synopsis AAR-11.1.1–11.3.1). -/
+@[expose]
 def trianglePartitionCount (n : ℕ) : ℕ :=
   #{v : Fin 3 → Fin (n + 1) | (v 1).val ≤ (v 0).val ∧ (v 2).val ≤ (v 1).val ∧
     1 ≤ (v 2).val ∧ (v 0).val < (v 1).val + (v 2).val ∧ ∑ i, (v i).val = n}

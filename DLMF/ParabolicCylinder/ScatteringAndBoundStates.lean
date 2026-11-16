@@ -18,7 +18,7 @@ actual unit-flux solutions of the modified Weber equation; their values are not
 defined to be the desired logistic formulas.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter
 open scoped Topology
 namespace DLMF.Confluent.WeberScattering
@@ -26,34 +26,42 @@ namespace DLMF.Confluent.WeberScattering
 /-- The unit-flux outgoing-right solution of w''=(a²-x²)w.
 Olver, Chapter 13, §15, pp. 513–516. Its asymptotic phase is
 x²/2-(a²/2)*log(sqrt(2)*x). -/
+@[expose]
 def outgoingRight (a x : ℝ) : ℂ :=
   ((2 : ℝ) ^ (1 / 4 : ℝ) : ℝ) * exp (Real.pi * a ^ 2 / 8 - I * Real.pi / 8) *
     parabolicCylinderU (I * a ^ 2 / 2)
       ((Real.sqrt 2 : ℂ) * exp (-I * Real.pi / 4) * x)
 
 /-- The reflected outgoing-left solution. -/
+@[expose]
 def outgoingLeft (a x : ℝ) : ℂ := outgoingRight a (-x)
 
 /-- The unit incoming-left solution, by conjugation of the outgoing-left one. -/
+@[expose]
 def incomingLeft (a x : ℝ) : ℂ := starRingEnd ℂ (outgoingLeft a x)
 
 /-- The actual real-variable Wronskian. -/
+@[expose]
 def wronskian (f g : ℝ → ℂ) (x : ℝ) : ℂ := f x * deriv g x - deriv f x * g x
 
 /-- Incoming coefficient of the actual unit outgoing solution. -/
+@[expose]
 def incomingCoefficient (a : ℝ) : ℂ :=
   wronskian (outgoingRight a) (outgoingLeft a) 0 /
     wronskian (incomingLeft a) (outgoingLeft a) 0
 
 /-- Reflected coefficient of the actual unit outgoing solution. -/
+@[expose]
 def reflectedCoefficient (a : ℝ) : ℂ :=
   wronskian (incomingLeft a) (outgoingRight a) 0 /
     wronskian (incomingLeft a) (outgoingLeft a) 0
 
 /-- The transmission probability from unit incoming flux. -/
+@[expose]
 def transmission (a : ℝ) : ℝ := (‖incomingCoefficient a‖ ^ 2)⁻¹
 
 /-- The reflected probability from unit incoming flux. -/
+@[expose]
 def reflection (a : ℝ) : ℝ :=
   ‖reflectedCoefficient a‖ ^ 2 / ‖incomingCoefficient a‖ ^ 2
 

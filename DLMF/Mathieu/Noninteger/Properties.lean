@@ -63,7 +63,7 @@ paths to continuation paths, and 28.12.10 holds for every `ν ∉ ℤ` and every
 not normal along the segment both sides are junk values).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics MeasureTheory
 open scoped Topology Real Classical ComplexConjugate
@@ -850,6 +850,7 @@ section RealPath
 
 variable {ν q : ℝ} {Λ : ℝ → ℝ}
 
+/-- The real solution family has the prescribed Mathieu characteristic exponent. -/
 private lemma realW_charExp (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π).re = Real.cos (π * ν))
     (t : ℝ) : IsMathieuCharExp (Λ t) ((t * q : ℝ) : ℂ) ν := by
   have hr := Complex.conj_eq_iff_re.mp (conj_mathieuWI_ofReal (Λ t) (t * q) π)
@@ -857,11 +858,13 @@ private lemma realW_charExp (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ
   rw [← hr, hΛ t, Complex.ofReal_cos]
   push_cast; ring_nf
 
+/-- The real solution family satisfies the Floquet multiplier relation. -/
 private lemma realW_floquet (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π).re = Real.cos (π * ν)) (t : ℝ) :
     IsFloquetSolution (Λ t) ((t * q : ℝ) : ℂ) ν (realW ν q Λ t) :=
   isFloquetSolution_mathieuWII_pi_mul_add (exp_pi_mul_I_mul_ne_inv hν) (realW_charExp hΛ t)
 
+/-- The real coefficient is the Fourier coefficient of the solution family. -/
 private lemma realCoeff_fourier (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π).re = Real.cos (π * ν)) (t : ℝ) :
     Summable (fun n => ‖realCoeff ν q Λ t n‖) ∧
@@ -882,6 +885,7 @@ private lemma realCoeff_fourier (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
   subst hc
   exact ⟨hs0, hhas, hrec⟩
 
+/-- Reflection of the real solution family has the stated parity relation. -/
 private lemma realW_neg (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π).re = Real.cos (π * ν))
     (t x : ℝ) : realW ν q Λ t (-(x : ℂ)) = conj (realW ν q Λ t x) := by
   have hc := realW_charExp hΛ t
@@ -898,6 +902,7 @@ private lemma realW_neg (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π
     ring
   linear_combination (mathieuWII (Λ t) ((t * q : ℝ) : ℂ) x) * hcos
 
+/-- The real-family Fourier coefficients satisfy conjugation symmetry. -/
 private lemma conj_realCoeff (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π).re = Real.cos (π * ν)) (t : ℝ) (n : ℤ) :
     conj (realCoeff ν q Λ t n) = realCoeff ν q Λ t n := by
@@ -921,6 +926,7 @@ private lemma conj_realCoeff (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
 private def realNorm (ν q : ℝ) (Λ : ℝ → ℝ) (t : ℝ) : ℂ :=
   (π : ℂ)⁻¹ * ∫ x in (0 : ℝ)..π, realW ν q Λ t x * realW ν q Λ t (-(x : ℂ))
 
+/-- Absolute summability of a complex sequence implies summability of its squared terms. -/
 private lemma summable_sq_of_summable_norm {c : ℤ → ℂ} (hs : Summable (fun n => ‖c n‖)) :
     Summable (fun n => ‖c n‖ ^ 2) := by
   have hB : ∀ m, ‖c m‖ ≤ ∑' m, ‖c m‖ := fun m => hs.le_tsum m (fun j _ => norm_nonneg _)
@@ -928,6 +934,7 @@ private lemma summable_sq_of_summable_norm {c : ℤ → ℂ} (hs : Summable (fun
     (fun m => by rw [sq]; exact mul_le_mul_of_nonneg_right (hB m) (norm_nonneg _))
     (hs.mul_left _)
 
+/-- The sum of the squared real-family coefficients has its stated normalization. -/
 private lemma hasSum_realCoeff_sq (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π).re = Real.cos (π * ν)) (t : ℝ) :
     HasSum (fun n => realCoeff ν q Λ t n ^ 2) (realNorm ν q Λ t) := by
@@ -948,6 +955,7 @@ private lemma hasSum_realCoeff_sq (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
 /-- The real sum of squares. -/
 private def realNormRe (ν q : ℝ) (Λ : ℝ → ℝ) (t : ℝ) : ℝ := (realNorm ν q Λ t).re
 
+/-- The norm of the real solution family equals its integral expression. -/
 private lemma realNorm_eq (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π).re = Real.cos (π * ν)) (t : ℝ) :
     realNorm ν q Λ t = (realNormRe ν q Λ t : ℂ) ∧ 0 < realNormRe ν q Λ t := by
@@ -983,6 +991,7 @@ private lemma realNorm_eq (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
   rw [he, Complex.ofReal_re]
   exact hs2.tsum_pos (fun _ => sq_nonneg _) n (by positivity)
 
+/-- The real Floquet solution depends continuously on its variables. -/
 private lemma continuous_realW (hΛc : Continuous Λ) :
     Continuous (fun p : ℝ × ℂ => realW ν q Λ p.1 p.2) := by
   have h1 := differentiable_mathieuWI_mathieuWII.1.continuous
@@ -995,6 +1004,7 @@ private lemma continuous_realW (hΛc : Continuous Λ) :
   exact ((h2.comp hπ).mul (h1.comp hp)).add
     ((continuous_const.sub (h1.comp hπ)).mul (h2.comp hp))
 
+/-- The real-family Fourier coefficient depends continuously on the parameter. -/
 private lemma continuous_realCoeff (hΛc : Continuous Λ) (n : ℤ) :
     Continuous (fun t => realCoeff ν q Λ t n) := by
   unfold realCoeff
@@ -1003,6 +1013,7 @@ private lemma continuous_realCoeff (hΛc : Continuous Λ) (n : ℤ) :
   exact ((continuous_realW hΛc).comp (by fun_prop :
     Continuous (fun p : ℝ × ℝ => (p.1, (p.2 : ℂ))))).mul (by fun_prop)
 
+/-- The real part of the normalization integral depends continuously on the parameter. -/
 private lemma continuous_realNormRe (hΛc : Continuous Λ) :
     Continuous (realNormRe ν q Λ) := by
   unfold realNormRe realNorm
@@ -1017,6 +1028,7 @@ private lemma continuous_realNormRe (hΛc : Continuous Λ) :
 private def realNormCoeff (ν q : ℝ) (Λ : ℝ → ℝ) (t : ℝ) (n : ℤ) : ℂ :=
   realCoeff ν q Λ t n / (Real.sqrt (realNormRe ν q Λ t) : ℂ)
 
+/-- The normalized real-family coefficients satisfy the Mathieu coefficient recurrence. -/
 private lemma isMeCoeffSeq_realNormCoeff (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π).re = Real.cos (π * ν)) (t : ℝ) :
     IsMeCoeffSeq ν ((t * q : ℝ) : ℂ) (Λ t) (realNormCoeff ν q Λ t) := by
@@ -1036,6 +1048,7 @@ private lemma isMeCoeffSeq_realNormCoeff (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     unfold realNormCoeff
     rw [div_pow, ← Complex.ofReal_pow, Real.sq_sqrt hpos.le]
 
+/-- The normalized real-family coefficient depends continuously on the parameter. -/
 private lemma continuous_realNormCoeff (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hΛ : ∀ t, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π).re = Real.cos (π * ν))
     (hΛc : Continuous Λ) (n : ℤ) : Continuous (fun t => realNormCoeff ν q Λ t n) := by

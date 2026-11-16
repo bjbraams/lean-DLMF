@@ -58,7 +58,7 @@ for `n ≥ 1`.
 * NIST DLMF §§26.13–26.14.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,6 +69,7 @@ open Polynomial hiding bernoulli
 namespace DLMF.Combinatorics
 
 /-- The permutation (26.13.2), `1 2 3 4 5 6 7 8 ↦ 3 5 2 4 7 8 1 6`, in `0`-based form. -/
+@[expose]
 def examplePermutation : Perm (Fin 8) where
   toFun := ![2, 4, 1, 3, 6, 7, 0, 5]
   invFun := ![6, 2, 0, 3, 1, 7, 4, 5]
@@ -234,6 +235,7 @@ theorem swap_eq_prod_adjacent {j k : ℕ} (hjk : j < k) :
     simp only [mul_assoc]
 
 /-- An adjacent transposition of `{1, …, n}`: `(a, a+1)`. -/
+@[expose]
 def IsAdjacentSwap {n : ℕ} (τ : Perm (Fin n)) : Prop :=
   ∃ a b : Fin n, (b : ℕ) = a + 1 ∧ τ = swap a b
 
@@ -247,7 +249,7 @@ theorem examplePermutation_stats :
       majorIndex examplePermutation = 8 := by
   decide
 
-/-! ### Insertion bijections (proof round 2) -/
+/-! ### Insertion bijections -/
 
 /-- Membership in the descent set of a permutation. -/
 private lemma mem_wordDescentSet_perm {n : ℕ} (σ : Perm (Fin n)) (j : ℕ) :
@@ -442,6 +444,7 @@ theorem inversionNumber_eq_min_adjacent {n : ℕ} (σ : Perm (Fin n)) :
       omega
 
 /-- Insertion of the letter `0` at position `p` into the word `σ + 1`. -/
+@[expose]
 noncomputable def insertMinEquiv {n : ℕ} : Fin (n + 2) × Perm (Fin (n + 1)) ≃ Perm (Fin (n + 2)) :=
   (Equiv.prodCongr (Equiv.refl _) (Equiv.inv _)).trans
     (Perm.decomposeFin'.symm.trans (Equiv.inv _))
@@ -485,6 +488,7 @@ private lemma insertMinEquiv_apply_of_eq {n : ℕ} (p : Fin (n + 2)) (σ : Perm 
   rw [h, insertMinEquiv_apply_self]
 
 /-- The descent indicator of a word at a natural position. -/
+@[expose]
 def descentIndicator {N : ℕ} (w : Fin N → ℕ) (j : ℕ) : ℕ := if j ∈ wordDescentSet w then 1 else 0
 
 /-- The descent indicator after inserting the minimum at position `p`. -/
@@ -719,6 +723,7 @@ lemma inversionNumber_decomposeFin'Symm {n : ℕ} (i : Fin (n + 2)) (σ : Perm (
   omega
 
 /-- The increment of the major index when the minimum is inserted at position `p`. -/
+@[expose]
 def majorIndexIncrement (D : Finset ℕ) (p : ℕ) : ℕ :=
   #(D.filter (p ≤ ·)) + if 1 ≤ p ∧ p - 1 ∉ D then p else 0
 

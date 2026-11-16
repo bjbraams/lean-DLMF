@@ -34,7 +34,7 @@ conditionally at infinity and are stated as limits of integrals over `(0, R)`.
 * N. M. Temme, *Special Functions*, Wiley, 1996, §3.2.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory intervalIntegral
 
@@ -65,9 +65,11 @@ the recursion of `Γ`, which carries the formula to all `z ∉ -ℕ`. -/
 open Set
 
 /-- Prym's series `∑ₖ (-1)ᵏ/((z+k) k!)`. -/
+@[expose]
 def prymSeries (z : ℂ) : ℂ := ∑' k : ℕ, (-1 : ℂ) ^ k / ((z + k) * k.factorial)
 
 /-- The upper incomplete Euler integral `∫₁^∞ t^{z-1} e^{-t} dt`. -/
+@[expose]
 def prymIntegral (z : ℂ) : ℂ := ∫ t : ℝ in Ioi 1, (t : ℂ) ^ (z - 1) * Complex.exp (-(t : ℂ))
 
 /-- Prym's series `∑ₖ (-1)^k/((z + k) k!)` converges. -/
@@ -192,6 +194,7 @@ theorem mul_prymSeries {z : ℂ} (hz : ∀ k : ℕ, z ≠ -k) :
   rw [(hexp.summable).tsum_sub hgs, hexp.tsum_eq, hgsum, sub_neg_eq_add]
 
 /-- The `k`-th term `(-1)ᵏ t^{z+k-1}/k!` of `t^{z-1} e^{-t}`. -/
+@[expose]
 def prymTerm (z : ℂ) (k : ℕ) (t : ℝ) : ℂ := (-1 : ℂ) ^ k / k.factorial * (t : ℂ) ^ (z + k - 1)
 
 /-- For `Re(z + k) > 0`, the `k`-th term `(-1)^k t^(z+k-1)/k!` is integrable on `(0, 1]`. -/
@@ -811,8 +814,8 @@ theorem Gamma_cos {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
   field_simp
 
 /-- A sine integral for Gamma, with the removable value `π/2` at `x = 0`.
-The former literal product `Gamma x * sin (π*x/2)` was false at zero because
-`Real.Gamma 0 = 0`. Reflection gives the regular expression used here.
+Since `Real.Gamma 0 = 0`, the literal product `Gamma x * sin (π*x/2)`
+does not give the removable value. Reflection supplies a regular expression.
 The limit formulation includes the conditionally convergent cases at infinity;
 Lean's Bochner integral over `(0, ∞)` would return `0` in those cases. -/
 @[dlmf 5.9.E7]

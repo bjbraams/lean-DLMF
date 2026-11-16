@@ -17,7 +17,7 @@ It extends the same two-term remainder estimate to every complex first parameter
 Gamma duplication gives the stated DLMF normalization.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Asymptotics
 open scoped Real Topology
@@ -25,10 +25,13 @@ open scoped Real Topology
 namespace DLMF.Confluent.KummerTransition
 
 /-- The leading coefficient of the diagonal Tricomi expansion, with totalized Gamma. -/
+@[expose]
 def leadingCoefficient (a : ℂ) : ℂ := (Real.sqrt π:ℂ)*(2:ℂ)^(-a/2)/Gamma ((a+1)/2)
 /-- The first correction coefficient of the diagonal Tricomi expansion. -/
+@[expose]
 def firstCorrection (a : ℂ) : ℂ := -(Real.sqrt π:ℂ)*(2:ℂ)^((3-a)/2)*(a+1)/(3*Gamma (a/2))
 /-- The first two terms of the diagonal Tricomi expansion at a real second parameter. -/
+@[expose]
 def approximation (a : ℂ) (b : ℝ) : ℂ :=
   leadingCoefficient a*(b:ℂ)^(-a/2)+firstCorrection a*(b:ℂ)^(-(a+1)/2)
 

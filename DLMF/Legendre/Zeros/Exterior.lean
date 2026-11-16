@@ -34,7 +34,7 @@ DLMF §14.16(iii) as corrected there (case (b) requires `μ > 0`). Helper names 
 namespace `ExteriorZeros`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 

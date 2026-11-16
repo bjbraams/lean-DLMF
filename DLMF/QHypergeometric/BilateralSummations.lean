@@ -54,19 +54,22 @@ printed inequality `|cq²/b²| < 1` describes a larger continuation region, not 
 the bilateral sum. The Jacobi triple product is `DLMF.QSeries.jacobi_triple_product`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set MeasureTheory DLMF.QSeries
 open scoped Real Topology
 namespace DLMF.QHypergeometric
 
 /-- The product quotient in the bilateral two-psi-two sum. -/
+@[expose]
 def qBilateralTwoValue (a b c q : ℂ) : ℂ :=
   qPochhammerInf (a*q/(b*c)) q*qPochhammerListInf [a*q^2/b^2,a*q^2/c^2,q^2,a*q,q/a] (q^2)/
     qPochhammerListInf [a*q/b,a*q/c,q/b,q/c,-a*q/(b*c)] q
 /-- The product quotient in the bilateral three-psi-three sum. -/
+@[expose]
 def qBilateralThreeValue (b c d q : ℂ) : ℂ :=
   qPochhammerListInf [q,q/(b*c),q/(b*d),q/(c*d)] q/qPochhammerListInf [q/b,q/c,q/d,q/(b*c*d)] q
 /-- Four-psi-four products with both removable square-root quotient factors cancelled. -/
+@[expose]
 def qBilateralFourValue (a b c d q : ℂ) : ℂ :=
   let r := Complex.sqrt a
   let t := Complex.sqrt q
@@ -74,16 +77,19 @@ def qBilateralFourValue (a b c d q : ℂ) : ℂ :=
       q*r/c, q*r/d, q] q/
     qPochhammerListInf [a*q/b,a*q/c,a*q/d,q/b,q/c,q/d,q*a*r/(b*c*d)] q
 /-- Bailey's six-psi-six product quotient. -/
+@[expose]
 def qBilateralSixValue (a b c d e q : ℂ) : ℂ :=
   qPochhammerListInf [a*q,a*q/(b*c),a*q/(b*d),a*q/(b*e),a*q/(c*d),a*q/(c*e),a*q/(d*e),q,q/a] q/
     qPochhammerListInf [a*q/b,a*q/c,a*q/d,a*q/e,q/b,q/c,q/d,q/e,q*a^2/(b*c*d*e)] q
 /-- The even-base two-psi-two product, with the b√q denominator factors cancelled. -/
+@[expose]
 def qBilateralEvenValue (b c q : ℂ) : ℂ :=
   qPochhammerListInf [q^2,q/b^2,c*q/b^2] (q^2)/
     (2*qPochhammerListInf [c*q,c*q^2/b^2,q^2/b^2,c/b^2] (q^2))*
       (qPochhammerInf (-b*Complex.sqrt q) q*qPochhammerInf (c*Complex.sqrt q/b) q+
        qPochhammerInf (b*Complex.sqrt q) q*qPochhammerInf (-c*Complex.sqrt q/b) q)
 /-- The integer triangular exponent in the quintuple product. -/
+@[expose]
 def qQuintupleExponent (n : ℤ) : ℤ := n*(3*n-1)/2
 /-- The quintuple product identity (DLMF 17.8.E3). -/
 @[dlmf 17.8.E3]
@@ -147,6 +153,7 @@ private noncomputable def threeClearedTerm (b c d q a : ℂ) (k : ℕ) : ℂ :=
 private noncomputable def threeDen (b c d q a : ℂ) : ℂ :=
   qPochhammerInf (a*q/b) q * qPochhammerInf (a*q/c) q * qPochhammerInf (a*q/d) q
 
+/-- The cleared bilateral summand satisfies a uniform summable bound. -/
 private lemma threeCleared_bound {b c d q : ℂ} (hq : ‖q‖ < 1) (hb : b ≠ 0) (hc : c ≠ 0)
     (hd : d ≠ 0) (hz : ‖q‖ < ‖b*c*d‖) :
     ∃ δ > 0, ∃ M ρ : ℝ, 0 ≤ ρ ∧ ρ < 1 ∧
@@ -228,6 +235,7 @@ private lemma threeCleared_bound {b c d q : ℂ} (hq : ‖q‖ < 1) (hb : b ≠ 
           | exact hEI _ a6 | exact hEI _ a7 | exact hEI _ a8 | exact hC k
     _ = E^7 * (1 + R₁) * C * ρ^k := by ring
 
+/-- The cleared bilateral summand agrees with its product representation. -/
 private lemma threeClearedTerm_eq {a b c d q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) (ha : a ≠ 1)
     (hS : qPochhammer (Complex.sqrt a) q k * qPochhammer (-Complex.sqrt a) q k ≠ 0)
     (h1 : qPochhammer (a*q/b) q k ≠ 0) (h2 : qPochhammer (a*q/c) q k ≠ 0)
@@ -251,6 +259,7 @@ private lemma threeClearedTerm_eq {a b c d q : ℂ} (hq : ‖q‖ < 1) (k : ℕ)
   have hs2 := right_ne_zero_of_mul hS
   field_simp
 
+/-- The cleared bilateral summand at its initial index has the stated value. -/
 private lemma threeClearedTerm_one {b c d q : ℂ} (hq : ‖q‖ < 1) (k : ℕ)
     (h1 : qPochhammer (q/b) q k ≠ 0) (h2 : qPochhammer (q/c) q k ≠ 0)
     (h3 : qPochhammer (q/d) q k ≠ 0) :
@@ -500,6 +509,7 @@ namespace FourPsiFour
 
 /-- The cancelled `4ψ4` product with an arbitrary square-root parameter `r`; all products
 use the fixed base `q` and totalized division. -/
+@[expose]
 def rootValue (r b c d q : ℂ) : ℂ :=
   qPochhammerListInf [r*sqrt q,-r*sqrt q,-r*q,sqrt q/r,-sqrt q/r,-q/r,
     r^2*q/(b*c),r^2*q/(b*d),r^2*q/(c*d),q*r/b,q*r/c,q*r/d,q] q /

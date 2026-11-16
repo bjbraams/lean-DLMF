@@ -31,6 +31,7 @@ open Complex Set Filter Asymptotics
 open scoped Real Topology
 namespace DLMF.EllipticIntegrals
 open DLMF.JacobiElliptic DLMF.Elliptic
+/-- The fourth power of theta two has its normalized nome-series expression. -/
 private theorem jacobiThetaTwoTau_four_mul_eq_nome_sum {τ : ℂ} (hτ : 0 < τ.im)
     (hq : ‖cexp (π * I * τ)‖ < 1) :
     jacobiThetaTwoTau 0 (4 * τ) =
@@ -49,6 +50,7 @@ private theorem jacobiThetaTwoTau_four_mul_eq_nome_sum {τ : ℂ} (hτ : 0 < τ.
     push_cast
     ring
   exact (H.congr_fun fun n => (he n).symm).unique (hs.hasSum.mul_left _)
+/-- The fourth power of theta three has its normalized nome-series expression. -/
 private theorem jacobiThetaThreeTau_four_mul_eq_nome_sum {τ : ℂ} (hτ : 0 < τ.im)
     (hq : ‖cexp (π * I * τ)‖ < 1) :
     jacobiThetaThreeTau 0 (4 * τ) =
@@ -120,6 +122,7 @@ public theorem jacobiNome_lambda_theta_relation {k : ℝ} (hk0 : 0 < k) (hk1 : k
 end DLMF.EllipticIntegrals
 
 namespace DLMF.EllipticIntegrals
+/-- The modular lambda forward expansion has the stated remainder bound. -/
 private theorem lambda_forward_remainder :
     (fun q : ℂ => q * (∑' n : ℕ, q ^ (4 * n * (n + 1))) /
         (2 * (∑' n : ℕ, q ^ (4 * n ^ 2)) - 1) -
@@ -181,6 +184,7 @@ private theorem lambda_forward_remainder :
     dsimp only [S, D, P]
     field_simp [hq]
   · exact Eventually.of_forall fun q => by simp
+/-- Composition with the inverse lambda expansion preserves the remainder order. -/
 private theorem lambda_inverse_composition_remainder :
     let P : ℂ → ℂ := fun q => q - 2 * q ^ 5 + 5 * q ^ 9 - 10 * q ^ 13 + 18 * q ^ 17
     (fun q : ℂ => P q + 2 * P q ^ 5 + 15 * P q ^ 9 + 150 * P q ^ 13 +

@@ -43,7 +43,7 @@ from the triangular action of the operator on the paired q-Pochhammer basis and 
 telescoping sum, for all stated parameters.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter DLMF.QSeries
 
@@ -672,7 +672,8 @@ theorem discreteQHermiteII_limit_hermite (n : ℕ) (x : ℂ) :
     ring
 
 /-- The coefficient in the Askey–Wilson q-difference operator. -/
-@[dlmf 18.28.E6_2]
+@[expose,
+  dlmf 18.28.E6_2]
 def askeyWilsonDifferenceCoefficient (a b c d q z : ℂ) : ℂ :=
   (1 - a * z) * (1 - b * z) * (1 - c * z) * (1 - d * z) / ((1 - z ^ 2) * (1 - q * z ^ 2))
 
@@ -871,7 +872,8 @@ theorem askeyWilson_difference_equation {a b c d q : ℂ} (hq0 : q ≠ 0) (hq : 
   exact sub_eq_zero.mp he.symm
 
 /-- Leading asymptotic coefficient; its argument is on the unit circle. -/
-@[dlmf 18.29.E2]
+@[expose,
+  dlmf 18.29.E2]
 def askeyWilsonAsymptoticCoefficient (a b c d q z : ℂ) : ℂ :=
   qPochhammerInf (a / z) q * qPochhammerInf (b / z) q *
     qPochhammerInf (c / z) q * qPochhammerInf (d / z) q / qPochhammerInf (z⁻¹ ^ 2) q

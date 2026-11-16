@@ -27,7 +27,7 @@ positive companion. Specializing the parameter to the outer node gives the corre
 * `symmetricEllipticRD_asymp_large_z`: the two-small-node specialization, DLMF 19.27.7.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory Asymptotics
 open scoped Real Topology
@@ -39,6 +39,7 @@ open SymmetricLogarithmicEndpoint
 
 /-- The third-kind combination after removing its first-kind logarithmic part.
 For negative real parameters, the `R_J` and `R_C` values use their principal-value definitions. -/
+@[expose]
 def regularizedThirdKind (x y z p : ℝ) : ℂ :=
   (p : ℂ) * symmetricEllipticRJ x y z p - 3 * symmetricEllipticRF x y z +
     3 * symmetricEllipticRC z p
@@ -257,6 +258,7 @@ theorem regularizedThirdKind_zero_isBigO_of_tendsto {z p : ℝ} {P : ℝ → ℝ
 
 
 /-- The positive companion parameter for a negative third-kind parameter. -/
+@[expose]
 def negativeParameterCompanion (z p y : ℝ) : ℝ := z * (p - y) / (p - z)
 
 /-- The companion of a negative parameter is positive for nonnegative nodes. -/

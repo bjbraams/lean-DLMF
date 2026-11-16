@@ -49,7 +49,7 @@ Definitions for DLMF §§32.8–32.15, building on `DLMF.Painleve.Basic.Equation
   `picardG₃`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Polynomial Set Filter MeasureTheory
 open scoped Topology
@@ -61,7 +61,8 @@ namespace DLMF.Painleve
 /-- DLMF 32.8.6: the Yablonskii–Vorob'ev polynomials, `Q₀ = 1`, `Q₁ = z` and
 `Q_{n+1} Q_{n-1} = z Q_n² + 4 (Q_n')² - 4 Q_n Q_n''`. The recurrence is implemented with
 polynomial division by `Q_{n-1}`; that the division is exact is part of 32.8.6. -/
-@[dlmf 32.8.E6]
+@[expose,
+  dlmf 32.8.E6]
 def yablonskiiVorobievQ : ℕ → ℂ[X]
   | 0 => 1
   | 1 => X
@@ -74,7 +75,8 @@ def yablonskiiVorobievQ : ℕ → ℂ[X]
 `α = n`, written as the difference of logarithmic derivatives `Q_{n-1}'/Q_{n-1} - Q_n'/Q_n`
 (no logarithm branch is involved). For `n = 0` it is the seed `0`, and for negative `n` it is
 `w(z; n) = -w(z; -n)` (the symmetry `w ↦ -w`, `α ↦ -α`). -/
-@[dlmf 32.8.E5]
+@[expose,
+  dlmf 32.8.E5]
 def rationalPainleveII (n : ℤ) (z : ℂ) : ℂ :=
   if 0 < n then
     (derivative (yablonskiiVorobievQ (n.toNat - 1))).eval z /
@@ -90,14 +92,16 @@ def rationalPainleveII (n : ℤ) (z : ℂ) : ℂ :=
 /-- DLMF 32.8.8: the polynomials `p_m(z)` with `∑ p_m(z) λ^m = exp(zλ - (4/3)λ³)`,
 `p_m(z) = ∑_{3j ≤ m} (-4/3)^j z^{m-3j} / (j! (m-3j)!)`. (DLMF also sets `p_m = 0` for
 `m < 0`; only `m ≥ 0` occurs here.) -/
-@[dlmf 32.8.E8]
+@[expose,
+  dlmf 32.8.E8]
 def yablonskiiVorobievP (m : ℕ) : ℂ[X] :=
   ∑ j ∈ Finset.range (m / 3 + 1),
     C ((-4 / 3 : ℂ) ^ j / ((j.factorial : ℂ) * ((m - 3 * j).factorial : ℂ))) * X ^ (m - 3 * j)
 
 /-- DLMF 32.8.10: the `n × n` Wronskian `τ_n = 𝒲{p₁, p₃, …, p_{2n-1}}`, the determinant of
 `(p_{2j+1}^{(i)})_{0 ≤ i, j < n}`; `τ₀ = 1`. -/
-@[dlmf 32.8.E10]
+@[expose,
+  dlmf 32.8.E10]
 def yablonskiiVorobievTau (n : ℕ) : ℂ[X] :=
   (Matrix.of fun i j : Fin n => derivative^[i] (yablonskiiVorobievP (2 * j + 1))).det
 
@@ -105,7 +109,8 @@ def yablonskiiVorobievTau (n : ℕ) : ℂ[X] :=
 
 /-- DLMF 32.10.9: the `n × n` Wronskian `τ_n(z) = 𝒲{φ, φ', …, φ⁽ⁿ⁻¹⁾}(z)`, the determinant of
 `(φ^{(i+j)}(z))_{0 ≤ i, j < n}`; `τ₀ = 1`. -/
-@[dlmf 32.10.E9]
+@[expose,
+  dlmf 32.10.E9]
 def wronskianTau (φ : ℂ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   (Matrix.of fun i j : Fin n => iteratedDeriv (i + j) φ z).det
 
@@ -113,12 +118,14 @@ def wronskianTau (φ : ℂ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
 
 /-- `w` agrees on `U` with a polynomial quotient `p/q` whose denominator has no zero in `U`.
 This is the meaning of "rational solution" in §32.8. -/
+@[expose]
 def IsRationalOn (w : ℂ → ℂ) (U : Set ℂ) : Prop :=
   ∃ p q : ℂ[X], ∀ z ∈ U, q.eval z ≠ 0 ∧ w z = p.eval z / q.eval z
 
 /-- `w` is algebraic on `U`: a nonzero bivariate polynomial `P` satisfies `P(z, w(z)) = 0`
 on `U` (`P ∈ ℂ[X][Y]`, evaluated with `Polynomial.evalEval`). This is the meaning of
 "algebraic solution" in §32.9. -/
+@[expose]
 def IsAlgebraicOn (w : ℂ → ℂ) (U : Set ℂ) : Prop :=
   ∃ P : ℂ[X][X], P ≠ 0 ∧ ∀ z ∈ U, P.evalEval z (w z) = 0
 
@@ -133,22 +140,27 @@ structure IsRealODE2SolutionOn (F : ℝ → ℝ → ℝ → ℝ) (w : ℝ → �
   hasDerivAt_deriv : ∀ x ∈ s, HasDerivAt (deriv w) (F x (w x) (deriv w x)) x
 
 /-- The right-hand side `6w² + x` of real `PI` (32.2.1 on the real line). -/
+@[expose]
 def realPainleveIRhs (x w _v : ℝ) : ℝ := 6 * w ^ 2 + x
 
 /-- The right-hand side `2w³ + xw + α` of real `PII` (32.2.2 on the real line); with `α = 0`
 it is DLMF 32.11.4. -/
+@[expose]
 def realPainleveIIRhs (α : ℝ) (x w _v : ℝ) : ℝ := 2 * w ^ 3 + x * w + α
 
 /-- The right-hand side `-2w³ + xw` of the modified `PII` equation, DLMF 32.11.12. -/
-@[dlmf 32.11.E12]
+@[expose,
+  dlmf 32.11.E12]
 def modifiedPainleveIIRhs (x w _v : ℝ) : ℝ := -2 * w ^ 3 + x * w
 
 /-- The right-hand side of real `PIII` (32.2.3 on the real line, `x ≠ 0`, `w ≠ 0`). -/
+@[expose]
 def realPainleveIIIRhs (α β γ δ : ℝ) (x w v : ℝ) : ℝ :=
   v ^ 2 / w - v / x + (α * w ^ 2 + β) / x + γ * w ^ 3 + δ / w
 
 /-- The right-hand side of real `PIV` (32.2.4 on the real line, `w ≠ 0`); with `α = 2ν + 1`,
 `β = 0` it is DLMF 32.11.29. -/
+@[expose]
 def realPainleveIVRhs (α β : ℝ) (x w v : ℝ) : ℝ :=
   v ^ 2 / (2 * w) + 3 / 2 * w ^ 3 + 4 * x * w ^ 2 + 2 * (x ^ 2 - α) * w + β / w
 
@@ -215,7 +227,8 @@ open Classical in
 /-- §32.14: the length `ℓ_N(π)` of the longest increasing subsequence of a permutation `π`
 of `{0, …, N-1}`: the largest cardinality of a set of positions on which `π` is strictly
 increasing. -/
-@[dlmf 32.14]
+@[expose,
+  dlmf 32.14]
 def longestIncreasingLength {N : ℕ} (π : Equiv.Perm (Fin N)) : ℕ :=
   ((Finset.univ : Finset (Finset (Fin N))).filter
     fun s : Finset (Fin N) => StrictMonoOn π (s : Set (Fin N))).sup
@@ -224,19 +237,22 @@ def longestIncreasingLength {N : ℕ} (π : Equiv.Perm (Fin N)) : ℕ :=
 /-- DLMF 32.14.2: `F(s) = exp(-∫_s^∞ (x - s) w(x)² dx)` for a real function `w` (in 32.14
 the Hastings–McLeod solution of `PII` with `α = 0`). The integral is a Bochner integral over
 `(s, ∞)`, totalized to `0` when not integrable. -/
-@[dlmf 32.14.E2]
+@[expose,
+  dlmf 32.14.E2]
 def tracyWidomF (w : ℝ → ℝ) (s : ℝ) : ℝ :=
   Real.exp (-∫ x in Ioi s, (x - s) * w x ^ 2)
 
 /-! ## Orthogonal polynomials (§32.15) -/
 
 /-- The moments `μ_k(z) = ∫_ℝ ξ^k exp(-ξ⁴/4 - zξ²) dξ` of the weight of DLMF 32.15.1. -/
-@[dlmf 32.15.E1]
+@[expose,
+  dlmf 32.15.E1]
 def freudMoment (z : ℝ) (k : ℕ) : ℝ :=
   ∫ ξ : ℝ, ξ ^ k * Real.exp (-(ξ ^ 4 / 4) - z * ξ ^ 2)
 
 /-- The Hankel determinant `D_n(z) = det[μ_{i+j}(z)]_{0 ≤ i, j < n}` of the moments of the
 weight of DLMF 32.15.1 (`D_0 = 1`). -/
+@[expose]
 def freudHankel (z : ℝ) (n : ℕ) : ℝ :=
   (Matrix.of fun i j : Fin n => freudMoment z (i + j)).det
 
@@ -244,7 +260,8 @@ def freudHankel (z : ℝ) (n : ℕ) : ℝ :=
 polynomials of DLMF 32.15.1, in the classical Hankel-determinant form
 `a_n² = D_{n-1}D_{n+1}/D_n²` (`n ≥ 1`; `u_0 = 0`, the convention `a_0 = 0` that makes 32.15.2
 also hold for `n = 0` with `p_{-1} = 0`). -/
-@[dlmf 32.15.E2]
+@[expose,
+  dlmf 32.15.E2]
 def freudRecurrenceSq (z : ℝ) (n : ℕ) : ℝ :=
   if n = 0 then 0 else freudHankel z (n - 1) * freudHankel z (n + 1) / freudHankel z n ^ 2
 
@@ -253,10 +270,12 @@ def freudRecurrenceSq (z : ℝ) (n : ℕ) : ℝ :=
 /-- The invariant `g₂(z) = (z² - z + 1)/12` of Picard's elliptic function: with
 `Λ = 4℘ + (1 + z)/3` the equation `(∂Λ/∂u)² = Λ(Λ - 1)(Λ - z)` of DLMF 32.10.32 becomes
 `℘'² = 4℘³ - g₂℘ - g₃`, with roots `e₁ = -(1 + z)/12`, `e₂ = (2 - z)/12`, `e₃ = (2z - 1)/12`. -/
+@[expose]
 def picardG₂ (z : ℂ) : ℂ := (z ^ 2 - z + 1) / 12
 
 /-- The invariant `g₃(z) = -(1 + z)(2 - z)(2z - 1)/432` of Picard's elliptic function
 (see `picardG₂`). -/
+@[expose]
 def picardG₃ (z : ℂ) : ℂ := -((1 + z) * (2 - z) * (2 * z - 1)) / 432
 
 /-- **Picard's elliptic function** `Λ(u, z)` (DLMF 32.10.32), the inverse of
@@ -264,6 +283,7 @@ def picardG₃ (z : ℂ) : ℂ := -((1 + z) * (2 - z) * (2 * z - 1)) / 432
 `Λ(u, z) = 4℘(u + ω₀; g₂(z), g₃(z)) + (1 + z)/3`, where `ω₀` is a half-period with
 `℘(ω₀) = e₁ = -(1 + z)/12`, so that `Λ(0, z) = 0`. Meaningful for `z ∉ {0, 1}` (where
 `g₂³ ≠ 27g₃²`) and `u + ω₀` off the lattice (the poles of `Λ`). -/
+@[expose]
 def picardLambda (ω₀ u z : ℂ) : ℂ :=
   4 * DLMF.Weierstrass.weierstrassPInvariants (picardG₂ z) (picardG₃ z) (u + ω₀) + (1 + z) / 3
 

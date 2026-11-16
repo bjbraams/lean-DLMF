@@ -18,7 +18,7 @@ tails from the shared Barnes-contour API. The very-well-poised gamma quotient
 is canceled to a linear factor before evaluation, including at its removable poles.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 

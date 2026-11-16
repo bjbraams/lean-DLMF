@@ -34,7 +34,7 @@ divides. The entries for `sn, cn, dn` themselves are `Real.hasDerivAt_jacobiSnOf
 companions in `DLMF.Elliptic.Jacobi` and `DLMF.Elliptic.JacobiIdentities`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 

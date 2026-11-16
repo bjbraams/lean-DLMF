@@ -29,7 +29,7 @@ bilateral sum terminates below and reduces to the `q`-binomial theorem.
   conditions `b qⁿ ≠ 1` and `a ≠ q^{n+1}` for `n ≥ 0`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset Filter
 open scoped Topology
@@ -104,10 +104,12 @@ theorem qPochhammer_div_pow_mul_pow_choose (q b : ℂ) (hq : q ≠ 0) (M : ℕ) 
 namespace RamanujanPsi
 
 /-- The summand of `(b;q)_∞` times the `₁ψ₁` series, `(a;q)_n (b qⁿ;q)_∞ zⁿ`, entire in `b`. -/
+@[expose]
 def term (a q z b : ℂ) (n : ℤ) : ℂ :=
   qPochhammerInt a q n * qPochhammerInf (b * q ^ n) q * z ^ n
 
 /-- The product side of the `₁ψ₁` summation multiplied by `(b;q)_∞`. -/
+@[expose]
 def prodSide (a q z b : ℂ) : ℂ :=
   qPochhammerInf q q * qPochhammerInf (b / a) q * qPochhammerInf (a * z) q *
       qPochhammerInf (q / (a * z)) q /
@@ -121,6 +123,7 @@ theorem qPochhammerInf_q_div_ne_zero {a q : ℂ} (hq : ‖q‖ < 1) (ha0 : a ≠
     field_simp at this
     rw [pow_succ]; linear_combination -this
 
+/-- The bilateral `₁ψ₁` summand at a negative successor has its finite-product expression. -/
 theorem term_negSucc {a q z b : ℂ} (hq0 : q ≠ 0) (ha0 : a ≠ 0) (hq : ‖q‖ < 1) (m : ℕ) :
     term a q z b (Int.negSucc m) =
       ((-a) ^ (m + 1) * qPochhammer (q / a) q (m + 1))⁻¹ *

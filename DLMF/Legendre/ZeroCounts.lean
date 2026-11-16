@@ -34,7 +34,7 @@ In the count bounds, the zero after the last zero of `u` comes from the divergen
 `1` (`ZeroCount.zero_right`). Helper names live in the namespace `ZeroCount`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Topology
 

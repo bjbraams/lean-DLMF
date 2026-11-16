@@ -59,7 +59,7 @@ equation with the appropriate characteristic values.
   `se_n'(0, q)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real Classical

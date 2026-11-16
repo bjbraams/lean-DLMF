@@ -21,7 +21,7 @@ circle for `Re s > 1`. The ray integral is the limit of its finite interval inte
 as in DLMF 25.14.6.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology

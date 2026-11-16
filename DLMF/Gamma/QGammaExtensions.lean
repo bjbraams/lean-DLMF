@@ -16,7 +16,7 @@ to a real number between zero and one, so `q^z` uses its real logarithm.
 The existing totalized q-gamma definition is reused unchanged.
 -/
 
-@[expose] public section
+public section
 
 open DLMF.QSeries
 

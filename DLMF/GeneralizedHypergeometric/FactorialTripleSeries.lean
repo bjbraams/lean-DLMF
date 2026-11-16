@@ -17,11 +17,12 @@ coefficient identification; it asserts no unverified nine-j phase formula.
 The natural parameter arrays express the regular zero-index factorial case.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.Hypergeometric.FactorialTripleSeries
 
 /-- The exact nonnegative factorial domain for the regular triple-sum term,
 Rao–Lakshminarayanan (7.44)–(7.59), synopsis RL-7.09. -/
+@[expose]
 def InSupport (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ) (m : Fin 3 → ℕ) : Prop :=
   m 0 ≤ X 0 ∧ m 0 ≤ X 3 ∧ m 0 ≤ X 4 ∧ m 1 ≤ Y 3 ∧ m 1 ≤ Y 4 ∧
     m 2 ≤ Z 0 ∧ m 2 ≤ Z 2 ∧ m 2 ≤ Z 3 ∧ m 2 ≤ Z 4 ∧ m 1 + m 2 ≤ P 0
@@ -36,6 +37,7 @@ theorem inSupport_iff (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ) (m : Fin 3 →
 /-- The finite factorial summand, with value zero outside the exact support,
 Rao–Lakshminarayanan (7.44)–(7.59), synopsis RL-7.09. All subtractions
 inside a factorial are performed only after the support guard. -/
+@[expose]
 def factorialTerm (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ) (m : Fin 3 → ℕ) : ℂ := by
   classical
   exact if InSupport X Y Z P m then
@@ -71,6 +73,7 @@ theorem factorialTerm_of_inSupport (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ)
 
 /-- The four individual-index upper parameters in each direction,
 Rao–Lakshminarayanan (7.55)–(7.59), synopsis RL-7.09. -/
+@[expose]
 def upper (X Y Z : Fin 5 → ℕ) : Fin 3 → Multiset ℂ :=
   ![{1 + (X 1 : ℂ), 1 + (X 2 : ℂ), -(X 3 : ℂ), -(X 4 : ℂ)},
     {1 + (Y 0 : ℂ), 1 + (Y 1 : ℂ), -(Y 3 : ℂ), -(Y 4 : ℂ)},
@@ -78,10 +81,12 @@ def upper (X Y Z : Fin 5 → ℕ) : Fin 3 → Multiset ℂ :=
 
 /-- The pairwise-index lower parameters, ordered as `x+y,y+z,z+x`,
 Rao–Lakshminarayanan (7.55)–(7.59), synopsis RL-7.09. -/
+@[expose]
 def pairLower (P : Fin 3 → ℕ) : Fin 3 → Multiset ℂ :=
   ![{1 + (P 1 : ℂ)}, {-(P 0 : ℂ)}, {1 + (P 2 : ℂ)}]
 
 /-- The individual-index lower parameters, Rao–Lakshminarayanan RL-7.09. -/
+@[expose]
 def lower (X Y Z : Fin 5 → ℕ) : Fin 3 → Multiset ℂ :=
   ![{-(X 0 : ℂ)}, {1 + (Y 2 : ℂ)}, {-(Z 0 : ℂ)}]
 

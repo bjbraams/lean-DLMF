@@ -28,7 +28,7 @@ The real functions `Real.expIntegralEin`, `Real.sinIntegral`, `Real.cosIntegralC
 exponential-integral area.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -38,27 +38,32 @@ open MeasureTheory Asymptotics
 namespace DLMF.Confluent
 
 /-- The generalized exponential integral `E_p(z) = z^{p-1} Γ(1-p, z)` (DLMF 8.19.1). -/
-@[dlmf 8.19.E1]
+@[expose,
+  dlmf 8.19.E1]
 def expIntegralE (p z : ℂ) : ℂ :=
   z ^ (p - 1) * upperIncompleteGamma (1 - p) z
 
 /-- The entire function `Ein(x) = ∫₀ˣ (1 - e^{-t})/t dt` (DLMF 6.2.3), on the real line. -/
-@[dlmf 6.2.E3]
+@[expose,
+  dlmf 6.2.E3]
 def Real.expIntegralEin (x : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, (1 - Real.exp (-t)) / t
 
 /-- The sine integral `Si(x) = ∫₀ˣ sin t / t dt` (DLMF 6.2.9). -/
-@[dlmf 6.2.E9]
+@[expose,
+  dlmf 6.2.E9]
 def Real.sinIntegral (x : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, Real.sinc t
 
 /-- The entire function `Cin(x) = ∫₀ˣ (1 - cos t)/t dt` (DLMF 6.2.12), on the real line. -/
-@[dlmf 6.2.E12]
+@[expose,
+  dlmf 6.2.E12]
 def Real.cosIntegralCin (x : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, (1 - Real.cos t) / t
 
 /-- The cosine integral `Ci(x) = -Cin(x) + log x + γ` (DLMF 6.2.13), for `x > 0`. -/
-@[dlmf 6.2.E13]
+@[expose,
+  dlmf 6.2.E13]
 def Real.cosIntegral (x : ℝ) : ℝ :=
   -Real.cosIntegralCin x + Real.log x + Real.eulerMascheroniConstant
 

@@ -23,7 +23,7 @@ for all complex `z` and `k`, from the theta-quotient definitions.
 * `jacobiPQ_neg`: the six functions whose name contains `s` are odd, the others even.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 

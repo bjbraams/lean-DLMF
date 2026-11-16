@@ -25,7 +25,7 @@ This file defines the four Jacobi theta functions through Mathlib's two-variable
 * `jacobiThetaThreeTau_eq_tsum`: the series for `θ₃` (DLMF 20.2.3).
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real
@@ -35,19 +35,23 @@ noncomputable section
 namespace DLMF.Elliptic
 
 /-- `θ₃(z|τ) = ∑ₙ q^{n²} e^{2inz}`, `q = e^{iπτ}` (DLMF 20.2.3), via Mathlib's `jacobiTheta₂`. -/
+@[expose]
 def jacobiThetaThreeTau (z τ : ℂ) : ℂ := jacobiTheta₂ (z / π) τ
 
 /-- `θ₄(z|τ) = θ₃(z + π/2|τ) = ∑ₙ (-1)ⁿ q^{n²} e^{2inz}` (DLMF 20.2.4). -/
-@[dlmf 20.2.E14 "first equality, used as the definition of θ₄"]
+@[expose,
+  dlmf 20.2.E14 "first equality, used as the definition of θ₄"]
 def jacobiThetaFourTau (z τ : ℂ) : ℂ := jacobiThetaThreeTau (z + π / 2) τ
 
 /-- `θ₂(z|τ) = q^{1/4} e^{iz} θ₃(z + πτ/2|τ) = ∑ₙ q^{(n+1/2)²} e^{(2n+1)iz}` (DLMF 20.2.2). -/
-@[dlmf 20.2.E12 "second equality M θ₃(z + πτ/2|τ), used as the definition of θ₂"]
+@[expose,
+  dlmf 20.2.E12 "second equality M θ₃(z + πτ/2|τ), used as the definition of θ₂"]
 def jacobiThetaTwoTau (z τ : ℂ) : ℂ := cexp (π * I * τ / 4 + I * z) *
     jacobiThetaThreeTau (z + π * τ / 2) τ
 
 /-- `θ₁(z|τ) = -θ₂(z + π/2|τ)` (DLMF §20.2). -/
-@[dlmf 20.2.E11 "first equality, used as the definition of θ₁"]
+@[expose,
+  dlmf 20.2.E11 "first equality, used as the definition of θ₁"]
 def jacobiThetaOneTau (z τ : ℂ) : ℂ := -jacobiThetaTwoTau (z + π / 2) τ
 
 /-- `(π : ℂ) ≠ 0`. -/

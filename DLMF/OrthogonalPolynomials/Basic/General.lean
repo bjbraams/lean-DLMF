@@ -39,7 +39,7 @@ Favard's theorem, Gauss quadrature, the zeros and Parseval's identity are in
 `DLMF.OrthogonalPolynomials.Basic.NormsAndKernels`.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial MeasureTheory
 
@@ -49,7 +49,8 @@ namespace DLMF.OrthogonalPolynomials
 
 
 /-- A sequence of real polynomials orthogonal with respect to a Borel measure. -/
-@[dlmf 18.2.E4_5]
+@[expose,
+  dlmf 18.2.E4_5]
 def IsOrthogonalPolynomials (μ : Measure ℝ) (p : ℕ → ℝ[X]) : Prop :=
   (∀ n, (p n).natDegree = n) ∧
     (∀ n, Integrable (fun x => (p n).eval x ^ 2) μ) ∧
@@ -69,11 +70,13 @@ theorem ne_zero (n : ℕ) : p n ≠ 0 := by
   simp [hz] at this
 
 /-- The polynomial basis supplied by the exact degrees and positive squared norms. -/
+@[expose]
 noncomputable def sequence : Polynomial.Sequence ℝ where
   elems' := p
   degree_eq' n := (degree_eq_natDegree (h.ne_zero n)).trans (by rw [h.1 n])
 
 /-- An orthogonal polynomial of each degree forms a basis of the polynomial space. -/
+@[expose]
 noncomputable def basis : Module.Basis ℕ ℝ ℝ[X] :=
   h.sequence.basis (fun n => isUnit_iff_ne_zero.mpr (leadingCoeff_ne_zero.mpr (h.ne_zero n)))
 

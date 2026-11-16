@@ -32,7 +32,8 @@ Special Functions*, Ch. 7 §§3–4; Nemes 2017b).
 * `StieltjesBounds.binom`: the Stieltjes–Euler form of `(1+t)^{-a}`.
 * `StieltjesBounds.binom_remainder`: the exact remainder of the binomial expansion.
 * `StieltjesBounds.factor_bound`: the ray bound of the remainder factor.
-* `StieltjesBounds.remainder_le_M`, `StieltjesBounds.remainder_le_chi`: the remainder of the ray
+* `StieltjesBounds.remainder_le_rayMultiplier`, `StieltjesBounds.remainder_le_chi`: the remainder of
+  the ray
   Laplace integral `∫₀^∞ e^{-Wr} t^{b-1}(1+t)^{-a} dr`, `t = r e^{iθ}`, after `N` terms is at most
   `M_θ` and at most `χ(N+b) + 1` times the first neglected term (Olver Ch. 7 §§3–4; Boyd's method
   for χ).
@@ -40,7 +41,7 @@ Special Functions*, Ch. 7 §§3–4; Nemes 2017b).
 Helpers live in the namespace `DLMF.Airy.StieltjesBounds`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Finset Complex Filter DLMF.Hypergeometric
 open scoped Real Topology
@@ -48,6 +49,7 @@ open scoped Real Topology
 namespace DLMF.Airy
 
 /-- The Euler weight `τ^{a-1} (1-τ)^{-a}`. -/
+@[expose]
 def StieltjesBounds.w (a τ : ℝ) : ℝ := τ ^ (a - 1) * (1 - τ) ^ (-a)
 
 /-- The Euler weight `τ^{a-1}(1-τ)^{-a}` is nonnegative on `(0,1)`. -/
@@ -195,6 +197,7 @@ theorem StieltjesBounds.binom {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) {t : ℂ} (h
   exact hf.eqOn_of_preconnected_of_eventuallyEq hg hUc h0U hev ht
 
 /-- The binomial coefficient of `(1+t)^{-a}`: `(-1)^k Γ(a+k)/(Γ(a) k!)`. -/
+@[expose]
 def StieltjesBounds.coeff (a : ℝ) (k : ℕ) : ℝ :=
   (-1) ^ k * Real.Gamma (a + k) / (Real.Gamma a * Real.Gamma (k + 1))
 
@@ -250,11 +253,13 @@ theorem StieltjesBounds.binom_remainder {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) {t
   ring
 
 /-- The ray multiplier: `1` if `cos θ ≥ 0`, else `|csc θ|`. -/
-def StieltjesBounds.M (θ : ℝ) : ℝ := if 0 ≤ Real.cos θ then 1 else |Real.sin θ|⁻¹
+@[expose]
+def StieltjesBounds.rayMultiplier (θ : ℝ) : ℝ := if 0 ≤ Real.cos θ then 1 else |Real.sin θ|⁻¹
 
 /-- The ray multiplier `M_θ` (`1` if `cos θ ≥ 0`, else `|csc θ|`) is positive for `|θ| < π`. -/
-theorem StieltjesBounds.M_pos {θ : ℝ} (hθ : |θ| < π) : 0 < StieltjesBounds.M θ := by
-  unfold StieltjesBounds.M
+theorem StieltjesBounds.rayMultiplier_pos {θ : ℝ} (hθ : |θ| < π) : 0 < StieltjesBounds.rayMultiplier
+    θ := by
+  unfold StieltjesBounds.rayMultiplier
   split_ifs with h
   · exact one_pos
   · refine inv_pos.mpr (abs_pos.mpr fun hs => h ?_)
@@ -264,13 +269,13 @@ theorem StieltjesBounds.M_pos {θ : ℝ} (hθ : |θ| < π) : 0 < StieltjesBounds
 
 /-- For `s ≥ 0` and `|θ| < π`, `|(1 + s e^{iθ})⁻¹| ≤ M_θ`. -/
 theorem StieltjesBounds.norm_inv_le {θ : ℝ} (hθ : |θ| < π) {s : ℝ} (hs : 0 ≤ s) :
-    ‖(1 + (s : ℂ) * exp (θ * I))⁻¹‖ ≤ StieltjesBounds.M θ := by
+    ‖(1 + (s : ℂ) * exp (θ * I))⁻¹‖ ≤ StieltjesBounds.rayMultiplier θ := by
   rw [norm_inv]
-  unfold StieltjesBounds.M
+  unfold StieltjesBounds.rayMultiplier
   split_ifs with h
   · exact inv_le_one_of_one_le₀ (Complex.one_le_norm_one_add_ofReal_mul_exp hs h)
-  · have hM := StieltjesBounds.M_pos hθ
-    unfold StieltjesBounds.M at hM; simp only [h, ↓reduceIte] at hM
+  · have hM := StieltjesBounds.rayMultiplier_pos hθ
+    unfold StieltjesBounds.rayMultiplier at hM; simp only [h, ↓reduceIte] at hM
     exact inv_anti₀ (inv_pos.mp hM) (Complex.abs_sin_le_norm_one_add_ofReal_mul_exp s θ)
 
 /-- The Stieltjes factor of the binomial remainder is bounded by `M_θ` times its value at `0`. -/
@@ -280,13 +285,14 @@ theorem StieltjesBounds.factor_bound {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) {θ :
     ‖((1 / (Real.Gamma a * Real.Gamma (1 - a)) : ℝ) : ℂ) *
         ∫ τ in Ioo (0 : ℝ) 1, ((τ ^ N * StieltjesBounds.w a τ : ℝ) : ℂ) *
             (1 + (r * exp (θ * I)) * τ)⁻¹‖ ≤
-      StieltjesBounds.M θ * (Real.Gamma (a + N) / (Real.Gamma a * Real.Gamma (N + 1))) := by
+      StieltjesBounds.rayMultiplier θ * (Real.Gamma (a + N) / (Real.Gamma a * Real.Gamma (N + 1)))
+        := by
   have hG : 0 < Real.Gamma a * Real.Gamma (1 - a) :=
     mul_pos (Real.Gamma_pos_of_pos ha0) (Real.Gamma_pos_of_pos (by linarith))
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   have hI : ‖∫ τ in Ioo (0 : ℝ) 1, ((τ ^ N * StieltjesBounds.w a τ : ℝ) : ℂ) *
       (1 + (r * exp (θ * I)) * τ)⁻¹‖ ≤ ∫ τ in Ioo (0 : ℝ) 1, τ ^ N * StieltjesBounds.w a τ *
-          StieltjesBounds.M θ := by
+          StieltjesBounds.rayMultiplier θ := by
     refine norm_integral_le_of_norm_le ((StieltjesBounds.integrableOn_w ha0 ha1 N).mul_const _) ?_
     refine (ae_restrict_iff' measurableSet_Ioo).mpr (Filter.Eventually.of_forall fun τ hτ => ?_)
     have h0 : 0 ≤ τ ^ N * StieltjesBounds.w a τ :=
@@ -300,7 +306,8 @@ theorem StieltjesBounds.factor_bound {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) {θ :
   calc 1 / (Real.Gamma a * Real.Gamma (1 - a)) * ‖∫ τ in Ioo (0 : ℝ) 1,
         ((τ ^ N * StieltjesBounds.w a τ : ℝ) : ℂ) * (1 + (r * exp (θ * I)) * τ)⁻¹‖
       ≤ 1 / (Real.Gamma a * Real.Gamma (1 - a)) *
-          (Real.Gamma (a + N) * Real.Gamma (1 - a) / Real.Gamma (N + 1) * StieltjesBounds.M θ) :=
+          (Real.Gamma (a + N) * Real.Gamma (1 - a) / Real.Gamma (N + 1) *
+            StieltjesBounds.rayMultiplier θ) :=
         mul_le_mul_of_nonneg_left hI (by positivity)
     _ = _ := by field_simp
 
@@ -332,7 +339,8 @@ theorem StieltjesBounds.one_add_mem {r : ℝ} (hr : 0 ≤ r) {θ : ℝ} (hθ : |
     exact ⟨h.ne', hs⟩
 
 /-- The `k`-th term of the ray expansion: `c_k e^{iθ(b-1+k)} Γ(b+k) W^{-(b+k)}`. -/
-def StieltjesBounds.T (b a θ W : ℝ) (k : ℕ) : ℂ :=
+@[expose]
+def StieltjesBounds.expansionTerm (b a θ W : ℝ) (k : ℕ) : ℂ :=
   (StieltjesBounds.coeff a k : ℂ) * exp (θ * I * ((b : ℂ) - 1 + k)) *
     (Gamma ((b : ℂ) + k) * (W : ℂ) ^ (-((b : ℂ) + k)))
 
@@ -349,11 +357,12 @@ theorem StieltjesBounds.abs_coeff {a : ℝ} (ha : 0 < a) (k : ℕ) :
 
 /-- The modulus of the `k`-th term of the ray Laplace expansion is `Γ(a+k)/(Γ(a) k!) · Γ(b+k)
 W^{-(b+k)}`. -/
-theorem StieltjesBounds.norm_T {b a θ W : ℝ} (hb : 0 < b) (ha : 0 < a) (hW : 0 < W) (k : ℕ) :
-    ‖StieltjesBounds.T b a θ W k‖ =
+theorem StieltjesBounds.norm_expansionTerm {b a θ W : ℝ} (hb : 0 < b) (ha : 0 < a) (hW : 0 < W) (k :
+    ℕ) :
+    ‖StieltjesBounds.expansionTerm b a θ W k‖ =
       Real.Gamma (a + k) / (Real.Gamma a * Real.Gamma (k + 1)) * Real.Gamma (b + k) *
         W ^ (-(b + k)) := by
-  unfold StieltjesBounds.T
+  unfold StieltjesBounds.expansionTerm
   have he : θ * I * ((b : ℂ) - 1 + k) = ((θ * (b - 1 + k) : ℝ) : ℂ) * I := by push_cast; ring
   have hg : Gamma ((b : ℂ) + k) = ((Real.Gamma (b + k) : ℝ) : ℂ) := by
     rw [← Complex.Gamma_ofReal]; push_cast; rfl
@@ -407,12 +416,14 @@ theorem StieltjesBounds.term_integral {b W θ : ℝ} (hb : 0 < b) (hW : 0 < W) (
   ring_nf
 
 /-- The Stieltjes factor of the binomial remainder. -/
-def StieltjesBounds.Q (a : ℝ) (N : ℕ) (t : ℂ) : ℂ :=
+@[expose]
+def StieltjesBounds.remainderFactor (a : ℝ) (N : ℕ) (t : ℂ) : ℂ :=
   ((1 / (Real.Gamma a * Real.Gamma (1 - a)) : ℝ) : ℂ) *
     ∫ τ in Ioo (0 : ℝ) 1, ((τ ^ N * StieltjesBounds.w a τ : ℝ) : ℂ) * (1 + t * τ)⁻¹
 
 /-- The ray Laplace integral of `t^{b-1}(1+t)^{-a}`, with real damping `W`. -/
-def StieltjesBounds.L (b a θ W : ℝ) : ℂ :=
+@[expose]
+def StieltjesBounds.laplaceIntegral (b a θ W : ℝ) : ℂ :=
   ∫ r in Ioi (0 : ℝ), Complex.exp (-(W * r)) * (((r : ℂ) * exp (θ * I)) ^ ((b : ℂ) - 1) *
     (1 + (r : ℂ) * exp (θ * I)) ^ (-(a : ℂ)))
 
@@ -423,24 +434,27 @@ theorem StieltjesBounds.remainder_representation {a b W θ : ℝ} (ha0 : 0 < a) 
     (hint : IntegrableOn (fun r : ℝ => Complex.exp (-(W * r)) *
       (((r : ℂ) * exp (θ * I)) ^ ((b : ℂ) - 1) * (1 + (r : ℂ) * exp (θ * I)) ^ (-(a : ℂ))))
       (Ioi 0)) :
-    StieltjesBounds.L b a θ W - ∑ k ∈ range N, StieltjesBounds.T b a θ W k =
+    StieltjesBounds.laplaceIntegral b a θ W - ∑ k ∈ range N, StieltjesBounds.expansionTerm b a θ W k
+      =
       ∫ r in Ioi (0 : ℝ), Complex.exp (-(W * r)) * (((r : ℂ) * exp (θ * I)) ^ ((b : ℂ) - 1) *
-        ((-((r : ℂ) * exp (θ * I))) ^ N * StieltjesBounds.Q a N ((r : ℂ) * exp (θ * I)))) := by
-  have hT : ∀ k, StieltjesBounds.T b a θ W k = ∫ r in Ioi (0 : ℝ), (StieltjesBounds.coeff a k : ℂ) *
+        ((-((r : ℂ) * exp (θ * I))) ^ N * StieltjesBounds.remainderFactor a N ((r : ℂ) * exp (θ *
+          I)))) := by
+  have hT : ∀ k, StieltjesBounds.expansionTerm b a θ W k = ∫ r in Ioi (0 : ℝ),
+    (StieltjesBounds.coeff a k : ℂ) *
       (Complex.exp (-(W * r)) * (((r : ℂ) * exp (θ * I)) ^ ((b : ℂ) - 1) *
         ((r : ℂ) * exp (θ * I)) ^ k)) := by
     intro k
-    rw [integral_const_mul, StieltjesBounds.term_integral hb hW hθ k, StieltjesBounds.T]
+    rw [integral_const_mul, StieltjesBounds.term_integral hb hW hθ k, StieltjesBounds.expansionTerm]
     ring
   simp_rw [hT]
   rw [← integral_finsetSum _
       (fun k _ => (StieltjesBounds.term_integrableOn hb hW hθ k).const_mul _),
-    StieltjesBounds.L, ← integral_sub hint (integrable_finsetSum _ fun k _ =>
+    StieltjesBounds.laplaceIntegral, ← integral_sub hint (integrable_finsetSum _ fun k _ =>
       (StieltjesBounds.term_integrableOn hb hW hθ k).const_mul _)]
   refine setIntegral_congr_fun measurableSet_Ioi (fun r hr => ?_)
   have hr : (0 : ℝ) ≤ r := le_of_lt hr
   have h := StieltjesBounds.binom_remainder ha0 ha1 (StieltjesBounds.one_add_mem hr hθ) N
-  simp only [StieltjesBounds.Q]
+  simp only [StieltjesBounds.remainderFactor]
   rw [← h, mul_sub, mul_sub, Finset.mul_sum, Finset.mul_sum]
   congr 1
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -456,9 +470,10 @@ theorem StieltjesBounds.gamma_integral {m W : ℝ} (hm : 0 < m) (hW : 0 < W) :
 /-- The norm of the ray remainder integrand. -/
 theorem StieltjesBounds.norm_integrand {a b W θ : ℝ} (hθ : |θ| < π) (N : ℕ) {r : ℝ} (hr : 0 < r) :
     ‖Complex.exp (-(W * r)) * (((r : ℂ) * exp (θ * I)) ^ ((b : ℂ) - 1) *
-        ((-((r : ℂ) * exp (θ * I))) ^ N * StieltjesBounds.Q a N ((r : ℂ) * exp (θ * I))))‖ =
+        ((-((r : ℂ) * exp (θ * I))) ^ N * StieltjesBounds.remainderFactor a N ((r : ℂ) * exp (θ *
+          I))))‖ =
       r ^ ((b + N) - 1) * Real.exp (-(W * r)) *
-          ‖StieltjesBounds.Q a N ((r : ℂ) * exp (θ * I))‖ := by
+          ‖StieltjesBounds.remainderFactor a N ((r : ℂ) * exp (θ * I))‖ := by
   have he : θ * I * ((b : ℂ) - 1) = ((θ * (b - 1) : ℝ) : ℂ) * I := by push_cast; ring
   rw [StieltjesBounds.ray_cpow hr hθ, he, norm_mul, norm_mul, norm_mul, norm_mul,
       norm_pow, norm_neg,
@@ -471,20 +486,21 @@ theorem StieltjesBounds.norm_integrand {a b W θ : ℝ} (hθ : |θ| < π) (N : �
   field_simp
 
 /-- **The ray remainder bound with Olver's multiplier `M_θ`.** -/
-theorem StieltjesBounds.remainder_le_M {a b W θ : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
+theorem StieltjesBounds.remainder_le_rayMultiplier {a b W θ : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
     (hb : 0 < b) (hW : 0 < W)
     (hθ : |θ| < π) (N : ℕ)
     (hint : IntegrableOn (fun r : ℝ => Complex.exp (-(W * r)) *
       (((r : ℂ) * exp (θ * I)) ^ ((b : ℂ) - 1) * (1 + (r : ℂ) * exp (θ * I)) ^ (-(a : ℂ))))
       (Ioi 0)) :
-    ‖StieltjesBounds.L b a θ W - ∑ k ∈ range N, StieltjesBounds.T b a θ W k‖ ≤
-      StieltjesBounds.M θ * ‖StieltjesBounds.T b a θ W N‖ := by
+    ‖StieltjesBounds.laplaceIntegral b a θ W - ∑ k ∈ range N, StieltjesBounds.expansionTerm b a θ W
+      k‖ ≤
+      StieltjesBounds.rayMultiplier θ * ‖StieltjesBounds.expansionTerm b a θ W N‖ := by
   rw [StieltjesBounds.remainder_representation ha0 ha1 hb hW hθ N hint,
-      StieltjesBounds.norm_T hb ha0 hW]
+      StieltjesBounds.norm_expansionTerm hb ha0 hW]
   set C := Real.Gamma (a + N) / (Real.Gamma a * Real.Gamma (N + 1))
   have hb' : 0 < b + N := by positivity
   calc _ ≤ ∫ r in Ioi (0 : ℝ), r ^ ((b + N) - 1) * Real.exp (-(W * r)) *
-         (StieltjesBounds.M θ * C) := by
+         (StieltjesBounds.rayMultiplier θ * C) := by
         refine norm_integral_le_of_norm_le
           ((StieltjesRemainder.integrableOn_rpow_exp (by linarith) hW).mul_const _) ?_
         refine (ae_restrict_iff' measurableSet_Ioi).mpr (Filter.Eventually.of_forall fun r hr => ?_)
@@ -495,6 +511,7 @@ theorem StieltjesBounds.remainder_le_M {a b W θ : ℝ} (ha0 : 0 < a) (ha1 : a <
     _ = _ := by rw [integral_mul_const, StieltjesBounds.gamma_integral hb' hW]; ring
 
 /-- Olver's Gamma ratio `χ(m) = √π Γ(m/2+1)/Γ(m/2+1/2)` (DLMF 9.7.3). -/
+@[expose]
 def StieltjesBounds.chi (m : ℝ) : ℝ := Real.sqrt π * Real.Gamma (m / 2 + 1) /
     Real.Gamma (m / 2 + 1 / 2)
 
@@ -550,8 +567,8 @@ theorem StieltjesBounds.remainder_succ_le {a b W θ : ℝ} (ha0 : 0 < a) (ha1 : 
     (hθ : |θ| < π) (hsin : Real.sin θ ≠ 0) (N : ℕ) :
     ‖∫ r in Ioi (0 : ℝ), Complex.exp (-(W * r)) * (((r : ℂ) * exp (θ * I)) ^ ((b : ℂ) - 1) *
         ((-((r : ℂ) * exp (θ * I))) ^ (N + 1) *
-            StieltjesBounds.Q a (N + 1) ((r : ℂ) * exp (θ * I))))‖ ≤
-      StieltjesBounds.chi (b + N) * ‖StieltjesBounds.T b a θ W N‖ := by
+            StieltjesBounds.remainderFactor a (N + 1) ((r : ℂ) * exp (θ * I))))‖ ≤
+      StieltjesBounds.chi (b + N) * ‖StieltjesBounds.expansionTerm b a θ W N‖ := by
   set m := b + N with hmdef
   have hm : 0 < m := by positivity
   set C : ℝ := 1 / (Real.Gamma a * Real.Gamma (1 - a)) with hC
@@ -562,16 +579,16 @@ theorem StieltjesBounds.remainder_succ_le {a b W θ : ℝ} (ha0 : 0 < a) (ha1 : 
   have hpt : ∀ r ∈ Ioi (0 : ℝ), Complex.exp (-(W * r)) *
       (((r : ℂ) * exp (θ * I)) ^ ((b : ℂ) - 1) *
         ((-((r : ℂ) * exp (θ * I))) ^ (N + 1) *
-            StieltjesBounds.Q a (N + 1) ((r : ℂ) * exp (θ * I)))) =
+            StieltjesBounds.remainderFactor a (N + 1) ((r : ℂ) * exp (θ * I)))) =
       ((-1) ^ (N + 1) * exp (θ * I * m) * C) * ((r : ℂ) ^ (m : ℂ) * Complex.exp (-(W * r)) *
         ∫ τ in Ioo (0 : ℝ) 1, (g τ : ℂ) / (1 + τ * (r * exp (θ * I)))) := by
     intro r hr
     have hr : (0 : ℝ) < r := hr
     have ht : (r : ℂ) * exp (θ * I) ≠ 0 :=
       mul_ne_zero (ofReal_ne_zero.mpr hr.ne') (exp_ne_zero _)
-    have hQ : StieltjesBounds.Q a (N + 1) ((r : ℂ) * exp (θ * I)) = (C : ℂ) *
+    have hQ : StieltjesBounds.remainderFactor a (N + 1) ((r : ℂ) * exp (θ * I)) = (C : ℂ) *
         ∫ τ in Ioo (0 : ℝ) 1, (g τ : ℂ) / (1 + τ * (r * exp (θ * I))) := by
-      simp only [StieltjesBounds.Q, hC, hg]
+      simp only [StieltjesBounds.remainderFactor, hC, hg]
       congr 1
       refine integral_congr_ae (Eventually.of_forall fun τ => ?_)
       simp only [div_eq_mul_inv]; ring_nf
@@ -603,7 +620,7 @@ theorem StieltjesBounds.remainder_succ_le {a b W θ : ℝ} (ha0 : 0 < a) (ha1 : 
       (StieltjesBounds.integrableOn_w ha0 ha1 (N + 1)) hgi
   rw [setIntegral_congr_fun measurableSet_Ioo hgτ, StieltjesBounds.moment ha0 ha1,
     StieltjesBounds.chi_integral hm hW] at hmix
-  rw [StieltjesBounds.norm_T hb ha0 hW]
+  rw [StieltjesBounds.norm_expansionTerm hb ha0 hW]
   have h1 := Real.Gamma_pos_of_pos (by linarith : 0 < 1 - a)
   calc C * ‖_‖ ≤ C * (Real.Gamma m * StieltjesBounds.chi m * W ^ (-m) *
         (Real.Gamma (a + N) * Real.Gamma (1 - a) / Real.Gamma (N + 1))) :=
@@ -619,15 +636,18 @@ theorem StieltjesBounds.remainder_le_chi {a b W θ : ℝ} (ha0 : 0 < a) (ha1 : a
     (hint : IntegrableOn (fun r : ℝ => Complex.exp (-(W * r)) *
       (((r : ℂ) * exp (θ * I)) ^ ((b : ℂ) - 1) * (1 + (r : ℂ) * exp (θ * I)) ^ (-(a : ℂ))))
       (Ioi 0)) :
-    ‖StieltjesBounds.L b a θ W - ∑ k ∈ range N, StieltjesBounds.T b a θ W k‖ ≤
-      (StieltjesBounds.chi (b + N) + 1) * ‖StieltjesBounds.T b a θ W N‖ := by
-  have hsplit : StieltjesBounds.L b a θ W - ∑ k ∈ range N, StieltjesBounds.T b a θ W k =
-      StieltjesBounds.T b a θ W N +
-          (StieltjesBounds.L b a θ W - ∑ k ∈ range (N + 1), StieltjesBounds.T b a θ W k) := by
+    ‖StieltjesBounds.laplaceIntegral b a θ W - ∑ k ∈ range N, StieltjesBounds.expansionTerm b a θ W
+      k‖ ≤
+      (StieltjesBounds.chi (b + N) + 1) * ‖StieltjesBounds.expansionTerm b a θ W N‖ := by
+  have hsplit : StieltjesBounds.laplaceIntegral b a θ W - ∑ k ∈ range N,
+    StieltjesBounds.expansionTerm b a θ W k =
+      StieltjesBounds.expansionTerm b a θ W N +
+          (StieltjesBounds.laplaceIntegral b a θ W - ∑ k ∈ range (N + 1),
+            StieltjesBounds.expansionTerm b a θ W k) := by
     rw [sum_range_succ]; ring
   rw [hsplit, StieltjesBounds.remainder_representation ha0 ha1 hb hW hθ (N + 1) hint]
-  calc _ ≤ ‖StieltjesBounds.T b a θ W N‖ + StieltjesBounds.chi (b + N) *
-         ‖StieltjesBounds.T b a θ W N‖ :=
+  calc _ ≤ ‖StieltjesBounds.expansionTerm b a θ W N‖ + StieltjesBounds.chi (b + N) *
+         ‖StieltjesBounds.expansionTerm b a θ W N‖ :=
         (norm_add_le _ _).trans
             (by gcongr; exact StieltjesBounds.remainder_succ_le ha0 ha1 hb hW hθ hsin N)
     _ = _ := by ring

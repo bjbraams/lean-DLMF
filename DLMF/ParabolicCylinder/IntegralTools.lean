@@ -54,7 +54,7 @@ duplication formula give the real case; the uniform bound gives holomorphy on th
 the identity theorem the general case.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Metric DLMF DLMF.Hypergeometric
 open scoped Real Topology
@@ -64,6 +64,7 @@ open DLMF.Core
 namespace DLMF.Confluent
 
 /-- The Laplace-type integral `∫₀^∞ t^{c-1} e^{-t} (w+2t)^p dt` behind DLMF 12.5.2–3. -/
+@[expose]
 noncomputable def CylinderIntegrals.laplaceIntegral (c p w : ℂ) : ℂ :=
   ∫ t in Ioi (0:ℝ), (t:ℂ)^(c-1) * exp (-t) * (w + 2*t)^p
 
@@ -492,6 +493,7 @@ theorem CylinderIntegrals.hasIntegralWholeLine {f : ℝ → ℂ} (hf : Integrabl
 
 
 /-- The Barnes integrand `Γ(t) Γ(1/2+a-2t) 2^t z^{2t}`, `t = c+iy`, of DLMF 12.5.8. -/
+@[expose]
 noncomputable def CylinderIntegrals.barnesIntegrand (a z : ℂ) (c y : ℝ) : ℂ :=
   Gamma (c+y*I)*Gamma (1/2+1*a-2*(c+y*I))*2^((c:ℂ)+y*I)*z^(2*((c:ℂ)+y*I))*1
 
@@ -628,6 +630,7 @@ theorem CylinderIntegrals.barnesIntegrand_real (a : ℂ) {c : ℝ} (hc : 0 < c) 
   field_simp
 
 /-- The sector `|arg z| < 3π/4` (origin excluded) of DLMF 12.5.8. -/
+@[expose]
 noncomputable def CylinderIntegrals.barnesSector : Set ℂ :=
     slitPlane ∩ (fun z : ℂ => |arg z|) ⁻¹' Iio (3*π/4)
 

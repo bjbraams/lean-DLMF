@@ -65,7 +65,7 @@ for `1 ≤ n`, with the `k = 0` form valid for all `n` alongside.
 * NIST DLMF §26.8.
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial Filter Topology Asymptotics
 
@@ -74,6 +74,7 @@ noncomputable section
 namespace DLMF.Combinatorics
 
 /-- The elementary symmetric sum `e_j(1, 2, …, m) = ∑_{1 ≤ b₁ < ⋯ < b_j ≤ m} b₁⋯b_j`. -/
+@[expose]
 def esymmRange (m j : ℕ) : ℤ := ∑ B ∈ (Icc 1 m).powersetCard j, ∏ b ∈ B, (b : ℤ)
 
 /-- The recurrence `e_{j+1}(1,…,m+1) = e_{j+1}(1,…,m) + (m+1) e_j(1,…,m)`. -/
@@ -141,6 +142,7 @@ theorem neg_one_pow_mul_signedStirlingFirst_eq_esymm {n k : ℕ} (hk : 1 ≤ k) 
 
 
 /-- The complete homogeneous sum with weights `k, k-1, …, 1`. -/
+@[expose]
 def hsymmRev (k d : ℕ) : ℤ :=
   ∑ c ∈ Finset.Nat.antidiagonalTuple k d, ∏ i : Fin k, ((k : ℤ) - i) ^ (c i)
 
@@ -352,7 +354,7 @@ theorem sum_Icc_stirlingSecond_mul_ascPochhammer {R : Type*} [CommRing R] {n : �
 
 /-! ### Generating functions (§26.8(ii)) -/
 
-/-! #### Helpers for 26.8.8–9 (agent p26a) -/
+/-! #### Helpers for 26.8.8–9 -/
 
 /-- Coefficients of an everywhere absolutely convergent real power series are unique. -/
 private lemma eq_of_tsum_mul_pow_eq {a b : ℕ → ℝ}

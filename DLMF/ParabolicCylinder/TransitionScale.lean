@@ -17,7 +17,7 @@ pp. 334–336, synopsis O-9.06. The normalization is the canonical Weber
 function U(a,z), not the differently indexed D function.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Asymptotics
 open scoped Topology
 namespace DLMF.Confluent

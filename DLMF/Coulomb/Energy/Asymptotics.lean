@@ -32,7 +32,7 @@ for asymptotic expansions. The convergence of `ξ_ℓ` requires the principal br
 (mpmath, 40 digits, `ν = 2.3`, `ℓ = 1`, `|r|` up to 300).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Asymptotics
 open scoped Real Topology Nat

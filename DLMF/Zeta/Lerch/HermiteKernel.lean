@@ -20,7 +20,7 @@ its holomorphic dependence on the order and logarithmic argument explicit. Gamma
 Bose–Einstein sine transforms give its integral representation in the initial half-plane.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology
@@ -29,12 +29,14 @@ namespace DLMF.Zeta.LerchHermite
 
 /-- The principal-branch Hermite correction kernel for complex order `s`, logarithmic
 argument `w`, `Re a > 0` and positive real integration variable. -/
+@[expose]
 def kernel (s a w : ℂ) (x : ℝ) : ℂ :=
   sin (s * arctan (x / a) - x * w) / (a ^ 2 + (x : ℂ) ^ 2) ^ (s / 2) /
     (Real.exp (2 * π * x) - 1 : ℝ)
 
 /-- For `Re a > 0`, the ray kernel with principal powers is integrable
 when `Re w < 0`, and also when `Re w = 0` and `Re s > 1`. -/
+@[expose]
 def rayKernel (s a w : ℂ) (x : ℝ) : ℂ := exp (w * x) * (a + x) ^ (-s)
 
 /-- Principal powers express the Hermite kernel without an arctangent. -/
@@ -102,6 +104,7 @@ theorem differentiable_kernel_argument {a : ℂ} (ha : 0 < a.re) (s : ℂ) (x : 
   fun_prop
 
 /-- The double sine-transform kernel for a real negative logarithmic argument. -/
+@[expose]
 def doubleKernel (s a : ℂ) (r t y : ℝ) : ℂ :=
   (t : ℂ) ^ (s - 1) * exp (-(a * t)) * sin (((t : ℂ) - r) * y) /
     (Real.exp (2 * π * y) - 1 : ℝ)

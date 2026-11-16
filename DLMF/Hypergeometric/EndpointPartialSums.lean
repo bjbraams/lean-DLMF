@@ -17,7 +17,7 @@ The normalized-limit formulation includes vanishing leading coefficients at
 terminating upper parameters. No divergent infinite series is totalized as a limit.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Topology

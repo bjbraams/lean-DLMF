@@ -24,7 +24,7 @@ Jacobian elliptic functions (DLMF §22.2). Glaisher's relations and parity are i
 * `jacobiPQ_real`: for `0 < k < 1` all twelve functions are real for real `z`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 

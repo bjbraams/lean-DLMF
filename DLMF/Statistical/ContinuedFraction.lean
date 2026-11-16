@@ -51,7 +51,7 @@ DLMF states convergence for every complex `a` and `|ph z| < π`. The real case `
 proved here is the one where all elements are positive.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology
@@ -61,6 +61,7 @@ noncomputable section
 namespace DLMF.Statistical
 
 /-- The tail integrals `∫₀^∞ t^m (1+t)^σ e^{-xt} dt`. -/
+@[expose]
 def gammaTail (x σ : ℝ) (m : ℕ) : ℝ :=
   ∫ t in Ioi (0 : ℝ), t ^ m * (1 + t) ^ σ * Real.exp (-x * t)
 
@@ -223,6 +224,7 @@ theorem upperIncompleteGamma_eq_gammaTail (a : ℝ) {x : ℝ} (hx : 0 < x) :
 /-! ### Positive continued fractions -/
 
 /-- The continued fraction `a₀/(b₀ + a₁/(b₁ + ⋯))` with zero integer part. -/
+@[expose]
 def posContFract (a b : ℕ → ℝ) : GenContFract ℝ where
   h := 0
   s := Stream'.Seq.ofStream fun k => ⟨a k, b k⟩
@@ -385,6 +387,7 @@ theorem tendsto_mul_of_seidelStern {q β : ℕ → ℝ} (hβ : ∀ n, 0 ≤ β n
   exact tendsto_atTop_add_const_right _ _ ((hdiv.comp (tendsto_add_atTop_nat 1)))
 
 /-- The scaling `d₀ = 1`, `d₁ = a₀`, `d_{n+2} = a_{n+1} d_n` that normalizes the continuants. -/
+@[expose]
 def cfScale (a : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | 1 => a 0
@@ -465,19 +468,23 @@ theorem gammaTail_split {x : ℝ} (hx : 0 < x) (σ : ℝ) (n : ℕ) :
   rw [h1]; ring
 
 /-- Partial numerators of DLMF 8.9.2: `x^a e^{-x}, 1-a, 1, 2-a, 2, 3-a, 3, …`. -/
+@[expose]
 def gammaIncCFNum (α x : ℝ) (k : ℕ) : ℝ :=
   if k = 0 then x ^ α * Real.exp (-x)
   else if k % 2 = 1 then ((k / 2 : ℕ) : ℝ) + 1 - α else ((k / 2 : ℕ) : ℝ)
 
 /-- Partial denominators of DLMF 8.9.2: `x, 1, x, 1, …`. -/
+@[expose]
 def gammaIncCFDen (x : ℝ) (k : ℕ) : ℝ := if k % 2 = 0 then x else 1
 
 /-- The continued fraction
 `Γ(a,x) = x^a e^{-x}/(x + (1-a)/(1 + 1/(x + (2-a)/(1 + 2/(x + ⋯)))))` (DLMF 8.9.2). -/
+@[expose]
 def gammaIncContFract (α x : ℝ) : GenContFract ℝ :=
   posContFract (gammaIncCFNum α x) (gammaIncCFDen x)
 
 /-- The backward solution: `1, J₀(a-1), J₀(a-2), J₁(a-2)/1!, J₁(a-3)/1!, …`. -/
+@[expose]
 def gammaIncCFTail (α x : ℝ) : ℕ → ℝ
   | 0 => 1
   | k + 1 => if k % 2 = 0 then gammaTail x (α - 1 - (k / 2 : ℕ)) (k / 2) / (k / 2).factorial

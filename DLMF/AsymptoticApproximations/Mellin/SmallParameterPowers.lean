@@ -18,7 +18,7 @@ The Laplace transform of `t^(-β)` on `(1, ∞)` separates into the singular pow
 used in DLMF §2.5(iii).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics Complex Finset
 open scoped Topology

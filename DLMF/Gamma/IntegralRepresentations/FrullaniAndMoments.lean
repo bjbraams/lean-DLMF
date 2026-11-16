@@ -27,7 +27,7 @@ derivatives of Euler's integral with respect to its order, and the integral of `
 * `integral_Gamma`: `∫_c^x Γ(t) dt = ∫₀^∞ (t^{x-1} - t^{c-1}) e^{-t}/ln t dt` (DLMF 5.9.20).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory intervalIntegral
 
@@ -598,6 +598,7 @@ theorem hasDerivAt_rpow_sub_one {t : ℝ} (ht : 0 < t) (y : ℝ) :
   exact h
 
 /-- `Iₙ(x) = ∫₀^∞ (log t)ⁿ e^{-t} t^{x-1} dt`. -/
+@[expose]
 def gammaLogMoment (n : ℕ) (x : ℝ) : ℝ :=
   ∫ t in Ioi (0 : ℝ), Real.log t ^ n * Real.exp (-t) * t ^ (x - 1)
 

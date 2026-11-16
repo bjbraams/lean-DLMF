@@ -25,7 +25,7 @@ Beta integral of lean-codes (`Complex.mvBetaIntegral_eq_mvBeta`, DLMF 5.14.2).
 * `integrableOn_appellTriangleKernel`: integrability for positive real parts.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set
 
@@ -33,6 +33,7 @@ namespace DLMF.Hypergeometric
 
 /-- The Dirichlet kernel `u^(β-1) v^(β'-1) (1-u-v)^(γ-1)` on Euler's triangle `appellTriangle`,
 with principal powers. -/
+@[expose]
 def appellTriangleKernel (β β' γ : ℂ) (p : ℝ × ℝ) : ℂ :=
   (p.1 : ℂ) ^ (β - 1) * (p.2 : ℂ) ^ (β' - 1) * ((1 - p.1 - p.2 : ℝ) : ℂ) ^ (γ - 1)
 

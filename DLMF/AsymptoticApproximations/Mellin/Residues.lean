@@ -29,7 +29,7 @@ the residue computations behind the Mellin-transform examples of DLMF §2.5, whe
   `Res_{z=n} [u(z) (π/sin(πz))² + v(z)/(z - n)] = u'(n) + v(n)` for `u`, `v` holomorphic near `n`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Metric Complex
 open scoped Topology Real

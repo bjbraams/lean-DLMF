@@ -39,7 +39,7 @@ analytically in `a` to a strip, and extended by the order recurrence
 (`KummerHankelTransforms.hankelRhs_rec`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory FormalMultilinearSeries
 
@@ -257,6 +257,7 @@ theorem KummerHankelTransforms.eulerKernel_ofReal (γ β : ℝ) (t : ℝ) {s : �
   ring_nf
 
 /-- The double-integral kernel of the second Fubini step. -/
+@[expose]
 def KummerHankelTransforms.fubiniKernel (c a b μ : ℂ) (r s ρ : ℝ) : ℂ :=
   (s : ℂ) ^ (c - 1) * (1 - (s : ℂ)) ^ (a - 1) * (s : ℂ) ^ (-b) *
     (exp (-(r : ℂ) / s * ρ) * (ρ : ℂ) ^ (b - 1) * (1 - (ρ : ℂ)) ^ (μ - b))
@@ -750,11 +751,13 @@ theorem KummerHankelTransforms.contiguous_down (A B x : ℂ) :
   linear_combination this
 
 /-- The integral of 13.10.13 in `₀F₁` form. -/
+@[expose]
 def KummerHankelTransforms.hankelIntegral (a b ν : ℂ) (r : ℝ) : ℂ :=
   ∫ t : ℝ in Ioi 0, exp (-(t : ℂ)) * (t : ℂ) ^ (b - 1) * regularizedHGFun {a} {b} t *
     regularizedHGFun (∅ : Multiset ℂ) {ν + 1} (-(r : ℂ) * t)
 
 /-- The right side of 13.10.13 in `₀F₁` form. -/
+@[expose]
 def KummerHankelTransforms.hankelRhs (a b ν : ℂ) (r : ℝ) : ℂ :=
   (r : ℂ) ^ (-a) * exp (-(r : ℂ)) * regularizedHGFun {ν - b + 1} {ν - a + 1} r
 

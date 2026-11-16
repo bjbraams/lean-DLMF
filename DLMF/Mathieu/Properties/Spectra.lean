@@ -30,7 +30,7 @@ between the spectra, the values at `q = 0` and the relations between `q` and `-q
 * `mathieuA_even_neg`, `mathieuA_odd_neg`, `mathieuB_even_neg`: DLMF 28.2.26–28.2.28.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ComplexConjugate
 
@@ -248,10 +248,10 @@ private lemma finite_inter_Iio_of_zeros {S : Set ℝ} {g : ℂ → ℂ} (hg : Di
   (finite_real_zeros_Icc hg hy x₀ a).subset fun x hx =>
     ⟨⟨hx₀ x hx.1, (Set.mem_Iio.mp hx.2).le⟩, hSg x hx.1⟩
 
-/-- An element of `S` with finitely many smaller elements is some `nthLeast S k`. -/
+/-- An element of `S` with finitely many smaller elements is some `Set.nthLeast S k`. -/
 theorem exists_eq_nthLeast {S : Set ℝ} {a : ℝ} (ha : a ∈ S) (hfin : (S ∩ Iio a).Finite) :
-    ∃ k : ℕ, a = nthLeast S k :=
-  ⟨(S ∩ Iio a).ncard, (nthLeast_eq_of ha hfin.cast_ncard_eq.symm).symm⟩
+    ∃ k : ℕ, a = Set.nthLeast S k :=
+  ⟨(S ∩ Iio a).ncard, (Set.nthLeast_eq_of ha hfin.cast_ncard_eq.symm).symm⟩
 
 /-- The least element of a spectrum. -/
 private lemma le_of_encard_inter_Iio_eq_zero {S : Set ℝ} {x₀ : ℝ}
@@ -440,9 +440,10 @@ theorem exists_solution_dirichlet_iff (a q : ℝ) :
 
 /-- The `(k+1)`-st smallest element exceeds the `k`-th. -/
 private lemma nthLeast_lt_nthLeast_succ {S : Set ℝ} {k : ℕ} (hk : ∃ x ∈ S, (S ∩ Iio x).encard = k)
-    (hk1 : ∃ x ∈ S, (S ∩ Iio x).encard = (k + 1 : ℕ)) : nthLeast S k < nthLeast S (k + 1) := by
-  obtain ⟨-, hx⟩ := nthLeast_spec hk
-  obtain ⟨-, hy⟩ := nthLeast_spec hk1
+    (hk1 : ∃ x ∈ S, (S ∩ Iio x).encard = (k + 1 : ℕ)) : Set.nthLeast S k < Set.nthLeast S (k + 1) :=
+      by
+  obtain ⟨-, hx⟩ := Set.nthLeast_spec hk
+  obtain ⟨-, hy⟩ := Set.nthLeast_spec hk1
   by_contra hle
   rw [not_lt] at hle
   have h := Set.encard_le_encard (inter_subset_inter_right S (Iio_subset_Iio hle))
@@ -590,8 +591,8 @@ theorem deriv_mathieuWII_q_zero {a s : ℂ} (hs : s ^ 2 = a) (hs0 : s ≠ 0) (z 
 
 /-- The `n`-th smallest element of the range of a strictly increasing sequence. -/
 private lemma nthLeast_range_of_strictMono {f : ℕ → ℝ} (hf : StrictMono f) (n : ℕ) :
-    nthLeast (range f) n = f n := by
-  apply nthLeast_eq_of (Set.mem_range_self n)
+    Set.nthLeast (range f) n = f n := by
+  apply Set.nthLeast_eq_of (Set.mem_range_self n)
   have e : range f ∩ Iio (f n) = f '' (Iio n) := by
     ext x; constructor
     · rintro ⟨⟨k, rfl⟩, hk⟩; exact Set.mem_image_of_mem f (hf.lt_iff_lt.mp hk)

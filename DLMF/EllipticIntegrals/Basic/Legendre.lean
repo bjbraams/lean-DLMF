@@ -79,7 +79,7 @@ Mathlib and TauCeti have no Legendre elliptic integrals of complex argument.
 * NIST DLMF §§19.1, 19.2.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory intervalIntegral
 open scoped Real Topology
@@ -99,6 +99,7 @@ theorem primitive_eq_integral (f : ℂ → ℂ) (w : ℂ) :
 /-- The Cauchy principal value of the integral of `f` along the segment `[0, w]`, with the
 singularities located at the zeros of `g`: the limit as `ε → 0+` of the integral over the part
 of the path where `‖g‖ ≥ ε`. -/
+@[expose]
 def principalValueSegmentIntegral (g f : ℂ → ℂ) (w : ℂ) : ℂ :=
   limUnder (𝓝[>] (0 : ℝ)) fun ε : ℝ =>
     ∫ t in (0 : ℝ)..1, if ε ≤ ‖g (t * w)‖ then w * f (t * w) else 0
@@ -164,20 +165,23 @@ theorem one_sub_sq_mul_sin_sq_mem_slitPlane {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPl
 /-- Legendre's incomplete elliptic integral of the first kind (DLMF 19.2.4),
 `F(φ, k) = ∫₀^φ (1 - k² sin²θ)^{-1/2} dθ` along the segment `[0, φ]`, principal square root.
 DLMF's domain: `1 - sin²φ, 1 - k² sin²φ ∈ ℂ \ (-∞, 0]`, one of them possibly `0`. -/
-@[dlmf 19.2.E4, dlmf 19.1.E2]
+@[expose,
+  dlmf 19.2.E4, dlmf 19.1.E2]
 def incompleteEllipticF (φ k : ℂ) : ℂ :=
   Core.primitive (fun θ => (1 - k ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ))) φ
 
 /-- Legendre's incomplete elliptic integral of the second kind (DLMF 19.2.5),
 `E(φ, k) = ∫₀^φ (1 - k² sin²θ)^{1/2} dθ` along the segment `[0, φ]`, principal square root.
 It is well defined at `k² = sin²φ = 1`. -/
-@[dlmf 19.2.E5, dlmf 19.1.E2]
+@[expose,
+  dlmf 19.2.E5, dlmf 19.1.E2]
 def incompleteEllipticE (φ k : ℂ) : ℂ :=
   Core.primitive (fun θ => (1 - k ^ 2 * Complex.sin θ ^ 2) ^ (1 / 2 : ℂ)) φ
 
 /-- Jahnke's integral (DLMF 19.2.6), `D(φ, k) = ∫₀^φ sin²θ (1 - k² sin²θ)^{-1/2} dθ` along the
 segment `[0, φ]`; `D = (F - E)/k²` is `incompleteEllipticD_eq`. -/
-@[dlmf 19.2.E6]
+@[expose,
+  dlmf 19.2.E6]
 def incompleteEllipticD (φ k : ℂ) : ℂ :=
   Core.primitive
     (fun θ => Complex.sin θ ^ 2 * (1 - k ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ))) φ
@@ -187,7 +191,8 @@ def incompleteEllipticD (φ k : ℂ) : ℂ :=
 **Cauchy principal value** is taken when `1 - α² sin²θ` vanishes at an interior point of the
 path (DLMF §19.2(ii)). DLMF requires `1 - α² sin²φ ≠ 0`. The second argument is the
 characteristic `α²` itself (DLMF's argument order). -/
-@[dlmf 19.2.E7, dlmf 19.1.E2]
+@[expose,
+  dlmf 19.2.E7, dlmf 19.1.E2]
 def incompleteEllipticPi (φ α2 k : ℂ) : ℂ :=
   principalValueSegmentIntegral (fun θ => 1 - α2 * Complex.sin θ ^ 2)
     (fun θ => (1 - α2 * Complex.sin θ ^ 2)⁻¹ * (1 - k ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ))) φ
@@ -197,16 +202,19 @@ def incompleteEllipticPi (φ α2 k : ℂ) : ℂ :=
 /-- Legendre's complete integral of the second kind (DLMF 19.2.8), `E(k) = E(π/2, k)`, principal
 branch `|ph(1 - k²)| ≤ π` (cuts `(-∞, -1] ∪ [1, ∞)` in `k`). The first kind is the existing
 `DLMF.EllipticIntegrals.completeEllipticK`. -/
-@[dlmf 19.2.E8, dlmf 19.1.E1]
+@[expose,
+  dlmf 19.2.E8, dlmf 19.1.E1]
 def completeEllipticE (k : ℂ) : ℂ := incompleteEllipticE (π / 2) k
 
 /-- The complete integral `D(k) = D(π/2, k) = (K(k) - E(k))/k²` (DLMF 19.2.8). -/
-@[dlmf 19.2.E8]
+@[expose,
+  dlmf 19.2.E8]
 def completeEllipticD (k : ℂ) : ℂ := incompleteEllipticD (π / 2) k
 
 /-- Legendre's complete integral of the third kind (DLMF 19.2.8), `Π(α², k) = Π(π/2, α², k)`
 (a Cauchy principal value for real `α² > 1`). -/
-@[dlmf 19.2.E8, dlmf 19.1.E1]
+@[expose,
+  dlmf 19.2.E8, dlmf 19.1.E1]
 def completeEllipticPi (α2 k : ℂ) : ℂ := incompleteEllipticPi (π / 2) α2 k
 
 /-! ### Complementary complete integrals (DLMF 19.2.8_1, 19.2.8_2, 19.2.9) -/
@@ -217,7 +225,8 @@ the continuation of `∫₀¹ dt/(√(1-t²) √(1-(1-k²)t²)) = K(k')` from `k
 `K'(k) = K(k')` for `|ph k| ≤ π/2` and `K'(k) = K(k') ∓ 2i K(-k)` for `π/2 < ±ph k < π`, where
 `K(k') = completeEllipticKPrime k` is the literal integral. On the imaginary axis the value is the
 limit from `Re k > 0`; on the cut `(-∞, 0)`, the limit from `Im k > 0`. -/
-@[dlmf 19.2.E8_1]
+@[expose,
+  dlmf 19.2.E8_1]
 def complementaryEllipticK (k : ℂ) : ℂ :=
   if 0 < k.re ∨ (k.re = 0 ∧ 0 ≤ k.im) then completeEllipticKPrime k
   else if 0 ≤ k.im then completeEllipticKPrime k - 2 * I * completeEllipticK (-k)
@@ -228,7 +237,8 @@ the continuation of `∫₀¹ √(1-(1-k²)t²)/√(1-t²) dt = E(k')` from `k >
 `E'(k) = E(k')` for `|ph k| ≤ π/2` and `E'(k) = E(k') ∓ 2i (K(-k) - E(-k))` for
 `π/2 < ±ph k < π`, with `k' = √(1-k²)` principal; boundary conventions as for
 `complementaryEllipticK`. -/
-@[dlmf 19.2.E8_2]
+@[expose,
+  dlmf 19.2.E8_2]
 def complementaryEllipticE (k : ℂ) : ℂ :=
   if 0 < k.re ∨ (k.re = 0 ∧ 0 ≤ k.im) then completeEllipticE (jacobiComodulus k)
   else if 0 ≤ k.im then
@@ -243,7 +253,8 @@ def complementaryEllipticE (k : ℂ) : ℂ :=
 `cel(k_c, p, a, b) =
 ∫₀^{π/2} (a cos²θ + b sin²θ)/(cos²θ + p sin²θ) · (cos²θ + k_c² sin²θ)^{-1/2} dθ`
 for real `a, b, p` (`p ≠ 0`) and complex `k_c ≠ 0`; a Cauchy principal value when `p < 0`. -/
-@[dlmf 19.2.E11]
+@[expose,
+  dlmf 19.2.E11]
 def bulirschCel (kc : ℂ) (p a b : ℝ) : ℂ :=
   principalValueSegmentIntegral (fun θ => Complex.cos θ ^ 2 + p * Complex.sin θ ^ 2)
     (fun θ => (a * Complex.cos θ ^ 2 + b * Complex.sin θ ^ 2) /
@@ -253,7 +264,8 @@ def bulirschCel (kc : ℂ) (p a b : ℝ) : ℂ :=
 /-- Bulirsch's incomplete integral of the first kind (DLMF 19.2.11_5),
 `el1(x, k_c) = ∫₀^{arctan x} (cos²θ + k_c² sin²θ)^{-1/2} dθ` along the segment, principal
 `arctan` and square root. -/
-@[dlmf 19.2.E11_5]
+@[expose,
+  dlmf 19.2.E11_5]
 def bulirschEl1 (x kc : ℂ) : ℂ :=
   Core.primitive
       (fun θ => (Complex.cos θ ^ 2 + kc ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ)))
@@ -262,7 +274,8 @@ def bulirschEl1 (x kc : ℂ) : ℂ :=
 /-- Bulirsch's incomplete integral of the second kind (DLMF 19.2.12),
 `el2(x, k_c, a, b) = ∫₀^{arctan x} (a + b tan²θ) ((1 + tan²θ)(1 + k_c² tan²θ))^{-1/2} dθ`, real
 `a, b`. -/
-@[dlmf 19.2.E12]
+@[expose,
+  dlmf 19.2.E12]
 def bulirschEl2 (x kc : ℂ) (a b : ℝ) : ℂ :=
   Core.primitive (fun θ => (a + b * Complex.tan θ ^ 2) *
     ((1 + Complex.tan θ ^ 2) * (1 + kc ^ 2 * Complex.tan θ ^ 2)) ^ (-(1 / 2 : ℂ)))
@@ -271,7 +284,8 @@ def bulirschEl2 (x kc : ℂ) (a b : ℝ) : ℂ :=
 /-- Bulirsch's incomplete integral of the third kind (DLMF 19.2.16),
 `el3(x, k_c, p) = ∫₀^{arctan x} dθ / ((cos²θ + p sin²θ) √(cos²θ + k_c² sin²θ))`, real `p`,
 `x² ≠ -1/p`; a principal value at an interior zero of `cos²θ + p sin²θ` (as for `Π`). -/
-@[dlmf 19.2.E16]
+@[expose,
+  dlmf 19.2.E16]
 def bulirschEl3 (x kc : ℂ) (p : ℝ) : ℂ :=
   principalValueSegmentIntegral (fun θ => Complex.cos θ ^ 2 + p * Complex.sin θ ^ 2)
     (fun θ => (Complex.cos θ ^ 2 + p * Complex.sin θ ^ 2)⁻¹ *

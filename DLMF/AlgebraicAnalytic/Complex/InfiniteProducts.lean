@@ -25,7 +25,7 @@ public import DLMF.AlgebraicAnalytic.Complex.Functions
   `InfiniteProductConverges` of `DLMF.AlgebraicAnalytic.Complex.Basic`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Metric MeasureTheory
 open scoped Topology

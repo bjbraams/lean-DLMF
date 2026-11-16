@@ -42,7 +42,7 @@ The Fibonacci numbers are Mathlib's `Nat.fib`; (26.11.5) and Binet's formula (26
 * NIST DLMF §26.11.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,6 +86,7 @@ theorem hasSum_compositionCountLength {q : ℂ} (hq : ‖q‖ < 1) (m : ℕ) :
     · field_simp
 
 /-- Prepend a block `2`. -/
+@[expose]
 def compositionConsTwo {n : ℕ} (c : Composition n) : Composition (n + 2) where
   blocks := 2 :: c.blocks
   blocks_pos := by
@@ -96,6 +97,7 @@ def compositionConsTwo {n : ℕ} (c : Composition n) : Composition (n + 2) where
   blocks_sum := by rw [List.sum_cons, c.blocks_sum]; omega
 
 /-- Add `1` to the first block. -/
+@[expose]
 def compositionSuccHead {n : ℕ} (c : Composition (n + 1)) : Composition (n + 2) where
   blocks := c.blocks.modifyHead (· + 1)
   blocks_pos := by

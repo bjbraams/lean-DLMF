@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.Complex.UpperHalfPlane.PeriodPair
+
 public import Mathlib.Tactic.CrossRefAttribute
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
@@ -39,9 +41,16 @@ stores the full periods (with no orientation condition).
 Mathlib's names for full periods are not DLMF's names; in this area `H.ω₁, H.ω₂, H.ω₃`
 always denote DLMF's half-periods, and the Mathlib periods of `H.periodPair` are `2ω₁` and
 `2ω₃`.
+
+
+## Upstream results
+
+The proof of `DLMF.Weierstrass.periodPair_ω₁_ne_zero` uses `PeriodPair.ω₁_ne_zero` from
+`TauCeti.Analysis.Complex.UpperHalfPlane.PeriodPair`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex PeriodPair
 open scoped Real
@@ -65,7 +74,8 @@ namespace HalfPeriods
 variable (H : HalfPeriods)
 
 /-- The third half-period `ω₂ = -ω₁ - ω₃` (DLMF 23.2.1). -/
-@[dlmf 23.2.E1]
+@[expose,
+  dlmf 23.2.E1]
 def ω₂ : ℂ := -H.ω₁ - H.ω₃
 
 /-- DLMF 23.2.1: `ω₁ + ω₂ + ω₃ = 0`. -/
@@ -74,11 +84,13 @@ theorem ω₁_add_ω₂_add_ω₃ : H.ω₁ + H.ω₂ + H.ω₃ = 0 := by
   simp only [ω₂]; ring
 
 /-- The lattice parameter `τ = ω₃/ω₁` (DLMF 23.6.1), with `ℑτ > 0`. -/
-@[dlmf 23.6.E1]
+@[expose,
+  dlmf 23.6.E1]
 def tau : ℂ := H.ω₃ / H.ω₁
 
 /-- The nome `q = e^{iπτ}` (DLMF 23.6.1, 23.8.i). -/
-@[dlmf 23.6.E1]
+@[expose,
+  dlmf 23.6.E1]
 def nome : ℂ := cexp (π * I * H.tau)
 
 /-- Estimate under the stated parameter and domain assumptions: `0 < H.tau.im`. -/
@@ -111,6 +123,7 @@ theorem linearIndependent_two_mul :
 
 /-- Half-periods `ω₁ = ω`, `ω₃ = ωτ` for `τ` in the upper half-plane. With `ω = 1/2` the
 lattice generators are `1, τ` (as in DLMF 23.19.3). -/
+@[expose]
 def ofTau (ω : ℂ) (hω : ω ≠ 0) (τ : UpperHalfPlane) : HalfPeriods :=
   ⟨ω, ω * τ, hω, by rw [mul_div_cancel_left₀ _ hω]; exact τ.im_pos⟩
 
@@ -121,6 +134,7 @@ def ofTau (ω : ℂ) (hω : ω ≠ 0) (τ : UpperHalfPlane) : HalfPeriods :=
     (ofTau ω hω τ).ω₃ = ω * τ := rfl
 
 /-- The bridge to Mathlib: the `PeriodPair` with full periods `2ω₁, 2ω₃`. -/
+@[expose]
 def periodPair : PeriodPair := ⟨2 * H.ω₁, 2 * H.ω₃, H.linearIndependent_two_mul⟩
 
 /-- Identity under the stated parameter and domain assumptions: `H.periodPair.ω₁ = 2 * H.ω₁`. -/
@@ -135,7 +149,8 @@ end HalfPeriods
 
 /-- Nonvanishing under the stated hypotheses: `L.ω₁ ≠ 0`. -/
 private lemma periodPair_ω₁_ne_zero (L : PeriodPair) : L.ω₁ ≠ 0 := by
-  simpa using L.indep.ne_zero 0
+  apply_rules [PeriodPair.ω₁_ne_zero]
+
 
 /-- Nonvanishing under the stated hypotheses: `(L.ω₂ / L.ω₁).im ≠ 0`. -/
 private lemma periodPair_im_ω₂_div_ω₁_ne_zero (L : PeriodPair) : (L.ω₂ / L.ω₁).im ≠ 0 := by
@@ -150,6 +165,7 @@ private lemma periodPair_im_ω₂_div_ω₁_ne_zero (L : PeriodPair) : (L.ω₂ 
 
 /-- DLMF half-periods for an arbitrary Mathlib period pair: `ω₁ = L.ω₁/2` and
 `ω₃ = ±L.ω₂/2`, the sign chosen so that `ℑ(ω₃/ω₁) > 0`. -/
+@[expose]
 def halfPeriodsOf (L : PeriodPair) : HalfPeriods :=
   if h : 0 < (L.ω₂ / L.ω₁).im then
     ⟨L.ω₁ / 2, L.ω₂ / 2, by simpa using periodPair_ω₁_ne_zero L, by
@@ -161,6 +177,7 @@ def halfPeriodsOf (L : PeriodPair) : HalfPeriods :=
       exact neg_pos.mpr (lt_of_le_of_ne (not_lt.mp h) this)⟩
 
 /-- The period pair `c𝕃` with periods `cω₁, cω₂` (`c ≠ 0`). -/
+@[expose]
 def scalePeriodPair (c : ℂ) (hc : c ≠ 0) (L : PeriodPair) : PeriodPair :=
   ⟨c * L.ω₁, c * L.ω₂, by
     refine LinearIndependent.pair_iff.mpr fun s t h => ?_
@@ -179,6 +196,7 @@ theorem mem_scalePeriodPair_lattice_iff (c : ℂ) (hc : c ≠ 0) (L : PeriodPair
   · rintro ⟨m, n, h⟩; exact ⟨m, n, by rw [← mul_div_cancel₀ z hc, ← h]; ring⟩
 
 /-- Multiplication by `c` as a bijection `𝕃 ≃ c𝕃`. -/
+@[expose]
 def scalePeriodPairLatticeEquiv (c : ℂ) (hc : c ≠ 0) (L : PeriodPair) :
     L.lattice ≃ (scalePeriodPair c hc L).lattice where
   toFun l := ⟨c * l, (mem_scalePeriodPair_lattice_iff c hc L).mpr (by simp [hc])⟩
@@ -187,6 +205,7 @@ def scalePeriodPairLatticeEquiv (c : ℂ) (hc : c ≠ 0) (L : PeriodPair) :
   right_inv l := by ext; simp [mul_div_cancel₀ _ hc]
 
 /-- The square lattice with half-periods `1, i`, used to see that `PeriodPair` is nonempty. -/
+@[expose]
 def squareHalfPeriods : HalfPeriods := ⟨1, I, one_ne_zero, by simp⟩
 
 /-- The square lattice supplies a complex period pair. -/

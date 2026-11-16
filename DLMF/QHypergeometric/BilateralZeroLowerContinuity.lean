@@ -16,7 +16,7 @@ successive-term ratio tends jointly to zero as the parameter tends to zero and t
 index tends to infinity, giving a uniform geometric majorant by Tannery's theorem.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology

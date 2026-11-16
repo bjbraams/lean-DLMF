@@ -8,8 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import DLMFMathlib.MeasureTheory.Integral.PathParametric
-public import DLMF.Heun.Basic
-
+public import DLMF.Heun.Basic.Definitions
 /-!
 # Heun's operator along paths; the Type II integral equation (DLMF §31.10(ii))
 
@@ -29,7 +28,7 @@ identity along each path, with Fubini's theorem on `[0, 1]²` for the `s`-part.
 * `DLMF.Heun.heun_integral_typeII'`: the Type II integral equation and representation,
   DLMF 31.10.12–31.10.16, without Fuchs's relation.
 -/
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Topology

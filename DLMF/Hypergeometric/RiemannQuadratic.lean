@@ -15,7 +15,7 @@ x=t² followed by u=(1+t)/2 places the two finite singularities at u=0,1.
 Local inverse branches avoid u=1/2, where x=0 is a branch value.
 -/
 
-@[expose] public section
+public section
 
 open scoped Classical
 

@@ -1,0 +1,936 @@
+{
+  "date": "2026-11-15",
+  "scope": "Logarithmic Bessel branches, rotation/monodromy and magnitudes; Jacobi continuation; Mobius-Euler bases; primitive power/logarithmic bounds",
+  "parallel_agents": 3,
+  "baseline": {
+    "description": "Saved working tree after ProofRound20261115b.json; prior uncommitted work preserved",
+    "commit": "2da387eeb95c8bb7ff1712ef8112e3eee0df07a0",
+    "preceding_record": "ProofRound20261115b.json",
+    "preceding_record_sha256": "90d99cdb2b6039c2751bb9371f6cf730ccad157c8fc5df5709075bee4ee314e4",
+    "direct_admissions": 2301,
+    "source_digest_sha256": "0d23b459d863a4cf536a3e32a7803e466b433530bd92378aa00d108fd0d6f8e1"
+  },
+  "removed_direct_admissions": 22,
+  "remaining_direct_admissions": 2279,
+  "new_admissions": 0,
+  "new_axioms": 0,
+  "changed_assumptions": [],
+  "group_counts": {
+    "Bessel branch and magnitude identities": 10,
+    "Jacobi continuation": 5,
+    "Mobius-Euler equation and solution bases": 3,
+    "Power and logarithmic primitive estimates": 4
+  },
+  "changed_lean_files": [
+    "DLMF/Bessel/LogarithmicMonodromy.lean",
+    "DLMF/Bessel/CylinderMagnitude.lean",
+    "DLMF/Bessel/LogarithmicAsymptotics.lean",
+    "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+    "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+    "DLMFMathlib/Analysis/Asymptotics/IntegralComparison.lean",
+    "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean"
+  ],
+  "new_modules": [],
+  "admission_counts_by_file": {
+    "DLMF/Bessel/LogarithmicMonodromy.lean": {
+      "before": 10,
+      "after": 8
+    },
+    "DLMF/Bessel/CylinderMagnitude.lean": {
+      "before": 14,
+      "after": 11
+    },
+    "DLMF/Bessel/LogarithmicAsymptotics.lean": {
+      "before": 11,
+      "after": 6
+    },
+    "DLMF/OrthogonalPolynomials/JacobiContinuation.lean": {
+      "before": 6,
+      "after": 3
+    },
+    "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean": {
+      "before": 4,
+      "after": 2
+    },
+    "DLMFMathlib/Analysis/Asymptotics/IntegralComparison.lean": {
+      "before": 0,
+      "after": 0
+    },
+    "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean": {
+      "before": 4,
+      "after": 0
+    },
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean": {
+      "before": 7,
+      "after": 4
+    }
+  },
+  "resolved_declarations": [
+    {
+      "name": "DLMF.Bessel.besselIOnLog_eq_besselJOnLog",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 74,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselFirstKindOnLog_add_int_mul_pi",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 88,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.Real.strictMonoOn_re_besselI",
+      "module": "DLMF/Bessel/CylinderMagnitude.lean",
+      "line": 37,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.Real.strictAntiOn_re_besselK",
+      "module": "DLMF/Bessel/CylinderMagnitude.lean",
+      "line": 58,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.Real.mul_besselJ_sq_add_besselY_sq_of_abs_eq_half",
+      "module": "DLMF/Bessel/CylinderMagnitude.lean",
+      "line": 162,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.largeArgumentCoefficient_succ",
+      "module": "DLMF/Bessel/LogarithmicAsymptotics.lean",
+      "line": 45,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselJOnLog_log",
+      "module": "DLMF/Bessel/LogarithmicAsymptotics.lean",
+      "line": 56,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselYOnLog_log",
+      "module": "DLMF/Bessel/LogarithmicAsymptotics.lean",
+      "line": 71,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselIOnLog_log",
+      "module": "DLMF/Bessel/LogarithmicAsymptotics.lean",
+      "line": 77,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselKOnLog_log",
+      "module": "DLMF/Bessel/LogarithmicAsymptotics.lean",
+      "line": 91,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_eq_jacobiPolynomialP_of_not_neg_nat",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 42,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_differential_equation",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 75,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_rodrigues",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 127,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.iteratedDeriv_jacobiExtended_self",
+      "module": "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+      "line": 178,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_recurrence",
+      "module": "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+      "line": 201,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.IsBigO.intervalIntegral_rpow",
+      "module": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+      "line": 179,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.IsLittleO.intervalIntegral_rpow",
+      "module": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+      "line": 191,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.IsBigO.intervalIntegral_log",
+      "module": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+      "line": 203,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.IsLittleO.intervalIntegral_log",
+      "module": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+      "line": 220,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.mobius_euler_equation_exp_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 503,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.exists_mobius_euler_linear_combination",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 522,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.exists_mobius_euler_log_linear_combination",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 581,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "new_proved_helpers": [
+    {
+      "name": "DLMF.OrthogonalPolynomials.differentiable_iteratedDeriv_jacobiExtended_left",
+      "module": "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+      "line": 102,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.deriv_jacobiExtended",
+      "module": "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+      "line": 133,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_eq_finite_sum",
+      "module": "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+      "line": 154,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.IsBigO.intervalIntegral_of_nonneg_of_intervalIntegrable",
+      "module": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+      "line": 38,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.IsLittleO.intervalIntegral_of_nonneg_of_intervalIntegrable",
+      "module": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+      "line": 84,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.intervalIntegral_rpow_growth",
+      "module": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+      "line": 129,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.intervalIntegral_inv_growth",
+      "module": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+      "line": 152,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_logarithm_mobius",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 345,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_exp_mul_mobius_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 370,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_exp_mul_mobius_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 381,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_exp_mul_mobius_logarithm_mul_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 409,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.hasDerivAt_deriv_exp_mul_mobius_logarithm_mul_logarithm",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 421,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.mobius_euler_equation_exp_log_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 456,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.wronskian_exp_mobius_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 473,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.wronskian_exp_mobius_log_mul_log",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 487,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "refactored_proofs": [
+    {
+      "name": "Asymptotics.IsLittleO.intervalIntegral_of_nonneg",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "reason": "Continuous comparison is now a corollary of the finite-interval-integrable primitive comparison."
+    }
+  ],
+  "preservation": {
+    "record": "reports/ProofRound20261115cPreservation.json",
+    "status": "passed",
+    "checked_public_declarations": 28092,
+    "existing_public_statement_changes": [],
+    "definition_body_changes": [],
+    "dlmf_tag_changes": [],
+    "public_renames": [],
+    "final_source_digest_sha256": "5d8bc334b77da58f06a7160909780c096d9afb3ed7f884088692ecd5133bd122"
+  },
+  "validation": {
+    "ordinary_full_build": {
+      "command": "lake build > /tmp/DLMF-build.log 2>&1",
+      "exit_code": 0,
+      "jobs": 19802,
+      "log": "/tmp/DLMF-20261115c-full-final.log"
+    },
+    "targeted_and_entry_modules": {
+      "command": [
+        "flock",
+        "/tmp/lean-DLMF-proof-build.lock",
+        "lake",
+        "build",
+        "DLMF.Bessel.CylinderMagnitude",
+        "DLMF.Bessel.LogarithmicAsymptotics",
+        "DLMF.Bessel.LogarithmicMonodromy",
+        "DLMF.OrthogonalPolynomials.JacobiContinuation",
+        "DLMF.OrthogonalPolynomials.PolynomialContinuation",
+        "DLMFMathlib.Analysis.Asymptotics.IntegralComparison",
+        "DLMFMathlib.Analysis.Asymptotics.IntegralMajorants",
+        "DLMFMathlib.Analysis.ODE.EulerEquation",
+        "DLMF",
+        "DLMF.Basic",
+        "DLMFMathlib"
+      ],
+      "exit_code": 0,
+      "jobs": 19801,
+      "log": "/tmp/DLMF-20261115c-targeted-entry-final.log"
+    },
+    "direct_checks": [
+      {
+        "file": "DLMF/Bessel/LogarithmicMonodromy.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/Bessel/LogarithmicMonodromy.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115c-direct-LogarithmicMonodromy.log",
+        "sha256": "4d39f72a0d4234e72ca09f289f3bc6b3a712fbc6dfba037832b5f65192b8fa92"
+      },
+      {
+        "file": "DLMF/Bessel/CylinderMagnitude.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/Bessel/CylinderMagnitude.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115c-direct-CylinderMagnitude.log",
+        "sha256": "655b88ff5778d7f543e03f41303c5d7acc6632cbde192ec07f5242e84b349814"
+      },
+      {
+        "file": "DLMF/Bessel/LogarithmicAsymptotics.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/Bessel/LogarithmicAsymptotics.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115c-direct-LogarithmicAsymptotics.log",
+        "sha256": "d768f03ce4aee3c97d7a7eecc0b7a2ae51faf399de8a03d6aaeb4f3202f3654e"
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/OrthogonalPolynomials/JacobiContinuation.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115c-direct-JacobiContinuation.log",
+        "sha256": "de64aa602b485c53de7d54a20f332e61a23d6f10195d564b30ac9ef84c800865"
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115c-direct-PolynomialContinuation.log",
+        "sha256": "11888eb7c7d7ffe6e2b9dff3b528d76bb9849c0f2a855adea9dd049878b0bc69"
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Asymptotics/IntegralComparison.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Analysis/Asymptotics/IntegralComparison.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115c-direct-IntegralComparison.log",
+        "sha256": "ae61577e2453015c61b1b2ed6b9e9181e456ac0020730ee99526978d6deb69be"
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115c-direct-IntegralMajorants.log",
+        "sha256": "9976ed94066e3ee746e247e2d8f5e9a690509f0c10233440d1731963022c54ab"
+      },
+      {
+        "file": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMFMathlib/Analysis/ODE/EulerEquation.lean"
+        ],
+        "exit_code": 0,
+        "log": "/tmp/DLMF-20261115c-direct-EulerEquation.log",
+        "sha256": "3e93837d05e61ea06cc52fad23456ab5dab202d367ad8d18c63c760b4be66d1e"
+      }
+    ],
+    "axiom_audit": {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "/tmp/DLMF-20261115c-final-axioms.lean"
+      ],
+      "exit_code": 0,
+      "declarations": 38,
+      "sorryAx": false,
+      "only_standard_axioms": true,
+      "axioms": {
+        "DLMF.Bessel.besselIOnLog_eq_besselJOnLog": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselFirstKindOnLog_add_int_mul_pi": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.Real.strictMonoOn_re_besselI": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.Real.strictAntiOn_re_besselK": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.Real.mul_besselJ_sq_add_besselY_sq_of_abs_eq_half": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.largeArgumentCoefficient_succ": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselJOnLog_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselYOnLog_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselIOnLog_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselKOnLog_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.jacobiExtended_eq_jacobiPolynomialP_of_not_neg_nat": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.jacobiExtended_differential_equation": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.jacobiExtended_rodrigues": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.iteratedDeriv_jacobiExtended_self": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.jacobiExtended_recurrence": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.IsBigO.intervalIntegral_rpow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.IsLittleO.intervalIntegral_rpow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.IsBigO.intervalIntegral_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.IsLittleO.intervalIntegral_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.mobius_euler_equation_exp_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.exists_mobius_euler_linear_combination": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.exists_mobius_euler_log_linear_combination": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.differentiable_iteratedDeriv_jacobiExtended_left": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.deriv_jacobiExtended": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.jacobiExtended_eq_finite_sum": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.IsBigO.intervalIntegral_of_nonneg_of_intervalIntegrable": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.IsLittleO.intervalIntegral_of_nonneg_of_intervalIntegrable": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.intervalIntegral_rpow_growth": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.intervalIntegral_inv_growth": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_logarithm_mobius": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_exp_mul_mobius_logarithm": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_deriv_exp_mul_mobius_logarithm": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_exp_mul_mobius_logarithm_mul_logarithm": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.hasDerivAt_deriv_exp_mul_mobius_logarithm_mul_logarithm": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.mobius_euler_equation_exp_log_mul_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.wronskian_exp_mobius_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.wronskian_exp_mobius_log_mul_log": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.IsLittleO.intervalIntegral_of_nonneg": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "log": "/tmp/DLMF-20261115c-final-axioms.log"
+    },
+    "import_survey": {
+      "command": "python3 scripts/import_survey.py",
+      "exit_code": 0,
+      "new_two_way_area_pairs": [],
+      "foundational_violations": 0,
+      "foundational_closure_violations": 0,
+      "missing_imports": 0,
+      "file_import_cycles": 0
+    },
+    "file_length_check": {
+      "command": "python3 scripts/check_file_lengths.py",
+      "exit_code": 0,
+      "files": 2272
+    },
+    "maximum_affected_source_line_length": 99,
+    "git_diff_check": {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  },
+  "small_and_totalized_cases": [
+    "At alpha=0,beta=1 the distinct basis is1,(z-a)/(z-b), with Wronskian(a-b)/(z-b)^2.",
+    "At repeated alpha=0 the basis is1,L and the Wronskian is(a-b)/((z-a)*(z-b)).",
+    "Shifting L by2*pi*i times an integer rescales the powers by nonzero constants and preserves the chosen logarithm relations.",
+    "The solution bases include the empty-domain case by choosing zero coefficients.",
+    "All evaluated derivatives and denominator cancellations occur on U, where z!=a and z!=b; a!=b makes the Wronskians nonzero.",
+    "n=0 gives polynomial1 and highest derivative1. At n=1 the derivative is(alpha+beta+2)/2, which vanishes at degree-degenerate alpha+beta=-2.",
+    "At alpha=beta=-1,n=1 both polynomial and Rodrigues derivative vanish. At alpha=beta=-1,n=2 the polynomial is(x^2-1)/4 and its second derivative is1/2, as required by(1)_2/4.",
+    "The denominator-cleared recurrence was checked at n=0 and alpha+beta=-2: its individual terms cancel without dividing by zero parameter factors.",
+    "The admissible Gauss bridge retains alpha+1!=0,-1,-2,..., so no equality to the different totalization at exceptional lower parameters is claimed.",
+    "Rodrigues on(-1,1) has positive1-x and1+x. The real-restriction step uses a complex neighborhood where both affine bases are in the slit plane; no singular endpoint is included.",
+    "All factorials and integer powers of2 used as denominators are nonzero; parameter Pochhammer factors are not canceled at exceptional parameters.",
+    "Coefficient n=0 gives a1=(4*nu^2-1)/8; n=1 gives a2=(4*nu^2-1)*(4*nu^2-9)/128, including nu=+/-1/2 where subsequent coefficients vanish.",
+    "Principal-log bridges use z!=0 and positive scaling2. Integer-order Y and K retain exactly the defining limUnder values; pointwise equality of the first-kind functions identifies their entire limit expressions.",
+    "Half-turn monodromy at m=0 is identity, at m=+/-1 has factors exp(+/-pi*i*nu); integer orders reduce to their expected signs. The logarithmic coordinate w is unrestricted, avoiding principal-cut reassignment.",
+    "The I/J rotation at nu=0 reduces to I0(exp w)=J0(i*exp w); for general order its correlated exponential prefactor is retained.",
+    "I argument monotonicity includes nu=0, where I0 derivative is I1>0. For every nonnegative order, nu/x*I_nu+I_(nu+1)>0 on x>0.",
+    "K argument derivative is -(K_(nu-1)+K_(nu+1))/2<0 for every real order, including0 and negative orders. Zero argument remains excluded by the original domain.",
+    "At orders+/-1/2 the exact J/Y trigonometric forms give squared sum2/(pi*x); x>0 excludes the singular endpoint and preserves the principal square-root normalization.",
+    "For r=0 and f=1, the primitive x-a is O(x); for r=-1/2 the reference primitive is2*(sqrt(x)-sqrt(a)). The case r=-1 is handled separately by the logarithmic estimates.",
+    "For f(t)=1/t on a>0, the primitive is log(x)-log(a). For f(t)=1/(t*log(t)) with a>1, the primitive grows like log(log(x)), little-oh of log(x).",
+    "Finite-interval integrability is retained independently of the asymptotic bound. A singularity on the fixed initial interval cannot be bypassed by the totalized Bochner integral.",
+    "General primitive helpers require a nonnegative reference with divergent integral; the zero reference fails the divergence hypothesis. Zero functions satisfy all four admission-removal conclusions."
+  ],
+  "suspected_false_statements": [],
+  "previously_flagged_statements": "The two modified-Mathieu uniqueness strip issues in ProofRound20261115.json remain unchanged.",
+  "remaining_in_edited_modules": {
+    "DLMF/Bessel/LogarithmicMonodromy.lean": 8,
+    "DLMF/Bessel/CylinderMagnitude.lean": 11,
+    "DLMF/Bessel/LogarithmicAsymptotics.lean": 6,
+    "DLMF/OrthogonalPolynomials/JacobiContinuation.lean": 3,
+    "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean": 2,
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean": 4
+  },
+  "credit_notes": [
+    "Mathlib quotient and exponential chain rules differentiate the supplied logarithm of a Mobius coordinate.",
+    "Both basis statements use the proved local ODE analytic fundamental-pair theorem and nonzero Wronskians; no external proof bodies copied.",
+    "Parameter analyticity of each variable derivative follows from Mathlib finite-sum and constant-multiple derivative formulas and polynomial Pochhammer analyticity.",
+    "The continued equation, recurrence and first derivative use the existing proved classical Jacobi identities via eq_of_differentiable_of_re_gt.",
+    "The admissible Gauss bridge adapts the coefficient cancellation in the existing jacobi_finite_sum proof while retaining the broader admissibility hypothesis.",
+    "Rodrigues uses Mathlib iteratedDeriv_fun_mul, the existing JacobiGenerating.iteratedDeriv_cpow and neg_one_pow_mul_pochhammer_neg APIs, and Complex.iteratedDeriv_comp_ofReal_of_differentiableOn. No external proof bodies copied.",
+    "Principal-log bridges use Mathlib Complex.log_mul_ofReal, cpow_def_of_ne_zero and exact exp_log. The integer-order second-kind limits are preserved pointwise.",
+    "The Hankel coefficient recurrence uses the project Pochhammer successor formula and Mathlib factorial/power algebra.",
+    "First-kind monodromy and the I/J rotation use Mathlib exp_nat_mul, exp_int_mul_two_pi_mul_I and exp_pi_div_two_mul_I. No asymptotic or admitted lifted result is used.",
+    "Positive-argument monotonicities use the project proved derivatives, recurrences and real positivity, with Mathlib HasDerivAt.real_of_complex and strictMonoOn_of_deriv_pos/strictAntiOn_of_deriv_neg.",
+    "The half-order magnitude uses the existing proved J/Y half-integer formulas, Mathlib complex sin-square/cos-square identity and natural-power compatibility of cpow. No external proof body copied.",
+    "Primitive comparison refactors the existing local continuous-comparison proof using Mathlib interval-integral norm bounds and adjacent-interval splitting. The new helpers retain only finite-interval integrability; the original admission-removal statements retain their complete-space assumptions.",
+    "Power and logarithmic reference primitives use Mathlib exact integrals and real-power/logarithm growth. The unused-section-variable linter is disabled locally for the four original complete-space statements because completeness is redundant in their proofs."
+  ],
+  "source_hashes": {
+    "DLMF/Bessel/LogarithmicMonodromy.lean": "4d39f72a0d4234e72ca09f289f3bc6b3a712fbc6dfba037832b5f65192b8fa92",
+    "DLMF/Bessel/CylinderMagnitude.lean": "655b88ff5778d7f543e03f41303c5d7acc6632cbde192ec07f5242e84b349814",
+    "DLMF/Bessel/LogarithmicAsymptotics.lean": "d768f03ce4aee3c97d7a7eecc0b7a2ae51faf399de8a03d6aaeb4f3202f3654e",
+    "DLMF/OrthogonalPolynomials/JacobiContinuation.lean": "de64aa602b485c53de7d54a20f332e61a23d6f10195d564b30ac9ef84c800865",
+    "DLMF/OrthogonalPolynomials/PolynomialContinuation.lean": "11888eb7c7d7ffe6e2b9dff3b528d76bb9849c0f2a855adea9dd049878b0bc69",
+    "DLMFMathlib/Analysis/Asymptotics/IntegralComparison.lean": "ae61577e2453015c61b1b2ed6b9e9181e456ac0020730ee99526978d6deb69be",
+    "DLMFMathlib/Analysis/Asymptotics/IntegralMajorants.lean": "9976ed94066e3ee746e247e2d8f5e9a690509f0c10233440d1731963022c54ab",
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean": "3e93837d05e61ea06cc52fad23456ab5dab202d367ad8d18c63c760b4be66d1e",
+    "README.md": "2732702063fea9a8bcc6e2c9ec03dae6e6cfd636f09a00205f1743d10b5ed7ed",
+    "CREDITS.md": "1694678d570ab5d6521ea63ac0c0c4b79f627e2eb121d15ec411d5876962c7e7",
+    "REVIEW.md": "c8fd123e42b8c9b09e7dfbefc6c2b049e4785d5e862c0d30d1f3c31ed39650fb",
+    "reports/ProofRound20261115cPreservation.json": "4c5ba703e8ae443423d53558c8db4ede590f6093f6c4c3f0adaaa221ac4aba7c"
+  }
+}

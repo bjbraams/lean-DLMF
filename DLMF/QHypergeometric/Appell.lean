@@ -39,7 +39,7 @@ continuation. The transformations state a common convergence region and all lowe
 exclusions. Products reuse the existing `q`-Pochhammer symbols.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Finset
 open DLMF.QSeries
 namespace DLMF.QHypergeometric
@@ -300,6 +300,7 @@ theorem qAppell3_transformation (a ap b bp c q x y : ℂ)
   rw [qAppell3, hT.tsum_prod, ← hT'.tsum_comm, tsum_congr hinner, tsum_mul_left, ← hU.tsum_prod]
 
 /-- The multivariate series generalizing the first q-Appell function. -/
+@[expose]
 def qLauricellaTerm (n : ℕ) (a c q : ℂ) (b x : Fin n → ℂ) (m : Fin n → ℕ) : ℂ :=
   qPochhammer a q (∑ i, m i) * (∏ i, qPochhammer (b i) q (m i) * x i ^ m i) /
     ((∏ i, qPochhammer q q (m i)) * qPochhammer c q (∑ i, m i))

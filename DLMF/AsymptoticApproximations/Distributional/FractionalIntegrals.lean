@@ -43,7 +43,7 @@ supported test functions through `kPlusPairing n f φ = (-1)ⁿ ∫₀^∞ f φ^
 `t^λ` are `tPowPairing λ` (2.6.12–2.6.14) and `δ^{(s-1)} = D^s H` is the pair `(s, 1)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Real Filter Asymptotics Finset
 open scoped Topology

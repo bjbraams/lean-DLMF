@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.ConnectionFormulas
+public import DLMF.Hypergeometric.LogConnectionTools
 public import DLMF.Gamma.RecipGammaDeriv
 
 /-!
@@ -29,12 +29,13 @@ evaluated at a pole. Here every such product is rewritten through the entire fun
 
 ## Implementation notes
 
-The proofs repeat the parameter differentiation of the original ones with the everywhere-valid
-`hasDerivAt_recip_Gamma'`. The derivatives of the Pochhammer symbols are obtained by
+The proofs use termwise parameter differentiation with the everywhere-valid
+`hasDerivAt_recip_Gamma'`. The nonpole digamma forms follow by coefficient identities. The
+derivatives of the Pochhammer symbols are obtained by
 differentiating `(x)_n / Γ(x+n) = 1/Γ(x)` and `(1-y)_n / Γ(y) = (-1)^n / Γ(y-n)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology

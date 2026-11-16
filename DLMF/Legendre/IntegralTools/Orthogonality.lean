@@ -54,7 +54,7 @@ integrals of DLMF §14.17 and the iterated integrals of DLMF §14.6(ii):
   `𝖯^l_n` and `𝖯^m_n` with weight `1/(1-x²)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory DLMF.Hypergeometric DLMF
 
@@ -241,6 +241,7 @@ theorem OrthogonalityIntegrals.hasDerivAt_pow_mul_regularizedGaussHypergeometric
   rw [hc]; push_cast; ring
 
 /-- `H_k(x) = (1-x)^k 𝐅(a,b;k+1;(1-x)/2)`. -/
+@[expose]
 def OrthogonalityIntegrals.ferrersPrimitive (a b : ℂ) (k : ℕ) (x : ℝ) : ℂ :=
   (1-(x:ℂ))^k * regularizedGaussHypergeometric a b ((k:ℂ)+1) ((1-x)/2)
 
@@ -319,6 +320,7 @@ theorem OrthogonalityIntegrals.iterate_ferrers (ν : ℂ) (k : ℕ) {x : ℝ} (h
     exact ih ⟨by linarith [hx.1, ht.1], ht.2⟩
 
 /-- `K_k(w) = (w-1)^k 𝐅(a,b;k+1;(1-w)/2)`. -/
+@[expose]
 def OrthogonalityIntegrals.associatedPrimitive (a b : ℂ) (k : ℕ) (w : ℂ) : ℂ :=
   (w-1)^k * regularizedGaussHypergeometric a b ((k:ℂ)+1) ((1-w)/2)
 

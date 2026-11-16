@@ -38,7 +38,7 @@ Lamé polynomials have the polynomial form, periods and parities of Table 29.12.
 * `lamePolynomialE_periods`, `lamePolynomialE_parities`: the periods and parities of Table 29.12.1.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Polynomial Set
 open scoped Real
@@ -58,6 +58,7 @@ open Matrix
 
 /-- The tridiagonal matrix with `a p` above, `b p` on and `c p` below the diagonal in row `p`
 (the shape of 29.15.2). -/
+@[expose]
 def tridiagMatrix (a b c : ℕ → ℝ) (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.of fun i j =>
     if (j : ℕ) = i + 1 then a i
@@ -66,6 +67,7 @@ def tridiagMatrix (a b c : ℕ → ℝ) (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n
     else 0
 
 /-- The diagonal symmetrizer `d₀ = 1`, `d_{p+1} = d_p √(a_p / c_{p+1})` of a tridiagonal matrix. -/
+@[expose]
 def tridiagSymmetrizer (a c : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | p + 1 => tridiagSymmetrizer a c p * Real.sqrt (a p / c (p + 1))
@@ -85,6 +87,7 @@ private lemma tridiagSymmetrizer_pos {a c : ℕ → ℝ} {n : ℕ} (h : ∀ p < 
     exact mul_pos (ih (by omega)) (Real.sqrt_pos.mpr this)
 
 /-- The symmetrized tridiagonal matrix. -/
+@[expose]
 def tridiagMatrixSymm (a b c : ℕ → ℝ) (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   diagonal (fun i : Fin (n + 1) => tridiagSymmetrizer a c i) * tridiagMatrix a b c n *
     diagonal (fun i : Fin (n + 1) => (tridiagSymmetrizer a c i)⁻¹)
@@ -278,6 +281,7 @@ section PolynomialForm
 open Matrix
 
 /-- Extension by zero of a vector on `Fin (n + 1)` to `ℕ`. -/
+@[expose]
 def vecExtendZero {n : ℕ} (u : Fin (n + 1) → ℝ) (q : ℕ) : ℝ :=
   if h : q < n + 1 then u ⟨q, h⟩ else 0
 
@@ -461,6 +465,7 @@ private lemma lamePolynomialType_normForm_pos {k : ℝ} (hk0 : 0 < k) (hk1 : k <
 /-- Even and odd parts `(E_p, O_p)` of the Chebyshev-type sequence with
 `f₀ = e`, `f₁ = o X`, `f_{j+2} = 2X f_{j+1} - f_j`: `f_{2p}(s) = E_p(s²)`,
 `f_{2p+1}(s) = s O_p(s²)`. -/
+@[expose]
 def chebyshevParityPair (e o : ℝ) : ℕ → ℝ[X] × ℝ[X]
   | 0 => (C e, C o)
   | p + 1 =>
@@ -541,6 +546,7 @@ private lemma chebyshevU_eval_chebyshevParityPair (p : ℕ) (s : ℂ) :
     simp; ring
 
 /-- The polynomial `Q_p` with `basis_p(s) = s^ε Q_p(s²)` for the Lamé polynomial type `t`. -/
+@[expose]
 def lameBasisSqPoly : LamePolynomialType → ℕ → ℝ[X]
   | .uE, p => C (if p = 0 then 1 / 2 else 1) * (chebyshevParityPair 1 1 p).1
   | .dE, p => C (if p = 0 then 1 / 2 else 1) * (chebyshevParityPair 1 1 p).1
@@ -670,6 +676,7 @@ theorem jacobiSn_cnk_dnk_add_periods (hk0 : 0 < k) (hk1 : k < 1) (z : ℂ) :
 
 /-- The polynomial `P` of the algebraic form 29.12.9 of the Lamé polynomial of type `t`:
 `P = ∑_p c_p Q_p`, so that the Chebyshev series `∑_p c_p basis_p(s)` is `s^ε P(s²)`. -/
+@[expose]
 def lameSqPoly (t : LamePolynomialType) (n m : ℕ) (k : ℝ) : ℝ[X] :=
   ∑ p ∈ Finset.range (n + 1), C (lamePolynomialCoeff t n m k p) * lameBasisSqPoly t p
 

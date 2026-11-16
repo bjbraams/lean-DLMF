@@ -36,7 +36,7 @@ Smoothness "in a neighbourhood of the origin" is smoothness on some `[0, r]`, `r
 `t ≥ 0` enters the Laplace transform), with one-sided derivatives `iteratedDerivWithin`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology Real ContDiff Nat

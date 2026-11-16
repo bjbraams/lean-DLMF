@@ -16,7 +16,7 @@ functions use the Laurent variable `z = exp(iθ)` rather than `cos θ`.
 The full Rogers norm uses paired products and allows complex q and β.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open DLMF.QSeries DLMF.QHypergeometric

@@ -66,7 +66,7 @@ and 27.2.2 (§27.2(ii)) are tabulated values and are out of scope. The multiplic
 properties of §27.3 are in `DLMF.NumberTheory.Functions`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Asymptotics ArithmeticFunction
 open scoped ArithmeticFunction.sigma ArithmeticFunction.Moebius ArithmeticFunction.omega
@@ -78,10 +78,12 @@ namespace DLMF.NumberTheory
 
 /-- The `n`th prime `p_n` in DLMF's numbering `p₁ = 2, p₂ = 3, …` (DLMF 27.2.4, 27.12). The
 value at the meaningless index `n = 0` is `p₁`. -/
+@[expose]
 def nthPrime (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)
 
 /-- The prime counting function `π(x)`, the number of primes not exceeding the real number `x`
 (DLMF 27.2.2). It is `Nat.primeCounting ⌊x⌋₊` (and `0` for `x < 2`). -/
+@[expose]
 def primePi (x : ℝ) : ℕ := Nat.primeCounting ⌊x⌋₊
 
 /-- DLMF 27.2.1 (fundamental theorem of arithmetic, existence): every `n ≥ 1` is the product
@@ -151,7 +153,8 @@ theorem floor_one_div {n : ℕ} (hn : 0 < n) :
 
 /-- DLMF 27.2.6: `φ_k(n) = ∑_{(m,n)=1} m^k`, the sum of the `k`th powers of the positive
 integers `m ≤ n` that are relatively prime to `n`. -/
-@[dlmf 27.2.E6]
+@[expose,
+  dlmf 27.2.E6]
 def totientPowerSum (k n : ℕ) : ℕ :=
   ∑ m ∈ (Finset.Icc 1 n).filter (fun m ↦ m.Coprime n), m ^ k
 
@@ -172,7 +175,8 @@ theorem totientPowerSum_zero (n : ℕ) : totientPowerSum 0 n = n.totient := by
 /-- §27.2(i) after 27.2.8: `a` is a primitive root mod `n` if `(a, n) = 1` and `φ(n)` is the
 smallest positive exponent `f` with `a^f ≡ 1 (mod n)`, i.e. the order of `a` in `ℤ/nℤ` is
 `φ(n)`. -/
-@[dlmf 27.2.i]
+@[expose,
+  dlmf 27.2.i]
 def IsPrimitiveRootMod (a n : ℕ) : Prop :=
   a.Coprime n ∧ orderOf (a : ZMod n) = n.totient
 
@@ -207,7 +211,8 @@ theorem IsPrimitiveRootMod.reduced_residue_system {a n : ℕ} (h : IsPrimitiveRo
 
 /-- `d_k(n)`: the number of ways of writing `n` as an ordered product of `k` factors
 (§27.2(i) after 27.2.9). -/
-@[dlmf 27.2.E9]
+@[expose,
+  dlmf 27.2.E9]
 def divisorCountK (k n : ℕ) : ℕ := (Nat.finMulAntidiag k n).card
 
 /-- DLMF 27.2.9: `d(n) = ∑_{d∣n} 1` is the number of divisors of `n`; it is `σ₀(n)`. -/
@@ -224,6 +229,7 @@ theorem divisorCountK_two (n : ℕ) : divisorCountK 2 n = σ 0 n := by
       (Equiv.injective _)]
 
 /-- `n ↦ n^α` as an arithmetic function (with value `0` at `0`), `α ∈ ℂ`. -/
+@[expose]
 def cpowArithmeticFunction (α : ℂ) : ArithmeticFunction ℂ :=
   ⟨fun n ↦ if n = 0 then 0 else (n : ℂ) ^ α, by simp⟩
 
@@ -248,6 +254,7 @@ theorem isMultiplicative_cpowArithmeticFunction (α : ℂ) : IsMultiplicative
 
 /-- DLMF 27.2.10: the divisor function `σ_α(n) = ∑_{d∣n} d^α` for complex `α`, as the
 arithmetic function `ζ * (n ↦ n^α)`. -/
+@[expose]
 def sigmaCpow (α : ℂ) : ArithmeticFunction ℂ := (zeta : ArithmeticFunction ℂ) *
     cpowArithmeticFunction α
 
@@ -275,7 +282,8 @@ theorem sigmaCpow_zero (n : ℕ) : sigmaCpow 0 n = (σ 0 n : ℂ) := by
 
 /-- DLMF 27.2.11: Jordan's function `J_k(n)`, the number of `k`-tuples of integers in
 `[1, n]` whose greatest common divisor is relatively prime to `n`. -/
-@[dlmf 27.2.E11]
+@[expose,
+  dlmf 27.2.E11]
 def jordanTotient (k n : ℕ) : ℕ :=
   ((Fintype.piFinset fun _ : Fin k ↦ Finset.Icc 1 n).filter
     fun d ↦ (Finset.univ.gcd d).Coprime n).card
@@ -351,7 +359,8 @@ theorem vonMangoldt_eq_cases :
 
 /-- DLMF 27.3.1: `f` is multiplicative on the positive integers if `f(1) = 1` and
 `f(mn) = f(m)f(n)` whenever `(m, n) = 1`. -/
-@[dlmf 27.3.E1]
+@[expose,
+  dlmf 27.3.E1]
 def IsMultiplicativeFn {R : Type*} [MonoidWithZero R] (f : ℕ → R) : Prop :=
   f 1 = 1 ∧ ∀ m n : ℕ, 0 < m → 0 < n → m.Coprime n → f (m * n) = f m * f n
 
@@ -368,7 +377,8 @@ theorem isMultiplicative_iff_isMultiplicativeFn {R : Type*} [MonoidWithZero R]
 
 /-- DLMF 27.3.9: `f` is completely multiplicative if `f(1) = 1` and `f(mn) = f(m)f(n)` for
 all `m, n = 1, 2, …`. -/
-@[dlmf 27.3.E9]
+@[expose,
+  dlmf 27.3.E9]
 def IsCompletelyMultiplicativeFn {R : Type*} [MonoidWithZero R] (f : ℕ → R) : Prop :=
   f 1 = 1 ∧ ∀ m n : ℕ, 0 < m → 0 < n → f (m * n) = f m * f n
 

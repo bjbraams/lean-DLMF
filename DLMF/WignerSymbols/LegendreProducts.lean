@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.Basic
+public import DLMF.WignerSymbols.Basic.Definitions
 import DLMF.WignerSymbols.ThreeJ
 public import DLMF.OrthogonalPolynomials.Series.JacobiParameterSeries
 import DLMF.OrthogonalPolynomials.Legendre

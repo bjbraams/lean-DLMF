@@ -54,7 +54,7 @@ every real frequency; stronger than DLMF. The sine orthogonality API comes from 
 This module uses results of the Tau Ceti contributors; see also `CREDITS.md`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Polynomial
 
@@ -65,10 +65,12 @@ namespace DLMF.Elementary
 /-! ## Exact trigonometric tables -/
 
 /-- The six real trigonometric functions in the order used by the exact-value tables. -/
+@[expose]
 def trigRealVector (θ : ℝ) : Fin 6→ℝ :=
   ![Real.sin θ,Real.cos θ,Real.tan θ,(Real.sin θ)⁻¹,(Real.cos θ)⁻¹,Real.cot θ]
 
 /-- Signs of the six functions in quadrants I, II, III and IV. -/
+@[expose]
 def trigQuadrantSigns : Fin 4→Fin 6→ℝ :=
   ![![1,1,1,1,1,1],![1,-1,-1,1,-1,-1],![-1,-1,1,-1,-1,1],![-1,1,-1,-1,1,-1]]
 
@@ -145,6 +147,7 @@ theorem Trigonometric.quarter_period_table (θ : ℝ) (q : Fin 4) :
       Real.sin_add,Real.cos_add,hs3,hc3,neg_div,div_neg]
 
 /-- Algebraic interrelations; rows are output functions, columns are the known function. -/
+@[expose]
 def trigInterrelationTable (a : ℝ) : Fin 6→Fin 6→ℝ :=
   ![![a,Real.sqrt (1-a^2),a/Real.sqrt (1+a^2),a⁻¹,Real.sqrt (a^2-1)/a,(Real.sqrt (1+a^2))⁻¹],
     ![Real.sqrt (1-a^2),a,(Real.sqrt (1+a^2))⁻¹,Real.sqrt (a^2-1)/a,a⁻¹,a/Real.sqrt (1+a^2)],
@@ -183,6 +186,7 @@ theorem Trigonometric.interrelation_table {θ : ℝ} (hs : 0<Real.sin θ) (hc : 
     field_simp <;> grind
 
 /-- Exact values at all multiples of pi/12 from zero to pi; pole cells contain placeholders. -/
+@[expose]
 def trigTwelfthTable : Fin 13→Fin 6→ℝ :=
   let r := Real.sqrt 2
   let t := Real.sqrt 3
@@ -201,6 +205,7 @@ def trigTwelfthTable : Fin 13→Fin 6→ℝ :=
     ![0,-1,0,0,-1,0]]
 
 /-- Pole cells of the exact trigonometric value table; they are not finite values. -/
+@[expose]
 def TrigTwelfthPole (q : Fin 13) (j : Fin 6) : Prop :=
   ((q=0 ∨ q=12) ∧ (j=3 ∨ j=5)) ∨ (q=6 ∧ (j=2 ∨ j=4))
 
@@ -352,6 +357,7 @@ theorem Trigonometric.twelfth_poles (q : Fin 13) (j : Fin 6) (h : TrigTwelfthPol
     simpa [trigRealVector] using (hcos (π/2) (by simp) (by simp)).1
 
 /-- Real inverse functions where the table specifies finite real values. -/
+@[expose]
 def inverseTrigRealVector (x : ℝ) : Fin 6→ℝ :=
   ![Real.arcsin x,Real.arccos x,Real.arctan x,Real.arcsin x⁻¹,Real.arccos x⁻¹,Real.arctan x⁻¹]
 

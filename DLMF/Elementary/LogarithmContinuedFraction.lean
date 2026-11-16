@@ -21,7 +21,7 @@ Legendre solution. Holomorphic convergence then follows from Jacobi value bounds
 theorem. Substitution yields the elementary fractions of DLMF 4.9.2, 4.25.4 and 4.39.3.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set GenContFract
 open scoped Topology Nat
@@ -29,15 +29,19 @@ open scoped Topology Nat
 namespace DLMF.Elementary.LogarithmContinuedFraction
 
 /-- The Jacobi numerators for the Cauchy transform of the uniform measure on `[-1,1]`. -/
+@[expose]
 def numerator (k : ℕ) : ℂ := if k = 0 then 1 else -(k : ℂ) ^ 2
 
 /-- The Jacobi denominators for the logarithmic continued fraction. -/
+@[expose]
 def denominator (z : ℂ) (k : ℕ) : ℂ := (2 * k + 1) * z
 
 /-- The finite logarithmic Jacobi convergent. -/
+@[expose]
 def convergent (n : ℕ) (z : ℂ) : ℂ := (ofFun 0 numerator (denominator z)).convs n
 
 /-- The principal logarithmic Cauchy transform on the complement of the unit segment. -/
+@[expose]
 def logarithm (z : ℂ) : ℂ := 1 / 2 * Complex.log ((z + 1) / (z - 1))
 
 /-- Every finite convergent is pole-free and uniformly bounded off the real unit segment. -/

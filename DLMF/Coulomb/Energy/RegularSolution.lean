@@ -34,7 +34,7 @@ recurrence 33.19.2, which gives the power series 33.19.1.
   33.17.3 and 33.17.1 for `coulombfComplex`, proved by comparing Taylor coefficients.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Nat Topology
@@ -104,6 +104,7 @@ theorem coulombEnergyFKummer_neg (κ : ℂ) (ℓ : ℕ) (r : ℝ) :
   ring
 
 /-- The complex extension of the Kummer form 33.14.5, as a function of complex `z`. -/
+@[expose]
 def coulombfKummerComplex (κ : ℂ) (ℓ : ℕ) (z : ℂ) : ℂ :=
   (2 * z) ^ (ℓ + 1) * exp (-z / κ) * kummerM (ℓ + 1 - κ) (2 * ℓ + 2) (2 * z / κ) / (2 * ℓ + 1)!
 
@@ -181,6 +182,7 @@ private lemma hasDerivAt_deriv_coulombfKummerComplex {κ : ℂ} (hκ : κ ≠ 0)
 
 
 /-- The confluent (`ε = 0`) form `(2z)^{ℓ+1} ₀F̃₁(;2ℓ+2;-2z)` of 33.14.5. -/
+@[expose]
 def coulombfZeroEnergyComplex (ℓ : ℕ) (z : ℂ) : ℂ :=
   (2 * z) ^ (ℓ + 1) * regularizedHGFun 0 {(2 * ℓ + 2 : ℂ)} (-(2 * z))
 
@@ -373,10 +375,12 @@ private lemma hasSum_coulombAlpha_of_ode {ε : ℝ} {ℓ : ℕ} {Φ ψ : ℂ →
 /-! ### The unified entire function -/
 
 /-- The entire function whose restriction to `ℝ` has real part `f(ε,ℓ;·)`. -/
+@[expose]
 def coulombfComplex (ε : ℝ) (ℓ : ℕ) (z : ℂ) : ℂ :=
   if ε = 0 then coulombfZeroEnergyComplex ℓ z else coulombfKummerComplex (coulombKappa ε 1) ℓ z
 
 /-- `coulombfComplex ε ℓ z = z^{ℓ+1} coulombfReducedComplex ε ℓ z`. -/
+@[expose]
 def coulombfReducedComplex (ε : ℝ) (ℓ : ℕ) (z : ℂ) : ℂ :=
   if ε = 0 then 2 ^ (ℓ + 1) * regularizedHGFun 0 {(2 * ℓ + 2 : ℂ)} (-(2 * z))
   else 2 ^ (ℓ + 1) * exp (-z / coulombKappa ε 1) *

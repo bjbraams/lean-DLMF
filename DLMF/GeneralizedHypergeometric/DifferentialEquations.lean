@@ -52,41 +52,50 @@ order computation uses Mathlib's degree formula for products of monic polynomial
 empty parameter multisets.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset Polynomial
 open scoped Topology Real fwdDiff
 noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- Normalized scalar ODE value (16.8.1). -/
-@[dlmf 16.8.E1]
+@[expose,
+  dlmf 16.8.E1]
 def genNormalizedODE {n : ℕ} (c : Fin n → ℂ → ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   Complex.linearODEValue c f z
 
 /-- Differentiation operator; theta itself is the existing `eulerTheta` (16.8.2). -/
-@[dlmf 16.8.E2]
+@[expose,
+  dlmf 16.8.E2]
 def genD (f : ℂ → ℂ) : ℂ → ℂ := deriv f
 
 /-- Upper-parameter theta polynomial. -/
+@[expose]
 def genThetaA (a : Multiset ℂ) : Polynomial ℂ := (a.map fun x => X + C x).prod
 
 /-- Lower-parameter theta polynomial. -/
+@[expose]
 def genThetaB (b : Multiset ℂ) : Polynomial ℂ := X * (b.map fun x => X + C (x - 1)).prod
 
 /-- Ordinary derivative coefficient of a theta polynomial, with the power of z removed. -/
+@[expose]
 def genThetaDCoeff (P : Polynomial ℂ) (j : ℕ) : ℂ :=
   ∑ k ∈ range (P.natDegree + 1), P.coeff k * (Nat.stirlingSecond k j : ℂ)
 
 /-- The alpha constants in the expanded equation. -/
+@[expose]
 def genODEAlpha (a : Multiset ℂ) (j : ℕ) : ℂ := -genThetaDCoeff (genThetaA a) j
 
 /-- The beta constants in the expanded equation. -/
+@[expose]
 def genODEBeta (b : Multiset ℂ) (j : ℕ) : ℂ := genThetaDCoeff (genThetaB b) j
 
 /-- Nominal order of the full generalized hypergeometric operator. -/
+@[expose]
 def genODEOrder (a b : Multiset ℂ) : ℕ := max a.card (b.card + 1)
 
 /-- Normalized derivative coefficients of the generalized hypergeometric operator. -/
+@[expose]
 def genODECoeff (a b : Multiset ℂ) (j : Fin (genODEOrder a b)) (z : ℂ) : ℂ :=
   (genThetaDCoeff (genThetaB b) j.val * z ^ j.val -
     genThetaDCoeff (genThetaA a) j.val * z ^ (j.val + 1)) /
@@ -94,10 +103,12 @@ def genODECoeff (a b : Multiset ℂ) (j : Fin (genODEOrder a b)) (z : ℂ) : ℂ
     genThetaDCoeff (genThetaA a) (genODEOrder a b) * z ^ (genODEOrder a b + 1))
 
 /-- Vanishing of the generalized hypergeometric theta operator. -/
+@[expose]
 def GenODESolution (a b : Multiset ℂ) (f : ℂ → ℂ) (z : ℂ) : Prop :=
   thetaPoly (genThetaB b) f z = z * thetaPoly (genThetaA a) f z
 
 /-- A fundamental system on an open domain, expressed by independence and full span. -/
+@[expose]
 def GenFundamentalSystem {n : ℕ} (a b : Multiset ℂ) (D : Set ℂ)
     (F : Fin n → ℂ → ℂ) : Prop :=
   (∀ i, AnalyticOnNhd ℂ (F i) D ∧ ∀ z ∈ D, GenODESolution a b (F i) z) ∧
@@ -106,14 +117,17 @@ def GenFundamentalSystem {n : ℕ} (a b : Multiset ℂ) (D : Set ℂ)
     ∃ c : Fin n → ℂ, ∀ z ∈ D, f z = ∑ i, c i * F i z
 
 /-- The common principal zero-to-one slit domain for Frobenius solutions at zero. -/
+@[expose]
 def genFrobeniusDomain : Set ℂ := Complex.slitPlane ∩ cutPlane
 
 /-- The q+1 Frobenius exponents at zero. -/
+@[expose]
 def genFrobeniusRoot {q : ℕ} (b : Fin q → ℂ) : Fin (q + 1) → ℂ :=
   Fin.cases 0 (fun j => 1 - b j)
 
 /-- The nonresonant Frobenius solutions at zero (16.8.6). -/
-@[dlmf 16.8.E6]
+@[expose,
+  dlmf 16.8.E6]
 def genFrobeniusZero {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     (i : Fin (q + 1)) (z : ℂ) : ℂ := by
   classical
@@ -123,13 +137,15 @@ def genFrobeniusZero {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
         ((2 - b j) ::ₘ shiftParameters ((parametersOfFin b).erase (b j)) (1 - b j)) z) i
 
 /-- A closed log(-z) sheet: the upper edge corresponds to the lower z-cut value. -/
+@[expose]
 def genHGNegativeLog (a b : Multiset ℂ) (w : ℂ) : ℂ := by
   classical
   exact if w.im = Real.pi then generalizedHypergeometricLower a b (-Complex.exp w)
     else generalizedHypergeometric a b (-Complex.exp w)
 
 /-- The nonresonant infinity solutions with an explicit log(-z) sheet (16.8.7). -/
-@[dlmf 16.8.E7]
+@[expose,
+  dlmf 16.8.E7]
 def genFrobeniusInfinityLog {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (j : Fin (q + 1)) (w : ℂ) : ℂ := by
   classical
@@ -138,12 +154,14 @@ def genFrobeniusInfinityLog {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → �
       (shiftParameters ((parametersOfFin a).erase (a j)) (1 + a j)) (-w)
 
 /-- Connection coefficient to the jth infinity solution. -/
+@[expose]
 def genInfinityConnectionCoeff {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (j : Fin (q + 1)) : ℂ :=
   (∏ k ∈ univ.erase j, Gamma (a k - a j)) * gammaProduct (parametersOfFin b) /
     ((∏ k ∈ univ.erase j, Gamma (a k)) * gammaProduct (shiftParameters (parametersOfFin b) (-a j)))
 
 /-- Principal component for the displaced-center infinity expansion. -/
+@[expose]
 def genCenteredInfinityDomain (z₀ : ℂ) : Set ℂ :=
   let R := max ‖z₀‖ ‖z₀ - 1‖
   connectedComponentIn {z : ℂ | R < ‖z - z₀‖ ∧ z₀ - z ∈ Complex.slitPlane ∧ z ∈ cutPlane}
@@ -151,6 +169,7 @@ def genCenteredInfinityDomain (z₀ : ℂ) : Set ℂ :=
 
 /-- The nth inner coefficient of the displaced-center expansion, regularized before
 multiplication to preserve the shifted exceptional lower parameters. -/
+@[expose]
 def genCenteredInfinityTerm {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (z₀ z : ℂ) (j : Fin (q + 1)) (n : ℕ) : ℂ :=
   Gamma (a j + n) / n.factorial * (∏ k ∈ univ.erase j, Gamma (a k - a j - n)) *

@@ -32,7 +32,7 @@ The power series of `C(z)` and `S(z)` (DLMF 7.6.4, 7.6.6) are in
 `DLMF.ErrorFunctions.AnalyticProperties`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -148,6 +148,7 @@ theorem hasSum_faddeevaW (z : ℂ) :
   ring
 
 /-- Convergent auxiliary series of DLMF 7.6.5 and 7.6.7. -/
+@[expose]
 def fresnelAlternateSeries (odd : Bool) (z : ℂ) : ℂ :=
   ∑' n : ℕ, (-1 : ℂ)^n*π^(2*n+if odd then 1 else 0)*z^(4*n+if odd then 3 else 1)/oddProduct
       (2*n+if odd then 1 else 0)

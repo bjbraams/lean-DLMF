@@ -57,7 +57,7 @@ DLMF 28.4.21, `A_{2s} = (c q^s + O(q^{s+2})) A_0`, are stated with an explicit e
 `ε = O(1/m)` as `m → ∞` (`q ≠ 0` fixed). This avoids dividing by `A_0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real
@@ -510,11 +510,11 @@ theorem tendsto_mathieuFourierB_comp_atTop {n : ℕ} (hn : n ≠ 0) (q : ℝ) {g
     simp [Function.comp]
   simpa using this.const_mul C
 
-/-- **Absolute and locally uniform convergence** (DLMF §28.4(i)): the Fourier series
-`∑ₘ A^n_m(q) cos mz` and `∑ₘ B^n_m(q) sin mz` converge absolutely and uniformly on compact
-subsets of `ℂ`; the sine series only for `n ≥ 1`, since DLMF has no `se_0` (28.4.3–4 index
-`se_{2n+1}`, `se_{2n+2}`). The guard `n ≠ 0` on the second conjunct was added on 2026-10-26
-(transcription defect: for the junk `se_0` the series diverges off the real axis). -/
+/-- Absolute and locally uniform convergence of the Mathieu Fourier series (DLMF §28.4(i)).
+The cosine series converges absolutely on `ℂ` and uniformly on compact subsets;
+the sine-series assertions require `n ≥ 1`. DLMF has no `se_0`: formulas 28.4.3–28.4.4
+index `se_{2n+1}` and `se_{2n+2}`. The totalized index-zero sine series can diverge
+off the real axis. -/
 @[dlmf 28.4.i]
 theorem mathieu_fourier_locallyUniform (n : ℕ) (q : ℝ) :
     (∀ z : ℂ, Summable fun m : ℕ => ‖mathieuFourierA n m q * Complex.cos (m * z)‖) ∧

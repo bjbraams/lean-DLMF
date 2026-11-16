@@ -16,7 +16,7 @@ ordinary globally regular lower parameters. Singular simultaneous terminating
 specializations require separate limits, not arbitrary finite truncation.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter
 open scoped Topology Real
 namespace DLMF.Hypergeometric

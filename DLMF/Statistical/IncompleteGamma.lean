@@ -25,7 +25,7 @@ recurrences, series and derivatives. The normalized functions `P` and `Q` are in
   `γ*(-n,z) = zⁿ` (DLMF 8.4.12).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory DLMF.Confluent
 open scoped Real Topology Nat

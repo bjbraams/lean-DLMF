@@ -21,7 +21,7 @@ Named identities of AAR Chapter 4 for `J_ν` that are absent from Mathlib.
 * `besselJ_zeros_simple`: the positive zeros of `J_ν` are simple.
 -/
 
-@[expose] public section
+public section
 
 open Complex intervalIntegral
 open scoped Real Nat Topology

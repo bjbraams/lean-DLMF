@@ -52,7 +52,7 @@ follows by checking the numerator at the simple zeros of `Q_n`. The special rati
 of `PIII`–`PVI` hold on every open set avoiding the singular points.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Polynomial Set Filter
 open scoped Topology

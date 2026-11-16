@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Integrals
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Legendre polynomials: bounds and expansions (Temme §§6.8–6.9.1)
@@ -20,7 +21,9 @@ mean-square optimality of truncated Legendre expansions.
 * `norm_legendrePolynomialP_le_one`: `|P_n(x)| ≤ 1` on `[-1, 1]` (Temme (6.52)).
 * `norm_legendrePolynomialP_cos_le`: `|P_n(cos θ)| ≤ √(π/(2n)) / sin θ` for `n ≥ 1` (Temme (6.53)).
 * `conj_legendrePolynomialP`: `P_n` is real on the real line.
-* `integral_norm_sub_sum_legendrePolynomialP_sq`: the mean-square error identity (Temme (6.61)).
+* `integral_norm_sub_sum_legendrePolynomialP_sq_finset`: the exact mean-square error on the
+  full `L²` domain for arbitrary finite sets of Legendre indices.
+* `integral_norm_sub_sum_legendrePolynomialP_sq`: its continuous-data corollary (Temme (6.61)).
 * `integral_norm_sub_sum_legendreCoeff_sq_le`: the truncated Legendre series is the best
   mean-square polynomial approximation.
 * `sum_legendreCoeff_sq_le`: Bessel's inequality (Temme (6.62)).
@@ -34,10 +37,11 @@ mean-square optimality of truncated Legendre expansions.
   is split at `π/2`, rescaled by `√n`, and passed to the limit by dominated convergence, with
   the Gaussian majorant of Temme's bound.
 
-The Dirichlet–Mehler formula and Stieltjes' full asymptotic expansion are not yet formalized.
+The Dirichlet–Mehler formulas are in `Integrals.AngularRepresentations`; further
+large-degree expansions are stated in `LegendreSeries`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Set
 open scoped Real Topology Nat ComplexConjugate
@@ -194,6 +198,7 @@ theorem continuous_legendrePolynomialP_ofReal (n : ℕ) : Continuous fun x : ℝ
         continuous_ofReal
 
 /-- The Legendre coefficient `c_n = (n + 1/2) ∫₋₁¹ f(x) P_n(x) dx` (Temme (6.59)). -/
+@[expose]
 def legendreCoeff (f : ℝ → ℂ) (n : ℕ) : ℂ :=
   (n + 1 / 2) * ∫ x : ℝ in (-1 : ℝ)..1, f x * legendrePolynomialP n x
 
@@ -205,21 +210,31 @@ theorem integral_mul_legendrePolynomialP_eq (f : ℝ → ℂ) (n : ℕ) :
   have h : (2 * (n : ℂ) + 1) ≠ 0 := by norm_cast
   field_simp
 
-/-- **The mean-square error of a truncated Legendre expansion** (Temme (6.60)–(6.61)):
-for `f` continuous on `[-1,1]` and any coefficients `a`,
-`∫|f - ∑_{n<N} aₙ Pₙ|² = ∫|f|² - ∑ 2/(2n+1) |cₙ|² + ∑ 2/(2n+1) |aₙ - cₙ|²`. -/
-theorem integral_norm_sub_sum_legendrePolynomialP_sq {f : ℝ → ℂ} (hf : ContinuousOn f (Icc (-1) 1))
-    (a : ℕ → ℂ) (N : ℕ) :
-    ∫ x : ℝ in (-1 : ℝ)..1, ‖f x - ∑ n ∈ Finset.range N, a n * legendrePolynomialP n x‖ ^ 2 =
+/-- Orthogonality gives the exact mean-square error of an arbitrary finite Legendre sum
+for every square-integrable complex function on `[-1,1]`. The squared norm of `Pₙ`
+is `2/(2n+1)`. -/
+theorem integral_norm_sub_sum_legendrePolynomialP_sq_finset {f : ℝ → ℂ}
+    (hf : MemLp f 2 (volume.restrict (Icc (-1 : ℝ) 1))) (a : ℕ → ℂ)
+    (s : Finset ℕ) :
+    ∫ x : ℝ in (-1 : ℝ)..1, ‖f x - ∑ n ∈ s, a n * legendrePolynomialP n x‖ ^ 2 =
       (∫ x : ℝ in (-1 : ℝ)..1, ‖f x‖ ^ 2) -
-        ∑ n ∈ Finset.range N, 2 / (2 * n + 1) * ‖legendreCoeff f n‖ ^ 2 +
-        ∑ n ∈ Finset.range N, 2 / (2 * n + 1) * ‖a n - legendreCoeff f n‖ ^ 2 := by
-  set c := legendreCoeff f with hc
+        ∑ n ∈ s, 2 / (2 * n + 1) * ‖legendreCoeff f n‖ ^ 2 +
+        ∑ n ∈ s, 2 / (2 * n + 1) * ‖a n - legendreCoeff f n‖ ^ 2 := by
+  let c := legendreCoeff f
   set P : ℕ → ℝ → ℂ := fun n x => legendrePolynomialP n x with hP
   have hU : uIcc (-1 : ℝ) 1 = Icc (-1) 1 := uIcc_of_le (by norm_num)
   have hPc : ∀ n, Continuous (P n) := continuous_legendrePolynomialP_ofReal
-  have hfc : ContinuousOn (fun x => conj (f x)) (Icc (-1) 1) :=
-    Complex.continuous_conj.comp_continuousOn hf
+  let μ := volume.restrict (Icc (-1 : ℝ) 1)
+  have hPm (n : ℕ) : MemLp (P n) 2 μ := by
+    apply MemLp.of_bound (hPc n).aestronglyMeasurable 1
+    filter_upwards [ae_restrict_mem measurableSet_Icc] with x hx
+    exact norm_legendrePolynomialP_le_one n (abs_le.mpr hx)
+  have hstar : MemLp (fun x => conj (f x)) 2 μ := hf.star
+  have hIL {u : ℝ → ℂ} (hu : Integrable u μ) : IntervalIntegrable u volume (-1) 1 :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le (by norm_num)).mpr hu
+  have hFP (n : ℕ) : Integrable (fun x => f x * P n x) μ := hf.integrable_mul (hPm n)
+  have hPF (n : ℕ) : Integrable (fun x => P n x * conj (f x)) μ :=
+    (hPm n).integrable_mul hstar
   have hII : ∀ {u : ℝ → ℂ}, ContinuousOn u (Icc (-1) 1) →
       IntervalIntegrable u volume (-1) 1 := fun hu => (hU ▸ hu).intervalIntegrable
   -- the three families of integrals
@@ -239,46 +254,47 @@ theorem integral_norm_sub_sum_legendrePolynomialP_sq {f : ℝ → ℂ} (hf : Con
   set h : ℕ → ℂ := fun n => 2 / (2 * n + 1) with hh
   -- integrability of the pieces
   have hfP : ∀ n, IntervalIntegrable (fun x => f x * P n x) volume (-1) 1 :=
-    fun n => hII (hf.mul (hPc n).continuousOn)
+    fun n => hIL (hFP n)
   have hPf : ∀ n, IntervalIntegrable (fun x => P n x * conj (f x)) volume (-1) 1 :=
-    fun n => hII ((hPc n).continuousOn.mul hfc)
+    fun n => hIL (hPF n)
   have hPP : ∀ m n, IntervalIntegrable (fun x => P m x * P n x) volume (-1) 1 :=
     fun m n => ((hPc m).mul (hPc n)).intervalIntegrable _ _
-  have hff : IntervalIntegrable (fun x => f x * conj (f x)) volume (-1) 1 := hII (hf.mul hfc)
+  have hff : IntervalIntegrable (fun x => f x * conj (f x)) volume (-1) 1 :=
+    hIL (hf.integrable_mul hstar)
   -- the pointwise expansion
-  have hexp : ∀ x : ℝ, ((‖f x - ∑ n ∈ Finset.range N, a n * legendrePolynomialP n x‖ ^ 2 : ℝ) : ℂ) =
-      f x * conj (f x) - ∑ n ∈ Finset.range N, conj (a n) * (f x * P n x) -
-        ∑ n ∈ Finset.range N, a n * (P n x * conj (f x)) +
-        ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N, a m * conj (a n) * (P m x * P n x) := by
+  have hexp : ∀ x : ℝ, ((‖f x - ∑ n ∈ s, a n * legendrePolynomialP n x‖ ^ 2 : ℝ) : ℂ) =
+      f x * conj (f x) - ∑ n ∈ s, conj (a n) * (f x * P n x) -
+        ∑ n ∈ s, a n * (P n x * conj (f x)) +
+        ∑ m ∈ s, ∑ n ∈ s, a m * conj (a n) * (P m x * P n x) := by
     intro x
     rw [Complex.ofReal_pow, ← Complex.mul_conj', map_sub, map_sum]
     simp only [map_mul, conj_legendrePolynomialP, hP]
     rw [sub_mul, mul_sub, mul_sub, Finset.mul_sum, Finset.sum_mul, Finset.sum_mul_sum]
-    have e1 : ∑ i ∈ Finset.range N, f x * (conj (a i) * legendrePolynomialP i x) =
-        ∑ n ∈ Finset.range N, conj (a n) * (f x * legendrePolynomialP n x) :=
+    have e1 : ∑ i ∈ s, f x * (conj (a i) * legendrePolynomialP i x) =
+        ∑ n ∈ s, conj (a n) * (f x * legendrePolynomialP n x) :=
       Finset.sum_congr rfl fun n _ => by ring
-    have e2 : ∑ i ∈ Finset.range N, a i * legendrePolynomialP i x * conj (f x) =
-        ∑ n ∈ Finset.range N, a n * (legendrePolynomialP n x * conj (f x)) :=
+    have e2 : ∑ i ∈ s, a i * legendrePolynomialP i x * conj (f x) =
+        ∑ n ∈ s, a n * (legendrePolynomialP n x * conj (f x)) :=
       Finset.sum_congr rfl fun n _ => by ring
-    have e3 : ∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N,
+    have e3 : ∑ i ∈ s, ∑ j ∈ s,
         a i * legendrePolynomialP i x * (conj (a j) * legendrePolynomialP j x) =
-        ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N,
+        ∑ m ∈ s, ∑ n ∈ s,
           a m * conj (a n) * (legendrePolynomialP m x * legendrePolynomialP n x) :=
       Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun n _ => by ring
     rw [e1, e2, e3]
     ring
   -- integrate
   have hL : (((∫ x : ℝ in (-1 : ℝ)..1,
-      ‖f x - ∑ n ∈ Finset.range N, a n * legendrePolynomialP n x‖ ^ 2) : ℝ) : ℂ) =
+      ‖f x - ∑ n ∈ s, a n * legendrePolynomialP n x‖ ^ 2) : ℝ) : ℂ) =
       (∫ x : ℝ in (-1 : ℝ)..1, f x * conj (f x)) -
-        ∑ n ∈ Finset.range N, h n * (conj (a n) * c n + a n * conj (c n) - a n * conj (a n)) := by
-    have hS1 : IntervalIntegrable (fun x => ∑ n ∈ Finset.range N, conj (a n) * (f x * P n x))
-        volume (-1) 1 := hII (continuousOn_finsetSum _ fun n _ =>
-          continuousOn_const.mul (hf.mul (hPc n).continuousOn))
-    have hS2 : IntervalIntegrable (fun x => ∑ n ∈ Finset.range N, a n * (P n x * conj (f x)))
-        volume (-1) 1 := hII (continuousOn_finsetSum _ fun n _ =>
-          continuousOn_const.mul ((hPc n).continuousOn.mul hfc))
-    have hS3 : IntervalIntegrable (fun x => ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N,
+        ∑ n ∈ s, h n * (conj (a n) * c n + a n * conj (c n) - a n * conj (a n)) := by
+    have hS1 : IntervalIntegrable (fun x => ∑ n ∈ s, conj (a n) * (f x * P n x))
+        volume (-1) 1 :=
+      hIL (integrable_finsetSum _ (fun n _ => (hFP n).const_mul _))
+    have hS2 : IntervalIntegrable (fun x => ∑ n ∈ s, a n * (P n x * conj (f x)))
+        volume (-1) 1 :=
+      hIL (integrable_finsetSum _ (fun n _ => (hPF n).const_mul _))
+    have hS3 : IntervalIntegrable (fun x => ∑ m ∈ s, ∑ n ∈ s,
         a m * conj (a n) * (P m x * P n x)) volume (-1) 1 :=
       (continuous_finsetSum _ fun m _ => continuous_finsetSum _ fun n _ =>
         continuous_const.mul ((hPc m).mul (hPc n))).intervalIntegrable _ _
@@ -287,16 +303,16 @@ theorem integral_norm_sub_sum_legendrePolynomialP_sq {f : ℝ → ℂ} (hf : Con
       intervalIntegral.integral_sub (hff.sub hS1) hS2, intervalIntegral.integral_sub hff hS1,
       intervalIntegral.integral_finsetSum fun n _ => (hfP n).const_mul _,
       intervalIntegral.integral_finsetSum fun n _ => (hPf n).const_mul _]
-    have hD : ∫ x : ℝ in (-1 : ℝ)..1, ∑ m ∈ Finset.range N, ∑ n ∈ Finset.range N,
-        a m * conj (a n) * (P m x * P n x) = ∑ m ∈ Finset.range N, a m * conj (a m) * h m := by
-      rw [intervalIntegral.integral_finsetSum (f := fun m x => ∑ n ∈ Finset.range N,
+    have hD : ∫ x : ℝ in (-1 : ℝ)..1, ∑ m ∈ s, ∑ n ∈ s,
+        a m * conj (a n) * (P m x * P n x) = ∑ m ∈ s, a m * conj (a m) * h m := by
+      rw [intervalIntegral.integral_finsetSum (f := fun m x => ∑ n ∈ s,
         a m * conj (a n) * (P m x * P n x)) fun m _ => (continuous_finsetSum _ fun n _ =>
           continuous_const.mul ((hPc m).mul (hPc n))).intervalIntegrable _ _]
       refine Finset.sum_congr rfl fun m hm => ?_
       rw [intervalIntegral.integral_finsetSum (f := fun n x => a m * conj (a n) * (P m x * P n x))
         fun n _ => (hPP m n).const_mul _]
       simp only [intervalIntegral.integral_const_mul, hF3, mul_ite, mul_zero]
-      rw [Finset.sum_ite_eq (Finset.range N) m, if_pos hm]
+      rw [Finset.sum_ite_eq (s) m, ite_eq_left hm]
     rw [hD]
     simp only [intervalIntegral.integral_const_mul, hF1, hF2]
     rw [sub_sub, sub_add, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
@@ -305,10 +321,10 @@ theorem integral_norm_sub_sum_legendrePolynomialP_sq {f : ℝ → ℂ} (hf : Con
     simp only [hh]
     ring
   have hR : (((∫ x : ℝ in (-1 : ℝ)..1, ‖f x‖ ^ 2) -
-      ∑ n ∈ Finset.range N, 2 / (2 * n + 1) * ‖c n‖ ^ 2 +
-      ∑ n ∈ Finset.range N, 2 / (2 * n + 1) * ‖a n - c n‖ ^ 2 : ℝ) : ℂ) =
+      ∑ n ∈ s, 2 / (2 * n + 1) * ‖c n‖ ^ 2 +
+      ∑ n ∈ s, 2 / (2 * n + 1) * ‖a n - c n‖ ^ 2 : ℝ) : ℂ) =
       (∫ x : ℝ in (-1 : ℝ)..1, f x * conj (f x)) -
-        ∑ n ∈ Finset.range N, h n * (conj (a n) * c n + a n * conj (c n) - a n * conj (a n)) := by
+        ∑ n ∈ s, h n * (conj (a n) * c n + a n * conj (c n) - a n * conj (a n)) := by
     push_cast
     rw [← intervalIntegral.integral_ofReal]
     simp only [Complex.ofReal_pow, ← Complex.mul_conj']
@@ -318,6 +334,20 @@ theorem integral_norm_sub_sum_legendrePolynomialP_sq {f : ℝ → ℂ} (hf : Con
     simp only [hh, map_sub]
     ring
   exact Complex.ofReal_injective (hL.trans hR.symm)
+
+/-- **The mean-square error of a truncated Legendre expansion** (Temme (6.60)–(6.61)):
+for `f` continuous on `[-1,1]` and any coefficients `a`,
+`∫|f - ∑_{n<N} aₙ Pₙ|² = ∫|f|² - ∑ 2/(2n+1) |cₙ|² + ∑ 2/(2n+1) |aₙ - cₙ|²`. -/
+theorem integral_norm_sub_sum_legendrePolynomialP_sq {f : ℝ → ℂ} (hf : ContinuousOn f (Icc (-1) 1))
+    (a : ℕ → ℂ) (N : ℕ) :
+    ∫ x : ℝ in (-1 : ℝ)..1, ‖f x - ∑ n ∈ Finset.range N, a n * legendrePolynomialP n x‖ ^ 2 =
+      (∫ x : ℝ in (-1 : ℝ)..1, ‖f x‖ ^ 2) -
+        ∑ n ∈ Finset.range N, 2 / (2 * n + 1) * ‖legendreCoeff f n‖ ^ 2 +
+        ∑ n ∈ Finset.range N, 2 / (2 * n + 1) * ‖a n - legendreCoeff f n‖ ^ 2 := by
+  have hm : MemLp f 2 (volume.restrict (Icc (-1 : ℝ) 1)) :=
+    (memLp_two_iff_integrable_sq_norm (hf.aestronglyMeasurable measurableSet_Icc)).mpr
+      ((hf.norm.pow 2).integrableOn_Icc)
+  exact integral_norm_sub_sum_legendrePolynomialP_sq_finset hm a (Finset.range N)
 
 /-- **Optimality of the Legendre coefficients** (Temme §6.9.1): among all polynomials
 `∑_{n<N} aₙ Pₙ`, the truncated Legendre series of `f` minimizes the mean-square error. -/
@@ -350,6 +380,7 @@ theorem sum_legendreCoeff_sq_le {f : ℝ → ℂ} (hf : ContinuousOn f (Icc (-1)
 /-! ### Large-degree asymptotics (Temme §6.8.4) -/
 
 /-- The rotated Laplace integrand `u(ψ) = 1 - κ sin²(ψ/2)`, `κ = 2i sin θ e^{-iθ}`. -/
+@[expose]
 def laplaceKappa (θ : ℝ) : ℂ := 2 * Real.sin θ ^ 2 + 2 * I * Real.sin θ * Real.cos θ
 
 /-- `cos θ + i sin θ cos ψ = e^{iθ} (1 - κ(θ) sin²(ψ/2))`. -/
@@ -521,7 +552,7 @@ theorem tendsto_sqrt_mul_integral_laplace_half {θ : ℝ} (hθ : 0 < θ) (hθπ 
           · push_cast; ring)
       refine hpow.congr' ?_
       filter_upwards [hev] with n hn
-      simp only [hG, Set.indicator, mem_Iic, if_pos hn]
+      simp only [hG, Set.indicator, mem_Iic, ite_eq_left hn]
       ring_nf
   have hκ4 : 0 < (κ / 4).re := by
     rw [Complex.div_ofNat_re, hκ, laplaceKappa_re]; positivity

@@ -18,7 +18,7 @@ parameter. Regularization retains all lower parameters, although some solutions 
 vanish or become dependent at exceptional parameters.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 
@@ -27,6 +27,7 @@ namespace DLMF.Hypergeometric.KummerSolutions
 /-- The eight regularized Kummer expressions on `0<t<1`.
 Duverney (4.26)–(4.37), synopsis DU-4.05. Complex powers use the principal branch;
 all bases of the prefactors are positive on the stated real interval. -/
+@[expose]
 def eightSolutions (A B C : ℂ) (t : ℝ) : Fin 8 → ℂ :=
   ![regularizedGaussHypergeometric A B C t,
     (t : ℂ) ^ (1 - C) * regularizedGaussHypergeometric

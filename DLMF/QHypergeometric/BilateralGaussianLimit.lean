@@ -16,7 +16,7 @@ allows the limit through parameters for which additional infinite-product exclus
 would be false, while the two Gaussian halves have uniform summable majorants.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset
 open scoped Topology
@@ -39,10 +39,11 @@ lemma pow_ne_one {q : ℂ} (hq : ‖q‖ < 1) {j : ℕ} (hj : j ≠ 0) : q ^ j �
   rw [← norm_pow, he, norm_one] at H
   exact lt_irrefl _ H
 
-/-- The forced terminating parameters and the well-poised root pair are bilaterally regular
-when the two central q-lattices are excluded. -/
-lemma qBilateralRegular_eight {a r c d e f q : ℂ} (hr : r ^ 2 = a)
-    (_ha0 : a ≠ 0) (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
+/-- The forced terminating parameters and the well-poised root pair are bilaterally regular when
+the two central q-lattices are excluded.
+No separate assumptions `a ≠ 0` are required. -/
+lemma qBilateralRegular_eight' {a r c d e f q : ℂ} (hr : r ^ 2 = a)
+     (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
     (hA : ∀ j : ℕ, a * q ^ j ≠ 1) (hAi : ∀ j : ℕ, (1 / a) * q ^ j ≠ 1)
     (hB : QBilateralRegular [c, d, e, f]
       [a * q / c, a * q / d, a * q / e, a * q / f] q) (N : ℕ) :
@@ -107,6 +108,20 @@ lemma qBilateralRegular_eight {a r c d e f q : ℂ} (hr : r ^ 2 = a)
         simpa only [pow_add, pow_one, mul_assoc, mul_left_comm, mul_comm] using he
       rw [ha]
       field_simp
+
+set_option linter.unusedVariables false in
+/-- The forced terminating parameters and the well-poised root pair are bilaterally regular
+when the two central q-lattices are excluded. -/
+lemma qBilateralRegular_eight {a r c d e f q : ℂ} (hr : r ^ 2 = a)
+    (_ha0 : a ≠ 0) (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
+    (hA : ∀ j : ℕ, a * q ^ j ≠ 1) (hAi : ∀ j : ℕ, (1 / a) * q ^ j ≠ 1)
+    (hB : QBilateralRegular [c, d, e, f]
+      [a * q / c, a * q / d, a * q / e, a * q / f] q) (N : ℕ) :
+    QBilateralRegular [q ^ (-(N : ℤ)), q * r, -q * r, c, d, e, f, a / q ^ N]
+      [q ^ (N + 1), r, -r, a * q / c, a * q / d, a * q / e, a * q / f,
+        a * q * q ^ N] q := by
+  exact qBilateralRegular_eight' (a := a) (r := r) (c := c) (d := d) (e := e) (f := f) (q := q) (hr
+    := hr) (hq0 := hq0) (hq := hq) (hA := hA) (hAi := hAi) (hB := hB) (N := N)
 
 /-- Reciprocal parameter lists exchange the two regularity conditions of a bilateral series.
 -/

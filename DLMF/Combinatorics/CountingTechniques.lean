@@ -33,7 +33,7 @@ printed upper limit is harmless only for `k ≤ n + 1`. The corrected sum is sta
 * NIST DLMF §26.18.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -42,7 +42,7 @@ injectively to roots of `P` via `y ↦ 1/dn²(y, k')`, so there are at most `n`;
 parameters `-h_j` decrease strictly with `j`, so the zero counts are `n, n - 1, …, 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Polynomial Complex DLMF.JacobiElliptic DLMF.Elliptic Filter Set
 open scoped Topology Real
@@ -238,6 +238,7 @@ private lemma injOn_jacobiDnOfParameter_comodulus_sq (hk0 : 0 < k) (hk1 : k < 1)
   linarith
 
 /-- The potential `-ν(ν+1) k² sn²(K + iy, k) = -ν(ν+1) k²/dn²(y, k')` along the vertical side. -/
+@[expose]
 def verticalPotential (ν k y : ℝ) : ℝ :=
     -(ν * (ν + 1) * k ^ 2 * (Real.jacobiDnOfParameter y (1 - k ^ 2) ^ 2)⁻¹)
 
@@ -265,6 +266,7 @@ private lemma abs_verticalPotential_le (hk0 : 0 < k) (hk1 : k < 1) (ν y : ℝ) 
   nlinarith [abs_nonneg (ν * (ν + 1))]
 
 /-- The boundary type at `K + iK'`: odd for a factor `dn`. -/
+@[expose]
 def lamePolyOddKiK : LamePolynomialType → Bool
   | .dE | .sdE | .cdE | .scdE => true
   | _ => false

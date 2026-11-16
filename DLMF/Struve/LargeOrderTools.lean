@@ -53,7 +53,7 @@ that the singularity of the recurrence at `λ = 1` is removable (`angerScaledA_r
 `LargeOrder.norm_binomialRemainder_le` is proved by induction with the mean value inequality.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Metric
 open scoped Real Topology Interval
@@ -95,6 +95,7 @@ theorem LargeOrder.hasDerivAt_circleIntegral {F F' : ℂ → ℂ → ℂ} {s : S
     exact (hd z hzs θ).const_smul (circleMap 0 r θ * I)
 
 /-- The circle integral `∮_{|t|=r} g(t) (t + λ sinh t)^{-m} dt`. -/
+@[expose]
 def LargeOrder.lagrangeIntegral (r : ℝ) (g : ℂ → ℂ) (m : ℕ) (lam : ℂ) : ℂ :=
   ∮ t in C(0, r), g t * ((t + lam * sinh t) ^ m)⁻¹
 
@@ -116,6 +117,7 @@ theorem LargeOrder.dslope_zero : dslope sinh 0 0 = 1 := by
 
 /-- The good-set condition: on the closed disc `|λ - λ₀| ≤ ε` and `|t| ≤ r` the factor
 `1 + λ σ(t)` of `t + λ sinh t = t (1 + λ σ(t))` does not vanish. -/
+@[expose]
 def LargeOrderFactorNonvanishing (r ε : ℝ) (lam₀ : ℂ) : Prop :=
   ∀ lam ∈ closedBall lam₀ ε, ∀ t ∈ closedBall (0 : ℂ) r, 1 + lam * dslope sinh 0 t ≠ 0
 
@@ -286,10 +288,12 @@ theorem LargeOrder.lagrangeIntegral_one {r ε : ℝ} {lam₀ : ℂ} (hr : 0 < r)
 /-! ### Complex binomial remainders -/
 
 /-- Binomial coefficient `a(a-1)⋯(a-j+1)/j!` for complex `a`. -/
+@[expose]
 def LargeOrder.binomialCoeff (a : ℂ) (j : ℕ) : ℂ := (∏ r ∈ Finset.range j, (a - r)) /
     (j.factorial : ℂ)
 
 /-- Complex binomial remainder `(1+u)^a - ∑_{j<N} (a choose j) u^j` for real `u`. -/
+@[expose]
 def LargeOrder.binomialRemainder (a : ℂ) (N : ℕ) (u : ℝ) : ℂ :=
   (1 + (u : ℂ)) ^ a - ∑ j ∈ Finset.range N, LargeOrder.binomialCoeff a j * (u : ℂ) ^ j
 

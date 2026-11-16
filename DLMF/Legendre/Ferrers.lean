@@ -23,7 +23,7 @@ value `ferrersP_zero` at `μ = 0` and DLMF 15.2.3_5 on the cut plane
 * `ferrersP_nat`: `𝖯^m_ν(x) = (-1)ᵐ (1-x²)^{m/2} P_ν⁽ᵐ⁾(x)` (DLMF 14.6.1).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set DLMF.Hypergeometric
 open scoped Topology Real

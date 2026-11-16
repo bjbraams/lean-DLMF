@@ -35,7 +35,7 @@ the moments of `DLMF.CoalescingSaddles.DifferentialEquations.HyperbolicUmbilic`.
 * `hyperbolicUmbilicIntegral_pde_z`: `i ∂Ψ^{(H)}/∂z = ∂²Ψ^{(H)}/∂x∂y` (DLMF 36.10.18).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Filter Function
 
@@ -56,6 +56,7 @@ because the columns (rows) of `ε` sum to zero (`ellipticUmbilicWeightedIntegral
 `ellipticUmbilicWeightedIntegral_derivB`). -/
 
 /-- A weight `W(a, b)` that is continuous and polynomially bounded. -/
+@[expose]
 def IsPolyBounded (W : ℂ → ℂ → ℂ) : Prop :=
   Continuous (fun p : ℂ × ℂ => W p.1 p.2) ∧
     ∃ C : ℝ, 0 ≤ C ∧ ∃ N : ℕ, ∀ a b, ‖W a b‖ ≤ C * (1 + ‖a‖ + ‖b‖) ^ N
@@ -221,6 +222,7 @@ private lemma pow_mul_exp_ellipticUmbilic_decay_le {C : ℝ} (hC : 0 ≤ C) (N :
 
 /-- The weighted integrand `e_j e_k W(a, b) exp(iΦ^{(E)})` on the product of rays `ρ_j × ρ_k`,
 `a = r e_j`, `b = q e_k`. -/
+@[expose]
 def ellipticUmbilicWeightedIntegrand (W : ℂ → ℂ → ℂ) (x y z : ℝ) (j k : Fin 3) (p : ℝ × ℝ) : ℂ :=
   ellipticUmbilicRayDir j * ellipticUmbilicRayDir k *
     W ((p.1 : ℂ) * ellipticUmbilicRayDir j) ((p.2 : ℂ) * ellipticUmbilicRayDir k) *
@@ -228,11 +230,13 @@ def ellipticUmbilicWeightedIntegrand (W : ℂ → ℂ → ℂ) (x y z : ℝ) (j 
       ((p.2 : ℂ) * ellipticUmbilicRayDir k) x y z)
 
 /-- The weighted quadrant integral `∫_{ρ_j × ρ_k} W exp(iΦ^{(E)}) da db`. -/
+@[expose]
 def ellipticUmbilicWeightedQuadrant (W : ℂ → ℂ → ℂ) (x y z : ℝ) (j k : Fin 3) : ℂ :=
   ∫ p : ℝ × ℝ in Ioi 0 ×ˢ Ioi 0, ellipticUmbilicWeightedIntegrand W x y z j k p
 
 /-- The weighted elliptic umbilic integral `(i/2) ∑ ε_{jk} ∫_{ρ_j × ρ_k} W exp(iΦ^{(E)}) da db`,
 the moment of `Ψ^{(E)}` with weight `W(a, b)`. -/
+@[expose]
 def ellipticUmbilicWeightedIntegral (W : ℂ → ℂ → ℂ) (x y z : ℝ) : ℂ :=
   I / 2 * ∑ j : Fin 3, ∑ k : Fin 3, (ellipticUmbilicCycle j k : ℂ) *
       ellipticUmbilicWeightedQuadrant W x y z j k
@@ -352,6 +356,7 @@ private lemma ellipticUmbilicWeightedIntegral_const_mul (c : ℂ) (W : ℂ → �
   congr 1; ext j; congr 1; ext k; ring
 
 /-- The `w`-derivative of the elliptic umbilic potential along `x = x₀ + w dx`, etc. -/
+@[expose]
 def ellipticUmbilicPotentialSlope (dx dy dz : ℝ) (a b : ℂ) : ℂ :=
   dz * a * b + (dx - I * dy) / 2 * a + (dx + I * dy) / 2 * b
 
@@ -586,10 +591,12 @@ private lemma isPolyBounded_congr {W W' : ℂ → ℂ → ℂ} (h : IsPolyBounde
   exact this ▸ h
 
 /-- `∂Φ^{(E)}/∂a = 3a²/2 + zb + (x - iy)/2`. -/
+@[expose]
 def ellipticUmbilicPotentialDerivA (x y z : ℝ) (a b : ℂ) : ℂ := 3 * a ^ 2 / 2 + z * b +
     (x - I * y) / 2
 
 /-- `∂Φ^{(E)}/∂b = 3b²/2 + za + (x + iy)/2`. -/
+@[expose]
 def ellipticUmbilicPotentialDerivB (x y z : ℝ) (a b : ℂ) : ℂ := 3 * b ^ 2 / 2 + z * a +
     (x + I * y) / 2
 

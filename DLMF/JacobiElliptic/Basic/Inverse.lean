@@ -37,7 +37,7 @@ The inverse Jacobian elliptic functions for real variables and real parameter `m
 the integral definitions take Lean's totalized values.
 -/
 
-@[expose] public section
+public section
 
 open Real DLMF.Elliptic
 open scoped Topology
@@ -50,53 +50,64 @@ namespace DLMF.JacobiElliptic
 
 /-- `arccn(x, k) = F(arccos x | k²)`: the solution `η ∈ [0, 2K]` of `cn(η, k) = x`,
 `-1 ≤ x ≤ 1` (DLMF 22.15.2, 22.15.4, 22.15.6). -/
-@[dlmf 22.15.E4]
+@[expose,
+  dlmf 22.15.E4]
 def Real.jacobiArccn (x m : ℝ) : ℝ := Real.incompleteEllipticFOfParameter (Real.arccos x) m
 
 /-- `arcdn(x, k) = F(arcsin √((1 - x²)/k²) | k²)`: the solution `ζ ∈ [0, K]` of `dn(ζ, k) = x`,
 `k' ≤ x ≤ 1` (DLMF 22.15.3, 22.15.4, 22.15.7); meaningful for `0 < m < 1`. -/
-@[dlmf 22.15.E4]
+@[expose,
+  dlmf 22.15.E4]
 def Real.jacobiArcdn (x m : ℝ) : ℝ :=
     Real.incompleteEllipticFOfParameter (Real.arcsin (√((1 - x ^ 2) / m))) m
 
 /-- `arccd(x, k) = ∫ₓ¹ dt/√((1 - t²)(1 - k²t²))`, `-1 ≤ x ≤ 1` (DLMF 22.15.15). -/
-@[dlmf 22.15.E15]
+@[expose,
+  dlmf 22.15.E15]
 def Real.jacobiArccd (x m : ℝ) : ℝ := ∫ t in x..1, 1 / √((1 - t ^ 2) * (1 - m * t ^ 2))
 
 /-- `arcsd(x, k) = ∫₀ˣ dt/√((1 - k'²t²)(1 + k²t²))`, `-1/k' ≤ x ≤ 1/k'` (DLMF 22.15.16). -/
-@[dlmf 22.15.E16]
+@[expose,
+  dlmf 22.15.E16]
 def Real.jacobiArcsd (x m : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, 1 / √((1 - (1 - m) * t ^ 2) * (1 + m * t ^ 2))
 
 /-- `arcnd(x, k) = ∫₁ˣ dt/√((t² - 1)(1 - k'²t²))`, `1 ≤ x ≤ 1/k'` (DLMF 22.15.17). -/
-@[dlmf 22.15.E17]
+@[expose,
+  dlmf 22.15.E17]
 def Real.jacobiArcnd (x m : ℝ) : ℝ :=
   ∫ t in (1 : ℝ)..x, 1 / √((t ^ 2 - 1) * (1 - (1 - m) * t ^ 2))
 
 /-- `arcdc(x, k) = ∫₁ˣ dt/√((t² - 1)(t² - k²))`, `1 ≤ x < ∞` (DLMF 22.15.18). -/
-@[dlmf 22.15.E18]
+@[expose,
+  dlmf 22.15.E18]
 def Real.jacobiArcdc (x m : ℝ) : ℝ := ∫ t in (1 : ℝ)..x, 1 / √((t ^ 2 - 1) * (t ^ 2 - m))
 
 /-- `arcnc(x, k) = ∫₁ˣ dt/√((t² - 1)(k² + k'²t²))`, `1 ≤ x < ∞` (DLMF 22.15.19). -/
-@[dlmf 22.15.E19]
+@[expose,
+  dlmf 22.15.E19]
 def Real.jacobiArcnc (x m : ℝ) : ℝ :=
   ∫ t in (1 : ℝ)..x, 1 / √((t ^ 2 - 1) * (m + (1 - m) * t ^ 2))
 
 /-- `arcsc(x, k) = ∫₀ˣ dt/√((1 + t²)(1 + k'²t²))`, `x ∈ ℝ` (DLMF 22.15.20). -/
-@[dlmf 22.15.E20]
+@[expose,
+  dlmf 22.15.E20]
 def Real.jacobiArcsc (x m : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, 1 / √((1 + t ^ 2) * (1 + (1 - m) * t ^ 2))
 
 /-- `arcns(x, k) = ∫ₓ^∞ dt/√((t² - 1)(t² - k²))`, `1 ≤ x < ∞` (DLMF 22.15.21). -/
-@[dlmf 22.15.E21]
+@[expose,
+  dlmf 22.15.E21]
 def Real.jacobiArcns (x m : ℝ) : ℝ := ∫ t in Set.Ioi x, 1 / √((t ^ 2 - 1) * (t ^ 2 - m))
 
 /-- `arcds(x, k) = ∫ₓ^∞ dt/√((t² + k²)(t² - k'²))`, `k' ≤ x < ∞` (DLMF 22.15.22). -/
-@[dlmf 22.15.E22]
+@[expose,
+  dlmf 22.15.E22]
 def Real.jacobiArcds (x m : ℝ) : ℝ := ∫ t in Set.Ioi x, 1 / √((t ^ 2 + m) * (t ^ 2 - (1 - m)))
 
 /-- `arccs(x, k) = ∫ₓ^∞ dt/√((1 + t²)(t² + k'²))`, `x ∈ ℝ` (DLMF 22.15.23). -/
-@[dlmf 22.15.E23]
+@[expose,
+  dlmf 22.15.E23]
 def Real.jacobiArccs (x m : ℝ) : ℝ := ∫ t in Set.Ioi x, 1 / √((1 + t ^ 2) * (t ^ 2 + (1 - m)))
 
 /-! ### §22.15(i): the principal inverses of `sn, cn, dn` -/

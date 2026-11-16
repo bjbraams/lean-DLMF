@@ -65,7 +65,7 @@ determined by its data at `0`, and the shift by `π` acts on the data by the mon
 whose characteristic polynomial is `ρ² - Δ(λ) ρ + 1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics MeasureTheory intervalIntegral
 open scoped Topology Classical

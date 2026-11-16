@@ -47,7 +47,7 @@ quartic uses TauCeti's `TauCeti.discr_resolventCubic` (the quartic and TauCeti's
 cubic have the same discriminant).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Polynomial Complex
 open scoped Real

@@ -63,7 +63,7 @@ we write `deriv (fun t => f (t, y)) x` for `∂f/∂x` at `(x, y)`, and on `Fin 
 `partialDeriv` (`DLMF.AlgebraicAnalytic.Calculus.Basic`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology
@@ -822,7 +822,7 @@ theorem hasDerivAt_integral_variable_limits {f : ℝ × ℝ → ℝ} {α β : �
     simp only [hF, hpyid y (uIcc_subset_Icc (hαI t htI) (hβI t htI) hy)]
   refine (hdiff.congr_of_eventuallyEq (hev.mono fun t ht => ht.symm)).congr_deriv ?_
   have hgI : Continuous (g x) := hgc.comp (continuous_const.prodMk continuous_id)
-  have hsub := intervalIntegral.integral_interval_sub_left 
+  have hsub := intervalIntegral.integral_interval_sub_left
     (hgI.intervalIntegrable (μ := volume) (c - 1) (β x))
     (hgI.intervalIntegrable (μ := volume) (c - 1) (α x))
   have hgeq : (∫ y in α x..β x, g x y) = ∫ y in α x..β x, deriv (fun t => f (t, y)) x := by

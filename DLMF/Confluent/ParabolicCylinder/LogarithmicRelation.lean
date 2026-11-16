@@ -17,7 +17,7 @@ pp. 257–262, synopsis O-7.17. The Tricomi logarithm is `2w-log(2)` when
 turning around the origin. The parabolic-cylinder function itself is entire.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real

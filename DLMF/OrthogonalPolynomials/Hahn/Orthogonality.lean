@@ -31,7 +31,7 @@ the finite families and on `ℕ` for the infinite ones.
 * `pochhammer_mul_meixner_eq_sum`: an explicit sum for the Meixner polynomials (Beals–Wong (6.5.2)).
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -57,6 +57,7 @@ the three-term recurrences in the degree. -/
 namespace DiscreteOrtho
 
 /-- The second-order difference operator `B Δ⁺ + D Δ⁻` at a point. -/
+@[expose]
 def op (B D f : ℂ → ℂ) (x : ℂ) : ℂ :=
   B x * (f (x + 1) - f x) + D x * (f (x - 1) - f x)
 
@@ -259,6 +260,7 @@ theorem charlier_mul_x {a : ℂ} (ha : a ≠ 0) (n : ℕ) (x : ℂ) :
     linear_combination h
 
 /-- A two-numerator terminating sum `₂F_q(-n, -x; b; z)` as a polynomial in `x`. -/
+@[expose]
 def hgPoly (n : ℕ) (b : List ℂ) (z : ℂ) : ℂ[X] :=
   ∑ k ∈ Finset.range (n + 1), C (pochhammer (-(n : ℂ)) k / (b.map (fun t => pochhammer t k)).prod *
     z ^ k / k.factorial) * (ascPochhammer ℂ k).comp (-X)
@@ -824,6 +826,7 @@ theorem hahn_weight_sum (α β : ℂ) (N : ℕ) :
 namespace HahnRec
 
 /-- The dual basis `(-m)_k (m + s)_k` in the degree variable. -/
+@[expose]
 def phi (s m : ℂ) (k : ℕ) : ℂ := pochhammer (-m) k * pochhammer (m + s) k
 
 /-- The recurrence operator on the dual basis, with denominators cleared. -/
@@ -865,6 +868,7 @@ theorem op_phi_succ (α β N n : ℂ) (j : ℕ) :
     (-(2 * n + s - 1) * (n + α + 1) * (N - n) * (-n - 1) * U * (n + s + 1 + j)) * hV
 
 /-- The coefficient `1 / ((α+1)_k (-N)_k k!)`. -/
+@[expose]
 def dcoef (α : ℂ) (N : ℕ) (k : ℕ) : ℂ :=
     (pochhammer (α + 1) k * pochhammer (-(N : ℂ)) k * k.factorial)⁻¹
 

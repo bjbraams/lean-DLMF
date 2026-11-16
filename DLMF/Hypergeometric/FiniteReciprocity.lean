@@ -15,7 +15,7 @@ All truncated sums use the existing canonical finite-sum definition. Their
 regularity hypotheses concern only the retained terms.
 -/
 
-@[expose] public section
+public section
 
 open scoped Classical
 

@@ -51,9 +51,16 @@ over squared-cosh integral specializes the cosh-power Beta integral in
 hyperbolic-sine kernels use the digamma series, special values and real digamma integral of the
 Gamma area; the Laplace sine integral is the imaginary part of Mathlib's complex exponential
 integral.
+
+
+## Upstream results
+
+The proof of `DLMF.Elementary.tendsto_real_tanh_atTop` uses `Real.tendsto_tanh_atTop` from
+`TauCeti.Analysis.SpecialFunctions.Hyperbolic`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 
@@ -382,18 +389,8 @@ private lemma norm_real_tanh_sub_le {a b t : ℝ} (ht : 0 ≤ t) :
   simpa only [Real.norm_eq_abs, ← sub_mul, abs_mul, abs_of_nonneg ht] using h
 /-- Hyperbolic tangent tends to one at positive infinity. -/
 private lemma tendsto_real_tanh_atTop : Tendsto Real.tanh atTop (𝓝 1) := by
-  have he : Tendsto (fun x : ℝ => Real.exp (-2*x)) atTop (𝓝 0) :=
-    Real.tendsto_exp_atBot.comp
-      ((tendsto_const_mul_atBot_of_neg (by norm_num : (-2 : ℝ) < 0)).mpr tendsto_id)
-  have h := ((tendsto_const_nhds (x := (1 : ℝ))).sub he).div
-    ((tendsto_const_nhds (x := (1 : ℝ))).add he) (by norm_num : (1:ℝ)+0 ≠ 0)
-  convert h using 1
-  · ext x
-    dsimp only [Pi.div_apply]
-    rw [Real.tanh_eq, show -2*x = -x + -x by ring, Real.exp_add, Real.exp_neg]
-    have he0 := Real.exp_ne_zero x
-    field_simp
-  · norm_num
+  apply_rules [Real.tendsto_tanh_atTop]
+
 
 /-- Integrability on the specified set: `IntegrableOn (fun x : ℝ => (Real.tanh (a*x)-Real.tanh
 (b*x))/x) (Ioi 0) ∧ (∫ x : ℝ in Ioi 0, (Real.tanh (a*x)-Real.tanh (b*x))/x)=Real.log (a/b)`. -/

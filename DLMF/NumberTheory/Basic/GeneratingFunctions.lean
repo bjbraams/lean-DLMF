@@ -45,7 +45,7 @@ The series and products are totalized (`tsum`, `tprod`); the theorem modules
 Mathlib's `ModularForm.eta`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open UpperHalfPlane hiding I
@@ -57,7 +57,8 @@ namespace DLMF.NumberTheory
 
 /-- DLMF 27.7.1: the Lambert series `∑_{n≥1} f(n) xⁿ/(1 - xⁿ)` (a totalized `tsum`; the
 statements below assert convergence). -/
-@[dlmf 27.7.E1]
+@[expose,
+  dlmf 27.7.E1]
 def lambertSeries (f : ℕ → ℂ) (x : ℂ) : ℂ :=
   ∑' n : ℕ, f (n + 1) * x ^ (n + 1) / (1 - x ^ (n + 1))
 
@@ -65,13 +66,15 @@ def lambertSeries (f : ℕ → ℂ) (x : ℂ) : ℂ :=
 
 /-- DLMF 27.13.3: `r_k(n)`, the number of solutions of `n = x₁² + ⋯ + x_k²` in integers
 (positive, negative or zero, order taken into account). -/
-@[dlmf 27.13.E3]
+@[expose,
+  dlmf 27.13.E3]
 def sumSquaresCount (k n : ℕ) : ℕ :=
   ((Fintype.piFinset fun _ : Fin k ↦ Finset.Icc (-(n : ℤ)) n).filter
     fun x ↦ ∑ i, x i ^ 2 = (n : ℤ)).card
 
 /-- DLMF 27.13.4: `ϑ(x) = 1 + 2 ∑_{m≥1} x^{m²}`, `|x| < 1` (a totalized `tsum`). -/
-@[dlmf 27.13.E4]
+@[expose,
+  dlmf 27.13.E4]
 def jacobiThetaSeries (x : ℂ) : ℂ := 1 + 2 * ∑' m : ℕ, x ^ ((m + 1) ^ 2)
 
 /-- §27.13(iv) after 27.13.4: `ϑ(e^{πiτ})` is Mathlib's `jacobiTheta τ` (`= θ₃(0|τ)`),
@@ -90,7 +93,8 @@ theorem jacobiTheta_eq_jacobiThetaSeries {τ : ℂ} (hτ : 0 < τ.im) :
 
 /-- DLMF 27.14.2: Euler's reciprocal function `f(x) = ∏_{m≥1} (1 - xᵐ)`, `|x| < 1`
 (a totalized `tprod`). -/
-@[dlmf 27.14.E2]
+@[expose,
+  dlmf 27.14.E2]
 def eulerReciprocal (x : ℂ) : ℂ := ∏' m : ℕ, (1 - x ^ (m + 1))
 
 /-- DLMF 27.14.2: `f(x) = (x; x)_∞`. -/
@@ -108,7 +112,8 @@ theorem hasProd_eulerReciprocal {x : ℂ} (hx : ‖x‖ < 1) :
   exact ⟨by rw [eulerReciprocal, h.tprod_eq]; exact h, h.tprod_eq⟩
 
 /-- DLMF 27.14.16: the discriminant `Δ(τ) = (2π)¹² η(τ)²⁴`, `ℑτ > 0`. -/
-@[dlmf 27.14.E16]
+@[expose,
+  dlmf 27.14.E16]
 def modularDiscriminant (τ : ℂ) : ℂ := (2 * π) ^ 12 * η τ ^ 24
 
 /-- DLMF 27.14.16: `Δ_DLMF = (2π)¹² Δ_Mathlib`. -/
@@ -131,7 +136,8 @@ theorem modularDiscriminant_transform (A : SL(2, ℤ)) (τ : ℍ) :
   ring
 
 /-- DLMF 27.14.18: Ramanujan's `τ(n)`, the `n`th coefficient of `x ∏_{m≥1} (1 - xᵐ)²⁴`. -/
-@[dlmf 27.14.E18]
+@[expose,
+  dlmf 27.14.E18]
 def ramanujanTau (n : ℕ) : ℤ :=
   PowerSeries.coeff n (PowerSeries.X * PowerSeries.pentagonalSeries ℤ ^ 24)
 

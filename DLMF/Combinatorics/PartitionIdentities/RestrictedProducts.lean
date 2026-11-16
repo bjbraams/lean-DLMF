@@ -45,7 +45,7 @@ is stronger than DLMF.
 * NIST DLMF §26.10.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

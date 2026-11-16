@@ -47,7 +47,7 @@ The terminant `airyTerminator` takes an explicit logarithmic argument to retain 
 branch.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -56,13 +56,16 @@ open scoped Real Topology Interval
 namespace DLMF.Airy
 
 /-- Airy expansion coefficient u_k, including u_0=1. -/
+@[expose]
 def airyU (k : ℕ) : ℝ :=
   (ascPochhammer ℝ k).eval (1 / 6) * (ascPochhammer ℝ k).eval (5 / 6) /
     (2 ^ k * k.factorial)
 /-- Airy derivative expansion coefficient v_k, including v_0=1. -/
+@[expose]
 def airyV (k : ℕ) : ℝ := (6 * (k : ℝ) + 1) / (1 - 6 * (k : ℝ)) * airyU k
 /-- The Gamma-ratio error multiplier χ. -/
-@[dlmf 9.7.E3]
+@[expose,
+  dlmf 9.7.E3]
 def airyChi (x : ℝ) : ℝ := Real.sqrt π * Real.Gamma (x / 2 + 1) / Real.Gamma (x / 2 + 1 / 2)
 /-- Which of the four Airy functions is expanded. -/
 inductive AiryKind where
@@ -76,9 +79,11 @@ inductive AiryKind where
   | biDeriv
   deriving DecidableEq
 /-- The function selected by an Airy expansion index. -/
+@[expose]
 def airyFunction : AiryKind → ℂ → ℂ
   | .ai => airyAi | .aiDeriv => airyAiDeriv | .bi => airyBi | .biDeriv => airyBiDeriv
 /-- The exponential prefactor in DLMF 9.7.5–9.7.8. -/
+@[expose]
 def airyPrefactor (kind : AiryKind) (z : ℂ) : ℂ :=
   match kind with
   | .ai => exp (-airyZetaComplex z) / (2 * Real.sqrt π * z ^ (1 / 4 : ℂ))
@@ -86,6 +91,7 @@ def airyPrefactor (kind : AiryKind) (z : ℂ) : ℂ :=
   | .bi => exp (airyZetaComplex z) / (Real.sqrt π * z ^ (1 / 4 : ℂ))
   | .biDeriv => z ^ (1 / 4 : ℂ) * exp (airyZetaComplex z) / Real.sqrt π
 /-- Signed coefficients in the exponential Airy expansions. -/
+@[expose]
 def airyExpansionCoeff (kind : AiryKind) (k : ℕ) : ℂ :=
   match kind with
   | .ai => (-1 : ℂ) ^ k * airyU k
@@ -93,22 +99,27 @@ def airyExpansionCoeff (kind : AiryKind) (k : ℕ) : ℂ :=
   | .bi => airyU k
   | .biDeriv => airyV k
 /-- A finite, normalized exponential Airy expansion. -/
+@[expose]
 def airyExponentialSum (kind : AiryKind) (N : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range N, airyExpansionCoeff kind k / airyZetaComplex z ^ k
 /-- The exact normalized remainder, not an arbitrarily chosen error function. -/
+@[expose]
 def airyRemainder (kind : AiryKind) (N : ℕ) (z : ℂ) : ℂ :=
   airyFunction kind z / airyPrefactor kind z - airyExponentialSum kind N z
 /-- Even or odd subseries in an oscillatory expansion. -/
+@[expose]
 def airyOscSum (derivative : Bool) (parity N : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range N, (-1 : ℂ) ^ k *
     (if derivative then airyV (2 * k + parity) else airyU (2 * k + parity)) /
       airyZetaComplex z ^ (2 * k + parity)
 /-- The algebraic prefactor of a negative-axis expansion. -/
+@[expose]
 def airyOscPrefactor (kind : AiryKind) (z : ℂ) : ℂ :=
   match kind with
   | .ai | .bi => 1 / (Real.sqrt π * z ^ (1 / 4 : ℂ))
   | .aiDeriv | .biDeriv => z ^ (1 / 4 : ℂ) / Real.sqrt π
 /-- The two separately truncated oscillatory series, with the stated sine/cosine signs. -/
+@[expose]
 def airyOscApprox (kind : AiryKind) (N M : ℕ) (z : ℂ) : ℂ :=
   let θ := airyZetaComplex z - π / 4
   airyOscPrefactor kind z * match kind with
@@ -117,10 +128,12 @@ def airyOscApprox (kind : AiryKind) (N M : ℕ) (z : ℂ) : ℂ :=
     | .bi => -sin θ * airyOscSum false 0 N z + cos θ * airyOscSum false 1 M z
     | .biDeriv => cos θ * airyOscSum true 0 N z + sin θ * airyOscSum true 1 M z
 /-- A positive error envelope; it does not divide by an oscillatory leading term. -/
+@[expose]
 def airyOscError (kind : AiryKind) (N M : ℕ) (z : ℂ) : ℝ :=
   ‖airyOscPrefactor kind z‖ * Real.exp |(airyZetaComplex z).im| *
     (‖airyZetaComplex z‖ ^ (-(2 * N : ℤ)) + ‖airyZetaComplex z‖ ^ (-(2 * M + 1 : ℤ)))
 /-- Rotated Bi approximations on their two Stokes rays. -/
+@[expose]
 def airyRotatedBiApprox (derivative : Bool) (ε : ℝ) (N M : ℕ) (z : ℂ) : ℂ :=
   let θ := airyZetaComplex z - π / 4 - ε * I * Real.log 2 / 2
   if derivative then
@@ -131,10 +144,11 @@ def airyRotatedBiApprox (derivative : Bool) (ε : ℝ) (N M : ℕ) (z : ℂ) : �
       (cos θ * airyOscSum false 0 N z + sin θ * airyOscSum false 1 M z)
 /-- The piecewise complex error multiplier in 9.7.17; the phase of ζ is inherited from z.
 On the ray `|arg z| = 2π/3` we have `sin(ph ζ) = 0`, and DLMF's `min(|csc(ph ζ)|, χ + 1)` is
-`χ + 1`; the case is written out because Lean's `0⁻¹ = 0` would give `0` (corrected 2026-10-21).
+`χ + 1`; the case is written out because Lean's `0⁻¹ = 0` would give `0`.
 The last case is used only for `2π/3 < |arg z| < π`: the 9.7.17 statements assume
 `z ∈ slitPlane`, which excludes `|arg z| = π`, where `cos(ph ζ) = 0` and DLMF gives no bound. -/
-@[dlmf 9.7.E17]
+@[expose,
+  dlmf 9.7.E17]
 def airyErrorMultiplier (n : ℕ) (σ : ℝ) (z : ℂ) : ℝ :=
   if |arg z| ≤ π / 3 then 1 else
   if |arg z| ≤ 2 * π / 3 then
@@ -142,12 +156,15 @@ def airyErrorMultiplier (n : ℕ) (σ : ℝ) (z : ℂ) : ℝ :=
       else min |(Real.sin (3 * arg z / 2))⁻¹| (airyChi (n + σ) + 1)) else
     Real.sqrt (2 * π * (n + σ)) / |Real.cos (3 * arg z / 2)| ^ ((n : ℝ) + σ) + airyChi (n + σ) + 1
 /-- The terminant, with an explicit logarithmic argument to retain the Gamma branch. -/
-@[dlmf 9.7.E22]
+@[expose,
+  dlmf 9.7.E22]
 def airyTerminator (p w : ℂ) : ℂ := exp (exp w) / (2 * π) * Gamma p *
     upperIncompleteGammaOnLog (1 - p) w
 /-- The near-optimal exponential truncation index. -/
+@[expose]
 def airyOptimalIndex (z : ℂ) : ℕ := ⌊2 * ‖airyZetaComplex z‖⌋₊
 /-- Exact second-level remainder after re-expanding the normalized Ai remainder. -/
+@[expose]
 def airyHyperRemainder (derivative : Bool) (m n : ℕ) (z : ℂ) : ℂ :=
   airyRemainder (if derivative then .aiDeriv else .ai) n z -
     (-1 : ℂ) ^ (if derivative then n - 1 else n) *
@@ -252,9 +269,11 @@ oscillatory and Stokes-ray expansions then follow from the connection formulas.
 -/
 
 /-- The kernel `t^{a-1} (1+t)^β` of the rotated Laplace integrals for the Airy functions. -/
+@[expose]
 def RotatedExpansions.kernel (a β : ℝ) (t : ℂ) : ℂ := t ^ ((a : ℂ) - 1) * (1 + t) ^ (β : ℂ)
 
 /-- The Laplace transform of the kernel along the ray `arg t = θ`, in the rotated variable. -/
+@[expose]
 def RotatedExpansions.laplace (a β θ : ℝ) (W : ℂ) : ℂ :=
   ∫ r in Ioi (0 : ℝ), Complex.exp (-(W * r)) • RotatedExpansions.kernel a β (r * exp (θ * I))
 
@@ -618,6 +637,7 @@ theorem RotatedExpansions.airyAiDeriv_anchor {z : ℂ} (hz : z ≠ 0) (harg : |a
 /-! ### Expansions on closed rotated sectors -/
 
 /-- `z → ∞` with `|(3/2) arg z + θ| ≤ γ`. -/
+@[expose]
 def RotatedExpansions.filter (θ γ : ℝ) : Filter ℂ :=
   comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z : ℂ | z ≠ 0 ∧ |3 / 2 * arg z + θ| ≤ γ}
 

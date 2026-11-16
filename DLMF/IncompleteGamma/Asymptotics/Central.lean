@@ -23,7 +23,7 @@ Stirling's formula with Binet's remainder, the saddle substitution and Gaussian 
 See `DLMF.IncompleteGamma.Asymptotics` for the overview.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -37,8 +37,8 @@ open DLMF.Statistical
 
 /-! ### The central expansion 8.11.10 (helpers in `IncompleteGammaCentral`)
 
-The statements 8.11.10–8.11.11 were moved verbatim to the end of the file, after the saddle
-substitution `saddle_substitution` that their proofs use. -/
+The central expansions 8.11.10–8.11.11 follow from the Gaussian saddle substitution
+`saddle_substitution` and estimates for its inverse and remainder. -/
 
 /-- `d/dt (-t²) = -2t`. -/
 theorem IncompleteGammaCentral.hasDerivAt_neg_sq (x : ℝ) : HasDerivAt (fun t : ℝ => -t^2)
@@ -842,6 +842,7 @@ theorem IncompleteGammaCentral.central_estimate {B : ℝ} (hB : 0 < B) : ∃ C s
         rw [abs_mul]; gcongr
     _ = _ := by ring
 /-- Uniform large positive parameter with bounded real central variable. -/
+@[expose]
 def gammaCentralFilter (B : ℝ) : Filter (ℝ × ℝ) :=
   comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 0 < p.1 ∧ |p.2| ≤ B}
 

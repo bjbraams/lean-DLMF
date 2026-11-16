@@ -53,7 +53,7 @@ an integer (it is `-1` for `n ∈ {0, 1}`), so it is taken in `ℤ` with `zpow`.
 * NIST DLMF §24.11; Leeming (1977), Dilcher (1987a).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Asymptotics Topology Polynomial
 open scoped Nat Real
@@ -194,12 +194,15 @@ section UniformBounds
 open Finset
 
 /-- `cᵢ = (2π)ⁱ Bᵢ/i!`. -/
+@[expose]
 noncomputable def scaledBernoulliCoeff (i : ℕ) : ℝ := (2 * π) ^ i * (_root_.bernoulli i : ℝ) / i !
 
 /-- The limiting values of `cᵢ`: `2 (-1)^{i/2+1}` for even `i`, `0` for odd `i`. -/
+@[expose]
 def scaledBernoulliLimit (i : ℕ) : ℝ := if i % 2 = 0 then 2 * (-1) ^ (i / 2 + 1) else 0
 
 /-- The Taylor coefficients of `cos` (`p = 0`) and `sin` (`p = 1`). -/
+@[expose]
 def cosSinTaylorCoeff (p j : ℕ) : ℝ := if j % 2 = p then (-1) ^ (j / 2) else 0
 
 /-- `|c₂ₖ - d₂ₖ| = 2 (ζ(2k) - 1) ≤ 32 · 4⁻ᵏ` for `k ≥ 1`. -/
@@ -435,6 +438,7 @@ private lemma norm_bernoulliPolyB_sub_cosSin_le {p : ℕ} (hp : p < 2) (m n : �
       _ = _ := by rw [one_mul]
 
 /-- The error bound of `norm_bernoulliPolyB_sub_cosSin_le` for `‖x‖ ≤ r`. -/
+@[expose]
 noncomputable def bernoulliCosSinError (p m : ℕ) (r : ℝ) : ℝ :=
   16 / 2 ^ (2 * m + p) * Real.exp (2 * (2 * π * r)) +
     (Real.exp (2 * π * r) - ∑ j ∈ range (2 * m + p + 1), (2 * π * r) ^ j / j !)

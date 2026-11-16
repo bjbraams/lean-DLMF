@@ -16,7 +16,7 @@ Increasing arrays enumerate the zeros of `P_n(1 - 2x)`, so the direction
 of parameter monotonicity differs from that for the unshifted polynomial.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.OrthogonalPolynomials
 

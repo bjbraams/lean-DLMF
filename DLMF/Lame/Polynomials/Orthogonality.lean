@@ -39,7 +39,7 @@ of distinct members differ (29.15.3). For 29.14.11 a symmetry argument handles p
 different parity.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic DLMF.JacobiElliptic Set
 open scoped Real

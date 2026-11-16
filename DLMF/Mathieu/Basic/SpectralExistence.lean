@@ -35,13 +35,14 @@ public import Mathlib.Tactic.ReduceModChar
 For real `q`, each spectrum `mathieuSpecA n q`, `mathieuSpecB n q` of Table 28.2.1 (the zeros in
 `a` of a boundary function `w_I(π/2)`, `w_I'(π/2)`, `w_II(π/2)` or `w_II'(π/2)`) is an increasing
 sequence of reals tending to `+∞` (DLMF §28.2(v)), so the eigenvalues `a_n(q)`, `b_n(q)` defined
-through `nthLeast` are what they should be. The boundary function is the restriction of an
+through `Set.nthLeast` are what they should be. The boundary function is the restriction of an
 entire function of `a`, has no zeros for `a < -(2|q| + 1)`, and changes sign for arbitrarily
 large `a`.
 
 ## Main results
 
-* `nthLeast_spec`, `nthLeast_eq_of`: `nthLeast S n` is the unique element of `S` with exactly
+* `Set.nthLeast_spec`, `Set.nthLeast_eq_of`: `Set.nthLeast S n` is the unique element of `S` with
+  exactly
   `n` smaller elements.
 * `real_family_of_isMathieuSolution`: a family of solutions with real parameters and real
   initial data is real on the real axis.
@@ -51,44 +52,12 @@ large `a`.
   and `⌊(n-1)/2⌋` smaller elements.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real Classical
 
 namespace DLMF.Mathieu
-
-/-- The defining property of `nthLeast`. -/
-theorem nthLeast_spec {S : Set ℝ} {n : ℕ} (h : ∃ x ∈ S, (S ∩ Iio x).encard = n) :
-    nthLeast S n ∈ S ∧ (S ∩ Iio (nthLeast S n)).encard = n := by
-  simp only [nthLeast, dite_eq_left h]; exact h.choose_spec
-
-/-- The element of `S` with exactly `n` smaller elements is unique. -/
-private lemma eq_of_encard_inter_Iio_eq {S : Set ℝ} {n : ℕ} {x y : ℝ} (hx : x ∈ S) (hy : y ∈ S)
-    (hxn : (S ∩ Iio x).encard = n) (hyn : (S ∩ Iio y).encard = n) : x = y := by
-  by_contra hne
-  have key : ∀ {x y : ℝ}, x ∈ S → x < y → (S ∩ Iio x).encard = n →
-      (S ∩ Iio y).encard = n → False := by
-    intro x y hx hxy hxn hyn
-    have hsub : insert x (S ∩ Iio x) ⊆ S ∩ Iio y := by
-      intro t ht
-      rcases ht with rfl | ⟨htS, htx⟩
-      · exact ⟨hx, hxy⟩
-      · exact ⟨htS, lt_trans htx hxy⟩
-    have h1 := Set.encard_le_encard hsub
-    rw [Set.encard_insert_of_notMem (fun h : x ∈ S ∩ Iio x => lt_irrefl x h.2), hxn, hyn] at h1
-    have : ((n : ℕ∞) + 1) ≤ n := h1
-    norm_cast at this
-    omega
-  rcases lt_or_gt_of_ne hne with h | h
-  · exact key hx h hxn hyn
-  · exact key hy h hyn hxn
-
-/-- `nthLeast S n` is the unique element of `S` with exactly `n` smaller elements. -/
-theorem nthLeast_eq_of {S : Set ℝ} {n : ℕ} {x : ℝ} (hx : x ∈ S) (hxn : (S ∩ Iio x).encard = n) :
-    nthLeast S n = x := by
-  have h := nthLeast_spec ⟨x, hx, hxn⟩
-  exact eq_of_encard_inter_Iio_eq h.1 hx h.2 hxn
 
 /-! #### Existence of the eigenvalues
 
@@ -291,13 +260,13 @@ theorem mathieuSpecB_exists (n : ℕ) (q : ℝ) (k : ℕ) :
 theorem mathieuA_spec (n : ℕ) (q : ℝ) :
     mathieuA n q ∈ mathieuSpecA n q ∧
       (mathieuSpecA n q ∩ Iio (mathieuA n q)).encard = (n / 2 : ℕ) :=
-  nthLeast_spec (mathieuSpecA_exists n q (n / 2))
+  Set.nthLeast_spec (mathieuSpecA_exists n q (n / 2))
 
 /-- `b_n(q)`, `n ≥ 1`, lies in its spectrum and has `⌊(n-1)/2⌋` smaller elements of it. -/
 theorem mathieuB_spec {n : ℕ} (hn : n ≠ 0) (q : ℝ) :
     mathieuB n q ∈ mathieuSpecB n q ∧
       (mathieuSpecB n q ∩ Iio (mathieuB n q)).encard = ((n - 1) / 2 : ℕ) := by
   simp only [mathieuB, hn, ite_false]
-  exact nthLeast_spec (mathieuSpecB_exists n q ((n - 1) / 2))
+  exact Set.nthLeast_spec (mathieuSpecB_exists n q ((n - 1) / 2))
 
 end DLMF.Mathieu

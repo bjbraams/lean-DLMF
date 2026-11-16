@@ -28,7 +28,7 @@ logarithmic derivatives, whose Lambert series are DLMF 20.5.11 and 20.5.13.
 * `hasSum_jacobiThetaSeries_pow_four`: `ϑ(x)⁴ = ∑ (δ_{n0} + 8σ₁(n) - 32 σ₁(n/4)[4 ∣ n]) xⁿ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology DLMF.Elliptic DLMF.Theta
 open scoped Real ArithmeticFunction.sigma

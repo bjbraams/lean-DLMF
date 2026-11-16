@@ -1,0 +1,1357 @@
+{
+  "date": "2026-11-15",
+  "scope": "Lifted Bessel analytic identities and Poisson integral; Jacobi, Chebyshev and Charlier formulas; Euler/Fuchsian infinity classification; primitive and Euler-series asymptotics",
+  "parallel_agents": 3,
+  "baseline": {
+    "description": "Saved working tree after ProofRound20261115c.json; earlier uncommitted work preserved",
+    "commit": "2da387eeb95c8bb7ff1712ef8112e3eee0df07a0",
+    "preceding_record": "ProofRound20261115c.json",
+    "preceding_record_sha256": "9f9b9f175d8d2e29cefc09e2ad12117bb4b2a0ea07a82f32ad6e9ec0096dfd73",
+    "direct_admissions": 2279,
+    "source_digest_sha256": "5d8bc334b77da58f06a7160909780c096d9afb3ed7f884088692ecd5133bd122"
+  },
+  "removed_direct_admissions": 30,
+  "remaining_direct_admissions": 2249,
+  "new_admissions": 0,
+  "new_axioms": 0,
+  "changed_assumptions": [],
+  "group_counts": {
+    "Bessel analytic identities and integral": 9,
+    "Orthogonal polynomial identities and series": 9,
+    "Euler and Fuchsian infinity classification": 8,
+    "Asymptotic primitives and series": 4
+  },
+  "changed_lean_files": [
+    "DLMF/Bessel/LogarithmicMonodromy.lean",
+    "DLMF/Bessel/CylinderMagnitude.lean",
+    "DLMF/Bessel/ClassicalIntegralTransforms.lean",
+    "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+    "DLMF/OrthogonalPolynomials/JacobiContours.lean",
+    "DLMF/OrthogonalPolynomials/JacobiMultiplication.lean",
+    "DLMF/OrthogonalPolynomials/ChebyshevUniformSeries.lean",
+    "DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean",
+    "DLMF/OrthogonalPolynomials/Series/ClassicalGenerating.lean",
+    "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+    "DLMFMathlib/Analysis/Asymptotics/ConvergentInversePowerSeries.lean",
+    "DLMFMathlib/Analysis/Asymptotics/PrimitiveExpansion.lean",
+    "DLMFMathlib/Analysis/Asymptotics/ExactRemainders.lean",
+    "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+    "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+    "DLMFMathlib.lean"
+  ],
+  "new_modules": [
+    "DLMFMathlib.Analysis.Asymptotics.ConvergentInversePowerSeries"
+  ],
+  "admission_counts_by_file": {
+    "DLMF/Bessel/LogarithmicMonodromy.lean": {
+      "before": 8,
+      "after": 1
+    },
+    "DLMF/Bessel/CylinderMagnitude.lean": {
+      "before": 11,
+      "after": 10
+    },
+    "DLMF/Bessel/ClassicalIntegralTransforms.lean": {
+      "before": 3,
+      "after": 2
+    },
+    "DLMF/OrthogonalPolynomials/JacobiContinuation.lean": {
+      "before": 3,
+      "after": 0
+    },
+    "DLMF/OrthogonalPolynomials/JacobiContours.lean": {
+      "before": 1,
+      "after": 0
+    },
+    "DLMF/OrthogonalPolynomials/JacobiMultiplication.lean": {
+      "before": 2,
+      "after": 0
+    },
+    "DLMF/OrthogonalPolynomials/ChebyshevUniformSeries.lean": {
+      "before": 2,
+      "after": 1
+    },
+    "DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean": {
+      "before": 2,
+      "after": 0
+    },
+    "DLMF/OrthogonalPolynomials/Series/ClassicalGenerating.lean": {
+      "before": 0,
+      "after": 0
+    },
+    "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean": {
+      "before": 0,
+      "after": 0
+    },
+    "DLMFMathlib/Analysis/Asymptotics/ConvergentInversePowerSeries.lean": {
+      "before": 0,
+      "after": 0
+    },
+    "DLMFMathlib/Analysis/Asymptotics/PrimitiveExpansion.lean": {
+      "before": 1,
+      "after": 0
+    },
+    "DLMFMathlib/Analysis/Asymptotics/ExactRemainders.lean": {
+      "before": 1,
+      "after": 0
+    },
+    "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean": {
+      "before": 2,
+      "after": 0
+    },
+    "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean": {
+      "before": 8,
+      "after": 4
+    },
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean": {
+      "before": 4,
+      "after": 0
+    },
+    "DLMFMathlib.lean": {
+      "before": 0,
+      "after": 0
+    }
+  },
+  "resolved_declarations": [
+    {
+      "name": "DLMF.Bessel.analyticOnNhd_cylinderOnLog",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 131,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.cylinderOnLog_recurrences",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 171,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.modifiedCylinderOnLog_recurrences",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 275,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.cylinderOnLog_ode",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 375,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselYOnLog_add_int_mul_pi",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 479,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselKOnLog_add_int_mul_pi",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 524,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselIOnLog_eq_besselKOnLog_connection",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 567,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.Real.strictMonoOn_re_besselK_order",
+      "module": "DLMF/Bessel/CylinderMagnitude.lean",
+      "line": 94,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselJ_eq_poisson_exponential",
+      "module": "DLMF/Bessel/ClassicalIntegralTransforms.lean",
+      "line": 39,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.exists_hasSum_jacobiExtended_generating",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 111,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.hasSum_jacobiExtended_generating",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 235,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_schlafli_circle",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 412,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_schlafli_contour",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContours.lean",
+      "line": 35,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.mul_jacobiExtended",
+      "module": "DLMF/OrthogonalPolynomials/JacobiMultiplication.lean",
+      "line": 88,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.integral_mul_jacobiExtended_mul_jacobiExtended",
+      "module": "DLMF/OrthogonalPolynomials/JacobiMultiplication.lean",
+      "line": 132,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.tendstoUniformlyOn_chebyshevT_recip_add",
+      "module": "DLMF/OrthogonalPolynomials/ChebyshevUniformSeries.lean",
+      "line": 32,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.charlier_coefficient_eq_sum",
+      "module": "DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean",
+      "line": 30,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.hasSum_charlier_coefficient",
+      "module": "DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean",
+      "line": 73,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.HasAsymptoticExpansion.exists_intervalIntegral_inv_pow",
+      "module": "DLMFMathlib/Analysis/Asymptotics/PrimitiveExpansion.lean",
+      "line": 35,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.exists_analytic_expansion_error_gt_of_decreasing_terms",
+      "module": "DLMFMathlib/Analysis/Asymptotics/ExactRemainders.lean",
+      "line": 81,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.exists_hasSum_eulerCoefficientTransform",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 177,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.HasAsymptoticExpansion.eulerCoefficientTransform",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 278,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.linearODEAtMostRegularAtInfinity_partial_fractions_iff",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 354,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.linearODEOrdinaryAtInfinity_partial_fractions_iff",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 474,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.exists_analytic_reciprocal_partial_fractions",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 548,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.eq_zero_of_entire_linearODEAtMostRegularAtInfinity",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 595,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.tendstoLocallyUniformlyOn_coalescing_euler_coefficients",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 205,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.linearODEIrregularAt_inverse_fourth_power",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 315,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.linearODEIrregularAt_first_order_inverse_square",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 332,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.linearODEOrdinaryAtInfinity_mobius_euler",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 415,
+      "dlmf_tags": [],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "new_proved_helpers": [
+    {
+      "name": "DLMF.Bessel.analyticOnNhd_regularized0F1",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 34,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.analyticOnNhd_besselJOnLog",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 42,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.analyticOnNhd_besselIOnLog",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 55,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselJOnLog_neg_int",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 68,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.Bessel.besselIOnLog_neg_int",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 98,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.JacobiGenerating.iteratedDeriv_schlafli_numerator",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 354,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.JacobiGenerating.coeff_eq_jacobiExtended",
+      "module": "DLMF/OrthogonalPolynomials/Series/ClassicalGenerating.lean",
+      "line": 220,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.analyticOnNhd_prod_of_continuous_of_differentiable",
+      "module": "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+      "line": 123,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.analyticOnNhd_dslope_snd",
+      "module": "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+      "line": 146,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.div_sin_mul_pi_extension_eq_dslope",
+      "module": "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+      "line": 193,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.analyticOnNhd_div_sin_mul_pi_extension",
+      "module": "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+      "line": 238,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.HasAsymptoticExpansion.of_hasSum_of_norm_le_geometric",
+      "module": "DLMFMathlib/Analysis/Asymptotics/ConvergentInversePowerSeries.lean",
+      "line": 31,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Asymptotics.norm_eulerCoefficientTransform_le",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 150,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.LinearODEOrdinaryAt.atMostRegular",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 41,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "ContinuousAt.eq_zero_of_eventuallyEq_const_div_sub_pow",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 52,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "ContinuousAt.coefficient_eq_zero_of_eventuallyEq_sum_div_pow",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 69,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.linearODEReciprocalRaw_two",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 115,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.linearODEReciprocalCoeff_two",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 171,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.exists_analytic_reciprocal_partial_fractions_with_residue",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 244,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Complex.exists_analytic_reciprocal_principal_parts",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 409,
+      "kind": "theorem",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "refactored_proofs": [
+    {
+      "name": "DLMF.OrthogonalPolynomials.JacobiGenerating.coeff_eq_jacobiPolynomialP",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "reason": "Restricted generating coefficient identity is a corollary of the all-complex-argument continued Jacobi identity."
+    }
+  ],
+  "preservation": {
+    "record": "reports/ProofRound20261115dPreservation.json",
+    "status": "passed",
+    "checked_public_declarations": 28107,
+    "existing_public_statement_changes": [],
+    "definition_body_changes": [],
+    "dlmf_tag_changes": [],
+    "public_renames": [],
+    "final_source_digest_sha256": "7373f8c25bc34df2bc30891991f7297145b4ce83505e1c186915d8c0a0804cff"
+  },
+  "validation": {
+    "ordinary_full_build": {
+      "command": "lake build > /tmp/DLMF-build.log 2>&1",
+      "exit_code": 0,
+      "jobs": 19816,
+      "log": "/tmp/DLMF-20261115d-full-final.log"
+    },
+    "targeted_and_entry_modules": {
+      "command": [
+        "lake",
+        "build",
+        "DLMF",
+        "DLMF.Basic",
+        "DLMF.Bessel.ClassicalIntegralTransforms",
+        "DLMF.Bessel.CylinderMagnitude",
+        "DLMF.Bessel.LogarithmicMonodromy",
+        "DLMF.OrthogonalPolynomials.CharlierCoefficientNormalization",
+        "DLMF.OrthogonalPolynomials.ChebyshevUniformSeries",
+        "DLMF.OrthogonalPolynomials.JacobiContinuation",
+        "DLMF.OrthogonalPolynomials.JacobiContours",
+        "DLMF.OrthogonalPolynomials.JacobiMultiplication",
+        "DLMF.OrthogonalPolynomials.Series.ClassicalGenerating",
+        "DLMFMathlib",
+        "DLMFMathlib.Analysis.Asymptotics.ConvergentInversePowerSeries",
+        "DLMFMathlib.Analysis.Asymptotics.EulerTransformation",
+        "DLMFMathlib.Analysis.Asymptotics.ExactRemainders",
+        "DLMFMathlib.Analysis.Asymptotics.PrimitiveExpansion",
+        "DLMFMathlib.Analysis.Complex.BivariateCalculus",
+        "DLMFMathlib.Analysis.ODE.EulerEquation",
+        "DLMFMathlib.Analysis.ODE.FuchsianClassification"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 357.1586608886719,
+      "jobs": 19815,
+      "log": "/tmp/DLMF-20261115d-targeted-entry-final.log"
+    },
+    "direct_checks": [
+      {
+        "file": "DLMF/Bessel/LogarithmicMonodromy.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/Bessel/LogarithmicMonodromy.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "43f98dd771ac352e2ba402a33f3bbdc672084f5244ddb3f8e156b34091772b6c",
+        "log": "/tmp/DLMF-20261115d-direct-DLMF_Bessel_LogarithmicMonodromy.lean.log",
+        "elapsed_seconds": 20.06638479232788
+      },
+      {
+        "file": "DLMF/Bessel/CylinderMagnitude.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/Bessel/CylinderMagnitude.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "ceb2156852c3ba9d017ffadceab0eaa9aa61e767c41ea2c9efaa0522c0fb6cd8",
+        "log": "/tmp/DLMF-20261115d-direct-DLMF_Bessel_CylinderMagnitude.lean.log",
+        "elapsed_seconds": 18.937259674072266
+      },
+      {
+        "file": "DLMF/Bessel/ClassicalIntegralTransforms.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/Bessel/ClassicalIntegralTransforms.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "71752be57caefdf50a6e5dffe8c509cb5eea552025a670c6460247e8f09011a2",
+        "log": "/tmp/DLMF-20261115d-direct-DLMF_Bessel_ClassicalIntegralTransforms.lean.log",
+        "elapsed_seconds": 19.030017614364624
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/OrthogonalPolynomials/JacobiContinuation.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "6069cfa23164b15fcbff8c45b047e4bd197135bcac4627af155d65186ccd6c10",
+        "log": "/tmp/DLMF-20261115d-direct-DLMF_OrthogonalPolynomials_JacobiContinuation.lean.log",
+        "elapsed_seconds": 26.97882890701294
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/JacobiContours.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/OrthogonalPolynomials/JacobiContours.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "053844facfe9e6fe7829be7a879796aa245a95c2b4230e98fb1cd71bdece1cef",
+        "log": "/tmp/DLMF-20261115d-direct-DLMF_OrthogonalPolynomials_JacobiContours.lean.log",
+        "elapsed_seconds": 20.865822315216064
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/JacobiMultiplication.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/OrthogonalPolynomials/JacobiMultiplication.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "76e07d25ce63e1857738282f76cf00b70bde3e045e3deb0d348a4c5e0ed4ab99",
+        "log": "/tmp/DLMF-20261115d-direct-DLMF_OrthogonalPolynomials_JacobiMultiplication.lean.log",
+        "elapsed_seconds": 25.712727546691895
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/ChebyshevUniformSeries.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMF/OrthogonalPolynomials/ChebyshevUniformSeries.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "e403c7202beea4fe115522b9ea9ea49bb6ac96be9a40aed6182d9e3cbe465dd0",
+        "log": "/tmp/DLMF-20261115d-direct-DLMF_OrthogonalPolynomials_ChebyshevUniformSeries.lean.log",
+        "elapsed_seconds": 14.665984630584717
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "9346e63d792d64be5cf77686d4a100ff8e5aaf63b66b0f6d4a0620215f613768",
+        "log": "/tmp/DLMF-20261115d-direct-DLMF_OrthogonalPolynomials_CharlierCoefficientNormalization.lean.log",
+        "elapsed_seconds": 32.097639322280884
+      },
+      {
+        "file": "DLMF/OrthogonalPolynomials/Series/ClassicalGenerating.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMF/OrthogonalPolynomials/Series/ClassicalGenerating.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "56bb9a8d92f36b4d7c4aabb34907261dd77186a9568ecaf65a09cfafafc43d28",
+        "log": "/tmp/DLMF-20261115d-direct-DLMF_OrthogonalPolynomials_Series_ClassicalGenerating.lean.log",
+        "elapsed_seconds": 116.80772709846497
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "00507ca28a1eb31b07c3f663b0feaf82ae3b86175c7cc5aa21d26d8ea8803435",
+        "log": "/tmp/DLMF-20261115d-direct-DLMFMathlib_Analysis_Complex_BivariateCalculus.lean.log",
+        "elapsed_seconds": 24.935062170028687
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Asymptotics/ConvergentInversePowerSeries.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Analysis/Asymptotics/ConvergentInversePowerSeries.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "f2de7249d2a3ae9109511d5dca646d0be27013e47e88ebebc6d252b8810236f5",
+        "log": "/tmp/DLMF-20261115d-direct-DLMFMathlib_Analysis_Asymptotics_ConvergentInversePowerSeries.lean.log",
+        "elapsed_seconds": 17.27642321586609
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Asymptotics/PrimitiveExpansion.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Analysis/Asymptotics/PrimitiveExpansion.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "2d3429d6a5d4f57ad88202c358ddd75d8d8a325b1d570d4b0249b6f9bfb9f5af",
+        "log": "/tmp/DLMF-20261115d-direct-DLMFMathlib_Analysis_Asymptotics_PrimitiveExpansion.lean.log",
+        "elapsed_seconds": 20.188826084136963
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Asymptotics/ExactRemainders.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Analysis/Asymptotics/ExactRemainders.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "91c5fdb280ade618b5d5666f3abf6b531ee8ae94a6954582967610caf3fbba0f",
+        "log": "/tmp/DLMF-20261115d-direct-DLMFMathlib_Analysis_Asymptotics_ExactRemainders.lean.log",
+        "elapsed_seconds": 20.354408025741577
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "fc2671800f0b7283890b6c1e1049249823d3cb5d4fbdaced3b4aab9efbc3a3ac",
+        "log": "/tmp/DLMF-20261115d-direct-DLMFMathlib_Analysis_Asymptotics_EulerTransformation.lean.log",
+        "elapsed_seconds": 27.327372789382935
+      },
+      {
+        "file": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "08229b39c49bef8b7598b1d4334dafdba5f01ec4e2e63e10fb04f93fd438e13b",
+        "log": "/tmp/DLMF-20261115d-direct-DLMFMathlib_Analysis_ODE_FuchsianClassification.lean.log",
+        "elapsed_seconds": 36.223576068878174
+      },
+      {
+        "file": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib/Analysis/ODE/EulerEquation.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "75ba6305169f0bb804a7f994ec439de068071dcdfa83bac9133a50eea8bab992",
+        "log": "/tmp/DLMF-20261115d-direct-DLMFMathlib_Analysis_ODE_EulerEquation.lean.log",
+        "elapsed_seconds": 33.138768911361694
+      },
+      {
+        "file": "DLMFMathlib.lean",
+        "command": [
+          "lake",
+          "env",
+          "lean",
+          "-DautoImplicit=false",
+          "-DrelaxedAutoImplicit=false",
+          "-DwarningAsError=true",
+          "DLMFMathlib.lean"
+        ],
+        "exit_code": 0,
+        "sha256": "5df427ed58a126dfb28784f95d691655f1ab5521201440ff0e9456a53af9ee24",
+        "log": "/tmp/DLMF-20261115d-direct-DLMFMathlib.lean.log",
+        "elapsed_seconds": 16.453414916992188
+      }
+    ],
+    "axiom_audit": {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "/tmp/DLMF-20261115d-final-axioms.lean"
+      ],
+      "exit_code": 0,
+      "declarations": 51,
+      "sorryAx": false,
+      "only_standard_axioms": true,
+      "axioms": {
+        "Asymptotics.HasAsymptoticExpansion.eulerCoefficientTransform": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.HasAsymptoticExpansion.exists_intervalIntegral_inv_pow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.HasAsymptoticExpansion.of_hasSum_of_norm_le_geometric": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.exists_analytic_expansion_error_gt_of_decreasing_terms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.exists_hasSum_eulerCoefficientTransform": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Asymptotics.norm_eulerCoefficientTransform_le": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.LinearODEOrdinaryAt.atMostRegular": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.analyticOnNhd_div_sin_mul_pi_extension": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.analyticOnNhd_dslope_snd": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.analyticOnNhd_prod_of_continuous_of_differentiable": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.div_sin_mul_pi_extension_eq_dslope": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.eq_zero_of_entire_linearODEAtMostRegularAtInfinity": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.exists_analytic_reciprocal_partial_fractions": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.exists_analytic_reciprocal_partial_fractions_with_residue": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.exists_analytic_reciprocal_principal_parts": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.linearODEAtMostRegularAtInfinity_partial_fractions_iff": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.linearODEIrregularAt_first_order_inverse_square": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.linearODEIrregularAt_inverse_fourth_power": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.linearODEOrdinaryAtInfinity_mobius_euler": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.linearODEOrdinaryAtInfinity_partial_fractions_iff": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.linearODEReciprocalCoeff_two": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.linearODEReciprocalRaw_two": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Complex.tendstoLocallyUniformlyOn_coalescing_euler_coefficients": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "ContinuousAt.coefficient_eq_zero_of_eventuallyEq_sum_div_pow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "ContinuousAt.eq_zero_of_eventuallyEq_const_div_sub_pow": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.Real.strictMonoOn_re_besselK_order": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.analyticOnNhd_besselIOnLog": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.analyticOnNhd_besselJOnLog": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.analyticOnNhd_cylinderOnLog": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.analyticOnNhd_regularized0F1": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselIOnLog_eq_besselKOnLog_connection": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselIOnLog_neg_int": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselJOnLog_neg_int": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselJ_eq_poisson_exponential": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselKOnLog_add_int_mul_pi": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.besselYOnLog_add_int_mul_pi": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.cylinderOnLog_ode": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.cylinderOnLog_recurrences": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.Bessel.modifiedCylinderOnLog_recurrences": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.JacobiGenerating.coeff_eq_jacobiExtended": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.JacobiGenerating.coeff_eq_jacobiPolynomialP": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.JacobiGenerating.iteratedDeriv_schlafli_numerator": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.charlier_coefficient_eq_sum": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.exists_hasSum_jacobiExtended_generating": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.hasSum_charlier_coefficient": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.hasSum_jacobiExtended_generating": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.integral_mul_jacobiExtended_mul_jacobiExtended": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.jacobiExtended_schlafli_circle": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.jacobiExtended_schlafli_contour": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.mul_jacobiExtended": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "DLMF.OrthogonalPolynomials.tendstoUniformlyOn_chebyshevT_recip_add": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "log": "/tmp/DLMF-20261115d-final-axioms.log"
+    },
+    "import_survey": {
+      "command": "python3 scripts/import_survey.py",
+      "exit_code": 0,
+      "new_two_way_area_pairs": [],
+      "foundational_violations": 0,
+      "foundational_closure_violations": 0,
+      "missing_imports": 0,
+      "file_import_cycles": 0
+    },
+    "file_length_check": {
+      "command": "python3 scripts/check_file_lengths.py",
+      "exit_code": 0,
+      "files": 2273
+    },
+    "maximum_affected_source_line_length": 100,
+    "git_diff_check": {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  },
+  "small_and_totalized_cases": [
+    "empty and singleton finite index types; coincident marked points; zero simple-pole residues",
+    "coalescing Euler parameters with only scaled sum/product convergent; no separate exponent limits",
+    "Mobius Euler coefficients at infinity including coincident a=b; arbitrary complex exponents",
+    "continuity obstruction valid over any nontrivially normed field, positive pole order",
+    "n=0 and n=1; degree-degenerate negative-integer parameters",
+    "local generating at x=1 and x=-1, and t=0",
+    "circle radius positive and strictly smaller than distances to both endpoints",
+    "contour logarithms normalized to zero at x determine the principal-power germ",
+    "Jacobi multiplication: n=0 uses canceled degree-zero denominators; n=1 lower degree is zero",
+    "weighted matrix: n=k=0 includes vanishing lower coefficient despite coincident n-1=0",
+    "Chebyshev uniform series: includes both endpoints x=-1,1; a>1 gives nonzero square root and |sqrt(a²-1)-a|<1",
+    "Charlier: μ>0 excludes the reciprocal singularity; arbitrary real x and t=0 included",
+    "Joint analyticity includes all integer orders through punctured-limit completions, including zero.",
+    "Half-turn monodromy uses integer-indexed U_(m-1), covering m=0, positive and negative m.",
+    "K strict monotonicity includes order zero in its closed domain; proof uses positive t.",
+    "Poisson representation preserves full principal slit-plane branch and totalized endpoint weight.",
+    "Primitive expansion includes zero leading coefficients, the logarithmic term, the empty truncation and arbitrary integration base x0>0; finite-interval integrability remains an explicit assumption.",
+    "Euler convergent transformation includes k=0, R=0, zero coefficients, M=0 and n=0; both sums are proved on the original common exterior region.",
+    "Euler asymptotic transformation uses finite truncations only, so the original full coefficient sequence need not satisfy a geometric growth bound or define a convergent series.",
+    "The generic convergent-series expansion is over any normed field without a completeness assumption, because convergence to the specified function is assumed. The filter may be bottom.",
+    "The finite-point analytic example includes N=0 and arbitrary real B. Its flat exponential realizes the chosen value, while all coefficients stay equal to one and all terms strictly decrease at x0>1."
+  ],
+  "suspected_false_statements": [],
+  "previously_flagged_statements": "The modified-Mathieu uniqueness strip issues in ProofRound20261115.json remain unchanged.",
+  "remaining_in_edited_modules": {
+    "DLMF/Bessel/LogarithmicMonodromy.lean": 1,
+    "DLMF/Bessel/CylinderMagnitude.lean": 10,
+    "DLMF/Bessel/ClassicalIntegralTransforms.lean": 2,
+    "DLMF/OrthogonalPolynomials/ChebyshevUniformSeries.lean": 1,
+    "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean": 4
+  },
+  "credit_notes": [
+    "Mathlib derivative, filter-limit, analytic and Liouville APIs credited in module headers; no copied external source proofs or TauCeti adoption.",
+    "Jacobi circle formulas use TauCeti.iteratedDeriv_comp_mul_left; general contours use the proved TauCeti homology iterated-Cauchy formula and zero winding outside the filled hull. Chebyshev convergence uses Mathlib uniform majorants, and Charlier uses binomial series and Cauchy products.",
+    {
+      "module": "TauCeti.Analysis.Complex.CauchyIntegralPolydisc",
+      "reuse": [
+        "ContinuousOn.analyticOnNhd_of_differentiableAt_update (Osgood)",
+        "TauCeti.analyticAt_circleIntegral (joint divided differences)",
+        "TauCeti.analyticAt_integral_smul (full-slit Poisson representation)"
+      ],
+      "method": "imported theorem reuse; no copied proof or admitted dependency"
+    },
+    "Primitive asymptotics reuse existing IntegralPowerSeries.IsBigO.integral_Ioi_rpow and inverse-power moments. Euler summation uses Mathlib antidiagonal summability and the exact geometric binomial sum. The generic inverse-power result uses Mathlib HasSum.norm_le_of_bounded. No external proof bodies are copied."
+  ],
+  "source_hashes": {
+    "DLMF/Bessel/LogarithmicMonodromy.lean": "43f98dd771ac352e2ba402a33f3bbdc672084f5244ddb3f8e156b34091772b6c",
+    "DLMF/Bessel/CylinderMagnitude.lean": "ceb2156852c3ba9d017ffadceab0eaa9aa61e767c41ea2c9efaa0522c0fb6cd8",
+    "DLMF/Bessel/ClassicalIntegralTransforms.lean": "71752be57caefdf50a6e5dffe8c509cb5eea552025a670c6460247e8f09011a2",
+    "DLMF/OrthogonalPolynomials/JacobiContinuation.lean": "6069cfa23164b15fcbff8c45b047e4bd197135bcac4627af155d65186ccd6c10",
+    "DLMF/OrthogonalPolynomials/JacobiContours.lean": "053844facfe9e6fe7829be7a879796aa245a95c2b4230e98fb1cd71bdece1cef",
+    "DLMF/OrthogonalPolynomials/JacobiMultiplication.lean": "76e07d25ce63e1857738282f76cf00b70bde3e045e3deb0d348a4c5e0ed4ab99",
+    "DLMF/OrthogonalPolynomials/ChebyshevUniformSeries.lean": "e403c7202beea4fe115522b9ea9ea49bb6ac96be9a40aed6182d9e3cbe465dd0",
+    "DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean": "9346e63d792d64be5cf77686d4a100ff8e5aaf63b66b0f6d4a0620215f613768",
+    "DLMF/OrthogonalPolynomials/Series/ClassicalGenerating.lean": "56bb9a8d92f36b4d7c4aabb34907261dd77186a9568ecaf65a09cfafafc43d28",
+    "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean": "00507ca28a1eb31b07c3f663b0feaf82ae3b86175c7cc5aa21d26d8ea8803435",
+    "DLMFMathlib/Analysis/Asymptotics/ConvergentInversePowerSeries.lean": "f2de7249d2a3ae9109511d5dca646d0be27013e47e88ebebc6d252b8810236f5",
+    "DLMFMathlib/Analysis/Asymptotics/PrimitiveExpansion.lean": "2d3429d6a5d4f57ad88202c358ddd75d8d8a325b1d570d4b0249b6f9bfb9f5af",
+    "DLMFMathlib/Analysis/Asymptotics/ExactRemainders.lean": "91c5fdb280ade618b5d5666f3abf6b531ee8ae94a6954582967610caf3fbba0f",
+    "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean": "fc2671800f0b7283890b6c1e1049249823d3cb5d4fbdaced3b4aab9efbc3a3ac",
+    "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean": "08229b39c49bef8b7598b1d4334dafdba5f01ec4e2e63e10fb04f93fd438e13b",
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean": "75ba6305169f0bb804a7f994ec439de068071dcdfa83bac9133a50eea8bab992",
+    "DLMFMathlib.lean": "5df427ed58a126dfb28784f95d691655f1ab5521201440ff0e9456a53af9ee24",
+    "README.md": "cc93b12d6260711399d02e272b24be37b96c929f3d583619f98251fdf21eb89e",
+    "CREDITS.md": "da41bce47748b2287574d14afd896a7c658817ff0e4bb694f12256de5a07ae91",
+    "REVIEW.md": "79960cf81d6a2b8adeb71f75c80cfea609d55f7941602dbbee76339b412114e3",
+    "reports/ProofRound20261115dPreservation.json": "b91e289e3ebde64d4feb9ab6f35802dc0202293d4d971114b2f9c946b82e9450"
+  }
+}

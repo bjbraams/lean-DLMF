@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.Complex.Sqrt
+
 public import DLMF.Mathieu.Properties.BasicSolutions
 public import DLMF.Mathieu.Basic.Floquet
 
@@ -34,9 +36,16 @@ The principal characteristic exponent uses the principal arccosine
 proved with the Casoratian of the recurrences for the Fourier coefficients (no coexistence of
 two periodic solutions for `q ≠ 0`). Floquet's theorem, the characteristic equation, the
 connection formula and the Floquet dichotomy are in `DLMF.Mathieu.Basic.Floquet`.
+
+
+## Upstream results
+
+The proof of `DLMF.Mathieu.zero_le_re_sqrt` uses `Complex.sqrt_re_nonneg` from
+`TauCeti.Analysis.Complex.Sqrt`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ComplexConjugate
 
@@ -151,18 +160,8 @@ theorem isMathieuCharExp_iff (a q ν : ℂ) :
 
 /-- `ℜ √z ≥ 0` for the principal square root. -/
 private lemma zero_le_re_sqrt (z : ℂ) : 0 ≤ (Complex.sqrt z).re := by
-  rcases eq_or_ne z 0 with rfl | hz
-  · simp [Complex.sqrt, Complex.zero_cpow (by norm_num : (2⁻¹ : ℂ) ≠ 0)]
-  · rw [Complex.sqrt, Complex.cpow_def_of_ne_zero hz, Complex.exp_re]
-    refine mul_nonneg (Real.exp_pos _).le (Real.cos_nonneg_of_mem_Icc ⟨?_, ?_⟩)
-    · have := Complex.neg_pi_lt_arg z
-      have e : (Complex.log z * 2⁻¹).im = Complex.arg z / 2 := by
-        simp [Complex.log_im]; ring
-      rw [e]; linarith
-    · have := Complex.arg_le_pi z
-      have e : (Complex.log z * 2⁻¹).im = Complex.arg z / 2 := by
-        simp [Complex.log_im]; ring
-      rw [e]; linarith
+  apply_rules [Complex.sqrt_re_nonneg]
+
 
 /-- `0 ≤ ℜ(arccos c / π) ≤ 1` for the principal arccosine. -/
 private lemma re_arccosPrincipal_div_pi_mem_Icc (c : ℂ) :

@@ -41,7 +41,7 @@ and is `differentiable_mathieuWI_mathieuWII` in `DLMF.Mathieu.Properties.BasicSo
 -/
 
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ComplexConjugate
 

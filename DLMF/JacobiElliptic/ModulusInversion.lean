@@ -35,7 +35,7 @@ complex case follows by the identity theorem on `jacobiModulusDomain`.
 * `jacobiPQ_eq_jacobiPQOfTau`: the modulus form is the lattice form at `τ = iK'/K`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 
@@ -62,6 +62,7 @@ section
 open Set
 
 /-- `P(q) = ∑_{n∈ℤ} q^{n²+n}`, so that `θ₂(q) = q^{1/4} P(q)`. -/
+@[expose]
 noncomputable def jacobiThetaTwoReducedQ (q : ℝ) : ℝ := ∑' n : ℤ, q ^ (n ^ 2 + n)
 
 /-- Summability of the indicated series: `Summable fun n : ℤ => q ^ (n ^ 2 + n)`. -/
@@ -115,6 +116,7 @@ theorem jacobiThetaThreeNullQ_eq_two_mul_tsum_sub_one {q : ℝ}
   linear_combination -H1 + H2
 
 /-- The odd sublattice `{(a,b) : a + b odd}` is parametrized by `(u,v) ↦ (u+v+1, u-v)`. -/
+@[expose]
 def oddLatticeEquiv : ℤ × ℤ ≃ {p : ℤ × ℤ // ¬ Even (p.1 + p.2)} where
   toFun uv := ⟨(uv.1 + uv.2 + 1, uv.1 - uv.2), by
     rw [Int.not_even_iff_odd]; exact ⟨uv.1, by ring⟩⟩
@@ -249,9 +251,11 @@ private lemma jacobiThetaTwoTau_zero_I_mul_eq_reducedQ (t : ℝ) :
 end
 
 /-- `θ₃(0|it)` as a real function of `t`. -/
+@[expose]
 noncomputable def jacobiThetaThreeImag (t : ℝ) : ℝ :=
     Real.jacobiThetaThreeNullQ (Real.exp (-(π * t)))
 /-- `θ₄(0|it)` as a real function of `t`. -/
+@[expose]
 noncomputable def jacobiThetaFourImag (t : ℝ) : ℝ := Real.jacobiThetaFourNullQ (Real.exp (-(π * t)))
 
 /-- Estimate under the stated parameter and domain assumptions: `0 < Real.exp (-(π * t)) ∧
@@ -320,6 +324,7 @@ theorem jacobiThetaTwoTau_zero_I_mul_eq_div_sqrt {t : ℝ} (ht : 0 < t) :
   rw [← h]; field_simp
 
 /-- `θ₂(0|it)` as a real function, `θ₄(0|i/t)/√t`. -/
+@[expose]
 noncomputable def jacobiThetaTwoImag (t : ℝ) : ℝ := jacobiThetaFourImag (1 / t) / Real.sqrt t
 
 /-- Estimate under the stated parameter and domain assumptions: `0 < jacobiThetaTwoImag t`. -/
@@ -360,6 +365,7 @@ private lemma jacobiThetaThreeImag_eq_sqrt_one_div_mul {t : ℝ} (ht : 0 < t) : 
   rwa [one_div_one_div] at h
 
 /-- `ρ(t) = θ₂²(0|it)/θ₃²(0|it)`. -/
+@[expose]
 noncomputable def jacobiModulusImag (t : ℝ) : ℝ :=
     (jacobiThetaTwoImag t / jacobiThetaThreeImag t) ^ 2
 

@@ -46,7 +46,7 @@ agree to 6–15 digits at sample points. For 36.9.9 the inner `θ`-integral invo
 from `10^{50}` and the partial `u`-integrals oscillate; the check was inconclusive.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Filter
 open scoped Real Topology

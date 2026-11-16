@@ -28,7 +28,7 @@ on DLMF's full discs. The other results of §24.2 are in
 product with `e^{xt}`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

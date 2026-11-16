@@ -52,7 +52,7 @@ DLMF assumes throughout that `f` is piecewise continuous on `[0, ∞)` and of ex
 growth is the predicate `IsOfExponentialGrowth f α`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology Asymptotics
 

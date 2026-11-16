@@ -50,7 +50,7 @@ identities.
 * G. E. Andrews, R. Askey, R. Roy, *Special Functions*, Chapter 12.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real
@@ -231,7 +231,8 @@ theorem bailey_limit_relation {a q : ℂ} {α β : ℕ → ℂ} {n : ℕ}
   ring
 
 /-- A Bailey pair relative to `a`: `β_n = ∑_{k=0}^n α_k / ((q;q)_{n-k} (aq;q)_{n+k})`. -/
-@[dlmf 17.12.E3]
+@[expose,
+  dlmf 17.12.E3]
 def IsBaileyPair (a q : ℂ) (α β : ℕ → ℂ) : Prop :=
   ∀ n : ℕ,
     β n =
@@ -418,12 +419,14 @@ theorem qPochhammer_mul_pow_eq_reverse {x y q : ℂ} (hq : q ≠ 0) (k : ℕ) :
 
 /-- The numerator of the unit Bailey pair, divided by `1 - a`: `1` at `k = 0`, and
 `(aq;q)_{k-1} (1 - aq^{2k})` for `k ≥ 1`. -/
+@[expose]
 def unitD (a q : ℂ) : ℕ → ℂ
   | 0 => 1
   | k + 1 => qPochhammer (a * q) q k * (1 - a * q ^ (2 * (k + 1)))
 
 /-- The unit Bailey pair `α_k = (a;q)_k (1 - aq^{2k}) (-1)^k q^{k(k-1)/2} / ((q;q)_k (1 - a))`,
 written without the division by `1 - a`. -/
+@[expose]
 def unitAlpha (a q : ℂ) (k : ℕ) : ℂ :=
   unitD a q k * (-1) ^ k * q ^ k.choose 2 / qPochhammer q q k
 
@@ -544,6 +547,7 @@ private lemma watson_alg4 (Paq Px2nk PY PD PE Pinv Pd Pe Px1 PB PC Pqk Pqnk x2 q
 
 /-- The rational form of the `₈φ₇` summand in Watson's transformation, with the very-well-poised
 factor written as `unitD`. -/
+@[expose]
 def watsonR8 (a b c d e q : ℂ) (n k : ℕ) : ℂ :=
   unitD a q k * (qPochhammer b q k * qPochhammer c q k * qPochhammer d q k *
       qPochhammer e q k * qPochhammer (q⁻¹ ^ n) q k) /
@@ -552,6 +556,7 @@ def watsonR8 (a b c d e q : ℂ) (n k : ℕ) : ℂ :=
     (a ^ 2 * q ^ 2 * q ^ n / (b * c * d * e)) ^ k
 
 /-- The summand of the balanced `₄φ₃` in Watson's transformation. -/
+@[expose]
 def watsonR4 (a b c d e q : ℂ) (n k : ℕ) : ℂ :=
   qPochhammer (q⁻¹ ^ n) q k * qPochhammer d q k * qPochhammer e q k *
       qPochhammer (a * q / (b * c)) q k /

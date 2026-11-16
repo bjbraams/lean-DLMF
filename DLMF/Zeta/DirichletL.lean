@@ -50,7 +50,7 @@ Upstream pointers for 25.15.1, 25.15.2, 25.15.4, 25.15.8, 25.15.9 and the analyt
 statements of §25.15(i) are in `DLMF.Zeta.MathlibCoverageB`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set HurwitzZeta DirichletCharacter
 open scoped ZMod

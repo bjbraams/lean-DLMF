@@ -34,7 +34,7 @@ The proofs are linear changes of variables in the defining contour integrals
 `setIntegral_comp_smul_of_pos`); the rotated contours are invariant under positive scaling.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set
 open scoped Real Pointwise

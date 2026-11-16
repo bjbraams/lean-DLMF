@@ -43,7 +43,7 @@ at the level of the integrals).
 * NIST DLMF §19.25.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology

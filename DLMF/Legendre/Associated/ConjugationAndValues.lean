@@ -29,7 +29,7 @@ and `𝖰^μ_ν`.
 * `associatedP_real`, `olverQ_real`: reality for real parameters and `x > 1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 

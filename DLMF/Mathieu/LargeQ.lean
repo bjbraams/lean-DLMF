@@ -39,7 +39,7 @@ The uniform approximations of Barrett and Dunster (§28.8(iv)) are described onl
 DLMF and are not formalized.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real

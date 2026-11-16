@@ -17,7 +17,7 @@ This is the positive-real Laplace integral used to derive the signed error-funct
 asymptotic remainder.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set
 open scoped Real

@@ -27,13 +27,14 @@ representations give the bounds of DLMF 9.7.17 for `Ai` in `|arg z| < 2π/3`.
 * `airyAi_real_error`, `airyAiDeriv_real_error`: first-neglected-term remainder bounds and
   signs for `Ai` and `Ai'` (DLMF §9.7(iii)).
 * `StieltjesBounds.F_eq`: the normalized `Ai` as a rotated Laplace integral.
-* `StieltjesBounds.ai_remainder`, `StieltjesBounds.ai_le_M`, `StieltjesBounds.ai_le_chi`: the `Ai`
+* `StieltjesBounds.ai_remainder`, `StieltjesBounds.ai_le_rayMultiplier`,
+  `StieltjesBounds.ai_le_chi`: the `Ai`
   remainder as a ray remainder and its bounds in `|arg z| < 2π/3`.
 * `StieltjesBounds.gamma_inequality`: the sharp Gamma inequality `(N/(2e))^N ≤ √(2π(N+1/6)) u_N`
   behind the last sector of DLMF 9.7.17.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -52,6 +53,7 @@ neglected term, which gives the classical enveloping property of the expansions.
 /-! ### Binomial remainders -/
 
 /-- The remainder of the binomial series of `(1 + t)^β` after `N` terms. -/
+@[expose]
 def RealRemainders.rho (β : ℝ) (N : ℕ) (t : ℝ) : ℝ :=
   (1 + t) ^ β - ∑ n ∈ Finset.range N, Ring.choose β n * t ^ n
 
@@ -517,7 +519,7 @@ theorem RealRemainders.airyV_one : airyV 1 = -7 / 72 := by
 
 /-- First-neglected-term remainder bound and its sign, DLMF §9.7(iii). -/
 theorem airyAi_real_error {x : ℝ} (hx : 0 < x) {N : ℕ} :
-    ‖airyRemainder .ai N x‖ ≤ 
+    ‖airyRemainder .ai N x‖ ≤
       ‖airyExpansionCoeff .ai N / airyZetaComplex x ^ N‖ ∧
       0 ≤ (airyRemainder .ai N x).re * (airyExpansionCoeff .ai N).re :=
   RealRemainders.pack (a := 5 / 6) (β := -1 / 6) (by norm_num)
@@ -527,7 +529,7 @@ theorem airyAi_real_error {x : ℝ} (hx : 0 < x) {N : ℕ} :
 
 /-- First-neglected-term remainder bound and its sign, DLMF §9.7(iii). -/
 theorem airyAiDeriv_real_error {x : ℝ} (hx : 0 < x) {N : ℕ} (hN : 1 ≤ N) :
-    ‖airyRemainder .aiDeriv N x‖ ≤ 
+    ‖airyRemainder .aiDeriv N x‖ ≤
       ‖airyExpansionCoeff .aiDeriv N / airyZetaComplex x ^ N‖ ∧
       0 ≤ (airyRemainder .aiDeriv N x).re * (airyExpansionCoeff .aiDeriv N).re :=
   RealRemainders.pack (a := 7 / 6) (β := 1 / 6) (by norm_num)
@@ -650,12 +652,13 @@ theorem StieltjesBounds.W_real (z : ℂ) :
   · simp
   · simp [h]
 
-/-- The rotated Laplace integral of `t^{-5/6}(1+t)^{-5/6}` is the ray integral `StieltjesBounds.L`.
+/-- The rotated Laplace integral of `t^{-5/6}(1+t)^{-5/6}` is the ray integral
+`StieltjesBounds.laplaceIntegral`.
 -/
 theorem StieltjesBounds.laplace_eq (θ W : ℝ) :
     RotatedExpansions.laplace (1 / 6) (-5 / 6) θ (W : ℂ) =
-        StieltjesBounds.L (1 / 6) (5 / 6) θ W := by
-  unfold RotatedExpansions.laplace StieltjesBounds.L RotatedExpansions.kernel
+        StieltjesBounds.laplaceIntegral (1 / 6) (5 / 6) θ W := by
+  unfold RotatedExpansions.laplace StieltjesBounds.laplaceIntegral RotatedExpansions.kernel
   congr 1; funext r
   rw [smul_eq_mul]; push_cast; ring_nf
 
@@ -673,13 +676,14 @@ theorem StieltjesBounds.integrable_kernel {θ W : ℝ} (hθ : |θ| < π) (hW : 0
 theorem StieltjesBounds.ai_remainder {z : ℂ} (hz : z ≠ 0) (harg : |arg z| < 2 * π / 3) (N : ℕ) :
     airyRemainder .ai N z = exp ((1 / 6 : ℂ) * (log 2 + airyLogZeta z)) *
         (1 / Gamma ((1 / 6 : ℝ) : ℂ)) * exp (((-(3 / 2 * arg z) : ℝ) : ℂ) * I) *
-      (StieltjesBounds.L (1 / 6) (5 / 6) (-(3 / 2 * arg z)) (Real.exp (log 2 + airyLogZeta z).re) -
-        ∑ k ∈ Finset.range N, StieltjesBounds.T (1 / 6) (5 / 6) (-(3 / 2 * arg z))
+      (StieltjesBounds.laplaceIntegral (1 / 6) (5 / 6) (-(3 / 2 * arg z)) (Real.exp (log 2 +
+        airyLogZeta z).re) -
+        ∑ k ∈ Finset.range N, StieltjesBounds.expansionTerm (1 / 6) (5 / 6) (-(3 / 2 * arg z))
           (Real.exp (log 2 + airyLogZeta z).re) k) ∧
     ∀ k : ℕ, airyExpansionCoeff .ai k / airyZetaComplex z ^ k =
       exp ((1 / 6 : ℂ) * (log 2 + airyLogZeta z)) *
         (1 / Gamma ((1 / 6 : ℝ) : ℂ)) * exp (((-(3 / 2 * arg z) : ℝ) : ℂ) * I) *
-      StieltjesBounds.T (1 / 6) (5 / 6) (-(3 / 2 * arg z))
+      StieltjesBounds.expansionTerm (1 / 6) (5 / 6) (-(3 / 2 * arg z))
           (Real.exp (log 2 + airyLogZeta z).re) k := by
   set θ : ℝ := -(3 / 2 * arg z) with hθdef
   set ℓ := log 2 + airyLogZeta z with hℓdef
@@ -693,7 +697,7 @@ theorem StieltjesBounds.ai_remainder {z : ℂ} (hz : z ≠ 0) (harg : |arg z| < 
   have hG : Gamma ((1 / 6 : ℝ) : ℂ) ≠ 0 := Gamma_ne_zero_of_re_pos (by simp)
   have hcT : ∀ k : ℕ, airyExpansionCoeff .ai k / airyZetaComplex z ^ k =
       exp ((1 / 6 : ℂ) * ℓ) * (1 / Gamma ((1 / 6 : ℝ) : ℂ)) * exp (θ * I) *
-        StieltjesBounds.T (1 / 6) (5 / 6) θ W k := by
+        StieltjesBounds.expansionTerm (1 / 6) (5 / 6) θ W k := by
     intro k
     have hℓ : ℓ = (ℓ.re : ℂ) + ((-θ : ℝ) : ℂ) * I := by
       have h := im_log_two_add_airyLogZeta z
@@ -726,7 +730,7 @@ theorem StieltjesBounds.ai_remainder {z : ℂ} (hz : z ≠ 0) (harg : |arg z| < 
       convert exp_zero using 2
       generalize ℓ.re = R at hℓ ⊢
       rw [hℓ]; push_cast; ring
-    simp only [airyExpansionCoeff, StieltjesBounds.T]
+    simp only [airyExpansionCoeff, StieltjesBounds.expansionTerm]
     rw [hc', hWc, hζ, div_pow, ← Complex.exp_nat_mul]
     generalize exp ((1 / 6 : ℂ) * ℓ) = E1 at key ⊢
     generalize exp (θ * I) = E2 at key ⊢
@@ -748,8 +752,9 @@ theorem StieltjesBounds.theta_lt {z : ℂ} (harg : |arg z| < 2 * π / 3) : |-(3 
   rw [abs_neg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3 / 2)]; linarith
 
 /-- The `M_θ` bound for Ai on `|arg z| < 2π/3`. -/
-theorem StieltjesBounds.ai_le_M {z : ℂ} (hz : z ≠ 0) (harg : |arg z| < 2 * π / 3) (N : ℕ) :
-    ‖airyRemainder .ai N z‖ ≤ StieltjesBounds.M (-(3 / 2 * arg z)) *
+theorem StieltjesBounds.ai_le_rayMultiplier {z : ℂ} (hz : z ≠ 0) (harg : |arg z| < 2 * π / 3) (N :
+    ℕ) :
+    ‖airyRemainder .ai N z‖ ≤ StieltjesBounds.rayMultiplier (-(3 / 2 * arg z)) *
       ‖airyExpansionCoeff .ai N / airyZetaComplex z ^ N‖ := by
   obtain ⟨h1, h2⟩ := StieltjesBounds.ai_remainder hz harg N
   rw [h1, h2]
@@ -757,12 +762,12 @@ theorem StieltjesBounds.ai_le_M {z : ℂ} (hz : z ≠ 0) (harg : |arg z| < 2 * �
     exp (((-(3 / 2 * arg z) : ℝ) : ℂ) * I) = c
   rw [norm_mul, norm_mul]
   have hW : 0 < Real.exp (log 2 + airyLogZeta z).re := Real.exp_pos _
-  have hb := StieltjesBounds.remainder_le_M (a := 5 / 6) (b := 1 / 6) (by norm_num)
+  have hb := StieltjesBounds.remainder_le_rayMultiplier (a := 5 / 6) (b := 1 / 6) (by norm_num)
       (by norm_num) (by norm_num)
     hW (StieltjesBounds.theta_lt harg) N
         (StieltjesBounds.integrable_kernel (StieltjesBounds.theta_lt harg) hW)
-  calc _ ≤ ‖_‖ * (StieltjesBounds.M (-(3 / 2 * arg z)) *
-         ‖StieltjesBounds.T (1 / 6) (5 / 6) (-(3 / 2 * arg z))
+  calc _ ≤ ‖_‖ * (StieltjesBounds.rayMultiplier (-(3 / 2 * arg z)) *
+         ‖StieltjesBounds.expansionTerm (1 / 6) (5 / 6) (-(3 / 2 * arg z))
         (Real.exp (log 2 + airyLogZeta z).re) N‖) := mul_le_mul_of_nonneg_left hb (norm_nonneg _)
     _ = _ := by ring
 
@@ -784,7 +789,8 @@ theorem StieltjesBounds.ai_le_chi {z : ℂ} (hz : z ≠ 0) (harg : |arg z| < 2 *
     hW (StieltjesBounds.theta_lt harg) hs N
         (StieltjesBounds.integrable_kernel (StieltjesBounds.theta_lt harg) hW)
   rw [show StieltjesBounds.chi (1 / 6 + N) = airyChi (N + 1 / 6) by rw [add_comm]; rfl] at hb
-  calc _ ≤ ‖_‖ * ((airyChi (N + 1 / 6) + 1) * ‖StieltjesBounds.T (1 / 6) (5 / 6) (-(3 / 2 * arg z))
+  calc _ ≤ ‖_‖ * ((airyChi (N + 1 / 6) + 1) * ‖StieltjesBounds.expansionTerm (1 / 6) (5 / 6) (-(3 /
+    2 * arg z))
         (Real.exp (log 2 + airyLogZeta z).re) N‖) := mul_le_mul_of_nonneg_left hb (norm_nonneg _)
     _ = _ := by ring
 
@@ -795,6 +801,7 @@ Binet's formula and `q_{N+1} ≤ q_N` for `N ≥ 6` by a fourth-order bound for 
 cases `N ≤ 5` are checked from `e > 2.7182818283` and `π > 3.141592`. -/
 
 /-- `p_N = (1/6)_N (5/6)_N`. -/
+@[expose]
 def StieltjesBounds.p (N : ℕ) : ℝ := (ascPochhammer ℝ N).eval (1 / 6) *
     (ascPochhammer ℝ N).eval (5 / 6)
 
@@ -808,6 +815,7 @@ theorem StieltjesBounds.p_succ (N : ℕ) : StieltjesBounds.p (N + 1) = Stieltjes
   simp only [StieltjesBounds.p, ascPochhammer_succ_eval]; ring
 
 /-- `log(√(2π(N+1/6)) p_N e^N / (N^N N!))`. -/
+@[expose]
 def StieltjesBounds.q (N : ℕ) : ℝ :=
   Real.log (2 * π * (N + 1 / 6)) / 2 + Real.log (StieltjesBounds.p N) - N * Real.log N + N -
     Real.log N.factorial

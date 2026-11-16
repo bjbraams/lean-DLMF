@@ -16,7 +16,7 @@ and (7.10)–(7.11), pp. 132–133. Limits are locally uniform in the complex ar
 The limiting `₀F₁` is used directly as Mathlib's regularized series times `Γ(c)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Topology

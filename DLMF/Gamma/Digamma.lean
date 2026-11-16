@@ -46,7 +46,7 @@ reflection formula are in `DLMF.Gamma.Basic.Digamma`.
   §1.2.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 
@@ -61,6 +61,7 @@ open _root_.Real
 local notation "γ" => eulerMascheroniConstant
 
 /-- The general term of the digamma series. -/
+@[expose]
 def digammaSeriesTerm (x : ℝ) (n : ℕ) : ℝ :=
   (n + 1 : ℝ)⁻¹ - (x + n)⁻¹
 
@@ -337,6 +338,7 @@ theorem hasDerivAt_digamma {x : ℝ} (hx : 0 < x) :
   exact hdig
 
 /-- The trigamma function `ψ'(x)`. -/
+@[expose]
 def trigamma (x : ℝ) : ℝ :=
   deriv digamma x
 

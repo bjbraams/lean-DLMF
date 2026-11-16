@@ -17,7 +17,7 @@ Andrews, Askey and Roy, *Special Functions*, Theorem 6.9.4. Both the physicists'
 and probabilists' normalizations are connected to the same labeled graph count.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial MeasureTheory
 open scoped Real

@@ -18,13 +18,14 @@ The cosine boundary condition fixes its solution, while a growing equivalent
 at the other end does not determine an added recessive component.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Set MeasureTheory Asymptotics
 open scoped Topology
 namespace DLMF.AsymptoticApproximations.Real.GansJeffreys
 
 /-- A conservative explicit connection constant in terms of the canonical Airy
 M/N envelope values and its Volterra constant. Olver, Chapter 13, §7. -/
+@[expose]
 def errorConstant : ℝ :=
   16 * (1 + Real.pi * AiryEnvelope.modulus 0 * AiryEnvelope.derivativeModulus 0) *
     (1 + AiryEnvelope.errorConstant + AiryEnvelope.errorConstant⁻¹)

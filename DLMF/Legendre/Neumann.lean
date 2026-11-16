@@ -24,7 +24,7 @@ recurrence for `P_n` and `∫₋₁¹ P_{n+1} = 0`. Together these give Neumann'
 * `legendreQ_nat_eq_integral`: Neumann's integral (Temme (8.33)).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set DLMF.Hypergeometric
 open scoped Topology Real

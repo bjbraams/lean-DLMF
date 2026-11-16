@@ -18,23 +18,27 @@ of its saddle. All endpoint derivatives are taken within the physical interval,
 so the coalesced case a=0 is included.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set Filter Asymptotics
 open scoped Topology
 namespace DLMF.AsymptoticApproximations.CosineEndpoint
 
 /-- The cosine phase in Olver, Chapter 9, §10, pp. 346–351. -/
+@[expose]
 def phase (a θ : ℝ) : ℝ := Real.cos θ + θ * Real.sin a
 
 /-- The endpoint distance of the canonical quadratic saddle. -/
+@[expose]
 def saddle (a : ℝ) : ℝ := Real.sqrt (2 * (phase a a - 1))
 
 /-- The transformed upper endpoint of the finite cosine integral. -/
+@[expose]
 def upperEndpoint (a : ℝ) : ℝ :=
   saddle a + Real.sqrt (2 * (phase a a - phase a (Real.pi / 2)))
 
 /-- The two monotone branches of the actual cosine-phase inverse.
 Olver, Chapter 9, §10, pp. 346–351. -/
+@[expose]
 def inverse (a w : ℝ) : ℝ :=
   if w ≤ saddle a then
     Function.invFunOn (phase a) (Icc 0 a) (1 + saddle a * w - w ^ 2 / 2)
@@ -43,12 +47,14 @@ def inverse (a w : ℝ) : ℝ :=
 
 /-- The actual inverse-Jacobian Taylor coefficient, including the one-sided
 coalesced endpoint. Olver, Chapter 9, §10. -/
+@[expose]
 def coefficient (s : ℕ) (a : ℝ) : ℝ :=
   iteratedDerivWithin s (derivWithin (inverse a) (Icc 0 (upperEndpoint a)))
     (Icc 0 (upperEndpoint a)) (saddle a) / s.factorial
 
 /-- The Gaussian moment with its original centered lower endpoint.
 Olver, Chapter 9, §10, pp. 346–351. -/
+@[expose]
 def moment (s : ℕ) (a x : ℝ) : ℝ :=
   ∫ w in Ioi (0 : ℝ), Real.exp (-x * (w - saddle a) ^ 2 / 2) * (w - saddle a) ^ s
 

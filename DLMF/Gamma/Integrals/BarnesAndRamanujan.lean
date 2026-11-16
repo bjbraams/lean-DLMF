@@ -5,6 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
+
+import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
+
 public import DLMF.Gamma.Polygamma
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 import DLMF.Gamma.RecipGammaDeriv
@@ -34,9 +38,16 @@ the Gamma-ratio bounds and holomorphic parameter dependence used for Ramanujan's
   `Re(a+b+c+d) > 3`.
 * `integral_cos_rpow_mul_cexp`: the integral `∫_{-π/2}^{π/2} cos^α x e^{iζx} dx` for all complex
   `ζ`.
+
+
+## Upstream results
+
+The proof of `DLMF.Gamma.RamanujanIntegral.norm_Gamma_le_Gamma_re` uses
+`Complex.norm_Gamma_le_Gamma_re` from `TauCeti.Analysis.SpecialFunctions.Gamma.Vertical`.
+
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Filter
 
@@ -90,6 +101,7 @@ With `s = 2t`, `mellin_barnes_beta` at `σ = 0`, `a = b = α` and `x = v⁻²` r
 `∫ Γ(α + is/2) Γ(α - is/2) v^{is} ds = 4π Γ(2α) (v + 1/v)^{-2α}` for `v > 0`. Both sides are
 holomorphic for `re v > 0`, and 5.13.2 is the value at `v = e^{i(π/2 - b)}`. -/
 /-- `Γ(α + is/2) Γ(α - is/2)`, the integrand of 5.13.2 in the variable `s = 2t`. -/
+@[expose]
 def normSqHalfB (α : ℝ) (s : ℝ) : ℂ :=
   Complex.Gamma (α + I * ((s : ℂ) / 2)) * Complex.Gamma (α - I * ((s : ℂ) / 2))
 
@@ -448,13 +460,8 @@ namespace RamanujanIntegral
 
 /-- `|Γ(x+iy)| ≤ Γ(x)` for `x > 0`. -/
 theorem norm_Gamma_le_Gamma_re {z : ℂ} (hz : 0 < z.re) : ‖Complex.Gamma z‖ ≤ Real.Gamma z.re := by
-  have h := norm_Gamma_sq_eq hz z.im
-  rw [show ((z.re : ℂ) + I * z.im) = z by rw [mul_comm]; exact re_add_im z] at h
-  have hG := Real.Gamma_pos_of_pos hz
-  have hP := one_le_gammaVertProd z.re z.im
-  have h2 : ‖Complex.Gamma z‖ ^ 2 ≤ Real.Gamma z.re ^ 2 := by
-    rw [h]; exact div_le_self (by positivity) hP
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) hG.le two_ne_zero).1 h2
+  apply_rules [Complex.norm_Gamma_le_Gamma_re]
+
 
 /-- `∏ₖ (1 + y²/(x + k)²)` is monotone in `|y|`: it is at most its value at `Y ≥ |y|`. -/
 theorem gammaVertProd_le_of_abs_le {x y Y : ℝ} (hx : 0 < x) (hy : |y| ≤ Y) :
@@ -526,6 +533,7 @@ theorem norm_sin_le_exp_abs_im (z : ℂ) : ‖Complex.sin z‖ ≤ Real.exp |z.i
         linarith
 
 /-- Two-sided comparison `c t^w Γ(t) ≤ Γ(t+w) ≤ C t^w Γ(t)` for large `t`. -/
+@[expose]
 def GammaShiftBound (w : ℝ) : Prop :=
   ∃ c C T : ℝ, 0 < c ∧ 0 < T ∧ ∀ t : ℝ, T ≤ t →
     c * t ^ w * Real.Gamma t ≤ Real.Gamma (t + w) ∧ Real.Gamma (t + w) ≤ C * t ^ w * Real.Gamma t
@@ -757,6 +765,7 @@ theorem mul_recip_le_of_le_mul {x y k : ℝ} (hk : 0 ≤ k) (hy : 0 ≤ y) (h : 
   · simpa using hk
 
 /-- The integrand of Ramanujan's integral 5.13.4. -/
+@[expose]
 def ramanujanIntegrand (a b c d : ℂ) (t : ℝ) : ℂ :=
   1 / (Complex.Gamma (a + t) * Complex.Gamma (b + t) * Complex.Gamma (c - t) *
     Complex.Gamma (d - t))
@@ -1089,7 +1098,7 @@ theorem differentiable_integral_cos_rpow_mul_exp {α : ℝ} (hα : -1 < α) :
     (Eventually.of_forall fun ζ => ((measurable_cos_rpow α).mul (by fun_prop :
       Measurable fun x : ℝ => Complex.exp (ζ * x * I))).aestronglyMeasurable)
     (by
-      refine (intervalIntegrable_ofReal hw).mul_continuousOn ?_
+      refine (IntervalIntegrable.ofReal (𝕜 := ℂ) hw).mul_continuousOn ?_
       exact (by fun_prop : Continuous fun x : ℝ => Complex.exp (ζ₀ * x * I)).continuousOn)
     (((measurable_cos_rpow α).mul (by fun_prop : Measurable fun x : ℝ =>
       ((x : ℂ) * I) * Complex.exp (ζ₀ * x * I))).aestronglyMeasurable)

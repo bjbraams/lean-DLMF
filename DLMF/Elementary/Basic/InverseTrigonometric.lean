@@ -42,7 +42,7 @@ logarithms and square roots off their cuts. The multivalued inverses, path integ
 and logarithmic forms are in `DLMF.Elementary.Trigonometric.InverseBranches`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set
 
@@ -51,37 +51,46 @@ open scoped Real Topology
 namespace DLMF.Elementary
 
 /-- Principal complex arcsine off its cuts; its assigned cut values select one bank only. -/
-@[dlmf 4.23.E19]
+@[expose,
+  dlmf 4.23.E19]
 def arcsinPrincipal (z : ℂ) : ℂ := -I*Complex.log (Complex.sqrt (1-z^2)+I*z)
 
 /-- Principal complex arccosine off its cuts. -/
-@[dlmf 4.23.E16]
+@[expose,
+  dlmf 4.23.E16]
 def arccosPrincipal (z : ℂ) : ℂ := π/2-arcsinPrincipal z
 
 /-- Principal inverse cosecant, used on its cut domain with z nonzero. -/
-@[dlmf 4.23.E7]
+@[expose,
+  dlmf 4.23.E7]
 def arccscPrincipal (z : ℂ) : ℂ := arcsinPrincipal z⁻¹
 
 /-- Principal inverse secant, used on its cut domain with z nonzero. -/
-@[dlmf 4.23.E8]
+@[expose,
+  dlmf 4.23.E8]
 def arcsecPrincipal (z : ℂ) : ℂ := arccosPrincipal z⁻¹
 
 /-- Principal inverse cotangent off its central imaginary cut; its totalized value at zero is not a
 bank value. -/
-@[dlmf 4.23.E9]
+@[expose,
+  dlmf 4.23.E9]
 def arccotPrincipal (z : ℂ) : ℂ := Complex.arctan z⁻¹
 
 /-- The open arcsine/arccosine cut plane, excluding the two branch points. -/
+@[expose]
 def arcsinCutPlane : Set ℂ := {z | z.im≠0 ∨ |z.re|<1}
 
 /-- The open arctangent cut plane, excluding ±i; it equals `arcsinhDomain`
 (`arcsinhDomain_eq_arctanCutPlane`). -/
+@[expose]
 def arctanCutPlane : Set ℂ := {z | z.re≠0 ∨ |z.im|<1}
 
 /-- The reciprocal cut plane for inverse secant and cosecant. -/
+@[expose]
 def arccscCutPlane : Set ℂ := {z | z≠0 ∧ z⁻¹∈arcsinCutPlane}
 
 /-- The central imaginary cut is deleted for inverse cotangent. -/
+@[expose]
 def arccotCutPlane : Set ℂ := {z | z≠0 ∧ z⁻¹∈arctanCutPlane}
 
 /-- Formula under the stated hypotheses: `(1+z*I)/(1-z*I)∈Complex.slitPlane`. -/

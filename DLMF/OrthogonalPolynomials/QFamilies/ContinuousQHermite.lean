@@ -22,7 +22,7 @@ the orthogonality integrals reduce to finite sums that Cauchy's `q`-binomial the
 * `continuousQHermite_orthogonality`: DLMF 18.28.17.
 -/
 
-@[expose] public section
+public section
 open Complex Finset DLMF.QSeries DLMF.QSeries.TripleProduct
 open scoped Real
 

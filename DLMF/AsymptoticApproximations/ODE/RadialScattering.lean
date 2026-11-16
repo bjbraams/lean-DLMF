@@ -19,7 +19,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
 Theorem 6.1 and §6.2, pp. 449–451.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology Asymptotics
@@ -28,6 +28,7 @@ namespace DLMF.AsymptoticApproximations.Real
 
 /-- The weighted radial error control `G_nu(u,r)`.
 Olver, Chapter 12, (6.02), p. 449. -/
+@[expose]
 def radialScatteringControl (ν u : ℝ) (g : ℝ → ℝ) (r : ℝ) : ℝ :=
   Real.pi / 2 * ∫ t in 0..r, t * BesselEnvelope.modulus ν (u * t) ^ 2 * |g t|
 
@@ -38,6 +39,7 @@ theorem radialScatteringControl_def (ν u : ℝ) (g : ℝ → ℝ) (r : ℝ) :
 
 /-- The total weighted radial control, under the stated integrability hypothesis.
 Olver, Chapter 12, §6.2, p. 450. -/
+@[expose]
 def totalRadialScatteringControl (ν u : ℝ) (g : ℝ → ℝ) : ℝ :=
   Real.pi / 2 * ∫ t in Ioi (0 : ℝ), t * BesselEnvelope.modulus ν (u * t) ^ 2 * |g t|
 
@@ -48,6 +50,7 @@ theorem totalRadialScatteringControl_def (ν u : ℝ) (g : ℝ → ℝ) :
 
 /-- The first Born phase integral, with the source's negative sign.
 Olver, Chapter 12, (6.16), p. 451. -/
+@[expose]
 def bornPhaseShift (ν u : ℝ) (g : ℝ → ℝ) : ℝ :=
   -Real.pi / 2 * ∫ t in Ioi (0 : ℝ), t * (Complex.besselJ ν (u * t)).re ^ 2 * g t
 
@@ -57,6 +60,7 @@ theorem bornPhaseShift_def (ν u : ℝ) (g : ℝ → ℝ) : bornPhaseShift ν u 
 
 /-- The origin-normalized real radial solution. Olver, Chapter 12,
 Theorem 6.1, pp. 449–450. -/
+@[expose]
 def IsRadialScatteringSolution (l u : ℝ) (g w : ℝ → ℝ) : Prop :=
   ContinuousOn w (Ici 0) ∧ w 0 = 0 ∧ ContDiffOn ℝ 2 w (Ioi 0) ∧
     (∀ r : ℝ, 0 < r → deriv (deriv w) r =

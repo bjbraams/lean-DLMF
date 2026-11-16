@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
@@ -20,7 +20,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 10, §11,
 pp. 388–390.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set
 open scoped Real BigOperators
@@ -29,6 +29,7 @@ namespace DLMF.Bessel
 
 /-- The coefficient functions of the forced scaled modified Bessel equation.
 Olver, Chapter 10, §11, pp. 388–389. -/
+@[expose]
 def forcedModifiedBesselCoefficient (m : ℕ) : ℕ → ℂ → ℂ
   | 0 => fun z => -z ^ (m + 1) / (1 + z ^ 2)
   | n + 1 => fun z =>
@@ -66,6 +67,7 @@ theorem forcedModifiedBesselPartialSum_residual (m N : ℕ) {ν z : ℂ}
 /-- One particular solution selected by the lower `I` and upper `K` ray integrals.
 For positive real `nu` and `Re z>0` these integrals converge. This definition
 is independent of the asymptotic truncation. Olver, Chapter 10, §11, pp. 389–390. -/
+@[expose]
 def forcedModifiedBesselParticular (m : ℕ) (ν : ℝ) (z : ℂ) : ℂ :=
   -z ^ (m + 1) *
     (besselI ν (ν * z) * (∫ s : ℝ in Ioi 1, besselK ν (ν * z * s) * (s : ℂ) ^ m) +

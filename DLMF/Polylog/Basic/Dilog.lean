@@ -36,7 +36,7 @@ are in `DLMF.Polylog.Dilog`. The complex polylogarithm `DLMF.Zeta.polylog` of ar
 (the continuation to `ℂ \ [1, ∞)`) is defined separately in `DLMF.Zeta.Basic.Polylog`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology Real
@@ -48,6 +48,7 @@ namespace DLMF.Polylog
 open DLMF.Zeta (polylogSeries polylogSeries_natCast polylogSeries_zero_arg)
 
 /-- The kernel `-log(1-t)/t`, extended by its limit `1` at `t = 0`. -/
+@[expose]
 def dilogKernel (t : ℝ) : ℝ := dslope (fun t => -Real.log (1 - t)) 0 t
 
 /-- The kernel away from `0`. -/
@@ -72,7 +73,8 @@ theorem continuousAt_dilogKernel {t : ℝ} (ht : t < 1) : ContinuousAt dilogKern
   · exact (continuousAt_dslope_of_ne h0).mpr hd.continuousAt
 
 /-- The real dilogarithm `Li₂(x) = ∫₀ˣ -log(1-t)/t dt`, meaningful for `x ≤ 1` (Duverney (8.13)). -/
-@[dlmf 25.12.E2]
+@[expose,
+  dlmf 25.12.E2]
 def Real.dilog (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, dilogKernel t
 
 /-- The kernel is continuous on `(-∞, 1)`. -/

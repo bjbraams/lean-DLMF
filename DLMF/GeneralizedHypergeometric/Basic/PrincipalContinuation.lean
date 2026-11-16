@@ -20,7 +20,7 @@ public import DLMF.Hypergeometric.Basic.PrincipalBranch
 * `generalizedHypergeometricLower`: values on the lower side of the cut.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -44,7 +44,8 @@ structure PrincipalContinuation (a b : Multiset ℂ) where
 /-- Regularized principal generalized hypergeometric function.
 For `p>q+1` this expression retains only the totalized series; use Barnes values instead.
 The guarded choice keeps local series facts independent of the separate existence admission. -/
-@[dlmf 16.2.E5]
+@[expose,
+  dlmf 16.2.E5]
 def regularizedGeneralizedHypergeometric (a b : Multiset ℂ) (z : ℂ) : ℂ := by
   classical
   exact if a.card = b.card + 1 then
@@ -53,10 +54,12 @@ def regularizedGeneralizedHypergeometric (a b : Multiset ℂ) (z : ℂ) : ℂ :=
   else Complex.regularizedHGFun a b z
 
 /-- Ordinary principal generalized hypergeometric values, valid for regular lower parameters. -/
+@[expose]
 def generalizedHypergeometric (a b : Multiset ℂ) (z : ℂ) : ℂ := gammaProduct b *
     regularizedGeneralizedHypergeometric a b z
 
 /-- Lower-side principal cut values; conjugate the parameters as well as the variable. -/
+@[expose]
 def generalizedHypergeometricLower (a b : Multiset ℂ) (z : ℂ) : ℂ :=
   star (generalizedHypergeometric (a.map star) (b.map star) (star z))
 

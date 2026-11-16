@@ -10,8 +10,8 @@ public import Mathlib.Analysis.SpecialFunctions.Bernstein
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Echelon.Zsqrtd
 public import Mathlib.Tactic.Inclusion.Extension.Core.Core
 public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
@@ -67,7 +67,7 @@ of `ℝ`. Values outside the former domain are totalized by the displayed formul
 mathematical assertions there.
 -/
 
-@[expose] public section
+public section
 open Set Filter
 open scoped Topology
 noncomputable section
@@ -185,15 +185,18 @@ theorem exists_iterate_log_mem_Ico {x : ℝ} (hx : 1 < x) :
   linarith [this.1, this.2]
 
 /-- The first logarithmic iterate landing in the fundamental interval. -/
+@[expose]
 def logIterationCount (x : ℝ) : ℕ :=
   if hx : 1 < x then Nat.find (exists_iterate_log_mem_Ico hx) else 0
 
 /-- The simplest generalized exponential (4.12.5–4.12.7). -/
+@[expose]
 def generalizedExp (x : ℝ) : ℝ :=
   if x < 0 then Real.log (x + 1)
   else (Real.exp^[⌊x⌋₊]) (x - ⌊x⌋₊)
 
 /-- Its inverse generalized logarithm (4.12.5, 4.12.8–4.12.10). -/
+@[expose]
 def generalizedLog (x : ℝ) : ℝ :=
   if x < 0 then Real.exp x - 1
   else if x ≤ 1 then x
@@ -538,9 +541,11 @@ theorem generalizedLog_contDiff : ContDiff ℝ 1 generalizedLog := by
   exact Q n x (by linarith)
 
 /-- A nonlinear increasing reparametrization commuting with unit shifts. -/
+@[expose]
 def floorFractSqReparam (x : ℝ) : ℝ := ⌊x⌋ + (Int.fract x)^2
 
 /-- The inverse of `floorFractSqReparam`. -/
+@[expose]
 def floorFractSqrtReparam (x : ℝ) : ℝ := ⌊x⌋ + Real.sqrt (Int.fract x)
 
 /-- The reparametrization commutes with unit shifts. -/

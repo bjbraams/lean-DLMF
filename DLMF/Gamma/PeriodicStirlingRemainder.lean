@@ -15,7 +15,7 @@ p. 622 (synopsis AAR-D.2.1–D.3.2), compared with Theorem 1.4.2,
 p. 20 (synopsis AAR-1.4.1–1.4.5). The last Bernoulli term is separated explicitly.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Finset
 

@@ -16,7 +16,7 @@ Integral shifts have total weight `M`; all retained lower factors, rather
 than every possible lower factor, are required nonzero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- The terminating classical Karlsson–Minton evaluation,

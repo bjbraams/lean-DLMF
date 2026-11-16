@@ -37,7 +37,7 @@ This file treats the large-argument expansions of `U(a,z)` and `V(a,z)` in secto
   12.11.1).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -46,11 +46,13 @@ namespace DLMF.Confluent
 
 /-- The order-`s` term `(-1)^s (a+1/2)_{2s}/(s! (2z²)^s)` in the large-argument expansion of the
 cylinder function U. -/
+@[expose]
 def pcfUTerm (a z : ℂ) (s : ℕ) : ℂ :=
   (-1)^s*pochhammer (1/2+a) (2*s)/((s.factorial:ℂ)*(2*z^2)^s)
 
 /-- The order-`s` term `(1/2-a)_{2s}/(s! (2z²)^s)` in the large-argument expansion of the cylinder
 function V. -/
+@[expose]
 def pcfVTerm (a z : ℂ) (s : ℕ) : ℂ :=
   pochhammer (1/2-a) (2*s)/((s.factorial:ℂ)*(2*z^2)^s)
 
@@ -876,13 +878,15 @@ theorem parabolicCylinderV_integer_zero (n : ℤ) :
 
 /-- The leading complex phase coordinate for the `s`th large cylinder zero, including the
 logarithm of its Gamma connection coefficient. -/
-@[dlmf 12.11.E2]
+@[expose,
+  dlmf 12.11.E2]
 def pcfZeroTau (a : ℝ) (s : ℕ) : ℂ :=
   (2*s+1/2-a:ℂ)*π+I*log ((π:ℂ)^(-1/2:ℂ)*2^(-a-1/2:ℂ)*Gamma (1/2+a))
 
 /-- The logarithmic correction `log (pcfZeroTau a s) - πi/2` in the expansion of the large
 cylinder zeros. -/
-@[dlmf 12.11.E3]
+@[expose,
+  dlmf 12.11.E3]
 def pcfZeroLambda (a : ℝ) (s : ℕ) : ℂ :=
   log (pcfZeroTau a s)-π*I/2
 

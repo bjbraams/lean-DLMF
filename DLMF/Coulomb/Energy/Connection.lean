@@ -51,7 +51,7 @@ DLMF errata, checked numerically with mpmath to 30–40 digits; the corrected fo
   `c = (-1)^ℓ (π(2ν)^{1/2} K)^{-1} ζ_ℓ(-ν,r)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Real Nat Topology ComplexConjugate

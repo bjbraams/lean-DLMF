@@ -36,7 +36,7 @@ Integral representations of `E₁`, `Ei`, `Ein`, `si` and the auxiliary function
 * `expIntE1_continuedFraction`: the continued fraction for `E₁` (DLMF 6.9.1).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core

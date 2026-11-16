@@ -57,7 +57,7 @@ from 35.4.2–35.4.3, and for `m = 1` against mpmath):
   (compare 35.6.4; for `m = 1`, `p = q = 0` the printed formula fails).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset Filter
 open scoped Nat MatrixOrder Topology

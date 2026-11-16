@@ -36,7 +36,7 @@ and phase of DLMF 12.14.5–12.14.7.
 * `pcfGammaPhase_spec`: the polar form of `Γ(1/2 + ia)` (DLMF 12.14.7).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -48,31 +48,36 @@ open DLMF.Bessel
 
 /-- The value at zero of the normalized real Weber function W, given by the modulus of a
 quarter-shifted Gamma ratio. -/
-@[dlmf 12.14.E1]
+@[expose,
+  dlmf 12.14.E1]
 def pcfWZero (a : ℝ) : ℝ :=
   2^(-3/4:ℝ)*Real.sqrt ‖Gamma (1/4+I*a/2)/Gamma (3/4+I*a/2)‖
 
 /-- The derivative at zero of the normalized real Weber function W, with its negative Gamma-ratio
 normalization. -/
-@[dlmf 12.14.E2]
+@[expose,
+  dlmf 12.14.E2]
 def pcfWDerivZero (a : ℝ) : ℝ :=
   -2^(-1/4:ℝ)*Real.sqrt ‖Gamma (3/4+I*a/2)/Gamma (1/4+I*a/2)‖
 
 /-- The even entire solution of the oscillatory Weber equation, obtained by rotating the even
 cylinder solution. -/
-@[dlmf 12.14.E15]
+@[expose,
+  dlmf 12.14.E15]
 def pcfWEven (a z : ℂ) : ℂ :=
   parabolicCylinderEven (-I*a) (exp (π*I/4)*z)
 
 /-- The odd entire solution of the oscillatory Weber equation, with the phase factor chosen to
 preserve its initial derivative. -/
-@[dlmf 12.14.E16]
+@[expose,
+  dlmf 12.14.E16]
 def pcfWOdd (a z : ℂ) : ℂ :=
   exp (-π*I/4)*parabolicCylinderOdd (-I*a) (exp (π*I/4)*z)
 
 /-- The real-normalized Weber function W, formed from its even and odd entire solutions with the
 prescribed initial values. -/
-@[dlmf 12.14.E8]
+@[expose,
+  dlmf 12.14.E8]
 def pcfW (a : ℝ) (z : ℂ) : ℂ :=
   pcfWZero a*pcfWEven a z+pcfWDerivZero a*pcfWOdd a z
 
@@ -143,6 +148,7 @@ theorem pcfWOdd_kummer (a z : ℂ) :
     linear_combination (z * exp (I*z^2/4)*kummerM (3/4+I*a/2) (3/2) (-I*z^2/2)) * h1
 
 /-- Derivative of `W(a,z)`. -/
+@[expose]
 def pcfWDeriv (a : ℝ) (z : ℂ) : ℂ :=
   pcfWZero a * (exp (π*I/4) * parabolicCylinderEvenDeriv (-I*a) (exp (π*I/4)*z)) +
     pcfWDerivZero a * parabolicCylinderOddDeriv (-I*a) (exp (π*I/4)*z)
@@ -270,7 +276,8 @@ theorem pcfW_wronskian (a : ℝ) (z : ℂ) :
   linear_combination (-2) * this
 
 /-- The positive connection factor `√(1+exp(2πa)) - exp(πa)` for the real Weber function. -/
-@[dlmf 12.14.E5]
+@[expose,
+  dlmf 12.14.E5]
 def pcfWK (a : ℝ) : ℝ :=
   Real.sqrt (1+Real.exp (2*π*a))-Real.exp (π*a)
 
@@ -289,7 +296,8 @@ theorem pcfWK_recip (a : ℝ) :
   nlinarith [hE]
 
 /-- Continuous argument of Gamma along the vertical line, normalized to zero at a=0. -/
-@[dlmf 12.14.E7]
+@[expose,
+  dlmf 12.14.E7]
 def pcfGammaPhase (a : ℝ) : ℝ :=
   ∫ t : ℝ in 0..a, (Complex.digamma (1/2+I*t)).re
 
@@ -377,7 +385,8 @@ theorem pcfGammaPhase_spec (a : ℝ) :
   ring
 
 /-- The Weber connection phase `π/8` plus half the chosen Gamma phase. -/
-@[dlmf 12.14.E6]
+@[expose,
+  dlmf 12.14.E6]
 def pcfWRho (a : ℝ) : ℝ :=
   π/8+pcfGammaPhase a/2
 

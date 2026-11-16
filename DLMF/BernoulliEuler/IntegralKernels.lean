@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.MeasureTheory.Integral.Exp.Decay
+
 public import DLMF.BernoulliEuler.Series
 public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 
@@ -30,9 +32,19 @@ This file provides the analytic tools for the integral representations DLMF 24.7
   the four kernels at real `x ∈ (0, 1)` as limits of trigonometric sums.
 * `differentiableOn_integral_div_cosh_sub_cos`: holomorphy of the kernel integrals in the strip
   `0 < Re x < 1`, from the lower bound `|cosh 2πt - cos 2πx| ≥ sin²(π Re x) e^{2πt}/2`.
+
+
+## Upstream results
+
+The proof of `DLMF.BernoulliEuler.integral_pow_mul_exp_neg_mul` uses
+`TauCeti.integral_pow_mul_exp_neg_mul_Ioi` from `TauCeti.MeasureTheory.Integral.Exp.Decay`.
+
+The proof of `DLMF.BernoulliEuler.integrableOn_pow_mul_exp_neg_mul` uses
+`TauCeti.integrableOn_pow_mul_exp_neg_mul_Ioi` from `TauCeti.MeasureTheory.Integral.Exp.Decay`.
+
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -44,21 +56,14 @@ namespace DLMF.BernoulliEuler
 /-- `∫₀^∞ tᵐ e^{-λt} dt = m!/λ^{m+1}`. -/
 private lemma integral_pow_mul_exp_neg_mul (m : ℕ) {l : ℝ} (hl : 0 < l) :
     ∫ t in Ioi (0 : ℝ), t ^ m * Real.exp (-(l * t)) = m ! / l ^ (m + 1) := by
-  have key := Real.integral_rpow_mul_exp_neg_mul_Ioi (by positivity : (0 : ℝ) < m + 1) hl
-  have e : ∀ t ∈ Ioi (0 : ℝ), t ^ ((m : ℝ) + 1 - 1) * Real.exp (-(l * t)) =
-      t ^ m * Real.exp (-(l * t)) := fun t _ => by
-    rw [add_sub_cancel_right, Real.rpow_natCast]
-  rw [setIntegral_congr_fun measurableSet_Ioi e] at key
-  rw [key, Real.Gamma_nat_eq_factorial, Real.div_rpow zero_le_one hl.le, Real.one_rpow,
-    show ((m : ℝ) + 1) = ((m + 1 : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast]
-  ring
+  apply_rules [TauCeti.integral_pow_mul_exp_neg_mul_Ioi]
 
+
+/-- A natural power times a decaying exponential is integrable on the positive half-line. -/
 private lemma integrableOn_pow_mul_exp_neg_mul (m : ℕ) {l : ℝ} (hl : 0 < l) :
     IntegrableOn (fun t : ℝ => t ^ m * Real.exp (-(l * t))) (Ioi 0) := by
-  have h := integrableOn_rpow_mul_exp_neg_mul_rpow (s := m) (p := 1) (b := l)
-    (by have := (Nat.cast_nonneg m : (0:ℝ) ≤ m); linarith) one_pos hl
-  refine h.congr_fun (fun t ht => ?_) measurableSet_Ioi
-  simp [Real.rpow_natCast, neg_mul]
+  apply_rules [TauCeti.integrableOn_pow_mul_exp_neg_mul_Ioi]
+
 
 /-- A function continuous on `(0, ∞)` and dominated by `C tᵐ e^{-λt}` is integrable there, with
 integral of norm at most `C m!/λ^{m+1}`. -/
@@ -93,6 +98,7 @@ private lemma min_le_re_one_sub_kernel {b η t : ℝ} (hb : 0 ≤ b * t) :
   · exact (min_le_left _ _).trans (by nlinarith)
   · exact (min_le_right _ _).trans (by nlinarith)
 
+/-- The geometric-kernel denominator is bounded below by its real-part estimate. -/
 private lemma norm_one_sub_kernel_ge {b η t : ℝ} (hb : 0 ≤ b * t) :
     min 1 (1 - Real.cos η) ≤ ‖1 - cexp (((-(b * t) : ℝ) : ℂ) + η * I)‖ :=
   (min_le_re_one_sub_kernel hb).trans (Complex.re_le_norm _)
@@ -107,6 +113,7 @@ private lemma integral_pow_mul_kernel (m : ℕ) {a : ℝ} (ha : 0 < a) (b : ℝ)
   simp_rw [e]
   rw [integral_const_mul, integral_complex_ofReal, integral_pow_mul_exp_neg_mul m ha]
 
+/-- The oscillatory exponential moment is integrable on the positive half-line. -/
 private lemma integrableOn_pow_mul_kernel (m : ℕ) {a : ℝ} (ha : 0 < a) (b : ℝ) :
     IntegrableOn (fun t : ℝ => (t : ℂ) ^ m * cexp (((-(a * t) : ℝ) : ℂ) + b * I)) (Ioi 0) := by
   refine (integrableOn_and_norm_integral_le (C := 1) m ha (Continuous.continuousOn
@@ -188,6 +195,7 @@ theorem tendsto_sum_integral_pow_mul_geometric (m : ℕ) {α β : ℝ} (hα : 0 
   exact (hrem N).2
 
 
+/-- Factorization of the geometric kernel used in the Bernoulli integral. -/
 private lemma kernel_factor (u v : ℂ) : cosh v - cos u =
     (cexp v - cexp (u * I)) * (cexp v * cexp (u * I) - 1) / (2 * cexp v * cexp (u * I)) := by
   rw [Complex.cos, Complex.cosh, show -u * I = -(u * I) by ring, Complex.exp_neg,
@@ -197,6 +205,7 @@ private lemma kernel_factor (u v : ℂ) : cosh v - cos u =
   field_simp
   ring
 
+/-- The geometric-kernel denominator is nonzero on its integration domain. -/
 private lemma kernel_ne {u v : ℂ} (h : cosh v - cos u ≠ 0) :
     cexp v - cexp (u * I) ≠ 0 ∧ cexp v * cexp (u * I) - 1 ≠ 0 := by
   rw [kernel_factor] at h
@@ -245,9 +254,11 @@ theorem geometric_kernel_sub {u v : ℂ} (h : cosh v - cos u ≠ 0) :
   ring
 
 
+/-- The exponential at twice the argument is the square of the exponential. -/
 private lemma cexp_two_mul (z : ℂ) : cexp (2 * z) = cexp z ^ 2 := by
   rw [two_mul, Complex.exp_add, sq]
 
+/-- The Euler integral kernel has the stated factorization and nonzero denominator. -/
 private lemma euler_kernel_setup {a b : ℂ} (h : cosh (2 * b) - cos (2 * a) ≠ 0) :
     cexp b ^ 2 - cexp (a * I) ^ 2 ≠ 0 ∧ cexp b ^ 2 * cexp (a * I) ^ 2 - 1 ≠ 0 := by
   obtain ⟨h1, h2⟩ := kernel_ne h
@@ -313,6 +324,7 @@ private lemma cosh_mul_abs_sin_le_norm_sinh (X Y : ℝ) :
     Complex.I_im, mul_zero, zero_mul, add_zero, mul_one, Complex.mul_re, sub_zero, zero_add]
   rw [abs_mul, abs_of_pos (Real.cosh_pos X)]
 
+/-- The hyperbolic-cosine difference has its exponential factorization. -/
 private lemma cosh_sub_cos_eq (t : ℝ) (y : ℂ) :
     Complex.cosh (2 * π * t) - Complex.cos (2 * π * y) =
       2 * Complex.sinh (π * t + π * y * I) * Complex.sinh (π * t - π * y * I) := by
@@ -383,6 +395,7 @@ private lemma isOpen_strip : IsOpen {x : ℂ | 0 < x.re ∧ x.re < 1} :=
   (isOpen_lt continuous_const Complex.continuous_re).inter
     (isOpen_lt Complex.continuous_re continuous_const)
 
+/-- The hyperbolic-cosine difference is nonzero in the stated parameter range. -/
 private lemma cosh_sub_cos_ne_zero {y : ℂ} (hy : 0 < y.re ∧ y.re < 1) (t : ℝ) :
     Complex.cosh (2 * π * t) - Complex.cos (2 * π * y) ≠ 0 := by
   intro h
@@ -445,6 +458,7 @@ theorem differentiableOn_integral_div_cosh_sub_cos (m : ℕ) (N : ℂ → ℝ �
           ring
 
 
+/-- Away from integers, the cosine of `2πx` is strictly less than one. -/
 private lemma cos_two_pi_mul_lt_one {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
     Real.cos (2 * π * x) < 1 := by
   refine lt_of_le_of_ne (Real.cos_le_one _) fun h => ?_
@@ -453,12 +467,14 @@ private lemma cos_two_pi_mul_lt_one {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
   have : 0 < 2 * π * x := by positivity
   linarith
 
+/-- The sum of opposite complex exponentials equals twice the hyperbolic cosine. -/
 private lemma cexp_add_cexp_neg (a : ℝ) :
     cexp ((a : ℂ) * I) + cexp (((-a : ℝ) : ℂ) * I) = ((2 * Real.cos a : ℝ) : ℂ) := by
   push_cast
   rw [Complex.cos, show -(a : ℂ) * I = -((a : ℂ) * I) by ring]
   ring
 
+/-- The difference of opposite complex exponentials equals twice the hyperbolic sine. -/
 private lemma cexp_sub_cexp_neg (a : ℝ) :
     cexp ((a : ℂ) * I) - cexp (((-a : ℝ) : ℂ) * I) = I * ((2 * Real.sin a : ℝ) : ℂ) := by
   push_cast
@@ -468,6 +484,7 @@ private lemma cexp_sub_cexp_neg (a : ℝ) :
   rw [Complex.I_sq]
   ring
 
+/-- The real embedding lies in the stated complex strip. -/
 private lemma mem_strip_ofReal {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
     0 < (x : ℂ).re ∧ (x : ℂ).re < 1 := by simpa using ⟨hx0, hx1⟩
 

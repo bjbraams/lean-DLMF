@@ -39,7 +39,7 @@ The Wronskians are proved first for non-integer order and extended to all orders
 in `μ` (`legendre_eq_of_continuous_nonint`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -702,7 +702,8 @@ theorem associated_wronskian_9 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) 
 
 /-- DLMF 14.29.1: `f` satisfies the generalized Legendre equation at `z`, `(1-z²) f'' - 2z f' +
 (ν(ν+1) - μ₁²/(2(1-z)) - μ₂²/(2(1+z))) f = 0`. -/
-@[dlmf 14.29.E1]
+@[expose,
+  dlmf 14.29.E1]
 def IsGeneralizedLegendreSolution (ν μ₁ μ₂ : ℂ) (f : ℂ → ℂ) (z : ℂ) : Prop :=
   (1-z^2)*iteratedDeriv 2 f z-2*z*deriv f z+(ν*(ν+1)-μ₁^2/(2*(1-z))-μ₂^2/(2*(1+z)))*f z=0
 

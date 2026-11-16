@@ -17,7 +17,7 @@ parametrizations of the asymptotic expansions 9.9.6–9.9.13.
 
 ## Main definitions
 
-* `ComplexBiZeros.Z`, `ComplexBiZeros.W`, `ComplexBiZeros.normalizedBi`,
+* `ComplexBiZeros.inverseZeta`, `ComplexBiZeros.rotatedInverseZeta`, `ComplexBiZeros.normalizedBi`,
   `ComplexBiZeros.normalizedBiDeriv`, `ComplexBiZeros.center`: the variable `u = -2ζ`, the
   normalized `Bi`, `Bi'` and the model zeros.
 
@@ -37,7 +37,7 @@ parametrizations of the asymptotic expansions 9.9.6–9.9.13.
   functions `T`, `U`, `V`, `W` of DLMF 9.9.6–9.9.13.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -54,7 +54,8 @@ section UpperZeros
 open Metric
 
 /-- The inverse of `z ↦ -2ζ(z)` on the upper sector. -/
-noncomputable def ComplexBiZeros.Z (u : ℂ) : ℂ := exp (2 / 3 * log (-(3 / 4 : ℂ) * u))
+@[expose]
+noncomputable def ComplexBiZeros.inverseZeta (u : ℂ) : ℂ := exp (2 / 3 * log (-(3 / 4 : ℂ) * u))
 
 /-- The imaginary part of `(2/3) log(-(3/4) u)` lies in `(-π, π]`. -/
 theorem ComplexBiZeros.im_bound (u : ℂ) :
@@ -67,40 +68,42 @@ theorem ComplexBiZeros.im_bound (u : ℂ) :
   rw [this]; constructor <;> nlinarith
 
 /-- `log Z(u) = (2/3) log(-(3/4) u)`. -/
-theorem ComplexBiZeros.log_Z (u : ℂ) : log (ComplexBiZeros.Z u) = 2 / 3 * log (-(3 / 4 : ℂ) * u) :=
+theorem ComplexBiZeros.log_inverseZeta (u : ℂ) : log (ComplexBiZeros.inverseZeta u) = 2 / 3 * log
+    (-(3 / 4 : ℂ) * u) :=
   log_exp (ComplexBiZeros.im_bound u).1 (ComplexBiZeros.im_bound u).2
 
 /-- `arg Z(u) = (2/3) arg(-(3/4) u)`. -/
-theorem ComplexBiZeros.arg_Z (u : ℂ) : arg (ComplexBiZeros.Z u) = 2 / 3 *
+theorem ComplexBiZeros.arg_inverseZeta (u : ℂ) : arg (ComplexBiZeros.inverseZeta u) = 2 / 3 *
     arg (-(3 / 4 : ℂ) * u) := by
-  rw [← log_im, ComplexBiZeros.log_Z]; simp [log_im]
+  rw [← log_im, ComplexBiZeros.log_inverseZeta]; simp [log_im]
 
 /-- `Z(u) ≠ 0`. -/
-theorem ComplexBiZeros.Z_ne_zero (u : ℂ) : ComplexBiZeros.Z u ≠ 0 := exp_ne_zero _
+theorem ComplexBiZeros.inverseZeta_ne_zero (u : ℂ) : ComplexBiZeros.inverseZeta u ≠ 0 := exp_ne_zero
+    _
 
 /-- Complex powers of `Z(u)`: `Z(u)^w = exp((2/3) log(-(3/4) u) w)`. -/
-theorem ComplexBiZeros.cpow_Z (u w : ℂ) :
-    ComplexBiZeros.Z u ^ w = exp (2 / 3 * log (-(3 / 4 : ℂ) * u) * w) := by
-  rw [cpow_def_of_ne_zero (ComplexBiZeros.Z_ne_zero u), ComplexBiZeros.log_Z]
+theorem ComplexBiZeros.cpow_inverseZeta (u w : ℂ) :
+    ComplexBiZeros.inverseZeta u ^ w = exp (2 / 3 * log (-(3 / 4 : ℂ) * u) * w) := by
+  rw [cpow_def_of_ne_zero (ComplexBiZeros.inverseZeta_ne_zero u), ComplexBiZeros.log_inverseZeta]
 
 /-- `ζ(Z(u)) = -u/2` for `u ≠ 0`, so `Z` inverts `z ↦ -2ζ(z)`. -/
-theorem ComplexBiZeros.zeta_Z {u : ℂ} (hu : u ≠ 0) : airyZetaComplex
-    (ComplexBiZeros.Z u) = -u / 2 := by
+theorem ComplexBiZeros.zeta_inverseZeta {u : ℂ} (hu : u ≠ 0) : airyZetaComplex
+    (ComplexBiZeros.inverseZeta u) = -u / 2 := by
   unfold airyZetaComplex
-  rw [ComplexBiZeros.cpow_Z, show 2 / 3 * log (-(3 / 4 : ℂ) * u) * (3 / 2) =
+  rw [ComplexBiZeros.cpow_inverseZeta, show 2 / 3 * log (-(3 / 4 : ℂ) * u) * (3 / 2) =
       log (-(3 / 4 : ℂ) * u) by ring,
     exp_log (mul_ne_zero (by norm_num) hu)]
   ring
 
 /-- `Z(u)^{1/4} = exp(log(-(3/4) u)/6)`. -/
-theorem ComplexBiZeros.quarter_Z (u : ℂ) :
-    ComplexBiZeros.Z u ^ (1 / 4 : ℂ) = exp (log (-(3 / 4 : ℂ) * u) / 6) := by
-  rw [ComplexBiZeros.cpow_Z]; congr 1; ring
+theorem ComplexBiZeros.quarter_inverseZeta (u : ℂ) :
+    ComplexBiZeros.inverseZeta u ^ (1 / 4 : ℂ) = exp (log (-(3 / 4 : ℂ) * u) / 6) := by
+  rw [ComplexBiZeros.cpow_inverseZeta]; congr 1; ring
 
 /-- `‖Z(u)‖ = exp((2/3) log ‖(3/4) u‖)`, the modulus `‖(3/4) u‖^{2/3}` for `u ≠ 0`. -/
-theorem ComplexBiZeros.norm_Z (u : ℂ) : ‖ComplexBiZeros.Z u‖ =
+theorem ComplexBiZeros.norm_inverseZeta (u : ℂ) : ‖ComplexBiZeros.inverseZeta u‖ =
     Real.exp (2 / 3 * Real.log ‖-(3 / 4 : ℂ) * u‖) := by
-  rw [ComplexBiZeros.Z, norm_exp]; congr 1; simp [log_re]
+  rw [ComplexBiZeros.inverseZeta, norm_exp]; congr 1; simp [log_re]
 
 /-- Upper-sector bounds on the argument. -/
 theorem ComplexBiZeros.arg_bounds {v : ℂ} (h1 : v.re < 0) (h2 : -v.re < v.im) :
@@ -172,57 +175,65 @@ theorem ComplexBiZeros.biDeriv_eq (z : ℂ) :
   RotatedExpansions.deriv_of_eq hasDerivAt_airyBi hasDerivAt_airyAi _ _ _ _ ComplexBiZeros.bi_eq z
 
 /-- The rotated point `Z(u) e^{-2πi/3}`. -/
-noncomputable def ComplexBiZeros.W (u : ℂ) : ℂ := ComplexBiZeros.Z u *
+@[expose]
+noncomputable def ComplexBiZeros.rotatedInverseZeta (u : ℂ) : ℂ := ComplexBiZeros.inverseZeta u *
     exp (((-(2 * π / 3)) : ℝ) * I)
 
 /-- For `arg(-(3/4) u) ≥ 0`, the rotation of `Z(u)` by `-2π/3` stays within the principal
 argument range. -/
 theorem ComplexBiZeros.arg_rotation_bounds {u : ℂ} (hu : 0 ≤ arg (-(3 / 4 : ℂ) * u)) :
-    -π < arg (ComplexBiZeros.Z u) + (-(2 * π / 3)) ∧ arg (ComplexBiZeros.Z u) +
+    -π < arg (ComplexBiZeros.inverseZeta u) + (-(2 * π / 3)) ∧ arg (ComplexBiZeros.inverseZeta u) +
         (-(2 * π / 3)) ≤ π := by
-  rw [ComplexBiZeros.arg_Z]
+  rw [ComplexBiZeros.arg_inverseZeta]
   have := arg_le_pi (-(3 / 4 : ℂ) * u)
   have hπ := Real.pi_pos
   constructor <;> nlinarith
 
 /-- `ζ(W(u)) = u/2` when `u ≠ 0` and `arg(-(3/4) u) ≥ 0`. -/
-theorem ComplexBiZeros.zeta_W {u : ℂ} (hu0 : u ≠ 0) (hu : 0 ≤ arg (-(3 / 4 : ℂ) * u)) :
-    airyZetaComplex (ComplexBiZeros.W u) = u / 2 := by
-  rw [ComplexBiZeros.W,
-      RotatedExpansions.zeta_mul_exp (ComplexBiZeros.Z_ne_zero u)
+theorem ComplexBiZeros.zeta_rotatedInverseZeta {u : ℂ} (hu0 : u ≠ 0) (hu : 0 ≤ arg (-(3 / 4 : ℂ) *
+    u)) :
+    airyZetaComplex (ComplexBiZeros.rotatedInverseZeta u) = u / 2 := by
+  rw [ComplexBiZeros.rotatedInverseZeta,
+      RotatedExpansions.zeta_mul_exp (ComplexBiZeros.inverseZeta_ne_zero u)
       (ComplexBiZeros.arg_rotation_bounds hu).1 (ComplexBiZeros.arg_rotation_bounds hu).2,
-    ComplexBiZeros.zeta_Z hu0, show (((-(2 * π / 3)) : ℝ) : ℂ) * I * (3 / 2) = -(π * I) by
+    ComplexBiZeros.zeta_inverseZeta hu0, show (((-(2 * π / 3)) : ℝ) : ℂ) * I * (3 / 2) = -(π * I) by
         push_cast; ring,
     exp_neg, exp_pi_mul_I]
   ring
 
 /-- `W(u)^{1/4} = exp(log(-(3/4) u)/6) e^{-πi/6}` when `arg(-(3/4) u) ≥ 0`. -/
-theorem ComplexBiZeros.quarter_W {u : ℂ} (hu : 0 ≤ arg (-(3 / 4 : ℂ) * u)) :
-    ComplexBiZeros.W u ^ (1 / 4 : ℂ) = exp (log (-(3 / 4 : ℂ) * u) / 6) * exp (-(π * I / 6)) := by
-  rw [ComplexBiZeros.W,
-      Complex.cpow_mul_exp_ofReal_mul_I (ComplexBiZeros.Z_ne_zero u)
+theorem ComplexBiZeros.quarter_rotatedInverseZeta {u : ℂ} (hu : 0 ≤ arg (-(3 / 4 : ℂ) * u)) :
+    ComplexBiZeros.rotatedInverseZeta u ^ (1 / 4 : ℂ) = exp (log (-(3 / 4 : ℂ) * u) / 6) * exp (-(π
+      * I / 6)) := by
+  rw [ComplexBiZeros.rotatedInverseZeta,
+      Complex.cpow_mul_exp_ofReal_mul_I (ComplexBiZeros.inverseZeta_ne_zero u)
       (ComplexBiZeros.arg_rotation_bounds hu).1
-    (ComplexBiZeros.arg_rotation_bounds hu).2, ComplexBiZeros.quarter_Z]
+    (ComplexBiZeros.arg_rotation_bounds hu).2, ComplexBiZeros.quarter_inverseZeta]
   congr 2; push_cast; ring
 
 /-- `W(u) = Z(u) e^{-2πi/3}`. -/
-theorem ComplexBiZeros.W_eq (u : ℂ) : ComplexBiZeros.W u = ComplexBiZeros.Z u *
+theorem ComplexBiZeros.rotatedInverseZeta_eq (u : ℂ) : ComplexBiZeros.rotatedInverseZeta u =
+    ComplexBiZeros.inverseZeta u *
     exp (-(2 * π * I / 3)) := by
-  rw [ComplexBiZeros.W, RotatedExpansions.exp_two_pi_div_three.2]
+  rw [ComplexBiZeros.rotatedInverseZeta, RotatedExpansions.exp_two_pi_div_three.2]
 
 /-- The normalized `Bi` in the variable `u = -2ζ`. -/
+@[expose]
 noncomputable def ComplexBiZeros.normalizedBi (u : ℂ) : ℂ :=
-  airyBi (ComplexBiZeros.Z u) * (Real.sqrt π * exp (log (-(3 / 4 : ℂ) * u) / 6) * exp (u / 2))
+  airyBi (ComplexBiZeros.inverseZeta u) * (Real.sqrt π * exp (log (-(3 / 4 : ℂ) * u) / 6) * exp (u /
+    2))
 
 /-- The normalized `Bi` as a combination of the normalized `Ai` at `W(u)` and at `Z(u)`. -/
 theorem ComplexBiZeros.normalizedBi_eq {u : ℂ} (hu0 : u ≠ 0) (hu : 0 ≤ arg (-(3 / 4 : ℂ) * u)) :
-    ComplexBiZeros.normalizedBi u = airyAi (ComplexBiZeros.W u) /
-        airyPrefactor .ai (ComplexBiZeros.W u) +
-      I / 2 * exp u * (airyAi (ComplexBiZeros.Z u) / airyPrefactor .ai (ComplexBiZeros.Z u)) := by
+    ComplexBiZeros.normalizedBi u = airyAi (ComplexBiZeros.rotatedInverseZeta u) /
+        airyPrefactor .ai (ComplexBiZeros.rotatedInverseZeta u) +
+      I / 2 * exp u * (airyAi (ComplexBiZeros.inverseZeta u) / airyPrefactor .ai
+        (ComplexBiZeros.inverseZeta u)) := by
   simp only [ComplexBiZeros.normalizedBi, airyPrefactor]
-  rw [ComplexBiZeros.zeta_W hu0 hu, ComplexBiZeros.quarter_W hu, ComplexBiZeros.zeta_Z hu0,
-      ComplexBiZeros.quarter_Z, ComplexBiZeros.bi_eq,
-    mul_one, ← ComplexBiZeros.W_eq]
+  rw [ComplexBiZeros.zeta_rotatedInverseZeta hu0 hu, ComplexBiZeros.quarter_rotatedInverseZeta hu,
+    ComplexBiZeros.zeta_inverseZeta hu0,
+      ComplexBiZeros.quarter_inverseZeta, ComplexBiZeros.bi_eq,
+    mul_one, ← ComplexBiZeros.rotatedInverseZeta_eq]
   have hπs : (Real.sqrt π : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   set a := exp (u / 2)
   set b := exp (log (-(3 / 4 : ℂ) * u) / 6)
@@ -236,21 +247,23 @@ theorem ComplexBiZeros.normalizedBi_eq {u : ℂ} (hu0 : u ≠ 0) (hu : 0 ≤ arg
   field_simp
 
 /-- The normalized `Bi'` in the variable `u = -2ζ`. -/
+@[expose]
 noncomputable def ComplexBiZeros.normalizedBiDeriv (u : ℂ) : ℂ :=
-  airyBiDeriv (ComplexBiZeros.Z u) *
+  airyBiDeriv (ComplexBiZeros.inverseZeta u) *
       (Real.sqrt π * exp (-(log (-(3 / 4 : ℂ) * u) / 6)) * exp (u / 2))
 
 /-- The normalized `Bi'` as a combination of the normalized `Ai'` at `W(u)` and `Z(u)`. -/
 theorem ComplexBiZeros.normalizedBiDeriv_eq {u : ℂ} (hu0 : u ≠ 0)
     (hu : 0 ≤ arg (-(3 / 4 : ℂ) * u)) :
-    ComplexBiZeros.normalizedBiDeriv u = airyAiDeriv (ComplexBiZeros.W u) /
-        airyPrefactor .aiDeriv (ComplexBiZeros.W u) -
-      I / 2 * exp u * (airyAiDeriv (ComplexBiZeros.Z u) /
-          airyPrefactor .aiDeriv (ComplexBiZeros.Z u)) := by
+    ComplexBiZeros.normalizedBiDeriv u = airyAiDeriv (ComplexBiZeros.rotatedInverseZeta u) /
+        airyPrefactor .aiDeriv (ComplexBiZeros.rotatedInverseZeta u) -
+      I / 2 * exp u * (airyAiDeriv (ComplexBiZeros.inverseZeta u) /
+          airyPrefactor .aiDeriv (ComplexBiZeros.inverseZeta u)) := by
   simp only [ComplexBiZeros.normalizedBiDeriv, airyPrefactor]
-  rw [ComplexBiZeros.zeta_W hu0 hu, ComplexBiZeros.quarter_W hu, ComplexBiZeros.zeta_Z hu0,
-      ComplexBiZeros.quarter_Z, ComplexBiZeros.biDeriv_eq,
-    mul_one, mul_one, ← ComplexBiZeros.W_eq]
+  rw [ComplexBiZeros.zeta_rotatedInverseZeta hu0 hu, ComplexBiZeros.quarter_rotatedInverseZeta hu,
+    ComplexBiZeros.zeta_inverseZeta hu0,
+      ComplexBiZeros.quarter_inverseZeta, ComplexBiZeros.biDeriv_eq,
+    mul_one, mul_one, ← ComplexBiZeros.rotatedInverseZeta_eq]
   have hπs : (Real.sqrt π : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   set a := exp (u / 2)
   set L := log (-(3 / 4 : ℂ) * u)
@@ -267,9 +280,10 @@ theorem ComplexBiZeros.normalizedBiDeriv_eq {u : ℂ} (hu0 : u ≠ 0)
   have hb0 : exp (L / 6) ≠ 0 := exp_ne_zero _
   rw [ha, ha', hu2, hb']
   field_simp
-  linear_combination 2 * airyAiDeriv (ComplexBiZeros.W u) * hq
+  linear_combination 2 * airyAiDeriv (ComplexBiZeros.rotatedInverseZeta u) * hq
 
 /-- Centres of the model zeros in the variable `u = -2ζ`. -/
+@[expose]
 noncomputable def ComplexBiZeros.center (θ : ℝ) (k : ℕ) : ℂ :=
   ((Real.log 2 : ℝ) : ℂ) - ((2 * π * (k + θ) : ℝ) : ℂ) * I
 
@@ -331,7 +345,8 @@ theorem ComplexBiZeros.zero_near {F G₁ G₂ : ℂ → ℂ} {c : ℂ} {θ : ℝ
     (hG₁ : ∀ η > 0, ∃ R, ∀ w : ℂ, w ≠ 0 → |arg w| ≤ π / 2 → R ≤ ‖w‖ → ‖G₁ w - 1‖ < η)
     (hG₂ : ∀ η > 0, ∃ R, ∀ w : ℂ, w ≠ 0 → |arg w| ≤ π / 2 → R ≤ ‖w‖ → ‖G₂ w - 1‖ < η)
     (hF : ∀ u : ℂ, u ≠ 0 → 0 ≤ arg (-(3 / 4 : ℂ) * u) →
-      F u = G₁ (ComplexBiZeros.W u) + c * exp u * G₂ (ComplexBiZeros.Z u))
+      F u = G₁ (ComplexBiZeros.rotatedInverseZeta u) + c * exp u * G₂ (ComplexBiZeros.inverseZeta
+        u))
     (hc : c * exp (ComplexBiZeros.center θ 0) = -1) :
     ∃ K : ℕ, 1 ≤ K ∧ ∀ k, K ≤ k → ∃ u ∈ ball (ComplexBiZeros.center θ k) (1 / 2), F u = 0 := by
   have hπ := Real.pi_pos
@@ -352,26 +367,29 @@ theorem ComplexBiZeros.zero_near {F G₁ G₂ : ℂ → ℂ} {c : ℂ} {θ : ℝ
     have hv0 : -(3 / 4 : ℂ) * u ≠ 0 := fun h => by simp [h] at g1
     have hu0 : u ≠ 0 := fun h => by simp [h] at hv0
     obtain ⟨a1, a2⟩ := ComplexBiZeros.arg_bounds g1 g2
-    have hargZ : π / 3 < arg (ComplexBiZeros.Z u) ∧ arg (ComplexBiZeros.Z u) < π / 2 := by
-      rw [ComplexBiZeros.arg_Z]; constructor <;> linarith
-    have hargW : arg (ComplexBiZeros.W u) = arg (ComplexBiZeros.Z u) + (-(2 * π / 3)) :=
-      Complex.arg_mul_exp_ofReal_mul_I (ComplexBiZeros.Z_ne_zero u)
+    have hargZ : π / 3 < arg (ComplexBiZeros.inverseZeta u) ∧ arg (ComplexBiZeros.inverseZeta u) < π
+      / 2 := by
+      rw [ComplexBiZeros.arg_inverseZeta]; constructor <;> linarith
+    have hargW : arg (ComplexBiZeros.rotatedInverseZeta u) = arg (ComplexBiZeros.inverseZeta u) +
+      (-(2 * π / 3)) :=
+      Complex.arg_mul_exp_ofReal_mul_I (ComplexBiZeros.inverseZeta_ne_zero u)
           (ComplexBiZeros.arg_rotation_bounds (by linarith)).1
         (ComplexBiZeros.arg_rotation_bounds (by linarith)).2
-    have hnormZ : R ≤ ‖ComplexBiZeros.Z u‖ := by
-      rw [ComplexBiZeros.norm_Z]
+    have hnormZ : R ≤ ‖ComplexBiZeros.inverseZeta u‖ := by
+      rw [ComplexBiZeros.norm_inverseZeta]
       have hpos : 0 < ‖-(3 / 4 : ℂ) * u‖ := norm_pos_iff.mpr hv0
       have hlog : 3 / 2 * R ≤ Real.log ‖-(3 / 4 : ℂ) * u‖ := by
         rw [Real.le_log_iff_exp_le hpos]; linarith
       have := Real.add_one_le_exp (2 / 3 * Real.log ‖-(3 / 4 : ℂ) * u‖)
       linarith
-    have hnormW : ‖ComplexBiZeros.W u‖ = ‖ComplexBiZeros.Z u‖ := by
-      rw [ComplexBiZeros.W, norm_mul, norm_exp_ofReal_mul_I, mul_one]
-    have hW0 : ComplexBiZeros.W u ≠ 0 := mul_ne_zero (ComplexBiZeros.Z_ne_zero u) (exp_ne_zero _)
-    have e1 := hR₁ (ComplexBiZeros.W u) hW0
+    have hnormW : ‖ComplexBiZeros.rotatedInverseZeta u‖ = ‖ComplexBiZeros.inverseZeta u‖ := by
+      rw [ComplexBiZeros.rotatedInverseZeta, norm_mul, norm_exp_ofReal_mul_I, mul_one]
+    have hW0 : ComplexBiZeros.rotatedInverseZeta u ≠ 0 := mul_ne_zero
+      (ComplexBiZeros.inverseZeta_ne_zero u) (exp_ne_zero _)
+    have e1 := hR₁ (ComplexBiZeros.rotatedInverseZeta u) hW0
         (by rw [hargW]; exact abs_le.mpr ⟨by linarith, by linarith⟩)
       (by rw [hnormW]; exact (le_max_left _ _ |>.trans (le_max_left _ _)).trans hnormZ)
-    have e2 := hR₂ (ComplexBiZeros.Z u) (ComplexBiZeros.Z_ne_zero u)
+    have e2 := hR₂ (ComplexBiZeros.inverseZeta u) (ComplexBiZeros.inverseZeta_ne_zero u)
         (abs_le.mpr ⟨by linarith, by linarith⟩)
       ((le_max_right _ _ |>.trans (le_max_left _ _)).trans hnormZ)
     have hexp : c * exp u = -exp (u - ComplexBiZeros.center θ k) := by
@@ -385,14 +403,15 @@ theorem ComplexBiZeros.zero_near {F G₁ G₂ : ℂ → ℂ} {c : ℂ} {θ : ℝ
           (le_of_eq (mem_sphere_iff_norm.mp hu))
       exact (Real.exp_le_exp.mpr this).trans_lt ComplexBiZeros.exp_half_lt_two
     rw [hF u hu0 (by linarith), hexp]
-    have : G₁ (ComplexBiZeros.W u) + -exp (u - ComplexBiZeros.center θ k) *
-        G₂ (ComplexBiZeros.Z u) -
+    have : G₁ (ComplexBiZeros.rotatedInverseZeta u) + -exp (u - ComplexBiZeros.center θ k) *
+        G₂ (ComplexBiZeros.inverseZeta u) -
         -1 * (exp (u - ComplexBiZeros.center θ k) - 1) =
-        (G₁ (ComplexBiZeros.W u) - 1) + (-exp (u - ComplexBiZeros.center θ k)) *
-            (G₂ (ComplexBiZeros.Z u) - 1) := by ring
+        (G₁ (ComplexBiZeros.rotatedInverseZeta u) - 1) + (-exp (u - ComplexBiZeros.center θ k)) *
+            (G₂ (ComplexBiZeros.inverseZeta u) - 1) := by ring
     rw [this]
-    calc _ ≤ ‖G₁ (ComplexBiZeros.W u) - 1‖ + ‖exp (u - ComplexBiZeros.center θ k)‖ *
-           ‖G₂ (ComplexBiZeros.Z u) - 1‖ := by
+    calc _ ≤ ‖G₁ (ComplexBiZeros.rotatedInverseZeta u) - 1‖ + ‖exp (u - ComplexBiZeros.center θ k)‖
+      *
+           ‖G₂ (ComplexBiZeros.inverseZeta u) - 1‖ := by
           refine (norm_add_le _ _).trans ?_
           rw [norm_mul, norm_neg]
       _ < 1 / 13 + 2 * (1 / 13) := by
@@ -400,7 +419,7 @@ theorem ComplexBiZeros.zero_near {F G₁ G₂ : ℂ → ℂ} {c : ℂ} {θ : ℝ
       _ < ‖(-1 : ℂ)‖ * (1 / 2) / 2 := by norm_num
 
 /-- `u ↦ log(-(3/4) u)` is holomorphic on the lower half-plane. -/
-theorem ComplexBiZeros.differentiableAt_Z {u : ℂ} (hu : u.im < 0) :
+theorem ComplexBiZeros.differentiableAt_inverseZeta {u : ℂ} (hu : u.im < 0) :
     DifferentiableAt ℂ (fun u => log (-(3 / 4 : ℂ) * u)) u := by
   have hs : -(3 / 4 : ℂ) * u ∈ slitPlane := by
     rw [mem_slitPlane_iff]; right; simp; linarith
@@ -410,8 +429,8 @@ theorem ComplexBiZeros.differentiableAt_Z {u : ℂ} (hu : u.im < 0) :
 theorem ComplexBiZeros.normalizedBi_differentiableOn : DifferentiableOn ℂ
     ComplexBiZeros.normalizedBi {u | u.im < 0} := by
   intro u hu
-  have hL := ComplexBiZeros.differentiableAt_Z hu
-  have hZ : DifferentiableAt ℂ ComplexBiZeros.Z u := (hL.const_mul _).cexp
+  have hL := ComplexBiZeros.differentiableAt_inverseZeta hu
+  have hZ : DifferentiableAt ℂ ComplexBiZeros.inverseZeta u := (hL.const_mul _).cexp
   refine DifferentiableAt.differentiableWithinAt ?_
   unfold ComplexBiZeros.normalizedBi
   exact ((differentiable_airyBi _).comp u hZ).mul
@@ -422,8 +441,8 @@ theorem ComplexBiZeros.normalizedBi_differentiableOn : DifferentiableOn ℂ
 theorem ComplexBiZeros.normalizedBiDeriv_differentiableOn : DifferentiableOn ℂ
     ComplexBiZeros.normalizedBiDeriv {u | u.im < 0} := by
   intro u hu
-  have hL := ComplexBiZeros.differentiableAt_Z hu
-  have hZ : DifferentiableAt ℂ ComplexBiZeros.Z u := (hL.const_mul _).cexp
+  have hL := ComplexBiZeros.differentiableAt_inverseZeta hu
+  have hZ : DifferentiableAt ℂ ComplexBiZeros.inverseZeta u := (hL.const_mul _).cexp
   refine DifferentiableAt.differentiableWithinAt ?_
   unfold ComplexBiZeros.normalizedBiDeriv
   exact ((hasDerivAt_airyBiDeriv _).differentiableAt.comp u hZ).mul
@@ -450,19 +469,20 @@ theorem ComplexBiZeros.small_aiDeriv {η : ℝ} (hη : 0 < η) :
 
 /-- From zeros near the model zeros to infinitely many zeros in the upper sector. -/
 theorem ComplexBiZeros.infinite {f : ℂ → ℂ} {F : ℂ → ℂ} {θ : ℝ} (hθ : |θ| ≤ 1 / 4)
-    (hfF : ∀ u, F u = 0 → f (ComplexBiZeros.Z u) = 0)
+    (hfF : ∀ u, F u = 0 → f (ComplexBiZeros.inverseZeta u) = 0)
     (hK : ∃ K : ℕ, 1 ≤ K ∧ ∀ k, K ≤ k → ∃ u ∈ ball (ComplexBiZeros.center θ k) (1 / 2), F u = 0) :
     Set.Infinite (airyUpperZeroSet f) := by
   obtain ⟨K, hK1, hK⟩ := hK
   choose! g hgb hg0 using hK
-  have hmem : ∀ n : ℕ, ComplexBiZeros.Z (g (n + K)) ∈ airyUpperZeroSet f := by
+  have hmem : ∀ n : ℕ, ComplexBiZeros.inverseZeta (g (n + K)) ∈ airyUpperZeroSet f := by
     intro n
     have hk : K ≤ n + K := Nat.le_add_left K n
     obtain ⟨g1, g2, -, -⟩ :=
         ComplexBiZeros.geometric hθ (hK1.trans hk) (ball_subset_closedBall (hgb _ hk))
     obtain ⟨a1, a2⟩ := ComplexBiZeros.arg_bounds g1 g2
-    refine ⟨?_, ?_, hfF _ (hg0 _ hk)⟩ <;> rw [ComplexBiZeros.arg_Z] <;> linarith
-  refine Set.infinite_of_injective_forall_mem (f := fun n => ComplexBiZeros.Z (g (n + K))) ?_ hmem
+    refine ⟨?_, ?_, hfF _ (hg0 _ hk)⟩ <;> rw [ComplexBiZeros.arg_inverseZeta] <;> linarith
+  refine Set.infinite_of_injective_forall_mem (f := fun n => ComplexBiZeros.inverseZeta (g (n + K)))
+    ?_ hmem
   intro m n hmn
   have hu0 : ∀ j : ℕ, g (j + K) ≠ 0 := by
     intro j h
@@ -470,7 +490,7 @@ theorem ComplexBiZeros.infinite {f : ℂ → ℂ} {F : ℂ → ℂ} {θ : ℝ} (
       (ball_subset_closedBall (hgb _ (Nat.le_add_left K j)))
     simp [h] at g1
   have hz := congrArg airyZetaComplex hmn
-  simp only [ComplexBiZeros.zeta_Z (hu0 _)] at hz
+  simp only [ComplexBiZeros.zeta_inverseZeta (hu0 _)] at hz
   have he : g (m + K) = g (n + K) := by linear_combination -2 * hz
   have hm := hgb _ (Nat.le_add_left K m)
   have hn := hgb _ (Nat.le_add_left K n)

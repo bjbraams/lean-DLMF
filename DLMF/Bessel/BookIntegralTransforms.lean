@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Hypergeometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -18,7 +18,7 @@ with the entire normalized Bessel series to avoid introducing a square-root bran
 Every half-line formula includes absolute integrability of its full integrand.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory
 

@@ -32,7 +32,7 @@ We use Mathlib's `fwdDiff (-1)`, the negative of the backward difference.
 * `krawtchouk_rodrigues`: Krawtchouk's discrete Rodrigues formula at every integer argument.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open DLMF.Hypergeometric
@@ -41,6 +41,7 @@ open scoped Nat
 namespace DLMF.OrthogonalPolynomials
 
 /-- The Charlier weight on the integers, with zero extension below its support. -/
+@[expose]
 def charlierWeightInt (a : ℂ) (x : ℤ) : ℂ :=
   if 0 ≤ x then a ^ x.toNat / x.toNat.factorial else 0
 
@@ -84,6 +85,7 @@ theorem charlier_rodrigues {a : ℂ} (ha : a ≠ 0) (n : ℕ) (x : ℤ) :
 
 /-- The shifted Meixner weight, extended by zero below its support. At `n = 0`
 this is `(β)_x c^x/x!`; at general `n` its multiplier is `(β+x)_n`. -/
+@[expose]
 def meixnerRodriguesWeight (β c : ℂ) (n : ℕ) (x : ℤ) : ℂ :=
   if 0 ≤ x then pochhammer β (x.toNat + n) * c ^ x.toNat / x.toNat.factorial else 0
 
@@ -171,6 +173,7 @@ theorem meixner_rodrigues {β c : ℂ} (hβ : 0 < β.re) (hc : c ≠ 0) (n : ℕ
 /-- The shifted finite Krawtchouk weight. At order zero this is the binomial
 weight; at order `n` it is multiplied by `(x-N)_n`. The Pochhammer definition
 extends it by zero outside its finite support. -/
+@[expose]
 def krawtchoukRodriguesWeight (p : ℂ) (N n : ℕ) (x : ℤ) : ℂ :=
   (1 - p) ^ N * meixnerRodriguesWeight (-(N : ℂ)) (1 - p⁻¹)⁻¹ n x
 

@@ -94,7 +94,7 @@ convergent but slowly converging asymptotic series of Wong, Carlson–Gustafson,
   integrals*, SIAM J. Math. Anal. 25 (1994) 288–303.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Real Topology
@@ -218,33 +218,41 @@ private lemma symmetricEllipticRF_duplication_sqrt {x y z : ℝ} (hx : 0 ≤ x)
 /-! ### Notation (19.27.1) -/
 
 /-- DLMF 19.27.1: `a = (x + y)/2`. -/
-@[dlmf 19.27.E1]
+@[expose,
+  dlmf 19.27.E1]
 def ellAsymA (x y : ℝ) : ℝ := (x + y) / 2
 
 /-- DLMF 19.27.1: `b = (y + z)/2`. -/
-@[dlmf 19.27.E1]
+@[expose,
+  dlmf 19.27.E1]
 def ellAsymB (y z : ℝ) : ℝ := (y + z) / 2
 
 /-- DLMF 19.27.1: `c = (x + y + z)/3`. -/
-@[dlmf 19.27.E1]
+@[expose,
+  dlmf 19.27.E1]
 def ellAsymC (x y z : ℝ) : ℝ := (x + y + z) / 3
 
 /-- DLMF 19.27.1: `f = (xyz)^{1/3}`. -/
-@[dlmf 19.27.E1]
+@[expose,
+  dlmf 19.27.E1]
 def ellAsymF (x y z : ℝ) : ℝ := (x * y * z) ^ (1 / 3 : ℝ)
 
 /-- DLMF 19.27.1: `g = (xy)^{1/2}`. -/
-@[dlmf 19.27.E1]
+@[expose,
+  dlmf 19.27.E1]
 def ellAsymG (x y : ℝ) : ℝ := √(x * y)
 
 /-- DLMF 19.27.1: `h = (yz)^{1/2}`. -/
-@[dlmf 19.27.E1]
+@[expose,
+  dlmf 19.27.E1]
 def ellAsymH (y z : ℝ) : ℝ := √(y * z)
 
 /-- The approach set for two small nonnegative arguments, not both zero. -/
+@[expose]
 def ellAsymPair : Set (ℝ × ℝ) := {q | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q ≠ 0}
 
 /-- The approach set for three small nonnegative arguments, at most one of them zero. -/
+@[expose]
 def ellAsymTriple : Set (ℝ × ℝ × ℝ) :=
   {q | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
     (q.1 = 0 → q.2.1 ≠ 0 ∧ q.2.2 ≠ 0) ∧ (q.2.1 = 0 → q.2.2 ≠ 0)}
@@ -922,12 +930,12 @@ theorem symmetricEllipticRD_asymp_small_x {y z : ℝ} (hy : 0 < y) (hz : 0 < z) 
 
 /-! ### §19.27(v) `R_J` -/
 
-/-- DLMF 19.27.12, **corrected** to Carlson–Gustafson (1994, (42)) (see the module docstring;
-DLMF's relative error `O(p/f)` is false unless `x = y = z`): for `x, y, z > 0` and `0 < p < f`,
+/-- DLMF 19.27.12, corrected to Carlson–Gustafson (1994, (42)); see the module docstring.
+For `x, y, z > 0` and `0 < p < f`,
 `R_J(x, y, z, p) = (3/(2√(xyz)))(ln(4f/p) - 2 + r)` with
-`-ln(f/H) ≤ r ≤ (3p/(2(f - p))) ln(f/p)`, `H = 3/(x⁻¹ + y⁻¹ + z⁻¹)`. In particular
-`R_J = (3/(2√(xyz)))(ln(4f/p) - 2 + O(1))` as `p/f → 0`. The bounds on `r` were checked
-numerically (no violation at 500 random triples, mpmath, 2026-10-25), not against the paper. -/
+`-ln(f/H) ≤ r ≤ (3p/(2(f - p))) ln(f/p)`, where `H = 3/(x⁻¹ + y⁻¹ + z⁻¹)`.
+Thus `R_J = (3/(2√(xyz)))(ln(4f/p) - 2 + O(1))` as `p/f → 0`.
+The printed relative error `O(p/f)` requires `x = y = z`. -/
 @[dlmf 19.27.E12]
 theorem symmetricEllipticRJ_small_p_bounds {x y z p : ℝ} (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
     (hp : 0 < p) (hpf : p < ellAsymF x y z) :

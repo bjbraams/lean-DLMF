@@ -16,7 +16,7 @@ ratios and a single central factor. Reflection interchanges the two analytic hal
 clearing the lower products makes the integer-index expression suitable for index shifts.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Topology
@@ -25,9 +25,11 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.BaileySixSummation
 
 /-- The root-free very-well-poised factor at an integer index. -/
+@[expose]
 def integerFactor (a q : ℂ) (n : ℤ) : ℂ := (1 - a * q ^ (2 * n)) / (1 - a)
 
 /-- The root-free bilateral term, before clearing its four lower products. -/
+@[expose]
 def rootlessTerm (a b c d q x : ℂ) (n : ℤ) : ℂ :=
   integerFactor a q n * qPsiTerm [b, c, d, 1 / x]
     [a * q / b, a * q / c, a * q / d, a * q * x] q (scale a b c d q * x) n
@@ -202,6 +204,7 @@ lemma term_eq_denominator_mul_rootless {a b c d q x : ℂ} (hq0 : q ≠ 0) (hq :
       (reflected_lower_regular ha hbcd hx hreg.2) (n + 1)
 
 /-- The integer-index kernel as a product of four denominator-cleared one-psi-one terms. -/
+@[expose]
 def ramanujanTerm (a b c d q x : ℂ) (n : ℤ) : ℂ :=
   integerFactor a q n * RamanujanPsi.term b q 1 (a * q / b) n *
     RamanujanPsi.term c q 1 (a * q / c) n * RamanujanPsi.term d q 1 (a * q / d) n *

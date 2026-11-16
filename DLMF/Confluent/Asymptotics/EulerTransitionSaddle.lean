@@ -15,7 +15,7 @@ Reflection of the signed Tricomi saddle coordinate transforms the Euler integral
 endpoint is controlled by a fixed integrable Euler kernel and an exponential tail bound.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology
@@ -39,8 +39,10 @@ lemma phase_eq_sq_mul_near :
   exact hf.frequently.filter_mono (nhdsWithin_mono _ (fun t ht => ne_of_gt ht))
 
 /-- The Euler-integral phase `-t-log(1-t)` for the diagonal Kummer function. -/
+@[expose]
 def eulerPhase (t : ℝ) : ℝ := phase (-t)
 /-- Reflection of the signed saddle inverse to the Euler interval. -/
+@[expose]
 def reflectedInverse (T : ℝ → ℝ) (s : ℝ) : ℝ := -T (-s)
 
 /-- The reflected saddle inverse and amplitude satisfy the substitution

@@ -16,7 +16,7 @@ equations (4.74)–(4.75), gives this integral for every real degree greater tha
 It uses the standard principal Legendre Q normalization on the real ray `x>1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory
 

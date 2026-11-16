@@ -55,7 +55,7 @@ cancellation. The finite-shift identity for reciprocal Gamma comes from lean-cod
 `Pochhammer.Gamma`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -66,6 +66,7 @@ open DLMF.Bessel
 
 /-- Removable parameter continuation of the capital Lommel function, including exceptional
 parameters. -/
+@[expose]
 def lommelCapital (μ ν z : ℂ) : ℂ :=
   limUnder (𝓝[≠] μ) (fun m => lommelCapitalRegular m ν z)
 
@@ -706,6 +707,7 @@ theorem differentiable_besselY_order {z : ℂ} (hz : z ∈ slitPlane) :
     exact besselY_eq_of_not_int (fun k hk => hμ (by rw [hk, Complex.sin_int_mul_pi])) z
 
 /-- The entire numerator of the regular capital Lommel function in its two half-parameters. -/
+@[expose]
 def lommelNumerator (a b z : ℂ) : ℂ :=
   z^(a+b)/4*regularizedHGFun {1} {a+1,b+1} (-(z^2/4)) -
     2^(a+b-2)*(cos (b*π)*besselJ (a-b) z+sin (b*π)*besselY (a-b) z)

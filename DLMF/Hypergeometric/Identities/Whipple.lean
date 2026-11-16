@@ -25,7 +25,7 @@ public import DLMF.Hypergeometric.Identities.Dixon
 See `DLMF.Hypergeometric.Identities` for the overview.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 
@@ -399,7 +399,8 @@ theorem dougall_bilateral {a b c d : ℂ}
 /-- The complete elliptic integral of the first kind as the hypergeometric series of AAR §3.2,
 in the modulus `k`: `K = (π/2) ₂F₁(1/2, 1/2; 1; k²)`, meaningful for `‖k‖ < 1`. The real integral
 form in the parameter `m = k²` is `DLMF.Elliptic.Real.completeEllipticKOfParameter`. -/
-@[dlmf 19.5.E1]
+@[expose,
+  dlmf 19.5.E1]
 def compEllIntKkSeries (k : ℂ) : ℂ :=
   (π / 2) * ₂F₁ (1 / 2 : ℂ) (1 / 2) 1 (k ^ 2)
 

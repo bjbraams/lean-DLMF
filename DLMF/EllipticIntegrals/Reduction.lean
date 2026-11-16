@@ -60,7 +60,7 @@ descriptive and is not formalized; the symmetric-integral reduction is §19.29.
 * NIST DLMF §19.14.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology
@@ -384,7 +384,8 @@ theorem integral_inv_sqrt_one_add_pow_four (x : ℝ) :
 /-- DLMF 19.14.6 and 19.29.22: `U = (x √((a₁ + b₁y²)(a₂ + b₂y²)) + y √((a₁ + b₁x²)(a₂ +
 b₂x²)))/(x² - y²)`, that is `(x² - y²) U = x √(Q₁(y) Q₂(y)) + y √(Q₁(x) Q₂(x))` with
 `Q_j(t) = a_j + b_j t²`. -/
-@[dlmf 19.29.E22]
+@[expose,
+  dlmf 19.29.E22]
 def quadraticPairU (a₁ b₁ a₂ b₂ x y : ℝ) : ℝ :=
   (x * Real.sqrt ((a₁ + b₁ * y ^ 2) * (a₂ + b₂ * y ^ 2)) +
     y * Real.sqrt ((a₁ + b₁ * x ^ 2) * (a₂ + b₂ * x ^ 2))) / (x ^ 2 - y ^ 2)
@@ -509,6 +510,7 @@ theorem symmetricEllipticRF_zero_zero_ofReal {z : ℝ} (hz : 0 ≤ z) : symmetri
       (ofReal_mem_slitPlane.mpr h)), mul_zero]
 
 
+/-- Failure of the stated nonvanishing alternative forces the scalar two to vanish. -/
 private lemma two_eq_zero_of_not {A B C : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C)
     (h : ¬ ((0 < A ∧ 0 < B) ∨ (0 < A ∧ 0 < C) ∨ (0 < B ∧ 0 < C))) :
     (A = 0 ∧ B = 0) ∨ (A = 0 ∧ C = 0) ∨ (B = 0 ∧ C = 0) := by
@@ -519,6 +521,7 @@ private lemma two_eq_zero_of_not {A B C : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC
     | (right; left; exact ⟨h1.symm, h3.symm⟩)
     | (right; right; exact ⟨h2.symm, h3.symm⟩)
 
+/-- The product of the quadratic factors satisfies the displayed square identity. -/
 private lemma quadratic_product_sq_identity {a₁ b₁ a₂ b₂ x y p₁ q₁ p₂ q₂ : ℝ}
     (hxy : x ^ 2 - y ^ 2 ≠ 0)
     (h₁ : p₁ ^ 2 = a₁ + b₁ * x ^ 2) (h₂ : p₂ ^ 2 = a₂ + b₂ * x ^ 2)

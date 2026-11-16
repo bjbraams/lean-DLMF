@@ -9,6 +9,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Absolute convergence domain of a functional Laplace integral
@@ -16,12 +17,14 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 Duverney, *An Introduction to Hypergeometric Functions*, Chapter 2, Definition 2.10,
 equation (2.58). The abscissa is extended real so that convergence for all real arguments
 is represented by negative infinity. These are transforms of complex-valued functions
-with respect to Lebesgue measure on the positive half-line.
+with respect to Lebesgue measure on the positive half-line. The abscissa theorem
+uses the extended-real infimum criterion and Mathlib's integrable domination: increasing
+the real damping parameter decreases the weighted norm on the positive half-line.
 -/
 
 @[expose] public noncomputable section
 
-open Set
+open Set Filter
 
 namespace MeasureTheory
 
@@ -78,6 +81,18 @@ Duverney Definition 2.10 and the paragraph following (2.58), synopsis DU-2.14. -
 theorem IsLaplaceTransformable.integrableOn_of_abscissa_lt {f : ℝ → ℂ}
     (hf : IsLaplaceTransformable f) {x : ℝ} (hx : laplaceAbscissa f < (x : EReal)) :
     IntegrableOn (fun t : ℝ => (Real.exp (-x * t) : ℂ) * f t) (Ioi 0) := by
-  sorry
+  obtain ⟨a, ha, hax⟩ := sInf_lt_iff.mp hx
+  obtain ⟨y, hy, rfl⟩ := ha
+  have hyx : y < x := by simpa using hax
+  have hcont : ContinuousOn f (Ioi 0) := hf.continuousOn
+  have hiy : IntegrableOn (fun t : ℝ => (Real.exp (-y * t) : ℂ) * f t) (Ioi 0) := hy
+  refine hiy.norm.mono' ?_ ?_
+  · have hc : ContinuousOn (fun t : ℝ => (Real.exp (-x * t) : ℂ) * f t) (Ioi 0) :=
+      (by fun_prop : ContinuousOn (fun t : ℝ => (Real.exp (-x * t) : ℂ)) (Ioi 0)).mul hcont
+    exact hc.aestronglyMeasurable measurableSet_Ioi
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t (ht : 0 < t)
+    simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    apply mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ?_) (norm_nonneg _)
+    simpa only [neg_mul] using neg_le_neg (mul_le_mul_of_nonneg_right hyx.le ht.le)
 
 end MeasureTheory

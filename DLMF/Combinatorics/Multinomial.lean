@@ -51,7 +51,7 @@ the closest upstream results.
 the left side is `1` and the sum is empty.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -59,7 +59,7 @@ noncomputable section
 
 namespace DLMF.Combinatorics
 
-/-! ### Helpers (agent p26a) -/
+/-! ### Helpers -/
 
 /-- Reindexing a multinomial coefficient along an embedding. -/
 private lemma multinomial_map {α β : Type*} (s : Finset α) (g : α ↪ β) (f : β → ℕ) :

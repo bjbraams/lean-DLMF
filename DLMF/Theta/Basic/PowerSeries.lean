@@ -28,7 +28,7 @@ those series.
 * `thetaShiftedLatticeMinNorm_le`: the radius is bounded by any shifted lattice point.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex
 open scoped Real
 namespace DLMF.Theta
@@ -36,22 +36,26 @@ namespace DLMF.Theta
 /-- DLMF 20.6.6: `δ_k(τ) = ∑_n ∑'_m (m + nτ)^{-k}` (`(m,n) ≠ (0,0)`; DLMF writes `δ_{2j}`,
 `k = 2j`).
 Iterated sum, inner over `m`. -/
-@[dlmf 20.6.E6]
+@[expose,
+  dlmf 20.6.E6]
 def thetaDelta (k : ℕ) (τ : ℂ) : ℂ :=
   ∑' n : ℤ, ∑' m : ℤ, if m = 0 ∧ n = 0 then 0 else ((m : ℂ) + n * τ) ^ (-(k : ℤ))
 
 /-- DLMF 20.6.7: `α_k(τ) = ∑_n ∑_m (m - 1/2 + nτ)^{-k}` (`k = 2j`). -/
-@[dlmf 20.6.E7]
+@[expose,
+  dlmf 20.6.E7]
 def thetaAlpha (k : ℕ) (τ : ℂ) : ℂ :=
   ∑' n : ℤ, ∑' m : ℤ, ((m : ℂ) - 1 / 2 + n * τ) ^ (-(k : ℤ))
 
 /-- DLMF 20.6.8: `β_k(τ) = ∑_n ∑_m (m - 1/2 + (n - 1/2)τ)^{-k}` (`k = 2j`). -/
-@[dlmf 20.6.E8]
+@[expose,
+  dlmf 20.6.E8]
 def thetaBeta (k : ℕ) (τ : ℂ) : ℂ :=
   ∑' n : ℤ, ∑' m : ℤ, ((m : ℂ) - 1 / 2 + (n - 1 / 2) * τ) ^ (-(k : ℤ))
 
 /-- DLMF 20.6.9: `γ_k(τ) = ∑_n ∑_m (m + (n - 1/2)τ)^{-k}` (`k = 2j`). -/
-@[dlmf 20.6.E9]
+@[expose,
+  dlmf 20.6.E9]
 def thetaGamma (k : ℕ) (τ : ℂ) : ℂ :=
   ∑' n : ℤ, ∑' m : ℤ, ((m : ℂ) + (n - 1 / 2) * τ) ^ (-(k : ℤ))
 
@@ -59,13 +63,15 @@ def thetaGamma (k : ℕ) (τ : ℂ) : ℂ :=
 half-plane this is the distance to the nearest nonzero lattice point, and is the
 radius for the logarithmic expansion of `θ₁(πz|τ)/z` in DLMF 20.6.2; the other theta
 functions require the distances to their shifted zero lattices. -/
-@[dlmf 20.6.E1]
+@[expose,
+  dlmf 20.6.E1]
 def thetaLatticeMinNorm (τ : ℂ) : ℝ :=
   ⨅ p : {p : ℤ × ℤ // p ≠ 0}, ‖((p.1.1 : ℂ) + p.1.2 * τ) * π‖
 
 /-- Infimum of the distances from zero to the points of the shifted lattice
 `π(m - u + (n - v)τ)`. The shifts `(1/2,0)`, `(1/2,1/2)` and `(0,1/2)` give the
 logarithmic power-series radii for `θ₂`, `θ₃` and `θ₄`, respectively. -/
+@[expose]
 def thetaShiftedLatticeMinNorm (u v : ℝ) (τ : ℂ) : ℝ :=
   ⨅ p : ℤ × ℤ, ‖(((p.1 : ℂ) - u) + ((p.2 : ℂ) - v) * τ) * π‖
 

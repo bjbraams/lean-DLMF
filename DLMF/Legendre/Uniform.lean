@@ -47,7 +47,7 @@ measured against the Bessel envelope functions `env J_μ`, `env Y_μ`. The coord
 envelopes of DLMF §14.15 are defined in `DLMF.Legendre.UniformCoordinates`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre
@@ -201,6 +201,7 @@ theorem olverQ_large_order_uniform {ν : ℝ} (hν : -1/2 ≤ ν) :
 
 /-- The leading factor of DLMF 14.15.4: `(1/Γ(μ+1)) (1−α²)^{−μ/2} ((1−α)/(1+α))^{ν/2+1/4} (α²x² + 1
 − α²)^{−1/4} e^{−μρ}`, with `α = (ν+1/2)/μ` (14.15.5) and `ρ` from 14.15.7. -/
+@[expose]
 def legendreOrderPrefactor (ν μ x : ℝ) : ℂ :=
   let α:=legendreOrderAlpha ν μ
   1/Gamma (μ+1)*(1-α^2:ℂ)^(-(μ:ℂ)/2)*((1-α)/(1+α):ℂ)^((ν:ℂ)/2+1/4)

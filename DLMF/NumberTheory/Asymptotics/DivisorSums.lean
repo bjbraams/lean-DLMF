@@ -33,7 +33,7 @@ The conventions for partial sums and error terms are described in
   DLMF 27.11.6 and 27.11.7.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Asymptotics ArithmeticFunction
 
@@ -42,7 +42,8 @@ open scoped ArithmeticFunction.sigma ArithmeticFunction.Moebius Real
 namespace DLMF.NumberTheory
 
 /-- DLMF 27.11.1: the asymptotic formula `∑_{n≤x} f(n) = F(x) + O(g(x))` as `x → ∞`. -/
-@[dlmf 27.11.E1]
+@[expose,
+  dlmf 27.11.E1]
 def HasPartialSumAsymptotic (f : ℕ → ℂ) (F g : ℝ → ℂ) : Prop :=
   (fun x : ℝ ↦ ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n - F x) =O[atTop] g
 
@@ -654,6 +655,7 @@ lemma hasPartialSumAsymptotic_sigma_zero :
   constructor <;> nlinarith
 
 /-- The error sequence of the telescoping comparison for `∑ ln a / a`. -/
+@[expose]
 noncomputable def logDivTelescopeError (a : ℕ) : ℝ := Real.log a / (a * ((a : ℝ) - 1)) + 1 /
     ((a : ℝ) - 1) ^ 2
 
@@ -773,7 +775,8 @@ private lemma sum_sigma_zero_div_eq_sum_harmonic (N : ℕ) :
   have hl : ∀ n ∈ Ioc 0 N, (σ 0 n : ℝ) / n = (f * f) n := by
     intro n hn
     have hn0 := (mem_Ioc.mp hn).1
-    rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun a b ↦ f a * f b), sigma_zero_apply]
+    rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun a b ↦ f a * f b),
+      sigma_zero_apply]
     have : ∀ i ∈ n.divisors, f i * f (n / i) = ((n : ℝ))⁻¹ := by
       intro i hi
       have hin := Nat.dvd_of_mem_divisors hi

@@ -85,7 +85,7 @@ The notation of §19.29 and the reduction helpers live in the namespace
 `DLMF.EllipticIntegrals.SymmetricReduction`, which this file opens.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set MeasureTheory
 open scoped Real Topology
@@ -101,23 +101,27 @@ open SymmetricReduction
 
 /-- DLMF 19.29.1: `X_α = √(a_α + b_α x)` (and `Y_α = √(a_α + b_α y)` is `linearRoot a b y α`),
 principal square root. -/
-@[dlmf 19.29.E1]
+@[expose,
+  dlmf 19.29.E1]
 def SymmetricReduction.linearRoot {ι : Type*} (a b : ι → ℂ) (x : ℝ) (α : ι) : ℂ :=
     (a α + b α * x) ^ (1 / 2 : ℂ)
 
 /-- DLMF 19.29.2: `d_{αβ} = a_α b_β - a_β b_α`. -/
-@[dlmf 19.29.E2]
+@[expose,
+  dlmf 19.29.E2]
 def SymmetricReduction.factorDet {ι : Type*} (a b : ι → ℂ) (α β : ι) : ℂ := a α * b β - a β * b α
 
 /-- DLMF 19.29.3: `s(t) = ∏_{α=1}^{4} √(a_α + b_α t)` (Lean indices `0, …, 3`). Cubic cases are
 obtained by setting one factor equal to `1` (`a = 1`, `b = 0`). -/
-@[dlmf 19.29.E3]
+@[expose,
+  dlmf 19.29.E3]
 def SymmetricReduction.quarticProduct (a b : Fin 5 → ℂ) (t : ℝ) : ℂ :=
   linearRoot a b t 0 * linearRoot a b t 1 * linearRoot a b t 2 * linearRoot a b t 3
 
 /-- DLMF 19.29.5: `U_{αβ} = (X_α X_β Y_γ Y_δ + Y_α Y_β X_γ X_δ)/(x - y)`, for a permutation
 `α, β, γ, δ` of the four factors (the complementary pair `γ, δ` is given explicitly). -/
-@[dlmf 19.29.E5]
+@[expose,
+  dlmf 19.29.E5]
 def SymmetricReduction.pairU (a b : Fin 5 → ℂ) (x y : ℝ) (α β γ δ : Fin 5) : ℂ :=
   (linearRoot a b x α * linearRoot a b x β * linearRoot a b y γ * linearRoot a b y δ +
       linearRoot a b y α * linearRoot a b y β * linearRoot a b x γ * linearRoot a b x δ) /
@@ -125,27 +129,31 @@ def SymmetricReduction.pairU (a b : Fin 5 → ℂ) (x y : ℝ) (α β γ δ : Fi
 
 /-- DLMF 19.29.6, case `x = ∞`:
 `U_{αβ} = √b_α √b_β Y_γ Y_δ + Y_α Y_β √b_γ √b_δ`. -/
-@[dlmf 19.29.E6]
+@[expose,
+  dlmf 19.29.E6]
 def SymmetricReduction.pairUAtTop (a b : Fin 5 → ℂ) (y : ℝ) (α β γ δ : Fin 5) : ℂ :=
   b α ^ (1 / 2 : ℂ) * b β ^ (1 / 2 : ℂ) * linearRoot a b y γ * linearRoot a b y δ +
     linearRoot a b y α * linearRoot a b y β * b γ ^ (1 / 2 : ℂ) * b δ ^ (1 / 2 : ℂ)
 
 /-- DLMF 19.29.6, case `y = -∞`:
 `U_{αβ} = X_α X_β √(-b_γ) √(-b_δ) + √(-b_α) √(-b_β) X_γ X_δ`. -/
-@[dlmf 19.29.E6]
+@[expose,
+  dlmf 19.29.E6]
 def SymmetricReduction.pairUAtBot (a b : Fin 5 → ℂ) (x : ℝ) (α β γ δ : Fin 5) : ℂ :=
   linearRoot a b x α * linearRoot a b x β * (-b γ) ^ (1 / 2 : ℂ) * (-b δ) ^ (1 / 2 : ℂ) +
     (-b α) ^ (1 / 2 : ℂ) * (-b β) ^ (1 / 2 : ℂ) * linearRoot a b x γ * linearRoot a b x δ
 
 /-- DLMF 19.29.9: `U_{α5}² = U_{αβ}² - d_{αγ} d_{αδ} d_{β5} / d_{α5}` (Lean index `4` for DLMF's
 `5`). Only the square `U_{α5}²` enters (19.29.8). -/
-@[dlmf 19.29.E9]
+@[expose,
+  dlmf 19.29.E9]
 def SymmetricReduction.pairUFiveSq (a b : Fin 5 → ℂ) (x y : ℝ) (α β γ δ : Fin 5) : ℂ :=
   pairU a b x y α β γ δ ^ 2 -
     factorDet a b α γ * factorDet a b α δ * factorDet a b β 4 / factorDet a b α 4
 
 /-- DLMF 19.29.9: `S_{α5} = (X_β X_γ X_δ Y_5² / X_α + Y_β Y_γ Y_δ X_5² / Y_α)/(x - y)`. -/
-@[dlmf 19.29.E9]
+@[expose,
+  dlmf 19.29.E9]
 def SymmetricReduction.pairSFive (a b : Fin 5 → ℂ) (x y : ℝ) (α β γ δ : Fin 5) : ℂ :=
   (linearRoot a b x β * linearRoot a b x γ * linearRoot a b x δ / linearRoot a b x α *
         linearRoot a b y 4 ^ 2 +
@@ -154,7 +162,8 @@ def SymmetricReduction.pairSFive (a b : Fin 5 → ℂ) (x y : ℝ) (α β γ δ 
 
 /-- DLMF 19.29.9: `Q_{α5}² = (X_5 Y_5 / (X_α Y_α))² U_{α5}²` (DLMF defines
 `Q_{α5} = X_5 Y_5 U_{α5} / (X_α Y_α)`; only its square enters (19.29.8)). -/
-@[dlmf 19.29.E9]
+@[expose,
+  dlmf 19.29.E9]
 def SymmetricReduction.pairQFiveSq (a b : Fin 5 → ℂ) (x y : ℝ) (α β γ δ : Fin 5) : ℂ :=
   (linearRoot a b x 4 * linearRoot a b y 4 / (linearRoot a b x α * linearRoot a b y α)) ^ 2 *
     pairUFiveSq a b x y α β γ δ
@@ -162,11 +171,13 @@ def SymmetricReduction.pairQFiveSq (a b : Fin 5 → ℂ) (x y : ℝ) (α β γ �
 /-- The standing hypotheses of DLMF §19.29(i) for the four factors of `s(t)`: `y < x`,
 `d_{αβ} ≠ 0` for distinct `α, β ≤ 4` (19.29.2), and each segment `a_α + b_α [y, x]` in
 `ℂ \ (-∞, 0)`. -/
+@[expose]
 def SymmetricReductionConditions (a b : Fin 5 → ℂ) (x y : ℝ) : Prop :=
   y < x ∧ (∀ α β : Fin 5, α ≠ β → α ≠ 4 → β ≠ 4 → factorDet a b α β ≠ 0) ∧
     ∀ α : Fin 5, α ≠ 4 → ∀ t ∈ Icc y x, IsCarlsonArgument (a α + b α * t)
 
 /-- `α, β, γ, δ` is a permutation of DLMF's `1, 2, 3, 4` (Lean `0, 1, 2, 3`). -/
+@[expose]
 def IsReductionIndexPermutation (α β γ δ : Fin 5) : Prop :=
   ({α, β, γ, δ} : Finset (Fin 5)) = {0, 1, 2, 3}
 
@@ -592,6 +603,7 @@ theorem SymmetricReduction.integral_inv_s_of_pos {a b : Fin 5 → ℝ} {x y : �
 /-- The integrand of (19.29.11):
 `∏_{α=1}^{h} (a_α + b_α t)^{-1/2} ∏_{j=1}^{n} (a_j + b_j t)^{m_j}` (the first `h` of the `n`
 linear factors carry the square roots; Lean indices `0, …, n-1`). -/
+@[expose]
 def SymmetricReduction.reductionIntegrand (h : ℕ) {n : ℕ} (a b : Fin n → ℂ)
     (m : Fin n → ℤ) (t : ℝ) : ℂ :=
   (∏ α ∈ Finset.univ.filter (fun α : Fin n => (α : ℕ) < h), (a α + b α * t) ^ (-1 / 2 : ℂ)) *
@@ -599,13 +611,15 @@ def SymmetricReduction.reductionIntegrand (h : ℕ) {n : ℕ} (a b : Fin n → �
 
 /-- DLMF 19.29.11: `I(𝐦) = ∫_y^x ∏_{α=1}^{h} (a_α + b_α t)^{-1/2} ∏_{j=1}^{n} (a_j + b_j t)^{m_j}
 dt`, `x > y`, `h = 3` or `4`, `n ≥ h`, integer `m_j` (DLMF's rewriting of (19.2.3)). -/
-@[dlmf 19.29.E11]
+@[expose,
+  dlmf 19.29.E11]
 def SymmetricReduction.reductionIntegral (h : ℕ) {n : ℕ} (a b : Fin n → ℂ) (x y : ℝ)
     (m : Fin n → ℤ) : ℂ :=
   ∫ t in Ioo y x, reductionIntegrand h a b m t
 
 /-- DLMF 19.29.12: the unit vector `𝐞_j` (`1` in the `j`th position, `0` elsewhere). -/
-@[dlmf 19.29.E12]
+@[expose,
+  dlmf 19.29.E12]
 def SymmetricReduction.unitVector {n : ℕ} (j : Fin n) : Fin n → ℤ := Pi.single j 1
 
 /-- DLMF 19.29.12: `𝐦 = (m_1, …, m_n) = ∑_j m_j 𝐞_j`. -/
@@ -618,7 +632,8 @@ theorem SymmetricReduction.eq_sum_smul_unitVector {n : ℕ} (m : Fin n → ℤ) 
 /-- DLMF 19.29.13, 19.29.14: the index vectors of the basic integrals: `I(𝟎)`, `I(-𝐞_j)`
 (`1 ≤ j ≤ n`) and, in the quartic case `h = 4`, also `I(𝐞_α)` (`1 ≤ α ≤ 4`). The integrals of
 (19.29.4), (19.29.7), (19.29.8) are `I(𝟎)`, `I(𝐞_α - 𝐞_δ)`, `I(𝐞_α - 𝐞_5)` (19.29.ii.p1). -/
-@[dlmf 19.29.E13, dlmf 19.29.E14]
+@[expose,
+  dlmf 19.29.E13, dlmf 19.29.E14]
 def SymmetricReduction.basicIndices (h n : ℕ) : Set (Fin n → ℤ) :=
   {0} ∪ Set.range (fun j : Fin n => -unitVector j) ∪
     (if h = 4 then {m | ∃ α : Fin n, (α : ℕ) < 4 ∧ m = unitVector α} else ∅)
@@ -721,7 +736,8 @@ theorem SymmetricReduction.reductionIntegral_recurrence {h n : ℕ} (a b : Fin n
   ring
 
 /-- DLMF 19.29.17: `s(t) = ∏_{α=1}^{3} √(a_α + b_α t)` (cubic case). -/
-@[dlmf 19.29.E17]
+@[expose,
+  dlmf 19.29.E17]
 def SymmetricReduction.cubicProduct {n : ℕ} (a b : Fin n → ℂ) (t : ℝ) : ℂ :=
   ∏ α ∈ Finset.univ.filter (fun α : Fin n => (α : ℕ) < 3), (a α + b α * t) ^ (1 / 2 : ℂ)
 
@@ -870,6 +886,21 @@ theorem SymmetricReduction.reductionIntegral_cubic_recurrence {n : ℕ} (a b : F
 
 /-! ### §19.29(iii) Examples -/
 
+/-- DLMF 19.29.19: with `Q_j(t) = a_j + b_j t²` positive for `0 ≤ y < t < x`, `∫_y^x dt / √(Q₁(t)
+Q₂(t)) = R_F(U² + a₁b₂, U² + a₂b₁, U²)` (replaces (19.14.4)–(19.14.10)).
+Stronger than DLMF, which additionally assumes `MeasureTheory.IntegrableOn (fun t => 1 / √((a₁
++ b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))) (Set.Ioo y x) MeasureTheory.volume`. -/
+@[dlmf 19.29.E19 "stronger than DLMF: redundant hypotheses omitted"]
+theorem SymmetricReduction.quadratic_first' {a₁ b₁ a₂ b₂ x y : ℝ} (hy : 0 ≤ y) (hxy : y < x)
+    (hQ : ∀ t ∈ Ioo y x, 0 < a₁ + b₁ * t ^ 2 ∧ 0 < a₂ + b₂ * t ^ 2)
+     :
+    ((∫ t in Ioo y x, 1 / √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2)) : ℝ) : ℂ) =
+      symmetricEllipticRF (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 + a₁ * b₂ : ℝ)
+        (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 + a₂ * b₁ : ℝ)
+            (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 : ℝ) :=
+  integral_quadratic_product_eq_symmetricEllipticRF hy hxy hQ
+
+set_option linter.unusedVariables false in
 /-- DLMF 19.29.19: with `Q_j(t) = a_j + b_j t²` positive for `0 ≤ y < t < x`,
 `∫_y^x dt / √(Q₁(t) Q₂(t)) = R_F(U² + a₁b₂, U² + a₂b₁, U²)` (replaces (19.14.4)–(19.14.10)). -/
 @[dlmf 19.29.E19]
@@ -879,8 +910,9 @@ theorem SymmetricReduction.quadratic_first {a₁ b₁ a₂ b₂ x y : ℝ} (hy :
     ((∫ t in Ioo y x, 1 / √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2)) : ℝ) : ℂ) =
       symmetricEllipticRF (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 + a₁ * b₂ : ℝ)
         (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 + a₂ * b₁ : ℝ)
-            (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 : ℝ) :=
-  integral_quadratic_product_eq_symmetricEllipticRF hy hxy hQ
+            (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 : ℝ) := by
+  exact SymmetricReduction.quadratic_first' (a₁ := a₁) (b₁ := b₁) (a₂ := a₂) (b₂ := b₂) (x := x) (y
+    := y) (hy := hy) (hxy := hxy) (hQ := hQ)
 
 /-- DLMF 19.29.19 for `0 < y` and both `Q_j` positive on `[y, x]` (proved): Carlson's
 Exercise 9.8-3, `Carlson.integral_quadratic_mul_quadratic` of `lean-codes`, in DLMF's notation;
@@ -960,19 +992,22 @@ theorem SymmetricReduction.quadratic_infinite {a b y : ℝ} (hb : 0 ≤ b) (hby 
 
 /-- DLMF 19.29.25: `S_j = (√Q_j(x) + √Q_j(y))² - h_j (x - y)²` for
 `Q_j(t) = f_j + g_j t + h_j t²`. -/
-@[dlmf 19.29.E25]
+@[expose,
+  dlmf 19.29.E25]
 def SymmetricReduction.quadraticS (f g h x y : ℝ) : ℝ :=
   (√(f + g * x + h * x ^ 2) + √(f + g * y + h * y ^ 2)) ^ 2 - h * (x - y) ^ 2
 
 /-- DLMF 19.29.25: `D_{jl} = 2 f_j h_l + 2 h_j f_l - g_j g_l`. -/
-@[dlmf 19.29.E25]
+@[expose,
+  dlmf 19.29.E25]
 def SymmetricReduction.quadraticD (f₁ g₁ h₁ f₂ g₂ h₂ : ℝ) : ℝ := 2 * f₁ * h₂ + 2 * h₁ * f₂ - g₁ * g₂
 
 /-- DLMF 19.29.24 with 19.29.25: the right side `4 R_F(U, U + D₁₂ + V, U + D₁₂ - V)` with
 `(x - y)² U = S₁ S₂` and `V = √(D₁₂² - D₁₁ D₂₂)` (principal complex square root: the
 variables of `R_F` are real and nonnegative unless both quadratics have real zeros and those of
 `Q₁` interlace those of `Q₂`, 19.29.iii.p2). -/
-@[dlmf 19.29.E24, dlmf 19.29.E25]
+@[expose,
+  dlmf 19.29.E24, dlmf 19.29.E25]
 def SymmetricReduction.quadraticRF (S₁ S₂ D₁₁ D₁₂ D₂₂ x y : ℝ) : ℂ :=
   4 * symmetricEllipticRF (S₁ * S₂ / (x - y) ^ 2 : ℝ)
     ((S₁ * S₂ / (x - y) ^ 2 + D₁₂ : ℝ) + ((D₁₂ ^ 2 - D₁₁ * D₂₂ : ℝ) : ℂ) ^ (1 / 2 : ℂ))
@@ -1093,7 +1128,8 @@ theorem SymmetricReduction.cube_difference {a x y : ℝ} (ha : 0 ≤ a) (hay : a
   sorry
 
 /-- DLMF 19.29.31: `(x - y)² U = (√Q(x²) + √Q(y²))² - h (x² - y²)²`, `Q(s) = f + g s + h s²`. -/
-@[dlmf 19.29.E31]
+@[expose,
+  dlmf 19.29.E31]
 def SymmetricReduction.biquadraticU (f g h x y : ℝ) : ℝ :=
   ((√(f + g * x ^ 2 + h * x ^ 4) + √(f + g * y ^ 2 + h * y ^ 4)) ^ 2 -
     h * (x ^ 2 - y ^ 2) ^ 2) / (x - y) ^ 2

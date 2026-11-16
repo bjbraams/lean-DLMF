@@ -15,7 +15,7 @@ equations (1.58)–(1.80), pp. 1-10–1-13, synopsis RL-1.09. The exterior disk 
 intersected with the principal slit plane, rather than only the right half-plane.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 
@@ -29,7 +29,7 @@ theorem infinity_wronskian_slit {a b c z : ℂ}
     (hc : ∀ k : ℕ, a - b + 1 ≠ -(k : ℂ))
     (hd : ∀ k : ℕ, b - a + 1 ≠ -(k : ℂ))
     (hz : 1 < ‖z‖) (hslit : z ∈ slitPlane) :
-    solutionWronskian (infinityFirst a b c) (infinityFirst b a c) z =
+    ODE.wronskian (infinityFirst a b c) (infinityFirst b a c) z =
       (a - b) * z ^ (-c) * (z - 1) ^ (c - a - b - 1) := by
   sorry
 

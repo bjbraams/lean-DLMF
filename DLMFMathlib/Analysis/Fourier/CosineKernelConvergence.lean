@@ -15,7 +15,8 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Reparam
 # Convergence of the cosine partial-sum kernel
 
 The one-sided Dirichlet–Jordan theorem, with the analytic sinc correction, gives pointwise
-Fourier-kernel convergence for bounded-variation data with one-sided limits. The proof uses
+Fourier-kernel convergence for bounded-variation data with one-sided limits, including
+the average of both one-sided limits at an interior point of a full period. The proof uses
 Mathlib's analytic
 divided differences and absolute continuity APIs, together with the real Fourier-integral
 Dirichlet–Jordan theorem in `DLMFMathlib.Analysis.Fourier.DirichletJordan`. The existing
@@ -101,51 +102,71 @@ lemma tendsto_integral_cosinePartialSumKernel_oneSided {g : ℝ → ℂ} {δ : �
   simp only [uIcc_of_le hδ.le, nhdsWithin_Icc_eq_nhdsGE hδ] at h
   exact h.mono_left (nhdsWithin_mono _ Ioi_subset_Ici_self)
 
-/-- The cosine kernel converges to the value at an interior point of a full period. -/
-lemma tendsto_integral_cosinePartialSumKernel_of_mem_Ioo {g : ℝ → ℂ}
-    (hg : AbsolutelyContinuousOnInterval g 0 (2 * π)) {x : ℝ}
-    (hx0 : 0 < x) (hxπ : x < 2 * π) :
+/-- At an interior point of a period, the cosine kernel of bounded-variation data
+converges to the average of the prescribed left and right limits. -/
+lemma tendsto_integral_cosinePartialSumKernel_of_boundedVariationOn_of_mem_Ioo
+    {g : ℝ → ℂ} (hg : BoundedVariationOn g (Icc 0 (2 * π))) {x : ℝ}
+    (hx0 : 0 < x) (hxπ : x < 2 * π)
+    {gm gp : ℂ} (hleft : Tendsto g (𝓝[<] x) (𝓝 gm))
+    (hright : Tendsto g (𝓝[>] x) (𝓝 gp)) :
     Tendsto (fun N : ℕ => (1 / π : ℂ) * ∫ t in (0 : ℝ)..2 * π,
-      g t * (cosinePartialSumKernel N (t - x) : ℂ)) atTop (𝓝 (g x)) := by
-  have hminus : AbsolutelyContinuousOnInterval (fun u => g (x - u)) 0 x := by
-    convert hg.comp_affine (-1) x (a := 0) (b := x) ?_ using 1
-    · ext u
-      simp only [Function.comp_apply, neg_one_mul, sub_eq_add_neg, add_comm]
-    · intro u hu
-      rw [uIcc_of_le hx0.le] at hu
-      rw [uIcc_of_le (by positivity : (0 : ℝ) ≤ 2 * π)]
-      constructor <;> linarith [hu.1, hu.2]
-  have hplus : AbsolutelyContinuousOnInterval (fun u => g (x + u)) 0 (2 * π - x) := by
-    convert hg.comp_affine 1 x (a := 0) (b := 2 * π - x) ?_ using 1
-    · ext u
-      simp only [Function.comp_apply, one_mul, add_comm]
-    · intro u hu
-      rw [uIcc_of_le (by linarith : (0 : ℝ) ≤ 2 * π - x)] at hu
-      rw [uIcc_of_le (by positivity : (0 : ℝ) ≤ 2 * π)]
-      constructor <;> linarith [hu.1, hu.2]
-  have hm := tendsto_integral_cosinePartialSumKernel_oneSided hx0 hxπ hminus
-  have hp := tendsto_integral_cosinePartialSumKernel_oneSided
-    (by linarith : 0 < 2 * π - x) (by linarith : 2 * π - x < 2 * π) hplus
+      g t * (cosinePartialSumKernel N (t - x) : ℂ)) atTop (𝓝 ((gm + gp) / 2)) := by
+  have hmapminus : MapsTo (fun u : ℝ => x - u) (Icc 0 x) (Icc 0 (2 * π)) := by
+    intro u hu
+    constructor <;> linarith [hu.1, hu.2]
+  have hminus : BoundedVariationOn (fun u => g (x - u)) (Icc 0 x) :=
+    ne_of_lt ((eVariationOn.comp_le_of_antitoneOn g (fun u : ℝ => x - u)
+      (fun _ _ _ _ h => sub_le_sub_left h _) hmapminus).trans_lt hg.lt_top)
+  have hmapplus : MapsTo (fun u : ℝ => x + u) (Icc 0 (2 * π - x)) (Icc 0 (2 * π)) := by
+    intro u hu
+    constructor <;> linarith [hu.1, hu.2]
+  have hplus : BoundedVariationOn (fun u => g (x + u)) (Icc 0 (2 * π - x)) :=
+    ne_of_lt ((eVariationOn.comp_le_of_monotoneOn g (fun u : ℝ => x + u)
+      (fun _ _ _ _ h => by dsimp only; linarith) hmapplus).trans_lt hg.lt_top)
+  have hlimminus : Tendsto (fun u : ℝ => g (x - u)) (𝓝[>] 0) (𝓝 gm) := by
+    apply hleft.comp
+    apply tendsto_nhdsWithin_iff.mpr
+    refine ⟨?_, ?_⟩
+    · have hc : ContinuousAt (fun u : ℝ => x - u) 0 := by fun_prop
+      simpa only [sub_zero] using hc.tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with u hu
+      exact sub_lt_self x hu
+  have hlimplus : Tendsto (fun u : ℝ => g (x + u)) (𝓝[>] 0) (𝓝 gp) := by
+    apply hright.comp
+    apply tendsto_nhdsWithin_iff.mpr
+    refine ⟨?_, ?_⟩
+    · have hc : ContinuousAt (fun u : ℝ => x + u) 0 := by fun_prop
+      simpa only [add_zero] using hc.tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with u hu
+      exact lt_add_of_pos_right x hu
+  have hm := tendsto_integral_cosinePartialSumKernel_oneSided_of_boundedVariationOn
+    hx0 hxπ hminus hlimminus
+  have hp := tendsto_integral_cosinePartialSumKernel_oneSided_of_boundedVariationOn
+    (by linarith : 0 < 2 * π - x) (by linarith : 2 * π - x < 2 * π) hplus hlimplus
   have hsum := hm.add hp
-  simp only [sub_zero, add_zero, add_halves] at hsum
+  simp only [← add_div] at hsum
   refine hsum.congr fun N => ?_
   let f : ℝ → ℂ := fun t => g t * (cosinePartialSumKernel N (t - x) : ℂ)
-  have hi : IntervalIntegrable f volume 0 (2 * π) :=
-    hg.continuousOn.mul ((Complex.continuous_ofReal.comp
-      (continuous_cosinePartialSumKernel N)).comp
-      (continuous_sub_right x)).continuousOn |>.intervalIntegrable
+  have hi : IntervalIntegrable f volume 0 (2 * π) := by
+    have hi : IntervalIntegrable g volume 0 (2 * π) :=
+      hg.intervalIntegrable
+        (by simp only [uIcc_of_le (by positivity : (0 : ℝ) ≤ 2 * π), subset_refl])
+    exact hi.mul_continuousOn
+      ((Complex.continuous_ofReal.comp (continuous_cosinePartialSumKernel N)).comp
+        (continuous_sub_right x)).continuousOn
   have hl := intervalIntegral.integral_comp_sub_left f x (a := 0) (b := x)
   have hr := intervalIntegral.integral_comp_add_left f x (a := 0) (b := 2 * π - x)
   simp only [sub_self, sub_zero] at hl
   have hend : x + (2 * π - x) = 2 * π := by ring
   simp only [add_zero, hend] at hr
-  have hl' : (∫ u in (0 : ℝ)..x, g (x - u) * (cosinePartialSumKernel N u : ℂ)) =
-      ∫ t in (0 : ℝ)..x, f t := by
-    convert hl using 1
-    congr 1
-    ext u
+  have hfl : (fun u : ℝ => f (x - u)) =
+      fun u => g (x - u) * (cosinePartialSumKernel N u : ℂ) := by
+    funext u
     dsimp only [f]
     rw [show x - u - x = -u by ring, cosinePartialSumKernel_neg]
+  rw [hfl] at hl
+  have hl' : (∫ u in (0 : ℝ)..x, g (x - u) * (cosinePartialSumKernel N u : ℂ)) =
+      ∫ t in (0 : ℝ)..x, f t := hl
   have hr' : (∫ u in (0 : ℝ)..(2 * π - x),
       g (x + u) * (cosinePartialSumKernel N u : ℂ)) = ∫ t in x..2 * π, f t := by
     simpa only [f, add_sub_cancel_left] using hr
@@ -157,6 +178,22 @@ lemma tendsto_integral_cosinePartialSumKernel_of_mem_Ioo {g : ℝ → ℂ}
   have hi2 : IntervalIntegrable f volume x (2 * π) :=
     hi.mono_set (uIcc_subset_uIcc hx right_mem_uIcc)
   rw [← mul_add, hl', hr', intervalIntegral.integral_add_adjacent_intervals hi1 hi2]
+
+/-- The cosine kernel converges to the value at an interior point of a full period. -/
+lemma tendsto_integral_cosinePartialSumKernel_of_mem_Ioo {g : ℝ → ℂ}
+    (hg : AbsolutelyContinuousOnInterval g 0 (2 * π)) {x : ℝ}
+    (hx0 : 0 < x) (hxπ : x < 2 * π) :
+    Tendsto (fun N : ℕ => (1 / π : ℂ) * ∫ t in (0 : ℝ)..2 * π,
+      g t * (cosinePartialSumKernel N (t - x) : ℂ)) atTop (𝓝 (g x)) := by
+  have hgc : ContinuousOn g (Icc 0 (2 * π)) := by
+    simpa only [uIcc_of_le (by positivity : (0 : ℝ) ≤ 2 * π)] using hg.continuousOn
+  have hc : ContinuousAt g x := hgc.continuousAt (Icc_mem_nhds hx0 hxπ)
+  have hbv : BoundedVariationOn g (Icc 0 (2 * π)) := by
+    simpa only [uIcc_of_le (by positivity : (0 : ℝ) ≤ 2 * π)] using hg.boundedVariationOn
+  simpa only [add_self_div_two] using
+    tendsto_integral_cosinePartialSumKernel_of_boundedVariationOn_of_mem_Ioo hbv hx0 hxπ
+      (hc.tendsto.mono_left nhdsWithin_le_nhds) (hc.tendsto.mono_left nhdsWithin_le_nhds)
+
 /-- For continuous bounded-variation data, the endpoint cosine-kernel integral converges
 to the average of the two endpoint values. -/
 lemma tendsto_integral_cosinePartialSumKernel_zero_of_boundedVariationOn {g : ℝ → ℂ}

@@ -24,7 +24,7 @@ of the parameters at which the left series is defined.
 * `two_phi_two_sum`, `two_phi_two_square_sum`, `two_phi_two_even_sum`: DLMF 17.7.1–17.7.3.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset DLMF.QSeries
 open scoped Topology
 namespace DLMF.QHypergeometric

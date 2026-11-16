@@ -30,7 +30,7 @@ The value `λ(2) = (3/4) ζ(2) = π²/8` comes from `DLMF.Constants.Dirichlet`; 
 squares by residue mod 4 and using the trigamma series gives the values of `ψ'`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real

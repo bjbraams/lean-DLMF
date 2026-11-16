@@ -17,7 +17,7 @@ Neumann's integral uses the maximal ordinary integer-degree domain, the compleme
 of the real interval `[-1,1]`. On the interval its symmetric principal value is Ferrers Q.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Finset
 open scoped Real Topology

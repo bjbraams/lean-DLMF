@@ -39,7 +39,7 @@ arguments `y²` and `λ(y)`, so no square root is chosen. The properties of thes
 in `DLMF.OrthogonalPolynomials.Hahn` and `DLMF.OrthogonalPolynomials.Wilson`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 
@@ -51,6 +51,7 @@ namespace DLMF.OrthogonalPolynomials
 
 /-- A terminating hypergeometric sum, with an explicit cutoff. This implements
 DLMF's convention when a lower parameter is a negative integer. -/
+@[expose]
 def terminatingHypergeometric (n : ℕ) (a b : List ℂ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1),
     (a.map (fun t => pochhammer t k)).prod / (b.map (fun t => pochhammer t k)).prod *
@@ -69,52 +70,61 @@ theorem terminatingHypergeometric_hasSum_neg_nat (n : ℕ) (a b : List ℂ) (z :
 
 
 /-- The Hahn polynomial `Q_n(x; α, β, N) = ₃F₂(-n, n+α+β+1, -x; α+1, -N; 1)` (DLMF 18.20.5). -/
-@[dlmf 18.20.E5]
+@[expose,
+  dlmf 18.20.E5]
 def hahn (α β : ℂ) (N n : ℕ) (x : ℂ) : ℂ :=
   terminatingHypergeometric n [-(n : ℂ), n + α + β + 1, -x] [α + 1, -(N : ℂ)] 1
 
 /-- The Krawtchouk polynomial `K_n(x; p, N) = ₂F₁(-n, -x; -N; 1/p)` (DLMF 18.20.6). -/
-@[dlmf 18.20.E6]
+@[expose,
+  dlmf 18.20.E6]
 def krawtchouk (p : ℂ) (N n : ℕ) (x : ℂ) : ℂ :=
   terminatingHypergeometric n [-(n : ℂ), -x] [-(N : ℂ)] p⁻¹
 
 /-- The Meixner polynomial `M_n(x; β, c) = ₂F₁(-n, -x; β; 1 - 1/c)` (DLMF 18.20.7). -/
-@[dlmf 18.20.E7]
+@[expose,
+  dlmf 18.20.E7]
 def meixner (β c : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   terminatingHypergeometric n [-(n : ℂ), -x] [β] (1 - c⁻¹)
 
 /-- The Charlier polynomial `C_n(x; a) = ₂F₀(-n, -x; ; -1/a)` (DLMF 18.20.8). -/
-@[dlmf 18.20.E8]
+@[expose,
+  dlmf 18.20.E8]
 def charlier (a : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   terminatingHypergeometric n [-(n : ℂ), -x] [] (-a⁻¹)
 
 /-- The four-parameter polynomial; the orthogonality regime has `c = conj a`,
 `d = conj b`. -/
-@[dlmf 18.20.E9]
+@[expose,
+  dlmf 18.20.E9]
 def continuousHahn (a b c d : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   I ^ n * pochhammer (a + c) n * pochhammer (a + d) n / n.factorial *
     terminatingHypergeometric n [-(n : ℂ), n + a + b + c + d - 1, a + I * x] [a + c, a + d] 1
 
 /-- The Meixner–Pollaczek polynomial
 `P_n^{(λ)}(x; φ) = (2λ)_n/n! e^{inφ} ₂F₁(-n, λ+ix; 2λ; 1 - e^{-2iφ})` (DLMF 18.20.10). -/
-@[dlmf 18.20.E10]
+@[expose,
+  dlmf 18.20.E10]
 def meixnerPollaczek (lam phi : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   pochhammer (2 * lam) n / n.factorial * exp (I * n * phi) *
     terminatingHypergeometric n [-(n : ℂ), lam + I * x] [2 * lam] (1 - exp (-2 * I * phi))
 
 /-- The continuous Hahn weight `Γ(a+ix) Γ(b+ix) Γ(ā-ix) Γ(b̄-ix)` (DLMF 18.19.2). -/
-@[dlmf 18.19.E2]
+@[expose,
+  dlmf 18.19.E2]
 def continuousHahnWeight (a b : ℂ) (x : ℂ) : ℂ :=
   Gamma (a + I * x) * Gamma (b + I * x) * Gamma (star a - I * x) * Gamma (star b - I * x)
 
 /-- The Meixner–Pollaczek weight `Γ(λ+ix) Γ(λ-ix) e^{(2φ-π)x}` (DLMF 18.19.7). -/
-@[dlmf 18.19.E7]
+@[expose,
+  dlmf 18.19.E7]
 def meixnerPollaczekWeight (lam phi : ℂ) (x : ℂ) : ℂ :=
   Gamma (lam + I * x) * Gamma (lam - I * x) * exp ((2 * phi - Real.pi) * x)
 
 /-- Wilson polynomials in the polynomial argument `x = y²`. The product form
 avoids choosing a square root. -/
-@[dlmf 18.26.E1]
+@[expose,
+  dlmf 18.26.E1]
 def wilson (a b c d : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   pochhammer (a + b) n * pochhammer (a + c) n * pochhammer (a + d) n *
     ∑ k ∈ Finset.range (n + 1),
@@ -124,7 +134,8 @@ def wilson (a b c d : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
 
 /-- The continuous dual Hahn polynomial `S_n(x; a, b, c)` with polynomial argument `x = y²`,
 as the finite `₃F₂` sum of DLMF 18.26.2. -/
-@[dlmf 18.26.E2]
+@[expose,
+  dlmf 18.26.E2]
 def continuousDualHahn (a b c : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   pochhammer (a + b) n * pochhammer (a + c) n *
     ∑ k ∈ Finset.range (n + 1), pochhammer (-(n : ℂ)) k *
@@ -133,7 +144,8 @@ def continuousDualHahn (a b c : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
 
 /-- The Racah polynomial `R_n(x; α, β, γ, δ)` in the variable `x = λ(y)`, as the finite `₄F₃`
 sum of DLMF 18.26.3. -/
-@[dlmf 18.26.E3]
+@[expose,
+  dlmf 18.26.E3]
 def racah (α β γ δ : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), pochhammer (-(n : ℂ)) k * pochhammer (n + α + β + 1) k *
     (∏ j ∈ Finset.range k, ((j : ℂ) * (j + γ + δ + 1) - x)) /
@@ -141,7 +153,8 @@ def racah (α β γ δ : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
 
 /-- The dual Hahn polynomial `R_n(x; γ, δ, N)` in the variable `x = λ(y)`, as the finite `₃F₂`
 sum of DLMF 18.26.4. -/
-@[dlmf 18.26.E4]
+@[expose,
+  dlmf 18.26.E4]
 def dualHahn (γ δ : ℂ) (N n : ℕ) (x : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), pochhammer (-(n : ℂ)) k *
     (∏ j ∈ Finset.range k, ((j : ℂ) * (j + γ + δ + 1) - x)) /

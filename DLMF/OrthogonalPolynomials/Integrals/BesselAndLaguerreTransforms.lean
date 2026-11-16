@@ -48,7 +48,7 @@ The displayed DLMF formula 18.17.41 is incorrect; see the docstring of
 This module uses results of the Tau Ceti contributors; see also `CREDITS.md`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -329,6 +329,7 @@ theorem hermite_fourier_eigenfunction (n : ℕ) (y : ℝ) :
 /-! ### Fourier transforms of `He_n(x) e^{-x²/2}` -/
 
 /-- The Hermite–Gaussian function `He_n(x) e^{-x²/2}`. -/
+@[expose]
 def hermiteGauss (n : ℕ) (x : ℝ) : ℝ := aeval x (hermite n) * Real.exp (-(x ^ 2 / 2))
 
 /-- `He_n(x) e^{-x²/2} = (-1)^n dⁿ/dxⁿ e^{-x²/2}`. -/
@@ -866,6 +867,7 @@ theorem scaled_laguerre_inner {α : ℝ} (hα : -1 < α) {w : ℂ} (hw : 0 < w.r
   · rw [laguerrePolynomialL_orthogonal hα he, mul_zero]
 
 /-- Finite change-of-scale coefficient for the Laguerre basis. -/
+@[expose]
 def laguerreScaleCoeff (α w : ℂ) (n k : ℕ) : ℂ :=
   laguerrePolynomialL α n 0 * (n.choose k : ℂ) * (w⁻¹) ^ k * (1 - w⁻¹) ^ (n - k) /
     laguerrePolynomialL α k 0
@@ -1034,7 +1036,7 @@ theorem laguerrePolynomialL_product_laplace_transform {α : ℝ} (hα : -1 < α)
 
 end LaguerreProductLaplace
 
-/-- Corrected finite-sum form of DLMF 18.17.41 (checked 2026-09-16).
+/-- Corrected finite-sum form of DLMF 18.17.41.
 The displayed DLMF formula is incorrect: at `n = 0` its power `a^(-n-2)`
 would give `Γ(z)/a²`, whereas the integral is `Γ(z)/a^z`.
 The terminating ₂F₂ denominator parameters also require a shift: they should be

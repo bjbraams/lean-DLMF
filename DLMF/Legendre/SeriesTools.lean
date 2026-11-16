@@ -53,7 +53,7 @@ at `a = -n` produces a polynomial function of `z` (`GeneratingSeries.recursion_p
 the identity principle for polynomials. Helper names live in the namespace `GeneratingSeries`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric
 open scoped Real Topology Nat PowerSeries
 namespace DLMF.Legendre
@@ -201,10 +201,12 @@ theorem GeneratingSeries.legendreP_nat_eq_legendrePolynomialP (n : ℕ) (z : ℂ
 
 
 /-- The quadratic `1 - 2zX + X²` as a power series. -/
+@[expose]
 noncomputable def GeneratingSeries.quadratic (z : ℂ) : ℂ⟦X⟧ :=
   1 - PowerSeries.C (2*z) * PowerSeries.X + PowerSeries.X^2
 
 /-- The linear factor `z - X` as a power series. -/
+@[expose]
 noncomputable def GeneratingSeries.linear (z : ℂ) : ℂ⟦X⟧ := PowerSeries.C z - PowerSeries.X
 
 /-- Multiplication by `GeneratingSeries.quadratic z = 1 - 2zX + X²` expands as `S - 2z·X S + X·X S`.
@@ -248,6 +250,7 @@ theorem GeneratingSeries.coeff_linear_succ (z : ℂ) (S : ℂ⟦X⟧) (n : ℕ) 
       rw [sub_mul, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul]
 
 /-- The sequence `n ↦ P_n(z)`. -/
+@[expose]
 noncomputable def GeneratingSeries.legendreSeq (z : ℂ) (n : ℕ) : ℂ := legendreP (n:ℂ) z
 
 /-- `P_0(z) = 1`. -/
@@ -263,10 +266,12 @@ theorem GeneratingSeries.legendreSeq_recurrence (z : ℂ) (n : ℕ) :
   GeneratingSeries.legendreP_nat_recurrence n z
 
 /-- The generating series `∑ P_n(z) Xⁿ`. -/
+@[expose]
 noncomputable def GeneratingSeries.generatingSeries (z : ℂ) : ℂ⟦X⟧ :=
     PowerSeries.mk (GeneratingSeries.legendreSeq z)
 
 /-- Its primitive `∑ P_{n-1}(z) Xⁿ / n`. -/
+@[expose]
 noncomputable def GeneratingSeries.primitiveSeries (z : ℂ) : ℂ⟦X⟧ :=
   PowerSeries.mk fun n => if n = 0 then 0 else GeneratingSeries.legendreSeq z (n-1) / n
 
@@ -430,6 +435,7 @@ theorem GeneratingSeries.product_eq (z : ℂ) (n : ℕ) :
 
 
 /-- The formal binomial series of `(1 - ζX)^{-1/2}`. -/
+@[expose]
 noncomputable def GeneratingSeries.binomialSeries (ζ : ℂ) : ℂ⟦X⟧ :=
   PowerSeries.mk fun j => pochhammer (1/2) j * ζ^j / (j.factorial : ℂ)
 
@@ -615,10 +621,12 @@ theorem GeneratingSeries.roots {z : ℂ} (hz : z-1 ∈ slitPlane) :
 /-! ### The explicit form of `W_{n-1}` (DLMF 14.7.3) -/
 
 /-- Coefficients `(n+s)!/(2^s (n-s)! s!²)` of `P_n` in powers of `z-1`, extended by zero. -/
+@[expose]
 noncomputable def GeneratingSeries.pCoeff (n s : ℕ) : ℝ :=
   if s ≤ n then ((n+s).factorial : ℝ) / (2^s * ((n-s).factorial : ℝ) * (s.factorial : ℝ)^2) else 0
 
 /-- Coefficients of `W_{n-1}` in powers of `z-1` (DLMF 14.7.3). -/
+@[expose]
 noncomputable def GeneratingSeries.secondKindCoeff (n s : ℕ) : ℝ := GeneratingSeries.pCoeff n s *
     ((harmonic n : ℝ) - harmonic s)
 
@@ -762,6 +770,7 @@ theorem GeneratingSeries.secondKindCoeff_recurrence_succ (n s : ℕ) :
     (GeneratingSeries.pCoeff (n+2) (s+1) - GeneratingSeries.pCoeff n (s+1)) * us + ((s:ℝ)+1)⁻¹ * R2
 
 /-- The explicit polynomial of DLMF 14.7.3 evaluated at `z`. -/
+@[expose]
 noncomputable def GeneratingSeries.secondKind (n : ℕ) (z : ℂ) : ℂ :=
   ∑ s ∈ Finset.range n, (GeneratingSeries.secondKindCoeff n s : ℂ) * (z-1)^s
 

@@ -42,7 +42,7 @@ the zero-count deformation theorem (`ODE.SturmDeformation.eventually_ncard_eq`) 
 * `abs_cos_pi_mul_lt_one`: `|cos πν| < 1` for real `ν ∉ ℤ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real ComplexConjugate
@@ -58,6 +58,8 @@ private def d1 (a Q x : ℝ) : ℝ := (deriv (mathieuWI a Q) x).re
 /-- Real restriction of `w_II'`. -/
 private def d2 (a Q x : ℝ) : ℝ := (deriv (mathieuWII a Q) x).re
 
+/-- Reality, real-variable derivatives and order-parameter differentiability of the first
+fundamental family. -/
 private lemma famI (Q : ℝ) :
     (∀ (a x : ℝ), mathieuWI a Q x = ((mathieuWI a Q x).re : ℂ) ∧
       deriv (mathieuWI a Q) x = ((deriv (mathieuWI a Q) x).re : ℂ)) ∧
@@ -70,6 +72,8 @@ private lemma famI (Q : ℝ) :
     (fun a => isMathieuSolution_mathieuWI a Q) (α := 1) (β := 0)
     (fun a => by simp [(mathieuWI_spec a Q).2.1]) (fun a => by simp [(mathieuWI_spec a Q).2.2])
 
+/-- Reality, real-variable derivatives and order-parameter differentiability of the second
+fundamental family. -/
 private lemma famII (Q : ℝ) :
     (∀ (a x : ℝ), mathieuWII a Q x = ((mathieuWII a Q x).re : ℂ) ∧
       deriv (mathieuWII a Q) x = ((deriv (mathieuWII a Q) x).re : ℂ)) ∧
@@ -83,30 +87,44 @@ private lemma famII (Q : ℝ) :
     (fun a => isMathieuSolution_mathieuWII a Q) (α := 0) (β := 1)
     (fun a => by simp [(mathieuWII_spec a Q).2.1]) (fun a => by simp [(mathieuWII_spec a Q).2.2])
 
+/-- The first fundamental solution equals the complex embedding of its real restriction. -/
 private lemma r1_real (a Q x : ℝ) : mathieuWI a Q x = (r1 a Q x : ℂ) := ((famI Q).1 a x).1
+/-- The second fundamental solution equals the complex embedding of its real restriction. -/
 private lemma r2_real (a Q x : ℝ) : mathieuWII a Q x = (r2 a Q x : ℂ) := ((famII Q).1 a x).1
+/-- The first fundamental derivative equals the complex embedding of its real restriction. -/
 private lemma d1_real (a Q x : ℝ) : deriv (mathieuWI a Q) x = (d1 a Q x : ℂ) :=
   ((famI Q).1 a x).2
+/-- The second fundamental derivative equals the complex embedding of its real restriction. -/
 private lemma d2_real (a Q x : ℝ) : deriv (mathieuWII a Q) x = (d2 a Q x : ℂ) :=
   ((famII Q).1 a x).2
 
+/-- The real restriction of the first fundamental solution has the prescribed derivative. -/
 private lemma hasDerivAt_r1 (a Q x : ℝ) : HasDerivAt (r1 a Q) (d1 a Q x) x := (famI Q).2.1 a x
+/-- The real restriction of the second fundamental solution has the prescribed derivative. -/
 private lemma hasDerivAt_r2 (a Q x : ℝ) : HasDerivAt (r2 a Q) (d2 a Q x) x := (famII Q).2.1 a x
+/-- The real first fundamental derivative satisfies the real Mathieu equation. -/
 private lemma hasDerivAt_d1 (a Q x : ℝ) :
     HasDerivAt (d1 a Q) ((2 * Q * Real.cos (2 * x) - a) * r1 a Q x) x := (famI Q).2.2.1 a x
+/-- The real second fundamental derivative satisfies the real Mathieu equation. -/
 private lemma hasDerivAt_d2 (a Q x : ℝ) :
     HasDerivAt (d2 a Q) ((2 * Q * Real.cos (2 * x) - a) * r2 a Q x) x := (famII Q).2.2.1 a x
 
+/-- The real first fundamental solution has its normalized value at zero. -/
 private lemma r1_zero (a Q : ℝ) : r1 a Q 0 = 1 := by simp [r1, (mathieuWI_spec a Q).2.1]
+/-- The real first fundamental derivative vanishes at zero. -/
 private lemma d1_zero (a Q : ℝ) : d1 a Q 0 = 0 := by simp [d1, (mathieuWI_spec a Q).2.2]
+/-- The real second fundamental solution vanishes at zero. -/
 private lemma r2_zero (a Q : ℝ) : r2 a Q 0 = 0 := by simp [r2, (mathieuWII_spec a Q).2.1]
+/-- The real second fundamental derivative has its normalized value at zero. -/
 private lemma d2_zero (a Q : ℝ) : d2 a Q 0 = 1 := by simp [d2, (mathieuWII_spec a Q).2.2]
 
+/-- The real fundamental solutions have Wronskian one. -/
 private lemma wronskian_real (a Q x : ℝ) : r1 a Q x * d2 a Q x - d1 a Q x * r2 a Q x = 1 := by
   have h := mathieuWI_wronskian a Q x
   rw [r1_real, r2_real, d1_real, d2_real] at h
   exact_mod_cast h
 
+/-- The second fundamental derivative has the stated value at `π`. -/
 private lemma d2_pi (a Q : ℝ) : d2 a Q π = r1 a Q π := by
   have h := mathieuWI_pi_eq_deriv_mathieuWII_pi a Q
   have e1 := r1_real a Q π
@@ -114,18 +132,21 @@ private lemma d2_pi (a Q : ℝ) : d2 a Q π = r1 a Q π := by
   rw [e1, e2] at h
   exact_mod_cast h.symm
 
+/-- The real first fundamental solution is jointly continuous. -/
 private lemma continuous_r1 : Continuous (fun p : ℝ × ℝ × ℝ => r1 p.1 p.2.1 p.2.2) := by
   have h := differentiable_mathieuWI_mathieuWII.1.continuous
   have hm : Continuous (fun p : ℝ × ℝ × ℝ => (((p.2.2 : ℝ) : ℂ), ((p.1 : ℝ) : ℂ),
       ((p.2.1 : ℝ) : ℂ))) := by fun_prop
   exact Complex.continuous_re.comp (h.comp hm)
 
+/-- The real second fundamental solution is jointly continuous. -/
 private lemma continuous_r2 : Continuous (fun p : ℝ × ℝ × ℝ => r2 p.1 p.2.1 p.2.2) := by
   have h := differentiable_mathieuWI_mathieuWII.2.continuous
   have hm : Continuous (fun p : ℝ × ℝ × ℝ => (((p.2.2 : ℝ) : ℂ), ((p.1 : ℝ) : ℂ),
       ((p.2.1 : ℝ) : ℂ))) := by fun_prop
   exact Complex.continuous_re.comp (h.comp hm)
 
+/-- The first fundamental derivative at `π` has the stated integral representation. -/
 private lemma d1_pi_eq (a Q : ℝ) :
     d1 a Q π = ∫ x in (0 : ℝ)..π, (2 * Q * Real.cos (2 * x) - a) * r1 a Q x := by
   have hc : Continuous (fun x => (2 * Q * Real.cos (2 * x) - a) * r1 a Q x) := by
@@ -135,6 +156,7 @@ private lemma d1_pi_eq (a Q : ℝ) :
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hasDerivAt_d1 a Q x)
     (hc.intervalIntegrable _ _), d1_zero, sub_zero]
 
+/-- The first fundamental derivative at `π` depends continuously on the parameters. -/
 private lemma continuous_d1_pi : Continuous (fun p : ℝ × ℝ => d1 p.1 p.2 π) := by
   simp_rw [d1_pi_eq]
   apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
@@ -145,8 +167,11 @@ private lemma continuous_d1_pi : Continuous (fun p : ℝ × ℝ => d1 p.1 p.2 π
     (2 * p.1.2 * Real.cos (2 * p.2) - p.1.1))).mul this
 
 
+/-- Composition of the real first fundamental solution with a continuous parameter is continuous. -/
 private lemma continuous_r1_of (a Q : ℝ) : Continuous (r1 a Q) :=
   continuous_r1.comp (by fun_prop : Continuous (fun x : ℝ => (a, Q, x)))
+/-- Composition of the real second fundamental solution with a continuous parameter is continuous.
+-/
 private lemma continuous_r2_of (a Q : ℝ) : Continuous (r2 a Q) :=
   continuous_r2.comp (by fun_prop : Continuous (fun x : ℝ => (a, Q, x)))
 
@@ -197,6 +222,8 @@ private lemma r1_pi_sub (a a' Q : ℝ) :
     - d1 a' Q π * h22) / 2 + r1 a Q π * hW
 
 
+/-- The integral of the product of two fundamental solutions depends continuously on the
+parameters. -/
 private lemma continuous_integral_prod {f g : ℝ → ℝ → ℝ → ℝ}
     (hf : Continuous (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2))
     (hg : Continuous (fun p : ℝ × ℝ × ℝ => g p.1 p.2.1 p.2.2)) :
@@ -208,6 +235,7 @@ private lemma continuous_integral_prod {f g : ℝ → ℝ → ℝ → ℝ}
     hg.comp (by fun_prop : Continuous (fun p : (ℝ × ℝ × ℝ) × ℝ => (p.1.1, p.1.2.2, p.2)))
   exact h1.mul h2
 
+/-- The divided-difference kernel depends continuously on the parameters. -/
 private lemma continuous_gfun : Continuous (fun p : ℝ × ℝ × ℝ => gfun p.1 p.2.1 p.2.2) := by
   have e1 : Continuous (fun p : ℝ × ℝ × ℝ => r1 p.2.1 p.2.2 π) :=
     continuous_r1.comp (by fun_prop : Continuous (fun p : ℝ × ℝ × ℝ => (p.2.1, p.2.2, π)))
@@ -349,9 +377,11 @@ private lemma exists_gt_zero_of_sign_changes {f : ℝ → ℝ} (hf : Continuous 
     (show (0 : ℝ) ∈ uIcc (f μ₁) (f μ₂) from ⟨by simp [f₂.le], by simp [f₁.le]⟩)
   refine ⟨c, lt_of_lt_of_le (lt_min h₁ h₂) hc.1, hfc⟩
 
+/-- The first fundamental solution is continuous in its spectral parameter. -/
 private lemma continuous_r1_a (Q x : ℝ) : Continuous (fun a : ℝ => r1 a Q x) :=
   continuous_r1.comp (by fun_prop : Continuous (fun a : ℝ => (a, Q, x)))
 
+/-- The first fundamental derivative is continuous in its spectral parameter. -/
 private lemma continuous_d1_a (Q x : ℝ) : Continuous (fun a : ℝ => d1 a Q x) :=
   Complex.continuous_re.comp (((famI Q).2.2.2 x).2.continuous.comp Complex.continuous_ofReal)
 
@@ -385,61 +415,74 @@ private lemma exists_gt_r1_pi_eq_neg_one (Q N : ℝ) : ∃ a > N, r1 a Q π = -1
 /-! ### The family `t ↦ w_I(π; ·, t q) - c₀` -/
 
 /-- The family whose zeros are the roots along the segment. -/
-private def Yf (q c₀ t a : ℝ) : ℝ := r1 a (t * q) π - c₀
+private def characteristicValueFamily (q c₀ t a : ℝ) : ℝ := r1 a (t * q) π - c₀
 /-- Its derivative in `a`. -/
-private def Yd (q t a : ℝ) : ℝ := gfun a a (t * q) / 2
+private def characteristicDerivativeFamily (q t a : ℝ) : ℝ := gfun a a (t * q) / 2
 
-private lemma continuousOn_Yf (q c₀ : ℝ) :
-    ContinuousOn (Function.uncurry (Yf q c₀)) (univ ×ˢ univ) := by
+/-- The real characteristic-value family is continuous on the parameter domain. -/
+private lemma continuousOn_characteristicValueFamily (q c₀ : ℝ) :
+    ContinuousOn (Function.uncurry (characteristicValueFamily q c₀)) (univ ×ˢ univ) := by
   refine Continuous.continuousOn ?_
   have : Continuous (fun p : ℝ × ℝ => r1 p.2 (p.1 * q) π) :=
     continuous_r1.comp (by fun_prop : Continuous (fun p : ℝ × ℝ => (p.2, p.1 * q, π)))
   exact this.sub continuous_const
 
-private lemma continuousOn_Yd (q : ℝ) :
-    ContinuousOn (Function.uncurry (Yd q)) (univ ×ˢ univ) := by
+/-- The real characteristic-derivative family is continuous on the parameter domain. -/
+private lemma continuousOn_characteristicDerivativeFamily (q : ℝ) :
+    ContinuousOn (Function.uncurry (characteristicDerivativeFamily q)) (univ ×ˢ univ) := by
   refine Continuous.continuousOn ?_
   exact (continuous_gfun.comp (by fun_prop :
     Continuous (fun p : ℝ × ℝ => (p.2, p.2, p.1 * q)))).div_const _
 
-private lemma hasDerivAt_Yf (q c₀ : ℝ) :
-    ∀ t ∈ (univ : Set ℝ), ∀ x ∈ (univ : Set ℝ), HasDerivAt (Yf q c₀ t) (Yd q t x) x :=
+/-- Differentiation in the real argument gives the characteristic-derivative family. -/
+private lemma hasDerivAt_characteristicValueFamily (q c₀ : ℝ) :
+    ∀ t ∈ (univ : Set ℝ), ∀ x ∈ (univ : Set ℝ), HasDerivAt (characteristicValueFamily q c₀ t)
+      (characteristicDerivativeFamily q t x) x :=
   fun t _ x _ => (hasDerivAt_r1_pi x (t * q)).sub_const c₀
 
-private lemma Yd_ne_zero {q c₀ : ℝ} (hc : |c₀| < 1) :
-    ∀ t ∈ (univ : Set ℝ), ∀ x ∈ (univ : Set ℝ), Yf q c₀ t x = 0 → Yd q t x ≠ 0 := by
+/-- The characteristic-derivative value is nonzero at the specified zero. -/
+private lemma characteristicDerivativeFamily_ne_zero {q c₀ : ℝ} (hc : |c₀| < 1) :
+    ∀ t ∈ (univ : Set ℝ), ∀ x ∈ (univ : Set ℝ), characteristicValueFamily q c₀ t x = 0 →
+      characteristicDerivativeFamily q t x ≠ 0 := by
   intro t _ x _ h
   exact div_ne_zero (gfun_ne_zero hc (sub_eq_zero.mp h)) two_ne_zero
 
-private lemma Yf_ne_zero_of_lt {q c₀ t a : ℝ} (hc : |c₀| < 1) (ha : a < -(2 * |t * q| + 1)) :
-    Yf q c₀ t a ≠ 0 :=
+/-- The characteristic-value family has no earlier zero in the stated interval. -/
+private lemma characteristicValueFamily_ne_zero_of_lt {q c₀ t a : ℝ} (hc : |c₀| < 1) (ha : a < -(2 *
+    |t * q| + 1)) :
+    characteristicValueFamily q c₀ t a ≠ 0 :=
   sub_ne_zero.mpr (r1_pi_ne_of_lt hc ha)
 
 /-- The roots along the segment can be enumerated in increasing order. -/
 private lemma exists_nth_root (q c₀ t : ℝ) (hc : |c₀| < 1) (k : ℕ) :
-    ∃ x ∈ {a | Yf q c₀ t a = 0}, ({a | Yf q c₀ t a = 0} ∩ Iio x).encard = k := by
+    ∃ x ∈ {a | characteristicValueFamily q c₀ t a = 0}, ({a | characteristicValueFamily q c₀ t a =
+      0} ∩ Iio x).encard = k := by
   refine ODE.exists_zero_encard_inter_Iio_eq (G := fun μ => mathieuWI μ ((t * q : ℝ) : ℂ) π - c₀)
     (((famI (t * q)).2.2.2 π).1.sub_const _) (fun x => ?_)
-    ⟨-(2 * |t * q| + 1), fun x hx => Yf_ne_zero_of_lt hc hx⟩ (fun N => ?_) (fun N => ?_) k
-  · simp only [Yf]; rw [r1_real]; push_cast; ring
+    ⟨-(2 * |t * q| + 1), fun x hx => characteristicValueFamily_ne_zero_of_lt hc hx⟩ (fun N => ?_)
+      (fun N => ?_) k
+  · simp only [characteristicValueFamily]; rw [r1_real]; push_cast; ring
   · obtain ⟨a, ha, h⟩ := exists_gt_r1_pi_eq_one (t * q) N
-    exact ⟨a, ha, by simp only [Yf, h]; linarith [(abs_lt.mp hc).2]⟩
+    exact ⟨a, ha, by simp only [characteristicValueFamily, h]; linarith [(abs_lt.mp hc).2]⟩
   · obtain ⟨a, ha, h⟩ := exists_gt_r1_pi_eq_neg_one (t * q) N
-    exact ⟨a, ha, by simp only [Yf, h]; linarith [(abs_lt.mp hc).1]⟩
+    exact ⟨a, ha, by simp only [characteristicValueFamily, h]; linarith [(abs_lt.mp hc).1]⟩
 
 /-- The `k`-th root along the segment. -/
-private def branch (q c₀ : ℝ) (k : ℕ) (t : ℝ) : ℝ := nthLeast {a | Yf q c₀ t a = 0} k
+private def branch (q c₀ : ℝ) (k : ℕ) (t : ℝ) : ℝ := Set.nthLeast {a | characteristicValueFamily q
+    c₀ t a = 0} k
 
+/-- The selected characteristic branch satisfies its defining value and uniqueness conditions. -/
 private lemma branch_spec {q c₀ : ℝ} (hc : |c₀| < 1) (k : ℕ) (t : ℝ) :
-    branch q c₀ k t ∈ {a | Yf q c₀ t a = 0} ∧
-      ({a | Yf q c₀ t a = 0} ∩ Iio (branch q c₀ k t)).encard = k :=
-  nthLeast_spec (exists_nth_root q c₀ t hc k)
+    branch q c₀ k t ∈ {a | characteristicValueFamily q c₀ t a = 0} ∧
+      ({a | characteristicValueFamily q c₀ t a = 0} ∩ Iio (branch q c₀ k t)).encard = k :=
+  Set.nthLeast_spec (exists_nth_root q c₀ t hc k)
 
 /-- Uniform lower bound for the roots near `t₀`. -/
-private lemma eventually_Yf_ne_zero (q c₀ t₀ : ℝ) (hc : |c₀| < 1) :
-    ∀ᶠ t in 𝓝 t₀, ∀ a, a < -(2 * (|t₀ * q| + |q|) + 1) → Yf q c₀ t a ≠ 0 := by
+private lemma eventually_characteristicValueFamily_ne_zero (q c₀ t₀ : ℝ) (hc : |c₀| < 1) :
+    ∀ᶠ t in 𝓝 t₀, ∀ a, a < -(2 * (|t₀ * q| + |q|) + 1) → characteristicValueFamily q c₀ t a ≠ 0 :=
+      by
   filter_upwards [Metric.ball_mem_nhds t₀ one_pos] with t ht a ha
-  refine Yf_ne_zero_of_lt hc (lt_of_lt_of_le ha ?_)
+  refine characteristicValueFamily_ne_zero_of_lt hc (lt_of_lt_of_le ha ?_)
   have h1 : |t - t₀| ≤ 1 := by rw [Metric.mem_ball, Real.dist_eq] at ht; exact ht.le
   have : |t * q| ≤ |t₀ * q| + |q| := by
     calc |t * q| = |t₀ * q + (t - t₀) * q| := by ring_nf
@@ -456,15 +499,17 @@ private lemma continuous_branch {q c₀ : ℝ} (hc : |c₀| < 1) (k : ℕ) :
   obtain ⟨hz, hzk⟩ := branch_spec hc k t₀
   set z := branch q c₀ k t₀ with hzdef
   set A := -(2 * (|t₀ * q| + |q|) + 1) - 1 with hA
-  have hlow := eventually_Yf_ne_zero q c₀ t₀ hc
+  have hlow := eventually_characteristicValueFamily_ne_zero q c₀ t₀ hc
   have hz1 : A + 1 ≤ z := by
     by_contra h
     exact hlow.self_of_nhds z (by linarith) hz
   obtain ⟨δ₀, hδ₀, hloc⟩ :=
-      ODE.SturmDeformation.local isOpen_univ isOpen_univ (continuousOn_Yf q c₀)
-    (continuousOn_Yd q) (hasDerivAt_Yf q c₀) (mem_univ t₀) (mem_univ z) hz
-    (Yd_ne_zero hc t₀ (mem_univ _) z (mem_univ _) hz)
-  have hwin : ∀ x ∈ Ioo (z - δ₀) (z + δ₀), Yf q c₀ t₀ x = 0 → x = z := by
+      ODE.SturmDeformation.local isOpen_univ isOpen_univ (continuousOn_characteristicValueFamily q
+        c₀)
+    (continuousOn_characteristicDerivativeFamily q) (hasDerivAt_characteristicValueFamily q c₀)
+      (mem_univ t₀) (mem_univ z) hz
+    (characteristicDerivativeFamily_ne_zero hc t₀ (mem_univ _) z (mem_univ _) hz)
+  have hwin : ∀ x ∈ Ioo (z - δ₀) (z + δ₀), characteristicValueFamily q c₀ t₀ x = 0 → x = z := by
     obtain ⟨y, -, hy⟩ := (hloc δ₀ hδ₀ le_rfl).self_of_nhds
     intro x hx hx0
     rw [hy x ⟨hx, hx0⟩, hy z ⟨⟨by linarith, by linarith⟩, hz⟩]
@@ -475,15 +520,17 @@ private lemma continuous_branch {q c₀ : ℝ} (hc : |c₀| < 1) (k : ℕ) :
   have hδ₀' : δ < δ₀ := lt_of_le_of_lt ((min_le_left _ _).trans (min_le_left _ _)) (by linarith)
   have hδ1 : δ ≤ 1 / 2 := (min_le_left _ _).trans (min_le_right _ _)
   have hδε : δ ≤ ε := min_le_right _ _
-  have hA0 : Yf q c₀ t₀ A ≠ 0 := hlow.self_of_nhds A (by linarith)
-  have hb0 : Yf q c₀ t₀ (z - δ) ≠ 0 := by
+  have hA0 : characteristicValueFamily q c₀ t₀ A ≠ 0 := hlow.self_of_nhds A (by linarith)
+  have hb0 : characteristicValueFamily q c₀ t₀ (z - δ) ≠ 0 := by
     intro h
     have := hwin (z - δ) ⟨by linarith, by linarith⟩ h
     linarith
   have hcount := ODE.SturmDeformation.eventually_ncard_eq isOpen_univ isOpen_univ (subset_univ _)
-    (continuousOn_Yf q c₀) (continuousOn_Yd q) (hasDerivAt_Yf q c₀) (Yd_ne_zero hc)
+    (continuousOn_characteristicValueFamily q c₀) (continuousOn_characteristicDerivativeFamily q)
+      (hasDerivAt_characteristicValueFamily q c₀) (characteristicDerivativeFamily_ne_zero hc)
     (mem_univ t₀) hA0 hb0
-  have hset0 : {x | x ∈ Icc A (z - δ) ∧ Yf q c₀ t₀ x = 0} = {a | Yf q c₀ t₀ a = 0} ∩ Iio z := by
+  have hset0 : {x | x ∈ Icc A (z - δ) ∧ characteristicValueFamily q c₀ t₀ x = 0} = {a |
+    characteristicValueFamily q c₀ t₀ a = 0} ∩ Iio z := by
     ext x
     simp only [mem_ofPred_eq, mem_inter_iff, mem_Icc, mem_Iio]
     constructor
@@ -494,17 +541,19 @@ private lemma continuous_branch {q c₀ : ℝ} (hc : |c₀| < 1) (k : ℕ) :
       · by_contra h
         have := hwin x ⟨by linarith, by linarith⟩ hx0
         linarith
-  have hk0 : ({x | x ∈ Icc A (z - δ) ∧ Yf q c₀ t₀ x = 0}).ncard = k := by
+  have hk0 : ({x | x ∈ Icc A (z - δ) ∧ characteristicValueFamily q c₀ t₀ x = 0}).ncard = k := by
     rw [hset0]
     have := (Set.finite_of_encard_eq_coe hzk).cast_ncard_eq
     rw [hzk] at this
     exact_mod_cast this
   filter_upwards [hcount, hloc δ hδp hδ₀'.le, hlow] with t hct hut hlt
   obtain ⟨x, ⟨hxw, hx0⟩, hxu⟩ := hut
-  have hfin : ({y | y ∈ Icc A (z - δ) ∧ Yf q c₀ t y = 0}).Finite :=
-    ODE.SturmDeformation.finite (fun y _ => hasDerivAt_Yf q c₀ t (mem_univ _) y (mem_univ _))
-      fun y _ => Yd_ne_zero hc t (mem_univ _) y (mem_univ _)
-  have hsetx : {a | Yf q c₀ t a = 0} ∩ Iio x = {y | y ∈ Icc A (z - δ) ∧ Yf q c₀ t y = 0} := by
+  have hfin : ({y | y ∈ Icc A (z - δ) ∧ characteristicValueFamily q c₀ t y = 0}).Finite :=
+    ODE.SturmDeformation.finite (fun y _ => hasDerivAt_characteristicValueFamily q c₀ t (mem_univ _)
+      y (mem_univ _))
+      fun y _ => characteristicDerivativeFamily_ne_zero hc t (mem_univ _) y (mem_univ _)
+  have hsetx : {a | characteristicValueFamily q c₀ t a = 0} ∩ Iio x = {y | y ∈ Icc A (z - δ) ∧
+    characteristicValueFamily q c₀ t y = 0} := by
     ext y
     simp only [mem_ofPred_eq, mem_inter_iff, mem_Icc, mem_Iio]
     constructor
@@ -516,17 +565,17 @@ private lemma continuous_branch {q c₀ : ℝ} (hc : |c₀| < 1) (k : ℕ) :
         linarith
     · rintro ⟨⟨-, hy⟩, hy0⟩; exact ⟨hy0, by linarith [hxw.1]⟩
   have hbx : branch q c₀ k t = x := by
-    refine nthLeast_eq_of hx0 ?_
+    refine Set.nthLeast_eq_of hx0 ?_
     rw [hsetx, ← hfin.cast_ncard_eq, hct, hk0]
   rw [hbx, Real.dist_eq, abs_lt]
   constructor <;> linarith [hxw.1, hxw.2]
 
 
 /-- **Local uniqueness of continuous root paths**. -/
-private lemma eqOn_of_Yf {q c₀ : ℝ} (hc : |c₀| < 1) {Λ₁ Λ₂ : ℝ → ℝ}
+private lemma eqOn_of_characteristicValueFamily {q c₀ : ℝ} (hc : |c₀| < 1) {Λ₁ Λ₂ : ℝ → ℝ}
     (h₁ : ContinuousOn Λ₁ (Icc 0 1)) (h₂ : ContinuousOn Λ₂ (Icc 0 1)) (h0 : Λ₁ 0 = Λ₂ 0)
-    (hr₁ : ∀ t ∈ Icc (0 : ℝ) 1, Yf q c₀ t (Λ₁ t) = 0)
-    (hr₂ : ∀ t ∈ Icc (0 : ℝ) 1, Yf q c₀ t (Λ₂ t) = 0) :
+    (hr₁ : ∀ t ∈ Icc (0 : ℝ) 1, characteristicValueFamily q c₀ t (Λ₁ t) = 0)
+    (hr₂ : ∀ t ∈ Icc (0 : ℝ) 1, characteristicValueFamily q c₀ t (Λ₂ t) = 0) :
     EqOn Λ₁ Λ₂ (Icc 0 1) := by
   have hcl : IsClosed ({t | Λ₁ t = Λ₂ t} ∩ Icc 0 1) := by
     have := (h₁.sub h₂).preimage_isClosed_of_isClosed isClosed_Icc (isClosed_singleton (x := 0))
@@ -538,9 +587,11 @@ private lemma eqOn_of_Yf {q c₀ : ℝ} (hc : |c₀| < 1) {Λ₁ Λ₂ : ℝ →
   have hxI : x ∈ Icc (0 : ℝ) 1 := Ico_subset_Icc_self hx01
   set z := Λ₁ x
   obtain ⟨δ₀, hδ₀, hloc⟩ :=
-      ODE.SturmDeformation.local isOpen_univ isOpen_univ (continuousOn_Yf q c₀)
-    (continuousOn_Yd q) (hasDerivAt_Yf q c₀) (mem_univ x) (mem_univ z) (hr₁ x hxI)
-    (Yd_ne_zero hc x (mem_univ _) z (mem_univ _) (hr₁ x hxI))
+      ODE.SturmDeformation.local isOpen_univ isOpen_univ (continuousOn_characteristicValueFamily q
+        c₀)
+    (continuousOn_characteristicDerivativeFamily q) (hasDerivAt_characteristicValueFamily q c₀)
+      (mem_univ x) (mem_univ z) (hr₁ x hxI)
+    (characteristicDerivativeFamily_ne_zero hc x (mem_univ _) z (mem_univ _) (hr₁ x hxI))
   have hIcc : Icc (0 : ℝ) 1 ∈ 𝓝[>] x :=
     mem_of_superset (Ico_mem_nhdsGT hx01.2) fun y hy => ⟨hx01.1.trans hy.1, hy.2.le⟩
   have hle : 𝓝[>] x ≤ 𝓝[Icc 0 1] x := nhdsWithin_le_of_mem hIcc
@@ -562,20 +613,21 @@ theorem exists_continuous_re_mathieuWI_pi_eq {q c₀ a₀ : ℝ} (hc : |c₀| < 
     (h₀ : (mathieuWI a₀ 0 π).re = c₀) :
     ∃ Λ : ℝ → ℝ, Continuous Λ ∧ Λ 0 = a₀ ∧
       ∀ t : ℝ, (mathieuWI (Λ t) ((t * q : ℝ) : ℂ) π).re = c₀ := by
-  have hroot : Yf q c₀ 0 a₀ = 0 := by simp [Yf, r1, h₀]
-  have hfin : ({a | Yf q c₀ 0 a = 0} ∩ Iio a₀).Finite := by
+  have hroot : characteristicValueFamily q c₀ 0 a₀ = 0 := by simp [characteristicValueFamily, r1,
+    h₀]
+  have hfin : ({a | characteristicValueFamily q c₀ 0 a = 0} ∩ Iio a₀).Finite := by
     refine (ODE.SturmDeformation.finite (a := -(2 * |0 * q| + 1) - 1) (b := a₀)
-      (fun y _ => hasDerivAt_Yf q c₀ 0 (mem_univ _) y (mem_univ _))
-      fun y _ => Yd_ne_zero hc 0 (mem_univ _) y (mem_univ _)).subset ?_
+      (fun y _ => hasDerivAt_characteristicValueFamily q c₀ 0 (mem_univ _) y (mem_univ _))
+      fun y _ => characteristicDerivativeFamily_ne_zero hc 0 (mem_univ _) y (mem_univ _)).subset ?_
     rintro y ⟨hy0, hya⟩
     refine ⟨⟨?_, (mem_Iio.mp hya).le⟩, hy0⟩
     by_contra h
-    exact Yf_ne_zero_of_lt hc (by linarith) hy0
-  set k := ({a | Yf q c₀ 0 a = 0} ∩ Iio a₀).ncard
+    exact characteristicValueFamily_ne_zero_of_lt hc (by linarith) hy0
+  set k := ({a | characteristicValueFamily q c₀ 0 a = 0} ∩ Iio a₀).ncard
   refine ⟨branch q c₀ k, continuous_branch hc k, ?_, fun t => ?_⟩
-  · exact nthLeast_eq_of hroot hfin.cast_ncard_eq.symm
+  · exact Set.nthLeast_eq_of hroot hfin.cast_ncard_eq.symm
   · have := (branch_spec (q := q) hc k t).1
-    simp only [mem_ofPred_eq, Yf, r1, sub_eq_zero] at this
+    simp only [mem_ofPred_eq, characteristicValueFamily, r1, sub_eq_zero] at this
     exact this
 
 /-- **Uniqueness of the continuation**: two continuous paths of roots of
@@ -585,8 +637,9 @@ theorem eqOn_of_re_mathieuWI_pi_eq {q c₀ : ℝ} (hc : |c₀| < 1) {Λ₁ Λ₂
     (hr₁ : ∀ t ∈ Icc (0 : ℝ) 1, (mathieuWI (Λ₁ t) ((t * q : ℝ) : ℂ) π).re = c₀)
     (hr₂ : ∀ t ∈ Icc (0 : ℝ) 1, (mathieuWI (Λ₂ t) ((t * q : ℝ) : ℂ) π).re = c₀) :
     EqOn Λ₁ Λ₂ (Icc 0 1) :=
-  eqOn_of_Yf (q := q) hc h₁ h₂ h0 (fun t ht => by simp only [Yf, r1, hr₁ t ht, sub_self])
-    (fun t ht => by simp only [Yf, r1, hr₂ t ht, sub_self])
+  eqOn_of_characteristicValueFamily (q := q) hc h₁ h₂ h0 (fun t ht => by simp only
+    [characteristicValueFamily, r1, hr₁ t ht, sub_self])
+    (fun t ht => by simp only [characteristicValueFamily, r1, hr₂ t ht, sub_self])
 
 /-! ### Floquet solutions and coefficient sequences for real parameters -/
 

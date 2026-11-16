@@ -34,7 +34,7 @@ checked numerically (`ν = 0.3`, `h = 1.2`, `Re z ∈ {2.5, 3.5}`; `m ≤ 1`, `h
 `z = 0.5`: the errors after the `h⁻³` terms scale like `h⁻⁴`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real

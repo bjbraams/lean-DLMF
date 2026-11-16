@@ -15,7 +15,7 @@ Temme, *Special Functions* (1996), §1.4, (1.30)–(1.31), p. 20.
 The logarithm is principal on the disc `‖z‖ < 1`; the second-kind series is entire.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex
 namespace DLMF.Combinatorics
 

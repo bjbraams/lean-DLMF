@@ -17,7 +17,7 @@ The Jacobi coefficient form cancels the apparent singularity at `λ = 1/2`
 before specialization and gives the full positive-parameter addition formula.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 

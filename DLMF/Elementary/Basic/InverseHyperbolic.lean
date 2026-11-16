@@ -42,7 +42,7 @@ The path-integral characterizations and the reciprocal multivalued relations are
 `DLMF.Elementary.Hyperbolic.InverseCalculus`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set
 

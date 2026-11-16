@@ -28,7 +28,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 * `pochhammer_ne_zero_of_not_neg_nat`, `pochhammer_ne_zero_of_le`: nonvanishing.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval

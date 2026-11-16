@@ -45,7 +45,7 @@ The termwise sum is then the `₀F₁` series of `J_ν`.
   an improper integral for `ℜ μ > 0`, `ℜ w ≥ 0`, `w ≠ 0`, with continuity of its value.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Set Filter
 open scoped Real Topology Nat Interval
@@ -92,9 +92,11 @@ theorem integrableOn_schlafliRay {a c : ℂ} (hc : 0 < c.re) :
 
 /-- The circle part `∫_{-π}^{π} e^{c e^{iθ} - iaθ} dθ` of the Hankel loop in exponential
 coordinates `u = e^w`. -/
+@[expose]
 def schlafliCircle (a c : ℂ) : ℂ := ∫ θ in (-π)..π, exp (c * exp (θ * I) - a * θ * I)
 
 /-- The ray part `∫₀^∞ e^{-c eᵗ - a t} dt` of the Hankel loop in exponential coordinates. -/
+@[expose]
 def schlafliRay (a c : ℂ) : ℂ := ∫ t in Ioi (0:ℝ), exp (-(c * Real.exp t) - a * t)
 
 /-- `∫_{-π}^{π} e^{ibθ} dθ = 2 sin(πb)/b` for `b ≠ 0`. -/
@@ -707,11 +709,13 @@ valid for `ℜ w ≥ 0`, `w ≠ 0`, and continuous there. It is used for the bou
 associated Anger–Weber function. -/
 
 /-- The kernel produced by one integration by parts in the radial Schläfli integral. -/
+@[expose]
 def schlafliKernel (μ w : ℂ) (t : ℝ) : ℂ :=
   exp (-(w * Real.sinh t) - μ * t) * (-(μ * Real.cosh t + Real.sinh t) / (Real.cosh t : ℂ) ^ 2)
 
 /-- The value of the radial Schläfli integral on the closed right half-plane, after one
 integration by parts. -/
+@[expose]
 def schlafliBoundary (μ w : ℂ) : ℂ := (1 + ∫ t in Ioi (0:ℝ), schlafliKernel μ w t) / w
 
 /-- `cosh t ≠ 0` as a complex number. -/

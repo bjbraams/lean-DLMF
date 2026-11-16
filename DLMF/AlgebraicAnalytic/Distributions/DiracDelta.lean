@@ -47,7 +47,7 @@ weak limit against test functions: a family `δ_R(x, a)` represents `δ(x - a)` 
 interval), or for the class of functions DLMF names. Nothing is stated pointwise.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory Complex
 open scoped Topology Distributions
@@ -625,6 +625,7 @@ private lemma sum_exp_Icc_eq_cos (n : ℕ) (θ : ℝ) :
     rw [hc]
     ring
 
+/-- The finite Dirichlet kernel equals its cosine-series expression. -/
 private lemma dirichletKernel_eq_cos (n : ℕ) (θ : ℝ) :
     dirichletKernel n θ = (1 / Real.pi : ℂ) *
       ((1 / 2 + ∑ k ∈ Finset.range n, Real.cos ((k + 1 : ℕ) * θ) : ℝ) : ℂ) := by

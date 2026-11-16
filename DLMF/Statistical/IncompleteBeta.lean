@@ -21,7 +21,7 @@ basic properties are in `DLMF.Statistical.Basic.IncompleteBeta`.
   `0 < x < 1` (DLMF 8.17.7), from Euler's integral.
 -/
 
-@[expose] public section
+public section
 
 open Complex Set MeasureTheory intervalIntegral
 open scoped Real

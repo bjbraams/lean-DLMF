@@ -22,7 +22,7 @@ The uniformization and explicit torsion coordinates are reused from TauCeti's
 TauCeti uses `y = ℘'/2`, so the curve is `y² = x³ - g₂x/4 - g₃/4`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 
@@ -30,6 +30,7 @@ namespace DLMF.Weierstrass
 
 /-- The homomorphism induced by `z ↦ αz` when `α` takes the first lattice into the
 second. The zero scalar gives the zero map. -/
+@[expose]
 def latticeCurveHom (L M : PeriodPair) (α : ℂ)
     (hα : ∀ z ∈ L.lattice, α * z ∈ M.lattice) :
     L.weierstrassCurve.toAffine.Point →+ M.weierstrassCurve.toAffine.Point :=

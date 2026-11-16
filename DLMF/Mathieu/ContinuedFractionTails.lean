@@ -33,7 +33,7 @@ coefficients `A_k` are nonzero.
   equations of DLMF 28.6.16–28.6.19 for a decaying solution of the recurrence.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Topology
 
@@ -51,11 +51,13 @@ variable {q a : ℂ} {s A : ℕ → ℂ}
 
 /-- The `L`-fold composition of the maps `F ↦ q²/(s_j - a - F)` from level `j + L` down to
 level `j`. -/
+@[expose]
 noncomputable def fold (q a : ℂ) (s : ℕ → ℂ) : ℕ → ℕ → ℂ → ℂ
   | 0, _, T => T
   | L + 1, j, T => q ^ 2 / (s j - a - fold q a s L (j + 1) T)
 
 /-- The coefficients `(α₁, β₁, α₂, β₂)` of the projective form of `fold`. -/
+@[expose]
 noncomputable def coefficients (q a : ℂ) (s : ℕ → ℂ) : ℕ → ℕ → ℂ × ℂ × ℂ × ℂ
   | 0, _ => (1, 0, 0, 1)
   | L + 1, j =>
@@ -63,10 +65,12 @@ noncomputable def coefficients (q a : ℂ) (s : ℕ → ℂ) : ℕ → ℕ → �
     (q ^ 2 * m.2.2.1, q ^ 2 * m.2.2.2, (s j - a) * m.2.2.1 - m.1, (s j - a) * m.2.2.2 - m.2.1)
 
 /-- Numerator of the projective form. -/
+@[expose]
 noncomputable def numerator (q a : ℂ) (s : ℕ → ℂ) (L j : ℕ) (T : ℂ) : ℂ :=
   (coefficients q a s L j).1 * T + (coefficients q a s L j).2.1
 
 /-- Denominator of the projective form. -/
+@[expose]
 noncomputable def denominator (q a : ℂ) (s : ℕ → ℂ) (L j : ℕ) (T : ℂ) : ℂ :=
   (coefficients q a s L j).2.2.1 * T + (coefficients q a s L j).2.2.2
 
@@ -95,6 +99,7 @@ lemma det_coefficients (L j : ℕ) :
     ring
 
 /-- The non-vanishing of the intermediate denominators. -/
+@[expose]
 def DenominatorsNonzero (q a : ℂ) (s : ℕ → ℂ) : ℕ → ℕ → ℂ → Prop
   | 0, _, _ => True
   | L + 1, j, T => DenominatorsNonzero q a s L (j + 1) T ∧ denominator q a s L (j + 1) T ≠ 0

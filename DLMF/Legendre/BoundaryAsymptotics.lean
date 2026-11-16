@@ -55,7 +55,7 @@ For order `0` the logarithmic expansions DLMF 14.8.3 and 14.8.9 rest on DLMF 15.
 `K'` written through `(1/Γ)'` so that no pole of `ψ` is excluded.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set Asymptotics DLMF.Hypergeometric
 open scoped Real Topology Nat
 namespace DLMF.Legendre
@@ -637,13 +637,16 @@ section ZeroBalanced
 open DLMF.Gamma
 
 /-- Constant `Γ(a)⁻¹Γ(b)⁻¹` of the zero-balanced expansion. -/
+@[expose]
 def BoundaryAsymptotics.zeroBalancedConst (a b : ℂ) : ℂ := (Gamma a)⁻¹ * (Gamma b)⁻¹
 
 /-- Constant `(1/Γ)'(a)/Γ(b) + (1/Γ)'(b)/Γ(a)` of the zero-balanced expansion. -/
+@[expose]
 def BoundaryAsymptotics.zeroBalancedConstDeriv (a b : ℂ) : ℂ := recipGammaDeriv 1 b * (Gamma a)⁻¹ +
     (Gamma b)⁻¹ * recipGammaDeriv 1 a
 
 /-- The analytic part of the zero-balanced expansion of `𝐅(a,b;a+b;1-w)`. -/
+@[expose]
 def BoundaryAsymptotics.zeroBalancedAnalytic (a b w : ℂ) : ℂ :=
   BoundaryAsymptotics.zeroBalancedConst a b *
       deriv (fun c => regularizedGaussHGFun a b (a+b-c+1) w) (a+b) +
@@ -732,6 +735,7 @@ theorem BoundaryAsymptotics.zeroBalanced_eq (a b : ℂ) {z : ℂ} (hz : ‖z‖ 
   ring
 
 /-- Power-series coefficients of `BoundaryAsymptotics.zeroBalancedAnalytic`. -/
+@[expose]
 def BoundaryAsymptotics.zeroBalancedCoeff (a b : ℂ) (n : ℕ) : ℂ :=
   BoundaryAsymptotics.zeroBalancedConst a b *
       deriv (fun c => pochhammer a n * pochhammer b n / n.factorial * (Gamma (a+b-c+1+n))⁻¹) (a+b) +

@@ -21,7 +21,7 @@ Both enumerations are complete; Y indexing is continued from order one half
 on the component `nu>-1/2`, where no positive zero disappears at the origin.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Asymptotics PowerSeries
 open scoped Real Topology
@@ -30,12 +30,14 @@ namespace DLMF.Bessel
 
 /-- The even formal Hankel amplitude `P`, including its unit constant coefficient.
 Olver, Chapter 7, §6.5, synopsis O-7.11. -/
+@[expose]
 def hankelCosineSeries (ν : ℂ) : ℂ⟦X⟧ :=
   PowerSeries.mk fun n => if n % 2 = 0 then (-1 : ℂ) ^ (n / 2) * largeArgumentCoefficient ν n
     else 0
 
 /-- The odd formal Hankel amplitude `Q`.
 Olver, Chapter 7, §6.5, synopsis O-7.11. -/
+@[expose]
 def hankelSineSeries (ν : ℂ) : ℂ⟦X⟧ :=
   PowerSeries.mk fun n => if n % 2 = 1 then
     (-1 : ℂ) ^ ((n - 1) / 2) * largeArgumentCoefficient ν n else 0
@@ -43,6 +45,7 @@ def hankelSineSeries (ν : ℂ) : ℂ⟦X⟧ :=
 /-- The actual zero-constant arctangent phase coefficient algorithm, formed by a
 formal derivative and primitive. No analytic sum of this generally divergent series
 is used. Olver, Chapter 7, §6.5, synopsis O-7.11. -/
+@[expose]
 def besselZeroPhaseSeries (ν : ℂ) : ℂ⟦X⟧ :=
   let P := hankelCosineSeries ν
   let Q := hankelSineSeries ν
@@ -53,6 +56,7 @@ def besselZeroPhaseSeries (ν : ℂ) : ℂ⟦X⟧ :=
 
 /-- The complete correction series obtained by formal McMahon inversion of the actual
 Bessel tangent equation. Olver, Chapter 7, §6.5, synopsis O-7.11. -/
+@[expose]
 def besselZeroCorrectionSeries (ν : ℂ) : ℂ⟦X⟧ := mcMahonSeries (besselZeroPhaseSeries ν)
 
 /-- The even Hankel coefficient formula. -/

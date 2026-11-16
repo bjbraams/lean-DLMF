@@ -19,7 +19,7 @@ The exponential continues to the Gamma function and the reciprocal-linear kernel
 signs in DLMF 2.5.25 and 2.5.27.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology

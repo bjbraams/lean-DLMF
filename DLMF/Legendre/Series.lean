@@ -53,7 +53,7 @@ partial numerators is needed (stronger than DLMF). In
 `associatedP_exterior_generating` the exterior square root is normalized at infinity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -61,6 +61,7 @@ open DLMF.Core
 namespace DLMF.Legendre
 
 /-- The Fourier coefficient `Γ(ν+μ+k+1)/Γ(ν+k+3/2) · (μ+1/2)_k/k!` of DLMF 14.13.1–14.13.2. -/
+@[expose]
 noncomputable def FerrersFourier.coeff (ν μ : ℂ) (k : ℕ) : ℂ :=
   Gamma (ν+μ+k+1)/Gamma (ν+k+3/2)*pochhammer (μ+1/2) k/(k.factorial:ℂ)
 
@@ -813,31 +814,36 @@ theorem associatedP_exterior_generating {z h : ℂ} (hz : z-1 ∈ slitPlane)
 
 /-- DLMF 14.14.2: the partial numerators `(ν−μ−k+1)(ν+μ+k)(x²−1)/4` of the continued fraction
 14.14.1 for `P^μ_ν(x)`. -/
-@[dlmf 14.14.E2]
+@[expose,
+  dlmf 14.14.E2]
 def legendrePCFNum (ν μ : ℂ) (x : ℝ) (k : ℕ) : ℂ :=
   (ν-μ-k+1)*(ν+μ+k)*(x^2-1)/4
 
 /-- DLMF 14.14.2: the partial denominators `(μ+k) x` of the continued fraction 14.14.1 for
 `P^μ_ν(x)`. -/
-@[dlmf 14.14.E2]
+@[expose,
+  dlmf 14.14.E2]
 def legendrePCFDen (μ : ℂ) (x : ℝ) (k : ℕ) : ℂ :=
   (μ+k)*x
 
 /-- DLMF 14.14.4: the partial numerators of the continued fraction 14.14.3 for `Q^μ_ν(x)`: `1` at `k
 = 0` and `−(ν+μ+k)(ν−μ+k)` for `k ≥ 1`. -/
-@[dlmf 14.14.E4]
+@[expose,
+  dlmf 14.14.E4]
 def legendreQCFNum (ν μ : ℂ) (k : ℕ) : ℂ :=
   (if k=0 then 1 else -1)*(ν+μ+k)*(ν-μ+k)
 
 /-- DLMF 14.14.4: the partial denominators `(2ν+2k+1) x` of the continued fraction 14.14.3 for
 `Q^μ_ν(x)`. -/
-@[dlmf 14.14.E4]
+@[expose,
+  dlmf 14.14.E4]
 def legendreQCFDen (ν : ℂ) (x : ℝ) (k : ℕ) : ℂ :=
   (2*ν+2*k+1)*x
 
 /-! ### Tools for the continued fraction 14.14.3 -/
 
 /-- The backward solution `w_k = 𝑸^μ_{ν+k-1}(x)` of the fraction 14.14.3. -/
+@[expose]
 def ContinuedFraction.backwardQ (ν μ : ℂ) (x : ℝ) (k : ℕ) : ℂ := olverQ (ν + k - 1) μ x
 
 /-- `w_k = 𝑸^μ_{ν+k-1}(x)` solves the backward recurrence of 14.14.3 (from DLMF 14.10.3). -/
@@ -994,6 +1000,7 @@ theorem ContinuedFraction.branch_neg_one {x : ℝ} (hx : 1 < x) :
   push_cast; ring_nf
 
 /-- The scale `2/√(x²-1)` of the backward solution of 14.14.1. -/
+@[expose]
 def ContinuedFraction.scaleP (x : ℝ) : ℂ := ((2 / Real.sqrt (x^2-1) : ℝ) : ℂ)
 
 /-- `(2/√(x²-1))² (x²-1)/4 = 1`. -/
@@ -1007,6 +1014,7 @@ theorem ContinuedFraction.scaleP_sq {x : ℝ} (hx : 1 < x) : ContinuedFraction.s
   rw [ofReal_eq_one, div_pow, hs]; field_simp; norm_num
 
 /-- The backward solution `w_k = (2/√(x²-1))^k P^{1-μ-k}_ν(x)` of the fraction 14.14.1. -/
+@[expose]
 def ContinuedFraction.backwardP (ν μ : ℂ) (x : ℝ) (k : ℕ) : ℂ := ContinuedFraction.scaleP x ^ k *
     associatedP ν (1 - μ - k) x
 

@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMF.Gamma.Simplex.GammaPochhammer
+
 public import DLMF.Gamma.AlternatingDigamma
 
 public import DLMF.Gamma.HankelAndPrymConvergence

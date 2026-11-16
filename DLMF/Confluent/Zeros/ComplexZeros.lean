@@ -42,7 +42,7 @@ positive-zero count 13.9.14 uses Kummer's transformation and the Sturm-compariso
 `KummerUZeroCount.realU_posZeros_count`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 
@@ -556,13 +556,14 @@ theorem kummerM_zeros_in_a (b z : ℂ) (hz : z ≠ 0) (hb : ∀ k : ℕ, b ≠ -
   sorry
 
 /-- Zeros of `U(a,b,·)` in the open sector `|ph z| < π`; DLMF calls their number `T(a,b)`. -/
+@[expose]
 def kummerUSectorZeros (a b : ℝ) : Set ℂ :=
   {z | z ≠ 0 ∧ |arg z| < π ∧ kummerU a b z = 0}
 
-/-- DLMF 13.9.11: the number of zeros in the sector `|ph z| < π` when `b ≤ 1`, `a < 0` and
-`Γ(a)Γ(a-b+1) > 0`, with `a`, `b` and `a-b+1` nonintegral. Corrected 2026-10-20: the
-earlier statement counted positive zeros with this formula and omitted DLMF's hypotheses;
-it was false, e.g. at `(a,b) = (-1.3,-2.2)` there are no positive zeros. -/
+/-- DLMF 13.9.11: the number of zeros in the sector `|ph z| < π`, for `b ≤ 1`,
+`a < 0`, `Γ(a)Γ(a-b+1) > 0` and nonintegral `a`, `b`, `a-b+1`.
+These are sector zeros; the same formula does not count positive-axis zeros,
+which are absent, for example, at `(a, b) = (-1.3, -2.2)`. -/
 @[dlmf 13.9.E11]
 theorem kummerU_sectorZeros_gamma_pos {a b : ℝ} (hb : b ≤ 1) (ha : a < 0)
     (hai : ∀ n : ℤ, a ≠ n) (hbi : ∀ n : ℤ, b ≠ n) (habi : ∀ n : ℤ, a - b + 1 ≠ n)
@@ -570,8 +571,9 @@ theorem kummerU_sectorZeros_gamma_pos {a b : ℝ} (hb : b ≤ 1) (ha : a < 0)
     (kummerUSectorZeros a b).encard = Int.toNat (⌊-a⌋ + 1) := by
   sorry
 
-/-- DLMF 13.9.12, the companion of `kummerU_sectorZeros_gamma_pos` for
-`Γ(a)Γ(a-b+1) < 0` (corrected 2026-10-20 in the same way). -/
+/-- DLMF 13.9.12: the companion sector-zero count for `Γ(a)Γ(a-b+1) < 0`,
+under the same parameter and nonintegrality conditions as
+`kummerU_sectorZeros_gamma_pos`. -/
 @[dlmf 13.9.E12]
 theorem kummerU_sectorZeros_gamma_neg {a b : ℝ} (hb : b ≤ 1) (ha : a < 0)
     (hai : ∀ n : ℤ, a ≠ n) (hbi : ∀ n : ℤ, b ≠ n) (habi : ∀ n : ℤ, a - b + 1 ≠ n)
@@ -629,7 +631,7 @@ theorem kummerU_posZeros_none {a b : ℝ} (ha : 0 ≤ a) :
     simp [hG, hpos.ne'] at hzero
 
 /-- DLMF 13.9.14: the number `P(a,b)` of positive zeros when `a + 1 < b ≤ 1`, with `a`, `b`
-and `a-b+1` nonintegral (acquired 2026-10-20; DLMF's `P` counts positive zeros). Proved by
+and `a-b+1` nonintegral (DLMF's `P` counts positive zeros). Proved by
 Kummer's transformation and the Sturm-comparison count `KummerUZeroCount.realU_posZeros_count`; only
 the nonintegrality of `a-b+1` is used (`hai` and `hbi` are not needed). -/
 @[dlmf 13.9.E14]
@@ -675,13 +677,10 @@ formalization: with the principal-branch `kummerU` the stated count is false, si
 complex-valued and bounded away from zero on the negative axis in tested cases where the
 count is positive. See `STATEMENT_AUDIT_2026-09-27.md`. -/
 
-/-- No zeros of the principal-branch `U(a,b,·)` on the negative axis when `a + 1 ≥ b`.
-This is not DLMF 13.9.15, whose `P(a,b)` counts positive zeros (see
-`kummerU_posZeros_none_of_le`); the `dlmf` tag was removed on 2026-10-20.
-The polynomial case `a ∈ -ℕ` is excluded: there `U(-n,b,x) = (-1)ⁿ n! L_n^{(b-1)}(x)` with
-`b - 1 ≤ -n`, which can vanish at negative `x` (e.g. `U(-1,-1,x) = x + 1`). For other `a`
-the statement was checked numerically (mpmath, 16 October 2026); `|U|` approaches zero on the
-negative axis only as `a` approaches a nonpositive integer. -/
+/-- No zeros of the principal-branch `U(a,b,·)` on the negative axis when `a + 1 ≥ b`,
+for nonpolynomial parameters. The nonpositive-integer case is excluded:
+`U(-n,b,x) = (-1)ⁿ n! L_n^(b-1)(x)` can vanish there when `b - 1 ≤ -n`;
+for example, `U(-1,-1,x) = x + 1`. -/
 theorem kummerU_negZeros_none {a b : ℝ} (h : a + 1 ≥ b) (ha : ∀ n : ℕ, a ≠ -(n : ℝ)) :
     {x : ℝ | x < 0 ∧ kummerU a b (x : ℂ) = 0}.encard = 0 := by
   rw [Set.encard_eq_zero, Set.eq_empty_iff_forall_notMem]

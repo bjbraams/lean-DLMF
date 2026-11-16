@@ -22,7 +22,7 @@ weight has a rational majorant, giving the relative error in DLMF 19.27.2.
   DLMF 19.27.2.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory Asymptotics
 open scoped Real Topology
@@ -31,6 +31,7 @@ namespace DLMF.EllipticIntegrals
 namespace SymmetricLogarithmicEndpoint
 
 /-- The comparison parameter determined by the arithmetic and geometric means. -/
+@[expose]
 def comparisonParameter (x y : ℝ) : ℝ := (ellAsymA x y + ellAsymG x y) / 2
 
 /-- The comparison parameter is the squared mean of the two square roots. -/
@@ -144,6 +145,7 @@ theorem symmetricEllipticRF_sub_symmetricEllipticRC_eq_regularized_integral {x y
 
 
 /-- The logarithmic leading term for a positive outer node and a small comparison parameter. -/
+@[expose]
 def logarithmicTerm (z s : ℝ) : ℝ := Real.log (4 * z / s) / (2 * √z)
 
 /-- The leading logarithm can be written as a difference of logarithms of square roots. -/

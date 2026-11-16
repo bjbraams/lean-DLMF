@@ -54,7 +54,7 @@ and `Real.hasDerivAt_completeEllipticEOfParameter_sq` (tagged 19.4.E1–E2).
 * NIST DLMF §19.4.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory intervalIntegral
 open scoped Real Topology
@@ -67,6 +67,7 @@ open DLMF.JacobiElliptic
 
 /-- The path condition for Legendre's integrals at amplitude `φ`: `1 - k² sin²θ` stays in
 `ℂ \ (-∞, 0]` along the segment `[0, φ]`, so the integrand is holomorphic near the path. -/
+@[expose]
 def LegendrePathInSlitPlane (φ k : ℂ) : Prop :=
   ∀ t ∈ Icc (0 : ℝ) 1, 1 - k ^ 2 * Complex.sin (t * φ) ^ 2 ∈ slitPlane
 
@@ -99,6 +100,7 @@ theorem legendrePathInSlitPlane_ofReal_of_endpoint {φ : ℝ} {k : ℂ} (hφ : 0
   field_simp [hs0]
 
 /-- The principal domain of `K` and `E` as a differentiable function: `k ≠ 0`, `k² ∉ [1, ∞)`. -/
+@[expose]
 def compEllIntDomain : Set ℂ := {k | k ≠ 0 ∧ 1 - k ^ 2 ∈ slitPlane}
 
 /-- The indicated domain is open: `IsOpen compEllIntDomain`. -/

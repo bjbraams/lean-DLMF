@@ -36,7 +36,7 @@ by `DLMF.Zeta.integral_Ioi_periodicBernoulli_div_cpow_recursion`, as integrals o
 `B_{2k}` (Mathlib's `hasSum_one_div_nat_pow_mul_cos`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset MeasureTheory Set Filter Asymptotics Complex
 open scoped Topology Nat

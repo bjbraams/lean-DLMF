@@ -15,7 +15,7 @@ Temme, *Special Functions*, Theorem 6.5, pp. 138–141. Squared norms are
 retained, so the statements do not require orthonormal normalization.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Polynomial
 
@@ -31,7 +31,19 @@ theorem gaussWeight_eq_derivative_quotient {μ : Measure ℝ} {p : ℕ → ℝ[X
     gaussWeight μ x i =
       -squaredNorm μ p n * (p (n + 1)).leadingCoeff /
         ((p n).leadingCoeff * (p n).derivative.eval (x i) * (p (n + 1)).eval (x i)) := by
-  sorry
+  have hkernel := gaussWeight_inv_eq_kernel hp hn x hx hroot i
+  have hdiff : christoffelDarbouxKernel μ p n (x i) (x i) =
+      christoffelDarbouxKernel μ p (n - 1) (x i) (x i) := by
+    have h := kernel_difference μ p (n - 1) (x i) (x i)
+    rw [Nat.sub_add_cancel hn, hroot i, zero_mul, zero_div] at h
+    exact sub_eq_zero.mp h
+  rw [← hdiff, christoffel_darboux_diagonal hp n (x i), hroot i, mul_zero,
+    zero_sub] at hkernel
+  have he := congrArg (fun v : ℝ => v⁻¹) hkernel
+  rw [inv_inv] at he
+  rw [he]
+  simp only [mul_inv, inv_neg, div_eq_mul_inv, inv_inv]
+  ring
 
 /-- The Gaussian quadrature error is a derivative value times the monic squared norm.
 Temme, *Special Functions*, Theorem 6.5, pp. 140–141 (synopsis TEM-06-05).
@@ -57,7 +69,10 @@ theorem integral_eq_sum_gaussWeight {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (x : Fin n → ℝ) (hx : Function.Injective x) (hroot : ∀ i, (p n).eval (x i) = 0)
     (q : ℝ[X]) (hq : q.degree < (2 * n : ℕ)) :
     (∫ t : ℝ, q.eval t ∂μ) = ∑ i : Fin n, gaussWeight μ x i * q.eval (x i) := by
-  sorry
+  by_cases hq0 : q = 0
+  · simp [hq0]
+  · exact integral_eq_sum_gaussWeight_of_natDegree_lt hp hn x hx hroot q
+      (by simpa only [degree_eq_natDegree hq0, Nat.cast_lt] using hq)
 
 /-- Markov–Stieltjes inequalities are strict on both outside bounds for an atom-free
 measure positive on all open subintervals. Andrews–Askey–Roy, *Special Functions*,

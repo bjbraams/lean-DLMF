@@ -29,7 +29,7 @@ telescoping series `∑ (1/|B_{n-1}| - 1/|B_n|) ≤ 1`. The hypothesis `a_n ≠ 
 needed (stronger than DLMF). It is proved in any complete normed field.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset GenContFract
 open scoped Topology

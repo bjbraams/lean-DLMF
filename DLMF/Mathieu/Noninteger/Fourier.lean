@@ -31,7 +31,7 @@ segment `[0, q]` (`MathieuNormalSegment ν q`, automatic for real `ν`, `q`).
 * `mathieuMeCoeff_isBigO_zero`: the leading small-`q` behaviour (DLMF 28.14.10).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real Classical

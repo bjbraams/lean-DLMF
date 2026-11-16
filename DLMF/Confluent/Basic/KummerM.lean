@@ -29,7 +29,7 @@ This file defines Kummer's confluent hypergeometric function `M(a,c,z) = ₁F₁
 * `kummerM_of_zero_param`: `M(0,c,z) = 1` (DLMF 13.6.3).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -43,7 +43,8 @@ abbrev kummerMCoeff (a c : ℂ) (n : ℕ) : ℂ :=
   pochhammer a n / (pochhammer c n * n !)
 
 /-- Kummer's function `M(a,c,z) = ₁F₁(a;c;z)`. -/
-@[dlmf 13.2.E2]
+@[expose,
+  dlmf 13.2.E2]
 def kummerM (a c z : ℂ) : ℂ :=
   ∑' n : ℕ, pochhammer a n / (pochhammer c n * n !) * z ^ n
 

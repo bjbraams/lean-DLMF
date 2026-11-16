@@ -40,7 +40,7 @@ the turning point (33.2.2), the indices at `ρ = 0` and the normalizing constant
 * `coulombC_eq_exp_sigma_mul_Gamma`, `recurrenceR_eq_coulombC_div`: 33.13.1–33.13.2.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Real Topology Nat ComplexConjugate

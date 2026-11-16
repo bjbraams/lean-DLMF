@@ -17,7 +17,7 @@ pages 292–294. These derivative-based coefficients supplement the canonical
 coefficients extracted from the incomplete-beta asymptotic remainder.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Real Topology
@@ -26,16 +26,19 @@ namespace DLMF.Statistical
 
 /-- The entropy phase normalized to vanish at the beta saddle.
 Temme (11.45), synopsis TEM-11-14. -/
+@[expose]
 def betaSymmetricPhase (s : ℝ) (t : ℂ) : ℂ :=
   -(s : ℂ) * log (t / s) - (1 - s : ℂ) * log ((1 - t) / (1 - s))
 
 /-- The inverse branch with `t'(0)=i√(s(1-s))`.
 Temme (11.45), synopsis TEM-11-14. -/
+@[expose]
 def betaSymmetricSaddleInverse (s : ℝ) : ℂ → ℂ :=
   quadraticInverse (betaSymmetricPhase s) s (I * _root_.Real.sqrt (s * (1 - s)))
 
 /-- The pole-subtracted beta amplitude, filled at its removable pole.
 Temme (11.45)–(11.46), synopsis TEM-11-14. -/
+@[expose]
 def betaSymmetricSaddleAmplitude (s x : ℝ) (u : ℂ) : ℂ :=
   let η := Real.betaEta s x
   let raw := fun v : ℂ => deriv (betaSymmetricSaddleInverse s) v /
@@ -44,6 +47,7 @@ def betaSymmetricSaddleAmplitude (s x : ℝ) (u : ℂ) : ℂ :=
 
 /-- The explicit derivative algorithm for the symmetric beta coefficients.
 Temme (11.46), synopsis TEM-11-14. -/
+@[expose]
 def betaSymmetricSaddleCoefficient (n : ℕ) (s x : ℝ) : ℂ :=
   -I * ((2 * n - 1).doubleFactorial : ℂ) *
     iteratedDeriv (2 * n) (betaSymmetricSaddleAmplitude s x) 0 / (2 * n).factorial

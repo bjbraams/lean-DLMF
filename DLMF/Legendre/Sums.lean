@@ -44,7 +44,7 @@ The series are stated with `HasSum` (or as limits of partial sums). In
 off the cut is automatic under the hypotheses `Re z₁, Re z₂ > 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre
@@ -275,6 +275,7 @@ theorem ferrersP_dougall_series {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) {μ : �
     ZonalSeries.tendsto_partialSum_negative_order hν hμ hx
 
 /-- Confocal ellipse coordinate, with value two on the focal segment. -/
+@[expose]
 def legendreEllipseRadius (z : ℂ) : ℝ :=
   ‖z-1‖+‖z+1‖
 
@@ -460,13 +461,14 @@ private lemma heine_orthogonal (N : ℕ) (f : Polynomial ℂ) (hf : f.natDegree 
 
 /-- The Chebyshev approximant `(1/w)(1 + 2 ∑_{k<M} p^{-(k+1)} T_{k+1})` of `1/(z - t)`,
 `p = z + w`. -/
-private noncomputable def heine_q (z w : ℂ) (M : ℕ) : Polynomial ℂ :=
+private noncomputable def heineChebyshevApproximant (z w : ℂ) (M : ℕ) : Polynomial ℂ :=
   Polynomial.C w⁻¹ * (1 + ∑ k ∈ Finset.range M,
     Polynomial.C (2 * ((z + w) ^ (k + 1))⁻¹) * Polynomial.Chebyshev.T ℂ ((k + 1 : ℕ) : ℤ))
 
-/-- The Chebyshev approximant `heine_q z w M` has degree at most `M`. -/
-private lemma heine_q_natDegree (z w : ℂ) (M : ℕ) : (heine_q z w M).natDegree ≤ M := by
-  unfold heine_q
+/-- The Chebyshev approximant `heineChebyshevApproximant z w M` has degree at most `M`. -/
+private lemma heineChebyshevApproximant_natDegree (z w : ℂ) (M : ℕ) : (heineChebyshevApproximant z w
+    M).natDegree ≤ M := by
+  unfold heineChebyshevApproximant
   refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
   refine (Polynomial.natDegree_add_le _ _).trans (max_le (by simp) ?_)
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun k hk => ?_
@@ -477,7 +479,7 @@ private lemma heine_q_natDegree (z w : ℂ) (M : ℕ) : (heine_q z w M).natDegre
 /-- Error of the Chebyshev approximant on `[-1, 1]`. -/
 private lemma heine_cheb {z w : ℂ} (hw : w ^ 2 = z ^ 2 - 1) (hm : 1 < ‖z + w‖) {t : ℝ}
     (ht : t ∈ Icc (-1 : ℝ) 1) (M : ℕ) :
-    z - t ≠ 0 ∧ ‖1 / (z - t) - (heine_q z w M).eval (t : ℂ)‖ ≤
+    z - t ≠ 0 ∧ ‖1 / (z - t) - (heineChebyshevApproximant z w M).eval (t : ℂ)‖ ≤
       2 / ‖w‖ * ‖z + w‖⁻¹ ^ (M + 1) / (1 - ‖z + w‖⁻¹) := by
   set p := z + w with hp
   set m := ‖p‖ with hmdef
@@ -528,16 +530,17 @@ private lemma heine_cheb {z w : ℂ} (hw : w ^ 2 = z ^ 2 - 1) (hm : 1 < ‖z + w
   -- the geometric decomposition
   have hgu := geom_sum_eq (x := u) (by intro h; exact hu1 (by rw [h, sub_self])) (M + 1)
   have hgv := geom_sum_eq (x := v) (by intro h; exact hv1 (by rw [h, sub_self])) M
-  have hevalq : (heine_q z w M).eval (t : ℂ) = w⁻¹ * (1 + ∑ k ∈ Finset.range M,
+  have hevalq : (heineChebyshevApproximant z w M).eval (t : ℂ) = w⁻¹ * (1 + ∑ k ∈ Finset.range M,
       (u ^ (k + 1) + v ^ (k + 1))) := by
-    simp only [heine_q, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_add,
+    simp only [heineChebyshevApproximant, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_add,
       Polynomial.eval_one, Polynomial.eval_finsetSum]
     congr 2
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [htc, Polynomial.Chebyshev.T_complex_cos, show (((k + 1 : ℕ) : ℤ) : ℂ) = ((k + 1 : ℕ) : ℂ)
       by push_cast; ring, hcos, hu, hv, div_pow, div_pow, ← hp]
     field_simp
-  have hdec : 1 / (z - t) - (heine_q z w M).eval (t : ℂ) =
+  have hdec : 1 / (z - t) - (heineChebyshevApproximant z w M).eval (t : ℂ) =
       w⁻¹ * (u ^ (M + 1) / (1 - u) + v ^ (M + 1) / (1 - v)) := by
     have hmain : 1 / (z - t) = w⁻¹ * (1 / (1 - u) + v / (1 - v)) := by
       rw [hzt, hwp, hu, hv]
@@ -616,7 +619,8 @@ private lemma heine_norm_legendreQ_le {z w : ℂ} (hz : z - 1 ∈ slitPlane) (hw
         2 / (‖w‖ * (1 - m⁻¹)) := by
       intro t ht
       obtain ⟨_, he⟩ := heine_cheb hw hm (hIcc t ht) 0
-      have hq0 : (heine_q z w 0).eval (t : ℂ) = w⁻¹ := by simp [heine_q]
+      have hq0 : (heineChebyshevApproximant z w 0).eval (t : ℂ) = w⁻¹ := by simp
+        [heineChebyshevApproximant]
       rw [hq0] at he
       rw [DLMF.OrthogonalPolynomials.legendrePolynomialP_zero]
       calc ‖1 / (z - t)‖ ≤ ‖w⁻¹‖ + ‖1 / (z - t) - w⁻¹‖ := by
@@ -635,20 +639,20 @@ private lemma heine_norm_legendreQ_le {z w : ℂ} (hz : z - 1 ∈ slitPlane) (hw
     norm_num at hI ⊢
     linarith
   · -- `N = M + 1`: subtract the orthogonal approximant
-    have hq := heine_orthogonal (M + 1) (heine_q z w M) (by
-      have := heine_q_natDegree z w M; omega)
-    have hqc : Continuous fun t : ℝ => (heine_q z w M).eval (t : ℂ) :=
+    have hq := heine_orthogonal (M + 1) (heineChebyshevApproximant z w M) (by
+      have := heineChebyshevApproximant_natDegree z w M; omega)
+    have hqc : Continuous fun t : ℝ => (heineChebyshevApproximant z w M).eval (t : ℂ) :=
       (Polynomial.continuous _).comp continuous_ofReal
     have hsplit : (∫ t : ℝ in (-1 : ℝ)..1,
         DLMF.OrthogonalPolynomials.legendrePolynomialP (M + 1) t /
         (z - t)) = ∫ t : ℝ in (-1 : ℝ)..1,
             DLMF.OrthogonalPolynomials.legendrePolynomialP (M + 1) t *
-          (1 / (z - t) - (heine_q z w M).eval (t : ℂ)) := by
+          (1 / (z - t) - (heineChebyshevApproximant z w M).eval (t : ℂ)) := by
       have h1 : IntervalIntegrable (fun t : ℝ => DLMF.OrthogonalPolynomials.legendrePolynomialP
           (M + 1) t * (1 / (z - t))) volume (-1) 1 :=
         ((hPc.continuousOn).mul hcont).intervalIntegrable
       have h2 : IntervalIntegrable (fun t : ℝ => DLMF.OrthogonalPolynomials.legendrePolynomialP
-          (M + 1) t * (heine_q z w M).eval (t : ℂ)) volume (-1) 1 :=
+          (M + 1) t * (heineChebyshevApproximant z w M).eval (t : ℂ)) volume (-1) 1 :=
         (hPc.mul hqc).intervalIntegrable _ _
       simp_rw [mul_sub]
       rw [intervalIntegral.integral_sub h1 h2]
@@ -656,7 +660,8 @@ private lemma heine_norm_legendreQ_le {z w : ℂ} (hz : z - 1 ∈ slitPlane) (hw
       simp_rw [mul_one_div]
     rw [hsplit]
     have hb : ∀ t ∈ uIoc (-1 : ℝ) 1, ‖DLMF.OrthogonalPolynomials.legendrePolynomialP (M + 1) t *
-        (1 / (z - t) - (heine_q z w M).eval (t : ℂ))‖ ≤ 2 / ‖w‖ * m⁻¹ ^ (M + 1) / (1 - m⁻¹) := by
+        (1 / (z - t) - (heineChebyshevApproximant z w M).eval (t : ℂ))‖ ≤ 2 / ‖w‖ * m⁻¹ ^ (M + 1) /
+          (1 - m⁻¹) := by
       intro t ht
       rw [norm_mul]
       have := (heine_cheb hw hm (hIcc t ht) M).2

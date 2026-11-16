@@ -48,14 +48,15 @@ boundary-value limit onto the cut of the hypergeometric function, and DLMF 14.3.
 in the degree that covers the removable singularities of the gamma prefactor.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre
 
 /-- Classical Gauss function on its principal cut plane at regular c. This is a
 continuation, not the totalized power series outside its convergence disk. -/
-@[dlmf 14.3.E3]
+@[expose,
+  dlmf 14.3.E3]
 def legendreGaussF (a b c z : ℂ) : ℂ :=
   Gamma c*regularizedGaussHypergeometric a b c z
 
@@ -558,6 +559,7 @@ theorem olverQ_linear_hypergeometric (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitP
 /-! ### Termwise differentiation in the degree and order derivatives (DLMF 14.11) -/
 
 /-- The `n`-th term of `𝐅(ν+1, -ν; c; w)` as a function of the degree `ν`. -/
+@[expose]
 noncomputable def DegreeDerivative.term (c w : ℂ) (n : ℕ) (ν : ℂ) : ℂ :=
   (ascPochhammer ℂ n).eval (ν+1) * (ascPochhammer ℂ n).eval (-ν) * w^n / n.factorial *
     (Gamma (c + n))⁻¹
@@ -904,7 +906,8 @@ theorem DegreeDerivative.add_one_ne_neg_nat {ν : ℂ} (hν : LegendreQRegular �
 /-- DLMF 14.11.3: the function `𝖠^μ_ν(x) = sin(νπ) ((1+x)/(1-x))^{μ/2} Σ_{k≥0} ((1-x)/2)^k Γ(k-ν)
 Γ(k+ν+1)/(k! Γ(k-μ+1)) (ψ(k+ν+1) - ψ(k-ν))` (as a `tsum`) appearing in the degree derivatives
 14.11.1–2. -/
-@[dlmf 14.11.E3]
+@[expose,
+  dlmf 14.11.E3]
 def legendreDegreeA (ν μ : ℂ) (x : ℝ) : ℂ :=
   sin (ν*π)*((1+x)/(1-x):ℂ)^(μ/2)*∑' k : ℕ,
       ((1-x)/2:ℂ)^k*Gamma (k-ν)*Gamma

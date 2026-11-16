@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMFMathlib.Analysis.ODE.Wronskian
+
 public import DLMF.Hypergeometric.Basic.GaussSeries
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
@@ -21,7 +23,7 @@ the same equation, with the Wronskians given by DLMF.
 
 * `gaussOperator`: the Gauss differential operator, DLMF 15.10.1, without division at its
   singular points.
-* `solutionWronskian`: the Wronskian, in the order used by DLMF.
+* `ODE.wronskian`: the Wronskian, in the order used by DLMF.
 * `zeroSecond`, `oneFirst`, `oneSecond`, `infinityFirst`: the standard local solutions,
   DLMF 15.10.2, 15.10.4, 15.10.6 (the first solution at zero is Mathlib's
   `ordinaryHypergeometric`).
@@ -49,7 +51,7 @@ formulas are in `DLMF.Hypergeometric.Solutions`; higher derivatives and the cont
 relations are in `DLMF.Hypergeometric.Derivatives` and `DLMF.Hypergeometric.Contiguous`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology
@@ -131,31 +133,37 @@ theorem ordinaryHypergeometric_ode {a b c z : ℂ}
     ring
 
 /-- The Gauss differential operator, without division at its singular points. -/
-@[dlmf 15.10.E1]
+@[expose,
+  dlmf 15.10.E1]
 def gaussOperator (a b c : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   z * (1 - z) * iteratedDeriv 2 f z + (c - (a + b + 1) * z) * deriv f z - a * b * f z
 
-/-- Wronskian of two scalar functions, with the order used in DLMF. -/
-def solutionWronskian (f g : ℂ → ℂ) (z : ℂ) : ℂ :=
-  f z * deriv g z - deriv f z * g z
+/-- The common scalar Wronskian in the DLMF normalization. -/
+@[deprecated ODE.wronskian +typeChanged (since := "2026-11-15")]
+abbrev solutionWronskian (f g : ℂ → ℂ) (z : ℂ) : ℂ := ODE.wronskian f g z
+
 
 /-- The second solution at zero. The first is Mathlib's `ordinaryHypergeometric`. -/
-@[dlmf 15.10.E2]
+@[expose,
+  dlmf 15.10.E2]
 def zeroSecond (a b c z : ℂ) : ℂ := z ^ (1 - c) * ₂F₁ (a - c + 1) (b - c + 1) (2 - c) z
 
 /-- The first standard Gauss hypergeometric solution about one, given by the series in `1-z` with
 denominator parameter `a+b-c+1`. -/
-@[dlmf 15.10.E4]
+@[expose,
+  dlmf 15.10.E4]
 def oneFirst (a b c z : ℂ) : ℂ := ₂F₁ a b (a + b - c + 1) (1 - z)
 
 /-- The second standard Gauss solution about one, with principal power `(1-z)^(c-a-b)` multiplying
 the transformed series. -/
-@[dlmf 15.10.E4]
+@[expose,
+  dlmf 15.10.E4]
 def oneSecond (a b c z : ℂ) : ℂ :=
   (1 - z) ^ (c - a - b) * ₂F₁ (c - a) (c - b) (c - a - b + 1) (1 - z)
 
 /-- Interchanging `a,b` gives the second solution at infinity. -/
-@[dlmf 15.10.E6]
+@[expose,
+  dlmf 15.10.E6]
 def infinityFirst (a b c z : ℂ) : ℂ := z ^ (-a) * ₂F₁ a (a - c + 1) (a - b + 1) (1 / z)
 
 /-- The first local solution at `1` is analytic on the disk `‖1 - z‖ < 1`. -/
@@ -391,7 +399,7 @@ theorem infinity_first_ode
   field_simp
   linear_combination (-(P * u)) * hode
 
-/-- Identity under the stated parameter and domain assumptions: `solutionWronskian (₂F₁ a b c)
+/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (₂F₁ a b c)
 (zeroSecond a b c) z = (1 - c) * z ^ (-c) * (1 - z) ^ (c - a - b - 1)`. -/
 @[dlmf 15.10.E3]
 theorem zero_wronskian
@@ -400,7 +408,7 @@ theorem zero_wronskian
     (hd : ∀ k : ℕ, 2 - c ≠ -(k : ℂ))
     (hz : ‖z‖ < 1)
     (hs : z ∈ slitPlane) :
-    solutionWronskian (₂F₁ a b c) (zeroSecond a b c) z =
+    ODE.wronskian (₂F₁ a b c) (zeroSecond a b c) z =
       (1 - c) * z ^ (-c) * (1 - z) ^ (c - a - b - 1) := by
   set F : ℂ → ℂ := ₂F₁ a b c with hF
   set G : ℂ → ℂ := ₂F₁ (a - c + 1) (b - c + 1) (2 - c) with hG
@@ -477,10 +485,10 @@ theorem zero_wronskian
     rw [show c - a - b - 1 = -k by rw [hk]; ring, cpow_neg]
   have hBz : B z = (1 - c) * ((1 - z) ^ k)⁻¹ := by
     rw [eq_mul_inv_iff_mul_eq₀ hkne]; exact hHc
-  unfold solutionWronskian
+  unfold ODE.wronskian
   rw [hS.deriv]
   calc F z * ((1 - c) * z ^ (1 - c - 1) * 1 * G z + z ^ (1 - c) * deriv G z) -
-        deriv F z * zeroSecond a b c z = z ^ (-c) * B z := by
+        zeroSecond a b c z * deriv F z = z ^ (-c) * B z := by
         rw [show zeroSecond a b c z = z ^ (1 - c) * G z from rfl, hzc, hzc']
         simp only [hB]
         ring
@@ -488,7 +496,7 @@ theorem zero_wronskian
         rw [hBz, hk']
         ring
 
-/-- Identity under the stated parameter and domain assumptions: `solutionWronskian (oneFirst a b
+/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (oneFirst a b
 c) (oneSecond a b c) z = (a + b - c) * z ^ (-c) * (1 - z) ^ (c - a - b - 1)`. -/
 @[dlmf 15.10.E5]
 theorem one_wronskian
@@ -497,7 +505,7 @@ theorem one_wronskian
     (hd : ∀ k : ℕ, c - a - b + 1 ≠ -(k : ℂ))
     (hz : ‖1 - z‖ < 1)
     (hs : 1 - z ∈ slitPlane) :
-    solutionWronskian (oneFirst a b c) (oneSecond a b c) z =
+    ODE.wronskian (oneFirst a b c) (oneSecond a b c) z =
       (a + b - c) * z ^ (-c) * (1 - z) ^ (c - a - b - 1) := by
   set C := a + b - c + 1 with hCdef
   have hd' : ∀ k : ℕ, 2 - C ≠ -(k : ℂ) := by
@@ -524,7 +532,7 @@ theorem one_wronskian
   have hd2 : deriv (oneSecond a b c) z = -deriv (zeroSecond a b C) (1 - z) := by
     have h' : HasDerivAt (fun w => zeroSecond a b C (1 - w)) _ z := hS.hasDerivAt.comp z hr
     rw [he2, h'.deriv]; ring
-  unfold solutionWronskian at h0 ⊢
+  unfold ODE.wronskian at h0 ⊢
   rw [hd1, hd2, he1, he2]
   simp only
   rw [sub_sub_cancel, show 1 - C = c - a - b by rw [hCdef]; ring,
@@ -535,9 +543,9 @@ theorem one_wronskian
 /-- Wronskian of a common factor times two functions. -/
 theorem solutionWronskian_mul_left {p f g : ℂ → ℂ} {z : ℂ} (hp : DifferentiableAt ℂ p z)
     (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) :
-    solutionWronskian (fun w => p w * f w) (fun w => p w * g w) z =
-      p z ^ 2 * solutionWronskian f g z := by
-  unfold solutionWronskian
+    ODE.wronskian (fun w => p w * f w) (fun w => p w * g w) z =
+      p z ^ 2 * ODE.wronskian f g z := by
+  unfold ODE.wronskian
   have h1 : HasDerivAt (fun w => p w * f w) _ z := hp.hasDerivAt.mul hf.hasDerivAt
   have h2 : HasDerivAt (fun w => p w * g w) _ z := hp.hasDerivAt.mul hg.hasDerivAt
   rw [h1.deriv, h2.deriv]
@@ -546,16 +554,16 @@ theorem solutionWronskian_mul_left {p f g : ℂ → ℂ} {z : ℂ} (hp : Differe
 /-- Wronskian after the inversion `w ↦ w⁻¹`. -/
 theorem solutionWronskian_comp_recip {f g : ℂ → ℂ} {z : ℂ} (hz : z ≠ 0)
     (hf : DifferentiableAt ℂ f z⁻¹) (hg : DifferentiableAt ℂ g z⁻¹) :
-    solutionWronskian (fun w => f w⁻¹) (fun w => g w⁻¹) z =
-      -(z ^ 2)⁻¹ * solutionWronskian f g z⁻¹ := by
-  unfold solutionWronskian
+    ODE.wronskian (fun w => f w⁻¹) (fun w => g w⁻¹) z =
+      -(z ^ 2)⁻¹ * ODE.wronskian f g z⁻¹ := by
+  unfold ODE.wronskian
   have hi := hasDerivAt_inv hz
   have h1 : HasDerivAt (fun w => f w⁻¹) _ z := hf.hasDerivAt.comp z hi
   have h2 : HasDerivAt (fun w => g w⁻¹) _ z := hg.hasDerivAt.comp z hi
   rw [h1.deriv, h2.deriv]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `solutionWronskian (infinityFirst
+/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (infinityFirst
 a b c) (infinityFirst b a c) z = (a - b) * z ^ (-c) * (z - 1) ^ (c - a - b - 1)`. -/
 @[dlmf 15.10.E7]
 theorem infinity_wronskian
@@ -563,7 +571,7 @@ theorem infinity_wronskian
     (hc : ∀ k : ℕ, a - b + 1 ≠ -(k : ℂ))
     (hd : ∀ k : ℕ, b - a + 1 ≠ -(k : ℂ))
     (hz : 1 < z.re) :
-    solutionWronskian (infinityFirst a b c) (infinityFirst b a c) z =
+    ODE.wronskian (infinityFirst a b c) (infinityFirst b a c) z =
       (a - b) * z ^ (-c) * (z - 1) ^ (c - a - b - 1) := by
   set B := a - c + 1
   set C := a - b + 1 with hCdef
@@ -592,10 +600,10 @@ theorem infinity_wronskian
     simp only [infinityFirst, zeroSecond, one_div]
     rw [inv_cpow _ _ harg, ← cpow_neg, ← mul_assoc, ← cpow_add _ _ hw0]
     congr 2 <;> simp only [B, C] <;> ring
-  have hW : solutionWronskian (infinityFirst a b c) (infinityFirst b a c) z =
-      solutionWronskian (fun w => w ^ (-a) * ₂F₁ a B C w⁻¹)
+  have hW : ODE.wronskian (infinityFirst a b c) (infinityFirst b a c) z =
+      ODE.wronskian (fun w => w ^ (-a) * ₂F₁ a B C w⁻¹)
         (fun w => w ^ (-a) * zeroSecond a B C w⁻¹) z := by
-    unfold solutionWronskian
+    unfold ODE.wronskian
     rw [e1, e2.deriv_eq, e2.eq_of_nhds]
   have hzs : z ∈ slitPlane := mem_slitPlane_iff.mpr (Or.inl (by linarith))
   have hFa : DifferentiableAt ℂ (₂F₁ a B C) z⁻¹ :=

@@ -36,7 +36,7 @@ point expansion.
 DLMF 11.11.6.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -649,6 +649,7 @@ theorem weberE_large_integer_1 (z : ℂ) :
   linarith
 
 /-- Coefficients in the scaled Anger–Weber expansion. -/
+@[expose]
 def angerScaledA : ℕ → ℂ → ℂ
   | 0 => fun lam => 1/(1+lam)
   | k+1 => fun lam => limUnder (𝓝[≠] lam)
@@ -771,11 +772,13 @@ theorem angerA_scaled_10 {lam : ℝ} (hlam : 1 < lam) {δ : ℝ} (hδ : 0 < δ) 
 
 /-- The principal-branch phase `√(1-lam²) - log ((1+√(1-lam²))/lam)` of the scaled Anger
 expansion. -/
-@[dlmf 11.11.E12]
+@[expose,
+  dlmf 11.11.E12]
 def angerMu (lam : ℂ) : ℂ :=
   (1-lam^2)^(1/2:ℂ)-log ((1+(1-lam^2)^(1/2:ℂ))/lam)
 
 /-- Coefficients of the saddle expansion, with existence provided by the expansion theorem. -/
+@[expose]
 def angerScaledB (lam : ℝ) (k : ℕ) : ℂ :=
   asymptoticCoeff (fun v : ℝ => ((π*v/2:ℂ)^(1/2:ℂ))*exp (v*angerMu lam)*angerA (-v) (lam*v))
       k / pochhammer (1/2) k

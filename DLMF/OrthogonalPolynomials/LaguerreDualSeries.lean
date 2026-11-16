@@ -17,7 +17,7 @@ coefficient. The dual-series theorem states explicit convergence and domination
 assumptions rather than assigning a value to a conditional termwise operation.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set Filter Complex
 open scoped Topology
 namespace DLMF.OrthogonalPolynomials
@@ -56,6 +56,7 @@ theorem tendsto_mixed_laguerre_expansion {alpha lam c : ℝ}
 
 /-- The left fractional derivative applied to a finite weighted Laguerre series.
 Andrews–Askey–Roy, Theorem 6.2.2. -/
+@[expose]
 def laguerreFractionalLeftPartial (alpha delta : ℝ) (a : ℕ → ℂ) (M : ℕ) (x : ℝ) : ℂ :=
   deriv (fun u : ℝ => ∫ t in (0 : ℝ)..u,
     (∑ n ∈ Finset.range M, a n * Gamma (n + delta + 1) / Gamma (n + alpha + 1) *
@@ -73,6 +74,7 @@ theorem laguerreFractionalLeftPartial_def (alpha delta : ℝ) (a : ℕ → ℂ) 
 
 /-- The right fractional integral applied to a finite Laguerre series.
 Andrews–Askey–Roy, Theorem 6.2.2. -/
+@[expose]
 def laguerreFractionalRightPartial (alpha delta : ℝ) (a : ℕ → ℂ) (M : ℕ) (x : ℝ) : ℂ :=
   (∫ t : ℝ in Ioi x, (∑ n ∈ Finset.range M, a n * laguerreExtended alpha n t) *
     ((_root_.Real.exp (-t) * (t - x) ^ (alpha - delta - 1) : ℝ) : ℂ)) /

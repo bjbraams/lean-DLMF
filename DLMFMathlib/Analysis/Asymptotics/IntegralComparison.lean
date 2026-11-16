@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.MeasureTheory.Integral.Asymptotics
+import DLMFMathlib.Analysis.Asymptotics.IntegralMajorants
 
 /-!
 # Integrating power-law asymptotics
@@ -96,38 +97,13 @@ theorem Asymptotics.IsLittleO.intervalIntegral_of_nonneg {E : Type*}
     (hg0 : ∀ x ∈ Ici a, 0 ≤ g x)
     (hG : Tendsto (fun x => ∫ t in a..x, g t) atTop atTop) :
     (fun x => ∫ t in a..x, f t) =o[atTop] fun x => ∫ t in a..x, g t := by
-  have hif {b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) : IntervalIntegrable f volume b c :=
-    (hf.mono (by rw [uIcc_of_le hbc]; exact fun t ht => hab.trans ht.1)).intervalIntegrable
-  have hig {b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) : IntervalIntegrable g volume b c :=
-    (hg.mono (by rw [uIcc_of_le hbc]; exact fun t ht => hab.trans ht.1)).intervalIntegrable
-  refine IsLittleO.of_bound fun ε hε => ?_
-  obtain ⟨A, hA⟩ := eventually_atTop.mp (h.bound (half_pos hε))
-  let b := max a A
-  have hab : a ≤ b := le_max_left _ _
-  have hAb : A ≤ b := le_max_right _ _
-  let C := ‖∫ t in a..b, f t‖ + ε / 2 * |∫ t in a..b, g t|
-  have hC : ∀ᶠ x in atTop, C ≤ ε / 2 * ∫ t in a..x, g t :=
-    (hG.const_mul_atTop (half_pos hε)).eventually (eventually_ge_atTop C)
-  filter_upwards [eventually_ge_atTop b, hC] with x hbx hxC
-  have hax := hab.trans hbx
-  have hG0 : 0 ≤ ∫ t in a..x, g t :=
-    intervalIntegral.integral_nonneg hax fun t ht => hg0 t ht.1
-  have hb := intervalIntegral.norm_integral_le_of_norm_le hbx
-    (Eventually.of_forall fun t ht => by
-      have he := hA t (hAb.trans ht.1.le)
-      rwa [Real.norm_of_nonneg (hg0 t (hab.trans ht.1.le))] at he)
-    ((hig hab hbx).const_mul (ε / 2))
-  rw [intervalIntegral.integral_const_mul] at hb
-  have hsplit := intervalIntegral.integral_add_adjacent_intervals (hig le_rfl hab) (hig hab hbx)
-  have hfsplit := intervalIntegral.integral_add_adjacent_intervals (hif le_rfl hab) (hif hab hbx)
-  rw [← hfsplit, Real.norm_of_nonneg hG0]
-  calc ‖(∫ t in a..b, f t) + ∫ t in b..x, f t‖ ≤
-      ‖∫ t in a..b, f t‖ + ‖∫ t in b..x, f t‖ := norm_add_le _ _
-    _ ≤ ‖∫ t in a..b, f t‖ + ε / 2 * ∫ t in b..x, g t := add_le_add le_rfl hb
-    _ ≤ C + ε / 2 * ∫ t in a..x, g t := by
-      dsimp [C]
-      nlinarith [neg_abs_le (∫ t in a..b, g t)]
-    _ ≤ ε * ∫ t in a..x, g t := by linarith
+  exact h.intervalIntegral_of_nonneg_of_intervalIntegrable
+    (fun b hb => (hf.mono (by
+      rw [uIcc_of_le hb]
+      exact Icc_subset_Ici_self)).intervalIntegrable)
+    (fun b hb => (hg.mono (by
+      rw [uIcc_of_le hb]
+      exact Icc_subset_Ici_self)).intervalIntegrable) hg0 hG
 
 /-- Asymptotic equivalence passes to primitives if the integral of the reference
 norm diverges and is bounded by the proposed leading primitive. -/

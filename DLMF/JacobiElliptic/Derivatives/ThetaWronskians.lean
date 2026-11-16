@@ -34,7 +34,7 @@ and away from the poles.
   of Table 22.13.1.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 
@@ -277,6 +277,7 @@ private lemma jacobiThetaTau_wronskian_two_one (x : ℂ) :
 end
 
 /-- Normalizing constant of `jacobiLetterTheta` (helper). -/
+@[expose]
 noncomputable def jacobiLetterThetaConst : JacobiLetter → ℂ → ℂ
   | .s, τ => θ₃ 0 τ / (θ₂ 0 τ * θ₄ 0 τ)
   | .c, τ => 1 / θ₂ 0 τ
@@ -284,6 +285,7 @@ noncomputable def jacobiLetterThetaConst : JacobiLetter → ℂ → ℂ
   | .n, τ => 1 / θ₄ 0 τ
 
 /-- The theta function of a letter (helper). -/
+@[expose]
 noncomputable def jacobiLetterThetaRaw : JacobiLetter → ℂ → ℂ → ℂ
   | .s => θ₁
   | .c => θ₂
@@ -364,7 +366,7 @@ lemma jacobiCd_sq_add_jacobiComodulus_sq_mul_jacobiSd_sq (hk : k ∈ jacobiModul
   rw [← (jacobi_inversion_k hk).2.1]
   have hz' : θ₃ (jacobiThetaArgument z k) (jacobiTau k) ≠ 0 := by
     intro h'; apply hz; simp [jacobiLetterTheta, h']
-  simp only [jacobiSd, jacobiCd, 
+  simp only [jacobiSd, jacobiCd,
     jacobiPQ, jacobiGlaisher, jacobiLetterTheta, jacobiComodulusOfTau, reduceCtorEq, ↓reduceIte]
   rw [jacobiModulusOfTau] at hmod
   generalize jacobiThetaArgument z k = x at hz' ⊢
@@ -386,7 +388,7 @@ lemma jacobiNd_sq_sub_sq_mul_jacobiSd_sq (hk : k ∈ jacobiModulusDomain) {z : �
   have hmod := (jacobi_inversion_k hk).1
   have hz' : θ₃ (jacobiThetaArgument z k) (jacobiTau k) ≠ 0 := by
     intro h'; apply hz; simp [jacobiLetterTheta, h']
-  simp only [jacobiSd, jacobiNd, 
+  simp only [jacobiSd, jacobiNd,
     jacobiPQ, jacobiGlaisher, jacobiLetterTheta, reduceCtorEq, ↓reduceIte]
   rw [jacobiModulusOfTau] at hmod
   generalize jacobiThetaArgument z k = x at hz' ⊢
@@ -408,7 +410,7 @@ lemma jacobiNc_sq_sub_jacobiSc_sq (hk : k ∈ jacobiModulusDomain) {z : ℂ}
   have hmod := (jacobi_inversion_k hk).1
   have hz' : θ₂ (jacobiThetaArgument z k) (jacobiTau k) ≠ 0 := by
     intro h'; apply hz; simp [jacobiLetterTheta, h']
-  simp only [jacobiSc, jacobiNc, 
+  simp only [jacobiSc, jacobiNc,
     jacobiPQ, jacobiGlaisher, jacobiLetterTheta, reduceCtorEq, ↓reduceIte]
   rw [jacobiModulusOfTau] at hmod
   generalize jacobiThetaArgument z k = x at hz' ⊢
@@ -431,7 +433,7 @@ lemma jacobiDc_sq_sub_jacobiComodulus_sq_mul_jacobiSc_sq (hk : k ∈ jacobiModul
   rw [← (jacobi_inversion_k hk).2.1]
   have hz' : θ₂ (jacobiThetaArgument z k) (jacobiTau k) ≠ 0 := by
     intro h'; apply hz; simp [jacobiLetterTheta, h']
-  simp only [jacobiSc, jacobiDc, 
+  simp only [jacobiSc, jacobiDc,
     jacobiPQ, jacobiGlaisher, jacobiLetterTheta, jacobiComodulusOfTau, reduceCtorEq, ↓reduceIte]
   rw [jacobiModulusOfTau] at hmod
   generalize jacobiThetaArgument z k = x at hz' ⊢

@@ -39,7 +39,7 @@ the poles crossed by the separating contour.
   separating-contour residues.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -129,6 +129,7 @@ theorem IncompleteGammaBarnes.Gamma_bound_point {x : ℝ} (hx : ∀ n : ℕ, x �
     field_simp
 
 /-- The DLMF 8.6.12 integrand `Γ(s+1-a) π/sin(πs) e^{-sw}`. -/
+@[expose]
 def IncompleteGammaBarnes.integrand (a w s : ℂ) : ℂ := Gamma (s+1-a)*π/Complex.sin (π*s)*exp (-s*w)
 
 /-- Pointwise bound for the 8.6.12 integrand. -/
@@ -310,10 +311,12 @@ theorem IncompleteGammaBarnes.shift_none {a w : ℂ} (hw : |w.im| < 3*π/2) {c�
   exact hno m (by rw [show a.re - 1 - m = t.re by linarith]; exact htS')
 
 /-- The residue of the 8.6.12 integrand at `s = a-1-n`. -/
+@[expose]
 def IncompleteGammaBarnes.residue (a w : ℂ) (n : ℕ) : ℂ :=
   (-1)^n/(n.factorial:ℂ) * (π/Complex.sin (π*(a-1-n))) * exp (-(a-1-n)*w)
 
 /-- The removable-singularity form `(s - (a-1-n)) f(s)`. -/
+@[expose]
 def IncompleteGammaBarnes.residueForm (a w : ℂ) (n : ℕ) (s : ℂ) : ℂ :=
   Gamma (s+1-a+n+1) / (∏ j ∈ Finset.range n, (s+1-a+j)) * (π/Complex.sin (π*s)) * exp (-s*w)
 
@@ -466,6 +469,7 @@ theorem IncompleteGammaBarnes.sin_ne_zero_strip {c : ℝ} (h0 : -1 < c) (h1 : c 
   rw [Real.sin_neg] at this; linarith
 
 /-- The right-hand side of DLMF 8.6.12 (without residues). -/
+@[expose]
 def IncompleteGammaBarnes.upperRhs (a w : ℂ) : ℂ :=
     -Gamma (1-a)*exp ((1-a)*w+exp w)*upperIncompleteGammaOnLog a w
 
@@ -610,6 +614,7 @@ theorem IncompleteGammaBarnes.ceil_eq_of_iff {x : ℝ} {k : ℕ}
     exact lt_irrefl _ (Nat.lt_ceil.mpr ((h _).mpr h'))
 
 /-- The residue-corrected 8.6.12 line integral. -/
+@[expose]
 def IncompleteGammaBarnes.correctedIntegral (a w : ℂ) (c : ℝ) : ℂ :=
   (∫ y : ℝ, IncompleteGammaBarnes.integrand a w (c + y*I)) + 2*π*∑ n ∈ Finset.range ⌈a.re-1-c⌉₊,
       IncompleteGammaBarnes.residue a w n
@@ -688,6 +693,7 @@ theorem IncompleteGammaBarnes.correctedIntegral_eq {a w : ℂ} (hw : |w.im| < 3*
   · exact (IncompleteGammaBarnes.correctedIntegral_eq_of_le hw h2 h h1' hav₂ hav₁).symm
 
 /-- A canonical admissible line in `(-1, 0)`. -/
+@[expose]
 def IncompleteGammaBarnes.canonicalLine (a : ℂ) : ℝ :=
   if Int.fract a.re < 1/2 then (Int.fract a.re - 1)/2 else (Int.fract a.re - 2)/2
 
@@ -884,6 +890,7 @@ theorem IncompleteGammaBarnes.residue_differentiableAt (w : ℂ) {a₀ : ℂ} {n
   exact ((differentiableAt_const _).mul ((differentiableAt_const (π:ℂ)).div h1 hs)).mul h2
 
 /-- The canonical-line value of the residue-corrected 8.6.12 integral. -/
+@[expose]
 def IncompleteGammaBarnes.canonicalIntegral (w a : ℂ) : ℂ :=
     IncompleteGammaBarnes.correctedIntegral a w (IncompleteGammaBarnes.canonicalLine a)
 
@@ -933,6 +940,7 @@ theorem IncompleteGammaBarnes.canonicalIntegral_differentiableAt {w : ℂ}
     (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self (by norm_num)))
 
 /-- Finitely many residues recording indentation past right-hand Gamma poles. -/
+@[expose]
 def gammaBarnesResidueSum (a w : ℂ) (c : ℝ) : ℂ :=
   ∑ n ∈ Finset.range ⌈a.re-1-c⌉₊,
       limUnder (𝓝[≠] (a-1-n)) (fun s : ℂ => (s-(a-1-n))*Gamma (s+1-a)*π/sin (π*s)*exp (-s*w))

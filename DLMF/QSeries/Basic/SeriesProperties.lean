@@ -29,7 +29,7 @@ area.
 The Jacobi triple product and Ramanujan's `₁ψ₁` summation are in `DLMF.QSeries.Identities`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 

@@ -30,7 +30,7 @@ parameters are replaced by arbitrary numbers with the right square, so both bran
 covered at once.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 

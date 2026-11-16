@@ -36,7 +36,7 @@ were checked in exact rational arithmetic for `n ≤ 11`; the small cases exclud
 Powers `jⁿ` with `j = 0` use `0⁰ = 1`, as the printed sums require.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -106,6 +106,7 @@ private lemma fwdDiff_iter_apply_add_one (f : ℂ → ℂ) (k : ℕ) (x : ℂ) :
   rw [Function.iterate_succ_apply', fwdDiff]; ring
 
 /-- The alternating sums `c(k, m) = ∑_{j=0}^{k} (-1)ʲ (k choose j) jᵐ` (`= (-1)ᵏ k! S(m, k)`). -/
+@[expose]
 noncomputable def altBinomialPowSum (k m : ℕ) : ℂ :=
   ∑ j ∈ range (k + 1), (-1 : ℂ) ^ j * (k.choose j : ℂ) * (j : ℂ) ^ m
 
@@ -214,6 +215,7 @@ private lemma sum_choose_mul_altBinomialPowSum (k N : ℕ) :
   exact sum_congr rfl fun m _ => by ring
 
 /-- The Newton-series values `β_m = ∑_{k ≤ m} c(k, m)/(k+1)`. -/
+@[expose]
 noncomputable def newtonBernoulli (m : ℕ) : ℂ := ∑ k ∈ range (m + 1),
     altBinomialPowSum k m / (k + 1)
 
@@ -697,6 +699,7 @@ open fwdDiff_aux
 open Polynomial
 
 /-- The symmetric shift `f ↦ f(· + 1) + f(· - 1)` as an endomorphism. -/
+@[expose]
 def symmShift : Module.End ℤ (ℚ → ℚ) := shiftₗ ℚ ℚ (1 : ℚ) + shiftₗ ℚ ℚ (-1 : ℚ)
 
 /-- Binomial expansion of powers of the symmetric shift. -/

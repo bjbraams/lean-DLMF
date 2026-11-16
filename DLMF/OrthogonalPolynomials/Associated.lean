@@ -57,7 +57,7 @@ Gegenbauer statements retain regularity hypotheses because the project's hyperge
 definitions do not implement continuation in singular parameters.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 open scoped Real Nat Topology
@@ -71,21 +71,25 @@ set_option autoImplicit false
 namespace DLMF.OrthogonalPolynomials
 
 /-- The Freud weight `|x|^α e^{-Q(x)}` (DLMF 18.32.2). -/
-@[dlmf 18.32.E2]
+@[expose,
+  dlmf 18.32.E2]
 def freudWeight (α : ℝ) (Q : ℝ → ℝ) (x : ℝ) : ℝ :=
   |x| ^ α * Real.exp (-Q x)
 
 /-- Degree `n + 1`: exceptional Laguerre has no degree-zero member. -/
-@[dlmf 18.36.E5]
+@[expose,
+  dlmf 18.36.E5]
 def exceptionalLaguerre (k : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   -(x + k + 1) * laguerrePolynomialL k n x + if n = 0 then 0 else laguerrePolynomialL k (n - 1) x
 
 /-- The exceptional Laguerre weight `x^k e^{-x}/(x+k)²` (DLMF 18.36.3). -/
-@[dlmf 18.36.E3]
+@[expose,
+  dlmf 18.36.E3]
 def exceptionalLaguerreWeight (k x : ℝ) : ℝ := x ^ k * Real.exp (-x) / (x + k) ^ 2
 
 /-- The exceptional Hermite degrees are 0, 3, 4, …; the index type omits 1 and 2. -/
-@[dlmf 18.36.E9]
+@[expose,
+  dlmf 18.36.E9]
 def exceptionalHermite : Option ℕ → ℝ → ℝ
   | none, _ => (2 : ℝ) ^ (3 / 2 : ℝ) * Real.pi ^ (-1 / 4 : ℝ)
   | some n, x => ((4 * x ^ 2 + 2) * aeval x (hermitePolynomialH (n + 1)) +
@@ -260,6 +264,7 @@ theorem reverseBesselPolynomial_eq (n : ℕ) {x : ℂ} (hx : x ≠ 0) :
   field_simp
 
 /-- Coefficients of the Bessel polynomial in powers of `-x/2`. -/
+@[expose]
 def besselCoeff (a : ℂ) (m k : ℕ) : ℂ :=
   pochhammer (-(m : ℂ)) k * pochhammer ((m : ℂ) + a - 1) k / k.factorial
 
@@ -1050,11 +1055,13 @@ theorem exceptionalLaguerre_differential_equation {k : ℝ} (hk : 0 < k) (n : �
     linear_combination (x + k) * (x + k + 1) * E1 - (x + k) * E2 - 2 * x * R2
 
 /-- The auxiliary function `τ(θ) = (a cos θ + b)/sin θ` of the Pollaczek weight (DLMF 18.35.3). -/
-@[dlmf 18.35.E3]
+@[expose,
+  dlmf 18.35.E3]
 def pollaczekTau (a b θ : ℝ) : ℝ := (a * Real.cos θ + b) / Real.sin θ
 
 /-- Angular density, including the Jacobian `sin θ` for `x = cos θ`. -/
-@[dlmf 18.35.E6]
+@[expose,
+  dlmf 18.35.E6]
 def pollaczekAngularWeight (lam a b θ : ℝ) : ℝ :=
   Real.pi⁻¹ * Real.exp ((2 * θ - Real.pi) * pollaczekTau a b θ) *
     (2 * Real.sin θ) ^ (2 * lam - 1) * ‖Gamma (lam + I * pollaczekTau a b θ)‖ ^ 2 * Real.sin θ
@@ -1071,7 +1078,8 @@ theorem pollaczek_orthogonality {lam a b : ℝ} (hlam : 0 < lam) (hab : |b| ≤ 
   sorry
 
 /-- The finite family related to the Morse differential equation. -/
-@[dlmf 18.34.E7_1]
+@[expose,
+  dlmf 18.34.E7_1]
 def morsePolynomialFunction (lam : ℝ) (n : ℕ) (x : ℝ) : ℂ :=
   Real.exp (-lam * Real.exp (-x)) * (2 * lam * Real.exp (-x) : ℂ) ^ (lam - 1 / 2 : ℂ) *
     besselPolynomial (2 - 2 * lam) n (lam⁻¹ * Real.exp x) / n.factorial

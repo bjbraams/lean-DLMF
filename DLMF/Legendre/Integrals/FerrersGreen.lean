@@ -53,7 +53,7 @@ In `ferrers_orthogonality_8` and `ferrers_orthogonality_9` (DLMF 14.17.8, 14.17.
 vanish.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -236,6 +236,7 @@ theorem FerrersGreen.ferrersP_neg_one_isBigO (α : ℂ) :
   push_cast; ring
 
 /-- The weight `(1-x²)^{-1/4}` used to dominate Ferrers functions on `(-1,1)`. -/
+@[expose]
 def FerrersGreen.weight (x : ℝ) : ℝ := ((1-x^2)/4)^(-(1/4:ℝ))
 
 /-- On `(-1,1)` the weight satisfies `1 ≤ FerrersGreen.weight x`. -/
@@ -491,14 +492,17 @@ theorem FerrersGreen.green {ν lam : ℂ} {f g : ℝ → ℂ} (hf : IsFerrersSol
   linear_combination (f y)*eg-(g y)*ef
 
 /-- The logarithmic coefficient `K_α = 1/(Γ(α+1)Γ(-α))` of `𝖯_α` at `-1`. -/
+@[expose]
 def FerrersGreen.logCoeff (α : ℂ) : ℂ := BoundaryAsymptotics.zeroBalancedConst (α+1) (-α)
 
 /-- The constant term `C_α` of `𝖯_α` at `-1`. -/
+@[expose]
 def FerrersGreen.constTerm (α : ℂ) : ℂ :=
   BoundaryAsymptotics.zeroBalancedConstDeriv (α+1) (-α) - 2 * Real.eulerMascheroniConstant *
       BoundaryAsymptotics.zeroBalancedConst (α+1) (-α)
 
 /-- The polynomial remainder in the boundary form at `-1`. -/
+@[expose]
 def FerrersGreen.boundaryRemainder (Kn Kl Cn Cl rn rl n l : ℂ) (v : Fin 11 → ℂ) : ℂ :=
   (2*Kl*Kn*l - 2*Kl*Kn*n)*v 2 +
     (-2*Kl*l + 2*Kl*n)*v 7*v 0 +
@@ -527,6 +531,7 @@ theorem FerrersGreen.continuous_boundaryRemainder (Kn Kl Cn Cl rn rl n l : ℂ) 
   unfold FerrersGreen.boundaryRemainder; fun_prop
 
 /-- The polynomial remainder in the boundary form at `+1`. -/
+@[expose]
 def FerrersGreen.boundaryRemainderPos (kf kg cf cg rf rg n l : ℂ) (v : Fin 11 → ℂ) : ℂ :=
   (-2*kf*kg*l + 2*kf*kg*n)*v 2 +
     (2*kg*l - 2*kg*n)*v 7*v 0 +
@@ -836,9 +841,11 @@ theorem FerrersGreen.ferrersQ_isBigO_left {α : ℂ} (h : LegendreQRegular α 0)
   exact ((h1.sub h2).add h3).congr_left fun _ => by ring
 
 /-- Constant term of `𝖰_α` at `+1` (in the variable `τ = (1-x)/2`). -/
+@[expose]
 def FerrersGreen.constPos (α : ℂ) : ℂ := -Real.eulerMascheroniConstant - digamma (α+1)
 
 /-- Constant term of `𝖰_α` at `-1` (in the variable `τ = (1+x)/2`). -/
+@[expose]
 def FerrersGreen.constNeg (α : ℂ) : ℂ := -cos (α*π)*FerrersGreen.constPos α - π/2*sin (α*π)
 
 /-- If `LegendreQRegular α 0` (that is, `α ≠ -1, -2, …`), then also `LegendreQRegular (α+1) 0`. -/

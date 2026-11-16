@@ -17,7 +17,7 @@ with the actual unwrapped logarithm of `z`. The argument used to orient the sect
 is not inserted into that power normalizer.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Complex Asymptotics
 open scoped Topology Real BigOperators
@@ -26,6 +26,7 @@ namespace DLMF.AsymptoticApproximations.RankOne
 
 /-- The source's enlarged canonical sector, with the second solution centered one
 half-turn later on the same logarithmic cover. -/
+@[expose]
 def canonicalSector (lam₁ lam₂ : ℂ) (first : Bool) (δ : ℝ) : Filter ℂ :=
   if first then logSectorFilter (-(3 * π / 2) + δ) (3 * π / 2 - δ) (log (lam₂ - lam₁))
   else logSectorFilter (-(π / 2) + δ) (5 * π / 2 - δ) (log (lam₂ - lam₁))
@@ -65,23 +66,41 @@ theorem exists_unique_differentiated_solutions {p q : ℂ → ℂ} {pc qc : ℕ 
 and actual common convergent majorants on every compact parameter set.
 Olver, Theorem 3.1, synopsis O-7.04. -/
 structure ParameterData (U : Set ℂ) where
+  /-- The parameter domain is open. -/
   isOpen : IsOpen U
+  /-- The first-derivative coefficient, indexed by the complex parameter and the ODE argument. -/
   coefficient : ℂ → ℂ → ℂ
+  /-- The zeroth-order coefficient, indexed by the complex parameter and the ODE argument. -/
   perturbation : ℂ → ℂ → ℂ
+  /-- The Laurent coefficients of the first-derivative coefficient at infinity. -/
   coefficientSeries : ℂ → ℕ → ℂ
+  /-- The Laurent coefficients of the zeroth-order coefficient at infinity. -/
   perturbationSeries : ℂ → ℕ → ℂ
+  /-- The first fixed root of the characteristic polynomial at infinity. -/
   firstRoot : ℂ
+  /-- The second fixed root of the characteristic polynomial at infinity. -/
   secondRoot : ℂ
+  /-- The leading first-derivative coefficient at infinity. -/
   constantCoefficient : ℂ
+  /-- The leading zeroth-order coefficient at infinity. -/
   constantPerturbation : ℂ
+  /-- The two characteristic roots are distinct. -/
   roots_ne : firstRoot ≠ secondRoot
+  /-- The sum of the characteristic roots is minus the leading first-derivative coefficient. -/
   roots_sum : firstRoot + secondRoot = -constantCoefficient
+  /-- The product of the characteristic roots is the leading zeroth-order coefficient. -/
   roots_mul : firstRoot * secondRoot = constantPerturbation
+  /-- The leading Laurent coefficient is independent of the parameter. -/
   leading_coefficient : ∀ u ∈ U, coefficientSeries u 0 = constantCoefficient
+  /-- The leading perturbation coefficient is independent of the parameter. -/
   leading_perturbation : ∀ u ∈ U, perturbationSeries u 0 = constantPerturbation
+  /-- Each first-derivative Laurent coefficient depends holomorphically on the parameter. -/
   analyticOnNhd_coefficientSeries : ∀ n, AnalyticOnNhd ℂ (fun u => coefficientSeries u n) U
+  /-- Each zeroth-order Laurent coefficient depends holomorphically on the parameter. -/
   analyticOnNhd_perturbationSeries : ∀ n,
     AnalyticOnNhd ℂ (fun u => perturbationSeries u n) U
+  /-- Every compact parameter set admits common geometric coefficient bounds and convergent
+  Laurent representations outside a common radius. -/
   compact_majorant : ∀ K : Set ℂ, IsCompact K → K ⊆ U →
     ∃ R M : ℝ, 0 < R ∧ 0 < M ∧ ∀ u ∈ K,
       (∀ n, ‖coefficientSeries u n‖ ≤ M * R ^ n ∧

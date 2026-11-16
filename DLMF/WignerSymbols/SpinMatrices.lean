@@ -15,7 +15,7 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), §5.2,
 (5.36)–(5.95), synopses RL-5.03–5.04. Matrix products act on column vectors.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Matrix
 namespace DLMF.WignerSymbols
 

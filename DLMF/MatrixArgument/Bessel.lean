@@ -36,7 +36,7 @@ statements use `X^{1/2} S X^{1/2}`, which has the same eigenvalues. DLMF §35.5(
 references only.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset
 open scoped Nat MatrixOrder ENNReal

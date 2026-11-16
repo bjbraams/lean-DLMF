@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic
+public import DLMF.Heun.Basic.Definitions
 public import DLMF.Heun.Basic.Equation
 public import DLMF.Hypergeometric.Basic.RealPochhammer
 
@@ -44,7 +44,7 @@ constructed as in §2.7(i), in general with a logarithmic singularity, and the i
 of §31.3(iii) on the 192 = 8 · 24 equivalent local solutions beyond 31.3.12–31.3.13.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set FormalMultilinearSeries
 open scoped Topology Real
@@ -290,6 +290,7 @@ theorem hasFPowerSeriesOnBall_heunLocal {a q α β γ δ : ℂ} (ha : a ≠ 0) :
   rwa [hsum] at h
 
 /-- Shift of a coefficient sequence (multiplication of the series by `z`). -/
+@[expose]
 def coeffShift (u : ℕ → ℂ) : ℕ → ℂ
   | 0 => 0
   | n + 1 => u n
@@ -301,6 +302,7 @@ private lemma hasSum_coeffShift {u : ℕ → ℂ} {S z : ℂ} (h : HasSum (fun n
 
 /-- The coefficient of `zⁿ` in `z (𝒟 f - q f)` for `f = ∑ bₙ zⁿ` (with `ε = heunEpsilon α β γ δ`).
 -/
+@[expose]
 def heunOperatorCoeff (a q α β γ δ : ℂ) (b : ℕ → ℂ) (n : ℕ) : ℂ :=
   coeffShift (coeffShift fun n => (n : ℂ) * (n - 1) * b n) n -
     (1 + a) * coeffShift (fun n => (n : ℂ) * (n - 1) * b n) n + a * ((n : ℂ) * (n - 1) * b n) +

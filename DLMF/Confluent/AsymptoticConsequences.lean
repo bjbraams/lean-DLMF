@@ -35,7 +35,7 @@ These statements come after the expansions in the import order. Hypotheses that 
 not need are kept with underscore names.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Asymptotics
 open scoped Real Topology Nat
@@ -150,6 +150,7 @@ theorem tendsto_whittakerW_atTop (κ μ : ℂ) :
   field_simp
 
 /-- The closed upper sector `δ ≤ ph z ≤ π - δ` at infinity, the filter of DLMF 13.7.2. -/
+@[expose]
 def upperSectorAtTop (δ : ℝ) : Filter ℂ :=
   Filter.comap (fun z : ℂ => ‖z‖) atTop ⊓ Filter.principal {z : ℂ | δ ≤ z.arg ∧ z.arg ≤ π - δ}
 

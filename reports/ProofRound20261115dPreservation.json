@@ -1,0 +1,333 @@
+{
+  "baseline": "working tree after ProofRound20261115c.json",
+  "baseline_commit": "2da387eeb95c8bb7ff1712ef8112e3eee0df07a0",
+  "checked_public_declarations": 28107,
+  "baseline_direct_admissions": 2279,
+  "remaining_direct_admissions": 2249,
+  "resolved_declarations": [
+    {
+      "name": "DLMF.Bessel.analyticOnNhd_cylinderOnLog",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 131,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Bessel.cylinderOnLog_recurrences",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 171,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Bessel.modifiedCylinderOnLog_recurrences",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 275,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Bessel.cylinderOnLog_ode",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 375,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Bessel.besselYOnLog_add_int_mul_pi",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 479,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Bessel.besselKOnLog_add_int_mul_pi",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 524,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Bessel.besselIOnLog_eq_besselKOnLog_connection",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 567,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Bessel.Real.strictMonoOn_re_besselK_order",
+      "module": "DLMF/Bessel/CylinderMagnitude.lean",
+      "line": 94,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.Bessel.besselJ_eq_poisson_exponential",
+      "module": "DLMF/Bessel/ClassicalIntegralTransforms.lean",
+      "line": 39,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.exists_hasSum_jacobiExtended_generating",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 111,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.hasSum_jacobiExtended_generating",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 235,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_schlafli_circle",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 412,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.jacobiExtended_schlafli_contour",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContours.lean",
+      "line": 35,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.mul_jacobiExtended",
+      "module": "DLMF/OrthogonalPolynomials/JacobiMultiplication.lean",
+      "line": 88,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.integral_mul_jacobiExtended_mul_jacobiExtended",
+      "module": "DLMF/OrthogonalPolynomials/JacobiMultiplication.lean",
+      "line": 132,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.tendstoUniformlyOn_chebyshevT_recip_add",
+      "module": "DLMF/OrthogonalPolynomials/ChebyshevUniformSeries.lean",
+      "line": 32,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.charlier_coefficient_eq_sum",
+      "module": "DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean",
+      "line": 30,
+      "dlmf_tags": []
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.hasSum_charlier_coefficient",
+      "module": "DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean",
+      "line": 73,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Asymptotics.HasAsymptoticExpansion.exists_intervalIntegral_inv_pow",
+      "module": "DLMFMathlib/Analysis/Asymptotics/PrimitiveExpansion.lean",
+      "line": 35,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Asymptotics.exists_analytic_expansion_error_gt_of_decreasing_terms",
+      "module": "DLMFMathlib/Analysis/Asymptotics/ExactRemainders.lean",
+      "line": 81,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Asymptotics.exists_hasSum_eulerCoefficientTransform",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 177,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Asymptotics.HasAsymptoticExpansion.eulerCoefficientTransform",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 278,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.linearODEAtMostRegularAtInfinity_partial_fractions_iff",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 354,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.linearODEOrdinaryAtInfinity_partial_fractions_iff",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 474,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.exists_analytic_reciprocal_partial_fractions",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 548,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.eq_zero_of_entire_linearODEAtMostRegularAtInfinity",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 595,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.tendstoLocallyUniformlyOn_coalescing_euler_coefficients",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 205,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.linearODEIrregularAt_inverse_fourth_power",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 315,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.linearODEIrregularAt_first_order_inverse_square",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 332,
+      "dlmf_tags": []
+    },
+    {
+      "name": "Complex.linearODEOrdinaryAtInfinity_mobius_euler",
+      "module": "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+      "line": 415,
+      "dlmf_tags": []
+    }
+  ],
+  "new_public_declarations": [
+    {
+      "name": "DLMF.Bessel.analyticOnNhd_regularized0F1",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 34,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Bessel.analyticOnNhd_besselJOnLog",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 42,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Bessel.analyticOnNhd_besselIOnLog",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 55,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Bessel.besselJOnLog_neg_int",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 68,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.Bessel.besselIOnLog_neg_int",
+      "module": "DLMF/Bessel/LogarithmicMonodromy.lean",
+      "line": 98,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.JacobiGenerating.iteratedDeriv_schlafli_numerator",
+      "module": "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+      "line": 354,
+      "kind": "theorem"
+    },
+    {
+      "name": "DLMF.OrthogonalPolynomials.JacobiGenerating.coeff_eq_jacobiExtended",
+      "module": "DLMF/OrthogonalPolynomials/Series/ClassicalGenerating.lean",
+      "line": 220,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.analyticOnNhd_prod_of_continuous_of_differentiable",
+      "module": "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+      "line": 123,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.analyticOnNhd_dslope_snd",
+      "module": "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+      "line": 146,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.div_sin_mul_pi_extension_eq_dslope",
+      "module": "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+      "line": 193,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.analyticOnNhd_div_sin_mul_pi_extension",
+      "module": "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+      "line": 238,
+      "kind": "theorem"
+    },
+    {
+      "name": "Asymptotics.HasAsymptoticExpansion.of_hasSum_of_norm_le_geometric",
+      "module": "DLMFMathlib/Analysis/Asymptotics/ConvergentInversePowerSeries.lean",
+      "line": 31,
+      "kind": "theorem"
+    },
+    {
+      "name": "Asymptotics.norm_eulerCoefficientTransform_le",
+      "module": "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+      "line": 150,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.LinearODEOrdinaryAt.atMostRegular",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 41,
+      "kind": "theorem"
+    },
+    {
+      "name": "ContinuousAt.eq_zero_of_eventuallyEq_const_div_sub_pow",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 52,
+      "kind": "theorem"
+    },
+    {
+      "name": "ContinuousAt.coefficient_eq_zero_of_eventuallyEq_sum_div_pow",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 69,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.linearODEReciprocalRaw_two",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 115,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.linearODEReciprocalCoeff_two",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 171,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.exists_analytic_reciprocal_partial_fractions_with_residue",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 244,
+      "kind": "theorem"
+    },
+    {
+      "name": "Complex.exists_analytic_reciprocal_principal_parts",
+      "module": "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+      "line": 409,
+      "kind": "theorem"
+    }
+  ],
+  "changed_lean_files": [
+    "DLMF/Bessel/LogarithmicMonodromy.lean",
+    "DLMF/Bessel/CylinderMagnitude.lean",
+    "DLMF/Bessel/ClassicalIntegralTransforms.lean",
+    "DLMF/OrthogonalPolynomials/JacobiContinuation.lean",
+    "DLMF/OrthogonalPolynomials/JacobiContours.lean",
+    "DLMF/OrthogonalPolynomials/JacobiMultiplication.lean",
+    "DLMF/OrthogonalPolynomials/ChebyshevUniformSeries.lean",
+    "DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean",
+    "DLMF/OrthogonalPolynomials/Series/ClassicalGenerating.lean",
+    "DLMFMathlib/Analysis/Complex/BivariateCalculus.lean",
+    "DLMFMathlib/Analysis/Asymptotics/ConvergentInversePowerSeries.lean",
+    "DLMFMathlib/Analysis/Asymptotics/PrimitiveExpansion.lean",
+    "DLMFMathlib/Analysis/Asymptotics/ExactRemainders.lean",
+    "DLMFMathlib/Analysis/Asymptotics/EulerTransformation.lean",
+    "DLMFMathlib/Analysis/ODE/FuchsianClassification.lean",
+    "DLMFMathlib/Analysis/ODE/EulerEquation.lean",
+    "DLMFMathlib.lean"
+  ],
+  "source_digest_sha256": "7373f8c25bc34df2bc30891991f7297145b4ce83505e1c186915d8c0a0804cff",
+  "issues": {},
+  "status": "passed"
+}

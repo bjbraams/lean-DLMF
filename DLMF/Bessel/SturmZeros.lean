@@ -49,7 +49,7 @@ Reality, infinitude, spacing and interlacing of the zeros of real Bessel functio
 * The zero counts use Sturm comparison (`DLMFMathlib.Analysis.ODE.SturmComparison`) for the
   Liouville normal form.
 -/
-@[expose] public section
+public section
 
 open Complex Filter Set Asymptotics
 open scoped Real Topology Nat ComplexConjugate
@@ -360,6 +360,7 @@ section Sturm
 
 /-- `y` (with derivatives `y'`, `y''`) is a real solution of Bessel's equation
 `x² y'' + x y' + (x² - ν²) y = 0` on `(0, ∞)`; for example a real cylinder function. -/
+@[expose]
 def IsRealBesselSolution (ν : ℝ) (y y' y'' : ℝ → ℝ) : Prop :=
   ∀ x : ℝ, 0 < x → HasDerivAt y (y' x) x ∧ HasDerivAt y' (y'' x) x ∧
     x ^ 2 * y'' x + x * y' x + (x ^ 2 - ν ^ 2) * y x = 0
@@ -367,9 +368,11 @@ def IsRealBesselSolution (ν : ℝ) (y y' y'' : ℝ → ℝ) : Prop :=
 variable {ν : ℝ} {y y' y'' : ℝ → ℝ}
 
 /-- The derivative of the Liouville normal form `u = √x y`. -/
+@[expose]
 def besselNormalDeriv (y y' : ℝ → ℝ) (x : ℝ) : ℝ := y x / (2 * Real.sqrt x) + Real.sqrt x * y' x
 
 /-- The coefficient `1 - (ν² - 1/4)/x²` of the normal form `u'' + q u = 0`. -/
+@[expose]
 def besselNormalCoeff (ν x : ℝ) : ℝ := 1 - (ν ^ 2 - 1 / 4) / x ^ 2
 
 /-- At `x`, the function `(fun t => Real.sqrt t * y t)` has derivative `(besselNormalDeriv y y'

@@ -26,7 +26,7 @@ fractions (DLMF §18.13), using Mathlib's generalized continued fractions and co
 * `hermitePolynomialH_continued_fraction`: DLMF 18.13.5.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 open scoped Real Nat Topology
@@ -41,6 +41,7 @@ namespace DLMF.OrthogonalPolynomials
 
 /-- A generalized continued fraction with zero integer part and prescribed
 partial numerators and denominators, using Mathlib's continuants. -/
+@[expose]
 def polynomialFraction (a b : ℕ → ℂ) : GenContFract ℂ where
   h := 0
   s := Stream'.Seq.ofStream (fun k => ⟨a k, b k⟩)

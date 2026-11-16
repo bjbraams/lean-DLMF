@@ -24,7 +24,7 @@ twice the length of the parameter interval (`MeasureTheory.integral_image_one_di
 * `tendsto_re_weierstrassP_ofReal_nhdsGT_zero`: `℘(t) → +∞` as `t → 0⁺`.
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair MeasureTheory Set Filter Topology
 open scoped Real

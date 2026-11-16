@@ -16,7 +16,7 @@ The ordinary real-angle integrals of Andrews, Askey and Roy, *Special Functions*
 §10.8. The products are paired complex products and remain meaningful for complex bases.
 -/
 
-@[expose] public section
+public section
 
 open Finset MeasureTheory
 open scoped Real
@@ -29,6 +29,7 @@ open DLMF.QSeries
 
 /-- The paired infinite shifted factorial occurring in trigonometric beta integrals.
 Andrews–Askey–Roy, *Special Functions*, §10.8 (synopsis AAR-10.8.1–10.8.2). -/
+@[expose]
 def pairedShiftedFactorial (a q : ℂ) (θ : ℝ) : ℂ :=
   qPochhammerInf (a * Complex.exp (Complex.I * θ)) q *
     qPochhammerInf (a * Complex.exp (-Complex.I * θ)) q

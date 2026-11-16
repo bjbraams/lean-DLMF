@@ -48,7 +48,7 @@ analytic continuation in `z` at nonintegral order and by continuity in the order
 order.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology Nat Interval
@@ -56,9 +56,11 @@ open scoped Real Topology Nat Interval
 namespace DLMF.Struve
 
 /-- The domain `1 + s² ∈ ℂ \ (-∞, 0]`. -/
+@[expose]
 def AngerAsymptotics.domain : Set ℂ := {s : ℂ | 1 + s ^ 2 ∈ slitPlane}
 
 /-- The Laplace kernel `(s + √(1+s²))^{-ν} / √(1+s²)` of `A_ν`. -/
+@[expose]
 def AngerAsymptotics.kernel (ν s : ℂ) : ℂ :=
   (s + (1 + s ^ 2) ^ (1 / 2 : ℂ)) ^ (-ν) * (1 + s ^ 2) ^ (-(1 / 2 : ℂ))
 
@@ -220,6 +222,7 @@ theorem AngerAsymptotics.ode (ν : ℂ) {s : ℂ} (hs : s ∈ AngerAsymptotics.d
           (1 + s ^ 2)⁻¹) * hui
 
 /-- Taylor data `dₙ = n! cₙ` of the kernel: `d₀ = 1`, `d₁ = -ν`, `d_{n+2} = (ν² - (n+1)²) dₙ`. -/
+@[expose]
 def AngerAsymptotics.coeffD (ν : ℂ) : ℕ → ℂ
   | 0 => 1
   | 1 => -ν
@@ -538,6 +541,7 @@ theorem AngerAsymptotics.angerA_eq_integral (ν : ℂ) {z : ℂ} (hz : 0 < z.re)
   ring
 
 /-- The Laplace integral of the kernel along the ray `arg s = θ`. -/
+@[expose]
 def AngerAsymptotics.rotatedIntegral (ν : ℂ) (θ : ℝ) (z : ℂ) : ℂ :=
   ∫ r in Ioi (0 : ℝ), exp (-(z * exp (θ * I) * r)) * AngerAsymptotics.kernel ν (r * exp (θ * I))
 

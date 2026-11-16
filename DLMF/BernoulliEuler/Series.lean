@@ -44,7 +44,7 @@ series are combined; their summability is part of the statement, so the `tsum`s 
 sums.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

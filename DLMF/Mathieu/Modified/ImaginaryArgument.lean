@@ -27,7 +27,7 @@ integer `k`), and the continued `H^{(1)}_μ(ih e^z)` through `K_μ(h e^z)` for `
   `hasSum_modMathieuKo_odd'`: DLMF 28.24.10–28.24.13.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex hiding besselI
 open Set Filter

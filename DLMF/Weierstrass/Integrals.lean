@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
+
 public import DLMF.Weierstrass.DifferentialEquations
 
 /-!
@@ -36,9 +38,17 @@ fails by about `0.08` for `τ = 0.3 + 0.9i`, `z = 0.3 + 0.2i`; the corrected for
 `-1 < ℜ(z + τ) < 1` is also insufficient: the `f₁` part of the integrands grows like
 `e^{(|ℜ(z ± τ)| - 1)s}`, so we assume `|ℜz| + |ℜτ| < 1` (which gives `|ℜ(z ± τ)| < 1`)
 together with `|ℑz| < ℑτ`.
+
+
+## Upstream results
+
+The proof of `DLMF.Weierstrass.hasDerivAt_derivWeierstrassP_off_lattice` uses
+`PeriodPair.hasDerivAt_derivWeierstrassP` from
+`TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem`.
+
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair MeasureTheory
 open scoped Real
@@ -48,12 +58,14 @@ noncomputable section
 namespace DLMF.Weierstrass
 
 /-- `f₁(s, τ) = cosh²(τs/2)/(1 - 2e^{-s}cosh(τs) + e^{-2s})` (DLMF 23.11.1). -/
-@[dlmf 23.11.E1]
+@[expose,
+  dlmf 23.11.E1]
 def integralKernelOne (s τ : ℂ) : ℂ :=
   Complex.cosh (τ * s / 2) ^ 2 / (1 - 2 * cexp (-s) * Complex.cosh (τ * s) + cexp (-2 * s))
 
 /-- `f₂(s, τ) = cos²(s/2)/(1 - 2e^{iτs}cos s + e^{2iτs})` (DLMF 23.11.1). -/
-@[dlmf 23.11.E1]
+@[expose,
+  dlmf 23.11.E1]
 def integralKernelTwo (s τ : ℂ) : ℂ :=
   Complex.cos (s / 2) ^ 2 / (1 - 2 * cexp (I * τ * s) * Complex.cos s + cexp (2 * I * τ * s))
 
@@ -114,10 +126,8 @@ theorem hasDerivAt_neg_weierstrassZeta (L : PeriodPair) {z : ℂ} (hz : z ∉ L.
 private lemma hasDerivAt_derivWeierstrassP_off_lattice (L : PeriodPair) {z : ℂ}
     (hz : z ∉ L.lattice) :
     HasDerivAt ℘'[L] (6 * ℘[L] z ^ 2 - L.g₂ / 2) z := by
-  have hU : IsOpen (L.latticeᶜ : Set ℂ) := L.isClosed_lattice.isOpen_compl
-  have hd := (L.analyticOnNhd_derivWeierstrassP z hz).differentiableAt
-  rw [← deriv_derivWeierstrassP L hz]
-  exact hd.hasDerivAt
+  apply_rules [PeriodPair.hasDerivAt_derivWeierstrassP]
+
 
 /-- DLMF 23.14.2: `∫℘²(z) dz = ℘'(z)/6 + g₂z/12`, i.e. the derivative of the right side is
 `℘²` off the lattice. -/

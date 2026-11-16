@@ -46,7 +46,7 @@ Jacobi's imaginary transformation is proved from `τ(k') = -1/τ(k)` and the the
 transformations under `τ ↦ -1/τ`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 open scoped Real
@@ -724,6 +724,7 @@ private lemma jacobiTau_jacobiComodulus {k : ℂ} (hk : k ∈ jacobiModulusDomai
   simp [I_sq]
 
 /-- Letter map of the modular transformation `τ ↦ -1/τ`: `s ↦ s`, `c ↦ n`, `d ↦ d`, `n ↦ c`. -/
+@[expose]
 def jacobiLetterModularSwap : JacobiLetter → JacobiLetter
   | .s => .s
   | .c => .n

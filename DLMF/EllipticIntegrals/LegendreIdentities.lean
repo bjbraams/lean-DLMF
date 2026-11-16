@@ -66,7 +66,7 @@ integrability on both sides, including the square-root singularity at the endpoi
 * NIST DLMF §19.2.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory intervalIntegral
 open scoped Real Topology

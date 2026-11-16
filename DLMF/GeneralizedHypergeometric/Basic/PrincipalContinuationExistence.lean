@@ -54,7 +54,7 @@ moved into the upper half-plane by Cauchy's theorem for a rectangle; the moved i
 holomorphic for `z` in a whole disk about the point `x > 1`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory Metric
 open scoped Topology Real Nat Interval
@@ -102,9 +102,11 @@ theorem differentiableOn_intervalIntegral_mul_comp_mul {κ γ : ℝ → ℂ} {G 
         (norm_nonneg _)
 
 /-- The Euler weight `t^(α-1) (1-t)^(β-α-1)`, as a function of a complex variable. -/
+@[expose]
 def eulerWeight (α β t : ℂ) : ℂ := t ^ (α - 1) * (1 - t) ^ (β - α - 1)
 
 /-- The Euler transform `(Γ(α)Γ(β-α))⁻¹ ∫₀¹ t^(α-1) (1-t)^(β-α-1) G(zt) dt`. -/
+@[expose]
 def eulerTransform (α β : ℂ) (G : ℂ → ℂ) (z : ℂ) : ℂ :=
   (Gamma α * Gamma (β - α))⁻¹ * ∫ t : ℝ in (0 : ℝ)..1, eulerWeight α β t * G (z * t)
 
@@ -148,6 +150,7 @@ theorem eulerTransform_eq_regularizedHGFun {α β : ℂ} (ha : 0 < α.re) (hab :
 
 /-- Local analytic continuation of the restriction to the upper half-plane across every point of
 the cut `(1, ∞)`. -/
+@[expose]
 def HasUpperExtension (V : ℂ → ℂ) : Prop :=
   ∀ x : ℝ, 1 < x → ∃ g : ℂ → ℂ, ∃ R > 0, DifferentiableOn ℂ g (ball (x : ℂ) R) ∧
     ∀ w ∈ ball (x : ℂ) R, 0 < w.im → V w = g w
@@ -748,8 +751,8 @@ theorem principalContinuation_exists (a b : Multiset ℂ) (h : a.card = b.card +
     Nonempty (PrincipalContinuation a b) :=
   nonempty_principalContinuation a b h
 
-/-- The guarded definition preserves the previous choice of continuation, assuming
-exactly the recorded existence theorem. This does not prove existence. -/
+/-- When the numerator count exceeds the denominator count by one, the regularized
+function is the chosen principal continuation; otherwise it is the regularized series. -/
 theorem regularizedGeneralizedHypergeometric_eq_original (a b : Multiset ℂ) (z : ℂ) :
     regularizedGeneralizedHypergeometric a b z =
       if h : a.card = b.card + 1 then

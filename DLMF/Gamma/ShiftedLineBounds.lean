@@ -31,7 +31,7 @@ Writing `s = x + iy`:
 * `shiftB_Gamma_ge`: `Γ(t) ≥ A^{t-1} e^{-(A+1)}` for `t ≥ 1` and `A > 0`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology Real

@@ -37,7 +37,7 @@ value `Γ = 0` at the poles would make the statements false. The formula 25.4.5 
 for `k = 0`, where it is 25.4.1.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology Finset
 open scoped Real

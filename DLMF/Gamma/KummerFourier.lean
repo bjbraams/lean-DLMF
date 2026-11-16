@@ -16,7 +16,7 @@ Andrews, Askey and Roy, *Special Functions*, Theorem 1.7.1, pp. 29–31
 logarithmic sine series is conditionally convergent in the open unit interval.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.Gamma.Real
 

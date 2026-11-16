@@ -43,7 +43,7 @@ as DLMF counts positions from `1`. The cycle and transposition results of §26.1
 `DLMF.Combinatorics.MultisetPermutations`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,45 +53,55 @@ namespace DLMF.Combinatorics
 
 /-- The number of cycles of `σ`, fixed points included: the length of its cycle type
 `(a_1, …, a_n)` counted with multiplicity, `a_1 + ⋯ + a_n`. -/
-@[dlmf 26.13]
+@[expose,
+  dlmf 26.13]
 def numCycles {n : ℕ} (σ : Perm (Fin n)) : ℕ := σ.partition.parts.card
 
 /-- The inversion number of a word `w`: pairs of positions `j < k` with `w j > w k`
 ((26.14.1); extended to multiset permutations in §26.16). -/
-@[dlmf 26.14.E1]
+@[expose,
+  dlmf 26.14.E1]
 def wordInversions {n : ℕ} (w : Fin n → ℕ) : ℕ := #{p : Fin n × Fin n | p.1 < p.2 ∧ w p.2 < w p.1}
 
 /-- The descent positions of a word `w` (`0`-based): `j` with `w j > w (j+1)`. -/
-@[dlmf 26.14.i]
+@[expose,
+  dlmf 26.14.i]
 def wordDescentSet {n : ℕ} (w : Fin n → ℕ) : Finset ℕ :=
   (range n).filter fun j => ∃ h : j + 1 < n, w ⟨j + 1, h⟩ < w ⟨j, by omega⟩
 
 /-- The major index (26.14.2): the sum of the (`1`-based) positions of the first elements of
 the descents. -/
-@[dlmf 26.14.E2]
+@[expose,
+  dlmf 26.14.E2]
 def wordMajorIndex {n : ℕ} (w : Fin n → ℕ) : ℕ := ∑ j ∈ wordDescentSet w, (j + 1)
 
 /-- `inv(σ)` (26.14.1). -/
-@[dlmf 26.14.E1]
+@[expose,
+  dlmf 26.14.E1]
 def inversionNumber {n : ℕ} (σ : Perm (Fin n)) : ℕ := wordInversions fun i => (σ i : ℕ)
 
 /-- The number of descents of `σ`. -/
-@[dlmf 26.14.i]
+@[expose,
+  dlmf 26.14.i]
 def descentNumber {n : ℕ} (σ : Perm (Fin n)) : ℕ := #(wordDescentSet fun i => (σ i : ℕ))
 
 /-- `maj(σ)` (26.14.2). -/
-@[dlmf 26.14.E2]
+@[expose,
+  dlmf 26.14.E2]
 def majorIndex {n : ℕ} (σ : Perm (Fin n)) : ℕ := wordMajorIndex fun i => (σ i : ℕ)
 
 /-- The Eulerian number `⟨n k⟩`: permutations of `{1, …, n}` with exactly `k` descents
 (DLMF §26.14(i)). -/
-@[dlmf 26.14.i]
+@[expose,
+  dlmf 26.14.i]
 def eulerianNumber (n k : ℕ) : ℕ := #{σ : Perm (Fin n) | descentNumber σ = k}
 
 /-- The number of excedances `σ(j) > j` of `σ`. -/
+@[expose]
 def excedanceNumber {n : ℕ} (σ : Perm (Fin n)) : ℕ := #{j : Fin n | j < σ j}
 
 /-- The number of weak excedances `σ(j) ≥ j` of `σ`. -/
+@[expose]
 def weakExcedanceNumber {n : ℕ} (σ : Perm (Fin n)) : ℕ := #{j : Fin n | j ≤ σ j}
 
 /-- Membership in the descent set of a permutation. -/
@@ -134,6 +144,7 @@ lemma descentNumber_eq_zero_iff {n : ℕ} (σ : Perm (Fin n)) : descentNumber σ
     omega
 
 /-- A set of squares of the `n × n` board is nonattacking if no two share a row or a column. -/
+@[expose]
 def IsNonattacking {n : ℕ} (C : Finset (Fin n × Fin n)) : Prop :=
   ∀ x ∈ C, ∀ y ∈ C, x ≠ y → x.1 ≠ y.1 ∧ x.2 ≠ y.2
 
@@ -143,35 +154,41 @@ instance {n : ℕ} (C : Finset (Fin n × Fin n)) : Decidable (IsNonattacking C) 
 
 /-- `r_j(B)`: the number of ways of placing `j` nonattacking rooks on the squares of `B`
 (`r_0(B) = 1`) (DLMF §26.15). -/
-@[dlmf 26.15]
+@[expose,
+  dlmf 26.15]
 def rookNumber {n : ℕ} (B : Finset (Fin n × Fin n)) (j : ℕ) : ℕ :=
   #{C ∈ B.powerset | C.card = j ∧ IsNonattacking C}
 
 /-- (26.15.3): the rook polynomial `R(x, B) = ∑_{j=0}^n r_j(B) x^j`. -/
-@[dlmf 26.15.E3]
+@[expose,
+  dlmf 26.15.E3]
 def rookPolynomial {n : ℕ} (B : Finset (Fin n × Fin n)) : ℤ[X] :=
   ∑ j ∈ range (n + 1), C (rookNumber B j : ℤ) * X ^ j
 
 /-- `N_k(B)`: the number of `σ ∈ 𝔖_n` for which exactly `k` of the pairs `(j, σ(j))` lie in
 `B` (DLMF §26.15). -/
-@[dlmf 26.15]
+@[expose,
+  dlmf 26.15]
 def hitNumber {n : ℕ} (B : Finset (Fin n × Fin n)) (k : ℕ) : ℕ :=
   #{σ : Perm (Fin n) | #{j : Fin n | (j, σ j) ∈ B} = k}
 
 /-- (26.15.6): `N(x, B) = ∑_{k=0}^n N_k(B) x^k`. -/
-@[dlmf 26.15.E6]
+@[expose,
+  dlmf 26.15.E6]
 def hitPolynomial {n : ℕ} (B : Finset (Fin n × Fin n)) : ℤ[X] :=
   ∑ k ∈ range (n + 1), C (hitNumber B k : ℤ) * X ^ k
 
 /-- (26.16.1): the `q`-multinomial coefficient
 `[a_1+⋯+a_m; a_1, …, a_m]_q = ∏_{k=1}^{m-1} [a_k + a_{k+1} + ⋯ + a_m, a_k]_q`. -/
-@[dlmf 26.16.E1]
+@[expose,
+  dlmf 26.16.E1]
 def qMultinomial (q : ℂ) {m : ℕ} (a : Fin m → ℕ) : ℂ :=
   ∏ k : Fin m, DLMF.QSeries.qBinom q (∑ i ∈ univ.filter (k ≤ ·), a i) (a k)
 
 /-- `𝔖_S` for `S = {1^{a_1}, …, m^{a_m}}`: the words of length `a_1 + ⋯ + a_m` with exactly
 `a_j` letters `j` (DLMF §26.16). -/
-@[dlmf 26.16]
+@[expose,
+  dlmf 26.16]
 def multisetPermutations {m : ℕ} (a : Fin m → ℕ) : Finset (Fin (∑ i, a i) → Fin m) :=
   univ.filter fun w => ∀ j, #{i | w i = j} = a j
 

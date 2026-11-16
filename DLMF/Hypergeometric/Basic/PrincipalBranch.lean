@@ -31,7 +31,7 @@ public import Mathlib.Analysis.Complex.Order
   cut plane.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -41,6 +41,7 @@ open scoped ComplexOrder
 namespace DLMF.Hypergeometric
 
 /-- The cut plane `ℂ ∖ [1, ∞)`, the natural domain of `₂F₁` in its argument. -/
+@[expose]
 def cutPlane : Set ℂ := {z | 1 - z ∈ slitPlane}
 
 /-- `z` lies in the cut plane `ℂ \ [1, ∞)` iff `1 - z` lies in the slit plane. -/
@@ -124,30 +125,37 @@ theorem one_sub_mul_mem_slitPlane {z : ℂ} (hz : z ∈ cutPlane) {t : ℝ} (ht 
     nlinarith [ht.2]
 
 /-- The integrand of Euler's integral 15.6.1. -/
+@[expose]
 def eulerKernel (a b c z : ℂ) (t : ℝ) : ℂ :=
   (t : ℂ) ^ (b - 1) * (1 - (t : ℂ)) ^ (c - b - 1) * (1 - z * t) ^ (-a)
 
 /-- The `z`-derivative of the integrand. -/
+@[expose]
 def eulerKernelDeriv (a b c z : ℂ) (t : ℝ) : ℂ :=
   (t : ℂ) ^ (b - 1) * (1 - (t : ℂ)) ^ (c - b - 1) *
     (-a * (1 - z * t) ^ (-a - 1) * -(1 * (t : ℂ)))
 
 /-- Euler's integral in the regularized normalization:
 `𝐅(a,b;c;z) = (Γ(b) Γ(c-b))⁻¹ ∫₀¹ t^(b-1) (1-t)^(c-b-1) (1 - z t)^(-a) dt`. -/
+@[expose]
 def regularizedGaussHypergeometricIntegral (a b c z : ℂ) : ℂ :=
   (Gamma b * Gamma (c - b))⁻¹ * ∫ t : ℝ in (0 : ℝ)..1, eulerKernel a b c z t
 
 /-- Number of `b`-shifts needed to reach `Re b ≥ 1`. -/
+@[expose]
 def shiftB (b : ℂ) : ℕ := ⌈1 - b.re⌉₊
 
 /-- Number of `c`-shifts needed so that `Re (c - b) ≥ 1` still holds after the `b`-shifts. -/
+@[expose]
 def shiftC (b c : ℂ) : ℕ := ⌈1 + shiftB b - (c - b).re⌉₊
 
 /-- The recursion fuel. -/
+@[expose]
 def shiftMeasure (b c : ℂ) : ℕ := shiftB b + shiftC b c
 
 /-- The recursion with fuel: shift `c` while `shiftC > 0`, then shift `b` while `shiftB > 0`,
 then use Euler's integral. -/
+@[expose]
 def regularizedGaussHypergeometricByShifts : ℕ → ℂ → ℂ → ℂ → ℂ → ℂ
   | 0, a, b, c, z => regularizedGaussHypergeometricIntegral a b c z
   | n + 1, a, b, c, z =>
@@ -163,6 +171,7 @@ def regularizedGaussHypergeometricByShifts : ℕ → ℂ → ℂ → ℂ → ℂ
 plane `ℂ ∖ [1, ∞)`, for all parameters (DLMF §15.2(i)). Its domain is `cutPlane`; the series is
 Mathlib's `regularizedGaussHGFun` and the Euler integral is
 `regularizedGaussHypergeometricIntegral`. -/
+@[expose]
 def regularizedGaussHypergeometric (a b c z : ℂ) : ℂ :=
     regularizedGaussHypergeometricByShifts (shiftMeasure b c) a b c z
 

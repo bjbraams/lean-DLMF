@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic
+public import DLMF.Heun.Basic.Definitions
 public import DLMF.Heun.Basic.Equation
 public import Mathlib.Algebra.Polynomial.FieldDivision
 
@@ -40,7 +40,7 @@ algorithm; neither is formalized. The electrostatic interpretation (§31.15(ii))
 31.15.2 and is covered by it.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Polynomial
 open scoped Topology
@@ -297,12 +297,13 @@ private lemma fuchsianCoeffR_eq_normalForm {N : ℕ} {a γ q : Fin N → ℂ} (h
   rw [e6, e5]
   ring
 
-/-- DLMF 31.14.3–31.14.5, the normal form: if `w` solves 31.14.1 on an open set `U` on which
-every `z - a_j` lies in `slitPlane`, then `W(z) = ∏_j (z - a_j)^{γ_j/2} w(z)` (principal powers,
-so that `w = ∏_j (z - a_j)^{-γ_j/2} W` as in 31.14.3) solves
-`W'' = ∑_j (γ̃_j/(z - a_j)² + q̃_j/(z - a_j)) W` (31.14.4). The singular points must be
-distinct (`Function.Injective a`, implicit in DLMF; added 2026-10-26 after the counterexample
-`not_fuchsian_normalForm_of_not_injective` for coinciding points). -/
+/-- DLMF 31.14.3–31.14.5: if `w` solves the Fuchsian equation on an open set `U`,
+its singular points `a_j` are distinct and every `z - a_j` lies in the principal slit plane,
+then `W(z) = ∏_j (z - a_j)^(γ_j/2) w(z)` solves the normal-form equation
+`W'' = ∑_j (γ̃_j/(z - a_j)² + q̃_j/(z - a_j)) W`.
+The inverse transformation uses the opposite principal powers, as in 31.14.3.
+Coinciding singular points can invalidate the normal form
+(`not_fuchsian_normalForm_of_not_injective`). -/
 @[dlmf 31.14.E3, dlmf 31.14.E4, dlmf 31.14.E5]
 theorem fuchsian_normalForm {N : ℕ} {a γ q : Fin N → ℂ} {w : ℂ → ℂ} {U : Set ℂ}
     (ha : Function.Injective a)

@@ -16,7 +16,7 @@ Andrews, Askey and Roy, *Special Functions*, §§10.1 and 10.4, pp. 481–499.
 All product zero sets are stated through their actual factors, including `q = 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open scoped Classical
 

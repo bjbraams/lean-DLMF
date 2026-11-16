@@ -42,7 +42,7 @@ Finite inversion multiplies the scalar Pochhammer reflection identity `pochhamme
 over the parameter multiset.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset FormalMultilinearSeries
 open scoped Topology Real ENNReal
 noncomputable section

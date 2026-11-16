@@ -49,7 +49,7 @@ interlacing of zeros, the parity for symmetric measures and the `L²` expansion 
 `DLMF.OrthogonalPolynomials.GeneralIdentities`.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial MeasureTheory Filter
 open scoped Topology
@@ -59,26 +59,31 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials
 
 /-- The squared norm `h_n = ∫ p_n² dμ` (DLMF 18.2.5). -/
-@[dlmf 18.2.E5]
+@[expose,
+  dlmf 18.2.E5]
 def squaredNorm (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) : ℝ :=
   ∫ x, (p n).eval x ^ 2 ∂μ
 
 /-- The Christoffel–Darboux kernel `K_n(x, y) = ∑_{k ≤ n} p_k(x) p_k(y)/h_k` (DLMF 18.2.12). -/
-@[dlmf 18.2.E12]
+@[expose,
+  dlmf 18.2.E12]
 def christoffelDarbouxKernel (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) (x y : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1), (p k).eval x * (p k).eval y / squaredNorm μ p k
 
 /-- The `n`-th moment `∫ xⁿ dμ` (DLMF 18.2.26). -/
-@[dlmf 18.2.E26]
+@[expose,
+  dlmf 18.2.E26]
 def moment (μ : Measure ℝ) (n : ℕ) : ℝ := ∫ x, x ^ n ∂μ
 
 /-- The Hankel determinant `det (μ_{i+j})_{i,j<n}` (DLMF 18.2.27). -/
-@[dlmf 18.2.E27]
+@[expose,
+  dlmf 18.2.E27]
 def hankelDeterminant (μ : Measure ℝ) (n : ℕ) : ℝ :=
   Matrix.det (fun i j : Fin n => moment μ (i.val + j.val))
 
 /-- The coefficient of degree `n` in `X p_n`, expanded in the OP basis. -/
-@[dlmf 18.2.E11]
+@[expose,
+  dlmf 18.2.E11]
 def recurrenceDiagonal {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) (n : ℕ) : ℝ :=
   h.basis.repr (X * p n) n
@@ -108,7 +113,7 @@ theorem recurrenceDiagonal_eq_integral
       simp only [Polynomial.eval_mul, Polynomial.eval_X]
       ring)
 
-/-- DLMF 18.2.11₁ has a sign error (checked 2026-09-16). The telescoping
+/-- DLMF 18.2.11₁ has a sign error. The telescoping
 sum of 18.2.11 is the *negative* coefficient ratio, as stated here. -/
 @[dlmf 18.2.E11_1]
 theorem sum_recurrenceDiagonal {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
@@ -295,32 +300,37 @@ theorem monic_squaredNorm_ratio {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsO
 
 
 /-- The weighted squared norm `∫ x p_n² dμ` (DLMF 18.2.6). -/
-@[dlmf 18.2.E6]
+@[expose,
+  dlmf 18.2.E6]
 def firstWeightedSquaredNorm (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) : ℝ :=
   ∫ x, x * (p n).eval x ^ 2 ∂μ
 
 /-- The Hankel determinant with its last column shifted by one, `0` at `n = 0`
 (DLMF 18.2.28). -/
-@[dlmf 18.2.E28]
+@[expose,
+  dlmf 18.2.E28]
 def shiftedHankelDeterminant (μ : Measure ℝ) (n : ℕ) : ℝ :=
   if n = 0 then 0 else
     Matrix.det (fun i j : Fin n => moment μ (i.val + if j.val + 1 = n then n else j.val))
 
 /-- The Poisson kernel `∑ p_n(x) p_n(y)/h_n zⁿ` (DLMF 18.2.41). -/
-@[dlmf 18.2.E41]
+@[expose,
+  dlmf 18.2.E41]
 def poissonKernel (μ : Measure ℝ) (p : ℕ → ℝ[X]) (z x y : ℝ) : ℝ :=
   ∑' n : ℕ, (p n).eval x * (p n).eval y / squaredNorm μ p n * z ^ n
 
 /-- The Szegő integrability condition on `(-1,1)`, with positivity stated
 explicitly so that totalized `Real.log 0` cannot mask a zero weight. -/
-@[dlmf 18.2.E39]
+@[expose,
+  dlmf 18.2.E39]
 def IsSzegoWeight (w : ℝ → ℝ) : Prop :=
   (∀ᵐ x ∂(volume.restrict (Set.Ioo (-1 : ℝ) 1)), 0 < w x) ∧
   Integrable (fun x => |Real.log (w x)| / Real.sqrt (1 - x ^ 2))
     (volume.restrict (Set.Ioo (-1 : ℝ) 1))
 
 /-- The Nevai class `M(a, b)`: `√β_n → a/2` and `α_n → b` (DLMF 18.2.40). -/
-@[dlmf 18.2.E40]
+@[expose,
+  dlmf 18.2.E40]
 def IsNevaiClass (a b : ℝ) (α β : ℕ → ℝ) : Prop :=
   Tendsto (fun n => Real.sqrt (β n)) atTop (𝓝 (a / 2)) ∧ Tendsto α atTop (𝓝 b)
 

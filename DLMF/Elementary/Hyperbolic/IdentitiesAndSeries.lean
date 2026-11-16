@@ -54,7 +54,7 @@ uniqueness and the removable values at the origin.
 This module uses results of the Tau Ceti contributors; see also `CREDITS.md`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 
@@ -63,30 +63,41 @@ open scoped Real Topology
 namespace DLMF.Elementary
 
 /-- All finite inverse-sinh values. -/
+@[expose]
 def arcsinhValues (z : ℂ) : Set ℂ := {w | Complex.sinh w=z}
 /-- All finite inverse-cosh values. -/
+@[expose]
 def arccoshValues (z : ℂ) : Set ℂ := {w | Complex.cosh w=z}
 /-- All finite inverse-tanh values; totalized pole values are excluded. -/
+@[expose]
 def arctanhValues (z : ℂ) : Set ℂ := {w | Complex.cosh w ≠ 0 ∧ Complex.tanh w=z}
 /-- All finite inverse-csch values. -/
+@[expose]
 def arccschValues (z : ℂ) : Set ℂ := {w | Complex.sinh w ≠ 0 ∧ csch w=z}
 /-- All finite inverse-sech values. -/
+@[expose]
 def arcsechValues (z : ℂ) : Set ℂ := {w | Complex.cosh w ≠ 0 ∧ sech w=z}
 /-- All finite inverse-coth values. -/
+@[expose]
 def arccothValues (z : ℂ) : Set ℂ := {w | Complex.sinh w ≠ 0 ∧ coth w=z}
 /-- Analytic logarithm normalized at the origin, used when the principal logarithm can wrap. -/
+@[expose]
 def HyperbolicNormalizedLog (U : Set ℂ) (f L : ℂ → ℂ) : Prop :=
   AnalyticOnNhd ℂ L U ∧ L 0=0 ∧ ∀ z ∈ U, Complex.exp (L z)=f z
 /-- The removable sinh quotient at the origin. -/
+@[expose]
 def sinhc (z : ℂ) : ℂ := if z=0 then 1 else Complex.sinh z/z
 /-- The removable tanh quotient at the origin. -/
+@[expose]
 def tanhc (z : ℂ) : ℂ := if z=0 then 1 else Complex.tanh z/z
 /-- Real nonnegative finite values, fixing the square-root convention in Table4.30.1. -/
+@[expose]
 def HyperbolicPositive (z : ℂ) : Prop :=
   Complex.sinh z ≠ 0 ∧ Complex.cosh z ≠ 0 ∧
   0 ≤ (Complex.sinh z).re ∧ (Complex.sinh z).im=0 ∧
   0 ≤ (Complex.cosh z).re ∧ (Complex.cosh z).im=0
 /-- The six hyperbolic functions in the row order of Table4.30.1. -/
+@[expose]
 def hyperbolicSix (z : ℂ) : Fin 6 → ℂ :=
     ![Complex.sinh z, Complex.cosh z, Complex.tanh z, csch z, sech z, coth z]
 /-- The principal square root of the square of a nonnegative real number. -/

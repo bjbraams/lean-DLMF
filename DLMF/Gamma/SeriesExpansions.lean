@@ -40,7 +40,7 @@ and pole restrictions. The Weierstrass digamma series 5.7.6 is `digamma_eq_tsum`
 The alternating half-argument digamma series 5.7.7 is grouped into absolutely summable pairs.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology
@@ -50,7 +50,8 @@ noncomputable section
 namespace DLMF.Gamma
 
 /-- Taylor coefficients of `1/Γ` at zero, DLMF 5.7.1. -/
-@[dlmf 5.7.E1]
+@[expose,
+  dlmf 5.7.E1]
 def recipGammaCoeff (k : ℕ) : ℂ :=
   iteratedDeriv k (fun z : ℂ => (Complex.Gamma z)⁻¹) 0 / k.factorial
 
@@ -380,6 +381,7 @@ theorem norm_riemannZeta_add_two_sub_one_le (k : ℕ) :
       _ = _ := mul_one _
 
 /-- The ζ-series in DLMF 5.7.3. -/
+@[expose]
 def logGammaZetaSeries (z : ℂ) : ℂ :=
   ∑' k : ℕ, (-1 : ℂ) ^ (k + 2) * (riemannZeta (k + 2) - 1) * z ^ (k + 2) / (k + 2)
 

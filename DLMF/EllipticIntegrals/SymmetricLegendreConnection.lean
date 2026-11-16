@@ -37,7 +37,7 @@ possible one variable may be `0` (DLMF's boundary case), which gives the complet
   of `R_F` and `R_J` are not integrable at `0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology

@@ -41,7 +41,7 @@ phase of `(λ₂ - λ₁) z` in 2.7.15–2.7.16 is `ℑ(ζ + Log(λ₂ - λ₁))
 are expressed by the filter `logSectorFilter θ₁ θ₂ c`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Complex Filter Asymptotics
 open scoped Topology Real

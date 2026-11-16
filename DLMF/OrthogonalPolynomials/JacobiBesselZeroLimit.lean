@@ -18,7 +18,7 @@ Andrews, Askey and Roy, *Special Functions*, Theorem 4.14.1, pp. 225–226
 so no competing global choice of a zero sequence is introduced.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Set Filter
 open scoped Topology Real
 namespace DLMF.OrthogonalPolynomials

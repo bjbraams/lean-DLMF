@@ -32,7 +32,7 @@ numerically (remainders of `τ₀`–`τ₃` against eigenvalues from the recurr
 descriptive and not stated.
 -/
 
-@[expose] public section
+public section
 
 open Filter Asymptotics
 open scoped Real Topology

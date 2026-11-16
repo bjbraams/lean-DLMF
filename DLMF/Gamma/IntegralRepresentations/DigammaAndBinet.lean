@@ -46,7 +46,7 @@ The constant in Binet's formula is fixed by letting `x → ∞`, using
 * N. M. Temme, *Special Functions*, Wiley, 1996, §3.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory intervalIntegral
 
@@ -284,6 +284,7 @@ theorem integral_exp_neg_sub_exp_neg_div {x : ℝ} (hx : 0 < x) :
   simpa [neg_mul, smul_eq_mul] using h
 
 /-- The Binet kernel `1/(1 - e^{-t}) - 1/t`. -/
+@[expose]
 def binetKernel (t : ℝ) : ℝ := 1 / (1 - Real.exp (-t)) - 1 / t
 
 /-- `0 ≤ 1/(1 - e^{-t}) - 1/t ≤ 1` for `t > 0`. -/
@@ -431,6 +432,7 @@ by Stirling's formula along the integers (Temme uses the duplication formula ins
 open Set
 
 /-- Binet's function `β(t) = 1/(eᵗ - 1) - 1/t + 1/2` (Temme (3.12)). -/
+@[expose]
 def binetBeta (t : ℝ) : ℝ := 1 / (Real.exp t - 1) - 1 / t + 1 / 2
 
 /-- `e^t - 1 > 0` for `t > 0`. -/
@@ -534,6 +536,7 @@ theorem integrableOn_exp_mul_binetBeta_div {x : ℝ} (hx : 0 < x) :
     nlinarith [Real.exp_pos (-x * t), binetBeta_le ht']
 
 /-- Binet's integral `Φ(x) = ∫₀^∞ e^{-xt} β(t)/t dt` (Temme (3.27)). -/
+@[expose]
 def binetIntegral (x : ℝ) : ℝ := ∫ t in Ioi (0 : ℝ), Real.exp (-x * t) * binetBeta t / t
 
 /-- `0 ≤ Φ(x) ≤ 1/(12x)`. -/

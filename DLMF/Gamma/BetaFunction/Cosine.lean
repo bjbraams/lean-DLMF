@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
+
 public import DLMF.Gamma.BetaFunction.ParameterIntegrals
 
 /-!
@@ -24,7 +26,7 @@ integration by parts, and the hyperbolic Beta integral, by the substitution `u =
 * `real_beta_on_Ioi`: the real form of `beta_on_Ioi` with integrability of the integrand.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory intervalIntegral
 
@@ -116,11 +118,6 @@ theorem intervalIntegrable_cos_rpow_mul {β : ℝ} (hβ : -1 < β) {g : ℝ → 
   ((intervalIntegrable_cos_rpow' hβ).mul_continuousOn hg.continuousOn).mono_set (by
     rwa [Set.uIcc_of_le (by linarith [Real.pi_pos] : -(π / 2) ≤ π / 2)])
 
-/-- The complex cast of an interval-integrable real function is interval integrable. -/
-theorem intervalIntegrable_ofReal {f : ℝ → ℝ} {s t : ℝ} (hf : IntervalIntegrable f volume s t) :
-    IntervalIntegrable (fun x => (f x : ℂ)) volume s t :=
-  ⟨hf.1.ofReal, hf.2.ofReal⟩
-
 /-- The complex exponential integral of `cos ^ α` over `[-π/2, π/2]` is twice the cosine
 integral over `[0, π/2]`. -/
 theorem integral_cos_rpow_mul_exp {α : ℝ} (hα : -1 < α) (b : ℝ) :
@@ -143,8 +140,13 @@ theorem integral_cos_rpow_mul_exp {α : ℝ} (hα : -1 < α) (b : ℝ) :
     (by fun_prop) hsub
   have hs := intervalIntegrable_cos_rpow_mul hα (g := fun x => Real.sin (b * x))
     (by fun_prop) hsub
-  rw [intervalIntegral.integral_add (intervalIntegrable_ofReal hc)
-      ((intervalIntegrable_ofReal hs).mul_const I),
+  have hcC : IntervalIntegrable
+      (fun x => ((Real.cos x ^ α * Real.cos (b * x) : ℝ) : ℂ)) volume
+      (-(π / 2)) (π / 2) := IntervalIntegrable.ofReal hc
+  have hsC : IntervalIntegrable
+      (fun x => ((Real.cos x ^ α * Real.sin (b * x) : ℝ) : ℂ)) volume
+      (-(π / 2)) (π / 2) := IntervalIntegrable.ofReal hs
+  rw [intervalIntegral.integral_add hcC (hsC.mul_const I),
     intervalIntegral.integral_mul_const, intervalIntegral.integral_ofReal,
     intervalIntegral.integral_ofReal]
   rw [integral_symm_of_odd (intervalIntegrable_cos_rpow_mul hα (g := fun x => Real.sin (b * x))

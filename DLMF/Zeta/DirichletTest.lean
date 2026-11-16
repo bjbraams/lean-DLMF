@@ -29,7 +29,7 @@ The proof is summation by parts together with the mean-value bound
 uniformly absolutely convergent.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Finset HurwitzZeta
 open scoped Real Topology

@@ -14,9 +14,22 @@ public import DLMF.QHypergeometric.Transformations
 An upper parameter `q⁻ᴺ` and a lower parameter `qᴹ⁺¹` restrict a bilateral basic
 hypergeometric series to the integer interval `[-M,N]`. The finite form retains the
 zero values of totalized negative shifted factorials at exceptional lower parameters.
+
+## Main results
+
+* `QHypergeometric.FiniteBilateral.qPochhammerInt_pow_eq_zero`: A positive-power lower parameter
+  annihilates the terms below the finite left endpoint.
+* `QHypergeometric.FiniteBilateral.qPsiTerm_eq_zero_of_lt`: An upper terminating parameter
+  annihilates all terms above the finite right endpoint.
+* `QHypergeometric.FiniteBilateral.qPsiTerm_eq_zero_of_lt_neg`: A lower positive-power parameter
+  annihilates terms below the finite left endpoint.
+* `QHypergeometric.FiniteBilateral.qPsi_eq_sum_Icc`: A doubly terminating bilateral series is a
+  finite integer-interval sum.
+* `QHypergeometric.FiniteBilateral.qPochhammerListInt_sub`: Shifting a list of integer-index
+  products to a natural index factors out its base value.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Filter
 open scoped Topology
@@ -358,6 +371,7 @@ lemma eventually_qPochhammer_div_pow_ne_zero {u q : ℂ} (hu0 : u ≠ 0) (hq0 : 
 
 /-- The lower natural-index products and upper negative-index prefixes are regular on the
 finite bilateral interval `[-N,N]`. -/
+@[expose]
 def RegularThrough (a b : List ℂ) (q : ℂ) (N : ℕ) : Prop :=
   (∀ x ∈ b, qPochhammer x q N ≠ 0) ∧
     (∀ x ∈ a, qPochhammer (x / q ^ N) q N ≠ 0)

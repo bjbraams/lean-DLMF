@@ -30,28 +30,32 @@ lower end, every summand `t_k` is `C (T(k) - T(k-1))`, where `T(k) = F(k)` for `
   convention `x / 0 = 0` and the identity still holds).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset DLMF.QSeries
 
 namespace DLMF.QHypergeometric.BibasicBilateral
 
 /-- The summand of the bilateral bibasic sum (DLMF 17.7.22). -/
+@[expose]
 def summand (a b c d p q : ℂ) (k : ℤ) : ℂ :=
   (1-a*d*p^k*q^k)*(1-b*p^k/(d*q^k))/((1-a*d)*(1-b/d))*
       qPochhammerListInt [a,b] p k*qPochhammerListInt [c,a*d^2/(b*c)] q k/
         (qPochhammerListInt [d*q,a*d*q/b] q k*qPochhammerListInt [a*d*p/c,b*c*p/d] p k)*q^k
 
 /-- The constant factor on the right side of DLMF 17.7.22. -/
+@[expose]
 def scale (a b c d : ℂ) : ℂ :=
   (1-a)*(1-b)*(1-c)*(1-a*d^2/(b*c))/(d*(1-a*d)*(1-b/d)*(1-c/d)*(1-a*d/(b*c)))
 
 /-- The upper partial product `F(n)` of the telescoping form of DLMF 17.7.22. -/
+@[expose]
 def upperValue (a b c d p q : ℂ) (n : ℕ) : ℂ :=
   qPochhammerList [a*p,b*p] p n*qPochhammerList [c*q,a*d^2*q/(b*c)] q n/
         (qPochhammerList [d*q,a*d*q/b] q n*qPochhammerList [a*d*p/c,b*c*p/d] p n)
 
 /-- The lower partial product `G(m)` of the telescoping form of DLMF 17.7.22. -/
+@[expose]
 def lowerValue (a b c d p q : ℂ) (m : ℕ) : ℂ :=
   qPochhammerList [c/(a*d),d/(b*c)] p (m+1)*qPochhammerList [1/d,b/(a*d)] q (m+1)/
         (qPochhammerList [1/c,b*c/(a*d^2)] q (m+1)*qPochhammerList [1/a,1/b] p (m+1))

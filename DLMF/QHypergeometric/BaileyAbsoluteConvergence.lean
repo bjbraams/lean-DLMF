@@ -15,7 +15,7 @@ Andrews, Askey and Roy, *Special Functions*, Lemma 12.2.1, pp. 582–583
 assumed; separate summability of the transformed sequences is a conclusion.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open DLMF.QSeries
 namespace DLMF.QHypergeometric
 

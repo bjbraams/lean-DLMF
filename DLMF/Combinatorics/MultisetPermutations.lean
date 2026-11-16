@@ -44,7 +44,7 @@ from the project's Gaussian coefficients `qBinom`; the product is taken over all
 * NIST DLMF §26.16.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -34,7 +34,7 @@ transforms of the Fresnel integrals, obtained by integration by parts.
   functions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -45,6 +45,7 @@ namespace DLMF.Confluent
 /-! ### Tools for DLMF 7.14.4 and its companion -/
 
 /-- The antiderivative (in `x = √t`) for the Laplace transforms of DLMF 7.14.4. -/
+@[expose]
 noncomputable def ErrorFunctionIntegrals.laplaceAntideriv (p α β γ : ℂ) (x : ℝ) : ℂ :=
   1/p*exp (p*(x:ℂ)^2)*erfc (α*x+γ/x) - exp (-2*α*γ)/p*((1+α/β)/2*exp (2*β*γ)*erfc (β*x+γ/x) +
     (α/β-1)/2*exp (-2*β*γ)*erfc (β*x+(-γ)/x))

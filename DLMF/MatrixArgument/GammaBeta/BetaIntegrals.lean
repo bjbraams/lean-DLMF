@@ -30,7 +30,7 @@ to the one on `0 < X < I`; Fubini and the translation `T = X + Y` give
 * `multivariateBeta_eq_integral_posDefCone`: the integral over `Ω` (35.3.8).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset Set
 open scoped ENNReal

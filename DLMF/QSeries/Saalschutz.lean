@@ -26,7 +26,7 @@ The proof is by induction on `n`, generalizing `x`, with the explicit telescopin
 * `sum_saalschutz_div`: the quotient form used for Bailey's lemma.
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset
 

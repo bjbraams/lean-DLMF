@@ -15,7 +15,7 @@ from the right half-plane. Omitting its exceptional Taylor coefficient in each e
 correction produces the reciprocal sum in the finite digamma shift.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology Nat
@@ -39,10 +39,11 @@ theorem hasSum_exponential_correction_omit {m : ℕ} (hm : 1 ≤ m) {a z : ℂ}
   · simp only [horder, cpow_one, zero_sub]
     ring
 
-/-- A right-half-plane integer logarithmic expansion extends to every admissible Lerch
-parameter by finite shifts. The coefficient at the Hurwitz pole is omitted throughout. -/
-theorem hasSum_lerchPhi_log_nat_of_right {m : ℕ} (hm : 2 ≤ m) {z a : ℂ}
-    (hz : z ∈ slitOne) (hz0 : z ≠ 0) (_hlog : ‖log z‖ < 2 * π)
+/-- A right-half-plane integer logarithmic expansion extends to every admissible Lerch parameter
+by finite shifts. The coefficient at the Hurwitz pole is omitted throughout.
+No separate assumptions `‖Complex.log z‖ < 2 * Real.pi` are required. -/
+theorem hasSum_lerchPhi_log_nat_of_right' {m : ℕ} (hm : 2 ≤ m) {z a : ℂ}
+    (hz : z ∈ slitOne) (hz0 : z ≠ 0)
     (ha : ∀ k : ℕ, a ≠ -(k : ℂ))
     (hRight : ∀ A : ℂ, 0 < A.re →
       HasSum (fun n : ℕ => if n = m - 1 then 0 else
@@ -98,5 +99,23 @@ theorem hasSum_lerchPhi_log_nat_of_right {m : ℕ} (hm : 2 ≤ m) {z a : ℂ}
     rw [hFinite, lerchPhi_eq_add_nat_of_mem_slitOne hp hz M, hPsi]
     simp only [cpow_add _ _ hz0, cpow_natCast, C]
     ring
+
+set_option linter.unusedVariables false in
+/-- A right-half-plane integer logarithmic expansion extends to every admissible Lerch
+parameter by finite shifts. The coefficient at the Hurwitz pole is omitted throughout. -/
+theorem hasSum_lerchPhi_log_nat_of_right {m : ℕ} (hm : 2 ≤ m) {z a : ℂ}
+    (hz : z ∈ slitOne) (hz0 : z ≠ 0) (_hlog : ‖log z‖ < 2 * π)
+    (ha : ∀ k : ℕ, a ≠ -(k : ℂ))
+    (hRight : ∀ A : ℂ, 0 < A.re →
+      HasSum (fun n : ℕ => if n = m - 1 then 0 else
+        hurwitzZetaComplex ((m : ℂ) - n) A * log z ^ n / n !)
+        (z ^ A * lerchPhi z m A - log z ^ (m - 1) / (m - 1)! *
+          (digamma m - digamma A - log (-log z)))) :
+    HasSum (fun n : ℕ => if n = m - 1 then 0 else
+      hurwitzZetaComplex ((m : ℂ) - n) a * log z ^ n / n !)
+      (z ^ a * lerchPhi z m a - log z ^ (m - 1) / (m - 1)! *
+        (digamma m - digamma a - log (-log z))) := by
+  exact hasSum_lerchPhi_log_nat_of_right' (m := m) (hm := hm) (z := z) (a := a) (hz := hz) (hz0 :=
+    hz0) (ha := ha) (hRight := hRight)
 
 end DLMF.Zeta.LerchLogarithmic

@@ -41,7 +41,7 @@ The representation of `𝖰^μ_ν` in the even/odd basis supplies integer-order 
 division by `sin(μπ)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -165,10 +165,12 @@ solutions `ferrersEven` and `ferrersOdd`. Coefficients use reciprocal Gamma valu
 regularity hypothesis is needed for `𝖯`. -/
 
 /-- The even quadratic Ferrers solution `(1-x²)^{-μ/2} 𝐅(-(ν+μ)/2, (ν-μ+1)/2; 1/2; x²)`. -/
+@[expose]
 def ferrersEven (ν μ : ℂ) (x : ℝ) : ℂ :=
   (1-(x:ℂ)^2)^(-μ/2)*regularizedGaussHypergeometric (-(ν+μ)/2) ((ν-μ+1)/2) (1/2) ((x:ℂ)^2)
 
 /-- The odd quadratic Ferrers solution `x (1-x²)^{-μ/2} 𝐅((1-ν-μ)/2, (ν-μ+2)/2; 3/2; x²)`. -/
+@[expose]
 def ferrersOdd (ν μ : ℂ) (x : ℝ) : ℂ :=
   (x:ℂ)*((1-(x:ℂ)^2)^(-μ/2)*regularizedGaussHypergeometric ((1-ν-μ)/2) ((ν-μ+2)/2) (3/2) ((x:ℂ)^2))
 

@@ -34,7 +34,7 @@ inner `₃F₂` Saalschützian. Absolute convergence uses the crude bound
 `|(a)_{m+n}(b)_{m+n}/((c)_m(c')_n m!n!)| ≤ Q^{m+n}`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Topology Nat

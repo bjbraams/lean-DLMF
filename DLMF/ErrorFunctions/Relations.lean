@@ -44,7 +44,7 @@ Fresnel representations use Mathlib's regularized hypergeometric coefficients an
 termwise-integrated sine and cosine series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -250,7 +250,8 @@ theorem fresnelTail_aux (z : ℂ) :
       (fresnelAuxiliaryGComplex z+I*fresnelAuxiliaryFComplex z)*he
 
 /-- Signed Fresnel-to-Gaussian change of variable. -/
-@[dlmf 7.5.E7]
+@[expose,
+  dlmf 7.5.E7]
 def fresnelZetaComplex (ε : ℝ) (z : ℂ) : ℂ :=
   Real.sqrt π/2*(1-ε*I)*z
 

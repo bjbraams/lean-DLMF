@@ -14,9 +14,25 @@ public import DLMF.Zeta.HurwitzEulerMaclaurin
 Laplace and Mellin transforms of the incomplete Gamma functions (DLMF §8.14), the
 multiplication and Fourier sums of DLMF §8.15, and DiDonato's approximation from DLMF §8.27(i).
 The inherited logarithms and a right-half-plane domain are explicit in the Fourier sum.
+
+## Main results
+
+* `Confluent.regularizedGamma_laplace`: Identity under the stated parameter and domain
+  assumptions: `(∫ x : ℝ in Ioi 0, exp (-a*x)*regularizedGamma b x)=(1+a)^(-b)/a`.
+* `Confluent.upperIncompleteGamma_laplace`: Identity under the stated parameter and domain
+  assumptions: `(∫ x : ℝ in Ioi 0, exp (-a*x)*upperIncompleteGamma b x)=if a=0 then Gamma (b+1)
+  else if b=0 then log (1+a)/a else Gamma b*(1-(1+a)^(-b))/a`.
+* `Confluent.lowerIncompleteGamma_mellin`: Identity under the stated parameter and domain
+  assumptions: `(∫ x : ℝ in Ioi 0, (x : ℂ)^(a-1)*lowerIncompleteGamma b x) = -Gamma (a+b)/a`.
+* `Confluent.upperIncompleteGamma_mellin`: Identity under the stated parameter and domain
+  assumptions: `(∫ x : ℝ in Ioi 0, (x : ℂ)^(a-1)*upperIncompleteGamma b x)=Gamma (a+b)/a`.
+* `Confluent.lowerIncompleteGamma_mellin_laplace`: Identity under the stated parameter and domain
+  assumptions: `(∫ x : ℝ in Ioi 0, (x : ℂ)^(a-1)*exp (-s*x)*lowerIncompleteGamma b x)=Gamma
+  (a+b)/(b*(1+s)^(a+b))*Gamma (1+b)*DLMF.Hypergeometric.regularizedGaussHypergeometric 1 (a+b)
+  (1+b) (1/(1+s))`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent
@@ -292,10 +308,12 @@ theorem incompleteGamma_hurwitz_fourier_sum {a z : ℂ} (ha : a ≠ -1) (hz : 0 
   sorry
 
 /-- The function F(p,x) approximated in DLMF §8.27(i). -/
+@[expose]
 def Real.gammaDiDonatoF (p x : ℝ) : ℝ :=
   x^(-p)*Real.exp (x^2/2)*(∫ t : ℝ in Ioi x, Real.exp (-t^2/2)*t^p)
 
 /-- The explicit approximation denominator in DLMF §8.27(i). -/
+@[expose]
 def Real.gammaDiDonatoH (p x : ℝ) : ℝ :=
   3*(x^2-p)+Real.sqrt ((x^2-p)^2+8*(x^2+p))
 
@@ -386,6 +404,7 @@ private lemma DiDonatoApproximation.integrableOn (q : ℝ) {x : ℝ} (hx : 0 < x
 private noncomputable def DiDonatoApproximation.gaussTail (q x : ℝ) : ℝ := ∫ t : ℝ in Ioi x,
     Real.exp (-t^2/2) * t^q
 
+/-- The Gaussian tail integral is nonnegative in its positive-argument domain. -/
 private lemma DiDonatoApproximation.gaussTail_nonneg (q : ℝ) {x : ℝ} (hx : 0 < x) : 0 ≤
     DiDonatoApproximation.gaussTail q x :=
   setIntegral_nonneg measurableSet_Ioi fun t ht => by
@@ -460,6 +479,8 @@ private lemma DiDonatoApproximation.gaussTail_le {q : ℝ} (hq : q ≤ 1) {x : �
   have h0 : 0 ≤ Real.exp (-t^2/2) * t := by positivity
   nlinarith [h0, this]
 
+/-- The DiDonato function `F` is the Gaussian tail multiplied by its normalizing powers and
+exponential. -/
 private lemma DiDonatoApproximation.F_eq (p x : ℝ) :
     Real.gammaDiDonatoF p x = x^(-p) * Real.exp (x^2/2) * DiDonatoApproximation.gaussTail p x := rfl
 
@@ -524,6 +545,7 @@ private lemma DiDonatoApproximation.F_isBigO_of_le (n : ℕ) : ∀ q : ℝ, q �
     filter_upwards [eventually_gt_atTop 0] with x hx
     rw [DiDonatoApproximation.F_rec q hx]
 
+/-- For fixed real order, the DiDonato function `F` is `O(1/x)` at positive infinity. -/
 private lemma DiDonatoApproximation.F_isBigO (q : ℝ) :
     (fun x => Real.gammaDiDonatoF q x) =O[atTop] (fun x : ℝ => x⁻¹) := by
   obtain ⟨n, hn⟩ := exists_nat_ge q
@@ -536,26 +558,35 @@ private noncomputable def DiDonatoApproximation.polyQ (p u : ℝ) : ℝ :=
     + u^2*(-24*p^4 + 96*p^3 - 48*p^2 - 96*p + 72)
     + u^3*(-8*p^6 + 72*p^5 - 240*p^4 + 368*p^3 - 264*p^2 + 72*p)
 
+/-- The quadratic truncation `1+(p-1)u+(p-1)(p-3)u²` in the reciprocal-square variable. -/
 private noncomputable def DiDonatoApproximation.polyP (p u : ℝ) : ℝ := 1 + (p-1)*u + (p-1)*(p-3)*u^2
+/-- The discriminant polynomial `(1-pu)²+8u+8pu²` in the DiDonato approximation. -/
 private noncomputable def DiDonatoApproximation.polyD (p u : ℝ) : ℝ := (1 - p*u)^2 + 8*u + 8*p*u^2
+/-- The polynomial remainder `4-3(1-pu)P(p,u)` in the DiDonato approximation. -/
 private noncomputable def DiDonatoApproximation.polyR (p u : ℝ) : ℝ := 4 -
     3*(1 - p*u)*DiDonatoApproximation.polyP p u
+/-- The positive-root expression `3(1-pu)+sqrt(D(p,u))` in the DiDonato approximation. -/
 private noncomputable def DiDonatoApproximation.polyG (p u : ℝ) : ℝ := 3*(1 - p*u) +
     Real.sqrt (DiDonatoApproximation.polyD p u)
+/-- The square-root combination `sqrt(D(p,u))P(p,u)+R(p,u)` used to rationalize the error. -/
 private noncomputable def DiDonatoApproximation.polyW (p u : ℝ) : ℝ :=
     Real.sqrt (DiDonatoApproximation.polyD p u) * DiDonatoApproximation.polyP p u +
     DiDonatoApproximation.polyR p u
 
+/-- The DiDonato discriminant and remainder polynomials satisfy the displayed factorization. -/
 private lemma DiDonatoApproximation.polyD_identity (p u : ℝ) :
     DiDonatoApproximation.polyD p u * DiDonatoApproximation.polyP p u^2 -
         DiDonatoApproximation.polyR p u^2 = u^3 * DiDonatoApproximation.polyQ p u := by
   simp only [DiDonatoApproximation.polyD, DiDonatoApproximation.polyP, DiDonatoApproximation.polyR,
       DiDonatoApproximation.polyQ]; ring
 
+/-- The DiDonato discriminant polynomial is continuous in its second variable. -/
 private lemma DiDonatoApproximation.continuous_polyD (p : ℝ) : Continuous
     (DiDonatoApproximation.polyD p) := by
   unfold DiDonatoApproximation.polyD; fun_prop
 
+/-- The reciprocal-square variable tends to zero and the rationalized error factors have their
+stated limits. -/
 private lemma DiDonatoApproximation.tendsto (p : ℝ) :
     Tendsto (fun x : ℝ => x⁻¹^2) atTop (𝓝[≥] 0) ∧
     Tendsto (fun u => DiDonatoApproximation.polyQ p u /
@@ -611,6 +642,7 @@ private lemma DiDonatoApproximation.identity_reciprocal (p y s : ℝ) (hy : y �
     field_simp
   rw [e, hnum, zero_div]
 
+/-- The DiDonato function `H` equals `x² G(p,x⁻²)` for positive `x`. -/
 private lemma DiDonatoApproximation.H_eq (p : ℝ) {x : ℝ} (hx : 0 < x) :
     Real.gammaDiDonatoH p x = x^2 * DiDonatoApproximation.polyG p (x⁻¹^2) := by
   have hDx : (x^2-p)^2+8*(x^2+p) = (x^2)^2 * DiDonatoApproximation.polyD p (x⁻¹^2) := by

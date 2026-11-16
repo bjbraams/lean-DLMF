@@ -17,7 +17,7 @@ specified as analytic functions. The Gauss factor is its principal continuation
 on the full cut plane, rather than a divergent totalized series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 

@@ -45,7 +45,7 @@ the series with parameters `(‖a‖, ‖b‖, 1 - N)`, using `‖1/Γ(c+n)‖ �
 `DLMF.Hypergeometric.Continuation`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set FormalMultilinearSeries
 open scoped Topology
@@ -156,11 +156,8 @@ theorem gaussHypergeometricCoeff_contiguous_c {a b c : ℂ} (hc : ∀ k : ℕ, c
   field_simp [hcp, hcp1, hfact]
   linear_combination pochhammer b n * hnum
 
-/-- Contiguous relation shifting the denominator parameter. The previous combination
-`(c-a-b) F(a,b;c) + a F(a+1,b;c+1) + b F(a,b+1;c+1) - c F(a,b;c+1)` is false already
-at degree one (the residual is proportional to `3c-a-b`). The identity below is the
-standard Gauss relation among `F(c)`, `F(c+1)` and `F(a+1,c+1)`, and requires the
-standing restriction that `c` is not a nonpositive integer. -/
+/-- The Gauss contiguous relation among `F(c)`, `F(c+1)` and `F(a+1,c+1)`,
+for `c` outside the nonpositive integers and argument in the open unit disk. -/
 theorem contiguous_c {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (hz : ‖z‖ < 1) :
     c * ₂F₁ a b c z - (c - a) * ₂F₁ a b (c + 1) z -
       a * ₂F₁ (a + 1) b (c + 1) z = 0 := by

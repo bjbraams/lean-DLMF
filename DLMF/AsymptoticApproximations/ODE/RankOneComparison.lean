@@ -19,7 +19,7 @@ bounds; its endpoint counterpart gives absolutely convergent infinite-tail bound
 The full weighted progressive alternative is `ODE.WeightedVolterra.Data`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Complex
 open scoped BigOperators
@@ -27,6 +27,7 @@ open scoped BigOperators
 namespace DLMF.AsymptoticApproximations.RankOneComparison
 
 /-- The rational parameter of the source's comparison pair. -/
+@[expose]
 def shift (pc qc : ℕ → ℂ) : ℂ :=
   (pc 0 * pc 1 - 2 * qc 1) / (pc 0 ^ 2 - 4 * qc 0)
 
@@ -36,6 +37,7 @@ theorem shift_def (pc qc : ℕ → ℂ) :
 
 /-- A comparison solution on a specified analytic logarithm branch. The other factor
 uses its principal logarithm outside the circle containing the shift. -/
+@[expose]
 def comparisonFunction (pc qc : ℕ → ℂ) (lam : ℂ) (L : ℂ → ℂ) (z : ℂ) : ℂ :=
   exp (-log (1 + shift pc qc / z) / 2 + lam * z + rankOneExponent pc qc lam * L z)
 
@@ -45,6 +47,7 @@ theorem comparisonFunction_def (pc qc : ℕ → ℂ) (lam : ℂ) (L : ℂ → �
       exp (-log (1 + shift pc qc / z) / 2 + lam * z + rankOneExponent pc qc lam * L z) := rfl
 
 /-- The exact first-derivative comparison coefficient. -/
+@[expose]
 def coefficientP (pc : ℕ → ℂ) (z : ℂ) : ℂ := pc 0 + pc 1 / z
 
 /-- The defining comparison coefficient. -/
@@ -52,6 +55,7 @@ theorem coefficientP_def (pc : ℕ → ℂ) (z : ℂ) :
     coefficientP pc z = pc 0 + pc 1 / z := rfl
 
 /-- The second comparison coefficient, obtained from the first nowhere-zero member. -/
+@[expose]
 def coefficientQ (pc qc : ℕ → ℂ) (lam : ℂ) (L : ℂ → ℂ) (z : ℂ) : ℂ :=
   -(deriv (deriv (comparisonFunction pc qc lam L)) z +
     coefficientP pc z * deriv (comparisonFunction pc qc lam L) z) /
@@ -65,6 +69,7 @@ theorem coefficientQ_def (pc qc : ℕ → ℂ) (lam : ℂ) (L : ℂ → ℂ) (z 
           comparisonFunction pc qc lam L z := rfl
 
 /-- The source's finite formal truncation in its literal logarithmic normalization. -/
+@[expose]
 def truncation (pc qc : ℕ → ℂ) (lam : ℂ) (L : ℂ → ℂ) (N : ℕ) (z : ℂ) : ℂ :=
   exp (lam * z + rankOneExponent pc qc lam * L z) *
     ∑ n ∈ Finset.range N, rankOneCoeff pc qc lam n / z ^ n
@@ -75,6 +80,7 @@ theorem truncation_def (pc qc : ℕ → ℂ) (lam : ℂ) (L : ℂ → ℂ) (N : 
       ∑ n ∈ Finset.range N, rankOneCoeff pc qc lam n / z ^ n := rfl
 
 /-- The actual differential residual of an approximant. -/
+@[expose]
 def residual (p q F : ℂ → ℂ) (z : ℂ) : ℂ :=
   deriv (deriv F) z + p z * deriv F z + q z * F z
 

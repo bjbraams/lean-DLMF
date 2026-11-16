@@ -31,7 +31,7 @@ Duverney Ch. 7 and DLMF §§10.2–10.12.
   (DLMF 10.12.2–10.12.3, Duverney Ex. 7.10).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Real Topology Nat

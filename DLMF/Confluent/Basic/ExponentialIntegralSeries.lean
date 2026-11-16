@@ -31,7 +31,7 @@ Power series, derivatives, parity and the limit at infinity of the real-variable
 The relations to `E₁` are in `DLMF.Confluent.ExpIntegral`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Nat Topology

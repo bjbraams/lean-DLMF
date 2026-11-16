@@ -15,7 +15,7 @@ Andrews, Askey and Roy, *Special Functions*, Lemma 3.2.6, p. 135
 principal logarithmic cuts. No condition on exponent differences is needed.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 
@@ -31,7 +31,7 @@ theorem exists_solutionWronskian_eq_cpow (a b c : ℂ) {U : Set ℂ}
     (hfeq : ∀ z ∈ U, gaussOperator a b c f z = 0)
     (hgeq : ∀ z ∈ U, gaussOperator a b c g z = 0) :
     ∃ C : ℂ, ∀ z ∈ U,
-      solutionWronskian f g z = C * z ^ (-c) * (1 - z) ^ (c - a - b - 1) := by
+      ODE.wronskian f g z = C * z ^ (-c) * (1 - z) ^ (c - a - b - 1) := by
   sorry
 
 end DLMF.Hypergeometric

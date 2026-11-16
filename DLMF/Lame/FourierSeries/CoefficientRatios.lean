@@ -31,7 +31,7 @@ eigenvalues are those of the first `n + 1` eigenfunctions.
   function are bounded.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set DLMF.Elliptic
 

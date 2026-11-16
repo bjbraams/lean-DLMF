@@ -38,7 +38,7 @@ the recurrence and derivative formulas.
   `weberE_weighted_deriv_sub`: DLMF 11.10.36–11.10.37.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -136,13 +136,15 @@ theorem weberE_lommel {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) {z : ℂ} :
     regularizedHGFun {1} {(ν + 2) / 2, (-ν + 2) / 2} (-(z ^ 2 / 4))) * hsc
 
 /-- The sum of the complex Fresnel cosine and sine integrals used in half-integer Anger formulas. -/
-@[dlmf 11.10.E21]
+@[expose,
+  dlmf 11.10.E21]
 def angerFresnelPlus (z : ℂ) : ℂ :=
   fresnelC z+fresnelS z
 
 /-- The difference of the complex Fresnel cosine and sine integrals used in half-integer Anger
 formulas. -/
-@[dlmf 11.10.E21]
+@[expose,
+  dlmf 11.10.E21]
 def angerFresnelMinus (z : ℂ) : ℂ :=
   fresnelC z-fresnelS z
 
@@ -169,12 +171,14 @@ theorem angerHalf_weighted_sub (ν : ℂ) {z : ℂ} (hz : z ≠ 0) :
   ring
 
 /-- Defect of DLMF 11.10.20, scaled by `√(πx/2)`, on the real line. -/
+@[expose]
 noncomputable def angerHalfDefectF (x : ℝ) : ℂ :=
   (Real.sqrt (π * x / 2) : ℂ) * angerJ (1/2) x -
     (angerFresnelPlus (Real.sqrt (2 * x / π)) * sin x +
       angerFresnelMinus (Real.sqrt (2 * x / π)) * cos x)
 
 /-- Defect of DLMF 11.10.19, scaled by `√(πx/2)`, on the real line. -/
+@[expose]
 noncomputable def angerHalfDefectG (x : ℝ) : ℂ :=
   (Real.sqrt (π * x / 2) : ℂ) * angerJ (-1/2) x -
     (angerFresnelPlus (Real.sqrt (2 * x / π)) * cos x -
@@ -483,14 +487,16 @@ theorem anger_weber_half (z : ℂ) :
   · linear_combination -h1
   · linear_combination h2
 
-/-- Number of terms floor((n-1)/2)+1, with empty case n=0. This is `(n+1)/2` in
-natural-number division (corrected 2026-10-20 from `n/2`, which gave no term at `n = 1`). -/
-@[dlmf 11.10.E24]
+/-- The number of terms is `floor((n-1)/2) + 1` for positive `n`, and zero for `n = 0`.
+These cases are combined by `(n + 1) / 2` in natural-number division. -/
+@[expose,
+  dlmf 11.10.E24]
 def weberM1 (n : ℕ) : ℕ :=
   (n+1)/2
 
 /-- Number of terms ceil((n-3)/2)+1 for n positive. -/
-@[dlmf 11.10.E24]
+@[expose,
+  dlmf 11.10.E24]
 def weberM2 (n : ℕ) : ℕ :=
   n/2
 

@@ -80,7 +80,7 @@ Argument order is DLMF's: `λ_ν(q)` is `mathieuLambda ν q`, `me_ν(z, q)` is
 `mathieuMe ν z q`, `c^ν_{2m}(q)` is `mathieuMeCoeff ν q m` (index `m`, not `2m`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real Classical
@@ -93,6 +93,7 @@ namespace DLMF.Mathieu
 `ν` for the parameters `(a, q)`: it solves the three-term recurrence (DLMF 28.14.4)
 `q c_{2m+2} - (a - (ν + 2m)²) c_{2m} + q c_{2m-2} = 0` (indexed by `m`), is absolutely
 summable, and is normalized by `∑ (c_{2m})² = 1` (DLMF 28.14.5). -/
+@[expose]
 def IsMeCoeffSeq (ν q a : ℂ) (c : ℤ → ℂ) : Prop :=
   (∀ m : ℤ, q * c (m + 1) - (a - (ν + 2 * m) ^ 2) * c m + q * c (m - 1) = 0) ∧
     Summable (fun m => ‖c m‖) ∧ HasSum (fun m => c m ^ 2) 1
@@ -116,11 +117,13 @@ structure IsMathieuLambdaPath (ν q : ℂ) (Λ : ℝ → ℂ) (c : ℝ → ℤ �
 /-- `q` is **normal along the segment** `[0, q]` with respect to `ν`: the continuation of
 `(λ_ν, c^ν)` along `t ↦ t q` exists and its endpoint is unique (DLMF §28.12(i), normal
 values). For real `ν ∉ ℤ` and real `q` this holds (`DLMF.Mathieu.mathieuNormalSegment_real`). -/
+@[expose]
 def MathieuNormalSegment (ν q : ℂ) : Prop :=
   ∃! p : ℂ × (ℤ → ℂ), ∃ Λ c, IsMathieuLambdaPath ν q Λ c ∧ Λ 1 = p.1 ∧ c 1 = p.2
 
 /-- The endpoint `(λ_ν(q), (c^ν_{2m}(q))_m)` of the continuation along `[0, q]`, or `(0, 0)`
 if `q` is not normal along the segment. -/
+@[expose]
 def mathieuLambdaData (ν q : ℂ) : ℂ × (ℤ → ℂ) :=
   if h : MathieuNormalSegment ν q then h.choose else (0, 0)
 
@@ -128,11 +131,13 @@ def mathieuLambdaData (ν q : ℂ) : ℂ × (ℤ → ℂ) :=
 
 /-- `λ_m(q)` for integer `m` and real `q` (DLMF 28.12.3): `a_m(q)` for `m ≥ 0` and
 `b_{-m}(q)` for `m < 0`. -/
+@[expose]
 def mathieuLambdaInt (m : ℤ) (q : ℝ) : ℝ :=
   if 0 ≤ m then mathieuA m.toNat q else mathieuB m.natAbs q
 
 /-- `me_m(z, q)` for integer `m` and real `q` (DLMF 28.12.11): `√2 ce_m(z, q)` for `m ≥ 0`
 and `-√2 i se_{-m}(z, q)` for `m < 0`. -/
+@[expose]
 def mathieuMeInt (m : ℤ) (z : ℂ) (q : ℝ) : ℂ :=
   if 0 ≤ m then (Real.sqrt 2 : ℂ) * mathieuCe m.toNat z q
   else -((Real.sqrt 2 : ℂ) * I) * mathieuSe m.natAbs z q
@@ -144,7 +149,8 @@ of `a` for which 28.2.1 has a Floquet solution with respect to `ν`, continued f
 `λ_ν(0) = ν²` (28.12.1) along the segment `[0, q]` (junk `0` unless
 `MathieuNormalSegment ν q`). For integer `ν = m` and real `q`: `a_m(q)` or `b_{-m}(q)`
 (28.12.3); junk `0` for integer `ν` and nonreal `q`. -/
-@[dlmf 28.12.i]
+@[expose,
+  dlmf 28.12.i]
 def mathieuLambda (ν q : ℂ) : ℂ :=
   if h : ∃ m : ℤ, (m : ℂ) = ν then
     (if q.im = 0 then (mathieuLambdaInt h.choose q.re : ℂ) else 0)
@@ -154,7 +160,8 @@ def mathieuLambda (ν q : ℂ) : ℂ :=
 solution with respect to `ν` for `a = λ_ν(q)`, given by its Fourier series 28.14.1
 `∑_m c^ν_{2m}(q) e^{i(ν+2m)z}` with the continued coefficients, normalized by 28.12.5. For
 integer `ν` and real `q`: 28.12.11; junk `0` for integer `ν` and nonreal `q`. -/
-@[dlmf 28.12.ii]
+@[expose,
+  dlmf 28.12.ii]
 def mathieuMe (ν z q : ℂ) : ℂ :=
   if h : ∃ m : ℤ, (m : ℂ) = ν then
     (if q.im = 0 then mathieuMeInt h.choose z q.re else 0)
@@ -164,7 +171,8 @@ def mathieuMe (ν z q : ℂ) : ℂ :=
 `m ∈ ℤ`. For `ν ∉ ℤ` the continued solution of 28.14.4–28.14.5 (with `c^ν_0(0) = 1`,
 28.14.9); for integer `ν` the Fourier coefficients
 `π⁻¹ ∫₀^π me_ν(x, q) e^{-i(ν+2m)x} dx`. -/
-@[dlmf 28.14.E1]
+@[expose,
+  dlmf 28.14.E1]
 def mathieuMeCoeff (ν q : ℂ) (m : ℤ) : ℂ :=
   if ∃ k : ℤ, (k : ℂ) = ν then
     (1 / π : ℂ) * ∫ x in (0 : ℝ)..π,
@@ -173,13 +181,15 @@ def mathieuMeCoeff (ν q : ℂ) (m : ℤ) : ℂ :=
 
 /-- The **Mathieu function** `ce_ν(z, q) = ½ (me_ν(z, q) + me_ν(-z, q))` (DLMF 28.12.12), used
 for `ν ∉ ℤ` (at integer `ν` this is not `ce_n`). -/
-@[dlmf 28.12.E12]
+@[expose,
+  dlmf 28.12.E12]
 def mathieuCeNu (ν z q : ℂ) : ℂ :=
   (mathieuMe ν z q + mathieuMe ν (-z) q) / 2
 
 /-- The **Mathieu function** `se_ν(z, q) = -½ i (me_ν(z, q) - me_ν(-z, q))` (DLMF 28.12.13),
 used for `ν ∉ ℤ` (at integer `ν` this is not `se_n`). -/
-@[dlmf 28.12.E13]
+@[expose,
+  dlmf 28.12.E13]
 def mathieuSeNu (ν z q : ℂ) : ℂ :=
   -(I / 2) * (mathieuMe ν z q - mathieuMe ν (-z) q)
 
@@ -221,13 +231,15 @@ theorem mathieuMe_intCast (m : ℤ) (z : ℂ) (q : ℝ) :
 levels (`0` for `N = 0`), the `N`-th approximant of the continued fractions of DLMF 28.15.2:
 the right-going one is `mathieuContFrac ν q a 1 N`, the left-going one
 `mathieuContFrac (-ν) q a 1 N`. -/
+@[expose]
 def mathieuContFrac (ν q a : ℂ) : ℕ → ℕ → ℂ
   | _, 0 => 0
   | k, N + 1 => q ^ 2 / (a - (ν + 2 * k) ^ 2 - mathieuContFrac ν q a (k + 1) N)
 
 /-- The pair `(a, q)` is **stable** (DLMF §28.17): all solutions of Mathieu's equation 28.2.1
 are bounded on the real axis. Otherwise the pair is unstable. -/
-@[dlmf 28.17]
+@[expose,
+  dlmf 28.17]
 def IsMathieuStable (a q : ℂ) : Prop :=
   ∀ w : ℂ → ℂ, IsMathieuSolution a q w → ∃ C : ℝ, ∀ x : ℝ, ‖w x‖ ≤ C
 

@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic
+public import DLMF.Heun.Basic.Definitions
 public import DLMF.Lame.Basic.EquationForms
 public import DLMF.Lame.Eigenvalues
 public import DLMF.Lame.WeierstrassForm
@@ -40,7 +40,7 @@ identification of 29.2.2 with Heun's equation and the reduction of the Lamé wav
 `DLMF.Lame.Basic.EquationForms`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Filter Set
 open scoped Real Topology

@@ -36,7 +36,7 @@ reduction handle the usual triple containing infinity. A classification of all F
 equations is not included; it needs regular singularities on the Riemann sphere.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology
@@ -46,7 +46,8 @@ noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- Riemann's differential operator with three finite singular points. -/
-@[dlmf 15.11.E1]
+@[expose,
+  dlmf 15.11.E1]
 def riemannOperator (α β γ a₁ a₂ b₁ b₂ c₁ c₂ : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   iteratedDeriv 2 f z +
     ((1 - a₁ - a₂) / (z - α) + (1 - b₁ - b₂) / (z - β) + (1 - c₁ - c₂) / (z - γ)) * deriv f z +
@@ -55,11 +56,13 @@ def riemannOperator (α β γ a₁ a₂ b₁ b₂ c₁ c₂ : ℂ) (f : ℂ → 
 
 /-- The P-symbol denotes a set of solutions, not a distinguished scalar function.
 The domain is explicit; differentiability is required there. -/
-@[dlmf 15.11.E3]
+@[expose,
+  dlmf 15.11.E3]
 def riemannSolutions (α β γ a₁ a₂ b₁ b₂ c₁ c₂ : ℂ) (U : Set ℂ) : Set (ℂ → ℂ) :=
   {f | ContDiffOn ℂ 2 f U ∧ ∀ z ∈ U, riemannOperator α β γ a₁ a₂ b₁ b₂ c₁ c₂ f z = 0}
 
 /-- Riemann's operator with singularities at `0,1,∞`. -/
+@[expose]
 def riemannNormalOperator (a₁ a₂ b₁ b₂ c₁ c₂ : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   iteratedDeriv 2 f z + ((1 - a₁ - a₂) / z + (1 - b₁ - b₂) / (z - 1)) * deriv f z +
     (a₁ * a₂ / z + b₁ * b₂ / (1 - z) - c₁ * c₂) * f z / (z * (1 - z))

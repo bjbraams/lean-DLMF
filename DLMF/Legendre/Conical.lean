@@ -43,7 +43,7 @@ Several statements hold on wider parameter ranges than DLMF's `τ, μ ≥ 0` (fo
 convergence assertion of DLMF 14.20.10.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -662,14 +662,16 @@ theorem conical_positive (τ : ℝ) {θ : ℝ} (h0 : 0 ≤ θ) (hπ : θ < π) :
 
 /-- DLMF 14.20.11: the generalized Mehler–Fock transform `f(τ) = (τ/π) sinh(τπ) Γ(1/2-μ+iτ)
 Γ(1/2-μ-iτ) ∫₁^∞ P^μ_{-1/2+iτ}(x) g(x) dx`, taken as an improper integral at `+∞`. -/
-@[dlmf 14.20.E11]
+@[expose,
+  dlmf 14.20.E11]
 def mehlerFockTransform (μ : ℝ) (g : ℝ → ℂ) (τ : ℝ) : ℂ :=
   τ/π*Real.sinh (τ*π)*Gamma (1/2-μ+I*τ)*Gamma (1/2-μ-I*τ)*improperAtTop
       (fun x : ℝ => associatedP (-1/2+I*τ) μ x*g x) 1
 
 /-- DLMF 14.20.12: the inverse Mehler–Fock transform `g(x) = ∫₀^∞ P^μ_{-1/2+iτ}(x) f(τ) dτ`, taken
 as an improper integral at `+∞`. -/
-@[dlmf 14.20.E12]
+@[expose,
+  dlmf 14.20.E12]
 def mehlerFockInverse (μ : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   improperAtTop (fun τ : ℝ => associatedP (-1/2+I*τ) μ x*f τ) 0
 

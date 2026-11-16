@@ -42,7 +42,7 @@ is the ray `t = -1 - is`, `s ≥ 0` (`dt = -i ds`). The continued fractions use
 Barnett's formulas are proved from the Wronskian 33.2.12.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat ComplexConjugate
@@ -641,6 +641,7 @@ private lemma tendsto_kummerM_atTop_exp_div_two (η : ℝ) (z : ℂ) :
     exact mul_le_of_le_one_left (by positivity) hb
 
 /-- The normalized Kummer factor `u_m = e^{-iρ} M(m+1-iη, 2m+2, 2iρ)` of `F_m`. -/
+@[expose]
 def normalizedKummerFactor (η ρ : ℝ) (m : ℕ) : ℂ :=
   exp (-I * ρ) * kummerM ((m : ℂ) + 1 - I * η) (2 * m + 2) (2 * I * ρ)
 
@@ -690,6 +691,7 @@ private lemma coulombC_add_two (m : ℕ) (η : ℝ) :
 
 /-- The scaled backward solution `w_k = F_{ℓ+k} / ∏_{j<k} R_{ℓ+1+j}` of the Coulomb
 recurrence in continued-fraction form. -/
+@[expose]
 def scaledBackwardSolution (ℓ : ℕ) (η ρ : ℝ) (k : ℕ) : ℝ :=
   coulombF (ℓ + k) η ρ / ∏ j ∈ Finset.range k, recurrenceR (ℓ + 1 + j) η
 

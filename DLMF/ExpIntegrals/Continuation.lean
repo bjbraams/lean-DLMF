@@ -34,7 +34,7 @@ negative real axis, and the relations of `Ei` to `E₁`, `Shi` and `Chi`.
   closed right half-plane minus the origin.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -42,23 +42,28 @@ open DLMF.Core
 namespace DLMF.Confluent
 
 /-- E₁ on the logarithmic plane. -/
-@[dlmf 6.4.E1]
+@[expose,
+  dlmf 6.4.E1]
 def expIntE1OnLog (w : ℂ) : ℂ :=
   expIntegralEin (exp w) - w - Real.eulerMascheroniConstant
 
 /-- Cosine integral on the logarithmic plane. -/
+@[expose]
 def cosIntOnLog (w : ℂ) : ℂ :=
   -cosIntegralCin (exp w) + w + Real.eulerMascheroniConstant
 
 /-- Hyperbolic cosine integral on the logarithmic plane. -/
+@[expose]
 def coshIntOnLog (w : ℂ) : ℂ :=
   coshIntegral (exp w) - log (exp w) + w
 
 /-- Continued auxiliary f. -/
+@[expose]
 def expIntAuxFOnLog (w : ℂ) : ℂ :=
   cosIntOnLog w * sin (exp w) - sinIntegralTail (exp w) * cos (exp w)
 
 /-- Continued auxiliary g. -/
+@[expose]
 def expIntAuxGOnLog (w : ℂ) : ℂ :=
   -cosIntOnLog w * cos (exp w) - sinIntegralTail (exp w) * sin (exp w)
 

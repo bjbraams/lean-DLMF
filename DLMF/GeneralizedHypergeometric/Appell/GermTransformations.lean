@@ -32,7 +32,7 @@ Carlson's polynomial representation of a terminating Gauss function identifies t
 convergent series after Euler's transformation. The Carlson results come from lean-codes.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Carlson Carlson.TwoVariable Polynomial
 open scoped Nat Topology

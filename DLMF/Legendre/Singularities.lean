@@ -39,7 +39,7 @@ Asymptotic equivalences are stated with `Asymptotics.IsEquivalent` and error ter
 DLMF, since it holds for all `ν`, including `ν = -1, -2, …`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre

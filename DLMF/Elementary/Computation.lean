@@ -44,7 +44,7 @@ The worked decimal example 4.45.12–4.45.14 is out of scope as numerical. Upstr
 exponential and periodicity identities are recorded in `DLMF.Elementary.MathlibCoverage`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter
 open scoped Real Topology
@@ -52,7 +52,8 @@ open scoped Real Topology
 namespace DLMF.Elementary
 
 /-- The small logarithm argument obtained after `m` square roots. -/
-@[dlmf 4.45.E1]
+@[expose,
+  dlmf 4.45.E1]
 def logReductionArgument (x : ℝ) (m : ℕ) : ℝ := x ^ ((2 : ℝ) ^ (-(m : ℤ))) - 1
 
 /-- Repeated square roots make the logarithm-series argument arbitrarily small. -/
@@ -68,19 +69,23 @@ theorem logReductionArgument_tendsto {x : ℝ} (hx : 0 < x) :
     (((Real.continuous_const_rpow hx.ne').tendsto 0).comp hpow).sub_const 1
 
 /-- Nearest decimal scaling exponent for a real exponential argument. -/
-@[dlmf 4.45.E4]
+@[expose,
+  dlmf 4.45.E4]
 def expReductionIndex (x : ℝ) : ℤ := ⌊x / Real.log 10 + 1 / 2⌋
 
 /-- The reduced real exponential argument. -/
-@[dlmf 4.45.E4]
+@[expose,
+  dlmf 4.45.E4]
 def expReductionArgument (x : ℝ) : ℝ := x - expReductionIndex x * Real.log 10
 
 /-- Nearest half-turn index for a real trigonometric argument. -/
-@[dlmf 4.45.E6]
+@[expose,
+  dlmf 4.45.E6]
 def trigReductionIndex (x : ℝ) : ℤ := ⌊x / Real.pi + 1 / 2⌋
 
 /-- The reduced trigonometric angle, algebraically `π (x/π - m)`. -/
-@[dlmf 4.45.E6]
+@[expose,
+  dlmf 4.45.E6]
 def trigReductionAngle (x : ℝ) : ℝ := x - trigReductionIndex x * Real.pi
 
 /-- Scaled form of Mathlib’s `abs_sub_round`: reduction stays within half a period. -/
@@ -115,11 +120,13 @@ theorem trigReductionAngle_eq (x : ℝ) :
   field_simp
 
 /-- One stable half-angle reduction step for the arctangent. -/
-@[dlmf 4.45.E9]
+@[expose,
+  dlmf 4.45.E9]
 def arctanReductionStep (x : ℝ) : ℝ := x / (1 + Real.sqrt (1 + x ^ 2))
 
 /-- The arctangent half-angle iteration starts at the original argument. -/
-@[dlmf 4.45.E9]
+@[expose,
+  dlmf 4.45.E9]
 def arctanReductionSequence (x : ℝ) : ℕ → ℝ
   | 0 => x
   | n + 1 => arctanReductionStep (arctanReductionSequence x n)

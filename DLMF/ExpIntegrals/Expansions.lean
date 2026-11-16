@@ -34,7 +34,7 @@ confluent hypergeometric functions (DLMF §6.11).
   relations to `Γ(0, z)` and Kummer's `U` (DLMF 6.11.1–6.11.3).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -93,7 +93,8 @@ theorem hasSum_Ci_complex (z : ℂ) :
     ring
 
 /-- Reciprocal factorial coefficients, with the recurrence of DLMF 6.10.3. -/
-@[dlmf 6.10.E3]
+@[expose,
+  dlmf 6.10.E3]
 def expIntReciprocalFactorialCoeff : ℕ → ℂ
   | 0 => 1
   | k+1 => -∑ j ∈ Finset.range (k+1), expIntReciprocalFactorialCoeff (k-j) / (j+1 : ℂ)
@@ -108,6 +109,7 @@ theorem expIntReciprocalFactorialCoeff_initial  :
   interval_cases k <;> norm_num [expIntReciprocalFactorialCoeff, Finset.sum_range_succ]
 
 /-- The normalised falling polynomial `(-t)_k / k!`. -/
+@[expose]
 noncomputable def ReciprocalFactorialSeries.normalizedFalling (k : ℕ) (t : ℝ) : ℝ := ∏ i ∈
     Finset.range k, ((i:ℝ) - t) / ((i:ℝ) + 1)
 
@@ -265,6 +267,7 @@ theorem ReciprocalFactorialSeries.mul_abs_normalizedFalling_le_of_ceil_le {t : �
     linarith
 
 /-- The bound `(t+1) 2^(t+1)` controlling `k |(−t)_k/k!|`. -/
+@[expose]
 noncomputable def ReciprocalFactorialSeries.fallingBound (t : ℝ) : ℝ := (t + 1) *
     Real.exp ((t + 1) * Real.log 2)
 
@@ -369,6 +372,7 @@ theorem ReciprocalFactorialSeries.integrable_normalizedFalling (k : ℕ) :
     exact ReciprocalFactorialSeries.abs_normalizedFalling_le (le_of_lt ht) k
 
 /-- The moments `∫₀^∞ e^{-t} (−t)_k/k! dt`. -/
+@[expose]
 noncomputable def ReciprocalFactorialSeries.moment (k : ℕ) : ℝ := ∫ t in Ioi 0, Real.exp (-t) *
     ReciprocalFactorialSeries.normalizedFalling k t
 
@@ -486,6 +490,7 @@ theorem ReciprocalFactorialSeries.pochhammer_bound {z : ℂ} (hz : 0 < z.re) :
         exact (hC ⟨k+1, rfl⟩).trans (le_max_left _ _)
 
 /-- The integrand terms of the reciprocal factorial series. -/
+@[expose]
 noncomputable def ReciprocalFactorialSeries.term (z : ℂ) (k : ℕ) (t : ℝ) : ℂ :=
   ((Real.exp (-t) * ReciprocalFactorialSeries.normalizedFalling k t : ℝ) : ℂ) *
       ((k.factorial : ℂ) / pochhammer z (k+1))
@@ -635,7 +640,8 @@ theorem expIntE1_reciprocal_factorial_series {z : ℂ} (hz : 0 < z.re) :
   ring
 
 /-- Spherical-Bessel expansion coefficients. -/
-@[dlmf 6.10.E7]
+@[expose,
+  dlmf 6.10.E7]
 def expIntSphericalCoeff (n : ℕ) : ℂ :=
   (2*n+1 : ℂ)*(1-(-1 : ℂ)^n+digamma (n+1)-digamma 1)
 
@@ -693,6 +699,7 @@ theorem CinSphericalSeries.hasSum_by_parts {c q : ℕ → ℂ} {L : ℂ} (hq0 : 
   exact (h1.sub hs'.hasSum).congr_fun fun n => by ring
 
 /-- The harmonic-number form of the coefficients of DLMF 6.10.5. -/
+@[expose]
 def cinSphB (n : ℕ) : ℂ := 1 - (-1:ℂ)^n + (harmonic n : ℂ)
 
 /-- Identity under the stated parameter and domain assumptions: `expIntSphericalCoeff n = (2*n+1)

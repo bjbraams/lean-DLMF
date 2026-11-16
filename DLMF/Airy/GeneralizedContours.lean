@@ -46,38 +46,46 @@ residue term `2πi B₀(z, p)`, and it reduces to the printed form for `p ≤ 0`
 (`reidAiry_connection_36_of_nonpos`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 open scoped Real Topology Nat
 namespace DLMF.Airy
 
 /-- The integrand on the logarithmic t plane; the contour arguments lie in [0,2π]. -/
+@[expose]
 def reidKernel (z p w : ℂ) : ℂ := exp (-p * w + z * exp w - exp (3 * w) / 3)
 /-- A ray integral of the lifted Reid kernel, starting at radius r. -/
+@[expose]
 def reidRay (z p : ℂ) (θ r : ℝ) : ℂ :=
   ∫ t : ℝ in Ioi r, exp (θ * I) * reidKernel z p (log t + θ * I)
 /-- A unit-circle arc of the lifted kernel. -/
+@[expose]
 def reidArc (z p : ℂ) (α β : ℝ) : ℂ :=
   ∫ θ : ℝ in α..β, I * exp (θ * I) * reidKernel z p (θ * I)
 /-- A Reid contour from infinity to infinity, with its prescribed orientation. -/
+@[expose]
 def reidContour (z p : ℂ) (α β : ℝ) : ℂ := -reidRay z p α 1 + reidArc z p α β + reidRay z p β 1
 /-- Reid's A1,A2,A3 on L1,L2,L3 of Figure 9.13.1. -/
-@[dlmf 9.13.E25]
+@[expose,
+  dlmf 9.13.E25]
 def reidAiryA (k : Fin 3) (z p : ℂ) : ℂ :=
   (match k.val with
     | 0 => reidContour z p (4 * π / 3) (2 * π / 3)
     | 1 => reidContour z p (2 * π) (4 * π / 3)
     | _ => reidContour z p (2 * π / 3) 0) / (2 * π * I)
 /-- The positively oriented closed contour L0, for integral p. -/
-@[dlmf 9.13.E26]
+@[expose,
+  dlmf 9.13.E26]
 def reidAiryB0 (z : ℂ) (p : ℤ) : ℂ := reidArc z p 0 (2 * π) / (2 * π * I)
 /-- Coefficients of exp(zt-t³/3), used to specify the finite part at t=0. -/
+@[expose]
 def reidTaylorCoeff (z : ℂ) (j : ℕ) : ℂ :=
   ∑ k ∈ Finset.range (j / 3 + 1), (-1 / 3 : ℂ) ^ k * z ^ (j - 3 * k) /
       (k.factorial * (j - 3 * k).factorial)
 /-- The ordinary ray integral when p≤0; for p>0 the explicitly subtracted Hadamard
 finite part, with the inherited logarithm at the lower endpoint. The printed positive-p
 integrals in 9.13.27 do not converge as ordinary integrals. -/
+@[expose]
 def reidAiryB (k : Fin 3) (z : ℂ) (p : ℤ) : ℂ :=
   let θ : ℝ := 2 * k.val * π / 3
   if p ≤ 0 then reidRay z p θ 0 else
@@ -1020,6 +1028,7 @@ theorem hasSum_reidTaylorCoeff (z u : ℂ) :
   (hasSum_reidTaylorCoeff' z u).2
 
 /-- The Taylor remainder `(e^{zu-u³/3} - ∑_{j<n} c_j u^j) / u^n`, as an entire power series. -/
+@[expose]
 def reidTaylorTail (z : ℂ) (n : ℕ) (u : ℂ) : ℂ := ∑' j : ℕ, reidTaylorCoeff z (j + n) * u ^ j
 
 /-- The Taylor remainder series has infinite radius. -/
@@ -1093,6 +1102,7 @@ theorem reidFinitePart_segment (z : ℂ) {n : ℕ} {G : ℂ → ℂ}
     inv_mul_cancel_left₀ (pow_ne_zero n hu), mul_comm]
 
 /-- The antiderivative along the unit circle of the Reid integrand with `p = m + 1`. -/
+@[expose]
 def reidFinitePartH (z : ℂ) (m : ℕ) (G : ℂ → ℂ) (θ : ℝ) : ℂ :=
   (∑ j ∈ Finset.range m, reidTaylorCoeff z j * exp (θ * I * ((j : ℂ) + 1 - ((m + 1 : ℕ) : ℂ))) /
       ((j : ℂ) + 1 - ((m + 1 : ℕ) : ℂ))) +

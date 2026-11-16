@@ -39,7 +39,7 @@ and Weierstrass approximation. For the addition theorem, the defect
 sphere vanishes; this avoids a separate dimension count for harmonic polynomials.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Metric Set Filter InnerProductSpace
 open scoped Real Topology

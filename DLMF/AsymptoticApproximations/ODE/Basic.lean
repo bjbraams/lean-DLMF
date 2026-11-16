@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Basic
-public import DLMF.Bessel.Basic
+public import DLMF.Airy.Basic.Definitions
+public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Painleve.Basic
 public import Mathlib.RingTheory.Binomial
 public import DLMF.AlgebraicAnalytic.ODE.Basic
@@ -43,7 +43,7 @@ The singular-point classification itself is DLMFMathlib's `Complex.LinearODEOrdi
 coefficient vector `![g, f]` (coefficient of `w` first).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Complex Filter
 open scoped Topology
@@ -68,20 +68,23 @@ theorem isLinearODE2SolutionOn_iff_isODE2SolutionOn {f g w : ℂ → ℂ} {U : S
 /-- The equation 2.7.1 on the logarithmic plane: `W(ζ) = w(e^ζ)` satisfies
 `W'' - W' + e^ζ f(e^ζ) W' + e^{2ζ} g(e^ζ) W = 0` (since `z d/dz = d/dζ`). Solutions of 2.7.1
 continued along arcs around the origin are functions of `ζ`, and `ph z = ℑζ`. -/
-@[dlmf 2.7.E1]
+@[expose,
+  dlmf 2.7.E1]
 def IsLogPlaneSolutionOn (f g : ℂ → ℂ) (W : ℂ → ℂ) (U : Set ℂ) : Prop :=
   DLMF.Painleve.IsODE2SolutionOn
     (fun ζ W W' => W' - exp ζ * f (exp ζ) * W' - exp (2 * ζ) * g (exp ζ) * W) W U
 
 /-- The indicial polynomial `Q(α) = α(α-1) + f₀α + g₀` (DLMF 2.7.3). -/
-@[dlmf 2.7.E3]
+@[expose,
+  dlmf 2.7.E3]
 def indicialPoly (f₀ g₀ α : ℂ) : ℂ := α * (α - 1) + f₀ * α + g₀
 
 /-- The Frobenius coefficients `a_s` at a regular singularity (DLMF 2.7.5): `a_0 = 1` and
 `Q(α+s) a_s = -∑_{r<s} ((α+r) f_{s-r} + g_{s-r}) a_r`, for the Laurent coefficients
 `f(z) = ∑ f_s (z-z₀)^{s-1}`, `g(z) = ∑ g_s (z-z₀)^{s-2}` (2.7.2). When `Q(α+s) = 0` the value
 is Lean's `x / 0 = 0`; the theorems exclude this case. -/
-@[dlmf 2.7.E5]
+@[expose,
+  dlmf 2.7.E5]
 def frobeniusCoeff (fs gs : ℕ → ℂ) (α : ℂ) : ℕ → ℂ
   | 0 => 1
   | s + 1 => -(∑ r : Fin (s + 1), ((α + r) * fs (s + 1 - r) + gs (s + 1 - r)) *
@@ -91,7 +94,8 @@ def frobeniusCoeff (fs gs : ℕ → ℂ) (α : ℂ) : ℕ → ℂ
 /-- The singularity of 2.7.1 at `z₀` has rank `r` (DLMF §2.7(ii)): the coefficients have at
 most poles at `z₀`, and `ℓ = r + 1` is the least natural number such that `(z-z₀)^ℓ f(z)` and
 `(z-z₀)^{2ℓ} g(z)` are analytic at `z₀` (after removing a removable singularity). -/
-@[dlmf 2.7.ii]
+@[expose,
+  dlmf 2.7.ii]
 def HasSingularityRank (f g : ℂ → ℂ) (z₀ : ℂ) (r : ℕ) : Prop :=
   IsLeast {ℓ : ℕ | 1 ≤ ℓ ∧ (∃ F : ℂ → ℂ, AnalyticAt ℂ F z₀ ∧
       (fun z => (z - z₀) ^ ℓ * f z) =ᶠ[𝓝[≠] z₀] F) ∧
@@ -100,7 +104,8 @@ def HasSingularityRank (f g : ℂ → ℂ) (z₀ : ℂ) (r : ℕ) : Prop :=
 
 /-- The exponent `μ_j = -(f₁λ_j + g₁)/(f₀ + 2λ_j)` of the formal solution 2.7.8 (DLMF 2.7.10),
 where `λ_j` is a root of the characteristic equation `λ² + f₀λ + g₀ = 0` (2.7.9). -/
-@[dlmf 2.7.E10]
+@[expose,
+  dlmf 2.7.E10]
 def rankOneExponent (fs gs : ℕ → ℂ) (lam : ℂ) : ℂ :=
   -(fs 1 * lam + gs 1) / (fs 0 + 2 * lam)
 
@@ -108,7 +113,8 @@ def rankOneExponent (fs gs : ℕ → ℂ) (lam : ℂ) : ℂ :=
 rank-one irregular singularity at infinity (DLMF 2.7.11): `a_0 = 1` and
 `(f₀ + 2λ) s a_s = (s-μ)(s-1-μ) a_{s-1} + ∑_{r=1}^{s} (λ f_{r+1} + g_{r+1} - (s-r-μ) f_r) a_{s-r}`,
 with `μ = rankOneExponent fs gs λ` and `f(z) = ∑ f_s z^{-s}`, `g(z) = ∑ g_s z^{-s}` (2.7.7). -/
-@[dlmf 2.7.E11, dlmf 2.7.E8]
+@[expose,
+  dlmf 2.7.E11, dlmf 2.7.E8]
 def rankOneCoeff (fs gs : ℕ → ℂ) (lam : ℂ) : ℕ → ℂ
   | 0 => 1
   | s + 1 =>
@@ -123,13 +129,15 @@ def rankOneCoeff (fs gs : ℕ → ℂ) (lam : ℂ) : ℕ → ℂ
 
 /-- The constant `c = -0.36604…` of DLMF 2.8.19: the real root of `Ai(x) = Bi(x)` of smallest
 absolute value. All real roots are negative, so `c` is the largest root. -/
-@[dlmf 2.8.E19]
+@[expose,
+  dlmf 2.8.E19]
 def airyEnvCrit : ℝ :=
   sSup {x : ℝ | x ≤ 0 ∧ DLMF.Airy.airyAi x = DLMF.Airy.airyBi x}
 
 /-- The envelope `envelopeAi` of `Ai` (DLMF 2.8.20–2.8.21): `(Ai² + Bi²)^{1/2}` for `x ≤ c` and
 `√2 Ai(x)` for `x ≥ c`. -/
-@[dlmf 2.8.E20, dlmf 2.8.E21]
+@[expose,
+  dlmf 2.8.E20, dlmf 2.8.E21]
 def envelopeAi (x : ℝ) : ℝ :=
   if x ≤ airyEnvCrit then
     Real.sqrt ((DLMF.Airy.airyAi x).re ^ 2 + (DLMF.Airy.airyBi x).re ^ 2)
@@ -137,27 +145,31 @@ def envelopeAi (x : ℝ) : ℝ :=
 
 /-- The envelope `envelopeBi` of `Bi` (DLMF 2.8.20–2.8.21): `(Ai² + Bi²)^{1/2}` for `x ≤ c` and
 `√2 Bi(x)` for `x ≥ c`. -/
-@[dlmf 2.8.E20, dlmf 2.8.E21]
+@[expose,
+  dlmf 2.8.E20, dlmf 2.8.E21]
 def envelopeBi (x : ℝ) : ℝ :=
   if x ≤ airyEnvCrit then
     Real.sqrt ((DLMF.Airy.airyAi x).re ^ 2 + (DLMF.Airy.airyBi x).re ^ 2)
   else Real.sqrt 2 * (DLMF.Airy.airyBi x).re
 
 /-- The constant `X_ν` of DLMF 2.8.32: the smallest positive root of `J_ν(x) + Y_ν(x) = 0`. -/
-@[dlmf 2.8.E32]
+@[expose,
+  dlmf 2.8.E32]
 def besselEnvCrit (ν : ℝ) : ℝ :=
   sInf {x : ℝ | 0 < x ∧ Complex.besselJ ν x + DLMF.Bessel.besselY ν x = 0}
 
 /-- The envelope `env J_ν` (DLMF 2.8.33–2.8.34): `√2 J_ν(x)` for `0 < x ≤ X_ν` and
 `(J_ν² + Y_ν²)^{1/2}` for `x ≥ X_ν`. -/
-@[dlmf 2.8.E33, dlmf 2.8.E34]
+@[expose,
+  dlmf 2.8.E33, dlmf 2.8.E34]
 def envelopeJ (ν x : ℝ) : ℝ :=
   if x ≤ besselEnvCrit ν then Real.sqrt 2 * (Complex.besselJ ν x).re
   else Real.sqrt ((Complex.besselJ ν x).re ^ 2 + (DLMF.Bessel.besselY ν x).re ^ 2)
 
 /-- The envelope `env Y_ν` (DLMF 2.8.33–2.8.34): `√2 |Y_ν(x)|` for `0 < x ≤ X_ν` and
 `(J_ν² + Y_ν²)^{1/2}` for `x ≥ X_ν`. -/
-@[dlmf 2.8.E33, dlmf 2.8.E34]
+@[expose,
+  dlmf 2.8.E33, dlmf 2.8.E34]
 def envelopeY (ν x : ℝ) : ℝ :=
   if x ≤ besselEnvCrit ν then Real.sqrt 2 * |(DLMF.Bessel.besselY ν x).re|
   else Real.sqrt ((Complex.besselJ ν x).re ^ 2 + (DLMF.Bessel.besselY ν x).re ^ 2)
@@ -166,7 +178,8 @@ def envelopeY (ν x : ℝ) : ℝ :=
 
 /-- The exponent `α_j = (f₁ρ_j + g₁)/(f₀ρ_j + 2g₀)` of the formal solution 2.9.4 (DLMF 2.9.6),
 where `ρ_j` is a root of `ρ² + f₀ρ + g₀ = 0` (2.9.5). -/
-@[dlmf 2.9.E6]
+@[expose,
+  dlmf 2.9.E6]
 def differenceExponent (fs gs : ℕ → ℂ) (ρ : ℂ) : ℂ :=
   (fs 1 * ρ + gs 1) / (fs 0 * ρ + 2 * gs 0)
 
@@ -175,7 +188,8 @@ recurrence 2.9.1 (DLMF 2.9.7): `a_0 = 1` and
 `ρ(f₀ + 2ρ) s a_s = ∑_{r=1}^{s} (ρ² 2^{r+1} (α+r-s choose r+1)
   + ρ ∑_{q=0}^{r+1} (α+r-s choose r+1-q) f_q + g_{r+1}) a_{s-r}`,
 with `α = differenceExponent fs gs ρ` and Mathlib's generalized binomial `Ring.choose`. -/
-@[dlmf 2.9.E7, dlmf 2.9.E4]
+@[expose,
+  dlmf 2.9.E7, dlmf 2.9.E4]
 def differenceCoeff (fs gs : ℕ → ℂ) (ρ : ℂ) : ℕ → ℂ
   | 0 => 1
   | s + 1 =>
@@ -194,7 +208,8 @@ def differenceCoeff (fs gs : ℕ → ℂ) (ρ : ℂ) : ℕ → ℂ
   + ρ ∑_{q=0}^{r+1} (α+r-s choose r+1-q) f_q + g_{r+1}) a_{s-r}`.
 In the coincident case of §2.9(ii) (`f₀ = -2ρ`) the left side vanishes and the relations are
 implicit (DLMF 2.9.12). -/
-@[dlmf 2.9.E7]
+@[expose,
+  dlmf 2.9.E7]
 def IsDifferenceCoeffRel (fs gs : ℕ → ℂ) (ρ α : ℂ) (a : ℕ → ℂ) : Prop :=
   a 0 = 1 ∧ ∀ s, 1 ≤ s → ρ * (fs 0 + 2 * ρ) * s * a s =
     ∑ r ∈ Finset.Icc 1 s, (ρ ^ 2 * 2 ^ (r + 1) * Ring.choose (α + r - s) (r + 1) +
@@ -202,18 +217,22 @@ def IsDifferenceCoeffRel (fs gs : ℕ → ℂ) (ρ α : ℂ) (a : ℕ → ℂ) :
       gs (r + 1)) * a (s - r)
 
 /-- The scale `n ↦ n^{-s}` of the coefficient expansions 2.9.3. -/
+@[expose]
 def invPowScale (s n : ℕ) : ℂ := ((n : ℂ) ^ s)⁻¹
 
 /-- The scale `n ↦ ρⁿ n^{α-s}` (principal power, `n > 0`) of the expansions 2.9.4, 2.9.8 and
 2.9.12. -/
+@[expose]
 def geomCpowScale (ρ α : ℂ) (s n : ℕ) : ℂ := ρ ^ n * (n : ℂ) ^ (α - s)
 
 /-- The scale `n ↦ ρⁿ exp(σκ√n) n^{α-s/2}` of DLMF 2.9.9 (`σ = ±1`). -/
+@[expose]
 def geomExpSqrtScale (ρ κ α : ℂ) (σ : ℂ) (s n : ℕ) : ℂ :=
   ρ ^ n * Complex.exp (σ * κ * Real.sqrt n) * (n : ℂ) ^ (α - s / 2)
 
 /-- `w` solves the three-term recurrence `w(n+2) + f(n) w(n+1) + g(n) w(n) = 0` (DLMF 2.9.1)
 for all `n = 0, 1, 2, …`. -/
+@[expose]
 def IsRecurrenceSolution (f g w : ℕ → ℂ) : Prop := ∀ n, w (n + 2) + f n * w (n + 1) + g n * w n = 0
 
 section
@@ -222,16 +241,19 @@ open Asymptotics
 
 /-- The punctured slit disc `{z : z - z₀ ∉ (-∞, 0], |z - z₀| < R}` on which the principal powers
 `(z - z₀)^{α}` are holomorphic. -/
+@[expose]
 def slitDisc (z₀ : ℂ) (R : ℝ) : Set ℂ :=
   {z : ℂ | z - z₀ ∈ slitPlane ∧ ‖z - z₀‖ < R}
 
 /-- The filter `|z| → ∞` with `θ₁ ≤ ℑ(ζ + c) ≤ θ₂` on the logarithmic plane (`z = e^ζ`); with
 `c = Log(λ₂ - λ₁)` the condition is `θ₁ ≤ ph((λ₂ - λ₁) z) ≤ θ₂`. -/
+@[expose]
 def logSectorFilter (θ₁ θ₂ : ℝ) (c : ℂ) : Filter ℂ :=
   comap (fun ζ : ℂ => Real.exp ζ.re) atTop ⊓ 𝓟 {ζ : ℂ | θ₁ ≤ (ζ + c).im ∧ (ζ + c).im ≤ θ₂}
 
 /-- The asymptotic scale `e^{λ z} ((λ₂-λ₁) z)^{μ} z^{-s}` of DLMF 2.7.14 on the logarithmic
 plane: `exp(λ e^ζ + μ (ζ + c) - s ζ)` with `c = Log(λ₂ - λ₁)`. -/
+@[expose]
 def rankOneScale (lam μ c : ℂ) (s : ℕ) (ζ : ℂ) : ℂ :=
   exp (lam * exp ζ + μ * (ζ + c) - s * ζ)
 
@@ -254,6 +276,7 @@ structure IsRankOneAtInfinity (f g : ℂ → ℂ) (fs gs : ℕ → ℂ) (a : ℝ
   roots_ne : l₁ ≠ l₂
 
 /-- The region `|z| > a` on the logarithmic plane. -/
+@[expose]
 def logExterior (a : ℝ) : Set ℂ := {ζ : ℂ | a < Real.exp ζ.re}
 
 end
@@ -263,10 +286,12 @@ section
 open MeasureTheory
 
 /-- The Liouville–Green approximant `f^{-1/4}(x) exp(σ ξ(x))`, `σ = ±1`. -/
+@[expose]
 def liouvilleGreenApproximant (f ξ : ℝ → ℝ) (σ : ℝ) (x : ℝ) : ℝ :=
   f x ^ (-(1 / 4) : ℝ) * Real.exp (σ * ξ x)
 
 /-- `w` is a twice-differentiable solution of `w'' = (f + g) w` (DLMF 2.7.20) on `S`. -/
+@[expose]
 def IsLiouvilleGreenSolutionOn (f g w : ℝ → ℝ) (S : Set ℝ) : Prop :=
   ∃ w' : ℝ → ℝ, ∀ x ∈ S, HasDerivAt w (w' x) x ∧ HasDerivAt w' ((f x + g x) * w x) x
 

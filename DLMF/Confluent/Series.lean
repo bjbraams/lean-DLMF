@@ -42,7 +42,7 @@ The Whittaker–Buchholz expansion 13.24.2 and its generating function 13.24.3 a
 hypothesis on `arg z + arg (b-2a)` so that the principal branches combine.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology Nat
@@ -54,6 +54,7 @@ noncomputable section
 namespace DLMF.Confluent
 
 /-- Coefficients of the Bessel-function expansion DLMF 13.11.1. -/
+@[expose]
 noncomputable def kummerBesselISeriesCoeff (a b : ℂ) (k : ℕ) : ℂ :=
   pochhammer (2 * a - 1) k * pochhammer (2 * a - b) k / (pochhammer b k * k !) * (a - 1 / 2 + k)
 
@@ -325,7 +326,8 @@ theorem kummerM_besselI_series_complement {a b z : ℂ}
             besselI (b - a - 1 / 2 + s) (z / 2)) * hexp
 
 /-- Coefficients `A_s` in DLMF 13.11.3–13.11.4. -/
-@[dlmf 13.11.E4]
+@[expose,
+  dlmf 13.11.E4]
 def besselExpansionCoeff (a b : ℂ) : ℕ → ℂ
   | 0 => 1
   | 1 => 0
@@ -339,10 +341,12 @@ section BesselExpansion
 open Finset
 
 /-- Terms of `[tᴺ] (1-t)^{-a} (1+t)^{a-b} = ∑_{m+r=N} (a)_m 2^m (-1)^r (b+m)_r / (m! r!)`. -/
+@[expose]
 def besselExpansionTerm (a b : ℂ) (m r : ℕ) : ℂ :=
   pochhammer a m * 2 ^ m * (-1) ^ r * pochhammer (b + m) r / (m ! * r !)
 
 /-- `[tᴺ] (1-t)^{-a} (1+t)^{a-b}`, the coefficients of `e^{-(b-2a)t} ∑ A_s t^s`. -/
+@[expose]
 def besselExpansionB (a b : ℂ) (N : ℕ) : ℂ :=
   ∑ m ∈ range (N + 1), besselExpansionTerm a b m (N - m)
 

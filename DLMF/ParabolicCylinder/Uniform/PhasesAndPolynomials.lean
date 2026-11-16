@@ -41,7 +41,7 @@ The Olver polynomials are defined by choice; the degree condition fixes the inte
 constant, and existence and uniqueness are proved separately.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -55,30 +55,35 @@ open Polynomial
 
 /-- The exterior cylinder phase `(t√(t²-1) - log (t+√(t²-1)))/2` used in the exponential uniform
 expansion. -/
-@[dlmf 12.10.E7]
+@[expose,
+  dlmf 12.10.E7]
 def pcfXi (t : ℝ) : ℝ :=
   (t*Real.sqrt (t^2-1)-Real.log (t+Real.sqrt (t^2-1)))/2
 
 /-- The interior cylinder phase `(arccos t - t√(1-t²))/2` used in the oscillatory uniform
 expansion. -/
-@[dlmf 12.10.E23]
+@[expose,
+  dlmf 12.10.E23]
 def pcfEta (t : ℝ) : ℝ :=
   (Real.arccos t-t*Real.sqrt (1-t^2))/2
 
 /-- The positive-parameter cylinder phase `(t√(t²+1) + log (t+√(t²+1)))/2`. -/
-@[dlmf 12.10.E26]
+@[expose,
+  dlmf 12.10.E26]
 def pcfXiBar (t : ℝ) : ℝ :=
   (t*Real.sqrt (t^2+1)+Real.log (t+Real.sqrt (t^2+1)))/2
 
 /-- The principal-power normalizing factor `2^(-μ²/4-1/4) exp (-μ²/4) μ^(μ²/2-1/2)` for uniform
 cylinder expansions. -/
-@[dlmf 12.10.E15]
+@[expose,
+  dlmf 12.10.E15]
 def pcfH (μ : ℂ) : ℂ :=
   2^(-μ^2/4-1/4)*exp (-μ^2/4)*μ^(μ^2/2-1/2)
 
 /-- The `s`th asymptotic coefficient of the normalized half-shifted Gamma function that enters the
 cylinder normalizers. -/
-@[dlmf 12.10.E16]
+@[expose,
+  dlmf 12.10.E16]
 def pcfGammaCoeff (s : ℕ) : ℂ :=
   asymptoticCoeff (fun z : ℝ => Gamma (1/2+z)/((Real.sqrt (2*π):ℂ)*exp (-z)*(z:ℂ)^(z:ℂ))) s
 
@@ -122,6 +127,7 @@ theorem CylinderLiouvilleGreen.asymptoticCoeff_eq {f : ℝ → ℂ} {c : ℕ →
 
 open DLMF.Gamma in
 /-- The coefficients of `exp` of the shifted Stirling series at shift `1/2`. -/
+@[expose]
 noncomputable def CylinderLiouvilleGreen.stirlingExpCoeff : ℕ → ℂ
   | 0 => 1
   | n + 1 => (∑ k : Fin (n + 1),
@@ -271,8 +277,9 @@ theorem pcfGammaCoeff_initial  :
 
 /-- Polynomial pairs `(u_s,r_{s-1})`; the polynomial degree condition fixes the integration
 constant. Existence of the chosen polynomial is asserted separately, not inferred from choice.
-The `u`-equation coefficient is `3(s+1)` as in DLMF 12.10.11 (corrected 2026-10-20 from
+The `u`-equation coefficient is `3(s+1)` as in DLMF 12.10.11 (corrected from
 `3/2(s+1)`, for which no polynomial solution exists at `s = 0`). -/
+@[expose]
 def pcfOlverPair : ℕ → Polynomial ℝ × Polynomial ℝ
   | 0 => (1,0)
   | s+1 =>
@@ -283,17 +290,20 @@ def pcfOlverPair : ℕ → Polynomial ℝ × Polynomial ℝ
       p.natDegree ≤ if Even (s+1) then 3*(s+1)-2 else 3*(s+1)),r)
 
 /-- The polynomial coefficient U of order `s` in the Olver recurrence for cylinder expansions. -/
-@[dlmf 12.10.E11]
+@[expose,
+  dlmf 12.10.E11]
 def pcfOlverU (s : ℕ) : Polynomial ℝ :=
   (pcfOlverPair s).1
 
 /-- The auxiliary polynomial R paired with the next U coefficient in the Olver recurrence. -/
-@[dlmf 12.10.E12]
+@[expose,
+  dlmf 12.10.E12]
 def pcfOlverR (s : ℕ) : Polynomial ℝ :=
   (pcfOlverPair (s+1)).2
 
 /-- The derivative coefficient polynomial V obtained from the Olver U and R families. -/
-@[dlmf 12.10.E13]
+@[expose,
+  dlmf 12.10.E13]
 def pcfOlverV (s : ℕ) : Polynomial ℝ :=
   if s=0 then 1 else pcfOlverU s+C (1/2:ℝ)*X*pcfOlverU (s-1)-(pcfOlverPair (s-1)).2
 
@@ -566,6 +576,7 @@ theorem CylinderLiouvilleGreen.olver_exists {k : ℕ} (hk : 1 ≤ k) {r : Polyno
   · exact ⟨p, hp, hpd, hpp⟩
 
 /-- Parity–degree class: the support of `f` lies in `{n ≤ D : n ≡ e mod 2}`. -/
+@[expose]
 def HasParityDegreeSupport (e D : ℕ) (f : Polynomial ℝ) : Prop :=
   ∀ n, f.coeff n ≠ 0 → Even (n + e) ∧ n ≤ D
 

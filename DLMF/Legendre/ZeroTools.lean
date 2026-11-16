@@ -47,13 +47,14 @@ Simplicity of the zeros follows from the Wronskians DLMF 14.2.3–14.2.4. The ze
 continuity in the parameters. Helper names live in the namespace `LegendreSturm`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Topology
 
 namespace DLMF.Legendre
 
 /-- `y` (with derivative `y'`) solves `((1-x²) y')' + q y = 0` on `(-1, 1)`. -/
+@[expose]
 def IsLegendreTypeSolution (q y y' : ℝ → ℝ) : Prop :=
   ∀ x ∈ Ioo (-1:ℝ) 1, HasDerivAt y (y' x) x ∧
     HasDerivAt (fun t => (1 - t ^ 2) * y' t) (-(q x * y x)) x
@@ -68,6 +69,7 @@ theorem IsLegendreTypeSolution.neg {q y y' : ℝ → ℝ} (h : IsLegendreTypeSol
   · ring
 
 /-- The weighted Wronskian `(1-x²)(u'y - uy')` of two solutions. -/
+@[expose]
 def LegendreSturm.weightedWronskian (u u' y y' : ℝ → ℝ) (x : ℝ) : ℝ := (1 - x ^ 2) *
     (u' x * y x - u x * y' x)
 
@@ -748,6 +750,7 @@ open Complex DLMF.Hypergeometric DLMF.OrthogonalPolynomials
 open scoped Real Nat
 
 /-- The normalizing constant in `𝖯^{-m}_{m+j} = B (1-x²)^{m/2} C_j^{(m+1/2)}`. -/
+@[expose]
 noncomputable def LegendreSturm.polynomialConst (m : ℝ) (j : ℕ) : ℝ :=
   j ! / (2 ^ m * Real.Gamma (m + 1) * (ascPochhammer ℝ j).eval (2 * m + 1))
 

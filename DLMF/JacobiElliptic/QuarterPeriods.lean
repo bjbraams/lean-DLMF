@@ -28,7 +28,7 @@ shifts of the theta functions and the nome are in `DLMF.JacobiElliptic.Basic.The
   `K'(k)` are the real complete integrals.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 

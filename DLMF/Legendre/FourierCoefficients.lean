@@ -28,13 +28,14 @@ in `DLMF.Legendre.AdditionTools`.
   by the identity theorem.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 
 namespace DLMF.Legendre
 
 /-- Fourier coefficient on `[-π, π]`. -/
+@[expose]
 def AdditionTheorem.coeff (f : ℝ → ℂ) (n : ℤ) : ℂ :=
   1 / (2 * π) * ∫ t in (-π)..π, exp (-(n * t * I)) * f t
 

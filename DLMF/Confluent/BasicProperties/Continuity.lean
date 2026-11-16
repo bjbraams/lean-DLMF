@@ -38,7 +38,7 @@ continuous in its parameters and argument on the slit plane (DLMF §13.2).
   (DLMF 13.2.8).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 
@@ -116,6 +116,7 @@ theorem regularizedHGFun_of_neg_nat (a : ℂ) (n : ℕ) (z : ℂ) :
 
 /-- The entire numerator of Tricomi's connection formula:
 `U(a,c,z) = π/sin(πc) · tricomiD a c z` for noninteger `c`. -/
+@[expose]
 def tricomiD (a c z : ℂ) : ℂ :=
   regularizedHGFun {a} {c} z * (Gamma (a - c + 1))⁻¹ -
     z ^ (1 - c) * regularizedHGFun {a - c + 1} {2 - c} z * (Gamma a)⁻¹

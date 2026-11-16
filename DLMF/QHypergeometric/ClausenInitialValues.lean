@@ -14,7 +14,7 @@ The first three truncations identify the square of the four-phi-three sum with t
 five-phi-four sum. Fixed lower-parameter regularity supplies the needed cancellations.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries

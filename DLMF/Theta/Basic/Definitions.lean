@@ -35,7 +35,7 @@ the principal `q^{1/4}`, so `θⱼ(z, e^{iπτ}) = θⱼ(z|τ)` holds for `-1 < 
 `θ₃, θ₄` it holds for every `τ` (see `DLMF.Theta.SeriesAndZeros`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open DLMF.Elliptic
@@ -44,19 +44,23 @@ open scoped Real Topology
 namespace DLMF.Theta
 
 /-- Nome form `θ₃(z,q) = ∑_{n∈ℤ} q^{n²} e^{2inz}` (DLMF 20.2.3, §20.1). For `‖q‖ < 1`. -/
+@[expose]
 def jacobiThetaThreeQ (z q : ℂ) : ℂ := ∑' n : ℤ, q ^ (n ^ 2) * cexp (2 * I * n * z)
 
 /-- Nome form `θ₄(z,q) = ∑_{n∈ℤ} (-1)ⁿ q^{n²} e^{2inz}` (DLMF 20.2.4, §20.1). For `‖q‖ < 1`. -/
+@[expose]
 def jacobiThetaFourQ (z q : ℂ) : ℂ :=
   ∑' n : ℤ, (-1 : ℂ) ^ n * q ^ (n ^ 2) * cexp (2 * I * n * z)
 
 /-- Nome form `θ₂(z,q) = q^{1/4} ∑_{n∈ℤ} q^{n(n+1)} e^{(2n+1)iz}` (DLMF 20.2.2, §20.1), i.e.
 `∑ q^{(n+1/2)²} e^{(2n+1)iz}` with the principal fourth root `q^{1/4}`. For `‖q‖ < 1`. -/
+@[expose]
 def jacobiThetaTwoQ (z q : ℂ) : ℂ :=
   q ^ (1 / 4 : ℂ) * ∑' n : ℤ, q ^ (n * (n + 1)) * cexp ((2 * n + 1) * I * z)
 
 /-- Nome form `θ₁(z,q) = -i q^{1/4} ∑_{n∈ℤ} (-1)ⁿ q^{n(n+1)} e^{(2n+1)iz}` (DLMF 20.2.1, §20.1),
 with the principal fourth root `q^{1/4}`. For `‖q‖ < 1`. -/
+@[expose]
 def jacobiThetaOneQ (z q : ℂ) : ℂ :=
   -I * q ^ (1 / 4 : ℂ) * ∑' n : ℤ, (-1 : ℂ) ^ n * q ^ (n * (n + 1)) * cexp ((2 * n + 1) * I * z)
 
@@ -70,6 +74,7 @@ abbrev jacobiThetaThreeNullTau (τ : ℂ) : ℂ := jacobiThetaThreeTau 0 τ
 abbrev jacobiThetaFourNullTau (τ : ℂ) : ℂ := jacobiThetaFourTau 0 τ
 
 /-- `θ₁'(0|τ)`, the `z`-derivative of `θ₁(z|τ)` at `z = 0` (DLMF §20.1, §20.4). -/
+@[expose]
 def jacobiThetaOneDerivNullTau (τ : ℂ) : ℂ := deriv (fun z => jacobiThetaOneTau z τ) 0
 
 /-- The theta constant `θ₂(0,q)` (principal `q^{1/4}`). -/
@@ -82,9 +87,11 @@ abbrev jacobiThetaThreeNullQ (q : ℂ) : ℂ := jacobiThetaThreeQ 0 q
 abbrev jacobiThetaFourNullQ (q : ℂ) : ℂ := jacobiThetaFourQ 0 q
 
 /-- `θ₁'(0,q)`, the `z`-derivative of `θ₁(z,q)` at `z = 0`. -/
+@[expose]
 def jacobiThetaOneDerivNullQ (q : ℂ) : ℂ := deriv (fun z => jacobiThetaOneQ z q) 0
 
 /-- Theta functions indexed by `j = 1, 2, 3, 4` (`θⱼ(z|τ)`; other indices give `0`). -/
+@[expose]
 def jacobiThetaTau (j : ℕ) (z τ : ℂ) : ℂ :=
   match j with
   | 1 => jacobiThetaOneTau z τ
@@ -94,11 +101,13 @@ def jacobiThetaTau (j : ℕ) (z τ : ℂ) : ℂ :=
   | _ => 0
 
 /-- DLMF 20.2.5: the lattice points `z_{m,n} = (m + nτ)π`. -/
-@[dlmf 20.2.E5]
+@[expose,
+  dlmf 20.2.E5]
 def latticePoint (m n : ℤ) (τ : ℂ) : ℂ := (m + n * τ) * π
 
 /-- DLMF 20.2.10: the multiplier `M(z|τ) = e^{iz + iπτ/4}`. -/
-@[dlmf 20.2.E10]
+@[expose,
+  dlmf 20.2.E10]
 def thetaMultiplierM (z τ : ℂ) : ℂ := cexp (I * z + π * I * τ / 4)
 
 end DLMF.Theta

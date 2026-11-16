@@ -32,7 +32,7 @@ partial sums.
 * D. Duverney, *An Introduction to Hypergeometric Functions*, §2.2.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Nat Real Topology

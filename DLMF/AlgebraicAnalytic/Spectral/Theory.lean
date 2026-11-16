@@ -73,7 +73,7 @@ identifies the DLMF normalization.
 DLMF's `⟨u, v⟩` is linear in `u`, Mathlib's `⟪u, v⟫` in `v`: DLMF's `⟨f, φₙ⟩` is `⟪φₙ, f⟫`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory Complex intervalIntegral
 open scoped Topology InnerProductSpace ComplexConjugate

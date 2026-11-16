@@ -17,7 +17,7 @@ at exceptional leading coefficients; an equivalent with a zero leading term
 is not asserted. The approach at infinity retains the principal cut.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Asymptotics Bornology
 open scoped Real Topology

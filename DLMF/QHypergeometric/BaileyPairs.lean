@@ -33,18 +33,20 @@ The general transform assumes absolute summability of the double sum, which perm
 interchange of its two infinite sums.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Finset Filter DLMF.QSeries
 open scoped Topology
 namespace DLMF.QHypergeometric
 
 /-- The finite row of a general Bailey transform. -/
-@[dlmf 17.12.E2]
+@[expose,
+  dlmf 17.12.E2]
 def generalBaileyBeta (u v α : ℕ → ℂ) (n : ℕ) : ℂ :=
   ∑ j ∈ range (n + 1), α j * u (n - j) * v (n + j)
 
 /-- The infinite column of a general Bailey transform. -/
-@[dlmf 17.12.E2]
+@[expose,
+  dlmf 17.12.E2]
 def generalBaileyGamma (u v δ : ℕ → ℂ) (j : ℕ) : ℂ :=
   ∑' n : ℕ, if j ≤ n then δ n * u (n - j) * v (n + j) else 0
 
@@ -83,7 +85,8 @@ theorem general_bailey_transform (u v α δ : ℕ → ℂ)
 /-- DLMF 17.12: an infinite chain is obtained by successive applications of 17.12.5.
 The transform parameters may vary at each step. Every displayed quotient denominator,
 including the denominators in the Bailey-pair relation, is required to be nonzero. -/
-@[dlmf 17.12]
+@[expose,
+  dlmf 17.12]
 def IsBaileyChain (a q : ℂ) (α β : ℕ → ℕ → ℂ) : Prop :=
   (∀ k : ℕ, DLMF.Bailey.IsBaileyPair a q (α k) (β k)) ∧
   (∀ n : ℕ, DLMF.QSeries.qPochhammer q q n ≠ 0) ∧
@@ -186,14 +189,16 @@ theorem limiting_bailey_transform {a q : ℂ} {α β : ℕ → ℂ}
   linear_combination heq
 
 /-- The explicit numerator sequence of the Rogers–Ramanujan Bailey pair. -/
-@[dlmf 17.12.E6]
+@[expose,
+  dlmf 17.12.E6]
 def rogersBaileyAlpha (a q : ℂ) (n : ℕ) : ℂ :=
   DLMF.QSeries.qPochhammer a q n * (1 - a * q ^ (2 * n)) * (-1) ^ n *
     q ^ (n * n + n.choose 2) * a ^ n /
       (DLMF.QSeries.qPochhammer q q n * (1 - a))
 
 /-- The explicit denominator sequence of the Rogers–Ramanujan Bailey pair. -/
-@[dlmf 17.12.E6]
+@[expose,
+  dlmf 17.12.E6]
 def rogersBaileyBeta (q : ℂ) (n : ℕ) : ℂ :=
   (DLMF.QSeries.qPochhammer q q n)⁻¹
 

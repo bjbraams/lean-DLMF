@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMF.EllipticIntegrals.Basic
+
 public import DLMF.EllipticIntegrals.Addition
 public import DLMF.EllipticIntegrals.Asymptotics
 public import DLMF.EllipticIntegrals.Connection

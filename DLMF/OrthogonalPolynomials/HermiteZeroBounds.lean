@@ -32,7 +32,7 @@ enumerated through the Hermite–Laguerre identities.
 Zeros are indexed from zero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Real Set Polynomial
 open scoped Topology

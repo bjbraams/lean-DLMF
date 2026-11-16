@@ -26,7 +26,7 @@ the integral formulas of DLMF §§35.5–35.6.
 * `exists_posDef_sub_smul_one`: `T - εI ∈ Ω` for `T ∈ Ω` and small `ε > 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset
 open scoped ENNReal

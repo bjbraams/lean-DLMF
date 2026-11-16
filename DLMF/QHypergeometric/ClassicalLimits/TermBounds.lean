@@ -15,7 +15,7 @@ index as the positive real base tends to one. The residual q-factorial factor te
 to zero. Together these give a geometric ratio bound on the classical convergence domain.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Real Topology
@@ -25,6 +25,7 @@ namespace DLMF.QHypergeometric.ClassicalLimit
 open DLMF.QSeries
 
 /-- The product of the normalized shifted-factorial factors for a parameter list. -/
+@[expose]
 def normalizedProduct (a : List ℂ) (q : ℝ) (n : ℕ) : ℂ :=
   (a.map fun x => normalizedFactor x q n).prod
 
@@ -38,6 +39,7 @@ lemma tendsto_normalizedProduct (a : List ℂ) :
     simpa [normalizedProduct] using (tendsto_normalizedFactor a).mul ih
 
 /-- The remaining q-factorial ratio after normalization by `1 - q`. -/
+@[expose]
 def factorialRatio (q : ℝ) (n : ℕ) : ℂ :=
   (q : ℂ) ^ n * (1 - (q : ℂ)) / (1 - (q : ℂ) ^ (n + 1))
 
@@ -61,6 +63,7 @@ lemma tendsto_factorialRatio :
 
 /-- The ratio of successive scaled basic-hypergeometric terms, expressed in normalized factors.
 -/
+@[expose]
 def ratioMultiplier (a b : List ℂ) (q : ℝ) (z : ℂ) (n : ℕ) : ℂ :=
   normalizedProduct a q n / normalizedProduct b q n *
     factorialRatio q n ^ (b.length + 1 - a.length) * z

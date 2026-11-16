@@ -54,7 +54,7 @@ proved with formal power series: by `[tᵐ] (eᵗ - 1)ᵏ = k! S(m, k)/m!` its r
 * NIST DLMF §24.15; Horata (1991).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter
 open scoped Nat Real
@@ -68,6 +68,7 @@ section Umbral
 open Polynomial
 
 /-- The umbral functional `L(Xⁿ) = Bₙ` on `ℚ[X]`. -/
+@[expose]
 def umbralBernoulliRat : ℚ[X] →ₗ[ℚ] ℚ := Polynomial.lsum fun i =>
     (_root_.bernoulli i) • LinearMap.id
 
@@ -315,7 +316,8 @@ theorem padicNorm_bernoulli_sub_stirlingSecond_cube {p n : ℕ} (hp : p.Prime) (
 
 /-- DLMF §24.15(iv): the Lucas numbers `v₀ = 2`, `v₁ = 1`, `vₙ₊₁ = vₙ + vₙ₋₁`. (The Fibonacci
 numbers `uₙ` are Mathlib's `Nat.fib`.) -/
-@[dlmf 24.15.iv]
+@[expose,
+  dlmf 24.15.iv]
 def lucasNumber : ℕ → ℕ
   | 0 => 2
   | 1 => 1
@@ -356,6 +358,7 @@ private lemma sum_range_half_eq_of_odd_eq_zero {M : Type*} [AddCommMonoid M] (n 
     · rw [hf _ ho, add_zero, show (n + 1) / 2 = n / 2 by obtain ⟨m, hm⟩ := ho; omega]
 
 /-- The complex number `√5`. -/
+@[expose]
 noncomputable def sqrtFive : ℂ := ((Real.sqrt 5 : ℝ) : ℂ)
 
 /-- `(√5)² = 5`. -/

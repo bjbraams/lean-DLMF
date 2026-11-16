@@ -38,7 +38,7 @@ The primed theorems (real `h > 0`) are the proofs of the tagged statements
 the versions ending in of_sq_eq hold for complex `h` whose square `h² = q` is real.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 

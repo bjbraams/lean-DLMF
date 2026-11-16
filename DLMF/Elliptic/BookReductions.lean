@@ -16,7 +16,7 @@ Duverney, *An Introduction to Hypergeometric Functions*, Chapter 5, equations
 The functions in this area take the parameter `m=k²`, whereas the source uses the modulus.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter MeasureTheory Set
 open scoped Topology Real

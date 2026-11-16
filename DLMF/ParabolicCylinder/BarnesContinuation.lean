@@ -44,7 +44,7 @@ holomorphic in `a` off the poles of `Γ(A)`. The 12.5.9 case follows from 12.5.8
 `(-a, ±iz)`. The crossed residues encode the deformation of the separating contour.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -52,12 +52,14 @@ open DLMF.Core
 namespace DLMF.Confluent
 
 /-- Residue at the right-pole family t=(A+n)/2; the minus one half Jacobian is retained. -/
+@[expose]
 def pcfBarnesResidue (second : Bool) (a z : ℂ) (n : ℕ) : ℂ :=
   let A:=if second then 1/2-a else a+1/2; let r:=(A+n)/2;
       (-1)^(n+1)/(2*(n.factorial:ℂ))*Gamma r*2^r*z^(A+n)*(if second then cos (π*r) else 1)
 
 /-- The finite set of right-family poles crossed by replacing a separating contour with the vertical
 line Re t=c. -/
+@[expose]
 def pcfBarnesResidueSum (second : Bool) (a z : ℂ) (c : ℝ) : ℂ :=
   let A:=if second then 1/2-a else a+1/2; ∑ n ∈ Finset.range ((⌈2*c-A.re⌉:ℤ).toNat),
       pcfBarnesResidue second a z n
@@ -180,6 +182,7 @@ theorem CylinderBarnesContinuation.Gamma_bound_strip {c₁ c₂ : ℝ} (hc : 0 <
   · exact ⟨0, 0, le_rfl, fun x hx => absurd (hx.1.trans hx.2) h12⟩
 
 /-- The Barnes integrand `Γ(t) Γ(A-2t) 2^t z^{2t}` of DLMF 12.5.8 with `A = a + 1/2`. -/
+@[expose]
 def CylinderBarnesContinuation.integrand (A z t : ℂ) : ℂ := Gamma t *
     Gamma (A - 2*t) * 2^t * z^(2*t)
 
@@ -368,10 +371,12 @@ theorem CylinderBarnesContinuation.shift_none {A z : ℂ} (hz0 : z ≠ 0)
   exact hno m (by rw [show (A.re + m)/2 = t.re by linarith]; exact htS')
 
 /-- The residue of the Barnes integrand at `t = (A+n)/2` (with the `-1/2` Jacobian). -/
+@[expose]
 def CylinderBarnesContinuation.residue (A z : ℂ) (n : ℕ) : ℂ :=
   (-1)^(n+1)/(2*(n.factorial:ℂ)) * Gamma ((A+n)/2) * 2^((A+n)/2) * z^(A+n)
 
 /-- The removable-singularity form `(t - (A+n)/2) F(t)`. -/
+@[expose]
 def CylinderBarnesContinuation.removableIntegrand (A z : ℂ) (n : ℕ) (t : ℂ) : ℂ :=
   -(1/2) * Gamma t * Gamma (A - 2*t + n + 1) / (∏ j ∈ Finset.range n, (A - 2*t + j)) *
     2^t * z^(2*t)
@@ -506,6 +511,7 @@ theorem CylinderBarnesContinuation.shift_one {A z : ℂ} (hz0 : z ≠ 0)
   exact key
 
 /-- The number of poles `t = (A+n)/2` to the left of the line `Re t = c`. -/
+@[expose]
 def CylinderBarnesContinuation.poleCount (A : ℂ) (c : ℝ) : ℕ := (⌈2*c - A.re⌉).toNat
 
 /-- Estimate under the stated parameter and domain assumptions:
@@ -634,6 +640,7 @@ theorem CylinderBarnesContinuation.U_pos {a z : ℂ} (hz0 : z ≠ 0) (hz : |arg 
   linear_combination hsh
 
 /-- The line integral minus the crossed residues; independent of the line. -/
+@[expose]
 def CylinderBarnesContinuation.correctedIntegral (A z : ℂ) (c : ℝ) : ℂ :=
   (∫ y : ℝ, CylinderBarnesContinuation.integrand A z (c + y*I)) - 2*π*∑ n ∈
       Finset.range (CylinderBarnesContinuation.poleCount A c),
@@ -653,6 +660,7 @@ theorem CylinderBarnesContinuation.correctedIntegral_eq {A z : ℂ} (hz0 : z ≠
   · exact CylinderBarnesContinuation.shift hz0 hz hc₂ h hav₂ hav₁
 
 /-- A canonical admissible line, at distance `1/4` from the poles (in `2 Re t`). -/
+@[expose]
 def CylinderBarnesContinuation.canonicalLine (A : ℂ) : ℝ := (Int.fract A.re + 1/2)/2
 
 /-- Estimate under the stated parameter and domain assumptions:
@@ -805,6 +813,7 @@ theorem CylinderBarnesContinuation.residue_differentiableAt {z : ℂ} (hz0 : z �
   · exact (DifferentiableAt.const_cpow (by fun_prop) (Or.inl hz0))
 
 /-- The canonical-line value `G(a)` of the residue-corrected Barnes integral. -/
+@[expose]
 def CylinderBarnesContinuation.canonicalValue (z a : ℂ) : ℂ :=
     CylinderBarnesContinuation.correctedIntegral (1/2+1*a) z
     (CylinderBarnesContinuation.canonicalLine (1/2+1*a))

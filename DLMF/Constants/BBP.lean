@@ -33,7 +33,7 @@ evaluated by an explicit primitive. Gauss's formula follows from Mathlib's arcta
 formula, beside Mathlib's other Machin formulas.
 -/
 
-@[expose] public section
+public section
 
 open Real Filter MeasureTheory intervalIntegral Set
 

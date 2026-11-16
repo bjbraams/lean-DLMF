@@ -71,7 +71,7 @@ cotangent derivative, Eisenstein-series summability and dominated convergence fo
 This module uses results of the Tau Ceti contributors; see also `CREDITS.md`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Polynomial
 
@@ -115,6 +115,7 @@ private lemma Trigonometric.norm_sq_cos (z : ℂ) : ‖Complex.cos
       (Real.cos z.re)^2*(Real.cosh_sq_sub_sinh_sq z.im)
 
 /-- Real sign, including zero, used in the DLMF branch and table formulas. -/
+@[expose]
 def trigRealSign (x : ℝ) : ℝ := if 0<x then 1 else if x<0 then -1 else 0
 
 /-- DLMF 4.18.E3: cos le sinc le one. -/
@@ -621,17 +622,20 @@ theorem Trigonometric.riccati_ode_general {U : Set ℂ} (hU : IsOpen U) (hc : Is
     | linear_combination -m2
 
 /-- The linear oscillator equation, with a nonzero complex frequency. -/
-@[dlmf 4.20.E9]
+@[expose,
+  dlmf 4.20.E9]
 def IsTrigLinearSolution (a : ℂ) (w : ℂ→ℂ) (U : Set ℂ) : Prop :=
   ∀ z∈U,deriv (deriv w) z+a^2*w z=0
 
 /-- The trigonometric energy equation. -/
-@[dlmf 4.20.E10]
+@[expose,
+  dlmf 4.20.E10]
 def IsTrigEnergySolution (a : ℂ) (w : ℂ→ℂ) (U : Set ℂ) : Prop :=
   ∀ z∈U,(deriv w z)^2+a^2*(w z)^2=1
 
 /-- The trigonometric Riccati equation, considered away from poles of solutions. -/
-@[dlmf 4.20.E11]
+@[expose,
+  dlmf 4.20.E11]
 def IsTrigRiccatiSolution (a : ℂ) (w : ℂ→ℂ) (U : Set ℂ) : Prop :=
   ∀ z∈U,deriv w z-a^2*(w z)^2=1
 

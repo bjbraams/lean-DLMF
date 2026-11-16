@@ -42,7 +42,7 @@ cutoff, which implements DLMF's convention when a lower parameter is a negative 
 * `krawtchouk_generating_function`, `meixner_generating_function`: DLMF 18.23.3 and 18.23.4.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 

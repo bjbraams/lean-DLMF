@@ -14,7 +14,7 @@ Temme, *Special Functions* (1996), §1.1, (1.12), pp. 4–5.
 The rational tangent numbers use the canonical DLMF normalization.
 -/
 
-@[expose] public section
+public section
 open Finset
 namespace DLMF.BernoulliEuler
 

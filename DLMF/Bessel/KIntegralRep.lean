@@ -57,7 +57,7 @@ Tricomi integral representations (`DLMF.Confluent.IntegralRepresentations`), whi
   `ν ∉ ℤ`; integer orders follow by continuity in `ν`.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Set Filter
 open scoped Real Topology
@@ -67,6 +67,7 @@ noncomputable section
 namespace DLMF.Bessel
 
 /-- The kernel `exp(-z cosh t + ν t)` of the integral `K_ν(z) = ½ ∫_ℝ e^{-z cosh t + νt} dt`. -/
+@[expose]
 def besselKKernel (ν z : ℂ) (t : ℝ) : ℂ := exp (-(z * (Real.cosh t : ℂ)) + ν * t)
 
 /-- Identity under the stated parameter and domain assumptions: `‖besselKKernel ν z t‖ = Real.exp
@@ -143,6 +144,7 @@ theorem norm_cosh_pow_mul_besselKKernel_le {ν z : ℂ} {c M : ℝ} (hz : c ≤ 
     _ = Real.exp (-(c * Real.cosh t) + (M + j) * |t|) := by rw [← Real.exp_add]; ring_nf
 
 /-- The moments `Ψ_j(ν, z) = ∫_ℝ cosh^j t · e^{-z cosh t + νt} dt`. -/
+@[expose]
 def besselKMoment (j : ℕ) (ν z : ℂ) : ℂ := ∫ t : ℝ, (Real.cosh t : ℂ) ^ j * besselKKernel ν z t
 
 /-- The kernel `(fun t : ℝ => (Real.cosh t : ℂ) ^ j * besselKKernel ν z t)` is integrable. -/
@@ -336,6 +338,7 @@ theorem kIntRightHalfPlane_subset_slitPlane : kIntRightHalfPlane ⊆ slitPlane :
 
 /-- The Wronskian-type combination `z (Φ g' - Φ' g)` of the moment integral `Φ = Ψ₀` with a
 solution `g` of the modified Bessel equation. -/
+@[expose]
 def besselKMomentWronskian (ν : ℂ) (g : ℂ → ℂ) (z : ℂ) : ℂ :=
   z * (besselKMoment 0 ν z * deriv g z + besselKMoment 1 ν z * g z)
 
@@ -888,6 +891,7 @@ theorem norm_besselK_le_exp {ν w : ℂ} (hw : 0 < w.re) {s : ℝ} (hs : 0 < s)
   linarith
 
 /-- The open sector `|ph z| < π/4`, written as `|Im z| < Re z`. -/
+@[expose]
 def BesselKIntegral.quarterSector : Set ℂ := {z : ℂ | |z.im| < z.re}
 
 /-- The indicated domain is open: `IsOpen BesselKIntegral.quarterSector`. -/

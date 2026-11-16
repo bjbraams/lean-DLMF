@@ -15,7 +15,7 @@ factor `(1-aq^(2n))/(1-a)`. Negative indices use the shifted finite square-root 
 only the shifted upper-root products need to be nonzero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Topology

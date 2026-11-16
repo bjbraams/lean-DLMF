@@ -40,7 +40,7 @@ integral is evaluated without contour deformation: its imaginary part `W(a)` sat
   (DLMF 5.9.3).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory intervalIntegral
 
@@ -99,7 +99,8 @@ theorem Gamma_laplace_power {μ ν z : ℂ} (hμ : 0 < μ.re) (hμi : μ.im = 0)
   ring
 
 /-- Binet's integrand. -/
-@[dlmf 5.9.E2_5]
+@[expose,
+  dlmf 5.9.E2_5]
 def binetPhi (t : ℝ) : ℝ :=
   1 - t * Real.cot t + Real.log (t / Real.sin t)
 
@@ -342,12 +343,15 @@ theorem abs_binetPhi_sub_le {θ : ℝ} (h0 : 0 < θ) (h1 : θ ≤ 1) :
 
 /-- The path `w = θ e^{iθ}/sin θ` of Binet's loop integral, in the logarithmic coordinate
 `log w = log (θ / sin θ) + iθ`, for `0 < θ < π`. -/
+@[expose]
 def binetPathLog (θ : ℝ) : ℂ := (Real.log (θ / Real.sin θ) : ℂ) + θ * I
 
 /-- The derivative of `binetPathLog`. -/
+@[expose]
 def binetPathLogDeriv (θ : ℝ) : ℂ := ((1 / θ - Real.cot θ : ℝ) : ℂ) + I
 
 /-- The integrand `e^{c w} w^{b} d(log w)` along the path. -/
+@[expose]
 def binetPathTerm (b c θ : ℝ) : ℂ :=
   exp (c * exp (binetPathLog θ) + b * binetPathLog θ) * binetPathLogDeriv θ
 
@@ -471,6 +475,7 @@ theorem norm_binetPathLogDeriv_le {θ : ℝ} (hθ : θ ∈ Ioo 0 π) :
     _ ≤ _ := by linarith
 
 /-- The uniform bound on the integrand. -/
+@[expose]
 def binetPathBound (b c₁ c₂ : ℝ) : ℝ :=
   3 * Real.exp (2 * c₂) * (π ^ 2 / 2) ^ (⌈|b|⌉₊ + 1) * (⌈|b|⌉₊ + 1).factorial /
     (c₁ * π / 3) ^ (⌈|b|⌉₊ + 1)
@@ -526,6 +531,7 @@ theorem integrableOn_binetPathTerm (b : ℝ) {c : ℝ} (hc : 0 < c) :
       norm_binetPathTerm_le hc le_rfl le_rfl hθ)
 
 /-- The antiderivative `e^{c w} w^{b}` along the path. -/
+@[expose]
 def binetPathF (b c θ : ℝ) : ℂ := exp (c * exp (binetPathLog θ) + b * binetPathLog θ)
 
 /-- The path integrand with `b + 1` is `F(b, c) · w · d(log w)/dθ`, where `F = e^(cw) w^b`. -/
@@ -607,6 +613,7 @@ theorem tendsto_binetPathF_pi (b : ℝ) {c : ℝ} (hc : 0 < c) :
     exact tendsto_nhdsWithin_of_tendsto_nhds this
 
 /-- The integral of the path integrand. -/
+@[expose]
 def binetPathInt (b c : ℝ) : ℂ := ∫ θ in Ioo 0 π, binetPathTerm b c θ
 
 /-- Integration by parts along the path. -/
@@ -656,6 +663,7 @@ theorem hasDerivAt_binetPathInt (b : ℝ) {c₀ : ℝ} (hc₀ : 0 < c₀) :
   exact h.2
 
 /-- The imaginary part of the path integral. -/
+@[expose]
 def binetPathIm (b c : ℝ) : ℝ := (binetPathInt b c).im
 
 /-- Recurrence for the imaginary parts of the path integrals: `c P(b + 1, c) + b P(b, c) = 0`. -/
@@ -734,6 +742,7 @@ theorem binetPhi_neg (θ : ℝ) : binetPhi (-θ) = binetPhi θ := by
   rw [div_neg]; ring
 
 /-- The Laplace integral of `binetPhi` over `(0, π)`. -/
+@[expose]
 def binetLaplace (x : ℝ) : ℝ := ∫ θ in Ioo 0 π, Real.exp (-x * binetPhi θ)
 
 /-- `x φ(s/√x) → s²/2` as `x → ∞`, for `s > 0`. -/
@@ -853,6 +862,7 @@ theorem integral_binetPhi_symm {x : ℝ} (hx : 0 ≤ x) :
     intervalIntegral.integral_of_le Real.pi_pos.le, integral_Ioc_eq_integral_Ioo]
 
 /-- The normalized path integral `W(a) = Im ∫ e^{w} w^{-a} dw`, which equals `π/Γ(a)`. -/
+@[expose]
 def binetW (a : ℝ) : ℝ := binetPathIm (1 - a) 1
 
 /-- `W(a) = a^(1-a) e^a ∫₀^π e^(-a φ)` for `a > 0`. -/

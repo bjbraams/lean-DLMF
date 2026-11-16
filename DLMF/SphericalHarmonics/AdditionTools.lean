@@ -25,7 +25,7 @@ files.
   DLMF §14.30(i).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set DLMF.Hypergeometric DLMF
 open scoped Real Topology ComplexConjugate

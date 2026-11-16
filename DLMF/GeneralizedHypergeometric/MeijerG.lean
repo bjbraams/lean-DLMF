@@ -19,11 +19,12 @@ The definitions (parameters, contours, the kernel, `meijerGLog` and `meijerG`) a
 * `meijerG_contour_exists`, `meijerG_contour_integrable`: admissible contours exist and the
   integrals converge in the regions stated by DLMF.
 * `meijerG_contour_independent`: the value does not depend on the contour type.
-* `meijerGLog_eq_of_value`, `meijerGLog_analytic`, `meijerGLog_parameter_continuous`: the
+* `meijerGLog_eq_of_value`, `analyticOnNhd_meijerGLog`,
+  `tendsto_meijerGLog_of_continuous_parameters`: the
   value, its analyticity and parameter continuity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat
 namespace DLMF.Hypergeometric
@@ -62,14 +63,14 @@ theorem meijerGLog_eq_of_value {P : MeijerGParameters} {w v : ℂ} (h : MeijerGH
 
 /-- 16.17: meijerGLog analytic. -/
 @[dlmf 16.17]
-theorem meijerGLog_analytic (P : MeijerGParameters) (hP : P.Valid) :
+theorem analyticOnNhd_meijerGLog (P : MeijerGParameters) (hP : P.Valid) :
     AnalyticOnNhd ℂ (meijerGLog P) {w | MeijerGConvergesLog P w} := by
   sorry
 
 /-- Bottom-pole collisions remain meaningful in the contour definition; finite multiplicity
 collisions are not discarded. -/
 @[dlmf 16.17]
-theorem meijerGLog_parameter_continuous {A B : ℝ→List ℂ} {P : MeijerGParameters} {w : ℂ}
+theorem tendsto_meijerGLog_of_continuous_parameters {A B : ℝ→List ℂ} {P : MeijerGParameters} {w : ℂ}
     (hA : A 0=P.a) (hB : B 0=P.b)
     (hparam : ∃ r>0,∃ a b : ℝ→ℕ→ℂ,
       (∀ t : ℝ,|t|<r→A t=List.ofFn (fun i : Fin P.p => a t i)) ∧

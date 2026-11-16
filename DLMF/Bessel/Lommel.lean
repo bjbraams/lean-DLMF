@@ -40,7 +40,7 @@ cancelled so that it vanishes at `0⁺` for every `re ν > -1`.
 * Temme, *Special Functions*, §9.9 and §10.3.1.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Real Topology
@@ -93,6 +93,7 @@ theorem hasDerivAt_lommel (ν : ℂ) {α β t : ℝ} (hα : 0 < α) (hβ : 0 < �
   ring
 
 /-- The entire factor `₀F̃₁(μ+1; -s/4)` of `J_μ`. -/
+@[expose]
 noncomputable def besselJCore (μ s : ℂ) : ℂ :=
   regularizedHGFun (∅ : Multiset ℂ) {μ + 1} (-(s / 4))
 
@@ -285,6 +286,7 @@ theorem integral_besselJ_orthogonal {ν : ℂ} (hν : -1 < ν.re) {α β : ℝ} 
 
 /-- The primitive `t²(J_{ν+1}(αt)² + J_ν(αt)²)/2 - (ν/α) t J_ν(αt) J_{ν+1}(αt)` of
 `t J_ν(αt)²`. -/
+@[expose]
 def besselNormPrimitive (ν : ℂ) (α t : ℝ) : ℂ :=
   (t : ℂ) ^ 2 * (besselJ (ν + 1) (α * t) ^ 2 + besselJ ν (α * t) ^ 2) / 2 -
     ν / α * t * besselJ ν (α * t) * besselJ (ν + 1) (α * t)

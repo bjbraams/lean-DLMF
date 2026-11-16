@@ -34,7 +34,7 @@ blocks of `M`, each `o(N)`.
 which derives it from TauCeti's prime ideal theorem for `ℚ` (`TauCeti.primeIdealTheorem`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Asymptotics Finset ArithmeticFunction Chebyshev IsDedekindDomain
 open scoped NumberField ArithmeticFunction.Moebius ArithmeticFunction.zeta

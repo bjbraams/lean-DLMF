@@ -16,7 +16,7 @@ Laurent coefficient arithmetic. The particular solution may depend on the
 sector and the prescribed truncation; no global all-orders solution is asserted.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Complex Asymptotics
 open scoped Topology Real BigOperators
@@ -24,6 +24,7 @@ open scoped Topology Real BigOperators
 namespace DLMF.AsymptoticApproximations.RankOneForcing
 
 /-- Coefficients of the normalized inhomogeneous Laurent expansion. -/
+@[expose]
 def coefficient (pc qc rc : ℕ → ℂ) (α : ℂ) : ℕ → ℂ
   | 0 => rc 0 / qc 0
   | n + 1 =>
@@ -54,6 +55,7 @@ theorem coefficient_succ (pc qc rc : ℕ → ℂ) (α : ℂ) (n : ℕ) :
 
 /-- The coefficient of `z⁻ⁿ` in the conjugated inhomogeneous differential operator
 `A''+(p+2α/z)A'+(q+αp/z+α(α-1)/z²)A`. -/
+@[expose]
 def operatorCoefficient (pc qc : ℕ → ℂ) (α : ℂ) (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   (∑ s : Fin (n + 1), qc (n - s) * a s) +
     (∑ s : Fin n, (α - (s : ℂ)) * pc (n - 1 - s) * a s) +

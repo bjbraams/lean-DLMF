@@ -39,7 +39,7 @@ recurrence, then removes the restriction `Re a > 0`.
 This module uses results of the Tau Ceti contributors; see also `CREDITS.md`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory intervalIntegral
 

@@ -16,7 +16,7 @@ pp. 242–243, 250, synopses TEM-09-12/14. Enumerations are complete and increas
 so their indexing cannot be shifted by omitting finitely many zeros.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Asymptotics
 open scoped Real Topology Nat
 namespace DLMF.Bessel

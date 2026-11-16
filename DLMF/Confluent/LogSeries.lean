@@ -37,7 +37,7 @@ small-argument remainder estimates.
 Convergence is proved by differentiating Kummer's series in its parameters.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set FormalMultilinearSeries DLMF.Hypergeometric
 open scoped Real Nat Topology ENNReal
 noncomputable section
@@ -47,11 +47,13 @@ namespace DLMF.Confluent
 open DLMF.Gamma
 
 /-- Coefficients of the analytic part of the integer-parameter logarithmic expansion. -/
+@[expose]
 def tricomiLogSeriesCoeff (a : ℂ) (n k : ℕ) : ℂ :=
   pochhammer a k / k.factorial * (Gamma ((n : ℂ) + 1 + k))⁻¹ *
     (digamma (a + k) - digamma (k + 1) - digamma ((n : ℂ) + 1 + k))
 
 /-- The analytic part that accompanies `log z` in the integer-parameter U expansion. -/
+@[expose]
 def tricomiLogSeries (a : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∑' k : ℕ, tricomiLogSeriesCoeff a n k * z ^ k
 
@@ -107,6 +109,7 @@ theorem tricomi_log_series_split (a : ℂ) (n : ℕ) {z : ℂ} (hz : z ≠ 0)
 
 /-- Coefficients of the analytic logarithmic part multiplied by `1/Γ(a-n)`, with
 `ψ(a+k)/Γ(a-n)` written as `-(a-n)_{n+k} (1/Γ)'(a+k)`; meaningful for all `a`. -/
+@[expose]
 def tricomiLogSeriesRecipGammaCoeff (a : ℂ) (n k : ℕ) : ℂ :=
   pochhammer a k / k.factorial * (Gamma ((n : ℂ) + 1 + k))⁻¹ *
     (-((Gamma (a - n))⁻¹ * (digamma (k + 1) + digamma ((n : ℂ) + 1 + k))) -
@@ -114,6 +117,7 @@ def tricomiLogSeriesRecipGammaCoeff (a : ℂ) (n k : ℕ) : ℂ :=
 
 /-- The analytic part accompanying `log z` in the integer-parameter U expansion, multiplied by
 `1/Γ(a-n)`; it equals `tricomiLogSeries a n z / Γ(a-n)` when `a - n` is not a pole. -/
+@[expose]
 def tricomiLogSeriesRecipGamma (a : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∑' k : ℕ, tricomiLogSeriesRecipGammaCoeff a n k * z ^ k
 

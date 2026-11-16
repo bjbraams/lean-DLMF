@@ -14,9 +14,21 @@ public import DLMF.IncompleteGamma.UniformAsymptotics
 The fixed-argument expansion and endpoint auxiliary functions for DLMF 8.18.1–8.18.7,
 including the generating kernel, its real analyticity, and its Taylor coefficients.
 The endpoint moments satisfy the recurrence and initial-value identities in DLMF 8.18.4–8.18.5.
+
+## Main results
+
+* `Statistical.incompleteBeta_large_a_fixed_x`: Fixed-argument incomplete-Beta expansion, with a
+  finite shifted remainder.
+* `Statistical.incompleteBeta_large_a_integer_b_exact`: Formula under the stated hypotheses:
+  `regularizedIncompleteBeta a b x=Gamma (a+b)*(x : ℂ)^(a : ℂ)*(1-x : ℂ)^((b : ℂ)-1)*(∑ k ∈
+  Finset.range N, ((x : ℂ)/(1-x))^k/(Gamma (a+k+1)*Gamma ((b : ℂ)-k)))`.
+* `Statistical.Real.betaXi`: The endpoint variable ξ.
+* `Statistical.Real.betaGeneratingCoeff`: Taylor coefficients d_k at ξ.
+* `Statistical.betaAuxF_recurrence`: Identity under the stated parameter and domain assumptions:
+  `a*betaAuxF (k+1) a b ξ=(k+b-a*ξ)*betaAuxF k a b ξ+k*ξ*betaAuxF (k-1) a b ξ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -253,20 +265,24 @@ theorem incompleteBeta_large_a_integer_b_exact {a : ℝ} (ha : 0 < a) {b N : ℕ
       (Gamma (a+b) * X^(a:ℂ) * Y^((b:ℂ)-1)) * S b * hRY
 
 /-- The endpoint variable ξ. -/
-@[dlmf 8.18.E2]
+@[expose,
+  dlmf 8.18.E2]
 def Real.betaXi (x : ℝ) : ℝ :=
   -Real.log x
 
 /-- The removable generating function at t=0. -/
+@[expose]
 def Real.betaGeneratingKernel (b t : ℝ) : ℝ :=
   if t=0 then 1 else ((1-Real.exp (-t))/t)^(b-1)
 
 /-- Taylor coefficients d_k at ξ. -/
-@[dlmf 8.18.E6]
+@[expose,
+  dlmf 8.18.E6]
 def Real.betaGeneratingCoeff (b ξ : ℝ) (k : ℕ) : ℝ :=
   iteratedDeriv k (Real.betaGeneratingKernel b) ξ/(k.factorial : ℝ)
 
 /-- The endpoint auxiliary functions F_k. -/
+@[expose]
 def betaAuxF (k : ℕ) (a b ξ : ℝ) : ℂ :=
   (∫ t : ℝ in Ioi ξ, (t-ξ)^k*t^(b-1)*Real.exp (-a*t))/Gamma b
 

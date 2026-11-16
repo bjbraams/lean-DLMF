@@ -28,7 +28,7 @@ The transformed equations come from `IsODE2SolutionOn.affine`
 and its limit as `ε → 0` are given.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Complex
 open scoped Topology

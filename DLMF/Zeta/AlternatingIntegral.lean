@@ -19,7 +19,7 @@ The integral kernel for DLMF 25.11.35 splits into a Gamma Fourier kernel and an
 absolutely integrable remainder when the shift parameter lies on the imaginary axis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Topology

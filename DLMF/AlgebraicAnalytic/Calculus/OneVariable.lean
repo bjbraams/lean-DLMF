@@ -52,7 +52,7 @@ L'Hôpital's rule with an unbounded denominator uses the increment comparison th
 `DLMFMathlib.Analysis.Calculus.LHopitalInfinity`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology NNReal ENNReal Nat

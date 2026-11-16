@@ -63,7 +63,7 @@ of the root has the wrong sign. The correct factor is the continuous branch with
 principal value is that branch.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Matrix Finset
 open scoped Real
@@ -75,19 +75,22 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-! ## Symplectic matrices (DLMF 21.5.1–21.5.3) -/
 
 /-- DLMF's `J_{2g} = [[0, I], [-I, 0]]` (DLMF §21.1). It is `-Matrix.J` in Mathlib. -/
-@[dlmf 21.1 "J_{2g}"]
+@[expose,
+  dlmf 21.1 "J_{2g}"]
 def symplecticJ (ι : Type*) [DecidableEq ι] (R : Type*) [CommRing R] :
     Matrix (ι ⊕ ι) (ι ⊕ ι) R :=
   Matrix.fromBlocks 0 1 (-1) 0
 
 /-- The symplectic condition `Γ J_{2g} Γᵀ = J_{2g}` (DLMF 21.5.2). -/
-@[dlmf 21.5.E2]
+@[expose,
+  dlmf 21.5.E2]
 def IsSymplectic {R : Type*} [CommRing R] (Γ : Matrix (ι ⊕ ι) (ι ⊕ ι) R) : Prop :=
   Γ * symplecticJ ι R * Γᵀ = symplecticJ ι R
 
 /-- The block matrix `Γ = [[A, B], [C, D]]` of integer `g × g` matrices is symplectic
 (DLMF 21.5.1–21.5.2). -/
-@[dlmf 21.5.E1]
+@[expose,
+  dlmf 21.5.E1]
 def IsSymplecticBlocks (A B C D : Matrix ι ι ℤ) : Prop :=
   IsSymplectic (Matrix.fromBlocks A B C D)
 

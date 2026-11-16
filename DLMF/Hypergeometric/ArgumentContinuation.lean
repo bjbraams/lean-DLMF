@@ -27,7 +27,7 @@ Euler's transformation are lifted here from the unit disk with the identity prin
 * `regularizedGaussHypergeometric_euler`: Euler's transformation 15.8.1 on the cut plane.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory intervalIntegral
 open scoped Real Nat Topology Interval ComplexOrder

@@ -37,7 +37,7 @@ one used in the AAR-based parts of the project. The series `ψ(x) = -γ + ∑ (1
 and the trigamma function are in `DLMF.Gamma.Digamma`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 
@@ -52,6 +52,7 @@ open _root_.Real
 local notation "γ" => eulerMascheroniConstant
 
 /-- The real digamma function `ψ(x) = Γ'(x)/Γ(x)`. -/
+@[expose]
 def digamma (x : ℝ) : ℝ :=
   deriv Gamma x / Gamma x
 

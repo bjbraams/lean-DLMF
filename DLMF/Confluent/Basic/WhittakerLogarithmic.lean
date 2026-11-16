@@ -17,7 +17,7 @@ without reducing its imaginary part modulo `2*pi`. Olver, *Asymptotics and Speci
 Functions*, Chapter 7, §10, pp. 260–262; DLMF 13.14.3.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 
@@ -27,6 +27,7 @@ namespace DLMF.Confluent
 parameter pair. The exponential power is normalized by the chosen logarithm `w`,
 and Tricomi's whole-parameter limits supply exceptional second parameters.
 Olver, Chapter 7, §10, pp. 260–262; DLMF 13.14.3. -/
+@[expose]
 def whittakerWContinuedOnLog (κ μ w : ℂ) : ℂ :=
   exp (-exp w / 2) * exp ((μ + 1 / 2) * w) *
     kummerUContinuedOnLog (μ - κ + 1 / 2) (1 + 2 * μ) w

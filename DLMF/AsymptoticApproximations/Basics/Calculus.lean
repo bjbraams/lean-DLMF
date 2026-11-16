@@ -17,7 +17,7 @@ subsector strictly inside its open sector, as in DLMF §2.1(ii). Tail integratio
 power series is supplied by `Asymptotics.HasAsymptoticExpansion.integral_Ioi_inv_pow`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Asymptotics Finset Bornology
 open scoped Topology

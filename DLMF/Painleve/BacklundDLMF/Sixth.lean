@@ -31,7 +31,7 @@ All maps are stated on open sets where their denominators do not vanish. Roots s
 `z^{1/4}` and `√w` are replaced by arbitrary functions with the right power and derivative.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 

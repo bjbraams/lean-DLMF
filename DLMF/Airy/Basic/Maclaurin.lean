@@ -21,7 +21,7 @@ public import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
   `hasSum_airyBiDeriv_maclaurin`: DLMF 9.4.1–9.4.4.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex DLMF.Hypergeometric
 open scoped Real Nat

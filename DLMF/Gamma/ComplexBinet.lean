@@ -38,7 +38,7 @@ unit shift by `(x + 1/2) log(1 + 1/x) - 1` and tend to `0`. The identity theorem
 * `tendsto_norm_Gamma_vertical_div`: `|Γ(x+iy)| ~ √(2π) y^{x-1/2} e^{-πy/2}` as `y → +∞`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Set
 open scoped Real Topology
@@ -50,6 +50,7 @@ namespace DLMF.Gamma
 /-! ### The periodic weight -/
 
 /-- Stieltjes' periodic weight `P(t) = ({t} - {t}²)/2`. -/
+@[expose]
 def binetWeight (t : ℝ) : ℝ := (Int.fract t - Int.fract t ^ 2) / 2
 
 /-- The periodic Binet weight `({t} - {t}²)/2` is nonnegative. -/
@@ -124,9 +125,11 @@ theorem exists_ball_mul_one_add_le_norm_add {z₀ : ℂ} (hz : z₀ ∈ slitPlan
 /-! ### Binet's function in Stieltjes' form -/
 
 /-- Binet's function in Stieltjes' form, `μ(z) = ∫₀^∞ P(t)/(z+t)² dt`. -/
+@[expose]
 def binetMu (z : ℂ) : ℂ := ∫ t in Ioi (0 : ℝ), (binetWeight t : ℂ) / (z + t) ^ 2
 
 /-- The real form of `binetMu`. -/
+@[expose]
 def binetMuReal (x : ℝ) : ℝ := ∫ t in Ioi (0 : ℝ), binetWeight t / (x + t) ^ 2
 
 /-- If `c(1 + t) ≤ |z + t|`, then `|w(t)/(z + t)^(n+2)| ≤ (1/8) c^(-(n+2)) (1 + t)^(-2)` for the
@@ -376,6 +379,7 @@ theorem binetMuReal_eq_binetIntegral {x : ℝ} (hx : 0 < x) : binetMuReal x = bi
 /-! ### Binet's formula on the slit plane -/
 
 /-- The Stirling exponent `(z - 1/2) log z - z + (1/2) log 2π + μ(z)`. -/
+@[expose]
 def binetExponent (z : ℂ) : ℂ :=
   (z - 1 / 2) * log z - z + (1 / 2) * log (2 * π) + binetMu z
 

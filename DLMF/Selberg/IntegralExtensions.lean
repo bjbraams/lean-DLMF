@@ -16,7 +16,7 @@ statement extends the existing positive-coupling theorem to its full convergence
 All powers of positive real bases use the real logarithm.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Finset Set Complex
 

@@ -48,7 +48,7 @@ Abel's identity is stated given a primitive `F` of `f`, so that `e^{-∫ f} = e^
 of parameters is stated given primitives of `w₁ r/𝒲` and `w₂ r/𝒲`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology ContDiff

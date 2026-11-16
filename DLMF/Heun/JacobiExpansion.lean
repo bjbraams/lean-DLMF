@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic
+public import DLMF.Heun.Basic.Definitions
 public import DLMFMathlib.Analysis.Complex.Joukowski
 public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
@@ -22,7 +22,7 @@ The accessory parameter is `q = a * b * h`; the general project Heun equation
 continues to use the unrestricted accessory parameter `q`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology BigOperators Real
@@ -33,32 +33,38 @@ namespace DLMF.Heun.JacobiExpansion
 
 /-- Kristensson, (8.10), p. 148: the coefficient of the next basis polynomial
 in multiplication by `z`, including the separately normalized index zero. -/
+@[expose]
 def upperCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
   if n = 0 then -c / (c + d) else
     -((n : ℂ) + c + d - 1) * (n + c) /
       ((2 * n + c + d - 1) * (2 * n + c + d))
 
 /-- Kristensson, (8.10): the diagonal multiplication coefficient. -/
+@[expose]
 def diagonalCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
   if n = 0 then c / (c + d) else
     1 / 2 + (c + d - 2) * (c - d) /
       (2 * (2 * n + c + d - 2) * (2 * n + c + d))
 
 /-- Kristensson, (8.10): the coefficient of the previous basis polynomial. -/
+@[expose]
 def lowerCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
   if n = 0 then 0 else -((n : ℂ) * (n + d - 1)) /
     ((2 * n + c + d - 1) * (2 * n + c + d - 2))
 
 /-- Kristensson, (8.11): the upper coefficient for `z(z-1) d/dz`. -/
+@[expose]
 def derivativeUpperCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
   (n : ℂ) * upperCoefficient c d n
 
 /-- Kristensson, (8.11): the diagonal coefficient for `z(z-1) d/dz`. -/
+@[expose]
 def derivativeDiagonalCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
   if n = 0 then 0 else (n : ℂ) * (n + c + d - 1) * (c - d) /
     ((2 * n + c + d - 2) * (2 * n + c + d))
 
 /-- Kristensson, (8.11): the lower coefficient for `z(z-1) d/dz`. -/
+@[expose]
 def derivativeLowerCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
   -((n : ℂ) + c + d - 1) * lowerCoefficient c d n
 
@@ -135,17 +141,20 @@ theorem basis_ratio_asymptotic_uniform {c d : ℂ} (hc : ∀ k : ℕ, c ≠ -(k 
 
 /-- Kristensson, Lemma 8.2, pp. 151–153: the lower-row denominator of the
 coefficient recurrence for a Heun expansion in normalized Jacobi polynomials. -/
+@[expose]
 def recurrenceDenominator (a b c d e : ℂ) (n : ℕ) : ℂ :=
   e * derivativeLowerCoefficient c d (n + 1) +
     (a * b + ((n : ℂ) + 1) * (n + c + d)) * lowerCoefficient c d (n + 1)
 
 /-- Kristensson, Lemma 8.2: the leading recurrence coefficient `E_n`. -/
+@[expose]
 def recurrenceFirstCoefficient (A h a b c d e : ℂ) (n : ℕ) : ℂ :=
   -(e * derivativeDiagonalCoefficient c d n +
       (a * b + (n : ℂ) * (n + c + d - 1)) * diagonalCoefficient c d n -
         a * b * h - A * n * (n + c + d - 1)) / recurrenceDenominator a b c d e n
 
 /-- Kristensson, Lemma 8.2: the trailing recurrence coefficient `F_n`, for `n≥1`. -/
+@[expose]
 def recurrenceSecondCoefficient (a b c d e : ℂ) (n : ℕ) : ℂ :=
   -(e * derivativeUpperCoefficient c d (n - 1) +
       (a * b + ((n : ℂ) - 1) * (n + c + d - 2)) * upperCoefficient c d (n - 1)) /

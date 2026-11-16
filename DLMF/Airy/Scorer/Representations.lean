@@ -38,7 +38,7 @@ The Stieltjes and principal-value formulas 9.12.22, 9.12.23 are proved in
 `DLMF.Airy.Scorer.Stieltjes`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -49,11 +49,13 @@ open DLMF.Core
 namespace DLMF.Airy
 
 /-- The determinant of the value/first-derivative/second-derivative matrix. -/
+@[expose]
 def airyWronskian3 (f g h : ℂ → ℂ) (z : ℂ) : ℂ :=
   f z * (deriv g z * deriv (deriv h) z - deriv h z * deriv (deriv g) z) -
     g z * (deriv f z * deriv (deriv h) z - deriv h z * deriv (deriv f) z) +
     h z * (deriv f z * deriv (deriv g) z - deriv g z * deriv (deriv f) z)
 /-- Uniform numerical separation of a third-order fundamental system. -/
+@[expose]
 def IsWellConditionedTripleOn (f g h : ℂ → ℂ) (s : Set ℂ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ z ∈ s,
     ‖f z‖ * (‖deriv g z‖ * ‖deriv (deriv h) z‖ + ‖deriv h z‖ * ‖deriv (deriv g) z‖) +
@@ -62,6 +64,7 @@ def IsWellConditionedTripleOn (f g h : ℂ → ℂ) (s : Set ℂ) : Prop :=
         C * ‖airyWronskian3 f g h z‖
 
 /-- Solutions of the inhomogeneous Airy equation `w'' = z w + c`. -/
+@[expose]
 def IsAiryInhomSol (c : ℂ) (w w' : ℂ → ℂ) : Prop :=
   ∀ z, HasDerivAt w (w' z) z ∧ HasDerivAt w' (z * w z + c) z
 
@@ -367,6 +370,7 @@ theorem scorerHi_connection (z : ℂ) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     push_cast; sqrt3_ring
 
 /-- Maclaurin coefficient of Gi, DLMF 9.12.15. -/
+@[expose]
 def scorerGiCoeff (k : ℕ) : ℂ :=
   (3 : ℂ) ^ (-2 / 3 : ℂ) / π * cos ((2 * (k : ℂ) - 1) * π / 3) * Gamma (((k : ℂ) + 1) / 3) *
     ((3 : ℂ) ^ (1 / 3 : ℂ)) ^ k / k.factorial

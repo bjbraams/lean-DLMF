@@ -9,6 +9,7 @@ public import DLMF.Hypergeometric.Elementary
 public import DLMF.OrthogonalPolynomials.Mehler
 public import DLMF.Confluent.ProductsAddition
 public import DLMF.OrthogonalPolynomials.Explicit
+public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
 public import DLMF.OrthogonalPolynomials.LegendreAddition
 public import DLMF.OrthogonalPolynomials.GegenbauerSeries
 public import DLMF.OrthogonalPolynomials.LaguerreSeries
@@ -46,14 +47,15 @@ polynomials (DLMF 18.18.10–18.18.13).
 ## Implementation notes
 
 The Jacobi generating function follows from the coefficient form of the Lagrange–Bürmann
-formula (`Complex.lagB_hasSum_iteratedDeriv`): `P_n^{(α,β)}(x) = [tⁿ] F(t) φ(t)ⁿ` with
+formula (`Complex.lagB_hasSum_iteratedDeriv`); its coefficient identity also holds for
+`jacobiExtended` at every parameter pair: `P_n^{(α,β)}(x) = [tⁿ] F(t) φ(t)ⁿ` with
 `φ(t) = (1 + (x+1)t/2)(1 + (x-1)t/2)` and `F(t) = (1 + (x+1)t/2)^α (1 + (x-1)t/2)^β`
 (by DLMF 18.5.8), the root of `t = z φ(t)` being `w = 2z/(1 - xz + R)`,
 `R = (1 - 2xz + z²)^{1/2}`. This gives the identity for small `|z|`; it extends to `|z| < 1`
 because the right side is holomorphic there (`Complex.lagB_hasSum_of_differentiableOn`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -213,12 +215,13 @@ theorem JacobiGenerating.coeff_cpow_mul_cpow (a b s u : ℂ) (n : ℕ) :
   have h3 : (n ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
   field_simp
 
-/-- The Lagrange–Bürmann coefficient `[tⁿ] F φⁿ` for the Jacobi generating function
-(`F = (1 + (x+1)t/2)^α (1 + (x-1)t/2)^β`, `φ = (1 + (x+1)t/2)(1 + (x-1)t/2)`) is
-`P_n^{(α,β)}(x)`, by the binomial form 18.5.8. -/
-theorem JacobiGenerating.coeff_eq_jacobiPolynomialP {α β : ℂ} (hα : -1 < α.re) (x : ℂ) (n : ℕ) :
+/-- Lagrange–Bürmann coefficients give the continued Jacobi polynomial at every complex
+parameter pair, including exceptional lower Gauss parameters. -/
+theorem JacobiGenerating.coeff_eq_jacobiExtended
+    (α β x : ℂ) (n : ℕ) :
     iteratedDeriv n (fun t => (1 + (x + 1) / 2 * t) ^ α * (1 + (x - 1) / 2 * t) ^ β *
-      ((1 + (x + 1) / 2 * t) * (1 + (x - 1) / 2 * t)) ^ n) 0 / n ! = jacobiPolynomialP α β n x := by
+      ((1 + (x + 1) / 2 * t) * (1 + (x - 1) / 2 * t)) ^ n) 0 / n ! =
+      jacobiExtended α β n x := by
   have hev : (fun t => (1 + (x + 1) / 2 * t) ^ α * (1 + (x - 1) / 2 * t) ^ β *
       ((1 + (x + 1) / 2 * t) * (1 + (x - 1) / 2 * t)) ^ n) =ᶠ[𝓝 0]
       fun t => (1 + (x + 1) / 2 * t) ^ (α + n) * (1 + (x - 1) / 2 * t) ^ (β + n) := by
@@ -234,7 +237,7 @@ theorem JacobiGenerating.coeff_eq_jacobiPolynomialP {α β : ℂ} (hα : -1 < α
     ring
   rw [← iteratedDerivWithin_univ, Filter.EventuallyEq.iteratedDerivWithin_eq
     (by simpa using hev) (hev.eq_of_nhds), iteratedDerivWithin_univ,
-    JacobiGenerating.coeff_cpow_mul_cpow, jacobi_binomial_sum hα, Finset.mul_sum]
+    JacobiGenerating.coeff_cpow_mul_cpow, jacobiExtended, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hin : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
   have hb : β + n - ((n - i : ℕ) : ℂ) + 1 = β + i + 1 := by push_cast [hin]; ring
@@ -242,6 +245,17 @@ theorem JacobiGenerating.coeff_eq_jacobiPolynomialP {α β : ℂ} (hα : -1 < α
   have h2n : (2 : ℂ) ^ n = 2 ^ i * 2 ^ (n - i) := by rw [← pow_add, Nat.add_sub_cancel' hin]
   rw [h2n]
   field_simp
+
+set_option maxHeartbeats 300000 in
+
+/-- The Lagrange–Bürmann coefficient `[tⁿ] F φⁿ` for the Jacobi generating function
+(`F = (1 + (x+1)t/2)^α (1 + (x-1)t/2)^β`, `φ = (1 + (x+1)t/2)(1 + (x-1)t/2)`) is
+`P_n^{(α,β)}(x)`, by the binomial form 18.5.8. -/
+theorem JacobiGenerating.coeff_eq_jacobiPolynomialP {α β : ℂ} (hα : -1 < α.re) (x : ℂ) (n : ℕ) :
+    iteratedDeriv n (fun t => (1 + (x + 1) / 2 * t) ^ α * (1 + (x - 1) / 2 * t) ^ β *
+      ((1 + (x + 1) / 2 * t) * (1 + (x - 1) / 2 * t)) ^ n) 0 / n ! = jacobiPolynomialP α β n x := by
+  rw [JacobiGenerating.coeff_eq_jacobiExtended]
+  simpa only [jacobiExtended] using (jacobi_binomial_sum hα n x).symm
 
 /-- For `|x| ≤ 1` and `|z| < 1`, `1 - 2xz + z²` lies in the slit plane. -/
 theorem JacobiGenerating.mem_slitPlane {x : ℝ} (hx : |x| ≤ 1) {z : ℂ} (hz : ‖z‖ < 1) :
@@ -266,6 +280,7 @@ theorem JacobiGenerating.mem_slitPlane {x : ℝ} (hx : |x| ≤ 1) {z : ℂ} (hz 
     nlinarith
 
 /-- The right side of the Jacobi generating function 18.12.1. -/
+@[expose]
 noncomputable def jacGenRhs (α β : ℂ) (x : ℝ) (z : ℂ) : ℂ :=
   (2 : ℂ) ^ (α + β) / ((1 - 2 * x * z + z ^ 2) ^ (1 / 2 : ℂ) *
     (1 + (1 - 2 * x * z + z ^ 2) ^ (1 / 2 : ℂ) - z) ^ α *

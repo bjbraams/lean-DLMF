@@ -56,7 +56,7 @@ integer `ν` (28.23.6–28.23.13) the `j = 1` series do converge for all `z`. Th
 noninteger `ν` carry the hypothesis `|cosh z| > 1` (resp. `|sinh z| > 1`) for all `j`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex hiding besselI
 open Set Filter

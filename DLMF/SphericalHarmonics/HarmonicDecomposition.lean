@@ -19,7 +19,7 @@ Askey and Roy, *Special Functions*, §§9.3–9.7 beyond the three-dimensional A
 Surface integrals use the existing unnormalized `Measure.toSphere` convention.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial MeasureTheory
 open scoped Real

@@ -26,7 +26,7 @@ public import DLMF.IncompleteGamma.Asymptotics.LargeArgument
 See `DLMF.IncompleteGamma.Asymptotics` for the overview.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -63,6 +63,7 @@ theorem exp_identity (n : ℕ) (x : ℝ) :
     ring
 
 /-- `q(u) = -(log(1-u)+u)/u²`, extended by `1/2` at `0`. -/
+@[expose]
 noncomputable def logQuotient (u : ℝ) : ℝ := if u = 0 then 1/2 else -(Real.log (1-u) + u)/u^2
 
 /-- `|q(u) - 1/2| ≤ 2u` on `[0, 1/8]`. -/
@@ -84,6 +85,7 @@ theorem logQuotient_sub_half {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 1/8) : |logQu
   nlinarith
 
 /-- The even integrand `(1-|t|)^k e^{k|t|}`. -/
+@[expose]
 noncomputable def evenIntegrand (k : ℕ) (t : ℝ) : ℝ := (1-|t|)^k * Real.exp (k*|t|)
 
 /-- The Gaussian form `e^{-k t² q(|t|)} = (1-|t|)^k e^{k|t|}`. -/
@@ -419,7 +421,8 @@ theorem expPartialSum_poisson_limit {x : ℝ} (hx : 0 ≤ x) :
     exact this
 
 /-- The exponential partial-sum remainder S_n. -/
-@[dlmf 8.11.E15]
+@[expose,
+  dlmf 8.11.E15]
 def expPartialSumRemainderS (n : ℕ) (x : ℝ) : ℂ :=
   lowerIncompleteGamma (n+1) (n*x)/((n*x : ℂ)^n*exp (-n*x : ℂ))
 
@@ -443,6 +446,7 @@ theorem S_eq (m : ℕ) (x : ℝ) :
   exact lowerIncompleteGamma_ratio_eq m x
 
 /-- The real coefficients `d_k(x) = (-1)^k x h_k(x)/(1-x)` of 8.11.18. -/
+@[expose]
 noncomputable def remainderCoeff (k : ℕ) (x : ℝ) : ℝ := (-1)^k * (x * ibpRational k x/(1-x))
 
 /-- The exact remainder of 8.11.18. -/
@@ -508,9 +512,11 @@ theorem S_remainder_bound (N : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     _ ≤ K*max 1 (1/δ)*(1/((m:ℝ)+1)^N) := by gcongr
 
 /-- The phase `φ(u) = u - log(1+u)`, with `(1+u)^n e^{-nu} = e^{-n φ(u)}`. -/
+@[expose]
 noncomputable def phi (u : ℝ) : ℝ := u - Real.log (1+u)
 
 /-- The quotient `φ(u)/u²`, extended analytically to `u = 0`. -/
+@[expose]
 noncomputable def phiQuotient : ℝ → ℝ := dslope (dslope phi 0) 0
 
 /-- `φ` is analytic at `0`. -/
@@ -567,6 +573,7 @@ theorem phiQuotient_zero : phiQuotient 0 = 1/2 := by
   linarith [abs_eq_zero.1 h0]
 
 /-- The signed square root `u √(2 Q(u))` of `2φ(u)`. -/
+@[expose]
 noncomputable def sqrtPhi (u : ℝ) : ℝ := (u - 0) * Real.sqrt (2 * phiQuotient u)
 
 /-- The signed square root vanishes at `0`. -/
@@ -586,11 +593,13 @@ theorem sqrtPhi_props : AnalyticAt ℝ sqrtPhi 0 ∧ HasDerivAt sqrtPhi 1 0 ∧
   exact ⟨h1, h2, h3⟩
 
 /-- Taylor coefficients of the inverse of `u ↦ u √(2Q(u))` up to degree `8`. -/
+@[expose]
 noncomputable def inverseCoeff : ℕ → ℝ
   | 1 => 1 | 2 => 1/3 | 3 => 1/36 | 4 => -1/270 | 5 => 1/4320 | 6 => 1/17010
   | 7 => -139/5443200 | 8 => 1/204120 | _ => 0
 
 /-- The degree-`8` polynomial `P(v) = ∑_{k<9} P_k v^k` divided by `v`. -/
+@[expose]
 noncomputable def inversePolyDivX (v : ℝ) : ℝ :=
   1 + v/3 + v^2/36 - v^3/270 + v^4/4320 + v^5/17010 - 139*v^6/5443200 + v^7/204120
 
@@ -602,6 +611,7 @@ theorem sum_inverseCoeff (v : ℝ) : ∑ k ∈ Finset.range 9, inverseCoeff k * 
   ring
 
 /-- The residual polynomial of the inverse-series verification. -/
+@[expose]
 noncomputable def residualPoly (v : ℝ) : ℝ :=
     -v^62/2768104942150133660519356040269823606784000000000 +
     139*v^61/8201792421185581216353647526725403279360000000000 -
@@ -1199,7 +1209,8 @@ theorem expPartialSumRemainderS_neg_one_asymptotic  :
     exact hC n (-1) (by norm_num)
 
 /-- The coefficients d_k(x). -/
-@[dlmf 8.11.E19]
+@[expose,
+  dlmf 8.11.E19]
 def expPartialSumRemainderCoeff (k : ℕ) (x : ℝ) : ℂ :=
   if k=0 then x/(1-x) else (-1 : ℂ)^k*(incGammaLambdaPolynomial k).eval (x : ℂ)/(1-x : ℂ)^(2*k+1)
 

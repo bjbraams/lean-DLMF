@@ -17,7 +17,7 @@ on the initial parameter domain. The regularized Gauss function uses its princip
 on the negative real axis, not a totalized power series beyond the unit disc.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex MeasureTheory Set
 namespace DLMF.Hypergeometric
 

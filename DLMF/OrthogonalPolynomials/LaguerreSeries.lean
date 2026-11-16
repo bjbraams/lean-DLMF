@@ -36,7 +36,7 @@ restriction (`laguerrePolynomialL_addition` in
   continuation in the parameters.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Nat
@@ -49,9 +49,11 @@ namespace DLMF.OrthogonalPolynomials
 open PowerSeries
 
 /-- The formal Laguerre generating series `∑ L_n^{(α)}(x) tⁿ`. -/
+@[expose]
 def laguerreSeries (α x : ℂ) : PowerSeries ℂ := mk fun n => laguerreExtended α n x
 
 /-- The Laguerre generating differential equation `(1 - t)² f' = ((α + 1)(1 - t) - x) f`. -/
+@[expose]
 def LaguerreODE (α x : ℂ) (F : PowerSeries ℂ) : Prop :=
   (1 - X) ^ 2 * d⁄dX F = (C (α + 1) * (1 - X) - C x) * F
 

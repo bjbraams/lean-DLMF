@@ -40,7 +40,7 @@ complement of the poles, which is connected. Termwise differentiation (Mathlib's
 `iteratedDerivWithin_tsum`) gives the polygamma series for all non-pole arguments.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Nat Real Topology
@@ -50,6 +50,7 @@ noncomputable section
 namespace DLMF.Gamma
 
 /-- Polygamma `ψ^{(n)}(z)`. -/
+@[expose]
 def polygamma (n : ℕ) (z : ℂ) : ℂ :=
   iteratedDeriv n Complex.digamma z
 
@@ -107,6 +108,7 @@ theorem analyticAt_digamma {s : ℂ} (hs : ∀ m : ℕ, s ≠ -(m : ℂ)) :
 /-! ### Complex digamma and polygamma series -/
 
 /-- The general term of the complex digamma series, `1/(n+1) - 1/(z+n)`. -/
+@[expose]
 def cDigammaTerm (n : ℕ) (z : ℂ) : ℂ := 1 / (n + 1) - 1 / (z + n)
 
 /-- `z + n ≠ 0` when `z` is not a nonpositive integer. -/
@@ -182,6 +184,7 @@ theorem differentiableAt_cDigammaTerm (n : ℕ) {z : ℂ} (hz : z ∈ notNegNat)
   fun_prop (disch := assumption)
 
 /-- The digamma series as a function on `ℂ`. -/
+@[expose]
 def cDigammaSeries (z : ℂ) : ℂ := -Real.eulerMascheroniConstant + ∑' n, cDigammaTerm n z
 
 /-- The digamma series is holomorphic off the poles. -/

@@ -18,7 +18,7 @@ little q-exponential. Here its convergent partial-fraction series is the definit
 The DLMF exponential `DLMF.QHypergeometric.qExp` is scaled by `1-q`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology Real

@@ -33,7 +33,7 @@ definite integrals of products.
 * `airy_modulus_reciprocal_integrals`: DLMF 9.11.19.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 open scoped Real Topology
 open DLMF.Core
@@ -311,6 +311,7 @@ theorem airyAi_sq_mellin {α : ℂ} (hα : 0 < α.re) :
 namespace AiSquare
 
 /-- The Gamma quotient giving the Mellin transform of the square of `Ai`. -/
+@[expose]
 def mellinValue (s : ℂ) : ℂ :=
   2 * Complex.Gamma s /
     (Real.sqrt Real.pi * (12 : ℂ) ^ ((2 * s + 5) / 6) * Complex.Gamma (s / 3 + 5 / 6))

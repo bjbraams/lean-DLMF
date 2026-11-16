@@ -43,7 +43,7 @@ were found by computer algebra and the identity is checked by `linear_combinatio
 * D. Duverney, *An Introduction to Hypergeometric Functions*, §4.4.2.
 -/
 
-@[expose] public section
+public section
 
 open PowerSeries Complex
 open scoped Nat Real
@@ -54,6 +54,7 @@ noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- The Euler operator `θ = X d/dX` on formal power series, coefficientwise. -/
+@[expose]
 def thetaPS (g : PowerSeries ℂ) : PowerSeries ℂ := PowerSeries.mk fun n => (n : ℂ) * coeff n g
 
 /-- Coefficients of `θ g`. -/
@@ -91,6 +92,7 @@ theorem thetaPS_X_mul (g : PowerSeries ℂ) : thetaPS (X * g) = X * g + X * thet
   · simp only [coeff_thetaPS, map_add, coeff_succ_X_mul]; push_cast; ring
 
 /-- The Gauss series as a formal power series. -/
+@[expose]
 def gaussPS (a b c : ℂ) : PowerSeries ℂ := PowerSeries.mk (gaussHypergeometricCoeff a b c)
 
 /-- The hypergeometric equation in `θ`-form for the formal Gauss series:
@@ -153,6 +155,7 @@ theorem clausen_recurrence {a b : ℂ} (hc : ∀ k : ℕ, a + b + 1 / 2 ≠ -k) 
   linear_combination hT
 
 /-- The coefficients of `₃F₂(2a, 2b, a+b; a+b+1/2, 2a+2b; z)`. -/
+@[expose]
 def clausenCoeff (a b : ℂ) (n : ℕ) : ℂ :=
   pochhammer (2 * a) n * pochhammer (2 * b) n * pochhammer (a + b) n /
     (pochhammer (a + b + 1 / 2) n * pochhammer (2 * a + 2 * b) n * n.factorial)

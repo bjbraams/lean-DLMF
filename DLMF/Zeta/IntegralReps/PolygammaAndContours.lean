@@ -37,7 +37,7 @@ function. The conventions are described in `DLMF.Zeta.IntegralReps`.
   integrals 25.5.20–25.5.21 and 25.11.30.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology MeasureTheory Set Finset
 
@@ -49,7 +49,8 @@ namespace DLMF.Zeta
 
 /-- DLMF 25.5.14: `ω(x) = ∑_{n≥1} e^{-n²πx}` (for `x > 0`; the `tsum` is `0` where the series
 diverges, i.e. for `x ≤ 0`). -/
-@[dlmf 25.5.E14]
+@[expose,
+  dlmf 25.5.E14]
 def zetaOmega (x : ℝ) : ℝ :=
   ∑' n : ℕ, Real.exp (-((n + 1 : ℝ) ^ 2) * π * x)
 
@@ -77,6 +78,7 @@ section StieltjesConstants
 open HurwitzZeta
 
 /-- The tail `x ↦ θ(x) - 1` of the even kernel on `(1, ∞)`. -/
+@[expose]
 noncomputable def evenKernelTail : ℝ → ℂ :=
   (Set.Ioi 1).indicator (fun x => (hurwitzEvenFEPair 0).f x - (hurwitzEvenFEPair 0).f₀)
 
@@ -209,6 +211,7 @@ theorem riemannZeta_eq_integral_zetaOmega {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠
     ring
 
 /-- The real kernel `tᵐ e^{-t}/(1 - e^{-t})` of the polygamma Laplace integral. -/
+@[expose]
 noncomputable def polygammaKernel (m : ℕ) (t : ℝ) : ℝ := t ^ m * Real.exp (-t) / (1 - Real.exp (-t))
 
 /-- Estimate under the stated parameter and domain assumptions: `0 < polygammaKernel m t`. -/
@@ -1002,7 +1005,8 @@ takes the boundary values `x^a e^{∓iπa}` on the two edges and its principal v
 `δ^a e^{iaθ}`, `-π < θ < π`, on the circle. Parametrized,
 `(e^{-iπa} - e^{iπa}) ∫_δ^∞ x^a g(-x) dx + ∫_{-π}^{π} δ^a e^{iaθ} g(δe^{iθ}) iδe^{iθ} dθ`
 (DLMF §25.5(iii), the contour of 25.5.20–25.5.21). -/
-@[dlmf 25.5.iii]
+@[expose,
+  dlmf 25.5.iii]
 def keyholeLoopIntegral (g : ℂ → ℂ) (a : ℂ) (δ : ℝ) : ℂ :=
   (cexp (-(π * I * a)) - cexp (π * I * a)) * (∫ x in Ioi δ, (x : ℂ) ^ a * g (-x)) +
     ∫ θ in (-π)..π, (δ : ℂ) ^ a * cexp (I * a * θ) * g (δ * cexp (I * θ)) *

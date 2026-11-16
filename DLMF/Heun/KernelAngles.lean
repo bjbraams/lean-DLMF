@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic
+public import DLMF.Heun.Basic.Definitions
 public import DLMFMathlib.Analysis.Calculus.Deriv.CompCurve
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
@@ -29,7 +29,7 @@ rule for `𝒦(z(θ, φ), t(θ, φ))` with the kernel equation. In fact the left
   without `a ∉ {0, 1}`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology

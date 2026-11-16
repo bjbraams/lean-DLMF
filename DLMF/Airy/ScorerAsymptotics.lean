@@ -24,7 +24,7 @@ primitives of `Hi(-t)` and `Gi`, including their constant term `(2Î³ + ln 3)/(3Ï
 * `scorerHi_primitive_asymptotic`: DLMF 9.12.31.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 open scoped Real Topology
 open DLMF.Core

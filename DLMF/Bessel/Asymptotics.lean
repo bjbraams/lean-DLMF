@@ -35,7 +35,7 @@ this yields the expansion of `H_ν^{(1)}` on the positive axis, the large-argume
   of `J_ν` and `J_{ν+1}` (DLMF 10.21.3).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Asymptotics Set DLMF.Confluent
 open scoped Real Topology

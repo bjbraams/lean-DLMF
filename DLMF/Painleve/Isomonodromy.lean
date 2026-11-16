@@ -7,7 +7,6 @@ module
 
 public import DLMF.Airy.Properties
 public import DLMF.Painleve.Basic
-public import DLMF.Painleve.Basic
 
 /-!
 # Isomonodromy problems and the integral equation: DLMF §§32.4–32.5
@@ -34,7 +33,7 @@ The Lax pairs are stated in jet form, as in the Beals–Wong file `DLMF.Painleve
 `w, w', w''` (for `PIII` in terms of the four unknowns and their derivatives).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Matrix MeasureTheory
 open scoped Topology

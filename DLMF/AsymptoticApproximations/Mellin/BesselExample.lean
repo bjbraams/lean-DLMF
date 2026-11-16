@@ -48,7 +48,7 @@ strip crossed by the contour (and `b₀ = -A'(0)` is not zero in general; it is 
 `ν > 0`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex Metric
 open scoped Topology Real

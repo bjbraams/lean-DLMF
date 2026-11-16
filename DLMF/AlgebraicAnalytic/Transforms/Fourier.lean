@@ -53,7 +53,7 @@ Hypotheses DLMF leaves implicit are explicit: integrability for each transform, 
 limits `f(u±)` in 1.14.3 are given as hypotheses (they exist for functions of bounded variation).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology
 open scoped FourierTransform ComplexConjugate ENNReal

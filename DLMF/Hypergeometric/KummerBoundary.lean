@@ -19,7 +19,7 @@ even negative upper parameters. The principal continued function and the
 possibly conditional natural-order series are stated separately.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset
 open scoped Topology
 namespace DLMF.Hypergeometric

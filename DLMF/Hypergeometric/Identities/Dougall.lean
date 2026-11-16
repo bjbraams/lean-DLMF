@@ -29,7 +29,7 @@ final Gamma form `dougall_bilateral` is in `DLMF.Hypergeometric.Identities.Whipp
 See `DLMF.Hypergeometric.Identities` for the overview.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 
@@ -52,6 +52,7 @@ open CarlsonTheorem
 variable {a b c : ℂ}
 
 /-- The terms of Dougall's bilateral series. -/
+@[expose]
 def term (a b c d : ℂ) (n : ℤ) : ℂ :=
   Gamma (a + n) * Gamma (b + n) / (Gamma (c + n) * Gamma (d + n))
 

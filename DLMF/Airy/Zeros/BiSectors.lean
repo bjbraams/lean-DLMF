@@ -22,7 +22,7 @@ The identity uses only the differential equation and the positive initial values
 open Complex Filter Set MeasureTheory
 open scoped Real Topology ComplexConjugate
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Airy.ComplexBiZeros
 

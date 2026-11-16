@@ -31,7 +31,7 @@ quadratic Gaussian integrals and their tails, and Laplace-type representations.
   exponential integral (DLMF 7.5.13).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 

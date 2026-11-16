@@ -24,7 +24,7 @@ addition theorems and the differential equations.
   agrees with `Carlson.carlsonR (-a) b`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Real Topology

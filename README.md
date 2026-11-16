@@ -108,8 +108,8 @@ umbrella module `DLMF/<Area>.lean` describes what Mathlib already provides and w
 area adds. Statements taken from the DLMF record their equation numbers with Mathlib's
 `@[dlmf]` cross-reference attribute.
 
-`DLMF.lean` imports all areas. The current library has 1,686 Lean files, including
-234 general supporting modules and the two library root entry points. Large topic modules
+`DLMF.lean` imports all areas. The current library has 2,312 Lean files: 1,840 under
+`DLMF/`, 470 general supporting modules under `DLMFMathlib/`, and two library root entry points. Large topic modules
 are split into mathematical subtopics; the former file remains as a small import umbrella.
 For example, `Gamma/IntegralRepresentations.lean` now imports the Hankel, Prym, Binet and
 moment modules below `Gamma/IntegralRepresentations/`.
@@ -376,6 +376,13 @@ foundational layer (for example `DLMF.Confluent.erf_ofReal` to TauCeti's `Real.e
 
 ## Status
 
+The [general code review](REVIEW.md#general-code-review-of-dlmf-2026-11-15) records the
+statement, documentation, naming and organization findings for the `DLMF/` subtree in
+[CodeReview20261115.json](CodeReview20261115.json). The subsequent
+[cleanup](REVIEW.md#general-code-review-cleanup-2026-11-15) implements the approved corrections,
+stronger APIs, documentation, upstream reuse and module reorganization; its
+[manifest](ReviewCleanup20261115.json) records the changes and validation status.
+
 ### Statistics
 
 Counts as of 2026-11-03, after the seventh proof round. Theorems include private helper lemmas,
@@ -441,6 +448,58 @@ translation relations and meromorphic elliptic quotients. The
 [source checks](ERRATA-BealsWong.md) record qualifications to three printed formulas.
 
 ### Proof rounds
+
+The [Bessel zeros, Liouville coordinates and least-squares round](REVIEW.md#bessel-zeros-liouville-coordinates-least-squares-and-laplace-convergence-2026-11-15)
+removes **25 further admissions**, reducing **2,221 to 2,196**. It proves Bessel bounds,
+derivative nonvanishing and Dini-zero orthogonality; analytic turning-point coordinates;
+Legendre least-squares results; factorial-power series convergence; a McMahon coefficient;
+and Laplace convergence and abscissa results. Existing statements, tags and definitions
+are preserved. [Validation and inventory](ProofRound20261115f.json).
+
+The [Bessel convergence, Legendre and Fuchsian round](REVIEW.md#bessel-convergence-legendre-integrals-and-complete-fuchsian-classification-2026-11-15)
+removes **28 further admissions**, reducing **2,249 to 2,221**. It proves Bessel normal
+and uniform convergence, a uniform zero-free neighborhood, Legendre integral formulas,
+bounded-variation Chebyshev convergence, all remaining Fuchsian classification statements,
+and eleven asymptotic results. Existing statements, tags and definitions are preserved.
+[Validation and inventory](ProofRound20261115e.json).
+
+The [lifted Bessel, polynomial, infinity and series round](REVIEW.md#lifted-bessel-polynomial-integrals-infinity-classification-and-series-2026-11-15)
+removes **30 further admissions**, reducing **2,279 to 2,249**. It proves lifted cylinder
+analyticity, recurrences and monodromy; Jacobi generating, contour and multiplication
+formulas; Chebyshev uniform convergence and Charlier series; Euler/Fuchsian classification
+at infinity; and primitive and Euler-transform asymptotics. Statements, branches and
+definitions are preserved. [Validation and inventory](ProofRound20261115d.json).
+
+The [Bessel, Jacobi and primitive-bound round](REVIEW.md#bessel-branches-jacobi-identities-and-primitive-bounds-2026-11-15)
+removes **22 further admissions**, leaving **2,279**. It proves logarithmic Bessel bridges,
+rotation, monodromy and magnitude identities; continued Jacobi equations, recurrence,
+Rodrigues and Gauss bridges; Mobius-Euler solution bases; and primitive power/logarithmic
+bounds. [Validation and inventory](ProofRound20261115c.json).
+
+The [solution-basis, polynomial and asymptotic round](REVIEW.md#solution-bases-polynomial-limits-and-asymptotic-proofs-2026-11-15)
+removes **22 further admissions**, leaving **2,301**. It completes Laguerre continuation,
+Jacobi endpoint and reflection identities, five Euler solution-space results, finite
+Fuchsian and turning-point facts, Euler coefficient algebra, Aitken error estimates,
+and integrable power-majorant bounds. [Validation and inventory](ProofRound20261115b.json).
+
+The [ODE, recurrence and Mathieu round](REVIEW.md#ode-recurrence-and-mathieu-proofs-2026-11-15)
+removes **26 further admissions**, leaving **2,323**. It proves Euler equations and
+Wronskians, continuant and Miller-algorithm identities, Laguerre continuation identities,
+and the four Mathieu second-solution normalization limits. Statements, tags and definition
+bodies are preserved. [Validation and inventory](ProofRound20261115.json).
+
+The [quadrature, Heun and remainder round](REVIEW.md#quadrature-heun-and-remainder-proofs-2026-11-14)
+removes **21 further admissions**, leaving **2,349**. It completes canonical Gaussian
+weight formulas and polynomial exactness, Cornu-curve geometry, strict erfc bounds,
+Euler remainder transformations, a finite Gibbs peak, two Heun coefficient criteria,
+and finite/ordered creative telescoping. [Validation and inventory](ProofRound20261114b.json).
+
+The [parallel proof round](REVIEW.md#parallel-proof-round-2026-11-14) removes
+**29 admissions**, leaving **2,370**. It proves joint theta convergence, analyticity
+and the heat equation; exponential-tail stability; exponential-integral remainder
+and coefficient results; Gamma characterization and digamma residues; and polynomial
+resolvent and partial-fraction identities. Existing statements, tags and definition
+bodies are preserved. [Validation and inventory](ProofRound20261114.json).
 
 The [L'Hôpital, inverse-series and Appell reduction round](REVIEW.md#lhopital-hyperbolic-series-carlson-principal-values-and-appell-reductions-2026-10-30)
 removes **9 admissions**, leaving **1,553**. It proves the unbounded-denominator L'Hôpital

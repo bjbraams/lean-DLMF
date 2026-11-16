@@ -18,7 +18,7 @@ constant, and the unit-circle limit fixes those constants. Continuation to the l
 slit and Taylor expansion then give DLMF 25.14.3_2 for `Re a > 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Set Filter MeasureTheory
 open scoped Real Topology Nat
 

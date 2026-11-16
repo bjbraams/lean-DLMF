@@ -43,7 +43,7 @@ The extended transform `𝓜h(z)` for `ℜz > 1` in 2.5.43–2.5.44 is `𝓜h₁
 continuation of `𝓜h₂` (2.5.27–2.5.28).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex Metric
 open scoped Topology Real Nat

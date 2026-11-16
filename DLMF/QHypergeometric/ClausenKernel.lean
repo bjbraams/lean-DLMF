@@ -16,7 +16,7 @@ A common pair of terminating upper parameters admits index-independent shift rat
 these give finite telescoping proofs for the square identity of DLMF 17.9.18.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries
@@ -24,6 +24,7 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.ClausenRecurrence
 
 /-- The shifted-factorial product associated with a symmetric quadratic factor. -/
+@[expose]
 def quadraticPochhammer (S β q : ℂ) : ℕ → ℂ
   | 0 => 1
   | k + 1 => quadraticPochhammer S β q k * (1 - S * q ^ k + β * (q ^ k) ^ 2)
@@ -36,24 +37,29 @@ lemma quadraticPochhammer_eq_mul (a b q : ℂ) (k : ℕ) :
   | succ k ih => rw [quadraticPochhammer, ih, qPochhammer_succ, qPochhammer_succ]; ring
 
 /-- A kernel with the paired truncation parameters `N⁻¹` and `BN`. -/
+@[expose]
 def weightedKernel (q B N : ℂ) (w : ℕ → ℂ) (k : ℕ) : ℂ :=
   qPochhammer N⁻¹ q k * qPochhammer (B * N) q k * w k
 
 /-- The weight of the terminating four-phi-three sum. -/
+@[expose]
 def firstWeight (S β q : ℂ) (k : ℕ) : ℂ :=
   quadraticPochhammer S β q k /
     (qPochhammer (β ^ 2 * q) (q ^ 2) k * qPochhammer (-β) q k * qPochhammer q q k) * q ^ k
 
 /-- The weight of the terminating five-phi-four sum. -/
+@[expose]
 def secondWeight (S β q : ℂ) (k : ℕ) : ℂ :=
   quadraticPochhammer (S ^ 2 - 2 * β) (β ^ 2) q k * qPochhammer β q k /
     (qPochhammer (β ^ 2) q k * qPochhammer (β ^ 2 * q) (q ^ 2) k *
       qPochhammer (-β) q k * qPochhammer q q k) * q ^ k
 
 /-- The first finite kernel, expressed in its symmetric parameters. -/
+@[expose]
 def firstKernel (S β q N : ℂ) (k : ℕ) : ℂ := weightedKernel q (β ^ 2) N (firstWeight S β q) k
 
 /-- The second finite kernel, expressed in its symmetric parameters. -/
+@[expose]
 def secondKernel (S β q N : ℂ) (k : ℕ) : ℂ := weightedKernel q (β ^ 2) N (secondWeight S β q) k
 
 /-- Interchanging the initial factor and a block of arbitrary length. -/
@@ -84,6 +90,7 @@ lemma weightedKernel_mul_shift {q N : ℂ} (hq : q ≠ 0) (hN : N ≠ 0)
     (qPochhammer N⁻¹ q k * w k * (N * q - 1)) * hp
 
 /-- The multiplier for a succession of shifts in the paired upper parameters. -/
+@[expose]
 def shiftProduct (q B N : ℂ) (r : ℕ) (t : ℂ) : ℂ :=
   ∏ j ∈ range r, ((N * q ^ (j + 1) - t) * (1 - B * N * q ^ j)) /
     ((N * q ^ (j + 1) - 1) * (1 - B * N * q ^ j * t))

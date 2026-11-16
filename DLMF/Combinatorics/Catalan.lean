@@ -41,7 +41,7 @@ upper index, which DLMF's conventions do not cover). In 26.5.2 the value at `x =
 removable value `1`, so the statement is for `0 < |x| < 1/4`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter Topology Asymptotics
 

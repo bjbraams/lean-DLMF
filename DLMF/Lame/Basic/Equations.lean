@@ -36,7 +36,7 @@ uses the real-variable `sn = DLMF.Elliptic.Real.jacobiSnOfParameter x (k²)` (pa
 which agrees with the complex `sn` for `0 < k < 1` (`jacobiSn_ofReal`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Set Filter
 open scoped Real Topology
@@ -128,7 +128,8 @@ structure Real.IsLameTrigSolution (h ν k : ℝ) (w : ℝ → ℝ) : Prop where
 
 /-- The variable `φ = π/2 - am(x, k)` of DLMF 29.2.5 for real `x` (`am` is the real amplitude
 `Real.jacobiAmOfParameter x (k²)` of §22.16(i)); then `cos φ = sn(x, k)` and `sin φ = cn(x, k)`. -/
-@[dlmf 29.2.E5]
+@[expose,
+  dlmf 29.2.E5]
 def Real.lamePhi (x k : ℝ) : ℝ := π / 2 - Real.jacobiAmOfParameter x (k ^ 2)
 
 end DLMF.Lame

@@ -16,7 +16,7 @@ pp. 560–563, synopsis AAR-11.4.1–11.4.6. Formal identities use polynomial
 coefficients for the length marker and finite truncations in the size variable.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open scoped Classical
 open Finset PowerSeries DLMF.QSeries
@@ -26,6 +26,7 @@ namespace DLMF.Combinatorics
 /-- The exact length/gap/least-part partition count refined by its largest part.
 Andrews–Askey–Roy, Theorem 11.4.3, synopsis AAR-11.4.1–11.4.6. The empty partition has largest
 part zero, using the multiset supremum convention. -/
+@[expose]
 def partitionCountExactGapLargest (k l m j n : ℕ) : ℕ :=
   #{p : n.Partition | p.parts.card = m ∧ PartsDifferAtLeast k p ∧
     (∀ a ∈ p.parts, l ≤ a) ∧ p.parts.sup = j}

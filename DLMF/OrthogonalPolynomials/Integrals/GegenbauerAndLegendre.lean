@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.LegendreComplexLaplace
 
 /-!
 # Laplace-type integrals for Gegenbauer, Legendre and Hermite polynomials
@@ -14,6 +15,8 @@ Laplace integral representations of the Gegenbauer, Legendre and Hermite polynom
 (DLMF 18.10.4, 18.10.5, 18.10.7) and the Fourier integral for Hermite polynomials
 (DLMF 18.10.10), Hermite antiderivatives (DLMF 18.17.3–18.17.4), the Legendre product formula
 (DLMF 18.17.6) and the Laplace transform of Hermite functions (DLMF 18.17.35).
+The Legendre integral and its recurrence specialize the complex Laplace formula of
+`DLMF.OrthogonalPolynomials.LegendreComplexLaplace`.
 
 ## Main definitions
 
@@ -31,7 +34,7 @@ Laplace integral representations of the Gegenbauer, Legendre and Hermite polynom
 * `integral_cexp_gauss`: `∫ e^{-xz} e^{-x²} dx = √π e^{z²/4}`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 
@@ -88,6 +91,7 @@ theorem integral_sin_rpow_aux {lam : ℝ} (hlam : 0 < lam) :
   ring
 
 /-- The weighted Laplace integral `∫₀^π (cos θ + i sin θ cos φ)ⁿ sin^{2λ-1} φ dφ`. -/
+@[expose]
 def gegenbauerLaplace (lam θ : ℝ) (n : ℕ) : ℂ :=
   ∫ t : ℝ in (0 : ℝ)..π, ((Real.cos θ : ℂ) + I * Real.sin θ * Real.cos t) ^ n *
     ((Real.sin t ^ (2 * lam - 1) : ℝ) : ℂ)
@@ -257,6 +261,7 @@ theorem ultrasphericalPolynomial_laplace_integral {lam : ℝ} (hlam : 0 < lam) (
 end GegenbauerLaplace
 
 /-- The Laplace integral `∫₀^π (cos θ + i sin θ cos t)^n dt`. -/
+@[expose]
 def legendreLaplace (θ : ℝ) (n : ℕ) : ℂ :=
   ∫ t : ℝ in (0 : ℝ)..π, ((Real.cos θ : ℂ) + I * Real.sin θ * Real.cos t) ^ n
 
@@ -264,51 +269,18 @@ def legendreLaplace (θ : ℝ) (n : ℕ) : ℂ :=
 theorem legendreLaplace_recurrence (θ : ℝ) (n : ℕ) :
     (n + 2 : ℂ) * legendreLaplace θ (n + 2) =
       (2 * n + 3) * Real.cos θ * legendreLaplace θ (n + 1) - (n + 1) * legendreLaplace θ n := by
-  set c : ℂ := (Real.cos θ : ℂ) with hc
-  set s : ℂ := (Real.sin θ : ℂ) with hs
-  set w : ℝ → ℂ := fun t => c + I * s * Real.cos t with hw
-  have hcs : c ^ 2 + s ^ 2 = 1 := by
-    rw [hc, hs, ← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_add,
-      Real.cos_sq_add_sin_sq]; simp
-  -- the exact derivative `d/dt [w^{n+1} sin t]`
-  have hD : ∀ t : ℝ, HasDerivAt (fun t : ℝ => w t ^ (n + 1) * (Real.sin t : ℂ))
-      ((n + 1 : ℂ) * w t ^ n * (-(I * s) * Real.sin t) * Real.sin t +
-        w t ^ (n + 1) * Real.cos t) t := by
-    intro t
-    have hwd : HasDerivAt w (-(I * s) * Real.sin t) t := by
-      have := ((Real.hasDerivAt_cos t).ofReal_comp).const_mul (I * s)
-      exact (this.const_add c).congr_deriv (by push_cast; ring)
-    have := (hwd.pow (n + 1)).mul (Real.hasDerivAt_sin t).ofReal_comp
-    exact this.congr_deriv (by simp only [Pi.pow_apply, Nat.add_sub_cancel]; push_cast; ring)
-  have hcont : Continuous fun t : ℝ => (n + 1 : ℂ) * w t ^ n * (-(I * s) * Real.sin t) *
-      Real.sin t + w t ^ (n + 1) * Real.cos t := by fun_prop
-  have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hD t)
-    (hcont.intervalIntegrable 0 π)
-  simp only [Real.sin_pi, Real.sin_zero, Complex.ofReal_zero, mul_zero, sub_zero] at hint
-  -- multiply by `i s` and use the pointwise identity
-  have hpt : ∀ t : ℝ, I * s * ((n + 1 : ℂ) * w t ^ n * (-(I * s) * Real.sin t) * Real.sin t +
-      w t ^ (n + 1) * Real.cos t) = (n + 1) * w t ^ n - (2 * n + 3) * c * w t ^ (n + 1) +
-        (n + 2) * w t ^ (n + 2) := by
-    intro t
-    have htrig : (Real.sin t : ℂ) ^ 2 + (Real.cos t : ℂ) ^ 2 = 1 := by
-      rw [← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_add,
-        Real.sin_sq_add_cos_sq]; simp
-    simp only [hw]
-    linear_combination ((n + 1 : ℂ) * (c + I * s * Real.cos t) ^ n * (-I ^ 2 * s ^ 2)) * htrig -
-      ((n + 1 : ℂ) * (c + I * s * Real.cos t) ^ n * s ^ 2) * Complex.I_sq +
-      ((n + 1 : ℂ) * (c + I * s * Real.cos t) ^ n) * hcs
-  have h0 : ∫ t : ℝ in (0 : ℝ)..π, I * s * ((n + 1 : ℂ) * w t ^ n * (-(I * s) * Real.sin t) *
-      Real.sin t + w t ^ (n + 1) * Real.cos t) = 0 := by
-    rw [intervalIntegral.integral_const_mul, hint]; simp
-  rw [intervalIntegral.integral_congr (fun t _ => hpt t)] at h0
-  have hc' : ∀ k : ℕ, IntervalIntegrable (fun t : ℝ => w t ^ k) volume 0 π :=
-    fun k => (by fun_prop : Continuous fun t : ℝ => w t ^ k).intervalIntegrable 0 π
-  rw [intervalIntegral.integral_add (((hc' n).const_mul _).sub ((hc' (n + 1)).const_mul _))
-    ((hc' (n + 2)).const_mul _), intervalIntegral.integral_sub ((hc' n).const_mul _)
-    ((hc' (n + 1)).const_mul _), intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at h0
-  simp only [legendreLaplace]
-  linear_combination h0
+  have hs : (I * (Real.sin θ : ℂ)) ^ 2 = (Real.cos θ : ℂ) ^ 2 - 1 := by
+    have hc : (Real.cos θ : ℂ) ^ 2 + (Real.sin θ : ℂ) ^ 2 = 1 := by
+      exact_mod_cast Real.cos_sq_add_sin_sq θ
+    rw [mul_pow, I_sq]
+    linear_combination -hc
+  have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hv (k : ℕ) : legendreLaplace θ k = Real.pi * legendrePolynomialP k (Real.cos θ) := by
+    rw [legendreLaplace, legendrePolynomialP_eq_laplace_integral_complex k
+      (Real.cos θ) (I * Real.sin θ) hs]
+    field_simp
+  simp_rw [hv]
+  linear_combination (Real.pi : ℂ) * legendrePolynomialP_recurrence n (Real.cos θ)
 
 /-- Identity under the stated parameter and domain assumptions:
 `legendrePolynomialP n (Real.cos θ) = (Real.pi : ℂ)⁻¹ * ∫ phi : ℝ in (0 : ℝ)..Real.pi, (Real.cos θ +
@@ -317,33 +289,12 @@ I * Real.sin θ * Real.cos phi) ^ n`. -/
 theorem legendre_laplace_integral (n : ℕ) (θ : ℝ) :
     legendrePolynomialP n (Real.cos θ) = (Real.pi : ℂ)⁻¹ *
       ∫ phi : ℝ in (0 : ℝ)..Real.pi, (Real.cos θ + I * Real.sin θ * Real.cos phi) ^ n := by
-  have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  suffices h : ∀ n : ℕ, legendreLaplace θ n = π * legendrePolynomialP n (Real.cos θ) ∧
-      legendreLaplace θ (n + 1) = π * legendrePolynomialP (n + 1) (Real.cos θ) by
-    rw [show (∫ t : ℝ in (0 : ℝ)..Real.pi, ((Real.cos θ : ℂ) + I * Real.sin θ * Real.cos t) ^ n)
-      = legendreLaplace θ n from rfl, (h n).1]
-    field_simp
-  intro n
-  induction n with
-  | zero =>
-    refine ⟨?_, ?_⟩
-    · simp [legendreLaplace, legendrePolynomialP_zero]
-    · simp only [legendreLaplace, zero_add, pow_one, legendrePolynomialP_one]
-      rw [intervalIntegral.integral_add intervalIntegrable_const
-        ((by fun_prop : Continuous fun t : ℝ => I * (Real.sin θ : ℂ) * Real.cos t
-          ).intervalIntegrable 0 π), intervalIntegral.integral_const_mul,
-        show ∫ x in (0 : ℝ)..π, ((Real.cos x : ℝ) : ℂ) = ((∫ x in (0 : ℝ)..π, Real.cos x : ℝ) : ℂ)
-          from intervalIntegral.integral_ofReal, integral_cos]
-      simp
-  | succ n ih =>
-    refine ⟨ih.2, ?_⟩
-    have hr := legendreLaplace_recurrence θ n
-    have hP := legendrePolynomialP_recurrence n (Real.cos θ)
-    rw [ih.1, ih.2] at hr
-    have hn : (n + 2 : ℂ) ≠ 0 := by norm_cast
-    apply mul_left_cancel₀ hn
-    rw [hr]
-    linear_combination (-(π : ℂ)) * hP
+  have hs : (I * (Real.sin θ : ℂ)) ^ 2 = (Real.cos θ : ℂ) ^ 2 - 1 := by
+    have hc : (Real.cos θ : ℂ) ^ 2 + (Real.sin θ : ℂ) ^ 2 = 1 := by
+      exact_mod_cast Real.cos_sq_add_sin_sq θ
+    rw [mul_pow, I_sq]
+    linear_combination -hc
+  exact legendrePolynomialP_eq_laplace_integral_complex n (Real.cos θ) (I * Real.sin θ) hs
 
 /-- `x^k e^{-xz} e^{-x²}` is integrable for every complex `z`. -/
 theorem integrable_pow_mul_cexp_gauss (k : ℕ) (z : ℂ) :
@@ -535,7 +486,7 @@ theorem hermitePolynomialH_laplace_integral (n : ℕ) (x : ℂ) :
     have : F 1 = x * F 0 + I * ∫ t : ℝ, ((t * Real.exp (-(t ^ 2)) : ℝ) : ℂ) := by
       simp only [hF, pow_one, pow_zero, one_mul]
       rw [← integral_const_mul, ← integral_const_mul, ← integral_add]
-      · congr 1; funext t; push_cast; try ring
+      · congr 1; funext t; push_cast; ring
       · exact (integrable_add_I_pow_gauss x 0).const_mul x |>.congr
           (Eventually.of_forall fun t => by simp)
       · exact ((integrable_add_I_pow_mul_pow_gauss 0 0 1).const_mul I).congr

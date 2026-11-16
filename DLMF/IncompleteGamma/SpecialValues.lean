@@ -39,7 +39,7 @@ In DLMF 7.11.1 the square argument keeps its inherited logarithm on the full pun
 plane, so the relations are stated for the logarithmic-plane functions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core

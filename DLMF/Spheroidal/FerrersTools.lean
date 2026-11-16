@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.Calculus.Deriv.Polynomial
+
 public import DLMF.Legendre.IntegralTools
 public import DLMF.Legendre.IntegerTheory
 
@@ -25,7 +27,7 @@ polynomials, and the three-term recurrence, parity, orthogonality and an exponen
 * `hasSum_jet_expansion`: the expansion theorem in the functions `P_ν^{(m)}`, `ν = ν₀ + 2j`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter DLMF.Legendre MeasureTheory
 open scoped Topology Real
@@ -226,7 +228,7 @@ private lemma exists_jet_self_eq_const (m : ℕ) : ∃ c : ℝ, c ≠ 0 ∧ ∀ 
   have hD : ∀ x : ℝ, (OrthogonalPolynomials.LegendreAddition.jet m m x).re =
       (Polynomial.derivative^[m] q).eval x := by
     intro x
-    rw [OrthogonalPolynomials.LegendreAddition.jet, hf, iteratedDeriv_eval_polynomial,
+    rw [OrthogonalPolynomials.LegendreAddition.jet, hf, Polynomial.iteratedDeriv,
         Polynomial.iterate_derivative_map]
     dsimp only
     rw [eval_ofReal_map_ofRealHom, ofReal_re]
@@ -333,7 +335,7 @@ theorem jet_ofReal_eq_re (N m : ℕ) (x : ℝ) :
         ((OrthogonalPolynomials.LegendreAddition.jet N m x).re : ℂ) := by
   have hf : OrthogonalPolynomials.legendrePolynomialP N =
       fun z => ((legendrePolyR N).map ofRealHom).eval z := funext (legendrePolynomialP_eq_eval N)
-  rw [OrthogonalPolynomials.LegendreAddition.jet, hf, iteratedDeriv_eval_polynomial,
+  rw [OrthogonalPolynomials.LegendreAddition.jet, hf, Polynomial.iteratedDeriv,
       Polynomial.iterate_derivative_map]
   dsimp only
   rw [eval_ofReal_map_ofRealHom]

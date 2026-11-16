@@ -38,7 +38,7 @@ unknown to `w`. The elliptic form of `PVI` (32.2.13–32.2.14) and the Painlevé
 `DLMF.Painleve.Equations`; the coalescence cascade is in `DLMF.Painleve.Basic.Coalescence`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Complex
 open scoped Topology

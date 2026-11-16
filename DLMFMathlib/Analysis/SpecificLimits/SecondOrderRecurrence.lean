@@ -10,6 +10,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
 # Variable-coefficient second-order recurrence sequences
@@ -18,6 +20,8 @@ Continuant determinants, Poincaré–Perron fundamental systems, product normali
 power asymptotics from Kristensson, *Second Order Differential Equations*, Appendix B.
 The recurrence is `x (n + 2) = A (n + 1) * x (n + 1) + B (n + 1) * x n`.
 Initial values are unrestricted unless a theorem explicitly imposes `x 1 = A 0 * x 0`.
+The continuant determinant proof adapts the last-row and last-column expansions in Mathlib's
+`CartanMatrix.extendPath_det` and `CartanMatrix.extendPath_minor`.
 -/
 
 @[expose] public section
@@ -75,14 +79,57 @@ theorem continuant_def (A B : ℕ → ℂ) (n : ℕ) :
 theorem continuant_add_two (A B : ℕ → ℂ) (n : ℕ) :
     continuant A B (n + 2) =
       A (n + 1) * continuant A B (n + 1) + B (n + 1) * continuant A B n := by
-  sorry
+  -- Adapted from Mathlib's `CartanMatrix.extendPath_det` and its minor expansion.
+  have htail (k : ℕ) :
+      (continuantMatrix A B (k + 1)).submatrix Fin.castSucc Fin.castSucc =
+        continuantMatrix A B k := by
+    ext i j
+    simp only [Matrix.submatrix_apply, continuantMatrix, Fin.castSucc_inj, Fin.val_castSucc]
+  let M := (continuantMatrix A B (n + 2)).submatrix Fin.castSucc
+    (Fin.succAbove (Fin.castSucc (Fin.last n)))
+  have hlast : M (Fin.last n) (Fin.last n) = -1 := by
+    simp [M, continuantMatrix]
+  have hzero (i : Fin n) : M i.castSucc (Fin.last n) = 0 := by
+    simp only [M, Matrix.submatrix_apply, Fin.succAbove_castSucc_self,
+      continuantMatrix, Fin.val_castSucc, Fin.val_last, Fin.val_succ]
+    split_ifs <;> grind
+  have hminor : M.submatrix Fin.castSucc Fin.castSucc = continuantMatrix A B n := by
+    ext i j
+    simp [M, Matrix.submatrix_apply, Fin.castSucc_succAbove_castSucc, continuantMatrix]
+  have hdet : M.det = -continuant A B n := by
+    simp [Matrix.det_succ_column M (Fin.last n), Fin.sum_univ_castSucc,
+      hlast, hzero, hminor, continuant]
+  rw [continuant_def, Matrix.det_succ_row _ (Fin.last (n + 1)), Fin.sum_univ_castSucc]
+  rw [Finset.sum_eq_single_of_mem (Fin.last n) (Finset.mem_univ _)]
+  · simp only [Fin.val_last, Fin.val_castSucc, Fin.succAbove_last,
+      htail, ← continuant_def]
+    have hdiag : continuantMatrix A B (n + 2) (Fin.last (n + 1))
+        (Fin.last (n + 1)) = A (n + 1) := by simp [continuantMatrix]
+    have hsub : continuantMatrix A B (n + 2) (Fin.last (n + 1))
+        (Fin.last n).castSucc = B (n + 1) := by
+      simp only [continuantMatrix, Fin.val_last, Fin.val_castSucc]
+      split_ifs <;> grind
+    rw [hdiag, hsub, hdet, Odd.neg_one_pow ⟨n, by omega⟩,
+      Even.neg_one_pow ⟨n + 1, by omega⟩]
+    ring
+  · intro j _ hj
+    have hz : continuantMatrix A B (n + 2) (Fin.last (n + 1)) j.castSucc = 0 := by
+      simp only [continuantMatrix, Fin.val_last, Fin.val_castSucc]
+      split_ifs <;> grind
+    rw [hz]
+    ring
 
 /-- The determinant solution with normalized initial ratio, Kristensson, Appendix B,
 Lemma B.1. The statement does not divide by the possibly zero initial value. -/
 theorem eq_continuant_mul_initial {A B x : ℕ → ℂ}
     (hrec : ∀ n, x (n + 2) = A (n + 1) * x (n + 1) + B (n + 1) * x n)
     (hinit : x 1 = A 0 * x 0) (n : ℕ) : x n = continuant A B n * x 0 := by
-  sorry
+  induction n using Nat.twoStepInduction with
+  | zero => simp only [continuant_zero, one_mul]
+  | one => simpa only [continuant_one] using hinit
+  | more n ih ih' =>
+    rw [hrec, ih, ih', continuant_add_two]
+    ring
 
 /-- Kristensson, Appendix B, Lemma B.2: dividing by the product of the leading
 coefficients makes the first recurrence coefficient one. -/
@@ -94,7 +141,10 @@ theorem div_prod_recurrence {A B x : ℕ → ℂ}
       x (n + 1) / (∏ j ∈ Finset.range (n + 1), A j) +
         B (n + 1) / (A (n + 1) * A n) *
           (x n / (∏ j ∈ Finset.range n, A j)) := by
-  sorry
+  have hp : (∏ j ∈ Finset.range n, A j) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr (fun j _ => hA j)
+  rw [Finset.prod_range_succ, Finset.prod_range_succ, hrec]
+  field_simp [hp, hA n, hA (n + 1)]
 
 /-- Kristensson, Appendix B, Theorem B.1: a fundamental pair for distinct characteristic
 root moduli. No extra initial-ratio constraint is imposed on these two solutions. -/
@@ -120,7 +170,24 @@ theorem existsUnique_linear_combination {A B m d x : ℕ → ℂ}
     (hx : ∀ n, x (n + 2) = A (n + 1) * x (n + 1) + B (n + 1) * x n)
     (hind : m 0 * d 1 - m 1 * d 0 ≠ 0) :
     ∃! c : ℂ × ℂ, ∀ n, x n = c.1 * d n + c.2 * m n := by
-  sorry
+  let D := m 0 * d 1 - m 1 * d 0
+  let a := (m 0 * x 1 - m 1 * x 0) / D
+  let b := (x 0 * d 1 - x 1 * d 0) / D
+  have hD : D ≠ 0 := hind
+  refine ⟨(a, b), ?_, ?_⟩
+  · intro n
+    induction n using Nat.twoStepInduction with
+    | zero => dsimp [a, b]; field_simp [hD]; ring
+    | one => dsimp [a, b]; field_simp [hD]; ring
+    | more n ih ih' => rw [hx, hd, hm, ih, ih']; ring
+  · intro c hc
+    apply Prod.ext
+    · apply (eq_div_iff hD).2
+      dsimp [D]
+      linear_combination m 1 * hc 0 - m 0 * hc 1
+    · apply (eq_div_iff hD).2
+      dsimp [D]
+      linear_combination d 0 * hc 1 - d 1 * hc 0
 
 /-- Kristensson, Appendix B, Theorem B.2: nonzero dominant contamination determines
 the ratio limit. The hypothesis `m/d → 0` explicitly expresses minimality. -/
@@ -131,7 +198,24 @@ theorem tendsto_ratio_linear_combination {m d : ℕ → ℂ} {r : ℂ}
     {α β : ℂ} (hα : α ≠ 0) :
     Tendsto (fun n => (α * d (n + 1) + β * m (n + 1)) /
       (α * d n + β * m n)) atTop (𝓝 r) := by
-  sorry
+  have hshift := hminimal.comp (tendsto_add_atTop_nat 1)
+  have hfactor : Tendsto (fun n => α + β * (m n / d n)) atTop (𝓝 α) := by
+    simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul hminimal)
+  have hfactorShift :
+      Tendsto (fun n => α + β * (m (n + 1) / d (n + 1))) atTop (𝓝 α) := by
+    simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul hshift)
+  have hlim := hratio.mul (hfactorShift.div hfactor hα)
+  simp only [div_self hα, mul_one] at hlim
+  apply hlim.congr'
+  filter_upwards [hd, (tendsto_add_atTop_nat 1).eventually hd,
+    hfactor.eventually_ne hα] with n hn hn' hf
+  have hden : α * d n + β * m n ≠ 0 := by
+    intro hz
+    apply hf
+    field_simp [hn]
+    simpa only [mul_zero] using hz
+  dsimp only [Pi.div_apply]
+  field_simp [hn, hn', hden, hf]
 
 /-- Kristensson, Appendix B, Theorem B.3, corrected: convergence of the tail
 continued fraction is equivalent to existence of a minimal solution with nonzero initial
@@ -247,7 +331,27 @@ theorem weighted_geometric_convolution_succ (c : ℝ) (lam : ℂ) {n : ℕ} (hn 
       (((n + 1 : ℕ) : ℂ) / k) ^ lam) =
       1 + (c : ℂ) * (1 + (n : ℂ)⁻¹) ^ lam *
         (∑ k ∈ Finset.Icc 1 n, (c : ℂ) ^ (n - k) * ((n : ℂ) / k) ^ lam) := by
-  sorry
+  have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hn1 : ((n + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  rw [Finset.sum_Icc_succ_top (by omega)]
+  simp only [Nat.sub_self, pow_zero, div_self hn1, one_cpow, mul_one]
+  rw [add_comm, Finset.mul_sum]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro k hk
+  obtain ⟨hk1, hkn⟩ := Finset.mem_Icc.mp hk
+  have hk0 : (k : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hmul :
+      ((1 + (n : ℂ)⁻¹) * ((n : ℂ) / k)) ^ lam =
+        (1 + (n : ℂ)⁻¹) ^ lam * ((n : ℂ) / k) ^ lam := by
+    simpa only [ofReal_add, ofReal_one, ofReal_inv, ofReal_div, ofReal_natCast] using
+      mul_cpow_ofReal_nonneg (a := 1 + (n : ℝ)⁻¹) (b := (n : ℝ) / k)
+        (by positivity) (by positivity) lam
+  have hbase : ((n + 1 : ℕ) : ℂ) / k = (1 + (n : ℂ)⁻¹) * ((n : ℂ) / k) := by
+    push_cast
+    field_simp [hn0, hk0]
+  rw [hbase, hmul, (by omega : n + 1 - k = n - k + 1), pow_succ]
+  ring
 
 /-- The convolution multiplier is eventually a contraction, with a fixed bound
 strictly below one. Kristensson, Appendix B, Lemma B.8, pp. 197–199. -/
@@ -255,7 +359,18 @@ theorem eventually_norm_weighted_geometric_multiplier_le {c : ℝ}
     (hc : 0 < c) (hc1 : c < 1) (lam : ℂ) :
     ∃ r : ℝ, c < r ∧ r < 1 ∧ ∀ᶠ n : ℕ in atTop,
       ‖(c : ℂ) * (1 + (n : ℂ)⁻¹) ^ lam‖ ≤ r := by
-  sorry
+  obtain ⟨r, hcr, hr⟩ := exists_between hc1
+  refine ⟨r, hcr, hr, ?_⟩
+  have hbase : Tendsto (fun n : ℕ => 1 + (n : ℂ)⁻¹) atTop (𝓝 1) := by
+    simpa using tendsto_const_nhds.add
+      (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℂ))
+  have hpow : Tendsto (fun n : ℕ => (1 + (n : ℂ)⁻¹) ^ lam)
+      atTop (𝓝 ((1 : ℂ) ^ lam)) :=
+    hbase.cpow tendsto_const_nhds (by simp : (1 : ℂ) ∈ slitPlane)
+  have hlim : Tendsto (fun n : ℕ => ‖(c : ℂ) * (1 + (n : ℂ)⁻¹) ^ lam‖)
+      atTop (𝓝 c) := by
+    simpa [abs_of_pos hc] using (hpow.const_mul (c : ℂ)).norm
+  exact (hlim.eventually_lt_const hcr).mono (fun _ h => h.le)
 
 /-- Temme, §13.2, (13.1)–(13.3): the Casoratian of two recurrence solutions
 multiplies by `-B (n + 1)` at each step. -/
@@ -355,7 +470,23 @@ theorem tendsto_millerApproximation {f g weight : ℕ → ℂ} {s : ℂ}
     (hcontamination : Tendsto (fun N => f (N + 1) / g (N + 1) *
       ∑ j ∈ Finset.range (N + 1), weight j * g j) atTop (𝓝 0)) (n : ℕ) :
     Tendsto (fun N => millerApproximation f g weight s N n) atTop (𝓝 (f n)) := by
-  sorry
+  have hminimalShift := hminimal.comp (tendsto_add_atTop_nat 1)
+  have hsum := hf.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)
+  have hnum : Tendsto (fun N => s * (f n - f (N + 1) / g (N + 1) * g n))
+      atTop (𝓝 (s * f n)) := by
+    simpa using tendsto_const_nhds.mul
+      (tendsto_const_nhds.sub (hminimalShift.mul_const (g n)))
+  have hden : Tendsto (fun N =>
+      (∑ j ∈ Finset.range (N + 1), weight j * f j) -
+        f (N + 1) / g (N + 1) *
+          ∑ j ∈ Finset.range (N + 1), weight j * g j) atTop (𝓝 s) := by
+    simpa using hsum.sub hcontamination
+  have hlim := hnum.div hden hs
+  simp only [mul_div_cancel_left₀ _ hs] at hlim
+  apply hlim.congr'
+  filter_upwards [] with N
+  simp [Pi.div_apply, millerApproximation, mul_sub, Finset.sum_sub_distrib,
+    Finset.mul_sum, mul_left_comm]
 
 /-- Temme, (13.11)–(13.13): the exact relative-error identity in Miller's method,
 with the omitted tail supplied by a convergent normalization series. -/
@@ -370,13 +501,49 @@ theorem millerApproximation_relative_error {f g weight : ℕ → ℂ} {s : ℂ}
         f (N + 1) / g (N + 1) * g n / f n) /
       (1 - (s - ∑ j ∈ Finset.range (N + 1), weight j * f j) / s -
         (f (N + 1) / g (N + 1) * ∑ j ∈ Finset.range (N + 1), weight j * g j) / s) := by
-  sorry
+  let t := f (N + 1) / g (N + 1)
+  let F := ∑ j ∈ Finset.range (N + 1), weight j * f j
+  let G := ∑ j ∈ Finset.range (N + 1), weight j * g j
+  have hsum : (∑ j ∈ Finset.range (N + 1), weight j * (f j - t * g j)) =
+      F - t * G := by
+    simp only [F, G, mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  have hnorm : 1 - (s - F) / s - (t * G) / s = (F - t * G) / s := by
+    field_simp [hs]
+    ring
+  have hD : F - t * G ≠ 0 := by
+    intro hz
+    apply hden
+    rw [hnorm, hz, zero_div]
+  have hid : (s * (f n - t * g n) / (F - t * G) - f n) / f n =
+      ((s - F) / s + (t * G) / s - t * g n / f n) /
+        (1 - (s - F) / s - (t * G) / s) := by
+    rw [hnorm]
+    field_simp [hs, hfn, hD]
+    ring
+  dsimp only [millerApproximation]
+  rw [hsum]
+  exact hid
 
 /-- Temme, (13.13): a certified relative-error bound from normalization-tail and
 dominant-contamination bounds. -/
 theorem norm_relative_error_le {σ τ ε : ℂ} (h : ‖σ‖ + ‖τ‖ < 1) :
     ‖(σ + τ - ε) / (1 - σ - τ)‖ ≤
       (‖σ‖ + ‖τ‖ + ‖ε‖) / (1 - ‖σ‖ - ‖τ‖) := by
-  sorry
+  have hpos : 0 < 1 - ‖σ‖ - ‖τ‖ := by linarith
+  have hden : 1 - ‖σ‖ - ‖τ‖ ≤ ‖1 - σ - τ‖ := by
+    have h₁ := norm_sub_norm_le (1 : ℂ) σ
+    have h₂ := norm_sub_norm_le (1 - σ) τ
+    simp only [norm_one] at h₁
+    linarith
+  rw [norm_div]
+  exact div_le_div₀ (by positivity) (by
+    calc
+      ‖σ + τ - ε‖ ≤ ‖σ + τ‖ + ‖ε‖ := norm_sub_le _ _
+      _ ≤ ‖σ‖ + ‖τ‖ + ‖ε‖ := by gcongr; exact norm_add_le _ _)
+    hpos hden
 
 end Complex.SecondOrderRecurrence

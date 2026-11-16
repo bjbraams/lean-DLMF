@@ -8,11 +8,18 @@ module
 public import DLMF.Hypergeometric.CubicTools
 public import DLMFMathlib.Analysis.Complex.SegmentPrimitive
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 
 /-!
 # Quadratic connection formulas (DLMF §15.8(iv))
+
+The Gauss function `₂F₁` is related to pairs of quadratic transforms, including
+well-poised, half-sum and complementary parameter configurations. The formulas
+use principal complex powers, exclude the stated denominator-parameter poles,
+and require the original and transformed arguments to lie in their indicated
+convergence disks. Even and odd connection formulas separate the two local
+solutions at a quadratic branch point.
 
 ## Main results
 
@@ -21,7 +28,7 @@ public import Mathlib.Tactic.ENatToNat
 * `quadratic_even_connection`, `quadratic_odd_connection`: DLMF 15.8.27–15.8.28.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology

@@ -18,7 +18,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 11,
 §6, (6.01)–(6.08), pp. 405–408.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Real Topology

@@ -52,7 +52,7 @@ are not real, while `P_n(cos α)` is real; with `α' = 2π - α` the correct pha
 `nα' + α'/2 - π/4`, not `nα + α/2 - π/4`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics Complex Metric
 open scoped Topology Real Nat

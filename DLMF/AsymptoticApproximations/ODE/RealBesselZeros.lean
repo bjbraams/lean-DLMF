@@ -21,7 +21,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
 §7, pp. 451–453.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ODE
 open scoped Real Topology Asymptotics

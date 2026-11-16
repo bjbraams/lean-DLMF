@@ -47,7 +47,7 @@ integral 11.5.4 gives the case `re ν > 1/2`, and the recurrence 11.4.25 with 10
 to all orders.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -60,6 +60,7 @@ namespace DLMF.Struve
 open DLMF.Bessel DLMF.Airy
 
 /-- The `k`th large-argument Struve term `Γ(k+1/2) (z/2)^(ν-2k-1)/(π Γ(ν+1/2-k))`. -/
+@[expose]
 def struveAsymptoticTerm (ν z : ℂ) (k : ℕ) : ℂ :=
   Gamma (k+1/2)/Gamma (ν+1/2-k)*(z/2)^(ν-2*k-1)/π
 
@@ -148,6 +149,7 @@ theorem norm_one_add_sq_mul_exp_cpow_le {a : ℂ} {α : ℝ} (hα : |α| < π / 
       _ ≤ _ := le_mul_of_one_le_right (by positivity) hP
 
 /-- The integrand `e^{-zt} (1+t²)^a` of the Laplace representation of `𝐊_ν`. -/
+@[expose]
 def struveKKernel (a z t : ℂ) : ℂ := exp (-z * t) * (1 + t ^ 2) ^ a
 
 /-- Pointwise bound for the kernel on the ray `r e^{iy}`. -/
@@ -227,6 +229,7 @@ theorem integral_struveKKernel_rotate {a z : ℂ} {α : ℝ} (hα : |α| < π / 
       _ ≤ C * Real.exp (-(κ0 / 2) * r) := by gcongr; exact le_max_right _ _
 
 /-- The rotated Laplace integral `∫₀^∞ e^{-z r e^{iα}} (1 + (r e^{iα})²)^a dr`. -/
+@[expose]
 def struveKRotIntegral (a : ℂ) (α : ℝ) (z : ℂ) : ℂ :=
   ∫ r in Ioi (0 : ℝ), struveKKernel a z (r * exp (α * I))
 
@@ -305,6 +308,7 @@ theorem differentiableOn_struveKRotIntegral (a : ℂ) {α : ℝ} (hα : |α| < �
     · simp; ring
 
 /-- The rotated representation `𝐊_ν(z) = 2(z/2)^ν/(√π Γ(ν+1/2)) · e^{iα} ∫₀^∞ …`. -/
+@[expose]
 def struveKRotated (ν : ℂ) (α : ℝ) (z : ℂ) : ℂ :=
   2 * (z / 2) ^ ν / (Real.sqrt π * Gamma (ν + 1 / 2)) *
     (exp (α * I) * struveKRotIntegral (ν - 1 / 2) α z)
@@ -440,6 +444,7 @@ theorem sum_range_ite_even (g : ℕ → ℂ) (N : ℕ) :
         show (2 * m + 1 + 1 + 1) / 2 = m + 1 by omega, show (2 * m + 1 + 1) / 2 = m + 1 by omega]
 
 /-- Coefficients of `(1 + (t e^{iα})²)^a = ∑ Aₙ tⁿ`. -/
+@[expose]
 def struveKCoeffA (a : ℂ) (α : ℝ) (n : ℕ) : ℂ :=
   if Even n then exp (α * I) ^ n * Ring.choose a (n / 2) else 0
 
@@ -622,10 +627,12 @@ theorem sector_le_sup_rotSectorAtTop {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π)
 /-! ### The modified function `𝐌_ν` -/
 
 /-- Coefficients of `(1 - t²)^a = ∑ Bₙ tⁿ`. -/
+@[expose]
 def struveMCoeffB (a : ℂ) (n : ℕ) : ℂ :=
   if Even n then (-1) ^ (n / 2) * Ring.choose a (n / 2) else 0
 
 /-- The weight `(1 - t²)^a` on `t ≤ 1`, extended by zero. -/
+@[expose]
 def struveMWeight (a : ℂ) (t : ℝ) : ℂ :=
   (Iic (1 : ℝ)).indicator (fun t : ℝ => (1 - (t : ℂ) ^ 2) ^ a) t
 

@@ -23,7 +23,7 @@ general balanced Gamma product.
   `∑ aₖ = ∑ bₖ`, DLMF 5.8.5.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Topology Real

@@ -40,7 +40,7 @@ The simplex integral of `F₃` uses Dirichlet's integral on the triangle
 `pfaff_transformation_of_ne_neg_nat`, retaining all regular lower parameters.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Polynomial
 

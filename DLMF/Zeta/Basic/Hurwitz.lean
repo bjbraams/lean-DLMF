@@ -48,7 +48,7 @@ properties of §25.11 are in `DLMF.Zeta.Hurwitz` and `DLMF.Zeta.HurwitzIntegrals
   `0 < x ≤ 1`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory intervalIntegral
 open scoped Nat Real Topology
@@ -126,6 +126,7 @@ theorem add_ofReal_mem_slitPlane {w : ℂ} (hw : 0 < w.re) {t : ℝ} (ht : 0 ≤
   Complex.mem_slitPlane_iff.mpr (Or.inl (by simp; linarith))
 
 /-- The derivative family of `t ↦ (w+t)^{-s}`. -/
+@[expose]
 def cpowDerivFamily (s w : ℂ) (j : ℕ) (t : ℝ) : ℂ := (-1) ^ j * pochhammer s j * (w + t) ^ (-s - j)
 
 /-- At `t`, the function `(cpowDerivFamily s w j)` has derivative `(cpowDerivFamily s w (j + 1)
@@ -148,10 +149,12 @@ theorem hasDerivAt_cpowDerivFamily {s w : ℂ} (hw : 0 < w.re) (j : ℕ) {t : �
   hasDerivAt_cpowDerivFamily_of_mem_slitPlane (Or.inl hw) j ht
 
 /-- The coefficient `B_{2k+2}/(2k+2)! · (s)_{2k+1}` of the Euler–Maclaurin correction terms. -/
+@[expose]
 def eulerMaclaurinCoeff (s : ℂ) (k : ℕ) : ℂ :=
   (bernoulli (2 * k + 2) : ℂ) / (2 * k + 2).factorial * pochhammer s (2 * k + 1)
 
 /-- The Euler–Maclaurin tail `w^{1-s}/(s-1) + w^{-s}/2 + ∑_{k<M} c_k w^{-s-2k-1}`. -/
+@[expose]
 def eulerMaclaurinTail (M : ℕ) (s w : ℂ) : ℂ :=
   w ^ (1 - s) / (s - 1) + w ^ (-s) / 2 +
     ∑ k ∈ Finset.range M, eulerMaclaurinCoeff s k * w ^ (-s - (2 * k + 1))
@@ -295,10 +298,12 @@ private lemma exists_norm_cpow_add_eulerMaclaurinTail_sub_le
 
 /-- The Euler–Maclaurin sequence with `M` correction terms:
 `∑_{n<N} (z+n)^{-s} + F_M(s, z+N)`. -/
+@[expose]
 def eulerMaclaurinSeq (M : ℕ) (s z : ℂ) (N : ℕ) : ℂ :=
   (∑ n ∈ Finset.range N, (z + n) ^ (-s)) + eulerMaclaurinTail M s (z + N)
 
 /-- The increment of the Euler–Maclaurin sequence. -/
+@[expose]
 def eulerMaclaurinIncrement (M : ℕ) (s w : ℂ) : ℂ :=
   w ^ (-s) + eulerMaclaurinTail M s (w + 1) - eulerMaclaurinTail M s w
 
@@ -474,6 +479,7 @@ Euler–Maclaurin continuation: the limit as `N → ∞` of
 using principal powers. The limit exists for every `s ≠ 1`
 (`tendsto_eulerMaclaurinSeq_hurwitzZetaComplex`); at `s = 1` the value is junk (`limUnder`).
 For `0 < z ≤ 1` it agrees with Mathlib's `hurwitzZeta` (`hurwitzZetaComplex_eq_hurwitzZeta`). -/
+@[expose]
 def hurwitzZetaComplex (s z : ℂ) : ℂ :=
   let M := ⌈(1-s.re)/2⌉₊+1; limUnder atTop (fun N : ℕ => (∑ n ∈ Finset.range N, (z+n)^(-s)) +
     (z+N)^(1-s)/(s-1)+(z+N)^(-s)/2+∑ k ∈ Finset.range M,

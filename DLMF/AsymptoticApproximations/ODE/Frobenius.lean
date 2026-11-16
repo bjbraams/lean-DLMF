@@ -19,7 +19,7 @@ Olver, *Asymptotics and Special Functions*, Chapter 5, Theorem 4.1, pp. 148–15
 and Andrews–Askey–Roy, *Special Functions*, Appendix F, §F.2.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 
@@ -28,6 +28,7 @@ namespace DLMF.AsymptoticApproximations
 /-- The normalized analytic factor of a Frobenius solution about `z0`, using the
 canonical coefficient recursion. Outside its convergence disc this is the totalized
 sum; convergence theorems always specify the disc and indicial denominators. -/
+@[expose]
 def frobeniusAnalyticFactor (fs gs : ℕ → ℂ) (α z₀ z : ℂ) : ℂ :=
   ∑' n : ℕ, frobeniusCoeff fs gs α n * (z - z₀) ^ n
 

@@ -40,7 +40,7 @@ The Wronskians and the second solution `V` are in
 representations are in `DLMF.Confluent.ParabolicCylinder.EquationAndIntegrals`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology Nat

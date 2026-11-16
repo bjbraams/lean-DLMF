@@ -16,7 +16,7 @@ equation (6.27), gives the even and odd confluent hypergeometric solutions for e
 real order. Integer Hermite polynomials alone do not cover this parameter range.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Confluent.Real
 

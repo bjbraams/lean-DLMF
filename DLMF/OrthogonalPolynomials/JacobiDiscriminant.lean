@@ -38,7 +38,7 @@ the three-term recurrence, and so does the closed form.
 restatement `jacobi_discriminant` in `DLMF.OrthogonalPolynomials.BoundsZeros.Discriminants`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real Nat
@@ -63,10 +63,12 @@ namespace JacobiDisc
 open Polynomial Finset
 
 /-- Coefficients of the Jacobi polynomial in powers of `(x - 1)/2`. -/
+@[expose]
 def coef (a b : ℂ) (n k : ℕ) : ℂ :=
   pochhammer (n + a + b + 1) k * pochhammer (a + k + 1) (n - k) / ((k ! : ℂ) * (n - k)!)
 
 /-- The Jacobi polynomial as an element of `ℂ[X]`. -/
+@[expose]
 def jacPoly (a b : ℂ) (n : ℕ) : ℂ[X] :=
   ∑ k ∈ Finset.range (n + 1), C (coef a b n k) * (C (1 / 2 : ℂ) * (X - C 1)) ^ k
 
@@ -253,6 +255,7 @@ section Jacobi
 variable {α β : ℝ}
 
 /-- The leading coefficient of `P_n^{(α,β)}`. -/
+@[expose]
 def kk (a b : ℂ) (n : ℕ) : ℂ := coef a b n n * (1 / 2) ^ n
 
 /-- The top coefficient `coef a b n n = (n+a+b+1)_n / n!`. -/
@@ -325,6 +328,7 @@ theorem kk_succ (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
   ring
 
 /-- The constant in the three-term recurrence at a zero of `P_{n+1}`. -/
+@[expose]
 def recA (a b : ℂ) (n : ℕ) : ℂ :=
   ((n : ℂ) + a + 1) * ((n : ℂ) + b + 1) * (2 * ((n + 1 : ℕ) : ℂ) + a + b + 2) /
     (((n + 1 + 1 : ℕ) : ℂ) * ((n : ℂ) + a + b + 2) * (2 * (n : ℂ) + a + b + 2))
@@ -357,6 +361,7 @@ theorem eval_jacPoly_two_of_root (hα : -1 < α) (hβ : -1 < β) (n : ℕ) {y : 
   ring
 
 /-- The product of `P_n` over the zeros of `P_{n+1}`. -/
+@[expose]
 def rootProd (a b : ℂ) (n : ℕ) : ℂ :=
   ((jacPoly a b (n + 1)).roots.map fun x => (jacPoly a b n).eval x).prod
 
@@ -393,12 +398,14 @@ section ClosedForm
 variable {α β : ℝ}
 
 /-- The closed form of the Jacobi discriminant, indexed as in AAR Theorem 8.5.3. -/
+@[expose]
 def discClosedForm (a b : ℂ) (N : ℕ) : ℂ :=
   (2 : ℂ) ^ (N * (N - 1)) * ∏ j ∈ range N,
     ((j : ℂ) + 1) ^ (j + 1) * ((j : ℂ) + 1 + a) ^ j * ((j : ℂ) + 1 + b) ^ j /
       ((N : ℂ) + j + 1 + a + b) ^ (N + j - 1)
 
 /-- The ratio of consecutive closed forms. -/
+@[expose]
 def ratioR (a b : ℂ) (n : ℕ) : ℂ :=
   2 ^ (2 * n + 2) * ((n + 1 + 1 : ℕ) : ℂ) ^ (n + 2) * (((n + 1 : ℕ) : ℂ) + a + 1) ^ (n + 1) *
     (((n + 1 : ℕ) : ℂ) + b + 1) ^ (n + 1) * ((n : ℂ) + a + b + 2) ^ n /
@@ -455,6 +462,7 @@ section Assembly
 variable {α β : ℝ}
 
 /-- The discriminant expressed through the resultant-type product `SS`. -/
+@[expose]
 def discRootProdForm (a b : ℂ) (n : ℕ) : ℂ :=
   (-1) ^ ((n + 1).choose 2) * (2 * ((n : ℂ) + a + 1) * ((n : ℂ) + b + 1)) ^ (n + 1) *
       rootProd a b n *

@@ -31,7 +31,7 @@ is evaluated by the integral equations 28.10.1, 28.10.3, 28.10.6 and 28.10.7 at 
 (`h > 0`), the parity in `h` (`h < 0`) and the values at `h = 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory intervalIntegral
 open scoped Topology Real

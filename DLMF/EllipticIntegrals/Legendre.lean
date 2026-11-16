@@ -29,7 +29,7 @@ the companion library `lean-codes` (Carlson).
 * B. C. Carlson, *Special Functions of Applied Mathematics*, 1977 (via `lean-codes`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory intervalIntegral
 open scoped Real Topology

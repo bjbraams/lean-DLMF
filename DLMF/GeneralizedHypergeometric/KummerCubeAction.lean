@@ -17,7 +17,7 @@ the three exponent differences. The full transformed parameter triple, not only
 its argument, lies in the explicit twenty-four-form Kummer algorithm.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 

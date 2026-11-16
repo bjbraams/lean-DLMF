@@ -32,9 +32,11 @@ factor equation, and the reduction of the generalized equations.
 
 The irregular singularity at `∞`, the special cases `γ = 0` (Ferrers and spherical Bessel
 functions) and the existence of bounded solutions are in `DLMF.Spheroidal.Equation`.
+
+* `Real.IsSpheroidalSolution.congr`: solutions depend only on their values on `(-1, 1)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real
@@ -409,5 +411,20 @@ theorem isSpheroidalSolutionOn₂_zero_iff {lam γ2 μ : ℂ} {U : Set ℂ} {w :
     exact ⟨h.differentiableAt, fun z hz => by simpa using h.hasDerivAt z hz⟩
   · intro h
     exact ⟨h.differentiableAt, fun z hz => by simpa using h.hasDerivAt z hz⟩
+
+/-- Solutions of 30.2.1 on `(-1, 1)` depend only on the values on `(-1, 1)`. -/
+theorem Real.IsSpheroidalSolution.congr {lam γ2 μ : ℝ} {f g : ℝ → ℝ}
+    (h : DLMF.Spheroidal.Real.IsSpheroidalSolution lam γ2 μ f)
+        (hfg : ∀ x ∈ Ioo (-1 : ℝ) 1, f x = g x) :
+    DLMF.Spheroidal.Real.IsSpheroidalSolution lam γ2 μ g := by
+  have hev : ∀ x ∈ Ioo (-1 : ℝ) 1, f =ᶠ[𝓝 x] g := fun x hx =>
+    Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hx) hfg
+  refine ⟨fun x hx => (h.differentiableAt x hx).congr_of_eventuallyEq (hev x hx).symm,
+    fun x hx => ?_⟩
+  rw [← hfg x hx]
+  refine (h.hasDerivAt x hx).congr_of_eventuallyEq ?_
+  filter_upwards [isOpen_Ioo.mem_nhds hx] with t ht
+  rw [(hev t ht).deriv_eq]
+
 
 end DLMF.Spheroidal

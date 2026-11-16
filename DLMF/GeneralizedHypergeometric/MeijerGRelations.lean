@@ -54,28 +54,33 @@ retains the integer parity exponent. Fundamental G-solutions require nonresonanc
 parameter-limit statement supplies resonant frames.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Polynomial
 open scoped Real Topology Nat
 namespace DLMF.Hypergeometric
 
 /-- Integer parity exponent; natural subtraction would change the Meijer normalization. -/
+@[expose]
 def meijerParity (P : MeijerGParameters) : ℂ := (-1:ℂ)^((P.p:ℤ)-P.m-P.n)
 
 /-- The simple numerator bottom poles needed for the individual residue expansion. -/
+@[expose]
 def MeijerGParameters.SimpleBottom (P : MeijerGParameters) : Prop :=
   ∀ j<P.m,∀ k<P.m,j≠k→∀ r : ℤ,P.b[j]!-P.b[k]!≠r
 
 /-- Hypergeometric upper parameters in the residue at the kth numerator bottom pole. -/
+@[expose]
 def meijerResidueUpper (P : MeijerGParameters) (k : ℕ) : Multiset ℂ :=
   ((P.a.map fun a => 1+P.b[k]!-a) : Multiset ℂ)
 
 /-- Lower parameters omit exactly the kth entry, preserving repeated other entries. -/
+@[expose]
 def meijerResidueLower (P : MeijerGParameters) (k : ℕ) : Multiset ℂ :=
   (((P.b.eraseIdx k).map fun b => 1+P.b[k]!-b) : Multiset ℂ)
 
 /-- The source A_{p,q,k}^{m,n}, with indices starting at zero. It is used only for k<m≤q. -/
-@[dlmf 16.17.E3]
+@[expose,
+  dlmf 16.17.E3]
 def meijerResidueCoeff (P : MeijerGParameters) (k : ℕ) (w : ℂ) : ℂ :=
   (((P.b.take P.m).eraseIdx k).map fun b => Gamma (b-P.b[k]!)).prod*
   ((P.a.take P.n).map fun a => Gamma (1+P.b[k]!-a)).prod*Complex.exp (P.b[k]!*w)*
@@ -84,6 +89,7 @@ def meijerResidueCoeff (P : MeijerGParameters) (k : ℕ) (w : ℂ) : ℂ :=
 
 /-- The residue coefficient after regularization of the pF(q-1) factor. Denominator Gamma
 zeros are cancelled analytically before evaluation, including exceptional lower parameters. -/
+@[expose]
 def meijerResidueRegularCoeff (P : MeijerGParameters) (k : ℕ) (w : ℂ) : ℂ :=
   (((P.b.take P.m).eraseIdx k).map fun b => Gamma (b-P.b[k]!)).prod*
   ((P.a.take P.n).map fun a => Gamma (1+P.b[k]!-a)).prod*Complex.exp (P.b[k]!*w)*
@@ -91,16 +97,19 @@ def meijerResidueRegularCoeff (P : MeijerGParameters) (k : ℕ) (w : ℂ) : ℂ 
   ((P.a.drop P.n).map fun a => (Gamma (a-P.b[k]!))⁻¹).prod
 
 /-- Actual hypergeometric-series region for the residue expansion; continuations follow below. -/
+@[expose]
 def MeijerResidueRegion (P : MeijerGParameters) (w : ℂ) : Prop :=
   P.p<P.q ∨ (P.p=P.q ∧ 1≤P.p ∧ w.re<0)
 
 /-- The finite sum of regularized residue contributions. -/
+@[expose]
 def meijerResidueExpansionLog (P : MeijerGParameters) (w : ℂ) : ℂ :=
   ∑ k∈Finset.range P.m,meijerResidueRegularCoeff P k w*
     regularizedGeneralizedHypergeometric (meijerResidueUpper P k) (meijerResidueLower P k)
         (meijerParity P*Complex.exp w)
 
 /-- A generic perturbation splits all bottom-parameter integer collisions. -/
+@[expose]
 def meijerSplitBottom (P : MeijerGParameters) (t : ℂ) : MeijerGParameters :=
   {P with b:=(P.b.zipIdx.map (fun p => p.1+(p.2:ℂ)*t))}
 
@@ -143,34 +152,42 @@ theorem meijerG_residue_continuation {P : MeijerGParameters} (hP : P.Valid) (hs 
   sorry
 
 /-- Inversion swaps the numerator Gamma blocks and maps every parameter to one minus itself. -/
+@[expose]
 def MeijerGParameters.dual (P : MeijerGParameters) : MeijerGParameters :=
   ⟨P.b.map (fun b => 1-b),P.a.map (fun a => 1-a),P.n,P.m⟩
 
 /-- A common complex parameter shift preserves the full ordered block structure. -/
+@[expose]
 def MeijerGParameters.shift (P : MeijerGParameters) (μ : ℂ) : MeijerGParameters :=
   {P with a:=P.a.map (·+μ),b:=P.b.map (·+μ)}
 
 /-- An added upper numerator Gamma factor and matching lower denominator factor. -/
+@[expose]
 def MeijerGParameters.cancelExtension (P : MeijerGParameters) (a : ℂ) : MeijerGParameters :=
   ⟨a::P.a,P.b++[a],P.m,P.n+1⟩
 
 /-- Duplication of each ordered parameter, preserving both initial blocks. -/
+@[expose]
 def MeijerGParameters.double (P : MeijerGParameters) : MeijerGParameters :=
   ⟨P.a.flatMap (fun a => [a/2,a/2+1/2]),P.b.flatMap (fun b => [b/2,b/2+1/2]),2*P.m,2*P.n⟩
 
 /-- The upper first-parameter lowering in the derivative identity. -/
+@[expose]
 def MeijerGParameters.lowerFirst (P : MeijerGParameters) : MeijerGParameters :=
   {P with a:=P.a.modify 0 (·-1)}
 
 /-- The beta-convolution parameter extension. -/
+@[expose]
 def MeijerGParameters.betaExtension (P : MeijerGParameters) (a b : ℂ) : MeijerGParameters :=
   ⟨a::P.a,P.b++[b],P.m,P.n+1⟩
 
 /-- Hypergeometric parameters as a Meijer G with first bottom parameter zero. -/
+@[expose]
 def meijerHypergeomData (A B : List ℂ) : MeijerGParameters :=
   ⟨A.map (fun a => 1-a),0::B.map (fun b => 1-b),1,A.length⟩
 
 /-- The normalized G branch has the removable origin value supplied explicitly. -/
+@[expose]
 def meijerHypergeomBranch (A B : List ℂ) (z : ℂ) : ℂ :=
   if z=0 then 1 else gammaProduct (B:Multiset ℂ)/gammaProduct (A:Multiset ℂ)*
     meijerGLog (meijerHypergeomData A B) (Complex.log (-z))
@@ -252,6 +269,7 @@ theorem meijerG_log_derivative {P : MeijerGParameters} (hn : 0<P.n) {w : ℂ}
 
 /-- Exact Fubini certificate for beta convolution. It states the actual joint integrability,
 contour separation, and inner beta conditions omitted from the short DLMF formula. -/
+@[expose]
 def MeijerGBetaCertificate (P : MeijerGParameters) (w a b : ℂ) (L : MeijerGContour) : Prop :=
   L.Admissible P ∧ L.Admissible (P.betaExtension a b) ∧
   MeijerGContourRegion P L.kind w ∧ MeijerGContourRegion (P.betaExtension a b) L.kind w ∧
@@ -271,49 +289,58 @@ theorem meijerG_beta_convolution {P : MeijerGParameters} {w a b : ℂ} {L : Meij
   sorry
 
 /-- A product of shifted ordinary derivatives on the logarithmic plane. -/
+@[expose]
 def meijerLogOperator : List ℂ→(ℂ→ℂ)→(ℂ→ℂ)
   | [],f => f
   | a::A,f => fun w => deriv (meijerLogOperator A f) w-a*meijerLogOperator A f w
 
 /-- The Meijer differential equation on the logarithmic plane; d/dw is z*d/dz. -/
-@[dlmf 16.21.E1]
+@[expose,
+  dlmf 16.21.E1]
 def MeijerLogEquation (P : MeijerGParameters) (f : ℂ→ℂ) (w : ℂ) : Prop :=
   meijerParity P*Complex.exp w*meijerLogOperator (P.a.map (·-1)) f w-
     meijerLogOperator P.b f w=0
 
 /-- Coefficients of a product of Euler operators, as ordinary-derivative polynomials. -/
+@[expose]
 def meijerThetaCoeff : List ℂ→ℕ→ℂ[X]
   | [],k => if k=0 then 1 else 0
   | a::A,k => X*(meijerThetaCoeff A k).derivative-C a*meijerThetaCoeff A k+
       if k=0 then 0 else X*meijerThetaCoeff A (k-1)
 
 /-- Ordinary-derivative coefficients of the displayed Meijer equation. -/
+@[expose]
 def meijerODECoeff (P : MeijerGParameters) (k : ℕ) : ℂ[X] :=
   C (meijerParity P)*X*meijerThetaCoeff (P.a.map (·-1)) k-meijerThetaCoeff P.b k
 
 /-- Fuchs's finite-point criterion, stated through actual analytic removable extensions. -/
+@[expose]
 def MeijerRegularSingularAt (P : MeijerGParameters) (z : ℂ) : Prop :=
   let N := max P.p P.q
   0<N ∧ (meijerODECoeff P N).eval z=0 ∧ ∀ k<N,∃ f : ℂ→ℂ,AnalyticAt ℂ f z ∧
     f=ᶠ[𝓝[≠] z] (fun u => (u-z)^(N-k)*(meijerODECoeff P k).eval u/(meijerODECoeff P N).eval u)
 
 /-- Irregular means singular and not Fuchs regular for this ordinary differential equation. -/
+@[expose]
 def MeijerIrregularSingularAt (P : MeijerGParameters) (z : ℂ) : Prop :=
   (meijerODECoeff P (max P.p P.q)).eval z=0 ∧ ¬MeijerRegularSingularAt P z
 
 /-- The jth displayed G-solution, with the jth bottom parameter moved to the first position. -/
-@[dlmf 16.21.E2]
+@[expose,
+  dlmf 16.21.E2]
 def meijerFundamentalTerm (P : MeijerGParameters) (j : ℕ) (w : ℂ) : ℂ :=
   meijerGLog ⟨P.a,P.b[j]!::P.b.eraseIdx j,1,P.p⟩
     (w+(((P.p:ℤ)-P.m-P.n-1:ℤ):ℂ)*π*I)
 
 /-- Full generic hypotheses for the displayed G-frame. Resonance is handled by limits below. -/
+@[expose]
 def MeijerGenericFrame (P : MeijerGParameters) : Prop :=
   P.p≤P.q ∧ 0<P.q ∧
   (∀ j<P.q,∀ k<P.q,j≠k→∀ r : ℤ,P.b[j]!-P.b[k]!≠r) ∧
   (∀ a∈P.a,∀ b∈P.b,∀ k : ℕ,a-b≠(k:ℂ)+1)
 
 /-- A perturbation avoids both numerator pole collisions and integer exponent resonances. -/
+@[expose]
 def meijerGenericDeformation (P : MeijerGParameters) (t : ℂ) : MeijerGParameters :=
   ⟨P.a.zipIdx.map (fun p => p.1+((p.2+P.q+1:ℕ):ℂ)*t),
     P.b.zipIdx.map (fun p => p.1+(p.2:ℂ)*t),P.m,P.n⟩
@@ -578,6 +605,7 @@ theorem meijerG_resonant_fundamental_limits {P : MeijerGParameters} (hP : P.Vali
 
 /-- Cancel the removable upper/lower parameter collision before evaluating the terminating
 Askey-Gasper coefficient; in particular alpha=-1 is retained. -/
+@[expose]
 def askeyGasperPolynomial (n : ℕ) (α x : ℝ) : ℝ :=
   1+∑ k∈Finset.range n,
     (ascPochhammer ℝ (k+1)).eval (-(n:ℝ))*

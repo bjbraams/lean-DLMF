@@ -34,7 +34,7 @@ DLMF 11.11.18–11.11.19 are stated only for `ν → +∞`: in the complex secto
 definition DLMF 1.1.2 they fail.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 

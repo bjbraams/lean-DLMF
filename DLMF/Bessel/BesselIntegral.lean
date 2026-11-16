@@ -25,7 +25,7 @@ Bessel's integral `Jₙ(z) = π⁻¹ ∫₀^π cos(z sin θ - nθ) dθ`.
   (DLMF 10.9.2) and its case `n = 0` (DLMF 10.9.1).
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real

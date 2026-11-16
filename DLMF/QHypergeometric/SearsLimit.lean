@@ -16,7 +16,7 @@ Their ratio, including the argument factor `qᵏ`, tends to `zᵏ`. Reversing th
 shifted factorials gives a uniform geometric bound for this limit when `‖z‖ < 1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Topology
@@ -27,9 +27,11 @@ namespace DLMF.QHypergeometric.SearsLimit
 open SearsTransformation
 
 /-- The lower parameter paired with the terminating upper parameter `q⁻ᴺ`. -/
+@[expose]
 def movingParameter (z q : ℂ) (N : ℕ) : ℂ := q * q⁻¹ ^ N / z
 
 /-- The ratio of the two moving shifted factorials in the terminating Sears sum. -/
+@[expose]
 def ratio (z q : ℂ) (N k : ℕ) : ℂ :=
   if k ≤ N then z ^ k * qPochhammer (q ^ (N + 1 - k)) q k /
     qPochhammer (z * q ^ (N - k)) q k else 0
@@ -138,6 +140,7 @@ lemma tendsto_ratio {z q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) :
   ring
 
 /-- The fixed coefficient in a three-phi-two series. -/
+@[expose]
 def coefficient (a b c d e q : ℂ) (k : ℕ) : ℂ :=
   qPochhammer a q k * qPochhammer b q k * qPochhammer c q k /
     (qPochhammer d q k * qPochhammer e q k * qPochhammer q q k)

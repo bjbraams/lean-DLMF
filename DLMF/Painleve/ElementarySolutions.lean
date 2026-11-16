@@ -8,8 +8,8 @@ module
 public import DLMF.Painleve.Basic.Solutions
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import DLMF.Painleve.Basic
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -43,7 +43,7 @@ into the arbitrary constants. The first integrals 32.9.6 and 32.9.12 hold on pre
 sets.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Complex
 open scoped Topology

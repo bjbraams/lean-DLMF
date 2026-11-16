@@ -32,7 +32,7 @@ ray direction. Parameter recurrences extend this bound to arbitrary parameters, 
 of the unregularized denominator parameter.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory intervalIntegral
 open scoped Real Topology

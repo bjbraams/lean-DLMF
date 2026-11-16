@@ -33,7 +33,7 @@ Joint analyticity uses the TauCeti several-variable result
 `differentiableOn_tsum_of_locally_dominated`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set
 open scoped Topology Nat
 namespace DLMF.Hypergeometric

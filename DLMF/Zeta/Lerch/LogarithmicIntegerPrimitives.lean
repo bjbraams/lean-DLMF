@@ -17,13 +17,14 @@ are Hurwitz zeta values; the order-one constant is zero. Consequently their Tayl
 omit exactly the coefficient at index `m - 1`, as in DLMF 25.14.3_2.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Set Filter MeasureTheory
 open scoped Real Topology Nat
 
 namespace DLMF.Zeta.LerchLogarithmic
 
 /-- Normalized primitives with an order-one base `b` and Hurwitz-zeta constants. -/
+@[expose]
 def integerRegularized (a : ℂ) (b : ℂ → ℂ) : ℕ → ℂ → ℂ
   | 0 => regularized 0 a
   | 1 => b

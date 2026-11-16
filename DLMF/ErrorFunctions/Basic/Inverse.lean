@@ -30,18 +30,20 @@ series and the asymptotic expansion of the inverse functions are in
 `DLMF.ErrorFunctions.InverseGeneralized`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set
 open scoped Real Topology
 namespace DLMF.Confluent
 
 /-- Inverse erf on (-1,1), reusing TauCeti; zero outside that interval. -/
-@[dlmf 7.17.E1]
+@[expose,
+  dlmf 7.17.E1]
 def Real.invErf (x : ℝ) : ℝ :=
   _root_.Real.erfInv x
 
 /-- Inverse erfc on (0,2), with totalization inherited from invErf. -/
-@[dlmf 7.17.E1]
+@[expose,
+  dlmf 7.17.E1]
 def Real.invErfc (x : ℝ) : ℝ :=
   Real.invErf (1-x)
 

@@ -18,7 +18,7 @@ by both Gamma normalizations. Its sine coefficient then extends to every
 integer lower parameter without independent evaluation of Gamma poles.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real

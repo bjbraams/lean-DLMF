@@ -27,7 +27,7 @@ The proof lets `N → ∞` in Cauchy's finite `q`-binomial theorem
 `[N k]_q = (q^{N-k+1};q)_k/(q;q)_k → 1/(q;q)_k`, with a uniform bound.
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset Filter
 open scoped Topology

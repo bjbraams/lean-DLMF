@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.Basic
+public import DLMF.WignerSymbols.Basic.Definitions
 public import DLMF.Hypergeometric.Basic.Pochhammer
 
 /-!
@@ -25,7 +25,7 @@ terminating hypergeometric series with cleared denominators
 * `natCast_factorial_sub_eq_pochhammer`: `(M - k)! = (-1)^{n-k} (M - n)! (-M + k)_{n-k}`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open DLMF.Hypergeometric
 

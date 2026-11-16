@@ -33,7 +33,7 @@ literal integral, which is `0` when `Re a ≤ 0` or `Re b ≤ 0`, while the iden
 `a, b` with `Re (a + b) > 1`.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory intervalIntegral
 
@@ -152,6 +152,7 @@ theorem VerticalBeta.rpow_le_add {x σ σ₁ σ₂ : ℝ} (hx : 0 < x) (h₁ : �
     linarith [Real.rpow_nonneg hx.le (-σ₁)]
 
 /-- The integrand of Cauchy's vertical Beta integral. -/
+@[expose]
 def VerticalBeta.integrand (a b w z : ℂ) (t : ℝ) : ℂ := (w + I * t) ^ (-a) * (z - I * t) ^ (-b)
 
 /-- `Re(z - it) > 0` when `Re z > 0`. -/
@@ -419,6 +420,7 @@ theorem VerticalBeta.base {a b w z : ℂ} (ha : 0 < a.re) (hb : 1 < b.re) (hw : 
   ring
 
 /-- The right-hand side of 5.12.8. -/
+@[expose]
 def VerticalBeta.rhs (a b w z : ℂ) : ℂ :=
   (w + z) ^ (1 - a - b) * Complex.Gamma (a + b) /
     ((a + b - 1) * Complex.Gamma a * Complex.Gamma b)

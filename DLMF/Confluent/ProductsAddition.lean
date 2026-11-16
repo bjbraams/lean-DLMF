@@ -46,7 +46,7 @@ their Whittaker versions check the principal powers with positive-real-part rati
 the convergence and exceptional-parameter hypotheses.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real Topology

@@ -17,7 +17,7 @@ Laurent coefficients. This transfers integrable-singularity Darboux bounds to th
 higher-order theorem without differentiating a singular boundary trace.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Metric
 open scoped Real Topology Nat

@@ -48,7 +48,7 @@ holds for `j = 1`, i.e. `a ∈ {0, -1, -2, …}` (the terminating case), and fai
 §35.7(iv) cites references only.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset Filter
 open scoped Nat MatrixOrder Topology

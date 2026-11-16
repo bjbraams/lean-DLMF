@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
@@ -17,7 +17,7 @@ pp. 251–252, synopsis TEM-09-17. The full strip includes conditional convergen
 the upper-endpoint limit is therefore stated using finite-interval integrals.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex MeasureTheory Set Filter
 open scoped Topology
 namespace DLMF.Bessel

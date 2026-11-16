@@ -26,7 +26,7 @@ coefficients are the `c_m`.
 * `integral_tsum_exp_series_mul_neg`: `∫₀^π f(x) f(-x) dx = π ∑ c_m²`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics MeasureTheory
 open scoped Topology Real Classical ComplexConjugate

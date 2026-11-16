@@ -47,7 +47,7 @@ relation of `₀F₁` (`GegenbauerAddition.sum_choose`, a Chu–Vandermonde sum 
 polynomial API it needs is in modules that import that file.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real Nat Topology
@@ -358,6 +358,7 @@ theorem GegenbauerAddition.norm_gegenbauer_le {ν : ℂ} (hν : 0 < ν.re) (n : 
     _ = _ := by rw [mul_pow, show (4 : ℝ) = 2 * 2 by norm_num, mul_pow]; ring
 
 /-- The reindexing `(k, l) ↦ (k - 2l, l)` from `{(k, l) : 2l ≤ k}` onto `ℕ × ℕ`. -/
+@[expose]
 def GegenbauerAddition.reindexEquiv : (Σ k : ℕ, Fin (k / 2 + 1)) ≃ ℕ × ℕ where
   toFun p := (p.1 - 2 * p.2, p.2)
   invFun q := ⟨q.1 + 2 * q.2, ⟨q.2, by omega⟩⟩

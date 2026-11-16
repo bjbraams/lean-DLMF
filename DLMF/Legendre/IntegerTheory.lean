@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.Calculus.Deriv.Polynomial
+
 public import DLMF.Legendre.AssociatedRecurrences
 public import DLMF.OrthogonalPolynomials.Integrals
 
@@ -34,7 +36,7 @@ order greater than degree, and the reflection formulas.
   DLMF 14.7.17, 14.7.18.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre
@@ -57,17 +59,6 @@ section RodriguesHelpers
 
 open DLMF.OrthogonalPolynomials
 
-/-- Iterated derivatives of a polynomial function are the iterated polynomial derivatives. -/
-theorem iteratedDeriv_eval_polynomial {𝕜 : Type*} [NontriviallyNormedField 𝕜] (p : Polynomial 𝕜)
-    (k : ℕ) : iteratedDeriv k (fun z => p.eval z) = fun z =>
-        (Polynomial.derivative^[k] p).eval z := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [iteratedDeriv_succ, ih]
-    funext z
-    rw [Polynomial.deriv, Function.iterate_succ_apply']
-
 /-- Real-variable iterated derivatives of the complexification of a real polynomial. -/
 theorem iteratedDeriv_ofReal_eval_polynomial (p : Polynomial ℝ) (k : ℕ) :
     iteratedDeriv k (fun x : ℝ => ((p.eval x : ℝ) : ℂ)) =
@@ -80,6 +71,7 @@ theorem iteratedDeriv_ofReal_eval_polynomial (p : Polynomial ℝ) (k : ℕ) :
     rw [((Polynomial.hasDerivAt _ x).ofReal_comp).deriv, Function.iterate_succ_apply']
 
 /-- A real polynomial representing the Legendre polynomial `P_n`. -/
+@[expose]
 noncomputable def legendrePolyR (n : ℕ) : Polynomial ℝ :=
   ((Polynomial.shiftedLegendre n).map (Int.castRingHom ℝ)).comp
     (Polynomial.C (1/2) * (1 - Polynomial.X))
@@ -113,12 +105,12 @@ theorem legendrePolynomialP_rodrigues_complex (n : ℕ) (z : ℂ) :
     rw [legendrePolynomialP_eq_eval, eval_ofReal_map_ofRealHom, ← iteratedDeriv_eq_iterate] at h
     have hR : (fun t : ℝ => (t^2-1)^n) = fun t => R.eval t := by
       funext t; simp [R]
-    rw [hR, iteratedDeriv_eval_polynomial] at h
+    rw [hR, Polynomial.iteratedDeriv] at h
     simp only [Set.mem_ofPred_eq, B, Polynomial.eval_mul, Polynomial.eval_C]
     exact_mod_cast h
   have hRC : (fun z : ℂ => (z^2-1)^n) = fun z => (R.map ofRealHom).eval z := by
     funext w; simp [R]
-  rw [legendrePolynomialP_eq_eval, hAB, hRC, iteratedDeriv_eval_polynomial,
+  rw [legendrePolynomialP_eq_eval, hAB, hRC, Polynomial.iteratedDeriv,
       Polynomial.iterate_derivative_map]
   simp [B, Polynomial.map_mul]
 
@@ -131,10 +123,10 @@ theorem iteratedDeriv_legendrePolynomialP_rodrigues (n m : ℕ) (z : ℂ) :
   have hP : legendrePolynomialP n = fun w =>
       (Polynomial.C ((2^n*(n.factorial:ℂ))⁻¹) * Polynomial.derivative^[n] Rc).eval w := by
     funext w
-    rw [legendrePolynomialP_rodrigues_complex, hRc, iteratedDeriv_eval_polynomial,
+    rw [legendrePolynomialP_rodrigues_complex, hRc, Polynomial.iteratedDeriv,
         Polynomial.eval_mul,
       Polynomial.eval_C]
-  rw [hP, hRc, iteratedDeriv_eval_polynomial, iteratedDeriv_eval_polynomial]
+  rw [hP, hRc, Polynomial.iteratedDeriv, Polynomial.iteratedDeriv]
   dsimp only
   rw [Polynomial.iterate_derivative_C_mul, Polynomial.eval_mul, Polynomial.eval_C,
     ← Function.iterate_add_apply]
@@ -163,7 +155,7 @@ theorem ferrersP_nat_order_rodrigues (n m : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1:�
     rw [ofReal_cpow (by nlinarith [hx.1, hx.2])]; push_cast; ring_nf
   have hsq : (-1:ℂ)^n*(-1)^n = 1 := by rw [← mul_pow]; norm_num
   rw [ferrersP_nat n m hx, hev.iteratedDeriv_eq, iteratedDeriv_legendrePolynomialP_rodrigues, hRc,
-    iteratedDeriv_eval_polynomial]
+    Polynomial.iteratedDeriv]
   dsimp only
   rw [Polynomial.iterate_derivative_map, eval_ofReal_map_ofRealHom, hf,
     iteratedDeriv_ofReal_eval_polynomial]

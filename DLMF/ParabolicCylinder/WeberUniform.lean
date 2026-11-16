@@ -31,7 +31,7 @@ and in Airy functions near them.
 * `pcfW_airy_uniform`: the Airy-type expansions DLMF 12.14.32–12.14.33.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent
@@ -58,24 +58,28 @@ theorem pcfW_parameter_scaling (μ : ℝ) (z : ℂ) :
       (1/2 - ((Real.sqrt 2:ℂ)^2+2)*z^2/4) * hs2
 
 /-- The exterior uniform Weber phase `μ² ξ(t) + π/4`. -/
-@[dlmf 12.14.E27]
+@[expose,
+  dlmf 12.14.E27]
 def pcfWSigma (μ t : ℝ) : ℝ :=
   μ^2*pcfXi t+π/4
 
 /-- The positive-parameter uniform Weber phase `μ² ξBar(t) + π/4`. -/
-@[dlmf 12.14.E36]
+@[expose,
+  dlmf 12.14.E36]
 def pcfWSigmaBar (μ t : ℝ) : ℝ :=
   μ^2*pcfXiBar t+π/4
 
 /-- The rotated cylinder normalizer, including its exponential and Gamma-phase factors, used in
 the uniform Weber expansions. -/
-@[dlmf 12.14.E28]
+@[expose,
+  dlmf 12.14.E28]
 def pcfWOlverL (g : ℂ → ℂ) (μ : ℝ) : ℂ :=
   Real.sqrt 2*exp (π*μ^2/8)*exp (I*(pcfGammaPhase (μ^2/2)/2-π/8))*g (μ*exp (-π*I/4))
 
 /-- The Weber normalizer expansion in reciprocal fourth powers of `μ`, with the first three
 coefficients fixed by DLMF normalization. -/
-@[dlmf 12.14.E29, dlmf 12.14.E30]
+@[expose,
+  dlmf 12.14.E29, dlmf 12.14.E30]
 def IsCylinderLNormalizer (l : ℝ → ℂ) (c : ℕ → ℂ) : Prop :=
   c 0=1 ∧ c 1=-1/1152 ∧ c 2=-16123/39813120 ∧ ∀ N : ℕ,
       (fun μ : ℝ => l μ/(2^(1/4:ℂ)*(μ:ℂ)^(-1/2:ℂ))-∑ s ∈ Finset.range N, c s/(μ:ℂ)^(4*s)) =O[atTop]

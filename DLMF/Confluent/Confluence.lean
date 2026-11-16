@@ -26,7 +26,7 @@ Mathlib's dominated convergence theorem for series passes the coefficient limit 
 sum, using a fixed positive Gauss majorant.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology

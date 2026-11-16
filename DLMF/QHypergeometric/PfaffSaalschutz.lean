@@ -16,7 +16,7 @@ The balanced terminating sum of DLMF 17.7.4 is proved from the polynomial
 q-Pfaff–Saalschütz identity. Cleared products retain regular zero upper parameters.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set DLMF.QSeries
 open scoped Topology
@@ -123,11 +123,13 @@ theorem PfaffSaalschutz.sum_eq_quotient_of_ne_zero {a b c q : ℂ}
   field_simp
 
 /-- The summand of the terminating q-Pfaff–Saalschütz sum. -/
+@[expose]
 def saalTerm (a b c q : ℂ) (n k : ℕ) : ℂ :=
   qPochhammer a q k * qPochhammer b q k * qPochhammer (q^(-(n:ℤ))) q k /
       (qPochhammer c q k * qPochhammer (a*b*q^(1-(n:ℤ))/c) q k * qPochhammer q q k) * q^k
 
 /-- The cleared product side of the terminating q-Pfaff–Saalschütz sum. -/
+@[expose]
 def saalValue (a b c q : ℂ) (n : ℕ) : ℂ :=
   ((range n).prod (fun j => a-c*q^j))*((range n).prod (fun j => b-c*q^j))/
         (qPochhammer c q n*((range n).prod (fun j => a*b-c*q^j)))

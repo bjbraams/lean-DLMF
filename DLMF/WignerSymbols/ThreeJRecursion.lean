@@ -33,7 +33,7 @@ combination of the three summands is `H(s + 1) - H(s)` for an explicit hypergeom
 `H` (a Gosper certificate), and a finitely supported telescoping sum over `ℤ` vanishes.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 

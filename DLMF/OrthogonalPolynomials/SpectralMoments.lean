@@ -17,7 +17,7 @@ Jacobi-matrix entries and hence with weighted walks. The continued-fraction stat
 below is coefficientwise and has no analytic convergence assumption.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial MeasureTheory
 
@@ -28,6 +28,7 @@ namespace DLMF.OrthogonalPolynomials
 /-- The finite Jacobi matrix, with diagonal `α` and off-diagonal `√β`.
 Andrews–Askey–Roy, *Special Functions*, §5.8, Lemma 5.8.1
 (synopsis AAR-5.8.1–5.8.2). -/
+@[expose]
 def jacobiTruncation (α β : ℕ → ℝ) (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   fun i j => if i = j then α i else if i.val + 1 = j.val then Real.sqrt (β j)
     else if j.val + 1 = i.val then Real.sqrt (β i) else 0
@@ -54,6 +55,7 @@ theorem moment_eq_jacobiTruncation_pow {μ : Measure ℝ} [IsProbabilityMeasure 
 /-- Finite Jacobi continued fractions as formal power series. The last tail is one.
 Andrews–Askey–Roy, *Special Functions*, §5.8, Theorem 5.8.2
 (synopsis AAR-5.8.1–5.8.2). -/
+@[expose]
 def jacobiMomentFraction (α β : ℕ → ℝ) : ℕ → ℕ → PowerSeries ℝ
   | 0, _ => 1
   | depth + 1, n => (1 - PowerSeries.C (α n) * PowerSeries.X -

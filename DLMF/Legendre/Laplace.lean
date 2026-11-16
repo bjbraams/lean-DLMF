@@ -28,7 +28,7 @@ integral `P_ν(x) = π⁻¹ ∫₀^π (x + √(x²-1) cos φ)^ν dφ` for every 
 * `legendreP_laplace`: Laplace's first integral for real `x ≥ 1` (Temme §8.6).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set DLMF.Hypergeometric
 open scoped Topology Real

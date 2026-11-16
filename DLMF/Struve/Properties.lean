@@ -47,7 +47,7 @@ orders extend across the origin by entire-function uniqueness. Half-integer form
 the Bessel derivative ladders and elementary values.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -258,10 +258,12 @@ theorem struve_special_11 {z : ℂ} (hz : z ∈ slitPlane) :
   linear_combination (norm := (field_simp [slitPlane_ne_zero hz]; ring)) -hr
 
 /-- Factorial coefficient of a half-integer Struve Laurent polynomial. -/
+@[expose]
 def struveHalfCoeff (n m : ℕ) : ℂ :=
   ((2*m).factorial:ℂ)*2^(-(2*m:ℤ))/((m.factorial:ℂ)*(n-m).factorial)
 
 /-- The signed finite Laurent polynomial occurring at positive half-integer orders. -/
+@[expose]
 def struveHalfPoly (σ : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∑ m∈Finset.range (n+1), σ^m*struveHalfCoeff n m*(z/2)^((n:ℤ)-2*m)
 
@@ -517,9 +519,10 @@ theorem struveH_nonneg {ν x : ℝ} (hν : 1/2 ≤ ν) (hx : 0 < x) :
     (Real.Gamma_pos_of_pos (by linarith)).le)) ?_, rfl⟩
   exact integral_rpow_mul_sin_nonneg (by linarith) hx
 
-/-- struveH bessel series 18. The hypothesis `hν'` excludes `ν + 1/2 ∈ -ℕ`, where DLMF's
-term with `2k+2ν+1 = 0` is a removable quotient but the totalized Lean term is `0`
-(added 2026-10-20; at `ν = -1/2` the unrestricted statement claims `H_{-1/2} = 0`). -/
+/-- A Bessel-series representation of the Struve function `H`.
+The hypothesis `hν'` excludes `ν + 1/2 ∈ -ℕ`, where the term with
+`2k + 2ν + 1 = 0` requires a removable limit. Its totalized value would be zero;
+at `ν = -1/2`, an unrestricted identity would incorrectly assert `H_{-1/2} = 0`. -/
 @[dlmf 11.4.E18]
 theorem struveH_bessel_series_18 (ν : ℂ) (hν : ∀ n : ℕ, ν ≠ -(n+1))
     (hν' : ∀ n : ℕ, ν + 1/2 ≠ -n) {z : ℂ} (hz : z ∈ slitPlane) :

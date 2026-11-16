@@ -34,7 +34,7 @@ remainders 9.7.18–9.7.19 and their re-expansion in terminants (9.7.20–9.7.23
 * `airyHyperR_error`, `airyHyperS_error`: DLMF 9.7.23.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -308,7 +308,7 @@ theorem StieltjesBounds.ai_third {z : ℂ} (hz : z ≠ 0) (h1 : 2 * π / 3 < |ar
     _ = _ := by ring
 
 /-- The first neglected term `(-1)^N u_N ζ^{-N}` is continuous on the slit plane. -/
-theorem StieltjesBounds.continuousAt_T {w : ℂ} (hw : w ∈ slitPlane) (N : ℕ) :
+theorem StieltjesBounds.continuousAt_expansionTerm {w : ℂ} (hw : w ∈ slitPlane) (N : ℕ) :
     ContinuousAt (fun w => airyExpansionCoeff .ai N / airyZetaComplex w ^ N) w :=
   continuousAt_const.div ((RotatedExpansions.differentiableAt_zeta hw).continuousAt.pow N)
     (pow_ne_zero _ (StieltjesBounds.zeta_ne_zero (slitPlane_ne_zero hw)))
@@ -330,7 +330,7 @@ theorem StieltjesBounds.continuousAt_remainder {w : ℂ} (hw : w ∈ slitPlane) 
         (cpow_ne_zero_iff.mpr (Or.inl hw0)))
   have hs : ContinuousAt (airyExponentialSum .ai N) w := by
     unfold airyExponentialSum
-    exact tendsto_finsetSum _ fun k _ => StieltjesBounds.continuousAt_T hw k
+    exact tendsto_finsetSum _ fun k _ => StieltjesBounds.continuousAt_expansionTerm hw k
   unfold airyRemainder airyFunction
   exact (differentiable_airyAi.continuous.continuousAt.div hp
     (RotatedExpansions.prefactor_ne_zero .ai hw0)).sub hs
@@ -365,7 +365,8 @@ theorem StieltjesBounds.ai_boundary {z : ℂ} (hz : z ≠ 0) (harg : |arg z| = 2
   have hzs : z ∈ slitPlane := by
     rw [mem_slitPlane_iff_arg]; refine ⟨fun h => ?_, hz⟩; rw [h, abs_of_pos hπ] at harg; linarith
   have hg := ((StieltjesBounds.continuousAt_remainder (hpz ▸ hzs) N).comp hpc.continuousAt).norm
-  have hh := (((StieltjesBounds.continuousAt_T (hpz ▸ hzs) N).comp hpc.continuousAt).norm).const_mul
+  have hh := (((StieltjesBounds.continuousAt_expansionTerm (hpz ▸ hzs) N).comp
+    hpc.continuousAt).norm).const_mul
     (airyChi (N + 1 / 6) + 1)
   have hb : ∀ φ : ℝ, π / 3 < |φ| → |φ| < 2 * π / 3 →
       ‖airyRemainder .ai N (p φ)‖ ≤ (airyChi (N + 1 / 6) + 1) *
@@ -845,26 +846,27 @@ theorem airyAi_complex_error {z : ℂ} (hz : z ∈ slitPlane) {N : ℕ} :
       · linarith [neg_pi_lt_arg z])
   unfold airyErrorMultiplier
   split_ifs with h1 h2 h3
-  · have hM : StieltjesBounds.M (-(3 / 2 * arg z)) = 1 := by
-      unfold StieltjesBounds.M
+  · have hM : StieltjesBounds.rayMultiplier (-(3 / 2 * arg z)) = 1 := by
+      unfold StieltjesBounds.rayMultiplier
       rw [Real.cos_neg]
       split_ifs with hc
       · rfl
       · exact absurd (Real.cos_nonneg_of_mem_Icc ⟨by linarith [abs_le.mp h1],
           by linarith [abs_le.mp h1]⟩) hc
-    have := StieltjesBounds.ai_le_M hz0 (by linarith) N
+    have := StieltjesBounds.ai_le_rayMultiplier hz0 (by linarith) N
     rwa [hM] at this
   · rcases lt_or_eq_of_le h2 with h | h
     · exact absurd h3 (StieltjesBounds.sin_ne_zero (lt_of_not_ge h1) h)
     · exact StieltjesBounds.ai_boundary hz0 h N
   · rcases lt_or_eq_of_le h2 with h | h
-    · have hM : StieltjesBounds.M (-(3 / 2 * arg z)) = |(Real.sin (3 * arg z / 2))⁻¹| := by
-        unfold StieltjesBounds.M
+    · have hM : StieltjesBounds.rayMultiplier (-(3 / 2 * arg z)) = |(Real.sin (3 * arg z / 2))⁻¹| :=
+      by
+        unfold StieltjesBounds.rayMultiplier
         rw [Real.cos_neg]
         split_ifs with hc
         · exact absurd hc (not_le.mpr (StieltjesBounds.cos_neg (lt_of_not_ge h1) h))
         · rw [Real.sin_neg, abs_neg, abs_inv, show 3 / 2 * arg z = 3 * arg z / 2 by ring]
-      have hA := StieltjesBounds.ai_le_M hz0 h N
+      have hA := StieltjesBounds.ai_le_rayMultiplier hz0 h N
       have hB := StieltjesBounds.ai_le_chi hz0 h h3 N
       rw [hM] at hA
       rw [min_mul_of_nonneg _ _ (norm_nonneg _)]
@@ -949,6 +951,7 @@ theorem airyHyperS_error (m : ℕ) :
   sorry
 
 /-- The exact even/odd coefficients obtained by inverting the real sine/cosine system. -/
+@[expose]
 def airyOscComponent (derivative : Bool) (parity : Fin 2) (x : ℝ) : ℂ :=
   let θ : ℂ := airyZeta x - π / 4
   let pref := airyOscPrefactor (if derivative then .aiDeriv else .ai) x

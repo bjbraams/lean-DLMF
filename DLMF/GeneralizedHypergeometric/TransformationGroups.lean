@@ -18,7 +18,7 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), Chapters
 without assigning arbitrary values to quotients of Gamma poles.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Finset
 open scoped Nat
 namespace DLMF.Hypergeometric
@@ -28,12 +28,14 @@ namespace TerminatingTransformations
 /-- The denominator-cleared terminating `₃F₂`, Rao–Lakshminarayanan
 (4.18)–(4.35), synopsis RL-4.03. Coordinates are `(a,b,t,d,e)`;
 `t=1-N` is used in the transformation theorem. -/
+@[expose]
 def scaledThreeF2 (N : ℕ) (v : Fin 5 → ℂ) : ℂ :=
   ∑ k ∈ range (N + 1), pochhammer (-(N : ℂ)) k *
     pochhammer (v 0) k * pochhammer (v 1) k / k.factorial *
     pochhammer (v 3 + k) (N - k) * pochhammer (v 4 + k) (N - k)
 
 /-- The Weber–Erdélyi parameter involution, Rao–Lakshminarayanan (4.57), RL-4.03. -/
+@[expose]
 def weberMap (v : Fin 5 → ℂ) : Fin 5 → ℂ :=
   ![v 0, v 4 - v 1, v 2, v 0 + v 2 - v 3, v 4]
 
@@ -83,6 +85,7 @@ theorem finite_reversal (N : ℕ) (A B : Multiset ℂ) (hcard : A.card = B.card)
 
 /-- The balanced denominator-cleared polynomial, Rao–Lakshminarayanan
 (6.76)–(6.99), synopsis RL-6.10. -/
+@[expose]
 def balancedPolynomial (N : ℕ) (x : Fin 6 → ℂ) : ℂ :=
   ∑ k ∈ range (N + 1), pochhammer (-(N : ℂ)) k / k.factorial *
     pochhammer (x 0 + x 1) k * pochhammer (x 1 + x 2) k *
@@ -110,6 +113,7 @@ namespace ThomaeCoordinates
 
 /-- The affine five-coordinate Gauss parameters of the `S₅` invariant,
 Rao–Lakshminarayanan (4.107)–(4.122), synopsis RL-4.12. -/
+@[expose]
 def parameters (x : Fin 5 → ℂ) : Fin 5 → ℂ :=
   ![1 / 2 + x 0 + x 3 + x 4, 1 / 2 + x 1 + x 3 + x 4,
     1 / 2 + x 2 + x 3 + x 4, 1 + (∑ i, x i) + x 3, 1 + (∑ i, x i) + x 4]

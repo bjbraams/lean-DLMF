@@ -41,7 +41,7 @@ Hence `(θ₃(q^{2ⁿ})², θ₄(q^{2ⁿ})²)` is an AGM sequence; it tends to `
 `M(θ₃², θ₄²) = 1`, and Gauss's theorem gives Jacobi's formula.
 -/
 
-@[expose] public section
+public section
 
 open Real Set Filter
 open scoped Topology
@@ -51,9 +51,11 @@ noncomputable section
 namespace DLMF.Elliptic
 
 /-- Real `θ₃(q) = ∑_{n∈ℤ} q^{n²}` for `0 < q < 1`. -/
+@[expose]
 def Real.jacobiThetaThreeNullQ (q : ℝ) : ℝ := ∑' n : ℤ, q ^ (n ^ 2)
 
 /-- Real `θ₄(q) = ∑_{n∈ℤ} (-1)ⁿ q^{n²}` for `0 < q < 1`. -/
+@[expose]
 def Real.jacobiThetaFourNullQ (q : ℝ) : ℝ := ∑' n : ℤ, (-1 : ℝ) ^ n * q ^ (n ^ 2)
 
 /-- `q^{n²} ≤ q^{|n|}` for `0 < q ≤ 1`. -/
@@ -80,6 +82,7 @@ theorem summable_neg_one_zpow_mul {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     Real.norm_of_nonneg (zpow_pos hq0 _).le]
 
 /-- The even sublattice `{(a,b) : a + b even}` is parametrized by `(u,v) ↦ (u+v, u-v)`. -/
+@[expose]
 def evenLatticeEquiv : ℤ × ℤ ≃ {p : ℤ × ℤ // Even (p.1 + p.2)} where
   toFun uv := ⟨(uv.1 + uv.2, uv.1 - uv.2), ⟨uv.1, by ring⟩⟩
   invFun p := ((p.1.1 + p.1.2) / 2, (p.1.1 - p.1.2) / 2)
@@ -96,6 +99,7 @@ def evenLatticeEquiv : ℤ × ℤ ≃ {p : ℤ × ℤ // Even (p.1 + p.2)} where
     ext <;> simp [h1, h2]; omega
 
 /-- The swap `(a,b) ↦ (b,a)` on the odd sublattice. -/
+@[expose]
 def oddLatticeSwap : {p : ℤ × ℤ // ¬ Even (p.1 + p.2)} ≃ {p : ℤ × ℤ // ¬ Even (p.1 + p.2)} where
   toFun p := ⟨(p.1.2, p.1.1), by rw [add_comm]; exact p.2⟩
   invFun p := ⟨(p.1.2, p.1.1), by rw [add_comm]; exact p.2⟩

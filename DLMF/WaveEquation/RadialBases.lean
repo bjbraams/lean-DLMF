@@ -18,7 +18,7 @@ and its Y counterpart. Wronskians retain the radius factor required for
 applying the existing generic fundamental-pair theorem.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Set
 namespace DLMF.WaveEquation
 

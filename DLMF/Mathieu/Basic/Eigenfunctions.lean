@@ -31,7 +31,7 @@ change of sign of `q` need the spectral theory and are in
 `DLMF.Mathieu.Properties.Eigenfunctions`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 

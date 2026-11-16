@@ -57,7 +57,7 @@ with zero magnetic numbers to Dixon's terminating sum 16.4.5
 `DLMF.GeneralizedHypergeometric.UnitArgument`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 

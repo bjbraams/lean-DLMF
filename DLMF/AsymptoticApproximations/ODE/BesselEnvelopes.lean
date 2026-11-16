@@ -18,7 +18,7 @@ needed for simple-pole error bounds. Source: Olver, *Asymptotics and Special
 Functions*, Chapter 12, §1, pp. 435–438, and Lemma 4.1, pp. 443–444.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set
 open scoped Real Topology Asymptotics
@@ -27,6 +27,7 @@ namespace DLMF.AsymptoticApproximations.Real.BesselEnvelope
 
 /-- Olver's Bessel weight `E_nu`, balancing `J_nu` and `Y_nu` before their
 first crossing and equal to one afterward. Olver, Chapter 12, §1, pp. 435–436. -/
+@[expose]
 def weight (ν x : ℝ) : ℝ :=
   if x ≤ besselEnvCrit ν then
     Real.sqrt (-(DLMF.Bessel.besselY ν x).re / (Complex.besselJ ν x).re)
@@ -42,6 +43,7 @@ theorem weight_of_gt (ν : ℝ) {x : ℝ} (hx : besselEnvCrit ν < x) : weight �
   simp [weight, hx.not_ge]
 
 /-- The weighted Bessel modulus `M_nu`. Olver, Chapter 12, §1, p. 436. -/
+@[expose]
 def modulus (ν x : ℝ) : ℝ :=
   Real.sqrt ((weight ν x * (Complex.besselJ ν x).re) ^ 2 +
     ((DLMF.Bessel.besselY ν x).re / weight ν x) ^ 2)
@@ -54,6 +56,7 @@ theorem modulus_def (ν x : ℝ) : modulus ν x =
 /-- The unwrapped weighted Bessel phase, constant `-pi/4` before the crossing.
 The positive integral gives the normalized increasing phase after the crossing.
 Olver, Chapter 12, §1, pp. 436–437. -/
+@[expose]
 def phase (ν x : ℝ) : ℝ :=
   if x ≤ besselEnvCrit ν then -Real.pi / 4 else
     -Real.pi / 4 + ∫ t in besselEnvCrit ν..x, 2 / (Real.pi * t * modulus ν t ^ 2)

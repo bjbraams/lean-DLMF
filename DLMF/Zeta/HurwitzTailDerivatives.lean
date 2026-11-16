@@ -16,7 +16,7 @@ Pochhammer factor. Its order derivative is given by the surviving simple-root fa
 These finite identities provide the explicit terms in DLMF 25.11.44 and 25.11.45.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.Hypergeometric

@@ -18,7 +18,7 @@ the argument and in the increment index. Compact uniformity in the order paramet
 Cauchy’s estimate give the corresponding bounds for the order derivative.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Nat Real Topology

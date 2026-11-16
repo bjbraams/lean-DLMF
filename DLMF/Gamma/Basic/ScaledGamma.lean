@@ -23,7 +23,7 @@ The powers are Mathlib's principal complex powers. Stirling's series and the asy
 `Γ*` are in `DLMF.Gamma.Asymptotics.Stirling`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Real
 
@@ -32,7 +32,8 @@ noncomputable section
 namespace DLMF.Gamma
 
 /-- Scaled Gamma `Γ*(z)` in DLMF 5.11.3. -/
-@[dlmf 5.11.E3]
+@[expose,
+  dlmf 5.11.E3]
 def scaledGamma (z : ℂ) : ℂ :=
   Complex.Gamma z / (Complex.exp (-z) * z ^ z * (2 * π / z) ^ (1 / 2 : ℂ))
 

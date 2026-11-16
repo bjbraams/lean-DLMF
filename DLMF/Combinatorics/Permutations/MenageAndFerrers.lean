@@ -31,7 +31,7 @@ Rook numbers of the ménage board (`menageBoard`) and of Ferrers boards.
 * NIST DLMF §26.15.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -52,6 +52,7 @@ section MenageHelpers
 open Fin.NatCast
 
 /-- `k`-subsets of `range M` without two consecutive elements. -/
+@[expose]
 def linearNonConsecutiveCount (M k : ℕ) : ℕ := #{S ∈ (range M).powersetCard k | ∀ i ∈ S, i + 1 ∉ S}
 
 /-- Identity under the stated parameter and domain assumptions: `linearNonConsecutiveCount M 0 = 1`.
@@ -195,6 +196,7 @@ private lemma card_nonConsecutive_Ico_eq_linearNonConsecutiveCount (a M k : ℕ)
     have := mem_Ico.mp (hS.1.1 hx); simp only [Function.comp_apply, id]; omega
 
 /-- `k`-subsets of `range N` without two cyclically consecutive elements. -/
+@[expose]
 def cyclicNonConsecutiveCount (N k : ℕ) : ℕ :=
     #{S ∈ (range N).powersetCard k | ∀ i ∈ S, (i + 1) % N ∉ S}
 
@@ -302,6 +304,7 @@ private lemma cyclicNonConsecutiveCount_two_mul_eq {n : ℕ} (hn : 2 ≤ n) {k :
 
 /-- The `m`-th square of the ménage board in cyclic order: `ψ (2i) = (i, i)`,
 `ψ (2i + 1) = (i, i + 1)`. -/
+@[expose]
 def menageSquare (n : ℕ) [NeZero n] (m : ℕ) : Fin n × Fin n :=
   (((m / 2 : ℕ) : Fin n), (((m + 1) / 2 : ℕ) : Fin n))
 
@@ -495,6 +498,7 @@ theorem hitNumber_menageBoard_zero {n : ℕ} [NeZero n] (hn : 2 ≤ n) :
 
 /-- The Ferrers board of shape `(b_1, …, b_n)`: `{(j, k) | 1 ≤ k ≤ b_j}` (`0`-based: column
 `k < b_j`). -/
+@[expose]
 def ferrersBoard {n : ℕ} (b : Fin n → ℕ) : Finset (Fin n × Fin n) :=
   univ.filter fun x => (x.2 : ℕ) < b x.1
 
@@ -505,10 +509,12 @@ Ferrers board; adding column `m` gives `r_{k+1} = r_{k+1}' + (b_m - k) r_k'`, fr
 follows by induction with `(X + c)(x)_k = (x)_{k+1} + (c + k)(x)_k`. -/
 
 /-- The first `m` columns of the Ferrers board. -/
+@[expose]
 def ferrersBoardColumns {n : ℕ} (b : Fin n → ℕ) (m : ℕ) : Finset (Fin n × Fin n) :=
   (ferrersBoard b).filter fun x => (x.1 : ℕ) < m
 
 /-- Nonattacking placements of `k` rooks on the first `m` columns. -/
+@[expose]
 def ferrersPlacements {n : ℕ} (b : Fin n → ℕ) (m k : ℕ) : Finset (Finset (Fin n × Fin n)) :=
   (ferrersBoardColumns b m).powerset.filter fun C => C.card = k ∧ IsNonattacking C
 
@@ -698,6 +704,7 @@ private lemma X_add_C_mul_descPochhammer (c : ℤ) (k : ℕ) :
   rw [descPochhammer_succ_right, map_add, map_natCast]; ring
 
 /-- `b` extended by `0` to all of `ℕ`. -/
+@[expose]
 def ferrersHeight {n : ℕ} (b : Fin n → ℕ) (j : ℕ) : ℕ := if h : j < n then b ⟨j, h⟩ else 0
 
 /-- The column-by-column form of the Ferrers board identity. -/

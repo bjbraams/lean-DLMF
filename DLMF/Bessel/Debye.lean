@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Core.Basic
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Analysis.Complex.SqrtDeriv
@@ -20,7 +20,7 @@ positive real order tends to infinity. Source: Olver, *Asymptotics and Special
 Functions*, Chapter 10, §7, pp. 374–378; DLMF §§10.41(ii)–(iii).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Polynomial DLMF.Core
 open scoped Real
@@ -31,6 +31,7 @@ namespace DLMF.Bessel.Debye
 `(k/2+1/(8(k+1)))*a*t^(k+1)-(k/2+5/(8(k+3)))*a*t^(k+3)`.
 This is the polynomial form of the zero-constant integral recurrence.
 Olver, Chapter 10, §7, pp. 374–375. -/
+@[expose]
 def polynomialU : ℕ → Polynomial ℚ
   | 0 => 1
   | n + 1 => (polynomialU n).sum fun k a =>
@@ -48,6 +49,7 @@ theorem polynomialU_succ (n : ℕ) :
 
 /-- The derivative Debye polynomials, with the same normalization `V_0=1`.
 Olver, Chapter 10, §7, p. 377. -/
+@[expose]
 def polynomialV : ℕ → Polynomial ℚ
   | 0 => 1
   | n + 1 => polynomialU (n + 1) +
@@ -64,6 +66,7 @@ theorem polynomialV_succ (n : ℕ) :
         X ^ 2 * (X ^ 2 - 1) * (polynomialU n).derivative := rfl
 
 /-- Complex evaluation of the rational Debye polynomial. -/
+@[expose]
 def coefficientU (n : ℕ) (t : ℂ) : ℂ := (polynomialU n).eval₂ (algebraMap ℚ ℂ) t
 
 /-- The defining complex evaluation of `U_n`. -/
@@ -71,6 +74,7 @@ theorem coefficientU_def (n : ℕ) (t : ℂ) :
     coefficientU n t = (polynomialU n).eval₂ (algebraMap ℚ ℂ) t := rfl
 
 /-- Complex evaluation of the derivative Debye polynomial. -/
+@[expose]
 def coefficientV (n : ℕ) (t : ℂ) : ℂ := (polynomialV n).eval₂ (algebraMap ℚ ℂ) t
 
 /-- The defining complex evaluation of `V_n`. -/
@@ -80,6 +84,7 @@ theorem coefficientV_def (n : ℕ) (t : ℂ) :
 /-- The principal Debye phase, continued from positive real arguments.
 The expansion theorems use `Re z>0`, avoiding the turning points `+i,-i`.
 Olver, Chapter 10, §7, p. 374. -/
+@[expose]
 def phase (z : ℂ) : ℂ := sqrt (1 + z ^ 2) + log (z / (1 + sqrt (1 + z ^ 2)))
 
 /-- The defining square-root and logarithm expression for the Debye phase. -/

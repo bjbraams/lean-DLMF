@@ -39,7 +39,7 @@ the compatible matrix system is assumed. Formulas are asserted on open sets wher
 denominators do not vanish.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology
@@ -49,16 +49,20 @@ namespace DLMF.Painleve
 variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- The denominator of the reflection `c ↦ 1-c`, Beals–Wong (15.4.22). -/
+@[expose]
 def backlundDenom (u : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 := x + 2 * u x ^ 2 + 2 * deriv u x
 
 /-- The correction term in the parameter reflection. -/
+@[expose]
 def backlundCorrection (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 :=
   (1 - 2 * c) / backlundDenom u x
 
 /-- The Bäcklund reflection taking `PII(c)` to `PII(1-c)`. -/
+@[expose]
 def backlundReflect (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 := u x + backlundCorrection c u x
 
 /-- The explicit derivative of the Bäcklund reflection along a solution. -/
+@[expose]
 def backlundReflectDeriv (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 :=
   deriv u x - 2 * u x * backlundCorrection c u x - backlundCorrection c u x ^ 2
 
@@ -144,9 +148,11 @@ theorem IsPIIOn.exists_backlundDenom_ne_zero {c : 𝕜} {u : 𝕜 → 𝕜} {s :
   exact hc hd.symm
 
 /-- The Bäcklund shift from `c` to `c-1`, Beals–Wong (15.4.23). -/
+@[expose]
 def backlundDown (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 := -backlundReflect c u x
 
 /-- The Bäcklund shift from `c` to `c+1`, Beals–Wong (15.4.24). -/
+@[expose]
 def backlundUp (c : 𝕜) (u : 𝕜 → 𝕜) : 𝕜 → 𝕜 := backlundReflect (-c) (fun x => -u x)
 
 /-- The usual explicit expression for the upward parameter shift. -/
@@ -187,6 +193,7 @@ theorem IsPIIOn.backlundDown_up {c : 𝕜} {u : 𝕜 → 𝕜} {s : Set 𝕜}
   simpa only [backlundDown, backlundUp, neg_neg] using congrArg Neg.neg h1
 
 /-- The upward Bäcklund transformation as a rational operation on a first-order jet. -/
+@[expose]
 def backlundUpJet (c x u v : 𝕜) : 𝕜 × 𝕜 :=
   let h := (1 + 2 * c) / (x + 2 * u ^ 2 - 2 * v)
   (-u + h, -v + 2 * u * h - h ^ 2)

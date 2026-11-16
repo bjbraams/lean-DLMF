@@ -17,7 +17,7 @@ equations (C.7)–(C.10), gives the real `arsinh` and its square as hypergeometr
 functions, including the alternating reciprocal central-binomial expansion.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 

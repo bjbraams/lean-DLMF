@@ -38,7 +38,7 @@ Expansions are `Asymptotics.HasAsymptoticExpansion atTop` in the scales
 `(n : ℂ) ^ (α - s)` (principal branch, `n > 0`). The coefficient `a_{s,j}` is `differenceCoeff`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Asymptotics Finset
 open scoped Topology

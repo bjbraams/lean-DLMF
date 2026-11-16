@@ -48,7 +48,7 @@ Lean totalization applies: an integral of a non-integrable function is `0`; all 
 the integrability hypotheses that DLMF leaves implicit.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology
 open scoped FourierTransform
@@ -57,62 +57,73 @@ namespace DLMF.AlgebraicAnalytic
 
 /-- DLMF 1.14.1: the Fourier transform `𝓕(f)(x) = (2π)^{-1/2} ∫_{-∞}^{∞} f(t) e^{ixt} dt` of a
 complex-valued function on `ℝ`. Totalized: `0` when `t ↦ f(t) e^{ixt}` is not integrable. -/
-@[dlmf 1.14.E1]
+@[expose,
+  dlmf 1.14.E1]
 def fourierTransform (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   ((Real.sqrt (2 * Real.pi))⁻¹ : ℂ) * ∫ t : ℝ, f t * cexp (I * x * t)
 
 /-- DLMF 1.14.9: the Fourier cosine transform `√(2/π) ∫₀^∞ f(t) cos(xt) dt`. -/
-@[dlmf 1.14.E9]
+@[expose,
+  dlmf 1.14.E9]
 def fourierCosTransform (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   (Real.sqrt (2 / Real.pi) : ℂ) * ∫ t in Ioi (0 : ℝ), f t * (Real.cos (x * t) : ℂ)
 
 /-- DLMF 1.14.10: the Fourier sine transform `√(2/π) ∫₀^∞ f(t) sin(xt) dt`. -/
-@[dlmf 1.14.E10]
+@[expose,
+  dlmf 1.14.E10]
 def fourierSinTransform (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   (Real.sqrt (2 / Real.pi) : ℂ) * ∫ t in Ioi (0 : ℝ), f t * (Real.sin (x * t) : ℂ)
 
 /-- DLMF 1.14.5: the Fourier convolution `(f * g)(t) = (2π)^{-1/2} ∫ f(t - s) g(s) ds`, with
 DLMF's factor `(2π)^{-1/2}` (absent from Mathlib's `MeasureTheory.convolution`). -/
-@[dlmf 1.14.E5]
+@[expose,
+  dlmf 1.14.E5]
 def fourierConvolution (f g : ℝ → ℂ) (t : ℝ) : ℂ :=
   ((Real.sqrt (2 * Real.pi))⁻¹ : ℂ) * ∫ s : ℝ, f (t - s) * g s
 
 /-- DLMF 1.14.17: the Laplace transform `𝓛(f)(s) = ∫₀^∞ e^{-st} f(t) dt`, for complex `s`. -/
-@[dlmf 1.14.E17]
+@[expose,
+  dlmf 1.14.E17]
 def laplaceTransform (f : ℝ → ℂ) (s : ℂ) : ℂ :=
   ∫ t in Ioi (0 : ℝ), cexp (-s * t) * f t
 
 /-- DLMF 1.14.18: `f` is of exponential growth with exponent `α`: there is `M` with
 `|f(t)| ≤ M e^{αt}` for `0 ≤ t < ∞`. -/
-@[dlmf 1.14.E18]
+@[expose,
+  dlmf 1.14.E18]
 def IsOfExponentialGrowth (f : ℝ → ℂ) (α : ℝ) : Prop :=
   ∃ M : ℝ, ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ M * Real.exp (α * t)
 
 /-- DLMF 1.14.30: the Laplace convolution `(f * g)(t) = ∫₀^t f(u) g(t - u) du`. -/
-@[dlmf 1.14.E30]
+@[expose,
+  dlmf 1.14.E30]
 def laplaceConvolution (f g : ℝ → ℂ) (t : ℝ) : ℂ :=
   ∫ u in (0 : ℝ)..t, f u * g (t - u)
 
 /-- DLMF 1.14.39: the Mellin convolution `(f * g)(x) = ∫₀^∞ f(y) g(x/y) dy/y`. -/
-@[dlmf 1.14.E39]
+@[expose,
+  dlmf 1.14.E39]
 def mellinConvolution (f g : ℝ → ℂ) (x : ℝ) : ℂ :=
   ∫ y in Ioi (0 : ℝ), f y * g (x / y) / y
 
 /-- The truncated Hilbert integral `(1/π) ∫_{|t - x| > ε} f(t)/(t - x) dt`, whose limit as
 `ε → 0⁺` is the Hilbert transform 1.14.41. -/
+@[expose]
 def hilbertTruncated (f : ℝ → ℂ) (x ε : ℝ) : ℂ :=
   (Real.pi⁻¹ : ℂ) * ∫ t in {t : ℝ | ε < |t - x|}, f t / (t - x)
 
 /-- DLMF 1.14.41: the Hilbert transform `ℋ(f)(x) = (1/π) P.V.∫ f(t)/(t - x) dt`, the limit as
 `ε → 0⁺` of `hilbertTruncated f x ε` (junk value `limUnder` when the limit does not exist).
 DLMF states it for real `f`; complex `f` is allowed here. -/
-@[dlmf 1.14.E41]
+@[expose,
+  dlmf 1.14.E41]
 def hilbertTransform (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   limUnder (𝓝[>] (0 : ℝ)) (hilbertTruncated f x)
 
 /-- DLMF 1.14.47: the Stieltjes transform `𝒮(f)(s) = ∫₀^∞ f(t)/(s + t) dt`, for complex `s`.
 DLMF states it for real `f`; complex `f` is allowed here. -/
-@[dlmf 1.14.E47]
+@[expose,
+  dlmf 1.14.E47]
 def stieltjesTransform (f : ℝ → ℂ) (s : ℂ) : ℂ :=
   ∫ t in Ioi (0 : ℝ), f t / (s + t)
 

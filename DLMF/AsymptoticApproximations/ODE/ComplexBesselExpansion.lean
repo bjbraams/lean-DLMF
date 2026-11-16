@@ -20,7 +20,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
 Theorem 9.1 and §10, pp. 458–462.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ODE
 open scoped Real Topology
@@ -29,6 +29,7 @@ namespace DLMF.AsymptoticApproximations.BesselComplexEnvelope
 
 /-- The exact cost of relaxing radial monotonicity by a fixed ratio.
 Olver, Chapter 12, §10.1, pp. 460–461. -/
+@[expose]
 def radiusWeightRatio (ν r : ℝ) : ℝ :=
   sSup {a : ℝ | ∃ z t : ℂ, 0 ≤ t.re ∧ t.re ≤ z.re ∧ z ≠ 0 ∧ t ≠ 0 ∧
     ‖t‖ ≤ r * ‖z‖ ∧ a = (weight ν t / weight ν z) ^ 2}
@@ -41,6 +42,7 @@ theorem radiusWeightRatio_def (ν r : ℝ) : radiusWeightRatio ν r =
 /-- The actual complex simple-pole error constant; `r` measures the ratio of
 `abs(zeta)`, so its square root enters the Bessel-argument ratio.
 Olver, Chapter 12, §9 and §10, pp. 458–461. -/
+@[expose]
 def kernelConstant (ν r : ℝ) : ℝ :=
   2 * (1 + radiusWeightRatio ν (Real.sqrt r)) *
     sSup ((fun z : ℂ => ‖z‖ * modulus ν z ^ 2) '' {z | 0 ≤ z.re ∧ z ≠ 0})
@@ -67,6 +69,7 @@ namespace DLMF.AsymptoticApproximations.ComplexBesselComparison
 
 /-- The two lifted square-root Bessel comparison functions, `I` or `K`.
 Olver, Chapter 12, §9, p. 458. -/
+@[expose]
 def comparison (k : Fin 2) (ν : ℝ) (u w : ℂ) : ℂ :=
   exp (w / 2) * if k = 0 then DLMF.Bessel.besselIOnLog ν (log u + w / 2)
     else DLMF.Bessel.besselKOnLog ν (log u + w / 2)
@@ -78,6 +81,7 @@ theorem comparison_def (k : Fin 2) (ν : ℝ) (u w : ℂ) : comparison k ν u w 
 
 /-- The consecutive-order compound companion, with the negative `K` sign.
 Olver, Chapter 12, (9.02)–(9.03), p. 458. -/
+@[expose]
 def companion (k : Fin 2) (ν : ℝ) (u w : ℂ) : ℂ :=
   exp w / u * if k = 0 then DLMF.Bessel.besselIOnLog (ν + 1) (log u + w / 2)
     else -DLMF.Bessel.besselKOnLog (ν + 1) (log u + w / 2)
@@ -89,6 +93,7 @@ theorem companion_def (k : Fin 2) (ν : ℝ) (u w : ℂ) : companion k ν u w =
 
 /-- The exact Green kernel in the `zeta` variable; its Wronskian is `-1/2`.
 Olver, Chapter 12, §9, p. 459. -/
+@[expose]
 def greenKernel (ν : ℝ) (u w v : ℂ) : ℂ :=
   -2 * (comparison 0 ν u v * comparison 1 ν u w -
     comparison 1 ν u v * comparison 0 ν u w)
@@ -99,6 +104,7 @@ theorem greenKernel_def (ν : ℝ) (u w v : ℂ) : greenKernel ν u w v =
       comparison 1 ν u v * comparison 0 ν u w) := rfl
 
 /-- The actual finite compound expression on the logarithmic cover. -/
+@[expose]
 def partialSum (A B : ℕ → ℂ → ℂ) (k : Fin 2) (ν : ℝ) (u : ℂ) (n : ℕ) (w : ℂ) : ℂ :=
   simplePolePartialSum (fun s t => A s (exp t)) (fun s t => B s (exp t))
     (comparison k ν u) (companion k ν u) u n w
@@ -110,6 +116,7 @@ theorem partialSum_def (A B : ℕ → ℂ → ℂ) (k : Fin 2) (ν : ℝ)
       (comparison k ν u) (companion k ν u) u n w := rfl
 
 /-- The exact positive envelope on the nonzero physical right half-plane. -/
+@[expose]
 def envelope (k : Fin 2) (ν : ℝ) (u w : ℂ) : ℝ :=
   ‖exp (w / 2)‖ * BesselComplexEnvelope.modulus ν (u * exp (w / 2)) *
     if k = 0 then BesselComplexEnvelope.weight ν (u * exp (w / 2))
@@ -125,6 +132,7 @@ theorem envelope_def (k : Fin 2) (ν : ℝ) (u w : ℂ) : envelope k ν u w =
 function-error bound into the Volterra equation. Prefix variations are used, so
 there is no unknown error under this integral. `k=0` uses an origin tail and
 `k=1` a finite initial point. Olver, Chapter12 §9 and Chapter6 §10. -/
+@[expose]
 def derivativeMajorant (ψ : ℂ → ℂ) (B : ℕ → ℂ → ℂ)
     (k : Fin 2) (ν : ℝ) (u : ℂ) (r : ℝ) (n : ℕ) (γ : ℝ → ℂ) : ℝ :=
   let F := fun s t => exp (γ t / 2) * B s (exp (γ t))

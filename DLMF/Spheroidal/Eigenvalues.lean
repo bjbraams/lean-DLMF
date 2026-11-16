@@ -45,7 +45,7 @@ The printed formulas of §§30.3 and 30.9 agree numerically with the eigenvalues
 recurrences 30.8.4 and 30.3.5 computed in high precision and with SciPy's `pro_cv`/`obl_cv`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real

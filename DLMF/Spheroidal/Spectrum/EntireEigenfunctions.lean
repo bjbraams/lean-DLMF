@@ -50,7 +50,7 @@ superexponentially, so the solution is entire. The power-series helpers come fro
 `DLMF.Hypergeometric.Basic.RealPochhammer`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter FormalMultilinearSeries
 
@@ -59,6 +59,7 @@ open scoped Topology ENNReal ContDiff
 namespace DLMF.Spheroidal
 
 /-- Shifted Frobenius coefficients at `z = 1`. -/
+@[expose]
 def frobeniusShiftedCoeff {K : Type*} [Field K] (m : ℕ) (γ2 c : K) : ℕ → K
   | 0 => 0
   | 1 => 0
@@ -82,6 +83,7 @@ lemma map_frobeniusShiftedCoeff {K L : Type*} [Field K] [Field L] (f : K →+* L
       rw [ih (k + 2) (by omega), ih (k + 1) (by omega), ih k (by omega)]
 
 /-- Majorant of the Frobenius coefficients for `‖c‖ ≤ K`, `‖γ2‖ = G`. -/
+@[expose]
 def frobeniusMajorant (m : ℕ) (G K : ℝ) : ℕ → ℝ
   | 0 => 0
   | 1 => 0
@@ -187,6 +189,7 @@ private lemma exists_frobeniusMajorant_le_geometric (m : ℕ) {G K : ℝ} (hG : 
       _ = M * (3 / 5) ^ (k + 3) * (2 * ((k : ℝ) + 1) * (k + m + 1)) := by ring
 
 /-- Shift of a coefficient sequence (multiplication of the series by the variable). -/
+@[expose]
 def coeffShift (u : ℕ → ℂ) : ℕ → ℂ
   | 0 => 0
   | n + 1 => u n
@@ -197,6 +200,7 @@ private lemma hasSum_shift_mul_pow {u : ℕ → ℂ} {S z : ℂ} (h : HasSum (fu
   HasSum.mul_pow_shift (c := coeffShift u) h rfl
 
 /-- Coefficients of `A f'' + B f' + C f` for quadratic `A, B, C` and `f = ∑ bₙ zⁿ`. -/
+@[expose]
 def odeSeriesCoeff (a0 a1 a2 b0 b1 b2 c0 c1 c2 : ℂ) (b : ℕ → ℂ) (n : ℕ) : ℂ :=
   a0 * (((n : ℂ) + 1) * ((n : ℂ) + 2) * b (n + 2)) + a1 * ((n : ℂ) * ((n : ℂ) + 1) * b (n + 1)) +
     a2 * ((n : ℂ) * ((n : ℂ) - 1) * b n) + b0 * (((n : ℂ) + 1) * b (n + 1)) +
@@ -255,6 +259,7 @@ private lemma eq_zero_of_hasSum_mul_pow_eq_zero {e : ℕ → ℂ} {r : ℝ} (hr 
   exact (ofScalars_series_eq_zero ℂ).1 hp.hasFPowerSeriesAt.eq_zero
 
 /-- The Frobenius coefficients `f_n` of the solution at `z = 1` (in powers of `z - 1`). -/
+@[expose]
 def frobeniusCoeff (m : ℕ) (γ2 c : ℂ) (n : ℕ) : ℂ := frobeniusShiftedCoeff m γ2 c (n + 2)
 
 /-- Uniform geometric bound `C (3/5)^n` of the Frobenius coefficients for `‖c‖ ≤ K`. -/
@@ -272,9 +277,11 @@ lemma exists_norm_frobeniusCoeff_le_geometric (m : ℕ) (γ2 : ℂ) {K : ℝ} (h
     _ = _ := by ring
 
 /-- The Frobenius series `∑ f_n uⁿ`. -/
+@[expose]
 def frobeniusSeries (m : ℕ) (γ2 c : ℂ) (u : ℂ) : ℂ := ∑' n, frobeniusCoeff m γ2 c n * u ^ n
 
 /-- The solution of the factor equation analytic at `z = 1` with value `1` there. -/
+@[expose]
 def frobeniusSolution (m : ℕ) (γ2 c : ℂ) (z : ℂ) : ℂ := frobeniusSeries m γ2 c (z - 1)
 
 /-- A geometric bound `C ρⁿ` gives radius at least `ρ⁻¹`. -/
@@ -369,6 +376,7 @@ private lemma frobeniusSolution_ode (m : ℕ) (γ2 c : ℂ) {z : ℂ} (hz : ‖z
   linear_combination h
 
 /-- The factor equation `(1-z²) f'' - 2(m+1) z f' + (c + γ²(1-z²)) f = 0` on `U`. -/
+@[expose]
 def IsFactorSolution (m : ℕ) (γ2 c : ℂ) (U : Set ℂ) (f : ℂ → ℂ) : Prop :=
   ∀ z ∈ U, (1 - z ^ 2) * deriv (deriv f) z - 2 * ((m : ℂ) + 1) * z * deriv f z +
     (c + γ2 * (1 - z ^ 2)) * f z = 0
@@ -401,9 +409,11 @@ lemma analyticOnNhd_frobeniusSolution (m : ℕ) (γ2 c : ℂ) :
   exact h.comp (f := fun w : ℂ => w - 1) (by fun_prop)
 
 /-- The normalized coefficient `p` of `f'' = p f' + q f`. -/
+@[expose]
 def factorNormalP (m : ℕ) (z : ℂ) : ℂ := 2 * ((m : ℂ) + 1) * z / (1 - z ^ 2)
 
 /-- The normalized coefficient `q` of `f'' = p f' + q f`. -/
+@[expose]
 def factorNormalQ (γ2 c : ℂ) (z : ℂ) : ℂ := -(c + γ2 * (1 - z ^ 2)) / (1 - z ^ 2)
 
 /-- The factor equation in the normalized form `f'' = p f' + q f`. -/

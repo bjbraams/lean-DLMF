@@ -18,33 +18,39 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), §5.2,
 ordered by decreasing magnetic number `m=j,j-1,…,-j`; the units have `ℏ=1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.WignerSymbols
 
 /-- The `z` component in spin `N/2`, Rao–Lakshminarayanan (5.36)–(5.72), RL-5.03. -/
+@[expose]
 def spinZ (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
   Matrix.diagonal fun i => (N : ℂ) / 2 - i.val
 
 /-- The normalized raising operator in spin `N/2`,
 Rao–Lakshminarayanan (5.36)–(5.72), synopsis RL-5.03. -/
+@[expose]
 def spinRaising (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
   fun i j => if i.val + 1 = j.val
     then (Real.sqrt ((j.val : ℝ) * (N + 1 - (j.val : ℝ))) : ℂ) else 0
 
 /-- The lowering operator, the adjoint of raising in the normalized basis,
 Rao–Lakshminarayanan (5.36)–(5.72), RL-5.03. -/
+@[expose]
 def spinLowering (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
   (spinRaising N).conjTranspose
 
 /-- The `x` component in spin `N/2`, Rao–Lakshminarayanan (5.77)–(5.95), RL-5.04. -/
+@[expose]
 def spinX (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
   (2 : ℂ)⁻¹ • (spinRaising N + spinLowering N)
 
 /-- The `y` component in spin `N/2`, Rao–Lakshminarayanan (5.77)–(5.95), RL-5.04. -/
+@[expose]
 def spinY (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
   (-(Complex.I / 2)) • (spinRaising N - spinLowering N)
 
 /-- The three Cartesian spin components, Rao–Lakshminarayanan §5.2, RL-5.03/04. -/
+@[expose]
 def spinComponent (N : ℕ) : Fin 3 → Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
   ![spinX N, spinY N, spinZ N]
 

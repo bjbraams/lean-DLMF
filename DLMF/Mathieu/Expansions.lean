@@ -31,7 +31,7 @@ DLMF only refers to the literature for expansions at exceptional (complex) value
 are not formalized here.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real

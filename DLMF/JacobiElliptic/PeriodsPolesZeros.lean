@@ -45,7 +45,7 @@ inversion 22.2.2. The location and simplicity of the poles and zeros follow from
 `θ_p` as a unit times a translate of `θ₁`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 open scoped Real
@@ -57,6 +57,7 @@ namespace DLMF.JacobiElliptic
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 /-- The letter permutation `s ↔ c`, `d ↔ n` induced by `z ↦ z + K`. -/
+@[expose]
 def JacobiLetter.swapK : JacobiLetter → JacobiLetter
   | .s => .c
   | .c => .s
@@ -64,6 +65,7 @@ def JacobiLetter.swapK : JacobiLetter → JacobiLetter
   | .n => .d
 
 /-- The letter permutation `s ↔ n`, `c ↔ d` induced by `z ↦ z + iK'`. -/
+@[expose]
 def JacobiLetter.swapKp : JacobiLetter → JacobiLetter
   | .s => .n
   | .c => .d
@@ -79,12 +81,15 @@ theorem JacobiLetter.swapKp_injective : Function.Injective JacobiLetter.swapKp :
   intro a b h; cases a <;> cases b <;> simp_all [JacobiLetter.swapKp]
 
 /-- `r' = θ₄(0|τ)/θ₃(0|τ)`, a square root of `k'`. -/
+@[expose]
 def jacobiComodulusRootTau (τ : ℂ) : ℂ := jacobiThetaFourTau 0 τ / jacobiThetaThreeTau 0 τ
 
 /-- `r = θ₂(0|τ)/θ₃(0|τ)`, a square root of `k`. -/
+@[expose]
 def jacobiModulusRootTau (τ : ℂ) : ℂ := jacobiThetaTwoTau 0 τ / jacobiThetaThreeTau 0 τ
 
 /-- Multipliers of the normalized theta functions under `ζ ↦ ζ + π/2`. -/
+@[expose]
 def jacobiLetterMultiplierK (τ : ℂ) : JacobiLetter → ℂ
   | .s => (jacobiComodulusRootTau τ)⁻¹
   | .c => -jacobiComodulusRootTau τ
@@ -92,6 +97,7 @@ def jacobiLetterMultiplierK (τ : ℂ) : JacobiLetter → ℂ
   | .n => (jacobiComodulusRootTau τ)⁻¹
 
 /-- Multipliers (up to the common factor `jacobiThetaShiftFactor`) under `ζ ↦ ζ + πτ/2`. -/
+@[expose]
 def jacobiLetterMultiplierKp (τ : ℂ) : JacobiLetter → ℂ
   | .s => I * (jacobiModulusRootTau τ)⁻¹
   | .c => (jacobiModulusRootTau τ)⁻¹
@@ -786,6 +792,7 @@ theorem jacobiCs_shift {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ) :
 
 /-- The corner of the fundamental unit cell labelled by a Glaisher letter (DLMF §22.4(ii),
 Figure 22.4.2): `s = 0`, `c = K`, `d = K + iK'`, `n = iK'`. -/
+@[expose]
 def jacobiLetterPointk (p : JacobiLetter) (k : ℂ) : ℂ :=
   match p with
   | .s => 0
@@ -794,12 +801,14 @@ def jacobiLetterPointk (p : JacobiLetter) (k : ℂ) : ℂ :=
   | .n => I * completeEllipticKPrime k
 
 /-- The points congruent to `a` modulo the lattice `2mK + 2niK'` (DLMF §22.4(i)). -/
+@[expose]
 def jacobiCongruentk (a k : ℂ) : Set ℂ :=
   {z | ∃ m n : ℤ, z = a + 2 * m * completeEllipticK k + 2 * n * (I * completeEllipticKPrime k)}
 
 /-! ### Simple zeros of the letter theta functions -/
 
 /-- Real part of the corner of a letter, in units of `2K`. -/
+@[expose]
 def jacobiLetterCornerRe : JacobiLetter → ℝ
   | .s => 0
   | .c => 1 / 2
@@ -807,6 +816,7 @@ def jacobiLetterCornerRe : JacobiLetter → ℝ
   | .n => 0
 
 /-- Imaginary part of the corner of a letter, in units of `2iK'`. -/
+@[expose]
 def jacobiLetterCornerIm : JacobiLetter → ℝ
   | .s => 0
   | .c => 0
@@ -814,10 +824,12 @@ def jacobiLetterCornerIm : JacobiLetter → ℝ
   | .n => 1 / 2
 
 /-- The theta shift of a letter: `θ_p(ζ)` is a unit times `θ₁(ζ - jacobiLetterThetaShift p τ)`. -/
+@[expose]
 def jacobiLetterThetaShift (p : JacobiLetter) (τ : ℂ) : ℂ :=
     (jacobiLetterCornerRe p + jacobiLetterCornerIm p * τ) * π
 
 /-- The (nonvanishing, entire) amplitude with `θ_p(ζ) = amp · θ₁(ζ - shift)`. -/
+@[expose]
 def jacobiLetterThetaAmplitude (p : JacobiLetter) (ζ τ : ℂ) : ℂ :=
   match p with
   | .s => jacobiThetaThreeTau 0 τ / (jacobiThetaTwoTau 0 τ * jacobiThetaFourTau 0 τ)

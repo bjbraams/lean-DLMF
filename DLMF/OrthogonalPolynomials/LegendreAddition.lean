@@ -34,7 +34,7 @@ sines and all boundary indices. The angle-free kernel allows complex coordinates
 * `coeff_eq_jacobi`: the angular coefficients in the Jacobi normalization.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial Filter Set
 open scoped Nat Topology
@@ -43,6 +43,7 @@ noncomputable section
 
 namespace DLMF.OrthogonalPolynomials.LegendreAddition
 /-- Derivatives of the Legendre polynomial. -/
+@[expose]
 def jet (n k : ℕ) : ℂ → ℂ := iteratedDeriv k (legendrePolynomialP n)
 /-- The zeroth derivative. -/
 theorem jet_zero (n : ℕ) : jet n 0 = legendrePolynomialP n := rfl
@@ -216,8 +217,10 @@ theorem jet_eq_zero {n k : ℕ} (hk : n < k) : jet n k = 0 := by
     simp
 
 /-- The elementary coefficient of the angular expansion. -/
+@[expose]
 def weight (n k : ℕ) : ℂ := (n-k)! / ((n+k)! : ℂ)
 /-- The factorial-weighted product of associated Legendre derivatives. -/
+@[expose]
 def coeff (n k : ℕ) (x y s t : ℂ) : ℂ :=
   weight n k * (s*t)^k * jet n k x * jet n k y
 /-- The coefficient `coeff n k` vanishes for `k > n`. -/
@@ -477,6 +480,7 @@ theorem cosine_neighbor_sum (f : ℕ → ℂ) (n : ℕ) (phi : ℂ)
   linear_combination he
 
 /-- The finite Legendre angular kernel. -/
+@[expose]
 def kernel (n : ℕ) (x y s t phi : ℂ) : ℂ :=
   coeff n 0 x y s t + 2*∑ k ∈ Finset.range n, coeff n (k+1) x y s t * cos ((k+1)*phi)
 /-- A larger finite cutoff gives the same kernel. -/

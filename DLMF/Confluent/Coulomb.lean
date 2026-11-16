@@ -33,7 +33,7 @@ in `DLMF.Confluent.CoulombAsymptotics`. The irregular function `G_ℓ`, the rela
 `F_ℓ ~ sin θ_ℓ`, `G_ℓ ~ cos θ_ℓ` (33.10.1) are in `DLMF.Confluent.CoulombIrregular`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics Set
 open scoped Real Topology Nat ComplexConjugate

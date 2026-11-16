@@ -38,7 +38,7 @@ Theta functions with characteristics (§20.11(iv)) are the one-dimensional case 
 Riemann theta functions of DLMF Chapter 21 and are treated there.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology
 open scoped Real
@@ -53,7 +53,8 @@ open DLMF.Elliptic
 
 /-- DLMF 20.11.1: the Gauss sum `G(m,n) = ∑_{k=0}^{n-1} e^{-πik²m/n}` (DLMF assumes `m, n` coprime,
 `n > 0`, `mn` even). -/
-@[dlmf 20.11.E1]
+@[expose,
+  dlmf 20.11.E1]
 def thetaGaussSum (m : ℤ) (n : ℕ) : ℂ :=
   ∑ k ∈ Finset.range n, cexp (-(π * I * k ^ 2 * m / n))
 
@@ -92,7 +93,8 @@ theorem thetaGaussSum_reciprocity {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hmn : N
 
 /-- DLMF 20.11.3: Ramanujan's theta function `f(a,b) = ∑_{n∈ℤ} a^{n(n+1)/2} b^{n(n-1)/2}`,
 `|ab| < 1` (the exponents are integers). -/
-@[dlmf 20.11.E3]
+@[expose,
+  dlmf 20.11.E3]
 def ramanujanThetaF (a b : ℂ) : ℂ := ∑' n : ℤ, a ^ (n * (n + 1) / 2) * b ^ (n * (n - 1) / 2)
 
 /-- DLMF 20.11.4: `f(q e^{2iz}, q e^{-2iz}) = θ₃(z|τ)`, `q = e^{iπτ}` (for every `τ`). -/
@@ -198,6 +200,7 @@ theorem ordinaryHypergeometric_half_half_one_thetaModulusK {t : ℝ} (ht : 0 < t
 
 /-- The normalizing constants of Carlson's combined theta functions: `θ₁'(0|τ)` for `j = 1` and
 `θⱼ(0|τ)` for `j = 2, 3, 4`. -/
+@[expose]
 def combinedThetaConst (j : ℕ) (τ : ℂ) : ℂ :=
   if j = 1 then jacobiThetaOneDerivNullTau τ else jacobiThetaTau j 0 τ
 
@@ -205,7 +208,8 @@ def combinedThetaConst (j : ℕ) (τ : ℂ) : ℂ :=
 `φ_{m,n}(z,q) = c_n θ_m(z|τ)/(c_m θ_n(z|τ))` for `m ≠ n` in `{1,2,3,4}`, where `c₁ = θ₁'(0|τ)` and
 `cⱼ = θⱼ(0|τ)` for `j = 2,3,4`; this single formula is 20.11.6 (`n = 1`), 20.11.7 (`m = 1`) and
 20.11.8 (`m, n ≥ 2`). -/
-@[dlmf 20.11.E6]
+@[expose,
+  dlmf 20.11.E6]
 def combinedTheta (m n : ℕ) (z τ : ℂ) : ℂ :=
   combinedThetaConst n τ * jacobiThetaTau m z τ / (combinedThetaConst m τ * jacobiThetaTau n z τ)
 

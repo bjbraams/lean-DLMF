@@ -17,7 +17,7 @@ transform `s^(-a)/(s-x)`. Pairing it with a Gamma kernel evaluates the vertical 
 in DLMF 8.17.10 without assumptions of square integrability.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory DLMF.Hypergeometric
 open scoped Real Topology FourierTransform
@@ -25,10 +25,12 @@ open scoped Real Topology FourierTransform
 namespace DLMF.Confluent.IncompleteBetaBarnes
 
 /-- The Gamma density without its constant normalization, extended by zero to the left. -/
+@[expose]
 def gammaKernel (b d t : ℝ) : ℂ :=
   (Ioi (0 : ℝ)).indicator (fun u => (u : ℂ) ^ ((b : ℂ)-1) * exp (-(d : ℂ)*u)) t
 
 /-- The regularized Kummer Laplace kernel, extended by zero to the left. -/
+@[expose]
 def kummerKernel (a x c t : ℝ) : ℂ :=
   (Ioi (0 : ℝ)).indicator (fun u => exp (-(c : ℂ)*u) * (u : ℂ) ^ (a : ℂ) *
     regularizedHGFun {1} {(a : ℂ)+1} ((x : ℂ)*u)) t
@@ -145,9 +147,10 @@ theorem integrable_fourier_kummerKernel {a x c : ℝ} (ha : 0 < a) (hx : 0 < x)
         congr 1
         ring
 
-/-- The time-domain product is a single regularized Kummer Laplace integral. -/
-theorem integral_kummerKernel_mul_gammaKernel {a b x c : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (_hx : 0 < x) (hx1 : x < 1) :
+/-- The time-domain product is a single regularized Kummer Laplace integral.
+No separate assumptions `0 < x` are required. -/
+theorem integral_kummerKernel_mul_gammaKernel' {a b x c : ℝ} (ha : 0 < a) (hb : 0 < b)
+     (hx1 : x < 1) :
     (∫ t : ℝ, kummerKernel a x c t * gammaKernel b (1-c) t) =
       Gamma ((a:ℂ)+b) * regularizedGaussHypergeometric 1 ((a:ℂ)+b) ((a:ℂ)+1) x := by
   simp only [kummerKernel, gammaKernel, ← indicator_mul, integral_indicator measurableSet_Ioi]
@@ -163,6 +166,15 @@ theorem integral_kummerKernel_mul_gammaKernel {a b x c : ℝ} (ha : 0 < a) (hb :
   linear_combination (t:ℂ)^(a:ℂ) * (t:ℂ)^((b:ℂ)-1) *
     regularizedHGFun {1} {(a:ℂ)+1} ((x:ℂ)*t) * he +
     exp (-(1:ℂ)*t) * regularizedHGFun {1} {(a:ℂ)+1} ((x:ℂ)*t) * hp
+
+set_option linter.unusedVariables false in
+/-- The time-domain product is a single regularized Kummer Laplace integral. -/
+theorem integral_kummerKernel_mul_gammaKernel {a b x c : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (_hx : 0 < x) (hx1 : x < 1) :
+    (∫ t : ℝ, kummerKernel a x c t * gammaKernel b (1-c) t) =
+      Gamma ((a:ℂ)+b) * regularizedGaussHypergeometric 1 ((a:ℂ)+b) ((a:ℂ)+1) x := by
+  exact integral_kummerKernel_mul_gammaKernel' (a := a) (b := b) (x := x) (c := c) (ha := ha) (hb :=
+    hb) (hx1 := hx1)
 
 /-- The vertical incomplete-Beta integrand is absolutely integrable, and its integral
 is the regularized Gauss expression for the incomplete Beta function. -/

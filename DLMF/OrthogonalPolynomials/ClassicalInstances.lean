@@ -54,7 +54,7 @@ The Hermite zero bound `|x| < √(2n+1)` comes from a Gershgorin-type argument o
 recurrence. The Gegenbauer instance requires `λ > -1/2`, `λ ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Polynomial Set
 open scoped ENNReal NNReal Nat
@@ -66,6 +66,7 @@ namespace DLMF.OrthogonalPolynomials
 /-! ### Weight measures -/
 
 /-- The measure `w(x) dx` on `I`. -/
+@[expose]
 def weightMeasure (I : Set ℝ) (w : ℝ → ℝ) : Measure ℝ :=
   (volume.restrict I).withDensity fun x => ((w x).toNNReal : ℝ≥0∞)
 
@@ -223,6 +224,7 @@ end IsOrthogonalPolynomials
 /-! ### Hermite polynomials -/
 
 /-- The Hermite weight `e^{-x²}` on `ℝ`. -/
+@[expose]
 def hermiteMeasure : Measure ℝ := weightMeasure univ fun x => Real.exp (-(x ^ 2))
 
 /-- The real Hermite polynomial `H_n` has degree `n`. -/
@@ -381,11 +383,13 @@ theorem eval_map_ofReal (q : ℝ[X]) (x : ℝ) :
 /-! ### Laguerre polynomials -/
 
 /-- The real coefficients of `L_n^{(α)}` in powers of `x`. -/
+@[expose]
 def laguerreCoeffR (α : ℝ) (n j : ℕ) : ℝ :=
   (ascPochhammer ℝ n).eval (α + 1) / n ! *
     ((ascPochhammer ℝ j).eval (-(n : ℝ)) / ((ascPochhammer ℝ j).eval (α + 1) * j !))
 
 /-- `L_n^{(α)}` as a real polynomial. -/
+@[expose]
 def laguerrePolyLR (α : ℝ) (n : ℕ) : ℝ[X] :=
   ∑ j ∈ Finset.range (n + 1), C (laguerreCoeffR α n j) * X ^ j
 
@@ -453,9 +457,11 @@ theorem laguerrePolyLR_ne_zero {α : ℝ} (hα : -1 < α) (n : ℕ) : laguerrePo
     exact this.symm)
 
 /-- The Laguerre weight `x^α e^{-x}`. -/
+@[expose]
 def laguerreWeight (α : ℝ) (x : ℝ) : ℝ := x ^ α * Real.exp (-x)
 
 /-- The Laguerre measure `x^α e^{-x} dx` on `(0,∞)`. -/
+@[expose]
 def laguerreMeasure (α : ℝ) : Measure ℝ := weightMeasure (Ioi 0) (laguerreWeight α)
 
 /-- For `α > -1`, every polynomial times the Laguerre weight is integrable on `(0, ∞)`. -/
@@ -507,11 +513,13 @@ theorem laguerrePolynomialL_zeros_pos {α : ℝ} (hα : -1 < α) (n : ℕ) :
 /-! ### Jacobi polynomials -/
 
 /-- The real coefficients of `P_n^{(α,β)}` in powers of `(x - 1)/2`. -/
+@[expose]
 def jacobiCoeffR (α β : ℝ) (n k : ℕ) : ℝ :=
   (ascPochhammer ℝ k).eval (n + α + β + 1) * (ascPochhammer ℝ (n - k)).eval (α + k + 1) /
     ((k ! : ℝ) * (n - k)!)
 
 /-- `P_n^{(α,β)}` as a real polynomial. -/
+@[expose]
 def jacobiPolyPR (α β : ℝ) (n : ℕ) : ℝ[X] :=
   ∑ k ∈ Finset.range (n + 1), C (jacobiCoeffR α β n k) * (C (1 / 2 : ℝ) * (X - C 1)) ^ k
 
@@ -584,6 +592,7 @@ theorem jacobiPolyPR_ne_zero {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) (n : 
   exact h2 hlc.symm
 
 /-- The Jacobi weight `(1-x)^α (1+x)^β`. -/
+@[expose]
 def jacobiWeight (α β : ℝ) (x : ℝ) : ℝ := (1 - x) ^ α * (1 + x) ^ β
 
 /-- `jacobiMeasure` (`Classical.lean`) is the weight measure of `jacobiWeight`. -/
@@ -880,10 +889,12 @@ theorem IsOrthogonalPolynomials.const_mul {μ : Measure ℝ} {p : ℕ → ℝ[X]
     rw [this, integral_const_mul, h.2.2.2 m n hmn, mul_zero]
 
 /-- The constant `(2λ)_n/(λ+1/2)_n` relating Gegenbauer and Jacobi polynomials. -/
+@[expose]
 def ultrasphCoeffR (lam : ℝ) (n : ℕ) : ℝ :=
   (ascPochhammer ℝ n).eval (2 * lam) / (ascPochhammer ℝ n).eval (lam + 1 / 2)
 
 /-- The Gegenbauer polynomial `C_n^{(λ)}` as a real polynomial (DLMF 18.7.1). -/
+@[expose]
 def ultrasphPolyR (lam : ℝ) (n : ℕ) : ℝ[X] :=
   C (ultrasphCoeffR lam n) * jacobiPolyPR (lam - 1 / 2) (lam - 1 / 2) n
 

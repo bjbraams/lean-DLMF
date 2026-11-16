@@ -30,7 +30,7 @@ convergence of its partial sums (`seriesPartialSum`), not Mathlib's unconditiona
 * `tendsto_cesaro_of_abel_mean`: the Hardy–Littlewood Tauberian theorem (DLMF 1.15.56–1.15.57).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Topology Finset
 

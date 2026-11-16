@@ -41,7 +41,7 @@ The generating functions of the Euler numbers and polynomials on DLMF's full dis
 `DLMF.BernoulliEuler.GeneratingFunctions`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

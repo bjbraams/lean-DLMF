@@ -27,7 +27,7 @@ principal-branch square-root identities and elementary integrals they require.
   DLMF 11.7.13–11.7.16.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 

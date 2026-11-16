@@ -41,7 +41,7 @@ not `m - 1/2`; the corrected statement is `y_m^{(n)} → m - 1/2`.
 * NIST DLMF §24.12; Brillhart (1969), Dilcher (1988).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Asymptotics Topology Polynomial
 
@@ -467,7 +467,7 @@ private lemma not_tendsto_eulerRealZero_odd_two :
 /-- DLMF 24.12.11, corrected: for fixed `m ≥ 1`, `y_m^{(n)} → m - 1/2` as `n → ∞` through odd
 values.
 
-Corrected statement (2026-10-25): DLMF prints `y_{2m}^{(n)} → m - 1/2`, which is false for every
+DLMF prints `y_{2m}^{(n)} → m - 1/2`, which is false for every
 `m ≥ 1` (see `not_tendsto_eulerRealZero_odd_two`); the zeros of `Eₙ` in `[1/2, ∞)`
 for odd `n` tend to `1/2, 3/2, 5/2, …`, the zeros of `cos πx`. -/
 @[dlmf 24.12.E11]

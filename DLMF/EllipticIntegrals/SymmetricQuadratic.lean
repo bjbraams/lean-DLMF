@@ -65,7 +65,7 @@ the incomplete transformations (§19.22(iii)).
 * NIST DLMF §19.22.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Real Topology NNReal
@@ -111,7 +111,7 @@ theorem symmetricEllipticRF_zero_sq {x y : ℂ} (hx : 0 < x.re) (hy : 0 < y.re) 
   unfold Carlson.TwoVariable.carlsonRK Carlson.TwoVariable.pair at h
   rw [show (-(1 / 2) : ℂ) = -1 / 2 by ring, h]
 
-/-- Round-1 helper: `R_G(0, y, z) = (π/4) R_E(y, z)` on the slit plane. -/
+/-- `R_G(0, y, z) = (π/4) R_E(y, z)` on the slit plane. -/
 theorem symmetricEllipticRG_zero_eq_carlsonRE {y z : ℂ} (hy : y ∈ slitPlane) (hz : z ∈ slitPlane) :
     symmetricEllipticRG 0 y z = (π / 4) * Carlson.carlsonRE y z := by
   rw [(symmetricEllipticRG_zero_left hy hz).1,
@@ -119,7 +119,7 @@ theorem symmetricEllipticRG_zero_eq_carlsonRE {y z : ℂ} (hy : y ∈ slitPlane)
     Carlson.carlsonRE]
   congr 2; norm_num
 
-/-- Round-1 helper: `R_F(0, y, z) = (π/2) R_K(y, z)` on the slit plane. -/
+/-- `R_F(0, y, z) = (π/2) R_K(y, z)` on the slit plane. -/
 theorem symmetricEllipticRF_zero_eq_carlsonRK {y z : ℂ} (hy : y ∈ slitPlane) (hz : z ∈ slitPlane) :
     symmetricEllipticRF 0 y z = (π / 2) * Carlson.TwoVariable.carlsonRK y z := by
   rw [symmetricEllipticRF_zero_left hy hz,
@@ -181,6 +181,7 @@ theorem symmetricEllipticRD_zero_sq {x y : ℂ} (hx : 0 < x.re) (hy : 0 < y.re) 
     linear_combination (-2 : ℂ) * A1 + 6 * L + 4 * A2 + (-6 * y ^ 2) * F1
 
 /-- DLMF 19.22.5: `2p± = √((p + x)(p + y)) ± √((p - x)(p - y))` (principal roots); `s = ±1`. -/
+@[expose]
 def quadraticTransformationP (s x y p : ℂ) : ℂ :=
   ((((p + x) * (p + y)) ^ (1 / 2 : ℂ)) + s * (((p - x) * (p - y)) ^ (1 / 2 : ℂ))) / 2
 
@@ -275,14 +276,15 @@ theorem symmetricEllipticRF_zero_eq_inv_agm {a₀ g₀ : ℝ≥0} (ha : 0 < a₀
   rw [show (-(1 / 2) : ℂ) = -1 / 2 by ring]
   field_simp
 
-/-- The AGM sequences `(aₙ, gₙ)` of DLMF §19.8(i) (Mathlib's `NNReal.agmSequences`, whose
-index `n` holds `(gₙ₊₁, aₙ₊₁)`), with `a₀, g₀` themselves at index 0, and `cₙ² = aₙ² - gₙ²`.
-Corrected 2026-10-25: index `n + 1` used `agmSequences (n + 1)`, i.e. `aₙ₊₂`, skipping `a₁`. -/
+/-- The AGM sequences `(aₙ, gₙ)` of DLMF §19.8(i), with `a₀, g₀` at index zero and
+`cₙ² = aₙ² - gₙ²`. Mathlib's `NNReal.agmSequences` stores `(gₙ₊₁, aₙ₊₁)` at index `n`. -/
+@[expose]
 def agmA (a₀ g₀ : ℝ≥0) : ℕ → ℝ
   | 0 => a₀
   | n + 1 => ((NNReal.agmSequences a₀ g₀ n).2 : ℝ)
 
 /-- The geometric-mean sequence `gₙ` (`g₀` at index 0). -/
+@[expose]
 def agmG (a₀ g₀ : ℝ≥0) : ℕ → ℝ
   | 0 => g₀
   | n + 1 => ((NNReal.agmSequences a₀ g₀ n).1 : ℝ)
@@ -396,6 +398,7 @@ theorem symmetricEllipticRG_zero_agm {a₀ g₀ : ℝ≥0} (hg : 0 < g₀) (hag 
   ring
 
 /-- DLMF 19.22.11: `Q₀ = 1`, `Qₙ₊₁ = (1/2) Qₙ (aₙ - gₙ)/(aₙ + gₙ)`. -/
+@[expose]
 def agmQ (a₀ g₀ : ℝ≥0) : ℕ → ℝ
   | 0 => 1
   | n + 1 => (1 / 2) * agmQ a₀ g₀ n * (agmA a₀ g₀ n - agmG a₀ g₀ n) / (agmA a₀ g₀ n + agmG a₀ g₀ n)
@@ -618,11 +621,13 @@ theorem agmQ_sign {a₀ g₀ : ℝ≥0} (ha : 0 < a₀) (hg : 0 < g₀) (n : ℕ
 
 /-- DLMF 19.22.13: `pₙ₊₁ = (pₙ² + aₙgₙ)/(2pₙ)`, `εₙ = (pₙ² - aₙgₙ)/(pₙ² + aₙgₙ)`, `Q₀ = 1`,
 `Qₙ₊₁ = (1/2) Qₙ εₙ`. -/
+@[expose]
 def agmP (a₀ g₀ : ℝ≥0) (p₀ : ℝ) : ℕ → ℝ
   | 0 => p₀
   | n + 1 => (agmP a₀ g₀ p₀ n ^ 2 + agmA a₀ g₀ n * agmG a₀ g₀ n) / (2 * agmP a₀ g₀ p₀ n)
 
 /-- DLMF 19.22.13: the sequence `Qₙ` for `R_J`. -/
+@[expose]
 def agmQJ (a₀ g₀ : ℝ≥0) (p₀ : ℝ) : ℕ → ℝ
   | 0 => 1
   | n + 1 => (1 / 2) * agmQJ a₀ g₀ p₀ n *

@@ -18,12 +18,13 @@ synopsis TEM-10-06. Initial data have finite radial `L²` norm. Smoothness and
 termwise differentiation apply at strictly positive times.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex MeasureTheory Filter DLMF.Bessel
 open scoped Real Nat Topology ContDiff
 namespace DLMF.WaveEquation
 
 /-- The radial volume `r dr` on the unit cylinder, Temme (10.3)–(10.9), TEM-10-06. -/
+@[expose]
 def radialVolume : Measure ℝ :=
   (volume.restrict (Set.Icc (0 : ℝ) 1)).withDensity (fun r => ENNReal.ofReal r)
 
@@ -33,6 +34,7 @@ theorem radialVolume_def : radialVolume =
 
 /-- The radial heat expansion with initial data `Φ`, Temme (10.3)–(10.9),
 synopsis TEM-10-06. Positive zeros are indexed from zero. -/
+@[expose]
 def radialHeatSeries (j : ℕ → ℝ) (Φ : ℝ → ℂ) (r t : ℝ) : ℂ :=
   ∑' n : ℕ, fourierBesselCoefficient 0 j Φ n * heatMode (j n) r t
 

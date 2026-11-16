@@ -23,7 +23,7 @@ Jacobian values, stated at points where the functions are finite.
   and 22.9.21.
     -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 

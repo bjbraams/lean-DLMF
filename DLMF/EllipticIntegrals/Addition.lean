@@ -65,7 +65,7 @@ duplication formula (19.11.16) is the case `φ = θ`, with the condition
 * NIST DLMF §19.11.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 open scoped Real
@@ -75,14 +75,17 @@ namespace DLMF.EllipticIntegrals
 open DLMF.JacobiElliptic
 
 /-- `Δ(θ) = √(1 - k² sin²θ)` (DLMF 19.11.3), real. -/
+@[expose]
 def ellDeltaReal (k θ : ℝ) : ℝ := Real.sqrt (1 - k ^ 2 * Real.sin θ ^ 2)
 
 /-- The right side of (19.11.3): `sin ψ` for the addition of `θ` and `φ`. -/
+@[expose]
 def additionSin (k θ φ : ℝ) : ℝ :=
   (Real.sin θ * Real.cos φ * ellDeltaReal k φ + Real.sin φ * Real.cos θ * ellDeltaReal k θ) /
     (1 - k ^ 2 * Real.sin θ ^ 2 * Real.sin φ ^ 2)
 
 /-- The right side of the first formula (19.11.4): `cos ψ` for the addition of `θ` and `φ`. -/
+@[expose]
 def additionCos (k θ φ : ℝ) : ℝ :=
   (Real.cos θ * Real.cos φ - Real.sin θ * Real.sin φ * ellDeltaReal k θ * ellDeltaReal k φ) /
     (1 - k ^ 2 * Real.sin θ ^ 2 * Real.sin φ ^ 2)
@@ -226,11 +229,14 @@ private lemma jacobiAmOfParameter_add_eq_of_additionCos {k θ φ ψ : ℝ} (hk :
     rw [this, additionCos, ellDeltaReal, ellDeltaReal, Real.sqrt_eq_rpow, Real.sqrt_eq_rpow]
   exact Real.injOn_cos ⟨h1, h2⟩ hψ (hcos.trans hc.symm)
 
-/-- DLMF 19.11.1: `F(θ, k) + F(φ, k) = F(ψ, k)` for real `k² < 1`, `θ, φ ∈ [0, π/2]`, with
-`ψ ∈ [0, π]` given by (19.11.3) and (19.11.4). -/
-@[dlmf 19.11.E1, dlmf 19.11.E3]
-theorem incompleteEllipticF_add {k θ φ ψ : ℝ} (hk : k ^ 2 < 1) (hθ : θ ∈ Icc 0 (π / 2))
-    (hφ : φ ∈ Icc 0 (π / 2)) (hψ : ψ ∈ Icc 0 π) (hs : Real.sin ψ = additionSin k θ φ)
+/-- DLMF 19.11.1: `F(θ, k) + F(φ, k) = F(ψ, k)` for real `k² < 1`, `θ, φ ∈ [0, π/2]`, with `ψ ∈
+[0, π]` given by (19.11.3) and (19.11.4).
+Stronger than DLMF, which additionally assumes `Real.sin ψ =
+DLMF.EllipticIntegrals.additionSin k θ φ`. -/
+@[dlmf 19.11.E1 "stronger than DLMF: redundant hypotheses omitted",
+  dlmf 19.11.E3 "stronger than DLMF: redundant hypotheses omitted"]
+theorem incompleteEllipticF_add' {k θ φ ψ : ℝ} (hk : k ^ 2 < 1) (hθ : θ ∈ Icc 0 (π / 2))
+    (hφ : φ ∈ Icc 0 (π / 2)) (hψ : ψ ∈ Icc 0 π)
     (hc : Real.cos ψ = additionCos k θ φ) :
     incompleteEllipticF θ k + incompleteEllipticF φ k = incompleteEllipticF ψ k := by
   have hk' : ((k : ℂ)) ^ 2 = ((k ^ 2 : ℝ) : ℂ) := by push_cast; rfl
@@ -240,11 +246,25 @@ theorem incompleteEllipticF_add {k θ φ ψ : ℝ} (hk : k ^ 2 < 1) (hθ : θ �
     DLMF.Elliptic.Real.incompleteEllipticFOfParameter_jacobiAmOfParameter hk]
   push_cast; rfl
 
-/-- DLMF 19.11.2: `E(θ, k) + E(φ, k) = E(ψ, k) + k² sin θ sin φ sin ψ`, hypotheses as in
-(19.11.1). -/
-@[dlmf 19.11.E2, dlmf 19.11.E3]
-theorem incompleteEllipticE_add {k θ φ ψ : ℝ} (hk : k ^ 2 < 1) (hθ : θ ∈ Icc 0 (π / 2))
+set_option linter.unusedVariables false in
+/-- DLMF 19.11.1: `F(θ, k) + F(φ, k) = F(ψ, k)` for real `k² < 1`, `θ, φ ∈ [0, π/2]`, with
+`ψ ∈ [0, π]` given by (19.11.3) and (19.11.4). -/
+@[dlmf 19.11.E1, dlmf 19.11.E3]
+theorem incompleteEllipticF_add {k θ φ ψ : ℝ} (hk : k ^ 2 < 1) (hθ : θ ∈ Icc 0 (π / 2))
     (hφ : φ ∈ Icc 0 (π / 2)) (hψ : ψ ∈ Icc 0 π) (hs : Real.sin ψ = additionSin k θ φ)
+    (hc : Real.cos ψ = additionCos k θ φ) :
+    incompleteEllipticF θ k + incompleteEllipticF φ k = incompleteEllipticF ψ k := by
+  exact incompleteEllipticF_add' (k := k) (θ := θ) (φ := φ) (ψ := ψ) (hk := hk) (hθ := hθ) (hφ :=
+    hφ) (hψ := hψ) (hc := hc)
+
+/-- DLMF 19.11.2: `E(θ, k) + E(φ, k) = E(ψ, k) + k² sin θ sin φ sin ψ`, hypotheses as in
+(19.11.1).
+Stronger than DLMF, which additionally assumes `Real.sin ψ =
+DLMF.EllipticIntegrals.additionSin k θ φ`. -/
+@[dlmf 19.11.E2 "stronger than DLMF: redundant hypotheses omitted",
+  dlmf 19.11.E3 "stronger than DLMF: redundant hypotheses omitted"]
+theorem incompleteEllipticE_add' {k θ φ ψ : ℝ} (hk : k ^ 2 < 1) (hθ : θ ∈ Icc 0 (π / 2))
+    (hφ : φ ∈ Icc 0 (π / 2)) (hψ : ψ ∈ Icc 0 π)
     (hc : Real.cos ψ = additionCos k θ φ) :
     incompleteEllipticE θ k + incompleteEllipticE φ k =
       incompleteEllipticE ψ k + k ^ 2 * Real.sin θ * Real.sin φ * Real.sin ψ := by
@@ -264,6 +284,18 @@ theorem incompleteEllipticE_add {k θ φ ψ : ℝ} (hk : k ^ 2 < 1) (hθ : θ �
   rw [incompleteEllipticE_eq_ofReal hk' hk.le, incompleteEllipticE_eq_ofReal hk' hk.le,
     incompleteEllipticE_eq_ofReal hk' hk.le, H]
   push_cast; ring
+
+set_option linter.unusedVariables false in
+/-- DLMF 19.11.2: `E(θ, k) + E(φ, k) = E(ψ, k) + k² sin θ sin φ sin ψ`, hypotheses as in
+(19.11.1). -/
+@[dlmf 19.11.E2, dlmf 19.11.E3]
+theorem incompleteEllipticE_add {k θ φ ψ : ℝ} (hk : k ^ 2 < 1) (hθ : θ ∈ Icc 0 (π / 2))
+    (hφ : φ ∈ Icc 0 (π / 2)) (hψ : ψ ∈ Icc 0 π) (hs : Real.sin ψ = additionSin k θ φ)
+    (hc : Real.cos ψ = additionCos k θ φ) :
+    incompleteEllipticE θ k + incompleteEllipticE φ k =
+      incompleteEllipticE ψ k + k ^ 2 * Real.sin θ * Real.sin φ * Real.sin ψ := by
+  exact incompleteEllipticE_add' (k := k) (θ := θ) (φ := φ) (ψ := ψ) (hk := hk) (hθ := hθ) (hφ :=
+    hφ) (hψ := hψ) (hc := hc)
 
 /-- DLMF 19.11.5–19.11.6: `Π(θ, α², k) + Π(φ, α², k) = Π(ψ, α², k) - α² R_C(γ - δ, γ)` with
 `γ = (csc²θ - α²)(csc²φ - α²)(csc²ψ - α²)`, `δ = α²(1 - α²)(α² - k²)`; real `k² < 1`,
@@ -339,13 +371,14 @@ private lemma addition_symmetric_relations {k : ℝ} (hk : k ^ 2 < 1) (θ φ : �
     linear_combination I2
 
 
-/-- DLMF 19.11.6_5: for `θ, φ ∈ (0, π/2)`, `ψ` as in (19.11.1), and
-`k² < α² < min(1, (1 - cos θ cos φ cos ψ)⁻¹)`,
-`R_C(γ - δ, γ) = -δ^{-1/2} arctan(√δ sin θ sin φ sin ψ / (α² - 1 - α² cos θ cos φ cos ψ))`.
-(DLMF allows `k² = α²`, where `δ = 0` and the right side is a limit; here `k² < α²`.) -/
-@[dlmf 19.11.E6_5]
-theorem symmetricEllipticRC_addition_eq_arctan {k θ φ ψ α2 : ℝ} (hk : k ^ 2 < 1)
-    (hθ : θ ∈ Ioo 0 (π / 2)) (hφ : φ ∈ Ioo 0 (π / 2)) (hψ : ψ ∈ Icc 0 π)
+/-- DLMF 19.11.6_5: for `θ, φ ∈ (0, π/2)`, `ψ` as in (19.11.1), and `k² < α² < min(1, (1 - cos θ
+cos φ cos ψ)⁻¹)`, `R_C(γ - δ, γ) = -δ^{-1/2} arctan(√δ sin θ sin φ sin ψ / (α² - 1 - α² cos θ
+cos φ cos ψ))`. (DLMF allows `k² = α²`, where `δ = 0` and the right side is a limit; here `k²
+< α²`.)
+Stronger than DLMF, which additionally assumes `ψ ∈ Set.Icc 0 Real.pi`. -/
+@[dlmf 19.11.E6 "stronger than DLMF: redundant hypotheses omitted"]
+theorem symmetricEllipticRC_addition_eq_arctan' {k θ φ ψ α2 : ℝ} (hk : k ^ 2 < 1)
+    (hθ : θ ∈ Ioo 0 (π / 2)) (hφ : φ ∈ Ioo 0 (π / 2))
     (hs : Real.sin ψ = additionSin k θ φ) (hc : Real.cos ψ = additionCos k θ φ)
     (hkα : k ^ 2 < α2) (hα : α2 < 1)
     (hαψ : α2 * (1 - Real.cos θ * Real.cos φ * Real.cos ψ) < 1) :
@@ -402,6 +435,25 @@ theorem symmetricEllipticRC_addition_eq_arctan {k θ φ ψ α2 : ℝ} (hk : k ^ 
   rw [hsq, show Real.sqrt δ * Real.sin θ * Real.sin φ * Real.sin ψ / Dn =
       -(Real.sqrt δ * S / -Dn) by rw [hS, div_neg, neg_neg]; ring, Real.arctan_neg]
   ring
+
+set_option linter.unusedVariables false in
+/-- DLMF 19.11.6_5: for `θ, φ ∈ (0, π/2)`, `ψ` as in (19.11.1), and
+`k² < α² < min(1, (1 - cos θ cos φ cos ψ)⁻¹)`,
+`R_C(γ - δ, γ) = -δ^{-1/2} arctan(√δ sin θ sin φ sin ψ / (α² - 1 - α² cos θ cos φ cos ψ))`.
+(DLMF allows `k² = α²`, where `δ = 0` and the right side is a limit; here `k² < α²`.) -/
+@[dlmf 19.11.E6_5]
+theorem symmetricEllipticRC_addition_eq_arctan {k θ φ ψ α2 : ℝ} (hk : k ^ 2 < 1)
+    (hθ : θ ∈ Ioo 0 (π / 2)) (hφ : φ ∈ Ioo 0 (π / 2)) (hψ : ψ ∈ Icc 0 π)
+    (hs : Real.sin ψ = additionSin k θ φ) (hc : Real.cos ψ = additionCos k θ φ)
+    (hkα : k ^ 2 < α2) (hα : α2 < 1)
+    (hαψ : α2 * (1 - Real.cos θ * Real.cos φ * Real.cos ψ) < 1) :
+    let γ := (1 / Real.sin θ ^ 2 - α2) * (1 / Real.sin φ ^ 2 - α2) * (1 / Real.sin ψ ^ 2 - α2)
+    let δ := α2 * (1 - α2) * (α2 - k ^ 2)
+    symmetricEllipticRC ((γ - δ : ℝ) : ℂ) ((γ : ℝ) : ℂ) =
+      ((-1 / Real.sqrt δ * Real.arctan (Real.sqrt δ * Real.sin θ * Real.sin φ * Real.sin ψ /
+        (α2 - 1 - α2 * Real.cos θ * Real.cos φ * Real.cos ψ)) : ℝ) : ℂ) := by
+  exact symmetricEllipticRC_addition_eq_arctan' (k := k) (θ := θ) (φ := φ) (ψ := ψ) (α2 := α2) (hk
+    := hk) (hθ := hθ) (hφ := hφ) (hs := hs) (hc := hc) (hkα := hkα) (hα := hα) (hαψ := hαψ)
 
 /-! ### §19.11(ii) Case `ψ = π/2` -/
 
@@ -697,10 +749,12 @@ theorem incompleteEllipticPi_eq_completeEllipticPi_sub {k θ φ α2 : ℝ} (hk :
 /-! ### §19.11(iii) Duplication formulas -/
 
 /-- The right side of (19.11.14): `sin ψ` for the duplication of `θ`. -/
+@[expose]
 def duplicationSin (k θ : ℝ) : ℝ :=
   Real.sin (2 * θ) * ellDeltaReal k θ / (1 - k ^ 2 * Real.sin θ ^ 4)
 
 /-- The right side of the first formula (19.11.15): `cos ψ` for the duplication of `θ`. -/
+@[expose]
 def duplicationCos (k θ : ℝ) : ℝ :=
   (Real.cos (2 * θ) + k ^ 2 * Real.sin θ ^ 4) / (1 - k ^ 2 * Real.sin θ ^ 4)
 

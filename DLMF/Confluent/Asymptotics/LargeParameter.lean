@@ -40,7 +40,7 @@ The uniform parabolic-cylinder and Bessel approximations 13.8.4–13.8.16 are no
 here.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics
 
@@ -249,6 +249,7 @@ theorem KummerLargeParameter.ratio_isBigO_one (a : ℂ) :
 
 /-- Coefficients of 13.8.1 re-expanded in powers of `1/b` after multiplication by
 `b^a Γ(b-a)/Γ(b)`. -/
+@[expose]
 noncomputable def KummerLargeParameter.mixedCoeff (a z : ℂ) (N : ℕ) : ℂ :=
   ∑ s ∈ Finset.range (N + 1), pochhammer a s * z ^ s / s ! *
       DLMF.Gamma.stirlingRatioG (-a) s (N - s)

@@ -27,7 +27,7 @@ Working with regularized functions retains the exceptional orders without cancel
 singular Gamma factors.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Filter
 open scoped Nat Topology

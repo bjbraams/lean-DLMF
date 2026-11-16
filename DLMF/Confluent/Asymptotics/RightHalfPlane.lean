@@ -16,7 +16,7 @@ The dominant expansion of the regularized Kummer function in closed sectors
 and Watson's lemma in a sector. The coefficients agree with DLMF 13.7.1.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter MeasureTheory Asymptotics
 open scoped Real Topology Nat
 open DLMF.Hypergeometric

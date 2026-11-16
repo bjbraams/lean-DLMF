@@ -51,7 +51,7 @@ the function of its eigenvalues; the statements use the symmetric matrix `S^{1/2
 with the same eigenvalues, for positive-definite `S`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset
 open scoped Nat MatrixOrder
@@ -300,6 +300,7 @@ section ZonalPolynomials
 open MvPolynomial
 
 /-- A family of polynomials whose coefficients depend continuously on the parameter. -/
+@[expose]
 def HasContinuousCoeffs {G σ : Type*} [TopologicalSpace G] (F : G → MvPolynomial σ ℝ) : Prop :=
   ∀ α, Continuous fun g => (F g).coeff α
 
@@ -406,11 +407,13 @@ private lemma isHomogeneous_mul_apply {σ n : Type*} [Fintype n]
   exact IsHomogeneous.sum _ _ _ fun k _ => (hA a k).mul (hB k b)
 
 /-- The polynomial matrix `H diag(X₁, …, X_m) Hᵀ`. -/
+@[expose]
 def diagonalConjPoly {m : ℕ} (H : Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin m) (Fin m) (MvPolynomial (Fin m) ℝ) :=
   H.map MvPolynomial.C * diagonal (fun i => X i) * (H.map MvPolynomial.C)ᵀ
 
 /-- The integrand of 35.4.3 at `T = diag(X₁, …, X_m)`, as a polynomial. -/
+@[expose]
 def zonalIntegrandPoly {m : ℕ} (κ : Fin m → ℕ) (H : Matrix (Fin m) (Fin m) ℝ) :
     MvPolynomial (Fin m) ℝ :=
   ∏ j : Fin m, leadingMinor (diagonalConjPoly H) (j.1 + 1) ^ (κ j - nextPart κ j)

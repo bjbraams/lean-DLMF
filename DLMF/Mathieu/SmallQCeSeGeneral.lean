@@ -31,7 +31,7 @@ support of `T`, so the trial-vector estimates of `DLMF.Mathieu.SmallQVector` app
 * `mathieuSe_sub_isBigO_of_six_le`: the `se` analogue of 28.6.26 for `m ≥ 6`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real
@@ -40,6 +40,7 @@ namespace DLMF.Mathieu
 
 /-- The generic trial vector of DLMF 28.6.26: `T_0 = 1`, `T_{∓1} = ±q/(4(m∓1))`,
 `T_{±2} = q²/(32(m±1)(m±2))`, `T_j = 0` for `|j| ≥ 3`. -/
+@[expose]
 def ceSeTrialVector (m q : ℂ) (j : ℤ) : ℂ :=
   if j = -2 then q ^ 2 / (32 * (m - 1) * (m - 2))
   else if j = -1 then q / (4 * (m - 1))
@@ -49,12 +50,15 @@ def ceSeTrialVector (m q : ℂ) (j : ℤ) : ℂ :=
   else 0
 
 /-- The eigenvalue approximation `m² + q²/(2(m²-1))`. -/
+@[expose]
 def ceSeEigenvalueApprox (m q : ℂ) : ℂ := m ^ 2 + q ^ 2 / (2 * (m ^ 2 - 1))
 
 /-- The normalizing factor `1 - (m²+1)q²/(16(m²-1)²)`. -/
+@[expose]
 def ceSeNormalizingFactor (m q : ℂ) : ℂ := 1 - (m ^ 2 + 1) * q ^ 2 / (16 * (m ^ 2 - 1) ^ 2)
 
 /-- The residual quotients of `ceSeTrialVector`: row `j` equals `q³ ceSeResidual m q j`. -/
+@[expose]
 def ceSeResidual (m q : ℂ) (j : ℤ) : ℂ :=
   if j = -3 then 1 / (32 * (m - 2) * (m - 1))
   else if j = -2 then -1 / (64 * (m - 2) * (m - 1) ^ 2 * (m + 1)) * q
@@ -65,6 +69,7 @@ def ceSeResidual (m q : ℂ) (j : ℤ) : ℂ :=
   else 0
 
 /-- The normalization residual quotient. -/
+@[expose]
 def ceSeNormResidual (m q : ℂ) : ℂ :=
   -(5 * m ^ 8 - 47 * m ^ 6 + 27 * m ^ 4 + 139 * m ^ 2 + 92) /
       (512 * (m - 2) ^ 2 * (m - 1) ^ 4 * (m + 1) ^ 4 * (m + 2) ^ 2) * q +
@@ -75,6 +80,7 @@ def ceSeNormResidual (m q : ℂ) : ℂ :=
 
 /-- The final residual quotient, in terms of `C₀ = cos mz`, `C_{±2} = cos(m±2)z`,
 `C_{±4} = cos(m±4)z` (or the sines). -/
+@[expose]
 def ceSeFinalResidual (m q C0 Cp2 Cm2 Cp4 Cm4 : ℂ) : ℂ :=
   (m ^ 2 + 1) / (64 * (m - 1) ^ 2 * (m + 1) ^ 3) * Cp2 -
     (m ^ 2 + 1) / (64 * (m - 1) ^ 3 * (m + 1) ^ 2) * Cm2 -

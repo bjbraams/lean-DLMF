@@ -16,7 +16,7 @@ Terminating series with opposite upper parameters are finite Laurent polynomials
 The zero paired parameter reduces the series to a terminating q-binomial sum.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries
@@ -24,6 +24,7 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.ClausenLaurentPolynomial
 
 /-- The coefficient independent of the two opposite upper parameters. -/
+@[expose]
 def pairCoefficient (A D : List ℂ) (q : ℂ) (k : ℕ) : ℂ :=
   qPochhammerList A q k / (qPochhammerList D q k * qPochhammer q q k) * q ^ k
 

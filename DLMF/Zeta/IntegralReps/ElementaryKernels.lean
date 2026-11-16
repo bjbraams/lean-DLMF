@@ -35,7 +35,7 @@ estimates they need. The conventions are described in `DLMF.Zeta.IntegralReps`.
   DLMF 25.5.11–25.5.12.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology MeasureTheory Set Finset
 

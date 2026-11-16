@@ -15,7 +15,7 @@ p. 127, synopsis O-4.11. The existing undivided coefficients remain valid
 when the amplitude vanishes; normalization requires its nonzero value.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 

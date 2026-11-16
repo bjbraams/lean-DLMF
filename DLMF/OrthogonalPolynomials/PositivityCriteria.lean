@@ -17,7 +17,7 @@ statements take real parts of the existing complex-normalized polynomial functio
 The integral and kernel statements retain their convergence conditions.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Finset
 open scoped Real Topology
@@ -29,6 +29,7 @@ namespace DLMF.OrthogonalPolynomials.Real
 /-- The triple Laguerre integral with an exponential decay parameter.
 Andrews–Askey–Roy, *Special Functions*, §7.2, pp. 363–371
 (synopsis AAR-7.2.1–7.2.7). -/
+@[expose]
 def laguerreTripleIntegral (α decay : ℝ) (k m n : ℕ) : ℝ :=
   ∫ x : ℝ in Set.Ioi 0,
     x ^ α * Real.exp (-decay * x) *

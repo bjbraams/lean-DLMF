@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.SphericalHarmonics.Basic
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Hypergeometric.Basic
 public import TauCeti.RingTheory.MvPolynomial.Harmonic
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
@@ -20,7 +20,7 @@ integrals use unnormalized surface measure; the factor `ωₙ` of the normalized
 book convention is therefore absent. Harmonic polynomials have arbitrary complex coefficients.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory MvPolynomial
 open scoped Real SchwartzMap

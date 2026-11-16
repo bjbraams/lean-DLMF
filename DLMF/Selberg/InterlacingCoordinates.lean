@@ -17,7 +17,7 @@ pp. 411–414. The residues are explicit rational products, and the last
 simplex coordinate is omitted when taking the Jacobian determinant.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 
@@ -26,6 +26,7 @@ namespace DLMF.Selberg
 /-- The residue at `a_j` of the monic root quotient associated to interlacing roots.
 Andrews–Askey–Roy, *Special Functions*, Lemmas 8.4.1–8.4.3, pp. 411–414
 (synopsis AAR-8.4.1–8.4.4). -/
+@[expose]
 def interlacingResidue {n : ℕ} (a : Fin (n + 1) → ℝ) (t : Fin n → ℝ)
     (j : Fin (n + 1)) : ℝ :=
   (∏ i : Fin n, (a j - t i)) / ∏ k : Fin (n + 1) with k ≠ j, (a j - a k)

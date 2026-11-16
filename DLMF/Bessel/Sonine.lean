@@ -25,7 +25,7 @@ whose first parameter is the real part of the Gamma weight. Scaling and the subs
 `u = t²` then give Sonine's Bessel integral.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Bessel
 

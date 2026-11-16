@@ -47,7 +47,7 @@ The integrability lemmas for the rotated contour (`norm_cuspoidContour`, `cuspoi
 `norm_cuspoidContourIntegrand_le`, …) are those of `DLMF.CoalescingSaddles.CanonicalIntegrals`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Filter Function
 

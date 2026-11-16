@@ -33,7 +33,7 @@ The finitely many numbers `a₁, …, aₙ` of DLMF are a family `a : ι → ℝ
 `n` is `Fintype.card ι`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Topology
 
@@ -45,19 +45,22 @@ variable {ι : Type*} [Fintype ι]
 
 /-- DLMF 1.2.17: the arithmetic mean `A = (a₁ + ⋯ + aₙ)/n` of finitely many reals. For the
 empty family the value is `0` (Lean's `0/0 = 0`). -/
-@[dlmf 1.2.E17]
+@[expose,
+  dlmf 1.2.E17]
 def arithmeticMean (a : ι → ℝ) : ℝ :=
   (∑ i, a i) / Fintype.card ι
 
 /-- DLMF 1.2.18: the geometric mean `G = (a₁ a₂ ⋯ aₙ)^{1/n}`, for positive numbers (DLMF's
 domain); the real power `Real.rpow` is used. -/
-@[dlmf 1.2.E18]
+@[expose,
+  dlmf 1.2.E18]
 def geometricMean (a : ι → ℝ) : ℝ :=
   (∏ i, a i) ^ ((1 : ℝ) / Fintype.card ι)
 
 /-- DLMF 1.2.19: the harmonic mean `H`, defined by `1/H = (1/n)(1/a₁ + ⋯ + 1/aₙ)`, for positive
 numbers (DLMF's domain). -/
-@[dlmf 1.2.E19]
+@[expose,
+  dlmf 1.2.E19]
 def harmonicMean (a : ι → ℝ) : ℝ :=
   ((∑ i, (a i)⁻¹) / Fintype.card ι)⁻¹
 
@@ -67,7 +70,8 @@ def harmonicMean (a : ι → ℝ) : ℝ :=
 `a₁ a₂ ⋯ aₙ = 0` (1.2.22). DLMF leaves `M(0)` undefined; here `M(0)` is the weighted geometric
 mean `∏ a_j^{p_j}`, the limit 1.2.26 (an extension by continuity, not part of DLMF's
 definition). The hypotheses on `p` and `a` are carried by the theorems, not by the definition. -/
-@[dlmf 1.2.E20, dlmf 1.2.E21, dlmf 1.2.E22]
+@[expose,
+  dlmf 1.2.E20, dlmf 1.2.E21, dlmf 1.2.E22]
 def weightedPowerMean (p a : ι → ℝ) (r : ℝ) : ℝ :=
   if r = 0 then ∏ i, a i ^ p i
   else if r < 0 ∧ ∏ i, a i = 0 then 0
@@ -77,7 +81,8 @@ def weightedPowerMean (p a : ι → ℝ) (r : ℝ) : ℝ :=
 
 /-- DLMF 1.2.57: a square matrix indexed by `Fin n` is tridiagonal if `a_{ij} = 0` for
 `|i - j| > 1`. -/
-@[dlmf 1.2.E57]
+@[expose,
+  dlmf 1.2.E57]
 def IsTridiagonal {R : Type*} [Zero R] {n : ℕ} (A : Matrix (Fin n) (Fin n) R) : Prop :=
   ∀ i j : Fin n, 1 < |(i : ℤ) - (j : ℤ)| → A i j = 0
 
@@ -86,20 +91,23 @@ def IsTridiagonal {R : Type*} [Zero R] {n : ℕ} (A : Matrix (Fin n) (Fin n) R) 
 /-- DLMF 1.3.18: the `(2n+1) × (2n+1)` determinant `D_n[a_{j,k}]` of the entries `a_{j,k}`,
 `-n ≤ j, k ≤ n`, of a doubly infinite matrix `a : ℤ → ℤ → R`. The row and column with index
 `i : Fin (2n+1)` carry the DLMF index `i - n`. -/
-@[dlmf 1.3.E18]
+@[expose,
+  dlmf 1.3.E18]
 def truncDet {R : Type*} [CommRing R] (a : ℤ → ℤ → R) (n : ℕ) : R :=
   Matrix.det (Matrix.of fun i j : Fin (2 * n + 1) => a ((i : ℤ) - n) ((j : ℤ) - n))
 
 /-- DLMF §1.3(iii): the infinite determinant `D_∞[a_{j,k}]` converges to `L` if
 `D_n[a_{j,k}] → L` as `n → ∞`. -/
-@[dlmf 1.3.iii]
+@[expose,
+  dlmf 1.3.iii]
 def HasInfiniteDet {R : Type*} [CommRing R] [TopologicalSpace R] (a : ℤ → ℤ → R) (L : R) :
     Prop :=
   Tendsto (truncDet a) atTop (𝓝 L)
 
 /-- DLMF 1.3.19: a doubly infinite matrix is of Hill's type if
 `∑_{j,k=-∞}^{∞} |a_{j,k} - δ_{j,k}|` converges. -/
-@[dlmf 1.3.E19]
+@[expose,
+  dlmf 1.3.E19]
 def IsHillType (a : ℤ → ℤ → ℂ) : Prop :=
   Summable fun jk : ℤ × ℤ => ‖a jk.1 jk.2 - if jk.1 = jk.2 then 1 else 0‖
 

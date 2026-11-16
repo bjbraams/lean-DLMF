@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.Complex.Sqrt
+
 public import DLMF.QHypergeometric.HigherSummations
 
 /-!
@@ -31,9 +33,16 @@ two sides agree by 17.7.16; the points `q^n` accumulate at `w = 0`.
 The `₄φ₃` sum is the case `d = √a` of the `₆φ₅` sum when `√a` avoids the lattice `{q^{-j}}`.
 For `√a = q^{-j}` the `₆φ₅` series has vanishing denominators; there the identity follows by
 continuity in `r = √a`, after clearing the lower parameters by their infinite products.
+
+
+## Upstream results
+
+The proof of `DLMF.QHypergeometric.sqrt_sq_eq` uses `Complex.sq_sqrt` from
+`TauCeti.Analysis.Complex.Sqrt`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set DLMF.QSeries
 open scoped Topology
 namespace DLMF.QHypergeometric
@@ -41,6 +50,7 @@ namespace DLMF.QHypergeometric
 /-- The polynomial `∏_{j<k} (w - q^j)`, equal to `(1/w;q)_k w^k` for `w ≠ 0`. -/
 private def lowerPoly (q w : ℂ) (k : ℕ) : ℂ := ∏ j ∈ range k, (w - q^j)
 
+/-- Evaluation of the lower-parameter polynomial at a power of the base. -/
 private lemma lowerPoly_pow {q : ℂ} (hq0 : q ≠ 0) (n k : ℕ) :
     lowerPoly q (q^n) k = q^(n*k) * qPochhammer (q^(-(n:ℤ))) q k := by
   induction k with
@@ -53,6 +63,7 @@ private lemma lowerPoly_pow {q : ℂ} (hq0 : q ≠ 0) (n k : ℕ) :
     rw [h1, ih, qPochhammer_succ, ← h2, show n*(k+1) = n*k + n by ring, pow_add]
     ring
 
+/-- Evaluation of the lower-parameter polynomial at the reciprocal argument. -/
 private lemma lowerPoly_inv {d q : ℂ} (hd : d ≠ 0) (k : ℕ) :
     lowerPoly q d⁻¹ k = qPochhammer d q k * d⁻¹^k := by
   induction k with
@@ -63,6 +74,7 @@ private lemma lowerPoly_inv {d q : ℂ} (hd : d ≠ 0) (k : ℕ) :
     rw [h1, ih, qPochhammer_succ, pow_succ]
     field_simp
 
+/-- The lower-parameter polynomial satisfies its norm majorant. -/
 private lemma norm_lowerPoly_le {q w : ℂ} {ρ : ℝ} (hw : ‖w‖ ≤ ρ) (k : ℕ) :
     ‖lowerPoly q w k‖ ≤ ∏ j ∈ range k, (ρ + ‖q‖^j) := by
   unfold lowerPoly
@@ -72,6 +84,7 @@ private lemma norm_lowerPoly_le {q w : ℂ} {ρ : ℝ} (hw : ‖w‖ ≤ ρ) (k 
   rw [norm_pow]
   linarith
 
+/-- The majorants for the lower-parameter polynomial are summable. -/
 private lemma summable_lowerPoly_bound {q z : ℂ} {ρ : ℝ} (hq : ‖q‖ < 1) (hρ : 0 < ρ)
     (hz0 : z ≠ 0) (hρz : ρ * ‖z‖ < 1) :
     Summable fun k : ℕ => (∏ j ∈ range k, (ρ + ‖q‖^j)) * ‖z‖^k := by
@@ -95,6 +108,7 @@ private def sixCoeff (a b c q : ℂ) (k : ℕ) : ℂ :=
     qPochhammer (-Complex.sqrt a) q k * qPochhammer (a*q/b) q k * qPochhammer (a*q/c) q k *
     qPochhammer q q k)
 
+/-- Multiplication of the very-well-poised summand clears its denominator factors. -/
 private lemma sixPhiTerm_mul (a b c d e q z : ℂ) (k : ℕ) (hk : qPochhammer e q k ≠ 0) :
     qPhiTerm [a,q*Complex.sqrt a,-q*Complex.sqrt a,b,c,d]
       [Complex.sqrt a,-Complex.sqrt a,a*q/b,a*q/c,e] q z k * qPochhammer e q k =
@@ -114,6 +128,7 @@ private def sixProductCleared (a b c q w : ℂ) : ℂ :=
   qPochhammerListInf [a*q, a*q/(b*c)] q / qPochhammerListInf [a*q/b, a*q/c] q *
     qPochhammerInf (a*q*w/b) q * qPochhammerInf (a*q*w/c) q / qPochhammerInf (a*q/(b*c)*w) q
 
+/-- The cleared series at a power specialization has its asserted value. -/
 private lemma sixSeriesCleared_pow {a b c q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) (n : ℕ)
     (hAn : ∀ k, qPochhammer (a*q^(n+1)) q k ≠ 0) :
     sixSeriesCleared a b c q (q^n) = qPochhammerInf (a*q^(n+1)) q *
@@ -128,6 +143,7 @@ private lemma sixSeriesCleared_pow {a b c q : ℂ} (hq : ‖q‖ < 1) (hq0 : q �
   rw [show a*q^(n+1)/(b*c) = a*q/(b*c)*q^n by ring] at h1 ⊢
   linear_combination (-qPochhammerInf (a*q^(n+1)*q^k) q) * h1
 
+/-- The cleared series at the reciprocal specialization has its asserted value. -/
 private lemma sixSeriesCleared_inv {a b c d q : ℂ} (hq : ‖q‖ < 1) (hd0 : d ≠ 0)
     (hk : ∀ k, qPochhammer (a*q/d) q k ≠ 0) :
     sixSeriesCleared a b c q d⁻¹ = qPochhammerInf (a*q/d) q *
@@ -142,6 +158,7 @@ private lemma sixSeriesCleared_inv {a b c d q : ℂ} (hq : ‖q‖ < 1) (hd0 : d
   rw [show a*q/(b*c*d) = a*q/(b*c)*d⁻¹ by field_simp] at h1 ⊢
   linear_combination (-qPochhammerInf (a*q/d*q^k) q) * h1
 
+/-- The cleared product at a power specialization has its asserted value. -/
 private lemma sixProductCleared_pow {a b c q : ℂ} (hq : ‖q‖ < 1) (n : ℕ)
     (hB : qPochhammerInf (a*q/b*q^n) q ≠ 0) (hC : qPochhammerInf (a*q/c*q^n) q ≠ 0)
     (hBC : qPochhammerInf (a*q/(b*c)*q^n) q ≠ 0) (hBn : qPochhammer (a*q/b) q n ≠ 0)
@@ -160,6 +177,7 @@ private lemma sixProductCleared_pow {a b c q : ℂ} (hq : ‖q‖ < 1) (n : ℕ)
   generalize qPochhammerInf (a*q/(b*c)*q^n) q = PD at hBC ⊢
   field_simp
 
+/-- The cleared product at the reciprocal specialization has its asserted value. -/
 private lemma sixProductCleared_inv {a b c d q : ℂ} (hb : b ≠ 0) (hc : c ≠ 0) (hd0 : d ≠ 0)
     (hD : qPochhammerInf (a*q/d) q ≠ 0) :
     sixProductCleared a b c q d⁻¹ = qPochhammerInf (a*q/d) q *
@@ -356,8 +374,10 @@ theorem eventually_mul_pow_ne_one_nhds {q x₀ : ℂ} (hq : ‖q‖ < 1) (h : �
   rw [← nhdsNE_sup_pure, eventually_sup]
   exact ⟨eventually_mul_pow_ne_one_nhdsNE hq x₀, eventually_pure.mpr h⟩
 
+/-- The square of the principal complex square root is its argument. -/
 private lemma sqrt_sq_eq (x : ℂ) : (Complex.sqrt x)^2 = x := by
-  rw [Complex.sqrt, ← Complex.cpow_nat_mul]; norm_num
+  apply_rules [Complex.sq_sqrt]
+
 
 /-- The very-well-poised `₄φ₃` sum for a square-root parameter `r` off the lattice `{q^{-j}}`. -/
 private lemma four_phi_three_generic {r b c q : ℂ} (hq : ‖q‖<1) (hr0 : r ≠ 0)
@@ -460,6 +480,7 @@ private def fourProdCleared (b c q r : ℂ) : ℂ :=
   qPochhammerListInf [r*Complex.sqrt q,-r*Complex.sqrt q,-r*q,q*r/b,q*r/c,r^2*q/(b*c)] q *
     qPochhammerInf (-r) q / qPochhammerInf (q*r/(b*c)) q
 
+/-- The four-parameter cleared summand equals its finite-product expression. -/
 private lemma fourClearedTerm_eq {b c q r : ℂ} (hq : ‖q‖ < 1) (k : ℕ)
     (h1 : qPochhammer (-r) q k ≠ 0) (h2 : qPochhammer (r^2*q/b) q k ≠ 0)
     (h3 : qPochhammer (r^2*q/c) q k ≠ 0) :
@@ -478,6 +499,7 @@ private lemma fourClearedTerm_eq {b c q r : ℂ} (hq : ‖q‖ < 1) (k : ℕ)
   generalize qPochhammer (r^2*q/c) q k = X3 at h3 ⊢
   field_simp
 
+/-- The cleared four-parameter series is continuous at the specified parameter. -/
 private lemma continuousAt_fourCleared {b c q r₀ : ℂ} (hq : ‖q‖ < 1) (hb : b ≠ 0) (hc : c ≠ 0)
     (hz : ‖q*r₀‖ < ‖b*c‖) :
     ContinuousAt (fun r => ∑' k, fourClearedTerm b c q r k) r₀ := by

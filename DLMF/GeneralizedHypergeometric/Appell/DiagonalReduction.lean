@@ -15,7 +15,7 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
 regrouping by total degree, where the binomial theorem gives `(x+y)^n`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- The combined-index double hypergeometric series has the Gauss sum argument,

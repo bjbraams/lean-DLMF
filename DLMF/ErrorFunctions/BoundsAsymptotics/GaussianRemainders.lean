@@ -28,9 +28,11 @@ Watson's lemma) and the bounds and sign of its remainder (DLMF §7.12(i)).
   `|ph z| ≤ 3π/4 - δ` (DLMF 7.12.1).
 * `erfc_remainder_bound`, `erfc_remainder_sign`: sector-dependent bounds for the remainder and
   its sign for real positive argument (DLMF §7.12(i)).
+* `erfc_remainder_pos`: the strict sign on the positive axis from positivity of the
+  Stieltjes integral, including the zeroth remainder.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -249,6 +251,7 @@ theorem erfc_eq_integral_rotate {θ : ℝ} (hθ : |θ| < π / 4) (z : ℂ) :
     (mem_univ z)
 
 /-- Coefficients of `e^{-t²/4} = ∑ aₙ tⁿ`. -/
+@[expose]
 noncomputable def gaussQuarterCoeff (n : ℕ) : ℂ :=
   if Even n then (-1 / 4 : ℂ) ^ (n / 2) / ((n / 2).factorial : ℂ) else 0
 
@@ -399,6 +402,7 @@ theorem erfc_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) :
     ring
 
 /-- Unnormalized erfc remainder. -/
+@[expose]
 def erfcAsymptoticRemainder (N : ℕ) (z : ℂ) : ℂ :=
   erfc z-exp (-z^2)/Real.sqrt π*∑ n ∈ Finset.range N, (-1 : ℂ)^n*pochhammer (1/2) n/z^(2*n+1)
 
@@ -809,9 +813,10 @@ theorem erfc_ofReal_eq_laplace {x : ℝ} (hx : 0 < x) :
     show ((Real.exp (-x^2):ℂ)/(π:ℂ)) = ((Real.exp (-x^2)/π:ℝ):ℂ) by push_cast; ring,
     ← ofReal_mul, ofReal_re]
 
-/-- Signed real remainder from DLMF §7.12(i). -/
-theorem erfc_remainder_sign {x : ℝ} (hx : 0 < x) (N : ℕ) :
-    0 ≤ (-1 : ℝ)^N*(erfcAsymptoticRemainder N x).re := by
+/-- The complementary-error remainder has the strict sign of its first omitted term
+on the positive real axis. Andrews–Askey–Roy, Appendix C, pp. 613–614. -/
+theorem erfc_remainder_pos {x : ℝ} (hx : 0 < x) (N : ℕ) :
+    0 < (-1 : ℝ) ^ N * (erfcAsymptoticRemainder N x).re := by
   set r := x^2 with hr
   have hr0 : 0 < r := by positivity
   -- moments
@@ -844,9 +849,19 @@ theorem erfc_remainder_sign {x : ℝ} (hx : 0 < x) (N : ℕ) :
       have : 0 ≤ u^((N:ℝ)-1/2) * Real.exp (-(r*u)) := by positivity
       simp only [hg]
       nlinarith
-  have hgnn : 0 ≤ ∫ u in Ioi (0:ℝ), g u :=
-    setIntegral_nonneg measurableSet_Ioi fun u hu => by
-      have hu : (0:ℝ) < u := hu; positivity
+  have hgnn : 0 < ∫ u in Ioi (0:ℝ), g u := by
+    rw [setIntegral_pos_iff_support_of_nonneg_ae _ hgint]
+    · have hs : Function.support g ∩ Ioi (0 : ℝ) = Ioi 0 := by
+        apply inter_eq_right.mpr
+        intro u hu
+        have hu : (0 : ℝ) < u := hu
+        exact (show 0 < g u by dsimp only [g]; positivity).ne'
+      rw [hs]
+      simp
+    · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun u hu => ?_)
+      have hu : (0 : ℝ) < u := hu
+      dsimp only [g]
+      positivity
   -- the kernel decomposition
   have hdec : (∫ u in Ioi (0:ℝ), Real.exp (-(x^2*u)) * u^(-1/2:ℝ) * (1+u)^(-1:ℝ)) =
       ∑ n ∈ Finset.range N, (-1:ℝ)^n * (Real.Gamma (n+1/2) / x^(2*n+1)) +
@@ -899,8 +914,13 @@ theorem erfc_remainder_sign {x : ℝ} (hx : 0 < x) (N : ℕ) :
     ring
   rw [hR, ← mul_assoc, mul_comm ((-1:ℝ)^N), mul_assoc, ← mul_assoc ((-1:ℝ)^N), ← pow_add,
     ← two_mul, pow_mul, neg_one_sq, one_pow, one_mul]
-  have : 0 ≤ Real.exp (-x^2)/π := by positivity
-  exact mul_nonneg this hgnn
+  have : 0 < Real.exp (-x^2)/π := by positivity
+  exact mul_pos this hgnn
+
+/-- Signed real remainder from DLMF §7.12(i). -/
+theorem erfc_remainder_sign {x : ℝ} (hx : 0 < x) (N : ℕ) :
+    0 ≤ (-1 : ℝ)^N*(erfcAsymptoticRemainder N x).re :=
+  (erfc_remainder_pos hx N).le
 
 end DLMF.Confluent
 end

@@ -45,7 +45,7 @@ relation, extended to `α = -1/2` by continuity in `α`. The multiplicativity `G
   `∑ C_n^{(λ)}(x) zⁿ = (1 - 2xz + z²)^{-λ}` at `x = cos θ`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Nat
@@ -56,6 +56,7 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials
 
 /-- The Gegenbauer generating series `G_λ(wX) G_λ(X/w)`. -/
+@[expose]
 def gegenbauerSeries (lam w : ℂ) : PowerSeries ℂ := binomProductSeries lam lam w
 
 open PowerSeries in
@@ -199,6 +200,7 @@ theorem sum_coeff_mul_coeff_gegenbauerSeries (lam μ w : ℂ) (n : ℕ) :
 open PowerSeries in
 /-- The weighted series `∑ (n + 2λ)/(2λ) tₙ Xⁿ = P + X P' / (2λ)`, where `P` is
 `gegenbauerSeries lam w`. -/
+@[expose]
 def weightedGegenbauerSeries (lam w : ℂ) : PowerSeries ℂ :=
   gegenbauerSeries lam w + C (1 / (2 * lam)) * (X * d⁄dX (gegenbauerSeries lam w))
 
@@ -264,6 +266,7 @@ theorem sum_weighted_coeff_gegenbauerSeries {lam : ℂ} (hlam0 : lam ≠ 0) {w :
 /-! ### The explicit sum DLMF 18.5.10 -/
 
 /-- Totalized coefficients of the explicit Gegenbauer sum DLMF 18.5.10. -/
+@[expose]
 def gegenbauerCoeff (lam : ℂ) (n k : ℕ) : ℂ :=
   if 2 * k ≤ n then (-1 : ℂ) ^ k * pochhammer lam (n - k) /
       ((k.factorial : ℂ) * (n - 2 * k).factorial)

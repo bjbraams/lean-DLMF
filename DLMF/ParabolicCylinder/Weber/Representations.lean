@@ -36,7 +36,7 @@ the modulus–phase representations.
 * `pcfWF_phase`, `pcfWG_phase`: the modulus–phase representations DLMF 12.14.37–12.14.38.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -207,12 +207,14 @@ theorem pcfW_connection_neg (a : ℝ) (z : ℂ) :
   rw [this]; simp only [R, mul_comm _ z]
 
 /-- Maclaurin recurrence for the pcfWAlpha coefficients. -/
+@[expose]
 def pcfWAlpha (a : ℂ) : ℕ → ℂ
   | 0 => 1
   | 1 => a
   | n+2 => a*pcfWAlpha a (n+1)-1/2*(n+1)*(2*n+1)*pcfWAlpha a n
 
 /-- Maclaurin recurrence for the pcfWBeta coefficients. -/
+@[expose]
 def pcfWBeta (a : ℂ) : ℕ → ℂ
   | 0 => 1
   | 1 => a
@@ -595,7 +597,8 @@ theorem pcfW_zero_bessel_deriv_2 {x : ℝ} (hx : 0 < x) :
   exact pcfW_zero_bessel_2 ht
 
 /-- The large-real-argument phase `x²/4 - a log x + π/4` plus half the Gamma phase. -/
-@[dlmf 12.14.E19]
+@[expose,
+  dlmf 12.14.E19]
 def pcfWOmega (a x : ℝ) : ℝ :=
   x^2/4-a*Real.log x+π/4+pcfGammaPhase a/2
 
@@ -623,7 +626,8 @@ theorem pcfWDeriv_one_ne (a : ℝ) (z : ℂ) (h1 : pcfWDeriv a z = 0)
   exact zero_ne_one this
 
 /-- Combined exact amplitude s1+i s2, recovered from the two real W solutions. -/
-@[dlmf 12.14.E17, dlmf 12.14.E18]
+@[expose,
+  dlmf 12.14.E17, dlmf 12.14.E18]
 def pcfWS (a x : ℝ) : ℂ :=
   exp (-I*pcfWOmega a x)*(Real.sqrt (x/(2*pcfWK a))*pcfW a x+I*Real.sqrt (pcfWK a*x/2)*pcfW a (-x))
 
@@ -673,7 +677,8 @@ theorem pcfW_amplitude (a : ℝ) {x : ℝ} (hx : 0 < x) :
     rw [this]; push_cast; ring
 
 /-- The rising-factorial coefficient `(1/2+ia)_{2r}` in the large-argument Weber expansion. -/
-@[dlmf 12.14.E22]
+@[expose,
+  dlmf 12.14.E22]
 def pcfWCoeff (a : ℝ) (r : ℕ) : ℂ :=
   pochhammer (1/2+I*a) (2*r)
 
@@ -783,13 +788,15 @@ theorem pcfWS_asymptotic (a : ℝ) (N : ℕ) :
     simp [Real.exp_log hx]
 
 /-- The modulus of the normalized complex pair formed by `W(a,x)` and `W(a,-x)`. -/
-@[dlmf 12.14.E37]
+@[expose,
+  dlmf 12.14.E37]
 def pcfWF (a x : ℝ) : ℝ :=
   ‖1/Real.sqrt (pcfWK a)*(pcfW a) x+I*Real.sqrt (pcfWK a)*(pcfW a) (-x)‖
 
 /-- The principal argument of the normalized complex Weber solution pair used to define its
 real-axis phase. -/
-@[dlmf 12.14.E37]
+@[expose,
+  dlmf 12.14.E37]
 def pcfWTheta (a x : ℝ) : ℝ :=
   arg ((1/Real.sqrt (pcfWK a)*(pcfW a) x+I*Real.sqrt (pcfWK a)*(pcfW a) (-x)))
 
@@ -816,13 +823,15 @@ theorem pcfWF_phase (a x : ℝ) :
   exact h.symm
 
 /-- The modulus of the normalized pair of derivatives of `W(a,x)` and `W(a,-x)`. -/
-@[dlmf 12.14.E38]
+@[expose,
+  dlmf 12.14.E38]
 def pcfWG (a x : ℝ) : ℝ :=
   ‖1/Real.sqrt (pcfWK a)*(deriv (pcfW a)) x+I*Real.sqrt (pcfWK a)*(deriv (pcfW a)) (-x)‖
 
 /-- The principal argument of the negated normalized derivative pair in the Weber modulus-phase
 representation. -/
-@[dlmf 12.14.E38]
+@[expose,
+  dlmf 12.14.E38]
 def pcfWPsi (a x : ℝ) : ℝ :=
   arg (-(1/Real.sqrt (pcfWK a)*(deriv (pcfW a)) x+I*Real.sqrt (pcfWK a)*(deriv (pcfW a)) (-x)))
 

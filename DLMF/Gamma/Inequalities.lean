@@ -43,7 +43,7 @@ The bound 5.6.8 follows from the Laplace form
 ray of integration to `arg s = -arg z` and using `|1 - e^{-s}| ≤ |s|` on the right half-plane.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology

@@ -69,7 +69,7 @@ generating functions are binomial convolutions. For 24.14.8–24.14.10 the gener
 * NIST DLMF §§24.13, 24.14; Agoh and Dilcher (2011), Al-Salam and Carlitz (1959).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Polynomial Finset intervalIntegral MeasureTheory
 open scoped Nat
@@ -395,6 +395,7 @@ section EGF
 variable {A : Type*} [CommRing A] [Algebra ℚ A]
 
 /-- Exponential generating function of `aₙ`: `∑ aₙ tⁿ/n!`. -/
+@[expose]
 def egf (a : ℕ → A) : PowerSeries A := PowerSeries.mk fun n => algebraMap ℚ A (n ! : ℚ)⁻¹ * a n
 
 /-- Coefficients of `egf`. -/

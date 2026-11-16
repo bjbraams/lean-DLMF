@@ -16,7 +16,7 @@ of `I_ν(z)` as `z` tends to infinity with `δ |z| ≤ re z`, for `δ > 0` and `
 The normalization agrees with DLMF 10.40.1.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set Asymptotics
 open scoped Real Topology Nat
 open DLMF.Hypergeometric DLMF.Confluent

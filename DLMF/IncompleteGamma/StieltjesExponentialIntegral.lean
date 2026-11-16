@@ -15,7 +15,7 @@ Olver, *Asymptotics and Special Functions*, Chapter 2, Exercises 3.5–3.6,
 p. 43, synopsis O-2.09. The order may be any complex number of positive real part.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set
 

@@ -37,7 +37,7 @@ MacMahon's generating functions, the recurrence and the asymptotic form of `pp(n
 * NIST DLMF §26.12.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,6 +78,7 @@ private lemma coeff_eq_of_truncMk_eq {N : ℕ} {A B : ℤ[X]} (h : truncMk N A =
   · omega
 
 /-- The Euler operator `θ = X d/dX`. -/
+@[expose]
 def eulerOperator (A : ℤ[X]) : ℤ[X] := X * derivative A
 
 /-- `θ` is a derivation. -/
@@ -186,6 +187,7 @@ private lemma truncMk_prod_box_denominator (N : ℕ) :
     omega
 
 /-- The truncated divisor series `T_m = ∑_{l=1}^{N} X^{ml}`. -/
+@[expose]
 def truncDivisorSeries (N m : ℕ) : ℤ[X] := ∑ l ∈ range N, X ^ (m * (l + 1))
 
 /-- `θ (1 - X^m)^m ≡ -(1 - X^m)^m m² T_m` modulo `X^(N+1)`. -/
@@ -508,6 +510,7 @@ private lemma prod_Icc_Icc_add_sub_one_eq_prod_pow {M : Type*} [CommMonoid M] (N
     omega
 
 /-- The number of plane partitions of `n` in `B(N, N, N)`. -/
+@[expose]
 def boxPlanePartitionCount (N n : ℕ) : ℕ := #{π ∈ planePartitionsIn N N N | π.card = n}
 
 /-- `c_N(n) ≤ pp(n)`. -/

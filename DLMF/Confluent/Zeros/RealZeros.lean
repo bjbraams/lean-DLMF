@@ -41,7 +41,7 @@ DLMF 13.9.5 the hypothesis `a < 0` follows from the others and is omitted. At `a
 no zeros (`kummerM_posZeros_zero`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 
@@ -54,10 +54,12 @@ noncomputable section
 namespace DLMF.Confluent
 
 /-- Positive real zeros of `M(a,b,·)`. -/
+@[expose]
 def kummerMPosZeros (a b : ℝ) : Set ℝ :=
   {x | 0 < x ∧ kummerM a b x = 0}
 
 /-- Positive real zeros of `U(a,b,·)`. -/
+@[expose]
 def kummerUPosZeros (a b : ℝ) : Set ℝ :=
   {x | 0 < x ∧ kummerU a b x = 0}
 
@@ -139,6 +141,7 @@ with the sign pattern between them and the eventual growth. -/
 /-- Sign-pattern data for counting positive zeros: `f` has exactly `m` positive zeros
 `y 1 < ⋯ < y m`, at which `(-1)^j f'` is positive, with `(-1)^j f > 0` between consecutive zeros,
 `(-1)^m f > 0` beyond the last one, and eventually `(-1)^m f ≥ 1`. -/
+@[expose]
 def HasSignedZeroPattern (f f' : ℝ → ℝ) (m : ℕ) : Prop :=
   ∃ y : ℕ → ℝ, y 0 = 0 ∧ (∀ j < m, y j < y (j + 1)) ∧
     (∀ j, 1 ≤ j → j ≤ m → f (y j) = 0 ∧ 0 < (-1) ^ j * f' (y j)) ∧
@@ -566,6 +569,7 @@ theorem KummerZeros.step_same {f g g' : ℝ → ℝ} {a b : ℝ} {k : ℕ} (hab 
       nlinarith
 
 /-- `x ↦ M(a,b,x)` on the real line, as a real function. -/
+@[expose]
 noncomputable def KummerZeros.realM (a b : ℝ) : ℝ → ℝ := fun x => (kummerM a b x).re
 
 /-- Positive `b` is not a nonpositive integer. -/

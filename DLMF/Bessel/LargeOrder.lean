@@ -27,13 +27,15 @@ convergence (Tannery's theorem).
 * `tendsto_Gamma_mul_besselJ_sqrt_mul` (Beals–Wong (9.1.16)):
   `Γ(ν+1) J_ν(√ν x) / (√ν x/2)^ν → e^{-x²/4}`, and the companion
   `tendsto_Gamma_mul_besselI_sqrt_mul` for `I_ν` with limit `e^{x²/4}`.
+* `norm_Gamma_mul_regularized0F1_sub_one_le`: uniform control of the normalized kernel
+  after removing its constant term.
 * `norm_besselJ_le`: `|J_ν(z)| ≤ |(z/2)^ν| e^{|z|²/4} / Γ(ν+1)` for real `ν ≥ 0`.
 * `Gamma_add_one_eq_stirling`: Stirling's formula with Binet's remainder.
 * `besselJ_isEquivalent_large_order` (DLMF 10.19.1): `J_ν(z) ∼ (ez/(2ν))^ν / √(2πν)` for fixed
   `z ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Asymptotics
 open scoped Real Nat Topology
@@ -45,6 +47,7 @@ namespace DLMF.Bessel
 section LargeOrder
 
 /-- The ratio `Γ(ν+1)/Γ(ν+1+n) = 1/(ν+1)_n`. -/
+@[expose]
 def gammaShiftRatio (ν : ℝ) (n : ℕ) : ℝ := Real.Gamma (ν + 1) / Real.Gamma (ν + 1 + n)
 
 /-- Identity under the stated parameter and domain assumptions: `gammaShiftRatio ν 0 = 1`. -/
@@ -264,6 +267,32 @@ theorem norm_Gamma_mul_regularized0F1_le {ν : ℝ} (hν : 0 ≤ ν) (v : ℂ) :
   refine (tsum_of_norm_bounded (Real.summable_pow_div_factorial ‖v‖).hasSum hb).trans ?_
   rw [Real.exp_eq_exp_ℝ, (NormedSpace.expSeries_div_hasSum_exp ‖v‖).tsum_eq]
 
+/-- The normalized `₀F₁` differs from its constant term by at most `exp ‖v‖ - 1`,
+uniformly over nonnegative real orders. -/
+theorem norm_Gamma_mul_regularized0F1_sub_one_le {ν : ℝ} (hν : 0 ≤ ν) (v : ℂ) :
+    ‖Gamma ((ν : ℂ) + 1) * regularizedHGFun (∅ : Multiset ℂ) {(ν : ℂ) + 1} v - 1‖ ≤
+      Real.exp ‖v‖ - 1 := by
+  have hb (n : ℕ) : ‖(gammaShiftRatio ν n : ℂ) * (v ^ n / n !)‖ ≤ ‖v‖ ^ n / n ! := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (gammaShiftRatio_nonneg (by linarith) n), norm_div, norm_pow,
+      Complex.norm_natCast]
+    exact mul_le_of_le_one_left (by positivity) (gammaShiftRatio_le_one hν n)
+  have hs : Summable (fun n : ℕ => (gammaShiftRatio ν n : ℂ) * (v ^ n / n !)) :=
+    (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hb
+      (Real.summable_pow_div_factorial ‖v‖)).of_norm
+  have he : HasSum (fun n : ℕ => ‖v‖ ^ (n + 1) / (n + 1) !)
+      (Real.exp ‖v‖ - 1) := by
+    have he0 := NormedSpace.expSeries_div_hasSum_exp ‖v‖
+    rw [← Real.exp_eq_exp_ℝ] at he0
+    simpa only [Finset.sum_range_one, pow_zero, Nat.factorial_zero, Nat.cast_one,
+      div_one] using (hasSum_nat_add_iff' 1).mpr he0
+  rw [Gamma_mul_regularized0F1_eq_tsum (by linarith)]
+  have hz := hs.sum_add_tsum_nat_add 1
+  simp only [Finset.sum_range_one, gammaShiftRatio_zero ν (by linarith), ofReal_one,
+    pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_mul] at hz
+  rw [← hz, add_sub_cancel_left]
+  exact tsum_of_norm_bounded he (fun n => hb (n + 1))
+
 /-- An elementary bound from the series: `|J_ν(z)| ≤ |(z/2)^ν| e^{|z|²/4} / Γ(ν+1)` for real
 `ν ≥ 0`. -/
 theorem norm_besselJ_le {ν : ℝ} (hν : 0 ≤ ν) (z : ℂ) :
@@ -304,10 +333,12 @@ theorem mul_ofReal_cpow {w : ℂ} (hw : w ≠ 0) {a : ℝ} (ha : 0 < a) (s : ℂ
   ring_nf
 
 /-- The comparison function `(ez/(2ν))^ν / √(2πν)` of DLMF 10.19.1. -/
+@[expose]
 def besselLargeOrderMain (z : ℂ) (ν : ℝ) : ℂ :=
   ((Real.exp 1 : ℂ) * z / (2 * ν)) ^ (ν : ℂ) / (Real.sqrt (2 * π * ν) : ℂ)
 
 /-- The correction factor `e^{-β(ν)} Γ(ν+1) ₀F̃₁(;ν+1;-z²/4)` in DLMF 10.19.1. -/
+@[expose]
 def besselLargeOrderCorr (z : ℂ) (ν : ℝ) : ℂ :=
   cexp (-(DLMF.Gamma.binetIntegral ν : ℂ)) * (Complex.Gamma ((ν : ℂ) + 1) *
     regularizedHGFun (∅ : Multiset ℂ) {(ν : ℂ) + 1} (-(z ^ 2 / 4)))

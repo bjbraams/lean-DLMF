@@ -20,7 +20,7 @@ the right half-plane. Its finite truncations have exponentially small tails on
 proper closed right subsectors. Every power is principal, continued from positive `z`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset
 open scoped Real Topology Asymptotics

@@ -43,28 +43,32 @@ Laplace integrals assert convergence of both oscillatory tails, not absolute Boc
 integrability where that would be false.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset MeasureTheory
 open scoped Topology Real
 noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- Topological separation of the upper-parameter poles from the nonnegative integers. -/
+@[expose]
 def GenBarnesSeparates (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
   Complex.SeparatesPoleSets L {s | ∃ x ∈ a, ∃ n : ℕ, s = -x - n}
     {s | ∃ n : ℕ, s = n}
 
 /-- An upward Barnes contour with finite indentations and two vertical tails. -/
+@[expose]
 def GenVerticalBarnesContour (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
   (∀ T : ℝ, 0 < T → AbsolutelyContinuousOnInterval L (-T) T) ∧
   GenBarnesSeparates a L ∧ Complex.HasVerticalTails L
 
 /-- A negatively oriented right-infinite Barnes loop, with horizontal tails. -/
+@[expose]
 def GenRightBarnesContour (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
   (∀ T : ℝ, 0 < T → AbsolutelyContinuousOnInterval L (-T) T) ∧
   GenBarnesSeparates a L ∧ Complex.HasHorizontalRightTails L
 
 /-- Approach to zero on a closed sector of the logarithmic cover. -/
+@[expose]
 def genZeroLogSector (θ : ℝ) : Filter ℂ :=
   comap Complex.re atBot ⊓ 𝓟 {w : ℂ | |w.im| ≤ θ}
 

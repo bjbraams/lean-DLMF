@@ -55,7 +55,7 @@ recurrence, binomial identities and the identity principle, and exclude the Gamm
 poles, where totalized Gamma values would make the right side zero.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial Filter
 open scoped Real Topology ENNReal
@@ -561,8 +561,8 @@ theorem cpow_neg_mul_besselI_shift (ν : ℂ) (k : ℕ) {z : ℂ} (hz : z ≠ 0)
     show -ν + (ν + k) = (k : ℂ) by ring, cpow_natCast]
 
 /-- Finite Kummer–Bessel expansion away from the Gamma-prefactor poles.
-The former statement included `ν = 0, n = 0`, where totalized `Gamma 0`
-made the right-hand side zero. -/
+At `ν = 0, n = 0`, the totalized value `Gamma 0 = 0` would make the
+right-hand side zero, so the nonpole hypothesis on `ν` is essential. -/
 @[dlmf 13.6.E11_1]
 theorem kummerM_besselI_sum (ν : ℂ) (n : ℕ) (z : ℂ)
     (hν : ∀ k : ℕ, 2 * ν + 1 + n ≠ -k)

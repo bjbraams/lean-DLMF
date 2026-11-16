@@ -58,7 +58,7 @@ where the fraction is a positive S-fraction with linearly growing elements
 The Whittaker fractions are stated with nonzero denominators because Lean's `x / 0 = 0`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology Nat
@@ -69,6 +69,7 @@ noncomputable section
 namespace DLMF.Confluent
 
 /-- Coefficients `u_n` in DLMF 13.5.2. Stream index `k` is DLMF's `n = k+1`. -/
+@[expose]
 def kummerMContFractCoeff (a b : ℂ) (k : ℕ) : ℂ :=
   if (k + 1) % 2 = 1 then
     let m : ℂ := (k / 2 : ℕ)
@@ -79,12 +80,14 @@ def kummerMContFractCoeff (a b : ℂ) (k : ℕ) : ℂ :=
 
 /-- The continued fraction `1 + a₀z/(1 + a₁z/(1 + ⋯))` with the Kummer coefficients
 `kummerMContFractCoeff a b k` (DLMF 13.5.1). -/
-@[dlmf 13.5.E2]
+@[expose,
+  dlmf 13.5.E2]
 def kummerMContinuedFraction (a b z : ℂ) : GenContFract ℂ where
   h := 1
   s := Stream'.Seq.ofStream fun k => ⟨kummerMContFractCoeff a b k * z, 1⟩
 
 /-- Coefficients `v_n` in DLMF 13.5.4. -/
+@[expose]
 def kummerUContFractCoeff (a b : ℂ) (k : ℕ) : ℂ :=
   if (k + 1) % 2 = 1 then
     let m : ℂ := (k / 2 : ℕ)
@@ -95,7 +98,8 @@ def kummerUContFractCoeff (a b : ℂ) (k : ℕ) : ℂ :=
 
 /-- The continued fraction `1 + u₀/z/(1 + u₁/z/(1 + ⋯))` with the Tricomi coefficients
 `kummerUContFractCoeff a b k` (DLMF 13.5.2). -/
-@[dlmf 13.5.E4]
+@[expose,
+  dlmf 13.5.E4]
 def kummerUContinuedFraction (a b z : ℂ) : GenContFract ℂ where
   h := 1
   s := Stream'.Seq.ofStream fun k => ⟨kummerUContFractCoeff a b k / z, 1⟩
@@ -313,6 +317,7 @@ theorem KummerContinuedFraction.eventually_of_even_odd {P : ℕ → Prop}
   · exact h2 m (by omega)
 
 /-- The backward solution `F_{2m} = M(a+m, b+2m)`, `F_{2m+1} = M(a+m+1, b+2m+1)`. -/
+@[expose]
 def KummerContinuedFraction.backwardM (a b z : ℂ) (j : ℕ) : ℂ :=
     kummerM (a + ((j + 1) / 2 : ℕ)) (b + j) z
 
@@ -584,6 +589,7 @@ theorem KummerContinuedFraction.U_real_pos {c d x : ℝ} (hc : 0 < c) (hx : 0 < 
 
 /-- The backward solution of the recurrence behind DLMF 13.5.3:
 `w_{2n} = z^n U(a+n, b-1, z)` and `w_{2n+1} = z^{n+1} U(a+n+1, b, z)`. -/
+@[expose]
 def KummerContinuedFraction.backwardU (a b z : ℂ) (k : ℕ) : ℂ :=
   if k % 2 = 0 then z ^ (k / 2) * kummerU (a + ((k / 2 : ℕ) : ℂ)) (b - 1) z
   else z ^ ((k + 1) / 2) * kummerU (a + (((k + 1) / 2 : ℕ) : ℂ)) b z
@@ -895,6 +901,7 @@ theorem kummerU_continued_fraction_tendsto_real {a b x : ℝ} (hx : 0 < x)
   linear_combination hUab
 
 /-- Coefficients `u_n` in DLMF 13.17.2. -/
+@[expose]
 def whittakerMContFractCoeff (κ μ : ℂ) (k : ℕ) : ℂ :=
   if (k + 1) % 2 = 1 then
     let m : ℂ := (k / 2 : ℕ)
@@ -905,12 +912,14 @@ def whittakerMContFractCoeff (κ μ : ℂ) (k : ℕ) : ℂ :=
 
 /-- The continued fraction with the Whittaker `M` coefficients `whittakerMContFractCoeff κ μ k`
 (DLMF 13.17.1). -/
-@[dlmf 13.17.E2]
+@[expose,
+  dlmf 13.17.E2]
 def whittakerMContinuedFraction (κ μ z : ℂ) : GenContFract ℂ where
   h := 1
   s := Stream'.Seq.ofStream fun k => ⟨whittakerMContFractCoeff κ μ k * z, 1⟩
 
 /-- Coefficients `v_n` in DLMF 13.17.4. -/
+@[expose]
 def whittakerWContFractCoeff (κ μ : ℂ) (k : ℕ) : ℂ :=
   if (k + 1) % 2 = 1 then
     let m : ℂ := (k / 2 : ℕ)
@@ -921,7 +930,8 @@ def whittakerWContFractCoeff (κ μ : ℂ) (k : ℕ) : ℂ :=
 
 /-- The continued fraction with the Whittaker `W` coefficients `whittakerWContFractCoeff κ μ k`
 (DLMF 13.17.3). -/
-@[dlmf 13.17.E4]
+@[expose,
+  dlmf 13.17.E4]
 def whittakerWContinuedFraction (κ μ z : ℂ) : GenContFract ℂ where
   h := 1
   s := Stream'.Seq.ofStream fun k => ⟨whittakerWContFractCoeff κ μ k / z, 1⟩

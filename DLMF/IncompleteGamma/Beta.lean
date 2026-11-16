@@ -47,7 +47,7 @@ values and `regularizedIncompleteBeta` preserves the removable specialization `a
 already in Mathlib are referenced, not reproved.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -286,12 +286,14 @@ theorem regularizedIncompleteBeta_mellinBarnes {a b x c : ℝ} (ha : 0 < a) (hb 
   exact hval
 
 /-- The complementary argument x prime. -/
-@[dlmf 8.17.E11]
+@[expose,
+  dlmf 8.17.E11]
 def incBetaComplement (x : ℂ) : ℂ :=
   1-x
 
 /-- The parameter c of the contiguous recurrences. -/
-@[dlmf 8.17.E11]
+@[expose,
+  dlmf 8.17.E11]
 def incBetaContiguousParameter (a b : ℂ) : ℂ :=
   a+b-1
 
@@ -728,12 +730,14 @@ theorem regularizedIncompleteBeta_contiguous_limit_17 {a b : ℝ} (ha : 0 < a) (
   exact hε.2.2
 
 /-- The Gauss continued-fraction numerators d_k. -/
-@[dlmf 8.17.E23]
+@[expose,
+  dlmf 8.17.E23]
 def incBetaFractionD (a b x : ℝ) (k : ℕ) : ℂ :=
   if Even k then let m : ℂ := (k/2 : ℕ); m*(b-m)*x/((a+2*m-1)*(a+2*m)) else
       let m : ℂ := ((k-1)/2 : ℕ); -(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1))
 
 /-- The N-level scaled continued fraction; N=1 is the initial prefactor. -/
+@[expose]
 def incBetaFractionConvergent (a b x : ℝ) (N : ℕ) : ℂ :=
   (x : ℂ)^(a : ℂ)*(1-x : ℂ)^(b : ℂ)/(a*betaIntegral a b)*continuedFractionTail
       (fun k => if k=0 then 1 else incBetaFractionD a b x k) (fun _ => 1) 0 N

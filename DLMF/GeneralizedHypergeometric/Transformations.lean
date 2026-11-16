@@ -49,27 +49,31 @@ and an analytic statement under absolute convergence of the expanded double seri
 not print a sharper convergence region. All terminating auxiliary functions are finite sums.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset
 open scoped Topology Real Nat
 noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- Simultaneous principal domain for the quadratic variable transformation. -/
+@[expose]
 def genQuadraticDomain : Set ℂ := connectedComponentIn
   {z : ℂ | z ∈ cutPlane ∧ 1 - z ∈ Complex.slitPlane ∧ -4 * z / (1 - z) ^ 2 ∈ cutPlane} 0
 
 /-- Simultaneous principal domain for the cubic variable transformation. -/
+@[expose]
 def genCubicDomain : Set ℂ := connectedComponentIn
   {z : ℂ | z / 4 ∈ cutPlane ∧ 1 - z ∈ Complex.slitPlane ∧
     -27 * z / (4 * (1 - z) ^ 3) ∈ cutPlane} 0
 
 /-- Fields–Wimp prefactor with the power of z removed. -/
+@[expose]
 def genFieldsWimpCoeff (a b : Multiset ℂ) (α β γ : ℂ) (k : ℕ) : ℂ :=
   pochhammerProduct a k * pochhammer α k * pochhammer β k * (-1 : ℂ) ^ k /
     (pochhammerProduct b k * pochhammer (γ + k) k * k.factorial)
 
 /-- The kth Fields–Wimp summand, including its terminating auxiliary polynomial. -/
+@[expose]
 def genFieldsWimpTerm (a b c d : Multiset ℂ) (α β γ z ζ : ℂ) (k : ℕ) : ℂ :=
   genFieldsWimpCoeff a b α β γ k * z ^ k *
     generalizedHypergeometric ((α + k) ::ₘ (β + k) ::ₘ shiftParameters a k)
@@ -77,6 +81,7 @@ def genFieldsWimpTerm (a b c d : Multiset ℂ) (α β γ z ζ : ℂ) (k : ℕ) :
     generalizedHypergeometricTruncated k ((-k : ℂ) ::ₘ (γ + k) ::ₘ c) (α ::ₘ β ::ₘ d) ζ
 
 /-- The expanded two-index Fields–Wimp term used for its convergence condition. -/
+@[expose]
 def genFieldsWimpDoubleTerm (a b c d : Multiset ℂ) (α β γ z ζ : ℂ) (kn : ℕ × ℕ) : ℂ :=
   genFieldsWimpCoeff a b α β γ kn.1 * z ^ kn.1 *
     generalizedHypergeometricCoeff ((α + kn.1) ::ₘ (β + kn.1) ::ₘ shiftParameters a kn.1)
@@ -110,6 +115,7 @@ private lemma pochhammer_ne_zero_of_add_succ {g : ℂ} (hg : ∀ i : ℕ, g + (i
   refine pochhammer_ne_zero_of_not_neg_nat (fun k hk => hg (r + k) ?_) n
   push_cast; linear_combination hk
 
+/-- The inner finite sum in the Fields–Wimp transformation vanishes. -/
 private lemma fieldsWimp_inner_sum_eq_zero {g : ℂ} (hg : ∀ i : ℕ, g + (i + 1) ≠ 0) (M : ℕ) :
     ∑ m ∈ range (M + 2), (-1 : ℂ) ^ m * ((M + 1).choose m : ℂ) /
       (pochhammer (g + m) m * pochhammer (g + 2 * m + 1) (M + 1 - m)) = 0 := by

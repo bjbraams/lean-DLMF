@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
+
 public import DLMF.Gamma.VerticalBounds
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 public import DLMFMathlib.Analysis.Complex.BarnesResidue
@@ -16,17 +18,25 @@ On a bounded strip, away from the nonpositive integers, Gamma is bounded by a po
 in the imaginary part times `exp (-π |Im z| / 2)`. On a strip in the right half-plane the
 separation condition is unnecessary. The proof uses the Gamma product and recurrence,
 so no asymptotic Stirling formula is needed. These bounds support DLMF §2.5 contour shifts.
+
+
+## Upstream results
+
+The proof of `DLMF.Gamma.verticalIntegrable_Gamma_of_ne_neg_nat` uses
+`Complex.verticalIntegrable_Gamma` from `TauCeti.Analysis.SpecialFunctions.Gamma.Vertical`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology
 
 namespace DLMF.Gamma
 
-/-- Gamma has uniform exponential decay on each closed vertical strip in the right half-plane. -/
-theorem exists_norm_Gamma_le_positive_strip {u v : ℝ} (hu : 0 < u) (_huv : u ≤ v) :
+/-- Gamma has uniform exponential decay on each closed vertical strip in the right half-plane.
+No separate assumptions `u ≤ v` are required. -/
+theorem exists_norm_Gamma_le_positive_strip' {u v : ℝ} (hu : 0 < u)  :
     ∃ C > 0, ∃ K : ℕ, ∀ x ∈ Icc u v, ∀ y : ℝ,
       ‖Complex.Gamma (x + I * y)‖ ≤
         C * (1 + |y|) ^ K * Real.exp (-(π * |y|) / 2) := by
@@ -66,6 +76,14 @@ theorem exists_norm_Gamma_le_positive_strip {u v : ℝ} (hu : 0 < u) (_huv : u �
     _ ≤ A / Real.Gamma V * (C * (1 + |y|) ^ K * Real.exp (-(π * |y|) / 2)) :=
       mul_le_mul_of_nonneg_left (hb y) (by positivity)
     _ = _ := by ring
+
+set_option linter.unusedVariables false in
+/-- Gamma has uniform exponential decay on each closed vertical strip in the right half-plane. -/
+theorem exists_norm_Gamma_le_positive_strip {u v : ℝ} (hu : 0 < u) (_huv : u ≤ v) :
+    ∃ C > 0, ∃ K : ℕ, ∀ x ∈ Icc u v, ∀ y : ℝ,
+      ‖Complex.Gamma (x + I * y)‖ ≤
+        C * (1 + |y|) ^ K * Real.exp (-(π * |y|) / 2) := by
+  exact exists_norm_Gamma_le_positive_strip' (u := u) (v := v) (hu := hu)
 
 /-- Uniform Gamma decay on a bounded strip whose points stay a fixed distance from every pole. -/
 theorem exists_norm_Gamma_le_strip_of_separated {u v η : ℝ} (huv : u ≤ v) (hη : 0 < η) :
@@ -169,13 +187,14 @@ theorem integrable_Gamma_vertical_mul_exp {x θ : ℝ} (hx : ∀ n : ℕ, x ≠ 
 /-- Gamma is vertically integrable on every line that does not contain one of its poles. -/
 theorem verticalIntegrable_Gamma_of_ne_neg_nat {x : ℝ} (hx : ∀ n : ℕ, x ≠ -n) :
     VerticalIntegrable Complex.Gamma x := by
-  simpa only [VerticalIntegrable, zero_mul, Real.exp_zero, ofReal_one, mul_one] using
-    integrable_Gamma_vertical_mul_exp (θ := 0) hx (by positivity)
+  apply_rules [Complex.verticalIntegrable_Gamma]
 
-/-- Multiplication by a function uniformly bounded at large height preserves uniform
-vertical decay of `Γ(1-z)` on a bounded strip. -/
-theorem tendsto_iSup_norm_Gamma_one_sub_mul {F : ℂ → ℂ} {a b B Y : ℝ}
-    (hab : a ≤ b) (hB : 0 ≤ B)
+
+/-- Multiplication by a function uniformly bounded at large height preserves uniform vertical
+decay of `Γ(1-z)` on a bounded strip.
+No separate assumptions `0 ≤ B` are required. -/
+theorem tendsto_iSup_norm_Gamma_one_sub_mul' {F : ℂ → ℂ} {a b B Y : ℝ}
+    (hab : a ≤ b)
     (hb : ∀ z : ℂ, z.re ∈ Icc a b → Y ≤ |z.im| → ‖F z‖ ≤ B) :
     Tendsto (fun y : ℝ => ⨆ σ : Icc a b,
       ‖Complex.Gamma (1 - (σ + y * I)) * F (σ + y * I)‖) (cocompact ℝ) (𝓝 0) := by
@@ -226,6 +245,17 @@ theorem tendsto_iSup_norm_Gamma_one_sub_mul {F : ℂ → ℂ} {a b B Y : ℝ}
           apply mul_le_mul (by simpa only [abs_neg] using hG) hF
             (norm_nonneg _) (by positivity)
       _ = _ := by ring
+
+set_option linter.unusedVariables false in
+/-- Multiplication by a function uniformly bounded at large height preserves uniform
+vertical decay of `Γ(1-z)` on a bounded strip. -/
+theorem tendsto_iSup_norm_Gamma_one_sub_mul {F : ℂ → ℂ} {a b B Y : ℝ}
+    (hab : a ≤ b) (hB : 0 ≤ B)
+    (hb : ∀ z : ℂ, z.re ∈ Icc a b → Y ≤ |z.im| → ‖F z‖ ≤ B) :
+    Tendsto (fun y : ℝ => ⨆ σ : Icc a b,
+      ‖Complex.Gamma (1 - (σ + y * I)) * F (σ + y * I)‖) (cocompact ℝ) (𝓝 0) := by
+  exact tendsto_iSup_norm_Gamma_one_sub_mul' (F := F) (a := a) (b := b) (B := B) (Y := Y) (hab :=
+    hab) (hb := hb)
 
 /-- A continuous factor bounded at large height preserves vertical integrability of
 `Γ(1-z)` on every line avoiding the positive integers. -/

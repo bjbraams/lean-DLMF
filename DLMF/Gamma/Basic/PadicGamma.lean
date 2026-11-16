@@ -17,7 +17,7 @@ by `p`, and multiply by `(-1)^n`. The extension to `ℤ_[p]` uses the canonical
 residue approximations. Convergence and interpolation are in `DLMF.Gamma.PadicGamma`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 
@@ -25,6 +25,7 @@ namespace DLMF.Gamma
 
 /-- Integer values of Morita's gamma function. Andrews–Askey–Roy, *Special Functions*,
 §1.12, pp. 45–46 (synopsis AAR-1.11–1.12). The value at zero is one. -/
+@[expose]
 def padicGammaInteger (p n : ℕ) : ℤ :=
   (-1) ^ n * ∏ j ∈ Ico 1 n, if p ∣ j then 1 else (j : ℤ)
 
@@ -36,6 +37,7 @@ theorem padicGammaInteger_def (p n : ℕ) :
 /-- Morita's gamma function on p-adic integers, with the integer-product normalization.
 Andrews–Askey–Roy, *Special Functions*, §1.12, pp. 45–46
 (synopsis AAR-1.11–1.12). `PadicInt.appr` gives representatives in `[0,p^n)`. -/
+@[expose]
 noncomputable def padicGamma (p : ℕ) [Fact p.Prime] (x : ℤ_[p]) : ℤ_[p] :=
   limUnder atTop fun n : ℕ => (padicGammaInteger p (x.appr n) : ℤ_[p])
 

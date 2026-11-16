@@ -29,12 +29,13 @@ convergence region in place of a continued value.
   upper parameters.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set
 open scoped Real Topology
 namespace DLMF.Hypergeometric
 
 /-- The full two-term F4 connection expression, meaningful before its combined parameter limit. -/
+@[expose]
 def appF4InfinityExpression (a b c c' : ℂ) (p : ℂ × ℂ) : ℂ :=
   Gamma c'*Gamma (b-a)/(Gamma (c'-a)*Gamma b)*(-p.2)^(-a)*
     appellF4 a (a-c'+1) c (a-b+1) (p.1/p.2) (1/p.2)+
@@ -42,10 +43,12 @@ def appF4InfinityExpression (a b c c' : ℂ) (p : ℂ × ℂ) : ℂ :=
     appellF4 b (b-c'+1) c (b-a+1) (p.1/p.2) (1/p.2)
 
 /-- The connection branch at every upper parameter, including coalescing integer exponents. -/
+@[expose]
 def appF4InfinityBranch (a b c c' : ℂ) (p : ℂ × ℂ) : ℂ :=
   limUnder (𝓝[≠] a) (fun a' => appF4InfinityExpression a' b c c' p)
 
 /-- The two large-variable series converge on this branch domain. -/
+@[expose]
 def appellInfinityDomain : Set (ℂ × ℂ) :=
   {p | (p.1/p.2,1/p.2)∈appellF4Domain ∧ -p.2∈slitPlane}
 

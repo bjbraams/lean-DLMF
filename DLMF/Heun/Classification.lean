@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic
+public import DLMF.Heun.Basic.Definitions
 public import DLMFMathlib.Analysis.ODE.FuchsianClassification
 
 /-!
@@ -18,7 +18,7 @@ Chapter 4, §4.4, pp. 56–58. Actual analytic functions off the marked points a
 specified, so arbitrary totalizations do not invalidate the coefficient identities.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology

@@ -40,7 +40,7 @@ elements of `ℤ[X]`.
 * NIST DLMF §26.15.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,6 +91,7 @@ theorem inversionNumber_eq_sum_permMatrix {n : ℕ} (σ : Perm (Fin n)) :
   simp only [Fin.val_fin_lt]
 
 /-- The diagonal board `{(1,1), …, (n,n)}`. -/
+@[expose]
 def diagonalBoard (n : ℕ) : Finset (Fin n × Fin n) := univ.image fun i => (i, i)
 
 /-- §26.15: the derangements are the permutations avoiding the diagonal board,
@@ -433,6 +434,7 @@ theorem hitNumber_zero_eq {n : ℕ} (B : Finset (Fin n × Fin n)) :
   push_cast; ring
 
 /-- The ménage board `{(j, j), (j, j+1) | 1 ≤ j < n} ∪ {(n, n), (n, 1)}` (indices mod `n`). -/
+@[expose]
 def menageBoard (n : ℕ) [NeZero n] : Finset (Fin n × Fin n) :=
   univ.image (fun i => (i, i)) ∪ univ.image (fun i => (i, i + 1))
 

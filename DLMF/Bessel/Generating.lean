@@ -19,7 +19,7 @@ negative integer orders.
 * `hasSum_besselJ_generating_function`: the generating series has its classical sum.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Bessel
 

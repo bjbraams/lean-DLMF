@@ -40,7 +40,7 @@ the remainder is `O(q⁷)`.
   remainder `O(q⁷)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real
@@ -48,6 +48,7 @@ open scoped Topology Real
 namespace DLMF.Mathieu
 
 /-- The DLMF 28.6.14 polynomial `m² + q²/(2(m²-1)) + ⋯`, with `m`, `q` complex. -/
+@[expose]
 def genericEigenvaluePoly (m q : ℂ) : ℂ :=
   m ^ 2 + q ^ 2 / (2 * (m ^ 2 - 1)) +
     (5 * m ^ 2 + 7) * q ^ 4 / (32 * (m ^ 2 - 1) ^ 3 * (m ^ 2 - 4)) +
@@ -55,41 +56,49 @@ def genericEigenvaluePoly (m q : ℂ) : ℂ :=
       (64 * (m ^ 2 - 1) ^ 5 * (m ^ 2 - 4) * (m ^ 2 - 9))
 
 /-- The component `j = -3` of `genericEigenTrialVector` (a polynomial in `q`). -/
+@[expose]
 def genericEigenTrialNegThree (m q : ℂ) : ℂ :=
   (1/(384*(m - 3)*(m - 2)*(m - 1))) * q ^ 3
 
 /-- The component `j = -2` of `genericEigenTrialVector` (a polynomial in `q`). -/
+@[expose]
 def genericEigenTrialNegTwo (m q : ℂ) : ℂ :=
   (1/(32*(m - 2)*(m - 1))) * q ^ 2 + ((m^2 - 5*m + 10)/(768*(m - 3)*(m - 2)*(m - 1)^3*(m + 1))) *
     q ^ 4
 
 /-- The component `j = -1` of `genericEigenTrialVector` (a polynomial in `q`). -/
+@[expose]
 def genericEigenTrialNegOne (m q : ℂ) : ℂ :=
   (1/(4*(m - 1))) * q ^ 1 + ((m^2 - 4*m + 7)/(128*(m - 2)*(m - 1)^3*(m + 1))) * q ^ 3 + ((m^6 -
     5*m^5 + 8*m^4 - 8*m^3 + 47*m^2 + 13*m + 232)/(3072*(m - 3)*(m - 2)*(m - 1)^5*(m + 1)^3*(m +
     2))) * q ^ 5
 
 /-- The component `j = 0` of `genericEigenTrialVector` (a polynomial in `q`). -/
+@[expose]
 def genericEigenTrialZero (_m _q : ℂ) : ℂ :=
   (1)
 
 /-- The component `j = 1` of `genericEigenTrialVector` (a polynomial in `q`). -/
+@[expose]
 def genericEigenTrialOne (m q : ℂ) : ℂ :=
   (-1/(4*(m + 1))) * q ^ 1 + (-(m^2 + 4*m + 7)/(128*(m - 1)*(m + 1)^3*(m + 2))) * q ^ 3 + (-(m^6 +
     5*m^5 + 8*m^4 + 8*m^3 + 47*m^2 - 13*m + 232)/(3072*(m - 2)*(m - 1)^3*(m + 1)^5*(m + 2)*(m +
     3))) * q ^ 5
 
 /-- The component `j = 2` of `genericEigenTrialVector` (a polynomial in `q`). -/
+@[expose]
 def genericEigenTrialTwo (m q : ℂ) : ℂ :=
   (1/(32*(m + 1)*(m + 2))) * q ^ 2 + ((m^2 + 5*m + 10)/(768*(m - 1)*(m + 1)^3*(m + 2)*(m + 3))) *
     q ^ 4
 
 /-- The component `j = 3` of `genericEigenTrialVector` (a polynomial in `q`). -/
+@[expose]
 def genericEigenTrialThree (m q : ℂ) : ℂ :=
   (-1/(384*(m + 1)*(m + 2)*(m + 3))) * q ^ 3
 
 /-- The generic trial vector `T_j(m, q)`, `|j| ≤ 3`, of the perturbation series of
 `a_m(q)`, `b_m(q)` (DLMF 28.6.14): `T_0 = 1`, `T_j = O(q^{|j|})`, and `T_j = 0` for `|j| ≥ 4`. -/
+@[expose]
 def genericEigenTrialVector (m q : ℂ) (j : ℤ) : ℂ :=
   if j = -3 then genericEigenTrialNegThree m q
   else if j = -2 then genericEigenTrialNegTwo m q
@@ -101,16 +110,19 @@ def genericEigenTrialVector (m q : ℂ) (j : ℤ) : ℂ :=
   else 0
 
 /-- The component `j = -4` of `genericEigenResidual` (the residual quotient). -/
+@[expose]
 def genericEigenResidualNegFour (m _q : ℂ) : ℂ :=
   (1/(384*(m - 3)*(m - 2)*(m - 1)))
 
 /-- The component `j = -3` of `genericEigenResidual` (the residual quotient). -/
+@[expose]
 def genericEigenResidualNegThree (m q : ℂ) : ℂ :=
   ((m^2 - 6*m + 11)/(768*(m - 3)*(m - 2)*(m - 1)^3*(m + 1))) + (-(5*m^2 + 7)/(12288*(m - 3)*(m -
     2)^2*(m - 1)^4*(m + 1)^3*(m + 2))) * q ^ 2 + (-(9*m^4 + 58*m^2 + 29)/(24576*(m - 3)^2*(m -
     2)^2*(m - 1)^6*(m + 1)^5*(m + 2)*(m + 3))) * q ^ 4
 
 /-- The component `j = -2` of `genericEigenResidual` (the residual quotient). -/
+@[expose]
 def genericEigenResidualNegTwo (m q : ℂ) : ℂ :=
   ((m^7 - 9*m^6 + 28*m^5 - 49*m^4 + 73*m^3 - 55*m^2 + 330*m - 607)/(3072*(m - 3)*(m - 2)^2*(m -
     1)^5*(m + 1)^3*(m + 2))) + (-(5*m^6 - 5*m^5 + 80*m^4 + 118*m^3 + 797*m^2 + 175*m +
@@ -119,6 +131,7 @@ def genericEigenResidualNegTwo (m q : ℂ) : ℂ :=
     ^ 4
 
 /-- The component `j = -1` of `genericEigenResidual` (the residual quotient). -/
+@[expose]
 def genericEigenResidualNegOne (m q : ℂ) : ℂ :=
   (-(2*m^9 - 6*m^8 + m^7 + 9*m^6 + 405*m^5 - 219*m^4 + 2395*m^3 - 5565*m^2 - 1651*m -
     6891)/(12288*(m - 3)*(m - 2)^2*(m - 1)^6*(m + 1)^5*(m + 2)*(m + 3))) + (-(5*m^9 - 10*m^8 +
@@ -128,10 +141,12 @@ def genericEigenResidualNegOne (m q : ℂ) : ℂ :=
     1)^8*(m + 2)^2*(m + 3))) * q ^ 4
 
 /-- The component `j = 0` of `genericEigenResidual` (the residual quotient). -/
+@[expose]
 def genericEigenResidualZero (_m _q : ℂ) : ℂ :=
   0
 
 /-- The component `j = 1` of `genericEigenResidual` (the residual quotient). -/
+@[expose]
 def genericEigenResidualOne (m q : ℂ) : ℂ :=
   ((2*m^9 + 6*m^8 + m^7 - 9*m^6 + 405*m^5 + 219*m^4 + 2395*m^3 + 5565*m^2 - 1651*m +
     6891)/(12288*(m - 3)*(m - 2)*(m - 1)^5*(m + 1)^6*(m + 2)^2*(m + 3))) + ((5*m^9 + 10*m^8 +
@@ -141,6 +156,7 @@ def genericEigenResidualOne (m q : ℂ) : ℂ :=
     + 2)^2*(m + 3)^2)) * q ^ 4
 
 /-- The component `j = 2` of `genericEigenResidual` (the residual quotient). -/
+@[expose]
 def genericEigenResidualTwo (m q : ℂ) : ℂ :=
   (-(m^7 + 9*m^6 + 28*m^5 + 49*m^4 + 73*m^3 + 55*m^2 + 330*m + 607)/(3072*(m - 2)*(m - 1)^3*(m +
     1)^5*(m + 2)^2*(m + 3))) + (-(5*m^6 + 5*m^5 + 80*m^4 - 118*m^3 + 797*m^2 - 175*m +
@@ -149,17 +165,20 @@ def genericEigenResidualTwo (m q : ℂ) : ℂ :=
     ^ 4
 
 /-- The component `j = 3` of `genericEigenResidual` (the residual quotient). -/
+@[expose]
 def genericEigenResidualThree (m q : ℂ) : ℂ :=
   ((m^2 + 6*m + 11)/(768*(m - 1)*(m + 1)^3*(m + 2)*(m + 3))) + ((5*m^2 + 7)/(12288*(m - 2)*(m -
     1)^3*(m + 1)^4*(m + 2)^2*(m + 3))) * q ^ 2 + ((9*m^4 + 58*m^2 + 29)/(24576*(m - 3)*(m - 2)*(m
     - 1)^5*(m + 1)^6*(m + 2)^2*(m + 3)^2)) * q ^ 4
 
 /-- The component `j = 4` of `genericEigenResidual` (the residual quotient). -/
+@[expose]
 def genericEigenResidualFour (m _q : ℂ) : ℂ :=
   (-1/(384*(m + 1)*(m + 2)*(m + 3)))
 
 /-- The residual quotient: row `j` of the generic recurrence applied to `genericEigenTrialVector`
 equals `q^{8-|j|} genericEigenResidual m q j` (`genericEigenTrial_row`). -/
+@[expose]
 def genericEigenResidual (m q : ℂ) (j : ℤ) : ℂ :=
   if j = -4 then genericEigenResidualNegFour m q
   else if j = -3 then genericEigenResidualNegThree m q

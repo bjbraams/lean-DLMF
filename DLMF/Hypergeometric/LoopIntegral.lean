@@ -40,7 +40,7 @@ the circle contributes nothing as `ρ → 0`. Analytic continuation in `c` remov
 * N. M. Temme, *Special Functions*, §5.2.2.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory intervalIntegral
 open scoped Topology Real Interval
@@ -50,23 +50,27 @@ noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- The integrand on the segments of the loop: below the cut (`s = -1`) and above it (`s = 1`). -/
+@[expose]
 def loopSegIntegrand (a b c z s : ℂ) (t : ℝ) : ℂ :=
   (t : ℂ) ^ (b - 1) * ((1 - t : ℝ) : ℂ) ^ (c - b - 1) * exp (s * π * I * (c - b - 1)) *
     (1 - z * t) ^ (-a)
 
 /-- The integrand on the circle `t = 1 + ρ e^{iθ}`, including `dt = iρ e^{iθ} dθ`. -/
+@[expose]
 def loopCircIntegrand (a b c z : ℂ) (ρ θ : ℝ) : ℂ :=
   (1 + ρ * exp (θ * I)) ^ (b - 1) * ((ρ : ℂ) ^ (c - b - 1) * exp (θ * I * (c - b - 1))) *
     (1 - z * (1 + ρ * exp (θ * I))) ^ (-a) * (I * ρ * exp (θ * I))
 
 /-- **The loop integral** `∫₀^{(1+)} t^{b-1} (t-1)^{c-b-1} (1-zt)^{-a} dt` of DLMF 15.6.2 over the
 loop of radius `ρ` about `1`. -/
+@[expose]
 def hypergeometricLoop (a b c z : ℂ) (ρ : ℝ) : ℂ :=
   (∫ t in (0 : ℝ)..(1 - ρ), loopSegIntegrand a b c z (-1) t) +
     (∫ θ in (-π)..π, loopCircIntegrand a b c z ρ θ) -
     ∫ t in (0 : ℝ)..(1 - ρ), loopSegIntegrand a b c z 1 t
 
 /-- The integrand in the coordinate `w = log (t - 1)`. -/
+@[expose]
 def loopLogIntegrand (a b c z : ℂ) (w : ℂ) : ℂ :=
   (1 + exp w) ^ (b - 1) * exp ((c - b - 1) * w) * (1 - z * (1 + exp w)) ^ (-a) * exp w
 

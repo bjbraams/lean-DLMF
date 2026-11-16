@@ -16,7 +16,7 @@ vanishes on every polynomial of degree less than `n`. This finite-sum form suppl
 polynomial interpolation proofs of terminating basic hypergeometric identities.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Polynomial
 open DLMF.QSeries
@@ -24,6 +24,7 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.FiniteDifferencePolynomial
 
 /-- The weights of the unnormalized finite q-difference of order `n`. -/
+@[expose]
 def coefficient (q : ℂ) (n k : ℕ) : ℂ :=
   qPochhammer (q ^ (-(n : ℤ))) q k / qPochhammer q q k * q ^ k
 

@@ -37,7 +37,7 @@ numerical.
 * NIST DLMF §19.20.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory Asymptotics
 open scoped Real Topology
@@ -306,8 +306,7 @@ theorem symmetricEllipticRD_lemniscatic {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
 /-- DLMF 19.20.23, corrected complex form: `R_D(x, y, a) = R_{-3 / 4}(5 / 4, 1/2; a², xy)`,
 `a = (x + y)/2`, for complex `x, y` with `ℜ x > 0` and `ℜ y > 0`. **Corrected from the printed DLMF
 formula**: DLMF states it under the 19.16(i) constraints only, but it fails there, e.g. at
-`x = -1 + i`, `y = -1 + 2i` the two sides differ by a factor `±i` (independent mpmath check,
-2026-10-25). -/
+`x = -1 + i`, `y = -1 + 2i` the two sides differ by a factor `±i`. -/
 @[dlmf 19.20.E23 "corrected: complex x, y with Re x, Re y > 0"]
 theorem symmetricEllipticRD_lemniscatic_complex {x y : ℂ} (hx : 0 < x.re) (hy : 0 < y.re) :
     symmetricEllipticRD x y ((x + y) / 2) =

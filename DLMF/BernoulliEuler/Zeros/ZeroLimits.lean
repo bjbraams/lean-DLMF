@@ -38,7 +38,7 @@ proved from the explicit polynomials.
 * NIST DLMF §24.12; Delange (1987).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Asymptotics Topology Polynomial
 
@@ -94,6 +94,7 @@ private lemma lt_length_filter_of_getD_lt {l : List ℝ} (hs : l.Pairwise (· �
       omega
 
 /-- The number of roots (with multiplicity) of `p` in `[1/2, c)`. -/
+@[expose]
 noncomputable def realZeroCountBelow (p : ℝ[X]) (c : ℝ) : ℕ :=
   Multiset.card (p.roots.filter (fun x => 1 / 2 ≤ x ∧ x < c))
 

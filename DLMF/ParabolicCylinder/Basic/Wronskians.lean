@@ -34,7 +34,7 @@ formulas DLMF 12.2.15, 12.2.16, 12.2.20, the parity relations and the recurrence
 `DLMF.Confluent.ParabolicCylinder.WronskiansAndConnections`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology Nat

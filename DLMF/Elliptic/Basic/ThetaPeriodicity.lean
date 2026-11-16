@@ -27,7 +27,7 @@ convention (`q = e^{iπτ}`, period `π` in `z`), derived from Mathlib's results
 * `DLMF.JacobiElliptic.jacobiThetaOneTau_zero`: `θ₁(0|τ) = 0`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real

@@ -45,7 +45,7 @@ set, the recurrences of DLMF §26.10(v) and the pentagonal-number identities (26
 * NIST DLMF §26.10.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -55,7 +55,7 @@ open DLMF.QSeries DLMF.Partitions
 
 namespace DLMF.Combinatorics
 
-/-! ### Staircase generating functions (agent p26a) -/
+/-! ### Staircase generating functions -/
 
 /-- DLMF (26.10.10) (helper): the staircase count with minimal part `1`. -/
 private lemma partitionCountDiff_eq_sum_partitionCountAtMostParts (k n : ℕ) :
@@ -517,12 +517,12 @@ theorem sum_neg_one_pow_partitionCountDistinct_two_pentagonal (n : ℕ) :
     rw [coeff_triangularSeries_eq_zero hex]
     exact (sum_eq_zero fun r _ => ite_eq_right_iff.mpr fun h => absurd h.symm (hex r)).symm
 
-/-- Helper for (26.10.9) (agent p26a). -/
+/-- Adding one to every multiset entry increases its sum by its cardinality. -/
 private lemma sum_map_add_one (s : Multiset ℕ) : (s.map (· + 1)).sum = s.sum + Multiset.card s := by
   rw [Multiset.sum_map_add, Multiset.map_id', Multiset.map_const', Multiset.sum_replicate,
     smul_eq_mul, mul_one]
 
-/-- Helper for (26.10.9) (agent p26a). -/
+/-- Subtracting and then adding one fixes a multiset of positive natural numbers. -/
 private lemma map_add_one_map_sub_one {s : Multiset ℕ} (hs : ∀ i ∈ s, 0 < i) :
     (s.map (· - 1)).map (· + 1) = s := by
   rw [Multiset.map_map]
@@ -530,6 +530,7 @@ private lemma map_add_one_map_sub_one {s : Multiset ℕ} (hs : ∀ i ∈ s, 0 < 
   exact Multiset.map_congr rfl fun i hi => by simp only [Function.comp, id]; have := hs i hi; omega
 
 /-- Adding `1` to each part of a partition of `N` into `m` parts. -/
+@[expose]
 def partitionShift {N : ℕ} (q : N.Partition) (n : ℕ) (h : N + Multiset.card q.parts = n) :
     n.Partition where
   parts := q.parts.map (· + 1)
@@ -537,6 +538,7 @@ def partitionShift {N : ℕ} (q : N.Partition) (n : ℕ) (h : N + Multiset.card 
   parts_sum := by rw [sum_map_add_one, q.parts_sum, h]
 
 /-- Adding `1` to each part of a partition of `N` into `m - 1` parts and adjoining a part `1`. -/
+@[expose]
 def partitionShiftCons {N : ℕ} (q : N.Partition) (n : ℕ) (h : N + Multiset.card q.parts + 1 = n) :
     n.Partition where
   parts := 1 ::ₘ q.parts.map (· + 1)
@@ -548,6 +550,7 @@ def partitionShiftCons {N : ℕ} (q : N.Partition) (n : ℕ) (h : N + Multiset.c
   parts_sum := by rw [Multiset.sum_cons, sum_map_add_one, q.parts_sum, ← h]; ring
 
 /-- Subtracting `1` from each part. -/
+@[expose]
 def partitionUnshift {n : ℕ} (p : n.Partition) (N : ℕ) (h : N + Multiset.card p.parts = n)
     (h1 : 1 ∉ p.parts) : N.Partition where
   parts := p.parts.map (· - 1)
@@ -563,27 +566,28 @@ def partitionUnshift {n : ℕ} (p : n.Partition) (N : ℕ) (h : N + Multiset.car
         p.parts_sum] at this
     omega
 
-/-- Helper for (26.10.9) (agent p26a). -/
+/-- The shifted partition consists of the original parts with one added to each. -/
 private lemma parts_partitionShift {N : ℕ} (q : N.Partition) (n : ℕ)
     (h : N + Multiset.card q.parts = n) :
     (partitionShift q n h).parts = q.parts.map (· + 1) := rfl
 
-/-- Helper for (26.10.9) (agent p26a). -/
+/-- The shifted-and-extended partition adjoins one to the shifted original parts. -/
 private lemma parts_partitionShiftCons {N : ℕ} (q : N.Partition) (n : ℕ)
     (h : N + Multiset.card q.parts + 1 = n) :
     (partitionShiftCons q n h).parts = 1 ::ₘ q.parts.map (· + 1) := rfl
 
-/-- Helper for (26.10.9) (agent p26a). -/
+/-- The unshifted partition subtracts one from each original part. -/
 private lemma parts_partitionUnshift {n : ℕ} (p : n.Partition) (N : ℕ)
     (h : N + Multiset.card p.parts = n)
     (h1 : 1 ∉ p.parts) : (partitionUnshift p N h h1).parts = p.parts.map (· - 1) := rfl
 
-/-- Helper for (26.10.9) (agent p26a). -/
+/-- Subtracting one preserves distinctness for positive natural-number entries. -/
 private lemma nodup_map_sub_one {s : Multiset ℕ} (hs : ∀ i ∈ s, 0 < i) (hn : s.Nodup) :
     (s.map (· - 1)).Nodup :=
   hn.map_on fun x hx y hy hxy => by have := hs x hx; have := hs y hy; omega
 
-/-- Helper for (26.10.9) (agent p26a). -/
+/-- Distinct partitions with `m` parts and no unit part correspond to partitions of `n - m`
+with `m` distinct parts (DLMF 26.10.9). -/
 private lemma card_distincts_card_parts_one_not_mem {m n : ℕ} (hmn : m ≤ n) :
     #{p ∈ Nat.Partition.distincts n | p.parts.card = m ∧ 1 ∉ p.parts} =
       #{p ∈ Nat.Partition.distincts (n - m) | p.parts.card = m} := by
@@ -612,7 +616,8 @@ private lemma card_distincts_card_parts_one_not_mem {m n : ℕ} (hmn : m ≤ n) 
       rw [parts_partitionShift, parts_partitionUnshift,
           map_add_one_map_sub_one (fun i hi => p.parts_pos hi)]
 
-/-- Helper for (26.10.9) (agent p26a). -/
+/-- Removing a unit part and shifting the other parts identifies the unit-part case
+with partitions of `n - m` into `m - 1` distinct parts (DLMF 26.10.9). -/
 private lemma card_distincts_card_parts_one_mem {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
     #{p ∈ Nat.Partition.distincts n | p.parts.card = m ∧ 1 ∈ p.parts} =
       #{p ∈ Nat.Partition.distincts (n - m) | p.parts.card = m - 1} := by
@@ -656,7 +661,8 @@ private lemma card_distincts_card_parts_one_mem {m n : ℕ} (hm : 1 ≤ m) (hmn 
         map_add_one_map_sub_one (fun i hi => p'.parts_pos hi), hp']
       exact Multiset.cons_erase hp.2.2
 
-/-- Helper for (26.10.9) (agent p26a). -/
+/-- Increasing the bound on the number of distinct parts adds exactly the partitions
+with the new maximal number of parts. -/
 private lemma partitionCountAtMostDistinct_succ (m N : ℕ) :
     partitionCountAtMostDistinct (m + 1) N = partitionCountAtMostDistinct m N +
       #{p ∈ Nat.Partition.distincts N | p.parts.card = m + 1} := by
@@ -667,7 +673,7 @@ private lemma partitionCountAtMostDistinct_succ (m N : ℕ) :
   · exact filter_congr fun p _ => by omega
   · exact filter_congr fun p _ => by omega
 
-/-- Helper for (26.10.9) (agent p26a). -/
+/-- The zero-bound distinct-partition count counts partitions with no parts. -/
 private lemma partitionCountAtMostDistinct_zero (N : ℕ) :
     partitionCountAtMostDistinct 0 N = #{p ∈ Nat.Partition.distincts N | p.parts.card = 0} := by
   unfold partitionCountAtMostDistinct

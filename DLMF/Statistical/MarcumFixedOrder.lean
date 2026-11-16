@@ -18,7 +18,7 @@ pages 300–303. The auxiliary Bessel integrals require strictly positive dampin
 their divergent zero-damping values are never used as values of a totalized integral.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter MeasureTheory Set Finset
 open scoped Real Topology
@@ -26,12 +26,15 @@ open scoped Real Topology
 namespace DLMF.Statistical
 
 /-- The large-argument transition coordinate `2√(xy)`, Temme (11.66), TEM-11-18. -/
+@[expose]
 def Real.marcumXi (x y : ℝ) : ℝ := 2 * _root_.Real.sqrt (x * y)
 
 /-- The transition ratio `√(y/x)`, Temme (11.66), synopsis TEM-11-18. -/
+@[expose]
 def Real.marcumRho (x y : ℝ) : ℝ := _root_.Real.sqrt (y / x)
 
 /-- The nonnegative damping parameter `(ρ-1)²/(2ρ)`, Temme (11.71), TEM-11-18. -/
+@[expose]
 def Real.marcumSigma (x y : ℝ) : ℝ :=
   (Real.marcumRho x y - 1) ^ 2 / (2 * Real.marcumRho x y)
 
@@ -49,6 +52,7 @@ theorem Real.marcumSigma_def (x y : ℝ) :
       (Real.marcumRho x y - 1) ^ 2 / (2 * Real.marcumRho x y) := rfl
 
 /-- The damped Bessel tail `F_ν`, Temme (11.70)–(11.71), synopsis TEM-11-18. -/
+@[expose]
 def marcumBesselTail (ν ξ σ : ℝ) : ℂ :=
   ∫ t in Ioi ξ, exp (-((1 + σ) * t : ℝ)) * DLMF.Bessel.besselI ν t
 
@@ -58,6 +62,7 @@ theorem marcumBesselTail_def (ν ξ σ : ℝ) :
       ∫ t in Ioi ξ, exp (-((1 + σ) * t : ℝ)) * DLMF.Bessel.besselI ν t := rfl
 
 /-- The positive incomplete-gamma moment `φ_n`, Temme (11.75), TEM-11-18. -/
+@[expose]
 def Real.marcumTransitionMoment (n : ℕ) (ξ σ : ℝ) : ℝ :=
   ∫ t in Ioi ξ, _root_.Real.exp (-σ * t) * t ^ (-(n : ℝ) - 1 / 2)
 
@@ -68,6 +73,7 @@ theorem Real.marcumTransitionMoment_def (n : ℕ) (ξ σ : ℝ) :
 
 /-- The coefficients of `exp(-t)I_ν(t)`, obtained from the canonical Hankel coefficients.
 Temme (11.74), synopsis TEM-11-18. -/
+@[expose]
 def marcumBesselCoefficient (ν : ℝ) (n : ℕ) : ℂ :=
   (-1 : ℂ) ^ n * DLMF.Bessel.largeArgumentCoefficient ν n
 

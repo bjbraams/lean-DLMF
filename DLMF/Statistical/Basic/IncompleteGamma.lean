@@ -23,7 +23,7 @@ The normalized functions `P` and `Q` are the continuations `regularizedGamma` an
 series of `γ*` are proved in `DLMF.Statistical.IncompleteGamma`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex DLMF.Confluent
 open scoped Real Topology Nat
@@ -31,6 +31,7 @@ open scoped Real Topology Nat
 namespace DLMF.Statistical
 
 /-- Tricomi's entire incomplete Gamma function `γ*(a,z) = e^{-z} 𝐌(1, a+1, z)`. -/
+@[expose]
 def tricomiIncompleteGamma (a z : ℂ) : ℂ := exp (-z) * regularizedHGFun {1} {a + 1} z
 
 end DLMF.Statistical

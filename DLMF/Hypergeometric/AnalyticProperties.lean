@@ -38,7 +38,7 @@ and 15.2.6 prescribe different singular-parameter limit conventions; the diagona
 15.2.6 must not be confused with totalized division.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter FormalMultilinearSeries
 open scoped Real Topology

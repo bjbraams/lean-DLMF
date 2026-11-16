@@ -34,7 +34,7 @@ expansions (DLMF 8.21.16–8.21.27).
   DLMF 8.21.26 and 8.21.27 on `|ph z| ≤ π - δ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -458,12 +458,14 @@ theorem genCosInt_spherical_series {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n : �
   funext k; simp only [hc]; ring
 
 /-- Generalized auxiliary f. -/
-@[dlmf 8.21.E18]
+@[expose,
+  dlmf 8.21.E18]
 def genTrigAuxF (a z : ℂ) : ℂ :=
   genSinIntTail a z*cos z-genCosIntTail a z*sin z
 
 /-- Generalized auxiliary g. -/
-@[dlmf 8.21.E19]
+@[expose,
+  dlmf 8.21.E19]
 def genTrigAuxG (a z : ℂ) : ℂ :=
   genSinIntTail a z*sin z+genCosIntTail a z*cos z
 

@@ -15,7 +15,7 @@ pp. 127–130, synopsis O-4.12. The leading amplitude uses n rather than
 an unexpanded Gamma quotient.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.OrthogonalPolynomials
 

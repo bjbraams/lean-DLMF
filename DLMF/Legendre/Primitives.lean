@@ -34,12 +34,13 @@ When `𝖰` occurs, the hypotheses exclude the parameters where `ν + μ` (or `�
 negative integer.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre
 
 /-- Select either Ferrers solution in the source primitive formulas. -/
+@[expose]
 def ferrersSolution (second : Bool) (ν μ : ℂ) (x : ℝ) : ℂ :=
   if second then ferrersQ ν μ x else ferrersP ν μ x
 
@@ -160,7 +161,8 @@ theorem ferrers_primitive_2 (second : Bool) (ν μ : ℂ)
 /-- DLMF 14.17.3 and 14.17.4: the closed-form primitive built from `F, G` at degrees `ν` and `ν+1`;
 for Ferrers solutions it is an antiderivative of `x F G` (`singular = false`, requires `ν ≠ 0, -1`)
 or of `x (1-x²)^{-3/2} F G` (`singular = true`). -/
-@[dlmf 14.17.E3, dlmf 14.17.E4]
+@[expose,
+  dlmf 14.17.E3, dlmf 14.17.E4]
 def ferrersProductPrimitive (singular : Bool) (F G : ℂ → ℂ → ℝ → ℂ) (ν μ : ℂ) (x : ℝ) : ℂ :=
   if singular then ((1-2*μ^2+2*ν*(ν+1))*F ν μ x*G ν μ
       x+(2*ν+1)*(μ-ν-1)*x*(F ν μ x*G (ν+1) μ x+F (ν+1) μ x*G ν μ x)+2*(μ-ν-1)^2*F (ν+1) μ x*G (ν+1)

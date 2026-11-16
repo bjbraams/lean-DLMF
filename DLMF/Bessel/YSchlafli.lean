@@ -26,7 +26,7 @@ At noninteger order this is `Y_ν = (J_ν cos νπ - J_{-ν}) / sin νπ` with S
 integral; both sides are continuous in `ν`, which covers the integer orders.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Filter
 open scoped Real Topology

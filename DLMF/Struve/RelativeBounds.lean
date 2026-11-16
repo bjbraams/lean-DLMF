@@ -24,7 +24,7 @@ any positive lower bound for the distance to reciprocal-Gamma zeros; the lower b
 not be attained.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set Finset MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Struve

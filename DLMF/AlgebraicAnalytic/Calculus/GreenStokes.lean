@@ -41,7 +41,7 @@ naturality together with TauCeti’s pullback regularity and two-vector evaluati
 (`ContDiffAt.differentialForm_pullback`, `TauCeti.extDeriv_apply_pair`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology Matrix

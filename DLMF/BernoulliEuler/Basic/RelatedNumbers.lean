@@ -35,7 +35,7 @@ Stirling, Fibonacci and Lucas numbers (§24.15(iii)–(iv)) are in
 `DLMF.BernoulliEuler.RelatedNumbers`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter
 open scoped Nat Real
@@ -46,7 +46,8 @@ namespace DLMF.BernoulliEuler
 
 /-- DLMF 24.15.2: the Genocchi numbers `Gₙ = 2(1 - 2ⁿ) Bₙ`. (DLMF defines `Gₙ` by the
 generating function 24.15.1, proved as `hasSum_genocchiNumber`.) -/
-@[dlmf 24.15.E2]
+@[expose,
+  dlmf 24.15.E2]
 def genocchiNumber (n : ℕ) : ℚ := 2 * (1 - 2 ^ n) * bernoulli n
 
 /-- DLMF 24.15.2: `Gₙ = 2(1 - 2ⁿ) Bₙ`. -/
@@ -100,7 +101,8 @@ theorem hasSum_genocchiNumber {t : ℂ} (ht : ‖t‖ < π) :
 /-- DLMF 24.15.4, 24.15.5: the tangent numbers, `T₂ₙ₋₁ = (-1)ⁿ⁻¹ 2²ⁿ(2²ⁿ - 1)/(2n) · B₂ₙ`
 (`n ≥ 1`) and `T₂ₙ = 0`. (DLMF defines `Tₙ` by the generating function 24.15.3, proved as
 `hasSum_tangentNumber`.) -/
-@[dlmf 24.15.E4]
+@[expose,
+  dlmf 24.15.E4]
 def tangentNumber (n : ℕ) : ℚ :=
   if Even n then 0
   else (-1) ^ ((n + 1) / 2 - 1) * (2 ^ (n + 1) * (2 ^ (n + 1) - 1) / (n + 1)) * bernoulli (n + 1)

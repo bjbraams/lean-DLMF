@@ -24,7 +24,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
   `ordinaryHypergeometricCoefficient`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -32,6 +32,7 @@ open scoped Real Nat Topology ENNReal Interval
 namespace DLMF.Hypergeometric
 
 /-- The coefficient of `z^n` in `₂F₁(a,b;c;z)`. -/
+@[expose]
 def gaussHypergeometricCoeff (a b c : ℂ) (n : ℕ) : ℂ :=
   pochhammer a n * pochhammer b n / (pochhammer c n * n !)
 /-- Mathlib's `ordinaryHypergeometricCoefficient` agrees with the project coefficient

@@ -21,7 +21,7 @@ Mellin inversion first gives the formula in a half-plane of orders; analytic con
 then covers every complex order and the principal slit plane of arguments.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology
@@ -29,11 +29,13 @@ open scoped Real Topology
 namespace DLMF.Zeta.LerchBarnes
 
 /-- The vertical Barnes kernel without its argument-dependent exponential factor. -/
+@[expose]
 def kernel (s a : ℂ) (σ y : ℝ) : ℂ :=
   Gamma (1 + ((σ : ℂ) + y * I)) * Gamma (-((σ : ℂ) + y * I)) *
     (a + ((σ : ℂ) + y * I)) ^ (-s)
 
 /-- The normalized Barnes integral as a function of the logarithm of its argument. -/
+@[expose]
 def value (s a : ℂ) (σ : ℝ) (w : ℂ) : ℂ :=
   1 / (2 * π) * ∫ y : ℝ, kernel s a σ y * exp (((σ : ℂ) + I * y) * w)
 
@@ -116,6 +118,7 @@ theorem differentiable_value_order {a w : ℂ} {σ : ℝ} (hσ0 : -1 < σ) (hσ1
     exact norm_mul_exp_le_of_exp_decay hC.le (fun y => hb t ht' y) σ le_rfl le_rfl y
 
 /-- The Gamma–Laplace kernel used to interchange Mellin inversion and the Lerch integral. -/
+@[expose]
 def doubleKernel (s a : ℂ) (σ r x y : ℝ) : ℂ :=
   (Gamma (1 + ((σ : ℂ) + y * I)) * Gamma (-((σ : ℂ) + y * I))) *
     exp (((σ : ℂ) + y * I) * (r - x)) *

@@ -40,7 +40,7 @@ slit plane. Tricomi and Whittaker identities use the principal branch, and the o
 `(z d/dz z)` is `mulDerivMul`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter FormalMultilinearSeries
 

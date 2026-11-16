@@ -24,7 +24,7 @@ For `Re s > 1` the keyhole integral reduces to the Laplace-type integral 25.11.2
 `s ≠ 1, 2, 3, …` (`eq_Gamma_one_sub_mul_of_eq_sin_mul_Gamma`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology

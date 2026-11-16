@@ -37,7 +37,7 @@ continuity from the generic parameters.
   cleared form, for all parameters.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 
@@ -46,6 +46,7 @@ namespace DLMF.Hypergeometric
 /-- The terminating unit-argument series of length `n` with cleared denominators,
 `∑_{k ≤ n} (∏_x (x)_k / k!) ∏_y (y + k)_{n-k}`, `x` over the upper and `y` over the lower
 parameters. -/
+@[expose]
 def genClearedFiniteHG (n : ℕ) (a b : Multiset ℂ) : ℂ :=
   ∑ k ∈ range (n + 1), pochhammerProduct a k / k.factorial *
       (b.map fun y => pochhammer (y + k) (n - k)).prod

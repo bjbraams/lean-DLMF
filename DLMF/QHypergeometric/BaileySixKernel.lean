@@ -16,7 +16,7 @@ The negative half is its parameter reflection `a ↦ 1/a`, `b ↦ b/a`, and so o
 Clearing all lower and reciprocal-upper products makes both halves entire in `x = 1/e`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Topology
@@ -25,12 +25,15 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.BaileySixSummation
 
 /-- The factor left after cancelling the two very-well-poised root parameters. -/
+@[expose]
 def naturalFactor (a q : ℂ) (n : ℕ) : ℂ := (1 - a * q ^ (2 * n)) / (1 - a)
 
 /-- The geometric scale in the reciprocal fourth upper parameter. -/
+@[expose]
 def scale (a b c d q : ℂ) : ℂ := q * a ^ 2 / (b * c * d)
 
 /-- The fixed-index coefficient after clearing the six fixed denominator products. -/
+@[expose]
 def coefficient (a b c d q : ℂ) (n : ℕ) : ℂ :=
   naturalFactor a q n * qPochhammer b q n * qPochhammer c q n * qPochhammer d q n *
     qPochhammerInf (a * q / b * q ^ n) q *
@@ -39,22 +42,26 @@ def coefficient (a b c d q : ℂ) (n : ℕ) : ℂ :=
     qPochhammerInf (q / b) q * qPochhammerInf (q / c) q * qPochhammerInf (q / d) q
 
 /-- The cleared nonnegative-index term, entire in `x`. -/
+@[expose]
 def positiveTerm (a b c d q x : ℂ) (n : ℕ) : ℂ :=
   coefficient a b c d q n * BaileyBilateral.reversedProduct 1 q x n *
     qPochhammerInf (a * q * x * q ^ n) q * qPochhammerInf (q * x) q *
     qPochhammerInf (scale a b c d q * x) q * scale a b c d q ^ n
 
 /-- The cleared bilateral term, with its negative half written by reflection. -/
+@[expose]
 def term (a b c d q x : ℂ) : ℤ → ℂ
   | .ofNat n => positiveTerm a b c d q x n
   | .negSucc n => positiveTerm a⁻¹ (b / a) (c / a) (d / a) q (a * x) (n + 1)
 
 /-- The product side after every variable denominator product has been cleared. -/
+@[expose]
 def productSide (a b c d q x : ℂ) : ℂ :=
   qPochhammerListInf [a * q, a * q / (b * c), a * q / (b * d), a * q * x / b,
     a * q / (c * d), a * q * x / c, a * q * x / d, q, q / a] q
 
 /-- The common clearing product of the positive and reflected series. -/
+@[expose]
 def denominator (a b c d q x : ℂ) : ℂ :=
   qPochhammerListInf [a * q / b, a * q / c, a * q / d, a * q * x,
     q / b, q / c, q / d, q * x, scale a b c d q * x] q

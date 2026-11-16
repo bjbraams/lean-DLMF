@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.Basic
-
+public import DLMF.WignerSymbols.Basic.Definitions
 /-!
 # Factorial and cast helpers for the Wigner symbols
 
@@ -27,7 +26,7 @@ evaluations in `DLMF.WignerSymbols.ThreeJ` and `DLMF.WignerSymbols.SixJ`.
 * `ratInvFactorial_sub_one_of_eq_intCast`: `1/(t-1)! = t/t!` at every integer `t`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.WignerSymbols
 

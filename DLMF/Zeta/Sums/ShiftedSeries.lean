@@ -27,7 +27,7 @@ connected domain that excludes `s = 1` and the nonpositive integers.
   excluded nonpositive integers Lean's totalized `riemannZeta 1` makes the printed series wrong.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology Finset
 open scoped Real Nat
@@ -139,6 +139,7 @@ private lemma norm_ascPochhammer_eval_le (s : ℂ) (k : ℕ) :
     · exact ascPochhammer_eval_nonneg (norm_nonneg s) k
 
 /-- The domain `ℂ ∖ {1, 0, -1, -2, …}`. -/
+@[expose]
 def complOneSubNat : Set ℂ := (Set.range fun n : ℕ => (1 : ℂ) - n)ᶜ
 
 /-- Formula under the stated hypotheses: `s ∈ complOneSubNat ↔ ∀ n : ℕ, s ≠ 1 - n`. -/

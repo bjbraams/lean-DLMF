@@ -21,7 +21,7 @@ The basic properties of the modified Bessel functions (values at the origin, the
 with `J_ν` and the modified Bessel equation) are in `DLMF.Bessel.Basic.Equation`.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory
 open scoped Real Nat Topology

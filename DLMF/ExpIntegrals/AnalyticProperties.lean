@@ -35,7 +35,7 @@ power series, entireness, symmetries, segment integrals and derivatives are in
   6.5.5–6.5.7).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core

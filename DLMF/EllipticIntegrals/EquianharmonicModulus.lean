@@ -24,7 +24,7 @@ equianharmonic value DLMF 23.5.9.
 * `exp_pi_mul_I_div_twelve`: `e^{πi/12} = √((2 + √3)/4) + i √((2 - √3)/4)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology

@@ -50,7 +50,7 @@ The spherical harmonics `Y_{l,m}(θ, φ)` of DLMF 14.30.1 as functions of the an
 `DLMF.Legendre.sphericalHarmonic` in `DLMF.Legendre.Basic.Harmonics`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial
 open scoped BigOperators
@@ -60,16 +60,19 @@ noncomputable section
 namespace DLMF.SphericalHarmonics
 
 /-- Laplacian on multivariate polynomials. -/
+@[expose]
 def laplacianEuclidean {n : ℕ} (p : MvPolynomial (Fin n) ℝ) : MvPolynomial (Fin n) ℝ :=
   ∑ i : Fin n, pderiv i (pderiv i p)
 
 /-- Homogeneous harmonic polynomials of degree `k` in `n` variables. -/
+@[expose]
 def IsHarmonicHomogeneous {n : ℕ} (k : ℕ) (p : MvPolynomial (Fin n) ℝ) : Prop :=
   p.IsHomogeneous k ∧ laplacianEuclidean p = 0
 
 /-- The real surface inner product of polynomial restrictions to the Euclidean unit sphere,
 AAR (9.4.4), p. 452. Mathlib's `Measure.toSphere` supplies surface measure from Lebesgue
 measure. -/
+@[expose]
 def sphericalHarmonicInner {n : ℕ} (p q : MvPolynomial (Fin n) ℝ) : ℝ :=
   ∫ x : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
     eval (fun i => x.val i) p * eval (fun i => x.val i) q
@@ -86,6 +89,7 @@ theorem sphericalHarmonicInner_one_three :
 
 /-- Combinatorial dimension of the space of harmonic homogeneous polynomials of
 degree `k` in `n` variables (AAR §9.3): `\binom{n+k-1}{k} - \binom{n+k-3}{k-2}`. -/
+@[expose]
 def harmonicHomogeneousDim (n k : ℕ) : ℕ :=
   (n + k - 1).choose k - if 2 ≤ k then (n + k - 3).choose (k - 2) else 0
 

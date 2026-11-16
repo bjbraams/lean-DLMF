@@ -27,7 +27,7 @@ one or two terminating numerator parameters.
 * `logarithmic_second_both_terminating_fundamental`: DLMF 15.10.10.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 
@@ -106,6 +106,7 @@ theorem hasDerivAt_recip_pow (p : ℕ) {v : ℂ} (hv : v ≠ 0) :
     ring
 
 /-- The pole part of the logarithmic solutions (DLMF 15.10.8–10). -/
+@[expose]
 def logSing (a b : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∑ j ∈ Finset.range (n - 1),
     ((n - 1).factorial : ℂ) * (j.factorial : ℂ) /
@@ -300,6 +301,7 @@ theorem gaussOperator_logSolution {a b : ℂ} {n : ℕ} (hn : 0 < n)
   linear_combination hval
 
 /-- Signed coefficients of the pole part `logSing`. -/
+@[expose]
 def logSingCoeff (a b : ℂ) (n j : ℕ) : ℂ :=
   ((n - 1).factorial : ℂ) * (j.factorial : ℂ) /
     (((n - j - 2).factorial : ℂ) * pochhammer (1 - a) (j + 1) * pochhammer (1 - b) (j + 1))
@@ -325,10 +327,12 @@ theorem hasDerivAt_logSing (a b : ℂ) (n : ℕ) {v : ℂ} (hv : v ≠ 0) :
   exact HasDerivAt.fun_sum fun j _ => (hasDerivAt_recip_pow (j + 1) hv).const_mul _
 
 /-- `z^n` times the pole part, a polynomial. -/
+@[expose]
 def logSingPoly0 (a b : ℂ) (n : ℕ) (v : ℂ) : ℂ :=
   ∑ j ∈ Finset.range (n - 1), logSingCoeff a b n j * v ^ (n - j - 1)
 
 /-- `z^n` times the derivative of the pole part, a polynomial. -/
+@[expose]
 def logSingPoly1 (a b : ℂ) (n : ℕ) (v : ℂ) : ℂ :=
   ∑ j ∈ Finset.range (n - 1), logSingCoeff a b n j * (-((j + 1 : ℕ) : ℂ) * v ^ (n - j - 2))
 
@@ -390,7 +394,7 @@ theorem wronskian_logSolution_ne_zero {a b : ℂ} {n : ℕ} (hn : 0 < n)
           gaussHypergeometricCoeff a b n k +
       (n - 1) * gaussHypergeometricCoeff a b n (k + 1) = 0)
     {z : ℂ} (hz : ‖z‖ < 1) (hs : z ∈ slitPlane) :
-    solutionWronskian (₂F₁ a b (n : ℂ))
+    ODE.wronskian (₂F₁ a b (n : ℂ))
       (fun v => ₂F₁ a b (n : ℂ) v * log v - logSing a b n v + H v) z ≠ 0 := by
   set F : ℂ → ℂ := ₂F₁ a b (n : ℂ) with hFdef
   set w : ℂ → ℂ := fun v => F v * log v - logSing a b n v + H v with hw
@@ -418,21 +422,21 @@ theorem wronskian_logSolution_ne_zero {a b : ℂ} {n : ℕ} (hn : 0 < n)
   have hodew : ∀ v ∈ U, gaussOperator a b n w v = 0 := fun v hv =>
     gaussOperator_logSolution hn ha hb hH hrec (hball v hv.1) hv.2
   -- Abel's identity
-  set W : ℂ → ℂ := solutionWronskian F w with hWdef
+  set W : ℂ → ℂ := ODE.wronskian F w with hWdef
   have hWd : ∀ v ∈ U, HasDerivAt W (F v * deriv (deriv w) v - deriv (deriv F) v * w v) v := by
     intro v hv
     have h1 := (hFa v hv.1).differentiableAt.hasDerivAt
     have h2 := (hFa v hv.1).deriv.differentiableAt.hasDerivAt
     have h3 := (hwa v hv).differentiableAt.hasDerivAt
     have h4 := (hwa v hv).deriv.differentiableAt.hasDerivAt
-    exact ((h1.mul h4).sub (h2.mul h3)).congr_deriv (by ring)
+    exact ((h1.mul h4).sub (h3.mul h2)).congr_deriv (by ring)
   have hAbel : ∀ v ∈ U, v * (1 - v) * (F v * deriv (deriv w) v - deriv (deriv F) v * w v) =
       -((n : ℂ) - (a + b + 1) * v) * W v := by
     intro v hv
     have e1 := hodeF v hv
     have e2 := hodew v hv
     simp only [gaussOperator, iteratedDeriv_succ, iteratedDeriv_zero] at e1 e2
-    simp only [hWdef, solutionWronskian]
+    simp only [hWdef, ODE.wronskian]
     linear_combination F v * e2 - w v * e1
   -- the analytic factor
   set G : ℂ → ℂ := fun v => v ^ (n - 1) * F v ^ 2 +
@@ -450,7 +454,7 @@ theorem wronskian_logSolution_ne_zero {a b : ℂ} {n : ℕ} (hn : 0 < n)
     have hP1 := pow_mul_deriv_logSing a b n hv0
     have hvn : v ^ n * v⁻¹ = v ^ (n - 1) := by
       rw [← pow_mul_recip_pow hv0 (show 1 ≤ n by omega), pow_one]
-    simp only [hG, hWdef, solutionWronskian]
+    simp only [hG, hWdef, ODE.wronskian]
     rw [hdw]
     simp only [hw]
     rw [← hP0, ← hP1]
@@ -555,8 +559,8 @@ theorem gaussOperator_congr {a b c : ℂ} {f g : ℂ → ℂ} {z : ℂ} (h : f =
 
 /-- The Wronskian at `z` depends only on the germ of the second function at `z`. -/
 theorem solutionWronskian_congr {f g₁ g₂ : ℂ → ℂ} {z : ℂ} (h : g₁ =ᶠ[𝓝 z] g₂) :
-    solutionWronskian f g₁ z = solutionWronskian f g₂ z := by
-  simp only [solutionWronskian]
+    ODE.wronskian f g₁ z = ODE.wronskian f g₂ z := by
+  simp only [ODE.wronskian]
   rw [h.deriv_eq, h.eq_of_nhds]
 
 /-- A coefficient sequence with `∑ ‖h k‖ r^k < ∞` for all `r < 1` has radius at least one. -/
@@ -674,7 +678,7 @@ theorem hasFPowerSeriesOnBall_ofScalars_sum {h : ℕ → ℂ} (hr : 1 ≤ (ofSca
   ((ofScalars ℂ h).hasFPowerSeriesOnBall (lt_of_lt_of_le one_pos hr)).mono one_pos hr
 
 /-- Identity under the stated parameter and domain assumptions: `gaussOperator a b n
-(logarithmicSecond a b n) z = 0 ∧ solutionWronskian (₂F₁ a b (n : ℂ)) (logarithmicSecond a b
+(logarithmicSecond a b n) z = 0 ∧ ODE.wronskian (₂F₁ a b (n : ℂ)) (logarithmicSecond a b
 n) z ≠ 0`. -/
 @[dlmf 15.10.E8]
 theorem logarithmic_second_fundamental
@@ -689,7 +693,7 @@ theorem logarithmic_second_fundamental
     (hz : ‖z‖ < 1)
     (hs : z ∈ slitPlane) :
     gaussOperator a b n (logarithmicSecond a b n) z = 0 ∧
-      solutionWronskian (₂F₁ a b (n : ℂ)) (logarithmicSecond a b n) z ≠ 0 := by
+      ODE.wronskian (₂F₁ a b (n : ℂ)) (logarithmicSecond a b n) z ≠ 0 := by
   have ha' := not_neg_nat_of_not_int ha
   have hb' := not_neg_nat_of_not_int hb
   have hnc := natCast_not_neg_nat hn
@@ -776,7 +780,7 @@ theorem factorial_le_norm_pochhammer_natCast {n : ℕ} (hn : 0 < n) (k : ℕ) :
   factorial_le_norm_ascPochhammer_eval (by simp; exact_mod_cast hn) k
 
 /-- Identity under the stated parameter and domain assumptions: `gaussOperator (-m) b n
-(logarithmicSecondTerminating b m n) z = 0 ∧ solutionWronskian (₂F₁ (-m : ℂ) b (n : ℂ))
+(logarithmicSecondTerminating b m n) z = 0 ∧ ODE.wronskian (₂F₁ (-m : ℂ) b (n : ℂ))
 (logarithmicSecondTerminating b m n) z ≠ 0`. -/
 @[dlmf 15.10.E9]
 theorem logarithmic_second_terminating_fundamental
@@ -789,7 +793,7 @@ theorem logarithmic_second_terminating_fundamental
     (hz : ‖z‖ < 1)
     (hs : z ∈ slitPlane) :
     gaussOperator (-m) b n (logarithmicSecondTerminating b m n) z = 0 ∧
-      solutionWronskian (₂F₁ (-m : ℂ) b (n : ℂ)) (logarithmicSecondTerminating b m n) z ≠ 0 := by
+      ODE.wronskian (₂F₁ (-m : ℂ) b (n : ℂ)) (logarithmicSecondTerminating b m n) z ≠ 0 := by
   have hb' := not_neg_nat_of_not_int hb
   have hnc := natCast_not_neg_nat hn
   have h1c : ∀ m : ℕ, (1 : ℂ) ≠ -(m : ℂ) := fun m => by
@@ -961,7 +965,7 @@ theorem digamma_one_add_sub_succ {p k : ℕ} (hk : k < p) :
   ring
 
 /-- Identity under the stated parameter and domain assumptions: `gaussOperator (-m) (-l) n
-(logarithmicSecondBothTerminating m l n) z = 0 ∧ solutionWronskian (₂F₁ (-m : ℂ) (-l : ℂ) (n :
+(logarithmicSecondBothTerminating m l n) z = 0 ∧ ODE.wronskian (₂F₁ (-m : ℂ) (-l : ℂ) (n :
 ℂ)) (logarithmicSecondBothTerminating m l n) z ≠ 0`. -/
 @[dlmf 15.10.E10]
 theorem logarithmic_second_both_terminating_fundamental
@@ -972,7 +976,7 @@ theorem logarithmic_second_both_terminating_fundamental
     (hz : ‖z‖ < 1)
     (hs : z ∈ slitPlane) :
     gaussOperator (-m) (-l) n (logarithmicSecondBothTerminating m l n) z = 0 ∧
-      solutionWronskian (₂F₁ (-m : ℂ) (-l : ℂ) (n : ℂ))
+      ODE.wronskian (₂F₁ (-m : ℂ) (-l : ℂ) (n : ℂ))
           (logarithmicSecondBothTerminating m l n) z ≠ 0 := by
   have hnc := natCast_not_neg_nat hn
   have h1c : ∀ m : ℕ, (1 : ℂ) ≠ -(m : ℂ) := fun m => by

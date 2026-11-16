@@ -36,7 +36,7 @@ Zeros are indexed from zero, so the bounds read `(k+γ)π/(n+γ) ≤ θ_k ≤ (k
 Lean statements, which also identify the `cos θ_k` as all complex zeros.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Real Set Polynomial
 
@@ -45,28 +45,35 @@ namespace DLMF.OrthogonalPolynomials
 namespace JacobiZeroBounds
 
 /-- The half-sum of the Jacobi parameters, shifted by one. -/
+@[expose]
 def gamma (α β : ℝ) : ℝ := (α + β + 1) / 2
 
 /-- The half-difference of the Jacobi parameters. -/
+@[expose]
 def delta (α β : ℝ) : ℝ := (α - β) / 2
 
 /-- A positive Jacobi Liouville multiplier on the open angular interval. -/
+@[expose]
 def weight (α β t : ℝ) : ℝ :=
   exp ((α / 2 + 1 / 4) * log (1 - cos t) + (β / 2 + 1 / 4) * log (1 + cos t))
 
 /-- The logarithmic derivative of the Jacobi multiplier. -/
+@[expose]
 def logDeriv (α β t : ℝ) : ℝ := (delta α β + gamma α β * cos t) / sin t
 
 /-- The angular Jacobi function. -/
+@[expose]
 def u (α β : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   weight α β t * (jacobiPolyPR α β n).eval (cos t)
 
 /-- Its derivative, in a form suited to Sturm comparison. -/
+@[expose]
 def u' (α β : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   weight α β t * (logDeriv α β t * (jacobiPolyPR α β n).eval (cos t) -
     sin t * (jacobiPolyPR α β n).derivative.eval (cos t))
 
 /-- The coefficient of the angular Jacobi equation `u'' + q u = 0`. -/
+@[expose]
 def q (α β : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   (n + gamma α β) ^ 2 +
     ((1 / 4 - α ^ 2) * (1 + cos t) + (1 / 4 - β ^ 2) * (1 - cos t)) /

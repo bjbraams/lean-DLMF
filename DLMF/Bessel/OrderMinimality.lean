@@ -17,7 +17,7 @@ relative growth and normalized backward approximation are distinguished from
 large-argument asymptotics.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Asymptotics Complex
 open scoped Topology Nat Real
 namespace DLMF.Bessel

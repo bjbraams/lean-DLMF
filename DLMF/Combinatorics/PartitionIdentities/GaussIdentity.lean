@@ -26,7 +26,7 @@ to `ℤ⟦X⟧` by the uniqueness of power series coefficients. It is used for D
 * `DLMF.Combinatorics.expand_pentagonalSeries_sq`: the same identity in `ℤ⟦X⟧`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology DLMF.Elliptic DLMF.Theta
 open scoped Real
@@ -35,9 +35,11 @@ namespace DLMF.Combinatorics
 
 open PowerSeries
 
+/-- Twice the triangular number is the product of consecutive indices. -/
 private lemma two_mul_triangle (n : ℕ) : 2 * (n * (n + 1) / 2) = n * (n + 1) :=
   Nat.mul_div_cancel' (Nat.even_mul_succ_self n).two_dvd
 
+/-- The triangular-number sequence is strictly increasing. -/
 private lemma triangle_strictMono : StrictMono (fun n : ℕ ↦ n * (n + 1) / 2) := by
   refine strictMono_nat_of_lt_succ fun n ↦ ?_
   have h1 := two_mul_triangle n
@@ -113,6 +115,7 @@ theorem hasSum_pow_triangular_mul_eulerFunction {x : ℂ} (hx : ‖x‖ < 1) :
 
 
 /-- The series `∑_{n≥0} X^{n(n+1)/2}` of triangular powers in `ℤ⟦X⟧`. -/
+@[expose]
 noncomputable def triangularSeries : PowerSeries ℤ :=
   PowerSeries.mk (Function.extend (fun n : ℕ ↦ n * (n + 1) / 2) (fun _ ↦ (1 : ℤ)) 0)
 
@@ -127,6 +130,7 @@ theorem coeff_triangularSeries_eq_zero {m : ℕ} (h : ∀ n, n * (n + 1) / 2 ≠
   rw [triangularSeries, coeff_mk]
   exact Function.extend_apply' _ _ _ (by simpa using h)
 
+/-- The triangular-number generating series has the asserted power-series sum. -/
 private lemma hasSumAt_triangularSeries {x : ℂ} (hx : ‖x‖ < 1) :
     PowerSeries.HasSumAt triangularSeries x (∑' n : ℕ, x ^ (n * (n + 1) / 2)) := by
   have hsum : Summable (fun n : ℕ ↦ x ^ (n * (n + 1) / 2)) := by
@@ -143,6 +147,7 @@ private lemma hasSumAt_triangularSeries {x : ℂ} (hx : ‖x‖ < 1) :
     rw [coeff_triangularSeries_eq_zero (by simpa using hm)]
     simp
 
+/-- Expansion of the pentagonal generating series as a convergent power series. -/
 private lemma hasSumAt_expand_pentagonalSeries {x : ℂ} (hx : ‖x‖ < 1) :
     PowerSeries.HasSumAt (expand 2 two_ne_zero (pentagonalSeries ℤ)) x (eulerFunction (x ^ 2)) := by
   have hx2 : ‖x ^ 2‖ < 1 := by rw [norm_pow]; nlinarith [norm_nonneg x]

@@ -32,7 +32,7 @@ reciprocal expansions and termwise integration give the expansions of `M²` and 
   signed first-neglected-term bounds (DLMF §9.8(iv)).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -63,6 +63,7 @@ theorem ModulusPhase.wIntegral {a : ℝ} (ha : -1 < a) {v : ℝ} (hv : 0 ≤ v) 
 
 /-- The weighted Nicholson function `G(v) = ∫₀^∞ e^{-u}(u^{-1/2} + (v/2) u^{3/2}) e^{-vu³/12} du`.
 -/
+@[expose]
 noncomputable def ModulusPhase.wG (v : ℝ) : ℝ :=
   ∫ u in Ioi (0 : ℝ), Real.exp (-u) * (u ^ (-(1 / 2) : ℝ) + v / 2 * u ^ (3 / 2 : ℝ)) *
     Real.exp (-(v * u ^ 3 / 12))

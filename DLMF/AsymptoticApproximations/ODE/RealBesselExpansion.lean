@@ -19,7 +19,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
 Theorems 3.1 and 4.1, pp. 441–445, and §5, pp. 447–448.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex ODE Set Filter
 open scoped Real Topology
@@ -28,6 +28,7 @@ namespace DLMF.AsymptoticApproximations.Real.BesselComparison
 
 /-- The positive-variable comparison pair and its companion, choosing `I` for
 index zero and `K` for index one. Olver, Chapter 12, (3.02)–(3.03), p. 441. -/
+@[expose]
 def positivePair (k : Fin 2) (ν u x : ℝ) : ℂ × ℂ :=
   if k = 0 then
     (Real.sqrt x * DLMF.Bessel.besselI ν (u * Real.sqrt x),
@@ -47,6 +48,7 @@ theorem positivePair_def (k : Fin 2) (ν u x : ℝ) : positivePair k ν u x =
 
 /-- The negative-variable comparison pair, choosing `J` or `Y`.
 Olver, Chapter 12, (4.09)–(4.10), pp. 444–445. -/
+@[expose]
 def negativePair (k : Fin 2) (ν u x : ℝ) : ℂ × ℂ :=
   let C := if k = 0 then Complex.besselJ else DLMF.Bessel.besselY
   (Real.sqrt |x| * C ν (u * Real.sqrt |x|),
@@ -60,6 +62,7 @@ theorem negativePair_def (k : Fin 2) (ν u x : ℝ) : negativePair k ν u x =
 
 /-- The modified-Bessel kernel constant `lambda_1(nu)`.
 Olver, Chapter 12, (3.01), pp. 440–441. -/
+@[expose]
 def modifiedConstant (ν : ℝ) : ℝ :=
   sSup ((fun x : ℝ => 2 * x * (DLMF.Bessel.besselI ν x).re *
     (DLMF.Bessel.besselK ν x).re) '' Ioi 0)
@@ -71,6 +74,7 @@ theorem modifiedConstant_def (ν : ℝ) : modifiedConstant ν =
 
 /-- The oscillatory kernel constant `lambda_2(nu)`.
 Olver, Chapter 12, (4.06), p. 444. -/
+@[expose]
 def oscillatoryConstant (ν : ℝ) : ℝ :=
   sSup ((fun x : ℝ => Real.pi * x * BesselEnvelope.modulus ν x ^ 2) '' Ioi 0)
 
@@ -80,6 +84,7 @@ theorem oscillatoryConstant_def (ν : ℝ) : oscillatoryConstant ν =
 
 /-- The `J` or `Y` error constant `lambda_3` or `lambda_4`.
 Olver, Chapter 12, (4.07)–(4.08), p. 444. -/
+@[expose]
 def oscillatoryErrorConstant (k : Fin 2) (ν : ℝ) : ℝ :=
   sSup ((fun x : ℝ => Real.pi * x * BesselEnvelope.modulus ν x *
     if k = 0 then ‖Complex.besselJ ν x‖ * BesselEnvelope.weight ν x
@@ -110,6 +115,7 @@ theorem constants_properties :
 /-- The exact ordinary square-root Bessel Green kernel in the negative
 simple-pole variable; its Wronskian is `-1/pi`.
 Olver, Chapter 12, §4, pp. 444–445. -/
+@[expose]
 def ordinaryGreenKernel (ν u x t : ℝ) : ℂ :=
   -Real.pi * ((negativePair 0 ν u t).1 * (negativePair 1 ν u x).1 -
     (negativePair 1 ν u t).1 * (negativePair 0 ν u x).1)
@@ -121,6 +127,7 @@ theorem ordinaryGreenKernel_def (ν u x t : ℝ) : ordinaryGreenKernel ν u x t 
 
 /-- The explicit source function-error majorant on the negative interval.
 The source reference is zero for `J` and the left endpoint for `Y`. -/
+@[expose]
 def negativeErrorMajorant (B : ℕ → ℝ → ℂ) (α : EReal)
     (k : Fin 2) (ν u : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   let V := fun s => (eVariationOn (fun t : ℝ => (Real.sqrt |t| : ℂ) * B s t)
@@ -145,6 +152,7 @@ theorem negativeErrorMajorant_def (B : ℕ → ℝ → ℂ) (α : EReal)
 /-- A completely explicit derivative majorant, using the differentiated known
 Green kernel and the already specified function bound. No unknown error occurs
 inside this integral. Olver, Chapter 12, §4 and Chapter6 §10. -/
+@[expose]
 def negativeDerivativeMajorant (ψ : ℝ → ℂ) (B : ℕ → ℝ → ℂ)
     (α : EReal) (k : Fin 2) (ν u : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   ∫ t in (if k = 0 then Ioo x 0 else {t : ℝ | α < (t : EReal) ∧ t < x}),

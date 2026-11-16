@@ -33,7 +33,7 @@ near the origin, and the identity is continued through the cut-plane continuatio
 for products (`SpecialValues.tan_mul`, `SpecialValues.tan_inv`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology

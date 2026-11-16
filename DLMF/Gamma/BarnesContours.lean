@@ -20,7 +20,7 @@ The geometry is `Complex.BarnesContour`; actual absolute integrability is assert
 separately from each evaluated integral.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real

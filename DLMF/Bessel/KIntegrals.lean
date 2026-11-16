@@ -26,7 +26,7 @@ and the substitution `u = 1 + 2t` turns this into DLMF 10.32.8,
 * `besselK_eq_integral_Ioi_one`: the Laplace-type integral DLMF 10.32.8.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Set DLMF.Confluent
 open scoped Real

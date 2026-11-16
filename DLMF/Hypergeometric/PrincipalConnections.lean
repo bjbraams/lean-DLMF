@@ -18,7 +18,7 @@ Source: Kristensson, *Second Order Differential Equations*, Chapter 5,
 Theorem 5.5, pp. 84–86, and §5.6.1, pp. 89–90; DLMF 15.8.2, 15.8.4.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Real Topology
@@ -27,6 +27,7 @@ namespace DLMF.Hypergeometric.GaussConnection
 
 /-- The principal connection expression at infinity, before taking removable
 integer-exponent-difference limits. Kristensson, Theorem 5.5, pp. 84–86. -/
+@[expose]
 def atInfinity (a b c z : ℂ) : ℂ :=
   Real.pi / sin (Real.pi * (b - a)) *
     ((-z) ^ (-a) * regularizedGaussHypergeometric a (1 + a - c) (1 + a - b) z⁻¹ /
@@ -44,6 +45,7 @@ theorem atInfinity_def (a b c z : ℂ) : atInfinity a b c z =
 
 /-- The principal connection expression at one. Kristensson, Chapter 5,
 §5.6.1, pp. 89–90. Integer exponent differences require its parameter limit. -/
+@[expose]
 def atOne (a b c z : ℂ) : ℂ :=
   Real.pi / sin (Real.pi * (c - a - b)) *
     (regularizedGaussHypergeometric a b (1 + a + b - c) (1 - z) /

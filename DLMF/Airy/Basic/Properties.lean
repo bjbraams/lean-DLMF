@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Basic
+public import DLMF.Airy.Basic.Definitions
 public import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
@@ -42,7 +42,7 @@ The proofs use only the calculus of `₀F̃₁` in `DLMF.Bessel.Basic.Regularize
 `DLMF.Airy.Basic.Connections`, the Maclaurin series in `DLMF.Airy.Basic.Maclaurin`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real ComplexConjugate

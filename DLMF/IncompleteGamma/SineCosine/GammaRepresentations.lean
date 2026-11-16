@@ -47,7 +47,7 @@ Ordinary limits at infinity in DLMF 8.21.12 and 8.21.13 need `Re a < 1`; other v
 interpreted by continuation in the parameter.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -58,36 +58,44 @@ open DLMF.Core
 namespace DLMF.Confluent
 
 /-- Generalized lower sine integral on the logarithmic plane away from its parameter poles. -/
+@[expose]
 def genSinIntOnLog (a w : ℂ) : ℂ :=
   exp (a*w)*∑' k : ℕ, (-1 : ℂ)^k*exp ((2*k+1 : ℂ)*w)/((2*k+a+1)*(2*k+1).factorial)
 
 /-- Generalized lower cosine integral on the logarithmic plane away from its parameter poles. -/
+@[expose]
 def genCosIntOnLog (a w : ℂ) : ℂ :=
   exp (a*w)*∑' k : ℕ, (-1 : ℂ)^k*exp ((2*k : ℂ)*w)/((2*k+a)*(2*k).factorial)
 
 /-- Generalized upper sine integral, entire in a. -/
+@[expose]
 def genSinIntTailOnLog (a w : ℂ) : ℂ :=
   (exp (π*I*a/2)*upperIncompleteGammaOnLog a (w-π*I/2)-exp (-π*I*a/2)*upperIncompleteGammaOnLog a
       (w+π*I/2))/(2*I)
 
 /-- Generalized upper cosine integral, entire in a. -/
+@[expose]
 def genCosIntTailOnLog (a w : ℂ) : ℂ :=
   (exp (π*I*a/2)*upperIncompleteGammaOnLog a (w-π*I/2)+exp
       (-π*I*a/2)*upperIncompleteGammaOnLog a (w+π*I/2))/2
 
 /-- Principal branch for nonzero z by continued logarithmic coordinates. -/
+@[expose]
 def genSinInt (a z : ℂ) : ℂ :=
   genSinIntOnLog a (log z)
 
 /-- Principal branch for nonzero z by continued logarithmic coordinates. -/
+@[expose]
 def genCosInt (a z : ℂ) : ℂ :=
   genCosIntOnLog a (log z)
 
 /-- Principal branch for nonzero z by continued logarithmic coordinates. -/
+@[expose]
 def genSinIntTail (a z : ℂ) : ℂ :=
   genSinIntTailOnLog a (log z)
 
 /-- Principal branch for nonzero z by continued logarithmic coordinates. -/
+@[expose]
 def genCosIntTail (a z : ℂ) : ℂ :=
   genCosIntTailOnLog a (log z)
 
@@ -146,6 +154,7 @@ theorem summable_genTrig_coeff (a z : ℂ) (ε : ℕ) :
     _ = _ := by simp only [Function.comp_apply,mul_one]
 
 /-- Terms of the generalized trigonometric series, with a finite set of indices removed. -/
+@[expose]
 noncomputable def GeneralizedTrigIntegrals.trigTerm (z : ℂ) (ε : ℕ) (s : Finset ℕ)
     (k : ℕ) (a : ℂ) : ℂ :=
   if k ∈ s then 0 else (-1:ℂ)^k*z^(2*k+ε)/(((2*k+ε).factorial : ℂ)*(((2*k+ε:ℕ):ℂ)+a))
@@ -560,10 +569,12 @@ theorem genCosIntTail_horizontal_integral {a : ℂ} (ha : a.re < 1) {z : ℂ} (h
   simpa using h
 
 /-- Γ(a)sin(πa/2), with removable even-integer singularities filled by limits. -/
+@[expose]
 def gammaSinHalfPiContinued (a : ℂ) : ℂ :=
   limUnder (𝓝[≠] a) (fun b : ℂ => Gamma b*sin (π*b/2))
 
 /-- Γ(a)cos(πa/2), with removable odd-integer singularities filled by limits. -/
+@[expose]
 def gammaCosHalfPiContinued (a : ℂ) : ℂ :=
   limUnder (𝓝[≠] a) (fun b : ℂ => Gamma b*cos (π*b/2))
 

@@ -15,12 +15,13 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
 only the six anharmonic argument transformations.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Finset
 namespace DLMF.Hypergeometric.TransformationGroups
 
 /-- The Gauss parameters and argument obtained from the six zero-sum coordinates,
 Rao–Lakshminarayanan (3.8)–(3.11), synopsis RL-3.02. -/
+@[expose]
 def kummerCubeParameters (x : Fin 6 → ℂ) : Fin 4 → ℂ :=
   ![1 / 2 + x 0 + x 1 + x 2, 1 / 2 + x 0 + x 1 + x 3,
     1 + x 0 - x 5, -(x 0 + x 5) / (x 2 + x 3)]

@@ -15,7 +15,7 @@ pp. 130–134, synopsis O-4.12. The full expansion uses the same canonical
 Debye polynomials as the modified-function expansions, evaluated at coth(alpha).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 

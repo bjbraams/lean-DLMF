@@ -41,7 +41,7 @@ using concavity of `t ↦ log(1 - q^t)`. The monotonicity statements 5.18.8–5.
 concavity of differences of such logarithms.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set DLMF.QSeries
 open scoped Real Topology
@@ -51,7 +51,8 @@ noncomputable section
 namespace DLMF.Gamma
 
 /-- q-factorial, DLMF 5.18.2. -/
-@[dlmf 5.18.E2]
+@[expose,
+  dlmf 5.18.E2]
 def qFactorial (q : ℂ) (n : ℕ) : ℂ :=
   qPochhammer q q n * (1 - q) ^ (-(n : ℂ))
 
@@ -115,7 +116,8 @@ theorem qGamma_two {q : ℂ} (hq : ‖q‖ < 1) : qGamma q 2 = 1 := by
     simpa [show (1 : ℂ) + 1 = 2 by ring] using this
 
 /-- q-beta function, DLMF 5.18.11. -/
-@[dlmf 5.18.E11]
+@[expose,
+  dlmf 5.18.E11]
 def qBeta (q a b : ℂ) : ℂ :=
   qGamma q a * qGamma q b / qGamma q (a + b)
 
@@ -131,9 +133,11 @@ namespace QGammaLimit
 open Finset
 
 /-- `log (1 - q ^ t)`, the logarithm of a factor of `(q^t;q)_∞`. -/
+@[expose]
 def g (q t : ℝ) : ℝ := Real.log (1 - q ^ t)
 
 /-- The `q`-number `[t]_q = (1 - q^t)/(1 - q)`. -/
+@[expose]
 def qNum (q t : ℝ) : ℝ := (1 - q ^ t) / (1 - q)
 
 variable {q x : ℝ}
@@ -207,10 +211,12 @@ theorem g_concave_two (hq0 : 0 < q) (hq1 : q < 1) {t : ℝ} (ht : 1 < t) (hx0 : 
   linarith
 
 /-- The partial log-sums of the products in `qGamma`. -/
+@[expose]
 def logPartialSum (q x : ℝ) (N : ℕ) : ℝ :=
   ∑ k ∈ range N, g q ((k : ℝ) + 1) - ∑ k ∈ range N, g q (x + k)
 
 /-- The first `n` (resp. `n + 1`) terms of `D`. -/
+@[expose]
 def logPartialSumShift (q x : ℝ) (n : ℕ) : ℝ :=
   ∑ k ∈ range n, g q ((k : ℝ) + 1) - ∑ k ∈ range (n + 1), g q (x + k)
 
@@ -273,6 +279,7 @@ theorem logPartialSum_upper (hq0 : 0 < q) (hq1 : q < 1) (hx0 : 0 ≤ x) (hx1 : x
     linarith
 
 /-- The finite truncations of `qGamma q x`, as real numbers. -/
+@[expose]
 def r (q x : ℝ) (N : ℕ) : ℝ :=
   (∏ k ∈ range N, (1 - q ^ (k + 1))) / (∏ k ∈ range N, (1 - q ^ (x + k))) *
     (1 - q) ^ (1 - x)
@@ -370,6 +377,7 @@ theorem tendsto_r_complex (hq0 : 0 < q) (hq1 : q < 1) (hx0 : 0 < x) :
   rfl
 
 /-- The logarithmic bound expressed through `q`-numbers. -/
+@[expose]
 def logQNumSum (q x : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   ∑ k ∈ range n, Real.log (qNum q ((k : ℝ) + 1)) -
     ∑ k ∈ range (n + 1), Real.log (qNum q (x + k)) + x * Real.log (qNum q t)
@@ -615,6 +623,7 @@ theorem sq_mul_exp_div_lt {b a t : ℝ} (hb : 0 < b) (hba : b < a) (ht : 0 < t) 
   nlinarith [this]
 
 /-- `log (1 - e^{-ct})`. -/
+@[expose]
 def ell (c t : ℝ) : ℝ := Real.log (1 - Real.exp (-(c * t)))
 
 /-- `t ↦ log(1 - e^(-ct))` has derivative `c/(e^(ct) - 1)` for `c, t > 0`. -/
@@ -688,6 +697,7 @@ theorem g_one (q : ℝ) : g q 1 = Real.log (1 - q) := by
   simp [g]
 
 /-- The difference of the logarithmic factors for the bases `p` and `q`. -/
+@[expose]
 def logFactorDiff (q p t : ℝ) : ℝ := g p t - g q t
 
 /-- For `0 < q < p < 1`, `G(t) = log(1 - p^t) - log(1 - q^t)` is strictly concave on `(0, ∞)`. -/
@@ -742,6 +752,7 @@ theorem logFactorDiff_step_right (hq0 : 0 < q) (hqp : q < p) (hp1 : p < 1)
   rwa [hpt] at h
 
 /-- The difference of the logarithms of the truncations `r p x N` and `r q x N`. -/
+@[expose]
 def logTruncDiff (q p x : ℝ) (N : ℕ) : ℝ :=
   ∑ k ∈ range N, (logFactorDiff q p ((k : ℝ) + 1) - logFactorDiff q p (x + k)) + (1 - x) *
       logFactorDiff q p 1

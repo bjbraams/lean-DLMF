@@ -19,7 +19,7 @@ transcendent. The source is Duverney, *An Introduction to Hypergeometric Functio
 Chapter 2, equations (2.80)–(2.90), and Appendix A.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter MeasureTheory Set Finset
 open scoped Topology Real

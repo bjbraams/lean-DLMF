@@ -82,7 +82,7 @@ proves the elementary identities of §§19.15–19.16.
   (`Carlson.*`), reused here through bridge theorems.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology
@@ -98,7 +98,8 @@ namespace DLMF.EllipticIntegrals
 `R_{1/2}` in (19.16.17)). When some `zⱼ` lies off the slit plane (DLMF allows `zⱼ = 0`
 "without destroying convergence", §19.16(iii)), the value is the limit from the slit domain;
 where that limit does not exist the value is junk. -/
-@[dlmf 19.16.E8]
+@[expose,
+  dlmf 19.16.E8]
 def symmetricEllipticR {ι : Type*} [Fintype ι] (a : ℂ) (b z : ι → ℂ) : ℂ := by
   classical
   exact if z ∈ Carlson.carlsonRSlitDomain then Carlson.carlsonR (-a) b z
@@ -158,7 +159,8 @@ theorem symmetricEllipticR_eq_integral {ι : Type*} [Fintype ι] {a a' : ℂ} {b
   rw [hS]; field_simp
 
 /-- DLMF 19.16.10 (the conjugate exponent `a' = -a + ∑ bⱼ`) as used in (19.16.9). -/
-@[dlmf 19.16.E10]
+@[expose,
+  dlmf 19.16.E10]
 def symmetricEllipticRConjugateExponent {ι : Type*} [Fintype ι] (a : ℂ) (b : ι → ℂ) :
     ℂ := -a + ∑ i, b i
 

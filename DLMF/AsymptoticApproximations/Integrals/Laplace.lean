@@ -38,7 +38,7 @@ annular sector `θ₁ ≤ θ ≤ θ₂`, `r → ∞`, written as the filter `atT
 with `z^ν = r^ν e^{iνθ}`, so no branch cut of `ph z` enters.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology Real Nat

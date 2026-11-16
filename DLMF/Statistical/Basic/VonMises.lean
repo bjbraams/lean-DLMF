@@ -14,7 +14,7 @@ Temme, *Special Functions* (1996), §11.5, (11.85)–(11.89), synopsis TEM-11-20
 The angular density is normalized by the upstream real modified Bessel function.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory
 open scoped Real
 namespace DLMF.Statistical
@@ -22,6 +22,7 @@ namespace DLMF.Statistical
 /-- The von Mises angular distribution function, Temme (11.85), synopsis TEM-11-20.
 For `κ ≥ 0`, it is a cumulative distribution on `[-π,π]`; the integral formula
 also defines its extension to every real `θ,κ`. -/
+@[expose]
 def Real.vonMisesCDF (θ κ : ℝ) : ℝ :=
   (∫ t : ℝ in -Real.pi..θ, Real.exp (κ * Real.cos t)) /
     (2 * Real.pi * Real.besselI 0 κ)

@@ -16,7 +16,7 @@ transformation of DLMF 17.10.2. Joint annular continuity extends the identity th
 the central q-lattice excluded by the intermediate Gaussian representation.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology

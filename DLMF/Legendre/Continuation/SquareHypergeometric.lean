@@ -27,7 +27,7 @@ possible whenever the corresponding coefficient is nonzero.
 * `associatedP_square_hypergeometric`: DLMF 14.3.17 as a boundary-value limit.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat

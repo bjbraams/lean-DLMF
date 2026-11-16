@@ -37,7 +37,7 @@ Ferrers and associated Legendre functions, integrals over `(0, π)` and `(0, ∞
   DLMF 14.6.7 and 14.6.8 on the principal complex sheet.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -50,6 +50,7 @@ namespace DLMF.Legendre
 /-! ### Helpers for DLMF 14.12.1 -/
 
 /-- The substitution `u = (1 - cos s)/(1 - cos θ)` of DLMF 14.12.1. -/
+@[expose]
 noncomputable def MehlerDirichlet.substitution (θ s : ℝ) : ℝ := (1 - Real.cos s) / (1 - Real.cos θ)
 
 /-- Change of variables `u = (1 - cos s)/(1 - cos θ)` from `(0, 1)` to `(0, θ)`. -/
@@ -442,7 +443,8 @@ theorem associatedP_nat_integral (n m : ℕ) (hmn : m ≤ n) {x : ℝ} (hx : 1 <
 
 /-- DLMF 14.12.10: the upper limit `u = ½ ln((x+1)/(x−1))` (for `x > 1`) used in 14.12.9 and in the
 uniform expansions of 14.15(ii). -/
-@[dlmf 14.12.E10]
+@[expose,
+  dlmf 14.12.E10]
 def legendreUCoordinate (x : ℝ) : ℝ :=
   1/2*Real.log ((x+1)/(x-1))
 

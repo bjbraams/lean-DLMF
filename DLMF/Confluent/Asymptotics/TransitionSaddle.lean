@@ -19,7 +19,7 @@ has an analytic local inverse. The transformed amplitude has value one and deriv
 has an exponentially small tail.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology
@@ -27,10 +27,13 @@ open scoped Real Topology
 namespace DLMF.Confluent.KummerTransition
 
 /-- The Laplace phase `t - log(1+t)` of the diagonal Tricomi integral. -/
+@[expose]
 def phase (t : ℝ) : ℝ := t - Real.log (1+t)
 /-- The analytic factor of the double zero of the Tricomi phase. -/
+@[expose]
 def quadraticFactor (t : ℝ) : ℝ := ∫ τ : ℝ in 0..1, τ/(1+t*τ)
 /-- The signed quadratic saddle coordinate at zero. -/
+@[expose]
 def coordinate (t : ℝ) : ℝ := DoubleZeroSqrt.signedSqrt quadraticFactor 0 t
 
 /-- The quadratic phase factor is analytic at zero. -/
@@ -183,6 +186,7 @@ lemma inverse_second_derivative {T : ℝ → ℝ} (hT : AnalyticAt ℝ T 0)
   exact hh.congr_deriv (by simp only [_root_.id,zero_mul,add_zero,one_mul,hPd.deriv];ring)
 
 /-- The transformed Tricomi amplitude after the quadratic saddle substitution. -/
+@[expose]
 def amplitude (T : ℝ → ℝ) (a : ℂ) (s : ℝ) : ℂ :=
   ((dslope T 0 s : ℝ) : ℂ)^(a-1)*((1+T s:ℝ):ℂ)^(-a-1)*((deriv T s:ℝ):ℂ)
 

@@ -44,7 +44,7 @@ The type `Fin 3 → ℝ` carries the sup norm in Mathlib, so every Euclidean len
 written with `vecNorm a = √(a ⬝ᵥ a)` (DLMF 1.6.3), never with `‖·‖`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology Matrix
@@ -55,14 +55,16 @@ namespace DLMF.AlgebraicAnalytic
 
 /-- DLMF §1.4(ii): `f` has a simple discontinuity at `c` when both one-sided limits
 `f(c+)`, `f(c-)` exist and differ. -/
-@[dlmf 1.4.ii]
+@[expose,
+  dlmf 1.4.ii]
 def IsSimpleDiscontinuity (f : ℝ → ℝ) (c : ℝ) : Prop :=
   ∃ l r : ℝ, Tendsto f (𝓝[<] c) (𝓝 l) ∧ Tendsto f (𝓝[>] c) (𝓝 r) ∧ l ≠ r
 
 /-- DLMF §1.4(ii): `f` is piecewise (sectionally) continuous on the interval `I` if it is
 continuous on `I` save for finitely many points of `I`, at each of which both one-sided limits
 (within `I`) exist. This allows simple discontinuities and removable singularities. -/
-@[dlmf 1.4.ii]
+@[expose,
+  dlmf 1.4.ii]
 def IsPiecewiseContinuousOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
   ∃ s : Finset ℝ, (∀ x ∈ I, x ∉ s → ContinuousWithinAt f I x) ∧
     ∀ c ∈ s, c ∈ I →
@@ -70,7 +72,8 @@ def IsPiecewiseContinuousOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
 
 /-- DLMF §1.5(i): `f(x, y)` is piecewise continuous on `I₁ × I₂` if it is piecewise continuous
 in `x` for each `y ∈ I₂` and piecewise continuous in `y` for each `x ∈ I₁`. -/
-@[dlmf 1.5.i]
+@[expose,
+  dlmf 1.5.i]
 def IsPiecewiseContinuousOnProd (f : ℝ × ℝ → ℝ) (I₁ I₂ : Set ℝ) : Prop :=
   (∀ y ∈ I₂, IsPiecewiseContinuousOn (fun x => f (x, y)) I₁) ∧
     ∀ x ∈ I₁, IsPiecewiseContinuousOn (fun y => f (x, y)) I₂
@@ -80,7 +83,8 @@ def IsPiecewiseContinuousOnProd (f : ℝ × ℝ → ℝ) (I₁ I₂ : Set ℝ) :
 /-- DLMF 1.4.24: the Cauchy principal value of `∫ₐᵇ f` at the interior point `c ∈ (a, b)`
 is `v`: the integrals over `[a, c - ε]` and `[c + ε, b]` exist for
 `0 < ε < min (c - a) (b - c)`, and their sum tends to `v` as `ε → 0+`. -/
-@[dlmf 1.4.E24]
+@[expose,
+  dlmf 1.4.E24]
 def HasCauchyPrincipalValue (f : ℝ → ℂ) (a b c : ℝ) (v : ℂ) : Prop :=
   a < c ∧ c < b ∧
     (∀ ε, 0 < ε → ε < min (c - a) (b - c) →
@@ -89,7 +93,8 @@ def HasCauchyPrincipalValue (f : ℝ → ℂ) (a b c : ℝ) (v : ℂ) : Prop :=
 
 /-- DLMF 1.4.25: the principal value of `∫_{-∞}^{∞} f` is `v`: `∫_{-b}^{b} f` exists for every
 `b > 0` and tends to `v` as `b → ∞`. -/
-@[dlmf 1.4.E25]
+@[expose,
+  dlmf 1.4.E25]
 def HasPrincipalValueAtInfinity (f : ℝ → ℂ) (v : ℂ) : Prop :=
   (∀ b, 0 < b → IntervalIntegrable f volume (-b) b) ∧
     Tendsto (fun b : ℝ => ∫ x in -b..b, f x) atTop (𝓝 v)
@@ -98,35 +103,40 @@ def HasPrincipalValueAtInfinity (f : ℝ → ℂ) (v : ℂ) : Prop :=
 
 /-- DLMF 1.5.3–1.5.4: the partial derivative `∂f/∂xᵢ` at `x`, the derivative of the section
 `t ↦ f (x₁, …, t, …, xₙ)` at `t = xᵢ` (zero when this derivative does not exist). -/
-@[dlmf 1.5.E3, dlmf 1.5.E4]
+@[expose,
+  dlmf 1.5.E3, dlmf 1.5.E4]
 def partialDeriv {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (i : Fin n)
     (f : (Fin n → ℝ) → E) (x : Fin n → ℝ) : E :=
   deriv (fun t => f (Function.update x i t)) (x i)
 
 /-- DLMF 1.5.38: the Jacobian `∂(f, g)/∂(x, y)` of two functions of `(x, y)`, the determinant
 of the matrix of partial derivatives (each one the derivative of a section, 1.5.3–1.5.4). -/
-@[dlmf 1.5.E38]
+@[expose,
+  dlmf 1.5.E38]
 def jacobianDet2 (f g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   Matrix.det !![deriv (fun t => f (t, p.2)) p.1, deriv (fun t => f (p.1, t)) p.2;
     deriv (fun t => g (t, p.2)) p.1, deriv (fun t => g (p.1, t)) p.2]
 
 /-- DLMF 1.5.40: the Jacobian `∂(f, g, h)/∂(x, y, z)` of three functions of `(x, y, z)`, the
 determinant of the matrix of partial derivatives. -/
-@[dlmf 1.5.E40]
+@[expose,
+  dlmf 1.5.E40]
 def jacobianDet3 (f g h : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : ℝ :=
   Matrix.det (Matrix.of ![fun j => partialDeriv j f x, fun j => partialDeriv j g x,
     fun j => partialDeriv j h x])
 
 /-- DLMF 1.5.14: cylindrical coordinates, `(r, φ, z) ↦ (r cos φ, r sin φ, z)`. The DLMF ranges
 `0 ≤ r`, `0 ≤ φ ≤ 2π` are not imposed on the map. -/
-@[dlmf 1.5.E14]
+@[expose,
+  dlmf 1.5.E14]
 def cylindricalCoord (q : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![q 0 * Real.cos (q 1), q 0 * Real.sin (q 1), q 2]
 
 /-- DLMF 1.5.16: spherical coordinates (physicists' convention), `(ρ, θ, φ) ↦
 (ρ sin θ cos φ, ρ sin θ sin φ, ρ cos θ)`; `θ` is the polar and `φ` the azimuthal angle. The
 DLMF ranges `0 ≤ ρ`, `0 ≤ θ ≤ π`, `0 ≤ φ ≤ 2π` are not imposed on the map. -/
-@[dlmf 1.5.E16]
+@[expose,
+  dlmf 1.5.E16]
 def sphericalCoord (q : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![q 0 * Real.sin (q 1) * Real.cos (q 2), q 0 * Real.sin (q 1) * Real.sin (q 2),
     q 0 * Real.cos (q 1)]
@@ -135,14 +145,16 @@ def sphericalCoord (q : Fin 3 → ℝ) : Fin 3 → ℝ :=
 
 /-- DLMF 1.6.3: the magnitude `‖a‖ = √(a · a)` of a vector of `ℝ³` (the Euclidean norm; the
 Mathlib norm on `Fin 3 → ℝ` is the sup norm). -/
-@[dlmf 1.6.E3]
+@[expose,
+  dlmf 1.6.E3]
 def vecNorm (a : Fin 3 → ℝ) : ℝ :=
   Real.sqrt (a ⬝ᵥ a)
 
 /-- DLMF 1.6.14: the Levi-Civita symbol `ε_{jkℓ}` on `{1, 2, 3}` (here `Fin 3`), `+1` for an
 even and `-1` for an odd permutation of `(1, 2, 3)` and `0` otherwise. It is given by the
 closed formula `(j - k)(k - ℓ)(ℓ - j)/2`; `leviCivita_perm` identifies it with the sign. -/
-@[dlmf 1.6.E14]
+@[expose,
+  dlmf 1.6.E14]
 def leviCivita (j k l : Fin 3) : ℤ :=
   ((j : ℤ) - k) * ((k : ℤ) - l) * ((l : ℤ) - j) / 2
 
@@ -150,17 +162,20 @@ def leviCivita (j k l : Fin 3) : ℤ :=
 
 /-- DLMF 1.6.19–1.6.20: the gradient `∇f = (∂f/∂x, ∂f/∂y, ∂f/∂z)` of a scalar function on
 `ℝ³`. -/
-@[dlmf 1.6.E19, dlmf 1.6.E20]
+@[expose,
+  dlmf 1.6.E19, dlmf 1.6.E20]
 def grad (f : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i => partialDeriv i f x
 
 /-- DLMF 1.6.21: the divergence `∇ · F = ∂F₁/∂x + ∂F₂/∂y + ∂F₃/∂z`. -/
-@[dlmf 1.6.E21]
+@[expose,
+  dlmf 1.6.E21]
 def divergence (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) : ℝ :=
   ∑ i, partialDeriv i (fun y => F y i) x
 
 /-- DLMF 1.6.22: the curl `∇ × F = (∂F₃/∂y - ∂F₂/∂z, ∂F₁/∂z - ∂F₃/∂x, ∂F₂/∂x - ∂F₁/∂y)`. -/
-@[dlmf 1.6.E22]
+@[expose,
+  dlmf 1.6.E22]
 def curl (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![partialDeriv 1 (fun y => F y 2) x - partialDeriv 2 (fun y => F y 1) x,
     partialDeriv 2 (fun y => F y 0) x - partialDeriv 0 (fun y => F y 2) x,
@@ -168,12 +183,14 @@ def curl (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) : Fin 3 →
 
 /-- DLMF 1.6.30 (and 1.5.15): the Laplacian `∇²f = ∂²f/∂x² + ∂²f/∂y² + ∂²f/∂z²`;
 `laplacian_eq_div_grad` is 1.6.30, `∇²f = ∇ · (∇f)`. -/
-@[dlmf 1.6.E30]
+@[expose,
+  dlmf 1.6.E30]
 def laplacian (f : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : ℝ :=
   ∑ i, partialDeriv i (fun y => partialDeriv i f y) x
 
 /-- DLMF 1.6.34: the vector Laplacian `∇²F`, the Laplacian of each Cartesian component. -/
-@[dlmf 1.6.E34]
+@[expose,
+  dlmf 1.6.E34]
 def vectorLaplacian (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i => laplacian (fun y => F y i) x
 
@@ -181,23 +198,27 @@ def vectorLaplacian (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) 
 
 /-- DLMF 1.6.36: the length `∫ₐᵇ ‖c'(t)‖ dt` of a path `c : ℝ → ℝ³`, with the Euclidean
 magnitude `vecNorm` and `c'(t)` the componentwise derivative (1.6.35). -/
-@[dlmf 1.6.E35, dlmf 1.6.E36]
+@[expose,
+  dlmf 1.6.E35, dlmf 1.6.E36]
 def pathLength (c : ℝ → Fin 3 → ℝ) (a b : ℝ) : ℝ :=
   ∫ t in a..b, vecNorm (deriv c t)
 
 /-- DLMF 1.6.37: the path integral `∫_c f ds = ∫ₐᵇ f(c(t)) ‖c'(t)‖ dt`. -/
-@[dlmf 1.6.E37]
+@[expose,
+  dlmf 1.6.E37]
 def pathIntegral (f : (Fin 3 → ℝ) → ℝ) (c : ℝ → Fin 3 → ℝ) (a b : ℝ) : ℝ :=
   ∫ t in a..b, f (c t) * vecNorm (deriv c t)
 
 /-- DLMF 1.6.38: the line integral `∫_c F · ds = ∫ₐᵇ F(c(t)) · c'(t) dt`. -/
-@[dlmf 1.6.E38]
+@[expose,
+  dlmf 1.6.E38]
 def lineIntegral (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (c : ℝ → Fin 3 → ℝ) (a b : ℝ) : ℝ :=
   ∫ t in a..b, F (c t) ⬝ᵥ deriv c t
 
 /-- DLMF §1.6(iv): `c` on `[a, b]` (`a < b`) traces a simple closed curve: `c(a) = c(b)` and
 `c` is one-to-one on `[a, b)`. -/
-@[dlmf 1.6.iv]
+@[expose,
+  dlmf 1.6.iv]
 def IsSimpleClosedPath {X : Type*} (c : ℝ → X) (a b : ℝ) : Prop :=
   a < b ∧ c a = c b ∧ InjOn c (Ico a b)
 
@@ -205,12 +226,14 @@ def IsSimpleClosedPath {X : Type*} (c : ℝ → X) (a b : ℝ) : Prop :=
 
 /-- DLMF 1.6.46: the tangent vector `T_u = ∂Φ/∂u` of a parametrized surface `Φ(u, v)`
 (1.6.45). -/
-@[dlmf 1.6.E45, dlmf 1.6.E46]
+@[expose,
+  dlmf 1.6.E45, dlmf 1.6.E46]
 def tangentU (Φ : ℝ × ℝ → Fin 3 → ℝ) (p : ℝ × ℝ) : Fin 3 → ℝ :=
   deriv (fun u => Φ (u, p.2)) p.1
 
 /-- DLMF 1.6.47: the tangent vector `T_v = ∂Φ/∂v` of a parametrized surface `Φ(u, v)`. -/
-@[dlmf 1.6.E47]
+@[expose,
+  dlmf 1.6.E47]
 def tangentV (Φ : ℝ × ℝ → Fin 3 → ℝ) (p : ℝ × ℝ) : Fin 3 → ℝ :=
   deriv (fun v => Φ (p.1, v)) p.2
 
@@ -229,22 +252,26 @@ lemma tangentV_eq_fderiv {Φ : ℝ × ℝ → Fin 3 → ℝ} {p : ℝ × ℝ}
   simpa only [tangentV, id_eq, Function.comp_def, mul_one] using h.deriv
 
 /-- DLMF §1.6(v): the parametrized surface `Φ` is smooth at `p` if `T_u × T_v ≠ 0` there. -/
-@[dlmf 1.6.v]
+@[expose,
+  dlmf 1.6.v]
 def IsSmoothSurfaceAt (Φ : ℝ × ℝ → Fin 3 → ℝ) (p : ℝ × ℝ) : Prop :=
   tangentU Φ p ⨯₃ tangentV Φ p ≠ 0
 
 /-- DLMF 1.6.48: the area `A(S) = ∬_D ‖T_u × T_v‖ du dv` of the surface `Φ(D)`. -/
-@[dlmf 1.6.E48]
+@[expose,
+  dlmf 1.6.E48]
 def surfaceArea (Φ : ℝ × ℝ → Fin 3 → ℝ) (D : Set (ℝ × ℝ)) : ℝ :=
   ∫ p in D, vecNorm (tangentU Φ p ⨯₃ tangentV Φ p)
 
 /-- DLMF 1.6.54: the integral `∬_S f dS = ∬_D f(Φ(u, v)) ‖T_u × T_v‖ du dv`. -/
-@[dlmf 1.6.E54]
+@[expose,
+  dlmf 1.6.E54]
 def surfaceIntegral (f : (Fin 3 → ℝ) → ℝ) (Φ : ℝ × ℝ → Fin 3 → ℝ) (D : Set (ℝ × ℝ)) : ℝ :=
   ∫ p in D, f (Φ p) * vecNorm (tangentU Φ p ⨯₃ tangentV Φ p)
 
 /-- DLMF 1.6.55: the flux `∬_S F · dS = ∬_D F(Φ(u, v)) · (T_u × T_v) du dv`. -/
-@[dlmf 1.6.E55]
+@[expose,
+  dlmf 1.6.E55]
 def fluxIntegral (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (Φ : ℝ × ℝ → Fin 3 → ℝ)
     (D : Set (ℝ × ℝ)) : ℝ :=
   ∫ p in D, F (Φ p) ⬝ᵥ (tangentU Φ p ⨯₃ tangentV Φ p)

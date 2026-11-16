@@ -19,7 +19,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
 §5 and Exercise 5.1, pp. 447–448.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ODE MeasureTheory
 open scoped Real Topology

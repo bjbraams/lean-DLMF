@@ -54,7 +54,7 @@ The derivatives follow from the inverse function theorem applied to `F(·|m)`, w
 is positive.
 -/
 
-@[expose] public section
+public section
 
 open Real Set Filter
 open scoped Topology
@@ -268,7 +268,8 @@ theorem jacobi_zero_param (u : ℝ) :
       Real.jacobiAmOfParameter_zero_param]
 
 /-- Jacobi's inverse function `arcsn(x|m) = F(arcsin x|m)` (Duverney (5.56)). -/
-@[dlmf 22.15.E4]
+@[expose,
+  dlmf 22.15.E4]
 def Real.jacobiArcsnOfParameter (x m : ℝ) : ℝ := Real.incompleteEllipticFOfParameter (arcsin x) m
 
 /-- `sn(arcsn x) = x` for `|x| ≤ 1`. -/

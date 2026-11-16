@@ -35,7 +35,7 @@ The classical statements with parameter hypotheses are in `DLMF.Confluent.Recurr
 `DLMF.Confluent.Basic`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set FormalMultilinearSeries DLMF.Hypergeometric
 open scoped Real Nat Topology ENNReal

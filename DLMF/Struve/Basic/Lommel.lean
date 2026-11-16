@@ -31,7 +31,7 @@ The series, the differential equation and the continuation `lommelCapital` of th
 Lommel function to exceptional parameters are in `DLMF.Struve.Lommel`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex DLMF.Hypergeometric
 open scoped Real
@@ -41,23 +41,27 @@ namespace DLMF.Struve
 open DLMF.Bessel
 
 /-- The finite product of the first `k` factors `(μ+2j+1)²-ν²` in the Lommel series denominator. -/
-@[dlmf 11.9.E4]
+@[expose,
+  dlmf 11.9.E4]
 def lommelA (μ ν : ℂ) (k : ℕ) : ℂ :=
   ∏ j ∈ Finset.range k, ((μ+2*j+1)^2-ν^2)
 
 /-- Nonexceptional parameters of the small Lommel function. -/
+@[expose]
 def LommelRegular (μ ν : ℂ) : Prop :=
   ∀ n : ℕ, μ-ν ≠ -(2*n+1) ∧ μ+ν ≠ -(2*n+1)
 
 /-- The totalized Lommel series `z^(μ+1) Σ (-1)^k z^(2k)/A(μ,ν,k+1)` on the principal power
 branch. -/
-@[dlmf 11.9.E3]
+@[expose,
+  dlmf 11.9.E3]
 def lommelS (μ ν z : ℂ) : ℂ :=
   z^(μ+1) * ∑' k : ℕ, (-1)^k*z^(2*k)/lommelA μ ν (k+1)
 
 /-- The regular-parameter capital Lommel solution obtained by adding the prescribed Gamma-weighted
 J and Y connection terms to the Lommel series. -/
-@[dlmf 11.9.E5]
+@[expose,
+  dlmf 11.9.E5]
 def lommelCapitalRegular (μ ν z : ℂ) : ℂ :=
   lommelS μ ν z + 2^(μ-1)*Gamma ((μ+ν+1)/2)*Gamma ((μ-ν+1)/2)*
     (sin ((μ-ν)*π/2)*besselJ ν z-cos ((μ-ν)*π/2)*besselY ν z)

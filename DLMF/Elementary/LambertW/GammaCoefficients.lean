@@ -17,7 +17,7 @@ The inverse of the incomplete-gamma saddle coordinate gives a convergent paramet
 Lambert coefficients, since both satisfy the same quadratic convolution recurrence.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Filter
 open scoped Nat Topology

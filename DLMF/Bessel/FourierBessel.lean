@@ -17,13 +17,14 @@ synopsis TEM-09-16. Positive zeros are completely enumerated, with the first
 zero at index zero. Partial sums are ordered; no absolute convergence is asserted.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter MeasureTheory
 open scoped Real Nat Topology
 namespace DLMF.Bessel
 
 /-- A complete increasing enumeration of the positive `J_ν` zeros, Temme
 Theorem 9.3 and §9.8, synopses TEM-09-12/16. -/
+@[expose]
 def IsPositiveBesselZeroSequence (ν : ℝ) (j : ℕ → ℝ) : Prop :=
   StrictMono j ∧ Tendsto j atTop atTop ∧ (∀ n, 0 < j n ∧ besselJ ν (j n) = 0) ∧
     ∀ x : ℝ, (0 < x ∧ besselJ ν x = 0) ↔ ∃ n, j n = x
@@ -44,6 +45,7 @@ theorem IsPositiveBesselZeroSequence.eq_zero {ν : ℝ} {j : ℕ → ℝ}
 
 /-- The Fourier–Bessel coefficient in Temme (9.64)–(9.65), synopsis TEM-09-16.
 The integral formula is totalized; convergence theorems specify its integrability. -/
+@[expose]
 def fourierBesselCoefficient (ν : ℝ) (j : ℕ → ℝ) (f : ℝ → ℂ) (n : ℕ) : ℂ :=
   2 * (∫ t : ℝ in (0 : ℝ)..1, (t : ℂ) * f t * besselJ ν (j n * t)) /
     besselJ (ν + 1) (j n) ^ 2

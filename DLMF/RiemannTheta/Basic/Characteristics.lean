@@ -28,7 +28,7 @@ DLMF §20.2.
   classical theta functions as theta functions with characteristics (DLMF 21.2.9–21.2.12).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Matrix Finset Filter Topology
 open scoped Real

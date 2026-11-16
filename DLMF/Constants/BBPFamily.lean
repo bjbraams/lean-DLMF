@@ -17,7 +17,7 @@ The general integral algorithm and root-of-unity evaluation in Duverney,
 the real-coefficient formulas in the source follow by inclusion.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset MeasureTheory
 open scoped Real
@@ -27,6 +27,7 @@ namespace DLMF.Constants
 /-- A BBP series grouped in arithmetic progressions, with radix `a`, length `h`,
 and order `n`. The intended domain is `|a|≥2`, `h≥2`, `n≥1`; outside it this is
 Lean's totalized sum. Duverney (8.79), synopsis DU-8.18. -/
+@[expose]
 def bbpSeries (a : ℤ) (h n : ℕ) (b : ℕ → ℂ) : ℂ :=
   ∑' k : ℕ, (a : ℂ) ^ (-(k : ℤ)) *
     ∑ l ∈ Icc 1 (h - 1), b l / ((h * k + l : ℕ) : ℂ) ^ n

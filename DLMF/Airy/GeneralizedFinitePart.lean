@@ -25,7 +25,7 @@ the difference equation of `B₀`, gives the inhomogeneous difference and differ
 * `reidAiryB_finitePart_ode`: `w''' - z w' + (p - 1) w = c_{p-1}(z)` for `p ≥ 1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat

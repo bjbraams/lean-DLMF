@@ -45,7 +45,7 @@ see the module docstring of `DLMF.Weierstrass.Relations` for the conventions and
 correction of 23.6.29.
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair DLMF.Elliptic DLMF.Theta DLMF.JacobiElliptic MeasureTheory
 

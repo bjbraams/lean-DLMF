@@ -15,7 +15,7 @@ DLMF 17.10.1 follows from a Gaussian parameter transposition for nonzero lower
 parameters. Continuity of the two bilateral tails extends it to a zero lower parameter.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology

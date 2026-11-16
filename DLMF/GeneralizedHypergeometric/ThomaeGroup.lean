@@ -17,11 +17,12 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
 permutation group of the normalized Thomae invariant.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.Hypergeometric.ThomaeCoordinates
 
 /-- The Thomae parameter permutation with its explicit linear inverse,
 Rao–Lakshminarayanan (4.107)–(4.122), synopsis RL-4.12. -/
+@[expose]
 def thomaeEquiv : Equiv.Perm (Fin 5 → ℂ) where
   toFun v :=
     let s := v 3 + v 4 - v 0 - v 1 - v 2
@@ -52,6 +53,7 @@ theorem thomaeEquiv_parameters (x : Fin 5 → ℂ) :
 
 /-- The three upper/lower swaps and the Thomae map,
 Rao–Lakshminarayanan (4.107)–(4.122), synopsis RL-4.12. -/
+@[expose]
 def linearGenerator : Fin 4 → Equiv.Perm (Fin 5 → ℂ) :=
   ![Equiv.arrowCongr (Equiv.swap 0 1) (Equiv.refl ℂ),
     Equiv.arrowCongr (Equiv.swap 1 2) (Equiv.refl ℂ),
@@ -65,6 +67,7 @@ theorem linearGenerator_def : linearGenerator =
 
 /-- The subgroup of actual parameter transformations,
 Rao–Lakshminarayanan RL-4.12. -/
+@[expose]
 def linearGroup : Subgroup (Equiv.Perm (Fin 5 → ℂ)) :=
   Subgroup.closure (Set.range linearGenerator)
 

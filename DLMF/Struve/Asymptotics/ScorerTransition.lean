@@ -18,18 +18,21 @@ pp. 352–360, synopsis O-9.14. The canonical associated Anger function is
 used directly. The even centered Scorer moments retain the positive error majorant.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Set Complex
 namespace DLMF.Struve.ScorerTransition
 
 /-- The original hyperbolic phase. Olver, Chapter 9, §12, pp. 352–354. -/
+@[expose]
 def phase (a t : ℝ) : ℝ := (Real.cosh a)⁻¹ * Real.sinh t - t
 
 /-- The nonnegative cubic saddle parameter, for a≥0. Olver §12. -/
+@[expose]
 def zeta (a : ℝ) : ℝ := (3 / 2 * (a - Real.tanh a)) ^ (2 / 3 : ℝ)
 
 /-- The increasing inverse on the two sides of the cubic saddle.
 Olver, Chapter 9, §12, pp. 352–354. -/
+@[expose]
 def inverse (a w : ℝ) : ℝ :=
   if w ≤ Real.sqrt (zeta a) then
     Function.invFunOn (phase a) (Icc 0 a) (w ^ 3 / 3 - zeta a * w)
@@ -37,6 +40,7 @@ def inverse (a w : ℝ) : ℝ :=
 
 /-- The coefficients are the actual inverse-Jacobian derivatives. Right
 endpoint derivatives cover the cubic coalescence a=0. Olver §12. -/
+@[expose]
 def coefficient (s : ℕ) (a : ℝ) : ℝ :=
   iteratedDerivWithin s (derivWithin (inverse a) (Ici 0))
     (Ici 0) (Real.sqrt (zeta a)) / s.factorial

@@ -49,7 +49,7 @@ In 13.8.9 and 13.8.10 DLMF writes the error as `env J_{c-1}(S) O(|a|^{-1/2})` an
 here use `S^{-1/2} |a|^{-1/2}`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set DLMF.Hypergeometric Asymptotics
 open scoped Real Nat Topology

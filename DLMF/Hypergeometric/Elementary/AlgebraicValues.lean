@@ -29,7 +29,7 @@ public import ToMathlib.Analysis.SpecialFunctions.Pow
 See `DLMF.Hypergeometric.Elementary` for the conventions.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 

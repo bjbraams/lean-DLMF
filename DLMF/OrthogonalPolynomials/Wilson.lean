@@ -41,7 +41,7 @@ central differences and generating functions.
 The definitions use the polynomial arguments `y²` and `λ(y)`, so no square root is chosen.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 open scoped Real Nat Topology

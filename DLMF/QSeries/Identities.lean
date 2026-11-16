@@ -29,7 +29,7 @@ lemmas of the integer-index shifted factorial are in `DLMF.QSeries.Basic.SeriesP
 * `q_beta_integral`: Jackson's `q`-beta integral (DLMF 5.18.12, AAR §10.8).
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real

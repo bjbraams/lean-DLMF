@@ -104,7 +104,7 @@ and the inverse functions of `DLMF.JacobiElliptic.Inverse`; Weierstrass function
   formalized in `lean-codes` (`Carlson.Real.incEllIntFk_eq`, `Carlson.Real.compEllIntKk_eq`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology
@@ -729,14 +729,25 @@ theorem bulirschCel_eq_symmetricElliptic {kc : ℂ} {p a b : ℝ}
         field_simp [hA]
         ring
 
+/-- DLMF 19.25.20: `el1(x, k_c) = R_F(r, r + k_c², r + 1)`, `r = 1/x²`, for real `x > 0` and `k_c²
+∈ ℂ \ (-∞, 0]`.
+Stronger than DLMF, which additionally assumes `kc ^ 2 ∈ Complex.slitPlane`. -/
+@[dlmf 19.25.E20 "stronger than DLMF: redundant hypotheses omitted"]
+theorem bulirschEl1_eq_symmetricEllipticRF' {x : ℝ} {kc : ℂ} (hx : 0 < x)
+     :
+    let r : ℂ := ((1 / x ^ 2 : ℝ) : ℂ)
+    bulirschEl1 x kc = symmetricEllipticRF r (r + kc ^ 2) (r + 1) :=
+  bulirschEl1_eq_symmetricEllipticRF_of_pos hx kc
+
+set_option linter.unusedVariables false in
 /-- DLMF 19.25.20: `el1(x, k_c) = R_F(r, r + k_c², r + 1)`, `r = 1/x²`, for real `x > 0` and
 `k_c² ∈ ℂ \ (-∞, 0]`. -/
 @[dlmf 19.25.E20]
 theorem bulirschEl1_eq_symmetricEllipticRF {x : ℝ} {kc : ℂ} (hx : 0 < x)
     (_hkc : kc ^ 2 ∈ slitPlane) :
     let r : ℂ := ((1 / x ^ 2 : ℝ) : ℂ)
-    bulirschEl1 x kc = symmetricEllipticRF r (r + kc ^ 2) (r + 1) :=
-  bulirschEl1_eq_symmetricEllipticRF_of_pos hx kc
+    bulirschEl1 x kc = symmetricEllipticRF r (r + kc ^ 2) (r + 1) := by
+  exact bulirschEl1_eq_symmetricEllipticRF' (x := x) (kc := kc) (hx := hx)
 
 /-- DLMF 19.25.21: `el2(x, k_c, a, b) = a el1(x, k_c) + (1/3)(b - a) R_D(r, r + k_c², r + 1)`,
 `r = 1/x²`, for real `x > 0`, `a, b` and `k_c² ∈ ℂ \ (-∞, 0]`. -/
@@ -967,6 +978,7 @@ theorem symmetricEllipticRG_eq_incEllInt {x y z : ℝ} (hx : 0 ≤ x) (hxy : x �
 
 /-- The real Glaisher numerator `p(u, k)` for `p ∈ {s, c, d, n}`: `sn, cn, dn, 1` (parameter
 `m = k²`), so that `pq = p/q` (DLMF 22.2.10). -/
+@[expose]
 def jacobiLetterNumerator : JacobiLetter → ℝ → ℝ → ℝ
   | .s, u, m => DLMF.Elliptic.Real.jacobiSnOfParameter u m
   | .c, u, m => DLMF.Elliptic.Real.jacobiCnOfParameter u m
@@ -975,7 +987,8 @@ def jacobiLetterNumerator : JacobiLetter → ℝ → ℝ → ℝ
 
 /-- DLMF 19.25.28: `Δ(p, q) = ps²(u, k) - qs²(u, k)` for `p, q ∈ {c, d, n}` (real `u`,
 parameter `m = k²`), with `Δ(p, q) = -Δ(q, p)`. -/
-@[dlmf 19.25.E28]
+@[expose,
+  dlmf 19.25.E28]
 def jacobiDeltam (p q : JacobiLetter) (u m : ℝ) : ℝ :=
   (jacobiLetterNumerator p u m / DLMF.Elliptic.Real.jacobiSnOfParameter u m) ^ 2 -
     (jacobiLetterNumerator q u m / DLMF.Elliptic.Real.jacobiSnOfParameter u m) ^ 2
@@ -1017,7 +1030,7 @@ theorem jacobiDeltam_values {u m : ℝ} (hm : m < 1)
     linear_combination (-1 : ℝ) * hsc
 
 
-/-- Round-1 helper: the real `F(φ|m)` as the complex Legendre integral with `k = √m`. -/
+/-- the real `F(φ|m)` as the complex Legendre integral with `k = √m`. -/
 private lemma ofReal_incompleteEllipticFOfParameter_eq_integral {m : ℝ} (hm0 : 0 ≤ m)
     (hm : m < 1) (φ : ℝ) :
     ((DLMF.Elliptic.Real.incompleteEllipticFOfParameter φ m : ℝ) : ℂ) = ∫ θ in (0 : ℝ)..φ,
@@ -1029,7 +1042,7 @@ private lemma ofReal_incompleteEllipticFOfParameter_eq_integral {m : ℝ} (hm0 :
   push_cast
   ring_nf
 
-/-- Round-1 helper: for `0 < u ≤ K(m)`, `0 < am(u|m) ≤ π/2`. -/
+/-- for `0 < u ≤ K(m)`, `0 < am(u|m) ≤ π/2`. -/
 private lemma jacobiAmOfParameter_mem_Ioc {u m : ℝ} (hm : m < 1) (hu : 0 < u)
     (huK : u ≤ DLMF.Elliptic.Real.completeEllipticKOfParameter m) :
     0 < DLMF.Elliptic.Real.jacobiAmOfParameter u m ∧
@@ -1187,7 +1200,8 @@ theorem halfPeriod_eq_symmetricEllipticRF (H : DLMF.Weierstrass.HalfPeriods)
 
 /-- DLMF 19.25.41: `σ_j(z) = exp(-η_j z) σ(z + ω_j)/σ(ω_j)`, `j = 1, 2, 3`, with
 `η_j = ζ(ω_j)` (23.2.12) and `ω₂ = -ω₁ - ω₃`. -/
-@[dlmf 19.25.E41]
+@[expose,
+  dlmf 19.25.E41]
 def weierstrassSigmaIdx (H : DLMF.Weierstrass.HalfPeriods) (j : ℕ) (z : ℂ) : ℂ :=
   cexp (-(H.eta j * z)) * H.weierstrassSigma (z + H.halfPeriod j) /
     H.weierstrassSigma (H.halfPeriod j)
@@ -1271,9 +1285,9 @@ theorem symmetricEllipticR_two_eq_ordinaryHypergeometric (a b₁ b₂ : ℂ) (hb
     exact ⟨neg_pi_lt_arg z₂,
       lt_of_le_of_ne (arg_le_pi z₂) (mem_slitPlane_iff_arg.mp hz₂).1⟩
 
-/-! ### Round-1 helpers: the lemniscate constants -/
+/-! ### Lemniscate constants -/
 
-/-- Round-1 helper (DLMF 19.21.1 at `z = 1`): `R_F(0, 1, 2) · (1/3) R_D(0, 2, 1) = π/4`. -/
+/-- DLMF 19.21.1 at `z = 1`: `R_F(0, 1, 2) · (1/3) R_D(0, 2, 1) = π/4`. -/
 theorem symmetricEllipticRF_mul_symmetricEllipticRD_lemniscate :
     symmetricEllipticRF 0 1 2 * ((1 / 3) * symmetricEllipticRD 0 2 1) = π / 4 := by
   have hL := DLMF.Elliptic.legendre_relation (m := 1 / 2) (by norm_num) (by norm_num)
@@ -1314,7 +1328,7 @@ theorem symmetricEllipticRF_mul_symmetricEllipticRD_lemniscate :
           field_simp, hL4]
   linear_combination (-EllipticIntegrals.completeEllipticK k) * h5 + (1 / 2 : ℂ) * hLc
 
-/-- Round-1 helper: `R_F(0, 1, 2) = Γ(1/4)²/(4 √(2π))` (DLMF 19.20.2). -/
+/-- `R_F(0, 1, 2) = Γ(1/4)²/(4 √(2π))` (DLMF 19.20.2). -/
 theorem symmetricEllipticRF_zero_one_two :
     symmetricEllipticRF 0 1 2 = ((Real.Gamma (1 / 4) ^ 2 / (4 * Real.sqrt (2 * π)) : ℝ) : ℂ) := by
   set k : ℂ := ((√(1 / 2 : ℝ) : ℝ) : ℂ) with hk
@@ -1341,7 +1355,7 @@ theorem symmetricEllipticRF_zero_one_two :
   push_cast
   field_simp
 
-/-- Round-1 helper: `∫₀¹ t² dt/√(1 - t⁴) = ∫₀^{π/2} sin² θ dθ/√(1 + sin² θ)` (`t = sin θ`). -/
+/-- `∫₀¹ t² dt/√(1 - t⁴) = ∫₀^{π/2} sin² θ dθ/√(1 + sin² θ)` (`t = sin θ`). -/
 private lemma integral_sq_div_sqrt_eq_integral_sin :
     ∫ t in (0 : ℝ)..1, t ^ 2 / Real.sqrt (1 - t ^ 4) =
       ∫ θ in (0 : ℝ)..(π / 2), Real.sin θ ^ 2 / Real.sqrt (1 + Real.sin θ ^ 2) := by
@@ -1368,7 +1382,7 @@ private lemma integral_sq_div_sqrt_eq_integral_sin :
   have : 0 < Real.sqrt (1 + Real.sin θ ^ 2) := Real.sqrt_pos.mpr (by positivity)
   field_simp
 
-/-- Round-1 helper: `∫₀¹ t² dt/√(1 - t⁴) = (1/3) R_D(0, 2, 1)` (DLMF 19.20.22). -/
+/-- `∫₀¹ t² dt/√(1 - t⁴) = (1/3) R_D(0, 2, 1)` (DLMF 19.20.22). -/
 theorem integral_sq_div_sqrt_one_sub_pow_four :
     ((∫ t in (0 : ℝ)..1, t ^ 2 / Real.sqrt (1 - t ^ 4) : ℝ) : ℂ) =
       (1 / 3) * symmetricEllipticRD 0 2 1 := by

@@ -15,11 +15,12 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
 for the canonical nine-j function, independently of a proposed triple-sum phase.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.WignerSymbols.StretchedNineJ
 
 /-- The factorial triangle factor in the stretched formulas,
 Rao–Lakshminarayanan (7.44) and (7.72), synopsis RL-7.10. -/
+@[expose]
 def triangleFactor (u v w : ℚ) : ℝ :=
   Real.sqrt (ratFactorial (u - v + w) * ratFactorial (u + v - w) *
     ratFactorial (u + v + w + 1) / ratFactorial (-u + v + w))

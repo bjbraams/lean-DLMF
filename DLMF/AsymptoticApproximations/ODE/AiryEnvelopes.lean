@@ -19,7 +19,7 @@ suprema, without replacing them by numerical approximations. Source:
 Olver, *Asymptotics and Special Functions*, Chapter 11, §2, pp. 394–397.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set
 open DLMF.Airy
@@ -29,6 +29,7 @@ namespace DLMF.AsymptoticApproximations.Real.AiryEnvelope
 
 /-- Olver's Airy weight `E`, with transition at the largest root `Ai=Bi`.
 Olver, Chapter 11, §2, pp. 394–395. -/
+@[expose]
 def weight (x : ℝ) : ℝ :=
   if x ≤ airyEnvCrit then 1 else Real.sqrt (Airy.Real.airyBi x / Airy.Real.airyAi x)
 
@@ -46,6 +47,7 @@ theorem weight_of_gt {x : ℝ} (hx : airyEnvCrit < x) :
   simp [weight, hx.not_ge]
 
 /-- The weighted Airy modulus `M`. Olver, Chapter 11, §2, p. 395. -/
+@[expose]
 def modulus (x : ℝ) : ℝ :=
   Real.sqrt ((weight x * Airy.Real.airyAi x) ^ 2 + (Airy.Real.airyBi x / weight x) ^ 2)
 
@@ -55,6 +57,7 @@ theorem modulus_def (x : ℝ) : modulus x =
       (Airy.Real.airyBi x / weight x) ^ 2) := rfl
 
 /-- The weighted derivative modulus `N`. Olver, Chapter 11, §2, p. 395. -/
+@[expose]
 def derivativeModulus (x : ℝ) : ℝ :=
   Real.sqrt ((weight x * Airy.Real.airyAiDeriv x) ^ 2 +
     (Airy.Real.airyBiDeriv x / weight x) ^ 2)
@@ -66,6 +69,7 @@ theorem derivativeModulus_def (x : ℝ) : derivativeModulus x =
 
 /-- The continuous Airy phase with value `pi/4` at the transition point.
 To its right the two weighted function values agree. Olver, Chapter 11, §2, p. 395. -/
+@[expose]
 def phase (x : ℝ) : ℝ := if x ≤ airyEnvCrit then airyPhase x else Real.pi / 4
 
 /-- The defining normalized phase branches. -/
@@ -75,6 +79,7 @@ theorem phase_def (x : ℝ) : phase x =
 /-- The continuous weighted derivative phase. On the exponential side the vector
 lies in the fourth quadrant, so its principal argument supplies the branch whose
 limit is `-pi/4`. Olver, Chapter 11, §2, p. 395. -/
+@[expose]
 def derivativePhase (x : ℝ) : ℝ :=
   if x ≤ airyEnvCrit then airyDerivPhase x else
     Complex.arg ((Airy.Real.airyBiDeriv x / weight x : ℝ) +
@@ -88,6 +93,7 @@ theorem derivativePhase_def (x : ℝ) : derivativePhase x =
 
 /-- The Airy error constant `Lambda` is a supremum, with no numerical approximation.
 Olver, Chapter 11, §2, p. 396. -/
+@[expose]
 def errorConstant : ℝ := sSup (range fun x : ℝ => Real.pi * |x| ^ (1 / 2 : ℝ) * modulus x ^ 2)
 
 /-- The defining supremum of `Lambda`. -/
@@ -95,6 +101,7 @@ theorem errorConstant_def : errorConstant =
     sSup (range fun x : ℝ => Real.pi * |x| ^ (1 / 2 : ℝ) * modulus x ^ 2) := rfl
 
 /-- The Ai-specific error constant `mu_1`. Olver, Chapter 11, §2, p. 396. -/
+@[expose]
 def aiErrorConstant : ℝ := sSup (range fun x : ℝ =>
   Real.pi * weight x * modulus x * |x| ^ (1 / 2 : ℝ) * |Airy.Real.airyAi x|)
 
@@ -103,6 +110,7 @@ theorem aiErrorConstant_def : aiErrorConstant = sSup (range fun x : ℝ =>
     Real.pi * weight x * modulus x * |x| ^ (1 / 2 : ℝ) * |Airy.Real.airyAi x|) := rfl
 
 /-- The Bi-specific error constant `mu_2`. Olver, Chapter 11, §2, p. 396. -/
+@[expose]
 def biErrorConstant : ℝ := sSup (range fun x : ℝ =>
   Real.pi / weight x * modulus x * |x| ^ (1 / 2 : ℝ) * |Airy.Real.airyBi x|)
 

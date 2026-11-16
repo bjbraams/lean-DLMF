@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Basic
+public import DLMF.Airy.Basic.Definitions
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
 /-!
@@ -15,7 +15,7 @@ Olver, *Asymptotics and Special Functions*, Chapter 2, §8, pp. 53–55,
 synopsis O-2.19. Taylor coefficients use the actual derivatives of the canonical function.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Airy
 

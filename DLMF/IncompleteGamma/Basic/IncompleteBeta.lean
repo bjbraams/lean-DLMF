@@ -27,16 +27,18 @@ preserves the removable specialization `a = 0`. The agreement with the real defi
 8.17.1–8.17.2) is in `DLMF.IncompleteGamma.Beta`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex
 namespace DLMF.Statistical
 
 /-- Continued incomplete Beta; at parameter poles the formula keeps its totalized values. -/
+@[expose]
 def incompleteBeta (a b z : ℂ) : ℂ :=
   if z=1 then Gamma a*Gamma b/Gamma (a+b) else
     Gamma a*z^a*DLMF.Hypergeometric.regularizedGaussHypergeometric a (1-b) (a+1) z
 
 /-- Continued normalized incomplete Beta, preserving the removable a=0 specialization. -/
+@[expose]
 def regularizedIncompleteBeta (a b z : ℂ) : ℂ :=
   if z=1 then 1 else
     Gamma (a+b)/Gamma b*z^a*DLMF.Hypergeometric.regularizedGaussHypergeometric a (1-b) (a+1) z

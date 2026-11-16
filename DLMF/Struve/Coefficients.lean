@@ -20,7 +20,7 @@ public import DLMF.Struve.Asymptotics
   the Debye normalization of DLMF §10.41(ii).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Struve
@@ -28,6 +28,7 @@ namespace DLMF.Struve
 open Polynomial
 
 /-- Debye polynomials, with their primitive normalized to vanish at zero. -/
+@[expose]
 def angerDebyePoly : ℕ → Polynomial ℂ
   | 0 => 1
   | k+1 => C (1/2)*X^2*(1-X^2)*derivative (angerDebyePoly k) +

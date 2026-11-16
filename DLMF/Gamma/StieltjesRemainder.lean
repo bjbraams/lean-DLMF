@@ -18,7 +18,7 @@ Chapter 8, §4, pp. 293–295. The logarithm is TauCeti's analytic `logGamma`, r
 on the positive axis, rather than the principal logarithm of a Gamma value.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Finset
 open scoped Real Nat
@@ -28,6 +28,7 @@ namespace DLMF.Gamma
 /-- The logarithmic Stirling remainder after the terms with indices `1 <= k < m`.
 Its integral formula is used only for `m >= 1` on the principal slit plane.
 Olver, Chapter 8, §4, p. 293. -/
+@[expose]
 def logGammaStieltjesRemainder (m : ℕ) (z : ℂ) : ℂ :=
   TauCeti.logGamma z - ((z - 1 / 2) * log z - z + (Real.log (2 * Real.pi) / 2 : ℝ)) -
     ∑ k ∈ Icc 1 (m - 1), (bernoulli (2 * k) : ℂ) /

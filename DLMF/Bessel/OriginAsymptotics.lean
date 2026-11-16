@@ -16,7 +16,7 @@ Temme, *Special Functions* (1996), Chapter 9, (9.5)–(9.9) and (9.26)–(9.29),
 pp. 223–227, 232–234, synopses TEM-09-02 and TEM-09-06.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Asymptotics
 open scoped Topology
 namespace DLMF.Bessel

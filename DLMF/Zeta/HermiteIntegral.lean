@@ -21,7 +21,7 @@ order parameter. Polynomial bounds uniform on compact sets of orders justify con
 from the half-plane of absolute convergence.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology
@@ -30,6 +30,7 @@ namespace DLMF.Zeta.HermiteIntegral
 
 /-- The principal-branch kernel in Hermite's formula, for complex order `s`, parameter
 `Re a > 0` and real integration variable `x > 0`. -/
+@[expose]
 def kernel (s a : ℂ) (x : ℝ) : ℂ :=
   sin (s * arctan (x / a)) /
     (a ^ 2 + (x : ℂ) ^ 2) ^ (s / 2) / (Real.exp (2 * π * x) - 1 : ℝ)

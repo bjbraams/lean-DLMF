@@ -23,7 +23,7 @@ bounds of Kershaw type, and a Sonine-type bound for the Gegenbauer equation.
   equation with `0 < λ < 1`, the core of Lorch's inequality DLMF 18.14.7.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology

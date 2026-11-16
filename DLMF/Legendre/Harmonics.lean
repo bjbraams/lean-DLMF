@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.Calculus.Deriv.Polynomial
+
 public import DLMF.Legendre.Basic.Harmonics
 public import DLMF.Legendre.IntegerTheory
 public import DLMF.Legendre.Integrals
@@ -45,7 +47,7 @@ orthonormality and the addition theorem, and the Herglotz generating function of
 `sphericalHarmonic l m` is defined as `0` when `|m| > l`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre
@@ -73,7 +75,7 @@ theorem iteratedDeriv_legendrePolynomialP_ofReal (l m : ℕ) (x : ℝ) :
       (((Polynomial.derivative^[m] (legendrePolyR l)).eval x : ℝ) : ℂ) := by
   have hf : legendrePolynomialP l = fun z => ((legendrePolyR l).map ofRealHom).eval z :=
     funext (legendrePolynomialP_eq_eval l)
-  rw [hf, iteratedDeriv_eval_polynomial, Polynomial.iterate_derivative_map]
+  rw [hf, Polynomial.iteratedDeriv, Polynomial.iterate_derivative_map]
   exact eval_ofReal_map_ofRealHom _ _
 
 /-- The polynomial Ferrers function is real-valued. -/
@@ -138,7 +140,7 @@ private lemma rod_iteratedDeriv_at_one (n j : ℕ) (hj : j < n) :
     iteratedDeriv j (fun z : ℂ => (z^2-1)^n) 1 = 0 := by
   set Pc : Polynomial ℂ := (Polynomial.X^2 - 1)^n
   have hf : (fun z : ℂ => (z^2-1)^n) = fun z => Pc.eval z := by funext w; simp [Pc]
-  rw [hf, iteratedDeriv_eval_polynomial]
+  rw [hf, Polynomial.iteratedDeriv]
   have hdvd : (Polynomial.X - Polynomial.C 1)^n ∣ Pc := by
     refine pow_dvd_pow_of_dvd ⟨Polynomial.X + 1, ?_⟩ n
     simp only [map_one]; ring
@@ -153,7 +155,7 @@ private lemma rod_hasDerivAt (n j : ℕ) (z : ℂ) :
       (iteratedDeriv (j+1) (fun z : ℂ => (z^2-1)^n) z) z := by
   set Pc : Polynomial ℂ := (Polynomial.X^2 - 1)^n
   have hf : (fun z : ℂ => (z^2-1)^n) = fun z => Pc.eval z := by funext w; simp [Pc]
-  rw [hf, iteratedDeriv_eval_polynomial, iteratedDeriv_eval_polynomial,
+  rw [hf, Polynomial.iteratedDeriv, Polynomial.iteratedDeriv,
     Function.iterate_succ_apply']
   exact Polynomial.hasDerivAt _ _
 
@@ -230,7 +232,7 @@ private lemma rod_iteratedDeriv_real (l j : ℕ) (x : ℝ) :
     funext t; simp [p]
   have hRc : (fun z : ℂ => (z^2-1)^l) = fun z => (R.map ofRealHom).eval z := by
     funext w; simp [R]
-  rw [hf, iteratedDeriv_ofReal_eval_polynomial, hRc, iteratedDeriv_eval_polynomial]
+  rw [hf, iteratedDeriv_ofReal_eval_polynomial, hRc, Polynomial.iteratedDeriv]
   dsimp only
   rw [Polynomial.iterate_derivative_map, eval_ofReal_map_ofRealHom, hp,
     Polynomial.iterate_derivative_C_mul, Polynomial.eval_mul, Polynomial.eval_C]
@@ -707,6 +709,7 @@ theorem sphericalHarmonic_addition (l : ℕ) (θ₁ θ₂ phi₁ phi₂ : ℝ) (
     field_simp
 
 /-- The null vector appearing in the unnumbered Herglotz generating function. -/
+@[expose]
 def herglotzNullVector (lam : ℂ) : ℂ × ℂ × ℂ :=
   (1/(2*lam)-lam/2,-I/(2*lam)-I*lam/2,1)
 
@@ -794,7 +797,7 @@ private lemma herg_D_eq_zero (n k : ℕ) (hk : n < k) (z : ℂ) : LegendreAdditi
   rw [LegendreAddition.jet, iteratedDeriv_legendrePolynomialP_rodrigues]
   set Pc : Polynomial ℂ := (Polynomial.X^2 - 1)^n
   have hf : (fun z : ℂ => (z^2-1)^n) = fun z => Pc.eval z := by funext w; simp [Pc]
-  rw [hf, iteratedDeriv_eval_polynomial]
+  rw [hf, Polynomial.iteratedDeriv]
   have hdeg : Pc.natDegree < k + n := by
     calc Pc.natDegree ≤ n * (Polynomial.X^2 - 1 : Polynomial ℂ).natDegree :=
            Polynomial.natDegree_pow_le
@@ -1018,10 +1021,12 @@ theorem herglotz_generating {lam : ℂ} (hlam : lam ≠ 0) (t : ℂ) (r θ phi :
   exact NormedSpace.expSeries_div_hasSum_exp (t*r*A)
 
 /-- Scaled oblate harmonic of the first kind in DLMF 14.30(i). -/
+@[expose]
 def scaledOblateR (n m : ℕ) (x : ℝ) : ℂ :=
   exp (-I*π*n/2)*associatedP n m (I*x)
 
 /-- Scaled oblate harmonic of the second kind in DLMF 14.30(i). -/
+@[expose]
 def scaledOblateT (n m : ℕ) (x : ℝ) : ℂ :=
   I*exp (I*π*n/2)*associatedQ n m (I*x)
 
@@ -1045,7 +1050,7 @@ theorem scaledOblate_real (n m : ℕ) {x : ℝ} (hx : 0 < x) :
     have hw : conj (iteratedDeriv (m+n) (fun z : ℂ => (z^2-1)^n) (I*x)) =
         (-1)^(m+n) * iteratedDeriv (m+n) (fun z : ℂ => (z^2-1)^n) (I*x) := by
       rw [← iteratedDeriv_even_neg (fun z => by ring) _ _, ← hc, hf,
-        iteratedDeriv_eval_polynomial, Polynomial.iterate_derivative_map,
+        Polynomial.iteratedDeriv, Polynomial.iterate_derivative_map,
         conj_eval_map_ofReal]
     set w := iteratedDeriv (m+n) (fun z : ℂ => (z^2-1)^n) (I*x)
     rw [hE]

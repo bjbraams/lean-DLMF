@@ -18,7 +18,7 @@ Duverney, *An Introduction to Hypergeometric Functions*, Chapter 10, Theorems
 The constants theorem retains the indispensable finite limit at the origin.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter MeasureTheory Set
 open scoped Topology Real
@@ -127,6 +127,7 @@ namespace Real
 
 /-- The Erdős–Borwein constant, defined by its absolutely convergent dyadic Lambert series.
 Duverney Exercise 10.13, synopsis DU-10.18. -/
+@[expose]
 def erdosBorweinConstant : ℝ := ∑' n : ℕ, ((2 : ℝ) ^ (n + 1) - 1)⁻¹
 
 /-- Defining series of the Erdős–Borwein constant. Duverney Exercise 10.13, DU-10.18. -/

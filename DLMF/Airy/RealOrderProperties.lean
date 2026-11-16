@@ -17,7 +17,7 @@ of nonnegative zeros. The zero chains retain the largest negative crossing of
 §1, pp. 392–394, and Lemma 5.1, pp. 403–405.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set
 open scoped Real

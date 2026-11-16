@@ -16,7 +16,7 @@ The discriminant is the product of squared root differences without any
 leading-coefficient factor.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Finset
 

@@ -34,7 +34,7 @@ for all complex `a`, `b`. The real Euler integral uses
 built on Mathlib's Beta theory.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory intervalIntegral
 

@@ -30,7 +30,7 @@ This file develops the series, majorants and analyticity of the regularized Kumm
 * `regularizedConfluent_eq_div_Gamma`: `𝐌(a,b,z) = M(a,b,z)/Γ(b)` off the poles of `Γ(b)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set FormalMultilinearSeries DLMF.Hypergeometric
 open scoped Real Nat Topology ENNReal

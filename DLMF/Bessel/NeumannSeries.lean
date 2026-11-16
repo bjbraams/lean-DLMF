@@ -47,7 +47,7 @@ series is a double series in `(k, m)`, which this file rearranges into a power s
   form of DLMF 13.6.9).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open scoped Real Nat Topology
@@ -155,6 +155,7 @@ theorem exists_norm_regularized0F1Coeff_le (ν : ℂ) :
 
 /-- The term `(k, m)` of the double series of a Neumann-type series
 `∑ₖ aₖ w^{eₖ} ₀F̃₁(;ν+nₖ+1;σw²)`. -/
+@[expose]
 def neumannTerm (ν σ w : ℂ) (a : ℕ → ℂ) (n e : ℕ → ℕ) (p : ℕ × ℕ) : ℂ :=
   a p.1 * w ^ e p.1 * (regularizedHGFunCoeff (∅ : Multiset ℂ) {ν + n p.1 + 1} p.2 *
       (σ * w ^ 2) ^ p.2)
@@ -194,6 +195,7 @@ theorem hasSum_neumann (ν σ w : ℂ) (a : ℕ → ℂ) (n e : ℕ → ℕ)
     (hasSum_neumannTerm_inner ν σ w a n e)
 
 /-- Coefficient of `w^{2j}` in a Neumann series with `eₖ = 2k`. -/
+@[expose]
 def neumannCoeff (ν σ : ℂ) (a : ℕ → ℂ) (n : ℕ → ℕ) (j : ℕ) : ℂ :=
   ∑ p ∈ antidiagonal j, a p.1 * σ ^ p.2 * regularizedHGFunCoeff (∅ : Multiset ℂ) {ν + n p.1 + 1} p.2
 
@@ -284,6 +286,7 @@ theorem sum_antidiagonal_neg_one_pow_div_add (j : ℕ) {x : ℂ} (hx : ∀ i : �
     ring
 
 /-- Summand of Neumann's expansion of a power, in range form. -/
+@[expose]
 def powerNeumannSummand (l : ℂ) (j k : ℕ) : ℂ :=
   (-1) ^ (j - k) * (l + 2 * k) * Gamma (l + k) /
       ((k ! : ℂ) * ((j - k) ! : ℂ) * Gamma (l + j + k + 1))
@@ -350,6 +353,7 @@ theorem sum_range_powerNeumannSummand {l : ℂ} (hl : ∀ n : ℕ, l ≠ -n) (K 
     ring
 
 /-- Coefficients of Neumann's expansion of `(z/2)^λ` in Bessel functions. -/
+@[expose]
 def powerNeumannCoeff (l : ℂ) (k : ℕ) : ℂ := (l + 2 * k) * Gamma (l + k) / k !
 
 /-- The convolution identity behind Neumann's expansion of a power:
@@ -792,12 +796,14 @@ section LinearNeumann
 open DLMF.Hypergeometric
 
 /-- Summand of the very-well-poised polynomial identity `sum_range_vwpTerm`. -/
+@[expose]
 noncomputable def vwpTerm (A B : ℂ) (n s : ℕ) : ℂ :=
   (n.choose s : ℂ) * pochhammer A s * pochhammer B s * (A + 2 * s) *
       pochhammer (A + 1 - B + s) (n - s) *
     pochhammer (A + n + s + 1) (n - s)
 
 /-- WZ certificate for `sum_range_vwpTerm`. -/
+@[expose]
 noncomputable def vwpCert (A B : ℂ) (n : ℕ) : ℕ → ℂ
   | 0 => 0
   | r + 1 => -((n.choose r : ℂ) * pochhammer A (r + 1) * pochhammer B (r + 1) *
@@ -894,10 +900,12 @@ theorem sum_range_vwpTerm (A B : ℂ) (n : ℕ) :
     ring
 
 /-- Summand of `sum_range_kumTerm`: `C(K,2m) (2m)!/m! 2^{K-2m} (c+m)_{K-m}`. -/
+@[expose]
 noncomputable def kumTerm (c : ℂ) (K m : ℕ) : ℂ :=
   (K.choose (2 * m) : ℂ) * ((2 * m)! / m ! : ℂ) * 2 ^ (K - 2 * m) * pochhammer (c + m) (K - m)
 
 /-- WZ certificate for `sum_range_kumTerm`. -/
+@[expose]
 noncomputable def kumCert (c : ℂ) (K m : ℕ) : ℂ :=
   -(2 * m * ((2 * m)! / m ! : ℂ) * ((K + 1).choose (2 * m) : ℂ) / (K + 1) * 2 ^ (K + 1 - 2 * m) *
     pochhammer (c + m) (K + 1 - m))
@@ -1186,6 +1194,7 @@ theorem exists_norm_regularized0F1_mul_exp_coeff_le (ν : ℂ) :
 
 /-- Coefficient of `w^N` in a Neumann series with `eₖ = k`:
 `∑_{k+2m=N} aₖ σ^m / (m! Γ(ν+nₖ+m+1))`. -/
+@[expose]
 noncomputable def neumannLinCoeff (ν σ : ℂ) (a : ℕ → ℂ) (n : ℕ → ℕ) (N : ℕ) : ℂ :=
   ∑ m ∈ range (N + 1), if 2 * m ≤ N then a (N - 2 * m) * σ ^ m *
     regularizedHGFunCoeff (∅ : Multiset ℂ) {ν + n (N - 2 * m) + 1} m else 0

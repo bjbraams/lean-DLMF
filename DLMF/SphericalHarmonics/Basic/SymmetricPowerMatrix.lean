@@ -17,7 +17,7 @@ Andrews, Askey and Roy, *Special Functions*, §§9.13–9.15. The basis monomial
 Euler-angle phase convention beyond the positive real factorial normalization.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -26,6 +26,7 @@ namespace DLMF.SphericalHarmonics
 /-- Matrix of substitution by `gᵀ` on homogeneous binary polynomials of degree `N`,
 in the monomial basis normalized by `√((N-j)!j!)`. Andrews–Askey–Roy,
 *Special Functions*, §9.14, pp. 472–475 (synopsis AAR-9.11–9.16). -/
+@[expose]
 def suTwoPolynomialMatrix (N : ℕ) (g : Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ := fun j k =>
   (Real.sqrt (((N - j.val).factorial : ℝ) * j.val.factorial /

@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.SpecialFunctions.Hyperbolic
+
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 public import Mathlib.Analysis.SpecialFunctions.Artanh
@@ -38,9 +40,16 @@ inverse (DLMF §4.23(viii)).
 The principal arccosine and secant forms of the Gudermannian, and the arccosh and arcsech forms
 of its inverse, require a nonnegative argument; these sign conditions correct the displayed
 formulas.
+
+
+## Upstream results
+
+The proof of `DLMF.Elementary.Trigonometric.sqrt_one_sub_tanh` uses `Real.sqrt_one_sub_tanh_sq`
+from `TauCeti.Analysis.SpecialFunctions.Hyperbolic`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set
 
@@ -49,11 +58,13 @@ open scoped Real
 namespace DLMF.Elementary
 
 /-- The Gudermannian, real and odd on the full real line. -/
-@[dlmf 4.23.E39]
+@[expose,
+  dlmf 4.23.E39]
 def gudermannian (x : ℝ) : ℝ := ∫ t in (0:ℝ)..x,(Real.cosh t)⁻¹
 
 /-- The inverse Gudermannian on the open strip (-pi/2,pi/2). -/
-@[dlmf 4.23.E41]
+@[expose,
+  dlmf 4.23.E41]
 def inverseGudermannian (x : ℝ) : ℝ := ∫ t in (0:ℝ)..x,(Real.cos t)⁻¹
 
 /-- Identity under the stated parameter and domain assumptions: `gudermannian x=f x`. -/
@@ -68,11 +79,8 @@ private lemma Trigonometric.gudermannian_integral {f:ℝ→ℝ}
 x)^2)=(Real.cosh x)⁻¹`. -/
 private lemma Trigonometric.sqrt_one_sub_tanh (x:ℝ) :
     Real.sqrt (1-(Real.tanh x)^2)=(Real.cosh x)⁻¹ := by
-  have hc:0<Real.cosh x := Real.cosh_pos x
-  apply (sq_eq_sq₀ (Real.sqrt_nonneg _) (inv_nonneg.mpr hc.le)).mp
-  rw [Real.sq_sqrt (by linarith [Real.tanh_sq_lt_one x]),Real.tanh_eq_sinh_div_cosh]
-  field_simp
-  linear_combination Real.cosh_sq_sub_sinh_sq x
+  apply_rules [Real.sqrt_one_sub_tanh_sq]
+
 
 /-- Identity under the stated parameter and domain assumptions: `Real.sqrt (1+(Real.tan
 x)^2)=(Real.cos x)⁻¹`. -/

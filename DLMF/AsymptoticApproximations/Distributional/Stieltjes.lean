@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.Complex.SlitPlane
+
 public import DLMF.AsymptoticApproximations.Distributional.Basic
 public import DLMF.Gamma.BetaFunction
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
@@ -42,9 +44,16 @@ The Mellin transform of `f` and its analytic continuation (DLMF §2.5(ii)) enter
 function `M` that is holomorphic on the right half-plane minus the poles `k + α` and agrees
 with Mathlib's `mellin f` on the strip of convergence `0 < ℜz < α`; such an `M` is unique.
 The test functions are Mathlib's Schwartz functions `𝓢(ℝ, ℂ)` (DLMF's space `𝒯`).
+
+
+## Upstream results
+
+The proof of `DLMF.AsymptoticApproximations.ofReal_add_mem_slitPlane` uses
+`TauCeti.ofReal_add_mem_slitPlane` from `TauCeti.Analysis.Complex.SlitPlane`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Real Filter Asymptotics Finset
 open scoped Topology Nat
@@ -439,10 +448,8 @@ private lemma integral_rpow_neg_div_add_pow_ofReal {α : ℝ} (hα0 : 0 < α) (h
 /-- `t + z` lies in the slit plane for `t ≥ 0`, `z` in the slit plane. -/
 private lemma ofReal_add_mem_slitPlane {z : ℂ} (hz : z ∈ Complex.slitPlane) {t : ℝ}
     (ht : 0 ≤ t) : (t : ℂ) + z ∈ Complex.slitPlane := by
-  rw [Complex.mem_slitPlane_iff] at hz ⊢
-  rcases hz with h | h
-  · left; simp; linarith
-  · right; simpa using h
+  apply_rules [TauCeti.ofReal_add_mem_slitPlane]
+
 
 /-- The Beta integral `∫₀^∞ t^{-α} (t+z)^{-s-1} dt = Γ(1-α)Γ(s+α)/s! · z^{-s-α}` on the slit
 plane, by analytic continuation from `z > 0`. -/
@@ -687,6 +694,7 @@ private lemma tendsto_logPrimitive_atTop {z : ℂ} (hz : z ∈ Complex.slitPlane
   field_simp
   ring
 
+/-- The absolute logarithm divided by `1+x²` is integrable on the positive half-line. -/
 private lemma integrableOn_abs_log_div_one_add_sq :
     IntegrableOn (fun t : ℝ => |Real.log t| / (1 + t) ^ 2) (Ioi 0) := by
   rw [← Ioc_union_Ioi_eq_Ioi zero_le_one]

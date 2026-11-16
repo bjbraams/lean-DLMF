@@ -47,7 +47,7 @@ recursion in the dimension, and extended to the full domain by analytic continua
    `selberg_integral`.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Set Filter
 

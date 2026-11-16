@@ -46,7 +46,7 @@ integration; then the double integral converges absolutely (Tonelli). The convol
 uses the logarithmic-coordinate convolution API in `DLMFMathlib.Analysis.MellinConvolution`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology Real
@@ -791,6 +791,7 @@ theorem integral_truncHigh_mul_truncLow (f h : ℝ → ℂ) {x : ℝ} (hx : 1 �
 /-- The explicit Mellin continuation obtained by subtracting `N` terms at zero.
 It is defined on `-Re α_N < Re z`, up to the convergence boundary of the high tail,
 with principal parts `a_k/(z+α_k)`. -/
+@[expose]
 def mellinContinuationAtZero (f : ℝ → ℂ) (a α : ℕ → ℂ) (N : ℕ) (z : ℂ) : ℂ :=
   mellin (mellinTruncLow fun t => f t - ∑ k ∈ range N, (t : ℂ) ^ α k • a k) z +
     ∑ k ∈ range N, a k / (z + α k) +
@@ -799,6 +800,7 @@ def mellinContinuationAtZero (f : ℝ → ℂ) (a α : ℕ → ℂ) (N : ℕ) (z
 /-- The explicit Mellin continuation obtained by subtracting `N` terms at infinity.
 It is defined on `Re z < Re β_N`, above the convergence boundary of the low tail,
 with principal parts `-b_k/(z-β_k)`. -/
+@[expose]
 def mellinContinuationAtTop (f : ℝ → ℂ) (b β : ℕ → ℂ) (N : ℕ) (z : ℂ) : ℂ :=
   mellin (mellinTruncLow f) z +
     mellin (mellinTruncHigh fun t => f t - ∑ k ∈ range N, (t : ℂ) ^ (-β k) • b k) z -
@@ -1039,6 +1041,7 @@ theorem mellin_truncHigh_continuation_regularPart_eq {h : ℝ → ℂ} {b β : �
 /-- The high-tail Mellin continuation after `N` oscillatory terms, with real frequency `κ`
 and power `p`. For `κ ≠ 0`, `p > 0`, its domain is `Re z < Re β_N`. The model terms use
 `Complex.oscillatoryMellinTail`, with principal powers on its vertical ray from one. -/
+@[expose]
 def oscillatoryMellinContinuationAtTop (h : ℝ → ℂ) (κ p : ℝ) (b β : ℕ → ℂ) (N : ℕ) (z : ℂ) : ℂ :=
   mellin (mellinTruncHigh (fun t => h t - ∑ s ∈ range N,
     (exp (I * κ * (t ^ p : ℝ)) * (t : ℂ) ^ (-β s)) • b s)) z +

@@ -38,7 +38,7 @@ the coefficient decay `DLMF.Legendre.AdditionTheorem.coeff_bound` (Mathlib's
 `has_pointwise_sum_fourier_series_of_summable`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology
@@ -202,18 +202,20 @@ section Lame
 
 variable {k : ℝ}
 
-/-- `dφ/dx = -dn(x, k)` (moved here from `DLMF.Lame.FourierSeries`). -/
+/-- `dφ/dx = -dn(x, k)`. -/
 theorem hasDerivAt_lamePhi (hk : k ^ 2 < 1) (x : ℝ) :
     HasDerivAt (fun x => Real.lamePhi x k) (-Real.jacobiDnOfParameter x (k ^ 2)) x := by
   have := (Real.hasDerivAt_jacobiAmOfParameter hk x).const_sub (π / 2)
   simpa [Real.lamePhi, Real.jacobiDnOfParameter, Real.jacobiSnOfParameter] using this
 
 /-- The weight `ρ(φ) = 1` (`weighted`) or `dn = (1 - k² cos²φ)^{1/2}` in the variable `φ`. -/
+@[expose]
 def fourierWeight (k : ℝ) (weighted : Bool) (φ : ℝ) : ℝ :=
   if weighted then 1 else (1 - k ^ 2 * Real.cos φ ^ 2) ^ (1 / 2 : ℝ)
 
 /-- A real function `w(x)` divided by the weight, as a function of `φ`:
 `F(φ) = w(F(π/2 - φ | k²)) / ρ(φ)`, so that `F(φ(x)) = w(x)/ρ`. -/
+@[expose]
 def phiTransform (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (φ : ℝ) : ℝ :=
   w (Real.incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2)) / fourierWeight k weighted φ
 

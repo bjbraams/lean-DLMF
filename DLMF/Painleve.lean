@@ -13,7 +13,6 @@ public import DLMF.Painleve.Rational
 public import DLMF.Painleve.LocalTheory
 public import DLMF.Painleve.Poles
 public import DLMF.Painleve.Tau
-public import DLMF.Painleve.Basic
 public import DLMF.Painleve.Equations
 public import DLMF.Painleve.BacklundDLMF
 public import DLMF.Painleve.Hamiltonian

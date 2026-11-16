@@ -56,7 +56,7 @@ jointly in `(ν, z)`; similarly for `K_ν`. Statements at every order are then o
 noninteger case by continuity.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Real Nat Topology
@@ -151,6 +151,7 @@ theorem differentiable_besselJ_order {z : ℂ} (hz : z ≠ 0) :
 /-! ### Weber's function at integer orders -/
 
 /-- The numerator `D_ν(z) = J_ν(z) cos νπ - J_{-ν}(z)` of `Y_ν`. -/
+@[expose]
 def besselD (ν z : ℂ) : ℂ := besselJ ν z * cos (ν * π) - besselJ (-ν) z
 
 /-- Identity under the stated parameter and domain assumptions: `cos ((n : ℂ) * π) = (-1) ^ n`. -/
@@ -428,6 +429,7 @@ theorem besselY_ode_all (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
 /-! ### Wronskians and Hankel functions -/
 
 /-- The entire function behind the Wronskian of `J_ν` and `J_{-ν}`. -/
+@[expose]
 def besselWronskianSeries (ν w : ℂ) : ℂ :=
   regularizedHGFun (∅ : Multiset ℂ) {ν + 1} w * regularizedHGFun ∅ {-ν} w -
     w * (regularizedHGFun ∅ {ν + 2} w * regularizedHGFun ∅ {1 - ν} w)
@@ -637,6 +639,7 @@ theorem differentiable_besselI_order {z : ℂ} (hz : z ≠ 0) :
     ((differentiable_regularized0F1_param _).comp (differentiable_id.add_const 1))
 
 /-- The numerator `E_ν(z) = I_{-ν}(z) - I_ν(z)` of `K_ν`. -/
+@[expose]
 def besselE (ν z : ℂ) : ℂ := besselI (-ν) z - besselI ν z
 
 /-- Identity under the stated parameter and domain assumptions: `besselE n z = 0`. -/

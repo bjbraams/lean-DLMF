@@ -29,7 +29,7 @@ variables is recorded here. AAR Corollary 1.8.3 (the volume of an `ℓ^p` ball) 
   §1.8.
 -/
 
-@[expose] public section
+public section
 
 open Set Real MeasureTheory intervalIntegral
 

@@ -47,17 +47,19 @@ Mathlib's `iteratedDeriv_fun_mul` and analytic germ congruence; it does not depe
 hypergeometric continuation.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset
 open scoped Topology Real
 noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- The analytic domain of a principal value, enlarged to the whole plane for a polynomial. -/
+@[expose]
 def genAnalyticDomain (a b : Multiset ℂ) : Set ℂ :=
   by classical exact if a.card ≤ b.card ∨ IsTerminating a then univ else cutPlane
 
 /-- Generalized contiguity means integer shifts of corresponding vector parameters. -/
+@[expose]
 def GenContiguous {p q : ℕ} (a a' : Fin p → ℂ) (b b' : Fin q → ℂ) : Prop :=
   (∀ j, ∃ k : ℤ, a' j - a j = k) ∧ (∀ j, ∃ k : ℤ, b' j - b j = k)
 

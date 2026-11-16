@@ -37,7 +37,7 @@ The Barnes integral is proved with the residue theorem on rectangles
 `[c, N + 1/2] × [-h, h]`, as for `struveL_barnes_loop`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -240,8 +240,7 @@ theorem BarnesIntegrand.rect_identity (ν : ℂ) {x c h : ℝ} (hx : 0 < x) (hc 
 `BarnesIntegrand.rect_identity` for every height `h`; the horizontal half-line integrals tend to `0`
 as `h → ∞` by dominated convergence (`BarnesIntegrand.tendsto_horizontal`), and the vertical
 integrand is `O(|y|^{-2-Re ν-2c})` by Stirling's formula on vertical lines, hence integrable
-(`BarnesIntegrand.integrable_vertical`). A 30-digit numerical check (2026-10-22) is recorded in
-REVIEW.md. -/
+(`BarnesIntegrand.integrable_vertical`). -/
 @[dlmf 11.5.E8]
 theorem struveH_barnes {ν : ℂ} {x c : ℝ} (hx : 0 < x) (hc : -1 < c) (hc0 : c < 0)
     (hv : -1 < ν.re+2*c) :
@@ -295,7 +294,8 @@ theorem struveH_barnes {ν : ℂ} {x c : ℝ} (hx : 0 < x) (hc : -1 < c) (hc0 : 
 
 /-- The straight-segment primitive based at zero of `t^ν H_ν(t)`, with the principal power used in
 the integrand. -/
-@[dlmf 11.7.E5]
+@[expose,
+  dlmf 11.7.E5]
 def struveHPrimitive (ν z : ℂ) : ℂ :=
   primitive (fun t => t^ν*struveH ν t) z
 

@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.SpecialFunctions.Sqrt
+
 public import DLMF.Struve.Asymptotics.TurningPointEstimates
 
 /-!
@@ -31,9 +33,16 @@ This file proves the main Laplace estimates behind the expansions DLMF 11.11.15 
 * `ScaledAnger.realPhase_taylor`, `ScaledAnger.realPhase_gap`: the quadratic Taylor bound at the
   saddle and the phase gap away from it.
 * `ScaledAnger.inner_estimate`: the main Laplace estimate behind DLMF 11.11.15, uniform in `ph ν`.
+
+
+## Upstream results
+
+The proof of `DLMF.Struve.ScaledAnger.one_le_sqrt` uses `Real.one_le_sqrt_one_add_sq` from
+`TauCeti.Analysis.SpecialFunctions.Sqrt`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -317,6 +326,7 @@ theorem ScaledAnger.norm_turning_rhs (ν : ℂ) :
   ring
 
 /-- The real phase `φ(s) = λ s - arsinh s` of `𝐀_{-ν}(λν)` on the positive axis. -/
+@[expose]
 noncomputable def ScaledAnger.realPhase (lam s : ℝ) : ℝ := lam * s - Real.arsinh s
 
 /-- Estimate under the stated parameter and domain assumptions: `0 < Real.sqrt (1 + s ^ 2)`. -/
@@ -329,8 +339,8 @@ theorem ScaledAnger.sqrt_sq (s : ℝ) : Real.sqrt (1 + s ^ 2) ^ 2 = 1 + s ^ 2 :=
 
 /-- Estimate under the stated parameter and domain assumptions: `1 ≤ Real.sqrt (1 + s ^ 2)`. -/
 theorem ScaledAnger.one_le_sqrt (s : ℝ) : 1 ≤ Real.sqrt (1 + s ^ 2) := by
-  have := Real.sqrt_le_sqrt (show (1 : ℝ) ≤ 1 + s ^ 2 by nlinarith)
-  rwa [Real.sqrt_one] at this
+  apply_rules [Real.one_le_sqrt_one_add_sq]
+
 
 /-- Estimate under the stated parameter and domain assumptions: `|s| ≤ Real.sqrt (1 + s ^ 2)`. -/
 theorem ScaledAnger.abs_le_sqrt (s : ℝ) : |s| ≤ Real.sqrt (1 + s ^ 2) := by
@@ -545,12 +555,15 @@ theorem ScaledAnger.angerA_real {lam : ℝ} (hlam : 0 < lam) {ν : ℂ} (hν : 0
   simp only [neg_zero, ofReal_zero, zero_mul, exp_zero, one_mul]
 
 /-- The saddle point `s₀ = √(1-λ²)/λ` of the real phase. -/
+@[expose]
 noncomputable def ScaledAnger.saddle (lam : ℝ) : ℝ := Real.sqrt (1 - lam ^ 2) / lam
 
 /-- Half the second derivative of the phase at the saddle, `φ''(s₀)/2 = s₀ λ³/2`. -/
+@[expose]
 noncomputable def ScaledAnger.halfSecondDeriv (lam : ℝ) : ℝ := ScaledAnger.saddle lam * lam ^ 3 / 2
 
 /-- The quadratic phase coefficient `(φ(s₀+t) - φ(s₀))/t²`, extended by `Q₀` at `0`. -/
+@[expose]
 noncomputable def ScaledAnger.quadraticCoeff (lam t : ℝ) : ℝ :=
   if t = 0 then ScaledAnger.halfSecondDeriv lam else
     (ScaledAnger.realPhase lam (ScaledAnger.saddle lam + t) -

@@ -26,7 +26,7 @@ the domain `ℂ ∖ (-∞, 1]` are in `DLMF.Legendre.Basic.Properties`.
 * `legendreQ_zero`: `Q₀(z) = ½ log((z+1)/(z-1))` (Temme (8.24)).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set DLMF.Hypergeometric
 open scoped Topology Real

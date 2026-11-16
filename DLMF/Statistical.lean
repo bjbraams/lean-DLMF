@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMF.Statistical.Basic
+
 public import DLMF.Statistical.MarcumProbability
 
 public import DLMF.Statistical.MarcumVariableOrder

@@ -43,7 +43,7 @@ exponential integral `E_p(z)` (`DLMF.Confluent.expIntegralE`, on the logarithmic
 Excluded as numerical: DLMF 2.11.4, 2.11.25–2.11.28, 2.11.31 and Table 2.11.1.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Asymptotics MeasureTheory Complex
 open scoped Topology Real Nat

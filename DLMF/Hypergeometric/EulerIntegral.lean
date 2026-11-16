@@ -38,7 +38,7 @@ Euler's integral itself, `ordinaryHypergeometric_eq_integral` (DLMF 15.6.1), is 
 * G. E. Andrews, R. Askey, R. Roy, *Special Functions*, §2.2.
 -/
 
-@[expose] public section
+public section
 
 open Complex intervalIntegral MeasureTheory
 open scoped Real

@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import Mathlib.Analysis.SpecialFunctions.Log.Sum
+
 public import DLMF.NumberTheory.Asymptotics.DivisorSums
 public import DLMF.NumberTheory.Asymptotics.MoebiusSums
 
@@ -35,9 +37,16 @@ partial sums and error terms are described in `DLMF.NumberTheory.Asymptotics`.
 * `sum_moebius_isBigO`, `tendsto_sum_moebius_div`, `tendsto_sum_moebius_div_self`,
   `tendsto_sum_moebius_log_div`: the Möbius sums DLMF 27.11.12–27.11.15.
 * `primeCounting_ap_isEquivalent`: the prime number theorem for arithmetic progressions.
+
+
+## Upstream results
+
+The proof of `DLMF.NumberTheory.sum_Ioc_log_eq_log_factorial` uses `Real.sum_log_eq_log_factorial`
+from `Mathlib.Analysis.SpecialFunctions.Log.Sum`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Asymptotics ArithmeticFunction
 
@@ -105,11 +114,8 @@ private lemma sum_Icc_one_div_pow_bounds {p : ℝ} (hp : 2 ≤ p) {K : ℕ} (hK 
 /-- `∑_{n ≤ N} ln n = ln N!`. -/
 private lemma sum_Ioc_log_eq_log_factorial (N : ℕ) :
     ∑ n ∈ Ioc 0 N, Real.log n = Real.log N.factorial := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [sum_Ioc_succ_top (by omega), ih, Nat.factorial_succ, Nat.cast_mul,
-      Real.log_mul (by positivity) (by positivity), add_comm]
+  apply_rules [Real.sum_log_eq_log_factorial]
+
 
 /-- `N ln N - N ≤ ln N! ≤ N ln N`. -/
 private lemma log_factorial_bounds (N : ℕ) :
@@ -230,6 +236,7 @@ private lemma isBigO_sum_log_prime_div_sub_log :
   constructor <;> linarith
 
 /-- The constant bounding `|∑_{p ≤ N} (ln p)/p - ln N|`. -/
+@[expose]
 noncomputable def mertensBound : ℝ := ∑' a, logDivTelescopeError a + 6
 
 /-- Estimate under the stated parameter and domain assumptions: `0 ≤ mertensBound`. -/
@@ -259,9 +266,11 @@ private lemma sum_primesLE_eq_sum_range_ite (h : ℕ → ℝ) (N : ℕ) :
   rw [← sum_filter]; rfl
 
 /-- `P(n) = ∑_{p ≤ n} (ln p)/p`. -/
+@[expose]
 noncomputable def primeLogDivSum (n : ℕ) : ℝ := ∑ p ∈ Nat.primesLE n, Real.log p / p
 
 /-- `f(n) = 1/ln n` (with `f 0 = f 1 = 0`). -/
+@[expose]
 noncomputable def invLogNat (n : ℕ) : ℝ := 1 / Real.log n
 
 /-- Abel summation: `∑_{p ≤ N} 1/p = P(N) f(N) + ∑_{n < N} P(n) (f(n) - f(n+1))`. -/
@@ -288,6 +297,7 @@ private lemma sum_primesLE_inv_eq_abel_summation (N : ℕ) :
     rw [this]; ring
 
 /-- `G(n) = P(n)(f(n) - f(n+1)) - (ln ln (n+1) - ln ln n)`. -/
+@[expose]
 noncomputable def mertensAbelError (n : ℕ) : ℝ :=
   primeLogDivSum n * (invLogNat n - invLogNat (n + 1)) -
     (Real.log (Real.log ((n + 1 : ℕ) : ℝ)) - Real.log (Real.log n))
@@ -669,6 +679,7 @@ private lemma abs_sum_rpow_floor_div_sub_le {α : ℝ} (hα : 0 < α) {N d : ℕ
     linarith
 
 /-- `Z = ∑ 1/d^p`. -/
+@[expose]
 noncomputable def realZetaSucc (α : ℝ) : ℝ := ∑' d : ℕ, ((d : ℝ) ^ (α + 1))⁻¹
 
 /-- `0 ≤ Z - ∑_{d ≤ N} d^{-p} ≤ N^{-α}/α`. -/

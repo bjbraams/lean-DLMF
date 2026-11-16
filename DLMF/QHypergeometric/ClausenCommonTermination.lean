@@ -15,7 +15,7 @@ The first three values and the matching four-term recurrences identify the two f
 sums in DLMF 17.9.18 when both contain the same truncating upper parameter.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries

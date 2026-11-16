@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Basic
-
+public import DLMF.Airy.Basic.Definitions
 /-!
 # Complex Airy envelopes
 
@@ -18,7 +17,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 11,
 §8.3, (8.07)–(8.12), pp. 415–416, used in Theorem 9.1, pp. 417–418.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 open scoped Real
@@ -27,6 +26,7 @@ namespace DLMF.Airy.ComplexEnvelope
 
 /-- The cubic rotation taking sector `j` to the positive sector. The index is
 periodic modulo three. Olver, Chapter 11, §8.1, pp. 413–414. -/
+@[expose]
 def rotation (j : ℤ) : ℂ := exp (-2 * Real.pi * I * j / 3)
 
 /-- The defining cubic root of unity. -/
@@ -34,6 +34,7 @@ theorem rotation_def (j : ℤ) : rotation j = exp (-2 * Real.pi * I * j / 3) := 
 
 /-- The canonical recessive Airy solution in sector `j`. Olver, Chapter 11,
 §8.1, pp. 413–414. -/
+@[expose]
 def solution (j : ℤ) (z : ℂ) : ℂ := airyAi (rotation j * z)
 
 /-- The defining rotated Airy solution. -/
@@ -41,6 +42,7 @@ theorem solution_def (j : ℤ) (z : ℂ) : solution j z = airyAi (rotation j * z
 
 /-- The derivative with respect to the physical argument, including its rotation
 factor. Olver, Chapter 11, §8.3, (8.09), p. 415. -/
+@[expose]
 def derivative (j : ℤ) (z : ℂ) : ℂ := rotation j * airyAiDeriv (rotation j * z)
 
 /-- The defining physical derivative. -/
@@ -49,6 +51,7 @@ theorem derivative_def (j : ℤ) (z : ℂ) :
 
 /-- The closed recessive sector `S_j`, with opening `2pi/3`.
 Olver, Chapter 11, §8.1, p. 413. -/
+@[expose]
 def sector (j : ℤ) : Set ℂ := {z | |arg (rotation j * z)| ≤ Real.pi / 3}
 
 /-- Membership in the closed canonical Airy sector. -/
@@ -58,6 +61,7 @@ theorem mem_sector (j : ℤ) (z : ℂ) : z ∈ sector j ↔
 /-- The weight `E_j`, at least one in `S_j` and at most one in the adjacent
 sectors. The rotated principal power fixes the branch in each sector separately.
 Olver, Chapter 11, §8.3, (8.07), p. 415. -/
+@[expose]
 def weight (j : ℤ) (z : ℂ) : ℝ :=
   Real.exp (((2 / 3 : ℂ) * (rotation j * z) ^ (3 / 2 : ℂ)).re)
 
@@ -69,6 +73,7 @@ theorem weight_def (j : ℤ) (z : ℂ) : weight j z =
 theorem weight_pos (j : ℤ) (z : ℂ) : 0 < weight j z := Real.exp_pos _
 
 /-- The complex Airy modulus `M_j`. Olver, Chapter 11, (8.08), p. 415. -/
+@[expose]
 def modulus (j : ℤ) (z : ℂ) : ℝ := Real.sqrt
   ((weight (j + 1) z * ‖solution (j + 1) z‖) ^ 2 +
     (weight (j - 1) z * ‖solution (j - 1) z‖) ^ 2)
@@ -79,6 +84,7 @@ theorem modulus_def (j : ℤ) (z : ℂ) : modulus j z = Real.sqrt
       (weight (j - 1) z * ‖solution (j - 1) z‖) ^ 2) := rfl
 
 /-- The complex derivative modulus `N_j`. Olver, Chapter 11, (8.09), p. 415. -/
+@[expose]
 def derivativeModulus (j : ℤ) (z : ℂ) : ℝ := Real.sqrt
   ((weight (j + 1) z * ‖derivative (j + 1) z‖) ^ 2 +
     (weight (j - 1) z * ‖derivative (j - 1) z‖) ^ 2)
@@ -90,6 +96,7 @@ theorem derivativeModulus_def (j : ℤ) (z : ℂ) : derivativeModulus j z = Real
 
 /-- The source constant `upsilon_1`, using index zero; all three indices give
 this same supremum. Olver, Chapter 11, (8.11), pp. 415–416. -/
+@[expose]
 def firstErrorConstant : ℝ := sSup
   ((fun z : ℂ => Real.pi * Real.sqrt ‖z‖ * modulus 0 z ^ 2) '' (sector (-1) ∪ sector 1))
 
@@ -100,6 +107,7 @@ theorem firstErrorConstant_def : firstErrorConstant = sSup
 
 /-- The source constant `upsilon_2`, with the equivalent adjacent choice supplied
 by the reflection/rotation symmetries. Olver, Chapter 11, (8.12), pp. 415–416. -/
+@[expose]
 def secondErrorConstant : ℝ := sSup
   ((fun z : ℂ => Real.pi * weight (-1) z * modulus 0 z * Real.sqrt ‖z‖ * ‖solution (-1) z‖) ''
     (sector (-1) ∪ sector 1))

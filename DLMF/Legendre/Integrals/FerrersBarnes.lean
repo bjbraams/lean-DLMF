@@ -17,7 +17,7 @@ through a regularized Gauss function at `1-x²`. The substitution `u = 1-x²` an
 boundary fractional integral give DLMF 14.17.5 for `Re σ > -1`, `Re μ > -1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory DLMF.Hypergeometric
 open scoped Real Topology Nat

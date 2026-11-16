@@ -17,7 +17,7 @@ proof combines the exact q-derivative formula, the analytic classical limit, and
 shifted-factorial limits.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set DLMF.QSeries
 open scoped Real Topology

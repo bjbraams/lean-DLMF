@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
+
 public import DLMF.Weierstrass.EllipticFunctionsAndInvariants
 
 /-!
@@ -26,9 +28,16 @@ The first-order equation 23.3.10 is Mathlib's `PeriodPair.derivWeierstrassP_sq` 
 `DLMF.Weierstrass.MathlibCoverage`). Derivatives are Lean's `deriv`; Mathlib's
 `deriv_weierstrassP` identifies `deriv ℘` with `℘'` everywhere (with junk values on the
 lattice).
+
+
+## Upstream results
+
+The proof of `DLMF.Weierstrass.deriv_derivWeierstrassP` uses `PeriodPair.deriv_derivWeierstrassP`
+from `TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem`.
+
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair
 
@@ -78,39 +87,8 @@ private lemma not_forall_derivWeierstrassP_eq_zero (L : PeriodPair) :
 @[dlmf 23.3.E12]
 theorem deriv_derivWeierstrassP (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
     deriv ℘'[L] z = 6 * ℘[L] z ^ 2 - L.g₂ / 2 := by
-  set U : Set ℂ := (L.latticeᶜ : Set ℂ)
-  have hU : IsOpen U := L.isClosed_lattice.isOpen_compl
-  have hP : AnalyticOnNhd ℂ ℘[L] U := L.analyticOnNhd_weierstrassP
-  have hP' : AnalyticOnNhd ℂ ℘'[L] U := L.analyticOnNhd_derivWeierstrassP
-  have hP'' : AnalyticOnNhd ℂ (deriv ℘'[L]) U := hP'.deriv
-  have hkey : ∀ w ∈ U, ℘'[L] w * (deriv ℘'[L] w - (6 * ℘[L] w ^ 2 - L.g₂ / 2)) = 0 := by
-    intro w hw
-    have hd : HasDerivAt ℘[L] (℘'[L] w) w := by
-      have := (hP w hw).differentiableAt
-      simpa using this.hasDerivAt
-    have hd' : HasDerivAt ℘'[L] (deriv ℘'[L] w) w := (hP' w hw).differentiableAt.hasDerivAt
-    have hev : (fun x ↦ ℘'[L] x ^ 2) =ᶠ[nhds w]
-        fun x ↦ 4 * ℘[L] x ^ 3 - L.g₂ * ℘[L] x - L.g₃ :=
-      Filter.eventually_of_mem (hU.mem_nhds hw) fun x hx ↦ L.derivWeierstrassP_sq x hx
-    have h1 : HasDerivAt (fun x ↦ ℘'[L] x ^ 2) (2 * ℘'[L] w * deriv ℘'[L] w) w := by
-      convert hd'.fun_pow 2 using 1; push_cast; ring
-    have h2 : HasDerivAt (fun x ↦ 4 * ℘[L] x ^ 3 - L.g₂ * ℘[L] x - L.g₃)
-        ((12 * ℘[L] w ^ 2 - L.g₂) * ℘'[L] w) w := by
-      convert (((hd.fun_pow 3).const_mul 4).sub (hd.const_mul L.g₂)).sub_const L.g₃ using 1
-      push_cast; ring
-    have := (hev.hasDerivAt_iff.mpr h2).unique h1
-    linear_combination (-1/2 : ℂ) * this
-  by_contra hne
-  have hg : AnalyticAt ℂ (fun w ↦ deriv ℘'[L] w - (6 * ℘[L] w ^ 2 - L.g₂ / 2)) z :=
-    (hP'' z hz).sub ((analyticAt_const.mul ((hP z hz).pow 2)).sub analyticAt_const)
-  have hgne : ∀ᶠ w in nhds z, deriv ℘'[L] w - (6 * ℘[L] w ^ 2 - L.g₂ / 2) ≠ 0 :=
-    hg.continuousAt.eventually_ne (sub_ne_zero.mpr hne)
-  have hzero : ℘'[L] =ᶠ[nhds z] 0 := by
-    filter_upwards [hgne, hU.mem_nhds hz] with w hw hwU
-    simpa [hw] using hkey w hwU
-  exact not_forall_derivWeierstrassP_eq_zero L fun w hw =>
-    hP'.eqOn_zero_of_preconnected_of_eventuallyEq_zero (isPreconnected_compl_lattice L)
-      hz hzero hw
+  apply_rules [PeriodPair.deriv_derivWeierstrassP]
+
 
 /-- DLMF 23.3.13: `℘'''(z) = 12℘(z)℘'(z)` for `z ∉ 𝕃` (derived from 23.3.12). -/
 @[dlmf 23.3.E13]

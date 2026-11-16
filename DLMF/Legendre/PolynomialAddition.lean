@@ -16,7 +16,7 @@ artificial branch restrictions disappear after forming their products.
 The source's associated-polynomial version follows by Rodrigues's identity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open DLMF.OrthogonalPolynomials

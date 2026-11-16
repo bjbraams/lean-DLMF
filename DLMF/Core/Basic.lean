@@ -13,8 +13,8 @@ public import Mathlib.Analysis.SpecialFunctions.Bernstein
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 
 /-!
 # Shared conventions for convergence, primitives and branches
@@ -58,33 +58,40 @@ than an equality to a totalized infinite expression. Existence of an ordered zer
 limits defining `asymptoticCoeff`, must be established by separate theorems.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory
 open scoped Real Topology
 namespace DLMF.Core
 
 /-- Improper integral on a right half-line, including convergence. -/
+@[expose]
 def HasIntegralAtTop (f : ℝ → ℂ) (a : ℝ) (v : ℂ) : Prop :=
   Tendsto (fun R => ∫ t in a..R, f t) atTop (𝓝 v)
 /-- Improper integral on a left half-line, including convergence. -/
+@[expose]
 def HasIntegralAtBot (f : ℝ → ℂ) (a : ℝ) (v : ℂ) : Prop :=
   Tendsto (fun R => ∫ t in R..a, f t) atBot (𝓝 v)
 /-- Convergence of both tails separately. -/
+@[expose]
 def HasIntegralWholeLine (f : ℝ → ℂ) (v : ℂ) : Prop :=
   ∃ u w, HasIntegralAtBot f 0 u ∧ HasIntegralAtTop f 0 w ∧ u + w = v
 /-- Value of a convergent tail, with convergence always asserted separately. -/
+@[expose]
 def improperAtTop (f : ℝ → ℂ) (a : ℝ) : ℂ :=
   limUnder atTop (fun R => ∫ t in a..R, f t)
 /-- Symmetric principal value at the interior point of a right half-line. -/
+@[expose]
 def HasPrincipalValueIoi (f : ℝ → ℂ) (a c : ℝ) (v : ℂ) : Prop :=
   a < c ∧
   (∀ ε > 0, HasIntegralAtTop f (c + ε) (improperAtTop f (c + ε))) ∧
   Tendsto (fun ε : ℝ => (∫ t in a..c-ε, f t) + improperAtTop f (c+ε))
     (𝓝[>] (0 : ℝ)) (𝓝 v)
 /-- Straight complex segment with its Jacobian. -/
+@[expose]
 def segmentIntegral (f : ℂ → ℂ) (a b : ℂ) : ℂ :=
   (b-a) * ∫ t : ℝ in 0..1, f (a + t * (b-a))
 /-- Primitive based at zero of an entire integrand. -/
+@[expose]
 def primitive (f : ℂ → ℂ) (z : ℂ) : ℂ := segmentIntegral f 0 z
 /-- The straight-segment primitive equals any entire antiderivative minus its base value. -/
 theorem primitive_eq_sub {f g : ℂ → ℂ}
@@ -178,15 +185,18 @@ theorem primitive_ofReal (f : ℂ → ℂ) (x : ℝ) :
   simp [primitive, segmentIntegral]
 
 /-- Uniform approach to infinity in a closed principal sector. -/
+@[expose]
 def sector (α : ℝ) : Filter ℂ :=
   comap norm atTop ⊓ 𝓟 {z : ℂ | z ≠ 0 ∧ |arg z| ≤ α}
 /-- Uniform approach to infinity in a closed sector on the logarithmic plane. -/
+@[expose]
 def logSector (α : ℝ) : Filter ℂ :=
   comap (fun w : ℂ => Real.exp w.re) atTop ⊓ 𝓟 {w : ℂ | |w.im| ≤ α}
 /-- Numerator, denominator and termination flag of a finite continued fraction.
 Mathlib’s `GenContFract.nextConts` supplies the recurrence. Continuants avoid
 nested division by an intermediate zero. A zero numerator
 at a positive index terminates the fraction and freezes subsequent convergents. -/
+@[expose]
 def continuedFractionContinuants (a b : ℕ → ℂ) (k : ℕ) : ℕ → ℂ × ℂ × Bool
   | 0 => (0, 1, false)
   | 1 => (a k, b k, false)
@@ -199,21 +209,26 @@ def continuedFractionContinuants (a b : ℕ → ℂ) (k : ℕ) : ℕ → ℂ × 
         ⟨v.1, v.2.1⟩ ⟨u.1, u.2.1⟩
       (p.a, p.b, false)
 /-- Finite continued fraction as a ratio of continuants, with exact termination. -/
+@[expose]
 def continuedFractionTail (a b : ℕ → ℂ) (k N : ℕ) : ℂ :=
   let p := continuedFractionContinuants a b k N
   p.1/p.2.1
 /-- Convergence of the specified finite continued fractions. -/
+@[expose]
 def HasContinuedFraction (a b : ℕ → ℂ) (v : ℂ) : Prop :=
   Tendsto (continuedFractionTail a b 0) atTop (𝓝 v)
 /-- The odd product 1·3···(2n+1). -/
+@[expose]
 def oddProduct (n : ℕ) : ℂ := ∏ j ∈ Finset.range (n+1), (2*j+1 : ℂ)
 /-- A zero chosen by the count of strictly closer zeros; existence is a theorem. -/
+@[expose]
 def orderedZero (f : ℂ → ℂ) (S : Set ℂ) (k : ℕ) : ℂ :=
   Classical.epsilon (fun z => z ∈ S ∧ f z = 0 ∧
     ({w : ℂ | w ∈ S ∧ f w = 0 ∧ ‖w‖ < ‖z‖} : Set ℂ).ncard = k-1)
 
 /-- Coefficients extracted successively by limits at positive infinity.
 Theorems asserting expansions must separately establish that these limits exist. -/
+@[expose]
 def asymptoticCoeff (f : ℝ → ℂ) : ℕ → ℂ
   | 0 => limUnder atTop f
   | n+1 => limUnder atTop (fun t : ℝ => (t : ℂ)^(n+1) *

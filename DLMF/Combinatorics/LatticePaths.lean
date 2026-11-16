@@ -48,7 +48,7 @@ for the Motzkin numbers), and with "sufficiently small" bounds where DLMF gives 
 26.6.8). DLMF 26.6.12 is stated for `n ≥ 1`: at `n = 0` the sum is empty while `C(0) = 1`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter Topology
 
@@ -242,7 +242,7 @@ private lemma catalan_eq_sum_narayana_of_one_le {n : ℕ} (hn : 1 ≤ n) :
   calc (m + 2) * ((m + 1) * catalan (m + 1)) = (m + 1) * ((m + 2) * catalan (m + 1)) := by ring
     _ = _ := by rw [hc]; linarith
 
-/-! ### Motzkin numbers via the Catalan series (agent p26a) -/
+/-! ### Motzkin numbers via the Catalan series -/
 
 /-- The Motzkin series satisfies `M = 1 + XM + X²M²`. -/
 private lemma motzkinSeries_eq :
@@ -500,6 +500,7 @@ private lemma zero_not_mem_delannoySteps :
 private def schroderCount (d : ℤ) (m n : ℕ) : ℕ :=
   #{l ∈ latticePaths {(1, 0), (0, 1), (1, 1)} m n | StaysAbove d l}
 
+/-- The Schröder path count vanishes at a negative endpoint coordinate. -/
 private lemma schroderCount_of_neg {d : ℤ} (hd : d < 0) (m n : ℕ) :
     schroderCount d m n = 0 := by
   rw [schroderCount, card_eq_zero, filter_eq_empty_iff]
@@ -507,11 +508,13 @@ private lemma schroderCount_of_neg {d : ℤ} (hd : d < 0) (m n : ℕ) :
   have := h 0 (by simp)
   simp at this; omega
 
+/-- The empty Schröder path is the unique path from the origin to itself. -/
 private lemma schroderCount_zero_zero {d : ℤ} (hd : 0 ≤ d) : schroderCount d 0 0 = 1 := by
   rw [schroderCount, latticePaths_zero_zero zero_not_mem_delannoySteps, filter_singleton]
   have : StaysAbove d [] := by simpa [StaysAbove] using hd
   simp [this]
 
+/-- The Schröder path count is the sum over its final-step possibilities. -/
 private lemma schroderCount_eq_sum {d : ℤ} (hd : 0 ≤ d) {m n : ℕ} (hmn : (m, n) ≠ (0, 0)) :
     schroderCount d m n = ∑ s ∈ ({(1, 0), (0, 1), (1, 1)} : Finset (ℕ × ℕ)).filter
       (fun s => s.1 ≤ m ∧ s.2 ≤ n), schroderCount (d + s.2 - s.1) (m - s.1) (n - s.2) := by
@@ -523,6 +526,7 @@ private lemma schroderCount_eq_sum {d : ℤ} (hd : 0 ≤ d) {m n : ℕ} (hmn : (
   rw [staysAbove_cons]
   simp [hd]
 
+/-- The interior Schröder path counts satisfy the three-step recurrence. -/
 private lemma schroderCount_succ_succ {d : ℤ} (hd : 0 ≤ d) (m n : ℕ) :
     schroderCount d (m + 1) (n + 1) = schroderCount (d - 1) m (n + 1) +
       schroderCount (d + 1) (m + 1) n + schroderCount d m n := by
@@ -534,6 +538,7 @@ private lemma schroderCount_succ_succ {d : ℤ} (hd : 0 ≤ d) (m n : ℕ) :
   simp only [Nat.cast_zero, Nat.cast_one, add_zero, Nat.add_sub_cancel, Nat.sub_zero, sub_zero,
     add_sub_cancel_right, add_assoc]
 
+/-- The Schröder count on the vertical coordinate axis. -/
 private lemma schroderCount_zero_succ {d : ℤ} (hd : 0 ≤ d) (n : ℕ) :
     schroderCount d 0 (n + 1) = schroderCount (d + 1) 0 n := by
   rw [schroderCount_eq_sum hd (by simp),
@@ -542,6 +547,7 @@ private lemma schroderCount_zero_succ {d : ℤ} (hd : 0 ≤ d) (n : ℕ) :
     ext ⟨a, b⟩; simp only [mem_filter, mem_insert, mem_singleton, Prod.mk.injEq]; omega]
   simp
 
+/-- The Schröder count on the horizontal coordinate axis. -/
 private lemma schroderCount_succ_zero {d : ℤ} (hd : 0 ≤ d) (m : ℕ) :
     schroderCount d (m + 1) 0 = schroderCount (d - 1) m 0 := by
   rw [schroderCount_eq_sum hd (by simp),

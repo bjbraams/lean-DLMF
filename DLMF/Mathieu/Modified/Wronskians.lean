@@ -33,7 +33,7 @@ bounded by `h e^{-x}` times the size of the cylinder functions at `h e^x`, which
 * `complexWronskian_modMathieuM_one_two`: `𝒲{M^{(1)}_ν, M^{(2)}_ν} = 2/π` (DLMF 28.20.21).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real Nat
@@ -266,6 +266,7 @@ private lemma tendsto_mathieuCylExp_atTop {j : ℕ} (hj : j = 1 ∨ j = 2) (l : 
   · exact (tendsto_besselY_atTop l).comp ht
 
 /-- The constant of the tail bounds `crossSeries_tail_bound`. -/
+@[expose]
 def crossSeriesTailConst (Cc K C : ℝ) (β : ℤ) : ℝ :=
   Cc * Real.exp 1 * (2 * C) * (2 * (4 * C)) ^ β.natAbs * (β.natAbs ! : ℝ) *
     ∑' ℓ : ℤ, (2 * K * 1 * (4 * C)) ^ ℓ.natAbs / (ℓ.natAbs ! : ℝ)
@@ -503,6 +504,7 @@ private lemma crossSeriesTailConst_nonneg {Cc K C : ℝ} (hCc : 0 ≤ Cc) (hK : 
 
 /-- The derivative of the shifted cross-product series `F_{-n,n}` (from `hasDerivAt_crossSeries`).
 -/
+@[expose]
 def derivCrossSeries (j : ℕ) (ν h : ℂ) (c : ℤ → ℂ) (n : ℤ) (z : ℂ) : ℂ :=
   -(h * Complex.exp (-z) / 2) *
       (crossSeries j ν h c (-n - 1) n z - crossSeries j ν h c (-n + 1) n z) +
@@ -510,6 +512,7 @@ def derivCrossSeries (j : ℕ) (ν h : ℂ) (c : ℤ → ℂ) (n : ℤ) (z : ℂ
         (crossSeries j ν h c (-n) (n - 1) z - crossSeries j ν h c (-n) (n + 1) z)
 
 /-- The Wronskian of `F^{(1)}_{-n,n}` and `F^{(2)}_{-n,n}`. -/
+@[expose]
 def crossSeriesWronskian (ν h : ℂ) (c : ℤ → ℂ) (n : ℤ) (z : ℂ) : ℂ :=
   crossSeries 1 ν h c (-n) n z * derivCrossSeries 2 ν h c n z - derivCrossSeries 1 ν h c n z *
       crossSeries 2 ν h c (-n) n z
@@ -673,7 +676,7 @@ private lemma tendsto_crossSeriesWronskian {ν h : ℝ} (hh : 0 < h) (n : ℤ) :
 
 /-- **DLMF 28.20.21** (first identity): `𝒲{M^{(1)}_ν, M^{(2)}_ν} = 2/π`, real `ν`, `h > 0`. -/
 theorem complexWronskian_modMathieuM_one_two {ν h : ℝ} (hh : 0 < h) (z : ℂ) :
-    complexWronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) z = 2 / π := by
+    ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) z = 2 / π := by
   have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
   have hadm := modMathieuAdmissible_ofReal ν h
   obtain ⟨Cc, K, hCc, hK, hc⟩ := mathieuMeCoeff_factorial_decay hadm hh'
@@ -690,27 +693,27 @@ theorem complexWronskian_modMathieuM_one_two {ν h : ℝ} (hh : 0 < h) (z : ℂ)
     intro j hj₁ hj₄ w
     rw [hM j]
     exact (hasDerivAt_crossSeries j hj₁ hj₄ ν hh' hCc hK hc (-n) n w).const_mul _
-  have hW : ∀ w, complexWronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) w =
+  have hW : ∀ w, ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) w =
       (c n)⁻¹ ^ 2 * crossSeriesWronskian ν h c n w := by
     intro w
-    simp only [complexWronskian, (hD 1 le_rfl (by norm_num) w).deriv,
+    simp only [ODE.wronskian, (hD 1 le_rfl (by norm_num) w).deriv,
       (hD 2 (by norm_num) (by norm_num) w).deriv, crossSeriesWronskian]
     rw [congrFun (hM 1) w, congrFun (hM 2) w]
     ring
   have hs1 := isModMathieuSolution_modMathieuM' 1 le_rfl (by norm_num) hadm hh'
   have hs2 := isModMathieuSolution_modMathieuM' 2 (by norm_num) (by norm_num) hadm hh'
-  have hconst : ∀ w, complexWronskian (fun z => modMathieuM 1 ν z h)
+  have hconst : ∀ w, ODE.wronskian (fun z => modMathieuM 1 ν z h)
       (fun z => modMathieuM 2 ν z h) z =
-      complexWronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) w := by
-    have hd : ∀ w, HasDerivAt (complexWronskian (fun z => modMathieuM 1 ν z h)
+      ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) w := by
+    have hd : ∀ w, HasDerivAt (ODE.wronskian (fun z => modMathieuM 1 ν z h)
         (fun z => modMathieuM 2 ν z h)) 0 w := by
       intro w
-      have e : complexWronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) =
+      have e : ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) =
           fun w => modMathieuM 1 ν w h * deriv (fun z => modMathieuM 2 ν z h) w -
-            deriv (fun z => modMathieuM 1 ν z h) w * modMathieuM 2 ν w h := rfl
+            modMathieuM 2 ν w h * deriv (fun z => modMathieuM 1 ν z h) w := rfl
       rw [e]
       have := ((hs1.differentiable w).hasDerivAt.mul (hs2.hasDerivAt_deriv w)).sub
-        ((hs1.hasDerivAt_deriv w).mul (hs2.differentiable w).hasDerivAt)
+        ((hs2.differentiable w).hasDerivAt.mul (hs1.hasDerivAt_deriv w))
       convert this using 1; ring
     exact fun w => is_const_of_deriv_eq_zero (fun w => (hd w).differentiableAt)
       (fun w => (hd w).deriv) z w

@@ -47,16 +47,18 @@ polynomials with nonnegative coefficients), which gives convergence of the Taylo
 full interval.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics Polynomial DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat ContDiff
 namespace DLMF.Confluent
 
 /-- Generalized error integral of DLMF §7.16. -/
+@[expose]
 def Real.generalizedErrorIntegral (p x : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, Real.exp (-t^p)
 
 /-- Generalized unscaled Dawson integral of DLMF §7.16. -/
+@[expose]
 def Real.generalizedDawsonIntegral (p x : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, Real.exp (t^p)
 
@@ -203,6 +205,7 @@ theorem Real.generalizedDawsonIntegral_gamma {p x : ℝ} (hp : 0 < p) (hx : 0 < 
   linear_combination (-(Real.generalizedDawsonIntegral p x:ℂ))*he'
 
 /-- Coefficients of the inverse-erf series from the unnumbered recurrence after 7.17.2. -/
+@[expose]
 def invErfSeriesCoeff : ℕ → ℝ
   | 0 => 1
   | m+1 => (∑ n ∈ Finset.range (m+1), (2*n+1 : ℝ)/(m-n+1 : ℕ)*
@@ -228,6 +231,7 @@ theorem invErfSeriesCoeff_recurrence (m : ℕ) :
   ring
 
 /-- Polynomials controlling the successive inverse-erf derivatives. -/
+@[expose]
 def invErfDerivativePoly : ℕ → Polynomial ℝ
   | 0 => X
   | n+1 => (invErfDerivativePoly n).derivative + C (2*(n : ℝ)) * (X * invErfDerivativePoly n)
@@ -284,6 +288,7 @@ theorem iteratedDeriv_invErf_nonneg (n : ℕ) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x
     (invErfDerivativePoly_eval_nonneg n (invErf_nonneg hx0 hx1))) (Real.exp_pos _).le
 
 /-- The full Taylor coefficients of inverse erf at zero. -/
+@[expose]
 def invErfTaylorCoeff (n : ℕ) : ℝ := iteratedDeriv n Real.invErf 0 / (n.factorial : ℝ)
 
 /-- Its Taylor coefficients are all nonnegative. -/
@@ -593,12 +598,14 @@ theorem hasSum_invErf {x : ℝ} (hx : |x| < 1) :
   ring
 
 /-- Small-argument inverse-erfc variable u. -/
-@[dlmf 7.17.E5]
+@[expose,
+  dlmf 7.17.E5]
 def invErfcAsymptoticU (x : ℝ) : ℝ :=
   -2/Real.log (π*x^2*Real.log (1/x))
 
 /-- Small-argument inverse-erfc logarithmic variable v. -/
-@[dlmf 7.17.E6]
+@[expose,
+  dlmf 7.17.E6]
 def invErfcAsymptoticV (x : ℝ) : ℝ :=
   Real.log (Real.log (1/x))-2+Real.log π
 

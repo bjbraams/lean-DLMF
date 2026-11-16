@@ -16,7 +16,7 @@ polynomial continuation is used for the polynomial being expanded. In the
 closed coefficients, `(α+β+1)_k/(α+β+1)` is canceled before specialization.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory DLMF.Hypergeometric
 
@@ -27,6 +27,7 @@ namespace DLMF.OrthogonalPolynomials
 /-- The Fourier coefficient of one Jacobi polynomial in a positive Jacobi-weight basis.
 Andrews–Askey–Roy, *Special Functions*, Lemma 7.1.1
 (synopsis AAR-7.1.1–7.1.4'). -/
+@[expose]
 def jacobiConnectionCoefficient (α β : ℝ) (γ δ : ℂ) (n k : ℕ) : ℂ :=
   (∫ x : ℝ in Set.Ioo (-1) 1,
     jacobiExtended γ δ n x * jacobiExtended α β k x *

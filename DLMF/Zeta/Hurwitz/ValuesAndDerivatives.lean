@@ -39,7 +39,7 @@ parameters, and derivatives with respect to `a` and `s` (DLMF 25.11.11–25.11.2
 The conventions for the two Hurwitz zeta functions are described in `DLMF.Zeta.Hurwitz`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory HurwitzZeta
 

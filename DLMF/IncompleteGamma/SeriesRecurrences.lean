@@ -44,7 +44,7 @@ In DLMF 8.7.2 the whole segment from `x` to `x + y` must lie in the cut plane; w
 including the poles of `Γ(a)`, by continuity in `a`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -105,9 +105,10 @@ theorem incrSer_hasDerivAt_primitive (n : ℕ) (s : ℂ) :
   field_simp
   ring
 
-/-- incompleteGamma increment series. The segment from `x` to `x + y` must stay in the cut plane
-(corrected 2026-10-22): the series is the continuation of `γ(a, ·)` from `x` along it, and with only
-`x + y ∈ slitPlane` the identity fails, e.g. at `a = 0.3`, `x = −1 + 0.1i`, `y = −0.2i`. -/
+/-- Increment series for the lower incomplete Gamma function, continued from `x`
+along the segment to `x + y`. The segment stays in the principal cut plane.
+An endpoint condition alone is insufficient: for example, the unrestricted identity fails
+at `a = 0.3`, `x = -1 + 0.1i`, `y = -0.2i`. -/
 @[dlmf 8.7.E2]
 theorem incompleteGamma_increment_series {a x y : ℂ} (ha : ∀ n : ℕ, a ≠ -n) (hx : x ∈ slitPlane)
     (hxy : ∀ t ∈ Set.Icc (0:ℝ) 1, x + t * y ∈ slitPlane) (hy : ‖y‖ < ‖x‖) :

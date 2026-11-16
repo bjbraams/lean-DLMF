@@ -63,7 +63,7 @@ Fourier derivative of `θ₄`, and analytic continuation from real moduli.
 * NIST DLMF §19.5.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Real Topology
@@ -75,6 +75,7 @@ open DLMF.JacobiElliptic DLMF.Hypergeometric
 /-- The `(p₁, p₂)` term of Appell's double series
 `F₁(a; b, b'; c; x, y) = ∑ (a)_{p₁+p₂} (b)_{p₁} (b')_{p₂}/((c)_{p₁+p₂} p₁! p₂!) x^{p₁} y^{p₂}`
 (DLMF 16.13.1), summed with `tsum` over `ℕ × ℕ` below. -/
+@[expose]
 def appellF1Term (a b b' c x y : ℂ) (p : ℕ × ℕ) : ℂ :=
   pochhammer a (p.1 + p.2) * pochhammer b p.1 * pochhammer b' p.2 /
     (pochhammer c (p.1 + p.2) * (Nat.factorial p.1 * Nat.factorial p.2 : ℂ)) * x ^ p.1 * y ^ p.2
@@ -916,7 +917,8 @@ theorem completeEllipticE_eq_nome_series {k : ℂ} (hk : k ∈ jacobiModulusDoma
 
 /-- The descending Landen sequence of moduli of DLMF 19.5.11: `k₀ = k`,
 `k_{m+1} = (1 - √(1 - k_m²))/(1 + √(1 - k_m²))` (principal square roots). -/
-@[dlmf 19.5.E11]
+@[expose,
+  dlmf 19.5.E11]
 def landenModulusSeq (k : ℂ) : ℕ → ℂ
   | 0 => k
   | m + 1 =>

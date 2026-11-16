@@ -49,7 +49,7 @@ sufficiently large `x`" are Lebesgue integrals here, with the hypothesis that `e
 integrable on `(0, ∞)` for some `c`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology Real

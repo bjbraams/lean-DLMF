@@ -22,7 +22,7 @@ Proof of the Bieberbach, Robertson, and Milin Conjectures*, SIAM J. Math. Anal. 
 zeros and use no division by upper shifted factorials.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries
@@ -31,11 +31,13 @@ open DLMF.QHypergeometric.ClausenRecurrence DLMF.QHypergeometric.ClausenLaurentP
 namespace DLMF.QHypergeometric.ClausenSummation
 
 /-- The first series, with the paired and half-base parameters grouped symmetrically. -/
+@[expose]
 def firstSeries (a b q z : ℂ) : ℂ :=
   qPhi [a, b, a * b * z, a * b / z]
     [a * b * q ^ (1 / 2 : ℂ), -(a * b * q ^ (1 / 2 : ℂ)), -(a * b)] q q
 
 /-- The second series, with the square product grouped symmetrically. -/
+@[expose]
 def secondSeries (a b q z : ℂ) : ℂ :=
   qPhi [a ^ 2, b ^ 2, a * b, a * b * z, a * b / z]
     [a * b * q ^ (1 / 2 : ℂ), -(a * b * q ^ (1 / 2 : ℂ)), -(a * b), (a * b) ^ 2] q q

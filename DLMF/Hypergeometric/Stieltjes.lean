@@ -26,7 +26,7 @@ transform and analytic uniqueness extend it throughout the positive real axis. A
 Gauss functions use their principal branch, and the displayed integral converges absolutely.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat ComplexConjugate
@@ -34,6 +34,7 @@ open scoped Real Topology Nat ComplexConjugate
 namespace DLMF.Hypergeometric.GaussMoments
 
 /-- The squared-numerator Gauss coefficient `(a)ₙ²/(n!)²`. -/
+@[expose]
 def squareCoeff (a : ℂ) (n : ℕ) : ℂ := pochhammer a n ^ 2 / (n.factorial : ℂ)^2
 
 /-- The absolute beta moment of a squared-numerator Gauss term. -/
@@ -220,10 +221,12 @@ lemma symmetric_gauss_moment {a : ℂ} (ha0 : 0 < a.re) (ha1 : a.re < 1) (n : �
 
 
 /-- The weighted principal Gauss kernel `F̃(a,1-a;1;-u)/(1+u)`, totalized for real `u`. -/
+@[expose]
 def stieltjesBase (a : ℂ) (u : ℝ) : ℂ :=
   regularizedGaussHypergeometric a (1-a) 1 (-(u:ℂ)) / (1+(u:ℂ))
 
 /-- The totalized positive-half-line Stieltjes transform of the principal Gauss kernel. -/
+@[expose]
 def stieltjesTransform (a z : ℂ) : ℂ :=
   ∫ u : ℝ in Ioi 0, regularizedGaussHypergeometric a (1-a) 1 (-(u:ℂ)) /
     ((u:ℂ)+(1+z))

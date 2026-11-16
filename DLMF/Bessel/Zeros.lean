@@ -38,7 +38,7 @@ This contradicts `J_μ > 0` on `(0, j_{μ,1})`. The infimum is attained because 
 nonemptiness.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Real Topology
@@ -48,6 +48,7 @@ noncomputable section
 namespace DLMF.Bessel
 
 /-- `x J_ν'(x)` written as `ν J_ν - z J_{ν+1}`. -/
+@[expose]
 def besselB (ν z : ℂ) : ℂ := ν * besselJ ν z - z * besselJ (ν + 1) z
 
 /-- `J_ν' = B_ν / z`. -/
@@ -71,6 +72,7 @@ theorem hasDerivAt_besselB (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
   ring
 
 /-- The Wronskian-type function `J_ν B_μ - B_ν J_μ`. -/
+@[expose]
 def besselW (ν μ z : ℂ) : ℂ := besselJ ν z * besselB μ z - besselB ν z * besselJ μ z
 
 /-- `(J_ν B_μ - B_ν J_μ)' = (μ² - ν²)/z · J_ν J_μ`. -/

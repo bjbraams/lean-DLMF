@@ -14,7 +14,7 @@ Finite oscillatory power sums give exact model transforms after subtraction. The
 quadratic phase checks both the Jacobian and the rescaled exponent in DLMF 2.5.18.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology

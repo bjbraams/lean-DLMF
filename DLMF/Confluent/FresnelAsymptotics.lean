@@ -27,7 +27,7 @@ imaginary parts are DLMF 7.12.2 and 7.12.3.
   `g(x) + i f(x) ~ ∑ i (-i)^m (1/2)_m (2/π)^m / (π x^{2m+1})`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics Set
 open scoped Real Topology Nat

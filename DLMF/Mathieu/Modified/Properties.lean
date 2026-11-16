@@ -49,7 +49,7 @@ follows from the Floquet theory of the noninteger-order functions. The shift `z 
 `M^{(1)}_ν` is proved directly from the cross-product series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics MeasureTheory
 open scoped Topology Real
@@ -231,22 +231,26 @@ theorem modMathieuM_two_isBigO {ν h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) :
         ‖(Complex.cosh z)⁻¹‖ ^ (3 / 2 : ℝ)) := by
   sorry
 
-/-- **Uniqueness** in §28.20(iii): for real `ν`, `h > 0`, `δ > 0`, a solution of 28.20.1 with
-`a = λ_ν(h²)` and the asymptotics 28.20.9 is `M^{(3)}_ν(·, h)` (DLMF: "independent and unique
-solutions"); similarly for `M^{(4)}_ν` with 28.20.10. -/
+/-- DLMF §28.20(iii): an entire solution with the `M^{(3)}` asymptotic normalization
+on every interior strip equals `M^{(3)}_ν`. The order is real and `h > 0`; the bound
+constant may depend on the positive strip margin `δ`. -/
 @[dlmf 28.20.iii]
-theorem eq_modMathieuM_three_of_isBigO {ν h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) {w : ℂ → ℂ}
+theorem eq_modMathieuM_three_of_isBigO {ν h : ℝ} (hh : 0 < h) {w : ℂ → ℂ}
     (hw : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) w)
-    (has : (fun z => w z - mathieuCylCosh 3 ν h z) =O[reAtTopStrip (-π + δ) (2 * π - δ)]
+    (has : ∀ δ : ℝ, 0 < δ →
+      (fun z => w z - mathieuCylCosh 3 ν h z) =O[reAtTopStrip (-π + δ) (2 * π - δ)]
       (fun z => mathieuCylCosh 3 ν h z * (Complex.cosh z)⁻¹)) :
     w = fun z => modMathieuM 3 ν z h := by
   sorry
 
-/-- **Uniqueness** of `M^{(4)}_ν` from 28.20.10 (DLMF §28.20(iii)). -/
+/-- DLMF §28.20(iii): an entire solution with the `M^{(4)}` asymptotic normalization
+on every interior strip equals `M^{(4)}_ν`. The order is real and `h > 0`; the bound
+constant may depend on the positive strip margin `δ`. -/
 @[dlmf 28.20.iii]
-theorem eq_modMathieuM_four_of_isBigO {ν h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) {w : ℂ → ℂ}
+theorem eq_modMathieuM_four_of_isBigO {ν h : ℝ} (hh : 0 < h) {w : ℂ → ℂ}
     (hw : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) w)
-    (has : (fun z => w z - mathieuCylCosh 4 ν h z) =O[reAtTopStrip (-2 * π + δ) (π - δ)]
+    (has : ∀ δ : ℝ, 0 < δ →
+      (fun z => w z - mathieuCylCosh 4 ν h z) =O[reAtTopStrip (-2 * π + δ) (π - δ)]
       (fun z => mathieuCylCosh 4 ν h z * (Complex.cosh z)⁻¹)) :
     w = fun z => modMathieuM 4 ν z h := by
   sorry
@@ -440,10 +444,10 @@ theorem modMathieuM_four {ν h : ℂ} (hν : ModMathieuAdmissible ν h) (hh : h 
 `𝒲{M^{(1)}_ν, M^{(2)}_ν} = -𝒲{M^{(2)}_ν, M^{(3)}_ν} = -𝒲{M^{(2)}_ν, M^{(4)}_ν} = 2/π`. -/
 @[dlmf 28.20.E21]
 theorem modMathieuM_wronskian_two {ν h : ℝ} (hh : 0 < h) (z : ℂ) :
-    complexWronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) z = 2 / π ∧
-      complexWronskian (fun z => modMathieuM 2 ν z h) (fun z => modMathieuM 3 ν z h) z =
+    ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) z = 2 / π ∧
+      ODE.wronskian (fun z => modMathieuM 2 ν z h) (fun z => modMathieuM 3 ν z h) z =
         -(2 / π) ∧
-      complexWronskian (fun z => modMathieuM 2 ν z h) (fun z => modMathieuM 4 ν z h) z =
+      ODE.wronskian (fun z => modMathieuM 2 ν z h) (fun z => modMathieuM 4 ν z h) z =
         -(2 / π) := by
   have hadm := modMathieuAdmissible_ofReal ν h
   have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
@@ -464,10 +468,10 @@ theorem modMathieuM_wronskian_two {ν h : ℝ} (hh : 0 < h) (z : ℂ) :
       deriv (fun z => modMathieuM 1 ν z h) z - I * deriv (fun z => modMathieuM 2 ν z h) z :=
     (d1.hasDerivAt.sub (d2.hasDerivAt.const_mul I)).deriv
   refine ⟨hW, ?_, ?_⟩
-  · simp only [complexWronskian] at hW ⊢
+  · simp only [ODE.wronskian] at hW ⊢
     rw [e3, D3, modMathieuM_three hadm hh' z]
     linear_combination -hW
-  · simp only [complexWronskian] at hW ⊢
+  · simp only [ODE.wronskian] at hW ⊢
     rw [e4, D4, modMathieuM_four hadm hh' z]
     linear_combination -hW
 
@@ -475,11 +479,11 @@ theorem modMathieuM_wronskian_two {ν h : ℝ} (hh : 0 < h) (z : ℂ) :
 `𝒲{M^{(1)}_ν, M^{(3)}_ν} = -𝒲{M^{(1)}_ν, M^{(4)}_ν} = -½ 𝒲{M^{(3)}_ν, M^{(4)}_ν} = 2i/π`. -/
 @[dlmf 28.20.E21]
 theorem modMathieuM_wronskian_three {ν h : ℝ} (hh : 0 < h) (z : ℂ) :
-    complexWronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 3 ν z h) z =
+    ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 3 ν z h) z =
         2 * I / π ∧
-      complexWronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 4 ν z h) z =
+      ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 4 ν z h) z =
         -(2 * I / π) ∧
-      complexWronskian (fun z => modMathieuM 3 ν z h) (fun z => modMathieuM 4 ν z h) z =
+      ODE.wronskian (fun z => modMathieuM 3 ν z h) (fun z => modMathieuM 4 ν z h) z =
         -2 * (2 * I / π) := by
   have hadm := modMathieuAdmissible_ofReal ν h
   have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
@@ -499,7 +503,7 @@ theorem modMathieuM_wronskian_three {ν h : ℝ} (hh : 0 < h) (z : ℂ) :
   have D4 : deriv (fun z => modMathieuM 1 ν z h - I * modMathieuM 2 ν z h) z =
       deriv (fun z => modMathieuM 1 ν z h) z - I * deriv (fun z => modMathieuM 2 ν z h) z :=
     (d1.hasDerivAt.sub (d2.hasDerivAt.const_mul I)).deriv
-  simp only [complexWronskian] at hW ⊢
+  simp only [ODE.wronskian] at hW ⊢
   rw [e3, e4, D3, D4, modMathieuM_three hadm hh' z, modMathieuM_four hadm hh' z]
   refine ⟨?_, ?_, ?_⟩
   · linear_combination I * hW

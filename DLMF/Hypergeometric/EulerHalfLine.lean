@@ -24,13 +24,14 @@ the decreasing substitution and its endpoints.
   integral is the continued Gauss function.
 -/
 
-@[expose] public section
+public section
 open Complex MeasureTheory Set
 open scoped Real
 noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- The half-line form of Euler's Gauss kernel. -/
+@[expose]
 def eulerHalfLineKernel (p a d z : ℂ) (u : ℝ) : ℂ :=
   (u : ℂ) ^ (a - 1) * (1 + (u : ℂ)) ^ (p - a - d) * (z + u) ^ (-p)
 

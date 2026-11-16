@@ -33,7 +33,7 @@ polynomials (DLMF §18.34) and the Pollaczek polynomials (DLMF §18.35).
 The properties of these families are in `DLMF.OrthogonalPolynomials.Associated`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 
@@ -45,7 +45,8 @@ namespace DLMF.OrthogonalPolynomials
 
 /-- General associated family. The shift may be real, as in DLMF §18.30.
 The `n = 0` step is written separately to avoid a negative natural index. -/
-@[dlmf 18.30.E3]
+@[expose,
+  dlmf 18.30.E3]
 def associated (A B C : ℝ → ℂ) (c : ℝ) : ℕ → ℂ → ℂ
   | 0, _ => 1
   | 1, x => A c * x + B c
@@ -54,20 +55,23 @@ def associated (A B C : ℝ → ℂ) (c : ℝ) : ℕ → ℂ → ℂ
 
 /-- The associated Laguerre polynomials `L_n^{(λ)}(x; c)`, defined by the shifted Laguerre
 recurrence (DLMF 18.30.9). -/
-@[dlmf 18.30.E9]
+@[expose,
+  dlmf 18.30.E9]
 def associatedLaguerre (lam : ℂ) (c : ℝ) : ℕ → ℂ → ℂ :=
   associated (fun t => -(t + 1 : ℂ)⁻¹)
     (fun t => (2 * t + lam + 1) / (t + 1)) (fun t => (t + lam) / (t + 1)) c
 
 /-- The associated Hermite polynomials `H_n(x; c)`, defined by the shifted Hermite recurrence
 (DLMF 18.30.13). -/
-@[dlmf 18.30.E13]
+@[expose,
+  dlmf 18.30.E13]
 def associatedHermite (c : ℝ) : ℕ → ℂ → ℂ :=
   associated (fun _ => 2) (fun _ => 0) (fun t => 2 * t) c
 
 /-- The associated Meixner–Pollaczek polynomials `P_n^{(λ)}(x; φ, c)`, defined by the
 shifted recurrence (DLMF 18.30.16). -/
-@[dlmf 18.30.E16]
+@[expose,
+  dlmf 18.30.E16]
 def associatedMeixnerPollaczek (lam phi : ℂ) (c : ℝ) : ℕ → ℂ → ℂ :=
   associated (fun t => 2 * sin phi / (t + 1))
     (fun t => 2 * (t + lam) * cos phi / (t + 1))
@@ -75,18 +79,21 @@ def associatedMeixnerPollaczek (lam phi : ℂ) (c : ℝ) : ℕ → ℂ → ℂ :
 
 /-- The (associated) Pollaczek polynomials `P_n^{(λ)}(x; a, b, c)`, defined by their
 three-term recurrence (DLMF 18.35.2). -/
-@[dlmf 18.35.E2]
+@[expose,
+  dlmf 18.35.E2]
 def pollaczek (lam a b : ℂ) (c : ℝ) : ℕ → ℂ → ℂ :=
   associated (fun t => 2 * (t + lam + a) / (t + 1))
     (fun t => 2 * b / (t + 1)) (fun t => (t + 2 * lam - 1) / (t + 1)) c
 
 /-- The Bessel polynomial `y_n(x; a) = ₂F₀(-n, n+a-1; ; -x/2)` (DLMF 18.34.1). -/
-@[dlmf 18.34.E1]
+@[expose,
+  dlmf 18.34.E1]
 def besselPolynomial (a : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   terminatingHypergeometric n [-(n : ℂ), n + a - 1] [] (-x / 2)
 
 /-- Polynomial form of the reversal, valid also at zero. -/
-@[dlmf 18.34.E2]
+@[expose,
+  dlmf 18.34.E2]
 def reverseBesselPolynomial (n : ℕ) (x : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), pochhammer (-(n : ℂ)) k * pochhammer (n + 1) k *
     (-1 / 2 : ℂ) ^ k * x ^ (n - k) / k.factorial

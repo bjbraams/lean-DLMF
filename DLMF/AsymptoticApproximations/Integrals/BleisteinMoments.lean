@@ -16,7 +16,7 @@ pp. 344–346, synopsis O-9.11. This exact finite moment reduction is independen
 of a remainder estimate for extending a finite endpoint integral to infinity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex
 namespace DLMF.AsymptoticApproximations
 

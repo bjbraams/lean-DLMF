@@ -27,7 +27,7 @@ sectors of `DLMF.Confluent.TricomiRotated`. This gives the asymptotic expansion 
   `e^{∓iθ_ℓ} H^±_ℓ(η,ρ) ~ ∑ (a)_k (b)_k / (k! (±2iρ)^k)` with `a = ±iη - ℓ`, `b = ±iη + ℓ + 1`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics Set
 open scoped Real Topology Nat

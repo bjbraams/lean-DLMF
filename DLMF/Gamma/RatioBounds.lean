@@ -21,7 +21,7 @@ DLMF 5.6.8. The proof is independent of the fractional-shift case.
   the shifts.
 -/
 
-@[expose] public section
+public section
 open Complex
 open DLMF.Hypergeometric
 noncomputable section

@@ -27,7 +27,7 @@ This file proves the recurrence, decay bounds and normalization of the coefficie
 * `hasSum_spheroidalCoeff_normalization`: the normalization DLMF 30.8.5.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics DLMF.Legendre MeasureTheory
 

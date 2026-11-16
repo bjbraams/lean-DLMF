@@ -38,7 +38,7 @@ Numerical checks (mpmath, rotated-contour quadrature): 36.8.1 for `K = 1, …, 4
 36.8.4 at sample points, agreement to 19 digits.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real ComplexConjugate
@@ -94,10 +94,12 @@ open MeasureTheory Set Filter Function
 open scoped Nat Topology
 
 /-- The lower-order part `∑ₘ xₘ t^{m+1}` of the cuspoid potential. -/
+@[expose]
 def cuspoidPotentialLower (K : ℕ) (x : Fin K → ℝ) (t : ℂ) : ℂ :=
   ∑ m : Fin K, ((x m : ℝ) : ℂ) * t ^ ((m : ℕ) + 1)
 
 /-- Its derivative `∑ₘ (m+1) xₘ tᵐ`. -/
+@[expose]
 def cuspoidPotentialLowerDeriv (K : ℕ) (x : Fin K → ℝ) (t : ℂ) : ℂ :=
   ∑ m : Fin K, (((m : ℕ) : ℂ) + 1) * ((x m : ℝ) : ℂ) * t ^ (m : ℕ)
 
@@ -448,6 +450,7 @@ hyperbolic umbilic integral and integrating termwise over the product contour gi
 of products of fold moments (`hasSum_hyperbolicUmbilicIntegral_cuspoidMoment`). -/
 
 /-- `Ai^{(n)}(w) = cₙ(w) Ai(w) + dₙ(w) Ai'(w)` (the polynomials of 36.8.6). -/
+@[expose]
 def airyAiIteratedDeriv (n : ℕ) (w : ℂ) : ℂ :=
   (umbilicSeriesC n).eval w * Airy.airyAi w + (umbilicSeriesD n).eval w * Airy.airyAiDeriv w
 
@@ -497,6 +500,7 @@ private lemma cuspoidMoment_one_eq (X : ℝ) (n : ℕ) :
   linear_combination (-I) ^ n * h.symm + cuspoidMoment 1 ![X] n * hI.symm
 
 /-- The fold factor `exp(i(s³ + Xs))` on the cubic V-contour. -/
+@[expose]
 def foldContourExp (X σ : ℝ) : ℂ := exp (I * cuspoidPotential 1 (cuspoidContour 1 σ) ![X])
 
 /-- The fold factor on the cubic V-contour is measurable. -/

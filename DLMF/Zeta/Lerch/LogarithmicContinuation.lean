@@ -15,7 +15,7 @@ on negative real logarithmic arguments. Analytic continuation then identifies it
 the logarithmic disk away from its principal branch cut.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory DLMF.Confluent DLMF.Core
 open scoped Real Topology Nat

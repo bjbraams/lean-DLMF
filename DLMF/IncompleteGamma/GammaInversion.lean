@@ -15,7 +15,7 @@ The upward vertical tangent cancels the factor `i` in `2πi`. The normalized
 principal power of `1+s` has no cut on the lines with real part greater than `-1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory
 open scoped Real
@@ -24,6 +24,7 @@ namespace DLMF.Confluent
 
 /-- The inverse-Laplace kernel `exp(zs)/(s(1+s)^a)` on `s=c+it`.
 Temme (11.20), synopsis TEM-11-06. -/
+@[expose]
 def gammaInversionKernel (a z c t : ℝ) : ℂ :=
   let s : ℂ := c + t * I
   exp (z * s) / (s * (1 + s) ^ (a : ℂ))

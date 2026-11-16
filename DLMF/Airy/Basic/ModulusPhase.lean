@@ -38,7 +38,7 @@ The phases are defined as integrals of their derivatives, so they are continuous
 §9.8 results are in `DLMF.Airy.ModulusPhase.Representations`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real
@@ -46,30 +46,38 @@ open scoped Real
 namespace DLMF.Airy
 
 /-- Ai restricted to the real axis. -/
+@[expose]
 def Real.airyAi (x : ℝ) : ℝ := (Airy.airyAi x).re
 
 /-- Bi restricted to the real axis. -/
+@[expose]
 def Real.airyBi (x : ℝ) : ℝ := (Airy.airyBi x).re
 
 /-- Ai' restricted to the real axis. -/
+@[expose]
 def Real.airyAiDeriv (x : ℝ) : ℝ := (Airy.airyAiDeriv x).re
 
 /-- Bi' restricted to the real axis. -/
+@[expose]
 def Real.airyBiDeriv (x : ℝ) : ℝ := (Airy.airyBiDeriv x).re
 
 /-- Airy modulus M. -/
-@[dlmf 9.8.E3]
+@[expose,
+  dlmf 9.8.E3]
 def airyModulus (x : ℝ) : ℝ := Real.sqrt (DLMF.Airy.Real.airyAi x ^ 2 + DLMF.Airy.Real.airyBi x ^ 2)
 
 /-- Derivative modulus N. -/
-@[dlmf 9.8.E7]
+@[expose,
+  dlmf 9.8.E7]
 def airyDerivModulus (x : ℝ) : ℝ :=
     Real.sqrt (DLMF.Airy.Real.airyAiDeriv x ^ 2 + DLMF.Airy.Real.airyBiDeriv x ^ 2)
 
 /-- The unwrapped phase θ, normalized to θ(0)=π/6. -/
+@[expose]
 def airyPhase (x : ℝ) : ℝ := π / 6 - ∫ t in (0 : ℝ)..x, 1 / (π * airyModulus t ^ 2)
 
 /-- The unwrapped derivative phase φ, normalized to φ(0)=-π/6. -/
+@[expose]
 def airyDerivPhase (x : ℝ) : ℝ := -π / 6 + ∫ t in (0 : ℝ)..x, t / (π * airyDerivModulus t ^ 2)
 
 /-- `Ai(x)` as the cast of its real part. -/

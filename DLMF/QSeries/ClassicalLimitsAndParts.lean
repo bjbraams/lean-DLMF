@@ -17,7 +17,7 @@ summability is explicit in integration by parts; no Jackson derivative at zero
 is required. Infinite-product quotients retain the principal complex power.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Topology Classical

@@ -52,7 +52,7 @@ equations, respectively.
 * NIST DLMF §19.18.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Real Topology
@@ -204,9 +204,11 @@ theorem eulerPoisson_symmetricEllipticR' (a : ℂ) (b : ι → ℂ) {z : ι → 
 /-! ### `R_F`, `R_G` as functions of the vector `(x, y, z)` -/
 
 /-- `R_F` as a function on `ℂ³ = Fin 3 → ℂ`. -/
+@[expose]
 def symmetricEllipticRFVec (v : Fin 3 → ℂ) : ℂ := symmetricEllipticRF (v 0) (v 1) (v 2)
 
 /-- `R_G` as a function on `ℂ³ = Fin 3 → ℂ`. -/
+@[expose]
 def symmetricEllipticRGVec (v : Fin 3 → ℂ) : ℂ := symmetricEllipticRG (v 0) (v 1) (v 2)
 
 /-- Identity under the stated parameter and domain assumptions: `(![v 0, v 1, v 2] : Fin 3 → ℂ) =

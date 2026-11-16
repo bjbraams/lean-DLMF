@@ -21,7 +21,7 @@ and the separately specified residue series. The regularized normalization permi
 all lower parameters, including zeros of reciprocal Gamma.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Real Topology
@@ -31,6 +31,7 @@ namespace DLMF.Hypergeometric
 /-- The Gauss Barnes kernel with principal `(-z)^s`. Application theorems place
 `-z` in the slit plane and keep numerator Gamma poles off the contour.
 Kristensson, Chapter 5, (5.9), pp. 80–84; Olver, Chapter 8, §6, p. 299. -/
+@[expose]
 def barnesIntegrand (a b c z s : ℂ) : ℂ :=
   Gamma (a + s) * Gamma (b + s) * Gamma (-s) / Gamma (c + s) * (-z) ^ s
 

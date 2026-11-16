@@ -18,7 +18,7 @@ convergent to the right of any fixed strip. The subtracted principal parts are b
 at large height, so the continued high-tail transform is uniformly bounded there.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology Real

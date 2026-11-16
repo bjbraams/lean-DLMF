@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic
+public import DLMF.Heun.Basic.Definitions
 public import DLMF.Lame.Basic.Equations
 
 /-!
@@ -27,7 +27,7 @@ The singularities and the algebraic, trigonometric and Weierstrass forms of §29
 analytic theory of the Jacobi functions and are in `DLMF.Lame.DifferentialEquations`.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.Lame
 

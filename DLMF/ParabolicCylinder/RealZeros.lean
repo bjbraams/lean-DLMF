@@ -16,7 +16,7 @@ infinity. The positive zeros of `U` and `U'` form finite sets for each real para
 These facts justify enumeration from the largest zero in DLMF §12.11.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Asymptotics
 open scoped Topology

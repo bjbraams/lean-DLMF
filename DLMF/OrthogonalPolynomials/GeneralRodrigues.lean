@@ -19,7 +19,7 @@ and the whole real line. Endpoint hypotheses are genuine limits of all polynomia
 weighted derivatives, through order `n-1`, of the Rodrigues numerator.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter MeasureTheory Set Polynomial
 open scoped Topology ContDiff

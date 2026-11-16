@@ -15,7 +15,7 @@ The large-argument cosine expansion bounds `J_ν(x)` by `O(x^(-1/2))` for every 
 complex order. The imaginary part of its cosine phase is constant on the real axis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology
 namespace DLMF.Bessel

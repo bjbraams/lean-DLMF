@@ -34,7 +34,7 @@ holds only when `pρ`, its derivative and `ρ/p` agree at `a` and `b` (for examp
 statement carries these hypotheses.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set
 

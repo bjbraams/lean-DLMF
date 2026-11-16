@@ -17,12 +17,13 @@ The Gaussian moments are oriented integrals, retaining the sign at negative angl
 The error estimates are uniform over the full closed angular interval.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Filter Asymptotics
 open scoped Real Topology Nat
 namespace DLMF.Statistical
 
 /-- The oriented Gaussian moment of Temme (11.88), synopsis TEM-11-20. -/
+@[expose]
 def Real.vonMisesGaussianMoment (n : ℕ) (θ κ : ℝ) : ℝ :=
   ∫ u : ℝ in (0 : ℝ)..Real.sin (θ / 2), Real.exp (-2 * κ * u ^ 2) * u ^ (2 * n)
 

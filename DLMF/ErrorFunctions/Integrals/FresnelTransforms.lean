@@ -33,7 +33,7 @@ transforms of error functions of DLMF 7.14.1–7.14.3.
 * `erfc_fourier_halfLine`, `erf_laplace`, `erf_sqrt_laplace`: DLMF 7.14.1–7.14.3.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -105,11 +105,13 @@ theorem FresnelMellinBarnes.integrableOn_rpow_div {q : ℝ} (h0 : -1 < q) (h1 : 
   ring
 
 /-- The Fresnel auxiliary functions `f` (`aux = false`) and `g` (`aux = true`). -/
+@[expose]
 def FresnelMellinBarnes.auxFunction (aux : Bool) (z : ℂ) : ℂ := if aux then
     fresnelAuxiliaryGComplex z else
     fresnelAuxiliaryFComplex z
 
 /-- The kernel of the double integral for the Mellin transform of the auxiliary functions. -/
+@[expose]
 def FresnelMellinBarnes.kernel (k : ℕ) (w : ℂ) (p : ℝ × ℝ) : ℂ :=
   (p.1 : ℂ) ^ ((k : ℂ) - 1 / 2) / ((p.1 : ℂ) ^ 2 + 1) *
     ((p.2 : ℂ) ^ (w - 1) * exp (-(((π * p.1 / 2 : ℝ) : ℂ) * (p.2 : ℂ) ^ 2)))
@@ -233,6 +235,7 @@ theorem FresnelMellinBarnes.mellin_auxFunction (aux : Bool) {w : ℂ} (hw : 0 < 
   rw [FresnelMellinBarnes.integral_cpow_div ha0 ha1]
 
 /-- The Gamma product of the Mellin–Barnes integrands of DLMF 7.7.13–14. -/
+@[expose]
 def FresnelMellinBarnes.gammaProduct (b : ℝ) (s : ℂ) : ℂ :=
   Gamma s * Gamma (s + 1 / 2) * Gamma (s + b) * Gamma (1 - b - s)
 
@@ -300,6 +303,7 @@ theorem FresnelMellinBarnes.integrable_gammaProduct {b c : ℝ} (hc : 0 < c) (hc
     (Eventually.of_forall fun y => (hC y).trans (le_of_eq (by ring)))
 
 /-- The auxiliary function in the Mellin variable `X = (π x²/4)²`. -/
+@[expose]
 def FresnelMellinBarnes.auxMellin (aux : Bool) : ℝ → ℂ :=
   fun X => FresnelMellinBarnes.auxFunction aux (((2 / Real.sqrt π * X ^ (1 / 4 : ℝ) : ℝ)) : ℂ)
 
@@ -385,6 +389,7 @@ lemma FresnelMellinBarnes.differentiable_auxFunction (aux : Bool) : Differentiab
   · exact fresnelAuxiliaryGComplex_entire
 
 /-- The Mellin–Barnes integrand of DLMF 7.7.13–14. -/
+@[expose]
 def FresnelMellinBarnes.integrand (b c : ℝ) (z : ℂ) (y : ℝ) : ℂ :=
   exp (-((c : ℂ) + y * I) * (2 * log (π : ℂ) - log 16 + 4 * log z)) *
       FresnelMellinBarnes.gammaProduct b (c + y * I)
@@ -540,6 +545,7 @@ theorem FresnelMellinBarnes.integrable_integrand {b c : ℝ} (hc : 0 < c) (hcb :
 
 /-- The rescaled Mellin–Barnes amplitude, in the form used by
 `DLMF.Gamma.differentiableOn_integral_mul_cpow`. -/
+@[expose]
 def FresnelMellinBarnes.rescaledAmplitude (b c : ℝ) (y : ℝ) : ℂ :=
   exp (-((c : ℂ) + (y / 4 : ℝ) * I) * (2 * log (π : ℂ) - log 16)) *
     FresnelMellinBarnes.gammaProduct b (c + (y / 4 : ℝ) * I)

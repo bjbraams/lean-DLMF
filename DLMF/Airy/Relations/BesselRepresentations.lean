@@ -33,7 +33,7 @@ analytically continued branch is retained.
 * `besselJ_third_eq_airy_complex`: `J_{±1/3}(ζ)` through `Ai(-z)`, `Bi(-z)` (DLMF 9.6.11).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -42,7 +42,8 @@ open scoped Real Topology
 namespace DLMF.Airy
 
 /-- The inverse substitution on the logarithmic ζ plane. -/
-@[dlmf 9.6.E10]
+@[expose,
+  dlmf 9.6.E10]
 def airyInverseZetaOnLog (w : ℂ) : ℂ := exp (2 / 3 * (log (3 / 2 : ℂ) + w))
 
 /-- The inverse substitution recovers `z` from `log ζ`, `ζ = (2/3) z^{3/2}`, for `z ≠ 0`
@@ -1056,11 +1057,9 @@ theorem airyBiDeriv_neg_eq_hankel_neg_complex {z : ℂ} (hz : z ≠ 0) :
   simp only [I_sq]
   ring_nf
 
-/-- `J_{±1/3}(ζ) = ½ √(3/z) (√3 Ai(-z) ∓ Bi(-z))` with `ζ = (2/3) z^{3/2}` on the logarithmic
+/--  `J_{±1/3}(ζ) = ½ √(3/z) (√3 Ai(-z) ∓ Bi(-z))` with `ζ = (2/3) z^{3/2}` on the logarithmic
 plane, for `z ≠ 0` (DLMF 9.6.11). The DLMF factor `√(3/z)` is written
-`√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis
-(corrected 2026-10-20). The sign of `Bi` follows DLMF; the earlier transcription had
-the bracket of 9.6.13. -/
+`√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis. -/
 @[dlmf 9.6.E11]
 theorem besselJ_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     airyBesselJOnLog (ε * (1 / 3)) (airyLogZeta z) =

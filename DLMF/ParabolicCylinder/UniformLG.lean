@@ -34,7 +34,7 @@ DLMF 12.10.14 (`IsCylinderGNormalizer`) additionally requires the identity
 `(∑ c_s u^{-s})·(1 + ½∑ γ_s (u/2)^{-s}) ∼ 1`, which is not proved here.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -196,19 +196,25 @@ theorem CylinderLiouvilleGreen.hasDerivAt_poly_rpow (P : Polynomial ℝ) (c : �
   rw [e]; ring
 
 /-- The Liouville–Green amplitude `A = (t²-1)^{-1/4}`. -/
+@[expose]
 def CylinderLiouvilleGreen.amplitude (t : ℝ) : ℝ := (t^2-1) ^ (-1/4:ℝ)
 /-- `A'`. -/
+@[expose]
 def CylinderLiouvilleGreen.amplitudeDeriv (t : ℝ) : ℝ := -(t/2) * (t^2-1) ^ (-5/4:ℝ)
 /-- `A''`. -/
+@[expose]
 def CylinderLiouvilleGreen.amplitudeDeriv2 (t : ℝ) : ℝ := (3*t^2+2)/4 * (t^2-1) ^ (-9/4:ℝ)
 
 /-- Olver's coefficient `A_s(t) = u_s(t)/(t²-1)^{3s/2}` (DLMF 12.10.8), real form. -/
+@[expose]
 def CylinderLiouvilleGreen.coeff (s : ℕ) (t : ℝ) : ℝ := (pcfOlverU s).eval t *
     (t^2-1) ^ (-(3*s/2:ℝ))
 /-- `A_s'(t) = r_{s-1}(t)/(t²-1)^{(3s+2)/2}`. -/
+@[expose]
 def CylinderLiouvilleGreen.coeffDeriv (s : ℕ) (t : ℝ) : ℝ :=
   (pcfOlverPair s).2.eval t * (t^2-1) ^ (-((3*s+2)/2:ℝ))
 /-- `A_s''`. -/
+@[expose]
 def CylinderLiouvilleGreen.coeffDeriv2 (s : ℕ) (t : ℝ) : ℝ :=
   ((derivative (pcfOlverPair s).2).eval t * (t^2-1) - (3*s+2)*t*(pcfOlverPair s).2.eval t) *
     (t^2-1) ^ (-((3*s+4)/2):ℝ)
@@ -472,6 +478,7 @@ theorem CylinderLiouvilleGreen.tendsto_eval_div_pow (P : Polynomial ℝ) {d : �
     exact (tendsto_pow_atTop (by omega : d - i ≠ 0)).inv_tendsto_atTop
 
 /-- The limit `c_s = lim_{t→∞} A_s(t)`, the coefficient of `t^{3s}` in `u_s`. -/
+@[expose]
 def CylinderLiouvilleGreen.limitCoeff (s : ℕ) : ℝ := (pcfOlverU s).coeff (3*s)
 
 /-- `t²/(t²-1) → 1`. -/
@@ -528,6 +535,7 @@ theorem CylinderLiouvilleGreen.tendsto_sqrt_div : Tendsto (fun t : ℝ => Real.s
     Real.sqrt_sq ht0.le]
 
 /-- The real normalizing constant `h(μ)` of DLMF 12.10.15. -/
+@[expose]
 def CylinderLiouvilleGreen.normalizer (μ : ℝ) : ℝ := 2 ^ (-μ^2/4-1/4) * Real.exp (-μ^2/4) *
     μ ^ (μ^2/2-1/2)
 
@@ -824,9 +832,11 @@ theorem CylinderLiouvilleGreen.hasDerivAt_U' (μ t : ℝ) :
     parabolicCylinderU (-(μ:ℂ)^2/2) ((μ:ℂ) * t * Real.sqrt 2) * hs2
 
 /-- The truncated Olver series `∑_{s<N} A_s(t)/u^s`. -/
+@[expose]
 def CylinderLiouvilleGreen.coeffSum (N : ℕ) (u t : ℝ) : ℝ := ∑ s ∈ Finset.range N,
     CylinderLiouvilleGreen.coeff s t / u^s
 /-- Its value at `t = ∞`: `∑_{s<N} c_s/u^s`. -/
+@[expose]
 def CylinderLiouvilleGreen.limitCoeffSum (N : ℕ) (u : ℝ) : ℝ := ∑ s ∈ Finset.range N,
     CylinderLiouvilleGreen.limitCoeff s / u^s
 

@@ -27,7 +27,7 @@ evaluated with `∫ ln sin` and the cotangent moment of `DLMF.Zeta.CotangentMome
   `∑_{k≥1} ζ(2k)/((2k+1)(2k+2) 2^{2k}) = ¼ - (7/(4π²)) ζ(3)` (25.8.10).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Topology Finset
 open scoped Real Nat

@@ -48,7 +48,7 @@ one term for `N ≤ 5` for `R_F`, …) is a computational remark and is not form
 * NIST DLMF §19.19.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology
@@ -57,7 +57,8 @@ namespace DLMF.EllipticIntegrals
 
 /-- DLMF 19.19.1: the homogeneous hypergeometric polynomial
 `T_N(𝐛, 𝐳) = ∑_{m₁+⋯+mₙ = N} ∏ⱼ (bⱼ)_{mⱼ} zⱼ^{mⱼ} / mⱼ!`. -/
-@[dlmf 19.19.E1]
+@[expose,
+  dlmf 19.19.E1]
 def homogeneousHypergeometricPolynomial (N : ℕ) {n : ℕ} (b z : Fin n → ℂ) : ℂ :=
   ∑ m ∈ Finset.Nat.antidiagonalTuple n N,
     ∏ j, (ascPochhammer ℂ (m j)).eval (b j) / ((m j).factorial : ℂ) * z j ^ (m j)
@@ -84,6 +85,7 @@ theorem carlsonRPolynomialNumerator_eq_factorial_mul_homogeneousHypergeometricPo
   field_simp
 
 /-- DLMF 19.19.4: the elementary symmetric function `E_s(𝐳)` (Mathlib's `Multiset.esymm`). -/
+@[expose]
 def elementarySymmetric {n : ℕ} (s : ℕ) (z : Fin n → ℂ) : ℂ :=
   (Finset.univ.val.map z).esymm s
 
@@ -199,7 +201,7 @@ private lemma homogeneousHypergeometricPolynomial_last_zero {n : ℕ} (N : ℕ) 
 **Corrected from the printed DLMF formula**: we also assume `ph zₙ + ph(zⱼ/zₙ) ∈ (-π, π)`, the
 condition of the homogeneity relation 19.16.11 from which DLMF derives (19.19.3). Without it the
 formula fails: `n = 2`, `a = 0.3`, `𝐛 = (0.5, 0.7)`, `z₁ = e^{-0.8πi}`, `z₂ = e^{0.9πi}` gives
-`R = 1.8216 - 0.4034i` (19.16.9) against `0.5763 - 0.8336i` (mpmath, 2026-10-25). -/
+`R = 1.8216 - 0.4034i` (19.16.9) against `0.5763 - 0.8336i`. -/
 @[dlmf 19.19.E3]
 theorem symmetricEllipticR_hasSum_T_last {n : ℕ} (a : ℂ) (b : Fin (n + 1) → ℂ) (z : Fin (n + 1) → ℂ)
     (hc : 0 < (∑ j, b j).re) (hzn : z (Fin.last n) ∈ slitPlane)

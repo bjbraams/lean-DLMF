@@ -33,7 +33,7 @@ remainders.
   sector `|ph ζ| ≤ 3π/4 - δ`, from which the Fresnel expansions are derived.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -44,11 +44,13 @@ open DLMF.Core
 namespace DLMF.Confluent
 
 /-- The n-th auxiliary Fresnel asymptotic term. -/
+@[expose]
 def fresnelAsymptoticTerm (aux : Bool) (n : ℕ) (z : ℂ) : ℂ :=
   (-1 : ℂ)^n*pochhammer (1/2) (2*n+if aux then 1 else 0)/(π*z*(π*z^2/2)^(2*n+if aux then 1 else 0))
 
 /-- Finite Fresnel auxiliary remainder. -/
-@[dlmf 7.12.E4, dlmf 7.12.E5]
+@[expose,
+  dlmf 7.12.E4, dlmf 7.12.E5]
 def fresnelAsymptoticRemainder (aux : Bool) (N : ℕ) (z : ℂ) : ℂ :=
   (if aux then fresnelAuxiliaryGComplex z else fresnelAuxiliaryFComplex z)-∑ n ∈ Finset.range N,
       fresnelAsymptoticTerm aux n z

@@ -41,7 +41,7 @@ The approximants are the ratios `A_n/B_n` (Mathlib's `GenContFract.convs`); the 
 Several statements are therefore stronger than DLMF's (no hypothesis `p_k ≠ 0` in 1.12.18).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset GenContFract
 open scoped Topology

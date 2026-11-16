@@ -55,7 +55,7 @@ The finite-product coefficient-ratio estimates adapt Moritz Doll's private lemma
 degree; the adaptation is identified again at the helper lemmas.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset
 open scoped Topology Real ENNReal
 noncomputable section

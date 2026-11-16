@@ -16,7 +16,7 @@ and (11.26)–(11.28), pages 279–280 and 286–288. The tail bound retains the
 source's condition `z > max(0,a-N)`, allowing truncations before the terms decrease.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 open scoped Real

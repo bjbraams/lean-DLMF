@@ -16,7 +16,7 @@ Andrews, Askey and Roy, *Special Functions*, §§9.13–9.15. The hypergeometric
 `jacobiPolynomialP` has a different totalization at exceptional lower parameters.
 -/
 
-@[expose] public section
+public section
 
 open DLMF.Hypergeometric
 
@@ -25,6 +25,7 @@ namespace DLMF.OrthogonalPolynomials
 /-- Polynomial continuation of Jacobi polynomials in both parameters, using the finite
 binomial sum. Andrews–Askey–Roy, *Special Functions*, §§6.3 and 9.14
 (synopsis AAR-6.3.1–6.4.3 and AAR-9.11–9.16). -/
+@[expose]
 noncomputable def jacobiExtended (α β : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   ((2 : ℂ) ^ n)⁻¹ * ∑ k ∈ Finset.range (n + 1),
     (pochhammer (α + n - k + 1) k / k.factorial) *

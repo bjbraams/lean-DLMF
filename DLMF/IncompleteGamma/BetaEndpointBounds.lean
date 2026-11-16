@@ -18,9 +18,23 @@ public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
 
 Estimates for the endpoint Laplace moments and for positive-order derivatives of the
 analytic generating kernel in DLMF 8.18.3–8.18.6.
+
+## Main results
+
+* `Confluent.incompleteBeta_large_a_uniform_of_pos_order`: The incomplete-Beta endpoint expansion
+  has an error `O(a^(-N) F₀)`, uniformly for `0 < x ≤ 1`, for every positive truncation order `N`
+  and fixed `b > 0`.
+* `Confluent.IncompleteBetaUniform.shiftedMoment`: The endpoint moment after translating the lower
+  endpoint to zero.
+* `Confluent.IncompleteBetaUniform.translated_integrand`: Translation of the endpoint integrand to
+  the positive half-line.
+* `Confluent.IncompleteBetaUniform.integrable_shiftedMoment`: The shifted moment integrand is
+  integrable for positive shape and rate.
+* `Confluent.IncompleteBetaUniform.betaAuxF_eq_shiftedMoment`: Translation identifies the endpoint
+  auxiliary functions with the shifted moments.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology Nat ContDiff
 namespace DLMF.Confluent.IncompleteBetaUniform
@@ -28,6 +42,7 @@ namespace DLMF.Confluent.IncompleteBetaUniform
 open DLMF.Statistical
 
 /-- The endpoint moment after translating the lower endpoint to zero. -/
+@[expose]
 def shiftedMoment (k : ℕ) (a b ξ : ℝ) : ℝ :=
   ∫ u : ℝ in Ioi 0, u^k*(ξ+u)^(b-1)*Real.exp (-a*u)
 
@@ -166,6 +181,7 @@ theorem norm_betaAuxF_le (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ
   convert hd using 1 <;> ring
 
 /-- A holomorphic extension of the generating kernel to the right half-plane. -/
+@[expose]
 def complexGeneratingKernel (b : ℝ) (z : ℂ) : ℂ :=
   z^((1-b:ℝ):ℂ) * (1-exp (-z))^((b-1:ℝ):ℂ)
 
@@ -400,9 +416,10 @@ theorem exists_betaGeneratingKernel_taylor_bound {b : ℝ} (hb : 0 < b)
   ring
 
 /-- Integrating a uniform Taylor remainder against the endpoint Gamma weight gives the
-corresponding auxiliary moment as an error bound. -/
-theorem norm_integral_generatingKernel_sub_sum_le {a b ξ C : ℝ} {N : ℕ}
-    (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) (_hC : 0 ≤ C)
+corresponding auxiliary moment as an error bound.
+No separate assumptions `0 ≤ C` are required. -/
+theorem norm_integral_generatingKernel_sub_sum_le' {a b ξ C : ℝ} {N : ℕ}
+    (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ)
     (hTaylor : ∀ t : ℝ, ξ ≤ t →
       |Real.betaGeneratingKernel b t - ∑ k ∈ Finset.range N,
         Real.betaGeneratingCoeff b ξ k*(t-ξ)^k| ≤ C*(t-ξ)^N) :
@@ -498,6 +515,20 @@ theorem norm_integral_generatingKernel_sub_sum_le {a b ξ C : ℝ} {N : ℕ}
       (C*∫ t in Ioi ξ, (t-ξ)^N*t^(b-1)*Real.exp (-a*t)) / ‖Gamma (b:ℂ)‖ :=
         div_le_div_of_nonneg_right hle (norm_nonneg _)
     _ = _ := by ring
+
+set_option linter.unusedVariables false in
+/-- Integrating a uniform Taylor remainder against the endpoint Gamma weight gives the
+corresponding auxiliary moment as an error bound. -/
+theorem norm_integral_generatingKernel_sub_sum_le {a b ξ C : ℝ} {N : ℕ}
+    (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) (_hC : 0 ≤ C)
+    (hTaylor : ∀ t : ℝ, ξ ≤ t →
+      |Real.betaGeneratingKernel b t - ∑ k ∈ Finset.range N,
+        Real.betaGeneratingCoeff b ξ k*(t-ξ)^k| ≤ C*(t-ξ)^N) :
+    ‖(((∫ t : ℝ in Ioi ξ, t^(b-1)*Real.exp (-a*t)*Real.betaGeneratingKernel b t : ℝ):ℂ) /
+        Gamma b - ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b ξ k * betaAuxF k a b ξ)‖ ≤
+      C*‖betaAuxF N a b ξ‖ := by
+  exact norm_integral_generatingKernel_sub_sum_le' (a := a) (b := b) (ξ := ξ) (C := C) (N := N) (ha
+    := ha) (hb := hb) (hξ := hξ) (hTaylor := hTaylor)
 
 end DLMF.Confluent.IncompleteBetaUniform
 

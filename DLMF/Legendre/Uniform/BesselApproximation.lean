@@ -21,10 +21,11 @@ DLMF 14.15.2 uniformly for every real `x > 1`.
 
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.Legendre.HyperbolicAssociatedP
 /-- The integrable difference between the hyperbolic Legendre and modified-Bessel potentials. -/
+@[expose]
 noncomputable def perturbation (ν u : ℝ) : ℂ :=
   -((ν*(ν+1)*(u⁻¹^2-(Real.sinh u)⁻¹^2) : ℝ) : ℂ)
 /-- The Legendre comparison perturbation is absolutely integrable on the positive axis. -/
@@ -77,6 +78,7 @@ lemma coth_coordinate {x : ℝ} (hx : 1 < x) :
   linear_combination Real.sinh (legendreUCoordinate x)*h.1 -
     Real.cosh (legendreUCoordinate x)*h.2
 /-- The scaling that matches the Legendre solution to the recessive Bessel solution. -/
+@[expose]
 noncomputable def normalization (μ : ℝ) : ℂ :=
   Gamma (1+μ) * (Real.sqrt π / Real.sqrt 2 / Real.sqrt μ : ℝ)
 /-- The comparison normalization is nonzero for positive order magnitude. -/

@@ -26,7 +26,7 @@ follows from Gauss's second summation theorem, and the higher derivatives of `P_
   Temme (8.17)).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set DLMF.Hypergeometric
 open scoped Topology Real

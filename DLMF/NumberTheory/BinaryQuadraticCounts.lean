@@ -16,7 +16,7 @@ The additional binary quadratic representation formula in Andrews, Askey and Roy
 *Special Functions*, Theorem 10.6.1. Signs are counted and coordinates are ordered.
 -/
 
-@[expose] public section
+public section
 
 open scoped Classical
 
@@ -27,6 +27,7 @@ namespace DLMF.NumberTheory
 /-- The number of signed ordered integer representations by x²+2y².
 Andrews–Askey–Roy, *Special Functions*, Theorem 10.6.1
 (synopsis AAR-10.4.1–10.6.1). -/
+@[expose]
 def sumSquareTwiceSquareCount (n : ℕ) : ℕ :=
   Nat.card {v : ℤ × ℤ // v.1 ^ 2 + 2 * v.2 ^ 2 = n}
 

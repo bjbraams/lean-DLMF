@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Cotangent
+
 public import DLMF.JacobiElliptic.EisensteinSeries
 public import Mathlib.Order.Filter.AtTopBot.Interval
 
@@ -43,9 +45,16 @@ Since `cot w → ∓i` as `Im w → ±∞`, the terms are regularized by `-iπ s
 cancel in symmetric partial sums. The regularized terms are bounded by the cosecant terms of
 `eisensteinSinTerm`, because `cot w ∓ i = e^{∓iw}/sin w`. The identification with `cs` is the
 same Liouville argument as for `ns` and `ds`, on the lattice `⟨2, 2τ⟩`.
+
+
+## Upstream results
+
+The proof of `DLMF.JacobiElliptic.cot_neg'` uses `Complex.cot_neg` from
+`TauCeti.Analysis.SpecialFunctions.Trigonometric.Cotangent`.
+
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology
@@ -57,13 +66,16 @@ namespace DLMF.JacobiElliptic
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 /-- The regularized terms `εⁿ (π cot(π(t - nτ)) - iπ sgn n)` of the cotangent series. -/
+@[expose]
 def eisensteinCotTerm (ε τ : ℂ) (n : ℤ) (t : ℂ) : ℂ :=
   ε ^ n * (π * cot (π * (t - n * τ)) - I * π * (Int.sign n : ℂ))
 
 /-- The regularized cotangent series `∑ₙ εⁿ (π cot(π(t - nτ)) - iπ sgn n)`. -/
+@[expose]
 def eisensteinCotSeries (ε τ t : ℂ) : ℂ := ∑' n : ℤ, eisensteinCotTerm ε τ n t
 
 /-- The cotangent series without its `n = 0` term. -/
+@[expose]
 def eisensteinCotRegularPart (ε τ t : ℂ) : ℂ := ∑' n : ℤ, if n = 0 then 0 else
     eisensteinCotTerm ε τ n t
 
@@ -243,8 +255,8 @@ private lemma cot_add_pi (w : ℂ) : cot (w + π) = cot w := by
 
 /-- `cot` is odd. -/
 private lemma cot_neg' (w : ℂ) : cot (-w) = -cot w := by
-  rw [Complex.cot_eq_cos_div_sin, Complex.cot_eq_cos_div_sin, Complex.cos_neg,
-    Complex.sin_neg, div_neg]
+  apply_rules [Complex.cot_neg]
+
 
 /-- `C(t + 1) = C(t)`. -/
 theorem eisensteinCotSeries_add_one (ε τ t : ℂ) :

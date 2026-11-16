@@ -15,7 +15,7 @@ The reciprocal-linear kernel gives the factorial asymptotic series, while a sing
 power gives the exact Gamma integral, including the half-power case.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology

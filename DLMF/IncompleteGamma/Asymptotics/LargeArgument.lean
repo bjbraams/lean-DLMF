@@ -37,7 +37,7 @@ public import DLMFMathlib.Analysis.Calculus.InverseSeries
 See `DLMF.IncompleteGamma.Asymptotics` for the overview.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -50,12 +50,14 @@ namespace DLMF.Confluent
 open DLMF.Statistical
 
 /-- Falling-factorial incomplete-Gamma coefficients. -/
-@[dlmf 8.11.E1]
+@[expose,
+  dlmf 8.11.E1]
 def incGammaAsymptoticCoeff (a : ℂ) (k : ℕ) : ℂ :=
   (-1 : ℂ)^k*pochhammer (1-a) k
 
 /-- Normalized finite upper-Gamma remainder on the logarithmic plane. -/
-@[dlmf 8.11.E2]
+@[expose,
+  dlmf 8.11.E2]
 def incGammaAsymptoticRemainder (a : ℂ) (N : ℕ) (w : ℂ) : ℂ :=
   exp ((1-a)*w+exp w)*upperIncompleteGammaOnLog a w-∑ k ∈ Finset.range N,
       incGammaAsymptoticCoeff a k*exp (-(k : ℂ)*w)
@@ -427,7 +429,8 @@ theorem regularizedGamma_large_parameter_equivalent {z : ℂ} (hz : z ≠ 0)
   ring
 
 /-- Polynomials b_k(lam), defined by the differential recurrence 8.11.9. -/
-@[dlmf 8.11.E9]
+@[expose,
+  dlmf 8.11.E9]
 def incGammaLambdaPolynomial : ℕ → Polynomial ℂ
   | 0 => 1
   | k+1 => Polynomial.X*(1-Polynomial.X)*(incGammaLambdaPolynomial k).derivative+
@@ -453,6 +456,7 @@ theorem one_sub_mul_pos {x s : ℝ} (hx : x < 1) (hs : s ∈ Icc (0:ℝ) 1) : 0 
   · nlinarith [mul_le_mul_of_nonneg_left hs.2 h.le]
 
 /-- Real version of the polynomials `b_k` of 8.11.9. -/
+@[expose]
 noncomputable def coeffPoly : ℕ → Polynomial ℝ
   | 0 => 1
   | k+1 => Polynomial.X*(1-Polynomial.X)*(coeffPoly k).derivative +
@@ -477,15 +481,18 @@ theorem coeffPoly_eval (k : ℕ) (x : ℝ) :
   rfl
 
 /-- `v_k(y) = b_k(y)/(1-y)^{2k}`. -/
+@[expose]
 noncomputable def coeffRational (k : ℕ) (y : ℝ) : ℝ := (coeffPoly k).eval y / (1-y)^(2*k)
 
 /-- `v_0 = 1`. -/
 theorem coeffRational_zero (y : ℝ) : coeffRational 0 y = 1 := by simp [coeffRational, coeffPoly]
 
 /-- The primitive `W_k(t) = b_k(λt)/(1-λt)^{2k+1}`. -/
+@[expose]
 noncomputable def ibpPrimitive (k : ℕ) (l t : ℝ) : ℝ := (coeffPoly k).eval (l*t) / (1-l*t)^(2*k+1)
 
 /-- The derivative of `W_k`. -/
+@[expose]
 noncomputable def derivIbpPrimitive (k : ℕ) (l t : ℝ) : ℝ :=
   l*((coeffPoly k).derivative.eval (l*t)*(1-l*t) + (2*k+1)*(coeffPoly k).eval (l*t))/(1-l*t)^(2*k+2)
 
@@ -515,9 +522,11 @@ theorem mul_W' (k : ℕ) (l t : ℝ) :
   field_simp
 
 /-- The integrand `g(t) = t^{a-1} e^{λa(1-t)}` of `e^{λa} γ*`-type integrals. -/
+@[expose]
 noncomputable def powMulExpIntegrand (l : ℝ) (a : ℂ) (t : ℝ) : ℂ := (t:ℂ)^(a-1) * exp (l*a*(1-t))
 
 /-- `H(t) = t^a e^{λa(1-t)}`. -/
+@[expose]
 noncomputable def powMulExp (l : ℝ) (a : ℂ) (t : ℝ) : ℂ := (t:ℂ)^a * exp (l*a*(1-t))
 
 /-- `H' = a(1-λt) g` for `t > 0`. -/
@@ -847,12 +856,14 @@ theorem upperIncompleteGamma_diagonal_asymptotic  :
 namespace IncompleteGammaAsymptotics
 
 /-- Real polynomials `p_k` with `b_k = X p_k` for `k ≥ 1` (helper for 8.11.18). -/
+@[expose]
 noncomputable def ibpPoly : ℕ → Polynomial ℝ
   | 0 => 1
   | k+1 => (1 - Polynomial.X) * (ibpPoly k + Polynomial.X * (ibpPoly k).derivative) +
       Polynomial.C (2*(k:ℝ)+1) * Polynomial.X * ibpPoly k
 
 /-- The rational functions `h_k(y) = p_k(y)/(1-y)^{2k}` of the integration by parts. -/
+@[expose]
 noncomputable def ibpRational (k : ℕ) (y : ℝ) : ℝ := (ibpPoly k).eval y / (1-y)^(2*k)
 
 /-- The recursion of `ibpPoly`, evaluated. -/
@@ -881,6 +892,7 @@ theorem hasDerivAt_V (k : ℕ) {x s : ℝ} (hs : 1 - x*s ≠ 0) :
 theorem ibpRational_zero (y : ℝ) : ibpRational 0 y = 1 := by simp [ibpRational, ibpPoly]
 
 /-- The Laplace-type integrand `s^n e^{n x (1-s)}` with `n = m+1`. -/
+@[expose]
 noncomputable def laplaceIntegrand (m : ℕ) (x s : ℝ) : ℝ := s^(m+1) * Real.exp ((m+1)*x*(1-s))
 
 /-- Derivative of the integrand `laplaceIntegrand`. -/

@@ -25,7 +25,7 @@ Convergence, termination, classical limits and analyticity are in
 `DLMF.QHypergeometric.Convergence`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.QHypergeometric
 
 /-- At zero, every unilateral basic hypergeometric series consists only of its constant term. -/

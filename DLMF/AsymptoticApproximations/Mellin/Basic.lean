@@ -28,7 +28,7 @@ Reciprocals of `Γ` use Mathlib's `Complex.Gamma`, which is `0` at the poles, so
 is the entire function `1/Γ(w)` everywhere.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Complex
 
@@ -36,12 +36,14 @@ namespace DLMF.AsymptoticApproximations
 
 /-- DLMF 2.5.21, 2.5.23: the truncation `f₁(t) = f(t)` for `0 < t ≤ 1`, `f₁(t) = 0` for
 `1 < t < ∞` (values for `t ≤ 0` are irrelevant to Mellin transforms). -/
-@[dlmf 2.5.E21, dlmf 2.5.E23]
+@[expose,
+  dlmf 2.5.E21, dlmf 2.5.E23]
 def mellinTruncLow (f : ℝ → ℂ) : ℝ → ℂ :=
   (Iic (1 : ℝ)).indicator f
 
 /-- DLMF 2.5.22, 2.5.24: `f₂(t) = f(t) - f₁(t)`. -/
-@[dlmf 2.5.E22, dlmf 2.5.E24]
+@[expose,
+  dlmf 2.5.E22, dlmf 2.5.E24]
 def mellinTruncHigh (f : ℝ → ℂ) : ℝ → ℂ :=
   f - mellinTruncLow f
 
@@ -55,12 +57,14 @@ lemma mellinTruncHigh_eq_indicator (g : ℝ → ℂ) :
 
 /-- The factor `A(z) = 2^{z-1} Γ(ν + z/2) / (Γ²(1 - z/2) Γ(1 + ν - z/2) Γ(z))` in DLMF 2.5.10,
 `𝓜h(z) = A(z) π/sin(πz)` for `h(t) = J_ν²(t)`; reciprocal Gamma functions are entire. -/
+@[expose]
 def besselSqMellinKernel (ν : ℝ) (z : ℂ) : ℂ :=
   (2 : ℂ) ^ (z - 1) * Gamma (ν + z / 2) * (Gamma (1 - z / 2))⁻¹ ^ 2 *
     (Gamma (1 + ν - z / 2))⁻¹ * (Gamma z)⁻¹
 
 /-- DLMF 2.5.12: `aₙ = 2^{n-1} Γ(ν + n/2) / (Γ²(1 - n/2) Γ(1 + ν - n/2) Γ(n))`. -/
-@[dlmf 2.5.E12]
+@[expose,
+  dlmf 2.5.E12]
 def besselSqMellinA (ν : ℝ) (n : ℕ) : ℂ :=
   besselSqMellinKernel ν n
 
@@ -70,7 +74,8 @@ Gamma functions in `A(n)` are finite and nonzero, `-A'(n)` is DLMF's
 `-aₙ(ln 2 + ½ψ(ν + n/2) + ψ(1 - n/2) + ½ψ(1 + ν - n/2) - ψ(n))`
 (`besselSqMellinB_eq_digamma`); the derivative form also covers the cases where `aₙ = 0`
 because a reciprocal Gamma function vanishes and DLMF's product is of the form `0 · ∞`. -/
-@[dlmf 2.5.E13]
+@[expose,
+  dlmf 2.5.E13]
 def besselSqMellinB (ν : ℝ) (n : ℕ) : ℂ :=
   -deriv (besselSqMellinKernel ν) n
 

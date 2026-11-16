@@ -14,7 +14,7 @@ The product identity in Andrews, Askey and Roy, *Special Functions*, Theorem 3.2
 The parameter shifts follow the printed theorem on p. 138.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.Hypergeometric
 

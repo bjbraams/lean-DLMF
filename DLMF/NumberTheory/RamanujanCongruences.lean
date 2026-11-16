@@ -41,13 +41,14 @@ congruences `p(5m + 4) ≡ 0 (mod 5)` and `p(7m + 5) ≡ 0 (mod 7)`, the classic
   `DLMF.Partitions.ramanujan_mod_seven`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology DLMF.Elliptic
 open scoped Real
 
 namespace DLMF.Theta
 
+/-- The complex sine is bounded in norm by the exponential norm majorant. -/
 private lemma norm_sin_le_exp_norm (w : ℂ) : ‖sin w‖ ≤ Real.exp ‖w‖ := by
   have h1 : ‖cexp (w * I)‖ ≤ Real.exp ‖w‖ := by
     rw [norm_exp]; gcongr
@@ -199,9 +200,11 @@ open scoped PowerSeries.WithPiTopology
 /-- Triangular numbers `n(n+1)/2`. -/
 private def tri (n : ℕ) : ℕ := n * (n + 1) / 2
 
+/-- Twice the triangular index equals the product of consecutive indices. -/
 private lemma two_mul_tri (n : ℕ) : 2 * tri n = n * (n + 1) :=
   Nat.mul_div_cancel' (Nat.even_mul_succ_self n).two_dvd
 
+/-- The triangular-index sequence is strictly increasing. -/
 private lemma tri_strictMono : StrictMono tri := by
   refine strictMono_nat_of_lt_succ fun n ↦ ?_
   have h1 := two_mul_tri n
@@ -209,15 +212,18 @@ private lemma tri_strictMono : StrictMono tri := by
   nlinarith
 
 /-- The Jacobi series `∑ (-1)ⁿ (2n+1) X^{n(n+1)/2}` in `ℤ⟦X⟧`. -/
+@[expose]
 noncomputable def jacobiCubeSeries : PowerSeries ℤ :=
   PowerSeries.mk (Function.extend (fun n : ℕ ↦ n * (n + 1) / 2)
     (fun n : ℕ ↦ (-1 : ℤ) ^ n * (2 * n + 1)) 0)
 
+/-- The theta-cube coefficient at a triangular index has its explicit value. -/
 private lemma coeff_jacobiCubeSeries_tri (n : ℕ) :
     coeff (tri n) jacobiCubeSeries = (-1) ^ n * (2 * n + 1) := by
   rw [jacobiCubeSeries, coeff_mk]
   exact tri_strictMono.injective.extend_apply _ _ _
 
+/-- The theta-cube coefficient vanishes away from triangular indices. -/
 private lemma coeff_jacobiCubeSeries_eq_zero {m : ℕ} (h : m ∉ Set.range tri) :
     coeff m jacobiCubeSeries = 0 := by
   rw [jacobiCubeSeries, coeff_mk]
@@ -268,6 +274,7 @@ theorem pentagonalSeries_pow_three : pentagonalSeries ℤ ^ 3 = jacobiCubeSeries
 private noncomputable def partitionSeries : PowerSeries ℤ :=
   PowerSeries.mk fun n ↦ (Fintype.card (Nat.Partition n) : ℤ)
 
+/-- The partition generating series times the pentagonal series is one. -/
 private lemma partitionSeries_mul_pentagonalSeries :
     partitionSeries * pentagonalSeries ℤ = 1 := by
   have h1 := Nat.Partition.powerSeriesMk_card_restricted_eq_tprod ℤ (fun _ ↦ True)
@@ -330,6 +337,7 @@ theorem prime_dvd_card_partition_of_dvd_coeff {ℓ r : ℕ} [hℓ : Fact ℓ.Pri
   exact (ZMod.natCast_eq_zero_iff _ _).mp (by exact_mod_cast hc)
 
 
+/-- The cast of a natural remainder equals the corresponding modular residue. -/
 private lemma natCast_mod_eq {p i r : ℕ} (h : i % p = r) : (i : ZMod p) = r := by
   rw [← h, ZMod.natCast_mod]
 

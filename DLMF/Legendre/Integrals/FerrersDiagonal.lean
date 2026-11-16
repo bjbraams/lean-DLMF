@@ -32,7 +32,7 @@ Helper names live in the namespaces `UniformBound` and `FerrersGreen`.
 * `ferrersPQ_nat_integral`: DLMF 14.17.16.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 

@@ -25,12 +25,13 @@ and the q-derivative and shift identities for `₂φ₁` used by the later summa
   removable, stated as an analytic germ rather than another selected function.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set MeasureTheory DLMF.QSeries
 open scoped Real Topology
 namespace DLMF.QHypergeometric
 
 /-- The product quotient giving the meromorphic continuation of one-phi-zero on its regular set. -/
+@[expose]
 def qOnePhiZeroContinuation (a q z : ℂ) : ℂ := qPochhammerInf (a*z) q/qPochhammerInf z q
 
 /-- The shared integer triangular exponent agrees with n-choose-two on nonnegative indices. -/
@@ -75,6 +76,7 @@ lemma one_sub_ne_zero_of_qDenominatorRegular {c q : ℂ}
   intro h; exact hc c (by simp) 0 (by simpa using (sub_eq_zero.mp h).symm)
 
 /-- Prepending a zero term to a series. -/
+@[expose]
 def prependZero (f : ℕ → ℂ) : ℕ → ℂ
   | 0 => 0
   | n+1 => f n

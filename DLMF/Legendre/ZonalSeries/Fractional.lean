@@ -25,7 +25,7 @@ used, since absolute convergence is not asserted there.
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.Legendre.ZonalSeries
 open DLMF.OrthogonalPolynomials DLMF.Hypergeometric
 

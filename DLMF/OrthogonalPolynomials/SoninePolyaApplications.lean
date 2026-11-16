@@ -39,7 +39,7 @@ The coefficient `k` vanishes at the ends of the Jacobi and Laguerre intervals, s
 written directly in terms of the equation in its usual form and differentiated by hand.
 -/
 
-@[expose] public section
+public section
 
 open Set
 

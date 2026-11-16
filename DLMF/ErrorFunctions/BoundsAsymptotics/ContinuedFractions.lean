@@ -34,7 +34,7 @@ obtained from a comparison principle: a candidate `g` with `g' - 2yg + 1` of one
   `erfc` (DLMF 7.9.1, 7.9.2).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -45,7 +45,8 @@ open DLMF.Core
 namespace DLMF.Confluent
 
 /-- Mills ratio in DLMF normalization. -/
-@[dlmf 7.8.E1]
+@[expose,
+  dlmf 7.8.E1]
 def Real.millsRatio (x : ℝ) : ℝ :=
   Real.sqrt π/2*Real.exp (x^2)*(erfc x).re
 

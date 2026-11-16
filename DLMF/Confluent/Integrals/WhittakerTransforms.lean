@@ -34,7 +34,7 @@ for non-real `x` the Bessel kernel grows like `exp (c √t)`. Conditionally conv
 the cosine transform are excluded because Lean's integral does not capture them.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory FormalMultilinearSeries
 

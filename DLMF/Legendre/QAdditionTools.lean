@@ -63,7 +63,7 @@ The complex addition theorem 14.28.1 for `Re z₁, Re z₂ > 0`, `z₁, z₂ ∉
   plane (DLMF 14.28.1).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat ComplexConjugate
 
@@ -482,6 +482,7 @@ theorem SecondKindAddition.one_add_mem_slitPlane {z₁ z₂ s₁ s₂ : ℂ} (hz
   nlinarith [mul_nonpos_of_nonpos_of_nonneg hr0 hXY.le]
 
 /-- The square-root branch `(z²-1)^{1/2} = exp ((log (z-1) + log (z+1))/2)` of DLMF 14.28.1. -/
+@[expose]
 def SecondKindAddition.sqrtSqSubOne (z : ℂ) : ℂ := exp ((log (z - 1) + log (z + 1)) / 2)
 
 /-- If `z ≠ ±1`, then `(SecondKindAddition.sqrtSqSubOne z)² = z² - 1`. -/
@@ -493,6 +494,7 @@ theorem SecondKindAddition.sqrtSqSubOne_sq {z : ℂ} (h1 : z - 1 ≠ 0) (h2 : z 
   ring
 
 /-- The domain `Re z > 0`, `z ∉ (0, 1]` of DLMF 14.28.1. -/
+@[expose]
 def SecondKindAddition.domain : Set ℂ := {z | 0 < z.re ∧ z - 1 ∈ slitPlane}
 
 /-- The domain `SecondKindAddition.domain = {z : Re z > 0, z ∉ (0, 1]}` of DLMF 14.28.1 is open. -/
@@ -516,6 +518,7 @@ theorem SecondKindAddition.differentiableAt_sqrtSqSubOne {z : ℂ}
   exact ((h1.add h2).div_const 2).cexp
 
 /-- The combined argument `z₁ z₂ - (z₁²-1)^{1/2} (z₂²-1)^{1/2} cos t` of DLMF 14.28.1. -/
+@[expose]
 def SecondKindAddition.combinedArg (z₁ z₂ : ℂ) (t : ℝ) : ℂ := z₁ * z₂ -
     SecondKindAddition.sqrtSqSubOne z₁ * SecondKindAddition.sqrtSqSubOne z₂ * Real.cos t
 

@@ -47,7 +47,7 @@ state 1.15.53 for power functions `x^μ` with `ℜμ > -1` and `ℜ(μ - β) > -
 (`fractionalDerivative_fractionalDerivative_cpow`), where it holds by the power rule.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology
 open scoped Nat

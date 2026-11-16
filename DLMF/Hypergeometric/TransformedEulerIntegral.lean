@@ -16,7 +16,7 @@ integrability is stated separately. Source: Kristensson, *Second Order
 Differential Equations*, Chapter 5, Corollary 5.2, p. 79.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set
 open scoped Real

@@ -15,7 +15,7 @@ Temme, *Special Functions*, Chapter 1, (1.1)–(1.3), (1.24), pp. 3–4, 15–16
 The order parameter varies over all complex values, including exceptional integer orders.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.BernoulliEuler.ComplexOrder
 

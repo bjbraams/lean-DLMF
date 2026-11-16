@@ -19,16 +19,18 @@ of the Legendre polynomial, without the Condon–Shortley sign or unit L² facto
 The Cartesian formula removes the artificial cut in the azimuthal angle.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Laplacian
 namespace DLMF.WignerSymbols.OrbitalModes
 
 /-- The Euclidean radius used by the Cartesian angular modes. -/
+@[expose]
 def radius (x : Fin 3 → ℝ) : ℝ := Real.sqrt (∑ i : Fin 3, (x i) ^ 2)
 
 /-- The raw-derivative angular mode. For negative order the transverse factor is
 conjugated, giving `exp(i m φ)` in either sign convention. Rao–Lakshminarayanan
 (5.26)–(5.35), synopsis RL-5.02. Its intended domain excludes the origin. -/
+@[expose]
 def value (l : ℕ) (m : ℤ) (x : Fin 3 → ℝ) : ℂ :=
   ((if m < 0 then (x 0 : ℂ) - I * x 1 else (x 0 : ℂ) + I * x 1) / radius x) ^ m.natAbs *
     iteratedDeriv m.natAbs (DLMF.OrthogonalPolynomials.legendrePolynomialP l) (x 2 / radius x)

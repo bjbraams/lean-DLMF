@@ -15,9 +15,22 @@ Polynomial interpolation gives the companion base-square sum of DLMF 17.7.13.
 The finite q-difference method follows X. Wang and W. Chu, *Approach of q-Derivative
 Operators to Terminating q-Series Formulae*, Communications in Mathematics 26 (2018),
 §4, https://doi.org/10.2478/cm-2018-0007.
+
+## Main results
+
+* `QHypergeometric.QuadraticCompanion.termPolynomial`: The polynomial remaining after cancellation
+  of the squared lower parameter.
+* `QHypergeometric.QuadraticCompanion.coefficient`: The coefficients independent of the
+  interpolated parameter.
+* `QHypergeometric.QuadraticCompanion.sumPolynomial`: The first balanced quadratic sum after
+  clearing its parameter-dependent denominator.
+* `QHypergeometric.QuadraticCompanion.valuePolynomial`: The product value after clearing the
+  parameter-dependent denominator.
+* `QHypergeometric.QuadraticCompanion.natDegree_termPolynomial_le`: The cancellation polynomial
+  has degree at most its truncation index.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Polynomial
 open DLMF.QSeries
@@ -27,21 +40,25 @@ namespace DLMF.QHypergeometric.QuadraticCompanion
 open QuadraticSummation
 
 /-- The polynomial remaining after cancellation of the squared lower parameter. -/
+@[expose]
 def termPolynomial (q : ℂ) (n k : ℕ) : Polynomial ℂ :=
   DixonPolynomial.pochhammerPolynomial (q ^ k) q k *
     DixonPolynomial.pochhammerPolynomial (-q ^ k) q (n - k)
 
 /-- The coefficients independent of the interpolated parameter. -/
+@[expose]
 def coefficient (b q : ℂ) (n k : ℕ) : ℂ :=
   qPochhammer ((q ^ 2) ^ (-(n : ℤ))) (q ^ 2) k *
     qPochhammer (b ^ 2 * q ^ (2 * (n - 1))) (q ^ 2) k /
       (qPochhammer b q (2 * k) * qPochhammer (q ^ 2) (q ^ 2) k) * (q ^ 2) ^ k
 
 /-- The first balanced quadratic sum after clearing its parameter-dependent denominator. -/
+@[expose]
 def sumPolynomial (b q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (n + 1), C (coefficient b q n k) * termPolynomial q n k
 
 /-- The product value after clearing the parameter-dependent denominator. -/
+@[expose]
 def valuePolynomial (b q : ℂ) (n : ℕ) : Polynomial ℂ :=
   C (qPochhammer (-q) q n * (1 - b * q ^ (n - 1)) /
     (qPochhammer b q n * (1 - b * q ^ (2 * n - 1)))) *
@@ -102,6 +119,7 @@ theorem natDegree_valuePolynomial_le (b q : ℂ) (n : ℕ) :
     _ = n := by simp
 
 /-- The finite summand before cancellation. -/
+@[expose]
 def seriesTerm (a b q : ℂ) (n k : ℕ) : ℂ :=
   qPochhammer ((q ^ 2) ^ (-(n : ℤ))) (q ^ 2) k * qPochhammer a q (2 * k) *
     qPochhammer (b ^ 2 * q ^ (2 * (n - 1))) (q ^ 2) k /
@@ -129,6 +147,7 @@ theorem eval_sumPolynomial (a b q : ℂ) (n : ℕ) (hq : ‖q‖ < 1)
   field_simp
 
 /-- The polynomial annihilated by the finite difference at a root of the product value. -/
+@[expose]
 def rootPolynomial (b q : ℂ) (n m : ℕ) : Polynomial ℂ :=
   DixonPolynomial.pochhammerPolynomial b q m *
     DixonPolynomial.pochhammerPolynomial (b ^ 2 * q ^ (2 * m))
@@ -367,6 +386,7 @@ theorem sumPolynomial_eq_valuePolynomial_of_norm_lt {b q : ℂ} (hb0 : b ≠ 0)
       rw [hp, eval_sumPolynomial_mul_pow (hb.trans hq) hq0 hq _ _ hm,
         eval_valuePolynomial_mul_pow _ _ _ _ hm]
 /-- The first quadratic sum as a polynomial in its other parameter after clearing denominators. -/
+@[expose]
 def clearedSumPolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (n + 1),
     C (qPochhammer ((q ^ 2) ^ (-(n : ℤ))) (q ^ 2) k /
@@ -375,6 +395,7 @@ def clearedSumPolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
       DixonPolynomial.pochhammerPolynomial (q ^ (2 * k)) q (2 * n - 2 * k)
 
 /-- The denominator-free product polynomial for the companion sum. -/
+@[expose]
 def clearedValuePolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
   C (qPochhammer (-q) q n) * (1 - X * C (q ^ (n - 1))) *
     (∏ j ∈ range n, (C a - X * C (q ^ j))) *

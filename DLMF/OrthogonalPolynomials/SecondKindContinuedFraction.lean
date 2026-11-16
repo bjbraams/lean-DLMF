@@ -17,7 +17,7 @@ Mathlib continuants. Its first partial numerator is the total mass and all later
 partial numerators are the negatives of the monic recurrence coefficients.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial MeasureTheory
 

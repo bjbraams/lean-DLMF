@@ -33,7 +33,7 @@ The strict bounds (19.9.14) use the normalized first-kind integral from
 (all in lean-codes).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology NNReal

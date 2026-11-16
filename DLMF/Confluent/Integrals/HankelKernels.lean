@@ -40,7 +40,7 @@ For `a ≤ 1/2` the cosine integral converges only conditionally, which Lean's i
 capture, so `1/2 < a` is required.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory FormalMultilinearSeries
 

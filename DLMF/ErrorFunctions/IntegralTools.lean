@@ -23,7 +23,7 @@ Supporting results for `DLMF.ErrorFunctions.Integrals`, mainly on the closed sec
 * `ErrorFunctionIntegrals.integrableOn_rpow_div`: integrability of `t^{k-1/2}/(t²+1)` on `(0, ∞)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent

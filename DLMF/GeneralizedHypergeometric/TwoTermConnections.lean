@@ -15,7 +15,7 @@ pp. 91–93. The hypotheses make all three unit series ordinarily convergent.
 The displayed nonresonant form excludes gamma-factor poles; resonant values are limits.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 

@@ -16,7 +16,7 @@ Olver, *Asymptotics and Special Functions*, Chapter 4, §10,
 pp. 135–137, synopsis O-4.13. The omitted finite-ray tail is retained exactly.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Complex DLMF.Hypergeometric
 

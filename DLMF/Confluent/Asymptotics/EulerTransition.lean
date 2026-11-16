@@ -17,7 +17,7 @@ The diagonal contiguous relation then extends the same remainder estimate to eve
 complex first parameter, proving DLMF 13.8.6.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics
 open DLMF.Hypergeometric
@@ -26,6 +26,7 @@ open scoped Real Topology
 namespace DLMF.Confluent.KummerTransition
 
 /-- The first two terms of the diagonal Kummer M expansion. -/
+@[expose]
 def eulerApproximation (a : ℂ) (b : ℝ) : ℂ :=
   leadingCoefficient a*(b:ℂ)^(a/2)-firstCorrection a*(b:ℂ)^((a-1)/2)
 

@@ -15,7 +15,7 @@ fully cleared Rogers six-phi-five sum, and the nodes accumulate at zero inside t
 normal-convergence disk of the bilateral kernel.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Topology

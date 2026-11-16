@@ -66,7 +66,7 @@ Statements of DLMF §1.8 for `f : ℝ → ℂ`, with the coefficients `fourierCo
   retaining complex shifts and principal powers.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Real Complex Filter MeasureTheory Set Asymptotics
 open scoped Topology FourierTransform

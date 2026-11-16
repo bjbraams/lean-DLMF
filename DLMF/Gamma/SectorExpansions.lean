@@ -20,7 +20,7 @@ canonical Stirling coefficients are reused; these statements retain the
 book's full closed sectors and centered generalized-Bernoulli coefficients.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Asymptotics DLMF.Core DLMF.Hypergeometric
 open scoped Real Nat Topology
 namespace DLMF.Gamma
@@ -97,6 +97,7 @@ theorem Gamma_ratio_sector_expansion (a b : ℂ) {δ : ℝ}
 
 /-- The centered Gamma-ratio coefficient in terms of complex-order Bernoulli
 polynomials, Temme (3.31)–(3.33), synopsis TEM-03-10. -/
+@[expose]
 def centeredGammaRatioCoefficient (ρ : ℂ) (n : ℕ) : ℂ :=
   (DLMF.BernoulliEuler.ComplexOrder.bernoulliPolynomial (1 - ρ) (2 * n)).eval
     ((1 - ρ) / 2) * pochhammer ρ (2 * n) / (2 * n).factorial

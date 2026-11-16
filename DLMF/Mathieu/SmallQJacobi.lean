@@ -41,7 +41,7 @@ an eigenvalue perturbation estimate from trial vectors.
   vector with small residual.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real
@@ -49,12 +49,14 @@ open scoped Topology Real
 namespace DLMF.Mathieu
 
 /-- Lower neighbour term of the three-term recurrences 28.4.5–28.4.8: `0`, `β A₀`, `A_{i-1}`. -/
+@[expose]
 def recurrenceLower (β : ℂ) (A : ℕ → ℂ) : ℕ → ℂ
   | 0 => 0
   | 1 => β * A 0
   | i + 2 => A (i + 1)
 
 /-- The tridiagonal operator `(L v)_i = d_i v_i + q (lo_i + v_{i+1})` of 28.4.5–28.4.8. -/
+@[expose]
 def recurrenceOperator (d : ℕ → ℂ) (β q : ℂ) (v : ℕ → ℂ) (i : ℕ) : ℂ :=
   d i * v i + q * (recurrenceLower β v i + v (i + 1))
 
@@ -82,10 +84,12 @@ lemma isBigO_residual_of_support {d : ℝ → ℕ → ℂ} {β : ℂ}
   exact isBigO_zero _ _
 
 /-- The recurrence `L A = a A`. -/
+@[expose]
 def SolvesRecurrence (d : ℕ → ℂ) (β q a : ℂ) (A : ℕ → ℂ) : Prop :=
   ∀ i, recurrenceOperator d β q A i = a * A i
 
 /-- The symmetrizing weights `w₀ = β`, `w_i = 1`. -/
+@[expose]
 def recurrenceWeight (β : ℂ) (i : ℕ) : ℂ := if i = 0 then β else 1
 
 /-- Telescoped Green identity: `∑_{i≤N} w_i (A_i (Lv)_i - (LA)_i v_i)` equals the boundary

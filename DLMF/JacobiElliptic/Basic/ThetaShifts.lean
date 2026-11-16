@@ -28,7 +28,7 @@ the Jacobian elliptic functions, and the nome `q = e^{iπτ}` of the modulus `k`
 * `jacobiNome_eq_exp_tau`: `q = e^{iπτ}` with `τ = iK'/K` (DLMF 22.2.1, 22.2.12).
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic
 
@@ -58,6 +58,7 @@ theorem jacobiThetaFourTau_add_pi_div_two (ζ τ : ℂ) :
   rw [jacobiThetaFourTau, show ζ + π / 2 + π / 2 = ζ + π by ring, jacobiThetaThreeTau_add_pi]
 
 /-- The multiplier `e^{-iπτ/4 - iζ}` of the half-period shift `ζ ↦ ζ + πτ/2`. -/
+@[expose]
 def jacobiThetaShiftFactor (ζ τ : ℂ) : ℂ := cexp (-(π * I * τ / 4 + I * ζ))
 
 /-- Nonvanishing under the stated hypotheses: `jacobiThetaShiftFactor ζ τ ≠ 0`. -/

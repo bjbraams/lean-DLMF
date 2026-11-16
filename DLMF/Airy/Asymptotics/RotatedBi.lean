@@ -24,7 +24,7 @@ the Poincaré expansions of DLMF 9.7.5–9.7.8.
   `|arg z| ≤ π/3 - δ` (DLMF 9.7.7, 9.7.8).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 

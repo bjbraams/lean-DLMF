@@ -29,7 +29,7 @@ public import DLMF.Hypergeometric.ArgumentContinuation
 See `DLMF.Hypergeometric.FurtherTransformations` for the conventions.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 

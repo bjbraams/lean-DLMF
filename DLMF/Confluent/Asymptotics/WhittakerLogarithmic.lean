@@ -17,7 +17,7 @@ inverse-power expansion for `abs(Im w) <= 3*pi/2-delta`, as `Re w` tends to
 infinity. The integer second-parameter cases use the whole Tricomi limit.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Asymptotics DLMF.Core
 open scoped Real Topology

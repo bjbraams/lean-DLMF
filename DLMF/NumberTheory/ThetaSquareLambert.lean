@@ -30,7 +30,7 @@ triple product gives `ϑ(x) = (x²;x²)_∞ (-x;x²)_∞²`, and Euler's identit
 * `exists_hasSum_lambert_divisors`: `∑_{m≥1} x^m/(1 + x^{2m}) = ∑_{n≥1} (δ₁(n) - δ₃(n)) xⁿ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset DLMF.QSeries
 open scoped Real

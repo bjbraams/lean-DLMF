@@ -16,7 +16,7 @@ asserts simplicity and a complete increasing unbounded sequence of positive zero
 for every real order, including orders at or below negative one.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set
 open scoped Topology

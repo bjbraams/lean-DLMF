@@ -15,7 +15,7 @@ for the natural-index halves of a two-psi-two. This proves joint parameter conti
 throughout its convergence annulus, including terminating upper parameters.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology
@@ -24,6 +24,7 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.BilateralContinuity
 
 /-- The natural-index balanced term with both lower infinite products cleared. -/
+@[expose]
 def clearedPositiveTerm (a b c d z q : ℂ) (k : ℕ) : ℂ :=
   qPochhammer a q k * qPochhammer b q k *
     qPochhammerInf (c * q ^ k) q * qPochhammerInf (d * q ^ k) q * z ^ k

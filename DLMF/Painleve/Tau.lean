@@ -25,7 +25,7 @@ global existence of entire `v` and `w`.
   Painlevé II solution on an open set avoiding the zeros of its denominator.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology
@@ -35,12 +35,14 @@ namespace DLMF.Painleve
 variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- The two bilinear quotient equations (15.3.10)–(15.3.11), at a single point. -/
+@[expose]
 def TauEquationsAt (c : 𝕜) (v w : 𝕜 → 𝕜) (x : 𝕜) : Prop :=
   w x * deriv (deriv w) x = deriv w x ^ 2 - v x ^ 2 ∧
     w x ^ 2 * deriv (deriv v) x + v x * deriv w x ^ 2 =
       2 * deriv v x * w x * deriv w x + v x ^ 3 + x * v x * w x ^ 2 - c * w x ^ 3
 
 /-- The first derivative of a quotient in the tau representation. -/
+@[expose]
 def tauQuotientDeriv (v w : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 :=
   (deriv v x * w x - v x * deriv w x) / w x ^ 2
 

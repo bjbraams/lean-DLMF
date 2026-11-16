@@ -39,7 +39,7 @@ The lattice-path interpretations, explicit sums, generating functions and the re
 the Catalan numbers are in `DLMF.Combinatorics.LatticePaths`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -51,7 +51,8 @@ namespace DLMF.Combinatorics
 
 /-- DLMF §26.6(i): the Delannoy number `D(m, n)`, defined by `D(0, n) = D(m, 0) = 1` and the
 recurrence 26.6.10. -/
-@[dlmf 26.6.i]
+@[expose,
+  dlmf 26.6.i]
 def delannoy : ℕ → ℕ → ℕ
   | 0, _ => 1
   | _ + 1, 0 => 1
@@ -72,7 +73,8 @@ theorem delannoy_succ_succ (m n : ℕ) :
 
 /-- DLMF §26.6(i): the Motzkin number `M(n)`, defined by `M(0) = 1` and the recurrence 26.6.11,
 `M(n+1) = M(n) + ∑_{i=0}^{n-1} M(i) M(n-1-i)`. -/
-@[dlmf 26.6.i]
+@[expose,
+  dlmf 26.6.i]
 def motzkin : ℕ → ℕ
   | 0 => 1
   | n + 1 => motzkin n + ∑ i : Fin n,
@@ -99,7 +101,8 @@ theorem motzkin_eq {n : ℕ} (hn : 2 ≤ n) :
 
 /-- DLMF §26.6(i): the Narayana number `N(n, k) = C(n, k) C(n, k-1) / n` (26.6.3), with
 `N(n, 0) = 0`. The division is exact (`narayana_mul`). -/
-@[dlmf 26.6.i]
+@[expose,
+  dlmf 26.6.i]
 def narayana : ℕ → ℕ → ℕ
   | _, 0 => 0
   | n, k + 1 => n.choose (k + 1) * n.choose k / n

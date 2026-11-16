@@ -16,7 +16,7 @@ equations (7.16)–(7.18) and (7.109). Values are totalized sums; analytic ident
 involving them separately require absolute summability or finite support.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open scoped Nat
 
 namespace DLMF.Hypergeometric
@@ -26,6 +26,7 @@ namespace KampeDeFeriet
 /-- The two-index coefficient of the Kampé de Fériet series, Rao–Lakshminarayanan
 §7.8, (7.109), synopsis RL-7.13. `A,C` couple both indices; the other lists
 belong to the first and second indices respectively. -/
+@[expose]
 def coefficient (A B B' C D D' : Multiset ℂ) (mn : ℕ × ℕ) : ℂ :=
   pochhammerProduct A (mn.1 + mn.2) * pochhammerProduct B mn.1 *
     pochhammerProduct B' mn.2 /
@@ -34,11 +35,13 @@ def coefficient (A B B' C D D' : Multiset ℂ) (mn : ℕ × ℕ) : ℂ :=
 
 /-- The explicitly indexed Kampé de Fériet term at `(x,y)`,
 Rao–Lakshminarayanan §7.8, (7.109), synopsis RL-7.13. -/
+@[expose]
 def term (A B B' C D D' : Multiset ℂ) (x y : ℂ) (mn : ℕ × ℕ) : ℂ :=
   coefficient A B B' C D D' mn * x ^ mn.1 * y ^ mn.2
 
 /-- The Kampé de Fériet series in Rao–Lakshminarayanan (7.109), synopsis RL-7.13.
 This is a totalized sum, not a choice of analytic continuation at divergent arguments. -/
+@[expose]
 def value (A B B' C D D' : Multiset ℂ) (x y : ℂ) : ℂ :=
   ∑' mn : ℕ × ℕ, term A B B' C D D' x y mn
 
@@ -66,6 +69,7 @@ namespace TripleHypergeometric
 /-- The general three-index coefficient, Rao–Lakshminarayanan §7.1,
 (7.16)–(7.18), synopsis RL-7.03. The three `B,F` lists correspond to
 `m+n,n+r,r+m`, and the `C,G` lists to the three separate indices. -/
+@[expose]
 def coefficient (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
     (m : Fin 3 → ℕ) : ℂ :=
   pochhammerProduct A (m 0 + m 1 + m 2) /
@@ -77,12 +81,14 @@ def coefficient (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
 
 /-- The general triple series term, Rao–Lakshminarayanan (7.16)–(7.18),
 synopsis RL-7.03. -/
+@[expose]
 def term (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
     (z : Fin 3 → ℂ) (m : Fin 3 → ℕ) : ℂ :=
   coefficient A E B C F G m * ∏ i : Fin 3, z i ^ m i
 
 /-- Rao–Lakshminarayanan's `F^(3)` series (7.16)–(7.18), synopsis RL-7.03,
 with the natural totalized sum at divergent arguments. -/
+@[expose]
 def value (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
     (z : Fin 3 → ℂ) : ℂ :=
   ∑' m : Fin 3 → ℕ, term A E B C F G z m

@@ -30,7 +30,7 @@ with Cauchy principal values. Here `c = csc²φ` and `R_C = symmetricEllipticRC`
 * NIST DLMF §19.7.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 

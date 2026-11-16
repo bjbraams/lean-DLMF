@@ -58,7 +58,7 @@ oscillation theorem (`DLMFMathlib.Analysis.ODE.SturmOscillation`), applied on `[
 29.3.1 and 29.3.3, to the problem on `[0, 2K]` with potential shifted by `K`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Filter Set
 open scoped Real Topology
@@ -72,6 +72,7 @@ variable {h ν k : ℝ} {w : ℝ → ℝ}
 /-! ### Existence theorems -/
 
 /-- The Lamé potential `ν(ν+1) k² sn²(x, k)`. -/
+@[expose]
 def lamePotential (ν k : ℝ) (x : ℝ) : ℝ := ν * (ν + 1) * k ^ 2 *
     Real.jacobiSnOfParameter x (k ^ 2) ^ 2
 

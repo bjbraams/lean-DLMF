@@ -35,7 +35,7 @@ The expansion `regularizedHGFun_eq_tsum'` is in
 * D. Duverney, *An Introduction to Hypergeometric Functions*, §§3.4–3.6.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter FormalMultilinearSeries Polynomial
 open scoped Topology Nat

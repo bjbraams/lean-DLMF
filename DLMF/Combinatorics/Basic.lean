@@ -58,7 +58,7 @@ lattice path from the origin to `(n₁, …, n_k)` with unit steps is the word o
 directions, a list over `Fin k` containing `i` exactly `nᵢ` times.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -80,6 +80,7 @@ theorem ascPochhammer_eval_eq_prod_range {R : Type*} [CommSemiring R] (n : ℕ) 
 /-! ### Lattice paths (§26.2) -/
 
 /-- The lists of length `L` with entries in `steps`. -/
+@[expose]
 def stepLists (steps : Finset (ℕ × ℕ)) : ℕ → Finset (List (ℕ × ℕ))
   | 0 => {[]}
   | L + 1 => (steps ×ˢ stepLists steps L).image fun p => p.1 :: p.2
@@ -100,7 +101,8 @@ theorem mem_stepLists {steps : Finset (ℕ × ℕ)} {L : ℕ} {l : List (ℕ × 
 /-- DLMF §26.2: the lattice paths from `(0, 0)` to `(m, n)` whose steps lie in `steps`, each
 path recorded as the list of its steps. Meaningful when every step is nonzero (as in all of
 DLMF's uses); see `mem_latticePaths`. -/
-@[dlmf 26.2]
+@[expose,
+  dlmf 26.2]
 def latticePaths (steps : Finset (ℕ × ℕ)) (m n : ℕ) : Finset (List (ℕ × ℕ)) :=
   ((range (m + n + 1)).biUnion (stepLists steps)).filter fun l => l.sum = (m, n)
 
@@ -136,7 +138,8 @@ theorem mem_latticePaths {steps : Finset (ℕ × ℕ)} (h0 : (0, 0) ∉ steps) {
 
 /-- DLMF §26.2: the path (list of steps) stays on or above the line `y = x`: every vertex
 `(x, y)` (partial sum of the steps) has `x ≤ y`. -/
-@[dlmf 26.2]
+@[expose,
+  dlmf 26.2]
 def StaysWeaklyAboveDiagonal (l : List (ℕ × ℕ)) : Prop :=
   ∀ i ∈ range (l.length + 1), ((l.take i).sum).1 ≤ ((l.take i).sum).2
 
@@ -146,12 +149,14 @@ instance (l : List (ℕ × ℕ)) : Decidable (StaysWeaklyAboveDiagonal l) := by
 
 /-- The horizontal and vertical unit steps `(1, 0)`, `(0, 1)` of an ordinary lattice path
 (DLMF §26.2). -/
+@[expose]
 def unitSteps : Finset (ℕ × ℕ) := {(1, 0), (0, 1)}
 
 /-- DLMF §26.2: the `k`-dimensional lattice paths with unit steps from the origin to
 `(n₀, …, n_{k-1})`, each recorded as the word of its step directions (a list over `Fin k`
 containing `i` exactly `nᵢ` times). -/
-@[dlmf 26.2]
+@[expose,
+  dlmf 26.2]
 def latticePathsFin {k : ℕ} (n : Fin k → ℕ) : Finset (List (Fin k)) :=
   ((univ : Finset (Fin (∑ i, n i) → Fin k)).image List.ofFn).filter fun l =>
     ∀ i, l.count i = n i
@@ -213,6 +218,7 @@ theorem latticePaths_zero_zero {steps : Finset (ℕ × ℕ)} (h0 : (0, 0) ∉ st
   · rintro rfl; simp; rfl
 
 /-- Every vertex `(x, y)` of the path satisfies `x ≤ y + d`. -/
+@[expose]
 def StaysAbove (d : ℤ) (l : List (ℕ × ℕ)) : Prop :=
   ∀ i ∈ range (l.length + 1), (((l.take i).sum).1 : ℤ) ≤ ((l.take i).sum).2 + d
 
@@ -250,6 +256,7 @@ lemma staysAbove_cons (d : ℤ) (s : ℕ × ℕ) (l : List (ℕ × ℕ)) :
       linarith
 
 /-- The count of unit-step paths to `(m, n)` staying in `x ≤ y + d`. -/
+@[expose]
 def ballotCount (d : ℤ) (m n : ℕ) : ℕ := #{l ∈ latticePaths unitSteps m n | StaysAbove d l}
 
 /-- No path stays in `x ≤ y + d` for `d < 0` (the origin fails). -/

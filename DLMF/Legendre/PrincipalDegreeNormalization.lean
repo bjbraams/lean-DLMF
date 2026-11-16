@@ -22,7 +22,7 @@ requires the displayed coefficient to be nonzero. Source: Kristensson,
 *Second Order Differential Equations*, Chapter 6, (6.1)–(6.4), pp. 107–108.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Asymptotics DLMF.Core DLMF.Hypergeometric
 open scoped Real Topology

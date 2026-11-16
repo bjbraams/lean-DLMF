@@ -46,7 +46,7 @@ comes from the Elementary theorem layer; it and the rest of §24.16 are in
 `DLMF.BernoulliEuler.Generalizations.HigherOrder`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Polynomial Finset Filter Topology
 
@@ -56,22 +56,26 @@ namespace DLMF.BernoulliEuler
 
 /-- The coefficient of `tⁿ` in `(1 + g(t))^x`, as a polynomial in `x`, for a power series `g`
 with zero constant term: `∑_{j ≤ n} [tⁿ] gʲ · x(x-1)⋯(x-j+1)/j!`. -/
+@[expose]
 def binomialSeriesCoeff (g : PowerSeries ℚ) (n : ℕ) : ℚ[X] :=
   ∑ j ∈ range (n + 1), C (PowerSeries.coeff n (g ^ j) / j !) * descPochhammer ℚ j
 
 /-- DLMF 24.16.9: the Nörlund polynomial `B_n^{(x)}`, as a polynomial in the order `x`, defined
 by `(t/(eᵗ-1))^x = ∑ₙ B_n^{(x)} tⁿ/n!` in the sense of formal power series. -/
-@[dlmf 24.16.E9]
+@[expose,
+  dlmf 24.16.E9]
 def norlundPolynomial (n : ℕ) : ℚ[X] :=
   (n ! : ℚ) • binomialSeriesCoeff (bernoulliPowerSeries ℚ - 1) n
 
 /-- DLMF 24.16.3: the Bernoulli numbers of order `ℓ`, `B_n^{(ℓ)} = B_n^{(ℓ)}(0)`. -/
-@[dlmf 24.16.E3]
+@[expose,
+  dlmf 24.16.E3]
 def bernoulliNumberOrder (ℓ n : ℕ) : ℚ := (norlundPolynomial n).eval (ℓ : ℚ)
 
 /-- DLMF 24.16.1: the Bernoulli polynomials of order `ℓ`,
 `B_n^{(ℓ)}(x) = ∑ₖ (n choose k) B_k^{(ℓ)} x^{n-k}`. -/
-@[dlmf 24.16.E1]
+@[expose,
+  dlmf 24.16.E1]
 def bernoulliOrder (ℓ n : ℕ) : ℚ[X] :=
   ∑ k ∈ range (n + 1), C ((n.choose k : ℚ) * bernoulliNumberOrder ℓ k) * X ^ (n - k)
 
@@ -88,18 +92,21 @@ theorem bernoulliNumberOrder_one (n : ℕ) : bernoulliNumberOrder 1 n = _root_.b
     rw [eval_mul, eval_C, descPochhammer_eval_coe_nat_of_lt (by omega), mul_zero]
 
 /-- The power series `2/(eᵗ + 1) = ∑ Eₙ(0) tⁿ/n!`. -/
+@[expose]
 def eulerPowerSeries : PowerSeries ℚ :=
   PowerSeries.mk fun n => (Polynomial.euler n).eval 0 / n !
 
 /-- DLMF 24.16.3: the Euler numbers of order `ℓ`, `E_n^{(ℓ)} = E_n^{(ℓ)}(0)`, the coefficients of
 `(2/(eᵗ+1))^ℓ`. -/
-@[dlmf 24.16.E3]
+@[expose,
+  dlmf 24.16.E3]
 def eulerNumberOrder (ℓ n : ℕ) : ℚ :=
   (n ! : ℚ) * (binomialSeriesCoeff (eulerPowerSeries - 1) n).eval (ℓ : ℚ)
 
 /-- DLMF 24.16.2: the Euler polynomials of order `ℓ`,
 `E_n^{(ℓ)}(x) = ∑ₖ (n choose k) E_k^{(ℓ)} x^{n-k}`. -/
-@[dlmf 24.16.E2]
+@[expose,
+  dlmf 24.16.E2]
 def eulerOrder (ℓ n : ℕ) : ℚ[X] :=
   ∑ k ∈ range (n + 1), C ((n.choose k : ℚ) * eulerNumberOrder ℓ k) * X ^ (n - k)
 

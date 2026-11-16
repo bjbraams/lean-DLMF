@@ -34,7 +34,7 @@ lattice points (the poles of `sn(aη + iK')`) both equations reduce to the same 
 `ν(ν+1) w = 0` there: near a pole `ν(ν+1) w = (w'' + h w) sn²(z - z₀)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Filter Set
 open scoped Topology Real
@@ -146,6 +146,7 @@ private lemma mul_eq_zero_at_pole_of_isLameSolutionOn (hk0 : 0 < k) (hk1 : k < 1
 
 /-- The Weierstrass half-periods `ω₁ = K/a`, `ω₃ = iK'/a` attached to a real modulus and a
 scale `a > 0`. -/
+@[expose]
 def weierstrassHalfPeriods (hk0 : 0 < k) (hk1 : k < 1) {a : ℝ} (ha : 0 < a) :
     Weierstrass.HalfPeriods where
   ω₁ := ((Real.completeEllipticKOfParameter (k ^ 2) / a : ℝ) : ℂ)

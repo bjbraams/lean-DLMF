@@ -14,9 +14,22 @@ public import DLMF.QHypergeometric.FiniteDifferenceRational
 Polynomial interpolation in the squared upper parameter proves the terminating parity
 summation of DLMF 17.7.9. The proof follows Wang–Chu, *Approach of q-Derivative Operators
 to Terminating q-Series Formulae*, §3, https://doi.org/10.2478/cm-2018-0007.
+
+## Main results
+
+* `QHypergeometric.ParitySummation.termPolynomial`: The polynomial left after clearing the
+  parameter-dependent denominator in one summand.
+* `QHypergeometric.ParitySummation.natDegree_termPolynomial_le`: Every cancellation polynomial has
+  degree at most the half truncation index.
+* `QHypergeometric.ParitySummation.eval_termPolynomial_mul`: Clearing the ordinary lower shifted
+  factorial gives the polynomial cancellation factor.
+* `QHypergeometric.ParitySummation.seriesTerm`: The finite q-Watson summand with its opposite
+  upper parameters combined.
+* `QHypergeometric.ParitySummation.sumPolynomial`: Clearing the squared upper parameter produces a
+  polynomial of half the truncation degree.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Polynomial
 open DLMF.QSeries
@@ -25,6 +38,7 @@ namespace DLMF.QHypergeometric.ParitySummation
 
 /-- The polynomial left after clearing the parameter-dependent denominator in one summand.
 -/
+@[expose]
 def termPolynomial (q : ℂ) (m k : ℕ) : Polynomial ℂ :=
   if Even k then
     DixonPolynomial.pochhammerPolynomial (q ^ k) (q ^ 2) (k / 2) *
@@ -98,6 +112,7 @@ lemma eval_termPolynomial_mul (x q : ℂ) (m k : ℕ) (hk : k / 2 ≤ m) :
     ring
 
 /-- The finite q-Watson summand with its opposite upper parameters combined. -/
+@[expose]
 def seriesTerm (a x q : ℂ) (n k : ℕ) : ℂ :=
   FiniteDifferencePolynomial.coefficient q n k *
     qPochhammer (a * q ^ n) q k / qPochhammer (a * q) (q ^ 2) k *
@@ -105,12 +120,14 @@ def seriesTerm (a x q : ℂ) (n k : ℕ) : ℂ :=
 
 /-- Clearing the squared upper parameter produces a polynomial of half the truncation degree.
 -/
+@[expose]
 def sumPolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (n + 1), C (FiniteDifferencePolynomial.coefficient q n k *
     qPochhammer (a * q ^ n) q k / qPochhammer (a * q) (q ^ 2) k) *
       termPolynomial q (n / 2) k
 
 /-- The product value of the parity sum after clearing the parameter-dependent denominator. -/
+@[expose]
 def valuePolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
   if Odd n then 0 else
     C (qPochhammer q (q ^ 2) (n / 2) / qPochhammer (a * q) (q ^ 2) (n / 2)) *
@@ -158,10 +175,12 @@ lemma eval_sumPolynomial (a x q : ℂ) (n : ℕ) (hx : qPochhammer x q n ≠ 0) 
   ring
 
 /-- Interpolation points are the successive odd shifts of the fixed parameter. -/
+@[expose]
 def interpolationPoint (a q : ℂ) (t : ℕ) : ℂ := a * q ^ (2 * t + 1)
 
 /-- At a root of the parity product, the summand is a finite difference of this polynomial.
 -/
+@[expose]
 def rootPolynomial (a q : ℂ) (n t : ℕ) : Polynomial ℂ :=
   DixonPolynomial.pochhammerPolynomial (interpolationPoint a q t) q (n - 2 * t - 1) *
     (DixonPolynomial.pochhammerPolynomial (a * q) (q ^ 2) t).comp (X ^ 2)
@@ -268,6 +287,7 @@ lemma injective_interpolationPoint {a q : ℂ} (ha0 : a ≠ 0) (hq0 : q ≠ 0) (
   omega
 
 /-- The polynomial whose rational finite difference fixes the even normalization. -/
+@[expose]
 def normalizationPolynomial (a q : ℂ) (m : ℕ) : Polynomial ℂ :=
   (DixonPolynomial.pochhammerPolynomial (a * q) (q ^ 2) m).comp (X ^ 2)
 
@@ -510,6 +530,7 @@ lemma sumPolynomial_eq_valuePolynomial_of_norm_lt_one {a q : ℂ}
       exact eval_sumPolynomial_normalization ha0 ha hq0 hq t
 
 /-- Clearing the fixed-parameter denominator gives a polynomial in that parameter. -/
+@[expose]
 def clearedSumPolynomial (x q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (n + 1),
     C (FiniteDifferencePolynomial.coefficient q n k * (termPolynomial q (n / 2) k).eval x) *
@@ -517,6 +538,7 @@ def clearedSumPolynomial (x q : ℂ) (n : ℕ) : Polynomial ℂ :=
         DixonPolynomial.pochhammerPolynomial (q ^ (2 * k + 1)) (q ^ 2) (n - k)
 
 /-- The product value with the same fixed-parameter denominator cleared. -/
+@[expose]
 def clearedValuePolynomial (x q : ℂ) (n : ℕ) : Polynomial ℂ :=
   if Odd n then 0 else
     C (qPochhammer q (q ^ 2) (n / 2)) *

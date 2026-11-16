@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.Basic
+public import DLMF.WignerSymbols.Basic.Definitions
 public import DLMF.WignerSymbols.FactorialHelpers
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 public import DLMF.GeneralizedHypergeometric.Basic
@@ -62,7 +62,7 @@ for `{3 2 2; 3 2 2}` the four triads satisfy the triangle conditions and the sym
 but the Cayley–Menger determinant is `-324 < 0`, so no Euclidean tetrahedron has these edges.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 

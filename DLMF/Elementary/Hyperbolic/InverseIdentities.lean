@@ -44,7 +44,7 @@ printed DLMF branch formulas are not claimed to be false. The transformed series
 Euler's arctangent series by rotation through `-i`, preserving its principal logarithm formula.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 
@@ -372,9 +372,9 @@ theorem hasDerivAt_arccoth {z : ℂ} (hz : z∈arccothDomain) : HasDerivAt arcco
   filter_upwards [eventually_ne_nhds hz0] with w hw
   exact arccoth_eq_inv hw
 
-/-- The former unrestricted full-set acquisition of 4.38.15 loses branch compatibility:
-at u=v=i it includes zero on the right, whereas the actual sum cannot contain zero.
-This diagnoses the acquisition, not the branch-qualified DLMF formula. -/
+/-- Without compatible branches, a full-set version of DLMF 4.38.15 fails:
+at `u = v = i`, its proposed right side contains zero, whereas the sum of inverse values does not.
+-/
 theorem arcsinh_values_add_unrestricted_counterexample :
     (0:ℂ)∈{w | ∃ r s : ℂ,r^2=1+I^2 ∧ s^2=1+I^2 ∧ w∈arcsinhValues (I*r+I*s)} ∧
     (0:ℂ)∉Set.image2 (fun a b : ℂ=>a+b) (arcsinhValues I) (arcsinhValues I) := by
@@ -573,8 +573,9 @@ theorem arctanh_values_add {u v : ℂ} (hu : u≠1 ∧ u≠ -1) (hv : v≠1 ∧ 
   field_simp
   ring
 
-/-- The former mixed full-set acquisitions also discarded branch parity. At u=i,v=1,
-their inverse-cosh side admits -pi*i/2, whereas every actual sum or difference has sinh=i. -/
+/-- Without compatible branch parity, the mixed inverse-hyperbolic formulas fail
+at `u = i`, `v = 1`: the inverse-cosh side contains `-πi/2`, whereas the actual
+sum and difference sets do not. -/
 theorem arcsinh_arccosh_values_unrestricted_counterexample :
     (-(π*I/2):ℂ)∈{w | ∃ r s : ℂ,r^2=1+I^2 ∧ s^2=(1:ℂ)^2-1 ∧
       w∈arccoshValues (r+I*s)} ∧
@@ -682,8 +683,9 @@ theorem arctanh_arccoth_values_add {u v : ℂ} (hu : u≠1 ∧ u≠ -1) (hv : v�
     field_simp
     ring
 
-/-- The former unrestricted subtraction acquisition loses the same parity information:
-at u=v=i the right side includes pi*i, which is not a difference of two inverse values. -/
+/-- Without compatible branch parity, the unrestricted subtraction formula fails:
+at `u = v = i`, the proposed right side contains `πi`, which is not a difference
+of two inverse values. -/
 theorem arcsinh_values_sub_unrestricted_counterexample :
     (π*I:ℂ)∈{w | ∃ r s : ℂ,r^2=1+I^2 ∧ s^2=1+I^2 ∧ w∈arcsinhValues (I*r-I*s)} ∧
     (π*I:ℂ)∉Set.image2 (fun a b : ℂ=>a-b) (arcsinhValues I) (arcsinhValues I) := by

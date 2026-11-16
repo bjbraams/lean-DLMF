@@ -41,7 +41,7 @@ vertical-contour estimates, and the Mellin–Barnes representations DLMF 8.6.10 
 * `upperIncompleteGamma_mellinBarnes`: DLMF 8.6.11, from the Barnes integral for `U` (DLMF 13.4.18).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -449,6 +449,7 @@ theorem lowerIncompleteGamma_circle_integral {a : ℂ} (ha : ∀ n : ℤ, a ≠ 
   ring
 
 /-- Symmetric principal value underlying the indented contour of 8.6.9. -/
+@[expose]
 def upperGammaIndentPV (a z : ℂ) : ℂ :=
   limUnder (𝓝[>] (0 : ℝ))
       (fun ε => (∫ t : ℝ in 0..(1-ε), (t : ℂ)^a*exp (-z*t)/(t-1)) +
@@ -816,6 +817,7 @@ theorem upperIncompleteGamma_indented_integral {a z : ℂ} (ha : -1 < a.re) (hz 
     (convex_halfSpace_re_gt 0).isPreconnected (by simp [U]) hfreq hz
 
 /-- The Mellin–Barnes integrand `Γ(s+a) z^{-s}/s`, `s = c+iy`, of DLMF 8.6.11. -/
+@[expose]
 noncomputable def upperIncGammaMBIntegrand (a z : ℂ) (c y : ℝ) : ℂ :=
   Gamma ((c+y*I)+a)*z^(-((c:ℂ)+y*I))/((c:ℂ)+y*I)
 
@@ -988,6 +990,7 @@ theorem upperIncompleteGamma_mellinBarnes (a : ℂ) {z : ℂ} (hz : 0 < z.re) {c
 /-! ### Tools for DLMF 8.6.10 -/
 
 /-- The Mellin–Barnes integrand `Γ(s) z^{a-s}/(a-s)`, `s = c+iy`, of DLMF 8.6.10. -/
+@[expose]
 noncomputable def IncompleteGammaBarnes.lowerIntegrand (a z : ℂ) (c y : ℝ) : ℂ :=
   Gamma (c+y*I)/(a-(c+y*I))*z^(a-(c+y*I))
 

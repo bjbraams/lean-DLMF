@@ -15,7 +15,7 @@ recurrence. The first series has denominator `(aq²/b;q)ₙ`. The multiplying pr
 to `(aq, azq/b;q)∞/(aq/b;q)∞`, while the shifted series tends to `₂φ₁(q, 0; bq; q, z)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Real Topology
@@ -71,11 +71,13 @@ lemma tendsto_series_upper_shift {a b q z : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ <
   simpa only [he, (hasSum_series (a := 0) hq0 hq hz hb).tsum_eq] using h
 
 /-- The finite multiplying products for the upper-parameter iteration. -/
+@[expose]
 def weight (a b q z : ℂ) (n : ℕ) : ℂ :=
   qPochhammer (a * q) q n * qPochhammer (a * z * q / b) q n /
     qPochhammer (a * q / b) q n
 
 /-- The summands in the corrected first Fine expansion. -/
+@[expose]
 def term (a b q z : ℂ) (n : ℕ) : ℂ :=
   qPochhammer (a * q) q n * qPochhammer (a * z * q / b) q n * q ^ n /
     qPochhammer (a * q ^ 2 / b) q n

@@ -50,7 +50,7 @@ The near-diagonal identities use the generic discrete-antiderivative and polynom
 extrapolation results in `DLMFMathlib.Algebra.Polynomial.FiniteDifference`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial Filter Topology Asymptotics
 
@@ -820,10 +820,12 @@ theorem sum_signedStirlingFirst_mul_stirlingSecond (n k : ℕ) :
   · intro j _; ring
 
 /-- The matrices `(s(i, j))` and `(S(i, j))`, `0 ≤ i, j ≤ n`. -/
+@[expose]
 def signedStirlingFirstMatrix (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ :=
   fun i j => signedStirlingFirst i j
 
 /-- The matrix of Stirling numbers of the second kind, `0 ≤ i, j ≤ n`. -/
+@[expose]
 def stirlingSecondMatrix (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ :=
   fun i j => Nat.stirlingSecond i j
 

@@ -55,7 +55,7 @@ The coefficients `a_{m,n}` of 23.9.7 are defined by the recursion 23.9.8 (`sigma
 well-founded recursion on the weight `2m + 3n`.
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair Asymptotics Filter Set
 open scoped Real Topology
@@ -494,7 +494,8 @@ end HalfPeriods
 
 /-- The Laurent coefficients `c_n = (2n - 1) ∑_{w ∈ 𝕃∖{0}} w^{-2n}` (DLMF 23.9.1), `n ≥ 2`
 (Mathlib's `G (2n)` sums over `𝕃` with the `w = 0` term `0`). -/
-@[dlmf 23.9.E1]
+@[expose,
+  dlmf 23.9.E1]
 def laurentCoeff (L : PeriodPair) (n : ℕ) : ℂ := (2 * n - 1) * L.G (2 * n)
 
 /-- DLMF 23.9.4: `c₂ = g₂/20`. -/
@@ -888,7 +889,8 @@ end HalfPeriods
 `a_{m,n} = 0` if `m < 0` or `n < 0`, and for `(m, n) ≠ (0, 0)`
 `a_{m,n} = 3(m+1)a_{m+1,n-1} + (16/3)(n+1)a_{m-2,n+1} - (1/3)(2m+3n-1)(4m+6n-1)a_{m-1,n}`.
 The recursion is well founded in the weight `2m + 3n`. -/
-@[dlmf 23.9.E8]
+@[expose,
+  dlmf 23.9.E8]
 def sigmaCoeff (m n : ℕ) : ℚ :=
   if m = 0 ∧ n = 0 then 1 else
     (if hn : 1 ≤ n then 3 * (m + 1) * sigmaCoeff (m + 1) (n - 1) else 0) +

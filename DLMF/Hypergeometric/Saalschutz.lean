@@ -24,7 +24,7 @@ balanced terminating `₃F₂` summation.
   `₃F₂(-n, a, b; c, 1+a+b-c-n; 1) = (c-a)ₙ (c-b)ₙ / ((c)ₙ (c-a-b)ₙ)`, DLMF 16.4.3.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Topology Nat

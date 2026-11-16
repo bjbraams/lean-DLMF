@@ -17,7 +17,7 @@ existing canonical Joukowski parametrization. Source: Olver, *Asymptotics and
 Special Functions*, Chapter 12, Exercises 13.1–13.2, p. 473.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Real Topology
@@ -26,6 +26,7 @@ namespace DLMF.Legendre
 
 /-- The positively oriented confocal ellipse with foci `-1,1`, parametrized over
 `0<=t<=2*pi`, with outer radius `R>1`. Olver, Chapter 12, Exercise13.2, p. 473. -/
+@[expose]
 def ellipsePath (R t : ℝ) : ℂ := 2 * Complex.Joukowski.ellipseParametrization R t - 1
 
 /-- The defining affine Joukowski ellipse. -/
@@ -34,6 +35,7 @@ theorem ellipsePath_def (R t : ℝ) : ellipsePath R t =
 
 /-- The Legendre coefficient of an analytic function, normalized for the
 unweighted interval `[-1,1]`. Olver, Chapter 12, Exercise13.2, p. 473. -/
+@[expose]
 def analyticLegendreCoefficient (f : ℂ → ℂ) (n : ℕ) : ℂ :=
   ((n : ℂ) + 1 / 2) * ∫ x : ℝ in (-1)..1,
     f x * DLMF.OrthogonalPolynomials.legendrePolynomialP n x

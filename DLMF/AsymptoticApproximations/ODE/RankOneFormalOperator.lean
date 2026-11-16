@@ -16,7 +16,7 @@ is evaluated by actual finite Laurent coefficient arithmetic. No value is
 assigned to a divergent infinite numerical series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.AsymptoticApproximations.RankOne
 

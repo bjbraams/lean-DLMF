@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Core.Basic
 public import DLMF.Hypergeometric.Basic.Pochhammer
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
@@ -15,15 +15,18 @@ public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 
 Temme, *Special Functions* (1996), §9.7, (9.49)–(9.55), synopsis TEM-09-09.
 The logarithmic variable preserves continuation beyond a principal cut; the
-Hankel sectors are centered at `±π/2` on that covering.
+Hankel sectors are centered at `±π/2` on that covering. The coefficient recurrence follows
+from the Pochhammer recurrence; principal-log bridges use Mathlib's positive-real scaling
+law for the complex logarithm and retain the defining integer-order limits.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Asymptotics DLMF.Core DLMF.Hypergeometric
 open scoped Real Nat Topology
 namespace DLMF.Bessel
 
 /-- The classical Hankel coefficient `a_n(ν)`, Temme (9.49)–(9.55), TEM-09-09. -/
+@[expose]
 def largeArgumentCoefficient (ν : ℂ) (n : ℕ) : ℂ :=
   (-1 : ℂ) ^ n * pochhammer (ν + 1 / 2) n * pochhammer (1 / 2 - ν) n /
     (2 ^ n * n.factorial)
@@ -44,31 +47,51 @@ theorem largeArgumentCoefficient_succ (ν : ℂ) (n : ℕ) :
     largeArgumentCoefficient ν (n + 1) =
       (4 * ν ^ 2 - (2 * n + 1) ^ 2) /
         (8 * (n + 1)) * largeArgumentCoefficient ν n := by
-  sorry
+  simp only [largeArgumentCoefficient, DLMF.Hypergeometric.pochhammer_succ,
+    pow_succ, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+  field_simp
+  ring
 
 /-- Principal-branch agreement for the lifted first kind,
 Temme §§9.2–9.3, synopses TEM-09-01/09. -/
 theorem besselJOnLog_log (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     besselJOnLog ν (log z) = besselJ ν z := by
-  sorry
+  have hp : exp (ν * (log z - Real.log 2)) = (z / 2) ^ ν := by
+    have hz0 := slitPlane_ne_zero hz
+    have hl := log_mul_ofReal 2 (by norm_num) (z / 2) (div_ne_zero hz0 (by norm_num))
+    norm_num only [ofReal_ofNat] at hl
+    rw [div_mul_cancel₀ _ (by norm_num)] at hl
+    rw [cpow_def_of_ne_zero (div_ne_zero hz0 (by norm_num))]
+    congr 1
+    linear_combination ν * hl
+  simp only [besselJOnLog, Complex.besselJ, exp_log (slitPlane_ne_zero hz),
+    hp, Multiset.empty_eq_zero]
 
 /-- Principal-branch agreement for the lifted second kind,
 Temme §§9.3 and 9.7, synopses TEM-09-02/09. -/
 theorem besselYOnLog_log (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     besselYOnLog ν (log z) = besselY ν z := by
-  sorry
+  simp only [besselYOnLog, besselY, besselJOnLog_log _ hz]
 
 /-- Principal-branch agreement for the lifted modified first kind,
 Temme §§9.5 and 9.7, synopses TEM-09-06/09. -/
 theorem besselIOnLog_log (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     besselIOnLog ν (log z) = besselI ν z := by
-  sorry
+  have hp : exp (ν * (log z - Real.log 2)) = (z / 2) ^ ν := by
+    have hz0 := slitPlane_ne_zero hz
+    have hl := log_mul_ofReal 2 (by norm_num) (z / 2) (div_ne_zero hz0 (by norm_num))
+    norm_num only [ofReal_ofNat] at hl
+    rw [div_mul_cancel₀ _ (by norm_num)] at hl
+    rw [cpow_def_of_ne_zero (div_ne_zero hz0 (by norm_num))]
+    congr 1
+    linear_combination ν * hl
+  simp only [besselIOnLog, besselI, exp_log (slitPlane_ne_zero hz), hp]
 
 /-- Principal-branch agreement for the lifted modified second kind,
 Temme §§9.5 and 9.7, synopses TEM-09-06/09. -/
 theorem besselKOnLog_log (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     besselKOnLog ν (log z) = besselK ν z := by
-  sorry
+  simp only [besselKOnLog, besselK, besselIOnLog_log _ hz]
 
 /-- Full lifted-sector `K` expansion, Temme (9.49)–(9.55), synopsis TEM-09-09. -/
 theorem hasAsymptoticExpansion_besselKOnLog (ν : ℂ) {δ : ℝ}

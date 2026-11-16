@@ -43,7 +43,7 @@ The integrals `∫ f dz` of DLMF are primitives `F` of `f` on `D` (hypotheses
 stated in the variable `z` with a chosen square root `σ` of `ζ'`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology ContDiff
@@ -87,15 +87,21 @@ theorem isLinearODE2SolutionOn_inv (hD : IsOpen D) (h0 : (0 : ℂ) ∉ D) {w : �
 
 /-! ## Elimination of the first derivative (1.13.13–1.13.17) -/
 
-/-- DLMF 1.13.13–1.13.15: if `w` solves 1.13.1 on the open set `D` and `F` is a primitive of `f`
-on `D` (`∫ f dz`), then `W = w e^{F/2}` (so `w = W exp(-½∫ f dz)`) solves `W'' - H W = 0` with
-`H = ¼ f² + ½ f' - g`. -/
-@[dlmf 1.13.E13, dlmf 1.13.E14, dlmf 1.13.E15]
-theorem isLinearODE2SolutionOn_elim_first (hD : IsOpen D) {F : ℂ → ℂ}
-    (hF : ∀ z ∈ D, HasDerivAt F (f z) z) (hf : DifferentiableOn ℂ f D) {w : ℂ → ℂ}
+/-- Elimination of the first derivative from a complex second-order equation.
+Stronger than DLMF, which assumes regularity of `f`: on the open domain a holomorphic
+primitive `F` with derivative `f` already implies that `f` is holomorphic. -/
+@[dlmf 1.13.E13 "stronger than DLMF: derivative regularity follows from the primitive",
+  dlmf 1.13.E14 "stronger than DLMF: derivative regularity follows from the primitive",
+  dlmf 1.13.E15 "stronger than DLMF: derivative regularity follows from the primitive"]
+theorem isLinearODE2SolutionOn_elim_first' (hD : IsOpen D) {F : ℂ → ℂ}
+    (hF : ∀ z ∈ D, HasDerivAt F (f z) z) {w : ℂ → ℂ}
     (hw : IsLinearODE2SolutionOn f g 0 w D) :
     IsLinearODE2SolutionOn 0 (fun z => -(f z ^ 2 / 4 + deriv f z / 2 - g z)) 0
       (fun z => w z * Complex.exp (F z / 2)) D := by
+  have hFdiff : DifferentiableOn ℂ F D :=
+    fun z hz => (hF z hz).differentiableAt.differentiableWithinAt
+  have hf : DifferentiableOn ℂ f D :=
+    (differentiableOn_congr (fun z hz => (hF z hz).deriv)).mp (hFdiff.deriv hD)
   have he : ∀ z ∈ D, HasDerivAt (fun y => Complex.exp (F y / 2))
       (Complex.exp (F z / 2) * (f z / 2)) z := fun z hz => ((hF z hz).div_const 2).cexp
   have hW : ∀ z ∈ D, HasDerivAt (fun y => w y * Complex.exp (F y / 2))
@@ -113,6 +119,19 @@ theorem isLinearODE2SolutionOn_elim_first (hD : IsOpen D) {F : ℂ → ℂ}
     ((he z hz).mul (hfd.div_const 2)))).congr_of_eventuallyEq hev).congr_deriv ?_
   simp only [Pi.zero_apply, Pi.mul_apply]
   ring
+
+
+set_option linter.unusedVariables false in
+/-- DLMF 1.13.13–1.13.15: if `w` solves 1.13.1 on the open set `D` and `F` is a primitive of `f`
+on `D` (`∫ f dz`), then `W = w e^{F/2}` (so `w = W exp(-½∫ f dz)`) solves `W'' - H W = 0` with
+`H = ¼ f² + ½ f' - g`. -/
+@[dlmf 1.13.E13, dlmf 1.13.E14, dlmf 1.13.E15]
+theorem isLinearODE2SolutionOn_elim_first (hD : IsOpen D) {F : ℂ → ℂ}
+    (hF : ∀ z ∈ D, HasDerivAt F (f z) z) (hf : DifferentiableOn ℂ f D) {w : ℂ → ℂ}
+    (hw : IsLinearODE2SolutionOn f g 0 w D) :
+    IsLinearODE2SolutionOn 0 (fun z => -(f z ^ 2 / 4 + deriv f z / 2 - g z)) 0
+      (fun z => w z * Complex.exp (F z / 2)) D := by
+  exact isLinearODE2SolutionOn_elim_first' hD hF hw
 
 /-- The first derivative of `v ∘ η` with `η' = e^{-F}`. -/
 private lemma hasDerivAt_comp_of_hasDerivAt_exp_neg {F η v : ℂ → ℂ} {z : ℂ}

@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic
+public import DLMF.Gamma.Basic.Definitions
 public import DLMFMathlib.Analysis.Complex.GlobalLogSineBounds
 public import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -20,7 +20,7 @@ allow arguments on both sides of the negative real axis; they do not replace sec
 complex Gamma asymptotics. The normalized logarithm is TauCeti's `TauCeti.logGamma`.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Set
 open scoped Real

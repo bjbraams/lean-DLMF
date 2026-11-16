@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.Analysis.InnerProductSpace.Orthonormal
@@ -20,7 +20,7 @@ Exercises 51–52. The generalized transform is defined by its actual spectral
 series in `L²`, with the positive Fourier phase `i^j`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter
 open scoped Topology Real ContDiff Classical
@@ -32,6 +32,7 @@ namespace DLMF.OrthogonalPolynomials
 /-- Roosenraad's even and odd generalized Hermite functions, with the normalization
 of Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52, p. 354
 (synopsis AAR-6-exercises-51–52). The parameter range is `α > -1`. -/
+@[expose]
 def generalizedHermiteFunction (α : ℝ) (j : ℕ) (x : ℝ) : ℝ :=
   if j % 2 = 0 then
     Real.sqrt ((j / 2).factorial / Real.Gamma (((j / 2 : ℕ) : ℝ) + α + 1)) *
@@ -57,6 +58,7 @@ theorem generalizedHermiteFunction_def (α : ℝ) (j : ℕ) (x : ℝ) :
 /-- The canonical `L²` lift of a generalized Hermite function, totalized by zero if
 it is not square integrable. Andrews–Askey–Roy, Chapter 6, Exercise 52.
 The square-integrability theorem identifies the lift throughout `α > -1`. -/
+@[expose]
 def generalizedHermiteLp (α : ℝ) (j : ℕ) : Lp ℂ 2 (volume : Measure ℝ) :=
   if h : MemLp (fun x : ℝ => (generalizedHermiteFunction α j x : ℂ)) 2 volume then
     h.toLp (fun x : ℝ => (generalizedHermiteFunction α j x : ℂ))
@@ -88,6 +90,7 @@ theorem orthonormal_generalizedHermiteLp {α : ℝ} (hα : -1 < α) :
 /-- Roosenraad's generalized Fourier transform as the spectral series in `L²`.
 Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52
 (synopsis AAR-6-exercises-51–52). -/
+@[expose]
 def roosenraadTransform (α : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     Lp ℂ 2 (volume : Measure ℝ) :=
   ∑' j : ℕ, (Complex.I ^ j * inner ℂ (generalizedHermiteLp α j) f) •

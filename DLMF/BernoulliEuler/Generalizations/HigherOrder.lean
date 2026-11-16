@@ -64,7 +64,7 @@ on the coefficients of the formal inverse and the Cauchy product.
 * NIST DLMF §24.16; Nörlund (1924), Milne-Thomson (1933), Carlitz (1979), Berndt (1975a).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Polynomial Finset Filter Topology
 
@@ -129,6 +129,7 @@ private lemma X_mul_derivative_bernoulliPowerSeries :
   linear_combination T * hd + (β - 1) * h
 
 /-- The series `e^{xt}`. -/
+@[expose]
 def expScaledSeries (x : ℚ) : PowerSeries ℚ := PowerSeries.mk fun n => x ^ n / n !
 
 /-- `d/dt e^{xt} = x e^{xt}`. -/
@@ -205,6 +206,7 @@ private lemma bernoulliOrder_succ_self (n : ℕ) :
     linear_combination h
 
 /-- The linear functional `p ↦ ∫₀¹ p`, `Xᵏ ↦ 1/(k+1)`. -/
+@[expose]
 def integralUnitInterval : ℚ[X] →ₗ[ℚ] ℚ := lsum fun k => (1 / ((k : ℚ) + 1)) • LinearMap.id
 
 /-- `I(c Xᵐ) = c/(m+1)`. -/
@@ -254,6 +256,7 @@ local notation "T" => (PowerSeries.X : PowerSeries ℚ)
 local notation "D" => @PowerSeries.derivative ℚ _
 
 /-- The power series `ln(1+t)/t = ∑ₘ (-1)ᵐ tᵐ/(m+1)`. -/
+@[expose]
 def logOneAddDivSeries : PowerSeries ℚ := PowerSeries.mk fun m => (-1) ^ m / (m + 1)
 
 /-- `(1 + t) (ln(1+t))' = 1`. -/
@@ -391,7 +394,8 @@ theorem hasSum_log_div_pow {ℓ : ℕ} (hℓ : 1 ≤ ℓ) {t : ℂ} (ht : ‖t�
 
 /-- DLMF 24.16.5: the Bernoulli numbers of the second kind,
 `bₙ = ∫₀¹ (x choose n) dx = (1/n!) ∑ₖ [xᵏ](x(x-1)⋯(x-n+1))/(k+1)`. -/
-@[dlmf 24.16.E5]
+@[expose,
+  dlmf 24.16.E5]
 def bernoulliSecondKind (n : ℕ) : ℚ :=
   (∑ k ∈ range (n + 1), (descPochhammer ℚ n).coeff k / (k + 1)) / n !
 
@@ -525,12 +529,14 @@ theorem factorial_mul_bernoulliSecondKind {n : ℕ} (hn : 2 ≤ n) :
 
 /-- The power series `((1 + λt)^{1/λ} - 1)/t = ∑ₖ (1-λ)(1-2λ)⋯(1-kλ) tᵏ/(k+1)!`, with
 coefficients in `ℚ[λ]`. -/
+@[expose]
 def degenerateExpSeries : PowerSeries ℚ[X] :=
   PowerSeries.mk fun k => C (1 / ((k + 1)! : ℚ)) * ∏ i ∈ range k, (1 - ((i + 1 : ℕ) : ℚ[X]) * X)
 
 /-- DLMF 24.16.7: the degenerate Bernoulli numbers `βₙ(λ)` as polynomials in `λ`:
 `βₙ(λ)/n!` is the `n`-th coefficient of the inverse of `((1 + λt)^{1/λ} - 1)/t`. -/
-@[dlmf 24.16.E7]
+@[expose,
+  dlmf 24.16.E7]
 def degenerateBernoulli (n : ℕ) : ℚ[X] :=
   (n ! : ℚ) • PowerSeries.coeff n (PowerSeries.invOfUnit degenerateExpSeries 1)
 

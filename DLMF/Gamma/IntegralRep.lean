@@ -26,7 +26,7 @@ theorem of calculus for `log ∘ Γ` on `(0, ∞)` and the source of AAR Theorem
   §1.6.
 -/
 
-@[expose] public section
+public section
 
 open Set MeasureTheory intervalIntegral
 

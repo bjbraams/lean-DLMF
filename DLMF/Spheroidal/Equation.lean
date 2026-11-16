@@ -28,7 +28,7 @@ The transformed forms, the indicial exponents, the Mathieu case, the factor equa
 generalized equations are in `DLMF.Spheroidal.Basic.Equation`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real

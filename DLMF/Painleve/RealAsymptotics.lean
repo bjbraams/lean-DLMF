@@ -50,7 +50,7 @@ the connection formulas fix the sign `d > 0` (with `d < 0` the parity in 32.11.1
 `d > 0` throughout. The numerical bounds on `k₁`, `k₂` in §32.11(i) are out of scope.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Asymptotics
 open scoped Topology

@@ -34,7 +34,7 @@ The limit `Ci(x) → 0` (DLMF 6.2.14) and the Laplace-type representations of th
 functions `f`, `g` (DLMF 6.2.17–6.2.20) are not formalized here.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics Set
 open scoped Real Topology Nat

@@ -21,7 +21,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Basic
   (DLMF 5.18.4, AAR §10.3).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Filter
 open scoped Real Topology
@@ -29,24 +29,28 @@ open scoped Real Topology
 namespace DLMF.QSeries
 
 /-- The finite `q`-Pochhammer symbol `(a;q)_n`. -/
-@[dlmf 17.2.E1]
+@[expose,
+  dlmf 17.2.E1]
 def qPochhammer (a q : ℂ) : ℕ → ℂ
   | 0 => 1
   | n + 1 => qPochhammer a q n * (1 - a * q ^ n)
 
 /-- The infinite `q`-Pochhammer symbol `(a;q)_∞`. -/
-@[dlmf 17.2.E4]
+@[expose,
+  dlmf 17.2.E4]
 def qPochhammerInf (a q : ℂ) : ℂ :=
   ∏' k : ℕ, (1 - a * q ^ k)
 
 /-- Jackson's `q`-integral `∫_0^a f(t)\,d_q t` (AAR §10.1). -/
-@[dlmf 17.2.E46]
+@[expose,
+  dlmf 17.2.E46]
 def jacksonIntegral (q a : ℂ) (f : ℂ → ℂ) : ℂ :=
   a * (1 - q) * ∑' n : ℕ, f (a * q ^ n) * q ^ n
 
 /-- The `q`-gamma function (AAR §10.3):
 `Γ_q(x) = (q;q)_∞ / (q^x;q)_∞ · (1-q)^{1-x}`. -/
-@[dlmf 5.18.E4]
+@[expose,
+  dlmf 5.18.E4]
 def qGamma (q x : ℂ) : ℂ :=
   qPochhammerInf q q / qPochhammerInf (q ^ x) q * (1 - q) ^ (1 - x)
 

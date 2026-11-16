@@ -32,7 +32,7 @@ are tools for identifying Jacobian elliptic functions with other expressions.
   `jacobiPQ_zeros_poles`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Asymptotics Filter
 open scoped Topology
@@ -179,6 +179,7 @@ theorem jacobiSystem_eventuallyEq_of_initial {s c d s₂ c₂ d₂ : ℂ → ℂ
     exact sub_eq_zero.mp hz
 
 /-- The pole dichotomy: analytic at `z`, or a pole at `z` with Lean's junk value `0`. -/
+@[expose]
 def HasPoleDichotomy (f : ℂ → ℂ) : Prop :=
   ∀ z, AnalyticAt ℂ f z ∨ (meromorphicOrderAt f z < 0 ∧ f z = 0)
 

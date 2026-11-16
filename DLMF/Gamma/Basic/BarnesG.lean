@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic
+public import DLMF.Gamma.Basic.Definitions
 public import Mathlib.Analysis.PSeriesComplex
 public import Mathlib.Analysis.SpecialFunctions.Stirling
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
@@ -39,7 +39,7 @@ totalized `Γ(0) = 0` it fails there, so `barnesG_add_one` excludes `z = 0`. The
 for `ln G(x+1)` and the zeta form of `ln A` are in `DLMF.Gamma.BarnesG.WeierstrassProduct`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 
@@ -50,18 +50,21 @@ noncomputable section
 namespace DLMF.Gamma
 
 /-- Weierstrass factors in DLMF 5.17.3. -/
+@[expose]
 def barnesGTerm (z : ℂ) (k : ℕ) : ℂ :=
   let n : ℂ := k + 1
   (1 + z / n) ^ n * Complex.exp (-z + z ^ 2 / (2 * n))
 
 /-- Barnes `G(z+1)` via the Weierstrass product. -/
-@[dlmf 5.17.E3]
+@[expose,
+  dlmf 5.17.E3]
 def barnesGSucc (z : ℂ) : ℂ :=
   (2 * π : ℂ) ^ (z / 2) *
     Complex.exp (-(z * (z + 1) / 2) - (Real.eulerMascheroniConstant : ℂ) * z ^ 2 / 2) *
       ∏' k : ℕ, barnesGTerm z k
 
 /-- Barnes `G(z) = G((z-1)+1)`. -/
+@[expose]
 def barnesG (z : ℂ) : ℂ := barnesGSucc (z - 1)
 
 /-- DLMF 5.17.1: `G(1) = 1`. -/
@@ -203,6 +206,7 @@ theorem barnesG_partial (z : ℂ) (N : ℕ) :
 
 open Finset in
 /-- The correction factor relating the partial products of `G(z+1)` and `Γ(z) G(z)`. -/
+@[expose]
 def barnesShiftSeq (z : ℂ) (N : ℕ) : ℂ :=
   (z + N) ^ (N + 1) * (∏ k ∈ range N, Complex.exp (-1 + (z - 1 / 2) / (k + 1))) /
     ((N : ℂ) ^ z * N.factorial)
@@ -393,7 +397,8 @@ theorem barnesG_nat (n : ℕ) (hn : 2 ≤ n) :
     ring
 
 /-- Glaisher–Kinkelin constant, via the first closed form for `C` in 5.17.7. -/
-@[dlmf 5.17.E6]
+@[expose,
+  dlmf 5.17.E6]
 def glaisherKinkelin : ℝ :=
   Real.exp ((Real.eulerMascheroniConstant + Real.log (2 * π)) / 12 -
     (deriv riemannZeta 2).re / (2 * π ^ 2))

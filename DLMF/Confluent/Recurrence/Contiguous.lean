@@ -36,7 +36,7 @@ Denominator parameters of `kummerM` stay off the nonpositive integers. The opera
 parameter and extended to integers by continuity in the parameter.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter FormalMultilinearSeries
 

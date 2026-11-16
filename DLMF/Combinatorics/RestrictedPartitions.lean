@@ -60,7 +60,7 @@ the values 26.9.2 and 26.9.3 (first line), are in `DLMF.Combinatorics.Basic.Part
 * NIST DLMF §26.9.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -226,6 +226,7 @@ theorem card_parts_conjugate {n : ℕ} (p : n.Partition) :
 the north-east lattice path from `(0, 0)` to `(m, k)` coded by `w`: `w i = true` means that the
 `i`-th step is a north step. For the `h`-th east step at height `y_h` (the number of earlier
 north steps) the points `(h, j)` with `y_h < j ≤ k` lie above the path. -/
+@[expose]
 def latticePathArea {m k : ℕ} (w : Fin (m + k) → Bool) : ℕ :=
   ∑ i : Fin (m + k), if w i then 0 else k - #{i' : Fin (m + k) | i' < i ∧ w i'}
 
@@ -339,10 +340,12 @@ private lemma partitionCountBoxed_zero_right (k n : ℕ) :
   rw [this, partitionCountAtMostParts_zero_left]
 
 /-- The area statistic of a Boolean word of any length, with `k` the target height. -/
+@[expose]
 def wordArea {N : ℕ} (k : ℕ) (w : Fin N → Bool) : ℕ :=
   ∑ i : Fin N, if w i then 0 else k - #{i' : Fin N | i' < i ∧ w i'}
 
 /-- Lattice paths of length `N` with `k` north steps and area `n`. -/
+@[expose]
 def areaPathCount (N k n : ℕ) : ℕ := #{w : Fin N → Bool | #{i | w i} = k ∧ wordArea k w = n}
 
 /-- North steps of a word with a first letter. -/
@@ -814,13 +817,16 @@ open PowerSeries
 
 
 /-- The generating function of `p_k(n)` as a formal power series. -/
+@[expose]
 noncomputable def atMostPartsSeries (k : ℕ) : ℚ⟦X⟧ :=
   PowerSeries.mk fun n => (partitionCountAtMostParts k n : ℚ)
 
 /-- `∑ₙ [j ∣ n] Xⁿ = 1/(1 - X^j)`. -/
+@[expose]
 noncomputable def multiplesSeries (j : ℕ) : ℚ⟦X⟧ := PowerSeries.mk fun n => if j ∣ n then 1 else 0
 
 /-- `∑_t (∑_{d ∣ t, d ≤ k} d) X^t`. -/
+@[expose]
 noncomputable def boundedDivisorSumSeries (k : ℕ) : ℚ⟦X⟧ :=
   PowerSeries.mk fun t => ((∑ j ∈ t.divisors with j ≤ k, j : ℕ) : ℚ)
 
@@ -989,6 +995,7 @@ theorem partitionCountAtMostParts_recurrence (k n : ℕ) :
 
 /-! ### The asymptotic form (26.9.10) -/
 
+/-- Upper and lower bounds for a difference of consecutive natural powers. -/
 private lemma pow_succ_sub_pow_succ_bounds {a b : ℝ} (hb : 0 ≤ b) (hab : b ≤ a) (k : ℕ) :
     (a - b) * (k + 1) * b ^ k ≤ a ^ (k + 1) - b ^ (k + 1) ∧
       a ^ (k + 1) - b ^ (k + 1) ≤ (a - b) * (k + 1) * a ^ k := by

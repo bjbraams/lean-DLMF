@@ -21,7 +21,7 @@ checks that rule on a terminating case, degree `ν = 1` and order `μ = -1/2`, w
   the cut at any `x < -1`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre

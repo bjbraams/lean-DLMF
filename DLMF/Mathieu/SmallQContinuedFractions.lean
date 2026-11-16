@@ -30,7 +30,7 @@ For `n = 0` the left side of 28.6.16 reduces to `a`, and the relation needs a fa
 `a₀ = -2q²/(4 - a₀ - q²/(16 - a₀ - ⋯))`; it is stated separately as `mathieuA_zero_contFrac`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real

@@ -39,7 +39,7 @@ The asymptotic form 26.3.12 is derived from Mathlib's Stirling formula
 `Stirling.tendsto_stirlingSeq_sqrt_pi`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter Topology Asymptotics
 

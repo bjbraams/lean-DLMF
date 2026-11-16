@@ -46,7 +46,7 @@ formulas (DLMF §§12.2, 12.4, 12.7, 12.8).
   domain.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat ComplexConjugate
 namespace DLMF.Confluent

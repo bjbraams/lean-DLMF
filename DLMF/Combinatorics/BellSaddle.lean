@@ -16,12 +16,13 @@ pp. 329–331, synopsis O-9.04. The exact saddle is used rather than a finite
 inverse-logarithmic substitute. Bell numbers themselves are Mathlib's Nat.bell.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Asymptotics
 open scoped Topology
 namespace DLMF.Combinatorics.BellSaddle
 
 /-- The positive exact saddle `N log N=n`. Olver, Chapter 9, §3, pp. 329–331. -/
+@[expose]
 def value (n : ℕ) : ℝ := (existsUnique_mul_log_eq (Nat.cast_nonneg n)).choose
 
 /-- The saddle is at least one and solves its exact equation. -/
@@ -30,6 +31,7 @@ theorem value_spec (n : ℕ) : 1 ≤ value n ∧ value n * Real.log (value n) = 
 
 /-- The actual coefficient of `exp(exp z)` in terms of the canonical Bell number.
 Olver, Chapter 9, §3, pp. 329–331. -/
+@[expose]
 def coefficient (n : ℕ) : ℝ := Real.exp 1 * Nat.bell n / n.factorial
 
 /-- The defining Bell normalization of the entire-function coefficient. -/

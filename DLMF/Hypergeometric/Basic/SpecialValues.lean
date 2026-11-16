@@ -38,7 +38,7 @@ the binomial case 15.4.6) are in `DLMF.Hypergeometric.Basic.GaussSeries`.
 * G. E. Andrews, R. Askey, R. Roy, *Special Functions*, §2.1.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Nat
 open scoped Topology Real

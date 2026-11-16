@@ -34,7 +34,7 @@ The asymptotics come from Hankel's expansion of `K_ν` (`besselK_ray_isBigO`) an
 large-argument behaviour of `I_ν` (`besselI_sub_exp_isBigO`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Asymptotics
 open scoped Real Topology
@@ -46,7 +46,8 @@ namespace DLMF.Airy
 open DLMF.Bessel
 
 /-- The variable `ζ = (2/3) x^{3/2}` (DLMF 9.6.1), for real `x`. -/
-@[dlmf 9.6.E1]
+@[expose,
+  dlmf 9.6.E1]
 def airyZeta (x : ℝ) : ℝ := 2 / 3 * x ^ (3 / 2 : ℝ)
 
 /-- `ζ(x) > 0` for `x > 0`. -/

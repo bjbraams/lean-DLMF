@@ -20,7 +20,7 @@ regularized normalization permits every lower parameter, including reciprocal
 Gamma zeros. Absolute convergence and locally uniform truncation are explicit.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Real Topology
@@ -30,6 +30,7 @@ namespace DLMF.Confluent
 /-- The Kummer Barnes kernel. The contour avoids the two numerator pole families;
 `(-z)^s` uses the principal logarithm on the left-half-plane argument domain.
 Kristensson, Chapter 7, Theorem 7.2, p. 127. -/
+@[expose]
 def kummerBarnesIntegrand (a c z s : ℂ) : ℂ :=
   Gamma (a + s) * Gamma (-s) / Gamma (c + s) * (-z) ^ s
 

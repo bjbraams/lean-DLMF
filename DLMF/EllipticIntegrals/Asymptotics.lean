@@ -53,7 +53,7 @@ tends to `0` or `∞`.
 * NIST DLMF §19.12.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Real Topology
@@ -63,10 +63,12 @@ namespace DLMF.EllipticIntegrals
 open DLMF.JacobiElliptic
 
 /-- The filter of DLMF 19.12.6: `x ≥ 0`, `y > 0`, `x/y → 0`. -/
+@[expose]
 def smallRatioFilter : Filter (ℝ × ℝ) :=
   comap (fun p : ℝ × ℝ => p.1 / p.2) (𝓝 0) ⊓ 𝓟 {p | 0 ≤ p.1 ∧ 0 < p.2}
 
 /-- The filter of DLMF 19.12.7: `x > 0`, `y > 0`, `y/x → 0`. -/
+@[expose]
 def largeRatioFilter : Filter (ℝ × ℝ) :=
   comap (fun p : ℝ × ℝ => p.2 / p.1) (𝓝 0) ⊓ 𝓟 {p | 0 < p.1 ∧ 0 < p.2}
 

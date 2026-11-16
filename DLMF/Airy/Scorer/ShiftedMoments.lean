@@ -16,12 +16,13 @@ pp. 351–360, synopses O-9.13–O-9.14. The even moments give positive error
 majorants, and the first two moments bridge the canonical Scorer Hi function.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set Complex
 namespace DLMF.Airy.ShiftedScorerMoment
 
 /-- The centered cubic moment Qi_s(y), for nonnegative real y.
 Olver, Chapter 9, §§12–13, pp. 352–360. -/
+@[expose]
 def value (s : ℕ) (y : ℝ) : ℝ :=
   Real.pi⁻¹ * ∫ v in Ioi (0 : ℝ),
     Real.exp (-v ^ 3 / 3 + y * v) * (v - Real.sqrt y) ^ s

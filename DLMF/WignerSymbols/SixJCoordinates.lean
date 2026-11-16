@@ -17,22 +17,25 @@ Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
 quadrilateral sums specifies all 144 Regge transformations.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Finset DLMF.Hypergeometric
 namespace DLMF.WignerSymbols.SixJCoordinates
 
 /-- The four triangular sums for labels `(a,b,c,d,e,f)` and symbol `{a b e; d c f}`,
 Rao–Lakshminarayanan (6.26), synopsis RL-6.02 and RL-6.08. -/
+@[expose]
 def alpha (v : Fin 6 → ℚ) : Fin 4 → ℚ :=
   ![v 0 + v 1 + v 4, v 2 + v 3 + v 4,
     v 0 + v 2 + v 5, v 1 + v 3 + v 5]
 
 /-- The three quadrilateral sums, Rao–Lakshminarayanan (6.27), RL-6.08. -/
+@[expose]
 def beta (v : Fin 6 → ℚ) : Fin 3 → ℚ :=
   ![v 0 + v 1 + v 2 + v 3, v 0 + v 3 + v 4 + v 5, v 1 + v 2 + v 4 + v 5]
 
 /-- The inverse linear parameter map on the hyperplane `Σα=Σβ`,
 Rao–Lakshminarayanan (6.100)–(6.120), synopsis RL-6.08. -/
+@[expose]
 def labels (α : Fin 4 → ℚ) (β : Fin 3 → ℚ) : Fin 6 → ℚ :=
   ![(α 0 + α 2 - β 2) / 2, (α 0 + α 3 - β 1) / 2,
     (α 1 + α 2 - β 1) / 2, (α 1 + α 3 - β 2) / 2,
@@ -40,6 +43,7 @@ def labels (α : Fin 4 → ℚ) (β : Fin 3 → ℚ) : Fin 6 → ℚ :=
 
 /-- The nonnegative integer Bargmann–Shelepin array at admissible labels,
 Rao–Lakshminarayanan (6.61)–(6.67), synopsis RL-6.07. -/
+@[expose]
 def array (v : Fin 6 → ℚ) (i : Fin 4) (k : Fin 3) : ℚ := beta v k - alpha v i
 
 /-- The four explicit triangular sums of RL-6.08. -/

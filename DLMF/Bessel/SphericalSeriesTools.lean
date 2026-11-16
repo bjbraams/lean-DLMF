@@ -39,7 +39,7 @@ telescopes to `g₀`, which is the derivative of the left-hand side.
 * `sphericalJ_neg`: the parity `j_n(-z) = (-1)ⁿ j_n(z)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set
 open scoped Real Topology Nat
 

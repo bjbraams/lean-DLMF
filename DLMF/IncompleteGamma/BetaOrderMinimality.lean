@@ -15,7 +15,7 @@ The incomplete beta solution decays relative to the constant solution of its hom
 three-term recurrence. This is an order asymptotic, with the argument held fixed.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Asymptotics
 open scoped Topology Real

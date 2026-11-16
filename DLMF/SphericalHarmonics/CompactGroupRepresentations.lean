@@ -19,7 +19,7 @@ is supplied by pinned TauCeti; this module connects it to the book's exact norma
 binomial and Jacobi coefficients, retaining the real-rotation phase convention.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

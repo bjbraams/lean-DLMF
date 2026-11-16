@@ -24,48 +24,56 @@ Absolute convergence on a bidisc and the transformations of DLMF §17.11 are in
 `DLMF.QHypergeometric.Appell`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open DLMF.QSeries
 namespace DLMF.QHypergeometric
 
 /-- One double-series term of the first q-Appell function. -/
+@[expose]
 def qAppell1Term (a b bp c q x y : ℂ) (p : ℕ × ℕ) : ℂ :=
   qPochhammer a q (p.1+p.2) * qPochhammer b q p.1 * qPochhammer bp q p.2 *
     x^p.1 * y^p.2 /
     (qPochhammer q q p.1 * qPochhammer q q p.2 * qPochhammer c q (p.1+p.2))
 
 /-- The first q-Appell function, totalized outside its double-series convergence set. -/
-@[dlmf 17.4.E5]
+@[expose,
+  dlmf 17.4.E5]
 def qAppell1 (a b bp c q x y : ℂ) : ℂ := ∑' p : ℕ × ℕ, qAppell1Term a b bp c q x y p
 
 /-- One double-series term of the second q-Appell function. -/
+@[expose]
 def qAppell2Term (a b bp c cp q x y : ℂ) (p : ℕ × ℕ) : ℂ :=
   qPochhammer a q (p.1+p.2) * qPochhammer b q p.1 * qPochhammer bp q p.2 *
     x^p.1 * y^p.2 /
     (qPochhammerList [q,c] q p.1 * qPochhammerList [q,cp] q p.2)
 
 /-- The second q-Appell function. -/
-@[dlmf 17.4.E6]
+@[expose,
+  dlmf 17.4.E6]
 def qAppell2 (a b bp c cp q x y : ℂ) : ℂ :=
   ∑' p : ℕ × ℕ, qAppell2Term a b bp c cp q x y p
 
 /-- One double-series term of the third q-Appell function. -/
+@[expose]
 def qAppell3Term (a ap b bp c q x y : ℂ) (p : ℕ × ℕ) : ℂ :=
   qPochhammerList [a,b] q p.1 * qPochhammerList [ap,bp] q p.2 * x^p.1 * y^p.2 /
     (qPochhammer q q p.1 * qPochhammer q q p.2 * qPochhammer c q (p.1+p.2))
 
 /-- The third q-Appell function. -/
-@[dlmf 17.4.E7]
+@[expose,
+  dlmf 17.4.E7]
 def qAppell3 (a ap b bp c q x y : ℂ) : ℂ :=
   ∑' p : ℕ × ℕ, qAppell3Term a ap b bp c q x y p
 
 /-- One double-series term of the fourth q-Appell function. -/
+@[expose]
 def qAppell4Term (a b c cp q x y : ℂ) (p : ℕ × ℕ) : ℂ :=
   qPochhammerList [a,b] q (p.1+p.2) * x^p.1 * y^p.2 /
     (qPochhammerList [q,c] q p.1 * qPochhammerList [q,cp] q p.2)
 
 /-- The fourth q-Appell function. -/
-@[dlmf 17.4.E8]
+@[expose,
+  dlmf 17.4.E8]
 def qAppell4 (a b c cp q x y : ℂ) : ℂ :=
   ∑' p : ℕ × ℕ, qAppell4Term a b c cp q x y p
 

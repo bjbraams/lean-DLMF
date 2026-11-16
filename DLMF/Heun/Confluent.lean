@@ -32,7 +32,7 @@ spheroidal and Coulomb spheroidal functions are special cases of solutions of th
 Heun equation is not formalized: DLMF does not attach it to explicit transformations.
 -/
 
-@[expose] public section
+public section
 
 open Filter Asymptotics
 open scoped Topology

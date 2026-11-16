@@ -34,7 +34,7 @@ The decimal value `0.6491…` of `β` is numerical and out of scope. All inequal
 numerically (mpmath, 30 digits, on grids of `x` and for `n < 60`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -713,7 +713,8 @@ theorem bernoulli_two_mul_stirling_bounds {n : ℕ} (hn : 2 ≤ n) :
 
 /-- The constant `β = 2 + ln(1 - 6/π²)/ln 2` of DLMF 24.9.9 (exact definition; the decimal value
 `0.6491…` is numerical and not acquired). -/
-@[dlmf 24.9.E9]
+@[expose,
+  dlmf 24.9.E9]
 def bernoulliIneqBeta : ℝ := 2 + log (1 - 6 / π ^ 2) / log 2
 
 /-- **DLMF 24.9.8**: `2(2n)!/(2π)^{2n} · 1/(1 - 2^{β-2n}) ≥ (-1)ⁿ⁺¹ B₂ₙ

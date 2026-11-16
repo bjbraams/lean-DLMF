@@ -25,7 +25,7 @@ restriction.
 * `barnes_integral_all`: Barnes's integral for all `c`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Topology Real

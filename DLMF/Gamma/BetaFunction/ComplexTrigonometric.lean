@@ -16,7 +16,7 @@ synopsis TEM-03-01. Sine and cosine are positive inside the integration interval
 so their complex powers use the real logarithm of their positive values.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex MeasureTheory
 namespace DLMF.Gamma
 

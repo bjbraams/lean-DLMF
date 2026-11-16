@@ -94,7 +94,7 @@ logarithmic-derivative principal-part APIs through
 `Complex.integral_deriv_smul_mul_logDeriv_eq_sum`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Metric MeasureTheory
 open scoped Topology
@@ -333,13 +333,14 @@ theorem removable_iff_laurentCoeff_neg_eq_zero {f : ℂ → ℂ} {z₀ : ℂ} {r
     obtain ⟨G, hG, -, hfG⟩ := exists_analyticAt_of_laurentCoeff_neg hf hr h
     exact ⟨G, hG, hfG⟩
 
-/-- DLMF §1.10(iii) (poles): for `f` analytic in a punctured disc, `z₀` is a pole of order
-`m ≥ 1` (`f` is meromorphic at `z₀` of order `-m`) iff `a_{-m} ≠ 0` and `aₙ = 0` for `n < -m`.
-An isolated singularity with infinitely many nonzero `aₙ`, `n < 0`, is essential. -/
-@[dlmf 1.10.iii]
-theorem meromorphicOrderAt_eq_neg_iff_laurentCoeff {f : ℂ → ℂ} {z₀ : ℂ} {r₂ r : ℝ}
+/-- DLMF §1.10(iii) (poles): for `f` analytic in a punctured disc, `z₀` is a pole of order `m ≥ 1`
+(`f` is meromorphic at `z₀` of order `-m`) iff `a_{-m} ≠ 0` and `aₙ = 0` for `n < -m`. An
+isolated singularity with infinitely many nonzero `aₙ`, `n < 0`, is essential.
+Stronger than DLMF, which additionally assumes `1 ≤ m`. -/
+@[dlmf 1.10.iii "stronger than DLMF: redundant hypotheses omitted"]
+theorem meromorphicOrderAt_eq_neg_iff_laurentCoeff' {f : ℂ → ℂ} {z₀ : ℂ} {r₂ r : ℝ}
     (hf : DifferentiableOn ℂ f {z | 0 < ‖z - z₀‖ ∧ ‖z - z₀‖ < r₂}) (hr : r ∈ Ioo 0 r₂)
-    {m : ℕ} (hm : 1 ≤ m) :
+    {m : ℕ}  :
     (MeromorphicAt f z₀ ∧ meromorphicOrderAt f z₀ = (-(m : ℤ) : ℤ)) ↔
       laurentCoeff f z₀ r (-(m : ℤ)) ≠ 0 ∧ ∀ n : ℤ, n < -(m : ℤ) → laurentCoeff f z₀ r n = 0 := by
   set h : ℂ → ℂ := fun z => (z - z₀) ^ m * f z with hh
@@ -395,11 +396,24 @@ theorem meromorphicOrderAt_eq_neg_iff_laurentCoeff {f : ℂ → ℂ} {z₀ : ℂ
       exact this.congr (hfe'.mono fun z hz => hz.symm)
     exact ⟨hM, (meromorphicOrderAt_eq_int_iff hM).mpr ⟨G, hG, hG0', hfe'⟩⟩
 
-/-- DLMF §1.10(iii) (residue): at a pole, the Laurent residue `residueAt f z₀` (the coefficient
-`a_{-1}`) is Tau Ceti's `TauCeti.Contour.residue f z₀`. -/
+set_option linter.unusedVariables false in
+/-- DLMF §1.10(iii) (poles): for `f` analytic in a punctured disc, `z₀` is a pole of order
+`m ≥ 1` (`f` is meromorphic at `z₀` of order `-m`) iff `a_{-m} ≠ 0` and `aₙ = 0` for `n < -m`.
+An isolated singularity with infinitely many nonzero `aₙ`, `n < 0`, is essential. -/
 @[dlmf 1.10.iii]
-theorem residueAt_eq_residue {f : ℂ → ℂ} {z₀ : ℂ} {r₂ : ℝ}
-    (hf : DifferentiableOn ℂ f {z | 0 < ‖z - z₀‖ ∧ ‖z - z₀‖ < r₂}) (hm : MeromorphicAt f z₀) :
+theorem meromorphicOrderAt_eq_neg_iff_laurentCoeff {f : ℂ → ℂ} {z₀ : ℂ} {r₂ r : ℝ}
+    (hf : DifferentiableOn ℂ f {z | 0 < ‖z - z₀‖ ∧ ‖z - z₀‖ < r₂}) (hr : r ∈ Ioo 0 r₂)
+    {m : ℕ} (hm : 1 ≤ m) :
+    (MeromorphicAt f z₀ ∧ meromorphicOrderAt f z₀ = (-(m : ℤ) : ℤ)) ↔
+      laurentCoeff f z₀ r (-(m : ℤ)) ≠ 0 ∧ ∀ n : ℤ, n < -(m : ℤ) → laurentCoeff f z₀ r n = 0 := by
+  exact meromorphicOrderAt_eq_neg_iff_laurentCoeff' (f := f) (z₀ := z₀) (r₂ := r₂) (r := r) (hf :=
+    hf) (hr := hr) (m := m)
+
+/-- The Laurent and contour residues of a meromorphic function at `z₀` agree.
+Stronger than DLMF §1.10(iii), which additionally supplies differentiability on a chosen
+punctured disk: meromorphy already gives the needed local analytic data. -/
+@[dlmf 1.10.iii "stronger than DLMF: redundant hypotheses omitted"]
+theorem residueAt_eq_residue' {f : ℂ → ℂ} {z₀ : ℂ} (hm : MeromorphicAt f z₀) :
     residueAt f z₀ = TauCeti.Contour.residue f z₀ := by
   obtain ⟨ε, hε, hεs⟩ := Metric.mem_nhdsWithin_iff.mp hm.eventually_analyticAt
   have key : ∀ r ∈ Ioo 0 ε, laurentCoeff f z₀ r (-1) = TauCeti.Contour.residue f z₀ := by
@@ -422,6 +436,15 @@ theorem residueAt_eq_residue {f : ℂ → ℂ} {z₀ : ℂ} {r₂ : ℝ}
   unfold residueAt
   exact Tendsto.limUnder_eq (tendsto_nhds_of_eventually_eq (by
     filter_upwards [Ioo_mem_nhdsGT hε] with r hr using key r hr))
+
+set_option linter.unusedVariables false in
+/-- DLMF §1.10(iii) (residue): at a pole, the Laurent residue `residueAt f z₀` (the coefficient
+`a_{-1}`) is Tau Ceti's `TauCeti.Contour.residue f z₀`. -/
+@[dlmf 1.10.iii]
+theorem residueAt_eq_residue {f : ℂ → ℂ} {z₀ : ℂ} {r₂ : ℝ}
+    (hf : DifferentiableOn ℂ f {z | 0 < ‖z - z₀‖ ∧ ‖z - z₀‖ < r₂}) (hm : MeromorphicAt f z₀) :
+    residueAt f z₀ = TauCeti.Contour.residue f z₀ := by
+  exact residueAt_eq_residue' (f := f) (z₀ := z₀) (hm := hm)
 
 /-- DLMF §1.10(iii) (Picard's theorem): in any neighbourhood of an isolated essential
 singularity (`f` analytic in a punctured disc of positive radius and not meromorphic at `z₀`),

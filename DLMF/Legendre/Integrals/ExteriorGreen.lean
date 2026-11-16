@@ -39,7 +39,7 @@ are uniform for `λ` near `ν`. Helper names live in the namespaces `ExteriorGre
   `legendre_product_integral_20`: DLMF 14.17.18, 14.17.19, 14.17.20.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -79,6 +79,7 @@ theorem ExteriorGreen.green {ν lam : ℂ} {f g : ℂ → ℂ} {U : Set ℂ} (hU
   linear_combination (f z)*e2-(g z)*e1
 
 /-- The domain `{z | z - 1 ∈ slitPlane}` of the Legendre functions `P_ν, 𝑸_ν`. -/
+@[expose]
 def ExteriorGreen.domain : Set ℂ := {z : ℂ | z-1 ∈ slitPlane}
 
 /-- The domain `ExteriorGreen.domain = {z | z - 1 ∈ slitPlane}` is open. -/
@@ -221,6 +222,7 @@ theorem ExteriorGreen.intervalIntegrable_mul {f g : ℝ → ℂ} {kf cf kg cg : 
   rw [← Real.rpow_add (by linarith)]; norm_num
 
 /-- The polynomial remainder in the boundary form at `1⁺` (`x = 1 + 2τ`). -/
+@[expose]
 def ExteriorGreen.boundaryRemainder (kf kg cf cg rf rg n l : ℂ) (v : Fin 11 → ℂ) : ℂ :=
   (2*kf*kg*l - 2*kf*kg*n)*v 2 +
     (-2*kg*l + 2*kg*n)*v 7*v 0 +

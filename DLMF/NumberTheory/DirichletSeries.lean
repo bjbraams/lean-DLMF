@@ -36,7 +36,7 @@ give 27.4.1–27.4.3; `LSeries_zeta_mul_Lseries_moebius` and
 conditions are DLMF's.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter Asymptotics ArithmeticFunction
 open scoped ArithmeticFunction.sigma ArithmeticFunction.Moebius ArithmeticFunction.omega
@@ -94,14 +94,15 @@ private lemma LSeriesHasSum_cpowArithmeticFunction_riemannZeta_sub (α : ℂ) {s
     Complex.cpow_sub _ _ (by exact_mod_cast hn)]
   simp [div_div_eq_mul_div]
 
-/-! ### Helpers for §27.4 (proof round 2) -/
+/-! ### Helpers for §27.4 -/
 
 /-- Dirichlet convolution at a prime power. -/
 theorem arithmeticFunction_mul_apply_prime_pow {R : Type*} [Semiring R]
     (f g : ArithmeticFunction R) {p : ℕ}
     (hp : p.Prime) (e : ℕ) :
     (f * g) (p ^ e) = ∑ i ∈ range (e + 1), f (p ^ i) * g (p ^ (e - i)) := by
-  rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun a b ↦ f a * g b), Nat.divisors_prime_pow hp,
+  rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun a b ↦ f a * g b),
+    Nat.divisors_prime_pow hp,
     sum_map]
   refine sum_congr rfl fun i hi ↦ ?_
   simp only [Function.Embedding.coeFn_mk]
@@ -127,6 +128,7 @@ private lemma LSeriesHasSum_div_of_mul_eq {f g h : ArithmeticFunction ℂ} {s a 
   exact hg.LSeriesHasSum
 
 /-- The function `n ↦ g(√n)` on squares, `0` elsewhere. -/
+@[expose]
 def squareLift (g : ℕ → ℂ) : ℕ → ℂ := fun n ↦ if IsSquare n then g (Nat.sqrt n) else 0
 
 /-- `∑ g(m) (m²)^{-s} = ∑ g(m) m^{-2s}`. -/
@@ -154,6 +156,7 @@ private lemma LSeriesHasSum_squareLift {g : ℕ → ℂ} {s a : ℂ} (h : LSerie
 
 
 /-- `φ` as a complex arithmetic function. -/
+@[expose]
 def totientC : ArithmeticFunction ℂ := ⟨fun n ↦ (n.totient : ℂ), by simp⟩
 
 /-- `∑_{d∣n} φ(d) = n` as a Dirichlet convolution. -/
@@ -235,6 +238,7 @@ theorem sum_divisors_sq_dvd_moebius {n : ℕ} (hn : n ≠ 0) :
 
 
 /-- `|μ|` as an integer-valued arithmetic function. -/
+@[expose]
 def absMoebius : ArithmeticFunction ℤ := ⟨fun n ↦ |μ n|, by simp⟩
 
 /-- Value of `absMoebius`. -/
@@ -283,6 +287,7 @@ private lemma zeta_mul_absMoebius_prime_pow_succ {p : ℕ} (hp : p.Prime) (e : �
     rw [absMoebius_prime_pow hp, ite_eq_right (by omega)]
 
 /-- `2^{ω(n)}` as an integer-valued arithmetic function. -/
+@[expose]
 def twoPowCardDistinctFactors : ArithmeticFunction ℤ :=
     ⟨fun n ↦ if n = 0 then 0 else 2 ^ ω n, by simp⟩
 
@@ -309,6 +314,7 @@ private lemma twoPowCardDistinctFactors_eq_zeta_mul_absMoebius : twoPowCardDisti
     pow_one]
 
 /-- `μ(√n)` on squares, `0` elsewhere, as a complex arithmetic function. -/
+@[expose]
 def moebiusOnSquares : ArithmeticFunction ℂ :=
   ⟨squareLift fun m ↦ (μ m : ℂ), by simp [squareLift]⟩
 

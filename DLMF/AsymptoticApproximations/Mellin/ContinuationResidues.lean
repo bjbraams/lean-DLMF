@@ -17,7 +17,7 @@ exponents are distinct, their simple principal parts have the coefficients presc
 by DLMF 2.5.25 and 2.5.27, with residues computed by Tau Ceti.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology

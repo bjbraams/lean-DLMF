@@ -16,7 +16,7 @@ The logarithmic variable retains every sheet in `|arg z|<3π/2`, and integer sec
 parameters are continued through the whole connection formula.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Asymptotics Complex Filter DLMF.Core
 open scoped Real Topology

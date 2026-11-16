@@ -33,7 +33,7 @@ the integer case by log-convexity of `Γ` on `(0,∞)`.
 * G. E. Andrews, R. Askey, R. Roy, *Special Functions*, §1.4.
 -/
 
-@[expose] public section
+public section
 
 open Filter Real Asymptotics Set
 
@@ -46,6 +46,7 @@ namespace DLMF.Gamma.Real
 open _root_.Real
 
 /-- The leading Stirling approximation to `Γ(x)` for `x > 0`: `√(2π/x) (x/e)^x`. -/
+@[expose]
 def stirlingGamma (x : ℝ) : ℝ :=
   sqrt (2 * π / x) * (x / exp 1) ^ x
 

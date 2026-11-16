@@ -25,7 +25,7 @@ Auxiliary summation results for DLMF §§18.27–18.28.
   orthogonality.
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset DLMF.QSeries
 

@@ -28,7 +28,7 @@ follow directly from their defining integrals (DLMF §§19.15–19.16), without 
   principal powers and admissible arguments.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Set Filter MeasureTheory
 open scoped Real Topology
 namespace DLMF.EllipticIntegrals

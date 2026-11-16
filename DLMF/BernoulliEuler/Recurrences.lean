@@ -33,7 +33,7 @@ inversion formulas, for complex `x` and rational numbers.
 24.5.3 (`n ≥ 2`) and 24.5.4 (`n ≥ 1`) keep DLMF's ranges, since their small cases fail.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -147,6 +147,7 @@ private lemma sum_choose_add_two_mul_bernoulli (n : ℕ) :
   linear_combination h
 
 /-- The exponential generating function `∑ xₙ tⁿ/n!` as a formal power series. -/
+@[expose]
 noncomputable def egfComplex (x : ℕ → ℂ) : PowerSeries ℂ := PowerSeries.mk fun n => x n / n !
 
 /-- Coefficients of a product of exponential generating functions. -/

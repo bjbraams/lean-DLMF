@@ -33,7 +33,7 @@ throughout (DLMF's joining factors are defined for real `h`); `q = h²`.
 All formulas were checked numerically (`h = 1.2`, `m ≤ 4`, `ν = 0.3`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real
@@ -123,7 +123,7 @@ theorem radialMathieu_two_zero (m : ℕ) {h : ℝ} (hh : 0 < h) :
     have d1 := hCe.const_mul A
     have v1 := congrFun e1 0
     simp only [mul_zero] at v1
-    rw [complexWronskian, e1, d1.deriv, v1] at hW
+    rw [ODE.wronskian, e1, d1.deriv, v1] at hW
     simp only [mul_zero, zero_mul, sub_zero] at hW
     change deriv (fun z => modMathieuM 2 (m : ℂ) z h) 0 = _
     have hc : mathieuCe m 0 (h ^ 2) ≠ 0 := by
@@ -162,7 +162,7 @@ theorem radialMathieu_two_zero (m : ℕ) {h : ℝ} (hh : 0 < h) :
     simp only [mul_zero] at v1
     have hse0 : mathieuSe m 0 (h ^ 2) = 0 := by
       have := mathieuSe_neg m 0 (h ^ 2); rw [neg_zero] at this; linear_combination this / 2
-    rw [complexWronskian, e1, d1.deriv, v1, e2, hse0] at hW
+    rw [ODE.wronskian, e1, d1.deriv, v1, e2, hse0] at hW
     simp only [mul_zero, zero_mul, zero_sub] at hW
     have hc : deriv (fun x => mathieuSe m x (h ^ 2)) 0 ≠ 0 := by
       rintro hc; rw [hc] at hW; simp at hW; exact div_ne_zero two_ne_zero hπ hW.symm
@@ -227,7 +227,7 @@ theorem mathieuFe_ge_zero_eq_joinG (m : ℕ) {h : ℝ} (hh : 0 < h) :
       ((hCe.const_mul (-mathieuJoinFe m h)).add (hFe.const_mul K)).const_mul A
     have v1 := congrFun e1 0
     simp only [mul_zero] at v1
-    rw [complexWronskian, e1, e2, d1.deriv, d2.deriv, v1] at hW
+    rw [ODE.wronskian, e1, e2, d1.deriv, d2.deriv, v1] at hW
     simp only [mul_zero, zero_mul, sub_zero, zero_add] at hW
     have hA : A ≠ 0 := by
       rintro hA; rw [hA] at hW; simp at hW; exact div_ne_zero two_ne_zero hπ hW.symm
@@ -284,7 +284,7 @@ theorem mathieuFe_ge_zero_eq_joinG (m : ℕ) {h : ℝ} (hh : 0 < h) :
     have v1 := congrFun e1 0
     have v2 := congrFun e2 0
     simp only [mul_zero] at v1 v2
-    rw [complexWronskian, e1, e2, d1.deriv, d2.deriv, v1, v2] at hW
+    rw [ODE.wronskian, e1, e2, d1.deriv, d2.deriv, v1, v2] at hW
     have hse0 : mathieuSe m 0 (h ^ 2) = 0 := by
       have := mathieuSe_neg m 0 (h ^ 2); rw [neg_zero] at this; linear_combination this / 2
     rw [hse0] at hW

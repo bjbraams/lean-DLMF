@@ -33,7 +33,7 @@ The random-matrix interpretation of `F` (Gaussian Unitary Ensemble, second parag
 §32.14) is not included.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Asymptotics
 open scoped Topology Nat

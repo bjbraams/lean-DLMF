@@ -41,7 +41,7 @@ giving `L_ν(z)`. The identity theorem extends to `re z > 0`, and the lowering r
 integral and integrating by parts) extend to all `ν` by downward induction.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Filter
 open scoped Real Topology
@@ -49,6 +49,7 @@ open scoped Real Topology
 namespace DLMF.Bessel
 
 /-- The Laplace kernel `e^{-zt} (1+t²)^{ν-1/2}`. -/
+@[expose]
 def yLaplaceKernel (ν z : ℂ) (t : ℝ) : ℂ := exp (-z * t) * (1 + (t : ℂ) ^ 2) ^ (ν - 1 / 2)
 
 /-- `1 + t²` as a real cast. -/
@@ -262,6 +263,7 @@ theorem mul_integral_mul_yLaplaceKernel (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
 
 /-- The Laplace-type integral `2(z/2)^ν/(√π Γ(ν+½)) ∫₀^∞ e^{-zt} (1+t²)^{ν-½} dt`
 (the second integral in DLMF 10.9.5 and the right side of DLMF 11.5.2). -/
+@[expose]
 def besselYLaplace (ν z : ℂ) : ℂ :=
   2 * (z / 2) ^ ν / (Real.sqrt π * Gamma (ν + 1 / 2)) * ∫ t in Ioi (0 : ℝ), yLaplaceKernel ν z t
 
@@ -371,6 +373,7 @@ theorem contour_branch_imag (a : ℂ) (y : ℝ) :
 
 
 /-- The integrand `(-i(s-1))^a (s+1)^a e^{izs}` of the quarter-plane contour argument. -/
+@[expose]
 def contourG (a z s : ℂ) : ℂ := (-I * (s - 1)) ^ a * (s + 1) ^ a * exp (I * z * s)
 
 /-- `-i(s-1)` is in the slit plane for `im s ≥ 0`, `s ≠ 1`. -/

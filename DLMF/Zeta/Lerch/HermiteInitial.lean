@@ -15,7 +15,7 @@ Gamma–Laplace interchanges express Lerch's integral as its elementary endpoint
 its ray integral and the Hermite correction.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology

@@ -29,7 +29,7 @@ stated for the real amplitudes on which DLMF states them.
 * NIST DLMF §19.7.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 
@@ -256,6 +256,7 @@ theorem incEllInt_reciprocal_modulus {k φ α2 : ℝ} (hk0 : 0 < k) (hk1 : k < 1
 /-! ### Helpers for 19.7.5–19.7.6 (substitution `tan θ = √(1+k²) tan u`) -/
 
 /-- The amplitude map of 19.7.5, `T(u) = arcsin (√(1+k²) sin u / √(1 + k² sin²u))`. -/
+@[expose]
 noncomputable def imagModulusAmplitude (k u : ℝ) : ℝ :=
   Real.arcsin (Real.sqrt (1 + k ^ 2) * Real.sin u / Real.sqrt (1 + k ^ 2 * Real.sin u ^ 2))
 

@@ -17,7 +17,7 @@ incompatible square roots on the two sides. The finite form retains only
 nonzero lower factors through the actual terminating degree.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter
 open scoped Topology

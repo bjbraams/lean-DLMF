@@ -28,7 +28,7 @@ The reduction follows `sigmaCpow_mul_sigmaCpow_eq_sum_divisors_gcd` (`DLMF.Numbe
 here stated for general `f` and `w`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 

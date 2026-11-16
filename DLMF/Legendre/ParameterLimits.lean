@@ -33,16 +33,18 @@ gamma quotient is singular.
   limit forms of DLMF 14.9.3 and 14.9.13.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Legendre
 
 /-- Sine-weighted digamma with its removable values at negative integral degree. -/
+@[expose]
 def legendreSinDigamma (ν : ℂ) : ℂ :=
   limUnder (𝓝[≠] ν) (fun v => sin (π*v)*digamma (v+1))
 
 /-- Sine-squared-weighted trigamma with removable values. -/
+@[expose]
 def legendreSinSqTrigamma (ν : ℂ) : ℂ :=
   limUnder (𝓝[≠] ν) (fun v => (sin (π*v))^2*deriv digamma (v+1))
 

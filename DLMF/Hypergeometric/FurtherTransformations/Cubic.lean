@@ -25,7 +25,7 @@ public import ToMathlib.Analysis.SpecialFunctions.Pow
 See `DLMF.Hypergeometric.FurtherTransformations` for the conventions.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 

@@ -15,7 +15,7 @@ polylogarithm at `z = 1`. The singular term is expressed using `-log z`, which r
 the principal branch on the negative real axis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Set
 open scoped Real Topology Nat
 

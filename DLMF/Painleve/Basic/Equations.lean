@@ -55,7 +55,7 @@ points where DLMF divides (`z = 0`, `z = 1`, `w = 0`, `w = 1`, `w = z`), so the 
 divisions `x / 0 = 0` never enter.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Matrix
 open scoped Topology
@@ -112,36 +112,42 @@ theorem isODE2SolutionOn_of_hasDerivAt {F : ℂ → ℂ → ℂ → ℂ} {w v : 
 /-! ## The six Painlevé equations (32.2.1–32.2.6) -/
 
 /-- The right-hand side `6w² + z` of DLMF 32.2.1 (`PI`); `v` stands for `w'`. -/
-@[dlmf 32.2.E1]
+@[expose,
+  dlmf 32.2.E1]
 def painleveIRhs (z w _v : ℂ) : ℂ := 6 * w ^ 2 + z
 
 /-- The right-hand side `2w³ + zw + α` of DLMF 32.2.2 (`PII`). -/
-@[dlmf 32.2.E2]
+@[expose,
+  dlmf 32.2.E2]
 def painleveIIRhs (α : ℂ) (z w _v : ℂ) : ℂ := 2 * w ^ 3 + z * w + α
 
 /-- The right-hand side of DLMF 32.2.3 (`PIII`):
 `w'²/w - w'/z + (αw² + β)/z + γw³ + δ/w`. Junk values at `z = 0` or `w = 0`. -/
-@[dlmf 32.2.E3]
+@[expose,
+  dlmf 32.2.E3]
 def painleveIIIRhs (α β γ δ : ℂ) (z w v : ℂ) : ℂ :=
   v ^ 2 / w - v / z + (α * w ^ 2 + β) / z + γ * w ^ 3 + δ / w
 
 /-- The right-hand side of DLMF 32.2.4 (`PIV`):
 `w'²/(2w) + (3/2)w³ + 4zw² + 2(z² - α)w + β/w`. Junk values at `w = 0`. -/
-@[dlmf 32.2.E4]
+@[expose,
+  dlmf 32.2.E4]
 def painleveIVRhs (α β : ℂ) (z w v : ℂ) : ℂ :=
   v ^ 2 / (2 * w) + 3 / 2 * w ^ 3 + 4 * z * w ^ 2 + 2 * (z ^ 2 - α) * w + β / w
 
 /-- The right-hand side of DLMF 32.2.5 (`PV`):
 `(1/(2w) + 1/(w-1))w'² - w'/z + (w-1)²(αw + β/w)/z² + γw/z + δw(w+1)/(w-1)`.
 Junk values at `z = 0`, `w = 0`, `w = 1`. -/
-@[dlmf 32.2.E5]
+@[expose,
+  dlmf 32.2.E5]
 def painleveVRhs (α β γ δ : ℂ) (z w v : ℂ) : ℂ :=
   (1 / (2 * w) + 1 / (w - 1)) * v ^ 2 - v / z + (w - 1) ^ 2 / z ^ 2 * (α * w + β / w) +
     γ * w / z + δ * w * (w + 1) / (w - 1)
 
 /-- The right-hand side of DLMF 32.2.6 (`PVI`). Junk values at `z ∈ {0, 1}` or
 `w ∈ {0, 1, z}`. -/
-@[dlmf 32.2.E6]
+@[expose,
+  dlmf 32.2.E6]
 def painleveVIRhs (α β γ δ : ℂ) (z w v : ℂ) : ℂ :=
   1 / 2 * (1 / w + 1 / (w - 1) + 1 / (w - z)) * v ^ 2 -
       (1 / z + 1 / (z - 1) + 1 / (w - z)) * v +
@@ -150,12 +156,14 @@ def painleveVIRhs (α β γ δ : ℂ) (z w v : ℂ) : ℂ :=
 
 /-- DLMF 32.2.1: `w` is a solution of `PI`, `w'' = 6w² + z`, on `U` (where it is
 holomorphic). -/
-@[dlmf 32.2.E1]
+@[expose,
+  dlmf 32.2.E1]
 def IsPainleveIOn (w : ℂ → ℂ) (U : Set ℂ) : Prop := IsODE2SolutionOn painleveIRhs w U
 
 /-- DLMF 32.2.2: `w` is a solution of `PII`, `w'' = 2w³ + zw + α`, on `U`. This is
 Beals–Wong's `PII(-α)` (`IsPIIOn (-α)`). -/
-@[dlmf 32.2.E2]
+@[expose,
+  dlmf 32.2.E2]
 def IsPainleveIIOn (α : ℂ) (w : ℂ → ℂ) (U : Set ℂ) : Prop :=
   IsODE2SolutionOn (painleveIIRhs α) w U
 
@@ -210,7 +218,8 @@ structure IsPainleveVIOn (α β γ δ : ℂ) (w : ℂ → ℂ) (U : Set ℂ) : P
 
 /-- The right-hand side of DLMF 32.2.9 (`P'III`):
 `u'²/u - u'/ζ + u²(α + γu)/(4ζ²) + β/(4ζ) + δ/(4u)`. -/
-@[dlmf 32.2.E9]
+@[expose,
+  dlmf 32.2.E9]
 def painleveIIIPrimeRhs (α β γ δ : ℂ) (ζ u v : ℂ) : ℂ :=
   v ^ 2 / u - v / ζ + u ^ 2 * (α + γ * u) / (4 * ζ ^ 2) + β / (4 * ζ) + δ / (4 * u)
 
@@ -229,12 +238,14 @@ structure IsPainleveIIIPrimeOn (α β γ δ : ℂ) (u : ℂ → ℂ) (U : Set �
 
 /-- DLMF 32.7.2, `T⁺`: `w(z; α+1) = -w - (2α+1)/(2w² + 2w' + z)` (junk value `-w` where the
 denominator vanishes). -/
-@[dlmf 32.7.E2]
+@[expose,
+  dlmf 32.7.E2]
 def painleveIITPlus (α : ℂ) (w : ℂ → ℂ) (z : ℂ) : ℂ :=
   -w z - (2 * α + 1) / (2 * w z ^ 2 + 2 * deriv w z + z)
 
 /-- DLMF 32.7.2, `T⁻`: `w(z; α-1) = -w - (2α-1)/(2w² - 2w' + z)`. -/
-@[dlmf 32.7.E2]
+@[expose,
+  dlmf 32.7.E2]
 def painleveIITMinus (α : ℂ) (w : ℂ → ℂ) (z : ℂ) : ℂ :=
   -w z - (2 * α - 1) / (2 * w z ^ 2 - 2 * deriv w z + z)
 

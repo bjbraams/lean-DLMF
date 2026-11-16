@@ -51,7 +51,7 @@ functions `𝖯^m_ν(x)` (the project's `DLMF.Legendre.ferrersP`, from `DLMF.Leg
   evaluated at `(γ^2).re`, and the theorems assume `(γ^2).im = 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter DLMF.Legendre
 open scoped Topology Real Classical
@@ -63,7 +63,8 @@ namespace DLMF.Spheroidal
 /-- The integral formula 30.8.2,
 `(-1)^k (n + 2k + 1/2) (n-m+2k)!/(n+m+2k)! ∫_{-1}^1 𝖯s^m_n(x, γ²) 𝖯^m_{n+2k}(x) dx`,
 meaningful for `k ≥ -R = -⌊(n-m)/2⌋`. -/
-@[dlmf 30.8.E2]
+@[expose,
+  dlmf 30.8.E2]
 def spheroidalCoeffMain (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
   (-1 : ℝ) ^ k * ((n : ℝ) + 2 * k + 1 / 2) *
     ((((n : ℤ) - m + 2 * k).toNat.factorial : ℝ) / (((n : ℤ) + m + 2 * k).toNat.factorial)) *
@@ -72,7 +73,8 @@ def spheroidalCoeffMain (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
 /-- **The coefficients** `a^m_{n,k}(γ²)` (DLMF 30.8.2 and §30.8(ii)), `k ∈ ℤ`: the integral
 30.8.2 for `k ≥ -R`, the forward recursion of 30.8.4 from `a^m_{n,-N-1} = 0` matched at `k = -R`
 for `-N ≤ k < -R`, and `0` for `k < -N` (`R = ⌊(n-m)/2⌋`, `N = ⌊(n+m)/2⌋`). -/
-@[dlmf 30.8.E2]
+@[expose,
+  dlmf 30.8.E2]
 def spheroidalCoeff (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
   if -(((n - m) / 2 : ℕ) : ℤ) ≤ k then spheroidalCoeffMain n m γ2 k
   else if -(((n + m) / 2 : ℕ) : ℤ) ≤ k then
@@ -83,7 +85,8 @@ def spheroidalCoeff (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
 
 /-- **The coefficients** `a^{-m}_{n,k}(γ²) = (n-m)!(n+m+2k)!/((n+m)!(n-m+2k)!) a^m_{n,k}(γ²)`
 (DLMF 30.8.6), for `k ≥ -R` (`0` for `k < -R`). -/
-@[dlmf 30.8.E6]
+@[expose,
+  dlmf 30.8.E6]
 def spheroidalCoeffNeg (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
   if -(((n - m) / 2 : ℕ) : ℤ) ≤ k then
     (((n - m).factorial : ℝ) * (((n : ℤ) + m + 2 * k).toNat.factorial : ℝ)) /
@@ -92,11 +95,13 @@ def spheroidalCoeffNeg (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
   else 0
 
 /-- `A^m_n(γ²) = ∑_{2k ≥ -m-n} (-1)^k a^m_{n,k}(γ²)` (DLMF 30.11.4, upper sign). -/
-@[dlmf 30.11.E4]
+@[expose,
+  dlmf 30.11.E4]
 def spheroidalA (n m : ℕ) (γ2 : ℝ) : ℝ := ∑' k : ℤ, (-1 : ℝ) ^ k * spheroidalCoeff n m γ2 k
 
 /-- `A^{-m}_n(γ²) = ∑_{2k ≥ m-n} (-1)^k a^{-m}_{n,k}(γ²)` (DLMF 30.11.4, lower sign). -/
-@[dlmf 30.11.E4]
+@[expose,
+  dlmf 30.11.E4]
 def spheroidalANeg (n m : ℕ) (γ2 : ℝ) : ℝ := ∑' k : ℤ, (-1 : ℝ) ^ k * spheroidalCoeffNeg n m γ2 k
 
 /-- **The recessive coefficients** `a'^m_{n,k}(γ²)`, `k ≤ -N - 1` (DLMF §30.8(ii)): a solution
@@ -127,7 +132,8 @@ structure IsSpheroidalCoeffPrime (n m : ℕ) (γ2 : ℝ) (f : ℤ → ℝ) : Pro
     Tendsto (fun j : ℕ => f (-(j : ℤ)) / h (-(j : ℤ))) atTop (𝓝 0)
 
 /-- `a'^m_{n,k}(γ²)` (DLMF §30.8(ii)), defined by choice (junk `0` if it did not exist). -/
-@[dlmf 30.8.E9]
+@[expose,
+  dlmf 30.8.E9]
 def spheroidalCoeffPrime (n m : ℕ) (γ2 : ℝ) : ℤ → ℝ :=
   if h : ∃ f, IsSpheroidalCoeffPrime n m γ2 f then h.choose else 0
 
@@ -153,11 +159,13 @@ structure IsSpheroidalQs (n m : ℕ) (γ2 : ℝ) (f : ℝ → ℝ) : Prop where
 /-- **The spheroidal wave function of the second kind** `𝖰s^m_n(x, γ²)` (DLMF 30.5.1), for
 `-1 < x < 1`, defined by choice from its characterization `IsSpheroidalQs` (junk `0` if it did
 not exist). -/
-@[dlmf 30.5.E1]
+@[expose,
+  dlmf 30.5.E1]
 def spheroidalQs (n m : ℕ) (x γ2 : ℝ) : ℝ :=
   if h : ∃ f, IsSpheroidalQs n m γ2 f then h.choose x else 0
 
 /-- The cut plane `ℂ ∖ (-∞, 1]` of DLMF §30.6. -/
+@[expose]
 def spheroidalCutPlane : Set ℂ := {z : ℂ | z - 1 ∈ slitPlane}
 
 /-- **Characterization of `𝑄s^m_n(z, γ²)`** (DLMF 30.6.1, 30.6.5): a solution of 30.2.1 on
@@ -176,7 +184,8 @@ structure IsSpheroidalQsC (n m : ℕ) (γ2 : ℝ) (F : ℂ → ℂ) : Prop where
 /-- **The spheroidal wave function of the second kind of complex argument** `𝑄s^m_n(z, γ²)`
 (DLMF 30.6.1), for `z ∈ ℂ ∖ (-∞, 1]`, defined by choice from `IsSpheroidalQsC` (junk `0` if it
 did not exist). -/
-@[dlmf 30.6.E1]
+@[expose,
+  dlmf 30.6.E1]
 def spheroidalQsC (n m : ℕ) (z : ℂ) (γ2 : ℝ) : ℂ :=
   if h : ∃ F, IsSpheroidalQsC n m γ2 F then h.choose z else 0
 
@@ -186,7 +195,8 @@ def spheroidalQsC (n m : ℕ) (z : ℂ) (γ2 : ℝ) : ℂ :=
 (DLMF 30.11.3): `(1-z⁻²)^{m/2}/A^{-m}_n(γ²) ∑_{2k ≥ m-n} a^{-m}_{n,k}(γ²) ψ^{(j)}_{n+2k}(γz)`,
 for `z ≠ 0` (`j = 1`) or `|z| > 1` (`j = 2, 3, 4`); `γ²` real, the coefficients are evaluated at
 `(γ^2).re`. -/
-@[dlmf 30.11.E3]
+@[expose,
+  dlmf 30.11.E3]
 def spheroidalRadial (j n m : ℕ) (z γ : ℂ) : ℂ :=
   (1 - z ^ (-2 : ℤ)) ^ ((m : ℂ) / 2) / spheroidalANeg n m (γ ^ 2).re *
     ∑' k : ℤ, (spheroidalCoeffNeg n m (γ ^ 2).re k : ℂ) *
@@ -194,7 +204,8 @@ def spheroidalRadial (j n m : ℕ) (z γ : ℂ) : ℂ :=
 
 /-- **The factor** `K^m_n(γ)` of 30.11.8 (DLMF 30.11.10 for `n - m` even, 30.11.11 for `n - m`
 odd), `γ²` real (evaluated at `(γ^2).re`). -/
-@[dlmf 30.11.E10, dlmf 30.11.E11]
+@[expose,
+  dlmf 30.11.E10, dlmf 30.11.E11]
 def spheroidalK (n m : ℕ) (γ : ℂ) : ℂ :=
   if Even (n - m) then
     Real.sqrt π / 2 * (γ / 2) ^ m *
@@ -212,7 +223,8 @@ def spheroidalK (n m : ℕ) (γ : ℂ) : ℂ :=
 /-- **Flammer's normalization constant** `d_{mn}(γ)` (DLMF 30.1.2), a function of `γ²`: chosen so
 that `S^{(1)}_{mn}(γ, 0) = (-1)^m 𝖯^m_n(0)` for `n - m` even and
 `dS^{(1)}_{mn}(γ, x)/dx|_{x=0} = (-1)^m d𝖯^m_n(x)/dx|_{x=0}` for `n - m` odd. -/
-@[dlmf 30.1.E2]
+@[expose,
+  dlmf 30.1.E2]
 def flammerD (n m : ℕ) (γ2 : ℝ) : ℝ :=
   if Even (n - m) then (-1) ^ m * (ferrersP n m 0).re / spheroidalPs n m 0 γ2
   else (-1) ^ m * deriv (fun x : ℝ => (ferrersP n m x).re) 0 /
@@ -220,12 +232,14 @@ def flammerD (n m : ℕ) (γ2 : ℝ) : ℝ :=
 
 /-- **Flammer's angular function of the first kind** `S^{(1)}_{mn}(γ, x) = d_{mn}(γ) 𝖯s^m_n(x, γ²)`
 (DLMF 30.1.1), as a function of `γ²`. -/
-@[dlmf 30.1.E1]
+@[expose,
+  dlmf 30.1.E1]
 def flammerS1 (n m : ℕ) (γ2 x : ℝ) : ℝ := flammerD n m γ2 * spheroidalPs n m x γ2
 
 /-- **Flammer's angular function of the second kind** `S^{(2)}_{mn}(γ, x) = d_{mn}(γ) 𝖰s^m_n(x, γ²)`
 (DLMF 30.1.1), as a function of `γ²`. -/
-@[dlmf 30.1.E1]
+@[expose,
+  dlmf 30.1.E1]
 def flammerS2 (n m : ℕ) (γ2 x : ℝ) : ℝ := flammerD n m γ2 * spheroidalQs n m x γ2
 
 end DLMF.Spheroidal

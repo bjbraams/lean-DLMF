@@ -40,7 +40,7 @@ need the three-term recurrences of `Differential.lean`, which imports this file;
 are in `GegenbauerSeries.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 open scoped Real Nat Topology

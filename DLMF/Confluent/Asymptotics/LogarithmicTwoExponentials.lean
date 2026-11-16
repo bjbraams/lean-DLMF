@@ -19,7 +19,7 @@ closed sectors retain both absolute remainder scales, including exceptional
 parameters where either reciprocal-Gamma coefficient vanishes.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Asymptotics DLMF.Hypergeometric
 open scoped Real Topology BigOperators

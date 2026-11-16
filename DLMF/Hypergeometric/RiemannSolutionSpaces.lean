@@ -19,7 +19,7 @@ Source: Kristensson, *Second Order Differential Equations*, Chapter 4,
 §§4.1–4.4, pp. 45–60; Chapter 5, §5.1, pp. 63–69; DLMF §15.11.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 

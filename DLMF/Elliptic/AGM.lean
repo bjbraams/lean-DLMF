@@ -44,7 +44,7 @@ therefore constant and squeezed between `(π/2)/aₙ` and `(π/2)/bₙ`. The sam
 homogeneity gives the Landen transformations.
 -/
 
-@[expose] public section
+public section
 
 open Real Set Filter MeasureTheory
 open scoped Topology
@@ -58,10 +58,12 @@ theorem rpow_neg_half_eq_recip_sqrt {x : ℝ} (hx : 0 ≤ x) : x ^ (-(1 / 2) : �
   rw [rpow_neg hx, sqrt_eq_rpow]
 
 /-- The integral `∫₀^∞ ((t²+a²)(t²+b²))^{-1/2} dt`. -/
+@[expose]
 def gaussLineIntegral (a b : ℝ) : ℝ :=
   ∫ t in Ioi (0 : ℝ), ((t ^ 2 + a ^ 2) * (t ^ 2 + b ^ 2)) ^ (-(1 / 2) : ℝ)
 
 /-- The map `t ↦ (t - ab/t)/2`. -/
+@[expose]
 def gaussSubst (a b t : ℝ) : ℝ := (t - a * b / t) / 2
 
 /-- `t ↦ (t - ab/t)/2` maps `(0, ∞)` onto `ℝ`. -/
@@ -142,6 +144,7 @@ theorem gaussLineIntegral_am_gm {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   linarith
 
 /-- `∫₀^{π/2} (a² cos²θ + b² sin²θ)^{-1/2} dθ`, which is `(π/2)/M(a, b)` (Temme (12.9)). -/
+@[expose]
 def agmIntegral (a b : ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(π / 2), (a ^ 2 * cos θ ^ 2 + b ^ 2 * sin θ ^ 2) ^ (-(1 / 2) : ℝ)
 

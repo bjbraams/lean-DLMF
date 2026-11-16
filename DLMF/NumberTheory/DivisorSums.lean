@@ -34,7 +34,7 @@ are stated with `HasSum`. Mathlib's `tsum_pow_div_one_sub_eq_tsum_sigma` is 27.7
 `α` (as an equality of `tsum`s over `ℕ+`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter ArithmeticFunction
 open scoped ArithmeticFunction.sigma ArithmeticFunction.Moebius ArithmeticFunction.omega
@@ -146,6 +146,7 @@ theorem sum_divisors_abs_moebius {n : ℕ} (hn : n ≠ 0) :
   simp
 
 /-- `λ(d)/φ(d)` as a rational arithmetic function. -/
+@[expose]
 def liouvilleDivTotient : ArithmeticFunction ℚ :=
   ⟨fun d ↦ (liouville d : ℚ) / d.totient, by simp⟩
 

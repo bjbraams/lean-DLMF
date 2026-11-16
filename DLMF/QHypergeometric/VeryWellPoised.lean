@@ -18,7 +18,7 @@ of a chosen square-root sign. Other upper parameters are nonzero when their
 complementary quotients `aq/b` are interpreted analytically.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 
@@ -27,6 +27,7 @@ namespace DLMF.QHypergeometric.VeryWellPoised
 /-- The root-free very-well-poised coefficient. Five extra upper parameters give `8W7`,
 and three give `6W5`. Andrews–Askey–Roy, *Special Functions*, §12.3,
 pp. 586–589 (synopsis AAR-12.3–12.4). The apparent `1-a` denominator is canceled. -/
+@[expose]
 def coefficient (a : ℂ) (b : List ℂ) (q : ℂ) (n : ℕ) : ℂ :=
   DLMF.Bailey.unitD a q n * DLMF.QHypergeometric.qPochhammerList b q n /
     (DLMF.QSeries.qPochhammer q q n *
@@ -49,6 +50,7 @@ theorem coefficient_def (a : ℂ) (b : List ℂ) (q : ℂ) (n : ℕ) :
 /-- The very-well-poised series, with its canonical canceled coefficient convention.
 Andrews–Askey–Roy, *Special Functions*, §12.3, synopsis AAR-12.3–12.4.
 This totalized sum is used as an analytic value only when the series converges. -/
+@[expose]
 def value (a : ℂ) (b : List ℂ) (q z : ℂ) : ℂ :=
   ∑' n : ℕ, coefficient a b q n * z ^ n
 

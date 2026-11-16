@@ -7,8 +7,8 @@ module
 
 public import DLMF.Painleve.Basic.Solutions
 public import DLMF.Painleve.Basic
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Analysis.Complex.CauchyIntegral
@@ -43,7 +43,7 @@ The PDE statements use the principal branch of `(3t)^{-1/3}` (`3t` in the slit p
 not included.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Complex Filter
 open scoped Topology

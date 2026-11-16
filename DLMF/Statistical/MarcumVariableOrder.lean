@@ -19,7 +19,7 @@ pole-subtracted amplitude is filled by its removable limit. Thus the coefficient
 Taylor derivatives, including on the transition `y=x+μ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter MeasureTheory Set Finset
 open scoped Real Topology
@@ -27,10 +27,12 @@ open scoped Real Topology
 namespace DLMF.Statistical
 
 /-- The principal phase `(t+t⁻¹)/2-βLog t`, Temme (11.81), TEM-11-19. -/
+@[expose]
 def marcumSaddlePhase (β : ℝ) (t : ℂ) : ℂ := (t + t⁻¹) / 2 - β * log t
 
 /-- The normalized analytic inverse at the positive saddle.
 Temme (11.81)–(11.82), synopsis TEM-11-19. -/
+@[expose]
 def marcumSaddleInverse (β : ℝ) : ℂ → ℂ :=
   let γ := _root_.Real.arsinh β
   quadraticInverse (marcumSaddlePhase β) (_root_.Real.exp γ)
@@ -38,6 +40,7 @@ def marcumSaddleInverse (β : ℝ) : ℂ → ℂ :=
 
 /-- The signed image of the Marcum pole under the quadratic saddle coordinate.
 Temme (11.82), synopsis TEM-11-19. -/
+@[expose]
 def Real.marcumPoleCoordinate (β ρ : ℝ) : ℝ :=
   let γ := _root_.Real.arsinh β
   let θ := _root_.Real.log ρ
@@ -46,6 +49,7 @@ def Real.marcumPoleCoordinate (β ρ : ℝ) : ℝ :=
 
 /-- The pole-subtracted analytic amplitude; the apparent pole is filled by a punctured limit.
 Temme (11.82)–(11.83), synopsis TEM-11-19. -/
+@[expose]
 def marcumSaddleAmplitude (β ρ : ℝ) (u : ℂ) : ℂ :=
   let raw := fun v : ℂ => deriv (marcumSaddleInverse β) v / (ρ - marcumSaddleInverse β v) +
     (v - I * Real.marcumPoleCoordinate β ρ)⁻¹
@@ -53,12 +57,14 @@ def marcumSaddleAmplitude (β ρ : ℝ) (u : ℂ) : ℂ :=
 
 /-- The Taylor coefficient `c_n=f⁽ⁿ⁾(0)/(i n!)` of the explicit analytic amplitude.
 Temme (11.83), synopsis TEM-11-19. -/
+@[expose]
 def marcumSaddleCoefficient (n : ℕ) (β ρ : ℝ) : ℂ :=
   iteratedDeriv n (marcumSaddleAmplitude β ρ) 0 / (I * n.factorial)
 
 /-- The order-zero Marcum value is its one-sided order limit, not the totalized
 Poisson-mixture formula at an exceptional central shape.
 Temme following (11.83), synopsis TEM-11-19. -/
+@[expose]
 def Real.marcumQZeroOrder (x y : ℝ) : ℝ :=
   marcumQ 1 x y - _root_.Real.exp (-x - y) *
     (DLMF.Bessel.besselI 0 (2 * _root_.Real.sqrt (x * y))).re

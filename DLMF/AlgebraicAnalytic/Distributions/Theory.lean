@@ -55,7 +55,7 @@ Distributions on the line are Mathlib's `𝓓'(Ω, ℝ)` (real test functions); 
 is the regular distribution of `f`. Tempered distributions are Mathlib's `𝓢'(E, ℂ)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory Complex
 open scoped Topology Distributions SchwartzMap FourierTransform LineDeriv

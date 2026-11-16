@@ -8,8 +8,8 @@ module
 public import DLMF.Elliptic.Jacobi
 public import DLMF.Lame.Basic
 public import DLMF.Mathieu.Basic.SpectralExistence
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 
 /-!
 # Lamé functions: special cases and limiting forms (DLMF §29.5)
@@ -46,7 +46,7 @@ function `F` is Mathlib's `ordinaryHypergeometric`; the series converges since `
 The Mathieu functions `ce_m`, `se_m` are those of `DLMF.Mathieu.Basic`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Filter Set
 open scoped Real Topology
@@ -58,6 +58,7 @@ namespace DLMF.Lame
 /-! ### The case `k = 0` -/
 
 /-- `w'' = -h w` on `ℝ` (Lamé's equation at `k = 0`). -/
+@[expose]
 def IsZeroModulusSolution (h : ℝ) (w : ℝ → ℝ) : Prop :=
   Differentiable ℝ w ∧ ∀ x, HasDerivAt (deriv w) (-h * w x) x
 
@@ -182,10 +183,12 @@ private lemma exists_eq_two_mul_add_one_of_cos_mul_pi_div_two_eq_zero {s : ℝ} 
   rw [this]
 
 /-- The eigenfunction `cos(N(π/2 - x))` (`oddK = false`) or `sin(N(π/2 - x))` at `k = 0`. -/
+@[expose]
 def zeroModulusEigenfunction (N : ℕ) (oddK : Bool) (x : ℝ) : ℝ :=
   if oddK then Real.sin (N * (π / 2 - x)) else Real.cos (N * (π / 2 - x))
 
 /-- The derivative of `zeroModulusEigenfunction`. -/
+@[expose]
 def zeroModulusEigenfunctionDeriv (N : ℕ) (oddK : Bool) (x : ℝ) : ℝ :=
   if oddK then -(N * Real.cos (N * (π / 2 - x))) else N * Real.sin (N * (π / 2 - x))
 

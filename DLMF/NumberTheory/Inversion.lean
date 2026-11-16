@@ -39,7 +39,7 @@ divisor-sum form `∑_{d∣n} g(d) μ(n/d)`. For 27.5.8 the values must be nonze
 enter, and for 27.5.7 we add the absolute convergence hypotheses that DLMF leaves implicit.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset Filter ArithmeticFunction
 open scoped ArithmeticFunction.sigma ArithmeticFunction.Moebius ArithmeticFunction.zeta
@@ -72,6 +72,7 @@ theorem one_apply_eq_floor {n : ℕ} (hn : 0 < n) :
   rw [floor_one_div hn, ArithmeticFunction.one_apply]
 
 /-- The multiplicative function with prescribed values `h(p^e)` at prime powers. -/
+@[expose]
 def multiplicativeOfPrimePow {R : Type*} [CommMonoidWithZero R] (h : ℕ → R) :
     ArithmeticFunction R :=
   ⟨fun n ↦ if n = 0 then 0 else ∏ p ∈ n.primeFactors, h (p ^ n.factorization p), by simp⟩

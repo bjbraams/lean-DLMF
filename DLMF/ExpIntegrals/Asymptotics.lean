@@ -39,7 +39,7 @@ by Watson's lemma.
   the χ-bound for `Ei` from the vertical rotated Laplace integral on the cut.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat Interval
 open DLMF.Core
@@ -47,11 +47,13 @@ open DLMF.Core
 namespace DLMF.Confluent
 
 /-- The n-th auxiliary-function asymptotic term; aux=true means g. -/
+@[expose]
 def expIntAsymptoticTerm (aux : Bool) (n : ℕ) (z : ℂ) : ℂ :=
   (-1 : ℂ)^n * ((2*n + if aux then 1 else 0).factorial : ℂ) / z^(2*n + if aux then 2 else 1)
 
 /-- Finite auxiliary-function remainder. -/
-@[dlmf 6.12.E5, dlmf 6.12.E6]
+@[expose,
+  dlmf 6.12.E5, dlmf 6.12.E6]
 def expIntAsymptoticRemainder (aux : Bool) (N : ℕ) (z : ℂ) : ℂ :=
   (if aux then sinIntegralAuxiliaryG z else sinIntegralAuxiliaryF z) - ∑ n ∈ Finset.range N,
       expIntAsymptoticTerm aux n z
@@ -178,6 +180,7 @@ lemma differentiableOn_expIntAux (aux : Bool) :
         (hs.mul differentiableAt_sin)).differentiableWithinAt
 
 /-- Coefficients of `tᵐ/(1+t²) = ∑ aₙ tⁿ`. -/
+@[expose]
 noncomputable def expIntAuxCoeff (m n : ℕ) : ℂ :=
   if m ≤ n ∧ Even (n - m) then (-1) ^ ((n - m) / 2) else 0
 

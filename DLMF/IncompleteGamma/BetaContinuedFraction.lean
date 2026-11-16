@@ -27,7 +27,7 @@ Pincherle invariants give the value directly.
   continued fractions to `W₁ = F(a+b, 1; a+1; x)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter
 open scoped Topology
@@ -38,11 +38,13 @@ namespace IncompleteBetaFraction
 open DLMF.Hypergeometric
 
 /-- The partial numerators `d_k` of the continued fraction DLMF 8.17.22, as real numbers. -/
+@[expose]
 def partialNumerator (a b x : ℝ) (k : ℕ) : ℝ :=
   if Even k then let m : ℝ := (k/2 : ℕ); m*(b-m)*x/((a+2*m-1)*(a+2*m)) else
       let m : ℝ := ((k-1)/2 : ℕ); -(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1))
 
 /-- The backward solution `W_k = F(a+b+⌊k/2⌋, ⌊(k+1)/2⌋; a+k; x)` (unregularized). -/
+@[expose]
 def solution (a b x : ℝ) (k : ℕ) : ℝ :=
   Real.Gamma (a + k) * GaussContinuedFraction.backwardSolutionReal (a + b) 0 a x k
 
@@ -385,12 +387,15 @@ private theorem continuedFractionContinuants_freeze {a b : ℕ → ℂ} {K : ℕ
     simp
 
 /-- The partial numerators `1, d₁, d₂, …` of DLMF 8.17.22. -/
+@[expose]
 def fractionNumerator (a b x : ℝ) (k : ℕ) : ℝ := if k = 0 then 1 else partialNumerator a b x k
 
+/-- The next full continued-fraction numerator has its explicit formula. -/
 private theorem fullNumer_succ (a b x : ℝ) (k : ℕ) :
     fractionNumerator a b x (k + 1) = partialNumerator a b x (k + 1) := by
   simp [fractionNumerator]
 
+/-- The full continued-fraction solution satisfies the stated recurrence. -/
 private theorem solution_rec_full {a b x : ℝ} (ha : 0 < a) (hx : |x| < 1) (k : ℕ) :
     solution a b x k = 1 * solution a b x (k + 1) +
       fractionNumerator a b x (k + 1) * solution a b x (k + 2) := by

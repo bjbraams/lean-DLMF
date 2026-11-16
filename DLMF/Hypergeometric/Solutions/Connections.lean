@@ -30,7 +30,7 @@ The formulas are first proved in a parameter region where every limit is availab
 extended through a regularized form (`connLhs`, `connRhs`) that is entire in each parameter.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 
@@ -43,6 +43,7 @@ namespace DLMF.Hypergeometric
 /-! ### The lens `‖z‖ < 1`, `‖1 - z‖ < 1` and the connection at `z = 1` -/
 
 /-- The overlap of the series disks at `0` and at `1`. -/
+@[expose]
 def connLens : Set ℂ := {z | ‖z‖ < 1 ∧ ‖1 - z‖ < 1}
 
 /-- The lens is the intersection of the unit disks about `0` and `1`. -/
@@ -409,10 +410,12 @@ theorem zero_first_connection_one_base {a b c : ℂ} (ha : ∀ k : ℤ, a ≠ (k
   rw [hαβ z hz, hα, hg1, hβ]
 
 /-- Left side of the regularized form of 15.10.21, entire in each parameter. -/
+@[expose]
 def connLhs (a b c z : ℂ) : ℂ :=
   Complex.sin (π * (c - a - b)) * regularizedGaussHGFun a b c z
 
 /-- Right side of the regularized form of 15.10.21, entire in each parameter. -/
+@[expose]
 def connRhs (a b c z : ℂ) : ℂ :=
   π * (regularizedGaussHGFun a b (a + b - c + 1) (1 - z) * (Gamma (c - a))⁻¹ * (Gamma (c - b))⁻¹ -
     (1 - z) ^ (c - a - b) * regularizedGaussHGFun (c - a) (c - b) (c - a - b + 1) (1 - z) *

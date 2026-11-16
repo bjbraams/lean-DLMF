@@ -32,7 +32,7 @@ the scaled Laplace integrals over `Ω` used for 35.3.8 and 35.4.8. The bridge to
 * `hasIntegralOn_posDefCone_multivariateBeta`: the double integral over `Ω × Ω` behind 35.3.8.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset Set
 open scoped ENNReal
@@ -147,6 +147,7 @@ theorem hasIntegralOn_posDefCone_of_congruence {m : ℕ} (C : Matrix.GeneralLine
       Complex.ofReal_one, one_mul]
 
 /-- The product `∏_j |(Y)_j|^{k_j - k_{j+1}}` of leading minors in 35.4.3. -/
+@[expose]
 def leadingMinorPowProd {m : ℕ} (κ : Fin m → ℕ) (Y : Matrix (Fin m) (Fin m) ℝ) : ℝ :=
   ∏ j : Fin m, leadingMinor Y (j.1 + 1) ^ (κ j - nextPart κ j)
 

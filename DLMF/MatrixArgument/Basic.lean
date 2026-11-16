@@ -80,7 +80,7 @@ hypergeometric functions of matrix argument (§§35.5–35.8).
   the weight `k`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Matrix Finset
 open scoped Nat
@@ -94,37 +94,44 @@ submodule. Its measure `dX = ∏_{j ≤ k} dx_{j,k}` is `TauCeti.symmetricLebesg
 abbrev SymMatrix (m : ℕ) : Type := selfAdjoint.submodule ℝ (Matrix (Fin m) (Fin m) ℝ)
 
 /-- DLMF §35.1: the cone `Ω` of positive-definite real symmetric matrices, as a subset of `𝓢`. -/
-@[dlmf 35.1]
+@[expose,
+  dlmf 35.1]
 def posDefCone (m : ℕ) : Set (SymMatrix m) :=
   {X | (X : Matrix (Fin m) (Fin m) ℝ).PosDef}
 
 /-- DLMF §35.1: the matrix interval `S < X < T`, that is `X - S` and `T - X` positive definite,
 as a subset of `𝓢`. DLMF's `0 < X < T` is `matrixInterval 0 T`. -/
+@[expose]
 def matrixInterval {m : ℕ} (S T : Matrix (Fin m) (Fin m) ℝ) : Set (SymMatrix m) :=
   {X | ((X : Matrix (Fin m) (Fin m) ℝ) - S).PosDef ∧ (T - (X : Matrix (Fin m) (Fin m) ℝ)).PosDef}
 
 /-- `HasIntegralOn s f I`: the complex function `f` of a symmetric matrix is integrable on
 `s ⊆ 𝓢` for `dX` (`TauCeti.symmetricLebesgue m`) and its integral is `I`. -/
+@[expose]
 def HasIntegralOn {m : ℕ} (s : Set (SymMatrix m)) (f : Matrix (Fin m) (Fin m) ℝ → ℂ)
     (I : ℂ) : Prop :=
   IntegrableOn (fun X : SymMatrix m => f X) s (TauCeti.symmetricLebesgue m) ∧
     ∫ X in s, f X ∂TauCeti.symmetricLebesgue m = I
 
 /-- DLMF §35.1: `expTrace(X) = exp(tr X)`. -/
+@[expose]
 def expTrace {m : ℕ} (X : Matrix (Fin m) (Fin m) ℝ) : ℝ := Real.exp X.trace
 
 /-- DLMF §35.1: the `j`th (leading) principal minor `|(X)_j|`, the determinant of the upper-left
 `j × j` block of `X`; it is `1` for `j = 0` and (by convention here) `0` for `j > m`. -/
+@[expose]
 def leadingMinor {R : Type*} [CommRing R] {m : ℕ} (X : Matrix (Fin m) (Fin m) R) (j : ℕ) : R :=
   if h : j ≤ m then (X.submatrix (Fin.castLE h) (Fin.castLE h)).det else 0
 
 /-- DLMF §35.1: the spectral norm `‖T‖`, the operator norm of `T` acting on Euclidean space
 (for symmetric `T`, the largest absolute value of an eigenvalue). -/
+@[expose]
 def matrixSpectralNorm {m : ℕ} (T : Matrix (Fin m) (Fin m) ℝ) : ℝ :=
   ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin T)‖
 
 /-- The complex symmetric matrix with upper-triangular entries `z`; used to state analyticity
 of a Laplace transform in the independent entries `z_{j,k}` (`j ≤ k`) of `𝐙` (DLMF 35.2). -/
+@[expose]
 def complexSymmetricOfCoords {m : ℕ} (z : TauCeti.upperTriangle m → ℂ) :
     Matrix (Fin m) (Fin m) ℂ :=
   Matrix.of fun i j => if h : i ≤ j then z ⟨(i, j), h⟩ else z ⟨(j, i), le_of_not_ge h⟩
@@ -146,7 +153,8 @@ instance instCompactSpaceOrthogonalGroup (m : ℕ) :
 
 /-- DLMF §35.1: the normalized Haar measure `dH` on `O(m)`, the Haar measure for which the
 whole (compact) group has measure `1`. -/
-@[dlmf 35.1]
+@[expose,
+  dlmf 35.1]
 def orthogonalHaar (m : ℕ) : Measure (Matrix.orthogonalGroup (Fin m) ℝ) :=
   Measure.haarMeasure ⊤
 
@@ -154,23 +162,27 @@ def orthogonalHaar (m : ℕ) : Measure (Matrix.orthogonalGroup (Fin m) ℝ) :=
 
 /-- DLMF 35.4(i): the partitions `κ = (k₁, …, k_m)` (nonincreasing vectors of nonnegative
 integers) of weight `|κ| = k₁ + ⋯ + k_m = k`. Every part is at most `k`. -/
-@[dlmf 35.4.i]
+@[expose,
+  dlmf 35.4.i]
 def partitions (m k : ℕ) : Finset (Fin m → ℕ) :=
   (Fintype.piFinset fun _ : Fin m => Finset.range (k + 1)).filter fun κ =>
     (∀ i j : Fin m, i ≤ j → κ j ≤ κ i) ∧ ∑ j, κ j = k
 
 /-- DLMF 35.4(i): the length `ℓ(κ)`, the number of nonzero parts of `κ`. -/
+@[expose]
 def partitionLength {m : ℕ} (κ : Fin m → ℕ) : ℕ :=
   (Finset.univ.filter fun j : Fin m => κ j ≠ 0).card
 
 /-- The part `k_{j+2}` following the part `κ j = k_{j+1}` (with `j` zero-based), and `0` after
 the last part: `k_{m+1} = 0`. -/
+@[expose]
 def nextPart {m : ℕ} (κ : Fin m → ℕ) (j : Fin m) : ℕ :=
   if h : j.1 + 1 < m then κ ⟨j.1 + 1, h⟩ else 0
 
 /-- DLMF 35.4.1: the partitional shifted factorial `[a]_κ = ∏_{j=1}^{m} (a - (j-1)/2)_{k_j}`,
 over any field (in Lean the index `j` is zero-based, so the shift is `j / 2`). -/
-@[dlmf 35.4.E1]
+@[expose,
+  dlmf 35.4.E1]
 def partitionalShiftedFactorial {𝕜 : Type*} [Field 𝕜] {m : ℕ} (a : 𝕜) (κ : Fin m → ℕ) : 𝕜 :=
   ∏ j : Fin m, (ascPochhammer 𝕜 (κ j)).eval (a - (j : 𝕜) / 2)
 
@@ -180,7 +192,8 @@ def partitionalShiftedFactorial {𝕜 : Type*} [Field 𝕜] {m : ℕ} (a : 𝕜)
 `Γ_m(a) = π^{m(m-1)/4} ∏_{j=1}^{m} Γ(a - (j-1)/2)`. This product is the meromorphic
 continuation of the integral 35.3.1 (`multivariateGamma_eq_integral`, `ℜa > (m-1)/2`); it
 agrees with Tau Ceti's real `TauCeti.multivariateGamma` on real arguments. -/
-@[dlmf 35.3.E4]
+@[expose,
+  dlmf 35.3.E4]
 def multivariateGamma (m : ℕ) (a : ℂ) : ℂ :=
   (Real.pi : ℂ) ^ (((m : ℂ) * ((m : ℂ) - 1)) / 4) *
     ∏ j : Fin m, Complex.Gamma (a - (j : ℂ) / 2)
@@ -188,14 +201,16 @@ def multivariateGamma (m : ℕ) (a : ℂ) : ℂ :=
 /-- DLMF 35.3.5: the generalized multivariate gamma function
 `Γ_m(s₁, …, s_m) = π^{m(m-1)/4} ∏_{j=1}^{m} Γ(s_j - (j-1)/2)`, the continuation of the
 integral 35.3.2. -/
-@[dlmf 35.3.E5]
+@[expose,
+  dlmf 35.3.E5]
 def multivariateGammaVec (m : ℕ) (s : Fin m → ℂ) : ℂ :=
   (Real.pi : ℂ) ^ (((m : ℂ) * ((m : ℂ) - 1)) / 4) *
     ∏ j : Fin m, Complex.Gamma (s j - (j : ℂ) / 2)
 
 /-- DLMF 35.3.7: the multivariate beta function `B_m(a, b) = Γ_m(a) Γ_m(b) / Γ_m(a + b)`; for
 `ℜa, ℜb > (m-1)/2` it is the integral 35.3.3 (`multivariateBeta_eq_integral`). -/
-@[dlmf 35.3.E7]
+@[expose,
+  dlmf 35.3.E7]
 def multivariateBeta (m : ℕ) (a b : ℂ) : ℂ :=
   multivariateGamma m a * multivariateGamma m b / multivariateGamma m (a + b)
 
@@ -205,7 +220,8 @@ def multivariateBeta (m : ℕ) (a b : ℂ) : ℂ :=
 `Z_κ(I) = |κ|! 2^{2|κ|} [m/2]_κ ∏_{1≤j<l≤ℓ} (2k_j - 2k_l - j + l) / ∏_{j=1}^{ℓ} (2k_j + ℓ - j)!`
 (indices zero-based in Lean; the factor `2k_j - 2k_l - j + l` is unchanged by the shift and the
 factorial is `(2k_j + ℓ - 1 - j)!`). -/
-@[dlmf 35.4.E2]
+@[expose,
+  dlmf 35.4.E2]
 def zonalPolynomialAtOne {m : ℕ} (κ : Fin m → ℕ) : ℝ :=
   ((∑ j, κ j)! : ℝ) * 2 ^ (2 * ∑ j, κ j) * partitionalShiftedFactorial ((m : ℝ) / 2) κ *
     (∏ j : Fin m, ∏ l : Fin m,
@@ -220,7 +236,8 @@ def zonalPolynomialAtOne {m : ℕ} (κ : Fin m → ℕ) : ℝ :=
 `j = m` is `|HTHᵀ|^{k_m} = |T|^{k_m}`; see `zonalPolynomial_eq_integral_leadingMinor`). DLMF defines
 `Z_κ` on `𝓢` and for partitions `κ`; the formula is evaluated here for every real matrix `T` and
 every `κ`, and is meaningful for symmetric `T` and nonincreasing `κ`. -/
-@[dlmf 35.4.E3]
+@[expose,
+  dlmf 35.4.E3]
 def zonalPolynomial {m : ℕ} (κ : Fin m → ℕ) (T : Matrix (Fin m) (Fin m) ℝ) : ℝ :=
   zonalPolynomialAtOne κ *
     ∫ H, ∏ j : Fin m,
@@ -235,7 +252,8 @@ as the Lean `tsum` over `k` of the finite sums over partitions of weight `k` (so
 the series in `k` diverges; convergence is §35.8(i)). DLMF requires
 `-b_j + (k+1)/2 ∉ ℕ` (`1 ≤ k ≤ m`), which is where no `[b_j]_κ` vanishes; otherwise the Lean
 quotient `x / 0 = 0` applies. Meaningful for symmetric `T`. -/
-@[dlmf 35.8.E1]
+@[expose,
+  dlmf 35.8.E1]
 def matrixHypergeometricPFQ {m p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   ∑' k : ℕ, (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k,
@@ -243,31 +261,37 @@ def matrixHypergeometricPFQ {m p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ
       (zonalPolynomial κ T : ℂ)
 
 /-- DLMF 35.8.2: `₀F₀(−; −; T)` of matrix argument. -/
+@[expose]
 def matrixHypergeometric0F0 {m : ℕ} (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
     matrixHypergeometricPFQ ![] ![] T
 
 /-- DLMF 35.8.3: `₁F₀(a; −; T)` of matrix argument. -/
+@[expose]
 def matrixHypergeometric1F0 {m : ℕ} (a : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
     matrixHypergeometricPFQ ![a] ![] T
 
 /-- DLMF 35.8.4: `₀F₁(−; b; T)` of matrix argument. -/
+@[expose]
 def matrixHypergeometric0F1 {m : ℕ} (b : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
     matrixHypergeometricPFQ ![] ![b] T
 
 /-- DLMF 35.6.1: the confluent hypergeometric function of matrix argument
 `₁F₁(a; b; T) = ∑_k (1/k!) ∑_{|κ|=k} [a]_κ / [b]_κ Z_κ(T)`. -/
-@[dlmf 35.6.E1]
+@[expose,
+  dlmf 35.6.E1]
 def matrixHypergeometric1F1 {m : ℕ} (a b : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   matrixHypergeometricPFQ ![a] ![b] T
 
 /-- DLMF 35.7.1: the Gaussian hypergeometric function of matrix argument
 `₂F₁(a, b; c; T) = ∑_k (1/k!) ∑_{|κ|=k} [a]_κ [b]_κ / [c]_κ Z_κ(T)`; DLMF requires
 `-c + (j+1)/2 ∉ ℕ` (`1 ≤ j ≤ m`) and `‖T‖ < 1`. -/
-@[dlmf 35.7.E1]
+@[expose,
+  dlmf 35.7.E1]
 def matrixHypergeometric2F1 {m : ℕ} (a b c : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   matrixHypergeometricPFQ ![a, b] ![c] T
 
 /-- DLMF §35.8(iii): `₃F₂(a₁, a₂, a₃; b₁, b₂; T)` of matrix argument. -/
+@[expose]
 def matrixHypergeometric3F2 {m : ℕ} (a₁ a₂ a₃ b₁ b₂ : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   matrixHypergeometricPFQ ![a₁, a₂, a₃] ![b₁, b₂] T
 
@@ -276,7 +300,8 @@ def matrixHypergeometric3F2 {m : ℕ} (a₁ a₂ a₃ b₁ b₂ : ℂ) (T : Matr
 /-- DLMF 35.5.1–35.5.2: the Bessel function of the first kind of matrix argument
 `A_ν(T) = A_ν(0) ∑_k ((-1)^k / k!) ∑_{|κ|=k} Z_κ(T) / [ν + (m+1)/2]_κ` with
 `A_ν(0) = 1 / Γ_m(ν + (m+1)/2)` (`ν ∈ ℂ`, `T ∈ 𝓢`). -/
-@[dlmf 35.5.E2]
+@[expose,
+  dlmf 35.5.E2]
 def matrixBesselA {m : ℕ} (ν : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   1 / multivariateGamma m (ν + ((m : ℂ) + 1) / 2) *
     ∑' k : ℕ, ((-1) ^ k / (k ! : ℂ)) * ∑ κ ∈ partitions m k,
@@ -285,7 +310,8 @@ def matrixBesselA {m : ℕ} (ν : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
 /-- DLMF 35.5.3: the Bessel function of the second kind of matrix argument
 `B_ν(T) = ∫_Ω expTrace(-(TX + X⁻¹)) |X|^{ν-(m+1)/2} dX` (`ν ∈ ℂ`, `T ∈ Ω`; principal power of the
 positive determinant). -/
-@[dlmf 35.5.E3]
+@[expose,
+  dlmf 35.5.E3]
 def matrixBesselB {m : ℕ} (ν : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   ∫ X in posDefCone m,
     (expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ) + (X : Matrix (Fin m) (Fin m) ℝ)⁻¹)) : ℂ) *
@@ -295,7 +321,8 @@ def matrixBesselB {m : ℕ} (ν : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
 /-- DLMF 35.6.2: the confluent hypergeometric function of the second kind of matrix argument
 `Ψ(a; b; T) = Γ_m(a)⁻¹ ∫_Ω expTrace(-TX) |X|^{a-(m+1)/2} |I + X|^{b-a-(m+1)/2} dX`
 (`ℜa > (m-1)/2`, `T ∈ Ω`). -/
-@[dlmf 35.6.E2]
+@[expose,
+  dlmf 35.6.E2]
 def matrixKummerPsi {m : ℕ} (a b : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   1 / multivariateGamma m a *
     ∫ X in posDefCone m,
@@ -307,7 +334,8 @@ def matrixKummerPsi {m : ℕ} (a b : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ
 /-- DLMF 35.6.3: the Laguerre form
 `L_ν^{(γ)}(T) = Γ_m(γ + ν + (m+1)/2) / Γ_m(γ + (m+1)/2) ₁F₁(-ν; γ + (m+1)/2; T)`
 (DLMF: `ℜγ, ℜ(γ + ν) > -1`). -/
-@[dlmf 35.6.E3]
+@[expose,
+  dlmf 35.6.E3]
 def matrixLaguerreL {m : ℕ} (γ ν : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   multivariateGamma m (γ + ν + ((m : ℂ) + 1) / 2) / multivariateGamma m (γ + ((m : ℂ) + 1) / 2) *
     matrixHypergeometric1F1 (-ν) (γ + ((m : ℂ) + 1) / 2) T
@@ -316,7 +344,8 @@ def matrixLaguerreL {m : ℕ} (γ ν : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : �
 `P_ν^{(γ,δ)}(T) = Γ_m(γ + ν + (m+1)/2) / Γ_m(γ + (m+1)/2)
   ₂F₁(-ν, γ + δ + ν + (m+1)/2; γ + (m+1)/2; T)` (DLMF: `0 < T < I`, `ℜγ > -1`). The classical
 Jacobi polynomial is `DLMF.OrthogonalPolynomials.jacobiPolynomialP`. -/
-@[dlmf 35.7.E2]
+@[expose,
+  dlmf 35.7.E2]
 def matrixJacobiP {m : ℕ} (γ δ ν : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   multivariateGamma m (γ + ν + ((m : ℂ) + 1) / 2) / multivariateGamma m (γ + ((m : ℂ) + 1) / 2) *
     matrixHypergeometric2F1 (-ν) (γ + δ + ν + ((m : ℂ) + 1) / 2) (γ + ((m : ℂ) + 1) / 2) T
@@ -325,7 +354,8 @@ def matrixJacobiP {m : ℕ} (γ δ ν : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : 
 
 /-- DLMF 35.2.1: the Laplace transform `g(𝐙) = ∫_Ω expTrace(-𝐙X) f(X) dX` of a complex function `f`
 on `Ω`, at a complex (symmetric) matrix `𝐙`. -/
-@[dlmf 35.2.E1]
+@[expose,
+  dlmf 35.2.E1]
 def matrixLaplaceTransform {m : ℕ} (f : Matrix (Fin m) (Fin m) ℝ → ℂ)
     (Z : Matrix (Fin m) (Fin m) ℂ) : ℂ :=
   ∫ X in posDefCone m,
@@ -333,7 +363,8 @@ def matrixLaplaceTransform {m : ℕ} (f : Matrix (Fin m) (Fin m) ℝ → ℂ)
     ∂TauCeti.symmetricLebesgue m
 
 /-- DLMF 35.2.3: the convolution `(f₁ * f₂)(T) = ∫_{0<X<T} f₁(T - X) f₂(X) dX`. -/
-@[dlmf 35.2.E3]
+@[expose,
+  dlmf 35.2.E3]
 def matrixConvolution {m : ℕ} (f₁ f₂ : Matrix (Fin m) (Fin m) ℝ → ℂ)
     (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   ∫ X in matrixInterval 0 T, f₁ (T - X) * f₂ X ∂TauCeti.symmetricLebesgue m
@@ -342,6 +373,7 @@ def matrixConvolution {m : ℕ} (f₁ f₂ : Matrix (Fin m) (Fin m) ℝ → ℂ)
 
 /-- The partial derivative `∂F/∂t_k` of a complex function `F` of `t = (t₁, …, t_m) ∈ ℝ^m`, as
 the derivative of `s ↦ F(t₁, …, s, …, t_m)` at `s = t_k`. -/
+@[expose]
 def coordDeriv {m : ℕ} (F : (Fin m → ℝ) → ℂ) (k : Fin m) (t : Fin m → ℝ) : ℂ :=
   deriv (fun s : ℝ => F (Function.update t k s)) (t k)
 
@@ -350,7 +382,8 @@ argument, minus its right-hand side `abF`:
 `t_j(1-t_j) ∂²F/∂t_j² - ½ ∑_{k≠j} t_k(1-t_k)/(t_j-t_k) ∂F/∂t_k
   + (c - ½(m-1) - (a+b-½(m-3)) t_j + ½ ∑_{k≠j} t_j(1-t_j)/(t_j-t_k)) ∂F/∂t_j - abF`.
 It is used at points with pairwise distinct `t_k`, where no denominator vanishes. -/
-@[dlmf 35.7.E9]
+@[expose,
+  dlmf 35.7.E9]
 def gaussPDEOperator {m : ℕ} (a b c : ℂ) (F : (Fin m → ℝ) → ℂ) (j : Fin m)
     (t : Fin m → ℝ) : ℂ :=
   ((t j * (1 - t j) : ℝ) : ℂ) * coordDeriv (coordDeriv F j) j t -

@@ -32,7 +32,7 @@ asymptotic expansion of `Γ(a,x)` from Tricomi's expansion.
 * `hasAsymptoticExpansion_erfc`: `erfc x ~ e^{-x²}/√π ∑ (-1)^k (1/2)_k x^{-2k-1}`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics Set
 open scoped Real Topology Nat

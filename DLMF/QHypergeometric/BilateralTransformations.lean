@@ -37,7 +37,7 @@ the infinite-product prefactors and every transformed series. The `idem` notatio
 into its two or three explicit summands.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex
 namespace DLMF.QHypergeometric
 

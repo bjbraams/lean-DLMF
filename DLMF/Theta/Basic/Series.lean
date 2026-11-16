@@ -30,7 +30,7 @@ The theta functions are totalized as in Mathlib: for `Im τ ≤ 0` they vanish. 
 given in the lattice-parameter form `θⱼ(z|τ)`, which avoids the branch of `q^{1/4}`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real

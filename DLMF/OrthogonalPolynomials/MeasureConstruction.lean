@@ -17,7 +17,7 @@ Andrews, Askey and Roy, *Special Functions*, §§5.2–5.3. Infinite essential
 support excludes every finite-support Gram-matrix degeneracy.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 

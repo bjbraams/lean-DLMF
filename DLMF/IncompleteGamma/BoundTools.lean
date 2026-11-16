@@ -57,7 +57,7 @@ The lower incomplete Gamma API comes from TauCeti (`TauCeti.lowerIncompleteGamma
 conventions `x/0 = 0` and `log 0 = 0` give `ℓ(0) = 0`, the limit of `ℓ` at `0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set DLMF.Hypergeometric DLMF
 open scoped Topology
 namespace DLMF.Confluent
@@ -267,14 +267,17 @@ theorem IncompleteGammaBounds.two_lower_mode_lt_Gamma {a : ℝ} (ha : 1 < a) :
 /-! ### DLMF 8.10.10: Gautschi-type bounds for `Γ(a,x)`, `0 < a < 1` -/
 
 /-- `Q(w) = w(1+w)^{a-1} + (λ-1)w - (λ/a)((1+w)^a-1)`, the sign function for DLMF 8.10.10. -/
+@[expose]
 def IncompleteGammaBounds.gautschiSign (a l w : ℝ) : ℝ := w*(1+w)^(a-1) + (l-1)*w -
     (l/a)*((1+w)^a - 1)
 
 /-- The derivative of `IncompleteGammaBounds.gautschiSign`. -/
+@[expose]
 def IncompleteGammaBounds.derivGautschiSign (a l w : ℝ) : ℝ := (1-l)*(1+w)^(a-1) + (l-1) +
     (a-1)*w*(1+w)^(a-2)
 
 /-- The second derivative of `IncompleteGammaBounds.gautschiSign`. -/
+@[expose]
 def IncompleteGammaBounds.secondDerivGautschiSign (a l w : ℝ) : ℝ :=
     (1-a)*(1+w)^(a-3)*((l-2) + (l-a)*w)
 
@@ -395,6 +398,7 @@ theorem IncompleteGammaBounds.gautschiSign_two_pos {a w : ℝ} (ha : 0 < a) (ha1
     (fun w hw => IncompleteGammaBounds.gautschiSign_hasDerivAt ha hw) hd hw
 
 /-- `e^{-x}((x+λ)^a-x^a)/(aλ) - Γ(a,x)`, the comparison function for DLMF 8.10.10. -/
+@[expose]
 def IncompleteGammaBounds.gautschiComparison (a l x : ℝ) : ℝ :=
   Real.exp (-x) * (((x+l)^a - x^a)/(a*l)) - (Real.Gamma a - TauCeti.lowerIncompleteGamma a x)
 
@@ -422,7 +426,7 @@ theorem IncompleteGammaBounds.gautschiComparison_hasDerivAt {a l x : ℝ} (ha : 
   ring
 
 /-- Continuity of `IncompleteGammaBounds.gautschiComparison`. -/
-theorem IncompleteGammaBounds.gautschiComparison_continuous {a l : ℝ} (ha : 0 < a) : Continuous
+theorem IncompleteGammaBounds.continuous_gautschiComparison {a l : ℝ} (ha : 0 < a) : Continuous
     (IncompleteGammaBounds.gautschiComparison a l) := by
   unfold IncompleteGammaBounds.gautschiComparison
   exact (Real.continuous_exp.comp continuous_neg).mul
@@ -506,7 +510,7 @@ theorem IncompleteGammaBounds.upper_lt {a x : ℝ} (ha : 0 < a) (ha1 : a < 1) (h
     field_simp
     ring
   have := IncompleteGammaBounds.pos_of_leftPropagation
-      (IncompleteGammaBounds.gautschiComparison_continuous ha).continuousOn h0
+      (IncompleteGammaBounds.continuous_gautschiComparison ha).continuousOn h0
     (IncompleteGammaBounds.gautschiComparison_tendsto ha ha1.le hc0)
         (fun x hx => IncompleteGammaBounds.gautschiComparison_hasDerivAt ha hc0 hx)
     (fun x y hx hxy hy => by
@@ -553,6 +557,7 @@ theorem IncompleteGammaBounds.re_regularizedIncompleteGammaQ_ofReal {a : ℝ} (h
 /-! ### DLMF 8.10.11: comparison with `(1-e^{-γx})^a` -/
 
 /-- `ℓ(u) = log((1-e^{-u})/u)`; Lean's conventions give `ℓ(0) = 0`, its limit at `0`. -/
+@[expose]
 def IncompleteGammaBounds.alzerLog (u : ℝ) : ℝ := Real.log ((1 - Real.exp (-u)) / u)
 
 /-- `ℓ(0) = 0` (Lean's junk values `x/0 = 0`, `log 0 = 0`). -/
@@ -682,6 +687,7 @@ theorem IncompleteGammaBounds.alzerLog_div_lt {u v : ℝ} (hu : 0 < u) (huv : u 
   simpa [IncompleteGammaBounds.alzerLog_zero] using this
 
 /-- The logarithm of the ratio of the derivatives of `(1-e^{-γx})^a` and `P(a,x)`. -/
+@[expose]
 def IncompleteGammaBounds.alzerExponent (a γ x : ℝ) : ℝ :=
   Real.log (Real.Gamma (a+1)) + a * Real.log γ + (1-γ)*x + (a-1) *
       IncompleteGammaBounds.alzerLog (γ*x)
@@ -749,7 +755,7 @@ theorem IncompleteGammaBounds.alzerDifference_hasDerivAt {a γ x : ℝ} (ha : 0 
     (TauCeti.hasDerivAt_regularizedGamma ha hx)
 
 /-- Continuity of `(1-e^{-γx})^a - P(a,x)`. -/
-theorem IncompleteGammaBounds.alzerDifference_continuous {a γ : ℝ} (ha : 0 < a) :
+theorem IncompleteGammaBounds.continuous_alzerDifference {a γ : ℝ} (ha : 0 < a) :
     Continuous (fun x => (1 - Real.exp (-(γ*x)))^a - TauCeti.regularizedGamma a x) :=
   ((continuous_const.sub
       (Real.continuous_exp.comp (continuous_const.mul continuous_id).neg)).rpow_const
@@ -778,7 +784,7 @@ theorem IncompleteGammaBounds.regGamma_lt_pow {a γ : ℝ} (ha : 0 < a) (hγ : 0
   have hB : ∀ x : ℝ, 0 < x → 0 < x^(a-1)*Real.exp (-x)/Real.Gamma a := fun x hx =>
     div_pos (mul_pos (Real.rpow_pos_of_pos hx _) (Real.exp_pos _)) (Real.Gamma_pos_of_pos ha)
   have := IncompleteGammaBounds.pos_of_leftPropagation
-      (IncompleteGammaBounds.alzerDifference_continuous (γ := γ) ha).continuousOn
+      (IncompleteGammaBounds.continuous_alzerDifference (γ := γ) ha).continuousOn
       (IncompleteGammaBounds.alzerDifference_zero ha)
     (IncompleteGammaBounds.alzerDifference_tendsto ha hγ)
         (fun x hx => IncompleteGammaBounds.alzerDifference_hasDerivAt ha hγ hx)
@@ -798,7 +804,7 @@ theorem IncompleteGammaBounds.pow_lt_regGamma {a γ : ℝ} (ha : 0 < a) (hγ : 0
   have hB : ∀ x : ℝ, 0 < x → 0 < x^(a-1)*Real.exp (-x)/Real.Gamma a := fun x hx =>
     div_pos (mul_pos (Real.rpow_pos_of_pos hx _) (Real.exp_pos _)) (Real.Gamma_pos_of_pos ha)
   have := IncompleteGammaBounds.pos_of_leftPropagation
-      (IncompleteGammaBounds.alzerDifference_continuous (γ := γ) ha).neg.continuousOn
+      (IncompleteGammaBounds.continuous_alzerDifference (γ := γ) ha).neg.continuousOn
     (by simp only [Pi.neg_apply]; rw [IncompleteGammaBounds.alzerDifference_zero ha, neg_zero])
     (by have := (IncompleteGammaBounds.alzerDifference_tendsto ha hγ).neg;
         rw [neg_zero] at this; exact this)

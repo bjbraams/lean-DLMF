@@ -17,7 +17,7 @@ synopsis TEM-12-10. A common polynomial denominator expresses the
 meromorphic identity without evaluating independently singular factors.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex PeriodPair
 namespace DLMF.Weierstrass
 

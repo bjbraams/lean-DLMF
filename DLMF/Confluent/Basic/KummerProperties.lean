@@ -40,7 +40,7 @@ Gauss's function and Euler's integral are in `DLMF.Confluent.KummerProperties`; 
 and the behaviour of `U` at integer `b` are in `DLMF.Confluent.BasicProperties`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Nat Topology ENNReal

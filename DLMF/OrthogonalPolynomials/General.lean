@@ -38,7 +38,7 @@ Parseval's identity for compactly supported measures uses Tau Ceti's polynomial 
 and weighted Hilbert-basis construction, followed by Mathlib's Hilbert-basis Parseval identity.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial MeasureTheory intervalIntegral
 open scoped Real ENNReal

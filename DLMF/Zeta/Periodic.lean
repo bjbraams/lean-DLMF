@@ -34,7 +34,7 @@ lives in `ℝ/ℤ`, periodicity in `x` holds by construction. For `0 < x < 1`, D
 is Mathlib's `hurwitzZeta x (1 - s)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set HurwitzZeta
 open scoped Real Topology

@@ -36,7 +36,7 @@ for natural `b` and then extended to complex `b` by Carlson's theorem.
 See `DLMF.Gamma.Multidimensional` for the overview of DLMF §5.14.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory
 
@@ -74,13 +74,16 @@ theorem isCompact_circBox (n : ℕ) : IsCompact (circBox n) :=
   isCompact_univ_pi fun _ => isCompact_Icc
 
 /-- One row of Dyson's product, `∏_{l ≠ j} (1 - e^{i(θ_j - θ_l)})^m`. -/
+@[expose]
 def dysonRow {n : ℕ} (θ : Fin n → ℝ) (j : Fin n) (m : ℕ) : ℂ :=
   ∏ l : Fin n, if j = l then 1 else (1 - Complex.exp (I * ((θ j - θ l : ℝ) : ℂ))) ^ m
 
 /-- Dyson's product `∏_{j ≠ l} (1 - z_j / z_l)^{a_j}` with `z_j = e^{iθ_j}`. -/
+@[expose]
 def dysonTerm (n : ℕ) (a : Fin n → ℕ) (θ : Fin n → ℝ) : ℂ := ∏ j, dysonRow θ j (a j)
 
 /-- The torus integral of Dyson's product. -/
+@[expose]
 def dysonInt (n : ℕ) (a : Fin n → ℕ) : ℂ := ∫ θ in circBox n, dysonTerm n a θ
 
 /-- Dyson's product is continuous. -/
@@ -336,6 +339,7 @@ theorem dysonInt_succ_of_eq_zero {n : ℕ} (a : Fin (n + 1) → ℕ) {k : Fin (n
 /-! ### Multinomial coefficients and the integer case -/
 
 /-- The multinomial coefficient `(∑ aⱼ)! / ∏ aⱼ!`. -/
+@[expose]
 def mnom {n : ℕ} (a : Fin n → ℕ) : ℂ :=
   ((∑ j, a j).factorial : ℂ) / ∏ j, ((a j).factorial : ℂ)
 
@@ -424,6 +428,7 @@ theorem dysonInt_eq (n : ℕ) (a : Fin n → ℕ) : dysonInt n a = (2 * π : ℂ
 /-! ### The circular integrand at integer exponents -/
 
 /-- The integrand of 5.14.7. -/
+@[expose]
 def circIntegrand (n : ℕ) (b : ℂ) (θ : Fin n → ℝ) : ℂ :=
   ∏ j : Fin n, ∏ k : Fin n,
     (if j.val < k.val then
@@ -485,10 +490,12 @@ theorem circIntegrand_natCast (n k : ℕ) (θ : Fin n → ℝ) :
   exact prod_lt_mul_eq_prod_ne (fun j l => (1 - Complex.exp (I * ((θ j - θ l : ℝ) : ℂ))) ^ k)
 
 /-- The left-hand side of 5.14.7. -/
+@[expose]
 def circInt (n : ℕ) (b : ℂ) : ℂ :=
   (1 / (2 * π : ℂ) ^ (n : ℂ)) * ∫ θ in circBox n, circIntegrand n b θ
 
 /-- The right-hand side of 5.14.7. -/
+@[expose]
 def circRHS (n : ℕ) (b : ℂ) : ℂ := Complex.Gamma (1 + b * n) / Complex.Gamma (1 + b) ^ n
 
 /-- 5.14.7 for natural `b = k` (Dyson's constant-term identity). -/
@@ -508,6 +515,7 @@ theorem circInt_natCast (n k : ℕ) : circInt n k = circRHS n k := by
 /-! ### Modulus of the circular integrand -/
 
 /-- The squared modulus `∏_{j<k} |e^{iθ_j} - e^{iθ_k}|²`. -/
+@[expose]
 def circV (n : ℕ) (θ : Fin n → ℝ) : ℝ :=
   ∏ j : Fin n, ∏ k : Fin n,
     if j.val < k.val then ‖Complex.exp (I * θ j) - Complex.exp (I * θ k)‖ ^ 2 else 1

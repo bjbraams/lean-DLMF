@@ -15,7 +15,7 @@ index shift. The cleared product identity retains vanishing numerator products, 
 `(q/a;q)∞`, so it also covers the exceptional positive powers of the base.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Topology

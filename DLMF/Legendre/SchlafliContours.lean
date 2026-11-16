@@ -20,7 +20,7 @@ traverses its clockwise right lobe before its counterclockwise left lobe;
 this specifies the upper-bank initial normalization without an ambiguous phase.
 -/
 
-@[expose] public section
+public section
 
 open Complex Set MeasureTheory
 open DLMF.AlgebraicAnalytic

@@ -27,7 +27,7 @@ They give the arcsine series by comparing derivatives.
 * G. E. Andrews, R. Askey, R. Roy, *Special Functions*, §2.3.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real Topology

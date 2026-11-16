@@ -30,7 +30,7 @@ connection formula.
 * `whittakerM_jump`, `whittakerW_jump`: DLMF 13.14.34 and 13.14.35.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology

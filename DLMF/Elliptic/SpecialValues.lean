@@ -45,7 +45,7 @@ summation theorem and the reflection formula; Gauss's constant then follows from
 the value of `E(1/2)` from Legendre's relation, and `K(-1)` from homogeneity of the AGM.
 -/
 
-@[expose] public section
+public section
 
 open Real Set Filter MeasureTheory
 open scoped Topology
@@ -203,6 +203,7 @@ theorem integral_recip_sqrt_one_sub_pow_four :
   field_simp
 
 /-- The perimeter of the ellipse `(a sin θ, b cos θ)`, `4 ∫₀^{π/2} √(a² cos²θ + b² sin²θ) dθ`. -/
+@[expose]
 def ellipsePerimeter (a b : ℝ) : ℝ :=
   4 * ∫ θ in (0 : ℝ)..(π / 2), Real.sqrt (a ^ 2 * cos θ ^ 2 + b ^ 2 * sin θ ^ 2)
 

@@ -31,7 +31,7 @@ values and, by the identity theorem, uniqueness from boundary values.
 * `wronskian_cutPlane_of_boundary`: the Wronskian on the cut plane from the boundary values.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real
@@ -39,6 +39,7 @@ open scoped Topology Real
 namespace DLMF.Spheroidal
 
 /-- The plane cut along `(-∞, -1]` and `[1, ∞)`. -/
+@[expose]
 def spheroidalDoubleCutPlane : Set ℂ := {z : ℂ | 1 - z ∈ slitPlane ∧ 1 + z ∈ slitPlane}
 
 /-- Membership in the doubly cut plane. -/
@@ -146,6 +147,7 @@ lemma isSpheroidalSolutionOn_iff_isLinearODE2SolutionOn {lam γ2 μ : ℂ} {U : 
     field_simp
     ring
 
+/-- The coefficient of the spheroidal equation is holomorphic on the cut domain. -/
 private lemma coeff_differentiableOn {lam γ2 μ : ℂ} {U : Set ℂ}
     (hU1 : ∀ z ∈ U, 1 - z ^ 2 ≠ 0) :
     DifferentiableOn ℂ (fun z : ℂ => -(2 * z) / (1 - z ^ 2)) U ∧
@@ -224,16 +226,21 @@ lemma one_sub_sq_ne_zero_of_mem_spheroidalDoubleCutPlane {z : ℂ}
 private lemma upper_subset_cut : {z : ℂ | 0 < z.im} ⊆ spheroidalCutPlane := fun z hz => by
   rw [mem_spheroidalCutPlane_iff']; left; exact (ne_of_gt hz)
 
+/-- The open upper half-plane lies in the doubly cut spheroidal domain. -/
 private lemma upper_subset_doubleCut : {z : ℂ | 0 < z.im} ⊆ spheroidalDoubleCutPlane :=
   fun z hz => by rw [mem_spheroidalDoubleCutPlane_iff]; left; exact (ne_of_gt hz)
 
+/-- The upper-half-plane domain is open. -/
 private lemma isOpen_upper : IsOpen {z : ℂ | 0 < z.im} := isOpen_lt continuous_const continuous_im
 
+/-- The upper-half-plane domain is preconnected. -/
 private lemma isPreconnected_upper : IsPreconnected {z : ℂ | 0 < z.im} :=
   (convex_halfSpace_im_gt 0).isPreconnected
 
+/-- The imaginary unit lies in the upper-half-plane domain. -/
 private lemma I_mem_upper : I ∈ {z : ℂ | 0 < z.im} := by simp
 
+/-- Real arguments strictly between minus one and one lie in the doubly cut domain. -/
 private lemma ofReal_mem_doubleCut {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     (x : ℂ) ∈ spheroidalDoubleCutPlane := by
   rw [mem_spheroidalDoubleCutPlane_iff]; right; simpa using hx
@@ -250,11 +257,13 @@ theorem exists_eqOn_upper_of_isSpheroidalSolutionOn {lam γ2 μ : ℂ} {U : Set 
   exact ⟨K, hK, isSpheroidalSolutionOn_unique isOpen_upper isPreconnected_upper
     (fun z hz => hU1 z (hHU hz)) (hK.mono hHU) hF I_mem_upper h0 h1⟩
 
+/-- The vertical approach path tends to its real endpoint. -/
 private lemma tendsto_vertical (x : ℝ) :
     Tendsto (fun ε : ℝ => (x : ℂ) + ε * I) (𝓝[>] 0) (𝓝 (x : ℂ)) := by
   have : Continuous fun ε : ℝ => (x : ℂ) + ε * I := by fun_prop
   simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
 
+/-- Positive points on the vertical approach path lie in the upper half-plane. -/
 private lemma vertical_mem_upper (x : ℝ) :
     ∀ᶠ ε : ℝ in 𝓝[>] 0, (x : ℂ) + ε * I ∈ {z : ℂ | 0 < z.im} := by
   filter_upwards [self_mem_nhdsWithin] with ε hε
@@ -273,17 +282,22 @@ private lemma tendsto_of_eqOn_upper {lam γ2 μ : ℂ} {K F : ℂ → ℂ}
 /-- The real-line coefficients. -/
 private noncomputable def coeffP (x : ℝ) : ℂ := 2 * x / (1 - (x : ℂ) ^ 2)
 
+/-- The zeroth-order coefficient after the real spheroidal equation is solved for its second
+derivative. -/
 private noncomputable def coeffQ (lam γ2 μ : ℂ) (x : ℝ) : ℂ :=
   -((lam + γ2 * (1 - (x : ℂ) ^ 2) - μ ^ 2 / (1 - (x : ℂ) ^ 2)) / (1 - (x : ℂ) ^ 2))
 
+/-- For a real argument strictly between minus one and one, `1-x²` is nonzero in `ℂ`. -/
 private lemma ofReal_one_sub_sq_ne_zero {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     1 - (x : ℂ) ^ 2 ≠ 0 := by
   have : (0 : ℝ) < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
   exact_mod_cast this.ne'
 
+/-- The first-derivative coefficient is continuous on the real interior interval. -/
 private lemma continuousOn_coeffP : ContinuousOn coeffP (Ioo (-1 : ℝ) 1) :=
   ContinuousOn.div (by fun_prop) (by fun_prop) fun x hx => ofReal_one_sub_sq_ne_zero hx
 
+/-- The zeroth-order coefficient is continuous on the real interior interval. -/
 private lemma continuousOn_coeffQ (lam γ2 μ : ℂ) :
     ContinuousOn (coeffQ lam γ2 μ) (Ioo (-1 : ℝ) 1) := by
   have h := fun x (hx : x ∈ Ioo (-1 : ℝ) 1) => ofReal_one_sub_sq_ne_zero hx
@@ -331,9 +345,11 @@ private lemma Real.real_ode_of_isSpheroidalSolution {lam γ2 μ : ℝ} {f : ℝ 
   ring
 
 
+/-- The doubly cut spheroidal domain is preconnected. -/
 private lemma isPreconnected_doubleCut : IsPreconnected spheroidalDoubleCutPlane :=
   isSimplyConnected_spheroidalDoubleCutPlane.isPathConnected.isConnected.isPreconnected
 
+/-- The principal spheroidal cut domain is preconnected. -/
 private lemma isPreconnected_cut : IsPreconnected spheroidalCutPlane :=
   isSimplyConnected_spheroidalCutPlane.isPathConnected.isConnected.isPreconnected
 

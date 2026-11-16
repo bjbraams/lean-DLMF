@@ -35,7 +35,7 @@ yields the one-dimensional umbilic representations and the Bessel-function speci
   the `z`-axis (DLMF 36.2.28, 36.2.29).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set Filter
 

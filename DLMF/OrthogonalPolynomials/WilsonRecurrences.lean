@@ -15,7 +15,7 @@ Andrews, Askey and Roy, *Special Functions*, §§3.8 and 6.10, pp. 155–160,
 Finite lower-parameter regularity is imposed only through the degrees occurring.
 -/
 
-@[expose] public section
+public section
 
 open DLMF.Hypergeometric
 

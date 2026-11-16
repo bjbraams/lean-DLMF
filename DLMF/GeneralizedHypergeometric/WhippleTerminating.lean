@@ -27,7 +27,7 @@ Wilf–Zeilberger method: the terms `c m k` of the series of length `m` satisfy
 certificate `W`, so the sums satisfy a first-order recurrence in `m`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 
@@ -38,6 +38,7 @@ private def whippleWZ (a d : ℂ) (m k : ℕ) : ℂ :=
   -((k : ℂ) * (k + d - 1) * (k - d - 2 * m)) * pochhammer (-(m : ℂ)) (k - 1) * pochhammer a k *
     pochhammer (1 - a) k / (pochhammer (1 - d - 2 * m) k * pochhammer d k * k.factorial)
 
+/-- The Whipple summand and its certificate satisfy the telescoping identity. -/
 private lemma whipple_wz_step (a d : ℂ) (m k : ℕ) (hd : ∀ j : ℕ, d ≠ -j)
     (hL : ∀ j : ℕ, 1 - d - 2 * (m : ℂ) ≠ -j) (hM : ∀ j : ℕ, 1 - d - 2 * ((m : ℂ) + 1) ≠ -j) :
     (d + 2 * m) * (d + 2 * m + 1) *

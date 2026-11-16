@@ -30,7 +30,7 @@ with eigenvalue `ν(ν+1) - h` and has `n - j` zeros in `(0, K')`; Sturm's oscil
 identifies the eigenvalue.
 -/
 
-@[expose] public section
+public section
 
 open Set Complex DLMF.JacobiElliptic DLMF.Elliptic
 

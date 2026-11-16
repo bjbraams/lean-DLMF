@@ -25,7 +25,7 @@ Mellin transforms of the Poisson-type kernels in DLMF Table 1.14.5.
   transform of `z/(z + t)` is `π z^s/sin(πs)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology
 

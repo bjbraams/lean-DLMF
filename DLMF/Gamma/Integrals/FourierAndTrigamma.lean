@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
+
 public import DLMF.Gamma.Integrals.BarnesAndRamanujan
 
 import DLMF.Gamma.RecipGammaDeriv
@@ -39,7 +41,7 @@ partial sums; the even and odd partial sums have closed forms
 `hasSum_one_div_odd_sq`, the odd part of `ζ(2)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Filter
 
@@ -60,6 +62,7 @@ namespace RamanujanIntegral
 /-! ### Fourier transforms of the kernels `cos^p φ e^{iζφ}` on `(-π/2, π/2]` -/
 
 /-- The kernel `1_{(-π/2,π/2]}(φ) cos^p φ e^{iζφ}`. -/
+@[expose]
 def kern (p ζ : ℝ) : ℝ → ℂ := (Ioc (-(π / 2)) (π / 2)).indicator fun φ =>
   ((Real.cos φ ^ p : ℝ) : ℂ) * Complex.exp ((ζ : ℂ) * φ * I)
 
@@ -92,7 +95,7 @@ theorem integrable_kern {p : ℝ} (hp : -1 < p) (ζ : ℝ) : Integrable (kern p 
   have hle : -(π / 2) ≤ π / 2 := by linarith [Real.pi_pos]
   have hii : IntervalIntegrable (fun x : ℝ => ((Real.cos x ^ p : ℝ) : ℂ) *
       Complex.exp ((ζ : ℂ) * x * I)) volume (-(π / 2)) (π / 2) :=
-    (intervalIntegrable_ofReal (intervalIntegrable_cos_rpow' hp)).mul_continuousOn
+    (IntervalIntegrable.ofReal (𝕜 := ℂ) (intervalIntegrable_cos_rpow' hp)).mul_continuousOn
       (by fun_prop : Continuous fun x : ℝ => Complex.exp ((ζ : ℂ) * x * I)).continuousOn
   exact (intervalIntegrable_iff_integrableOn_Ioc_of_le hle).1 hii
 
@@ -250,6 +253,7 @@ theorem integral_ramanujanIntegrand_of_real {a b c d : ℝ} (hac : 1 < a + c) (h
 /-! ### Continuation to complex parameters -/
 
 /-- The right side of 5.13.4. -/
+@[expose]
 def ramanujanR (a b c d : ℂ) : ℂ :=
   Complex.Gamma (a + b + c + d - 3) /
     (Complex.Gamma (a + c - 1) * Complex.Gamma (a + d - 1) *

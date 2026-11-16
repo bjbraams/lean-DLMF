@@ -28,7 +28,7 @@ Dixon's well-poised `₃F₂(1)` evaluation, proved by a WZ pair in `c`, the ter
 See `DLMF.Hypergeometric.Identities` for the overview.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 
@@ -51,10 +51,12 @@ open CarlsonTheorem
 variable {a b : ℂ}
 
 /-- The normalized terms `(a)_n (b)_n (c)_n / ((1+a-b)_n n! Γ(1+a-c+n))` of Dixon's series. -/
+@[expose]
 def s (a b c : ℂ) (n : ℕ) : ℂ :=
   gaussHypergeometricCoeff a b (1 + a - b) n * pochhammer c n * (Gamma (1 + a - c + n))⁻¹
 
 /-- The WZ certificate. -/
+@[expose]
 def wzCertificate (a b c : ℂ) (n : ℕ) : ℂ :=
   gaussHypergeometricCoeff a b (1 + a - b) n * (a + n) * (b + n) * pochhammer c n *
       (Gamma (2 + a - c + n))⁻¹
@@ -96,6 +98,7 @@ theorem wz_succ (hb : ∀ k : ℕ, 1 + a - b ≠ -k) (c : ℂ) (n : ℕ) :
   ring
 
 /-- The normalized Dixon series. -/
+@[expose]
 def normalizedSeries (a b c : ℂ) : ℂ := ∑' n : ℕ, s a b c n
 
 /-- **The recurrence in `c`**, from the WZ pair. -/
@@ -127,6 +130,7 @@ theorem recurrence (hb : ∀ k : ℕ, 1 + a - b ≠ -k) {c : ℂ} (h1 : Summable
   exact h0
 
 /-- The periodic normalization. -/
+@[expose]
 def periodicNormalization (a b c : ℂ) : ℂ :=
   normalizedSeries a b c * Gamma (1 + a / 2 - c) * Gamma (1 + a - b - c) *
       (Gamma (1 + a / 2 - b - c))⁻¹
@@ -262,6 +266,7 @@ theorem summable_s_and_tendsto_wzCertificate (hb : ∀ k : ℕ, 1 + a - b ≠ -k
     simpa using (hbig.trans_tendsto hlim).const_mul (Gamma c)⁻¹
 
 /-- The constant `Γ(1+a/2)Γ(1+a-b)/(Γ(1+a)Γ(1+a/2-b))`. -/
+@[expose]
 def gammaConstant (a b : ℂ) : ℂ :=
   Gamma (1 + a / 2) * Gamma (1 + a - b) * (Gamma (1 + a))⁻¹ * (Gamma (1 + a / 2 - b))⁻¹
 
@@ -595,6 +600,7 @@ theorem exists_periodicNormalization_eq_gammaConstant (ha : ∀ k : ℕ, 1 + a /
   simpa using h
 
 /-- The normalized right-hand side of Dixon's formula. -/
+@[expose]
 def normalizedRhs (a b c : ℂ) : ℂ :=
   gammaConstant a b * Gamma (1 + a / 2 - b - c) * (Gamma (1 + a / 2 - c))⁻¹ *
       (Gamma (1 + a - b - c))⁻¹

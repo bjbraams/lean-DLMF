@@ -41,7 +41,7 @@ from termwise comparison of the positive real series (`GaussContinuedFraction.re
 `GaussContinuedFraction.realSum_shift_c_le`) and, for 15.7.5, from Euler's transformation.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology
@@ -52,7 +52,8 @@ namespace DLMF.Hypergeometric
 
 /-- Gauss's continued fraction, with DLMF's subtraction absorbed into the
 partial numerators. Mathlib's stream index `k` corresponds to DLMF's `k+1`. -/
-@[dlmf 15.7.E2]
+@[expose,
+  dlmf 15.7.E2]
 def gaussContinuedFraction (a b c z : ℂ) : GenContFract ℂ where
   h := c
   s := Stream'.Seq.ofStream fun k =>
@@ -61,7 +62,8 @@ def gaussContinuedFraction (a b c z : ℂ) : GenContFract ℂ where
       c + (k + 1 : ℕ)⟩
 
 /-- The second expansion of the same quotient. -/
-@[dlmf 15.7.E4]
+@[expose,
+  dlmf 15.7.E4]
 def contiguousContinuedFraction (a b c z : ℂ) : GenContFract ℂ where
   h := c + (b - a + 1) * z
   s := Stream'.Seq.ofStream fun k =>
@@ -69,7 +71,8 @@ def contiguousContinuedFraction (a b c z : ℂ) : GenContFract ℂ where
     ⟨-(b + n) * (c - a + n) * z, c + n + (b - a + n + 1) * z⟩
 
 /-- The continued fraction associated with the derivative quotient. -/
-@[dlmf 15.7.E6]
+@[expose,
+  dlmf 15.7.E6]
 def derivativeContinuedFraction (a b c z : ℂ) : GenContFract ℂ where
   h := c - (a + b + 1) * z
   s := Stream'.Seq.ofStream fun k =>
@@ -79,11 +82,13 @@ def derivativeContinuedFraction (a b c z : ℂ) : GenContFract ℂ where
 /-! ### Convergence via Pincherle's theorem -/
 
 /-- The `n`-th term of the real regularized Gauss series. -/
+@[expose]
 def GaussContinuedFraction.term (α β γ x : ℝ) (n : ℕ) : ℝ :=
   (ascPochhammer ℝ n).eval α * (ascPochhammer ℝ n).eval β * x ^ n / n.factorial *
     (Real.Gamma (γ + n))⁻¹
 
 /-- The real regularized Gauss function `∑ (α)ₙ (β)ₙ xⁿ / (n! Γ(γ+n))`. -/
+@[expose]
 def GaussContinuedFraction.realSum (α β γ x : ℝ) : ℝ := ∑' n, GaussContinuedFraction.term α β γ x n
 
 /-- The real terms are the complex terms of `regularizedGaussHGFun` at real arguments. -/
@@ -228,10 +233,12 @@ theorem GaussContinuedFraction.relation_two (a b c : ℂ) {z : ℂ} (hz : ‖z�
 
 /-- The backward solution of Gauss's fraction:
 `w_{2m} = 𝐅(a+m, b+m; c+2m)`, `w_{2m+1} = 𝐅(a+m, b+m+1; c+2m+1)`. -/
+@[expose]
 def GaussContinuedFraction.backwardSolution (a b c z : ℂ) (j : ℕ) : ℂ :=
   regularizedGaussHGFun (a + ((j / 2 : ℕ) : ℂ)) (b + (((j + 1) / 2 : ℕ) : ℂ)) (c + j) z
 
 /-- The partial numerators of `gaussContinuedFraction`. -/
+@[expose]
 def GaussContinuedFraction.partialNum (a b c z : ℂ) (k : ℕ) : ℂ :=
   -(if (k + 1) % 2 = 1 then (a + ((k + 1) / 2 : ℕ)) * (c - b + ((k + 1) / 2 : ℕ))
     else (b + ((k + 1) / 2 : ℕ)) * (c - a + ((k + 1) / 2 : ℕ))) * z
@@ -270,10 +277,12 @@ theorem GaussContinuedFraction.backwardSolution_rec (a b c : ℂ) {z : ℂ} (hz 
     linear_combination e
 
 /-- The real backward solution. -/
+@[expose]
 def GaussContinuedFraction.backwardSolutionReal (a b c x : ℝ) (j : ℕ) : ℝ :=
   GaussContinuedFraction.realSum (a + (j / 2 : ℕ)) (b + ((j + 1) / 2 : ℕ)) (c + j) x
 
 /-- The real partial numerators. -/
+@[expose]
 def GaussContinuedFraction.partialNumReal (a b c x : ℝ) (k : ℕ) : ℝ :=
   -(if (k + 1) % 2 = 1 then (a + ((k + 1) / 2 : ℕ)) * (c - b + ((k + 1) / 2 : ℕ))
     else (b + ((k + 1) / 2 : ℕ)) * (c - a + ((k + 1) / 2 : ℕ))) * x
@@ -432,6 +441,7 @@ theorem GaussContinuedFraction.relation_three (a β γ : ℂ) {z : ℂ} (hz : �
   linear_combination h1 + (γ - β) * h2 + (γ - β) * z * h3 - (γ + 1 - a) * z * h4
 
 /-- The real backward solution `𝐅(a, b+j; c+j; x)` of the fraction 15.7.3. -/
+@[expose]
 def GaussContinuedFraction.shiftedSum (a b c x : ℝ) (j : ℕ) : ℝ :=
     GaussContinuedFraction.realSum a (b + j) (c + j) x
 
@@ -491,6 +501,7 @@ theorem GaussContinuedFraction.shiftedSum_le (j : ℕ) :
 end Real3
 
 /-- The real backward solution `𝐅(a+j, b+j; c+j; x)` of the fraction 15.7.5. -/
+@[expose]
 def GaussContinuedFraction.fullyShiftedSum (a b c x : ℝ) (j : ℕ) : ℝ :=
     GaussContinuedFraction.realSum (a + j) (b + j) (c + j) x
 

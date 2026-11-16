@@ -36,7 +36,7 @@ of DLMF). The power series are stated with an explicit summability claim, so tha
 convention `∑' = 0` for divergent series plays no role.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology
 open scoped Real

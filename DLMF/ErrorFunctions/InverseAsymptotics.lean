@@ -20,7 +20,7 @@ These estimates use the first Gaussian remainder and the inverse identities, wit
 on the all-order inverse expansion.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology
 namespace DLMF.Confluent

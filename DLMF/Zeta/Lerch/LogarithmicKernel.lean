@@ -19,7 +19,7 @@ lowers the order and whose value at zero is the Hurwitz zeta function. Its Taylo
 provides the regular part of DLMF 25.14.3_1.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory DLMF.Confluent DLMF.Hypergeometric
 open scoped Real Topology Nat
@@ -27,10 +27,12 @@ open scoped Real Topology Nat
 namespace DLMF.Zeta.LerchLogarithmic
 
 /-- The entire endpoint term for the regularized ray integral, with principal powers. -/
+@[expose]
 def endpoint (s a w : ℂ) : ℂ :=
   a ^ (1 - s) * Gamma (1 - s) * regularizedHGFun {1 - s} {2 - s} (a * w)
 
 /-- The regular part of the exponentially weighted Hermite representation. -/
+@[expose]
 def regularized (s a w : ℂ) : ℂ :=
   exp (a * w) * (a ^ (-s) / 2 + 2 * ∫ x in Ioi (0 : ℝ), LerchHermite.kernel s a w x) -
     endpoint s a w

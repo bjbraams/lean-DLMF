@@ -58,7 +58,7 @@ values are separate. Nonprincipal branches at zero are totalized to zero, outsid
 for those branches. The Wright omega equation uses DLMF's closed logarithm at its cut values.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Finset
 
@@ -69,6 +69,7 @@ noncomputable section
 namespace DLMF.Elementary
 
 /-- The principal Lambert branch domain with its square-root cut removed. -/
+@[expose]
 def lambertPrincipalDomain : Set ℂ :=
   {z | -Real.exp (-1) < z.re ∨ z.im ≠ 0}
 
@@ -134,6 +135,7 @@ lemma injOn_mul_exp_ball {w₀ : ℂ} (h : 1 + w₀ ≠ 0) :
   exact congrArg _ hab
 
 /-- The open analytic domain of the branch `k`. -/
+@[expose]
 def lambertBranchDomain (k : ℤ) : Set ℂ := if k = 0 then lambertPrincipalDomain else
     Complex.slitPlane
 
@@ -205,6 +207,7 @@ lemma eqOn_or_ne_of_mul_exp_eq {U : Set ℂ} (hU : IsOpen U) (hUc : IsPreconnect
     exact hne ⟨z, hz, hz, heq⟩
 
 /-- The auxiliary function whose zeros are the imaginary parts of roots of `w e^w = 1`. -/
+@[expose]
 noncomputable def lambertUnitRootImagFun (y : ℝ) : ℝ := Real.log (-y / Real.sin y) - y * Real.cos y
     / Real.sin y
 
@@ -393,6 +396,7 @@ private lemma lambertBranchFamily_value_one_eq (F G : LambertBranchFamily) (k : 
 
 /-- The branch family built from the inverse of `w + log w` (see
 `DLMF.Elementary.LambertW.BranchConstruction`). -/
+@[expose]
 def lambertConstructedFamily : LambertBranchFamily where
   value := lambertBranchValue
   equation := lambertBranchValue_mul_exp
@@ -461,6 +465,7 @@ theorem lambertBranchFamily_unique (F G : LambertBranchFamily) : F.value = G.val
       · exact Complex.mem_slitPlane_iff.mpr (Or.inl hpos)
 
 /-- The Lambert W branch with integer index, using the upper-side convention on cuts. -/
+@[expose]
 def lambertW (k : ℤ) (z : ℂ) : ℂ :=
   (Classical.choice exists_lambertBranchFamily).value k z
 
@@ -470,13 +475,16 @@ lemma lambertW_eq_lambertBranchValue : lambertW = lambertBranchValue := by
   exact congrFun (congrFun (lambertBranchFamily_unique _ lambertConstructedFamily) k) z
 
 /-- Lower-side cut values; away from the cut this agrees with analytic continuation. -/
+@[expose]
 def lambertWLower (k : ℤ) (z : ℂ) : ℂ := star (lambertW (-k) (star z))
 
 /-- Wright omega with its unwinding-number branch convention. -/
+@[expose]
 def wrightOmega (z : ℂ) : ℂ :=
   lambertW ⌈(z.im - Real.pi) / (2 * Real.pi)⌉ (Complex.exp z)
 
 /-- The tree T-function on the principal branch. -/
+@[expose]
 def treeT (z : ℂ) : ℂ := -lambertW 0 (-z)
 
 /-- The Lambert inverse equation on every valid branch. -/
@@ -486,7 +494,8 @@ theorem lambertW_equation (k : ℤ) (z : ℂ) (hz : z ≠ 0 ∨ k = 0) :
   (Classical.choice exists_lambertBranchFamily).equation k z hz
 
 /-- Derivative polynomials, given by their full recurrence (4.13.4_2). -/
-@[dlmf 4.13.E4_2]
+@[expose,
+  dlmf 4.13.E4_2]
 def lambertDerivPolynomial : ℕ → Polynomial ℂ
   | 0 => 1
   | n + 1 => (1 + Polynomial.X) * (lambertDerivPolynomial n).derivative +
@@ -948,6 +957,7 @@ theorem lambertDerivPolynomial_natDegree (n : ℕ) : (lambertDerivPolynomial n).
   · rw [hl]; exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (by exact_mod_cast n.factorial_ne_zero)
 
 /-- The closed form of the `(m+1)`st derivative as a function of `w = W(z)`. -/
+@[expose]
 def lambertIteratedDerivForm (m : ℕ) (w : ℂ) : ℂ :=
   Complex.exp (-(m + 1 : ℂ) * w) * (lambertDerivPolynomial m).eval w / (1 + w) ^ (2 * m + 1)
 

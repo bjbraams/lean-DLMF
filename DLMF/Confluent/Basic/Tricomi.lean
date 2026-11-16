@@ -36,7 +36,7 @@ value, so `kummerU` uses `limUnder` there. The definition alone does not establi
 limit exists; that is `tendsto_kummerUConnection` in `DLMF.Confluent.BasicProperties.Continuity`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set Polynomial
 open scoped Real Nat Topology ENNReal Interval
@@ -46,6 +46,7 @@ namespace DLMF.Confluent
 
 /-- The connection formula for Tricomi's function at noninteger second parameter.
 At integers, totalized Gamma factors do not give the continued value. -/
+@[expose]
 def kummerUConnection (a b z : ℂ) : ℂ :=
   Gamma (1 - b) / Gamma (a - b + 1) * kummerM a b z +
     Gamma (b - 1) / Gamma a * z ^ (1 - b) * kummerM (a - b + 1) (2 - b) z
@@ -54,7 +55,8 @@ def kummerUConnection (a b z : ℂ) : ℂ :=
 by limits of the connection formula along noninteger parameters.
 The definition alone does not establish existence of these limits; a `Tendsto`
 theorem is required when using the integer branch. -/
-@[dlmf 13.2.E42]
+@[expose,
+  dlmf 13.2.E42]
 def kummerU (a b z : ℂ) : ℂ := by
   classical
   exact if ∀ k : ℤ, b ≠ k then kummerUConnection a b z else
@@ -62,6 +64,7 @@ def kummerU (a b z : ℂ) : ℂ := by
 
 /-- The noninteger connection formula on the logarithmic argument plane.
 The variable `w` represents a logarithm of the actual argument `exp w`. -/
+@[expose]
 def kummerUConnectionOnLog (a b w : ℂ) : ℂ :=
   Gamma (1 - b) / Gamma (a - b + 1) * kummerM a b (exp w) +
     Gamma (b - 1) / Gamma a * exp ((1 - b) * w) *

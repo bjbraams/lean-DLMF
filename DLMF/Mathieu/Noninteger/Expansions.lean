@@ -42,7 +42,7 @@ checked numerically with truncated tridiagonal eigenproblems for the recurrence 
 with `O(h⁻⁶)`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real Classical

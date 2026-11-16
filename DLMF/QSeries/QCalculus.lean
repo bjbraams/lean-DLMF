@@ -22,7 +22,7 @@ This file proves both halves of the `q`-fundamental theorem of calculus for Jack
 * `jacksonIntegral_qDeriv`: `∫₀ˣ δ_q f d_q t = f(x) - f(0)`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset Filter
 open scoped Topology

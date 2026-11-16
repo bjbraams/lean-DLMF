@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.Definitions
-public import DLMF.Bessel.Basic
+public import DLMF.Bessel.Basic.Definitions
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
@@ -17,7 +17,7 @@ The polynomial continuation retains complex parameters below the usual
 orthogonality range whenever the integral still converges.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex MeasureTheory Set DLMF.Bessel
 namespace DLMF.OrthogonalPolynomials
 

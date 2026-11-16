@@ -42,7 +42,7 @@ The relations to `E₁`, `Ei` and `li` (DLMF 6.2.1, 6.2.2, 6.2.4–6.2.8) and th
 are in `DLMF.ExpIntegrals.AnalyticProperties`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core

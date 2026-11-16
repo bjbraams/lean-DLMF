@@ -20,7 +20,7 @@ The half-line integral is absolutely convergent, and therefore converges as an o
 improper integral.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory DLMF.Hypergeometric
 open scoped Real Topology Nat ComplexConjugate

@@ -20,26 +20,30 @@ assert the conjectural identification of the factorial sum with the nine-j symbo
 The nine spins are ordered row by row as `a,b,c,d,e,f,g,h,i`.
 -/
 
-@[expose] public section
+public section
 
 namespace DLMF.WignerSymbols.NineJFactorialCoordinates
 
 /-- The five first-index factorial coordinates of RL-7.08. -/
+@[expose]
 def xParameters (v : Fin 9 → ℚ) : Fin 5 → ℚ :=
   ![2 * v 5, v 3 + v 4 - v 5, v 2 - v 5 + v 8,
     -v 3 + v 4 + v 5, v 2 + v 5 - v 8]
 
 /-- The five second-index factorial coordinates of RL-7.08. -/
+@[expose]
 def yParameters (v : Fin 9 → ℚ) : Fin 5 → ℚ :=
   ![-v 1 + v 4 + v 7, v 6 + v 7 - v 8, 2 * v 7 + 1,
     v 1 + v 4 - v 7, v 6 - v 7 + v 8]
 
 /-- The five third-index factorial coordinates of RL-7.08. -/
+@[expose]
 def zParameters (v : Fin 9 → ℚ) : Fin 5 → ℚ :=
   ![2 * v 0, -v 0 + v 1 + v 2, v 0 + v 3 + v 6 + 1,
     v 0 + v 3 - v 6, v 0 - v 1 + v 2]
 
 /-- The three coupled-index factorial coordinates of RL-7.08. -/
+@[expose]
 def pairParameters (v : Fin 9 → ℚ) : Fin 3 → ℚ :=
   ![v 0 + v 3 - v 7 + v 8, -v 1 + v 3 - v 5 + v 7, -v 0 + v 1 - v 5 + v 8]
 

@@ -49,7 +49,7 @@ coefficients `pcfAiryA`–`pcfAiryD` are continued to the turning point by their
 limits.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -61,51 +61,60 @@ open Polynomial
 
 /-- The exterior uniform coefficient U divided by `(t²-1)^(3s/2)` on the principal complex branch.
 -/
-@[dlmf 12.10.E8]
+@[expose,
+  dlmf 12.10.E8]
 def pcfOlverA (s : ℕ) (t : ℝ) : ℂ :=
   (((pcfOlverU s).eval t:ℝ):ℂ)/(t^2-1:ℂ)^(3*(s:ℂ)/2)
 
 /-- The interior uniform coefficient U divided by `(1-t²)^(3s/2)` on the principal complex branch.
 -/
-@[dlmf 12.10.E24]
+@[expose,
+  dlmf 12.10.E24]
 def pcfOlverATilde (s : ℕ) (t : ℝ) : ℂ :=
   (((pcfOlverU s).eval t:ℝ):ℂ)/(1-t^2:ℂ)^(3*(s:ℂ)/2)
 
 /-- The positive-parameter U coefficient obtained by substituting `-it` in the Olver polynomial
 and multiplying by `i^s`. -/
-@[dlmf 12.10.E27]
+@[expose,
+  dlmf 12.10.E27]
 def pcfOlverUBar (s : ℕ) (t : ℝ) : ℂ :=
   I^s*aeval (-I*t) (pcfOlverU s)
 
 /-- The exterior derivative coefficient V divided by `(t²-1)^(3s/2)`. -/
-@[dlmf 12.10.E8]
+@[expose,
+  dlmf 12.10.E8]
 def pcfOlverB (s : ℕ) (t : ℝ) : ℂ :=
   (((pcfOlverV s).eval t:ℝ):ℂ)/(t^2-1:ℂ)^(3*(s:ℂ)/2)
 
 /-- The interior derivative coefficient V divided by `(1-t²)^(3s/2)`. -/
-@[dlmf 12.10.E24]
+@[expose,
+  dlmf 12.10.E24]
 def pcfOlverBTilde (s : ℕ) (t : ℝ) : ℂ :=
   (((pcfOlverV s).eval t:ℝ):ℂ)/(1-t^2:ℂ)^(3*(s:ℂ)/2)
 
 /-- The positive-parameter V coefficient obtained by substituting `-it` in the Olver polynomial
 and multiplying by `i^s`. -/
-@[dlmf 12.10.E30]
+@[expose,
+  dlmf 12.10.E30]
 def pcfOlverVBar (s : ℕ) (t : ℝ) : ℂ :=
   I^s*aeval (-I*t) (pcfOlverV s)
 
 /-- The large-parameter limit uniform over `t ∈ S`, expressed as a filter on the pair `(μ,t)`. -/
+@[expose]
 def pcfUniformFilter (S : Set ℝ) : Filter (ℝ × ℝ) :=
   comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | p.2 ∈ S}
 
 /-- A cylinder expansion in even reciprocal powers of `μ`, with the remainder after every
 truncation bounded uniformly for `t ∈ S`. -/
+@[expose]
 def HasCylinderUniformExpansion (F : ℝ → ℝ → ℂ) (C : ℕ → ℝ → ℂ) (S : Set ℝ) : Prop :=
   ∀ N : ℕ, (fun p : ℝ × ℝ => F p.1 p.2-∑ s ∈ Finset.range N, C s p.2/(p.1:ℂ)^(2*s))
       =O[pcfUniformFilter S] (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*N:ℤ)))
 
 /-- The normalization condition for the negative-parameter cylinder expansion, with the prescribed
 Gamma coefficient series relative to `pcfH`. -/
-@[dlmf 12.10.E14]
+@[expose,
+  dlmf 12.10.E14]
 def IsCylinderGNormalizer (g : ℝ → ℂ) : Prop :=
   ∀ N : ℕ, (fun μ : ℝ => g μ/pcfH μ-1-1/2*∑ j ∈ Finset.range N, pcfGammaCoeff (j+1)/(μ^2/2:ℂ)^(j+1))
       =O[atTop] (fun μ : ℝ => (μ:ℂ)^(-(2*(N+1):ℤ)))
@@ -134,12 +143,14 @@ theorem pcf_negative_parameter_uniform  :
   sorry
 
 /-- The oscillatory cylinder phase `μ² η(t) - π/4`. -/
-@[dlmf 12.10.E22]
+@[expose,
+  dlmf 12.10.E22]
 def pcfKappa (μ t : ℝ) : ℝ :=
   μ^2*pcfEta t-π/4
 
 /-- The companion oscillatory cylinder phase `μ² η(t) + π/4`. -/
-@[dlmf 12.10.E22]
+@[expose,
+  dlmf 12.10.E22]
 def pcfChi (μ t : ℝ) : ℝ :=
   μ^2*pcfEta t+π/4
 
@@ -168,7 +179,8 @@ theorem pcf_oscillatory_parameter_uniform  :
 
 /-- The positive-parameter cylinder normalizer condition, with the alternating Gamma coefficient
 expansion of `g(μ) μ√2 H(μ)`. -/
-@[dlmf 12.10.E28]
+@[expose,
+  dlmf 12.10.E28]
 def IsCylinderGBarNormalizer (g : ℝ → ℂ) : Prop :=
   ∀ N : ℕ, (fun μ : ℝ => g μ*μ*Real.sqrt 2*pcfH μ-1-1/2*∑ j ∈ Finset.range N,
       (-1)^(j+1)*pcfGammaCoeff (j+1)/(μ^2/2:ℂ)^(j+1)) =O[atTop] (fun μ : ℝ => (μ:ℂ)^(-(2*(N+1):ℤ)))
@@ -178,15 +190,18 @@ def IsCylinderGBarNormalizer (g : ℝ → ℂ) : Prop :=
 
 /-- The auxiliary exterior coordinate `(t/√(t²-1)-1)/2` for the uniform cylinder coefficient
 recurrence. -/
-@[dlmf 12.10.E32]
+@[expose,
+  dlmf 12.10.E32]
 def pcfTau (t : ℝ) : ℝ :=
   (t/Real.sqrt (t^2-1)-1)/2
 
 /-- Polynomial primitive based at zero. -/
+@[expose]
 def pcfPolyPrimitive (p : Polynomial ℝ) : Polynomial ℝ :=
   p.sum (fun n c => C (c/(n+1))*X^(n+1))
 
 /-- Temme polynomials, with an explicit derivative-integral recursion. -/
+@[expose]
 def pcfTemmePoly : ℕ → Polynomial ℝ
   | 0 => 1
   | s+1 => -C 4*X^2*(X+1)^2*derivative (pcfTemmePoly s)-C (1/4:ℝ)*pcfPolyPrimitive
@@ -280,11 +295,13 @@ theorem pcfTemmePoly_recurrence (s : ℕ) (τ : ℝ) :
 
 /-- The real Airy turning-point coordinate, positive for `t ≥ 1` and negative for `t < 1`, defined
 from the exterior and interior cylinder phases. -/
-@[dlmf 12.10.E39]
+@[expose,
+  dlmf 12.10.E39]
 def pcfZeta (t : ℝ) : ℝ :=
   if 1 ≤ t then (3/2*pcfXi t)^(2/3:ℝ) else -(3/2*pcfEta t)^(2/3:ℝ)
 
 /-- Inverse turning-point coordinate; its domain and uniqueness are asserted separately. -/
+@[expose]
 def pcfInverseZeta (ζ : ℝ) : ℝ :=
   Classical.epsilon (fun t : ℝ => -1 < t ∧ pcfZeta t=ζ)
 
@@ -583,7 +600,8 @@ theorem CylinderTurningPoint.hasDerivAt_inverse {ζ : ℝ} (hζ : -(3*π/4)^(2/3
 
 /-- The fourth-root amplitude in the cylinder Airy expansion, with its removable value `2^(-1/6)`
 at the turning point. -/
-@[dlmf 12.10.E40]
+@[expose,
+  dlmf 12.10.E40]
 def pcfPhi (ζ : ℝ) : ℝ :=
   if ζ=0 then 2^(-1/6:ℝ) else (ζ/((pcfInverseZeta ζ)^2-1))^(1/4:ℝ)
 
@@ -597,6 +615,7 @@ theorem pcfZeta_analytic_at_one  :
   exact (CylinderTurningPoint.eq_airyCoord (le_of_lt ht)).symm
 
 /-- Degree-4 Taylor polynomial of `√(2+y)/√2`. -/
+@[expose]
 noncomputable def CylinderZetaTaylor.sqrtTaylor (y : ℝ) : ℝ := 1 + y/4 - y^2/32 +
     y^3/128 - 5*y^4/2048
 
@@ -635,10 +654,12 @@ theorem CylinderZetaTaylor.integral_pow (k : ℕ) :
   ring
 
 /-- The Airy average of `p(s) = s+1` at `1+u`. -/
+@[expose]
 noncomputable def CylinderZetaTaylor.airyAverage (u : ℝ) : ℝ :=
     DoubleZeroSqrt.airyAvg (fun s => s + 1) 1 (1 + u)
 
 /-- Degree-4 Taylor polynomial of `K/√2`. -/
+@[expose]
 noncomputable def CylinderZetaTaylor.airyAverageTaylor (u : ℝ) : ℝ := 2/3 + u/10 - u^2/112 +
     u^3/576 - 5*u^4/11264
 
@@ -718,6 +739,7 @@ theorem CylinderZetaTaylor.c_cube : ((2:ℝ)^(1/3:ℝ))^3 = 2 := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
 
 /-- Degree-4 Taylor polynomial of `((3/2)K)^{2/3}/2^{1/3}`. -/
+@[expose]
 noncomputable def CylinderZetaTaylor.zetaRatioTaylor (u : ℝ) : ℝ :=
   1 + u/10 - 2*u^2/175 + 37*u^3/15750 - 1849*u^4/3031875
 
@@ -801,10 +823,12 @@ theorem CylinderZetaTaylor.zeta_expansion :
   rw [CylinderZetaTaylor.zeta_eq (le_of_lt hu)]; ring
 
 /-- The printed inverse polynomial in `w = 2^{-1/3} ζ` minus `1`. -/
+@[expose]
 noncomputable def CylinderZetaTaylor.inverseTaylor (w : ℝ) : ℝ :=
   w-w^2/10+11*w^3/350-823*w^4/63000+150653*w^5/24255000
 
 /-- The residual of the inversion, `(v R(v) - w)/w⁶`. -/
+@[expose]
 noncomputable def CylinderZetaTaylor.inversionResidual (w : ℝ) : ℝ :=
   w*(w*(w*(w*(w*(w*(w*(w*(w*(w*(w*(w*(w*(w*(w*(w*(w*(w*(
     783876931167548774559650287/13221689470271539282265625000000000000000
@@ -908,17 +932,20 @@ theorem pcfInverseZeta_taylor  :
 
 /-- The product-form Airy coefficient alpha used in the turning-point expansion of the cylinder
 functions. -/
-@[dlmf 12.10.E43]
+@[expose,
+  dlmf 12.10.E43]
 def pcfAiryAlpha (m : ℕ) : ℝ :=
   (∏ j ∈ Finset.range (2*m), (2*m+1+2*j:ℝ))/((m.factorial:ℝ)*144^m)
 
 /-- The companion Airy coefficient beta, expressed as `-(6m+1)/(6m-1)` times alpha. -/
-@[dlmf 12.10.E43]
+@[expose,
+  dlmf 12.10.E43]
 def pcfAiryBeta (m : ℕ) : ℝ :=
   -(6*m+1:ℝ)/(6*m-1:ℝ)*pcfAiryAlpha m
 
 /-- Continuous coefficient at zero is supplied by a removable limit. -/
-@[dlmf 12.10.E42]
+@[expose,
+  dlmf 12.10.E42]
 def pcfAiryA (s : ℕ) (ζ : ℝ) : ℝ :=
   limUnder (𝓝[≠] ζ) (fun u : ℝ =>
       (∑ m ∈ Finset.range (2*s+1),
@@ -936,7 +963,8 @@ theorem pcfAiryA_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
   sorry
 
 /-- Continuous coefficient at zero is supplied by a removable limit. -/
-@[dlmf 12.10.E42]
+@[expose,
+  dlmf 12.10.E42]
 def pcfAiryB (s : ℕ) (ζ : ℝ) : ℝ :=
   limUnder (𝓝[≠] ζ) (fun u : ℝ =>
       -(∑ m ∈ Finset.range (2*s+1+1),
@@ -955,7 +983,8 @@ theorem pcfAiryB_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
   sorry
 
 /-- Continuous coefficient at zero is supplied by a removable limit. -/
-@[dlmf 12.10.E46]
+@[expose,
+  dlmf 12.10.E46]
 def pcfAiryC (s : ℕ) (ζ : ℝ) : ℝ :=
   limUnder (𝓝[≠] ζ) (fun u : ℝ =>
       -(∑ m ∈ Finset.range (2*s+1+1),
@@ -974,7 +1003,8 @@ theorem pcfAiryC_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
   sorry
 
 /-- Continuous coefficient at zero is supplied by a removable limit. -/
-@[dlmf 12.10.E46]
+@[expose,
+  dlmf 12.10.E46]
 def pcfAiryD (s : ℕ) (ζ : ℝ) : ℝ :=
   limUnder (𝓝[≠] ζ) (fun u : ℝ =>
       (∑ m ∈ Finset.range (2*s+1),
@@ -992,7 +1022,8 @@ theorem pcfAiryD_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
   sorry
 
 /-- The logarithmic derivative of the cylinder Airy amplitude `pcfPhi` in the zeta coordinate. -/
-@[dlmf 12.10.E45]
+@[expose,
+  dlmf 12.10.E45]
 def pcfAiryChi (ζ : ℝ) : ℝ :=
   deriv pcfPhi ζ/pcfPhi ζ
 

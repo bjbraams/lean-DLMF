@@ -31,7 +31,7 @@ Euler–Maclaurin continuation of the Riemann zeta function to `Re s > -2`.
   (t(t+1)/2 + 1/12) ln t - ln A + O(1/t)` as `t → ∞` (DLMF 5.17.5).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory intervalIntegral
 
@@ -56,6 +56,7 @@ Hence `V(n) → 0`, so `V = 0` and `D = B`.
 namespace BarnesAsymp
 
 /-- The local Euler–Maclaurin error on `[n, n+1]` for `x ↦ x^{-s}`, with the `B₂` correction. -/
+@[expose]
 def zetaTerm (s : ℂ) (n : ℕ) : ℂ :=
   ((n : ℂ) ^ (-s) + ((n : ℂ) + 1) ^ (-s)) / 2 -
     (((n : ℂ) + 1) ^ (1 - s) - (n : ℂ) ^ (1 - s)) / (1 - s) +
@@ -271,6 +272,7 @@ theorem differentiableAt_zetaTerm {s : ℂ} (hs : s ≠ 1) (n : ℕ) (hn : 1 ≤
       hs1)).add ((differentiableAt_id.div_const 12).mul ((e3 _ hn1).sub (e3 _ hn0)))
 
 /-- The domain: the half-plane `re s > -2` slit along `[1, ∞)`. -/
+@[expose]
 def zetaDom : Set ℂ := {s | -2 < s.re} \ {s | s.im = 0 ∧ 1 ≤ s.re}
 
 /-- The domain `zetaDom` is open. -/
@@ -317,9 +319,11 @@ theorem isPreconnected_zetaDom : IsPreconnected zetaDom := by
   exact (hstar.isPathConnected h0).isConnected.isPreconnected
 
 /-- The continued series. -/
+@[expose]
 def zetaSeries (s : ℂ) : ℂ := ∑' i : ℕ, zetaTerm s (i + 1)
 
 /-- The Euler–Maclaurin continuation of `ζ` to `re s > -2`. -/
+@[expose]
 def zetaEM (s : ℂ) : ℂ := 1 / (s - 1) + 1 / 2 + s / 12 + zetaSeries s
 
 /-- The series `∑ zetaTerm s (i + 1)` is holomorphic on `zetaDom`. -/
@@ -420,6 +424,7 @@ theorem eqOn_zeta_zetaEM : Set.EqOn riemannZeta zetaEM zetaDom := by
   filter_upwards [this] with s hs using zeta_eq_zetaEM hs
 
 /-- The derivative at `s = -1` of the `n`-th term. -/
+@[expose]
 def dz (n : ℕ) : ℝ :=
   -((n : ℝ) * Real.log n + ((n : ℝ) + 1) * Real.log ((n : ℝ) + 1)) / 2 +
     (((n : ℝ) + 1) ^ 2 * Real.log ((n : ℝ) + 1) - (n : ℝ) ^ 2 * Real.log n) / 2 -
@@ -451,6 +456,7 @@ theorem hasDerivAt_zetaTerm (n : ℕ) (hn : 1 ≤ n) :
   ring
 
 /-- The normalized hyperfactorial sequence. -/
+@[expose]
 def hseq (N : ℕ) : ℝ := ∑ k ∈ Finset.range (N + 1), (k : ℝ) * Real.log k -
     ((N : ℝ) ^ 2 / 2 + N / 2 + 1 / 12) * Real.log N + (N : ℝ) ^ 2 / 4
 
@@ -596,9 +602,11 @@ theorem continuousOn_logGamma : ContinuousOn (fun t => Real.log (Real.Gamma t)) 
   exact (hc.log (Real.Gamma_pos_of_pos ht').ne').continuousWithinAt
 
 /-- `Ψ(t) = ∫₀¹ x log Γ(x+t) dx`. -/
+@[expose]
 def barnesPsi (t : ℝ) : ℝ := ∫ x in (0 : ℝ)..1, x * Real.log (Real.Gamma (x + t))
 
 /-- The comparison function `B(t)`. -/
+@[expose]
 def barnesB (t : ℝ) : ℝ :=
   (t / 2 + 1 / 12) * Real.log t - t / 2 + Real.log (2 * π) / 4 - barnesPsi t
 
@@ -731,9 +739,11 @@ theorem hasDerivAt_integral_one {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Ioi 
     (hf.stronglyMeasurableAtFilter isOpen_Ioi y hy) (hf.continuousAt (Ioi_mem_nhds hy))
 
 /-- `Λ(y) = ∫₁^y log Γ`. -/
+@[expose]
 def barnesLam (y : ℝ) : ℝ := ∫ u in (1 : ℝ)..y, Real.log (Real.Gamma u)
 
 /-- `P(y) = ∫₁^y u log Γ(u) du`. -/
+@[expose]
 def barnesP (y : ℝ) : ℝ := ∫ u in (1 : ℝ)..y, u * Real.log (Real.Gamma u)
 
 /-- `u ↦ u log Γ(u)` is continuous on `(0, ∞)`. -/
@@ -778,12 +788,14 @@ theorem barnesPsi_eq {t : ℝ} (ht : 0 < t) :
       (intervalIntegrable_of_pos continuousOn_logGamma one_pos ht)]
 
 /-- The function in 5.17.5. -/
+@[expose]
 def barnesD (t : ℝ) : ℝ :=
   Real.log (barnesGSucc t).re -
     ((1 / 4) * t ^ 2 + t * Real.log (Real.Gamma (t + 1)) -
       ((1 / 2) * t * (t + 1) + 1 / 12) * Real.log t - Real.log glaisherKinkelin)
 
 /-- `D - B` in terms of `Λ` and `P`. -/
+@[expose]
 def barnesV (t : ℝ) : ℝ :=
   t / 2 * Real.log (2 * π) - 3 * t ^ 2 / 4 + t ^ 2 / 2 * Real.log t - barnesLam (t + 1) +
     ((barnesP (t + 1) - barnesP t) - t * (barnesLam (t + 1) - barnesLam t)) +
@@ -800,6 +812,7 @@ theorem barnesD_sub_barnesB {t : ℝ} (ht : 0 < t) : barnesD t - barnesB t = bar
   ring
 
 /-- The derivative of `V`. -/
+@[expose]
 def barnesW (t : ℝ) : ℝ :=
   Real.log (2 * π) / 2 - t + t * Real.log t - (barnesLam (t + 1) - barnesLam t)
 

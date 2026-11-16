@@ -27,7 +27,7 @@ definitions so that the definitions files import only definitions; the proofs re
   the normalized eigenfunction factor and its defining property (DLMF §30.4(i)).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real Classical

@@ -18,7 +18,7 @@ Mellin Parseval then gives DLMF 9.12.24 throughout `|arg(-z)| < 2π/3`, includin
 integrability on every vertical line `-1 < Re s < 0` and convergence of both improper tails.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology

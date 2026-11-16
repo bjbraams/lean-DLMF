@@ -19,7 +19,7 @@ an integrable logarithmic monomial and identifies the endpoint with the derivati
 of the Riemann zeta function.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory intervalIntegral
 open scoped Nat Real Topology
@@ -268,6 +268,7 @@ lemma hasDerivAt_deriv_hurwitzZetaComplex_zero_param {a : ℂ} (ha : 0 < a.re) :
 namespace HurwitzOrderDerivatives
 
 /-- The order derivative at `-n` corrected by `Hₙ ζ(-n, a)`; this is an Appell family in `a`. -/
+@[expose]
 def harmonicCorrection (n : ℕ) (a : ℂ) : ℂ :=
   deriv (fun s => hurwitzZetaComplex s a) (-n) + (harmonic n : ℂ) * hurwitzZetaComplex (-n) a
 

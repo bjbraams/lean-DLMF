@@ -40,7 +40,7 @@ The conventions for theta functions are described in the module docstring of
 `DLMF.Weierstrass.Relations`.
 -/
 
-@[expose] public section
+public section
 
 open Complex PeriodPair DLMF.Elliptic DLMF.Theta DLMF.JacobiElliptic MeasureTheory
 
@@ -57,6 +57,7 @@ namespace HalfPeriods
 variable (H : HalfPeriods)
 
 /-- `θ₁'''(0|τ)`. -/
+@[expose]
 def thetaOneTripleDerivNull (τ : ℂ) : ℂ := iteratedDeriv 3 (fun z ↦ jacobiThetaOneTau z τ) 0
 
 /-! ### Helpers (p23R1): `σ` in terms of `θ₁`, Legendre's relation, `℘` in theta form -/
@@ -268,6 +269,7 @@ private lemma weierstrassSigma_eq_of_zeros_quasiPeriodic {f : ℂ → ℂ} (hf :
     exact this.symm
 
 /-- The theta-function expression of DLMF 23.6.9. -/
+@[expose]
 noncomputable def weierstrassSigmaTheta (z : ℂ) : ℂ :=
   2 * H.ω₁ * cexp (H.eta 1 * z ^ 2 / (2 * H.ω₁)) *
     jacobiThetaOneTau (π * z / (2 * H.ω₁)) H.tau / (π * jacobiThetaOneDerivNullTau H.tau)

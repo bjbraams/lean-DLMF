@@ -27,7 +27,7 @@ quasi-periodicity, half-period translations and analyticity of DLMF §20.2(i)–
 * `jacobiThetaNullTau_ne_zero`: `θ₂(0|τ), θ₃(0|τ), θ₄(0|τ) ≠ 0` for `Im τ > 0`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real

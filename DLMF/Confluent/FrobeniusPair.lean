@@ -15,7 +15,7 @@ synopsis AAR-4.1–4.4. The principal slit fixes the power z^(1-c), while
 noninteger c makes both ordinary Kummer denominators regular.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex
 

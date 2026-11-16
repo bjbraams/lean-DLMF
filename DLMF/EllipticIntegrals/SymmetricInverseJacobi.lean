@@ -36,7 +36,7 @@ real `x` of either sign are corrected to `x ≥ 0` where the left side is not ev
 * NIST DLMF §19.25(v).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set MeasureTheory
 open scoped Real

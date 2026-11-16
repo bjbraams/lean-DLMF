@@ -40,7 +40,7 @@ product `DLMF.QSeries.jacobi_triple_product` (DLMF 17.8.1) is the source of the 
 formulas.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Topology
 
@@ -640,6 +640,7 @@ private lemma hasSum_four_mul_pow_mul_sin {a z : ℂ} (h1 : ‖a * cexp (2 * I *
     ring
 
 /-- The product `∏ (1 - 2bQ^k cos 2w + (bQ^k)²)` (helper for 20.5.10–20.5.13). -/
+@[expose]
 def thetaCosProduct (b Q w : ℂ) : ℂ := ∏' k : ℕ,
     (1 - 2 * (b * Q ^ k) * cos (2 * w) + (b * Q ^ k) ^ 2)
 

@@ -18,17 +18,19 @@ series proves DLMF 13.8.17 for every complex argument. The scaled-Gamma ratio co
 the direct coefficient correction to the normalization printed in DLMF.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set Asymptotics
 open scoped Real Topology Nat
 
 namespace DLMF.Confluent.KummerLargeParameter
 
 /-- The ratio `(a)_n/(a/ν)_n`, written as a product of real factors. -/
+@[expose]
 def ratioCoefficient (ν a : ℝ) (n : ℕ) : ℝ :=
   ∏ j ∈ Finset.range n, ν * (a + j) / (a + ν * j)
 
 /-- The first correction coefficient in the joint-parameter expansion of the ratio. -/
+@[expose]
 def firstCoefficient (ν : ℝ) (n : ℕ) : ℝ :=
   ν ^ n * (1 - ν) * n * (n - 1 : ℝ) / 2
 

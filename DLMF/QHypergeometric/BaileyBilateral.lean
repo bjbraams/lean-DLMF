@@ -13,9 +13,22 @@ public import DLMF.QHypergeometric.BasicSummations.Heine
 The bilateral `₂ψ₂` summation of DLMF 17.8.4 follows from the Bailey–Daum `₂φ₁`
 summation by continuation in the reciprocal of an upper parameter. Multiplication by
 the denominator products removes its apparent parameter singularities.
+
+## Main results
+
+* `QHypergeometric.BaileyBilateral.reversedProduct`: The polynomial `xⁿ(d/x;q)ₙ`, including its
+  value at `x = 0`.
+* `QHypergeometric.BaileyBilateral.reversedProduct_eq`: The polynomial form of a shifted factorial
+  with reciprocal parameter.
+* `QHypergeometric.BaileyBilateral.norm_reversedProduct_le`: A geometric bound for the reversed
+  polynomial on a closed disk.
+* `QHypergeometric.BaileyBilateral.positiveTerm`: The denominator-cleared positive terms of
+  Bailey's bilateral series.
+* `QHypergeometric.BaileyBilateral.negativeTerm`: The denominator-cleared negative terms, with
+  negative index `-n`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset Set
 open scoped Topology
@@ -24,6 +37,7 @@ open DLMF.QSeries
 namespace DLMF.QHypergeometric.BaileyBilateral
 
 /-- The polynomial `xⁿ(d/x;q)ₙ`, including its value at `x = 0`. -/
+@[expose]
 def reversedProduct (d q x : ℂ) (n : ℕ) : ℂ :=
   ∏ j ∈ range n, (x - d * q ^ j)
 
@@ -69,6 +83,7 @@ lemma norm_reversedProduct_le {d q x : ℂ} {r : ℝ} (hq : ‖q‖ < 1) (hr : 0
     _ = ‖d‖ / (r * (1 - ‖q‖)) := by rw [div_mul_eq_div_mul_one_div]; ring
 
 /-- The denominator-cleared positive terms of Bailey's bilateral series. -/
+@[expose]
 def positiveTerm (a b q x : ℂ) (n : ℕ) : ℂ :=
   qPochhammer b q n * reversedProduct 1 q x n *
     qPochhammerInf (a * q / b * q ^ n) q *
@@ -76,6 +91,7 @@ def positiveTerm (a b q x : ℂ) (n : ℕ) : ℂ :=
     qPochhammerInf (q * x) q * qPochhammerInf (-a * q * x / b) q * (-a * q / b) ^ n
 
 /-- The denominator-cleared negative terms, with negative index `-n`. -/
+@[expose]
 def negativeTerm (a b q x : ℂ) (n : ℕ) : ℂ :=
   qPochhammer (b / a) q n * reversedProduct (1 / a) q x n *
     qPochhammerInf (a * q / b) q * qPochhammerInf (a * q * x) q *
@@ -83,17 +99,20 @@ def negativeTerm (a b q x : ℂ) (n : ℕ) : ℂ :=
     (qPochhammer (q / b) q n)⁻¹ * (-a * q / b) ^ n
 
 /-- The entire product obtained by clearing Bailey's quotient. -/
+@[expose]
 def productSide (a b q x : ℂ) : ℂ :=
   qPochhammerInf (a * q * x / b) q *
     qPochhammerListInf [a * q ^ 2 / b ^ 2, a * q ^ 2 * x ^ 2, q ^ 2, a * q, q / a] (q ^ 2) /
       qPochhammerInf (q / b) q
 
 /-- The common clearing product for the two halves of the bilateral series. -/
+@[expose]
 def denominator (a b q x : ℂ) : ℂ :=
   qPochhammerInf (a * q / b) q * qPochhammerInf (a * q * x) q *
     qPochhammerInf (q * x) q * qPochhammerInf (-a * q * x / b) q
 
 /-- The cleared bilateral term, polynomial in the reciprocal parameter. -/
+@[expose]
 def term (a b q x : ℂ) : ℤ → ℂ
   | .ofNat n => positiveTerm a b q x n
   | .negSucc n => negativeTerm a b q x (n + 1)
@@ -377,6 +396,7 @@ lemma qPochhammer_div_pow_ne_zero {b q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
   exact mul_ne_zero (pow_ne_zero _ (neg_ne_zero.mpr hb)) hfin hs.symm
 
 /-- The constant in the unilateral series obtained by shifting the bilateral index. -/
+@[expose]
 def shiftFactor (a b q : ℂ) (m : ℕ) : ℂ :=
   qPochhammerInf q q * qPochhammerInf (q ^ (m + 1) / a) q *
     qPochhammerInf (-q ^ (m + 1) / b) q /

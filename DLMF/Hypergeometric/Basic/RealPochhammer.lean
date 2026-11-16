@@ -21,7 +21,7 @@ and the binomial series `hasSum_pochhammer_div_factorial` are in
 * `pochhammer_ofReal`: Pochhammer symbols of real arguments are real.
 -/
 
-@[expose] public section
+public section
 
 open Complex FormalMultilinearSeries
 open scoped Topology ENNReal

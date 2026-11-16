@@ -35,7 +35,7 @@ At `m = 0`, with `c = √(1-n)`,
 on `(-π/2, π/2)` but is smooth on all of `ℝ`.
 -/
 
-@[expose] public section
+public section
 
 open Real Set Filter
 open scoped Topology

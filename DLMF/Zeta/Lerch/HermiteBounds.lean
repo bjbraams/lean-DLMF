@@ -17,7 +17,7 @@ bounds for sine and cosine, this gives a common integrable majorant for bounded 
 logarithmic arguments in any smaller strip `|Im w| ≤ θ < 2π`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology

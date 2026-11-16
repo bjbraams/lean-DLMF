@@ -32,19 +32,22 @@ unordered `tsum`. The bilateral integral `jacksonBilateral` is defined in
 * `jackson_bilateral_limit`, `jackson_bilateral_natural_limit`: the bilateral integral 17.2.48.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set MeasureTheory Asymptotics
 open scoped Real Topology
 open DLMF.QSeries
 namespace DLMF.QHypergeometric
 
 /-- A finite two-endpoint Jackson integral, reusing the existing integral from zero. -/
+@[expose]
 def jacksonBetween (q a b : ℂ) (f : ℂ → ℂ) : ℂ :=
   DLMF.QSeries.jacksonIntegral q b f-DLMF.QSeries.jacksonIntegral q a f
 /-- Natural-order convergence of the finite-interval Jackson series, permitting conditional sums. -/
+@[expose]
 def HasNaturalJacksonIntegral (q a : ℂ) (f : ℂ → ℂ) (v : ℂ) : Prop :=
   Tendsto (fun N : ℕ => a*(1-q)*∑ j∈range N, f (a*q^j)*q^j) atTop (𝓝 v)
 /-- Bilateral natural convergence means convergence of both tails separately. -/
+@[expose]
 def HasNaturalJacksonBilateral (q : ℂ) (f : ℂ → ℂ) (v : ℂ) : Prop :=
   ∃ vp vm : ℂ,
     Tendsto (fun N : ℕ => ∑ j∈range N, q^j*f (q^j)) atTop (𝓝 vp) ∧

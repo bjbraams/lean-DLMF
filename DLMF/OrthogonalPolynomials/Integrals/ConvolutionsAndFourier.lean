@@ -33,7 +33,7 @@ Jacobi fractional integral reduces to the fractional integral of the regularized
 function.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 

@@ -37,7 +37,7 @@ square integrable" is formalized as: `f` is differentiable with derivative `f'`,
 statements.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory intervalIntegral
 open scoped Topology

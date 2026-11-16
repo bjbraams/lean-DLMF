@@ -17,13 +17,14 @@ dilation of the unit-parameter Frobenius series, with its positive-real
 parameter power and chosen residue logarithm explicit.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set
 open scoped Topology
 namespace DLMF.AsymptoticApproximations.SimplePoleConnection
 
 /-- The large-parameter recessive solution normalized like sqrt(zeta)*I_nu.
 The logarithmic argument fixes the sheet; u is positive in all theorems. -/
+@[expose]
 def parameterRecessive (ν : ℝ) (ψ : ℂ → ℂ) (u : ℝ) (w : ℂ) : ℂ :=
   (u : ℂ)⁻¹ * recessive ν (ODE.SimplePoleScaling.perturbation ψ u)
     (w + 2 * Real.log u)

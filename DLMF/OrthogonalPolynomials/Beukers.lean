@@ -16,7 +16,7 @@ The supporting lemmas of Andrews, Askey and Roy, *Special Functions*, §7.7.
 The final irrationality statement is already `irrational_riemannZeta_three`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter MeasureTheory
 open scoped Topology Real

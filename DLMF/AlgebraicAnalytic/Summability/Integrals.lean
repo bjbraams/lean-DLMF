@@ -45,7 +45,7 @@ limit is `-â„‹(f)(x)`: by 1.15.40 and 1.14.42 the kernels are `(x - t)/((x - t)Â
 `tendsto_im_poissonCauchyIntegral` states the corrected form.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter Topology
 

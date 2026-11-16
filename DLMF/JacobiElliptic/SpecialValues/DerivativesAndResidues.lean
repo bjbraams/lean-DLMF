@@ -33,7 +33,7 @@ Table 22.4.3.
 the form stated in `jacobiDc_specialDerivs`.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Elliptic Filter
 

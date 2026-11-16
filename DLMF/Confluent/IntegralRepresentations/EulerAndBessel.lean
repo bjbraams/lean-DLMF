@@ -49,7 +49,7 @@ parameter. At `z = 0` the totalized values of the two sides of 13.4.7 differ.
 This module uses results of the Tau Ceti contributors; see also `CREDITS.md`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory intervalIntegral
 
@@ -721,6 +721,7 @@ private lemma ofReal_cpow_eq_exp_log_aux {r : ℝ} (hr : 0 < r) (c : ℂ) :
   rw [cpow_def_of_ne_zero (by exact_mod_cast hr.ne'), ← ofReal_log hr.le, mul_comm]
 
 /-- The double integrand behind DLMF 13.4.7. -/
+@[expose]
 def besselKUKernel (a b : ℂ) (x : ℝ) (t s : ℝ) : ℂ :=
   exp (-(t : ℂ)) * (t : ℂ) ^ (a - b) * (exp (-(s : ℂ) - x * t / s) * (s : ℂ) ^ (b - 2))
 

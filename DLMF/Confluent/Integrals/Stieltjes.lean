@@ -38,7 +38,7 @@ recurrence. The Stieltjes representations are proved in the right half-plane by 
 case of 13.4.6 follows by the recurrence `KummerIntegrals.kummerU_rel`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory FormalMultilinearSeries
 
@@ -91,6 +91,7 @@ theorem neg_ofReal_mem_cutPlane {t : ℝ} (ht : 0 ≤ t) : (-(t : ℂ)) ∈ cutP
   exact Or.inl (by simp; linarith)
 
 /-- The kernel of the Gauss–Laplace representation 13.4.8. -/
+@[expose]
 def kummerUGaussKernel (a b c z : ℂ) (t : ℝ) : ℂ :=
   exp (-z * t) * (t : ℂ) ^ (c - 1) * regularizedGaussHypergeometric a (a - b + 1) c (-(t : ℂ))
 
@@ -747,8 +748,7 @@ Fubini against `1/(t+z) = ∫ e^{-(t+z)s} ds`, the Kummer Laplace transform 13.1
 Tricomi's Laplace integral 13.4.4, continued from the right half-plane; the decay
 `𝐌(a,b,-t) = O(t^{-Re a})` (`DLMF.Confluent.KummerDecay`) gives convergence. The step
 `n ↦ n + 1` combines the contiguous relation 13.3.20 (`n = 1`) of `𝐌` with its Tricomi
-counterpart `KummerIntegrals.kummerU_rel`. (Moved unchanged from `IntegralRepresentations`, which
-precedes the Laplace transforms in the import order.) -/
+counterpart `KummerIntegrals.kummerU_rel`. -/
 @[dlmf 13.4.E6]
 theorem kummerU_stieltjes_regularized {a b z : ℂ} (n : ℕ) (hz : z ∈ slitPlane)
     (hn0 : -b.re < n) (hn1 : (n : ℝ) < 1 + (a - b).re) :

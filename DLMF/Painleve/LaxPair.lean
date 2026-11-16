@@ -37,7 +37,7 @@ The file contains the compatibility identities only, not the existence of a fund
 matrix or the global isomonodromy and Stokes theorems.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Matrix
 open scoped Matrix.Norms.Elementwise
@@ -47,23 +47,29 @@ namespace DLMF.Painleve
 variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- The diagonal matrix `J`, Beals–Wong (15.4.13). -/
+@[expose]
 def laxJ : Matrix (Fin 2) (Fin 2) 𝕜 := !![1, 0; 0, -1]
 
 /-- The exchange matrix `J₂`, Beals–Wong (15.4.13). -/
+@[expose]
 def laxS : Matrix (Fin 2) (Fin 2) 𝕜 := !![0, 1; 1, 0]
 
 /-- The skew exchange matrix `J₃`, Beals–Wong (15.4.13). -/
+@[expose]
 def laxK : Matrix (Fin 2) (Fin 2) 𝕜 := !![0, 1; -1, 0]
 
 /-- The coefficient of `Ψ_x = B Ψ` in the Painlevé II linear system. -/
+@[expose]
 def laxB (u l : 𝕜) : Matrix (Fin 2) (Fin 2) 𝕜 := !![l, u; u, -l]
 
 /-- The polynomial coefficient of `λ Ψ_λ = A Ψ`, where `v` stands for `u'`. -/
+@[expose]
 def laxA (c x u v l : 𝕜) : Matrix (Fin 2) (Fin 2) 𝕜 :=
   !![-4 * l ^ 3 + l * (x + 2 * u ^ 2), -4 * l ^ 2 * u - 2 * l * v + c;
      -4 * l ^ 2 * u + 2 * l * v + c, 4 * l ^ 3 - l * (x + 2 * u ^ 2)]
 
 /-- The `x` derivative of `A`, where `u'=v` and `v'=w`. -/
+@[expose]
 def laxAx (u v w l : 𝕜) : Matrix (Fin 2) (Fin 2) 𝕜 :=
   !![l * (1 + 4 * u * v), -4 * l ^ 2 * v - 2 * l * w;
      -4 * l ^ 2 * v + 2 * l * w, -l * (1 + 4 * u * v)]

@@ -9,6 +9,11 @@ public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import DLMFMathlib.Analysis.Complex.ParameterContinuity
+import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+import Mathlib.Topology.Algebra.Module.Equiv.Pi
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 /-!
 # Coordinate derivatives of jointly analytic functions
@@ -16,6 +21,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 The coordinate partial derivatives of an analytic function on `ℂ × ℂ` are analytic and
 its two mixed partial derivatives agree. The proofs express coordinate derivatives as
 evaluations of Fréchet derivatives, then apply symmetry of the second Fréchet derivative.
+Joint analyticity from separate analyticity uses TauCeti's Osgood theorem; Cauchy circle
+integrals give joint analyticity of divided differences and removable sine quotients.
 
 ## Main results
 
@@ -24,10 +31,14 @@ evaluations of Fréchet derivatives, then apply symmetry of the second Fréchet 
 * `Complex.analyticAt_deriv_fst`, `Complex.analyticAt_deriv_snd`: coordinate partial
   derivatives of jointly analytic functions are jointly analytic.
 * `Complex.deriv_snd_deriv_fst_comm`: the mixed partial derivatives commute.
+* `Complex.analyticOnNhd_prod_of_continuous_of_differentiable`: joint analyticity from
+  continuity and separate differentiability, via TauCeti's Osgood theorem.
+* `Complex.analyticOnNhd_dslope_snd`: joint analyticity of divided differences.
+* `Complex.analyticOnNhd_div_sin_mul_pi_extension`: joint analyticity across integer orders.
 -/
 
-open Filter Set
-open scoped Topology
+open Filter Set Metric
+open scoped Topology Real Classical
 @[expose] public noncomputable section
 namespace Complex
 
@@ -106,5 +117,181 @@ lemma deriv_snd_deriv_fst_comm {F : ℂ × ℂ → ℂ} {x y : ℂ}
       deriv (fun z => deriv (fun w => F (z, w)) y) x := by
   rw [mixed_y_x_hessian hF, mixed_x_y_hessian hF]
   exact (hF.contDiffAt (n := ⊤)).isSymmSndFDerivAt le_top |>.eq _ _
+
+/-- A continuous complex function on a product that is entire in each coordinate is jointly entire.
+This is the two-coordinate form of TauCeti's Osgood theorem. -/
+theorem analyticOnNhd_prod_of_continuous_of_differentiable {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] {F : ℂ × ℂ → E} (hc : Continuous F)
+    (hfst : ∀ y, Differentiable ℂ (fun x => F (x, y)))
+    (hsnd : ∀ x, Differentiable ℂ (fun y => F (x, y))) :
+    AnalyticOnNhd ℂ F Set.univ := by
+  have hc' : Continuous (fun v : Fin 2 → ℂ => F (v 0, v 1)) :=
+    hc.comp ((continuous_apply 0).prodMk (continuous_apply 1))
+  have hA : AnalyticOnNhd ℂ (fun v : Fin 2 → ℂ => F (v 0, v 1)) Set.univ := by
+    refine hc'.continuousOn.analyticOnNhd_of_differentiableAt_update isOpen_univ ?_
+    intro v _ i
+    fin_cases i
+    · simpa using (hfst (v 1)).differentiableAt (x := v 0)
+    · simpa using (hsnd (v 0)).differentiableAt (x := v 1)
+  intro p _
+  simpa only [Function.comp_def, ContinuousLinearEquiv.finTwoArrow_symm_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Prod.mk.eta] using
+    (hA ((ContinuousLinearEquiv.finTwoArrow ℂ ℂ).symm p) (mem_univ _)).comp
+    ((ContinuousLinearEquiv.finTwoArrow ℂ ℂ).symm.analyticAt p)
+
+
+/-- The divided difference of a jointly entire family is jointly entire in its parameter and
+its second argument, with the derivative as its value at the base point. -/
+theorem analyticOnNhd_dslope_snd {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    [FiniteDimensional ℂ V] {F : V × ℂ → ℂ} (hF : AnalyticOnNhd ℂ F univ) (c : ℂ) :
+    AnalyticOnNhd ℂ (fun p : V × ℂ => dslope (fun z => F (p.1, z)) c p.2) univ := by
+  intro p _
+  let R : ℝ := ‖p.2 - c‖ + 1
+  have hR : 0 < R := by dsimp [R]; positivity
+  have hpR : p.2 ∈ ball c R := by simp [R, mem_ball, dist_eq_norm]
+  have hA : AnalyticAt ℂ
+      (fun q : V × ℂ => (2 * π * I : ℂ)⁻¹ •
+        ∮ z in C(c, R), (z - q.2)⁻¹ * ((F (q.1, z) - F (q.1, c)) / (z - c))) p := by
+    have hCircle : AnalyticAt ℂ (fun q : V × ℂ =>
+        ∮ z in C(c, R), (z - q.2)⁻¹ * ((F (q.1, z) - F (q.1, c)) / (z - c))) p := by
+      refine TauCeti.analyticAt_circleIntegral (c := c) (R := R)
+        (p₀ := p) (f := fun q : (V × ℂ) × ℂ =>
+          (q.2 - q.1.2)⁻¹ * ((F (q.1.1, q.2) - F (q.1.1, c)) / (q.2 - c))) ?_
+      intro z hz
+      have hzc : z - c ≠ 0 := sub_ne_zero.mpr (ne_of_mem_sphere
+        (by simpa [abs_of_pos hR] using hz) hR.ne')
+      have hzp : z - p.2 ≠ 0 := by
+        intro he
+        have heq : z = p.2 := sub_eq_zero.mp he
+        subst z
+        have hdist : dist p.2 c = R := by simpa [abs_of_pos hR] using mem_sphere.mp hz
+        exact (mem_ball.mp hpR).ne hdist
+      have h₁ : AnalyticAt ℂ (fun q : (V × ℂ) × ℂ => q.2 - q.1.2) (p, z) :=
+        analyticAt_snd.sub (analyticAt_snd.comp analyticAt_fst)
+      have h₂ : AnalyticAt ℂ (fun q : (V × ℂ) × ℂ =>
+          F (q.1.1, q.2) - F (q.1.1, c)) (p, z) :=
+        ((hF (p.1, z) (mem_univ _)).comp_of_eq
+          ((analyticAt_fst.comp analyticAt_fst).prod analyticAt_snd) rfl).fun_sub
+        ((hF (p.1, c) (mem_univ _)).comp_of_eq
+          ((analyticAt_fst.comp analyticAt_fst).prod analyticAt_const) rfl)
+      exact (h₁.inv hzp).fun_mul (h₂.fun_div (analyticAt_snd.fun_sub analyticAt_const) hzc)
+    exact hCircle.fun_const_smul
+  apply hA.congr
+  filter_upwards [(continuous_snd.continuousAt.preimage_mem_nhds
+    (isOpen_ball.mem_nhds hpR))] with q hq
+  have hline : Differentiable ℂ (fun z => F (q.1, z)) :=
+    fun z => ((hF _ (mem_univ _)).comp (analyticAt_const.prod analyticAt_id)).differentiableAt
+  rw [dslope_eq_circleIntegral hline c hq, circleIntegral]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro θ _
+  simp only [deriv_circleMap, smul_eq_mul]
+
+/-- The integer-order limit completion of a sine quotient equals a quotient of divided
+differences wherever the latter denominator is nonzero. -/
+theorem div_sin_mul_pi_extension_eq_dslope {F : ℂ × ℂ → ℂ}
+    (hF : AnalyticOnNhd ℂ F univ) (hzero : ∀ n : ℤ, ∀ w, F (n, w) = 0)
+    (n : ℤ) (μ w : ℂ)
+    (hds : dslope (fun ν : ℂ => sin (ν * π)) (n : ℂ) μ ≠ 0) :
+    (if ∃ k : ℤ, μ = k then
+      limUnder (𝓝[≠] μ) (fun ν => F (ν, w) / sin (ν * π))
+     else F (μ, w) / sin (μ * π)) =
+      dslope (fun ν => F (ν, w)) (n : ℂ) μ /
+        dslope (fun ν : ℂ => sin (ν * π)) (n : ℂ) μ := by
+  classical
+  have hline : Differentiable ℂ (fun ν => F (ν, w)) := fun ν =>
+    ((hF (ν, w) (mem_univ _)).comp_of_eq (analyticAt_id.prod analyticAt_const) rfl).differentiableAt
+  have heq (ν : ℂ) (hν : ν ≠ (n : ℂ)) :
+      dslope (fun ν => F (ν, w)) (n : ℂ) ν /
+          dslope (fun ν : ℂ => sin (ν * π)) (n : ℂ) ν = F (ν, w) / sin (ν * π) := by
+    rw [dslope_of_ne _ hν, dslope_of_ne _ hν, slope_def_field, slope_def_field,
+      hzero, Complex.sin_int_mul_pi, sub_zero, sub_zero]
+    exact div_div_div_cancel_right₀ (sub_ne_zero.mpr hν) _ _
+  by_cases hμ : μ = n
+  · subst μ
+    have hc : ContinuousAt (fun ν : ℂ => dslope (fun ν => F (ν, w)) (n : ℂ) ν /
+        dslope (fun ν : ℂ => sin (ν * π)) (n : ℂ) ν) (n : ℂ) :=
+      (continuousAt_dslope_same.mpr (hline n)).div
+        (continuousAt_dslope_same.mpr (by fun_prop)) hds
+    have ht := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := {(n : ℂ)}ᶜ))
+    have ht' : Tendsto (fun ν => F (ν, w) / sin (ν * π)) (𝓝[≠] (n : ℂ))
+        (𝓝 (dslope (fun ν => F (ν, w)) (n : ℂ) n /
+          dslope (fun ν : ℂ => sin (ν * π)) (n : ℂ) n)) := by
+      refine ht.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with ν hν
+      exact heq ν hν
+    simp only [show ∃ k : ℤ, (n : ℂ) = k from ⟨n, rfl⟩, ↓reduceIte]
+    exact ht'.limUnder_eq
+  · have hs : sin (μ * π) ≠ 0 := by
+      intro hz
+      apply hds
+      rw [dslope_of_ne _ hμ, slope_def_field, Complex.sin_int_mul_pi, sub_zero, hz, zero_div]
+    have hni : ¬ ∃ k : ℤ, μ = k := by
+      rintro ⟨k, rfl⟩
+      exact hs (Complex.sin_int_mul_pi k)
+    simp only [hni, ↓reduceIte]
+    exact (heq μ hμ).symm
+
+/-- A jointly entire numerator vanishing at every integer order has a jointly entire
+extension after division by `sin (πν)`, with integer values defined by punctured limits. -/
+theorem analyticOnNhd_div_sin_mul_pi_extension {F : ℂ × ℂ → ℂ}
+    (hF : AnalyticOnNhd ℂ F univ) (hzero : ∀ n : ℤ, ∀ w, F (n, w) = 0) :
+    AnalyticOnNhd ℂ (fun p : ℂ × ℂ =>
+      if ∃ k : ℤ, p.1 = k then
+        limUnder (𝓝[≠] p.1) (fun ν => F (ν, p.2) / sin (ν * π))
+      else F p / sin (p.1 * π)) univ := by
+  classical
+  intro p _
+  by_cases hp : ∃ n : ℤ, p.1 = n
+  · obtain ⟨n, hn⟩ := hp
+    have hs : Differentiable ℂ (fun ν : ℂ => sin (ν * π)) := by fun_prop
+    have hds : Differentiable ℂ (dslope (fun ν : ℂ => sin (ν * π)) (n : ℂ)) := by
+      rw [← differentiableOn_univ, differentiableOn_dslope univ_mem]
+      exact hs.differentiableOn
+    have hds0 : dslope (fun ν : ℂ => sin (ν * π)) (n : ℂ) p.1 ≠ 0 := by
+      have hdSin : HasDerivAt (fun ν : ℂ => sin (ν * π)) (cos ((n : ℂ) * π) * π) n := by
+        simpa only [id_eq, one_mul] using (((hasDerivAt_id (n : ℂ)).mul_const (π : ℂ)).csin)
+      rw [hn, dslope_same, hdSin.deriv]
+      have hcos : cos ((n : ℂ) * π) ≠ 0 := by
+        intro hz
+        have h := sin_sq_add_cos_sq ((n : ℂ) * π)
+        simp only [Complex.sin_int_mul_pi, hz, zero_pow (by norm_num : 2 ≠ 0),
+          add_zero] at h
+        exact zero_ne_one h
+      exact mul_ne_zero hcos (by exact_mod_cast Real.pi_ne_zero)
+    have hswap : AnalyticOnNhd ℂ (fun q : ℂ × ℂ => F (q.2, q.1)) univ :=
+      fun q _ => (hF (q.2, q.1) (mem_univ _)).comp_of_eq
+        (analyticAt_snd.prod analyticAt_fst) rfl
+    have hnum : AnalyticAt ℂ
+        (fun q : ℂ × ℂ => dslope (fun ν => F (ν, q.2)) (n : ℂ) q.1) p := by
+      simpa only [Function.comp_def] using
+        (analyticOnNhd_dslope_snd hswap (n : ℂ) (p.2, p.1) (mem_univ _)).comp_of_eq
+          (analyticAt_snd.prod analyticAt_fst) rfl
+    have hden : AnalyticAt ℂ
+        (fun q : ℂ × ℂ => dslope (fun ν : ℂ => sin (ν * π)) (n : ℂ) q.1) p := by
+      simpa only [Function.comp_def] using (hds.analyticAt p.1).comp_of_eq analyticAt_fst rfl
+    apply (hnum.fun_div hden hds0).congr
+    filter_upwards [((hds.continuous.comp continuous_fst).continuousAt.eventually_ne hds0)]
+      with q hq
+    exact (div_sin_mul_pi_extension_eq_dslope hF hzero n q.1 q.2 hq).symm
+  · have hs : sin (p.1 * π) ≠ 0 := by
+      rw [Complex.sin_ne_zero_iff]
+      intro k hk
+      apply hp
+      refine ⟨k, ?_⟩
+      exact mul_right_cancel₀ (by exact_mod_cast Real.pi_ne_zero : (π : ℂ) ≠ 0) hk
+    have hmul : AnalyticAt ℂ (fun q : ℂ × ℂ => q.1 * π) p :=
+      analyticAt_fst.fun_mul analyticAt_const
+    have hden : AnalyticAt ℂ (fun q : ℂ × ℂ => sin (q.1 * π)) p := by
+      simpa only [Function.comp_def] using
+        (Complex.analyticAt_sin (x := p.1 * π)).comp_of_eq hmul rfl
+    apply ((hF p (mem_univ _)).fun_div hden hs).congr
+    filter_upwards [hden.continuousAt.eventually_ne hs] with q hq
+    have hni : ¬ ∃ k : ℤ, q.1 = k := by
+      rintro ⟨k, hk⟩
+      apply hq
+      rw [hk, Complex.sin_int_mul_pi]
+    simp only [hni, ↓reduceIte]
 
 end Complex

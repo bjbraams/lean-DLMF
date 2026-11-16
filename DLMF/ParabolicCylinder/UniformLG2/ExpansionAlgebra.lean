@@ -40,7 +40,7 @@ DLMF 12.9.1–12.9.2) gives the formal identity `(∑ γ_j (u/2)^{-j})(∑ c_s u
 `c_s`, `s ≥ 2`, vanish, this yields DLMF 12.10.14 for the normalizer of DLMF 12.10.3.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -53,22 +53,27 @@ open Polynomial
 /-! ### Asymptotic expansions in reciprocal powers: algebra -/
 
 /-- `f(u) ∼ ∑ a_s u^{-s}` as `u → ∞`. -/
+@[expose]
 def HasInversePowerExpansion (f : ℝ → ℂ) (a : ℕ → ℂ) : Prop :=
   ∀ N : ℕ, (fun u : ℝ => f u - ∑ s ∈ Finset.range N, a s / (u:ℂ)^s) =O[atTop]
     (fun u : ℝ => (u:ℂ)^(-(N:ℤ)))
 
 /-- The truncation polynomial `∑_{s<N} a_s X^s`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.truncPoly (N : ℕ) (a : ℕ → ℂ) : ℂ[X] :=
   ∑ s ∈ Finset.range N, C (a s) * X^s
 
 /-- The Cauchy product of coefficient sequences. -/
+@[expose]
 def CylinderUniformExpansion.cauchyProduct (a b : ℕ → ℂ) (n : ℕ) : ℂ :=
   ∑ x ∈ Finset.antidiagonal n, a x.1 * b x.2
 
 /-- The sign twist `a_n ↦ (-1)^n a_n` (the substitution `u ↦ -u`). -/
+@[expose]
 def CylinderUniformExpansion.signTwist (a : ℕ → ℂ) (n : ℕ) : ℂ := (-1)^n * a n
 
 /-- The unit sequence. -/
+@[expose]
 def CylinderUniformExpansion.unitSeq (n : ℕ) : ℂ := if n = 0 then 1 else 0
 
 /-- Formula under the stated hypotheses:
@@ -416,6 +421,7 @@ lemma CylinderUniformExpansion.connection_relation {N : ℕ} (hN : 1 ≤ N) : �
   ring
 
 /-- The function `R̃(u/2) = Γ(1/2+u/2)/(√(2π)e^{-u/2}(u/2)^{u/2})`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.gammaRatio (u : ℝ) : ℂ :=
   Gamma (1/2+((u/2:ℝ):ℂ))/((Real.sqrt (2*π):ℂ)*exp (-((u/2:ℝ):ℂ))*(((u/2:ℝ):ℂ))^(((u/2:ℝ):ℂ)))
 
@@ -443,7 +449,8 @@ lemma CylinderUniformExpansion.gamma_identity :
       CylinderUniformExpansion.hasInversePowerExpansion_gamma
   have hcb : (fun s => (CylinderUniformExpansion.barLimitCoeff s : ℂ)) =
       CylinderUniformExpansion.signTwist (fun s => (CylinderLiouvilleGreen.limitCoeff s : ℂ)) := by
-    funext s; simp [CylinderUniformExpansion.barLimitCoeff, CylinderUniformExpansion.Q_coeff,
+    funext s; simp [CylinderUniformExpansion.barLimitCoeff,
+      CylinderUniformExpansion.qPolynomial_coeff,
         CylinderUniformExpansion.signTwist]
   have hdiff : HasInversePowerExpansion
       (fun u => (Ψ u : ℂ) - CylinderUniformExpansion.gammaRatio u * Φ u) 0 := by
@@ -484,7 +491,8 @@ lemma CylinderUniformExpansion.gamma_identity :
           ∑ s ∈ Finset.range (N+1), (CylinderLiouvilleGreen.limitCoeff s : ℂ) / (u:ℂ)^s := by
         rw [CylinderUniformExpansion.truncSeries]; push_cast
         refine Finset.sum_congr rfl fun s _ => ?_
-        rw [CylinderUniformExpansion.barLimitCoeff, CylinderUniformExpansion.Q_coeff]; push_cast
+        rw [CylinderUniformExpansion.barLimitCoeff, CylinderUniformExpansion.qPolynomial_coeff];
+          push_cast
         rw [← mul_assoc, ← mul_pow]; norm_num
       have e3 : CylinderUniformExpansion.gammaRatio u =
           Gamma (1/2+((u/2:ℝ):ℂ))/((Real.sqrt (2*π):ℂ)*exp (-((u/2:ℝ):ℂ))*

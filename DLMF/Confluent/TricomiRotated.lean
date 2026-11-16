@@ -48,7 +48,7 @@ half-plane and extends by analytic continuation. The rotated sectors cover
   Physics*, §7.2.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics Set
 open scoped Real Topology Nat Interval
@@ -175,6 +175,7 @@ theorem exists_rpow_mul_exp_neg_le (s : ℝ) {b : ℝ} (hb : 0 < b) :
     exact (hR r (le_of_lt ((le_max_left R 1).trans_lt h))).trans (le_max_right _ _)
 
 /-- The integrand of Tricomi's Laplace representation. -/
+@[expose]
 def tricomiKernel (a b z t : ℂ) : ℂ := exp (-z * t) * t ^ (a - 1) * (1 + t) ^ (b - a - 1)
 
 /-- For `Re t ≥ 0`, the Tricomi kernel `e^{-zt} t^{a-1} (1+t)^{b-a-1}` is bounded by `e^{-Re(zt)}
@@ -285,6 +286,7 @@ theorem kummerU_eq_rotated_of_re_pos {a b z : ℂ} {α : ℝ} (ha : 0 < a.re) (h
       _ ≤ C * Real.exp (-(κ0 / 2) * r) := by gcongr; exact le_max_right _ _
 
 /-- The rotated Laplace integral `1/Γ(a) · e^{iα} ∫₀^∞ K(r e^{iα}) dr`. -/
+@[expose]
 def tricomiRotated (a b : ℂ) (α : ℝ) (z : ℂ) : ℂ :=
   1 / Gamma a * (exp (α * I) * ∫ r in Ioi (0 : ℝ), tricomiKernel a b z (r * exp (α * I)))
 
@@ -443,6 +445,7 @@ theorem one_add_mul_cpow_sub_sum_isBigO (ω β : ℂ) (N : ℕ) :
     simp [abs_of_pos (show (0 : ℝ) < t from ht), mul_pow, mul_comm]
 
 /-- The filter `z → ∞` with `δ |z e^{iα}| ≤ re (z e^{iα})`. -/
+@[expose]
 def rotSectorAtTop (δ α : ℝ) : Filter ℂ :=
   comap (fun z : ℂ => z * exp (α * I)) (sectorAtTop δ)
 

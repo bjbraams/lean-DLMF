@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.Analysis.SpecialFunctions.Integrals.Basic
+
 public import DLMF.Legendre.FourierCoefficients
 
 /-!
@@ -45,9 +47,17 @@ carrying the integer case (the polynomial addition theorem) to all degrees. The 
 * `AdditionTheorem.ferrers_coeff_eq`, `AdditionTheorem.ferrersP_addition_of_nat`,
   `AdditionTheorem.ferrers_nat`: Carlson's theorem with type `θ₁ + θ₂ < π`, and DLMF 14.18.1 from
   its integer case (the polynomial addition theorem).
+
+
+## Upstream results
+
+The proof of `DLMF.Legendre.AdditionTheorem.integral_exp_intCast` uses
+`TauCeti.integral_cexp_intCast_mul_mul_I` from
+`TauCeti.Analysis.SpecialFunctions.Integrals.Basic`.
+
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 
@@ -192,6 +202,7 @@ theorem AdditionTheorem.ofReal_mem_cutPlane {r : ℝ} (hr : r < 1) : (r : ℂ) �
   rw [mem_cutPlane]; left; simp; linarith
 
 /-- The argument `cosh ξ₁ cosh ξ₂ - sinh ξ₁ sinh ξ₂ cos t` of the hyperbolic addition theorem. -/
+@[expose]
 def AdditionTheorem.hyperbolicArg (ξ₁ ξ₂ t : ℝ) : ℝ :=
   Real.cosh ξ₁ * Real.cosh ξ₂ - Real.sinh ξ₁ * Real.sinh ξ₂ * Real.cos t
 
@@ -380,17 +391,8 @@ theorem AdditionTheorem.hyperbolic_rhs_bound {x₁ x₂ : ℝ} (hx₁ : 1 < x₁
 /-- `∫_{-π}^{π} e^{ikt} dt = 2π δ_{k0}` for integer `k`. -/
 theorem AdditionTheorem.integral_exp_intCast (k : ℤ) :
     (∫ t : ℝ in (-π)..π, exp (k * t * I)) = if k = 0 then 2 * (π:ℂ) else 0 := by
-  split_ifs with hk
-  · subst hk; simp; ring
-  · have hc : (k:ℂ) * I ≠ 0 := mul_ne_zero (by exact_mod_cast hk) I_ne_zero
-    have h := integral_exp_mul_complex (a := -π) (b := π) hc
-    have he : exp ((k:ℂ) * I * ((π:ℝ):ℂ)) = exp ((k:ℂ) * I * ((-π:ℝ):ℂ)) := by
-      have := AdditionTheorem.exp_pi (-k)
-      push_cast at this ⊢
-      rw [show (k:ℂ) * I * π = -(-(k:ℂ) * π * I) by ring,
-        show (k:ℂ) * I * -π = -(-(k:ℂ) * -π * I) by ring, this]
-    rw [show (fun t : ℝ => exp ((k:ℂ) * t * I)) = fun t : ℝ => exp ((k:ℂ) * I * t) by
-      funext t; ring_nf, h, he, sub_self, zero_div]
+  apply_rules [TauCeti.integral_cexp_intCast_mul_mul_I]
+
 
 /-- Linearity of the Fourier coefficient: sums. -/
 theorem AdditionTheorem.coeff_add {f g : ℝ → ℂ} (hf : Continuous f) (hg : Continuous g) (m : ℤ) :
@@ -855,6 +857,7 @@ theorem AdditionTheorem.norm_ferrersP_zero_le_of_mem (ν : ℂ) {Θ x : ℝ} (h0
     (Real.cos_le_cos_of_nonneg_of_le_pi (by linarith) (by linarith) (by linarith)))
 
 /-- The argument `cos θ₁ cos θ₂ + sin θ₁ sin θ₂ cos t` of the Ferrers addition theorem. -/
+@[expose]
 def AdditionTheorem.ferrersArg (θ₁ θ₂ t : ℝ) : ℝ :=
   Real.cos θ₁ * Real.cos θ₂ + Real.sin θ₁ * Real.sin θ₂ * Real.cos t
 

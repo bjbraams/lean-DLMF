@@ -39,7 +39,7 @@ of the complex argument by `exp (2πi)` would lose that information. The relatio
 functions, continuation, Wronskians and jumps are in `DLMF.Confluent.Whittaker`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology
@@ -49,12 +49,14 @@ noncomputable section
 
 namespace DLMF.Confluent
 /-- Whittaker's `M_{κ,μ}(z)`. -/
-@[dlmf 13.14.E2]
+@[expose,
+  dlmf 13.14.E2]
 def whittakerM (κ μ z : ℂ) : ℂ :=
   exp (-z / 2) * z ^ (μ + 1 / 2) * kummerM (μ - κ + 1 / 2) (1 + 2 * μ) z
 
 /-- Whittaker M regularized in its second parameter. This remains meaningful at
 `1 + 2 * μ = -n`, where dividing the totalized ordinary M by Gamma would give zero. -/
+@[expose]
 def regularizedWhittakerM (κ μ z : ℂ) : ℂ :=
   exp (-z / 2) * z ^ (μ + 1 / 2) *
     regularizedHGFun {μ - κ + 1 / 2} {1 + 2 * μ} z
@@ -68,22 +70,25 @@ theorem regularizedWhittakerM_eq_div_Gamma {κ μ z : ℂ}
   field_simp [Gamma_ne_zero hμ]
 
 /-- Whittaker's principal-branch W, defined through the continued Tricomi function. -/
-@[dlmf 13.14.E3]
+@[expose,
+  dlmf 13.14.E3]
 def whittakerW (κ μ z : ℂ) : ℂ :=
   exp (-z / 2) * z ^ (1 / 2 + μ) * kummerU (1 / 2 + μ - κ) (1 + 2 * μ) z
 
-/-- A half-integer Whittaker specialization whose former raw Gamma formula vanished. -/
+/-- At `κ = 1/2` and `μ = 0`, the principal Whittaker function is `exp(-z/2) z^(1/2)`. -/
 theorem whittakerW_half_zero (z : ℂ) :
     whittakerW (1 / 2) 0 z = exp (-z / 2) * z ^ (1 / 2 : ℂ) := by
   norm_num [whittakerW, kummerU_zero]
 
 /-- Whittaker's M on the logarithmic argument plane, which records full turns around zero. -/
+@[expose]
 def whittakerMOnLog (κ μ w : ℂ) : ℂ :=
   exp (-exp w / 2) * exp ((μ + 1 / 2) * w) *
     kummerM (μ - κ + 1 / 2) (1 + 2 * μ) (exp w)
 
 /-- Whittaker's W connection formula on the logarithmic argument plane.
 It represents W when `2 * μ` is not an integer. -/
+@[expose]
 def whittakerWConnectionOnLog (κ μ w : ℂ) : ℂ :=
   Gamma (-2 * μ) / Gamma (1 / 2 - μ - κ) * whittakerMOnLog κ μ w +
     Gamma (2 * μ) / Gamma (1 / 2 + μ - κ) * whittakerMOnLog κ (-μ) w

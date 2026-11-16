@@ -16,9 +16,22 @@ Polynomial interpolation gives the first balanced base-square sum of DLMF 17.7.1
 The finite q-difference method follows X. Wang and W. Chu, *Approach of q-Derivative
 Operators to Terminating q-Series Formulae*, Communications in Mathematics 26 (2018),
 §4, https://doi.org/10.2478/cm-2018-0007.
+
+## Main results
+
+* `QHypergeometric.QuadraticSummation.natDegree_pochhammerPolynomial_le`: The degree of a
+  polynomial shifted factorial is at most its length.
+* `QHypergeometric.QuadraticSummation.termPolynomial`: The polynomial remaining after cancellation
+  of the squared lower parameter.
+* `QHypergeometric.QuadraticSummation.coefficient`: The coefficients independent of the
+  interpolated parameter.
+* `QHypergeometric.QuadraticSummation.sumPolynomial`: The first balanced quadratic sum after
+  clearing its parameter-dependent denominator.
+* `QHypergeometric.QuadraticSummation.valuePolynomial`: The product value after clearing the
+  parameter-dependent denominator.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Polynomial
 open DLMF.QSeries
@@ -43,22 +56,26 @@ theorem natDegree_pochhammerPolynomial_le (a q : ℂ) (n : ℕ) :
     _ = n := by simp
 
 /-- The polynomial remaining after cancellation of the squared lower parameter. -/
+@[expose]
 def termPolynomial (q : ℂ) (n : ℕ) : ℕ → Polynomial ℂ
   | 0 => DixonPolynomial.pochhammerPolynomial (-q) q n
   | k + 1 => (1 - X) * DixonPolynomial.pochhammerPolynomial (q ^ (k + 2)) q k *
       DixonPolynomial.pochhammerPolynomial (-q ^ (k + 2)) q (n - k - 1)
 
 /-- The coefficients independent of the interpolated parameter. -/
+@[expose]
 def coefficient (b q : ℂ) (n k : ℕ) : ℂ :=
   qPochhammer ((q ^ 2) ^ (-(n : ℤ))) (q ^ 2) k *
     qPochhammer (b ^ 2 * q ^ (2 * n)) (q ^ 2) k /
       (qPochhammer b q (2 * k) * qPochhammer (q ^ 2) (q ^ 2) k) * (q ^ 2) ^ k
 
 /-- The first balanced quadratic sum after clearing its parameter-dependent denominator. -/
+@[expose]
 def sumPolynomial (b q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (n + 1), C (coefficient b q n k) * termPolynomial q n k
 
 /-- The product value after clearing the parameter-dependent denominator. -/
+@[expose]
 def valuePolynomial (b q : ℂ) (n : ℕ) : Polynomial ℂ :=
   C (qPochhammer (-q) q n / qPochhammer b q n) *
     ∏ j ∈ range n, (X - C (b * q ^ j))
@@ -149,6 +166,7 @@ theorem pochhammer_ne_zero_of_norm_lt_one {a q : ℂ} (ha : ‖a‖ < 1) (hq : �
   exact left_ne_zero_of_mul h
 
 /-- The finite summand before cancellation. -/
+@[expose]
 def seriesTerm (a b q : ℂ) (n k : ℕ) : ℂ :=
   qPochhammer ((q ^ 2) ^ (-(n : ℤ))) (q ^ 2) k * qPochhammer a q (2 * k) *
     qPochhammer (b ^ 2 * q ^ (2 * n)) (q ^ 2) k /
@@ -207,6 +225,7 @@ theorem eval_valuePolynomial_mul_pow (b q : ℂ) (n m : ℕ) (hm : m < n) :
   rw [prod_eq_zero (mem_range.mpr hm) (by simp), mul_zero]
 
 /-- The polynomial annihilated by the finite difference at a root of the product value. -/
+@[expose]
 def rootPolynomial (b q : ℂ) (n m : ℕ) : Polynomial ℂ :=
   DixonPolynomial.pochhammerPolynomial b q m *
     DixonPolynomial.pochhammerPolynomial (b ^ 2 * q ^ (2 * (m + 1)))
@@ -308,6 +327,7 @@ theorem eval_sumPolynomial_mul_pow {b q : ℂ} (hb : ‖b‖ < 1) (hq0 : q ≠ 0
     sum_seriesTerm_mul_pow_eq_zero hb hq0 hq n m hm, mul_zero]
 
 /-- The interpolation nodes consist of one and the successive shifted parameters. -/
+@[expose]
 def interpolationPoint (b q : ℂ) : ℕ → ℂ
   | 0 => 1
   | m + 1 => b * q ^ m
@@ -363,6 +383,7 @@ theorem sumPolynomial_eq_valuePolynomial_of_norm_lt_one {b q : ℂ} (hb0 : b ≠
         eval_valuePolynomial_mul_pow b q n m hm]
 
 /-- The first quadratic sum as a polynomial in its other parameter after clearing denominators. -/
+@[expose]
 def clearedSumPolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (n + 1),
     C (qPochhammer ((q ^ 2) ^ (-(n : ℤ))) (q ^ 2) k /
@@ -371,6 +392,7 @@ def clearedSumPolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
       DixonPolynomial.pochhammerPolynomial (q ^ (2 * k)) q (2 * n - 2 * k)
 
 /-- The product value as a polynomial in the remaining parameter. -/
+@[expose]
 def clearedValuePolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
   C (qPochhammer (-q) q n) * (∏ j ∈ range n, (C a - X * C (q ^ j))) *
     DixonPolynomial.pochhammerPolynomial (q ^ n) q n

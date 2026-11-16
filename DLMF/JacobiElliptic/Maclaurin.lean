@@ -36,7 +36,7 @@ of poles in `|z| < K'`. The coefficients have been checked numerically (mpmath),
 complex `k`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Asymptotics Filter DLMF.Elliptic
 open scoped Topology NNReal ENNReal

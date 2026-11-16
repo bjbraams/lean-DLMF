@@ -29,7 +29,7 @@ derivative bounds in a sector.
 * `IntegratedStruve.isBigO_of_deriv`: integration of a derivative bound in a sector.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 

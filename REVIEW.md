@@ -12631,4 +12631,813 @@ affected modules and both entry modules passes (19,475 jobs), and all twelve dir
 source checks pass with warnings treated as errors. All 62 new declarations and all
 eight relocated public declarations have only standard axioms. Import, file/line-length
 and whitespace checks pass, with no new two-way area pairs or foundational violations.
+
 The inventory, source hashes and check results are in reports/ThetaBooksValidation.json.
+
+## Parallel proof round (2026-11-14)
+
+Removed 29 direct admissions from nine existing modules, reducing the project count
+from 2,399 to 2,370. Three parallel proof tasks and an integration task covered
+independent areas, with ordinary builds serialized against the shared build directory.
+
+- Elementary functions: eight exponential-tail results, including summability,
+  recurrences, convergence to zero, the regularized-Gamma bridge, unbounded relative
+  contamination and backward-summation error. ExponentialTailStability is admission-free.
+- Theta functions: joint local uniform convergence of all four partial-sum families,
+  joint analyticity and the angular heat equation, using a common shifted Gaussian
+  theta series for termwise differentiation. JointConvergence is admission-free.
+- Exponential integrals: all five enveloping-model admissions, the strict Gibbs
+  overshoot inequality, the exact converging-factor differential equation, its first
+  coefficient polynomials and uniqueness of the full coefficient sequence. Two proved
+  helpers identify the normalized remainders with generalized exponential integrals.
+  EnvelopingModel is admission-free, and its complete asymptotic expansion no longer
+  depends on admissions.
+- Gamma functions: the normalized asymptotic-ratio characterization of Gamma and
+  residue minus one at every digamma pole, including all nonpositive integers.
+- General polynomial support: the finite inverse of `c-D`, uniqueness of its solution
+  and its degree bound; the common-denominator numerator of simple partial fractions,
+  its top two coefficients and its degree drop when the residue sum vanishes.
+  Both general modules retain their original field/ring hypotheses and are admission-free.
+
+The initial-error propagation corollary and the constrained partial-fraction coefficient
+corollary are also free of admitted dependencies. The exact theorem inventory and axiom
+audits are in ProofRound20261114.json. The whole-project preservation audit is
+reports/ProofRound20261114Preservation.json: all 28,054 existing public declarations
+retain their statements and tags, and existing mathematical definition bodies are unchanged.
+No new admission, axiom, renamed public name or suspected-false statement is introduced.
+
+The remaining admissions in the edited modules are the three Fourier/Gibbs approximation
+and extremum targets in GibbsLimit and the rotated-integral and uniform growing-index
+remainder targets in ConvergingFactors. Larger theta modular/product and natural-boundary
+targets, inverse-hyperbolic series and the other project admissions are unchanged.
+
+Validation: the ordinary full build passes (19,798 jobs), every changed module passes its
+targeted build and direct source check, and all resolved results, both new helpers and
+the three dependent corollaries use only standard axioms. The seven admission-free
+modules pass direct checks with warnings treated as errors. Import, file/line-length
+and whitespace checks pass, with no new two-way area pairs or foundational violations.
+
+## Quadrature, Heun and remainder proofs (2026-11-14)
+
+Removed 21 further direct admissions, reducing the working-tree baseline from 2,370 to
+2,349. The preceding parallel round remains intact. Three parallel tasks covered
+orthogonal polynomials, exponential-integral remainders and error functions; the
+integration task covered telescoping and Heun coefficient criteria.
+
+- Orthogonal polynomials: six proofs give explicit recurrence coefficients, positive
+  canonical Gaussian weights and their squared-norm formula, the reciprocal diagonal
+  kernel formula, derivative-quotient weights, polynomial exactness and second-kind
+  polynomial evaluation. A shared exactness helper identifies the canonical weights
+  with the existing proved quadrature construction.
+- Exponential integrals: the first finite Gibbs peak and all five Euler transformation
+  results, including factorial coefficients and both signed remainder estimates.
+  A new general polynomial Laplace integrability module is registered in DLMFMathlib.
+- Error functions: Cornu-curve speed, arc length and curvature, the strict positive-axis
+  erfc remainder bound, and divergence of its asymptotic terms. The existing Gaussian
+  remainder proof is factored through a new strict-positivity theorem; its original
+  non-strict sign theorem keeps its statement and becomes a corollary.
+- Heun functions: the exact coefficient-termination criterion and the undivided
+  degree-one accessory quadratic, including the original exceptional accessory values.
+- Summation support: finite-support creative telescoping over a general commutative
+  ring, and its ordered-limit version over a normed field. No unconditional convergence
+  hypothesis is substituted for the ordered symmetric sums.
+
+The whole-project preservation comparison uses the saved working tree after
+ProofRound20261114.json, because that round had not been committed. It checks all
+28,056 existing public declarations and preserves their statements, DLMF tags and
+mathematical definition bodies. No public name is renamed, no admission or axiom is
+introduced, and no suspected-false statement is used. The record is
+reports/ProofRound20261114bPreservation.json.
+
+The remaining admissions in the edited theorem modules are the three general Heun
+polynomial/characteristic-polynomial targets, two Gibbs approximation/profile targets,
+six quadrature/kernel targets and two quadrature-error/strict Stieltjes targets.
+The rest of the project's admissions are unchanged.
+
+Validation: the full ordinary build passes (19,800 jobs), every changed module passes
+its targeted build and direct source check, and the combined audit of 21 resolved
+results, three new helpers and the refactored sign theorem contains only standard
+axioms. All seven admission-free theorem modules pass direct checks with warnings
+treated as errors. Import, file/line-length and whitespace checks pass, with no new
+two-way area pairs or foundational violations. ProofRound20261114b.json records the
+inventory, commands, final source hashes and remaining admissions.
+
+## ODE, recurrence and Mathieu proofs (2026-11-15)
+
+Removed 26 further direct admissions, reducing the saved working-tree baseline from
+2,349 to 2,323. Earlier uncommitted proof rounds remain intact. Three agents worked
+in parallel on Euler equations, Mathieu functions and Laguerre continuation; integration
+covered recurrence and Miller estimates. The Laguerre agent also supplied the continuant
+proof, adapted from Mathlib's Cartan-matrix determinant expansions.
+
+- Euler equations: eleven proofs cover principal-power and repeated-root equations and
+  Wronskians, the inverse-exponential derivative, equation and Wronskian, and equations
+  and Wronskians on arbitrary analytic logarithm branches. Nine derivative helpers
+  support these identities without imposing a principal branch on an arbitrary logarithm.
+- Recurrences: ten proofs cover the continuant determinant recurrence and its initial-value
+  solution, product normalization, unique fundamental-pair coordinates, dominant ratio
+  limits, the exact weighted-convolution recurrence and eventual multiplier contraction,
+  Miller convergence, its exact relative error and a certified norm bound. Totalized
+  divisions and the original nonvanishing hypotheses are retained.
+- Laguerre polynomials: the differential equation, first derivative, three-term recurrence
+  and repeated derivative are proved for all complex parameters, including exceptional
+  parameters. A finite-sum analyticity helper extends the existing classical identities.
+- Mathieu functions: all four components of the positive-order second-solution limit as
+  the parameter tends to zero are proved. Thirteen continuity and zero-parameter helpers
+  control the fundamental solutions, secular coefficients and normalization integrals.
+  SecondSolutions and the new SecondSolutionContinuity module are admission-free.
+
+The whole-project preservation comparison checks all 28,059 existing public declarations
+against the saved tree after ProofRound20261114b.json. Their statements, DLMF tags and
+mathematical definition bodies are unchanged. No admission, axiom or renamed public
+name is introduced. The inventory is ProofRound20261115.json and the preservation
+record is reports/ProofRound20261115Preservation.json.
+
+Two existing modified-Mathieu uniqueness statements are flagged rather than changed:
+`eq_modMathieuM_three_of_isBigO` and `eq_modMathieuM_four_of_isBigO` assume only
+`0 < δ`. At the allowed value `δ = 2π`, their imaginary strips are respectively
+`[π, 0]` and `[0, -π]`. Both filters are bottom, so the asymptotic hypotheses impose
+no condition, although the differential equation has multiple entire solutions.
+The empty-filter witnesses are Lean-checked. A restriction ensuring a nonempty strip
+is needed before attempting these uniqueness proofs; no corrected statement is adopted.
+
+The edited modules retain twelve Euler-equation, eleven recurrence and three Laguerre
+admissions. The remaining Euler targets concern basis completeness, singularity types,
+Möbius pullbacks and confluence; the recurrence targets concern fundamental-pair
+existence, continued-fraction equivalence and asymptotic estimates. Laguerre Rodrigues
+and two Jacobi-to-Laguerre limits remain. All 37 modified-Mathieu integral admissions
+remain; the completed continuity result supplies connected prerequisite theory.
+
+Validation: the full ordinary build passes (19,802 jobs), every changed module passes
+its targeted build and direct source check, and entry modules are rebuilt. The combined
+axiom audit checks all 26 resolved results and 23 new helpers, with standard axioms only.
+The three admission-free Mathieu modules pass direct checks with warnings treated as
+errors. Import, file/line-length and whitespace checks pass, with no new two-way area
+pairs or foundational violations. Final source hashes and validation commands are
+recorded in ProofRound20261115.json.
+
+## Solution bases, polynomial limits and asymptotic proofs (2026-11-15)
+
+Removed 22 further direct admissions, reducing the saved working-tree baseline from
+2,323 to 2,301. Earlier uncommitted rounds remain intact. Three agents worked in parallel
+on Euler solution spaces, polynomial limits and shared singularity/turning-point theory;
+integration supplied Euler coefficient algebra, Aitken acceleration and tail majorants.
+
+- Euler solution spaces: five proofs give distinct and repeated principal-power bases,
+  unique coordinates on arbitrary analytic logarithm branches, and the inverse-exponential
+  basis. Two helpers prove the general analytic fundamental-pair principle from initial
+  values and its normalized Euler-equation adapter. Empty domains and vanishing individual
+  basis values are handled without adding hypotheses.
+- Polynomial continuation: all three remaining LaguerreContinuation admissions are closed:
+  Rodrigues's formula, the locally uniform Jacobi-to-Laguerre limit and every iterated
+  derivative limit at the origin. Jacobi endpoint values at both endpoints and reflection
+  with swapped parameters are also proved. Two finite-sum identities support these results.
+  The continued polynomials retain every exceptional complex parameter.
+- Singularity and turning-point support: finite partial-fraction equations are at most
+  regular, their weighted local values have the prescribed residues, and rational gauges
+  preserve finite regularity. Two generic removable-pole helpers cover coincident poles
+  and empty index sets. Real turning-point normalization and a local analytic Liouville
+  amplitude are proved, including either prescribed square-root branch.
+- Asymptotic support: Euler coefficient transforms compose by addition of their translation
+  parameters and agree with geometrically rescaled forward differences. The inverse-transform
+  corollary is consequently free of admitted dependencies. Three transform helpers and an
+  exact Aitken error identity yield both fixed-index acceleration estimates, including the
+  case where the first omitted coefficient vanishes. Integrable power majorants give tail
+  integrability; little-oh power bounds give little-oh tail bounds. The existing local
+  integrability and complete normed-space assumptions are retained.
+
+The whole-project preservation comparison checks all 28,082 existing public declarations
+against the saved tree after ProofRound20261115.json. Statements, DLMF tags and mathematical
+definition bodies are unchanged. No public name is renamed; no new admission
+or axiom is introduced. The records are ProofRound20261115b.json and
+reports/ProofRound20261115bPreservation.json.
+
+Remaining admissions in the edited modules are seven Euler, one real fundamental-pair,
+eight Fuchsian classification, eleven turning-point, four Jacobi, four growing-primitive
+majorant and two Euler-series transformation targets. LaguerreContinuation is now free
+of direct admissions. The Mathieu investigation identified kernel connection and Bessel
+transmutation/normalization theory as prerequisites for the remaining integral identities;
+all 37 modified-Mathieu integral admissions remain. No new suspected-false statement
+was found; the two previously flagged Mathieu uniqueness statements remain unchanged.
+
+Validation: the ordinary full build passes (19,802 jobs), all eight changed modules pass
+targeted and direct checks, and all three entry modules are rebuilt (19,801 jobs).
+The combined axiom audit checks 22 resolved results, ten new helpers and the inverse
+Euler-transform corollary; all 33 use only standard axioms. LaguerreContinuation passes
+its direct check with warnings treated as errors. Import, file/line-length and whitespace
+checks pass, with no new two-way area pairs or foundational violations. The round record
+contains the complete inventory, commands, source hashes, remaining admissions and
+small-case checks.
+
+## Bessel branches, Jacobi identities and primitive bounds (2026-11-15)
+
+Removed 22 further direct admissions, reducing the saved working-tree baseline from
+2,301 to 2,279. Three agents worked in parallel on Bessel functions, continued Jacobi
+identities and Mobius-Euler equations. Integration completed the primitive power and
+logarithmic majorants and refactored their continuous comparison API.
+
+- Bessel functions: ten proofs cover the large-argument coefficient recurrence, four
+  principal-logarithm bridges, first-kind half-turn monodromy, I/J rotation, positive-axis
+  I/K argument monotonicity and the exact squared magnitude at orders plus or minus one
+  half. Integer-order Y/K limits, scaling and exponential phase factors are preserved.
+- Jacobi continuation: five proofs give the highest derivative, the denominator-cleared
+  recurrence, the differential equation, the Gauss bridge at every admissible lower
+  parameter and Rodrigues's formula for arbitrary complex parameters on the interior
+  real interval. Three helpers supply parameter analyticity, the continued first
+  derivative and a canceled finite Gauss sum. Degree drops and exceptional parameters
+  retain their original meanings.
+- Mobius-Euler equations: the chosen-logarithm elementary solution and both distinct
+  and repeated solution bases are proved. Eight branch-calculus, logarithmic-companion
+  and Wronskian helpers support the bases without choosing a new branch. Empty domains
+  are handled explicitly.
+- Primitive estimates: all four remaining IntegralMajorants admissions are closed.
+  Big-oh and little-oh power bounds integrate to the next power, and inverse-linear
+  bounds integrate to logarithmic bounds. Four general comparison/growth helpers require
+  only finite-interval integrability. The old continuous little-oh comparison keeps its
+  statement and becomes a corollary; the original complete-space assumptions are retained
+  in the four admission-removal targets. IntegralMajorants has no direct admissions.
+
+The whole-project preservation comparison checks all 28,092 existing public declarations
+against the saved tree after ProofRound20261115b.json. Statements, DLMF tags and mathematical
+definition bodies are unchanged. No public name is renamed, and no new admission or axiom
+is introduced. The records are ProofRound20261115c.json and
+reports/ProofRound20261115cPreservation.json.
+
+Remaining edited-module admissions are eleven CylinderMagnitude, six logarithmic Bessel
+asymptotic and eight logarithmic Bessel monodromy targets; four Euler coefficient-confluence,
+singularity and infinity targets; two Jacobi Mehler-Heine limits and three Jacobi generating
+or circle-integral targets. Both integral-comparison modules have no direct admissions.
+No new suspected-false statement was found. The previously flagged Mathieu uniqueness
+statements remain unchanged.
+
+Validation: the full ordinary build passes (19,802 jobs), all eight changed modules pass
+targeted and direct checks, and entry modules are rebuilt (19,801 jobs). The combined
+axiom audit covers 22 resolved results, fifteen new helpers and the refactored continuous
+comparison: all 38 use only standard axioms. Both admission-free integral modules pass
+direct checks with warnings treated as errors. Import, file/line-length and whitespace
+checks pass, with no new two-way area pairs or foundational violations. The round record
+contains the theorem inventory, remaining admissions, small-case checks, commands and
+final source hashes.
+
+## Lifted Bessel, polynomial integrals, infinity classification and series (2026-11-15)
+
+Removed 30 further direct admissions, reducing the saved working-tree baseline from
+2,279 to 2,249. Three proof agents worked in parallel, with a fourth integrating the
+changes and completing asymptotic-series support. Earlier uncommitted work is preserved.
+
+- Bessel functions: nine proofs give joint order/argument analyticity on the logarithmic
+  cover, ordinary and modified derivative recurrences, all six lifted cylinder equations,
+  Y and K integer-half-turn monodromy, the I/K connection, strict K order monotonicity,
+  and the exponential Poisson integral on the full principal slit plane. The integer-order
+  completions, negative half-turn counts and principal branches retain their original
+  definitions. Nine helpers provide joint divided-slope and sine-quotient analyticity,
+  first-kind analyticity and negative-integer order identities.
+- Orthogonal polynomials: nine proofs complete the three remaining JacobiContinuation
+  targets, general-contour Schlafli, the multiplication recurrence and its weighted matrix,
+  uniform reciprocal Chebyshev convergence, and both Charlier coefficient and generating
+  formulas. Two helpers identify the continued Jacobi generating coefficients and the
+  Schlafli numerator derivatives. The old restricted coefficient theorem becomes a
+  corollary of the all-complex-argument identity. Exceptional parameters and the n=0
+  recurrence retain their existing conventions.
+- Differential equations: all four remaining EulerEquation admissions and four Fuchsian
+  targets are closed. These include coalescing coefficients, explicit irregular poles,
+  Mobius-Euler ordinary infinity, the analytic reciprocal germ, the residue condition for
+  regular infinity, the four moment conditions for ordinary infinity, and the vanishing
+  of entire coefficients under regularity at infinity. Seven general helpers supply the
+  second-order reciprocal formulas and uniqueness of finite principal parts.
+- Asymptotic analysis: the primitive expansion with its integration constant and both
+  Euler coefficient transformations are proved. The convergent transform uses an absolutely
+  summable double series; the asymptotic transform applies that result to finite truncations,
+  imposing no convergence condition on the original series. The analytic counterexample
+  shows that decreasing nonzero terms and a full asymptotic expansion give no prescribed
+  finite-point error bound. Two helpers provide the transformed geometric coefficient
+  bound and a convergent inverse-power series' full asymptotic expansion over a general
+  normed field. The latter has its own registered DLMFMathlib module.
+
+The preservation comparison checks all 28,107 existing public declarations against the
+saved tree after ProofRound20261115c.json. Statements, DLMF tags and mathematical definition
+bodies are unchanged. No public declaration is renamed and no admission or axiom is added.
+The records are ProofRound20261115d.json and reports/ProofRound20261115dPreservation.json.
+
+The touched files retain one lifted two-exponential Bessel asymptotic, ten cylinder
+magnitude targets, two classical Bessel integrals, one Chebyshev Dirichlet-Jordan theorem
+and four Fuchsian classification targets. JacobiContinuation, JacobiContours,
+JacobiMultiplication, CharlierCoefficientNormalization, EulerEquation, PrimitiveExpansion,
+EulerTransformation and ExactRemainders now have no direct admissions. The unchanged
+Jacobi Mehler-Heine and lifted K remainder estimates remain nearby prerequisites.
+No new suspected-false statement was found; previously flagged statements remain unchanged.
+
+Validation includes the ordinary full build, targeted builds of all 17 changed Lean files,
+the three entry modules, and direct checks with the package's implicit-variable settings.
+The twelve changed files without admissions also pass with warnings treated as errors.
+The combined axiom audit checks all 30 resolved results, twenty new helpers and the
+refactored Jacobi coefficient theorem: all 51 depend only on standard axioms. Import,
+file/line-length and whitespace checks pass, with no new two-way area pairs or foundational
+violations. The manifest records exact commands, build counts, source hashes, small cases
+and the complete theorem inventory.
+
+## Bessel convergence, Legendre integrals and complete Fuchsian classification (2026-11-15)
+
+Removed 28 further direct admissions, reducing the saved working-tree baseline from
+2,249 to 2,221. Three agents worked in parallel, with integration completing eleven
+asymptotic results. Earlier uncommitted work is preserved.
+
+- Bessel functions: seven proofs give normal convergence of the J/I generating series,
+  normal convergence of the J addition series, locally uniform convergence of the symmetric
+  generating cutoffs, uniform convergence of the I cosine series over all real angles,
+  and uniform nonvanishing of J near the origin across the stated order range. One new
+  factorial majorant includes all integer orders and zero arguments. The generating
+  parameter retains its puncture, and the zero-free result retains its closed argument
+  bound and exceptional order-range cases.
+- Orthogonal polynomials: six proofs give bounded-variation Chebyshev convergence with
+  specified one-sided limits, the complex Legendre Laplace integral, its complex cosh bound,
+  the Rodrigues-Cauchy formula at any complex center and positive radius, the duplicate
+  Laplace integral statement, and complementary Mehler. Either square root in the complex
+  Laplace formula is retained, including the degenerate roots at the endpoints. Two new
+  helpers provide the interior BV cosine-kernel limit and the Rodrigues numerator derivative.
+  The former absolutely-continuous kernel theorem and the old Legendre Laplace integral
+  and recurrence become corollaries, keeping their statements.
+- Fuchsian equations: all four remaining admissions are closed: finite partial fractions,
+  the obstruction to ordinary coefficients everywhere on the sphere, the rational big-oh
+  characterization of ordinary infinity, and Papperitz uniqueness. Nine helpers provide
+  entire representatives of punctured analytic germs, coefficient decay, simple- and
+  double-pole removal, bounded meromorphic extension, inversion-scaled bounds and the
+  Papperitz algebra. Isolated exceptional totalizations are handled explicitly. The old
+  entire-zero theorem reuses the coefficient-decay result.
+- Asymptotic analysis: eleven proofs cover multiplication of compatible expansions, the
+  exact cosine Laplace remainder, the signed factorial Laplace remainder with strict bounds,
+  factorial-term divergence, the quantitative inverse-error theorem, and three explicit
+  counterexamples. The compatible scale reduces to powers of its first term, allowing reuse
+  of the proved formal power-series multiplication theorem. The inverse bound uses continuity,
+  strict monotonicity and equivalence alone, with arbitrary real error exponent. The null
+  expansion and its nonflat derivative, and the failure of exponentiation to preserve
+  equivalence, keep their explicit original functions and all their statements. Three
+  further bounds give global Gamma majorants, local majorants with the absolute tail
+  retained, and exponential phase-gap control over an arbitrary measure space.
+
+The preservation comparison checks all 28,127 existing public declarations against the
+saved tree after ProofRound20261115d.json. Statements, DLMF tags and public and private
+mathematical definition bodies are unchanged. No public name is renamed and no admission
+or axiom is added. The records are ProofRound20261115e.json and
+reports/ProofRound20261115ePreservation.json.
+
+All five touched polynomial/Fourier modules, all six touched asymptotic modules,
+FuchsianClassification and GeneratingConvergence have no direct admissions. The other
+Bessel modules retain two Hankel/Poisson targets and eight order/zero targets. The uniform
+zero-free neighborhood for the derivative remains open. No new suspected-false statement
+was found; previously flagged statements remain unchanged.
+
+Validation includes the ordinary full build, targeted builds of all 15 changed Lean files,
+the three entry modules, and direct checks with the package's implicit-variable settings.
+All thirteen changed files without admissions pass with warnings treated as errors. The
+combined axiom audit covers 28 resolved results, twelve new helpers and five refactored
+proofs: all 45 use only standard axioms. A redundant tactic wrapper in the existing Hermite
+Laplace proof is removed for strict validation, with its statement unchanged. Import,
+file/line-length and whitespace checks pass,
+with no new two-way area pairs, foundational violations, missing modules or cycles.
+The manifest records exact commands, build counts, hashes, small cases and the full inventory.
+
+
+## Bessel zeros, Liouville coordinates, least squares and Laplace convergence (2026-11-15)
+
+Removed 25 further direct admissions, reducing the saved working-tree baseline from
+2,221 to 2,196. Three agents worked in parallel, with integration completing nine
+series, reversion and Laplace results. Earlier uncommitted work is preserved.
+
+- Bessel functions: six proofs establish uniform nonvanishing of the J derivative near
+  zero over the stated order range, the sharp complex bound by `exp(abs(im z))`, the
+  normalized Dini bridge, reality of normalized and ordinary zeros, and orthogonality
+  at distinct positive Dini zeros. Two new helpers provide a uniform regularized-series
+  tail bound and its entire Poisson-cosine representation. The half-order endpoint,
+  principal complex power and all exceptional-parameter conventions are retained.
+- Weighted primitives and turning points: six proofs give weighted-ray integrability,
+  its value at zero, complex analyticity, analytic Liouville coordinates at simple zeros
+  and simple poles, and analytic extension of the pole perturbation. Four helpers provide
+  the complex derivative and Euler differential equation, a local inverse identity and
+  a normalized analytic Euler primitive. Complex powers are normalized near one; arbitrary
+  complex phases and the prescribed cube root at a simple zero remain intact.
+- Orthogonal polynomials: four proofs establish general orthogonal-polynomial projection
+  optimality, the full square-integrable Legendre error identity, summability of weighted
+  squared coefficients, and uniqueness of the least-squares polynomial. Two helpers give
+  the error identity for arbitrary finite index sets and the finite Legendre span of every
+  polynomial of bounded degree. The continuous error identity reuses the stronger proved
+  helper; one redundant conditional rewrite in the existing Laplace proof is cleaned up.
+  Both old statements stay unchanged in their original module.
+- Series, reversion and Laplace analysis: nine proofs give local uniform convergence,
+  entire analyticity and real summability of factorial-power series, the cubic McMahon
+  coefficient, uniqueness of normalized improper Laplace primitives, convergence to the
+  right of a convergent damping parameter and of the convergence abscissa, comparison of
+  conditional and absolute abscissae, and absolute convergence to the right of its abscissa.
+  Two helpers give the scalar factorial majorant and an improper primitive from an
+  absolutely integrable kernel. Conditional convergence is proved using a bounded
+  convergent primitive, without assuming absolute integrability of the original kernel.
+
+The preservation comparison checks all 28,139 existing public declarations against the
+saved tree after ProofRound20261115e.json. Statements, DLMF tags and public and private
+mathematical definition bodies are unchanged. No public name is renamed and no admission
+or axiom is added. The records are ProofRound20261115f.json and
+reports/ProofRound20261115fPreservation.json.
+
+LargeOrder, LeastSquaresProjection, Legendre, McMahonCoefficients and LaplaceDomain have
+no direct admissions. The edited Bessel modules retain seven order/zero, two classical
+integral, one Hankel and five Dini targets. WeightedRayPrimitive retains four real
+smoothness/derivative targets; TurningPointCoordinates retains eight real-coordinate and
+transformed-equation targets. LegendreSeries retains six convergence and coefficient
+results. FactorialPowerSum retains its quantitative asymptotic estimate, and
+ConditionalLaplace retains the two explicit examples distinguishing its abscissae.
+No new suspected-false statement was found; previously flagged statements remain unchanged.
+
+Validation includes the ordinary full build, targeted builds of all 14 changed Lean files,
+the three entry modules, and direct checks with the package's implicit-variable settings.
+The five changed files without admissions pass with warnings treated as errors. The
+combined axiom audit covers 25 resolved results, ten new helpers and two refactored proofs:
+all 37 use only standard axioms. Local annotations preserve an existing redundant Robin
+hypothesis and completeness parameter without changing their APIs. Import, file/line-length
+and whitespace checks pass, with no new two-way area pairs, foundational violations,
+missing modules or cycles. The manifest records commands, build counts, hashes, small
+cases and the complete inventory.
+
+
+## General code review of DLMF (2026-11-15)
+
+This review covers all 1,791 Lean files under `DLMF/`: 708,358 physical lines and
+31,324 explicit named declarations. Every named declaration was matched to its compiled
+constant by module, user name and source range. The inventory and reproducible audit
+programs are in [CodeReview20261115.json](CodeReview20261115.json).
+The working tree includes the earlier uncommitted proof rounds. This review changes
+review documentation and the inventory only; it changes no Lean declaration, proof,
+import, definition body, name, tag or admission count.
+
+Mechanical checks cover the entire subtree. Mathematical reading concentrates on
+hypotheses, the largest proofs, repeated proof families, exact upstream matches,
+documentation gaps and module organization. The generality and semantic documentation
+review is a focused review, rather than a certification that every theorem is maximally
+general or every existing docstring is sufficient. Compiler-generated declarations are
+excluded from the named-source count; directly declared structure fields are audited
+separately. Anonymous instances are outside that count.
+
+The checked dependencies are the current pinned Mathlib and TauCeti with Lean
+`v4.36.0-rc2`. The successful ordinary full build has 19,822 jobs. No dependency,
+toolchain or build-directory setting changes.
+
+### Statement correctness and hypotheses
+
+Two previously flagged admitted Mathieu uniqueness statements remain false:
+`eq_modMathieuM_three_of_isBigO` and `eq_modMathieuM_four_of_isBigO` in
+`DLMF/Mathieu/Modified/Properties.lean`, at lines 238 and 247.
+Take `ν = 0`, `h = 1` and the permitted `δ = 2π`. Both strip endpoints are reversed,
+so `reAtTopStrip` is the bottom filter and every asymptotic hypothesis holds.
+The zero solution and the normalized fundamental solution `mathieuWI a q (I*z)`
+provide distinct entire solutions of the same modified equation. The new temporary
+experiments prove full counterexamples satisfying the ODE and big-oh premises and
+failing the conclusion; their axiom audits contain only the standard axioms.
+The statements remain unchanged. Any correction needs a domain and uniqueness review
+and the approval required for changes to tagged statements; merely removing the
+admission would not address the formulation.
+
+The compiled proof audit finds 160 individually removable binders in 129 theorems
+whose proofs depend only on standard axioms: 154 ordinary logical premises, two
+instance binders and four data arguments. Removing each binder from both the type and
+elaborated proof, adjusting bound-variable indices, is checked by the kernel.
+Simultaneous removal of the identified binders in each of the 129 theorems is also
+kernel-checked. Of these, 121 are public theorems and eight are private.
+
+These figures include deliberate interfaces. There are 90 primed companions; 83 have
+exactly the type obtained by removing all identified binders, accounting for 100 of
+the 160 binders. Seven further primed companions have different, often more general,
+types. There are 31 public theorems without a primed companion. Two of these are the
+intentional `ratFactorial_ofNat` and `ratInvFactorial_ofNat` numeral-instance interfaces;
+the four unused private data arguments likewise support the existing derivative adapters.
+The inventory distinguishes these cases; 160 is not a count of unaddressed API defects.
+The original DLMF statements and their correctly documented stronger companions should
+continue to coexist according to project policy.
+
+Verified opportunities without the same primed companion include:
+
+- `integral_besselJ_mul_eq_zero_of_diniZeros`: `0 ≤ A + ν` is unnecessary for
+  orthogonality. The Robin boundary conditions cancel for arbitrary real `A`.
+  Preserve the existing interface and expose the stronger orthogonality result.
+- `exists_norm_Gamma_le_positive_strip`: the order condition `u ≤ v` is unused;
+  the conclusion also handles the empty strip.
+- `existsUnique_zero_of_rouche`: `0 < R` is unnecessary in its current conclusion;
+  the zero-count hypothesis already rules out an empty ball.
+- The inventory also records parameter and regularity exclusions in elliptic addition,
+  incomplete Beta, spheroidal and other results. Each proposed change needs its DLMF
+  interface and existing stronger results checked before editing the statement.
+
+There is a further verified simplification beyond syntactically unused binders:
+`isLinearODE2SolutionOn_elim_first` in
+`DLMF/AlgebraicAnalytic/ODE/Transformations.lean` assumes both an open complex domain,
+a primitive `F` with derivative `f`, and `DifferentiableOn ℂ f D`.
+The latter follows from the first two hypotheses by complex analyticity. A temporary
+stronger theorem omitting it passes Lean with standard axioms. This argument depends
+on complex holomorphy; it does not justify the corresponding claim for arbitrary
+real differentiable primitives.
+
+The complex and real scalar settings of the central special functions are generally
+appropriate to their analytic branches and DLMF normalization. General algebraic and
+analytic helpers offer better opportunities for broader settings than indiscriminately
+generalizing the special-function statements themselves. In particular, the two local
+complex Wronskian definitions can use the existing general `ODE.wronskian` in
+`DLMFMathlib/Analysis/ODE/Wronskian.lean`; both bridges were proved in temporary files.
+
+### Formal documentation and mathematical descriptions
+
+All 1,791 files have `module`, a module docstring, a module title, and their initial
+module docstring before the declarations. All 56 explicit structures and all seven
+explicit inductive declarations have declaration docstrings.
+
+There are 258 missing effective declaration docstrings: nine definitions, 21 theorems
+and 228 lemmas. Of these, 257 are private. The sole public omission is
+`DLMF.QSeries.RamanujanPsi.term_negSucc` in `DLMF/QSeries/RamanujanPsi.lean:124`.
+Private omissions are concentrated in `Mathieu/Noninteger/RealContinuation` (32),
+`Mathieu/SpectralContinuity` (24), `Weierstrass/Addition` (16),
+`EllipticIntegrals/LogarithmicExpansions` (15), `Spheroidal/CutPlaneSolutions` (14),
+and `BernoulliEuler/IntegralKernels` and `Mathieu/Noninteger/Properties` (13 each).
+The inventory gives every name and source location. Effective documentation includes
+inherited docstrings where Lean provides them.
+
+Of 249 directly declared structure fields, 53 have no docstring:
+36 fields across `SchlafliPBasedLoop` and `SchlafliQOppositeLobes` in
+`Legendre/AssociatedSchlafliContours`, and all 17 fields of the parameter-data structure
+in `AsymptoticApproximations/ODE/RankOneParameterDependence`.
+The surrounding structure prose does not replace formal field documentation.
+
+Existence of a docstring does not settle its quality. Examples worth expanding are
+`struveH`, `struveL`, their entire normalized cores and their logarithmic-plane forms
+in `Struve/Basic/Functions`: state the complex domain, principal power, normalization
+and logarithmic coordinate explicitly. The introduction to the 1,129-line
+`Legendre/UniformCoordinates/InverseCoordinates` names neither the coordinate functions
+nor their parameter domains or principal inverse results. Several shorter descriptions
+in large incomplete-Beta and bilateral-series modules also deserve inspection; the
+inventory lists 15 modules over 500 lines with fewer than 50 introductory words as
+candidates, not automatic documentation defects. A small umbrella or an exact identity
+can be well documented briefly.
+
+There are 54 declaration-docstring candidates in 34 files containing dates, proof-round
+history or similar process text. Examples include the dated correction parenthesis in
+`airyErrorMultiplier`. Section docstrings in `Spheroidal/Angular` still mention
+"proof round P1, agent S30". Keep the mathematical errata, branches, totalizations and
+exceptional cases; move the historical dates and development labels into this review log.
+
+### Names and namespaces
+
+All explicit declarations lie in an appropriate `DLMF.<Area>` namespace, apart from
+three natural dot-notation extensions on `DifferentiableOn`, `HasFPowerSeriesOnBall`
+and `DirichletCharacter`. There are no declarations directly in `DLMF`, unrelated root
+namespace declarations, or `Aux` helper namespaces. Area namespaces spanning multiple
+source directories follow the project convention.
+
+Naming is largely consistent, but some helper families and conclusion-first names
+remain to clean up:
+
+- Data definitions `heine_q`, `gegAdd_coef`, and `gegAdd_term` should use lower camel
+  case and descriptive words. Suggested names are `heineChebyshevApproximant` and
+  `GegenbauerAddition.coefficient` / `GegenbauerAddition.term`.
+- `Mathieu.SpectralContinuity` has private data definitions `W`, `R`, `D`, `I`, `F`,
+  and `G`, with lemmas such as `R_real` and `D_eq`. The real solution, its derivative,
+  characteristic function and difference slope should have descriptive names.
+- `IncompleteGammaBounds.gautschiComparison_continuous` should become
+  `IncompleteGammaBounds.continuous_gautschiComparison`.
+  The existential zero-continuity statements such as
+  `mathieuCe_even_zeros_continuous` are better named
+  `exists_continuous_zeros_mathieuCe_even`.
+- `meijerGLog_analytic` concludes `AnalyticOnNhd` and should say so in its name;
+  its parameter-continuity statement concludes `Tendsto`.
+
+The inventory includes three snake-case data-definition candidates, 20 uppercase
+helper-data candidates and 283 uppercase theorem-name candidates. These are candidate
+lists, not violation counts: names of existing objects such as `Gamma` and `I` retain
+their capitalization inside theorem names. The eight flagged coefficient-field names
+such as `A_zero` likewise need their mathematical naming context checked. Public renames
+must be recorded in the rename ledger.
+
+Some general helpers still belong in a more general API, or should disappear in favor
+of one: `Legendre.iteratedDeriv_eval_polynomial`, `Gamma.intervalIntegrable_ofReal`,
+and the generic finite-zero continuity helpers currently private to
+`Mathieu/SpectralContinuity`. The last group concerns real function families and contains
+no Mathieu function in its statement. Move a genuinely shared theorem together with
+its prerequisites to `DLMFMathlib`, without introducing a dependency back to `DLMF`.
+
+### Upstream reuse, shared definitions and repeated proofs
+
+Exact expression comparison finds 47 local declarations whose theorem types match
+Mathlib or TauCeti. Of these, 34 have at least one public upstream counterpart.
+All 46 distinct upstream declarations in the full match list were axiom-audited and
+use only standard axioms. Thirteen local matches have only private upstream
+counterparts and cannot simply be replaced by a normal import and invocation.
+Some tagged statements and normalization bridges are intentional interfaces.
+
+Concrete public APIs that can replace local proofs include:
+
+- `Polynomial.iteratedDeriv` for `Legendre.iteratedDeriv_eval_polynomial`.
+- `TauCeti.integral_pow_mul_exp_neg_mul_Ioi` and
+  `TauCeti.integrableOn_pow_mul_exp_neg_mul_Ioi` for the corresponding private
+  lemmas in `BernoulliEuler/IntegralKernels`.
+- `Complex.norm_Gamma_le_Gamma_re` for the Gamma bound in `Gamma/Integrals/BarnesAndRamanujan`.
+- `PeriodPair.hasDerivAt_weierstrassP` and
+  `PeriodPair.hasDerivAt_derivWeierstrassP` for the local derivative adapters.
+- `TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi` for the Lerch-continuation
+  exponential-power integrability helper.
+
+The inventory records the exact modules, local source locations, privacy and axiom lists.
+Check branches, tags and import costs before removing an interface. Use upstream pointers
+for exact DLMF coverage where appropriate.
+
+There are nine pairs of explicitly declared public definitions with identical types and
+bodies. The Wronskian pair is a clear consolidation target with an existing general API.
+Other examples include paired cut domains, equal elementary averaging helpers and the
+two Fuchsian coefficient sums. Some express distinct mathematical roles; identical bodies
+alone do not make every pair a deletion target. Generated `casesOn`/`recOn` equalities are
+excluded from this count.
+
+There are 1,281 completed source proofs over 60 physical lines, including 315 over
+100. The longest are the 516-line `jacobi_cyclic_scdd_three` and the 404-line
+`jacobi_cyclic_sdcc_three`; most of their size is expanded algebraic certificates.
+Separate the analytic/domain reduction from named algebraic lemmas and investigate a
+field-general algebraic core or a smaller normalization certificate.
+
+Other high-value refactoring candidates are:
+
+- The 250- and 283-line logarithmic connection proofs, repeated in their reciprocal-Gamma
+  versions. Factor the parameter-differentiation and coefficient tools; after reorganizing
+  their imports, derive the nonpole formulations from the entire reciprocal-Gamma forms.
+  The reciprocal-Gamma module currently imports the old connection module, so the
+  dependency direction must be addressed first.
+- The twelve Jacobi modulus-limit proofs in `SpecialValues/ModulusLimits`, which share
+  the same modular-swap and hyperbolic simplification. A `JacobiLetter`-indexed theorem
+  would expose the common proof.
+- The eight Lamé operator recurrences in `Polynomials/DifferentialEquation`, and the
+  repeated finite residual and small-parameter estimates in Mathieu `SmallQ` / `SmallQCeSe`.
+
+The eight-line-fragment scan reports 630 repeated groups within files. It suppresses
+heavily overlapping windows, but still generates refactoring candidates rather than
+630 independent mathematical duplications. The inventory retains representative fragments
+and every occurrence. Short wrappers around established stronger theorems are usually
+helpful API structure and do not need helper lemmas merely to shorten them further.
+
+### File size, import organization and exports
+
+No `DLMF/` file exceeds 1,500 lines. There are 196 files over 1,000 lines and
+17 over 1,400. `ParabolicCylinder/Integrals.lean` and
+`Airy/Scorer/ExpansionsAndZeros.lean` are exactly 1,500 lines and should be split first:
+representations versus the later integral identities in the former; asymptotic expansions,
+real-zero theory and principal-value theory in the latter. Next are
+`Weierstrass/SpecialLattices` (1,496), `Mathieu/SecondSolutions` (1,489), and
+`Legendre/SpecialValues` (1,486). Preserve names, statements, definitions and tags when
+moving the content, and register the new modules immediately.
+
+The file graph is acyclic and has no missing imports, forbidden foundational imports
+or forbidden modules in the closure of `DLMF.Basic`. All 264 foundational modules and
+all 2,248 explicit foundational theorems are present in the compiled review; none of
+those theorems depends on `sorryAx`. All modules are reachable from `DLMF.lean`, and
+all foundational modules are reachable from `DLMF.Basic`. There are no new two-way area
+pairs relative to the preceding proof-round survey; mutual area dependencies are allowed.
+
+Area entry points are less complete: 11 modules are absent from their own area umbrella's
+import closure. Examples are `Airy.ComplexEnvelopes`, `Bessel.Basic.RealModified`,
+`Gamma.Simplex.GammaPochhammer`, `JacobiElliptic.NomeBounds` and
+`Theta.Basic.FourierDerivatives`; the other omissions are foundational umbrellas themselves.
+All 11 missing area edges can be added without creating a file cycle in the current graph.
+There are also 13 `Basic/` submodules absent from their area's `Basic` entry point.
+For some, adding the import directly would create a cycle because the submodule imports
+the existing definition-containing `Basic.lean`. Convert the larger legacy collections
+into a definitions file plus a `Basic.lean` umbrella, retaining canonical definitions
+and names. The complete omission lists are in the inventory.
+
+There are two redundant import lines involving `Painleve.Basic`, in `Painleve.lean` and
+`Painleve/Isomonodromy.lean`. Proof-only imports such as `Mathlib.Tactic.Basify` and
+`Mathlib.Tactic.ENatToNat` in the hypergeometric connection files should be plain imports.
+The shared instructions prohibit blanket expose sections, but 1,512 files currently use
+`@[expose] public ... section`. This is a systematic export-policy follow-up: replace it
+selectively with declaration-level exposure and validate callers' definitional reductions,
+rather than deleting the annotation globally. There are also 16 lines over 100 characters
+in five files, listed in the inventory.
+
+### Recommended order and validation
+
+1. Resolve the two Mathieu statement defects, then expose verified stronger forms for the
+   remaining useful hypothesis simplifications while preserving the DLMF interfaces.
+2. Complete area entry points and split the two files already at the hard limit.
+3. Add the missing declaration and field documentation, remove process history from
+   mathematical docstrings, and make the confirmed descriptive/conclusion-first renames.
+4. Adopt the public exact upstream results and the common Wronskian API; then refactor
+   the repeated hypergeometric, Jacobi, Lamé and Mathieu proof families.
+5. Audit public versus proof-only imports and selective exposure with targeted builds.
+
+Validation passes: the ordinary full build; source-to-compiled matching of all 31,324
+explicit names; 160 individual and 129 joint binder-removal kernel checks; 46 upstream
+axiom checks; four strict generality/Wronskian probes; three strict Mathieu counterexample
+proofs; the import survey; the 1,500-line check across all 2,273 project Lean sources;
+and whitespace checks. All new mathematical experiments use only standard axioms.
+The inventory retains source hashes and the complete working audit programs.
+
+## General code-review cleanup (2026-11-15)
+
+This implements the findings of the preceding general review, with the user's approval to
+address them in the reviewed order. The original review remains in
+`CodeReview20261115.json`; `ReviewCleanup20261115.json` records the implementation and
+validation. The saved source baseline includes all earlier uncommitted proof-round work.
+
+### Statements, generality and canonical APIs
+
+The two modified-Mathieu uniqueness statements now quantify their asymptotic assumption
+over every positive interior-strip margin. A single unrestricted margin allowed an empty
+strip, making the asymptotic premise vacuous. The corrected statements follow the
+interior-sector convention of [DLMF §28.20(iii)](https://dlmf.nist.gov/28.20#iii). Their two existing admissions remain; this
+cleanup does not claim proofs of the corrected uniqueness theorems.
+
+Thirty useful stronger statements have been added. Twenty-nine omit premises verified to
+be unnecessary by kernel checking of the existing proofs. The thirtieth derives the
+regularity of a complex derivative from its holomorphic primitive. Original DLMF-facing
+statements remain corollaries, with their tags, and stronger tagged forms carry the
+required explanatory comments. Existing suitable primed companions and deprecated
+factorial aliases are retained. Ignored coordinates and universal-set membership arguments
+in private derivative or Sturm callbacks remain where they provide the shape required by
+the consuming API.
+
+The common Wronskian is `ODE.wronskian`. The hypergeometric and Mathieu names remain as
+deprecated aliases, and internal callers use the canonical function. Its product order is
+equivalent over the commutative complex field; affected derivative proofs use that order
+explicitly. The finite-rank selector is generalized to `Set.nthLeast`, with a deprecated
+Mathieu alias and its zero fallback preserved. Other identical definition bodies that
+express different mathematical roles retain their interfaces.
+
+The general layer now contains arbitrary-measure, `RCLike`-valued interval integrability,
+shrinking-segment integral limits for real normed spaces with complete target, order
+statistics on linearly ordered types, continuous simple-zero enumeration, a complex
+cosine-square chain rule, complex trigonometric-kernel bounds, and continuity across a
+period lattice for arbitrary Hausdorff targets with zero. Generic square-root branch tools extend the general complex API, and the logarithm
+branch proof reuses the existing `Complex.log_sq_of_re_pos` in its canonical argument/logarithm
+module. These modules are registered in
+`DLMFMathlib.lean` and do not import DLMF theorem modules. The sigma derivative and
+spheroidal solution-congruence theorem are exposed in the foundational layer.
+
+### Documentation, naming and upstream reuse
+
+All 258 missing named declaration docstrings and 53 missing structure-field docstrings from
+the original review have been supplied. Short introductions have been expanded, and new
+modules describe their mathematical scope, branch or domain conventions, and principal
+results. Process history has been removed from mathematical docstrings. Mathematical
+warnings about singular parameters, totalized values, convergence and actual source errata
+are retained. The history is preserved in the review records rather than module prose.
+
+The confirmed naming changes use descriptive mathematical names and conclusion-first
+lemma names. They include the Heine approximant, Gegenbauer addition helpers, incomplete
+Gamma continuity lemmas, Meijer regularity and limit lemmas, Mathieu zero-continuity
+results, and the Airy, parabolic-cylinder and zero-counting helper families. The rename
+ledger records public name and module changes, including the later general-API moves.
+
+Thirty-two exact public upstream matches replace local proof bodies; where a local
+adapter adds no useful interface it is removed and callers use the public upstream theorem.
+In particular, polynomial iterated derivatives and elementary complex square roots use
+TauCeti's APIs directly. Private upstream declarations are not treated as public APIs.
+The module headers and `CREDITS.md` record the adoptions.
+
+### Proof structure and module organization
+
+The logarithmic hypergeometric connection arguments share parameter-derivative tools;
+nonpole statements follow from the entire reciprocal-Gamma versions. A `JacobiLetter`-indexed
+modulus-one limit theorem supplies the twelve quotient corollaries. The large cyclic Jacobi
+certificates have a field-general algebraic core, separate from the analytic domain
+reduction. A common coefficient-support result and complex recurrence row serve the eight
+Lamé polynomial operator cases. Existing Mathieu finite-residual, support and big-O helpers
+already capture the repeated arguments; distinct explicit polynomial certificates remain.
+
+All eleven missing area-umbrella imports and thirteen missing foundational-submodule
+imports from the review have been supplied. Airy, Bessel, Gamma, Heun and Wigner definitions
+have descriptive canonical homes below `Basic/`, with complete `Basic.lean` umbrellas.
+Duplicate Painlevé imports have been removed. Proof-only tactic imports are plain imports,
+and blanket exposed sections under `DLMF/` have been replaced by definition-level exposure.
+
+Nineteen large collections have been split along mathematical boundaries, retaining their
+old import paths as umbrellas. They include all seventeen files previously above 1,400
+lines, the Lamé polynomial operator development, and Legendre fractional/Laplace tools.
+The hypergeometric and Jacobi proof extractions further separate common tools from their
+applications. There are 1,840 files under `DLMF/`; none exceeds 1,400 lines and the maximum
+is 1,399. The 176 files between 1,001 and 1,399 lines remain coherent topic modules and are
+listed in the cleanup inventory. The 1,000-line figure remains a review threshold; the
+1,500-line limit is enforced across the project.
+
+### Validation
+
+Validation passes: the ordinary full build, all three entry points, explicit module builds
+and direct Lean checks for all 1,586 changed library sources, the import survey, file and line
+length checks, whitespace checks, and public-name uniqueness. All 31,340 named DLMF
+declarations and all 249 direct structure fields match the compiled inventory and have
+formal documentation; the 21 declarations in the general modules touched by these API
+moves also have documentation. All area and foundational entry points are complete, with
+269 foundational modules and no new two-way area pairs.
+
+Kernel checking validates simultaneous premise removal for 132 theorems and the narrowed
+types of all thirty new stronger APIs, including parameters made vacuous by premise removal.
+The compiled audit checks 2,406 foundational theorem constants: none depends on `sorryAx`.
+All new public theorem constants and the general APIs use only standard axioms, and no
+existing public proof acquires an admitted dependency. The source preservation check covers
+34,183 original declarations, with all differences accounted for by the approved corrections,
+renames and canonical API migrations. There are no unexplained tag or definition changes.
+
+The library-wide admission count remains 2,196: 1,792 under `DLMF/` and 404 under
+`DLMFMathlib/`. The two corrected Mathieu uniqueness statements retain their admissions.
+The manifest contains source hashes, per-file check results, retained long-file summaries,
+the audit programs and the detailed preservation record.

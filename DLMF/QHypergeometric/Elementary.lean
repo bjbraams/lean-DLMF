@@ -41,22 +41,25 @@ formula. The Eulerian expression likewise uses geometric polynomials at these re
 points.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Finset Set MeasureTheory DLMF.QSeries
 open scoped Real Topology
 namespace DLMF.QHypergeometric
 
 /-- Carlitz's q-Bernoulli expression, with the principal power q^(rx). -/
-@[dlmf 17.3.E7]
+@[expose,
+  dlmf 17.3.E7]
 def qBernoulli (n : ℕ) (x q : ℂ) : ℂ :=
   (1-q)^((1:ℤ)-n)*∑ j∈range (n+1), (-1:ℂ)^j*(n.choose j:ℂ)*
     (j+1:ℂ)/(1-q^(j+1))*q^((j:ℂ)*x)
 /-- Carlitz's Eulerian polynomial, using the removable geometric-polynomial q-number. -/
+@[expose]
 def qEulerian (m s : ℕ) (q : ℂ) : ℂ :=
   q^((DLMF.QSeries.TripleProduct.tri ((s:ℤ)-m)+DLMF.QSeries.TripleProduct.tri s).toNat)*
     ∑ j∈range (s+1), (-1:ℂ)^j*q^(j.choose 2)*qBinom q (m+1) j*
       (∑ k∈range (s-j), q^k)^m
 /-- Carlitz's second-kind q-Stirling polynomial, including removable endpoint values. -/
+@[expose]
 def qStirlingSecond (q : ℂ) : ℕ → ℕ → ℂ
   | 0,0 => 1
   | 0,_+1 => 0
@@ -249,6 +252,7 @@ private lemma tri_nonneg (n : ℤ) : 0≤DLMF.QSeries.TripleProduct.tri n := by
   omega
 
 /-- The Gaussian polynomial as an element of `ℂ[X]`. -/
+@[expose]
 noncomputable def qBinomPoly : ℕ → ℕ → Polynomial ℂ
   | _, 0 => 1
   | 0, _+1 => 0
@@ -264,6 +268,7 @@ private lemma eval_qBinomPoly (q : ℂ) (n k : ℕ) : (qBinomPoly n k).eval q=qB
     | succ k => simp [qBinomPoly,qBinom_succ_succ,ih]
 
 /-- The second-kind q-Stirling numbers as elements of `ℂ[X]`. -/
+@[expose]
 noncomputable def qStirlingPoly : ℕ → ℕ → Polynomial ℂ
   | 0,0 => 1
   | 0,_+1 => 0
@@ -271,6 +276,7 @@ noncomputable def qStirlingPoly : ℕ → ℕ → Polynomial ℂ
   | m+1,s+1 => qStirlingPoly m s+(∑ k∈range (s+1), X^k)*qStirlingPoly m (s+1)
 
 /-- The unnormalized Carlitz sum `∑(-1)^j q^{C(j,2)}[s,j](1-q^{s-j})^m`. -/
+@[expose]
 noncomputable def carlitzSum (q : ℂ) (m s : ℕ) : ℂ :=
   ∑ j∈range (s+1), (-1:ℂ)^j*q^(j.choose 2)*qBinom q s j*(1-q^(s-j))^m
 

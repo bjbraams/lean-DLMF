@@ -31,7 +31,7 @@ The project's general asymptotic inversion theorem is
 `Asymptotics.HasAsymptoticPowerSeries.inversion`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Asymptotics Set
 open scoped Topology

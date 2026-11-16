@@ -25,7 +25,7 @@ linear remainder after subtracting the leading square-root term at a single zero
 * `symmetricEllipticRJ_asymp_small_x`: the single-node expansion, DLMF 19.27.15.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory Asymptotics
 open scoped Real Topology
@@ -35,6 +35,7 @@ namespace DLMF.EllipticIntegrals
 namespace SymmetricEndpoint
 
 /-- The regular numerator after subtracting the constant square-root factor at the endpoint. -/
+@[expose]
 def numerator (y z t : ℝ) : ℝ :=
   (√y * √z)⁻¹ - (√(t + y) * √(t + z))⁻¹
 
@@ -171,6 +172,7 @@ theorem symmetricEllipticRF_sub_symmetricEllipticRJ_eq_integral
   linear_combination he
 
 /-- The regular numerator after subtracting the endpoint weight in the third-kind integral. -/
+@[expose]
 def thirdKindNumerator (y z p t : ℝ) : ℝ :=
   (√y * √z * p)⁻¹ - (√(t + y) * √(t + z) * (t + p))⁻¹
 

@@ -52,7 +52,7 @@ a factor `dn` (`dE, sdE, cdE, scdE`); these are written in place in the statemen
 equilibrium relation 29.12.13 has been checked numerically for all eight types.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.JacobiElliptic DLMF.Elliptic Polynomial Set
 open scoped Real
@@ -919,7 +919,7 @@ private lemma log_sub_log_le_div {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     Real.log y - Real.log x ≤ (y - x) / x := by
   rw [← Real.log_div hy.ne' hx.ne']
   have := Real.log_le_sub_one_of_pos (div_pos hy hx)
-  rwa [sub_div, div_self hx.ne'] 
+  rwa [sub_div, div_self hx.ne']
 
 /-- `log y - log x < (y - x)/x` for `y ≠ x`. -/
 private lemma log_sub_log_lt_div {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (hxy : y ≠ x) :

@@ -38,7 +38,7 @@ recursion DLMF 12.10.33 and tend to `0` at `t = ∞` for `s ≥ 1`, so that the 
 exactly `h(μ)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -49,6 +49,7 @@ namespace DLMF.Confluent
 open Polynomial
 
 /-- A truncated series `∑_{s<N} a_s(t)/u^s`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.truncSeries (a : ℕ → ℝ → ℝ) (N : ℕ)
     (u t : ℝ) : ℝ := ∑ s ∈
     Finset.range N, a s t / u^s
@@ -333,6 +334,7 @@ lemma CylinderUniformExpansion.core {b : ℝ} {A A1 A2 ξ : ℝ → ℝ}
 /-! ### Temme's form of the expansion (DLMF 12.10.31) -/
 
 /-- `p(t) = (t²-1)^{-1/2}`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.recipSqrt (t : ℝ) : ℝ := (t^2-1) ^ (-(1/2):ℝ)
 
 /-- `p(t) > 0` for `t > 1`. -/
@@ -477,12 +479,15 @@ lemma CylinderUniformExpansion.temme_deriv_succ (s : ℕ) (x : ℝ) :
   ring
 
 /-- Temme's coefficient `φ_s(τ(t))`. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.temmeCoeff (s : ℕ) (t : ℝ) : ℝ :=
     (pcfTemmePoly s).eval (pcfTau t)
 /-- Its derivative. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.temmeCoeffDeriv (s : ℕ) (t : ℝ) : ℝ :=
   (derivative (pcfTemmePoly s)).eval (pcfTau t) * (-(CylinderUniformExpansion.recipSqrt t ^ 3)/2)
 /-- Its second derivative. -/
+@[expose]
 noncomputable def CylinderUniformExpansion.temmeCoeffDeriv2 (s : ℕ) (t : ℝ) : ℝ :=
   (derivative (derivative (pcfTemmePoly s))).eval (pcfTau t) *
       (CylinderUniformExpansion.recipSqrt t ^ 6/4) +

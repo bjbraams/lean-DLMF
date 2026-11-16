@@ -18,7 +18,7 @@ opposing Gamma pole families. Its existence retains the full admissible
 complex parameter range, even when a straight separating line does not exist.
 -/
 
-@[expose] public section
+public section
 
 open Complex DLMF.Hypergeometric
 
@@ -27,6 +27,7 @@ namespace DLMF.OrthogonalPolynomials
 /-- The Wilson Gamma weight times two Wilson polynomials in the contour coordinate.
 Andrews–Askey–Roy, *Special Functions*, Theorem 3.8.2, pp. 159–160
 (synopsis AAR-3.6.1–3.8.2). The polynomial argument is `-s²`. -/
+@[expose]
 noncomputable def wilsonBarnesIntegrand (a b c d : ℂ) (m n : ℕ) (s : ℂ) : ℂ :=
   Gamma (a + s) * Gamma (a - s) * Gamma (b + s) * Gamma (b - s) *
     Gamma (c + s) * Gamma (c - s) * Gamma (d + s) * Gamma (d - s) /

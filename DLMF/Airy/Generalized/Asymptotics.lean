@@ -16,7 +16,7 @@ solutions in 9.13.18. The uniform modified-Bessel expansion and the exact sum-an
 representations establish recession in every closed subsector of `|arg z| < π/(n+2)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set Asymptotics
 open scoped Real Topology
 namespace DLMF.Airy

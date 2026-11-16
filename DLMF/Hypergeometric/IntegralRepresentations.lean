@@ -34,7 +34,7 @@ of 15.6.3–15.6.5 are not included.
 The substitutions and vertical Barnes integrals need no continued contour branches.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology

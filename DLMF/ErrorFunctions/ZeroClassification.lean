@@ -42,7 +42,7 @@ enumerations there.
   to the modulus enumeration in the octant `0 < ph z < π/4`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory DLMF.Hypergeometric DLMF
 open scoped Real Topology ComplexConjugate

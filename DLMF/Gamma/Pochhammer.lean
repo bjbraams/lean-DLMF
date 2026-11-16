@@ -21,7 +21,7 @@ quotient `(a)_n = Γ(a+n)/Γ(a)` is Mathlib's `Gamma_add_nat_div_Gamma_eq`.
 * `pochhammer_neg_nat_eq`: `(-m)_n = (-1)^n m!/(m - n)!` for `n ≤ m` and `0` otherwise, DLMF 5.2.7.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open DLMF.Hypergeometric

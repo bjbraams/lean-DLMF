@@ -28,7 +28,7 @@ function (DLMF §4.13), and the leading asymptotic of every branch at infinity.
   (DLMF 4.13.1_1).
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Finset
 
@@ -39,9 +39,11 @@ noncomputable section
 namespace DLMF.Elementary
 
 /-- The logarithmic sheet used in the branch asymptotics. -/
+@[expose]
 def lambertXi (k : ℤ) (z : ℂ) : ℂ := Complex.log z + 2 * Real.pi * I * k
 
 /-- Coefficients of the logarithmic square-root parameter at the branch point. -/
+@[expose]
 def lambertC (n : ℕ) : ℝ :=
   if h0 : n = 0 then 1 else if h1 : n = 1 then 1 else
     lambertC (n - 1) / (n + 1) - 1 / 2 *
@@ -50,6 +52,7 @@ termination_by n
 decreasing_by all_goals omega
 
 /-- Coefficients in the principal Puiseux parameter at the branch point. -/
+@[expose]
 def lambertD (m : ℕ) : ℝ :=
   if h0 : m = 0 then -1 else if h1 : m = 1 then Real.sqrt 2 else
     (-2 * lambertD (m - 1) + (m - 1 : ℝ) / 2 *
@@ -61,9 +64,11 @@ termination_by m
 decreasing_by all_goals omega
 
 /-- The normalized removable quotient `W₀(z)/z` at zero. -/
+@[expose]
 def lambertWOver (z : ℂ) : ℂ := if z = 0 then 1 else lambertW 0 z / z
 
 /-- The exact nth outer term of the large-argument Lambert expansion. -/
+@[expose]
 def lambertAsymptoticTerm (k : ℤ) (z : ℂ) (n : ℕ) : ℂ :=
   (-1 : ℂ) ^ (n + 1) / lambertXi k z ^ (n + 1) *
     ∑ m ∈ range (n + 1), (Nat.stirlingFirst (n + 1) (n + 1 - m) : ℂ) *

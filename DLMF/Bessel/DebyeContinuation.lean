@@ -20,7 +20,7 @@ at those exceptional values. Source: Olver, *Asymptotics and Special Functions*,
 Chapter 10, (7.12)–(7.17) and §8, pp. 376–382.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Finset
 open scoped Real Topology
@@ -29,6 +29,7 @@ namespace DLMF.Bessel.Debye
 
 /-- The logarithmic lift of the plane cut along the two outer imaginary rays.
 The turning points themselves are excluded. Olver, Chapter 10, §8, pp. 378–382. -/
+@[expose]
 def liftDomain : Set ℂ := {w | 1 + exp (2 * w) ∈ slitPlane}
 
 /-- The lifted domain retains the principal square root of `1+z^2`. -/
@@ -37,6 +38,7 @@ theorem mem_liftDomain_iff (w : ℂ) : w ∈ liftDomain ↔ 1 + exp (2 * w) ∈ 
 
 /-- The Debye phase on the logarithmic cover, continued from positive arguments.
 Olver, Chapter 10, (7.07), p. 375, and §8. -/
+@[expose]
 def phaseOnLog (w : ℂ) : ℂ :=
   sqrt (1 + exp (2 * w)) + w - log (1 + sqrt (1 + exp (2 * w)))
 
@@ -46,6 +48,7 @@ theorem phaseOnLog_def (w : ℂ) : phaseOnLog w =
 
 /-- The exact normalized origin value, equal to the reciprocal scaled Gamma
 factor for positive real order. Olver, Chapter 10, §7.4, p. 377. -/
+@[expose]
 def originFactor (ν : ℂ) : ℂ :=
   (2 * Real.pi * ν) ^ (1 / 2 : ℂ) * exp (ν * (log ν - 1)) / Gamma (ν + 1)
 
@@ -55,6 +58,7 @@ theorem originFactor_def (ν : ℂ) : originFactor ν =
 
 /-- The finite Debye coefficient sum, alternating for `K`.
 Olver, Chapter 10, (7.12)–(7.13), p. 377. -/
+@[expose]
 def coefficientSum (k : Fin 2) (ν : ℂ) (n : ℕ) (t : ℂ) : ℂ :=
   ∑ s ∈ range n, (if k = 0 then 1 else (-1 : ℂ) ^ s) * coefficientU s t / ν ^ s
 
@@ -65,6 +69,7 @@ theorem coefficientSum_def (k : Fin 2) (ν : ℂ) (n : ℕ) (t : ℂ) :
 
 /-- The normalized lifted `I` or `K`, with its dominant exponential removed.
 Olver, Chapter 10, (7.16)–(7.17), p. 377. -/
+@[expose]
 def normalizedFunction (k : Fin 2) (ν w : ℂ) : ℂ :=
   let q := (1 + exp (2 * w)) ^ (1 / 4 : ℂ)
   if k = 0 then
@@ -86,6 +91,7 @@ theorem normalizedFunction_def (k : Fin 2) (ν w : ℂ) : normalizedFunction k �
 
 /-- The actual finite-truncation remainder; `I` retains its origin multiplier.
 Olver, Chapter 10, (7.14)–(7.17), p. 377. -/
+@[expose]
 def remainder (k : Fin 2) (ν : ℂ) (n : ℕ) (w : ℂ) : ℂ :=
   (if k = 0 then coefficientSum 0 ν n 1 / originFactor ν else 1) *
       normalizedFunction k ν w -

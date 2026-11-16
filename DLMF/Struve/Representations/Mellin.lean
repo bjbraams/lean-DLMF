@@ -38,7 +38,7 @@ DLMF 11.7.12 states only `Re(μ+ν) > 0`, under which the integral may diverge;
 `struveH_integral_product` adds the hypotheses `-3/2 < Re μ` and `-3/2 < Re ν`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -585,6 +585,7 @@ theorem MellinTransform.integral_by_parts {μ : ℂ} (hμ0 : -1 < μ.re) (ν : �
   linear_combination hftc
 
 /-- The value of the Struve Mellin transform, DLMF 11.7.10–11.7.11 (removable case `μ = 0`). -/
+@[expose]
 noncomputable def MellinTransform.value (μ ν : ℂ) : ℂ :=
   if μ = 0 then π / (2 ^ (ν + 1) * Gamma (ν + 1))
   else Gamma (μ / 2) * 2 ^ (μ - ν - 1) * sin (π * μ / 2) / (cos (π * μ / 2) * Gamma (ν - μ / 2 + 1))
@@ -710,10 +711,10 @@ theorem struveH_integral_mellin {μ ν : ℂ} (hμ : |μ.re| < 1) (hν : μ.re-3
   obtain ⟨h0, h1⟩ := abs_lt.mp hμ
   exact MellinTransform.tendsto h0 h1 hν
 
-/-- struveH integral product. DLMF 11.7.12 states only `Re(μ+ν) > 0`; the integral then
+/-- Product integral for the Struve functions `H`. DLMF 11.7.12 states only `Re(μ+ν) > 0`; the
+integral then
 diverges, e.g. at `μ = 3`, `ν = -2` the integrand grows like `t^(1/2) cos(...)`. The cross terms
-`t^(-ν-3/2)` and `t^(-μ-3/2)` of the large-`t` expansion require `Re μ, Re ν > -3/2`
-(hypotheses added 2026-10-20). -/
+`t^(-ν-3/2)` and `t^(-μ-3/2)` of the large-`t` expansion require `Re μ, Re ν > -3/2`. -/
 @[dlmf 11.7.E12]
 theorem struveH_integral_product {μ ν : ℂ} (h : 0 < (μ+ν).re) (hμ : -3/2 < μ.re)
     (hν : -3/2 < ν.re) :

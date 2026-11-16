@@ -32,7 +32,7 @@ coalescence cascade) are in `DLMF.Painleve.Basic.Transformations` and
 `DLMF.Painleve.Basic.Coalescence`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Complex
 open scoped Topology

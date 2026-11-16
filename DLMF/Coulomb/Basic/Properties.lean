@@ -27,7 +27,7 @@ Whittaker's functions; they are in `DLMF.Coulomb.RhoEtaProperties`, `DLMF.Conflu
 and `DLMF.Confluent.CoulombIrregular`.
 -/
 
-@[expose] public section
+public section
 
 open Complex
 open scoped Real Nat ComplexConjugate

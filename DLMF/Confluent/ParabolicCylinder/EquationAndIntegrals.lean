@@ -38,7 +38,7 @@ values, uniqueness of solutions, the recurrences and the Hermite specialization 
 Whittaker's `D_ν(z) = U(-ν - 1/2, z)` is `parabolicCylinderD`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter MeasureTheory Asymptotics Set
 

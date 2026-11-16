@@ -20,7 +20,7 @@ The powers of positive real `t` use its real logarithm. This is Olver,
 critical perturbed-Laplace coefficient is formalized in `PerturbedLaplace`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set MeasureTheory Complex
 
@@ -30,6 +30,7 @@ namespace DLMF.AsymptoticApproximations
 The integral is absolutely convergent for `0 <= re a < 1` and `0 < re b`; outside
 that parameter domain this definition uses Lean's totalized integral. Olver,
 Chapter 9, §4, p. 332. -/
+@[expose]
 def faxenIntegral (a b y : ℂ) : ℂ :=
   ∫ t in Ioi (0 : ℝ), exp (-(t : ℂ) + y * (t : ℂ) ^ a) * (t : ℂ) ^ (b - 1)
 

@@ -36,7 +36,7 @@ supplies a geometric majorant for the two varying numerator parameters, and a lo
 Gamma-ratio limit supplies the normalization.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter
 open scoped Real Nat Topology

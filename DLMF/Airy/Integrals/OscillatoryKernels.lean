@@ -19,7 +19,7 @@ All tail integrals are ordinary limits of interval integrals, not Bochner integr
 over the entire half-line.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set DLMF.Core
 open scoped Topology Real ContDiff
@@ -31,6 +31,7 @@ namespace DLMF.Airy
 /-- Olver, Chapter 9, §8.1, p. 342: `A₀(v)=Ai(-v)` and
 `A_{n+1}(v)=∫_v^∞ A_n(t) dt`, with an ordinary oscillatory improper integral.
 Existence of each limit is asserted separately. -/
+@[expose]
 def oscillatoryTail : ℕ → ℝ → ℂ
   | 0 => fun v => airyAi (-(v : ℂ))
   | n + 1 => fun v => improperAtTop (oscillatoryTail n) v

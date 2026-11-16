@@ -18,13 +18,14 @@ unit circle. At integral upper differences the two families must be combined
 before a parameter limit; differentiating the cleared expression generates logs.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter
 open scoped Topology
 namespace DLMF.Hypergeometric.GaussBarnes
 
 /-- The normalized coefficient from the pole s=-a-j. Olver, Chapter 8,
 §6, pp. 299–302. The other family interchanges a and b. -/
+@[expose]
 def leftResidueCoefficient (a b c z : ℂ) (j : ℕ) : ℂ :=
   (-1 : ℂ) ^ j * Gamma (b - a - j) * pochhammer a j * (-z) ^ (-a - j) /
     (j.factorial * Gamma (c - a - j) * Gamma b)
@@ -69,6 +70,7 @@ theorem tendstoLocallyUniformlyOn_sum_leftResidueCoefficient {a b c : ℂ}
 /-- The sine-cleared connection numerator at infinity. Its derivative in b
 contains the logarithm -log(-z) from the moving power (-z)^(-b).
 Olver, Chapter 8, §6, pp. 299–302. -/
+@[expose]
 def connectionNumerator (a b c z : ℂ) : ℂ :=
   (-z) ^ (-a) * regularizedGaussHypergeometric a (1 + a - c) (1 + a - b) z⁻¹ /
     (Gamma b * Gamma (c - a)) -

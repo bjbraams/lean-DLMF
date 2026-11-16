@@ -26,23 +26,26 @@ and conversely.
   behind the Rogers–Ramanujan identities.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
 namespace DLMF.Combinatorics
 
 /-- Subtracting the staircase `k (len - 1 - i) + s` from a list. -/
+@[expose]
 def staircaseSub (k s : ℕ) : List ℕ → List ℕ
   | [] => []
   | a :: t => (a - (k * t.length + s)) :: staircaseSub k s t
 
 /-- Adding the staircase `k (len - 1 - i) + s` to a list. -/
+@[expose]
 def staircaseAdd (k s : ℕ) : List ℕ → List ℕ
   | [] => []
   | a :: t => (a + (k * t.length + s)) :: staircaseAdd k s t
 
 /-- Every entry dominates the staircase. -/
+@[expose]
 def DominatesStaircase (k s : ℕ) : List ℕ → Prop
   | [] => True
   | a :: t => k * t.length + s ≤ a ∧ DominatesStaircase k s t
@@ -227,6 +230,7 @@ private lemma sum_filter_pos (L : List ℕ) : (L.filter (fun x => 0 < x)).sum = 
     · rw [List.filter_cons_of_neg (by simpa using ha)]; simp [ih]; omega
 
 /-- The list of parts of a partition in decreasing order. -/
+@[expose]
 def partsSortDesc {n : ℕ} (p : n.Partition) : List ℕ := p.parts.sort (· ≥ ·)
 
 /-- The stated relation follows from the given hypotheses: `(partsSortDesc p).Pairwise (· ≥ ·)`. -/

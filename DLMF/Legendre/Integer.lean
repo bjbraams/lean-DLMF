@@ -8,8 +8,8 @@ module
 public import DLMF.Legendre.Recurrences
 public import DLMF.Legendre.SecondKind
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Tactic.Basify
-public import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Echelon.Zsqrtd
 public import Mathlib.Tactic.Inclusion.Extension.Core.Core
 public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
@@ -57,7 +57,7 @@ Legendre's equation and tends to `P_n(1)² = 1` as `z → 1`, `𝒲{P_n, Q_n} = 
   Physics*, §8.5.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set DLMF.Hypergeometric
 open scoped Topology Real
@@ -232,6 +232,7 @@ theorem legendreQ_one {z : ℂ} (hz : z - 1 ∈ slitPlane) :
 
 /-- The polynomials `R_n` with `Q_n = P_n Q₀ - R_n` (Temme's `W_{n-1}`, (8.25)), defined by the
 Legendre recurrence with `R₀ = 0`, `R₁ = 1`. -/
+@[expose]
 noncomputable def legendreQPoly : ℕ → Polynomial ℂ
   | 0 => 0
   | 1 => 1

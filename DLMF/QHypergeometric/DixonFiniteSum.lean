@@ -17,7 +17,7 @@ terminating q-Dixon quotient at every regular terminating parameter, including r
 zeros of its uncancelled product form.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset
 open DLMF.QSeries DLMF.QSeries.TripleProduct

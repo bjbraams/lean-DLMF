@@ -43,7 +43,7 @@ The coefficients of DLMF 12.11.9 are given exactly rather than by the rounded de
 source; their decimal values are out of scope.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
@@ -83,12 +83,14 @@ theorem pcf_parameter_scaling (μ : ℝ) (f : ℂ → ℂ) (hf : Differentiable 
     (((Real.sqrt 2:ℂ)^2+2)*t^2/4 + s/2) * hs2
 
 /-- Absolute Airy envelopes allow uniform error bounds through zeros. -/
+@[expose]
 def pcfAiryEnvelope (A D : ℂ → ℂ) (isDeriv : Bool) (μ t : ℝ) : ℝ :=
   let u : ℂ := ((μ^(4/3:ℝ):ℝ):ℂ)*pcfZeta t; if isDeriv then μ^(-4/3:ℝ)*‖A u‖+‖D u‖ else
       ‖A u‖+μ^(-8/3:ℝ)*‖D u‖
 
 /-- A uniform Airy-type cylinder expansion on the indicated real set, with both coefficient series
 and the derivative scaling controlled at every truncation order. -/
+@[expose]
 def HasCylinderAiryExpansion (F : ℝ → ℝ → ℂ) (A D : ℂ → ℂ) (isDeriv : Bool) (S : Set ℝ) : Prop :=
   ∀ N : ℕ, (fun p : ℝ × ℝ => let μ:=p.1; let t:=p.2; let ζ:=pcfZeta t;
       let u : ℂ:=((μ^(4/3:ℝ):ℝ):ℂ)*ζ;
@@ -122,6 +124,7 @@ theorem pcf_airy_uniform  :
   sorry
 
 /-- Real zero counted in descending order; existence and finiteness are separate assertions. -/
+@[expose]
 def pcfDescendingZero (a : ℝ) (isDeriv : Bool) (s : ℕ) : ℝ :=
   Classical.epsilon (fun x : ℝ =>
       let F : ℝ → ℂ:=if isDeriv then fun x => parabolicCylinderUDeriv a x
@@ -197,7 +200,8 @@ theorem pcfDescendingZero_eventually (s : ℕ) (hs : 0 < s) (isDeriv : Bool) :
 
 /-- The first correction in the cylinder turning-point zero expansion, defined by its removable
 limit in the uniform zeta coordinate. -/
-@[dlmf 12.11.E6]
+@[expose,
+  dlmf 12.11.E6]
 def pcfZeroP1 (ζ : ℝ) : ℝ :=
   limUnder (𝓝[≠] ζ) (fun u : ℝ => let t:=pcfInverseZeta u;
       (t^3-6*t)/(24*(t^2-1)^2)+5/(48*Real.sqrt ((t^2-1)*u^3)))
@@ -450,7 +454,8 @@ theorem pcf_real_zero_expansion_7  :
   sorry
 
 /-- Exact coefficients, rather than rounded decimals treated as exact asymptotic constants. -/
-@[dlmf 12.11.E9]
+@[expose,
+  dlmf 12.11.E9]
 def pcfFirstZeroCoeff (k : ℕ) : ℂ :=
   asymptoticCoeff (fun v : ℝ =>
       ((pcfDescendingZero (-v^3/2) false 1/(Real.sqrt 2*v^(3/2:ℝ)):ℝ):ℂ)) (2*k)

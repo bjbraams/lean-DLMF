@@ -61,7 +61,7 @@ All congruences were checked in exact arithmetic for primes `p ≤ 13` and the i
 `|b| ≤ 7` (24.10.7).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,7 +72,8 @@ namespace DLMF.BernoulliEuler
 
 /-- Congruence of rational numbers in DLMF §24.10: `a ≡ b (mod M)` when `M` divides the
 numerator of `a - b`. -/
-@[dlmf 24.10.i]
+@[expose,
+  dlmf 24.10.i]
 def RatModEq (M : ℤ) (a b : ℚ) : Prop := M ∣ (a - b).num
 
 /-! ### §24.10(i) Von Staudt–Clausen theorem -/

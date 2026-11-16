@@ -17,7 +17,7 @@ involve a divergent series or a value assigned at a singular denominator. The tr
 with first-series denominator `(aq²/b;q)ₙ` has the expected value at these parameters.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Finset
 open DLMF.QSeries

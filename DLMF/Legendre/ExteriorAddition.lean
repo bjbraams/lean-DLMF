@@ -28,14 +28,16 @@ uses the twice continuously differentiable periodic kernel.
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat
-@[expose] public noncomputable section
+public noncomputable section
 namespace DLMF.Legendre.ExteriorAddition
 
 /-- The complex angular argument with first angle `κw` and second angle `w`. -/
+@[expose]
 def argument (κ : ℝ) (w : ℂ) (t : ℝ) : ℂ :=
   cos (κ*w)*cos w + sin (κ*w)*sin w*Real.cos t
 
 /-- The first-quadrant strip on which all angular arguments lie in the lower half-plane. -/
+@[expose]
 def domain (κ : ℝ) : Set ℂ :=
   {w | 0 < w.re ∧ (1+κ)*w.re < π ∧ 0 < w.im}
 
@@ -48,8 +50,9 @@ lemma argument_eq_cos_sub_add (κ : ℝ) (w : ℂ) (t : ℝ) :
   simp only [argument]
   ring
 
-/-- The cosine has negative imaginary part in the angular strip. -/
-lemma im_cos_mul_neg {κ r : ℝ} (_hκ0 : 0 < κ) (_hκ1 : κ < 1)
+/-- The cosine has negative imaginary part in the angular strip.
+No separate assumptions `0 < κ`; `κ < 1` are required. -/
+lemma im_cos_mul_neg' {κ r : ℝ}
     (hr0 : 0 < r) (hrκ : r ≤ 1+κ) {w : ℂ} (hw : w ∈ domain κ) :
     (cos (r*w)).im < 0 := by
   have hrπ : r*w.re < π := lt_of_le_of_lt (mul_le_mul_of_nonneg_right hrκ hw.1.le) hw.2.1
@@ -64,6 +67,13 @@ lemma im_cos_mul_neg {κ r : ℝ} (_hκ0 : 0 < κ) (_hκ1 : κ < 1)
   have hs : 0 < Real.sin (r*w.re) := Real.sin_pos_of_pos_of_lt_pi (mul_pos hr0 hw.1) hrπ
   have hh : 0 < Real.sinh (r*w.im) := Real.sinh_pos_iff.mpr (mul_pos hr0 hw.2.2)
   nlinarith
+
+set_option linter.unusedVariables false in
+/-- The cosine has negative imaginary part in the angular strip. -/
+lemma im_cos_mul_neg {κ r : ℝ} (_hκ0 : 0 < κ) (_hκ1 : κ < 1)
+    (hr0 : 0 < r) (hrκ : r ≤ 1+κ) {w : ℂ} (hw : w ∈ domain κ) :
+    (cos (r*w)).im < 0 := by
+  exact im_cos_mul_neg' (κ := κ) (r := r) (hr0 := hr0) (hrκ := hrκ) (w := w) (hw := hw)
 
 /-- The combined angular argument has negative imaginary part for every real angle. -/
 lemma im_argument_neg {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
@@ -152,6 +162,7 @@ lemma differentiableOn_coefficient_associatedQ {κ : ℝ} (hκ0 : 0 < κ) (hκ1 
 
 /-- The neighborhood where the two individual arguments and every combined argument lie
 in the unit disk. -/
+@[expose]
 def localDomain (κ : ℝ) : Set ℂ :=
   {w | ‖cos (κ*w)*cos w‖+‖sin (κ*w)*sin w‖ < 1 ∧
     ‖cos (κ*w)‖ < 1 ∧ ‖cos w‖ < 1}
@@ -208,6 +219,7 @@ lemma ofReal_mem_localDomain {κ r : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
 
 
 /-- The continued Ferrers combination `𝖰 + (πi/2)𝖯` giving the lower Q boundary. -/
+@[expose]
 def localCombination (ν μ z : ℂ) : ℂ := ferrersQCont ν μ z + π*I/2*ferrersPCont ν μ z
 
 /-- Real complex angles recover the Ferrers addition argument. -/
@@ -280,11 +292,13 @@ lemma associatedQ_eq_localCombination {ν μ z : ℂ} (hr : LegendreQRegular ν 
 
 
 /-- The Fourier coefficient difference for the continued Ferrers combination. -/
+@[expose]
 def localDifference (κ : ℝ) (ν : ℂ) (m : ℕ) (w : ℂ) : ℂ :=
   AdditionTheorem.coeff (fun t => localCombination ν 0 (argument κ w t)) m -
     (-1:ℂ)^m*ferrersPCont ν (-m) (cos (κ*w))*localCombination ν m (cos w)
 
 /-- The Fourier coefficient difference for the principal exterior Legendre Q function. -/
+@[expose]
 def difference (κ : ℝ) (ν : ℂ) (m : ℕ) (w : ℂ) : ℂ :=
   AdditionTheorem.coeff (fun t => associatedQ ν 0 (argument κ w t)) m -
     (-1:ℂ)^m*associatedP ν (-m) (cos (κ*w))*associatedQ ν m (cos w)
@@ -426,6 +440,7 @@ lemma difference_eq_zero {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
 
 /-- The neighborhood where both cosine endpoints and individual arguments have real part
 greater than one. -/
+@[expose]
 def exteriorDomain (κ : ℝ) : Set ℂ :=
   {w | 1 < (cos ((1-κ)*w)).re ∧ 1 < (cos ((1+κ)*w)).re ∧
     1 < (cos (κ*w)).re ∧ 1 < (cos w).re}

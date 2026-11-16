@@ -49,7 +49,7 @@ The helpers live in the namespace `DLMF.Airy.AiSquare`; `IsAiryProductSolution` 
 `airyAi_sq_eq_integral` are in `DLMF.Airy`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology
 namespace DLMF.Airy.AiSquare
@@ -106,6 +106,7 @@ theorem aiDeriv_le {u : ℝ} (hu : 1 ≤ u) :
     _ = _ := by ring
 
 /-- The exponential decay class used for the Ai² representation. -/
+@[expose]
 def ExpDecay (h : ℝ → ℝ) : Prop := ∃ K, ∀ u, 1 ≤ u → |h u| ≤ K * Real.exp (-u / 2)
 
 /-- Extension of the decay bound to every half-line `[a, ∞)`, by compactness. -/
@@ -224,6 +225,7 @@ theorem hasDerivAt_integral {h h' : ℝ → ℝ} (hd : ExpDecay h) (hc : Continu
   exact key.2
 
 /-- The scale `c = 2^{2/3}` of the Ai² representation. -/
+@[expose]
 def scale : ℝ := (2 : ℝ) ^ (2 / 3 : ℝ)
 
 /-- The scale `c = 2^{2/3}` is positive. -/
@@ -235,13 +237,17 @@ theorem scale_cube : scale ^ 3 = 4 := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
 
 /-- `F(x) = ∫₀^∞ Ai(c(x+t²)) dt`. -/
+@[expose]
 def tailIntegral (x : ℝ) : ℝ := ∫ t in Ioi 0, DLMF.Airy.Real.airyAi (scale * (x + t ^ 2))
 /-- `∫₀^∞ Ai'(c(x+t²)) dt`. -/
+@[expose]
 def tailIntegralDeriv (x : ℝ) : ℝ := ∫ t in Ioi 0, DLMF.Airy.Real.airyAiDeriv (scale * (x + t ^ 2))
 /-- `∫₀^∞ u Ai(u) dt` with `u = c(x+t²)`. -/
+@[expose]
 def tailIntegralMul (x : ℝ) : ℝ := ∫ t in Ioi 0,
     (fun u => u * DLMF.Airy.Real.airyAi u) (scale * (x + t ^ 2))
 /-- `∫₀^∞ (Ai(u) + u Ai'(u)) dt` with `u = c(x+t²)`. -/
+@[expose]
 def tailIntegralMulDeriv (x : ℝ) : ℝ :=
   ∫ t in Ioi 0, (fun u => DLMF.Airy.Real.airyAi u + u * DLMF.Airy.Real.airyAiDeriv u)
       (scale * (x + t ^ 2))
@@ -360,10 +366,12 @@ theorem hasDerivAt_F2' (x : ℝ) :
   ring
 
 /-- A solution triple `(y, y', y'')` of the product equation `y''' = 4x y' + 2y` (DLMF 9.11.1). -/
+@[expose]
 def _root_.DLMF.Airy.IsAiryProductSolution (y y1 y2 : ℝ → ℝ) : Prop :=
   ∀ x, HasDerivAt y (y1 x) x ∧ HasDerivAt y1 (y2 x) x ∧ HasDerivAt y2 (4 * x * y1 x + 2 * y x) x
 
 /-- The Wronskian determinant of three triples. -/
+@[expose]
 def wronskian3 (y y1 y2 u u1 u2 v v1 v2 : ℝ → ℝ) (x : ℝ) : ℝ :=
   y x * (u1 x * v2 x - v1 x * u2 x) - u x * (y1 x * v2 x - v1 x * y2 x) +
     v x * (y1 x * u2 x - u1 x * y2 x)
@@ -737,6 +745,7 @@ theorem integrableOn_mellin {α : ℂ} (hα : 0 < α.re) :
   simp only; ring
 
 /-- The kernel of the double integral for the Mellin transform of `Ai²`. -/
+@[expose]
 def mellinKernel (α : ℂ) (x v : ℝ) : ℂ :=
   if x < v then (x : ℂ) ^ (α - 1) * ((v : ℂ) - x) ^ ((1 / 2 : ℂ) - 1) *
     ((DLMF.Airy.Real.airyAi (scale * v) : ℝ) : ℂ) else 0
@@ -783,6 +792,7 @@ theorem mellin_pt (α : ℂ) (x : ℝ) :
   field_simp
 
 /-- The real kernel `1_{v > x} (v-x)^{-1/2} Ai(cv)`. -/
+@[expose]
 def realKernel (x v : ℝ) : ℝ :=
   (Ioi x).indicator (fun v => (v - x) ^ (-(1 / 2) : ℝ) * DLMF.Airy.Real.airyAi (scale * v)) v
 

@@ -24,7 +24,7 @@ The special values, the `q`-Pascal rule and the limit `q → 1` are in
   `(x;q)_n = ∑_k [n k]_q (-1)^k q^{k(k-1)/2} x^k` (Duverney (10.8), DLMF 17.2.35).
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset
 

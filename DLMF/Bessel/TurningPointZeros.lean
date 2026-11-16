@@ -21,7 +21,7 @@ Airy-zero term. Source: Olver, *Asymptotics and Special Functions*, Chapter 11,
 §6, pp. 405–408, and §10, pp. 424–426.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter ODE
 open scoped Real Topology Asymptotics

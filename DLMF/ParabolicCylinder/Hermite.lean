@@ -21,7 +21,7 @@ probabilists' normalization `He_n`.
 * `parabolicCylinderV_physicists_hermite`: `V(n + 1/2, z)` in terms of `H_n(iz/√2)` (DLMF 12.7.3).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent

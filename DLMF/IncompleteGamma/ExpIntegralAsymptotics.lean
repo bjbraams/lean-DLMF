@@ -40,7 +40,7 @@ The uniform expansion 8.20.6 follows by repeated integration by parts in
 `deg A_k ≤ k`, and the remainder is controlled by `(1+λ) ∫₁^∞ e^{-λp(t-1)} t^{-p} dt ≤ 1/(p-1)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat Interval
 open DLMF.Core
@@ -269,6 +269,7 @@ theorem genExpIntEOnLog_eq_integral_rotate (p : ℂ) {θ : ℝ} (hθ : |θ| < π
     (hR.analyticOnNhd hUo) hUc.isPreconnected hw₀U hev hw
 
 /-- The strip filter `re w → ∞` with `|im w + θ| ≤ π/2 - δ`. -/
+@[expose]
 noncomputable def logStripAtTop (θ δ : ℝ) : Filter ℂ :=
   comap (fun w : ℂ => Real.exp w.re) atTop ⊓ 𝓟 {w : ℂ | |w.im + θ| ≤ π / 2 - δ}
 
@@ -527,7 +528,8 @@ theorem expIntegralE_extended_sector_asymptotic (p : ℂ) {ε : ℝ} (hε : ε=1
   exact h
 
 /-- Large-order polynomials A_k(λ), including A₀=1. -/
-@[dlmf 8.20.E4]
+@[expose,
+  dlmf 8.20.E4]
 def expIntLargeOrderPolynomial : ℕ → Polynomial ℂ
   | 0 => 1
   | k+1 => (1-Polynomial.C (2*(k : ℂ))*Polynomial.X)*expIntLargeOrderPolynomial k+
@@ -703,7 +705,7 @@ private theorem norm_laplaceKernel_le {p l : ℝ} (hp : 0 ≤ p) (hl : 0 ≤ l) 
 private theorem hasDerivAt_laplaceKernel (p l : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (laplaceKernel p l) (-(p : ℂ) * ((1 + (l : ℂ) * t) / t) * laplaceKernel p l t)
       t := by
-  have h1 : HasDerivAt (fun t : ℝ => Real.exp (-(l * p * (t - 1)))) 
+  have h1 : HasDerivAt (fun t : ℝ => Real.exp (-(l * p * (t - 1))))
       (Real.exp (-(l * p * (t - 1))) * (-(l * p))) t := by
     have := ((((hasDerivAt_id t).sub_const 1).const_mul (l * p)).neg).exp
     simpa using this

@@ -36,7 +36,7 @@ This file proves the basic properties of the finite and infinite `q`-Pochhammer 
 The `q`-binomial theorem is in `DLMF.QSeries.Pochhammer`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset Filter
 open scoped Topology Real

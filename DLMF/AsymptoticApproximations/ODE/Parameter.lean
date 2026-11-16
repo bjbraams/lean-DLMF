@@ -44,7 +44,7 @@ expressed by explicit constants: `∃ C U₀, ∀ u ≥ U₀, ∀ ξ, |error| �
 expansions are also differentiable in `ξ` (DLMF); differentiability is not formalized.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Asymptotics MeasureTheory
 open scoped Topology

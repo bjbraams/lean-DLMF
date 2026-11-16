@@ -44,7 +44,7 @@ numerically, for `n = m = 0`, `γ = 2`, `z = iy`, the quantity
 `γ > 0` (the sector condition `|ph z| ≤ π - δ` refers to real `γ`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Topology Real

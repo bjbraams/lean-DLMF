@@ -31,7 +31,7 @@ multiplier `χ` this controls the error kernel of the expansions of `Ai'` and `B
   function on its principal sector.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
@@ -94,6 +94,7 @@ The final error estimates still require the Laplace-mixture and branch-continuat
 -/
 
 /-- The normalized Kummer form of the Airy derivative. -/
+@[expose]
 def DerivativeRemainders.normalizedU (z : ℂ) : ℂ := z^(-(1/6):ℂ)*kummerU (-(1/6)) (-(1/3)) z
 
 /-- Integrable Cauchy transforms of the kernels used below. -/
@@ -288,6 +289,7 @@ theorem DerivativeRemainders.normalizedU_nonneg {t : ℝ} (ht : 0 < t) :
       (Real.Gamma_pos_of_pos (by norm_num)).le) hi
 
 /-- The real density of the Airy derivative Stieltjes transform. -/
+@[expose]
 def DerivativeRemainders.density (t : ℝ) : ℝ :=
     Real.exp (-t)*(DerivativeRemainders.normalizedU t).re
 

@@ -41,7 +41,7 @@ identifies any function with the same quasi-periods, oddness, poles and residue 
 `eisensteinSinSeries`.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Real Topology
@@ -112,12 +112,15 @@ lemma add_intCast_mul_eq_zpow_mul_of_quasiPeriodic {g : ℂ → ℂ} {a s : ℂ}
     linear_combination this.symm
 
 /-- The terms `εⁿ π / sin(π(t - nτ))` of the Eisenstein-type series of DLMF §22.12. -/
+@[expose]
 def eisensteinSinTerm (ε τ : ℂ) (n : ℤ) (t : ℂ) : ℂ := ε ^ n * π / sin (π * (t - n * τ))
 
 /-- The Eisenstein-type series `∑ₙ εⁿ π / sin(π(t - nτ))`. -/
+@[expose]
 def eisensteinSinSeries (ε τ t : ℂ) : ℂ := ∑' n : ℤ, eisensteinSinTerm ε τ n t
 
 /-- The points `m + nτ` (poles of the series). -/
+@[expose]
 def eisensteinSinLattice (τ : ℂ) : Set ℂ := {t | ∃ m n : ℤ, t = m + n * τ}
 
 /-- `ε = ±1` is nonzero. -/
@@ -206,6 +209,7 @@ lemma summable_pow_natAbs {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) :
   · simpa using summable_geometric_of_lt_one hr0 hr
 
 /-- The series without its `n = 0` term. -/
+@[expose]
 def eisensteinSinRegularPart (ε τ t : ℂ) : ℂ := ∑' n : ℤ, if n = 0 then 0 else
     eisensteinSinTerm ε τ n t
 
@@ -302,6 +306,7 @@ private lemma eisensteinSinSeries_neg {ε : ℂ} (hε : ε = 1 ∨ ε = -1) (τ 
   exact (Equiv.neg ℤ).tsum_eq fun n => eisensteinSinTerm ε τ n t
 
 /-- The open strip `|Im t| < 3 Im τ/4`. -/
+@[expose]
 def eisensteinSinStrip (τ : ℂ) : Set ℂ := {t | |t.im| < 3 / 4 * τ.im}
 
 /-- The strip is open. -/

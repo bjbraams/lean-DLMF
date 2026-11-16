@@ -40,7 +40,7 @@ Verblunsky's theorem, and the Szegő–Askey polynomials and their `q`-analogue.
 * `szegoAskey_orthogonal`, `szegoAskeyQ_orthogonal`: DLMF 18.33.14 and 18.33.16.
 -/
 
-@[expose] public section
+public section
 
 open Complex Polynomial MeasureTheory Filter DLMF.QSeries
 open scoped Real Nat Topology
@@ -54,13 +54,15 @@ namespace DLMF.OrthogonalPolynomials
 
 /-- Reverse-conjugation at a specified degree; meaningful even if the constant
 coefficient vanishes. -/
-@[dlmf 18.33.E22]
+@[expose,
+  dlmf 18.33.E22]
 def reflectedPolynomial (n : ℕ) (p : ℂ[X]) : ℂ[X] :=
   ∑ k ∈ Finset.range (n + 1), C (star (p.coeff (n - k))) * X ^ k
 
 /-- Monic orthogonal polynomials for a probability measure supported on the unit
 circle. Positive norms in every degree exclude finite support. -/
-@[dlmf 18.33.E17]
+@[expose,
+  dlmf 18.33.E17]
 def IsUnitCircleOP (μ : Measure ℂ) (p : ℕ → ℂ[X]) : Prop :=
   IsProbabilityMeasure μ ∧ (∀ᵐ z ∂μ, ‖z‖ = 1) ∧
     (∀ n, (p n).Monic ∧ (p n).natDegree = n) ∧
@@ -70,11 +72,13 @@ def IsUnitCircleOP (μ : Measure ℂ) (p : ℕ → ℂ[X]) : Prop :=
 
 /-- The Verblunsky coefficient `α_n = -conj(φ_{n+1}(0))` of a monic OPUC sequence
 (DLMF 18.33.25). -/
-@[dlmf 18.33.E25]
+@[expose,
+  dlmf 18.33.E25]
 def verblunskyCoefficient (p : ℕ → ℂ[X]) (n : ℕ) : ℂ := -star ((p (n + 1)).eval 0)
 
 /-- The `q`-analogue of the Szegő–Askey polynomials (DLMF 18.33.15). -/
-@[dlmf 18.33.E15]
+@[expose,
+  dlmf 18.33.E15]
 def szegoAskeyQ (a q : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), qPochhammer (a * q ^ 2) (q ^ 2) k *
     qPochhammer a (q ^ 2) (n - k) / (qPochhammer (q ^ 2) (q ^ 2) k *
@@ -85,6 +89,7 @@ namespace IsUnitCircleOP
 variable {μ : Measure ℂ} {p : ℕ → ℂ[X]}
 
 /-- The `L²(μ)` inner product of two polynomials. -/
+@[expose]
 def ip (μ : Measure ℂ) (f g : ℂ[X]) : ℂ := ∫ z, f.eval z * star (g.eval z) ∂μ
 
 /-- For a measure on the unit circle, `f(z) conj(g(z))` is integrable for polynomials `f, g`. -/

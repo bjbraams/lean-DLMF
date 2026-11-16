@@ -16,7 +16,7 @@ equations (2.30)–(2.35). The denominator is factored into distinct real roots,
 none of them a natural number. The degree gap removes the non-summable `1/n` term.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Polynomial Finset
 

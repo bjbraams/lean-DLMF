@@ -23,7 +23,7 @@ public import DLMF.Confluent.ExpIntegral
 * D. Duverney, *An Introduction to Hypergeometric Functions*, Chapters 3–4.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter
 open scoped Topology Nat Real

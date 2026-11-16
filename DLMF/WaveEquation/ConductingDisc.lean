@@ -19,19 +19,21 @@ synopsis TEM-10-08. The Cartesian potential is continuous at the rim;
 its normal flux is asserted only on the open disc.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Set Laplacian
 open scoped Topology
 namespace DLMF.WaveEquation.Real
 
 /-- The oblate radial coordinate associated with the unit conducting disc,
 Temme Exercise 10.3, synopsis TEM-10-08. -/
+@[expose]
 def conductingDiscCoordinate (p : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   let s := 1 + (p 0) ^ 2 + (p 1) ^ 2 + (p 2) ^ 2
   Real.sqrt ((s + Real.sqrt (s ^ 2 - 4 * ((p 0) ^ 2 + (p 1) ^ 2))) / 2 - 1)
 
 /-- The unit-voltage potential outside the unit disc in `z=0`, continued continuously
 onto the disc. Temme Exercise 10.3, synopsis TEM-10-08. -/
+@[expose]
 def conductingDiscPotential (p : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   1 - 2 / _root_.Real.pi * _root_.Real.arctan (conductingDiscCoordinate p)
 

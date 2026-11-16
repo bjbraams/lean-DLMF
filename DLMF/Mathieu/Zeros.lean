@@ -23,8 +23,9 @@ zeros, and none in the strip `|ℜz| < π/2` off the two axes.
 ## Main results
 
 * `mathieu_zeros_count`: the number of zeros in `(0, π/2)`.
-* `mathieuCe_even_zeros_continuous`, `mathieuSe_odd_zeros_continuous`,
-  `mathieuCe_odd_zeros_continuous`, `mathieuSe_even_zeros_continuous`: the zeros are continuous
+* `exists_continuous_zeros_mathieuCe_even`, `exists_continuous_zeros_mathieuSe_odd`,
+  `exists_continuous_zeros_mathieuCe_odd`, `exists_continuous_zeros_mathieuSe_even`: the zeros are
+  continuous
   functions of real `q`.
 * `mathieu_zeros_large_q_even`, `mathieu_zeros_large_q_odd`: the zeros for large `q`.
 * `mathieu_imaginary_zeros`: infinitely many purely imaginary zeros for `q > 0`.
@@ -38,7 +39,7 @@ be stated faithfully and is not formalized; the existence of infinitely many pur
 zeros is.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter
 open scoped Topology Real
@@ -74,7 +75,7 @@ theorem mathieu_zeros_count (n : ℕ) (q : ℝ) :
 /-- **Continuity of the zeros** (DLMF §28.9): the zeros of `ce_{2n}(·, q)` in `(0, π/2)` are
 `n` continuous functions of real `q`. -/
 @[dlmf 28.9]
-theorem mathieuCe_even_zeros_continuous (n : ℕ) :
+theorem exists_continuous_zeros_mathieuCe_even (n : ℕ) :
     ∃ Z : Fin n → ℝ → ℝ, (∀ k, Continuous (Z k)) ∧
       ∀ q, {x ∈ Ioo 0 (π / 2) | mathieuCe (2 * n) x q = 0} = Set.range fun k => Z k q := by
   obtain ⟨Z, hZc, hZ⟩ := exists_continuous_zeros_mathieuWI_mathieuA (2 * n) (n := n) (by omega)
@@ -85,7 +86,7 @@ theorem mathieuCe_even_zeros_continuous (n : ℕ) :
 
 /-- **Continuity of the zeros** (DLMF §28.9) of `se_{2n+1}(·, q)` in `(0, π/2)`. -/
 @[dlmf 28.9]
-theorem mathieuSe_odd_zeros_continuous (n : ℕ) :
+theorem exists_continuous_zeros_mathieuSe_odd (n : ℕ) :
     ∃ Z : Fin n → ℝ → ℝ, (∀ k, Continuous (Z k)) ∧
       ∀ q, {x ∈ Ioo 0 (π / 2) | mathieuSe (2 * n + 1) x q = 0} = Set.range fun k => Z k q := by
   obtain ⟨Z, hZc, hZ⟩ := exists_continuous_zeros_mathieuWII_mathieuB (m := 2 * n + 1)
@@ -97,7 +98,7 @@ theorem mathieuSe_odd_zeros_continuous (n : ℕ) :
 
 /-- **Continuity of the zeros** (DLMF §28.9) of `ce_{2n+1}(·, q)` in `(0, π/2)`. -/
 @[dlmf 28.9]
-theorem mathieuCe_odd_zeros_continuous (n : ℕ) :
+theorem exists_continuous_zeros_mathieuCe_odd (n : ℕ) :
     ∃ Z : Fin n → ℝ → ℝ, (∀ k, Continuous (Z k)) ∧
       ∀ q, {x ∈ Ioo 0 (π / 2) | mathieuCe (2 * n + 1) x q = 0} = Set.range fun k => Z k q := by
   obtain ⟨Z, hZc, hZ⟩ := exists_continuous_zeros_mathieuWI_mathieuA (2 * n + 1) (n := n)
@@ -109,7 +110,7 @@ theorem mathieuCe_odd_zeros_continuous (n : ℕ) :
 
 /-- **Continuity of the zeros** (DLMF §28.9) of `se_{2n+2}(·, q)` in `(0, π/2)`. -/
 @[dlmf 28.9]
-theorem mathieuSe_even_zeros_continuous (n : ℕ) :
+theorem exists_continuous_zeros_mathieuSe_even (n : ℕ) :
     ∃ Z : Fin n → ℝ → ℝ, (∀ k, Continuous (Z k)) ∧
       ∀ q, {x ∈ Ioo 0 (π / 2) | mathieuSe (2 * n + 2) x q = 0} = Set.range fun k => Z k q := by
   obtain ⟨Z, hZc, hZ⟩ := exists_continuous_zeros_mathieuWII_mathieuB (m := 2 * n + 2)

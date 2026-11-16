@@ -16,7 +16,7 @@ Andrews, Askey and Roy, *Special Functions*, §11.5, pp. 563–566,
 synopsis AAR-11.5.1–11.7. The diagram is Mathlib's canonical Young diagram.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open scoped Classical PowerSeries.WithPiTopology
 
@@ -24,6 +24,7 @@ namespace DLMF.Combinatorics
 
 /-- The multiset of hook lengths of diagonal cells in the partition's Young diagram.
 Andrews–Askey–Roy, §11.5, synopsis AAR-11.5.1–11.7. Cells use zero-based row and column indices. -/
+@[expose]
 def diagonalHookLengths {n : ℕ} (p : Nat.Partition n) : Multiset ℕ :=
   ((Multiset.range n).filter (fun i => (i, i) ∈ YoungDiagram.ofPartition p)).map
     (fun i => (YoungDiagram.ofPartition p).rowLen i +

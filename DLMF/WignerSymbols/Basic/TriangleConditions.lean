@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.Basic
-
+public import DLMF.WignerSymbols.Basic.Definitions
 /-!
 # The triangle conditions for the `3j` symbol
 
@@ -26,7 +25,7 @@ symbol outside its admissible range.
 The `₃F₂` form DLMF 34.2.6 and the properties of §34.3 are in `DLMF.WignerSymbols.ThreeJ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace DLMF.WignerSymbols
 

@@ -27,7 +27,7 @@ orders and is a Kummer function times an exponential.
 The calculus of `₀F̃₁` and Bessel's equation are in `DLMF.Bessel.Basic.RegularizedSeries` and
 `DLMF.Bessel.Basic.Equation`.
 -/
-@[expose] public section
+public section
 
 open Complex
 open scoped Real Nat Topology

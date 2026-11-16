@@ -74,7 +74,7 @@ the square-root kernel.
 * NIST DLMF §19.28.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter MeasureTheory
 open scoped Real Topology

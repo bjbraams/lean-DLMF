@@ -18,7 +18,7 @@ the positive real axis. Singular summands at zero are integrated together.
 Each evaluation includes integrability of the combined integrand.
 -/
 
-@[expose] public section
+public section
 
 open Complex MeasureTheory Set
 

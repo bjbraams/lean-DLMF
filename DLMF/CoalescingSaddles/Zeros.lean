@@ -35,7 +35,7 @@ The words "approximately", "close to", "deep inside" in DLMF carry no error boun
 formalized. The decimal value `3.48734` in 36.7.4 and Table 36.7.1 are excluded as numerical.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Filter Asymptotics
 open scoped Real Topology

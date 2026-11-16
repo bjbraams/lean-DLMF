@@ -40,7 +40,7 @@ Euler's integral for `𝐅`, Pfaff's transformation and, for `𝑸^μ_ν`, the i
   Euler's half-line integral, Pfaff, the quadratic transformation 15.8.13 and DLMF 14.3.18.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
@@ -78,9 +78,11 @@ theorem ExteriorIntegral.cpow_mul_of_im {A B : ℂ} (hA : A ∈ slitPlane) (hB :
     hlog, add_mul, exp_add]
 
 /-- The half-angle substitution `s = tanh²(t/2) = (cosh t - 1)/(cosh t + 1)`. -/
+@[expose]
 noncomputable def ExteriorIntegral.halfAngle (t : ℝ) : ℝ := (Real.cosh t - 1) / (Real.cosh t + 1)
 
 /-- Its derivative `2 sinh t/(cosh t + 1)²`. -/
+@[expose]
 noncomputable def ExteriorIntegral.halfAngleDeriv (t : ℝ) : ℝ := 2 * Real.sinh t /
     (Real.cosh t + 1) ^ 2
 
@@ -353,9 +355,11 @@ theorem associatedP_complex_integral {ν μ : ℂ} (h0 : -1 < ν.re) (h1 : ν.re
 
 /-! ### The inverse Joukowski map (copied from `Legendre/FourierTools.lean`, which is downstream) -/
 /-- The square root `√(z²-1)` continued from `z > 1` to `ℂ ∖ (-∞, 1]`. -/
+@[expose]
 noncomputable def ExteriorIntegral.sqrtSqSubOne (z : ℂ) : ℂ := exp ((log (z-1) + log (z+1))/2)
 
 /-- The inverse Joukowski map `ζ = z - √(z²-1)`, so that `z = (ζ + ζ⁻¹)/2` and `|ζ| < 1`. -/
+@[expose]
 noncomputable def ExteriorIntegral.invJoukowski (z : ℂ) : ℂ := z - ExteriorIntegral.sqrtSqSubOne z
 
 /-- `z+1 ∈ slitPlane` when `z-1 ∈ slitPlane`. -/
@@ -610,6 +614,7 @@ theorem ExteriorIntegral.kernel_Q {ν μ z : ℂ} (hz : z-1 ∈ slitPlane) {t : 
 
 /-- The closed form produced by the integral in DLMF 14.25.2:
 `√π (z²-1)^{μ/2} 2^μ ζ^{ν+μ+1} 𝐅(ν+μ+1, μ+1/2; ν+3/2; ζ²)`. -/
+@[expose]
 noncomputable def ExteriorIntegral.zetaForm (ν μ z : ℂ) : ℂ :=
   Real.sqrt π * legendreBranchPower μ z * 2^μ * (ExteriorIntegral.invJoukowski z)^(ν+μ+1) *
     regularizedGaussHypergeometric (ν+μ+1) (μ+1/2) (ν+3/2) ((ExteriorIntegral.invJoukowski z)^2)

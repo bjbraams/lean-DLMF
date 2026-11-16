@@ -26,7 +26,7 @@ retaining the removable cancelled-parameter cases. Both use Pochhammer quotients
 removable cases hidden by quotients of poles in the printed Gamma formulas.
 -/
 
-@[expose] public section
+public section
 open Complex Filter Set Finset
 open scoped Topology Real
 noncomputable section

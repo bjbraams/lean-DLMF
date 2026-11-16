@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.Basic
-
+public import DLMF.WignerSymbols.Basic.Definitions
 /-!
 # The `6j` symbol for large parameters
 
@@ -26,7 +25,7 @@ is singular and the approximation is not uniform). The statement was checked num
 with exact `6j` values up to `j ≈ 1600`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open scoped Real
 

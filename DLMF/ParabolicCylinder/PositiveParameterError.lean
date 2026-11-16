@@ -16,7 +16,7 @@ synopsis O-6.08. The normalization is `U(u/2,√(2u)t)` and the existing
 positive phase `pcfXiBar`. The full real line is retained in the parameter bound.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory Asymptotics
 open scoped Topology
@@ -24,6 +24,7 @@ open scoped Topology
 namespace DLMF.Confluent.PositiveCylinderError
 
 /-- The exact leading factor in Olver's scaled positive-parameter cylinder formula. -/
+@[expose]
 def leadingFactor (u t : ℝ) : ℝ :=
   2 ^ ((u - 1) / 4) * u ^ (-(u + 1) / 4) * Real.exp (u / 4) *
     CylinderUniformExpansion.posAmplitude t * Real.exp (-u * pcfXiBar t)
@@ -34,6 +35,7 @@ theorem leadingFactor_def (u t : ℝ) :
       CylinderUniformExpansion.posAmplitude t * Real.exp (-u * pcfXiBar t) := rfl
 
 /-- The actual relative error of the canonical entire cylinder function. -/
+@[expose]
 def error (u t : ℝ) : ℂ :=
   parabolicCylinderU (u / 2) (Real.sqrt (2 * u) * t) / leadingFactor u t - 1
 
@@ -43,6 +45,7 @@ theorem error_def (u t : ℝ) :
       leadingFactor u t - 1 := rfl
 
 /-- The explicit real error-control density for `f(t)=1+t²` and `g=0`. -/
+@[expose]
 def density (t : ℝ) : ℝ := (3 * t ^ 2 - 2) / (4 * (1 + t ^ 2) ^ ((5 : ℝ) / 2))
 
 /-- The defining density formula. -/
@@ -50,6 +53,7 @@ theorem density_def (t : ℝ) :
     density t = (3 * t ^ 2 - 2) / (4 * (1 + t ^ 2) ^ ((5 : ℝ) / 2)) := rfl
 
 /-- The actual variation from a finite real point to positive infinity. -/
+@[expose]
 def tailVariation (t : ℝ) : ℝ := ∫ s : ℝ in Ici t, |density s|
 
 /-- The defining tail-variation integral. -/

@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import TauCeti.MeasureTheory.Function.PolynomialMemLp
+
 public import DLMF.OrthogonalPolynomials.GeneralIdentities
 public import DLMF.Painleve.Basic.Solutions
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -30,9 +32,17 @@ three-term recurrence of the symmetric weight with the integration-by-parts iden
 * `DLMF.Painleve.FreudWeight.freudRecurrenceSq_succ`: the Hankel-determinant `u_{m+1}` equals
   `h_{m+1}/h_m`.
 * `DLMF.Painleve.FreudWeight.discretePainleveI`: DLMF 32.15.3.
+
+
+## Upstream results
+
+The proof of `DLMF.Painleve.FreudWeight.integrable_eval` uses
+`TauCeti.integrable_eval_of_forall_integrable_pow` from
+`TauCeti.MeasureTheory.Function.PolynomialMemLp`.
+
 -/
 
-@[expose] public section
+public section
 
 open Polynomial MeasureTheory DLMF.OrthogonalPolynomials
 open scoped NNReal ENNReal
@@ -44,12 +54,11 @@ variable {μ : Measure ℝ}
 /-- Every polynomial is integrable when all monomials are. -/
 theorem integrable_eval (hint : ∀ k : ℕ, Integrable (fun x : ℝ => x ^ k) μ) (q : ℝ[X]) :
     Integrable (fun x => q.eval x) μ := by
-  have : (fun x => q.eval x) = fun x => ∑ i ∈ Finset.range (q.natDegree + 1),
-      q.coeff i * x ^ i := funext fun x => eval_eq_sum_range x
-  rw [this]
-  exact integrable_finsetSum _ fun i _ => (hint i).const_mul _
+  apply_rules [TauCeti.integrable_eval_of_forall_integrable_pow]
+
 
 /-- Integration against `μ` as a linear functional on polynomials. -/
+@[expose]
 noncomputable def polyIntegral (μ : Measure ℝ) (hint : ∀ k : ℕ, Integrable (fun x : ℝ => x ^ k) μ) :
     ℝ[X] →ₗ[ℝ] ℝ where
   toFun q := ∫ x, q.eval x ∂μ
@@ -65,6 +74,7 @@ theorem polyIntegral_apply (hint : ∀ k : ℕ, Integrable (fun x : ℝ => x ^ k
     polyIntegral μ hint q = ∫ x, q.eval x ∂μ := rfl
 
 /-- The Gram–Schmidt polynomials: `p_n = Xⁿ - ∑_{k<n} (∫ xⁿ p_k / ∫ p_k²) p_k`. -/
+@[expose]
 noncomputable def gramSchmidtPoly (μ : Measure ℝ) (n : ℕ) : ℝ[X] :=
   X ^ n - ∑ k : Fin n, C ((∫ x, x ^ n * (gramSchmidtPoly μ k).eval x ∂μ) /
       ∫ x, (gramSchmidtPoly μ k).eval x ^ 2 ∂μ) * gramSchmidtPoly μ k
@@ -140,6 +150,7 @@ theorem exists_monic_isOrthogonalPolynomials
     · exact (hs m).2.2 n h
 
 /-- The Freud weight `exp(-ξ⁴/4 - zξ²)` as a nonnegative function. -/
+@[expose]
 noncomputable def density (z x : ℝ) : ℝ≥0 := (Real.exp (-(x ^ 4 / 4) - z * x ^ 2)).toNNReal
 
 /-- The density as a real number. -/
@@ -151,6 +162,7 @@ private theorem measurable_density (z : ℝ) : Measurable (density z) :=
   (by fun_prop : Measurable fun x : ℝ => Real.exp (-(x ^ 4 / 4) - z * x ^ 2)).real_toNNReal
 
 /-- The measure `exp(-ξ⁴/4 - zξ²) dξ` of DLMF 32.15.1. -/
+@[expose]
 noncomputable def measure (z : ℝ) : Measure ℝ :=
   volume.withDensity fun x => (density z x : ℝ≥0∞)
 
@@ -225,6 +237,7 @@ theorem map_neg_measure (z : ℝ) : Measure.map (fun x : ℝ => -x) (measure z) 
 
 
 /-- Integration against the Freud measure as a linear functional on polynomials. -/
+@[expose]
 noncomputable def functional (z : ℝ) : ℝ[X] →ₗ[ℝ] ℝ := polyIntegral (measure z) (integrable_pow z)
 
 /-- `functional z q = ∫ q dμ_z`. -/
