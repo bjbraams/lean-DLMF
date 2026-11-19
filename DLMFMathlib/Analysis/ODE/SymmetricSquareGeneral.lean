@@ -8,6 +8,8 @@ module
 public import DLMFMathlib.Analysis.ODE.Wronskian
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 /-!
 # The symmetric-square equation with a first-derivative coefficient
@@ -20,6 +22,8 @@ The elementary cyclic Wronskian identity is the algebraic basis for Chapter 13,
 -/
 
 @[expose] public noncomputable section
+
+open scoped Topology
 
 namespace ODE
 
@@ -37,7 +41,44 @@ theorem product_symmetricSquare_equation {𝕜 : Type*} [NontriviallyNormedField
       3 * p z * iteratedDeriv 2 (fun w => f w * g w) z +
       (2 * p z ^ 2 + deriv p z + 4 * q z) * deriv (fun w => f w * g w) z +
       (4 * p z * q z + 2 * deriv q z) * (f z * g z) = 0 := by
-  sorry
+  have hfa : ContDiffAt 𝕜 3 f z := hf.contDiffAt (hU.mem_nhds hz)
+  have hga : ContDiffAt 𝕜 3 g z := hg.contDiffAt (hU.mem_nhds hz)
+  have hfd : DifferentiableAt 𝕜 f z := hfa.differentiableAt (by norm_num)
+  have hgd : DifferentiableAt 𝕜 g z := hga.differentiableAt (by norm_num)
+  have hthird (v : 𝕜 → 𝕜) (hv : ContDiffOn 𝕜 3 v U)
+      (hveq : ∀ x ∈ U, iteratedDeriv 2 v x + p x * deriv v x + q x * v x = 0) :
+      deriv (deriv (deriv v)) z =
+        -(deriv p z * deriv v z + p z * deriv (deriv v) z) -
+          (deriv q z * v z + q z * deriv v z) := by
+    have hva := hv.contDiffAt (hU.mem_nhds hz)
+    have hvd : DifferentiableAt 𝕜 v z := hva.differentiableAt (by norm_num)
+    have hvdd : DifferentiableAt 𝕜 (deriv v) z :=
+      (hva.derivWithin (m := 2) (by norm_num)).differentiableAt (by norm_num)
+    have he : deriv (deriv v) =ᶠ[𝓝 z] fun x => -p x * deriv v x - q x * v x := by
+      filter_upwards [hU.mem_nhds hz] with x hx
+      have ht := hveq x hx
+      simp only [iteratedDeriv_succ, iteratedDeriv_zero] at ht
+      linear_combination ht
+    rw [he.deriv_eq]
+    exact (((hp.differentiableAt (hU.mem_nhds hz)).hasDerivAt.neg.mul
+      hvdd.hasDerivAt).sub ((hq.differentiableAt (hU.mem_nhds hz)).hasDerivAt.mul
+        hvd.hasDerivAt)).deriv.trans (by simp only [Pi.neg_apply]; ring)
+  have h2f := hfeq z hz
+  have h2g := hgeq z hz
+  have h3f := hthird f hf hfeq
+  have h3g := hthird g hg hgeq
+  have hp3 := iteratedDeriv_fun_mul (n := 3) hfa hga
+  have hp2 := iteratedDeriv_fun_mul (n := 2) (hfa.of_le (by norm_num))
+    (hga.of_le (by norm_num))
+  have hp1 := (hfd.hasDerivAt.mul hgd.hasDerivAt).deriv
+  norm_num [Finset.sum_range_succ, iteratedDeriv_zero, iteratedDeriv_one,
+    iteratedDeriv_succ] at hp3 hp2 h2f h2g
+  simp only [iteratedDeriv_succ, iteratedDeriv_zero]
+  simp only [Pi.mul_def] at hp1
+  rw [hp3, hp2, hp1, h3f, h3g]
+  linear_combination
+    (2 * p z * g z + 3 * deriv g z) * h2f +
+      (2 * p z * f z + 3 * deriv f z) * h2g
 
 /-- The three Wronskian cofactors give an exact pointwise linear relation for any three
 functions. For solutions of one second-order ODE, Abel normalization makes these

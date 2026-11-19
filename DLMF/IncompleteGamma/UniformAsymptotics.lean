@@ -46,12 +46,13 @@ with the coefficient recursions, Paris's transition expansion and the inversion 
 * `gammaUniformS_uniform_expansion`, `gammaUniformT_uniform_expansion`: the uniform expansions
   DLMF 8.12.7 and 8.12.8.
 * `gammaUniformC_first`: DLMF 8.12.9.
-* `gammaUniformC_maclaurin`, `gammaUniformD_recurrence`, `gammaUniformInverseLog_spec`,
-  `gammaUniformAlpha_hasSum`: DLMF 8.12.11–8.12.13.
+* `gammaUniformInverseLog_spec`, `gammaUniformAlpha_hasSum`: the inverse coordinate and
+  its full-disk λ series, DLMF 8.12.13.
 * `gammaUniformC_maclaurin_zero`, `gammaUniformD_zero_zero`, `gammaUniformD_zero_succ`:
   the full-disk series and inverse-series coefficients for `c₀`.
-* `gammaUniformAlpha_printed`, `gammaUniformC_at_zero_printed`: the printed coefficients of
-  DLMF 8.12.14 and 8.12.17.
+* `gammaUniformAlpha_printed`: the inverse-coordinate coefficients of DLMF 8.12.14.
+  The all-order coefficient series, recurrence and central values are in
+  `DLMF.IncompleteGamma.GammaTransitionCoordinates`.
 * `regularizedIncompleteGammaQ_diagonal_uniform_asymptotic`,
   `regularizedIncompleteGammaQ_negative_diagonal_asymptotic`: DLMF 8.12.15 and 8.12.16.
 * `gammaParis_uniform_expansion`, `gammaParis_printed`: DLMF 8.12.18 and 8.12.20.
@@ -944,22 +945,9 @@ theorem gammaUniformInverseLog_spec  :
         gammaUniformEtaOnLog (gammaUniformInverseLog η)=η := by
   exact Classical.epsilon_spec IncompleteGammaEtaInverse.exists_global
 
-/-- The series with terms `(fun n : ℕ => gammaUniformD k n*η^n)` converges to `(gammaUniformC k
-(gammaUniformInverseLog η))`. -/
-@[dlmf 8.12.E11]
-theorem gammaUniformC_maclaurin (k : ℕ) {η : ℂ} (hη : ‖η‖ < 2*Real.sqrt π) :
-    HasSum (fun n : ℕ => gammaUniformD k n*η^n) (gammaUniformC k (gammaUniformInverseLog η)) := by
-  sorry
 
-/-- Estimate under the stated parameter and domain assumptions: `gammaUniformD 0 0 = -1/3 ∧ (1 ≤ n
-→ gammaUniformD 0 n=(n+2)*gammaUniformAlpha (n+2)) ∧ gammaUniformD (k+1) n=(-1 :
-ℂ)^(k+1)*gammaStirlingCoeff (k+1)*gammaUniformD 0 n+(n+2)*gammaUniformD k (n+2)`. -/
-@[dlmf 8.12.E12]
-theorem gammaUniformD_recurrence (k n : ℕ) :
-    gammaUniformD 0 0 = -1/3 ∧ (1 ≤ n → gammaUniformD 0 n=(n+2)*gammaUniformAlpha (n+2)) ∧
-        gammaUniformD (k+1) n=(-1 : ℂ)^(k+1)*gammaStirlingCoeff (k+1)*gammaUniformD 0
-        n+(n+2)*gammaUniformD k (n+2) := by
-  sorry
+
+
 
 /-- The series with terms `(fun n : ℕ => gammaUniformAlpha n*η^n)` converges to `(exp
 (gammaUniformInverseLog η))`. -/
@@ -1217,14 +1205,7 @@ theorem gammaUniformAlpha_printed  :
   intro n hn
   interval_cases n <;> norm_num [gammaUniformAlpha, h3, h4, h5, h6, h7, h8, Nat.factorial]
 
-/-- Estimate under the stated parameter and domain assumptions: `∀ n < 6, gammaUniformC n
-0=([-1/3,-1/540,25/6048,101/155520,-3184811/3695155200,-2745493/8151736320] : List ℂ)[n]!`. -/
-@[dlmf 8.12.E17]
-theorem gammaUniformC_at_zero_printed  :
-    ∀ n < 6, gammaUniformC n
-        0=([-1/3, -1/540, 25/6048, 101/155520, -3184811/3695155200, -2745493/8151736320] :
-        List ℂ)[n]! := by
-  sorry
+
 
 /-- Identity under the stated parameter and domain assumptions: `HasAsymptoticExpansion (logSector
 (π-δ)) (fun k w => exp (-((k : ℂ)+1/2)*w)/Real.sqrt (2*π)) (fun k => gammaUniformC k 0) (fun w

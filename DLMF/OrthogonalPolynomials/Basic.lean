@@ -10,9 +10,12 @@ public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
 public import DLMF.OrthogonalPolynomials.Basic.Definitions
 public import DLMF.OrthogonalPolynomials.Basic.Classical
 public import DLMF.OrthogonalPolynomials.Basic.General
+public import DLMF.OrthogonalPolynomials.Basic.Normalization
 public import DLMF.OrthogonalPolynomials.Basic.NormsAndKernels
 public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
 public import DLMF.OrthogonalPolynomials.Basic.QFamilies
+public import DLMF.OrthogonalPolynomials.Basic.AskeyWilsonEquation
+public import DLMF.OrthogonalPolynomials.Basic.RogersEquation
 public import DLMF.OrthogonalPolynomials.Basic.Associated
 
 /-!
@@ -26,10 +29,16 @@ The foundational entry point for orthogonal polynomials (DLMF Chapter 18).
   bridges to Mathlib's Hermite, shifted Legendre and Chebyshev polynomials.
 * `OrthogonalPolynomials.Basic.General`: orthogonal polynomials with respect to a measure, the
   three-term recurrence and the Christoffel–Darboux formula (DLMF §18.2).
+* `OrthogonalPolynomials.Basic.Normalization`: rescaling, proportionality and uniqueness by
+  leading coefficients or squared norms and leading-coefficient signs (DLMF §18.2(iii)).
 * `OrthogonalPolynomials.Basic.NormsAndKernels`: squared norms, kernels, moments and Hankel
   determinants (DLMF §18.2).
 * `OrthogonalPolynomials.Basic.AskeyScheme`: the Hahn and Wilson classes (DLMF §§18.19–18.26).
 * `OrthogonalPolynomials.Basic.QFamilies`: the `q`-families (DLMF §§18.27–18.28).
+* `OrthogonalPolynomials.Basic.AskeyWilsonEquation`: the Askey–Wilson spectral equation,
+  Laurent inversion and analyticity (DLMF §18.28(ii)).
+* `OrthogonalPolynomials.Basic.RogersEquation`: the Rogers spectral equation, Laurent inversion
+  and analyticity (DLMF §18.28(v)).
 * `OrthogonalPolynomials.Basic.Associated`: associated, Bessel and Pollaczek polynomials
   (DLMF §§18.30, 18.34, 18.35).
 -/

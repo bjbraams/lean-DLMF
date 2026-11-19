@@ -9,6 +9,7 @@ public import DLMF.Bessel.Elementary
 public import DLMF.Bessel.KIntegralRep
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenComparison
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # Modified Bessel comparison kernels
@@ -50,6 +51,22 @@ private lemma integrableOn_exp_neg_mul_cosh_mul_cosh (ν : ℝ) {x : ℝ} (hx : 
   gcongr
   calc Real.cosh (ν * t) ≤ Real.exp |ν * t| := BesselKIntegral.cosh_le_exp_abs _
     _ = Real.exp (|ν| * |t|) := by rw [abs_mul]
+
+/-- The modulus of a modified Bessel function on the right half-plane is bounded
+by the real positive-axis value at the real parts of the order and argument. -/
+theorem norm_besselK_le_re_besselK {ν z : ℂ} (hz : 0 < z.re) :
+    ‖besselK ν z‖ ≤ (besselK (ν.re : ℂ) (z.re : ℂ)).re := by
+  rw [besselK_eq_integral_cosh ν hz, re_besselK_eq_integral_cosh ν.re hz]
+  apply (norm_integral_le_integral_norm _).trans
+  apply integral_mono_of_nonneg (Eventually.of_forall fun _ => norm_nonneg _)
+    (integrableOn_exp_neg_mul_cosh_mul_cosh ν.re hz)
+  filter_upwards [] with t
+  rw [norm_mul, norm_exp]
+  have hre : (-(z * (Real.cosh t : ℂ))).re = -(z.re * Real.cosh t) := by simp
+  rw [hre]
+  have hc := Complex.norm_cosh_le_cosh_re (ν * t)
+  simp only [mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero] at hc
+  exact mul_le_mul_of_nonneg_left hc (Real.exp_pos _).le
 
 /-- On the positive axis, `K` is nondecreasing as its nonnegative real order increases. -/
 lemma re_besselK_le_re_besselK_of_nonneg_of_le {ν μ : ℝ} (hν : 0 ≤ ν) (hνμ : ν ≤ μ)

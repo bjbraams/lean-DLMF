@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Modified
+public import DLMF.Bessel.RegularizedSeries
 public import DLMF.Core.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Analytic

@@ -27,6 +27,7 @@ extends identities proved under restrictive parameter hypotheses to all paramete
   `analyticOnNhd_regularizedGaussHypergeometricFun_c`: analyticity in the parameters, along any
   entire curve.
 * `eq_of_eqOn_not_neg_nat`, `eq_of_eqOn_re_pos`: identity principles in the parameters.
+* `regularizedHGFun_cons_cons`: common-parameter cancellation, including all Gamma poles.
 * `regularizedGaussHypergeometricFun_eq_div_Gamma`: `𝐅 = ₂F₁/Γ(c)` off the poles.
 * `deriv_regularizedGaussHypergeometricFun`, `iteratedDeriv_regularizedGaussHypergeometricFun`: DLMF
   15.5.1–15.5.2 for the regularized function, for all parameters.
@@ -276,6 +277,25 @@ theorem recip_Gamma_eq_pochhammer_mul (p : ℕ) (y : ℂ) :
         rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
       rw [this, Gamma_neg_nat_eq_zero, inv_zero, mul_zero]
     · rw [pochhammer_neg_nat_eq_zero (by omega), zero_mul]
+
+/-- Cancelling a common parameter in the totalized regularized generalized series introduces
+`1 / Γ(c)`, including at every nonpositive integer parameter and outside convergence disks. -/
+theorem regularizedHGFun_cons_cons (c : ℂ) (a b : Multiset ℂ) (z : ℂ) :
+    regularizedHGFun (c ::ₘ a) (c ::ₘ b) z =
+      (Gamma c)⁻¹ * regularizedHGFun a b z := by
+  rw [regularizedHGFun_eq_tsum', regularizedHGFun_eq_tsum', ← tsum_mul_left]
+  apply tsum_congr
+  intro n
+  have hΓ : (ascPochhammer ℂ n).eval c * (Gamma (c + n))⁻¹ = (Gamma c)⁻¹ := by
+    cases n with
+    | zero => simp
+    | succ k =>
+      simpa only [pochhammer, Nat.succ_eq_add_one] using
+        (recip_Gamma_eq_pochhammer_mul k c).symm
+  simp only [regularizedHGFunCoeff, Multiset.map_cons, Multiset.prod_cons,
+    div_eq_mul_inv, mul_inv_rev]
+  linear_combination ((a.map (fun x => (ascPochhammer ℂ n).eval x)).prod *
+    ((n.factorial : ℂ) * (b.map (fun x => Gamma (x + n))).prod)⁻¹ * z ^ n) * hΓ
 
 /-- The regularized Gauss series with the `Γ` factor isolated. -/
 theorem regularizedGaussHypergeometricFun_eq_tsum (a b c z : ℂ) :

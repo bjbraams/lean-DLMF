@@ -30,6 +30,7 @@ The proof integrates by parts on each `[a, a+1]` against `Bₚ(x - a)`, using
 
 ## Main results
 
+* `exists_norm_periodicBernoulli_le`: boundedness of each periodic Bernoulli function.
 * `integral_eq_sum_bernoulliFun_add`: the one-interval identity.
 * `sum_range_succ_eq_integral_add`: the Euler–Maclaurin formula with remainder.
 -/
@@ -63,6 +64,13 @@ theorem periodicBernoulli_eq_of_mem_Ico {p : ℕ} {x : ℝ} {m : ℤ} (hx : x �
 /-- Measurability of the indicated function: `Measurable (periodicBernoulli p)`. -/
 theorem measurable_periodicBernoulli (p : ℕ) : Measurable (periodicBernoulli p) :=
   (continuous_bernoulliFun p).measurable.comp measurable_fract
+
+/-- Every periodic Bernoulli function is bounded on the whole real line. -/
+theorem exists_norm_periodicBernoulli_le (p : ℕ) :
+    ∃ M : ℝ, ∀ x : ℝ, ‖periodicBernoulli p x‖ ≤ M := by
+  obtain ⟨M, hM⟩ := IsCompact.exists_bound_of_continuousOn isCompact_Icc
+    (continuous_bernoulliFun p).continuousOn
+  exact ⟨M, fun x => hM _ ⟨Int.fract_nonneg x, (Int.fract_lt_one x).le⟩⟩
 
 /-- The derivative of a shifted Bernoulli polynomial. -/
 theorem hasDerivAt_bernoulliFun_sub (p : ℕ) (a x : ℝ) :
@@ -163,13 +171,11 @@ theorem sum_range_succ_eq_integral_add {f : ℝ → E} {p : ℕ} (hp : 1 ≤ p) 
       iteratedDeriv p f x) volume a b := by
     intro a b
     -- `B̃ₚ` is bounded and measurable
-    obtain ⟨M, hM⟩ : ∃ M, ∀ y ∈ Icc (0 : ℝ) 1, ‖bernoulliFun p y‖ ≤ M :=
-      IsCompact.exists_bound_of_continuousOn isCompact_Icc
-        (continuous_bernoulliFun p).continuousOn
+    obtain ⟨M, hM⟩ := exists_norm_periodicBernoulli_le p
     have hb : ∀ s : Set ℝ, IntegrableOn (iteratedDeriv p f) s →
         IntegrableOn (fun x => periodicBernoulli p x • iteratedDeriv p f x) s := fun s hs =>
       hs.bdd_smul M (measurable_periodicBernoulli p).aestronglyMeasurable
-        (ae_of_all _ fun y => hM _ ⟨Int.fract_nonneg y, (Int.fract_lt_one y).le⟩)
+        (ae_of_all _ hM)
     exact ⟨hb _ (hR.intervalIntegrable a b).1, hb _ (hR.intervalIntegrable a b).2⟩
   have hsplit_f := sum_integral_adjacent_intervals (μ := volume) (f := f)
     (a := fun k : ℕ => (k : ℝ))

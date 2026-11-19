@@ -31,8 +31,7 @@ public import DLMF.CoalescingSaddles
 public import DLMF.Combinatorics
 public import DLMF.Confluent
 public import DLMF.Constants
-public import DLMF.Core.UpstreamElementary
-public import DLMF.Core.ZeroCounting
+public import DLMF.Core
 public import DLMF.Coulomb
 public import DLMF.Elliptic
 public import DLMF.Gamma
@@ -60,7 +59,8 @@ public import DLMF.Zeta
 # Special functions following the NIST Digital Library of Mathematical Functions
 
 This is the complete library entry point, importing the foundational layer and all area
-umbrella modules. `DLMF.Basic` provides the smaller view of definitions and elementary
+umbrella modules. `DLMF.Core` collects common conventions, coefficient limits, zero indexing
+and upstream coverage. `DLMF.Basic` provides the smaller view of definitions and elementary
 support, without dependencies on DLMF theorem files. Each area umbrella describes its
 mathematical scope and upstream coverage; `DEFINITIONS.md` and `DEFINITIONS2.md` catalogue
 the DLMF definitions and their Lean counterparts.

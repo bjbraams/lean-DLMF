@@ -8,7 +8,7 @@ module
 public import DLMF.Confluent.Confluence
 public import DLMF.Confluent.Whittaker
 public import DLMF.Confluent.Recurrence
-public import DLMF.Bessel.Modified
+public import DLMF.Bessel.RegularizedSeries
 public import DLMF.Bessel.KIntegralRep
 public import DLMF.Hypergeometric.IntegralRepresentations
 public import Carlson.Elliptic.Addition

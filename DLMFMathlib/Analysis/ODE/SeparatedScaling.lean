@@ -9,6 +9,8 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Meromorphic.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Analytic.Constructions
+import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
 # Meromorphic equations admitting a separated scaling
@@ -59,6 +61,26 @@ theorem monomial_scaled_solution {P : ℂ → ℂ} {z u a b c α ω : ℂ} {m : 
     (hscale : α * ω ^ (m + 2) = a * u ^ 2 + b) :
     deriv (deriv (fun t : ℂ => P (t * ω))) z =
       (u ^ 2 * (a * z ^ m) + b * z ^ m + c / z ^ 2) * P (z * ω) := by
-  sorry
+  let S := fun t : ℂ => t * ω
+  have hS : AnalyticAt ℂ S z := analyticAt_id.mul analyticAt_const
+  have hfirst : deriv S z = ω := by
+    simpa only [S, id_eq, one_mul] using ((hasDerivAt_id z).mul_const ω).deriv
+  have hsecond : deriv (deriv S) z = 0 := by
+    have he : deriv S = fun _ => ω := by
+      funext t
+      simpa only [S, id_eq, one_mul] using ((hasDerivAt_id t).mul_const ω).deriv
+    rw [he, deriv_const]
+  have hd := iteratedDeriv_comp_two (f := S) (g := P) hP.contDiffAt hS.contDiffAt
+  simp only [iteratedDeriv_succ, iteratedDeriv_zero, Function.comp_def] at hd
+  rw [hfirst, hsecond, heq] at hd
+  simp only [mul_zero, add_zero, S] at hd
+  rw [hd, mul_zpow]
+  have hωpow : ω ^ m * ω ^ 2 = ω ^ (m + 2) := by
+    rw [← zpow_ofNat ω 2, ← zpow_add₀ hω]
+  calc
+    (α * (z ^ m * ω ^ m) + c / (z * ω) ^ 2) * P (z * ω) * ω ^ 2 =
+        (α * (ω ^ m * ω ^ 2) * z ^ m + c / z ^ 2) * P (z * ω) := by
+          field_simp
+    _ = _ := by rw [hωpow, hscale]; ring
 
 end Complex

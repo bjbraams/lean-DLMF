@@ -17,6 +17,7 @@ public import DLMF.QHypergeometric.ParitySummation
 public import DLMF.QHypergeometric.Appell
 public import DLMF.QHypergeometric.BaileyPairs
 public import DLMF.QHypergeometric.Convergence
+public import DLMF.QHypergeometric.BoundaryValues
 public import DLMF.QHypergeometric.Dixon
 public import DLMF.QHypergeometric.BasicSummations
 public import DLMF.QHypergeometric.BasicSummations.FineCounterexample
@@ -33,6 +34,7 @@ public import DLMF.QHypergeometric.VeryWellPoised
 public import DLMF.QHypergeometric.HigherSummationCounterexamples
 public import DLMF.QHypergeometric.Integrals
 public import DLMF.QHypergeometric.ContinuousBetaIntegrals
+public import DLMF.QHypergeometric.AskeyWilsonIntegral
 public import DLMF.QHypergeometric.WilsonIntegralLimit
 public import DLMF.QHypergeometric.MathlibCoverage
 public import DLMF.QHypergeometric.SearsTransformation
@@ -46,8 +48,12 @@ public import DLMF.QHypergeometric.BaileyAbsoluteConvergence
 /-!
 # Basic hypergeometric and related functions (DLMF Chapter 17)
 
+`BoundaryValues` gives absolutely convergent coefficient-error boundary expressions and the
+q-Gauss product on the unit circle away from one, including zero bases and zero upper parameters.
+
 This umbrella collects the DLMF Chapter 17 development of basic hypergeometric (`q`-)series:
 `q`-calculus, the general unilateral and bilateral series and their convergence, elementary
 and higher summations, transformations, `q`-Appell functions, Bailey pairs, constant-term
-identities and integrals.
+identities and integrals. The Askey–Wilson beta integral follows from its finite spectral equation
+and holomorphic base continuation.
 -/

@@ -6,11 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
-public import DLMF.Gamma.Basic.ScaledGamma
+public import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
+public import Mathlib.RingTheory.PowerSeries.Exp
 public import DLMF.Gamma.ComplexBinet
 public import DLMF.Gamma.MellinBarnes
 public import DLMF.Hypergeometric.Basic.SpecialValues
 public import Mathlib.NumberTheory.BernoulliPolynomials
+
+import DLMFMathlib.Analysis.Asymptotics.RamifiedPowerSeries
+import DLMFMathlib.RingTheory.PowerSeries.Exponential
 
 /-!
 # Stirling expansions from Binet's integral (DLMF 5.11.1–5.11.12, 5.11.15)
@@ -31,10 +35,15 @@ integral, the Bernoulli expansion of its kernel and Watson's lemma. The scaled G
 
 * `log_Gamma_stirling`, `hasAsymptoticExpansion_log_Gamma`: Stirling's series for `ln Γ`
   (DLMF 5.11.1).
+* `stirlingG_recurrence`: the Bernoulli recurrence with only even-index terms.
+* `stirlingG_series_eq_exp`: the formal exponential generating identity for Stirling coefficients.
+* `hasAsymptoticPowerSeries_binetIntegral`: the inverse-power Bernoulli series of Binet's integral.
 * `digamma_stirling`: the asymptotic expansion of `ψ` (DLMF 5.11.2).
 * `Gamma_linear_argument`: `Γ(at + b)` as `t → ∞` (DLMF 5.11.7).
 * `norm_Gamma_imag_large`: `|Γ(x + iy)| ~ √(2π) |y|^{x-1/2} e^{-π|y|/2}` (DLMF 5.11.9).
 * `Gamma_ratio_power`: `Γ(t + a)/Γ(t + b) ~ t^{a-b}` (DLMF 5.11.12).
+* `mul_binetBeta_div_sub_binetPoly_pos`: strict alternating sign of the Binet remainder.
+* `log_Gamma_sub_stirling_eq_integral`: exact finite logarithmic remainder.
 * `abs_binetBeta_div_sub_binetPoly_le`, `binetBeta_div_sub_binetPoly_sign`: bound and sign of
   the Bernoulli remainder of Binet's kernel (Temme (3.26)).
 * `tendsto_Gamma_div_stirling`: real Stirling, `Γ(x)/(√(2π) e^{-x} x^{x-1/2}) → 1`.
@@ -217,19 +226,31 @@ theorem abs_binetBeta_div_sub_binetPoly_le (n : ℕ) {t : ℝ} (ht : 0 < t) :
     _ = 2 * binetRemConst n * t ^ (2 * n) := by
         rw [tsum_mul_left, binetRemConst]; ring
 
+/-- Binet's Bernoulli remainder has strictly alternating sign at every positive argument,
+including the constant remainder with index zero. -/
+theorem mul_binetBeta_div_sub_binetPoly_pos (n : ℕ) {t : ℝ} (ht : 0 < t) :
+    0 < (-1 : ℝ) ^ n * (binetBeta t / t - binetPoly n t) := by
+  have hs : (-1 : ℝ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow]; norm_num
+  have he (k : ℕ) : (-1 : ℝ) ^ n *
+      (2 * (-1 : ℝ) ^ n * t ^ (2 * n) /
+        ((2 * Real.pi * (k + 1)) ^ (2 * n) * (t ^ 2 + (2 * Real.pi * (k + 1)) ^ 2))) =
+      2 * t ^ (2 * n) /
+        ((2 * Real.pi * (k + 1)) ^ (2 * n) * (t ^ 2 + (2 * Real.pi * (k + 1)) ^ 2)) := by
+    calc
+      _ = 2 * ((-1 : ℝ) ^ n * (-1) ^ n) * t ^ (2 * n) /
+          ((2 * Real.pi * (k + 1)) ^ (2 * n) * (t ^ 2 + (2 * Real.pi * (k + 1)) ^ 2)) := by ring
+      _ = _ := by rw [hs, mul_one]
+  have hsum := ((hasSum_binetBeta_div_sub_binetPoly n ht).mul_left ((-1 : ℝ) ^ n)).congr_fun
+    (fun k => (he k).symm)
+  have hfirst : 0 < 2 * t ^ (2 * n) /
+      ((2 * Real.pi * ((0 : ℕ) + 1)) ^ (2 * n) *
+        (t ^ 2 + (2 * Real.pi * ((0 : ℕ) + 1)) ^ 2)) := by positivity
+  exact hfirst.trans_le (le_hasSum hsum 0 (fun k _ => by positivity))
+
 /-- The Bernoulli remainder of Binet's kernel has sign `(-1)^n` on the positive axis. -/
 theorem binetBeta_div_sub_binetPoly_sign (n : ℕ) {t : ℝ} (ht : 0 < t) :
     0 ≤ (-1 : ℝ) ^ n * (binetBeta t / t - binetPoly n t) := by
-  rw [← (hasSum_binetBeta_div_sub_binetPoly n ht).tsum_eq, ← tsum_mul_left]
-  apply tsum_nonneg
-  intro m
-  have hp : (-1 : ℝ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow]; norm_num
-  rw [show (-1 : ℝ) ^ n * (2 * (-1) ^ n * t ^ (2 * n) /
-      ((2 * π * (m + 1)) ^ (2 * n) * (t ^ 2 + (2 * π * (m + 1)) ^ 2))) =
-      2 * ((-1) ^ n * (-1) ^ n) * t ^ (2 * n) /
-        ((2 * π * (m + 1)) ^ (2 * n) * (t ^ 2 + (2 * π * (m + 1)) ^ 2)) by ring,
-    hp]
-  positivity
+  exact (mul_binetBeta_div_sub_binetPoly_pos n ht).le
 
 /-- `e^(-zs) s^j binetPoly n s` is integrable on `(0, ∞)` for `z > 0`. -/
 theorem integrableOn_exp_mul_pow_mul_binetPoly {z : ℝ} (hz : 0 < z) (n j : ℕ) :
@@ -311,23 +332,44 @@ theorem factorial_two_mul_sub (k : ℕ) (hk : 1 ≤ k) :
   push_cast
   constructor <;> ring
 
+/-- The Laplace integral of Binet's Bernoulli remainder has strictly alternating sign
+at every positive real Laplace parameter. -/
+theorem mul_integral_exp_mul_binetBeta_div_sub_binetPoly_pos (n : ℕ) {x : ℝ} (hx : 0 < x) :
+    0 < (-1 : ℝ) ^ n * ∫ t in Ioi (0 : ℝ),
+      Real.exp (-x * t) * (binetBeta t / t - binetPoly n t) := by
+  let g : ℝ → ℝ := fun t => (-1 : ℝ) ^ n *
+    (Real.exp (-x * t) * (binetBeta t / t - binetPoly n t))
+  have hi : IntegrableOn (fun t : ℝ =>
+      Real.exp (-x * t) * (binetBeta t / t - binetPoly n t)) (Ioi 0) := by
+    have he := (integrableOn_exp_mul_binetBeta_div hx).sub
+      (integrableOn_exp_mul_pow_mul_binetPoly hx n 0)
+    refine IntegrableOn.congr_fun he (fun t ht => ?_) measurableSet_Ioi
+    simp only [Pi.sub_apply, pow_zero, one_mul]
+    ring
+  have hig : IntegrableOn g (Ioi 0) := hi.const_mul _
+  have hp (t : ℝ) (ht : t ∈ Ioi 0) : 0 < g t := by
+    dsimp only [g]
+    rw [mul_left_comm]
+    exact mul_pos (Real.exp_pos _) (mul_binetBeta_div_sub_binetPoly_pos n ht)
+  have hn : 0 ≤ᵐ[volume.restrict (Ioi 0)] g := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    exact (hp t ht).le
+  have he : Function.support g ∩ Ioi 0 = Ioi 0 := by
+    ext t
+    exact ⟨fun ht => ht.2, fun ht => ⟨(hp t ht).ne', ht⟩⟩
+  have hpos := (setIntegral_pos_iff_support_of_nonneg_ae hn hig).mpr (by rw [he]; simp)
+  simpa only [g, integral_const_mul] using hpos
+
 end StirlingSeries
 
 open Set in
-/-- DLMF 5.11.1, Stirling's series: `ln Γ(z) = (z - 1/2) ln z - z + (1/2) ln(2π) + ∑_{k=1}^n
-B₂ₖ/(2k(2k-1) z^(2k-1)) + O(z^(-2n-1))` along `z = t + x`, `t → ∞`. -/
-@[dlmf 5.11.E1]
-theorem log_Gamma_stirling (n : ℕ) {x : ℝ} (hx : 1 < x) :
-    Asymptotics.IsBigO atTop
-      (fun t : ℝ => Real.log (Real.Gamma (t + x)) -
-        ((t + x - 1 / 2) * Real.log (t + x) - (t + x) + (1 / 2) * Real.log (2 * π) +
-          ∑ k ∈ Finset.Icc 1 n,
-            bernoulli (2 * k) / ((2 * k) * (2 * k - 1) * (t + x) ^ (2 * k - 1))))
-      (fun t : ℝ => (t : ℝ) ^ (-(2 * n : ℝ) - 1)) := by
-  refine Asymptotics.IsBigO.of_bound (2 * binetRemConst n * (2 * n).factorial) ?_
-  filter_upwards [eventually_gt_atTop 0] with t ht
-  set z := t + x with hz
-  have hz0 : 0 < z := by linarith
+/-- The finite logarithmic Stirling remainder is the Laplace transform of Binet's
+Bernoulli remainder, for every positive real argument and every truncation index. -/
+theorem log_Gamma_sub_stirling_eq_integral (n : ℕ) {z : ℝ} (hz0 : 0 < z) :
+    Real.log (Real.Gamma z) - ((z - 1 / 2) * Real.log z - z + 1 / 2 * Real.log (2 * π) +
+      ∑ k ∈ Finset.Icc 1 n,
+        (bernoulli (2 * k) : ℝ) / ((2 * k) * (2 * k - 1) * z ^ (2 * k - 1))) =
+      ∫ t in Ioi (0 : ℝ), Real.exp (-z * t) * (binetBeta t / t - binetPoly n t) := by
   have hsum : ∑ k ∈ Finset.Icc 1 n,
       (bernoulli (2 * k) : ℝ) / ((2 * k) * (2 * k - 1) * z ^ (2 * k - 1)) =
       ∫ s in Ioi (0 : ℝ), Real.exp (-z * s) * (s ^ 0 * binetPoly n s) := by
@@ -355,8 +397,27 @@ theorem log_Gamma_stirling (n : ℕ) {x : ℝ} (hx : 1 < x) :
       ring
     rw [log_Gamma_eq_add_binetIntegral hz0, hsum, hI]
     ring
+  simpa only [pow_zero, one_mul] using hdiff
+
+open Set in
+/-- DLMF 5.11.1, Stirling's series: `ln Γ(z) = (z - 1/2) ln z - z + (1/2) ln(2π) + ∑_{k=1}^n
+B₂ₖ/(2k(2k-1) z^(2k-1)) + O(z^(-2n-1))` along `z = t + x`, `t → ∞`. -/
+@[dlmf 5.11.E1]
+theorem log_Gamma_stirling (n : ℕ) {x : ℝ} (hx : 1 < x) :
+    Asymptotics.IsBigO atTop
+      (fun t : ℝ => Real.log (Real.Gamma (t + x)) -
+        ((t + x - 1 / 2) * Real.log (t + x) - (t + x) + (1 / 2) * Real.log (2 * π) +
+          ∑ k ∈ Finset.Icc 1 n,
+            bernoulli (2 * k) / ((2 * k) * (2 * k - 1) * (t + x) ^ (2 * k - 1))))
+      (fun t : ℝ => (t : ℝ) ^ (-(2 * n : ℝ) - 1)) := by
+  refine Asymptotics.IsBigO.of_bound (2 * binetRemConst n * (2 * n).factorial) ?_
+  filter_upwards [eventually_gt_atTop 0] with t ht
+  set z := t + x with hz
+  have hz0 : 0 < z := by linarith
+  have hdiff := log_Gamma_sub_stirling_eq_integral n hz0
   have hb := abs_integral_exp_mul_pow_mul_rem_le hz0 n 0
-  rw [← hdiff, add_zero] at hb
+  simp only [pow_zero, one_mul, add_zero] at hb
+  rw [← hdiff] at hb
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos ht _)]
   refine hb.trans ?_
   have hS : 0 ≤ binetRemConst n := tsum_nonneg fun m => by positivity
@@ -508,6 +569,36 @@ theorem hasAsymptoticExpansion_binetIntegral :
         (Finset.mem_Ico.mp hn).1) (abs_nonneg _)
     linarith
 
+/-- Binet's integral has the zero-constant inverse-power series obtained by shifting
+its Bernoulli coefficient sequence once. -/
+theorem hasAsymptoticPowerSeries_binetIntegral :
+    HasAsymptoticPowerSeries atTop (fun t : ℝ => t⁻¹)
+      (PowerSeries.X * PowerSeries.mk (fun n : ℕ =>
+        (bernoulli (n + 2) : ℝ) / ((n + 1) * (n + 2)))) binetIntegral := by
+  have hw : Tendsto (fun t : ℝ => t⁻¹) atTop (𝓝 0) := tendsto_inv_atTop_zero
+  have hp : ∀ᶠ t : ℝ in atTop, 0 < t⁻¹ := by
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+    exact inv_pos.mpr ht
+  have hr : HasAsymptoticExpansion atTop (fun (n : ℕ) (t : ℝ) =>
+      (t⁻¹) ^ ((n : ℝ) + 1))
+      (fun n => (bernoulli (n + 2) : ℝ) / ((n + 1) * (n + 2))) binetIntegral := by
+    apply hasAsymptoticExpansion_binetIntegral.congr_scale
+    intro n
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+    rw [Real.inv_rpow ht.le, Real.rpow_neg ht.le]
+  have hn : HasAsymptoticPowerSeries atTop (fun t : ℝ => t⁻¹)
+      (PowerSeries.mk (fun n : ℕ => (bernoulli (n + 2) : ℝ) / ((n + 1) * (n + 2))))
+      (fun t : ℝ => (t⁻¹) ^ (-1 : ℝ) * binetIntegral t) := by
+    simpa only [HasAsymptoticPowerSeries, PowerSeries.coeff_mk, smul_eq_mul] using
+      HasAsymptoticExpansion.smul_rpow_neg (E := ℝ)
+        (c := fun n => (bernoulli (n + 2) : ℝ) / ((n + 1) * (n + 2)))
+        (f := binetIntegral) (w := fun t : ℝ => t⁻¹) (ν := 1) hp hr
+  have he := hn.mul_var hw
+  refine he.congr' ?_
+  filter_upwards [hp] with t ht
+  simp only [Real.rpow_neg_one]
+  rw [← mul_assoc, mul_inv_cancel₀ ht.ne', one_mul]
+
 /-- Stirling's series for `log Γ` as an asymptotic expansion:
 `log Γ(z) - ((z - 1/2) log z - z + ½ log 2π) ~ ∑ₙ B_{n+2}/((n+1)(n+2)) z^{-(n+1)}`. -/
 theorem hasAsymptoticExpansion_log_Gamma :
@@ -530,6 +621,72 @@ def stirlingG : ℕ → ℂ
   | n + 1 => (∑ k : Fin (n + 1),
       (bernoulli (k.val + 2) : ℂ) / (k.val + 2) * stirlingG (n - k.val)) / (n + 1)
 termination_by n => n
+
+open Finset in
+/-- The Stirling recurrence indexed by the even Bernoulli numbers. -/
+theorem stirlingG_recurrence (n : ℕ) :
+    (n + 1 : ℂ) * stirlingG (n + 1) =
+      ∑ r ∈ Finset.Icc 1 ((n + 2) / 2),
+        (bernoulli (2 * r) : ℂ) / (2 * r) * stirlingG (n + 2 - 2 * r) := by
+  classical
+  have hn : (n + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
+  rw [stirlingG.eq_def, mul_div_cancel₀ _ hn]
+  have hfin := Fin.sum_univ_eq_sum_range (fun k : ℕ =>
+    (bernoulli (k + 2) : ℂ) / (k + 2) * stirlingG (n - k)) (n + 1)
+  rw [hfin]
+  let S := (range (n + 1)).filter (fun k => Even (k + 2))
+  calc
+    _ = ∑ k ∈ S, (bernoulli (k + 2) : ℂ) / (k + 2) * stirlingG (n - k) := by
+      symm
+      apply sum_subset (filter_subset _ _)
+      intro k hk hnot
+      have hodd : Odd (k + 2) := Nat.not_even_iff_odd.mp (fun he =>
+        hnot (mem_filter.mpr ⟨hk, he⟩))
+      rw [bernoulli_eq_zero_of_odd hodd (by omega)]
+      simp
+    _ = _ := by
+      apply sum_bij (fun k _ => (k + 2) / 2)
+      · intro k hk
+        have hkl := (mem_filter.mp hk).1
+        rw [mem_range] at hkl
+        rw [mem_Icc]
+        omega
+      · intro k hk l hl heq
+        obtain ⟨a, ha⟩ := (mem_filter.mp hk).2
+        obtain ⟨b, hb⟩ := (mem_filter.mp hl).2
+        omega
+      · intro r hr
+        obtain ⟨hr1, hr2⟩ := mem_Icc.mp hr
+        refine ⟨2 * r - 2, mem_filter.mpr ⟨mem_range.mpr (by omega), ?_⟩, by omega⟩
+        exact ⟨r, by omega⟩
+      · intro k hk
+        obtain ⟨a, ha⟩ := (mem_filter.mp hk).2
+        have he : 2 * ((k + 2) / 2) = k + 2 := by omega
+        have hi : n + 2 - (k + 2) = n - k := by omega
+        have hc : (2 : ℂ) * ((k + 2) / 2 : ℕ) = (k : ℂ) + 2 := by exact_mod_cast he
+        rw [he, hi, hc]
+
+/-- The formal exponential generating identity for all Stirling coefficients,
+Temme (3.24)–(3.25), synopsis TEM-03-09. The exponent has zero constant term. -/
+theorem stirlingG_series_eq_exp :
+    PowerSeries.mk stirlingG = (PowerSeries.exp ℂ).subst
+      (PowerSeries.mk (fun n : ℕ => if n = 0 then 0 else
+        (bernoulli (n + 1) : ℂ) / ((n : ℂ) * (n + 1)))) := by
+  apply PowerSeries.eq_exp_subst_of_derivative_eq_mul
+  · simp [PowerSeries.constantCoeff_mk]
+  · apply PowerSeries.derivative_mk_eq_mul_derivative_mk_of_recurrence
+    intro n
+    rw [stirlingG.eq_def]
+    have hn : (n + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
+    rw [mul_div_cancel₀ _ hn]
+    apply Finset.sum_congr rfl
+    intro k _
+    have hk1 : (k.val + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k.val
+    simp only [Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte,
+      Nat.cast_add, Nat.cast_one]
+    field_simp [hk1]
+    ring
+  · simp [PowerSeries.constantCoeff_mk, stirlingG.eq_def]
 
 /-- DLMF 5.11.9: `|Γ(x + iy)| ~ √(2π) |y|^(x-1/2) e^(-π|y|/2)` as `y → ∞`. -/
 @[dlmf 5.11.E9]

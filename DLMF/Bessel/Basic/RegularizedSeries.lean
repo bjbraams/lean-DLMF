@@ -21,6 +21,7 @@ Bessel functions (DLMF §10.25) and the Airy functions (DLMF §9.4).
 
 ## Main results
 
+* `besselJ_ofReal_eq_re`: real order and positive real argument give a real value.
 * `besselJ_eq_regularized`: `J_ν(z) = (z/2)^ν ₀F̃₁(;ν+1;-z²/4)` (DLMF 10.2.2).
 * `hasFPowerSeriesOnBall_regularized0F1`, `analyticAt_regularized0F1`,
   `hasSum_regularized0F1`, `regularized0F1_eq_tsum`: the series is entire.
@@ -168,5 +169,57 @@ theorem regularized0F1_conj (c : ℝ) (w : ℂ) :
   refine tsum_congr fun n => ?_
   simp only [map_mul, map_div₀, map_pow, map_inv₀, map_natCast, ← Complex.Gamma_conj, map_add,
     conj_ofReal]
+
+
+/-- For real order and positive argument, `J_ν(x)` is real. -/
+theorem besselJ_ofReal_eq_re (ν x : ℝ) (hx : 0 < x) :
+    besselJ ν x = ((besselJ ν x).re : ℂ) := by
+  have h : besselJ ν x = (((x / 2) ^ ν * ∑' n : ℕ, (-(x ^ 2 / 4)) ^ n / n.factorial *
+      (Real.Gamma (ν + 1 + n))⁻¹ : ℝ) : ℂ) := by
+    rw [besselJ_eq_regularized, regularized0F1_eq_tsum, ofReal_mul, ofReal_cpow (by positivity),
+      ofReal_tsum]
+    push_cast
+    congr 1
+    refine tsum_congr fun n => ?_
+    rw [← Gamma_ofReal]
+    push_cast
+    ring_nf
+  rw [h, ofReal_re]
+
+
+/-- For every complex lower parameter, the entire regularized `₀F₁` function
+is not identically zero, including at nonpositive integer parameters. -/
+theorem regularized0F1_ne_zero_fun (c : ℂ) :
+    (regularizedHGFun (∅ : Multiset ℂ) {c} : ℂ → ℂ) ≠ 0 := by
+  intro hzero
+  have hshift (n : ℕ) : (regularizedHGFun (∅ : Multiset ℂ) {c + n} : ℂ → ℂ) = 0 := by
+    induction n with
+    | zero => simpa only [Nat.cast_zero, add_zero] using hzero
+    | succ n ih =>
+      funext w
+      have hd := congrArg (fun f : ℂ → ℂ => deriv f w) ih
+      rw [deriv_regularized0F1] at hd
+      simpa only [Nat.cast_add, Nat.cast_one, deriv_zero, add_assoc] using hd
+  obtain ⟨n, hn⟩ := exists_nat_gt (-c.re)
+  have hpos : 0 < (c + n).re := by simp only [add_re, natCast_re]; linarith
+  have hG : Gamma (c + n) ≠ 0 := Gamma_ne_zero_of_re_pos hpos
+  have h0 := congrFun (hshift n) 0
+  simp only [regularizedHGFun_zero, regularizedHGFunCoeff_empty, Nat.factorial_zero,
+    Nat.cast_one, CharP.cast_eq_zero, add_zero, one_mul, one_div, Pi.zero_apply] at h0
+  exact (inv_ne_zero hG) h0
+
+/-- The regularized `₀F₁` kernel has real values for every real lower parameter and
+real argument, including exceptional lower parameters. -/
+theorem regularized0F1_ofReal_eq_re (c x : ℝ) :
+    regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ) =
+      (((regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ)).re : ℝ) : ℂ) := by
+  have hconj : conj (regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ)) =
+      regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ) := by
+    simpa only [conj_ofReal] using (regularized0F1_conj c (x : ℂ)).symm
+  have him : (regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ)).im = 0 := by
+    have hi := congrArg Complex.im hconj
+    simp only [conj_im] at hi
+    linarith
+  exact Complex.ext (by simp) (by simpa using him)
 
 end DLMF.Bessel

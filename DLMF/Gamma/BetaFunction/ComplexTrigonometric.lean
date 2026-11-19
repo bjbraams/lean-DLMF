@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import DLMFMathlib.Analysis.Integral.TrigonometricBeta
 
 /-!
 # The trigonometric beta integral with complex exponents
@@ -28,6 +29,14 @@ theorem intervalIntegrable_and_betaIntegral_eq_sin_cos {a b : ℂ}
       (Real.cos θ : ℂ) ^ (2 * b - 1)) volume 0 (Real.pi / 2) ∧
       betaIntegral a b = 2 * ∫ θ : ℝ in (0 : ℝ)..(Real.pi / 2),
         (Real.sin θ : ℂ) ^ (2 * a - 1) * (Real.cos θ : ℂ) ^ (2 * b - 1) := by
-  sorry
+  have h := intervalIntegral.intervalIntegrable_and_integral_sin_cpow_mul_cos_cpow_smul_comp_sq
+    (f := fun _ : ℝ => (1 : ℂ)) (μ := a - 1) (ν := b - 1) (by
+      simpa only [smul_eq_mul,mul_one] using betaIntegral_convergent ha hb)
+  simp only [smul_eq_mul,mul_one,show 2 * (a - 1) + 1 = 2 * a - 1 by ring,
+    show 2 * (b - 1) + 1 = 2 * b - 1 by ring] at h
+  refine ⟨h.1,?_⟩
+  rw [h.2]
+  simp only [betaIntegral]
+  ring
 
 end DLMF.Gamma

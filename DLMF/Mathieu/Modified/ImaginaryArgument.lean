@@ -7,7 +7,7 @@ module
 
 public import DLMF.Mathieu.Modified.RadialSeries
 public import DLMF.Mathieu.FourierSeries
-public import DLMF.Bessel.Modified
+public import DLMF.Bessel.RegularizedSeries
 
 /-!
 # Modified Mathieu functions at imaginary `h` (DLMF 28.24.6–28.24.13)

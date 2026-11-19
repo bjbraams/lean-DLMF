@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Bessel.Basic.SecondKind
-public import DLMF.Bessel.Modified
+public import DLMF.Bessel.RegularizedSeries
 public import DLMF.Bessel.Theorems
 public import DLMF.Confluent.BasicProperties
 

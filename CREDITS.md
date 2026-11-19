@@ -2633,3 +2633,494 @@ target spaces generalized where the proofs permit it.
 The inverse-hyperbolic branch proofs reuse the existing general
 `Complex.log_sq_of_re_pos` from `DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog`.
 Its proof and declaration remain in that canonical module.
+
+
+## Long proof run begun 2026-11-16
+
+The analytic ODE zero-uniqueness and Wronskian separation modules use Mathlib's analytic
+power-series uniqueness, formal derivatives, and Rolle's theorem. Positive Bessel-zero
+enumeration imports TauCeti's `AnalyticOnNhd.finite_setOf_mem_and_eq_zero_of_isCompact`
+from `TauCeti.Analysis.Analytic.IsolatedZeros`, and
+`TauCeti.exists_equiv_monotone_comp_of_finite_setOf_le` and
+`TauCeti.tendsto_comp_atTop_of_finite_setOf_le` from
+`TauCeti.Order.Northcott.Enumeration`.
+
+The smooth weighted-ray primitive proofs adapt
+`TauCeti.contDiffOn_integral_smul_of_contDiffOn` and
+`TauCeti.hasFDerivAt_integral_smul_of_contDiffOn` from
+`TauCeti.Analysis.Calculus.ParametricIntegral` to a compact parameter subtype. The second-derivative,
+Schwarzian, and real turning-point calculations use Mathlib's Leibniz and scalar/vector
+chain rules. The general periodic-Bernoulli endpoint calculus adapts TauCeti's
+`Int.hasDerivWithinAt_fract_sq_sub_fract` to arbitrary Bernoulli polynomials and glues matching
+endpoint derivatives; its module header identifies the source.
+
+The Legendre coefficient proof uses Mathlib's interval integration by parts and polynomial
+endpoint divisibility, together with `Polynomial.iteratedDeriv` from
+`TauCeti.Analysis.Calculus.Deriv.Polynomial`. The Legendre coefficient uniqueness argument
+imports `ae_eq_zero_of_forall_moment_eq_zero_of_exists_integrable_exp` from
+`TauCeti.Probability.Moments.VanishingMoments`. Uniform summation and integration use
+Mathlib's `tendstoUniformlyOn_tsum_nat` and
+`intervalIntegral.hasSum_integral_of_dominated_convergence`. The Rogers identities use the
+project's proved q-binomial theorem and Mathlib's summable Cauchy products and formal-series
+rescaling. The spherical Bessel normalization bridge was developed jointly with the
+Legendre plane-wave proof and placed in the canonical Bessel foundational module.
+
+The incomplete-gamma majorants use Mathlib's `integral_comp_mul_left_Ioi` and
+`integrableOn_rpow_mul_exp_neg_mul_rpow`, together with the project's proved real
+incomplete-gamma integral representations. The shifted error-function tail rescales the
+proved incomplete-gamma Laplace integral. The empty hypergeometric specialization reuses
+Mathlib's `Complex.regularizedHGFun_zero_zero`; the binomial, logarithm and arctangent
+identities use the proved principal continuations and Mathlib's analytic identity theorem.
+The arctangent analytic bridge retains Mathlib's principal-logarithm definition.
+
+The formal Stirling identities use Mathlib's `PowerSeries.exp`, `derivative_subst`,
+`derivative.ext`, and `derivative_invOf`, with an invertible integrating factor. The formal
+logarithm and reciprocal coefficient recurrences use Mathlib's substitution homomorphism,
+`derivative_log_mul_one_add_X`, and `PowerSeries.mul_inv_cancel`. The reciprocal q-gamma
+proofs combine the project's entire infinite product with Mathlib's complex-power calculus,
+`tprod_of_exists_eq_zero`, and `Complex.exp_eq_one_iff`.
+
+Prym's normal convergence uses Mathlib's `tendstoUniformlyOn_tsum_nat_eventually` and
+`Real.summable_pow_div_factorial`. The small Hankel-arc estimate uses Mathlib's interval
+integral norm bound, complex exponential norms, and continuity of positive real powers at
+zero. The bounded-vector power-kernel theorem imports
+`TauCeti.exists_mem_nhds_norm_ofReal_add_cpow_le_mul_one_add_rpow` from
+`TauCeti.Analysis.SpecialFunctions.Pow.Complex` and Mathlib's half-line power integrability;
+it is applied to the Stieltjes remainder with the project's canonical periodic Bernoulli
+function. These adopted upstream proofs are included in the axiom audits.
+
+The Binet logarithm bridge uses `TauCeti.eqOn_logGamma` from
+`TauCeti.Analysis.SpecialFunctions.Gamma.Log`. Matching the normalization at `2` identifies
+the holomorphic branch without replacing it by the principal logarithm of a Gamma value.
+
+The positive-real zero-count stability module imports TauCeti's Hurwitz counting theorem
+and analytic isolated-zero finiteness. Its multiplicity-to-cardinality support argument
+adapts the private `count_eq_ncard` proof in
+`TauCeti.Analysis.Complex.Conformal.LocalDegree`; the source copyright and module credit
+retain the Tau Ceti contributors. Evenness turns centered-disc counts into positive-real
+counts without discarding multiplicities.
+
+The fixed-radius Hankel formula combines the project's proved all-parameter upper-incomplete-
+gamma jump with Mathlib's interval fundamental theorem of calculus. A primitive on the
+logarithmic plane retains the complete monodromy at integer parameters. The Stieltjes
+first-omitted-term bound uses the positive partial fractions of the existing Binet kernel;
+Mathlib's positive-integral criterion makes the alternating sign strict.
+
+The shifted-power decay proof extends the norm-growth argument of
+`Complex.tendsto_ofReal_add_cpow_neg` in
+`TauCeti.Analysis.SpecialFunctions.Pow.Complex` to arbitrary complex exponents with negative
+real part. Mathlib's argument bound controls the angular factor; its improper fundamental
+theorem of calculus evaluates the shifted-power integral. The periodic Bernoulli absolute
+bound uses Mathlib's `hasSum_one_div_nat_pow_mul_cos` and `HasSum.norm_le_of_bounded`.
+
+The analytic simple-pole coordinates import `AnalyticAt.intervalIntegral_comp` from
+`TauCeti.Analysis.Analytic.IntervalIntegral` and the normalized analytic square-root API
+`TauCeti.sqrtNearOne`, `analyticAt_sqrtNearOne` and `eventually_mul_self_sqrtNearOne` from
+`TauCeti.Analysis.Normed.Algebra.SquareRoot`. Mathlib supplies parametric differentiation
+and the fundamental theorem of calculus for the resulting square-ray moment.
+
+The complex Liouville–Green data construction imports the global root theorem from
+`TauCeti.Analysis.Complex.BranchLogRoot`, the filled-hull consequence of simple connectivity
+from `TauCeti.Analysis.Complex.Conformal.SimplyConnected`, and
+`TauCeti.Contour.isExactOn_of_filledHull_subset` from its contour primitive API. Prescribing
+the fourth-root value fixes the amplitude branch, while `with_val_at` normalizes both
+analytic primitives at the chosen base point.
+
+The inverse-power coefficient bridge uses Mathlib's normalized little-o limit
+`IsLittleO.tendsto_inv_smul_nhds_zero`. Exponentiation reuses the existing asymptotic
+analytic-composition API with Mathlib's `NormedSpace.expSeries` and formal `PowerSeries.exp`.
+The full real scaled-Gamma series keeps the principal-power normalization through Binet's
+identity. The complex Binet bridge uses Mathlib's positive-real multiplication and principal
+inverse rules for the logarithm.
+
+The series-integrability adapter uses Mathlib's `enorm_tsum_le_tsum_enorm` and
+`lintegral_tsum`; it imposes neither completeness of the normed additive target nor
+sigma-finiteness of the measure. The bounded-exponential adapter uses Mathlib's dominated
+convergence theorem for series and its scalar exponential series.
+
+The polynomial-power quotient derivative in
+`DLMFMathlib/Analysis/Calculus/PolynomialQuotient.lean` refines pinned TauCeti’s
+`Polynomial.hasDerivAt_eval_div_eval` at a polynomial power denominator. It retains
+an arbitrary nontrivially normed scalar field and supplies the numerator used for
+the forced modified-Bessel coefficient pole bounds.
+
+The full-disk complex-order Bernoulli generating function reuses the normalized
+`bernoulliGenFunLog` and Mathlib’s primitive, Taylor-series and Cauchy-product APIs.
+The branch product estimate now directly uses pinned TauCeti’s
+`TauCeti.mul_mem_slitPlane_of_re_pos`, replacing the corresponding lean-codes invocation
+and its broad elliptic-addition import. Existing branches and definitions are preserved.
+The polynomial-parameter and monicity proofs use Mathlib’s coefficient API and
+`Polynomial.IsMonicOfDegree`, via the semiring coefficient-reversal lemmas in
+`DLMFMathlib/Algebra/Polynomial/CoefficientReversal.lean`.
+
+The modified-Bessel particular-equation proof uses pinned TauCeti’s
+`deriv_deriv_comp_mul_left` from `TauCeti.Analysis.Calculus.Deriv.Second`.
+The order-monotonicity endpoint calculation uses
+`Real.tendsto_rpow_neg_mul_besselI_nhdsGT_zero` from
+`TauCeti.Analysis.SpecialFunctions.BesselI`. The reduction-of-order construction in
+`DLMFMathlib/Analysis/ODE/ReductionOfOrder.lean` also reuses TauCeti’s
+`IsSimplyConnected.filledHull_subset` and `Contour.isExactOn_of_filledHull_subset`
+for holomorphic primitives on the original simply connected domain.
+
+The resonant Laurent primitive in
+`DLMFMathlib/Analysis/Complex/ResonantPrimitive.lean` reuses
+`TauCeti.Contour.residue_div_sub_pow_of_analyticAt` from the pinned
+`TauCeti.Analysis.Contour.Residue.Basic`, alongside Mathlib’s analytic Taylor remainder
+and the proved weighted-ray primitive. The parameter-polynomial exponential derivative
+in `DLMFMathlib/Analysis/Complex/ExponentialParameter.lean` extracts the product/chain-rule
+argument into an analytic-germ API for arbitrary complex parameters.
+
+Complex-order Bernoulli reflection uses pinned TauCeti’s
+`TauCeti.eqOn_of_eqOn_exp_comp` for uniqueness of normalized holomorphic logarithms,
+then Mathlib’s uniqueness of scalar power-series coefficients. The scalar real-analytic
+complexification adapter applies TauCeti’s `AnalyticOnNhd.exists_complexification` to
+real and imaginary components; the analytic weighted primitive and simple-pole coefficient
+existence preserve their original analytic regularity.
+
+The continued quadratic Gauss values in
+`DLMF/Hypergeometric/Elementary/ContinuedQuadraticValues.lean` use pinned TauCeti’s
+`Complex.sqrt_re_pos_iff` from `TauCeti.Analysis.Complex.Sqrt` to control the principal
+square-root branch on the full Gauss cut plane. Parameter continuity through reciprocal
+Gamma extends the regularized identities to exceptional lower parameters.
+The angular Sonine integral in `DLMF/Bessel/BookIntegralTransforms.lean` uses pinned
+TauCeti’s `TauCeti.ofReal_mul_cpow` from
+`TauCeti.Analysis.SpecialFunctions.Pow.Complex` for a nonnegative real scalar times
+an arbitrary complex base. The common-parameter cancellation and regularized beta integral
+live in the hypergeometric API and preserve exceptional lower parameters.
+
+The complex Malmsten integral combines the proved exponential digamma integral with
+Mathlib’s Bochner Fubini theorem and interval fundamental theorem of calculus.
+TauCeti’s `analyticOnNhd_logGamma`, `deriv_logGamma` and positive-real normalization
+fix the analytic logarithmic Gamma branch. The generic complex exponential difference
+bounds use Mathlib’s convex mean-value inequality and replace the duplicated private
+Gamma-ratio estimate.
+
+The Liouville–Green logarithmic coefficient proofs use pinned TauCeti’s
+`PowerSeries.coeff_subst_eq_sum_range` from its formal substitution API, together with
+`PowerSeries.logDeriv_mul` and `PowerSeries.logDeriv_def` from its logarithmic series API.
+The generic coefficient-analyticity adapters in
+`DLMFMathlib/Analysis/Analytic/PowerSeriesCoefficients.lean` use finite coefficient
+formulas and require neither completeness nor convergence of a formal series.
+
+Binet’s complex arctangent formula reuses the proved real Binet formula and the
+normalized analytic Binet remainder. The new arctangent-transform API uses Mathlib’s
+principal-logarithm chain rule, mean-value inequality and dominated parameter
+differentiation, with the existing quadratic Cauchy denominator bound. It works for
+an arbitrary real-line measure and assumes only an integrable first moment of the
+complex density.
+
+The local uniform Gamma products use pinned TauCeti’s
+`Complex.hasProdLocallyUniformlyOn_weierstrassFactorOne` from
+`TauCeti.Analysis.Complex.CanonicalProduct.Convergence`, with negative reciprocal-integer
+slopes. Its compact convergence theorem includes the product zeros. The original finite
+Weierstrass–Euler identity and Mathlib’s harmonic-number limit give local uniform Euler
+approximation off the Gamma poles. The foundational factor majorant now directly uses
+`Complex.norm_weierstrassFactorOne_sub_one_le` from TauCeti’s
+`CanonicalProduct.ElementaryFactor`, removing the duplicated private estimate.
+
+The continuous-ODE integrating factor in
+`DLMFMathlib/Analysis/ODE/ScalarLinear.lean` adapts pinned TauCeti’s
+`TauCeti.eq_exp_integral_smul_of_hasDerivWithinAt_smul` from
+`TauCeti.Analysis.ODE.ScalarLinear`. The extension permits coefficients in a commutative
+real Banach algebra and a bounded target module without target completeness. The
+continuous second-order Abel, basis and reduction-of-order proofs use this shared API.
+
+The trigonometric lattice convergence proofs reuse Mathlib’s
+`multipliableUniformlyOn_euler_sin_prod_on_compact`, finite-product logarithmic derivative
+and cotangent expansion APIs. Mathlib’s locally uniform derivative theorem and inversion
+away from zero give the shared logarithmic-derivative convergence adapter. Differentiating
+the paired cotangent series gives the reciprocal-square lattice identity. The uniform
+reciprocal-power tail estimate uses Mathlib’s cofinite-series M-test and
+`EisensteinSeries.linear_right_summable`, including bounded sets containing totalized poles.
+
+The Picard-iteration convergence API in
+`DLMFMathlib/Analysis/ODE/PicardIteration.lean` adapts Mathlib’s
+`ODE.FunSpace.dist_iterate_next_apply_le` factorial argument to continuous fixed curves
+on compact time intervals. Its convergence theorem assumes the fixed curve explicitly
+and imposes no completeness assumption on the real normed target. The continuous
+second-order IVP construction supplies the complete-space existence step separately.
+
+The complex logarithmic Binet remainder uses the already proved real logarithmic Binet
+identity, TauCeti’s normalized analytic Gamma branch, and the existing holomorphic
+quadratic Cauchy transform. The logarithmic Bose-kernel integrability proof applies
+Mathlib’s logarithmic power series and exponential integral to the shared absolutely
+summable-series integrability theorem. The Cauchy resolvent integrability API applies
+Mathlib’s bounded scalar multiplication to arbitrary complex normed targets and measures,
+without target completeness; the existing Cauchy holomorphy proof reuses this API.
+
+The global sine comparisons use the existing exponential upper bound, a reverse-triangle
+exponential lower bound, and Mathlib’s compact positive-minimum theorem on a fundamental
+strip. Integer periodicity preserves the separation from the zero lattice. The primed
+comparison theorems allow every positive separation radius and retain the original
+source-range statements as corollaries. Imaginary-part triangle inequalities transport
+the constants to translated sine arguments.
+
+The explicit rank-one comparison pair uses pinned TauCeti’s
+`TauCeti.deriv_eq_logDeriv_of_eqOn_exp_comp` from `Analysis.Complex.BranchLogRoot`
+and `TauCeti.one_add_div_mem_slitPlane` from `Analysis.Complex.SlitPlane` to differentiate
+the normalized analytic square root and logarithm. Its Wronskian and common comparison
+equation retain the prescribed branches and coefficients.
+
+The continuous cumulative-density moment formulas in
+`DLMFMathlib/Analysis/Integral/CumulativeMoments.lean` reuse pinned TauCeti’s
+absolutely continuous substitution theorem and
+`MeasureTheory.Integrable.continuous_integral_Iic`. They permit signed integrable real
+densities, both interval orientations, and measurable truncated domains.
+
+The normalized Debye endpoint limits reuse pinned TauCeti’s
+`Complex.ofReal_mul_cpow` to transport the prescribed complex powers under positive
+real scaling. The associated square-root limits follow Mathlib’s real and complex
+square-root APIs with their original branches.
+
+The global weighted logarithm bound uses Mathlib’s convex mean-value estimate on
+positive real half-lines and on segments in the complex slit plane. Relative norm
+perturbations are handled in arbitrary seminormed additive commutative groups,
+including the zero-seminorm case. Separating large and bounded imaginary parts controls
+the real part of the weighted principal-logarithm difference even across the cut.
+
+The global Gamma magnitude comparisons use pinned TauCeti’s
+`TauCeti.abs_log_norm_Gamma_sub_stirling_le` on the closed right half-plane. Mathlib’s
+Gamma recurrence and reflection formula transport this bound to the left half-plane;
+the imaginary-part-weighted argument jump handles both banks of the principal cut.
+The shared global sine and weighted logarithm bounds then give translated and ratio
+comparisons without changing their original hypotheses or normalizations.
+
+The complex-sector quadratic Laplace leading term uses Mathlib’s Gaussian integral,
+dominated convergence, and pinned TauCeti’s `Complex.ofReal_mul_cpow` for positive real
+rescaling of the prescribed principal complex square root.
+
+The tangent-number differential recurrence uses Mathlib’s
+`hasFPowerSeriesAt_iff`, scalar power-series uniqueness, and `iteratedDeriv_fun_mul`.
+This identifies the canonical rational coefficients with the derivatives of tangent,
+without changing their definition, and supplies their natural-valuedness and odd-index
+positivity. The elementary Bernoulli comparison uses Mathlib’s `hasSum_zeta_nat` and
+`hasSum_zeta_two`; the Euler comparison extends the proved strict interior estimate
+by Mathlib’s continuous inequality-on-closure theorem and polynomial reflection.
+
+The uniform vertical-strip Gamma asymptotic reuses the proved Stieltjes bound on Binet’s
+remainder and Mathlib’s arcsine derivative, little-o calculus, and product-filter
+criterion for uniform convergence to a constant. The bounded-real-part limit works
+along an arbitrary index filter, with no convergent real-part assumption. Mathlib’s
+Gamma conjugation gives the negative imaginary direction. The former long fixed-real-part
+proof is replaced by a corollary of the bounded-parameter theorem.
+
+The real Gamma saddle coordinate uses Mathlib’s exponential derivative, quadratic
+exponential lower bound, continuous piecewise-function theorem and intermediate-value
+surjectivity. Exponential coordinates give a continuous strictly increasing map of the
+whole real line with limits at both infinities; its unique positive-coordinate inverse
+therefore satisfies the original epsilon-choice specification.
+
+Joint parameter/base analyticity of the infinite shifted factorial uses pinned TauCeti’s
+`ContinuousOn.analyticOnNhd_of_differentiableAt_update` from
+`Analysis.Complex.CauchyIntegralPolydisc`, after geometric bounds give joint continuity.
+The full complex-base Askey–Wilson beta integral uses that joint API and
+`TauCeti.analyticAt_integral_smul` for compact parameter integration. Mathlib’s identity
+principle extends the positive-real-base evaluation to every complex base in the unit
+disk, including zero. The positive-base evaluation itself follows from the proved
+Askey–Wilson orthogonality and continuous q-Hermite degree-zero norm, without an admitted
+beta evaluation.
+
+The Gamma saddle coordinate’s divided-slope signed-root germ is the existing
+`DLMF.Confluent.IncompleteGammaAsymptotics.sqrtPhi`; its definition is reused directly.
+The analytic inverse follows `DoubleZeroSqrt.exists_analytic_inverse`, based on Mathlib’s
+analytic inverse function theorem, and global monotonicity identifies that local branch
+with the canonical epsilon-selected inverse. Mathlib’s
+`IsPreconnected.sign_eq_of_continuousOn` fixes the real bank of the normalized analytic
+eta factor. The Gaussian saddle formula uses Mathlib’s Gamma integral with positive
+rate and its monotone one-dimensional Jacobian integrability and substitution theorems.
+
+The full positive-ray q-gamma logarithmic convexity proof uses pinned TauCeti’s
+`TauCeti.convexOn_of_tendsto` from `Analysis.Convex.Function.Topology`. The finite
+logarithmic factors are concave by the existing q-gamma API; Mathlib’s real logarithm
+continuity passes their limits to the canonical complex q-gamma values. Positivity
+follows from finite real products and the proved reciprocal zero lattice.
+
+The strict q-gamma comparison above two uses the existing strictly concave
+logarithmic-factor differences and TauCeti’s convex pointwise-limit theorem. Removing
+the first factor before taking the limit retains a strict convexity gap. Mathlib’s
+strict secant-slope inequality and the proved base-one limit give both comparisons.
+
+The q-Bohr–Mollerup characterization uses a Mathlib-only convex unit-step recurrence
+uniqueness theorem. Mathlib’s secant-slope inequalities bound the difference on a unit
+interval by discrete second differences; these tend to zero for the logarithmic
+q-number increments. The common recurrence extends the equality to every positive
+real argument, without adding continuity or growth assumptions.
+
+The q-gamma multiplication formula uses Mathlib’s `Nat.divModEquiv`, equivalence
+reindexing of infinite products, and the fiberwise product theorem to split the
+infinite shifted factorial into any positive number of residue classes. This works
+with zero factors. Reciprocal q-gamma products and principal complex-power laws for
+positive real bases then prove the full formula, including totalized pole parameters;
+only nonzero normalization constants are canceled.
+
+The full Barnes-kernel convergence proofs reuse the proved Gamma strip bounds.
+Mathlib’s finite-product norm bounds and complex-power norm formula give the exact
+exponential tail rate for arbitrary parameter real parts. On a finite central curve,
+`TauCeti.IsPiecewiseC1On.intervalIntegrable_deriv` and Mathlib’s
+`IntervalIntegrable.continuousOn_mul` give absolute integrability from pole avoidance.
+No admitted existence or contour-evaluation theorem is used.
+
+The incomplete-Gamma tail bound uses Mathlib's `integral_comp_exp_Ioi`,
+`Real.add_one_le_exp`, and the explicit exponential half-line integral. This proves
+the bound uniformly for real shape parameters of either sign. The exact density
+scaling reuses Mathlib's Gamma recurrence and the proved Binet formula.
+
+The normalized analytic saddle-map proofs use Mathlib's
+`AnalyticAt.exists_eventuallyEq_sum_add_pow_mul`, complex principal-power analyticity,
+`AnalyticAt.analyticAt_localInverse`, and the analytic identity principle. The
+quadratic-factor and equal-square-root germ lemmas retain general complete
+characteristic-zero nontrivially normed fields. Existing saddle-map definitions,
+choice representatives and theorem statements are preserved.
+
+The removable saddle-amplitude proof reuses
+`TauCeti.Contour.logDeriv_eventuallyEq_principalPart` and
+`TauCeti.Contour.analyticAt_logDeriv_of_analyticAt` from
+`TauCeti.Analysis.Contour.Argument.Principle`. The general
+`MeromorphicAt.analyticAt_logDeriv_sub_principalPart_filled` adapter permits any
+integer meromorphic order and fills the puncture by its actual limit. Mathlib's
+analytic-order compatibility identifies the simple zero of the normalized inverse.
+
+The generalized Airy continuation uses pinned
+`TauCeti.Analysis.Complex.RealIdentity` and its
+`AnalyticOnNhd.eqOn_slitPlane_of_ofReal_pos_eq` identity principle, composed with the
+proved lifted Bessel K asymptotics.
+
+The vertical bilateral Laplace inversion adapter uses Mathlib's
+`MeasureTheory.Integrable.fourierInv_fourier_eq` and the real dilation formula for
+Bochner integrals, with all `2π` normalization factors explicit. The incomplete-Gamma
+application reuses `TauCeti.continuous_regularizedGamma`, its global range bounds and
+clamped zero values, alongside the existing DLMF8.14.1 Laplace transform.
+
+The characteristic-free finite moment recurrence uses Mathlib's
+`Finset.sum_choose_succ_mul`, `Nat.add_one_mul_choose_eq`, and the descending
+Pochhammer recurrence. The support lemmas retain arbitrary semirings for the weighted
+transform identities and arbitrary commutative rings for the centered recurrence.
+The upper-gamma contour shift reuses `Complex.BarnesResidue.vertical_shift` and the
+general horizontal-decay estimate; no admitted contour existence theorem is used.
+
+The central divided-difference formula uses Mathlib's
+`HasFPowerSeriesAt.dslope_fslope` and factorial derivative formula, without a
+characteristic or complete-base-field restriction. The Ei identities reuse the
+existing logarithmic-plane half-turn continuation, Mathlib's formal substitution
+constant-coefficient theorem and the proved derivative of the real exponential
+integral. Analytic divided differences remove the saddle pole using the actual
+Gamma inverse's exact second derivative.
+
+The Ei remainder principal value reuses the proved
+`upperIncompleteGamma_indented_integral_ofReal`,
+`upperIncompleteGammaOnLog_add_one` and `upperGammaIndentPV_converges` APIs.
+Mathlib's exponential multiplication and Gamma factorial formulas evaluate the
+upper-bank signs; all symmetric excision limits and separate tails are retained.
+
+The Ei polynomial-coefficient proof uses Mathlib's `PowerSeries.map_subst`,
+`PowerSeries.map_exp` and polynomial evaluation homomorphisms. The exponential
+parameter induction uses analytic differentiation and finite polynomial sums over
+complete nontrivially normed fields; the existing complex API is its corollary.
+All-order central divided differences use Mathlib's shifted analytic series and
+factorial derivative formula with no division by factorials in the generic theorem.
+
+The finite quadratic proof reuses the proved DLMF15.8 transformations, Mathlib's
+analytic identity principle, the density of complements of countable sets and
+continuity of finite polynomial quotients. No global lower-parameter exclusion
+is imposed on the retained finite sum. The E1 rotated integral uses the proved
+Stieltjes formula, `integral_comp_mul_left_Ioi'` and
+`Complex.norm_mul_exp_arg_mul_I`; all branches and exceptional indices are retained.
+
+The Gamma saddle coefficient identification uses the proved analytic-minimum
+Laplace expansion, Mathlib's Gaussian integral and half-integer Gamma recurrence,
+and uniqueness of asymptotic coefficients. The reciprocal convolution uses the
+existing sector Gamma expansions and Mathlib's power-series multiplication.
+Generic Gaussian transport uses Mathlib analytic divided differences and iterated
+derivative linearity; the normalization needs characteristic zero only where
+factorial division is used.
+
+The all-order incomplete-Gamma coefficient proof uses Mathlib's normalized local
+inverse theorem, ContinuousLinearMap.iteratedFDeriv_comp_left, restriction of
+holomorphic derivatives to the real axis, and full-ball Taylor summation. Analytic
+Gaussian transport and the proved reciprocal Stirling convolution supply every
+central cancellation. Mathlib's ordinary rational normalization checks the six
+exact printed coefficients from the same all-order recurrence.
+
+The exact Beta endpoint bounds use Mathlib's
+Real.integral_rpow_mul_exp_neg_mul_Ioi, positive set-integral monotonicity and
+taylor_mean_remainder_lagrange_iteratedDeriv. The already proved Beta endpoint
+Laplace identity and the Gamma ratio limit retain the exact derivative-bound
+constant and both endpoints of the uniform argument interval.
+
+The incomplete-Beta minimality proofs combine the proved DLMF8.18.1 fixed-argument
+remainder and DLMF5.11.12 Gamma ratio with Mathlib's IsBigO.trans_tendsto,
+IsEquivalent limit characterization, affine-quotient limits and real exponential
+power decay. The existing positive-domain Beta bridge preserves the integral API.
+
+The infinite-tail principal-value adapter reuses the existing asymmetric finite
+principal value and Mathlib's intervalIntegral.integral_interval_add_Ioi'.
+Local integrability is recovered from the integrable regular part and continuous
+singular part off the pole; no countable-generation or extra continuity assumption
+is imposed on the parameter filter or original kernel.
+
+The Ei Gaussian representation uses TauCeti's
+`integrableOn_pow_mul_exp_neg_mul_Ioi` from
+`TauCeti.MeasureTheory.Integral.Exp.Decay` for the polynomial exponential tails.
+Mathlib's monotone change-of-variables theorem, Gaussian integrability and improper
+interval-integral convergence combine with the project's proved asymmetric
+principal-value stability and Hilbert reflection identity. The generic Gaussian
+pole cutoff lemmas cover both real and complex scalars through `RCLike`.
+
+The real beta-to-gamma coordinate proof reuses the project's proved positive-domain
+phase specification and branchwise logarithmic monotonicity. Mathlib's
+`intermediate_value_Icc`, `intermediate_value_Icc'`,
+`StrictMonoOn.continuousAt_of_image_mem_nhds` and `HasDerivAt.of_comp_left`
+supply the full positive range, continuity and off-saddle derivative.
+
+Real analytic saddle-phase matching composes the proved normalized real quadratic
+coordinate and analytic quadratic inverse. Mathlib's analytic composition and
+scalar chain rule retain the prescribed derivative, including its negative branch.
+
+The removable beta-to-gamma saddle uses Mathlib's slope limit characterization
+of the derivative and the proved monotonicity of the two logarithmic phases to
+select the decreasing real analytic germ. Normalized real quadratic coordinates
+retain both curvatures and the prescribed negative derivative.
+
+The Gibbs proofs use Mathlib's finite `Real.sin_mul_sum_cos`, cosine integral,
+interval rescaling and scalar/vector integration by parts. The existing analytic
+sinc API and analytic divided differences remove the sine-kernel pole. The
+frequency-weighted vector bound needs only a continuous amplitude, its interior
+derivative and integrability of that derivative; no derivative continuity is
+imposed in that generic theorem. The original square-wave definition and every
+original statement remain unchanged.
+
+The Volterra convergence proof uses TauCeti's `Real.continuous_inv_Gamma`
+from `TauCeti.Analysis.SpecialFunctions.Gamma.Basic` and
+`integrableOn_pow_mul_exp_neg_mul_Ioi` from
+`TauCeti.MeasureTheory.Integral.Exp.Decay`. The Laplace transform uses
+TauCeti's `Real.measurable_Gamma`, Mathlib's Gamma integral, exponential
+integrability and product-integral Fubini theorem. The parameter zero is
+handled almost everywhere rather than cancelling its totalized Gamma value.
+
+The simple-turning-point trajectory proof uses
+`Mathlib.RingTheory.RootsOfUnity.Complex`, including
+`Complex.isPrimitiveRoot_exp` and `IsPrimitiveRoot.eq_pow_of_pow_eq_one`,
+and Mathlib's local inverse theorem. The three cube-root rays are classified
+including their common origin before they are transported through the
+analytic turning-point coordinate.
+
+The Szegő–Askey q-orthogonality proof reuses the proved local q-Pfaff–Saalschütz
+sum, Ramanujan bilateral summation and convergence, and analytic q-products.
+Mathlib's Fourier/AddCircle API, compact parameter-dependent integral
+continuity, and periodic and conjugate integration transport those identities
+to the original angular orthogonality statement, including its zero parameter.
+
+The Scorer inverse-Jacobian series uses Mathlib's analytic Taylor factorization,
+local inverse theorem and within-derivative API at the coalescing endpoint;
+the positive saddle uses the proved real analytic phase-matching theorem.
+The simple-pole parameter limits use Mathlib's Taylor convergence and analytic
+composition together with the proved quadratic Frobenius coefficient majorant.
+They establish analyticity of the actual coefficient sum directly.
+
+The resonant Frobenius construction uses Mathlib's scalar power-series Cauchy
+product, termwise analytic differentiation, geometric summability and principal
+complex power/logarithm differentiation. The generic normalized coefficient
+recursion and its forcing estimates extend the proved local Frobenius majorant
+API. The logarithmic-pair residual and Wronskian independence lemmas use
+Mathlib's differentiation of eventual equalities and analytic continuity at
+the singular center.

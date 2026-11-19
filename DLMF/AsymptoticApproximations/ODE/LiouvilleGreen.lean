@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.ODE.Basic
+public import DLMF.AsymptoticApproximations.ODE.LogarithmicExample
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenReal
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenInterval
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenEndpoint
@@ -480,44 +481,6 @@ theorem liouvilleGreen_dominant {a₁ a₂ : ℝ} (ha : a₁ < a₂) {f f' f'' g
     (g := g) (ξ := ξ) (hd := hd) (hξ₁ := hξ₁) (hξ₂ := hξ₂) (w₁ := w₁) (w₂ := w₂) (hw₁ := hw₁)
     (hw₂ := hw₂) (hw₁e := hw₁e) (hw₂e := hw₂e)
 
-/-- DLMF 2.7.32: `(x + ln x)^{1/2} = x^{1/2} + ½ x^{-1/2} ln x + O(x^{-3/2} (ln x)²)` as
-`x → +∞`. -/
-@[dlmf 2.7.E32]
-theorem sqrt_add_log_expansion :
-    (fun x : ℝ => √(x + Real.log x) - (√x + Real.log x / (2 * √x)))
-      =O[atTop] (fun x : ℝ => x ^ (-(3 / 2) : ℝ) * Real.log x ^ 2) := by
-  refine IsBigO.of_bound 1 ?_
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
-  have hx0 : 0 < x := by linarith
-  have hl : 0 ≤ Real.log x := Real.log_nonneg hx
-  let a := Real.sqrt (x + Real.log x)
-  let b := Real.sqrt x
-  have hb : 0 < b := Real.sqrt_pos.mpr hx0
-  have ha : b ≤ a := Real.sqrt_le_sqrt (by linarith)
-  have hb2 : b ^ 2 = x := Real.sq_sqrt hx0.le
-  have ha2 : a ^ 2 = x + Real.log x := Real.sq_sqrt (by linarith)
-  have hsum : a + b ≠ 0 := by linarith
-  have hlog : Real.log x = a ^ 2 - b ^ 2 := by linarith
-  have herr : a - (b + Real.log x / (2 * b)) =
-      -(Real.log x ^ 2 / (2 * b * (a + b) ^ 2)) := by
-    rw [hlog]
-    field_simp
-    ring
-  have hd : 0 < 2 * b * (a + b) ^ 2 := by positivity
-  have hden : x * b ≤ 2 * b * (a + b) ^ 2 := by
-    have hs : x ≤ (a + b) ^ 2 := by nlinarith [sq_nonneg a]
-    nlinarith
-  have hp : x ^ (-(3 / 2) : ℝ) = 1 / (x * b) := by
-    rw [Real.rpow_neg hx0.le, show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num,
-      Real.rpow_add hx0, Real.rpow_one, ← Real.sqrt_eq_rpow]
-    simp only [one_div, b]
-  change ‖a - (b + Real.log x / (2 * b))‖ ≤ _
-  rw [herr, norm_neg, Real.norm_eq_abs, abs_of_nonneg (by positivity), one_mul,
-    Real.norm_eq_abs, abs_of_nonneg (by positivity), hp]
-  calc Real.log x ^ 2 / (2 * b * (a + b) ^ 2) ≤ Real.log x ^ 2 / (x * b) :=
-      div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hden
-    _ = 1 / (x * b) * Real.log x ^ 2 := by ring
-
 /-- DLMF 2.7.31, 2.7.33–2.7.34 (example): the equation `w'' = (x + ln x) w` on `(0, ∞)` has a
 recessive solution `w₂(x) ∼ x^{-1/4-√x} exp(2x^{1/2} - (2/3)x^{3/2})` and a dominant solution
 `w₃(x) ∼ x^{-1/4+√x} exp((2/3)x^{3/2} - 2x^{1/2})` as `x → +∞`. -/
@@ -530,6 +493,82 @@ theorem liouvilleGreen_example :
         Real.exp (2 * x ^ (1 / 2 : ℝ) - 2 / 3 * x ^ (3 / 2 : ℝ))) ∧
       w₃ ~[atTop] (fun x => x ^ (-(1 / 4) + √x) *
         Real.exp (2 / 3 * x ^ (3 / 2 : ℝ) - 2 * x ^ (1 / 2 : ℝ))) := by
-  sorry
+  let q := fun x : ℝ => x + Real.log x
+  let A := fun x : ℝ => q x ^ (-(1 / 4) : ℝ)
+  have hq : ContinuousOn q (Ioi 0) :=
+    continuousOn_id.add (continuousOn_id.log fun x hx => ne_of_gt hx)
+  obtain ⟨ε, hu, hue⟩ := liouvilleGreen_recessive_isEquivalent LogarithmicLiouvilleGreen.isLiouvilleGreenData
+    (fun _ hc => LogarithmicLiouvilleGreen.integrableOn_errorDensity hc)
+  let u := fun x => liouvilleGreenApproximant q LogarithmicLiouvilleGreen.phase (-1) x * (1 + ε x)
+  obtain ⟨u', hu⟩ := hu
+  have hA : ∀ x ∈ Ioi (1 : ℝ), 0 < A x := fun x hx =>
+    Real.rpow_pos_of_pos (LogarithmicLiouvilleGreen.isLiouvilleGreenData.pos x hx) _
+  have hphase : ∀ x ∈ Ioi (1 : ℝ), HasDerivAt LogarithmicLiouvilleGreen.phase ((A x ^ 2)⁻¹) x := by
+    intro x hx
+    have hp : (A x ^ 2)⁻¹ = Real.sqrt (q x) := by
+      calc
+        _ = q x ^ (1 / 2 : ℝ) := by
+          dsimp only [A]
+          rw [← Real.rpow_natCast, ← Real.rpow_mul (LogarithmicLiouvilleGreen.isLiouvilleGreenData.pos x hx).le,
+            ← Real.rpow_neg (LogarithmicLiouvilleGreen.isLiouvilleGreenData.pos x hx).le]
+          norm_num
+          rfl
+        _ = Real.sqrt (q x) := (Real.sqrt_eq_rpow _).symm
+    rw [hp]
+    exact LogarithmicLiouvilleGreen.hasDerivAt_phase hx
+  have hun : ∀ᶠ x : ℝ in atTop,
+      liouvilleGreenApproximant (fun x => x + Real.log x) LogarithmicLiouvilleGreen.phase (-1) x ≠ 0 := by
+    filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+    dsimp only [liouvilleGreenApproximant]
+    exact mul_ne_zero (Real.rpow_pos_of_pos (LogarithmicLiouvilleGreen.isLiouvilleGreenData.pos x hx) _).ne'
+      (Real.exp_ne_zero _)
+  have hulim : Tendsto (fun x => u x / (A x * Real.exp (-LogarithmicLiouvilleGreen.phase x))) atTop (𝓝 1) := by
+    have h := (isEquivalent_iff_tendsto_one hun).1 hue
+    convert h using 1
+    ext x
+    simp only [u, A, q, liouvilleGreenApproximant, Pi.div_apply, neg_one_mul]
+  have husol : ∀ x ∈ Ioi (1 : ℝ), HasDerivAt u (u' x) x ∧
+      HasDerivAt u' (q x * u x) x := by
+    intro x hx
+    simpa only [add_zero] using hu x hx
+  obtain ⟨v, v', hv, hvl, -⟩ := LiouvilleGreen.exists_dominant_of_recessive_atTop
+    isOpen_Ioi ordConnected_Ioi (Ioi_mem_atTop 1) hA hphase LogarithmicLiouvilleGreen.tendsto_phase_atTop
+    (hq.mono (Ioi_subset_Ioi (by norm_num : (0 : ℝ) ≤ 1)))
+    (fun x hx => (husol x hx).1) (fun x hx => (husol x hx).2) hulim
+  have hex (f f' : ℝ → ℝ)
+      (hf : ∀ x ∈ Ioi (1 : ℝ), HasDerivAt f (f' x) x ∧
+        HasDerivAt f' (q x * f x) x) :
+      ∃ F : ℝ → ℝ, IsLiouvilleGreenSolutionOn q (fun _ => 0) F (Ioi 0) ∧
+        F =ᶠ[atTop] f := by
+    obtain ⟨F, F', hF0, hF1, hF⟩ := ODE.exists_linear_ode_ordConnected (𝕜 := ℝ)
+      isOpen_Ioi ordConnected_Ioi (by norm_num : (2 : ℝ) ∈ Ioi 0)
+      (p := fun _ => (0 : ℝ)) continuousOn_const hq (f 2) (f' 2)
+    have heq := ODE.eqOn_of_linear_ode (I := Ioi (1 : ℝ)) (p := fun _ => (0 : ℝ))
+      (q := q) isOpen_Ioi ordConnected_Ioi
+      (by norm_num : (2 : ℝ) ∈ Ioi 1) continuousOn_const
+      (hq.mono (Ioi_subset_Ioi (by norm_num : (0 : ℝ) ≤ 1)))
+      (fun x hx => hF x ((Ioi_subset_Ioi (by norm_num : (0 : ℝ) ≤ 1)) hx))
+      (fun x hx => by simpa only [zero_smul, zero_mul, zero_add, smul_eq_mul] using hf x hx)
+      hF0 hF1
+    refine ⟨F, ⟨F', fun x hx => ?_⟩, ?_⟩
+    · simpa only [zero_smul, zero_mul, zero_add, smul_eq_mul, add_zero] using hF x hx
+    · filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+      exact heq.1 hx
+  obtain ⟨W₂, hW₂, he₂⟩ := hex u u' husol
+  obtain ⟨W₃, hW₃, he₃⟩ := hex v v' hv
+  have hev : v ~[atTop] liouvilleGreenApproximant q LogarithmicLiouvilleGreen.phase 1 := by
+    apply isEquivalent_of_tendsto_one
+    convert hvl using 1
+    ext x
+    simp only [liouvilleGreenApproximant, one_mul, A, Pi.div_apply]
+  refine ⟨W₂, W₃, hW₂, hW₃, ?_, ?_⟩
+  · have h := he₂.isEquivalent.trans (hue.trans (LogarithmicLiouvilleGreen.approximant_isEquivalent (-1)))
+    convert h using 1
+    ext x
+    simp only [neg_one_mul, Real.sqrt_eq_rpow]
+    congr 1
+    ring_nf
+  · simpa only [one_mul, Real.sqrt_eq_rpow] using
+      he₃.isEquivalent.trans (hev.trans (LogarithmicLiouvilleGreen.approximant_isEquivalent 1))
 
 end DLMF.AsymptoticApproximations

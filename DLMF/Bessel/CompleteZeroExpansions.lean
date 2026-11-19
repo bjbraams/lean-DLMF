@@ -9,6 +9,7 @@ public import DLMF.Bessel.LogarithmicAsymptotics
 public import DLMF.Bessel.ZeroAsymptotics
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
 public import Mathlib.RingTheory.PowerSeries.Derivative
+import DLMFMathlib.Analysis.Asymptotics.McMahonCoefficients
 
 /-!
 # Complete McMahon expansions with effective formal coefficients
@@ -82,6 +83,53 @@ theorem besselZeroPhaseSeries_def (ν : ℂ) : besselZeroPhaseSeries ν =
 theorem besselZeroCorrectionSeries_def (ν : ℂ) :
     besselZeroCorrectionSeries ν = mcMahonSeries (besselZeroPhaseSeries ν) := rfl
 
+/-- The first four coefficients of the formal Bessel tangent phase, obtained from
+`(P Q′ - Q P′)/(P² + Q²)` and its zero-constant primitive. -/
+theorem coeff_besselZeroPhaseSeries_le_three (ν : ℂ) :
+    ![coeff 0 (besselZeroPhaseSeries ν), coeff 1 (besselZeroPhaseSeries ν),
+      coeff 2 (besselZeroPhaseSeries ν), coeff 3 (besselZeroPhaseSeries ν)] =
+      ![0, largeArgumentCoefficient ν 1, 0,
+        -largeArgumentCoefficient ν 3 + largeArgumentCoefficient ν 1 *
+          largeArgumentCoefficient ν 2 - largeArgumentCoefficient ν 1 ^ 3 / 3] := by
+  let P := hankelCosineSeries ν
+  let Q := hankelSineSeries ν
+  let V := (P ^ 2 + Q ^ 2)⁻¹
+  have hP0 : coeff 0 P = 1 := by simp [P, hankelCosineSeries]
+  have hP1 : coeff 1 P = 0 := by simp [P, hankelCosineSeries]
+  have hP2 : coeff 2 P = -largeArgumentCoefficient ν 2 := by simp [P, hankelCosineSeries]
+  have hQ0 : coeff 0 Q = 0 := by simp [Q, hankelSineSeries]
+  have hQ1 : coeff 1 Q = largeArgumentCoefficient ν 1 := by simp [Q, hankelSineSeries]
+  have hQ2 : coeff 2 Q = 0 := by simp [Q, hankelSineSeries]
+  have hQ3 : coeff 3 Q = -largeArgumentCoefficient ν 3 := by simp [Q, hankelSineSeries]
+  have hU0 : constantCoeff (P ^ 2 + Q ^ 2) ≠ 0 := by
+    simp only [map_add, map_pow, ← coeff_zero_eq_constantCoeff_apply, hP0, hQ0]
+    norm_num
+  have hV0 : coeff 0 V = 1 := by
+    dsimp only [V]
+    rw [coeff_zero_eq_constantCoeff_apply, constantCoeff_inv, map_add, map_pow, map_pow]
+    simp only [← coeff_zero_eq_constantCoeff_apply, hP0, hQ0]
+    norm_num
+  have hmul : V * (P ^ 2 + Q ^ 2) = 1 := PowerSeries.inv_mul_cancel _ hU0
+  have hV1 : coeff 1 V = 0 := by
+    have he := congrArg (coeff 1) hmul
+    simp [coeff_mul, pow_two, Finset.Nat.antidiagonal_succ, hP0, hP1, hQ0, hQ1, hV0] at he
+    exact he
+  have hV2 : coeff 2 V = 2 * largeArgumentCoefficient ν 2 -
+      largeArgumentCoefficient ν 1 ^ 2 := by
+    have he := congrArg (coeff 2) hmul
+    simp [coeff_mul, pow_two, Finset.Nat.antidiagonal_succ, hP0, hP1, hP2,
+      hQ0, hQ1, hQ2, hV0, hV1] at he
+    linear_combination he
+  have hphase (n : ℕ) : coeff n (besselZeroPhaseSeries ν) =
+      if n = 0 then 0 else coeff (n - 1) ((P * derivative Q - Q * derivative P) * V) /
+        (n : ℂ) := by simp only [besselZeroPhaseSeries, coeff_mk, P, Q, V]
+  ext i
+  fin_cases i <;>
+    simp [hphase, coeff_mul, coeff_derivative, Finset.Nat.antidiagonal_succ,
+      hP0, hP1, hP2, hQ0, hQ1, hQ2, hQ3, hV0, hV1, hV2]
+  ring
+
+
 /-- The first four correction coefficients recover the printed McMahon terms.
 Olver, Chapter 7, §6.5, (6.03), pp. 247–248, synopsis O-7.11. -/
 theorem coeff_besselZeroCorrectionSeries_le_three (ν : ℂ) :
@@ -91,7 +139,34 @@ theorem coeff_besselZeroCorrectionSeries_le_three (ν : ℂ) :
       PowerSeries.coeff 3 (besselZeroCorrectionSeries ν)] =
       ![0, -(4 * ν ^ 2 - 1) / 8, 0,
         -4 * (4 * ν ^ 2 - 1) * (28 * ν ^ 2 - 31) / (3 * 8 ^ 3)] := by
-  sorry
+  have hp := coeff_besselZeroPhaseSeries_le_three ν
+  have hp0 : coeff 0 (besselZeroPhaseSeries ν) = 0 := by
+    simpa using congrFun hp (0 : Fin 4)
+  have hp1 : coeff 1 (besselZeroPhaseSeries ν) = largeArgumentCoefficient ν 1 := by
+    simpa using congrFun hp (1 : Fin 4)
+  have hp2 : coeff 2 (besselZeroPhaseSeries ν) = 0 := by
+    simpa using congrFun hp (2 : Fin 4)
+  have hp3 : coeff 3 (besselZeroPhaseSeries ν) = -largeArgumentCoefficient ν 3 +
+      largeArgumentCoefficient ν 1 * largeArgumentCoefficient ν 2 -
+        largeArgumentCoefficient ν 1 ^ 3 / 3 := by
+    simpa using congrFun hp (3 : Fin 4)
+  have hs := mcMahonSeries_coeff_le_two (besselZeroPhaseSeries ν)
+  have h0 : coeff 0 (besselZeroCorrectionSeries ν) = 0 := by
+    simpa only [besselZeroCorrectionSeries, hp0, neg_zero] using hs.1
+  have h1 : coeff 1 (besselZeroCorrectionSeries ν) = -largeArgumentCoefficient ν 1 := by
+    simpa only [besselZeroCorrectionSeries, hp1] using hs.2.1
+  have h2 : coeff 2 (besselZeroCorrectionSeries ν) = 0 := by
+    simpa only [besselZeroCorrectionSeries, hp0, hp1, hp2, zero_mul, neg_zero,
+      sub_zero, add_zero] using hs.2.2
+  have h3 := mcMahonSeries_coeff_three (besselZeroPhaseSeries ν)
+  ext i
+  fin_cases i <;> simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+    Fin.reduceFinMk, h0, h1, h2]
+  · norm_num [largeArgumentCoefficient_succ, largeArgumentCoefficient_zero]
+    ring
+  · rw [besselZeroCorrectionSeries, h3, hp0, hp1, hp2, hp3]
+    norm_num [largeArgumentCoefficient_succ, largeArgumentCoefficient_zero]
+    ring
 
 /-- The full all-orders J-zero expansion for its complete ordered positive enumeration.
 Olver, Chapter 7, §6.5, pp. 247–248, synopsis O-7.11. -/

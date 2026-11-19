@@ -13790,3 +13790,7 @@ declaration	DLMF.EllipticIntegrals.exists_le_norm_one_sub_sq_mul_sin_sq	Complex.
 declaration	DLMF.EllipticIntegrals.integral_sec_sq_mul_inv_ellDelta	DLMF.EllipticIntegrals.SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellDelta	general integral or complex-kernel API
 declaration	DLMF.Mathieu.eq_of_encard_inter_Iio_eq	Set.eq_of_encard_inter_Iio_eq	general order-statistic API consolidation
 declaration	DLMF.Mathieu.SpectralContinuity.exists_encard_inter_Iio_of_encard	Set.exists_encard_inter_Iio_eq	general order-statistic API consolidation
+declaration	hasDerivAt_periodicBernoulli	hasDerivAt_periodicBernoulli_of_three_le	new all-point theorem in PeriodicBernoulliCalculus only; avoid collision with the unchanged pre-existing off-integer API in PolynomialRemainders
+declaration	DLMF.Bessel.infinite_setOf_deriv_besselJ_eq_zero_of_pos_le	DLMF.Bessel.infinite_setOf_deriv_besselJ_eq_zero_of_pos	remove a spurious bound suffix from the infinitude lemma; retain the old public head as a deprecated compatibility theorem
+declaration	DLMF.Hypergeometric.regularized_quadratic_binomial	DLMF.Hypergeometric.regularizedGaussHypergeometric_quadratic_binomial	spell out the regularized Gauss head symbol and use conclusion-first naming
+declaration	DLMF.Hypergeometric.regularized_quadratic_binomial_derivative	DLMF.Hypergeometric.regularizedGaussHypergeometric_quadratic_binomial_derivative	spell out the regularized Gauss head symbol and use conclusion-first naming

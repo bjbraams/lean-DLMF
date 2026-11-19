@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import DLMF.Bessel.Elementary
 public import DLMFMathlib.Analysis.ODE.SturmComparison
 public import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMFMathlib.Analysis.ODE.AnalyticZeroUniqueness
 
 /-!
 # Zeros of Bessel functions and the large-argument behaviour of `I_ν`
@@ -34,6 +35,8 @@ Reality, infinitude, spacing and interlacing of the zeros of real Bessel functio
   `IsRealBesselSolution.pi_lt_sub`: Beals–Wong Thm 9.2.1: infinitely many positive zeros, a zero
   in every `(a, a+π)` for `|ν| < ½`, and gaps larger than `π` for `|ν| > ½`.
 * `besselJ_exists_zero_Ioo`, `besselJ_pi_lt_sub`: the corollaries for `J_ν`.
+* `isRealBesselSolution_besselY`, `isRealBesselSolution_cylinder_combination`: the real
+  second-kind and mixed cylinder equations.
 * `besselJ_succ_ne_zero_of_eq_zero`, `existsUnique_besselJ_succ_zero_between`,
   `existsUnique_besselJ_zero_between`: the positive zeros of `J_ν` and `J_{ν+1}` interlace
   strictly (DLMF 10.21.3).
@@ -94,9 +97,13 @@ theorem hasDerivAt_lommel_regularized0F1 (c : ℝ) (A B : ℂ) {t : ℝ} (ht : 0
     (B * regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (A * (t : ℂ) ^ 2) * hgb -
       A * regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (B * (t : ℂ) ^ 2) * hga)
 
-/-- If `g(A) = 0` for `g = ₀F̃₁(c; ·)` with real `c > 0`, then `A` is real. -/
-theorem conj_eq_of_regularized0F1_eq_zero {c : ℝ} (hc : 0 < c) {A : ℂ}
-    (hA : regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} A = 0) : conj A = A := by
+/-- For `c > 0`, a vanishing conjugate Lommel boundary form for `₀F̃₁(c; ·)`
+forces its spectral argument to be real. This includes real Robin boundary conditions. -/
+theorem conj_eq_of_regularized0F1_lommel_boundary_eq_zero {c : ℝ} (hc : 0 < c) {A : ℂ}
+    (hboundary : conj A * regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} A *
+        regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ) + 1} (conj A) -
+      A * regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ) + 1} A *
+        regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (conj A) = 0) : conj A = A := by
   set g := regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} with hgdef
   set g₁ := regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ) + 1} with hg₁def
   set B := conj A with hB
@@ -118,13 +125,13 @@ theorem conj_eq_of_regularized0F1_eq_zero {c : ℝ} (hc : 0 < c) {A : ℂ}
       ((continuous_norm.comp hcont).pow 2).continuousOn
   have hderiv (s : ℝ) (hs : s ∈ Ioo (0 : ℝ) 1) :
       HasDerivAt Φ (2 * (B - A) * (w s : ℂ)) s := by
-    have h := hasDerivAt_lommel_regularized0F1 c A B hs.1
-    convert h using 1
-    change _ = 2 * (B - A) * ((s ^ (2 * c - 1) : ℝ) : ℂ) * g (A * (s : ℂ) ^ 2) *
-      g (B * (s : ℂ) ^ 2)
+    have h : HasDerivAt Φ (2 * (B - A) * ((s ^ (2 * c - 1) : ℝ) : ℂ) *
+        g (A * (s : ℂ) ^ 2) * g (B * (s : ℂ) ^ 2)) s := by
+      simpa only [hΦ, hgdef, hg₁def] using hasDerivAt_lommel_regularized0F1 c A B hs.1
+    refine h.congr_deriv ?_
     rw [hconj s, hw]
     simp only [ofReal_mul, ofReal_pow]
-    linear_combination (-(2 * (B - A) * ((s ^ (2 * c - 1) : ℝ) : ℂ))) *
+    linear_combination (2 * (B - A) * ((s ^ (2 * c - 1) : ℝ) : ℂ)) *
       mul_conj' (g (A * (s : ℂ) ^ 2))
   have hpc : Continuous fun s : ℝ => s ^ (2 * c) := Real.continuous_rpow_const (by linarith)
   have hΦc : Continuous Φ := by
@@ -134,9 +141,9 @@ theorem conj_eq_of_regularized0F1_eq_zero {c : ℝ} (hc : 0 < c) {A : ℂ}
     (IntervalIntegrable.const_mul ⟨hwi.1.ofReal, hwi.2.ofReal⟩ _)
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one
     hΦc.continuousOn hderiv hint
-  have hgB : g B = 0 := by simpa [hA] using hconj 1
   have hΦ1 : Φ 1 = 0 := by
-    simp [hΦ, hA, hgB]
+    simpa only [hΦ, hB, hgdef, hg₁def, Real.one_rpow, ofReal_one, one_mul,
+      one_pow, mul_one] using hboundary
   have hΦ0 : Φ 0 = 0 := by
     simp only [hΦ, Real.zero_rpow (by linarith : 2 * c ≠ 0), ofReal_zero, zero_mul]
   rw [hΦ1, hΦ0, sub_zero, intervalIntegral.integral_const_mul, intervalIntegral.integral_ofReal]
@@ -176,6 +183,48 @@ theorem conj_eq_of_regularized0F1_eq_zero {c : ℝ} (hc : 0 < c) {A : ℂ}
   have h2 : (2 : ℂ) * (B - A) = 0 := (mul_eq_zero.mp hFTC).resolve_right hR'
   have := (mul_eq_zero.mp h2).resolve_left two_ne_zero
   exact sub_eq_zero.mp this
+
+/-- If `g(A) = 0` for `g = ₀F̃₁(c; ·)` with real `c > 0`, then `A` is real. -/
+theorem conj_eq_of_regularized0F1_eq_zero {c : ℝ} (hc : 0 < c) {A : ℂ}
+    (hA : regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} A = 0) : conj A = A := by
+  apply conj_eq_of_regularized0F1_lommel_boundary_eq_zero hc
+  have hcA : regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (conj A) = 0 := by
+    rw [regularized0F1_conj, hA, map_zero]
+  rw [hA, hcA]
+  ring
+
+/-- The regularized `₀F₁` series is positive on the nonnegative real axis when its
+real lower parameter is positive. -/
+theorem regularized0F1_ofReal_pos {c x : ℝ} (hc : 0 < c) (hx : 0 ≤ x) :
+    ∃ r : ℝ, 0 < r ∧ regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ) = r := by
+  let f : ℕ → ℝ := fun n => x ^ n / n ! * (Real.Gamma (c + n))⁻¹
+  have hΓ (n : ℕ) : Gamma ((c : ℂ) + n) = (Real.Gamma (c + n) : ℂ) := by
+    rw [← Gamma_ofReal]
+    push_cast
+    rfl
+  have heq : regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ) =
+      ((∑' n : ℕ, f n : ℝ) : ℂ) := by
+    rw [regularized0F1_eq_tsum, ofReal_tsum]
+    apply tsum_congr
+    intro n
+    rw [hΓ]
+    simp only [f, ofReal_mul, ofReal_div, ofReal_pow, ofReal_natCast, ofReal_inv]
+  have hsum : Summable f := by
+    apply Complex.summable_ofReal.mp
+    apply (summable_regularized0F1_term (c : ℂ) (x : ℂ)).congr
+    intro n
+    rw [hΓ]
+    simp only [f, ofReal_mul, ofReal_div, ofReal_pow, ofReal_natCast, ofReal_inv]
+  have hnonneg (n : ℕ) : 0 ≤ f n := by
+    have hn : 0 < c + n := by positivity
+    have hG := (Real.Gamma_pos_of_pos hn).le
+    dsimp only [f]
+    positivity
+  have hpos0 : 0 < f 0 := by
+    simp only [f, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_mul, Nat.cast_zero,
+      add_zero]
+    exact inv_pos.mpr (Real.Gamma_pos_of_pos hc)
+  exact ⟨_, hsum.tsum_pos hnonneg 0 hpos0, heq⟩
 
 /-- **The zeros of `J_ν` are real** for real `ν > -1` (DLMF 10.21(i)). -/
 theorem besselJ_im_eq_zero_of_eq_zero {ν : ℝ} (hν : -1 < ν) {z : ℂ}
@@ -526,6 +575,36 @@ theorem isRealBesselSolution_besselJ (ν : ℝ) :
     show ((x ^ 2 : ℝ) : ℂ) - (ν : ℂ) ^ 2 = ((x ^ 2 - ν ^ 2 : ℝ) : ℂ) by push_cast; ring] at h
   simpa only [add_re, re_ofReal_mul, zero_re] using h
 
+/-- The real part of the second-kind cylinder function solves the real Bessel equation. -/
+theorem isRealBesselSolution_besselY (ν : ℝ) :
+    IsRealBesselSolution ν (fun x => (besselY ν x).re) (fun x => (deriv (besselY ν) x).re)
+      (fun x => (deriv (deriv (besselY ν)) x).re) := by
+  intro x hx
+  have hs : (x : ℂ) ∈ slitPlane := Or.inl hx
+  have hdiff : DifferentiableOn ℂ (besselY (ν : ℂ)) slitPlane :=
+    fun z hz => (hasDerivAt_besselY (ν : ℂ) hz).differentiableAt.differentiableWithinAt
+  have ha := hdiff.analyticOnNhd isOpen_slitPlane (x : ℂ) hs
+  refine ⟨ha.differentiableAt.hasDerivAt.real_of_complex,
+    ha.deriv.differentiableAt.hasDerivAt.real_of_complex, ?_⟩
+  have h := congrArg Complex.re (besselY_ode_all (ν : ℂ) hs)
+  simp only [iteratedDeriv_succ, iteratedDeriv_zero] at h
+  rw [show (x : ℂ) ^ 2 = ((x ^ 2 : ℝ) : ℂ) by push_cast; ring,
+    show (((x ^ 2 : ℝ) : ℂ) - (ν : ℂ) ^ 2) = ((x ^ 2 - ν ^ 2 : ℝ) : ℂ) by push_cast; ring] at h
+  simpa only [add_re, re_ofReal_mul, zero_re] using h
+/-- Every real linear combination of the two cylinder solutions solves the real Bessel equation. -/
+theorem isRealBesselSolution_cylinder_combination (ν A B : ℝ) :
+    IsRealBesselSolution ν
+      (fun x => A * (besselJ ν x).re + B * (besselY ν x).re)
+      (fun x => A * (deriv (besselJ ν) x).re + B * (deriv (besselY ν) x).re)
+      (fun x => A * (deriv (deriv (besselJ ν)) x).re +
+        B * (deriv (deriv (besselY ν)) x).re) := by
+  intro x hx
+  obtain ⟨hJ, hJ', hJode⟩ := isRealBesselSolution_besselJ ν x hx
+  obtain ⟨hY, hY', hYode⟩ := isRealBesselSolution_besselY ν x hx
+  refine ⟨(hJ.const_mul A).add (hY.const_mul B),
+    (hJ'.const_mul A).add (hY'.const_mul B), ?_⟩
+  linear_combination A * hJode + B * hYode
+
 /-- Identity under the stated parameter and domain assumptions: `besselJ ν x = 0 ↔ (besselJ ν
 x).re = 0`. -/
 theorem besselJ_eq_zero_iff_re {ν x : ℝ} (hx : 0 < x) :
@@ -592,5 +671,86 @@ theorem existsUnique_besselJ_zero_between {ν a b : ℝ} (ha : 0 < a) (hab : a <
     exact hne e ⟨hc.1.trans he.1, he.2.trans hd.2⟩ he0
 
 end Interlacing
+
+/-- Every nonzero zero of the regularized `₀F₁` kernel is simple, for every complex
+lower parameter, including nonpositive integers. -/
+theorem deriv_regularized0F1_ne_zero_of_eq_zero (c : ℂ) {w : ℂ} (hw : w ≠ 0)
+    (hzero : regularizedHGFun (∅ : Multiset ℂ) {c} w = 0) :
+    deriv (regularizedHGFun (∅ : Multiset ℂ) {c}) w ≠ 0 := by
+  have ha : AnalyticOnNhd ℂ (regularizedHGFun (∅ : Multiset ℂ) {c}) univ :=
+    fun z _ => analyticAt_regularized0F1 c z
+  have hnontrivial : ∃ z ∈ (univ : Set ℂ), regularizedHGFun (∅ : Multiset ℂ) {c} z ≠ 0 := by
+    by_contra! hall
+    apply regularized0F1_ne_zero_fun c
+    funext z
+    exact hall z (mem_univ z)
+  let p : ℂ → ℂ := fun z => -(c / z)
+  let q : ℂ → ℂ := fun z => z⁻¹
+  have hp : AnalyticAt ℂ p w := (analyticAt_const.fun_div analyticAt_id hw).fun_neg
+  have hq : AnalyticAt ℂ q w := analyticAt_id.inv hw
+  have hode : ∀ᶠ z in 𝓝 w,
+      deriv (deriv (regularizedHGFun (∅ : Multiset ℂ) {c})) z =
+        p z * deriv (regularizedHGFun (∅ : Multiset ℂ) {c}) z +
+          q z * regularizedHGFun (∅ : Multiset ℂ) {c} z := by
+    filter_upwards [eventually_ne_nhds hw] with z hz
+    have he := regularized0F1_ode c z
+    dsimp only [p, q]
+    field_simp [hz]
+    linear_combination he
+  exact ha.deriv_ne_zero_of_eq_zero_of_deriv_deriv_eq isPreconnected_univ hnontrivial
+    (mem_univ w) hp hq hode hzero
+
+/-- Every nonzero zero of the entire normalized first-kind Bessel kernel is simple,
+for every complex order. -/
+theorem deriv_normalized_besselJ_ne_zero_of_eq_zero (ν : ℂ) {z : ℂ} (hz : z ≠ 0)
+    (hzero : regularizedHGFun (∅ : Multiset ℂ) {ν + 1} (-((z / 2) ^ 2)) = 0) :
+    deriv (fun w : ℂ => regularizedHGFun (∅ : Multiset ℂ) {ν + 1} (-((w / 2) ^ 2))) z ≠ 0 := by
+  have hp : HasDerivAt (fun w : ℂ => -((w / 2) ^ 2)) (-(z / 2)) z := by
+    convert (((hasDerivAt_id z).div_const (2 : ℂ)).pow 2).neg using 1
+    · funext w
+      rfl
+    · norm_num
+      ring
+  have hcomp : HasDerivAt
+      (fun w : ℂ => regularizedHGFun (∅ : Multiset ℂ) {ν + 1} (-((w / 2) ^ 2)))
+      (deriv (regularizedHGFun (∅ : Multiset ℂ) {ν + 1}) (-((z / 2) ^ 2)) * (-(z / 2))) z := by
+    simpa only [Function.comp_def] using
+      (analyticAt_regularized0F1 (ν + 1) (-((z / 2) ^ 2))).differentiableAt.hasDerivAt.comp_of_eq
+        z hp rfl
+  rw [hcomp.deriv]
+  exact mul_ne_zero (deriv_regularized0F1_ne_zero_of_eq_zero (ν + 1)
+    (neg_ne_zero.mpr (pow_ne_zero 2 (div_ne_zero hz two_ne_zero))) hzero)
+    (neg_ne_zero.mpr (div_ne_zero hz two_ne_zero))
+
+
+/-- For positive real lower parameter and nonnegative argument, the real part of
+the regularized `₀F₁` kernel is at least its positive constant coefficient. -/
+theorem Real.inv_Gamma_le_re_regularized0F1 {c x : ℝ} (hc : 0 < c) (hx : 0 ≤ x) :
+    (Real.Gamma c)⁻¹ ≤ (regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ)).re := by
+  let f : ℕ → ℝ := fun n => x ^ n / n ! * (Real.Gamma (c + n))⁻¹
+  have hΓ (n : ℕ) : Gamma ((c : ℂ) + n) = (Real.Gamma (c + n) : ℂ) := by
+    rw [← Gamma_ofReal]
+    push_cast
+    rfl
+  have heq : regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ) =
+      ((∑' n : ℕ, f n : ℝ) : ℂ) := by
+    rw [regularized0F1_eq_tsum, ofReal_tsum]
+    apply tsum_congr
+    intro n
+    rw [hΓ]
+    simp only [f, ofReal_mul, ofReal_div, ofReal_pow, ofReal_natCast, ofReal_inv]
+  have hsum : Summable f := by
+    apply Complex.summable_ofReal.mp
+    apply (summable_regularized0F1_term (c : ℂ) (x : ℂ)).congr
+    intro n
+    rw [hΓ]
+    simp only [f, ofReal_mul, ofReal_div, ofReal_pow, ofReal_natCast, ofReal_inv]
+  have hnonneg (n : ℕ) : 0 ≤ f n := by
+    have hn : 0 < c + n := by positivity
+    have hG := (Real.Gamma_pos_of_pos hn).le
+    dsimp only [f]
+    positivity
+  rw [heq, ofReal_re]
+  simpa [f] using hsum.le_tsum 0 (fun n _ => hnonneg n)
 
 end DLMF.Bessel

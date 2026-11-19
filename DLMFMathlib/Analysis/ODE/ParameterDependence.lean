@@ -8,6 +8,25 @@ module
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Topology.Instances.Complex
+public import Mathlib.Analysis.Normed.Operator.Prod
+public import Mathlib.Analysis.Normed.Operator.Mul
+
+import DLMFMathlib.Analysis.Calculus.DSlope
+import DLMFMathlib.Analysis.ODE.ParametricLinear
+import Mathlib.Algebra.Notation.Prod
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import TauCeti.Analysis.ODE.DysonSeries
+import DLMFMathlib.Analysis.ODE.ParamHolomorphic
+import Mathlib.Topology.ContinuousMap.Bounded.Normed
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Topology.Order.ProjIcc
+import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # Dependence of linear initial-value problems on parameters
@@ -17,13 +36,58 @@ pp. 143–144. Coefficients need only be continuous in the real independent vari
 parameter derivatives are not replaced by unnecessary time derivatives. Solutions
 and their first derivatives are supplied as functions, so the statements apply to
 any construction of the initial-value problem.
+
+Joint continuity uses TauCeti's `continuous_parametric_dysonSeriesLeft` and
+`hasDerivAt_dysonSeriesLeft_apply` from `TauCeti.Analysis.ODE.DysonSeries`.
+Time clamping extends the supplied coefficients continuously; closed-interval uniqueness
+identifies their propagated curves with the given solutions. The companion operator is
+available over every real normed algebra. Holomorphic dependence with only continuous time
+coefficients is obtained by lifting the coefficient and initial-data families into the
+bounded holomorphic Banach algebra of `ODE.ParamHolomorphic`, then evaluating its propagated
+solution and applying the same closed-interval uniqueness theorem. Real differentiability
+uses the continuously varying divided slopes from `DLMFMathlib.Analysis.Calculus.DSlope`: the
+actual secants solve an affine linear system, whose continuous limit is the variational
+equation. No time derivatives of the coefficients are needed.
 -/
 
 @[expose] public noncomputable section
 
-open Set
+open Set Filter Metric BoundedContinuousFunction
+open scoped Topology
 
 namespace ODE
+
+namespace SecondOrderSystem
+variable {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
+/-- The continuous linear companion operator for a second-order scalar equation. -/
+def coefficient (p q : R) : (R × R) →L[ℝ] (R × R) :=
+  (ContinuousLinearMap.snd ℝ R R).prod
+    (-((ContinuousLinearMap.mul ℝ R p).comp (ContinuousLinearMap.snd ℝ R R)) -
+      (ContinuousLinearMap.mul ℝ R q).comp (ContinuousLinearMap.fst ℝ R R))
+/-- The defining companion operator, assembled from bounded left-multiplication maps. -/
+theorem coefficient_def (p q : R) : coefficient p q =
+    (ContinuousLinearMap.snd ℝ R R).prod
+      (-((ContinuousLinearMap.mul ℝ R p).comp (ContinuousLinearMap.snd ℝ R R)) -
+        (ContinuousLinearMap.mul ℝ R q).comp (ContinuousLinearMap.fst ℝ R R)) := rfl
+
+/-- The companion operator acts by the value and derivative equations. -/
+theorem coefficient_apply (p q : R) (z : R × R) :
+    coefficient p q z = (z.2, -p * z.2 - q * z.1) := by
+  simp only [coefficient, ContinuousLinearMap.prod_apply, sub_apply,
+    neg_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+    ContinuousLinearMap.mul_apply', neg_mul]
+/-- The companion operator depends continuously on its two scalar coefficients. -/
+theorem continuous_coefficient : Continuous (Function.uncurry (coefficient (R := R))) := by
+  have hp : Continuous (fun z : R × R => (ContinuousLinearMap.mul ℝ R z.1).comp
+      (ContinuousLinearMap.snd ℝ R R)) :=
+    ((ContinuousLinearMap.mul ℝ R).continuous.comp continuous_fst).clm_comp continuous_const
+  have hq : Continuous (fun z : R × R => (ContinuousLinearMap.mul ℝ R z.2).comp
+      (ContinuousLinearMap.fst ℝ R R)) :=
+    ((ContinuousLinearMap.mul ℝ R).continuous.comp continuous_snd).clm_comp continuous_const
+  exact (ContinuousLinearMap.prodₗᵢ ℝ (𝕜 := ℝ) (E := R × R) (F := R) (G := R)).continuous.comp
+    (continuous_const.prodMk (hp.neg.sub hq))
+end SecondOrderSystem
 
 /-- Joint continuity of a second-order linear initial-value problem with a topological
 parameter. Continuity of the coefficients and initial data suffices; no parameter
@@ -42,8 +106,96 @@ theorem continuousOn_parametric_linear_ode {A : Type*} [TopologicalSpace A]
     ContinuousOn (Function.uncurry v) (U ×ˢ Icc a b) ∧
     ContinuousOn (fun ut => -p ut.1 ut.2 * v ut.1 ut.2 - q ut.1 ut.2 * w ut.1 ut.2)
       (U ×ˢ Icc a b) := by
-  sorry
+  let clamp := fun t : ℝ => (projIcc a b hab.le t : ℝ)
+  have hclamp : Continuous clamp := continuous_subtype_val.comp continuous_projIcc
+  let M : U → ℝ → (ℂ × ℂ) →L[ℝ] (ℂ × ℂ) := fun u t =>
+    SecondOrderSystem.coefficient (p u (clamp (t + t₀))) (q u (clamp (t + t₀)))
+  have hmap : Continuous (fun z : U × ℝ => ((z.1 : A), clamp (z.2 + t₀))) :=
+    (continuous_subtype_val.comp continuous_fst).prodMk
+      (hclamp.comp (continuous_snd.add_const t₀))
+  have hmem (z : U × ℝ) : ((z.1 : A), clamp (z.2 + t₀)) ∈ U ×ˢ Icc a b :=
+    ⟨z.1.property, (projIcc a b hab.le (z.2 + t₀)).property⟩
+  have hpc : Continuous (fun z : U × ℝ => p z.1 (clamp (z.2 + t₀))) :=
+    hp.comp_continuous hmap hmem
+  have hqc : Continuous (fun z : U × ℝ => q z.1 (clamp (z.2 + t₀))) :=
+    hq.comp_continuous hmap hmem
+  have hMc : Continuous (Function.uncurry M) := by
+    have h := SecondOrderSystem.continuous_coefficient.comp (hpc.prodMk hqc)
+    simpa only [Function.comp_def, Function.uncurry_def, M] using h
+  let Z : U → ℝ → ℂ × ℂ := fun u t =>
+    TauCeti.dysonSeriesLeft (M u) (t - t₀) (w u t₀, v u t₀)
+  have hZc : Continuous (Function.uncurry Z) := by
+    have hshift : Continuous (fun z : U × ℝ => (z.1, z.2 - t₀)) :=
+      continuous_fst.prodMk (continuous_snd.sub continuous_const)
+    have hp : Continuous (fun z : U × ℝ => TauCeti.dysonSeriesLeft (M z.1) (z.2 - t₀)) := by
+      simpa only [Function.comp_def] using
+        -- TauCeti's locally uniform Dyson series gives joint continuity.
+      (TauCeti.continuous_parametric_dysonSeriesLeft (p := M) hMc).comp hshift
+    have hinit : Continuous (fun z : U × ℝ => (w z.1 t₀, v z.1 t₀)) :=
+      ((continuousOn_iff_continuous_domRestrict.mp h₀).comp continuous_fst).prodMk
+        ((continuousOn_iff_continuous_domRestrict.mp h₁).comp continuous_fst)
+    simpa only [Function.uncurry_def, Z] using hp.clm_apply hinit
+  have hZd (u : U) (t : ℝ) : HasDerivAt (Z u)
+      (SecondOrderSystem.coefficient (p u (clamp t)) (q u (clamp t)) (Z u t)) t := by
+    have hpoint : Continuous (fun t : ℝ => (u, t)) := continuous_const.prodMk continuous_id
+    have hMu : Continuous (M u) := by
+      simpa only [Function.comp_def, Function.uncurry_def] using hMc.comp hpoint
+    have hs : HasDerivAt (fun r : ℝ => r - t₀) 1 t := by
+      simpa only [id_eq] using (hasDerivAt_id t).sub_const t₀
+    -- The propagated curve solves the actual clamped equation.
+    have ht := (TauCeti.hasDerivAt_dysonSeriesLeft_apply hMu (w u t₀, v u t₀)
+      (t - t₀)).scomp t hs
+    simpa only [Function.comp_def, one_smul, sub_add_cancel, Z, M] using ht
+  have hZ0 (u : U) : Z u t₀ = (w u t₀, v u t₀) := by
+    simp only [Z, sub_self, TauCeti.dysonSeriesLeft_zero, one_apply_eq_self]
+  have heq (u : U) : EqOn (fun t => (Z u t).1) (w u) (Icc a b) ∧
+      EqOn (fun t => (Z u t).2) (v u) (Icc a b) := by
+    have hpu : ContinuousOn (p u) (Icc a b) := hp.comp
+      (continuousOn_const.prodMk continuousOn_id) (fun t ht => ⟨u.property, ht⟩)
+    have hqu : ContinuousOn (q u) (Icc a b) := hq.comp
+      (continuousOn_const.prodMk continuousOn_id) (fun t ht => ⟨u.property, ht⟩)
+    apply eqOn_Icc_of_linear_system (𝕜 := ℂ) ht₀ (a₁₁ := fun _ => 0)
+      (a₁₂ := fun _ => 1) (a₂₁ := fun t => -q u t) (a₂₂ := fun t => -p u t)
+      continuousOn_const continuousOn_const hqu.neg hpu.neg
+    · intro t ht
+      have hd := hZd u t
+      rw [show clamp t = t from congrArg Subtype.val (projIcc_of_mem hab.le ht)] at hd
+      have hfst := (ContinuousLinearMap.fst ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t hd
+      have hsnd := (ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t hd
+      constructor
+      · simpa only [ContinuousLinearMap.coe_fst', Function.comp_def,
+          SecondOrderSystem.coefficient_apply, zero_smul, one_smul, zero_add]
+          using hfst.hasDerivWithinAt
+      · have hs : HasDerivAt (fun r => (Z u r).2)
+            (-p u t * (Z u t).2 - q u t * (Z u t).1) t := by
+          simpa only [ContinuousLinearMap.coe_snd', Function.comp_def,
+            SecondOrderSystem.coefficient_apply] using hsnd
+        exact hs.hasDerivWithinAt.congr_deriv (by simp only [smul_eq_mul]; ring)
+    · intro t ht
+      constructor
+      · simpa only [zero_smul, one_smul, zero_add] using (hode u u.property t ht).1
+      · convert (hode u u.property t ht).2 using 1
+        simp only [smul_eq_mul]
+        ring
+    · exact congrArg Prod.fst (hZ0 u)
+    · exact congrArg Prod.snd (hZ0 u)
+  have hwc : ContinuousOn (Function.uncurry w) (U ×ˢ Icc a b) := by
+    rw [continuousOn_iff_continuous_domRestrict]
+    have hm : Continuous (fun z : U ×ˢ Icc a b =>
+        ((⟨z.1.1, z.2.1⟩ : U), z.1.2)) := by fun_prop
+    refine ((hZc.comp hm).fst).congr ?_
+    intro z
+    exact (heq ⟨z.1.1, z.2.1⟩).1 z.2.2
+  have hvc : ContinuousOn (Function.uncurry v) (U ×ˢ Icc a b) := by
+    rw [continuousOn_iff_continuous_domRestrict]
+    have hm : Continuous (fun z : U ×ˢ Icc a b =>
+        ((⟨z.1.1, z.2.1⟩ : U), z.1.2)) := by fun_prop
+    refine ((hZc.comp hm).snd).congr ?_
+    intro z
+    exact (heq ⟨z.1.1, z.2.1⟩).2 z.2.2
+  exact ⟨hwc, hvc, (hp.neg.mul hvc).sub (hq.mul hwc)⟩
 
+set_option maxHeartbeats 400000 in
 /-- Continuously differentiable real parameter dependence, including the differentiated
 inhomogeneous equation and continuity of all three parameter derivatives. The coefficients
 need only be continuous in time. Olver, Chapter 5, Theorem 2.1, pp. 143–144. -/
@@ -77,7 +229,163 @@ theorem differentiable_parametric_linear_ode {U : Set ℝ} (hU : IsOpen U)
       HasDerivWithinAt (fun t => deriv (fun u => v u t) u)
         (-p u t * deriv (fun u => v u t) u - q u t * deriv (fun u => w u t) u -
           pParam u t * v u t - qParam u t * w u t) (Icc a b) t := by
-  sorry
+  have hds {I : Set ℝ} (hI : IsOpen I) (hconv : Convex ℝ I) {u₀ : ℝ} (hu₀ : u₀ ∈ I)
+      {a b : ℝ} {f fp : ℝ → ℝ → ℂ}
+      (hd : ∀ u ∈ I, ∀ t ∈ Icc a b, HasDerivAt (fun u => f u t) (fp u t) u)
+      (hfp : ContinuousOn (Function.uncurry fp) (I ×ˢ Icc a b)) :
+      ContinuousOn (fun z : ℝ × ℝ => dslope (fun u => f u z.2) u₀ z.1)
+        (I ×ˢ Icc a b) := by
+    have hmap : Continuous (fun z : Icc a b × ℝ => (z.2, (z.1 : ℝ))) := by fun_prop
+    have hfp' : ContinuousOn
+        (Function.uncurry (fun t : Icc a b => fun u => fp u t)) (univ ×ˢ I) :=
+      hfp.comp hmap.continuousOn (fun z hz => ⟨hz.2, z.1.property⟩)
+    have h := continuousOn_dslope_parametric (f := fun t : Icc a b => fun u => f u t)
+      hI hconv hu₀
+      (fun t u hu => hd u hu t t.property) hfp'
+    rw [continuousOn_iff_continuous_domRestrict]
+    have hm : Continuous (fun z : I ×ˢ Icc a b =>
+        ((⟨z.1.2, z.2.2⟩ : Icc a b), z.1.1)) := by fun_prop
+    exact h.comp_continuous hm (fun z => ⟨mem_univ _, z.2.1⟩)
+  have hcont := ODE.continuousOn_parametric_linear_ode ht₀ hab hp hq
+    h₀.continuousOn h₁.continuousOn hode
+  let S : ℝ → ℝ → ℂ × ℂ := fun u t => (w u t, v u t)
+  let M : ℝ → ℝ → (ℂ × ℂ) →L[ℝ] (ℂ × ℂ) := fun u t =>
+    ODE.SecondOrderSystem.coefficient (p u t) (q u t)
+  let F : ℝ → ℝ → ℂ × ℂ := fun u t => (0, -pParam u t * v u t - qParam u t * w u t)
+  have hM : ContinuousOn (Function.uncurry M) (U ×ˢ Icc a b) := by
+    have h := (ODE.SecondOrderSystem.continuous_coefficient (R := ℂ)).comp_continuousOn
+      (hp.prodMk hq)
+    simpa only [Function.comp_def, Function.uncurry_def, M] using h
+  have hF : ContinuousOn (Function.uncurry F) (U ×ˢ Icc a b) :=
+    continuousOn_const.prodMk ((hpp.neg.mul hcont.2.1).sub (hqp.mul hcont.1))
+  have hinit : ContinuousOn (fun u =>
+      (deriv (fun u => w u t₀) u, deriv (fun u => v u t₀) u)) U := h₀'.prodMk h₁'
+  obtain ⟨Y, hY, hY0, hYd⟩ := ODE.exists_continuousOn_parametric_affine_linear_ode
+    (M := M) (F := F) ht₀ hM hF hinit
+  have hSd (u : ℝ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
+      HasDerivWithinAt (S u) (M u t (S u t)) (Icc a b) t := by
+    simpa only [S, M, ODE.SecondOrderSystem.coefficient_apply] using
+      (hode u hu t ht).1.prodMk (hode u hu t ht).2
+  have hparam (u₀ : ℝ) (hu₀ : u₀ ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
+      HasDerivAt (fun u => S u t) (Y u₀ t) u₀ := by
+    obtain ⟨R, hR, hRU⟩ := Metric.isOpen_iff.mp hU u₀ hu₀
+    let I := ball u₀ R
+    have hI : IsOpen I := isOpen_ball
+    have hconv : Convex ℝ I := convex_ball u₀ R
+    have huI : u₀ ∈ I := mem_ball_self hR
+    have hIU : I ⊆ U := hRU
+    let dp := fun u t => dslope (fun u => p u t) u₀ u
+    let dq := fun u t => dslope (fun u => q u t) u₀ u
+    let G : ℝ → ℝ → ℂ × ℂ := fun u t => (0, -dp u t * v u₀ t - dq u t * w u₀ t)
+    have hdpc : ContinuousOn (Function.uncurry dp) (I ×ˢ Icc a b) :=
+      hds hI hconv huI (fun u hu t ht => hdp u (hIU hu) t ht)
+        (hpp.mono (prod_mono hIU Subset.rfl))
+    have hdqc : ContinuousOn (Function.uncurry dq) (I ×ˢ Icc a b) :=
+      hds hI hconv huI (fun u hu t ht => hdq u (hIU hu) t ht)
+        (hqp.mono (prod_mono hIU Subset.rfl))
+    have hw₀ : ContinuousOn (fun z : ℝ × ℝ => w u₀ z.2) (I ×ˢ Icc a b) :=
+      hcont.1.comp (continuousOn_const.prodMk continuousOn_snd)
+        (fun z hz => ⟨hu₀, hz.2⟩)
+    have hv₀ : ContinuousOn (fun z : ℝ × ℝ => v u₀ z.2) (I ×ˢ Icc a b) :=
+      hcont.2.1.comp (continuousOn_const.prodMk continuousOn_snd)
+        (fun z hz => ⟨hu₀, hz.2⟩)
+    have hGc : ContinuousOn (Function.uncurry G) (I ×ˢ Icc a b) :=
+      continuousOn_const.prodMk ((hdpc.neg.mul hv₀).sub (hdqc.mul hw₀))
+    have hwinit : ContinuousOn (dslope (fun u => w u t₀) u₀) I :=
+      (continuousOn_dslope (hI.mem_nhds huI)).2
+        ⟨h₀.continuousOn.mono hIU, (h₀ u₀ hu₀).differentiableAt (hU.mem_nhds hu₀)⟩
+    have hvinit : ContinuousOn (dslope (fun u => v u t₀) u₀) I :=
+      (continuousOn_dslope (hI.mem_nhds huI)).2
+        ⟨h₁.continuousOn.mono hIU, (h₁ u₀ hu₀).differentiableAt (hU.mem_nhds hu₀)⟩
+    obtain ⟨Z, hZ, hZ0, hZd⟩ := ODE.exists_continuousOn_parametric_affine_linear_ode
+      (M := M) (F := G) ht₀ (hM.mono (prod_mono hIU Subset.rfl)) hGc
+      (hwinit.prodMk hvinit)
+    have hMt (u : ℝ) (hu : u ∈ U) : ContinuousOn (M u) (Icc a b) := by
+      have hm : ContinuousOn (fun s : ℝ => (u, s)) (Icc a b) :=
+        continuousOn_const.prodMk continuousOn_id
+      have h := hM.comp hm (fun s hs => ⟨hu, hs⟩)
+      simpa only [Function.comp_def, Function.uncurry_def] using h
+    have hG0 (s : ℝ) (hs : s ∈ Icc a b) : G u₀ s = F u₀ s := by
+      simp only [G, F, dp, dq, dslope_same, (hdp u₀ hu₀ s hs).deriv,
+        (hdq u₀ hu₀ s hs).deriv]
+    have hZY : EqOn (Z u₀) (Y u₀) (Icc a b) := by
+      refine (hMt u₀ hu₀).eqOn_Icc_of_hasDerivWithinAt_clm_apply_add ht₀ (F u₀)
+        (fun s hs => ?_) (hYd u₀ hu₀) ?_
+      · simpa only [hG0 s hs] using hZd u₀ huI s hs
+      · rw [hZ0 u₀ huI, hY0 u₀ hu₀]
+        simp only [dslope_same]
+    -- Actual parameter secants solve the same forced equation away from the center.
+    have hZD (u : ℝ) (hu : u ∈ I) (hne : u ≠ u₀) :
+        EqOn (Z u) (fun s => (u - u₀)⁻¹ • (S u s - S u₀ s)) (Icc a b) := by
+      have hdiff (s : ℝ) (hs : s ∈ Icc a b) :
+          HasDerivWithinAt (fun s => (u - u₀)⁻¹ • (S u s - S u₀ s))
+            (M u s ((u - u₀)⁻¹ • (S u s - S u₀ s)) + G u s) (Icc a b) s := by
+        have hd := ((hSd u (hIU hu) s hs).sub (hSd u₀ hu₀ s hs)).const_smul
+          ((u - u₀)⁻¹ : ℝ)
+        convert hd using 1
+        ext <;> simp only [M, G, dp, dq, S, ODE.SecondOrderSystem.coefficient_apply,
+          dslope_of_ne _ hne, slope_def_module, Prod.smul_fst, Prod.smul_snd,
+          Prod.fst_sub, Prod.snd_sub, Prod.fst_add, Prod.snd_add, Complex.real_smul] <;> ring
+      refine (hMt u (hIU hu)).eqOn_Icc_of_hasDerivWithinAt_clm_apply_add ht₀ (G u)
+        (hZd u hu) hdiff ?_
+      rw [hZ0 u hu]
+      ext <;> simp only [S, dslope_of_ne _ hne, slope_def_module, Prod.smul_fst,
+        Prod.smul_snd, Prod.fst_sub, Prod.snd_sub]
+    -- Joint continuity of the propagated secants identifies their center limit.
+    have hZt : ContinuousAt (fun u => Z u t) u₀ := by
+      have hc : ContinuousOn (fun u => Z u t) I :=
+        hZ.comp (continuousOn_id.prodMk continuousOn_const) (fun u hu => ⟨hu, ht⟩)
+      exact hc.continuousAt (hI.mem_nhds huI)
+    apply hasDerivAt_iff_tendsto_slope.mpr
+    have hzlim : Tendsto (fun u => Z u t) (𝓝[≠] u₀) (𝓝 (Y u₀ t)) := by
+      rw [← hZY ht]
+      exact hZt.tendsto.mono_left nhdsWithin_le_nhds
+    refine hzlim.congr' ?_
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (hI.mem_nhds huI)]
+      with u hne hu
+    exact hZD u hu hne ht
+  have hwd (u : ℝ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
+      HasDerivAt (fun u => w u t) (Y u t).1 u := by
+    simpa only [ContinuousLinearMap.coe_fst', Function.comp_def, S] using
+      (ContinuousLinearMap.fst ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt u (hparam u hu t ht)
+  have hvd (u : ℝ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
+      HasDerivAt (fun u => v u t) (Y u t).2 u := by
+    simpa only [ContinuousLinearMap.coe_snd', Function.comp_def, S] using
+      (ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt u (hparam u hu t ht)
+  have hrd (u : ℝ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
+      HasDerivAt (fun u => -p u t * v u t - q u t * w u t)
+        (-(pParam u t * v u t + p u t * (Y u t).2) -
+          (qParam u t * w u t + q u t * (Y u t).1)) u := by
+    convert ((hdp u hu t ht).neg.mul (hvd u hu t ht)).sub
+      ((hdq u hu t ht).mul (hwd u hu t ht)) using 1
+    simp only [Pi.neg_apply]
+    ring
+  refine ⟨fun t ht => ⟨fun u hu => (hwd u hu t ht).differentiableAt.differentiableWithinAt,
+    fun u hu => (hvd u hu t ht).differentiableAt.differentiableWithinAt,
+    fun u hu => (hrd u hu t ht).differentiableAt.differentiableWithinAt⟩, ?_, ?_, ?_, ?_⟩
+  · exact hY.fst.congr fun z hz => (hwd z.1 hz.1 z.2 hz.2).deriv
+  · exact hY.snd.congr fun z hz => (hvd z.1 hz.1 z.2 hz.2).deriv
+  · exact (((hpp.mul hcont.2.1).add (hp.mul hY.snd)).neg.sub
+      ((hqp.mul hcont.1).add (hq.mul hY.fst))).congr
+        (fun z hz => (hrd z.1 hz.1 z.2 hz.2).deriv)
+  · intro u hu t ht
+    have hdw := (ContinuousLinearMap.fst ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivWithinAt t
+      (hYd u hu t ht)
+    have hdv := (ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivWithinAt t
+      (hYd u hu t ht)
+    have hw' : HasDerivWithinAt (fun s => (Y u s).1) ((Y u t).2) (Icc a b) t := by
+      simpa only [ContinuousLinearMap.coe_fst', Function.comp_def, M, F,
+        ODE.SecondOrderSystem.coefficient_apply, Prod.fst_add, add_zero] using hdw
+    have hv' : HasDerivWithinAt (fun s => (Y u s).2)
+        (-p u t * (Y u t).2 - q u t * (Y u t).1 +
+          (-pParam u t * v u t - qParam u t * w u t)) (Icc a b) t := by
+      simpa only [ContinuousLinearMap.coe_snd', Function.comp_def, M, F,
+        ODE.SecondOrderSystem.coefficient_apply, Prod.snd_add] using hdv
+    constructor
+    · rw [(hvd u hu t ht).deriv]
+      exact hw'.congr_of_mem (fun s hs => (hwd u hu s hs).deriv) ht
+    · rw [(hwd u hu t ht).deriv, (hvd u hu t ht).deriv]
+      exact (hv'.congr_of_mem (fun s hs => (hvd u hu s hs).deriv) ht).congr_deriv (by ring)
 
 /-- Holomorphic parameter dependence with a real independent variable and only
 continuous time coefficients. Unlike an affine-parameter specialization, this allows
@@ -98,6 +406,147 @@ theorem differentiable_complex_parametric_linear_ode {U : Set ℂ} (hU : IsOpen 
     ∀ t ∈ Icc a b, DifferentiableOn ℂ (fun u => w u t) U ∧
       DifferentiableOn ℂ (fun u => v u t) U ∧
       DifferentiableOn ℂ (fun u => -p u t * v u t - q u t * w u t) U := by
-  sorry
+  suffices ∀ u₀ ∈ U, ∀ t ∈ Icc a b,
+      DifferentiableAt ℂ (fun u => w u t) u₀ ∧
+        DifferentiableAt ℂ (fun u => v u t) u₀ by
+    intro t ht
+    have hw : DifferentiableOn ℂ (fun u => w u t) U :=
+      fun u hu => (this u hu t ht).1.differentiableWithinAt
+    have hv : DifferentiableOn ℂ (fun u => v u t) U :=
+      fun u hu => (this u hu t ht).2.differentiableWithinAt
+    exact ⟨hw, hv, ((hpu t ht).neg.mul hv).sub ((hqu t ht).mul hw)⟩
+  intro u₀ hu₀
+  obtain ⟨R, hR, hsub⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (hU.mem_nhds hu₀)
+  have hshift (z : ℂ) (hz : ‖z‖ ≤ R) : u₀ + z ∈ U := by
+    apply hsub
+    simpa only [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left] using hz
+  let clamp := fun t : ℝ => (projIcc a b hab.le t : ℝ)
+  have hclamp : Continuous clamp := continuous_subtype_val.comp continuous_projIcc
+  have hlift (f : ℂ → ℝ → ℂ)
+      (hfc : ContinuousOn (Function.uncurry f) (U ×ˢ Icc a b))
+      (hfd : ∀ t ∈ Icc a b, DifferentiableOn ℂ (fun u => f u t) U) :
+      ∃ F : ℝ → boundedHolomorphicOnBallAlgebra R, Continuous F ∧
+        ∀ t ∈ Icc a b, ∀ z, ‖z‖ ≤ R → (F t : ℂ →ᵇ ℂ) z = f (u₀ + z) t := by
+    let g := fun t : ℝ => fun z : ℂ => f (u₀ + z) (clamp t)
+    have hgc : ContinuousOn (Function.uncurry g) (univ ×ˢ closedBall 0 R) := by
+      have hm : Continuous (fun x : ℝ × ℂ => (u₀ + x.2, clamp x.1)) :=
+        (continuous_const.add continuous_snd).prodMk (hclamp.comp continuous_fst)
+      exact hfc.comp hm.continuousOn fun x hx =>
+        ⟨hshift x.2 (mem_closedBall_zero_iff.mp hx.2), (projIcc a b hab.le x.1).property⟩
+    have hgd (t : ℝ) : DifferentiableOn ℂ (g t) (ball 0 R) :=
+      (hfd (clamp t) (projIcc a b hab.le t).property).comp
+        ((differentiableOn_const u₀).add differentiableOn_id)
+        (fun z hz => hshift z (mem_ball_zero_iff.mp hz).le)
+    obtain ⟨F, hF, heq⟩ := exists_continuous_boundedHolomorphicOnBallAlgebra hR hgc hgd
+    refine ⟨F, hF, fun t ht z hz => ?_⟩
+    have he := heq t z hz
+    dsimp only [g] at he
+    rwa [show clamp t = t from congrArg Subtype.val (projIcc_of_mem hab.le ht)] at he
+  -- Compact-disc lifting retains arbitrary holomorphic coefficient families.
+  obtain ⟨P, hP, hPeq⟩ := hlift p hp hpu
+  obtain ⟨Q, hQ, hQeq⟩ := hlift q hq hqu
+  have hinit (f : ℂ → ℝ → ℂ) (hf : DifferentiableOn ℂ (fun u => f u t₀) U) :
+      ∃ F : boundedHolomorphicOnBallAlgebra R,
+        ∀ z, ‖z‖ ≤ R → (F : ℂ →ᵇ ℂ) z = f (u₀ + z) t₀ := by
+    obtain ⟨F, -, heq⟩ := hlift (fun u _ => f u t₀)
+      (hf.continuousOn.comp continuous_fst.continuousOn (fun x hx => hx.1)) (fun _ _ => hf)
+    exact ⟨F t₀, heq t₀ ht₀⟩
+  obtain ⟨W₀, hW₀⟩ := hinit w h₀
+  obtain ⟨V₀, hV₀⟩ := hinit v h₁
+  let H := boundedHolomorphicOnBallAlgebra R
+  let M : ℝ → (H × H) →L[ℝ] (H × H) := fun t =>
+    SecondOrderSystem.coefficient (P (t + t₀)) (Q (t + t₀))
+  have hPQ : Continuous (fun t : ℝ => (P (t + t₀), Q (t + t₀))) :=
+    (hP.comp (continuous_id.add_const t₀)).prodMk
+      (hQ.comp (continuous_id.add_const t₀))
+  have hM : Continuous M := by
+    simpa only [M, Function.comp_def, Function.uncurry_def] using
+      (SecondOrderSystem.continuous_coefficient (R := H)).comp hPQ
+  -- TauCeti supplies the actual propagator in the holomorphic Banach algebra.
+  let Z : ℝ → H × H := fun t => TauCeti.dysonSeriesLeft M (t - t₀) (W₀, V₀)
+  have hZd (t : ℝ) : HasDerivAt Z
+      ((Z t).2, -P t * (Z t).2 - Q t * (Z t).1) t := by
+    have hs : HasDerivAt (fun r : ℝ => r - t₀) 1 t := by
+      simpa only [id_eq] using (hasDerivAt_id t).sub_const t₀
+    have hd := (TauCeti.hasDerivAt_dysonSeriesLeft_apply hM (W₀, V₀) (t - t₀)).scomp t hs
+    simpa only [Function.comp_def, one_smul, sub_add_cancel, M, Z,
+      SecondOrderSystem.coefficient_apply] using hd
+  have hZ0 : Z t₀ = (W₀, V₀) := by simp only [Z, sub_self, TauCeti.dysonSeriesLeft_zero,
+    one_apply_eq_self]
+  have heq (z : ℂ) (hz : ‖z‖ ≤ R) :
+      EqOn (fun t => ((Z t).1 : ℂ →ᵇ ℂ) z) (w (u₀ + z)) (Icc a b) ∧
+        EqOn (fun t => ((Z t).2 : ℂ →ᵇ ℂ) z) (v (u₀ + z)) (Icc a b) := by
+    let L : H →L[ℝ] ℂ := ((evalCLM ℂ z).comp
+      (boundedHolomorphicOnBallAlgebra R).toSubmodule.subtypeL).restrictScalars ℝ
+    have hL (F : H) : L F = (F : ℂ →ᵇ ℂ) z := rfl
+    have hLmul (F G : H) : L (F * G) = L F * L G := rfl
+    have hLsub (F G : H) : L (F - G) = L F - L G := rfl
+    have hLneg (F : H) : L (-F) = -L F := rfl
+    have hproj (t : ℝ) :=
+      ((ContinuousLinearMap.fst ℝ H H).hasFDerivAt.comp_hasDerivAt t (hZd t))
+    have hproj' (t : ℝ) :=
+      ((ContinuousLinearMap.snd ℝ H H).hasFDerivAt.comp_hasDerivAt t (hZd t))
+    have hY (t : ℝ) : HasDerivAt (fun r => ((Z r).1 : ℂ →ᵇ ℂ) z)
+        (((Z t).2 : ℂ →ᵇ ℂ) z) t := by
+      simpa only [Function.comp_def, ContinuousLinearMap.coe_fst', hL] using
+        L.hasFDerivAt.comp_hasDerivAt t (hproj t)
+    have hV (t : ℝ) (ht : t ∈ Icc a b) :
+        HasDerivAt (fun r => ((Z r).2 : ℂ →ᵇ ℂ) z)
+          (-p (u₀ + z) t * ((Z t).2 : ℂ →ᵇ ℂ) z -
+            q (u₀ + z) t * ((Z t).1 : ℂ →ᵇ ℂ) z) t := by
+      have hd : HasDerivAt (fun r => L ((Z r).2))
+          (L (-P t * (Z t).2 - Q t * (Z t).1)) t := by
+        simpa only [Function.comp_def, ContinuousLinearMap.coe_snd'] using
+          L.hasFDerivAt.comp_hasDerivAt t (hproj' t)
+      have hdv : L (-P t * (Z t).2 - Q t * (Z t).1) =
+          -p (u₀ + z) t * ((Z t).2 : ℂ →ᵇ ℂ) z -
+            q (u₀ + z) t * ((Z t).1 : ℂ →ᵇ ℂ) z := by
+        rw [hLsub, hLmul, hLmul, hLneg, hL (P t), hL (Q t), hPeq t ht z hz,
+          hQeq t ht z hz, hL ((Z t).1), hL ((Z t).2)]
+      simpa only [hL] using hd.congr_deriv hdv
+    have hpc : ContinuousOn (p (u₀ + z)) (Icc a b) := hp.comp
+      (continuousOn_const.prodMk continuousOn_id) (fun t ht => ⟨hshift z hz, ht⟩)
+    have hqc : ContinuousOn (q (u₀ + z)) (Icc a b) := hq.comp
+      (continuousOn_const.prodMk continuousOn_id) (fun t ht => ⟨hshift z hz, ht⟩)
+    apply eqOn_Icc_of_linear_system (𝕜 := ℂ) ht₀ (a₁₁ := fun _ => 0)
+      (a₁₂ := fun _ => 1) (a₂₁ := fun t => -q (u₀ + z) t)
+      (a₂₂ := fun t => -p (u₀ + z) t)
+      continuousOn_const continuousOn_const hqc.neg hpc.neg
+    · intro t ht
+      refine ⟨by simpa only [zero_smul, one_smul, zero_add] using (hY t).hasDerivWithinAt,
+        (hV t ht).hasDerivWithinAt.congr_deriv ?_⟩
+      simp only [smul_eq_mul]
+      ring
+    · intro t ht
+      refine ⟨by simpa only [zero_smul, one_smul, zero_add] using
+          (hode (u₀ + z) (hshift z hz) t ht).1,
+        (hode (u₀ + z) (hshift z hz) t ht).2.congr_deriv ?_⟩
+      simp only [smul_eq_mul]
+      ring
+    · rw [hZ0]
+      exact hW₀ z hz
+    · rw [hZ0]
+      exact hV₀ z hz
+  intro t ht
+  have hdiff (F : H) : DifferentiableAt ℂ (fun u => (F : ℂ →ᵇ ℂ) (u - u₀)) u₀ := by
+    have hF : DifferentiableOn ℂ (F : ℂ →ᵇ ℂ) (ball 0 R) := F.property
+    have hF0 : DifferentiableAt ℂ (F : ℂ →ᵇ ℂ) 0 :=
+      hF.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hR))
+    have hFshift : DifferentiableAt ℂ (F : ℂ →ᵇ ℂ) (u₀ - u₀) := by
+      simpa only [sub_self] using hF0
+    have hi : DifferentiableAt ℂ (fun u : ℂ => u - u₀) u₀ := by
+      simpa only [id_eq] using (differentiableAt_id (𝕜 := ℂ) (x := u₀)).sub_const u₀
+    exact hFshift.comp (f := fun u : ℂ => u - u₀) u₀ hi
+  constructor
+  · refine (hdiff (Z t).1).congr_of_eventuallyEq ?_
+    filter_upwards [ball_mem_nhds u₀ hR] with u hu
+    have h := (heq (u - u₀) (by simpa only [dist_eq_norm] using (mem_ball.mp hu).le)).1 ht
+    rw [show u₀ + (u - u₀) = u by ring] at h
+    exact h.symm
+  · refine (hdiff (Z t).2).congr_of_eventuallyEq ?_
+    filter_upwards [ball_mem_nhds u₀ hR] with u hu
+    have h := (heq (u - u₀) (by simpa only [dist_eq_norm] using (mem_ball.mp hu).le)).2 ht
+    rw [show u₀ + (u - u₀) = u by ring] at h
+    exact h.symm
 
 end ODE

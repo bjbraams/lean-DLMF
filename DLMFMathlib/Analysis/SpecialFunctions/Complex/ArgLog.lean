@@ -27,6 +27,7 @@ Elementary facts on the principal argument and logarithm.
 * `ofReal_mul_mem_slitPlane`, `inv_mem_slitPlane`: the slit plane is invariant under positive
   real scaling and inversion.
 * `re_sqrt_nonneg`: `Re (√z) ≥ 0`.
+* `im_mul_arg_sub_arg_neg`: the imaginary-part-weighted argument jump under negation.
 -/
 
 @[expose] public section
@@ -86,5 +87,16 @@ theorem inv_mem_slitPlane {w : ℂ} (hw : w ∈ slitPlane) : w⁻¹ ∈ slitPlan
 /-- The principal square root has nonnegative real part. -/
 theorem re_sqrt_nonneg (z : ℂ) : 0 ≤ z.sqrt.re := by
   rw [Complex.sqrt, cpow_inv_two_re]; exact Real.sqrt_nonneg _
+
+/-- The argument jump under negation, weighted by the imaginary part, is independent
+of the bank of the principal cut. -/
+theorem im_mul_arg_sub_arg_neg (z : ℂ) :
+    z.im * (z.arg - (-z).arg) = Real.pi * |z.im| := by
+  rcases lt_trichotomy z.im 0 with hi | hi | hi
+  · rw [arg_neg_eq_arg_add_pi_of_im_neg hi, abs_of_neg hi]
+    ring
+  · simp only [hi, zero_mul, abs_zero, mul_zero]
+  · rw [arg_neg_eq_arg_sub_pi_of_im_pos hi, abs_of_pos hi]
+    ring
 
 end Complex

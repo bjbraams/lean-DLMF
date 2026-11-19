@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bessel.SecondKind
+import DLMF.Bessel.Basic.RealCylinder
 
 /-!
 # Lommel's integral and Fourier–Bessel orthogonality (DLMF 10.22.5, 10.22.37)
@@ -371,12 +372,12 @@ theorem tendsto_besselNormPrimitive {ν : ℂ} (hν : -1 < ν.re) {α : ℝ} (h�
           sq_nonneg t, mul_nonneg (sq_nonneg t) (sq_nonneg p), ht0.le]
 
 
-/-- **Normalization of Fourier–Bessel functions** (DLMF 10.22.37 with `ℓ = m`): if `α > 0` is a
-zero of `J_ν` with `re ν > -1`, then `∫₀¹ t J_ν(αt)² dt = J_{ν+1}(α)²/2`. -/
-@[dlmf 10.22.E37]
-theorem integral_mul_besselJ_sq {ν : ℂ} (hν : -1 < ν.re) {α : ℝ} (hα : 0 < α)
-    (hz : besselJ ν α = 0) :
-    ∫ t in (0 : ℝ)..1, (t : ℂ) * besselJ ν (α * t) ^ 2 = besselJ (ν + 1) α ^ 2 / 2 := by
+/-- For positive `α` and `re ν > -1`, the squared Bessel integral equals the
+Lommel norm primitive at the upper endpoint. -/
+theorem integral_mul_besselJ_sq_eq_besselNormPrimitive {ν : ℂ} (hν : -1 < ν.re)
+    {α : ℝ} (hα : 0 < α) :
+    ∫ t in (0 : ℝ)..1, (t : ℂ) * besselJ ν (α * t) ^ 2 =
+      besselNormPrimitive ν α 1 := by
   have hcont : ContinuousOn (besselNormPrimitive ν α) (Icc 0 1) := by
     intro t ht
     rcases eq_or_lt_of_le ht.1 with h0 | hpos
@@ -393,6 +394,58 @@ theorem integral_mul_besselJ_sq {ν : ℂ} (hν : -1 < ν.re) {α : ℝ} (hα : 
     exact fun t _ => by ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one hcont
     (fun t ht => hasDerivAt_besselNormPrimitive ν hα ht.1) hint]
+  simp [besselNormPrimitive]
+
+/-- For real `ν > -1` and `a > 0`, the weighted squared norm of `J_ν(a t)`
+is integrable over the unit interval. -/
+theorem intervalIntegrable_mul_norm_besselJ_sq {ν a : ℝ} (hν : -1 < ν) (ha : 0 < a) :
+    IntervalIntegrable (fun t : ℝ => t * ‖besselJ ν (a * t)‖ ^ 2)
+      MeasureTheory.volume 0 1 := by
+  refine (intervalIntegrable_lommel (ν := (ν : ℂ)) (by simpa using hν) ha ha).norm.congr ?_
+  intro t ht
+  rw [uIoc_of_le zero_le_one] at ht
+  have ht0 : 0 ≤ t := ht.1.le
+  simp only [norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg ht0, pow_two]
+  ring
+
+/-- The squared Bessel integral on a positive scaled unit interval equals
+the real weighted squared-norm integral, for every real order. -/
+theorem integral_mul_besselJ_sq_eq_ofReal_integral_mul_norm_sq (ν : ℝ) {a : ℝ} (ha : 0 < a) :
+    (∫ t : ℝ in (0 : ℝ)..1, (t : ℂ) * besselJ ν (a * t) ^ 2) =
+      ((∫ t : ℝ in (0 : ℝ)..1, t * ‖besselJ ν (a * t)‖ ^ 2 : ℝ) : ℂ) := by
+  rw [← intervalIntegral.integral_ofReal]
+  apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
+  intro t ht
+  dsimp only
+  have hnorm : besselJ ν ((a * t : ℝ) : ℂ) ^ 2 =
+      ((‖besselJ ν ((a * t : ℝ) : ℂ)‖ ^ 2 : ℝ) : ℂ) := by
+    rw [besselJ_ofReal_eq_re ν (a * t) (mul_pos ha ht.1), norm_real,
+      Real.norm_eq_abs, sq_abs, ofReal_pow]
+  simpa only [ofReal_mul] using congrArg (fun w : ℂ => (t : ℂ) * w) hnorm
+
+/-- The weighted squared norm of `J_ν(a t)` equals the Lommel endpoint
+expression for real `ν > -1` and `a > 0`. -/
+theorem integral_mul_norm_besselJ_sq {ν a : ℝ} (hν : -1 < ν) (ha : 0 < a) :
+    (∫ t : ℝ in (0 : ℝ)..1, t * ‖besselJ ν (a * t)‖ ^ 2) =
+      ((besselJ ((ν : ℂ) + 1) a).re ^ 2 + (besselJ ν a).re ^ 2) / 2 -
+        ν / a * (besselJ ν a).re * (besselJ ((ν : ℂ) + 1) a).re := by
+  have heq := integral_mul_besselJ_sq_eq_besselNormPrimitive (ν := (ν : ℂ))
+    (by simpa using hν) ha
+  rw [integral_mul_besselJ_sq_eq_ofReal_integral_mul_norm_sq ν ha, besselNormPrimitive] at heq
+  simp only [one_pow, ofReal_one, one_mul, mul_one] at heq
+  have hnext : besselJ ((ν : ℂ) + 1) a = (((besselJ ((ν : ℂ) + 1) a).re : ℝ) : ℂ) := by
+    simpa only [ofReal_add, ofReal_one] using besselJ_ofReal_eq_re (ν + 1) a ha
+  rw [besselJ_ofReal_eq_re ν a ha, hnext] at heq
+  exact_mod_cast heq
+
+/-- **Normalization of Fourier–Bessel functions** (DLMF 10.22.37 with `ℓ = m`): if `α > 0` is a
+zero of `J_ν` with `re ν > -1`, then `∫₀¹ t J_ν(αt)² dt = J_{ν+1}(α)²/2`. -/
+@[dlmf 10.22.E37]
+theorem integral_mul_besselJ_sq {ν : ℂ} (hν : -1 < ν.re) {α : ℝ} (hα : 0 < α)
+    (hz : besselJ ν α = 0) :
+    ∫ t in (0 : ℝ)..1, (t : ℂ) * besselJ ν (α * t) ^ 2 = besselJ (ν + 1) α ^ 2 / 2 := by
+
+  rw [integral_mul_besselJ_sq_eq_besselNormPrimitive hν hα]
   simp [besselNormPrimitive, hz]
 
 /-- **Fourier–Bessel coefficients** (Temme §9.9, §10.3.1): for a finite combination

@@ -9,7 +9,9 @@ public import DLMF.QSeries.Basic.Logarithm
 public import DLMF.QSeries.Basic.Pochhammer
 public import DLMF.QSeries.Basic.Series
 public import DLMF.QSeries.Basic.Calculus
+public import DLMF.QSeries.Basic.Multisection
 public import DLMF.QSeries.Basic.PochhammerProperties
+public import DLMF.QSeries.Basic.ProductAnalyticity
 public import DLMF.QSeries.Basic.CalculusProperties
 public import DLMF.QSeries.Basic.SeriesProperties
 
@@ -24,4 +26,9 @@ integer-index shifted factorials and basic hypergeometric series
 `q`-gamma (`DLMF.QSeries.Basic.PochhammerProperties`) and of Gaussian coefficients and the
 `q`-derivative (`DLMF.QSeries.Basic.CalculusProperties`) and of integer-index shifted
 factorials (`DLMF.QSeries.Basic.SeriesProperties`).
+
+The infinite-product analytic API gives local uniform convergence in the argument,
+entireness for bases of norm less than one, and conjugation for every complex base.
+`DLMF.QSeries.Basic.Multisection` splits infinite shifted factorials into any positive
+number of residue classes, including parameters where a product factor vanishes.
 -/

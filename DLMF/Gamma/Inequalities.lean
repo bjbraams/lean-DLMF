@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.Digamma
+import DLMF.Gamma.IntegralRepresentations.BetaLaplace
+import DLMFMathlib.Analysis.Complex.ExponentialBounds
 public import DLMF.Gamma.ComplexBinet
 public import DLMF.Gamma.Products
 public import DLMF.Gamma.SpecialValues
@@ -775,47 +777,6 @@ section RatioBound
 open MeasureTheory Set
 open scoped Interval
 
-/-- `|1 - e^{-t}| ≤ |t|` on the closed right half-plane. -/
-private theorem norm_one_sub_exp_neg_le (t : ℂ) (ht : 0 ≤ t.re) : ‖1 - cexp (-t)‖ ≤ ‖t‖ := by
-  have hconv : Convex ℝ {s : ℂ | 0 ≤ s.re} := convex_halfSpace_ge (f := re) (by
-    exact reLm.isLinear) 0
-  have h := hconv.norm_image_sub_le_of_norm_deriv_le (f := fun s => cexp (-s)) (C := 1)
-    (fun s _ => by fun_prop) (fun s hs => by
-      rw [deriv_cexp (by fun_prop), deriv_neg', norm_mul, norm_neg, norm_one, mul_one,
-        norm_exp, neg_re]
-      exact Real.exp_le_one_iff.mpr (by simpa using hs))
-    (show (0 : ℂ) ∈ {s : ℂ | 0 ≤ s.re} by simp) ht
-  simpa [norm_sub_rev] using h
-
-/-- The Beta integral after the substitution `x = e^{-s}`. -/
-private theorem betaIntegral_eq_integral_exp (w v : ℂ) :
-    betaIntegral w v = ∫ s in Ioi (0 : ℝ), cexp (-(w * s)) * (1 - cexp (-(s : ℂ))) ^ (v - 1) := by
-  have himg : (fun s : ℝ => Real.exp (-s)) '' Ioi 0 = Ioo 0 1 := by
-    ext y; constructor
-    · rintro ⟨s, hs, rfl⟩
-      exact ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (by simpa using hs)⟩
-    · rintro ⟨h0, h1⟩
-      refine ⟨-Real.log y, ?_, by simp [Real.exp_log h0]⟩
-      simpa using Real.log_neg h0 h1
-  have hsub := integral_image_eq_integral_abs_deriv_smul (s := Ioi (0 : ℝ))
-    (f := fun s : ℝ => Real.exp (-s)) (f' := fun s => -Real.exp (-s)) measurableSet_Ioi
-    (fun s _ => by simpa using ((hasDerivAt_neg s).exp).hasDerivWithinAt)
-    (fun x _ y _ h => by simpa using h)
-    (fun x : ℝ => (x : ℂ) ^ (w - 1) * (1 - (x : ℂ)) ^ (v - 1))
-  rw [himg] at hsub
-  rw [betaIntegral, intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo, hsub]
-  refine setIntegral_congr_fun measurableSet_Ioi fun s _ => ?_
-  simp only [abs_neg, abs_of_pos (Real.exp_pos _), real_smul]
-  have hl : ((Real.exp (-s) : ℝ) : ℂ) ^ (w - 1) = cexp (-(s : ℂ) * (w - 1)) := by
-    rw [cpow_def_of_ne_zero (by exact_mod_cast (Real.exp_pos _).ne'), ← ofReal_log
-      (Real.exp_pos _).le, Real.log_exp]
-    push_cast; ring_nf
-  rw [hl, ofReal_exp]
-  push_cast
-  rw [← mul_assoc, ← Complex.exp_add]
-  congr 2
-  ring
-
 /-- Bounds for the kernel `e^{-at} (1 - e^{-t})^p` of the Laplace form of
 `Γ(z + a) / Γ(z + a + p + 1)` on the closed right half-plane. -/
 private theorem norm_ratioKernel_le {a p : ℝ} (ha : 0 ≤ a) (hp : 0 ≤ p) {t : ℂ} (ht : 0 ≤ t.re) :
@@ -831,7 +792,7 @@ private theorem norm_ratioKernel_le {a p : ℝ} (ha : 0 ≤ a) (hp : 0 ≤ p) {t
     linarith [Real.exp_le_one_iff.mpr (neg_nonpos.mpr ht)]
   rw [norm_mul, norm_cpow_real]
   constructor
-  · calc _ ≤ 1 * ‖t‖ ^ p := by gcongr; exact norm_one_sub_exp_neg_le t ht
+  · calc _ ≤ 1 * ‖t‖ ^ p := by gcongr; exact Complex.norm_one_sub_exp_neg_le t ht
       _ = _ := one_mul _
   · calc _ ≤ 1 * (2 : ℝ) ^ p := by gcongr
       _ = _ := one_mul _

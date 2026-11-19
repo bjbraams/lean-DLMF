@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+import Mathlib.Topology.ContinuousMap.Compact
+import Mathlib.Topology.ContinuousMap.Bounded.Normed
 
 /-!
 # Holomorphic dependence on a parameter for linear second-order ODEs
@@ -36,6 +39,11 @@ as locally uniform limits of holomorphic functions are holomorphic). The paramet
 replaced by its radial retraction onto the closed disc, a bounded continuous function that is
 the identity on the disc. Evaluating the `H_R`-valued solution at `λ` gives the scalar
 solution, which agrees with `F(·, λ)` by uniqueness.
+
+The same canonical bounded holomorphic carrier inherits its algebra operations through
+`boundedHolomorphicOnBallAlgebra`. Mathlib's `ContinuousMap.curry`, compact-domain supremum
+norm, and continuous composition by the radial retraction lift arbitrary jointly continuous
+holomorphic families continuously into this Banach algebra.
 -/
 
 @[expose] public noncomputable section
@@ -296,5 +304,70 @@ theorem differentiable_param_of_linear_ode (hp₀ : Continuous p₀) (hp₁ : Co
     (fun μ => by simp [h₀]) (fun μ => by simp [h₁]) (neg_le_neg ht) hR
   simp only [neg_neg] at this
   exact ⟨this.1, by simpa using this.2.neg⟩
+
+end ODE
+
+namespace ODE
+
+/-- The radial retraction has norm at most its prescribed positive radius. -/
+theorem norm_discRetract_le {R : ℝ} (hR : 0 < R) (z : ℂ) : ‖discRetract R hR z‖ ≤ R := by
+  refine (BoundedContinuousFunction.norm_coe_le_norm _ z).trans ?_
+  unfold discRetract
+  exact BoundedContinuousFunction.norm_ofNormedAddCommGroup_le _ hR.le _
+
+/-- The radial retraction fixes every point in its closed disc. -/
+theorem discRetract_apply_of_norm_le {R : ℝ} (hR : 0 < R) {z : ℂ} (hz : ‖z‖ ≤ R) :
+    discRetract R hR z = z :=
+  discRetract_apply_of_mem_closedBall hR (mem_closedBall_zero_iff.mpr hz)
+
+/-- The canonical bounded holomorphic subspace with its inherited multiplication and constants. -/
+def boundedHolomorphicOnBallAlgebra (R : ℝ) : Subalgebra ℂ (ℂ →ᵇ ℂ) where
+  carrier := boundedHolomorphicOnBall R
+  zero_mem' := (boundedHolomorphicOnBall R).zero_mem
+  add_mem' := (boundedHolomorphicOnBall R).add_mem
+  one_mem' := one_mem_boundedHolomorphicOnBall R
+  mul_mem' := mul_mem_boundedHolomorphicOnBall
+  algebraMap_mem' c := differentiableOn_const c
+
+/-- The algebra structure does not change the canonical subspace's membership predicate. -/
+theorem mem_boundedHolomorphicOnBallAlgebra_iff (R : ℝ) (f : ℂ →ᵇ ℂ) :
+    f ∈ boundedHolomorphicOnBallAlgebra R ↔ f ∈ boundedHolomorphicOnBall R := Iff.rfl
+
+/-- The bounded holomorphic algebra is complete for the same supremum norm as its subspace. -/
+instance boundedHolomorphicOnBallAlgebra.instCompleteSpace (R : ℝ) :
+    CompleteSpace (boundedHolomorphicOnBallAlgebra R) :=
+  inferInstanceAs (CompleteSpace (boundedHolomorphicOnBall R))
+
+/-- A jointly continuous family on a closed disc, holomorphic in its interior, lifts
+continuously to the bounded holomorphic Banach algebra without changing any disc values.
+The parameter space is arbitrary. -/
+theorem exists_continuous_boundedHolomorphicOnBallAlgebra
+    {T : Type*} [TopologicalSpace T] {R : ℝ} (hR : 0 < R) {f : T → ℂ → ℂ}
+    (hc : ContinuousOn (Function.uncurry f) (univ ×ˢ closedBall 0 R))
+    (hd : ∀ t, DifferentiableOn ℂ (f t) (ball 0 R)) :
+    ∃ F : T → boundedHolomorphicOnBallAlgebra R, Continuous F ∧
+      ∀ t z, ‖z‖ ≤ R → (F t : ℂ →ᵇ ℂ) z = f t z := by
+  let X := closedBall (0 : ℂ) R
+  let retract : C(ℂ, X) := ⟨fun z => ⟨discRetract R hR z,
+      mem_closedBall_zero_iff.mpr (norm_discRetract_le hR z)⟩,
+    (discRetract R hR).continuous.subtype_mk _⟩
+  have hf : Continuous (fun x : T × X => f x.1 x.2) := by
+    have hm : Continuous (fun x : T × X => (x.1, (x.2 : ℂ))) :=
+      continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)
+    exact hc.comp_continuous hm (fun x => ⟨mem_univ _, x.2.property⟩)
+  let g : C(T × X, ℂ) := ⟨_, hf⟩
+  let B : T → ℂ →ᵇ ℂ := fun t =>
+    (BoundedContinuousFunction.mkOfCompact (g.curry t)).compContinuous retract
+  -- Mathlib's compact-open exponential law gives norm-continuity of the slices.
+  have hB : Continuous B :=
+    (BoundedContinuousFunction.continuous_compContinuous retract).comp
+      ((ContinuousMap.linearIsometryBoundedOfCompact X ℂ ℂ).continuous.comp g.curry.continuous)
+  have heq (t : T) (z : ℂ) (hz : ‖z‖ ≤ R) : B t z = f t z := by
+    change f t (discRetract R hR z) = f t z
+    rw [discRetract_apply_of_norm_le hR hz]
+  have hhol (t : T) : B t ∈ boundedHolomorphicOnBallAlgebra R := by
+    refine (hd t).congr fun z hz => ?_
+    exact heq t z (mem_ball_zero_iff.mp hz).le
+  exact ⟨fun t => ⟨B t, hhol t⟩, hB.subtype_mk _, fun t z hz => heq t z hz⟩
 
 end ODE

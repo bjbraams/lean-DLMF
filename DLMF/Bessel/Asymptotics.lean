@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Relations
+public import DLMF.Bessel.Basic.RealCylinder
 public import DLMF.Confluent.TricomiRotated
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # Large-argument asymptotics of Bessel functions (DLMF 10.40, 10.17)
@@ -464,21 +466,6 @@ theorem besselJ_sub_cos_mul_sqrt_tendsto_zero (ν : ℂ) :
       Real.rpow_neg_one]
   exact h.trans_tendsto ht
 
-/-- For real order and positive argument, `J_ν(x)` is real. -/
-theorem besselJ_ofReal_eq_re (ν x : ℝ) (hx : 0 < x) :
-    besselJ ν x = ((besselJ ν x).re : ℂ) := by
-  have h : besselJ ν x = (((x / 2) ^ ν * ∑' n : ℕ, (-(x ^ 2 / 4)) ^ n / n.factorial *
-      (Real.Gamma (ν + 1 + n))⁻¹ : ℝ) : ℂ) := by
-    rw [besselJ_eq_regularized, regularized0F1_eq_tsum, ofReal_mul, ofReal_cpow (by positivity),
-      ofReal_tsum]
-    push_cast
-    congr 1
-    refine tsum_congr fun n => ?_
-    rw [← Gamma_ofReal]
-    push_cast
-    ring_nf
-  rw [h, ofReal_re]
-
 /-- The real part of `J_ν` on the positive axis is continuous there. -/
 theorem continuousOn_re_besselJ (ν : ℂ) :
     ContinuousOn (fun x : ℝ => (besselJ ν x).re) (Set.Ioi 0) := by
@@ -620,5 +607,79 @@ The restriction `ν > -1` is not needed; see `DLMF.Bessel.besselJ_infinite_zeros
 theorem besselJ_infinite_zeros {ν : ℝ} :
     Set.Infinite {x : ℝ | 0 < x ∧ besselJ ν x = 0} :=
   besselJ_infinite_zeros_of_real ν
+
+/-- For every complex order, `J_ν(x) = O(x^(-1/2))` as the positive real
+argument tends to infinity. The bound follows from DLMF 10.7.8. -/
+theorem besselJ_isBigO_rpow_atTop (ν : ℂ) :
+    (fun x : ℝ => besselJ ν x) =O[atTop] (fun x : ℝ => x ^ (-(1 / 2) : ℝ)) := by
+  have htail : (fun x : ℝ => x ^ (-(3 / 2) : ℝ)) =O[atTop]
+      (fun x : ℝ => x ^ (-(1 / 2) : ℝ)) := by
+    refine IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+    rw [Real.norm_of_nonneg (Real.rpow_nonneg (by positivity) _),
+      Real.norm_of_nonneg (Real.rpow_nonneg (by positivity) _), one_mul]
+    exact Real.rpow_le_rpow_of_exponent_le hx (by norm_num)
+  have hmain : (fun x : ℝ => (Real.sqrt (2 / (Real.pi * x)) : ℂ) *
+      cos (x - ν * Real.pi / 2 - Real.pi / 4)) =O[atTop]
+      (fun x : ℝ => x ^ (-(1 / 2) : ℝ)) := by
+    refine IsBigO.of_bound (Real.sqrt (2 / Real.pi) * Real.exp |ν.im * Real.pi / 2|) ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    have hphase : ((x : ℂ) - ν * Real.pi / 2 - Real.pi / 4).im =
+        -(ν.im * Real.pi / 2) := by simp
+    have hcos := norm_cos_le_exp_abs_im ((x : ℂ) - ν * Real.pi / 2 - Real.pi / 4)
+    rw [hphase, abs_neg] at hcos
+    have hsqrt : Real.sqrt (2 / (Real.pi * x)) =
+        Real.sqrt (2 / Real.pi) * x ^ (-(1 / 2) : ℝ) := by
+      rw [show 2 / (Real.pi * x) = (2 / Real.pi) / x by ring,
+        Real.sqrt_div (by positivity), Real.sqrt_eq_rpow x, Real.rpow_neg hx.le]
+      rfl
+    rw [norm_mul, norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), hsqrt,
+      Real.norm_of_nonneg (Real.rpow_nonneg hx.le _)]
+    calc
+      Real.sqrt (2 / Real.pi) * x ^ (-(1 / 2) : ℝ) *
+          ‖cos (x - ν * Real.pi / 2 - Real.pi / 4)‖ ≤
+        Real.sqrt (2 / Real.pi) * x ^ (-(1 / 2) : ℝ) *
+          Real.exp |ν.im * Real.pi / 2| := mul_le_mul_of_nonneg_left hcos (by positivity)
+      _ = _ := by ring
+  convert ((besselJ_sub_cos_isBigO ν).trans htail).add hmain using 1
+  funext x
+  ring
+
+
+/-- For every complex order, `H_ν⁽¹⁾(x) = O(x^(-1/2))` along the positive real axis,
+by the leading term of DLMF 10.17.5. -/
+theorem hankelH1_isBigO_rpow_atTop (ν : ℂ) :
+    (fun x : ℝ => hankelH1 ν x) =O[atTop] (fun x : ℝ => x ^ (-(1 / 2) : ℝ)) := by
+  have h := hasAsymptoticExpansion_hankelH1 ν 0
+  simp only [Finset.sum_range_zero, sub_zero, Nat.cast_zero, zero_add] at h
+  have hs : (fun x : ℝ => (2 * (-I * x)) ^ (-(1 / 2 : ℂ))) =O[atTop]
+      (fun x : ℝ => x ^ (-(1 / 2) : ℝ)) := by
+    refine IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    have hb : 2 * (-I * (x : ℂ)) ≠ 0 := by
+      exact mul_ne_zero two_ne_zero (mul_ne_zero (neg_ne_zero.mpr I_ne_zero)
+        (ofReal_ne_zero.mpr hx.ne'))
+    rw [norm_cpow_of_ne_zero hb]
+    norm_num
+    rw [abs_of_pos hx, abs_of_pos (Real.rpow_pos_of_pos hx _)]
+    exact Real.rpow_le_rpow_of_nonpos hx (by linarith) (by norm_num)
+  have hh := (h.trans hs).norm_left
+  have he (x : ℝ) : ‖exp (-I * x) * hankelH1 ν x‖ = ‖hankelH1 ν x‖ := by
+    rw [norm_mul, norm_exp]
+    simp only [mul_re, neg_re, neg_im, I_re, I_im, ofReal_re, ofReal_im, neg_zero, mul_zero,
+      zero_mul, sub_zero, Real.exp_zero, one_mul]
+  exact (hh.congr_left he).of_norm_left
+
+/-- For every complex order, `Y_ν(x) = O(x^(-1/2))` along the positive real axis.
+This follows from the Hankel and first-kind large-argument expansions. -/
+theorem besselY_isBigO_rpow_atTop (ν : ℂ) :
+    (fun x : ℝ => besselY ν x) =O[atTop] (fun x : ℝ => x ^ (-(1 / 2) : ℝ)) := by
+  have h := ((hankelH1_isBigO_rpow_atTop ν).sub (besselJ_isBigO_rpow_atTop ν)).const_mul_left (-I)
+  apply h.congr_left
+  intro x
+  simp only [hankelH1, add_sub_cancel_left]
+  ring_nf
+  simp only [I_sq, neg_one_mul, neg_neg]
+
 
 end DLMF.Bessel

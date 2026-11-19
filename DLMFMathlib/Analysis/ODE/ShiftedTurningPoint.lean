@@ -7,6 +7,7 @@ module
 
 public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
 public import Mathlib.RingTheory.PowerSeries.Basic
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Formal Airy expansions with a displaced argument
@@ -34,6 +35,8 @@ def turningPointDisplacement (φ : ℂ → ℂ) (z : ℂ) : ℂ :=
 theorem turningPointDisplacement_def (φ : ℂ → ℂ) (z : ℂ) :
     turningPointDisplacement φ z = MeasureTheory.weightedRayPrimitive (-1 / 2) φ z / 2 := rfl
 
+-- Retain the original base-point hypothesis of this public API.
+set_option linter.unusedVariables false in
 /-- The displacement is analytic, including zero, and solves the exact linear
 normalizing equation. Olver, Chapter 11, (11.03), p. 427. -/
 theorem analytic_turningPointDisplacement {D : Set ℂ} (hD : IsOpen D)
@@ -42,7 +45,20 @@ theorem analytic_turningPointDisplacement {D : Set ℂ} (hD : IsOpen D)
     AnalyticOnNhd ℂ (turningPointDisplacement φ) D ∧
       ∀ z ∈ D, turningPointDisplacement φ z + 2 * z * deriv (turningPointDisplacement φ) z =
         φ z := by
-  sorry
+  have hI := MeasureTheory.analyticOnNhd_weightedRayPrimitive
+    (by norm_num : -1 < (-1 / 2 : ℝ)) hD hstar hφ
+  have hA : AnalyticOnNhd ℂ (turningPointDisplacement φ) D := fun z hz =>
+    (hI z hz).div_const
+  refine ⟨hA, fun z hz => ?_⟩
+  have he := MeasureTheory.weightedRayPrimitive_complex_differential_equation
+    (by norm_num : -1 < (-1 / 2 : ℝ)) hD hstar hφ hz
+  rw [show (((-1 / 2 : ℝ) + 1 : ℝ) : ℂ) = (1 / 2 : ℂ) by norm_num] at he
+  have hd : deriv (turningPointDisplacement φ) z =
+      deriv (MeasureTheory.weightedRayPrimitive (-1 / 2) φ) z / 2 :=
+    ((hI z hz).differentiableAt.hasDerivAt.div_const 2).deriv
+  rw [hd]
+  dsimp only [turningPointDisplacement]
+  linear_combination he
 
 /-- Differentiation of each analytic-function coefficient of a formal series.
 No differentiation of the formal parameter is involved. -/

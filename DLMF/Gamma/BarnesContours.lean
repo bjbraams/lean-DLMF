@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.BarnesContour
+public import DLMF.Gamma.BarnesContours.Integrability
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 
@@ -33,7 +33,13 @@ Corollary 5.3, p. 84. -/
 theorem isIntegrable_barnes_binomial {a z : ℂ}
     (C : BarnesContour ![a] ![(0 : ℂ)]) (hz : -z ∈ slitPlane) :
     C.IsIntegrable (fun s => Gamma (a + s) * Gamma (-s) * (-z) ^ s) := by
-  sorry
+  have hw := (mem_slitPlane_iff_arg.mp hz).2
+  have harg : |(-z).arg| < Real.pi := abs_lt.mpr
+    ⟨neg_pi_lt_arg _, lt_of_le_of_ne (arg_le_pi _) (mem_slitPlane_iff_arg.mp hz).1⟩
+  have hg := isIntegrable_barnesGammaProduct_mul_cpow C hw
+    (by convert harg using 1; norm_num)
+  simpa only [Fin.prod_univ_one, Matrix.cons_val_zero, zero_sub] using hg
+
 
 /-- The binomial Barnes identity permits finite contour deformations even when no
 single pole-separating straight vertical line exists. Kristensson, Chapter 5,
@@ -52,7 +58,10 @@ theorem isIntegrable_barnes_first {a b c d : ℂ}
     (C : BarnesContour ![a, b] ![c, d]) :
     C.IsIntegrable (fun s =>
       Gamma (a + s) * Gamma (b + s) * Gamma (c - s) * Gamma (d - s)) := by
-  sorry
+  have hg := isIntegrable_barnesGammaProduct_mul_cpow C (w := 1) one_ne_zero
+    (by simp only [arg_one, abs_zero]; positivity)
+  simpa only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+    one_cpow, mul_one, mul_assoc] using hg
 
 /-- Barnes's first lemma with arbitrary finite pole-separating deformations and
 vertical tails. Opposite pole coincidences are ruled out by the contour data;

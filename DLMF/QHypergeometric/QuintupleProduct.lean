@@ -424,21 +424,12 @@ private lemma theta_mul_quintuple {q z : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
 /-- `(a;p)_∞ (-a;p)_∞ = (a²;p²)_∞`. -/
 private lemma qPochhammerInf_mul_neg_self {a p : ℂ} (hp : ‖p‖ < 1) :
     qPochhammerInf a p * qPochhammerInf (-a) p = qPochhammerInf (a ^ 2) (p ^ 2) := by
-  rw [qPochhammerInf, qPochhammerInf, qPochhammerInf,
-    ← (multipliable_one_sub_mul_pow hp).tprod_mul (multipliable_one_sub_mul_pow hp)]
-  congr 1; funext k; ring
+  exact DLMF.QSeries.qPochhammerInf_mul_neg_self hp
 
 /-- `(a;q)_∞ = (a;q²)_∞ (aq;q²)_∞`. -/
 private lemma qPochhammerInf_eq_mul_sq_base {a q : ℂ} (hq : ‖q‖ < 1) :
     qPochhammerInf a q = qPochhammerInf a (q ^ 2) * qPochhammerInf (a * q) (q ^ 2) := by
-  have hp : ‖q ^ 2‖ < 1 := by
-    rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hq two_ne_zero
-  rw [qPochhammerInf, qPochhammerInf, qPochhammerInf, ← tprod_even_mul_odd]
-  · congr 1
-    · congr 1; funext k; rw [pow_mul]
-    · congr 1; funext k; rw [pow_succ, pow_mul]; ring
-  · convert multipliable_one_sub_mul_pow (w := a) hp using 2; ring
-  · convert multipliable_one_sub_mul_pow (w := a * q) hp using 2; ring
+  exact DLMF.QSeries.qPochhammerInf_eq_mul_sq_base hq
 
 /-- The product side of the quintuple product identity. -/
 @[expose]

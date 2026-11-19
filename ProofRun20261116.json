@@ -1,0 +1,1542 @@
+{
+  "status": "approved Frobenius correction installed and verified; remaining admissions retained",
+  "baseline_commit": "b7f06a28651723c8db3cf2bee6f94268c7def1d6",
+  "baseline_admissions": 2196,
+  "start_utc": "2026-11-16 09:12:48 UTC",
+  "planned_end_utc": "2026-11-17 21:12:48 UTC",
+  "authorization": "Long proof run, about 36 hours, several agents, accepted Lean changes saved incrementally; questions deferred to end while independent work continues.",
+  "agents": {
+    "extended_bessel": [
+      "DLMF/Bessel",
+      "DLMF/Struve",
+      "DLMFMathlib/Analysis/ODE/AnalyticZeroUniqueness.lean"
+    ],
+    "extended_ode": [
+      "DLMF/Airy",
+      "DLMF/AsymptoticApproximations",
+      "DLMFMathlib/Analysis/ODE (except AnalyticZeroUniqueness)",
+      "DLMFMathlib/Analysis/Calculus/WeightedRayPrimitive.lean",
+      "DLMFMathlib/Analysis/Calculus/SeparationCoordinates.lean"
+    ],
+    "extended_polynomials": [
+      "DLMF/OrthogonalPolynomials",
+      "DLMF/Legendre",
+      "DLMF/SphericalHarmonics"
+    ],
+    "root": [
+      "independent gamma, hypergeometric, confluent and integral targets",
+      "integration, registrations, documentation and audits"
+    ]
+  },
+  "milestones": [
+    {
+      "owner": "root",
+      "scope": "Incomplete-gamma tails, hypergeometric special values, and error-function tail integrals",
+      "proofs_saved": 8,
+      "prototype_axioms": "propext, Classical.choice, Quot.sound only",
+      "ordinary_builds": {
+        "majorants": "passed, 19934 jobs",
+        "book_and_gamma_tail": "root files passed; integration waiting for concurrent Bessel.Lommel scope fix"
+      },
+      "logs": [
+        "/tmp/DLMF-20261116-root-majorant.log",
+        "/tmp/DLMF-20261116-root-book.log",
+        "/tmp/DLMF-20261116-root-gammatail-default.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Formal Stirling series, full-real arctangent, logarithm and reciprocal coefficient recurrences",
+      "proofs_saved": 5,
+      "prototype_axioms": "standard only",
+      "ordinary_integration": "passed 19940 jobs before ongoing turning-point and cylinder separation batch",
+      "log": "/tmp/DLMF-20261116-root-logarithmic-recurrences-build.log"
+    },
+    {
+      "owner": "root",
+      "scope": "Reciprocal q-gamma and local uniform Prym convergence",
+      "proofs_saved": 3,
+      "prototype_axioms": "propext, Classical.choice, Quot.sound only",
+      "integration": "queued behind broad foundational Bessel and q-series rebuild",
+      "logs": [
+        "/tmp/DLMF-20261116-root-qgamma4.log",
+        "/tmp/DLMF-20261116-root-qgamma5.log",
+        "/tmp/DLMF-20261116-root-prym2.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Stieltjes absolute convergence and small Hankel arc",
+      "proofs_saved": 2,
+      "prototype_axioms": "standard only",
+      "integration": "queued; exact-source missing MeasureSpace import corrected and strict direct passed",
+      "logs": [
+        "/tmp/DLMF-20261116-root-stieltjes2.log",
+        "/tmp/DLMF-20261116-root-smallarc3.log",
+        "/tmp/DLMF-20261116-root-power-kernel-direct.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "All-parameter fixed-radius Hankel identity; strict real Stieltjes sign and first-omitted bound",
+      "proofs_saved": 2,
+      "prototype_axioms": "propext, Classical.choice, Quot.sound only",
+      "actual_source_checks": "Hankel strict direct passed; Stieltjes direct passed with two retained admissions",
+      "logs": [
+        "/tmp/DLMF-20261116-root-hankel10.log",
+        "/tmp/DLMF-20261116-root-hankel-direct.log",
+        "/tmp/DLMF-20261116-root-stieltjes-sign3.log",
+        "/tmp/DLMF-20261116-root-stieltjes-sign-source2.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Exact complex Stieltjes integral, sharp angular bound, periodic-only Stirling integral",
+      "proofs_saved": 3,
+      "prototype_axioms": "propext, Classical.choice, Quot.sound only",
+      "logs": [
+        "/tmp/DLMF-20261116-root-stieltjes-exact12.log",
+        "/tmp/DLMF-20261116-root-stieltjes-angle2.log",
+        "/tmp/DLMF-20261116-root-periodic-stirling3.log"
+      ],
+      "source_checks": "Periodic Bernoulli helpers strict direct passed; Stieltjes strict direct passed after Set.Ioi qualification; periodic-only strict direct passed."
+    },
+    {
+      "owner": "root",
+      "scope": "Full complex logarithmic sector expansion and canonical Stirling coefficients",
+      "proofs_saved": 3,
+      "prototype_axioms": "propext, Classical.choice, Quot.sound only",
+      "logs": [
+        "/tmp/DLMF-20261116-root-stirling-sector7.log",
+        "/tmp/DLMF-20261116-root-stirling-coefficients8.log",
+        "/tmp/DLMF-20261116-root-stirling-recurrence3.log"
+      ],
+      "source_checks": "Strict exact-source checks passed; canonical SectorExpansions rebuilt. Complex Binet normalization bridge moved to the lower canonical module and checked separately."
+    },
+    {
+      "owner": "root",
+      "scope": "Full complex-sector scaled Gamma and reciprocal expansions",
+      "proofs_saved": 2,
+      "prototype_axioms": "propext, Classical.choice, Quot.sound only",
+      "logs": [
+        "/tmp/DLMF-20261116-root-complex-scaled-series7.log",
+        "/tmp/DLMF-20261116-root-sector-series-source2.log"
+      ],
+      "source_checks": "Canonical saved source checked with accepted local copy of the generic sector inverse limit while Core compiled imports rebuild; both exact original theorem proofs standard-only. Awaiting fresh cumulative build."
+    },
+    {
+      "owner": "root",
+      "scope": "Full complex-sector Gamma-ratio expansion",
+      "proofs_saved": 1,
+      "prototype_axioms": "propext, Classical.choice, Quot.sound only",
+      "logs": [
+        "/tmp/DLMF-20261116-root-sector-ratio9.log",
+        "/tmp/DLMF-20261116-root-sector-ratio-source2.log",
+        "/tmp/DLMF-20261116-root-sector-ratio-direct.log"
+      ],
+      "integration": "Fresh cumulative build and compiled audit queued."
+    },
+    {
+      "owner": "root",
+      "scope": "Complex-order Bernoulli and Euler compatibility, monicity and parameter polynomials",
+      "proofs_saved": 6,
+      "prototype_axioms": "propext, Classical.choice, Quot.sound only",
+      "logs": [
+        "/tmp/DLMF-20261116-root-complex-order2.log",
+        "/tmp/DLMF-20261116-root-complex-order-properties2.log"
+      ],
+      "integration": "Fresh cumulative build and compiled audit queued."
+    },
+    {
+      "owner": "root",
+      "scope": "Full-disk normalized complex-order Bernoulli generating function",
+      "proofs_saved": 1,
+      "prototype_axioms": "propext, Classical.choice, Quot.sound only",
+      "logs": [
+        "/tmp/DLMF-20261116-root-bernoulli-generating3.log",
+        "/tmp/DLMF-20261116-root-bernoulli-log-spec5.log"
+      ],
+      "integration": "checkpoint2 full,targets,canonical axioms and rootdirects passed."
+    },
+    {
+      "owner": "root",
+      "scope": "Full-radius complex-order Euler generating function and generic exponential parameter polynomial API",
+      "proofs_saved": 1,
+      "actual_source_checks": "strict warnings-as-errors; both generating-function theorems standard axioms only",
+      "integration": "passed,20006 jobs",
+      "logs": [
+        "/tmp/DLMF-20261116-root-euler-generating-source1.log",
+        "/tmp/DLMF-20261116-root-euler-generating-build.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Full centered Gamma-sector expansion, prescribed generalized Bernoulli coefficients and vanishing odd terms",
+      "proofs_saved": 1,
+      "actual_source_checks": "complete878-line source strict/std-only preflight passed",
+      "logs": [
+        "/tmp/DLMF-20261116-root-sector-centered-source2.log"
+      ],
+      "integration": "ordinary full build queued after save"
+    },
+    {
+      "owner": "root",
+      "scope": "Complex Binet exponential and exponential joint digamma integrals; absolute convergence and unchanged normalized Gamma branch",
+      "proofs_saved": 2,
+      "source_checks": "strict/std-only prototypes passed; actual JointComplex direct passed exact package flags with three unchanged admissions",
+      "logs": [
+        "/tmp/DLMF-20261116-root-joint-binet-exp2.log",
+        "/tmp/DLMF-20261116-root-joint-digamma6.log",
+        "/tmp/DLMF-20261116-root-joint-binet-digamma-direct.log"
+      ],
+      "organization": "Narrowed ComplexBinet import to its real Binet dependency, removing the umbrella cycle before invoking the existing Laplace theorem from JointComplex."
+    },
+    {
+      "owner": "root",
+      "scope": "Complex algebraic-kernel digamma integral, transported from the exponential joint kernel with its Euler-constant normalization",
+      "proofs_saved": 1,
+      "source_checks": "strict/std-only prototype passed; actual corrected declaration ordering direct passed with two unchanged admissions",
+      "logs": [
+        "/tmp/DLMF-20261116-root-joint-algebraic-ring-normal1.log",
+        "/tmp/DLMF-20261116-root-joint-order-direct.log"
+      ],
+      "integration": "fresh ordinary build and target queued; later combined checkpoint required"
+    },
+    {
+      "owner": "root",
+      "scope": "Malmsten joint complex logarithmic Gamma integral and uniform exponential difference bounds",
+      "proofs_saved": 1,
+      "source_checks": "strict completed-source preflight passed; standard axioms only",
+      "logs": [
+        "/tmp/DLMF-20261116-root-malmsten9.log",
+        "/tmp/DLMF-20261116-root-joint-malmsten-preflight2.log"
+      ],
+      "integration": "ordinary full build queued after coherent save",
+      "generic_cleanup": "ExponentialBounds replaces the duplicated private exponential estimate in Gamma.Inequalities; its existing Gamma-ratio theorem retains standard-only axioms."
+    },
+    {
+      "owner": "root",
+      "scope": "Binet complex arctangent integral, with general first-moment arctangent transform and principal-branch derivative APIs",
+      "proofs_saved": 1,
+      "source_checks": "full exact completed JointComplex source strict/std-only preflight passed; file is admission-free",
+      "logs": [
+        "/tmp/DLMF-20261116-root-binet-arctan6.log",
+        "/tmp/DLMF-20261116-root-joint-binet-arctan-preflight1.log"
+      ],
+      "integration": "queued full build and checkpoint4"
+    },
+    {
+      "owner": "root",
+      "scope": "Local uniform convergence of Euler Gamma approximants and reciprocal-Gamma Weierstrass products, including product zeros",
+      "proofs_saved": 2,
+      "source_checks": "strict exact-module preflight passed; standard-only prototype proofs and imported Tau canonical APIs audited",
+      "logs": [
+        "/tmp/DLMF-20261116-root-gamma-uniform-tau2.log",
+        "/tmp/DLMF-20261116-root-gamma-uniform-tau-source1.log",
+        "/tmp/DLMF-20261116-root-gamma-basic-tau-source1.log",
+        "/tmp/DLMF-20261116-root-tau-canonical-check2.log"
+      ],
+      "integration": "ordinary full build queued after coherent save",
+      "upstream_reuse": "Adopted Tau canonical-product convergence and factor norm API instead of keeping the draft compact-majorant proof or adding a duplicate general estimate."
+    },
+    {
+      "owner": "root",
+      "scope": "Locally uniform Euler sine product and paired cotangent expansion; absolute reciprocal-square lattice identity and locally uniform symmetric sums",
+      "proofs_saved": 4,
+      "source_checks": "strict full completed-source preflight; all seven mathematical lattice APIs standard-only; new generic logarithmic-derivative module standalone strict pass",
+      "logs": [
+        "/tmp/DLMF-20261116-root-lattice-source-preflight2.log",
+        "/tmp/DLMF-20261116-root-uniform-logderiv-source2.log"
+      ],
+      "integration": "ordinary full build queued; LatticeExpansions now admission-free"
+    },
+    {
+      "owner": "root",
+      "scope": "Complex logarithmic Binet remainder with absolute convergence, logarithmic Bose-kernel integrability and general quadratic Cauchy resolvent integrability",
+      "proofs_saved": 1,
+      "source_checks": "actual-scope Gamma strict/std-only preflight; exact full Bose/Cauchy sources strict passed",
+      "logs": [
+        "/tmp/DLMF-20261116-root-binet-log-source-preflight2.log",
+        "/tmp/DLMF-20261116-root-bose-source3.log",
+        "/tmp/DLMF-20261116-root-cauchy-density-source1.log"
+      ],
+      "generality": "Logarithmic kernel allows arbitrary positive rate; resolvent allows arbitrary measures and complex normed targets without completeness, with any nonzero parameter real part.",
+      "refactors": "Existing Cauchy holomorphy proof uses new integrability API; three Bose proofs received small unused-binding/tactic cleanup.",
+      "integration": "ordinary full build queued after save"
+    },
+    {
+      "owner": "root",
+      "scope": "Unshifted and translated global complex sine magnitude comparisons, including stronger arbitrary-positive-radius variants",
+      "proofs_saved": 2,
+      "source_checks": "strict exact-module completed-scope preflight and exact trigonometric support source passed; all four public comparison proofs standard-only",
+      "logs": [
+        "/tmp/DLMF-20261117-root-global-sine-source-preflight1.log",
+        "/tmp/DLMF-20261117-root-trig-lower-source1.log"
+      ],
+      "generality": "The primed theorems drop the old epsilon<1/2 cap; original heads remain corollaries with source-radius hypothesis retained. Universal hyperbolic lower norm bound is in the existing trigonometric bounds API.",
+      "integration": "ordinary full build queued after coherent save"
+    },
+    {
+      "owner": "root",
+      "scope": "Global real-part estimate for weighted principal logarithm shifts, with generic logarithmic Lipschitz and perturbation APIs",
+      "proofs_saved": 1,
+      "original_declaration": "Complex.exists_abs_re_mul_log_sub_log_le",
+      "strict_preflight": "passed, standard axioms only",
+      "ordinary_build": "passed, 20076 jobs",
+      "logs": [
+        "/tmp/DLMF-20261117-root-log-shift8.log",
+        "/tmp/DLMF-20261117-root-log-lipschitz-actual-direct2.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Global Gamma Stirling magnitude, translated magnitude and Gamma-ratio bounds",
+      "proofs_saved": 3,
+      "strict_preflight": "all3 original replacements and new helpers passed; standard axioms only",
+      "log": "/tmp/DLMF-20261117-root-gamma-global8.log",
+      "ordinary_build": "in progress after source save"
+    },
+    {
+      "owner": "root",
+      "scope": "Elementary Bernoulli and Euler bounds; tangent differential convolution, integrality and strict odd-index positivity",
+      "proofs_saved": 4,
+      "root_total_saved": 60,
+      "strict_preflights": "passed, all standard-only",
+      "actual_source_checks": "RelatedNumbers and ElementaryBounds passed; TangentCoefficients after its rebuilt foundational import",
+      "logs": [
+        "/tmp/DLMF-20261117-root-bernoulli-upper3.log",
+        "/tmp/DLMF-20261117-root-bernoulli-bounds4.log",
+        "/tmp/DLMF-20261117-root-tangent5.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Uniform Gamma magnitude asymptotics on arbitrary compact vertical strips, both imaginary directions; bounded varying parameter along arbitrary filters",
+      "proofs_saved": 1,
+      "refactored_public_proofs": [
+        "DLMF.Gamma.tendsto_norm_Gamma_vertical_div",
+        "DLMF.Gamma.exists_mul_one_add_le_norm_add",
+        "DLMF.Gamma.norm_binetMu_le",
+        "DLMF.Gamma.norm_binetMu_le_of_re_nonneg"
+      ],
+      "strict_preflight": "passed, all3 new/refactored limit names standard-only",
+      "actual_source": "ComplexBinet and VerticalStripAsymptotics strict checks passed",
+      "logs": [
+        "/tmp/DLMF-20261117-root-gamma-strip11.log",
+        "/tmp/DLMF-20261117-root-complex-binet-source2.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Real Gamma saddle coordinate strict monotonicity and surjectivity; positive canonical inverse specification at every real argument",
+      "proofs_saved": 2,
+      "strict_preflight": "exact actual-scope candidate with four untouched original admissions omitted for warning-as-error check; two resolved originals standard-only",
+      "log": "/tmp/DLMF-20261117-root-gamma-saddle-source1.log"
+    },
+    {
+      "owner": "root",
+      "scope": "Global analytic Gamma saddle inverse, full normalized derivative, and absolutely convergent Gaussian saddle substitution",
+      "proofs_saved": 3,
+      "root_total_saved": 67,
+      "strict_actual_scope_preflight": "passed; admission-free558-line source, eight canonical outputs standard-only",
+      "log": "/tmp/DLMF-20261117-root-gamma-saddle-complete2.log",
+      "ordinary_build": "queued/completing before checkpoint6"
+    },
+    {
+      "owner": "root",
+      "scope": "Full positive-real-ray q-gamma positivity and logarithmic convexity",
+      "proofs_saved": 1,
+      "root_total_saved": 68,
+      "strict_preflight": "three proof declarations standard-only; full real-product convergence and reciprocal zero lattice; original head preserved",
+      "log": "/tmp/DLMF-20261117-root-qgamma-convex7.log",
+      "ordinary_build": "initial missing scope corrected; fresh ordinary queued"
+    },
+    {
+      "owner": "root",
+      "scope": "Strict convexity of ordered-base q-gamma logarithmic differences and both comparisons above two",
+      "proofs_saved": 1,
+      "root_total_saved": 69,
+      "strict_actual_scope": "all seven canonical q-gamma proof outputs use standard axioms only",
+      "log": "/tmp/DLMF-20261117-root-qgamma-mono-source1.log",
+      "ordinary_build": "queued"
+    },
+    {
+      "owner": "root",
+      "scope": "General convex unit-step recurrence uniqueness and q-Bohr–Mollerup characterization on the full positive ray",
+      "proofs_saved": 1,
+      "root_total_saved": 70,
+      "strict_preflight": "generic theorem and exact unchanged characterization use only standard axioms; current actual source and compiled audit queued",
+      "log": "/tmp/DLMF-20261117-root-qgamma-characterization2.log",
+      "new_generic_module": "DLMFMathlib.Analysis.Convex.RecurrenceUniqueness",
+      "ordinary_build": "queued"
+    },
+    {
+      "owner": "root",
+      "scope": "q-gamma multiplication at all complex parameters, including totalized poles; general residue-class splitting of infinite shifted factorials",
+      "proofs_saved": 1,
+      "root_total_saved": 71,
+      "strict_actual_scope": "four exact canonical outputs standard-only, including full characterization; registered foundational multisection leaf in same save",
+      "log": "/tmp/DLMF-20261117-root-qgamma-multiplication-source1.log",
+      "ordinary_build": "queued; previous positivity/characterization/base comparison snapshot full20114 passed",
+      "admission_free_module": "DLMF.Gamma.QGammaExtensions"
+    },
+    {
+      "owner": "root",
+      "scope": "Absolute convergence of the full-cut binomial Barnes kernel and all-parameter Barnes first kernel",
+      "proofs_saved": 2,
+      "root_total_saved": 73,
+      "new_module": "DLMF.Gamma.BarnesContours.Integrability",
+      "strict_preflight": "six prototype outputs standard-only; four-helper canonical leaf exact scope strict accepted",
+      "log": "/tmp/DLMF-20261117-root-barnes-integrability13.log",
+      "exact_leaf_log": "/tmp/DLMF-20261117-root-barnes-canonical1.log",
+      "ordinary_build": "passed20124 jobs",
+      "actual_source_checks": "both helper leaf and pruned original parent passed strongest settings",
+      "compiled_axiom_audit": "all6 canonical names matched standard axioms only",
+      "compiled_axiom_log": "/tmp/DLMF-20261117-root-barnes-axioms.log"
+    },
+    {
+      "owner": "root",
+      "scope": "Incomplete-gamma transition coordinate and real coefficient recursion",
+      "proofs_saved": 5,
+      "strict_prototype_axioms": "standard only; five coordinate/inverse outputs and two recurrence outputs",
+      "ordinary_build": "passed20132 jobs after redundant parallel helper removed; layout rebuild queued",
+      "log": "/tmp/DLMF-20261117-root-transition-five-build.log"
+    },
+    {
+      "owner": "root",
+      "scope": "All-real-shape incomplete-Gamma tail and finite remainder, exact scaled-density identity",
+      "proofs_saved": 3,
+      "full_build": "passed20132 jobs",
+      "log": "/tmp/DLMF-20261117-root-parameter-remainder-build.log",
+      "strict_preflights": "generic exponential tangent majorant and all three original proofs standard-only; canonical checks follow"
+    },
+    {
+      "owner": "root",
+      "scope": "Principal-cut generalized exponential-integral Stieltjes representation and absolute integrability",
+      "proofs_saved": 1,
+      "full_build": "passed20132 jobs",
+      "log": "/tmp/DLMF-20261117-root-stieltjes-exponential-build.log",
+      "strict_prototype_axioms": "standard only"
+    },
+    {
+      "owner": "root",
+      "scope": "Complete normalized analytic saddle-map existence and uniqueness",
+      "proofs_saved": 2,
+      "strict_exact_source": "six canonical outputs standard-only; file admission-free",
+      "ordinary_build": "queued",
+      "log": "/tmp/DLMF-20261117-root-quadratic-build.log"
+    },
+    {
+      "owner": "root",
+      "scope": "Normalized beta saddle inverse and removable central amplitude",
+      "proofs_saved": 2,
+      "strict_exact_source": "five canonical outputs standard-only; only old coefficient identification admission retained",
+      "ordinary_build": "passed20136 jobs",
+      "log": "/tmp/DLMF-20261117-root-beta-saddle-build.log",
+      "general_adapter": "MeromorphicAt.analyticAt_logDeriv_sub_principalPart_filled; arbitrary integer meromorphic order via pinned TauCeti principal-part splitting"
+    },
+    {
+      "owner": "root",
+      "scope": "Decreasing beta-to-gamma local inverse with exact curvature normalization",
+      "proofs_saved": 1,
+      "strict_exact_source": "five canonical outputs standard-only",
+      "full_build": "passed20138 jobs",
+      "log": "/tmp/DLMF-20261117-root-beta-gamma-build.log"
+    },
+    {
+      "owner": "root",
+      "scope": "Absolute convergence of both admissible incomplete-Gamma inverse-Laplace contours",
+      "proofs_saved": 1,
+      "strict_exact_source": "standard only",
+      "ordinary_build": "passed20138 jobs",
+      "log": "/tmp/DLMF-20261117-root-gamma-inversion-build.log"
+    },
+    {
+      "owner": "root",
+      "scope": "Right-line incomplete-Gamma inverse Laplace formula via vector-valued bilateral inversion",
+      "proofs_saved": 1,
+      "strict_exact_source": "three canonical outputs standard-only",
+      "ordinary_build": "passed20140 jobs",
+      "log": "/tmp/DLMF-20261117-root-gamma-inversion-right-build.log",
+      "general_adapter": "Complex.integral_vertical_laplace_eq on arbitrary vertical lines, complete complex normed targets; full strongest exact-source preflight passes"
+    },
+    {
+      "owner": "root",
+      "scope": "Upper-ratio gamma contour via simple-pole residue shift",
+      "proofs_saved": 1,
+      "strict_prototype": "standard-only left3.log; full canonical scope awaits fresh compiled imports after broad in-flight rebuild",
+      "ordinary_build": "queued after coherent source saves",
+      "log": "/tmp/DLMF-20261117-root-gamma-inversion-all-build.log"
+    },
+    {
+      "owner": "root",
+      "scope": "Five Ei converging-factor identities and central saddle analyticity; arbitrary-field analytic divided differences",
+      "proofs_saved": 5,
+      "root_total_saved": 96,
+      "ordinary_build": "passed20154",
+      "target_build": "passed10561",
+      "strict_source_checks": "DSlope, GammaSaddle and Ei pruned exact source passed; full Ei direct passed with four unchanged admissions",
+      "compiled_axioms": "11 canonical outputs standard-only",
+      "logs": [
+        "/tmp/DLMF-20261117-root-ei-ordinary1.log",
+        "/tmp/DLMF-20261117-root-ei-targets.log",
+        "/tmp/DLMF-20261117-root-ei-axioms-actual-direct.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Exact Ei remainder principal value, with separate tail convergence; natural-order indented Gamma moment recurrence",
+      "proofs_saved": 1,
+      "root_total_saved": 97,
+      "ordinary_build": "passed20158",
+      "target_build": "passed",
+      "source_checks": "new moment leaf strongest, exact Ei pruned strongest and full-source ordinary direct passed",
+      "compiled_axioms": "4 canonical outputs standard-only",
+      "logs": [
+        "/tmp/DLMF-20261117-root-ei-pv-ordinary1.log",
+        "/tmp/DLMF-20261117-root-ei-pv-targets.log",
+        "/tmp/DLMF-20261117-root-ei-pv-axioms.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Polynomial dependence of every Ei saddle coefficient; all-order central divided differences; exponential derivative parameter API generalized with analytic amplitude",
+      "proofs_saved": 1,
+      "root_total_saved": 98,
+      "ordinary_build": "passed20166",
+      "target_build": "passed10567",
+      "source_checks": "DSlope and ExponentialParameter strongest whole source passed; exact Ei pruned strongest and whole source ordinary direct passed",
+      "compiled_axioms": "9 canonical outputs standard-only",
+      "logs": [
+        "/tmp/DLMF-20261117-root-ei-polynomial-ordinary1.log",
+        "/tmp/DLMF-20261117-root-ei-polynomial-targets.log",
+        "/tmp/DLMF-20261117-root-ei-polynomial-axioms.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Both classical quadratic hypergeometric germs by restriction of proved DLMF15.8.13/.16 transformations",
+      "proofs_saved": 2,
+      "root_total_saved": 100,
+      "ordinary_build": "passed20166",
+      "actual_source": "strongest actual standalone source passed",
+      "compiled_axioms": "both exact canonical names standard-only",
+      "logs": [
+        "/tmp/DLMF-20261117-root-quadratic-germs-ordinary1.log",
+        "/tmp/DLMF-20261117-root-quadratic-germs-actual-direct.log",
+        "/tmp/DLMF-20261117-root-quadratic-germs-axioms.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Inverse square-root quadratic analytic germ with explicit near-origin principal logarithm",
+      "proofs_saved": 1,
+      "root_total_saved": 101,
+      "ordinary_build": "passed20166",
+      "target_build": "passed6887",
+      "source_checks": "actual source and strongest pruned exact source passed",
+      "compiled_axioms": "exact original canonical name standard-only",
+      "logs": [
+        "/tmp/DLMF-20261117-root-inverse-quadratic-ordinary1.log",
+        "/tmp/DLMF-20261117-root-inverse-quadratic-targets.log",
+        "/tmp/DLMF-20261117-root-inverse-quadratic-pruned.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Finite inverse quadratic hypergeometric identity with only retained lower-factor exclusions; foundational finite-Gauss bridge",
+      "proofs_saved": 1,
+      "root_total_saved": 102,
+      "ordinary_build": "passed20170; fresh source-hygiene replay20174",
+      "target_build": "passed10547",
+      "source_checks": "QuadraticGerms strongest passed; SeriesProperties strongest initial unused old proof binder corrected, strongest recheck passed",
+      "compiled_axioms": "six connected canonical names standard-only including the finite original and bridge",
+      "logs": [
+        "/tmp/DLMF-20261117-root-finite-quadratic-ordinary1.log",
+        "/tmp/DLMF-20261117-root-finite-quadratic-ordinary2.log",
+        "/tmp/DLMF-20261117-root-quadratic-e1-series-direct2.log",
+        "/tmp/DLMF-20261117-root-quadratic-e1-axioms.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Exact rotated E1 converging-factor integral by Stieltjes positive rescaling",
+      "proofs_saved": 1,
+      "root_total_saved": 103,
+      "ordinary_build": "passed20174",
+      "target_build": "passed10547",
+      "source_checks": "actual source passed with one unchanged admission; strongest exact pruned source passed",
+      "compiled_axioms": "exact canonical original standard-only",
+      "logs": [
+        "/tmp/DLMF-20261117-root-e1-rotated-ordinary1.log",
+        "/tmp/DLMF-20261117-root-quadratic-e1-e1-pruned-direct.log",
+        "/tmp/DLMF-20261117-root-quadratic-e1-axioms.log"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "Exact normalized Gamma saddle derivatives, reciprocal Stirling convolution, generic analytic Gaussian transport and positive-axis sector adapter",
+      "proofs_saved": 0,
+      "new_public_support_proofs": 12,
+      "validation": "Strongest exact-source preflights and prototype standard-only axioms pass; fresh ordinary build and compiled canonical checks pending.",
+      "sources": [
+        "DLMF/Gamma/SaddleCoefficients.lean",
+        "DLMFMathlib/Analysis/Analytic/GaussianTransport.lean",
+        "DLMFMathlib/Analysis/Asymptotics/WatsonSector.lean"
+      ]
+    },
+    {
+      "owner": "root",
+      "scope": "All-order Gamma central analyticity, full inverse-coordinate Maclaurin series, exact coefficient recursion and six printed central coefficients",
+      "proofs_saved": 4,
+      "root_total_originals": 107,
+      "prototype_axioms": "All13 connected outputs standard-only; strongest canonical-context preflight passes (three moved originals renamed solely in preflight to avoid old compiled declarations).",
+      "integration": "Ordinary rebuild, exact canonical compiled13-name and actual-source checks queued.",
+      "relocations": {
+        "from": "DLMF/IncompleteGamma/UniformAsymptotics.lean",
+        "to": "DLMF/IncompleteGamma/GammaTransitionCoordinates.lean",
+        "declarations": [
+          "DLMF.Confluent.gammaUniformC_maclaurin",
+          "DLMF.Confluent.gammaUniformD_recurrence",
+          "DLMF.Confluent.gammaUniformC_at_zero_printed"
+        ],
+        "preservation": "Exact public heads,tags,docstrings retained; no definitions changed."
+      }
+    },
+    {
+      "owner": "root",
+      "scope": "Exact incomplete-Beta endpoint moments, finite normalized derivative error and full closed-interval uniform remainder",
+      "proofs_saved": 3,
+      "root_total_originals": 110,
+      "validation": "All4 outputs standard-only and strongest exact complete canonical-source preflight passes; ordinary rebuild, actual-source target and compiled canonical4 audit queued.",
+      "source": "DLMF/IncompleteGamma/BetaEndpointError.lean",
+      "log": "/tmp/DLMF-20261117-root-beta-endpoint-preflight1.log",
+      "statements": "All old heads/hypotheses/docs and the approximation definition body preserved."
+    },
+    {
+      "owner": "root",
+      "scope": "Incomplete-Beta upper-parameter equivalent, consecutive ratio and decay/minimality",
+      "proofs_saved": 3,
+      "root_total_originals": 113,
+      "validation": "Exact complete canonical-source strongest preflight andall5 standard-only outputs pass; ordinary andactual canonicalcompiled validationqueued.",
+      "source": "DLMF/IncompleteGamma/BetaOrderMinimality.lean",
+      "log": "/tmp/DLMF-20261117-root-beta-order-preflight1.log",
+      "conventions": "Uses Real integral beta API via proved bridge to continued function; all originalheads/hypotheses/docs unchanged."
+    },
+    {
+      "owner": "root",
+      "scope": "Principal value with asymmetric excision and an infinite integrable upper tail",
+      "proofs_saved": 0,
+      "new_public_support_proofs": 1,
+      "refactored_old_public_proofs": 2,
+      "validation": "Strongest whole-source preflight and all3 new/refactored axiom outputs standard-only. Ordinary/actualsource/compiled3 validationqueued.",
+      "source": "DLMFMathlib/Analysis/Integral/PrincipalValue.lean",
+      "log": "/tmp/DLMF-20261117-root-pv-tail-preflight2.log"
+    },
+    {
+      "owner": "root",
+      "scope": "Exact Ei Gaussian saddle integral and scalar-generic Gaussian pole cutoffs",
+      "proofs_saved": 1,
+      "root_total_originals": 114,
+      "validation": "Full ordinary build, canonical targets, actual source, strongest source with only unchanged uniform-remainder admission omitted, and all9 compiled canonical axiom outputs passed. Generic Gaussian full strongest source passed.",
+      "source": "DLMF/ExpIntegrals/EiConvergingFactors.lean",
+      "support": "DLMFMathlib/Analysis/Integral/GaussianPrincipalValue.lean",
+      "log": "/tmp/DLMF-20261117-root-ei-status.json",
+      "preservation": "All old statements,tags,definition bodies andbranches unchanged."
+    },
+    {
+      "owner": "root",
+      "scope": "Real beta-to-gamma transition global bijection and off-saddle derivative",
+      "proofs_saved": 2,
+      "root_total_originals": 116,
+      "validation": "Full ordinary build, newleaf strongest actualsource, oldparent actualsource, canonicaltargets and all7 exact compiled outputs passed standard-only. Preservation57passed371removed/1825remain and83relocated docstrings.",
+      "source": "DLMF/IncompleteGamma/BetaRealTransition.lean",
+      "relocations": {
+        "from": "DLMF/IncompleteGamma/BetaGammaSaddle.lean",
+        "declarations": [
+          "DLMF.Statistical.Real.betaZeta_strictAntiOn_bijOn",
+          "DLMF.Statistical.Real.hasDerivAt_betaZeta"
+        ],
+        "preservation": "Exact publicheads/hypotheses/docstrings preserved; oldentry publicimport reexports newleaf."
+      },
+      "log": "/tmp/DLMF-20261117-root-beta-transition-status.json"
+    },
+    {
+      "owner": "root",
+      "scope": "Real analytic saddle-phase matching with a prescribed signed derivative",
+      "proofs_saved": 0,
+      "new_public_support_proofs": 1,
+      "source": "DLMFMathlib/Analysis/Analytic/RealSaddleMap.lean",
+      "validation": "Canonicaltarget,strongestactualsource and exactcanonicalcompiled output allpassedstandard-only. Noexistingproofs,heads ordefinitionbodies changed.",
+      "log": "/tmp/DLMF-20261117-root-real-saddle-map-axioms.log"
+    },
+    {
+      "owner": "root",
+      "scope": "Real beta-to-gamma coordinate analyticity and derivative at the removable saddle",
+      "proofs_saved": 1,
+      "root_total_originals": 117,
+      "source": "DLMF/IncompleteGamma/BetaRealTransition.lean",
+      "validation": "Canonical complete-source strongest preflight and all7 connected outputs standard-only; actual targets/direct/compiled7 validation queued behind checkpoint13.",
+      "log": "/tmp/DLMF-20261117-root-beta-central-canonical-preflight1.log",
+      "relocation": "OriginalhasDerivAt_betaZeta_saddle moved with exact head/doc fromBetaGammaSaddle,whose publicimport preserves visibility.",
+      "actual_validation": "Targets, strongest complete source, and exact compiled standard-only axiom audits passed; integrated in checkpoints 13 and 14."
+    },
+    {
+      "owner": "root",
+      "scope": "Uniform sine-integral approximation of square-wave Fourier sums and full rescaled Gibbs profile",
+      "proofs_saved": 2,
+      "root_total_originals": 119,
+      "source": "DLMF/ExpIntegrals/GibbsLimit.lean",
+      "support": "DLMFMathlib/Analysis/Fourier/SineKernelBounds.lean",
+      "validation": "All6 canonical outputs standard-only in strongest complete-source preflight with exact new generic support inlined. Standalone generic strongest source passed. Actual normal-module target/direct/compiled6 validation queued after checkpoint13.",
+      "log": "/tmp/DLMF-20261117-root-gibbs-canonical-inline-preflight1.log",
+      "preservation": "All old theorem heads/docs/definition bodies unchanged; no old proved proof refactors.",
+      "actual_validation": "Targets, strongest complete source, and exact compiled standard-only axiom audits passed; integrated in checkpoints 13 and 14."
+    },
+    {
+      "owner": "root",
+      "scope": "Absolute convergence of the Volterra integral, with an integrable Gamma kernel above every real lower endpoint",
+      "proofs_saved": 1,
+      "root_total_originals": 120,
+      "source": "DLMF/Gamma/Volterra.lean",
+      "validation": "Strongest preflight and checkpoint14 full/target/actual source/compiled axiom checks passed. Original nonnegative-lower-endpoint statement is retained as a corollary of the stronger helper.",
+      "actual_validation": "Target, complete actual-source check, strongest source omitting only the unchanged asymptotic admission, and all four exact compiled standard-only axiom outputs passed.",
+      "validation_record": "/tmp/DLMF-20261118-root-volterra-status.json"
+    },
+    {
+      "owner": "root",
+      "scope": "Absolutely convergent Volterra Laplace transform, including zero lower endpoint",
+      "proofs_saved": 1,
+      "root_total_originals": 121,
+      "source": "DLMF/Gamma/Volterra.lean",
+      "validation": "Strongest exact-source preflight and standard-only canonical proof passed. Actual source/target/compiled validation and final frozen checkpoint16 queued.",
+      "preservation": "Original hypotheses, statement, tag, docstring and definition body retained.",
+      "actual_validation": "Target, complete actual-source check, strongest source omitting only the unchanged asymptotic admission, and all four exact compiled standard-only axiom outputs passed.",
+      "validation_record": "/tmp/DLMF-20261118-root-volterra-status.json"
+    }
+  ],
+  "resolved_declarations": [
+    "DLMF.Airy.ComplexEnvelope.isAirySolution_solution",
+    "DLMF.Airy.ComplexEnvelope.norm_wronskian_solution_adjacent",
+    "DLMF.Airy.ComplexEnvelope.envelope_properties",
+    "DLMF.Airy.ComplexEnvelope.weight_sector_bounds",
+    "DLMF.Airy.ComplexEnvelope.rotation_conjugation",
+    "DLMF.Airy.ComplexEnvelope.errorConstant_bounds",
+    "DLMF.Airy.generalizedAiryA_asymptotic",
+    "DLMF.Airy.generalizedAiryA_negative_odd_asymptotic",
+    "DLMF.Airy.generalizedAiryB_negative_odd_asymptotic",
+    "DLMF.Airy.generalizedAiryB_negative_even_asymptotic",
+    "DLMF.Airy.airyAi_maclaurin_coefficient_recurrence",
+    "DLMF.Airy.real_zero_interlacing_below_transition",
+    "DLMF.Airy.real_derivative_zero_interlacing_below_transition",
+    "DLMF.Airy.ShiftedScorerMoment.integrableOn_value",
+    "DLMF.Airy.ShiftedScorerMoment.value_zero",
+    "DLMF.Airy.ShiftedScorerMoment.value_one",
+    "DLMF.Airy.ShiftedScorerMoment.value_add_two",
+    "DLMF.Airy.ShiftedScorerMoment.value_even_pos",
+    "DLMF.Airy.ShiftedScorerMoment.integral_exp_cubic_eq_scorerHi",
+    "DLMF.AsymptoticApproximations.SimplePoleConnection.tendsto_parameterRecessive_frobenius",
+    "DLMF.AsymptoticApproximations.SimplePoleConnection.tendsto_physical_frobenius_normalizer",
+    "DLMF.AsymptoticApproximations.Real.AiryEnvelope.transition_properties",
+    "DLMF.AsymptoticApproximations.Real.AiryEnvelope.weight_properties",
+    "DLMF.AsymptoticApproximations.Real.AiryEnvelope.modulus_properties",
+    "DLMF.AsymptoticApproximations.Real.AiryEnvelope.phase_representations",
+    "DLMF.AsymptoticApproximations.Real.AiryEnvelope.phase_properties",
+    "DLMF.AsymptoticApproximations.Real.AiryEnvelope.modulus_envelope",
+    "DLMF.AsymptoticApproximations.Real.AiryEnvelope.modulus_isEquivalent",
+    "DLMF.AsymptoticApproximations.Real.AiryEnvelope.derivativeModulus_isEquivalent",
+    "DLMF.AsymptoticApproximations.Real.AiryEnvelope.weight_isEquivalent",
+    "DLMF.AsymptoticApproximations.Real.AiryEnvelope.errorConstant_bounds",
+    "DLMF.AsymptoticApproximations.Real.BesselEnvelope.transition_properties",
+    "DLMF.AsymptoticApproximations.Real.BesselEnvelope.weight_properties",
+    "DLMF.AsymptoticApproximations.Real.BesselEnvelope.modulus_pos",
+    "DLMF.AsymptoticApproximations.Real.BesselEnvelope.phase_representations",
+    "DLMF.AsymptoticApproximations.Real.BesselEnvelope.phase_properties",
+    "DLMF.AsymptoticApproximations.Real.BesselEnvelope.modulus_envelope",
+    "DLMF.AsymptoticApproximations.ComplexBesselComparison.comparison_and_partialSum_equations",
+    "DLMF.AsymptoticApproximations.summable_frobeniusCoeff_of_nonresonant",
+    "DLMF.AsymptoticApproximations.analyticOnNhd_frobeniusAnalyticFactor",
+    "DLMF.AsymptoticApproximations.frobeniusAnalyticFactor_isLinearODE2SolutionOn",
+    "DLMF.AsymptoticApproximations.frobeniusAnalyticFactor_exp_log_isLinearODE2SolutionOn",
+    "DLMF.AsymptoticApproximations.liouvilleGreen_example",
+    "DLMF.AsymptoticApproximations.RankOneComparison.comparison_pair_equations",
+    "DLMF.AsymptoticApproximations.RankOneForcing.coefficient_operator_eq_and_unique",
+    "DLMF.AsymptoticApproximations.RankOne.rankOneCoeff_formal_operator_eq_and_unique",
+    "DLMF.AsymptoticApproximations.RankOne.ParameterData.analyticOnNhd_exponent_coeff",
+    "DLMF.AsymptoticApproximations.frobenius_solutions",
+    "DLMF.AsymptoticApproximations.frobenius_log_solution",
+    "DLMF.BernoulliEuler.bernoulli_two_mul_elementary_bounds",
+    "DLMF.BernoulliEuler.abs_eulerFun_two_mul_le",
+    "DLMF.BernoulliEuler.ComplexOrder.bernoulliPolynomial_natCast",
+    "DLMF.BernoulliEuler.ComplexOrder.eulerPolynomial_natCast",
+    "DLMF.BernoulliEuler.ComplexOrder.exists_bernoulli_generating_log",
+    "DLMF.BernoulliEuler.ComplexOrder.exists_euler_generating_log",
+    "DLMF.BernoulliEuler.ComplexOrder.monic_bernoulliPolynomial",
+    "DLMF.BernoulliEuler.ComplexOrder.exists_polynomial_coeff_bernoulliPolynomial",
+    "DLMF.BernoulliEuler.ComplexOrder.monic_eulerPolynomial",
+    "DLMF.BernoulliEuler.ComplexOrder.exists_polynomial_coeff_eulerPolynomial",
+    "DLMF.BernoulliEuler.tangentNumber_succ",
+    "DLMF.BernoulliEuler.exists_pos_natCast_tangentNumber_odd",
+    "DLMF.Bessel.summableLocallyUniformlyOn_norm_alternatingQuadratic_macdonald",
+    "DLMF.Bessel.isBigO_alternatingQuadratic_macdonald_tail",
+    "DLMF.Bessel.besselJ_sonine_angular",
+    "DLMF.Bessel.besselJ_mul_besselJ_sonine_angular",
+    "DLMF.Bessel.besselJ_complex_laplace_integral",
+    "DLMF.Bessel.integral_exp_mul_besselJ_div",
+    "DLMF.Bessel.integral_besselJ_mul_besselJ_cpow",
+    "DLMF.Bessel.integral_exp_mul_besselJ_eq_cpow",
+    "DLMF.Bessel.integrableOn_and_besselI_eq_angular_sub_ray",
+    "DLMF.Bessel.coeff_besselZeroCorrectionSeries_le_three",
+    "DLMF.Bessel.Real.strictAntiOn_re_besselI_order",
+    "DLMF.Bessel.besselK_ne_zero_of_nonneg_re",
+    "DLMF.Bessel.besselK_isEquivalent_cpow_nhds_zero",
+    "DLMF.Bessel.besselK_zero_isEquivalent_neg_log_nhds_zero",
+    "DLMF.Bessel.integrableOn_nicholson",
+    "DLMF.Bessel.nicholson_integral_of_re_pos",
+    "DLMF.Bessel.tendstoLocallyUniformlyOn_nicholson",
+    "DLMF.Bessel.Real.strictAntiOn_besselJ_sq_add_besselY_sq",
+    "DLMF.Bessel.Real.strictMonoOn_mul_besselJ_sq_add_besselY_sq",
+    "DLMF.Bessel.Real.strictAntiOn_mul_besselJ_sq_add_besselY_sq",
+    "DLMF.Bessel.cylinder_consecutive_zero_gaps_strictMono_or_strictAnti",
+    "DLMF.Bessel.Debye.coefficientU_succ",
+    "DLMF.Bessel.Debye.polynomialU_one",
+    "DLMF.Bessel.Debye.polynomialU_two",
+    "DLMF.Bessel.Debye.natDegree_polynomialU",
+    "DLMF.Bessel.Debye.normalizedFunction_limits",
+    "DLMF.Bessel.im_eq_zero_of_diniNormalized_eq_zero",
+    "DLMF.Bessel.deriv_diniNormalized_ne_zero",
+    "DLMF.Bessel.existsUnique_besselJ_zero_between_diniZeros",
+    "DLMF.Bessel.existsUnique_diniZero_between_besselJ_zeros",
+    "DLMF.Bessel.integral_norm_besselJ_sq_of_diniZero",
+    "DLMF.Bessel.exists_polynomial_forcedModifiedBesselCoefficient",
+    "DLMF.Bessel.forcedModifiedBesselPartialSum_residual",
+    "DLMF.Bessel.integrable_forcedModifiedBesselParticular",
+    "DLMF.Bessel.forcedModifiedBesselParticular_equation",
+    "DLMF.Bessel.besselJOnLog_eq_hankel",
+    "DLMF.Bessel.intervalIntegrable_besselJ_mellin",
+    "DLMF.Bessel.tendsto_integral_besselJ_mellin",
+    "DLMF.Bessel.integrableOn_besselJ_mellin",
+    "DLMF.Bessel.hasAsymptoticExpansion_besselKOnLog",
+    "DLMF.Bessel.hasAsymptoticExpansion_besselIOnLog",
+    "DLMF.Bessel.hasAsymptoticExpansion_hankelH1OnLog",
+    "DLMF.Bessel.hasAsymptoticExpansion_hankelH2OnLog",
+    "DLMF.Bessel.isBigO_besselJOnLog_remainder",
+    "DLMF.Bessel.isBigO_besselYOnLog_remainder",
+    "DLMF.Bessel.isBigO_hankelOnLog_derivative_remainder",
+    "DLMF.Bessel.isBigO_besselIOnLog_two_exponentials",
+    "DLMF.Bessel.nicholson_integral",
+    "DLMF.Bessel.existsUnique_imaginary_deriv_besselJ_zero",
+    "DLMF.Bessel.exists_positive_besselJ_zero_family",
+    "DLMF.Bessel.exists_positive_deriv_besselJ_zero_family",
+    "DLMF.Bessel.besselJ_deriv_positive_zeros_interlace",
+    "DLMF.Bessel.existsUnique_cylinder_zero_between",
+    "DLMF.Bessel.besselY_besselJ_positive_zeros_interlace",
+    "DLMF.Bessel.tendsto_order_mul_besselJ_ratio",
+    "DLMF.Bessel.tendsto_besselY_order_ratio_div",
+    "DLMF.Bessel.tendsto_besselJ_div_besselY_order",
+    "DLMF.Bessel.tendsto_order_mul_besselI_ratio",
+    "DLMF.Bessel.tendsto_besselK_order_ratio_div",
+    "DLMF.Bessel.tendsto_besselI_div_signed_besselK_order",
+    "DLMF.Bessel.tendsto_miller_besselI",
+    "DLMF.Bessel.tendsto_cpow_mul_besselY",
+    "DLMF.Bessel.besselY_zero_sub_log_isBigO",
+    "DLMF.Bessel.besselK_zero_add_log_isBigO",
+    "DLMF.Bessel.deriv_ne_zero_of_bessel_solution_eq_zero",
+    "DLMF.Bessel.iteratedDeriv_two_ne_zero_of_bessel_solution_deriv_eq_zero",
+    "DLMF.Bessel.deriv_re_besselJ_ne_zero_of_eq_zero",
+    "DLMF.Bessel.exists_strictMono_besselJ_positive_zeros",
+    "DLMF.Bessel.Real.besselJ_consecutive_zero_gap",
+    "DLMF.Bessel.Real.exists_strictMono_besselY_positive_zeros",
+    "DLMF.Confluent.Real.integrableOn_erfc_gammaTail_kernel",
+    "DLMF.Confluent.erfc_eq_gammaTail_integral",
+    "DLMF.Confluent.ExponentialConvergingFactor.value_eq_rotated_integral",
+    "DLMF.Confluent.EiConvergingFactor.upper_bank_multiplier",
+    "DLMF.Confluent.EiConvergingFactor.hasPrincipalValueIoi_value",
+    "DLMF.Confluent.EiConvergingFactor.value_differential_equation",
+    "DLMF.Confluent.EiConvergingFactor.value_succ",
+    "DLMF.Confluent.EiConvergingFactor.analyticAt_regularizedAmplitude_zero",
+    "DLMF.Confluent.EiConvergingFactor.value_eq_gaussian_integral",
+    "DLMF.Confluent.EiConvergingFactor.coefficient_zero",
+    "DLMF.Confluent.EiConvergingFactor.exists_polynomial_coefficient",
+    "DLMF.Confluent.Real.squareWaveFourierSum_sinIntegral_uniform",
+    "DLMF.Confluent.Real.tendsto_squareWaveFourierSum_scaled",
+    "DLMF.Gamma.isIntegrable_barnes_binomial",
+    "DLMF.Gamma.isIntegrable_barnes_first",
+    "DLMF.Gamma.intervalIntegrable_and_betaIntegral_eq_sin_cos",
+    "DLMF.Gamma.exists_norm_Gamma_stirling_global_bounds",
+    "DLMF.Gamma.exists_norm_Gamma_add_stirling_global_bounds",
+    "DLMF.Gamma.exists_norm_Gamma_add_div_Gamma_global_bounds",
+    "DLMF.Gamma.logGamma_stirling_remainder_eq_integral",
+    "DLMF.Gamma.tendstoLocallyUniformlyOn_prymSeries",
+    "DLMF.Gamma.inv_Gamma_eq_hankel_fixed_radius",
+    "DLMF.Gamma.tendsto_hankel_small_arc",
+    "DLMF.Gamma.digamma_integral_algebraic",
+    "DLMF.Gamma.digamma_integral_exponential",
+    "DLMF.Gamma.logGamma_integral_malmsten",
+    "DLMF.Gamma.logGamma_integral_binet_exponential",
+    "DLMF.Gamma.logGamma_integral_binet_arctan",
+    "DLMF.Gamma.logGamma_eq_sum_sub_periodicBernoulli_integral",
+    "DLMF.Gamma.tendstoLocallyUniformlyOn_GammaSeq",
+    "DLMF.Gamma.tendstoLocallyUniformly_weierstrassGamma_prod",
+    "DLMF.Gamma.qGamma_pos_logConvex",
+    "DLMF.Gamma.eq_qGamma_of_logConvex",
+    "DLMF.Gamma.qGamma_multiplication",
+    "DLMF.Gamma.differentiable_inv_qGamma",
+    "DLMF.Gamma.inv_qGamma_eq_zero_iff",
+    "DLMF.Gamma.qGamma_mono_of_two_lt",
+    "DLMF.Gamma.Real.gammaSaddleCoordinate_strictMonoOn_bijOn",
+    "DLMF.Gamma.Real.gammaSaddleCoordinate_eq_gammaUniformEtaOnLog",
+    "DLMF.Gamma.Real.gammaSaddleInverse_spec",
+    "DLMF.Gamma.Real.analyticAt_gammaSaddleInverse_zero",
+    "DLMF.Gamma.Real.hasDerivAt_gammaSaddleInverse",
+    "DLMF.Gamma.Real.Gamma_eq_gaussian_saddle_integral",
+    "DLMF.Gamma.logGamma_stirling_sector",
+    "DLMF.Gamma.gammaStirlingCoeff_eq_stirlingG",
+    "DLMF.Gamma.stirlingG_series_eq_exp",
+    "DLMF.Gamma.stirlingRatioG_series_eq_exp",
+    "DLMF.Gamma.gammaStirlingCoeff_recurrence",
+    "DLMF.Gamma.scaledGamma_sector_expansion",
+    "DLMF.Gamma.inv_scaledGamma_sector_expansion",
+    "DLMF.Gamma.Gamma_ratio_sector_expansion",
+    "DLMF.Gamma.Gamma_ratio_centered_sector_expansion",
+    "DLMF.Gamma.integrableOn_logGammaStieltjesRemainder",
+    "DLMF.Gamma.logGammaStieltjesRemainder_eq_integral",
+    "DLMF.Gamma.norm_logGammaStieltjesRemainder_le",
+    "DLMF.Gamma.logGammaStieltjesRemainder_sign_and_norm_lt",
+    "DLMF.Gamma.tendstoUniformlyOn_norm_Gamma_vertical_div",
+    "DLMF.Gamma.Volterra.integrableOn_value",
+    "DLMF.Gamma.Volterra.integral_exp_mul_value",
+    "DLMF.Hypergeometric.generalizedHypergeometric_empty_empty",
+    "DLMF.Hypergeometric.generalizedHypergeometric_singleton_empty",
+    "DLMF.Hypergeometric.mul_regularizedGaussHypergeometric_one_one_two",
+    "DLMF.Hypergeometric.arctan_eq_regularizedGaussHypergeometric",
+    "DLMF.Hypergeometric.eventuallyEq_quadratic_well_poised",
+    "DLMF.Hypergeometric.eventuallyEq_quadratic_double_lower",
+    "DLMF.Hypergeometric.tendsto_regularizedGaussHypergeometric_div_log_left_one",
+    "DLMF.Hypergeometric.eventuallyEq_quadratic_inverse_sqrt",
+    "DLMF.Hypergeometric.generalizedHypergeometricTruncated_quadratic_inverse_sqrt",
+    "DLMF.Statistical.norm_betaAuxF_le_pochhammer",
+    "DLMF.Statistical.norm_regularizedIncompleteBeta_sub_endpointApproximation_le",
+    "DLMF.Statistical.exists_betaEndpointApproximation_uniform_remainder",
+    "DLMF.Statistical.betaGammaLocalInverse_spec",
+    "DLMF.Statistical.Real.betaZeta_strictAntiOn_bijOn",
+    "DLMF.Statistical.Real.hasDerivAt_betaZeta_saddle",
+    "DLMF.Statistical.Real.hasDerivAt_betaZeta",
+    "DLMF.Statistical.betaGammaMomentCoefficient_recurrence",
+    "DLMF.Statistical.Real.regularizedIncompleteBeta_add_nat_isEquivalent",
+    "DLMF.Statistical.Real.tendsto_regularizedIncompleteBeta_add_nat_ratio",
+    "DLMF.Statistical.Real.tendsto_regularizedIncompleteBeta_add_nat_zero",
+    "DLMF.Statistical.betaSymmetricSaddleInverse_spec",
+    "DLMF.Statistical.analyticAt_betaSymmetricSaddleAmplitude",
+    "DLMF.Confluent.integrable_gammaInversionKernel",
+    "DLMF.Confluent.regularizedGamma_eq_vertical_integral",
+    "DLMF.Confluent.regularizedIncompleteGammaQ_eq_vertical_integral",
+    "DLMF.Confluent.Real.gammaTransitionEta_strictMonoOn_bijOn",
+    "DLMF.Confluent.gammaUniformEtaOnLog_ofReal",
+    "DLMF.Confluent.Real.analyticAt_gammaTransitionInverse_zero",
+    "DLMF.Confluent.Real.gammaTransitionInverse_zero_hasDerivAt",
+    "DLMF.Confluent.gammaUniformC_real_coordinate_succ",
+    "DLMF.Confluent.analyticAt_gammaUniformC_real_coordinate_zero",
+    "DLMF.Confluent.integral_Ioi_exp_neg_mul_rpow_eq_upperIncompleteGamma",
+    "DLMF.Confluent.norm_integral_Ioi_le_upperIncompleteGamma",
+    "DLMF.Confluent.upperIncompleteGammaOnLog_eq_sum_add_shift",
+    "DLMF.Confluent.norm_upperIncompleteGamma_le_of_lt_argument",
+    "DLMF.Confluent.norm_upperIncompleteGamma_remainder_le",
+    "DLMF.Confluent.gamma_density_scaled_identity",
+    "DLMF.Confluent.expIntegralE_eq_stieltjes_integral_slitPlane",
+    "DLMF.Confluent.gammaUniformC_maclaurin",
+    "DLMF.Confluent.gammaUniformD_recurrence",
+    "DLMF.Confluent.gammaUniformC_at_zero_printed",
+    "DLMF.Legendre.legendre_heine_uniform_full_exterior",
+    "DLMF.Legendre.tendsto_associatedP_neg_order_scaled_one",
+    "DLMF.Legendre.tendsto_olverQ_scaled_cobounded",
+    "DLMF.Legendre.tendsto_olverQ_zero_order_div_log_one",
+    "DLMF.Legendre.legendreQ_eq_finite_weighted_integral",
+    "DLMF.Legendre.legendreQPoly_eval_eq_convolution",
+    "DLMF.Legendre.intervalIntegrable_neumann_kernel",
+    "DLMF.Legendre.legendreQ_nat_eq_neumann_integral",
+    "DLMF.Legendre.tendsto_neumann_principalValue_ferrersQ",
+    "DLMF.Legendre.legendreP_eq_even_add_odd_hypergeometric",
+    "DLMF.Legendre.deriv_legendreP_zero",
+    "DLMF.Legendre.hasSum_legendreP_logarithmic_endpoint",
+    "DLMF.Legendre.hasAsymptoticExpansion_associatedQ_zero_order",
+    "DLMF.Legendre.associatedQ_zero_order_isEquivalent",
+    "DLMF.Legendre.analyticAt_associatedQ_degree",
+    "DLMF.Legendre.meromorphicAt_associatedQ_degree",
+    "DLMF.Legendre.tendsto_add_one_mul_associatedQ_degree_neg_one",
+    "DLMF.OrthogonalPolynomials.jacobi_darboux_asymptotic",
+    "DLMF.OrthogonalPolynomials.jacobiExtended_quadratic_even",
+    "DLMF.OrthogonalPolynomials.eq_jacobiExtended_of_orthogonal_and_endpoint",
+    "DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_norm_of_nonzero",
+    "DLMF.OrthogonalPolynomials.integral_laguerreExtended_besselJ",
+    "DLMF.OrthogonalPolynomials.integral_laguerreExtended_hankel",
+    "DLMF.OrthogonalPolynomials.tendsto_degree_mul_jacobi_zero_angle",
+    "DLMF.OrthogonalPolynomials.jacobiExtended_shifted_zero_lt_of_first_parameter_lt",
+    "DLMF.OrthogonalPolynomials.jacobiExtended_shifted_zero_lt_of_second_parameter_lt",
+    "DLMF.OrthogonalPolynomials.legendrePolynomialP_darboux_leading_uniform",
+    "DLMF.OrthogonalPolynomials.legendrePolynomialP_stieltjes_uniform",
+    "DLMF.OrthogonalPolynomials.hasSum_legendreStieltjesTerm",
+    "DLMF.OrthogonalPolynomials.legendrePolynomialP_hilb_uniform",
+    "DLMF.OrthogonalPolynomials.legendreCoeff_eq_integral_derivative",
+    "DLMF.OrthogonalPolynomials.tendstoUniformlyOn_legendre_plane_wave",
+    "DLMF.OrthogonalPolynomials.existsUnique_orthonormal_polynomials",
+    "DLMF.OrthogonalPolynomials.eval_eq_zero_mem_interior_convexHull_support",
+    "DLMF.OrthogonalPolynomials.orthonormal_polynomials_recurrence",
+    "DLMF.OrthogonalPolynomials.exists_zero_between_consecutive_orthogonal_polynomial_zeros",
+    "DLMF.OrthogonalPolynomials.jacobiExtended_mehler_heine_uniform_cos",
+    "DLMF.OrthogonalPolynomials.jacobiExtended_mehler_heine_uniform_quadratic",
+    "DLMF.OrthogonalPolynomials.existsUnique_orthogonal_polynomials_leadingCoeff",
+    "DLMF.OrthogonalPolynomials.askeyWilson_orthogonal",
+    "DLMF.OrthogonalPolynomials.qGegenbauer_orthogonal",
+    "DLMF.OrthogonalPolynomials.askeyWilson_asymptotic",
+    "DLMF.OrthogonalPolynomials.qGegenbauer_recurrence",
+    "DLMF.OrthogonalPolynomials.hasSum_qGegenbauer_generating",
+    "DLMF.OrthogonalPolynomials.qGegenbauer_integral_mul",
+    "DLMF.OrthogonalPolynomials.continuousQHermiteLaurent_recurrence",
+    "DLMF.OrthogonalPolynomials.hasSum_continuousQHermiteLaurent_generating",
+    "DLMF.OrthogonalPolynomials.continuousQHermiteLaurent_mul",
+    "DLMF.OrthogonalPolynomials.hasSum_continuousQHermiteLaurent_poisson",
+    "DLMF.OrthogonalPolynomials.tendsto_gauss_quadrature",
+    "DLMF.OrthogonalPolynomials.kernel_evaluation_extremum",
+    "DLMF.OrthogonalPolynomials.secondKindPolynomial_recurrence",
+    "DLMF.OrthogonalPolynomials.secondKindPolynomial_div_eq_sum",
+    "DLMF.OrthogonalPolynomials.tendstoLocallyUniformlyOn_secondKindPolynomial_div",
+    "DLMF.OrthogonalPolynomials.szegoAskeyQ_orthogonal",
+    "DLMF.OrthogonalPolynomials.continuousHahn_integral_mul",
+    "DLMF.QHypergeometric.askey_wilson_integral",
+    "DLMF.QHypergeometric.VeryWellPoised.coefficient_one",
+    "DLMF.QHypergeometric.VeryWellPoised.qPhiTerm_eq_coefficient",
+    "DLMF.QHypergeometric.VeryWellPoised.hasSum_six_phi_five",
+    "DLMF.QSeries.tendstoLocallyUniformly_qPochhammer",
+    "DLMF.QSeries.analyticOnNhd_qPochhammerInf",
+    "DLMF.SphericalHarmonics.ultrasphericalPolynomial_addition_of_pos",
+    "DLMF.SphericalHarmonics.tendsto_ultrasphericalPolynomial_div_at_one_zero",
+    "DLMF.SphericalHarmonics.tendstoUniformlyOn_poissonKernel_gegenbauer",
+    "DLMF.Struve.angerA_scaled_saddle",
+    "DLMF.Struve.angerScaledB_initial",
+    "DLMF.Struve.struveL_scaled_equiv",
+    "DLMF.Struve.ScorerTransition.inverse_spec",
+    "DLMF.Struve.ScorerTransition.hasSum_inverse_jacobian",
+    "Complex.exists_isAnalyticSaddleMap",
+    "Complex.IsAnalyticSaddleMap.eventuallyEq",
+    "Asymptotics.tendsto_sqrt_mul_integral_exp_of_finite_minima",
+    "MeasureTheory.contDiffOn_weightedRayPrimitive",
+    "MeasureTheory.iteratedDeriv_weightedRayPrimitive",
+    "MeasureTheory.weightedRayPrimitive_differential_equation",
+    "MeasureTheory.contDiffOn_weightedRayPrimitive_succ",
+    "Complex.exists_norm_sin_pi_mul_bounds_of_dist_int",
+    "Complex.exists_norm_sin_pi_mul_add_bounds_of_dist_int",
+    "Complex.exists_abs_re_mul_log_sub_log_le",
+    "Complex.exists_resonant_primitive",
+    "Complex.exists_affineLiouvilleGreenCoefficientSequence",
+    "Complex.liouvilleGreen_comparison_pair",
+    "Complex.affineLiouvilleGreenPartialSum_residual",
+    "Complex.complexGreen_derivative_coupling_error",
+    "Complex.complexGreen_error_integral_and_bound",
+    "Complex.exists_complexLiouvilleGreenData",
+    "Complex.exists_isComplexLiouvilleGreenCoefficientSequence",
+    "Complex.liouvilleGreenPartialSum_residual",
+    "Complex.analyticOnNhd_liouvilleGreen_logarithmic_coefficient",
+    "Complex.liouvilleGreen_logarithmic_coefficient_recurrence",
+    "Complex.deriv_liouvilleGreenPartialSum",
+    "Complex.liouville_normal_equation",
+    "ODE.existsUnique_secondOrder_continuous_interval",
+    "ODE.wronskian_eq_exp_integral_continuous",
+    "ODE.fundamentalPair_iff_linearIndependent_iff_wronskian",
+    "ODE.reduction_of_order_continuous",
+    "ODE.IsRecessiveAt.exists_smul_eq",
+    "ODE.forcedTurningPointPartialSum_residual",
+    "PowerSeries.coeff_ordinary_second_order",
+    "PowerSeries.indicial_eq_zero_of_formal_frobenius",
+    "PowerSeries.coeff_formal_frobenius",
+    "Complex.norm_frobenius_coefficient_le",
+    "Complex.exists_norm_frobenius_coefficient_le",
+    "ODE.existsUnique_linearCombination_of_wronskian_ne_zero",
+    "ODE.WeightedVolterra.Data.norm_iterate_succ_sub_le",
+    "ODE.WeightedVolterra.Data.existsUnique_isSolution",
+    "ODE.WeightedVolterra.tendsto_selfForcingBound_zero",
+    "ODE.WeightedVolterra.Data.norm_isSolution_le_selfForcingBound",
+    "Complex.inhomogeneousExpansionPartialSum_residual",
+    "Complex.inhomogeneousExpansionError_equation",
+    "Complex.norm_inhomogeneousTwoTailError_le_of_integrable",
+    "Complex.norm_inhomogeneousTwoTailError_le_of_exponential",
+    "LiouvilleGreen.RealInterval.Data.exists_exponential",
+    "LiouvilleGreen.RealInterval.Data.exists_oscillatory_pair",
+    "LiouvilleGreen.integrable_errorDensity_of_power_at_zero",
+    "LiouvilleGreen.integrable_errorDensity_of_power_atTop",
+    "LiouvilleGreen.integrable_errorDensity_inverseSquare_split",
+    "Complex.IsComplexLiouvilleGreenCoefficientSequence.comp_phase",
+    "Complex.exists_analytic_extension_liouvilleGreenCoefficient_at_doublePole",
+    "Complex.exists_analytic_extension_liouvilleGreenCoefficient_at_infinity",
+    "ODE.continuousOn_parametric_linear_ode",
+    "ODE.differentiable_parametric_linear_ode",
+    "ODE.differentiable_complex_parametric_linear_ode",
+    "Complex.PicardSeries.norm_term_le",
+    "Complex.PicardSeries.analyticOnNhd_term",
+    "Complex.PicardSeries.deriv_term_add_one",
+    "Complex.PicardSeries.deriv_deriv_term_add_one",
+    "Complex.PicardSeries.tendstoUniformlyOn_sum_range_term",
+    "Complex.PicardSeries.solution_properties",
+    "Real.schwarzian_quotient_comp",
+    "Real.iteratedDeriv_liouville_inverse",
+    "Real.exp_mul_le_of_abs_logDeriv_le",
+    "Complex.reduction_of_order_of_primitives",
+    "Complex.exists_reduction_of_order",
+    "Complex.monomial_scaled_solution",
+    "ODE.analytic_turningPointDisplacement",
+    "ODE.IsSimplePoleCoefficientSequence.B_eq_weightedRayPrimitive",
+    "ODE.exists_simplePoleCoefficientSequence_real",
+    "ODE.simplePolePartialSum_residual",
+    "ODE.SimplePoleScaling.dilated_residual",
+    "ODE.SimplePoleScaling.exists_local_principalCut_parameterization",
+    "Complex.SimpleTurningPoint.exists_three_principal_arcs",
+    "Real.exists_zero_sin_add_error",
+    "Real.existsUnique_zero_sin_add_error",
+    "Real.exists_sin_error_zero_sequence",
+    "ODE.product_symmetricSquare_equation",
+    "Complex.exists_analytic_power_liouville_coordinate",
+    "Complex.exists_analytic_power_liouville_coordinate_of_zero_residue",
+    "Complex.compound_comparison_residual",
+    "Complex.power_liouville_simplePole_residual",
+    "ODE.IsTurningPointCoefficientSequence.B_eq_weightedRayPrimitive",
+    "ODE.exists_turningPointCoefficientSequence_real",
+    "ODE.exists_turningPointCoefficientSequence_complex",
+    "ODE.turningPointPartialSum_residual",
+    "ODE.RealTurningPoint.regularity",
+    "ODE.RealTurningPoint.coordinate_integrals",
+    "ODE.RealTurningPoint.inverse_properties",
+    "ODE.RealTurningPoint.continuousOn_perturbation",
+    "ODE.RealTurningPoint.perturbation_eq_away",
+    "ODE.RealTurningPoint.transformed_equation",
+    "Real.exists_analytic_simplePole_liouville_coordinate",
+    "Real.exists_analytic_simplePole_liouville_data",
+    "ODE.TwoTurningPoints.barrierAction_pos",
+    "ODE.TwoTurningPoints.flux_identity",
+    "Complex.tendstoLocallyUniformly_euler_sin_prod",
+    "Complex.tendstoLocallyUniformlyOn_cot_series",
+    "Complex.hasSum_one_div_add_intCast_sq",
+    "Complex.tendstoLocallyUniformlyOn_one_div_add_intCast_sq",
+    "contDiff_periodicBernoulli",
+    "hasDerivAt_periodicBernoulli",
+    "tendsto_periodicBernoulli_one_sides",
+    "PowerSeries.natCast_mul_coeff_logOf",
+    "PowerSeries.coeff_inv_eq_sum_Icc"
+  ],
+  "suspected_false_statements": [
+    {
+      "declaration": "DLMF.AsymptoticApproximations.frobenius_log_solution",
+      "file": "DLMF/AsymptoticApproximations/ODE/Singularities.lean",
+      "status": "Original statement formally refuted; approved correction installed and verified with standard axioms only.",
+      "counterexample": "f=g=0, fs=gs=0, z0=0, R=1, alpha1=alpha2=0, N=0. Indicial polynomial has simple roots0 and1, yet both chosen parameters may be0. The claimed c=1 logarithmic solution of y''=0 cannot have an analytic remainder at0.",
+      "missing_hypothesis": "Repeated indicial root whenN=0; minimal checked proposal hdouble : N=0 → 2*alpha1+fs0-1=0.",
+      "approval": "User explicitly approved installation: Yes, install please.",
+      "review_packet": "FrobeniusLogReview.json",
+      "evidence": "FrobeniusLogReview.json retains the original counterexample; FrobeniusLogCorrection.json records the installed header and full verification.",
+      "correction_record": "FrobeniusLogCorrection.json",
+      "counterexample_scope": "The original statement without hdouble."
+    },
+    {
+      "declaration": "DLMF.OrthogonalPolynomials.tendsto_sum_legendreCoeff_of_one_sided_bound",
+      "file": "DLMF/OrthogonalPolynomials/LegendreSeries.lean",
+      "status": "formally false; complete strict Lean counterexample uses standard axioms only; original theorem/admission unchanged",
+      "counterexample": "f(t)=(1-t)^(-3/4), x=0, fm=fp=1. Globally L1 and locally smooth, but on degrees4k, legendreCoeff(f,4k)*P_(4k)(0) tends to a strictly positive constant, so summands do not tend to0.",
+      "missing_hypothesis": "Endpoint-weighted integrability, such as integrability of f(t)/(1-t^2)^(1/4), rather than ordinary L1 alone.",
+      "review_packet": "LegendreConvergenceReview.json",
+      "approval": "Any correction deferred to the end; independent proof work continues.",
+      "evidence": "Full 221-line counterexample source, SHA256 and 12-name standard-only axiom log embedded in LegendreConvergenceReview.json."
+    }
+  ],
+  "deferred_questions": [
+    "Review the formally refuted Fourier–Legendre convergence theorem; ordinary global L1 is insufficient. Counterexample is in LegendreConvergenceReview.json; an endpoint-weighted correction still needs a replacement proof."
+  ],
+  "latest_source_audit": {
+    "path": "/tmp/DLMF-frobenius-install-final-preservation.json",
+    "completed_original_admissions_including_approved_corrections": 405,
+    "completed_original_admissions": 405,
+    "remaining_direct_admissions": 1791,
+    "moved_public_docstrings_checked": 95,
+    "approved_statement_corrections": [
+      "DLMF.AsymptoticApproximations.frobenius_log_solution"
+    ],
+    "correction_record": "FrobeniusLogCorrection.json",
+    "status": "passed"
+  },
+  "agent_reports": [
+    "/tmp/DLMF-20261116-bessel-report.json",
+    "/tmp/DLMF-20261116-polynomials-report.json",
+    "/tmp/DLMF-20261116-ode-report.json",
+    "/tmp/DLMF-20261118-bessel-report.json"
+  ],
+  "current_work": "Requested installation and all validation completed. The canonical Frobenius theorem is proved with its approved conditional double-root hypothesis. The unrelated Legendre convergence statement remains unchanged.",
+  "checkpoints": [
+    {
+      "build": "passed, 19954 jobs",
+      "log": "/tmp/DLMF-20261116-root-periodic-absolute-scope-build.log",
+      "axiom_inventory": "/tmp/DLMF-20261116-checkpoint1-audit-names.json",
+      "axiom_log": "/tmp/DLMF-20261116-checkpoint1-axioms.log",
+      "status": "passed, all159 names standard axioms only",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "build": "passed,19992 jobs",
+      "log": "/tmp/DLMF-20261116-polynomials-ordinary8.log",
+      "status": "Earlier integration snapshot passed; expanded current-source validation remains queued."
+    },
+    {
+      "build": "passed,19994 jobs; all changed modules targeted",
+      "log": "/tmp/DLMF-20261116-checkpoint2-build.log",
+      "status_record": "/tmp/DLMF-20261116-checkpoint2-status.json",
+      "source_preservation": "136 original admissions removed;2060 remaining; no statement,tag or definition changes",
+      "axiom_inventory": "/tmp/DLMF-20261116-checkpoint2-audit-names.json",
+      "axiom_verification": "/tmp/DLMF-20261116-checkpoint2-axiom-verification.json",
+      "axiom_log": "/tmp/DLMF-20261116-checkpoint2-axioms.log",
+      "status": "passed,all317 names standard axioms only;35 root source directs passed; source hashes unchanged",
+      "import_survey": "passed; no foundational/Basic-closure/missing-module/cycle violations; no new two-way area pairs against committed baseline",
+      "file_lengths": "all2351 Lean sources at most1500 lines",
+      "diff_check": "passed"
+    },
+    {
+      "build": "passed,20026 jobs; every changed module targeted",
+      "status_record": "/tmp/DLMF-20261116-checkpoint3-status.json",
+      "axiom_inventory": "/tmp/DLMF-20261116-checkpoint3-audit-names.json",
+      "axiom_log": "/tmp/DLMF-20261116-checkpoint3-axioms.log",
+      "source_preservation": "161 original admissions removed,2035 remaining; statements,tags,definition bodies preserved",
+      "status": "passed,all387 names standard-only;50 root actual-source directs; source hashes unchanged",
+      "import_survey": "passed; new Legendre–OrthogonalPolynomials pair recorded; no foundation violations or file cycles",
+      "file_lengths": "all2362 Lean files at most1500 lines",
+      "regressions": "all4 audit regression tests passed"
+    },
+    {
+      "name": "checkpoint4-first-attempt",
+      "state": "failed",
+      "record": "/tmp/DLMF-20261116-checkpoint4-status.json",
+      "reason": "Root Arctan.lean lacked open scoped Topology for newly used neighborhood notation; actual-source one-line scope fix saved and standalone strict check passed.",
+      "replacement": "/tmp/DLMF-20261116-checkpoint4b-status.json, queued"
+    },
+    {
+      "name": "checkpoint4b",
+      "state": "passed",
+      "record": "/tmp/DLMF-20261116-checkpoint4b-status.json",
+      "resolved_original_admissions": 195,
+      "remaining_admissions": 2001,
+      "full_build_jobs": 20054,
+      "all_changed_targets": "passed",
+      "compiled_audit_names": 524,
+      "compiled_axioms": "standard only; exact name/count set matched",
+      "root_actual_source_directs": 66,
+      "source_hashes": "unchanged throughout",
+      "imports_lengths_diff_and_audit_regressions": "passed; final blank documentation lines trimmed after initial diff check",
+      "new_two_way_area_pairs": [
+        [
+          "Legendre",
+          "OrthogonalPolynomials"
+        ]
+      ]
+    },
+    {
+      "status": "passed",
+      "status_record": "/tmp/DLMF-20261117-checkpoint5-status.json",
+      "build": "passed,20080 jobs; all changed module targets passed",
+      "resolved_count": 221,
+      "remaining_admissions": 1975,
+      "canonical_compiled_axiom_names": 623,
+      "root_actual_source_directs": 82,
+      "source_hashes": "unchanged",
+      "imports_lengths_diff_and_regressions": "passed"
+    },
+    {
+      "status": "passed",
+      "status_record": "/tmp/DLMF-20261117-checkpoint6-status.json",
+      "build": "passed,20100 jobs; all changed module targets passed",
+      "resolved_count": 240,
+      "remaining_admissions": 1956,
+      "canonical_compiled_axiom_names": 728,
+      "root_actual_source_directs": 94,
+      "source_hashes": "unchanged",
+      "imports_lengths_diff_and_regressions": "passed"
+    },
+    {
+      "name": "checkpoint7",
+      "status": "passed",
+      "status_record": "/tmp/DLMF-20261117-checkpoint7-status.json",
+      "source_hold": "released after all checks",
+      "expected_original_removals": 251,
+      "build": "passed20120 jobs; all changed targets passed",
+      "resolved_count": 251,
+      "remaining_admissions": 1945,
+      "canonical_compiled_axiom_names": 822,
+      "root_actual_source_directs": 100,
+      "source_hashes": "unchanged",
+      "imports_lengths_diff_and_regressions": "passed",
+      "started_utc": "2026-11-17 04:57:44 UTC",
+      "finished_utc": "2026-11-17 05:02:54 UTC"
+    },
+    {
+      "name": "checkpoint8",
+      "status": "passed",
+      "status_record": "/tmp/DLMF-20261117-checkpoint8-status.json",
+      "source_hold": "released after all checks",
+      "build": "passed20136 jobs; all changedtargets passed",
+      "resolved_count": 271,
+      "remaining_admissions": 1925,
+      "canonical_compiled_axiom_names": 910,
+      "root_actual_source_directs": 108,
+      "source_hashes": "unchanged",
+      "imports_lengths_diff_and_regressions": "passed",
+      "started_utc": "2026-11-17 06:24:25 UTC",
+      "finished_utc": "2026-11-17 06:29:30 UTC"
+    },
+    {
+      "name": "checkpoint9",
+      "status": "formatting check failed only",
+      "status_record": "/tmp/DLMF-20261117-checkpoint9-status.json",
+      "full_build": "passed20144",
+      "compiled_axioms": "978standardonly",
+      "root_directs": 116,
+      "source_hashes": "unchanged",
+      "failure": "RogersAndHermite trailing whitespace; trimmed whitespace only, then repeated checkpoint9b"
+    },
+    {
+      "name": "checkpoint9b",
+      "status": "passed",
+      "status_record": "/tmp/DLMF-20261117-checkpoint9b-status.json",
+      "source_hold": "released after all checks",
+      "build": "passed20144 jobs; all changedtargets passed",
+      "resolved_count": 290,
+      "remaining_admissions": 1906,
+      "canonical_compiled_axiom_names": 978,
+      "root_actual_source_directs": 116,
+      "source_hashes": "unchanged",
+      "imports_lengths_diff_and_regressions": "passed",
+      "started_utc": "2026-11-17 07:40:58 UTC",
+      "finished_utc": "2026-11-17 07:46:31 UTC"
+    },
+    {
+      "name": "checkpoint10",
+      "status": "passed",
+      "status_record": "/tmp/DLMF-20261117-checkpoint10-status.json",
+      "source_hold": "released after all checks",
+      "build": "passed20166 jobs; all changed targets passed",
+      "resolved_count": 309,
+      "remaining_admissions": 1887,
+      "canonical_compiled_axiom_names": 1052,
+      "root_actual_source_directs": 126,
+      "source_hashes": "unchanged",
+      "imports_lengths_diff_and_regressions": "passed",
+      "started_utc": "2026-11-17 08:36:15 UTC",
+      "finished_utc": "2026-11-17 08:41:59 UTC"
+    },
+    {
+      "status": "checkpoint11 stopped at full build failure",
+      "status_record": "/tmp/DLMF-20261117-checkpoint11-status.json",
+      "cause": "New global simp attribute on regularizedGaussHypergeometric_zero fires before two old Airy explicit rewrites. OP removed only the new simp attribute; all old Airy proofs unchanged. Fresh integration pending.",
+      "source_hold": "released after failed build; coherent follow-on batches saved."
+    },
+    {
+      "status": "passed",
+      "status_record": "/tmp/DLMF-20261117-checkpoint11b-status.json",
+      "build": "passed20,192 andall changedtargets",
+      "axiom_inventory": "/tmp/DLMF-20261117-checkpoint11b-audit-names.json",
+      "axiom_verification": "1163 exact compiled outputs; standard axioms only; no extra/missing outputs",
+      "actual_source_checks": 141,
+      "preservation": "352 removed/1844 remain; all originalheads/tags/defs preserved;81 moved docstrings checked",
+      "other_checks": "import survey/comparison,lengths,diff,4 auditregressions pass; all source hashes stable",
+      "finished_utc": "2026-11-17 11:49:17 UTC",
+      "source_hold": "released11:50UTC"
+    },
+    {
+      "prefix": "/tmp/DLMF-20261117-checkpoint12",
+      "state": "passed",
+      "started_utc": "2026-11-17 14:06:02 UTC",
+      "finished_utc": "2026-11-17 14:15:59 UTC",
+      "full_build_jobs": 20222,
+      "resolved_count": 379,
+      "remaining_admissions": 1817,
+      "canonical_standard_axiom_outputs": 1244,
+      "root_actual_source_checks": 164,
+      "preservation_imports_lengths_diff_regressions": "all passed",
+      "source_hashes": "unchanged throughout checkpoint"
+    },
+    {
+      "prefix": "/tmp/DLMF-20261117-checkpoint13",
+      "state": "passed",
+      "started_utc": "2026-11-17 14:23:11 UTC",
+      "finished_utc": "2026-11-17 14:37:50 UTC",
+      "full_build_jobs": 20228,
+      "resolved_count": 391,
+      "remaining_admissions": 1805,
+      "canonical_standard_axiom_outputs": 1277,
+      "root_actual_source_checks": 167,
+      "preservation_imports_lengths_diff_regressions": "all passed",
+      "source_hashes": "unchanged throughout checkpoint"
+    },
+    {
+      "prefix": "/tmp/DLMF-20261118-checkpoint14",
+      "state": "passed",
+      "started_utc": "2026-11-18 18:01:12 UTC",
+      "finished_utc": "2026-11-18 18:20:19 UTC",
+      "full_build_jobs": 20230,
+      "resolved_count": 394,
+      "remaining_admissions": 1802,
+      "canonical_standard_axiom_outputs": 1286,
+      "root_actual_source_checks": 169,
+      "preservation_imports_lengths_diff_regressions": "all passed",
+      "source_hashes": "unchanged throughout checkpoint"
+    },
+    {
+      "prefix": "/tmp/DLMF-20261118-checkpoint15",
+      "state": "checks require review",
+      "disposition": "superseded by final frozen checkpoint16",
+      "started_utc": "2026-11-18 18:28:48 UTC",
+      "finished_utc": "2026-11-18 19:39:24 UTC",
+      "full_build_jobs": 20230,
+      "resolved_count": 404,
+      "remaining_admissions": 1792,
+      "canonical_standard_axiom_outputs": 1306,
+      "root_actual_source_checks": 169,
+      "all_build_proof_preservation_imports_lengths_diff_regressions": "passed",
+      "source_changes_during_checkpoint": [
+        "DLMF/Struve/Asymptotics/ScorerTransition.lean"
+      ],
+      "reason": "Required Filter/Topology scope repair and subsequent accepted Scorer proof saved during the older checkpoint. Final source files are frozen for fresh checkpoint16."
+    },
+    {
+      "prefix": "/tmp/DLMF-20261118-checkpoint16",
+      "state": "passed",
+      "started_utc": "2026-11-18 19:43:38 UTC",
+      "finished_utc": "2026-11-18 19:47:04 UTC",
+      "full_build_jobs": 20230,
+      "resolved_count": 404,
+      "remaining_admissions": 1792,
+      "canonical_standard_axiom_outputs": 1306,
+      "root_actual_source_checks": 170,
+      "root_actual_source_checks_reused_after_hash_match": 169,
+      "preservation_imports_lengths_diff_regressions": "all passed",
+      "source_hashes": "unchanged throughout checkpoint"
+    }
+  ],
+  "audit_utility_fix": {
+    "issue": "An equation-style definition head included the following declaration attributes. Definition text remained unchanged.",
+    "regression_tests": "python3 -B scripts/test_verify_proof_preservation.py: 4 pass",
+    "preservation_after_fix": "passed, 92 original admissions removed, no statement/tag/definition changes"
+  },
+  "new_two_way_area_pairs": [
+    [
+      "AsymptoticApproximations",
+      "OrthogonalPolynomials"
+    ],
+    [
+      "Bessel",
+      "OrthogonalPolynomials"
+    ],
+    [
+      "Gamma",
+      "IncompleteGamma"
+    ],
+    [
+      "Legendre",
+      "OrthogonalPolynomials"
+    ],
+    [
+      "OrthogonalPolynomials",
+      "QHypergeometric"
+    ]
+  ],
+  "integration_corrections": [
+    {
+      "module": "DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.LatticeExpansions",
+      "correction": "Added its own direct Mathlib.Analysis.Complex.LocallyUniformLimit proof import for differentiation of the locally uniform cotangent series. Flattened preflight had inherited that import from the inlined generic adapter; original heads and proofs unchanged.",
+      "validation": "Actual LatticeExpansions standalone strict check passed with direct LocallyUniformLimit import; ordinary rebuild queued."
+    },
+    {
+      "module": "DLMF.Hypergeometric.Basic.SpecialValues",
+      "correction": "Removed only the new global simp attribute on regularizedGaussHypergeometric_zero; retained theorem/head/proof and old Airy explicit rewrites.",
+      "validation": "OP exact strongest source passed; fresh ordinary integration queued."
+    },
+    {
+      "scope": "Obsolete broad20220 graph afternewAWleaf registration",
+      "observation": "Oldgraph OPumbrella missingAskeyWilsonAsymptotics.olean; nextfreshordinary52andcheckpoint12 include registeredleaf. No mathematicalsource repair needed.",
+      "log": "/tmp/DLMF-build.log"
+    },
+    {
+      "scope": "ScorerTransition source packaging",
+      "change": "Add the missing Filter open and scoped Topology open present in the successful temporary preflight. No theorem statement or definition changes.",
+      "validation": "Exact actual-source checks and frozen checkpoint16 pending.",
+      "superseded_checkpoint": "/tmp/DLMF-20261118-checkpoint15-status.json"
+    }
+  ],
+  "resumed_utc": "2026-11-18 17:58:58 UTC",
+  "resume_authorization": "User requested Please continue; continuing the proof effort with three parallel agents and validating saved sources first.",
+  "continuation_20261118": {
+    "resumed_utc": "2026-11-18 17:58:58 UTC",
+    "removed_original_admissions": 10,
+    "resolved_declarations": [
+      "Complex.SimpleTurningPoint.exists_three_principal_arcs",
+      "DLMF.AsymptoticApproximations.SimplePoleConnection.tendsto_parameterRecessive_frobenius",
+      "DLMF.AsymptoticApproximations.SimplePoleConnection.tendsto_physical_frobenius_normalizer",
+      "DLMF.Gamma.Volterra.integral_exp_mul_value",
+      "DLMF.OrthogonalPolynomials.szegoAskeyQ_orthogonal",
+      "DLMF.QHypergeometric.VeryWellPoised.coefficient_one",
+      "DLMF.QHypergeometric.VeryWellPoised.hasSum_six_phi_five",
+      "DLMF.QHypergeometric.VeryWellPoised.qPhiTerm_eq_coefficient",
+      "DLMF.Struve.ScorerTransition.hasSum_inverse_jacobian",
+      "DLMF.Struve.ScorerTransition.inverse_spec"
+    ],
+    "originals_removed_by_owner": {
+      "root": 1,
+      "bessel_continuation": 2,
+      "ode_continuation": 3,
+      "polynomial_continuation": 4
+    },
+    "verification": "Passed: frozen checkpoint16 full20,230/all targets/preservation/1,306 exact standard-only compiled outputs/170 actual-file checks (169 successful byte-identical checks reused)/imports/lengths/diff/4 regressions. Final agents: Scorer4,ODE10,polynomials455 (242 private) exact compiled standard-only outputs plus target/actual-source/strong checks. All final Lean source hashes still match the passed checkpoint.",
+    "final_agent_validation_records": [
+      "/tmp/DLMF-20261118-bessel-report.json",
+      "/tmp/DLMF-20261118-ode-validation176-result.json",
+      "/tmp/DLMF-20261118-polynomials-final52-validation.json",
+      "/tmp/DLMF-20261118-root-volterra-status.json"
+    ],
+    "final_source_hash_verification": {
+      "matched_files": 357,
+      "mismatches": [],
+      "baseline_head_unchanged": true
+    }
+  },
+  "finished_continuation_utc": "2026-11-18 19:52:37 UTC",
+  "frobenius_correction_installation": {
+    "approval": "User: Yes, install please.",
+    "completed_utc": "2026-11-18 20:16:09 UTC",
+    "declaration": "DLMF.AsymptoticApproximations.frobenius_log_solution",
+    "added_hypothesis": "hdouble : N = 0 → 2 * α₁ + fs 0 - 1 = 0",
+    "admissions_removed": 1,
+    "validation": {
+      "status": "passed",
+      "full_build_jobs": 20234,
+      "targeted_modules": 4,
+      "actual_source_checks": "Complete Singularities and DLMFMathlib umbrella passed.",
+      "strongest_source_checks": "Both new generic modules and the complete corrected Frobenius prefix passed warnings-as-errors and tactic unused-variable analysis.",
+      "compiled_axiom_outputs": 1329,
+      "new_or_corrected_outputs": 23,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axiom_outputs_exact": true,
+      "preservation": "Exactly the approved conditional-double-root hypothesis; no other original statement/tag/definition change.",
+      "imports_lengths_diff_and_four_audit_regressions": "passed",
+      "new_two_way_area_pairs": [],
+      "status_record": "/tmp/DLMF-frobenius-install-final-status.json",
+      "source_hashes": {
+        "DLMF/AsymptoticApproximations/ODE/Singularities.lean": "173653d1db6eddffbfde2b470172b027bee0e0dbfc5366fb759e4c02668c53b1",
+        "DLMFMathlib/Analysis/ODE/ResonantCoefficients.lean": "00d6f50a5aa1c2aa49c91bc6b5b1e1f7a96c17e8a00173beff461bbbe246171d",
+        "DLMFMathlib/Analysis/Complex/LogarithmicPair.lean": "7d721ee62c374a36823b7225fa165fa11525745e4b3c819971a051932f5b1c80",
+        "DLMFMathlib.lean": "0599c7e75952096081d8767b416e09dc21710b10c286ff3a9f01172f83a38c32"
+      },
+      "source_digest_matches_preservation_audit": true
+    }
+  }
+}

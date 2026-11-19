@@ -5,202 +5,253 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.SecondKind
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.Bessel.CylinderMagnitude.Bounds
+public import DLMF.Bessel.NicholsonIntegral
+public import Mathlib.Analysis.SpecialFunctions.Arsinh
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.HyperbolicRatio
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import DLMF.Bessel.Elementary
-import DLMF.Bessel.KIntegralRep
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
-# Magnitudes and monotonicity of cylinder functions
+# Ordinary-cylinder magnitudes
 
-Modified-cylinder monotonicity and absence of zeros in the closed right half-plane
-are Olver, *Asymptotics and Special Functions*, Chapter 7, Theorems 8.1–8.2,
-pp. 251–252. Nicholson's integral and the resulting ordinary-cylinder magnitude
-monotonicity are Chapter 9, Theorem 7.1, pp. 340–342. All complex powers retain
-the principal branch, and small-argument statements approach through the slit plane.
-The argument monotonicity proofs use the proved derivative and positivity API and Mathlib's
-real derivative-sign criteria; order monotonicity of `K` follows from its positive cosh
-integral. The half-order magnitude uses the elementary closed forms.
+Nicholson's integral determines the magnitude of the ordinary cylinder functions.
+The magnitude decreases with its positive argument. Multiplication by the argument
+reverses this monotonicity below the half-order threshold and preserves it above
+the threshold; at the two half-orders this product is constant.
 -/
 
 public noncomputable section
-
-open Complex Set Filter MeasureTheory
+open Complex Set Filter MeasureTheory Asymptotics
 open scoped Topology Real Asymptotics
-
 namespace DLMF.Bessel
 
-/-- `I_nu(x)` strictly increases with positive argument for nonnegative real order.
-Olver, Chapter 7, Theorem 8.1, p. 251. Positivity is already supplied by
-`besselI_ofReal_pos`. -/
-theorem Real.strictMonoOn_re_besselI {ν : ℝ} (hν : 0 ≤ ν) :
-    StrictMonoOn (fun x : ℝ => (besselI ν x).re) (Ioi 0) := by
-  have hd (x : ℝ) (hx : 0 < x) :
-      HasDerivAt (fun x : ℝ => (besselI ν x).re)
-        (((ν : ℂ) / x * besselI ν x + besselI (ν + 1) x).re) x := by
-    exact (hasDerivAt_besselI (ν := (ν : ℂ)) (Or.inl (by simpa using hx))).real_of_complex
-  apply strictMonoOn_of_deriv_pos (convex_Ioi 0)
-  · intro x hx
-    exact (hd x hx).continuousAt.continuousWithinAt
-  · intro x hx
-    rw [interior_Ioi] at hx
-    rw [(hd x hx).deriv]
-    obtain ⟨i, hi, hI⟩ := besselI_ofReal_pos (ν := ν) (by linarith) hx
-    obtain ⟨j, hj, hJ⟩ := besselI_ofReal_pos (ν := ν + 1) (by linarith) hx
-    have hcast : ((ν : ℂ) + 1) = ((ν + 1 : ℝ) : ℂ) := by push_cast; rfl
-    rw [hcast, hI, hJ]
-    simp only [← ofReal_div, ← ofReal_mul, ← ofReal_add, ofReal_re]
-    exact add_pos_of_nonneg_of_pos (mul_nonneg (div_nonneg hν hx.le) hi.le) hj
+/-- The change of variables `u = x sinh t` in the real Nicholson kernel. -/
+theorem integrableOn_and_integral_nicholson_rescaled (ν : ℝ) {x : ℝ} (hx : 0 < x) :
+    IntegrableOn (fun u : ℝ => (besselK 0 ((2 * u : ℝ) : ℂ)).re *
+      (Real.cosh (2 * ν * Real.arsinh (u / x)) / Real.cosh (Real.arsinh (u / x))))
+        (Ioi 0) ∧
+    (∫ u : ℝ in Ioi 0, (besselK 0 ((2 * u : ℝ) : ℂ)).re *
+      (Real.cosh (2 * ν * Real.arsinh (u / x)) / Real.cosh (Real.arsinh (u / x)))) =
+    x * ∫ t : ℝ in Ioi 0,
+      (besselK 0 ((2 * x * Real.sinh t : ℝ) : ℂ)).re * Real.cosh (2 * ν * t) := by
+  let f : ℝ → ℝ := fun t => x * Real.sinh t
+  let G : ℝ → ℝ := fun u => (besselK 0 ((2 * u : ℝ) : ℂ)).re *
+    (Real.cosh (2 * ν * Real.arsinh (u / x)) / Real.cosh (Real.arsinh (u / x)))
+  let R : ℝ → ℝ := fun t =>
+    (besselK 0 ((2 * x * Real.sinh t : ℝ) : ℂ)).re * Real.cosh (2 * ν * t)
+  have hder (t : ℝ) : HasDerivAt f (x * Real.cosh t) t :=
+    (Real.hasDerivAt_sinh t).const_mul x
+  have hinj : InjOn f (Ioi 0) := by
+    intro t _ u _ h
+    exact Real.sinh_injective (mul_left_cancel₀ hx.ne' h)
+  have himage : f '' Ioi 0 = Ioi 0 := by
+    ext u
+    constructor
+    · rintro ⟨t, ht, rfl⟩
+      exact mul_pos hx (Real.sinh_pos_iff.mpr ht)
+    · intro hu
+      refine ⟨Real.arsinh (u / x), Real.arsinh_pos_iff.mpr (div_pos hu hx), ?_⟩
+      dsimp only [f]
+      rw [Real.sinh_arsinh, mul_div_cancel₀ _ hx.ne']
+  have hpoint (t : ℝ) : |x * Real.cosh t| • G (f t) = x * R t := by
+    dsimp only [G, f, R]
+    rw [mul_div_cancel_left₀ _ hx.ne', Real.arsinh_sinh,
+      abs_of_pos (mul_pos hx (Real.cosh_pos t)), smul_eq_mul]
+    field_simp
+  have hreal (t : ℝ) :
+      (besselK 0 (2 * (x : ℂ) * Real.sinh t) * cosh (2 * (ν : ℂ) * t)).re = R t := by
+    have ha : 2 * (x : ℂ) * Real.sinh t = ((2 * x * Real.sinh t : ℝ) : ℂ) := by
+      push_cast
+      ring
+    have hc : cosh (2 * (ν : ℂ) * (t : ℂ)) = (Real.cosh (2 * ν * t) : ℂ) := by
+      rw [show 2 * (ν : ℂ) * (t : ℂ) = ((2 * ν * t : ℝ) : ℂ) by push_cast; ring,
+        ← Complex.ofReal_cosh]
+    rw [ha, hc, mul_re]
+    simp only [ofReal_re, ofReal_im, mul_zero, sub_zero, R]
+  have hRi : IntegrableOn R (Ioi 0) := by
+    have h := (integrableOn_nicholson (ν := (ν : ℂ)) (z := (x : ℂ))
+      (by simpa using hx)).re
+    exact h.congr (Eventually.of_forall hreal)
+  have hi : IntegrableOn (fun t => |x * Real.cosh t| • G (f t)) (Ioi 0) := by
+    exact (hRi.const_mul x).congr (Eventually.of_forall fun t => (hpoint t).symm)
+  have hswap := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi
+    (fun t _ => (hder t).hasDerivWithinAt) hinj G
+  rw [himage] at hswap
+  constructor
+  · rw [← himage]
+    exact (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi
+      (fun t _ => (hder t).hasDerivWithinAt) hinj G).mpr hi
+  · simpa only [hpoint, MeasureTheory.integral_const_mul] using hswap
 
-/-- `K_nu(x)` strictly decreases with positive argument. Olver, Chapter 7,
-Theorem 8.1, p. 251; order symmetry extends the assertion to every real order. -/
-theorem Real.strictAntiOn_re_besselK (ν : ℝ) :
-    StrictAntiOn (fun x : ℝ => (besselK ν x).re) (Ioi 0) := by
-  have hd (x : ℝ) (hx : 0 < x) :
-      HasDerivAt (fun x : ℝ => (besselK ν x).re)
-        (((ν : ℂ) / x * besselK ν x - besselK (ν + 1) x).re) x := by
-    exact (hasDerivAt_besselK (ν : ℂ) (Or.inl (by simpa using hx))).real_of_complex
-  apply strictAntiOn_of_deriv_neg (convex_Ioi 0)
-  · intro x hx
-    exact (hd x hx).continuousAt.continuousWithinAt
-  · intro x hx
-    rw [interior_Ioi] at hx
-    rw [(hd x hx).deriv]
-    have hr := besselK_add_sub (ν := (ν : ℂ))
-      (Or.inl (by simpa using hx) : (x : ℂ) ∈ slitPlane)
-    obtain ⟨i, hi, hI⟩ := besselK_ofReal_pos (ν - 1) hx
-    obtain ⟨j, hj, hJ⟩ := besselK_ofReal_pos (ν + 1) hx
-    have hm : ((ν : ℂ) - 1) = ((ν - 1 : ℝ) : ℂ) := by push_cast; rfl
-    have hp : ((ν : ℂ) + 1) = ((ν + 1 : ℝ) : ℂ) := by push_cast; rfl
-    rw [hm, hp, hI, hJ] at hr
-    rw [hp, hJ]
-    have heq : (ν : ℂ) / x * besselK ν x - j = -((i : ℂ) + j) / 2 := by
-      linear_combination (1 / 2 : ℂ) * hr
-    rw [heq]
-    simp only [← ofReal_add, ← ofReal_neg, ← ofReal_ofNat, ← ofReal_div, ofReal_re]
-    linarith
+/-- The squared magnitude times the argument is a fixed Macdonald integral. -/
+theorem mul_besselJ_sq_add_besselY_sq_eq_nicholson_integral (ν : ℝ)
+    {x : ℝ} (hx : 0 < x) :
+    x * (besselJ ν x ^ 2 + besselY ν x ^ 2).re =
+      (8 / Real.pi ^ 2) * ∫ u : ℝ in Ioi 0, (besselK 0 ((2 * u : ℝ) : ℂ)).re *
+        (Real.cosh (2 * ν * Real.arsinh (u / x)) / Real.cosh (Real.arsinh (u / x))) := by
+  have hpoint (t : ℝ) :
+      (besselK 0 (2 * (x : ℂ) * Real.sinh t) * cosh (2 * (ν : ℂ) * t)).re =
+        (besselK 0 ((2 * x * Real.sinh t : ℝ) : ℂ)).re * Real.cosh (2 * ν * t) := by
+    have ha : 2 * (x : ℂ) * Real.sinh t = ((2 * x * Real.sinh t : ℝ) : ℂ) := by
+      push_cast
+      ring
+    have hc : cosh (2 * (ν : ℂ) * (t : ℂ)) = (Real.cosh (2 * ν * t) : ℂ) := by
+      rw [show 2 * (ν : ℂ) * (t : ℂ) = ((2 * ν * t : ℝ) : ℂ) by push_cast; ring,
+        ← Complex.ofReal_cosh]
+    rw [ha, hc, mul_re]
+    simp only [ofReal_re, ofReal_im, mul_zero, sub_zero]
+  have h := congrArg Complex.re
+    (nicholson_integral_of_re_pos (ν := (ν : ℂ)) (z := (x : ℂ)) (by simpa using hx))
+  have hc : (8 / (Real.pi : ℂ) ^ 2) = ((8 / Real.pi ^ 2 : ℝ) : ℂ) := by push_cast; rfl
+  rw [hc, mul_re] at h
+  simp only [ofReal_re, ofReal_im, zero_mul, sub_zero] at h
+  have hre : (∫ t : ℝ in Ioi 0, besselK 0 (2 * (x : ℂ) * Real.sinh t) *
+      cosh (2 * (ν : ℂ) * t)).re = ∫ t : ℝ in Ioi 0,
+      (besselK 0 (2 * (x : ℂ) * Real.sinh t) * cosh (2 * (ν : ℂ) * t)).re :=
+    (integral_re (integrableOn_nicholson (ν := (ν : ℂ))
+      (z := (x : ℂ)) (by simpa using hx))).symm
+  rw [hre] at h
+  simp_rw [hpoint] at h
+  rw [h, (integrableOn_and_integral_nicholson_rescaled ν hx).2]
+  ring
 
-/-- For fixed positive argument, `I_nu` decreases strictly with positive order.
-Olver, Chapter 7, Theorem 8.1, p. 251. -/
-theorem Real.strictAntiOn_re_besselI_order {x : ℝ} (hx : 0 < x) :
-    StrictAntiOn (fun ν : ℝ => (besselI ν x).re) (Ioi 0) := by
-  sorry
-
-/-- For fixed positive argument, `K_nu` increases strictly with nonnegative order.
-Olver, Chapter 7, Theorem 8.1, p. 251. -/
-theorem Real.strictMonoOn_re_besselK_order {x : ℝ} (hx : 0 < x) :
-    StrictMonoOn (fun ν : ℝ => (besselK ν x).re) (Ici 0) := by
-  have hz : 0 < (x : ℂ).re := hx
-  have hexp (μ : ℝ) : Integrable (fun t : ℝ => Real.exp (-x * Real.cosh t + μ * t)) := by
-    simpa [besselKKernel, Complex.exp_re] using
-      (integrable_besselKKernel (ν := (μ : ℂ)) hz).re
-  have hint (μ : ℝ) :
-      Integrable (fun t : ℝ => Real.exp (-x * Real.cosh t) * Real.cosh (μ * t)) := by
-    convert ((hexp μ).add (hexp (-μ))).div_const 2 using 1
-    funext t
-    simp only [Pi.add_apply]
-    rw [Real.cosh_eq (μ * t), Real.exp_add, Real.exp_add]
-    rw [show -μ * t = -(μ * t) by ring]
-    ring
-  have hvalue (μ : ℝ) : (besselK μ x).re =
-      ∫ t : ℝ in Ioi 0, Real.exp (-x * Real.cosh t) * Real.cosh (μ * t) := by
-    rw [besselK_eq_integral_cosh (μ : ℂ) hz]
-    have heq : (fun t : ℝ => exp (-((x : ℂ) * Real.cosh t)) * cosh ((μ : ℂ) * t)) =
-        fun t => ((Real.exp (-x * Real.cosh t) * Real.cosh (μ * t) : ℝ) : ℂ) := by
-      funext t
-      simp only [ofReal_mul, ofReal_neg, ofReal_exp, ofReal_cosh, neg_mul]
-    rw [heq, integral_complex_ofReal, ofReal_re]
-  intro μ hμ ν hν hlt
-  dsimp only
-  rw [hvalue μ, hvalue ν, ← sub_pos, ← integral_sub (hint ν).integrableOn (hint μ).integrableOn]
-  have hpos (t : ℝ) (ht : 0 < t) :
-      0 < Real.exp (-x * Real.cosh t) * Real.cosh (ν * t) -
-        Real.exp (-x * Real.cosh t) * Real.cosh (μ * t) := by
-    apply sub_pos.mpr
-    apply mul_lt_mul_of_pos_left _ (Real.exp_pos _)
-    exact Real.cosh_strictMonoOn (mul_nonneg hμ ht.le) (mul_nonneg hν ht.le)
-      (mul_lt_mul_of_pos_right hlt ht)
-  apply (setIntegral_pos_iff_support_of_nonneg_ae ?_
-    ((hint ν).integrableOn.sub (hint μ).integrableOn)).2
-  · have heq : Function.support ((fun t : ℝ =>
-        Real.exp (-x * Real.cosh t) * Real.cosh (ν * t)) -
-          (fun t => Real.exp (-x * Real.cosh t) * Real.cosh (μ * t))) ∩ Ioi 0 = Ioi 0 := by
-      ext t
-      constructor
-      · exact And.right
-      · intro ht
-        exact ⟨(hpos t ht).ne', ht⟩
-    rw [heq]
-    simp
-  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    exact (hpos t ht).le
-
-/-- The Macdonald function with real order has no zero in the closed right
-half-plane away from the origin. Olver, Chapter 7, Theorem 8.2, p. 252. -/
-theorem besselK_ne_zero_of_nonneg_re (ν : ℝ) {z : ℂ} (hz : z ≠ 0) (hre : 0 ≤ z.re) :
-    besselK ν z ≠ 0 := by
-  sorry
-
-/-- The small-argument leading term of `K_nu` for positive real order, on the
-principal cut. Olver, Chapter 7, §8, p. 252. -/
-theorem besselK_isEquivalent_cpow_nhds_zero {ν : ℝ} (hν : 0 < ν) :
-    (fun z : ℂ => besselK ν z) ~[𝓝[slitPlane] 0]
-      (fun z : ℂ => Gamma ν / 2 * (z / 2) ^ (-(ν : ℂ))) := by
-  sorry
-
-/-- The logarithmic leading term of `K_0` at the origin, on the principal cut.
-Olver, Chapter 7, §8, p. 252. -/
-theorem besselK_zero_isEquivalent_neg_log_nhds_zero :
-    besselK 0 ~[𝓝[slitPlane] 0] (fun z : ℂ => -log z) := by
-  sorry
-
-/-- Nicholson's kernel is absolutely integrable for arbitrary complex order and
-argument in the right half-plane. Olver, Chapter 9, Theorem 7.1, pp. 340–342. -/
-theorem integrableOn_nicholson {ν z : ℂ} (hz : 0 < z.re) :
-    IntegrableOn (fun t : ℝ =>
-      besselK 0 (2 * z * Real.sinh t) * cosh (2 * ν * t)) (Ioi 0) := by
-  sorry
-
-/-- Nicholson's integral for complex argument in the right half-plane. Olver,
-Chapter 9, Theorem 7.1, pp. 340–342. The existing `nicholson_integral` is its
-real-argument specialization. -/
-theorem nicholson_integral_of_re_pos {ν z : ℂ} (hz : 0 < z.re) :
-    besselJ ν z ^ 2 + besselY ν z ^ 2 =
-      8 / (Real.pi ^ 2 : ℂ) *
-        ∫ t in Ioi (0 : ℝ), besselK 0 (2 * z * Real.sinh t) * cosh (2 * ν * t) := by
-  sorry
-
-/-- The truncated Nicholson integrals converge locally uniformly in both order and
-right-half-plane argument. Olver, Chapter 9, Theorem 7.1, pp. 340–342. -/
-theorem tendstoLocallyUniformlyOn_nicholson :
-    TendstoLocallyUniformlyOn
-      (fun T : ℝ => fun p : ℂ × ℂ =>
-        ∫ t in (0 : ℝ)..T, besselK 0 (2 * p.2 * Real.sinh t) * cosh (2 * p.1 * t))
-      (fun p : ℂ × ℂ =>
-        (Real.pi ^ 2 : ℂ) / 8 * (besselJ p.1 p.2 ^ 2 + besselY p.1 p.2 ^ 2))
-      atTop {p : ℂ × ℂ | 0 < p.2.re} := by
-  sorry
 
 /-- The squared ordinary-cylinder magnitude strictly decreases with positive
 argument for every real order. Olver, Chapter 9, Theorem 7.1, p. 341. -/
 theorem Real.strictAntiOn_besselJ_sq_add_besselY_sq (ν : ℝ) :
     StrictAntiOn (fun x : ℝ => (besselJ ν x ^ 2 + besselY ν x ^ 2).re) (Ioi 0) := by
-  sorry
+  let R : ℝ → ℝ → ℝ := fun x t =>
+    (besselK 0 ((2 * x * Real.sinh t : ℝ) : ℂ)).re * Real.cosh (2 * ν * t)
+  have hpoint (x t : ℝ) :
+      (besselK 0 (2 * (x : ℂ) * Real.sinh t) * cosh (2 * (ν : ℂ) * t)).re = R x t := by
+    have ha : 2 * (x : ℂ) * Real.sinh t = ((2 * x * Real.sinh t : ℝ) : ℂ) := by
+      push_cast
+      ring
+    have hc : cosh (2 * (ν : ℂ) * (t : ℂ)) = (Real.cosh (2 * ν * t) : ℂ) := by
+      rw [show 2 * (ν : ℂ) * (t : ℂ) = ((2 * ν * t : ℝ) : ℂ) by push_cast; ring,
+        ← Complex.ofReal_cosh]
+    rw [ha, hc, mul_re]
+    simp only [ofReal_re, ofReal_im, mul_zero, sub_zero, R]
+  have hint (x : ℝ) (hx : 0 < x) : IntegrableOn (R x) (Ioi 0) := by
+    have h : IntegrableOn (fun t : ℝ =>
+        (besselK 0 (2 * (x : ℂ) * Real.sinh t) * cosh (2 * (ν : ℂ) * t)).re) (Ioi 0) :=
+      (integrableOn_nicholson (ν := (ν : ℂ)) (z := (x : ℂ)) (by simpa using hx)).re
+    exact h.congr (Eventually.of_forall fun t => hpoint x t)
+  have hformula (x : ℝ) (hx : 0 < x) :
+      (besselJ ν x ^ 2 + besselY ν x ^ 2).re =
+        (8 / Real.pi ^ 2) * ∫ t : ℝ in Ioi 0, R x t := by
+    have h := congrArg Complex.re
+      (nicholson_integral_of_re_pos (ν := (ν : ℂ)) (z := (x : ℂ)) (by simpa using hx))
+    have hc : (8 / (Real.pi : ℂ) ^ 2) = ((8 / Real.pi ^ 2 : ℝ) : ℂ) := by push_cast; rfl
+    rw [hc, mul_re] at h
+    simp only [ofReal_re, ofReal_im, zero_mul, sub_zero] at h
+    have hre : (∫ t : ℝ in Ioi 0, besselK 0 (2 * (x : ℂ) * Real.sinh t) *
+        cosh (2 * (ν : ℂ) * t)).re = ∫ t : ℝ in Ioi 0,
+        (besselK 0 (2 * (x : ℂ) * Real.sinh t) * cosh (2 * (ν : ℂ) * t)).re :=
+      (integral_re (integrableOn_nicholson (ν := (ν : ℂ))
+        (z := (x : ℂ)) (by simpa using hx))).symm
+    rw [hre] at h
+    simpa only [hpoint] using h
+  intro x hx y hy hxy
+  have hlt (t : ℝ) (ht : 0 < t) : R y t < R x t := by
+    have hs : 0 < Real.sinh t := Real.sinh_pos_iff.mpr ht
+    have harg : 2 * x * Real.sinh t < 2 * y * Real.sinh t :=
+      mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hxy two_pos) hs
+    have hk := (Real.strictAntiOn_re_besselK 0)
+      (mul_pos (mul_pos two_pos hx) hs) (mul_pos (mul_pos two_pos hy) hs) harg
+    exact mul_lt_mul_of_pos_right hk (Real.cosh_pos _)
+  have hpos : 0 < ∫ t : ℝ in Ioi 0, R x t - R y t := by
+    have hnonneg : 0 ≤ᵐ[volume.restrict (Ioi 0)] (fun t => R x t - R y t) := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      exact (sub_pos.mpr (hlt t ht)).le
+    apply (integral_pos_iff_support_of_nonneg_ae hnonneg ((hint x hx).sub (hint y hy))).mpr
+    have hs : Ioi (0 : ℝ) ⊆ Function.support (fun t => R x t - R y t) := by
+      intro t ht
+      exact (sub_pos.mpr (hlt t ht)).ne'
+    have hp : 0 < (volume.restrict (Ioi (0 : ℝ))) (Ioi (0 : ℝ)) := by simp
+    exact hp.trans_le (measure_mono hs)
+  rw [integral_sub (hint x hx) (hint y hy)] at hpos
+  dsimp only
+  rw [hformula y hy, hformula x hx]
+  exact mul_lt_mul_of_pos_left (sub_pos.mp hpos) (by positivity)
 
 /-- Multiplication by the argument reverses the magnitude monotonicity when the
 order has modulus below `1/2`. Olver, Chapter 9, Theorem 7.1, p. 341. -/
 theorem Real.strictMonoOn_mul_besselJ_sq_add_besselY_sq {ν : ℝ} (hν : |ν| < 1 / 2) :
     StrictMonoOn (fun x : ℝ => x * (besselJ ν x ^ 2 + besselY ν x ^ 2).re) (Ioi 0) := by
-  sorry
+  let G : ℝ → ℝ → ℝ := fun x u => (besselK 0 ((2 * u : ℝ) : ℂ)).re *
+    (Real.cosh (2 * ν * Real.arsinh (u / x)) / Real.cosh (Real.arsinh (u / x)))
+  have hi (x : ℝ) (hx : 0 < x) : IntegrableOn (G x) (Ioi 0) :=
+    (integrableOn_and_integral_nicholson_rescaled ν hx).1
+  have ha : |2 * ν| < 1 := by rw [abs_mul, abs_of_pos two_pos]; linarith
+  intro x hx y hy hxy
+  have hlt (u : ℝ) (hu : 0 < u) : G x u < G y u := by
+    have harg : Real.arsinh (u / y) < Real.arsinh (u / x) :=
+      Real.arsinh_strictMono ((div_lt_div_iff₀ hy hx).mpr (mul_lt_mul_of_pos_left hxy hu))
+    have hr := (_root_.Real.strictAntiOn_cosh_mul_div_cosh ha)
+      (Real.arsinh_pos_iff.mpr (div_pos hu hy)).le
+      (Real.arsinh_pos_iff.mpr (div_pos hu hx)).le harg
+    obtain ⟨r, hrpos, hrval⟩ := besselK_ofReal_pos 0 (mul_pos two_pos hu)
+    simp only [ofReal_zero] at hrval
+    have hk : 0 < (besselK 0 ((2 * u : ℝ) : ℂ)).re := by
+      rw [hrval, ofReal_re]
+      exact hrpos
+    exact mul_lt_mul_of_pos_left hr hk
+  have hnonneg : 0 ≤ᵐ[volume.restrict (Ioi 0)] (fun u => G y u - G x u) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    exact (sub_pos.mpr (hlt u hu)).le
+  have hpos : 0 < ∫ u : ℝ in Ioi 0, G y u - G x u := by
+    apply (integral_pos_iff_support_of_nonneg_ae hnonneg ((hi y hy).sub (hi x hx))).mpr
+    have hs : Ioi (0 : ℝ) ⊆ Function.support (fun u => G y u - G x u) := by
+      intro u hu
+      exact (sub_pos.mpr (hlt u hu)).ne'
+    have hp : 0 < (volume.restrict (Ioi (0 : ℝ))) (Ioi (0 : ℝ)) := by simp
+    exact hp.trans_le (measure_mono hs)
+  rw [integral_sub (hi y hy) (hi x hx)] at hpos
+  dsimp only
+  rw [mul_besselJ_sq_add_besselY_sq_eq_nicholson_integral ν hx,
+    mul_besselJ_sq_add_besselY_sq_eq_nicholson_integral ν hy]
+  exact mul_lt_mul_of_pos_left (sub_pos.mp hpos) (by positivity)
 
 /-- The argument times the squared magnitude decreases when the order has modulus
 above `1/2`. Olver, Chapter 9, Theorem 7.1, p. 341. -/
 theorem Real.strictAntiOn_mul_besselJ_sq_add_besselY_sq {ν : ℝ} (hν : 1 / 2 < |ν|) :
     StrictAntiOn (fun x : ℝ => x * (besselJ ν x ^ 2 + besselY ν x ^ 2).re) (Ioi 0) := by
-  sorry
+  let G : ℝ → ℝ → ℝ := fun x u => (besselK 0 ((2 * u : ℝ) : ℂ)).re *
+    (Real.cosh (2 * ν * Real.arsinh (u / x)) / Real.cosh (Real.arsinh (u / x)))
+  have hi (x : ℝ) (hx : 0 < x) : IntegrableOn (G x) (Ioi 0) :=
+    (integrableOn_and_integral_nicholson_rescaled ν hx).1
+  have ha : 1 < |2 * ν| := by rw [abs_mul, abs_of_pos two_pos]; linarith
+  intro x hx y hy hxy
+  have hlt (u : ℝ) (hu : 0 < u) : G y u < G x u := by
+    have harg : Real.arsinh (u / y) < Real.arsinh (u / x) :=
+      Real.arsinh_strictMono ((div_lt_div_iff₀ hy hx).mpr (mul_lt_mul_of_pos_left hxy hu))
+    have hr := (_root_.Real.strictMonoOn_cosh_mul_div_cosh ha)
+      (Real.arsinh_pos_iff.mpr (div_pos hu hy)).le
+      (Real.arsinh_pos_iff.mpr (div_pos hu hx)).le harg
+    obtain ⟨r, hrpos, hrval⟩ := besselK_ofReal_pos 0 (mul_pos two_pos hu)
+    simp only [ofReal_zero] at hrval
+    have hk : 0 < (besselK 0 ((2 * u : ℝ) : ℂ)).re := by
+      rw [hrval, ofReal_re]
+      exact hrpos
+    exact mul_lt_mul_of_pos_left hr hk
+  have hnonneg : 0 ≤ᵐ[volume.restrict (Ioi 0)] (fun u => G x u - G y u) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    exact (sub_pos.mpr (hlt u hu)).le
+  have hpos : 0 < ∫ u : ℝ in Ioi 0, G x u - G y u := by
+    apply (integral_pos_iff_support_of_nonneg_ae hnonneg ((hi x hx).sub (hi y hy))).mpr
+    have hs : Ioi (0 : ℝ) ⊆ Function.support (fun u => G x u - G y u) := by
+      intro u hu
+      exact (sub_pos.mpr (hlt u hu)).ne'
+    have hp : 0 < (volume.restrict (Ioi (0 : ℝ))) (Ioi (0 : ℝ)) := by simp
+    exact hp.trans_le (measure_mono hs)
+  rw [integral_sub (hi x hx) (hi y hy)] at hpos
+  dsimp only
+  rw [mul_besselJ_sq_add_besselY_sq_eq_nicholson_integral ν hx,
+    mul_besselJ_sq_add_besselY_sq_eq_nicholson_integral ν hy]
+  exact mul_lt_mul_of_pos_left (sub_pos.mp hpos) (by positivity)
 
 /-- At the two half-orders the argument times the squared magnitude is constant.
 Olver, Chapter 9, Theorem 7.1, p. 341. -/

@@ -7,13 +7,15 @@ module
 
 public import DLMF.Confluent.Asymptotics.RightHalfPlane
 public import DLMF.Bessel.Asymptotics
+import DLMFMathlib.Analysis.Asymptotics.CoefficientLimits
 
 /-!
 # Modified Bessel asymptotics in the right half-plane
 
 Kummer's relation and the uniform Euler-integral expansion give the leading term
 of `I_ν(z)` as `z` tends to infinity with `δ |z| ≤ re z`, for `δ > 0` and `re ν > -1/2`.
-The normalization agrees with DLMF 10.40.1.
+The normalization agrees with DLMF 10.40.1. The leading `K_ν` equivalent follows from
+Hankel's expansion and the adjacent asymptotic scale comparison, for every complex order.
 -/
 
 public noncomputable section
@@ -167,5 +169,47 @@ theorem besselI_sub_main_isBigO_sector {ν : ℂ} (hνre : -1 / 2 < ν.re)
     generalize Gamma (ν + 1 / 2) = G at hGa ⊢
     field_simp [hGa]
 
+
+/-- The leading Macdonald approximation is an asymptotic equivalent in every closed
+right-half-plane sector, for every complex order. The powers use the principal branch. -/
+theorem besselK_isEquivalent_sector (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) :
+    IsEquivalent (sectorAtTop δ) (fun z : ℂ => besselK ν z)
+      (fun z : ℂ => exp (-z) * (2 * z) ^ (-1 / 2 : ℂ) * (Real.sqrt Real.pi : ℂ)) := by
+  have hA := hasAsymptoticExpansion_besselK ν hδ
+    (by simpa only [abs_zero] using div_pos Real.pi_pos two_pos : |(0 : ℝ)| < Real.pi / 2)
+  have heq : rotSectorAtTop δ 0 = sectorAtTop δ := by
+    simp only [rotSectorAtTop, ofReal_zero, zero_mul, exp_zero, mul_one]
+    exact comap_id
+  rw [heq] at hA
+  have hscale : (fun z : ℂ => (2 * z) ^ (-((1 : ℂ) + 1 / 2))) =o[sectorAtTop δ]
+      (fun z : ℂ => (2 * z) ^ (-((0 : ℂ) + 1 / 2))) := by
+    have hne : ∀ᶠ z in sectorAtTop δ, 2 * z ≠ 0 := by
+      filter_upwards [(tendsto_norm_sectorAtTop δ).eventually (eventually_gt_atTop 0)] with z hz
+      exact mul_ne_zero two_ne_zero (norm_pos_iff.mp hz)
+    have hgf : ∀ᶠ z in sectorAtTop δ,
+        (2 * z) ^ (-((0 : ℂ) + 1 / 2)) = 0 →
+          (2 * z) ^ (-((1 : ℂ) + 1 / 2)) = 0 := by
+      filter_upwards [hne] with z hz
+      exact fun h => (cpow_ne_zero_iff.mpr (Or.inl hz) h).elim
+    apply (isLittleO_iff_tendsto' hgf).mpr
+    have hnorm : Tendsto (fun z : ℂ => ‖(2 * z)⁻¹‖) (sectorAtTop δ) (𝓝 0) := by
+      simpa only [norm_inv, norm_mul, Complex.norm_two, Function.comp_def] using
+        tendsto_inv_atTop_zero.comp ((tendsto_norm_sectorAtTop δ).const_mul_atTop two_pos)
+    have hlim : Tendsto (fun z : ℂ => (2 * z)⁻¹) (sectorAtTop δ) (𝓝 0) :=
+      tendsto_zero_iff_norm_tendsto_zero.mpr hnorm
+    apply hlim.congr'
+    filter_upwards [hne] with z hz
+    rw [← cpow_sub _ _ hz, ← cpow_neg_one]
+    congr 1
+    ring
+  have he := hA.isEquivalent_leading (by
+    simpa only [Nat.cast_zero, Nat.cast_one] using hscale) (by
+      simpa [tricomiCoeff, pochhammer_zero] using (Real.sqrt_pos.mpr Real.pi_pos).ne')
+  have hn := (IsEquivalent.refl (u := fun z : ℂ => exp (-z)) (l := sectorAtTop δ)).mul he
+  refine (hn.congr_left ?_).congr_right ?_
+  · filter_upwards [] with z
+    simp only [Pi.mul_apply, ← mul_assoc, ← exp_add, neg_add_cancel, exp_zero, one_mul]
+  · filter_upwards [] with z
+    norm_num [tricomiCoeff, pochhammer_zero, smul_eq_mul, mul_assoc]
 
 end DLMF.Bessel

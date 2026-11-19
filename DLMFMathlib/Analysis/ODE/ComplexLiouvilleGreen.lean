@@ -12,6 +12,13 @@ public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
 
+
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Calculus.FDeriv.Analytic
+import TauCeti.Analysis.Complex.BranchLogRoot
+import TauCeti.Analysis.Complex.Conformal.SimplyConnected
+import TauCeti.Analysis.Contour.Primitive
+
 /-!
 # Complex Liouville–Green solutions along progressive paths
 
@@ -19,6 +26,9 @@ Olver, *Asymptotics and Special Functions*, Chapter 6, Theorems 11.1–12.1,
 pp. 222–224, and the parameter scaling in §5. Branches of the fourth root,
 the phase primitive and the error-control primitive are explicit. Path regularity
 uses TauCeti's piecewise `C¹` API; variation is Mathlib's `eVariationOn`.
+TauCeti's holomorphic-root theorem gives the amplitude branch. Its simply-connected
+filled-hull criterion and contour primitive theorem give the normalized phase and
+control primitives.
 -/
 
 @[expose] public section
@@ -79,7 +89,50 @@ theorem exists_complexLiouvilleGreenData {D : Set ℂ} {f g : ℂ → ℂ} {b a�
     ∃ amplitude phase control : ℂ → ℂ,
       IsComplexLiouvilleGreenData f g amplitude phase control D ∧
       amplitude b = a₀ ∧ phase b = 0 ∧ control b = 0 := by
-  sorry
+  -- TauCeti supplies the holomorphic fourth root before fixing its normalization.
+  obtain ⟨r, hr, hroot⟩ := TauCeti.exists_differentiableOn_pow_eq hsc hD hf.differentiableOn
+    (by rintro ⟨z, hz, he⟩; exact hfne z hz he) (by decide : 4 ≠ 0)
+  have hroot (z : ℂ) (hz : z ∈ D) : r z ^ 4 = f z := hroot hz
+  have hrne (z : ℂ) (hz : z ∈ D) : r z ≠ 0 := by
+    intro he
+    have h := hroot z hz
+    rw [he, zero_pow (by decide : 4 ≠ 0)] at h
+    exact hfne z hz h.symm
+  have hra : AnalyticOnNhd ℂ r D := hr.analyticOnNhd hD
+  let A := fun z => a₀ * r b / r z
+  have hA : AnalyticOnNhd ℂ A D := fun z hz => analyticAt_const.div (hra z hz) (hrne z hz)
+  have hAroot (z : ℂ) (hz : z ∈ D) : A z ^ 4 * f z = 1 := by
+    dsimp only [A]
+    rw [div_pow, mul_pow, hroot b hb, hroot z hz]
+    rw [div_mul_cancel₀ _ (hfne z hz)]
+    exact ha₀
+  have hAne (z : ℂ) (hz : z ∈ D) : A z ≠ 0 := by
+    intro he
+    have h := hAroot z hz
+    rw [he, zero_pow (by decide : 4 ≠ 0), zero_mul] at h
+    exact zero_ne_one h
+  have hAb : A b = a₀ := by dsimp only [A]; field_simp [hrne b hb]
+  -- TauCeti converts simple connectivity to the global primitive criterion.
+  have hHull := hsc.filledHull_subset hD
+  have hphaseKernel : AnalyticOnNhd ℂ (fun z => (A z ^ 2)⁻¹) D := fun z hz =>
+    ((hA z hz).pow 2).inv (pow_ne_zero 2 (hAne z hz))
+  obtain ⟨phase, hphase0, hphase⟩ :=
+    (TauCeti.Contour.isExactOn_of_filledHull_subset hD hHull
+      hphaseKernel.differentiableOn).with_val_at b 0
+  let C := fun z => A z * deriv (deriv A) z - g z * A z ^ 2
+  have hC : AnalyticOnNhd ℂ C D := fun z hz =>
+    ((hA z hz).mul (hA.deriv.deriv z hz)).sub ((hg z hz).mul ((hA z hz).pow 2))
+  obtain ⟨control, hcontrol0, hcontrol⟩ :=
+    (TauCeti.Contour.isExactOn_of_filledHull_subset hD hHull hC.differentiableOn).with_val_at b 0
+  have hphaseD : DifferentiableOn ℂ phase D := fun z hz =>
+    (hphase z hz).differentiableAt.differentiableWithinAt
+  have hcontrolD : DifferentiableOn ℂ control D := fun z hz =>
+    (hcontrol z hz).differentiableAt.differentiableWithinAt
+  have hphasea : AnalyticOnNhd ℂ phase D := hphaseD.analyticOnNhd hD
+  have hcontrola : AnalyticOnNhd ℂ control D := hcontrolD.analyticOnNhd hD
+  exact ⟨A, phase, control, ⟨hf, hg, hA, hphasea, hcontrola, hAroot,
+    fun z hz => (hphase z hz).deriv, fun z hz => (hcontrol z hz).deriv⟩,
+    hAb, hphase0, hcontrol0⟩
 
 /-- Olver, Chapter 6, Theorem 11.1, p. 222: the finite-reference complex LG
 solution and its progressive-path error bound. Scaling by nonzero `u` gives the

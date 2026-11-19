@@ -7,7 +7,7 @@ module
 
 public import DLMFMathlib.Analysis.Complex.TaylorParameter
 
-public import DLMF.Bessel.Modified
+public import DLMF.Bessel.RegularizedSeries
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
 public import Mathlib.Analysis.Complex.TaylorSeries
 public import DLMF.Gamma.Asymptotics

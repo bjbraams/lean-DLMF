@@ -9,6 +9,7 @@ public import DLMF.QSeries.Heine
 public import DLMF.QSeries.Identities
 public import DLMF.QSeries.Pochhammer
 public import DLMF.QSeries.ProductConvergence
+public import DLMF.QSeries.ProductApproximation
 public import DLMF.QSeries.RogersIdentities
 public import DLMF.QSeries.QBinomial
 public import DLMF.QSeries.QCalculus
@@ -29,5 +30,6 @@ the Jacobi triple product, Ramanujan's `₁ψ₁` and basic hypergeometric serie
 together with Gaussian `q`-binomial coefficients, the `q`-derivative and Jackson integral,
 Heine's transformations, Euler's `q`-exponential identities and the terminating
 `q`-Pfaff–Saalschütz sum (Duverney Chapter 10). Mathlib has Jacobi theta functions but none
-of these `q`-analogues.
+of these `q`-analogues. `ProductApproximation` gives geometric errors and absolutely summable
+deviations of finite q-shifted factorial ratios from their infinite-product limits.
 -/

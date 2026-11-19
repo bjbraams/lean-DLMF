@@ -28,6 +28,7 @@ public import DLMF.Hypergeometric.Asymptotics
 public import DLMF.Hypergeometric.Basic.SpecialValues
 public import DLMF.Hypergeometric.QuadraticConnections
 public import DLMF.Hypergeometric.ConnectionFormulas
+public import DLMF.Hypergeometric.LogarithmicEndpoint
 public import DLMF.Hypergeometric.PrincipalConnections
 public import DLMF.Hypergeometric.LogConnectionsRecipGamma
 public import DLMF.Hypergeometric.Contiguous
@@ -90,6 +91,9 @@ umbrella imports the identities of AAR Chapters 2–3 and the results of DLMF Ch
 absent from Mathlib: continuation in the argument and the parameters, special values,
 derivatives and contiguous relations, integral representations, transformations, connection
 formulas, local solutions of the hypergeometric equation, continued fractions and asymptotics.
+
+The zero-balanced logarithmic connection series and endpoint coefficient hold throughout
+the full principal slit disk (`LogarithmicEndpoint`), including exceptional lower parameters.
 
 It also imports results from Duverney, *An Introduction to Hypergeometric Functions*,
 Chapters 3–4: Pfaff–Saalschütz (`Saalschutz`); the derivative, contiguous relation, uniqueness of

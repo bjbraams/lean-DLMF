@@ -296,6 +296,43 @@ theorem besselJ_first_positive_zero_strictMono :
     StrictMonoOn (fun ν : ℝ => sInf {x : ℝ | 0 < x ∧ besselJ ν x = 0}) (Set.Ici 0) :=
   fun _ hν _ _ hlt => besselJ_first_zero_lt hν hlt
 
+
+/-- Every real Bessel order `ν > -1` has a strictly positive weighted squared
+norm on any positive scaled unit interval. -/
+theorem integral_mul_norm_besselJ_sq_pos {ν a : ℝ} (hν : -1 < ν) (ha : 0 < a) :
+    0 < ∫ t : ℝ in (0 : ℝ)..1, t * ‖besselJ ν (a * t)‖ ^ 2 := by
+  obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp (eventually_re_besselJ_pos hν)
+  have hu0 : 0 < u := hu
+  let δ : ℝ := min (u / (2 * a)) 1
+  have hδ0 : 0 < δ := lt_min (by positivity) one_pos
+  have hδ1 : δ ≤ 1 := min_le_right _ _
+  have hwi := intervalIntegrable_mul_norm_besselJ_sq hν ha
+  have hmem0 : (0 : ℝ) ∈ uIcc (0 : ℝ) 1 := left_mem_uIcc
+  have hmem1 : (1 : ℝ) ∈ uIcc (0 : ℝ) 1 := right_mem_uIcc
+  have hmemδ : δ ∈ uIcc (0 : ℝ) 1 := by
+    rw [uIcc_of_le zero_le_one]
+    exact ⟨hδ0.le, hδ1⟩
+  have hw1 := hwi.mono_set (uIcc_subset_uIcc hmem0 hmemδ)
+  have hw2 := hwi.mono_set (uIcc_subset_uIcc hmemδ hmem1)
+  have hpos1 : 0 < ∫ t : ℝ in (0 : ℝ)..δ, t * ‖besselJ ν (a * t)‖ ^ 2 := by
+    refine intervalIntegral.intervalIntegral_pos_of_pos_on hw1 (fun t ht => ?_) hδ0
+    have hsmall : a * t < u := by
+      have htδ : t < u / (2 * a) := ht.2.trans_le (min_le_left _ _)
+      have htu := (lt_div_iff₀ (by positivity : 0 < 2 * a)).mp htδ
+      nlinarith [mul_pos ha ht.1]
+    have hpos : 0 < (besselJ ν ((a * t : ℝ) : ℂ)).re :=
+      hsub ⟨mul_pos ha ht.1, hsmall⟩
+    rw [ofReal_mul] at hpos
+    have hne : besselJ ν (a * t) ≠ 0 := by
+      intro hzero
+      simp only [hzero, zero_re, lt_self_iff_false] at hpos
+    exact mul_pos ht.1 (pow_pos (norm_pos_iff.mpr hne) 2)
+  have hpos2 : 0 ≤ ∫ t : ℝ in δ..1, t * ‖besselJ ν (a * t)‖ ^ 2 :=
+    intervalIntegral.integral_nonneg hδ1 fun t ht =>
+      mul_nonneg (hδ0.le.trans ht.1) (sq_nonneg _)
+  rw [← intervalIntegral.integral_add_adjacent_intervals hw1 hw2]
+  linarith
+
 end DLMF.Bessel
 
 end

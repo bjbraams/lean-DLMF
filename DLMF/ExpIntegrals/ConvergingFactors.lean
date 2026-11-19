@@ -10,6 +10,8 @@ public import DLMFMathlib.Algebra.Polynomial.DerivativeResolvent
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import DLMF.IncompleteGamma.ExpIntegralAsymptotics
+import DLMF.IncompleteGamma.StieltjesExponentialIntegral
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Growing-index converging factors for E1
@@ -17,7 +19,9 @@ import DLMF.IncompleteGamma.ExpIntegralAsymptotics
 Olver, *Asymptotics and Special Functions*, Chapter 14, §3,
 pp. 523–526, synopsis O-14.02. The value is the exact remainder divided
 by its nonzero first omitted term; the index-growing uniform expansion is a
-separate theorem from the exact differential equation.
+separate theorem from the exact differential equation. The exact rotated remainder
+integral follows from the Stieltjes representation by positive real rescaling,
+with the principal argument factor converted to the modulus.
 -/
 
 public noncomputable section
@@ -89,7 +93,40 @@ theorem value_eq_rotated_integral (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
     value n z = z ^ (n + 1) * exp (-I * arg z) ^ (n + 1) / n.factorial *
       ∫ t in Ioi (0 : ℝ), exp (-(‖z‖ * t : ℝ)) * (t : ℂ) ^ n /
         (1 + exp (-I * arg z) * t) := by
-  sorry
+  have hz0 := slitPlane_ne_zero hz
+  have hr : 0 < ‖z‖ := norm_pos_iff.mpr hz0
+  have hk : z * exp (-I * arg z) = (‖z‖ : ℂ) := by
+    rw [show -I * (arg z : ℂ) = -((arg z : ℂ) * I) by ring, exp_neg]
+    calc
+      z * (exp ((arg z : ℂ) * I))⁻¹ =
+          ((‖z‖ : ℂ) * exp ((arg z : ℂ) * I)) * (exp ((arg z : ℂ) * I))⁻¹ := by
+        rw [norm_mul_exp_arg_mul_I]
+      _ = _ := by rw [mul_assoc, mul_inv_cancel₀ (exp_ne_zero _), mul_one]
+  rw [← mul_pow, hk]
+  have hp : 0 < ((n + 1 : ℕ) : ℂ).re := by simp only [natCast_re]; positivity
+  have hs := (expIntegralE_eq_stieltjes_integral_slitPlane hp hz).2
+  simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right, cpow_natCast,
+    Gamma_nat_eq_factorial] at hs
+  rw [value_eq_expIntegralE n hz0, hs]
+  have he : exp z * exp (-z) = 1 := by rw [← exp_add]; simp
+  rw [show z * exp z * (exp (-z) / (n.factorial : ℂ) *
+      ∫ t : ℝ in Ioi 0, exp (-t) * (t : ℂ) ^ n / (z + t)) =
+      z / n.factorial * (exp z * exp (-z)) *
+        ∫ t : ℝ in Ioi 0, exp (-t) * (t : ℂ) ^ n / (z + t) by ring, he, mul_one]
+  let F : ℝ → ℂ := fun t => exp (-t) * (t : ℂ) ^ n / (z + t)
+  have hscale := integral_comp_mul_left_Ioi' F 0 hr
+  simp only [mul_zero, Algebra.smul_def] at hscale
+  rw [← hscale]
+  rw [← integral_const_mul, ← integral_const_mul, ← integral_const_mul]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro t _
+  have hden : z + (‖z‖ : ℂ) * t = z * (1 + exp (-I * arg z) * t) := by
+    linear_combination -t * hk
+  dsimp only [F]
+  push_cast
+  rw [mul_pow, hden, pow_succ]
+  field_simp [hz0]
+  rfl
 
 /-- The exact first-order equation for every fixed truncation index.
 Olver, Chapter 14, §3, pp. 523–526. -/

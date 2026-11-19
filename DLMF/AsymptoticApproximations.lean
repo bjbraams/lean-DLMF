@@ -52,6 +52,7 @@ public import DLMF.AsymptoticApproximations.ODE.RealAiryPerturbation
 public import DLMF.AsymptoticApproximations.ODE.RealAiryExpansion
 public import DLMF.AsymptoticApproximations.ODE.ComplexAiryExpansion
 public import DLMF.AsymptoticApproximations.ODE.Difference
+public import DLMF.AsymptoticApproximations.ODE.LogarithmicExample
 public import DLMF.AsymptoticApproximations.ODE.LiouvilleGreen
 public import DLMF.AsymptoticApproximations.ODE.Parameter
 public import DLMF.AsymptoticApproximations.ODE.Singularities
@@ -118,4 +119,7 @@ public import DLMF.AsymptoticApproximations.Connections.SimplePoleParameter
 Namespace `DLMF.AsymptoticApproximations`. One subdirectory per group of sections, each with its
 own `Basic` file: `Basics` (§§2.1–2.2), `Integrals` (§§2.3–2.4), `Mellin` (§2.5),
 `Distributional` (§2.6), `ODE` (§§2.7–2.9), `Sums` (§2.10) and `Remainders` (§2.11).
+
+`ODE.LogarithmicExample` fixes the phase normalization and integrable error density for
+the logarithmic-coefficient Liouville–Green example of DLMF 2.7.31–2.7.34.
 -/

@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Hypergeometric.Elementary.AlgebraicValues
+public import DLMF.Hypergeometric.Elementary.ContinuedQuadraticValues
 public import DLMF.Hypergeometric.Elementary.CubicValues
 
 /-!
@@ -17,6 +18,10 @@ arguments (`DLMF.Hypergeometric.Elementary.CubicValues`). The cubic transformati
 limits used for 15.4.31–15.4.34 are in `DLMF.Hypergeometric.SpecialValueTools`; other
 evaluations are in `DLMF.Hypergeometric.DiffEq`, `DLMF.Hypergeometric.EulerIntegral` and
 `DLMF.Hypergeometric.Identities`.
+
+The regularized quadratic binomial values extend to the entire principal cut plane,
+including every lower-parameter pole, in
+`DLMF.Hypergeometric.Elementary.ContinuedQuadraticValues`.
 
 Powers use the principal complex logarithm. Trigonometric substitutions are stated for real
 arguments, so their transformed arguments stay in the convergence disk. Equations with removable

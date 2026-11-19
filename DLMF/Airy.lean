@@ -26,8 +26,10 @@ public import DLMF.Airy.Zeros
 public import DLMF.Airy.Scorer
 public import DLMF.Airy.ScorerAsymptotics
 public import DLMF.Airy.IntegralTools
+public import DLMF.Airy.RealAsymptotics
 public import DLMF.Airy.Integrals
 public import DLMF.Airy.Products
+public import DLMF.Airy.Generalized.BesselNormalization
 public import DLMF.Airy.Generalized
 public import DLMF.Airy.GeneralizedContours
 public import DLMF.Airy.GeneralizedFinitePart
@@ -49,6 +51,10 @@ equation, Wronskians and connection formulas, the relation to Bessel functions o
 integral representations, asymptotic expansions with error bounds, modulus and phase, zeros,
 Scorer functions, integrals and products of Airy functions, and generalized and incomplete Airy
 functions.
+
+`DLMF.Airy.RealAsymptotics` gives the four normalized real leading terms.
+`DLMF.Airy.Generalized.BesselNormalization` gives the lifted phase and exact Bessel
+normalizations for the generalized Airy asymptotics.
 
 Oscillatory integrals are stated as convergence limits, continued Bessel arguments keep
 logarithmic coordinates, and asymptotic expansions are stated with explicit finite remainders.

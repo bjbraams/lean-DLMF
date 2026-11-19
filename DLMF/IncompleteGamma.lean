@@ -5,6 +5,7 @@ public import DLMF.IncompleteGamma.BetaEndpointError
 public import DLMF.IncompleteGamma.GammaTransitionCoordinates
 public import DLMF.IncompleteGamma.ParameterRemainderBounds
 
+public import DLMF.IncompleteGamma.BetaRealTransition
 public import DLMF.IncompleteGamma.BetaGammaSaddle
 
 public import DLMF.IncompleteGamma.BetaSymmetricSaddle
@@ -28,6 +29,7 @@ public import DLMF.IncompleteGamma.ExponentialIntegral
 public import DLMF.IncompleteGamma.ExpIntegralAsymptotics
 public import DLMF.IncompleteGamma.Asymptotics
 public import DLMF.IncompleteGamma.Representations
+public import DLMF.IncompleteGamma.PrincipalValueMoments
 public import DLMF.IncompleteGamma.SeriesRecurrences
 public import DLMF.IncompleteGamma.SourceChecks
 public import DLMF.IncompleteGamma.BoundsFractions
@@ -44,7 +46,7 @@ public import DLMF.IncompleteGamma.LaplaceTailMajorant
 
 This umbrella imports the incomplete Gamma functions (continued definitions, special values,
 representations, series and recurrences, bounds and continued fractions, real integrals, zeros
-and asymptotic expansions), the incomplete Beta function and its asymptotics, the generalized
+and asymptotic expansions), the incomplete Beta function, its real beta-to-gamma transition coordinate and its asymptotics, the generalized
 exponential integral and the generalized sine and cosine integrals. Graphical results and
 application notes of DLMF Chapter 8 are excluded.
 -/

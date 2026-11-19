@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Modified
+public import DLMF.Bessel.RegularizedSeries
 public import DLMF.Gamma.IntegralRepresentations
 
 /-!

@@ -10,6 +10,9 @@ public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.LinearAlgebra.Span.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Tactic.Linarith
 
 /-!
 # Filter-relative recessive solutions and satisfactory endpoint bases
@@ -47,7 +50,21 @@ theorem IsRecessiveAt.exists_smul_eq {α 𝕜 : Type*} [RCLike 𝕜]
     {V : Submodule 𝕜 (α → 𝕜)} {l : Filter α} [l.NeBot] {f g : α → 𝕜}
     (hf : IsRecessiveAt V l f) (hg : IsRecessiveAt V l g) :
     ∃ c : 𝕜, c ≠ 0 ∧ g = c • f := by
-  sorry
+  have hdep : ¬ LinearIndependent 𝕜 ![g, f] := by
+    intro hi
+    have hgf := hg.2.2 f hf.1 hi
+    have hfg := hf.2.2 g hg.1 (LinearIndependent.pair_symm_iff.mp hi)
+    have hsmall := (hfg.2.trans hgf.2).def (half_pos zero_lt_one)
+    obtain ⟨x, hx, hxne⟩ := (hsmall.and hgf.1).exists
+    have hn := norm_pos_iff.mpr hxne
+    nlinarith
+  rw [linearIndependent_fin2] at hdep
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hdep
+  obtain ⟨c, hc⟩ := not_forall.mp ((not_and.mp hdep) hf.2.1)
+  have he : c • f = g := not_ne_iff.mp hc
+  refine ⟨c, ?_, he.symm⟩
+  intro hc0
+  exact hg.2.1 (by rw [← he, hc0, zero_smul])
 
 /-- A fundamental pair includes a recessive member at every specified endpoint where
 one exists. The approaches can describe distinct ends or different Stokes sectors.

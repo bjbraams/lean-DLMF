@@ -8,6 +8,7 @@ module
 public import DLMF.OrthogonalPolynomials.ClassicalInstances
 public import DLMF.OrthogonalPolynomials.InequalityTools
 public import DLMF.OrthogonalPolynomials.SoninePolyaApplications
+import DLMF.OrthogonalPolynomials.JacobiDarbouxAsymptotic
 
 /-!
 # Pointwise bounds and zeros of classical polynomials
@@ -889,7 +890,35 @@ theorem jacobi_darboux_asymptotic {α β θ : ℝ} (hα : -1 < α) (hβ : -1 < �
       (Real.cos (θ / 2)) ^ (β + 1 / 2) * (jacobiPolynomialP α β n (Real.cos θ)).re -
       Real.cos ((n + (α + β + 1) / 2) * θ - (α + 1 / 2) * Real.pi / 2) / Real.sqrt Real.pi) atTop
           (𝓝 0) := by
-  sorry
+  let W : ℝ := Real.sin (θ / 2) ^ (α + 1 / 2) * Real.cos (θ / 2) ^ (β + 1 / 2)
+  let c : ℕ → ℝ := fun n =>
+    Real.cos ((n + (α + β + 1) / 2) * θ - (α + 1 / 2) * Real.pi / 2) / Real.sqrt Real.pi
+  let E : ℕ → ℂ := fun n => (W : ℂ) * jacobiPolynomialP α β n (Real.cos θ) -
+    (((n : ℝ) ^ (-(1 / 2) : ℝ) * c n : ℝ) : ℂ)
+  have hN : Tendsto (fun n : ℕ => (n : ℝ) * ‖E n‖) atTop (𝓝 0) := by
+    simpa only [E, W, c, mul_div_assoc] using
+      JacobiDarboux.tendsto_nat_mul_weighted_jacobiPolynomialP_sub_darboux hα hβ ⟨hθ, hθπ⟩
+  refine squeeze_zero_norm' ?_ hN
+  filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+  have hnr : 0 < (n : ℝ) := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hn)
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hscale : Real.sqrt n * (n : ℝ) ^ (-(1 / 2) : ℝ) = 1 := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_add hnr]
+    norm_num
+  have he : Real.sqrt n * Real.sin (θ / 2) ^ (α + 1 / 2) *
+      Real.cos (θ / 2) ^ (β + 1 / 2) * (jacobiPolynomialP α β n (Real.cos θ)).re - c n =
+        Real.sqrt n * (E n).re := by
+    simp only [E, sub_re, mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero]
+    dsimp only [W]
+    linear_combination c n * hscale
+  rw [Real.norm_eq_abs]
+  calc
+    _ = |Real.sqrt n * (E n).re| := by rw [← he]
+    _ ≤ Real.sqrt n * ‖E n‖ := by
+      rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
+      exact mul_le_mul_of_nonneg_left (abs_re_le_norm _) (Real.sqrt_nonneg _)
+    _ ≤ (n : ℝ) * ‖E n‖ := mul_le_mul_of_nonneg_right
+      (Real.sqrt_le_self_iff.mpr (Or.inr hn1)) (norm_nonneg _)
 
 /-- Estimate under the stated parameter and domain assumptions: `((1 + x) / 2) ^ (β / 2) *
 ‖jacobiPolynomialP α β n x‖ ≤ (pochhammer (α + 1) n).re / n.factorial`. -/

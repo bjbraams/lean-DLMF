@@ -10,6 +10,10 @@ public import DLMF.Hypergeometric.Basic.SpecialValues
 public import DLMF.OrthogonalPolynomials.SzegoAskeyOrthogonality
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 public import Mathlib.Analysis.SpecialFunctions.Bernstein
+import DLMF.QSeries.Saalschutz
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QHypergeometric.Ramanujan
+import Mathlib.Analysis.Fourier.AddCircle
 /-!
 # Orthogonal polynomials on the unit circle
 
@@ -38,11 +42,13 @@ Verblunsky's theorem, and the Szegő–Askey polynomials and their `q`-analogue.
 * `unitCircle_three_term_recurrence`: DLMF 18.33.30.
 * `verblunsky_theorem`: Verblunsky's theorem (DLMF §18.33(vi)).
 * `szegoAskey_orthogonal`, `szegoAskeyQ_orthogonal`: DLMF 18.33.14 and 18.33.16.
+  The latter follows from Ramanujan’s bilateral sum, terminating q-Pfaff–Saalschütz
+  cancellation and continuity in the polynomial parameter.
 -/
 
 public section
 
-open Complex Polynomial MeasureTheory Filter DLMF.QSeries
+open Complex Polynomial MeasureTheory Filter Finset DLMF.QSeries
 open scoped Real Nat Topology
 open DLMF.Hypergeometric
 
@@ -563,6 +569,463 @@ theorem szegoAskey_orthogonal {lam : ℝ} (hlam : -1 / 2 < lam) {m n : ℕ} (hmn
       star (szegoAskey lam n (exp (I * θ))) * (Real.rpow (1 - Real.cos θ) lam : ℂ) = 0 :=
   SzegoAskeyOrthogonality.integral_szegoAskey_mul_star_szegoAskey hlam hmn
 
+namespace SzegoAskeyQOrthogonality
+
+open DLMF.QHypergeometric
+
+/-- The finite moment cancellation is the terminating q-Pfaff--Saalschütz sum. -/
+private theorem finite_moment {a q : ℂ} (ha : a ≠ 0) (hq : q ≠ 0) {n j : ℕ} (hj : j < n)
+    (hA : ∀ k ≤ n, qPochhammer ((1 / a) / (q ^ 2) ^ j) (q ^ 2) k ≠ 0)
+    (hB : ∀ k ≤ n, qPochhammer ((a * q ^ 2) / (q ^ 2) ^ j) (q ^ 2) k ≠ 0)
+    (hQ : ∀ k ≤ n, qPochhammer (q ^ 2) (q ^ 2) k ≠ 0) :
+    ∑ k ∈ range (n + 1),
+      qPochhammer (a * q ^ 2) (q ^ 2) k * qPochhammer a (q ^ 2) (n - k) /
+        (qPochhammer (q ^ 2) (q ^ 2) k * qPochhammer (q ^ 2) (q ^ 2) (n - k)) *
+        (q⁻¹) ^ k *
+        (qPochhammerInt (1 / a) (q ^ 2) ((k : ℤ) - j) /
+          qPochhammerInt (a * q ^ 2) (q ^ 2) ((k : ℤ) - j) *
+            (a * q) ^ ((k : ℤ) - j)) = 0 := by
+  let A := (1 / a) / (q ^ 2) ^ j
+  let B := (a * q ^ 2) / (q ^ 2) ^ j
+  have hAB : a * (a * q ^ 2) * A = B := by dsimp only [A, B]; field_simp
+  have hax : a * A = ((q ^ 2) ^ j)⁻¹ := by dsimp only [A]; field_simp
+  have hsum := sum_saalschutz_div (q ^ 2) a (a * q ^ 2) A n hQ (by rw [hAB]; exact hB n le_rfl)
+  rw [hAB, hax, qPochhammer_recip_pow_eq_zero (pow_ne_zero _ hq) hj, mul_zero,
+    zero_div] at hsum
+  let C := (qPochhammer A (q ^ 2) j)⁻¹ * qPochhammer B (q ^ 2) j *
+    ((a * q) ^ j)⁻¹
+  have he (k : ℕ) (hk : k ∈ range (n + 1)) :
+      qPochhammer (a * q ^ 2) (q ^ 2) k * qPochhammer a (q ^ 2) (n - k) /
+        (qPochhammer (q ^ 2) (q ^ 2) k * qPochhammer (q ^ 2) (q ^ 2) (n - k)) *
+        (q⁻¹) ^ k *
+        (qPochhammerInt (1 / a) (q ^ 2) ((k : ℤ) - j) /
+          qPochhammerInt (a * q ^ 2) (q ^ 2) ((k : ℤ) - j) *
+            (a * q) ^ ((k : ℤ) - j)) =
+      C * (qPochhammer (a * q ^ 2) (q ^ 2) k * qPochhammer A (q ^ 2) k *
+        qPochhammer a (q ^ 2) (n - k) * a ^ k /
+          (qPochhammer (q ^ 2) (q ^ 2) (n - k) *
+            qPochhammer (q ^ 2) (q ^ 2) k * qPochhammer B (q ^ 2) k)) := by
+    have hkn : k ≤ n := by simpa using hk
+    rw [RamanujanPsi.qPochhammerInt_natCast_sub (pow_ne_zero _ hq) j k (hA j hj.le),
+      RamanujanPsi.qPochhammerInt_natCast_sub (pow_ne_zero _ hq) j k (hB j hj.le),
+      zpow_sub₀ (mul_ne_zero ha hq), zpow_natCast, zpow_natCast, mul_pow, inv_pow]
+    dsimp only [C, A, B]
+    field_simp [hA j hj.le, hB k hkn, hQ k hkn, hQ (n - k) (Nat.sub_le _ _)]
+  rw [sum_congr rfl he, ← mul_sum, hsum, mul_zero]
+local instance : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
+
+/-- Ramanujan's bilateral sum gives the circle moments of the q-Szegő weight. -/
+private theorem fourier_weight {a q : ℂ} (ha : a ≠ 0) (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
+    (haq : ‖a * q‖ < 1) (hupper : ∀ k : ℕ, 1 / a ≠ (q ^ 2) ^ (k + 1))
+    (l : ℤ) :
+    fourierCoeff (fun x : AddCircle (2 * Real.pi) =>
+      qPochhammerInf (q * fourier 1 x) (q ^ 2) *
+        qPochhammerInf (q / fourier 1 x) (q ^ 2) /
+          (qPochhammerInf (a * q * fourier 1 x) (q ^ 2) *
+            qPochhammerInf (a * q / fourier 1 x) (q ^ 2))) l =
+      (qPochhammerInf (a * q ^ 2) (q ^ 2)) ^ 2 /
+        (qPochhammerInf (q ^ 2) (q ^ 2) * qPochhammerInf (a ^ 2 * q ^ 2) (q ^ 2)) *
+          (qPochhammerInt (1 / a) (q ^ 2) l /
+            qPochhammerInt (a * q ^ 2) (q ^ 2) l * (a * q) ^ l) := by
+  let Q := q ^ 2
+  have hQ0 : Q ≠ 0 := pow_ne_zero _ hq0
+  have hQ : ‖Q‖ < 1 := by
+    simpa only [Q, norm_pow] using
+      pow_lt_one₀ (norm_nonneg q) hq (by norm_num : 2 ≠ 0)
+  have hAQ : ‖a * Q‖ < 1 := by
+    rw [show a * Q = (a * q) * q by dsimp only [Q]; ring, norm_mul]
+    exact (mul_le_mul_of_nonneg_left hq.le (norm_nonneg _)).trans_lt (by simpa using haq)
+  have hAAQ : ‖a ^ 2 * Q‖ < 1 := by
+    rw [show a ^ 2 * Q = (a * q) ^ 2 by dsimp only [Q]; ring, norm_pow]
+    exact pow_lt_one₀ (norm_nonneg _) haq (by norm_num)
+  have hreg : QDenominatorRegular [a * Q] Q := by
+    intro b hb k
+    have hb' : b = a * Q := by simpa using hb
+    subst b
+    exact fun he => (qPochhammerInf_ne_zero_of_norm_lt_one hAQ hQ)
+      ((qPochhammerInf_eq_zero_iff hQ).2 ⟨k, he⟩)
+  have hbil : QBilateralRegular [1 / a] [a * Q] Q := by
+    refine ⟨hreg, ?_⟩
+    intro b hb k
+    have hb' : b = 1 / a := by simpa using hb
+    subst b
+    exact hupper k
+  let K := (qPochhammerInf (a * Q) Q) ^ 2 /
+    (qPochhammerInf Q Q * qPochhammerInf (a ^ 2 * Q) Q)
+  have hK1 := qPochhammerInf_ne_zero_of_norm_lt_one hAQ hQ
+  have hK2 := qPochhammerInf_ne_zero_of_norm_lt_one hQ hQ
+  have hK3 := qPochhammerInf_ne_zero_of_norm_lt_one hAAQ hQ
+  apply congrFun (fourierCoeff_eq_of_hasSum (c := fun k : ℤ => K *
+    (qPochhammerInt (1 / a) Q k / qPochhammerInt (a * Q) Q k * (a * q) ^ k)) ?_) l
+  intro x
+  let z : ℂ := fourier 1 x
+  have hz : ‖z‖ = 1 := Circle.norm_coe _
+  have hz0 : z ≠ 0 := norm_ne_zero_iff.mp (by rw [hz]; norm_num)
+  have harg : ‖a * q * z‖ = ‖a * q‖ := by rw [norm_mul, hz, mul_one]
+  have hann : ‖a * Q / ((1 / a) * (a * q * z))‖ < 1 := by
+    rw [show a * Q / ((1 / a) * (a * q * z)) = a * q / z by
+      dsimp only [Q]; field_simp, norm_div, hz, div_one]
+    exact haq
+  have hann' : ‖(a * Q) / (1 / a)‖ < ‖a * q * z‖ := by
+    rw [← div_lt_one (norm_pos_iff.mpr (mul_ne_zero (mul_ne_zero ha hq0) hz0))]
+    simpa only [norm_div, norm_mul, div_div] using hann
+  have hs := qPsi_hasSum hQ0 hQ hbil (by simpa using one_div_ne_zero ha)
+    (mul_ne_zero (mul_ne_zero ha hq0) hz0) (by simp) (by simpa using hann)
+    (fun _ => by simpa only [harg] using haq)
+  rw [ramanujan_one_psi_one hQ0 hQ (one_div_ne_zero ha) hbil
+    ⟨hann', by simpa only [harg] using haq⟩] at hs
+  have hid : K * qRamanujanValue (1 / a) (a * Q) Q (a * q * z) =
+      qPochhammerInf (q * z) Q * qPochhammerInf (q / z) Q /
+        (qPochhammerInf (a * q * z) Q * qPochhammerInf (a * q / z) Q) := by
+    unfold qRamanujanValue
+    simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons,
+      List.prod_nil, mul_one]
+    rw [show a * Q / (1 / a) = a ^ 2 * Q by field_simp,
+      show 1 / a * (a * q * z) = q * z by field_simp,
+      show Q / (q * z) = q / z by dsimp only [Q]; field_simp,
+      show Q / (1 / a) = a * Q by field_simp,
+      show a * Q / (q * z) = a * q / z by
+        dsimp only [Q]; field_simp]
+    dsimp only [K]
+    field_simp [hK1, hK2, hK3]
+  rw [← hid]
+  exact (hs.mul_left K).congr_fun fun k => by
+    simp only [qPsiTerm, qPochhammerListInt, List.map_cons, List.map_nil,
+      List.prod_cons, List.prod_nil, mul_one, qPsiExponent, List.length_singleton,
+      sub_self, zpow_zero, mul_one, mul_zpow, smul_eq_mul]
+    have hp : fourier k x = z ^ k := by
+      simp only [z, fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow,
+        one_zsmul]
+    rw [hp]
+    ring
+/-- The q-Szegő polynomial is orthogonal to every smaller Laurent monomial. -/
+private theorem integral_monomial {a q : ℂ} (ha : a ≠ 0) (hq : q ≠ 0) {n j : ℕ} (hj : j < n)
+    (hA : ∀ k ≤ n, qPochhammer ((1 / a) / (q ^ 2) ^ j) (q ^ 2) k ≠ 0)
+    (hB : ∀ k ≤ n, qPochhammer ((a * q ^ 2) / (q ^ 2) ^ j) (q ^ 2) k ≠ 0)
+    (hQ : ∀ k ≤ n, qPochhammer (q ^ 2) (q ^ 2) k ≠ 0)
+    {f : AddCircle (2 * Real.pi) → ℂ} (hf : Continuous f) (K : ℂ)
+    (hcoeff : ∀ k : ℤ, fourierCoeff f k = K *
+      (qPochhammerInt (1 / a) (q ^ 2) k / qPochhammerInt (a * q ^ 2) (q ^ 2) k *
+        (a * q) ^ k)) :
+    ∫ x : AddCircle (2 * Real.pi), szegoAskeyQ a q n ((fourier 1 x)⁻¹) *
+      fourier (j : ℤ) x * f x ∂AddCircle.haarAddCircle = 0 := by
+  have hid (x : AddCircle (2 * Real.pi)) :
+      szegoAskeyQ a q n ((fourier 1 x)⁻¹) * fourier (j : ℤ) x * f x =
+      ∑ k ∈ range (n + 1),
+        (qPochhammer (a * q ^ 2) (q ^ 2) k * qPochhammer a (q ^ 2) (n - k) /
+          (qPochhammer (q ^ 2) (q ^ 2) k * qPochhammer (q ^ 2) (q ^ 2) (n - k)) *
+            (q⁻¹) ^ k) * (fourier ((j : ℤ) - k) x * f x) := by
+    simp only [szegoAskeyQ, sum_mul]
+    apply sum_congr rfl
+    intro k _
+    have hp : (fourier 1 x)⁻¹ ^ k * fourier (j : ℤ) x =
+        fourier ((j : ℤ) - k) x := by
+      simp only [fourier_apply, AddCircle.toCircle_zsmul, one_zsmul, Circle.coe_zpow]
+      rw [zpow_sub₀ (Circle.coe_ne_zero _), zpow_natCast, zpow_natCast]
+      ring
+    rw [div_pow]
+    linear_combination (qPochhammer (a * q ^ 2) (q ^ 2) k *
+      qPochhammer a (q ^ 2) (n - k) /
+        (qPochhammer (q ^ 2) (q ^ 2) k * qPochhammer (q ^ 2) (q ^ 2) (n - k)) *
+          (q⁻¹) ^ k * f x) * hp
+  simp_rw [hid]
+  rw [integral_finsetSum]
+  · simp_rw [integral_const_mul]
+    have hc (k : ℕ) : (∫ x : AddCircle (2 * Real.pi),
+        fourier ((j : ℤ) - k) x * f x ∂AddCircle.haarAddCircle) =
+          fourierCoeff f ((k : ℤ) - j) := by
+      simp only [fourierCoeff, smul_eq_mul, neg_sub]
+    simp_rw [hc, hcoeff]
+    have hs := finite_moment ha hq hj hA hB hQ
+    have he : (∑ k ∈ range (n + 1),
+        (qPochhammer (a * q ^ 2) (q ^ 2) k * qPochhammer a (q ^ 2) (n - k) /
+          (qPochhammer (q ^ 2) (q ^ 2) k * qPochhammer (q ^ 2) (q ^ 2) (n - k)) *
+            (q⁻¹) ^ k) * (K *
+          (qPochhammerInt (1 / a) (q ^ 2) ((k : ℤ) - j) /
+            qPochhammerInt (a * q ^ 2) (q ^ 2) ((k : ℤ) - j) *
+              (a * q) ^ ((k : ℤ) - j)))) = K * 0 := by
+      rw [← hs, mul_sum]
+      apply sum_congr rfl
+      intro k _
+      ring
+    simpa only [mul_zero] using he
+  · intro k _
+    exact ((fourier ((j : ℤ) - k)).continuous.mul hf).const_mul _ |>.integrable_of_hasCompactSupport
+      (.of_compactSpace _)
+/-- The bilateral q-Szegő weight, written without real conjugation. -/
+private def weight (a q z : ℂ) : ℂ :=
+  qPochhammerInf (q * z) (q ^ 2) * qPochhammerInf (q / z) (q ^ 2) /
+    (qPochhammerInf (a * q * z) (q ^ 2) * qPochhammerInf (a * q / z) (q ^ 2))
+
+/-- The defining product quotient of the bilateral weight. -/
+private theorem weight_def (a q z : ℂ) : weight a q z =
+    qPochhammerInf (q * z) (q ^ 2) * qPochhammerInf (q / z) (q ^ 2) /
+      (qPochhammerInf (a * q * z) (q ^ 2) * qPochhammerInf (a * q / z) (q ^ 2)) := rfl
+
+/-- The product weight is continuous on the additive circle inside its parameter disk. -/
+private theorem continuous_weight {a q : ℂ} (hq : ‖q‖ < 1) (ha : ‖a * q‖ < 1) :
+    Continuous (fun x : AddCircle (2 * Real.pi) => weight a q (fourier 1 x)) := by
+  have hQ : ‖q ^ 2‖ < 1 := by
+    simpa only [norm_pow] using pow_lt_one₀ (norm_nonneg q) hq (by norm_num : 2 ≠ 0)
+  have hc := (differentiable_qPochhammerInf_left hQ).continuous
+  have hz : ∀ x : AddCircle (2 * Real.pi), (fourier 1 x : ℂ) ≠ 0 :=
+    fun _ => Circle.coe_ne_zero _
+  apply (hc.comp (continuous_const.mul (fourier 1).continuous)).mul
+    (hc.comp (continuous_const.div (fourier 1).continuous hz)) |>.div
+      ((hc.comp (continuous_const.mul (fourier 1).continuous)).mul
+        (hc.comp (continuous_const.div (fourier 1).continuous hz)))
+  intro x
+  have hn : ‖(fourier 1 x : ℂ)‖ = 1 := Circle.norm_coe _
+  dsimp only [Pi.mul_apply, Pi.div_apply]
+  exact mul_ne_zero
+    (qPochhammerInf_ne_zero_of_norm_lt_one
+      (by simpa only [Pi.mul_apply, norm_mul, hn, mul_one] using ha) hQ)
+    (qPochhammerInf_ne_zero_of_norm_lt_one
+      (by simpa only [Pi.div_apply, norm_div, hn, div_one] using ha) hQ)
+
+/-- Nonreal numerator parameters avoid every finite real-base product zero. -/
+private theorem regular_of_im_ne_zero {q : ℝ} (hq0 : q ≠ 0)
+    {a : ℂ} (ha : a.im ≠ 0) (n j : ℕ) :
+    a ≠ 0 ∧ (∀ k : ℕ, 1 / a ≠ ((q : ℂ) ^ 2) ^ (k + 1)) ∧
+    (∀ k ≤ n, qPochhammer ((1 / a) / ((q : ℂ) ^ 2) ^ j) ((q : ℂ) ^ 2) k ≠ 0) ∧
+    (∀ k ≤ n, qPochhammer ((a * (q : ℂ) ^ 2) / ((q : ℂ) ^ 2) ^ j)
+      ((q : ℂ) ^ 2) k ≠ 0) := by
+  have ha0 : a ≠ 0 := fun he => ha (by rw [he]; rfl)
+  have hi : (1 / a).im ≠ 0 := by
+    simp only [one_div, inv_im, ne_eq, div_eq_zero_iff, neg_eq_zero]
+    exact not_or.mpr ⟨ha, (mt normSq_eq_zero.mp ha0)⟩
+  have hprod (b : ℂ) (hb : b.im ≠ 0) (k : ℕ) :
+      qPochhammer b ((q : ℂ) ^ 2) k ≠ 0 := by
+    simpa only [← ofReal_pow] using qPochhammer_ne_zero_of_im_ne_zero (q ^ 2) hb k
+  refine ⟨ha0, ?_, ?_, ?_⟩
+  · intro k he
+    exact hi (by rw [he]; simp only [← ofReal_pow, ofReal_im])
+  · intro k _
+    apply hprod
+    simp only [← ofReal_pow, div_ofReal_im, ne_eq, div_eq_zero_iff]
+    exact not_or.mpr ⟨hi, pow_ne_zero _ (pow_ne_zero _ hq0)⟩
+  · intro k _
+    apply hprod
+    simp only [← ofReal_pow, div_ofReal_im, mul_im, ofReal_re, ofReal_im,
+      mul_zero, zero_add, ne_eq, div_eq_zero_iff, mul_eq_zero]
+    exact not_or.mpr ⟨not_or.mpr ⟨ha, pow_ne_zero _ hq0⟩,
+      pow_ne_zero _ (pow_ne_zero _ hq0)⟩
+/-- Nonreal parameters give the q-Szegő moment cancellation without removable factors. -/
+private theorem integral_monomial_weight {q : ℝ} (hq0 : 0 < q) (hq : q < 1)
+    {a : ℂ} (ha : a.im ≠ 0) (haq : ‖a * q‖ < 1) {n j : ℕ} (hj : j < n) :
+    ∫ x : AddCircle (2 * Real.pi), szegoAskeyQ a q n ((fourier 1 x)⁻¹) *
+      fourier (j : ℤ) x * weight a q (fourier 1 x) ∂AddCircle.haarAddCircle = 0 := by
+  have hqc : ‖(q : ℂ)‖ < 1 := by simpa [abs_of_pos hq0] using hq
+  have hQ : ‖(q : ℂ) ^ 2‖ < 1 := by
+    simpa only [norm_pow] using pow_lt_one₀ (norm_nonneg (q : ℂ)) hqc (by norm_num : 2 ≠ 0)
+  obtain ⟨ha0, hupper, hA, hB⟩ := regular_of_im_ne_zero hq0.ne' ha n j
+  exact integral_monomial ha0 (ofReal_ne_zero.mpr hq0.ne') hj hA hB
+    (fun k _ => qPochhammer_self_ne_zero hQ k) (continuous_weight hqc haq) _
+    (fun k => fourier_weight ha0 (ofReal_ne_zero.mpr hq0.ne') hqc haq hupper k)
+
+/-- Distinct q-Szegő polynomials are bilinearly orthogonal at every nonreal parameter. -/
+private theorem integral_polynomials_nonreal {q : ℝ} (hq0 : 0 < q) (hq : q < 1)
+    {a : ℂ} (ha : a.im ≠ 0) (haq : ‖a * q‖ < 1) {m n : ℕ} (hmn : m < n) :
+    ∫ x : AddCircle (2 * Real.pi), szegoAskeyQ a q m (fourier 1 x) *
+      szegoAskeyQ a q n ((fourier 1 x)⁻¹) * weight a q (fourier 1 x)
+        ∂AddCircle.haarAddCircle = 0 := by
+  have hqc : ‖(q : ℂ)‖ < 1 := by simpa [abs_of_pos hq0] using hq
+  have hcont : Continuous (fun x : AddCircle (2 * Real.pi) =>
+      szegoAskeyQ a q n ((fourier 1 x)⁻¹)) := by
+    have hi := (fourier (T := 2 * Real.pi) 1).continuous.inv₀ (fun _ => Circle.coe_ne_zero _)
+    unfold szegoAskeyQ
+    apply continuous_finsetSum
+    intro k _
+    exact continuous_const.mul ((hi.div_const (q : ℂ)).pow k)
+  have hid (x : AddCircle (2 * Real.pi)) :
+      szegoAskeyQ a q m (fourier 1 x) * szegoAskeyQ a q n ((fourier 1 x)⁻¹) *
+        weight a q (fourier 1 x) =
+      ∑ j ∈ range (m + 1),
+        (qPochhammer (a * (q : ℂ) ^ 2) ((q : ℂ) ^ 2) j *
+          qPochhammer a ((q : ℂ) ^ 2) (m - j) /
+            (qPochhammer ((q : ℂ) ^ 2) ((q : ℂ) ^ 2) j *
+              qPochhammer ((q : ℂ) ^ 2) ((q : ℂ) ^ 2) (m - j)) * (q : ℂ)⁻¹ ^ j) *
+          (szegoAskeyQ a q n ((fourier 1 x)⁻¹) * fourier (j : ℤ) x *
+            weight a q (fourier 1 x)) := by
+    rw [szegoAskeyQ]
+    simp only [sum_mul]
+    apply sum_congr rfl
+    intro j _
+    have hp : (fourier 1 x) ^ j = fourier (j : ℤ) x := by
+      simp only [fourier_apply, AddCircle.toCircle_zsmul, one_zsmul, zpow_natCast, Circle.coe_pow]
+    rw [div_pow, hp]
+    ring
+  simp_rw [hid]
+  rw [integral_finsetSum]
+  · apply sum_eq_zero
+    intro j hj
+    rw [integral_const_mul, integral_monomial_weight hq0 hq ha haq
+      (by have := mem_range.mp hj; omega), mul_zero]
+  · intro j _
+    exact ((hcont.mul (fourier (j : ℤ)).continuous).mul (continuous_weight hqc haq)).const_mul _
+      |>.integrable_of_hasCompactSupport (.of_compactSpace _)
+/-- The bilinear q-Szegő integral is continuous throughout its full parameter disk. -/
+private theorem continuousOn_integral_polynomials {q : ℂ} (hq : ‖q‖ < 1) (m n : ℕ) :
+    ContinuousOn (fun a : ℂ => ∫ x : AddCircle (2 * Real.pi),
+      szegoAskeyQ a q m (fourier 1 x) * szegoAskeyQ a q n ((fourier 1 x)⁻¹) *
+        weight a q (fourier 1 x) ∂AddCircle.haarAddCircle) {a : ℂ | ‖a * q‖ < 1} := by
+  let U := {a : ℂ | ‖a * q‖ < 1}
+  have hU : IsOpen U := isOpen_lt (by fun_prop) continuous_const
+  let _ : LocallyCompactSpace U := hU.locallyCompactSpace
+  have hQ : ‖q ^ 2‖ < 1 := by
+    simpa only [norm_pow] using pow_lt_one₀ (norm_nonneg q) hq (by norm_num : 2 ≠ 0)
+  have hc (k : ℕ) : Continuous (fun a : ℂ => qPochhammer a (q ^ 2) k) := by
+    simp_rw [qPochhammer_eq_prod]
+    fun_prop
+  have hZ : Continuous (fun p : U × AddCircle (2 * Real.pi) => fourier 1 p.2) :=
+    (fourier 1).continuous.comp continuous_snd
+  have hZi := hZ.inv₀ (fun _ => Circle.coe_ne_zero _)
+  have hleft (r : ℕ) : Continuous (fun p : U × AddCircle (2 * Real.pi) =>
+      szegoAskeyQ p.1 q r (fourier 1 p.2)) := by
+    unfold szegoAskeyQ
+    apply continuous_finsetSum
+    intro k _
+    exact (((hc k).comp (by fun_prop)).mul ((hc (r - k)).comp (by fun_prop))).div_const _
+      |>.mul ((hZ.div_const q).pow k)
+  have hright (r : ℕ) : Continuous (fun p : U × AddCircle (2 * Real.pi) =>
+      szegoAskeyQ p.1 q r ((fourier 1 p.2)⁻¹)) := by
+    unfold szegoAskeyQ
+    apply continuous_finsetSum
+    intro k _
+    exact (((hc k).comp (by fun_prop)).mul ((hc (r - k)).comp (by fun_prop))).div_const _
+      |>.mul ((hZi.div_const q).pow k)
+  have hP := (differentiable_qPochhammerInf_left hQ).continuous
+  have hW : Continuous (fun p : U × AddCircle (2 * Real.pi) => weight p.1 q (fourier 1 p.2)) := by
+    apply ((hP.comp (continuous_const.mul hZ)).mul
+      (hP.comp (continuous_const.div hZ (fun _ => Circle.coe_ne_zero _)))).div
+        ((hP.comp (by fun_prop)).mul (hP.comp
+          (((continuous_subtype_val.comp continuous_fst).mul continuous_const).div hZ
+            (fun _ => Circle.coe_ne_zero _))))
+    intro p
+    have hz : ‖(fourier 1 p.2 : ℂ)‖ = 1 := Circle.norm_coe _
+    have ha : ‖(p.1 : ℂ) * q‖ < 1 := p.1.property
+    dsimp only [Function.comp_apply, Pi.mul_apply]
+    exact mul_ne_zero
+      (qPochhammerInf_ne_zero_of_norm_lt_one
+        (by simpa only [norm_mul, hz, mul_one] using ha) hQ)
+      (qPochhammerInf_ne_zero_of_norm_lt_one
+        (by simpa only [Pi.div_apply, Pi.mul_apply, Function.comp_apply, norm_div, hz,
+          div_one] using ha) hQ)
+  have hI := continuous_parametric_integral_of_continuous
+    (μ := AddCircle.haarAddCircle)
+    (f := fun a : U => fun x : AddCircle (2 * Real.pi) =>
+      szegoAskeyQ a q m (fourier 1 x) * szegoAskeyQ a q n ((fourier 1 x)⁻¹) *
+        weight a q (fourier 1 x)) ((hleft m).mul (hright n) |>.mul hW)
+      (s := Set.univ) isCompact_univ
+  rw [continuousOn_iff_continuous_domRestrict, Set.domRestrict_def]
+  simpa only [Measure.restrict_univ, U] using hI
+/-- Continuity removes all exceptional factors, including the zero parameter. -/
+private theorem integral_polynomials_ofReal {a q : ℝ} (hq0 : 0 < q) (hq : q < 1)
+    (haq : |a * q| < 1) {m n : ℕ} (hmn : m < n) :
+    ∫ x : AddCircle (2 * Real.pi), szegoAskeyQ a q m (fourier 1 x) *
+      szegoAskeyQ a q n ((fourier 1 x)⁻¹) * weight a q (fourier 1 x)
+        ∂AddCircle.haarAddCircle = 0 := by
+  let F := fun a : ℂ => ∫ x : AddCircle (2 * Real.pi),
+    szegoAskeyQ a q m (fourier 1 x) * szegoAskeyQ a q n ((fourier 1 x)⁻¹) *
+      weight a q (fourier 1 x) ∂AddCircle.haarAddCircle
+  have hqc : ‖(q : ℂ)‖ < 1 := by simpa [abs_of_pos hq0] using hq
+  have haqc : ‖(a : ℂ) * q‖ < 1 := by
+    simpa only [← ofReal_mul, Complex.norm_real, Real.norm_eq_abs] using haq
+  have hU : IsOpen {b : ℂ | ‖b * q‖ < 1} := isOpen_lt (by fun_prop) continuous_const
+  have hc : ContinuousAt F (a : ℂ) :=
+    (continuousOn_integral_polynomials hqc m n).continuousAt (hU.mem_nhds haqc)
+  have ht : Tendsto (fun t : ℝ => (a : ℂ) + I * t) (𝓝[>] (0 : ℝ)) (𝓝 (a : ℂ)) := by
+    have h : ContinuousAt (fun t : ℝ => (a : ℂ) + I * t) 0 := by fun_prop
+    simpa only [ofReal_zero, mul_zero, add_zero] using h.tendsto.mono_left nhdsWithin_le_nhds
+  have heq : (fun t : ℝ => F ((a : ℂ) + I * t)) =ᶠ[𝓝[>] (0 : ℝ)] fun _ => 0 := by
+    have hev := ht.eventually (hU.mem_nhds haqc)
+    filter_upwards [hev, self_mem_nhdsWithin] with t ht hpos
+    exact integral_polynomials_nonreal hq0 hq
+      (by simpa only [add_im, ofReal_im, mul_im, I_re, I_im, ofReal_re,
+        zero_mul, one_mul, zero_add] using ne_of_gt hpos) ht hmn
+  exact tendsto_nhds_unique (hc.tendsto.comp ht) (tendsto_const_nhds.congr' heq.symm)
+/-- Conjugation of the q-Szegő polynomial with real parameters acts on its argument. -/
+private theorem star_polynomial (a q : ℝ) (n : ℕ) (z : ℂ) :
+    star (szegoAskeyQ a q n z) = szegoAskeyQ a q n (star z) := by
+  simp only [szegoAskeyQ, qPochhammer_eq_prod, star_sum, star_mul, star_div₀,
+    star_pow, star_prod, star_sub, star_one, Complex.star_def,
+    Complex.conj_ofReal, mul_comm, mul_assoc]
+
+/-- On the unit circle, the bilateral q-Szegő weight is a squared norm. -/
+private theorem weight_eq_norm_sq (a q : ℝ) {z : ℂ} (hz : ‖z‖ = 1) :
+    weight a q z =
+      ((‖qPochhammerInf (q * z) (q ^ 2) /
+        qPochhammerInf (a * q * z) (q ^ 2)‖ ^ 2 : ℝ) : ℂ) := by
+  have hzc : (starRingEnd ℂ) z = z⁻¹ := by
+    apply (mul_left_cancel₀ (norm_ne_zero_iff.mp (by rw [hz]; norm_num)))
+    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hz, one_pow, ofReal_one,
+      mul_inv_cancel₀ (norm_ne_zero_iff.mp (by rw [hz]; norm_num))]
+  have hc (b : ℝ) :
+      (starRingEnd ℂ) (qPochhammerInf (b * z) ((q : ℂ) ^ 2)) =
+        qPochhammerInf (b / z) ((q : ℂ) ^ 2) := by
+    rw [conj_qPochhammerInf, map_mul, map_pow, Complex.conj_ofReal,
+      Complex.conj_ofReal, hzc, ← div_eq_mul_inv]
+  have hh := Complex.mul_conj
+    (qPochhammerInf (q * z) ((q : ℂ) ^ 2) /
+      qPochhammerInf ((a : ℂ) * q * z) ((q : ℂ) ^ 2))
+  rw [Complex.normSq_eq_norm_sq] at hh
+  rw [weight_def, ← hh, map_div₀, hc q]
+  have hca := hc (a * q)
+  simp only [ofReal_mul] at hca
+  rw [hca]
+  ring
+
+/-- Haar orthogonality gives angular orthogonality in increasing degree. -/
+private theorem angular_integral_of_lt {a q : ℝ} (hq0 : 0 < q) (hq : q < 1)
+    (haq : |a * q| < 1) {m n : ℕ} (hmn : m < n) :
+    ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), szegoAskeyQ a q m (exp (I * θ)) *
+      star (szegoAskeyQ a q n (exp (I * θ))) *
+      (‖qPochhammerInf (q * exp (I * θ)) (q ^ 2) /
+          qPochhammerInf (a * q * exp (I * θ)) (q ^ 2)‖ ^ 2 : ℝ) = 0 := by
+  have hfour (θ : ℝ) : fourier (T := 2 * Real.pi) 1 (θ : AddCircle (2 * Real.pi)) =
+      exp (I * θ) := by
+    rw [fourier_coe_apply]
+    congr 1
+    push_cast
+    field_simp
+  have hzero := integral_polynomials_ofReal hq0 hq haq hmn
+  rw [AddCircle.integral_haarAddCircle] at hzero
+  have hvol : (∫ x : AddCircle (2 * Real.pi), szegoAskeyQ a q m (fourier 1 x) *
+      szegoAskeyQ a q n ((fourier 1 x)⁻¹) * weight a q (fourier 1 x)) = 0 := by
+    exact (smul_eq_zero.mp hzero).resolve_left (inv_ne_zero (by positivity))
+  rw [← AddCircle.intervalIntegral_preimage (2 * Real.pi) 0] at hvol
+  simp only [zero_add] at hvol
+  convert hvol using 1
+  apply intervalIntegral.integral_congr
+  intro θ _
+  dsimp only
+  rw [hfour, star_polynomial]
+  have hz : ‖exp (I * (θ : ℂ))‖ = 1 := by
+    rw [Complex.norm_exp]
+    simp
+  have hzc : star (exp (I * (θ : ℂ))) = (exp (I * (θ : ℂ)))⁻¹ := by
+    simp only [Complex.star_def, ← Complex.exp_conj, map_mul, Complex.conj_I,
+      Complex.conj_ofReal, ← Complex.exp_neg]
+    congr 1
+    ring
+  rw [hzc, weight_eq_norm_sq a q hz]
+
+/-- The q-Szegő polynomials are orthogonal for every admissible real parameter. -/
+private theorem angular_integral {a q : ℝ} (hq0 : 0 < q) (hq : q < 1)
+    (haq : |a * q| < 1) {m n : ℕ} (hmn : m ≠ n) :
+    ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), szegoAskeyQ a q m (exp (I * θ)) *
+      star (szegoAskeyQ a q n (exp (I * θ))) *
+      (‖qPochhammerInf (q * exp (I * θ)) (q ^ 2) /
+          qPochhammerInf (a * q * exp (I * θ)) (q ^ 2)‖ ^ 2 : ℝ) = 0 := by
+  rcases lt_or_gt_of_ne hmn with h | h
+  · exact angular_integral_of_lt hq0 hq haq h
+  · have he := congrArg (starRingEnd ℂ) (angular_integral_of_lt hq0 hq haq h)
+    rw [← intervalIntegral.intervalIntegral_conj] at he
+    simpa only [map_zero, map_mul, Complex.star_def, Complex.conj_conj,
+      Complex.conj_ofReal, mul_comm] using he
+
+end SzegoAskeyQOrthogonality
+
 /-- Orthogonality of the `q`-Szegő–Askey polynomials on the unit circle (DLMF 18.33.16). -/
 @[dlmf 18.33.E16]
 theorem szegoAskeyQ_orthogonal {a q : ℝ} (hq : 0 < q) (hq1 : q < 1) (ha : |a * q| < 1) {m n : ℕ}
@@ -571,7 +1034,7 @@ theorem szegoAskeyQ_orthogonal {a q : ℝ} (hq : 0 < q) (hq1 : q < 1) (ha : |a *
       star (szegoAskeyQ a q n (exp (I * θ))) *
       (‖qPochhammerInf (q * exp (I * θ)) (q ^ 2) /
           qPochhammerInf (a * q * exp (I * θ)) (q ^ 2)‖ ^ 2 : ℝ) = 0 := by
-  sorry
+  exact SzegoAskeyQOrthogonality.angular_integral hq hq1 ha hmn
 
 
 end DLMF.OrthogonalPolynomials

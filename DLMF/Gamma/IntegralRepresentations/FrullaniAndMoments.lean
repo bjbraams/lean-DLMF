@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
+import DLMFMathlib.Analysis.Integral.ExponentialSubstitution
 
 /-!
 # Digamma integrals and logarithmic moments of the Gamma integral (DLMF 5.9.12–5.9.20)
@@ -304,42 +305,27 @@ theorem integral_rpow_sub_rpow_div_eq {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun u : ℝ => (1 / (1 + u) - (1 + u) ^ (-x)) / u) (Ioi 0) ∧
       ∫ u in Ioi (0 : ℝ), (1 / (1 + u) - (1 + u) ^ (-x)) / u =
         ∫ t in Ioi (0 : ℝ), (Real.exp (-t) - Real.exp (-x * t)) / (1 - Real.exp (-t)) := by
-  set f : ℝ → ℝ := fun t => Real.exp t - 1 with hf
   set g : ℝ → ℝ := fun u => (1 / (1 + u) - (1 + u) ^ (-x)) / u with hg
-  have hf' : ∀ t ∈ Ioi (0 : ℝ), HasDerivWithinAt f (Real.exp t) (Ioi 0) t := fun t _ =>
-    ((Real.hasDerivAt_exp t).sub_const 1).hasDerivWithinAt
-  have hinj : InjOn f (Ioi 0) := fun a _ b _ h => Real.exp_injective (by simpa [hf] using h)
-  have himg : f '' Ioi 0 = Ioi 0 := by
-    ext u
-    constructor
-    · rintro ⟨t, ht, rfl⟩
-      exact exp_sub_one_pos ht
-    · intro hu
-      have hu' : (0 : ℝ) < u := hu
-      refine ⟨Real.log (1 + u), Real.log_pos (by linarith), ?_⟩
-      simp [hf, Real.exp_log (by linarith : (0 : ℝ) < 1 + u)]
-  have hcomp : EqOn (fun t => |Real.exp t| • g (f t))
+  have hcomp : EqOn (fun t => Real.exp t • g (Real.exp t - 1))
       (fun t => (Real.exp (-t) - Real.exp (-x * t)) / (1 - Real.exp (-t))) (Ioi 0) := by
     intro t ht
     have ht' : (0 : ℝ) < t := ht
     have h1 := (exp_sub_one_pos ht').ne'
     have h2 : 1 - Real.exp (-t) ≠ 0 := by
       have := Real.exp_lt_one_iff.mpr (by linarith : -t < 0); linarith
-    have h3 : Real.exp t * Real.exp (-t) = 1 := by rw [← Real.exp_add]; simp
     have hpow : Real.exp t ^ (-x) = Real.exp (-x * t) := by
       rw [← Real.exp_mul]; ring_nf
-    simp only [hg, hf, smul_eq_mul, Real.abs_exp, add_sub_cancel, hpow]
+    simp only [hg, smul_eq_mul, add_sub_cancel, hpow]
     rw [Real.exp_neg t] at h2 ⊢
-    field_simp
+    field_simp [h1, h2]
   have hRint := integrableOn_digamma_add_euler hx
   constructor
-  · have := (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi hf' hinj g).mpr
+  · have h := (integrableOn_comp_exp_sub_const_Ioi g 0 1).mp
       (hRint.congr_fun hcomp.symm measurableSet_Ioi)
-    rwa [himg] at this
-  · have h := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hf' hinj g
-    rw [himg] at h
-    rw [h]
-    exact setIntegral_congr_fun measurableSet_Ioi hcomp
+    simpa only [Real.exp_zero, sub_self] using h
+  · have h := integral_comp_exp_sub_const_Ioi g 0 1
+    simp only [Real.exp_zero, sub_self] at h
+    exact h.symm.trans (setIntegral_congr_fun measurableSet_Ioi hcomp)
 
 /-- DLMF 5.9.14: `ψ(x) = ∫₀^∞ (e^(-t) - (1 + t)^(-x)) dt/t` for `x > 0`. -/
 @[dlmf 5.9.E14]

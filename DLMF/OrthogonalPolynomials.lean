@@ -10,8 +10,12 @@ public import DLMF.OrthogonalPolynomials.Integrals.LaguerreHankel
 public import DLMF.OrthogonalPolynomials.OrderMinimality
 
 public import DLMF.OrthogonalPolynomials.LegendreSeries
+public import DLMF.OrthogonalPolynomials.LegendreHilb
+public import DLMF.OrthogonalPolynomials.LegendreStieltjes
 public import DLMF.OrthogonalPolynomials.CharlierCoefficientNormalization
 public import DLMF.OrthogonalPolynomials.General
+public import DLMF.OrthogonalPolynomials.RootLocation
+public import DLMF.OrthogonalPolynomials.ZeroSeparation
 public import DLMF.OrthogonalPolynomials.GeneralRodrigues
 public import DLMF.OrthogonalPolynomials.GegenbauerNorm
 public import DLMF.OrthogonalPolynomials.GeneralRecurrenceCoefficients
@@ -37,6 +41,7 @@ public import DLMF.OrthogonalPolynomials.HermiteFixedX
 public import DLMF.OrthogonalPolynomials.HermiteZeroBounds
 public import DLMF.OrthogonalPolynomials.BinomialSeries
 public import DLMF.OrthogonalPolynomials.GegenbauerSeries
+public import DLMF.OrthogonalPolynomials.GegenbauerPoisson
 public import DLMF.OrthogonalPolynomials.LaguerreSeries
 public import DLMF.OrthogonalPolynomials.Limits
 public import DLMF.OrthogonalPolynomials.Integrals
@@ -51,6 +56,7 @@ public import DLMF.OrthogonalPolynomials.Series
 public import DLMF.OrthogonalPolynomials.BoundsZeros
 public import DLMF.OrthogonalPolynomials.JacobiZeroBounds
 public import DLMF.OrthogonalPolynomials.JacobiParameterZeros
+public import DLMF.OrthogonalPolynomials.JacobiZeroAngles
 public import DLMF.OrthogonalPolynomials.ContinuedFractions
 public import DLMF.OrthogonalPolynomials.Hahn
 public import DLMF.OrthogonalPolynomials.DiscreteAddition
@@ -61,6 +67,8 @@ public import DLMF.OrthogonalPolynomials.WilsonRecurrences
 public import DLMF.OrthogonalPolynomials.WilsonHahnNorms
 public import DLMF.OrthogonalPolynomials.WilsonContourNorms
 public import DLMF.OrthogonalPolynomials.QFamilies
+public import DLMF.OrthogonalPolynomials.AskeyWilsonGenerating
+public import DLMF.OrthogonalPolynomials.AskeyWilsonAsymptotics
 public import DLMF.OrthogonalPolynomials.Associated
 public import DLMF.OrthogonalPolynomials.ExceptionalOrthogonality
 public import DLMF.OrthogonalPolynomials.QFamilies.ContinuousQHermite
@@ -75,6 +83,8 @@ public import DLMF.OrthogonalPolynomials.SpectralMoments
 public import DLMF.OrthogonalPolynomials.SummableRecurrencePerturbation
 public import DLMF.OrthogonalPolynomials.PolynomialContinuation
 public import DLMF.OrthogonalPolynomials.Darboux
+public import DLMF.OrthogonalPolynomials.JacobiDarbouxKernel
+public import DLMF.OrthogonalPolynomials.JacobiDarbouxAsymptotic
 public import DLMF.OrthogonalPolynomials.ConnectionCoefficients
 public import DLMF.OrthogonalPolynomials.JacobiContinuation
 public import DLMF.OrthogonalPolynomials.JacobiMultiplication
@@ -108,9 +118,23 @@ modules below contain general orthogonal polynomial theory, the classical famili
 coefficients, Turán, Apéry's theorem), and the DLMF Chapter 18 material: Hahn, Wilson and
 `q`-families, associated and other polynomials, orthogonal polynomials on the unit circle and
 in several variables, bounds, zeros, integrals and series.
+`JacobiDarbouxAsymptotic` proves the two-root coefficient comparison and Darboux cosine.
+`JacobiDarbouxKernel` gives Puiseux coordinates and integrable derivative remainders
+for the Jacobi generating kernel.
+`JacobiZeroAngles` gives complete increasing zero-angle arrays, exact ranks and parameter comparison.
+`AskeyWilsonAsymptotics` proves the two unit-circle waves of DLMF18.29.1 for complex parameters
+and a complex base, with the real-parameter formula as a corollary.
+`AskeyWilsonGenerating` expresses the finite polynomial as a convolution of two basic
+hypergeometric coefficient sequences, including removable transformation parameters.
+`GegenbauerPoisson` proves the Poisson generating function and uniform convergence for every
+positive real Gegenbauer parameter, on smaller closed radial disks and the closed angular interval.
+`RootLocation` places real zeros between positive-measure points on both sides and strictly
+inside any compact supporting interval, including measures with endpoint atoms.
+`ZeroSeparation` places a higher-degree zero between any two distinct lower-degree zeros.
 
-Two modules follow Temme, *Special Functions*, §§6.8–6.9: `Legendre` (bounds from Laplace's
+Several modules follow Temme, *Special Functions*, §§6.8–6.9: `Legendre` (bounds from Laplace's
 integral, mean-square optimality of Legendre expansions, Bessel's inequality and the
-Laplace–Heine asymptotic formula) and `ChebyshevExpansion` (convergence of Chebyshev series,
+Laplace–Heine asymptotic formula), `LegendreHilb` (the uniform Bessel comparison including
+the removable angular endpoint), and `ChebyshevExpansion` (convergence of Chebyshev series,
 coefficient decay in Bernstein ellipses, truncation error and Clenshaw's algorithm).
 -/

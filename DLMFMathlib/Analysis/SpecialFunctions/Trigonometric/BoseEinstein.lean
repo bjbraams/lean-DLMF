@@ -14,13 +14,17 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.PSeries
 public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import DLMFMathlib.Analysis.Integral.SeriesIntegrability
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
-# Fourier transforms of the Bose–Einstein kernel
+# Bose–Einstein kernels and Fourier transforms
 
 The partial fractions and sine transform of `1 / (exp (2πx) - 1)`. The partial fractions
 follow from Mathlib's cotangent expansion at an imaginary argument. These identities provide
 the integral kernel in Hermite's representation of the Hurwitz zeta function.
+The logarithmic kernel `-log (1 - exp (-a t))` is integrable for every `a > 0`,
+as follows from its positive exponential series and a reciprocal-square majorant.
 -/
 
 @[expose] public noncomputable section
@@ -45,7 +49,7 @@ theorem hasSum_two_mul_div_sq_add_two_pi_mul_sq {s : ℝ} (hs : 0 < s) :
     rintro ⟨n, hn⟩
     have := congrArg Complex.im hn
     rw [hxim, intCast_im] at this
-    linarith
+    linarith [hσ]
   have hterm : ∀ n : ℕ, cotTerm x n = c * (f n : ℂ) := by
     intro n
     have hprod : (x + (n + 1)) * (x - (n + 1)) =
@@ -82,7 +86,6 @@ theorem hasSum_two_mul_div_sq_add_two_pi_mul_sq {s : ℝ} (hs : 0 < s) :
     have hs0 : (s : ℂ) ≠ 0 := ofReal_ne_zero.mpr hs.ne'
     have hsh : (Real.sinh (s / 2) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hsinh
     generalize ((Real.sinh (s / 2) : ℝ) : ℂ) = S at hsh ⊢
-    have hσ0 : ((s / (2 * π) : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hσ.ne'
     rw [mul_comm S I, mul_div_mul_right _ _ hsh, hxdef, ← div_div, Complex.div_I,
       Complex.div_I, hc]
     push_cast
@@ -196,7 +199,7 @@ theorem integral_sin_div_exp_two_pi_sub_one {s : ℝ} (hs : 0 < s) :
     have hle := integral_mono_ae (hint m).norm (hmajor m)
       (by filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx using hbound m hx)
     rw [integral_const_mul, hI] at hle
-    convert hle using 1 <;> ring
+    convert hle using 1; ring
   have hsumMajor : Summable (fun m : ℕ => s / a m ^ 2) := by
     have h := (summable_nat_add_iff 1).mpr
       (Real.summable_one_div_nat_pow.mpr (by norm_num : 1 < 2))
@@ -296,6 +299,45 @@ theorem integrableOn_mul_one_add_pow_div_exp_two_pi_sub_one (n : ℕ) :
     have h := mul_le_mul_of_nonneg_left
       (one_div_exp_sub_one_le_mul_exp_neg (by positivity : 0 < 2 * π * x))
       (by positivity : 0 ≤ x * (1 + x) ^ n)
-    convert h using 1 <;> field_simp <;> ring
+    convert h using 1 <;> field_simp
+
+
+/-- The logarithmic Bose–Einstein kernel is integrable for every positive exponential rate. -/
+theorem integrableOn_neg_log_one_sub_exp_neg_mul {a : ℝ} (ha : 0 < a) :
+    IntegrableOn (fun t : ℝ => -log (1 - exp (-a * t))) (Ioi 0) := by
+  let F : ℕ → ℝ → ℝ := fun n t => exp (-(a * (n + 1)) * t) / (n + 1)
+  have hdecay (n : ℕ) : -(a * ((n : ℝ) + 1)) < 0 :=
+    neg_neg_of_pos (mul_pos ha (by positivity))
+  have hF (n : ℕ) : IntegrableOn (F n) (Ioi 0) :=
+    (integrableOn_exp_mul_Ioi (hdecay n) 0).div_const _
+  have hnorm (n : ℕ) : (∫ t in Ioi (0 : ℝ), ‖F n t‖) =
+      (1 / a) * (1 / ((n : ℝ) + 1) ^ 2) := by
+    have hn : 0 < (n : ℝ) + 1 := by positivity
+    rw [setIntegral_congr_fun measurableSet_Ioi (fun t _ =>
+      Real.norm_of_nonneg (by dsimp only [F]; positivity))]
+    dsimp only [F]
+    rw [integral_div, integral_exp_mul_Ioi (hdecay n)]
+    simp only [mul_zero, exp_zero]
+    field_simp [ha.ne', hn.ne']
+  have hs : Summable (fun n : ℕ => ∫ t in Ioi (0 : ℝ), ‖F n t‖) := by
+    simp_rw [hnorm]
+    have h := (Real.summable_one_div_nat_pow.mpr (by norm_num : 1 < (2 : ℕ)))
+    simpa only [Nat.cast_add, Nat.cast_one] using
+      ((summable_nat_add_iff (G := ℝ) (f := fun n : ℕ => 1 / (n : ℝ) ^ 2) 1).mpr h).mul_left (1 / a)
+  apply Integrable.of_ae_hasSum_of_summable_integral_norm
+    (by fun_prop : Measurable (fun t : ℝ => -log (1 - exp (-a * t)))).aestronglyMeasurable
+    hF hs
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  have hq : |exp (-a * t)| < 1 := by
+    rw [Real.abs_exp, exp_lt_one_iff]
+    exact mul_neg_of_neg_of_pos (neg_neg_of_pos ha) ht
+  have h := Real.hasSum_pow_div_log_of_abs_lt_one hq
+  convert h using 1
+  ext n
+  dsimp only [F]
+  rw [← Real.exp_nat_mul]
+  congr 2
+  push_cast
+  ring
 
 end Real

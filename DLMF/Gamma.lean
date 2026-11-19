@@ -12,6 +12,7 @@ public import DLMF.Gamma.AlternatingDigamma
 public import DLMF.Gamma.HankelAndPrymConvergence
 
 public import DLMF.Gamma.SaddleCoordinates
+public import DLMF.Gamma.SaddleCoefficients
 public import DLMF.Gamma.SectorExpansions
 public import DLMF.Gamma.StieltjesRemainder
 public import DLMF.Gamma.BarnesContours

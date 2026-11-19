@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.IntegralRepresentations
+public import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
+public import DLMF.Gamma.Basic.ScaledGamma
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Log
 
 /-!
 # Binet's formula for complex arguments (DLMF 5.11.1, 5.6.9)
@@ -31,16 +33,22 @@ unit shift by `(x + 1/2) log(1 + 1/x) - 1` and tend to `0`. The identity theorem
 
 * `differentiableOn_binetMu`: `μ` is holomorphic on the slit plane.
 * `binetMuReal_eq_binetIntegral`: for `x > 0` the Stieltjes and Laplace forms agree.
+* `logGamma_eq_binetExponent`: agreement with the normalized holomorphic logarithm.
 * `Gamma_eq_exp_binetExponent`: Binet's formula on the slit plane (DLMF 5.11.1 with the
   remainder in closed form).
+* `scaledGamma_eq_exp_binetMu`: the principal scaled Gamma function in Binet form.
+* `scaledGamma_ofReal_eq_exp_binetIntegral`: its positive-axis Laplace form.
 * `norm_binetMu_le`, `norm_binetMu_le_of_re_nonneg`: Stieltjes' bounds for `μ`.
 * `norm_Gamma_eq_binet`: `|Γ(z)| = √(2π) |z|^{Re z - 1/2} e^{-(Re z + Im z · arg z)} e^{Re μ(z)}`.
+* `tendsto_norm_Gamma_vertical_div_of_isBigO_one`: the vertical magnitude limit with bounded
+  varying real part along any index filter.
 * `tendsto_norm_Gamma_vertical_div`: `|Γ(x+iy)| ~ √(2π) y^{x-1/2} e^{-πy/2}` as `y → +∞`.
+The holomorphic logarithm bridge uses TauCeti's `eqOn_logGamma`, with normalization at `2`.
 -/
 
 public section
 
-open Complex Filter MeasureTheory Set
+open Complex Filter MeasureTheory Set Asymptotics
 open scoped Real Topology
 
 noncomputable section
@@ -100,7 +108,7 @@ theorem exists_mul_one_add_le_norm_add {z : ℂ} (hz : z ∈ slitPlane) :
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     nlinarith
   · have hy : 0 < |z.im| := abs_pos.2 him
-    refine ⟨|z.im| / (|z.im| + 1 + |z.re|), by positivity, fun t ht => ?_⟩
+    refine ⟨|z.im| / (|z.im| + 1 + |z.re|), by positivity, fun t _ => ?_⟩
     have h1 : z.re + t ≤ ‖z + t‖ := by
       simpa using re_le_norm (z + t)
     have h2 : |z.im| ≤ ‖z + t‖ := by
@@ -429,6 +437,56 @@ theorem Gamma_eq_exp_binetExponent {z : ℂ} (hz : z ∈ slitPlane) :
       simpa using hx
   simpa using ht.frequently hev.frequently
 
+/-- TauCeti's normalized holomorphic logarithm of Gamma equals Binet's exponent
+on the principal slit plane. The normalization on the positive axis fixes the branch. -/
+theorem logGamma_eq_binetExponent {z : ℂ} (hz : z ∈ slitPlane) :
+    TauCeti.logGamma z = binetExponent z := by
+  have htwo : binetExponent 2 = 0 := by
+    rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num,
+      binetExponent_ofReal (by norm_num)]
+    norm_num
+  exact (TauCeti.eqOn_logGamma differentiableOn_binetExponent
+    (fun w hw => (Gamma_eq_exp_binetExponent hw).symm) htwo hz).symm
+
+/-- Binet's exact exponential formula for the principal scaled Gamma function
+throughout the principal slit plane. -/
+theorem scaledGamma_eq_exp_binetMu {z : ℂ} (hz : z ∈ slitPlane) :
+    scaledGamma z = Complex.exp (binetMu z) := by
+  let L : ℂ := (z - 1 / 2) * log z - z + (Real.log (2 * Real.pi) / 2 : ℝ)
+  have hz0 := slitPlane_ne_zero hz
+  have hτ : (2 * Real.pi : ℂ) ≠ 0 := by
+    exact_mod_cast (by positivity : (2 * Real.pi : ℝ) ≠ 0)
+  have hq : 2 * Real.pi / z ≠ 0 := div_ne_zero hτ hz0
+  have hl : log (2 * Real.pi / z) = (Real.log (2 * Real.pi) : ℂ) - log z := by
+    rw [div_eq_mul_inv, show (2 * Real.pi : ℂ) = ((2 * Real.pi : ℝ) : ℂ) by push_cast; rfl,
+      log_ofReal_mul (by positivity) (inv_ne_zero hz0), log_inv z (slitPlane_arg_ne_pi hz)]
+    ring
+  have hc : log (2 * Real.pi : ℂ) = (Real.log (2 * Real.pi) : ℂ) := by
+    have he := Complex.ofReal_log (by positivity : 0 ≤ 2 * Real.pi)
+    push_cast at he
+    exact he.symm
+  have hden : Complex.exp (-z) * z ^ z * (2 * Real.pi / z) ^ (1 / 2 : ℂ) =
+      Complex.exp L := by
+    rw [cpow_def_of_ne_zero hz0, cpow_def_of_ne_zero hq, hl,
+      ← Complex.exp_add, ← Complex.exp_add]
+    congr 1
+    dsimp only [L]
+    push_cast
+    ring
+  have hnum : Complex.Gamma z = Complex.exp L * Complex.exp (binetMu z) := by
+    rw [Gamma_eq_exp_binetExponent hz, binetExponent, hc, ← Complex.exp_add]
+    congr 1
+    dsimp only [L]
+    push_cast
+    ring
+  rw [scaledGamma, hden, hnum, mul_div_cancel_left₀ _ (Complex.exp_ne_zero _)]
+
+/-- The scaled Gamma function on the positive ray is the exponential of Binet’s integral. -/
+lemma scaledGamma_ofReal_eq_exp_binetIntegral {x : ℝ} (hx : 0 < x) :
+    scaledGamma x = Complex.exp (binetIntegral x) := by
+  rw [scaledGamma_eq_exp_binetMu (ofReal_mem_slitPlane.mpr hx), binetMu_ofReal,
+    binetMuReal_eq_binetIntegral hx]
+
 /-! ### Stieltjes' bound -/
 
 /-- For `z ≠ 0` and real `t`: `(|z| + Re z)(|z| + t)² ≤ 2|z| |z + t|²`. -/
@@ -447,7 +505,7 @@ theorem norm_add_sq_ge {z : ℂ} (hz : z ≠ 0) (t : ℝ) :
 theorem norm_binetMu_le {z : ℂ} (hz : z ∈ slitPlane) :
     ‖binetMu z‖ ≤ 1 / (6 * (‖z‖ + z.re)) := by
   have hz0 : z ≠ 0 := slitPlane_ne_zero hz
-  set r := ‖z‖ with hr_def
+  set r := ‖z‖
   have hr : 0 < r := norm_pos_iff.2 hz0
   have hrx : 0 < r + z.re := by
     rcases mem_slitPlane_iff.1 hz with h | h
@@ -494,8 +552,7 @@ theorem norm_binetMu_le_of_re_nonneg {z : ℂ} (hz : z ≠ 0) (hre : 0 ≤ z.re)
       exact Complex.ext (by simpa using h.symm) (by simpa using him)
   have hr : 0 < ‖z‖ := norm_pos_iff.2 hz
   refine (norm_binetMu_le hzs).trans ?_
-  gcongr
-  linarith
+  exact one_div_le_one_div_of_le (mul_pos (by norm_num) hr) (by linarith)
 
 /-! ### Consequences for `|Γ|` -/
 
@@ -552,104 +609,117 @@ theorem pi_div_two_mul_abs_im_le {z : ℂ} (hre : 0 ≤ z.re) :
   rw [← norm_mul_cos_arg z, ← norm_mul_sin_arg z, abs_mul, abs_of_nonneg hr]
   nlinarith [mul_le_mul_of_nonneg_left h hr]
 
+/-- Stirling's vertical magnitude normalization tends to one along any positive imaginary
+parameter whose real part stays bounded. -/
+theorem tendsto_norm_Gamma_vertical_div_of_isBigO_one
+    {ι : Type*} {l : Filter ι} (x y : ι → ℝ)
+    (hx : x =O[l] (fun _ => (1 : ℝ))) (hy : Tendsto y l atTop) :
+    Tendsto (fun i => ‖Complex.Gamma ((x i : ℂ) + I * y i)‖ /
+      (Real.sqrt (2 * π) * |y i| ^ (x i - 1 / 2) * Real.exp (-π * |y i| / 2))) l (𝓝 1) := by
+  let z : ι → ℂ := fun i => x i + I * y i
+  let r : ι → ℝ := fun i => ‖z i‖
+  have hre (i : ι) : (z i).re = x i := by simp [z]
+  have him (i : ι) : (z i).im = y i := by simp [z]
+  have hr2 (i : ι) : r i ^ 2 = x i ^ 2 + y i ^ 2 := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, hre, him]
+    ring
+  have hry (i : ι) : |y i| ≤ r i := by simpa only [him] using abs_im_le_norm (z i)
+  have hrpos : ∀ᶠ i in l, 0 < r i := by
+    filter_upwards [hy.eventually_gt_atTop 0] with i hi
+    exact hi.trans_le ((le_abs_self _).trans (hry i))
+  have hrtop : Tendsto r l atTop := tendsto_atTop_mono
+    (fun i => (le_abs_self _).trans (hry i)) hy
+  have hquot : Tendsto (fun i => x i / y i) l (𝓝 0) := by
+    have h := hx.mul_isLittleO ((isLittleO_one_iff ℝ).mpr (tendsto_inv_atTop_zero.comp hy))
+    simpa only [div_eq_mul_inv, mul_one] using
+      (isLittleO_one_iff ℝ).mp (by simpa only [mul_one, Function.comp_def] using h)
+  have hratio : Tendsto (fun i => r i / y i) l (𝓝 1) := by
+    have h1 := ((hquot.pow 2).const_add 1).sqrt
+    simp only [zero_pow two_ne_zero, add_zero, Real.sqrt_one] at h1
+    refine h1.congr' ?_
+    filter_upwards [hy.eventually_gt_atTop 0] with i hi
+    have he : r i = Real.sqrt (x i ^ 2 + y i ^ 2) := by
+      rw [← hr2, Real.sqrt_sq (norm_nonneg _)]
+    rw [he, show 1 + (x i / y i) ^ 2 = (x i ^ 2 + y i ^ 2) / y i ^ 2 by
+      field_simp; ring, Real.sqrt_div' _ (sq_nonneg _), Real.sqrt_sq hi.le]
+  have hyr : Tendsto (fun i => y i / r i) l (𝓝 1) := by
+    simpa only [inv_one, inv_div] using hratio.inv₀ one_ne_zero
+  let u : ι → ℝ := fun i => x i / r i
+  have hu0 : Tendsto u l (𝓝 0) := by
+    have h := hx.mul_isLittleO ((isLittleO_one_iff ℝ).mpr (tendsto_inv_atTop_zero.comp hrtop))
+    simpa only [u, div_eq_mul_inv, mul_one] using
+      (isLittleO_one_iff ℝ).mp (by simpa only [mul_one, Function.comp_def] using h)
+  have harg : Tendsto (fun i => π * y i / 2 - x i - y i * arg (z i)) l (𝓝 0) := by
+    have heq : ∀ᶠ i in l, π * y i / 2 - x i - y i * arg (z i) =
+        y i * (Real.arcsin (u i) - u i) + x i * (y i / r i - 1) := by
+      filter_upwards [hy.eventually_gt_atTop 0, hrpos] with i hi hrp
+      rw [arg_of_im_pos (by rw [him]; exact hi), Real.arccos_eq_pi_div_two_sub_arcsin, hre]
+      dsimp only [u]
+      field_simp
+      ring
+    have hd : HasDerivAt Real.arcsin 1 0 := by
+      simpa using Real.hasDerivAt_arcsin (x := 0) (by norm_num) (by norm_num)
+    have ho := hasDerivAt_iff_isLittleO_nhds_zero.mp hd
+    simp only [zero_add, Real.arcsin_zero, sub_zero, smul_eq_mul, mul_one] at ho
+    have ho' : (fun i => Real.arcsin (u i) - u i) =o[l] u := ho.comp_tendsto hu0
+    have hyu : (fun i => y i * u i) =O[l] (fun _ => (1 : ℝ)) := by
+      have h := hx.mul (hyr.isBigO_one ℝ)
+      simpa only [u, mul_one, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using h
+    have hleft : Tendsto (fun i => y i * (Real.arcsin (u i) - u i)) l (𝓝 0) := by
+      have h := (Asymptotics.isBigO_refl y l).mul_isLittleO ho'
+      simpa only [div_one] using (h.trans_isBigO hyu).tendsto_div_nhds_zero
+    have hright : Tendsto (fun i => x i * (y i / r i - 1)) l (𝓝 0) := by
+      have h := hx.mul_isLittleO ((isLittleO_one_iff ℝ).mpr (by simpa using hyr.sub_const 1))
+      simpa only [mul_one] using
+      (isLittleO_one_iff ℝ).mp (by simpa only [mul_one, Function.comp_def] using h)
+    exact Tendsto.congr' (EventuallyEq.symm heq) (by simpa only [zero_add] using hleft.add hright)
+  have hmu : Tendsto (fun i => (binetMu (z i)).re) l (𝓝 0) := by
+    obtain ⟨M, hM⟩ := hx.bound
+    have hsumtop : Tendsto (fun i => r i + x i) l atTop := by
+      apply tendsto_atTop_mono' l ?_ (tendsto_atTop_add_const_right l (-M) hrtop)
+      filter_upwards [hM] with i hi
+      simp only [Real.norm_eq_abs, norm_one, mul_one] at hi
+      linarith [neg_abs_le (x i)]
+    have htop := Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 6) hsumtop
+    refine squeeze_zero_norm' ?_ ((tendsto_const_nhds (x := (1 : ℝ))).div_atTop htop)
+    filter_upwards [hy.eventually_gt_atTop 0] with i hi
+    have hzs : z i ∈ slitPlane := mem_slitPlane_iff.mpr (Or.inr (by rw [him]; exact hi.ne'))
+    exact (abs_re_le_norm _).trans (by simpa only [hre] using norm_binetMu_le hzs)
+  have hlogratio : Tendsto (fun i => Real.log (r i / y i)) l (𝓝 0) := by
+    simpa only [Real.log_one, Function.comp_def] using
+      (Real.continuousAt_log one_ne_zero).tendsto.comp hratio
+  have hpow : Tendsto (fun i => (r i / y i) ^ (x i - 1 / 2)) l (𝓝 1) := by
+    have h := (hx.sub ((tendsto_const_nhds (x := (1 / 2 : ℝ))).isBigO_one ℝ)).mul_isLittleO
+      ((isLittleO_one_iff ℝ).mpr hlogratio)
+    have hlim := Real.continuous_exp.continuousAt.tendsto.comp
+      ((isLittleO_one_iff ℝ).mp (by simpa only [mul_one, Function.comp_def] using h))
+    simp only [Real.exp_zero, Function.comp_def] at hlim
+    refine hlim.congr' ?_
+    filter_upwards [hy.eventually_gt_atTop 0, hrpos] with i hi hrp
+    rw [Real.rpow_def_of_pos (div_pos hrp hi)]
+    congr 1
+    ring
+  have hlim : Tendsto (fun i => (r i / y i) ^ (x i - 1 / 2) *
+      Real.exp ((π * y i / 2 - x i - y i * arg (z i)) + (binetMu (z i)).re)) l (𝓝 1) := by
+    have h0 : Tendsto (fun i => (π * y i / 2 - x i - y i * arg (z i)) +
+        (binetMu (z i)).re) l (𝓝 0) := by simpa only [zero_add] using harg.add hmu
+    simpa only [Real.exp_zero, mul_one, Function.comp_def] using
+      hpow.mul (Real.continuous_exp.tendsto 0 |>.comp h0)
+  refine hlim.congr' ?_
+  filter_upwards [hy.eventually_gt_atTop 0, hrpos] with i hi hrp
+  have hzs : z i ∈ slitPlane := mem_slitPlane_iff.mpr (Or.inr (by rw [him]; exact hi.ne'))
+  rw [norm_Gamma_eq_binet hzs, hre, him, abs_of_pos hi, Real.div_rpow hrp.le hi.le]
+  have hs : 0 < Real.sqrt (2 * π) := by positivity
+  have hyp : 0 < y i ^ (x i - 1 / 2) := Real.rpow_pos_of_pos hi _
+  rw [Real.exp_add, show π * y i / 2 - x i - y i * arg (z i) =
+    -(x i + y i * arg (z i)) - (-π * y i / 2) by ring, Real.exp_sub]
+  field_simp [hs.ne', hyp.ne']
+  rfl
 /-- On a vertical line, `|Γ(x+iy)| / (√(2π) y^{x-1/2} e^{-πy/2}) → 1` as `y → +∞`. -/
 theorem tendsto_norm_Gamma_vertical_div (x : ℝ) :
     Tendsto (fun y : ℝ => ‖Complex.Gamma (x + I * y)‖ /
       (Real.sqrt (2 * π) * |y| ^ (x - 1 / 2) * Real.exp (-π * |y| / 2))) atTop (𝓝 1) := by
-  set z : ℝ → ℂ := fun y => x + I * y with hz
-  set r : ℝ → ℝ := fun y => ‖z y‖ with hr
-  have hre : ∀ y, (z y).re = x := fun y => by simp [hz]
-  have him : ∀ y, (z y).im = y := fun y => by simp [hz]
-  have hr2 : ∀ y, r y ^ 2 = x ^ 2 + y ^ 2 := fun y => by
-    rw [hr, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply, hre, him]; ring
-  have hry : ∀ y, |y| ≤ r y := fun y => by
-    simpa [him] using abs_im_le_norm (z y)
-  -- `r/y → 1`
-  have hratio : Tendsto (fun y => r y / y) atTop (𝓝 1) := by
-    have h1 : Tendsto (fun y : ℝ => Real.sqrt (1 + (x / y) ^ 2)) atTop (𝓝 1) := by
-      have : Tendsto (fun y : ℝ => x / y) atTop (𝓝 0) :=
-        tendsto_const_nhds.div_atTop tendsto_id
-      have h := ((this.pow 2).const_add 1).sqrt
-      simpa using h
-    refine h1.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with y hy
-    have hry' : r y = Real.sqrt (x ^ 2 + y ^ 2) := by
-      rw [← hr2, Real.sqrt_sq (norm_nonneg _)]
-    rw [hry', show 1 + (x / y) ^ 2 = (x ^ 2 + y ^ 2) / y ^ 2 by field_simp; ring,
-      Real.sqrt_div' _ (sq_nonneg y), Real.sqrt_sq hy.le]
-  -- the argument term
-  have harg : Tendsto (fun y => π * y / 2 - x - y * arg (z y)) atTop (𝓝 0) := by
-    set u : ℝ → ℝ := fun y => x / r y with hu
-    have hrpos : ∀ᶠ y in atTop, 0 < r y := by
-      filter_upwards [eventually_gt_atTop 0] with y hy
-      exact lt_of_lt_of_le hy ((le_abs_self y).trans (hry y))
-    have hrtop : Tendsto r atTop atTop :=
-      tendsto_atTop_mono' atTop (Eventually.of_forall fun y => (le_abs_self y).trans (hry y))
-        tendsto_id
-    have hu0 : Tendsto u atTop (𝓝 0) := tendsto_const_nhds.div_atTop hrtop
-    have hyr : Tendsto (fun y => y / r y) atTop (𝓝 1) := by
-      have := hratio.inv₀ one_ne_zero
-      simp only [inv_one] at this
-      refine this.congr' ?_
-      filter_upwards [eventually_gt_atTop 0] with y hy
-      simp [inv_div]
-    have heq : ∀ᶠ y in atTop, π * y / 2 - x - y * arg (z y) =
-        y * (Real.arcsin (u y) - u y) + x * (y / r y - 1) := by
-      filter_upwards [eventually_gt_atTop 0, hrpos] with y hy hrp
-      rw [arg_of_im_pos (by rw [him]; exact hy), Real.arccos_eq_pi_div_two_sub_arcsin, hre]
-      simp only [hu]
-      field_simp
-      ring
-    refine Tendsto.congr' (EventuallyEq.symm heq) ?_
-    rw [show (0 : ℝ) = 0 + x * (1 - 1) by ring]
-    refine Tendsto.add ?_ ((hyr.sub_const 1).const_mul x)
-    -- `arcsin u - u = o(u)` and `y u = x y / r` is bounded
-    have hd : HasDerivAt Real.arcsin 1 0 := by
-      simpa using Real.hasDerivAt_arcsin (x := 0) (by norm_num) (by norm_num)
-    have ho := hasDerivAt_iff_isLittleO_nhds_zero.1 hd
-    simp only [zero_add, Real.arcsin_zero, sub_zero, smul_eq_mul, mul_one] at ho
-    have ho' : (fun y => Real.arcsin (u y) - u y) =o[atTop] u := ho.comp_tendsto hu0
-    have hyu : (fun y => y * u y) =O[atTop] (fun _ => (1 : ℝ)) := by
-      have : Tendsto (fun y => y * u y) atTop (𝓝 (x * 1)) := by
-        refine (hyr.const_mul x).congr' ?_
-        filter_upwards with y
-        simp only [hu]; ring
-      exact this.isBigO_one ℝ
-    have h1 : (fun y => y * (Real.arcsin (u y) - u y)) =o[atTop] (fun y => y * u y) :=
-      (Asymptotics.isBigO_refl (fun y : ℝ => y) atTop).mul_isLittleO ho'
-    exact (h1.trans_isBigO hyu).tendsto_div_nhds_zero.congr (fun y => by simp)
-  -- the `μ` term
-  have hmu : Tendsto (fun y => (binetMu (z y)).re) atTop (𝓝 0) := by
-    have htop : Tendsto (fun y => 6 * (r y + x)) atTop atTop := by
-      refine Tendsto.const_mul_atTop (by norm_num) (tendsto_atTop_add_const_right _ _ ?_)
-      exact tendsto_atTop_mono' atTop
-        (Eventually.of_forall fun y => (le_abs_self y).trans (hry y)) tendsto_id
-    have hb := (tendsto_const_nhds (x := (1 : ℝ))).div_atTop htop
-    refine squeeze_zero_norm' ?_ hb
-    filter_upwards [eventually_gt_atTop 0] with y hy
-    have hzs : z y ∈ slitPlane := mem_slitPlane_iff.2 (Or.inr (by rw [him]; exact hy.ne'))
-    refine (abs_re_le_norm _).trans ?_
-    have := norm_binetMu_le hzs
-    rwa [hre] at this
-  -- assemble
-  have hlim : Tendsto (fun y => (r y / y) ^ (x - 1 / 2) *
-      Real.exp ((π * y / 2 - x - y * arg (z y)) + (binetMu (z y)).re)) atTop (𝓝 1) := by
-    have h1 := hratio.rpow_const (p := x - 1 / 2) (Or.inl one_ne_zero)
-    have h0 : Tendsto (fun y => (π * y / 2 - x - y * arg (z y)) + (binetMu (z y)).re) atTop
-        (𝓝 0) := by simpa using harg.add hmu
-    have h2 := (Real.continuous_exp.tendsto 0).comp h0
-    simpa using h1.mul h2
-  refine hlim.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with y hy
-  have hzs : z y ∈ slitPlane := mem_slitPlane_iff.2 (Or.inr (by rw [him]; exact hy.ne'))
-  have hrp : 0 < r y := lt_of_lt_of_le hy ((le_abs_self y).trans (hry y))
-  show _ = ‖Complex.Gamma (z y)‖ / _
-  rw [norm_Gamma_eq_binet hzs, hre, him, abs_of_pos hy, Real.div_rpow hrp.le hy.le]
-  have hs : 0 < Real.sqrt (2 * π) := by positivity
-  have hyp : 0 < y ^ (x - 1 / 2) := Real.rpow_pos_of_pos hy _
-  rw [Real.exp_add, show π * y / 2 - x - y * arg (z y) =
-    -(x + y * arg (z y)) - (-π * y / 2) by ring, Real.exp_sub]
-  field_simp
-  rfl
+  exact tendsto_norm_Gamma_vertical_div_of_isBigO_one (fun _ => x) id
+    ((tendsto_const_nhds (x := x)).isBigO_one ℝ) tendsto_id
 
 end DLMF.Gamma

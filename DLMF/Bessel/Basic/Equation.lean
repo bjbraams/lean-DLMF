@@ -271,4 +271,49 @@ theorem besselK_ode {ν z : ℂ} (hz : z ∈ slitPlane) (hν : ∀ k : ℤ, ν �
     deriv_const_mul_field, deriv_const_mul_field]
   linear_combination a * besselI_ode (ν := ν) hz + b * besselI_ode (ν := -ν) hz
 
+
+/-- For positive real argument, the half-integer Bessel function has the
+spherical normalization `√(2π/x) J_{n+1/2}(x) = 2 j_n(x)` (DLMF 10.47.3). -/
+theorem sqrt_mul_besselJ_nat_add_half (n : ℕ) {a : ℝ} (ha : 0 < a) :
+    (Real.sqrt (2 * Real.pi / a) : ℂ) * besselJ ((n : ℂ) + 1 / 2) a =
+      2 * sphericalJ n a := by
+  have hbase : (a : ℂ) / 2 ≠ 0 := div_ne_zero (ofReal_ne_zero.mpr ha.ne') two_ne_zero
+  have hhalf : ((a : ℂ) / 2) ^ (1 / 2 : ℂ) = (Real.sqrt (a / 2) : ℝ) := by
+    rw [Real.sqrt_eq_rpow, ofReal_cpow (by positivity)]
+    norm_num
+  have hs : Real.sqrt (2 * Real.pi / a) * Real.sqrt (a / 2) = Real.sqrt Real.pi := by
+    rw [← Real.sqrt_mul (by positivity)]
+    congr 1
+    field_simp
+  have hparam : (n : ℂ) + 1 / 2 + 1 = (n : ℂ) + 3 / 2 := by ring
+  rw [besselJ_eq_regularized, cpow_add _ _ hbase, cpow_natCast, hhalf, hparam, sphericalJ]
+  have hsC := congrArg (fun r : ℝ => (r : ℂ)) hs
+  push_cast at hsC
+  rw [div_pow, pow_succ (2 : ℂ) n]
+  simp only [neg_div]
+  generalize regularizedHGFun ∅ {(n : ℂ) + 3 / 2} (-((a : ℂ) ^ 2 / 4)) = J
+  calc
+    _ = ((Real.sqrt (2 * Real.pi / a) : ℂ) * (Real.sqrt (a / 2) : ℂ)) *
+        ((a : ℂ) ^ n / 2 ^ n) * J := by ring
+    _ = _ := by
+      rw [hsC]
+      field_simp
+
+
+/-- The principal Bessel function is continuous at the origin when the real
+part of its order is positive, including along the branch cut. -/
+theorem continuousAt_besselJ_zero {ν : ℂ} (hν : 0 < ν.re) : ContinuousAt (besselJ ν) 0 := by
+  have hp := (continuousAt_cpow_const_of_re_pos
+    (z := (0 : ℂ) / 2) (Or.inl (by simp)) hν).comp_of_eq
+    (by fun_prop : ContinuousAt (fun z : ℂ => z / 2) 0) rfl
+  have hg := (analyticAt_regularized0F1 (ν + 1) (-((0 : ℂ) ^ 2 / 4))).continuousAt.comp_of_eq
+    (by fun_prop : ContinuousAt (fun z : ℂ => -(z ^ 2 / 4)) 0) rfl
+  have heq : besselJ ν = fun z : ℂ => (z / 2) ^ ν *
+      regularizedHGFun ∅ {ν + 1} (-(z ^ 2 / 4)) := by
+    funext z
+    exact besselJ_eq_regularized ν z
+  rw [heq]
+  simpa only [Function.comp_def, Pi.mul_def] using hp.mul hg
+
+
 end DLMF.Bessel

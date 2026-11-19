@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QSeries.Basic.SeriesProperties
+public import DLMF.QSeries.Basic.ProductAnalyticity
 public import DLMF.QSeries.Pochhammer
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
@@ -37,29 +38,6 @@ open scoped Topology
 noncomputable section
 
 namespace DLMF.QSeries
-
-/-- For `|q| < 1` the infinite product `b ↦ (b;q)_∞` is entire. -/
-theorem differentiable_qPochhammerInf_left {q : ℂ} (hq : ‖q‖ < 1) :
-    Differentiable ℂ (fun b : ℂ => qPochhammerInf b q) := by
-  intro b0
-  set R := ‖b0‖ + 1
-  have hopen : IsOpen (Metric.ball (0 : ℂ) R) := Metric.isOpen_ball
-  have h := Summable.hasProdLocallyUniformlyOn_one_add (f := fun (k : ℕ) (b : ℂ) => -(b * q ^ k))
-    (u := fun k => R * ‖q‖ ^ k) hopen
-    ((summable_geometric_of_lt_one (norm_nonneg q) hq).mul_left R)
-    (Filter.Eventually.of_forall fun k b hb => by
-      rw [norm_neg, norm_mul, norm_pow]
-      have : ‖b‖ ≤ R := by simpa using (Metric.mem_ball.mp hb).le
-      exact mul_le_mul_of_nonneg_right this (pow_nonneg (norm_nonneg _) _))
-    (fun k => by fun_prop)
-  rw [hasProdLocallyUniformlyOn_iff_tendstoLocallyUniformlyOn] at h
-  have hd := h.differentiableOn (Filter.Eventually.of_forall fun s => by
-    simpa [Finset.prod_fn] using
-      DifferentiableOn.finsetProd (u := s) (s := Metric.ball (0 : ℂ) R)
-        (f := fun (i : ℕ) (b : ℂ) => 1 + -(b * q ^ i)) fun i _ => by fun_prop) hopen
-  have : DifferentiableOn ℂ (fun b : ℂ => qPochhammerInf b q) (Metric.ball 0 R) :=
-    hd.congr fun b _ => by simp [qPochhammerInf, sub_eq_add_neg]
-  exact this.differentiableAt (hopen.mem_nhds (by simp [R]))
 
 /-- The finite product bound `‖(w;q)_n‖ ≤ exp(‖w‖/(1-‖q‖))` for `‖q‖ < 1`. -/
 theorem norm_qPochhammer_le_exp {w q : ℂ} (hq : ‖q‖ < 1) (n : ℕ) :

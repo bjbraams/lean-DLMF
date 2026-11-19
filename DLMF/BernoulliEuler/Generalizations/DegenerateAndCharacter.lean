@@ -6,7 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.BernoulliEuler.Generalizations.HigherOrder
-public import Carlson.Elliptic.Addition
+import TauCeti.Analysis.Complex.SlitPlane
+import DLMFMathlib.Analysis.Complex.ExponentialParameter
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.Analysis.Complex.HasPrimitives
+import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Complex-order, degenerate and character Bernoulli numbers
@@ -25,6 +32,7 @@ numbers and polynomials belonging to a Dirichlet character (§24.16(iii)).
 ## Main results
 
 * `degenerateBernoulli_eq`: DLMF 24.16.8.
+* `bernoulliGenFunLog_spec`: the normalized full-disk complex-order generating series.
 * `hasSum_norlundPolynomial`, `hasSum_norlundPolynomial_real`: the generating function
   DLMF 24.16.9 for complex and for real order.
 * `natDegree_norlundPolynomial`, `norlundPolynomial_eval_natCast`: `B_n^{(x)}` has degree `n`
@@ -37,8 +45,8 @@ numbers and polynomials belonging to a Dirichlet character (§24.16(iii)).
 
 For the Nörlund polynomials of complex order (24.16.9) DLMF's power `(t/(eᵗ-1))^x` is the
 branch analytic in `|t| < 2π` and equal to `1` at `0`; the principal power `cpow` agrees with
-it only while `t/(eᵗ-1)` has not crossed the negative axis. Numerically the principal argument
-stays below `π` for `|t| < 4.8`; 24.16.9 is stated for complex `x` and `0 < ‖t‖ < π`, and for
+it where `t/(eᵗ-1)` stays in the principal slit plane. The principal-power corollary is stated
+for complex `x` and `0 < ‖t‖ < π`, and for
 real `x` and real `0 < |t| < 2π` (where `t/(eᵗ-1) > 0`). It is proved from the holomorphic
 logarithm `bernoulliGenFunLog` (a primitive of the logarithmic derivative): the Taylor
 coefficients of `e^{xL}` are polynomials in `x` that agree with `B_n^{(ℓ)}` at `x = ℓ ∈ ℕ`.
@@ -52,6 +60,11 @@ identity in `ℚ[λ]`.
 DLMF requires `χ` primitive (with `f` its conductor); the definition of `bernoulliChar` and the
 generating function 24.16.10 make sense, and are stated, for every `χ` modulo `f ≥ 1`. The
 generating function is proved by summing Cauchy products of absolutely convergent series.
+
+The principal-branch product estimate uses `TauCeti.mul_mem_slitPlane_of_re_pos`.
+The normalized logarithm and its coefficients use Mathlib’s primitive and Taylor-series APIs.
+The derivative dependence on complex order uses the general analytic-germ result
+`AnalyticAt.exists_polynomial_iteratedDeriv_cexp_mul` from `DLMFMathlib`.
 
 ## References
 
@@ -585,7 +598,8 @@ private lemma bernoulliGenFun_mem_slitPlane {t : ℂ} (ht : ‖t‖ < π) : bern
     have : Complex.exp w ≠ 0 := Complex.exp_ne_zero w
     rw [hw]; field_simp
   rw [heq]
-  refine Carlson.mul_mem_slitPlane_of_re_pos ?_ ?_
+  -- TauCeti supplies the product criterion for the open right half-plane.
+  refine TauCeti.mul_mem_slitPlane_of_re_pos ?_ ?_
   · rw [Complex.exp_re]
     refine mul_pos (Real.exp_pos _) (Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩) <;>
     · have := Complex.abs_im_le_norm (-w)
@@ -632,6 +646,14 @@ private lemma hasDerivAt_bernoulliGenFunLog {t : ℂ} (ht : t ∈ ball (0 : ℂ)
     HasDerivAt bernoulliGenFunLog (bernoulliGenFunLogDeriv t) t :=
   exists_hasDerivAt_bernoulliGenFunLogDeriv.choose_spec.2 t ht
 
+
+/-- The normalized Bernoulli generating logarithm is analytic throughout `|t| < 2π`. -/
+theorem analyticOnNhd_bernoulliGenFunLog :
+    AnalyticOnNhd ℂ bernoulliGenFunLog (Metric.ball 0 (2 * Real.pi)) := by
+  have hd : DifferentiableOn ℂ bernoulliGenFunLog (Metric.ball 0 (2 * Real.pi)) :=
+    fun _ hz => (hasDerivAt_bernoulliGenFunLog hz).differentiableAt.differentiableWithinAt
+  exact hd.analyticOnNhd Metric.isOpen_ball
+
 /-- Identity under the stated parameter and domain assumptions:
 `Complex.exp (bernoulliGenFunLog t) = bernoulliGenFun t`. -/
 private lemma exp_bernoulliGenFunLog {t : ℂ} (ht : t ∈ ball (0 : ℂ) (2 * π)) :
@@ -658,56 +680,6 @@ private lemma differentiableOn_exp_mul_bernoulliGenFunLog (x : ℂ) :
     DifferentiableOn ℂ (fun z => Complex.exp (x * bernoulliGenFunLog z)) (ball 0 (2 * π)) :=
   fun _ hz => (((hasDerivAt_bernoulliGenFunLog hz).differentiableAt.const_mul
       x).cexp).differentiableWithinAt
-
-/-- Formula under the stated hypotheses: `∃ c : ℕ → ℂ → ℂ, (∀ k, DifferentiableOn ℂ (c k) (ball 0
-(2 * π))) ∧ ∀ x : ℂ, ∀ t ∈ ball (0 : ℂ) (2 * π), iteratedDeriv n (fun z => Complex.exp (x *
-bernoulliGenFunLog z)) t = (∑ k ∈ range (n + 1), x ^ k * c k t) * Complex.exp (x *
-bernoulliGenFunLog t)`. -/
-private lemma iteratedDeriv_exp_mul_bernoulliGenFunLog_eq_sum (n : ℕ) : ∃ c : ℕ → ℂ → ℂ,
-    (∀ k, DifferentiableOn ℂ (c k) (ball 0 (2 * π))) ∧
-    ∀ x : ℂ, ∀ t ∈ ball (0 : ℂ) (2 * π),
-      iteratedDeriv n (fun z => Complex.exp (x * bernoulliGenFunLog z)) t =
-        (∑ k ∈ range (n + 1), x ^ k * c k t) * Complex.exp (x * bernoulliGenFunLog t) := by
-  induction n with
-  | zero => exact ⟨fun _ _ => 1, fun _ => differentiableOn_const _, fun x t _ => by simp⟩
-  | succ n ih =>
-    obtain ⟨c, hc, hF⟩ := ih
-    refine ⟨fun k t => (if k = n + 1 then 0 else deriv (c k) t) +
-      (if k = 0 then 0 else bernoulliGenFunLogDeriv t * c (k - 1) t), fun k => ?_, fun x t ht => ?_⟩
-    · refine DifferentiableOn.add ?_ ?_
-      · split_ifs
-        · exact differentiableOn_const _
-        · exact (hc k).deriv isOpen_ball
-      · split_ifs
-        · exact differentiableOn_const _
-        · exact differentiableOn_bernoulliGenFunLogDeriv.mul (hc (k - 1))
-    · rw [iteratedDeriv_succ]
-      have hev : iteratedDeriv n (fun z => Complex.exp (x * bernoulliGenFunLog z)) =ᶠ[𝓝 t]
-          fun z => (∑ k ∈ range (n + 1), x ^ k * c k z) *
-              Complex.exp (x * bernoulliGenFunLog z) := by
-        filter_upwards [isOpen_ball.mem_nhds ht] with z hz using hF x z hz
-      rw [hev.deriv_eq]
-      have hS : HasDerivAt (fun z => ∑ k ∈ range (n + 1), x ^ k * c k z)
-          (∑ k ∈ range (n + 1), x ^ k * deriv (c k) t) t := by
-        refine HasDerivAt.fun_sum fun k _ => ?_
-        exact ((hc k).differentiableAt (isOpen_ball.mem_nhds ht)).hasDerivAt.const_mul _
-      have hE : HasDerivAt (fun z => Complex.exp (x * bernoulliGenFunLog z))
-          (Complex.exp (x * bernoulliGenFunLog t) * (x * bernoulliGenFunLogDeriv t)) t :=
-        ((hasDerivAt_bernoulliGenFunLog ht).const_mul x).cexp
-      rw [(hS.fun_mul hE).deriv]
-      have key : ∑ k ∈ range (n + 1 + 1), x ^ k * ((if k = n + 1 then 0 else deriv (c k) t) +
-          (if k = 0 then 0 else bernoulliGenFunLogDeriv t * c (k - 1) t)) =
-          ∑ k ∈ range (n + 1), x ^ k * deriv (c k) t +
-            x * bernoulliGenFunLogDeriv t * ∑ k ∈ range (n + 1), x ^ k * c k t := by
-        simp only [mul_add, sum_add_distrib]
-        congr 1
-        · rw [sum_range_succ, ite_eq_left (rfl : n + 1 = n + 1), mul_zero, add_zero]
-          exact sum_congr rfl fun k hk => by rw [ite_eq_right_iff.mpr (by simp at hk; omega)]
-        · rw [sum_range_succ', mul_sum]
-          simp only [Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel, ite_true, mul_zero,
-            add_zero]
-          exact sum_congr rfl fun k _ => by ring
-      rw [key]; ring
 
 /-- Identity under the stated parameter and domain assumptions: `iteratedDeriv n (fun z =>
 Complex.exp ((ℓ : ℂ) * bernoulliGenFunLog z)) 0 = (((norlundPolynomial n).eval (ℓ : ℚ) : ℚ) :
@@ -772,26 +744,21 @@ Complex.exp (x * bernoulliGenFunLog z)) 0 = aeval x (norlundPolynomial n)`. -/
 private lemma iteratedDeriv_exp_mul_bernoulliGenFunLog_zero (x : ℂ) (n : ℕ) :
     iteratedDeriv n (fun z => Complex.exp (x * bernoulliGenFunLog z)) 0 =
         aeval x (norlundPolynomial n) := by
-  obtain ⟨c, -, hF⟩ := iteratedDeriv_exp_mul_bernoulliGenFunLog_eq_sum n
-  have h0 : ∀ y : ℂ, iteratedDeriv n (fun z => Complex.exp (y * bernoulliGenFunLog z)) 0 =
-      ∑ k ∈ range (n + 1), y ^ k * c k 0 := by
-    intro y
-    rw [hF y 0 (mem_ball_self (by positivity)), bernoulliGenFunLog_zero, mul_zero,
-        Complex.exp_zero, mul_one]
-  set P : ℂ[X] := ∑ k ∈ range (n + 1), C (c k 0) * X ^ k
-  have hP : ∀ y, P.eval y = ∑ k ∈ range (n + 1), y ^ k * c k 0 := by
-    intro y
-    simp only [P, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
-    exact sum_congr rfl fun k _ => mul_comm _ _
+  have hL := analyticOnNhd_bernoulliGenFunLog 0
+    (Metric.mem_ball_self (by positivity : 0 < 2 * Real.pi))
+  obtain ⟨P, _, hP⟩ := hL.exists_polynomial_iteratedDeriv_cexp_mul n
+  have h0 (y : ℂ) : iteratedDeriv n (fun z => Complex.exp (y * bernoulliGenFunLog z)) 0 =
+      P.eval y := by
+    simpa only [bernoulliGenFunLog_zero, mul_zero, Complex.exp_zero, mul_one] using hP y
   have hQ : P = (norlundPolynomial n).map (algebraMap ℚ ℂ) := by
     apply Polynomial.eq_of_infinite_eval_eq
     refine Set.infinite_of_injective_forall_mem (f := fun ℓ : ℕ => (ℓ : ℂ)) Nat.cast_injective
       fun ℓ => ?_
     simp only [Set.mem_ofPred_eq]
-    rw [hP, ← h0, iteratedDeriv_exp_natCast_mul_bernoulliGenFunLog_zero, eval_map_algebraMap,
+    rw [← h0, iteratedDeriv_exp_natCast_mul_bernoulliGenFunLog_zero, eval_map_algebraMap,
       show (ℓ : ℂ) = algebraMap ℚ ℂ ℓ by simp, aeval_algebraMap_apply_eq_algebraMap_eval]
     rfl
-  rw [h0, ← hP, hQ, eval_map_algebraMap]
+  rw [h0, hQ, eval_map_algebraMap]
 
 /-- Identity under the stated parameter and domain assumptions:
 `bernoulliGenFunLog t = Complex.log (bernoulliGenFun t)`. -/
@@ -827,6 +794,31 @@ private lemma bernoulliGenFunLog_eq_log {t : ℂ} (ht : ‖t‖ < 2 * π)
   exact sub_eq_zero.mp hc
 
 end NorlundSums
+
+/-- The normalized holomorphic logarithm of `t/(exp t - 1)` on `|t| < 2π` gives
+the full-disk generating series of the Nörlund polynomials at every complex order,
+including its regular value at zero. -/
+@[dlmf 24.16.E9]
+theorem bernoulliGenFunLog_spec :
+    AnalyticOnNhd ℂ bernoulliGenFunLog (Metric.ball 0 (2 * Real.pi)) ∧
+      bernoulliGenFunLog 0 = 0 ∧
+      (∀ t ∈ Metric.ball 0 (2 * Real.pi),
+        Complex.exp (bernoulliGenFunLog t) = if t = 0 then 1 else t / (Complex.exp t - 1)) ∧
+      ∀ σ : ℂ, ∀ t ∈ Metric.ball 0 (2 * Real.pi),
+        HasSum (fun n : ℕ => aeval σ (norlundPolynomial n) * t ^ n / n.factorial)
+          (Complex.exp (σ * bernoulliGenFunLog t)) := by
+  refine ⟨analyticOnNhd_bernoulliGenFunLog, bernoulliGenFunLog_zero, ?_, ?_⟩
+  · intro t ht
+    rw [exp_bernoulliGenFunLog ht]
+    by_cases ht0 : t = 0
+    · simp [ht0, bernoulliGenFun_zero]
+    · simp [ht0, bernoulliGenFun_of_ne_zero ht0]
+  · intro σ t ht
+    have hs := Complex.hasSum_taylorSeries_on_ball
+      (differentiableOn_exp_mul_bernoulliGenFunLog σ) ht
+    simp only [sub_zero, iteratedDeriv_exp_mul_bernoulliGenFunLog_zero, smul_eq_mul] at hs
+    exact hs.congr_fun fun n => by ring
+
 /-- DLMF 24.16.9 (complex order): `(t/(eᵗ - 1))^x = ∑ₙ B_n^{(x)} tⁿ/n!`, principal power, for
 complex `x` and `0 < |t| < π` (DLMF: `|t| < 2π` with the branch equal to `1` at `t = 0`; see
 the module docstring). -/

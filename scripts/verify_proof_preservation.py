@@ -177,6 +177,11 @@ def parse(text, p):
             else ".".join(filter(None, [ns, rawname]))
         )
         head = head[head.index(m.group(1)) :]
+        if not b and m.group(1) in ["def", "abbrev", "opaque"]:
+            # Equation-style definitions have no := separator. Do not include the
+            # following declaration's attributes or other commands in their head.
+            # Keep every equation and the termination clause in the comparison.
+            head = stop.split(head)[0]
         out.append(
             dict(
                 tags=tagsets[i],

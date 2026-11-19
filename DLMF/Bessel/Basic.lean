@@ -10,6 +10,9 @@ public import DLMF.Bessel.Basic.Equation
 public import DLMF.Bessel.Basic.RealModified
 public import DLMF.Bessel.Basic.RegularizedSeries
 public import DLMF.Bessel.Basic.SecondKind
+public import DLMF.Bessel.Basic.AnalyticFamilies
+public import DLMF.Bessel.Basic.LogarithmicCalculus
+public import DLMF.Bessel.Basic.RealCylinder
 
 /-!
 # Bessel functions: foundational definitions and calculus
@@ -19,4 +22,6 @@ The Bessel, modified Bessel, Hankel and spherical families follow DLMF Chapter 1
 complex powers and integer-order limiting normalizations. The imported modules give the
 regularized series, differential equations, derivatives, recurrences, Wronskians and
 real modified-Bessel bridge, together with their exceptional-parameter conventions.
+`LogarithmicCalculus` gives the entire lifted families, differential equations and exact
+continuation formulas on every logarithmic sheet.
 -/

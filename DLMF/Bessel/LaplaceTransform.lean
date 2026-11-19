@@ -16,6 +16,8 @@ transformation, then lowers the regularized denominator parameter by contiguous 
 
 ## Main results
 
+* `laplace_regularized0F1_complex`: full complex-frequency transform, including zero frequency
+  and every exceptional complex denominator parameter.
 * `laplace_regularized0F1`: the Laplace transform of regularized `₀F₁` on a negative quadratic
   ray, for every complex denominator parameter.
 * `besselJ_laplace_integrable`: absolute convergence of the Laplace–Bessel integral.
@@ -56,27 +58,58 @@ theorem besselLaplace_argument_mem_cutPlane {s : ℂ} (hs : 0 < s.re) {w : ℝ} 
     rw [show r.re * r.im + r.im * r.re = 2 * r.re * r.im by ring]
     exact mul_ne_zero (mul_ne_zero two_ne_zero hr.ne') hi
 
-/-- The quadratic Gauss transformation needed by the Kummer Laplace formula, continued
-throughout the right half-plane in the Laplace variable. -/
-private lemma besselLaplace_quadratic {b c s : ℂ} (hc : (1 / 2 : ℝ) < c.re)
-    (hs : 0 < s.re) {w : ℝ} (hw : 0 < w) :
+/-- The quadratic Gauss argument avoids its cut whenever the real Laplace decay exceeds
+the absolute imaginary frequency. The complex frequency may be zero. -/
+theorem besselLaplace_argument_mem_cutPlane_complex {s w : ℂ}
+    (hs : |w.im| < s.re) : -w ^ 2 / s ^ 2 ∈ cutPlane := by
+  have hspos : 0 < s.re := (abs_nonneg _).trans_lt hs
+  have hs0 : s ≠ 0 := by intro h; simp only [h, zero_re, lt_self_iff_false] at hspos
+  let r : ℂ := w / s
+  have hwr : r * s = w := by dsimp only [r]; exact div_mul_cancel₀ w hs0
+  have hwi : r.re * s.im + r.im * s.re = w.im := by rw [← mul_im, hwr]
+  have he : 1 - (-w ^ 2 / s ^ 2) = 1 + r ^ 2 := by dsimp only [r]; field_simp; ring
+  rw [mem_cutPlane, he, mem_slitPlane_iff]
+  by_cases hi : r.im = 0
+  · left
+    simp only [add_re, one_re, pow_two, mul_re, hi, mul_zero, sub_zero]
+    nlinarith [sq_nonneg r.re]
+  · by_cases hr : r.re = 0
+    · left
+      have hsmall : |r.im| < 1 := by
+        rw [hr, zero_mul, zero_add] at hwi
+        have h := hs
+        rw [← hwi, abs_mul, abs_of_pos hspos] at h
+        exact (mul_lt_mul_iff_right₀ hspos).mp (by simpa only [one_mul, mul_one, mul_comm] using h)
+      simp only [add_re, one_re, pow_two, mul_re, hr, mul_zero, zero_sub]
+      nlinarith [sq_abs r.im, abs_nonneg r.im]
+    · right
+      simp only [add_im, one_im, zero_add, pow_two, mul_im]
+      rw [show r.re * r.im + r.im * r.re = 2 * r.re * r.im by ring]
+      exact mul_ne_zero (mul_ne_zero two_ne_zero hr) hi
+/-- The regularized quadratic Gauss transformation on the full complex-frequency Laplace
+strip, with the principal powers of the two right-half-plane Laplace parameters. -/
+theorem besselLaplace_quadratic_complex {b c s w : ℂ} (hc : (1 / 2 : ℝ) < c.re)
+    (hs : |w.im| < s.re) :
     Gamma (2 * c - 1) / Gamma c * (s + I * w) ^ (-b) *
         regularizedGaussHypergeometric (c - 1 / 2) b (2 * c - 1) (2 * I * w / (s + I * w)) =
-      s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c (-(w : ℂ) ^ 2 / s ^ 2) := by
-  let V : Set ℂ := {s | 0 < s.re}
+      s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c (-w ^ 2 / s ^ 2) := by
+  let V : Set ℂ := {s | |w.im| < s.re}
   let L (s : ℂ) := Gamma (2 * c - 1) / Gamma c * (s + I * w) ^ (-b) *
     regularizedGaussHypergeometric (c - 1 / 2) b (2 * c - 1) (2 * I * w / (s + I * w))
   let R (s : ℂ) := s ^ (-b) *
-    regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c (-(w : ℂ) ^ 2 / s ^ 2)
+    regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c (-w ^ 2 / s ^ 2)
   have hVo : IsOpen V := isOpen_lt continuous_const continuous_re
   have hL : AnalyticOnNhd ℂ L V := by
     apply DifferentiableOn.analyticOnNhd _ hVo
     intro z hz
-    change 0 < z.re at hz
-    have hzp : 0 < (z + I * w).re := by simpa using hz
+    have hzabs : |w.im| < z.re := hz
+    have hzp : 0 < (z + I * w).re := by
+      simp only [add_re, mul_re, I_re, I_im, zero_mul, one_mul, zero_sub]
+      linarith [le_abs_self w.im]
     have hz0 : z + I * w ≠ 0 := by intro h; simp [h] at hzp
     have harg := kummerLaplace_argument_mem_cutPlane
-      (k := 2 * I * w) (z := z + I * w) (by simpa using hz) hzp
+      (k := 2 * I * w) (z := z + I * w)
+        (by norm_num [mul_re, mul_im]; linarith [neg_abs_le w.im]) hzp
     have hφ : DifferentiableAt ℂ (fun z : ℂ => 2 * I * w / (z + I * w)) z := by
       fun_prop (disch := assumption)
     have hp : DifferentiableAt ℂ (fun z : ℂ => (z + I * w) ^ (-b)) z :=
@@ -88,41 +121,42 @@ private lemma besselLaplace_quadratic {b c s : ℂ} (hc : (1 / 2 : ℝ) < c.re)
   have hR : AnalyticOnNhd ℂ R V := by
     apply DifferentiableOn.analyticOnNhd _ hVo
     intro z hz
-    change 0 < z.re at hz
-    have hz0 : z ≠ 0 := by intro h; simp [h] at hz
-    have hφ : DifferentiableAt ℂ (fun z : ℂ => -(w : ℂ) ^ 2 / z ^ 2) z := by
+    have hzabs : |w.im| < z.re := hz
+    have hzpos : 0 < z.re := (abs_nonneg _).trans_lt hzabs
+    have hz0 : z ≠ 0 := by intro h; simp [h] at hzpos
+    have hφ : DifferentiableAt ℂ (fun z : ℂ => -w ^ 2 / z ^ 2) z := by
       fun_prop (disch := exact pow_ne_zero 2 hz0)
     have hp : DifferentiableAt ℂ (fun z : ℂ => z ^ (-b)) z :=
-      differentiableAt_id.cpow (differentiableAt_const (-b)) (Or.inl hz)
+      differentiableAt_id.cpow (differentiableAt_const (-b)) (Or.inl hzpos)
     exact (hp.mul ((differentiableAt_regularizedGaussHypergeometric _ _ _
-      (besselLaplace_argument_mem_cutPlane hz hw)).comp z hφ)).differentiableWithinAt
-  let z₀ : ℂ := (2 * w + 1 : ℝ)
-  have hz₀ : z₀ ∈ V := by change 0 < (2 * w + 1 : ℝ); linarith
+      (besselLaplace_argument_mem_cutPlane_complex hzabs)).comp z hφ)).differentiableWithinAt
+  let z₀ : ℂ := (3 * ‖w‖ + 1 : ℝ)
+  have hz₀ : z₀ ∈ V := by
+    dsimp only [V, z₀, mem_ofPred_eq, ofReal_re]
+    linarith [abs_im_le_norm w, norm_nonneg w]
   have heq : L =ᶠ[𝓝 z₀] R := by
-    have hnh : {z : ℂ | 2 * w < z.re} ∈ 𝓝 z₀ :=
+    have hnh : {z : ℂ | 3 * ‖w‖ < z.re} ∈ 𝓝 z₀ :=
       (isOpen_lt continuous_const continuous_re).mem_nhds
-          (by change 2 * w < (2 * w + 1 : ℝ); linarith)
+          (by dsimp only [mem_ofPred_eq, z₀, ofReal_re]; linarith)
     filter_upwards [hnh] with z hz
-    have hzp : 0 < z.re := by linarith
+    have hzp : 0 < z.re := by linarith [norm_nonneg w]
     have hz0 : z ≠ 0 := by intro h; simp [h] at hzp
-    have hAp : 0 < (z + I * w).re := by simpa using hzp
+    have hAp : 0 < (z + I * w).re := by
+      simp only [add_re, mul_re, I_re, I_im, zero_mul, one_mul, zero_sub]
+      linarith [abs_im_le_norm w, le_abs_self w.im]
     have hA0 : z + I * w ≠ 0 := by intro h; simp [h] at hAp
     let u : ℂ := 2 * I * w / (z + I * w)
     have hu : ‖u‖ < 1 := by
       dsimp [u]
       rw [norm_div, div_lt_one (norm_pos_iff.mpr hA0)]
-      simp only [norm_mul, norm_ofNat, norm_I, mul_one, norm_real, Real.norm_of_nonneg hw.le]
-      exact hz.trans_le (by simpa using re_le_norm (z + I * w))
-    have hy : ‖-(w : ℂ) ^ 2 / z ^ 2‖ < 1 := by
-      rw [norm_div, norm_neg, norm_pow, norm_pow, norm_real, Real.norm_of_nonneg hw.le,
-        div_lt_one (by positivity : 0 < ‖z‖ ^ 2)]
-      nlinarith [re_le_norm z]
-    have h2u : 2 - u ≠ 0 := by
-      intro h
-      have he : u = 2 := by linear_combination -h
-      rw [he] at hu
-      norm_num at hu
-    have hmap : (u / (2 - u)) ^ 2 = -(w : ℂ) ^ 2 / z ^ 2 := by
+      simp only [norm_mul, norm_ofNat, norm_I, mul_one]
+      have hr := re_le_norm (z + I * w)
+      simp only [add_re, mul_re, I_re, I_im, zero_mul, one_mul, zero_sub] at hr
+      linarith [abs_im_le_norm w, le_abs_self w.im]
+    have hy : ‖-w ^ 2 / z ^ 2‖ < 1 := by
+      rw [norm_div, norm_neg, norm_pow, norm_pow, div_lt_one (by positivity : 0 < ‖z‖ ^ 2)]
+      nlinarith [re_le_norm z, norm_nonneg w]
+    have hmap : (u / (2 - u)) ^ 2 = -w ^ 2 / z ^ 2 := by
       dsimp [u]
       field_simp [hz0, hA0]
       simp [I_sq]
@@ -158,22 +192,25 @@ private lemma besselLaplace_quadratic {b c s : ℂ} (hc : (1 / 2 : ℝ) < c.re)
       _ = ((z + I * w) ^ (-b) * (Gamma (2 * c - 1) *
           regularizedGaussHypergeometric b (c - 1 / 2) (2 * c - 1) u)) / Gamma c := by ring
       _ = ((z + I * w) ^ (-b) * ((1 - u / 2) ^ (-b) * (Gamma c *
-          regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c (-(w : ℂ) ^ 2 / z ^ 2)))) /
+          regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c (-w ^ 2 / z ^ 2)))) /
               Gamma c := by rw [hq]
       _ = _ := by rw [← mul_assoc, hphase]; field_simp
   exact hL.eqOn_of_preconnected_of_eventuallyEq hR
-    (convex_halfSpace_re_gt 0).isPreconnected hz₀ heq hs
+    (convex_halfSpace_re_gt |w.im|).isPreconnected hz₀ heq hs
 
-/-- The nonsingular starting range for the regularized `₀F₁` Laplace transform. -/
-private lemma laplace_regularized0F1_of_re_pos {b c s : ℂ}
-    (hb : 0 < b.re) (hc : (1 / 2 : ℝ) < c.re) (hs : 0 < s.re)
-    {w : ℝ} (hw : 0 < w) :
+
+/-- The Laplace transform of regularized `₀F₁` in its nonsingular parameter range, expressed
+through the Kummer Laplace transform. The frequency is complex and may be zero. -/
+theorem laplace_regularized0F1_kummer_complex {b c s w : ℂ}
+    (hb : 0 < b.re) (hc : (1 / 2 : ℝ) < c.re) (hs : |w.im| < s.re)
+    :
     IntegrableOn (fun t : ℝ => exp (-s * t) * (t : ℂ) ^ (b - 1) *
-      regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2)) (Ioi 0) ∧
+      regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) (Ioi 0) ∧
     (∫ t : ℝ in Ioi 0, exp (-s * t) * (t : ℂ) ^ (b - 1) *
-      regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2)) =
-      Gamma b * s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c
-        (-(w : ℂ) ^ 2 / s ^ 2) := by
+      regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) =
+      Gamma b * (Gamma (2 * c - 1) / Gamma c * (s + I * w) ^ (-b) *
+        regularizedGaussHypergeometric (c - 1 / 2) b (2 * c - 1)
+          (2 * I * w / (s + I * w))) := by
   have hcpos : 0 < c.re := by linarith
   have h2cpos : 0 < (2 * c - 1).re := by simp; linarith
   have hc0 := not_neg_nat_of_re_pos hcpos
@@ -181,8 +218,15 @@ private lemma laplace_regularized0F1_of_re_pos {b c s : ℂ}
   let C : ℂ := Gamma (2 * c - 1) / Gamma c
   let K (t : ℝ) := exp (-(s + I * w) * t) * (t : ℂ) ^ (b - 1) *
     regularizedHGFun {c - 1 / 2} {2 * c - 1} ((2 * I * w) * t)
-  have hK : IntegrableOn K (Ioi 0) := laplace_regularizedHGFun_integrable hb (by simpa using hs)
-  have hrepr (t : ℝ) : regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2) =
+  have hplus : 0 < (s + I * w).re := by
+    simp only [add_re, mul_re, I_re, I_im, zero_mul, one_mul, zero_sub]
+    linarith [le_abs_self w.im]
+  have hgap : (2 * I * w).re < (s + I * w).re := by
+    norm_num [mul_re, mul_im]
+    linarith [neg_abs_le w.im]
+  have hK : IntegrableOn K (Ioi 0) :=
+    laplace_regularizedHGFun_integrable hb (max_lt hplus hgap)
+  have hrepr (t : ℝ) : regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2) =
       C * exp (-I * w * t) * regularizedHGFun {c - 1 / 2} {2 * c - 1} ((2 * I * w) * t) := by
     have h := kummerM_eq_exp_mul_regularized0F1 (ν := c - 1)
       (by simpa using hc0) (by simpa only [show 2 * (c - 1) + 1 = 2 * c - 1 by ring] using h2c0)
@@ -190,24 +234,24 @@ private lemma laplace_regularized0F1_of_re_pos {b c s : ℂ}
     rw [show c - 1 + 1 / 2 = c - 1 / 2 by ring,
       show 2 * (c - 1) + 1 = 2 * c - 1 by ring,
       show c - 1 + 1 = c by ring, kummerM_eq_mul_regularizedHGFun h2c0,
-      show ((2 * I * w) * (t : ℂ)) ^ 2 / 16 = -(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2 by
-        linear_combination (w : ℂ) ^ 2 * (t : ℂ) ^ 2 / 4 * I_sq] at h
+      show ((2 * I * w) * (t : ℂ)) ^ 2 / 16 = -w ^ 2 / 4 * (t : ℂ) ^ 2 by
+        linear_combination w ^ 2 * (t : ℂ) ^ 2 / 4 * I_sq] at h
     have hexp : exp (-I * w * t) * exp ((2 * I * w * t) / 2) = 1 := by
       rw [← exp_add, show -I * w * (t : ℂ) + 2 * I * w * t / 2 = 0 by ring, exp_zero]
     have hh : exp (-I * w * t) * (Gamma (2 * c - 1) *
         regularizedHGFun {c - 1 / 2} {2 * c - 1} ((2 * I * w) * t)) =
-        Gamma c * regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2) := by
+        Gamma c * regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2) := by
       rw [h]
       calc
         _ = (exp (-I * w * t) * exp ((2 * I * w * t) / 2)) *
-            (Gamma c * regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2)) := by ring
+            (Gamma c * regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) := by ring
         _ = _ := by rw [hexp, one_mul]
     calc
-      _ = (Gamma c * regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2)) / Gamma c :=
+      _ = (Gamma c * regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) / Gamma c :=
         (mul_div_cancel_left₀ _ (Gamma_ne_zero hc0)).symm
       _ = _ := by rw [← hh]; dsimp only [C]; ring
   have hp (t : ℝ) : exp (-s * t) * (t : ℂ) ^ (b - 1) *
-      regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2) = C * K t := by
+      regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2) = C * K t := by
     rw [hrepr]
     have he : exp (-s * t) * exp (-I * w * t) = exp (-(s + I * w) * t) := by
       rw [← exp_add]
@@ -219,10 +263,35 @@ private lemma laplace_regularized0F1_of_re_pos {b c s : ℂ}
   constructor
   · exact (hK.const_mul C).congr (Filter.Eventually.of_forall fun t => (hp t).symm)
   · simp_rw [hp]
-    rw [integral_const_mul, laplace_regularizedHGFun hb (by simpa using hs) (by simpa using hs)]
-    have hq := besselLaplace_quadratic (b := b) hc hs hw
-    dsimp [C]
-    linear_combination (Gamma b) * hq
+    rw [integral_const_mul, laplace_regularizedHGFun hb hgap hplus]
+    dsimp only [C]
+    ring
+-- Keep the positive-frequency hypothesis in the established interface.
+set_option linter.unusedVariables false in
+/-- The quadratic Gauss transformation needed by the Kummer Laplace formula, continued
+throughout the right half-plane in the Laplace variable. -/
+private lemma besselLaplace_quadratic {b c s : ℂ} (hc : (1 / 2 : ℝ) < c.re)
+    (hs : 0 < s.re) {w : ℝ} (hw : 0 < w) :
+    Gamma (2 * c - 1) / Gamma c * (s + I * w) ^ (-b) *
+        regularizedGaussHypergeometric (c - 1 / 2) b (2 * c - 1) (2 * I * w / (s + I * w)) =
+      s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c (-(w : ℂ) ^ 2 / s ^ 2) := by
+  exact besselLaplace_quadratic_complex hc (by simpa only [ofReal_im, abs_zero] using hs)
+
+/-- The nonsingular starting range for the regularized `₀F₁` Laplace transform. -/
+private lemma laplace_regularized0F1_of_re_pos {b c s : ℂ}
+    (hb : 0 < b.re) (hc : (1 / 2 : ℝ) < c.re) (hs : 0 < s.re)
+    {w : ℝ} (hw : 0 < w) :
+    IntegrableOn (fun t : ℝ => exp (-s * t) * (t : ℂ) ^ (b - 1) *
+      regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2)) (Ioi 0) ∧
+    (∫ t : ℝ in Ioi 0, exp (-s * t) * (t : ℂ) ^ (b - 1) *
+      regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2)) =
+      Gamma b * s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c
+        (-(w : ℂ) ^ 2 / s ^ 2) := by
+  have h := laplace_regularized0F1_kummer_complex hb hc
+    (s := s) (w := (w : ℂ)) (by simpa only [ofReal_im, abs_zero] using hs)
+  refine ⟨h.1, ?_⟩
+  rw [h.2, besselLaplace_quadratic hc hs hw]
+  ring
 
 /-- The contiguous relation that lowers a regularized Gauss denominator by one, without
 any exclusions on its parameters. -/
@@ -246,34 +315,59 @@ private def Laplace0F1Formula (c : ℂ) (w : ℝ) : Prop :=
       Gamma b * s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c
         (-(w : ℂ) ^ 2 / s ^ 2)
 
-/-- Lower the denominator by the regularized contiguous relations, transporting absolute
-integrability together with the evaluated integral. -/
-private lemma laplace0F1Formula_lower {c : ℂ} {w : ℝ} (hw : 0 < w)
-    (h1 : Laplace0F1Formula (c + 1) w) (h2 : Laplace0F1Formula (c + 1 + 1) w) :
-    Laplace0F1Formula c w := by
+/-- Two contiguous denominator shifts transport absolute convergence and the exact
+regularized `₀F₁` Laplace value downward by one, throughout the full frequency strip. -/
+theorem laplace_regularized0F1_formula_lower_complex {c w : ℂ}
+    (h1 :
+      ∀ {b s : ℂ}, 0 < b.re → |w.im| < s.re →
+        IntegrableOn (fun t : ℝ => exp (-s * t) * (t : ℂ) ^ (b - 1) *
+          regularizedHGFun ∅ {c + 1} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) (Ioi 0) ∧
+        (∫ t : ℝ in Ioi 0, exp (-s * t) * (t : ℂ) ^ (b - 1) *
+          regularizedHGFun ∅ {c + 1} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) =
+          Gamma b * s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) (c + 1)
+            (-w ^ 2 / s ^ 2)
+)
+    (h2 :
+      ∀ {b s : ℂ}, 0 < b.re → |w.im| < s.re →
+        IntegrableOn (fun t : ℝ => exp (-s * t) * (t : ℂ) ^ (b - 1) *
+          regularizedHGFun ∅ {c + 1 + 1} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) (Ioi 0) ∧
+        (∫ t : ℝ in Ioi 0, exp (-s * t) * (t : ℂ) ^ (b - 1) *
+          regularizedHGFun ∅ {c + 1 + 1} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) =
+          Gamma b * s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) (c + 1 + 1)
+            (-w ^ 2 / s ^ 2)
+)
+    :
+  ∀ {b s : ℂ}, 0 < b.re → |w.im| < s.re →
+    IntegrableOn (fun t : ℝ => exp (-s * t) * (t : ℂ) ^ (b - 1) *
+      regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) (Ioi 0) ∧
+    (∫ t : ℝ in Ioi 0, exp (-s * t) * (t : ℂ) ^ (b - 1) *
+      regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) =
+      Gamma b * s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c
+        (-w ^ 2 / s ^ 2) := by
   intro b s hb hs
   obtain ⟨hi1, he1⟩ := h1 hb hs
   obtain ⟨hi2, he2⟩ := h2 (b := b + 2) (by simp; linarith) hs
   let K (c b : ℂ) (t : ℝ) := exp (-s * t) * (t : ℂ) ^ (b - 1) *
-    regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2)
+    regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)
   have hp (t : ℝ) (ht : 0 < t) : K c b t =
-      c * K (c + 1) b t + (-(w : ℂ) ^ 2 / 4) * K (c + 1 + 1) (b + 2) t := by
+      c * K (c + 1) b t + (-w ^ 2 / 4) * K (c + 1 + 1) (b + 2) t := by
     have hpow : (t : ℂ) ^ ((b + 2) - 1) = (t : ℂ) ^ (b - 1) * (t : ℂ) ^ 2 := by
       rw [show (b + 2) - 1 = (b - 1) + (2 : ℕ) by push_cast; ring,
         cpow_add _ _ (ofReal_ne_zero.mpr ht.ne'), cpow_natCast]
     dsimp only [K]
     rw [regularized0F1_contiguous, hpow]
     ring
-  have hi := (hi1.const_mul c).add (hi2.const_mul (-(w : ℂ) ^ 2 / 4))
+  have hi := (hi1.const_mul c).add (hi2.const_mul (-w ^ 2 / 4))
   have hae : K c b =ᵐ[volume.restrict (Ioi 0)]
-      (fun t => c * K (c + 1) b t + (-(w : ℂ) ^ 2 / 4) * K (c + 1 + 1) (b + 2) t) := by
+      (fun t => c * K (c + 1) b t + (-w ^ 2 / 4) * K (c + 1 + 1) (b + 2) t) := by
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht using hp t ht
   refine ⟨hi.congr hae.symm, ?_⟩
   change (∫ t : ℝ in Ioi 0, K c b t) = _
   rw [integral_congr_ae hae, integral_add (hi1.const_mul c) (hi2.const_mul _),
     integral_const_mul, integral_const_mul, show (∫ t : ℝ in Ioi 0, K (c + 1) b t) = _ from he1,
     show (∫ t : ℝ in Ioi 0, K (c + 1 + 1) (b + 2) t) = _ from he2]
-  have hs0 : s ≠ 0 := by intro h; simp [h] at hs
+  have hspos : 0 < s.re := (abs_nonneg _).trans_lt hs
+  have hs0 : s ≠ 0 := by intro h; simp [h] at hspos
   have hb0 : b ≠ 0 := by intro h; simp [h] at hb
   have hb1 : b + 1 ≠ 0 := by intro h; have := congrArg re h; simp at this; linarith
   have hG : Gamma (b + 2) = (b + 1) * b * Gamma b := by
@@ -284,10 +378,62 @@ private lemma laplace0F1Formula_lower {c : ℂ} {w : ℝ} (hw : 0 < w)
       ]
     simp only [cpow_neg, cpow_natCast, div_eq_mul_inv]
   have hq := regularizedGaussHypergeometric_lower_c (b / 2) ((b + 1) / 2) c
-    (besselLaplace_argument_mem_cutPlane hs hw)
+    (besselLaplace_argument_mem_cutPlane_complex hs)
   rw [hG, hpow, show (b + 2) / 2 = b / 2 + 1 by ring,
     show ((b + 2) + 1) / 2 = (b + 1) / 2 + 1 by ring]
   linear_combination -(Gamma b * s ^ (-b)) * hq
+
+/-- The regularized `₀F₁` Laplace transform for arbitrary complex denominator parameter
+and frequency, under the sharp exponential condition `|Im w| < Re s`. -/
+theorem laplace_regularized0F1_complex {b c s w : ℂ} (hb : 0 < b.re) (hs : |w.im| < s.re)
+    :
+    IntegrableOn (fun t : ℝ => exp (-s * t) * (t : ℂ) ^ (b - 1) *
+      regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) (Ioi 0) ∧
+    (∫ t : ℝ in Ioi 0, exp (-s * t) * (t : ℂ) ^ (b - 1) *
+      regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) =
+      Gamma b * s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c
+        (-w ^ 2 / s ^ 2) := by
+  let Formula (c : ℂ) : Prop :=
+    ∀ {b s : ℂ}, 0 < b.re → |w.im| < s.re →
+      IntegrableOn (fun t : ℝ => exp (-s * t) * (t : ℂ) ^ (b - 1) *
+        regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) (Ioi 0) ∧
+      (∫ t : ℝ in Ioi 0, exp (-s * t) * (t : ℂ) ^ (b - 1) *
+        regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2)) =
+        Gamma b * s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c
+          (-w ^ 2 / s ^ 2)
+  have hshift : ∀ M : ℕ, ∀ c : ℂ, (1 / 2 : ℝ) < c.re + M → Formula c := by
+    intro M
+    induction M with
+    | zero =>
+      intro c hc b s hb hs
+      have h := laplace_regularized0F1_kummer_complex hb (by simpa using hc) hs
+      refine ⟨h.1, ?_⟩
+      rw [h.2, besselLaplace_quadratic_complex (by simpa using hc) hs]
+      ring
+    | succ M ih =>
+      intro c hc
+      apply laplace_regularized0F1_formula_lower_complex
+      · apply ih (c + 1)
+        simp only [add_re, one_re, Nat.cast_add, Nat.cast_one] at hc ⊢
+        linarith
+      · apply ih (c + 1 + 1)
+        simp only [add_re, one_re, Nat.cast_add, Nat.cast_one] at hc ⊢
+        linarith
+  obtain ⟨M, hM⟩ := exists_nat_gt (1 / 2 - c.re)
+  exact hshift M c (by linarith) hb hs
+-- Keep the positive-frequency hypothesis in the established interface.
+set_option linter.unusedVariables false in
+/-- Lower the denominator by the regularized contiguous relations, transporting absolute
+integrability together with the evaluated integral. -/
+private lemma laplace0F1Formula_lower {c : ℂ} {w : ℝ} (hw : 0 < w)
+    (h1 : Laplace0F1Formula (c + 1) w) (h2 : Laplace0F1Formula (c + 1 + 1) w) :
+    Laplace0F1Formula c w := by
+  intro b s hb hs
+  apply laplace_regularized0F1_formula_lower_complex
+    (c := c) (w := (w : ℂ))
+    (fun hb hs => h1 hb (by simpa only [ofReal_im, abs_zero] using hs))
+    (fun hb hs => h2 hb (by simpa only [ofReal_im, abs_zero] using hs))
+    hb (by simpa only [ofReal_im, abs_zero] using hs)
 
 /-- Absolute convergence and evaluation of the Laplace transform of regularized `₀F₁`
 on a negative quadratic ray, with every complex denominator parameter retained. -/

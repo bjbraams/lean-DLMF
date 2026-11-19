@@ -6,7 +6,19 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Airy.Generalized.Properties
+public import DLMF.Airy.Generalized.BesselNormalization
 public import DLMF.Bessel.Asymptotics.RightHalfPlane
+public import DLMF.Bessel.Basic.LogarithmicCalculus
+
+import DLMF.Bessel.LogarithmicAsymptotics
+import DLMF.Core.SectorLimits
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Asymptotics of generalized Airy functions (DLMF §9.13(i))
@@ -14,6 +26,11 @@ public import DLMF.Bessel.Asymptotics.RightHalfPlane
 The generalized Airy expansions 9.13.9–9.13.12 and the recession of Olver's rotated
 solutions in 9.13.18. The uniform modified-Bessel expansion and the exact sum-and-difference
 representations establish recession in every closed subsector of `|arg z| < π/(n+2)`.
+The logarithmic modified-Bessel expansion gives the full recessive sector, retaining the
+lifted phase instead of reducing it to a principal modified-Bessel argument.
+
+The lifted ordinary-Bessel expansion gives oscillatory error bounds on the full odd-degree
+sectors, including the exponential envelope across their Stokes directions.
 -/
 
 public noncomputable section
@@ -260,6 +277,73 @@ theorem generalizedAiry_dominant_factor (n : ℕ) {z : ℂ} (hz : z ≠ 0)
         (z ^ (1 / 2 : ℂ) * z ^ (-((n : ℂ) + 2) / 2 / 2)) := by ring
     _ = _ := by rw [hpp, one_mul, hzz]
 
+/-- The lifted generalized Airy phase maps its full recessive sector to the corresponding
+logarithmic modified-Bessel sector. -/
+theorem tendsto_generalizedAiryLogZeta_logSector (n : ℕ) (δ : ℝ) :
+    Tendsto (generalizedAiryLogZeta n)
+      (airySector (3 * generalizedAiryOrder n * π - δ))
+      (DLMF.Core.logSector (3 * π / 2 - ((n : ℝ) + 2) / 2 * δ)) := by
+  let α := 3 * generalizedAiryOrder n * π - δ
+  let q := ((n : ℝ) + 2) / 2
+  have hq : 0 < q := by positivity
+  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+    mem_inf_of_right (mem_principal_self _)
+  rw [DLMF.Core.tendsto_logSector_iff]
+  constructor
+  · apply (tendsto_norm_generalizedAiryZeta n α).congr'
+    filter_upwards [hmem] with z hz
+    rw [← norm_exp, exp_generalizedAiryLogZeta n hz.1]
+  · filter_upwards [hmem] with z hz
+    rw [im_generalizedAiryLogZeta, abs_mul, abs_of_pos hq]
+    calc
+      q * |arg z| ≤ q * α := mul_le_mul_of_nonneg_left hz.2 hq.le
+      _ = 3 * π / 2 - q * δ := by
+        dsimp only [q, α, generalizedAiryOrder]
+        field_simp
+
+/-- The lifted first-kind Bessel leading remainder becomes a uniform generalized Airy
+oscillatory remainder on every proper sector of half-angle `2 p π`. -/
+theorem isBigO_besselJOnLog_generalizedAiry_remainder (n : ℕ) (ν : ℂ) {δ : ℝ}
+    (hδ : 0 < δ) (hδ' : δ < 2 * generalizedAiryOrder n * π) :
+    (fun z => DLMF.Bessel.besselJOnLog ν (generalizedAiryLogZeta n z) -
+      (Real.sqrt (2 / π) : ℂ) * exp (-generalizedAiryLogZeta n z / 2) *
+        cos (generalizedAiryZeta n z - ν * π / 2 - π / 4))
+      =O[airySector (2 * generalizedAiryOrder n * π - δ)]
+        (fun z => Real.exp (|(generalizedAiryZeta n z).im| -
+          3 / 2 * (generalizedAiryLogZeta n z).re)) := by
+  let p := generalizedAiryOrder n
+  let q := ((n : ℝ) + 2) / 2
+  let α := 2 * p * π - δ
+  have hq : 0 < q := by positivity
+  have hqp : q * (p * π) = π / 2 := by
+    dsimp only [q, p, generalizedAiryOrder]
+    field_simp
+  have hqd : 0 < q * δ := mul_pos hq hδ
+  have hqdπ : q * δ < π := by nlinarith [mul_lt_mul_of_pos_left hδ' hq]
+  have hL : Tendsto (generalizedAiryLogZeta n) (airySector α)
+      (DLMF.Core.logSector (π - q * δ)) := by
+    have h := tendsto_generalizedAiryLogZeta_logSector n (p * π + δ)
+    change Tendsto (generalizedAiryLogZeta n) (airySector (3 * p * π - (p * π + δ)))
+      (DLMF.Core.logSector (3 * π / 2 - q * (p * π + δ))) at h
+    rwa [show 3 * p * π - (p * π + δ) = α by dsimp only [α]; ring,
+      show 3 * π / 2 - q * (p * π + δ) = π - q * δ by nlinarith [hqp]] at h
+  have hJ : (fun w : ℂ => DLMF.Bessel.besselJOnLog ν w -
+      (Real.sqrt (2 / π) : ℂ) * exp (-w / 2) * cos (exp w - ν * π / 2 - π / 4))
+      =O[DLMF.Core.logSector (π - q * δ)]
+        (fun w => Real.exp (|(exp w).im| - 3 / 2 * w.re)) := by
+    have h := DLMF.Bessel.isBigO_besselJOnLog_remainder ν hqd hqdπ 1
+    norm_num [Finset.sum_range_succ, smul_eq_mul] at h ⊢
+    exact h
+  have hmem : ∀ᶠ z in airySector α, z ≠ 0 := by
+    have hfull : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+      mem_inf_of_right (mem_principal_self _)
+    exact hfull.mono fun _ hz => hz.1
+  refine (hJ.comp_tendsto hL).congr' ?_ ?_
+  · filter_upwards [hmem] with z hz
+    simp only [Function.comp_def, exp_generalizedAiryLogZeta n hz]
+  · filter_upwards [hmem] with z hz
+    simp only [Function.comp_def, exp_generalizedAiryLogZeta n hz]
+
 /-- `A_n(z) ~ (p/π)^{1/2} sin(pπ) z^{-n/4} e^{-ζ}` with relative error `O(1/ζ)` as
 `z → ∞` in `|ph z| ≤ 3pπ - δ` (DLMF 9.13.9). -/
 @[dlmf 9.13.E9]
@@ -272,7 +356,65 @@ theorem generalizedAiryA_asymptotic {n : ℕ} (hn : 1 ≤ n)  {δ : ℝ} (hδ : 
           exp (-generalizedAiryZeta n z)))
           (fun z => ‖z ^ (-(n : ℂ) / 4) * exp (-generalizedAiryZeta n z) /
           (generalizedAiryZeta n z)‖) := by
-  sorry
+  let p := generalizedAiryOrder n
+  let q := ((n : ℝ) + 2) / 2
+  let α := 3 * p * π - δ
+  let L := generalizedAiryLogZeta n
+  let ζ := generalizedAiryZeta n
+  let C : ℂ := ((p : ℂ) / π) ^ (1 / 2 : ℂ) * sin ((p : ℂ) * π)
+  let P := fun z => C * z ^ (-(n : ℂ) / 4) * exp (-ζ z)
+  let Q := fun z => z ^ (-(n : ℂ) / 4) * exp (-ζ z) / ζ z
+  have hq : 0 < q := by positivity
+  have hqp : q * (3 * p * π) = 3 * π / 2 := by
+    dsimp only [q, p, generalizedAiryOrder]
+    field_simp
+  have hqd : 0 < q * δ := mul_pos hq hδ
+  have hqdπ : q * δ < 3 * π / 2 := by
+    rw [← hqp]
+    exact mul_lt_mul_of_pos_left hδ' hq
+  have hL := tendsto_generalizedAiryLogZeta_logSector n δ
+  have hK := DLMF.Bessel.hasAsymptoticExpansion_besselKOnLog (p : ℂ) hqd hqdπ
+  have hK1 : (fun w : ℂ => (Real.sqrt (2 / π) : ℂ) * exp (w / 2 + exp w) *
+      DLMF.Bessel.besselKOnLog (p : ℂ) w - 1) =O[DLMF.Core.logSector (3 * π / 2 - q * δ)]
+      (fun w => exp (-w)) := by
+    simpa [Finset.sum_range_succ, smul_eq_mul] using hK 1
+  have hO := (isBigO_refl P (airySector α)).mul (hK1.comp_tendsto hL)
+  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+    mem_inf_of_right (mem_principal_self _)
+  have hp : 0 < p := generalizedAiryOrder_pos n
+  have hp3 : 3 * p ≤ 1 := by
+    have hnr : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    dsimp only [p, generalizedAiryOrder]
+    rw [mul_one_div, div_le_one (by positivity : (0 : ℝ) < n + 2)]
+    linarith
+  have hαπ : α < π := by
+    dsimp only [α]
+    nlinarith [Real.pi_pos]
+  have hmain {z : ℂ} (hz : z ≠ 0) :
+      P z * ((Real.sqrt (2 / π) : ℂ) * exp (L z / 2 + ζ z)) =
+        2 * (p : ℂ) / π * sin ((p : ℂ) * π) * z ^ (1 / 2 : ℂ) := by
+    have h := generalizedAiry_recessive_factor n hz
+    dsimp only [P, C]
+    linear_combination sin ((p : ℂ) * π) * h
+  refine IsBigO.norm_right ?_
+  refine (hO.congr' ?_ ?_).trans (isBigO_const_mul_self C Q (airySector α))
+  · filter_upwards [hmem] with z hz
+    have hslit : z ∈ slitPlane :=
+      mem_slitPlane_iff_arg.mpr ⟨(lt_of_le_of_lt (le_abs_self _) (hz.2.trans_lt hαπ)).ne, hz.1⟩
+    have hA := generalizedAiryA_eq_besselKOnLog n hslit
+    have hm := hmain hz.1
+    dsimp only [Function.comp_def]
+    rw [exp_generalizedAiryLogZeta n hz.1]
+    change P z * ((Real.sqrt (2 / π) : ℂ) * exp (L z / 2 + ζ z) *
+      DLMF.Bessel.besselKOnLog (p : ℂ) (L z) - 1) = _
+    dsimp only [L, ζ] at hm hA ⊢
+    rw [hA]
+    linear_combination DLMF.Bessel.besselKOnLog (p : ℂ) (generalizedAiryLogZeta n z) * hm
+  · filter_upwards [hmem] with z hz
+    dsimp only [Function.comp_def]
+    rw [exp_neg, exp_generalizedAiryLogZeta n hz.1]
+    dsimp only [P, Q]
+    ring
 
 /-- For odd `n`, `A_n(-z) ~ 2 (p/π)^{1/2} cos(pπ/2) z^{-n/4} cos(ζ - π/4)` as
 `z → ∞` in `|ph z| ≤ 2pπ - δ`, error `O(|z^{-n/4}/ζ| e^{|ℑζ|})` (DLMF 9.13.10). -/
@@ -286,7 +428,53 @@ theorem generalizedAiryA_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd
           cos (generalizedAiryZeta n z - π / 4)))
           (fun z => ‖z ^ (-(n : ℂ) / 4) / (generalizedAiryZeta n z)‖ *
           Real.exp |(generalizedAiryZeta n z).im|) := by
-  sorry
+  let α := 2 * generalizedAiryOrder n * π - δ
+  let p : ℂ := generalizedAiryOrder n
+  let L := generalizedAiryLogZeta n
+  let ζ := generalizedAiryZeta n
+  let P := fun z => p * z ^ (1 / 2 : ℂ)
+  let E := fun z => (Real.sqrt (2 / π) : ℂ) * exp (-L z / 2)
+  let Q := fun z => ‖z ^ (-(n : ℂ) / 4) / ζ z‖ * Real.exp |(ζ z).im|
+  let C := ‖(p / π) ^ (1 / 2 : ℂ)‖ / Real.sqrt (2 / π)
+  have hM := isBigO_besselJOnLog_generalizedAiry_remainder n (-p) hδ hδ'
+  have hP := isBigO_besselJOnLog_generalizedAiry_remainder n p hδ hδ'
+  have hO := (IsBigO.norm_right (isBigO_refl P (airySector α))).mul (hM.add hP)
+  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+    mem_inf_of_right (mem_principal_self _)
+  have hp3 : 3 * generalizedAiryOrder n ≤ 1 := by
+    have hnr : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    dsimp only [generalizedAiryOrder]
+    rw [mul_one_div, div_le_one (by positivity : (0 : ℝ) < n + 2)]
+    linarith
+  have hαπ : α < π := by dsimp only [α]; nlinarith [Real.pi_pos]
+  refine (hO.congr' ?_ ?_).trans (isBigO_const_mul_self C Q (airySector α))
+  · filter_upwards [hmem] with z hz
+    have hslit : z ∈ slitPlane :=
+      mem_slitPlane_iff_arg.mpr ⟨(lt_of_le_of_lt (le_abs_self _) (hz.2.trans_lt hαπ)).ne, hz.1⟩
+    have hbridge := (generalizedAiry_negative_eq_besselJOnLog hodd hslit).1
+    have hfactor := (generalizedAiry_oscillatory_factors n hz.1).1
+    change P z * E z = (p / π) ^ (1 / 2 : ℂ) * z ^ (-(n : ℂ) / 4) at hfactor
+    have hmain : P z * (E z * cos (ζ z - -p * π / 2 - π / 4) +
+        E z * cos (ζ z - p * π / 2 - π / 4)) =
+        2 * (p / π) ^ (1 / 2 : ℂ) * cos (p * π / 2) *
+          z ^ (-(n : ℂ) / 4) * cos (ζ z - π / 4) := by
+      have ht (a b : ℂ) : cos (a + b) + cos (a - b) = 2 * cos a * cos b := by
+        rw [cos_add, cos_sub]
+        ring
+      calc
+        _ = (P z * E z) * (cos (ζ z - -p * π / 2 - π / 4) +
+            cos (ζ z - p * π / 2 - π / 4)) := by ring
+        _ = (P z * E z) * (2 * cos (ζ z - π / 4) * cos (p * π / 2)) := by
+          rw [show ζ z - -p * π / 2 - π / 4 = (ζ z - π / 4) + p * π / 2 by ring,
+            show ζ z - p * π / 2 - π / 4 = (ζ z - π / 4) - p * π / 2 by ring, ht]
+        _ = _ := by rw [hfactor]; ring
+    rw [hbridge]
+    dsimp only [p, P, E, L, ζ] at hmain ⊢
+    linear_combination -hmain
+  · filter_upwards [hmem] with z hz
+    have h := (generalizedAiry_oscillatory_error_scales n hz.1).1
+    dsimp only [P, C, Q, p, L, ζ]
+    exact h.trans (by ring)
 
 /-- `B_n(z) ~ π^{-1/2} z^{-n/4} e^{ζ}` with relative error `O(1/ζ)` as `z → ∞` in
 `|ph z| ≤ pπ - δ` (DLMF 9.13.11). -/
@@ -403,7 +591,53 @@ theorem generalizedAiryB_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd
           sin (generalizedAiryZeta n z - π / 4)))
           (fun z => ‖z ^ (-(n : ℂ) / 4) / (generalizedAiryZeta n z)‖ *
           Real.exp |(generalizedAiryZeta n z).im|) := by
-  sorry
+  let α := 2 * generalizedAiryOrder n * π - δ
+  let p : ℂ := generalizedAiryOrder n
+  let L := generalizedAiryLogZeta n
+  let ζ := generalizedAiryZeta n
+  let P := fun z => p ^ (1 / 2 : ℂ) * z ^ (1 / 2 : ℂ)
+  let E := fun z => (Real.sqrt (2 / π) : ℂ) * exp (-L z / 2)
+  let Q := fun z => ‖z ^ (-(n : ℂ) / 4) / ζ z‖ * Real.exp |(ζ z).im|
+  let C := ‖1 / (π : ℂ) ^ (1 / 2 : ℂ)‖ / Real.sqrt (2 / π)
+  have hM := isBigO_besselJOnLog_generalizedAiry_remainder n (-p) hδ hδ'
+  have hP := isBigO_besselJOnLog_generalizedAiry_remainder n p hδ hδ'
+  have hO := (IsBigO.norm_right (isBigO_refl P (airySector α))).mul (hM.sub hP)
+  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+    mem_inf_of_right (mem_principal_self _)
+  have hp3 : 3 * generalizedAiryOrder n ≤ 1 := by
+    have hnr : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    dsimp only [generalizedAiryOrder]
+    rw [mul_one_div, div_le_one (by positivity : (0 : ℝ) < n + 2)]
+    linarith
+  have hαπ : α < π := by dsimp only [α]; nlinarith [Real.pi_pos]
+  refine (hO.congr' ?_ ?_).trans (isBigO_const_mul_self C Q (airySector α))
+  · filter_upwards [hmem] with z hz
+    have hslit : z ∈ slitPlane :=
+      mem_slitPlane_iff_arg.mpr ⟨(lt_of_le_of_lt (le_abs_self _) (hz.2.trans_lt hαπ)).ne, hz.1⟩
+    have hbridge := (generalizedAiry_negative_eq_besselJOnLog hodd hslit).2
+    have hfactor := (generalizedAiry_oscillatory_factors n hz.1).2
+    change P z * E z = 1 / (π : ℂ) ^ (1 / 2 : ℂ) * z ^ (-(n : ℂ) / 4) at hfactor
+    have hmain : P z * (E z * cos (ζ z - -p * π / 2 - π / 4) -
+        E z * cos (ζ z - p * π / 2 - π / 4)) =
+        -2 / (π : ℂ) ^ (1 / 2 : ℂ) * sin (p * π / 2) *
+          z ^ (-(n : ℂ) / 4) * sin (ζ z - π / 4) := by
+      have ht (a b : ℂ) : cos (a + b) - cos (a - b) = -2 * sin a * sin b := by
+        rw [cos_add, cos_sub]
+        ring
+      calc
+        _ = (P z * E z) * (cos (ζ z - -p * π / 2 - π / 4) -
+            cos (ζ z - p * π / 2 - π / 4)) := by ring
+        _ = (P z * E z) * (-2 * sin (ζ z - π / 4) * sin (p * π / 2)) := by
+          rw [show ζ z - -p * π / 2 - π / 4 = (ζ z - π / 4) + p * π / 2 by ring,
+            show ζ z - p * π / 2 - π / 4 = (ζ z - π / 4) - p * π / 2 by ring, ht]
+        _ = _ := by rw [hfactor]; ring
+    rw [hbridge]
+    dsimp only [p, P, E, L, ζ] at hmain ⊢
+    linear_combination -hmain
+  · filter_upwards [hmem] with z hz
+    have h := (generalizedAiry_oscillatory_error_scales n hz.1).2
+    dsimp only [P, C, Q, p, L, ζ]
+    exact h.trans (by ring)
 
 /-- For even `n`, `B_n(-z) ~ π^{-1/2} sin(pπ) z^{-n/4} e^{-ζ}` with relative error
 `O(1/ζ)` as `z → ∞` in `|ph z| ≤ 3pπ - δ` (DLMF 9.13.12). -/
@@ -417,7 +651,22 @@ theorem generalizedAiryB_negative_even_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hev
           exp (-generalizedAiryZeta n z)))
           (fun z => ‖z ^ (-(n : ℂ) / 4) * exp (-generalizedAiryZeta n z) /
           (generalizedAiryZeta n z)‖) := by
-  sorry
+  have h := (generalizedAiryA_asymptotic hn hδ hδ').const_mul_left
+    ((generalizedAiryOrder n : ℂ) ^ (-1 / 2 : ℂ))
+  have hc : (generalizedAiryOrder n : ℂ) ^ (-1 / 2 : ℂ) *
+      (((generalizedAiryOrder n : ℂ) / π) ^ (1 / 2 : ℂ)) = 1 / (π : ℂ) ^ (1 / 2 : ℂ) := by
+    rw [div_cpow_ofReal_nonneg (generalizedAiryOrder_pos n).le Real.pi_pos.le]
+    calc
+      _ = ((generalizedAiryOrder n : ℂ) ^ (-1 / 2 : ℂ) *
+        (generalizedAiryOrder n : ℂ) ^ (1 / 2 : ℂ)) / (π : ℂ) ^ (1 / 2 : ℂ) := by ring
+      _ = _ := by
+        rw [← cpow_add _ _ (generalizedAiryOrder_ne_zero n)]
+        norm_num
+  refine h.congr' (Eventually.of_forall fun z => ?_) EventuallyEq.rfl
+  dsimp only
+  rw [generalizedAiryB_neg_of_even heven]
+  linear_combination -(sin ((generalizedAiryOrder n : ℂ) * π) *
+    z ^ (-(n : ℂ) / 4) * exp (-generalizedAiryZeta n z)) * hc
 
 /-- Olver's rotated solution is recessive relative to its dominant companion in every
 closed subsector of its stated recessive sector, DLMF §9.13(i). -/

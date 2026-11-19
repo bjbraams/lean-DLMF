@@ -25,6 +25,7 @@ public import DLMF.Bessel.PositiveZeroSequence
 
 public import DLMF.Bessel.OrderMinimality
 public import DLMF.Bessel.Asymptotics
+public import DLMF.Bessel.RealCylinderBounds
 public import DLMF.Bessel.Asymptotics.RightHalfPlane
 public import DLMF.Bessel.RealAxisBounds
 public import DLMF.Bessel.RegularizedSeries
@@ -33,11 +34,15 @@ public import DLMF.Bessel.Elementary
 public import DLMF.Bessel.KIntegrals
 public import DLMF.Bessel.KIntegralRep
 public import DLMF.Bessel.IntegralTransforms
+public import DLMF.Bessel.RayIntegrals
 public import DLMF.Bessel.LaplaceTransform
 public import DLMF.Bessel.LargeOrder
 public import DLMF.Bessel.Lommel
+public import DLMF.Bessel.CylinderMagnitude.Bounds
+public import DLMF.Bessel.NicholsonIntegral
 public import DLMF.Bessel.Modified
 public import DLMF.Bessel.CylinderMagnitude
+public import DLMF.Bessel.CylinderZeroFree
 public import DLMF.Bessel.AlternatingQuadraticSum
 public import DLMF.Bessel.ModifiedComparison
 public import DLMF.Bessel.ModifiedComparison.Asymptotics
@@ -66,6 +71,7 @@ public import DLMF.Bessel.ForcedLargeOrder
 
 public import DLMF.Bessel.TransitionScale
 
+public import DLMF.Bessel.HankelRepresentation
 public import DLMF.Bessel.HankelAndNormalConvergence
 
 public import DLMF.Bessel.RealDebyeExpansion

@@ -19,7 +19,8 @@ integrals of `A/(t - c)` cancel exactly, and the principal value exists and equa
 
 This is the subtraction form of the principal value of `PV ∫ f(t)/(t - c) dt`, with `A = f c`.
 The hypothesis holds whenever `F t = f t / (t - c)` with `f` integrable on `[a, b]` and
-differentiable at `c`.
+differentiable at `c`. An integrable upper half-line tail can be included directly;
+the asymmetry limit does not require a countably generated parameter filter.
 
 ## Main results
 
@@ -32,6 +33,8 @@ differentiable at `c`.
 * `MeasureTheory.pv_tendsto_div_sub`: the principal value of `∫_a^b f(t)/(t - c) dt`.
 * `MeasureTheory.pv_tendsto_intervalIntegral_atTop_of_le`: moving the lower endpoint of a
   convergent improper integral `lim_{R→∞} ∫_b^R F`, used to attach infinite tails.
+* `MeasureTheory.pv_tendsto_intervalIntegral_add_Ioi_of_integrableOn_sub_of_tendsto_ratio`:
+  asymmetric excision with an integrable infinite upper tail.
 -/
 
 @[expose] public section
@@ -69,7 +72,7 @@ theorem pv_tendsto_of_integrableOn_sub {F : ℝ → ℂ} {a b c : ℝ} (A : ℂ)
     (hcb : c < b) (hF : IntegrableOn (fun t => F t - A / (t - c)) (Icc a b)) :
     Tendsto (fun ε : ℝ => (∫ t in a..c - ε, F t) + ∫ t in c + ε..b, F t) (𝓝[>] 0)
       (𝓝 ((∫ t in a..b, (F t - A / (t - c))) + A * Real.log ((b - c) / (c - a)))) := by
-  set G : ℝ → ℂ := fun t => F t - A / (t - c) with hG
+  set G : ℝ → ℂ := fun t => F t - A / (t - c)
   have hab : a ≤ b := by linarith
   have hGi : ∀ u v : ℝ, u ∈ Icc a b → v ∈ Icc a b → IntervalIntegrable G volume u v :=
     fun u v hu hv => (hF.mono_set (uIcc_subset_Icc hu hv)).intervalIntegrable
@@ -276,8 +279,6 @@ theorem pv_integrableOn_sub_of_differentiableAt {f : ℝ → ℂ} {a b c : ℝ}
     by_cases hnear : |t - c| < δ
     · exact (hbd t htc hnear).trans (le_add_of_nonneg_right (by positivity))
     · push Not at hnear
-      have hne : (t : ℂ) - c ≠ 0 := by
-        intro h; exact htc (by exact_mod_cast sub_eq_zero.mp h)
       rw [norm_div]
       have hn : ‖(t : ℂ) - c‖ = |t - c| := by
         rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
@@ -310,5 +311,38 @@ theorem pv_tendsto_intervalIntegral_atTop_of_le {F : ℝ → ℂ} {b d : ℝ} {L
   refine (tendsto_const_nhds.add hL).congr' ?_
   filter_upwards [eventually_ge_atTop b] with R hR
   exact intervalIntegral.integral_add_adjacent_intervals hFi (hloc R hR)
+
+/-- A local simple-pole subtraction and an integrable upper tail give the principal
+value under asymptotically equal excision widths, with the tail included directly.
+No countable-generation hypothesis on the parameter filter is required. -/
+theorem pv_tendsto_intervalIntegral_add_Ioi_of_integrableOn_sub_of_tendsto_ratio
+    {ι : Type*} {l : Filter ι} {F : ℝ → ℂ}
+    {a b c : ℝ} {u v : ι → ℝ} (A : ℂ) (hac : a < c) (hcb : c < b)
+    (hF : IntegrableOn (fun t => F t - A / (t - c)) (Icc a b))
+    (hTail : IntegrableOn F (Ioi b))
+    (hu : Tendsto u l (𝓝 c)) (hv : Tendsto v l (𝓝 c))
+    (hcut : ∀ᶠ i in l, u i < c ∧ c < v i)
+    (hratio : Tendsto (fun i => (c - u i) / (v i - c)) l (𝓝 1)) :
+    Tendsto (fun i => (∫ t in a..u i, F t) + ∫ t in Ioi (v i), F t) l
+      (𝓝 ((∫ t in a..b, (F t - A / (t - c))) +
+        A * Real.log ((b - c) / (c - a)) + ∫ t in Ioi b, F t)) := by
+  have hf := pv_tendsto_of_integrableOn_sub_of_tendsto_ratio A hac hcb hF hu hv
+    hcut hratio
+  apply (hf.add_const (∫ t in Ioi b, F t)).congr'
+  filter_upwards [hcut, hv.eventually (Iio_mem_nhds hcb)] with i hi hvi
+  have hva : a ≤ v i := hac.le.trans hi.2.le
+  have hab : a ≤ b := (hac.trans hcb).le
+  have hreg : IntervalIntegrable (fun t => F t - A / (t - c)) volume (v i) b :=
+    (hF.mono_set (uIcc_subset_Icc ⟨hva, hvi.le⟩ ⟨hab, le_rfl⟩)).intervalIntegrable
+  have hsing : IntervalIntegrable (fun t : ℝ => A / ((t : ℂ) - c)) volume (v i) b := by
+    apply ContinuousOn.intervalIntegrable
+    apply ContinuousOn.div continuousOn_const (by fun_prop)
+    intro t ht he
+    rw [uIcc_of_le hvi.le] at ht
+    have he' : t = c := by exact_mod_cast sub_eq_zero.mp he
+    linarith [ht.1]
+  have hFi : IntervalIntegrable F volume (v i) b := by
+    simpa only [Pi.add_def, sub_add_cancel] using hreg.add hsing
+  rw [add_assoc, intervalIntegral.integral_interval_add_Ioi' hFi hTail]
 
 end MeasureTheory

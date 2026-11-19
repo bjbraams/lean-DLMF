@@ -9,6 +9,7 @@ public import DLMF.QSeries.Basic.Pochhammer
 public import Mathlib.Analysis.Normed.Group.Tannery
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 /-!
 # Basic properties of the `q`-Pochhammer symbols and of `q`-gamma
@@ -21,13 +22,19 @@ This file proves the basic properties of the finite and infinite `q`-Pochhammer 
 * `qPochhammer_zero`, `qPochhammer_succ`, `qPochhammer_one`, `qPochhammer_zero_param`:
   unfolding and special values.
 * `qPochhammer_eq_prod`: `(a;q)_n = ∏_{k<n} (1 - aqᵏ)` (DLMF 17.2.1).
+* `qPochhammer_ne_zero_of_im_ne_zero`: nonreal parameters give nonzero finite products
+  for every real base.
 * `qPochhammer_add`: `(a;q)_{m+k} = (a;q)_m (aq^m;q)_k`.
 * `multipliable_one_sub_mul_pow`, `tendsto_qPochhammer`: `(w;q)_n → (w;q)_∞` for `|q| < 1`
   (DLMF §17.2(iii)).
 * `qPochhammerInf_shift`, `qPochhammerInf_mul_qPochhammer`, `qPochhammer_eq_div_inf`:
   relations between the finite and infinite products.
 * `qPochhammerInf_ne_zero`, `qPochhammer_self_ne_zero`: nonvanishing.
+* `qPochhammerInf_mul_neg_self`, `qPochhammerInf_eq_mul_sq_base`: opposite parameters and
+  the even/odd splitting of the infinite product.
+* `qPochhammerInf_zero_param`: the totalized zero-parameter product for every base.
 * `jacksonIntegral_one`: `∫₀¹ 1 d_q t = 1` for `|q| < 1`.
+* `inv_qGamma_eq_product`: the reciprocal product formula at every parameter.
 * `qGamma_one`, `qGamma_add_one`: `Γ_q(1) = 1` and the recurrence of `Γ_q`
   (DLMF 5.18.5, 5.18.7).
 
@@ -255,6 +262,16 @@ theorem q_binomial_coeff_sub {a q : ℂ} (hq : ‖q‖ < 1) (n : ℕ) :
     ring
   rw [← sub_eq_zero, hdiff, hmul, sub_self]
 
+/-- Algebraic inversion of the infinite-product formula for `q`-gamma, including
+all totalized zero and pole parameters. -/
+theorem inv_qGamma_eq_product (q z : ℂ) :
+    (qGamma q z)⁻¹ = qPochhammerInf (q ^ z) q / qPochhammerInf q q *
+      (1 - q) ^ (z - 1) := by
+  simp only [qGamma, mul_inv_rev, inv_div, ← cpow_neg]
+  rw [mul_comm]
+  congr 2
+  ring
+
 /-- `Γ_q(1) = 1` for `|q| < 1`, as in AAR §10.3, pp. 493–494. -/
 @[dlmf 5.18.E5]
 theorem qGamma_one {q : ℂ} (hq : ‖q‖ < 1) :
@@ -298,5 +315,53 @@ theorem qGamma_add_one {q x : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
   unfold qGamma
   rw [hpow, hshift]
   field [hb, hfactor, hp1]
+
+/-- Opposite shifted-factorial parameters combine after squaring the base. -/
+theorem qPochhammerInf_mul_neg_self {a p : ℂ} (hp : ‖p‖ < 1) :
+    qPochhammerInf a p * qPochhammerInf (-a) p = qPochhammerInf (a ^ 2) (p ^ 2) := by
+  rw [qPochhammerInf, qPochhammerInf, qPochhammerInf,
+    ← (multipliable_one_sub_mul_pow hp).tprod_mul (multipliable_one_sub_mul_pow hp)]
+  congr 1
+  funext k
+  ring
+
+/-- The even and odd factors split the shifted factorial into two squared-base products. -/
+theorem qPochhammerInf_eq_mul_sq_base {a q : ℂ} (hq : ‖q‖ < 1) :
+    qPochhammerInf a q = qPochhammerInf a (q ^ 2) * qPochhammerInf (a * q) (q ^ 2) := by
+  have hp : ‖q ^ 2‖ < 1 := by
+    rw [norm_pow]
+    exact pow_lt_one₀ (norm_nonneg _) hq two_ne_zero
+  rw [qPochhammerInf, qPochhammerInf, qPochhammerInf, ← tprod_even_mul_odd]
+  · congr 1
+    · congr 1
+      funext k
+      rw [pow_mul]
+    · congr 1
+      funext k
+      rw [pow_succ, pow_mul]
+      ring
+  · convert multipliable_one_sub_mul_pow (w := a) hp using 2
+    ring
+  · convert multipliable_one_sub_mul_pow (w := a * q) hp using 2
+    ring
+
+/-- The infinite shifted factorial at zero parameter is one for every complex base. -/
+theorem qPochhammerInf_zero_param (q : ℂ) : qPochhammerInf 0 q = 1 := by
+  simp [qPochhammerInf]
+
+/-- A nonreal parameter gives no zero factor in a shifted factorial with real base. -/
+theorem qPochhammer_ne_zero_of_im_ne_zero {a : ℂ} (q : ℝ) (ha : a.im ≠ 0) (n : ℕ) :
+    qPochhammer a q n ≠ 0 := by
+  rw [qPochhammer_eq_prod]
+  apply Finset.prod_ne_zero_iff.mpr
+  intro k _ hzero
+  have heq := sub_eq_zero.mp hzero
+  have hi := congrArg Complex.im heq
+  have hr := congrArg Complex.re heq
+  simp only [← ofReal_pow, mul_im, mul_re, ofReal_re, ofReal_im,
+    mul_zero, zero_add, sub_zero, one_im, one_re] at hi hr
+  have hp : q ^ k = 0 := (mul_eq_zero.mp hi.symm).resolve_left ha
+  simp only [hp, mul_zero] at hr
+  norm_num at hr
 
 end DLMF.QSeries

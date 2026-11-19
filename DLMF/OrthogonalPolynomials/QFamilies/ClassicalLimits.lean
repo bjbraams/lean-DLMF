@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.QFamilies.BasicIdentities
+import DLMF.OrthogonalPolynomials.AskeyWilsonAsymptotics
 
 /-!
 # Classical limits, difference equation and asymptotics of q-orthogonal polynomials
@@ -394,7 +395,7 @@ theorem littleQLaguerre_limit_laguerrePolynomialL {α : ℝ} (hα : -1 < α) (n 
     conv_rhs => rw [show (q : ℂ) = ((q ^ (1 : ℝ) : ℝ) : ℂ) by rw [Real.rpow_one]]
     simp only [Pi.div_apply]
     norm_num
-    field_simp
+    field_simp [h1]
     simp only [mul_pow]
     ring
 
@@ -432,7 +433,7 @@ theorem qLaguerre_limit_laguerrePolynomialL {α : ℝ} (hα : -1 < α) (n : ℕ)
       rw [ofReal_cpow_add_one hq, show qPochhammer (q : ℂ) (q : ℂ) n =
         qPochhammer ((q ^ (1 : ℝ) : ℝ) : ℂ) (q : ℂ) n by rw [Real.rpow_one]]
       simp only [Pi.div_apply]
-      field_simp
+      field_simp [h1]
   refine hpre.mul (tendsto_finsetSum _ fun k _ => ?_)
   have hq1 := tendsto_ofReal_nhdsWithin_lt_one
   have hpow : Tendsto (fun q : ℝ => (q : ℂ) ^ ((n : ℂ) + (α : ℂ) + 1)) (𝓝[<] 1) (𝓝 1) := by
@@ -460,7 +461,7 @@ theorem qLaguerre_limit_laguerrePolynomialL {α : ℝ} (hα : -1 < α) (n : ℕ)
         qPochhammer ((q ^ (1 : ℝ) : ℝ) : ℂ) (q : ℂ) k by rw [Real.rpow_one]]
     simp only [Pi.div_apply]
     norm_num
-    field_simp
+    field_simp [h1]
     simp only [neg_pow (x * _), neg_pow ((1 - (q : ℂ)) * x * _), mul_pow]
     ring
 
@@ -546,7 +547,7 @@ theorem qGegenbauer_limit_ultrasphericalPolynomial {lam : ℝ} (hlam : -1 / 2 < 
     rw [hwi, ofReal_cos]
     dsimp [w]
     rw [Complex.cos]
-    congr 1; ring
+    congr 1; ring_nf
   rw [← hcos, ultrasphericalPolynomial_eq_coeff_gegenbauerSeries (by simpa using hlam) hw,
     coeff_gegenbauerSeries]
   unfold qGegenbauer
@@ -889,7 +890,49 @@ theorem askeyWilson_asymptotic {a b c d q : ℝ} (hq : 0 < q) (hq1 : q < 1)
       (exp (I * n * θ) * askeyWilsonAsymptoticCoefficient a b c d q (exp (I * θ)) +
        exp (-I * n * θ) * askeyWilsonAsymptoticCoefficient a b c d q (exp (-I * θ))))
            atTop (𝓝 0) := by
-  sorry
+  let z : ℂ := exp (I * θ)
+  have hz : ‖z‖ = 1 := by
+    simpa only [z, mul_comm I (θ : ℂ)] using norm_exp_ofReal_mul_I θ
+  have hzim : 0 < z.im := by
+    simpa only [z, mul_comm I (θ : ℂ), exp_ofReal_mul_I_im] using
+      Real.sin_pos_of_pos_of_lt_pi hθ hθπ
+  have hz2 : z ^ 2 ≠ 1 := by
+    intro h
+    rcases sq_eq_one_iff.mp h with h | h
+    · rw [h] at hzim; norm_num at hzim
+    · rw [h] at hzim; norm_num at hzim
+  have hzinv : z⁻¹ = exp (-I * θ) := by
+    rw [show -I * (θ : ℂ) = -(I * θ) by ring, exp_neg]
+  have hcos : (Real.cos θ : ℂ) = (z + z⁻¹) / 2 := by
+    have he := Complex.two_cos (x := (θ : ℂ))
+    rw [← Complex.ofReal_cos, show (θ : ℂ) * I = I * θ by ring,
+      show -(θ : ℂ) * I = -I * θ by ring, ← hzinv] at he
+    linear_combination (1 / 2 : ℂ) * he
+  have hmain := askeyWilson_asymptotic' (a := (a : ℂ)) (b := (b : ℂ)) (c := (c : ℂ))
+    (d := (d : ℂ)) (q := (q : ℂ))
+    (by exact_mod_cast ha0) (by exact_mod_cast hq.ne')
+    (by simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hq] using hq1)
+    (by simpa only [Complex.norm_real, Real.norm_eq_abs] using ha)
+    (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hb)
+    (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hc)
+    (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hd) hz hz2
+  rw [← hcos] at hmain
+  apply hmain.congr'
+  filter_upwards [] with n
+  have hp : z ^ n = exp (I * n * θ) := by
+    dsimp only [z]
+    rw [← exp_nat_mul]
+    congr 1
+    ring
+  have hm : z⁻¹ ^ n = exp (-I * n * θ) := by
+    rw [hzinv, ← exp_nat_mul]
+    congr 1
+    ring
+  rw [hp, hm]
+  rw [askeyWilsonAsymptoticCoefficient, askeyWilsonAsymptoticCoefficient,
+    ← hzinv]
+  simp only [div_inv_eq_mul, inv_inv]
+  rfl
 
 end DLMF.OrthogonalPolynomials
 

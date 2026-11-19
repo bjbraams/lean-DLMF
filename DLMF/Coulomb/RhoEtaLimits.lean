@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Coulomb.RhoEtaProperties
-public import DLMF.Bessel.Modified
+public import DLMF.Bessel.RegularizedSeries
 public import DLMF.Bessel.Asymptotics
 public import DLMF.Core.Basic
 public import DLMF.Gamma.ComplexBinet

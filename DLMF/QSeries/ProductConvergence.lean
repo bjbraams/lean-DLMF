@@ -22,21 +22,6 @@ open scoped Classical
 
 namespace DLMF.QSeries
 
-/-- The shifted-factorial products converge locally uniformly in their parameter.
-Andrews–Askey–Roy, *Special Functions*, §10.1, pp. 481–485
-(synopsis AAR-10.1–10.2.4). -/
-theorem tendstoLocallyUniformly_qPochhammer {q : ℂ} (hq : ‖q‖ < 1) :
-    TendstoLocallyUniformly (fun N : ℕ => fun a : ℂ => qPochhammer a q N)
-      (fun a : ℂ => qPochhammerInf a q) Filter.atTop := by
-  sorry
-
-/-- The infinite shifted factorial is entire in its first parameter.
-Andrews–Askey–Roy, *Special Functions*, §10.1, pp. 481–485
-(synopsis AAR-10.1–10.2.4). -/
-theorem analyticOnNhd_qPochhammerInf {q : ℂ} (hq : ‖q‖ < 1) :
-    AnalyticOnNhd ℂ (fun a : ℂ => qPochhammerInf a q) Set.univ := by
-  sorry
-
 /-- Exactly one factor vanishes at each zero of the infinite shifted factorial, so its
 analytic order is one there and zero elsewhere. Andrews–Askey–Roy,
 *Special Functions*, §10.1, pp. 481–485 (synopsis AAR-10.1–10.2.4).

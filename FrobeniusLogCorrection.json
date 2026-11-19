@@ -1,0 +1,44 @@
+{
+  "status": "applied with user approval",
+  "approval": "User: Yes, install please.",
+  "scope": "Install the checked Frobenius correction proposed in the preceding final response.",
+  "items": [
+    {
+      "declaration": "DLMF.AsymptoticApproximations.frobenius_log_solution",
+      "file": "DLMF/AsymptoticApproximations/ODE/Singularities.lean",
+      "dlmf": "2.7.E6",
+      "baseline_head": "theoremfrobenius_log_solution{fg:ℂ→ℂ}{z₀:ℂ}{R:ℝ}(hR:0<R){fsgs:ℕ→ℂ}(hf:∀z,z≠z₀→‖z-z₀‖<R→HasSum(funs=>fss*(z-z₀)^s)((z-z₀)*fz))(hg:∀z,z≠z₀→‖z-z₀‖<R→HasSum(funs=>gss*(z-z₀)^s)((z-z₀)^2*gz)){α₁α₂:ℂ}(h₁:indicialPoly(fs0)(gs0)α₁=0)(h₂:indicialPoly(fs0)(gs0)α₂=0){N:ℕ}(hN:α₁-α₂=N):letw₁:ℂ→ℂ",
+      "approved_head": "theoremfrobenius_log_solution{fg:ℂ→ℂ}{z₀:ℂ}{R:ℝ}(hR:0<R){fsgs:ℕ→ℂ}(hf:∀z,z≠z₀→‖z-z₀‖<R→HasSum(funs=>fss*(z-z₀)^s)((z-z₀)*fz))(hg:∀z,z≠z₀→‖z-z₀‖<R→HasSum(funs=>gss*(z-z₀)^s)((z-z₀)^2*gz)){α₁α₂:ℂ}(h₁:indicialPoly(fs0)(gs0)α₁=0)(h₂:indicialPoly(fs0)(gs0)α₂=0){N:ℕ}(hN:α₁-α₂=N)(hdouble:N=0→2*α₁+fs0-1=0):letw₁:ℂ→ℂ",
+      "added_hypothesis": "hdouble : N = 0 → 2 * α₁ + fs 0 - 1 = 0",
+      "change": "Require a repeated indicial root only when the root difference is zero. Preserve name, tag and entire conclusion.",
+      "proof": "Normalized resonant recurrence, full-disc convergence, logarithmic residual cancellation and Wronskian independence.",
+      "validation": "Installed and fully validated; no admitted axiom dependencies."
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "full_build_jobs": 20234,
+    "targeted_modules": 4,
+    "actual_source_checks": "Complete Singularities and DLMFMathlib umbrella passed.",
+    "strongest_source_checks": "Both new generic modules and the complete corrected Frobenius prefix passed warnings-as-errors and tactic unused-variable analysis.",
+    "compiled_axiom_outputs": 1329,
+    "new_or_corrected_outputs": 23,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "axiom_outputs_exact": true,
+    "preservation": "Exactly the approved conditional-double-root hypothesis; no other original statement/tag/definition change.",
+    "imports_lengths_diff_and_four_audit_regressions": "passed",
+    "new_two_way_area_pairs": [],
+    "status_record": "/tmp/DLMF-frobenius-install-final-status.json",
+    "source_hashes": {
+      "DLMF/AsymptoticApproximations/ODE/Singularities.lean": "173653d1db6eddffbfde2b470172b027bee0e0dbfc5366fb759e4c02668c53b1",
+      "DLMFMathlib/Analysis/ODE/ResonantCoefficients.lean": "00d6f50a5aa1c2aa49c91bc6b5b1e1f7a96c17e8a00173beff461bbbe246171d",
+      "DLMFMathlib/Analysis/Complex/LogarithmicPair.lean": "7d721ee62c374a36823b7225fa165fa11525745e4b3c819971a051932f5b1c80",
+      "DLMFMathlib.lean": "0599c7e75952096081d8767b416e09dc21710b10c286ff3a9f01172f83a38c32"
+    },
+    "source_digest_matches_preservation_audit": true
+  }
+}

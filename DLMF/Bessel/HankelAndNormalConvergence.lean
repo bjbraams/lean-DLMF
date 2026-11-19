@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bessel.Elementary
+public import DLMF.Bessel.HankelRepresentation
 public import DLMFMathlib.Topology.Algebra.InfiniteSum.EvenInt
 public import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -23,7 +24,9 @@ are written explicitly, with a logarithmic-coordinate argument for `J`.
 Factorial majorants for integer orders prove the normal convergence of the generating
 and addition series by Mathlib's Weierstrass uniform convergence criterion.
 The entire normalized Poisson cosine integral gives the sharp exponential norm bound,
-including the order `-1/2` and arguments on the principal cut.
+including the order `-1/2` and arguments on the principal cut. The fixed-radius contour
+identity expands the reciprocal-argument exponential term by term and uses the all-parameter
+Gamma Hankel formula, retaining every integer order.
 -/
 
 public noncomputable section
@@ -60,19 +63,6 @@ theorem norm_besselJ_int_le_of_norm_le (m : ℤ) {R : ℝ} (hR : 0 ≤ R) {z : �
   · rw [Int.cast_neg, besselJ_neg_int]
     simpa using hnat n
 
-
-/-- Fixed-radius Hankel representation for arbitrary Bessel order, on its logarithmic cover.
-Olver, Chapter 2, §9, synopsis O-2.22. -/
-theorem besselJOnLog_eq_hankel (ν w : ℂ) {ρ : ℝ} (hρ : 0 < ρ) :
-    besselJOnLog ν w = exp (ν * (w - Real.log 2)) / (2 * Real.pi * I) *
-      ((∫ t : ℝ in Ioi ρ, exp (-t + exp (2 * w) / (4 * t)) *
-        (exp (-(ν + 1) * ((Real.log t : ℂ) - Real.pi * I)) -
-          exp (-(ν + 1) * ((Real.log t : ℂ) + Real.pi * I)))) +
-        ∫ θ : ℝ in -Real.pi..Real.pi,
-          exp (ρ * exp (θ * I) - exp (2 * w) / (4 * ρ * exp (θ * I))) *
-            exp (-(ν + 1) * ((Real.log ρ : ℂ) + θ * I)) *
-              (I * ρ * exp (θ * I))) := by
-  sorry
 
 /-- The bilateral generating series is absolutely normally convergent jointly in both variables.
 Olver, Chapter 2, (9.06), synopsis O-2.22. -/

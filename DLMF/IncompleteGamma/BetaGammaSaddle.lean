@@ -6,8 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.IncompleteGamma.BetaAsymptotics
+public import DLMF.IncompleteGamma.BetaRealTransition
 public import DLMFMathlib.Analysis.Analytic.QuadraticInverse
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import DLMFMathlib.Algebra.BigOperators.BinomialTransform
 
 /-!
 # The beta-to-gamma saddle contour and complete coefficient algorithm
@@ -16,6 +19,8 @@ Temme, *Special Functions* (1996), Chapter 11, equations (11.47)–(11.58),
 pages 295–297. The inverse branch is fixed at the saddle and continued along the
 explicit Hankel deformation. The coefficients are its actual Taylor derivatives;
 the exact finite-truncation remainder retains the contour integral and its norm bound.
+The local inverse specification follows from the analytic Morse-map theorem after
+checking the two phase curvatures and the prescribed real power normalization.
 -/
 
 public noncomputable section
@@ -175,13 +180,119 @@ theorem betaGammaContourPrefactor_def (p q x : ℝ) :
       (x : ℂ) ^ (p : ℂ) * (1 - x : ℂ) ^ (q : ℂ) *
         exp (p * Real.betaGammaPhaseConstant (q / p)) := rfl
 
+/-- The beta-to-gamma entropy derivative off its two principal cuts. -/
+theorem hasDerivAt_betaGammaBetaPhase {μ : ℝ} {w : ℂ}
+    (hw : w ∈ slitPlane) (hw1 : 1 - w ∈ slitPlane) :
+    HasDerivAt (betaGammaBetaPhase μ) (-1 / w + μ / (1 - w)) w := by
+  have h := (Complex.hasDerivAt_log hw).neg.sub
+    ((((hasDerivAt_const w (1 : ℂ)).sub (hasDerivAt_id w)).clog hw1).const_mul (μ : ℂ))
+  simp only [Pi.sub_def, Pi.neg_def, id_eq] at h
+  convert h using 1
+  · exact funext fun z => betaGammaBetaPhase_def μ z
+  · ring
+
+/-- The gamma comparison phase has its elementary rational derivative. -/
+theorem hasDerivAt_betaGammaGammaPhase {μ : ℝ} {w : ℂ} (hw : w ∈ slitPlane) :
+    HasDerivAt (betaGammaGammaPhase μ) (1 - μ / w) w := by
+  have h := (hasDerivAt_id w).sub ((Complex.hasDerivAt_log hw).const_mul (μ : ℂ))
+  simp only [Pi.sub_def, id_eq] at h
+  convert h using 1
+  · exact funext fun z => betaGammaGammaPhase_def μ z
+  · ring
+
+/-- The entropy phase is analytic with its explicit second derivative on the two-cut domain. -/
+theorem betaGammaBetaPhase_derivatives {μ : ℝ} {w : ℂ}
+    (hw : w ∈ slitPlane) (hw1 : 1 - w ∈ slitPlane) :
+    AnalyticAt ℂ (betaGammaBetaPhase μ) w ∧
+      deriv (betaGammaBetaPhase μ) w = -1 / w + μ / (1 - w) ∧
+      iteratedDeriv 2 (betaGammaBetaPhase μ) w = 1 / w ^ 2 + μ / (1 - w) ^ 2 := by
+  have ha : AnalyticAt ℂ (betaGammaBetaPhase μ) w :=
+    (analyticAt_id.clog hw).neg.sub (analyticAt_const.mul
+      ((analyticAt_const.sub analyticAt_id).clog hw1))
+  refine ⟨ha, (hasDerivAt_betaGammaBetaPhase hw hw1).deriv, ?_⟩
+  have he : deriv (betaGammaBetaPhase μ) =ᶠ[𝓝 w]
+      (fun z => -1 / z + μ / (1 - z)) := by
+    filter_upwards [isOpen_slitPlane.mem_nhds hw,
+      (continuous_const.sub continuous_id).continuousAt.preimage_mem_nhds
+        (isOpen_slitPlane.mem_nhds hw1)] with z hz hz1
+    exact (hasDerivAt_betaGammaBetaPhase hz hz1).deriv
+  rw [iteratedDeriv_succ, iteratedDeriv_one, he.deriv_eq]
+  have hd := ((hasDerivAt_const w (-1 : ℂ)).div (hasDerivAt_id w)
+      (slitPlane_ne_zero hw)).add
+    ((hasDerivAt_const w (μ : ℂ)).div
+      ((hasDerivAt_const w (1 : ℂ)).sub (hasDerivAt_id w))
+      (slitPlane_ne_zero hw1))
+  simp only [Pi.add_def, Pi.div_def, Pi.sub_def, id_eq] at hd
+  rw [hd.deriv]
+  ring
+
+/-- The gamma phase is analytic with its explicit second derivative on the slit plane. -/
+theorem betaGammaGammaPhase_derivatives {μ : ℝ} {w : ℂ} (hw : w ∈ slitPlane) :
+    AnalyticAt ℂ (betaGammaGammaPhase μ) w ∧
+      deriv (betaGammaGammaPhase μ) w = 1 - μ / w ∧
+      iteratedDeriv 2 (betaGammaGammaPhase μ) w = μ / w ^ 2 := by
+  have ha : AnalyticAt ℂ (betaGammaGammaPhase μ) w :=
+    analyticAt_id.sub (analyticAt_const.mul (analyticAt_id.clog hw))
+  refine ⟨ha, (hasDerivAt_betaGammaGammaPhase hw).deriv, ?_⟩
+  have he : deriv (betaGammaGammaPhase μ) =ᶠ[𝓝 w] (fun z => 1 - μ / z) := by
+    filter_upwards [isOpen_slitPlane.mem_nhds hw] with z hz
+    exact (hasDerivAt_betaGammaGammaPhase hz).deriv
+  rw [iteratedDeriv_succ, iteratedDeriv_one, he.deriv_eq]
+  have hd := (hasDerivAt_const w (1 : ℂ)).sub
+    ((hasDerivAt_const w (μ : ℂ)).div (hasDerivAt_id w) (slitPlane_ne_zero hw))
+  simp only [Pi.sub_def, Pi.div_def, id_eq] at hd
+  rw [hd.deriv]
+  ring
 /-- The normalized local phase map exists with its prescribed decreasing branch.
 Temme (11.47)–(11.49), synopsis TEM-11-15. -/
 theorem betaGammaLocalInverse_spec {μ : ℝ} (hμ : 0 < μ) :
     IsAnalyticSaddleMap (betaGammaBetaPhase μ) (betaGammaGammaPhase μ)
       μ (1 / (1 + μ)) (-((1 + μ) ^ (-(3 / 2 : ℝ)) : ℝ))
       (betaGammaLocalInverse μ) := by
-  sorry
+  have hb : 0 < 1 + μ := by linarith
+  have hμ0 : (μ : ℂ) ≠ 0 := by exact_mod_cast hμ.ne'
+  have hb0 : (1 + μ : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
+  have ht : (1 / (1 + μ) : ℂ) ∈ slitPlane := by
+    have he : (1 / (1 + μ) : ℂ) = ((1 / (1 + μ) : ℝ) : ℂ) := by push_cast; rfl
+    rw [he]
+    exact ofReal_mem_slitPlane.mpr (one_div_pos.mpr hb)
+  have ht1 : 1 - (1 / (1 + μ) : ℂ) ∈ slitPlane := by
+    have he : 1 - (1 / (1 + μ) : ℂ) = ((μ / (1 + μ) : ℝ) : ℂ) := by
+      push_cast
+      field_simp [hμ0, hb0]
+      ring
+    rw [he]
+    exact ofReal_mem_slitPlane.mpr (div_pos hμ hb)
+  have hgp : (μ : ℂ) ∈ slitPlane := Or.inl hμ
+  have hF := betaGammaBetaPhase_derivatives (μ := μ) ht ht1
+  have hG := betaGammaGammaPhase_derivatives (μ := μ) hgp
+  have hd : ((-((1 + μ) ^ (-(3 / 2 : ℝ)) : ℝ)) : ℂ) ≠ 0 := by
+    exact_mod_cast neg_ne_zero.mpr (Real.rpow_pos_of_pos hb _).ne'
+  have hd2 : (((-((1 + μ) ^ (-(3 / 2 : ℝ)) : ℝ)) : ℂ)) ^ 2 =
+      (1 + μ : ℂ) ^ (-(3 : ℤ)) := by
+    rw [neg_sq, ← Complex.ofReal_pow, ← Real.rpow_natCast,
+      ← Real.rpow_mul hb.le]
+    rw [show -(3 / 2 : ℝ) * (2 : ℕ) = -(3 : ℤ) by norm_num]
+    rw [Real.rpow_neg hb.le]
+    norm_num only [Int.cast_ofNat, Real.rpow_ofNat]
+    push_cast
+    rfl
+  rw [betaGammaLocalInverse_def]
+  apply Complex.analyticSaddleMap_spec hF.1 hG.1
+  · rw [hF.2.1]
+    field_simp [hμ0, hb0]
+    ring
+  · rw [hG.2.1, div_self hμ0, sub_self]
+  · rw [hF.2.2]
+    have he : (1 : ℂ) / (1 / (1 + μ)) ^ 2 + μ / (1 - 1 / (1 + μ)) ^ 2 =
+        (1 + μ) ^ 3 / μ := by field_simp [hμ0, hb0]; ring
+    rw [he]
+    exact div_ne_zero (pow_ne_zero _ hb0) hμ0
+  · exact hd
+  · rw [hF.2.2, hG.2.2, hd2]
+    norm_num only [zpow_neg, zpow_ofNat]
+    field_simp [hμ0, hb0]
+    ring
 
 /-- The normalized saddle germ continues along the specified Hankel deformation.
 Temme (11.47)–(11.51), synopsis TEM-11-15. -/
@@ -201,28 +312,6 @@ theorem betaGammaContinuation_ofReal {μ s : ℝ} (hμ : 0 < μ) (hs : 0 < s) :
     betaGammaContinuation μ s = (Real.betaGeneralX μ s : ℂ) := by
   sorry
 
-/-- The real phase coordinate decreases bijectively from `(0,1)` onto `(0,∞)`.
-Temme (11.47)–(11.49), synopsis TEM-11-15. -/
-theorem Real.betaZeta_strictAntiOn_bijOn {μ : ℝ} (hμ : 0 < μ) :
-    StrictAntiOn (Real.betaZeta μ) (Ioo 0 1) ∧
-      BijOn (Real.betaZeta μ) (Ioo 0 1) (Ioi 0) := by
-  sorry
-
-/-- The derivative at the removable real saddle has the stated negative value.
-Temme (11.49), synopsis TEM-11-15. -/
-theorem Real.hasDerivAt_betaZeta_saddle {μ : ℝ} (hμ : 0 < μ) :
-    HasDerivAt (Real.betaZeta μ) (-((1 + μ) ^ (3 / 2 : ℝ))) (1 / (1 + μ)) := by
-  sorry
-
-/-- The derivative away from the saddle follows the explicit phase equation.
-Temme (11.49), synopsis TEM-11-15. -/
-theorem Real.hasDerivAt_betaZeta {μ x : ℝ} (hμ : 0 < μ)
-    (hx : 0 < x) (hx1 : x < 1) (hxs : x ≠ 1 / (1 + μ)) :
-    HasDerivAt (Real.betaZeta μ)
-      (((1 + μ) * x - 1) * Real.betaZeta μ x /
-        (x * (1 - x) * (Real.betaZeta μ x - μ))) x := by
-  sorry
-
 /-- The continued amplitude is analytic at the saddle, including the transition.
 Temme (11.50)–(11.53), synopsis TEM-11-15. -/
 theorem analyticAt_betaGammaAmplitude {μ x : ℝ} (hμ : 0 < μ)
@@ -240,7 +329,12 @@ Temme (11.54)–(11.58), synopsis TEM-11-15. -/
 theorem betaGammaMomentCoefficient_recurrence (n : ℕ) (q : ℂ) :
     betaGammaMomentCoefficient (n + 2) q = -((n : ℂ) + 1) *
       (betaGammaMomentCoefficient (n + 1) q + q * betaGammaMomentCoefficient n q) := by
-  sorry
+  simp only [betaGammaMomentCoefficient_def]
+  apply Finset.sum_range_choose_mul_neg_pow_recurrence q
+    (fun j => (descPochhammer ℂ j).eval q)
+  intro j
+  simp only [descPochhammer_succ_right, eval_mul, eval_sub, eval_X, eval_natCast]
+  ring
 
 /-- The second moment polynomial is `-q`, correcting the printed value `2q`.
 Temme (11.58), synopsis TEM-11-15 and erratum TEM-E11. -/

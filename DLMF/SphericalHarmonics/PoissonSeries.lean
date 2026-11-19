@@ -8,6 +8,8 @@ module
 public import DLMF.OrthogonalPolynomials.Basic.Classical
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+import DLMF.OrthogonalPolynomials.GegenbauerPoisson
+import Mathlib.Tactic
 
 /-!
 # Uniform Gegenbauer expansion of the ball Poisson kernel
@@ -35,6 +37,16 @@ theorem tendstoUniformlyOn_poissonKernel_gegenbauer {n : ℕ} (hn : 3 ≤ n)
         (1 - (p.1 : ℂ) ^ 2) / (1 - 2 * (p.1 : ℂ) * p.2 + (p.1 : ℂ) ^ 2) ^
           ((n : ℂ) / 2))
       Filter.atTop (Set.Icc (-R) R ×ˢ Set.Icc (-1) 1) := by
-  sorry
+  let l : ℝ := ((n : ℝ) - 2) / 2
+  have hl : 0 < l := by
+    dsimp only [l]
+    have hnr : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    linarith
+  have hlcast : (l : ℂ) = ((n : ℂ) - 2) / 2 := by dsimp [l]; push_cast; rfl
+  have hladd : (l : ℂ) + 1 = (n : ℂ) / 2 := by rw [hlcast]; ring
+  have hu := DLMF.OrthogonalPolynomials.tendstoUniformlyOn_ultrasphericalPolynomial_poisson_kernel
+    hl hR hRone
+  rw [hladd] at hu
+  simpa only [hlcast] using hu
 
 end DLMF.SphericalHarmonics

@@ -7,6 +7,11 @@ module
 
 public import DLMF.BernoulliEuler.Basic.Polynomials
 public import DLMFMathlib.NumberTheory.BernoulliTaylor
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
+import Mathlib.Tactic
 
 /-!
 # Genocchi and tangent numbers
@@ -24,6 +29,7 @@ functions and the entries of Table 24.15.1.
 * `hasSum_genocchiNumber`: `2t/(eᵗ + 1) = ∑ Gₙ tⁿ/n!` for `‖t‖ < π` (DLMF 24.15.1).
 * `hasSum_tangentNumber`, `tangentNumber_odd`, `tangentNumber_even`: `tan t = ∑ Tₙ tⁿ/n!` for
   `‖t‖ < π/2` and the closed forms (DLMF 24.15.3–24.15.5).
+* `iteratedDeriv_tan_zero_eq_tangentNumber`, `tangentNumber_succ`: derivatives and convolution.
 * `genocchiNumber_table`, `tangentNumber_table`: Table 24.15.1 (exact integers).
 
 ## Implementation notes
@@ -32,13 +38,15 @@ DLMF defines `Gₙ` and `Tₙ` by the generating functions 24.15.1 and 24.15.3; 
 forms are the definitions and the generating functions are theorems, proved from the series of
 `t/(eᵗ - 1)` and `π z tan(π z)` in `DLMFMathlib.NumberTheory.BernoulliTaylor`. The relations with
 Stirling, Fibonacci and Lucas numbers (§24.15(iii)–(iv)) are in
-`DLMF.BernoulliEuler.RelatedNumbers`.
+`DLMF.BernoulliEuler.RelatedNumbers`. Mathlib's scalar power-series uniqueness identifies
+the tangent numbers with iterated derivatives at zero. Its iterated product rule applied
+to `tan' = 1 + tan²` gives the binomial convolution.
 -/
 
 public noncomputable section
 
 open Finset Filter
-open scoped Nat Real
+open scoped Nat Real Topology
 
 namespace DLMF.BernoulliEuler
 
@@ -165,6 +173,45 @@ theorem hasSum_tangentNumber {t : ℂ} (ht : ‖t‖ < π / 2) :
     field_simp
     ring
 
+/-- Tangent numbers are the iterated derivatives of the complex tangent at the origin. -/
+theorem iteratedDeriv_tan_zero_eq_tangentNumber (n : ℕ) :
+    iteratedDeriv n Complex.tan 0 = (tangentNumber n : ℂ) := by
+  have hp : HasFPowerSeriesAt Complex.tan
+      (FormalMultilinearSeries.ofScalars ℂ (fun n => (tangentNumber n : ℂ) / n !)) 0 := by
+    apply hasFPowerSeriesAt_iff.mpr
+    filter_upwards [Metric.ball_mem_nhds (0 : ℂ) (by positivity : 0 < π / 2)] with z hz
+    have hz0 : ‖z‖ < π / 2 := by simpa only [Metric.mem_ball, dist_zero_right] using hz
+    simpa only [FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul, zero_add,
+      div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using hasSum_tangentNumber hz0
+  have he := congrArg (fun p : FormalMultilinearSeries ℂ ℂ ℂ => p.coeff n)
+    (hp.eq_formalMultilinearSeries hp.analyticAt.hasFPowerSeriesAt)
+  simp only [FormalMultilinearSeries.coeff_ofScalars] at he
+  exact ((div_left_inj' (by exact_mod_cast Nat.factorial_ne_zero n)).mp he).symm
+
+/-- Differentiating `tan' = 1 + tan²` gives the tangent-number convolution,
+Temme (1.12), synopsis TEM-01-03. -/
+theorem tangentNumber_succ (n : ℕ) :
+    tangentNumber (n + 1) = (if n = 0 then 1 else 0) +
+      ∑ j ∈ range (n + 1), (n.choose j : ℚ) * tangentNumber j * tangentNumber (n - j) := by
+  have he : deriv Complex.tan =ᶠ[𝓝 (0 : ℂ)]
+      (fun z => 1 + Complex.tan z * Complex.tan z) := by
+    filter_upwards [Complex.continuous_cos.continuousAt.eventually_ne (by simp :
+      Complex.cos (0 : ℂ) ≠ 0)] with z hz
+    rw [Complex.deriv_tan, Complex.tan_eq_sin_div_cos]
+    have hs := Complex.sin_sq_add_cos_sq z
+    field_simp [hz]
+    linear_combination -hs
+  have ht : ContDiffAt ℂ n Complex.tan 0 := Complex.contDiffAt_tan.mpr (by simp)
+  have h := he.iteratedDeriv_eq n
+  rw [← iteratedDeriv_succ', iteratedDeriv_tan_zero_eq_tangentNumber,
+    iteratedDeriv_fun_add (contDiffAt_const) (ht.mul ht), iteratedDeriv_const,
+    iteratedDeriv_fun_mul ht ht] at h
+  simp only [iteratedDeriv_tan_zero_eq_tangentNumber] at h
+  by_cases hn : n = 0
+  · simp only [hn, ↓reduceIte] at h ⊢
+    exact_mod_cast h
+  · simp only [hn, ↓reduceIte, zero_add] at h ⊢
+    exact_mod_cast h
 /-! ### Table 24.15.1 -/
 
 /-- Identity under the stated parameter and domain assumptions: `bernoulli 0 = 1 ∧ bernoulli 1 =

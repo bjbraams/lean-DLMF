@@ -7,6 +7,7 @@ module
 
 public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import DLMF.OrthogonalPolynomials.Hahn.HahnAndMeixner
 
 /-!
 # Wilson and continuous Hahn squared norms
@@ -18,7 +19,7 @@ continuous Hahn norm cancels the removable factor `(A−1)Γ(A−1)` first.
 
 public section
 
-open MeasureTheory DLMF.Hypergeometric
+open Complex MeasureTheory Filter DLMF.Hypergeometric
 
 noncomputable section
 
@@ -68,6 +69,81 @@ theorem continuousHahn_integral_mul {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
             (2 * n + a + b + star a + star b - 1) * n.factorial *
               Complex.Gamma (n + a + b + star a + star b - 1))
       else 0 := by
-  sorry
+  classical
+  by_cases hmn : m = n
+  · subst m
+    rw [ite_eq_left rfl]
+    have hc : 0 < (star a).re := by simpa using ha
+    have hd : 0 < (star b).re := by simpa using hb
+    let C (k : ℕ) := I ^ k * pochhammer (a + star a) k * pochhammer (a + star b) k / k.factorial
+    have he (x : ℝ) : continuousHahn a b (star a) (star b) n x *
+        continuousHahn a b (star a) (star b) n x * continuousHahnWeight a b x =
+        (C n * C n) * (HahnMoments.hahnSum a b (star a) (star b) n x *
+          HahnMoments.hahnSum a b (star a) (star b) n x *
+            HahnMoments.weight a b (star a) (star b) x) := by
+      rw [continuousHahn_eq_hahnSum]
+      dsimp only [C, continuousHahnWeight, HahnMoments.weight]
+      ring
+    have hAc : pochhammer (a + star a) n ≠ 0 :=
+      pochhammer_ne_zero_of_re_pos (by simp; linarith) n
+    have hAd : pochhammer (a + star b) n ≠ 0 :=
+      pochhammer_ne_zero_of_re_pos (by simp; linarith) n
+    have hF : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
+    have hΓ : Gamma (a + b + star a + star b + n + n) ≠ 0 :=
+      Complex.Gamma_ne_zero_of_re_pos (by simp; positivity)
+    have hphase : (I ^ n * I ^ n) * (-1 : ℂ) ^ n = 1 := by
+      rw [← mul_pow, ← mul_pow, ← sq, I_sq]
+      norm_num
+    have hC2 : C n * C n * (-1 : ℂ) ^ n =
+        (pochhammer (a + star a) n * pochhammer (a + star b) n) ^ 2 / (n.factorial : ℂ) ^ 2 := by
+      dsimp only [C]
+      field_simp
+      linear_combination hphase
+    have hraw : (∫ x : ℝ, continuousHahn a b (star a) (star b) n x *
+        continuousHahn a b (star a) (star b) n x * continuousHahnWeight a b x) =
+        2 * Real.pi * pochhammer (n + a + b + star a + star b - 1) n *
+          Gamma (n + a + star a) * Gamma (n + a + star b) *
+          Gamma (n + b + star a) * Gamma (n + b + star b) /
+            (n.factorial * Gamma (a + b + star a + star b + n + n)) := by
+      rw [integral_congr_ae (Eventually.of_forall he), integral_const_mul,
+        HahnMoments.integral_hahnSum_mul_self ha hb hc hd n]
+      calc C n * C n *
+          ((-1 : ℂ) ^ n * (2 * Real.pi) * n.factorial *
+            pochhammer (n + a + b + star a + star b - 1) n *
+            Gamma (n + a + star a) * Gamma (n + a + star b) *
+            Gamma (n + b + star a) * Gamma (n + b + star b) /
+              (pochhammer (a + star a) n ^ 2 * pochhammer (a + star b) n ^ 2 *
+                Gamma (a + b + star a + star b + n + n))) =
+          (C n * C n * (-1 : ℂ) ^ n) *
+            ((2 * Real.pi) * n.factorial * pochhammer (n + a + b + star a + star b - 1) n *
+              Gamma (n + a + star a) * Gamma (n + a + star b) *
+              Gamma (n + b + star a) * Gamma (n + b + star b)) /
+                (pochhammer (a + star a) n ^ 2 * pochhammer (a + star b) n ^ 2 *
+                  Gamma (a + b + star a + star b + n + n)) := by ring
+        _ = _ := by
+          rw [hC2]
+          field_simp
+    rw [hraw]
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp [pochhammer_zero]
+    rw [ite_eq_right (Nat.ne_of_gt hn)]
+    let z := (n : ℂ) + a + b + star a + star b - 1
+    have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    have hz : 0 < z.re := by dsimp only [z]; simp; linarith
+    have hzn : 0 < (z + n).re := by simp only [add_re, natCast_re]; positivity
+    have hP : pochhammer z n ≠ 0 := pochhammer_ne_zero_of_re_pos hz n
+    have hG : Gamma z ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hz
+    have hG2 : Gamma (a + b + star a + star b + n + n) =
+        (2 * n + a + b + star a + star b - 1) * pochhammer z n * Gamma z := by
+      rw [show a + b + star a + star b + n + n = (z + n) + 1 by dsimp only [z]; ring,
+        Complex.Gamma_add_one _ (Complex.ne_zero_of_re_pos hzn),
+        Gamma_add_nat_eq_pochhammer_mul_Gamma hz]
+      dsimp only [z]
+      ring
+    rw [hG2]
+    dsimp only [z] at hP hG ⊢
+    field_simp
+  · rw [ite_eq_right hmn]
+    exact continuousHahn_orthogonal ha hb hmn
 
 end DLMF.OrthogonalPolynomials

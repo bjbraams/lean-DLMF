@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.Asymptotics.Stirling
-public import DLMF.Gamma.Basic.ScaledGamma
 
 /-!
 # First correction for ratios of scaled Gamma functions
@@ -21,29 +20,6 @@ open Complex Filter Asymptotics
 open scoped Real Topology
 
 namespace DLMF.Gamma
-
-/-- The scaled Gamma function on the positive ray is the exponential of Binet’s integral. -/
-lemma scaledGamma_ofReal_eq_exp_binetIntegral {x : ℝ} (hx : 0 < x) :
-    scaledGamma x = Complex.exp (binetIntegral x) := by
-  let L := (x - 1 / 2) * Real.log x - x + 1 / 2 * Real.log (2 * π)
-  have hx0 : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
-  have hq : (2 * π / (x : ℂ)) ≠ 0 := by
-    exact div_ne_zero (by exact_mod_cast (by positivity : (2 * π : ℝ) ≠ 0)) hx0
-  have hden : Complex.exp (-(x : ℂ)) * (x : ℂ) ^ (x : ℂ) * (2 * π / (x : ℂ)) ^ (1 / 2 : ℂ) =
-      Complex.exp (L : ℂ) := by
-    rw [cpow_def_of_ne_zero hx0, cpow_def_of_ne_zero hq,
-      ← ofReal_log hx.le,
-      show (2 * π / (x : ℂ)) = ((2 * π / x : ℝ) : ℂ) by push_cast; rfl,
-      ← ofReal_log (by positivity : (0 : ℝ)≤2 * π / x), Real.log_div (by positivity) hx.ne',
-      ← Complex.exp_add, ← Complex.exp_add]
-    congr 1
-    dsimp [L]
-    push_cast
-    ring
-  have hnum : Complex.Gamma (x : ℂ) = Complex.exp (L : ℂ) * Complex.exp (binetIntegral x) := by
-    rw [Complex.Gamma_ofReal, ← Complex.exp_add, ← ofReal_add, ← ofReal_exp]
-    rw [← log_Gamma_eq_add_binetIntegral hx, Real.exp_log (Real.Gamma_pos_of_pos hx)]
-  rw [scaledGamma, hden, hnum, mul_div_cancel_left₀ _ (Complex.exp_ne_zero _)]
 
 /-- Binet’s integral has leading term `1/(12x)` with error `O(x⁻²)`. -/
 lemma isBigO_binetIntegral_sub_inv :

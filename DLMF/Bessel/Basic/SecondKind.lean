@@ -127,7 +127,8 @@ theorem differentiable_regularized0F1_param (w : ℂ) :
       exact ⟨V, hV, hc₀, N, u, hu, fun n hn c hc => hle n hn c hc w le_rfl⟩
   exact fun c => (h c (mem_univ c)).differentiableAt
 
-/-! ### `J_ν` in the order -/
+
+
 
 /-- `J_ν(z)` is jointly continuous in `(ν, z)` on `ℂ × slitPlane`. -/
 theorem continuousOn_besselJ :
@@ -139,6 +140,7 @@ theorem continuousOn_besselJ :
   · exact ContinuousAt.cpow (by fun_prop) (by fun_prop) (div_two_mem_slitPlane hz)
   · exact (continuous_regularized0F1.comp (by fun_prop :
       Continuous fun p : ℂ × ℂ => (p.1 + 1, -(p.2 ^ 2 / 4)))).continuousAt
+
 
 /-- `J_ν(z)` is entire in `ν` for `z ≠ 0`. -/
 theorem differentiable_besselJ_order {z : ℂ} (hz : z ≠ 0) :
@@ -528,6 +530,7 @@ theorem wronskian_besselJ_besselY (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
   rw [(hasDerivAt_besselY ν hz).deriv, (hasDerivAt_besselJ (ν := ν) hz).deriv,
     ← besselJ_succ_mul_besselY_sub ν hz]
   ring
+
 
 /-- At `z`, the function `(hankelH1 ν)` has derivative `((ν / z) * hankelH1 ν z - hankelH1 (ν + 1)
 z)`. -/

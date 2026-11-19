@@ -18,7 +18,9 @@ exponential, the hyperbolic cosine and the cosine.
 
 * `Complex.norm_sin_le_exp_abs_im`, `Complex.norm_cos_le_exp_abs_im`:
   `‖sin z‖, ‖cos z‖ ≤ e^{|Im z|}`.
+* `Complex.sinh_abs_im_le_norm_sin`: the complementary imaginary-direction lower bound.
 * `Real.cosh_le_exp_abs`: `cosh t ≤ e^{|t|}`.
+* `Complex.norm_cosh_le_cosh_re`: the real hyperbolic cosine bounds its complex modulus.
 * `Real.exp_sub_one_le_mul_exp`: `eʸ - 1 ≤ y eʸ` for every real `y`.
 * `Real.cos_pos_of_abs_lt_pi_div_two` and its partial converse
   `Real.abs_lt_pi_div_two_of_cos_pos` on `(-3π/2, 3π/2)`.
@@ -43,11 +45,29 @@ theorem norm_sin_le_exp_abs_im (z : ℂ) : ‖sin z‖ ≤ Real.exp |z.im| := by
   linarith [norm_sub_le (exp (-z * I)) (exp (z * I)), norm_exp_neg_mul_I_le z,
     norm_exp_mul_I_le z]
 
+/-- The hyperbolic sine of the imaginary magnitude bounds the complex sine from below. -/
+theorem sinh_abs_im_le_norm_sin (z : ℂ) : Real.sinh |z.im| ≤ ‖sin z‖ := by
+  have h (w : ℂ) : Real.sinh w.im ≤ ‖sin w‖ := by
+    rw [sin, norm_div, norm_mul, norm_I, mul_one, Complex.norm_two, Real.sinh_eq]
+    have hb := norm_sub_norm_le (exp (-w * I)) (exp (w * I))
+    simp only [norm_exp, mul_I_re, neg_im, neg_neg] at hb
+    linarith
+  by_cases hz : 0 ≤ z.im
+  · simpa only [abs_of_nonneg hz] using h z
+  · simpa only [neg_im, sin_neg, norm_neg, abs_of_neg (lt_of_not_ge hz)] using h (-z)
+
 /-- The complex cosine grows at most like `e^{|Im z|}`: `‖cos z‖ ≤ e^{|Im z|}`. -/
 theorem norm_cos_le_exp_abs_im (z : ℂ) : ‖cos z‖ ≤ Real.exp |z.im| := by
   rw [cos, norm_div, Complex.norm_two]
   linarith [norm_add_le (exp (z * I)) (exp (-z * I)), norm_exp_neg_mul_I_le z,
     norm_exp_mul_I_le z]
+
+/-- The hyperbolic cosine of the real part bounds the complex hyperbolic cosine. -/
+theorem norm_cosh_le_cosh_re (z : ℂ) : ‖cosh z‖ ≤ Real.cosh z.re := by
+  have h := norm_add_le (exp z) (exp (-z))
+  simp only [norm_exp, neg_re] at h
+  simpa only [cosh, norm_div, Complex.norm_two, Real.cosh_eq] using
+    div_le_div_of_nonneg_right h (by norm_num : (0 : ℝ) ≤ 2)
 
 end Complex
 

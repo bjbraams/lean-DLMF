@@ -7,6 +7,9 @@ module
 
 public import DLMFMathlib.Analysis.ODE.SturmDeformationContinuity
 public import DLMFMathlib.Order.Set.NthLeast
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.ImplicitContDiff
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Continuous enumeration of finitely many simple zeros
@@ -27,7 +30,7 @@ of `ODE.SturmDeformation`; the endpoint lemmas verify the zero-free condition.
 public noncomputable section
 
 open Set Filter
-open scoped Topology
+open scoped Topology ContDiff
 
 namespace Real
 
@@ -118,6 +121,85 @@ theorem exists_Ioc_eventually_ne_zero_of_eq_zero {Y Y' : ℝ → ℝ → ℝ}
   have e1 := hy x ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, hx0⟩
   have e2 := hy 0 ⟨⟨by linarith, by linarith⟩, h0 t⟩
   linarith [hx.1, e1.trans e2.symm]
+
+
+/-- A fixed finite-rank zero varies continuously when zeros are simple and a uniform
+zero-free interval excludes entry through the left endpoint. -/
+theorem continuousOn_nthLeast_zero {T : Type*} [TopologicalSpace T]
+    {Y Y' : T → ℝ → ℝ} {Λ : Set T} {A : ℝ} (hΛ : IsOpen Λ)
+    (hcY : ContinuousOn (Function.uncurry Y) (Λ ×ˢ univ))
+    (hcY' : ContinuousOn (Function.uncurry Y') (Λ ×ˢ univ))
+    (hd : ∀ t ∈ Λ, ∀ x : ℝ, HasDerivAt (Y t) (Y' t x) x)
+    (hs : ∀ t ∈ Λ, ∀ x : ℝ, Y t x = 0 → Y' t x ≠ 0)
+    (hA : ∀ t₀ ∈ Λ, ∃ η > 0, ∀ᶠ t in 𝓝 t₀, ∀ x ∈ Ioc A (A + η), Y t x ≠ 0)
+    {n : ℕ} (hrank : ∀ t ∈ Λ, ∃ x ∈ {x : ℝ | A < x ∧ Y t x = 0},
+      ({y : ℝ | A < y ∧ Y t y = 0} ∩ Iio x).encard = n) :
+    ContinuousOn (fun t => Set.nthLeast {x : ℝ | A < x ∧ Y t x = 0} n) Λ := by
+  intro t₀ ht₀
+  refine ContinuousAt.continuousWithinAt ?_
+  rw [ContinuousAt, Metric.tendsto_nhds]
+  intro ε hε
+  obtain ⟨hz, hzk⟩ := Set.nthLeast_spec (hrank t₀ ht₀)
+  obtain ⟨η, hη, hAη⟩ := hA t₀ ht₀
+  have hev := ODE.SturmDeformation.eventually_exists_zero_encard_inter_Iio_eq
+    hΛ hcY hcY' (fun t ht x _ => hd t ht x) (fun t ht x _ => hs t ht x)
+    ht₀ (A := A) hη hAη hz.1 hz.2 hzk hε
+  filter_upwards [hev] with t ht
+  obtain ⟨x, hxε, hx0, hxzero, hxrank⟩ := ht
+  have hxS : x ∈ {y : ℝ | A < y ∧ Y t y = 0} := ⟨hx0, hxzero⟩
+  rw [Real.dist_eq, Set.nthLeast_eq_of hxS hxrank]
+  exact hxε
+
+/-- A fixed finite-rank zero of a `Cᵐ` family is `Cᵐ` when every zero is simple and a
+uniform zero-free interval excludes entry through the left endpoint. The parameter space
+may be any real Banach space. -/
+theorem contDiffOn_nthLeast_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {Y : E → ℝ → ℝ} {Λ : Set E} {A : ℝ} (hΛ : IsOpen Λ)
+    {m : ℕ∞ω} (hm : 1 ≤ m)
+    (hF : ContDiffOn ℝ m (Function.uncurry Y) (Λ ×ˢ univ))
+    (hs : ∀ t ∈ Λ, ∀ x : ℝ, Y t x = 0 → deriv (Y t) x ≠ 0)
+    (hA : ∀ t₀ ∈ Λ, ∃ η > 0, ∀ᶠ t in 𝓝 t₀, ∀ x ∈ Ioc A (A + η), Y t x ≠ 0)
+    {n : ℕ} (hrank : ∀ t ∈ Λ, ∃ x ∈ {x : ℝ | A < x ∧ Y t x = 0},
+      ({y : ℝ | A < y ∧ Y t y = 0} ∩ Iio x).encard = n) :
+    ContDiffOn ℝ m (fun t => Set.nthLeast {x : ℝ | A < x ∧ Y t x = 0} n) Λ := by
+  let F : E × ℝ → ℝ := Function.uncurry Y
+  let Z : E → ℝ := fun t => Set.nthLeast {x : ℝ | A < x ∧ Y t x = 0} n
+  let Y' : E → ℝ → ℝ := fun t x => fderiv ℝ F (t, x) (0, 1)
+  have hU : IsOpen (Λ ×ˢ (univ : Set ℝ)) := hΛ.prod isOpen_univ
+  have hm0 : m ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one hm)
+  have hd (t : E) (ht : t ∈ Λ) (x : ℝ) : HasDerivAt (Y t) (Y' t x) x := by
+    have hdiff : DifferentiableAt ℝ F (t, x) :=
+      (hF.contDiffAt (hU.mem_nhds ⟨ht, mem_univ x⟩)).differentiableAt hm0
+    simpa only [F, Y', Function.comp_def, Function.uncurry_apply_pair] using
+      hdiff.hasFDerivAt.comp_hasDerivAt x ((hasDerivAt_const x t).prodMk (hasDerivAt_id x))
+  have hcY' : ContinuousOn (Function.uncurry Y') (Λ ×ˢ univ) := by
+    exact (hF.continuousOn_fderiv_of_isOpen hU hm).clm_apply continuousOn_const
+  have hs' (t : E) (ht : t ∈ Λ) (x : ℝ) (hx : Y t x = 0) : Y' t x ≠ 0 := by
+    rw [← (hd t ht x).deriv]
+    exact hs t ht x hx
+  have hcZ : ContinuousOn Z Λ := continuousOn_nthLeast_zero hΛ hF.continuousOn hcY' hd hs' hA hrank
+  intro t₀ ht₀
+  have hZ := Set.nthLeast_spec (hrank t₀ ht₀)
+  have hcdf : ContDiffAt ℝ m F (t₀, Z t₀) :=
+    hF.contDiffAt (hU.mem_nhds ⟨ht₀, mem_univ _⟩)
+  have hpartial : deriv (Y t₀) (Z t₀) ≠ 0 := hs t₀ ht₀ _ hZ.1.2
+  have heq : fderiv ℝ F (t₀, Z t₀) ∘L .inr ℝ E ℝ =
+      ContinuousLinearEquiv.unitsEquivAut ℝ (.mk0 _ hpartial) := by
+    have hscalar : deriv (Y t₀) (Z t₀) = fderiv ℝ F (t₀, Z t₀) (0, 1) :=
+      (hd t₀ ht₀ (Z t₀)).deriv
+    ext
+    simp [hscalar]
+  have hinvert : (fderiv ℝ F (t₀, Z t₀) ∘L .inr ℝ E ℝ).IsInvertible := ⟨_, heq.symm⟩
+  have hg := hcdf.contDiffAt_implicitFunction hm0 hinvert
+  have hnear := hcdf.eventually_apply_eq_iff_implicitFunction hm0 hinvert
+  have hbase : F (t₀, Z t₀) = 0 := hZ.1.2
+  rw [hbase] at hnear
+  have hcurve : ContinuousAt (fun t => (t, Z t)) t₀ :=
+    continuousAt_id.prodMk (hcZ.continuousAt (hΛ.mem_nhds ht₀))
+  have hbranch : hcdf.implicitFunction hm0 hinvert =ᶠ[𝓝 t₀] Z := by
+    filter_upwards [hcurve.tendsto hnear, hΛ.mem_nhds ht₀] with t ht hmem
+    exact ht.mp (Set.nthLeast_spec (hrank t hmem)).1.2
+  exact (hg.congr_of_eventuallyEq hbranch.symm).contDiffWithinAt
 
 
 end Real

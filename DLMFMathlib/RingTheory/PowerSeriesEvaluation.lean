@@ -30,6 +30,7 @@ divisible by `k` supports the partition generating functions of DLMF Chapter 27.
 
 ## Main results
 
+* `PowerSeries.hasSumAt_C`, `PowerSeries.HasSumAt.rescale`: constants and rescaled arguments.
 * `PowerSeries.HasSumAt.unique`, `PowerSeries.HasSumAt.add`, `PowerSeries.HasSumAt.neg`,
   `PowerSeries.HasSumAt.sub`: uniqueness and additivity of evaluation.
 * `PowerSeries.HasSumAt.mul`, `PowerSeries.HasSumAt.pow`, `PowerSeries.HasSumAt.prod`:
@@ -74,6 +75,24 @@ theorem hasSumAt_int_iff {P : PowerSeries ℤ} {x s : A} :
 theorem HasSumAt.unique {P : PowerSeries R} {x s t : A}
     (hs : HasSumAt P x s) (ht : HasSumAt P x t) : s = t :=
   HasSum.unique hs ht
+
+/-- A constant power series evaluates to the image of its coefficient. -/
+theorem hasSumAt_C (c : R) (x : A) : HasSumAt (C c) x (algebraMap R A c) := by
+  have h : (fun n ↦ algebraMap R A (coeff n (C c)) * x ^ n) =
+      fun n ↦ if n = 0 then algebraMap R A c else 0 := by
+    funext n
+    cases n <;> simp [coeff_C]
+  simpa only [HasSumAt, h] using hasSum_ite_eq 0 (algebraMap R A c)
+/-- Rescaling coefficients evaluates the original series at the rescaled argument. -/
+theorem HasSumAt.rescale {P : PowerSeries R} {q : R} {x s : A}
+    (h : HasSumAt P (algebraMap R A q * x) s) : HasSumAt (PowerSeries.rescale q P) x s := by
+  apply HasSum.congr_fun h
+  intro n
+  simp only [coeff_rescale, map_mul, map_pow]
+  have hqx : Commute (algebraMap R A q) x := Algebra.commutes q x
+  rw [hqx.mul_pow, ← mul_assoc]
+  congr 1
+  simpa only [map_pow] using Algebra.commutes (q ^ n) (algebraMap R A (coeff n P))
 
 /-- Evaluation of `1`. -/
 theorem hasSumAt_one (x : A) : HasSumAt (1 : PowerSeries R) x 1 := by

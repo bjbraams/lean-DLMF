@@ -12,6 +12,8 @@ public import DLMF.OrthogonalPolynomials.Wilson
 public import DLMF.QSeries.Identities
 public import DLMF.QHypergeometric.BasicSummations
 public import TauCeti.Probability.Distributions.LogNormal.Basic
+import DLMF.OrthogonalPolynomials.QFamilies.RogersOrthogonality
+import DLMF.OrthogonalPolynomials.QFamilies.AskeyWilsonOrthogonality
 
 /-!
 # Definitions and orthogonality of q-orthogonal polynomial families
@@ -698,7 +700,7 @@ private lemma qLaguerre_monomial_orthogonality {α q : ℝ} (hα : -1 < α)
     dsimp [c]
     rw [he]
     field_simp
-    ring
+    ring_nf
   refine ⟨hiP i d, fun hid => hIP hid⟩
 
 /-- Identity under the stated parameter and domain assumptions: `∫ x : ℝ in Set.Ioi 0, qLaguerre α
@@ -991,7 +993,90 @@ theorem askeyWilson_orthogonal {a b c d q : ℝ} (hq : 0 < q) (hq1 : q < 1)
         (qPochhammerInf (a * exp (I * θ)) q * qPochhammerInf (b * exp (I * θ)) q *
          qPochhammerInf (c * exp (I * θ)) q *
              qPochhammerInf (d * exp (I * θ)) q)‖ ^ 2 : ℝ) = 0 := by
-  sorry
+  have hweight (θ : ℝ) :
+      DLMF.QHypergeometric.pairedShiftedFactorial 1 q (2 * θ) /
+        (DLMF.QHypergeometric.pairedShiftedFactorial a q θ *
+          DLMF.QHypergeometric.pairedShiftedFactorial b q θ *
+          DLMF.QHypergeometric.pairedShiftedFactorial c q θ *
+          DLMF.QHypergeometric.pairedShiftedFactorial d q θ) =
+      (‖qPochhammerInf (exp (2 * I * θ)) q /
+        (qPochhammerInf (a * exp (I * θ)) q * qPochhammerInf (b * exp (I * θ)) q *
+          qPochhammerInf (c * exp (I * θ)) q * qPochhammerInf (d * exp (I * θ)) q)‖ ^ 2 : ℝ) := by
+    have hconj (r t : ℝ) : starRingEnd ℂ (qPochhammerInf (r * exp (I * t)) q) =
+        qPochhammerInf (r * exp (-I * t)) q := by
+      rw [conj_qPochhammerInf]
+      simp only [map_mul, conj_ofReal, ← exp_conj, conj_I]
+    have hpos : exp (I * ((2 * θ : ℝ) : ℂ)) = exp (2 * I * θ) := by
+      congr 1
+      push_cast
+      ring_nf
+    have hneg : exp (-I * ((2 * θ : ℝ) : ℂ)) = exp (-2 * I * θ) := by
+      congr 1
+      push_cast
+      ring_nf
+    have hnum := hconj 1 (2 * θ)
+    simp only [ofReal_one, one_mul, hpos, hneg] at hnum
+    have hAlg (N A B C D : ℂ) :
+        (N * starRingEnd ℂ N) /
+          ((A * starRingEnd ℂ A) * (B * starRingEnd ℂ B) *
+            (C * starRingEnd ℂ C) * (D * starRingEnd ℂ D)) =
+          (‖N / (A * B * C * D)‖ ^ 2 : ℝ) := by
+      have hD : (A * starRingEnd ℂ A) * (B * starRingEnd ℂ B) *
+          (C * starRingEnd ℂ C) * (D * starRingEnd ℂ D) =
+            (A * B * C * D) * starRingEnd ℂ (A * B * C * D) := by
+        simp only [map_mul]
+        ring
+      rw [hD, ← div_mul_div_comm, ← map_div₀, mul_conj, normSq_eq_norm_sq]
+    simp only [DLMF.QHypergeometric.pairedShiftedFactorial_def, hpos, hneg, one_mul]
+    rw [← hnum, ← hconj a θ, ← hconj b θ, ← hconj c θ, ← hconj d θ]
+    exact hAlg _ _ _ _ _
+  have hqC : ‖(q : ℂ)‖ < 1 := by
+    rw [norm_real, Real.norm_eq_abs, abs_of_pos hq]
+    exact hq1
+  have hparam (r : ℝ) (hr : |r| < 1) : ‖(a : ℂ) * (r : ℂ)‖ < 1 := by
+    simp only [norm_mul, norm_real, Real.norm_eq_abs]
+    exact (mul_le_of_le_one_right (abs_nonneg _) hr.le).trans_lt ha
+  have hab := hparam b hb
+  have hac := hparam c hc
+  have had := hparam d hd
+  have hP {w : ℂ} (hw : ‖w‖ < 1) (k : ℕ) : qPochhammer w q k ≠ 0 :=
+    qPochhammer_ne_zero_of_factors hqC (one_sub_mul_pow_ne_zero_of_norm hw hqC) k
+  let N (k : ℕ) : ℂ := (a : ℂ)⁻¹ ^ k * qPochhammer ((a : ℂ) * b) q k *
+    qPochhammer ((a : ℂ) * c) q k * qPochhammer ((a : ℂ) * d) q k
+  have hN (k : ℕ) : N k ≠ 0 := mul_ne_zero (mul_ne_zero (mul_ne_zero
+    (pow_ne_zero k (inv_ne_zero (ofReal_ne_zero.mpr ha0))) (hP hab k)) (hP hac k)) (hP had k)
+  have hBridge (k : ℕ) (θ : ℝ) : askeyWilsonLaurent a b c d q k (exp (I * θ)) =
+      askeyWilson a b c d q k (Real.cos θ) / N k := by
+    have hcos : (Real.cos θ : ℂ) = (exp (I * θ) + (exp (I * θ))⁻¹) / 2 := by
+      rw [ofReal_cos, Complex.cos, ← exp_neg]
+      congr 2 <;> ring_nf
+    have hR := askeyWilson_laurent_representation (a := (a : ℂ)) (b := (b : ℂ))
+      (c := (c : ℂ)) (d := (d : ℂ)) hqC hab hac had k (z := exp (I * θ)) (exp_ne_zero _)
+    rw [← hcos] at hR
+    apply (eq_div_iff (hN k)).mpr
+    dsimp only [N]
+    linear_combination -hR
+  have ht := integral_askeyWilsonLaurent_mul_eq_zero
+    (a := (a : ℂ)) (b := (b : ℂ)) (c := (c : ℂ)) (d := (d : ℂ)) hq hq1
+    (by simpa only [norm_real, Real.norm_eq_abs] using ha)
+    (by simpa only [norm_real, Real.norm_eq_abs] using hb)
+    (by simpa only [norm_real, Real.norm_eq_abs] using hc)
+    (by simpa only [norm_real, Real.norm_eq_abs] using hd) hmn
+  simp_rw [hBridge, hweight] at ht
+  let f (θ : ℝ) : ℂ := askeyWilson a b c d q m (Real.cos θ) *
+    askeyWilson a b c d q n (Real.cos θ) *
+      (‖qPochhammerInf (exp (2 * I * θ)) q /
+        (qPochhammerInf (a * exp (I * θ)) q * qPochhammerInf (b * exp (I * θ)) q *
+          qPochhammerInf (c * exp (I * θ)) q * qPochhammerInf (d * exp (I * θ)) q)‖ ^ 2 : ℝ)
+  have hI : (N m * N n)⁻¹ * (∫ θ in (0 : ℝ)..Real.pi, f θ) = 0 := by
+    rw [← intervalIntegral.integral_const_mul]
+    convert ht using 1
+    apply intervalIntegral.integral_congr
+    intro θ _
+    dsimp only [f]
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
+  exact (mul_eq_zero.mp hI).resolve_left (inv_ne_zero (mul_ne_zero (hN m) (hN n)))
 
 /-- Identity under the stated parameter and domain assumptions: `∫ θ : ℝ in (0 : ℝ)..Real.pi,
 qGegenbauer β q m (exp (I * θ)) * qGegenbauer β q n (exp (I * θ)) * (‖qPochhammerInf (exp (2 *
@@ -1002,7 +1087,34 @@ theorem qGegenbauer_orthogonal {β q : ℝ} (hq : 0 < q) (hq1 : q < 1) (hβ : |�
     ∫ θ : ℝ in (0 : ℝ)..Real.pi, qGegenbauer β q m (exp (I * θ)) * qGegenbauer β q n (exp (I * θ)) *
       (‖qPochhammerInf (exp (2 * I * θ)) q /
           qPochhammerInf (β * exp (2 * I * θ)) q‖ ^ 2 : ℝ) = 0 := by
-  sorry
+  have hweight (θ : ℝ) :
+      DLMF.QHypergeometric.pairedShiftedFactorial 1 q (2 * θ) /
+        DLMF.QHypergeometric.pairedShiftedFactorial β q (2 * θ) =
+      (‖qPochhammerInf (exp (2 * I * θ)) q /
+        qPochhammerInf (β * exp (2 * I * θ)) q‖ ^ 2 : ℝ) := by
+    have hc (a : ℝ) : starRingEnd ℂ (qPochhammerInf (a * exp (2 * I * θ)) q) =
+        qPochhammerInf (a * exp (-2 * I * θ)) q := by
+      rw [conj_qPochhammerInf]
+      simp only [map_mul, conj_ofReal, ← exp_conj, conj_I, map_ofNat]
+      congr 2
+      ring_nf
+    have ha : exp (I * ((2 * θ : ℝ) : ℂ)) = exp (2 * I * θ) := by
+      congr 1
+      push_cast
+      ring_nf
+    have hb : exp (-I * ((2 * θ : ℝ) : ℂ)) = exp (-2 * I * θ) := by
+      congr 1
+      push_cast
+      ring_nf
+    simp only [DLMF.QHypergeometric.pairedShiftedFactorial_def, ha, hb, one_mul]
+    have hc₁ := hc 1
+    simp only [ofReal_one, one_mul] at hc₁
+    rw [← hc₁, ← hc β, ← div_mul_div_comm, ← map_div₀, mul_conj,
+      normSq_eq_norm_sq]
+  have ht := qGegenbauer_orthogonal' (β := (β : ℂ)) hq hq1
+    (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hβ) hmn
+  simp_rw [hweight] at ht
+  exact ht
 
 /-- The factor with index `m` makes `(q⁻ᵐ;q)_k` vanish for `m < k`. -/
 theorem qPochhammer_recip_pow_eq_zero {q : ℂ} (hq : q ≠ 0) {m k : ℕ} (hmk : m < k) :

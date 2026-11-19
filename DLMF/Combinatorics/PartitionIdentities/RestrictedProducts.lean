@@ -7,7 +7,7 @@ module
 
 public import DLMF.Combinatorics.Basic.Partitions
 public import DLMF.Combinatorics.RestrictedPartitions
-public import DLMF.Bessel.Modified
+public import DLMF.Bessel.RegularizedSeries
 public import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 public import DLMF.QSeries.QExponential
 public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries

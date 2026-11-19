@@ -25,6 +25,8 @@ and `DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation`.
 * `generalizedHypergeometric_hasSum_disk`: the defining series converges to the principal value,
   DLMF 16.2.1.
 * `generalizedHypergeometric_eq_finite`: terminating series are polynomials.
+* `generalizedHypergeometricTruncated_neg_nat_pair_eq_ordinaryHypergeometric`: the finite
+  Gauss series agrees with its polynomial, including exceptional lower parameters.
 * `generalizedHypergeometricTruncated_inversion`,
   `generalizedHypergeometricTruncated_partial_sum_inversion`: the terminating inversion formulas,
   DLMF 16.2.3–16.2.4.
@@ -47,6 +49,16 @@ open Complex Filter Set Finset FormalMultilinearSeries
 open scoped Topology Real ENNReal
 noncomputable section
 namespace DLMF.Hypergeometric
+
+/-- A Gauss finite series with a terminating upper parameter equals its canonical polynomial. -/
+theorem generalizedHypergeometricTruncated_neg_nat_pair_eq_ordinaryHypergeometric
+    (N : ℕ) (b c z : ℂ) :
+    generalizedHypergeometricTruncated N {-(N : ℂ), b} {c} z =
+      ordinaryHypergeometric (-(N : ℂ)) b c z := by
+  rw [ordinaryHypergeometric_eq_sum_neg_nat]
+  simp only [generalizedHypergeometricTruncated, generalizedHypergeometricCoeff,
+    pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons,
+    Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton, gaussHypergeometricCoeff]
 
 /-- Uniqueness of the normalized continuation and its declared cut values. -/
 theorem principalContinuation_unique (a b : Multiset ℂ)
@@ -221,7 +233,7 @@ theorem generalizedHypergeometric_eq_finite {a b : Multiset ℂ} (hb : LowerPara
   unfold generalizedHypergeometricTruncated
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
-  intro n hn
+  intro n _
   rw [generalizedHypergeometricCoeff_eq_gamma_mul_regularized hb]
   ring
 

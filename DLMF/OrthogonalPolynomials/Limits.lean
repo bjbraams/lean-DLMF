@@ -501,9 +501,9 @@ theorem laguerrePolynomialL_limit_hermite (n : ℕ) (x : ℂ) :
     constructor
     · rw [← ofReal_mul, ← Real.sqrt_mul (by positivity), show 2 / a * (2 * a) = 2 ^ 2 by
         field_simp, Real.sqrt_sq (by norm_num)]
-      all_goals norm_num
+      norm_num
     · rw [← ofReal_pow, Real.sq_sqrt (by positivity), ← ofReal_mul, div_mul_cancel₀ _ ha.ne']
-      all_goals norm_num
+      norm_num
   have hlag1 : ∀ α y : ℂ, α + 1 ≠ 0 → laguerrePolynomialL α 1 y = α + 1 - y := by
     intro α y hα
     unfold laguerrePolynomialL
@@ -589,6 +589,75 @@ private lemma norm_pochhammer_nat_add_div_pow_le (c : ℂ) {n : ℕ} (hn : 0 < n
       ring
     rw [he, norm_mul, pow_succ]
     exact mul_le_mul (ih hkn) hb (norm_nonneg _) (by positivity)
+
+namespace JacobiBesselLimit
+
+set_option maxHeartbeats 800000 in
+/-- Scaled terminating Gauss series converge jointly in degree and complex endpoint argument. -/
+theorem tendsto_scaled_series (c b w : ℂ) :
+    Tendsto (fun p : ℕ × ℂ => ∑' k : ℕ,
+      (pochhammer (-(p.1 : ℂ)) k / (p.1 : ℂ) ^ k) *
+        (pochhammer ((p.1 : ℂ) + c) k / (p.1 : ℂ) ^ k) *
+        p.2 ^ k * regularizedHGFunCoeff ∅ {b} k)
+      ((atTop : Filter ℕ) ×ˢ 𝓝 w) (𝓝 (regularizedHGFun ∅ {b} (-w))) := by
+  let D : ℝ := 2 + ‖c‖
+  let R : ℝ := ‖w‖ + 1
+  have hsum : Summable (fun k : ℕ => (D * R) ^ k * ‖regularizedHGFunCoeff ∅ {b} k‖) := by
+    have hs := summable_norm_iff.mpr
+      ((hasFPowerSeriesOnBall_regularized0F1 b).hasSum_mul_pow
+        (by simp : ((D * R : ℝ) : ℂ) ∈ Metric.eball (0 : ℂ) ⊤)).summable
+    refine hs.congr fun k => ?_
+    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (by dsimp [D, R]; positivity)]
+    ring
+  have hn : Tendsto (fun p : ℕ × ℂ => p.1) ((atTop : Filter ℕ) ×ˢ 𝓝 w) atTop := tendsto_fst
+  have hw : Tendsto (fun p : ℕ × ℂ => p.2) ((atTop : Filter ℕ) ×ˢ 𝓝 w) (𝓝 w) := tendsto_snd
+  have hpoint (k : ℕ) : Tendsto (fun p : ℕ × ℂ =>
+      (pochhammer (-(p.1 : ℂ)) k / (p.1 : ℂ) ^ k) *
+        (pochhammer ((p.1 : ℂ) + c) k / (p.1 : ℂ) ^ k) *
+        p.2 ^ k * regularizedHGFunCoeff ∅ {b} k)
+      ((atTop : Filter ℕ) ×ˢ 𝓝 w) (𝓝 ((-1 : ℂ) ^ k * w ^ k * regularizedHGFunCoeff ∅ {b} k)) := by
+    have hneg := ((tendsto_pochhammer_sub_div_pow 0 k).comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))).comp hn
+    have hpos := ((tendsto_pochhammer_add_div_pow c k).comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))).comp hn
+    simp only [zero_sub, ofReal_neg] at hneg hpos
+    have h := ((hneg.mul hpos).mul (hw.pow k)).mul_const (regularizedHGFunCoeff ∅ {b} k)
+    simpa only [Function.comp_def, ofReal_natCast, mul_one, add_comm c] using h
+  have hbnd : ∀ᶠ p : ℕ × ℂ in (atTop : Filter ℕ) ×ˢ 𝓝 w, ∀ k : ℕ,
+      ‖(pochhammer (-(p.1 : ℂ)) k / (p.1 : ℂ) ^ k) *
+        (pochhammer ((p.1 : ℂ) + c) k / (p.1 : ℂ) ^ k) *
+        p.2 ^ k * regularizedHGFunCoeff ∅ {b} k‖ ≤
+      (D * R) ^ k * ‖regularizedHGFunCoeff ∅ {b} k‖ := by
+    have hwB : ∀ᶠ p : ℕ × ℂ in (atTop : Filter ℕ) ×ˢ 𝓝 w, ‖p.2‖ < R :=
+      hw.norm.eventually (gt_mem_nhds (by dsimp [R]; linarith))
+    filter_upwards [hn.eventually (eventually_gt_atTop (0 : ℕ)), hwB] with p hn hwB k
+    by_cases hk : k ≤ p.1
+    · have hneg := norm_pochhammer_neg_nat_div_pow_le_one hn k
+      have hpos := norm_pochhammer_nat_add_div_pow_le c hn hk
+      have hprod : ‖pochhammer (-(p.1 : ℂ)) k / (p.1 : ℂ) ^ k‖ *
+          ‖pochhammer ((p.1 : ℂ) + c) k / (p.1 : ℂ) ^ k‖ ≤ D ^ k := by
+        exact (mul_le_mul hneg hpos (norm_nonneg _) zero_le_one).trans_eq (one_mul _)
+      simp only [norm_mul, norm_pow]
+      calc
+        _ ≤ (D ^ k * R ^ k) * ‖regularizedHGFunCoeff ∅ {b} k‖ :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul hprod (pow_le_pow_left₀ (norm_nonneg _) hwB.le k)
+              (by positivity) (by dsimp [D]; positivity)) (norm_nonneg _)
+        _ = _ := by rw [mul_pow]
+    · rw [pochhammer_neg_nat_eq_zero (by omega : p.1 < k)]
+      simp only [zero_div, zero_mul, norm_zero]
+      positivity
+  have ht := tendsto_tsum_of_dominated_convergence hsum hpoint hbnd
+  convert ht using 1
+  rw [regularizedHGFun_eq_tsum]
+  congr 1
+  apply tsum_congr
+  intro k
+  rw [neg_pow]
+  ring
+
+end JacobiBesselLimit
 
 /-- A terminating Gauss series with both numerator parameters growing converges to `₀F̃₁`. -/
 private lemma tendsto_jacobi_scaled_series (c b : ℂ) {wseq : ℕ → ℂ} {w : ℂ}

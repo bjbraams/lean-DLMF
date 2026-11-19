@@ -6,6 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 public import Mathlib.Analysis.Analytic.Constructions
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
@@ -17,11 +21,15 @@ The recursion and finite sums are genuine functions. The exact residual and
 two-reference primitive error retain the signs and powers of the parameter.
 Source: Olver, *Asymptotics and Special Functions*, Chapter 10, §10,
 pp. 386–388. Convergence of endpoint primitives is supplied by applications.
+Finite telescoping of the coefficient recursion gives the exact residual. Differentiating
+the two-reference Wronskian expression cancels the primitive cross terms and gives its
+forcing with the prescribed negative sign.
 -/
 
 @[expose] public noncomputable section
 
-open scoped BigOperators
+open Set Filter
+open scoped Topology BigOperators
 
 namespace Complex
 
@@ -75,8 +83,43 @@ theorem inhomogeneousExpansionPartialSum_residual {ψ ω : ℂ → ℂ} {U : Set
     deriv (deriv (inhomogeneousExpansionPartialSum ψ ω u N)) z -
       (u ^ 2 + ψ z) * inhomogeneousExpansionPartialSum ψ ω u N z - ω z =
         inhomogeneousExpansionCoefficient ψ ω N z / u ^ (2 * N) := by
-  sorry
+  let A := inhomogeneousExpansionCoefficient ψ ω
+  have hA (n : ℕ) : AnalyticAt ℂ (A n) z :=
+    analyticOnNhd_inhomogeneousExpansionCoefficient hψ hω n z hz
+  have hdd : deriv (deriv (inhomogeneousExpansionPartialSum ψ ω u N)) z =
+      ∑ n ∈ Finset.range N, deriv (deriv (A n)) z / u ^ (2 * n + 2) := by
+    have h := iteratedDeriv_fun_sum (n := 2) (I := Finset.range N)
+      (f := fun n t => A n t / u ^ (2 * n + 2))
+      (fun n _ => (hA n).div_const.contDiffAt)
+    have he : inhomogeneousExpansionPartialSum ψ ω u N =
+        fun z => ∑ n ∈ Finset.range N, A n z / u ^ (2 * n + 2) := rfl
+    rw [he]
+    simpa only [iteratedDeriv_div_const,
+      iteratedDeriv_succ, iteratedDeriv_zero, A] using h
+  calc
+    _ = (∑ n ∈ Finset.range N, (deriv (deriv (A n)) z / u ^ (2 * n + 2) -
+        (u ^ 2 + ψ z) * (A n z / u ^ (2 * n + 2)))) - ω z := by
+      rw [hdd]
+      dsimp only [inhomogeneousExpansionPartialSum, A]
+      rw [Finset.mul_sum, Finset.sum_sub_distrib]
+    _ = (∑ n ∈ Finset.range N,
+        (A (n + 1) z / u ^ (2 * (n + 1)) - A n z / u ^ (2 * n))) - ω z := by
+      congr 1
+      apply Finset.sum_congr rfl
+      intro n _
+      rw [show A (n + 1) z = deriv (deriv (A n)) z - ψ z * A n z from rfl]
+      have hpow : u ^ (2 * (n + 1)) = u ^ (2 * n) * u ^ 2 := by
+        rw [show 2 * (n + 1) = 2 * n + 2 by omega, pow_add]
+      rw [show 2 * n + 2 = 2 * (n + 1) by omega, hpow]
+      field_simp
+      ring
+    _ = _ := by
+      rw [Finset.sum_range_sub (fun n => A n z / u ^ (2 * n)) N]
+      simp only [A, inhomogeneousExpansionCoefficient_zero, Nat.mul_zero, pow_zero, div_one]
+      ring
 
+-- Keep the original regularity and nonzero-parameter assumptions of this public API.
+set_option linter.unusedVariables false in
 /-- Exact two-reference error construction from complementary homogeneous
 solutions and separately chosen primitives. Their constants may come from
 opposite finite or convergent infinite endpoints. The displayed sign is the one
@@ -96,6 +139,35 @@ theorem inhomogeneousExpansionError_equation {ψ ω W₁ W₂ F₁ F₂ : ℂ �
     let E := fun z => (W₁ z * F₂ z - W₂ z * F₁ z) / u ^ (2 * N)
     ∀ z ∈ U, deriv (deriv E) z - (u ^ 2 + ψ z) * E z =
       -inhomogeneousExpansionCoefficient ψ ω N z / u ^ (2 * N) := by
-  sorry
+  dsimp only
+  let G := fun z => W₁ z * F₂ z - W₂ z * F₁ z
+  let H := fun z => deriv W₁ z * F₂ z - deriv W₂ z * F₁ z
+  have hG (z : ℂ) (hz : z ∈ U) : HasDerivAt G (H z) z := by
+    have hd := (((hW₁ z hz).differentiableAt.hasDerivAt.mul
+      (hF₂ z hz).differentiableAt.hasDerivAt).sub
+      ((hW₂ z hz).differentiableAt.hasDerivAt.mul (hF₁ z hz).differentiableAt.hasDerivAt))
+    rw [hprimitive₁ z hz, hprimitive₂ z hz] at hd
+    exact hd.congr_deriv (by dsimp only [H]; ring)
+  have hG₂ (z : ℂ) (hz : z ∈ U) :
+      deriv (deriv G) z = (u ^ 2 + ψ z) * G z -
+        inhomogeneousExpansionCoefficient ψ ω N z := by
+    have he : deriv G =ᶠ[𝓝 z] H := by
+      filter_upwards [hU.mem_nhds hz] with w hw
+      exact (hG w hw).deriv
+    have hd := (((hW₁ z hz).deriv.differentiableAt.hasDerivAt.mul
+      (hF₂ z hz).differentiableAt.hasDerivAt).sub
+      ((hW₂ z hz).deriv.differentiableAt.hasDerivAt.mul (hF₁ z hz).differentiableAt.hasDerivAt))
+    rw [hprimitive₁ z hz, hprimitive₂ z hz, hode₁ z hz, hode₂ z hz] at hd
+    have hd' := hd.congr_of_eventuallyEq he
+    apply hd'.deriv.trans
+    dsimp only [G]
+    field_simp [hW]
+    linear_combination -inhomogeneousExpansionCoefficient ψ ω N z * hwronskian z hz
+  intro z hz
+  have hd := iteratedDeriv_div_const (n := 2) G (u ^ (2 * N)) (x := z)
+  simp only [iteratedDeriv_succ, iteratedDeriv_zero] at hd
+  rw [show (fun z => (W₁ z * F₂ z - W₂ z * F₁ z) / u ^ (2 * N)) =
+    (fun z => G z / u ^ (2 * N)) from rfl, hd, hG₂ z hz]
+  ring
 
 end Complex

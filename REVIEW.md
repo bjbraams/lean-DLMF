@@ -13441,3 +13441,614 @@ The library-wide admission count remains 2,196: 1,792 under `DLMF/` and 404 unde
 `DLMFMathlib/`. The two corrected Mathieu uniqueness statements retain their admissions.
 The manifest contains source hashes, per-file check results, retained long-file summaries,
 the audit programs and the detailed preservation record.
+
+
+## Long proof run started 2026-11-16
+
+The user authorized approximately 36 hours of parallel proof work, with accepted Lean
+changes saved as the work progresses and questions deferred until the end. The run starts
+from commit `b7f06a28651723c8db3cf2bee6f94268c7def1d6`. `ProofRun20261116.json` records
+its changing inventory and validation checkpoints; this section is an interim record.
+
+At the source-preservation checkpoint with 120 resolved original declarations, direct
+admissions fell from 2,196 to 2,076. The checker found no changes to existing public
+statements, tags or definition bodies. New proofs retain exceptional parameters,
+principal complex branches and totalized conventions. No statement correction or
+suspected-false statement has been reported.
+
+The completed mathematical batches include:
+
+- Exact incomplete-gamma tails, error-function tail integrals and full-domain elementary
+  hypergeometric special values.
+- Reciprocal q-gamma analyticity and zeros, local uniform Prym convergence, the
+  fixed-radius all-parameter Hankel formula for reciprocal Gamma, exact Stieltjes
+  remainders with sharp angular and signed real bounds, the periodic Stirling formula,
+  canonical Stirling coefficient identities, and the scaled-Gamma and reciprocal
+  expansions on full closed slit-plane sectors.
+- Bessel zero simplicity, complete positive-zero enumerations and interlacing,
+  exceptional-order imaginary derivative zeros, logarithmic Hankel representations,
+  Mellin convergence, order ratios and minimality, and forced modified-Bessel
+  truncation residuals and rational-coefficient pole bounds.
+- Legendre convolution and Neumann/weighted integrals; full-parameter Jacobi
+  Mehler–Heine limits, indexed zero-angle convergence and polynomial transformations;
+  q-polynomial generating functions and recurrences; Gegenbauer norms, dimension-two
+  limits and the full positive-parameter addition formula; and the Christoffel extremum.
+- Weighted ray primitives, smooth and analytic turning-point/simple-pole coordinates,
+  Liouville transformations, formal coefficient recurrences and Frobenius majorants,
+  Scorer shifted moments, and Airy rotation and envelope properties.
+
+General helpers live in `DLMFMathlib`, including analytic zero uniqueness and counting,
+Wronskian zero separation, periodic Bernoulli integration, asymptotic coefficient limits
+and exponentiation, bounded power/exponential kernels, series integrability and a
+polynomial-power quotient derivative. Their upstream dependencies and adaptations are
+recorded in `CREDITS.md`. The foundational import restrictions remain in force.
+
+The first cumulative checkpoint passed the full build (19,954 jobs) and a compiled
+159-name audit using only `propext`, `Classical.choice` and `Quot.sound`. Later saved
+batches have individual accepted proof and axiom checks; their expanded cumulative
+build and compiled-name audits are still running. Intermediate builds whose import
+plans predate newly added imports can report temporarily missing object files; these
+are not counted as successful validation. Fresh final validation remains required.
+
+The second cumulative checkpoint validates 136 resolved original admissions, leaving
+2,060 direct admissions. A fresh full build and a build targeting every changed module
+passed; all 317 declarations in the combined compiled audit use standard axioms only.
+All 35 root-owned source directs passed. The agent suites additionally checked the
+Bessel, polynomial and ODE source inventories and their complete compiled-name lists.
+Source hashes stayed fixed during the checkpoint. Import and length surveys passed,
+with no new two-way area pairs relative to the committed baseline, no foundational
+violations and no file cycles. `git diff --check` also passed. Work continues after
+this checkpoint on further proof targets.
+
+A formal counterexample to `frobenius_log_solution` (tagged DLMF 2.7.6) shows that
+the two root hypotheses do not enforce multiplicity when both parameters coincide.
+For the zero equation and both parameters 0, the asserted logarithmic correction
+cannot be analytic at 0. Four strict Lean proofs verify the obstruction with standard
+axioms only. The original theorem and admission remain unchanged. The exact original
+and proposed heads, counterexample source and validation log are retained in
+`FrobeniusLogReview.json`; user review is deferred until the end of the authorized run.
+The recommended checked change adds `hdouble : N = 0 → 2 * α₁ + fs 0 - 1 = 0`
+after `hN`, requiring a repeated root only when the indices coincide. This retains all
+old hypotheses without making the second-root hypothesis redundant.
+
+The counterexample review packet now also contains a complete, strict Lean proof of
+the proposed corrected theorem on the entire coefficient disc. Only the conditional repeated-root
+hypothesis is added; the logarithmic solution, convergence, normalization and independence
+conclusions remain intact. This proposed correction is not applied pending user approval.
+
+The next source audit records 155 resolved original admissions, leaving 2,041.
+The additional proofs include the full-radius Euler generating function, logarithmic and
+positive-order modified-Bessel limits, uniform Stieltjes and leading Darboux expansions,
+and real-analytic simple-pole coefficient existence, uniqueness and finite residuals.
+Complex-order Bernoulli reflection, global weighted cylinder bounds and the normalized
+Bessel Green-kernel bound are checked supporting results. The import graph gains the
+allowed Legendre–OrthogonalPolynomials two-way area pair through the proved Stieltjes
+bridge; foundational imports and the file graph remain valid.
+
+The third cumulative checkpoint passed a fresh 20,026-job full build, a build targeting
+every changed module, all 387 compiled axiom checks and all 50 root actual-source checks.
+It records 161 original admissions removed and 2,035 remaining, with no changes to
+existing statements, tags or definition bodies. Source hashes stayed fixed throughout;
+import, length, diff and audit-regression checks passed. The source hold is released,
+and the next checked Gamma, Airy, Bessel and Rogers batches are being saved.
+
+The polynomial review has identified a second suspected statement issue: the local
+Fourier–Legendre convergence theorem assumes only ordinary global integrability.
+The endpoint power `(1-t)^(-3/4)` is integrable and locally smooth at zero, while its
+Legendre summands on degrees divisible by four are expected to tend to a positive
+constant. Formal verification is in progress; the theorem remains unchanged.
+`LegendreConvergenceReview.json` distinguishes this pending evidence from the fully
+verified Frobenius counterexample and replacement.
+The Legendre obstruction is now formally verified: a strict 221-line Lean proof shows
+that `(1-t)^(-3/4)` satisfies the exact global interval-integrability and local linear
+bound hypotheses at zero, yet its Legendre partial sums converge to no complex value.
+All 12 audited declarations use standard axioms only. Source, SHA256 and the validation
+log are embedded in `LegendreConvergenceReview.json`; the original theorem remains
+unchanged. Any correction is deferred to the final review.
+
+The next source audit records 195 original admissions removed and 2,001 remaining.
+Joint complex Gamma integrals are admission-free, including both Binet kernels and
+Malmsten’s formula with absolute convergence. Both angular Sonine formulas, the full
+complex trigonometric beta integral and the Liouville–Green logarithmic coefficient
+file are proved. The first fourth-checkpoint build caught a missing Topology notation
+scope in the new arctangent API; its one-line correction passes the actual module’s
+strict check. The replacement combined checkpoint is queued while sources stay fixed.
+
+
+The replacement fourth checkpoint passed a fresh 20,054-job build, all changed-module
+targets, all 524 compiled axiom checks and all 66 root actual-source checks. It confirms
+195 original admissions removed and 2,001 remaining. Source hashes were unchanged
+throughout, and imports, lengths and audit regressions passed. Removing the final blank
+lines in the two edited Markdown records resolved the only diff-format issue; no Lean
+source changed. The source hold is released for the next proof batches.
+
+The next saved-source audit records 209 original admissions removed and 1,987 remaining,
+with no changes to old statements, tags or definition bodies. The six new root removals
+close both local uniform Gamma product statements and the four trigonometric lattice
+statements. Their general supporting APIs retain product zeros, totalized lattice poles
+for convergence, arbitrary bounded sets and arbitrary index filters. The new Jacobi
+Darboux proof introduces the allowed OrthogonalPolynomials–AsymptoticApproximations
+two-way area pair; the actual file graph and foundational imports remain valid.
+Further full and compiled-source validation is queued for these batches.
+
+The fifth combined checkpoint passed on a fixed source snapshot: 221 original admissions
+removed and 1,975 remaining. A fresh 20,080-job full build, every changed-module target,
+all 623 canonical compiled axiom checks and all 82 root actual-source checks passed.
+The exact axiom inventory matched and contained only the three standard axioms;
+source hashes were unchanged throughout. Import rules, both documented new area pairs,
+file lengths, diff formatting and the four preservation-audit regressions passed.
+The source hold is released. The next saved root batch closes both elementary
+Bernoulli–Euler bounds and both tangent-coefficient admissions. The tangent recurrence
+moves unchanged into the foundational layer with its derivative proof; no mathematical
+definition, old statement, tag or moved docstring changes.
+
+The next fixed-source checkpoint is prepared at 240 original admissions removed.
+The real Gamma saddle-coordinate file is now admission-free: the positive coordinate
+is an increasing bijection, its canonical inverse is real analytic everywhere, the
+full derivative includes its unit value at the saddle, and the Gaussian integral
+substitution converges absolutely. The original definition bodies and theorem heads
+are unchanged. The complete 558-line exact-scope preflight passes strongest unused-variable
+checks and eight audited outputs have standard axioms only.
+The Askey–Wilson orthogonality and beta-integral development adds the allowed
+OrthogonalPolynomials–QHypergeometric two-way area pair; the actual file graph remains
+acyclic and foundational imports remain valid. Generic Volterra iteration and estimates
+are organized into descriptive leaves to keep their files below the soft length limit.
+
+The sixth combined checkpoint passed: 240 original admissions removed, 1,956 remaining;
+fresh 20,100-job full build, all changed-module targets, 728 exact compiled axiom outputs
+using only the three standard axioms, and 94 root actual-source directs. Source hashes
+were stable throughout; imports, lengths, diff formatting and audit regression tests
+all passed. The three new area pairs are AsymptoticApproximations–OrthogonalPolynomials,
+Legendre–OrthogonalPolynomials, and OrthogonalPolynomials–QHypergeometric. Their file graph
+is acyclic and their foundational import closures satisfy the project rules.
+The source hold is released; the complete general Volterra existence proof is the next
+accepted agent batch.
+
+The root saved the unchanged q-gamma positivity/logarithmic-convexity statement on the
+whole positive real ray. Three prototype proof declarations pass the strongest direct
+settings with standard axioms only. The first ordinary snapshot exposed missing local
+namespace openings; these are corrected in source and a fresh ordinary build is queued.
+
+The unchanged q-gamma comparison above two is now saved. Its three supporting
+logarithmic convexity and base-comparison lemmas and the original theorem pass the
+strongest exact-source check, standard axioms only. The current q-gamma leaf has
+two untouched admissions, characterization and multiplication; ordinary rebuilds continue.
+
+The q-Bohr–Mollerup characterization is saved with its unchanged original assumptions.
+A registered Mathlib-only convex recurrence uniqueness theorem supplies the main
+argument; its proof and the exact full characterization prototype use standard axioms
+only. The q-gamma multiplication formula is the sole remaining admission in this leaf.
+
+All six original admissions in `Gamma/QGammaExtensions.lean` are now closed. The final
+multiplication formula includes every complex parameter, with no pole exclusions. Its
+residue-class infinite-product lemma is registered in the QSeries foundational entry.
+The exact-source preflight checks four canonical outputs with standard axioms only;
+full builds are queued. Root total is71 old admissions removed. The latest global
+source audit before this final save found248 removals/1948 remaining, preserving every
+old public head, tag and definition body. The import survey is clean and records the
+additional Bessel–OrthogonalPolynomials pair, for four new pairs in this run.
+
+Checkpoint7 source hold began after the full q-gamma, Bessel I and Liouville–Green
+exponential saves. The four proof streams continue in temporary files while the
+combined full-build/source-preservation/canonical-axiom/import/length snapshot waits
+behind the earlier broad sector-support rebuild. Expected direct removals are251;
+this count will be confirmed by the fresh source audit rather than assumed from tokens.
+
+Checkpoint7 PASSED at2026-11-17 05:02:54UTC:251 original admissions removed,1945
+remaining; fresh20,120-job full build and every changed target passed. All822 exact
+canonical axiom outputs matched, using only propext, Classical.choice and Quot.sound.
+All100 root actual-source checks passed. Source hashes remained unchanged; import
+survey, committed-baseline area-pair comparison, file lengths, diff check and all four
+audit regressions passed. Source hold released to all proof streams.
+
+The two original Barnes absolute-convergence admissions are saved: the binomial
+kernel on the full principal cut and the four-Gamma Barnes first kernel for arbitrary
+separating contour data. Four proved supporting Gamma lemmas live in the registered
+`Gamma/BarnesContours/Integrability` leaf. Six strict prototype axiom outputs are
+standard-only, and the exact four-helper source preflight passes; full/actual-parent
+checks follow compiled leaf objects. Root total is73 original removals.
+
+The Barnes convergence batch is fully validated: ordinary full20,124 passed; both
+actual source scopes pass the strongest direct settings, and all six canonical
+compiled axiom outputs are standard-only. Global source audit37 confirms256 original
+admissions removed/1940 remaining, with no old-head, tag, or definition-body changes.
+
+Five incomplete-Gamma transition admissions are proved with unchanged statements and
+definitions. Exact functional bridges identify the signed transition and Gamma saddle
+coordinates, including their epsilon-chosen inverses; monotonicity/bijectivity, the
+complex-branch comparison, inverse analyticity and central derivative follow. The
+coefficient recurrence uses a new punctured-strip holomorphy lemma and the real
+chain rule. Strict prototype axiom outputs are standard-only; ordinary full20,132
+passed after the concurrent duplicate generic helper was removed. Root total is78.
+Source audit38 reports262 original removals/1934 remaining, with no preservation issues.
+The new Gamma–IncompleteGamma area pair is acyclic and leaves the foundational layer
+unchanged; the complete import survey and committed-baseline comparison are rerun.
+
+All three parameter-remainder admissions are proved and saved. The all-real-shape
+upper tail follows by the exponential substitution and a tangent-line bound for
+`exp`; the finite integration-by-parts remainder is its norm corollary. The exact
+stable density identity follows from the proved positive-axis scaled-Gamma/Binet
+bridge and Mathlib's Gamma recurrence and logarithm laws. The generic exponential
+tail estimate is exported from `DLMFMathlib.Analysis.Integral.ExponentialSubstitution`.
+Strict preflights use standard axioms only, and ordinary full20,132 passes. Root total81.
+
+The generalized exponential-integral Stieltjes representation now holds on the full
+principal cut plane, with absolute integrability proved. The Gamma density is
+majorized using the existing local slit-plane denominator separation; the identity
+is the proved incomplete-Gamma Stieltjes representation and principal-power
+cancellation. Exact strict preflight is standard-only and ordinary full20,132 passes.
+Root total82. Source writes are held for checkpoint8 while the Hilb proof's explicit
+proof dependency is corrected; all streams continue their next proofs in temporary files.
+
+Checkpoint8 PASSED at2026-11-17 06:29:30UTC:271 original admissions removed,1925
+remaining;20,136-job ordinary build and all changed targets passed. All910 exact
+canonical axiom outputs are standard-only; all108 root actual-source checks passed.
+Source hashes were stable. Imports, committed-baseline area comparison, lengths,
+diff and all four audit regressions passed. Five new two-way area pairs are recorded,
+including Gamma–IncompleteGamma; there are no forbidden foundational imports or file
+cycles. The source hold is released.
+
+The general normalized analytic saddle-map existence and uniqueness admissions are
+now proved and saved. Mathlib's analytic Taylor factorization gives an analytic
+quadratic factor over any complete characteristic-zero nontrivially normed field.
+Normalized complex square roots and analytic local inversion produce the prescribed
+map; the analytic identity principle and its nonzero first derivative determine its
+germ uniquely. Six exact-source axiom outputs are standard-only, including the
+existing canonical-choice specification. Root total84; ordinary validation queued.
+
+The two beta symmetric-saddle germ admissions are proved and saved: the inverse
+has its exact imaginary normalization, and the pole-subtracted amplitude is analytic
+at the center, including the central transition. The general Morse file is231lines
+and admission-free. The beta saddle file is241lines and retains only the coefficient
+identification admission. Ordinary full20,136 passes for both batches. Twelve fresh
+canonical compiled outputs use standard axioms only; actual module checks pass.
+The general removable logarithmic-derivative adapter reuses pinned TauCeti's
+principal-part splitting for arbitrary integer meromorphic order. Root total86.
+
+The decreasing beta-to-gamma local inverse is proved with its exact prescribed
+normalization. Four exported phase-calculus helpers are valid at every point off
+the specified principal cuts, with arbitrary real parameter. The generic Morse
+specification then applies at positive parameters after checking both curvatures
+and the squared real-power branch. Strict precise-source checks give five standard
+axiom outputs; ordinary full20,138 passes. Root total87.
+
+The inverse-Laplace gamma kernel is absolutely integrable on every original
+admissible line, on either side of zero. A positive real-part gap for `1+s` and
+nonzero real part for `s` give a vertical power majorant of order `a+1`; the existing
+Japanese-bracket integrability theorem applies. Every original hypothesis remains,
+and the positive argument controls the uniform exponential constant. Strongest
+precise-source preflight is standard-only and ordinary full20,138 passes. Root total88.
+
+The positive-line gamma inverse-Laplace evaluation is proved and saved by Mathlib
+Fourier inversion, DLMF8.14.1 and TauCeti's continuous clamped Gamma CDF. The general
+`Complex.integral_vertical_laplace_eq` adapter permits any real abscissa and complete
+complex normed targets. Its exact whole-source strongest check also removed three
+old unused proof bindings/tactics, preserving all old heads. Three precise-source
+canonical Gamma outputs are standard-only; ordinary full20,140 passes. Root total89.
+The upper-ratio contour evaluation is being proved by shifting across the simple pole.
+
+The upper-ratio inverse-Laplace contour evaluation is proved and saved: shift
+across the simple pole at zero, use the proved principal-power exterior estimate
+to make horizontal connectors vanish, and apply the existing Barnes simple-pole
+shift theorem. The precise original left-line proof passes strict/std prototype
+checks. GammaInversion is now260lines with no admissions. Root total90. Its full
+canonical scope and ordinary checks await fresh compiled imports after an in-flight
+broad build snapshot missed the newly saved Airy normalization leaf; that snapshot
+failure is retained and will not be reported as a successful full build.
+
+The beta-to-gamma moment recursion is proved by a division-free weighted binomial
+transform. Three general lemmas live in the registered BinomialTransform leaf: the
+Pascal and index-weight identities hold over any semiring, including noncommutative
+ones; the centered falling-factorial recurrence needs only a commutative ring and no
+characteristic hypothesis. Strict concrete and generic prototypes use standard
+axioms only. Root total91.
+
+Checkpoint9's mathematical checks passed290/1906, full20,144,978 exact canonical
+standard-only outputs,116 root actual-source checks and stable hashes, but diff check
+found trailing whitespace in RogersAndHermite. Only those trailing spaces were
+trimmed. Checkpoint9b then PASSED the complete fresh sequence, including full20,144,
+all changed targets,978 exact standard-only outputs,116 source checks, stable hashes,
+preservation/imports/lengths/diff and four audit regressions. Source hold released.
+
+The Ei converging-factor batch closes five original admissions: upper-bank
+continuation, adjacent-index recursion, the differential equation, central
+pole-subtracted amplitude analyticity and the first effective coefficient. The
+Gamma saddle inverse now has its exact second derivative `2/3`. The new general
+DSlope leaf proves the central derivative formula over any nontrivially normed
+field with values in a complete normed vector space, without a characteristic
+restriction. Exact strongest source checks and eleven compiled canonical axiom
+outputs pass; ordinary full20,154 and all three targets pass. Root total96.
+Independent source audit44 counts298 removals and1898 remaining admissions with
+no preservation issues; agent-specific validation is recorded in their reports.
+
+The exact Ei converging-factor principal value is proved with its original
+symmetric excision and separate improper-tail convergence intact. A registered
+78-line PrincipalValueMoments leaf derives the natural-order indented Gamma
+recurrence from the proved DLMF8.6.9 formula and logarithmic-plane recurrence.
+Existing Ei continuation supplies the initial moment; finite remainder algebra
+supplies all orders. Ordinary full20,158, targets, actual source checks and four
+compiled canonical standard-only outputs pass. Root total97.
+
+Every Ei saddle coefficient is now proved polynomial in the real shift. The
+formal normalization follows by evaluation commuting with substitution and the
+formal exponential. The central amplitude follows from the shared divided-
+difference germ and polynomial dependence of derivatives of an exponential-type
+composition with analytic amplitude. That generic API permits any complete
+nontrivially normed field, no characteristic or normalization restriction; the
+old complex exponential theorem is preserved as a corollary. The divided-
+difference derivative API now covers all orders over any base field, still with
+complete normed vector-space targets. Ordinary20,166, all targets, strongest
+source checks and nine compiled canonical standard-only outputs pass. Root98;
+source audit46 confirms305 removed/1891 remaining, no preservation issues.
+
+Both classical quadratic hypergeometric germs are proved by restricting the
+existing DLMF15.8.13/.16 transformations to a common neighborhood of zero. The
+original parameter exclusions and principal powers remain intact; no duplicate
+transformation proof is introduced. ClassicalQuadraticGerms is admission-free.
+Ordinary20,166, exact strongest source and both compiled standard-only canonical
+outputs pass. Root total100.
+
+Checkpoint10 PASSED the complete source-held sequence: full20,166, all changed
+module targets,1052 exact compiled standard-only canonical outputs (including the
+new bounded-holomorphic algebra completeness instance),126 root source directs,
+stable source hashes, preservation/imports/lengths/diff and four audit regressions.
+It records309 removed/1887 remaining admissions. The source hold is released;
+all original hypotheses, tags and definition bodies are preserved.
+
+The inverse square-root quadratic hypergeometric germ is proved by combining
+DLMF15.8.13/.15 on one neighborhood. An explicit logarithm tending to zero fixes
+the principal-power identity before the transformation is applied. Exact original
+head/branches preserved; ordinary20,166, target6887 and actual/strongest pruned
+source checks pass, with the canonical theorem standard-only. Root101.
+
+The finite inverse quadratic identity is proved with only its original retained
+lower-factor exclusions. Clearing the argument gives an entire polynomial
+identity; the analytic identity principle proves it for regular parameters, and
+continuity extends it through excluded higher-order poles. The unconditional
+terminating Gauss bridge lives in foundational SeriesProperties. An old unused
+local proof binder there was removed after the strongest direct check identified
+it; no theorem head changed. The final strongest whole-source recheck passes.
+QuadraticGerms is admission-free. Root102.
+
+The exact rotated E1 converging-factor integral is proved by the Stieltjes
+representation and positive real rescaling. The principal argument factor reduces
+to the modulus, so the whole slit-plane statement is retained. Root103. Fresh
+ordinary full20,174, all connected targets, actual/strongest source checks and six
+compiled canonical standard-only outputs pass. Source audit47 records313 removed
+and1883 remaining admissions with no preservation issues.
+
+The Gamma saddle support now identifies every Stirling coefficient with a normalized
+odd derivative of the actual inverse saddle coordinate. It derives the alternating
+convolution from the existing positive-axis Gamma and reciprocal expansions. The
+new generic GaussianTransport leaf proves analytic transport and the exact central
+derivatives over any complete characteristic-zero nontrivially normed field.
+A shared WatsonSector adapter embeds the positive real axis in every sector with
+parameter at most one; five unused local bindings were removed without changing
+old declaration heads. Strongest exact-source preflights and prototype standard-only
+axiom checks pass; ordinary fresh integration and compiled audits remain pending.
+
+Source audit49 records336 removed/1860 remaining admissions with no preservation
+issues. Bessel83, ODE115 and polynomial43 batches are saved and held for checkpoint11.
+The obsolete20,180-job graph failed because it lacked a newly registered Bessel
+module; its log is retained. A fresh20,184-job graph is rebuilding the shared
+asymptotic dependency closure. The checkpoint is queued behind the serialized
+ordinary validations; source edits remain held while research continues in /tmp.
+
+The Gamma transition batch removes four original admissions: all-order central
+analyticity in the real coordinate, full-disk Maclaurin convergence, the two-index
+coefficient recurrence and the exact six central coefficients. The proof identifies
+the chosen complex inverse with the real saddle inverse near zero, transports
+all odd derivatives by Mathlib's continuous-linear-map derivative formula, and
+uses the proved alternating Stirling convolution to cancel each pole. The filled
+limUnder values equal the analytic transport values. Thirteen connected strongest
+preflight outputs depend only on standard axioms. Root total107.
+
+Three exact tagged theorem heads, tags and docstrings move from UniformAsymptotics
+to GammaTransitionCoordinates, keeping the coefficient theory downstream of the
+Gamma saddle expansion and avoiding a dependency cycle. Both existing modules
+remain registered; no definitions or original hypotheses change. Source audit50
+checks81 moved docstrings and records344 removed/1852 remaining, no issues.
+Actual canonical compiled checks and the fresh ordinary graph remain queued.
+
+Checkpoint11 stopped at a full-build failure: the newly added global simp attribute
+on regularizedGaussHypergeometric_zero evaluated a value before two old Airy
+rewrites. The polynomial agent removed only that new attribute after a strongest
+source preflight. Airy proofs are unchanged. Source hold released; failed build
+logs are preserved and a fresh checkpoint will use the corrected graph.
+
+BetaEndpointError is admission-free after three original removals. Comparing the
+positive endpoint moment with the full Gamma integral gives the exact Pochhammer
+constant. Mathlib's real Lagrange remainder supplies the precise N! normalization,
+and the existing normalized Beta Laplace integral carries the finite error. The
+proved Gamma ratio limit turns this into a uniform absolute O(a^-N) estimate on
+the complete closed argument interval, including0 and1. All four connected exact
+canonical preflight outputs use only standard axioms and the strongest source
+check passes. Root110; actual compiled/ordinary checks queued.
+
+Source audit52 confirms352 removed/1844 remaining admissions, no statement, tag
+or definition-body changes, and81 moved public docstrings checked. All sources
+are held for checkpoint11b. The old20,184 graph also predates the new SlitDisc and
+Hypergeometric.LogarithmicEndpoint leaves; its expected missing-object failures
+are preserved and will be superseded only by a successful fresh complete graph.
+Research continues in /tmp while ordinary validations drain.
+
+Checkpoint11b PASSED at11:49:17 UTC: fresh full20,192 and every changed target,
+1163 exact compiled canonical outputs with only standard axioms,141 actual-source
+root checks, no changed source hashes, preservation/imports/comparison/lengths/diff
+and four audit regressions. It confirms352 original removals and1844 remaining.
+All held Gamma/Beta support and all current agent batches are integrated; failed
+obsolete graphs remain recorded. The source hold is released for the next batch.
+
+BetaOrderMinimality now proves all three original admissions: the complete
+upper-parameter equivalent, consecutive ratio tending to the fixed beta argument,
+and decay relative to the constant recurrence solution. The fixed-argument DLMF
+remainder and Gamma-ratio limit supply the equivalent, and Mathlib affine-quotient
+limits and exponential-power decay give the other two results. The proof uses the
+actual Real integral API through the proved positive-domain continuation bridge.
+The two additional continuous-parameter helpers and all three originals pass the
+strongest exact-source preflight; all five outputs are standard-only. Root113;
+ordinary and actual canonical checks queued. Every old hypothesis is retained.
+
+BetaOrderMinimality actual target, strongest complete source and all five exact
+canonical compiled axiom outputs now pass. Source audit54 records360 removed and
+1836 remaining admissions with no preservation issues; later envelope/Poisson
+batches are saved and counted in their own reports.
+
+The general principal-value API now attaches an integrable upper half-line tail
+directly to asymmetric local excision, for an arbitrary parameter filter. It
+uses the existing finite principal value and Mathlib's interval-plus-tail identity.
+Two unused local bindings in old proved statements were removed after the
+strongest whole-source preflight exposed them; their heads are unchanged.
+All three new/refactored complete-source outputs are standard-only; actual
+ordinary and compiled validation queued. This adapter is used by the ongoing Ei
+Gaussian saddle proof; it introduces no new convention or definition.
+
+The Ei converging-factor exact Gaussian saddle representation is proved and saved.
+Principal-value stability under the actual inverse Gamma saddle map, the integrable
+change of variables, and vanishing symmetric Gaussian pole cutoffs justify the
+identity for every original positive argument and positive integer Gaussian parameter.
+The generic cutoff integrability and zero-integral theorems live in
+DLMFMathlib.Analysis.Integral.GaussianPrincipalValue over arbitrary RCLike scalars.
+All old statements, tags and definition bodies are unchanged. Full ordinary build,
+canonical target, complete actual-source check, strongest source preflight omitting
+only the unchanged admitted uniform estimate, and all nine exact compiled outputs
+passed; all outputs use only standard axioms. Root114 originals removed.
+
+The real beta-to-gamma transition coordinate now has its full strictly decreasing
+bijection from (0,1) onto (0,infinity), continuity at every interior point, and
+its original off-saddle derivative formula. The two original declarations moved
+unchanged in name, head and docstring to BetaRealTransition; BetaGammaSaddle
+publicly imports the new leaf. Real logarithmic phase monotonicity and explicit
+branchwise intermediate-value constructions fix the full range; Mathlib's
+monotone continuity and inverse chain rule give continuity and differentiation.
+Full ordinary build, actual strongest newleaf/ordinary parent, target and all7
+canonical compiled axiom checks passed. Preservation57 passed with371 original
+admissions removed,1825 remaining, and83 relocated public docstrings checked.
+Root116 original admissions removed.
+
+The new RealSaddleMap support leaf proves existence of a real analytic phase-matching
+map with either compatible nonzero derivative sign at nondegenerate critical points.
+The curvature may be negative. It composes the existing normalized quadratic
+coordinate and analytic quadratic inverse. Canonical target, strongest actual-source
+and exact compiled standard-axiom check passed. The betaZeta central derivative
+application is prepared in temporary files while checkpoint12 holds project sources.
+
+Checkpoint 12 passed with 379 original admissions removed and 1,817 remaining:
+a fresh 20,222-job full build, all modified targets, 1,244 exact compiled outputs
+using only standard axioms, and 164 actual-source checks. Preservation, imports,
+file lengths, diff cleanliness and all four audit regression checks passed.
+Lean source hashes stayed unchanged throughout validation.
+
+The next source window saved the betaZeta derivative at the removable saddle and
+both original Gibbs-limit admissions. BetaRealTransition identifies the chosen
+decreasing coordinate with the normalized real analytic saddle map and proves
+its derivative is -(1+mu)^(3/2). GibbsLimit proves the exact sine-kernel integral,
+the uniform O(1/n) approximation, and the full scaled sine-integral profile.
+The generic SineKernelBounds leaf handles complete real normed-space amplitudes,
+integrable derivatives, zero frequency, degenerate intervals, and empty ranges.
+All old heads, docstrings and definitions are unchanged. The old saddle-derivative
+import entry reexports its unchanged declaration. Strongest canonical preflights
+and all seven beta and six Gibbs outputs use only standard axioms; actual module
+checks are queued. The root effort has removed 119 original admissions.
+Preservation audit 58 passed with 391 original admissions removed, 1,805 remaining,
+and 95 relocated public docstrings checked. Checkpoint 13 is rebuilding these
+frozen sources.
+
+Checkpoint 13 passed with 391 original admissions removed and 1,805 remaining.
+The full 20,228-job build, all changed targets, 1,277 exact compiled axiom
+outputs, and 167 root actual-source checks passed. Source preservation, import
+checks, file lengths, diff cleanliness and all four audit regressions passed;
+the Lean sources stayed fixed throughout validation.
+
+The Volterra defining integral now converges absolutely. The stronger helper
+allows every real lower endpoint and uses continuity of reciprocal Gamma at
+its poles together with an explicit polynomial-exponential tail bound. The
+original theorem retains its nonnegative lower-endpoint hypothesis. This was
+the root effort's 120th original admission removed.
+
+On resumption, checkpoint 14 passed with 394 original admissions removed and
+1,802 remaining. All changed targets, 1,286 exact compiled standard-axiom
+outputs, 169 root actual-source checks and the complete integration checks
+passed with fixed source hashes. It includes the final saved Bessel-tail and
+Euler/higher-pole batches from the previous work period.
+
+The next continued batch proves the Volterra Laplace transform, the Scorer
+cubic transition inverse, the three principal simple-turning-point arcs, and
+Szegő–Askey q-orthogonality. Checkpoint 15 validates these frozen sources.
+The Volterra transform treats its zero Gamma parameter as a measure-zero
+exception before applying Fubini, so the original zero lower endpoint is
+retained. Its all-order logarithmic asymptotic admission is unchanged.
+
+The final continuation source window saved the Scorer inverse-Jacobian Taylor
+identity, both simple-pole parameter limits, and the three introductory
+VeryWellPoised identities. SimplePoleParameter is now admission-free. The
+Scorer proof includes the coalescing zero parameter through a cubic analytic
+inverse; the positive parameter uses the real analytic saddle coordinate.
+The q-series proofs reuse the existing coefficient factorization and proved
+six-phi-five summation. The unrelated Jackson admission is unchanged.
+
+Exact source checks caught two missing Filter/Topology opens in ScorerTransition
+and a missing QSeries open in the q-series prototype. These scope corrections
+change no mathematical declaration. Checkpoint 15's source freeze was superseded
+by the Scorer repair and final source saves. Checkpoint 16 is queued to validate
+the settled sources; no further Lean source edits or new theory are planned
+before that validation finishes. The continuation has saved ten original proofs.
+
+Final checkpoint 16 passed with 404 original admissions removed and 1,792
+remaining. The fresh full 20,230-job build, all changed targets, preservation
+audit and all 1,306 exact compiled outputs passed; the outputs use only
+propext, Classical.choice and Quot.sound. All 170 root actual-file checks
+passed, including 169 successful checks reused only after matching their final
+source hashes. Imports, comparison with the area-pair baseline, file lengths,
+diff cleanliness and all four audit regressions passed. Lean source hashes
+stayed unchanged throughout this final checkpoint.
+
+The cumulative new two-way area pairs against the committed baseline are:
+
+- AsymptoticApproximations and OrthogonalPolynomials;
+- Bessel and OrthogonalPolynomials;
+- Gamma and IncompleteGamma;
+- Legendre and OrthogonalPolynomials;
+- OrthogonalPolynomials and QHypergeometric.
+
+The import survey found no file cycles, missing project modules, foundational
+import violations or forbidden lean-codes imports in the DLMF.Basic closure.
+The formal Frobenius and Legendre convergence counterexamples remain in their
+root-level review packets. Neither original false statement was changed.
+
+All final agent validators passed on the frozen sources: four exact Scorer
+outputs, ten exact turning-point/simple-pole outputs, and the cumulative 455
+polynomial outputs, including 242 private helpers, use only standard axioms.
+Their targeted builds and actual-source checks passed; the admission-free
+simple-pole module and the proved q-series source also passed the strongest
+warning-as-error checks. The actual UnitCircle and foundational Pochhammer
+source checks passed. Volterra's target, actual source, strongest proved-source
+check and all four compiled outputs passed. The revised Lean files are saved
+in place; no commits or dependency changes were made.
+
+The user approved installation of the conditional repeated-root correction to
+`DLMF.AsymptoticApproximations.frobenius_log_solution`. The canonical theorem
+keeps its name, DLMF 2.7.E6 tag, all original hypotheses and full conclusion;
+it adds only `hdouble : N = 0 → 2 * α₁ + fs 0 - 1 = 0`. For a positive root
+difference, the two existing root hypotheses give the Vieta relation. For zero
+difference, the added condition supplies the repeated root that the logarithmic
+construction needs.
+
+The proof constructs the normalized resonant coefficients, cancels their finite
+obstruction, proves convergence on the full coefficient disc, and proves
+independence by the Wronskian. General coefficient/majorant results and principal
+logarithmic-pair calculus live in the new registered DLMFMathlib modules
+`Analysis.ODE.ResonantCoefficients` and `Analysis.Complex.LogarithmicPair`.
+The exact approved header change is recorded in FrobeniusLogCorrection.json;
+the original counterexample and checked draft remain in FrobeniusLogReview.json.
+
+Installation validation passed: the full 20,234-job build, all four affected
+module targets, complete actual Singularities and DLMFMathlib umbrella checks,
+strict checks of both new support modules and the corrected Frobenius prefix,
+and all 1,329 exact compiled axiom outputs. All outputs use only standard axioms.
+The preservation audit accepts exactly the recorded user-approved header change;
+imports, file lengths, diff cleanliness and all four audit regressions passed.
+There are no additional two-way area pairs. The final source digest matches the
+preservation audit. The cumulative count is 405 admissions removed, including
+this approved statement correction, with 1,791 remaining. The Legendre convergence
+statement is unchanged. No commits, toolchain changes or dependency changes were made.

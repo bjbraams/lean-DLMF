@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import Mathlib.Analysis.Calculus.Deriv.Star
+
 public import DLMF.Airy.Basic.Definitions
 public import DLMF.Bessel.Basic.RegularizedSeries
 
@@ -510,6 +512,13 @@ theorem airyG_conj (z : ℂ) : airyG (conj z) = conj (airyG z) := by
 /-- `Ai` commutes with complex conjugation; in particular it is real on `ℝ`. -/
 theorem airyAi_conj (z : ℂ) : airyAi (conj z) = conj (airyAi z) := by
   simp only [airyAi, airyF_conj, airyG_conj, map_sub, map_mul, conj_ofReal]
+
+/-- The derivative of the Airy function `Ai` commutes with complex conjugation. -/
+theorem airyAiDeriv_conj (z : ℂ) : airyAiDeriv (star z) = star (airyAiDeriv z) := by
+  have hd : HasDerivAt airyAi (star (airyAiDeriv z)) (star z) := by
+    simpa only [Function.comp_def, airyAi_conj, starRingEnd_self_apply, Complex.star_def]
+      using (hasDerivAt_airyAi z).conj_conj
+  exact (hasDerivAt_airyAi (star z)).unique hd
 
 /-- `Bi` commutes with complex conjugation; in particular it is real on `ℝ`. -/
 theorem airyBi_conj (z : ℂ) : airyBi (conj z) = conj (airyBi z) := by

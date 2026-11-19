@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Struve.Asymptotics.IntegratedExpansions
+public import DLMF.Struve.Asymptotics.ScaledPoisson
 
 /-!
 # Large-order expansions of Struve functions (DLMF 11.6.5–11.6.9)
@@ -929,12 +930,6 @@ theorem struveScaledCoeff_initial (lam : ℂ) (hlam : lam ≠ 0) :
       Polynomial.mul_coeff_zero, Polynomial.coeff_X] <;>
     field_simp <;> ring
 
-/-- Identity under the stated parameter and domain assumptions: `(fun ν : ℂ => struveL ν (lam*ν))
-~[sector (π/2-δ)] (fun ν => besselI ν (lam*ν))`. -/
-@[dlmf 11.6.E9]
-theorem struveL_scaled_equiv {lam : ℝ} (hlam : 0 < lam) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π/2) :
-    (fun ν : ℂ => struveL ν (lam*ν)) ~[sector (π/2-δ)] (fun ν => besselI ν (lam*ν)) := by
-  sorry
 
 end DLMF.Struve
 end

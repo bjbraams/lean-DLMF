@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
@@ -17,7 +18,8 @@ Olver, *Asymptotics and Special Functions*, Chapter 3, §9, pp. 89–92,
 synopsis O-3.09. For a complex exponent lambda take rho=(N+Re lambda)/mu.
 The bounds use Mathlib's exact Gamma moments and norm comparison for Bochner integrals.
 Splitting the local interval retains the absolute tail; a measurable bounded exponential
-multiplier controls contributions separated by a phase gap.
+multiplier controls contributions separated by a phase gap. The complex-exponential
+phase-gap bound allows arbitrary measures and complex normed targets, without completeness.
 -/
 
 @[expose] public noncomputable section
@@ -147,6 +149,51 @@ theorem integrableOn_and_norm_integral_exp_le_of_phase_gap {A E : Type*}
     apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
     apply Real.exp_le_exp.mpr
     exact mul_le_mul_of_nonpos_left ht (neg_nonpos.mpr (sub_nonneg.mpr hx))
+  have hiF : IntegrableOn F S ν := hi
+  have hiNew : IntegrableOn (fun t => w t • F t) S ν :=
+    (hiF.norm.const_mul C).mono' (hw.smul hiF.aestronglyMeasurable) hb
+  refine ⟨hiNew.congr (Eventually.of_forall fun t => (heq t).symm), ?_⟩
+  simp_rw [heq]
+  have hbound := norm_integral_le_of_norm_le (hiF.norm.const_mul C) hb
+  rw [integral_const_mul] at hbound
+  simpa only [F, norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] using hbound
+
+open Complex in
+/-- A complex Laplace factor has an exponentially bounded integral when its real phase
+is a.e. separated from zero. The measure and complex normed target are arbitrary;
+completeness, sigma-finiteness and measurability of the domain are unnecessary. -/
+theorem integrableOn_and_norm_integral_cexp_le_of_phase_gap {A E : Type*} [MeasurableSpace A]
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (ν : Measure A) {S : Set A} {p : A → ℝ} {q : A → E} {z : ℂ} {x₀ η : ℝ}
+    (hp : AEStronglyMeasurable p (ν.restrict S)) (hx : x₀ ≤ z.re)
+    (hgap : ∀ᵐ t ∂ν.restrict S, η ≤ p t)
+    (hi : IntegrableOn (fun t => Real.exp (-x₀ * p t) • q t) S ν) :
+    IntegrableOn (fun t => exp (-z * p t) • q t) S ν ∧
+      ‖∫ t in S, exp (-z * p t) • q t ∂ν‖ ≤
+        Real.exp (-(z.re - x₀) * η) * ∫ t in S, Real.exp (-x₀ * p t) * ‖q t‖ ∂ν := by
+  let C := Real.exp (-(z.re - x₀) * η)
+  let w (t : A) : ℂ := exp (((x₀ : ℂ) - z) * p t)
+  let F (t : A) := Real.exp (-x₀ * p t) • q t
+  have hw : AEStronglyMeasurable w (ν.restrict S) :=
+    Complex.continuous_exp.comp_aestronglyMeasurable
+      ((continuous_ofReal.comp_aestronglyMeasurable hp).const_mul ((x₀ : ℂ) - z))
+  have heq (t : A) : exp (-z * p t) • q t = w t • F t := by
+    have he : exp (-z * p t) = w t * (Real.exp (-x₀ * p t) : ℂ) := by
+      dsimp only [w]
+      rw [ofReal_exp, ← exp_add]
+      congr 1
+      push_cast
+      ring
+    rw [he, mul_smul, Complex.coe_smul]
+  have hb : ∀ᵐ t ∂ν.restrict S, ‖w t • F t‖ ≤ C * ‖F t‖ := by
+    filter_upwards [hgap] with t ht
+    rw [norm_smul]
+    apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+    dsimp only [w, C]
+    simp only [norm_exp, mul_re, sub_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
+    apply Real.exp_le_exp.mpr
+    have hmul := mul_le_mul_of_nonpos_left ht (sub_nonpos.mpr hx)
+    nlinarith [hmul]
   have hiF : IntegrableOn F S ν := hi
   have hiNew : IntegrableOn (fun t => w t • F t) S ν :=
     (hiF.norm.const_mul C).mono' (hw.smul hiF.aestronglyMeasurable) hb

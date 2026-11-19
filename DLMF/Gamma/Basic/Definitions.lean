@@ -8,6 +8,7 @@ module
 public import DLMF.Gamma.Basic.Digamma
 public import DLMF.Gamma.Basic.RealDigamma
 public import DLMF.Gamma.Basic.PadicGamma
+import TauCeti.Analysis.Complex.CanonicalProduct.ElementaryFactor
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
@@ -22,6 +23,7 @@ Andrews–Askey–Roy (AAR), *Special Functions*, §1.1 takes Gauss's product as
 is `Complex.GammaSeq_tendsto_Gamma` (and the real analogue), in
 `Mathlib.Analysis.SpecialFunctions.Gamma.Beta` together with the reflection formula
 `Complex.Gamma_mul_Gamma_one_sub`. This file proves Weierstrass's product for `1/Γ`.
+The quadratic factor estimate is imported from TauCeti’s genus-one canonical-product API.
 
 ## Main definitions
 
@@ -86,24 +88,6 @@ theorem harmonic_coe_eq_sum (n : ℕ) :
   push_cast
   simp [one_div]
 
-/-- For `‖z‖ ≤ 1`, `‖(1 + z) e^(-z) - 1‖ ≤ 3 ‖z‖²`. -/
-private lemma norm_one_add_mul_exp_neg_sub_one_le {z : ℂ} (hz : ‖z‖ ≤ 1) :
-    ‖(1 + z) * exp (-z) - 1‖ ≤ 3 * ‖z‖ ^ 2 := by
-  have hz' : ‖-z‖ ≤ 1 := by simpa
-  have h1 : ‖exp (-z) - 1 - (-z)‖ ≤ ‖z‖ ^ 2 := by
-    simpa using norm_exp_sub_one_sub_id_le hz'
-  have h2 : ‖exp (-z) - 1‖ ≤ 2 * ‖z‖ := by
-    simpa using norm_exp_sub_one_le hz'
-  have hEq : (1 + z) * exp (-z) - 1 =
-      (exp (-z) - 1 - (-z)) + z * (exp (-z) - 1) := by ring
-  calc
-    ‖(1 + z) * exp (-z) - 1‖
-      = ‖(exp (-z) - 1 - (-z)) + z * (exp (-z) - 1)‖ := by rw [hEq]
-    _ ≤ ‖exp (-z) - 1 - (-z)‖ + ‖z * (exp (-z) - 1)‖ := norm_add_le _ _
-    _ ≤ ‖z‖ ^ 2 + ‖z‖ * (2 * ‖z‖) := by
-        grw [h1, norm_mul z, h2]
-    _ = 3 * ‖z‖ ^ 2 := by ring
-
 /-- The Weierstrass factors `(1 + s/(n+1)) e^(-s/(n+1))` differ from `1` by a summable sequence. -/
 theorem summable_weierstrassGammaTerm_sub_one (s : ℂ) :
     Summable fun n : ℕ => weierstrassGammaTerm s n - 1 := by
@@ -128,7 +112,10 @@ theorem summable_weierstrassGammaTerm_sub_one (s : ℂ) :
     ‖weierstrassGammaTerm s n - 1‖
       = ‖(1 + s / (n + 1)) * exp (-(s / (n + 1))) - 1‖ := by
         simp [weierstrassGammaTerm, neg_div]
-    _ ≤ 3 * ‖s / (n + 1)‖ ^ 2 := norm_one_add_mul_exp_neg_sub_one_le hz
+    _ ≤ 3 * ‖s / (n + 1)‖ ^ 2 := by
+      -- TauCeti’s genus-one factor estimate cancels the linear exponential term.
+      simpa only [weierstrassFactorOne_def, sub_neg_eq_add, norm_neg] using
+        norm_weierstrassFactorOne_sub_one_le (z := -(s / (n + 1))) (by simpa using hz)
     _ = (3 * ‖s‖ ^ 2) * ((1 : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2) := by
         rw [hnorm]; field
 

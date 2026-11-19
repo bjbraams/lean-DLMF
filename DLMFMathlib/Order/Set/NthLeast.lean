@@ -25,6 +25,7 @@ strict increase in finite cardinality after inserting a smaller element.
 
 * `Set.nthLeast_spec` and `Set.nthLeast_eq_of`: characterization and uniqueness.
 * `Set.exists_encard_inter_Iio_eq`: finite sets contain every rank below their size.
+* `StrictMono.encard_range_inter_Iio_eq`: strictly increasing maps preserve initial-segment counts.
 -/
 
 public noncomputable section
@@ -112,3 +113,35 @@ theorem exists_encard_inter_Iio_eq {S : Set α} {n : ℕ} (hS : S.encard = n)
 
 
 end Set
+
+/-- Exactly `n` elements of the range of a strictly increasing sequence precede its `n`-th
+term. -/
+theorem StrictMono.encard_range_inter_Iio {α : Type*} [LinearOrder α]
+    {f : ℕ → α} (hf : StrictMono f) (n : ℕ) :
+    (range f ∩ Iio (f n)).encard = n := by
+  have hset : range f ∩ Iio (f n) = f '' ((Finset.range n : Finset ℕ) : Set ℕ) := by
+    ext x
+    constructor
+    · rintro ⟨⟨m, rfl⟩, hm⟩
+      exact ⟨m, Finset.mem_range.mpr (hf.lt_iff_lt.mp hm), rfl⟩
+    · rintro ⟨m, hm, rfl⟩
+      exact ⟨⟨m, rfl⟩, hf (Finset.mem_range.mp hm)⟩
+  rw [hset, hf.injective.encard_image, Set.encard_coe_eq_coe_finsetCard, Finset.card_range]
+
+/-- The finite-rank selector recovers a strictly increasing sequence from its range. -/
+theorem StrictMono.nthLeast_range {α : Type*} [LinearOrder α] [Zero α]
+    {f : ℕ → α} (hf : StrictMono f) (n : ℕ) : Set.nthLeast (range f) n = f n := by
+  exact Set.nthLeast_eq_of ⟨n, rfl⟩ (hf.encard_range_inter_Iio n)
+
+/-- A strictly increasing map preserves the number of elements below each indexed value. -/
+theorem StrictMono.encard_range_inter_Iio_eq {ι α : Type*} [LinearOrder ι] [LinearOrder α]
+    {f : ι → α} (hf : StrictMono f) (i : ι) :
+    (Set.range f ∩ Set.Iio (f i)).encard = (Set.Iio i).encard := by
+  have hset : Set.range f ∩ Set.Iio (f i) = f '' Set.Iio i := by
+    ext y
+    constructor
+    · rintro ⟨⟨j, rfl⟩, hj⟩
+      exact ⟨j, hf.lt_iff_lt.mp hj, rfl⟩
+    · rintro ⟨j, hj, rfl⟩
+      exact ⟨⟨j, rfl⟩, hf hj⟩
+  rw [hset, hf.injective.encard_image]

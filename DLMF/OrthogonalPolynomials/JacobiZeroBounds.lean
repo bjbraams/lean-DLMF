@@ -7,6 +7,7 @@ module
 
 public import DLMF.OrthogonalPolynomials.BoundsZeros
 public import DLMFMathlib.Analysis.ODE.SturmComparison
+import DLMF.OrthogonalPolynomials.JacobiZeroAngles
 
 /-!
 # Bounds for individual Jacobi zero angles
@@ -313,23 +314,7 @@ theorem jacobi_zero_angle_bounds {α β : ℝ} (hαsq : α ^ 2 ≤ 1 / 4) (hβsq
   have hβlo : -(1 / 2 : ℝ) ≤ β := by nlinarith [sq_nonneg (β + 1 / 2)]
   have hα : -1 < α := by linarith
   have hβ : -1 < β := by linarith
-  obtain ⟨r, hr, hrange, hroots⟩ := jacobiPolynomialP_zeros_Ioo hα hβ n
-  let θ : Fin n → ℝ := fun i => arccos (r i.rev)
-  have hθ : StrictMono θ := by
-    intro i j hij
-    exact arccos_lt_arccos (hrange j.rev).1.le (hr (Fin.rev_lt_rev.mpr hij)) (hrange i.rev).2.le
-  have hθrange (i : Fin n) : θ i ∈ Ioo 0 π :=
-    ⟨arccos_pos.mpr (hrange i.rev).2, arccos_lt_pi.mpr (hrange i.rev).1⟩
-  have hcos (i : Fin n) : cos (θ i) = r i.rev :=
-    cos_arccos (hrange i.rev).1.le (hrange i.rev).2.le
-  have hroots' (z : ℂ) : jacobiPolynomialP α β n z = 0 ↔ ∃ i, z = (cos (θ i) : ℂ) := by
-    constructor
-    · intro hz
-      obtain ⟨i, hi⟩ := (hroots z).mp hz
-      refine ⟨i.rev, ?_⟩
-      rwa [hcos, Fin.rev_rev]
-    · rintro ⟨i, hi⟩
-      exact (hroots z).mpr ⟨i.rev, by rwa [hcos] at hi⟩
+  obtain ⟨θ, hθ, hθrange, hroots', _⟩ := exists_strictMono_jacobi_zero_angles hα hβ n
   refine ⟨θ, hθ, hθrange, hroots', ?_⟩
   by_cases hn : n = 0
   · subst n

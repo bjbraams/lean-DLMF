@@ -7,7 +7,7 @@ module
 
 public import DLMF.Coulomb.Energy.Basic
 public import DLMF.Coulomb.Energy.RegularSolution
-public import DLMF.Bessel.Modified
+public import DLMF.Bessel.RegularizedSeries
 
 /-!
 # Coulomb functions `f`, `h`: power series in `r` and expansions in `ε`

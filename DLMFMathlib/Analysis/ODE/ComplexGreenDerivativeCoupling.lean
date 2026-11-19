@@ -23,37 +23,6 @@ open scoped Topology
 
 namespace Complex
 
-/-- A full derivative-coupled Green equation and explicit bounds with arbitrary finite
-initial errors. The initial homogeneous coefficients are solved from the actual value
-and derivative at the initial point. Olver, Chapter 7, Theorem 12.1, synopsis O-7.18. -/
-theorem complexGreen_derivative_coupling_error {D : Set ℂ} (hD : IsOpen D)
-    {p q P Q R U V ε : ℂ → ℂ}
-    (han : ∀ f ∈ ({p, q, P, Q, R, U, V, ε} : Set (ℂ → ℂ)), AnalyticOnNhd ℂ f D)
-    (hU : ∀ z ∈ D, deriv (deriv U) z + P z * deriv U z + Q z * U z = 0)
-    (hV : ∀ z ∈ D, deriv (deriv V) z + P z * deriv V z + Q z * V z = 0)
-    (hW : ∀ z ∈ D, U z * deriv V z - deriv U z * V z ≠ 0)
-    (hε : ∀ z ∈ D, deriv (deriv ε) z + p z * deriv ε z + q z * ε z = -R z)
-    {γ : ℝ → ℂ} (hγ : TauCeti.IsPiecewiseC1On γ 0 1)
-    (himage : ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ D) :
-    let W := fun z => U z * deriv V z - deriv U z * V z
-    let P₀ := fun z => ‖U z‖ + ‖V z‖
-    let P₁ := fun z => ‖deriv U z‖ + ‖deriv V z‖
-    let k := fun z => max ‖U z‖ ‖V z‖ / ‖W z‖
-    let C₁ := (ε (γ 0) * deriv V (γ 0) - deriv ε (γ 0) * V (γ 0)) / W (γ 0)
-    let C₂ := (deriv ε (γ 0) * U (γ 0) - ε (γ 0) * deriv U (γ 0)) / W (γ 0)
-    let forcing := fun z => -R z - (p z - P z) * deriv ε z - (q z - Q z) * ε z
-    let A := ∫ t : ℝ in 0..1, k (γ t) * ‖R (γ t)‖ * ‖deriv γ t‖
-    let B := ∫ t : ℝ in 0..1, k (γ t) *
-      (‖p (γ t) - P (γ t)‖ * P₁ (γ t) + ‖q (γ t) - Q (γ t)‖ * P₀ (γ t)) * ‖deriv γ t‖
-    ε (γ 1) = C₁ * U (γ 1) + C₂ * V (γ 1) + ∫ t : ℝ in 0..1,
-      (U (γ t) * V (γ 1) - V (γ t) * U (γ 1)) / W (γ t) * forcing (γ t) * deriv γ t ∧
-    deriv ε (γ 1) = C₁ * deriv U (γ 1) + C₂ * deriv V (γ 1) + ∫ t : ℝ in 0..1,
-      (U (γ t) * deriv V (γ 1) - V (γ t) * deriv U (γ 1)) / W (γ t) *
-        forcing (γ t) * deriv γ t ∧
-    ‖ε (γ 1)‖ / P₀ (γ 1) ≤ (max ‖C₁‖ ‖C₂‖ + A) * Real.exp B ∧
-      ‖deriv ε (γ 1)‖ / P₁ (γ 1) ≤ (max ‖C₁‖ ‖C₂‖ + A) * Real.exp B := by
-  sorry
-
 /-- An actual integrable initial tail gives a derivative-coupled residual correction,
 the absolutely convergent Green equation, zero normalized endpoint errors, and explicit
 value/derivative majorants. Olver, Chapter 7, Theorem 12.1, synopsis O-7.18. -/

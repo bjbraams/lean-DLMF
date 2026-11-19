@@ -8,6 +8,10 @@ module
 public import DLMF.AsymptoticApproximations.ODE.Singularities
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
+import Mathlib.Analysis.Analytic.Constructions
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Tactic.LinearCombination
+
 /-!
 # Literal rank-one normalization, differentiated expansions and analytic parameters
 
@@ -118,7 +122,50 @@ theorem ParameterData.analyticOnNhd_exponent_coeff {U : Set ℂ} (D : ParameterD
         (D.coefficientSeries u) (D.perturbationSeries u) lam) U ∧
       ∀ n, AnalyticOnNhd ℂ (fun u => rankOneCoeff
         (D.coefficientSeries u) (D.perturbationSeries u) lam n) U := by
-  sorry
+  intro first lam
+  have hden : D.constantCoefficient + 2 * lam ≠ 0 := by
+    have hs := D.roots_sum
+    have hn := D.roots_ne
+    cases first with
+    | false =>
+      simp only [lam, Bool.false_eq_true, ite_false]
+      intro he
+      apply hn
+      linear_combination hs - he
+    | true =>
+      simp only [lam, ite_true]
+      intro he
+      apply hn
+      linear_combination he - hs
+  have hdenu (u : ℂ) (hu : u ∈ U) : D.coefficientSeries u 0 + 2 * lam ≠ 0 := by
+    rw [D.leading_coefficient u hu]
+    exact hden
+  have hmu : AnalyticOnNhd ℂ (fun u => rankOneExponent
+      (D.coefficientSeries u) (D.perturbationSeries u) lam) U := by
+    intro u hu
+    exact ((((D.analyticOnNhd_coefficientSeries 1 u hu).mul analyticAt_const).add
+      (D.analyticOnNhd_perturbationSeries 1 u hu)).neg).div
+      ((D.analyticOnNhd_coefficientSeries 0 u hu).add analyticAt_const) (hdenu u hu)
+  refine ⟨hmu, fun n => ?_⟩
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    cases n with
+    | zero => simpa only [rankOneCoeff] using (analyticOnNhd_const (v := (1 : ℂ)) (s := U))
+    | succ n =>
+      simp only [rankOneCoeff]
+      refine (((analyticOnNhd_const.sub hmu).mul (analyticOnNhd_const.sub hmu)).mul
+        (ih n (by omega)) |>.add ?_).div
+          (((D.analyticOnNhd_coefficientSeries 0).add analyticOnNhd_const).mul
+            analyticOnNhd_const) ?_
+      · apply Finset.analyticOnNhd_fun_sum
+        intro r _
+        exact (((analyticOnNhd_const.mul (D.analyticOnNhd_coefficientSeries (r + 2))).add
+          (D.analyticOnNhd_perturbationSeries (r + 2)) |>.sub
+            (((analyticOnNhd_const.sub analyticOnNhd_const).sub hmu).mul
+              (D.analyticOnNhd_coefficientSeries (r + 1)))).mul
+                (ih (n - r) (by omega)))
+      · intro u hu
+        exact mul_ne_zero (hdenu u hu) (by exact_mod_cast Nat.succ_ne_zero n)
 
 /-- Canonical-at-infinity solutions are jointly analytic locally in the parameter and
 on the entire lifted exterior. Every differentiated remainder is locally uniform in

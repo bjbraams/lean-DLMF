@@ -280,3 +280,71 @@ theorem IsLittleO.integral_Ioi_rpow {f : ℝ → E} {a r : ℝ} (ha : 0 < a)
   field_simp [show r + 1 ≠ 0 by linarith]
 
 end Asymptotics
+
+/-!
+## Power-tail estimates and finite right endpoints
+
+Big-oh estimates pass to actual initial and tail integrals without target completeness.
+The local-integrability adapters use Mathlib's `IsBigO.integrableAtFilter` with only
+almost everywhere strong measurability on the original interval; the integral estimates
+use Mathlib's exact real-power integrals.
+-/
+
+namespace Asymptotics
+/-- An integrable power majorant at infinity gives an integrable tail as soon as the
+function is almost everywhere strongly measurable on a half-line. -/
+theorem IsBigO.exists_integrableOn_Ioi_of_rpow {F : Type*} [NormedAddCommGroup F]
+    {f : ℝ → F} {a r : ℝ} (hfm : AEStronglyMeasurable f (volume.restrict (Ioi a)))
+    (h : f =O[atTop] fun t : ℝ => t ^ r) (hr : r < -1) :
+    ∃ R : ℝ, a ≤ R ∧ IntegrableOn f (Ioi R) := by
+  have hfi := h.integrableAtFilter
+    ⟨Ioi a, Ioi_mem_atTop a, hfm⟩ (integrableAtFilter_rpow_atTop_iff.mpr hr)
+  obtain ⟨s, hs, hi⟩ := hfi
+  obtain ⟨R, hR⟩ := eventually_atTop.mp hs
+  refine ⟨max a R, le_max_left _ _, hi.mono_set fun t ht => ?_⟩
+  exact hR t ((le_max_right a R).trans ht.le)
+
+/-- A locally integrable power majorant at a finite right endpoint gives integrability
+on some endpoint interval, assuming only almost everywhere strong measurability. -/
+theorem IsBigO.exists_integrableOn_Ioo_zero_of_rpow {F : Type*} [NormedAddCommGroup F]
+    {f : ℝ → F} {a r : ℝ} (ha : 0 < a)
+    (hfm : AEStronglyMeasurable f (volume.restrict (Ioo 0 a)))
+    (h : f =O[𝓝[>] 0] fun t : ℝ => t ^ r) (hr : -1 < r) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ a ∧ IntegrableOn f (Ioo 0 δ) := by
+  have hp : IntegrableAtFilter (fun t : ℝ => t ^ r) (𝓝[>] 0) volume :=
+    ⟨Ioo 0 1, Ioo_mem_nhdsGT zero_lt_one,
+      (intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).mpr hr⟩
+  obtain ⟨s, hs, hi⟩ := h.integrableAtFilter ⟨Ioo 0 a, Ioo_mem_nhdsGT ha, hfm⟩ hp
+  obtain ⟨δ, hδ, hsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.mp hs
+  refine ⟨min a δ, lt_min ha hδ, min_le_left _ _, hi.mono_set fun t ht => ?_⟩
+  exact hsub ⟨ht.1, ht.2.le.trans (min_le_right a δ)⟩
+
+/-- Integrable big-oh power bounds at zero give the corresponding big-oh initial-integral
+bounds in arbitrary normed real vector spaces, without target completeness. -/
+theorem IsBigO.integral_Ioo_zero_rpow {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {f : ℝ → F} {a r : ℝ} (ha : 0 < a)
+    (hf : IntegrableOn f (Ioo 0 a))
+    (h : f =O[𝓝[>] 0] fun t : ℝ => t ^ r) (hr : -1 < r) :
+    (fun x => ∫ t in Ioo 0 x, f t) =O[𝓝[>] 0] fun x : ℝ => x ^ (r + 1) := by
+  obtain ⟨C, _, hCb⟩ := h.exists_pos
+  obtain ⟨δ, hδ, hsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.mp hCb.bound
+  refine IsBigO.of_bound (C / (r + 1)) ?_
+  filter_upwards [Ioo_mem_nhdsGT ha, Ioo_mem_nhdsGT hδ] with x hxa hxδ
+  have hx : 0 < x := hxa.1
+  have hfi : IntegrableOn f (Ioo 0 x) := hf.mono_set (Ioo_subset_Ioo le_rfl hxa.2.le)
+  have hgi : IntegrableOn (fun t : ℝ => C * t ^ r) (Ioo 0 x) :=
+    ((intervalIntegral.integrableOn_Ioo_rpow_iff hx).mpr hr).const_mul C
+  calc
+    ‖∫ t in Ioo 0 x, f t‖ ≤ ∫ t in Ioo 0 x, ‖f t‖ := norm_integral_le_integral_norm _
+    _ ≤ ∫ t in Ioo 0 x, C * t ^ r := by
+      apply integral_mono_ae hfi.norm hgi
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      have hb : ‖f t‖ ≤ C * ‖t ^ r‖ := hsub ⟨ht.1, ht.2.le.trans hxδ.2.le⟩
+      simpa only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg ht.1.le _)] using hb
+    _ = C / (r + 1) * ‖x ^ (r + 1)‖ := by
+      rw [integral_const_mul, ← integral_Ioc_eq_integral_Ioo,
+        ← intervalIntegral.integral_of_le hx.le,
+        integral_rpow (Or.inl hr), Real.zero_rpow (by linarith : r + 1 ≠ 0),
+        sub_zero, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hx.le _)]
+      ring
+end Asymptotics

@@ -7,18 +7,23 @@ module
 
 public import DLMFMathlib.Analysis.Asymptotics.Watson
 public import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Watson's lemma in a sector
 
 The Laplace transform `∫₀^∞ e^{-zt} F(t) dt` has the asymptotic expansion of Watson's lemma as
-`z → ∞` in every closed sector `|arg z| ≤ π/2 - δ`, described here by `δ |z| ≤ re z`
+`z → ∞` in closed right sectors `δ |z| ≤ re z`, with `δ > 0`
 (Temme, *Special Functions*, Theorem 2.4).
 
 ## Main results
 
 * `integral_cpow_mul_cexp_neg_mul_Ioi`: `∫₀^∞ t^{s-1} e^{-zt} dt = Γ(s) z^{-s}` for `re s > 0`,
   `re z > 0`.
+* `Asymptotics.isLittleO_cexp_neg_mul_cpow_sectorAtTop`: exponential decay dominates
+  every principal complex power in a closed right sector.
+* `Asymptotics.tendsto_ofReal_atTop_sectorAtTop`: the positive axis lies in every sector
+  with relative real-part bound at most one.
 * `Asymptotics.sectorAtTop`: the filter `z → ∞` with `δ |z| ≤ re z`.
 * `hasAsymptoticExpansion_integral_cexp_smul_sector`: Watson's lemma in a sector.
 -/
@@ -163,6 +168,57 @@ theorem eventually_sectorAtTop {δ : ℝ} {p : ℂ → Prop} {R : ℝ}
 theorem tendsto_norm_sectorAtTop (δ : ℝ) : Tendsto (fun z : ℂ => ‖z‖) (sectorAtTop δ) atTop :=
   tendsto_comap.mono_left inf_le_left
 
+/-- The positive real axis tends to every sector whose relative real-part bound is at most one. -/
+theorem tendsto_ofReal_atTop_sectorAtTop {δ : ℝ} (hδ : δ ≤ 1) :
+    Tendsto (fun x : ℝ => (x : ℂ)) atTop (sectorAtTop δ) := by
+  rw [sectorAtTop]
+  apply tendsto_inf.mpr
+  constructor
+  · apply tendsto_comap_iff.mpr
+    simpa only [Function.comp_def, norm_real, _root_.Real.norm_eq_abs] using
+      tendsto_abs_atTop_atTop
+  · apply tendsto_principal.mpr
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
+    simpa only [mem_ofPred_eq, norm_real, _root_.Real.norm_eq_abs,
+      abs_of_nonneg hx, ofReal_re] using mul_le_of_le_one_left hx hδ
+
+/-- Exponential decay dominates every principal complex power in a closed right sector. -/
+theorem isLittleO_cexp_neg_mul_cpow_sectorAtTop {c δ : ℝ}
+    (hc : 0 < c) (hδ : 0 < δ) (s : ℂ) :
+    (fun z : ℂ => exp (-(c : ℂ) * z)) =o[sectorAtTop δ] (fun z : ℂ => z ^ s) := by
+  have hne : ∀ᶠ z in sectorAtTop δ, z ≠ 0 := by
+    filter_upwards [(tendsto_norm_sectorAtTop δ).eventually (eventually_gt_atTop 0)]
+      with z hz using norm_pos_iff.mp hz
+  apply (isLittleO_iff_tendsto' (hne.mono fun z hz =>
+    fun he => False.elim ((cpow_ne_zero_iff.mpr (Or.inl hz)) he))).mpr
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+  have hlim := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (-s.re) (c * δ) (mul_pos hc hδ)).comp
+    (tendsto_norm_sectorAtTop δ)
+  have hlim' := hlim.const_mul (Real.exp (Real.pi * |s.im|))
+  simp only [mul_zero, Function.comp_def] at hlim'
+  apply squeeze_zero' (Eventually.of_forall fun z => norm_nonneg _) ?_ hlim'
+  refine eventually_sectorAtTop (R := 1) fun z hz hzs => ?_
+  have hz0 : z ≠ 0 := by intro he; simp only [he, norm_zero] at hz; linarith
+  have harg : arg z * s.im ≤ Real.pi * |s.im| := by
+    calc
+      arg z * s.im ≤ |arg z * s.im| := le_abs_self _
+      _ = |arg z| * |s.im| := abs_mul _ _
+      _ ≤ Real.pi * |s.im| := mul_le_mul_of_nonneg_right (abs_arg_le_pi z) (abs_nonneg _)
+  have he : Real.exp (-c * z.re) ≤ Real.exp (-(c * δ) * ‖z‖) := by
+    apply Real.exp_le_exp.mpr
+    nlinarith
+  rw [norm_div, norm_exp, norm_cpow_of_ne_zero hz0]
+  simp only [mul_re, neg_re, neg_im, ofReal_re, ofReal_im, neg_zero, zero_mul, sub_zero]
+  calc
+    Real.exp (-c * z.re) / (‖z‖ ^ s.re / Real.exp (arg z * s.im)) =
+        Real.exp (arg z * s.im) * ‖z‖ ^ (-s.re) * Real.exp (-c * z.re) := by
+      rw [Real.rpow_neg (norm_nonneg _)]
+      simp only [div_eq_mul_inv, inv_inv, mul_inv]
+      ring
+    _ ≤ Real.exp (Real.pi * |s.im|) * ‖z‖ ^ (-s.re) * Real.exp (-(c * δ) * ‖z‖) := by
+      gcongr
+    _ = _ := by ring
+
 end Asymptotics
 
 section Sector
@@ -199,7 +255,7 @@ theorem isBigO_integral_cexp_smul_sector {G : ℝ → V} {s c δ : ℝ} (hs : 0 
     (hG : G =O[𝓝[>] 0] fun t => t ^ (s - 1)) :
     (fun z : ℂ => ∫ t in Ioi (0 : ℝ), Complex.exp (-(z * t)) • G t) =O[sectorAtTop δ]
       fun z => ‖z‖ ^ (-s) := by
-  set c' := max c 0 with hc'
+  set c' := max c 0
   have hc'0 : 0 ≤ c' := le_max_right _ _
   -- the bound near `0`
   obtain ⟨K, hK, hKw⟩ := hG.exists_pos
@@ -214,11 +270,10 @@ theorem isBigO_integral_cexp_smul_sector {G : ℝ → V} {s c δ : ℝ} (hs : 0 
     rwa [Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos ht.1 _)] at h
   -- the tail constant
   have hcint := hint.exp_neg_mul_smul_of_le (w := c' + 1) (by linarith [le_max_left c 0])
-  set A := ∫ t in Ioi (0 : ℝ), Real.exp (-(c' + 1) * t) * ‖G t‖ with hA
+  set A := ∫ t in Ioi (0 : ℝ), Real.exp (-(c' + 1) * t) * ‖G t‖
   have hAint : IntegrableOn (fun t => Real.exp (-(c' + 1) * t) * ‖G t‖) (Ioi 0) :=
     IntegrableOn.congr_fun hcint.norm (fun t _ => by simp [norm_smul, Real.abs_exp])
       measurableSet_Ioi
-  have hA0 : 0 ≤ A := setIntegral_nonneg measurableSet_Ioi fun t _ => by positivity
   -- the exponential is smaller than any power
   have hexp : ∀ᶠ r in atTop, Real.exp (-(d * δ) * r) ≤ r ^ (-s) := by
     have h := (isLittleO_rpow_exp_pos_mul_atTop s (by positivity : 0 < d * δ)).bound one_pos
@@ -269,7 +324,6 @@ theorem isBigO_integral_cexp_smul_sector {G : ℝ → V} {s c δ : ℝ} (hs : 0 
     have hpow : z.re ^ (-s) ≤ δ ^ (-s) * ‖z‖ ^ (-s) := by
       rw [← Real.mul_rpow hδ.le hzpos.le]
       exact Real.rpow_le_rpow_of_nonpos (by positivity) hzs (by linarith)
-    have hΓ := Real.Gamma_pos_of_pos hs
     calc K * ∫ t in Ioc (0 : ℝ) d, Real.exp (-z.re * t) * t ^ (s - 1)
         ≤ K * (Real.Gamma s * (δ ^ (-s) * ‖z‖ ^ (-s))) := by
           gcongr; exact hle.trans (by gcongr)
@@ -338,7 +392,7 @@ theorem hasAsymptoticExpansion_integral_cexp_smul_sector {F : ℝ → V} {a : �
       (fun n => Complex.Gamma ((n : ℂ) + μ) • a n)
       (fun z => ∫ t in Ioi (0 : ℝ), Complex.exp (-(z * t)) • F t) := by
   intro N
-  set c' := max c 0 + 1 with hc'
+  set c' := max c 0 + 1
   have hcc' : c ≤ c' := by linarith [le_max_left c 0]
   have hc'0 : 0 < c' := by linarith [le_max_right c 0]
   set G : ℝ → V := fun t => F t - ∑ n ∈ range N, ((t : ℂ) ^ ((n : ℂ) + μ - 1)) • a n with hG

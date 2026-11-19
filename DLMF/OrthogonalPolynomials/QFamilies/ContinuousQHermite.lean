@@ -155,18 +155,10 @@ private lemma integral_exp_int_mul (j : ℤ) :
         Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
     rw [h, sub_self, zero_div]
 
-/-- Complex conjugation of `(a;q)_∞` for real `q`. -/
-private lemma conj_qPochhammerInf (a : ℂ) {q : ℝ} (hq : |q| < 1) :
+/-- Complex conjugation of `(a;q)_∞` for every real base. -/
+private lemma conj_qPochhammerInf (a : ℂ) (q : ℝ) :
     (starRingEnd ℂ) (qPochhammerInf a q) = qPochhammerInf ((starRingEnd ℂ) a) q := by
-  have hq' : ‖(q : ℂ)‖ < 1 := by simpa using hq
-  have h := ((multipliable_one_sub_mul_pow (w := a) hq').hasProd).map (starRingEnd ℂ)
-    Complex.continuous_conj
-  unfold qPochhammerInf
-  refine h.tprod_eq.symm.trans ?_
-  congr 1
-  funext k
-  simp [map_sub, map_mul, map_pow, Complex.conj_ofReal]
-
+  simpa only [Complex.conj_ofReal] using DLMF.QSeries.conj_qPochhammerInf a (q : ℂ)
 
 /-- The weight `|(e^{2iθ};q)_∞|²`. -/
 private def weight (q θ : ℝ) : ℂ := ((‖qPochhammerInf (cexp (2 * I * θ)) q‖ ^ 2 : ℝ) : ℂ)
@@ -198,7 +190,7 @@ private lemma weight_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (θ : ℝ) :
     simp [map_mul, Complex.conj_ofReal, map_ofNat]
   have hW : weight q θ = qPochhammerInf z q * (starRingEnd ℂ) (qPochhammerInf z q) := by
     rw [weight, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  rw [hW, conj_qPochhammerInf z (by rw [abs_of_pos hq0]; exact hq1), hconj,
+  rw [hW, conj_qPochhammerInf z q, hconj,
     qPochhammerInf_shift (a := z⁻¹) hq', show z⁻¹ * (q : ℂ) = q / z by field_simp,
     show qPochhammerInf z q * ((1 - z⁻¹) * qPochhammerInf (q / z) q) =
       (1 - z⁻¹) * (qPochhammerInf (q / z) q * qPochhammerInf z q) by ring,
@@ -309,12 +301,12 @@ private lemma continuousQHermiteLaurent_exp_neg {Q : ℂ} (hQ : ‖Q‖ < 1) (n 
 
 
 /-- The weight is even. -/
-private lemma weight_neg {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (θ : ℝ) :
+private lemma weight_neg (q θ : ℝ) :
     weight q (-θ) = weight q θ := by
   unfold weight
   have h : cexp (2 * I * ((-θ : ℝ) : ℂ)) = (starRingEnd ℂ) (cexp (2 * I * θ)) := by
     rw [← Complex.exp_conj]; congr 1; simp [map_mul, map_ofNat]
-  rw [h, ← conj_qPochhammerInf _ (by rw [abs_of_pos hq0]; exact hq1), Complex.norm_conj]
+  rw [h, ← conj_qPochhammerInf _ q, Complex.norm_conj]
 
 /-- The coefficient sum at an even frequency. -/
 private lemma tsum_coef_even (Q : ℂ) {a t : ℤ} (ha : a = -2 * t) :
@@ -455,7 +447,7 @@ theorem continuousQHermite_orthogonality {q : ℝ} (hq : 0 < q) (hq1 : q < 1) (m
       congr 1; funext θ
       simp only [hF]
       rw [continuousQHermiteLaurent_exp_neg hq', continuousQHermiteLaurent_exp_neg hq',
-        weight_neg hq hq1]
+        weight_neg q]
     rw [hneg]; ring
   have hsym : ∀ m n, F m n = F n m := fun m n => by
     funext θ; simp only [hF]; ring

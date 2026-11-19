@@ -7,6 +7,7 @@ module
 
 public import DLMF.QHypergeometric.Basic
 public import DLMF.Bailey
+import DLMF.QHypergeometric.SixPhiFiveCleared
 
 /-!
 # Root-free very-well-poised basic series
@@ -16,11 +17,13 @@ The canonical Bailey numerator `unitD` cancels `(1-a)` before evaluation,
 so the series has its intended values at `a = 0` and `a = 1` and is independent
 of a chosen square-root sign. Other upper parameters are nonzero when their
 complementary quotients `aq/b` are interpreted analytically.
+The Rogers summation follows from its fully cleared form and a geometric majorant;
+its removable central parameters are retained.
 -/
 
 public noncomputable section
 
-open Complex
+open Complex DLMF.QSeries
 
 namespace DLMF.QHypergeometric.VeryWellPoised
 
@@ -71,7 +74,19 @@ theorem coefficient_one {q : ℂ} (hq : ‖q‖ < 1) (b : List ℂ) (n : ℕ) :
     coefficient 1 b q n = if n = 0 then 1 else
       (1 + q ^ n) * DLMF.QHypergeometric.qPochhammerList b q n /
         DLMF.QHypergeometric.qPochhammerList (b.map fun u => q / u) q n := by
-  sorry
+  cases n with
+  | zero => simp
+  | succ n =>
+    have hQ := qPochhammer_self_ne_zero hq (n + 1)
+    simp only [coefficient, DLMF.Bailey.unitD, one_mul, Nat.succ_ne_zero,
+      ite_false]
+    rw [qPochhammer_succ] at hQ ⊢
+    have hfactor : 1 - q ^ (2 * (n + 1)) = (1 - q * q ^ n) * (1 + q ^ (n + 1)) := by
+      ring
+    rw [hfactor]
+    have hQ0 := left_ne_zero_of_mul hQ
+    have hQ1 := right_ne_zero_of_mul hQ
+    field_simp [hQ0, hQ1]
 
 /-- The root-free coefficient is exactly the paired-square-root basic-series coefficient
 where the latter is regular. Andrews–Askey–Roy, *Special Functions*, §12.3,
@@ -83,7 +98,16 @@ theorem qPhiTerm_eq_coefficient {a q : ℂ} (b : List ℂ) (z : ℂ) (n : ℕ)
     qPhiTerm ([a, q * sqrt a, -q * sqrt a] ++ b)
       ([sqrt a, -sqrt a] ++ b.map (fun u => a * q / u)) q z n =
       coefficient a b q n * z ^ n := by
-  sorry
+  have h := veryWellPoised_factor_eq_unitD n hregular
+  simp only [qPhiTerm, qPhiExponent, List.length_append, List.length_cons,
+    List.length_nil, List.length_map, Nat.cast_add, Nat.cast_one, zero_add]
+  simp only [qPochhammerList, List.map_append, List.map_cons, List.map_nil,
+    List.prod_append, List.prod_cons, List.prod_nil, mul_one] at h ⊢
+  have he : (1 : ℤ) + (1 + 1 + b.length) - (1 + 1 + 1 + b.length) = 0 := by omega
+  rw [he, zpow_zero, mul_one]
+  rw [coefficient, qPochhammerList, qPochhammerList]
+  rw [← h]
+  ring
 
 /-- Rogers's nonterminating very-well-poised summation in the canceled convention.
 Andrews–Askey–Roy, *Special Functions*, equation (12.3.6), pp. 588–589
@@ -98,7 +122,53 @@ theorem hasSum_six_phi_five {a b c d q : ℂ} (hqzero : q ≠ 0) (hq : ‖q‖ <
         a * q / (b * d), a * q / (c * d)] q /
         DLMF.QHypergeometric.qPochhammerListInf [a * q / b, a * q / c, a * q / d,
           a * q / (b * c * d)] q) := by
-  sorry
+  let D := qPochhammerInf (a * q / b) q * qPochhammerInf (a * q / c) q *
+    qPochhammerInf (a * q / d) q
+  have hD0 (u : ℂ) (hu : u ∈ [a * q / b, a * q / c, a * q / d]) :
+      qPochhammerInf u q ≠ 0 := qPochhammerInf_ne_zero hq
+        (fun j hj => hlower u hu j (sub_eq_zero.mp hj).symm)
+  have hD : D ≠ 0 := mul_ne_zero (mul_ne_zero (hD0 _ (by simp))
+    (hD0 _ (by simp))) (hD0 _ (by simp))
+  have hfinite (u : ℂ) (hu : u ∈ [a * q / b, a * q / c, a * q / d]) (n : ℕ) :
+      qPochhammer u q n ≠ 0 :=
+    qPochhammer_ne_zero_of_mem_qDenominatorRegular hq hlower hu n
+  have hterm (n : ℕ) :
+      D⁻¹ * SixPhiFiveCleared.term b c d q a n =
+        coefficient a [b, c, d] q n * (a * q / (b * c * d)) ^ n := by
+    have hmul : SixPhiFiveCleared.term b c d q a n =
+        D * (coefficient a [b, c, d] q n * (a * q / (b * c * d)) ^ n) := by
+      unfold SixPhiFiveCleared.term SixPhiFiveCleared.coefficient coefficient
+      dsimp only [D]
+      rw [qPochhammerInf_mul_qPochhammer hq n (a := a * q / b),
+        qPochhammerInf_mul_qPochhammer hq n (a := a * q / c),
+        qPochhammerInf_mul_qPochhammer hq n (a := a * q / d)]
+      simp only [qPochhammerList, List.map_cons, List.map_nil, List.prod_cons,
+        List.prod_nil, mul_one]
+      field_simp [hfinite (a * q / b) (by simp) n,
+        hfinite (a * q / c) (by simp) n, hfinite (a * q / d) (by simp) n,
+        qPochhammer_self_ne_zero hq n]
+    rw [hmul, ← mul_assoc, inv_mul_cancel₀ hD, one_mul]
+  have hmajor := SixPhiFiveCleared.exists_norm_term_le hq b c d (norm_nonneg a)
+  obtain ⟨M, hM, hbound⟩ := hmajor
+  have hconv' : ‖a‖ * ‖q / (b * c * d)‖ < 1 := by
+    simpa only [show a * q / (b * c * d) = a * (q / (b * c * d)) by ring,
+      norm_mul] using hconv
+  have hs : Summable (SixPhiFiveCleared.term b c d q a) :=
+    Summable.of_norm_bounded
+      ((summable_geometric_of_lt_one (by positivity) hconv').mul_left M)
+      (fun n => hbound a le_rfl n)
+  have he := hs.hasSum
+  rw [SixPhiFiveCleared.tsum_term_eq_productSide hqzero hq
+    (by rwa [norm_div, div_lt_one (norm_pos_iff.mpr (mul_ne_zero (mul_ne_zero hb hc) hd))]
+      at hconv)] at he
+  have hmul := he.mul_left D⁻¹
+  simp_rw [hterm] at hmul
+  convert hmul using 1
+  unfold SixPhiFiveCleared.productSide
+  simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons,
+    List.prod_nil, mul_one]
+  dsimp only [D]
+  ring
 
 
 /-- Jackson's finite summation with the central removable value retained.

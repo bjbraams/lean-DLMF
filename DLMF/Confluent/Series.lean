@@ -7,7 +7,7 @@ module
 
 public import DLMF.Confluent.Whittaker
 public import DLMF.Confluent.WhittakerBuchholz
-public import DLMF.Bessel.Modified
+public import DLMF.Bessel.RegularizedSeries
 public import DLMF.Bessel.NeumannSeries
 public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.RingTheory.PowerSeries.Exp

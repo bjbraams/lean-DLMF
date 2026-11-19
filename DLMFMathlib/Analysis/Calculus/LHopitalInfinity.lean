@@ -20,6 +20,7 @@ is required.
 * `deriv.lhopital_infty_nhdsNE`: L'Hôpital's rule at a punctured finite point when the
   denominator is unbounded in absolute value.
 * `deriv.lhopital_infty_nhdsLT`: the corresponding one-sided endpoint rule.
+* `deriv.lhopital_infty_atTop`: the corresponding rule at positive infinity.
 
 ## Implementation notes
 
@@ -211,6 +212,34 @@ theorem lhopital_infty_nhdsLT {f g : ℝ → ℝ} {a l : ℝ}
   have hlocal (z : ℝ) (hz : z ∈ Icc d x) := hall
     (show z ∈ Ioo c a from ⟨hcd.trans_le hz.1, hz.2.trans_lt hx.2⟩)
   have hinc := abs_increment_sub_mul_le_of_deriv_div_bound hx.1
+    (fun z hz => (hlocal z hz).1) (fun z hz => (hlocal z hz).2.1)
+    (fun z hz => (hlocal z (Ioo_subset_Icc_self hz)).2.2.1)
+    (fun z hz => (hlocal z (Ioo_subset_Icc_self hz)).2.2.2)
+  rw [Real.dist_eq]
+  exact abs_quotient_sub_lt_of_increment_bound hε ha.1 ha.2.1 ha.2.2 hinc
+
+/-- L'Hôpital's rule at positive infinity when the absolute denominator tends to infinity.
+No limit of the numerator is required. -/
+theorem lhopital_infty_atTop {f g : ℝ → ℝ} {l : ℝ}
+    (hf : ∀ᶠ x in atTop, DifferentiableAt ℝ f x)
+    (hg : ∀ᶠ x in atTop, DifferentiableAt ℝ g x)
+    (hg' : ∀ᶠ x in atTop, deriv g x ≠ 0)
+    (hgtop : Tendsto (fun x => |g x|) atTop atTop)
+    (hdiv : Tendsto (fun x => deriv f x / deriv g x) atTop (𝓝 l)) :
+    Tendsto (fun x => f x / g x) atTop (𝓝 l) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  have hder := (Metric.tendsto_nhds.mp hdiv) (ε / 4) (by positivity)
+  have hevent : ∀ᶠ x in atTop, DifferentiableAt ℝ f x ∧ DifferentiableAt ℝ g x ∧
+      deriv g x ≠ 0 ∧ |deriv f x / deriv g x - l| ≤ ε / 4 := by
+    filter_upwards [hf, hg, hg', hder] with x hfx hgx hgx' hx
+    exact ⟨hfx, hgx, hgx', (by simpa only [Real.dist_eq] using hx.le)⟩
+  obtain ⟨c, hall⟩ := eventually_atTop.1 hevent
+  have hanchor := eventually_quotient_anchor_bounds (F := f c) (G := g c)
+    (l := l) hgtop hε
+  filter_upwards [eventually_gt_atTop c, hanchor] with x hx ha
+  have hlocal (z : ℝ) (hz : z ∈ Icc c x) := hall z hz.1
+  have hinc := abs_increment_sub_mul_le_of_deriv_div_bound hx
     (fun z hz => (hlocal z hz).1) (fun z hz => (hlocal z hz).2.1)
     (fun z hz => (hlocal z (Ioo_subset_Icc_self hz)).2.2.1)
     (fun z hz => (hlocal z (Ioo_subset_Icc_self hz)).2.2.2)

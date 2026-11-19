@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.ODE.Singularities
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Inhomogeneous rank-one Laurent coefficients and finite sectorial expansions
@@ -69,13 +71,91 @@ theorem operatorCoefficient_def (pc qc : ℕ → ℂ) (α : ℂ) (a : ℕ → �
         if 2 ≤ n then (α - ((n - 2 : ℕ) : ℂ)) * (α - ((n - 1 : ℕ) : ℂ)) * a (n - 2)
         else 0 := rfl
 
+/-- The highest new coefficient enters the inhomogeneous Laurent operator with
+coefficient `q₀`; the other terms use only earlier coefficients. -/
+theorem operatorCoefficient_succ (pc qc : ℕ → ℂ) (α : ℂ) (a : ℕ → ℂ) (n : ℕ) :
+    operatorCoefficient pc qc α a (n + 1) = qc 0 * a (n + 1) +
+      (∑ s : Fin (n + 1), (qc (n + 1 - s) + (α - (s : ℂ)) * pc (n - s)) * a s) +
+      (if n = 0 then 0 else
+        (α - ((n - 1 : ℕ) : ℂ)) * (α - (n : ℂ)) * a (n - 1)) := by
+  rw [operatorCoefficient, Fin.sum_univ_castSucc]
+  simp only [Fin.val_castSucc, Fin.val_last, Nat.sub_self, Nat.add_sub_cancel,
+    Finset.sum_add_distrib, add_mul]
+  have hi : (if 2 ≤ n + 1 then
+      (α - ((n + 1 - 2 : ℕ) : ℂ)) * (α - ((n + 1 - 1 : ℕ) : ℂ)) * a (n + 1 - 2)
+      else 0) =
+      (if n = 0 then 0 else
+        (α - ((n - 1 : ℕ) : ℂ)) * (α - (n : ℂ)) * a (n - 1)) := by
+    by_cases hn : n = 0
+    · subst n; norm_num
+    · rw [ite_eq_left (by omega), ite_eq_right hn,
+        show n + 1 - 2 = n - 1 by omega, Nat.add_sub_cancel]
+  simp only [Nat.add_sub_cancel] at hi
+  rw [hi]
+  ring
+
+
+/-- When the first two indicial coefficients cancel, the next Laurent coefficient is
+triangular with leading multiplier `-(n+1) P₀`. -/
+theorem operatorCoefficient_add_two {P Q : ℕ → ℂ} {μ : ℂ}
+    (hQ0 : Q 0 = 0) (hQ1 : Q 1 + μ * P 0 = 0) (a : ℕ → ℂ) (n : ℕ) :
+    operatorCoefficient P Q μ a (n + 2) =
+      -(n + 1 : ℂ) * P 0 * a (n + 1) +
+        (∑ s : Fin (n + 1), (Q (n + 2 - s) + (μ - (s : ℂ)) * P (n + 1 - s)) * a s) +
+        (μ - (n : ℂ)) * (μ - (n + 1 : ℂ)) * a n := by
+  rw [show n + 2 = (n + 1) + 1 by omega, operatorCoefficient_succ, hQ0, zero_mul, zero_add,
+    Fin.sum_univ_castSucc]
+  simp only [Fin.val_castSucc, Fin.val_last, Nat.add_sub_cancel,
+    Nat.add_sub_cancel_left, Nat.sub_self,
+    Nat.add_one_ne_zero, ite_false]
+  have hcoef : Q 1 + (μ - ((n + 1 : ℕ) : ℂ)) * P 0 = -(n + 1 : ℂ) * P 0 := by
+    push_cast
+    linear_combination hQ1
+  rw [hcoef]
+  push_cast
+  ring
+
 /-- The recursion is the unique formal solution of the inhomogeneous coefficient
 system. Olver, Chapter 7, §14.1, synopsis O-7.19. -/
 theorem coefficient_operator_eq_and_unique (pc qc rc : ℕ → ℂ) (α : ℂ) (hq : qc 0 ≠ 0) :
     (∀ n, operatorCoefficient pc qc α (coefficient pc qc rc α) n = rc n) ∧
       (∀ a : ℕ → ℂ, (∀ n, operatorCoefficient pc qc α a n = rc n) →
         a = coefficient pc qc rc α) := by
-  sorry
+  have hop (n : ℕ) : operatorCoefficient pc qc α (coefficient pc qc rc α) n = rc n := by
+    cases n with
+    | zero =>
+      norm_num [operatorCoefficient]
+      field_simp [hq]
+    | succ n =>
+      rw [operatorCoefficient_succ, coefficient_succ]
+      field_simp [hq]
+      ring
+  refine ⟨hop, fun a ha => ?_⟩
+  funext n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    have he := ha n
+    have hr := hop n
+    cases n with
+    | zero =>
+      norm_num [operatorCoefficient] at he hr
+      rw [coefficient_zero]
+      exact (mul_left_cancel₀ hq (he.trans hr.symm))
+    | succ n =>
+      rw [operatorCoefficient_succ] at he hr
+      have hsum : (∑ s : Fin (n + 1),
+          (qc (n + 1 - s) + (α - (s : ℂ)) * pc (n - s)) * a s) =
+          ∑ s : Fin (n + 1),
+            (qc (n + 1 - s) + (α - (s : ℂ)) * pc (n - s)) *
+              coefficient pc qc rc α s := by
+        apply Finset.sum_congr rfl
+        intro s _
+        rw [ih s s.isLt]
+      have hlast : a (n - 1) = coefficient pc qc rc α (n - 1) :=
+        ih (n - 1) (by omega)
+      rw [hsum, hlast] at he
+      apply mul_left_cancel₀ hq
+      linear_combination he - hr
 
 /-- A forced logarithmic-plane solution with any prescribed finite Laurent truncation
 exists on closed annular sectors simultaneously progressive for both homogeneous roots

@@ -21,6 +21,8 @@ constant kernel contributes the imaginary jump. These formulas support indented
 contour representations such as DLMF 8.6.9. Positive-power substitutions preserve the
 principal value because their two excision widths have ratio tending to one. An integrable
 density also defines a holomorphic quadratic Cauchy transform on the right half-plane.
+Its quadratic resolvent preserves integrability for arbitrary complex normed targets
+and arbitrary measures whenever the parameter has nonzero real part.
 -/
 
 @[expose] public noncomputable section
@@ -626,6 +628,18 @@ end Complex
 
 namespace MeasureTheory
 
+
+/-- A quadratic Cauchy resolvent preserves integrability for an arbitrary complex normed
+target and measure when the parameter has nonzero real part. Completeness is not required. -/
+theorem Integrable.inv_sq_add_sq_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {μ : Measure ℝ} {g : ℝ → E} (hg : Integrable g μ) {z : ℂ} (hz : z.re ≠ 0) :
+    Integrable (fun t : ℝ => (z ^ 2 + (t : ℂ) ^ 2)⁻¹ • g t) μ := by
+  refine hg.bdd_smul (1 / z.re ^ 2) (by fun_prop) ?_
+  filter_upwards [] with t
+  rw [norm_inv]
+  simpa only [one_div] using
+    one_div_le_one_div_of_le (sq_pos_of_ne_zero hz) (sq_re_le_norm_sq_add_sq z t)
+
 /-- An integrable density has a holomorphic quadratic Cauchy transform on the right half-plane. -/
 lemma differentiableOn_integral_div_sq_add_sq {μ : Measure ℝ} {g : ℝ → ℂ}
     (hg : Integrable g μ) :
@@ -669,11 +683,7 @@ lemma differentiableOn_integral_div_sq_add_sq {μ : Measure ℝ} {g : ℝ → �
     intro z
     exact hg.aestronglyMeasurable.mul (hmi z)
   have hint : Integrable (fun t => g t / (z₀ ^ 2 + (t : ℂ) ^ 2)) μ := by
-    refine (hg.norm.div_const (δ ^ 2)).mono' (hmeas z₀) ?_
-    filter_upwards [] with t
-    rw [norm_div]
-    exact div_le_div_of_nonneg_left (norm_nonneg _) (sq_pos_of_pos hδ)
-      (hden z₀ (Metric.mem_ball_self hδ) t)
+    simpa only [smul_eq_mul, div_eq_mul_inv, mul_comm] using! hg.inv_sq_add_sq_smul hz₀.ne'
   have hd := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (μ := μ) (F := fun z t => g t / (z ^ 2 + (t : ℂ) ^ 2))
     (F' := fun z t => -(2 * z * g t / (z ^ 2 + (t : ℂ) ^ 2) ^ 2))

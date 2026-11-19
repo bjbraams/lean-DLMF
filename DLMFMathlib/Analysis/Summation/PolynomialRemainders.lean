@@ -8,13 +8,17 @@ module
 public import DLMFMathlib.Analysis.EulerMaclaurin
 public import DLMFMathlib.Analysis.BooleSummation
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
+import DLMFMathlib.Analysis.PeriodicBernoulliCalculus
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Topology.Algebra.Order.Floor
 
 /-!
 # Polynomial summation with local derivatives and signed remainders
 
 Temme, *Special Functions* (1996), Theorems 1.1–1.5. Local derivative jets
 retain one-sided endpoint derivatives; alternating tails use natural-order
-partial sums and the top derivative is absolutely integrable.
+partial sums and the top derivative is absolutely integrable. Matching Bernoulli
+endpoint derivatives give the finite regularity of the periodic extensions.
 -/
 
 @[expose] public noncomputable section
@@ -25,21 +29,64 @@ open scoped Nat Topology ContDiff
 Temme §1.1, (1.16), synopsis TEM-01-05, corrected target TEM-E01. -/
 theorem contDiff_periodicBernoulli {n : ℕ} (hn : 2 ≤ n) :
     ContDiff ℝ (n - 2) (periodicBernoulli n) := by
-  sorry
+  have hreg : ∀ k n : ℕ, k + 2 ≤ n → ContDiff ℝ k (periodicBernoulli n) := by
+    intro k
+    induction k with
+    | zero =>
+      intro n hkn
+      exact contDiff_zero.mpr (continuous_periodicBernoulli (by omega))
+    | succ k ih =>
+      intro n hkn
+      have hn3 : 3 ≤ n := by omega
+      have hd : Differentiable ℝ (periodicBernoulli n) :=
+        fun x => (hasDerivAt_periodicBernoulli_of_three_le hn3 x).differentiableAt
+      have heq : deriv (periodicBernoulli n) =
+          fun x => (n : ℝ) * periodicBernoulli (n - 1) x :=
+        funext fun x => (hasDerivAt_periodicBernoulli_of_three_le hn3 x).deriv
+      have hc : ContDiff ℝ k (deriv (periodicBernoulli n)) := by
+        rw [heq]
+        exact contDiff_const.mul (ih (n - 1) (by omega))
+      have hstep : ContDiff ℝ ((k : WithTop ℕ∞) + 1) (periodicBernoulli n) :=
+        contDiff_succ_iff_deriv.mpr ⟨hd, by simp, hc⟩
+      simpa only [Nat.cast_add_one] using hstep
+  exact hreg (n - 2) n (by omega)
 
 /-- The derivative of a periodic Bernoulli function off the integers,
 Temme (1.16), synopsis TEM-01-05. -/
 theorem hasDerivAt_periodicBernoulli {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
     (hx : ∀ m : ℤ, x ≠ m) :
     HasDerivAt (periodicBernoulli n) (n * periodicBernoulli (n - 1) x) x := by
-  sorry
+  cases n with
+  | zero => omega
+  | succ n =>
+    have hxne : x ≠ (⌊x⌋ : ℝ) := hx ⌊x⌋
+    have hxl : (⌊x⌋ : ℝ) < x := lt_of_le_of_ne (Int.floor_le x) hxne.symm
+    have hd := hasDerivAt_bernoulliFun_sub n (⌊x⌋ : ℝ) x
+    have hd' : HasDerivAt (fun u : ℝ => bernoulliFun (n + 1) (u - (⌊x⌋ : ℝ)))
+        ((n + 1 : ℝ) * periodicBernoulli n x) x := by
+      simpa only [periodicBernoulli, Int.fract] using hd
+    have heq : periodicBernoulli (n + 1) =ᶠ[𝓝 x]
+        (fun u : ℝ => bernoulliFun (n + 1) (u - (⌊x⌋ : ℝ))) := by
+      filter_upwards [Ioo_mem_nhds hxl (Int.lt_floor_add_one x)] with u hu
+      have hfl : ⌊u⌋ = ⌊x⌋ := Int.floor_eq_iff.mpr ⟨hu.1.le, hu.2⟩
+      rw [periodicBernoulli, Int.fract, hfl]
+    simpa only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] using
+      hd'.congr_of_eventuallyEq heq
 
 /-- The first periodized Bernoulli function has a downward jump of one,
 Temme (1.16), synopsis TEM-01-05. -/
 theorem tendsto_periodicBernoulli_one_sides (m : ℤ) :
     Tendsto (periodicBernoulli 1) (𝓝[<] (m : ℝ)) (𝓝 (1 / 2)) ∧
       Tendsto (periodicBernoulli 1) (𝓝[>] (m : ℝ)) (𝓝 (-1 / 2)) := by
-  sorry
+  have heq : periodicBernoulli 1 = fun x : ℝ => Int.fract x - 1 / 2 := by
+    funext x
+    rw [periodicBernoulli, bernoulliFun_one]
+  constructor
+  · simpa only [heq, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num] using
+      (tendsto_fract_left' (α := ℝ) m).sub_const (1 / 2 : ℝ)
+  · have hr := (tendsto_fract_right' (α := ℝ) m).mono_left
+      (nhdsWithin_mono (m : ℝ) Ioi_subset_Ici_self)
+    simpa only [heq, zero_sub, neg_div] using hr.sub_const (1 / 2 : ℝ)
 
 /-- Euler's antiperiodic extension has `n-1` continuous derivatives,
 Temme §1.3, synopsis TEM-01-12, corrected target TEM-E02. -/

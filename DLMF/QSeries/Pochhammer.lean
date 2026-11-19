@@ -12,14 +12,16 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 /-!
-# The `q`-binomial theorem (AAR §10.2)
+# The `q`-binomial theorem and zeros of the infinite product
 
 This file proves the `q`-binomial theorem. The basic properties of the finite and infinite
 `q`-Pochhammer symbols and of the `q`-gamma function are in
-`DLMF.QSeries.Basic.PochhammerProperties`.
+`DLMF.QSeries.Basic.PochhammerProperties`. The zero criterion combines the proved
+nonvanishing criterion with Mathlib's `tprod_of_exists_eq_zero`.
 
 ## Main results
 
+* `qPochhammerInf_eq_zero_iff`: the exact zero criterion for the infinite product.
 * `summable_q_binomial_series`: the `q`-binomial series converges for `|q| < 1`, `|z| < 1`.
 * `q_binomial_theorem`: the `q`-binomial theorem (DLMF 17.2.37, 17.5.2).
 -/
@@ -32,6 +34,19 @@ open scoped Topology Real
 noncomputable section
 
 namespace DLMF.QSeries
+
+/-- Inside the unit disk in the base, the infinite `q`-Pochhammer product vanishes
+exactly when one of its factors vanishes. -/
+theorem qPochhammerInf_eq_zero_iff {a q : ℂ} (hq : ‖q‖ < 1) :
+    qPochhammerInf a q = 0 ↔ ∃ n : ℕ, a * q ^ n = 1 := by
+  constructor
+  · intro he
+    by_contra hn
+    apply qPochhammerInf_ne_zero hq ?_ he
+    intro n hh
+    exact (not_exists.mp hn n) (sub_eq_zero.mp hh).symm
+  · rintro ⟨n, hn⟩
+    exact tprod_of_exists_eq_zero ⟨n, by simp only [hn, sub_self]⟩
 
 /-- For `|q| < 1` and `|z| < 1` the `q`-binomial series `∑ (a;q)_n/(q;q)_n zⁿ` converges. -/
 theorem summable_q_binomial_series {a q z : ℂ} (hq : ‖q‖ < 1) (hz : ‖z‖ < 1) :

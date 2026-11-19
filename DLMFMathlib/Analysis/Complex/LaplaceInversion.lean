@@ -7,19 +7,22 @@ module
 
 public import DLMFMathlib.Analysis.Complex.VerticalLineShift
 public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+import Mathlib.Analysis.Fourier.Inversion
 
 /-!
 # Bounds and contour shifts for inverse Laplace integrals
 
 Rectangle Cauchy identities compare truncated vertical integrals without requiring absolute
 convergence on the boundary lines. A quadratic majorant gives bounds for absolutely
-convergent inverse Laplace remainders.
+convergent inverse Laplace remainders. Mathlib's Fourier inversion formula recovers
+continuous values from an integrable bilateral Laplace transform on any vertical
+line, for functions valued in any complete complex normed space.
 -/
 
 @[expose] public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics
-open scoped Topology Real
+open scoped Topology Real FourierTransform
 
 namespace Complex
 
@@ -102,7 +105,6 @@ theorem tendsto_integral_horizontal_exp_mul_of_norm_le {R : ℂ → ℂ}
       ‖exp ((t : ℂ) * (x + T * I)) * R (x + T * I)‖ ≤
         Real.exp (t * e) * C * |T| ^ (-a) := by
     rw [uIoc_of_le hde] at hx
-    have hxre : ((x : ℂ) + T * I).re = x := by simp
     have hTim : |T| ≤ ‖(x : ℂ) + T * I‖ := by
       simpa using abs_im_le_norm ((x : ℂ) + T * I)
     have hnorm := hb (x + T * I) (by simpa using hcd.trans hx.1.le) (hTK.trans hTim)
@@ -164,7 +166,6 @@ theorem integrable_norm_vertical_rpow {a σ : ℝ} (ha : 1 < a) (hσ : 0 < σ) :
     have hz : (σ : ℂ) + y * I = (σ : ℂ) * (1 + (y / σ : ℝ) * I) := by
       push_cast
       field_simp [hσ.ne']
-      <;> ring
     rw [hz, norm_mul, norm_real, Real.norm_of_nonneg hσ.le,
       Real.mul_rpow hσ.le (norm_nonneg _)]
     simp only [ofReal_div]
@@ -387,7 +388,7 @@ theorem exists_inverseLaplace_of_deriv_norm_le_rpow {R : ℂ → ℂ} {c C D K a
   · exact tendsto_integral_exp_mul_vertical_of_deriv ht
       (fun y => hR _ (by simpa using hσ))
       (tendsto_exp_mul_vertical_of_norm_le_rpow hσ hC ha hb) (hqD σ hσ t ht)
-  · obtain ⟨B, hB, hbound⟩ := hbD.exists_pos
+  · obtain ⟨B, _, hbound⟩ := hbD.exists_pos
     refine IsBigO.of_bound B ?_
     filter_upwards [self_mem_nhdsWithin, hbound.bound] with t ht hbt
     dsimp only [q]
@@ -397,5 +398,74 @@ theorem exists_inverseLaplace_of_deriv_norm_le_rpow {R : ℂ → ℂ} {c C D K a
     rw [Real.norm_of_nonneg (Real.rpow_nonneg ht.le _)] at hbt
     calc ‖qD t‖ / t ≤ B * t ^ a / t := div_le_div_of_nonneg_right hbt ht.le
       _ = _ := by rw [Real.rpow_sub_one ht.ne']; ring
+
+/-- Fourier inversion recovers an exponentially weighted function from its vertical
+bilateral Laplace transform at every continuity point. -/
+theorem integral_vertical_laplace_eq {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [CompleteSpace E] {f L : ℝ → E} {c x : ℝ}
+    (hf : Integrable (fun y : ℝ => exp (-(c : ℂ) * y) • f y))
+    (hL : ∀ t : ℝ, L t = ∫ y : ℝ, exp (-((c : ℂ) + t * I) * y) • f y)
+    (hLi : Integrable L) (hx : ContinuousAt f x) :
+    ((2 * π : ℂ)⁻¹) • (∫ t : ℝ, exp (((c : ℂ) + t * I) * x) • L t) = f x := by
+  let F : ℝ → E := fun y => exp (-(c : ℂ) * y) • f y
+  have hfourier : 𝓕 F = fun t : ℝ => L (2 * π * t) := by
+    funext t
+    rw [Real.fourier_eq', hL]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun y => by
+      dsimp only [F]
+      rw [smul_smul, ← Complex.exp_add]
+      congr 2
+      simp only [Real.inner_apply]
+      push_cast
+      ring
+  have hFi : Integrable (𝓕 F) := by
+    rw [hfourier]
+    exact hLi.comp_mul_left' (by positivity : (2 * π : ℝ) ≠ 0)
+  have hFx : ContinuousAt F x := by
+    exact (by fun_prop : ContinuousAt (fun y : ℝ => exp (-(c : ℂ) * y)) x).smul hx
+  have hinv := hf.fourierInv_fourier_eq hFi hFx
+  rw [Real.fourierInv_eq', hfourier] at hinv
+  have hs := Measure.integral_comp_mul_left
+    (fun t : ℝ => exp (t * I * x) • L t) (2 * π)
+  simp only [abs_inv, abs_of_pos Real.two_pi_pos] at hs
+  have he : (∫ t : ℝ, exp (t * I * x) • L t) = (2 * π : ℝ) • F x := by
+    have hi : (∫ t : ℝ, exp ((2 * π * t : ℝ) * I * x) • L (2 * π * t)) = F x := by
+      convert hinv using 1
+      apply integral_congr_ae
+      exact Filter.Eventually.of_forall fun t => by
+        dsimp only
+        congr 2
+        simp only [Real.inner_apply]
+        push_cast
+        ring
+    rw [hi] at hs
+    have hh := congrArg (fun v : E => (2 * π : ℝ) • v) hs
+    simpa only [smul_smul, mul_inv_cancel₀ Real.two_pi_pos.ne', one_smul] using hh.symm
+  have hsplit : (∫ t : ℝ, exp (((c : ℂ) + t * I) * x) • L t) =
+      exp ((c : ℂ) * x) • ∫ t : ℝ, exp (t * I * x) • L t := by
+    rw [← integral_smul]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun t => by
+      dsimp only
+      rw [smul_smul, ← Complex.exp_add]
+      congr 2
+      ring
+  rw [hsplit, he]
+  dsimp only [F]
+  rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul, smul_smul, smul_smul]
+  have hconst : (2 * π : ℂ)⁻¹ * exp ((c : ℂ) * x) *
+      ((2 * π : ℝ) : ℂ) * exp (-(c : ℂ) * x) = 1 := by
+    push_cast
+    calc
+      _ = (2 * π : ℂ)⁻¹ * (2 * π) *
+          (exp ((c : ℂ) * x) * exp (-(c : ℂ) * x)) := by ring
+      _ = 1 := by
+        rw [← Complex.exp_add]
+        simp only [neg_mul, add_neg_cancel, exp_zero, mul_one]
+        field_simp [Real.pi_ne_zero]
+  calc
+    _ = (1 : ℂ) • f x := congrArg (fun z : ℂ => z • f x) hconst
+    _ = f x := one_smul ℂ (f x)
 
 end Complex

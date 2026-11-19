@@ -6,6 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreen
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Calculus.FDeriv.Analytic
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import TauCeti.Analysis.Complex.Conformal.SimplyConnected
+import TauCeti.Analysis.Contour.Primitive
 
 /-!
 # Complex Liouville–Green coefficient sequences and finite-order errors
@@ -16,6 +21,10 @@ Each finite truncation has an explicitly computed residual, and an exact nearby
 solution has both function and derivative bounds on progressive paths. Finite and
 prescribed infinite reference points are treated separately; the solution may
 depend on the truncation order.
+The normalized coefficient primitives use pinned TauCeti's
+`IsSimplyConnected.filledHull_subset` and
+`TauCeti.Contour.isExactOn_of_filledHull_subset`; Mathlib's Leibniz rule
+and the differential recurrence give the exact finite residual.
 -/
 
 @[expose] public noncomputable section
@@ -65,6 +74,8 @@ theorem IsComplexLiouvilleGreenCoefficientSequence.recurrence
     (hz : z ∈ D) :
     2 * deriv (A (n + 1)) z = ψ z * A n z - deriv (deriv (A n)) z := h.2.2.2 n z hz
 
+-- Retain the original public base-point membership hypothesis.
+set_option linter.unusedVariables false in
 /-- Arbitrarily prescribed integration constants determine an analytic coefficient
 sequence on a simply connected branch domain. Olver, Chapter 10, §2, p. 365. -/
 theorem exists_isComplexLiouvilleGreenCoefficientSequence {D : Set ℂ}
@@ -72,7 +83,37 @@ theorem exists_isComplexLiouvilleGreenCoefficientSequence {D : Set ℂ}
     {ψ : ℂ → ℂ} (hψ : AnalyticOnNhd ℂ ψ D) (c : ℕ → ℂ) (hc : c 0 = 1) :
     ∃ A : ℕ → ℂ → ℂ, IsComplexLiouvilleGreenCoefficientSequence ψ A D ∧
       ∀ n : ℕ, A n b = c n := by
-  sorry
+  have hHull := hsc.filledHull_subset hD
+  have hstep (n : ℕ) (a : {a : ℂ → ℂ // AnalyticOnNhd ℂ a D}) :
+      ∃ v : {v : ℂ → ℂ // AnalyticOnNhd ℂ v D}, v.1 b = c (n + 1) ∧
+        ∀ z ∈ D, 2 * deriv v.1 z = ψ z * a.1 z - deriv (deriv a.1) z := by
+    let H := fun z => (ψ z * a.1 z - deriv (deriv a.1) z) / 2
+    have hH : AnalyticOnNhd ℂ H D := fun z hz =>
+      (((hψ z hz).mul (a.2 z hz)).sub (a.2.deriv.deriv z hz)).div_const
+    -- TauCeti's exactness criterion supplies the normalized analytic primitive.
+    obtain ⟨v, hvb, hvd⟩ :=
+      (TauCeti.Contour.isExactOn_of_filledHull_subset hD hHull
+        hH.differentiableOn).with_val_at b (c (n + 1))
+    have hvdiff : DifferentiableOn ℂ v D := fun z hz =>
+      (hvd z hz).differentiableAt.differentiableWithinAt
+    have hva : AnalyticOnNhd ℂ v D := hvdiff.analyticOnNhd hD
+    refine ⟨⟨v, hva⟩, hvb, fun z hz => ?_⟩
+    rw [(hvd z hz).deriv]
+    dsimp only [H]
+    ring
+  choose T hTb hTd using hstep
+  let A : ℕ → {a : ℂ → ℂ // AnalyticOnNhd ℂ a D} :=
+    Nat.rec ⟨fun _ => 1, fun _ _ => analyticAt_const⟩ (fun n a => T n a)
+  have hAsucc (n : ℕ) : A (n + 1) = T n (A n) := rfl
+  refine ⟨fun n => (A n).1, ⟨hψ, fun n => (A n).2, fun _ _ => rfl, ?_⟩, ?_⟩
+  · intro n z hz
+    dsimp only
+    rw [hAsucc]
+    exact hTd n (A n) z hz
+  · intro n
+    cases n with
+    | zero => exact hc.symm
+    | succ n => dsimp only; rw [hAsucc]; exact hTb n (A n)
 
 /-- The finite exponential Liouville–Green expansion. The choice `-u` gives the
 opposite sign in the exponential and alternating coefficients. Olver, Chapter 10,
@@ -98,7 +139,75 @@ theorem liouvilleGreenPartialSum_residual {D : Set ℂ} (hD : IsOpen D)
     deriv (deriv (liouvilleGreenPartialSum A u n)) z -
       (u ^ 2 + ψ z) * liouvilleGreenPartialSum A u n z =
         -2 * exp (u * z) * deriv (A n) z / u ^ (n - 1) := by
-  sorry
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  let S := fun z => ∑ s ∈ Finset.range (m + 1), A s z / u ^ s
+  let E := fun z => exp (u * z)
+  have hAa (s : ℕ) : AnalyticAt ℂ (A s) z := hA.2.1 s z hz
+  have hS : ContDiffAt ℂ 2 S z := ContDiffAt.sum fun s _ => (hAa s).contDiffAt.div_const _
+  have hE : ContDiffAt ℂ 2 E z := (analyticAt_const.mul analyticAt_id).cexp.contDiffAt
+  have hEd (w : ℂ) : HasDerivAt E (u * E w) w := by
+    exact (((hasDerivAt_id w).const_mul u).cexp).congr_deriv (by simp only [id_eq]; ring)
+  have hEderiv : deriv E = fun w => u * E w := funext fun w => (hEd w).deriv
+  have hEsecond : deriv (deriv E) z = u ^ 2 * E z := by
+    rw [hEderiv]
+    exact ((hEd z).const_mul u).deriv.trans (by ring)
+  have hSd : deriv S z = ∑ s ∈ Finset.range (m + 1), deriv (A s) z / u ^ s := by
+    rw [deriv_fun_sum (fun s _ => (hAa s).differentiableAt.div_const _)]
+    apply Finset.sum_congr rfl
+    intro s _
+    exact deriv_div_const _
+  have hSdd : deriv (deriv S) z =
+      ∑ s ∈ Finset.range (m + 1), deriv (deriv (A s)) z / u ^ s := by
+    have hi := iteratedDeriv_fun_sum (n := 2)
+      (fun s (_ : s ∈ Finset.range (m + 1)) => (hAa s).contDiffAt.div_const (u ^ s))
+    simp only [iteratedDeriv_div_const, iteratedDeriv_succ, iteratedDeriv_zero] at hi
+    exact hi
+  let K := fun s => deriv (A (s + 1)) z
+  have hrec (s : ℕ) : deriv (deriv (A s)) z - ψ z * A s z = -2 * K s := by
+    dsimp only [K]
+    linear_combination hA.2.2.2 s z hz
+  have hSr : deriv (deriv S) z - ψ z * S z =
+      -2 * ∑ s ∈ Finset.range (m + 1), K s / u ^ s := by
+    rw [hSdd]
+    dsimp only [S]
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro s _
+    calc
+      _ = (deriv (deriv (A s)) z - ψ z * A s z) / u ^ s := by ring
+      _ = _ := by rw [hrec]; ring
+  have ha0 : deriv (A 0) z = 0 := by
+    have he : A 0 =ᶠ[𝓝 z] fun _ => 1 :=
+      eventually_of_mem (hD.mem_nhds hz) fun w hw => hA.2.2.1 w hw
+    rw [he.deriv_eq, deriv_const]
+  have hshift : 2 * u * deriv S z = 2 * ∑ s ∈ Finset.range m, K s / u ^ s := by
+    rw [hSd, Finset.sum_range_succ']
+    norm_num only [ha0, zero_div, add_zero]
+    rw [Finset.mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro s _
+    dsimp only [K]
+    rw [pow_succ]
+    field_simp [hu]
+  have hsum : deriv (deriv S) z + 2 * u * deriv S z - ψ z * S z =
+      -2 * deriv (A (m + 1)) z / u ^ m := by
+    calc
+      _ = (deriv (deriv S) z - ψ z * S z) + 2 * u * deriv S z := by ring
+      _ = _ := by rw [hSr, hshift, Finset.sum_range_succ]; dsimp only [K]; ring
+  have hsecond := iteratedDeriv_fun_mul (n := 2) hE hS
+  norm_num [Finset.sum_range_succ, iteratedDeriv_zero, iteratedDeriv_one,
+    iteratedDeriv_succ] at hsecond
+  have hres : deriv (deriv (fun w => E w * S w)) z -
+      (u ^ 2 + ψ z) * (E z * S z) = E z *
+        (deriv (deriv S) z + 2 * u * deriv S z - ψ z * S z) := by
+    rw [hsecond, hEsecond, hEderiv]
+    ring
+  rw [hsum] at hres
+  have hlast : E z * (-2 * deriv (A (m + 1)) z / u ^ m) =
+      -2 * exp (u * z) * deriv (A (m + 1)) z / u ^ m := by dsimp only [E]; ring
+  have hfun : liouvilleGreenPartialSum A u (m + 1) = fun w => E w * S w := rfl
+  rw [hfun]
+  simpa only [S, E, Nat.succ_eq_add_one, Nat.add_sub_cancel] using hres.trans hlast
 
 /-- At a finite reference point there is a solution with exactly the initial values
 of the chosen truncation. Its additive error and derivative satisfy the source's

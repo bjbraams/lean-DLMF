@@ -9,10 +9,12 @@ public import Mathlib.Analysis.MellinTransform
 public import DLMFMathlib.Analysis.Integral.LaplaceConvergence
 
 /-!
-# Uniform Mellin bounds for a high tail
+# Norm dilation and uniform Mellin bounds
 
 For a function supported in `(1,∞)`, absolute Mellin convergence on one vertical line
-bounds its Mellin transform throughout the half-plane to the left.
+bounds its Mellin transform throughout the half-plane to the left. Positive dilations
+scale weighted absolute Mellin integrals for arbitrary seminormed complex targets,
+including totalized nonintegrable integrals.
 -/
 
 @[expose] public noncomputable section
@@ -98,3 +100,29 @@ theorem continuousAt_integral_exp_neg_mul_dilate_of_mellinConvergent
   simp only [Function.comp_def]
   simpa only [mul_zero, real_smul, F] using integral_comp_mul_left_Ioi
     (fun t : ℝ => exp (-(((y⁻¹ : ℝ) : ℂ) * t)) * g t) 0 hy
+
+namespace MeasureTheory
+
+/-- Positive dilation scales a weighted absolute Mellin integral by the real power
+of the dilation, without an integrability assumption. -/
+theorem integral_norm_cpow_smul_comp_mul_Ioi {E : Type*} [SeminormedAddCommGroup E]
+    [NormedSpace ℂ E] (f : ℝ → E) (s : ℂ) {c : ℝ} (hc : 0 < c) :
+    (∫ t : ℝ in Ioi 0, ‖(t : ℂ) ^ (s - 1) • f (c * t)‖) =
+      c ^ (-s.re) * ∫ t : ℝ in Ioi 0, ‖(t : ℂ) ^ (s - 1) • f t‖ := by
+  let F : ℝ → ℝ := fun t => ‖(t : ℂ) ^ (s - 1) • f t‖
+  have heq (t : ℝ) (ht : t ∈ Ioi (0 : ℝ)) :
+      ‖(t : ℂ) ^ (s - 1) • f (c * t)‖ = c ^ (1 - s.re) * F (c * t) := by
+    have ht0 : 0 < t := ht
+    dsimp only [F]
+    rw [norm_smul, norm_smul, norm_cpow_eq_rpow_re_of_pos ht0,
+      norm_cpow_eq_rpow_re_of_pos (mul_pos hc ht0), sub_re, one_re,
+      Real.mul_rpow hc.le ht0.le, ← mul_assoc, ← mul_assoc,
+      ← Real.rpow_add hc, show 1 - s.re + (s.re - 1) = 0 by ring, Real.rpow_zero, one_mul]
+  rw [setIntegral_congr_fun measurableSet_Ioi heq, integral_const_mul,
+    integral_comp_mul_left_Ioi F 0 hc, mul_zero, smul_eq_mul, ← mul_assoc]
+  congr 1
+  rw [← Real.rpow_neg_one, ← Real.rpow_add hc]
+  congr 1
+  ring
+
+end MeasureTheory

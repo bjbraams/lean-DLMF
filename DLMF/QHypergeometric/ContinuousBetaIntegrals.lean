@@ -6,7 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QSeries.Basic
+public import DLMF.QHypergeometric.Basic.PairedShiftedFactorial
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
+import DLMF.QHypergeometric.AskeyWilsonIntegral
+import Mathlib.Tactic.FunProp
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
@@ -27,19 +30,6 @@ namespace DLMF.QHypergeometric
 
 open DLMF.QSeries
 
-/-- The paired infinite shifted factorial occurring in trigonometric beta integrals.
-Andrews–Askey–Roy, *Special Functions*, §10.8 (synopsis AAR-10.8.1–10.8.2). -/
-@[expose]
-def pairedShiftedFactorial (a q : ℂ) (θ : ℝ) : ℂ :=
-  qPochhammerInf (a * Complex.exp (Complex.I * θ)) q *
-    qPochhammerInf (a * Complex.exp (-Complex.I * θ)) q
-
-/-- The paired complex-product formula. -/
-theorem pairedShiftedFactorial_def (a q : ℂ) (θ : ℝ) :
-    pairedShiftedFactorial a q θ =
-      qPochhammerInf (a * Complex.exp (Complex.I * θ)) q *
-        qPochhammerInf (a * Complex.exp (-Complex.I * θ)) q := rfl
-
 /-- The Askey–Wilson integral for a complex base in the unit disk.
 Andrews–Askey–Roy, *Special Functions*, Theorem 10.8.1
 (synopsis AAR-10.8.1–10.8.2). -/
@@ -58,7 +48,26 @@ theorem askey_wilson_integral {a b c d q : ℂ} (hq : ‖q‖ < 1)
           qPochhammerInf (a * c) q * qPochhammerInf (a * d) q *
           qPochhammerInf (b * c) q * qPochhammerInf (b * d) q *
           qPochhammerInf (c * d) q) := by
-  sorry
+  have hW : Continuous (fun θ : ℝ => pairedShiftedFactorial 1 q (2 * θ) /
+      (pairedShiftedFactorial a q θ * pairedShiftedFactorial b q θ *
+        pairedShiftedFactorial c q θ * pairedShiftedFactorial d q θ)) := by
+    apply ((continuous_pairedShiftedFactorial 1 hq).comp (by fun_prop)).div
+      ((((continuous_pairedShiftedFactorial a hq).mul
+        (continuous_pairedShiftedFactorial b hq)).mul
+          (continuous_pairedShiftedFactorial c hq)).mul
+            (continuous_pairedShiftedFactorial d hq))
+    intro θ
+    exact mul_ne_zero (mul_ne_zero (mul_ne_zero (pairedShiftedFactorial_ne_zero ha hq θ)
+      (pairedShiftedFactorial_ne_zero hb hq θ)) (pairedShiftedFactorial_ne_zero hc hq θ))
+        (pairedShiftedFactorial_ne_zero hd hq θ)
+  have hi : IntegrableOn (fun θ : ℝ => pairedShiftedFactorial 1 q (2 * θ) /
+      (pairedShiftedFactorial a q θ * pairedShiftedFactorial b q θ *
+        pairedShiftedFactorial c q θ * pairedShiftedFactorial d q θ))
+      (Set.Icc 0 Real.pi) := hW.integrableOn_Icc
+  refine ⟨hi.mono_set Set.Ioo_subset_Icc_self, ?_⟩
+  rw [← integral_Icc_eq_integral_Ioo, integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le Real.pi_pos.le]
+  exact integral_askeyWilson_weight hq ha hb hc hd
 
 /-- The Nassrallah–Rahman extension, with products of the other four parameters at
 zero parameters. Andrews–Askey–Roy, *Special Functions*, Theorem 10.8.2

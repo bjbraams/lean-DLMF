@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Struve.Asymptotics.BinomialAndAnger
+public import DLMF.Struve.Asymptotics.AngerSaddle
 
 /-!
 # Large-order expansions of the Anger–Weber functions (DLMF 11.11.6–11.11.13)
@@ -768,40 +769,6 @@ theorem angerA_scaled_10 {lam : ℝ} (hlam : 1 < lam) {δ : ℝ} (hδ : 0 < δ) 
     (fun ν : ℂ => angerA (-1*ν) (lam*ν)-(-1:ℂ)/π*∑ k ∈ Finset.range N,
         ((2*k).factorial:ℂ)*angerScaledA k (-1*lam)/ν^(2*k+1)) =O[sector (π-δ)]
         (fun ν : ℂ => ν^(-(2*N+1:ℤ))) := by
-  sorry
-
-/-- The principal-branch phase `√(1-lam²) - log ((1+√(1-lam²))/lam)` of the scaled Anger
-expansion. -/
-@[expose,
-  dlmf 11.11.E12]
-def angerMu (lam : ℂ) : ℂ :=
-  (1-lam^2)^(1/2:ℂ)-log ((1+(1-lam^2)^(1/2:ℂ))/lam)
-
-/-- Coefficients of the saddle expansion, with existence provided by the expansion theorem. -/
-@[expose]
-def angerScaledB (lam : ℝ) (k : ℕ) : ℂ :=
-  asymptoticCoeff (fun v : ℝ => ((π*v/2:ℂ)^(1/2:ℂ))*exp (v*angerMu lam)*angerA (-v) (lam*v))
-      k / pochhammer (1/2) k
-
-/-- Asymptotic bound with the indicated comparison function: `(fun ν : ℂ => (π*ν/2)^(1/2:ℂ)*exp
-(ν*angerMu lam)*angerA (-ν) (lam*ν)-∑ k ∈ Finset.range N, pochhammer (1/2) k*angerScaledB lam k/ν^k)
-=O[sector (π/2-δ)] (fun ν : ℂ => ν^(-(N:ℤ)))`. -/
-@[dlmf 11.11.E11]
-theorem angerA_scaled_saddle {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) {δ : ℝ} (hδ : 0 < δ)
-    (hδπ : δ < π/2) (N : ℕ) :
-    (fun ν : ℂ => (π*ν/2)^(1/2:ℂ)*exp (ν*angerMu lam)*angerA (-ν) (lam*ν)-∑ k ∈ Finset.range N,
-        pochhammer (1/2) k*angerScaledB lam k/ν^k) =O[sector (π/2-δ)]
-            (fun ν : ℂ => ν^(-(N:ℤ))) := by
-  sorry
-
-/-- Identity under the stated parameter and domain assumptions: `angerScaledB lam 0 =
-(1-lam^2:ℂ)^(-1/4:ℂ) ∧ angerScaledB lam 1 = (2+3*lam^2:ℂ)/(12*(1-lam^2:ℂ)^(7/4:ℂ)) ∧
-angerScaledB lam 2 = (4+300*lam^2+81*lam^4:ℂ)/(864*(1-lam^2:ℂ)^(13/4:ℂ))`. -/
-@[dlmf 11.11.E13]
-theorem angerScaledB_initial {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
-    angerScaledB lam 0 = (1-lam^2:ℂ)^(-1/4:ℂ) ∧ angerScaledB lam 1 =
-        (2+3*lam^2:ℂ)/(12*(1-lam^2:ℂ)^(7/4:ℂ)) ∧ angerScaledB lam 2 =
-        (4+300*lam^2+81*lam^4:ℂ)/(864*(1-lam^2:ℂ)^(13/4:ℂ)) := by
   sorry
 
 end DLMF.Struve

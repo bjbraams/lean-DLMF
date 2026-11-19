@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Integrals
+import DLMF.Bessel.LaplaceTransform
+import DLMFMathlib.Analysis.Integral.SeriesIntegrability
 
 /-!
 # Gaussian and Laplace integrals of Bessel functions
@@ -17,6 +19,10 @@ summation of Kummer's series extend the Gamma-weighted regularized `₀F₁` arg
 
 ## Main results
 
+* `integrableOn_and_integral_exp_cpow_regularized0F1_complex_scaled`: absolute convergence and
+  evaluation of the scaled regularized kernel integral.
+* `besselJ_gaussian_integrable_complex`: absolute convergence throughout the full Gaussian
+  parameter range, by a completing-square bound against the Laplace–Bessel kernel.
 * `besselJ_gaussian_integral`, `besselJ_gaussian_integral_complex`: the Gaussian–Bessel integral
   in regularized Kummer form, for real and complex scale, under `Re(μ+ν) > 0`.
 * `besselJ_gaussian_integral_kummerM`, `besselJ_gaussian_integral_complex_kummerM`: the same in
@@ -41,10 +47,13 @@ open DLMF.Hypergeometric
 
 namespace DLMF.Bessel
 
-/-- The Gamma-weighted `₀F₁` integral with complex scale of positive real part.
-The proof uses the existing complex Gamma integral and absolute summation of Kummer's series. -/
-private lemma integral_exp_cpow_regularized0F1_complex_scaled {a c w b : ℂ}
+/-- Absolute convergence and evaluation of the Gamma-weighted regularized `₀F₁`
+Laplace integral, for arbitrary complex lower parameter and linear argument, with
+positive real parts of the power parameter and scale. -/
+theorem integrableOn_and_integral_exp_cpow_regularized0F1_complex_scaled {a c w b : ℂ}
     (ha : 0 < a.re) (hb : 0 < b.re) :
+    IntegrableOn (fun t : ℝ => exp (-b * t) * (t : ℂ) ^ (a - 1) *
+      regularizedHGFun ∅ {c} (w * t)) (Ioi 0) ∧
     (∫ t : ℝ in Ioi 0, exp (-b * t) * (t : ℂ) ^ (a - 1) *
       regularizedHGFun ∅ {c} (w * t)) =
       b ^ (-a) * Gamma a * regularizedHGFun {a} {c} (w / b) := by
@@ -106,13 +115,83 @@ private lemma integral_exp_cpow_regularized0F1_complex_scaled {a c w b : ℂ}
     dsimp only [F, d]
     rw [show a + n - 1 = (a - 1) + n by ring,
       cpow_add _ _ (ofReal_ne_zero.mpr ht.ne'), cpow_natCast, mul_pow]
-    ring
+    ring_nf
+  have hseries (t : ℝ) (ht : 0 < t) : Summable (fun n => F n t) := by
+    have h := (hasSum_regularized0F1 c (w * t)).mul_left
+      (exp (-b * t) * (t : ℂ) ^ (a - 1))
+    apply h.summable.congr
+    intro n
+    dsimp only [F, d]
+    rw [show a + n - 1 = (a - 1) + n by ring,
+      cpow_add _ _ (ofReal_ne_zero.mpr ht.ne'), cpow_natCast, mul_pow]
+    ring_nf
+  have hc : ContinuousOn (fun t : ℝ => exp (-b * t) * (t : ℂ) ^ (a - 1) *
+      regularizedHGFun ∅ {c} (w * t)) (Ioi 0) := by
+    intro t ht
+    have hpow : AnalyticAt ℂ (fun z : ℂ => z ^ (a - 1)) (t : ℂ) :=
+      analyticAt_id.cpow analyticAt_const (Or.inl ht)
+    have hF := (analyticAt_regularized0F1 c (w * t)).comp_of_eq
+      (analyticAt_const.fun_mul analyticAt_id) rfl
+    have he : AnalyticAt ℂ (fun z : ℂ => exp (-b * z)) (t : ℂ) :=
+      (analyticAt_const.fun_mul analyticAt_id).cexp
+    exact (((he.fun_mul hpow).fun_mul hF).continuousAt.comp
+      continuous_ofReal.continuousAt).continuousWithinAt
+  have hint : IntegrableOn (fun t : ℝ => exp (-b * t) * (t : ℂ) ^ (a - 1) *
+      regularizedHGFun ∅ {c} (w * t)) (Ioi 0) := by
+    apply MeasureTheory.Integrable.of_ae_hasSum_of_summable_integral_norm
+      (hc.aestronglyMeasurable measurableSet_Ioi) hFi hsum
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    rw [← hpoint t ht]
+    exact (hseries t ht).hasSum
+  refine ⟨hint, ?_⟩
   have hi := hasSum_integral_of_summable_integral_norm hFi hsum
   simp_rw [hterm] at hi
   have he := ((hasFPowerSeriesOnBall_regularizedConfluent a c).hasSum_mul_pow
     (z := w / b) (by simp)).mul_left (b ^ (-a) * Gamma a)
   rw [← hi.unique he]
   exact setIntegral_congr_fun measurableSet_Ioi (fun t ht => (hpoint t ht).symm)
+
+
+
+/-- The Gamma-weighted `₀F₁` integral with complex scale of positive real part.
+The proof uses the existing complex Gamma integral and absolute summation of Kummer's series. -/
+private lemma integral_exp_cpow_regularized0F1_complex_scaled {a c w b : ℂ}
+    (ha : 0 < a.re) (hb : 0 < b.re) :
+    (∫ t : ℝ in Ioi 0, exp (-b * t) * (t : ℂ) ^ (a - 1) *
+      regularizedHGFun ∅ {c} (w * t)) =
+      b ^ (-a) * Gamma a * regularizedHGFun {a} {c} (w / b) := by
+  exact (integrableOn_and_integral_exp_cpow_regularized0F1_complex_scaled ha hb).2
+
+/-- Absolute convergence of the Gaussian–Bessel integral on its full parameter domain. -/
+theorem besselJ_gaussian_integrable_complex {μ ν s : ℂ} {w : ℝ}
+    (hμν : 0 < (μ + ν).re) (hs : 0 < s.re) (hw : 0 < w) :
+    IntegrableOn (fun t : ℝ => (t : ℂ) ^ (μ - 1) * exp (-s * (t : ℂ) ^ 2) *
+      besselJ ν (w * t)) (Ioi 0) := by
+  have hi := besselJ_laplace_integrable (s := 1) hμν (by norm_num) hw
+  have hm : AEStronglyMeasurable (fun t : ℝ => exp (-s * (t : ℂ) ^ 2 + t))
+      (volume.restrict (Ioi 0)) := by
+    exact (by fun_prop : Continuous (fun t : ℝ => exp (-s * (t : ℂ) ^ 2 + t))).aestronglyMeasurable
+  have hb : ∀ᵐ t : ℝ ∂volume.restrict (Ioi 0),
+      ‖exp (-s * (t : ℂ) ^ 2 + t)‖ ≤ Real.exp (1 / (4 * s.re)) := by
+    filter_upwards [] with t
+    rw [Complex.norm_exp]
+    apply Real.exp_le_exp.mpr
+    simp only [← ofReal_pow, mul_re, neg_re, ofReal_re, ofReal_im, mul_zero, sub_zero,
+      add_re]
+    have hsq := sq_nonneg (2 * s.re * t - 1)
+    apply (le_div_iff₀ (by positivity : 0 < 4 * s.re)).mpr
+    nlinarith [hsq]
+  apply (hi.mul_bdd hm hb).congr
+  filter_upwards [] with t
+  simp only [neg_mul, one_mul]
+  calc
+    _ = (t : ℂ) ^ (μ - 1) *
+        (exp (-(t : ℂ)) * exp (-(s * (t : ℂ) ^ 2) + t)) * besselJ ν (w * t) := by ring
+    _ = _ := by
+      rw [← exp_add, show -(t : ℂ) + (-(s * (t : ℂ) ^ 2) + t) =
+        -(s * (t : ℂ) ^ 2) by ring]
+
+
 
 /-- Gaussian–Bessel integral for complex Gaussian scale with positive real part.
 The regularization retains all complex orders under `Re(μ+ν)>0`. -/
