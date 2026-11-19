@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.BernoulliEuler.Series
+import DLMFMathlib.Analysis.PeriodicBernoulliCalculus
 public import Mathlib.Analysis.SpecialFunctions.Stirling
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
@@ -316,46 +317,7 @@ theorem abs_bernoulliFun_two_mul_sub_le {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx0 
     (hx1 : x ≤ 1) :
     |bernoulliFun (2 * n) x - bernoulli (2 * n)| ≤
       (2 - (2 : ℝ) ^ (1 - 2 * (n : ℤ))) * |(bernoulli (2 * n) : ℝ)| := by
-  -- reduce to `x ≤ 1/2`
-  wlog hx : x ≤ 1 / 2 generalizing x
-  · have := this (x := 1 - x) (by linarith) (by linarith) (by linarith)
-    rwa [bernoulliFun_eval_one_sub, pow_mul, neg_one_sq, one_pow, one_mul] at this
-  set f : ℝ → ℝ := fun y => (-1) ^ n * bernoulliFun (2 * n) y
-  have hmono : StrictMonoOn f (Set.Icc 0 (1 / 2)) := by
-    refine strictMonoOn_Icc_zero_half_of_deriv_pos
-      (f' := fun y => (-1) ^ n * ((2 * n : ℕ) * bernoulliFun (2 * n - 1) y))
-      (fun y => (hasDerivAt_bernoulliFun _ y).const_mul _) fun y hy => ?_
-    have := bernoulliFun_two_mul_sub_one_pos hn hy.1 hy.2
-    have h2n : (0 : ℝ) < (2 * n : ℕ) := by exact_mod_cast (show 0 < 2 * n by omega)
-    nlinarith
-  have hx' : x ∈ Set.Icc (0 : ℝ) (1 / 2) := ⟨hx0, hx⟩
-  have h0 : f 0 ≤ f x := hmono.monotoneOn ⟨le_rfl, by norm_num⟩ hx' hx0
-  have h12 : f x ≤ f (1 / 2) := hmono.monotoneOn hx' ⟨by norm_num, le_rfl⟩ hx
-  simp only [f, bernoulliFun_eval_zero, one_div, bernoulliFun_eval_half] at h0 h12
-  -- sign of `B₂ₙ`
-  obtain ⟨Z, hz, hA⟩ := exists_hasSum_bernoulli_two_mul_eq_zeta (n := n) (by omega)
-  have hZ : 0 < Z := by
-    have := le_hasSum hz 1 (fun _ _ => by positivity)
-    norm_num at this; linarith
-  have hb : 0 < (-1) ^ (n + 1) * (bernoulli (2 * n) : ℝ) := by rw [hA]; positivity
-  set B := (bernoulli (2 * n) : ℝ)
-  have hsgn : (-1 : ℝ) ^ (n + 1) = -(-1) ^ n := by rw [pow_succ]; ring
-  rw [hsgn] at hb
-  have hs2 : ((-1 : ℝ) ^ n) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
-  have hzp : (2 : ℝ) ^ (1 - 2 * (n : ℤ)) = 2 / 2 ^ (2 * n) := by
-    rw [zpow_sub₀ (by norm_num), zpow_one]; norm_cast
-  rw [hzp, abs_le]
-  have hBabs : |B| = -((-1) ^ n * B) := by
-    rw [show |B| = |(-1) ^ n * B| by rw [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul],
-      abs_of_neg (by linarith)]
-  have hq : (0 : ℝ) < 2 / 2 ^ (2 * n) := by positivity
-  have hq1 : 2 / (2 : ℝ) ^ (2 * n) ≤ 1 / 2 := by
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-    have : (2 : ℝ) ^ 2 ≤ 2 ^ (2 * n) := pow_le_pow_right₀ (by norm_num) (by omega)
-    linarith
-  rw [hBabs]
-  rcases neg_one_pow_eq_or ℝ n with h | h <;> rw [h] at h0 h12 hb ⊢ <;> constructor <;>
-    nlinarith [mul_pos hq hb]
+  exact _root_.abs_bernoulliFun_two_mul_sub_le hn hx0 hx1
 
 /-- **DLMF 24.9.3**: `4⁻ⁿ|E₂ₙ| > (-1)ⁿ E₂ₙ(x) > 0` for `0 < x < 1/2`, `n ≥ 1`. -/
 @[dlmf 24.9.E3]

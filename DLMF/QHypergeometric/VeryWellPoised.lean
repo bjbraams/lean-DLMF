@@ -19,11 +19,13 @@ of a chosen square-root sign. Other upper parameters are nonzero when their
 complementary quotients `aq/b` are interpreted analytically.
 The Rogers summation follows from its fully cleared form and a geometric majorant;
 its removable central parameters are retained.
+Jackson's finite summation follows by continuity along a balanced parameter family.
 -/
 
 public noncomputable section
 
-open Complex DLMF.QSeries
+open Complex Filter Finset Set DLMF.QSeries
+open scoped Topology
 
 namespace DLMF.QHypergeometric.VeryWellPoised
 
@@ -171,6 +173,86 @@ theorem hasSum_six_phi_five {a b c d q : ℂ} (hqzero : q ≠ 0) (hq : ‖q‖ <
   ring
 
 
+
+/-- Jackson's cleared sum when the paired square-root factors and final denominator are regular. -/
+private lemma sum_eight_phi_seven_mul_denominator_of_regular {a b c d e q : ℂ}
+    (hqzero : q ≠ 0) (hq : ‖q‖ < 1) (hb : b ≠ 0) (hc : c ≠ 0)
+    (hd : d ≠ 0) (he : e ≠ 0) (n : ℕ)
+    (hbal : a ^ 2 * q ^ (n + 1) = b * c * d * e)
+    (hlower : QDenominatorRegularThrough
+      [a * q / b, a * q / c, a * q / d, a * q / e, a * q ^ (n + 1)] q n)
+    (hs : qPochhammer a (q ^ 2) n ≠ 0)
+    (hfinal : qPochhammerList [a * q / b, a * q / c, a * q / d,
+      a * q / (b * c * d)] q n ≠ 0) :
+    (∑ k ∈ range (n + 1), coefficient a [b, c, d, e, q ^ (-(n : ℤ))] q k * q ^ k) *
+        qPochhammerList [a * q / b, a * q / c, a * q / d,
+          a * q / (b * c * d)] q n =
+      qPochhammerList [a * q, a * q / (b * c), a * q / (b * d),
+        a * q / (c * d)] q n := by
+  have hsqrt : (Complex.sqrt a) ^ 2 = a := by
+    rw [Complex.sqrt, ← Complex.cpow_nat_mul]
+    norm_num
+  have hS : qPochhammer (Complex.sqrt a) q n *
+      qPochhammer (-Complex.sqrt a) q n ≠ 0 := by
+    rwa [← qPochhammer_squared, hsqrt]
+  have hbal' : a ^ 2 * q = b * c * d * e * q ^ (-(n : ℤ)) := by
+    rw [zpow_neg, zpow_natCast]
+    apply (eq_mul_inv_iff_mul_eq₀ (pow_ne_zero n hqzero)).mpr
+    simpa only [pow_succ, mul_assoc, mul_comm, mul_left_comm] using hbal
+  have hsum := jackson_eight_phi_seven hqzero hq n
+    (mul_ne_zero (mul_ne_zero hb hc) hd) he hbal' (by
+      simpa only [QDenominatorRegularThrough, qPochhammerList, List.map_cons,
+        List.map_nil, List.prod_cons, List.prod_nil, mul_one, mul_ne_zero_iff] using
+        And.intro (left_ne_zero_of_mul hS) (And.intro (right_ne_zero_of_mul hS) hlower))
+  rw [PfaffSaalschutz.qPhi_eq_sum_of_mem hqzero n (by simp)] at hsum
+  have hterm (k : ℕ) (hk : k ∈ range (n + 1)) :
+      qPhiTerm [a, q * Complex.sqrt a, -q * Complex.sqrt a, b, c, d, e,
+        q ^ (-(n : ℤ))]
+        [Complex.sqrt a, -Complex.sqrt a, a * q / b, a * q / c, a * q / d,
+          a * q / e, a * q ^ (n + 1)] q q k =
+      coefficient a [b, c, d, e, q ^ (-(n : ℤ))] q k * q ^ k := by
+    have hkN : k ≤ n := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hk
+    have harg : a * q / q ^ (-(n : ℤ)) = a * q ^ (n + 1) := by
+      simp only [zpow_neg, zpow_natCast, div_inv_eq_mul, pow_succ]
+      ring
+    have hregular : k = 0 ∨ (a ≠ 1 ∧ qPochhammer (Complex.sqrt a) q k *
+        qPochhammer (-Complex.sqrt a) q k ≠ 0) := by
+      rcases Nat.eq_zero_or_pos k with rfl | hk0
+      · exact Or.inl rfl
+      · right
+        refine ⟨?_, mul_ne_zero
+          (qPochhammer_ne_zero_of_le (left_ne_zero_of_mul hS) hkN)
+          (qPochhammer_ne_zero_of_le (right_ne_zero_of_mul hS) hkN)⟩
+        have h1 := qPochhammer_ne_zero_of_le hs (show 1 ≤ n by omega)
+        intro ha
+        apply h1
+        simp only [qPochhammer_one, ha, sub_self]
+    simpa only [List.cons_append, List.nil_append, List.map_cons, List.map_nil, harg] using
+      qPhiTerm_eq_coefficient [b, c, d, e, q ^ (-(n : ℤ))] q k hregular
+  rw [sum_congr rfl hterm] at hsum
+  exact (eq_div_iff hfinal).mp hsum
+
+/-- A finite shifted factorial in a varying linear parameter is nonzero in a punctured
+neighborhood of any point. -/
+private lemma eventually_qPochhammer_mul_ne_zero (a c q : ℂ) (n : ℕ) :
+    ∀ᶠ t in 𝓝[≠] a, qPochhammer (t * c) q n ≠ 0 := by
+  have hne (x : ℂ) : ∀ᶠ t in 𝓝[≠] a, t ≠ x := by
+    by_cases hx : a = x
+    · subst x
+      exact eventually_nhdsWithin_iff.mpr (Eventually.of_forall fun t ht => ht)
+    · exact nhdsWithin_le_nhds (continuousAt_id.eventually_ne hx)
+  have hev : ∀ᶠ t in 𝓝[≠] a, ∀ j ∈ range n, t ≠ (c * q ^ j)⁻¹ :=
+    (eventually_all_finset _).mpr fun j _ => hne _
+  filter_upwards [hev] with t ht
+  rw [qPochhammer_eq_prod, prod_ne_zero_iff]
+  intro j hj hzero
+  apply ht j hj
+  apply eq_inv_of_mul_eq_one_left
+  linear_combination -hzero
+
+attribute [local fun_prop] DLMF.Bailey.continuous_unitD continuous_qPochhammer
+
+
 /-- Jackson's finite summation with the central removable value retained.
 Andrews–Askey–Roy, *Special Functions*, equation (12.3.5), pp. 588–589
 (synopsis AAR-12.3–12.4). Only denominators through the terminating index
@@ -187,6 +269,97 @@ theorem sum_eight_phi_seven_mul_denominator {a b c d e q : ℂ}
           a * q / (b * c * d)] q n =
       qPochhammerList [a * q, a * q / (b * c), a * q / (b * d),
         a * q / (c * d)] q n := by
-  sorry
+  have hbcd : b * c * d ≠ 0 := mul_ne_zero (mul_ne_zero hb hc) hd
+  let E : ℂ → ℂ := fun t => t ^ 2 * q ^ (n + 1) / (b * c * d)
+  have hE : E a = e := by
+    dsimp only [E]
+    rw [div_eq_iff hbcd]
+    linear_combination hbal
+  have hE0 : E a ≠ 0 := by rwa [hE]
+  have hEc : ContinuousAt E a := by fun_prop
+  let L : ℂ → List ℂ := fun t =>
+    [t * q / b, t * q / c, t * q / d, t * q / E t, t * q ^ (n + 1)]
+  let F : ℂ → ℂ := fun t =>
+    qPochhammerList [t * q / b, t * q / c, t * q / d, t * q / (b * c * d)] q n
+  let P : ℂ → ℂ := fun t =>
+    qPochhammerList [t * q, t * q / (b * c), t * q / (b * d), t * q / (c * d)] q n
+  let g : ℂ → ℂ := fun t =>
+    (∑ k ∈ range (n + 1), coefficient t [b, c, d, E t, q ^ (-(n : ℤ))] q k * q ^ k) *
+      F t - P t
+  have hL : qPochhammerList (L a) q n ≠ 0 := by
+    simpa only [L, hE, QDenominatorRegularThrough] using hlower
+  have hQ (f : ℂ → ℂ) (hf : ContinuousAt f a) (k : ℕ) :
+      ContinuousAt (fun t => qPochhammer (f t) q k) a :=
+    (continuous_qPochhammer q k).continuousAt.comp hf
+  have hLc (k : ℕ) : ContinuousAt (fun t => qPochhammerList (L t) q k) a := by
+    simp only [L, qPochhammerList, List.map_cons, List.map_nil, List.prod_cons,
+      List.prod_nil, mul_one]
+    exact (hQ _ ((continuousAt_id.mul_const q).div_const b) k).mul
+      ((hQ _ ((continuousAt_id.mul_const q).div_const c) k).mul
+      ((hQ _ ((continuousAt_id.mul_const q).div_const d) k).mul
+      ((hQ _ ((continuousAt_id.mul_const q).div hEc hE0) k).mul
+        (hQ _ (continuousAt_id.mul_const _) k))))
+  have harg (t : ℂ) : t * q / q ^ (-(n : ℤ)) = t * q ^ (n + 1) := by
+    simp only [zpow_neg, zpow_natCast, div_inv_eq_mul, pow_succ]
+    ring
+  have hg : ContinuousAt g a := by
+    refine ContinuousAt.sub (ContinuousAt.mul ?_ ?_) ?_
+    · refine tendsto_finsetSum _ fun k hk => ?_
+      have hkN : k ≤ n := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hk
+      have hLk : qPochhammerList (L a) q k ≠ 0 := by
+        dsimp only [L] at hL ⊢
+        simp only [qPochhammerList, List.map_cons, List.map_nil, List.prod_cons,
+          List.prod_nil, mul_one, mul_ne_zero_iff] at hL ⊢
+        exact ⟨qPochhammer_ne_zero_of_le hL.1 hkN,
+          qPochhammer_ne_zero_of_le hL.2.1 hkN,
+          qPochhammer_ne_zero_of_le hL.2.2.1 hkN,
+          qPochhammer_ne_zero_of_le hL.2.2.2.1 hkN,
+          qPochhammer_ne_zero_of_le hL.2.2.2.2 hkN⟩
+      have hden : qPochhammer q q k * qPochhammerList (L a) q k ≠ 0 :=
+        mul_ne_zero (qPochhammer_self_ne_zero hq k) hLk
+      have hnum : ContinuousAt (fun t => DLMF.Bailey.unitD t q k *
+          qPochhammerList [b, c, d, E t, q ^ (-(n : ℤ))] q k) a := by
+        simp only [qPochhammerList, List.map_cons, List.map_nil, List.prod_cons,
+          List.prod_nil, mul_one]
+        exact (DLMF.Bailey.continuous_unitD q k).continuousAt.mul
+          (continuousAt_const.mul (continuousAt_const.mul (continuousAt_const.mul
+            ((hQ E hEc k).mul continuousAt_const))))
+      have hdenC : ContinuousAt (fun t => qPochhammer q q k *
+          qPochhammerList (L t) q k) a := continuousAt_const.mul (hLc k)
+      have hcoefficient : ContinuousAt (fun t =>
+          coefficient t [b, c, d, E t, q ^ (-(n : ℤ))] q k) a := by
+        simpa only [coefficient, List.map_cons, List.map_nil, harg, L] using
+          hnum.div₀ hdenC hden
+      exact hcoefficient.mul continuousAt_const
+    · dsimp only [F]
+      simp only [qPochhammerList, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
+      fun_prop
+    · dsimp only [P]
+      simp only [qPochhammerList, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
+      fun_prop
+  have hev : g =ᶠ[𝓝[≠] a] fun _ => 0 := by
+    have hS := eventually_qPochhammer_mul_ne_zero a 1 (q ^ 2) n
+    have hF1 := eventually_qPochhammer_mul_ne_zero a (q / b) q n
+    have hF2 := eventually_qPochhammer_mul_ne_zero a (q / c) q n
+    have hF3 := eventually_qPochhammer_mul_ne_zero a (q / d) q n
+    have hF4 := eventually_qPochhammer_mul_ne_zero a (q / (b * c * d)) q n
+    filter_upwards [hS, hF1, hF2, hF3, hF4,
+      nhdsWithin_le_nhds ((hLc n).eventually_ne hL),
+      nhdsWithin_le_nhds (hEc.eventually_ne hE0)] with t htS ht1 ht2 ht3 ht4 htL htE
+    have hFt : F t ≠ 0 := by
+      simpa only [F, qPochhammerList, List.map_cons, List.map_nil, List.prod_cons,
+        List.prod_nil, mul_one, mul_ne_zero_iff, mul_div_assoc] using
+          And.intro ht1 (And.intro ht2 (And.intro ht3 ht4))
+    have hSt : qPochhammer t (q ^ 2) n ≠ 0 := by simpa only [mul_one] using htS
+    have htbal : t ^ 2 * q ^ (n + 1) = b * c * d * E t := by
+      dsimp only [E]
+      field_simp
+    have hsum := sum_eight_phi_seven_mul_denominator_of_regular
+      hqzero hq hb hc hd htE n htbal htL hSt hFt
+    exact sub_eq_zero.mpr hsum
+  have hzero : g a = 0 := tendsto_nhds_unique
+    (hg.tendsto.mono_left nhdsWithin_le_nhds) (tendsto_const_nhds.congr' hev.symm)
+  simpa only [g, F, P, hE, sub_eq_zero] using hzero
+
 
 end DLMF.QHypergeometric.VeryWellPoised

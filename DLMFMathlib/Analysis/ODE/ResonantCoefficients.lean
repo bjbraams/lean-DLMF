@@ -8,6 +8,7 @@ module
 public import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import DLMFMathlib.Analysis.ODE.FrobeniusMajorants
 import DLMFMathlib.Analysis.Analytic.ScalarSeries
+import DLMFMathlib.Analysis.Complex.TrigSeriesExtension
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -25,6 +26,9 @@ Summable convolution kernels and an eventually positive quadratic indicial bound
 provide geometric majorants, including an inhomogeneous forcing term. For complex
 analytic input series, the normalized coefficients retain the full convergence disc
 and solve the inhomogeneous Frobenius equation there, including its center.
+`HasFPowerSeriesOnBall.hasSum_frobenius_residual` and
+`frobenius_coefficient_recurrence_of_equation` give both directions of the
+coefficient-equation correspondence.
 
 The proofs use Mathlib's scalar power-series multiplication and differentiation.
 The forced convolution estimates extend the majorant arguments in
@@ -457,19 +461,17 @@ theorem summable_norm_coefficient_mul_pow {p q a : ℕ → ℂ} {Y : ℂ → ℂ
 
 end ODE.ResonantCoefficients
 
-/-- A coefficient recurrence gives the regularized inhomogeneous Frobenius equation
-for scalar power series, without excluding the center. -/
-theorem HasFPowerSeriesOnBall.frobenius_equation_of_coefficient_recurrence
-    {p q a b : ℕ → ℂ} {Y : ℂ → ℂ} {r : ℝ≥0∞} {α z P Q B : ℂ}
+/-- The power series of the regularized Frobenius residual. -/
+theorem HasFPowerSeriesOnBall.hasSum_frobenius_residual
+    {p q a : ℕ → ℂ} {Y : ℂ → ℂ} {r : ℝ≥0∞} {α z P Q : ℂ}
     (hY : HasFPowerSeriesOnBall Y (FormalMultilinearSeries.ofScalars ℂ a) 0 r)
     (hz : z ∈ Metric.eball (0 : ℂ) r)
     (hp : HasSum (fun n => p n * z ^ n) P)
-    (hq : HasSum (fun n => q n * z ^ n) Q)
-    (hb : HasSum (fun n => b n * z ^ n) B)
-    (hrec : ∀ n : ℕ, (α + n) * (α + n - 1) * a n +
-      ∑ j ∈ Finset.range (n + 1), a j * ((α + j) * p (n - j) + q (n - j)) = b n) :
-    z ^ 2 * deriv (deriv Y) z + z * (2 * α + P) * deriv Y z +
-      (α * (α - 1) + α * P + Q) * Y z = B := by
+    (hq : HasSum (fun n => q n * z ^ n) Q) :
+    HasSum (fun n => ((α + n) * (α + n - 1) * a n +
+      ∑ j ∈ Finset.range (n + 1), a j * ((α + j) * p (n - j) + q (n - j))) * z ^ n)
+      (z ^ 2 * deriv (deriv Y) z + z * (2 * α + P) * deriv Y z +
+        (α * (α - 1) + α * P + Q) * Y z) := by
   have h0 := hY.hasSum_mul_pow hz
   have h1 := hY.hasSum_z_mul_deriv hz
   have hz2 := hY.deriv_ofScalars.hasSum_z_mul_deriv hz
@@ -501,11 +503,8 @@ theorem HasFPowerSeriesOnBall.frobenius_equation_of_coefficient_recurrence
   have hQY := hasSum_sum_range_mul_of_summable_norm h0.summable.norm hG.summable.norm
   rw [hE.tsum_eq, hF.tsum_eq] at hPE
   rw [h0.tsum_eq, hG.tsum_eq] at hQY
-  have hzero : HasSum (fun n : ℕ => b n * z ^ n)
-      (z ^ 2 * deriv (deriv Y) z + 2 * α * (z * deriv Y z) + α * (α - 1) * Y z +
-        ((z * deriv Y z + α * Y z) * P + Y z * Q)) := by
-    convert hD.add (hPE.add hQY) using 1
-    funext n
+  convert hD.add (hPE.add hQY) using 1
+  · funext n
     have hconv :
         (∑ j ∈ Finset.range (n + 1), ((α + j) * a j * z ^ j) * (p (n - j) * z ^ (n - j))) +
         (∑ j ∈ Finset.range (n + 1), (a j * z ^ j) * (q (n - j) * z ^ (n - j))) =
@@ -519,9 +518,49 @@ theorem HasFPowerSeriesOnBall.frobenius_equation_of_coefficient_recurrence
         _ = a j * ((α + j) * p (n - j) + q (n - j)) *
             (z ^ j * z ^ (n - j)) := by ring
         _ = _ := by rw [hpow]
-    rw [hconv, ← add_mul, hrec]
-  have he := hzero.unique hb
-  linear_combination he
+    rw [hconv]
+    ring
+  · ring
+
+/-- A regularized Frobenius equation determines its coefficient recurrence. -/
+theorem HasFPowerSeriesOnBall.frobenius_coefficient_recurrence_of_equation
+    {p q a : ℕ → ℂ} {Y P Q : ℂ → ℂ} {R : ℝ} {α : ℂ}
+    (hY : HasFPowerSeriesOnBall Y (FormalMultilinearSeries.ofScalars ℂ a) 0
+      (ENNReal.ofReal R))
+    (hp : ∀ z : ℂ, ‖z‖ < R → HasSum (fun n => p n * z ^ n) (P z))
+    (hq : ∀ z : ℂ, ‖z‖ < R → HasSum (fun n => q n * z ^ n) (Q z))
+    (heq : ∀ z : ℂ, ‖z‖ < R → z ^ 2 * deriv (deriv Y) z +
+      z * (2 * α + P z) * deriv Y z + (α * (α - 1) + α * P z + Q z) * Y z = 0) :
+    ∀ n : ℕ, (α + n) * (α + n - 1) * a n +
+      ∑ j ∈ Finset.range (n + 1), a j * ((α + j) * p (n - j) + q (n - j)) = 0 := by
+  have hR : 0 < R := ENNReal.ofReal_pos.mp hY.r_pos
+  have hs := Complex.powerSeries_coeff_eq_of_hasSum_ball hR
+    (c := fun n => (α + n) * (α + n - 1) * a n +
+      ∑ j ∈ Finset.range (n + 1), a j * ((α + j) * p (n - j) + q (n - j)))
+    (d := fun _ => 0) (g := fun _ => 0) (fun z hz => ?_) (fun _ _ => by simp)
+  · exact congrFun hs
+  · have hball : z ∈ Metric.eball (0 : ℂ) (ENNReal.ofReal R) := by
+      simpa only [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm,
+        ENNReal.coe_lt_ofReal, coe_nnnorm] using hz
+    simpa only [heq z hz] using hY.hasSum_frobenius_residual (α := α) hball (hp z hz) (hq z hz)
+
+
+/-- A coefficient recurrence gives the regularized inhomogeneous Frobenius equation
+for scalar power series, without excluding the center. -/
+theorem HasFPowerSeriesOnBall.frobenius_equation_of_coefficient_recurrence
+    {p q a b : ℕ → ℂ} {Y : ℂ → ℂ} {r : ℝ≥0∞} {α z P Q B : ℂ}
+    (hY : HasFPowerSeriesOnBall Y (FormalMultilinearSeries.ofScalars ℂ a) 0 r)
+    (hz : z ∈ Metric.eball (0 : ℂ) r)
+    (hp : HasSum (fun n => p n * z ^ n) P)
+    (hq : HasSum (fun n => q n * z ^ n) Q)
+    (hb : HasSum (fun n => b n * z ^ n) B)
+    (hrec : ∀ n : ℕ, (α + n) * (α + n - 1) * a n +
+      ∑ j ∈ Finset.range (n + 1), a j * ((α + j) * p (n - j) + q (n - j)) = b n) :
+    z ^ 2 * deriv (deriv Y) z + z * (2 * α + P) * deriv Y z +
+      (α * (α - 1) + α * P + Q) * Y z = B := by
+  have hs := hY.hasSum_frobenius_residual (α := α) hz hp hq
+  simp only [hrec] at hs
+  exact hs.unique hb
 
 
 

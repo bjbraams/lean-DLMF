@@ -5,6 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Hypergeometric.Basic.PochhammerDerivatives
 public import DLMF.Hypergeometric.QuadraticConnections
 public import DLMF.Hypergeometric.CubicTools
 public import DLMFMathlib.Analysis.Complex.SegmentPrimitive
@@ -25,7 +26,9 @@ Finite sums retain their empty-sum meaning at index zero.
 * `hasSum_deriv_regularizedGaussHypergeometricFun_comp`: termwise parameter differentiation.
 * `hasDerivAt_sin_mul_regularizedGaussHypergeometricFun_c`: the sine-factor derivative.
 * `regularized_connection_one_sub_recip'`: a common reciprocal-argument connection.
-* `hasDerivAt_recip_Gamma` and `hasDerivAt_pochhammer`: nonpole derivative identities.
+* `hasDerivAt_recip_Gamma`: a nonpole reciprocal Gamma derivative identity.
+
+Pochhammer derivatives are imported from the foundational parameter-derivative API.
 -/
 
 public noncomputable section
@@ -69,24 +72,6 @@ theorem hasDerivAt_recip_Gamma_neg_nat (p : ℕ) :
   rw [show (Polynomial.eval (-(p : ℂ)) (ascPochhammer ℂ p)) = pochhammer (-(p : ℂ)) p from rfl,
     pochhammer_neg_coe_nat, Nat.descFactorial_self]
   ring
-
-/-- Logarithmic derivative of the Pochhammer symbol. -/
-theorem hasDerivAt_pochhammer {x : ℂ} (hx : ∀ m : ℕ, x ≠ -(m : ℂ)) (n : ℕ) :
-    HasDerivAt (fun y => pochhammer y n) (pochhammer x n * (digamma (x + n) - digamma x)) x := by
-  induction n with
-  | zero => simpa [pochhammer_zero] using hasDerivAt_const x (1 : ℂ)
-  | succ n ih =>
-    have h := ih.mul ((hasDerivAt_id x).add_const (n : ℂ))
-    have hfun : (fun y => pochhammer y (n + 1)) = fun y => pochhammer y n * (_root_.id y + n) := by
-      funext y; rw [pochhammer_succ]; rfl
-    rw [hfun]
-    refine h.congr_deriv ?_
-    have hxn : x + n ≠ 0 := by simpa using not_neg_nat_add_nat hx n 0
-    rw [pochhammer_succ, show x + ((n + 1 : ℕ) : ℂ) = (x + n) + 1 by push_cast; ring,
-      digamma_apply_add_one _ (not_neg_nat_add_nat hx n)]
-    simp only [_root_.id]
-    field_simp
-    ring
 
 /-- Termwise differentiation of the regularized Gauss series along entire parameter curves. -/
 theorem hasSum_deriv_regularizedGaussHypergeometricFun_comp {A B C : ℂ → ℂ}

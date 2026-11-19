@@ -470,6 +470,7 @@ public import DLMFMathlib.Analysis.ODE.RealChangeOfVariables
 public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
 public import DLMFMathlib.Analysis.SpecialFunctions.Integrals.ReciprocalExponential
 public import DLMFMathlib.Analysis.EulerMaclaurin.AbsolutelyContinuous
+public import DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder
 public import DLMFMathlib.Analysis.Complex.AnalyticCubicCoordinates
 public import DLMFMathlib.Analysis.Asymptotics.CompatibleProductScale
 public import DLMFMathlib.Analysis.Asymptotics.IntegralMajorants
@@ -1223,6 +1224,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   A reciprocal-exponential half-line integral.
 * `DLMFMathlib.Analysis.EulerMaclaurin.AbsolutelyContinuous`:
   Euler–Maclaurin with absolutely continuous highest antiderivative.
+* `DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder`:
+  Strict periodic-Bernoulli kernel signs and first-omitted-term factors.
 * `DLMFMathlib.Analysis.Complex.AnalyticCubicCoordinates`:
   Analytic coordinates for a coalescing saddle pair.
 * `DLMFMathlib.Analysis.Asymptotics.CompatibleProductScale`:

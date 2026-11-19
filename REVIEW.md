@@ -14052,3 +14052,92 @@ There are no additional two-way area pairs. The final source digest matches the
 preservation audit. The cumulative count is 405 admissions removed, including
 this approved statement correction, with 1,791 remaining. The Legendre convergence
 statement is unchanged. No commits, toolchain changes or dependency changes were made.
+
+## Admission-removal run of 2026-11-19
+
+The user committed the previous status and requested another project-wide proof
+round with parallel agents. This round uses baseline
+`7edc630dca27f090c62d93fa8976b017cd6e92f9`, containing 1,791 admissions.
+The saved sources remove 25 original admissions, leaving 1,766. The exact
+inventory, source hashes and validation record are in ProofRun20261119.json.
+
+Thirteen removals concern hypergeometric and q-hypergeometric series: the
+terminating generalized hypergeometric differential equation, coefficient-recurrence
+recognition, the Appell diagonal sum, upper- and lower-parameter derivatives
+and absolute convergence of both derivative series, the root-free terminating
+Jackson polynomial identity, the limiting Bailey transform under absolute double
+summability, and the four principal Gauss connection identities and quotients.
+The terminating equation retains possible lower-parameter poles after the finite
+cutoff. Parameter differentiation retains terminating other upper parameters.
+The Jackson argument includes removable square-root parameters by continuity
+of a balanced family. The principal connection identities hold on the full
+original cut domains, including resonant parameters in the cleared identities.
+Their two parameter-limit admissions remain unchanged.
+
+Four removals concern the resonant Frobenius obstruction and second-order
+recurrences. Both directions of the coefficient-equation correspondence share
+a scalar-series residual. The obstruction equivalence covers arbitrary analytic
+logarithms on the full punctured coefficient disc. The quadratic coefficient
+normalization retains the unrestricted constant sum of the limiting coefficients;
+the weighted geometric convolution estimate keeps an arbitrary complex power.
+Summable coefficient defects give convergence with the original power-tail error
+rate. A general polynomial-forcing contraction estimate subsumes the earlier
+inverse-natural-number bound. Weighted-energy Grönwall and summable increments
+avoid division by possibly vanishing finite-prefix coefficients.
+
+Eight removals concern Euler–Maclaurin. IntegerInterval proves the summation
+identity and norm bound for arbitrary complete real normed target spaces with
+differentiability only within the closed interval. AbsolutelyContinuous proves
+the finite identity, sharp L¹ bound, constant-sign endpoint bound, refined
+two-even-derivative bound and improper limiting constant using the original
+absolute-continuity and integrability hypotheses. General Bernoulli monotonicity
+and integration lemmas live in DLMFMathlib. The existing DLMF Bernoulli inequality
+becomes an adapter to the general sharp bound.
+
+The new registered module EulerMaclaurin.StrictRemainder proves strict kernel
+signs and scalar first-omitted-term factors. PowerTailRemainder specializes the
+exact improper identity to shifted negative real powers. Comparing successive
+remainders gives strict `0 < theta < 1`, with every original positive real shift
+allowed. The scalar factor lemmas use arbitrary ordered fields. IntegerInterval,
+AbsolutelyContinuous, StrictRemainder and PowerTailRemainder are admission-free.
+The recurrence file remains below 1,000 lines.
+
+Integration found a duplicate Pochhammer derivative name. The existing
+`DLMF.Hypergeometric.hasDerivAt_pochhammer` was moved from LogConnectionTools
+to Basic/PochhammerDerivatives with its exact public statement and docstring;
+a foundational proof replaces its former theorem-layer proof. LogConnectionTools
+publicly imports the canonical home. There is no public rename or duplicate.
+
+The final preservation audit checks 29,092 original public declarations and
+passes with no changed theorem statements, hypotheses, DLMF tags or definition
+bodies. It records 39 new public helpers and the one canonical relocation. The previously reported Legendre convergence statement remains unchanged;
+this round reports no new suspected-false statement.
+
+Checkpoint 1 passed the full 20,234-job build, all changed targets, exact
+43-name compiled axiom audit, preservation audit and static checks on frozen
+sources. The final six checked proofs and their support are saved. Checkpoint 2 passes
+the full 20,238-job build, all changed targets and all 19 actual-source checks.
+All 75 exact compiled axiom outputs, including eight new private helpers, use
+only propext, Classical.choice and Quot.sound. The original 25 admissions are
+closed without changing their assumptions.
+
+The split power-tail proof exposed expensive kernel reduction of a casted zero
+inside variable-order within derivatives. Normalizing that cast in the three
+Euler–Maclaurin hypotheses and typing the limits reduces compilation to 5.9
+seconds, without changing a statement or increasing its existing heartbeat cap.
+The actual split-source proof also passes the strongest check.
+
+The import survey and the complete 2,439-module graph report no missing modules,
+file cycles, foundational violations or forbidden imports in the Basic closure.
+The 41 two-way area pairs are unchanged. All files satisfy the 1,500-line limit,
+all changed Lean files satisfy the 100-column limit, and all four preservation
+regressions pass. The final Lean source hashes stayed fixed throughout validation.
+
+The two legacy files LogConnectionTools and BernoulliEuler.Inequalities retain
+unused-variable diagnostics in unchanged proofs under additional optional strict
+lint flags; they pass the package and ordinary actual-source checks. Their changed
+proofs are separately strict-checked in the canonical foundational home and exact
+Bernoulli adapter. PrincipalConnections and SecondOrderRecurrence suppress only
+inherited admission warnings during their additional strict checks. No suppression
+was added to library sources. All completed proofs have standard-only compiled
+axiom dependencies. No commits, dependency changes or toolchain changes were made.

@@ -19,6 +19,8 @@ On the principal slit plane, consider a pair consisting of `u ^ α * Y u` and
 `u ^ β * B u + c * u ^ α * Y u * log u`, where the analytic factors extend to
 zero and `α - β` is a natural number. `cpow_log_pair_residual` computes its
 second-order differential residual and Wronskian.
+`exp_log_mul_residual` gives the regularized residual for an arbitrary chosen
+analytic logarithm, without fixing the principal branch.
 
 `not_exists_cpow_log_pair_eq_const_mul` proves independence from the normalized
 factor values. For a repeated exponent it requires logarithmic coefficient one.
@@ -31,6 +33,54 @@ public noncomputable section
 namespace Complex
 open Set Filter
 open scoped Topology
+
+/-- A chosen analytic logarithm converts a Frobenius factor to its regularized residual. -/
+theorem exp_log_mul_residual {Y L : ℂ → ℂ} {U : Set ℂ} {α z P Q : ℂ}
+    (hU : IsOpen U) (hz : z ∈ U) (hY : AnalyticAt ℂ Y z)
+    (hL : AnalyticOnNhd ℂ L U) (hexp : ∀ w ∈ U, exp (L w) = w) :
+    let W := fun w => exp (α * L w) * Y w
+    z ^ 2 * deriv (deriv W) z + z * P * deriv W z + Q * W z =
+      exp (α * L z) * (z ^ 2 * deriv (deriv Y) z +
+        z * (2 * α + P) * deriv Y z + (α * (α - 1) + α * P + Q) * Y z) := by
+  intro W
+  let A := fun w => exp (α * L w)
+  have hAA : AnalyticOnNhd ℂ A U := fun w hw => (analyticAt_const.mul (hL w hw)).cexp
+  have hne (w : ℂ) (hw : w ∈ U) : w ≠ 0 := by
+    rw [← hexp w hw]
+    exact exp_ne_zero _
+  have hLd (w : ℂ) (hw : w ∈ U) : deriv L w = w⁻¹ := by
+    have heq : (fun v => exp (L v)) =ᶠ[𝓝 w] id :=
+      eventually_of_mem (hU.mem_nhds hw) hexp
+    have he := heq.deriv_eq
+    rw [((hL w hw).differentiableAt.hasDerivAt.cexp).deriv, deriv_id, hexp w hw] at he
+    calc
+      deriv L w = w⁻¹ * (w * deriv L w) := by field_simp [hne w hw]
+      _ = w⁻¹ := by rw [he, mul_one]
+  have hAd (w : ℂ) (hw : w ∈ U) : deriv A w = α / w * A w := by
+    calc
+      deriv A w = exp (α * L w) * (α * deriv L w) :=
+        (((hL w hw).differentiableAt.hasDerivAt.const_mul α).cexp).deriv
+      _ = α / w * A w := by rw [hLd w hw]; dsimp only [A]; ring
+  have hAdd : deriv (deriv A) z = α * (α - 1) / z ^ 2 * A z := by
+    have he : deriv A =ᶠ[𝓝 z] fun w => α / w * A w :=
+      eventually_of_mem (hU.mem_nhds hz) hAd
+    rw [he.deriv_eq]
+    have hd := (((hasDerivAt_const z α).div (hasDerivAt_id z) (hne z hz)).mul
+      (hAA z hz).differentiableAt.hasDerivAt)
+    simp only [Pi.mul_def, Pi.div_def, id_eq] at hd
+    rw [hd.deriv, hAd z hz]
+    field_simp
+    ring
+  have hWd : deriv W z = deriv A z * Y z + A z * deriv Y z :=
+    ((hAA z hz).differentiableAt.hasDerivAt.mul hY.differentiableAt.hasDerivAt).deriv
+  have hWdd := iteratedDeriv_fun_mul (n := 2) (hAA z hz).contDiffAt hY.contDiffAt
+  norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, iteratedDeriv_zero,
+    iteratedDeriv_succ, Nat.choose_zero_right, Nat.choose_self, Nat.choose_one_right,
+    Nat.cast_ofNat, Nat.cast_one, mul_one, one_mul] at hWdd
+  rw [hWdd, hWd, hAd z hz, hAdd]
+  dsimp only [W, A]
+  field_simp [hne z hz]
+  ring
 
 /-- The exact differential residual and Wronskian of a logarithmic Frobenius pair
 on the principal slit, without any differential-equation assumptions. -/

@@ -11,6 +11,14 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Analysis.ODE.DiscreteGronwall
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SumIntegralComparisons
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
@@ -20,6 +28,13 @@ Continuant determinants, Poincaré–Perron fundamental systems, product normali
 power asymptotics from Kristensson, *Second Order Differential Equations*, Appendix B.
 The recurrence is `x (n + 2) = A (n + 1) * x (n + 1) + B (n + 1) * x n`.
 Initial values are unrestricted unless a theorem explicitly imposes `x 1 = A 0 * x 0`.
+The weighted geometric convolution estimate follows from its exact recurrence,
+Mathlib's local complex-power derivative estimate, and a scaled-norm contraction bound.
+An exact polynomial remainder proves the quadratic coefficient normalization without
+restricting the constant sum of the limiting coefficients.
+Summable coefficient defects give convergence with an explicit power-tail error bound.
+Mathlib's discrete Grönwall inequality bounds the weighted energy; summable increment
+norms give Cauchy convergence, and the integral test bounds the remaining tail.
 The continuant determinant proof adapts the last-row and last-column expansions in Mathlib's
 `CartanMatrix.extendPath_det` and `CartanMatrix.extendPath_minor`.
 -/
@@ -30,6 +45,153 @@ open Filter
 open scoped Topology BigOperators Real Asymptotics
 
 noncomputable section
+
+namespace Asymptotics
+/-- Polynomial forcing retains its decay order under an eventual fixed contraction. -/
+theorem isBigO_rpow_neg_of_eventually_norm_succ_le
+    {E : Type*} [SeminormedAddCommGroup E] {u : ℕ → E} {r K p : ℝ}
+    (hr : 0 ≤ r) (hr1 : r < 1) (hK : 0 ≤ K)
+    (hrec : ∀ᶠ n : ℕ in atTop, ‖u (n + 1)‖ ≤ r * ‖u n‖ + K / (n : ℝ) ^ p) :
+    u =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-p)) := by
+  let q := (r + 1) / 2
+  have hq : r < q := by dsimp only [q]; linarith
+  have hq1 : q < 1 := by dsimp only [q]; linarith
+  have hq0 : 0 ≤ q := hr.trans hq.le
+  have hb : Tendsto (fun n : ℕ => 1 + (n : ℝ)⁻¹) atTop (𝓝 1) := by
+    simpa only [add_zero] using
+      (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ)).const_add 1
+  have hp : Tendsto (fun n : ℕ => (1 + (n : ℝ)⁻¹) ^ p) atTop (𝓝 1) := by
+    simpa only [Real.one_rpow] using hb.rpow_const (p := p) (Or.inl one_ne_zero)
+  have hlim : Tendsto (fun n : ℕ => r * (1 + (n : ℝ)⁻¹) ^ p) atTop (𝓝 r) := by
+    simpa only [mul_one] using hp.const_mul r
+  obtain ⟨N, hN⟩ := eventually_atTop.mp
+    (((hrec.and (hlim.eventually_lt_const hq)).and
+      (hp.eventually_lt_const (by norm_num : (1 : ℝ) < 2))).and (eventually_ge_atTop 1))
+  have hNpos : 0 < (N : ℝ) := by exact_mod_cast (hN N le_rfl).2
+  let C := max ((N : ℝ) ^ p * ‖u N‖) (2 * K / (1 - q))
+  have hforce : q * C + 2 * K ≤ C := by
+    have ht := le_max_right ((N : ℝ) ^ p * ‖u N‖) (2 * K / (1 - q))
+    have hh := (div_le_iff₀ (by linarith : 0 < 1 - q)).mp ht
+    dsimp only [C]
+    nlinarith
+  have hbound : ∀ n : ℕ, N ≤ n → (n : ℝ) ^ p * ‖u n‖ ≤ C := by
+    intro n hn
+    induction n, hn using Nat.le_induction with
+    | base => exact le_max_left _ _
+    | succ n hn ih =>
+      obtain ⟨⟨⟨hstep, hmult⟩, hpow⟩, hn1⟩ := hN n hn
+      have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn1
+      have hnpos : 0 < (n : ℝ) := by linarith
+      have hscale : (n + 1 : ℝ) ^ p = (n : ℝ) ^ p * (1 + (n : ℝ)⁻¹) ^ p := by
+        rw [← Real.mul_rpow hnpos.le (by positivity)]
+        congr 1
+        field_simp
+      calc
+        ((n + 1 : ℕ) : ℝ) ^ p * ‖u (n + 1)‖ ≤
+            (n + 1 : ℝ) ^ p * (r * ‖u n‖ + K / (n : ℝ) ^ p) := by
+              simpa only [Nat.cast_add, Nat.cast_one] using
+                mul_le_mul_of_nonneg_left hstep (Real.rpow_nonneg (by positivity) p)
+        _ = r * (1 + (n : ℝ)⁻¹) ^ p * ((n : ℝ) ^ p * ‖u n‖) +
+            K * (1 + (n : ℝ)⁻¹) ^ p := by
+          rw [hscale]
+          field_simp [(Real.rpow_pos_of_pos hnpos p).ne']
+        _ ≤ q * C + 2 * K := by
+          have h₁ := mul_le_mul hmult.le ih
+            (by positivity : 0 ≤ (n : ℝ) ^ p * ‖u n‖) hq0
+          have h₂ := mul_le_mul_of_nonneg_left hpow.le hK
+          linarith
+        _ ≤ C := hforce
+  apply IsBigO.of_bound C
+  filter_upwards [eventually_ge_atTop N] with n hn
+  have hnpos : 0 < (n : ℝ) := hNpos.trans_le (by exact_mod_cast hn)
+  rw [Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos hnpos _), Real.rpow_neg hnpos.le,
+    ← div_eq_mul_inv, le_div_iff₀ (Real.rpow_pos_of_pos hnpos p)]
+  simpa only [mul_comm] using hbound n hn
+
+/-- A fixed contraction with forcing of order `1/n` gives the same order for its solution. -/
+theorem isBigO_inv_natCast_of_eventually_norm_succ_le
+    {E : Type*} [SeminormedAddCommGroup E] {u : ℕ → E} {r K : ℝ}
+    (hr : 0 ≤ r) (hr1 : r < 1) (hK : 0 ≤ K)
+    (hrec : ∀ᶠ n : ℕ in atTop, ‖u (n + 1)‖ ≤ r * ‖u n‖ + K / n) :
+    u =O[atTop] (fun n : ℕ => (n : ℝ)⁻¹) := by
+  apply Asymptotics.isBigO_rpow_neg_of_eventually_norm_succ_le
+    (p := 1) hr hr1 hK ?_ |>.congr_right ?_
+  · simpa only [Real.rpow_one] using hrec
+  · intro n
+    simp only [Real.rpow_neg_one]
+
+/-- Cancelling the linear and quadratic coefficients leaves a continuous cubic remainder. -/
+theorem exists_continuous_quadratic_normalization_remainder
+    {K : Type*} [NormedField K]
+    (β₀ β₁ β₂ γ₀ γ₁ γ₂ c₁ c₂ : K)
+    (h₁ : (β₀ + 2 * γ₀) * c₁ + β₁ + γ₁ = 0)
+    (h₂ : (β₀ + 2 * γ₀) * c₂ + β₂ + γ₂ +
+      c₁ * (β₁ + 2 * γ₁ - β₀ - γ₀) + γ₀ * c₁ ^ 2 = 0) :
+    let F := fun t : K => 1 + c₁ * t + c₂ * t ^ 2
+    ∃ H : K → K, ContinuousAt H 0 ∧ ∀ t : K, 1 + t ≠ 0 →
+      (β₀ + β₁ * t + β₂ * t ^ 2) * F (t / (1 + t)) +
+        (γ₀ + γ₁ * t + γ₂ * t ^ 2) * F (t / (1 + t)) * F t - (β₀ + γ₀) =
+          t ^ 3 * H t := by
+  intro F
+  let d₁ := β₁ + γ₁ + γ₀ * c₁
+  let d₂ := β₂ + γ₂ + γ₁ * c₁ + γ₀ * c₂
+  let d₃ := γ₂ * c₁ + γ₁ * c₂
+  let d₄ := γ₂ * c₂
+  let e₁ := 2 + c₁
+  let e₂ := 1 + c₁ + c₂
+  let p : Polynomial K := Polynomial.C (d₃ + d₂ * e₁ + d₁ * e₂) +
+    Polynomial.C (d₄ + d₃ * e₁ + d₂ * e₂) * Polynomial.X +
+      Polynomial.C (d₄ * e₁ + d₃ * e₂) * Polynomial.X ^ 2 +
+        Polynomial.C (d₄ * e₂) * Polynomial.X ^ 3
+  refine ⟨fun t => p.eval t / (1 + t) ^ 2, ?_, ?_⟩
+  · exact p.continuousAt.div
+      (((continuous_const.add continuous_id).pow 2).continuousAt) (by norm_num)
+  · intro t ht
+    simp only [F, p, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
+      Polynomial.eval_C, Polynomial.eval_X]
+    dsimp only [d₁, d₂, d₃, d₄, e₁, e₂]
+    field_simp [ht]
+    linear_combination (t + 2 * t ^ 2) * h₁ + t ^ 2 * h₂
+
+
+end Asymptotics
+
+namespace Real
+
+/-- The tail of a convergent power series has its expected algebraic bound. -/
+theorem tsum_nat_add_rpow_neg_le {p : ℝ} (hp : 1 < p) {n : ℕ} (hn : 1 ≤ n) :
+    (∑' k : ℕ, (((n + k : ℕ) : ℝ)) ^ (-p)) ≤
+      (1 + (p - 1)⁻¹) * (n : ℝ) ^ (1 - p) := by
+  have hnpos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hs : Summable (fun k : ℕ => (((n + k : ℕ) : ℝ)) ^ (-p)) :=
+    (summable_nat_rpow.mpr (by linarith : -p < -1)).comp_injective
+      (add_right_injective n)
+  have hanti : AntitoneOn (fun t : ℝ => t ^ (-p)) (Set.Ici (n : ℝ)) := by
+    intro x hx y _ hxy
+    exact rpow_le_rpow_of_nonpos (hnpos.trans_le hx) hxy (by linarith)
+  have hint := hanti.tsum_comp_add_le_integral n
+    (integrableOn_Ioi_rpow_of_lt (by linarith : -p < -1) hnpos)
+    (fun t ht => rpow_nonneg (hnpos.trans ht).le _)
+  rw [integral_Ioi_rpow_of_lt (by linarith : -p < -1) hnpos] at hint
+  rw [hs.tsum_eq_zero_add]
+  simp only [Nat.add_zero]
+  have hseries : (∑' k : ℕ, (((n + (k + 1) : ℕ) : ℝ)) ^ (-p)) ≤
+      (n : ℝ) ^ (1 - p) / (p - 1) := by
+    convert hint using 1
+    · congr 1
+      funext k
+      congr 2
+      omega
+    · rw [show -p + 1 = 1 - p by ring]
+      rw [show 1 - p = -(p - 1) by ring]
+      simp only [div_neg, neg_div, neg_neg]
+  have hpow : (n : ℝ) ^ (-p) ≤ (n : ℝ) ^ (1 - p) :=
+    rpow_le_rpow_of_exponent_le (by exact_mod_cast hn) (by linarith)
+  calc
+    _ ≤ (n : ℝ) ^ (1 - p) + (n : ℝ) ^ (1 - p) / (p - 1) := add_le_add hpow hseries
+    _ = _ := by ring
+
+end Real
 
 namespace Complex.SecondOrderRecurrence
 
@@ -237,6 +399,59 @@ theorem tendsto_continuant_ratio_iff_minimal {A B : ℕ → ℂ}
       Tendsto (fun n => m n / d n) atTop (𝓝 0) ∧ L = -m 1 / m 0 := by
   sorry
 
+/-- Summable coefficient defects and a contractive difference equation bound a solution. -/
+theorem exists_eventually_norm_bound_of_summable_defect
+    {A B x : ℕ → ℂ} {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1)
+    (hB : ∀ᶠ n : ℕ in atTop, ‖B (n + 1)‖ ≤ r)
+    (hdef : Summable (fun n => ‖A n + B n - 1‖))
+    (hx : ∀ n, x (n + 2) = A (n + 1) * x (n + 1) + B (n + 1) * x n) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ n : ℕ in atTop, ‖x (n + 1)‖ ≤ C := by
+  let d := fun n => x (n + 1) - x n
+  let δ := fun n => A n + B n - 1
+  let t := r / (1 - r)
+  have ht : 0 ≤ t := div_nonneg hr (by linarith)
+  have htr : (1 + t) * r = t := by dsimp only [t]; field_simp; ring
+  let E := fun n => ‖x (n + 1)‖ + t * ‖d n‖
+  let c := fun n => (1 + t) * ‖δ (n + 1)‖
+  have hc : ∀ n, 0 ≤ c n := fun n => mul_nonneg (by positivity) (norm_nonneg _)
+  have hcSum : Summable c :=
+    (hdef.comp_injective (add_left_injective 1)).mul_left (1 + t)
+  obtain ⟨N, hN⟩ := eventually_atTop.mp hB
+  have hE0 (n : ℕ) : 0 ≤ E n := add_nonneg (norm_nonneg _) (mul_nonneg ht (norm_nonneg _))
+  have hrec (n : ℕ) (hn : N ≤ n) : E (n + 1) ≤ (1 + c n) * E n + 0 := by
+    have hd : d (n + 1) = -B (n + 1) * d n + δ (n + 1) * x (n + 1) := by
+      dsimp only [d, δ]
+      rw [show n + 1 + 1 = n + 2 by omega, hx]
+      ring
+    have hdiff : ‖d (n + 1)‖ ≤ r * ‖d n‖ + ‖δ (n + 1)‖ * ‖x (n + 1)‖ := by
+      rw [hd]
+      refine (norm_add_le _ _).trans ?_
+      rw [norm_mul, norm_neg, norm_mul]
+      exact add_le_add (mul_le_mul_of_nonneg_right (hN n hn) (norm_nonneg _)) le_rfl
+    have hsum : ‖x (n + 2)‖ ≤ ‖x (n + 1)‖ + ‖d (n + 1)‖ := by
+      have he : x (n + 2) = x (n + 1) + d (n + 1) := by dsimp only [d]; rw [Nat.add_assoc]; ring
+      rw [he]
+      exact norm_add_le _ _
+    have h₁ := mul_le_mul_of_nonneg_left hdiff (by linarith : 0 ≤ 1 + t)
+    have h₂ : 0 ≤ (1 + t) * ‖δ (n + 1)‖ * (t * ‖d n‖) := by positivity
+    have hrt : (1 + t) * (r * ‖d n‖) = t * ‖d n‖ := by rw [← mul_assoc, htr]
+    dsimp only [E, c]
+    rw [show n + 1 + 1 = n + 2 by omega]
+    nlinarith
+  let C := E N * Real.exp (∑' n, c n)
+  have hC : 0 ≤ C := mul_nonneg (hE0 N) (Real.exp_pos _).le
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [eventually_ge_atTop N] with n hn
+  have hgr := discrete_gronwall (hE0 N) hrec (fun n _ => hc n)
+    (fun _ _ => le_rfl : ∀ n ≥ N, (0 : ℝ) ≤ 0) hn
+  simp only [Finset.sum_const_zero, add_zero] at hgr
+  calc
+    ‖x (n + 1)‖ ≤ E n := le_add_of_nonneg_right (mul_nonneg ht (norm_nonneg _))
+    _ ≤ E N * Real.exp (∑ i ∈ Finset.Ico N n, c i) := hgr
+    _ ≤ C := by
+      apply mul_le_mul_of_nonneg_left _ (hE0 N)
+      exact Real.exp_le_exp.mpr (hcSum.sum_le_tsum _ (fun i _ => hc i))
+
 /-- Kristensson, Appendix B, Lemma B.3: summably small coefficient defects give a
 finite limit, with an explicit algebraic decay order for the error. -/
 theorem exists_limit_of_summable_defect {A B x : ℕ → ℂ} {α : ℂ} {lam : ℝ}
@@ -248,7 +463,82 @@ theorem exists_limit_of_summable_defect {A B x : ℕ → ℂ} {α : ℂ} {lam : 
     ∃ d : ℂ, Tendsto x atTop (𝓝 d) ∧
       (fun n => x n - d) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (1 - lam)) ∧
       Summable (fun n => ‖x (n + 1) - x n‖) := by
-  sorry
+  let δ := fun n => A n + B n - 1
+  let u := fun n => x (n + 1) - x n
+  have hpseries : Summable (fun n : ℕ => (n : ℝ) ^ (-lam)) :=
+    Real.summable_nat_rpow.mpr (by linarith)
+  have hδSum : Summable (fun n => ‖δ n‖) :=
+    summable_of_isBigO_nat hpseries hdefect.norm_left
+  obtain ⟨r, hαr, hr1⟩ := exists_between hα
+  have hr : 0 ≤ r := (norm_nonneg α).trans hαr.le
+  have hstability : Tendsto (fun n : ℕ =>
+      ‖B (n + 1)‖ + ‖A (n + 1) - (1 + α)‖) atTop (𝓝 ‖α‖) := by
+    simpa only [norm_neg, sub_self, norm_zero, add_zero, Function.comp_def] using
+      ((hB.comp (tendsto_add_atTop_nat 1)).norm).add
+        (((hA.comp (tendsto_add_atTop_nat 1)).sub_const (1 + α)).norm)
+  have hBbound : ∀ᶠ n : ℕ in atTop, ‖B (n + 1)‖ ≤ r := by
+    filter_upwards [hstability.eventually_lt_const hαr] with n hn
+    exact (le_add_of_nonneg_right (norm_nonneg _)).trans hn.le
+  obtain ⟨C, hC, hX⟩ := exists_eventually_norm_bound_of_summable_defect
+    hr hr1 hBbound hδSum hx
+  obtain ⟨K, hK, hδ⟩ := hdefect.exists_pos
+  have hurec : ∀ᶠ n : ℕ in atTop,
+      ‖u (n + 1)‖ ≤ r * ‖u n‖ + (K * C) / (n : ℝ) ^ lam := by
+    filter_upwards [hBbound, hX, (tendsto_add_atTop_nat 1).eventually hδ.bound,
+      eventually_ge_atTop 1] with n hnB hnX hnδ hn1
+    have hnpos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+    have he : u (n + 1) = -B (n + 1) * u n + δ (n + 1) * x (n + 1) := by
+      dsimp only [u, δ]
+      rw [show n + 1 + 1 = n + 2 by omega, hx]
+      ring
+    have hδn : ‖δ (n + 1)‖ ≤ K / (n : ℝ) ^ lam := by
+      have hpow : ((n + 1 : ℕ) : ℝ) ^ (-lam) ≤ (n : ℝ) ^ (-lam) :=
+        Real.rpow_le_rpow_of_nonpos hnpos (by norm_cast; omega) (by linarith)
+      calc
+        ‖δ (n + 1)‖ ≤ K * (((n + 1 : ℕ) : ℝ) ^ (-lam)) := by
+          simpa only [Real.norm_eq_abs,
+            abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)] using hnδ
+        _ ≤ K * (n : ℝ) ^ (-lam) := mul_le_mul_of_nonneg_left hpow hK.le
+        _ = _ := by rw [Real.rpow_neg hnpos.le, div_eq_mul_inv]
+    rw [he]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul, norm_neg, norm_mul]
+    have hmul := mul_le_mul hδn hnX (norm_nonneg _) (by positivity : 0 ≤ K / (n : ℝ) ^ lam)
+    calc
+      _ ≤ r * ‖u n‖ + (K / (n : ℝ) ^ lam) * C :=
+        add_le_add (mul_le_mul_of_nonneg_right hnB (norm_nonneg _)) hmul
+      _ = _ := by ring
+  have huO := Asymptotics.isBigO_rpow_neg_of_eventually_norm_succ_le
+    hr hr1 (mul_nonneg hK.le hC) hurec
+  have huSum : Summable (fun n => ‖u n‖) :=
+    summable_of_isBigO_nat hpseries huO.norm_left
+  have hdist : Summable (fun n => dist (x n) (x (n + 1))) := by
+    simpa only [u, dist_eq_norm, norm_sub_rev] using huSum
+  obtain ⟨d, hlim⟩ := cauchySeq_tendsto_of_complete (cauchySeq_of_summable_dist hdist)
+  refine ⟨d, hlim, ?_, huSum⟩
+  obtain ⟨M, hM, htail⟩ := huO.exists_pos
+  refine Asymptotics.IsBigO.of_bound (M * (1 + (lam - 1)⁻¹)) ?_
+  obtain ⟨N, hN⟩ := eventually_atTop.mp htail.bound
+  filter_upwards [eventually_ge_atTop (max N 1)] with n hn
+  have hnN : N ≤ n := (le_max_left _ _).trans hn
+  have hn1 : 1 ≤ n := (le_max_right _ _).trans hn
+  have hnorm : ‖x n - d‖ ≤ ∑' k : ℕ, ‖u (n + k)‖ := by
+    simpa only [u, dist_eq_norm, norm_sub_rev] using dist_le_tsum_dist_of_tendsto hdist hlim n
+  have ht (k : ℕ) : ‖u (n + k)‖ ≤ M * (((n + k : ℕ) : ℝ) ^ (-lam)) := by
+    have hh := hN (n + k) (by omega)
+    simpa only [Real.norm_eq_abs,
+      abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)] using hh
+  have hs₁ : Summable (fun k => ‖u (n + k)‖) := huSum.comp_injective (add_right_injective n)
+  have hs₂ : Summable (fun k : ℕ => M * (((n + k : ℕ) : ℝ) ^ (-lam))) :=
+    (hpseries.comp_injective (add_right_injective n)).mul_left M
+  rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)]
+  calc
+    ‖x n - d‖ ≤ ∑' k : ℕ, ‖u (n + k)‖ := hnorm
+    _ ≤ ∑' k : ℕ, M * (((n + k : ℕ) : ℝ) ^ (-lam)) := hs₁.tsum_le_tsum ht hs₂
+    _ = M * (∑' k : ℕ, (((n + k : ℕ) : ℝ) ^ (-lam))) := tsum_mul_left
+    _ ≤ M * ((1 + (lam - 1)⁻¹) * (n : ℝ) ^ (1 - lam)) :=
+      mul_le_mul_of_nonneg_left (Real.tsum_nat_add_rpow_neg_le hlam hn1) hM.le
+    _ = _ := by ring
 
 /-- Kristensson, Appendix B, Lemma B.4: multiplication by a finite product changes
 the recurrence coefficients by one or two successive factors. No nonvanishing assumption
@@ -283,7 +573,71 @@ theorem normalized_coefficient_sum {A B : ℕ → ℂ} {β₀ β₁ β₂ γ₀ 
     let f : ℕ → ℂ := fun n => 1 + c₁ / n + c₂ / (n : ℂ) ^ 2
     (fun n => A n * f (n + 1) + B n * f (n + 1) * f n - (β₀ + γ₀))
       =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-3 : ℝ)) := by
-  sorry
+  intro c₁ c₂ f
+  have h₁ : (β₀ + 2 * γ₀) * c₁ + β₁ + γ₁ = 0 := by
+    dsimp only [c₁]
+    field_simp [hne]
+    ring
+  have h₂ : (β₀ + 2 * γ₀) * c₂ + β₂ + γ₂ +
+      c₁ * (β₁ + 2 * γ₁ - β₀ - γ₀) + γ₀ * c₁ ^ 2 = 0 := by
+    dsimp only [c₂]
+    field_simp [hne]
+    ring
+  clear_value c₁ c₂
+  let F := fun t : ℂ => 1 + c₁ * t + c₂ * t ^ 2
+  obtain ⟨H, hH, hident⟩ := Asymptotics.exists_continuous_quadratic_normalization_remainder
+    β₀ β₁ β₂ γ₀ γ₁ γ₂ c₁ c₂ h₁ h₂
+  have ht : Tendsto (fun n : ℕ => (n : ℂ)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℂ)
+  have hF : ContinuousAt F 0 :=
+    ((continuous_const.add (continuous_const.mul continuous_id)).add
+      (continuous_const.mul (continuous_id.pow 2))).continuousAt
+  have hf : Tendsto f atTop (𝓝 1) := by
+    simpa only [F, f, mul_zero, zero_pow (by norm_num : 2 ≠ 0), add_zero,
+      div_eq_mul_inv, inv_pow, Function.comp_def] using hF.tendsto.comp ht
+  have hfnext : Tendsto (fun n => f (n + 1)) atTop (𝓝 1) :=
+    hf.comp (tendsto_add_atTop_nat 1)
+  have hsmall : (fun n : ℕ => (n : ℂ)⁻¹) =O[atTop]
+      (fun n : ℕ => (n : ℝ)⁻¹) :=
+    Asymptotics.isBigO_of_le _ (fun n => by simp)
+  have hmain := (hsmall.pow 3).mul ((hH.tendsto.comp ht).isBigO_one ℝ)
+  have hquadratic : (fun n : ℕ =>
+      (β₀ + β₁ / n + β₂ / (n : ℂ) ^ 2) * f (n + 1) +
+        (γ₀ + γ₁ / n + γ₂ / (n : ℂ) ^ 2) * f (n + 1) * f n - (β₀ + γ₀))
+          =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-3 : ℝ)) := by
+    have hs : (fun n : ℕ => (n : ℝ)⁻¹ ^ 3 * 1) =
+        (fun n : ℕ => (n : ℝ) ^ (-3 : ℝ)) := by
+      funext n
+      norm_num [Real.rpow_neg, Real.rpow_ofNat, inv_pow]
+    rw [hs] at hmain
+    apply hmain.congr' ?_ .rfl
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hn1 : (1 + (n : ℂ)⁻¹) ≠ 0 := by
+      have hp : (0 : ℝ) < 1 + (n : ℝ)⁻¹ := by positivity
+      have he : (1 + (n : ℂ)⁻¹) = ((1 + (n : ℝ)⁻¹ : ℝ) : ℂ) := by simp
+      rw [he]
+      exact Complex.ofReal_ne_zero.mpr hp.ne'
+    have hshift : (((n + 1 : ℕ) : ℂ))⁻¹ = (n : ℂ)⁻¹ / (1 + (n : ℂ)⁻¹) := by
+      have hnplus : (n : ℂ) + 1 ≠ 0 := by
+        exact_mod_cast (Nat.succ_ne_zero n)
+      push_cast
+      field_simp [hn0, hn1, hnplus]
+    have hFnow : F ((n : ℂ)⁻¹) = f n := by
+      simp only [F, f, div_eq_mul_inv, inv_pow]
+    have hFnext : F ((n : ℂ)⁻¹ / (1 + (n : ℂ)⁻¹)) = f (n + 1) := by
+      rw [← hshift]
+      simp only [F, f, div_eq_mul_inv, inv_pow]
+    dsimp only [F] at hFnext hFnow
+    have he := (hident (n : ℂ)⁻¹ hn1).symm
+    dsimp only at he
+    rw [hFnext, hFnow] at he
+    simpa only [Function.comp_def, div_eq_mul_inv, inv_pow] using he
+  have herrorA := hA.mul (hfnext.isBigO_one ℝ)
+  have herrorB := (hB.mul (hfnext.isBigO_one ℝ)).mul (hf.isBigO_one ℝ)
+  simp only [mul_one] at herrorA herrorB
+  have herror := (herrorA.add herrorB).add hquadratic
+  exact herror.congr_left (fun n => by ring)
 
 /-- Kristensson, Appendix B, Theorem B.4: a solution that does not tend to zero has
 the dominant power asymptotic with a first correction term. The power uses positive
@@ -313,14 +667,6 @@ theorem ratio_power_asymptotic {A B x : ℕ → ℂ} {α β₁ β₂ γ₁ γ₂
     (hne : ¬Tendsto x atTop (𝓝 0)) :
     (fun n => x (n + 1) / x n - 1 - (β₁ + γ₁) / ((1 - α) * n))
       =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
-  sorry
-
-/-- Kristensson, Appendix B, Lemma B.8: a weighted geometric convolution converges
-to the geometric-series sum, with error of order `1/n`. -/
-theorem weighted_geometric_convolution {c : ℝ} (hc : 0 < c) (hc1 : c < 1) (lam : ℂ) :
-    (fun n : ℕ =>
-      (∑ k ∈ Finset.Icc 1 n, (c : ℂ) ^ (n - k) * ((n : ℂ) / k) ^ lam) -
-        (1 - (c : ℂ))⁻¹) =O[atTop] (fun n : ℕ => (n : ℝ)⁻¹) := by
   sorry
 
 /-- The exact recurrence of the weighted geometric convolution, with positive
@@ -371,6 +717,61 @@ theorem eventually_norm_weighted_geometric_multiplier_le {c : ℝ}
       atTop (𝓝 c) := by
     simpa [abs_of_pos hc] using (hpow.const_mul (c : ℂ)).norm
   exact (hlim.eventually_lt_const hcr).mono (fun _ h => h.le)
+
+/-- Kristensson, Appendix B, Lemma B.8: a weighted geometric convolution converges
+to the geometric-series sum, with error of order `1/n`. -/
+theorem weighted_geometric_convolution {c : ℝ} (hc : 0 < c) (hc1 : c < 1) (lam : ℂ) :
+    (fun n : ℕ =>
+      (∑ k ∈ Finset.Icc 1 n, (c : ℂ) ^ (n - k) * ((n : ℂ) / k) ^ lam) -
+        (1 - (c : ℂ))⁻¹) =O[atTop] (fun n : ℕ => (n : ℝ)⁻¹) := by
+  let S := fun n : ℕ => ∑ k ∈ Finset.Icc 1 n,
+    (c : ℂ) ^ (n - k) * ((n : ℂ) / k) ^ lam
+  let a := fun n : ℕ => (c : ℂ) * (1 + (n : ℂ)⁻¹) ^ lam
+  let L := (1 - (c : ℂ))⁻¹
+  have hL : 1 + (c : ℂ) * L = L := by
+    dsimp only [L]
+    have hne : 1 - (c : ℂ) ≠ 0 := by exact_mod_cast (sub_pos.mpr hc1).ne'
+    field_simp
+    ring
+  have hbase : Tendsto (fun n : ℕ => 1 + (n : ℂ)⁻¹) atTop (𝓝 1) := by
+    simpa only [add_zero] using tendsto_const_nhds.add
+      (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℂ))
+  have hpower : (fun n : ℕ => (1 + (n : ℂ)⁻¹) ^ lam - 1) =O[atTop]
+      (fun n : ℕ => (n : ℝ)⁻¹) := by
+    have hs := (Complex.hasStrictDerivAt_cpow_const (c := lam)
+      (by simp : (1 : ℂ) ∈ slitPlane)).hasDerivAt.isBigO_sub.comp_tendsto hbase
+    have hnorm : (fun n : ℕ => (n : ℂ)⁻¹) =O[atTop]
+        (fun n : ℕ => (n : ℝ)⁻¹) := Asymptotics.isBigO_of_le _ (fun n => by simp)
+    have hp : (fun n : ℕ => (1 + (n : ℂ)⁻¹) ^ lam - 1) =O[atTop]
+        (fun n : ℕ => (n : ℂ)⁻¹) := by
+      simpa only [Function.comp_def, one_cpow, add_sub_cancel_left] using hs
+    exact hp.trans hnorm
+  have hforcing : (fun n => (a n - (c : ℂ)) * L) =O[atTop]
+      (fun n : ℕ => (n : ℝ)⁻¹) := by
+    convert (hpower.const_mul_left (c : ℂ)).const_mul_left L using 1
+    funext n
+    dsimp only [a]
+    ring
+  obtain ⟨K, hK, hbound⟩ := hforcing.exists_pos
+  obtain ⟨r, hcr, hr1, hr⟩ := eventually_norm_weighted_geometric_multiplier_le hc hc1 lam
+  have hrec : ∀ᶠ n : ℕ in atTop, ‖S (n + 1) - L‖ ≤ r * ‖S n - L‖ + K / n := by
+    filter_upwards [hr, hbound.bound, eventually_ge_atTop 1] with n hn hforce hn1
+    have he : S (n + 1) - L = a n * (S n - L) + (a n - (c : ℂ)) * L := by
+      have hs := weighted_geometric_convolution_succ c lam hn1
+      dsimp only [a, S]
+      linear_combination hs + hL
+    rw [he]
+    calc
+      _ ≤ ‖a n * (S n - L)‖ + ‖(a n - (c : ℂ)) * L‖ := norm_add_le _ _
+      _ ≤ r * ‖S n - L‖ + K / n := by
+        rw [norm_mul]
+        have hh : ‖(a n - (c : ℂ)) * L‖ ≤ K / n := by
+          simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ (n : ℝ)⁻¹),
+            div_eq_mul_inv] using hforce
+        exact add_le_add (mul_le_mul_of_nonneg_right hn (norm_nonneg _)) hh
+  exact Asymptotics.isBigO_inv_natCast_of_eventually_norm_succ_le
+    (hc.le.trans hcr.le) hr1 hK.le hrec
+
 
 /-- Temme, §13.2, (13.1)–(13.3): the Casoratian of two recurrence solutions
 multiplies by `-B (n + 1)` at each step. -/

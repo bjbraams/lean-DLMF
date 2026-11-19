@@ -3124,3 +3124,49 @@ recursion and its forcing estimates extend the proved local Frobenius majorant
 API. The logarithmic-pair residual and Wronskian independence lemmas use
 Mathlib's differentiation of eventual equalities and analytic continuity at
 the singular center.
+
+## Admission-removal run of 2026-11-19
+
+The hypergeometric proofs reuse the proved local Jackson and limiting Bailey
+transforms, ordinary Gauss-series convergence, and the antidiagonal summation
+argument from the local Euler integral development. Parameter differentiation
+uses Mathlib's `Complex.hasSum_deriv_of_summable_norm`, polynomial rising-factorial
+calculus, and the local rising-factorial and reciprocal-Gamma norm bounds.
+The digamma derivative of the Pochhammer symbol has one canonical foundational
+home, with the established statement and name preserved.
+
+The Frobenius obstruction equivalence reuses the local normalized resonant
+recursion and majorants. Mathlib's analytic identity principle, scalar
+power-series products and differentiation identify the converse coefficient
+equation; the local coefficient-uniqueness API supplies the coefficients.
+The recurrence estimates use Mathlib's complex-power derivative and polynomial
+continuity, together with a generic scaled-norm contraction argument.
+
+The Euler–Maclaurin proofs use Mathlib's within-derivative calculus, interval
+integration by parts, absolutely continuous fundamental theorem, Bernoulli
+polynomial API, and improper-integral convergence. Bernoulli sign and concavity
+arguments provide the sharp remainder bounds. Mathlib's right-derivative
+mean-value bound makes periodic Bernoulli primitives Lipschitz, including the
+quadratic primitive at integer endpoints. The Banach-valued formula is proved
+from a finite continuous derivative chain on closed intervals. These are new
+proofs using the cited APIs; no additional external proof was copied.
+
+The principal Gauss connection proofs use Mathlib's analytic identity principle
+and star-convex slit-plane geometry, together with the proved local Gauss and
+Pfaff transformations. The inverse formula is first identified on negative-real
+arguments, where Mathlib's positive-real complex-power multiplication fixes the
+principal branches, and then continued to the full slit domain.
+
+Convergence under summable recurrence defects uses `discrete_gronwall` from
+`Mathlib.Analysis.ODE.DiscreteGronwall`, `cauchySeq_of_summable_dist` and
+`dist_le_tsum_dist_of_tendsto` from Mathlib's infinite-sum API, and
+`AntitoneOn.tsum_comp_add_le_integral` with `integral_Ioi_rpow_of_lt` for the
+explicit tail estimate. The general polynomial-forcing contraction estimate
+subsumes the inverse-natural-number estimate.
+
+The strict power-tail envelope specializes the completed improper
+Euler–Maclaurin identity. Mathlib's shifted-power summability, derivatives and
+improper integrals give the analytic adapters. Strict Bernoulli concavity and
+integral positivity give the alternating signs, and comparing successive exact
+remainders produces the strict omitted-term factor. The scalar factor lemmas
+are stated over ordered fields; no additional external proof was copied.

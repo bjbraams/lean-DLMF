@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 public import DLMFMathlib.Analysis.EulerMaclaurin
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 public import DLMFMathlib.Analysis.Integral.BoundedPowerKernel
 import Mathlib.Topology.Algebra.Order.Floor
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -37,11 +40,14 @@ The constant Bernoulli part has an explicit endpoint integral, and two integrati
 by parts give a recurrence between consecutive even-index normalized tails.
 Mathlib's Bernoulli Fourier series also gives the endpoint absolute-value bound
 `|B̃_(2m)(t)| ≤ |B_(2m)|` for every real argument and `m ≥ 1`.
+Signed odd Bernoulli polynomials are nonnegative on the first half interval by
+inductive concavity. Their derivatives control even-polynomial monotonicity and
+the sharp bound for the difference from the endpoint value.
 -/
 
 public noncomputable section
 open Set Filter Complex MeasureTheory
-open scoped Topology Real Nat
+open scoped Topology Real Nat NNReal
 
 /-- Periodic Bernoulli functions other than the sawtooth are continuous. -/
 theorem continuous_periodicBernoulli {n : ℕ} (hn : n ≠ 1) : Continuous (periodicBernoulli n) :=
@@ -315,3 +321,190 @@ theorem abs_bernoulliFun_two_mul_le {m : ℕ} (hm : 1 ≤ m) {x : ℝ} (hx : x �
 theorem abs_periodicBernoulli_two_mul_le {m : ℕ} (hm : 1 ≤ m) (t : ℝ) :
     |periodicBernoulli (2 * m) t| ≤ |(bernoulli (2 * m) : ℝ)| :=
   abs_bernoulliFun_two_mul_le hm ⟨Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
+
+/-- Signed odd Bernoulli polynomials are nonnegative on the first half interval. -/
+theorem bernoulliFun_odd_mul_negOnePow_nonneg (n : ℕ) {x : ℝ}
+    (hx : x ∈ Icc (0 : ℝ) (1 / 2)) :
+    0 ≤ (-1 : ℝ) ^ (n + 1) * bernoulliFun (2 * n + 1) x := by
+  induction n generalizing x with
+  | zero => simpa [bernoulliFun_one] using hx.2
+  | succ n ih =>
+    let f : ℝ → ℝ := fun t => (-1 : ℝ) ^ (n + 1 + 1) * bernoulliFun (2 * (n + 1) + 1) t
+    have hd (t : ℝ) : HasDerivAt f
+        ((-1 : ℝ) ^ (n + 1 + 1) *
+          ((2 * (n + 1) + 1 : ℕ) * bernoulliFun (2 * (n + 1)) t)) t := by
+      simpa only [Nat.add_sub_cancel] using
+        (hasDerivAt_bernoulliFun (2 * (n + 1) + 1) t).const_mul ((-1 : ℝ) ^ (n + 1 + 1))
+    have hdd (t : ℝ) : HasDerivAt (deriv f)
+        (-((2 * (n + 1) + 1 : ℕ) : ℝ) * (2 * (n + 1) : ℕ) *
+          ((-1 : ℝ) ^ (n + 1) * bernoulliFun (2 * n + 1) t)) t := by
+      have e : deriv f = fun t => (-1 : ℝ) ^ (n + 1 + 1) *
+          ((2 * (n + 1) + 1 : ℕ) * bernoulliFun (2 * (n + 1)) t) :=
+        funext fun t => (hd t).deriv
+      rw [e]
+      convert ((hasDerivAt_bernoulliFun (2 * (n + 1)) t).const_mul
+        ((2 * (n + 1) + 1 : ℕ) : ℝ)).const_mul ((-1 : ℝ) ^ (n + 1 + 1)) using 1
+      rw [show 2 * (n + 1) - 1 = 2 * n + 1 by omega, pow_succ]
+      ring
+    have hc : ConcaveOn ℝ (Icc (0 : ℝ) (1 / 2)) f := by
+      apply concaveOn_of_deriv2_nonpos (convex_Icc _ _)
+        (fun t _ => (hd t).continuousAt.continuousWithinAt)
+        (fun t _ => (hd t).differentiableAt.differentiableWithinAt)
+        (fun t _ => (hdd t).differentiableAt.differentiableWithinAt)
+      intro t ht
+      rw [Function.iterate_succ_apply', Function.iterate_one, (hdd t).deriv]
+      exact mul_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Nat.cast_nonneg _))
+          (Nat.cast_nonneg _)) (ih (interior_subset ht))
+    have h0 : f 0 = 0 := by
+      simp only [f, bernoulliFun_eval_zero,
+        bernoulli_eq_zero_of_odd (show Odd (2 * (n + 1) + 1) from ⟨n + 1, rfl⟩)
+          (by omega), Rat.cast_zero, mul_zero]
+    have hhalf : f (1 / 2) = 0 := by
+      simp only [one_div, f, bernoulliFun_eval_half_eq_zero, mul_zero]
+    have h := hc.2 (show (0 : ℝ) ∈ Icc (0 : ℝ) (1 / 2) by constructor <;> norm_num)
+      (show (1 / 2 : ℝ) ∈ Icc (0 : ℝ) (1 / 2) by constructor <;> norm_num)
+      (show 0 ≤ 1 - 2 * x by linarith [hx.2]) (by linarith [hx.1] : 0 ≤ 2 * x)
+      (by ring : 1 - 2 * x + 2 * x = 1)
+    simpa only [h0, hhalf, smul_eq_mul, mul_zero, add_zero, zero_add,
+      show 2 * x * (1 / 2) = x by ring, f] using h
+
+/-- The signed even Bernoulli polynomial increases on the first half interval. -/
+theorem monotoneOn_negOnePow_mul_bernoulliFun_even {m : ℕ} (hm : 1 ≤ m) :
+    MonotoneOn (fun x : ℝ => (-1 : ℝ) ^ m * bernoulliFun (2 * m) x)
+      (Icc 0 (1 / 2)) := by
+  apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+    ((continuous_const.mul (continuous_bernoulliFun _)).continuousOn)
+    (fun x _ => ((hasDerivAt_bernoulliFun _ x).const_mul _).differentiableAt.differentiableWithinAt)
+  intro x hx
+  dsimp only [Pi.mul_def]
+  rw [deriv_const_mul _ (hasDerivAt_bernoulliFun _ x).differentiableAt,
+    (hasDerivAt_bernoulliFun _ x).deriv]
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+  have hp := bernoulliFun_odd_mul_negOnePow_nonneg n (interior_subset hx)
+  rw [show 2 * (n + 1) - 1 = 2 * n + 1 by omega]
+  nlinarith [mul_nonneg (Nat.cast_nonneg (2 * (n + 1)) :
+    (0 : ℝ) ≤ (2 * (n + 1) : ℕ)) hp]
+
+/-- The sharp difference from an even Bernoulli number is attained at one half. -/
+theorem abs_bernoulliFun_two_mul_sub_le {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
+    (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+    |bernoulliFun (2 * n) x - bernoulli (2 * n)| ≤
+      (2 - (2 : ℝ) ^ (1 - 2 * (n : ℤ))) * |(bernoulli (2 * n) : ℝ)| := by
+  wlog hx : x ≤ 1 / 2 generalizing x
+  · have h := this (x := 1 - x) (by linarith) (by linarith) (by linarith)
+    rwa [bernoulliFun_eval_one_sub, pow_mul, neg_one_sq, one_pow, one_mul] at h
+  have hm := monotoneOn_negOnePow_mul_bernoulliFun_even hn
+  have h0 := hm (show (0 : ℝ) ∈ Icc (0 : ℝ) (1 / 2) by constructor <;> norm_num)
+    ⟨hx0, hx⟩ hx0
+  have hhalf := hm ⟨hx0, hx⟩
+    (show (1 / 2 : ℝ) ∈ Icc (0 : ℝ) (1 / 2) by constructor <;> norm_num) hx
+  have habs (y : ℝ) : |(-1 : ℝ) ^ n * y| = |y| := by
+    simp only [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
+  have hdiff : |bernoulliFun (2 * n) x - bernoulli (2 * n)| ≤
+      |bernoulliFun (2 * n) (1 / 2) - bernoulli (2 * n)| := by
+    rw [← habs (bernoulliFun (2 * n) x - bernoulli (2 * n)),
+      ← habs (bernoulliFun (2 * n) (1 / 2) - bernoulli (2 * n))]
+    simp only [bernoulliFun_eval_zero] at h0
+    rw [abs_of_nonneg (by nlinarith :
+      0 ≤ (-1 : ℝ) ^ n * (bernoulliFun (2 * n) x - bernoulli (2 * n))),
+      abs_of_nonneg (by nlinarith :
+      0 ≤ (-1 : ℝ) ^ n * (bernoulliFun (2 * n) (1 / 2) - bernoulli (2 * n)))]
+    nlinarith
+  have hzp : (2 : ℝ) ^ (1 - 2 * (n : ℤ)) = 2 / 2 ^ (2 * n) := by
+    rw [zpow_sub₀ (by norm_num), zpow_one]
+    norm_cast
+  have hq : 2 / (2 : ℝ) ^ (2 * n) ≤ 2 := by
+    apply div_le_self (by norm_num)
+    exact one_le_pow₀ (by norm_num)
+  calc
+    _ ≤ |bernoulliFun (2 * n) (1 / 2) - bernoulli (2 * n)| := hdiff
+    _ = _ := by
+      rw [one_div, bernoulliFun_eval_half, hzp,
+        show (2 / (2 : ℝ) ^ (2 * n) - 1) * bernoulli (2 * n) - bernoulli (2 * n) =
+          -(2 - 2 / (2 : ℝ) ^ (2 * n)) * bernoulli (2 * n) by ring,
+        abs_mul, abs_neg, abs_of_nonneg (sub_nonneg.mpr hq)]
+
+/-- The endpoint-minus-periodic even Bernoulli kernel has its alternating sign. -/
+theorem negOnePow_mul_bernoulli_sub_periodicBernoulli_nonneg {m : ℕ} (hm : 1 ≤ m)
+    (x : ℝ) : 0 ≤ (-1 : ℝ) ^ (m + 1) *
+      ((bernoulli (2 * m) : ℝ) - periodicBernoulli (2 * m) x) := by
+  have hsign {t : ℝ} (ht : t ∈ Icc (0 : ℝ) (1 / 2)) :
+      0 ≤ (-1 : ℝ) ^ (m + 1) * ((bernoulli (2 * m) : ℝ) - bernoulliFun (2 * m) t) := by
+    have h := monotoneOn_negOnePow_mul_bernoulliFun_even hm
+      (show (0 : ℝ) ∈ Icc (0 : ℝ) (1 / 2) by constructor <;> norm_num) ht ht.1
+    simp only [bernoulliFun_eval_zero] at h
+    rw [pow_succ]
+    nlinarith
+  dsimp only [periodicBernoulli]
+  by_cases hx : Int.fract x ≤ 1 / 2
+  · exact hsign ⟨Int.fract_nonneg x, hx⟩
+  · have h := hsign (t := 1 - Int.fract x) ⟨by linarith [Int.fract_lt_one x], by linarith⟩
+    rwa [bernoulliFun_eval_one_sub, pow_mul, neg_one_sq, one_pow, one_mul] at h
+
+/-- Periodic Bernoulli functions of degree at least two are globally Lipschitz. -/
+theorem exists_lipschitzWith_periodicBernoulli {p : ℕ} (hp : 2 ≤ p) :
+    ∃ K : ℝ≥0, LipschitzWith K (periodicBernoulli p) := by
+  obtain ⟨M, hM⟩ := exists_norm_periodicBernoulli_le (p - 1)
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
+  let K : ℝ≥0 := ⟨(p : ℝ) * M, mul_nonneg (Nat.cast_nonneg p) hM0⟩
+  have hbound (a b : ℝ) (hab : a ≤ b) :
+      ‖periodicBernoulli p b - periodicBernoulli p a‖ ≤ (K : ℝ) * (b - a) := by
+    apply norm_image_sub_le_of_norm_deriv_right_le_segment
+      (continuous_periodicBernoulli (by omega)).continuousOn
+      (fun x _ => (hasDerivWithinAt_periodicBernoulli_Ioi p x).Ici_of_Ioi)
+      (fun x _ => ?_) b ⟨hab, le_rfl⟩
+    rw [norm_mul, Real.norm_natCast]
+    exact mul_le_mul_of_nonneg_left (hM x) (Nat.cast_nonneg p)
+  refine ⟨K, (lipschitzWith_iff_norm_sub_le).mpr fun a b => ?_⟩
+  rcases le_total b a with h | h
+  · rw [Real.norm_of_nonneg (sub_nonneg.mpr h)]
+    exact hbound b a h
+  · rw [norm_sub_rev (periodicBernoulli p a), norm_sub_rev a,
+      Real.norm_of_nonneg (sub_nonneg.mpr h)]
+    exact hbound a b h
+
+/-- Smooth periodic Bernoulli primitives are continuously differentiable. -/
+theorem contDiff_one_periodicBernoulli {p : ℕ} (hp : 3 ≤ p) :
+    ContDiff ℝ 1 (periodicBernoulli p) := by
+  apply contDiff_one_iff_deriv.mpr
+  refine ⟨fun x => (hasDerivAt_periodicBernoulli_of_three_le hp x).differentiableAt, ?_⟩
+  have he : deriv (periodicBernoulli p) = fun x => (p : ℝ) * periodicBernoulli (p - 1) x :=
+    funext fun x => (hasDerivAt_periodicBernoulli_of_three_le hp x).deriv
+  rw [he]
+  exact continuous_const.mul (continuous_periodicBernoulli (by omega))
+
+/-- Integration by parts against a periodic Bernoulli primitive on integer endpoints. -/
+theorem integral_periodicBernoulli_mul_eq_sub (a b : ℤ) {p : ℕ}
+    (hp : 1 ≤ p) {g : ℝ → ℝ} (hg : AbsolutelyContinuousOnInterval g a b) :
+    ∫ x in (a : ℝ)..(b : ℝ), periodicBernoulli p x * g x =
+      (bernoulli (p + 1) : ℝ) / (p + 1) * (g b - g a) -
+        (p + 1 : ℝ)⁻¹ * ∫ x in (a : ℝ)..(b : ℝ), periodicBernoulli (p + 1) x * deriv g x := by
+  obtain ⟨K, hK⟩ := exists_lipschitzWith_periodicBernoulli (by omega : 2 ≤ p + 1)
+  have hc : AbsolutelyContinuousOnInterval (periodicBernoulli (p + 1)) a b :=
+    hK.lipschitzOnWith.absolutelyContinuousOnInterval
+  have h := hc.integral_mul_deriv_eq_deriv_mul hg
+  have hd : (∫ x in (a : ℝ)..(b : ℝ), deriv (periodicBernoulli (p + 1)) x * g x) =
+      ∫ x in (a : ℝ)..(b : ℝ), (p + 1 : ℝ) * periodicBernoulli p x * g x := by
+    apply intervalIntegral.integral_congr_ae
+    filter_upwards [hc.ae_differentiableAt] with x hx hxab
+    have hr := (hasDerivWithinAt_periodicBernoulli_Ioi (p + 1) x).derivWithin
+      (uniqueDiffWithinAt_Ioi x)
+    have he := (hx (uIoc_subset_uIcc hxab)).hasDerivAt.hasDerivWithinAt.derivWithin
+      (uniqueDiffWithinAt_Ioi x)
+    have heq := he.symm.trans hr
+    rw [heq]
+    simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
+  have hend (k : ℤ) : periodicBernoulli (p + 1) k = bernoulli (p + 1) := by
+    simp [periodicBernoulli, bernoulliFun_eval_zero]
+  rw [hd, hend a, hend b] at h
+  have heq : (∫ x in (a : ℝ)..(b : ℝ), (p + 1 : ℝ) * periodicBernoulli p x * g x) =
+      (p + 1 : ℝ) * ∫ x in (a : ℝ)..(b : ℝ), periodicBernoulli p x * g x := by
+    rw [← intervalIntegral.integral_const_mul]
+    congr 1
+    funext x
+    ring
+  rw [heq] at h
+  have hp0 : (p + 1 : ℝ) ≠ 0 := by positivity
+  field_simp
+  linear_combination h

@@ -1,0 +1,1181 @@
+{
+  "status": "complete",
+  "baseline_commit": "7edc630dca27f090c62d93fa8976b017cd6e92f9",
+  "baseline_admissions": 1791,
+  "start_utc": "2026-11-19 06:44:23 UTC",
+  "authorization": "User committed prior status and requested further project-wide admission removal with several agents in parallel.",
+  "agents": {
+    "hypergeometric_proofs": "Hypergeometric and q-hypergeometric series, parameter derivatives and principal Gauss connection formulas",
+    "ode_proofs": "AsymptoticApproximations and general ODE support",
+    "mathieu_analysis": "Sharp Bernoulli signs and absolutely continuous Euler–Maclaurin bounds; strict power-tail envelope and split-module performance repair",
+    "root": "Closed-integer-interval Euler–Maclaurin and integration"
+  },
+  "resolved_declarations": [
+    "DLMF.AsymptoticApproximations.frobenius_obstruction_eq_zero_iff",
+    "DLMF.Hypergeometric.hasSum_double_pochhammer_eq_ordinaryHypergeometric_add",
+    "DLMF.Hypergeometric.eq_generalizedHypergeometric_of_coefficient_recurrence",
+    "DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometric_upper_parameter",
+    "DLMF.Hypergeometric.summable_generalizedHypergeometric_upper_parameter_derivative",
+    "DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometric_lower_parameter",
+    "DLMF.Hypergeometric.summable_generalizedHypergeometric_lower_parameter_derivative",
+    "DLMF.Hypergeometric.generalizedHypergeometricTruncated_theta_ode",
+    "DLMF.Hypergeometric.regularizedGaussHypergeometric_connection_inv",
+    "DLMF.Hypergeometric.regularizedGaussHypergeometric_eq_connection_inv",
+    "DLMF.Hypergeometric.regularizedGaussHypergeometric_connection_one_sub",
+    "DLMF.Hypergeometric.regularizedGaussHypergeometric_eq_connection_one_sub",
+    "DLMF.QHypergeometric.limiting_bailey_transform_of_summable_double",
+    "DLMF.QHypergeometric.VeryWellPoised.sum_eight_phi_seven_mul_denominator",
+    "Real.exists_powerTail_remainder_factor",
+    "Real.EulerMaclaurin.sum_Ico_eq_integral_add_evenRemainder",
+    "Real.EulerMaclaurin.abs_evenRemainder_le_integral",
+    "Real.EulerMaclaurin.sign_and_abs_evenRemainder_le_endpoint",
+    "Real.EulerMaclaurin.abs_evenRemainder_le_endpoint_of_two_even_signs",
+    "Real.EulerMaclaurin.tendsto_sum_sub_integral_sub_endpoint_terms",
+    "sum_Ioc_eq_integral_add_bernoulli",
+    "norm_sum_Ioc_sub_integral_sub_bernoulli_le",
+    "Complex.SecondOrderRecurrence.exists_limit_of_summable_defect",
+    "Complex.SecondOrderRecurrence.normalized_coefficient_sum",
+    "Complex.SecondOrderRecurrence.weighted_geometric_convolution"
+  ],
+  "milestones": [
+    {
+      "scope": "Hypergeometric and q-hypergeometric series and principal connections",
+      "removed_original_admissions": 13
+    },
+    {
+      "scope": "Frobenius and second-order recurrence theory",
+      "removed_original_admissions": 4
+    },
+    {
+      "scope": "Euler–Maclaurin and strict power-tail envelopes",
+      "removed_original_admissions": 8
+    }
+  ],
+  "checkpoints": [
+    {
+      "name": "First saved proof batch",
+      "status": "passed",
+      "original_admissions_removed": 19,
+      "remaining_admissions": 1772,
+      "full_build": {
+        "exit": 0,
+        "jobs": 20234,
+        "log": "/tmp/DLMF-20261119-checkpoint1-full-build.log"
+      },
+      "targets_and_compiled_axiom_audit": {
+        "targets": 0,
+        "axioms_exit": 0,
+        "standard_only": true,
+        "exact_names": true,
+        "outputs": 43,
+        "expected_outputs": 43,
+        "hashes_unchanged": true,
+        "passed": true
+      },
+      "preservation": "/tmp/DLMF-20261119-final-preservation.json",
+      "source_digest_sha256": "4b6d8e6059d7b19632e5c9b3aff07c0928904dcf589a4feef31dc9c898d7e3c3",
+      "static_validation": "/tmp/DLMF-20261119-final-static-checks-status.json"
+    },
+    {
+      "name": "Final integrated proof batch",
+      "status": "passed",
+      "original_admissions_removed": 25,
+      "remaining_admissions": 1766,
+      "new_lean_module": "DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder",
+      "full_build": {
+        "exit": 0,
+        "jobs": 20238,
+        "log": "/tmp/DLMF-20261119-checkpoint2-full-build.log",
+        "reused_after_complete_source_hash_match": true
+      },
+      "changed_lean_files": 19,
+      "actual_source_checks": 19,
+      "compiled_axiom_outputs": 75,
+      "preservation_status": "passed",
+      "new_two_way_area_pairs": [],
+      "all_project_import_modules": 2439,
+      "status_file": "/tmp/DLMF-20261119-checkpoint2-status.json"
+    }
+  ],
+  "false_statements_left_unchanged": [
+    "DLMF.OrthogonalPolynomials.tendsto_sum_legendreCoeff_of_one_sided_bound"
+  ],
+  "current_work": "Complete: all25 saved originals, helper APIs, source checks, fullbuild, targets, compiled axiom audits, preservation, imports, lengths, diff and four audit regressions passed. No commits or dependency changes.",
+  "latest_source_audit": {
+    "path": "/tmp/DLMF-20261119-checkpoint2-preservation.json",
+    "resolved": 25,
+    "remaining": 1766,
+    "status": "passed",
+    "source_digest_sha256": "44a15292a18cbfec6f24c3d34ce856ff3d8b188bd9b7af281ac81fe0b6d4d07b",
+    "original_public_declarations_checked": 29092,
+    "issues": {}
+  },
+  "admissions_removed": 25,
+  "remaining_admissions": 1766,
+  "new_public_declarations": 39,
+  "moved_public_declarations": [
+    {
+      "name": "DLMF.Hypergeometric.hasDerivAt_pochhammer",
+      "before": "DLMF/Hypergeometric/LogConnectionTools.lean",
+      "after": "DLMF/Hypergeometric/Basic/PochhammerDerivatives.lean"
+    }
+  ],
+  "final_lean_source_hashes": {
+    "DLMF/AsymptoticApproximations/ODE/FrobeniusResonance.lean": "189a8ee209b65a54cb2a4cc415737e902c20e6008c4ee284c8bc898598a743a9",
+    "DLMF/BernoulliEuler/Inequalities.lean": "e4c86628094bff02754818fded10b4014c402717649eddf1b93bb90b8eb1686a",
+    "DLMF/GeneralizedHypergeometric/Appell/DiagonalReduction.lean": "afc4c556cbd108175a39ebd383287eb6f3cc414b2f13fadac539ec48a0095333",
+    "DLMF/GeneralizedHypergeometric/BookSeries.lean": "524ed0085e705a8eea0af5a2a7d3133ceacac7601d8b25e0a7ce0b1e5491421a",
+    "DLMF/GeneralizedHypergeometric/TerminatingDifferentialEquation.lean": "cffbcc22529a1477206769d0d64dde80a1dded55713f02c25cfcf09f9808a5b8",
+    "DLMF/Hypergeometric/Basic/PochhammerDerivatives.lean": "2d543391f47d943e9bcd0daf8531aeccba0ae1c5c8679e2a8ac1691c7e91092d",
+    "DLMF/Hypergeometric/LogConnectionTools.lean": "82c5e19f238196774cab7252b653e68e63c28f485633ddfe0481356bd41a3467",
+    "DLMF/Hypergeometric/PrincipalConnections.lean": "d155cbb52da80b0fad87da7d7ca0507cb409cbedb5241af76a216389eb33b215",
+    "DLMF/QHypergeometric/BaileyAbsoluteConvergence.lean": "426f4e3400d7f5ea721d4d16d41f3e07eeab16f3fffd4d3c267a111345d65195",
+    "DLMF/QHypergeometric/VeryWellPoised.lean": "d2e7fa62eab589107e29f6eabccb416f07296ef1a8a869d5eafb77d8d96585c2",
+    "DLMFMathlib.lean": "e3b40045fd24c87f1eb00151daea13a91703d423bd746a53c5f802d481a2ae67",
+    "DLMFMathlib/Analysis/Asymptotics/PowerTailRemainder.lean": "f7feaab95e0065df2e565ba41a1e6dac49ee92e3bc9202049097d7579762e9ac",
+    "DLMFMathlib/Analysis/Complex/LogarithmicPair.lean": "13ca2871a46d273da8c8769ff835fca1ba61056ceb4de1e1fd255c75f64111ef",
+    "DLMFMathlib/Analysis/EulerMaclaurin/AbsolutelyContinuous.lean": "6823c042d5e7ceb1075db31b0903aa86e80b1291a4929080d2b53f7ffcc8aee8",
+    "DLMFMathlib/Analysis/EulerMaclaurin/IntegerInterval.lean": "d55bde2f569106b6d07ea06b1f28b44b812406a063fa88f29ff27e16ab165910",
+    "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean": "67b73dc704e73e963f9559b9f730ea2b1197ba2edf6a5972446f982bf57e20f2",
+    "DLMFMathlib/Analysis/ODE/ResonantCoefficients.lean": "f045dbde6e2592fb65e04e74f44de11cb66e4b3240121feac51845d1e863bbac",
+    "DLMFMathlib/Analysis/PeriodicBernoulliCalculus.lean": "4b93957c6ac1497683dc4ca1a0dc42f79f6f93c946c550bc63b4e6c1d7881b35",
+    "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean": "3e808bd46ff6ede9f7af7620e6f74e823a082ab5a682210529dcdcb0044cba2f"
+  },
+  "assumption_changes": [],
+  "definition_changes": [],
+  "new_false_statements": [],
+  "new_modules": [
+    "DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder"
+  ],
+  "static_validation": {
+    "baseline_commit": "7edc630dca27f090c62d93fa8976b017cd6e92f9",
+    "all_checks_passed": true,
+    "imports": {
+      "baseline_exit": 0,
+      "current_exit": 0,
+      "baseline_summary": "46 areas, 1843 modules, 840 cross-area import lines (DLMF.Core excluded), 227 area edges",
+      "current_summary": "46 areas, 1843 modules, 841 cross-area import lines (DLMF.Core excluded), 227 area edges",
+      "baseline_two_way_pairs": 41,
+      "current_two_way_pairs": 41,
+      "new_two_way_pairs": [],
+      "removed_two_way_pairs": [],
+      "foundational_import_violations": 0,
+      "basic_closure_violations": 0,
+      "missing_project_imports": 0,
+      "file_import_cycles": 0,
+      "supplemental_all_project_modules": {
+        "project_modules": 2438,
+        "missing_project_imports": [],
+        "file_import_cycles": [],
+        "self_imports": [],
+        "passed": true
+      }
+    },
+    "file_lengths": {
+      "exit": 0,
+      "source_count": 2454,
+      "limit": 1500,
+      "oversized": 0
+    },
+    "git_diff_check": {
+      "exit": 0,
+      "log_bytes": 0
+    },
+    "proof_preservation_regressions": {
+      "exit": 0,
+      "tests": 4,
+      "passed": 4
+    },
+    "python_bytecode_writes_disabled": true,
+    "repository_sources_edited": false,
+    "lake_commands_run": false,
+    "logs": [
+      "/tmp/DLMF-20261119-import-pair-comparison.log",
+      "/tmp/DLMF-20261119-import-pair-comparison.json",
+      "/tmp/DLMF-20261119-import-committed-baseline.log",
+      "/tmp/DLMF-20261119-import-current-comparison.log",
+      "/tmp/DLMF-20261119-final-all-project-imports.json",
+      "/tmp/DLMF-20261119-final-file-lengths.log",
+      "/tmp/DLMF-20261119-final-diff-check.log",
+      "/tmp/DLMF-20261119-final-proof-preservation-tests.log"
+    ]
+  },
+  "next_priorities": [
+    {
+      "scope": "Principal Gauss removable parameter limits",
+      "declarations": [
+        "DLMF.Hypergeometric.tendsto_connection_inv",
+        "DLMF.Hypergeometric.tendsto_connection_one_sub"
+      ],
+      "prerequisite": "Parameter continuity on the full cut domain; cleared and nonresonant principal identities are now proved."
+    },
+    {
+      "scope": "Second-order recurrence dominant power asymptotics",
+      "declarations": [
+        "Complex.SecondOrderRecurrence.exists_power_asymptotic",
+        "Complex.SecondOrderRecurrence.ratio_power_asymptotic"
+      ],
+      "prerequisite": "Late-tail product normalization and exclusion of the recessive solution; summable-defect convergence and contraction estimates are now proved."
+    },
+    {
+      "scope": "Frobenius circuit matrices",
+      "module": "DLMF.AsymptoticApproximations.ODE.CircuitMonodromy",
+      "prerequisite": "Lift the proved logarithmic pairs to the logarithmic plane, compute period matrices, and compare solution jets by uniqueness."
+    }
+  ],
+  "pending_temporary_candidates": {},
+  "integration_sessions": {},
+  "integration_issues": [
+    {
+      "issue": "Duplicate existing hasDerivAt_pochhammer name",
+      "resolution": "Moved established public theorem to canonical foundational home, preserving exact head and doc; full first checkpoint passed."
+    },
+    {
+      "issue": "Power-tail split helper elaboration timeout",
+      "state": "resolved",
+      "evidence": "/tmp/DLMF-20261119-checkpoint2-attempt1-build.log",
+      "preserved_status": "No mathematical statement, assumption or definition changes.",
+      "resolution": "Normalize casted zero in all three Euler–Maclaurin hypotheses before applying the imported theorem; type intermediate limits and use direct additive equality. Helper passes100k heartbeats; final existing cap unchanged; actual fullbuild5.9s."
+    }
+  ],
+  "installed_followup_originals": 6,
+  "completed_utc": "2026-11-19 09:33:49 UTC",
+  "new_public_names": [
+    "AbsolutelyContinuousOnInterval.integral_iteratedDerivWithin_succ_eq_sub",
+    "Asymptotics.exists_continuous_quadratic_normalization_remainder",
+    "Asymptotics.isBigO_inv_natCast_of_eventually_norm_succ_le",
+    "Asymptotics.isBigO_rpow_neg_of_eventually_norm_succ_le",
+    "Complex.SecondOrderRecurrence.exists_eventually_norm_bound_of_summable_defect",
+    "Complex.exp_log_mul_residual",
+    "DLMF.AsymptoticApproximations.frobeniusCoeff_eq_resonantCoefficient",
+    "DLMF.AsymptoticApproximations.frobenius_obstruction_eq_resonant_obstruction",
+    "HasFPowerSeriesOnBall.frobenius_coefficient_recurrence_of_equation",
+    "HasFPowerSeriesOnBall.hasSum_frobenius_residual",
+    "Real.EulerMaclaurin.evenRemainder_eq_add_succ",
+    "Real.EulerMaclaurin.evenRemainder_eq_integral_odd",
+    "Real.contDiffOn_shifted_neg_rpow",
+    "Real.integrableOn_iteratedDerivWithin_shifted_neg_rpow",
+    "Real.integral_shifted_neg_rpow_Ioi",
+    "Real.iteratedDerivWithin_shifted_neg_rpow",
+    "Real.shifted_powerTail_eq_integral_remainder",
+    "Real.sum_int_Ico_shifted_rpow_eq_sum_range",
+    "Real.summable_shifted_powerTail",
+    "Real.tendsto_iteratedDerivWithin_shifted_neg_rpow",
+    "Real.tsum_nat_add_rpow_neg_le",
+    "abs_bernoulliFun_two_mul_sub_le",
+    "bernoulliFun_odd_mul_negOnePow_nonneg",
+    "bernoulliFun_odd_mul_negOnePow_pos",
+    "contDiff_one_periodicBernoulli",
+    "exists_lipschitzWith_periodicBernoulli",
+    "exists_remainder_factor_of_strict_signed_remainders",
+    "exists_remainder_factor_of_successive_alternation",
+    "integral_periodicBernoulli_mul_eq_sub",
+    "intervalIntegral.integral_bernoulliFun_sub_smul_of_hasDerivWithinAt",
+    "intervalIntegral.integral_eq_sum_bernoulliFun_add_of_derivative_chain",
+    "monotoneOn_negOnePow_mul_bernoulliFun_even",
+    "negOnePow_mul_bernoulli_sub_bernoulliFun_pos",
+    "negOnePow_mul_bernoulli_sub_periodicBernoulli_nonneg",
+    "negOnePow_mul_bernoulli_sub_periodicBernoulli_pos",
+    "sign_mul_integral_bernoulli_sub_periodicBernoulli_mul_pos",
+    "strictMonoOn_negOnePow_mul_bernoulliFun_even",
+    "sum_bernoulli_boundary_odd_eq",
+    "sum_range_eq_integral_add_bernoulli_of_derivative_chain"
+  ],
+  "final_axiom_audit": {
+    "names": [
+      "AbsolutelyContinuousOnInterval.integral_iteratedDerivWithin_succ_eq_sub",
+      "Asymptotics.exists_continuous_quadratic_normalization_remainder",
+      "Asymptotics.isBigO_inv_natCast_of_eventually_norm_succ_le",
+      "Asymptotics.isBigO_rpow_neg_of_eventually_norm_succ_le",
+      "Complex.SecondOrderRecurrence.exists_eventually_norm_bound_of_summable_defect",
+      "Complex.SecondOrderRecurrence.exists_limit_of_summable_defect",
+      "Complex.SecondOrderRecurrence.normalized_coefficient_sum",
+      "Complex.SecondOrderRecurrence.weighted_geometric_convolution",
+      "Complex.exp_log_mul_residual",
+      "DLMF.AsymptoticApproximations.frobeniusCoeff_eq_resonantCoefficient",
+      "DLMF.AsymptoticApproximations.frobenius_obstruction_eq_resonant_obstruction",
+      "DLMF.AsymptoticApproximations.frobenius_obstruction_eq_zero_iff",
+      "DLMF.BernoulliEuler.abs_bernoulliFun_two_mul_sub_le",
+      "DLMF.Hypergeometric.eq_generalizedHypergeometric_of_coefficient_recurrence",
+      "DLMF.Hypergeometric.generalizedHypergeometricTruncated_theta_ode",
+      "DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometric_lower_parameter",
+      "DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometric_upper_parameter",
+      "DLMF.Hypergeometric.hasDerivAt_pochhammer",
+      "DLMF.Hypergeometric.hasSum_double_pochhammer_eq_ordinaryHypergeometric_add",
+      "DLMF.Hypergeometric.regularizedGaussHypergeometric_connection_inv",
+      "DLMF.Hypergeometric.regularizedGaussHypergeometric_connection_one_sub",
+      "DLMF.Hypergeometric.regularizedGaussHypergeometric_eq_connection_inv",
+      "DLMF.Hypergeometric.regularizedGaussHypergeometric_eq_connection_one_sub",
+      "DLMF.Hypergeometric.summable_generalizedHypergeometric_lower_parameter_derivative",
+      "DLMF.Hypergeometric.summable_generalizedHypergeometric_upper_parameter_derivative",
+      "DLMF.QHypergeometric.VeryWellPoised.sum_eight_phi_seven_mul_denominator",
+      "DLMF.QHypergeometric.limiting_bailey_transform_of_summable_double",
+      "HasFPowerSeriesOnBall.frobenius_coefficient_recurrence_of_equation",
+      "HasFPowerSeriesOnBall.frobenius_equation_of_coefficient_recurrence",
+      "HasFPowerSeriesOnBall.hasSum_frobenius_residual",
+      "Real.EulerMaclaurin.abs_evenRemainder_le_endpoint_of_two_even_signs",
+      "Real.EulerMaclaurin.abs_evenRemainder_le_integral",
+      "Real.EulerMaclaurin.evenRemainder_eq_add_succ",
+      "Real.EulerMaclaurin.evenRemainder_eq_integral_odd",
+      "Real.EulerMaclaurin.sign_and_abs_evenRemainder_le_endpoint",
+      "Real.EulerMaclaurin.sum_Ico_eq_integral_add_evenRemainder",
+      "Real.EulerMaclaurin.tendsto_sum_sub_integral_sub_endpoint_terms",
+      "Real.contDiffOn_shifted_neg_rpow",
+      "Real.exists_powerTail_remainder_factor",
+      "Real.integrableOn_iteratedDerivWithin_shifted_neg_rpow",
+      "Real.integral_shifted_neg_rpow_Ioi",
+      "Real.iteratedDerivWithin_shifted_neg_rpow",
+      "Real.shifted_powerTail_eq_integral_remainder",
+      "Real.sum_int_Ico_shifted_rpow_eq_sum_range",
+      "Real.summable_shifted_powerTail",
+      "Real.tendsto_iteratedDerivWithin_shifted_neg_rpow",
+      "Real.tsum_nat_add_rpow_neg_le",
+      "_private.DLMF.GeneralizedHypergeometric.BookSeries.0.DLMF.Hypergeometric.generalizedHypergeometricCoeff_cons_lower",
+      "_private.DLMF.GeneralizedHypergeometric.BookSeries.0.DLMF.Hypergeometric.generalizedHypergeometricCoeff_cons_upper",
+      "_private.DLMF.GeneralizedHypergeometric.BookSeries.0.DLMF.Hypergeometric.hasDerivAt_and_summable_generalizedHypergeometric_lower_parameter",
+      "_private.DLMF.GeneralizedHypergeometric.BookSeries.0.DLMF.Hypergeometric.hasDerivAt_and_summable_generalizedHypergeometric_upper_parameter",
+      "_private.DLMF.GeneralizedHypergeometric.BookSeries.0.DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometricCoeff_upper_parameter",
+      "_private.DLMF.Hypergeometric.PrincipalConnections.0.DLMF.Hypergeometric.regularizedGaussHypergeometric_connection_inv_of_real_neg",
+      "_private.DLMF.QHypergeometric.VeryWellPoised.0.DLMF.QHypergeometric.VeryWellPoised.eventually_qPochhammer_mul_ne_zero",
+      "_private.DLMF.QHypergeometric.VeryWellPoised.0.DLMF.QHypergeometric.VeryWellPoised.sum_eight_phi_seven_mul_denominator_of_regular",
+      "abs_bernoulliFun_two_mul_sub_le",
+      "bernoulliFun_odd_mul_negOnePow_nonneg",
+      "bernoulliFun_odd_mul_negOnePow_pos",
+      "contDiff_one_periodicBernoulli",
+      "exists_lipschitzWith_periodicBernoulli",
+      "exists_remainder_factor_of_strict_signed_remainders",
+      "exists_remainder_factor_of_successive_alternation",
+      "integral_periodicBernoulli_mul_eq_sub",
+      "intervalIntegral.integral_bernoulliFun_sub_smul_of_hasDerivWithinAt",
+      "intervalIntegral.integral_eq_sum_bernoulliFun_add_of_derivative_chain",
+      "monotoneOn_negOnePow_mul_bernoulliFun_even",
+      "negOnePow_mul_bernoulli_sub_bernoulliFun_pos",
+      "negOnePow_mul_bernoulli_sub_periodicBernoulli_nonneg",
+      "negOnePow_mul_bernoulli_sub_periodicBernoulli_pos",
+      "norm_sum_Ioc_sub_integral_sub_bernoulli_le",
+      "sign_mul_integral_bernoulli_sub_periodicBernoulli_mul_pos",
+      "strictMonoOn_negOnePow_mul_bernoulliFun_even",
+      "sum_Ioc_eq_integral_add_bernoulli",
+      "sum_bernoulli_boundary_odd_eq",
+      "sum_range_eq_integral_add_bernoulli_of_derivative_chain"
+    ],
+    "expected": 75,
+    "outputs": 75,
+    "exact_names": true,
+    "standard_only": true,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "log": "/tmp/DLMF-20261119-checkpoint2-axioms-final.log"
+  },
+  "final_validation": {
+    "baseline_commit": "7edc630dca27f090c62d93fa8976b017cd6e92f9",
+    "started_unix": 1795080309.358659,
+    "checks": {
+      "ordinary-full-build": {
+        "exit": 0,
+        "log": "/tmp/DLMF-20261119-checkpoint2-full-build.log",
+        "reused_after_source_hash_match": true,
+        "evidence": "/tmp/DLMF-20261119-checkpoint2-repaired-full-evidence.json"
+      },
+      "targets": {
+        "exit": 0,
+        "log": "/tmp/DLMF-20261119-checkpoint2-targets.log",
+        "seconds": 19.34
+      },
+      "preservation": {
+        "exit": 0,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preservation.log",
+        "seconds": 65.24
+      },
+      "axioms": {
+        "exit": 0,
+        "log": "/tmp/DLMF-20261119-checkpoint2-axioms-final.log",
+        "previous_invocation": {
+          "exit": 1,
+          "log": "/tmp/DLMF-20261119-checkpoint2-axioms.log",
+          "seconds": 5.03
+        },
+        "correction": "Use import all and Lean identifiers for private constants"
+      },
+      "imports": {
+        "exit": 0,
+        "log": "/tmp/DLMF-20261119-checkpoint2-imports.log",
+        "seconds": 17.59
+      },
+      "file-lengths": {
+        "exit": 0,
+        "log": "/tmp/DLMF-20261119-checkpoint2-file-lengths.log",
+        "seconds": 4.2
+      },
+      "preservation-regressions": {
+        "exit": 0,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preservation-regressions-fixed.log",
+        "previous_invocation": {
+          "exit": 1,
+          "log": "/tmp/DLMF-20261119-checkpoint2-preservation-regressions.log",
+          "seconds": 0.12
+        },
+        "correction": "Run test file directly so its sibling source module is importable"
+      },
+      "diff-check": {
+        "exit": 0,
+        "log": "/tmp/DLMF-20261119-checkpoint2-diff-check.log",
+        "seconds": 0.19
+      }
+    },
+    "source_hashes": {
+      "DLMF/AsymptoticApproximations/ODE/FrobeniusResonance.lean": "189a8ee209b65a54cb2a4cc415737e902c20e6008c4ee284c8bc898598a743a9",
+      "DLMF/BernoulliEuler/Inequalities.lean": "e4c86628094bff02754818fded10b4014c402717649eddf1b93bb90b8eb1686a",
+      "DLMF/GeneralizedHypergeometric/Appell/DiagonalReduction.lean": "afc4c556cbd108175a39ebd383287eb6f3cc414b2f13fadac539ec48a0095333",
+      "DLMF/GeneralizedHypergeometric/BookSeries.lean": "524ed0085e705a8eea0af5a2a7d3133ceacac7601d8b25e0a7ce0b1e5491421a",
+      "DLMF/GeneralizedHypergeometric/TerminatingDifferentialEquation.lean": "cffbcc22529a1477206769d0d64dde80a1dded55713f02c25cfcf09f9808a5b8",
+      "DLMF/Hypergeometric/Basic/PochhammerDerivatives.lean": "2d543391f47d943e9bcd0daf8531aeccba0ae1c5c8679e2a8ac1691c7e91092d",
+      "DLMF/Hypergeometric/LogConnectionTools.lean": "82c5e19f238196774cab7252b653e68e63c28f485633ddfe0481356bd41a3467",
+      "DLMF/Hypergeometric/PrincipalConnections.lean": "d155cbb52da80b0fad87da7d7ca0507cb409cbedb5241af76a216389eb33b215",
+      "DLMF/QHypergeometric/BaileyAbsoluteConvergence.lean": "426f4e3400d7f5ea721d4d16d41f3e07eeab16f3fffd4d3c267a111345d65195",
+      "DLMF/QHypergeometric/VeryWellPoised.lean": "d2e7fa62eab589107e29f6eabccb416f07296ef1a8a869d5eafb77d8d96585c2",
+      "DLMFMathlib.lean": "e3b40045fd24c87f1eb00151daea13a91703d423bd746a53c5f802d481a2ae67",
+      "DLMFMathlib/Analysis/Asymptotics/PowerTailRemainder.lean": "f7feaab95e0065df2e565ba41a1e6dac49ee92e3bc9202049097d7579762e9ac",
+      "DLMFMathlib/Analysis/Complex/LogarithmicPair.lean": "13ca2871a46d273da8c8769ff835fca1ba61056ceb4de1e1fd255c75f64111ef",
+      "DLMFMathlib/Analysis/EulerMaclaurin/AbsolutelyContinuous.lean": "6823c042d5e7ceb1075db31b0903aa86e80b1291a4929080d2b53f7ffcc8aee8",
+      "DLMFMathlib/Analysis/EulerMaclaurin/IntegerInterval.lean": "d55bde2f569106b6d07ea06b1f28b44b812406a063fa88f29ff27e16ab165910",
+      "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean": "67b73dc704e73e963f9559b9f730ea2b1197ba2edf6a5972446f982bf57e20f2",
+      "DLMFMathlib/Analysis/ODE/ResonantCoefficients.lean": "f045dbde6e2592fb65e04e74f44de11cb66e4b3240121feac51845d1e863bbac",
+      "DLMFMathlib/Analysis/PeriodicBernoulliCalculus.lean": "4b93957c6ac1497683dc4ca1a0dc42f79f6f93c946c550bc63b4e6c1d7881b35",
+      "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean": "3e808bd46ff6ede9f7af7620e6f74e823a082ab5a682210529dcdcb0044cba2f"
+    },
+    "actual_sources": [
+      {
+        "file": "DLMF/AsymptoticApproximations/ODE/FrobeniusResonance.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "189a8ee209b65a54cb2a4cc415737e902c20e6008c4ee284c8bc898598a743a9",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMF_AsymptoticApproximations_ODE_FrobeniusResonance.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 16.22,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMF/BernoulliEuler/Inequalities.lean",
+        "exit": 0,
+        "strong_flags": false,
+        "sha256": "e4c86628094bff02754818fded10b4014c402717649eddf1b93bb90b8eb1686a",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-Inequalities-final-actual.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 164.53,
+        "strong_attempt": {
+          "exit": 1,
+          "strong_flags": true,
+          "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMF_BernoulliEuler_Inequalities.lean.log",
+          "limitation": "Inherited unused-variable diagnostics in unchanged proofs; actual adapter passes strict extracted-source check."
+        },
+        "adapter_strict_exit": 0,
+        "adapter_strict_log": "/tmp/DLMF-20261119-Inequalities-final-adapter.log",
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMF/GeneralizedHypergeometric/Appell/DiagonalReduction.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "afc4c556cbd108175a39ebd383287eb6f3cc414b2f13fadac539ec48a0095333",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMF_GeneralizedHypergeometric_Appell_DiagonalReduction.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 10.32,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMF/GeneralizedHypergeometric/BookSeries.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "524ed0085e705a8eea0af5a2a7d3133ceacac7601d8b25e0a7ce0b1e5491421a",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMF_GeneralizedHypergeometric_BookSeries.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 14.14,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMF/GeneralizedHypergeometric/TerminatingDifferentialEquation.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "cffbcc22529a1477206769d0d64dde80a1dded55713f02c25cfcf09f9808a5b8",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMF_GeneralizedHypergeometric_TerminatingDifferentialEquation.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 12.57,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMF/Hypergeometric/Basic/PochhammerDerivatives.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "2d543391f47d943e9bcd0daf8531aeccba0ae1c5c8679e2a8ac1691c7e91092d",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMF_Hypergeometric_Basic_PochhammerDerivatives.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 13.43,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMF/Hypergeometric/LogConnectionTools.lean",
+        "exit": 0,
+        "strong_flags": false,
+        "sha256": "82c5e19f238196774cab7252b653e68e63c28f485633ddfe0481356bd41a3467",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMF_Hypergeometric_LogConnectionTools.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 15.17,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMF/Hypergeometric/PrincipalConnections.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "d155cbb52da80b0fad87da7d7ca0507cb409cbedb5241af76a216389eb33b215",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMF_Hypergeometric_PrincipalConnections.lean.log",
+        "only_inherited_sorry_warnings_suppressed": true,
+        "seconds": 14.97,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMF/QHypergeometric/BaileyAbsoluteConvergence.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "426f4e3400d7f5ea721d4d16d41f3e07eeab16f3fffd4d3c267a111345d65195",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMF_QHypergeometric_BaileyAbsoluteConvergence.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 9.27,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMF/QHypergeometric/VeryWellPoised.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "d2e7fa62eab589107e29f6eabccb416f07296ef1a8a869d5eafb77d8d96585c2",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMF_QHypergeometric_VeryWellPoised.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 19.39,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMFMathlib.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_inherited_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-checkpoint2-source-DLMFMathlib.lean.log",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Asymptotics/PowerTailRemainder.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "f7feaab95e0065df2e565ba41a1e6dac49ee92e3bc9202049097d7579762e9ac",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-powerTail-repair-actual-source.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "provenance": "Successful strict actual-source check performed by mathieu_analysis after repair fullbuild on identical source hash.",
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Complex/LogarithmicPair.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "13ca2871a46d273da8c8769ff835fca1ba61056ceb4de1e1fd255c75f64111ef",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMFMathlib_Analysis_Complex_LogarithmicPair.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 18.71,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/AbsolutelyContinuous.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "6823c042d5e7ceb1075db31b0903aa86e80b1291a4929080d2b53f7ffcc8aee8",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMFMathlib_Analysis_EulerMaclaurin_AbsolutelyContinuous.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 15.45,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/IntegerInterval.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "d55bde2f569106b6d07ea06b1f28b44b812406a063fa88f29ff27e16ab165910",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMFMathlib_Analysis_EulerMaclaurin_IntegerInterval.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 15.36,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "67b73dc704e73e963f9559b9f730ea2b1197ba2edf6a5972446f982bf57e20f2",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMFMathlib_Analysis_EulerMaclaurin_StrictRemainder.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 13.21,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMFMathlib/Analysis/ODE/ResonantCoefficients.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "f045dbde6e2592fb65e04e74f44de11cb66e4b3240121feac51845d1e863bbac",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMFMathlib_Analysis_ODE_ResonantCoefficients.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 25.56,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMFMathlib/Analysis/PeriodicBernoulliCalculus.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "4b93957c6ac1497683dc4ca1a0dc42f79f6f93c946c550bc63b4e6c1d7881b35",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMFMathlib_Analysis_PeriodicBernoulliCalculus.lean.log",
+        "only_inherited_sorry_warnings_suppressed": false,
+        "seconds": 18.99,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      },
+      {
+        "file": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "sha256": "3e808bd46ff6ede9f7af7620e6f74e823a082ab5a682210529dcdcb0044cba2f",
+        "hash_matches": true,
+        "log": "/tmp/DLMF-20261119-checkpoint2-preflight-DLMFMathlib_Analysis_SpecificLimits_SecondOrderRecurrence.lean.log",
+        "only_inherited_sorry_warnings_suppressed": true,
+        "seconds": 16.69,
+        "reused_after_source_hash_match": true,
+        "reuse_scope": "Only the excluded PowerTail proof and its umbrella were repaired; this actual source was checked with compiled imports independent of PowerTail."
+      }
+    ],
+    "axiom_audit": {
+      "expected": 75,
+      "outputs": 75,
+      "exact_names": true,
+      "standard_only": true
+    },
+    "import_pairs": {
+      "baseline_commit": "7edc630dca27f090c62d93fa8976b017cd6e92f9",
+      "baseline_pairs": [
+        [
+          "Airy",
+          "AsymptoticApproximations"
+        ],
+        [
+          "Airy",
+          "Bessel"
+        ],
+        [
+          "AlgebraicAnalytic",
+          "Legendre"
+        ],
+        [
+          "AlgebraicAnalytic",
+          "OrthogonalPolynomials"
+        ],
+        [
+          "AsymptoticApproximations",
+          "Confluent"
+        ],
+        [
+          "AsymptoticApproximations",
+          "OrthogonalPolynomials"
+        ],
+        [
+          "BernoulliEuler",
+          "Combinatorics"
+        ],
+        [
+          "Bessel",
+          "Confluent"
+        ],
+        [
+          "Bessel",
+          "Hypergeometric"
+        ],
+        [
+          "Bessel",
+          "OrthogonalPolynomials"
+        ],
+        [
+          "Bessel",
+          "Struve"
+        ],
+        [
+          "Combinatorics",
+          "NumberTheory"
+        ],
+        [
+          "Confluent",
+          "Coulomb"
+        ],
+        [
+          "Confluent",
+          "ErrorFunctions"
+        ],
+        [
+          "Confluent",
+          "Hypergeometric"
+        ],
+        [
+          "Confluent",
+          "OrthogonalPolynomials"
+        ],
+        [
+          "Confluent",
+          "ParabolicCylinder"
+        ],
+        [
+          "Constants",
+          "Zeta"
+        ],
+        [
+          "Elementary",
+          "IncompleteGamma"
+        ],
+        [
+          "EllipticIntegrals",
+          "JacobiElliptic"
+        ],
+        [
+          "EllipticIntegrals",
+          "Theta"
+        ],
+        [
+          "EllipticIntegrals",
+          "Weierstrass"
+        ],
+        [
+          "ErrorFunctions",
+          "IncompleteGamma"
+        ],
+        [
+          "ErrorFunctions",
+          "ParabolicCylinder"
+        ],
+        [
+          "ExpIntegrals",
+          "IncompleteGamma"
+        ],
+        [
+          "Gamma",
+          "Hypergeometric"
+        ],
+        [
+          "Gamma",
+          "IncompleteGamma"
+        ],
+        [
+          "Gamma",
+          "Selberg"
+        ],
+        [
+          "GeneralizedHypergeometric",
+          "Hypergeometric"
+        ],
+        [
+          "GeneralizedHypergeometric",
+          "QHypergeometric"
+        ],
+        [
+          "IncompleteGamma",
+          "Statistical"
+        ],
+        [
+          "IncompleteGamma",
+          "Zeta"
+        ],
+        [
+          "JacobiElliptic",
+          "Theta"
+        ],
+        [
+          "JacobiElliptic",
+          "Weierstrass"
+        ],
+        [
+          "Legendre",
+          "OrthogonalPolynomials"
+        ],
+        [
+          "Legendre",
+          "SphericalHarmonics"
+        ],
+        [
+          "NumberTheory",
+          "Partitions"
+        ],
+        [
+          "OrthogonalPolynomials",
+          "QHypergeometric"
+        ],
+        [
+          "Polylog",
+          "Zeta"
+        ],
+        [
+          "QHypergeometric",
+          "QSeries"
+        ],
+        [
+          "Theta",
+          "Weierstrass"
+        ]
+      ],
+      "current_pairs": [
+        [
+          "Airy",
+          "AsymptoticApproximations"
+        ],
+        [
+          "Airy",
+          "Bessel"
+        ],
+        [
+          "AlgebraicAnalytic",
+          "Legendre"
+        ],
+        [
+          "AlgebraicAnalytic",
+          "OrthogonalPolynomials"
+        ],
+        [
+          "AsymptoticApproximations",
+          "Confluent"
+        ],
+        [
+          "AsymptoticApproximations",
+          "OrthogonalPolynomials"
+        ],
+        [
+          "BernoulliEuler",
+          "Combinatorics"
+        ],
+        [
+          "Bessel",
+          "Confluent"
+        ],
+        [
+          "Bessel",
+          "Hypergeometric"
+        ],
+        [
+          "Bessel",
+          "OrthogonalPolynomials"
+        ],
+        [
+          "Bessel",
+          "Struve"
+        ],
+        [
+          "Combinatorics",
+          "NumberTheory"
+        ],
+        [
+          "Confluent",
+          "Coulomb"
+        ],
+        [
+          "Confluent",
+          "ErrorFunctions"
+        ],
+        [
+          "Confluent",
+          "Hypergeometric"
+        ],
+        [
+          "Confluent",
+          "OrthogonalPolynomials"
+        ],
+        [
+          "Confluent",
+          "ParabolicCylinder"
+        ],
+        [
+          "Constants",
+          "Zeta"
+        ],
+        [
+          "Elementary",
+          "IncompleteGamma"
+        ],
+        [
+          "EllipticIntegrals",
+          "JacobiElliptic"
+        ],
+        [
+          "EllipticIntegrals",
+          "Theta"
+        ],
+        [
+          "EllipticIntegrals",
+          "Weierstrass"
+        ],
+        [
+          "ErrorFunctions",
+          "IncompleteGamma"
+        ],
+        [
+          "ErrorFunctions",
+          "ParabolicCylinder"
+        ],
+        [
+          "ExpIntegrals",
+          "IncompleteGamma"
+        ],
+        [
+          "Gamma",
+          "Hypergeometric"
+        ],
+        [
+          "Gamma",
+          "IncompleteGamma"
+        ],
+        [
+          "Gamma",
+          "Selberg"
+        ],
+        [
+          "GeneralizedHypergeometric",
+          "Hypergeometric"
+        ],
+        [
+          "GeneralizedHypergeometric",
+          "QHypergeometric"
+        ],
+        [
+          "IncompleteGamma",
+          "Statistical"
+        ],
+        [
+          "IncompleteGamma",
+          "Zeta"
+        ],
+        [
+          "JacobiElliptic",
+          "Theta"
+        ],
+        [
+          "JacobiElliptic",
+          "Weierstrass"
+        ],
+        [
+          "Legendre",
+          "OrthogonalPolynomials"
+        ],
+        [
+          "Legendre",
+          "SphericalHarmonics"
+        ],
+        [
+          "NumberTheory",
+          "Partitions"
+        ],
+        [
+          "OrthogonalPolynomials",
+          "QHypergeometric"
+        ],
+        [
+          "Polylog",
+          "Zeta"
+        ],
+        [
+          "QHypergeometric",
+          "QSeries"
+        ],
+        [
+          "Theta",
+          "Weierstrass"
+        ]
+      ],
+      "new_two_way_pairs": [],
+      "removed_two_way_pairs": [],
+      "baseline_exit": 0,
+      "current_exit": 0
+    },
+    "all_project_import_graph": {
+      "modules": 2439,
+      "missing": [],
+      "cycles": [],
+      "passed": true
+    },
+    "hashes_unchanged": true,
+    "preservation": {
+      "baseline_commit": "7edc630dca27f090c62d93fa8976b017cd6e92f9",
+      "checked_public_declarations": 29092,
+      "baseline_direct_admissions": 1791,
+      "remaining_direct_admissions": 1766,
+      "completed_original_admissions": [
+        "DLMF.AsymptoticApproximations.frobenius_obstruction_eq_zero_iff",
+        "DLMF.Hypergeometric.hasSum_double_pochhammer_eq_ordinaryHypergeometric_add",
+        "DLMF.Hypergeometric.eq_generalizedHypergeometric_of_coefficient_recurrence",
+        "DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometric_upper_parameter",
+        "DLMF.Hypergeometric.summable_generalizedHypergeometric_upper_parameter_derivative",
+        "DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometric_lower_parameter",
+        "DLMF.Hypergeometric.summable_generalizedHypergeometric_lower_parameter_derivative",
+        "DLMF.Hypergeometric.generalizedHypergeometricTruncated_theta_ode",
+        "DLMF.Hypergeometric.regularizedGaussHypergeometric_connection_inv",
+        "DLMF.Hypergeometric.regularizedGaussHypergeometric_eq_connection_inv",
+        "DLMF.Hypergeometric.regularizedGaussHypergeometric_connection_one_sub",
+        "DLMF.Hypergeometric.regularizedGaussHypergeometric_eq_connection_one_sub",
+        "DLMF.QHypergeometric.limiting_bailey_transform_of_summable_double",
+        "DLMF.QHypergeometric.VeryWellPoised.sum_eight_phi_seven_mul_denominator",
+        "Real.exists_powerTail_remainder_factor",
+        "Real.EulerMaclaurin.sum_Ico_eq_integral_add_evenRemainder",
+        "Real.EulerMaclaurin.abs_evenRemainder_le_integral",
+        "Real.EulerMaclaurin.sign_and_abs_evenRemainder_le_endpoint",
+        "Real.EulerMaclaurin.abs_evenRemainder_le_endpoint_of_two_even_signs",
+        "Real.EulerMaclaurin.tendsto_sum_sub_integral_sub_endpoint_terms",
+        "sum_Ioc_eq_integral_add_bernoulli",
+        "norm_sum_Ioc_sub_integral_sub_bernoulli_le",
+        "Complex.SecondOrderRecurrence.exists_limit_of_summable_defect",
+        "Complex.SecondOrderRecurrence.normalized_coefficient_sum",
+        "Complex.SecondOrderRecurrence.weighted_geometric_convolution"
+      ],
+      "new_public_declarations": 39,
+      "moved_public_declarations": [
+        {
+          "name": "DLMF.Hypergeometric.hasDerivAt_pochhammer",
+          "before": "DLMF/Hypergeometric/LogConnectionTools.lean",
+          "after": "DLMF/Hypergeometric/Basic/PochhammerDerivatives.lean"
+        }
+      ],
+      "private_definition_relocations": [],
+      "moved_public_docstrings_checked": 1,
+      "removed_obsolete_admission_markers": [],
+      "approved_statement_corrections": [],
+      "source_digest_sha256": "44a15292a18cbfec6f24c3d34ce856ff3d8b188bd9b7af281ac81fe0b6d4d07b",
+      "issues": {},
+      "status": "passed"
+    },
+    "passed": true,
+    "finished_unix": 1795080829.2789664
+  },
+  "pending_work": [],
+  "source_check_limits": {
+    "ordinary_options_only": [
+      "DLMF/Hypergeometric/LogConnectionTools.lean",
+      "DLMF/BernoulliEuler/Inequalities.lean"
+    ],
+    "reason": "Inherited unused-variable diagnostics in unchanged proofs under additional optional strict lint settings. The moved foundational proof and the exact Bernoulli adapter both pass strict checks.",
+    "inherited_admission_warnings_only_suppressed_in_strict_checks": [
+      "DLMF/Hypergeometric/PrincipalConnections.lean",
+      "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean"
+    ],
+    "completed_proof_axioms": "Every completed public proof and every new private helper audited standard-only."
+  },
+  "final_line_lengths": {
+    "passed": true,
+    "files": {
+      "DLMF/AsymptoticApproximations/ODE/FrobeniusResonance.lean": {
+        "lines": 274,
+        "maximum_line_length": 95
+      },
+      "DLMF/BernoulliEuler/Inequalities.lean": {
+        "lines": 883,
+        "maximum_line_length": 100
+      },
+      "DLMF/GeneralizedHypergeometric/Appell/DiagonalReduction.lean": {
+        "lines": 101,
+        "maximum_line_length": 90
+      },
+      "DLMF/GeneralizedHypergeometric/BookSeries.lean": {
+        "lines": 456,
+        "maximum_line_length": 99
+      },
+      "DLMF/GeneralizedHypergeometric/TerminatingDifferentialEquation.lean": {
+        "lines": 95,
+        "maximum_line_length": 88
+      },
+      "DLMF/Hypergeometric/Basic/PochhammerDerivatives.lean": {
+        "lines": 76,
+        "maximum_line_length": 97
+      },
+      "DLMF/Hypergeometric/LogConnectionTools.lean": {
+        "lines": 301,
+        "maximum_line_length": 100
+      },
+      "DLMF/Hypergeometric/PrincipalConnections.lean": {
+        "lines": 373,
+        "maximum_line_length": 98
+      },
+      "DLMF/QHypergeometric/BaileyAbsoluteConvergence.lean": {
+        "lines": 77,
+        "maximum_line_length": 85
+      },
+      "DLMF/QHypergeometric/VeryWellPoised.lean": {
+        "lines": 365,
+        "maximum_line_length": 99
+      },
+      "DLMFMathlib.lean": {
+        "lines": 1440,
+        "maximum_line_length": 100
+      },
+      "DLMFMathlib/Analysis/Asymptotics/PowerTailRemainder.lean": {
+        "lines": 315,
+        "maximum_line_length": 100
+      },
+      "DLMFMathlib/Analysis/Complex/LogarithmicPair.lean": {
+        "lines": 306,
+        "maximum_line_length": 99
+      },
+      "DLMFMathlib/Analysis/EulerMaclaurin/AbsolutelyContinuous.lean": {
+        "lines": 547,
+        "maximum_line_length": 94
+      },
+      "DLMFMathlib/Analysis/EulerMaclaurin/IntegerInterval.lean": {
+        "lines": 345,
+        "maximum_line_length": 96
+      },
+      "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean": {
+        "lines": 184,
+        "maximum_line_length": 94
+      },
+      "DLMFMathlib/Analysis/ODE/ResonantCoefficients.lean": {
+        "lines": 624,
+        "maximum_line_length": 95
+      },
+      "DLMFMathlib/Analysis/PeriodicBernoulliCalculus.lean": {
+        "lines": 510,
+        "maximum_line_length": 100
+      },
+      "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean": {
+        "lines": 950,
+        "maximum_line_length": 96
+      }
+    }
+  }
+}

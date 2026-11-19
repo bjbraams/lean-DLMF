@@ -7,17 +7,45 @@ module
 
 public import DLMF.Hypergeometric.Basic.Pochhammer
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 
 /-!
-# Derivatives of Pochhammer symbols at their zeros
+# Parameter derivatives of Pochhammer symbols
 
 The polynomial `(s)_m` has a simple zero at `s = -n` whenever `n < m`. Factoring out
 its unique vanishing linear factor evaluates the derivative without a gamma quotient.
+At regular parameters its logarithmic derivative is a difference of digamma values.
 -/
 
 public noncomputable section
 
 namespace DLMF.Hypergeometric
+
+open Complex
+
+/-- Logarithmic derivative of the Pochhammer symbol. -/
+theorem hasDerivAt_pochhammer {x : ℂ} (hx : ∀ m : ℕ, x ≠ -(m : ℂ)) (n : ℕ) :
+    HasDerivAt (fun y => pochhammer y n) (pochhammer x n * (digamma (x + n) - digamma x)) x := by
+  induction n with
+  | zero => simpa only [pochhammer_zero, Nat.cast_zero, add_zero, sub_self, mul_zero]
+      using hasDerivAt_const x (1 : ℂ)
+  | succ n ih =>
+    have hxn : x + n ≠ 0 := fun hn => hx n (eq_neg_of_add_eq_zero_left hn)
+    have hxnreg (k : ℕ) : x + n ≠ -(k : ℂ) := fun hk =>
+      hx (n + k) (by push_cast; linear_combination hk)
+    have hψ : digamma (x + ((n + 1 : ℕ) : ℂ)) =
+        digamma (x + n) + (x + n)⁻¹ := by
+      convert digamma_apply_add_one (x + n) hxnreg using 2; push_cast; ring
+    simp_rw [pochhammer_succ]
+    have hd : pochhammer x n * (x + n) *
+        (digamma (x + ((n + 1 : ℕ) : ℂ)) - digamma x) =
+        (pochhammer x n * (digamma (x + n) - digamma x)) * (x + n) +
+          pochhammer x n * 1 := by
+      rw [hψ]
+      field_simp
+      ring
+    rw [hd]
+    simpa only [id_eq] using ih.fun_mul ((hasDerivAt_id x).add_const (n : ℂ))
 
 /-- The derivative of the rising factorial at its simple negative-integer zero. -/
 theorem hasDerivAt_pochhammer_neg_nat_of_lt {n m : ℕ} (hm : n < m) :
