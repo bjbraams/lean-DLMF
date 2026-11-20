@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.ODE.DiscreteGronwall
 import Mathlib.Analysis.PSeries
@@ -27,6 +28,9 @@ import Mathlib.Algebra.BigOperators.Intervals
 Continuant determinants, Poincaré–Perron fundamental systems, product normalizations and
 power asymptotics from Kristensson, *Second Order Differential Equations*, Appendix B.
 The recurrence is `x (n + 2) = A (n + 1) * x (n + 1) + B (n + 1) * x n`.
+The fundamental pair uses the recurrence ratio theorem over `ℂ`. The continued-fraction
+criterion uses the quotient of the solutions with initial values `(1, 0)` and `(0, 1)`.
+Normalization by a factorial power gives Temme’s ratio asymptotics when root moduli differ.
 Initial values are unrestricted unless a theorem explicitly imposes `x 1 = A 0 * x 0`.
 The weighted geometric convolution estimate follows from its exact recurrence,
 Mathlib's local complex-power derivative estimate, and a scaled-norm contraction bound.
@@ -322,7 +326,14 @@ theorem exists_fundamental_pair {A B : ℕ → ℂ} {a b r₁ r₂ : ℂ}
       Tendsto (fun n => m (n + 1) / m n) atTop (𝓝 r₁) ∧
       Tendsto (fun n => d (n + 1) / d n) atTop (𝓝 r₂) ∧
       Tendsto (fun n => m n / d n) atTop (𝓝 0) := by
-  sorry
+  have ha : Tendsto (fun n : ℕ => -A (n + 1)) atTop (𝓝 (-(r₁ + r₂))) := by
+    simpa only [Function.comp_def, hsum] using (hA.comp (tendsto_add_atTop_nat 1)).neg
+  have hb : Tendsto (fun n : ℕ => -B (n + 1)) atTop (𝓝 (r₁ * r₂)) := by
+    simpa only [Function.comp_def, hprod] using (hB.comp (tendsto_add_atTop_nat 1)).neg
+  obtain ⟨m, d, hm, hd, hind, hne, hmrat, hdrat, hmd⟩ :=
+    exists_fundamental_pair_of_recurrence hmod ha hb (fun n => neg_ne_zero.mpr (hBne n))
+  exact ⟨m, d, fun n => by linear_combination hm n, fun n => by linear_combination hd n,
+    hind, hne, hmrat, hdrat, hmd⟩
 
 /-- Kristensson, Appendix B, Theorem B.2: any solution is a unique linear combination
 of a pair with nonzero initial Casoratian. -/
@@ -379,6 +390,7 @@ theorem tendsto_ratio_linear_combination {m d : ℕ → ℂ} {r : ℂ}
   dsimp only [Pi.div_apply]
   field_simp [hn, hn', hden, hf]
 
+set_option linter.unusedVariables.analyzeTactics true in
 /-- Kristensson, Appendix B, Theorem B.3, corrected: convergence of the tail
 continued fraction is equivalent to existence of a minimal solution with nonzero initial
 value. Continuants retain intermediate infinite fractions; eventual nonzero denominators
@@ -397,7 +409,96 @@ theorem tendsto_continuant_ratio_iff_minimal {A B : ℕ → ℂ}
       m 0 ≠ 0 ∧ m 0 * d 1 - m 1 * d 0 ≠ 0 ∧
       (∀ᶠ n in atTop, d n ≠ 0) ∧
       Tendsto (fun n => m n / d n) atTop (𝓝 0) ∧ L = -m 1 / m 0 := by
-  sorry
+  -- The quotient criterion uses the two initial-value solutions even at vanishing B.
+  clear hB
+  obtain ⟨u, ⟨hu₀, hu₁, hu⟩, _⟩ := existsUnique_solution A B 0 1
+  obtain ⟨v, ⟨hv₀, hv₁, hv⟩, _⟩ := existsUnique_solution A B 1 0
+  have hU (n : ℕ) :
+      u (n + 2) = continuant (fun j => A (j + 1)) (fun j => B (j + 1)) (n + 1) := by
+    let w : ℕ → ℂ := fun j => u (j + 1)
+    have hw (j : ℕ) : w (j + 2) =
+        A (j + 1 + 1) * w (j + 1) + B (j + 1 + 1) * w j := by
+      simpa only [w, Nat.add_assoc] using hu (j + 1)
+    have hw₁ : w 1 = A (0 + 1) * w 0 := by
+      simpa only [w, Nat.zero_add, hu₀, mul_zero, add_zero] using hu 0
+    have h := eq_continuant_mul_initial (A := fun j => A (j + 1))
+      (B := fun j => B (j + 1)) (x := w) hw hw₁ (n + 1)
+    simpa only [w, Nat.zero_add, hu₁, mul_one] using h
+  have hV (n : ℕ) : v (n + 2) = B 1 * continuant
+      (fun j => A (j + 2)) (fun j => B (j + 2)) n := by
+    let w : ℕ → ℂ := fun j => v (j + 2)
+    have hw (j : ℕ) : w (j + 2) = A (j + 1 + 2) * w (j + 1) +
+        B (j + 1 + 2) * w j := by
+      simpa only [w, Nat.add_assoc] using hv (j + 2)
+    have hv₂ : v 2 = B 1 := by simpa only [hv₁, hv₀, mul_zero, zero_add, mul_one] using hv 0
+    have hw₁ : w 1 = A (0 + 2) * w 0 := by
+      simpa only [w, Nat.zero_add, hv₁, mul_zero, add_zero] using hv 1
+    have h := eq_continuant_mul_initial (A := fun j => A (j + 2))
+      (B := fun j => B (j + 2)) (x := w) hw hw₁ n
+    simpa only [w, Nat.zero_add, hv₂, mul_comm (B 1)] using h
+  simp_rw [← hU, ← hV]
+  have hshift_nonzero (w : ℕ → ℂ) :
+      (∀ᶠ n in atTop, w (n + 2) ≠ 0) ↔ ∀ᶠ n in atTop, w n ≠ 0 := by
+    constructor
+    · intro h
+      obtain ⟨N, hN⟩ := eventually_atTop.mp h
+      refine eventually_atTop.mpr ⟨N + 2, fun n hn => ?_⟩
+      simpa only [Nat.sub_add_cancel (show 2 ≤ n by omega)] using hN (n - 2) (by omega)
+    · exact fun h => (tendsto_add_atTop_nat 2).eventually h
+  rw [hshift_nonzero u]
+  rw [show (Tendsto (fun N => v (N + 2) / u (N + 2)) atTop (𝓝 L)) ↔
+      Tendsto (fun N => v N / u N) atTop (𝓝 L) from
+        tendsto_add_atTop_iff_nat (f := fun n => v n / u n) 2]
+  constructor
+  · rintro ⟨hu_ne, hlim⟩
+    let m : ℕ → ℂ := fun n => v n - L * u n
+    have hm (n : ℕ) : m (n + 2) = A (n + 1) * m (n + 1) + B (n + 1) * m n := by
+      simp only [m, hu n, hv n]
+      ring
+    have hm₀ : m 0 = 1 := by simp only [m, hu₀, hv₀, mul_zero, sub_zero]
+    have hm₁ : m 1 = -L := by simp only [m, hu₁, hv₁, mul_one, zero_sub]
+    refine ⟨m, u, hm, hu, by simp [hm₀], ?_, hu_ne, ?_, by simp [hm₀, hm₁]⟩
+    · simp [hm₀, hm₁, hu₀, hu₁]
+    · have ht := hlim.sub_const L
+      rw [sub_self] at ht
+      refine ht.congr' ?_
+      filter_upwards [hu_ne] with n hn
+      dsimp only [m]
+      field_simp
+  · rintro ⟨m, d, hm, hd, hm₀, hind, hd₀, hmd, rfl⟩
+    obtain ⟨cd, hcd, _⟩ := existsUnique_linear_combination hm hd hu hind
+    have hcd₀ : cd.1 ≠ 0 := by
+      intro h
+      have h₀ := hcd 0
+      rw [hu₀, h, zero_mul, zero_add, eq_comm] at h₀
+      have h₁ : cd.2 = 0 := (mul_eq_zero.mp h₀).resolve_right hm₀
+      simpa [hu₁, h, h₁] using hcd 1
+    have hud : Tendsto (fun n => u n / d n) atTop (𝓝 cd.1) := by
+      have ht := (hmd.const_mul cd.2).const_add cd.1
+      simp only [mul_zero, add_zero] at ht
+      refine ht.congr' ?_
+      filter_upwards [hd₀] with n hn
+      rw [hcd n, add_div, mul_div_cancel_right₀ _ hn, mul_div_assoc]
+    have hu₀' : ∀ᶠ n in atTop, u n ≠ 0 := (hud.eventually_ne hcd₀).mono
+      fun n h hn => h (by simp only [hn, zero_div])
+    refine ⟨hu₀', ?_⟩
+    have hmu : Tendsto (fun n => m n / u n) atTop (𝓝 0) := by
+      have ht := hmd.div hud hcd₀
+      rw [zero_div] at ht
+      refine ht.congr' ?_
+      filter_upwards [hd₀] with n hn
+      exact div_div_div_cancel_right₀ hn _ _
+    have hm_uv (n : ℕ) : m n = m 0 * v n + m 1 * u n := by
+      induction n using Nat.twoStepInduction with
+      | zero => simp only [hv₀, hu₀, mul_one, mul_zero, add_zero]
+      | one => simp only [hv₁, hu₁, mul_one, mul_zero, zero_add]
+      | more n ih ih' => rw [hm, hv, hu, ih, ih']; ring
+    have ht := (hmu.sub_const (m 1)).div_const (m 0)
+    rw [zero_sub] at ht
+    refine ht.congr' ?_
+    filter_upwards [hu₀'] with n hn
+    rw [hm_uv n, add_div, mul_div_cancel_right₀ _ hn, add_sub_cancel_right,
+      mul_div_assoc, mul_div_cancel_left₀ _ hm₀]
 
 /-- Summable coefficient defects and a contractive difference equation bound a solution. -/
 theorem exists_eventually_norm_bound_of_summable_defect
@@ -784,6 +885,164 @@ theorem casoratian_add_one {A B f g : ℕ → ℂ}
   rw [hf, hg]
   ring
 
+/-- Dividing the successor power by the current power tends to one. -/
+private theorem tendsto_succ_natCast_cpow_div_natCast_cpow (s : ℂ) :
+    Tendsto (fun n : ℕ => ((n + 1 : ℕ) : ℂ) ^ s / (n : ℂ) ^ s) atTop (𝓝 1) := by
+  have ht := (continuousAt_cpow_const (b := s) (show (1 : ℂ) ∈ slitPlane by simp)).tendsto
+    |>.comp (tendsto_natCast_div_add_atTop (1 : ℂ))
+  have ht' : Tendsto (fun n : ℕ => ((n : ℂ) / (n + 1)) ^ s) atTop (𝓝 1) := by
+    simpa only [Function.comp_def, one_cpow] using ht
+  have hratio : Tendsto (fun n : ℕ => (n : ℂ) ^ s / ((n + 1 : ℕ) : ℂ) ^ s)
+      atTop (𝓝 1) := by
+    refine ht'.congr (fun n => ?_)
+    simpa only [ofReal_add, ofReal_one, ofReal_natCast, Nat.cast_add, Nat.cast_one] using
+      div_cpow_ofReal_nonneg (a := (n : ℝ)) (b := (n : ℝ) + 1)
+      (Nat.cast_nonneg n) (by positivity) s
+  simpa only [inv_div, inv_one] using hratio.inv₀ one_ne_zero
+
+/-- A nonzero power-law asymptotic is equivalent to convergence after division by the power. -/
+private theorem isEquivalent_const_mul_natCast_cpow_iff {f : ℕ → ℂ} {c s : ℂ} (hc : c ≠ 0) :
+    (f ~[atTop] fun n : ℕ => c * (n : ℂ) ^ s) ↔
+      Tendsto (fun n : ℕ => f n / (n : ℂ) ^ s) atTop (𝓝 c) := by
+  have hp : ∀ᶠ n : ℕ in atTop, (n : ℂ) ^ s ≠ 0 := (eventually_ne_atTop 0).mono
+    fun n hn => cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr hn))
+  rw [Asymptotics.isEquivalent_iff_tendsto_one (hp.mono fun _ hn => mul_ne_zero hc hn)]
+  constructor
+  · intro h
+    have h' := h.const_mul c
+    rw [mul_one] at h'
+    refine h'.congr' (hp.mono fun n hn => ?_)
+    dsimp only [Pi.div_apply]
+    field_simp
+  · intro h
+    have h' := h.div_const c
+    rw [div_self hc] at h'
+    exact h'.congr fun n => by rw [Pi.div_apply, div_div, mul_comm ((n : ℂ) ^ s) c]
+
+/-- Normalizing by a factorial power reduces power-law coefficient sequences to
+a recurrence with convergent coefficients. -/
+private theorem exists_factorial_normalized_fundamental_pair
+    {a b : ℕ → ℂ} {a₀ b₀ r₁ r₂ σ : ℂ}
+    (ha : Tendsto (fun j : ℕ => a j / ((j + 1 : ℕ) : ℂ) ^ σ) atTop (𝓝 a₀))
+    (hb : Tendsto (fun j : ℕ => b j / (((j + 1 : ℕ) : ℂ) ^ σ * (j : ℂ) ^ σ))
+      atTop (𝓝 b₀))
+    (hb₀ : ∀ᶠ j in atTop, b j ≠ 0)
+    (hsum : r₁ + r₂ = -a₀) (hprod : r₁ * r₂ = b₀) (hmod : ‖r₂‖ < ‖r₁‖) :
+    ∃ N : ℕ, ∃ d m : ℕ → ℂ,
+      (∀ n, N ≤ n → d (n + 2) + a (n + 1) * d (n + 1) +
+        b (n + 1) * d n = 0) ∧
+      (∀ n, N ≤ n → m (n + 2) + a (n + 1) * m (n + 1) +
+        b (n + 1) * m n = 0) ∧
+      d N * m (N + 1) - d (N + 1) * m N ≠ 0 ∧
+      (∀ᶠ n in atTop, d n ≠ 0 ∧ m n ≠ 0) ∧
+      Tendsto (fun n : ℕ => (d (n + 1) / d n) / (n : ℂ) ^ σ) atTop (𝓝 r₁) ∧
+      Tendsto (fun n : ℕ => (m (n + 1) / m n) / (n : ℂ) ^ σ) atTop (𝓝 r₂) ∧
+      Tendsto (fun n => m n / d n) atTop (𝓝 0) := by
+  obtain ⟨N, hN⟩ := eventually_atTop.mp hb₀
+  let S (n : ℕ) : ℂ := ((n.factorial : ℕ) : ℂ) ^ σ
+  have hS (n : ℕ) : S n ≠ 0 := cpow_ne_zero_iff.mpr
+    (Or.inl (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)))
+  have hS' (n : ℕ) : S (n + 1) = (((n + 1 : ℕ) : ℂ) ^ σ) * S n := by
+    simp only [S, Nat.factorial_succ, Nat.cast_mul, natCast_mul_natCast_cpow]
+  let A (j : ℕ) := a (j + N) / ((j + N + 1 : ℕ) : ℂ) ^ σ
+  let B (j : ℕ) := b (j + N) / (((j + N + 1 : ℕ) : ℂ) ^ σ * ((j + N : ℕ) : ℂ) ^ σ)
+  have hA : Tendsto A atTop (𝓝 (-(r₂ + r₁))) := by
+    simpa only [A, Function.comp_def, add_comm r₂, hsum, neg_neg] using
+      ha.comp (tendsto_add_atTop_nat N)
+  have hB : Tendsto B atTop (𝓝 (r₂ * r₁)) := by
+    simpa only [B, Function.comp_def, mul_comm r₂, hprod] using
+      hb.comp (tendsto_add_atTop_nat N)
+  have hBne (p : ℕ) : B (p + 1) ≠ 0 := by
+    refine div_ne_zero (hN _ (by omega)) (mul_ne_zero ?_ ?_)
+    · exact cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr (by omega)))
+    · exact cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr (by omega)))
+  have ha' := hA.comp (tendsto_add_atTop_nat 1)
+  have hb' := hB.comp (tendsto_add_atTop_nat 1)
+  obtain ⟨m, d, hm, hd, hind, hne, hmrat, hdrat, hmd⟩ :=
+    exists_fundamental_pair_of_recurrence hmod ha' hb' hBne
+  have hshift : Tendsto (fun n : ℕ => n - N) atTop atTop := tendsto_sub_atTop_nat N
+  let F (x : ℕ → ℂ) (n : ℕ) : ℂ := S n * x (n - N)
+  have hrec (x : ℕ → ℂ)
+      (hx : ∀ p, x (p + 2) + A (p + 1) * x (p + 1) + B (p + 1) * x p = 0)
+      (n : ℕ) (hn : N ≤ n) :
+      F x (n + 2) + a (n + 1) * F x (n + 1) + b (n + 1) * F x n = 0 := by
+    have hn₁ : n + 1 - N = n - N + 1 := by omega
+    have hn₂ : n + 2 - N = n - N + 2 := by omega
+    have hj : n - N + 1 + N = n + 1 := by omega
+    have h₁ : ((n + 1 : ℕ) : ℂ) ^ σ ≠ 0 :=
+      cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr (by omega)))
+    have h₂ : ((n + 2 : ℕ) : ℂ) ^ σ ≠ 0 :=
+      cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr (by omega)))
+    have he := hx (n - N)
+    dsimp only [A, B] at he
+    rw [hj] at he
+    dsimp only [F]
+    rw [hn₁, hn₂, hS' (n + 1), hS' n]
+    field_simp at he
+    linear_combination S n * he
+  have hlim (x : ℕ → ℂ) (r : ℂ)
+      (h : Tendsto (fun n => x (n + 1) / x n) atTop (𝓝 r)) :
+      Tendsto (fun n : ℕ => (F x (n + 1) / F x n) / (n : ℂ) ^ σ) atTop (𝓝 r) := by
+    have ht := (tendsto_succ_natCast_cpow_div_natCast_cpow σ).mul (h.comp hshift)
+    rw [one_mul] at ht
+    refine ht.congr' ?_
+    filter_upwards [eventually_ge_atTop N] with n hn
+    dsimp only [F, Function.comp_def]
+    rw [hS' n, show n + 1 - N = n - N + 1 by omega, mul_assoc,
+      mul_div_assoc, mul_div_mul_left _ _ (hS n), div_mul_eq_mul_div]
+  refine ⟨N, F d, F m, hrec d hd, hrec m hm, ?_, ?_, hlim d r₁ hdrat, hlim m r₂ hmrat, ?_⟩
+  · dsimp only [F]
+    rw [Nat.sub_self, Nat.add_sub_cancel_left]
+    have he : S N * d 0 * (S (N + 1) * m 1) - S (N + 1) * d 1 * (S N * m 0) =
+        -(S N * S (N + 1) * (m 0 * d 1 - m 1 * d 0)) := by ring
+    rw [he]
+    exact neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero (hS _) (hS _)) hind)
+  · exact (hshift.eventually hne).mono fun n h =>
+      ⟨mul_ne_zero (hS n) h.2, mul_ne_zero (hS n) h.1⟩
+  · exact (hmd.comp hshift).congr fun n => by
+      simpa only [Function.comp_def, F] using (mul_div_mul_left _ _ (hS n)).symm
+
+/-- Shifting the base of a power normalization by one preserves its limit. -/
+private theorem tendsto_div_succ_natCast_cpow_of_tendsto_div_natCast_cpow
+    {f : ℕ → ℂ} {s c : ℂ}
+    (h : Tendsto (fun n : ℕ => f n / (n : ℂ) ^ s) atTop (𝓝 c)) :
+    Tendsto (fun n : ℕ => f n / ((n + 1 : ℕ) : ℂ) ^ s) atTop (𝓝 c) := by
+  have ht := h.div (tendsto_succ_natCast_cpow_div_natCast_cpow s) one_ne_zero
+  rw [div_one] at ht
+  refine ht.congr' ((eventually_ne_atTop 0).mono fun n hn => ?_)
+  exact div_div_div_cancel_right₀
+    (cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr hn))) _ _
+
+/-- After factorial normalization, the second coefficient differs from its
+power-normalized value by the difference of the exponents and a successor factor. -/
+private theorem tendsto_div_mul_cpow_of_power_limit {f : ℕ → ℂ} {σ τ c e : ℂ}
+    (h : Tendsto (fun n : ℕ => f n / (n : ℂ) ^ τ) atTop (𝓝 c))
+    (hp : Tendsto (fun n : ℕ => (n : ℂ) ^ (τ - 2 * σ)) atTop (𝓝 e)) :
+    Tendsto (fun n : ℕ => f n / (((n + 1 : ℕ) : ℂ) ^ σ * (n : ℂ) ^ σ))
+      atTop (𝓝 (c * e)) := by
+  have ht := (h.mul hp).div (tendsto_succ_natCast_cpow_div_natCast_cpow σ) one_ne_zero
+  rw [div_one] at ht
+  refine ht.congr' ((eventually_ne_atTop 0).mono fun n hn => ?_)
+  have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
+  have h₀ : (n : ℂ) ^ σ ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl hn')
+  have h₁ : (n : ℂ) ^ τ ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl hn')
+  have h₂ : ((n + 1 : ℕ) : ℂ) ^ σ ≠ 0 :=
+    cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr (by omega)))
+  have he : (n : ℂ) ^ τ = (n : ℂ) ^ (τ - 2 * σ) * ((n : ℂ) ^ σ * (n : ℂ) ^ σ) := by
+    rw [← cpow_add _ _ hn', ← cpow_add _ _ hn']
+    congr 1
+    ring
+  dsimp only [Pi.div_apply, Pi.mul_apply]
+  field_simp [h₀, h₁, h₂]
+  rw [he]
+  ring
+
+/-- A function with a nonzero power asymptotic is eventually nonzero. -/
+private theorem eventually_ne_zero_of_isEquivalent_const_mul_cpow {f : ℕ → ℂ} {s c : ℂ} (hc : c ≠ 0)
+    (h : f ~[atTop] fun n : ℕ => c * (n : ℂ) ^ s) : ∀ᶠ n in atTop, f n ≠ 0 :=
+  (((isEquivalent_const_mul_natCast_cpow_iff hc).mp h).eventually_ne hc).mono
+    fun n hn he => hn (by simp only [he, zero_div])
+
 /-- Temme, Theorem 13.1, case `α > β/2`: a dominant/minimal pair for power-law
 recurrence coefficients. Recurrences and independence are required only on a tail. -/
 theorem exists_power_ratio_pair_of_lt {a b : ℕ → ℂ} {a₀ b₀ : ℂ} {α β : ℝ}
@@ -801,7 +1060,59 @@ theorem exists_power_ratio_pair_of_lt {a b : ℕ → ℂ} {a₀ b₀ : ℂ} {α 
       (fun n => m (n + 1) / m n) ~[atTop]
         (fun n : ℕ => -(b₀ / a₀) * (n : ℂ) ^ ((β - α : ℝ) : ℂ)) ∧
       Tendsto (fun n => m n / d n) atTop (𝓝 0) := by
-  sorry
+  have ha' := (isEquivalent_const_mul_natCast_cpow_iff ha₀).mp ha
+  have hb' := (isEquivalent_const_mul_natCast_cpow_iff hb₀).mp hb
+  have hp : Tendsto (fun n : ℕ => (n : ℂ) ^ ((β : ℂ) - 2 * (α : ℂ))) atTop (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    have hn : Tendsto (fun x : ℝ => x ^ (-(2 * α - β))) atTop (𝓝 0) :=
+      tendsto_rpow_neg_atTop (by linarith)
+    refine (hn.comp tendsto_natCast_atTop_atTop).congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with n hn'
+    rw [Function.comp_apply, norm_natCast_cpow_of_pos hn']
+    congr 1
+    norm_num [sub_re, mul_re]
+  have hB := tendsto_div_mul_cpow_of_power_limit hb' hp
+  rw [mul_zero] at hB
+  have hmod : ‖(0 : ℂ)‖ < ‖-a₀‖ := by simpa only [norm_zero, norm_neg] using norm_pos_iff.mpr ha₀
+  obtain ⟨N, d, m, hd, hm, hind, hne, hdl, hml, hmd⟩ :=
+    exists_factorial_normalized_fundamental_pair
+      (tendsto_div_succ_natCast_cpow_of_tendsto_div_natCast_cpow ha') hB
+      (eventually_ne_zero_of_isEquivalent_const_mul_cpow hb₀ hb) (add_zero (-a₀))
+      (mul_zero (-a₀)) hmod
+  refine ⟨N, d, m, hd, hm, hind,
+    (isEquivalent_const_mul_natCast_cpow_iff (neg_ne_zero.mpr ha₀)).mpr hdl, ?_, hmd⟩
+  have hMa := (hml.add ha').comp (tendsto_add_atTop_nat 1)
+  rw [zero_add] at hMa
+  have hBb := (hb'.neg).comp (tendsto_add_atTop_nat 1)
+  have hlim := (hBb.div hMa ha₀)
+  have hshift : Tendsto (fun n : ℕ => (m (n + 1) / m n) / ((n + 1 : ℕ) : ℂ) ^ ((β - α : ℝ) : ℂ))
+      atTop (𝓝 (-(b₀ / a₀))) := by
+    rw [← neg_div]
+    refine hlim.congr' ?_
+    filter_upwards [eventually_ge_atTop N, hne, (tendsto_add_atTop_nat 1).eventually hne,
+      hMa.eventually_ne ha₀] with n hn h₀ h₁ ha₁
+    let p := ((n + 1 : ℕ) : ℂ)
+    have hp₀ : p ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hpow (s : ℂ) : p ^ s ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl hp₀)
+    have hma : m (n + 2) / m (n + 1) / p ^ (α : ℂ) + a (n + 1) / p ^ (α : ℂ) ≠ 0 :=
+      ha₁
+    have hpw : p ^ (β : ℂ) = p ^ ((β - α : ℝ) : ℂ) * p ^ (α : ℂ) := by
+      rw [← cpow_add _ _ hp₀]
+      congr 1
+      push_cast
+      ring
+    dsimp only [Function.comp_def, Pi.div_apply, Pi.add_apply, p] at *
+    apply (div_eq_iff hma).2
+    rw [hpw]
+    field_simp [h₀.2, h₁.2, hpow]
+    linear_combination -(hm n hn)
+  have h := hshift.mul (tendsto_succ_natCast_cpow_div_natCast_cpow (((β - α : ℝ) : ℂ)))
+  rw [mul_one] at h
+  apply (isEquivalent_const_mul_natCast_cpow_iff (neg_ne_zero.mpr (div_ne_zero hb₀ ha₀))).mpr
+  refine h.congr fun n => ?_
+  have hpow : (((n + 1 : ℕ) : ℂ) ^ ((β - α : ℝ) : ℂ)) ≠ 0 :=
+    cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr (by omega)))
+  rw [← mul_div_assoc, div_mul_cancel₀ _ hpow]
 
 /-- Temme, Theorem 13.1, case `α = β/2` with unequal root moduli: the two ratio
 asymptotics and minimality for coefficients of the same characteristic scale. -/
@@ -821,7 +1132,20 @@ theorem exists_power_ratio_pair_of_root_gap {a b : ℕ → ℂ} {a₀ b₀ r₁ 
       (fun n => m (n + 1) / m n) ~[atTop]
         (fun n : ℕ => r₂ * (n : ℂ) ^ (α : ℂ)) ∧
       Tendsto (fun n => m n / d n) atTop (𝓝 0) := by
-  sorry
+  have ha' := (isEquivalent_const_mul_natCast_cpow_iff ha₀).mp ha
+  have hb' := (isEquivalent_const_mul_natCast_cpow_iff hb₀).mp hb
+  have ht := tendsto_div_mul_cpow_of_power_limit hb'
+    (show Tendsto (fun n : ℕ => (n : ℂ) ^ (((2 * α : ℝ) : ℂ) - 2 * (α : ℂ))) atTop
+      (𝓝 1) by simp)
+  rw [mul_one] at ht
+  obtain ⟨N, d, m, hd, hm, hind, _, hdl, hml, hmd⟩ :=
+    exists_factorial_normalized_fundamental_pair
+      (tendsto_div_succ_natCast_cpow_of_tendsto_div_natCast_cpow ha') ht
+      (eventually_ne_zero_of_isEquivalent_const_mul_cpow hb₀ hb) hsum hprod hmod
+  have hroots : r₁ * r₂ ≠ 0 := hprod ▸ hb₀
+  exact ⟨N, d, m, hd, hm, hind,
+    (isEquivalent_const_mul_natCast_cpow_iff (left_ne_zero_of_mul hroots)).mpr hdl,
+    (isEquivalent_const_mul_natCast_cpow_iff (right_ne_zero_of_mul hroots)).mpr hml, hmd⟩
 
 /-- Temme, Theorem 13.1: equal-modulus characteristic roots determine the
 factorially normalized upper exponential growth rate of every nontrivial tail solution. -/

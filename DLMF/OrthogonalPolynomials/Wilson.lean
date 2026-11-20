@@ -8,6 +8,8 @@ module
 public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
 public import DLMF.Confluent.Relations
 public import DLMF.OrthogonalPolynomials.Hahn
+import DLMF.OrthogonalPolynomials.WilsonHahnNorms
+import DLMF.OrthogonalPolynomials.WilsonMoments
 /-!
 # Wilson, continuous dual Hahn, Racah, and dual Hahn polynomials
 
@@ -191,7 +193,7 @@ theorem wilson_orthogonal {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     ∫ y : ℝ in Set.Ioi 0, wilson a b c d m ((y : ℂ) ^ 2) * wilson a b c d n ((y : ℂ) ^ 2) *
       (‖Gamma (a + I * y) * Gamma (b + I * y) * Gamma (c + I * y) * Gamma (d + I * y) /
           Gamma (2 * I * y)‖ ^ 2 : ℝ) = 0 := by
-  sorry
+  rw [wilson_integral_mul ha hb hc hd m n, ite_eq_right hmn]
 
 /-- Identity under the stated parameter and domain assumptions: `∫ y : ℝ in Set.Ioi 0,
 continuousDualHahn a b c m ((y : ℂ) ^ 2) * continuousDualHahn a b c n ((y : ℂ) ^ 2) * (‖Gamma
@@ -206,7 +208,10 @@ theorem continuousDualHahn_orthogonality {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
       (‖Gamma (a + I * y) * Gamma (b + I * y) * Gamma (c + I * y) / Gamma (2 * I * y)‖ ^ 2 : ℝ) =
       if m = n then n.factorial * 2 * Real.pi * Gamma (n + (a : ℂ) + b) *
         Gamma (n + (a : ℂ) + c) * Gamma (n + (b : ℂ) + c) else 0 := by
-  sorry
+  simpa only [WilsonOrthogonality.verticalWeight_three_parameter_eq_norm_sq] using
+    WilsonOrthogonality.integral_Ioi_continuousDualHahn_mul_verticalWeight
+      (a := (a : ℂ)) (b := (b : ℂ)) (c := (c : ℂ)) (by simpa only [ofReal_re] using ha)
+      (by simpa only [ofReal_re] using hb) (by simpa only [ofReal_re] using hc) m n
 
 /-- `(u + d)_k / (v + d)_k → 1` as the real `d → ∞`. -/
 theorem tendsto_pochhammer_ratio_atTop (u v : ℂ) (k : ℕ) :

@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.Legendre
+public import DLMF.EllipticIntegrals.CompleteSecondKindBounds
 public import DLMF.EllipticIntegrals.NomeBounds
 public import DLMF.EllipticIntegrals.Expansions
 public import DLMF.EllipticIntegrals.LegendreIdentities
@@ -15,6 +16,8 @@ public import Carlson.Elliptic.Standard
 public import Carlson.Elliptic.CapacityBound
 public import Carlson.Mean.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import DLMF.Elliptic.Complete
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Inequalities for Legendre's elliptic integrals (DLMF §19.9)
@@ -516,15 +519,6 @@ theorem eight_add_sq_mul_completeEllipticK_div_log_bounds {k : ℝ} (hk0 : 0 < k
       (8 + k ^ 2) * (completeEllipticK k).re / Real.log (4 / Real.sqrt (1 - k ^ 2)) < 9.096 := by
   sorry
 
-/-- DLMF 19.9.4: `((1 + k'^{3/2})/2)^{2/3} ≤ (2/π) E(k) ≤ ((1 + k'²)/2)^{1/2}` for
-`0 ≤ k ≤ 1`. -/
-@[dlmf 19.9.E4]
-theorem completeEllipticE_bounds {k : ℝ} (hk0 : 0 ≤ k) (hk1 : k ≤ 1) :
-    ((1 + Real.sqrt (1 - k ^ 2) ^ (3 / 2 : ℝ)) / 2) ^ (2 / 3 : ℝ) ≤ 2 / π *
-        (completeEllipticE k).re ∧
-      2 / π * (completeEllipticE k).re ≤ Real.sqrt ((1 + (1 - k ^ 2)) / 2) := by
-  sorry
-
 /-- The real binomial series `∑ (β)ₘ/m! xᵐ = (1 - x)^{-β}` for `0 ≤ x < 1`. -/
 private lemma hasSum_ascPochhammer_binomial (β : ℝ) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
     HasSum (fun m : ℕ => (ascPochhammer ℝ m).eval β / Nat.factorial m * x ^ m)
@@ -970,6 +964,55 @@ theorem ellipsePerimeter_eq {a b : ℝ} (hb : 0 ≤ b) (hab : b < a) :
 theorem pi_mul_ramanujan_le_ellipsePerimeter {a b : ℝ} (hb : 0 ≤ b) (hab : b < a) :
     π * (a + b) * (1 + 3 * ((a - b) / (a + b)) ^ 2 /
         (10 + Real.sqrt (4 - 3 * ((a - b) / (a + b)) ^ 2))) ≤ ellipsePerimeter a b := by
-  sorry
+  have ha : 0 < a := hb.trans_lt hab
+  have hE := ellipsePerimeter_eq hb hab
+  rw [show (4 : ℂ) * a = ((4 * a : ℝ) : ℂ) by push_cast; rfl] at hE
+  have hperimeter : ellipsePerimeter a b =
+      4 * a * (completeEllipticE (√(1 - b ^ 2 / a ^ 2) : ℝ)).re := by
+    simpa only [ofReal_re, re_ofReal_mul] using congrArg Complex.re hE
+  rcases hb.eq_or_lt with rfl | hb
+  · have hOne : completeEllipticE (1 : ℂ) = 1 := by
+      rw [completeEllipticE_eq_ofReal (m := 1) (by norm_num) le_rfl,
+        DLMF.Elliptic.Real.completeEllipticEOfParameter_one, ofReal_one]
+    norm_num [ha.ne', hOne] at hperimeter ⊢
+    rw [hperimeter]
+    calc
+      _ = (14 / 11 * π) * a := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith [Real.pi_lt_d4]) ha.le
+  let r := b / a
+  let k := √(1 - r ^ 2)
+  let t := (a - b) / (a + b)
+  have hr : 0 < r := div_pos hb ha
+  have hr1 : r < 1 := (div_lt_one ha).mpr hab
+  have hr2 : r ^ 2 < 1 := pow_lt_one₀ hr.le hr1 (by decide)
+  have hk0 : 0 < k := Real.sqrt_pos.mpr (sub_pos.mpr hr2)
+  have hk1 : k < 1 := (Real.sqrt_lt' zero_lt_one).mpr (by nlinarith)
+  have hk₂ : k ^ 2 = 1 - r ^ 2 := Real.sq_sqrt (sub_nonneg.mpr hr2.le)
+  have hcomp : √(1 - k ^ 2) = r := by rw [hk₂, sub_sub_cancel, Real.sqrt_sq hr.le]
+  have hden : 0 < a + b := add_pos ha hb
+  have ht : 0 < t := div_pos (sub_pos.mpr hab) hden
+  have ht1 : t < 1 := (div_lt_one hden).mpr (by linarith)
+  have hrel : (1 - r) / (1 + r) = t := by
+    dsimp only [r, t]
+    field_simp [hden.ne']
+  have hscale : 1 + t = 2 * a / (a + b) := by
+    dsimp only [t]
+    field_simp [hden.ne']
+    ring
+  have hG := re_ordinaryHypergeometric_neg_half_pair_eq_mul_normalized_completeEllipticE hk0 hk1
+  dsimp only at hG
+  rw [hcomp, hrel] at hG
+  rw [← div_pow] at hperimeter
+  change ellipsePerimeter a b = 4 * a * (completeEllipticE k).re at hperimeter
+  have hL : π * (a + b) * (₂F₁ (-(1 / 2) : ℂ) (-(1 / 2)) 1 ((t ^ 2 : ℝ) : ℂ)).re =
+      ellipsePerimeter a b := by
+    rw [hG, hscale, hperimeter]
+    field_simp [Real.pi_ne_zero, hden.ne']
+    ring
+  have hB := ramanujanCorrection_le_re_ordinaryHypergeometric_neg_half_pair
+    (sq_pos_of_pos ht) (pow_lt_one₀ ht.le ht1 (by decide))
+  have h := mul_le_mul_of_nonneg_left hB (show 0 ≤ π * (a + b) by positivity)
+  rw [hL] at h
+  exact h
 
 end DLMF.EllipticIntegrals

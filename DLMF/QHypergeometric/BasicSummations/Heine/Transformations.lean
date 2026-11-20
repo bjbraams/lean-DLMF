@@ -15,6 +15,9 @@ public import DLMF.QHypergeometric.BasicSummations.FirstFine
 public import DLMF.QSeries.RamanujanPsi
 public import DLMF.QSeries.Saalschutz
 public import DLMF.QHypergeometric.Transformations
+import DLMF.QHypergeometric.BasicSummations.QGauss
+import DLMF.QHypergeometric.BasicSummations.Heine.MixedBase
+import DLMF.QHypergeometric.Integrals
 
 /-!
 # Heine transformations and two-phi-one summations
@@ -29,6 +32,9 @@ exceptional upper parameters whenever the left series is regular.
 * `heine_first`.
 * `heine_second`.
 * `heine_third`.
+* `heine_nonterminating_sum`: DLMF 17.6.13 from the two endpoint series of the Jackson
+  beta integral and the q-Chu–Vandermonde sum.
+* `heine_mixed_base`: DLMF 17.6.14 in bases `q` and `q²`.
 -/
 
 public noncomputable section
@@ -232,7 +238,7 @@ theorem q_bailey_daum {a b q : ℂ} (hq : ‖q‖<1) (hb : ‖q‖<‖b‖)
   rw [hleft] at hcleared
   simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons,
     List.prod_nil, mul_one]
-  field_simp at hcleared ⊢
+  field_simp [hZ] at hcleared ⊢
   linear_combination hcleared
 
 /-- Heine's first transformation of `2φ1(a,b;c;q,z)` into a multiple of `2φ1(c/b,z;az;q,b)` (DLMF
@@ -370,7 +376,7 @@ theorem heine_second {a b c q z : ℂ} (hq : ‖q‖<1) (hz : ‖z‖<1) (hc0 : 
     field_simp
   -- analytic continuation in `a`
   have hbz0 : b*z≠0 := mul_ne_zero hb0 hz0
-  set R := ‖c‖/‖b*z‖ with hR
+  set R := ‖c‖/‖b*z‖
   have hR0 : 0<R := div_pos (norm_pos_iff.mpr hc0) (norm_pos_iff.mpr hbz0)
   set t1 : ℕ → ℂ := fun k => qPochhammer b q k/(qPochhammer c q k*qPochhammer q q k)*z^k
   set t2 : ℕ → ℂ := fun k => qPochhammer b q k/(qPochhammer (b*z) q k*qPochhammer q q k)*(c/b)^k
@@ -569,6 +575,185 @@ theorem heine_fine_expansion_fourth {a b q z : ℂ} (hb0 : b≠0) (hq : ‖q‖<
     List.prod_cons, List.prod_nil, mul_one]
   ring
 
+/-- The endpoint series of a Jackson beta kernel is a product times a two-phi-one. -/
+private lemma tsum_beta_endpoint {a b c q : ℂ} (hq : ‖q‖ < 1)
+    (ha : qPochhammerInf a q ≠ 0) (hb : qPochhammerInf b q ≠ 0)
+    (hc : qPochhammerInf c q ≠ 0) :
+    (∑' n : ℕ, qPochhammerInf (c * q ^ n) q * qPochhammerInf (q * q ^ n) q /
+      (qPochhammerInf (a * q ^ n) q * qPochhammerInf (b * q ^ n) q) * q ^ n) =
+      qPochhammerInf c q * qPochhammerInf q q /
+        (qPochhammerInf a q * qPochhammerInf b q) * qPhi [a, b] [c] q q := by
+  have hsplit {w : ℂ} (hw : qPochhammerInf w q ≠ 0) (n : ℕ) :
+      qPochhammerInf (w * q ^ n) q = qPochhammerInf w q / qPochhammer w q n := by
+    have e := qPochhammerInf_mul_qPochhammer hq (a := w) n
+    have hfin : qPochhammer w q n ≠ 0 := fun h => hw (by rw [e, h, zero_mul])
+    apply eq_div_of_mul_eq hfin
+    rw [mul_comm]
+    exact e.symm
+  simp only [qPhi, ← tsum_mul_left]
+  apply tsum_congr
+  intro n
+  rw [hsplit ha, hsplit hb, hsplit hc, hsplit (qPochhammerInf_ne_zero_of_norm_lt_one hq hq),
+    qPhiTerm_two_one]
+  simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+  ring
+
+/-- The product in the nonterminating sum reduces to q-Chu–Vandermonde when an upper
+parameter is a terminating power. -/
+private lemma heine_product_of_terminating {a b c q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
+    (hc0 : c ≠ 0) (hC : QDenominatorRegular [c] q) (ha : qPochhammerInf a q = 0)
+    (hA : qPochhammerInf (a * q / c) q ≠ 0) (hB : qPochhammerInf (b * q / c) q ≠ 0) :
+    qPhi [a, b] [c] q q =
+      qPochhammerInf (q / c) q * qPochhammerInf (a * b * q / c) q /
+        (qPochhammerInf (a * q / c) q * qPochhammerInf (b * q / c) q) := by
+  obtain ⟨n, hn⟩ := (qPochhammerInf_eq_zero_iff hq).mp ha
+  have ha0 : a = (q ^ n)⁻¹ := eq_inv_of_mul_eq_one_left hn
+  have haz : a = q ^ (-(n : ℤ)) := by rw [zpow_neg, zpow_natCast, ha0]
+  let y := q / c
+  have hy : y ≠ 0 := div_ne_zero hq0 hc0
+  have hz (w : ℂ) : qPochhammerInf (a * w) q =
+      qPochhammer (a * w) q n * qPochhammerInf w q := by
+    rw [qPochhammerInf_mul_qPochhammer hq (a := a * w) n,
+      show a * w * q ^ n = w by rw [mul_right_comm, hn, one_mul]]
+  have e1 : b * q / c = b * y := by rw [mul_div_assoc]
+  have e2 : a * q / c = a * y := by rw [mul_div_assoc]
+  have e3 : a * b * q / c = a * (b * y) := by dsimp only [y]; ring
+  rw [e2] at hA
+  rw [e1] at hB
+  have hyInf : qPochhammerInf y q ≠ 0 := fun h => hA (by simp [hz, h])
+  have hfinite (w : ℂ) :
+      qPochhammer (a * (w * y)) q n * q ^ (n + 1).choose 2 =
+        (-y) ^ n * ∏ j ∈ range n, (w - c * q ^ j) := by
+    rw [ha0, inv_mul_eq_div, qPochhammer_div_pow_mul_pow_choose q _ hq0]
+    rw [show (-y) ^ n = ∏ _j ∈ range n, -y by rw [prod_const, card_range],
+      ← Finset.prod_mul_distrib]
+    apply Finset.prod_congr rfl
+    intro j _
+    simp only [y, pow_succ]
+    field_simp
+    ring
+  have hfiniteC : qPochhammer (a * y) q n * q ^ (n + 1).choose 2 =
+      (-y) ^ n * qPochhammer c q n := by
+    simpa only [one_mul, qPochhammer_eq_prod] using hfinite 1
+  have hCn : qPochhammer c q n ≠ 0 := qPochhammer_ne_zero_of_factors hq
+    (fun j => sub_ne_zero.mpr (Ne.symm (hC c (by simp) j))) n
+  have hAfinite : qPochhammer (a * y) q n ≠ 0 := fun h => hA (by simp [hz, h])
+  calc
+    qPhi [a, b] [c] q q = (∏ j ∈ range n, (b - c * q ^ j)) / qPochhammer c q n := by
+      rw [haz, qPhi_two_one_comm]
+      apply q_chu_vandermonde_second hq0 hq
+      simpa only [QDenominatorRegularThrough, qPochhammerList, List.map_cons,
+        List.map_nil, List.prod_cons, List.prod_nil, mul_one] using hCn
+    _ = qPochhammer (a * (b * y)) q n / qPochhammer (a * y) q n := by
+      rw [← mul_div_mul_right (qPochhammer (a * (b * y)) q n) (qPochhammer (a * y) q n)
+          (pow_ne_zero ((n + 1).choose 2) hq0),
+        hfinite b, hfiniteC, mul_div_mul_left _ _ (pow_ne_zero n (neg_ne_zero.mpr hy))]
+    _ = _ := by
+      rw [e1, e2, e3, hz y, hz (b * y)]
+      change _ = qPochhammerInf y q *
+        (qPochhammer (a * (b * y)) q n * qPochhammerInf (b * y) q) /
+        (qPochhammer (a * y) q n * qPochhammerInf y q * qPochhammerInf (b * y) q)
+      field_simp
+
+/-- The nonterminating sum on the locus of regular upper shifted factorials. -/
+private lemma heine_nonterminating_sum_of_inf_ne_zero {a b c q : ℂ} (hq0 : q ≠ 0)
+    (hq : ‖q‖ < 1) (hc0 : c ≠ 0) (hd : QDenominatorRegular [c,q^2/c,c/q,a*q/c,b*q/c] q)
+    (ha : qPochhammerInf a q ≠ 0) (hb : qPochhammerInf b q ≠ 0) :
+    qPhi [a,b] [c] q q + qPochhammerListInf [q/c,a,b] q /
+      qPochhammerListInf [c/q,a*q/c,b*q/c] q * qPhi [a*q/c,b*q/c] [q^2/c] q q =
+      qPochhammerListInf [q/c,a*b*q/c] q / qPochhammerListInf [a*q/c,b*q/c] q := by
+  let y := q / c
+  let A := a * y
+  let B := b * y
+  have hy : y ≠ 0 := div_ne_zero hq0 hc0
+  have hyc : q / y = c := by dsimp only [y]; field_simp
+  have hqY : q * y = q ^ 2 / c := by dsimp only [y]; ring
+  have hYo : 1 / y = c / q := by dsimp only [y]; field_simp
+  have hA : a * q / c = A := by simp only [A, y, mul_div_assoc]
+  have hB : b * q / c = B := by simp only [B, y, mul_div_assoc]
+  have hAB : a * b * q / c = A * b := by simp only [A, y]; ring
+  have hv (w : ℂ) (hw : w ∈ [c, q ^ 2 / c, c / q, a * q / c, b * q / c]) :
+      qPochhammerInf w q ≠ 0 := qPochhammerInf_ne_zero hq fun n =>
+    sub_ne_zero.mpr (Ne.symm (hd _ hw n))
+  have hC := hv c (by simp)
+  have hCY := hv (q ^ 2 / c) (by simp)
+  have hOy := hv (c / q) (by simp)
+  have hPA : qPochhammerInf A q ≠ 0 := hA ▸ hv (a * q / c) (by simp)
+  have hPB : qPochhammerInf B q ≠ 0 := hB ▸ hv (b * q / c) (by simp)
+  have hn (w : ℂ) (hw : qPochhammerInf w q ≠ 0) (n : ℕ) : w * q ^ n ≠ 1 :=
+    fun hn => hw ((qPochhammerInf_eq_zero_iff hq).mpr ⟨n, hn⟩)
+  have hne : 1 - 1 / y ≠ 0 := by
+    rw [hYo]
+    exact sub_ne_zero.mpr (Ne.symm (by simpa using hn _ hOy 0))
+  have hy1 : 1 - y ≠ 0 := by
+    intro h
+    exact hne (by rw [(sub_eq_zero.mp h).symm]; norm_num)
+  have hR : QDenominatorRegular [A,b,-b*(-y)/1,-A*1/(-y)] q := by
+    have hcA : -A * 1 / (-y) = a := by dsimp only [A]; field_simp
+    simp only [neg_mul_neg, div_one, hcA]
+    intro w hw n
+    rcases (by simpa only [List.mem_cons, List.not_mem_nil, or_false] using hw :
+      w = A ∨ w = b ∨ w = B ∨ w = a) with rfl | rfl | rfl | rfl
+    · exact hn _ hPA n
+    · exact hn _ hb n
+    · exact hn _ hPB n
+    · exact hn _ ha n
+  have hI := (jacksonBeta_integral A b (-y) 1 q hq (neg_ne_zero.mpr hy) one_ne_zero
+    (by simpa only [sub_eq_add_neg, add_comm] using hy1) hR).2.2
+  have hKA (n : ℕ) :
+      jacksonBetaKernel A b (-y) 1 q (q ^ n) =
+        qPochhammerInf (c * q ^ n) q * qPochhammerInf (q * q ^ n) q /
+          (qPochhammerInf (a * q ^ n) q * qPochhammerInf (b * q ^ n) q) := by
+    simp only [jacksonBetaKernel, neg_mul, div_neg, neg_div, neg_neg, div_one]
+    rw [show q * q ^ n / y = q / y * q ^ n by ring, hyc,
+      show A * q ^ n / y = a * q ^ n by dsimp only [A]; field_simp]
+  have hKB (n : ℕ) :
+      jacksonBetaKernel A b (-y) 1 q (y * q ^ n) =
+        qPochhammerInf (q * q ^ n) q * qPochhammerInf (q ^ 2 / c * q ^ n) q /
+          (qPochhammerInf (A * q ^ n) q * qPochhammerInf (B * q ^ n) q) := by
+    simp only [jacksonBetaKernel, neg_mul, div_neg, neg_div, neg_neg, div_one]
+    rw [show q * (y * q ^ n) / y = q * q ^ n by field_simp,
+      show q * (y * q ^ n) = (q * y) * q ^ n by ring, hqY,
+      show A * (y * q ^ n) / y = A * q ^ n by field_simp,
+      show b * (y * q ^ n) = B * q ^ n by dsimp only [B]; ring]
+  have eP : -A / (-y) = a := by dsimp only [A]; field_simp
+  have eY : -1 / (-y) = c / q := by rw [div_neg, neg_div, neg_neg, ← hYo]
+  have eQ : qPochhammerInf (c / q) q =
+      (1 - 1 / y) * qPochhammerInf c q := by
+    rw [← hYo, qPochhammerInf_shift hq (a := 1 / y),
+      show 1 / y * q = q / y by ring, hyc]
+  have eZ : qPochhammerInf y q = (1 - y) * qPochhammerInf (q ^ 2 / c) q := by
+    rw [qPochhammerInf_shift hq (a := y), mul_comm y q, hqY]
+  simp only [jacksonBetween, jacksonIntegral, one_mul, neg_neg, hKA, hKB, mul_one,
+    div_one, neg_mul_neg, eP, eY, ← sub_eq_add_neg, add_comm (-y) 1] at hI
+  have heD := tsum_beta_endpoint hq ha hb hC
+  have heC := tsum_beta_endpoint hq hPA hPB hCY
+  simp only [mul_comm (qPochhammerInf (q ^ 2 / c * _) q)
+    (qPochhammerInf (q * _) q)] at heC
+  rw [heD, heC] at hI
+  simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    mul_one, hA, hB, hAB]
+  change qPhi [a, b] [c] q q + qPochhammerInf y q * (qPochhammerInf a q *
+    qPochhammerInf b q) / (qPochhammerInf (c / q) q * (qPochhammerInf A q *
+    qPochhammerInf B q)) * qPhi [A, B] [q ^ 2 / c] q q = _
+  rw [eQ, eZ] at hI ⊢
+  have hqP := qPochhammerInf_ne_zero_of_norm_lt_one hq hq
+  have hq1 := one_sub_ne_zero_of_norm_lt_one hq
+  have hym : y - 1 ≠ 0 := fun h => hy1 (by linear_combination -h)
+  have hmy : -1 + y ≠ 0 := fun h => hy1 (by linear_combination -h)
+  generalize qPochhammerInf a q = Pa at ha hI ⊢
+  generalize qPochhammerInf b q = Pb at hb hI ⊢
+  generalize qPochhammerInf A q = PA at hPA hI ⊢
+  generalize qPochhammerInf B q = PB at hPB hI ⊢
+  generalize qPochhammerInf c q = Pc at hC hI ⊢
+  generalize qPochhammerInf q q = Pq at hqP hI ⊢
+  generalize qPochhammerInf (q ^ 2 / c) q = Py at hI ⊢
+  generalize qPochhammerInf (A * b) q = Pab at hI ⊢
+  generalize qPhi [a, b] [c] q q = F at hI ⊢
+  generalize qPhi [A, B] [q ^ 2 / c] q q = G at hI ⊢
+  linear_combination (norm := (field_simp [hym, hmy]; ring))
+    (Pa * Pb / ((1 - q) * Pq * Pc)) * hI
+
 /-- A nonterminating summation combining two `2φ1` series at argument `q` into infinite products
 (DLMF 17.6.E13). -/
 @[dlmf 17.6.E13]
@@ -577,7 +762,21 @@ theorem heine_nonterminating_sum {a b c q : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) 
     qPhi [a,b] [c] q q+qPochhammerListInf [q/c,a,b] q/qPochhammerListInf [c/q,a*q/c,b*q/c] q*
       qPhi [a*q/c, b*q/c] [q^2/c] q q=qPochhammerListInf [q/c, a*b*q/c] q/qPochhammerListInf
           [a*q/c, b*q/c] q := by
-  sorry
+  have hC : QDenominatorRegular [c] q := fun w hw n => hd w (by simp_all) n
+  have hD (w : ℂ) (hw : w ∈ [c,q^2/c,c/q,a*q/c,b*q/c]) : qPochhammerInf w q ≠ 0 :=
+    qPochhammerInf_ne_zero hq fun n => sub_ne_zero.mpr (Ne.symm (hd _ hw n))
+  by_cases ha : qPochhammerInf a q = 0
+  · simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons,
+      List.prod_nil, mul_one, ha, zero_mul, mul_zero, zero_div, add_zero]
+    exact heine_product_of_terminating hq0 hq hc0 hC ha
+      (hD _ (by simp)) (hD _ (by simp))
+  by_cases hb : qPochhammerInf b q = 0
+  · simp only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons,
+      List.prod_nil, mul_one, hb, zero_mul, mul_zero, zero_div, add_zero]
+    rw [qPhi_two_one_comm, mul_comm a b, mul_comm (qPochhammerInf (a * q / c) q)]
+    exact heine_product_of_terminating hq0 hq hc0 hC hb
+      (hD _ (by simp)) (hD _ (by simp))
+  exact heine_nonterminating_sum_of_inf_ne_zero hq0 hq hc0 hd ha hb
 
 /-- A mixed-base transformation between a series in bases `q` and `q²` and a `2φ1` in base `q²`
 (DLMF 17.6.E14). -/
@@ -592,7 +791,18 @@ theorem heine_mixed_base {a b q z : ℂ} (hq : ‖q‖<1)
       (qPochhammer q q n*qPochhammer (a*z*b) (q^2) n))=
       qPochhammerListInf [a*z, b*z] (q^2)/qPochhammerListInf [z, a*z*b] (q^2)*qPhi [a, b] [b*z]
           (q^2) (z*q) := by
-  sorry
+  have hQ : ‖q ^ 2‖ < 1 := norm_pow q 2 ▸ pow_lt_one₀ (norm_nonneg q) hq two_ne_zero
+  have hZ : qPochhammerInf z (q ^ 2) ≠ 0 := fun h => hD (by simp [qPochhammerListInf, h])
+  have hv (w : ℂ) (hw : w ∈ [a * z * b, b * z]) : qPochhammerInf w (q ^ 2) ≠ 0 :=
+    qPochhammerInf_ne_zero hQ fun n => sub_ne_zero.mpr (Ne.symm (hd _ hw n))
+  have he (n : ℕ) :
+      qPhiTerm [a,b] [b*z] (q^2) (z*q) n =
+        qPochhammer a (q ^ 2) n * qPochhammer b (q ^ 2) n * (z * q) ^ n /
+          (qPochhammer (q ^ 2) (q ^ 2) n * qPochhammer (b * z) (q ^ 2) n) := by
+    rw [qPhiTerm_two_one, div_mul_eq_mul_div, mul_comm (qPochhammer (b * z) (q ^ 2) n)]
+  simpa only [qPochhammerListInf, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    mul_one, qPhi, he] using MixedBaseHeine.tsum_eq_mul_tsum hq hZ
+      (hv _ (by simp)) (hv _ (by simp)) hL (hR.congr he)
 
 /-- The first three-term connection formula for `2φ1(a,b;c;q,z)` (DLMF 17.6.E15). -/
 @[dlmf 17.6.E15]

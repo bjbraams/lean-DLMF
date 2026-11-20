@@ -1,0 +1,460 @@
+{
+  "status": "complete",
+  "baseline_commit": "b6c17135fa6a4f6d7609313b4c3f6ea5218832ac",
+  "starting_admissions": 1716,
+  "original_admissions_removed": 62,
+  "tagged_declarations_proved": 18,
+  "remaining_admissions": 1654,
+  "resolved_declarations": {
+    "Complex.SecondOrderRecurrence.exists_fundamental_pair": {
+      "file": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 317,
+      "tags": []
+    },
+    "Complex.SecondOrderRecurrence.exists_power_ratio_pair_of_lt": {
+      "file": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 1048,
+      "tags": []
+    },
+    "Complex.SecondOrderRecurrence.exists_power_ratio_pair_of_root_gap": {
+      "file": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 1119,
+      "tags": []
+    },
+    "Complex.SecondOrderRecurrence.tendsto_continuant_ratio_iff_minimal": {
+      "file": "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean",
+      "line": 398,
+      "tags": []
+    },
+    "DLMF.Airy.Real.airy_equation_iff_existsUnique_hypergeometric_coordinates": {
+      "file": "DLMF/Airy/HypergeometricBasis.lean",
+      "line": 30,
+      "tags": []
+    },
+    "DLMF.Confluent.Real.hermite_equation_iff_existsUnique_kummer_coordinates": {
+      "file": "DLMF/Confluent/HermiteBasis.lean",
+      "line": 30,
+      "tags": []
+    },
+    "DLMF.Confluent.regularizedConfluent_eq_tricomi_continued": {
+      "file": "DLMF/Confluent/Asymptotics/LogarithmicTwoExponentials.lean",
+      "line": 32,
+      "tags": []
+    },
+    "DLMF.Confluent.tendstoLocallyUniformly_ordinaryHypergeometric_add_div_atTop": {
+      "file": "DLMF/Confluent/ConfluenceUniform.lean",
+      "line": 142,
+      "tags": []
+    },
+    "DLMF.Confluent.tendstoLocallyUniformly_ordinaryHypergeometric_sqrt_div_atTop": {
+      "file": "DLMF/Confluent/ConfluenceUniform.lean",
+      "line": 173,
+      "tags": []
+    },
+    "DLMF.Elliptic.integral_Ioi_recip_sqrt_sq_sub_mul_sq_sub": {
+      "file": "DLMF/Elliptic/BookReductions.lean",
+      "line": 224,
+      "tags": []
+    },
+    "DLMF.Elliptic.integral_recip_sqrt_one_sub_pow_four_to": {
+      "file": "DLMF/Elliptic/BookReductions.lean",
+      "line": 44,
+      "tags": []
+    },
+    "DLMF.EllipticIntegrals.completeEllipticE_bounds": {
+      "file": "DLMF/EllipticIntegrals/CompleteSecondKindBounds.lean",
+      "line": 254,
+      "tags": [
+        "dlmf19.9.E4"
+      ]
+    },
+    "DLMF.EllipticIntegrals.incompleteEllipticPi_add": {
+      "file": "DLMF/EllipticIntegrals/Addition.lean",
+      "line": 310,
+      "tags": [
+        "dlmf19.11.E5,dlmf19.11.E6"
+      ]
+    },
+    "DLMF.EllipticIntegrals.incompleteEllipticPi_duplication": {
+      "file": "DLMF/EllipticIntegrals/Addition.lean",
+      "line": 1025,
+      "tags": [
+        "dlmf19.11.E16,dlmf19.11.E17"
+      ]
+    },
+    "DLMF.EllipticIntegrals.incompleteEllipticPi_eq_completeEllipticPi_sub": {
+      "file": "DLMF/EllipticIntegrals/Addition.lean",
+      "line": 783,
+      "tags": [
+        "dlmf19.11.E10,dlmf19.11.E11"
+      ]
+    },
+    "DLMF.EllipticIntegrals.pi_mul_ramanujan_le_ellipsePerimeter": {
+      "file": "DLMF/EllipticIntegrals/Inequalities.lean",
+      "line": 964,
+      "tags": [
+        "dlmf19.9.i"
+      ]
+    },
+    "DLMF.EllipticIntegrals.symmetricEllipticRC_addition_pq": {
+      "file": "DLMF/EllipticIntegrals/SymmetricAddition/ThirdKindAndDuplication.lean",
+      "line": 295,
+      "tags": [
+        "dlmf19.26.E14,dlmf19.26.E15"
+      ]
+    },
+    "DLMF.EllipticIntegrals.symmetricEllipticRG_zero_sq_bounds": {
+      "file": "DLMF/EllipticIntegrals/SymmetricInequalities.lean",
+      "line": 241,
+      "tags": [
+        "dlmf19.24.E3"
+      ]
+    },
+    "DLMF.EllipticIntegrals.symmetricEllipticRJ_add_symmetricEllipticRJ": {
+      "file": "DLMF/EllipticIntegrals/SymmetricAddition/ThirdKindAddition.lean",
+      "line": 411,
+      "tags": [
+        "dlmf19.26.E9,dlmf19.26.E10"
+      ]
+    },
+    "DLMF.EllipticIntegrals.symmetricEllipticRJ_duplication": {
+      "file": "DLMF/EllipticIntegrals/SymmetricAddition/ThirdKindAndDuplication.lean",
+      "line": 725,
+      "tags": [
+        "dlmf19.26.E22,dlmf19.26.E23"
+      ]
+    },
+    "DLMF.EllipticIntegrals.symmetricEllipticRJ_small_p_bounds": {
+      "file": "DLMF/EllipticIntegrals/SymmetricThirdKindParameterBounds.lean",
+      "line": 501,
+      "tags": [
+        "dlmf19.27.E12"
+      ]
+    },
+    "DLMF.Gamma.Real.tendsto_sum_log_Gamma_sine": {
+      "file": "DLMF/Gamma/KummerFourier.lean",
+      "line": 138,
+      "tags": []
+    },
+    "DLMF.Gamma.mellin_barnes_selberg": {
+      "file": "DLMF/Gamma/Integrals/FourierAndTrigamma.lean",
+      "line": 656,
+      "tags": [
+        "dlmf5.13.E5"
+      ]
+    },
+    "DLMF.Heun.charpoly_heunPolyMatrix_eval_eq": {
+      "file": "DLMF/Heun/PolynomialCriterion.lean",
+      "line": 189,
+      "tags": []
+    },
+    "DLMF.Heun.charpoly_heunPolyMatrix_isRoot_iff": {
+      "file": "DLMF/Heun/PolynomialCriterion.lean",
+      "line": 248,
+      "tags": []
+    },
+    "DLMF.Heun.existsUnique_heun_coefficients_of_regularSingular": {
+      "file": "DLMF/Heun/Classification.lean",
+      "line": 33,
+      "tags": []
+    },
+    "DLMF.Heun.exists_heunLocalCoeff_ratio_limit": {
+      "file": "DLMF/Heun/SeriesBoundary.lean",
+      "line": 99,
+      "tags": []
+    },
+    "DLMF.Heun.exists_heunPolynomial_iff": {
+      "file": "DLMF/Heun/PolynomialCriterion.lean",
+      "line": 77,
+      "tags": []
+    },
+    "DLMF.Heun.radius_heunLocalCoeff_of_minimal": {
+      "file": "DLMF/Heun/SeriesBoundary.lean",
+      "line": 283,
+      "tags": []
+    },
+    "DLMF.Heun.summable_heunLocalCoeff_of_minimal_of_norm_le": {
+      "file": "DLMF/Heun/SeriesBoundary.lean",
+      "line": 302,
+      "tags": []
+    },
+    "DLMF.Heun.summable_heunLocalCoeff_of_norm_le_one": {
+      "file": "DLMF/Heun/SeriesBoundary.lean",
+      "line": 242,
+      "tags": []
+    },
+    "DLMF.Heun.tendsto_heunRecurrenceQ_add_div_R": {
+      "file": "DLMF/Heun/SeriesBoundary.lean",
+      "line": 40,
+      "tags": []
+    },
+    "DLMF.Heun.tendsto_neg_heunRecurrenceP_div_R": {
+      "file": "DLMF/Heun/SeriesBoundary.lean",
+      "line": 72,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.TerminatingTransformations.balancedPolynomial_perm": {
+      "file": "DLMF/GeneralizedHypergeometric/TransformationGroups.lean",
+      "line": 195,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.TerminatingTransformations.finite_reversal": {
+      "file": "DLMF/GeneralizedHypergeometric/TransformationGroups.lean",
+      "line": 106,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.TerminatingTransformations.scaledThreeF2_eq": {
+      "file": "DLMF/GeneralizedHypergeometric/TransformationGroups.lean",
+      "line": 83,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.TerminatingTransformations.scaledThreeF2_weber": {
+      "file": "DLMF/GeneralizedHypergeometric/TransformationGroups.lean",
+      "line": 71,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.exists_analytic_quadratic_pullback": {
+      "file": "DLMF/Hypergeometric/RiemannQuadratic.lean",
+      "line": 228,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.exists_linearMap_bijOn_riemannNormalSolutions_gauge": {
+      "file": "DLMF/Hypergeometric/RiemannSolutionSpaces.lean",
+      "line": 218,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.exists_linearMap_bijOn_riemannNormalSolutions_quadratic": {
+      "file": "DLMF/Hypergeometric/RiemannQuadratic.lean",
+      "line": 112,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.exists_linearMap_bijOn_riemannSolutions_mobius": {
+      "file": "DLMF/Hypergeometric/RiemannSolutionSpaces.lean",
+      "line": 78,
+      "tags": []
+    },
+    "DLMF.Legendre.associatedP_cosh_differential_equation": {
+      "file": "DLMF/Legendre/ToroidalSeparation.lean",
+      "line": 313,
+      "tags": []
+    },
+    "DLMF.Legendre.inner_fderiv_toroidalCoordinateChart": {
+      "file": "DLMF/Legendre/ToroidalSeparation.lean",
+      "line": 76,
+      "tags": []
+    },
+    "DLMF.Legendre.laplacian_toroidalCoordinateChart": {
+      "file": "DLMF/Legendre/ToroidalSeparation.lean",
+      "line": 228,
+      "tags": []
+    },
+    "DLMF.Legendre.olverQ_cosh_differential_equation": {
+      "file": "DLMF/Legendre/ToroidalSeparation.lean",
+      "line": 325,
+      "tags": []
+    },
+    "DLMF.OrthogonalPolynomials.continuousDualHahn_orthogonality": {
+      "file": "DLMF/OrthogonalPolynomials/Wilson.lean",
+      "line": 204,
+      "tags": [
+        "dlmf18.25.E8"
+      ]
+    },
+    "DLMF.OrthogonalPolynomials.wilson_integral_mul": {
+      "file": "DLMF/OrthogonalPolynomials/WilsonHahnNorms.lean",
+      "line": 37,
+      "tags": []
+    },
+    "DLMF.OrthogonalPolynomials.wilson_orthogonal": {
+      "file": "DLMF/OrthogonalPolynomials/Wilson.lean",
+      "line": 191,
+      "tags": [
+        "dlmf18.25.E2"
+      ]
+    },
+    "DLMF.OrthogonalPolynomials.wilson_parameter_permutation": {
+      "file": "DLMF/OrthogonalPolynomials/WilsonHahnNorms.lean",
+      "line": 117,
+      "tags": []
+    },
+    "DLMF.QHypergeometric.heine_mixed_base": {
+      "file": "DLMF/QHypergeometric/BasicSummations/Heine/Transformations.lean",
+      "line": 784,
+      "tags": [
+        "dlmf17.6.E14"
+      ]
+    },
+    "DLMF.QHypergeometric.heine_nonterminating_sum": {
+      "file": "DLMF/QHypergeometric/BasicSummations/Heine/Transformations.lean",
+      "line": 760,
+      "tags": [
+        "dlmf17.6.E13"
+      ]
+    },
+    "DLMF.QHypergeometric.jacksonBeta_integral": {
+      "file": "DLMF/QHypergeometric/Integrals.lean",
+      "line": 462,
+      "tags": [
+        "dlmf17.13.E1"
+      ]
+    },
+    "DLMF.QHypergeometric.jacksonBeta_integral_qGamma": {
+      "file": "DLMF/QHypergeometric/Integrals.lean",
+      "line": 539,
+      "tags": [
+        "dlmf17.13.E2"
+      ]
+    },
+    "DLMF.QHypergeometric.mellinQBeta_integral": {
+      "file": "DLMF/QHypergeometric/Integrals.lean",
+      "line": 901,
+      "tags": [
+        "dlmf17.13.E3"
+      ]
+    },
+    "DLMF.QSeries.hasSum_qLogarithm": {
+      "file": "DLMF/QSeries/Logarithm.lean",
+      "line": 116,
+      "tags": []
+    },
+    "DLMF.QSeries.qLogarithm_eq_logarithmicDeriv": {
+      "file": "DLMF/QSeries/Logarithm.lean",
+      "line": 62,
+      "tags": []
+    },
+    "DLMF.QSeries.qLogarithm_mul": {
+      "file": "DLMF/QSeries/Logarithm.lean",
+      "line": 107,
+      "tags": []
+    },
+    "DLMF.QSeries.summable_qLogarithm": {
+      "file": "DLMF/QSeries/Logarithm.lean",
+      "line": 55,
+      "tags": []
+    },
+    "DLMF.QSeries.tendsto_qLogarithm": {
+      "file": "DLMF/QSeries/Logarithm.lean",
+      "line": 156,
+      "tags": []
+    },
+    "EuclideanSpace.laplacian_comp_eq_orthogonalLaplacian": {
+      "file": "DLMFMathlib/Analysis/Calculus/OrthogonalCoordinates.lean",
+      "line": 307,
+      "tags": []
+    },
+    "EuclideanSpace.orthogonalLaplacian_prod": {
+      "file": "DLMFMathlib/Analysis/Calculus/OrthogonalCoordinates.lean",
+      "line": 374,
+      "tags": []
+    },
+    "EuclideanSpace.orthogonalLaplacian_prod_const_metric": {
+      "file": "DLMFMathlib/Analysis/Calculus/OrthogonalCoordinates.lean",
+      "line": 466,
+      "tags": []
+    }
+  },
+  "files_changed_this_round": [
+    "DLMF/Airy/HypergeometricBasis.lean",
+    "DLMF/Confluent/Asymptotics/LogarithmicTwoExponentials.lean",
+    "DLMF/Confluent/ConfluenceUniform.lean",
+    "DLMF/Confluent/HermiteBasis.lean",
+    "DLMF/Elliptic/BookReductions.lean",
+    "DLMF/EllipticIntegrals/Addition.lean",
+    "DLMF/EllipticIntegrals/CompleteSecondKindBounds.lean",
+    "DLMF/EllipticIntegrals/Inequalities.lean",
+    "DLMF/EllipticIntegrals/LegendreThirdKindAddition.lean",
+    "DLMF/EllipticIntegrals/SymmetricAddition/ThirdKindAddition.lean",
+    "DLMF/EllipticIntegrals/SymmetricAddition/ThirdKindAndDuplication.lean",
+    "DLMF/EllipticIntegrals/SymmetricAsymptotics.lean",
+    "DLMF/EllipticIntegrals/SymmetricInequalities.lean",
+    "DLMF/EllipticIntegrals/SymmetricThirdKindParameterBounds.lean",
+    "DLMF/Gamma/Integrals/FourierAndTrigamma.lean",
+    "DLMF/Gamma/Integrals/WilsonContour.lean",
+    "DLMF/Gamma/KummerFourier.lean",
+    "DLMF/GeneralizedHypergeometric/TransformationGroups.lean",
+    "DLMF/Heun/Classification.lean",
+    "DLMF/Heun/PolynomialCriterion.lean",
+    "DLMF/Heun/SeriesBoundary.lean",
+    "DLMF/Hypergeometric/RiemannQuadratic.lean",
+    "DLMF/Hypergeometric/RiemannSolutionSpaces.lean",
+    "DLMF/Legendre/ToroidalSeparation.lean",
+    "DLMF/OrthogonalPolynomials/Wilson.lean",
+    "DLMF/OrthogonalPolynomials/WilsonHahnNorms.lean",
+    "DLMF/OrthogonalPolynomials/WilsonMoments.lean",
+    "DLMF/QHypergeometric/BasicSummations/Heine/MixedBase.lean",
+    "DLMF/QHypergeometric/BasicSummations/Heine/Transformations.lean",
+    "DLMF/QHypergeometric/Integrals.lean",
+    "DLMF/QHypergeometric/MellinBetaKernel.lean",
+    "DLMF/QSeries/Logarithm.lean",
+    "DLMF/Zeta/DirichletTest.lean",
+    "DLMFMathlib.lean",
+    "DLMFMathlib/Analysis/Calculus/OrthogonalCoordinates.lean",
+    "DLMFMathlib/Analysis/ODE/FundamentalPair.lean",
+    "DLMFMathlib/Analysis/SpecificLimits/PoincarePerron.lean",
+    "DLMFMathlib/Analysis/SpecificLimits/RecurrenceRatios.lean",
+    "DLMFMathlib/Analysis/SpecificLimits/SecondOrderRecurrence.lean"
+  ],
+  "validation": {
+    "full_build": {
+      "passed": true,
+      "jobs": 20276,
+      "log": "/tmp/DLMF-20261119-long-round-final-full-build.log"
+    },
+    "changed_modules_and_entry_modules": {
+      "passed": true,
+      "cumulative_changed_lean_files_checked": 67,
+      "entry_modules": [
+        "DLMF",
+        "DLMFMathlib",
+        "DLMF.Basic"
+      ]
+    },
+    "compiled_axioms": {
+      "passed": true,
+      "declarations_checked": 475,
+      "private_declarations_checked": 251,
+      "allowed": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "log": "/tmp/DLMF-20261119-long-round-final-axioms.log"
+    },
+    "import_survey": {
+      "passed": true,
+      "project_modules": 2455,
+      "two_way_area_pairs": 42,
+      "new_two_way_area_pairs": [
+        [
+          "Gamma",
+          "Zeta"
+        ]
+      ]
+    },
+    "preservation_log": "/tmp/DLMF-20261119-long-round-final-preservation.json",
+    "resolved_theorem_docstrings_preserved": true,
+    "file_and_line_limits_passed": true,
+    "preservation_regressions_passed": true,
+    "frozen_source_hashes_matched": true
+  },
+  "counterexamples": [
+    {
+      "declaration": "DLMF.Heun.IsHeunEigenvalue01.analyticOn_ball",
+      "parameters": {
+        "A": "2",
+        "q": "-5/18",
+        "alpha": "-1/3",
+        "beta": "2/3",
+        "gamma": "1/2",
+        "delta": "1/2"
+      },
+      "evidence": "A detour that winds around A analytically reaches 1 on a different inverse cubic branch from the Taylor germ.",
+      "review": "REVIEW.md"
+    },
+    {
+      "declaration": "DLMF.Heun.heunFunction01_eq_heunLocal",
+      "evidence": "For the same parameters the extension does not exist, so heunFunction01 evaluates to 0 at 0, whereas heunLocal evaluates to 1.",
+      "review": "REVIEW.md"
+    }
+  ]
+}

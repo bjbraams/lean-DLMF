@@ -9,6 +9,8 @@ public import DLMF.GeneralizedHypergeometric.Basic
 public import DLMF.GeneralizedHypergeometric.UnitArgument
 public import Mathlib.Algebra.Group.Subgroup.Basic
 public import Mathlib.Data.ZMod.Basic
+import DLMF.GeneralizedHypergeometric.ClearedTerminating
+import Mathlib.GroupTheory.Perm.Sign
 
 /-!
 # Finite permutation invariants of hypergeometric transformations
@@ -55,13 +57,26 @@ theorem weberMap_def (v : Fin 5 → ℂ) :
 theorem weberMap_involutive : Function.Involutive weberMap := by
   intro v
   funext i
-  fin_cases i <;> norm_num [weberMap] <;> ring
+  fin_cases i <;> norm_num [weberMap]
+
+/-- The scaled polynomial is the denominator-cleared `₃F₂` with these parameters. -/
+private theorem scaledThreeF2_eq_cleared (N : ℕ) (v : Fin 5 → ℂ) :
+    scaledThreeF2 N v = genClearedFiniteHG N {-(N : ℂ), v 0, v 1} {v 3, v 4} := by
+  simp only [scaledThreeF2, genClearedFiniteHG, pochhammerProduct, Multiset.insert_eq_cons,
+    Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton,
+    mul_assoc]
 
 /-- Polynomial Weber–Erdélyi transformation, Rao–Lakshminarayanan
 (4.18)–(4.35), synopsis RL-4.03. -/
 theorem scaledThreeF2_weber (N : ℕ) (v : Fin 5 → ℂ) (ht : v 2 = 1 - N) :
     scaledThreeF2 N v = (-1 : ℂ) ^ N * scaledThreeF2 N (weberMap v) := by
-  sorry
+  rw [scaledThreeF2_eq_cleared, scaledThreeF2_eq_cleared]
+  have h := genClearedFiniteHG_sheppard N (v 0) (v 1) (v 4) (v 3)
+  have ht' : v 0 + v 2 - v 3 = 1 + v 0 - v 3 - N := by rw [ht]; ring
+  norm_num [weberMap, ht']
+  rw [Multiset.pair_comm (v 1) (v 0), Multiset.pair_comm (v 4) (v 3),
+    Multiset.pair_comm (v 4) (1 + v 0 - v 3 - N)] at h
+  simpa only [Multiset.insert_eq_cons] using h
 
 /-- The polynomial scaling agrees with ordinary finite evaluation on its
 regular locus, Rao–Lakshminarayanan (4.93), synopsis RL-4.10. -/
@@ -69,7 +84,22 @@ theorem scaledThreeF2_eq (N : ℕ) (v : Fin 5 → ℂ)
     (hreg : ∀ k ≤ N, pochhammer (v 3) k * pochhammer (v 4) k ≠ 0) :
     scaledThreeF2 N v = pochhammer (v 3) N * pochhammer (v 4) N *
       generalizedHypergeometricTruncated N {v 0, v 1, -(N : ℂ)} {v 3, v 4} 1 := by
-  sorry
+  have hn := hreg N le_rfl
+  have hb : ∀ y ∈ ({v 3, v 4} : Multiset ℂ), pochhammer y N ≠ 0 := by
+    intro y hy
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hy
+    rcases hy with rfl | rfl
+    · exact fun h => hn (by rw [h, zero_mul])
+    · exact fun h => hn (by rw [h, mul_zero])
+  rw [scaledThreeF2_eq_cleared, genClearedFiniteHG_eq_mul _ _ hb]
+  have ha : ({-(N : ℂ), v 0, v 1} : Multiset ℂ) = {v 0, v 1, -(N : ℂ)} := by
+    simp only [Multiset.insert_eq_cons]
+    rw [Multiset.cons_swap]
+    congr 1
+    exact Multiset.pair_comm (-(N : ℂ)) (v 1)
+  rw [ha]
+  simp only [pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
+    Multiset.prod_cons, Multiset.prod_singleton]
 
 /-- Reversal of an arbitrary terminating `ₚ₊₁Fₚ(1)`, Rao–Lakshminarayanan
 (4.28), (6.57)–(6.60), synopses RL-4.04 and RL-6.06. -/
@@ -81,7 +111,22 @@ theorem finite_reversal (N : ℕ) (A B : Multiset ℂ) (hcard : A.card = B.card)
         generalizedHypergeometricTruncated N
           (-(N : ℂ) ::ₘ B.map (fun b => 1 - b - N))
           (A.map (fun a => 1 - a - N)) 1 := by
-  sorry
+  have hreflect : (fun x : ℂ => 1 - (N : ℂ) - x) = fun x : ℂ => 1 - x - N := by
+    funext x
+    ring
+  have ha : pochhammerProduct A N ≠ 0 := by
+    intro h
+    have he := pochhammerProduct_reflect_mul A (m := N) (j := 0) (Nat.zero_le N)
+    rw [hreflect, Nat.sub_zero, h, mul_zero] at he
+    have hp : pochhammerProduct A 0 = 1 := by simp [pochhammerProduct, pochhammer_zero]
+    exact hreg' N le_rfl (by simpa only [hp, one_mul] using he)
+  have h := generalizedHypergeometricTruncated_inversion A B N
+    (show (1 : ℂ) ≠ 0 by norm_num) ha (hreg N le_rfl)
+  have hsign : (-1 : ℂ) ^ (A.card + B.card) = 1 := by
+    rw [hcard, pow_add, ← sq]
+    rw [← pow_mul, Nat.mul_comm, pow_mul]
+    norm_num
+  simpa only [hreflect, hsign, div_one, mul_comm (pochhammerProduct A N)] using h
 
 /-- The balanced denominator-cleared polynomial, Rao–Lakshminarayanan
 (6.76)–(6.99), synopsis RL-6.10. -/
@@ -100,12 +145,77 @@ theorem balancedPolynomial_def (N : ℕ) (x : Fin 6 → ℂ) :
         pochhammer (x 0 + x 2) k *
         ∏ i : Fin 3, pochhammer (x 0 + x 1 + x 2 + x ⟨i.val + 3, by omega⟩ + k) (N - k) := rfl
 
+/-- The balanced polynomial is the cleared `₄F₃` of its upper and lower coordinates. -/
+private theorem balancedPolynomial_eq_cleared (N : ℕ) (x : Fin 6 → ℂ) :
+    balancedPolynomial N x = genClearedFiniteHG N
+      {-(N : ℂ), x 0 + x 1, x 1 + x 2, x 0 + x 2}
+      {x 0 + x 1 + x 2 + x 3, x 0 + x 1 + x 2 + x 4, x 0 + x 1 + x 2 + x 5} := by
+  unfold balancedPolynomial genClearedFiniteHG
+  apply sum_congr rfl
+  intro k _
+  rw [Fin.prod_univ_three]
+  norm_num [pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons,
+    Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton]
+  ring
+
+/-- Whipple's transformation exchanges the middle coordinates across the two triples. -/
+private theorem balancedPolynomial_swap_middle (N : ℕ) (x : Fin 6 → ℂ)
+    (hx : ∑ i, x i = 1 - N) :
+    balancedPolynomial N x = balancedPolynomial N (x ∘ Equiv.swap 2 3) := by
+  norm_num [Fin.sum_univ_succ] at hx
+  have h := genClearedFiniteHG_whipple N (x 0 + x 1) (x 1 + x 2) (x 0 + x 2)
+    (x 0 + x 1 + x 2 + x 3) (x 0 + x 1 + x 2 + x 4) (x 0 + x 1 + x 2 + x 5)
+    (by linear_combination -hx)
+  have e1 : x 0 + x 1 + x 2 + x 3 - (x 1 + x 2) = x 0 + x 3 := by ring
+  have e2 : x 0 + x 1 + x 2 + x 3 - (x 0 + x 2) = x 1 + x 3 := by ring
+  have e3 : x 0 + x 1 - (x 0 + x 1 + x 2 + x 4) - N + 1 = x 0 + x 1 + x 3 + x 5 := by
+    linear_combination -hx
+  have e4 : x 0 + x 1 - (x 0 + x 1 + x 2 + x 5) - N + 1 = x 0 + x 1 + x 3 + x 4 := by
+    linear_combination -hx
+  rw [e1, e2, e3, e4] at h
+  rw [balancedPolynomial_eq_cleared, h, balancedPolynomial_eq_cleared]
+  norm_num [Function.comp_def, Equiv.swap_apply_def]
+  congr 1 <;> simp only [← Multiset.singleton_add, add_assoc, add_left_comm, add_comm]
+
+/-- The other adjacent transpositions permute either the upper or lower multiset. -/
+private theorem balancedPolynomial_swap_within (N : ℕ) (x : Fin 6 → ℂ)
+    (i : Fin 5) (hi : i ≠ 2) :
+    balancedPolynomial N x = balancedPolynomial N (x ∘ Equiv.swap i.castSucc i.succ) := by
+  rw [balancedPolynomial_eq_cleared, balancedPolynomial_eq_cleared]
+  fin_cases i <;> norm_num [Fin.castSucc, Fin.succ] at hi
+  all_goals
+    norm_num [Fin.castSucc, Fin.succ, Function.comp_def, Equiv.swap_apply_def]
+    congr 1 <;> simp only [← Multiset.singleton_add, add_assoc, add_left_comm, add_comm]
+  · rw [add_comm (x 1) (x 0)]
+    abel
+  · simp only [add_left_comm (x 1) (x 0)]
+
 /-- Full `S₆` invariance including singular finite parameters,
 Rao–Lakshminarayanan (6.76)–(6.99), synopsis RL-6.10. -/
 theorem balancedPolynomial_perm (N : ℕ) (x : Fin 6 → ℂ)
     (hx : ∑ i, x i = 1 - N) (π : Equiv.Perm (Fin 6)) :
     balancedPolynomial N x = balancedPolynomial N (x ∘ π) := by
-  sorry
+  let M : Submonoid (Equiv.Perm (Fin 6)) :=
+    { carrier := {ρ | ∀ y : Fin 6 → ℂ, (∑ i, y i = 1 - N) →
+        balancedPolynomial N y = balancedPolynomial N (y ∘ ρ)}
+      one_mem' := by intro y _; rfl
+      mul_mem' := by
+        intro ρ σ hρ hσ y hy
+        have hyρ : ∑ i, (y ∘ ρ) i = 1 - N :=
+          (Equiv.sum_comp ρ y).trans hy
+        exact (hρ y hy).trans (hσ (y ∘ ρ) hyρ) }
+  have hM : Submonoid.closure (Set.range fun i : Fin 5 => Equiv.swap i.castSucc i.succ) ≤ M := by
+    apply Submonoid.closure_le.mpr
+    rintro - ⟨i, rfl⟩ y hy
+    by_cases hi : i = 2
+    · subst i
+      exact balancedPolynomial_swap_middle N y hy
+    · exact balancedPolynomial_swap_within N y i hi
+  have hπ : π ∈ M := by
+    apply hM
+    rw [Equiv.Perm.mclosure_swap_castSucc_succ]
+    exact Submonoid.mem_top _
+  exact hπ x hx
 
 end TerminatingTransformations
 

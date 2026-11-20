@@ -39,7 +39,22 @@ its logarithmic argument. Olver, Chapter 7, §10, pp. 260–262. -/
 theorem analyticAt_whittakerWContinuedOnLog (κ μ w : ℂ) :
     AnalyticAt ℂ (fun p : ℂ × ℂ × ℂ => whittakerWContinuedOnLog p.1 p.2.1 p.2.2)
       (κ, μ, w) := by
-  sorry
+  let P := fun q : ℂ × ℂ × ℂ => (q.2.1 - q.1 + 1 / 2, 1 + 2 * q.2.1, q.2.2)
+  have hκ : AnalyticAt ℂ (fun q : ℂ × ℂ × ℂ => q.1) (κ, μ, w) := analyticAt_fst
+  have hμ : AnalyticAt ℂ (fun q : ℂ × ℂ × ℂ => q.2.1) (κ, μ, w) :=
+    analyticAt_fst.comp analyticAt_snd
+  have hw : AnalyticAt ℂ (fun q : ℂ × ℂ × ℂ => q.2.2) (κ, μ, w) :=
+    analyticAt_snd.comp analyticAt_snd
+  have hP : AnalyticAt ℂ P (κ, μ, w) :=
+    ((hμ.fun_sub hκ).fun_add analyticAt_const).prod
+      ((analyticAt_const.fun_add (analyticAt_const.fun_mul hμ)).prod hw)
+  have hU := (analyticAt_kummerUContinuedOnLog
+    (μ - κ + 1 / 2) (1 + 2 * μ) w).comp_of_eq hP rfl
+  simp only [Function.comp_def, P] at hU
+  simp only [whittakerWContinuedOnLog_def]
+  exact AnalyticAt.fun_mul
+    (((hw.cexp.fun_neg.div_const (c := (2 : ℂ))).cexp).fun_mul
+      (((hμ.fun_add analyticAt_const).fun_mul hw).cexp)) hU
 
 /-- The complete lifted-sector expansion of Whittaker W, including half-integral
 orders and all exceptional Tricomi second parameters. The coefficient is exactly

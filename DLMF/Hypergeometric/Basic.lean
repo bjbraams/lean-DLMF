@@ -14,6 +14,8 @@ public import DLMF.Hypergeometric.Basic.GaussSeries
 public import DLMF.Hypergeometric.Basic.GaussEquation
 public import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 public import DLMF.Hypergeometric.Basic.CutPlane
+public import DLMF.Hypergeometric.Basic.Contiguous
+public import DLMF.Hypergeometric.Basic.ParameterContinuity
 public import DLMF.Hypergeometric.Basic.SpecialValues
 public import DLMF.Hypergeometric.Basic.RealPochhammer
 public import DLMF.Hypergeometric.Basic.GeneralizedEquation
@@ -32,7 +34,9 @@ This module collects the foundational definitions for DLMF Chapter 15: Pochhamme
 on the unit disk (`DLMF.Hypergeometric.Basic.GaussSeries`), the hypergeometric equation and its
 standard solutions (`DLMF.Hypergeometric.Basic.GaussEquation`), analyticity in the parameters
 (`DLMF.Hypergeometric.Basic.ParameterAnalyticity`), the continuation to the cut plane
-(`DLMF.Hypergeometric.Basic.CutPlane`) and special values
+(`DLMF.Hypergeometric.Basic.CutPlane`), its contiguous shifts
+(`DLMF.Hypergeometric.Basic.Contiguous`), parameter continuity on the cut plane
+(`DLMF.Hypergeometric.Basic.ParameterContinuity`) and special values
 (`DLMF.Hypergeometric.Basic.SpecialValues`). It also collects the real Pochhammer and series
 calculus (`DLMF.Hypergeometric.Basic.RealPochhammer`) and the generalized series `ₚF_q`: its
 differential equation (`DLMF.Hypergeometric.Basic.GeneralizedEquation`), termwise calculus

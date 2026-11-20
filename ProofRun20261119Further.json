@@ -1,0 +1,345 @@
+{
+  "status": "complete",
+  "baseline_commit": "b6c17135fa6a4f6d7609313b4c3f6ea5218832ac",
+  "starting_admissions": 1747,
+  "prior_working_tree_proof_removals": 19,
+  "resolved_declarations": {
+    "DLMF.Bessel.tendsto_alternatingQuadraticSum_eq_macdonald": {
+      "file": "DLMF/Bessel/AlternatingQuadraticSum.lean",
+      "line": 359
+    },
+    "DLMF.Confluent.analyticAt_kummerUContinuedOnLog": {
+      "file": "DLMF/Confluent/Asymptotics/LogarithmicSector.lean",
+      "line": 183
+    },
+    "DLMF.Confluent.tendsto_kummerUContinuedOnLog": {
+      "file": "DLMF/Confluent/Asymptotics/LogarithmicSector.lean",
+      "line": 230
+    },
+    "DLMF.Confluent.analyticAt_whittakerWContinuedOnLog": {
+      "file": "DLMF/Confluent/Asymptotics/WhittakerLogarithmic.lean",
+      "line": 39
+    },
+    "DLMF.Confluent.kummerM_shifted_frobenius_ode": {
+      "file": "DLMF/Confluent/FrobeniusPair.lean",
+      "line": 57
+    },
+    "DLMF.Confluent.differentiable_regularizedKummer_parameters_argument": {
+      "file": "DLMF/Confluent/JointRegularizedParameters.lean",
+      "line": 30
+    },
+    "DLMF.Confluent.parabolicCylinderU_eq_kummerUContinuedOnLog": {
+      "file": "DLMF/Confluent/ParabolicCylinder/LogarithmicRelation.lean",
+      "line": 30
+    },
+    "DLMF.Confluent.kummer_linearODEAtMostRegularAt_zero": {
+      "file": "DLMF/Confluent/Singularities.lean",
+      "line": 35
+    },
+    "DLMF.Confluent.kummer_linearODEOrdinaryAt_zero_iff": {
+      "file": "DLMF/Confluent/Singularities.lean",
+      "line": 54
+    },
+    "DLMF.Confluent.kummer_linearODERegularSingularAt_zero": {
+      "file": "DLMF/Confluent/Singularities.lean",
+      "line": 75
+    },
+    "DLMF.Confluent.kummer_linearODEIrregularAtInfinity": {
+      "file": "DLMF/Confluent/Singularities.lean",
+      "line": 83
+    },
+    "DLMF.Confluent.limitFunction_linearODERegularSingularAt_zero": {
+      "file": "DLMF/Confluent/Singularities.lean",
+      "line": 97
+    },
+    "DLMF.Confluent.limitFunction_linearODEIrregularAtInfinity": {
+      "file": "DLMF/Confluent/Singularities.lean",
+      "line": 121
+    },
+    "DLMF.Confluent.limitFunction_second_solution": {
+      "file": "DLMF/Confluent/Singularities.lean",
+      "line": 139
+    },
+    "DLMF.Confluent.wronskian_limitFunction_pair": {
+      "file": "DLMF/Confluent/Singularities.lean",
+      "line": 152
+    },
+    "DLMF.Elliptic.integral_recip_sqrt_one_add_pow_four": {
+      "file": "DLMF/Elliptic/BookReductions.lean",
+      "line": 50
+    },
+    "DLMF.Elliptic.integral_recip_sqrt_sub_sq_mul_sub_sq": {
+      "file": "DLMF/Elliptic/BookReductions.lean",
+      "line": 105
+    },
+    "DLMF.Elliptic.integral_recip_sqrt_cubic": {
+      "file": "DLMF/Elliptic/BookReductions.lean",
+      "line": 153
+    },
+    "DLMF.Elliptic.Real.intervalIntegrable_pendulum_energy_kernel": {
+      "file": "DLMF/Elliptic/PendulumEnergy.lean",
+      "line": 136
+    },
+    "DLMF.Elliptic.Real.integral_pendulum_energy_eq_completeEllipticK": {
+      "file": "DLMF/Elliptic/PendulumEnergy.lean",
+      "line": 144
+    },
+    "DLMF.Elliptic.Real.not_intervalIntegrable_ellipticF_one": {
+      "file": "DLMF/Elliptic/PendulumEnergy.lean",
+      "line": 154
+    },
+    "DLMF.Hypergeometric.balanced_fourFThree_of_finite_regular": {
+      "file": "DLMF/Hypergeometric/FiniteBalancedTransformations.lean",
+      "line": 38
+    },
+    "DLMF.Hypergeometric.sheppard_of_finite_regular": {
+      "file": "DLMF/Hypergeometric/FiniteBalancedTransformations.lean",
+      "line": 78
+    },
+    "DLMF.Hypergeometric.terminating_gauss_one_sub_of_finite_regular": {
+      "file": "DLMF/Hypergeometric/FiniteBalancedTransformations.lean",
+      "line": 113
+    },
+    "DLMF.Hypergeometric.wronskian_regularizedGauss_zero_pair": {
+      "file": "DLMF/Hypergeometric/RegularizedLocalWronskian.lean",
+      "line": 36
+    },
+    "DLMF.Hypergeometric.riemannNormalOperator_quadratic_iff": {
+      "file": "DLMF/Hypergeometric/RiemannQuadratic.lean",
+      "line": 30
+    },
+    "DLMF.Hypergeometric.exists_solutionWronskian_eq_cpow": {
+      "file": "DLMF/Hypergeometric/Solutions/AbelWronskian.lean",
+      "line": 33
+    },
+    "DLMF.Hypergeometric.infinity_wronskian_slit": {
+      "file": "DLMF/Hypergeometric/Solutions/InfinityWronskian.lean",
+      "line": 33
+    },
+    "DLMF.Hypergeometric.sum_pochhammer_mul_neg_nat_div": {
+      "file": "DLMF/Hypergeometric/TerminatingSummations.lean",
+      "line": 35
+    },
+    "DLMF.Hypergeometric.pfaff_saalschutz_of_finite_regular": {
+      "file": "DLMF/Hypergeometric/TerminatingSummations.lean",
+      "line": 55
+    },
+    "exists_alternating_odd_harmonic_remainder": {
+      "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+      "line": 984
+    }
+  },
+  "changed_lean_source_hashes": {
+    "DLMF/Bessel/AlternatingQuadraticSum.lean": "4fcf4e36c076efc20ab64df459480818c43d560542f0d38afc256481f582d311",
+    "DLMF/Confluent/Asymptotics/LogarithmicSector.lean": "e1f25ceac233a011ab6dd1d9af7e64e9a7eb3752e6fb5a6578e0f1e61d3d9131",
+    "DLMF/Confluent/Asymptotics/WhittakerLogarithmic.lean": "725491cbd13127092461e601ffa6102d5374a3583e8c5d87a4a4cc779a3fc49f",
+    "DLMF/Confluent/FrobeniusPair.lean": "0589424adf05bfcb1ba7267c062c3686c7897f1ba50f10507647b868854c728a",
+    "DLMF/Confluent/JointRegularizedParameters.lean": "994177df35e52de9964cf3f382c1f5353853f6835db1f515589e6dd5867cf574",
+    "DLMF/Confluent/ParabolicCylinder/LogarithmicRelation.lean": "9089fcbd75e11a736b889efeeafbbc27542ed51cb05852f243781688d875fb40",
+    "DLMF/Confluent/Singularities.lean": "f2a60894b5ae9130fc424e1a8236836c8b6b4b21c96173129efd31e6c97b0ac6",
+    "DLMF/Elliptic/BookReductions.lean": "e3f9ae22dbf75c052a3a94ef810632eea04bb6d67a44ab1456a344dd96b2b580",
+    "DLMF/Elliptic/PendulumEnergy.lean": "031c2009902c6350d44ede81834c3047fa2c8166454098e029f50ed3ff438314",
+    "DLMF/Hypergeometric/FiniteBalancedTransformations.lean": "182b20766a80ecd9975f1f1a0ad0bb655363be745b1c883317eaf4aa4f5796c1",
+    "DLMF/Hypergeometric/RegularizedLocalWronskian.lean": "4f4ab41d9244221955a40b76d96e5d178d62d8a08fd44e51e0d4aa26bceb0648",
+    "DLMF/Hypergeometric/RiemannQuadratic.lean": "16ec10ec4e36e67f0648d2dadacedfb195e1ca02471025e63036c32d371fcd9d",
+    "DLMF/Hypergeometric/Solutions/AbelWronskian.lean": "d55ce9eaa48caa19d98a16b3f9e4ae2788998fdab58215eeb8e96a0ad4cc0d43",
+    "DLMF/Hypergeometric/Solutions/InfinityWronskian.lean": "b5c8f667127652c5a115126e6ae7b3e6e300af924324b7e5a079b282543c5d11",
+    "DLMF/Hypergeometric/TerminatingSummations.lean": "00de83b4ea9ca1be293141f67d31e1208615f31962b217d1086512ec7617a506",
+    "DLMFMathlib.lean": "5b705b1988977be80b985b57e8060a646ee2c66e24592e82f6aa8b27d6318a93",
+    "DLMFMathlib/Analysis/Fourier/AlternatingGaussianPoisson.lean": "b43783338006de8a19bd115a1d6bd06159c80bd9d3fd1d192788d9fbc3c0d18f",
+    "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean": "a23017f7d0beda823b45f9cbc9a6d5d7a1c87a5c9eb54c89d36d020342e6f2ca"
+  },
+  "validation": {
+    "original_heads_tags_and_docstrings_preserved": true,
+    "strict_proof_checks": "Passed on exact theorem prototypes or actual source files.",
+    "full_build": {
+      "passed": true,
+      "jobs": 20256,
+      "log": "/tmp/DLMF-next-round-final-full-build.log"
+    },
+    "compiled_axioms": {
+      "passed": true,
+      "declarations_checked": 138,
+      "private_declarations_checked": 12,
+      "allowed": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "log": "/tmp/DLMF-next-round-final-axioms.log"
+    },
+    "preservation": {
+      "status": "passed",
+      "original_public_declarations_checked": 29131,
+      "source_digest_sha256": "5d82c680576a6781c8e80df04a7baf6b8f73277e5a59d2ca468683d5d2bf08fa",
+      "issues": {}
+    },
+    "changed_modules_and_entry_modules": {
+      "passed": true,
+      "changed_lean_files_checked": 31,
+      "entry_modules": [
+        "DLMF",
+        "DLMFMathlib",
+        "DLMF.Basic"
+      ]
+    },
+    "import_survey": {
+      "passed": true,
+      "project_modules": 2446,
+      "two_way_area_pairs": 41,
+      "new_two_way_area_pairs": []
+    },
+    "file_and_line_limits_passed": true,
+    "preservation_regressions_passed": true,
+    "frozen_source_hashes_matched": true
+  },
+  "remaining_in_changed_files": {
+    "DLMF/Confluent/Asymptotics/LogarithmicSector.lean": [
+      "DLMF.Confluent.hasAsymptoticExpansion_regularizedConfluent_sector",
+      "DLMF.Confluent.hasAsymptoticExpansion_kummerUContinuedOnLog"
+    ],
+    "DLMF/Confluent/Asymptotics/WhittakerLogarithmic.lean": [
+      "DLMF.Confluent.hasAsymptoticExpansion_whittakerWContinuedOnLog"
+    ],
+    "DLMF/Elliptic/BookReductions.lean": [
+      "DLMF.Elliptic.integral_recip_sqrt_one_sub_pow_four_to",
+      "DLMF.Elliptic.integral_Ioi_recip_sqrt_sq_sub_mul_sq_sub"
+    ],
+    "DLMF/Hypergeometric/RiemannQuadratic.lean": [
+      "DLMF.Hypergeometric.exists_linearMap_bijOn_riemannNormalSolutions_quadratic",
+      "DLMF.Hypergeometric.exists_analytic_quadratic_pullback"
+    ]
+  },
+  "remaining_admissions": 1716,
+  "new_declarations": [
+    {
+      "name": "DLMF.Bessel.AlternatingQuadraticSum.integral_scaled_schlafli",
+      "file": "DLMF/Bessel/AlternatingQuadraticSum.lean",
+      "private": true,
+      "documented": true
+    },
+    {
+      "name": "DLMF.Bessel.AlternatingQuadraticSum.tendsto_alternatingQuadraticSum_eq_gaussian_integral",
+      "file": "DLMF/Bessel/AlternatingQuadraticSum.lean",
+      "private": true,
+      "documented": true
+    },
+    {
+      "name": "DLMF.Bessel.AlternatingQuadraticSum.integral_tsum_gaussian_half_shift",
+      "file": "DLMF/Bessel/AlternatingQuadraticSum.lean",
+      "private": true,
+      "documented": true
+    },
+    {
+      "name": "DLMF.Confluent.tricomiLogarithmicNumerator",
+      "file": "DLMF/Confluent/Asymptotics/LogarithmicSector.lean",
+      "private": true,
+      "documented": true
+    },
+    {
+      "name": "DLMF.Confluent.analyticOnNhd_tricomiLogarithmicNumerator",
+      "file": "DLMF/Confluent/Asymptotics/LogarithmicSector.lean",
+      "private": true,
+      "documented": true
+    },
+    {
+      "name": "DLMF.Confluent.tricomiLogarithmicNumerator_intCast",
+      "file": "DLMF/Confluent/Asymptotics/LogarithmicSector.lean",
+      "private": true,
+      "documented": true
+    },
+    {
+      "name": "DLMF.Confluent.kummerUConnectionOnLog_eq_numerator_div_sin",
+      "file": "DLMF/Confluent/Asymptotics/LogarithmicSector.lean",
+      "private": true,
+      "documented": true
+    },
+    {
+      "name": "DLMF.Confluent.kummerUContinuedOnLog_eq_divided_difference",
+      "file": "DLMF/Confluent/Asymptotics/LogarithmicSector.lean",
+      "private": true,
+      "documented": true
+    },
+    {
+      "name": "DLMF.Confluent.confluent_operator_cpow_mul",
+      "file": "DLMF/Confluent/FrobeniusPair.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "DLMF.Elliptic.Real.jacobiArcsnOfParameter_sq_eq_integral",
+      "file": "DLMF/Elliptic/BookReductions.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "DLMF.Elliptic.Real.pendulum_energy_kernel_substitution",
+      "file": "DLMF/Elliptic/PendulumEnergy.lean",
+      "private": true,
+      "documented": true
+    },
+    {
+      "name": "Complex.norm_sum_alternating_gaussian_le",
+      "file": "DLMFMathlib/Analysis/Fourier/AlternatingGaussianPoisson.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "Complex.summable_norm_gaussian_nat",
+      "file": "DLMFMathlib/Analysis/Fourier/AlternatingGaussianPoisson.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "Complex.tsum_alternating_gaussian_eq",
+      "file": "DLMFMathlib/Analysis/Fourier/AlternatingGaussianPoisson.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "Complex.tendsto_sum_alternating_gaussian",
+      "file": "DLMFMathlib/Analysis/Fourier/AlternatingGaussianPoisson.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "Real.sum_gaussian_half_shift_le",
+      "file": "DLMFMathlib/Analysis/Fourier/AlternatingGaussianPoisson.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "negOnePow_mul_eulerFun_odd_nonneg",
+      "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "negOnePow_mul_antiperiodicEuler_half_sub_nonneg",
+      "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "MeasureTheory.integral_Ioi_mul_nonneg_of_antiperiodic",
+      "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "eulerFun_half_eq_eulerNumber",
+      "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+      "private": false,
+      "documented": true
+    },
+    {
+      "name": "tendsto_alternating_odd_harmonic_signed",
+      "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+      "private": true,
+      "documented": true
+    }
+  ],
+  "original_admissions_removed": 31,
+  "known_false_statement_unchanged": "DLMF.OrthogonalPolynomials.tendsto_sum_legendreCoeff_of_one_sided_bound",
+  "new_suspected_false_statements": []
+}

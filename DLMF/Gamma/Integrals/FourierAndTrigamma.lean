@@ -10,6 +10,9 @@ import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
 public import DLMF.Gamma.Integrals.BarnesAndRamanujan
 
 import DLMF.Gamma.RecipGammaDeriv
+public import DLMF.Gamma.Integrals.WilsonContour
+import DLMF.Gamma.Asymptotics.Stirling
+import DLMF.Gamma.VerticalBounds
 
 /-!
 # Ramanujan and de Branges–Wilson integrals; trigamma sums (DLMF 5.13.4, 5.13.5, §5.16)
@@ -34,6 +37,10 @@ de Branges–Wilson integral and the two trigamma sums of DLMF §5.16.
 * `sum_trigamma_div`: `∑_{k≥1} ψ'(k + 1)/k = ζ(3)` (DLMF 5.16.2).
 
 ## Implementation notes
+
+For the Wilson integral, the unit-shift recurrence comes from a vertical contour shift.
+Stirling's Gamma-ratio limit and dominated convergence remove one parameter at a time.
+Permutation invariance then reduces the normalization to four half parameters.
 
 The alternating series 5.16.1 converges only conditionally, so it is stated with ordered
 partial sums; the even and odd partial sums have closed forms
@@ -392,6 +399,257 @@ theorem mellin_barnes_recip_four {a b c d : ℂ}
 
 end Ramanujan
 
+namespace WilsonIntegral
+
+/-- The unnormalized integral of the four-parameter Wilson weight. -/
+private def mass (a b c d : ℂ) : ℂ := ∫ y : ℝ, verticalWeight ![a, b, c, d] y
+
+/-- The Gamma quotient involving the first parameter and its sum with the other parameters. -/
+private def parameterRatio (a b c d : ℂ) : ℂ :=
+  Gamma (a + b) * Gamma (a + c) * Gamma (a + d) / Gamma (a + b + c + d)
+
+/-- The product of the three Gamma factors independent of the first parameter. -/
+private def remainingFactors (b c d : ℂ) : ℂ :=
+  Gamma (b + c) * Gamma (b + d) * Gamma (c + d)
+
+/-- The Wilson integral divided by the Gamma factors in DLMF 5.13.5. -/
+private def normalizedMass (a b c d : ℂ) : ℂ :=
+  mass a b c d / (parameterRatio a b c d * remainingFactors b c d)
+
+/-- The Gamma quotient has the same unit-shift recurrence as the Wilson integral. -/
+private theorem parameterRatio_add_one {a b c d : ℂ}
+    (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
+    parameterRatio (a + 1) b c d =
+      (a + b) * (a + c) * (a + d) / (a + b + c + d) * parameterRatio a b c d := by
+  have hpos : 0 < (a + b + c + d).re := by simp only [add_re]; linarith
+  have hab : a + b ≠ 0 := ne_zero_of_re_pos (by simp only [add_re]; linarith)
+  have hac : a + c ≠ 0 := ne_zero_of_re_pos (by simp only [add_re]; linarith)
+  have had : a + d ≠ 0 := ne_zero_of_re_pos (by simp only [add_re]; linarith)
+  unfold parameterRatio
+  rw [show a + 1 + b + c + d = (a + b + c + d) + 1 by ring,
+    show a + 1 + b = (a + b) + 1 by ring, show a + 1 + c = (a + c) + 1 by ring,
+    show a + 1 + d = (a + d) + 1 by ring,
+    Gamma_add_one _ hab, Gamma_add_one _ hac, Gamma_add_one _ had,
+    Gamma_add_one _ (ne_zero_of_re_pos hpos)]
+  field_simp [ne_zero_of_re_pos hpos, Gamma_ne_zero_of_re_pos hpos]
+
+/-- The normalized Wilson integral is unchanged by a unit shift in the first parameter. -/
+private theorem normalizedMass_add_one {a b c d : ℂ}
+    (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
+    normalizedMass (a + 1) b c d = normalizedMass a b c d := by
+  have hR : (a + b) * (a + c) * (a + d) / (a + b + c + d) ≠ 0 := by
+    refine div_ne_zero (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) ?_ <;>
+      apply ne_zero_of_re_pos <;> simp only [add_re] <;> linarith
+  unfold normalizedMass
+  rw [mass, integral_verticalWeight_add_one ha hb hc hd, ← mass,
+    parameterRatio_add_one ha hb hc hd]
+  rw [mul_assoc ((a + b) * (a + c) * (a + d) / (a + b + c + d)), mul_div_mul_left _ _ hR]
+
+/-- The normalized Wilson integral has the same value at all nonnegative integer translates. -/
+private theorem normalizedMass_add_nat {a b c d : ℂ}
+    (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) (n : ℕ) :
+    normalizedMass (a + n) b c d = normalizedMass a b c d := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.cast_succ, ← add_assoc, normalizedMass_add_one _ hb hc hd, ih]
+    simp only [add_re, natCast_re]
+    positivity
+
+/-- For fixed complex shifts with opposite signs, the product of the two Gamma ratios
+tends to one as the positive real part grows. -/
+private theorem tendsto_Gamma_pair_div_sq (a z : ℂ) :
+    Tendsto (fun t : ℝ => Gamma (a + t + z) * Gamma (a + t - z) / Gamma (a + t) ^ 2)
+      atTop (𝓝 1) := by
+  have h := (Gamma_ratio_power (a := a + z) (b := a)).mul
+    (Gamma_ratio_power (a := a - z) (b := a))
+  simp only [one_mul] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  simp only [show (t : ℂ) + (a + z) = a + t + z by ring,
+    show (t : ℂ) + (a - z) = a + t - z by ring,
+    show (t : ℂ) + a = a + t by ring, show a + z - a = z by ring,
+    show a - z - a = -z by ring, div_mul_div_comm]
+  rw [← cpow_add _ _ (ofReal_ne_zero.mpr ht.ne'), add_neg_cancel, cpow_zero, div_one, ← pow_two]
+
+/-- Dividing the parameter-dependent Gamma quotient by the square of the large Gamma
+factor gives a ratio that tends to one. -/
+private theorem tendsto_parameterRatio_div_sq {a b c d : ℂ}
+    (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
+    Tendsto (fun t : ℝ => parameterRatio (a + t) b c d / Gamma (a + t) ^ 2) atTop (𝓝 1) := by
+  have h := (((Gamma_ratio_power (a := a + b) (b := a)).mul
+    (Gamma_ratio_power (a := a + c) (b := a))).mul
+    (Gamma_ratio_power (a := a + d) (b := a))).div
+    (Gamma_ratio_power (a := a + b + c + d) (b := a)) one_ne_zero
+  simp only [one_mul, div_one] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  have ht₀ := ofReal_ne_zero.mpr ht.ne'
+  have hG : Gamma (a + t) ≠ 0 :=
+    Gamma_ne_zero_of_re_pos (by simp only [add_re, ofReal_re]; linarith)
+  have hGsum : Gamma (a + t + b + c + d) ≠ 0 := Gamma_ne_zero_of_re_pos
+    (by simp only [add_re, ofReal_re]; linarith)
+  simp only [Pi.div_apply, show a + b - a = b by ring, show a + c - a = c by ring,
+    show a + d - a = d by ring, show a + b + c + d - a = b + c + d by ring,
+    show (t : ℂ) + (a + b) = a + t + b by ring,
+    show (t : ℂ) + (a + c) = a + t + c by ring,
+    show (t : ℂ) + (a + d) = a + t + d by ring,
+    show (t : ℂ) + (a + b + c + d) = a + t + b + c + d by ring,
+    show (t : ℂ) + a = a + t by ring, cpow_add _ _ ht₀, parameterRatio]
+  field_simp [hG, hGsum, cpow_ne_zero_iff.mpr (Or.inl ht₀)]
+
+/-- A fixed bound for each Gamma ratio when the imaginary part of the denominator stays fixed. -/
+private theorem norm_Gamma_ratio_le {a : ℂ} (ha : 0 < a.re) {t : ℝ}
+    (ht : 0 ≤ t) (u : ℝ) :
+    ‖Gamma (a + t + I * u)‖ / ‖Gamma (a + t)‖ ≤
+      Real.sqrt (gammaVertProd a.re |a.im|) := by
+  have hre : (a + t + I * u).re = (a + t).re := by simp [mul_re]
+  have hT : 0 < (a + t).re := by simp only [add_re, ofReal_re]; linarith
+  have hab : a.re ≤ (a + t).re := by simp only [add_re, ofReal_re]; linarith
+  have hG : ‖Gamma (a + t)‖ ≠ 0 := norm_ne_zero_iff.mpr (Gamma_ne_zero_of_re_pos hT)
+  have h1 := RamanujanIntegral.norm_Gamma_le_Gamma_re (hre ▸ hT)
+  rw [hre] at h1
+  have h2 := RamanujanIntegral.Gamma_re_le_mul_norm_Gamma ha hab
+    (by simp : |(a + t).im| ≤ |a.im|)
+  exact (div_le_iff₀ (lt_of_le_of_ne (norm_nonneg _) hG.symm)).2 (h1.trans h2)
+
+/-- In the limit of one large parameter, the normalized mass tends to the
+three-parameter Wilson integral by dominated convergence. -/
+private theorem tendsto_mass_div_sq {a b c d : ℂ}
+    (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
+    Tendsto (fun t : ℝ => mass (a + t) b c d / Gamma (a + t) ^ 2) atTop
+      (𝓝 (∫ y : ℝ, verticalWeight ![b, c, d] y)) := by
+  let v := verticalWeight ![b, c, d]
+  have hv : Integrable v := integrable_verticalWeight (by decide : 3 ≤ 3) (by
+    intro i
+    fin_cases i <;> first | exact hb | exact hc | exact hd)
+  let r (t y : ℝ) := Gamma (a + t + I * y) * Gamma (a + t - I * y) / Gamma (a + t) ^ 2
+  have he (t y : ℝ) : verticalWeight ![a + t, b, c, d] y / Gamma (a + t) ^ 2 = r t y * v y := by
+    simp only [r, v, verticalWeight_eq, Fin.prod_univ_succ, Fin.prod_univ_zero,
+      Matrix.cons_val_zero, Matrix.cons_val_succ, mul_one]
+    ring
+  have ht : ∀ᶠ t : ℝ in atTop, 0 ≤ t := eventually_ge_atTop 0
+  let K := Real.sqrt (gammaVertProd a.re |a.im|)
+  have hlim (y : ℝ) : Tendsto (fun t : ℝ => r t y * v y) atTop (𝓝 (v y)) := by
+    simpa only [r, one_mul] using (tendsto_Gamma_pair_div_sq a (I * y)).mul_const (v y)
+  have hD := tendsto_integral_filter_of_dominated_convergence (l := atTop)
+    (fun y => K ^ 2 * ‖v y‖)
+    (F := fun t y => r t y * v y) (f := v) ?_ ?_ (hv.norm.const_mul _) ?_
+  · refine hD.congr' (Eventually.of_forall fun t => ?_)
+    simp_rw [← he]
+    rw [integral_div, mass]
+  · filter_upwards [ht] with t ht
+    have hA (i : Fin 4) : 0 < (![a + t, b, c, d] i).re := by
+      have ha' : 0 < (a + t).re := by simp only [add_re, ofReal_re]; linarith
+      fin_cases i <;> first | exact ha' | exact hb | exact hc | exact hd
+    simpa only [← he] using ((integrable_verticalWeight (by decide : 3 ≤ 4) hA).div_const
+      (Gamma (a + t) ^ 2)).aestronglyMeasurable
+  · filter_upwards [ht] with t ht
+    exact Eventually.of_forall fun y => by
+      have h₁ := norm_Gamma_ratio_le ha ht y
+      have h₂ := norm_Gamma_ratio_le ha ht (-y)
+      simp only [ofReal_neg, mul_neg, ← sub_eq_add_neg] at h₂
+      rw [norm_mul]
+      apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+      simp only [r, norm_div, norm_mul, pow_two, ← div_mul_div_comm]
+      exact mul_le_mul h₁ h₂ (by positivity) (Real.sqrt_nonneg _)
+  · exact Eventually.of_forall hlim
+
+/-- The three Gamma factors in the limiting integral are nonzero under positive real parts. -/
+private theorem remainingFactors_ne_zero {b c d : ℂ}
+    (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
+    remainingFactors b c d ≠ 0 := by
+  unfold remainingFactors
+  refine mul_ne_zero (mul_ne_zero ?_ ?_) ?_ <;>
+    apply Gamma_ne_zero_of_re_pos <;> simp only [add_re] <;> linarith
+
+/-- The normalized Wilson integral equals the normalized mass after removing its first parameter. -/
+private theorem normalizedMass_eq_three_parameter {a b c d : ℂ}
+    (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
+    normalizedMass a b c d = (∫ y : ℝ, verticalWeight ![b, c, d] y) / remainingFactors b c d := by
+  have hr := remainingFactors_ne_zero hb hc hd
+  have hlim {u : ℂ} (hu : 0 < u.re) :
+      Tendsto (fun t : ℝ => normalizedMass (u + t) b c d) atTop
+        (𝓝 ((∫ y : ℝ, verticalWeight ![b, c, d] y) / remainingFactors b c d)) := by
+    have h := (tendsto_mass_div_sq hu hb hc hd).div
+      ((tendsto_parameterRatio_div_sq hu hb hc hd).mul_const (remainingFactors b c d))
+      (by simpa only [one_mul] using hr)
+    rw [one_mul] at h
+    refine h.congr' ?_
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    have hG : Gamma (u + t) ≠ 0 := Gamma_ne_zero_of_re_pos
+      (by simp only [add_re, ofReal_re]; linarith)
+    unfold normalizedMass
+    simp only [Pi.div_apply, div_mul_eq_mul_div,
+      div_div_div_cancel_right₀ (pow_ne_zero _ hG)]
+  have hnat : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  have h := (hlim ha).comp hnat
+  refine tendsto_nhds_unique tendsto_const_nhds (h.congr fun n => ?_)
+  simpa only [Function.comp_apply, ofReal_natCast] using normalizedMass_add_nat ha hb hc hd n
+
+/-- The Gamma-normalized Wilson integral is independent of its first parameter. -/
+private theorem normalizedMass_eq_of_first {a a' b c d : ℂ}
+    (ha : 0 < a.re) (ha' : 0 < a'.re) (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
+    normalizedMass a b c d = normalizedMass a' b c d := by
+  rw [normalizedMass_eq_three_parameter ha hb hc hd, normalizedMass_eq_three_parameter ha' hb hc hd]
+
+/-- Cycling the four parameters preserves the normalized integral. -/
+private theorem normalizedMass_rotate (a b c d : ℂ) :
+    normalizedMass a b c d = normalizedMass b c d a := by
+  have hM : mass a b c d = mass b c d a := by
+    apply integral_congr_ae
+    exact Eventually.of_forall fun y => by
+      simp only [verticalWeight_eq, Fin.prod_univ_succ, Fin.prod_univ_zero,
+        Matrix.cons_val_zero, Matrix.cons_val_succ, mul_one]
+      ring
+  unfold normalizedMass parameterRatio remainingFactors
+  rw [hM, add_comm b a, add_comm c a, add_comm d a]
+  rw [show b + c + d + a = a + b + c + d by ring]
+  ring
+
+/-- The Gamma denominator and each numerator factor are nonzero for positive real parts. -/
+private theorem normalization_ne_zero {a b c d : ℂ}
+    (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
+    parameterRatio a b c d * remainingFactors b c d ≠ 0 := by
+  unfold parameterRatio remainingFactors
+  refine mul_ne_zero (div_ne_zero (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) ?_)
+    (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) <;>
+    apply Gamma_ne_zero_of_re_pos <;> simp only [add_re] <;> linarith
+
+/-- The normalized Wilson mass has the same value as when every parameter equals one half. -/
+private theorem normalizedMass_eq_four_pi {a b c d : ℂ}
+    (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
+    normalizedMass a b c d = 4 * π := by
+  have hh : 0 < ((1 / 2 : ℂ)).re := by norm_num
+  calc
+    normalizedMass a b c d = normalizedMass (1 / 2) b c d :=
+      normalizedMass_eq_of_first ha hh hb hc hd
+    _ = normalizedMass b c d (1 / 2) := normalizedMass_rotate _ _ _ _
+    _ = normalizedMass (1 / 2) c d (1 / 2) := normalizedMass_eq_of_first hb hh hc hd hh
+    _ = normalizedMass c d (1 / 2) (1 / 2) := normalizedMass_rotate _ _ _ _
+    _ = normalizedMass (1 / 2) d (1 / 2) (1 / 2) := normalizedMass_eq_of_first hc hh hd hh hh
+    _ = normalizedMass d (1 / 2) (1 / 2) (1 / 2) := normalizedMass_rotate _ _ _ _
+    _ = normalizedMass (1 / 2) (1 / 2) (1 / 2) (1 / 2) :=
+      normalizedMass_eq_of_first hd hh hh hh hh
+    _ = _ := by
+      unfold normalizedMass parameterRatio remainingFactors mass
+      rw [integral_verticalWeight_half]
+      have hG : Gamma 2 = 1 := by
+        rw [show (2 : ℂ) = 1 + 1 by norm_num, Gamma_add_one _ one_ne_zero, Gamma_one, mul_one]
+      norm_num [Gamma_one, hG]
+
+/-- The three-parameter Wilson weight has the continuous dual Hahn normalization. -/
+theorem integral_verticalWeight_three_parameter {a b c : ℂ}
+    (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) :
+    (∫ y : ℝ, verticalWeight ![a, b, c] y) =
+      4 * π * (Gamma (a + b) * Gamma (a + c) * Gamma (b + c)) := by
+  have hh : 0 < ((1 / 2 : ℂ)).re := by norm_num
+  have he := normalizedMass_eq_three_parameter hh ha hb hc
+  rw [normalizedMass_eq_four_pi hh ha hb hc] at he
+  exact (div_eq_iff (remainingFactors_ne_zero ha hb hc)).mp he.symm
+
+end WilsonIntegral
+
 /-- DLMF 5.13.5, de Branges–Wilson integral: `(1/4π) ∫ ∏ₖ Γ(aₖ ± it) / Γ(±2it) dt = ∏_{j<k} Γ(aⱼ +
 aₖ) / Γ(a₁ + a₂ + a₃ + a₄)` for positive real parts. -/
 @[dlmf 5.13.E5]
@@ -401,7 +659,33 @@ theorem mellin_barnes_selberg {a : Fin 4 → ℂ} (ha : ∀ k, 0 < (a k).re) :
           (Complex.Gamma (2 * I * t) * Complex.Gamma (-2 * I * t)) =
       (∏ j : Fin 4, ∏ k : Fin 4, if j.val < k.val then Complex.Gamma (a j + a k) else 1) /
         Complex.Gamma (∑ k : Fin 4, a k) := by
-  sorry
+  let a₀ := a 0
+  let a₁ := a 1
+  let a₂ := a 2
+  let a₃ := a 3
+  have htuple : a = ![a₀, a₁, a₂, a₃] := by
+    funext i
+    fin_cases i <;> rfl
+  have hM := (div_eq_iff (WilsonIntegral.normalization_ne_zero (ha 0) (ha 1) (ha 2) (ha 3))).mp
+    (WilsonIntegral.normalizedMass_eq_four_pi (ha 0) (ha 1) (ha 2) (ha 3))
+  simp_rw [← WilsonIntegral.verticalWeight_eq]
+  rw [htuple]
+  change (1 / (4 * π)) * WilsonIntegral.mass a₀ a₁ a₂ a₃ = _
+  change WilsonIntegral.mass a₀ a₁ a₂ a₃ =
+    4 * π * (WilsonIntegral.parameterRatio a₀ a₁ a₂ a₃ *
+      WilsonIntegral.remainingFactors a₁ a₂ a₃) at hM
+  rw [hM]
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hG : Gamma (a₀ + a₁ + a₂ + a₃) ≠ 0 := by
+    apply Gamma_ne_zero_of_re_pos
+    simp only [add_re]
+    exact add_pos (add_pos (add_pos (ha 0) (ha 1)) (ha 2)) (ha 3)
+  simp only [Fin.prod_univ_succ, Fin.prod_univ_zero, Fin.sum_univ_succ, Fin.sum_univ_zero,
+    Matrix.cons_val_zero, Matrix.cons_val_succ, Fin.val_zero, Fin.val_succ,
+    WilsonIntegral.parameterRatio, WilsonIntegral.remainingFactors]
+  norm_num
+  rw [show a₀ + (a₁ + (a₂ + a₃)) = a₀ + a₁ + a₂ + a₃ by ring]
+  field_simp [hπ, hG]
 
 /-- `∑ 1/(2j+1)² = π²/8`. -/
 theorem hasSum_one_div_odd_sq :

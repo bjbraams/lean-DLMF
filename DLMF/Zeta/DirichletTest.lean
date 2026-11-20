@@ -19,6 +19,8 @@ This is used for the conditionally convergent series of DLMF §25.11 and §25.13
 ## Main results
 
 * `exists_differentiableOn_tendsto_sum_mul_cpow`: Dirichlet's test in holomorphic form.
+* `tendstoLocallyUniformlyOn_sum_exp_div_cpow_expZeta`: locally uniform convergence for
+  nonintegral `x` and `Re s > 0`.
 * `tendsto_sum_exp_div_cpow_expZeta`: DLMF 25.13.1 in both ranges; in particular the partial
   sums of `∑_{n≥1} e^{2πinx}/n^s` tend to Mathlib's `expZeta x s` for `x ∉ ℤ`, `Re s > 0`.
 
@@ -87,14 +89,13 @@ theorem rpow_neg_sub_one_le_add {x σ σ₀ R : ℝ} (hx : 0 < x) (h0 : σ₀ �
   · have := Real.rpow_le_rpow_of_exponent_ge hx hx1.le (show -R - 1 ≤ -σ - 1 by linarith)
     linarith [Real.rpow_nonneg hx.le (-σ₀ - 1)]
 
-/-- **Dirichlet's test, holomorphic form**: if the partial sums of `c` are bounded and `a > 0`,
-then `∑ c n (n + a)^{-s}` converges for `Re s > 0` (as a limit of partial sums) to a function
-holomorphic on `Re s > 0`. -/
-theorem exists_differentiableOn_tendsto_sum_mul_cpow {c : ℕ → ℂ} {C : ℝ}
-    (hC : ∀ N, ‖∑ n ∈ range N, c n‖ ≤ C)
+/-- Dirichlet's test locally uniformly on the half-plane `Re s > 0`. -/
+private theorem exists_differentiableOn_tendstoLocallyUniformlyOn_sum_mul_cpow
+    {c : ℕ → ℂ} {C : ℝ} (hC : ∀ N, ‖∑ n ∈ range N, c n‖ ≤ C)
     {a : ℝ} (ha : 0 < a) :
-    ∃ G : ℂ → ℂ, DifferentiableOn ℂ G {s | 0 < s.re} ∧ ∀ s : ℂ, 0 < s.re →
-      Tendsto (fun N => ∑ n ∈ range N, c n * (((n + a : ℝ)) : ℂ) ^ (-s)) atTop (𝓝 (G s)) := by
+    ∃ G : ℂ → ℂ, DifferentiableOn ℂ G {s | 0 < s.re} ∧ TendstoLocallyUniformlyOn
+      (fun N s => ∑ n ∈ range N, c n * (((n + a : ℝ)) : ℂ) ^ (-s))
+      G atTop {s | 0 < s.re} := by
   have hC0 : 0 ≤ C := le_trans (norm_nonneg _) (hC 0)
   set A : ℕ → ℂ := fun N => ∑ n ∈ range N, c n
   set f : ℕ → ℂ → ℂ := fun n s => (((n + a : ℝ)) : ℂ) ^ (-s)
@@ -107,52 +108,70 @@ theorem exists_differentiableOn_tendsto_sum_mul_cpow {c : ℕ → ℂ} {C : ℝ}
     have := norm_add_one_cpow_neg_sub_cpow_neg_le (hpos n) hs
     convert this using 4
     push_cast; ring
-  refine ⟨fun s => -∑' n, T n s, ?_, fun s hs => ?_⟩
-  · intro s₀ hs₀
+  have hlocal : TendstoLocallyUniformlyOn
+      (fun N s => ∑ n ∈ range N, c n * f n s) (fun s => -∑' n, T n s) atTop {s | 0 < s.re} := by
+    intro e he s₀ hs₀
     have hs₀' : 0 < s₀.re := hs₀
-    set σ₀ := s₀.re / 2
-    set R := ‖s₀‖ + 1
-    set U : Set ℂ := {s | σ₀ < s.re ∧ ‖s‖ < R}
+    let σ₀ := s₀.re / 2
+    let R := ‖s₀‖ + 1
+    let U : Set ℂ := {s | σ₀ < s.re ∧ ‖s‖ < R}
     have hU : IsOpen U := (isOpen_lt continuous_const continuous_re).inter
       (isOpen_lt continuous_norm continuous_const)
-    have hmem : s₀ ∈ U := ⟨by simp only [σ₀]; linarith, by simp only [R]; linarith⟩
-    have hσ₀ : 0 < σ₀ := by simp only [σ₀]; linarith
-    have hR : σ₀ < R := by
-      simp only [σ₀, R]; linarith [re_le_norm s₀]
-    have hu : Summable fun n : ℕ => C * (R * (((n : ℝ) + a) ^ (-σ₀ - 1) +
+    have hmem : s₀ ∈ U := ⟨by dsimp [σ₀]; linarith, by dsimp [R]; linarith⟩
+    have hσ₀ : 0 < σ₀ := by dsimp [σ₀]; positivity
+    have hR : σ₀ < R := by dsimp [σ₀, R]; linarith [re_le_norm s₀]
+    have hmajor : Summable fun n : ℕ => C * (R * (((n : ℝ) + a) ^ (-σ₀ - 1) +
         ((n : ℝ) + a) ^ (-R - 1))) :=
       (((summable_natCast_add_rpow ha (by linarith)).add
         (summable_natCast_add_rpow ha (by linarith))).mul_left R).mul_left C
-    have hdiff : DifferentiableOn ℂ (fun s => ∑' n, T n s) U := by
-      refine differentiableOn_tsum_of_summable_norm hu (fun n s _ => ?_) hU (fun n s hs => ?_)
-      · refine (DifferentiableAt.const_mul (DifferentiableAt.sub ?_ ?_) _).differentiableWithinAt
-        · exact (differentiableAt_id.neg).const_cpow (Or.inl (by exact_mod_cast (hpos (n + 1)).ne'))
-        · exact (differentiableAt_id.neg).const_cpow (Or.inl (by exact_mod_cast (hpos n).ne'))
-      · obtain ⟨h1, h2⟩ := hs
-        refine (hT n s (by linarith)).trans ?_
-        refine mul_le_mul_of_nonneg_left ?_ hC0
-        refine mul_le_mul h2.le (rpow_neg_sub_one_le_add (hpos n) h1.le ?_) (by positivity)
-          (by linarith)
-        exact (re_le_norm s).trans h2.le
-    exact ((hdiff.differentiableAt (hU.mem_nhds hmem)).neg).differentiableWithinAt
-  · have hsum : Summable fun n => T n s := by
-      refine Summable.of_norm_bounded
-        (((summable_natCast_add_rpow ha (p := -s.re - 1) (by linarith)).mul_left ‖s‖).mul_left
-          C) ?_
-      exact fun n => hT n s (by linarith)
-    have h1 := hsum.hasSum.tendsto_sum_nat
-    have h2 : Tendsto (fun N => A N * f N s) atTop (𝓝 0) := by
-      have h0 := (tendsto_rpow_neg_atTop hs).comp
-        (tendsto_atTop_add_const_right _ a tendsto_natCast_atTop_atTop) |>.const_mul C
-      rw [mul_zero] at h0
-      refine squeeze_zero_norm (fun N => ?_) h0
-      rw [norm_mul, norm_cpow_eq_rpow_re_of_pos (hpos N)]
-      simp only [neg_re, Function.comp_apply]
-      exact mul_le_mul (hC N) le_rfl (by positivity) hC0
-    have := h2.sub h1
-    rw [zero_sub] at this
-    refine this.congr fun N => ?_
-    exact (sum_range_mul_eq_sum_by_parts c (fun n => f n s) N).symm
+    have hsums : TendstoUniformlyOn (fun N s => ∑ n ∈ range N, T n s)
+        (fun s => ∑' n, T n s) atTop U := by
+      apply tendstoUniformlyOn_tsum_nat hmajor
+      rintro n s ⟨hsσ, hsR⟩
+      refine (hT n s (by linarith)).trans (mul_le_mul_of_nonneg_left ?_ hC0)
+      exact mul_le_mul hsR.le
+        (rpow_neg_sub_one_le_add (hpos n) hsσ.le ((re_le_norm s).trans hsR.le))
+        (by positivity) (hσ₀.trans hR).le
+    have hboundary : TendstoUniformlyOn (fun N s => A N * f N s) (fun _ => 0) atTop U := by
+      rw [Metric.tendstoUniformlyOn_iff]
+      intro ε hε
+      have hdecay : Tendsto (fun N : ℕ => C * ((N : ℝ) + a) ^ (-σ₀)) atTop (𝓝 0) := by
+        simpa only [Function.comp_apply, mul_zero] using
+          ((tendsto_rpow_neg_atTop hσ₀).comp
+            (tendsto_atTop_add_const_right _ a tendsto_natCast_atTop_atTop)).const_mul C
+      filter_upwards [hdecay.eventually_lt_const hε, eventually_ge_atTop (1 : ℕ)]
+        with N hN hNpos s hs
+      have hsσ : σ₀ < s.re := hs.1
+      have hNreal : (1 : ℝ) ≤ N := by exact_mod_cast hNpos
+      rw [dist_zero_left, norm_mul]
+      dsimp only [f]
+      rw [norm_cpow_eq_rpow_re_of_pos (hpos N), neg_re]
+      refine lt_of_le_of_lt (mul_le_mul (hC N) ?_ (by positivity) hC0) hN
+      exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+    have hc : TendstoUniformlyOn (fun N s => A N * f N s - ∑ n ∈ range N, T n s)
+        (fun s => -∑' n, T n s) atTop U := by
+      have h := hboundary.sub hsums
+      change TendstoUniformlyOn (fun N s => A N * f N s - ∑ n ∈ range N, T n s)
+        (fun s => 0 - ∑' n, T n s) atTop U at h
+      simpa only [zero_sub] using h
+    have hc' := hc.congr (Eventually.of_forall fun N s _ =>
+      (sum_range_mul_eq_sum_by_parts c (fun n => f n s) N).symm)
+    exact ⟨U, nhdsWithin_le_nhds (hU.mem_nhds hmem), hc' e he⟩
+  refine ⟨_, hlocal.differentiableOn (Eventually.of_forall fun N => ?_)
+    (isOpen_lt continuous_const continuous_re), hlocal⟩
+  refine (Differentiable.fun_sum fun n _ => ?_).differentiableOn
+  exact ((differentiable_id.neg).const_cpow (Or.inl (by exact_mod_cast (hpos n).ne'))).const_mul _
+
+/-- **Dirichlet's test, holomorphic form**: if the partial sums of `c` are bounded and `a > 0`,
+then `∑ c n (n + a)^{-s}` converges for `Re s > 0` (as a limit of partial sums) to a function
+holomorphic on `Re s > 0`. -/
+theorem exists_differentiableOn_tendsto_sum_mul_cpow {c : ℕ → ℂ} {C : ℝ}
+    (hC : ∀ N, ‖∑ n ∈ range N, c n‖ ≤ C)
+    {a : ℝ} (ha : 0 < a) :
+    ∃ G : ℂ → ℂ, DifferentiableOn ℂ G {s | 0 < s.re} ∧ ∀ s : ℂ, 0 < s.re →
+      Tendsto (fun N => ∑ n ∈ range N, c n * (((n + a : ℝ)) : ℂ) ^ (-s)) atTop (𝓝 (G s)) := by
+  obtain ⟨G, hG, hlocal⟩ := exists_differentiableOn_tendstoLocallyUniformlyOn_sum_mul_cpow hC ha
+  exact ⟨G, hG, fun s hs => hlocal.tendsto_at hs⟩
 
 /-- `{Re s > 0} \ {1}` is preconnected. -/
 theorem isPreconnected_re_pos_diff_one :
@@ -227,16 +246,14 @@ private lemma tendsto_sum_exp_div_cpow_expZeta_of_one_lt_re (x : ℝ) {s : ℂ} 
   refine h1.tendsto_sum_nat.congr fun N => Finset.sum_congr rfl fun n _ => ?_
   push_cast; ring_nf
 
-/-- **DLMF 25.13.1 in both ranges**: the partial sums of `∑_{n≥1} e^{2πinx}/n^s` tend to
-`F(x, s) = expZeta x s` if `x ∉ ℤ` and `Re s > 0`, or if `Re s > 1`. -/
-theorem tendsto_sum_exp_div_cpow_expZeta {x : ℝ} {s : ℂ}
-    (h : ((∀ m : ℤ, x ≠ m) ∧ 0 < s.re) ∨ 1 < s.re) :
-    Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N,
-        cexp (2 * π * I * (n + 1) * x) / ((n : ℂ) + 1) ^ s) atTop
-      (𝓝 (expZeta (x : UnitAddCircle) s)) := by
-  rcases h with ⟨hx, hs⟩ | hs
-  swap
-  · exact tendsto_sum_exp_div_cpow_expZeta_of_one_lt_re x hs
+/-- Away from integral frequencies, the exponential zeta series converges locally uniformly
+in the open half-plane of positive real part. -/
+theorem tendstoLocallyUniformlyOn_sum_exp_div_cpow_expZeta {x : ℝ}
+    (hx : ∀ m : ℤ, x ≠ m) :
+    TendstoLocallyUniformlyOn
+      (fun N : ℕ => fun s : ℂ => ∑ n ∈ Finset.range N,
+        cexp (2 * π * I * (n + 1) * x) / ((n : ℂ) + 1) ^ s)
+      (expZeta (x : UnitAddCircle)) atTop {s | 0 < s.re} := by
   set w := cexp (2 * π * I * x)
   have hw : ‖w‖ = 1 := by
     simp only [w]
@@ -255,8 +272,8 @@ theorem tendsto_sum_exp_div_cpow_expZeta {x : ℝ} {s : ℂ}
     intro n t
     rw [← Complex.exp_nat_mul, cpow_neg, div_eq_mul_inv]
     push_cast; ring_nf
-  obtain ⟨G, hG, hT⟩ := exists_differentiableOn_tendsto_sum_mul_cpow (c := fun n => w ^ (n + 1))
-    (norm_sum_range_pow_succ_le hw hw1) one_pos
+  obtain ⟨G, hG, hT⟩ := exists_differentiableOn_tendstoLocallyUniformlyOn_sum_mul_cpow
+    (c := fun n => w ^ (n + 1)) (norm_sum_range_pow_succ_le hw hw1) one_pos
   have hx0 : (x : UnitAddCircle) ≠ 0 := by
     rw [Ne, AddCircle.coe_eq_zero_iff]
     rintro ⟨m, hm⟩
@@ -265,11 +282,21 @@ theorem tendsto_sum_exp_div_cpow_expZeta {x : ℝ} {s : ℂ}
     refine eqOn_re_pos_of_eq_of_one_lt_re hG
         (differentiable_expZeta_of_ne_zero hx0).differentiableOn
       fun t ht => ?_
-    refine tendsto_nhds_unique (hT t (by linarith)) ?_
+    refine tendsto_nhds_unique (hT.tendsto_at (by linarith : 0 < t.re)) ?_
     exact (tendsto_sum_exp_div_cpow_expZeta_of_one_lt_re x ht).congr fun N =>
       Finset.sum_congr rfl fun n _ => hterm n t
-  rw [← heq hs]
-  refine (hT s hs).congr fun N => Finset.sum_congr rfl fun n _ => (hterm n s).symm
+  exact (hT.congr fun N t _ => Finset.sum_congr rfl fun n _ => (hterm n t).symm).congr_right heq
+
+/-- **DLMF 25.13.1 in both ranges**: the partial sums of `∑_{n≥1} e^{2πinx}/n^s` tend to
+`F(x, s) = expZeta x s` if `x ∉ ℤ` and `Re s > 0`, or if `Re s > 1`. -/
+theorem tendsto_sum_exp_div_cpow_expZeta {x : ℝ} {s : ℂ}
+    (h : ((∀ m : ℤ, x ≠ m) ∧ 0 < s.re) ∨ 1 < s.re) :
+    Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N,
+        cexp (2 * π * I * (n + 1) * x) / ((n : ℂ) + 1) ^ s) atTop
+      (𝓝 (expZeta (x : UnitAddCircle) s)) := by
+  rcases h with ⟨hx, hs⟩ | hs
+  · exact (tendstoLocallyUniformlyOn_sum_exp_div_cpow_expZeta hx).tendsto_at hs
+  · exact tendsto_sum_exp_div_cpow_expZeta_of_one_lt_re x hs
 
 end DLMF.Zeta
 

@@ -8,7 +8,7 @@ module
 public import DLMF.Hypergeometric.Basic.PrincipalBranch
 
 public import DLMF.Hypergeometric.Continuation
-public import DLMF.Hypergeometric.Basic.CutPlane
+public import DLMF.Hypergeometric.Basic.Contiguous
 
 /-!
 # Contiguous relations and Euler's transformation on the cut plane (DLMF §§15.5, 15.8)
@@ -42,32 +42,6 @@ namespace DLMF.Hypergeometric
 
 Every identity between analytic expressions proved on the unit disk lifts to the cut plane by
 `eqOn_cutPlane_of_eqOn_disk`. -/
-
-/-- `regularizedGaussHypergeometricFun_contiguous_c` on the cut plane. -/
-theorem regularizedGaussHypergeometric_contiguous_c (a b c : ℂ) {z : ℂ} (hz : z ∈ cutPlane) :
-    regularizedGaussHypergeometric a b c z =
-      (c - a) * regularizedGaussHypergeometric a b (c + 1) z + a *
-          regularizedGaussHypergeometric (a + 1) b (c + 1) z :=
-  eqOn_cutPlane_of_eqOn_disk (f := fun z => regularizedGaussHypergeometric a b c z)
-    (g := fun z => (c - a) * regularizedGaussHypergeometric a b (c + 1) z + a
-        * regularizedGaussHypergeometric (a + 1) b (c + 1) z)
-    (by intro z hz; fun_prop (disch := assumption)) (by intro z hz; fun_prop (disch := assumption))
-    (fun z hz => by
-      simp only [regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hz]
-      exact regularizedGaussHypergeometricFun_contiguous_c a b c hz) hz
-
-/-- `regularizedGaussHypergeometricFun_contiguous_shift_b` on the cut plane. -/
-theorem regularizedGaussHypergeometric_contiguous_shift_b (a b c : ℂ) {z : ℂ} (hz : z ∈ cutPlane) :
-    regularizedGaussHypergeometric a b c z - regularizedGaussHypergeometric a (b + 1) c z = -(a * z)
-        * regularizedGaussHypergeometric (a + 1) (b + 1) (c + 1) z :=
-  eqOn_cutPlane_of_eqOn_disk
-      (f := fun z => regularizedGaussHypergeometric a b c z -
-          regularizedGaussHypergeometric a (b + 1) c z)
-    (g := fun z => -(a * z) * regularizedGaussHypergeometric (a + 1) (b + 1) (c + 1) z)
-    (by intro z hz; fun_prop (disch := assumption)) (by intro z hz; fun_prop (disch := assumption))
-    (fun z hz => by
-      simp only [regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hz]
-      exact regularizedGaussHypergeometricFun_contiguous_shift_b a b c hz) hz
 
 /-- `regularizedGaussHypergeometricFun_contiguous_a` on the cut plane. -/
 theorem regularizedGaussHypergeometric_contiguous_a (a b c : ℂ) {z : ℂ} (hz : z ∈ cutPlane) :

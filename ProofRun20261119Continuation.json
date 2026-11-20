@@ -1,0 +1,956 @@
+{
+  "status": "complete",
+  "baseline_commit": "b6c17135fa6a4f6d7609313b4c3f6ea5218832ac",
+  "baseline_admissions": 1766,
+  "remaining_admissions": 1747,
+  "original_admissions_removed": 19,
+  "start_utc": "2026-11-19T10:01:01.081521+00:00",
+  "finished_utc": "2026-11-19T11:41:01.606056+00:00",
+  "scope": "Continuation of the user-authorized parallel admission-removal effort, prioritizing direct DLMF statements and their analytic support.",
+  "resolved_declarations": [
+    "DLMF.Elementary.arsinh_eq_ordinaryHypergeometric",
+    "DLMF.Elementary.arsinh_sq_eq_generalizedHypergeometric",
+    "DLMF.Elementary.hasSum_arsinh_sq",
+    "DLMF.Elementary.lambertC_stirling",
+    "DLMF.Hypergeometric.tendsto_connection_inv",
+    "DLMF.Hypergeometric.tendsto_connection_one_sub",
+    "Complex.CircuitMonodromy.exists_normalized_lifted_basis",
+    "Complex.CircuitMonodromy.exists_circuit_representation",
+    "Complex.CircuitMonodromy.liftedSolution_second_circuit",
+    "Complex.CircuitMonodromy.exists_regularSingular_diagonalization",
+    "Complex.CircuitMonodromy.exists_regularSingular_resonant_triangularization",
+    "contDiff_antiperiodicEuler",
+    "euler_summation_one_cell",
+    "boole_summation_one_cell",
+    "tendsto_boole_summation_shifted",
+    "exists_eulerMaclaurin_remainder_factor",
+    "sum_range_eulerMaclaurin_local",
+    "tendsto_sum_eulerMaclaurin_local",
+    "exists_eulerMaclaurin_tail_remainder_factor"
+  ],
+  "areas": [
+    {
+      "owner": "hypergeometric_proofs",
+      "originals_removed": 3,
+      "results": "Two principal Gauss connection parameter limits and the Lambert/Stirling coefficient identity."
+    },
+    {
+      "owner": "ode_proofs",
+      "originals_removed": 5,
+      "results": "All original CircuitMonodromy admissions: normalized lifted basis, circuit representation, second-circuit recurrence, nonresonant diagonalization and resonant triangularization."
+    },
+    {
+      "owner": "mathieu_analysis",
+      "originals_removed": 6,
+      "results": "Euler and Boole one-cell formulas, antiperiodic Euler regularity, shifted infinite Boole formula, and finite/infinite local Euler–Maclaurin summation."
+    },
+    {
+      "owner": "root",
+      "originals_removed": 5,
+      "results": "Three inverse-hyperbolic identities and finite/infinite strict Euler–Maclaurin remainder factors; integration and audits."
+    }
+  ],
+  "new_public_declarations": 63,
+  "moved_public_declarations": [
+    {
+      "name": "DLMF.Hypergeometric.regularizedGaussHypergeometric_contiguous_c",
+      "before": "DLMF/Hypergeometric/ArgumentContinuation.lean",
+      "after": "DLMF/Hypergeometric/Basic/Contiguous.lean"
+    },
+    {
+      "name": "DLMF.Hypergeometric.regularizedGaussHypergeometric_contiguous_shift_b",
+      "before": "DLMF/Hypergeometric/ArgumentContinuation.lean",
+      "after": "DLMF/Hypergeometric/Basic/Contiguous.lean"
+    }
+  ],
+  "preservation": {
+    "checked_original_public_declarations": 29131,
+    "original_theorem_heads_hypotheses_tags_and_definition_bodies_preserved": true,
+    "moved_public_docstrings_checked": 2,
+    "approved_statement_corrections": [],
+    "issues": {},
+    "status": "passed"
+  },
+  "validation": {
+    "passed": true,
+    "ordinary_full_build": {
+      "command": "lake build > /tmp/DLMF-build.log 2>&1",
+      "jobs": 20250,
+      "exit": 0,
+      "log": "/tmp/DLMF-20261119-cont-final-full-build.log"
+    },
+    "changed_modules_and_entry_points": {
+      "exit": 0,
+      "entry_points": [
+        "DLMF",
+        "DLMFMathlib",
+        "DLMF.Basic"
+      ],
+      "log": "/tmp/DLMF-20261119-cont-final-targets.log"
+    },
+    "actual_sources": [
+      {
+        "file": "DLMF/Elementary/InverseHyperbolicSeries.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMF_Elementary_InverseHyperbolicSeries.lean.log",
+        "sha256": "19628bfc29bae93043afdb6d4713f572c0235a790d953faae70ec694ecadbe30",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMF/Elementary/LambertW/Series.lean",
+        "exit": 0,
+        "strong_flags": false,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMF_Elementary_LambertW_Series.lean.log",
+        "sha256": "be8106e1f4a121227d83dbd8eb25d6b5d0622a56782f2736a31caf91af48b9e8",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMF/Hypergeometric/ArgumentContinuation.lean",
+        "exit": 0,
+        "strong_flags": false,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMF_Hypergeometric_ArgumentContinuation.lean.log",
+        "sha256": "7f51836c5b4921572663fc717a9f21f2c8dc119807933af08654e24476930a72",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMF/Hypergeometric/Basic.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMF_Hypergeometric_Basic.lean.log",
+        "sha256": "bc2d539e84b8f893e0b862c1dd0170a12a72705f368eca1560a82e6527da023e",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMF/Hypergeometric/Basic/Contiguous.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMF_Hypergeometric_Basic_Contiguous.lean.log",
+        "sha256": "b3dcd449bdf1e746eb154e8d0942aec7d1f9241e657f2ca6921af3d87afd6a17",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMF/Hypergeometric/Basic/ParameterContinuity.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMF_Hypergeometric_Basic_ParameterContinuity.lean.log",
+        "sha256": "c4ad9e9234ee80eba69be8544be61fc21d88415a610f848a6bfa50b426d83e5c",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMF/Hypergeometric/PrincipalConnections.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMF_Hypergeometric_PrincipalConnections.lean.log",
+        "sha256": "b4170e960078619ce4723925dda006cd4630c02b2f1e4d4781477d8b34d2213a",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMFMathlib.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMFMathlib.lean.log",
+        "sha256": "3392106996f2e1491e70dfe927b2281fe9c8281c37425f4a645004d6558391c4",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Calculus/MonotoneDerivativeChain.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMFMathlib_Analysis_Calculus_MonotoneDerivativeChain.lean.log",
+        "sha256": "98ea4e97235f7b69f2f036a2edfe31577488dac664ab18c23374225a4684aa0f",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Complex/IntegerLattice.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMFMathlib_Analysis_Complex_IntegerLattice.lean.log",
+        "sha256": "bb033dd1eb0d88b6596b3b30455e95e611032164b66dd0b9d04875cd93cb1398",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMFMathlib_Analysis_EulerMaclaurin_StrictRemainder.lean.log",
+        "sha256": "38e0744a7b058bf637543b47ffb92991634454195aadada9f45759147fac6b54",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMFMathlib/Analysis/ODE/BallInitialValue.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMFMathlib_Analysis_ODE_BallInitialValue.lean.log",
+        "sha256": "b4e815e8950419a051655b159e13db26c98bf31975481c3f40f79afbf881f798",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMFMathlib_Analysis_ODE_CircuitMonodromy.lean.log",
+        "sha256": "99173d90304d2a2b2e01bd47f0805c5a4afd9e12e50b3c43506c1c258b7aec27",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": false,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMFMathlib_Analysis_ODE_FrobeniusExistence.lean.log",
+        "sha256": "f9c95cfd95377debd5240ad3286588bcdf6f89b6c9e396c31245e2a7407b444a",
+        "hash_matches": true
+      },
+      {
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "exit": 0,
+        "strong_flags": true,
+        "only_retained_sorry_warnings_suppressed": true,
+        "log": "/tmp/DLMF-20261119-cont-final-source-DLMFMathlib_Analysis_Summation_PolynomialRemainders.lean.log",
+        "sha256": "c3b00337080e8437874ca517a416da1bb0a0173afef4487e7d3f0ea9f8725736",
+        "hash_matches": true
+      }
+    ],
+    "axiom_audit": {
+      "expected": 86,
+      "private": 2,
+      "outputs": 86,
+      "exact_names": true,
+      "standard_only": true,
+      "names_file": "/tmp/DLMF-20261119-cont-final-audit-names.json"
+    },
+    "audited_compiled_declarations": [
+      {
+        "name": "Complex.CircuitMonodromy.IsLiftedSolution.deriv_deriv",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.IsLiftedSolution.deriv_deriv"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.IsLiftedSolution.eqOn_of_jet",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.IsLiftedSolution.eqOn_of_jet"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.IsLiftedSolution.exists_linearCombination",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.IsLiftedSolution.exists_linearCombination"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.IsLiftedSolution.linearCombination",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.IsLiftedSolution.linearCombination"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.IsLiftedSolution.shift",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.IsLiftedSolution.shift"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.analyticOnNhd_lifted_coefficients",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.analyticOnNhd_lifted_coefficients"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.convex_logDomain",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.convex_logDomain"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.exists_ball_subset_logDomain",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.exists_ball_subset_logDomain"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.exists_circuit_representation",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.exists_circuit_representation"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.exists_conjugatingMatrix_of_local_basis",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.exists_conjugatingMatrix_of_local_basis"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.exists_det_exp_mul_comp_log_ne_zero",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.exists_det_exp_mul_comp_log_ne_zero"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.exists_det_exp_mul_comp_ne_zero",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.exists_det_exp_mul_comp_ne_zero"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.exists_normalized_lifted_basis",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.exists_normalized_lifted_basis"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.exists_regularSingular_diagonalization",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.exists_regularSingular_diagonalization"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.exists_regularSingular_resonant_triangularization",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.exists_regularSingular_resonant_triangularization"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.exists_regularSingular_triangularization_of_nat",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.exists_regularSingular_triangularization_of_nat"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.exp_mem_ball_sdiff",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.exp_mem_ball_sdiff"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.fundamentalMatrix_add_int_period",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.fundamentalMatrix_add_int_period"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.fundamentalMatrix_add_period",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.fundamentalMatrix_add_period"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.fundamentalMatrix_eq_mul_of_eq_at",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.fundamentalMatrix_eq_mul_of_eq_at"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.fundamentalMatrix_exp_mul_comp_add_period",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.fundamentalMatrix_exp_mul_comp_add_period"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.fundamentalMatrix_linearCombination",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.fundamentalMatrix_linearCombination"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.fundamentalMatrix_one",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.fundamentalMatrix_one"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.fundamentalMatrix_shift",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.fundamentalMatrix_shift"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.fundamentalMatrix_zero",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.fundamentalMatrix_zero"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.isLiftedSolution_exp_mul_comp",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.isLiftedSolution_exp_mul_comp"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.isLiftedSolution_exp_mul_comp_log",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.isLiftedSolution_exp_mul_comp_log"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.isOpen_logDomain",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.isOpen_logDomain"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.liftedSolution_second_circuit",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.liftedSolution_second_circuit"
+      },
+      {
+        "name": "Complex.CircuitMonodromy.mem_logDomain_add_period",
+        "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+        "private": false,
+        "compiled_name": "Complex.CircuitMonodromy.mem_logDomain_add_period"
+      },
+      {
+        "name": "Complex.eventually_mem_integerComplement_nhdsNE",
+        "file": "DLMFMathlib/Analysis/Complex/IntegerLattice.lean",
+        "private": false,
+        "compiled_name": "Complex.eventually_mem_integerComplement_nhdsNE"
+      },
+      {
+        "name": "Complex.exp_mul_comp_log_pair",
+        "file": "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean",
+        "private": false,
+        "compiled_name": "Complex.exp_mul_comp_log_pair"
+      },
+      {
+        "name": "Complex.exp_mul_comp_residual",
+        "file": "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean",
+        "private": false,
+        "compiled_name": "Complex.exp_mul_comp_residual"
+      },
+      {
+        "name": "Complex.wronskian_exp_mul_comp",
+        "file": "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean",
+        "private": false,
+        "compiled_name": "Complex.wronskian_exp_mul_comp"
+      },
+      {
+        "name": "DLMF.Elementary.arsinh_eq_ordinaryHypergeometric",
+        "file": "DLMF/Elementary/InverseHyperbolicSeries.lean",
+        "private": false,
+        "compiled_name": "DLMF.Elementary.arsinh_eq_ordinaryHypergeometric"
+      },
+      {
+        "name": "DLMF.Elementary.arsinh_sq_eq_generalizedHypergeometric",
+        "file": "DLMF/Elementary/InverseHyperbolicSeries.lean",
+        "private": false,
+        "compiled_name": "DLMF.Elementary.arsinh_sq_eq_generalizedHypergeometric"
+      },
+      {
+        "name": "DLMF.Elementary.hasSum_arsinh_sq",
+        "file": "DLMF/Elementary/InverseHyperbolicSeries.lean",
+        "private": false,
+        "compiled_name": "DLMF.Elementary.hasSum_arsinh_sq"
+      },
+      {
+        "name": "DLMF.Elementary.lambertC_stirling",
+        "file": "DLMF/Elementary/LambertW/Series.lean",
+        "private": false,
+        "compiled_name": "DLMF.Elementary.lambertC_stirling"
+      },
+      {
+        "name": "DLMF.Hypergeometric.continuousAt_regularizedGaussHypergeometricIntegral_upper_parameter",
+        "file": "DLMF/Hypergeometric/Basic/ParameterContinuity.lean",
+        "private": false,
+        "compiled_name": "DLMF.Hypergeometric.continuousAt_regularizedGaussHypergeometricIntegral_upper_parameter"
+      },
+      {
+        "name": "DLMF.Hypergeometric.continuousAt_regularizedGaussHypergeometric_upper_parameter",
+        "file": "DLMF/Hypergeometric/Basic/ParameterContinuity.lean",
+        "private": false,
+        "compiled_name": "DLMF.Hypergeometric.continuousAt_regularizedGaussHypergeometric_upper_parameter"
+      },
+      {
+        "name": "DLMF.Hypergeometric.regularizedGaussHypergeometric_contiguous_c",
+        "file": "DLMF/Hypergeometric/Basic/Contiguous.lean",
+        "private": false,
+        "compiled_name": "DLMF.Hypergeometric.regularizedGaussHypergeometric_contiguous_c"
+      },
+      {
+        "name": "DLMF.Hypergeometric.regularizedGaussHypergeometric_contiguous_shift_b",
+        "file": "DLMF/Hypergeometric/Basic/Contiguous.lean",
+        "private": false,
+        "compiled_name": "DLMF.Hypergeometric.regularizedGaussHypergeometric_contiguous_shift_b"
+      },
+      {
+        "name": "DLMF.Hypergeometric.tendsto_connection_inv",
+        "file": "DLMF/Hypergeometric/PrincipalConnections.lean",
+        "private": false,
+        "compiled_name": "DLMF.Hypergeometric.tendsto_connection_inv"
+      },
+      {
+        "name": "DLMF.Hypergeometric.tendsto_connection_one_sub",
+        "file": "DLMF/Hypergeometric/PrincipalConnections.lean",
+        "private": false,
+        "compiled_name": "DLMF.Hypergeometric.tendsto_connection_one_sub"
+      },
+      {
+        "name": "IntervalIntegrable.antiperiodicEuler_sub_mul",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "IntervalIntegrable.antiperiodicEuler_sub_mul"
+      },
+      {
+        "name": "ODE.exists_analytic_frobenius_factor",
+        "file": "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean",
+        "private": false,
+        "compiled_name": "ODE.exists_analytic_frobenius_factor"
+      },
+      {
+        "name": "ODE.exists_analytic_resonant_factor",
+        "file": "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean",
+        "private": false,
+        "compiled_name": "ODE.exists_analytic_resonant_factor"
+      },
+      {
+        "name": "ODE.exists_analytic_solution_linear_ode_of_ball_cover",
+        "file": "DLMFMathlib/Analysis/ODE/BallInitialValue.lean",
+        "private": false,
+        "compiled_name": "ODE.exists_analytic_solution_linear_ode_of_ball_cover"
+      },
+      {
+        "name": "ODE.exists_ball_solution_linear_ode_at",
+        "file": "DLMFMathlib/Analysis/ODE/BallInitialValue.lean",
+        "private": false,
+        "compiled_name": "ODE.exists_ball_solution_linear_ode_at"
+      },
+      {
+        "name": "ODE.exists_frobenius_coefficients",
+        "file": "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean",
+        "private": false,
+        "compiled_name": "ODE.exists_frobenius_coefficients"
+      },
+      {
+        "name": "ODE.exists_local_analytic_frobenius_factor",
+        "file": "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean",
+        "private": false,
+        "compiled_name": "ODE.exists_local_analytic_frobenius_factor"
+      },
+      {
+        "name": "ODE.exists_local_analytic_resonant_pair",
+        "file": "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean",
+        "private": false,
+        "compiled_name": "ODE.exists_local_analytic_resonant_pair"
+      },
+      {
+        "name": "ODE.wronskian_ne_zero_of_analytic",
+        "file": "DLMFMathlib/Analysis/ODE/BallInitialValue.lean",
+        "private": false,
+        "compiled_name": "ODE.wronskian_ne_zero_of_analytic"
+      },
+      {
+        "name": "Real.EulerMaclaurin.exists_finite_remainder_factor_of_nonneg_derivative_chain",
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean",
+        "private": false,
+        "compiled_name": "Real.EulerMaclaurin.exists_finite_remainder_factor_of_nonneg_derivative_chain"
+      },
+      {
+        "name": "Real.EulerMaclaurin.exists_tail_remainder_factor_of_nonneg_derivative_chain",
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean",
+        "private": false,
+        "compiled_name": "Real.EulerMaclaurin.exists_tail_remainder_factor_of_nonneg_derivative_chain"
+      },
+      {
+        "name": "Real.EulerMaclaurin.sum_eq_integral_add_even_kernel_of_tendsto",
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean",
+        "private": false,
+        "compiled_name": "Real.EulerMaclaurin.sum_eq_integral_add_even_kernel_of_tendsto"
+      },
+      {
+        "name": "Real.EulerMaclaurin.sum_range_eq_even_kernel_of_derivative_chain",
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean",
+        "private": false,
+        "compiled_name": "Real.EulerMaclaurin.sum_range_eq_even_kernel_of_derivative_chain"
+      },
+      {
+        "name": "Real.eq_zero_of_hasDerivWithinAt_eq_zero_tendsto",
+        "file": "DLMFMathlib/Analysis/Calculus/MonotoneDerivativeChain.lean",
+        "private": false,
+        "compiled_name": "Real.eq_zero_of_hasDerivWithinAt_eq_zero_tendsto"
+      },
+      {
+        "name": "Real.eq_zero_of_monotone_tendsto_zero",
+        "file": "DLMFMathlib/Analysis/Calculus/MonotoneDerivativeChain.lean",
+        "private": false,
+        "compiled_name": "Real.eq_zero_of_monotone_tendsto_zero"
+      },
+      {
+        "name": "Real.even_jet_pos_of_monotone_derivative_chain",
+        "file": "DLMFMathlib/Analysis/Calculus/MonotoneDerivativeChain.lean",
+        "private": false,
+        "compiled_name": "Real.even_jet_pos_of_monotone_derivative_chain"
+      },
+      {
+        "name": "Real.even_nonneg_of_monotone_derivative_chain",
+        "file": "DLMFMathlib/Analysis/Calculus/MonotoneDerivativeChain.lean",
+        "private": false,
+        "compiled_name": "Real.even_nonneg_of_monotone_derivative_chain"
+      },
+      {
+        "name": "Real.integrableOn_of_monotone_derivative_tendsto_zero",
+        "file": "DLMFMathlib/Analysis/Calculus/MonotoneDerivativeChain.lean",
+        "private": false,
+        "compiled_name": "Real.integrableOn_of_monotone_derivative_tendsto_zero"
+      },
+      {
+        "name": "Real.nonpos_of_monotone_derivative_tendsto_zero",
+        "file": "DLMFMathlib/Analysis/Calculus/MonotoneDerivativeChain.lean",
+        "private": false,
+        "compiled_name": "Real.nonpos_of_monotone_derivative_tendsto_zero"
+      },
+      {
+        "name": "DLMF.Elementary.hasDerivAt_mul_ordinaryHypergeometric_neg_sq",
+        "file": "DLMF/Elementary/InverseHyperbolicSeries.lean",
+        "private": true,
+        "compiled_name": "_private.DLMF.Elementary.InverseHyperbolicSeries.0.DLMF.Elementary.hasDerivAt_mul_ordinaryHypergeometric_neg_sq"
+      },
+      {
+        "name": "DLMF.Elementary.hasSum_clausen_half_neg_sq",
+        "file": "DLMF/Elementary/InverseHyperbolicSeries.lean",
+        "private": true,
+        "compiled_name": "_private.DLMF.Elementary.InverseHyperbolicSeries.0.DLMF.Elementary.hasSum_clausen_half_neg_sq"
+      },
+      {
+        "name": "absolutelyContinuousOnInterval_antiperiodicEuler_sub",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "absolutelyContinuousOnInterval_antiperiodicEuler_sub"
+      },
+      {
+        "name": "ae_deriv_antiperiodicEuler_sub",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "ae_deriv_antiperiodicEuler_sub"
+      },
+      {
+        "name": "antiperiodicEuler_eq_eulerFun_of_mem_Icc",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "antiperiodicEuler_eq_eulerFun_of_mem_Icc"
+      },
+      {
+        "name": "antiperiodicEuler_eq_periodicBernoulli_sub",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "antiperiodicEuler_eq_periodicBernoulli_sub"
+      },
+      {
+        "name": "boole_summation_one_cell",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "boole_summation_one_cell"
+      },
+      {
+        "name": "contDiff_antiperiodicEuler",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "contDiff_antiperiodicEuler"
+      },
+      {
+        "name": "euler_summation_one_cell",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "euler_summation_one_cell"
+      },
+      {
+        "name": "exists_eulerMaclaurin_remainder_factor",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "exists_eulerMaclaurin_remainder_factor"
+      },
+      {
+        "name": "exists_eulerMaclaurin_tail_remainder_factor",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "exists_eulerMaclaurin_tail_remainder_factor"
+      },
+      {
+        "name": "exists_norm_antiperiodicEuler_le",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "exists_norm_antiperiodicEuler_le"
+      },
+      {
+        "name": "hasDerivAt_antiperiodicEuler_of_not_int",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "hasDerivAt_antiperiodicEuler_of_not_int"
+      },
+      {
+        "name": "integrableOn_bernoulli_sub_periodicBernoulli_smul",
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean",
+        "private": false,
+        "compiled_name": "integrableOn_bernoulli_sub_periodicBernoulli_smul"
+      },
+      {
+        "name": "integral_antiperiodicEuler_sub_mul_eq",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "integral_antiperiodicEuler_sub_mul_eq"
+      },
+      {
+        "name": "integral_antiperiodicEuler_zero_sub_mul",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "integral_antiperiodicEuler_zero_sub_mul"
+      },
+      {
+        "name": "sign_mul_integral_bernoulli_sub_periodicBernoulli_mul_pos_of_continuousWithinAt",
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean",
+        "private": false,
+        "compiled_name": "sign_mul_integral_bernoulli_sub_periodicBernoulli_mul_pos_of_continuousWithinAt"
+      },
+      {
+        "name": "sign_mul_intervalIntegral_bernoulli_sub_periodicBernoulli_mul_pos",
+        "file": "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean",
+        "private": false,
+        "compiled_name": "sign_mul_intervalIntegral_bernoulli_sub_periodicBernoulli_mul_pos"
+      },
+      {
+        "name": "sum_range_eulerMaclaurin_local",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "sum_range_eulerMaclaurin_local"
+      },
+      {
+        "name": "tendsto_boole_summation_shifted",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "tendsto_boole_summation_shifted"
+      },
+      {
+        "name": "tendsto_sum_eulerMaclaurin_local",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "tendsto_sum_eulerMaclaurin_local"
+      },
+      {
+        "name": "two_mul_sum_range_eq_endpoints_add_euler_zero_integral",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "two_mul_sum_range_eq_endpoints_add_euler_zero_integral"
+      },
+      {
+        "name": "two_mul_sum_range_eq_euler_boundary_add_integral",
+        "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+        "private": false,
+        "compiled_name": "two_mul_sum_range_eq_euler_boundary_add_integral"
+      }
+    ],
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "import_survey_exit": 0,
+    "two_way_area_pairs": 41,
+    "new_two_way_area_pairs": [],
+    "all_project_import_graph": {
+      "modules": 2445,
+      "missing": [],
+      "cycles": [],
+      "passed": true
+    },
+    "file_lengths_exit": 0,
+    "changed_file_limits": {
+      "changed_sources": [
+        {
+          "file": "DLMF/Elementary/InverseHyperbolicSeries.lean",
+          "lines": 186,
+          "max_columns": 88
+        },
+        {
+          "file": "DLMF/Elementary/LambertW/Series.lean",
+          "lines": 1156,
+          "max_columns": 100
+        },
+        {
+          "file": "DLMF/Hypergeometric/ArgumentContinuation.lean",
+          "lines": 268,
+          "max_columns": 100
+        },
+        {
+          "file": "DLMF/Hypergeometric/Basic.lean",
+          "lines": 45,
+          "max_columns": 98
+        },
+        {
+          "file": "DLMF/Hypergeometric/Basic/Contiguous.lean",
+          "lines": 51,
+          "max_columns": 100
+        },
+        {
+          "file": "DLMF/Hypergeometric/Basic/ParameterContinuity.lean",
+          "lines": 175,
+          "max_columns": 98
+        },
+        {
+          "file": "DLMF/Hypergeometric/PrincipalConnections.lean",
+          "lines": 400,
+          "max_columns": 99
+        },
+        {
+          "file": "DLMFMathlib.lean",
+          "lines": 1453,
+          "max_columns": 100
+        },
+        {
+          "file": "DLMFMathlib/Analysis/Calculus/MonotoneDerivativeChain.lean",
+          "lines": 180,
+          "max_columns": 98
+        },
+        {
+          "file": "DLMFMathlib/Analysis/Complex/IntegerLattice.lean",
+          "lines": 33,
+          "max_columns": 94
+        },
+        {
+          "file": "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean",
+          "lines": 583,
+          "max_columns": 98
+        },
+        {
+          "file": "DLMFMathlib/Analysis/ODE/BallInitialValue.lean",
+          "lines": 169,
+          "max_columns": 94
+        },
+        {
+          "file": "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean",
+          "lines": 895,
+          "max_columns": 95
+        },
+        {
+          "file": "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean",
+          "lines": 380,
+          "max_columns": 95
+        },
+        {
+          "file": "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean",
+          "lines": 753,
+          "max_columns": 95
+        }
+      ],
+      "passed": true
+    },
+    "proof_preservation_regressions": {
+      "exit": 0,
+      "cases": 4,
+      "log": "/tmp/DLMF-20261119-cont-final-preservation-regressions.log"
+    },
+    "diff_check_exit": 0,
+    "lean_source_hashes": {
+      "DLMF/Elementary/InverseHyperbolicSeries.lean": "19628bfc29bae93043afdb6d4713f572c0235a790d953faae70ec694ecadbe30",
+      "DLMF/Elementary/LambertW/Series.lean": "be8106e1f4a121227d83dbd8eb25d6b5d0622a56782f2736a31caf91af48b9e8",
+      "DLMF/Hypergeometric/ArgumentContinuation.lean": "7f51836c5b4921572663fc717a9f21f2c8dc119807933af08654e24476930a72",
+      "DLMF/Hypergeometric/Basic.lean": "bc2d539e84b8f893e0b862c1dd0170a12a72705f368eca1560a82e6527da023e",
+      "DLMF/Hypergeometric/Basic/Contiguous.lean": "b3dcd449bdf1e746eb154e8d0942aec7d1f9241e657f2ca6921af3d87afd6a17",
+      "DLMF/Hypergeometric/Basic/ParameterContinuity.lean": "c4ad9e9234ee80eba69be8544be61fc21d88415a610f848a6bfa50b426d83e5c",
+      "DLMF/Hypergeometric/PrincipalConnections.lean": "b4170e960078619ce4723925dda006cd4630c02b2f1e4d4781477d8b34d2213a",
+      "DLMFMathlib.lean": "3392106996f2e1491e70dfe927b2281fe9c8281c37425f4a645004d6558391c4",
+      "DLMFMathlib/Analysis/Calculus/MonotoneDerivativeChain.lean": "98ea4e97235f7b69f2f036a2edfe31577488dac664ab18c23374225a4684aa0f",
+      "DLMFMathlib/Analysis/Complex/IntegerLattice.lean": "bb033dd1eb0d88b6596b3b30455e95e611032164b66dd0b9d04875cd93cb1398",
+      "DLMFMathlib/Analysis/EulerMaclaurin/StrictRemainder.lean": "38e0744a7b058bf637543b47ffb92991634454195aadada9f45759147fac6b54",
+      "DLMFMathlib/Analysis/ODE/BallInitialValue.lean": "b4e815e8950419a051655b159e13db26c98bf31975481c3f40f79afbf881f798",
+      "DLMFMathlib/Analysis/ODE/CircuitMonodromy.lean": "99173d90304d2a2b2e01bd47f0805c5a4afd9e12e50b3c43506c1c258b7aec27",
+      "DLMFMathlib/Analysis/ODE/FrobeniusExistence.lean": "f9c95cfd95377debd5240ad3286588bcdf6f89b6c9e396c31245e2a7407b444a",
+      "DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean": "c3b00337080e8437874ca517a416da1bb0a0173afef4487e7d3f0ea9f8725736"
+    },
+    "lean_sources_unchanged_during_final_validation": true,
+    "integration_status_file": "/tmp/DLMF-20261119-cont-final-status.json"
+  },
+  "strong_check_limitations": [
+    "ArgumentContinuation and LambertW/Series have inherited unused-binder diagnostics under additional optional tactic-unused analysis. Both pass package/ordinary actual-source checks; the moved contiguous declarations and complete Lambert theorem separately pass strict canonical module-mode checks.",
+    "PolynomialRemainders suppresses only its retained odd-harmonic admission warning during the additional strict actual-source check. No warning suppression was added to library sources."
+  ],
+  "remaining_work": [
+    "The alternating odd-harmonic remainder is the sole remaining direct admission in PolynomialRemainders.",
+    "LambertW/Series retains nine other original admissions.",
+    "Other project admissions remain at the global count recorded above."
+  ],
+  "known_false_statements_left_unchanged": [
+    "DLMF.OrthogonalPolynomials.tendsto_sum_legendreCoeff_of_one_sided_bound"
+  ],
+  "new_suspected_false_statements": [],
+  "commits_created": false,
+  "dependency_or_toolchain_changes": false,
+  "notes": "Canonical compiled axiom audit, full builds and source checks supersede earlier integration attempts. Two namespace/notation integration omissions and a binder collision were corrected before the final frozen checks.",
+  "new_public_declaration_names": [
+    "Complex.CircuitMonodromy.IsLiftedSolution.deriv_deriv",
+    "Complex.CircuitMonodromy.IsLiftedSolution.eqOn_of_jet",
+    "Complex.CircuitMonodromy.IsLiftedSolution.exists_linearCombination",
+    "Complex.CircuitMonodromy.IsLiftedSolution.linearCombination",
+    "Complex.CircuitMonodromy.IsLiftedSolution.shift",
+    "Complex.CircuitMonodromy.analyticOnNhd_lifted_coefficients",
+    "Complex.CircuitMonodromy.convex_logDomain",
+    "Complex.CircuitMonodromy.exists_ball_subset_logDomain",
+    "Complex.CircuitMonodromy.exists_conjugatingMatrix_of_local_basis",
+    "Complex.CircuitMonodromy.exists_det_exp_mul_comp_log_ne_zero",
+    "Complex.CircuitMonodromy.exists_det_exp_mul_comp_ne_zero",
+    "Complex.CircuitMonodromy.exists_regularSingular_triangularization_of_nat",
+    "Complex.CircuitMonodromy.exp_mem_ball_sdiff",
+    "Complex.CircuitMonodromy.fundamentalMatrix_add_int_period",
+    "Complex.CircuitMonodromy.fundamentalMatrix_add_period",
+    "Complex.CircuitMonodromy.fundamentalMatrix_eq_mul_of_eq_at",
+    "Complex.CircuitMonodromy.fundamentalMatrix_exp_mul_comp_add_period",
+    "Complex.CircuitMonodromy.fundamentalMatrix_linearCombination",
+    "Complex.CircuitMonodromy.fundamentalMatrix_one",
+    "Complex.CircuitMonodromy.fundamentalMatrix_shift",
+    "Complex.CircuitMonodromy.fundamentalMatrix_zero",
+    "Complex.CircuitMonodromy.isLiftedSolution_exp_mul_comp",
+    "Complex.CircuitMonodromy.isLiftedSolution_exp_mul_comp_log",
+    "Complex.CircuitMonodromy.isOpen_logDomain",
+    "Complex.CircuitMonodromy.mem_logDomain_add_period",
+    "Complex.eventually_mem_integerComplement_nhdsNE",
+    "Complex.exp_mul_comp_log_pair",
+    "Complex.exp_mul_comp_residual",
+    "Complex.wronskian_exp_mul_comp",
+    "DLMF.Hypergeometric.continuousAt_regularizedGaussHypergeometricIntegral_upper_parameter",
+    "DLMF.Hypergeometric.continuousAt_regularizedGaussHypergeometric_upper_parameter",
+    "IntervalIntegrable.antiperiodicEuler_sub_mul",
+    "ODE.exists_analytic_frobenius_factor",
+    "ODE.exists_analytic_resonant_factor",
+    "ODE.exists_analytic_solution_linear_ode_of_ball_cover",
+    "ODE.exists_ball_solution_linear_ode_at",
+    "ODE.exists_frobenius_coefficients",
+    "ODE.exists_local_analytic_frobenius_factor",
+    "ODE.exists_local_analytic_resonant_pair",
+    "ODE.wronskian_ne_zero_of_analytic",
+    "Real.EulerMaclaurin.exists_finite_remainder_factor_of_nonneg_derivative_chain",
+    "Real.EulerMaclaurin.exists_tail_remainder_factor_of_nonneg_derivative_chain",
+    "Real.EulerMaclaurin.sum_eq_integral_add_even_kernel_of_tendsto",
+    "Real.EulerMaclaurin.sum_range_eq_even_kernel_of_derivative_chain",
+    "Real.eq_zero_of_hasDerivWithinAt_eq_zero_tendsto",
+    "Real.eq_zero_of_monotone_tendsto_zero",
+    "Real.even_jet_pos_of_monotone_derivative_chain",
+    "Real.even_nonneg_of_monotone_derivative_chain",
+    "Real.integrableOn_of_monotone_derivative_tendsto_zero",
+    "Real.nonpos_of_monotone_derivative_tendsto_zero",
+    "absolutelyContinuousOnInterval_antiperiodicEuler_sub",
+    "ae_deriv_antiperiodicEuler_sub",
+    "antiperiodicEuler_eq_eulerFun_of_mem_Icc",
+    "antiperiodicEuler_eq_periodicBernoulli_sub",
+    "exists_norm_antiperiodicEuler_le",
+    "hasDerivAt_antiperiodicEuler_of_not_int",
+    "integrableOn_bernoulli_sub_periodicBernoulli_smul",
+    "integral_antiperiodicEuler_sub_mul_eq",
+    "integral_antiperiodicEuler_zero_sub_mul",
+    "sign_mul_integral_bernoulli_sub_periodicBernoulli_mul_pos_of_continuousWithinAt",
+    "sign_mul_intervalIntegral_bernoulli_sub_periodicBernoulli_mul_pos",
+    "two_mul_sum_range_eq_endpoints_add_euler_zero_integral",
+    "two_mul_sum_range_eq_euler_boundary_add_integral"
+  ]
+}

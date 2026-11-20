@@ -243,7 +243,55 @@ theorem symmetricEllipticRG_zero_sq_bounds {y z : ℝ} (hy : 0 < y) (hz : 0 < z)
         4 / π * (symmetricEllipticRG 0 ((y ^ 2 : ℝ) : ℂ) ((z ^ 2 : ℝ) : ℂ)).re ∧
       4 / π * (symmetricEllipticRG 0 ((y ^ 2 : ℝ) : ℂ) ((z ^ 2 : ℝ) : ℂ)).re ≤
           √((y ^ 2 + z ^ 2) / 2) := by
-  sorry
+  wlog hyz : y ≤ z generalizing y z
+  · simpa only [add_comm, symmetricEllipticRG_comm_right] using
+      this hz hy (le_of_not_ge hyz)
+  let r := y / z
+  let k := √(1 - r ^ 2)
+  have hr : 0 < r := div_pos hy hz
+  have hr' : r ≤ 1 := (div_le_one hz).mpr hyz
+  have hr₂ : r ^ 2 ≤ 1 := pow_le_one₀ hr.le hr'
+  have hk0 : 0 ≤ k := Real.sqrt_nonneg _
+  have hk1 : k ≤ 1 := Real.sqrt_le_one.mpr (by nlinarith)
+  have hk₂ : k ^ 2 = 1 - r ^ 2 := Real.sq_sqrt (sub_nonneg.mpr hr₂)
+  have hk₂_le : k ^ 2 ≤ 1 := by rw [hk₂]; nlinarith
+  have hcom : √(1 - k ^ 2) = r := by rw [hk₂, sub_sub_cancel, Real.sqrt_sq hr.le]
+  have hyn : 0 < y ^ 2 := by positivity
+  have hzn : 0 < z ^ 2 := by positivity
+  have hRE := Carlson.carlsonRE_eq_compEllIntEk hyn (pow_le_pow_left₀ hy.le hyz 2)
+  rw [← div_pow, Real.sqrt_sq hz.le] at hRE
+  change _ = 2 / π * (z : ℂ) * Carlson.Real.compEllIntEk k at hRE
+  rw [← completeEllipticE_ofReal hk₂_le] at hRE
+  have hR : symmetricEllipticRG 0 (y ^ 2 : ℝ) (z ^ 2 : ℝ) =
+      ((z / 2 : ℝ) : ℂ) * completeEllipticE k := by
+    rw [symmetricEllipticRG_zero_eq_carlsonRE (ofReal_mem_slitPlane.mpr hyn)
+      (ofReal_mem_slitPlane.mpr hzn), hRE]
+    push_cast
+    have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+    field_simp [hpi]
+    ring
+  have hmid : 4 / π * (symmetricEllipticRG 0 (y ^ 2 : ℝ) (z ^ 2 : ℝ)).re =
+      z * (2 / π * (completeEllipticE k).re) := by
+    rw [hR, re_ofReal_mul]
+    ring
+  have hy' : y = r * z := by dsimp only [r]; field_simp
+  have hlower : ((y ^ (3 / 2 : ℝ) + z ^ (3 / 2 : ℝ)) / 2) ^ (2 / 3 : ℝ) =
+      z * (((1 + r ^ (3 / 2 : ℝ)) / 2) ^ (2 / 3 : ℝ)) := by
+    have hyP := congrArg (fun u : ℝ => u ^ (3 / 2 : ℝ)) hy'
+    change y ^ (3 / 2 : ℝ) = (r * z) ^ (3 / 2 : ℝ) at hyP
+    rw [Real.mul_rpow hr.le hz.le] at hyP
+    rw [hyP, show (r ^ (3 / 2 : ℝ) * z ^ (3 / 2 : ℝ) + z ^ (3 / 2 : ℝ)) / 2 =
+        z ^ (3 / 2 : ℝ) * ((1 + r ^ (3 / 2 : ℝ)) / 2) by ring,
+      Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hz.le,
+      show (3 / 2 : ℝ) * (2 / 3) = 1 by norm_num, Real.rpow_one]
+  have hupper : √((y ^ 2 + z ^ 2) / 2) = z * √((1 + r ^ 2) / 2) := by
+    have hy₂ : y ^ 2 = r ^ 2 * z ^ 2 := by rw [← mul_pow, ← hy']
+    rw [hy₂, show (r ^ 2 * z ^ 2 + z ^ 2) / 2 = z ^ 2 * ((1 + r ^ 2) / 2) by ring,
+      Real.sqrt_mul (sq_nonneg z), Real.sqrt_sq hz.le]
+  have hE := completeEllipticE_bounds hk0 hk1
+  rw [hcom, hk₂, sub_sub_cancel] at hE
+  rw [hlower, hmid, hupper]
+  exact ⟨mul_le_mul_of_nonneg_left hE.1 hz.le, mul_le_mul_of_nonneg_left hE.2 hz.le⟩
 
 /-- DLMF 19.24.4: `(2/√p) (2yz + yp + zp)^{-1/2} ≤ (4/(3π)) R_J(0, y, z, p) ≤ (y z p²)^{-3/8}`
 for `y, z, p > 0`; the case `p = z` gives bounds for `R_D(0, y, z)` (19.24.i.p2). -/

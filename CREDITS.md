@@ -3170,3 +3170,113 @@ improper integrals give the analytic adapters. Strict Bernoulli concavity and
 integral positivity give the alternating signs, and comparing successive exact
 remainders produces the strict omitted-term factor. The scalar factor lemmas
 are stated over ordered fields; no additional external proof was copied.
+
+## Continued proof run of 2026-11-19
+
+The principal Gauss parameter limits use Mathlib's closed discrete complex integer
+lattice, parametric interval-integral continuity, and continuity of complex powers
+with positive real exponent. The local Euler-integral identity and contiguous
+relations extend parameter continuity to the principal cut plane. The two
+contiguous relations retain one canonical foundational home.
+
+The inverse-hyperbolic proofs combine the proved Gauss arcsine identity with
+Mathlib's real inverse-hyperbolic derivative, uniqueness of primitives, the local
+Clausen square identity, and the generalized hypergeometric disc-series bridge.
+The Lambert coefficient identity compares the existing real Gamma saddle inverse
+with the complex incomplete-Gamma uniform inverse. The local iterated-derivative
+restriction adapter and canonical Stirling-coefficient identities fix the
+normalization.
+
+The circuit-monodromy proofs use the existing proved analytic ODE solver on discs,
+analytic jet uniqueness, Cramer formulas, Mathlib's matrix inverse API and the
+Cayley–Hamilton theorem for two-by-two matrices. The Frobenius factors use the
+local coefficient majorants, scalar-series residuals and resonant recursion.
+The logarithmic exponential-cover calculation includes the repeated-root
+normalization. Local Wronskians and constant jet comparisons give the circuit
+conjugacies without using admitted analytic-continuation statements.
+
+The polynomial summation proofs reuse Mathlib's interval integration by parts,
+within-derivative calculus and improper-integral convergence. The existing
+`Polynomial.euler_eq_bernoulli` identity and antiperiodic integer-shift API give
+Euler-kernel regularity. The shifted Boole formula uses absolutely continuous
+kernel primitives and bounded-kernel integrability. Strict Euler–Maclaurin
+envelopes use the proved even Bernoulli kernel signs, Mathlib's mean-value
+monotonicity criteria and improper fundamental theorem. The kernel identities
+allow arbitrary complete real normed target spaces. These are new proofs using
+the listed APIs; no additional external proof was copied.
+
+## Further proof run
+
+The finite hypergeometric proofs reuse the local Chu–Vandermonde and
+Pfaff–Saalschütz sums, cleared Whipple and Sheppard transforms, and Gauss
+polynomial reflection. Finite sums and punctured parameter neighborhoods
+allow regular finite denominators even when an untruncated series has a
+parameter pole. The Wronskians use the local hypergeometric differential
+equation, Mathlib's Gamma recurrence and reflection, and the analytic
+identity principle. The quadratic Riemann transformation uses Mathlib's
+chain rule for two derivatives.
+
+The Confluent proofs use the local series derivatives and contiguous
+parameters, polynomial coefficient bounds for singularities, and Mathlib's
+Gamma identities for the Wronskian. The joint analyticity argument uses
+TauCeti's Osgood theorem for continuous functions that are separately
+holomorphic.
+
+The pendulum integrals use Mathlib's monotone change of variables and
+TauCeti's definition of Legendre's complete integral. The modulus-one
+divergence uses Mathlib's cosine Lipschitz bound and the nonintegrability
+of the reciprocal at zero. The odd-harmonic estimate uses the local shifted
+Boole formula, the Euler polynomial representation by Bernoulli polynomials
+and the signed Bernoulli monotonicity theorem. Pairing consecutive unit cells
+reduces the signed integral to differences of decreasing weights.
+
+The algebraic elliptic reductions use TauCeti's
+`legendreF_eq_integral_algebraic` and Mathlib's monotone substitution and
+linear scaling. The positive quartic change of variables is applied almost
+everywhere to allow the endpoint values `x = ±1`.
+
+The alternating quadratic Bessel sum uses Mathlib's complex Gaussian Poisson
+formula, dominated convergence and exponential substitution, along with
+TauCeti's positive-real scaling rule for complex powers. The local
+complex-rate Gamma and Schläfli integrals give the two series kernels.
+
+The Tricomi proofs use the local holomorphic divided difference to remove
+the zeros of the sine denominator at integer parameters. Analytic composition
+then gives the lifted Whittaker result.
+
+## Parallel proof round (2026-11-19)
+
+The elliptic proofs use TauCeti's `MeasureTheory.IntegrableOn.hasDerivAt_integral_Ioi`
+and its algebraic Legendre $F$ integral. The complete second-kind and symmetric
+complement formulas use lean-codes' `Carlson.carlsonRE_eq_compEllIntEk` and
+`Carlson.carlsonRF_add_carlsonRF_zero`. Mathlib supplies real power means, log
+series, and the Jacobian change of variables for the Duverney reductions. The
+third-kind proofs differentiate the Carlson kernels and transfer the result through
+the project's Legendre and Jacobi identities.
+
+The Jackson beta and Heine formulas use the project's q-binomial and
+q-Chu–Vandermonde identities and Mathlib's analytic identity theorem. The
+q-logarithm uses Mathlib's logarithmic derivative of a product, dominated
+convergence for series, and the principal logarithm series. The Mellin strip
+extension uses Mathlib differentiability of the Mellin transform,
+TauCeti's `ofReal_pow_cpow`, and the project's Euler beta integral on a half-line.
+The finite transformation-group proof uses the cleared Sheppard and Whipple
+identities with Mathlib permutation induction. The Riemann proofs reuse the
+project's operator covariance and ball initial-value solver.
+
+The Barnes–Selberg integral uses complex Gamma reflection, duplication and
+nonvanishing from Mathlib, and `TauCeti.integral_one_div_cosh_sq` and
+`TauCeti.integrable_one_div_cosh_sq` for the four half-parameter base
+evaluation. The Wilson and continuous dual Hahn proofs use that integral
+and the project's terminating Pfaff–Saalschütz and Chu–Vandermonde identities.
+The confluent limits and Kummer Fourier proof use Mathlib's dominated
+convergence and differentiability of locally uniform limits.
+
+The toroidal geometry uses Mathlib's Fréchet and directional derivative APIs,
+symmetry of the second derivative, the inverse function theorem, and the
+orthonormal-basis formula for the Laplacian. The radial equations use the
+project's associated Legendre ODE. The Heun classification uses the project's
+finite and reciprocal partial fractions, which in turn use TauCeti's simple-pole
+identification. The polynomial determinant uses the project's continuant
+recurrence. The recurrence limits and the Raabe comparison use Mathlib's
+compactness, scalar series radius, and power series summability APIs.

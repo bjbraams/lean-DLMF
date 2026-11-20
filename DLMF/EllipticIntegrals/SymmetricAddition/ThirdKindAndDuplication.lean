@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.SymmetricAddition.FirstAndSecondKinds
+public import DLMF.EllipticIntegrals.SymmetricAddition.ThirdKindAddition
+import DLMF.EllipticIntegrals.SymmetricPrincipalValue
 
 /-!
 # Symmetric elliptic addition: third kind and duplication
@@ -15,8 +17,9 @@ formulas retain the real nonnegative domain of DLMF §19.26.
 
 ## Main results
 
-* `symmetricEllipticRJ_add_symmetricEllipticRJ`.
+* `symmetricEllipticRJ_duplication`.
 * `symmetricEllipticRC_add_symmetricEllipticRC`.
+* `symmetricEllipticRC_addition_pq`: weighted addition, including principal values.
 * `symmetricEllipticRF_duplication`.
 * `duplicationLambda`.
 -/
@@ -27,22 +30,6 @@ open Complex Set Filter
 open scoped Real Topology
 
 namespace DLMF.EllipticIntegrals
-
-/-- DLMF 19.26.9 with 19.26.10: `R_J(x + λ, y + λ, z + λ, p + λ) + R_J(x + μ, y + μ, z + μ, p + μ)
-= R_J(x, y, z, p) - 3 R_C(γ - δ, γ)`, `γ = p(p + λ)(p + μ)`, `δ = (p - x)(p - y)(p - z)`, with
-`λ, μ` as in (19.26.1)–(19.26.2) and `p > 0` (the identity fails for `p < 0`). -/
-@[dlmf 19.26.E9, dlmf 19.26.E10]
-theorem symmetricEllipticRJ_add_symmetricEllipticRJ {x y z p l m : ℝ}
-    (h : CarlsonNonnegDomain x y z) (hp : 0 < p)
-    (hl : 0 < l) (hm : 0 < m)
-    (hμ : x + m = (√((x + l) * y * z) + √(x * (y + l) * (z + l))) ^ 2 / l ^ 2) :
-    let γ := p * (p + l) * (p + m)
-    let δ := (p - x) * (p - y) * (p - z)
-    symmetricEllipticRJ ((x + l : ℝ) : ℂ) ((y + l : ℝ) : ℂ) ((z + l : ℝ) : ℂ) ((p + l : ℝ) : ℂ) +
-        symmetricEllipticRJ ((x + m : ℝ) : ℂ) ((y + m : ℝ) : ℂ) ((z + m : ℝ) : ℂ)
-            ((p + m : ℝ) : ℂ) =
-      symmetricEllipticRJ x y z p - 3 * symmetricEllipticRC ((γ - δ : ℝ) : ℂ) (γ : ℂ) := by
-  sorry
 
 /-- DLMF 19.26.11 with 19.26.12: `R_C(x + λ, y + λ) + R_C(x + μ, y + μ) = R_C(x, y)` for
 `λ > 0`, `y > 0`, `x ≥ 0`, where `x + μ = λ^{-2} (√(x + λ) y + √x (y + λ))²`. -/
@@ -143,6 +130,163 @@ theorem symmetricEllipticRC_addition_theta {α β θ : ℝ} (hα : 0 < α) (hβ 
   rw [h1, h2, h3, h4] at H
   exact H
 
+/-- DLMF 19.26.15 (last equation): `η - ξ = p + q - 2y` under `(p - x)(q - x) = (y - x)²`,
+`ξ = y²/x`, `η = pq/x`, `x ≠ 0`. -/
+@[dlmf 19.26.E15]
+theorem symmetricEllipticRC_addition_eta_sub_xi {x y p q : ℝ} (hx : x ≠ 0)
+    (hpq : (p - x) * (q - x) = (y - x) ^ 2) :
+    p * q / x - y ^ 2 / x = p + q - 2 * y := by
+  field_simp
+  linear_combination hpq
+
+/-- The arctangent expression for the degenerate symmetric integral with a positive square
+difference. -/
+private lemma mul_symmetricEllipticRC_eq_arctan_of_pos {s a : ℝ} (hs : 0 < s) (ha : 0 < a) :
+    (a : ℂ) * symmetricEllipticRC (s ^ 2 : ℝ) (s ^ 2 + a ^ 2 : ℝ) =
+      (Real.arctan (a / s) : ℂ) := by
+  have h : s ^ 2 < s ^ 2 + a ^ 2 := by nlinarith
+  rw [(symmetricEllipticRC_of_lt (sq_nonneg s) h).2 (by positivity),
+    add_sub_cancel_left, Real.sqrt_div (sq_nonneg a), Real.sqrt_sq hs.le, Real.sqrt_sq ha.le]
+  push_cast
+  field_simp [ofReal_ne_zero.mpr ha.ne']
+
+/-- The arctangent expression with the sign of the square root included in both sides. -/
+private lemma mul_symmetricEllipticRC_eq_arctan {s : ℝ} (hs : 0 < s) (a : ℝ) :
+    (a : ℂ) * symmetricEllipticRC (s ^ 2 : ℝ) (s ^ 2 + a ^ 2 : ℝ) =
+      (Real.arctan (a / s) : ℂ) := by
+  rcases lt_trichotomy a 0 with ha | rfl | ha
+  · have h := mul_symmetricEllipticRC_eq_arctan_of_pos hs (neg_pos.mpr ha)
+    simp only [neg_sq, ofReal_neg, neg_mul, neg_div, Real.arctan_neg, neg_inj] at h
+    exact h
+  · simp
+  · exact mul_symmetricEllipticRC_eq_arctan_of_pos hs ha
+
+/-- The logarithmic expression for a negative square difference and a positive square root. -/
+private lemma two_mul_mul_symmetricEllipticRC_eq_log_of_pos {s a : ℝ} (hs : 0 ≤ s)
+    (ha : 0 < a) (h : s ^ 2 - a ^ 2 ≠ 0) :
+    2 * (a : ℂ) * symmetricEllipticRC (s ^ 2 : ℝ) (s ^ 2 - a ^ 2 : ℝ) =
+      (Real.log ((s + a) / (s - a)) : ℂ) := by
+  have hf : (s + a) * (s - a) = s ^ 2 - a ^ 2 := by ring
+  have hsplus : s + a ≠ 0 := by positivity
+  have hsminus : s - a ≠ 0 := by
+    intro hz
+    exact h (by rw [← hf, hz, mul_zero])
+  have hh := neg_two_mul_symmetricEllipticRC_eq_log_abs (sq_nonneg s) h
+    (show s ^ 2 - a ^ 2 < s ^ 2 by nlinarith)
+  have hlog := Real.log_mul hsplus hsminus
+  rw [hf] at hlog
+  rw [Real.sqrt_sq hs, sub_sub_cancel, Real.sqrt_sq ha.le, Real.log_abs, hlog] at hh
+  push_cast at hh
+  rw [eq_div_iff (ofReal_ne_zero.mpr ha.ne')] at hh
+  rw [Real.log_div hsplus hsminus]
+  push_cast
+  linear_combination -hh
+
+/-- The logarithmic expression with a signed square root, including principal values. -/
+private lemma two_mul_mul_symmetricEllipticRC_eq_log {s a : ℝ} (hs : 0 ≤ s)
+    (h : s ^ 2 - a ^ 2 ≠ 0) :
+    2 * (a : ℂ) * symmetricEllipticRC (s ^ 2 : ℝ) (s ^ 2 - a ^ 2 : ℝ) =
+      (Real.log ((s + a) / (s - a)) : ℂ) := by
+  rcases lt_trichotomy a 0 with ha | rfl | ha
+  · have h₁ := two_mul_mul_symmetricEllipticRC_eq_log_of_pos hs (neg_pos.mpr ha)
+      (by simpa only [neg_sq] using h)
+    rw [neg_sq, ofReal_neg, mul_neg, neg_mul, sub_neg_eq_add, ← sub_eq_add_neg,
+      ← inv_div, Real.log_inv, ofReal_neg, neg_inj] at h₁
+    exact h₁
+  · have hs₀ : s ≠ 0 := by rintro rfl; simp at h
+    simp [hs₀]
+  · exact two_mul_mul_symmetricEllipticRC_eq_log_of_pos hs ha h
+
+/-- When the argument differences are positive, the weighted degenerate integrals combine
+by addition of their arctangents. -/
+private lemma symmetricEllipticRC_addition_pq_of_add_sq {s a b : ℝ} (hs : 0 < s)
+    (ha : 0 < a) (hy : 0 ≤ s ^ 2 - a * b) :
+    let r := (s ^ 2 - a * b) / s
+    ((a * (a + b) : ℝ) : ℂ) * symmetricEllipticRC (s ^ 2 : ℝ) (s ^ 2 + a ^ 2 : ℝ) +
+      ((b * (a + b) : ℝ) : ℂ) * symmetricEllipticRC (s ^ 2 : ℝ) (s ^ 2 + b ^ 2 : ℝ) =
+        (((a + b) ^ 2 : ℝ) : ℂ) * symmetricEllipticRC (r ^ 2 : ℝ) (r ^ 2 + (a + b) ^ 2 : ℝ) := by
+  let r := (s ^ 2 - a * b) / s
+  have harctan : (Real.arctan (a / s) : ℂ) + (Real.arctan (b / s) : ℂ) =
+      ((a + b : ℝ) : ℂ) * symmetricEllipticRC (r ^ 2 : ℝ) (r ^ 2 + (a + b) ^ 2 : ℝ) := by
+    rcases hy.eq_or_lt with hy | hy
+    · have hab : a * b = s ^ 2 := by linarith
+      have hr : r = 0 := by dsimp [r]; rw [hab, sub_self, zero_div]
+      have hinv : b / s = (a / s)⁻¹ := by
+        field_simp
+        exact (mul_comm b a).trans hab
+      have hc : 0 < a + b := by
+        have hb : 0 < b := (mul_pos_iff_of_pos_left ha).mp (hab ▸ sq_pos_of_pos hs)
+        linarith
+      have hRC := (symmetricEllipticRC_of_lt (x := 0) (y := (a + b) ^ 2)
+        le_rfl (by positivity)).1
+      simp only [ofReal_zero, zero_div, Real.sqrt_zero, Real.arccos_zero, sub_zero,
+        Real.sqrt_sq hc.le] at hRC
+      rw [← ofReal_add, hinv, Real.arctan_inv_of_pos (div_pos ha hs), hr]
+      simp only [add_sub_cancel, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+        zero_add, ofReal_zero, hRC]
+      push_cast
+      have hc' : (a : ℂ) + b ≠ 0 := by exact_mod_cast hc.ne'
+      field_simp [hc']
+    · have hprod : a / s * (b / s) = a * b / s ^ 2 := by ring
+      have hlt : a / s * (b / s) < 1 := by
+        rw [hprod, div_lt_one (sq_pos_of_pos hs)]
+        linarith
+      have harg : (a / s + b / s) / (1 - a / s * (b / s)) = (a + b) / r := by
+        dsimp only [r]
+        field_simp
+      rw [← ofReal_add, Real.arctan_add hlt, harg,
+        mul_symmetricEllipticRC_eq_arctan (div_pos hy hs) (a + b)]
+  change _ = (((a + b) ^ 2 : ℝ) : ℂ) *
+    symmetricEllipticRC (r ^ 2 : ℝ) (r ^ 2 + (a + b) ^ 2 : ℝ)
+  push_cast
+  push_cast at harctan
+  have hA := mul_symmetricEllipticRC_eq_arctan hs a
+  have hB := mul_symmetricEllipticRC_eq_arctan hs b
+  push_cast at hA hB
+  linear_combination ((a : ℂ) + b) * (hA + hB + harctan)
+
+/-- When the argument differences are negative, the weighted degenerate integrals combine
+by multiplication of the logarithmic ratios. -/
+private lemma symmetricEllipticRC_addition_pq_of_sub_sq {s a b : ℝ} (hs : 0 < s)
+    (hy : 0 ≤ s ^ 2 + a * b) (hp : s ^ 2 - a ^ 2 ≠ 0) (hq : s ^ 2 - b ^ 2 ≠ 0) :
+    let r := (s ^ 2 + a * b) / s
+    ((-a * (a + b) : ℝ) : ℂ) * symmetricEllipticRC (s ^ 2 : ℝ) (s ^ 2 - a ^ 2 : ℝ) +
+      ((-b * (a + b) : ℝ) : ℂ) * symmetricEllipticRC (s ^ 2 : ℝ) (s ^ 2 - b ^ 2 : ℝ) =
+        ((-((a + b) ^ 2) : ℝ) : ℂ) *
+          symmetricEllipticRC (r ^ 2 : ℝ) (r ^ 2 - (a + b) ^ 2 : ℝ) := by
+  let r := (s ^ 2 + a * b) / s
+  have hη : r ^ 2 - (a + b) ^ 2 = (s ^ 2 - a ^ 2) * (s ^ 2 - b ^ 2) / s ^ 2 := by
+    dsimp only [r]
+    field_simp
+    ring
+  have hr : r ^ 2 - (a + b) ^ 2 ≠ 0 := by rw [hη]; positivity
+  have hab : (s + a) / (s - a) * ((s + b) / (s - b)) =
+      (r + (a + b)) / (r - (a + b)) := by
+    rw [div_mul_div_comm]
+    have hone : (s + a) * (s + b) = s * (r + (a + b)) := by
+      dsimp only [r]
+      field_simp
+      ring
+    have htwo : (s - a) * (s - b) = s * (r - (a + b)) := by
+      dsimp only [r]
+      field_simp
+      ring
+    rw [hone, htwo, mul_div_mul_left _ _ hs.ne']
+  have hsap : s + a ≠ 0 := by intro h; apply hp; linear_combination (s - a) * h
+  have hsam : s - a ≠ 0 := by intro h; apply hp; linear_combination (s + a) * h
+  have hsbp : s + b ≠ 0 := by intro h; apply hq; linear_combination (s - b) * h
+  have hsbm : s - b ≠ 0 := by intro h; apply hq; linear_combination (s + b) * h
+  have hlog : (Real.log ((s + a) / (s - a)) : ℂ) + (Real.log ((s + b) / (s - b)) : ℂ) =
+      (Real.log ((r + (a + b)) / (r - (a + b))) : ℂ) := by
+    rw [← hab, Real.log_mul (div_ne_zero hsap hsam) (div_ne_zero hsbp hsbm), ofReal_add]
+  rw [← two_mul_mul_symmetricEllipticRC_eq_log hs.le hp,
+    ← two_mul_mul_symmetricEllipticRC_eq_log hs.le hq,
+    ← two_mul_mul_symmetricEllipticRC_eq_log (s := r) (div_nonneg hy hs.le) hr] at hlog
+  change _ = ((-((a + b) ^ 2) : ℝ) : ℂ) *
+    symmetricEllipticRC (r ^ 2 : ℝ) (r ^ 2 - (a + b) ^ 2 : ℝ)
+  push_cast at hlog ⊢
+  linear_combination -((a : ℂ) + b) / 2 * hlog
+
 /-- DLMF 19.26.14 with 19.26.15: `(p - y) R_C(x, p) + (q - y) R_C(x, q) = (η - ξ) R_C(ξ, η)`, for
 `y ≥ 0`, `p, q ∈ ℝ \ {0}` with `(p - x)(q - x) = (y - x)²`, `ξ = y²/x`, `η = pq/x`. DLMF writes
 `x ≥ 0` but divides by `x`; we assume `x > 0`. (`R_C` with a negative second argument is the
@@ -154,16 +298,71 @@ theorem symmetricEllipticRC_addition_pq {x y p q : ℝ} (hx : 0 < x) (hy : 0 ≤
     let η := p * q / x
     ((p - y : ℝ) : ℂ) * symmetricEllipticRC x p + ((q - y : ℝ) : ℂ) * symmetricEllipticRC x q =
       ((η - ξ : ℝ) : ℂ) * symmetricEllipticRC ξ η := by
-  sorry
-
-/-- DLMF 19.26.15 (last equation): `η - ξ = p + q - 2y` under `(p - x)(q - x) = (y - x)²`,
-`ξ = y²/x`, `η = pq/x`, `x ≠ 0`. -/
-@[dlmf 19.26.E15]
-theorem symmetricEllipticRC_addition_eta_sub_xi {x y p q : ℝ} (hx : x ≠ 0)
-    (hpq : (p - x) * (q - x) = (y - x) ^ 2) :
-    p * q / x - y ^ 2 / x = p + q - 2 * y := by
-  field_simp
-  linear_combination hpq
+  let s := √x
+  have hs : 0 < s := Real.sqrt_pos.mpr hx
+  have hX : s ^ 2 = x := Real.sq_sqrt hx.le
+  have hC := symmetricEllipticRC_addition_eta_sub_xi hx.ne' hpq
+  have hξ : (y / s) ^ 2 = y ^ 2 / x := by rw [div_pow, hX]
+  rcases lt_trichotomy (p - x) 0 with hA | hA | hA
+  · let a := √(x - p)
+    have ha : 0 < a := Real.sqrt_pos.mpr (by linarith)
+    have hA' : a ^ 2 = x - p := Real.sq_sqrt (by linarith)
+    let b := (y - x) / a
+    have hab : a * b = y - x := by
+      dsimp only [b]
+      field_simp
+    have hB : b ^ 2 = x - q := by
+      dsimp only [b]
+      rw [div_pow, hA', div_eq_iff (show x - p ≠ 0 by linarith)]
+      linear_combination -hpq
+    have hp' : s ^ 2 - a ^ 2 = p := by rw [hX, hA']; ring
+    have hq' : s ^ 2 - b ^ 2 = q := by rw [hX, hB]; ring
+    have h := symmetricEllipticRC_addition_pq_of_sub_sq hs
+      (by simpa only [hX, hab, add_sub_cancel] using hy)
+      (fun h => hp (hp' ▸ h)) (fun h => hq (hq' ▸ h))
+    dsimp only at h ⊢
+    have hr : (s ^ 2 + a * b) / s = y / s := by rw [hX, hab]; ring
+    have hP : -a * (a + b) = p - y := by linear_combination -hA' - hab
+    have hQ : -b * (a + b) = q - y := by linear_combination -hB - hab
+    have hsum : -((a + b) ^ 2) = p * q / x - y ^ 2 / x := by
+      rw [hC]
+      linear_combination -hA' - hB - 2 * hab
+    have hη : y ^ 2 / x - (a + b) ^ 2 = p * q / x := by linarith
+    rw [hp', hq', hr, hX, hP, hQ, hξ, hη, hsum] at h
+    exact h
+  · have hP : p = x := sub_eq_zero.mp hA
+    have hY : y = x := by
+      rw [hA, zero_mul, eq_comm, pow_eq_zero_iff two_ne_zero, sub_eq_zero] at hpq
+      exact hpq
+    subst p y
+    have hxq : x * q / x = q := mul_div_cancel_left₀ _ hx.ne'
+    have hxx : x ^ 2 / x = x := by rw [pow_two, mul_div_cancel_left₀ _ hx.ne']
+    simp [hxq, hxx]
+  · let a := √(p - x)
+    have ha : 0 < a := Real.sqrt_pos.mpr hA
+    have hA' : a ^ 2 = p - x := Real.sq_sqrt hA.le
+    let b := (x - y) / a
+    have hab : a * b = x - y := by
+      dsimp only [b]
+      field_simp
+    have hB : b ^ 2 = q - x := by
+      dsimp only [b]
+      rw [div_pow, hA', div_eq_iff hA.ne']
+      linear_combination -hpq
+    have hp' : s ^ 2 + a ^ 2 = p := by rw [hX, hA']; ring
+    have hq' : s ^ 2 + b ^ 2 = q := by rw [hX, hB]; ring
+    have h := symmetricEllipticRC_addition_pq_of_add_sq (b := b) hs ha
+      (by simpa only [hX, hab, sub_sub_cancel] using hy)
+    dsimp only at h ⊢
+    have hr : (s ^ 2 - a * b) / s = y / s := by rw [hX, hab, sub_sub_cancel]
+    have hP : a * (a + b) = p - y := by linear_combination hA' + hab
+    have hQ : b * (a + b) = q - y := by linear_combination hB + hab
+    have hsum : (a + b) ^ 2 = p * q / x - y ^ 2 / x := by
+      rw [hC]
+      linear_combination hA' + hB + 2 * hab
+    have hη : y ^ 2 / x + (a + b) ^ 2 = p * q / x := by linarith
+    rw [hp', hq', hr, hX, hP, hQ, hξ, hη, hsum] at h
+    exact h
 
 /-! ### §19.26(ii) Case `x = 0` -/
 
@@ -492,19 +691,6 @@ theorem symmetricEllipticRG_duplication {x y z : ℝ} (h : CarlsonNonnegDomain x
         add_comm, add_left_comm, add_assoc, mul_comm] using H
     · exact symmetricEllipticRG_duplication_of_nonneg hx (lt_of_le_of_ne hy (Ne.symm hyz)) hz'
 
-/-- DLMF 19.26.22 with 19.26.23: `R_J(x, y, z, p) = 2 R_J(x + λ, y + λ, z + λ, p + λ)
-+ 3 R_C(α², β²)`, `α = p(√x + √y + √z) + √x√y√z`, `β = √p (p + λ)`, `λ` as in (19.26.19),
-under the standing assumptions and `p > 0`. -/
-@[dlmf 19.26.E22, dlmf 19.26.E23]
-theorem symmetricEllipticRJ_duplication {x y z p : ℝ} (h : CarlsonNonnegDomain x y z) (hp : 0 < p) :
-    let l := √x * √y + √y * √z + √z * √x
-    let α := p * (√x + √y + √z) + √x * √y * √z
-    let β := √p * (p + l)
-    symmetricEllipticRJ x y z p = 2 *
-        symmetricEllipticRJ ((x + l : ℝ) : ℂ) ((y + l : ℝ) : ℂ) ((z + l : ℝ) : ℂ)
-      ((p + l : ℝ) : ℂ) + 3 * symmetricEllipticRC ((α ^ 2 : ℝ) : ℂ) ((β ^ 2 : ℝ) : ℂ) := by
-  sorry
-
 /-- DLMF 19.26.23 (identities): with `α, β` as in (19.26.23),
 `β ± α = (√p ± √x)(√p ± √y)(√p ± √z)` (either sign throughout) and
 `β² - α² = (p - x)(p - y)(p - z)`, for `x, y, z, p ≥ 0`. -/
@@ -531,6 +717,66 @@ theorem symmetricEllipticRJ_duplication_alpha_beta {x y z p : ℝ} (hx : 0 ≤ x
   rw [sq_sub_sq, h1, h2]
   conv_rhs => rw [← hP, ← hX, ← hY, ← hZ]
   ring
+
+/-- DLMF 19.26.22 with 19.26.23: `R_J(x, y, z, p) = 2 R_J(x + λ, y + λ, z + λ, p + λ)
++ 3 R_C(α², β²)`, `α = p(√x + √y + √z) + √x√y√z`, `β = √p (p + λ)`, `λ` as in (19.26.19),
+under the standing assumptions and `p > 0`. -/
+@[dlmf 19.26.E22, dlmf 19.26.E23]
+theorem symmetricEllipticRJ_duplication {x y z p : ℝ} (h : CarlsonNonnegDomain x y z) (hp : 0 < p) :
+    let l := √x * √y + √y * √z + √z * √x
+    let α := p * (√x + √y + √z) + √x * √y * √z
+    let β := √p * (p + l)
+    symmetricEllipticRJ x y z p = 2 *
+        symmetricEllipticRJ ((x + l : ℝ) : ℂ) ((y + l : ℝ) : ℂ) ((z + l : ℝ) : ℂ)
+      ((p + l : ℝ) : ℂ) + 3 * symmetricEllipticRC ((α ^ 2 : ℝ) : ℂ) ((β ^ 2 : ℝ) : ℂ) := by
+  have ⟨hx, hy, hz, h₀x, h₀y⟩ := h
+  let l := √x * √y + √y * √z + √z * √x
+  let α := p * (√x + √y + √z) + √x * √y * √z
+  let β := √p * (p + l)
+  have hl : 0 < l := by
+    dsimp only [l]
+    rcases hx.eq_or_lt with rfl | hx
+    · obtain ⟨hy, hz⟩ := h₀x rfl
+      positivity
+    · rcases hy.eq_or_lt with rfl | hy
+      · have hz := h₀y rfl
+        positivity
+      · positivity
+  have e₁ : x + l = (√x + √y) * (√x + √z) := by
+    dsimp only [l]
+    linear_combination -(Real.sq_sqrt hx)
+  have e₂ : y + l = (√x + √y) * (√y + √z) := by
+    dsimp only [l]
+    linear_combination -(Real.sq_sqrt hy)
+  have e₃ : z + l = (√x + √z) * (√y + √z) := by
+    dsimp only [l]
+    linear_combination -(Real.sq_sqrt hz)
+  let k := (√x + √y) * (√x + √z) * (√y + √z)
+  have hQ : √((x + l) * (y + l) * (z + l)) = k := by
+    rw [e₁, e₂, e₃, show (√x + √y) * (√x + √z) * ((√x + √y) * (√y + √z)) *
+      ((√x + √z) * (√y + √z)) = k ^ 2 by dsimp only [k]; ring]
+    exact Real.sqrt_sq (by positivity)
+  have hP : √(x * y * z) = √x * √y * √z := by
+    rw [Real.sqrt_mul (by positivity : 0 ≤ x * y), Real.sqrt_mul hx]
+  have hM : l = (√(x * y * z) + √((x + l) * (y + l) * (z + l))) ^ 2 / l ^ 2 -
+      l - x - y - z := by
+    rw [hP, hQ, show √x * √y * √z + k = (√x + √y + √z) * l by dsimp only [k, l]; ring,
+      mul_pow, mul_div_cancel_right₀ _ (pow_ne_zero 2 hl.ne')]
+    dsimp only [l]
+    linear_combination -(Real.sq_sqrt hx) - (Real.sq_sqrt hy) - (Real.sq_sqrt hz)
+  have hEq := symmetricEllipticRJ_add_symmetricEllipticRJ h hp hl hl
+    ((symmetricElliptic_addition_mu_iff h hl).mpr hM)
+  dsimp only at hEq
+  have hβ : β ^ 2 = p * (p + l) * (p + l) := by
+    dsimp only [β]
+    rw [mul_pow, Real.sq_sqrt hp.le]
+    ring
+  have hαβ : β ^ 2 - α ^ 2 = (p - x) * (p - y) * (p - z) :=
+    (symmetricEllipticRJ_duplication_alpha_beta hx hy hz hp.le).2.2
+  rw [← hβ, show β ^ 2 - (p - x) * (p - y) * (p - z) = α ^ 2 by
+    linear_combination hαβ] at hEq
+  change _ = 2 * _ + 3 * symmetricEllipticRC (α ^ 2 : ℝ) (β ^ 2 : ℝ)
+  linear_combination -hEq
 
 /-- DLMF 19.26.24: the inverse of `z + λ = (√z + √x)(√z + √y)` (and its permutations):
 `z = (ξζ + ηζ - ξη)²/(4ξηζ)`, `(ξ, η, ζ) = (x + λ, y + λ, z + λ)`, `λ` as in (19.26.19), for

@@ -10,6 +10,9 @@ public import DLMF.EllipticIntegrals.LegendreIdentities
 public import DLMF.EllipticIntegrals.Symmetric
 public import DLMF.EllipticIntegrals.Inequalities
 public import DLMF.JacobiElliptic.Related
+import DLMF.EllipticIntegrals.LegendrePrincipalValue
+import DLMF.EllipticIntegrals.LegendreThirdKindAddition
+import DLMF.EllipticIntegrals.SymmetricAddition.ThirdKindAddition
 
 /-!
 # Addition theorems for Legendre's integrals
@@ -297,6 +300,8 @@ theorem incompleteEllipticE_add {k θ φ ψ : ℝ} (hk : k ^ 2 < 1) (hθ : θ �
   exact incompleteEllipticE_add' (k := k) (θ := θ) (φ := φ) (ψ := ψ) (hk := hk) (hθ := hθ) (hφ :=
     hφ) (hψ := hψ) (hc := hc)
 
+open DLMF.Elliptic in
+set_option linter.unusedVariables false in
 /-- DLMF 19.11.5–19.11.6: `Π(θ, α², k) + Π(φ, α², k) = Π(ψ, α², k) - α² R_C(γ - δ, γ)` with
 `γ = (csc²θ - α²)(csc²φ - α²)(csc²ψ - α²)`, `δ = α²(1 - α²)(α² - k²)`; real `k² < 1`,
 `θ, φ ∈ (0, π/2)`, `ψ` as in (19.11.1), on the branch region `α² < 1`,
@@ -310,7 +315,46 @@ theorem incompleteEllipticPi_add {k θ φ ψ α2 : ℝ} (hk : k ^ 2 < 1) (hθ : 
     let δ := α2 * (1 - α2) * (α2 - k ^ 2)
     incompleteEllipticPi θ α2 k + incompleteEllipticPi φ α2 k =
       incompleteEllipticPi ψ α2 k - α2 * symmetricEllipticRC ((γ - δ : ℝ) : ℂ) ((γ : ℝ) : ℂ) := by
-  sorry
+  let m := k ^ 2
+  let u := Real.incompleteEllipticFOfParameter θ m
+  let v := Real.incompleteEllipticFOfParameter φ m
+  let K := Real.completeEllipticKOfParameter m
+  have hF := Real.strictMono_incompleteEllipticFOfParameter hk
+  have hF0 : Real.incompleteEllipticFOfParameter 0 m = 0 := by
+    simp only [Real.incompleteEllipticFOfParameter, intervalIntegral.integral_same]
+  have hu : u ∈ Ioo 0 K := by
+    constructor
+    · rw [← hF0]
+      exact hF hθ.1
+    · rw [show K = Real.incompleteEllipticFOfParameter (π / 2) m from
+        (Real.incompleteEllipticFOfParameter_pi_div_two m).symm]
+      exact hF hθ.2
+  have hv : v ∈ Ioo 0 K := by
+    constructor
+    · rw [← hF0]
+      exact hF hφ.1
+    · rw [show K = Real.incompleteEllipticFOfParameter (π / 2) m from
+        (Real.incompleteEllipticFOfParameter_pi_div_two m).symm]
+      exact hF hφ.2
+  have hAm₁ : Real.jacobiAmOfParameter u m = θ :=
+    Real.jacobiAmOfParameter_incompleteEllipticFOfParameter hk θ
+  have hAm₂ : Real.jacobiAmOfParameter v m = φ :=
+    Real.jacobiAmOfParameter_incompleteEllipticFOfParameter hk φ
+  have hAm₃ : Real.jacobiAmOfParameter (u + v) m = ψ :=
+    jacobiAmOfParameter_add_eq_of_additionCos hk
+      ⟨hθ.1.le, hθ.2.le⟩ ⟨hφ.1.le, hφ.2.le⟩ hψ hc
+  have hbranch : 0 < 1 - α2 * (1 - Real.jacobiCnOfParameter u m * Real.jacobiCnOfParameter v m *
+      Real.jacobiCnOfParameter (u + v) m) := by
+    simp only [Real.jacobiCnOfParameter, hAm₁, hAm₂, hAm₃]
+    exact sub_pos.mpr hαψ
+  have H := incompleteEllipticPiOfParameter_comp_jacobiAmOfParameter_add (m := m)
+    (sq_nonneg k) hk hα hu hv hbranch
+  dsimp only at H ⊢
+  simp only [Real.jacobiSnOfParameter, hAm₁, hAm₂, hAm₃] at H
+  have hk' : (k : ℂ) ^ 2 = (m : ℂ) := by simp only [m, ofReal_pow]
+  rw [incompleteEllipticPi_eq_ofReal hk' hk.le hα,
+    incompleteEllipticPi_eq_ofReal hk' hk.le hα, incompleteEllipticPi_eq_ofReal hk' hk.le hα]
+  exact H
 
 /-- The symmetric relations of the addition theorem: with `A = sin²θ`, `B = sin²φ`,
 `C = sin²ψ` and `p = cos θ cos φ cos ψ`, `A + B + C - k²ABC = 2(1 - p)` and
@@ -744,7 +788,76 @@ theorem incompleteEllipticPi_eq_completeEllipticPi_sub {k θ φ α2 : ℝ} (hk :
     incompleteEllipticPi φ α2 k =
       completeEllipticPi α2 k - incompleteEllipticPi θ α2 k -
         α2 * symmetricEllipticRC ((γ - δ : ℝ) : ℂ) ((γ : ℝ) : ℂ) := by
-  sorry
+  let c : ℝ → ℝ := fun v => 1 / Real.sin v ^ 2
+  let l := c θ - 1
+  let m := c φ - 1
+  let y := 1 - k ^ 2
+  let p := 1 - α2
+  have hy : 0 < y := sub_pos.mpr hk
+  have hp : 0 < p := sub_pos.mpr hα
+  have hl : 0 < l := sub_pos.mpr (one_lt_csc_sq hθ.1 hθ.2)
+  have hm : 0 < m := sub_pos.mpr (one_lt_csc_sq hφ.1 hφ.2)
+  have hc (v : ℝ) (hv : v ∈ Ioo 0 (π / 2)) : c v - 1 = (1 / Real.tan v) ^ 2 := by
+    have hs : 0 < Real.sin v := Real.sin_pos_of_pos_of_lt_pi hv.1 (by linarith [hv.2, Real.pi_pos])
+    dsimp only [c]
+    rw [Real.tan_eq_sin_div_cos, one_div_div, div_pow]
+    apply (mul_right_cancel₀ (pow_ne_zero 2 hs.ne'))
+    field_simp
+    nlinarith [Real.sin_sq_add_cos_sq v]
+  have hs : 0 < √y := Real.sqrt_pos.mpr hy
+  have htan : 0 < Real.tan φ := Real.tan_pos_of_pos_of_lt_pi_div_two hφ.1 hφ.2
+  have hθ' : Real.tan θ * (√y * Real.tan φ) = 1 :=
+    (eq_div_iff (mul_pos hs htan).ne').mp hθφ
+  have hTanMul : Real.tan θ * Real.tan φ = 1 / √y := by
+    apply (eq_div_iff hs.ne').mpr
+    linear_combination hθ'
+  have hlm : l * m = y * 1 := by
+    change (c θ - 1) * (c φ - 1) = _
+    rw [hc θ hθ, hc φ hφ, ← mul_pow, div_mul_div_comm, one_mul, hTanMul,
+      one_div_div, div_one, Real.sq_sqrt hy.le, mul_one]
+  have hdom : CarlsonNonnegDomain (0 : ℝ) y 1 :=
+    ⟨le_rfl, hy.le, zero_le_one, fun _ => ⟨hy, zero_lt_one⟩, fun h => absurd h hy.ne'⟩
+  have hμ : (0 : ℝ) + m = (√((0 + l) * y * 1) + √(0 * (y + l) * (1 + l))) ^ 2 / l ^ 2 := by
+    simp only [zero_add, zero_mul, Real.sqrt_zero, add_zero]
+    rw [Real.sq_sqrt (by positivity)]
+    apply (eq_div_iff (pow_ne_zero 2 hl.ne')).mpr
+    linear_combination l * hlm
+  have hJ := symmetricEllipticRJ_add_symmetricEllipticRJ hdom hp hl hm hμ
+  have hF := symmetricEllipticRF_addition_zero hy (by norm_num : (0 : ℝ) < 1) hl hm hlm
+  have hySlit (v : ℝ) :
+      1 - (k : ℂ) ^ 2 * (Real.sin v : ℂ) ^ 2 ∈ slitPlane := by
+    rw [← ofReal_pow, ← ofReal_pow, ← ofReal_mul, ← ofReal_one, ← ofReal_sub]
+    exact ofReal_mem_slitPlane.mpr (DLMF.Elliptic.one_sub_mul_sin_sq_pos hk v)
+  have hP (v : ℝ) (hv : v ∈ Ioo 0 (π / 2)) :
+      incompleteEllipticPi v α2 k =
+        symmetricEllipticRF ((c v - 1 : ℝ) : ℂ) ((c v - k ^ 2 : ℝ) : ℂ) (c v) +
+          (α2 : ℂ) / 3 *
+            symmetricEllipticRJ ((c v - 1 : ℝ) : ℂ) ((c v - k ^ 2 : ℝ) : ℂ)
+              (c v) (c v - α2 : ℝ) := by
+    have hav : α2 ≠ c v := (hα.trans (one_lt_csc_sq hv.1 hv.2)).ne
+    simpa only [ofReal_sub, ofReal_pow, ofReal_one] using
+      (incompleteEllipticPi_eq_symmetricEllipticRF_add_RJ hv.1 hv.2.le (hySlit v) hav)
+  have hySlit' : 1 - (k : ℂ) ^ 2 ∈ slitPlane := by
+    rw [← ofReal_pow, ← ofReal_one, ← ofReal_sub]
+    exact ofReal_mem_slitPlane.mpr hy
+  have hC := completeEllipticPi_eq_symmetricEllipticRF_add_RJ hySlit' hα.ne
+  rw [← ofReal_pow, ← ofReal_one, ← ofReal_sub] at hC
+  change completeEllipticPi α2 k = symmetricEllipticRF 0 y 1 +
+    (α2 : ℂ) / 3 * symmetricEllipticRJ 0 y 1 p at hC
+  have hθy : y + l = c θ - k ^ 2 := by dsimp only [y, l]; ring
+  have hφy : y + m = c φ - k ^ 2 := by dsimp only [y, m]; ring
+  have hθz : 1 + l = c θ := by dsimp only [l]; ring
+  have hφz : 1 + m = c φ := by dsimp only [m]; ring
+  have hθp : p + l = c θ - α2 := by dsimp only [p, l]; ring
+  have hφp : p + m = c φ - α2 := by dsimp only [p, m]; ring
+  have hδ : (p - 0) * (p - y) * (p - 1) = α2 * (1 - α2) * (α2 - k ^ 2) := by
+    dsimp only [p, y]; ring
+  dsimp only at hJ ⊢
+  rw [hδ, hθy, hφy, hθz, hφz, hθp, hφp] at hJ
+  rw [hθy, hφy, hθz, hφz] at hF
+  simp only [zero_add, ofReal_zero, ofReal_one] at hJ
+  rw [hP φ hφ, hP θ hθ, hC]
+  linear_combination hF + (α2 : ℂ) / 3 * hJ
 
 /-! ### §19.11(iii) Duplication formulas -/
 
@@ -917,6 +1030,11 @@ theorem incompleteEllipticPi_duplication {k θ ψ α2 : ℝ} (hk : k ^ 2 < 1) (h
     incompleteEllipticPi ψ α2 k =
       2 * incompleteEllipticPi θ α2 k + α2 *
           symmetricEllipticRC ((γ - δ : ℝ) : ℂ) ((γ : ℝ) : ℂ) := by
-  sorry
+  have H := incompleteEllipticPi_add hk hθ hθ hψ
+    (hs.trans (duplicationSin_eq_additionSin k θ)) (hc.trans (duplicationCos_eq_additionCos hk θ))
+    hα (by simpa only [pow_two, mul_assoc] using hαψ)
+  dsimp only at H ⊢
+  simp only [pow_two] at H ⊢
+  linear_combination -H
 
 end DLMF.EllipticIntegrals

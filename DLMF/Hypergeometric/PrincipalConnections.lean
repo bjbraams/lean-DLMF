@@ -7,6 +7,8 @@ module
 
 public import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.Basic.ParameterContinuity
+import DLMFMathlib.Analysis.Complex.IntegerLattice
 
 /-!
 # Principal Gauss connection formulas and resonant limits
@@ -260,7 +262,23 @@ Chapter 5, §5.5, pp. 84–88. -/
 theorem tendsto_connection_inv (a b c : ℂ) {z : ℂ} (hz : -z ∈ slitPlane) :
     Tendsto (fun v : ℂ => GaussConnection.atInfinity a v c z) (𝓝[≠] b)
       (𝓝 (regularizedGaussHypergeometric a b c z)) := by
-  sorry
+  have hcut : z ∈ cutPlane := by
+    apply mem_cutPlane.mpr
+    rw [mem_slitPlane_iff] at hz ⊢
+    simp only [neg_re, neg_im, sub_re, one_re, sub_im, one_im, zero_sub, neg_ne_zero] at hz ⊢
+    rcases hz with h | h
+    · left; linarith
+    · exact Or.inr h
+  have ht : Tendsto (fun v : ℂ => v - a) (𝓝[≠] b) (𝓝[≠] (b - a)) := by
+    simpa only [Homeomorph.map_punctured_nhds_eq] using!
+      (Filter.tendsto_map (f := Homeomorph.subRight a) (x := 𝓝[≠] b))
+  have heq : (fun v : ℂ => regularizedGaussHypergeometric a v c z) =ᶠ[𝓝[≠] b]
+      (fun v : ℂ => GaussConnection.atInfinity a v c z) := by
+    filter_upwards [ht.eventually (eventually_mem_integerComplement_nhdsNE (b - a))] with v hv
+    exact regularizedGaussHypergeometric_eq_connection_inv a v c
+      (forall_of_mem_integerComplement hv) hz
+  exact ((continuousAt_regularizedGaussHypergeometric_upper_parameter a b c hcut).tendsto.mono_left
+    nhdsWithin_le_nhds).congr' heq
 
 /-- The full principal zero-to-one connection formula with its sine factor
 cleared. Both principal arguments remain in their cut planes. Kristensson,
@@ -368,6 +386,15 @@ theorem tendsto_connection_one_sub (a b c : ℂ) {z : ℂ}
     (hz : z ∈ cutPlane) (h₁z : 1 - z ∈ cutPlane) :
     Tendsto (fun v : ℂ => GaussConnection.atOne a v c z) (𝓝[≠] b)
       (𝓝 (regularizedGaussHypergeometric a b c z)) := by
-  sorry
+  have ht : Tendsto (fun v : ℂ => c - a - v) (𝓝[≠] b) (𝓝[≠] (c - a - b)) := by
+    simpa only [Homeomorph.map_punctured_nhds_eq] using!
+      (Filter.tendsto_map (f := Homeomorph.subLeft (c - a)) (x := 𝓝[≠] b))
+  have heq : (fun v : ℂ => regularizedGaussHypergeometric a v c z) =ᶠ[𝓝[≠] b]
+      (fun v : ℂ => GaussConnection.atOne a v c z) := by
+    filter_upwards [ht.eventually (eventually_mem_integerComplement_nhdsNE (c - a - b))] with v hv
+    exact regularizedGaussHypergeometric_eq_connection_one_sub a v c
+      (forall_of_mem_integerComplement hv) hz h₁z
+  exact ((continuousAt_regularizedGaussHypergeometric_upper_parameter a b c hz).tendsto.mono_left
+    nhdsWithin_le_nhds).congr' heq
 
 end DLMF.Hypergeometric

@@ -7,13 +7,18 @@ module
 
 public import DLMF.Elementary.LambertW.Asymptotics
 public import DLMF.Elementary.LambertW.GammaCoefficients
+import DLMF.Gamma.SaddleCoefficients
+import DLMF.Gamma.SectorExpansions
+import DLMFMathlib.Analysis.Complex.IteratedDeriv
 
 /-!
 # Series, asymptotic expansions and integrals of Lambert W
 
 This file proves the Maclaurin and power series of the Lambert W function, the expansions at the
 branch point `-1/e`, the large-argument and small-argument asymptotic expansions, antiderivatives
-and integral representations (DLMF §4.13).
+and integral representations (DLMF §4.13). The exact Stirling-coefficient identity uses the real
+Gamma saddle inverse and Mathlib's iterated-derivative restriction API, through
+`Complex.iteratedDeriv_re_comp_ofReal_of_differentiableOn`.
 
 ## Main definitions
 
@@ -492,7 +497,84 @@ theorem lambertC_recurrence {n : ℕ} (hn : 2 ≤ n) :
 @[dlmf 4.13.E9]
 theorem lambertC_stirling (n : ℕ) :
     (DLMF.Core.oddProduct n) * lambertC (2 * n + 1) = DLMF.Gamma.stirlingG n := by
-  sorry
+  have hC (n : ℕ) :
+      lambertC n = iteratedDeriv n DLMF.Gamma.Real.gammaSaddleInverse 0 / n.factorial := by
+    let g := DLMF.Gamma.Real.gammaSaddleInverse
+    let F : ℂ → ℂ := fun z => exp (DLMF.Confluent.gammaUniformInverseLog z)
+    have hg0 : g 0 = 1 := (DLMF.Gamma.Real.gammaSaddleInverse_spec 0).2.2
+    have hg : Continuous g := DLMF.Gamma.Real.continuous_gammaSaddleInverse
+    have hlog : Tendsto (fun u : ℝ => Complex.log (g u)) (𝓝 0) (𝓝 0) := by
+      have hc : ContinuousAt (fun u : ℝ => Complex.log (g u)) 0 :=
+        (continuousAt_clog (by rw [hg0]; norm_num [mem_slitPlane_iff])).comp
+          (continuous_ofReal.continuousAt.comp hg.continuousAt)
+      simpa only [hg0, Complex.ofReal_one, Complex.log_one] using hc.tendsto
+    have hi : Tendsto (fun u : ℝ => DLMF.Confluent.gammaUniformInverseLog u) (𝓝 0) (𝓝 0) := by
+      have hc := (DLMF.Confluent.gammaUniformInverseLog_spec.2.2 0
+        (by simp; positivity)).1.continuousAt
+      simpa only [DLMF.Confluent.gammaUniformInverseLog_spec.1] using!
+        hc.tendsto.comp continuous_ofReal.continuousAt.tendsto
+    obtain ⟨f, _, _, _, hleft, _⟩ :=
+      DLMF.Confluent.IncompleteGammaUniform.gammaUniformEta_exists_local_inverse
+    have hball : ∀ᶠ u : ℝ in 𝓝 0, ‖(u : ℂ)‖ < 2 * Real.sqrt Real.pi := by
+      have hr : 0 < 2 * Real.sqrt Real.pi := by positivity
+      have ht : Tendsto ofReal (𝓝 (0 : ℝ)) (𝓝 (0 : ℂ)) :=
+        continuous_ofReal.continuousAt.tendsto
+      simpa only [Metric.mem_ball, dist_zero_right] using
+        ht.eventually (Metric.ball_mem_nhds (0 : ℂ) hr)
+    have heq : (fun u : ℝ => g u) =ᶠ[𝓝 0] (fun u => (F u).re) := by
+      filter_upwards [hlog.eventually hleft, hi.eventually hleft, hball] with u hu₁ hu₂ hub
+      have heta : DLMF.Confluent.gammaUniformEtaOnLog (Complex.log (g u)) = (u : ℂ) := by
+        rw [← DLMF.Gamma.Real.gammaSaddleCoordinate_eq_gammaUniformEtaOnLog
+          (DLMF.Gamma.Real.gammaSaddleInverse_spec u).1,
+          (DLMF.Gamma.Real.gammaSaddleInverse_spec u).2.1]
+      have hu : Complex.log (g u) = DLMF.Confluent.gammaUniformInverseLog u := by
+        rw [heta] at hu₁
+        rw [(DLMF.Confluent.gammaUniformInverseLog_spec.2.2 u hub).2.2] at hu₂
+        exact hu₁.symm.trans hu₂
+      have hv : (g u : ℂ) = F u := by
+        dsimp only [F]
+        rw [← hu, Complex.exp_log (by exact_mod_cast
+          (DLMF.Gamma.Real.gammaSaddleInverse_spec u).1.ne')]
+      exact congrArg Complex.re hv
+    have hF : DifferentiableOn ℂ F (Metric.ball 0 (2 * Real.sqrt Real.pi)) := by
+      intro z hz
+      exact ((DLMF.Confluent.gammaUniformInverseLog_spec.2.2 z
+        (by simpa using hz)).1.cexp).differentiableWithinAt
+    have hd := heq.iteratedDeriv_eq n
+    rw [Complex.iteratedDeriv_re_comp_ofReal_of_differentiableOn Metric.isOpen_ball hF n
+      (by simp; positivity)] at hd
+    have hC := congrArg Complex.re (ofReal_lambertC n)
+    simp only [Complex.ofReal_re, DLMF.Confluent.gammaUniformAlpha, Complex.div_natCast_re] at hC
+    simp only [F, g, Complex.ofReal_zero] at hd
+    rw [← hd] at hC
+    exact hC
+  have hfac (m : ℕ) : DLMF.Core.oddProduct m * (2 ^ m * m.factorial) =
+      ((2 * m + 1).factorial : ℂ) := by
+    induction m with
+    | zero => norm_num [DLMF.Core.oddProduct]
+    | succ m ih =>
+      have hp : DLMF.Core.oddProduct (m + 1) =
+          DLMF.Core.oddProduct m * (2 * (m : ℂ) + 3) := by
+        rw [DLMF.Core.oddProduct, Finset.prod_range_succ]
+        simp only [Nat.cast_add, Nat.cast_one]
+        congr 1
+        ring
+      rw [hp, pow_succ, Nat.factorial_succ,
+        show 2 * (m + 1) + 1 = (2 * m + 1) + 1 + 1 by omega,
+        Nat.factorial_succ, Nat.factorial_succ]
+      push_cast
+      rw [← ih]
+      ring
+  have h := DLMF.Gamma.gammaStirlingCoeff_eq_gammaSaddleInverse_iteratedDeriv n
+  rw [DLMF.Gamma.gammaStirlingCoeff_eq_stirlingG] at h
+  rw [h, hC]
+  push_cast
+  have hf : ((2 * n + 1).factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+  have hn : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+  field_simp [hf, hn]
+  linear_combination
+    ((iteratedDeriv (2 * n + 1) DLMF.Gamma.Real.gammaSaddleInverse (0 : ℝ) : ℝ) : ℂ) * hfac n
+
 
 /-- Convergent analytic branch-point parametrization on the full complex t-disk. -/
 @[dlmf 4.13.E6]

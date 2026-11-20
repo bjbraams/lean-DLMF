@@ -8,18 +8,24 @@ module
 public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import DLMF.OrthogonalPolynomials.Hahn.HahnAndMeixner
+import DLMF.OrthogonalPolynomials.WilsonMoments
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
-# Wilson and continuous Hahn squared norms
+# Wilson and continuous Hahn squared norms, and Wilson parameter symmetry
 
 Andrews, Askey and Roy, *Special Functions*, Theorem 3.8.2 and §6.10.
 The Wilson constant polynomial gives Wilson's beta integral. The degree-zero
 continuous Hahn norm cancels the removable factor `(A−1)Γ(A−1)` first.
+The denominator-free Wilson sum continues parameter permutation invariance
+from positive real parts to the finite regular domain.
 -/
 
 public section
 
 open Complex MeasureTheory Filter DLMF.Hypergeometric
+open scoped Topology
 
 noncomputable section
 
@@ -42,7 +48,68 @@ theorem wilson_integral_mul {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b)
           Complex.Gamma (n + (b : ℂ) + d) * Complex.Gamma (n + (c : ℂ) + d) /
           Complex.Gamma ((a : ℂ) + b + c + d + 2 * n)
       else 0 := by
-  sorry
+  simpa only [WilsonOrthogonality.verticalWeight_eq_norm_sq] using
+    WilsonOrthogonality.integral_Ioi_wilson_mul_verticalWeight
+      (a := (a : ℂ)) (b := (b : ℂ)) (c := (c : ℂ)) (d := (d : ℂ))
+      (by simpa only [ofReal_re] using ha) (by simpa only [ofReal_re] using hb)
+      (by simpa only [ofReal_re] using hc) (by simpa only [ofReal_re] using hd) m n
+
+/-- Wilson's finite sum with the Pochhammer quotients expanded into polynomial factors. -/
+private def wilsonClearedSum (u : Fin 4 → ℂ) (n : ℕ) (x : ℂ) : ℂ :=
+  ∑ k ∈ Finset.range (n + 1),
+    pochhammer (u 0 + u 1 + k) (n - k) * pochhammer (u 0 + u 2 + k) (n - k) *
+      pochhammer (u 0 + u 3 + k) (n - k) *
+        (pochhammer (-(n : ℂ)) k * pochhammer (n + u 0 + u 1 + u 2 + u 3 - 1) k / k.factorial) *
+        ∏ j ∈ Finset.range k, ((u 0 + j) ^ 2 + x)
+
+/-- Clearing the summand's Pochhammer quotients preserves the Wilson polynomial on the finite
+regular domain. -/
+private theorem wilsonClearedSum_eq {u : Fin 4 → ℂ} {n : ℕ}
+    (hreg : ∀ i j : Fin 4, i ≠ j → ∀ k ≤ n, pochhammer (u i + u j) k ≠ 0) (x : ℂ) :
+    wilsonClearedSum u n x = wilson (u 0) (u 1) (u 2) (u 3) n x := by
+  unfold wilsonClearedSum wilson
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hkn := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+  have hsplit (t : ℂ) :
+      pochhammer t n = pochhammer t k * pochhammer (t + k) (n - k) := by
+    rw [← pochhammer_add, Nat.add_sub_cancel' hkn]
+  rw [hsplit (u 0 + u 1), hsplit (u 0 + u 2), hsplit (u 0 + u 3)]
+  field_simp [hreg 0 1 (by decide) k hkn, hreg 0 2 (by decide) k hkn,
+    hreg 0 3 (by decide) k hkn, Nat.cast_ne_zero.mpr k.factorial_ne_zero]
+
+/-- Substituting entire functions for the parameters into the denominator-free Wilson sum
+gives an entire function. -/
+private theorem differentiable_wilsonClearedSum {u : ℂ → Fin 4 → ℂ}
+    (hu : ∀ i, Differentiable ℂ fun t => u t i) (n : ℕ) (x : ℂ) :
+    Differentiable ℂ (fun t => wilsonClearedSum (u t) n x) := by
+  have hpoch {g : ℂ → ℂ} (hg : Differentiable ℂ g) (k : ℕ) :
+      Differentiable ℂ (fun t => pochhammer (g t) k) :=
+    ((ascPochhammer ℂ k).differentiable).comp hg
+  simp only [wilsonClearedSum]
+  apply Differentiable.fun_sum
+  intro k _
+  have hpar (i : Fin 4) :
+      Differentiable ℂ (fun t => pochhammer (u t 0 + u t i + k) (n - k)) :=
+    hpoch (((hu 0).add (hu i)).add_const _) _
+  have hmid : Differentiable ℂ (fun t => pochhammer (-(n : ℂ)) k *
+      pochhammer ((n : ℂ) + u t 0 + u t 1 + u t 2 + u t 3 - 1) k / k.factorial) := by
+    have h : Differentiable ℂ (fun t => (n : ℂ) + u t 0 + u t 1 + u t 2 + u t 3 - 1) := by
+      fun_prop
+    exact ((differentiable_const _).mul (hpoch h k)).div_const _
+  refine ((((hpar 1).mul (hpar 2)).mul (hpar 3)).mul hmid).mul ?_
+  apply Differentiable.fun_finsetProd
+  intro j _
+  exact (((hu 0).add_const _).pow 2).add_const x
+
+/-- Positive real parts ensure all Pochhammer denominators in the Wilson sum are nonzero. -/
+private theorem wilson_regular_of_re_pos {u : Fin 4 → ℂ}
+    (hu : ∀ i, 0 < (u i).re) (n : ℕ) :
+    ∀ i j : Fin 4, i ≠ j → ∀ k ≤ n, pochhammer (u i + u j) k ≠ 0 := by
+  intro i j _ k _
+  refine pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos ?_) k
+  rw [add_re]
+  exact add_pos (hu i) (hu j)
 
 /-- Wilson polynomials are invariant under every parameter permutation on the finite
 regular domain. Andrews–Askey–Roy, *Special Functions*, Definition 3.8.1
@@ -52,7 +119,36 @@ theorem wilson_parameter_permutation (u : Fin 4 → ℂ) (σ : Equiv.Perm (Fin 4
     (hreg : ∀ i j : Fin 4, i ≠ j → ∀ k ≤ n, pochhammer (u i + u j) k ≠ 0) :
     wilson (u (σ 0)) (u (σ 1)) (u (σ 2)) (u (σ 3)) n x =
       wilson (u 0) (u 1) (u 2) (u 3) n x := by
-  sorry
+  let p (t : ℂ) (i : Fin 4) := 1 + t * (u i - 1)
+  let F (t : ℂ) := wilsonClearedSum (p t ∘ σ) n x
+  let G (t : ℂ) := wilsonClearedSum (p t) n x
+  have hp (i : Fin 4) : Differentiable ℂ (fun t => p t i) := by
+    dsimp only [p]
+    fun_prop
+  have hF : AnalyticOnNhd ℂ F Set.univ := analyticOnNhd_univ_iff_differentiable.mpr
+    (differentiable_wilsonClearedSum (fun i => hp (σ i)) n x)
+  have hG : AnalyticOnNhd ℂ G Set.univ := analyticOnNhd_univ_iff_differentiable.mpr
+    (differentiable_wilsonClearedSum hp n x)
+  have hpos : ∀ᶠ t in 𝓝 (0 : ℂ), ∀ i, 0 < (p t i).re := by
+    rw [Filter.eventually_all]
+    intro i
+    have hpos₀ : 0 < (p 0 i).re := by simp [p]
+    exact ((continuous_re.comp (hp i).continuous).tendsto 0).eventually (Ioi_mem_nhds hpos₀)
+  have hnear : F =ᶠ[𝓝 (0 : ℂ)] G := by
+    filter_upwards [hpos] with t ht
+    change wilsonClearedSum (p t ∘ σ) n x = wilsonClearedSum (p t) n x
+    have hreg' := wilson_regular_of_re_pos (u := p t ∘ σ) (fun i => ht (σ i)) n
+    rw [wilsonClearedSum_eq hreg', wilsonClearedSum_eq (wilson_regular_of_re_pos ht n)]
+    exact WilsonOrthogonality.wilson_parameter_permutation_of_re_pos (p t) σ ht n x
+  have h := hF.eqOn_of_preconnected_of_eventuallyEq hG isPreconnected_univ
+    (Set.mem_univ 0) hnear (Set.mem_univ 1)
+  have he : p 1 = u := by funext i; simp [p]
+  have hperm (i j : Fin 4) (hij : i ≠ j) (k : ℕ) (hk : k ≤ n) :
+      pochhammer ((u ∘ σ) i + (u ∘ σ) j) k ≠ 0 :=
+    hreg (σ i) (σ j) (fun e => hij (σ.injective e)) k hk
+  change wilsonClearedSum (p 1 ∘ σ) n x = wilsonClearedSum (p 1) n x at h
+  rw [he, wilsonClearedSum_eq hperm, wilsonClearedSum_eq hreg] at h
+  exact h
 
 /-- The full continuous Hahn orthogonality norm, with its degree-zero Gamma quotient
 canceled at the exceptional value A=1. Andrews–Askey–Roy, *Special Functions*,

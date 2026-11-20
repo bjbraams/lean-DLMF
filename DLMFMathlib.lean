@@ -19,6 +19,7 @@ public import DLMFMathlib.Analysis.Complex.LatticeMultipliers
 public import DLMFMathlib.Combinatorics.SimpleGraph.MatchingInvolution
 public import DLMFMathlib.Combinatorics.BinomialDifferences
 public import DLMFMathlib.Analysis.Calculus.SecondDerivative
+public import DLMFMathlib.Analysis.Calculus.MonotoneDerivativeChain
 public import DLMFMathlib.Analysis.Calculus.DSlope
 public import DLMFMathlib.Analysis.Convex.RecurrenceUniqueness
 public import DLMFMathlib.Analysis.Calculus.PolynomialQuotient
@@ -307,6 +308,7 @@ public import DLMFMathlib.Analysis.Fourier.EntirePeriodic
 public import DLMFMathlib.Analysis.Fourier.Pairing
 public import DLMFMathlib.Analysis.Fourier.Sign
 public import DLMFMathlib.Analysis.Fourier.PoissonSummation
+public import DLMFMathlib.Analysis.Fourier.AlternatingGaussianPoisson
 public import DLMFMathlib.Analysis.Calculus.IntegrableDerivatives
 public import DLMFMathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 public import DLMFMathlib.Analysis.InnerProductSpace.CauchySchwarz
@@ -350,6 +352,8 @@ public import DLMFMathlib.Analysis.ODE.LinearGlobal
 public import DLMFMathlib.Analysis.ODE.ParamHolomorphic
 public import DLMFMathlib.Analysis.ODE.PerturbedOscillator
 public import DLMFMathlib.Analysis.ODE.BallLinear
+public import DLMFMathlib.Analysis.ODE.BallInitialValue
+public import DLMFMathlib.Analysis.ODE.FrobeniusExistence
 public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 public import DLMFMathlib.Analysis.ODE.SoninePolya
 public import DLMFMathlib.Analysis.ODE.SturmComparison
@@ -370,6 +374,7 @@ public import DLMFMathlib.Analysis.SpecificLimits.Oscillation
 public import DLMFMathlib.Analysis.SpecificLimits.PowMulPowChoose
 public import DLMFMathlib.Analysis.SpecificLimits.Pincherle
 public import DLMFMathlib.Analysis.SpecificLimits.PoincarePerron
+public import DLMFMathlib.Analysis.SpecificLimits.RecurrenceRatios
 public import DLMFMathlib.Analysis.SpecificLimits.QuarterRecurrence
 public import DLMFMathlib.MeasureTheory.Function.JacobianSqrt
 public import DLMFMathlib.MeasureTheory.Function.L2Space
@@ -401,6 +406,7 @@ public import DLMFMathlib.Analysis.Calculus.Deriv.Sign
 public import DLMFMathlib.Analysis.Calculus.Deriv.SignPropagation
 public import DLMFMathlib.Analysis.Complex.IdentityTheoremStrip
 public import DLMFMathlib.Analysis.Complex.NonInteger
+public import DLMFMathlib.Analysis.Complex.IntegerLattice
 public import DLMFMathlib.Analysis.Complex.SeparatingContour
 public import DLMFMathlib.Analysis.ODE.SturmLiouville
 public import DLMFMathlib.Analysis.ODE.SturmGrowth
@@ -782,6 +788,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   multiplicity form of Faà di Bruno's formula over characteristic-zero normed fields.
 * `DLMFMathlib.Analysis.Calculus.IntegrableDerivatives`: integrability of an intermediate
   derivative from the value and second derivative.
+* `DLMFMathlib.Analysis.Fourier.AlternatingGaussianPoisson`: alternating Gaussian convergence,
+  half-integer Poisson summation and square-root majorants.
 * `DLMFMathlib.Analysis.Fourier.PoissonSummation`: normal convergence of translates and
   Poisson summation from integrable first and second derivatives.
 * `DLMFMathlib.Analysis.Fourier.Sign`: exponential damping and the Fourier principal-value
@@ -988,6 +996,10 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.RingTheory.Binomial`: falling-factorial and shifted binomial coefficient identities.
 * `DLMFMathlib.Analysis.ODE.BallLinear`: solutions on a ball of linear second-order ODEs with
   holomorphic coefficients.
+* `DLMFMathlib.Analysis.ODE.BallInitialValue`: arbitrary interior initial jets on discs and
+  gluing on covers by discs through a common initial point.
+* `DLMFMathlib.Analysis.ODE.FrobeniusExistence`: normalized analytic Frobenius factors and
+  their differential residuals and Wronskians on the exponential cover.
 * `DLMFMathlib.Analysis.Complex.RoucheFilledHull`: Rouché's theorem on the filled hull of a
   compact set.
 * `DLMFMathlib.Analysis.Complex.LaurentAnnulus`: the Cauchy formula on an annulus and the
@@ -1040,6 +1052,7 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   interval excision at simple poles.
 * `DLMFMathlib.Analysis.ODE.SturmDeformationContinuity`: continuity of the `k`-th zero of a family
   of functions with simple zeros.
+* `DLMFMathlib.Analysis.SpecificLimits.RecurrenceRatios`: ratio corrections and Raabe’s test.
 * `DLMFMathlib.Analysis.SpecificLimits.PoincarePerron`: Perron's theorem for three-term
   recurrences (ratio limit of the minimal solution) and Pincherle's theorem for nested fractions.
 * `DLMFMathlib.MeasureTheory.Integral.ApproximateIdentity`: `L¹` convergence of approximate
@@ -1224,6 +1237,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   A reciprocal-exponential half-line integral.
 * `DLMFMathlib.Analysis.EulerMaclaurin.AbsolutelyContinuous`:
   Euler–Maclaurin with absolutely continuous highest antiderivative.
+* `DLMFMathlib.Analysis.Calculus.MonotoneDerivativeChain`: signs, absolute integrability,
+  and zero-jet uniqueness for decaying monotone derivative chains.
 * `DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder`:
   Strict periodic-Bernoulli kernel signs and first-omitted-term factors.
 * `DLMFMathlib.Analysis.Complex.AnalyticCubicCoordinates`:
@@ -1393,6 +1408,9 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 
 
 ## Shared order and integration APIs
+
+* `DLMFMathlib.Analysis.Complex.IntegerLattice`: punctured neighborhoods avoid the complex
+  integer lattice.
 
 * `DLMFMathlib.Order.Set.NthLeast`: finite-rank order statistics and their uniqueness.
 * `DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration`: continuous simple-zero branches.

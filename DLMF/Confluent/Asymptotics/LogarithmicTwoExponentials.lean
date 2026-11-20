@@ -35,7 +35,67 @@ theorem regularizedConfluent_eq_tricomi_continued (a b w : ℂ) (upper : Bool) :
       exp (s * π * I * a) * kummerUContinuedOnLog a b w / Gamma (b - a) +
       exp (s * π * I * (a - b) + exp w) *
         kummerUContinuedOnLog (b - a) b (w - s * π * I) / Gamma a := by
-  sorry
+  intro s
+  let L := fun v : ℂ => regularizedHGFun {a} {b} (exp v)
+  let R := fun v : ℂ =>
+    exp (s * π * I * a) * kummerUContinuedOnLog a b v / Gamma (b - a) +
+    exp (s * π * I * (a - b) + exp v) *
+      kummerUContinuedOnLog (b - a) b (v - s * π * I) / Gamma a
+  have hL : AnalyticOnNhd ℂ L Set.univ := by
+    have hM : Differentiable ℂ (fun z => regularizedHGFun {a} {b} z) :=
+      fun z => differentiableAt_regularizedConfluent a b z
+    exact analyticOnNhd_univ_iff_differentiable.mpr (hM.comp differentiable_exp)
+  have hR : AnalyticOnNhd ℂ R Set.univ := by
+    intro v _
+    have hU := (analyticAt_kummerUContinuedOnLog a b v).comp_of_eq
+      (analyticAt_const.prod (analyticAt_const.prod analyticAt_id)) rfl
+    have hV := (analyticAt_kummerUContinuedOnLog (b - a) b (v - s * π * I)).comp_of_eq
+      (analyticAt_const.prod (analyticAt_const.prod (analyticAt_id.sub analyticAt_const))) rfl
+    refine ((analyticAt_const.fun_mul hU).div_const).fun_add ?_
+    exact (((analyticAt_const.fun_add analyticAt_cexp).cexp).fun_mul hV).div_const
+  have hflip : (if !upper then (1 : ℂ) else -1) = -s := by cases upper <;> simp [s]
+  have hsre : s.re = 1 ∨ s.re = -1 := by cases upper <;> simp [s]
+  let v₀ : ℂ := ((s.re * π / 2 : ℝ) : ℂ) * I
+  have hv₀ : v₀.im = s.re * π / 2 := by simp [v₀]
+  have hπ := Real.pi_pos
+  have h₁ : |v₀.im| < π := by
+    rw [hv₀, abs_lt]
+    rcases hsre with h | h <;> rw [h] <;> constructor <;> linarith
+  have h₂ : |(v₀ - s * π * I).im| < π := by
+    rw [sub_im, hv₀, mul_I_im, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero, abs_lt]
+    rcases hsre with h | h <;> rw [h] <;> constructor <;> linarith
+  have h₃ : 0 < s.re * v₀.im := by
+    rw [hv₀]
+    rcases hsre with h | h <;> rw [h] <;> nlinarith
+  refine hL.eqOn_of_preconnected_of_eventuallyEq hR isPreconnected_univ (Set.mem_univ v₀) ?_
+    (Set.mem_univ w)
+  filter_upwards [
+    (continuous_im.abs.continuousAt.eventually (Iio_mem_nhds h₁)),
+    ((continuous_im.comp (continuous_id.sub continuous_const)).abs.continuousAt.eventually
+      (Iio_mem_nhds h₂)),
+    ((continuous_const.mul continuous_im).continuousAt.eventually (Ioi_mem_nhds h₃))]
+      with v hv₁ hv₂ hv₃
+  have hv₁' : |v.im| < π := hv₁
+  have hv₂' : |(v - s * π * I).im| < π := hv₂
+  have hv₃' : 0 < s.re * v.im := hv₃
+  have hlog := log_exp (abs_lt.mp hv₁').1 (abs_lt.mp hv₁').2.le
+  have harg : (exp v).arg = v.im := by simpa only [log_im] using congrArg Complex.im hlog
+  have hz : exp v ∈ slitPlane :=
+    mem_slitPlane_iff_arg.mpr ⟨by rw [harg]; exact (abs_lt.mp hv₁').2.ne, exp_ne_zero _⟩
+  have hsign : if !upper then (exp v).arg ≤ 0 else 0 < (exp v).arg := by
+    cases upper <;> simp [s, harg] at hv₃' ⊢ <;> linarith
+  dsimp only [L, R]
+  rw [kummerUContinuedOnLog_eq_principal a b hv₁',
+    kummerUContinuedOnLog_eq_principal (b - a) b hv₂',
+    regularizedHGFun_eq_kummerU_connection a b hz (!upper) hsign, hflip, exp_add]
+  have hev : exp (-s * π * I) * exp v = exp (v - s * π * I) := by
+    rw [← exp_add]
+    congr 1
+    ring
+  rw [hev]
+  rw [show - -s * a * π * I = s * π * I * a by ring,
+    show -s * (b - a) * π * I = s * π * I * (a - b) by ring]
+  ring
 
 /-- Full two-exponential asymptotics on either lifted sector of opening `2π-2δ`.
 The bound is absolute relative to both exponential scales and remains valid at zeros

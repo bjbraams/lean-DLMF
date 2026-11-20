@@ -30,6 +30,9 @@ Analytic solutions over a complete normed field satisfy the same basis principle
 preconnected open sets, by the proved power-series uniqueness theorem and Cramer's formulas.
 For continuous real-time equations, linear independence is equivalent to a nonzero
 Wronskian at any chosen point, over an arbitrary real normed coefficient field.
+
+`linear_ode_iff_existsUnique_linearCombination_of_wronskian_ne_zero` takes the derivatives of the
+fundamental pair as data and gives the full characterization of global `C²` solutions.
 -/
 
 @[expose] public noncomputable section
@@ -104,6 +107,52 @@ theorem existsUnique_linearCombination_of_wronskian_ne_zero
     · apply (eq_div_iff hW').2
       dsimp [W, wronskian]
       linear_combination (deriv f x₀) * h₀ - f x₀ * h₁
+
+/-- A fundamental pair with prescribed derivatives characterizes all global `C²` solutions
+of a second-order linear equation by their unique linear combination coordinates. -/
+theorem linear_ode_iff_existsUnique_linearCombination_of_wronskian_ne_zero
+    {𝕜 : Type*} [RCLike 𝕜] {p q f f' g g' y : ℝ → 𝕜} {x₀ : ℝ}
+    (hp : Continuous p) (hq : Continuous q) (hy : ContDiff ℝ 2 y)
+    (hf : ∀ x, HasDerivAt f (f' x) x ∧ HasDerivAt f' (p x * f' x + q x * f x) x)
+    (hg : ∀ x, HasDerivAt g (g' x) x ∧ HasDerivAt g' (p x * g' x + q x * g x) x)
+    (hW : f x₀ * g' x₀ - g x₀ * f' x₀ ≠ 0) :
+    (∀ x, iteratedDeriv 2 y x = p x * deriv y x + q x * y x) ↔
+      ∃! c : 𝕜 × 𝕜, ∀ x, y x = c.1 * f x + c.2 * g x := by
+  have hdata (u u' : ℝ → 𝕜) (hu : ∀ x, HasDerivAt u (u' x) x ∧
+      HasDerivAt u' (p x * u' x + q x * u x) x) :
+      ContDiff ℝ 2 u ∧ ∀ x, iteratedDeriv 2 u x = p x * deriv u x + q x * u x := by
+    have hd : Differentiable ℝ u := fun x => (hu x).1.differentiableAt
+    have hd' : Differentiable ℝ u' := fun x => (hu x).2.differentiableAt
+    have hdu : deriv u = u' := funext fun x => (hu x).1.deriv
+    have hdu' : deriv u' = fun x => p x * u' x + q x * u x := funext fun x => (hu x).2.deriv
+    constructor
+    · change ContDiff ℝ (1 + 1) u
+      rw [contDiff_succ_iff_deriv, hdu]
+      refine ⟨hd, by simp, contDiff_one_iff_deriv.mpr ⟨hd', ?_⟩⟩
+      rw [hdu']
+      exact (hp.mul hd'.continuous).add (hq.mul hd.continuous)
+    · intro x
+      rw [iteratedDeriv_succ, iteratedDeriv_succ, iteratedDeriv_zero, hdu, hdu']
+  constructor
+  · intro hode
+    obtain ⟨hfc, hfeq⟩ := hdata f f' hf
+    obtain ⟨hgc, hgeq⟩ := hdata g g' hg
+    have h := existsUnique_linearCombination_of_wronskian_ne_zero isOpen_univ
+      ordConnected_univ hp.continuousOn hq.continuousOn hfc.contDiffOn hgc.contDiffOn
+      hy.contDiffOn (fun x _ => hfeq x) (fun x _ => hgeq x) (fun x _ => hode x)
+      (Set.mem_univ x₀) (by simpa only [wronskian, (hf x₀).1.deriv, (hg x₀).1.deriv] using hW)
+    simpa only [Set.mem_univ, true_implies] using h
+  · rintro ⟨c, hc, _⟩ x
+    have he : y = fun t => c.1 * f t + c.2 * g t := funext hc
+    have hd : deriv y = fun t => c.1 * f' t + c.2 * g' t := by
+      rw [he]
+      exact funext fun t =>
+        (((hf t).1.const_mul c.1).add ((hg t).1.const_mul c.2)).deriv
+    have hdd : deriv (fun t => c.1 * f' t + c.2 * g' t) x =
+        c.1 * (p x * f' x + q x * f x) + c.2 * (p x * g' x + q x * g x) :=
+      (((hf x).2.const_mul c.1).add ((hg x).2.const_mul c.2)).deriv
+    rw [iteratedDeriv_succ, iteratedDeriv_succ, iteratedDeriv_zero, hd, hc, hdd]
+    ring
 
 /-- Analytic solutions of a second-order linear equation have unique coordinates in
 an analytic pair whose Wronskian is nonzero at one point. The coefficients of the

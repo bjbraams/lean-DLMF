@@ -12,6 +12,7 @@ public import Carlson.Elliptic.Asymptotic
 public import DLMF.EllipticIntegrals.SymmetricAddition
 public import DLMF.EllipticIntegrals.SymmetricSpecialCasesRD
 public import DLMF.EllipticIntegrals.SymmetricInequalities
+public import DLMF.EllipticIntegrals.SymmetricThirdKindParameterBounds
 
 /-!
 # Asymptotic approximations of the symmetric elliptic integrals (DLMF §19.27)
@@ -231,11 +232,6 @@ def ellAsymB (y z : ℝ) : ℝ := (y + z) / 2
 @[expose,
   dlmf 19.27.E1]
 def ellAsymC (x y z : ℝ) : ℝ := (x + y + z) / 3
-
-/-- DLMF 19.27.1: `f = (xyz)^{1/3}`. -/
-@[expose,
-  dlmf 19.27.E1]
-def ellAsymF (x y z : ℝ) : ℝ := (x * y * z) ^ (1 / 3 : ℝ)
 
 /-- DLMF 19.27.1: `g = (xy)^{1/2}`. -/
 @[expose,
@@ -926,24 +922,5 @@ theorem symmetricEllipticRD_asymp_small_x {y z : ℝ} (hy : 0 < y) (hz : 0 < z) 
     field_simp
     nlinarith [Real.sq_sqrt hx]
   exact HId
-
-
-/-! ### §19.27(v) `R_J` -/
-
-/-- DLMF 19.27.12, corrected to Carlson–Gustafson (1994, (42)); see the module docstring.
-For `x, y, z > 0` and `0 < p < f`,
-`R_J(x, y, z, p) = (3/(2√(xyz)))(ln(4f/p) - 2 + r)` with
-`-ln(f/H) ≤ r ≤ (3p/(2(f - p))) ln(f/p)`, where `H = 3/(x⁻¹ + y⁻¹ + z⁻¹)`.
-Thus `R_J = (3/(2√(xyz)))(ln(4f/p) - 2 + O(1))` as `p/f → 0`.
-The printed relative error `O(p/f)` requires `x = y = z`. -/
-@[dlmf 19.27.E12]
-theorem symmetricEllipticRJ_small_p_bounds {x y z p : ℝ} (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
-    (hp : 0 < p) (hpf : p < ellAsymF x y z) :
-    ∃ r : ℝ, symmetricEllipticRJ x y z p =
-        ((3 / (2 * √(x * y * z)) * (Real.log (4 * ellAsymF x y z / p) - 2 + r) : ℝ) : ℂ) ∧
-      -Real.log (ellAsymF x y z / (3 / (x⁻¹ + y⁻¹ + z⁻¹))) ≤ r ∧
-      r ≤ 3 * p / (2 * (ellAsymF x y z - p)) * Real.log (ellAsymF x y z / p) := by
-  sorry
-
 
 end DLMF.EllipticIntegrals

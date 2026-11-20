@@ -14141,3 +14141,217 @@ Bernoulli adapter. PrincipalConnections and SecondOrderRecurrence suppress only
 inherited admission warnings during their additional strict checks. No suppression
 was added to library sources. All completed proofs have standard-only compiled
 axiom dependencies. No commits, dependency changes or toolchain changes were made.
+
+## Continued parallel proof run, 2026-11-19
+
+The continuation starts at committed baseline
+`b6c17135fa6a4f6d7609313b4c3f6ea5218832ac`, with 1,766 direct admissions.
+The saved proofs remove 19 original admissions, leaving 1,747. The detailed
+inventory and validation record are in `ProofRun20261119Continuation.json`.
+
+The two principal Gauss connection parameter limits are proved on their original
+cut domains. Euler-integral parameter continuity in a strict convergence region
+descends through the existing contiguous relations. Closed discreteness of the
+complex integer lattice permits the nonresonant connection identities in punctured
+parameter neighborhoods, including terminating parameters and reciprocal-Gamma
+zeros. PrincipalConnections is admission-free. The existing contiguous-c and
+upper-parameter-shift theorems move unchanged into Basic/Contiguous, where their
+foundational proofs support Basic/ParameterContinuity. Both new foundational
+leaves are registered in the area's Basic umbrella.
+
+Four elementary-function admissions are removed. The inverse-hyperbolic Gauss
+identity, its generalized-hypergeometric square and the square's natural-order
+series follow from the arcsine primitive, Clausen identity and disc-series bridge.
+The Lambert coefficient identity identifies its saddle-inverse coefficients with
+the canonical Stirling coefficients; the real/complex inverse comparison retains
+the exact factorial normalization. The Lambert Series file remains at 1,156 lines,
+below the hard 1,500-line limit.
+
+All five CircuitMonodromy admissions are proved: a global normalized lifted
+basis, the integer circuit representation, the second-circuit recurrence, and
+both nonresonant diagonal and resonant triangular normal forms. BallInitialValue
+moves disc initial jets by analytic uniqueness. FrobeniusExistence constructs
+normalized analytic scalar factors from the existing coefficient majorants and
+resonant recursion. The resonant proof includes repeated roots and either sign
+of the integral exponent gap. All original root-sum and nonvanishing assumptions
+are preserved. CircuitMonodromy, BallInitialValue and FrobeniusExistence are
+admission-free and remain below 1,000 lines.
+
+Eight polynomial-summation admissions are removed. These comprise the Euler and
+Boole one-cell formulas, antiperiodic Euler regularity, shifted infinite Boole
+summation, finite and infinite local Euler–Maclaurin summation, and finite and
+infinite first-omitted-term factors. PolynomialRemainders retains only its
+alternating odd-harmonic remainder admission. Its shifted endpoint conventions,
+one-sided derivative hypotheses and ordinary convergence assumptions are unchanged.
+
+The new MonotoneDerivativeChain module proves derivative signs, absolute
+integrability and zero-jet uniqueness on a ray. Its uniqueness theorem allows any
+real normed target space without completeness. StrictRemainder provides finite
+and infinite even-kernel identities for complete real normed target spaces.
+For the strict scalar factors, only the zeroth chain member is assumed
+nonnegative; even jets inherit its sign. The zero-jet case gives a valid factor
+of one half, and comparing successive strictly signed remainders gives a factor
+strictly between zero and one. The original redundant continuity premises remain
+in the existing theorem heads; the new chain lemmas derive continuity from the
+within-derivative hypotheses.
+
+All new modules are registered. Existing public theorem heads, hypotheses,
+DLMF tags and definition bodies are preserved, as are the two relocated
+contiguous-theorem docstrings. No public declaration is renamed. The previously
+reported Legendre one-sided convergence statement remains unchanged; this run
+found no new suspected-false statement. No commits, dependency changes or
+toolchain changes were made.
+
+Final validation passes the ordinary full build (20,250 jobs), all 15 changed
+Lean modules and the DLMF, DLMFMathlib and DLMF.Basic entry points. All 15
+actual-source checks pass. The compiled axiom audit checks exactly 86 declarations,
+including the two new private helpers, and finds only propext, Classical.choice
+and Quot.sound. The preservation audit checks 29,131 original public declarations,
+records 63 new public helpers and two unchanged canonical relocations, and reports
+no issues. Source hashes remain fixed throughout the final validation.
+
+The import survey and the complete 2,445-module graph find no missing modules,
+file cycles, foundational violations or forbidden imports in the Basic closure.
+All 41 two-way area pairs are unchanged. All files satisfy the 1,500-line limit,
+all changed Lean sources satisfy the 100-column limit, and all four preservation
+regressions pass. Integration corrections were confined to namespace/notation
+visibility and a local binder collision; they changed no mathematical statement.
+
+ArgumentContinuation and LambertW/Series retain optional tactic-unused diagnostics
+in unchanged proofs. Both pass the package and ordinary actual-source checks;
+the moved contiguous declarations and the complete Lambert theorem also pass
+strict canonical module-mode checks. PolynomialRemainders passes the additional
+strict source check with only its one retained admission warning suppressed on
+the command line. No source-level warning suppression was introduced.
+
+## Further parallel proof run
+
+This pass starts from the previous proof inventory of 1,747 admissions. The prior
+19 proof removals were already in the working tree. The preservation check compares
+both passes with the committed baseline and counts this pass separately.
+
+The hypergeometric proofs cover four finite summations and transformations
+(Chu–Vandermonde, Pfaff–Saalschütz, Whipple and Sheppard), finite Gauss polynomial
+reflection, three Wronskians and the quadratic Riemann operator identity. Limits
+from regular parameters retain the original finite denominator assumptions.
+The Wronskian at infinity is continued on the reciprocal slit disc, and the
+operator identity follows from the second derivative chain rule.
+
+The Confluent proofs cover the Kummer and `₀F₁` singularity
+classifications, the shifted Frobenius solutions, the `₀F₁` Wronskian, the
+logarithmic parabolic cylinder relation and joint analyticity of regularized
+Kummer M.
+
+The three pendulum results follow from the sine half-angle substitution, with
+an almost everywhere change of integrand at the ordinary turning point. For
+modulus one, Lipschitz continuity of cosine gives comparison with the reciprocal
+distance to the first singular endpoint. Reflection handles negative amplitudes.
+
+The alternating odd-harmonic error estimate closes the last admission in
+PolynomialRemainders. Its two shifted Boole expansions have opposite signed residuals
+at consecutive even orders. Comparing their limits bounds the error by the
+first omitted Euler-number term. The signed integral proof pairs adjacent cells
+using antiperiodicity and a decreasing weight. PolynomialRemainders is now
+admission-free.
+
+The positive quartic and finite biquadratic reductions use TauCeti's
+algebraic first-kind integral. The quartic substitution is monotone on
+`[-1, 1]` and extends to both endpoint values through almost everywhere
+integrand equality. Positive linear scaling gives the biquadratic formula
+through its ordinary turning point.
+
+The alternating quadratic Bessel sum is proved on its original complex domain.
+The proof represents finite alternating sums by complex-rate Gamma integrals,
+uses a uniform bound from Gaussian variation, applies the half-shifted Poisson
+formula, and evaluates the resulting integrals by the Schläfli formula.
+Dominated convergence handles both passages to the limit.
+The Gaussian estimates live in the registered AlternatingGaussianPoisson module.
+
+The Tricomi numerator vanishes at all integer lower parameters on the logarithm
+cover. Analytic divided differences remove the sine denominator zeros and give
+the original parameter limit. The lifted Whittaker statement follows by analytic
+composition. The cubic elliptic reduction uses a positive quadratic substitution
+and the same algebraic first-kind integral as the quartic and biquadratic results.
+
+This round closes 31 original admissions, leaving 1,716. The complete theorem
+inventory and validation are in `ProofRun20261119Further.json`. The ordinary
+`lake build` completed 20,256 jobs. The changed-module and entry-module builds
+and actual-source checks passed. The compiled axiom audit covers 138
+declarations across both working-tree rounds and finds only propext,
+Classical.choice and Quot.sound. All 31 original theorem heads, tags and
+docstrings agree with the baseline, and the preservation audit finds no
+changed assumptions or definition bodies. No new suspected-false statement
+was found.
+
+The import survey and complete 2,446-module graph pass. All 41
+two-way area pairs are unchanged. The file and line limits and all four
+preservation regressions pass. The saved Lean source hashes agree with the
+snapshot used for validation.
+
+## Extended parallel proof round (2026-11-19)
+
+This round replaces 62 original admissions, reducing the project total from
+1,716 to 1,654. 18 completed declarations carry DLMF tags.
+The theorem inventory and exact validation results are in `ProofRun20261119Extended.json`.
+
+The Chapter 19 proofs cover Carlson addition and duplication, third-kind Legendre
+addition and complementation, complete second-kind bounds, the Ramanujan perimeter
+lower bound, and small-parameter bounds for the symmetric third kind. Chapter 17
+now has the Jackson beta and Mellin integrals and the terminating and mixed-base
+Heine transformations. The Gamma and orthogonal-polynomial proofs include the
+Barnes–Selberg integral, Wilson and continuous dual Hahn orthogonality, and Kummer's
+log-Gamma Fourier formula. The Heun proofs give the normalized classification,
+the polynomial criterion and accessory determinant, and the two boundary
+convergence results. The recurrence proofs supply the fundamental pair,
+Pincherle's quotient criterion, and the distinct-modulus factorial asymptotics.
+The toroidal proofs establish the metric, the coordinate Laplacian, and the
+two radial equations.
+
+The full build passed with 20,276 jobs. The cumulative compiled audit checked
+475 declarations and found only `propext`, `Classical.choice`,
+and `Quot.sound`. The preservation check found all original theorem heads,
+definition bodies, and tags intact. The 62 resolved theorems retain their mathematical
+docstrings. The changed-source checks, file and line
+limits, and import checks passed across the 2,455-module
+graph. The new two-way area pair is Gamma–Zeta, from the Kummer Fourier proof.
+
+### Branch counterexample for the Heun continuation hypothesis
+
+DLMF §31.4 is represented by the predicate `IsHeunEigenvalue01` in
+`DLMF/Heun/Basic/Definitions.lean`. It permits any preconnected open set containing
+$0$ and $1$, including a tube around a detour that winds around the third
+singularity. The following example satisfies that predicate and disproves
+`IsHeunEigenvalue01.analyticOn_ball` and `heunFunction01_eq_heunLocal` as currently stated.
+
+Take $A=2$, $q=-5/18$, $\alpha=-1/3$, $\beta=2/3$, and
+$\gamma=\delta=1/2$, so $\epsilon=1/3$. Put
+$t(z)=(2-3z)/(2-z)$ and $w(z)=(1-z/2)^{1/3}s(t(z))$, where
+$4s^3-3s=t$ and the inverse branch at $t=1$ takes the simple root $s=1$.
+The germ is analytic at $0$ and $w(0)=1$. Implicit differentiation gives
+$(t^2-1)s''+t s'-s/9=0$. The substitution and multiplication give the Heun
+coefficients $1/(2z)+1/(2(z-1))+1/(3(z-2))$ and
+$(5/18-2z/9)/(z(z-1)(z-2))$, so the normalized germ agrees with `heunLocal`.
+
+The pole of $t$ at $2$ induces a three-cycle on the inverse cubic roots. To
+see this, use $\rho^3=z-2$ and $s=h/\rho$, which give
+$4h^3-3\rho^2h=4+3\rho^3$. The leading values $h(0)$ are the three cube roots
+of unity. One direction of a detour around $2$ carries the branch to the simple
+root $-1$ above $t=-1$. For example, take $b=1/4$, $d=3/4$, and an arc
+that follows $[0,b]$, the polygon with successive vertices
+$b+i, 3+i, 3-i, 5/4-i, 5/4+i/2, d+i/2, d$, and $[d,1]$.
+Use the arc or its complex conjugate to get that direction. A sufficiently thin
+open tube around the embedded arc avoids $2$. The continued cubic root and
+cube-root factor are analytic there, including at both simple endpoints.
+This supplies the open set and function for `IsHeunEigenvalue01`.
+
+On $|z|<2$ the normalized cube-root factor is analytic and nonzero. A proposed
+extension, divided by this factor, must satisfy the cubic on the whole disk by
+analytic uniqueness. On the real segment it follows the root in $(1/2,1)$
+and reaches $s=1/2$ at $z=1$. Differentiating the cubic at that point gives
+$0=t'(1)=-4$. The analytic extension in the definition of `heunFunction01`
+therefore does not exist. It has fallback value $0$ at the origin. The local series has
+value $1$ there.
+
+The counterexample was checked independently. The two declarations and their
+tags were preserved. A revised hypothesis would need to specify the branch
+reached from the Taylor disk near $1$.
