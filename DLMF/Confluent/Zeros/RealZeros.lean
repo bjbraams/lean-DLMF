@@ -80,25 +80,7 @@ theorem kummerM_re_pos_of_nonneg {a b x : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
         obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
         simp only [Nat.succ_eq_add_one, pochhammer_zero_succ, zero_mul, div_zero]
     simp [h]
-  · have hb' : ∀ k : ℕ, (b : ℂ) ≠ -k := not_neg_nat_of_re_pos (by simpa using hb)
-    have hs := (hasFPowerSeriesOnBall_kummerM (a := (a : ℂ)) hb').hasSum_mul_pow
-      (z := (x : ℂ)) (by simp)
-    have hr := Complex.hasSum_re hs
-    let t : ℕ → ℝ := fun n => (ascPochhammer ℝ n).eval a /
-      ((ascPochhammer ℝ n).eval b * n.factorial) * x ^ n
-    have ht : ∀ n : ℕ, (kummerMCoeff (a : ℂ) b n * (x : ℂ) ^ n).re = t n := by
-      intro n
-      simp [t, kummerMCoeff, pochhammer_ofReal, ← ofReal_natCast, ← ofReal_mul,
-        ← ofReal_div, ← ofReal_pow]
-    simp only [ht] at hr
-    have hnonneg : ∀ n, 0 ≤ t n := fun n => mul_nonneg
-      (div_nonneg (pochhammer_eval_nonneg ha n)
-        (mul_nonneg (pochhammer_eval_nonneg hb.le n) (Nat.cast_nonneg _)))
-      (pow_nonneg hx.le n)
-    have hle := hr.summable.sum_le_tsum ({0} : Finset ℕ) (fun n _ => hnonneg n)
-    have h0 : t 0 = 1 := by simp [t]
-    rw [Finset.sum_singleton, h0, hr.tsum_eq] at hle
-    linarith
+  · exact zero_lt_one.trans_le (one_le_re_kummerM_of_nonneg ha hb hx.le)
 
 /-- Identity under the stated parameter and domain assumptions: `(kummerMPosZeros a b).encard =
 0`. -/

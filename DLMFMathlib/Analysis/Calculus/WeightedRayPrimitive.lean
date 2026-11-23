@@ -18,7 +18,7 @@ import DLMFMathlib.Analysis.Analytic.ScalarComplexification
 import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import TauCeti.Analysis.Calculus.ParametricIntegral
+import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!

@@ -18,7 +18,7 @@ the logarithmic disk away from its principal branch cut.
 public noncomputable section
 
 open Complex Set Filter MeasureTheory DLMF.Confluent DLMF.Core
-open scoped Real Topology Nat
+open scoped Real Topology Nat Pointwise
 
 namespace DLMF.Zeta.LerchLogarithmic
 
@@ -49,7 +49,7 @@ theorem exp_mul_integral_rayKernel_eq_upperIncompleteGamma {a : ℂ} (ha : 0 < a
   have hk : IntegrableOn k (Ioi 0) := by
     simpa only [mul_zero] using (integrableOn_Ioi_comp_mul_left_iff k 0 hc).mp hki
   have hU : (∫ t in Ioi (0 : ℝ), k t) = upperIncompleteGamma (1 - s) ((c : ℂ) * a) := by
-    have ht := upperIncompleteGamma_horizontal_integral (1 - s) hz
+    have ht := (upperIncompleteGamma_horizontal_integral (1 - s) hz).tendsto
     change Tendsto (fun R : ℝ => ∫ t in (0 : ℝ)..R,
       ((c : ℂ) * a + t) ^ ((1 - s) - 1) * exp (-((c : ℂ) * a + t)))
       atTop (𝓝 (upperIncompleteGamma (1 - s) ((c : ℂ) * a))) at ht

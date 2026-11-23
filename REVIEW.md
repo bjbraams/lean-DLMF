@@ -14355,3 +14355,339 @@ value $1$ there.
 The counterexample was checked independently. The two declarations and their
 tags were preserved. A revised hypothesis would need to specify the branch
 reached from the Taylor disk near $1$.
+
+## Parallel proof round (2026-11-20)
+
+This round discharged 64 direct admissions across 12 areas, bringing the
+count from 1,654 to 1,590. The four tagged results are the repeated Airy
+integral (9.10.22), the quadratic and cubic hypergeometric transformations
+(16.6.1–2), and the half-weight elliptic expansion (19.19.5).
+
+`ProofRun20261120.json` lists the verified declarations. The ordinary
+Lake build passed, and the compiled audit of 159 declarations found only
+`propext`, `Classical.choice`, and `Quot.sound`. Statement, tag and import
+checks passed. The survey recorded zero new two-way area pairs.
+
+## Carlson principal-branch counterexamples
+
+### Quartic reduction (DLMF 19.29.4)
+
+In `SymmetricReduction.integral_inv_s`, take the endpoints $y=0$ and $x=1$ and
+the coefficients $(a_j,b_j)=(j+1,1)$ for Lean indices $j=0,\ldots,4$. Compare with
+the rotated coefficients $(i a_j,i b_j)$. For distinct indices among the four
+factors the determinants are $j-k$ and $-(j-k)$, respectively. The four factor
+segments lie on the strictly positive real or imaginary axis, respectively.
+Thus both sets of coefficients satisfy `SymmetricReductionConditions`. The
+indices $(0,1,2,3)$ give the required permutation.
+
+Under the rotation each of the four principal square roots acquires the factor
+$w=\sqrt{i}$. Since $w^4=-1$, the integral changes sign. The unrotated integral
+is strictly positive because its integrand is continuous and strictly positive
+on $[0,1]$. Each product in the numerator of $U_{\alpha\beta}$ also acquires
+$w^4=-1$, so all three squared $U$ arguments are identical for the two sets of
+coefficients. The stated right-hand side is therefore the same in both
+instances. This contradicts the universally quantified equality.
+
+### Bartky's quadratic transformation (DLMF 19.22.7)
+
+In `symmetricEllipticRJ_zero_sq_bartky`, take $x=y=1+2i$ and $p=1$.
+All three required real parts are positive. Write $Y=x^2=xy=((x+y)/2)^2=-3+4i$.
+Then $v_+=-1+2i$, $v_-=2-2i$ and $v_+^2=-3-4i$. The principal square roots
+of $Y$, $1$ and $v_+^2$ are $x$, $1$ and $-v_+$, respectively.
+
+The repeated-node partial fraction formula
+`symmetricEllipticRJ_self_right_eq_sub_symmetricEllipticRC`, specialized
+to a first node of zero, gives
+
+$$
+R_J(0,Y,Y,q)=\frac{3}{q-Y}
+  \left(\frac{\pi}{2\sqrt{Y}}-\frac{\pi}{2\sqrt{q}}\right).
+$$
+
+The arguments $q=1$ and $q=v_+^2$ are both distinct from $Y$ and lie in the slit
+plane. Using $R_F(0,Y,Y)=\pi/(2\sqrt{Y})$ from `symmetricEllipticRF_zero_self`,
+the left-hand side is $\pi(-3/20-9i/20)$ and the right-hand side is
+$\pi(3/5+3i/10)$. Their real parts differ.
+
+Lean checks the quartic contradiction and the Bartky inequality. Both
+declarations retain their existing statements and DLMF tags pending
+clarification of the branch hypotheses.
+
+## 2026-11-21 code review implementation
+
+The review is recorded in [CodeReview20261121.md](CodeReview20261121.md).
+The half-line improper integral predicates now require integrability on each
+finite truncation. The half-line principal value also requires integrability up
+to each left truncation and a convergent right tail. Airy uses the common
+predicate at left endpoint zero. The shared pole-subtraction proof serves Airy,
+Scorer, and incomplete Gamma. The regression script proves rejection of the
+nonintegrable endpoint pole for both convergence predicates.
+
+The Heun eigenvalue predicate for `|a| > 1` requires continuation of the
+normalized Taylor germ throughout its disk up to the next singularity.
+`IsHeunEigenvalue01.analyticOn_ball` and `heunFunction01_eq_heunLocal` now
+depend only on the standard Lean axioms. Six Carlson statements use
+positive-real domains to agree with the principal roots. The finite
+quartic formula is a corollary of the proved positive-factor result.
+The two half-line reductions, two ratio reductions, and the Bartky
+transformation retain their existing admissions.
+
+The Legendre, Bessel, Volterra, and quadratic Riemann pullback statements
+have companions with weaker hypotheses. The original signatures are
+available as corollaries. The review also moved shared calculus to
+`DLMFMathlib` and extracted common proof steps in the Jacobi, Mathieu,
+Legendre–Stieltjes and Wigner files. The mixed Jacobi certificates now
+reduce to two polynomial identities after grouping the signed shifts.
+
+The Airy, symmetric elliptic, and theta splits retain their public umbrellas.
+The negative-axis Pearcey theorem is re-exported through
+`DLMF.CoalescingSaddles.Asymptotics`. Public renames are recorded in
+[the rename map](reports/RenameMap20261101.tsv).
+
+The source audit found 1,907 DLMF Lean modules and zero new admissions.
+There are 178 files above the 1,000-line guideline. The longest has 1,384
+lines, and every physical line under `DLMF/` is at most 100 characters.
+The import survey found 42 two-way area pairs, unchanged from before the
+implementation, with zero import cycles, missing imports or forbidden
+foundational imports.
+
+Validation passed with `lake build` (20,686 jobs) and strict Lean source
+checks for the changed files. A module-mode check through `import DLMF`
+confirmed both Pearcey asymptotics, the split Airy Laplace result, the
+renamed Weierstrass sigma family, and the shared integral API. The pole
+regression and the axiom checks for the repaired Heun and finite quartic
+results, the stronger statements, and the shared calculus certificates
+reported only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## 2026-11-21 parallel proof round
+
+The proof round closed 49 existing admissions. Tagged statements and definition
+bodies were preserved. The fractional power rule moved to
+`Summability/FubiniFractional.lean` with its original name and tag, and
+`Summability/Fractional.lean` still re-exports it. The two Fourier table proofs
+have their own modules and remain available through the Fourier table import.
+The negative-parameter Carlson companion moved to
+`EllipticIntegrals/SymmetricConnection.lean` and retains its original namespace
+and re-export through `SymmetricThirdKindAsymptotics`.
+
+- Algebraic and analytic methods. Proved the hyperbolic-sine ratio Fourier
+  transform (Table 1.14.1, row 7) and the logarithmic ratio Fourier sine
+  transform (Table 1.14.3, row 14). The four fractional-integration proofs
+  establish the absolute semigroup law, almost-everywhere semigroup law,
+  left–right duality, and Abel inversion for locally integrable data.
+- Asymptotics and combinatorics. Proved the cube-root Stieltjes expansion
+  (2.6.7), the distributional power-kernel identities (2.6.38–39), and
+  both complex Stirling exponential generating functions.
+- Number theory and differential equations. Proved finiteness and the zero
+  count for representations by `x² + 2y²`, Jacobi's four-square coefficient
+  formula, and the classification of real Dirichlet characters of odd
+  modulus by Jacobi symbols. Also proved integrability for the Jacobi
+  second-kind weight and both spherical radial bases.
+- Airy, Bessel and diffraction. Proved four specifications and enumeration
+  results for complex zeros of Bi and Bi′ in §9.9(i), the negative-argument
+  Ai kernel expansion, the normalized Bessel J canonical product, and the
+  hyperbolic-umbilic integral and diffraction formulas (36.2.5 and 36.2.11).
+- Confluent and parabolic-cylinder functions. Proved four positive-parameter
+  cylinder error estimates and the fixed-argument U transition bound.
+  Proved the right-half-plane regularized Kummer expansion, three Barnes
+  contour estimates, and four Kummer and Tricomi parameter asymptotics.
+- Elliptic integrals and theta. Proved the two quartic half-line reductions
+  (19.29.6), the near-zero theta–RF identity (20.9.3), Bartky's transformation
+  (19.22.7), the positive- and negative-parameter Carlson AGM formulas
+  (19.22.12–15), the corresponding Legendre Π formulas (19.8.7, 19.8.9–10), and the
+  two complete first-kind comparison inequalities (19.9.2–3).
+
+Validation passed with `lake build` (20,778 jobs) and a module-mode axiom
+audit through `import DLMF` for all 49 closures. Each uses only
+`propext`, `Classical.choice`, and `Quot.sound`. Direct imports of the
+original Fourier, fractional, and Carlson modules still expose the relocated
+declarations. The import survey found 42 two-way area pairs as before, with
+zero missing imports, file cycles, or foundational import violations.
+All 2,488 Lean files pass the 1,500-line limit, and every source line under
+`DLMF/` is at most 100 characters.
+
+### Complex Carlson branch checks
+
+Numerical quadrature of the defining principal-root integrals at 45-digit
+working precision gives the following discrepancies under the stated
+positive-real-part hypotheses. Take `x = 1 - 7i`, `y = 1 - 2i`, and
+`z = 1 - 5i`. Use `s = 1` where applicable in 19.22.19–20 and
+`p = 2 - 5i` in 19.22.20. For 19.22.4 take `p = 1 - 5i` and `s = -1`.
+
+- 19.22.18, `symmetricEllipticRF_sq_landen`. The left side is approximately
+  0.046248 + 0.208007i and the right side 0.558420 + 0.288497i.
+- 19.22.19, `symmetricEllipticRD_sq_landen`. The left side is approximately
+  −0.190295 + 0.086000i and the right side 1.141378 + 0.739853i.
+- 19.22.20, `symmetricEllipticRJ_sq_landen`. The left side is approximately
+  −0.176742 + 0.128142i and the right side 1.520287 + 0.872240i.
+- 19.22.21, `symmetricEllipticRG_sq_landen`. The left side is approximately
+  1.877799 − 9.872560i and the right side −13.710749 − 8.902012i.
+- 19.22.4, `symmetricEllipticRJ_zero_sq`. The left side is approximately
+  0.486311 − 0.249853i and the right side 1.211294 + 3.375061i.
+
+These numerical checks concern the former Lean statements. The branch
+correction below supersedes the five admissions.
+
+The full Barnes
+representation still needs contour displacement with a vanishing remainder.
+The lower-parameter Tricomi asymptotic needs a shifted Gamma moment
+concentration estimate. For the hyperbolic-umbilic sextic formula (36.2.8),
+scratch checks verified the horizontal contour shift, transverse Gaussian
+integration, and upper-half-plane branch. The sextic boundary estimates and
+passage to the ray integral remain open.
+
+## 2026-11-22 Carlson branch corrections
+
+The five principal-branch admissions at 19.22.4 and 19.22.18–21 were
+withdrawn from the public API. Each formula has a proved positive-real-input
+form, including conjugate transformed pairs and either sign where applicable.
+The Landen substitution `t = u(u + xy)/(u + a²)` proves 19.22.20 by partial
+fractions. Setting the third node to zero gives 19.22.4, and using the third
+node as the pole gives 19.22.19. The first- and third-kind proofs also admit
+complex third roots and poles under the explicit hypotheses in
+[`SymmetricLanden.lean`](DLMF/EllipticIntegrals/SymmetricLanden.lean).
+
+[`SymmetricLandenContinuation.lean`](DLMF/EllipticIntegrals/SymmetricLandenContinuation.lean)
+extends each formula along the affine deformation `w ↦ Re z + w Im z`
+from `w = 0` to `w = I`.
+The theorem hypotheses require a preconnected parameter set containing both
+points on which the original roots have positive real parts and the radical
+arguments and transformed squared nodes remain in the slit plane. For
+19.22.4 and 19.22.20, the analogous conditions apply to the pole. Cases
+beyond these sufficient conditions, including negative-pole principal
+values for the transformations, remain open.
+
+For the 19.22.18 example above, parameterize the straight deformation by
+`w = t I`. At `t² = 77/108` with `t > 0`, the two radicals in the transformed
+third root are `√6 t − (19/√6) I` and `√6 t`. The squared minus node is then
+`−361/24`, on the cut. This explains how the endpoint can have admissible
+squared nodes even though the deformation leaves the principal branch domain.
+
+The radical definition `quadraticTransformationP` has the same body and is
+tagged for 19.22.5 and 19.22.16. It and its sum and product identities
+remain available from `SymmetricQuadratic`, along with the two older proved
+forms of 19.22.18. The [acquisition ledger](DLMF19Acquisition.md) records each
+replacement's scope.
+
+The full build passed with 20,782 jobs. All 11 new results were audited
+through `import DLMF.EllipticIntegrals` and use only `propext`,
+`Classical.choice`, and `Quot.sound`. The original `SymmetricQuadratic`
+import passed its compatibility check. The import survey recorded the same
+42 two-way area pairs and no forbidden foundational imports, missing imports,
+or file-import cycles. The file and source-line length checks passed.
+
+## 2026-11-22 proof round
+
+The convolution compatibility theorem for `K⁺` (2.6.37) uses compact
+truncations before applying ordinary convolution associativity. The proof
+replaces each representative by testing it against a smooth convolution
+of the other representative with the original test function. The
+half-line convolution results (2.6.35–37) now live together and are
+re-exported by `FractionalIntegrals`.
+
+The remainder bound (2.6.53) follows from a positive power majorant for the
+repeated tails, Euler's second beta integral, and the beta integral for
+the fractional kernel. The proof includes terms whose totalized Gamma
+denominator vanishes.
+
+The lower-parameter Tricomi asymptotic follows by translating the Laplace
+density and comparing its growing power moments with Gamma moments. The
+general moment comparison is in `DLMFMathlib`.
+
+The hyperbolic-umbilic sextic formula (36.2.8) follows by shifting the two
+cubic contours, integrating the transverse Gaussian, and applying the
+principal quadratic substitution. The proof controls both vertical
+connecting segments and establishes convergence on the two sextic rays.
+The Gaussian reduction and sextic deformation are in separate modules,
+re-exported by `OscillatoryRepresentations`.
+
+The root build passed with 20,788 jobs. Lean's axiom audit through
+`import DLMF` found only `propext`, `Classical.choice`, and
+`Quot.sound` for all four proofs and the moment comparison lemma.
+Both original module imports passed their compatibility checks.
+The import survey found 42 two-way area pairs, zero added pairs, and zero
+foundational import violations, missing imports, or cycles. All 2,493 Lean
+files pass the 1,500-line limit. Each changed Lean file passes the
+100-character line limit.
+
+The neighboring admissions in the fractional-integral module are the
+two general expansions, the worked example identity, and the two Mellin
+continuation and convolution identities. In the oscillatory-representation
+module, the elliptic umbilic's real integral, diffraction, sextic and Airy
+representations and both umbilic axis evaluations remain admitted.
+
+## 2026-11-22 continued proof effort
+
+- The Liouville normal form (1.13.29–31) uses the local derivative of the
+  inverse coordinate map and differentiates the transformed flux identity.
+  The Hardy–Littlewood theorem (1.15.56–57) uses exponential sampling and
+  one-sided polynomial approximations to a cutoff indicator.
+- The Mellin transform of the Bessel square (2.5.10) specializes the
+  Weber–Schafheitlin product integral to equal orders. The printed form
+  also loses its dependency on an admission.
+- Lower-parameter hypergeometric confluence (16.8.11) uses a geometric
+  majorant on the prescribed angle-dependent domain. Both confluence
+  theorems are in `Confluence` and available from `DifferentialEquations`.
+  Kummer's formula at −1 covers the regularized value at exceptional
+  parameters and the ordinary natural-order sum for `Re b < 1`. The finite
+  beta transform integrates monomial moments and polynomial coefficients
+  termwise. Its two original regularity assumptions, `hed` and `hreg`,
+  are redundant under the per-term endpoint condition and totalization.
+- The modified Mathieu integral (28.28(i)) converges absolutely on the
+  positive real axis. The proof derives real-axis decay from the Bessel
+  series and then transfers it to arbitrary solutions using the Wronskian.
+- The periodic and antiperiodic Hill eigenvalue specifications (28.29.16–17)
+  use the integrated Wronskian to prove reality of the eigenvalues and
+  enumerate the discrete discriminant roots with their multiplicities.
+  The fundamental and Floquet solutions now have a separate module,
+  re-exported by `Floquet`. Interlacing and eigenvalue asymptotics remain
+  admitted.
+- The rational Painlevé III form (32.8.15) follows from the polynomial
+  identity obtained by clearing denominators. If the numerator and
+  denominator have unequal degrees, the fourth-power difference produces
+  a unique term of highest degree.
+- The Wigner `6j` coordinate proofs establish the alpha and beta label
+  identities, integrality and admissibility of the array, and invariance
+  under all 144 permutations. The Set I and II `4F3` evaluations remain
+  admitted.
+
+Lean refutes the exact remainder-degree assertions in
+`painleveIV_rational_form` (32.8.19–21) and `painleveV_rational_form`
+(32.8.27). For Painlevé IV, the solution `−2z − 8z/(4z⁴ − 1)` has
+parameters `(α, β) = (0, −18)` and remainder beginning at order `z⁻³`.
+For Painlevé V, `−1 + 8/(z² + 3)` has parameters
+`(α, β, γ, δ) = (9/32, −25/32, 0, −1/2)` and remainder beginning at
+order `z⁻²`. Equality on a nonempty open set forces a polynomial identity
+after clearing denominators. Degree comparison then fixes the polynomial
+part and shows that the exact one-degree gap is impossible in each case.
+The round left both tagged statements admitted. The corrected forms are
+proved in the follow-up below.
+
+This effort closed 18 direct admissions, eight of them DLMF-tagged.
+There are 1,512 direct admissions left under `DLMF/` and `DLMFMathlib/`,
+including 714 tagged declarations. The full build passed with 20,800 jobs.
+Lean's axiom audit through `import DLMF` found only `propext`,
+`Classical.choice`, and `Quot.sound` for the completed proofs and audited
+supporting results. The two counterexamples also passed the axiom audit.
+The import survey found the same 42 two-way area pairs and no forbidden
+foundational imports, missing modules, or cycles. All 2,495 Lean files
+meet the file length limit, and the 14 edited Lean files meet the source
+line length limit.
+
+## Painlevé IV and V rational-form corrections
+
+The corrected rational forms use `P = 0 ∨ P.natDegree < Q.natDegree`
+for the remainder `P/Q`. They retain the original DLMF tags, coprimality,
+and the requirement that `Q` be nonzero on the solution domain.
+
+Clearing denominators gives polynomial identities. For Painlevé IV the
+degrees of the factors `p + 2Xq` and `3p + 2Xq` give the three possible
+slopes and exclude a constant term in the polynomial part. For Painlevé V,
+growth faster than linear makes the terms with coefficients `α` and `δ`
+successively impossible. Polynomial division then gives the affine part
+and the strictly proper remainder. The parameter classifications remain
+admitted.
+
+The rational forms for Painlevé III–V share the quotient derivative and
+coprime reduction in [`RationalForms.lean`](DLMF/Painleve/RationalForms.lean).
+The original `DLMF.Painleve.RationalDLMF` import re-exports them.

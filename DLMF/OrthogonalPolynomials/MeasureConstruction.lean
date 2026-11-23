@@ -67,7 +67,7 @@ theorem exists_orthonormal_polynomials (μ : Measure ℝ)
     simpa only [hrepr] using gramSchmidt_triangular hij b
   have htop (n : ℕ) : (g n).coeff n = 1 := by
     have he := congrArg (fun q : ℝ[X] => q.coeff n) (gramSchmidt_def'' ℝ b n)
-    simp only [coeff_add, finsetSum_coeff, coeff_smul, smul_eq_mul, RCLike.ofReal_real_eq_id,
+    simp only [coeff_add, finsetSum_coeff, smul_eq_C_mul, coeff_C_mul, RCLike.ofReal_real_eq_id,
       id_eq] at he
     have hbn : (b n).coeff n = 1 := by
       rw [show b n = monomial n 1 from congrFun (Polynomial.coe_basisMonomials ℝ) n]

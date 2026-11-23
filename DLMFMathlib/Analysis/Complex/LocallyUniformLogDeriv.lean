@@ -60,7 +60,7 @@ theorem MeromorphicAt.analyticAt_logDeriv_sub_principalPart_filled {f : ℂ → 
       else _root_.logDeriv f z - (n : ℂ) * (z - c)⁻¹) c := by
   -- TauCeti supplies the principal part and the nonvanishing analytic local factor.
   obtain ⟨g, hg, hg0, he⟩ := TauCeti.Contour.logDeriv_eventuallyEq_principalPart hf hn
-  have ha := TauCeti.Contour.analyticAt_logDeriv_of_analyticAt hg hg0
+  have ha := hg.logDeriv hg0
   have heq : (fun w => _root_.logDeriv f w - (n : ℂ) * (w - c)⁻¹) =ᶠ[𝓝[≠] c]
       _root_.logDeriv g := by
     filter_upwards [he] with z hz

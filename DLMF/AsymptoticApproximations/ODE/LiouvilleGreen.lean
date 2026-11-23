@@ -497,7 +497,8 @@ theorem liouvilleGreen_example :
   let A := fun x : ℝ => q x ^ (-(1 / 4) : ℝ)
   have hq : ContinuousOn q (Ioi 0) :=
     continuousOn_id.add (continuousOn_id.log fun x hx => ne_of_gt hx)
-  obtain ⟨ε, hu, hue⟩ := liouvilleGreen_recessive_isEquivalent LogarithmicLiouvilleGreen.isLiouvilleGreenData
+  obtain ⟨ε, hu, hue⟩ := liouvilleGreen_recessive_isEquivalent
+    LogarithmicLiouvilleGreen.isLiouvilleGreenData
     (fun _ hc => LogarithmicLiouvilleGreen.integrableOn_errorDensity hc)
   let u := fun x => liouvilleGreenApproximant q LogarithmicLiouvilleGreen.phase (-1) x * (1 + ε x)
   obtain ⟨u', hu⟩ := hu
@@ -509,7 +510,8 @@ theorem liouvilleGreen_example :
       calc
         _ = q x ^ (1 / 2 : ℝ) := by
           dsimp only [A]
-          rw [← Real.rpow_natCast, ← Real.rpow_mul (LogarithmicLiouvilleGreen.isLiouvilleGreenData.pos x hx).le,
+          rw [← Real.rpow_natCast,
+            ← Real.rpow_mul (LogarithmicLiouvilleGreen.isLiouvilleGreenData.pos x hx).le,
             ← Real.rpow_neg (LogarithmicLiouvilleGreen.isLiouvilleGreenData.pos x hx).le]
           norm_num
           rfl
@@ -517,12 +519,15 @@ theorem liouvilleGreen_example :
     rw [hp]
     exact LogarithmicLiouvilleGreen.hasDerivAt_phase hx
   have hun : ∀ᶠ x : ℝ in atTop,
-      liouvilleGreenApproximant (fun x => x + Real.log x) LogarithmicLiouvilleGreen.phase (-1) x ≠ 0 := by
+      liouvilleGreenApproximant (fun x => x + Real.log x)
+        LogarithmicLiouvilleGreen.phase (-1) x ≠ 0 := by
     filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
     dsimp only [liouvilleGreenApproximant]
-    exact mul_ne_zero (Real.rpow_pos_of_pos (LogarithmicLiouvilleGreen.isLiouvilleGreenData.pos x hx) _).ne'
+    exact mul_ne_zero
+      (Real.rpow_pos_of_pos (LogarithmicLiouvilleGreen.isLiouvilleGreenData.pos x hx) _).ne'
       (Real.exp_ne_zero _)
-  have hulim : Tendsto (fun x => u x / (A x * Real.exp (-LogarithmicLiouvilleGreen.phase x))) atTop (𝓝 1) := by
+  have hulim : Tendsto (fun x => u x / (A x * Real.exp (-LogarithmicLiouvilleGreen.phase x)))
+      atTop (𝓝 1) := by
     have h := (isEquivalent_iff_tendsto_one hun).1 hue
     convert h using 1
     ext x
@@ -532,7 +537,8 @@ theorem liouvilleGreen_example :
     intro x hx
     simpa only [add_zero] using hu x hx
   obtain ⟨v, v', hv, hvl, -⟩ := LiouvilleGreen.exists_dominant_of_recessive_atTop
-    isOpen_Ioi ordConnected_Ioi (Ioi_mem_atTop 1) hA hphase LogarithmicLiouvilleGreen.tendsto_phase_atTop
+    isOpen_Ioi ordConnected_Ioi (Ioi_mem_atTop 1) hA hphase
+    LogarithmicLiouvilleGreen.tendsto_phase_atTop
     (hq.mono (Ioi_subset_Ioi (by norm_num : (0 : ℝ) ≤ 1)))
     (fun x hx => (husol x hx).1) (fun x hx => (husol x hx).2) hulim
   have hex (f f' : ℝ → ℝ)
@@ -562,7 +568,8 @@ theorem liouvilleGreen_example :
     ext x
     simp only [liouvilleGreenApproximant, one_mul, A, Pi.div_apply]
   refine ⟨W₂, W₃, hW₂, hW₃, ?_, ?_⟩
-  · have h := he₂.isEquivalent.trans (hue.trans (LogarithmicLiouvilleGreen.approximant_isEquivalent (-1)))
+  · have h := he₂.isEquivalent.trans
+      (hue.trans (LogarithmicLiouvilleGreen.approximant_isEquivalent (-1)))
     convert h using 1
     ext x
     simp only [neg_one_mul, Real.sqrt_eq_rpow]

@@ -20,8 +20,9 @@ the decreasing substitution and its endpoints.
 
 ## Main results
 
-* `eulerHalfLine_integrable_integral`: the half-line kernel is absolutely integrable and its
-  integral is the continued Gauss function.
+* `eulerHalfLine_integrable_integral_of_mem_slitPlane`: the half-line kernel is absolutely
+  integrable and its integral is the continued Gauss function on the principal slit plane.
+* `eulerHalfLine_integrable_integral`: the corresponding formula in the right half-plane.
 -/
 
 public section
@@ -36,9 +37,10 @@ def eulerHalfLineKernel (p a d z : ℂ) (u : ℝ) : ℂ :=
   (u : ℂ) ^ (a - 1) * (1 + (u : ℂ)) ^ (p - a - d) * (z + u) ^ (-p)
 
 /-- The Euler half-line kernel is absolutely integrable and evaluates to the continued
-Gauss function for every exponent `p`, with positive endpoint exponents `a,d`. -/
-theorem eulerHalfLine_integrable_integral {p a d z : ℂ}
-    (ha : 0 < a.re) (hd : 0 < d.re) (hz : 0 < z.re) :
+Gauss function for every exponent `p`, with positive endpoint exponents `a,d` and
+`z` in the principal slit plane. -/
+theorem eulerHalfLine_integrable_integral_of_mem_slitPlane {p a d z : ℂ}
+    (ha : 0 < a.re) (hd : 0 < d.re) (hz : z ∈ slitPlane) :
     IntegrableOn (eulerHalfLineKernel p a d z) (Ioi 0) ∧
       (∫ u : ℝ in Ioi 0, eulerHalfLineKernel p a d z u) =
         Gamma a * Gamma d * regularizedGaussHypergeometric p d (a + d) (1 - z) := by
@@ -73,7 +75,7 @@ theorem eulerHalfLine_integrable_integral {p a d z : ℂ}
   have hw : 1 - z ∈ cutPlane := by
     change 1 - (1 - z) ∈ slitPlane
     rw [sub_sub_cancel]
-    exact Or.inl hz
+    exact hz
   let K : ℝ → ℂ := eulerKernel p d (a + d) (1 - z)
   have hi : IntegrableOn K (Ioo 0 1) := by
     have h := intervalIntegrable_eulerKernel (a := p) (b := d) (c := a + d) hd
@@ -86,7 +88,10 @@ theorem eulerHalfLine_integrable_integral {p a d z : ℂ}
     have hu0 : 0 < u := hu
     have hu1 : 0 < 1 + u := by linarith
     have hzu : z + (u : ℂ) ≠ 0 := by
-      apply slitPlane_ne_zero; left; simp; linarith
+      apply slitPlane_ne_zero
+      rcases mem_slitPlane_iff.mp hz with h | h
+      · exact Or.inl (by simpa only [add_re, ofReal_re] using add_pos h hu0)
+      · exact Or.inr (by simpa only [add_im, ofReal_im, add_zero] using h)
     have hcpow (t : ℝ) (ht : 0 < t) (s : ℂ) :
         (t : ℂ) ^ s = exp (Real.log t * s) := by
       rw [cpow_def_of_ne_zero (ofReal_ne_zero.mpr ht.ne'), ofReal_log ht.le]
@@ -133,5 +138,14 @@ theorem eulerHalfLine_integrable_integral {p a d z : ℂ}
   have hG := mul_ne_zero (Gamma_ne_zero_of_re_pos ha) (Gamma_ne_zero_of_re_pos hd)
   dsimp only [K]
   field_simp [Gamma_ne_zero_of_re_pos ha, Gamma_ne_zero_of_re_pos hd]
+
+/-- The Euler half-line kernel is absolutely integrable and evaluates to the continued
+Gauss function for every exponent `p`, with positive endpoint exponents `a,d`. -/
+theorem eulerHalfLine_integrable_integral {p a d z : ℂ}
+    (ha : 0 < a.re) (hd : 0 < d.re) (hz : 0 < z.re) :
+    IntegrableOn (eulerHalfLineKernel p a d z) (Ioi 0) ∧
+      (∫ u : ℝ in Ioi 0, eulerHalfLineKernel p a d z u) =
+        Gamma a * Gamma d * regularizedGaussHypergeometric p d (a + d) (1 - z) :=
+  eulerHalfLine_integrable_integral_of_mem_slitPlane ha hd (Or.inl hz)
 
 end DLMF.Hypergeometric

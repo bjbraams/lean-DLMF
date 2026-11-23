@@ -8,13 +8,15 @@ module
 public import DLMF.Painleve.Basic.Solutions
 public import DLMF.Painleve.Equations
 public import DLMF.Painleve.Rational
+public import DLMF.Painleve.RationalForms
 
 /-!
 # Rational solutions of the Painlevé equations (DLMF §32.8)
 
 Rational solutions of `PII`–`PVI` in the DLMF normalization (`DLMF.Painleve.Basic`): the
 Yablonskii–Vorob'ev polynomials and the rational solutions of `PII`, special rational
-solutions of `PIII`–`PVI`, and the classification of rational solutions.
+solutions of `PIII`–`PVI`, and the classification of rational solutions. The rational forms
+for `PIII`–`PV` are proved in `DLMF.Painleve.RationalForms` and re-exported here.
 
 ## Main results
 
@@ -783,15 +785,6 @@ theorem painleveIII_exists_rational_iff (α β : ℂ) :
       ∃ n : ℤ, α + β = 4 * n ∨ α - β = 4 * n := by
   sorry
 
-/-- DLMF 32.8.15: with `γ = 1`, `δ = -1`, every rational solution of `PIII` is `P_m/Q_m` with
-polynomials `P_m`, `Q_m` of the same degree `m` and without common zeros. -/
-@[dlmf 32.8.E15]
-theorem painleveIII_rational_form {α β : ℂ} {w : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
-    (hne : U.Nonempty) (hrat : IsRationalOn w U) (h : IsPainleveIIIOn α β 1 (-1) w U) :
-    ∃ (m : ℕ) (P Q : ℂ[X]), P.natDegree = m ∧ Q.natDegree = m ∧ IsCoprime P Q ∧
-      ∀ z ∈ U, Q.eval z ≠ 0 ∧ w z = P.eval z / Q.eval z := by
-  sorry
-
 /-! ## Special rational solutions of `PIV` (32.8.16–32.8.23) -/
 
 /-- DLMF 32.8.16: `w₁ = 1/z` solves `PIV` with `(α, β) = (2, -2)` for `z ≠ 0`. -/
@@ -851,19 +844,6 @@ theorem painleveIV_rational_neg_two_thirds_mul {U : Set ℂ} (hU : IsOpen U)
     IsPainleveIVOn 0 (-2 / 9) (fun z => -2 / 3 * z) U :=
   isPainleveIVOn_const_mul hU (by norm_num) h0 fun z hz => by
     simp only [painleveIVRhs]; field_simp; ring
-
-/-- DLMF 32.8.19–32.8.21: every rational solution of `PIV` belongs to one of three families,
-`w₁ = P_{1,n-1}/Q_{1,n}`, `w₂ = -2z + P_{2,n-1}/Q_{2,n}`, `w₃ = -(2/3)z + P_{3,n-1}/Q_{3,n}`,
-with `deg Q = n`, `deg P = n - 1` (`P = 0` when `n = 0`) and no common zeros. (DLMF states the
-existence of three such families; the precise statement is the classification of the rational
-solutions, due to Murata (1985).) -/
-@[dlmf 32.8.E19, dlmf 32.8.E20, dlmf 32.8.E21]
-theorem painleveIV_rational_form {α β : ℂ} {w : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
-    (hne : U.Nonempty) (hrat : IsRationalOn w U) (h : IsPainleveIVOn α β w U) :
-    ∃ (n : ℕ) (P Q : ℂ[X]) (c : ℂ), (c = 0 ∨ c = -2 ∨ c = -2 / 3) ∧ Q.natDegree = n ∧
-      ((n = 0 ∧ P = 0) ∨ P.natDegree + 1 = n) ∧ IsCoprime P Q ∧
-      ∀ z ∈ U, Q.eval z ≠ 0 ∧ w z = c * z + P.eval z / Q.eval z := by
-  sorry
 
 /-- DLMF 32.8.22–32.8.23: `PIV` has a rational solution iff `α = m`, `β = -2(1 + 2n - m)²` or
 `α = m`, `β = -2(1/3 + 2n - m)²`, with `m, n ∈ ℤ`. -/
@@ -963,17 +943,6 @@ theorem painleveV_exists_rational_iff (α β γ : ℂ) :
           (∃ a : ℂ, α = a ^ 2 / 2 ∧ β = -(a + n) ^ 2 / 2 ∧ γ = m ∧ Even (m + n)) ∨
           (∃ b : ℂ, α = (b + n) ^ 2 / 2 ∧ β = -b ^ 2 / 2 ∧ γ = m ∧ Even (m + n)) ∨
           (α = (2 * m + 1) ^ 2 / 8 ∧ β = -(2 * n + 1) ^ 2 / 8 ∧ ∀ k : ℤ, γ ≠ k)) := by
-  sorry
-
-/-- DLMF 32.8.27: with `δ = -1/2`, every rational solution of `PV` has the form
-`w = λz + μ + P_{n-1}/Q_n` with constants `λ, μ` and polynomials of degrees `n - 1` and `n`
-(`P = 0` when `n = 0`) without common zeros. -/
-@[dlmf 32.8.E27]
-theorem painleveV_rational_form {α β γ : ℂ} {w : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
-    (hne : U.Nonempty) (hrat : IsRationalOn w U) (h : IsPainleveVOn α β γ (-1 / 2) w U) :
-    ∃ (n : ℕ) (P Q : ℂ[X]) (l μ : ℂ), Q.natDegree = n ∧
-      ((n = 0 ∧ P = 0) ∨ P.natDegree + 1 = n) ∧ IsCoprime P Q ∧
-      ∀ z ∈ U, Q.eval z ≠ 0 ∧ w z = l * z + μ + P.eval z / Q.eval z := by
   sorry
 
 /-! ## Special rational solutions of `PVI` (32.8.28–32.8.33) -/

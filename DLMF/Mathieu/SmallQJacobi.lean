@@ -83,6 +83,16 @@ lemma isBigO_residual_of_support {d : ℝ → ℕ → ℂ} {β : ℂ}
   rw [he]
   exact isBigO_zero _ _
 
+/-- To bound the residual of a finitely supported trial vector, it suffices to check rows up to
+and including the first row beyond the support. The comparison may have a row-dependent order. -/
+lemma isBigO_residual_of_finite_rows {d : ℝ → ℕ → ℂ} {β : ℂ}
+    {v : ℝ → ℕ → ℂ} {p : ℝ → ℂ} {k N : ℕ} {g : ℕ → ℝ → ℝ} {l : Filter ℝ}
+    (hv : ∀ q j, k ≤ j → v q j = 0)
+    (hrows : ∀ i, i < N → i ≤ k →
+      (fun q : ℝ => recurrenceOperator (d q) β q (v q) i - p q * v q i) =O[l] g i) :
+    ∀ i < N, (fun q : ℝ => recurrenceOperator (d q) β q (v q) i - p q * v q i) =O[l] g i :=
+  fun i hi => (le_or_gt i k).elim (hrows i hi) (fun h => isBigO_residual_of_support h hv)
+
 /-- The recurrence `L A = a A`. -/
 @[expose]
 def SolvesRecurrence (d : ℕ → ℂ) (β q a : ℂ) (A : ℕ → ℂ) : Prop :=

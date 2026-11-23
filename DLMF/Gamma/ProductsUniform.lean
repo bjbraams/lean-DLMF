@@ -43,13 +43,13 @@ private theorem tendstoLocallyUniformly_weierstrassGammaTerm_prod :
   have ha : Summable fun n => ‖a n‖ ^ 2 := by
     simpa only [a, norm_neg, norm_inv, Complex.norm_natCast, inv_pow, one_div] using!
       (summable_nat_add_iff (G := ℝ) (f := fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 2) 1).mpr hbase
-  have he (n : ℕ) (z : ℂ) : weierstrassFactorOne (a n * z) = weierstrassGammaTerm z n := by
-    rw [weierstrassFactorOne_def, weierstrassGammaTerm]
+  have he (n : ℕ) (z : ℂ) : weierstrassFactor 1 (a n * z) = weierstrassGammaTerm z n := by
+    rw [weierstrassFactor_one_left, weierstrassGammaTerm]
     dsimp only [a]
     push_cast
     congr 1 <;> ring_nf
   -- TauCeti supplies the compact convergence theorem for square-summable slopes.
-  have h := (hasProdLocallyUniformlyOn_weierstrassFactorOne a ha)
+  have h := (hasProdLocallyUniformlyOn_weierstrassFactor_one a ha)
     |>.tendstoLocallyUniformlyOn_finsetRange
   rw [tendstoLocallyUniformlyOn_univ] at h
   simp_rw [he] at h

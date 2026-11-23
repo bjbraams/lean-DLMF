@@ -523,12 +523,14 @@ theorem gamma_rotated_oscillatory_integral {a : ℂ} (ha0 : 0 < a.re) (ha1 : a.r
     · simp only [ofReal_neg, ofReal_one, neg_mul, one_mul, neg_neg, log_I]; congr 1; ring
   have hL := ((tendsto_const_nhds (x := Gamma a)).sub hT).const_mul ((-(ε*I) : ℂ)^(-a))
   rw [sub_zero, hc] at hL
-  unfold HasIntegralAtTop
-  refine hL.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with R hR
-  rw [GeneralizedTrigIntegrals.integral_rpow_mul_exp_I ha0 hε hR, hc]
-  congr 3
-  push_cast; ring
+  refine ⟨fun R _ => ?_, hL.congr' ?_⟩
+  · have hp : -1 < (a - 1).re := by simp; linarith
+    exact (intervalIntegral.intervalIntegrable_cpow' hp).mul_continuousOn
+      (by fun_prop : ContinuousOn (fun t : ℝ => exp (ε * I * t)) (uIcc 0 R))
+  · filter_upwards [eventually_gt_atTop 0] with R hR
+    rw [GeneralizedTrigIntegrals.integral_rpow_mul_exp_I ha0 hε hR, hc]
+    congr 3
+    push_cast; ring
 
 /-- Horizontal-ray integral representation: `HasIntegralAtTop (fun t : ℝ => (z+t)^(a-1)*sin (z+t))
 0 (genSinIntTail a z)`. -/

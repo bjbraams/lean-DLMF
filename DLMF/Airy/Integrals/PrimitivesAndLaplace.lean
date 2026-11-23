@@ -152,6 +152,9 @@ theorem airyBi_lower_integral_scorer (x : ℝ) :
 @[dlmf 9.10.E11]
 theorem airyAi_positive_integral  :
     HasIntegralAtTop (fun t => airyAi t) 0 (1 / 3) := by
+  have hc : Continuous (fun t : ℝ => airyAi t) :=
+    differentiable_airyAi.continuous.comp continuous_ofReal
+  refine ⟨fun R _ => hc.intervalIntegrable 0 R, ?_⟩
   have h := ((IntegralRepresentation.tendsto_cross_gi_atTop.const_mul
       (π : ℂ)).const_sub (1 / 3 : ℂ))
   simp only [mul_zero, sub_zero] at h
@@ -175,7 +178,8 @@ theorem airyAi_tail_integral_asymptotic  :
     have hc : Continuous fun t : ℝ => airyAi t :=
         differentiable_airyAi.continuous.comp continuous_ofReal
     have hI : HasIntegralAtTop (fun t => airyAi t) x (1 / 3 - primitive airyAi x) := by
-      have h := airyAi_positive_integral.sub_const (primitive airyAi x)
+      refine ⟨fun _ _ => hc.intervalIntegrable _ _, ?_⟩
+      have h := airyAi_positive_integral.tendsto.sub_const (primitive airyAi x)
       refine h.congr fun R => ?_
       rw [IntegralRepresentation.primitive_ofReal differentiable_airyAi,
         intervalIntegral.integral_interval_sub_left (hc.intervalIntegrable _ _)
@@ -306,7 +310,7 @@ theorem airyAi_negative_integral_asymptotic  :
   · filter_upwards [eventually_lt_atBot 0] with x hx
     have hs : 0 < -x := by linarith
     have hv : improperAtBot (fun t => airyAi t) x = 2 / 3 + primitive airyAi x :=
-      (airyAi_lower_integral_scorerHi x).limUnder_eq
+      (airyAi_lower_integral_scorerHi x).tendsto.limUnder_eq
     simp only [Function.comp_apply, ofReal_neg, neg_neg]
     rw [hv, airyAi_integral_scorerHi]
     have hc : Real.cos (2 / 3 * (-x) ^ (3 / 2 : ℝ) + π / 4) =
@@ -343,7 +347,7 @@ theorem airyBi_negative_integral_asymptotic :
   · filter_upwards [eventually_lt_atBot 0] with x hx
     have hs : 0 < -x := by linarith
     have hv : improperAtBot (fun t => airyBi t) x = primitive airyBi x :=
-      (airyBi_lower_integral_scorer x).limUnder_eq
+      (airyBi_lower_integral_scorer x).tendsto.limUnder_eq
     simp only [Function.comp_apply, ofReal_neg, neg_neg]
     rw [hv, (airyBi_integral_scorer x).2]
     have hc : Real.sin (2 / 3 * (-x) ^ (3 / 2 : ℝ) + π / 4) = Real.cos (airyZeta (-x) - π / 4) := by
@@ -803,7 +807,7 @@ theorem LaplaceTransforms.integral_Ioi :
     refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_)
     exact (hC t (le_of_lt ht)).1
   refine ⟨hi, tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi 0 hi tendsto_id) ?_⟩
-  exact airyAi_positive_integral
+  exact airyAi_positive_integral.tendsto
 
 /-- **Positive half of the Abelian limit**: `∫₀^∞ e^{xt} Ai(t) dt → 1/3` as `x → 0+`. -/
 theorem LaplaceTransforms.pos_tendsto :
@@ -838,7 +842,7 @@ noncomputable def airyLapA (s : ℝ) : ℂ := ∫ u : ℝ in 0..s, airyAi (-(u :
 
 /-- `A(s) → 2/3` as `s → ∞` (DLMF 9.10.11), and `A' = Ai(-s)`. -/
 theorem airyLapA_tendsto : Tendsto airyLapA atTop (𝓝 (2 / 3)) := by
-  have h := airyAi_negative_integral.comp tendsto_neg_atTop_atBot
+  have h := airyAi_negative_integral.tendsto.comp tendsto_neg_atTop_atBot
   refine h.congr fun s => ?_
   simp only [Function.comp, airyLapA]
   have := intervalIntegral.integral_comp_neg (a := 0) (b := s) (fun u : ℝ => airyAi (u : ℂ))

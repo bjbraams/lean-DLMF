@@ -141,11 +141,16 @@ def value (a t : ℝ) : ℝ := ∫ v in Ici a, t ^ (v - 1) / Real.Gamma v
 theorem value_def (a t : ℝ) :
     value a t = ∫ v in Ici a, t ^ (v - 1) / Real.Gamma v := rfl
 
+/-- The defining Volterra integral converges absolutely for every real lower endpoint
+when the base is positive. -/
+theorem integrableOn_value' {a t : ℝ} (ht : 0 < t) :
+    IntegrableOn (fun v : ℝ => t ^ (v - 1) / Real.Gamma v) (Ici a) :=
+  DLMF.Gamma.Real.integrableOn_volterraKernel a ht
+
 /-- Absolute convergence of the defining Volterra integral. Olver §11. -/
-theorem integrableOn_value {a t : ℝ} (ha : 0 ≤ a) (ht : 0 < t) :
-    IntegrableOn (fun v : ℝ => t ^ (v - 1) / Real.Gamma v) (Ici a) := by
-  clear ha
-  exact DLMF.Gamma.Real.integrableOn_volterraKernel a ht
+theorem integrableOn_value {a t : ℝ} (_ha : 0 ≤ a) (ht : 0 < t) :
+    IntegrableOn (fun v : ℝ => t ^ (v - 1) / Real.Gamma v) (Ici a) :=
+  integrableOn_value' ht
 
 /-- The Volterra Laplace transform converges absolutely for `p>1` and equals
 `p^(-a)/log p`. Olver, Chapter 8, §11, pp. 316–320. -/

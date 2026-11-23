@@ -741,8 +741,7 @@ theorem pcf_integral_4 {a : ℂ} (ha : a.re < 1/2) (z : ℂ) :
     rw [← congrFun he z]
     simp only [pcfIntegral4Moment, pow_zero, one_mul, C, pcfIntegral4Kernel,
       mul_div_assoc, integral_const_mul]
-  unfold HasIntegralAtTop
   rw [← hv]
-  exact intervalIntegral_tendsto_integral_Ioi 0 (pcf_integral_4_integrable ha z) tendsto_id
+  exact hasIntegralAtTop_of_integrableOn (pcf_integral_4_integrable ha z)
 
 end DLMF.Confluent

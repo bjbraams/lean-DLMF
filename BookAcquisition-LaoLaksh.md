@@ -614,12 +614,11 @@ The synopsis is unchanged; [revision notes](BookAcquisition-RevisionNotes.md) re
 ## RL-6.03 — Tetrahedral and Regge symmetries (6.17–6.23, pp. 6-4–6-5).
 
 - Status: acquired / mapped.
-- Coverage: Actual alpha/beta coordinates and inverse, rectangle-sum array, admissible array
-  entries, all S4×S3 parameter actions, and all three minimizing / four maximizing 4F3 formulas.
-- Coverage: The acquired alpha/beta inverse coordinate formulas identify the independent S4 and S3
-  block actions faithfully. Their cardinality is4!·3!=144. The Fin4/Fin3 indexed formulas explicitly
-  cover all four lower-endpoint and three upper-endpoint choices; no additional set-specific
-  constants are unspecified.
+- Coverage: The alpha/beta inverse coordinate formulas identify the independent S4 and S3
+  block actions. The proofs establish nonnegative integral array entries for admissible labels,
+  preservation of admissibility, and invariance of the 6j symbol under all 144 actions.
+- The Fin4/Fin3 indexed 4F3 formulas for all four lower and three upper endpoint choices
+  remain admitted in RL-6.04–05.
 - Source: [DLMF/WignerSymbols/SixJ.lean](DLMF/WignerSymbols/SixJ.lean).
 - Source: [DLMF/WignerSymbols/SixJCoordinates.lean](DLMF/WignerSymbols/SixJCoordinates.lean).
 
@@ -961,21 +960,15 @@ The synopsis is unchanged; [revision notes](BookAcquisition-RevisionNotes.md) re
 ## RL-8.06 — Beta transform as a mathematical operator (8.11–8.13, §§8.3–8.4, pp. 8-3–8-4).
 
 - Status: acquired / mapped.
-- Coverage: The actual normalized BetaTransform, moments, polynomial action, master finite
-  coefficient formula and three Erdélyi extensions are acquired. RL8.07 explicitly specifies a
-  finite sum; its analytic nonterminating extensions require additional
-  absolute-integrability/common-path hypotheses and are not claimed unconditionally. Linearity and
-  equality preservation are the existing integral linearity/congruence APIs.
+- Coverage: The normalized beta transform has proved monomial moments and a finite polynomial
+  evaluation. Linearity and equality preservation use the existing integral APIs.
 - Source: [DLMF/GeneralizedHypergeometric/BetaTransforms.lean](DLMF/GeneralizedHypergeometric/BetaTransforms.lean).
 
 ## RL-8.07 — Explicit coefficient formula for every generated identity (§§8.4–8.5, pp. 8-4–8-14).
 
 - Status: acquired / mapped.
-- Coverage: The actual normalized BetaTransform, moments, polynomial action, master finite
-  coefficient formula and three Erdélyi extensions are acquired. RL8.07 explicitly specifies a
-  finite sum; its analytic nonterminating extensions require additional
-  absolute-integrability/common-path hypotheses and are not claimed unconditionally. Linearity and
-  equality preservation are the existing integral linearity/congruence APIs.
+- Coverage: The finite hypergeometric coefficient formula is proved under the stated per-term
+  endpoint conditions. The three Erdélyi extensions remain admitted.
 - Source: [DLMF/GeneralizedHypergeometric/BetaTransforms.lean](DLMF/GeneralizedHypergeometric/BetaTransforms.lean).
 
 ## RL-8.08 — Quadratic generator 1 (8.15–8.16, p. 8-6).

@@ -311,6 +311,7 @@ public import DLMFMathlib.Analysis.Fourier.PoissonSummation
 public import DLMFMathlib.Analysis.Fourier.AlternatingGaussianPoisson
 public import DLMFMathlib.Analysis.Calculus.IntegrableDerivatives
 public import DLMFMathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
+public import DLMFMathlib.Analysis.Calculus.IteratedDeriv.IdMul
 public import DLMFMathlib.Analysis.InnerProductSpace.CauchySchwarz
 public import DLMFMathlib.Analysis.Integral.Frullani
 public import DLMFMathlib.Analysis.Integral.ExponentialSubstitution
@@ -388,6 +389,7 @@ public import DLMFMathlib.NumberTheory.EulerNumbers
 public import DLMFMathlib.NumberTheory.EulerPolynomials
 public import DLMFMathlib.NumberTheory.PrimeNumberTheorem
 public import DLMFMathlib.RingTheory.Binomial
+public import DLMFMathlib.RingTheory.PowerSeries.BinomialSubstitution
 public import DLMFMathlib.Topology.Order.ZeroEnumeration
 public import ToMathlib.Analysis.Complex.Carlson
 public import ToMathlib.Analysis.Integral.Laplace
@@ -402,6 +404,7 @@ public import DLMFMathlib.Analysis.Calculus.Deriv.CompCurve
 public import DLMFMathlib.Analysis.Calculus.Deriv.Prod
 public import DLMFMathlib.Analysis.Calculus.Deriv.Polar
 public import DLMFMathlib.Analysis.Calculus.Deriv.InjOn
+public import DLMFMathlib.Analysis.Calculus.Deriv.Parity
 public import DLMFMathlib.Analysis.Calculus.Deriv.Sign
 public import DLMFMathlib.Analysis.Calculus.Deriv.SignPropagation
 public import DLMFMathlib.Analysis.Complex.IdentityTheoremStrip
@@ -847,6 +850,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.ContinuedFraction.PositiveConvergence`: positive continued fractions.
 * `DLMFMathlib.Analysis.ContinuedFraction.JacobiValueRegion`: value regions of real
   Jacobi fractions.
+* `DLMFMathlib.Analysis.Calculus.Deriv.Parity`: a function even near zero has derivative zero there.
+* `DLMFMathlib.Analysis.Calculus.IteratedDeriv.IdMul`: Leibniz’s rule with the identity factor.
 * `DLMFMathlib.Analysis.Calculus.Deriv.SignPropagation`: propagation of positivity on an interval.
 * `DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinstein`: the partial fractions
   and sine transform of the Bose–Einstein kernel.
@@ -994,6 +999,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.RingTheory.PowerSeriesEvaluation`: absolutely convergent evaluation of integer power
   series at a complex point, with its algebra (products, powers, `1 - X^k`, geometric series).
 * `DLMFMathlib.RingTheory.Binomial`: falling-factorial and shifted binomial coefficient identities.
+* `DLMFMathlib.RingTheory.PowerSeries.BinomialSubstitution`: formal inverse square roots and
+  coefficient extraction for substitutions by finite sums of monomials.
 * `DLMFMathlib.Analysis.ODE.BallLinear`: solutions on a ball of linear second-order ODEs with
   holomorphic coefficients.
 * `DLMFMathlib.Analysis.ODE.BallInitialValue`: arbitrary interior initial jets on discs and

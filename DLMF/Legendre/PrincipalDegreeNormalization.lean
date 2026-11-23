@@ -46,19 +46,15 @@ theorem differentiable_legendreP_degree {z : ℂ} (hz : 1 + z ∈ slitPlane) :
   exact differentiable_regularizedGaussHypergeometric_comp
     (by fun_prop) (by fun_prop) (by fun_prop) (mem_cutPlane_of_one_add hz)
 
-/-- The defining exterior Gauss series gives the complete uniform large-argument
-Hobson expansion. A zero initial reciprocal-Gamma coefficient causes no false
-nonzero-leading-term assertion. Kristensson, Chapter 6, (6.4), p. 108. -/
-theorem hasAsymptoticExpansion_associatedQ_zero_order (ν : ℂ)
-    (hν : LegendreQRegular ν 0) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) :
+/-- The exterior series gives the Hobson expansion for every degree and sector margin.
+At degree poles the expansion uses the totalized Gamma factor. -/
+theorem hasAsymptoticExpansion_associatedQ_zero_order' (ν : ℂ) {δ : ℝ} :
     HasAsymptoticExpansion (sector (Real.pi - δ))
       (fun n z => z ^ (-ν - 1 - 2 * n))
       (fun n => (Real.sqrt Real.pi : ℂ) * Gamma (ν + 1) /
         (2 : ℂ) ^ (ν + 1) * pochhammer ((ν + 2) / 2) n * pochhammer ((ν + 1) / 2) n /
           (n.factorial * Gamma (ν + 3 / 2 + n)))
       (associatedQ ν 0) := by
-  -- The convergent exterior series gives these remainder bounds without parameter exclusions.
-  clear hν hδ hδπ
   let A := (ν + 2) / 2
   let B := (ν + 1) / 2
   let C := ν + 3 / 2
@@ -106,17 +102,26 @@ theorem hasAsymptoticExpansion_associatedQ_zero_order (ν : ℂ)
   dsimp only [A, B, C, K]
   ring
 
-/-- The leading exterior equivalent holds when neither its degree Gamma factor
-nor its reciprocal lower-parameter Gamma factor is singular. Kristensson,
-Chapter 6, (6.4), p. 108. At a vanishing leading coefficient use the full expansion. -/
-theorem associatedQ_zero_order_isEquivalent (ν : ℂ) (hν : LegendreQRegular ν 0)
+/-- The defining exterior Gauss series gives the complete uniform large-argument
+Hobson expansion. A zero initial reciprocal-Gamma coefficient causes no false
+nonzero-leading-term assertion. Kristensson, Chapter 6, (6.4), p. 108. -/
+theorem hasAsymptoticExpansion_associatedQ_zero_order (ν : ℂ)
+    (hν : LegendreQRegular ν 0) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) :
+    HasAsymptoticExpansion (sector (Real.pi - δ))
+      (fun n z => z ^ (-ν - 1 - 2 * n))
+      (fun n => (Real.sqrt Real.pi : ℂ) * Gamma (ν + 1) /
+        (2 : ℂ) ^ (ν + 1) * pochhammer ((ν + 2) / 2) n * pochhammer ((ν + 1) / 2) n /
+          (n.factorial * Gamma (ν + 3 / 2 + n)))
+      (associatedQ ν 0) :=
+  hasAsymptoticExpansion_associatedQ_zero_order' ν
+
+/-- The nonzero leading Hobson coefficient gives an equivalent for every sector margin. -/
+theorem associatedQ_zero_order_isEquivalent' (ν : ℂ) (hν : LegendreQRegular ν 0)
     (hlower : ∀ n : ℕ, ν + 3 / 2 ≠ -(n : ℂ))
-    {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) :
+    {δ : ℝ} :
     associatedQ ν 0 ~[sector (Real.pi - δ)] fun z : ℂ =>
       (Real.sqrt Real.pi : ℂ) * Gamma (ν + 1) /
         ((2 : ℂ) ^ (ν + 1) * Gamma (ν + 3 / 2)) * z ^ (-ν - 1) := by
-  -- Same-base principal powers and the exterior series need no angular restriction.
-  clear hδ hδπ
   have hG : Gamma (ν + 1) ≠ 0 := Gamma_ne_zero fun n he => hν n (by
     simp only [add_zero]
     linear_combination he)
@@ -141,6 +146,17 @@ theorem associatedQ_zero_order_isEquivalent (ν : ℂ) (hν : LegendreQRegular �
     Complex.exp_zero, mul_one, one_mul, add_zero, Function.comp_apply]
   rw [show -ν - 1 = -(ν + 1) by ring, Complex.cpow_neg]
   field_simp [hG, hC, htwo, hsqrt, hpow]
+
+/-- The leading exterior equivalent holds when neither its degree Gamma factor
+nor its reciprocal lower-parameter Gamma factor is singular. Kristensson,
+Chapter 6, (6.4), p. 108. At a vanishing leading coefficient use the full expansion. -/
+theorem associatedQ_zero_order_isEquivalent (ν : ℂ) (hν : LegendreQRegular ν 0)
+    (hlower : ∀ n : ℕ, ν + 3 / 2 ≠ -(n : ℂ))
+    {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) :
+    associatedQ ν 0 ~[sector (Real.pi - δ)] fun z : ℂ =>
+      (Real.sqrt Real.pi : ℂ) * Gamma (ν + 1) /
+        ((2 : ℂ) ^ (ν + 1) * Gamma (ν + 3 / 2)) * z ^ (-ν - 1) :=
+  associatedQ_zero_order_isEquivalent' ν hν hlower
 
 /-- The Hobson function is analytic in degree away from its classical degree
 poles. Kristensson, Chapter 6, (6.4), p. 108. -/

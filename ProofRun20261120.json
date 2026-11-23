@@ -1,0 +1,387 @@
+{
+  "status": "complete",
+  "baseline_commit": "b5b0d4b17884ea299654b36fc59b282b45818a20",
+  "starting_admissions": 1654,
+  "original_admissions_removed": 64,
+  "tagged_declarations_proved": 4,
+  "remaining_admissions": 1590,
+  "resolved_by_area": {
+    "Airy": 5,
+    "Confluent": 1,
+    "EllipticIntegrals": 4,
+    "Gamma": 1,
+    "GeneralizedHypergeometric": 2,
+    "Heun": 3,
+    "Hypergeometric": 4,
+    "Legendre": 1,
+    "ParabolicCylinder": 5,
+    "Polylog": 9,
+    "QSeries": 15,
+    "Zeta": 14
+  },
+  "resolved_declarations": {
+    "DLMF.Airy.airyAi_repeated_integrals": {
+      "file": "DLMF/Airy/Integrals/HalfLineLaplace.lean",
+      "line": 1110,
+      "tags": [
+        "dlmf9.10.E22"
+      ]
+    },
+    "DLMF.Airy.hasIntegralAtTop_airyAi_neg_mul": {
+      "file": "DLMF/Airy/Integrals/OscillatoryKernels.lean",
+      "line": 107,
+      "tags": []
+    },
+    "DLMF.Airy.hasIntegralAtTop_oscillatoryTail": {
+      "file": "DLMF/Airy/Integrals/OscillatoryKernels.lean",
+      "line": 62,
+      "tags": []
+    },
+    "DLMF.Airy.isBigO_oscillatoryTail": {
+      "file": "DLMF/Airy/Integrals/OscillatoryKernels.lean",
+      "line": 69,
+      "tags": []
+    },
+    "DLMF.Airy.oscillatoryTail_zero_arg": {
+      "file": "DLMF/Airy/Integrals/OscillatoryKernels.lean",
+      "line": 76,
+      "tags": []
+    },
+    "DLMF.Confluent.TricomiConvergingFactor.first_coefficients": {
+      "file": "DLMF/Confluent/ConvergingFactors.lean",
+      "line": 114,
+      "tags": []
+    },
+    "DLMF.Confluent.WeberScattering.denominators_ne_zero": {
+      "file": "DLMF/ParabolicCylinder/ScatteringAndBoundStates.lean",
+      "line": 424,
+      "tags": []
+    },
+    "DLMF.Confluent.WeberScattering.outgoingRight_differential_equation": {
+      "file": "DLMF/ParabolicCylinder/ScatteringAndBoundStates.lean",
+      "line": 109,
+      "tags": []
+    },
+    "DLMF.Confluent.WeberScattering.outgoingRight_eq_incoming_add_reflected": {
+      "file": "DLMF/ParabolicCylinder/ScatteringAndBoundStates.lean",
+      "line": 435,
+      "tags": []
+    },
+    "DLMF.Confluent.WeberScattering.outgoingRight_flux": {
+      "file": "DLMF/ParabolicCylinder/ScatteringAndBoundStates.lean",
+      "line": 333,
+      "tags": []
+    },
+    "DLMF.Confluent.WeberScattering.transmission_and_reflection": {
+      "file": "DLMF/ParabolicCylinder/ScatteringAndBoundStates.lean",
+      "line": 469,
+      "tags": []
+    },
+    "DLMF.EllipticIntegrals.agm_squareRoot_integral_step": {
+      "file": "DLMF/EllipticIntegrals/ArithmeticGeometricMeanPi.lean",
+      "line": 98,
+      "tags": []
+    },
+    "DLMF.EllipticIntegrals.homogeneousHypergeometricPolynomial_half": {
+      "file": "DLMF/EllipticIntegrals/SymmetricSeries.lean",
+      "line": 302,
+      "tags": [
+        "dlmf19.19.E5"
+      ]
+    },
+    "DLMF.EllipticIntegrals.pi_eq_agm_correction_series": {
+      "file": "DLMF/EllipticIntegrals/ArithmeticGeometricMeanPi.lean",
+      "line": 139,
+      "tags": []
+    },
+    "DLMF.EllipticIntegrals.strictMono_tendsto_agm_pi_approximants": {
+      "file": "DLMF/EllipticIntegrals/ArithmeticGeometricMeanPi.lean",
+      "line": 194,
+      "tags": []
+    },
+    "DLMF.Gamma.volume_ellipsoid": {
+      "file": "DLMF/Gamma/Multidimensional/Liouville.lean",
+      "line": 92,
+      "tags": []
+    },
+    "DLMF.Heun.isLinearODE2On_comp_sq_of_confluentHeun": {
+      "file": "DLMF/Heun/ConfluenceLimits.lean",
+      "line": 146,
+      "tags": []
+    },
+    "DLMF.Heun.isLinearODE2On_spheroidalFactor_of_confluentHeun": {
+      "file": "DLMF/Heun/ConfluenceLimits.lean",
+      "line": 176,
+      "tags": []
+    },
+    "DLMF.Heun.tendstoLocallyUniformlyOn_heun_coefficients_sqrt": {
+      "file": "DLMF/Heun/ConfluenceLimits.lean",
+      "line": 35,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.bailey_pochhammer_ratio_recurrence": {
+      "file": "DLMF/Hypergeometric/FiniteReciprocity.lean",
+      "line": 60,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.exists_linearMap_bijOn_riemannSolutions_gauss": {
+      "file": "DLMF/Hypergeometric/RiemannSolutionSpaces.lean",
+      "line": 309,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.generalizedHypergeometric_cubic_transformation": {
+      "file": "DLMF/GeneralizedHypergeometric/Transformations.lean",
+      "line": 437,
+      "tags": [
+        "dlmf16.6.E2"
+      ]
+    },
+    "DLMF.Hypergeometric.generalizedHypergeometric_quadratic_transformation": {
+      "file": "DLMF/GeneralizedHypergeometric/Transformations.lean",
+      "line": 273,
+      "tags": [
+        "dlmf16.6.E1"
+      ]
+    },
+    "DLMF.Hypergeometric.integrableOn_transformedEulerKernel": {
+      "file": "DLMF/Hypergeometric/TransformedEulerIntegral.lean",
+      "line": 68,
+      "tags": []
+    },
+    "DLMF.Hypergeometric.regularizedGaussHypergeometric_eq_integral_Ioi_one": {
+      "file": "DLMF/Hypergeometric/TransformedEulerIntegral.lean",
+      "line": 78,
+      "tags": []
+    },
+    "DLMF.Legendre.laplace_toroidal_product": {
+      "file": "DLMF/Legendre/ToroidalSeparation.lean",
+      "line": 267,
+      "tags": []
+    },
+    "DLMF.Polylog.Real.hasDerivAt_inversePolytangent_succ": {
+      "file": "DLMF/Polylog/BookIdentities.lean",
+      "line": 138,
+      "tags": []
+    },
+    "DLMF.Polylog.Real.inversePolytangent_eq_polylog": {
+      "file": "DLMF/Polylog/BookIdentities.lean",
+      "line": 215,
+      "tags": []
+    },
+    "DLMF.Polylog.Real.inversePolytangent_neg": {
+      "file": "DLMF/Polylog/BookIdentities.lean",
+      "line": 129,
+      "tags": []
+    },
+    "DLMF.Polylog.Real.inversePolytangent_one": {
+      "file": "DLMF/Polylog/BookIdentities.lean",
+      "line": 176,
+      "tags": []
+    },
+    "DLMF.Polylog.Real.inversePolytangent_succ": {
+      "file": "DLMF/Polylog/BookIdentities.lean",
+      "line": 158,
+      "tags": []
+    },
+    "DLMF.Polylog.Real.inversePolytangent_zero": {
+      "file": "DLMF/Polylog/BookIdentities.lean",
+      "line": 118,
+      "tags": []
+    },
+    "DLMF.Polylog.hasDerivAt_polylog_exp_mul_I": {
+      "file": "DLMF/Polylog/BookIdentities.lean",
+      "line": 281,
+      "tags": []
+    },
+    "DLMF.Polylog.polylog_natCast_conj": {
+      "file": "DLMF/Polylog/BookIdentities.lean",
+      "line": 37,
+      "tags": []
+    },
+    "DLMF.Polylog.polylog_one_I": {
+      "file": "DLMF/Polylog/BookIdentities.lean",
+      "line": 320,
+      "tags": []
+    },
+    "DLMF.QSeries.Real.summable_erdosBorweinConstant": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 318,
+      "tags": []
+    },
+    "DLMF.QSeries.analyticOrderAt_qPochhammerInf": {
+      "file": "DLMF/QSeries/ProductConvergence.lean",
+      "line": 34,
+      "tags": []
+    },
+    "DLMF.QSeries.eq_jacksonIntegral_of_qDeriv_eq": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 193,
+      "tags": []
+    },
+    "DLMF.QSeries.exists_pos_sin_log_ne_zero": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 82,
+      "tags": []
+    },
+    "DLMF.QSeries.hasSum_jacksonIntegral_powerSeries": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 237,
+      "tags": []
+    },
+    "DLMF.QSeries.hasSum_qDeriv_powerSeries": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 218,
+      "tags": []
+    },
+    "DLMF.QSeries.jacksonIntegral_integration_by_parts": {
+      "file": "DLMF/QSeries/ClassicalLimitsAndParts.lean",
+      "line": 33,
+      "tags": []
+    },
+    "DLMF.QSeries.qDeriv_cpow_real": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 32,
+      "tags": []
+    },
+    "DLMF.QSeries.qDeriv_eq_zero_iff_eq_limit": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 122,
+      "tags": []
+    },
+    "DLMF.QSeries.qDeriv_inv_qPochhammerInf": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 280,
+      "tags": []
+    },
+    "DLMF.QSeries.qDeriv_sin_log_eq_zero": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 68,
+      "tags": []
+    },
+    "DLMF.QSeries.summable_jackson_of_tendsto": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 153,
+      "tags": []
+    },
+    "DLMF.QSeries.tendstoLocallyUniformlyOn_jacobi_triple_product": {
+      "file": "DLMF/QSeries/ProductConvergence.lean",
+      "line": 90,
+      "tags": []
+    },
+    "DLMF.QSeries.tendsto_jacksonIntegral_zero": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 168,
+      "tags": []
+    },
+    "DLMF.QSeries.tendsto_qDeriv_of_hasDerivAt_real": {
+      "file": "DLMF/QSeries/BookIdentities.lean",
+      "line": 46,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.alternatingHurwitzZeta_eq_integral": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 186,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.alternatingHurwitzZeta_eq_lerchPhi": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 156,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.alternatingHurwitzZeta_one": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 142,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.alternatingHurwitzZeta_one_bounds": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 201,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.alternatingHurwitzZeta_one_one": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 218,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.hasSum_alternatingHurwitzZeta": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 102,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.hasSum_dirichletBeta": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 112,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.integrableOn_alternatingHurwitzZeta_kernel": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 173,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.tendsto_alternatingHurwitzZeta_one": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 233,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.tendsto_sum_alternatingHurwitzZeta": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 121,
+      "tags": []
+    },
+    "DLMF.Zeta.Real.tendsto_sum_dirichletBeta": {
+      "file": "DLMF/Zeta/AlternatingHurwitz.lean",
+      "line": 132,
+      "tags": []
+    },
+    "DLMF.Zeta.differentiable_polylog_order": {
+      "file": "DLMF/Zeta/Polylog/OrderAndRemovableLog.lean",
+      "line": 180,
+      "tags": []
+    },
+    "DLMF.Zeta.polylog_natCast_eq_generalizedHypergeometric": {
+      "file": "DLMF/Zeta/Polylog/HypergeometricSeries.lean",
+      "line": 28,
+      "tags": []
+    },
+    "DLMF.Zeta.tendsto_polylog_logarithmic_expression_nat": {
+      "file": "DLMF/Zeta/Polylog/OrderAndRemovableLog.lean",
+      "line": 193,
+      "tags": []
+    }
+  },
+  "verification": {
+    "ordinary_lake_build": "passed",
+    "ordinary_lake_build_jobs": 20302,
+    "targeted_lake_build": "passed",
+    "source_checks": 31,
+    "compiled_declarations_audited": 159,
+    "compiled_private_declarations_audited": 47,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "public_declarations_checked_for_preservation": 29233,
+    "source_digest_sha256": "fa63c94c25c7663869575763413d06dbea4826bd9740451e4d955154396a2827",
+    "foundational_import_survey": "passed",
+    "project_import_graph_modules": 2457,
+    "new_two_way_area_pairs": [],
+    "line_and_file_lengths": "passed",
+    "proof_preservation_regressions": "passed",
+    "git_diff_check": "passed"
+  },
+  "counterexamples": [
+    {
+      "declaration": "DLMF.EllipticIntegrals.SymmetricReduction.integral_inv_s",
+      "dlmf_reference": "19.29.4",
+      "lean_checked": true,
+      "evidence": "REVIEW.md"
+    },
+    {
+      "declaration": "DLMF.EllipticIntegrals.symmetricEllipticRJ_zero_sq_bartky",
+      "dlmf_reference": "19.22.7",
+      "lean_checked": true,
+      "evidence": "REVIEW.md"
+    }
+  ]
+}

@@ -192,15 +192,16 @@ theorem hasPrincipalValueIoi_value (n : ℕ) {x : ℝ} (hx : 0 < x) :
   rw [hf]
   have ht (ε : ℝ) (hε : 0 < ε) :
       HasIntegralAtTop (fun t => -G t) (1 + ε) (-improperAtTop G (1 + ε)) := by
-    simpa only [HasIntegralAtTop, intervalIntegral.integral_neg] using
-      (hp.2.1 ε hε).neg
+    have h := hp.2.2.1 ε hε
+    refine ⟨fun _ hR => (h.intervalIntegrable hR).neg, ?_⟩
+    simpa only [intervalIntegral.integral_neg] using h.tendsto.neg
   have hi (ε : ℝ) (hε : 0 < ε) :
       improperAtTop (fun t => -G t) (1 + ε) = -improperAtTop G (1 + ε) :=
     (ht ε hε).limUnder_eq
-  refine ⟨hp.1, fun ε hε => ?_, ?_⟩
+  refine ⟨hp.1, fun ε hε => (hp.2.1 ε hε).neg, fun ε hε => ?_, ?_⟩
   · rw [hi ε hε]
     exact ht ε hε
-  · have h := hp.2.2.neg
+  · have h := hp.2.2.2.neg
     rw [upperGammaIndentPV_nat_eq n hx, neg_neg] at h
     apply h.congr'
     filter_upwards [self_mem_nhdsWithin] with ε hε
@@ -459,7 +460,7 @@ theorem tendsto_valueKernel_gammaSaddle_excision (n : ℕ) {x : ℝ} (hx : 0 < x
   have hsymValue : Tendsto (fun ε : ℝ => (∫ t in (0 : ℝ)..1 - ε, F t) +
       ∫ t in Ioi (1 + ε), F t) (𝓝[>] 0)
       (𝓝 ((value n x * n.factorial / x ^ (n + 1) : ℝ) : ℂ)) := by
-    apply hpv.2.2.congr'
+    apply hpv.2.2.2.congr'
     filter_upwards [self_mem_nhdsWithin] with ε hε
     have he : improperAtTop F (1 + ε) = ∫ t in Ioi (1 + ε), F t :=
       (intervalIntegral_tendsto_integral_Ioi (1 + ε)

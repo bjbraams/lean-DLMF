@@ -8,6 +8,9 @@ module
 public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
 public import DLMF.OrthogonalPolynomials.JacobiContinuation
 
+import DLMF.OrthogonalPolynomials.ClassicalInstances
+import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
+
 /-!
 # Jacobi second-kind sequences and degree minimality
 
@@ -44,7 +47,18 @@ theorem intervalIntegrable_jacobiSecondKind_integrand {α β : ℝ}
     (hz : ∀ t ∈ Icc (-1 : ℝ) 1, z ≠ t) :
     IntervalIntegrable (fun t : ℝ => ((1 - t : ℝ) ^ α * (1 + t : ℝ) ^ β : ℝ) *
       jacobiExtended α β n t / (z - t)) volume (-1) 1 := by
-  sorry
+  have hpoly : Continuous (fun t : ℝ => jacobiExtended α β n (t : ℂ)) := by
+    unfold jacobiExtended
+    apply Continuous.const_mul
+    exact continuous_finsetSum _ fun j _ => by fun_prop
+  have hden : Continuous (fun t : ℝ => z - (t : ℂ)) := by fun_prop
+  have hquot : ContinuousOn (fun t : ℝ => jacobiExtended α β n (t : ℂ) / (z - t))
+      (uIcc (-1) 1) := by
+    rw [uIcc_of_le (by norm_num)]
+    exact hpoly.continuousOn.div hden.continuousOn fun t ht => sub_ne_zero.mpr (hz t ht)
+  have hw := (IntervalIntegrable.ofReal (𝕜 := ℂ)
+    (intervalIntegrable_jacobiWeight hα hβ)).mul_continuousOn hquot
+  simpa only [jacobiWeight, RCLike.ofReal_eq_complex_ofReal, div_eq_mul_inv, mul_assoc] using hw
 
 /-- The dominant Jacobi degree ratio on the exterior Joukowski sheet,
 Temme §13.3, Example 9, synopsis TEM-13-08. -/

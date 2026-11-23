@@ -98,8 +98,7 @@ lemma tendsto_jacobiTheta₂_real_shift (x c d : ℝ) (hd : 0 < d) :
   filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
   have him : ((c : ℂ) + I / (d * t)).im = 1 / (d * t) := by
     rw [add_im, ← ofReal_mul, div_ofReal_im, I_im, ofReal_im, zero_add]
-  refine (TauCeti.norm_jacobiTheta₂_sub_one_le (by simp)
-    (by rw [him]; positivity)).trans_eq ?_
+  refine (TauCeti.norm_jacobiTheta₂_sub_one_le (by simp)).trans_eq ?_
   rw [him]
   congr 3
   push_cast

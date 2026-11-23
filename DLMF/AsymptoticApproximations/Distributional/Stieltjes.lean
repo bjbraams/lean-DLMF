@@ -263,6 +263,212 @@ private lemma half_le_mul_sub {x : ℝ} (hx : 1 ≤ x) :
           (Eventually.of_forall hh0)) (Eventually.of_forall Ioc_subset_Ioi_self)
 
 
+/-- The Beta moment of the shifted finite-interval part of the Stieltjes example. -/
+private lemma integral_cubeRoot_moment (j : ℕ) :
+    ∫ t : ℝ in 0..1, t ^ (-(1 / 3 : ℝ)) * (1 - t) ^ j =
+      3 ^ (j + 1) * (j ! : ℝ) / prodThreeSubOne (j + 1) := by
+  have h := Complex.betaIntegral_eval_nat_add_one_right (u := (2 / 3 : ℂ))
+    (by norm_num [Complex.div_re]) j
+  have he : Complex.betaIntegral (2 / 3) (j + 1) =
+      ((∫ t : ℝ in 0..1, t ^ (-(1 / 3 : ℝ)) * (1 - t) ^ j : ℝ) : ℂ) := by
+    rw [Complex.betaIntegral, ← intervalIntegral.integral_ofReal]
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards with t ht
+    rw [Set.uIoc_of_le zero_le_one] at ht
+    have h2 : (2 / 3 : ℂ) - 1 = ((-(1 / 3 : ℝ)) : ℂ) := by push_cast; norm_num
+    rw [add_sub_cancel_right, Complex.cpow_natCast, h2]
+    simp only [← Complex.ofReal_neg, ← Complex.ofReal_cpow ht.1.le, Complex.ofReal_mul,
+      Complex.ofReal_pow, Complex.ofReal_sub, Complex.ofReal_one]
+  rw [he] at h
+  have hproducts : ∏ k ∈ range (j + 1), ((2 / 3 : ℂ) + k) =
+      (prodThreeSubOne (j + 1) : ℂ) / 3 ^ (j + 1) := by
+    have hprod : ∏ k ∈ range (j + 1), (3 * ((2 / 3 : ℂ) + k)) =
+        (prodThreeSubOne (j + 1) : ℂ) := by
+      rw [prodThreeSubOne, Complex.ofReal_prod]
+      refine Finset.prod_bij (fun k _ => k + 1) ?_ ?_ ?_ ?_
+      · intro k hk
+        rw [Finset.mem_range] at hk
+        exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+      · intro a _ b _ hab
+        omega
+      · intro k hk
+        rw [Finset.mem_Icc] at hk
+        exact ⟨k - 1, Finset.mem_range.mpr (by omega), by omega⟩
+      · intro k _
+        push_cast
+        ring
+    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range] at hprod
+    rw [← hprod]
+    apply eq_div_of_mul_eq (pow_ne_zero _ (by norm_num))
+    ring
+  rw [hproducts, div_div_eq_mul_div, mul_comm] at h
+  exact_mod_cast h
+
+/-- The infinite-interval contribution to the Stieltjes example has a binomial expansion. -/
+private lemma isBigO_cubeRoot_infinite_sub (n : ℕ) :
+    (fun x : ℝ => 2 * π / √3 * (x - 1) ^ (-(1 / 3 : ℝ)) -
+        stieltjesCubeRootNaiveSum n x) =O[atTop] (fun x : ℝ => x ^ (-(n : ℝ) - 1 / 3)) := by
+  have hs := Real.one_add_rpow_hasFPowerSeriesOnBall_zero
+    (a := -(1 / 3 : ℝ))
+  have ht : Tendsto (fun x : ℝ => -x⁻¹) atTop (𝓝 0) := by
+    simpa only [neg_zero] using (tendsto_inv_atTop_zero (𝕜 := ℝ)).neg
+  have h := (hs.hasFPowerSeriesAt.isBigO_sub_partialSum_pow n).comp_tendsto ht
+  have h' := (h.mul (isBigO_refl (fun x : ℝ => x ^ (-(1 / 3 : ℝ))) atTop)).const_mul_left
+    (2 * π / √3)
+  refine h'.congr' ?_ ?_
+  · filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+    have hx0 : 0 < x := zero_lt_one.trans hx
+    have hxInv : 0 < 1 + -x⁻¹ := by linarith [inv_lt_one_of_one_lt₀ hx]
+    have hxmul : (1 + -x⁻¹) * x = x - 1 := by
+      rw [add_mul, one_mul, neg_mul, inv_mul_cancel₀ hx0.ne']
+      ring
+    have hsum : (binomialSeries ℝ (-(1 / 3 : ℝ))).partialSum n (-x⁻¹) *
+        x ^ (-(1 / 3 : ℝ)) =
+        ∑ k ∈ range n, (-1 : ℝ) ^ k * Ring.choose (-(1 / 3) : ℝ) k *
+          x ^ (-(k : ℝ) - 1 / 3) := by
+      simp only [FormalMultilinearSeries.partialSum, binomialSeries_apply, List.ofFn_const,
+        List.prod_replicate, smul_eq_mul, sum_mul]
+      refine sum_congr rfl fun k _ => ?_
+      rw [neg_pow, inv_pow, ← Real.rpow_natCast x k, ← Real.rpow_neg hx0.le,
+        show -(k : ℝ) - 1 / 3 = -(k : ℝ) + -(1 / 3) by ring, Real.rpow_add hx0]
+      ring
+    simp only [Function.comp_apply, zero_add, stieltjesCubeRootNaiveSum, sub_mul,
+      ← Real.mul_rpow hxInv.le hx0.le, hxmul, hsum, mul_sub]
+  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    simp only [Function.comp_apply, norm_neg, norm_inv, Real.norm_of_nonneg hx.le]
+    rw [inv_pow, ← Real.rpow_natCast x n, ← Real.rpow_neg hx.le, ← Real.rpow_add hx]
+    rw [show -(n : ℝ) + -(1 / 3) = -(n : ℝ) - 1 / 3 by ring]
+
+/-- Translation by one splits off the finite-interval contribution. -/
+private lemma stieltjesCubeRootExample_split {x : ℝ} (hx : 1 < x) :
+    stieltjesCubeRootExample x =
+      ((2 * π / √3 * (x - 1) ^ (-(1 / 3 : ℝ)) -
+        ∫ t : ℝ in 0..1, t ^ (-(1 / 3 : ℝ)) / (t + (x - 1)) : ℝ) : ℂ) := by
+  have hvalue := integral_rpow_neg_third_div (sub_pos.mpr hx)
+  let F (t : ℝ) := t ^ (-(1 / 3 : ℝ)) / (t + (x - 1))
+  have hF : IntegrableOn F (Ioi 0) := by
+    refine Integrable.of_integral_ne_zero ?_
+    rw [hvalue]
+    have := Real.rpow_pos_of_pos (sub_pos.mpr hx) (-(1 / 3 : ℝ))
+    positivity
+  have hsplit := intervalIntegral.integral_interval_add_Ioi (a := (0 : ℝ))
+    (b := 1) hF (hF.mono_set (Ioi_subset_Ioi zero_le_one))
+  have hsub := (measurePreserving_add_right (volume : Measure ℝ) (1 : ℝ))
+    |>.setIntegral_preimage_emb (MeasurableEquiv.addRight (1 : ℝ)).measurableEmbedding
+      F (Ioi 1)
+  have hset : (fun t : ℝ => t + 1) ⁻¹' Set.Ioi 1 = Set.Ioi 0 := by
+    ext t
+    simp only [Set.mem_preimage, Set.mem_Ioi]
+    constructor <;> intro h <;> linarith
+  rw [hset] at hsub
+  have heq : (fun t : ℝ => F (t + 1)) =
+      fun t => (1 + t) ^ (-(1 / 3 : ℝ)) / (t + x) := by
+    funext t
+    dsimp only [F]
+    rw [add_comm t 1]
+    congr 1
+    ring
+  rw [heq] at hsub
+  rw [stieltjesCubeRootExample_eq_ofReal]
+  apply congrArg Complex.ofReal
+  rw [hsub]
+  have he : ∫ t : ℝ in Ioi 0, F t = 2 * π / √3 * (x - 1) ^ (-(1 / 3 : ℝ)) := hvalue
+  rw [← he, ← hsplit]
+  dsimp only [F]
+  ring
+
+/-- The finite-interval contribution is the missing sum up to the geometric remainder. -/
+private lemma cubeRoot_finite_sub_eq_integral {x : ℝ} (hx : 1 < x) (n : ℕ) :
+    (∫ t : ℝ in 0..1, t ^ (-(1 / 3 : ℝ)) / (t + (x - 1))) -
+        stieltjesCubeRootMissingSum n x =
+      ∫ t : ℝ in 0..1, t ^ (-(1 / 3 : ℝ)) * (1 - t) ^ n / (x ^ n * (t + (x - 1))) := by
+  have hx0 : 0 < x := zero_lt_one.trans hx
+  let w (t : ℝ) := t ^ (-(1 / 3 : ℝ))
+  let a (j : ℕ) (t : ℝ) := w t * (1 - t) ^ j / x ^ (j + 1)
+  let r (j : ℕ) (t : ℝ) := w t * (1 - t) ^ j / (x ^ j * (t + (x - 1)))
+  have hw : IntervalIntegrable w volume 0 1 :=
+    intervalIntegral.intervalIntegrable_rpow' (by norm_num)
+  have ha (j : ℕ) : IntervalIntegrable (a j) volume 0 1 := by
+    simpa only [a, mul_div_assoc] using hw.mul_continuousOn
+      (by fun_prop : ContinuousOn (fun t : ℝ => (1 - t) ^ j / x ^ (j + 1)) (Set.uIcc 0 1))
+  have hr (j : ℕ) : IntervalIntegrable (r j) volume 0 1 := by
+    simp only [r, mul_div_assoc]
+    apply hw.mul_continuousOn
+    have h₁ : Continuous (fun t : ℝ => (1 - t) ^ j) := by fun_prop
+    have h₂ : Continuous (fun t : ℝ => x ^ j * (t + (x - 1))) := by fun_prop
+    refine h₁.continuousOn.div h₂.continuousOn fun t ht => ?_
+    rw [Set.uIcc_of_le zero_le_one] at ht
+    exact mul_ne_zero (pow_ne_zero _ hx0.ne') (by linarith [ht.1])
+  have step (j : ℕ) : (∫ t in 0..1, r j t) =
+      (∫ t in 0..1, a j t) + ∫ t in 0..1, r (j + 1) t := by
+    rw [← intervalIntegral.integral_add (ha j) (hr (j + 1))]
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [Set.uIcc_of_le zero_le_one] at ht
+    have hden : t + (x - 1) ≠ 0 := by linarith [ht.1]
+    dsimp only [r, a]
+    rw [pow_succ (1 - t), pow_succ x]
+    field_simp [hx0.ne', hden]
+    ring
+  have hmoment (j : ℕ) : (∫ t in 0..1, a j t) =
+      3 ^ (j + 1) * ((j + 1 - 1)! : ℝ) / prodThreeSubOne (j + 1) * x ^ (-((j + 1 : ℕ) : ℝ)) := by
+    simp only [a, div_eq_mul_inv]
+    rw [intervalIntegral.integral_mul_const, integral_cubeRoot_moment, Real.rpow_neg hx0.le,
+      Real.rpow_natCast, Nat.add_sub_cancel]
+    rfl
+  have hzero (t : ℝ) : r 0 t = w t / (t + (x - 1)) := by
+    simp only [r, pow_zero, one_mul, mul_one]
+  change (∫ t in 0..1, w t / (t + (x - 1))) - stieltjesCubeRootMissingSum n x =
+    ∫ t in 0..1, r n t
+  simp only [← hzero]
+  induction n with
+  | zero => simp [stieltjesCubeRootMissingSum]
+  | succ j ih =>
+    rw [stieltjesCubeRootMissingSum, sum_Icc_succ_top (by omega : 1 ≤ j + 1)]
+    rw [← stieltjesCubeRootMissingSum, ← sub_sub, ih, step j, hmoment, add_sub_cancel_left]
+
+/-- The geometric remainder from the finite-interval integral decays at least as fast as
+the binomial remainder. -/
+private lemma isBigO_cubeRoot_finite_sub (n : ℕ) :
+    (fun x : ℝ => (∫ t : ℝ in 0..1, t ^ (-(1 / 3 : ℝ)) / (t + (x - 1))) -
+        stieltjesCubeRootMissingSum n x) =O[atTop] (fun x : ℝ => x ^ (-(n : ℝ) - 1 / 3)) := by
+  let w (t : ℝ) := t ^ (-(1 / 3 : ℝ))
+  have hw : IntervalIntegrable w volume 0 1 :=
+    intervalIntegral.intervalIntegrable_rpow' (by norm_num)
+  refine IsBigO.of_bound (2 * ∫ t : ℝ in 0..1, w t) ?_
+  filter_upwards [eventually_ge_atTop (2 : ℝ)] with x hx
+  have hx0 : 0 < x := by linarith
+  have hx1 : 1 < x := by linarith
+  have hC : 0 ≤ ∫ t : ℝ in 0..1, w t :=
+    intervalIntegral.integral_nonneg zero_le_one fun _ ht => Real.rpow_nonneg ht.1 _
+  rw [cubeRoot_finite_sub_eq_integral hx1]
+  calc
+    _ ≤ ∫ t : ℝ in 0..1, w t * (2 / x ^ (n + 1)) := by
+      refine intervalIntegral.norm_integral_le_of_norm_le zero_le_one
+        (Eventually.of_forall fun t ht => ?_) (hw.mul_const _)
+      have ht0 : 0 < t := ht.1
+      have ht1 : t ≤ 1 := ht.2
+      have hn : (1 - t) ^ n ≤ 1 := pow_le_one₀ (sub_nonneg.mpr ht1) (by linarith)
+      have hpos : 0 < t + (x - 1) := by linarith
+      have hp : 0 < x ^ n := pow_pos hx0 _
+      have hw0 : 0 ≤ w t := Real.rpow_nonneg ht0.le _
+      rw [Real.norm_of_nonneg (div_nonneg
+        (mul_nonneg hw0 (pow_nonneg (sub_nonneg.mpr ht1) _)) (by positivity)),
+        mul_div_assoc]
+      refine mul_le_mul_of_nonneg_left ?_ hw0
+      rw [div_le_div_iff₀ (mul_pos hp hpos) (pow_pos hx0 _), pow_succ x]
+      have hh : x ^ n * x ≤ 2 * (x ^ n * (t + (x - 1))) := by
+        have h := mul_le_mul_of_nonneg_left (show x ≤ 2 * (t + (x - 1)) by linarith) hp.le
+        linarith
+      exact (mul_le_of_le_one_left (mul_nonneg hp.le hx0.le) hn).trans hh
+    _ = (2 * ∫ t : ℝ in 0..1, w t) * x ^ (-(n : ℝ) - 1) := by
+      rw [intervalIntegral.integral_mul_const, show -(n : ℝ) - 1 = -((n + 1 : ℕ) : ℝ) by
+        push_cast; ring, Real.rpow_neg hx0.le, Real.rpow_natCast]
+      ring
+    _ ≤ _ := by
+      rw [Real.norm_of_nonneg (Real.rpow_nonneg hx0.le _)]
+      exact mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)) (by positivity)
+
 /-- DLMF 2.6.7: the correct asymptotic expansion of `S(x)` as `x → +∞`,
 `S(x) ∼ (2π/√3) ∑ (-1)^s (-1/3 choose s) x^{-s-1/3} - ∑_{s≥1} 3^s (s-1)!/(2·5⋯(3s-1)) x^{-s}`,
 in the form: for every `n`, the remainder after the terms with `s < n` in the first sum and
@@ -273,7 +479,13 @@ theorem stieltjesCubeRootExample_expansion (n : ℕ) :
     (fun x : ℝ => stieltjesCubeRootExample x -
         ((stieltjesCubeRootNaiveSum n x - stieltjesCubeRootMissingSum n x : ℝ) : ℂ))
       =O[atTop] (fun x : ℝ => x ^ (-(n : ℝ) - 1 / 3)) := by
-  sorry
+  obtain ⟨C, hC⟩ := ((isBigO_cubeRoot_infinite_sub n).sub
+    (isBigO_cubeRoot_finite_sub n)).bound
+  refine IsBigO.of_bound C ?_
+  filter_upwards [eventually_gt_atTop (1 : ℝ), hC] with x hx h
+  rw [stieltjesCubeRootExample_split hx, ← Complex.ofReal_sub, Complex.norm_real]
+  convert h using 2
+  ring
 
 /-- DLMF 2.6.6 is incorrect: the formal termwise expansion
 `S(x) ∼ (2π/√3) ∑ (-1)^s (-1/3 choose s) x^{-s-1/3}` does not hold; already with two terms

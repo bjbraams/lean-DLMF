@@ -599,7 +599,7 @@ The named declarations have no `sorryAx` dependency.
 ### DU-3.14 — Theorem 3.16: confluence (3.47, pp. 82–83).
 
 Existing: `DLMF.Hypergeometric.generalizedHypergeometric_upper_confluence` in
-`GeneralizedHypergeometric/DifferentialEquations.lean`. It sends one upper parameter to infinity
+`GeneralizedHypergeometric/Confluence.lean`. It sends one upper parameter to infinity
 with z/A scaling and retains the remaining lists and lower regularity; restrict the complex
 statement to real parameters.
 
@@ -2402,7 +2402,7 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Hypergeometric.generalizedHypergeometric_unit_absolute_iff](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L299) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_unit_conditional](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L892) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_unit_diverges](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L345) — proved, no admission.
-- [DLMF.Hypergeometric.generalizedHypergeometric_upper_confluence](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L1147) — proved, no admission.
+- [DLMF.Hypergeometric.generalizedHypergeometric_upper_confluence](DLMF/GeneralizedHypergeometric/Confluence.lean#L69) — proved, no admission.
 - [DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometric_lower_parameter](DLMF/GeneralizedHypergeometric/BookSeries.lean#L89) — direct admission.
 - [DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometric_upper_parameter](DLMF/GeneralizedHypergeometric/BookSeries.lean#L68) — direct admission.
 - [DLMF.Hypergeometric.hasDerivAt_pochhammer](DLMF/Hypergeometric/ConnectionFormulas.lean#L85) — proved, no admission.

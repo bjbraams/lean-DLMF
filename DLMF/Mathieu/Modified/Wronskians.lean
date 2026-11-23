@@ -8,8 +8,10 @@ module
 public import DLMF.Mathieu.Modified.BesselSeries
 public import DLMF.Bessel.Asymptotics
 
+import DLMFMathlib.Analysis.ODE.FundamentalPair
+
 /-!
-# The Wronskian of `M^{(1)}_ν` and `M^{(2)}_ν`
+# The radial Mathieu fundamental pair
 
 This file proves the first identity of DLMF 28.20.21, `𝒲{M^{(1)}_ν, M^{(2)}_ν} = 2/π`, for real
 `ν` and `h > 0`. The Wronskian is constant in `z`. Along the real axis `x → +∞` the
@@ -17,6 +19,8 @@ cross-product series 28.24.1 is dominated by its term with `J_0(h e^{-x})`; the 
 bounded by `h e^{-x}` times the size of the cylinder functions at `h e^x`, which tend to `0`
 (DLMF 10.7.8 and Hankel's expansion 10.17.5). The Wronskian of the dominant terms is
 `J_0(h e^{-x})² 𝒲{J_μ(h e^x), Y_μ(h e^x)} = (2/π) J_0(h e^{-x})² → 2/π` (DLMF 10.5.2).
+The same cross-product bounds give exponential decay for the radial pair and hence for all
+solutions at the corresponding characteristic value.
 
 ## Main definitions
 
@@ -31,6 +35,8 @@ bounded by `h e^{-x}` times the size of the cylinder functions at `h e^x`, which
 * `mathieuMeCoeff_modMathieuIndex_ne_zero`: the normalizing coefficient `c^ν_{2n}(h²)` is
   nonzero for real `ν ∉ ℤ` and real `h`.
 * `complexWronskian_modMathieuM_one_two`: `𝒲{M^{(1)}_ν, M^{(2)}_ν} = 2/π` (DLMF 28.20.21).
+* `modMathieuM_isBigO_exp_neg_half`, `IsModMathieuSolution.isBigO_exp_neg_half`: real-axis decay
+  `O(e^{-x/2})` for the radial fundamental pair and all solutions at real characteristic order.
 -/
 
 public noncomputable section
@@ -730,5 +736,103 @@ theorem complexWronskian_modMathieuM_one_two {ν h : ℝ} (hh : 0 < h) (z : ℂ)
   have heq := tendsto_nhds_unique hlim' hlim
   rw [hW, heq, ← hcdef]
   field_simp
+
+/-- The continued first and second cylinder functions decay exponentially on the real axis. -/
+private lemma mathieuCylExp_isBigO_exp_neg_half {j : ℕ} (hj : j = 1 ∨ j = 2) (l : ℝ)
+    {h : ℝ} (hh : 0 < h) :
+    (fun x : ℝ => mathieuCylExp j l h x) =O[atTop] (fun x : ℝ => Real.exp (-x / 2)) := by
+  have hb : (fun u : ℝ => mathieuCyl j l u) =O[atTop] (fun u : ℝ => u ^ (-(1 / 2) : ℝ)) := by
+    rcases hj with rfl | rfl
+    · exact DLMF.Bessel.besselJ_isBigO_rpow_atTop _
+    · exact DLMF.Bessel.besselY_isBigO_rpow_atTop _
+  have ht : Tendsto (fun x : ℝ => h * Real.exp x) atTop atTop :=
+    Real.tendsto_exp_atTop.const_mul_atTop hh
+  have hc : (fun x : ℝ => mathieuCylExp j l h x) =O[atTop]
+      (fun x : ℝ => (h * Real.exp x) ^ (-(1 / 2) : ℝ)) :=
+    (hb.comp_tendsto ht).congr_left (fun x => ?_)
+  · refine hc.trans ?_
+    refine ((isBigO_refl (fun x : ℝ => Real.exp (-x / 2)) atTop).const_mul_left
+      (h ^ (-(1 / 2) : ℝ))).congr_left fun x => ?_
+    rw [Real.mul_rpow hh.le (Real.exp_pos x).le, ← Real.exp_mul, show x * (-(1 / 2) : ℝ) = -x / 2
+      by ring]
+  · rw [mathieuCylExp_eq_mathieuCyl j l hh (by simp [Real.pi_pos]) (by simp [Real.pi_pos.le])]
+    simp only [Function.comp_apply, ofReal_mul, ofReal_exp]
+
+/-- For real order and positive `h`, `M^{(1)}_ν(x,h)` and `M^{(2)}_ν(x,h)` are
+`O(e^{-x/2})` as the real variable `x` tends to infinity. -/
+theorem modMathieuM_isBigO_exp_neg_half {j : ℕ} (hj : j = 1 ∨ j = 2) (ν : ℝ) {h : ℝ}
+    (hh : 0 < h) :
+    (fun x : ℝ => modMathieuM j ν x h) =O[atTop] (fun x : ℝ => Real.exp (-x / 2)) := by
+  have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+  obtain ⟨Cc, K, hCc, hK, hc⟩ :=
+    mathieuMeCoeff_factorial_decay (modMathieuAdmissible_ofReal ν h) hh'
+  let c := mathieuMeCoeff (ν : ℂ) ((h : ℂ) ^ 2)
+  let n := modMathieuIndex (ν : ℂ) (h : ℂ)
+  let C := max 1 (2 * (‖(ν : ℂ)‖ + 1))
+  let U (x : ℝ) := ‖mathieuCylExp j (ν - 1 : ℂ) h x‖ + ‖mathieuCylExp j ν h x‖ +
+    ‖mathieuCylExp j (ν + 1 : ℂ) h x‖
+  have hj₁ : 1 ≤ j := by omega
+  have hj₄ : j ≤ 4 := by omega
+  have hC : 1 ≤ C := le_max_left _ _
+  have hU : U =O[atTop] (fun x : ℝ => Real.exp (-x / 2)) := by
+    have h₁ := (mathieuCylExp_isBigO_exp_neg_half hj (ν - 1) hh).norm_left
+    have h₂ := (mathieuCylExp_isBigO_exp_neg_half hj ν hh).norm_left
+    have h₃ := (mathieuCylExp_isBigO_exp_neg_half hj (ν + 1) hh).norm_left
+    simpa only [U, Complex.ofReal_sub, Complex.ofReal_add, Complex.ofReal_one] using
+      (h₁.add h₂).add h₃
+  have hSmall : ∀ᶠ x : ℝ in atTop, h * Real.exp (-x) ≤ 2 := by
+    have ht := Real.tendsto_exp_neg_atTop_nhds_zero.const_mul h
+    simpa only [mul_zero] using ht.eventually_le_const (by norm_num : h * 0 < 2)
+  have hLarge : ∀ᶠ x : ℝ in atTop, 1 ≤ h * Real.exp x :=
+    Tendsto.eventually_ge_atTop (Real.tendsto_exp_atTop.const_mul_atTop hh) 1
+  have hSeries : (fun x : ℝ => crossSeries j ν h c (-n) n x) =O[atTop] U := by
+    refine IsBigO.of_bound (crossSeriesTailConst Cc K C n) ?_
+    filter_upwards [hSmall, hLarge] with x hx hlarge
+    have hw : 2 * (‖(ν : ℂ)‖ + 1) / (h * Real.exp x) ≤ C :=
+      (div_le_self (by positivity) hlarge).trans (le_max_right _ _)
+    have h₁ : ‖mathieuCylExp j ((ν : ℂ) + ((-1 : ℤ) : ℂ)) h x‖ ≤ U x := by
+      push_cast
+      dsimp only [U]
+      rw [← sub_eq_add_neg]
+      exact (le_add_of_nonneg_right (norm_nonneg _)).trans
+        (le_add_of_nonneg_right (norm_nonneg _))
+    have h₂ : ‖mathieuCylExp j ((ν : ℂ) + ((0 : ℤ) : ℂ)) h x‖ ≤ U x := by
+      simp only [Int.cast_zero, add_zero, U]
+      exact (le_add_of_nonneg_left (norm_nonneg _)).trans
+        (le_add_of_nonneg_right (norm_nonneg _))
+    have h₃ : ‖mathieuCylExp j ((ν : ℂ) + ((1 : ℤ) : ℂ)) h x‖ ≤ U x := by
+      simp only [Int.cast_one, U]
+      exact le_add_of_nonneg_left (add_nonneg (norm_nonneg _) (norm_nonneg _))
+    rw [Real.norm_of_nonneg (by dsimp only [U]; positivity)]
+    exact (crossSeries_tail_bound j hj₁ hj₄ ν hh hCc hK hc hC (-n) n hx hw h₁ h₂ h₃).1
+  exact ((hSeries.trans hU).const_mul_left (c n)⁻¹).congr_left fun x =>
+    (congrFun (modMathieuM_eq_crossSeries j ν h) x).symm
+
+/-- Every solution at the characteristic value of a real order has the real-axis
+exponential decay of the radial fundamental pair. -/
+theorem IsModMathieuSolution.isBigO_exp_neg_half {ν h : ℝ} (hh : 0 < h) {w : ℂ → ℂ}
+    (hw : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) w) :
+    (fun x : ℝ => w x) =O[atTop] (fun x : ℝ => Real.exp (-x / 2)) := by
+  have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+  let V (x : ℂ) := mathieuLambda ν ((h : ℂ) ^ 2) - 2 * (h : ℂ) ^ 2 * Complex.cosh (2 * x)
+  have hV : ContDiffAt ℂ ⊤ V 0 := by fun_prop
+  have hM₁ := isModMathieuSolution_modMathieuM' 1 le_rfl (by norm_num)
+    (modMathieuAdmissible_ofReal ν h) hh'
+  have hM₂ := isModMathieuSolution_modMathieuM' 2 (by norm_num) (by norm_num)
+    (modMathieuAdmissible_ofReal ν h) hh'
+  have hW : ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) 0 ≠ 0 := by
+    rw [complexWronskian_modMathieuM_one_two hh]
+    exact div_ne_zero two_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero)
+  obtain ⟨A, hA, _⟩ := ODE.existsUnique_linearCombination_of_analytic_of_wronskian_ne_zero
+    (p := fun _ => 0) (q := V) isOpen_univ isPreconnected_univ
+    (fun z _ => hM₁.differentiable.analyticAt z)
+    (fun z _ => hM₂.differentiable.analyticAt z)
+    (fun z _ => hw.differentiable.analyticAt z) (mem_univ 0)
+    contDiffAt_const (hV.of_le le_top) (fun z _ => by simpa using (hM₁.hasDerivAt_deriv z).deriv)
+    (fun z _ => by simpa using (hM₂.hasDerivAt_deriv z).deriv)
+    (fun z _ => by simpa using (hw.hasDerivAt_deriv z).deriv) hW
+  exact (((modMathieuM_isBigO_exp_neg_half (Or.inl rfl) ν hh).const_mul_left A.1).add
+    ((modMathieuM_isBigO_exp_neg_half (Or.inr rfl) ν hh).const_mul_left A.2)).congr_left
+    fun x => (hA x (mem_univ x)).symm
 
 end DLMF.Mathieu

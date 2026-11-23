@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import DLMF.Core.PrincipalValue
+
 public import DLMF.IncompleteGamma.SeriesRecurrences
 public import DLMFMathlib.Analysis.Complex.BarnesResidue
 public import DLMFMathlib.Analysis.Integral.PrincipalValue
@@ -455,38 +457,6 @@ def upperGammaIndentPV (a z : ℂ) : ℂ :=
       (fun ε => (∫ t : ℝ in 0..(1-ε), (t : ℂ)^a*exp (-z*t)/(t-1)) +
       improperAtTop (fun t : ℝ => (t : ℂ)^a*exp (-z*t)/(t-1)) (1+ε))
 
-/-- A symmetric principal value on `[a, ∞)` at `c` exists when `f t - A/(t - c)` is integrable
-near `c` and `f` is integrable on every half-line `(d, ∞)`, `d > c`. -/
-theorem ugPV_hasPrincipalValueIoi {f : ℝ → ℂ} {a b c : ℝ} (A : ℂ) (hac : a < c) (hcb : c < b)
-    (hsub : IntegrableOn (fun t => f t - A / (t - c)) (Icc a b))
-    (htail : ∀ d : ℝ, c < d → IntegrableOn f (Ioi d)) :
-    HasPrincipalValueIoi f a c
-      ((∫ t in a..b, (f t - A / (t - c))) + A * Real.log ((b - c) / (c - a)) +
-        ∫ t in Ioi b, f t) := by
-  have hI : ∀ d : ℝ, c < d → HasIntegralAtTop f d (∫ t in Ioi d, f t) := fun d hd =>
-    intervalIntegral_tendsto_integral_Ioi d (htail d hd) tendsto_id
-  have himp : ∀ d : ℝ, c < d → improperAtTop f d = ∫ t in Ioi d, f t := fun d hd =>
-    (hI d hd).limUnder_eq
-  refine ⟨hac, fun ε hε => ?_, ?_⟩
-  · rw [himp _ (by linarith)]; exact hI _ (by linarith)
-  have hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), (∫ t in a..c - ε, f t) + improperAtTop f (c + ε) =
-      ((∫ t in a..c - ε, f t) + ∫ t in c + ε..b, f t) + ∫ t in Ioi b, f t := by
-    filter_upwards [Ioo_mem_nhdsGT (sub_pos.mpr hcb)] with ε hε
-    have hd : c < c + ε := by linarith [hε.1]
-    have hdb : c + ε ≤ b := by linarith [hε.2]
-    have hfi : IntervalIntegrable f volume (c + ε) b :=
-      (intervalIntegrable_iff_integrableOn_Ioc_of_le hdb).mpr
-        ((htail _ hd).mono_set Ioc_subset_Ioi_self)
-    have hloc : ∀ R, b ≤ R → IntervalIntegrable f volume b R := fun R hR =>
-      (intervalIntegrable_iff_integrableOn_Ioc_of_le hR).mpr
-        ((htail _ (by linarith)).mono_set Ioc_subset_Ioi_self)
-    have h := pv_tendsto_intervalIntegral_atTop_of_le (hI b hcb) hfi hloc
-    rw [himp _ hd, tendsto_nhds_unique
-      (intervalIntegral_tendsto_integral_Ioi _ (htail _ hd) tendsto_id) h]
-    ring
-  exact ((pv_tendsto_of_integrableOn_sub A hac hcb hsub).add_const _).congr'
-    (EventuallyEq.symm hev)
-
 /-- Identity under the stated parameter and domain assumptions: `HasPrincipalValueIoi (fun t : ℝ
 => (t : ℂ)^a*exp (-z*t)/(t-1)) 0 1 (upperGammaIndentPV a z)`. -/
 @[dlmf 8.6.E9]
@@ -528,10 +498,11 @@ theorem upperGammaIndentPV_converges {a z : ℂ} (ha : -1 < a.re) (hz : 0 < z.re
       simp only [neg_mul, Complex.neg_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
         mul_zero, sub_zero]
       exact div_le_div_of_nonneg_left (by positivity) (by linarith) ht1
-  have h := ugPV_hasPrincipalValueIoi (g 1) (by norm_num : (0:ℝ) < 1) (by norm_num : (1:ℝ) < 2)
+  have h := hasPrincipalValueIoi_of_integrableOn_sub (g 1)
+    (by norm_num : (0 : ℝ) < 1) (by norm_num : (1 : ℝ) < 2)
     hsub htail
-  refine ⟨h.1, h.2.1, ?_⟩
-  have hl := h.2.2
+  refine ⟨h.1, h.2.1, h.2.2.1, ?_⟩
+  have hl := h.2.2.2
   have hv : upperGammaIndentPV a z = limUnder (𝓝[>] (0:ℝ)) (fun ε =>
       (∫ t in (0:ℝ)..1-ε, (t : ℂ)^a*exp (-z*t)/(t-1)) +
         improperAtTop (fun t : ℝ => (t : ℂ)^a*exp (-z*t)/(t-1)) (1+ε)) := rfl
@@ -675,10 +646,10 @@ theorem upperGammaIndentPV_eq_compact_add_tail {a z : ℂ} (ha : -1 < a.re) (hz 
       (∫ t in (0:ℝ)..2,
         ((t:ℂ)^a*exp (-z*t)/((t:ℂ)-1)-exp (-z)/((t:ℂ)-1)))+
       ∫ t in Ioi (2:ℝ), (t:ℂ)^a*exp (-z*t)/((t:ℂ)-1) := by
-  have h := ugPV_hasPrincipalValueIoi (exp (-z)) (by norm_num : (0:ℝ)<1)
+  have h := hasPrincipalValueIoi_of_integrableOn_sub (exp (-z)) (by norm_num : (0:ℝ)<1)
     (by norm_num : (1:ℝ)<2) (integrableOn_compactIntegrand ha z)
     (fun d hd => integrableOn_tailIntegrand ha hz hd)
-  have hh := tendsto_nhds_unique (upperGammaIndentPV_converges ha hz).2.2 h.2.2
+  have hh := tendsto_nhds_unique (upperGammaIndentPV_converges ha hz).2.2.2 h.2.2.2
   norm_num at hh
   simpa only [neg_mul] using hh
 
@@ -982,8 +953,8 @@ theorem upperIncompleteGamma_mellinBarnes (a : ℂ) {z : ℂ} (hz : 0 < z.re) {c
   have hfun : (fun y : ℝ => let s : ℂ := c+y*I; Gamma (s+a)*z^(-s)/s) =
       upperIncGammaMBIntegrand a z c := rfl
   rw [hfun]
-  refine ⟨_, _, intervalIntegral_tendsto_integral_Iic 0 hint.integrableOn tendsto_id,
-    intervalIntegral_tendsto_integral_Ioi 0 hint.integrableOn tendsto_id, ?_⟩
+  refine ⟨_, _, hasIntegralAtBot_of_integrableOn hint.integrableOn,
+    hasIntegralAtTop_of_integrableOn hint.integrableOn, ?_⟩
   rw [intervalIntegral.integral_Iic_add_Ioi hint.integrableOn hint.integrableOn]
   exact heq
 
@@ -999,18 +970,16 @@ theorem IncompleteGammaBarnes.integral_eq {f : ℝ → ℂ} {v : ℂ} (hf : Inte
     (h : HasIntegralWholeLine f v) :
     ∫ y, f y = v := by
   obtain ⟨u, w, hu, hw, huw⟩ := h
-  have hu' := tendsto_nhds_unique hu
+  have hu' := tendsto_nhds_unique hu.tendsto
     (intervalIntegral_tendsto_integral_Iic 0 hf.integrableOn tendsto_id)
-  have hw' := tendsto_nhds_unique hw
+  have hw' := tendsto_nhds_unique hw.tendsto
     (intervalIntegral_tendsto_integral_Ioi 0 hf.integrableOn tendsto_id)
   rw [← huw, hu', hw', intervalIntegral.integral_Iic_add_Ioi hf.integrableOn hf.integrableOn]
 
 /-- An integrable function has its Lebesgue integral as whole-line improper integral. -/
 theorem IncompleteGammaBarnes.hasIntegralWholeLine {f : ℝ → ℂ} (hf : Integrable f) :
     HasIntegralWholeLine f (∫ y, f y) :=
-  ⟨_, _, intervalIntegral_tendsto_integral_Iic 0 hf.integrableOn tendsto_id,
-    intervalIntegral_tendsto_integral_Ioi 0 hf.integrableOn tendsto_id,
-    intervalIntegral.integral_Iic_add_Ioi hf.integrableOn hf.integrableOn⟩
+  hasIntegralWholeLine_of_integrable hf
 
 /-- The 8.6.10 integrand is the negative of a shifted 8.6.11 integrand. -/
 theorem IncompleteGammaBarnes.lowerIntegrand_eq_upper (a z : ℂ) (c y : ℝ) :

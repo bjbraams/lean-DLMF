@@ -7,7 +7,7 @@ module
 
 public import DLMF.Gamma.Basic.Definitions
 public import DLMFMathlib.Analysis.Complex.GlobalLogSineBounds
-public import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import DLMF.Gamma.ComplexBinet

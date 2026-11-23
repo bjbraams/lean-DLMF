@@ -7,7 +7,7 @@ module
 
 public import DLMF.CoalescingSaddles.Basic.AuxiliaryData
 public import DLMF.CoalescingSaddles.CanonicalIntegrals
-import DLMF.CoalescingSaddles.Asymptotics.Pearcey
+public import DLMF.CoalescingSaddles.Asymptotics.Pearcey
 
 /-!
 # Leading-order asymptotics of the canonical integrals

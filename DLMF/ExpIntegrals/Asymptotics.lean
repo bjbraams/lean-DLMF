@@ -61,7 +61,7 @@ def expIntAsymptoticRemainder (aux : Bool) (N : ℕ) (z : ℂ) : ℂ :=
 /-- A convergent improper integral of an integrable function is its Lebesgue integral. -/
 theorem _root_.DLMF.Core.HasIntegralAtTop.eq_integral_Ioi {f : ℝ → ℂ} {a : ℝ} {v : ℂ}
     (h : HasIntegralAtTop f a v) (hi : IntegrableOn f (Ioi a)) : ∫ t in Ioi a, f t = v :=
-  tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi a hi tendsto_id) h
+  tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi a hi tendsto_id) h.tendsto
 
 /-- Laplace transforms of natural powers, `∫₀^∞ e^{-zt} t^m dt = m!/z^{m+1}`. -/
 theorem laplace_nat_pow {z : ℂ} (hz : 0 < z.re) (m : ℕ) :

@@ -115,7 +115,44 @@ theorem first_coefficients (a b : ℂ) {q : ℂ} (hq : 1 + q ≠ 0) :
     coefficient a b q 0 = C (1 - (1 + q)⁻¹) ∧
       coefficient a b q 1 = C ((1 + q)⁻¹ * (1 - (1 + q)⁻¹)) *
         (X + C (b - a + 1 + (1 + q)⁻¹)) := by
-  sorry
+  let v : ℂ := (1 + q)⁻¹
+  let u : ℂ := 1 - v
+  have hqv : q * v = u := by dsimp [u, v]; field_simp; ring
+  have hzero : coefficient a b q 0 = C u := by
+    rw [coefficient_zero, div_eq_mul_inv, hqv]
+  refine ⟨hzero, ?_⟩
+  rw [show (1 : ℕ) = 0 + 1 by rfl, coefficient_succ, ite_eq_left rfl, hzero]
+  let R : ℂ[X] := C (v * u) * (X + C (b - a + 1 + v))
+  change _ = R
+  have h1 : (1 + q) * (v * u) = u := by
+    rw [← mul_assoc, show (1 + q) * v = 1 from mul_inv_cancel₀ hq, one_mul]
+  have h2 : q - q * u = u := by dsimp [u] at hqv ⊢; linear_combination hqv
+  have h3 : u * (b - a + v) - v * u = (b - a) * u := by ring
+  have hR : derivative R = C (v * u) := by simp [R, derivative_mul]
+  have hOuter : C 1 * R - derivative R = C (v * u) * (X + C (b - a + v)) := by
+    rw [hR, C_1, one_mul]
+    dsimp [R]
+    rw [show C (v * u) * (X + C (b - a + 1 + v)) - C (v * u) =
+      C (v * u) * (X + (C (b - a + 1 + v) - 1)) by ring, ← C_1, ← C_sub]
+    congr 3
+    ring
+  have hSource : C q * X - firstPerturbation a b q (C u) =
+      C u * X + C ((b - a) * u) := by
+    calc
+      _ = C (q - q * u) * X + C ((b - a) * u) := by
+        simp only [firstPerturbation, derivative_C, derivative_zero, mul_zero, zero_add,
+          C_sub, C_mul]
+        ring
+      _ = _ := by rw [h2]
+  have hInner : C (1 + q) * (C (v * u) * (X + C (b - a + v))) -
+      derivative (C (v * u) * (X + C (b - a + v))) =
+        C q * X - firstPerturbation a b q (C u) := by
+    rw [hSource]
+    simp only [derivative_mul, derivative_X, derivative_add, derivative_C, add_zero, zero_mul,
+      zero_add, mul_one]
+    rw [← mul_assoc, ← C_mul, h1, mul_add, ← C_mul, add_sub_assoc, ← C_sub, h3]
+  rw [← (mul_sub_derivative_eq_iff hq _ _).mp hInner]
+  exact ((mul_sub_derivative_eq_iff one_ne_zero _ _).mp hOuter).symm
 
 /-- The full uniform growing-index expansion. Olver, Chapter 14, §5,
 pp. 531–536. Complex b is allowed away from termination. -/

@@ -46,7 +46,8 @@ public import DLMF.IncompleteGamma.LaplaceTailMajorant
 
 This umbrella imports the incomplete Gamma functions (continued definitions, special values,
 representations, series and recurrences, bounds and continued fractions, real integrals, zeros
-and asymptotic expansions), the incomplete Beta function, its real beta-to-gamma transition coordinate and its asymptotics, the generalized
-exponential integral and the generalized sine and cosine integrals. Graphical results and
+and asymptotic expansions), the incomplete Beta function and its real beta-to-gamma transition
+asymptotics, the generalized exponential integral, and the generalized sine and cosine integrals.
+Graphical results and
 application notes of DLMF Chapter 8 are excluded.
 -/

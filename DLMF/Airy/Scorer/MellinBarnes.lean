@@ -212,11 +212,8 @@ theorem scorerHi_mellinBarnes {z : ℂ} (hz0 : z ≠ 0) (hz : |arg (-z)| < 2 * �
           rw [← mul_assoc, hpref, one_mul]
       _ = (2 * π * (3 : ℂ) ^ (2 / 3 : ℂ)) * (π * scorerHi z) := by rw [hmain]
       _ = _ := by ring
-  refine ⟨∫ y : ℝ in Iic 0, B y, ∫ y : ℝ in Ioi 0, B y,
-    intervalIntegral_tendsto_integral_Iic 0 hB.integrableOn tendsto_id,
-    intervalIntegral_tendsto_integral_Ioi 0 hB.integrableOn tendsto_id, ?_⟩
   rw [← hval]
-  simpa using integral_add_compl (s := Iic (0 : ℝ)) measurableSet_Iic hB
+  exact hasIntegralWholeLine_of_integrable hB
 
 
 end DLMF.Airy

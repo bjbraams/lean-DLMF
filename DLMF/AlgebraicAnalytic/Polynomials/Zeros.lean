@@ -166,7 +166,7 @@ at `0` has a positive zero (intermediate value theorem). -/
 private lemma exists_pos_isRoot_of_eval_zero_neg {f : ℝ[X]} (hdeg : 0 < f.degree)
     (hlc : 0 ≤ f.leadingCoeff)
     (h0 : f.eval 0 < 0) : ∃ x, 0 < x ∧ f.IsRoot x := by
-  obtain ⟨M, hM, hM0⟩ := (((tendsto_atTop_of_leadingCoeff_nonneg f hdeg hlc).eventually
+  obtain ⟨M, hM, hM0⟩ := (((f.tendsto_atTop_of_leadingCoeff_nonneg hdeg hlc).eventually
     (Filter.eventually_gt_atTop 0)).and (Filter.eventually_gt_atTop 0)).exists
   obtain ⟨x, hx, hfx⟩ := intermediate_value_Icc hM0.le (f.continuous.continuousOn)
     (show (0 : ℝ) ∈ Set.Icc (f.eval 0) (f.eval M) from ⟨h0.le, hM.le⟩)
@@ -216,7 +216,7 @@ theorem exists_pos_neg_root_of_even {f : ℝ[X]} (hm : f.Monic) (heven : Even f.
     rcases Nat.eq_zero_or_pos f.natDegree with h | h
     · have : f = 1 := by
         rw [hm.as_sum, h]; simp
-      rw [this, coeff_one_zero] at h0; norm_num at h0
+      norm_num [this] at h0
     · exact h
   have hdeg : 0 < f.degree := natDegree_pos_iff_degree_pos.mp hpos
   obtain ⟨x, hx, hr⟩ := exists_pos_isRoot_of_eval_zero_neg hdeg (by rw [hm.leadingCoeff]; norm_num)

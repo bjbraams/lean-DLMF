@@ -130,14 +130,11 @@ theorem besselJ_sonine_angular {μ ν z : ℂ} (hμ : -1 < μ.re) (hν : -1 < ν
             regularizedHGFun (∅ : Multiset ℂ) {μ + ν + 2} (-(z ^ 2 / 4)) := by ring
         _ = _ := by rw [htwo, hbase]; ring
 
--- The slit assumptions are retained as part of the angular Sonine API.
-set_option linter.unusedVariables false in
-/-- Sonine's two-Bessel angular integral with its normalized entire endpoint value.
-Andrews–Askey–Roy, *Special Functions*, Theorem 4.11.1, pp. 216–217
-(synopsis AAR-4.11.1–4.11.8). The normalized Bessel function on the right is
-`J_(μ+ν+1)(sqrt(x²+y²))/(sqrt(x²+y²))^(μ+ν+1)`. -/
-theorem besselJ_mul_besselJ_sonine_angular {μ ν x y : ℂ}
-    (hμ : -1 < μ.re) (hν : -1 < ν.re) (hx : x ∈ slitPlane) (hy : y ∈ slitPlane) :
+/-- Sonine’s two-Bessel angular integral holds for arbitrary complex arguments. The
+interior positive dilations preserve the principal powers, and the order
+conditions ensure integrability at both endpoints. -/
+theorem besselJ_mul_besselJ_sonine_angular' {μ ν x y : ℂ}
+    (hμ : -1 < μ.re) (hν : -1 < ν.re) :
     IntervalIntegrable (fun t : ℝ => besselJ μ (x * Real.sin t) *
       besselJ ν (y * Real.cos t) * (Real.sin t : ℂ) ^ (μ + 1) *
         (Real.cos t : ℂ) ^ (ν + 1)) volume 0 (Real.pi / 2) ∧
@@ -221,6 +218,22 @@ theorem besselJ_mul_besselJ_sonine_angular {μ ν x y : ℂ}
         ((u : ℂ) ^ μ * (1 - (u : ℂ)) ^ ν) * F u) := by
       rw [intervalIntegral.integral_const_mul, htrig.2]
     _ = _ := by rw [hβ.2, ← mul_assoc, hphase]
+
+/-- Sonine's two-Bessel angular integral with its normalized entire endpoint value.
+Andrews–Askey–Roy, *Special Functions*, Theorem 4.11.1, pp. 216–217
+(synopsis AAR-4.11.1–4.11.8). The normalized Bessel function on the right is
+`J_(μ+ν+1)(sqrt(x²+y²))/(sqrt(x²+y²))^(μ+ν+1)`. -/
+theorem besselJ_mul_besselJ_sonine_angular {μ ν x y : ℂ}
+    (hμ : -1 < μ.re) (hν : -1 < ν.re) (hx : x ∈ slitPlane) (hy : y ∈ slitPlane) :
+    IntervalIntegrable (fun t : ℝ => besselJ μ (x * Real.sin t) *
+      besselJ ν (y * Real.cos t) * (Real.sin t : ℂ) ^ (μ + 1) *
+        (Real.cos t : ℂ) ^ (ν + 1)) volume 0 (Real.pi / 2) ∧
+    (∫ t : ℝ in 0..Real.pi / 2, besselJ μ (x * Real.sin t) *
+      besselJ ν (y * Real.cos t) * (Real.sin t : ℂ) ^ (μ + 1) *
+        (Real.cos t : ℂ) ^ (ν + 1)) =
+      x ^ μ * y ^ ν / (2 : ℂ) ^ (μ + ν + 1) *
+        regularizedHGFun ∅ {μ + ν + 2} (-(x ^ 2 + y ^ 2) / 4) :=
+  besselJ_mul_besselJ_sonine_angular' hμ hν
 
 /-- The Laplace–Bessel transform for complex frequency with its two growth inequalities.
 Andrews–Askey–Roy, *Special Functions*, Theorem 4.11.3, pp. 217–219

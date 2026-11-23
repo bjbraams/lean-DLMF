@@ -7,6 +7,9 @@ module
 
 public import DLMF.Mathieu.Modified.KernelIntegrals
 
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.Asymptotics
+
 /-!
 # Modified Mathieu functions: integrals and integral equations (DLMF §28.28)
 
@@ -76,7 +79,7 @@ points with the vertical rays in the valleys of `MathieuPathValley`.
 
 public noncomputable section
 
-open Complex Set Filter MeasureTheory intervalIntegral
+open Complex Set Filter MeasureTheory intervalIntegral Asymptotics
 open scoped Topology Real
 
 namespace DLMF.Mathieu
@@ -243,6 +246,78 @@ theorem integral_exp_cosh_modMathieuGe {m : ℕ} (hm : m ≠ 0) {h : ℝ} (hh : 
       π / 2 * I ^ (m + 1) * mathieuGe m 0 (h ^ 2) * radialMathieuMs 3 m z h := by
   sorry
 
+/-- The oscillatory kernel has norm at most one on the real integration axis in
+the closed upper half strip. -/
+private lemma norm_exp_cosh_le_one {h : ℝ} (hh : 0 ≤ h) {z : ℂ} (hz : 0 ≤ z.re)
+    (hz₁ : 0 ≤ z.im) (hz₂ : z.im ≤ π) (t : ℝ) :
+    ‖Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t)‖ ≤ 1 := by
+  rw [Complex.norm_exp, Real.exp_le_one_iff]
+  have him : 0 ≤ (Complex.cosh z).im := by
+    have he : (Complex.cosh z).im = Real.sinh z.re * Real.sin z.im := by
+      rw [← Complex.cos_mul_I, Complex.cos_eq]
+      simp [mul_re, mul_im, ← ofReal_sin, ← ofReal_sinh, mul_comm]
+    rw [he]
+    exact mul_nonneg (Real.sinh_nonneg_iff.mpr hz) (Real.sin_nonneg_of_nonneg_of_le_pi hz₁ hz₂)
+  simp only [mul_re, mul_im, re_ofNat, im_ofNat, I_re, I_im, ofReal_re, ofReal_im,
+    mul_zero, zero_sub, zero_add, add_zero, mul_one]
+  have hp := mul_nonneg (mul_nonneg hh him) (Real.cosh_pos t).le
+  nlinarith
+
+/-- The exponential kernel times any solution at a real characteristic order is integrable
+in the closed half strip. -/
+private lemma integrableOn_exp_cosh_mul_of_isModMathieuSolution {ν h : ℝ} (hh : 0 < h) {z : ℂ}
+    (hz : 0 ≤ z.re) (hz₁ : 0 ≤ z.im) (hz₂ : z.im ≤ π) {w : ℂ → ℂ}
+    (hw : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) w) :
+    IntegrableOn (fun t : ℝ => Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) * w t)
+      (Ioi 0) := by
+  have hcont : Continuous
+      (fun t : ℝ => Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) * w t) := by
+    have := hw.differentiable.continuous
+    fun_prop
+  refine IntegrableOn.mono_set (t := Ici 0) ?_ Ioi_subset_Ici_self
+  refine LocallyIntegrableOn.integrableOn_of_isBigO_atTop
+    ((hcont.locallyIntegrable (μ := volume)).locallyIntegrableOn (Ici 0))
+    (g := fun t : ℝ => Real.exp (-t / 2)) ?_ ?_
+  · obtain ⟨C, _, hC⟩ := (hw.isBigO_exp_neg_half hh).exists_nonneg
+    refine IsBigO.of_bound C ?_
+    filter_upwards [hC.bound] with x hx
+    exact (norm_mul_le _ _).trans <| (mul_le_of_le_one_left (norm_nonneg _)
+      (norm_exp_cosh_le_one hh.le hz hz₁ hz₂ x)).trans hx
+  · refine ⟨Ioi 0, Ioi_mem_atTop 0, ?_⟩
+    simpa only [show ∀ t : ℝ, (-1 / 2) * t = -t / 2 from fun t => by ring] using
+      integrableOn_exp_mul_Ioi (show (-1 / 2 : ℝ) < 0 by norm_num) 0
+
+/-- Taking the even part of a noninteger Floquet solution gives a solution of the modified
+Mathieu equation after the imaginary change of variable. -/
+private lemma isModMathieuSolution_modMathieuCe_of_not_int {ν h : ℝ}
+    (hν : ∀ k : ℤ, (k : ℝ) ≠ ν) :
+    IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2)
+      (fun z => modMathieuCe ν z ((h : ℂ) ^ 2)) := by
+  have hcν := intCast_ne_ofReal_of_not_int hν
+  have hN : ¬ ∃ n : ℕ, (n : ℂ) = (ν : ℂ) := by
+    rintro ⟨n, hn⟩
+    exact hcν (n : ℤ) (by exact_mod_cast hn)
+  have hF := isFloquetSolution_mathieuMe hcν (mathieuNormalSegment_ofReal hν h)
+  let u (z : ℂ) := mathieuMe ν (I * z) ((h : ℂ) ^ 2)
+  let v (z : ℂ) := mathieuMe ν (-(I * z)) ((h : ℂ) ^ 2)
+  have hU : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u :=
+    hF.1.1.isModMathieuSolution_comp (c := I) I_sq
+  have hV : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) v :=
+    hF.2.1.isModMathieuSolution_comp (c := I) I_sq
+  have heq : (fun z => modMathieuCe ν z ((h : ℂ) ^ 2)) = fun z => (u + v) z / 2 := by
+    funext z
+    simp only [modMathieuCe, hN, dite_false, mathieuCeNu, Pi.add_apply, u, v]
+  rw [heq]
+  refine ⟨(hU.differentiable.add hV.differentiable).div_const 2, fun z => ?_⟩
+  have hd : deriv (fun z => (u + v) z / 2) = fun z => (deriv u + deriv v) z / 2 := by
+    funext z
+    exact (((hU.differentiable z).hasDerivAt.add
+      (hV.differentiable z).hasDerivAt).div_const 2).deriv
+  rw [hd]
+  apply (((hU.hasDerivAt_deriv z).add (hV.hasDerivAt_deriv z)).div_const 2).congr_deriv
+  simp only [Pi.add_apply]
+  ring
+
 /-- **Absolute convergence** (DLMF §28.28(i), after 28.28.14): for `h > 0` the integrals
 28.28.11 and 28.28.14 converge absolutely in the half strip `Re z ≥ 0`, `0 ≤ Im z ≤ π` (stated
 for each `z`; real `ν ≠ -1, -2, …`, `m ≥ 1`). -/
@@ -254,7 +329,37 @@ theorem integrableOn_exp_cosh_modMathieu {ν : ℝ} (hν : ∀ k : ℕ, ν ≠ -
         modMathieuCe ν t ((h : ℂ) ^ 2)) (Ioi 0) ∧
       IntegrableOn (fun t : ℝ => Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) *
         modMathieuGe m t (h ^ 2)) (Ioi 0) := by
-  sorry
+  constructor
+  · by_cases hInt : ∃ k : ℤ, (k : ℝ) = ν
+    · obtain ⟨k, rfl⟩ := hInt
+      have hk : 0 ≤ k := by
+        by_contra! hneg
+        obtain ⟨n, hn⟩ : ∃ n : ℕ, k = -((n : ℤ) + 1) := ⟨(-k - 1).toNat, by omega⟩
+        exact hν n (by rw [hn]; push_cast; ring)
+      lift k to ℕ using hk
+      simp only [Int.cast_natCast]
+      apply integrableOn_exp_cosh_mul_of_isModMathieuSolution (ν := k) hh hz hz₁ hz₂
+        (w := fun z => modMathieuCe k z ((h : ℂ) ^ 2))
+      have hEq : mathieuLambda ((k : ℝ) : ℂ) (↑(h ^ 2 : ℝ)) =
+          (mathieuA k (h ^ 2) : ℂ) := by
+        simpa only [Int.cast_natCast, ofReal_natCast,
+          ite_eq_left (Int.natCast_nonneg k), Int.toNat_natCast]
+          using mathieuLambda_intCast_eq (k : ℤ) (h ^ 2)
+      rw [← ofReal_pow, hEq]
+      exact isModMathieuSolution_modMathieuCe k (h ^ 2)
+    · apply integrableOn_exp_cosh_mul_of_isModMathieuSolution (ν := ν) hh hz hz₁ hz₂
+        (w := fun z => modMathieuCe ν z ((h : ℂ) ^ 2))
+      exact isModMathieuSolution_modMathieuCe_of_not_int fun k hk => hInt ⟨k, hk⟩
+  · apply integrableOn_exp_cosh_mul_of_isModMathieuSolution (ν := -(m : ℝ)) hh hz hz₁ hz₂
+      (w := fun z => modMathieuGe m z (h ^ 2))
+    have hEq : mathieuLambda ((-(m : ℝ) : ℝ) : ℂ) (↑(h ^ 2 : ℝ)) =
+        (mathieuB m (h ^ 2) : ℂ) := by
+      have hneg : ¬ (0 : ℤ) ≤ -(m : ℤ) := by omega
+      simpa only [Int.cast_neg, Int.cast_natCast, ofReal_neg, ofReal_natCast,
+        ite_eq_right hneg, Int.natAbs_neg, Int.natAbs_natCast]
+        using mathieuLambda_intCast_eq (-(m : ℤ)) (h ^ 2)
+    rw [← ofReal_pow, hEq]
+    exact isModMathieuSolution_modMathieuGe m (h ^ 2)
 
 /-- **Cosine transform** (DLMF 28.28.15), `h > 0`, `n = 0, 1, …`, real `y`:
 `∫₀^∞ cos(2h cos y cosh t) Ce_{2n}(t, h²) dt = (-1)^{n+1} ½π Mc^{(2)}_{2n}(0, h) ce_{2n}(y, h²)`. -/

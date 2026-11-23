@@ -20,18 +20,17 @@ root = "Main"
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-# Shared upgrade snapshot, 2026-11-12: Lean v4.36.0-rc2 (TauCeti main 396c3bd971 and its Mathlib).
-rev = "1b1ccf4b088b32fa3f23f2de1127433254a81e1e"
+rev = "v4.36.0"
 
 [[require]]
 name = "doc-gen4"
 scope = "leanprover"
-rev = "v4.36.0-rc2"
+rev = "v4.36.0"
 
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
-rev = "396c3bd971e9722aa8656231760e710fe641d8cf"
+rev = "v4.36.0"
 
 [[require]]
 # Sibling project lean-codes (Carlson R-functions and elliptic integrals), user-approved 2026-10-25.

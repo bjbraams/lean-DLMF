@@ -12,6 +12,11 @@ import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Tactic.Module
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Second derivatives of scalar-rescaled compositions
@@ -22,7 +27,9 @@ nontrivially normed field, with values in an arbitrary normed vector space.
 The proof uses Mathlib's second-order Faà di Bruno and Leibniz formulas.
 A real-power corollary displays the second derivative relative to the original
 power; integer shifts of the exponent preserve both signs of nonzero real data.
-Two prescribed derivative fields with continuous second derivative also give `C²`
+The weighted derivative with a square-root prefactor has an explicit second-order
+formula in any real normed space. Two prescribed derivative fields with continuous second
+derivative also give `C²`
 regularity on any open subset of a nontrivially normed field. A punctured derivative
 limit gives differentiability at the missing real point, by Mathlib’s two one-sided
 derivative-extension lemmas, without any target completeness assumption.
@@ -56,6 +63,55 @@ theorem deriv_deriv_smul_scomp {𝕜 F : Type*} [NontriviallyNormedField 𝕜]
 
 open scoped Real
 namespace Real
+
+open Filter
+open scoped Topology
+
+/-- Differentiating a weighted derivative with a square-root prefactor. The weight
+`B / D` cancels the terms involving both `D'` and the derivative of `f`. -/
+theorem deriv_div_smul_deriv_sqrt_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {B D D' : ℝ → ℝ} {f : ℝ → F}
+    {x b' d'' : ℝ} (hpos : 0 < D x)
+    (hB : HasDerivAt B b' x) (hD : ∀ᶠ t in 𝓝 x, HasDerivAt D (D' t) t)
+    (hD' : HasDerivAt D' d'' x) (hf : ContDiffAt ℝ 2 f x) :
+    deriv (fun t => (B t / D t) • deriv (fun t => Real.sqrt (D t) • f t) t) x =
+      (B x / Real.sqrt (D x)) • deriv (deriv f) x +
+        (b' / Real.sqrt (D x)) • deriv f x +
+        ((b' * D' x + B x * d'') / (2 * Real.sqrt (D x) ^ 3) -
+          3 * B x * D' x ^ 2 / (4 * Real.sqrt (D x) ^ 5)) • f x := by
+  let r := fun t => Real.sqrt (D t)
+  have hrpos : 0 < r x := Real.sqrt_pos.2 hpos
+  have hr : HasDerivAt r (D' x / (2 * r x)) x := by
+    simpa [r, Function.comp_def, div_eq_inv_mul, one_div] using
+      (Real.hasDerivAt_sqrt hpos.ne').comp x hD.self_of_nhds
+  have hright : (fun t => (B t / D t) • deriv (fun t => r t • f t) t) =ᶠ[𝓝 x]
+        fun t => (B t / r t) • deriv f t + (B t * D' t / (2 * r t ^ 3)) • f t := by
+    filter_upwards [hD, hD.self_of_nhds.continuousAt.tendsto.eventually_const_lt hpos,
+      hf.eventually (by norm_num)] with t ht hp hft
+    have hp' : 0 < r t := Real.sqrt_pos.2 hp
+    have hr' : HasDerivAt r (D' t / (2 * r t)) t := by
+      simpa [r, Function.comp_def, div_eq_inv_mul, one_div] using
+        (Real.hasDerivAt_sqrt hp.ne').comp t ht
+    have hu : HasDerivAt (fun t => r t • f t) _ t :=
+      hr'.smul (hft.differentiableAt (by norm_num)).hasDerivAt
+    rw [hu.deriv, ← show r t ^ 2 = D t from Real.sq_sqrt hp.le]
+    match_scalars <;> field_simp [hp'.ne']
+  have hdf : HasDerivAt (deriv f) (deriv (deriv f) x) x :=
+    ((hf.derivWithin (m := 1) (by norm_num)).differentiableAt (by norm_num)).hasDerivAt
+  have ha := hB.div hr hrpos.ne'
+  have hc := (hB.mul hD').div ((hr.pow 3).const_mul 2)
+    (mul_ne_zero (by norm_num) (pow_ne_zero _ hrpos.ne'))
+  have hadd : HasDerivAt (fun t => (B t / r t) • deriv f t +
+      (B t * D' t / (2 * r t ^ 3)) • f t) _ x :=
+    HasDerivAt.add (ha.smul hdf)
+      (hc.smul (hf.differentiableAt (by norm_num)).hasDerivAt)
+  rw [hright.deriv_eq, hadd.deriv]
+  simp only [Pi.div_apply, Pi.mul_apply, Pi.pow_apply, Nat.cast_ofNat, Nat.reduceSub]
+  change _ = (B x / r x) • deriv (deriv f) x + (b' / r x) • deriv f x +
+    ((b' * D' x + B x * d'') / (2 * r x ^ 3) - 3 * B x * D' x ^ 2 / (4 * r x ^ 5)) • f x
+  match_scalars <;> field_simp [hrpos.ne']
+  all_goals ring
+
 /-- The second derivative of a real power of nonzero twice differentiable data. -/
 theorem deriv_deriv_rpow_const_comp {S : ℝ → ℝ} {x p : ℝ} (hS : ContDiffAt ℝ 2 S x) (hx : S x ≠ 0) :
     deriv (deriv (fun t => S t ^ p)) x =

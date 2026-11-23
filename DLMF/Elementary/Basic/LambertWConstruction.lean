@@ -48,7 +48,7 @@ compactness argument with a unique solution over the limit point.
 
 ## Upstream results
 
-The proof of `DLMF.Elementary.arg_ne_pi_of_mem_slitPlane` uses `Complex.slitPlane_arg_ne_pi` from
+The conjugation proof uses `Complex.slitPlane_arg_ne_pi` from
 `Mathlib.Analysis.SpecialFunctions.Complex.Arg`.
 
 -/
@@ -136,15 +136,10 @@ lemma strictAntiOn_lambertLevelProfile (b : ℝ) :
     · positivity
 
 
-/-- Points of the slit plane do not have argument `π`. -/
-private lemma arg_ne_pi_of_mem_slitPlane {w : ℂ} (hw : w ∈ slitPlane) : arg w ≠ π := by
-  apply_rules [Complex.slitPlane_arg_ne_pi]
-
-
 /-- Conjugation symmetry of `w + log w` on the slit plane. -/
 lemma lambertLogMap_conj {w : ℂ} (hw : w ∈ slitPlane) :
     lambertLogMap (conj w) = conj (lambertLogMap w) := by
-  simp [lambertLogMap, Complex.log_conj w (arg_ne_pi_of_mem_slitPlane hw)]
+  simp [lambertLogMap, Complex.log_conj w (Complex.slitPlane_arg_ne_pi hw)]
 
 /-- Complex conjugation preserves the principal slit plane. -/
 private lemma conj_mem_slitPlane {w : ℂ} (hw : w ∈ slitPlane) : conj w ∈ slitPlane := by

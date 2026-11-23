@@ -112,10 +112,10 @@ theorem summable_weierstrassGammaTerm_sub_one (s : ℂ) :
     ‖weierstrassGammaTerm s n - 1‖
       = ‖(1 + s / (n + 1)) * exp (-(s / (n + 1))) - 1‖ := by
         simp [weierstrassGammaTerm, neg_div]
-    _ ≤ 3 * ‖s / (n + 1)‖ ^ 2 := by
-      -- TauCeti’s genus-one factor estimate cancels the linear exponential term.
-      simpa only [weierstrassFactorOne_def, sub_neg_eq_add, norm_neg] using
-        norm_weierstrassFactorOne_sub_one_le (z := -(s / (n + 1))) (by simpa using hz)
+    _ ≤ ‖s / (n + 1)‖ ^ 2 := by
+      simpa only [weierstrassFactor_one_left, sub_neg_eq_add, norm_neg] using
+        norm_weierstrassFactor_sub_one_le 1 (z := -(s / (n + 1))) (by simpa using hz)
+    _ ≤ 3 * ‖s / (n + 1)‖ ^ 2 := by nlinarith [sq_nonneg ‖s / (n + 1)‖]
     _ = (3 * ‖s‖ ^ 2) * ((1 : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2) := by
         rw [hnorm]; field
 

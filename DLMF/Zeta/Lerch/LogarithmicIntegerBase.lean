@@ -22,7 +22,7 @@ order-zero regularization, providing the base of the positive integer recurrence
 public noncomputable section
 
 open Complex Set Filter MeasureTheory DLMF.Confluent DLMF.Hypergeometric
-open scoped Real Topology Nat
+open scoped Real Topology Nat Pointwise
 
 namespace DLMF.Zeta.LerchLogarithmic
 

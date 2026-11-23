@@ -93,8 +93,11 @@ theorem struveK_laplace (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
   rw [integral_const_mul, show 2*(z/2)^ν/(Real.sqrt π*Gamma (ν+1/2)) *
     ∫ a in Ioi (0:ℝ), yLaplaceKernel ν z a = besselYLaplace ν z from rfl,
     ← struveK_eq_besselYLaplace ν hz] at h
-  refine h.congr fun R => ?_
-  simp only [id, yLaplaceKernel, mul_assoc]
+  have hc := continuous_yLaplaceKernel ν z
+  refine ⟨fun R _ => ?_, h.congr fun R => ?_⟩
+  · simpa only [yLaplaceKernel, mul_assoc] using
+      (hc.const_mul (2 * (z / 2) ^ ν / (Real.sqrt π * Gamma (ν + 1 / 2)))).intervalIntegrable 0 R
+  · simp only [id, yLaplaceKernel, mul_assoc]
 
 /-- The real hyperbolic sine tends to infinity. -/
 theorem tendsto_real_sinh_atTop : Tendsto Real.sinh atTop atTop :=
@@ -116,7 +119,7 @@ theorem struveK_zero_laplace {z : ℂ} (hz : 0 < z.re) :
     ((integrableOn_yLaplaceKernel 0 hz).const_mul c) tendsto_real_sinh_atTop
   rw [integral_const_mul, show c * ∫ a in Ioi (0:ℝ), yLaplaceKernel 0 z a = besselYLaplace 0 z
     from rfl, ← struveK_eq_besselYLaplace 0 hz] at h
-  refine h.congr fun R => ?_
+  refine ⟨fun R _ => Continuous.intervalIntegrable (by fun_prop) 0 R, h.congr fun R => ?_⟩
   have hsub := intervalIntegral.integral_deriv_smul_comp (a := 0) (b := R) (f := Real.sinh)
     (f' := Real.cosh) (g := fun t => c * yLaplaceKernel 0 z t)
     (fun x _ => Real.hasDerivAt_sinh x) Real.continuous_cosh.continuousOn
@@ -574,7 +577,7 @@ theorem struveL_fourier {ν : ℂ} (hν : ν.re < 1/2) {x : ℝ} (hx : 0 < x) :
   have hLM := MeasureTheory.eq_of_tendsto_abel hfc.continuousOn hfi hL
     (fun ε hε => intervalIntegral_tendsto_integral_Ioi 0 (hint ε hε) tendsto_id) hM
   rw [hLM] at hL
-  exact hL
+  exact ⟨fun R _ => hfi R, hL⟩
 
 /-- Separating loop from positive infinity above the poles to positive infinity below them. -/
 @[expose]

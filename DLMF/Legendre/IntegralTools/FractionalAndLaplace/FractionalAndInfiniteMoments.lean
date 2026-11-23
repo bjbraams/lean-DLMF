@@ -7,6 +7,7 @@ module
 
 public import DLMF.Legendre.IntegralTools.Orthogonality
 public import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Core.ImproperIntegrals
 
 /-!
 # Fractional Legendre integrals and infinite Laplace moments
@@ -247,25 +248,28 @@ theorem LaplaceIntegrals.hasIntegralAtTop_primitive (ν : ℂ) (j : ℕ) (hj : (
     HasIntegralAtTop (fun t : ℝ => LaplaceIntegrals.primitive ν j t) x
         (-LaplaceIntegrals.primitive ν (j+1) x) := by
   have hne : ν ≠ j := fun h => by rw [h] at hj; simp at hj
+  have hmem {R : ℝ} (hR : x ≤ R) (t : ℝ) (ht : t ∈ uIcc x R) : 1 < t := by
+    rw [uIcc_of_le hR] at ht
+    exact hx.trans_le ht.1
+  have hfinite (R : ℝ) (hR : x ≤ R) :
+      IntervalIntegrable (fun t : ℝ => LaplaceIntegrals.primitive ν j t) volume x R :=
+    ContinuousOn.intervalIntegrable fun t ht =>
+      ((LaplaceIntegrals.continuousAt_primitive ν j
+        (LaplaceIntegrals.one_lt_mem (hmem hR t ht))).comp
+        continuous_ofReal.continuousAt).continuousWithinAt
   have hFTC : ∀ R, x ≤ R → ∫ t in x..R, LaplaceIntegrals.primitive ν j t =
       LaplaceIntegrals.primitive ν (j+1) R -
       LaplaceIntegrals.primitive ν (j+1) x := by
     intro R hR
-    have hsub : ∀ t ∈ uIcc x R, 1 < t := fun t ht => by
-      rw [uIcc_of_le hR] at ht; linarith [ht.1]
-    have hco : ContinuousOn (fun t : ℝ => LaplaceIntegrals.primitive ν j t)
-        (uIcc x R) := fun t ht =>
-      ((LaplaceIntegrals.continuousAt_primitive ν j (LaplaceIntegrals.one_lt_mem (hsub t ht))).comp
-        continuous_ofReal.continuousAt).continuousWithinAt
     exact intervalIntegral.integral_eq_sub_of_hasDerivAt
       (f := fun t : ℝ => LaplaceIntegrals.primitive ν (j+1) t)
       (fun t ht => (LaplaceIntegrals.hasDerivAt_primitive ν j hne
-          (LaplaceIntegrals.one_lt_mem (hsub t ht))).comp_ofReal)
-      (hco.intervalIntegrable)
+          (LaplaceIntegrals.one_lt_mem (hmem hR t ht))).comp_ofReal)
+      (hfinite R hR)
   have h := (LaplaceIntegrals.tendsto_primitive ν j hj).sub_const
       (LaplaceIntegrals.primitive ν (j+1) x)
   rw [zero_sub] at h
-  refine h.congr' ?_
+  refine ⟨hfinite, h.congr' ?_⟩
   filter_upwards [eventually_ge_atTop x] with R hR
   exact (hFTC R hR).symm
 
@@ -282,13 +286,8 @@ theorem LaplaceIntegrals.iterate_Q (ν : ℂ) (k : ℕ) (hk : (k:ℝ)-1 < ν.re)
     have h := (LaplaceIntegrals.hasIntegralAtTop_primitive ν k hk' hx).const_mul ((-1:ℂ)^k)
     have h' : HasIntegralAtTop (((fun f : ℝ → ℂ => fun x => improperAtTop f x)^[k])
         (fun x : ℝ => associatedQ ν 0 x)) x ((-1)^k * -LaplaceIntegrals.primitive ν (k+1) x) := by
-      refine h.congr' ?_
-      filter_upwards [eventually_ge_atTop x] with R hR
-      rw [← intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_congr fun t ht => ?_
-      rw [uIcc_of_le hR] at ht
-      exact (ih (by linarith) (by linarith [ht.1])).symm
-    rw [improperAtTop, h'.limUnder_eq]
+      exact h.congr fun t ht => (ih (by linarith) (hx.trans_le ht)).symm
+    rw [h'.limUnder_eq]
     ring
 
 /-- Points of the segment from `z` to `2` stay on the principal sheet. -/
@@ -319,12 +318,8 @@ theorem LaplaceIntegrals.iterate_Q_segment (ν : ℂ) (k : ℕ) (hk : (k:ℝ)-1 
         (-1)^k * -LaplaceIntegrals.primitive ν (k+1) 2 := by
       have h := (LaplaceIntegrals.hasIntegralAtTop_primitive ν k hk'
           (by norm_num : (1:ℝ) < 2)).const_mul ((-1:ℂ)^k)
-      refine (h.congr' ?_).limUnder_eq
-      · filter_upwards [eventually_ge_atTop 2] with R hR
-        rw [← intervalIntegral.integral_const_mul]
-        refine intervalIntegral.integral_congr fun t ht => ?_
-        rw [uIcc_of_le hR] at ht
-        exact (ih' (LaplaceIntegrals.one_lt_mem (by linarith [ht.1]))).symm
+      refine (h.congr fun t ht => ?_).limUnder_eq
+      exact (ih' (LaplaceIntegrals.one_lt_mem (by linarith))).symm
     -- the segment
     have hseg : segmentIntegral (((fun f : ℂ → ℂ => fun z =>
         segmentIntegral f z 2+improperAtTop (fun t : ℝ => f t) 2)^[k]) (associatedQ ν 0)) z 2 =

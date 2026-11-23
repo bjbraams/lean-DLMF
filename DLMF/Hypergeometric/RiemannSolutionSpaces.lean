@@ -14,7 +14,8 @@ public import Mathlib.LinearAlgebra.Pi
 The maps are actual complex-linear maps on function spaces, whose restrictions
 are bijections between the indicated solution sets. Zero extension outside the
 open domains removes irrelevant arbitrary values and makes injectivity meaningful.
-All differential operators are the canonical existing Riemann and Gauss operators.
+The Gauss equivalence uses the operator identity for the cross-ratio and exponent
+gauge, along with Mathlib's congruence of derivatives on a neighborhood.
 Source: Kristensson, *Second Order Differential Equations*, Chapter 4,
 §§4.1–4.4, pp. 45–60; Chapter 5, §5.1, pp. 63–69; DLMF §15.11.
 -/
@@ -326,6 +327,156 @@ theorem exists_linearMap_bijOn_riemannSolutions_gauss
           ∀ z, z ∉ V → f z = 0}
         (riemannSolutions α β γ a₁ a₂ b₁ b₂ c₁ c₂ U ∩
           {f | ∀ z, z ∉ U → f z = 0}) := by
-  sorry
+  let T (z : ℂ) := (z - α) * (β - γ) / ((z - γ) * (β - α))
+  let V := T '' U
+  let W (z : ℂ) := ((z - α) / (z - γ)) ^ a₁ * ((z - β) / (z - γ)) ^ b₁
+  let k := (β - γ) / (β - α)
+  let S (w : ℂ) := (w * γ - k * α) / (w - k)
+  let A := a₁ + b₁ + c₁
+  let B := a₁ + b₁ + c₂
+  let C := 1 + a₁ - a₂
+  have hbα := sub_ne_zero.mpr hαβ.symm
+  have haγ := sub_ne_zero.mpr hαγ
+  have hbγ := sub_ne_zero.mpr hβγ
+  have hk : k ≠ 0 := div_ne_zero hbγ hbα
+  have hTform (z : ℂ) : T z = k * (z - α) / (z - γ) := by
+    dsimp [T, k]
+    rw [div_mul_eq_mul_div, div_div, mul_comm (β - γ), mul_comm (β - α)]
+  have hTsub (z : ℂ) (hz : z - γ ≠ 0) :
+      T z - k = k * (γ - α) / (z - γ) := by
+    rw [hTform]
+    field_simp
+    ring
+  have hTreg (z : ℂ) (hz : z - γ ≠ 0) : T z - k ≠ 0 := by
+    rw [hTsub z hz]
+    exact div_ne_zero (mul_ne_zero hk (sub_ne_zero.mpr hαγ.symm)) hz
+  have hST (z : ℂ) (hz : z - γ ≠ 0) : S (T z) = z := by
+    apply (div_eq_iff (hTreg z hz)).mpr
+    rw [hTsub z hz, hTform]
+    field_simp
+    ring
+  have hSsub (w : ℂ) (hw : w - k ≠ 0) : S w - γ = k * (γ - α) / (w - k) := by
+    dsimp only [S]
+    field_simp
+    ring
+  have hTS (w : ℂ) (hw : w - k ≠ 0) : T (S w) = w := by
+    rw [hTform]
+    apply (div_eq_iff (by rw [hSsub w hw]
+                          exact div_ne_zero (mul_ne_zero hk (sub_ne_zero.mpr hαγ.symm)) hw)).mpr
+    rw [hSsub w hw]
+    dsimp only [S]
+    field_simp
+    ring
+  have hV (w : ℂ) (hw : w ∈ V) : w - k ≠ 0 ∧ S w ∈ U := by
+    obtain ⟨z, hz, rfl⟩ := hw
+    have hn := sub_ne_zero.mpr (hregular z hz).2.2
+    exact ⟨hTreg z hn, by rwa [hST z hn]⟩
+  have hVo : IsOpen V := by
+    have he : V = {w | w - k ≠ 0} ∩ S ⁻¹' U := by
+      ext w
+      exact ⟨hV w, fun ⟨hn, hu⟩ => ⟨S w, hu, hTS w hn⟩⟩
+    have hc : ContinuousOn S {w | w - k ≠ 0} := by
+      intro w hw
+      have hn : w - k ≠ 0 := hw
+      exact (show ContinuousAt S w by dsimp only [S]; fun_prop).continuousWithinAt
+    rw [he]
+    exact hc.isOpen_inter_preimage (isOpen_ne_fun (by fun_prop) continuous_const) hU
+  have hTmap : MapsTo T U V := fun z hz => ⟨z, hz, rfl⟩
+  have hSmap : MapsTo S V U := fun w hw => (hV w hw).2
+  have hdT : ContDiffOn ℂ 2 T U := by
+    intro z hz
+    have hn := mul_ne_zero (sub_ne_zero.mpr (hregular z hz).2.2) hbα
+    exact (show ContDiffAt ℂ 2 T z by dsimp only [T]; fun_prop).contDiffWithinAt
+  have hdS : ContDiffOn ℂ 2 S V := by
+    intro w hw
+    have hn := (hV w hw).1
+    exact (show ContDiffAt ℂ 2 S w by dsimp only [S]; fun_prop).contDiffWithinAt
+  have hdW : ContDiffOn ℂ 2 W U := by
+    intro z hz
+    have hn := sub_ne_zero.mpr (hregular z hz).2.2
+    obtain ⟨hslit₁, hslit₂⟩ := hbranch z hz
+    have h1 := ((analyticAt_id.sub analyticAt_const).div
+      (analyticAt_id.sub analyticAt_const) hn).cpow (g := fun _ : ℂ => a₁)
+        analyticAt_const hslit₁
+    have h2 := ((analyticAt_id.sub analyticAt_const).div
+      (analyticAt_id.sub analyticAt_const) hn).cpow (g := fun _ : ℂ => b₁)
+        analyticAt_const hslit₂
+    exact (h1.mul h2).contDiffAt.contDiffWithinAt
+  have hW (z : ℂ) (hz : z ∈ U) : W z ≠ 0 := by
+    obtain ⟨hslit₁, hslit₂⟩ := hbranch z hz
+    exact mul_ne_zero (fun h => slitPlane_ne_zero hslit₁ ((cpow_eq_zero_iff _ _).mp h).1)
+      (fun h => slitPlane_ne_zero hslit₂ ((cpow_eq_zero_iff _ _).mp h).1)
+  have hscale (z : ℂ) (hz : z ∈ U) :
+      W z * (deriv T z) ^ 2 / (T z * (1 - T z)) ≠ 0 := by
+    obtain ⟨hzα, hzβ, hzγ⟩ := hregular z hz
+    have hn := sub_ne_zero.mpr hzγ
+    have hd : HasDerivAt T (k * (α - γ) / (z - γ) ^ 2) z := by
+      rw [funext hTform]
+      have h := (((hasDerivAt_id z).sub_const α).const_mul k).div
+        ((hasDerivAt_id z).sub_const γ) hn
+      refine h.congr_deriv ?_
+      simp only [id]
+      field_simp
+      ring
+    have hz₀ : T z ≠ 0 := div_ne_zero (mul_ne_zero (sub_ne_zero.mpr hzα) hbγ)
+      (mul_ne_zero hn hbα)
+    have hz₁ : 1 - T z = (γ - α) * (z - β) / ((z - γ) * (β - α)) := by
+      dsimp only [T]
+      field_simp
+      ring
+    rw [hd.deriv, hz₁]
+    exact div_ne_zero (mul_ne_zero (hW z hz)
+      (pow_ne_zero _ (div_ne_zero (mul_ne_zero hk haγ) (pow_ne_zero _ hn))))
+      (mul_ne_zero hz₀ (div_ne_zero
+        (mul_ne_zero (sub_ne_zero.mpr hαγ.symm) (sub_ne_zero.mpr hzβ)) (mul_ne_zero hn hbα)))
+  let L : (ℂ → ℂ) →ₗ[ℂ] (ℂ → ℂ) :=
+    { toFun := fun f => U.indicator (fun z => W z * f (T z))
+      map_add' := fun f g => by
+        funext z
+        by_cases hz : z ∈ U <;> simp [hz, mul_add]
+      map_smul' := fun c f => by
+        funext z
+        by_cases hz : z ∈ U <;> simp [hz, mul_left_comm] }
+  have hL (f : ℂ → ℂ) (z : ℂ) : L f z = U.indicator (fun w => W w * f (T w)) z := rfl
+  have hcov (f : ℂ → ℂ) (hf : ContDiffOn ℂ 2 f V) (z : ℂ) (hz : z ∈ U) :
+      riemannOperator α β γ a₁ a₂ b₁ b₂ c₁ c₂ (L f) z =
+        W z * (deriv T z) ^ 2 / (T z * (1 - T z)) * gaussOperator A B C f (T z) := by
+    have he : L f =ᶠ[𝓝 z] fun w => W w * f (T w) := by
+      filter_upwards [hU.mem_nhds hz] with w hw
+      rw [hL, indicator_of_mem hw]
+    rw [riemannOperator_congr_germ _ _ _ _ _ _ _ _ _ he]
+    obtain ⟨hslit₁, hslit₂⟩ := hbranch z hz
+    exact riemannOperator_eq_gaussOperator hαβ hαγ hβγ (hregular z hz).2.2 hfuchs
+      hslit₁ hslit₂ f ((hf _ (hTmap hz)).contDiffAt (hVo.mem_nhds (hTmap hz)))
+  refine ⟨L, fun f z => rfl, ?_, ?_, ?_⟩
+  · rintro f ⟨hf, hfe, _⟩
+    have hdiff : ContDiffOn ℂ 2 (L f) U := (hdW.mul (hf.comp hdT hTmap)).congr
+      (fun z hz => (hL f z).trans (indicator_of_mem hz _))
+    refine ⟨⟨hdiff, ?_⟩, fun z hz => by rw [hL, indicator_of_notMem hz]⟩
+    intro z hz
+    rw [hcov f hf z hz, hfe _ (hTmap hz), mul_zero]
+  · rintro f ⟨_, _, hf⟩ g ⟨_, _, hg⟩ he
+    funext w
+    by_cases hw : w ∈ V
+    · apply mul_left_cancel₀ (hW (S w) (hSmap hw))
+      simpa only [hL, indicator_of_mem (hSmap hw), hTS w (hV w hw).1] using congrFun he (S w)
+    · rw [hf w hw, hg w hw]
+  · rintro g ⟨⟨hg, hge⟩, hg₀⟩
+    let f := V.indicator (fun w => g (S w) / W (S w))
+    have hf : ContDiffOn ℂ 2 f V :=
+      ((hg.comp hdS hSmap).div (hdW.comp hdS hSmap) (fun w hw => hW _ (hSmap hw))).congr
+        (fun w hw => indicator_of_mem hw _)
+    have hLf : L f = g := by
+      funext z
+      by_cases hz : z ∈ U
+      · simp only [hL, f, indicator_of_mem hz, indicator_of_mem (hTmap hz),
+          hST z (sub_ne_zero.mpr (hregular z hz).2.2)]
+        field_simp [hW z hz]
+      · rw [hL, indicator_of_notMem hz, hg₀ z hz]
+    refine ⟨f, ⟨hf, ?_, fun w hw => indicator_of_notMem hw _⟩, hLf⟩
+    rintro w ⟨z, hz, rfl⟩
+    apply (mul_eq_zero.mp _).resolve_left (hscale z hz)
+    rw [← hcov f hf z hz, hLf]
+    exact hge z hz
 
 end DLMF.Hypergeometric

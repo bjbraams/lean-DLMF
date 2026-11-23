@@ -3280,3 +3280,138 @@ finite and reciprocal partial fractions, which in turn use TauCeti's simple-pole
 identification. The polynomial determinant uses the project's continuant
 recurrence. The recurrence limits and the Raabe comparison use Mathlib's
 compactness, scalar series radius, and power series summability APIs.
+
+## Parallel proof round (2026-11-20)
+
+The Gauss–Riemann solution-space bijection uses the project's change-of-variable
+and gauge calculations with Mathlib's complex-power derivatives. The two
+translated Euler integrals use the project's continued Euler representation and
+Mathlib's Jacobian change of variables. The quadratic and cubic `3F2` proofs use
+terminating Pfaff–Saalschütz, Pochhammer duplication, and Mathlib's
+`HasSum.prod_fiberwise` and `Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd`.
+The q-product and Jackson proofs use Mathlib's analytic order, dominated
+summation, and slope criterion alongside the project's q-product and
+q-calculus identities.
+
+The arithmetic–geometric mean proofs use TauCeti's
+`TauCeti.Real.hasSum_legendreEc_agm` and
+`TauCeti.Real.pi_eq_four_mul_agm_sq_div_one_sub_tsum`. The elliptic
+connection formula uses `PowerSeries.coeff_subst_eq_sum_range` from TauCeti
+to compare the two binomial series. The ellipsoid volume
+calculation applies Mathlib's `MeasureTheory.volume_sum_rpow_lt_one` and
+`Measure.addHaar_image_linearMap`. The Weber flux and connection formulas use
+Mathlib's Gamma reflection and conjugate-derivative rules. The repeated Airy
+integrals use Mathlib's dominated differentiation and half-line
+fundamental theorem of calculus, together with the project's Airy sector
+estimates and Mellin transform. The sharper moment estimate uses TauCeti's
+`integral_pow_mul_exp_neg_mul_Ioi`.
+
+The real alternating Hurwitz series uses Mathlib's Abel limit theorem and
+alternating-series bounds, together with the project's Lerch continuation
+and integral. The integer-order polylogarithm representation compares
+the project's unit-disk series using Mathlib's Pochhammer factorial
+identity. Toroidal separation uses Mathlib's Fréchet chain rule and real
+square-root derivative. The Heun coefficient limits use Mathlib's
+characterization of locally uniform convergence and the project's
+differential-equation change-of-variable theorem.
+
+The proof of joint polylogarithm holomorphy uses
+`TauCeti.Polylog.exists_le_norm_one_sub_ofReal_mul` for the Mellin kernel,
+`DifferentiableOn.analyticOnNhd_of_finiteDimensional` from TauCeti, and the
+project's derivative recurrence and logarithmic expansion. Conjugation uses
+Mathlib's `AnalyticAt.star_star` and the project's identity theorem on the
+cut plane. The inverse polytangent recursion uses the divided slope and
+Mathlib's interval fundamental theorem of calculus.
+
+## DLMF review implementation (2026-11-21)
+
+The even-function derivative lemma uses TauCeti’s `deriv_neg_eq_neg_of_eventually_even`
+from `TauCeti.Analysis.Calculus.Deriv.Parity`. The iterated derivative of a product with
+the identity uses Mathlib’s `iteratedDeriv_mul` and `iteratedDeriv_id` in
+`Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas`.
+
+The Mathieu reindexing uses Mathlib’s `Equiv.intEquivNatSumNat`. The shared
+improper-integral helpers use Mathlib’s interval-integrability and half-line
+convergence theorems.
+
+## Parallel proof round (2026-11-21)
+
+The Fourier logarithmic ratio uses Mathlib's interval calculus and the project's
+sine integral and its Dirichlet limit from TauCeti. The hyperbolic-sine ratio uses
+the project's digamma integral and Mathlib's `Complex.digamma_one_sub`. The
+fractional semigroup and Abel inversion use Mathlib's beta integral, Fubini theorem,
+and `LocallyIntegrable.ae_hasDerivAt_integral`. The Stieltjes and distributional
+power expansions reuse Mathlib's binomial series, beta moments, and integration by
+parts. The complex Stirling series use Mathlib's analytic identity theorem and
+exponential series.
+
+The odd-modulus character classification combines
+`MulChar.isQuadratic_iff_forall_im_eq_zero`,
+`DirichletCharacter.prod_changeLevel_localFactor`, and
+`MulChar.IsQuadratic.apply_intCast_eq_legendreSym` from TauCeti.
+The four-square formula extracts coefficients from the project's theta identity.
+The separated spherical modes use the project's Euler and Bessel equations and
+Wronskians.
+
+The Airy zero ordering uses TauCeti's
+`AnalyticOnNhd.finite_setOf_mem_and_eq_zero_of_isCompact`. The hyperbolic-umbilic
+proof combines Airy contour rotation with Mathlib's Grönwall and Fubini estimates.
+The Bessel canonical product applies TauCeti's
+`OrderLE.eq_mul_cexp_logDeriv_mul_divisorProductOne` and the associated
+summability result. The Barnes bounds use TauCeti's
+`exists_abs_log_norm_Gamma_vertical_sub_le`. The Kummer parameter estimates
+use the project's Gamma ratio asymptotic and real Pochhammer series.
+
+The near-zero theta identity uses TauCeti's `AnalyticAt.carlsonRF`. The elliptic
+AGM and Bartky proofs use the project's Carlson connection formulas, the real AGM
+iteration, and the imported Carlson integral APIs. The complete first-kind
+bounds combine coefficient comparison with Mathlib’s rational bounds on π
+and log 2.
+
+## Carlson branch corrections (2026-11-22)
+
+The third-kind proof uses the substitution from Zill and Carlson,
+*Symmetric Elliptic Integrals of the Third Kind*, §5, pp. 206–208, and
+`Carlson.landenSub` from lean-codes. The positive-real second-kind proof
+uses `Carlson.regCarlsonR_landen_of_cpow`. The complex extensions use
+`Carlson.analyticAt_carlsonR_comp` and Mathlib's analytic identity theorem.
+
+## Proof round (2026-11-22)
+
+The distributional convolution proof uses Mathlib's `convolution_assoc'`
+and `HasCompactSupport.hasDerivAt_convolution_right`. The fractional
+remainder bound uses TauCeti's `integrableOn_rpow_mul_one_add_rpow`
+and `integral_rpow_mul_one_add_rpow`. The Tricomi proof uses the project's
+Laplace representation and Mathlib's `Real.integral_rpow_mul_exp_neg_mul_Ioi`.
+
+The hyperbolic-umbilic reduction uses Mathlib's `integral_cexp_quadratic`
+and measure-preserving changes of variables. The sextic deformation uses
+the project's `Complex.starPrim_hasDerivAt` and Mathlib's interval-integral
+convergence theorems.
+
+## Continued proof effort (2026-11-22)
+
+The Liouville normal form uses Mathlib's
+`HasStrictDerivAt.to_local_left_inverse`. The Hardy–Littlewood proof uses
+TauCeti's `exists_polynomial_le_indicator`, `exists_polynomial_ge_indicator`,
+exponential limit `Real.tendsto_exp_mul_sub_one_div`, and interval integration
+of polynomials. The Bessel Mellin transform specializes the project's
+`integral_besselJ_mul_besselJ_cpow`.
+
+The lower-parameter confluence proof uses Mathlib's dominated convergence for
+series. Kummer's formula uses the project's quadratic transformation and Gauss
+summation with Mathlib's Abel limit theorem. The finite beta transforms use the
+beta integral, Gamma recurrence, and Mathlib's finite-sum interval integral.
+
+The modified Mathieu argument uses the project's Bessel series bounds and
+Wronskian formulas. The Hill eigenvalue enumeration builds on the project's
+Floquet theory and Sturm spectrum enumeration and uses Mathlib's interval
+fundamental theorem of calculus. The Painlevé III proof uses Mathlib's
+polynomial root and degree lemmas and `extract_gcd`. The Wigner coordinate
+argument uses the project's extended Racah sum and Mathlib's finite sum and
+product reindexing.
+
+The corrected Painlevé IV and V rational forms use
+`Polynomial.hasDerivAt_eval_div_pow` from `DLMFMathlib`, which refines
+TauCeti's polynomial quotient rule. The affine decomposition for Painlevé V
+uses Mathlib's `Polynomial.degree_add_div` and `Polynomial.degree_mod_lt`.

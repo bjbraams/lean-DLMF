@@ -5,6 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Core.ImproperIntegrals
 public import DLMF.ExpIntegrals.Basic
 public import DLMF.ExpIntegrals.Basic.Properties
 
@@ -178,7 +179,7 @@ theorem hasIntegralAtTop_exp_neg_div {ε : ℝ} (hε : 0 < ε) :
     refine (hint.ofReal).congr_fun (fun t _ => ?_) measurableSet_Ioi
     change ((Real.exp (-t)/t : ℝ) : ℂ) = _
     rw [Complex.ofReal_div, Complex.ofReal_exp, Complex.ofReal_neg]
-  have h := intervalIntegral_tendsto_integral_Ioi ε hc tendsto_id
+  have h := hasIntegralAtTop_of_integrableOn hc
   have he : (∫ t in Ioi ε, ((Real.exp (-t)/t : ℝ) : ℂ)) = ∫ t in Ioi ε, exp (-t : ℂ)/(t : ℂ) :=
     setIntegral_congr_fun measurableSet_Ioi fun t _ => by
       rw [Complex.ofReal_div, Complex.ofReal_exp, Complex.ofReal_neg]
@@ -193,7 +194,17 @@ theorem Real.expIntegralEi_principalValue {x : ℝ} (hx : 0 < x) :
   have himp (ε : ℝ) (hε : 0 < ε) :
       improperAtTop (fun t : ℝ => exp (-t : ℂ)/(t : ℂ)) ε = expIntegralE 1 ε :=
     (hasIntegralAtTop_exp_neg_div hε).limUnder_eq
-  refine ⟨by linarith, fun ε hε => ?_, ?_⟩
+  have hleft (ε : ℝ) (hε : ε ∈ Ioo 0 x) :
+      IntervalIntegrable (fun t : ℝ => exp (-t : ℂ) / (t : ℂ)) volume (-x) (-ε) := by
+    have hle : -x ≤ -ε := by linarith [hε.2]
+    apply ContinuousOn.intervalIntegrable
+    refine ContinuousOn.div (by fun_prop) (by fun_prop) fun t ht => ?_
+    rw [uIcc_of_le hle] at ht
+    have ht0 : t ≠ 0 := by linarith [ht.2, hε.1]
+    exact ofReal_ne_zero.mpr ht0
+  refine ⟨by linarith, ?_, fun ε hε => ?_, ?_⟩
+  · intro ε hε
+    simpa only [zero_sub] using hleft ε (by simpa only [zero_sub, neg_neg] using hε)
   · rw [zero_add] at *
     rw [himp ε hε]
     exact hasIntegralAtTop_exp_neg_div hε
@@ -222,10 +233,7 @@ theorem Real.expIntegralEi_principalValue {x : ℝ} (hx : 0 < x) :
     have hle : -x ≤ -ε := by linarith [hε.2]
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t ht => hG t (by
         rw [uIcc_of_le hle] at ht; linarith [ht.2, hε.1]))
-      (ContinuousOn.intervalIntegrable (ContinuousOn.div (Continuous.continuousOn (by fun_prop))
-        (Continuous.continuousOn (by fun_prop)) fun t ht => by
-          rw [uIcc_of_le hle] at ht
-          exact_mod_cast (show t ≠ 0 by linarith [ht.2, hε.1])))]
+      (hleft ε hε)]
     push_cast
     ring_nf
   refine Tendsto.congr' (EventuallyEq.symm hclosed) ?_
@@ -559,42 +567,12 @@ theorem ExpIntegralAuxiliary.eq_E1 {z : ℂ} (hz : 0 < z.re) {ε : ℝ} (hε : �
 theorem hasIntegralAtTop_of_hasDerivAt_of_tendsto {f F : ℝ → ℂ} {a : ℝ} {L : ℂ}
     (hd : ∀ t, a ≤ t → HasDerivAt F (f t) t) (hc : ContinuousOn f (Ici a))
     (hl : Tendsto F atTop (𝓝 L)) : HasIntegralAtTop f a (L - F a) := by
-  unfold HasIntegralAtTop
+  refine ⟨fun R hR => (hc.mono Icc_subset_Ici_self).intervalIntegrable_of_Icc hR, ?_⟩
   refine (hl.sub_const (F a)).congr' ?_
   filter_upwards [eventually_ge_atTop a] with R hR
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun x hx => hd x (by rw [uIcc_of_le hR] at hx; exact hx.1))
     ((hc.mono Icc_subset_Ici_self).intervalIntegrable_of_Icc hR)]
-
-/-- Improper integrals add when both integrands are integrable on bounded intervals. -/
-theorem _root_.DLMF.Core.HasIntegralAtTop.add {f g : ℝ → ℂ} {a : ℝ} {u v : ℂ}
-    (hf : HasIntegralAtTop f a u)
-    (hg : HasIntegralAtTop g a v) (hfi : ∀ R, a ≤ R → IntervalIntegrable f volume a R)
-    (hgi : ∀ R, a ≤ R → IntervalIntegrable g volume a R) :
-    HasIntegralAtTop (fun t => f t+g t) a (u+v) := by
-  unfold HasIntegralAtTop at *
-  refine (hf.add hg).congr' ?_
-  filter_upwards [eventually_ge_atTop a] with R hR
-  rw [intervalIntegral.integral_add (hfi R hR) (hgi R hR)]
-
-/-- Improper integrals scale by constants. -/
-theorem _root_.DLMF.Core.HasIntegralAtTop.const_mul {f : ℝ → ℂ} {a : ℝ} {u : ℂ}
-    (hf : HasIntegralAtTop f a u)
-    (c : ℂ) : HasIntegralAtTop (fun t => c*f t) a (c*u) := by
-  unfold HasIntegralAtTop at *
-  refine (hf.const_mul c).congr' (Eventually.of_forall fun R => ?_)
-  exact (intervalIntegral.integral_const_mul c f).symm
-
-/-- Changing the integrand off the half-line does not change the improper integral. -/
-theorem _root_.DLMF.Core.HasIntegralAtTop.congr {f g : ℝ → ℂ} {a : ℝ} {u : ℂ}
-    (hf : HasIntegralAtTop f a u)
-    (h : ∀ t, a ≤ t → f t = g t) : HasIntegralAtTop g a u := by
-  unfold HasIntegralAtTop at *
-  refine hf.congr' ?_
-  filter_upwards [eventually_ge_atTop a] with R hR
-  refine intervalIntegral.integral_congr fun t ht => ?_
-  rw [uIcc_of_le hR] at ht
-  exact h t ht.1
 
 /-- A ray `(w + t) c` with `‖c‖ = 1` and `δ < re c` eventually enters the sector filter. -/
 theorem tendsto_ray_sectorAtTop (w c : ℂ) (hc : ‖c‖ = 1) {δ : ℝ} (hδ : 0 ≤ δ) (hδc : δ < c.re) :

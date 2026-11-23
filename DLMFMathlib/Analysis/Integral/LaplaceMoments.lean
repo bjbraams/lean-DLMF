@@ -55,7 +55,7 @@ theorem norm_exp_neg_sub_sum_le {x : ℝ} (hx : 0 ≤ x) (M : ℕ) :
     rw [hd _ _ hy, norm_mul, norm_pow]
     simpa using exp_le_one_iff.mpr (neg_nonpos.mpr hy.1)
   simpa only [f, ht, one_mul, sub_zero, Nat.add_sub_cancel] using
-    taylor_mean_remainder_bound hx (by dsimp [f]; fun_prop) ⟨hx, le_rfl⟩ hb
+    taylor_mean_remainder_bound (by dsimp [f]; fun_prop) ⟨hx, le_rfl⟩ hb
 
 end Real
 

@@ -318,8 +318,9 @@ DLMF version 1.2.8. The Lean code is in `DLMF/Painleve/` (namespace `DLMF.Painle
 prefix `b32_`); the modules, in import order, are
 [Basic/Solutions](DLMF/Painleve/Basic/Solutions.lean) (part-B definitions; uses the
 Weierstrass definition layer),
-[RationalDLMF](DLMF/Painleve/RationalDLMF.lean) (§32.8; uses `Basic.Solutions`,
-`Equations` and the Beals–Wong `Rational` development),
+[RationalForms](DLMF/Painleve/RationalForms.lean) (rational forms in §32.8 for `PIII`–`PV`),
+[RationalDLMF](DLMF/Painleve/RationalDLMF.lean) (§32.8; re-exports `RationalForms` and uses
+`Basic.Solutions`, `Equations` and the Beals–Wong `Rational` development),
 [ElementarySolutions](DLMF/Painleve/ElementarySolutions.lean) (§32.9),
 [SpecialSolutions](DLMF/Painleve/SpecialSolutions.lean) (§32.10),
 [RealAsymptotics](DLMF/Painleve/RealAsymptotics.lean) (§32.11),
@@ -333,7 +334,7 @@ framework and parabolic-cylinder results; `Combinatorics` uses the Airy framewor
 There are no upstream Painlevé pointers: Mathlib has no Painlevé transcendents;
 `₂F₁` is Mathlib's `ordinaryHypergeometric`.
 
-**Counts.** §§32.8–32.11 and §§32.13–32.15 have 135 numbered equations (32.8: 33, 32.9: 13,
+**Scope and counts at acquisition.** §§32.8–32.11 and §§32.13–32.15 have 135 numbered equations (32.8: 33, 32.9: 13,
 32.10: 34, 32.11: 38, 32.13: 10, 32.14: 4, 32.15: 3). In scope: 135. Covered: 133 by
 project declarations; 32.10.1 is excluded (informal) and 32.10.24 is not formalized (informal
 "iff" classification). In addition 12 prose IDs carry tags (32.8.ii, 32.8.v, 32.9.i, 32.9.ii,
@@ -356,8 +357,8 @@ Module admissions (`grep -cE 'by sorry|:= sorry|^\s*(·\s*)?sorry\s*$|exact sorr
 declarations:
 
 - [Solutions](DLMF/Painleve/Basic/Solutions.lean): 0 admissions; 22 definitions.
-- [RationalDLMF](DLMF/Painleve/RationalDLMF.lean): 11 admissions; 50 theorems: 39 proved
-  (26 tagged, of which 1 from an admission; 13 helpers), 11 admitted.
+- [RationalDLMF](DLMF/Painleve/RationalDLMF.lean): 5 direct admissions.
+- [RationalForms](DLMF/Painleve/RationalForms.lean): Three proved tagged theorems.
 - [ElementarySolutions](DLMF/Painleve/ElementarySolutions.lean): 4 admissions; 16 theorems:
   12 proved (10 tagged), 4 admitted.
 - [SpecialSolutions](DLMF/Painleve/SpecialSolutions.lean): 6 admissions; 26 theorems:
@@ -414,41 +415,45 @@ declarations:
 
 ## [§32.8 Rational Solutions](https://dlmf.nist.gov/32.8)
 
-- [32.8.ii](https://dlmf.nist.gov/32.8.ii): [`DLMF.Painleve.painleveII_exists_rational_int`](DLMF/Painleve/RationalDLMF.lean#L96) (proved)
-- [32.8.v](https://dlmf.nist.gov/32.8.v): [`DLMF.Painleve.painleveV_exists_rational_iff`](DLMF/Painleve/RationalDLMF.lean#L947) (admitted)
-- [32.8.E1](https://dlmf.nist.gov/32.8.E1): [`DLMF.Painleve.painleveII_rational_one`](DLMF/Painleve/RationalDLMF.lean#L106) (proved)
-- [32.8.E2](https://dlmf.nist.gov/32.8.E2): [`DLMF.Painleve.painleveII_rational_two`](DLMF/Painleve/RationalDLMF.lean#L274) (proved)
-- [32.8.E3](https://dlmf.nist.gov/32.8.E3): [`DLMF.Painleve.painleveII_rational_three`](DLMF/Painleve/RationalDLMF.lean#L292) (proved)
-- [32.8.E4](https://dlmf.nist.gov/32.8.E4): [`DLMF.Painleve.painleveII_rational_four`](DLMF/Painleve/RationalDLMF.lean#L315) (proved)
-- [32.8.E5](https://dlmf.nist.gov/32.8.E5): [`DLMF.Painleve.rationalPainleveII`](DLMF/Painleve/Basic/Solutions.lean#L73) (definition); [`DLMF.Painleve.rationalPainleveII_isPainleveIIOn`](DLMF/Painleve/RationalDLMF.lean#L599) (proved); [`DLMF.Painleve.rationalPainleveII_isPainleveIIOn_int`](DLMF/Painleve/RationalDLMF.lean#L625) (proved)
-- [32.8.E6](https://dlmf.nist.gov/32.8.E6): [`DLMF.Painleve.yablonskiiVorobievQ`](DLMF/Painleve/Basic/Solutions.lean#L61) (definition); [`DLMF.Painleve.yablonskiiVorobievQ_recurrence`](DLMF/Painleve/RationalDLMF.lean#L578) (proved)
-- [32.8.E7](https://dlmf.nist.gov/32.8.E7): [`DLMF.Painleve.yablonskiiVorobievQ_two`](DLMF/Painleve/RationalDLMF.lean#L138) (proved); [`DLMF.Painleve.yablonskiiVorobievQ_three`](DLMF/Painleve/RationalDLMF.lean#L145) (proved); [`DLMF.Painleve.yablonskiiVorobievQ_four`](DLMF/Painleve/RationalDLMF.lean#L183) (proved); [`DLMF.Painleve.yablonskiiVorobievQ_five`](DLMF/Painleve/RationalDLMF.lean#L196) (proved); [`DLMF.Painleve.yablonskiiVorobievQ_six`](DLMF/Painleve/RationalDLMF.lean#L210) (proved)
-- [32.8.E8](https://dlmf.nist.gov/32.8.E8): [`DLMF.Painleve.yablonskiiVorobievP`](DLMF/Painleve/Basic/Solutions.lean#L90) (definition); [`DLMF.Painleve.hasSum_yablonskiiVorobievP`](DLMF/Painleve/RationalDLMF.lean#L655) (proved)
-- [32.8.E9](https://dlmf.nist.gov/32.8.E9): [`DLMF.Painleve.yablonskiiVorobievTau_isPainleveIIOn`](DLMF/Painleve/RationalDLMF.lean#L710) (admitted)
+- [32.8.ii](https://dlmf.nist.gov/32.8.ii): [`DLMF.Painleve.painleveII_exists_rational_int`](DLMF/Painleve/RationalDLMF.lean#L103) (proved)
+- [32.8.v](https://dlmf.nist.gov/32.8.v): [`DLMF.Painleve.painleveV_exists_rational_iff`](DLMF/Painleve/RationalDLMF.lean#L935) (admitted)
+- [32.8.E1](https://dlmf.nist.gov/32.8.E1): [`DLMF.Painleve.painleveII_rational_one`](DLMF/Painleve/RationalDLMF.lean#L110) (proved)
+- [32.8.E2](https://dlmf.nist.gov/32.8.E2): [`DLMF.Painleve.painleveII_rational_two`](DLMF/Painleve/RationalDLMF.lean#L279) (proved)
+- [32.8.E3](https://dlmf.nist.gov/32.8.E3): [`DLMF.Painleve.painleveII_rational_three`](DLMF/Painleve/RationalDLMF.lean#L297) (proved)
+- [32.8.E4](https://dlmf.nist.gov/32.8.E4): [`DLMF.Painleve.painleveII_rational_four`](DLMF/Painleve/RationalDLMF.lean#L320) (proved)
+- [32.8.E5](https://dlmf.nist.gov/32.8.E5): [`DLMF.Painleve.rationalPainleveII`](DLMF/Painleve/Basic/Solutions.lean#L73) (definition); [`DLMF.Painleve.rationalPainleveII_isPainleveIIOn`](DLMF/Painleve/RationalDLMF.lean#L606) (proved); [`DLMF.Painleve.rationalPainleveII_isPainleveIIOn_int`](DLMF/Painleve/RationalDLMF.lean#L630) (proved)
+- [32.8.E6](https://dlmf.nist.gov/32.8.E6): [`DLMF.Painleve.yablonskiiVorobievQ`](DLMF/Painleve/Basic/Solutions.lean#L61) (definition); [`DLMF.Painleve.yablonskiiVorobievQ_recurrence`](DLMF/Painleve/RationalDLMF.lean#L584) (proved)
+- [32.8.E7](https://dlmf.nist.gov/32.8.E7): [`DLMF.Painleve.yablonskiiVorobievQ_two`](DLMF/Painleve/RationalDLMF.lean#L142) (proved); [`DLMF.Painleve.yablonskiiVorobievQ_three`](DLMF/Painleve/RationalDLMF.lean#L149) (proved); [`DLMF.Painleve.yablonskiiVorobievQ_four`](DLMF/Painleve/RationalDLMF.lean#L187) (proved); [`DLMF.Painleve.yablonskiiVorobievQ_five`](DLMF/Painleve/RationalDLMF.lean#L200) (proved); [`DLMF.Painleve.yablonskiiVorobievQ_six`](DLMF/Painleve/RationalDLMF.lean#L215) (proved)
+- [32.8.E8](https://dlmf.nist.gov/32.8.E8): [`DLMF.Painleve.yablonskiiVorobievP`](DLMF/Painleve/Basic/Solutions.lean#L90) (definition); [`DLMF.Painleve.hasSum_yablonskiiVorobievP`](DLMF/Painleve/RationalDLMF.lean#L660) (proved)
+- [32.8.E9](https://dlmf.nist.gov/32.8.E9): [`DLMF.Painleve.yablonskiiVorobievTau_isPainleveIIOn`](DLMF/Painleve/RationalDLMF.lean#L716) (admitted)
 - [32.8.E10](https://dlmf.nist.gov/32.8.E10): [`DLMF.Painleve.yablonskiiVorobievTau`](DLMF/Painleve/Basic/Solutions.lean#L98) (definition)
-- [32.8.E11](https://dlmf.nist.gov/32.8.E11): [`DLMF.Painleve.painleveIII_rational_const`](DLMF/Painleve/RationalDLMF.lean#L724) (proved)
-- [32.8.E12](https://dlmf.nist.gov/32.8.E12): [`DLMF.Painleve.painleveIII_rational_linear`](DLMF/Painleve/RationalDLMF.lean#L738) (proved)
-- [32.8.E13](https://dlmf.nist.gov/32.8.E13): [`DLMF.Painleve.painleveIII_rational_mobius`](DLMF/Painleve/RationalDLMF.lean#L753) (proved)
-- [32.8.E14](https://dlmf.nist.gov/32.8.E14): [`DLMF.Painleve.painleveIII_exists_rational_iff`](DLMF/Painleve/RationalDLMF.lean#L776) (admitted)
-- [32.8.E15](https://dlmf.nist.gov/32.8.E15): [`DLMF.Painleve.painleveIII_rational_form`](DLMF/Painleve/RationalDLMF.lean#L786) (admitted)
-- [32.8.E16](https://dlmf.nist.gov/32.8.E16): [`DLMF.Painleve.painleveIV_rational_inv`](DLMF/Painleve/RationalDLMF.lean#L797) (proved); [`DLMF.Painleve.painleveIV_rational_neg_inv`](DLMF/Painleve/RationalDLMF.lean#L813) (proved)
-- [32.8.E17](https://dlmf.nist.gov/32.8.E17): [`DLMF.Painleve.painleveIV_rational_neg_two_mul`](DLMF/Painleve/RationalDLMF.lean#L840) (proved)
-- [32.8.E18](https://dlmf.nist.gov/32.8.E18): [`DLMF.Painleve.painleveIV_rational_neg_two_thirds_mul`](DLMF/Painleve/RationalDLMF.lean#L847) (proved)
-- [32.8.E19](https://dlmf.nist.gov/32.8.E19): [`DLMF.Painleve.painleveIV_rational_form`](DLMF/Painleve/RationalDLMF.lean#L855) (admitted)
-- [32.8.E20](https://dlmf.nist.gov/32.8.E20): [`DLMF.Painleve.painleveIV_rational_form`](DLMF/Painleve/RationalDLMF.lean#L855) (admitted)
-- [32.8.E21](https://dlmf.nist.gov/32.8.E21): [`DLMF.Painleve.painleveIV_rational_form`](DLMF/Painleve/RationalDLMF.lean#L855) (admitted)
-- [32.8.E22](https://dlmf.nist.gov/32.8.E22): [`DLMF.Painleve.painleveIV_exists_rational_iff`](DLMF/Painleve/RationalDLMF.lean#L868) (admitted)
-- [32.8.E23](https://dlmf.nist.gov/32.8.E23): [`DLMF.Painleve.painleveIV_exists_rational_iff`](DLMF/Painleve/RationalDLMF.lean#L868) (admitted)
-- [32.8.E24](https://dlmf.nist.gov/32.8.E24): [`DLMF.Painleve.painleveV_rational_linear`](DLMF/Painleve/RationalDLMF.lean#L879) (proved)
-- [32.8.E25](https://dlmf.nist.gov/32.8.E25): [`DLMF.Painleve.painleveV_rational_mobius`](DLMF/Painleve/RationalDLMF.lean#L894) (proved)
-- [32.8.E26](https://dlmf.nist.gov/32.8.E26): [`DLMF.Painleve.painleveV_rational_mobius'`](DLMF/Painleve/RationalDLMF.lean#L920) (proved)
-- [32.8.E27](https://dlmf.nist.gov/32.8.E27): [`DLMF.Painleve.painleveV_rational_form`](DLMF/Painleve/RationalDLMF.lean#L968) (admitted)
-- [32.8.E28](https://dlmf.nist.gov/32.8.E28): [`DLMF.Painleve.painleveVI_rational_linear`](DLMF/Painleve/RationalDLMF.lean#L981) (proved)
-- [32.8.E29](https://dlmf.nist.gov/32.8.E29): [`DLMF.Painleve.painleveVI_rational_sq`](DLMF/Painleve/RationalDLMF.lean#L1001) (proved)
-- [32.8.E30](https://dlmf.nist.gov/32.8.E30): [`DLMF.Painleve.painleveVI_rational_inv`](DLMF/Painleve/RationalDLMF.lean#L1020) (proved)
-- [32.8.E31](https://dlmf.nist.gov/32.8.E31): [`DLMF.Painleve.painleveVI_rational_inv_sq`](DLMF/Painleve/RationalDLMF.lean#L1043) (proved)
-- [32.8.E32](https://dlmf.nist.gov/32.8.E32): [`DLMF.Painleve.painleveVI_rational_mobius`](DLMF/Painleve/RationalDLMF.lean#L1068) (proved)
-- [32.8.E33](https://dlmf.nist.gov/32.8.E33): [`DLMF.Painleve.painleveVI_exists_rational`](DLMF/Painleve/RationalDLMF.lean#L1095) (admitted)
+- [32.8.E11](https://dlmf.nist.gov/32.8.E11): [`DLMF.Painleve.painleveIII_rational_const`](DLMF/Painleve/RationalDLMF.lean#L729) (proved)
+- [32.8.E12](https://dlmf.nist.gov/32.8.E12): [`DLMF.Painleve.painleveIII_rational_linear`](DLMF/Painleve/RationalDLMF.lean#L743) (proved)
+- [32.8.E13](https://dlmf.nist.gov/32.8.E13): [`DLMF.Painleve.painleveIII_rational_mobius`](DLMF/Painleve/RationalDLMF.lean#L758) (proved)
+- [32.8.E14](https://dlmf.nist.gov/32.8.E14): [`DLMF.Painleve.painleveIII_exists_rational_iff`](DLMF/Painleve/RationalDLMF.lean#L782) (admitted)
+- [32.8.E15](https://dlmf.nist.gov/32.8.E15): [`DLMF.Painleve.painleveIII_rational_form`](DLMF/Painleve/RationalForms.lean#L180) (proved)
+- [32.8.E16](https://dlmf.nist.gov/32.8.E16): [`DLMF.Painleve.painleveIV_rational_inv`](DLMF/Painleve/RationalDLMF.lean#L792) (proved); [`DLMF.Painleve.painleveIV_rational_neg_inv`](DLMF/Painleve/RationalDLMF.lean#L808) (proved)
+- [32.8.E17](https://dlmf.nist.gov/32.8.E17): [`DLMF.Painleve.painleveIV_rational_neg_two_mul`](DLMF/Painleve/RationalDLMF.lean#L835) (proved)
+- [32.8.E18](https://dlmf.nist.gov/32.8.E18): [`DLMF.Painleve.painleveIV_rational_neg_two_thirds_mul`](DLMF/Painleve/RationalDLMF.lean#L842) (proved)
+- [32.8.E19](https://dlmf.nist.gov/32.8.E19): [`DLMF.Painleve.painleveIV_rational_form`](DLMF/Painleve/RationalForms.lean#L301) (proved, corrected degree bound).
+- [32.8.E20](https://dlmf.nist.gov/32.8.E20): [`DLMF.Painleve.painleveIV_rational_form`](DLMF/Painleve/RationalForms.lean#L301) (proved, corrected degree bound).
+- [32.8.E21](https://dlmf.nist.gov/32.8.E21): [`DLMF.Painleve.painleveIV_rational_form`](DLMF/Painleve/RationalForms.lean#L301) (proved, corrected degree bound).
+- [32.8.E22](https://dlmf.nist.gov/32.8.E22): [`DLMF.Painleve.painleveIV_exists_rational_iff`](DLMF/Painleve/RationalDLMF.lean#L851) (admitted)
+- [32.8.E23](https://dlmf.nist.gov/32.8.E23): [`DLMF.Painleve.painleveIV_exists_rational_iff`](DLMF/Painleve/RationalDLMF.lean#L851) (admitted)
+- [32.8.E24](https://dlmf.nist.gov/32.8.E24): [`DLMF.Painleve.painleveV_rational_linear`](DLMF/Painleve/RationalDLMF.lean#L862) (proved)
+- [32.8.E25](https://dlmf.nist.gov/32.8.E25): [`DLMF.Painleve.painleveV_rational_mobius`](DLMF/Painleve/RationalDLMF.lean#L877) (proved)
+- [32.8.E26](https://dlmf.nist.gov/32.8.E26): [`DLMF.Painleve.painleveV_rational_mobius'`](DLMF/Painleve/RationalDLMF.lean#L903) (proved)
+- [32.8.E27](https://dlmf.nist.gov/32.8.E27): [`DLMF.Painleve.painleveV_rational_form`](DLMF/Painleve/RationalForms.lean#L439) (proved, corrected degree bound).
+- [32.8.E28](https://dlmf.nist.gov/32.8.E28): [`DLMF.Painleve.painleveVI_rational_linear`](DLMF/Painleve/RationalDLMF.lean#L953) (proved)
+- [32.8.E29](https://dlmf.nist.gov/32.8.E29): [`DLMF.Painleve.painleveVI_rational_sq`](DLMF/Painleve/RationalDLMF.lean#L973) (proved)
+- [32.8.E30](https://dlmf.nist.gov/32.8.E30): [`DLMF.Painleve.painleveVI_rational_inv`](DLMF/Painleve/RationalDLMF.lean#L992) (proved)
+- [32.8.E31](https://dlmf.nist.gov/32.8.E31): [`DLMF.Painleve.painleveVI_rational_inv_sq`](DLMF/Painleve/RationalDLMF.lean#L1015) (proved)
+- [32.8.E32](https://dlmf.nist.gov/32.8.E32): [`DLMF.Painleve.painleveVI_rational_mobius`](DLMF/Painleve/RationalDLMF.lean#L1041) (proved)
+- [32.8.E33](https://dlmf.nist.gov/32.8.E33): [`DLMF.Painleve.painleveVI_exists_rational`](DLMF/Painleve/RationalDLMF.lean#L1068) (admitted)
+
+- The corrected forms allow a zero remainder or `deg P < deg Q` for a nonzero remainder.
+  The [counterexamples](REVIEW.md#2026-11-22-continued-proof-effort) rule out the printed
+  exact gap of one degree.
 
 ## [§32.9 Other Elementary Solutions](https://dlmf.nist.gov/32.9)
 

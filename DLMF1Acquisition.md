@@ -1266,9 +1266,9 @@ No other errata: every formula checked numerically or symbolically agrees with D
 - [1.13.E26](https://dlmf.nist.gov/1.13.E26): [`DLMF.AlgebraicAnalytic.IsSturmLiouvilleSolutionOn`](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L93) (definition)
 - [1.13.E27](https://dlmf.nist.gov/1.13.E27): [`DLMF.AlgebraicAnalytic.SLUnmixedBC`](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L100) (definition)
 - [1.13.E28](https://dlmf.nist.gov/1.13.E28): [`DLMF.AlgebraicAnalytic.SLPeriodicBC`](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L107) (definition)
-- [1.13.E29](https://dlmf.nist.gov/1.13.E29): [`DLMF.AlgebraicAnalytic.liouville_normal_form`](DLMF/AlgebraicAnalytic/ODE/SturmLiouville.lean#L57) (admitted)
-- [1.13.E30](https://dlmf.nist.gov/1.13.E30): [`DLMF.AlgebraicAnalytic.liouville_normal_form`](DLMF/AlgebraicAnalytic/ODE/SturmLiouville.lean#L57) (admitted)
-- [1.13.E31](https://dlmf.nist.gov/1.13.E31): [`DLMF.AlgebraicAnalytic.liouville_normal_form`](DLMF/AlgebraicAnalytic/ODE/SturmLiouville.lean#L57) (admitted)
+- [1.13.E29](https://dlmf.nist.gov/1.13.E29): [`DLMF.AlgebraicAnalytic.liouville_normal_form`](DLMF/AlgebraicAnalytic/ODE/SturmLiouville.lean#L75) (proved)
+- [1.13.E30](https://dlmf.nist.gov/1.13.E30): [`DLMF.AlgebraicAnalytic.liouville_normal_form`](DLMF/AlgebraicAnalytic/ODE/SturmLiouville.lean#L75) (proved)
+- [1.13.E31](https://dlmf.nist.gov/1.13.E31): [`DLMF.AlgebraicAnalytic.liouville_normal_form`](DLMF/AlgebraicAnalytic/ODE/SturmLiouville.lean#L75) (proved)
 - [1.13.i](https://dlmf.nist.gov/1.13.i): [`DLMF.AlgebraicAnalytic.exists_isLinearODE2SolutionOn`](DLMF/AlgebraicAnalytic/ODE/SecondOrder.lean#L167) (proved); [`DLMF.AlgebraicAnalytic.exists_isLinearODE2SolutionOn_univ`](DLMF/AlgebraicAnalytic/ODE/SecondOrder.lean#L112) (proved); [`DLMF.AlgebraicAnalytic.isLinearODE2SolutionOn_unique`](DLMF/AlgebraicAnalytic/ODE/SecondOrder.lean#L216) (proved). existence on simply connected D admitted; entire coefficients proved; uniqueness proved.
 - [1.13.ii](https://dlmf.nist.gov/1.13.ii): [`DLMF.AlgebraicAnalytic.isLinearODE2SolutionOn_param_analytic`](DLMF/AlgebraicAnalytic/ODE/SecondOrder.lean#L407) (admitted)
 - [1.13.iii](https://dlmf.nist.gov/1.13.iii): [`DLMF.AlgebraicAnalytic.exists_isLinearODE2SolutionOn_inhom`](DLMF/AlgebraicAnalytic/ODE/SecondOrder.lean#L480) (proved)
@@ -1520,8 +1520,8 @@ declarations:
 - [1.15.viii](https://dlmf.nist.gov/1.15.viii): Tauberian theorems 1.15.54–1.15.57 (Littlewood, Hardy–Littlewood); the section paragraph cites Widder (1941).
 - [1.15.E54](https://dlmf.nist.gov/1.15.E54): [`DLMF.AlgebraicAnalytic.tendsto_of_hasAbelSum_of_lower_bound`](DLMF/AlgebraicAnalytic/Summability/Series.lean#L331) (admitted).
 - [1.15.E55](https://dlmf.nist.gov/1.15.E55): [`DLMF.AlgebraicAnalytic.tendsto_of_hasAbelSum_of_lower_bound`](DLMF/AlgebraicAnalytic/Summability/Series.lean#L331) (admitted).
-- [1.15.E56](https://dlmf.nist.gov/1.15.E56): [`DLMF.AlgebraicAnalytic.tendsto_cesaro_of_abel_mean`](DLMF/AlgebraicAnalytic/Summability/Series.lean#L339) (admitted).
-- [1.15.E57](https://dlmf.nist.gov/1.15.E57): [`DLMF.AlgebraicAnalytic.tendsto_cesaro_of_abel_mean`](DLMF/AlgebraicAnalytic/Summability/Series.lean#L339) (admitted).
+- [1.15.E56](https://dlmf.nist.gov/1.15.E56): [`DLMF.AlgebraicAnalytic.tendsto_cesaro_of_abel_mean`](DLMF/AlgebraicAnalytic/Summability/Series.lean#L606) (proved).
+- [1.15.E57](https://dlmf.nist.gov/1.15.E57): [`DLMF.AlgebraicAnalytic.tendsto_cesaro_of_abel_mean`](DLMF/AlgebraicAnalytic/Summability/Series.lean#L606) (proved).
 
 ### Prose, informal and excluded items (part g1e)
 

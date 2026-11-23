@@ -400,11 +400,6 @@ theorem ExpIntegralAuxiliary.laplace_hasIntegralAtTop {z : ℂ} (hz0 : z ≠ 0) 
   have hs2 : ∀ t : ℝ, 0 ≤ t → (t:ℂ)-(-I) ∈ slitPlane := fun t _ => by right; simp
   have hn1 (t : ℝ) : (t:ℂ)-I ≠ 0 := fun h => by have := congrArg Complex.im h; simp at this
   have hn2 (t : ℝ) : (t:ℂ)+I ≠ 0 := fun h => by have := congrArg Complex.im h; simp at this
-  have hi1 : ∀ R, (0:ℝ) ≤ R → IntervalIntegrable (fun t : ℝ => exp (-z*t)/(t-I)) volume 0 R :=
-    fun R _ => (Continuous.div (by fun_prop) (by fun_prop) hn1).intervalIntegrable _ _
-  have hi2 : ∀ R, (0:ℝ) ≤ R → IntervalIntegrable (fun t : ℝ => exp (-z*t)/(t-(-I))) volume 0 R :=
-    fun R _ => (Continuous.div (by fun_prop) (by fun_prop) fun t => by
-      rw [sub_neg_eq_add]; exact hn2 t).intervalIntegrable _ _
   have h1 := hasIntegralAtTop_exp_neg_mul_div_sub hz0 hz I 0 hs1
   have h2 := hasIntegralAtTop_exp_neg_mul_div_sub hz0 hz (-I) 0 hs2
   have hf (t : ℝ) (F : ℂ) : F/((t:ℂ)^2+1) = 1/(2*I)*(F/(t-I)+(-1)*(F/(t-(-I)))) ∧
@@ -431,8 +426,7 @@ theorem ExpIntegralAuxiliary.laplace_hasIntegralAtTop {z : ℂ} (hz0 : z ≠ 0) 
   have hsin : sin z = (exp (-z*I)-exp (z*I))*I/2 := by rw [Complex.sin]
   have hcos : cos z = (exp (z*I)+exp (-z*I))/2 := by rw [Complex.cos]
   constructor
-  · have h := ((h1.add (h2.const_mul (-1)) hi1 (fun R hR => (hi2 R hR).const_mul _)).const_mul
-        (1/(2*I))).congr
+  · have h := ((h1.add (h2.const_mul (-1))).const_mul (1 / (2 * I))).congr
       fun t _ => ((hf t _).1).symm
     convert h using 1
     rw [hEm, hEp, sinIntegralAuxiliaryF, cosIntegral, sinIntegralTail, hsin, hcos, show -z*I =
@@ -440,7 +434,7 @@ theorem ExpIntegralAuxiliary.laplace_hasIntegralAtTop {z : ℂ} (hz0 : z ≠ 0) 
       show -z*(-I) = z*I by ring]
     field_simp
     ring_nf; rw [I_sq]; ring
-  · have h := ((h1.add h2 hi1 hi2).const_mul (1/2)).congr fun t _ => ((hf t _).2).symm
+  · have h := ((h1.add h2).const_mul (1/2)).congr fun t _ => ((hf t _).2).symm
     convert h using 1
     rw [hEm, hEp, sinIntegralAuxiliaryG, cosIntegral, sinIntegralTail, hsin, hcos, show -z*I =
         -(z*I) by ring,

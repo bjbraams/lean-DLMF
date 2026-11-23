@@ -280,8 +280,8 @@ theorem regularizedIncompleteBeta_mellinBarnes {a b x c : ℝ} (ha : 0 < a) (hb 
     rw [h.2, hbeta]
     field_simp [cpow_ne_zero_iff.mpr (Or.inl hx0),
       cpow_ne_zero_iff.mpr (Or.inl h1x0)]
-  refine ⟨_, _, intervalIntegral_tendsto_integral_Iic 0 h.1.integrableOn tendsto_id,
-    intervalIntegral_tendsto_integral_Ioi 0 h.1.integrableOn tendsto_id, ?_⟩
+  refine ⟨_, _, hasIntegralAtBot_of_integrableOn h.1.integrableOn,
+    hasIntegralAtTop_of_integrableOn h.1.integrableOn, ?_⟩
   rw [intervalIntegral.integral_Iic_add_Ioi h.1.integrableOn h.1.integrableOn]
   exact hval
 
@@ -810,7 +810,7 @@ theorem incompleteBeta_continuedFraction {a b x : ℝ} (ha : 0 < a) (hb : 0 < b)
 theorem incompleteBeta_continuedFraction_endpoint_limit {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     Tendsto (fun x : ℝ => regularizedIncompleteBeta a b x) (𝓝[<] 1) (𝓝 1) := by
   have hc := (Complex.continuous_ofReal.comp
-    (TauCeti.continuous_regularizedIncompleteBeta ha hb)).continuousAt (x:=1) |>.tendsto
+    (TauCeti.continuous_regularizedIncompleteBeta ha.ne' b)).continuousAt (x := 1) |>.tendsto
   have he : (fun x : ℝ => regularizedIncompleteBeta a b x)=ᶠ[𝓝[<] (1:ℝ)]
       (fun x => (TauCeti.regularizedIncompleteBeta a b x:ℂ)) := by
     filter_upwards [Ioo_mem_nhdsLT (show (0:ℝ)<1 by norm_num)] with x hx

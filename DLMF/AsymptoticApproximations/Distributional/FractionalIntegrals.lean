@@ -5,25 +5,25 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Distributional.Basic
-public import TauCeti.Analysis.SpecialFunctions.Beta
+public import DLMF.AsymptoticApproximations.Distributional.HalfLineConvolution
+public import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 public import DLMF.Gamma.IntegralRepresentations.FrullaniAndMoments
 public import DLMF.Gamma.Polygamma
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
 
 /-!
 # Fractional integrals and regularization (DLMF §2.6(iii)–(iv))
 
 Riemann–Liouville integrals and convolutions in the algebra `K⁺`, expansions of fractional
-integrals with exact remainder, and the asymptotics of Mellin convolution integrals.
+integrals with exact remainder, and regularization of Mellin convolution integrals.
+For the explicit example, TauCeti's second beta integral evaluates the repeated-tail
+majorant used in the bound (2.6.53).
 
 ## Main results
 
-* `riemannLiouvilleIntegral_eq_convolution`: the Riemann–Liouville integral as a convolution
-  (DLMF 2.6.35).
-* `integrableOn_powKernel_mul_rpow_iff`: DLMF 2.6.36.
-* `halfLineConvolution_comm`, `kPlusPairing_convolution_congr`: the convolution algebra `K⁺`
-  (DLMF 2.6.37).
 * `kPlusPairing_powKernel_conv_delta`, `kPlusPairing_powKernel_conv_rpow`,
   `kPlusPairing_powKernel_conv_log`: the convolution identities 2.6.38–2.6.40.
 * `riemannLiouvilleIntegral_eq_of_lt_one`, `riemannLiouvilleIntegral_eq_of_eq_one`: expansions
@@ -50,84 +50,197 @@ open scoped Topology
 
 namespace DLMF.AsymptoticApproximations
 
-/-- DLMF 2.6.35: `I^μ f(x) = Γ(μ)⁻¹ (t^{μ-1} ∗ f)(x)`. -/
-@[dlmf 2.6.E35]
-theorem riemannLiouvilleIntegral_eq_convolution (μ : ℝ) (f : ℝ → ℂ) (x : ℝ) :
-    riemannLiouvilleIntegral μ f x =
-      (Real.Gamma μ : ℂ)⁻¹ * halfLineConvolution (rpowKernel μ) f x := rfl
-
-/-- DLMF 2.6.36: for `x > 0`, `μ > 0`, `0 < α ≤ 1` and `s = 0, 1, 2, …`, the convolution
-integral `∫₀^x (x-t)^{μ-1} t^{-s-α} dt` exists in the usual (Lebesgue) sense exactly when
-`s = 0` and `α < 1`. -/
-@[dlmf 2.6.E36]
-theorem integrableOn_powKernel_mul_rpow_iff {x μ α : ℝ} (hx : 0 < x) (hμ : 0 < μ) (hα : 0 < α)
-    (s : ℕ) :
-    IntegrableOn (fun t : ℝ => (x - t) ^ (μ - 1) * t ^ (-(s : ℝ) - α)) (Ioo 0 x) ↔
-      s = 0 ∧ α < 1 := by
-  let F : ℝ → ℝ := fun t => (x - t) ^ (μ - 1) * t ^ (-(s : ℝ) - α)
-  have hscale : IntegrableOn F (Ioo 0 x) ↔
-      IntegrableOn (fun t => F (x * t)) (Ioo 0 1) := by
-    rw [← intervalIntegrable_iff_integrableOn_Ioo_of_le hx.le,
-      ← IntervalIntegrable.comp_mul_left_iff hx.ne',
-      zero_div, div_self hx.ne', intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one]
-  change IntegrableOn F (Ioo 0 x) ↔ _
-  rw [hscale]
-  have heq : EqOn (fun t => F (x * t))
-      (fun t : ℝ => (x ^ (μ - 1) * x ^ (-(s : ℝ) - α)) *
-        (t ^ ((1 - (s : ℝ) - α) - 1) * (1 - t) ^ (μ - 1))) (Ioo 0 1) := by
-    intro t ht
-    have ht1 : t < 1 := ht.2
-    dsimp [F]
-    rw [show x - x * t = x * (1 - t) by ring,
-      Real.mul_rpow hx.le (by linarith : 0 ≤ 1 - t), Real.mul_rpow hx.le ht.1.le]
-    rw [show 1 - (s : ℝ) - α - 1 = -(s : ℝ) - α by ring]
-    ring
-  rw [integrableOn_congr_fun heq measurableSet_Ioo, IntegrableOn,
-    integrable_const_mul_iff (isUnit_iff_ne_zero.mpr
-      (mul_ne_zero (Real.rpow_pos_of_pos hx _).ne'
-        (Real.rpow_pos_of_pos hx _).ne')), ← IntegrableOn,
-    TauCeti.integrableOn_rpow_mul_one_sub_rpow_iff]
-  constructor
-  · rintro ⟨h, _⟩
-    have hs : s = 0 := by
-      by_contra hs
-      have hs' : (1 : ℝ) ≤ s := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hs
-      linarith
-    refine ⟨hs, ?_⟩
-    simp only [hs, Nat.cast_zero, sub_zero] at h
-    linarith
-  · rintro ⟨rfl, hα'⟩
-    exact ⟨by simpa using hα', hμ⟩
-
-/-- DLMF 2.6.iii: the convolution of `K⁺` is commutative on representatives,
-`f ∗ g = g ∗ f`. -/
-@[dlmf 2.6.iii]
-theorem halfLineConvolution_comm (f g : ℝ → ℂ) (x : ℝ) :
-    halfLineConvolution f g x = halfLineConvolution g f x := by
-  unfold halfLineConvolution
-  have h := intervalIntegral.integral_comp_sub_left (fun u => g (x - u) * f u) x (a := 0)
-    (b := x)
-  simp only [sub_sub_cancel, sub_self, sub_zero] at h
-  rw [← h]
-  congr 1
-  ext t
+/-- Move one derivative from a compact test function onto a positive power of the variable. -/
+private lemma kPlusPairing_succ_rpow {b : ℝ} (hb : 0 < b) (n : ℕ) {φ : ℝ → ℂ}
+    (hφ : IsCompactTest φ) :
+    kPlusPairing (n + 1) (fun t => (t ^ b : ℝ)) φ =
+      (b : ℂ) * kPlusPairing n (fun t => (t ^ (b - 1) : ℝ)) φ := by
+  let u (t : ℝ) : ℂ := (t ^ b : ℝ)
+  let u' (t : ℝ) : ℂ := (b * t ^ (b - 1) : ℝ)
+  let v := iteratedDeriv n φ
+  let v' := iteratedDeriv (n + 1) φ
+  have hv (k : ℕ) : HasCompactSupport (iteratedDeriv k φ) := by
+    induction k with
+    | zero => simpa only [iteratedDeriv_zero] using hφ.2
+    | succ k ih => simpa only [iteratedDeriv_succ] using ih.deriv
+  have hvc (k : ℕ) : Continuous (iteratedDeriv k φ) :=
+    hφ.1.continuous_iteratedDeriv k (by simp)
+  have huc : Continuous u := Complex.continuous_ofReal.comp (Real.continuous_rpow_const hb.le)
+  have h1 : IntegrableOn (u * v') (Set.Ioi 0) := by
+    exact (huc.mul (hvc (n + 1))).integrable_of_hasCompactSupport
+      (hv (n + 1)).mul_left |>.integrableOn
+  have h2 : IntegrableOn (u' * v) (Set.Ioi 0) := by
+    let F := (Set.Ioi (0 : ℝ)).indicator u'
+    have hF : LocallyIntegrable F volume := by
+      rw [locallyIntegrable_iff]
+      intro K hK
+      obtain ⟨R, hR⟩ := hK.bddAbove
+      have hsub : K ⊆ Set.Iic 0 ∪ Set.Ioc 0 (max R 0) := by
+        intro t ht
+        rcases le_or_gt t 0 with h | h
+        · exact Or.inl h
+        · exact Or.inr ⟨h, (hR ht).trans (le_max_left _ _)⟩
+      refine IntegrableOn.mono_set (integrableOn_union.mpr ⟨?_, ?_⟩) hsub
+      · refine integrableOn_zero.congr_fun (fun t ht => ?_) measurableSet_Iic
+        have ht' : t ∉ Set.Ioi (0 : ℝ) := fun h => (not_lt_of_ge ht) (Set.mem_Ioi.mp h)
+        simp only [F, indicator_of_notMem ht']
+      · have hi := (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := max R 0)
+          (r := b - 1) (by linarith)).ofReal (𝕜 := ℂ)
+        rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (le_max_right _ _)] at hi
+        have hi' : IntegrableOn (fun t => (b : ℂ) * (t ^ (b - 1) : ℝ))
+            (Set.Ioc 0 (max R 0)) := hi.const_mul (b : ℂ)
+        refine hi'.congr_fun (fun t ht => ?_) measurableSet_Ioc
+        have ht' : t ∈ Set.Ioi (0 : ℝ) := ht.1
+        simp only [F, indicator_of_mem ht', u', Complex.ofReal_mul]
+    have hi := hF.integrable_smul_left_of_hasCompactSupport (hvc n) (hv n)
+    refine hi.integrableOn.congr_fun (fun t ht => ?_) measurableSet_Ioi
+    simp only [F, indicator_of_mem ht, smul_eq_mul, Pi.mul_apply, v, mul_comm]
+  have hderiv (t : ℝ) (ht : t ∈ Set.Ioi 0) : HasDerivAt u (u' t) t :=
+    (Real.hasDerivAt_rpow_const (p := b) (Or.inl (ne_of_gt ht))).ofReal_comp
+  have hvderiv (t : ℝ) : HasDerivAt v (v' t) t := by
+    dsimp only [v, v']
+    rw [iteratedDeriv_succ]
+    exact (hφ.1.differentiable_iteratedDeriv n
+      (by exact_mod_cast ENat.natCast_lt_top n) t).hasDerivAt
+  have h0 : Tendsto (u * v) (𝓝[>] 0) (𝓝 0) := by
+    have h := (huc.mul (hvc n)).tendsto 0
+    simp only [u, Pi.mul_apply, Real.zero_rpow hb.ne', Complex.ofReal_zero, zero_mul] at h
+    exact h.mono_left nhdsWithin_le_nhds
+  have hinf : Tendsto (u * v) atTop (𝓝 0) :=
+    (hv n).mul_left.is_zero_at_infty.mono_left atTop_le_cocompact
+  have h := integral_Ioi_mul_deriv_eq_deriv_mul hderiv (fun t _ => hvderiv t) h1 h2 h0 hinf
+  simp only [sub_self, zero_sub] at h
+  have hr : ∫ t in Set.Ioi (0 : ℝ), u' t * v t =
+      (b : ℂ) * ∫ t in Set.Ioi (0 : ℝ), (t ^ (b - 1) : ℝ) * v t := by
+    rw [← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
+    simp only [u', Complex.ofReal_mul, mul_assoc]
+  unfold kPlusPairing
+  rw [h, hr, pow_succ]
   ring
 
-/-- DLMF 2.6.37: the convolution `Dⁿ f ∗ Dᵐ g = D^{n+m}(f ∗ g)` on `K⁺` is well defined: if
-`(n, f)`, `(n', f')` represent the same distribution and `(m, g)`, `(m', g')` do, then so do
-`(n + m, f ∗ g)` and `(n' + m', f' ∗ g')`. The representatives are locally integrable on
-`[0, ∞)`; test functions are smooth with compact support. -/
-@[dlmf 2.6.E37]
-theorem kPlusPairing_convolution_congr {n n' m m' : ℕ} {f f' g g' : ℝ → ℂ}
-    (hf : ∀ R, 0 < R → IntegrableOn f (Ioc 0 R)) (hf' : ∀ R, 0 < R → IntegrableOn f' (Ioc 0 R))
-    (hg : ∀ R, 0 < R → IntegrableOn g (Ioc 0 R)) (hg' : ∀ R, 0 < R → IntegrableOn g' (Ioc 0 R))
-    (hff : ∀ φ, IsCompactTest φ → kPlusPairing n f φ = kPlusPairing n' f' φ)
-    (hgg : ∀ φ, IsCompactTest φ → kPlusPairing m g φ = kPlusPairing m' g' φ)
-    {φ : ℝ → ℂ} (hφ : IsCompactTest φ) :
-    kPlusPairing (n + m) (halfLineConvolution f g) φ =
-      kPlusPairing (n' + m') (halfLineConvolution f' g') φ := by
-  sorry
+/-- Gamma quotients for repeated differentiation of a noninteger power. -/
+private lemma gamma_div_gamma_sub_eq_pochhammer {b : ℝ} (hb : ∀ k : ℤ, b ≠ k) (s : ℕ) :
+    Real.Gamma (b + 1) / Real.Gamma (b + 1 - s) =
+      (-1 : ℝ) ^ s * (ascPochhammer ℝ s).eval (-b) := by
+  have hn (j : ℕ) : Real.Gamma (b + 1 - j) ≠ 0 := by
+    refine Real.Gamma_ne_zero fun k hk => hb ((j : ℤ) - k - 1) ?_
+    push_cast
+    linarith
+  induction s with
+  | zero =>
+    simp only [Nat.cast_zero, sub_zero, pow_zero, ascPochhammer_zero, Polynomial.eval_one,
+      mul_one]
+    exact div_self (by simpa only [Nat.cast_zero, sub_zero] using hn 0)
+  | succ s ih =>
+    have hs : b - (s : ℝ) ≠ 0 := by
+      exact sub_ne_zero.mpr (by exact_mod_cast hb (s : ℤ))
+    have h := Real.Gamma_add_one hs
+    have hEq : b - (s : ℝ) + 1 = b + 1 - (s : ℝ) := by ring
+    rw [hEq] at h
+    have hh : b + 1 - (s + 1 : ℕ) = b - (s : ℝ) := by push_cast; ring
+    have hG : Real.Gamma (b - (s : ℝ)) ≠ 0 := hh ▸ hn (s + 1)
+    rw [hh, ascPochhammer_succ_right, Polynomial.eval_mul,
+      Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_natCast, pow_succ]
+    calc
+      _ = (Real.Gamma (b + 1) / Real.Gamma (b + 1 - (s : ℝ))) * (b - (s : ℝ)) := by
+        rw [h]
+        field_simp
+      _ = _ := by rw [ih]; ring
 
+/-- The distributional derivative of a locally integrable noninteger power. -/
+private lemma kPlusPairing_rpow {b : ℝ} (hb : -1 < b) (hbi : ∀ k : ℤ, b ≠ k) (s : ℕ)
+    {φ : ℝ → ℂ} (hφ : IsCompactTest φ) :
+    kPlusPairing s (fun t => (t ^ b : ℝ)) φ =
+      (Real.Gamma (b + 1) / Real.Gamma (b + 1 - s) : ℝ) * tPowPairing (b - s) φ := by
+  induction s generalizing b with
+  | zero =>
+    have hG : Real.Gamma (b + 1) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
+    simp only [Nat.cast_zero, sub_zero, tPowPairing, hb, ↓reduceIte, div_self hG,
+      Complex.ofReal_one, one_mul, functionPairing, kPlusPairing, pow_zero, iteratedDeriv_zero]
+  | succ s ih =>
+    rcases lt_or_gt_of_ne (hbi 0) with hneg | hpos
+    · have hneg : b < 0 := by exact_mod_cast hneg
+      let j := s + 1
+      have hle : ¬ -1 < b - (j : ℝ) := by
+        have hj : (1 : ℝ) ≤ j := by exact_mod_cast Nat.succ_pos s
+        linarith
+      have hne : b - (j : ℝ) ≠ (⌊b - (j : ℝ)⌋ : ℤ) := by
+        intro h
+        apply hbi (⌊b - (j : ℝ)⌋ + j)
+        push_cast
+        linarith
+      have hf : ⌊-(b - (j : ℝ))⌋ = (j : ℤ) := by
+        apply Int.floor_eq_iff.mpr
+        push_cast
+        constructor <;> linarith
+      have hdiff : -(b - (j : ℝ)) - (j : ℝ) = -b := by ring
+      have hcoef := gamma_div_gamma_sub_eq_pochhammer hbi j
+      have hP : (((ascPochhammer ℝ j).eval (-b) : ℝ) : ℂ) ≠ 0 := by
+        have hG := Real.Gamma_ne_zero (s := b + 1 - j) (fun k hk => by
+          apply hbi ((j : ℤ) - k - 1)
+          push_cast
+          linarith)
+        intro hz
+        have hp : (ascPochhammer ℝ j).eval (-b) = 0 := Complex.ofReal_eq_zero.mp hz
+        rw [hp, mul_zero] at hcoef
+        exact (div_ne_zero (Real.Gamma_pos_of_pos (by linarith)).ne' hG) hcoef
+      change kPlusPairing j (fun t => (t ^ b : ℝ)) φ = _
+      rw [tPowPairing, ite_eq_right hle, ite_eq_right hne, hf, Int.toNat_natCast,
+        Int.cast_natCast, hdiff, powPairing, hcoef, Complex.ofReal_mul, Complex.ofReal_pow,
+        Complex.ofReal_neg, Complex.ofReal_one, kPlusPairing, neg_neg]
+      rw [mul_assoc, ← mul_assoc ((((ascPochhammer ℝ j).eval (-b) : ℝ) : ℂ)), mul_inv_cancel₀ hP,
+        one_mul]
+    · have hpos : 0 < b := by exact_mod_cast hpos
+      have hbi' : ∀ k : ℤ, b - 1 ≠ k := by
+        intro k h
+        apply hbi (k + 1)
+        push_cast
+        linarith
+      rw [kPlusPairing_succ_rpow hpos s hφ, ih (by linarith) hbi', Real.Gamma_add_one hpos.ne']
+      have hE : b - 1 - (s : ℝ) = b - (s + 1 : ℕ) := by push_cast; ring
+      have hG : b - 1 + 1 - (s : ℝ) = b + 1 - (s + 1 : ℕ) := by push_cast; ring
+      rw [hE, hG, sub_add_cancel]
+      push_cast
+      ring
+
+/-- Convolution of the power kernel with the constant function on the positive half-line. -/
+private lemma halfLineConvolution_powKernel_one {μ : ℝ} (hμ : 0 < μ) (x : ℝ) :
+    halfLineConvolution (rpowKernel μ) (fun _ => 1) x = (μ : ℂ)⁻¹ * (x ^ μ : ℝ) := by
+  unfold halfLineConvolution rpowKernel
+  simp only [mul_one]
+  rw [intervalIntegral.integral_comp_sub_left (fun t : ℝ => ((t ^ (μ - 1) : ℝ) : ℂ))]
+  simp only [sub_self, sub_zero]
+  rw [intervalIntegral.integral_ofReal,
+    integral_rpow (Or.inl (by linarith)), sub_add_cancel,
+    Real.zero_rpow hμ.ne', sub_zero]
+  push_cast
+  rw [div_eq_mul_inv, mul_comm]
+
+/-- A real exponent above minus one is noninteger if it avoids all natural numbers. -/
+private lemma rpowExponent_ne_intCast {b : ℝ} (hb : -1 < b) (hn : ∀ k : ℕ, b ≠ k) :
+    ∀ k : ℤ, b ≠ k := by
+  intro k heq
+  cases k with
+  | ofNat n => exact hn n (by exact_mod_cast heq)
+  | negSucc n =>
+    have h : (Int.negSucc n : ℤ) ≤ -1 := by omega
+    have hr : ((Int.negSucc n : ℤ) : ℝ) ≤ -1 := by exact_mod_cast h
+    linarith
+
+/-- Multiplying the representative of a distribution by a constant multiplies its pairing. -/
+private lemma kPlusPairing_eq_const_mul {f g : ℝ → ℂ} {c : ℂ}
+    (h : ∀ t ∈ Set.Ioi (0 : ℝ), f t = c * g t) (s : ℕ) (φ : ℝ → ℂ) :
+    kPlusPairing s f φ = c * kPlusPairing s g φ := by
+  have he : ∫ t in Set.Ioi (0 : ℝ), f t * iteratedDeriv s φ t =
+      c * ∫ t in Set.Ioi (0 : ℝ), g t * iteratedDeriv s φ t := by
+    rw [← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioi fun t ht => by rw [h t ht, mul_assoc]
+  rw [kPlusPairing, kPlusPairing, he]
+  ring
+
+-- Keep the positive derivative order of DLMF in the public statement.
+set_option linter.unusedVariables false in
 /-- DLMF 2.6.38: for `μ > 0`, `μ ≠ 1, 2, …` and `s ≥ 1`,
 `t^{μ-1} ∗ δ^{(s-1)} = Γ(μ)/Γ(μ+1-s) · t^{μ-s}` as distributions on `t > 0`; here
 `δ^{(s-1)} = D^s H` is represented by `(s, 1)` and `t^{μ-s}` is `tPowPairing (μ - s)`. -/
@@ -136,8 +249,58 @@ theorem kPlusPairing_powKernel_conv_delta {μ : ℝ} (hμ : 0 < μ) (hμn : ∀ 
     {s : ℕ} (hs : 1 ≤ s) {φ : ℝ → ℂ} (hφ : IsCompactTest φ) :
     kPlusPairing s (halfLineConvolution (rpowKernel μ) fun _ => 1) φ =
       (Real.Gamma μ / Real.Gamma (μ + 1 - s) : ℝ) * tPowPairing (μ - s) φ := by
-  sorry
+  have hn : ∀ k : ℕ, μ ≠ k := by
+    intro k
+    cases k with
+    | zero => simpa only [Nat.cast_zero] using hμ.ne'
+    | succ k => simpa only [Nat.cast_succ] using hμn k
+  rw [kPlusPairing_eq_const_mul (fun t _ => halfLineConvolution_powKernel_one hμ t),
+    kPlusPairing_rpow (by linarith) (rpowExponent_ne_intCast (by linarith) hn) _ hφ,
+    Real.Gamma_add_one hμ.ne']
+  push_cast
+  have hμC : (μ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hμ.ne'
+  rw [← mul_assoc, mul_div_assoc', ← mul_assoc (μ : ℂ)⁻¹, inv_mul_cancel₀ hμC, one_mul]
 
+/-- Euler's Beta integral evaluates the convolution of two locally integrable powers. -/
+private lemma halfLineConvolution_powKernel_rpow {μ α x : ℝ}
+    (hμ : 0 < μ) (hα : α < 1) (hx : 0 < x) :
+    halfLineConvolution (rpowKernel μ) (fun t => (t ^ (-α) : ℝ)) x =
+      ((Real.Gamma μ * Real.Gamma (1 - α) / Real.Gamma (μ + 1 - α) : ℝ) : ℂ) *
+        (x ^ (μ - α) : ℝ) := by
+  let f (t : ℝ) := (x - t) ^ (μ - 1) * t ^ (-α)
+  have hf : halfLineConvolution (rpowKernel μ) (fun t => (t ^ (-α) : ℝ)) x =
+      ((∫ t : ℝ in 0..x, f t : ℝ) : ℂ) := by
+    rw [← intervalIntegral.integral_ofReal]
+    simp only [halfLineConvolution, rpowKernel, f, Complex.ofReal_mul]
+  have hsub := intervalIntegral.integral_comp_mul_left (a := 0) (b := 1) f hx.ne'
+  rw [mul_zero, mul_one, smul_eq_mul] at hsub
+  have hpoint : ∀ t ∈ Set.uIcc (0 : ℝ) 1,
+      f (x * t) = x ^ (μ - α - 1) * (t ^ ((1 - α) - 1) * (1 - t) ^ (μ - 1)) := by
+    intro t ht
+    rw [Set.uIcc_of_le zero_le_one] at ht
+    dsimp only [f]
+    rw [show x - x * t = x * (1 - t) by ring,
+      Real.mul_rpow hx.le (sub_nonneg.mpr ht.2), Real.mul_rpow hx.le ht.1,
+      show (1 - α) - 1 = -α by ring, show μ - α - 1 = μ - 1 + -α by ring,
+      Real.rpow_add hx]
+    ring
+  rw [intervalIntegral.integral_congr hpoint, intervalIntegral.integral_const_mul,
+    DLMF.Gamma.real_betaIntegral (sub_pos.mpr hα) hμ] at hsub
+  have hscale : x * x ^ (μ - α - 1) = x ^ (μ - α) := by
+    calc
+      _ = x ^ (1 : ℝ) * x ^ (μ - α - 1) := by rw [Real.rpow_one]
+      _ = _ := by
+        rw [← Real.rpow_add hx]
+        congr 1
+        ring
+  rw [hf, ← mul_inv_cancel_left₀ hx.ne' (∫ t : ℝ in 0..x, f t), ← hsub]
+  simp only [← mul_assoc, hscale]
+  rw [show 1 - α + μ = μ + 1 - α by ring]
+  push_cast
+  ring
+
+-- Keep the noninteger kernel parameter of DLMF in the public statement.
+set_option linter.unusedVariables false in
 /-- DLMF 2.6.39: for `μ > 0`, `μ ≠ 1, 2, …`, `0 < α < 1` with `μ - α ∉ {0, 1, 2, …}`, and
 `s = 0, 1, 2, …`, `t^{μ-1} ∗ t^{-s-α} = Γ(μ)Γ(1-s-α)/Γ(μ+1-s-α) · t^{μ-s-α}`, where
 `t^{-s-α} = (-1)^s (α)_s⁻¹ D^s t^{-α}` (2.6.13). -/
@@ -150,7 +313,52 @@ theorem kPlusPairing_powKernel_conv_rpow {μ α : ℝ} (hμ : 0 < μ) (hμn : �
           fun t => ((t ^ (-α) : ℝ) : ℂ)) φ =
       (Real.Gamma μ * Real.Gamma (1 - s - α) / Real.Gamma (μ + 1 - s - α) : ℝ) *
         tPowPairing (μ - s - α) φ := by
-  sorry
+  have hbi : ∀ k : ℤ, μ - α ≠ k := rpowExponent_ne_intCast (by linarith) hμα
+  have hai : ∀ k : ℤ, -α ≠ k := rpowExponent_ne_intCast (by linarith) (fun j hj => by
+    have h := Nat.cast_nonneg (α := ℝ) j
+    linarith)
+  have hG : Real.Gamma (1 - α) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
+  have hGs : Real.Gamma (1 - s - α) ≠ 0 := by
+    apply Real.Gamma_ne_zero
+    intro j h
+    apply hai ((s : ℤ) - j - 1)
+    push_cast
+    linarith
+  have hcoef := gamma_div_gamma_sub_eq_pochhammer hai s
+  rw [neg_add_eq_sub, show 1 - α - (s : ℝ) = 1 - s - α by ring, neg_neg] at hcoef
+  have hc : (-1 : ℝ) ^ s * ((ascPochhammer ℝ s).eval α)⁻¹ =
+      Real.Gamma (1 - s - α) / Real.Gamma (1 - α) := by
+    have hsign : (-1 : ℝ) ^ s * (-1) ^ s = 1 := by
+      rw [← mul_pow]
+      norm_num
+    have hP : (ascPochhammer ℝ s).eval α ≠ 0 := by
+      intro h
+      rw [h, mul_zero] at hcoef
+      exact (div_ne_zero hG hGs) hcoef
+    field_simp
+    have hrel := (div_eq_iff hGs).mp hcoef
+    linear_combination (-1 : ℝ) ^ s * hrel + Real.Gamma (1 - s - α) *
+      (ascPochhammer ℝ s).eval α * hsign
+  have hc' := congrArg Complex.ofReal hc
+  simp only [Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_neg, Complex.ofReal_one,
+    Complex.ofReal_inv, Complex.ofReal_div] at hc'
+  rw [hc', kPlusPairing_eq_const_mul (fun t ht => halfLineConvolution_powKernel_rpow hμ hα1 ht),
+    kPlusPairing_rpow (by linarith) hbi _ hφ]
+  rw [show μ - α + 1 = μ + 1 - α by ring,
+    show μ + 1 - α - (s : ℝ) = μ + 1 - s - α by ring,
+    show μ - α - (s : ℝ) = μ - (s : ℝ) - α by ring]
+  have hGα : (Real.Gamma (1 - α) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hG
+  have hGb : (Real.Gamma (μ + 1 - α) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Real.Gamma_pos_of_pos (by linarith)).ne'
+  have hGt : (Real.Gamma (μ + 1 - (s : ℝ) - α) : ℂ) ≠ 0 := by
+    apply Complex.ofReal_ne_zero.mpr
+    apply Real.Gamma_ne_zero
+    intro j h
+    apply hbi ((s : ℤ) - j - 1)
+    push_cast
+    linarith
+  push_cast
+  field_simp
 
 /-- `0 ≤ 1 - v^μ ≤ max 1 μ · (1 - v)` for `0 ≤ v ≤ 1`, `μ > 0`. -/
 private lemma one_sub_rpow_le {μ v : ℝ} (hμ : 0 < μ) (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
@@ -488,6 +696,102 @@ theorem riemannLiouvilleIntegral_exampleF {α : ℝ} (hα0 : 0 < α) (hα1 : α 
             n x := by
   sorry
 
+/-- The repeated tails are bounded by the tails obtained by replacing `1/(1+t)`
+with `1/t`. Euler's second beta integral evaluates the resulting moments. -/
+private lemma norm_repeatedRemainder_example_le {α : ℝ} (hα : 0 < α)
+    {n j : ℕ} (hj : j ≤ n) {t : ℝ} (ht : 0 < t) :
+    ‖repeatedRemainder j
+      (fun u => (-1 : ℂ) ^ n * ((u ^ (1 - n - α) / (1 + u) : ℝ) : ℂ)) t‖ ≤
+      Real.Gamma (n + α - j) / Real.Gamma (n + α) * t ^ (-(n : ℝ) - α + j) := by
+  have hna : 0 < (n : ℝ) + α := by positivity
+  have hja : 0 < (n : ℝ) + α - j := by
+    have hj' : (j : ℝ) ≤ n := by exact_mod_cast hj
+    linarith
+  have hpos (u : ℝ) (hu : 0 < u) :
+      u ^ (1 - n - α) / (1 + u) ≤ u ^ (-(n : ℝ) - α) := by
+    calc
+      _ ≤ u ^ (1 - n - α) / u :=
+        div_le_div_of_nonneg_left (Real.rpow_nonneg hu.le _) hu (by linarith)
+      _ = _ := by
+        nth_rw 2 [← Real.rpow_one u]
+        rw [← Real.rpow_sub hu]
+        congr 1
+        ring
+  cases j with
+  | zero =>
+    simpa only [repeatedRemainder, ite_true, norm_mul, norm_pow, norm_neg, norm_one,
+      one_pow, one_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (by positivity : 0 ≤ t ^ (1 - (n : ℝ) - α) / (1 + t)),
+      Nat.cast_zero, sub_zero, add_zero, div_self (Real.Gamma_pos_of_pos hna).ne']
+      using hpos t ht
+  | succ k =>
+    let G (u : ℝ) := (u - t) ^ k * u ^ (-(n : ℝ) - α)
+    let B (v : ℝ) := v ^ ((k + 1 : ℕ) - 1 : ℝ) * (1 + v) ^ (-((k + 1 : ℕ) + (n + α - (k + 1 : ℕ))))
+    have hcast : ((k + 1 : ℕ) : ℝ) - 1 = k := by push_cast; ring
+    have hBInt : IntegrableOn B (Ioi 0) :=
+      TauCeti.integrableOn_rpow_mul_one_add_rpow (by positivity) hja
+    have hpoint (v : ℝ) (hv : 0 < v) :
+        G (t * v + t) = t ^ ((k : ℝ) - n - α) * B v := by
+      dsimp only [G, B]
+      rw [add_sub_cancel_right, show t * v + t = t * (1 + v) by ring,
+        mul_pow, Real.mul_rpow ht.le (by positivity : 0 ≤ 1 + v),
+        hcast, Real.rpow_natCast, show -(((k + 1 : ℕ) : ℝ) + (n + α - (k + 1 : ℕ))) =
+          -(n : ℝ) - α by ring, show (k : ℝ) - n - α = k + (-(n : ℝ) - α) by ring,
+        Real.rpow_add ht, Real.rpow_natCast]
+      ring
+    have htrans := measurePreserving_add_right (volume : Measure ℝ) t
+    have hEmb := (MeasurableEquiv.addRight t).measurableEmbedding
+    have hset : (fun u : ℝ => u + t) ⁻¹' Ioi t = Ioi (0 : ℝ) := by ext u; simp
+    have hG : IntegrableOn G (Ioi t) := by
+      have h := htrans.integrableOn_comp_preimage hEmb (f := G) (s := Ioi t)
+      rw [hset] at h
+      refine h.mp ?_
+      have hs := (integrableOn_Ioi_comp_mul_left_iff (fun u => G (u + t)) 0 ht).mp
+      change IntegrableOn (fun u => G (u + t)) (Ioi 0)
+      simpa only [mul_zero] using hs
+        (IntegrableOn.congr_fun (hBInt.const_mul _) (fun v hv => (hpoint v hv).symm)
+          measurableSet_Ioi)
+    have hval : (∫ u in Ioi t, G u) =
+        t ^ (-(n : ℝ) - α + (k + 1 : ℕ)) *
+          (Real.Gamma ((k + 1 : ℕ) : ℝ) * Real.Gamma (n + α - (k + 1 : ℕ)) /
+            Real.Gamma (n + α)) := by
+      have h := htrans.setIntegral_preimage_emb hEmb G (Ioi t)
+      rw [hset] at h
+      rw [← h]
+      rw [← show t * (∫ v in Ioi (0 : ℝ), G (t * v + t)) = ∫ u in Ioi 0, G (u + t) from
+        by simpa only [mul_zero, smul_eq_mul] using
+          integral_comp_mul_left_Ioi' (fun u => G (u + t)) 0 ht]
+      rw [setIntegral_congr_fun measurableSet_Ioi (fun v hv => hpoint v hv), integral_const_mul,
+        show (∫ v in Ioi (0 : ℝ), B v) =
+          ProbabilityTheory.beta ((k + 1 : ℕ) : ℝ) (n + α - (k + 1 : ℕ)) from
+          TauCeti.integral_rpow_mul_one_add_rpow (by positivity) hja,
+        ProbabilityTheory.beta, show ((k + 1 : ℕ) : ℝ) + (n + α - (k + 1 : ℕ)) = n + α by ring,
+        ← mul_assoc]
+      have hp : t * t ^ ((k : ℝ) - n - α) = t ^ (-(n : ℝ) - α + (k + 1 : ℕ)) := by
+        conv_lhs => lhs; rw [← Real.rpow_one t]
+        rw [← Real.rpow_add ht]
+        congr 1
+        push_cast
+        ring
+      rw [hp]
+    have hbound : ‖∫ u in Ioi t, ((u - t) ^ k : ℝ) *
+        ((-1 : ℂ) ^ n * ((u ^ (1 - n - α) / (1 + u) : ℝ) : ℂ))‖ ≤ ∫ u in Ioi t, G u := by
+      apply norm_integral_le_of_norm_le hG
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+      have htu : t < u := hu
+      have hnu : 0 < u := ht.trans htu
+      simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
+        Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr htu.le),
+        abs_of_nonneg (by positivity : 0 ≤ u ^ (1 - (n : ℝ) - α) / (1 + u))]
+      exact mul_le_mul_of_nonneg_left (hpos u hnu) (pow_nonneg (sub_nonneg.mpr htu.le) _)
+    simp only [repeatedRemainder, Nat.succ_ne_zero, ite_false, repeatedTailIntegral,
+      Nat.add_sub_cancel, norm_mul, norm_div, norm_pow, norm_neg, norm_one, one_pow,
+      Complex.norm_natCast, one_div]
+    refine (mul_le_mul_of_nonneg_left hbound (by positivity)).trans_eq ?_
+    rw [hval, Nat.cast_add, Nat.cast_one, Real.Gamma_nat_eq_factorial]
+    have hk : (k.factorial : ℝ) ≠ 0 := by positivity
+    field_simp
+
 /-- DLMF 2.6.53: the bound on the remainder of the example: for `x > 0`,
 `|δ_n(x)| ≤ Γ(μ+1)Γ(1-α)/(Γ(μ+1-α)Γ(n+α)) ∑_{j=0}^{n} (n choose j) Γ(n+α-j)/|Γ(μ+1-j)|
   · x^{μ-α}`. -/
@@ -498,7 +802,62 @@ theorem norm_fractionalRemainder_exampleF_le {α : ℝ} (hα0 : 0 < α) (hα1 : 
       Real.Gamma (μ + 1) * Real.Gamma (1 - α) / (Real.Gamma (μ + 1 - α) * Real.Gamma (n + α)) *
         ∑ j ∈ range (n + 1), (n.choose j : ℝ) * Real.Gamma (n + α - j) /
           |Real.Gamma (μ + 1 - j)| * x ^ (μ - α) := by
-  sorry
+  let f (t : ℝ) := (-1 : ℂ) ^ n * ((t ^ (1 - n - α) / (1 + t) : ℝ) : ℂ)
+  let A := Real.Gamma (μ + 1) * Real.Gamma (1 - α) /
+    (Real.Gamma (μ + 1 - α) * Real.Gamma (n + α))
+  let B (j : ℕ) := (n.choose j : ℝ) * Real.Gamma (n + α - j) /
+    |Real.Gamma (μ + 1 - j)| * x ^ (μ - α)
+  let F (j : ℕ) (t : ℝ) := ((t ^ (n - j) : ℝ) : ℂ) * repeatedRemainder j f t
+  have hΓμ := Real.Gamma_pos_of_pos hμ
+  have hΓμ₁ := Real.Gamma_pos_of_pos (show 0 < μ + 1 by positivity)
+  have hΓμα := Real.Gamma_pos_of_pos (show 0 < μ + 1 - α by linarith)
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hΓnα := Real.Gamma_pos_of_pos (show 0 < (n : ℝ) + α by linarith)
+  let K (t : ℝ) := (x - t) ^ (μ - 1) * t ^ (-α)
+  have hK : IntegrableOn K (Ioo 0 x) := by
+    have h := (integrableOn_powKernel_mul_rpow_iff hx hμ hα0 0).2 ⟨rfl, hα1⟩
+    simpa only [Nat.cast_zero, neg_zero, zero_sub] using h
+  have hKval : (∫ t in Ioo 0 x, K t) =
+      Real.Gamma μ * Real.Gamma (1 - α) / Real.Gamma (μ + 1 - α) * x ^ (μ - α) := by
+    have h := halfLineConvolution_powKernel_rpow hμ hα1 hx
+    simp only [halfLineConvolution, rpowKernel, ← Complex.ofReal_mul] at h
+    rw [intervalIntegral.integral_ofReal, intervalIntegral.integral_of_le hx.le,
+      integral_Ioc_eq_integral_Ioo] at h
+    exact_mod_cast h
+  have hterm (j : ℕ) (hj : j ≤ n) :
+      ‖((n.choose j : ℝ) * (Real.Gamma (μ + 1) / Real.Gamma (μ + 1 - j)) : ℝ) *
+        riemannLiouvilleIntegral μ (F j) x‖ ≤ A * B j := by
+    let C := Real.Gamma (n + α - j) / Real.Gamma (n + α)
+    have hpoint (t : ℝ) (ht : 0 < t) : ‖F j t‖ ≤ C * t ^ (-α) := by
+      have h := norm_repeatedRemainder_example_le hα0 hj ht
+      dsimp only [F]
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg ht.le _)]
+      refine (mul_le_mul_of_nonneg_left h (pow_nonneg ht.le _)).trans_eq ?_
+      rw [mul_left_comm, ← Real.rpow_natCast, ← Real.rpow_add ht,
+        Nat.cast_sub hj, show (n : ℝ) - (j : ℝ) + (-n - α + j) = -α by ring]
+    have hi : ‖∫ t in Ioo 0 x, (((x - t) ^ (μ - 1) : ℝ) : ℂ) * F j t‖ ≤
+        C * (∫ t in Ioo 0 x, K t) := by
+      rw [← integral_const_mul]
+      apply norm_integral_le_of_norm_le (hK.const_mul C)
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      have hnonneg := Real.rpow_nonneg (sub_nonneg.mpr ht.2.le) (μ - 1)
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnonneg]
+      dsimp only [K]
+      rw [mul_left_comm C]
+      exact mul_le_mul_of_nonneg_left (hpoint t ht.1) hnonneg
+    rw [riemannLiouvilleIntegral, intervalIntegral.integral_of_le hx.le,
+      integral_Ioc_eq_integral_Ioo, norm_mul, norm_mul, norm_inv, Complex.norm_real,
+      Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs (Real.Gamma μ), abs_of_pos hΓμ,
+      abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_div, abs_of_pos hΓμ₁, ← mul_assoc]
+    refine (mul_le_mul_of_nonneg_left hi (by positivity)).trans_eq ?_
+    rw [hKval]
+    dsimp only [A, B, C]
+    field_simp [hΓμ.ne', hΓμα.ne', hΓnα.ne']
+  change ‖∑ j ∈ range (n + 1), _ * riemannLiouvilleIntegral μ (F j) x‖ ≤
+    A * ∑ j ∈ range (n + 1), B j
+  rw [Finset.mul_sum]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j hj => hterm j ?_)
+  exact Nat.le_of_lt_succ (Finset.mem_range.mp hj)
 
 /-! ### §2.6(iv) Regularization -/
 

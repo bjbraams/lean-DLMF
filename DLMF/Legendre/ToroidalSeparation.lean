@@ -13,6 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import DLMFMathlib.Analysis.Calculus.SecondDerivative
 
 /-!
 # Toroidal separation of Laplace's equation
@@ -21,6 +23,8 @@ The chart is a Euclidean-space bridge to the canonical DLMF toroidal coordinates
 Its orthogonality follows from the derivatives of its cylindrical radius and height.
 The pulled-back Laplacian uses the smooth chart and its diagonal metric. The radial equations
 use the chain rule under the hyperbolic cosine and the associated Legendre equation.
+The weighted coordinate-line derivatives show that the separated product with a
+square-root prefactor is harmonic.
 Kristensson, *Second Order Differential Equations*,
 Chapter 6, Example 6.2, pp. 120–121; DLMF §14.19.
 -/
@@ -274,7 +278,150 @@ theorem laplace_toroidal_product (X Y Z : ℝ → ℂ) (m n : ℤ)
     orthogonalLaplacian (fun j p =>
       (if j = 2 then c * Real.sinh (p 0) else c) /
         (Real.cosh (p 0) - Real.cos (p 1))) U q = 0 := by
-  sorry
+  dsimp only
+  let H (j : Fin 3) (p : EuclideanSpace ℝ (Fin 3)) :=
+    (if j = 2 then c * Real.sinh (p 0) else c) / (Real.cosh (p 0) - Real.cos (p 1))
+  let U (p : EuclideanSpace ℝ (Fin 3)) :=
+    (Real.sqrt (Real.cosh (p 0) - Real.cos (p 1)) : ℂ) * X (p 1) * Y (p 0) * Z (p 2)
+  let ds (p : EuclideanSpace ℝ (Fin 3)) := Real.cosh (p 0) - Real.cos (p 1)
+  let S := Real.sinh (q 0)
+  let C := Real.cosh (q 0)
+  let s := Real.sin (q 1)
+  let k := Real.cos (q 1)
+  let r := Real.sqrt (ds q)
+  have hS : 0 < S := Real.sinh_pos_iff.mpr heta
+  have hd : 0 < ds q := toroidalCoordinateDenominator_pos q heta
+  have hr : 0 < r := Real.sqrt_pos.2 hd
+  have hp (j : Fin 3) : ContDiffAt ℝ 2 (fun p : EuclideanSpace ℝ (Fin 3) => p j) q :=
+    (PiLp.proj 2 (fun _ : Fin 3 => ℝ) (𝕜 := ℝ) j).contDiff.contDiffAt
+  have hds := (hp 0).cosh.sub (hp 1).cos
+  have hH (j : Fin 3) : DifferentiableAt ℝ (H j) q := by
+    have hnum : ContDiffAt ℝ 2
+        (fun p : EuclideanSpace ℝ (Fin 3) => if j = 2 then c * Real.sinh (p 0) else c) q := by
+      by_cases h : j = 2
+      · simpa only [h, ↓reduceIte] using (contDiffAt_const (c := c)).mul (hp 0).sinh
+      · simpa only [h, ↓reduceIte] using (contDiffAt_const (c := c))
+    exact (hnum.div hds hd.ne').differentiableAt (by norm_num)
+  have hHne (j : Fin 3) : H j q ≠ 0 := by
+    apply div_ne_zero _ hd.ne'
+    split_ifs <;> positivity
+  have hU : ContDiffAt ℝ 2 U q := by
+    have hroot := Complex.ofRealCLM.contDiff.contDiffAt.comp q (hds.sqrt hd.ne')
+    exact (((hroot.mul (hX.comp q (hp 1))).mul (hY.comp q (hp 0))).mul (hZ.comp q (hp 2)))
+  change orthogonalLaplacian H U q = 0
+  rw [orthogonalLaplacian_eq_sum_deriv_coordinateLine H U q hH hHne hU]
+  refine smul_eq_zero_of_right _ ?_
+  let D (j : Fin 3) (t : ℝ) := ds (coordinateLine q j t)
+  let B (j : Fin 3) (t : ℝ) := if j = 2 then c / Real.sinh (coordinateLine q j t 0)
+    else c * Real.sinh (coordinateLine q j t 0)
+  let F (j : Fin 3) (t : ℝ) := X (coordinateLine q j t 1) * Y (coordinateLine q j t 0) *
+    Z (coordinateLine q j t 2)
+  let D' (j : Fin 3) (t : ℝ) := if j = 0 then Real.sinh t else if j = 1 then Real.sin t else 0
+  let dd (j : Fin 3) := if j = 0 then C else if j = 1 then k else 0
+  let b (j : Fin 3) := if j = 0 then c * C else 0
+  have hmetric (p : EuclideanSpace ℝ (Fin 3)) (hη : 0 < p 0) (j : Fin 3) :
+      (∏ i, H i p) / (H j p) ^ 2 =
+        (if j = 2 then c / Real.sinh (p 0) else c * Real.sinh (p 0)) / ds p := by
+    have hd' : ds p ≠ 0 := (toroidalCoordinateDenominator_pos p hη).ne'
+    have hs' := (Real.sinh_pos_iff.mpr hη).ne'
+    have hc' := hc.ne'
+    fin_cases j <;>
+      simp [H, Fin.prod_univ_three, ← show ds p = Real.cosh (p 0) - Real.cos (p 1) from rfl] <;>
+      field_simp
+  have hweights (j : Fin 3) :
+      (fun t => ((∏ i, H i (coordinateLine q j t)) / H j (coordinateLine q j t) ^ 2) •
+        deriv (U ∘ coordinateLine q j) t) =ᶠ[𝓝 (q j)]
+        (fun t => ((B j t / D j t : ℝ) : ℂ) *
+          deriv (fun t => (Real.sqrt (D j t) : ℂ) * F j t) t) := by
+    have hcont : Continuous (fun t => coordinateLine q j t 0) :=
+      (PiLp.proj 2 (fun _ : Fin 3 => ℝ) (𝕜 := ℝ) 0).continuous.comp
+        (continuous_coordinateLine q j)
+    have ht := (hcont.tendsto (q j)).eventually_const_lt (by simpa using heta)
+    filter_upwards [ht] with t ht
+    rw [hmetric _ ht]
+    simp only [Complex.real_smul, Function.comp_def]
+    simp [B, D, U, F, ds, mul_assoc]
+  have hDj (j : Fin 3) (t : ℝ) : HasDerivAt (D j) (D' j t) t := by
+    fin_cases j
+    · simpa [D, ds, D'] using (Real.hasDerivAt_cosh t).sub_const (Real.cos (q 1))
+    · simpa [D, ds, D'] using (Real.hasDerivAt_cos t).const_sub (Real.cosh (q 0))
+    · simpa [D, ds, D'] using hasDerivAt_const t (ds q)
+  have hD'j (j : Fin 3) : HasDerivAt (D' j) (dd j) (q j) := by
+    fin_cases j
+    · simpa [D', dd, C] using Real.hasDerivAt_sinh (q 0)
+    · simpa [D', dd, k] using Real.hasDerivAt_sin (q 1)
+    · simpa [D', dd] using hasDerivAt_const (q 2) (0 : ℝ)
+  have hBj (j : Fin 3) : HasDerivAt (B j) (b j) (q j) := by
+    fin_cases j
+    · simpa [B, b, C] using (Real.hasDerivAt_sinh (q 0)).const_mul c
+    · simpa [B, b, S] using hasDerivAt_const (q 1) (c * S)
+    · simpa [B, b, S] using hasDerivAt_const (q 2) (c / S)
+  have hFj (j : Fin 3) : ContDiffAt ℝ 2 (F j) (q j) := by
+    fin_cases j
+    · simpa [F] using (((contDiffAt_const (c := X (q 1))).mul hY).mul
+        (contDiffAt_const (c := Z (q 2))))
+    · simpa [F] using ((hX.mul (contDiffAt_const (c := Y (q 0)))).mul
+        (contDiffAt_const (c := Z (q 2))))
+    · simpa [F] using (contDiffAt_const (c := X (q 1) * Y (q 0))).mul hZ
+  have hcalc (j : Fin 3) := (hweights j).deriv_eq.trans
+    (by simpa only [Complex.real_smul] using
+      (Real.deriv_div_smul_deriv_sqrt_smul (D' := D' j)
+        (show 0 < D j (q j) by simpa only [D, coordinateLine_self] using hd)
+        (hBj j) (Eventually.of_forall (hDj j)) (hD'j j) (hFj j)))
+  simp_rw [hcalc]
+  simp only [Fin.sum_univ_three, D, coordinateLine_self]
+  let x := X (q 1)
+  let y := Y (q 0)
+  let z := Z (q 2)
+  have hF0 : F 0 = fun t => x * Y t * z := by ext t; simp [F, x, z]
+  have hF1 : F 1 = fun t => X t * y * z := by ext t; simp [F, y, z]
+  have hF2 : F 2 = fun t => x * y * Z t := by ext t; simp [F, x, y]
+  simp only [B, b, dd, D', hF0, hF1, hF2, coordinateLine_self, C, k]
+  norm_num
+  change _ = (0 : ℂ)
+  simp only [iteratedDeriv_succ, iteratedDeriv_zero] at hXode hYode hZode
+  have hSC : (S : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hS.ne'
+  have hrC : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
+  have hr2 : (r : ℂ) ^ 2 = (C : ℂ) - k := by
+    exact_mod_cast (Real.sq_sqrt hd.le)
+  have htr : (S : ℂ) ^ 2 + (s : ℂ) ^ 2 = ((C : ℂ) - k) * (C + k) := by
+    have h₁ := Real.cosh_sq_sub_sinh_sq (q 0)
+    have h₂ := Real.cos_sq_add_sin_sq (q 1)
+    have hh : S ^ 2 + s ^ 2 = (C - k) * (C + k) := by
+      dsimp [S, s, C, k]
+      linear_combination -h₁ + h₂
+    exact_mod_cast hh
+  -- The three profile equations cancel the separated terms. The remaining scalar
+  -- coefficient follows from the hyperbolic and circular Pythagorean identities.
+  have htr' : (S : ℂ) ^ 2 + (s : ℂ) ^ 2 = (r : ℂ) ^ 2 * ((C : ℂ) + k) := by
+    rw [hr2, htr]
+  have hscalar : (2 * (C : ℂ) + k) / (2 * (r : ℂ) ^ 3) -
+      3 * ((S : ℂ) ^ 2 + (s : ℂ) ^ 2) / (4 * (r : ℂ) ^ 5) =
+      1 / (4 * (r : ℂ)) := by
+    rw [htr']
+    field_simp [hrC]
+    linear_combination -2 * hr2
+  have hY' : deriv (deriv Y) (q 0) + (C : ℂ) / (S : ℂ) * deriv Y (q 0) -
+      ((n : ℂ) ^ 2 - 1 / 4 + (m : ℂ) ^ 2 / (S : ℂ) ^ 2) * y = 0 := by
+    simpa only [Complex.ofReal_div] using hYode
+  simp only [← Complex.ofReal_sinh, ← Complex.ofReal_cosh, ← Complex.ofReal_sin,
+    ← Complex.ofReal_cos]
+  change (c : ℂ) * (S : ℂ) / (r : ℂ) * (x * deriv (deriv Y) (q 0) * z) +
+      (c : ℂ) * (C : ℂ) / (r : ℂ) * (x * deriv Y (q 0) * z) +
+      (((c : ℂ) * (C : ℂ) * (S : ℂ) + (c : ℂ) * (S : ℂ) * (C : ℂ)) /
+          (2 * (r : ℂ) ^ 3) - 3 * ((c : ℂ) * (S : ℂ)) * (S : ℂ) ^ 2 / (4 * (r : ℂ) ^ 5)) *
+        (x * y * z) +
+      ((c : ℂ) * (S : ℂ) / (r : ℂ) * (deriv (deriv X) (q 1) * y * z) +
+        ((c : ℂ) * (S : ℂ) * (k : ℂ) / (2 * (r : ℂ) ^ 3) -
+          3 * ((c : ℂ) * (S : ℂ)) * (s : ℂ) ^ 2 / (4 * (r : ℂ) ^ 5)) * (x * y * z)) +
+      (c : ℂ) / (S : ℂ) / (r : ℂ) * (x * y * deriv (deriv Z) (q 2)) = 0
+  change deriv (deriv X) (q 1) + (n : ℂ) ^ 2 * x = 0 at hXode
+  change deriv (deriv Z) (q 2) + (m : ℂ) ^ 2 * z = 0 at hZode
+  linear_combination (norm := (field_simp [hSC, hrC]; ring))
+    (c : ℂ) * (S : ℂ) / (r : ℂ) * x * z * hY' +
+    (c : ℂ) * (S : ℂ) / (r : ℂ) * y * z * hXode +
+    (c : ℂ) / (S : ℂ) / (r : ℂ) * x * y * hZode +
+    (c : ℂ) * (S : ℂ) * x * y * z * hscalar
 
 /-- Pulling the associated Legendre equation back along the hyperbolic cosine. -/
 private theorem cosh_satisfies_associated_equation {f : ℂ → ℂ} (ν μ : ℂ)

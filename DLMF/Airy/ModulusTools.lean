@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Airy.Asymptotics
+import DLMF.Core.SectorLimits
 
 /-!
 # Tools for the Airy modulus: Nicholson's integral
@@ -532,13 +533,8 @@ theorem ModulusPhase.cross_integral (z : ℂ) :
 
 /-- The positive real axis tends to infinity inside every Airy sector. -/
 theorem IntegralRepresentation.tendsto_ofReal_sector {α : ℝ} (hα : 0 ≤ α) :
-    Tendsto (fun s : ℝ => (s : ℂ)) atTop (airySector α) := by
-  unfold airySector
-  refine tendsto_inf.2 ⟨tendsto_comap_iff.2 ?_, tendsto_principal.2 ?_⟩
-  · refine tendsto_abs_atTop_atTop.congr fun s => ?_
-    simp [Complex.norm_real]
-  · filter_upwards [eventually_gt_atTop 0] with s hs
-    exact ⟨ofReal_ne_zero.2 hs.ne', by rw [arg_ofReal_of_nonneg hs.le]; simpa using hα⟩
+    Tendsto (fun s : ℝ => (s : ℂ)) atTop (airySector α) :=
+  DLMF.Core.tendsto_ofReal_atTop_sector hα
 
 /-- `‖s^{1/4}‖ = s^{1/4}` for `s > 0`. -/
 theorem IntegralRepresentation.norm_cpow_quarter {s : ℝ} (hs : 0 < s) :

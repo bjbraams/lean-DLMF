@@ -131,8 +131,12 @@ theorem ExteriorGreen.integral_green {f g f1 g1 : ℂ → ℂ} {ν lam B1 : ℂ}
   have hlim : Tendsto (fun R : ℝ => (B R - B1) / c) atTop (𝓝 ((0 - B1)/c)) :=
     (hinf.sub tendsto_const_nhds).div_const c
   rw [zero_sub] at hlim
-  refine hlim.congr' ?_
-  filter_upwards [eventually_gt_atTop 1] with R hR using (hI R hR).symm
+  refine ⟨?_, hlim.congr' ?_⟩
+  · intro R hR
+    rcases hR.eq_or_lt with rfl | hR
+    · exact IntervalIntegrable.refl
+    · exact hint R hR
+  · filter_upwards [eventually_gt_atTop 1] with R hR using (hI R hR).symm
 
 /-- A function continuous on `(1,∞)` and `O(((x-1)/2)^{-1/2})` at `1⁺` is integrable on every
 `[1,R]`. -/
@@ -890,12 +894,11 @@ theorem legendre_product_integral_20 (ν : ℂ) (hν : -1/2 < ν.re) :
       linarith [abs_le.mp (le_trans this hl)]
     have h19 := legendre_product_integral_19 ν lam (by simp; linarith) h0 hreg (hM lam hl).1
     have hI := intervalIntegral_tendsto_integral_Ioi 1 (hint lam hl) tendsto_id
-    rw [tendsto_nhds_unique hI h19, slope_def_field]
+    rw [tendsto_nhds_unique hI h19.tendsto, slope_def_field]
     have hd1 : lam - ν ≠ 0 := sub_ne_zero.mpr h0
     field_simp
   have hu := tendsto_nhds_unique ((hDCT.mono_left nhdsWithin_le_nhds).congr' heq) hR
-  have hfin := intervalIntegral_tendsto_integral_Ioi 1 (hint ν (by simp; linarith)) tendsto_id
-  unfold HasIntegralAtTop
+  have hfin := hasIntegralAtTop_of_integrableOn (hint ν (by simp; linarith))
   simp only [pow_two]
   rw [hu] at hfin
   rw [show deriv digamma (ν+1) * (1/(ν+ν+1)) = deriv digamma (ν+1)/(2*ν+1) by

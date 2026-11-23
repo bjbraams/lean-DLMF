@@ -9,6 +9,7 @@ public import Carlson.Elliptic.AGMSecondKind
 public import DLMF.EllipticIntegrals.Connection
 public import DLMF.EllipticIntegrals.SymmetricQuadratic
 import DLMF.Elliptic.Basic.Amplitude
+import DLMF.EllipticIntegrals.LegendrePrincipalValue
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.LandenAmplitude
 
 /-!
@@ -346,7 +347,49 @@ def agmPiEps (g₀ : ℝ≥0) (p₀ : ℝ) (n : ℕ) : ℝ :=
   ((agmPiSeq g₀ p₀ n).1 ^ 2 - agmSeqA 1 g₀ n * agmSeqG 1 g₀ n) /
     ((agmPiSeq g₀ p₀ n).1 ^ 2 + agmSeqA 1 g₀ n * agmSeqG 1 g₀ n)
 
-/-- **Admitted.** DLMF 19.8.7: for `-∞ < k² < 1` (`k² = m` real) and real `α² < 1`, with
+/-- Legendre's third-kind AGM sequence agrees with the complete Carlson sequence. -/
+private lemma agmPiSeq_eq_agmP_agmQJ (g₀ : ℝ≥0) (p₀ : ℝ) (n : ℕ) :
+    agmPiSeq g₀ p₀ n = (agmP 1 g₀ p₀ n, agmQJ 1 g₀ p₀ n) := by
+  have hA (j : ℕ) : (agmSeqA 1 g₀ j : ℝ) = agmA 1 g₀ j := by cases j <;> rfl
+  have hG (j : ℕ) : (agmSeqG 1 g₀ j : ℝ) = agmG 1 g₀ j := by cases j <;> rfl
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [agmPiSeq, ih, agmP, agmQJ, hA, hG]
+    congr 1
+    ring
+
+/-- On the real parameter domain, the Legendre AGM starts with the positive complementary
+modulus and its square is `1 - m`. -/
+private lemma pos_and_sq_agm_comodulus {m : ℝ} (hm : m < 1) :
+    let g₀ := NNReal.sqrt (1 - m).toNNReal
+    0 < g₀ ∧ (g₀ : ℝ) ^ 2 = 1 - m := by
+  intro g₀
+  have hm0 : 0 < 1 - m := sub_pos.mpr hm
+  have hcast : (g₀ : ℝ) = √(1 - m) := by
+    simp only [g₀, Real.coe_sqrt, Real.coe_toNNReal _ hm0.le]
+  exact ⟨NNReal.coe_pos.mp (by rw [hcast]; exact Real.sqrt_pos.2 hm0),
+    hcast ▸ Real.sq_sqrt hm0.le⟩
+
+/-- The Legendre AGM series converges and evaluates the corresponding complete Carlson integral
+with positive characteristic parameter. -/
+private lemma exists_hasSum_agmPiSeq_of_symmetricEllipticRJ {g₀ : ℝ≥0} (hg : 0 < g₀) {p₀ : ℝ}
+    (hp : 0 < p₀) :
+    ∃ S : ℝ, HasSum (fun n => (agmPiSeq g₀ p₀ n).2) S ∧
+      symmetricEllipticRJ 0 (((g₀ : ℝ) : ℂ) ^ 2) 1 ((p₀ : ℂ) ^ 2) =
+        ((3 * π / (4 * (NNReal.agm 1 g₀ : ℝ) * p₀ ^ 2) * S : ℝ) : ℂ) := by
+  let c := 3 * π / (4 * (NNReal.agm 1 g₀ : ℝ) * p₀ ^ 2)
+  have hM : (0 : ℝ) < NNReal.agm 1 g₀ := by exact_mod_cast NNReal.agm_pos one_pos hg
+  have hc : 0 < c := by dsimp only [c]; positivity
+  have H := symmetricEllipticRJ_zero_agm (a₀ := 1) one_pos hg hp
+  have hs : Summable (fun n => c * agmQJ 1 g₀ p₀ n) := Complex.summable_ofReal.mp H.summable
+  have hS := (summable_mul_left_iff hc.ne').mp hs
+  refine ⟨∑' n, agmQJ 1 g₀ p₀ n, ?_, ?_⟩
+  · simpa only [agmPiSeq_eq_agmP_agmQJ] using hS.hasSum
+  · simp only [NNReal.coe_one, ofReal_one, one_pow] at H
+    rw [← H.tsum_eq, ← Complex.ofReal_tsum, tsum_mul_left]
+
+/-- DLMF 19.8.7: for `-∞ < k² < 1` (`k² = m` real) and real `α² < 1`, with
 `a₀ = 1`, `g₀ = k'`, `p₀² = 1 - α²` (`p₀ = √(1 - α²)`) and `Q₀ = 1`,
 `Π(α², k) = (π/(4M(1, k')))(2 + (α²/(1 - α²)) ∑ₙ Qₙ)`. -/
 @[dlmf 19.8.E7]
@@ -354,9 +397,31 @@ theorem completeEllipticPi_eq_agm {k : ℂ} {m α2 : ℝ} (hk : k ^ 2 = m) (hm :
     let g₀ : ℝ≥0 := NNReal.sqrt (1 - m).toNNReal
     ∃ S : ℝ, HasSum (fun n => (agmPiSeq g₀ (Real.sqrt (1 - α2)) n).2) S ∧
       completeEllipticPi α2 k = π / (4 * (NNReal.agm 1 g₀ : ℝ)) * (2 + α2 / (1 - α2) * S) := by
-  sorry
+  intro g₀
+  obtain ⟨hg, hgSq⟩ : 0 < g₀ ∧ (g₀ : ℝ) ^ 2 = 1 - m := pos_and_sq_agm_comodulus hm
+  have hslit : 1 - k ^ 2 ∈ slitPlane := by
+    rw [hk, ← ofReal_one, ← ofReal_sub]
+    exact ofReal_mem_slitPlane.mpr (sub_pos.mpr hm)
+  have hgC : (((g₀ : ℝ) : ℂ) ^ 2) = 1 - k ^ 2 := by
+    rw [← ofReal_pow, hgSq, ofReal_sub, ofReal_one, hk]
+  let p := √(1 - α2)
+  have hp : 0 < p := Real.sqrt_pos.2 (sub_pos.mpr hα)
+  have hpsq : p ^ 2 = 1 - α2 := Real.sq_sqrt (sub_nonneg.mpr hα.le)
+  obtain ⟨S, hS, hJ⟩ := exists_hasSum_agmPiSeq_of_symmetricEllipticRJ hg hp
+  refine ⟨S, hS, ?_⟩
+  have hpC : (p : ℂ) ^ 2 = ((1 - α2 : ℝ) : ℂ) := by exact_mod_cast hpsq
+  have hK : symmetricEllipticRF 0 (1 - k ^ 2) 1 = π / (2 * (NNReal.agm 1 g₀ : ℝ)) :=
+    (completeEllipticK_eq_symmetricEllipticRF hslit).symm.trans
+      (completeEllipticK_eq_pi_div_agm hk hm)
+  rw [completeEllipticPi_eq_symmetricEllipticRF_add_RJ hslit hα.ne, hK, ← hgC, ← hpC, hJ, hpsq]
+  have hM : ((NNReal.agm 1 g₀ : ℝ) : ℂ) ≠ 0 :=
+    ofReal_ne_zero.mpr (by exact_mod_cast (NNReal.agm_pos one_pos hg).ne')
+  have hαC : (1 - (α2 : ℂ)) ≠ 0 := by exact_mod_cast (sub_pos.mpr hα).ne'
+  push_cast
+  field_simp [hM, hαC]
+  ring
 
-/-- **Admitted.** DLMF 19.8.9–19.8.10: for `-∞ < k² < 1` (`k² = m` real) and real
+/-- DLMF 19.8.9–19.8.10: for `-∞ < k² < 1` (`k² = m` real) and real
 `1 < α²`, the Cauchy principal value is `Π(α², k) = (π/(4M(1, k'))) (k²/(k² - α²)) ∑ₙ Qₙ`,
 with 19.8.8 started at `p₀² = 1 - k²/α²`. -/
 @[dlmf 19.8.E9, dlmf 19.8.E10]
@@ -365,7 +430,53 @@ theorem completeEllipticPi_eq_agm_of_one_lt {k : ℂ} {m α2 : ℝ} (hk : k ^ 2 
     let g₀ : ℝ≥0 := NNReal.sqrt (1 - m).toNNReal
     ∃ S : ℝ, HasSum (fun n => (agmPiSeq g₀ (Real.sqrt (1 - m / α2)) n).2) S ∧
       completeEllipticPi α2 k = π / (4 * (NNReal.agm 1 g₀ : ℝ)) * (m / (m - α2)) * S := by
-  sorry
+  intro g₀
+  obtain ⟨hg, hgSq⟩ : 0 < g₀ ∧ (g₀ : ℝ) ^ 2 = 1 - m := pos_and_sq_agm_comodulus hm
+  have hslit : 1 - k ^ 2 ∈ slitPlane := by
+    rw [hk, ← ofReal_one, ← ofReal_sub]
+    exact ofReal_mem_slitPlane.mpr (sub_pos.mpr hm)
+  have hgC : (((g₀ : ℝ) : ℂ) ^ 2) = 1 - k ^ 2 := by
+    rw [← ofReal_pow, hgSq, ofReal_sub, ofReal_one, hk]
+  have hα0 : 0 < α2 := by linarith
+  have hcomp : SymmetricThirdKindEndpoint.negativeParameterCompanion 1 (1 - α2) (1 - m) =
+      1 - m / α2 := by
+    dsimp only [SymmetricThirdKindEndpoint.negativeParameterCompanion]
+    have h : 1 - α2 - 1 = -α2 := by ring
+    rw [h]
+    field_simp [hα0.ne']
+    ring
+  have hmα : m < α2 := hm.trans hα
+  have hP : 0 < 1 - m / α2 := sub_pos.mpr ((div_lt_one hα0).2 hmα)
+  let p := √(1 - m / α2)
+  have hp : 0 < p := Real.sqrt_pos.2 hP
+  have hpsq : p ^ 2 = 1 - m / α2 := Real.sq_sqrt hP.le
+  obtain ⟨S, hS, hJ⟩ := exists_hasSum_agmPiSeq_of_symmetricEllipticRJ hg hp
+  refine ⟨S, hS, ?_⟩
+  have H := SymmetricThirdKindEndpoint.negativeParameterCompanion_change
+    (z := 1) (p := 1 - α2) (y := 1 - m) one_pos (sub_neg.mpr hα) (sub_pos.mpr hm)
+  rw [hcomp] at H
+  have hH : -(α2 : ℂ) * symmetricEllipticRJ 0 (1 - k ^ 2) 1 ((1 - α2 : ℝ) : ℂ) -
+      ((m / α2 : ℝ) : ℂ) * symmetricEllipticRJ 0 (1 - k ^ 2) 1 ((1 - m / α2 : ℝ) : ℂ) =
+      3 * symmetricEllipticRF 0 (1 - k ^ 2) 1 := by
+    rw [show 1 - α2 - 1 = -α2 by ring, show 1 - m / α2 - 1 = -(m / α2) by ring] at H
+    rw [show ((1 - m : ℝ) : ℂ) = 1 - k ^ 2 by rw [hk, ofReal_sub, ofReal_one]] at H
+    simpa only [ofReal_one, ofReal_neg, sub_eq_add_neg, neg_mul] using H
+  have hPi : completeEllipticPi α2 k =
+      -((m / α2 : ℝ) : ℂ) / 3 *
+        symmetricEllipticRJ 0 (1 - k ^ 2) 1 ((1 - m / α2 : ℝ) : ℂ) := by
+    rw [completeEllipticPi_eq_symmetricEllipticRF_add_RJ hslit hα.ne']
+    linear_combination -(1 / 3 : ℂ) * hH
+  have hpC : (p : ℂ) ^ 2 = ((1 - m / α2 : ℝ) : ℂ) := by exact_mod_cast hpsq
+  rw [hPi, ← hgC, ← hpC, hJ, hpsq]
+  have hM : ((NNReal.agm 1 g₀ : ℝ) : ℂ) ≠ 0 :=
+    ofReal_ne_zero.mpr (by exact_mod_cast (NNReal.agm_pos one_pos hg).ne')
+  have hαC : (α2 : ℂ) ≠ 0 := ofReal_ne_zero.mpr hα0.ne'
+  have hmαC : ((m : ℂ) - α2) ≠ 0 := by exact_mod_cast (sub_neg.mpr hmα).ne
+  have hαmC : ((α2 : ℂ) - m) ≠ 0 := by exact_mod_cast (sub_pos.mpr hmα).ne'
+  push_cast
+  rw [show 1 - (m : ℂ) / α2 = ((α2 : ℂ) - m) / α2 by field_simp [hαC]]
+  field_simp [hM, hαC, hmαC, hαmC]
+  ring
 
 /-! ### §19.8(ii) Landen transformations -/
 

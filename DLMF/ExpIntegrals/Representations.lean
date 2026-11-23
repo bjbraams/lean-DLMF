@@ -268,10 +268,9 @@ theorem expIntE1_rational_fourier_0 {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     HasIntegralAtTop (fun t : ℝ => exp (I*t)/(a^2+(t : ℂ)^2)) x
         (I/(2*a)*(exp a*expIntegralE 1 (a-I*x)-exp (-a)*expIntegralE 1 (-a-I*x))) := by
   obtain ⟨s1, s2⟩ := expIntE1_rational_slit_I ha hx
-  obtain ⟨i1, i2⟩ := expIntE1_rational_intervalIntegrable a x ha (fun t => exp (I*t)) (by fun_prop)
   have h1 := hasIntegralAtTop_exp_I_div_sub _ x s1
   have h2 := (hasIntegralAtTop_exp_I_div_sub _ x s2).const_mul (-1)
-  have h := ((h1.add h2 i1 (fun R hR => (i2 R hR).const_mul _)).const_mul (1/(2*I*a))).congr
+  have h := ((h1.add h2).const_mul (1/(2*I*a))).congr
     fun t _ => ((expIntE1_rational_split ha t _).1).symm
   convert h using 1
   have ha0 : (a:ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
@@ -289,11 +288,9 @@ theorem expIntE1_rational_laplace_0 {a : ℝ} (ha : 0 < a) (x : ℝ) :
     HasIntegralAtTop (fun t : ℝ => exp (-t : ℂ)/(a^2+(t : ℂ)^2)) x
         (-1/(2*a*I)*(exp (I*a)*expIntegralE 1 (x+I*a)-exp (-I*a)*expIntegralE 1 (x-I*a))) := by
   obtain ⟨s1, s2⟩ := expIntE1_rational_slit_real ha x
-  obtain ⟨i1, i2⟩ := expIntE1_rational_intervalIntegrable a x ha
-      (fun t => exp (-t : ℂ)) (by fun_prop)
   have h1 := hasIntegralAtTop_exp_neg_div_sub _ x s1
   have h2 := (hasIntegralAtTop_exp_neg_div_sub _ x s2).const_mul (-1)
-  have h := ((h1.add h2 i1 (fun R hR => (i2 R hR).const_mul _)).const_mul (1/(2*I*a))).congr
+  have h := ((h1.add h2).const_mul (1/(2*I*a))).congr
     fun t _ => ((expIntE1_rational_split ha t _).1).symm
   convert h using 1
   have ha0 : (a:ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
@@ -309,10 +306,9 @@ theorem expIntE1_rational_fourier_1 {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     HasIntegralAtTop (fun t : ℝ => (t : ℂ)*exp (I*t)/(a^2+(t : ℂ)^2)) x
         ((exp a*expIntegralE 1 (a-I*x)+exp (-a)*expIntegralE 1 (-a-I*x))/2) := by
   obtain ⟨s1, s2⟩ := expIntE1_rational_slit_I ha hx
-  obtain ⟨i1, i2⟩ := expIntE1_rational_intervalIntegrable a x ha (fun t => exp (I*t)) (by fun_prop)
   have h1 := hasIntegralAtTop_exp_I_div_sub _ x s1
   have h2 := hasIntegralAtTop_exp_I_div_sub _ x s2
-  have h := ((h1.add h2 i1 i2).const_mul (1/2)).congr
+  have h := ((h1.add h2).const_mul (1/2)).congr
     fun t _ => ((expIntE1_rational_split ha t _).2).symm
   convert h using 1
   rw [show I*(I*(a:ℂ)) = -a by ring_nf; rw [I_sq]; ring, show I*(-I*(a:ℂ)) = a by ring_nf;
@@ -328,11 +324,9 @@ theorem expIntE1_rational_laplace_1 {a : ℝ} (ha : 0 < a) (x : ℝ) :
     HasIntegralAtTop (fun t : ℝ => (t : ℂ)*exp (-t : ℂ)/(a^2+(t : ℂ)^2)) x
         ((exp (I*a)*expIntegralE 1 (x+I*a)+exp (-I*a)*expIntegralE 1 (x-I*a))/2) := by
   obtain ⟨s1, s2⟩ := expIntE1_rational_slit_real ha x
-  obtain ⟨i1, i2⟩ := expIntE1_rational_intervalIntegrable a x ha
-      (fun t => exp (-t : ℂ)) (by fun_prop)
   have h1 := hasIntegralAtTop_exp_neg_div_sub _ x s1
   have h2 := hasIntegralAtTop_exp_neg_div_sub _ x s2
-  have h := ((h1.add h2 i1 i2).const_mul (1/2)).congr
+  have h := ((h1.add h2).const_mul (1/2)).congr
     fun t _ => ((expIntE1_rational_split ha t _).2).symm
   convert h using 1
   rw [show (x:ℂ)-(-I*a) = x+I*a by ring, show -(-I*(a:ℂ)) =
@@ -829,8 +823,9 @@ theorem ExpIntegralAuxiliary.ofReal_laplace_Ioi {x : ℝ} (hx : 0 < x) :
       Real.norm_eq_abs, abs_of_pos (by positivity), div_le_iff₀ (by positivity)]
     have := (Real.exp_pos (-x * u)).le
     nlinarith [sq_nonneg (u - 1)]
-  exact ⟨(tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi 0 i1 tendsto_id) h1).symm,
-    (tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi 0 i2 tendsto_id) h2).symm⟩
+  have hlim := intervalIntegral_tendsto_integral_Ioi 0 i1 tendsto_id
+  exact ⟨(tendsto_nhds_unique hlim h1.tendsto).symm,
+    (tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi 0 i2 tendsto_id) h2.tendsto).symm⟩
 
 /-- Real-variable form of DLMF 6.7.15. -/
 lemma sinIntegralAuxiliaryF_ofReal_eq_integral_besselK {x : ℝ} (hx : 0 < x) :

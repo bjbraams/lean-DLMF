@@ -329,7 +329,7 @@ theorem associatedP_complex_integral {ν μ : ℂ} (h0 : -1 < ν.re) (h1 : ν.re
           regularizedGaussHypergeometric (ν+μ+1) (ν+1) (μ+1) ((z-1)/(z+1)) := by
     rw [hG, show μ+1-(ν+1) = μ-ν by ring]; field_simp
   rw [hint'] at hval
-  have hlim := intervalIntegral_tendsto_integral_Ioi 0 hint tendsto_id
+  have hlim := hasIntegralAtTop_of_integrableOn hint
   rw [← hval] at hlim
   suffices hv : K * (Gamma (ν + 1) * Gamma (μ - ν) *
       regularizedGaussHypergeometric (ν + μ + 1) (ν + 1) (μ + 1) ((z - 1) / (z + 1))) =
@@ -762,7 +762,7 @@ theorem olverQ_complex_integral {ν μ : ℂ} (h0 : -1/2 < μ.re) (h1 : μ.re < 
     rw [hG, show ν+3/2-(μ+1/2) = ν-μ+1 by ring, ← mul_assoc, mul_inv_cancel₀ (mul_ne_zero hG1 hG2),
       one_mul]
   rw [hint'] at hval
-  have hlim := intervalIntegral_tendsto_integral_Ioi 0 hint tendsto_id
+  have hlim := hasIntegralAtTop_of_integrableOn hint
   rw [← hval] at hlim
   have hc : ∀ k : ℕ, ν + 3/2 ≠ -(k:ℂ) := by
     intro k hk
@@ -1068,7 +1068,7 @@ theorem associatedP_cosh_integral {ν μ : ℂ} (h : 0 < (μ-ν).re) (hconv : -1
         regularizedGaussHypergeometric ((μ - ν) / 2) ((μ - ν + 1) / 2) (μ + 1)
             (1 - 1 / ↑x ^ 2))) := by
     rw [← setIntegral_congr_fun measurableSet_Ioi hf, integral_const_mul, hsum, hKv]
-  have hlim := intervalIntegral_tendsto_integral_Ioi 0 hint tendsto_id
+  have hlim := hasIntegralAtTop_of_integrableOn hint
   rw [hval] at hlim
   suffices hv : Cst / (2 * C) * (Gamma (ν + μ + 1) * Gamma (μ - ν) *
       (cexp (↑(Real.log q) * (2 * (μ - ν))) * cexp ((↑(Real.log q) + ↑(Real.log x)) * (ν - μ)) *

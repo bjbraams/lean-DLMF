@@ -55,10 +55,8 @@ theorem parabolicCylinderU_integral_2 {a z : ℂ} (ha : -1/2 < a.re) (hz : 0 < z
   have hI := CylinderIntegrals.integrableOn_laplaceIntegrand hα (-a/2-3/4)
       (CylinderIntegrals.sq_mem_slitPlane hz)
   rw [show a/2+1/4-1 = a/2-3/4 by ring] at hI
-  have T := intervalIntegral_tendsto_integral_Ioi 0 (hI.const_mul (z*exp (-z^2/4)/Gamma (a/2+1/4)))
-      tendsto_id
+  have T := hasIntegralAtTop_of_integrableOn (hI.const_mul (z * exp (-z^2/4) / Gamma (a/2+1/4)))
   rw [integral_const_mul] at T
-  unfold HasIntegralAtTop
   rw [hv]
   unfold CylinderIntegrals.laplaceIntegral
   rw [show a/2+1/4-1 = a/2-3/4 by ring]
@@ -83,10 +81,8 @@ theorem parabolicCylinderU_integral_3 {a z : ℂ} (ha : -3/2 < a.re) (hz : 0 < z
   have hI := CylinderIntegrals.integrableOn_laplaceIntegrand hα (-a/2-1/4)
       (CylinderIntegrals.sq_mem_slitPlane hz)
   rw [show a/2+3/4-1 = a/2-1/4 by ring] at hI
-  have T := intervalIntegral_tendsto_integral_Ioi 0 (hI.const_mul (exp (-z^2/4)/Gamma (a/2+3/4)))
-      tendsto_id
+  have T := hasIntegralAtTop_of_integrableOn (hI.const_mul (exp (-z^2/4) / Gamma (a/2+3/4)))
   rw [integral_const_mul] at T
-  unfold HasIntegralAtTop
   rw [hv]
   unfold CylinderIntegrals.laplaceIntegral
   rw [show a/2+3/4-1 = a/2-1/4 by ring]
@@ -130,11 +126,10 @@ theorem parabolicCylinderU_integral_4 {a : ℂ} (ha : a.re < 1/2) (z : ℂ) :
   have hsq' : (I*z)^2 = -z^2 := by rw [mul_pow, I_sq]; ring
   rw [hsq] at hp; rw [hsq'] at hm
   have hconn := parabolicCylinderU_rotated_connection_pos han z
-  unfold HasIntegralAtTop
   rw [hf]
   have H : IntegrableOn (fun t => K*(exp (I*θ)*gp t + exp (-I*θ)*gm t)) (Ioi 0) :=
     ((ip.const_mul (exp (I*θ))).add (im.const_mul (exp (-I*θ)))).const_mul K
-  have T := intervalIntegral_tendsto_integral_Ioi 0 H tendsto_id
+  have T := hasIntegralAtTop_of_integrableOn H
   suffices hv : ∫ t in Ioi (0:ℝ), K*(exp (I*θ)*gp t + exp (-I*θ)*gm t) = parabolicCylinderU a z by
     rw [← hv]; exact T
   rw [integral_const_mul, integral_add (ip.const_mul _) (im.const_mul _), integral_const_mul,

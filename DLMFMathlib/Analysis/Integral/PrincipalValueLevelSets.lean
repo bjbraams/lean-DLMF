@@ -101,7 +101,7 @@ theorem integral_indicator_one_sub_div_eq_diff_Icc (F : ℝ → ℂ) {a c ε : �
     · rintro ⟨ht, he⟩
       exact ⟨ht, (Real.le_abs_one_sub_div_iff (by linarith : 0 < t + c) hε hε1).mpr he⟩
   rw [hset]
-  exact setIntegral_congr_set (ae_eq_set_sdiff Filter.EventuallyEq.rfl Ioo_ae_eq_Icc)
+  exact setIntegral_congr_set (ae_eq_set_sdiff Filter.EventuallyEqSet.rfl Ioo_ae_eq_Icc)
 
 /-- Removing vanishing level sets preserves an integral when the zero level has measure zero. -/
 theorem tendsto_integral_indicator_abs_ge {μ : Measure ℝ} {g : ℝ → ℝ} {f : ℝ → ℂ}

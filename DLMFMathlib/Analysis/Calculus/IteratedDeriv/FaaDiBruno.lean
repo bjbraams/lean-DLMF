@@ -70,7 +70,7 @@ lemma iteratedDeriv_comp_eq_sum_multiplicities
   let Q : K[X] := ∑ j : Fin n, monomial (j.val + 1)
     (iteratedDeriv (j.val + 1) g x / ((j.val + 1) ! : K))
   have hP (k : ℕ) (hk : k ≤ n) : P.coeff k = iteratedDeriv k f (g x) / (k ! : K) := by
-    simp [P, finsetSum_coeff, coeff_monomial, hk]
+    simp [P, coeff_monomial, Finsupp.single_apply, hk]
   have hQ0 : Q.eval 0 = 0 := by
     dsimp only [Q]
     rw [eval_finsetSum]

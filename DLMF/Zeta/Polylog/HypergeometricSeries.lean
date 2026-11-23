@@ -7,6 +7,7 @@ module
 
 public import DLMF.Zeta.Basic.Polylog
 public import DLMF.GeneralizedHypergeometric.Basic
+import DLMF.Zeta.Basic.PolylogProperties
 
 /-!
 # Polylogarithms as generalized hypergeometric series
@@ -28,6 +29,27 @@ theorem polylog_natCast_eq_generalizedHypergeometric {z : ℂ} (hz : ‖z‖ < 1
     polylog (n : ℂ) z = z *
       DLMF.Hypergeometric.generalizedHypergeometric
         (Multiset.replicate (n + 1) (1 : ℂ)) (Multiset.replicate n (2 : ℂ)) z := by
-  sorry
+  let a := Multiset.replicate (n + 1) (1 : ℂ)
+  let b := Multiset.replicate n (2 : ℂ)
+  have hb : DLMF.Hypergeometric.LowerParametersRegular b := by
+    intro t ht m hm
+    have ht' : t = 2 := (Multiset.mem_replicate.mp ht).2
+    rw [ht'] at hm
+    have hre := congrArg Complex.re hm
+    norm_num at hre
+    linarith [Nat.cast_nonneg (α := ℝ) m]
+  have hs := DLMF.Hypergeometric.generalizedHypergeometric_hasSum_disk
+    (a := a) (b := b) (by simp [a, b]) hb hz
+  refine (hasSum_polylog hz).unique ((hs.mul_left z).congr_fun fun k => ?_)
+  have h2 : (ascPochhammer ℂ k).eval 2 = ((k + 1).factorial : ℂ) := by
+    have h := factorial_mul_ascPochhammer ℂ 1 k
+    norm_num at h
+    simpa only [Nat.add_comm 1 k] using h
+  simp only [Complex.cpow_natCast, DLMF.Hypergeometric.generalizedHypergeometricCoeff,
+    DLMF.Hypergeometric.pochhammerProduct, a, b, Multiset.map_replicate, Multiset.prod_replicate,
+    DLMF.Hypergeometric.pochhammer, ascPochhammer_eval_one, h2, Nat.factorial_succ,
+    Nat.cast_mul, Nat.cast_add, Nat.cast_one, mul_pow, pow_succ]
+  have hk : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
+  field_simp
 
 end DLMF.Zeta

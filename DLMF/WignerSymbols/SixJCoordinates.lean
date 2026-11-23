@@ -79,13 +79,19 @@ theorem sum_alpha_eq_sum_beta (v : Fin 6 → ℚ) : ∑ i, alpha v i = ∑ k, be
 Rao–Lakshminarayanan RL-6.08. -/
 theorem alpha_labels (α : Fin 4 → ℚ) (β : Fin 3 → ℚ)
     (h : ∑ i, α i = ∑ k, β k) : alpha (labels α β) = α := by
-  sorry
+  have h' : α 0 + α 1 + α 2 + α 3 = β 0 + β 1 + β 2 := by
+    simpa [Fin.sum_univ_succ, add_assoc] using h
+  funext i
+  fin_cases i <;> simp [alpha, labels] <;> linarith
 
 /-- The inverse gives the prescribed quadrilateral coordinates on the balanced hyperplane,
 Rao–Lakshminarayanan RL-6.08. -/
 theorem beta_labels (α : Fin 4 → ℚ) (β : Fin 3 → ℚ)
     (h : ∑ i, α i = ∑ k, β k) : beta (labels α β) = β := by
-  sorry
+  have h' : α 0 + α 1 + α 2 + α 3 = β 0 + β 1 + β 2 := by
+    simpa [Fin.sum_univ_succ, add_assoc] using h
+  funext i
+  fin_cases i <;> simp [beta, labels] <;> linarith
 
 /-- Opposite rectangle sums coincide in the Bargmann–Shelepin array,
 Rao–Lakshminarayanan (6.61)–(6.67), synopsis RL-6.07. -/
@@ -94,12 +100,43 @@ theorem array_rectangle (v : Fin 6 → ℚ) (i l : Fin 4) (j k : Fin 3) :
   simp only [array]
   ring
 
+/-- The twelve factorial arguments in the triangle coefficients are the array entries. -/
+private theorem isAdmissible6j_iff_array (v : Fin 6 → ℚ) :
+    IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5) ↔
+      ∀ i : Fin 4, ∀ k : Fin 3, IsNatQ (array v i k) := by
+  simp only [IsAdmissible6j, IsTriad, Fin.forall_fin_succ, Fin.forall_fin_zero, and_true,
+    array, alpha, beta, Matrix.cons_val_zero, Matrix.cons_val_succ, Matrix.cons_val_fin_one]
+  ring_nf
+  tauto
+
 /-- Admissible angular momenta give nonnegative integer array entries,
 Rao–Lakshminarayanan (6.61)–(6.67), synopsis RL-6.07. -/
 theorem isNatQ_array (v : Fin 6 → ℚ)
     (hv : IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5))
     (i : Fin 4) (k : Fin 3) : IsNatQ (array v i k) := by
-  sorry
+  exact (isAdmissible6j_iff_array v).mp hv i k
+
+/-- The four triangle factors combine as the factorial product over the array. -/
+private lemma triangleDelta_product (v : Fin 6 → ℚ) :
+    triangleDelta (v 0) (v 1) (v 4) * triangleDelta (v 0) (v 2) (v 5) *
+      triangleDelta (v 3) (v 1) (v 5) * triangleDelta (v 3) (v 2) (v 4) =
+      Real.sqrt ((∏ i, ∏ k, ratFactorial (array v i k)) /
+        (∏ i, ratFactorial (alpha v i + 1))) := by
+  simp only [triangleDelta]
+  rw [← Real.sqrt_mul (by unfold ratFactorial; positivity),
+    ← Real.sqrt_mul (by unfold ratFactorial; positivity),
+    ← Real.sqrt_mul (by unfold ratFactorial; positivity)]
+  congr 1
+  simp [Fin.prod_univ_succ, array, alpha, beta]
+  ring_nf
+
+/-- The Racah summand uses the triangular and quadrilateral coordinates separately. -/
+private lemma racahTerm6j_eq_coordinate_product (v : Fin 6 → ℚ) (s : ℕ) :
+    racahTerm6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5) s =
+      (-1 : ℝ) ^ s * ((s + 1).factorial : ℝ) *
+        (∏ i, ratInvFactorial (s - alpha v i)) * (∏ k, ratInvFactorial (beta v k - s)) := by
+  simp [racahTerm6j, alpha, beta, Fin.prod_univ_succ]
+  ring_nf
 
 /-- Arbitrary independent block permutations preserve the 6-j symbol,
 Rao–Lakshminarayanan (6.100)–(6.120), synopsis RL-6.08. -/
@@ -108,7 +145,46 @@ theorem wigner6j_permute (v : Fin 6 → ℚ) (ρ : Equiv.Perm (Fin 4))
     let w := labels (alpha v ∘ ρ) (beta v ∘ π)
     wigner6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5) =
       wigner6j (w 0) (w 1) (w 4) (w 3) (w 2) (w 5) := by
-  sorry
+  let w := labels (alpha v ∘ ρ) (beta v ∘ π)
+  have hsum : ∑ i, (alpha v ∘ ρ) i = ∑ k, (beta v ∘ π) k :=
+    (Equiv.sum_comp ρ (alpha v)).trans
+      ((sum_alpha_eq_sum_beta v).trans (Equiv.sum_comp π (beta v)).symm)
+  have hα (i) : alpha w i = alpha v (ρ i) := congrFun (alpha_labels _ _ hsum) i
+  have hβ (k) : beta w k = beta v (π k) := congrFun (beta_labels _ _ hsum) k
+  have had : IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5) ↔
+      IsAdmissible6j (w 0) (w 1) (w 4) (w 3) (w 2) (w 5) := by
+    simp only [isAdmissible6j_iff_array, array, hα, hβ]
+    exact ⟨fun h i k => h (ρ i) (π k), fun h i k => by
+      simpa using h (ρ.symm i) (π.symm k)⟩
+  by_cases hv : IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5)
+  · have hw := had.mp hv
+    have hproduct : (∏ i, ∏ k, ratFactorial (array w i k)) =
+        ∏ i, ∏ k, ratFactorial (array v i k) := by
+      simp only [array, hα, hβ]
+      calc
+        _ = ∏ i, ∏ k, ratFactorial (beta v k - alpha v (ρ i)) :=
+          Finset.prod_congr rfl (fun i _ => Equiv.prod_comp π _)
+        _ = _ := Equiv.prod_comp ρ (fun i => ∏ k, ratFactorial (beta v k - alpha v i))
+    have htriangle := triangleDelta_product w
+    rw [hproduct, show (∏ i, ratFactorial (alpha w i + 1)) = ∏ i, ratFactorial (alpha v i + 1) from
+      by
+        simp only [hα]
+        exact Equiv.prod_comp ρ (fun i => ratFactorial (alpha v i + 1))] at htriangle
+    have hracah (n : ℕ) :
+        racahTerm6j (w 0) (w 1) (w 4) (w 3) (w 2) (w 5) n =
+          racahTerm6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5) n := by
+      simp only [racahTerm6j_eq_coordinate_product, hα, hβ]
+      rw [Equiv.prod_comp ρ (fun i => ratInvFactorial (n - alpha v i)),
+        Equiv.prod_comp π (fun k => ratInvFactorial (beta v k - n))]
+    let N := ⌊v 0 + v 1 + v 3 + v 2⌋.toNat + ⌊w 0 + w 1 + w 3 + w 2⌋.toNat
+    change wigner6j _ _ _ _ _ _ = wigner6j (w 0) (w 1) (w 4) (w 3) (w 2) (w 5)
+    unfold wigner6j
+    simp only [ite_eq_left hv, ite_eq_left hw]
+    rw [sum_racahTerm6j_extend hv N (Nat.le_add_right _ _),
+      sum_racahTerm6j_extend hw N (Nat.le_add_left _ _),
+      triangleDelta_product v, htriangle]
+    simp only [hracah]
+  · exact (wigner6j_of_not hv).trans (wigner6j_of_not (mt had.mpr hv)).symm
 
 /-- The 144 parameter actions preserve admissibility, Rao–Lakshminarayanan RL-6.08. -/
 theorem isAdmissible6j_permute (v : Fin 6 → ℚ)
@@ -116,7 +192,14 @@ theorem isAdmissible6j_permute (v : Fin 6 → ℚ)
     (ρ : Equiv.Perm (Fin 4)) (π : Equiv.Perm (Fin 3)) :
     let w := labels (alpha v ∘ ρ) (beta v ∘ π)
     IsAdmissible6j (w 0) (w 1) (w 4) (w 3) (w 2) (w 5) := by
-  sorry
+  have hsum : ∑ i, (alpha v ∘ ρ) i = ∑ k, (beta v ∘ π) k := by
+    exact (Equiv.sum_comp ρ (alpha v)).trans
+      ((sum_alpha_eq_sum_beta v).trans (Equiv.sum_comp π (beta v)).symm)
+  change IsAdmissible6j _ _ _ _ _ _
+  refine (isAdmissible6j_iff_array (labels (alpha v ∘ ρ) (beta v ∘ π))).mpr fun i k => ?_
+  unfold array
+  rw [alpha_labels _ _ hsum, beta_labels _ _ hsum]
+  exact isNatQ_array v hv (ρ i) (π k)
 
 /-- All three set-I representations, choosing any minimal quadrilateral sum,
 Rao–Lakshminarayanan (6.28), (6.31)–(6.42), synopsis RL-6.04.

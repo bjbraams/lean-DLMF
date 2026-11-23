@@ -7,7 +7,7 @@ module
 
 public import DLMFMathlib.Analysis.SpecialFunctions.Gamma.BetaHalfLine
 public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import TauCeti.Analysis.SpecialFunctions.Beta
+public import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 public import Mathlib.Analysis.Analytic.Binomial
 public import Mathlib.Analysis.Fourier.Inversion
 public import DLMFMathlib.Analysis.Asymptotics.WatsonSector

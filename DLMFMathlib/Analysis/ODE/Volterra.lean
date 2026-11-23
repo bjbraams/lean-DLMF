@@ -252,7 +252,7 @@ theorem exists_norm_sub_oscillation_le [CompleteSpace E] {a ω : ℝ} (hω : 0 <
     have hint : ∫ s in a..t, |g s| ≤ G := by
       rw [intervalIntegral.integral_of_le ht]
       exact setIntegral_mono_set hgi.abs (ae_restrict_of_forall_mem measurableSet_Ioi
-        fun s _ => abs_nonneg _) (Ioc_subset_Ioi_self.eventuallyLE)
+        fun s _ => abs_nonneg _) Ioc_subset_Ioi_self.eventuallySubset
     have hexp : Real.exp ((∫ s in a..t, |g s|) / |ω|) ≤ Real.exp (G / |ω|) :=
       Real.exp_le_exp.2 (div_le_div_of_nonneg_right hint (abs_nonneg ω))
     calc ‖u t‖ ≤ ‖oscFree ω a (u a) (u' a) t‖ + ‖u t - oscFree ω a (u a) (u' a) t‖ :=

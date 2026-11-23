@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Bernstein
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.Basify
 import Mathlib.Tactic.ENatToNat
 
@@ -52,7 +53,8 @@ namespace `DLMF.Core`; files that use them `open DLMF.Core`.
 
 ## Implementation notes
 
-Improper integrals assert limits of finite integrals. Logarithmic coordinates retain
+Improper integrals assert integrability on all finite truncations and convergence of their
+integrals. Logarithmic coordinates retain
 continuation across cuts. Continued fractions assert convergence of finite truncations, rather
 than an equality to a totalized infinite expression. Existence of an ordered zero, and of the
 limits defining `asymptoticCoeff`, must be established by separate theorems.
@@ -63,28 +65,81 @@ open Complex Filter Set MeasureTheory
 open scoped Real Topology
 namespace DLMF.Core
 
-/-- Improper integral on a right half-line, including convergence. -/
+/-- Improper integral on a right half-line with integrable finite truncations. -/
 @[expose]
 def HasIntegralAtTop (f : ℝ → ℂ) (a : ℝ) (v : ℂ) : Prop :=
-  Tendsto (fun R => ∫ t in a..R, f t) atTop (𝓝 v)
-/-- Improper integral on a left half-line, including convergence. -/
+  (∀ R ≥ a, IntervalIntegrable f volume a R) ∧
+    Tendsto (fun R => ∫ t in a..R, f t) atTop (𝓝 v)
+
+/-- Improper integral on a left half-line with integrable finite truncations. -/
 @[expose]
 def HasIntegralAtBot (f : ℝ → ℂ) (a : ℝ) (v : ℂ) : Prop :=
-  Tendsto (fun R => ∫ t in R..a, f t) atBot (𝓝 v)
+  (∀ R ≤ a, IntervalIntegrable f volume R a) ∧
+    Tendsto (fun R => ∫ t in R..a, f t) atBot (𝓝 v)
+
+/-- Finite truncations of a convergent improper integral on a right half-line are integrable. -/
+theorem HasIntegralAtTop.intervalIntegrable {f : ℝ → ℂ} {a R : ℝ} {v : ℂ}
+    (h : HasIntegralAtTop f a v) (hR : a ≤ R) : IntervalIntegrable f volume a R :=
+  h.1 R hR
+
+/-- The limit of the finite truncations of a convergent right tail. -/
+theorem HasIntegralAtTop.tendsto {f : ℝ → ℂ} {a : ℝ} {v : ℂ}
+    (h : HasIntegralAtTop f a v) : Tendsto (fun R => ∫ t in a..R, f t) atTop (𝓝 v) :=
+  h.2
+
+/-- Finite truncations of a convergent improper integral on a left half-line are integrable. -/
+theorem HasIntegralAtBot.intervalIntegrable {f : ℝ → ℂ} {a R : ℝ} {v : ℂ}
+    (h : HasIntegralAtBot f a v) (hR : R ≤ a) : IntervalIntegrable f volume R a :=
+  h.1 R hR
+
+/-- The limit of the finite truncations of a convergent left tail. -/
+theorem HasIntegralAtBot.tendsto {f : ℝ → ℂ} {a : ℝ} {v : ℂ}
+    (h : HasIntegralAtBot f a v) : Tendsto (fun R => ∫ t in R..a, f t) atBot (𝓝 v) :=
+  h.2
+
+/-- An absolutely integrable right tail has the corresponding improper integral. -/
+theorem hasIntegralAtTop_of_integrableOn {f : ℝ → ℂ} {a : ℝ}
+    (h : IntegrableOn f (Ioi a)) : HasIntegralAtTop f a (∫ t in Ioi a, f t) :=
+  ⟨fun _ hR => (intervalIntegrable_iff_integrableOn_Ioc_of_le hR).2
+      (h.mono_set Ioc_subset_Ioi_self),
+    intervalIntegral_tendsto_integral_Ioi a h tendsto_id⟩
+
+/-- An absolutely integrable left tail has the corresponding improper integral. -/
+theorem hasIntegralAtBot_of_integrableOn {f : ℝ → ℂ} {a : ℝ}
+    (h : IntegrableOn f (Iic a)) : HasIntegralAtBot f a (∫ t in Iic a, f t) :=
+  ⟨fun _ hR => (intervalIntegrable_iff_integrableOn_Ioc_of_le hR).2
+      (h.mono_set Ioc_subset_Iic_self),
+    intervalIntegral_tendsto_integral_Iic a h tendsto_id⟩
+
 /-- Convergence of both tails separately. -/
 @[expose]
 def HasIntegralWholeLine (f : ℝ → ℂ) (v : ℂ) : Prop :=
   ∃ u w, HasIntegralAtBot f 0 u ∧ HasIntegralAtTop f 0 w ∧ u + w = v
+
+/-- An absolutely integrable function has a convergent improper integral on the whole line. -/
+theorem hasIntegralWholeLine_of_integrable {f : ℝ → ℂ} (h : Integrable f) :
+    HasIntegralWholeLine f (∫ t, f t) :=
+  ⟨_, _, hasIntegralAtBot_of_integrableOn h.integrableOn,
+    hasIntegralAtTop_of_integrableOn h.integrableOn,
+    intervalIntegral.integral_Iic_add_Ioi h.integrableOn h.integrableOn⟩
 /-- Value of a convergent tail, with convergence always asserted separately. -/
 @[expose]
 def improperAtTop (f : ℝ → ℂ) (a : ℝ) : ℂ :=
   limUnder atTop (fun R => ∫ t in a..R, f t)
-/-- Symmetric principal value at the interior point of a right half-line. -/
+
+/-- A convergent right tail evaluates to its improper integral. -/
+theorem HasIntegralAtTop.limUnder_eq {f : ℝ → ℂ} {a : ℝ} {v : ℂ}
+    (h : HasIntegralAtTop f a v) : improperAtTop f a = v :=
+  h.tendsto.limUnder_eq
+
+/-- Symmetric principal value at the interior point of a right half-line, with integrable
+left truncations and convergent right tails. -/
 @[expose]
 def HasPrincipalValueIoi (f : ℝ → ℂ) (a c : ℝ) (v : ℂ) : Prop :=
   a < c ∧
+  (∀ ε ∈ Ioo 0 (c - a), IntervalIntegrable f volume a (c - ε)) ∧
   (∀ ε > 0, HasIntegralAtTop f (c + ε) (improperAtTop f (c + ε))) ∧
-  Tendsto (fun ε : ℝ => (∫ t in a..c-ε, f t) + improperAtTop f (c+ε))
+  Tendsto (fun ε : ℝ => (∫ t in a..c - ε, f t) + improperAtTop f (c + ε))
     (𝓝[>] (0 : ℝ)) (𝓝 v)
 /-- Straight complex segment with its Jacobian. -/
 @[expose]

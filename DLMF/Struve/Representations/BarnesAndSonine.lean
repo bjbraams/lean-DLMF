@@ -288,8 +288,8 @@ theorem struveH_barnes {ν : ℂ} {x c : ℝ} (hx : 0 < x) (hc : -1 < c) (hc0 : 
   have hint := intervalIntegral_tendsto_integral hfi tendsto_neg_atTop_atBot tendsto_id
   have hI : ∫ y, f y = -2 * π * struveHCore ν x := tendsto_nhds_unique hint hJ
   rw [← hI]
-  exact ⟨_, _, intervalIntegral_tendsto_integral_Iic 0 hfi.integrableOn tendsto_id,
-    intervalIntegral_tendsto_integral_Ioi 0 hfi.integrableOn tendsto_id,
+  exact ⟨_, _, hasIntegralAtBot_of_integrableOn hfi.integrableOn,
+    hasIntegralAtTop_of_integrableOn hfi.integrableOn,
     intervalIntegral.integral_Iic_add_Ioi hfi.integrableOn hfi.integrableOn⟩
 
 /-- The straight-segment primitive based at zero of `t^ν H_ν(t)`, with the principal power used in
@@ -756,7 +756,14 @@ theorem struveH_integral_zero_div  :
   have hv : (((π/2 : ℝ) : ℂ) * (((π/2 : ℝ) : ℂ) * ((2/π : ℝ) : ℂ))) = (π/2 : ℂ) := by
     push_cast; field_simp
   rw [hv] at h
-  refine h.congr' ?_
+  refine ⟨fun R hR => ?_, h.congr' ?_⟩
+  · have hf : Continuous (fun t : ℝ => struveHCore 0 (t : ℂ) / 2) :=
+      (((entire_struveHCore 0).continuous.comp continuous_ofReal).div_const _)
+    refine (hf.intervalIntegrable 0 R).congr fun t ht => ?_
+    rw [uIoc_of_le hR] at ht
+    have hz : (t : ℂ) ≠ 0 := ofReal_ne_zero.2 ht.1.ne'
+    rw [struveH, zero_add, cpow_one]
+    field_simp [hz] <;> ring
   filter_upwards [eventually_ge_atTop (0:ℝ)] with R hR
   refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht => ?_)
   rw [uIoc_of_le hR] at ht
@@ -789,7 +796,14 @@ theorem struveH_integral_one_div_sq  :
   have hv : (((π/2 : ℝ) : ℂ) * ((2/π * (π/4) : ℝ) : ℂ)) = (π/4 : ℂ) := by
     push_cast; field_simp
   rw [hv] at h
-  refine h.congr' ?_
+  refine ⟨fun R hR => ?_, h.congr' ?_⟩
+  · have hf : Continuous (fun t : ℝ => struveHCore 1 (t : ℂ) / 4) :=
+      (((entire_struveHCore 1).continuous.comp continuous_ofReal).div_const _)
+    refine (hf.intervalIntegrable 0 R).congr fun t ht => ?_
+    rw [uIoc_of_le hR] at ht
+    have hz : (t : ℂ) ≠ 0 := ofReal_ne_zero.2 ht.1.ne'
+    rw [struveH, show (1 : ℂ) + 1 = (2 : ℕ) by norm_num, cpow_natCast]
+    field_simp [hz] <;> ring
   filter_upwards [eventually_ge_atTop (0:ℝ)] with R hR
   refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht => ?_)
   rw [uIoc_of_le hR] at ht

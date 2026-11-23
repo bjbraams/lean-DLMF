@@ -63,7 +63,7 @@ lemma residue_mul_logDeriv_eq_mul_order
       (((meromorphicOrderAt f z).untop₀ : ℤ) : WithTop ℤ) :=
     (WithTop.coe_untop₀_of_ne_top hord).symm
   obtain ⟨h, hh, hh0, heq⟩ := TauCeti.Contour.logDeriv_eventuallyEq_principalPart hf hn
-  have hlog := TauCeti.Contour.analyticAt_logDeriv_of_analyticAt hh hh0
+  have hlog := hh.logDeriv hh0
   have hlim : Tendsto (fun w : ℂ => (w - z) * logDeriv f w) (𝓝[≠] z)
       (𝓝 (((meromorphicOrderAt f z).untop₀ : ℤ) : ℂ)) := by
     have hsub : Tendsto (fun w : ℂ => w - z) (𝓝[≠] z) (𝓝 0) := by
@@ -116,9 +116,8 @@ lemma integral_deriv_smul_mul_logDeriv_eq_sum
       (fun hzK => hz (hKUV hzK))
   have hd : DifferentiableOn ℂ (fun z => g z * logDeriv f z) ((U ∩ V) \ (S : Set ℂ)) := by
     rintro z ⟨hz, hs⟩
-    exact (hz.2.mul
-      (TauCeti.Contour.analyticAt_logDeriv_of_analyticAt (hU z ⟨hz.1, hs⟩).1
-        (hU z ⟨hz.1, hs⟩).2)).differentiableAt.differentiableWithinAt
+    have ⟨hfz, hfz0⟩ := hU z ⟨hz.1, hs⟩
+    exact (hz.2.mul (hfz.logDeriv hfz0)).differentiableAt.differentiableWithinAt
   have hmero : ∀ z ∈ S, z ∈ U ∩ V → MeromorphicAt (fun w => g w * logDeriv f w) z := by
     intro z hz hzU
     simpa only [Pi.mul_apply, Pi.div_apply, logDeriv_apply] using

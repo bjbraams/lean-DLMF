@@ -405,7 +405,7 @@ theorem exists_betaGeneratingKernel_taylor_bound {b : ℝ} (hb : 0 < b)
     simp only [Real.betaGeneratingCoeff, smul_eq_mul]
     ring
   have h := taylor_mean_remainder_bound (f := Real.betaGeneratingKernel b)
-    (a := ξ) (b := t+1) (x := t) (n := n) (C := C) hlt.le hcd.contDiffOn
+    (a := ξ) (b := t+1) (x := t) (n := n) (C := C) hcd.contDiffOn
     ⟨hξt, by linarith⟩ (fun y hy => by
       rw [iteratedDerivWithin_eq_iteratedDeriv huniq
         (analyticAt_betaGeneratingKernel b y).contDiffAt hy]

@@ -48,15 +48,16 @@ def generatingFunction (alpha : ℝ) (z : ℂ) : ℂ :=
   squareRootFactor alpha z * squareRootFactor (-alpha) z
 
 /-- The phase defining either algebraic singularity has unit norm. -/
-theorem norm_phase (alpha : ℝ) : ‖exp (I * alpha)‖ = 1 := by
-  apply_rules [Complex.norm_exp_I_mul_ofReal]
+@[deprecated "Use Complex.norm_exp_I_mul_ofReal." (since := "2026-11-21")]
+theorem norm_phase (alpha : ℝ) : ‖exp (I * alpha)‖ = 1 :=
+  Complex.norm_exp_I_mul_ofReal alpha
 
 
 /-- The linear factor lies in the right half-plane in the open unit disk. -/
 theorem re_linearFactor_pos (alpha : ℝ) {z : ℂ} (hz : ‖z‖ < 1) :
     0 < (1 - z * exp (I * alpha)).re := by
   have h := (re_le_norm (z * exp (I * alpha))).trans_lt (by
-    simpa only [norm_mul, norm_phase, mul_one] using hz)
+    simpa only [norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one] using hz)
   simp only [sub_re, one_re]
   linarith
 
@@ -72,7 +73,7 @@ theorem linearFactor_mem_slitPlane (alpha : ℝ) {z : ℂ} (hz : ‖z‖ ≤ 1)
     simpa only [one_div] using (eq_div_iff he).mpr hm
   have hr : 0 ≤ (1 - z * exp (I * alpha)).re := by
     have h := (re_le_norm (z * exp (I * alpha))).trans (by
-      simpa only [norm_mul, norm_phase, mul_one] using hz)
+      simpa only [norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one] using hz)
     simp only [sub_re, one_re]
     linarith
   by_cases hi : (1 - z * exp (I * alpha)).im = 0
@@ -150,7 +151,7 @@ theorem norm_linearFactor (alpha : ℝ) (z : ℂ) :
     rw [sub_mul, exp_neg, inv_mul_cancel₀ (exp_ne_zero _)]
     ring
   have H := congrArg norm h
-  simpa only [norm_mul, norm_phase, mul_one, norm_neg] using H.symm
+  simpa only [norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one, norm_neg] using H.symm
 
 /-- The two boundary roots are distinct for an interior real angle. -/
 theorem phase_ne_neg_phase {alpha : ℝ} (ha : alpha ∈ Ioo 0 π) :
@@ -284,7 +285,7 @@ theorem norm_deriv_squareRootFactor (alpha : ℝ) {z : ℂ} (hz : ‖z‖ ≤ 1)
     ‖deriv (squareRootFactor alpha) z‖ =
       (1 / 2 : ℝ) * ‖z - exp (-(I * alpha))‖ ^ (-(3 / 2) : ℝ) := by
   rw [(hasDerivAt_squareRootFactor alpha hz hne).deriv, norm_mul, norm_div,
-    norm_phase, norm_ofNat]
+    Complex.norm_exp_I_mul_ofReal, norm_ofNat]
   congr 1
   calc
     ‖(1 - z * exp (I * alpha)) ^ (-3 / 2 : ℂ)‖ =
@@ -301,7 +302,7 @@ theorem isBigO_deriv_sub_rootComparison (alpha : ℝ)
         fun z => ‖z - exp (-(I * alpha))‖ ^ (-(1 / 2) : ℝ) := by
   let w := exp (-(I * alpha))
   have hw : ‖w‖ = 1 := by rw [show w = exp (I * (-alpha : ℝ)) by
-    dsimp only [w]; rw [ofReal_neg, mul_neg]]; exact norm_phase _
+    dsimp only [w]; rw [ofReal_neg, mul_neg]]; exact Complex.norm_exp_I_mul_ofReal _
   have hBw : AnalyticAt ℂ (squareRootFactor (-alpha)) w := by
     apply analyticAt_squareRootFactor (-alpha) hw.le
     simpa only [ofReal_neg, mul_neg, neg_neg] using hroots
@@ -321,7 +322,7 @@ theorem isBigO_deriv_sub_rootComparison (alpha : ℝ)
   have hzw : z ≠ w := by intro he; rw [he, hw] at hz1; exact lt_irrefl 1 hz1
   have hzr : z ≠ exp (I * alpha) := by
     intro he
-    rw [he, norm_phase] at hz1
+    rw [he, Complex.norm_exp_I_mul_ofReal] at hz1
     exact lt_irrefl 1 hz1
   have hA := hasDerivAt_squareRootFactor alpha hz1.le hzw
   have hB' := hasDerivAt_squareRootFactor (-alpha) hz1.le

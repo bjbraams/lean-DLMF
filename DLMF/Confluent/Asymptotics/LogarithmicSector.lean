@@ -8,6 +8,7 @@ module
 public import DLMF.Confluent.Basic.TricomiLogarithmic
 public import DLMF.Confluent.Asymptotics.LargeArgument
 
+import DLMF.Confluent.Asymptotics.RightHalfPlane
 import DLMF.Confluent.JointRegularizedParameters
 import DLMF.Confluent.BasicProperties.Continuity
 import DLMFMathlib.Analysis.Complex.BivariateCalculus
@@ -22,6 +23,8 @@ parameters are continued through the whole connection formula. The regularized
 numerator is jointly entire by TauCeti's complex analyticity criterion. At an integral
 lower parameter its vanishing and the simple sine zero give a quotient of analytic
 divided differences, so the prescribed connection limits exist on every sheet.
+The dominant Kummer expansion extends from the Euler integral to all parameters by the
+regularized contiguous relations.
 -/
 
 public noncomputable section
@@ -41,7 +44,11 @@ theorem hasAsymptoticExpansion_regularizedConfluent_sector (a b : ℂ)
     HasAsymptoticExpansion (sectorAtTop δ)
       (fun (n : ℕ) (z : ℂ) => exp z * z ^ (a - b - n))
       (kummerCoeff a b) (fun z : ℂ => regularizedHGFun {a} {b} z) := by
-  sorry
+  have hnorm : Tendsto (fun z : ℂ => ‖z‖) (sectorAtTop δ) atTop :=
+    tendsto_comap.mono_left inf_le_left
+  exact hasAsymptoticExpansion_regularizedConfluent_of_eventually_one_le_norm
+    (hnorm.eventually_ge_atTop 1)
+    (fun _ _ ha hba => hasAsymptoticExpansion_regularizedConfluent_sector_of_re_pos ha hba hδ) a b
 
 /-- The regularized Tricomi numerator on the logarithmic plane, with coordinates
 `((a,w),b)` for taking a divided difference in the lower parameter. -/

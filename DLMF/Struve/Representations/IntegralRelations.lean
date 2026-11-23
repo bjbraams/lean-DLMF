@@ -508,7 +508,7 @@ lemma struveL_zero_laplace_aux {a : ℂ} (ha : 1 < a.re) :
     have hc : (Real.cos θ : ℂ)^2 = 1 - (Real.sin θ : ℂ)^2 := by
       rw [← ofReal_pow, ← ofReal_pow, Real.cos_sq']; push_cast; ring
     rw [hc]; ring
-  have := intervalIntegral_tendsto_integral_Ioi 0 hI' tendsto_id
+  have := hasIntegralAtTop_of_integrableOn hI'
   rw [hval] at this
   exact this
 
@@ -549,7 +549,7 @@ theorem struve_laplace_13 {a : ℂ} (ha : 0 < a.re) :
       intervalIntegral.integral_congr fun s _ => by rw [laplace_sin_mul ha]
     rw [this, integral_poissonWeight_mul_div_sq_add ha]
     ring
-  have := intervalIntegral_tendsto_integral_Ioi 0 hI' tendsto_id
+  have := hasIntegralAtTop_of_integrableOn hI'
   rw [hval] at this
   exact this
 
@@ -561,7 +561,7 @@ theorem struve_laplace_14 {a : ℂ} (ha : 0 < a.re) :
         (2/(π*a)-2*a/(π*((1+a^2)^(1/2:ℂ)))*log ((1+((1+a^2)^(1/2:ℂ)))/a)) := by
   set L : ℂ := 2/(π*((1+a^2)^(1/2:ℂ)))*log ((1+((1+a^2)^(1/2:ℂ)))/a)
   have h13 : Tendsto (fun R : ℝ => ∫ t in (0:ℝ)..R, exp (-a*t)*struveH 0 t) atTop (𝓝 L) :=
-    struve_laplace_13 ha
+    (struve_laplace_13 ha).tendsto
   have hre : (-a).re < 0 := by simp; linarith
   have hexp : Tendsto (fun R : ℝ => ∫ t in (0:ℝ)..R, exp (-a*t)) atTop (𝓝 (1/a)) := by
     have := intervalIntegral_tendsto_integral_Ioi 0 (integrableOn_exp_mul_complex_Ioi hre 0)
@@ -621,7 +621,8 @@ theorem struve_laplace_14 {a : ℂ} (ha : 0 < a.re) :
   have : (fun R : ℝ => ∫ t in (0:ℝ)..R, exp (-a*t)*struveH 1 t) = fun R =>
       2/π * (∫ t in (0:ℝ)..R, exp (-a*t)) - (exp (-a*R) * struveH 0 R +
         a * ∫ t in (0:ℝ)..R, exp (-a*t)*struveH 0 t) := funext hval
-  unfold HasIntegralAtTop
+  have hExp : Continuous (fun t : ℝ => exp (-a * t)) := by fun_prop
+  refine ⟨fun R _ => (hExp.mul hc1).intervalIntegrable 0 R, ?_⟩
   rw [this]
   have hlim := (hexp.const_mul (2/π:ℂ)).sub (hbd.add (h13.const_mul a))
   convert hlim using 2
@@ -648,7 +649,8 @@ theorem struve_laplace_16 {a : ℂ} (ha : 1 < a.re) :
   set L : ℂ := 2/π * (arctan (1/((a^2-1)^(1/2:ℂ))) / (a^2-1)^(1/2:ℂ))
   have h15 : Tendsto (fun R : ℝ => ∫ t in (0:ℝ)..R, exp (-a*t)*struveL 0 t) atTop (𝓝 L) := by
     have h := struveL_zero_laplace_aux ha
-    rwa [integral_recip_sq_sub_one_add_sq_arctan ha] at h
+    rw [integral_recip_sq_sub_one_add_sq_arctan ha] at h
+    exact h.tendsto
   have ha0' : 0 < a.re := by linarith
   have hre : (-a).re < 0 := by simp; linarith
   have hexp : Tendsto (fun R : ℝ => ∫ t in (0:ℝ)..R, exp (-a*t)) atTop (𝓝 (1/a)) := by
@@ -707,7 +709,8 @@ theorem struve_laplace_16 {a : ℂ} (ha : 1 < a.re) :
       rw [← intervalIntegral.integral_const_mul]; congr 1; funext t; ring
     rw [hneg, hz]
     ring
-  unfold HasIntegralAtTop
+  have hExp : Continuous (fun t : ℝ => exp (-a * t)) := by fun_prop
+  refine ⟨fun R _ => (hExp.mul hc1).intervalIntegrable 0 R, ?_⟩
   rw [funext hval]
   have hlim := (hbd.add (h15.const_mul a)).sub (hexp.const_mul (2/π:ℂ))
   convert hlim using 2

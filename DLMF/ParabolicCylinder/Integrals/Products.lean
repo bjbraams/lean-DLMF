@@ -37,8 +37,7 @@ theorem pcf_integral_1 {μ : ℂ} (hμ : 0 < μ.re) (a : ℂ) :
       (fun t : ℝ => exp (-t^2/4)*(t:ℂ)^(μ-1)*parabolicCylinderU a t) (Ioi 0) :=
     fun t ht => (CylinderIntegrals.integrand_1 μ a ht).symm
   have H := IntegrableOn.congr_fun (hI2.const_mul C) heq measurableSet_Ioi
-  unfold HasIntegralAtTop
-  have T := intervalIntegral_tendsto_integral_Ioi 0 H tendsto_id
+  have T := hasIntegralAtTop_of_integrableOn H
   rw [← setIntegral_congr_fun measurableSet_Ioi heq, integral_const_mul, hV2, hV, sub_self,
     CylinderIntegrals.regularizedGaussHypergeometric_zero] at T
   have hd := Complex.Gamma_mul_Gamma_add_half (μ/2)
@@ -75,8 +74,7 @@ theorem pcf_integral_2 {a : ℂ} (ha : a.re < -1/2) :
     rw [show -a-3/2 = μ - 1 by rw [hμ]; ring]
     exact (CylinderIntegrals.integrand_2 μ a ht).symm
   have H := IntegrableOn.congr_fun (hI2.const_mul C) heq measurableSet_Ioi
-  unfold HasIntegralAtTop
-  have T := intervalIntegral_tendsto_integral_Ioi 0 H tendsto_id
+  have T := hasIntegralAtTop_of_integrableOn H
   rw [← setIntegral_congr_fun measurableSet_Ioi heq, integral_const_mul, hV2, hab,
     CylinderIntegrals.laplace_two hb] at T
   have hd := Complex.Gamma_mul_Gamma_add_half (μ/2)
@@ -138,8 +136,7 @@ theorem CylinderContour.U_cos {a : ℂ} (ha : a.re < 1/2) (t : ℝ) :
   have h4 := parabolicCylinderU_integral_4 ha (t:ℂ)
   have hT := intervalIntegral_tendsto_integral_Ioi 0
     (hI.const_mul ((Real.sqrt (2/π):ℂ)*exp ((t:ℂ)^2/4))) tendsto_id
-  unfold HasIntegralAtTop at h4
-  have hU := tendsto_nhds_unique h4 (hT.congr fun R => by
+  have hU := tendsto_nhds_unique h4.tendsto (hT.congr fun R => by
     refine intervalIntegral.integral_congr fun s _ => ?_
     rfl)
   rw [hU, integral_const_mul]
@@ -375,8 +372,7 @@ theorem pcf_integral_3 {a : ℂ} (ha : a.re < 1/2) {x : ℝ} (hx : 0 < x) :
         ((Real.sqrt (π/2):ℂ)*Gamma (1/2-a)*(x:ℂ)^(-a-3/2)*exp
             (x^2/4)*parabolicCylinderU (-a) x) := by
   obtain ⟨hI, hv⟩ := CylinderContour.integral_3_all ha hx
-  unfold HasIntegralAtTop
   rw [← hv]
-  exact intervalIntegral_tendsto_integral_Ioi 0 hI tendsto_id
+  exact hasIntegralAtTop_of_integrableOn hI
 
 end DLMF.Confluent

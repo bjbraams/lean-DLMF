@@ -8,6 +8,8 @@ module -- shake: keep-all
 public import DLMF.Core.Basic
 public import DLMF.Core.AsymptoticCoefficients
 public import DLMF.Core.SectorLimits
+public import DLMF.Core.PrincipalValue
+public import DLMF.Core.ImproperIntegrals
 public import DLMF.Core.MathlibCoverage
 public import DLMF.Core.Upstream
 public import DLMF.Core.UpstreamElementary
@@ -20,6 +22,8 @@ public import DLMF.Core.ZeroCounting
 continued fractions and the conventions for zero indexing and asymptotic coefficients.
 `AsymptoticCoefficients` identifies successive-limit coefficients with a proved inverse-power
 expansion. `SectorLimits` treats complex translations and principal logarithms at infinity.
+`PrincipalValue` evaluates half-line principal values by pole subtraction.
+`ImproperIntegrals` gives arithmetic and congruence on right tails.
 `ZeroCounting` gives ordered-zero and one-zero-per-disc criteria. The coverage
 modules record checked pointers to corresponding Mathlib and TauCeti declarations.
 

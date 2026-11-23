@@ -244,9 +244,7 @@ private lemma isInceSolution_exp_series_iff {ξ η p ν : ℂ} {c : ℤ → ℂ}
 
 /-- The two-sided sequence with `c_ℓ = a_ℓ` and `c_{-ℓ-1} = b_ℓ`. -/
 @[expose]
-def twoSidedSeq (a b : ℕ → ℂ) : ℤ → ℂ := fun n => match n with
-  | Int.ofNat ℓ => a ℓ
-  | Int.negSucc ℓ => b ℓ
+def twoSidedSeq (a b : ℕ → ℂ) : ℤ → ℂ := Sum.elim a b ∘ Equiv.intEquivNatSumNat
 
 /-- `c_ℓ = a_ℓ` for `ℓ ≥ 0`. -/
 private lemma twoSidedSeq_natCast (a b : ℕ → ℂ) (ℓ : ℕ) : twoSidedSeq a b ℓ = a ℓ := rfl

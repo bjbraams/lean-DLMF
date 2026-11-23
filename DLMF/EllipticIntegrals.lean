@@ -13,6 +13,7 @@ public import DLMF.EllipticIntegrals.Connection
 public import DLMF.EllipticIntegrals.Derivatives
 public import DLMF.EllipticIntegrals.Expansions
 public import DLMF.EllipticIntegrals.Inequalities
+public import DLMF.EllipticIntegrals.CompleteFirstKindSeriesComparison
 public import DLMF.EllipticIntegrals.IncompleteInequalities
 public import DLMF.EllipticIntegrals.NomeAsymptotics
 public import DLMF.EllipticIntegrals.NomeLambdaAsymptotics
@@ -46,6 +47,8 @@ public import DLMF.EllipticIntegrals.SymmetricInequalities
 public import DLMF.EllipticIntegrals.SymmetricIntegrals
 public import DLMF.EllipticIntegrals.SymmetricIntegralsOfIntegrals
 public import DLMF.EllipticIntegrals.Symmetric
+public import DLMF.EllipticIntegrals.SymmetricLanden
+public import DLMF.EllipticIntegrals.SymmetricLandenContinuation
 public import DLMF.EllipticIntegrals.SymmetricQuadratic
 public import DLMF.EllipticIntegrals.SymmetricReduction
 public import DLMF.EllipticIntegrals.SymmetricRelations

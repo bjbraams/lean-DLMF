@@ -100,7 +100,7 @@ lemma hasIntegralAtTop (τ : ℝ) {x : ℝ} (hx : 1 < x) :
     push_cast
     ring
   rw [←hvalue]
-  exact intervalIntegral_tendsto_integral_Ioi 1 hfo tendsto_id
+  exact hasIntegralAtTop_of_integrableOn hfo
 
 
 end DLMF.Legendre.ConicalStieltjes

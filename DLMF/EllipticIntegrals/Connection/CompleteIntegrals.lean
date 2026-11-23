@@ -228,7 +228,7 @@ private lemma jacobiComodulus_jacobiComodulus {k : ℂ} (hk : 0 < k.re) :
   rw [jacobiComodulus, jacobiComodulus_sq_eq_one_sub_sq, sub_sub_cancel, one_div]
   have h := abs_arg_lt_pi_div_two_iff.2 (Or.inl hk)
   rw [abs_lt] at h
-  exact Complex.pow_cpow_nat_inv (by norm_num) (by push_cast; linarith) (by push_cast; linarith)
+  exact Complex.pow_cpow_nat_inv (by push_cast; linarith) (by push_cast; linarith)
 
 /-- Identity under the stated parameter and domain assumptions: `completeEllipticK (-I *
 jacobiComodulus k / k) = k * completeEllipticK (jacobiComodulus k) ∧ completeEllipticE (-I *

@@ -754,18 +754,38 @@ theorem wigner6j_one_zero_zero {j₁ j₂ j₃ : ℚ} (h : IsAdmissible6j j₁ j
 
 /-! ## §34.5(ii) Symmetry -/
 
+/-- The first two columns may be interchanged without changing admissibility. -/
+private theorem isAdmissible6j_swap_columns_one_two (j₁ j₂ j₃ l₁ l₂ l₃ : ℚ) :
+    IsAdmissible6j j₁ j₂ j₃ l₁ l₂ l₃ ↔ IsAdmissible6j j₂ j₁ j₃ l₂ l₁ l₃ := by
+  unfold IsAdmissible6j
+  constructor
+  · rintro ⟨h₁, h₂, h₃, h₄⟩
+    exact ⟨h₁.symm12, h₃.symm12, h₂.symm12, h₄.symm12⟩
+  · rintro ⟨h₁, h₂, h₃, h₄⟩
+    exact ⟨h₁.symm12, h₃.symm12, h₂.symm12, h₄.symm12⟩
+
+/-- The last two columns may be interchanged without changing admissibility. -/
+private theorem isAdmissible6j_swap_columns_two_three (j₁ j₂ j₃ l₁ l₂ l₃ : ℚ) :
+    IsAdmissible6j j₁ j₂ j₃ l₁ l₂ l₃ ↔ IsAdmissible6j j₁ j₃ j₂ l₁ l₃ l₂ := by
+  unfold IsAdmissible6j
+  constructor
+  · rintro ⟨h₁, h₂, h₃, h₄⟩
+    exact ⟨h₁.symm23, h₂.symm23, h₄.symm23, h₃.symm23⟩
+  · rintro ⟨h₁, h₂, h₃, h₄⟩
+    exact ⟨h₁.symm23, h₂.symm23, h₄.symm23, h₃.symm23⟩
+
+/-- Swapping the rows in the last two columns permutes the four admissible triads. -/
+private theorem isAdmissible6j_flip (j₁ j₂ j₃ l₁ l₂ l₃ : ℚ) :
+    IsAdmissible6j j₁ j₂ j₃ l₁ l₂ l₃ ↔ IsAdmissible6j j₁ l₂ l₃ l₁ j₂ j₃ := by
+  unfold IsAdmissible6j
+  tauto
+
+
 /-- DLMF 34.5.8, first equality: interchange of two columns. -/
 @[dlmf 34.5.E8]
 theorem wigner6j_swap_columns (j₁ j₂ j₃ l₁ l₂ l₃ : ℚ) :
     wigner6j j₁ j₂ j₃ l₁ l₂ l₃ = wigner6j j₂ j₁ j₃ l₂ l₁ l₃ := by
-  have hiff : IsAdmissible6j j₁ j₂ j₃ l₁ l₂ l₃ ↔
-      IsAdmissible6j j₂ j₁ j₃ l₂ l₁ l₃ := by
-    rw [isAdmissible6j_iff, isAdmissible6j_iff]
-    constructor
-    · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> wigner_pick
-    · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> wigner_pick
+  have hiff := isAdmissible6j_swap_columns_one_two j₁ j₂ j₃ l₁ l₂ l₃
   by_cases h : IsAdmissible6j j₁ j₂ j₃ l₁ l₂ l₃
   · have h' := hiff.mp h
     unfold wigner6j
@@ -782,14 +802,7 @@ columns. -/
 @[dlmf 34.5.E8]
 theorem wigner6j_flip (j₁ j₂ j₃ l₁ l₂ l₃ : ℚ) :
     wigner6j j₁ j₂ j₃ l₁ l₂ l₃ = wigner6j j₁ l₂ l₃ l₁ j₂ j₃ := by
-  have hiff : IsAdmissible6j j₁ j₂ j₃ l₁ l₂ l₃ ↔
-      IsAdmissible6j j₁ l₂ l₃ l₁ j₂ j₃ := by
-    rw [isAdmissible6j_iff, isAdmissible6j_iff]
-    constructor
-    · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> wigner_pick
-    · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> wigner_pick
+  have hiff := isAdmissible6j_flip j₁ j₂ j₃ l₁ l₂ l₃
   by_cases h : IsAdmissible6j j₁ j₂ j₃ l₁ l₂ l₃
   · have h' := hiff.mp h
     unfold wigner6j
@@ -862,13 +875,7 @@ theorem wigner6j_regge₂ (j₁ j₂ j₃ l₁ l₂ l₃ : ℚ) :
 `wigner6j_swap_columns` it gives all column permutations). -/
 theorem wigner6j_swap_columns_two_three (j₁ j₂ j₃ l₁ l₂ l₃ : ℚ) :
     wigner6j j₁ j₂ j₃ l₁ l₂ l₃ = wigner6j j₁ j₃ j₂ l₁ l₃ l₂ := by
-  have hiff : IsAdmissible6j j₁ j₂ j₃ l₁ l₂ l₃ ↔ IsAdmissible6j j₁ j₃ j₂ l₁ l₃ l₂ := by
-    rw [isAdmissible6j_iff, isAdmissible6j_iff]
-    constructor
-    · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> wigner_pick
-    · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> wigner_pick
+  have hiff := isAdmissible6j_swap_columns_two_three j₁ j₂ j₃ l₁ l₂ l₃
   by_cases h : IsAdmissible6j j₁ j₂ j₃ l₁ l₂ l₃
   · have h' := hiff.mp h
     unfold wigner6j

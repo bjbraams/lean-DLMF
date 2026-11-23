@@ -34,19 +34,14 @@ open scoped Classical Topology
 
 namespace DLMF.Hypergeometric
 
-/-- Quadratic pullback identifies the two local Riemann solution equations.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.9.1
-(synopsis AAR-3.9.1). The exponent 1/2 at the branch value becomes ordinary,
-while the exponents at infinity double. -/
-theorem riemannNormalOperator_quadratic_iff (b₁ b₂ c₁ c₂ : ℂ)
-    (hfuchs : 1 / 2 + c₁ + c₂ + b₁ + b₂ = 1)
+/-- The quadratic operator pullback holds for arbitrary displayed exponents. Its interpretation
+as a Riemann solution equation imposes the Fuchs sum condition separately. -/
+theorem riemannNormalOperator_quadratic_iff' (b₁ b₂ c₁ c₂ : ℂ)
     (f : ℂ → ℂ) {u : ℂ} (hu₀ : u ≠ 0) (hu₁ : u ≠ 1) (humid : u ≠ 1 / 2)
     (hf : ContDiffAt ℂ 2 f ((2 * u - 1) ^ 2)) :
     riemannNormalOperator 0 (1 / 2) b₁ b₂ c₁ c₂ f ((2 * u - 1) ^ 2) = 0 ↔
       riemannNormalOperator b₁ b₂ b₁ b₂ (2 * c₁) (2 * c₂)
         (fun v : ℂ => f ((2 * v - 1) ^ 2)) u = 0 := by
-  -- The coefficient calculation uses the displayed exponent pairs directly.
-  clear hfuchs
   let T (v : ℂ) := (2 * v - 1) ^ 2
   have hA : AnalyticAt ℂ T u := by dsimp only [T]; fun_prop
   have hT' (v : ℂ) : HasDerivAt T (4 * (2 * v - 1)) v := by
@@ -86,6 +81,19 @@ theorem riemannNormalOperator_quadratic_iff (b₁ b₂ c₁ c₂ : ℂ)
   change _ = 0 ↔ riemannNormalOperator b₁ b₂ b₁ b₂ (2 * c₁) (2 * c₂)
     (fun v => f (T v)) u = 0
   rw [hscale, mul_eq_zero, or_iff_right (pow_ne_zero _ (mul_ne_zero (by norm_num) hu))]
+
+/-- Quadratic pullback identifies the two local Riemann solution equations.
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.9.1
+(synopsis AAR-3.9.1). The exponent 1/2 at the branch value becomes ordinary,
+while the exponents at infinity double. -/
+theorem riemannNormalOperator_quadratic_iff (b₁ b₂ c₁ c₂ : ℂ)
+    (hfuchs : 1 / 2 + c₁ + c₂ + b₁ + b₂ = 1)
+    (f : ℂ → ℂ) {u : ℂ} (hu₀ : u ≠ 0) (hu₁ : u ≠ 1) (humid : u ≠ 1 / 2)
+    (hf : ContDiffAt ℂ 2 f ((2 * u - 1) ^ 2)) :
+    riemannNormalOperator 0 (1 / 2) b₁ b₂ c₁ c₂ f ((2 * u - 1) ^ 2) = 0 ↔
+      riemannNormalOperator b₁ b₂ b₁ b₂ (2 * c₁) (2 * c₂)
+        (fun v : ℂ => f ((2 * v - 1) ^ 2)) u = 0 :=
+  riemannNormalOperator_quadratic_iff' b₁ b₂ c₁ c₂ f hu₀ hu₁ humid hf
 
 /-- The coefficients of the transformed equation are analytic at the former branch point.
 Andrews–Askey–Roy, *Special Functions*, Theorem 3.9.1

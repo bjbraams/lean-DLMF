@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic
 public import DLMF.Gamma.Asymptotics.Stirling
 public import DLMFMathlib.Analysis.EulerMaclaurin
 public import Mathlib.MeasureTheory.Integral.Bochner.Set

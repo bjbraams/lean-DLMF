@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Analytic.OfScalars
 public import Mathlib.Analysis.Complex.Basic
+public import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Termwise calculus of scalar power series
@@ -20,12 +21,13 @@ equations.
 
 ## Main results
 
-* `HasFPowerSeriesOnBall.deriv_ofScalars`: termwise differentiation.
 * `HasFPowerSeriesOnBall.hasSum_mul_pow`, `HasSum.mul_pow_shift`,
   `HasFPowerSeriesOnBall.hasSum_z_mul_deriv`: the series sums of `f`, of a shifted series and of
   `z f'`.
 * `HasFPowerSeriesOnBall.ode_of_recurrence`: a quadratic coefficient recurrence gives a
   second-order differential equation.
+
+The proofs use TauCeti's termwise differentiation theorem `HasFPowerSeriesOnBall.deriv_ofScalars`.
 -/
 
 @[expose] public section
@@ -34,22 +36,6 @@ open FormalMultilinearSeries
 open scoped ENNReal
 
 noncomputable section
-
-/-- Termwise differentiation, as a direct scalar specialization of Mathlib's
-`HasFPowerSeriesOnBall.fderiv`. -/
-theorem HasFPowerSeriesOnBall.deriv_ofScalars {f : ℂ → ℂ} {c : ℕ → ℂ} {r : ℝ≥0∞}
-    (h : HasFPowerSeriesOnBall f (ofScalars ℂ c) 0 r) :
-    HasFPowerSeriesOnBall (deriv f) (ofScalars ℂ (fun n => (n + 1) * c (n + 1))) 0 r := by
-  have hd := (ContinuousLinearMap.apply ℂ ℂ (1 : ℂ)).comp_hasFPowerSeriesOnBall h.fderiv
-  have heq : (ContinuousLinearMap.apply ℂ ℂ (1 : ℂ)).compFormalMultilinearSeries
-      (ofScalars ℂ c).derivSeries = ofScalars ℂ (fun n => (n + 1) * c (n + 1)) := by
-    ext n
-    simp only [ContinuousLinearMap.compFormalMultilinearSeries_apply,
-      ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_apply]
-    rw [apply_eq_prod_smul_coeff]
-    simp [derivSeries_coeff_one, coeff_ofScalars, ofScalars, mul_comm]
-  simpa only [heq, Function.comp_def, ContinuousLinearMap.apply_apply,
-    fderiv_eq_deriv_mul, mul_one] using hd
 
 /-- Scalar coefficients give the usual series sum on the ball. -/
 theorem HasFPowerSeriesOnBall.hasSum_mul_pow {f : ℂ → ℂ} {c : ℕ → ℂ} {r : ℝ≥0∞}

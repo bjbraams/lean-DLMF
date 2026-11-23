@@ -92,7 +92,7 @@ theorem exists_pos_norm_one_sub_mul_cpow_sub_sum_le (a : ℂ) (N : ℕ) {K : Set
         (f := fun v : ℝ => (v : ℂ)) (ofRealCLM.analyticAt u)
       simpa only [Function.comp_def] using hr.contDiffAt
     have hTaylor := taylor_mean_remainder_bound (a := (0 : ℝ)) (b := 1)
-      (n := n) zero_le_one (fun u hu => (hf u hu).contDiffWithinAt) ht
+      (n := n) (fun u hu => (hf u hu).contDiffWithinAt) ht
       (C := max B 0 + 1) (fun u hu => by
         rw [iteratedDerivWithin_one_sub_mul_cpow a z (n + 1)
           (uniqueDiffOn_Icc zero_lt_one) (hcut z hz) hu]

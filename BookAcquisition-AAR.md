@@ -323,12 +323,11 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
   in `ClassicalQuadraticGerms.lean`. Compatible continuation preserves these germ
   identities by the analytic identity principle; no disconnected principal-branch
   identity is asserted. Earlier connection formulas above are complementary.
-- Shared new `regularizedGaussHypergeometric_neg_one_kummer` gives the full principal
+- `regularizedGaussHypergeometric_neg_one_kummer` proves the full principal
   continuation. `tendsto_sum_gaussHypergeometricCoeff_neg_one_kummer` gives ordinary
-  natural-order boundary convergence for Re(b)<1, including the conditional strip;
-  both are in `KummerBoundary.lean` and admitted. Its reciprocal-Gamma form cancels
-  the apparent singular Gamma quotient. The older proved `kummer_theorem` covers
-  only Re(b)<1/2 and imposes another upper-parameter exclusion.
+  natural-order boundary convergence for Re(b)<1, including the conditional strip.
+  Both are in `KummerBoundary.lean`. The reciprocal-Gamma form cancels the apparent
+  singular Gamma quotient.
 - The even polynomial consequence at every continued complex parameter is newly admitted
   `jacobiExtended_quadratic_even` in `ClassicalCoefficientIdentities.lean`; the ratio
   `(α+1)₂ₙ/(α+1)ₙ` is canceled before exceptional specialization.
@@ -1397,7 +1396,7 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
 
 ### AAR-B-exercises-9–10: Dirichlet and Hardy–Littlewood (pp. 608–609)
 
-- Existing admitted `DLMF.AlgebraicAnalytic.tendsto_cesaro_of_abel_mean`
+- Existing proved `DLMF.AlgebraicAnalytic.tendsto_cesaro_of_abel_mean`
   is the Hardy–Littlewood theorem, with equivalent denominator `N+1`.
 - Mathlib `DirichletCharacter.LFunction_apply_one_ne_zero`
   (`NumberTheory/LSeries/Nonvanishing.lean`) gives nonvanishing for every nonprincipal

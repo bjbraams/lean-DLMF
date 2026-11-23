@@ -543,7 +543,7 @@ theorem mcMahonSeries_coeff_le_two (G : 𝕜⟦X⟧) :
       coeff n (PowerSeries.C (coeff 0 G) + PowerSeries.C (coeff 1 G) * Q +
         PowerSeries.C (coeff 2 G) * Q ^ 2) := by
     intro n hn
-    have h := congrArg (fun p => Polynomial.coeff p n)
+    have h := congrArg (fun p : Polynomial 𝕜 => p.coeff n)
         (AsymptoticInversion.trunc_subst (P := G) hQ0 3)
     simp only [coeff_trunc, hn, ite_true] at h
     rw [h]

@@ -487,9 +487,7 @@ theorem CylinderIntegrals.laplace_two {b : ℂ} (hb : 0 < b.re) :
 /-- An integrable function has its Lebesgue integral as whole-line improper integral. -/
 theorem CylinderIntegrals.hasIntegralWholeLine {f : ℝ → ℂ} (hf : Integrable f) :
     HasIntegralWholeLine f (∫ y, f y) :=
-  ⟨_, _, intervalIntegral_tendsto_integral_Iic 0 hf.integrableOn tendsto_id,
-    intervalIntegral_tendsto_integral_Ioi 0 hf.integrableOn tendsto_id,
-    intervalIntegral.integral_Iic_add_Ioi hf.integrableOn hf.integrableOn⟩
+  hasIntegralWholeLine_of_integrable hf
 
 
 /-- The Barnes integrand `Γ(t) Γ(1/2+a-2t) 2^t z^{2t}`, `t = c+iy`, of DLMF 12.5.8. -/

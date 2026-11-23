@@ -7,13 +7,16 @@ module
 
 public import DLMF.Airy.Zeros.RealAndAi
 public import DLMF.Airy.Zeros.BiSectors
+import DLMFMathlib.Analysis.ODE.SturmSpectrum
+import TauCeti.Analysis.Analytic.IsolatedZeros
 
 /-!
 # Complex zeros of the Airy function Bi
 
 Localization and enumeration of the nonreal zeros of `Bi` and `Bi'` near model zeros, and the
 relations between zeros, phases and moduli of DLMF 9.9.1–9.9.5 together with the common
-parametrizations of the asymptotic expansions 9.9.6–9.9.13.
+parametrizations of the asymptotic expansions 9.9.6–9.9.13. Compact finiteness of the complex
+zero sets uses the analytic isolated-zero theorem from TauCeti.
 
 ## Main definitions
 
@@ -41,7 +44,7 @@ public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
-open scoped Real Topology
+open scoped Real Topology ComplexConjugate
 
 namespace DLMF.Airy
 
@@ -508,6 +511,202 @@ theorem ComplexBiZeros.infinite {f : ℂ → ℂ} {F : ℂ → ℂ} {θ : ℝ} (
   have d2 : -1 < (m : ℤ) - n := by exact_mod_cast c2
   omega
 
+namespace ComplexBiZeros
+
+/-- The product of three points in the upper zero sector has negative real part. -/
+private lemma re_triple_mul_neg {a b c : ℂ}
+    (ha : arg a ∈ Ioo (π / 3) (π / 2))
+    (hb : arg b ∈ Ioo (π / 3) (π / 2))
+    (hc : arg c ∈ Ioo (π / 3) (π / 2)) : (a * b * c).re < 0 := by
+  have hπ := Real.pi_pos
+  have hne (z : ℂ) (hz : arg z ∈ Ioo (π / 3) (π / 2)) : z ≠ 0 := by
+    rintro rfl
+    rw [arg_zero] at hz
+    linarith [hz.1]
+  have hfactor : a * b * c = ((‖a‖ * ‖b‖ * ‖c‖ : ℝ) : ℂ) *
+      exp (((arg a + arg b + arg c : ℝ) : ℂ) * I) := by
+    push_cast
+    rw [add_mul, add_mul, exp_add, exp_add]
+    calc
+      _ = (‖a‖ * exp (arg a * I)) * (‖b‖ * exp (arg b * I)) *
+          (‖c‖ * exp (arg c * I)) := by simp only [norm_mul_exp_arg_mul_I]
+      _ = _ := by ring
+  rw [hfactor, re_ofReal_mul, exp_ofReal_mul_I_re]
+  exact mul_neg_of_pos_of_neg
+    (mul_pos (mul_pos (norm_pos_iff.mpr (hne a ha)) (norm_pos_iff.mpr (hne b hb)))
+      (norm_pos_iff.mpr (hne c hc)))
+    (Real.cos_neg_of_pi_div_two_lt_of_lt
+      (by linarith [ha.1, hb.1, hc.1]) (by linarith [ha.2, hb.2, hc.2]))
+
+/-- For a nondegenerate chord between equal-modulus points in the upper zero sector,
+the coefficient of the Airy equation pulled back to the chord has positive real part. -/
+private lemma re_chord_coefficient_pos {a b : ℂ}
+    (ha : arg a ∈ Ioo (π / 3) (π / 2))
+    (hb : arg b ∈ Ioo (π / 3) (π / 2)) (hab : a ≠ b) (hn : ‖a‖ = ‖b‖)
+    {t : ℝ} (ht : t ∈ Icc 0 1) :
+    ((b - a) ^ 2 * (a + (t : ℂ) * (b - a))).re > 0 := by
+  have hπ := Real.pi_pos
+  have ha0 : a ≠ 0 := by
+    rintro rfl
+    rw [arg_zero] at ha
+    linarith [ha.1]
+  let d := b - a
+  have hd : d ≠ 0 := sub_ne_zero.mpr hab.symm
+  have H : a * b * conj d = -d * (‖a‖ ^ 2 : ℝ) := by
+    dsimp only [d]
+    rw [map_sub]
+    calc
+      _ = a * (b * conj b) - b * (a * conj a) := by ring
+      _ = _ := by rw [mul_conj', mul_conj', ← hn]; push_cast; ring
+  have H' : a * b * (‖d‖ ^ 2 : ℝ) = -d ^ 2 * (‖a‖ ^ 2 : ℝ) := by
+    rw [ofReal_pow, ← mul_conj']
+    linear_combination d * H
+  have hr : 0 < ‖d‖ ^ 2 / ‖a‖ ^ 2 := div_pos (by positivity) (by positivity)
+  have hd2 : d ^ 2 = -((‖d‖ ^ 2 / ‖a‖ ^ 2 : ℝ) : ℂ) * (a * b) := by
+    push_cast
+    rw [← neg_div, div_mul_eq_mul_div,
+      eq_div_iff (pow_ne_zero _ (ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr ha0)))]
+    push_cast at H'
+    linear_combination H'
+  change 0 < (d ^ 2 * (a + (t : ℂ) * d)).re
+  rw [hd2, show a + (t : ℂ) * d = ((1 - t : ℝ) : ℂ) * a + (t : ℂ) * b by
+      dsimp only [d]; push_cast; ring]
+  have hleft : (a * b * a).re < 0 := re_triple_mul_neg ha hb ha
+  have hright : (a * b * b).re < 0 := re_triple_mul_neg ha hb hb
+  have heq : (((a * b) * (((1 - t : ℝ) : ℂ) * a + (t : ℂ) * b))).re =
+      (1 - t) * (a * b * a).re + t * (a * b * b).re := by
+    simp only [mul_add, add_re, mul_left_comm (a * b), re_ofReal_mul]
+  rw [mul_assoc, ← ofReal_neg, re_ofReal_mul, heq]
+  apply mul_pos_of_neg_of_neg (neg_neg_of_pos hr)
+  rcases ht.1.eq_or_lt with ht0 | ht0
+  · rw [← ht0, zero_mul, add_zero, sub_zero, one_mul]
+    exact hleft
+  exact add_neg_of_nonpos_of_neg (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr ht.2) hleft.le)
+    (mul_neg_of_pos_of_neg ht0 hright)
+
+/-- Two distinct points of the same modulus in the upper Airy zero sector cannot both
+be zeros of Bi, or both zeros of Bi'. -/
+private lemma norm_ne_of_ne_of_zeros {a b : ℂ}
+    (ha : arg a ∈ Ioo (π / 3) (π / 2))
+    (hb : arg b ∈ Ioo (π / 3) (π / 2)) (hab : a ≠ b)
+    (hzero : (airyBi a = 0 ∧ airyBi b = 0) ∨
+      (airyBiDeriv a = 0 ∧ airyBiDeriv b = 0)) : ‖a‖ ≠ ‖b‖ := by
+  intro hn
+  let d := b - a
+  let path : ℝ → ℂ := fun t => a + (t : ℂ) * d
+  let u : ℝ → ℂ := fun t => airyBi (path t)
+  let v : ℝ → ℂ := fun t => d * airyBiDeriv (path t)
+  let c : ℝ → ℂ := fun t => d ^ 2 * path t
+  have hp (t : ℝ) : HasDerivAt path d t := by
+    simpa only [path, one_mul, id_eq] using
+      (((hasDerivAt_id (t : ℂ)).comp_ofReal.mul_const d).const_add a)
+  have hu (t : ℝ) : HasDerivAt u (v t) t := by
+    simpa only [u, v, mul_comm, Function.comp_apply] using!
+      (hasDerivAt_airyBi (path t)).comp t (hp t)
+  have hv (t : ℝ) : HasDerivAt v (c t * u t) t := by
+    apply (((hasDerivAt_airyBiDeriv (path t)).comp t (hp t)).const_mul d).congr_deriv
+    dsimp only [c, u, pow_two]
+    ring
+  let energy : ℝ → ℝ := fun t => (c t).re * ‖u t‖ ^ 2 + ‖v t‖ ^ 2
+  let boundary : ℝ → ℝ := fun t => (v t * conj (u t)).re
+  have hD (t : ℝ) : HasDerivAt boundary (energy t) t := by
+    have h := reCLM.hasFDerivAt.comp_hasDerivAt t ((hv t).mul (hu t).star)
+    have he : (c t * u t * conj (u t) + v t * conj (v t)).re = energy t := by
+      rw [mul_assoc, mul_conj', mul_conj', ← ofReal_pow, ← ofReal_pow, add_re,
+        mul_comm (c t), re_ofReal_mul, ofReal_re]
+      exact congrArg (· + ‖v t‖ ^ 2) (mul_comm _ _)
+    exact h.congr_deriv he
+  have h0 : path 0 = a := by simp only [path, ofReal_zero, zero_mul, add_zero]
+  have h1 : path 1 = b := by simp only [path, ofReal_one, one_mul, d, add_sub_cancel]
+  have hend : boundary 0 = 0 ∧ boundary 1 = 0 := by
+    rcases hzero with ⟨hza, hzb⟩ | ⟨hza, hzb⟩
+    · simp only [boundary, u, h0, h1, hza, hzb, map_zero, mul_zero, zero_re, and_self]
+    · simp only [boundary, v, h0, h1, hza, hzb, mul_zero, zero_mul, zero_re, and_self]
+  have hpos (t : ℝ) (ht : t ∈ Icc 0 1) : 0 < energy t := by
+    have hcp : 0 < (c t).re := re_chord_coefficient_pos ha hb hab hn ht
+    have htwo : u t ≠ 0 ∨ v t ≠ 0 := by
+      by_contra! h
+      have hW := wronskian_airyAi_airyBi (path t)
+      have hnzero : d ≠ 0 := sub_ne_zero.mpr hab.symm
+      have hderiv : airyBiDeriv (path t) = 0 := (mul_eq_zero.mp h.2).resolve_left hnzero
+      have hvalue : airyBi (path t) = 0 := h.1
+      rw [hvalue, hderiv, mul_zero, mul_zero, sub_self] at hW
+      exact (div_ne_zero one_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero)) hW.symm
+    rcases htwo with h | h
+    · exact add_pos_of_pos_of_nonneg (mul_pos hcp (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr h)))
+        (sq_nonneg _)
+    · exact add_pos_of_nonneg_of_pos (mul_nonneg hcp.le (sq_nonneg _))
+        (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr h))
+  have hM : StrictMonoOn boundary (Icc 0 1) :=
+    strictMonoOn_of_deriv_pos (convex_Icc _ _)
+      (fun t _ => (hD t).continuousAt.continuousWithinAt) fun t ht => by
+        rw [(hD t).deriv]
+        exact hpos t (interior_subset ht)
+  have hlt := hM (show (0 : ℝ) ∈ Icc 0 1 from ⟨le_rfl, zero_le_one⟩)
+    (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩) zero_lt_one
+  rw [hend.1, hend.2] at hlt
+  exact lt_irrefl _ hlt
+
+/-- An infinite upper zero set of an entire function with distinct zero moduli is enumerated
+by the number of strictly smaller moduli. -/
+private lemma spec_and_enumeration {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    (hf₀ : f 0 ≠ 0) (hinf : (airyUpperZeroSet f).Infinite)
+    (hnorm : Set.InjOn (fun z : ℂ => ‖z‖) (airyUpperZeroSet f)) :
+    (∀ k ≥ 1, airyComplexZero f k ∈ airyUpperZeroSet f) ∧
+      StrictMonoOn (fun k => ‖airyComplexZero f k‖) (Ici 1) ∧
+      ∀ z ∈ airyUpperZeroSet f, ∃ k : ℕ, 1 ≤ k ∧ airyComplexZero f k = z := by
+  let S : Set ℂ := airyUpperZeroSet f
+  let R : ℝ → Set ℂ := fun r => {w | w ∈ S ∧ ‖w‖ < r}
+  let M : Set ℝ := (fun z : ℂ => ‖z‖) '' S
+  have hfinite (r : ℝ) : (R r).Finite := by
+    -- TauCeti's isolated-zero theorem gives finiteness on a closed ball.
+    have ha : AnalyticOnNhd ℂ f univ := fun z _ => hf.analyticAt z
+    exact (ha.finite_setOf_mem_and_eq_zero_of_isCompact isPreconnected_univ
+      (mem_univ (0 : ℂ)) hf₀ (isCompact_closedBall 0 r) (subset_univ _)).subset
+        fun w hw => ⟨mem_closedBall_zero_iff.mpr hw.2.le, hw.1.2.2⟩
+  have hM (r : ℝ) : M ∩ Iio r = (fun z : ℂ => ‖z‖) '' R r := by
+    ext x
+    constructor
+    · rintro ⟨⟨z, hz, rfl⟩, hlt⟩
+      exact ⟨z, ⟨hz, hlt⟩, rfl⟩
+    · rintro ⟨z, ⟨hz, hlt⟩, rfl⟩
+      exact ⟨⟨z, hz, rfl⟩, hlt⟩
+  have hMinf : M.Infinite := hinf.image hnorm
+  have hMfin (r : ℝ) : (M ∩ Iio r).Finite := hM r ▸ (hfinite r).image _
+  have hrinj (r : ℝ) : Set.InjOn (fun z : ℂ => ‖z‖) (R r) :=
+    hnorm.mono fun _ hw => hw.1
+  have hrank (k : ℕ) : ∃ z ∈ S, (R ‖z‖).ncard = k := by
+    obtain ⟨r, ⟨z, hz, rfl⟩, hc⟩ := ODE.exists_encard_inter_Iio_eq hMinf hMfin k
+    rw [hM, (hrinj _).encard_image, ← (hfinite _).cast_ncard_eq] at hc
+    exact ⟨z, hz, by exact_mod_cast hc⟩
+  have hchoose (k : ℕ) :
+      airyComplexZero f k ∈ S ∧ (R ‖airyComplexZero f k‖).ncard = k - 1 :=
+    Classical.epsilon_spec (hrank (k - 1))
+  have hlt {z w : ℂ} (hz : z ∈ S) (h : ‖z‖ < ‖w‖) : (R ‖z‖).ncard < (R ‖w‖).ncard := by
+    apply Set.ncard_lt_ncard _ (hfinite _)
+    exact Set.ssubset_iff_exists.mpr
+      ⟨fun _ hv => ⟨hv.1, hv.2.trans h⟩, z, ⟨hz, h⟩, fun hz' => lt_irrefl _ hz'.2⟩
+  refine ⟨fun k _ => (hchoose k).1, ?_, ?_⟩
+  · intro k hk j hj hkj
+    by_contra! hle
+    have hcard : (R ‖airyComplexZero f j‖).ncard ≤ (R ‖airyComplexZero f k‖).ncard :=
+      Set.ncard_le_ncard (fun _ hv => ⟨hv.1, hv.2.trans_le hle⟩) (hfinite _)
+    rw [(hchoose j).2, (hchoose k).2] at hcard
+    have hk' : 1 ≤ k := hk
+    omega
+  · intro z hz
+    let k := (R ‖z‖).ncard + 1
+    refine ⟨k, Nat.succ_pos _, hnorm (hchoose k).1 hz ?_⟩
+    have hcard : (R ‖airyComplexZero f k‖).ncard = (R ‖z‖).ncard := by
+      rw [(hchoose k).2]
+      exact Nat.add_sub_cancel _ _
+    rcases lt_trichotomy ‖airyComplexZero f k‖ ‖z‖ with h | h | h
+    · exact False.elim ((hlt (hchoose k).1 h).ne hcard)
+    · exact h
+    · exact False.elim ((hlt hz h).ne hcard.symm)
+
+end ComplexBiZeros
+
 end UpperZeros
 
 /-- The nonreal-zero sectors of Bi and Bi', DLMF §9.9(i). -/
@@ -536,16 +735,32 @@ theorem airyBi_infinite_complex_zeros :
       exp_neg, exp_pi_div_two_mul_I, inv_I]
   rw [this]; field_simp; push_cast; ring_nf
 
+/-- Upper-sector zeros of airyBi have an exhaustive increasing-modulus enumeration. -/
+private lemma ComplexBiZeros.bi_spec_and_enumeration :
+    (∀ k ≥ 1, airyBiComplexZero k ∈ airyUpperZeroSet airyBi) ∧
+      StrictMonoOn (fun k => ‖airyBiComplexZero k‖) (Ici 1) ∧
+      ∀ z ∈ airyUpperZeroSet airyBi, ∃ k : ℕ, 1 ≤ k ∧ airyBiComplexZero k = z := by
+  have hpos : 0 < (airyBi 0).re := by
+    simpa only [DLMF.Airy.Real.airyBi, ofReal_zero] using
+      (DLMF.Airy.Real.airyBi_pos (show (0 : ℝ) ≤ 0 from le_rfl))
+  have hne : airyBi 0 ≠ 0 := fun h => hpos.ne' (congrArg Complex.re h)
+  apply ComplexBiZeros.spec_and_enumeration
+    differentiable_airyBi hne airyBi_infinite_complex_zeros
+  intro a ha b hb hn
+  by_contra hab
+  exact ComplexBiZeros.norm_ne_of_ne_of_zeros ⟨ha.1, ha.2.1⟩ ⟨hb.1, hb.2.1⟩ hab
+    (Or.inl ⟨ha.2.2, hb.2.2⟩) hn
+
 /-- The upper-sector complex-zero specification, DLMF §9.9(i). -/
 theorem airyBiComplexZero_spec {k : ℕ} (hk : 1 ≤ k) :
-    airyBiComplexZero k ∈ airyUpperZeroSet airyBi := by
-  sorry
+    airyBiComplexZero k ∈ airyUpperZeroSet airyBi :=
+  ComplexBiZeros.bi_spec_and_enumeration.1 k hk
 
 /-- Complex-zero enumeration in increasing modulus, DLMF §9.9(i). -/
 theorem airyBiComplexZero_enumeration :
     StrictMonoOn (fun k => ‖airyBiComplexZero k‖) (Ici 1) ∧
-      ∀ z ∈ airyUpperZeroSet airyBi, ∃ k : ℕ, 1 ≤ k ∧ airyBiComplexZero k = z := by
-  sorry
+      ∀ z ∈ airyUpperZeroSet airyBi, ∃ k : ℕ, 1 ≤ k ∧ airyBiComplexZero k = z :=
+  ComplexBiZeros.bi_spec_and_enumeration.2
 
 /-- The nonreal-zero sectors of Bi and Bi', DLMF §9.9(i). -/
 theorem airyBiDeriv_complex_zeros_sector {z : ℂ} (hz : airyBiDeriv z = 0) (him : z.im ≠ 0) :
@@ -573,16 +788,32 @@ theorem airyBiDeriv_infinite_complex_zeros :
       exp_pi_div_two_mul_I]
   rw [this]; field_simp; push_cast; ring_nf
 
+/-- Upper-sector zeros of airyBiDeriv have an exhaustive increasing-modulus enumeration. -/
+private lemma ComplexBiZeros.biDeriv_spec_and_enumeration :
+    (∀ k ≥ 1, airyBiDerivComplexZero k ∈ airyUpperZeroSet airyBiDeriv) ∧
+      StrictMonoOn (fun k => ‖airyBiDerivComplexZero k‖) (Ici 1) ∧
+      ∀ z ∈ airyUpperZeroSet airyBiDeriv, ∃ k : ℕ, 1 ≤ k ∧ airyBiDerivComplexZero k = z := by
+  have hpos : 0 < (airyBiDeriv 0).re := by
+    simpa only [DLMF.Airy.Real.airyBiDeriv, ofReal_zero] using
+      DLMF.Airy.Real.airyBiDeriv_zero_pos
+  have hne : airyBiDeriv 0 ≠ 0 := fun h => hpos.ne' (congrArg Complex.re h)
+  apply ComplexBiZeros.spec_and_enumeration
+    (fun z => (hasDerivAt_airyBiDeriv z).differentiableAt) hne airyBiDeriv_infinite_complex_zeros
+  intro a ha b hb hn
+  by_contra hab
+  exact ComplexBiZeros.norm_ne_of_ne_of_zeros ⟨ha.1, ha.2.1⟩ ⟨hb.1, hb.2.1⟩ hab
+    (Or.inr ⟨ha.2.2, hb.2.2⟩) hn
+
 /-- The upper-sector complex-zero specification, DLMF §9.9(i). -/
 theorem airyBiDerivComplexZero_spec {k : ℕ} (hk : 1 ≤ k) :
-    airyBiDerivComplexZero k ∈ airyUpperZeroSet airyBiDeriv := by
-  sorry
+    airyBiDerivComplexZero k ∈ airyUpperZeroSet airyBiDeriv :=
+  ComplexBiZeros.biDeriv_spec_and_enumeration.1 k hk
 
 /-- Complex-zero enumeration in increasing modulus, DLMF §9.9(i). -/
 theorem airyBiDerivComplexZero_enumeration :
     StrictMonoOn (fun k => ‖airyBiDerivComplexZero k‖) (Ici 1) ∧
-      ∀ z ∈ airyUpperZeroSet airyBiDeriv, ∃ k : ℕ, 1 ≤ k ∧ airyBiDerivComplexZero k = z := by
-  sorry
+      ∀ z ∈ airyUpperZeroSet airyBiDeriv, ∃ k : ℕ, 1 ≤ k ∧ airyBiDerivComplexZero k = z :=
+  ComplexBiZeros.biDeriv_spec_and_enumeration.2
 
 /-- The phases at the zeros: `θ(a_k) = kπ` and `φ(a'_{k+1}) = kπ` (DLMF 9.9.1). -/
 @[dlmf 9.9.E1]

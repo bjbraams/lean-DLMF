@@ -71,7 +71,7 @@ theorem laplace_hasAsymptoticExpansion_of_contDiffOn {q : ℝ → E} {c r : ℝ}
       refine IsBigO.of_bound (C / n !) ?_
       filter_upwards [hmem] with t ht
       have ht' : t ∈ Icc 0 r := Ioo_subset_Icc_self ht
-      have hb := taylor_mean_remainder_bound hr.le (hq.of_le (mod_cast le_top)) ht' hC
+      have hb := taylor_mean_remainder_bound (hq.of_le (mod_cast le_top)) ht' hC
       have heq : taylorWithinEval q n (Icc 0 r) 0 t = ∑ k ∈ range (n + 1),
           t ^ (((k : ℝ) + 1) - 1) • (((k ! : ℝ)⁻¹) • d k) := by
         rw [taylor_within_apply]

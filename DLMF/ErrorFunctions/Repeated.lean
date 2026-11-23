@@ -311,7 +311,9 @@ theorem iteratedErfc_tail (n : ℕ) (z : ℂ) :
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
       ((hcont.comp (by fun_prop : Continuous fun t : ℝ => z+(t:ℂ))).intervalIntegrable _ _)]
     simp; ring
-  unfold HasIntegralAtTop
+  refine ⟨fun R _ =>
+    (hcont.comp (by fun_prop : Continuous fun t : ℝ => z + (t : ℂ))).intervalIntegrable 0 R,
+    ?_⟩
   simp_rw [hR]
   simpa using (tendsto_iteratedErfc_add_atTop n z).const_sub (iteratedErfc n z)
 

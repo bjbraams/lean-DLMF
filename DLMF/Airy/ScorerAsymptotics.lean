@@ -580,7 +580,7 @@ open Complex
 theorem ScorerPrimitive.exists_of_eventually_sector {α : ℝ} {p : ℂ → Prop}
     (h : ∀ᶠ z in airySector α, p z) :
     ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → z ≠ 0 → |arg z| ≤ α → p z := by
-  rw [airySector, eventually_inf_principal] at h
+  rw [airySector, DLMF.Core.sector, eventually_inf_principal] at h
   obtain ⟨t, ht, hsub⟩ := h
   obtain ⟨R, hR⟩ := mem_atTop_sets.1 ht
   exact ⟨R, fun z hz hz0 harg => hsub (hR _ hz) ⟨hz0, harg⟩⟩

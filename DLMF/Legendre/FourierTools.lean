@@ -717,7 +717,7 @@ theorem BoundaryIntegral.side {ν μ : ℂ} (hμ : -1/2 < μ.re) (ha : 0 < (ν+�
       refine mem_slitPlane_iff.mpr (Or.inr ?_)
       simp [z]; exact ⟨hσ0, e3'.ne'⟩
     exact tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi 0 hint tendsto_id)
-      (olverQ_complex_integral hμ h1 hzs)
+      (olverQ_complex_integral hμ h1 hzs).tendsto
   refine ⟨?_, hDCT.congr' hval⟩
   refine Integrable.mono' hBint ?_ ((ae_restrict_iff' measurableSet_Ioi).mpr
     (Eventually.of_forall fun t ht => le_of_tendsto (hlim_pt t).norm
@@ -803,7 +803,7 @@ theorem ferrersQ_complex_integral {ν μ : ℂ} (hμ : -1/2 < μ.re) (h0 : -1 < 
   have hint : IntegrableOn (fun t => Gamma (ν+μ+1)/2*(E⁻¹*BoundaryIntegral.sideKernel ν μ 1 θ t +
       E*BoundaryIntegral.sideKernel ν μ (-1) θ t)) (Ioi 0) :=
     ((hIp.const_mul _).add (hIm.const_mul _)).const_mul _
-  have hlim := intervalIntegral_tendsto_integral_Ioi 0 hint tendsto_id
+  have hlim := hasIntegralAtTop_of_integrableOn hint
   have hv : ∫ t in Ioi 0, Gamma (ν+μ+1)/2*(E⁻¹*BoundaryIntegral.sideKernel ν μ 1 θ t +
       E*BoundaryIntegral.sideKernel ν μ (-1) θ t) = ferrersQ ν μ (Real.cos θ) := by
     rw [integral_const_mul, integral_add (hIp.const_mul _) (hIm.const_mul _), integral_const_mul,

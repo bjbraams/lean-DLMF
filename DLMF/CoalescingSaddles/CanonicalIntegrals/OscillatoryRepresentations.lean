@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.CanonicalIntegrals.ContoursAndSymmetries
+public import DLMF.CoalescingSaddles.CanonicalIntegrals.HyperbolicUmbilicSextic
+import DLMF.CoalescingSaddles.CanonicalIntegrals.CubicAiryRotation
 import DLMF.CoalescingSaddles.CanonicalIntegrals.PearceyBessel
 
 /-!
@@ -26,8 +27,7 @@ yields the one-dimensional umbilic representations and the Bessel-function speci
   (DLMF 36.2.10, 36.2.11).
 * `ellipticUmbilicIntegral_eq_contour`, `ellipticUmbilicIntegral_eq_airy`: single-integral
   representations of `Ψ^{(E)}` (DLMF 36.2.6, 36.2.7).
-* `hyperbolicUmbilicIntegral_eq_contour`, `hyperbolicUmbilicIntegral_eq_airy`: single-integral
-  representations of `Ψ^{(H)}` (DLMF 36.2.8, 36.2.9).
+* `hyperbolicUmbilicIntegral_eq_airy`: the fold-Airy representation of `Ψ^{(H)}` (DLMF 36.2.9).
 * `hasIntegralWholeLine_pearcey`: the Pearcey integral as an improper integral (DLMF 36.2.14).
 * `cuspoidIntegral_two_zero_left`: `Ψ₂(0, y)` in terms of `J_{±1/4}` (DLMF 36.2.19).
 * `ellipticUmbilicIntegral_z_zero`: `Ψ^{(E)}(x, y, 0)` in terms of `Ai` and `Bi` (DLMF 36.2.20).
@@ -289,21 +289,25 @@ private lemma hasIntegralWholeLine_exp_cuspoidPotential (K : ℕ) (x : Fin K →
       (∫ r : ℝ, cuspoidContourDir K r *
         exp (I * κ * cuspoidPotential K (cuspoidContour K r) x)) := by
   have hint := integrable_cuspoidIntegrand K x hκ
-  refine ⟨_, _, tendsto_intervalIntegral_cuspoidPotential_atBot K x hκ,
-      tendsto_intervalIntegral_cuspoidPotential_atTop K x hκ, ?_⟩
-  exact intervalIntegral.integral_Iic_add_Ioi hint.integrableOn hint.integrableOn
+  have hc : Continuous (fun t : ℝ => exp (I * κ * cuspoidPotential K t x)) := by
+    unfold cuspoidPotential
+    fun_prop
+  exact ⟨_, _, ⟨fun R _ => hc.intervalIntegrable R 0,
+        tendsto_intervalIntegral_cuspoidPotential_atBot K x hκ⟩,
+    ⟨fun R _ => hc.intervalIntegrable 0 R, tendsto_intervalIntegral_cuspoidPotential_atTop K x hκ⟩,
+    intervalIntegral.integral_Iic_add_Ioi hint.integrableOn hint.integrableOn⟩
 
 /-- A constant factor passes through an improper whole-line integral. -/
 private lemma hasIntegralWholeLine_const_mul {f : ℝ → ℂ} {v : ℂ} (c : ℂ)
     (h : HasIntegralWholeLine f v) : HasIntegralWholeLine (fun t => c * f t) (c * v) := by
   obtain ⟨u, w, hu, hw, huw⟩ := h
   refine ⟨c * u, c * w, ?_, ?_, by rw [← huw]; ring⟩
-  · unfold HasIntegralAtBot at hu ⊢
+  · refine ⟨fun _ hR => (hu.intervalIntegrable hR).const_mul c, ?_⟩
     simp_rw [intervalIntegral.integral_const_mul]
-    exact hu.const_mul c
-  · unfold HasIntegralAtTop at hw ⊢
+    exact hu.tendsto.const_mul c
+  · refine ⟨fun _ hR => (hw.intervalIntegrable hR).const_mul c, ?_⟩
     simp_rw [intervalIntegral.integral_const_mul]
-    exact hw.const_mul c
+    exact hw.tendsto.const_mul c
 
 /-- The improper real integral `∫_{-∞}^{∞} exp(iΦ_K(t; x)) dt` converges (both tails separately)
 to the rotated-contour integral `Ψ_K(x)` (DLMF 36.2.4; contour rotation, Jordan's lemma). -/
@@ -312,15 +316,6 @@ theorem hasIntegralWholeLine_cuspoidIntegral (K : ℕ) (x : Fin K → ℝ) :
     HasIntegralWholeLine (fun t : ℝ => exp (I * cuspoidPotential K t x))
       (cuspoidIntegral K x) := by
   simpa [cuspoidIntegral] using hasIntegralWholeLine_exp_cuspoidPotential K x one_pos
-
-/-- DLMF 36.2.5 for `U = H` as an iterated improper integral: for each real `t` the inner
-`s`-integral converges, and the outer `t`-integral of the result converges to `Ψ^{(H)}(x)`. -/
-@[dlmf 36.2.E5]
-theorem hasIteratedIntegral_hyperbolicUmbilicIntegral (x y z : ℝ) :
-    ∃ g : ℝ → ℂ, (∀ t : ℝ, HasIntegralWholeLine
-        (fun s : ℝ => exp (I * hyperbolicUmbilicPotential s t x y z)) (g t)) ∧
-      HasIntegralWholeLine g (hyperbolicUmbilicIntegral x y z) := by
-  sorry
 
 /-- DLMF 36.2.5 for `U = E` as an iterated improper integral: for each real `t` the inner
 `s`-integral converges, and the outer `t`-integral of the result converges to `Ψ^{(E)}(x)`. -/
@@ -354,15 +349,6 @@ theorem hasIntegralWholeLine_cuspoidDiffraction (K : ℕ) (x : Fin K → ℝ) {k
       (cuspoidDiffraction K x k) :=
   hasIntegralWholeLine_const_mul _ (hasIntegralWholeLine_exp_cuspoidPotential K x hk)
 
-/-- DLMF 36.2.11 (`U = H`): `k ∫∫ exp(ikΦ^{(H)}) ds dt` as an iterated improper integral
-converges to `Ψ^{(H)}(x; k)` for `k > 0`. -/
-@[dlmf 36.2.E11]
-theorem hasIteratedIntegral_hyperbolicUmbilicDiffraction (x y z : ℝ) {k : ℝ} (hk : 0 < k) :
-    ∃ g : ℝ → ℂ, (∀ t : ℝ, HasIntegralWholeLine
-        (fun s : ℝ => (k : ℂ) * exp (I * k * hyperbolicUmbilicPotential s t x y z)) (g t)) ∧
-      HasIntegralWholeLine g (hyperbolicUmbilicDiffraction x y z k) := by
-  sorry
-
 /-- DLMF 36.2.11 (`U = E`): `k ∫∫ exp(ikΦ^{(E)}) ds dt` as an iterated improper integral
 converges to `Ψ^{(E)}(x; k)` for `k > 0`. -/
 @[dlmf 36.2.E11]
@@ -371,237 +357,6 @@ theorem hasIteratedIntegral_ellipticUmbilicDiffraction (x y z : ℝ) {k : ℝ} (
         (fun s : ℝ => (k : ℂ) * exp (I * k * ellipticUmbilicPotential s t x y z)) (g t)) ∧
       HasIntegralWholeLine g (ellipticUmbilicDiffraction x y z k) := by
   sorry
-
-/-! ### The fold with a complex coefficient; Fubini for the hyperbolic umbilic -/
-
-/-- `Im t³ = |r|³` on the cubic V-contour `t = cuspoidContour 1 r`. -/
-private lemma im_cuspoidContour_one_pow_three (r : ℝ) : (cuspoidContour 1 r ^ 3).im = |r| ^ 3 := by
-  have h := cuspoidContour_pow 1 r
-  norm_num at h
-  rw [h, I_mul_im, ← ofReal_pow, ofReal_re]
-
-/-- Elementary bound `B a² + A a ≤ a³ - a²/2 + (B + 1)³ + A²/2` for `a, A, B ≥ 0`. -/
-private lemma mul_sq_add_mul_le_cube_bound {a A B : ℝ} (ha : 0 ≤ a) (hB : 0 ≤ B) :
-    B * a ^ 2 + A * a ≤ a ^ 3 - a ^ 2 / 2 + (B + 1) ^ 3 + A ^ 2 / 2 := by
-  have h1 : A * a ≤ a ^ 2 / 2 + A ^ 2 / 2 := by nlinarith [sq_nonneg (A - a)]
-  have h2 : 0 ≤ a ^ 2 * (a - (B + 1)) + (B + 1) ^ 3 := by
-    rcases le_total (B + 1) a with h | h
-    · have : 0 ≤ a ^ 2 * (a - (B + 1)) := mul_nonneg (sq_nonneg a) (by linarith)
-      nlinarith [pow_nonneg (by linarith : (0 : ℝ) ≤ B + 1) 3]
-    · have ha2 : a ^ 2 ≤ (B + 1) ^ 2 := by nlinarith
-      have : a ^ 2 * (B + 1 - a) ≤ (B + 1) ^ 2 * (B + 1) :=
-        mul_le_mul ha2 (by linarith) (by linarith) (sq_nonneg _)
-      nlinarith
-  nlinarith
-
-/-- `Im(c t) ≥ -‖c‖ |r|` on the cubic V-contour. -/
-private lemma neg_norm_mul_le_im_mul_cuspoidContour_one (c : ℂ) (r : ℝ) :
-    -(‖c‖ * |r|) ≤ (c * cuspoidContour 1 r).im := by
-  have := neg_abs_le (c * cuspoidContour 1 r).im
-  have h2 := abs_im_le_norm (c * cuspoidContour 1 r)
-  rw [norm_mul, norm_cuspoidContour] at h2
-  linarith
-
-/-- Gaussian bound for the cubic integrand with a complex linear coefficient. -/
-private lemma norm_foldContourIntegrand_le (c : ℂ) (r : ℝ) :
-    ‖cuspoidContourDir 1 r * exp (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r))‖ ≤
-      Real.exp (1 + ‖c‖ ^ 2 / 2) * Real.exp (-(1 / 2) * r ^ 2) := by
-  rw [norm_mul, norm_cuspoidContourDir, one_mul, norm_exp, ← Real.exp_add]
-  apply Real.exp_le_exp.mpr
-  have hre : (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r)).re =
-      -((cuspoidContour 1 r ^ 3).im + (c * cuspoidContour 1 r).im) := by
-    simp [mul_re, add_im]
-  rw [hre, im_cuspoidContour_one_pow_three]
-  have h1 := neg_norm_mul_le_im_mul_cuspoidContour_one c r
-  have h2 := mul_sq_add_mul_le_cube_bound (A := ‖c‖) (abs_nonneg r) (le_refl (0 : ℝ))
-  rw [sq_abs] at h2
-  nlinarith
-
-/-- Measurability of the cubic integrand with complex linear coefficient. -/
-private lemma measurable_foldContourIntegrand (c : ℂ) :
-    Measurable fun r : ℝ =>
-      cuspoidContourDir 1 r * exp (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r)) :=
-  (measurable_cuspoidContourDir 1).mul (measurable_exp.comp (measurable_const.mul
-    (((measurable_cuspoidContour 1).pow_const 3).add
-      (measurable_const.mul (measurable_cuspoidContour 1)))))
-
-/-- Integrability of the cubic integrand with complex linear coefficient. -/
-private lemma integrable_foldContourIntegrand (c : ℂ) :
-    Integrable fun r : ℝ =>
-      cuspoidContourDir 1 r * exp (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r)) :=
-  Integrable.mono' ((integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2)).const_mul _)
-    (measurable_foldContourIntegrand c).aestronglyMeasurable
-    (ae_of_all _ fun r => by simpa using norm_foldContourIntegrand_le c r)
-
-/-- The fold integral with a complex linear coefficient:
-`∫ exp(i(t³ + ct)) dt = (2π/3^{1/3}) Ai(c/3^{1/3})` over the cubic V-contour (36.2.13 for
-complex `c`). -/
-private lemma integral_foldContourIntegrand_eq_airyAi (c : ℂ) :
-    ∫ r : ℝ, cuspoidContourDir 1 r *
-        exp (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r)) =
-      2 * π / (((3 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ) *
-        DLMF.Airy.airyAi (c / (((3 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ)) := by
-  set a : ℝ := (3 : ℝ) ^ (1 / 3 : ℝ) with ha_def
-  have ha : 0 < a := by positivity
-  have ha3 : (a : ℂ) ^ 3 = 3 := by
-    have : a ^ 3 = 3 := by
-      rw [ha_def, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
-    exact_mod_cast this
-  have ha0 : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
-  set w : ℂ := c / a with hw_def
-  have hw : (a : ℂ) * w = c := by rw [hw_def]; field_simp
-  clear_value w
-  set Kf : ℂ → ℂ := fun t => exp (t ^ 3 / 3 - w * t) with hKf
-  set F : ℝ → ℂ := fun r => cuspoidContourDir 1 r *
-    exp (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r)) with hF
-  have hint : Integrable F := integrable_foldContourIntegrand c
-  set u : ℂ := exp (((π / 6 : ℝ) : ℂ) * I) with hu
-  have hu3 : u ^ 3 = I := DLMF.Airy.IntegralRepresentation.exp_sixth_cube
-  have hθ : (cuspoidAngle 1 : ℂ) = ((π / 6 : ℝ) : ℂ) := by
-    unfold cuspoidAngle; push_cast; ring
-  have hv : exp (((-π / 3 : ℝ) : ℂ) * I) = -I * u := DLMF.Airy.IntegralRepresentation.exp_neg_third
-  have hv' : exp (((π / 3 : ℝ) : ℂ) * I) = u ^ 2 := by
-    rw [hu, ← exp_nat_mul]; congr 1; push_cast; ring
-  have hm : exp (-(cuspoidAngle 1 : ℂ) * I) = -I * u ^ 2 := by
-    rw [neg_mul, exp_neg, hθ, ← hu]
-    refine inv_eq_of_mul_eq_one_right ?_
-    linear_combination (-I) * hu3 - I_sq
-  -- the right ray
-  set g : ℝ → ℂ := fun ρ : ℝ =>
-    exp (((-π / 3 : ℝ) : ℂ) * I) * Kf ((ρ : ℂ) * exp (((-π / 3 : ℝ) : ℂ) * I)) with hg
-  have hR : ∫ r in Ioi (0 : ℝ), F r =
-      I * (a⁻¹ : ℝ) * DLMF.Airy.rayIntegral Kf (-π / 3) 0 := by
-    have h1 : ∀ r ∈ Ioi (0 : ℝ), F r = I * g (a * r) := by
-      intro r hr
-      simp only [hF, hg, hKf]
-      rw [cuspoidContour, cuspoidContourDir_of_nonneg 1 (le_of_lt hr), hθ, hv, ← hu]
-      have e : I * (((r : ℂ) * u) ^ 3 + c * ((r : ℂ) * u)) =
-          (((a * r : ℝ) : ℂ) * (-I * u)) ^ 3 / 3 - w * (((a * r : ℝ) : ℂ) * (-I * u)) := by
-        push_cast
-        linear_combination ((a : ℂ) ^ 3 * (r : ℂ) ^ 3 * I * u ^ 3 / 3) * I_sq +
-          (-(r : ℂ) ^ 3 * I * u ^ 3 / 3) * ha3 + (-I * r * u) * hw
-      rw [e]
-      linear_combination (u * exp ((((a * r : ℝ) : ℂ) * (-I * u)) ^ 3 / 3 -
-        w * (((a * r : ℝ) : ℂ) * (-I * u)))) * I_sq
-    rw [setIntegral_congr_fun measurableSet_Ioi h1, integral_const_mul,
-      integral_comp_mul_left_Ioi g 0 ha, mul_zero, hg, DLMF.Airy.rayIntegral, Complex.real_smul]
-    ring
-  -- the left ray
-  set g' : ℝ → ℂ := fun ρ : ℝ =>
-    exp (((π / 3 : ℝ) : ℂ) * I) * Kf ((ρ : ℂ) * exp (((π / 3 : ℝ) : ℂ) * I)) with hg'
-  have hL : ∫ r in Iic (0 : ℝ), F r =
-      -I * (a⁻¹ : ℝ) * DLMF.Airy.rayIntegral Kf (π / 3) 0 := by
-    have := integral_comp_neg_Ioi 0 F
-    rw [neg_zero] at this
-    rw [← this]
-    have h1 : ∀ r ∈ Ioi (0 : ℝ), F (-r) = -I * g' (a * r) := by
-      intro r hr
-      simp only [hF, hg', hKf]
-      rw [cuspoidContour, cuspoidContourDir_of_odd_of_neg (by decide : ¬ Even 1)
-        (by linarith [hr.out] : -r < 0), hm, hv']
-      have e : I * ((((-r : ℝ) : ℂ) * (-I * u ^ 2)) ^ 3 + c * (((-r : ℝ) : ℂ) * (-I * u ^ 2)))
-          = (((a * r : ℝ) : ℂ) * u ^ 2) ^ 3 / 3 - w * (((a * r : ℝ) : ℂ) * u ^ 2) := by
-        push_cast
-        linear_combination ((r : ℂ) ^ 3 * u ^ 6 * (I ^ 2 - 1) + c * r * u ^ 2) * I_sq +
-          (-(r : ℂ) ^ 3 * u ^ 6 / 3) * ha3 + ((r : ℂ) * u ^ 2) * hw
-      rw [e]
-      ring
-    rw [setIntegral_congr_fun measurableSet_Ioi h1, integral_const_mul,
-      integral_comp_mul_left_Ioi g' 0 ha, mul_zero, hg', DLMF.Airy.rayIntegral, Complex.real_smul]
-    ring
-  -- the Airy contour integral as two rays
-  obtain ⟨G, hG⟩ := exists_hasDerivAt_primitive (f := Kf) (by rw [hKf]; fun_prop)
-  have hKc : Continuous Kf := by rw [hKf]; fun_prop
-  have hcont := DLMF.Airy.IntegralRepresentation.contourIntegral_eq_rays hG hKc (-π / 3) (π / 3)
-    (DLMF.Airy.IntegralRepresentation.integrableOn_ray w
-        (DLMF.Airy.IntegralRepresentation.exp_three_mul _ (-1)
-      (by push_cast; ring)))
-    (DLMF.Airy.IntegralRepresentation.integrableOn_ray w
-        (DLMF.Airy.IntegralRepresentation.exp_three_mul _ 0
-      (by push_cast; ring)))
-  have hAi := DLMF.Airy.airyAi_contour_integral w
-  rw [← hKf, hcont] at hAi
-  rw [← intervalIntegral.integral_Iic_add_Ioi hint.integrableOn hint.integrableOn (b := 0),
-    hL, hR, hAi]
-  generalize DLMF.Airy.rayIntegral Kf (-π / 3) 0 = A
-  generalize DLMF.Airy.rayIntegral Kf (π / 3) 0 = B
-  have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
-  push_cast
-  field_simp
-  linear_combination (A - B) * I_sq
-
-/-- `Im(c t) ≥ -|c| |r|` on the cubic V-contour, real `c`. -/
-private lemma neg_abs_mul_le_im_ofReal_mul_cuspoidContour_one (c : ℝ) (r : ℝ) :
-    -(|c| * |r|) ≤ ((c : ℂ) * cuspoidContour 1 r).im := by
-  simpa using neg_norm_mul_le_im_mul_cuspoidContour_one (c : ℂ) r
-
-/-- Gaussian bound for the hyperbolic umbilic integrand on the product of V-contours. -/
-private lemma norm_hyperbolicUmbilicContourIntegrand_le (x y z : ℝ) (p : ℝ × ℝ) :
-    ‖cuspoidContourDir 1 p.1 * cuspoidContourDir 1 p.2 *
-        exp (I * hyperbolicUmbilicPotential (cuspoidContour 1 p.1) (cuspoidContour 1 p.2) x y z)‖
-      ≤ Real.exp (2 * (|z| / 2 + 1) ^ 3 + x ^ 2 / 2 + y ^ 2 / 2) *
-        (Real.exp (-(1 / 2) * p.1 ^ 2) * Real.exp (-(1 / 2) * p.2 ^ 2)) := by
-  rw [norm_mul, norm_mul, norm_cuspoidContourDir, norm_cuspoidContourDir, one_mul, one_mul,
-    norm_exp, ← Real.exp_add, ← Real.exp_add]
-  apply Real.exp_le_exp.mpr
-  set σ := cuspoidContour 1 p.1
-  set τ := cuspoidContour 1 p.2
-  have hre : (I * hyperbolicUmbilicPotential σ τ x y z).re =
-      -((σ ^ 3).im + (τ ^ 3).im + ((z : ℂ) * (σ * τ)).im + ((y : ℂ) * τ).im +
-        ((x : ℂ) * σ).im) := by
-    simp only [hyperbolicUmbilicPotential, mul_re, I_re, I_im, add_im, zero_mul, one_mul,
-      zero_sub]
-    ring_nf
-  rw [hre, im_cuspoidContour_one_pow_three, im_cuspoidContour_one_pow_three]
-  have h1 := neg_abs_mul_le_im_ofReal_mul_cuspoidContour_one x p.1
-  have h2 := neg_abs_mul_le_im_ofReal_mul_cuspoidContour_one y p.2
-  have h3 : -(|z| * (|p.1| * |p.2|)) ≤ ((z : ℂ) * (σ * τ)).im := by
-    have := neg_abs_le ((z : ℂ) * (σ * τ)).im
-    have h := abs_im_le_norm ((z : ℂ) * (σ * τ))
-    rw [norm_mul, norm_mul, norm_cuspoidContour, norm_cuspoidContour, norm_real,
-      Real.norm_eq_abs] at h
-    linarith
-  have h4 : |z| * (|p.1| * |p.2|) ≤ |z| / 2 * |p.1| ^ 2 + |z| / 2 * |p.2| ^ 2 := by
-    nlinarith [sq_nonneg (|p.1| - |p.2|), abs_nonneg z]
-  have hB : 0 ≤ |z| / 2 := by positivity
-  have c1 := mul_sq_add_mul_le_cube_bound (A := |x|) (abs_nonneg p.1) hB
-  have c2 := mul_sq_add_mul_le_cube_bound (A := |y|) (abs_nonneg p.2) hB
-  rw [sq_abs] at c1 c2
-  rw [sq_abs p.1, sq_abs p.2] at h4
-  have hx2 : |x| ^ 2 = x ^ 2 := sq_abs x
-  have hy2 : |y| ^ 2 = y ^ 2 := sq_abs y
-  rw [hx2] at c1; rw [hy2] at c2
-  nlinarith
-
-/-- Measurability of the hyperbolic umbilic integrand. -/
-private lemma measurable_hyperbolicUmbilicContourIntegrand (x y z : ℝ) :
-    Measurable fun p : ℝ × ℝ => cuspoidContourDir 1 p.1 * cuspoidContourDir 1 p.2 *
-      exp (I * hyperbolicUmbilicPotential (cuspoidContour 1 p.1) (cuspoidContour 1 p.2) x y z) := by
-  have h1 : Measurable fun p : ℝ × ℝ => cuspoidContour 1 p.1 :=
-    (measurable_cuspoidContour 1).comp measurable_fst
-  have h2 : Measurable fun p : ℝ × ℝ => cuspoidContour 1 p.2 :=
-    (measurable_cuspoidContour 1).comp measurable_snd
-  refine (((measurable_cuspoidContourDir 1).comp measurable_fst).mul
-    ((measurable_cuspoidContourDir 1).comp measurable_snd)).mul (measurable_exp.comp
-    (measurable_const.mul ?_))
-  unfold hyperbolicUmbilicPotential
-  exact ((((h1.pow_const 3).add (h2.pow_const 3)).add
-    ((measurable_const.mul h1).mul h2)).add (measurable_const.mul h2)).add
-    (measurable_const.mul h1)
-
-/-- The integrand of `hyperbolicUmbilicIntegral` is integrable on `ℝ²`. -/
-private lemma integrable_hyperbolicUmbilicContourIntegrand (x y z : ℝ) :
-    Integrable (fun p : ℝ × ℝ => cuspoidContourDir 1 p.1 * cuspoidContourDir 1 p.2 *
-      exp (I * hyperbolicUmbilicPotential (cuspoidContour 1 p.1) (cuspoidContour 1 p.2) x y z))
-      (volume : Measure (ℝ × ℝ)) := by
-  have hg := integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2)
-  have hprod : Integrable (fun p : ℝ × ℝ =>
-      Real.exp (-(1 / 2) * p.1 ^ 2) * Real.exp (-(1 / 2) * p.2 ^ 2))
-      (volume : Measure (ℝ × ℝ)) := by
-    rw [Measure.volume_eq_prod]; exact hg.mul_prod hg
-  exact Integrable.mono' (hprod.const_mul _)
-    (measurable_hyperbolicUmbilicContourIntegrand x y z).aestronglyMeasurable
-    (ae_of_all _ fun p => norm_hyperbolicUmbilicContourIntegrand_le x y z p)
 
 /-! ### One-dimensional representations of the umbilic integrals (§36.2(i)) -/
 
@@ -633,18 +388,6 @@ theorem ellipticUmbilicIntegral_eq_airy (x y z : ℝ) :
       (exp (-I * π / 6) * F 1 + exp (I * π / 6) * F (-1)) := by
   sorry
 
-/-- DLMF 36.2.8: `Ψ^{(H)}(x) = 4√(π/6) exp(i(z³/27 + z(y + x)/6 + π/4)) ∫ exp(i(2u⁶ + 2zu⁴
-+ (z²/2 + x + y)u² - (y - x)²/(24u²))) du`, the contour running from `∞e^{5πi/12}` to `∞e^{πi/12}`
-and passing to the upper right of `u = 0` (unit-circle arc from `5π/12` to `π/12`). -/
-@[dlmf 36.2.E8]
-theorem hyperbolicUmbilicIntegral_eq_contour (x y z : ℝ) :
-    hyperbolicUmbilicIntegral x y z = 4 * (Real.sqrt (π / 6) : ℂ) *
-      exp (I * (1 / 27 * (z : ℂ) ^ 3 + 1 / 6 * z * (y + x) + π / 4)) *
-      DLMF.Airy.contourIntegral (fun u => exp (I * (2 * u ^ 6 + 2 * z * u ^ 4 +
-        (1 / 2 * (z : ℂ) ^ 2 + x + y) * u ^ 2 - ((y : ℂ) - x) ^ 2 / (24 * u ^ 2))))
-        (5 * π / 12) (π / 12) := by
-  sorry
-
 /-- Integrating out the inner variable of `Ψ^{(H)}` with the fold-Airy formula:
 `Ψ^{(H)}(x) = (2π/3^{1/3}) ∫ d(r) exp(i(t³ + xt)) Ai((zt + y)/3^{1/3}) dr`, `t = t(r)` on the
 cubic V-contour, the integrand being integrable. -/
@@ -661,7 +404,7 @@ private lemma hyperbolicUmbilicIntegral_eq_fold_airy (x y z : ℝ) :
   set h0 : ℂ → ℂ := fun s => exp (I * (s ^ 3 + x * s)) * DLMF.Airy.airyAi ((z * s + y) / a)
     with hh0
   set f : ℝ → ℂ := fun r => cuspoidContourDir 1 r * h0 (cuspoidContour 1 r) with hf
-  have hint := integrable_hyperbolicUmbilicContourIntegrand x y z
+  have hint := HyperbolicUmbilic.integrable_hyperbolicUmbilicContourIntegrand x y z
   have hinner : ∀ r : ℝ, ∫ q : ℝ, cuspoidContourDir 1 r * cuspoidContourDir 1 q *
       exp (I * hyperbolicUmbilicPotential (cuspoidContour 1 r) (cuspoidContour 1 q) x y z) =
       2 * π / a * f r := by
@@ -676,7 +419,7 @@ private lemma hyperbolicUmbilicIntegral_eq_fold_airy (x y z : ℝ) :
       congr 2
       unfold hyperbolicUmbilicPotential; ring
     simp_rw [e]
-    rw [integral_const_mul, integral_foldContourIntegrand_eq_airyAi, hf, hh0]
+    rw [integral_const_mul, HyperbolicUmbilic.integral_foldContourIntegrand_eq_airyAi, hf, hh0]
     simp only
     ring
   have hval : hyperbolicUmbilicIntegral x y z = 2 * π / a * ∫ r, f r := by
@@ -701,6 +444,158 @@ private lemma hyperbolicUmbilicIntegral_eq_fold_airy (x y z : ℝ) :
     simp only
     rw [← mul_assoc, inv_mul_cancel₀ ha0, one_mul]
   exact ⟨hfint, hval⟩
+
+/-- DLMF 36.2.5 for `U = H` as an iterated improper integral: for each real `t` the inner
+`s`-integral converges, and the outer `t`-integral of the result converges to `Ψ^{(H)}(x)`. -/
+@[dlmf 36.2.E5]
+theorem hasIteratedIntegral_hyperbolicUmbilicIntegral (x y z : ℝ) :
+    ∃ g : ℝ → ℂ, (∀ t : ℝ, HasIntegralWholeLine
+        (fun s : ℝ => exp (I * hyperbolicUmbilicPotential s t x y z)) (g t)) ∧
+      HasIntegralWholeLine g (hyperbolicUmbilicIntegral x y z) := by
+  let a : ℝ := (3 : ℝ) ^ (1 / 3 : ℝ)
+  let f : ℂ → ℂ := fun w => exp (I * (w ^ 3 + (y : ℂ) * w)) *
+    DLMF.Airy.airyAi (((x : ℂ) + (z : ℂ) * w) / (a : ℂ))
+  let c : ℂ := 2 * π / (a : ℂ)
+  obtain ⟨hf, hval⟩ := hyperbolicUmbilicIntegral_eq_fold_airy y x z
+  have ha (w : ℂ) : ((z : ℂ) * w + (x : ℂ)) / (((3 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ) =
+      ((x / a : ℝ) : ℂ) + ((z / a : ℝ) : ℂ) * w := by
+    dsimp only [a]
+    push_cast
+    ring
+  have hfa (w : ℂ) : f w = exp (I * (w ^ 3 + (y : ℂ) * w)) *
+      DLMF.Airy.airyAi (((x / a : ℝ) : ℂ) + ((z / a : ℝ) : ℂ) * w) := by
+    dsimp only [f]
+    rw [add_comm (x : ℂ) ((z : ℂ) * w), ha]
+  simp_rw [ha] at hf hval
+  have houter := hasIntegralWholeLine_cubicAiry y (x / a) (z / a) hf
+  simp_rw [← hfa] at houter hval
+  refine ⟨fun t => c * f t, fun t => ?_, ?_⟩
+  · have ht := hasIntegralWholeLine_const_mul (exp (I * ((t : ℂ) ^ 3 + y * t)))
+      (hasIntegralWholeLine_cuspoidIntegral 1 ![z * t + x])
+    have heq (s : ℝ) : exp (I * ((t : ℂ) ^ 3 + y * t)) *
+        exp (I * cuspoidPotential 1 (s : ℂ) ![z * t + x]) =
+          exp (I * hyperbolicUmbilicPotential s t x y z) := by
+      rw [← exp_add]
+      congr 1
+      simp only [cuspoidPotential, hyperbolicUmbilicPotential, Fin.sum_univ_one,
+        Matrix.cons_val_zero, Fin.val_zero, Nat.zero_add, pow_one]
+      push_cast
+      ring
+    have hv : exp (I * ((t : ℂ) ^ 3 + y * t)) * cuspoidIntegral 1 ![z * t + x] = c * f t := by
+      rw [cuspoidIntegral_one]
+      have harg : (((z * t + x) / a : ℝ) : ℂ) =
+          ((x : ℂ) + (z : ℂ) * (t : ℂ)) / (a : ℂ) := by push_cast; ring
+      rw [harg]
+      dsimp only [f, c, a]
+      ring
+    simp_rw [heq, hv] at ht
+    exact ht
+  · rw [hyperbolicUmbilicIntegral_swap x y, hval]
+    exact hasIntegralWholeLine_const_mul c houter
+
+/-- Scaling the real argument by a positive factor scales both improper tails by its inverse. -/
+private lemma hasIntegralWholeLine_comp_pos_mul {f : ℝ → ℂ} {v : ℂ} {r : ℝ} (hr : 0 < r)
+    (h : HasIntegralWholeLine f v) :
+    HasIntegralWholeLine (fun t => f (r * t)) (((r⁻¹ : ℝ) : ℂ) * v) := by
+  obtain ⟨u, w, hu, hw, hsum⟩ := h
+  refine ⟨(r⁻¹ : ℝ) * u, (r⁻¹ : ℝ) * w, ⟨?_, ?_⟩, ⟨?_, ?_⟩,
+    by rw [← mul_add, hsum]⟩
+  · intro R hR
+    have hi := (hu.intervalIntegrable (mul_nonpos_of_nonneg_of_nonpos hr.le hR)).comp_mul_left
+      (c := r)
+    simpa only [mul_div_cancel_left₀ _ hr.ne', zero_div] using hi
+  · have ht := (hu.tendsto.comp (tendsto_id.const_mul_atBot hr)).const_mul
+      ((r⁻¹ : ℝ) : ℂ)
+    simp_rw [intervalIntegral.integral_comp_mul_left f hr.ne', mul_zero, Complex.real_smul]
+    exact ht
+  · intro R hR
+    have hi := (hw.intervalIntegrable (mul_nonneg hr.le hR)).comp_mul_left (c := r)
+    simpa only [mul_div_cancel_left₀ _ hr.ne', zero_div] using hi
+  · have ht := (hw.tendsto.comp (tendsto_id.const_mul_atTop hr)).const_mul
+      ((r⁻¹ : ℝ) : ℂ)
+    simp_rw [intervalIntegral.integral_comp_mul_left f hr.ne', mul_zero, Complex.real_smul]
+    exact ht
+
+/-- A positive dilation preserves the direction of both rays of the cubic contour. -/
+private lemma cuspoidContourDir_one_pos_mul {r : ℝ} (hr : 0 < r) (t : ℝ) :
+    cuspoidContourDir 1 (r * t) = cuspoidContourDir 1 t := by
+  rcases le_or_gt 0 t with ht | ht
+  · rw [cuspoidContourDir_of_nonneg 1 (mul_nonneg hr.le ht), cuspoidContourDir_of_nonneg 1 ht]
+  · rw [cuspoidContourDir_of_neg (mul_neg_of_pos_of_neg hr ht), cuspoidContourDir_of_neg ht]
+
+/-- The cubic potential scales by the cube of a positive dilation when the linear and
+quadratic coefficients are scaled by complementary powers. -/
+private lemma hyperbolicUmbilicPotential_scale (r x y z : ℝ) (s t : ℂ) :
+    hyperbolicUmbilicPotential ((r : ℂ) * s) ((r : ℂ) * t) (r ^ 2 * x) (r ^ 2 * y) (r * z) =
+      (r : ℂ) ^ 3 * hyperbolicUmbilicPotential s t x y z := by
+  simp only [hyperbolicUmbilicPotential]
+  push_cast
+  ring
+
+/-- The canonical product contour scales with the cubic root of the frequency. -/
+private lemma hyperbolicUmbilicDiffraction_eq_scaled (x y z : ℝ) {r : ℝ} (hr : 0 < r) :
+    hyperbolicUmbilicDiffraction x y z (r ^ 3) =
+      (r : ℂ) * hyperbolicUmbilicIntegral (r ^ 2 * x) (r ^ 2 * y) (r * z) := by
+  let F : ℝ × ℝ → ℂ := fun p => cuspoidContourDir 1 p.1 * cuspoidContourDir 1 p.2 *
+    exp (I * hyperbolicUmbilicPotential (cuspoidContour 1 p.1) (cuspoidContour 1 p.2)
+      (r ^ 2 * x) (r ^ 2 * y) (r * z))
+  have hcontour (t : ℝ) : cuspoidContour 1 (r * t) = (r : ℂ) * cuspoidContour 1 t := by
+    rw [cuspoidContour, cuspoidContourDir_one_pos_mul hr, ofReal_mul, mul_assoc]
+    rfl
+  have hp (p : ℝ × ℝ) : F (r • p) =
+      cuspoidContourDir 1 p.1 * cuspoidContourDir 1 p.2 *
+        exp (I * ((r ^ 3 : ℝ) : ℂ) *
+          hyperbolicUmbilicPotential (cuspoidContour 1 p.1) (cuspoidContour 1 p.2) x y z) := by
+    dsimp only [F, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+    rw [cuspoidContourDir_one_pos_mul hr, cuspoidContourDir_one_pos_mul hr, hcontour, hcontour,
+      hyperbolicUmbilicPotential_scale, ofReal_pow, ← mul_assoc I]
+  have hfi : hyperbolicUmbilicIntegral (r ^ 2 * x) (r ^ 2 * y) (r * z) = ∫ p, F p := rfl
+  rw [hyperbolicUmbilicDiffraction, hfi]
+  simp_rw [← hp]
+  rw [Measure.integral_comp_smul_of_nonneg volume F r (hR := hr.le),
+    Module.finrank_prod, Module.finrank_self, Complex.real_smul, ofReal_inv,
+    ofReal_pow, ofReal_pow]
+  norm_num only [Nat.reduceAdd]
+  have hr0 : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr.ne'
+  field_simp
+
+/-- DLMF 36.2.11 (`U = H`): `k ∫∫ exp(ikΦ^{(H)}) ds dt` as an iterated improper integral
+converges to `Ψ^{(H)}(x; k)` for `k > 0`. -/
+@[dlmf 36.2.E11]
+theorem hasIteratedIntegral_hyperbolicUmbilicDiffraction (x y z : ℝ) {k : ℝ} (hk : 0 < k) :
+    ∃ g : ℝ → ℂ, (∀ t : ℝ, HasIntegralWholeLine
+        (fun s : ℝ => (k : ℂ) * exp (I * k * hyperbolicUmbilicPotential s t x y z)) (g t)) ∧
+      HasIntegralWholeLine g (hyperbolicUmbilicDiffraction x y z k) := by
+  let r : ℝ := k ^ (1 / 3 : ℝ)
+  have hr : 0 < r := Real.rpow_pos_of_pos hk _
+  have hr3 : r ^ 3 = k := by
+    dsimp only [r]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hk.le]
+    norm_num
+  have hr3C : (r : ℂ) ^ 3 = (k : ℂ) := by exact_mod_cast hr3
+  have hr0 : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr.ne'
+  have hiC : (k : ℂ) * ((r⁻¹ : ℝ) : ℂ) = (r : ℂ) ^ 2 := by
+    rw [← hr3C, ofReal_inv]
+    field_simp
+  obtain ⟨g, hg, houter⟩ := hasIteratedIntegral_hyperbolicUmbilicIntegral
+    (r ^ 2 * x) (r ^ 2 * y) (r * z)
+  refine ⟨fun t => (r : ℂ) ^ 2 * g (r * t), fun t => ?_, ?_⟩
+  · have h := hasIntegralWholeLine_const_mul (k : ℂ) (hasIntegralWholeLine_comp_pos_mul hr
+      (hg (r * t)))
+    have hpt (s : ℝ) :
+        hyperbolicUmbilicPotential ((r * s : ℝ) : ℂ) ((r * t : ℝ) : ℂ)
+          (r ^ 2 * x) (r ^ 2 * y) (r * z) =
+            (k : ℂ) * hyperbolicUmbilicPotential s t x y z := by
+      rw [ofReal_mul, ofReal_mul, hyperbolicUmbilicPotential_scale, hr3C]
+    simp_rw [hpt, ← mul_assoc (I : ℂ), ← mul_assoc (k : ℂ), hiC] at h
+    exact h
+  · have h := hasIntegralWholeLine_const_mul ((r : ℂ) ^ 2)
+      (hasIntegralWholeLine_comp_pos_mul hr houter)
+    have hf : (r : ℂ) ^ 2 * ((r⁻¹ : ℝ) : ℂ) = (r : ℂ) := by
+      rw [ofReal_inv]
+      field_simp
+    rw [← mul_assoc, hf, ← hyperbolicUmbilicDiffraction_eq_scaled x y z hr, hr3] at h
+    exact h
 
 /-- DLMF 36.2.9: `Ψ^{(H)}(x) = (2π/3^{1/3}) ∫ exp(i(s³ + xs)) Ai((zs + y)/3^{1/3}) ds`, the contour
 running from `∞e^{5πi/6}` to `∞e^{πi/6}` (the integrand is entire). -/

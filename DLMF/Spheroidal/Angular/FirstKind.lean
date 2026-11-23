@@ -13,6 +13,7 @@ public import DLMF.Spheroidal.Equation
 public import DLMF.Spheroidal.Existence
 public import DLMF.Spheroidal.FerrersProperties
 public import DLMF.Spheroidal.FerrersTools
+import DLMFMathlib.Analysis.Calculus.IteratedDeriv.IdMul
 
 /-!
 # First-kind angular spheroidal functions
@@ -37,34 +38,10 @@ namespace DLMF.Spheroidal
 
 /-! ### Helpers: reflection and Taylor coefficients -/
 
-/-- Iterated derivatives of `z f(z)` for entire `f`. -/
-private lemma iteratedDeriv_id_mul {f : ℂ → ℂ} (hf : Differentiable ℂ f) (k : ℕ) (z : ℂ) :
-    iteratedDeriv k (fun z => z * f z) z =
-      k * iteratedDeriv (k - 1) f z + z * iteratedDeriv k f z := by
-  induction k generalizing f z with
-  | zero => simp
-  | succ k ih =>
-    have hf1 : Differentiable ℂ (deriv f) :=
-      fun z => ((hf.analyticAt z).deriv).differentiableAt
-    have hd : deriv (fun z => z * f z) = fun z => f z + z * deriv f z := by
-      funext w
-      have h := (hasDerivAt_id' w).mul (hf w).hasDerivAt
-      rw [show (fun z => z * f z) = (fun x => x) * f from rfl, h.deriv]; ring
-    rw [iteratedDeriv_succ', hd]
-    have hc1 : ContDiffAt ℂ k f z := (hf.contDiff (n := k)).contDiffAt
-    have hc2 : ContDiffAt ℂ k (fun z => z * deriv f z) z :=
-      ((contDiff_id.mul (hf1.contDiff (n := k)))).contDiffAt
-    rw [show (fun z => f z + z * deriv f z) = f + (fun z => z * deriv f z) from rfl,
-      iteratedDeriv_add hc1 hc2, ih hf1, ← iteratedDeriv_succ', Nat.add_sub_cancel]
-    rcases k with _ | k
-    · simp
-    · rw [Nat.add_sub_cancel, ← iteratedDeriv_succ']
-      push_cast; ring
-
 /-- `iteratedDeriv k (z f) 0 = k f^{(k-1)}(0)`. -/
 private lemma iteratedDeriv_id_mul_zero {f : ℂ → ℂ} (hf : Differentiable ℂ f) (k : ℕ) :
     iteratedDeriv k (fun z => z * f z) 0 = k * iteratedDeriv (k - 1) f 0 := by
-  simp [iteratedDeriv_id_mul hf]
+  simp [iteratedDeriv_id_mul (hf.contDiff (n := k)).contDiffAt]
 
 /-- `iteratedDeriv k (z² f) 0 = k (k-1) f^{(k-2)}(0)`. -/
 private lemma iteratedDeriv_id_mul_id_mul_zero {f : ℂ → ℂ} (hf : Differentiable ℂ f) (k : ℕ) :

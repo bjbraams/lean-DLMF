@@ -564,7 +564,7 @@ theorem IntegralRepresentation.integral_sin (x R : ℝ) :
 @[dlmf 9.5.E1]
 theorem airyAi_cos_integral (x : ℝ) :
     HasIntegralAtTop (fun t : ℝ => (Real.cos (t ^ 3 / 3 + x * t) : ℂ)) 0 (π * airyAi x) := by
-  unfold HasIntegralAtTop
+  refine ⟨fun R _ => Continuous.intervalIntegrable (by fun_prop) _ R, ?_⟩
   rw [IntegralRepresentation.pi_airyAi]
   simp_rw [IntegralRepresentation.integral_cos]
   have h := ((continuous_ofReal.comp continuous_re).tendsto _).comp
@@ -581,7 +581,7 @@ theorem airyBi_real_integral (x : ℝ) :
       HasIntegralAtTop (fun t : ℝ => (Real.sin (t ^ 3 / 3 + x * t) : ℂ)) 0
         (π * airyBi x - ∫ t : ℝ in Ioi 0, exp (-(t : ℂ) ^ 3 / 3 + x * t)) := by
   refine ⟨(scorerHi_exp_integral x).1, ?_⟩
-  unfold HasIntegralAtTop
+  refine ⟨fun R _ => Continuous.intervalIntegrable (by fun_prop) _ R, ?_⟩
   rw [IntegralRepresentation.pi_airyBi]
   simp_rw [IntegralRepresentation.integral_sin]
   have h := ((continuous_ofReal.comp continuous_im).tendsto _).comp
@@ -610,8 +610,8 @@ theorem airyAi_neg_cos_integral {x : ℝ} (hx : 0 < x) :
   set c := Real.sqrt x with hc
   have hc0 : 0 < c := Real.sqrt_pos.mpr hx
   have hcx : c ^ 2 = x := Real.sq_sqrt hx.le
-  have h1 := airyAi_cos_integral (-x)
-  unfold HasIntegralAtTop at h1 ⊢
+  refine ⟨fun R _ => Continuous.intervalIntegrable (by fun_prop) _ R, ?_⟩
+  have h1 := (airyAi_cos_integral (-x)).tendsto
   have hsub : ∀ R : ℝ, ∫ t in (-1 : ℝ)..R,
       (Real.cos (x ^ (3 / 2 : ℝ) * (t ^ 3 / 3 + t ^ 2 - 2 / 3)) : ℂ) =
       (c : ℂ)⁻¹ * ∫ s in (0 : ℝ)..(c * R + c), (Real.cos (s ^ 3 / 3 + -x * s) : ℂ) := by
@@ -796,7 +796,7 @@ theorem IntegralRepresentation.gauss_real {x : ℝ} (hx : 0 < x) :
   -- limits
   have hlim1 : Tendsto (fun R : ℝ => ∫ a in (-R)..R, IntegralRepresentation.oscillatory x a) atTop
       (𝓝 (2 * (π * airyAi x))) := by
-    have h := (airyAi_cos_integral x).const_mul 2
+    have h := (airyAi_cos_integral x).tendsto.const_mul 2
     refine h.congr fun R => ?_
     rw [IntegralRepresentation.integral_symm (fun a : ℝ => IntegralRepresentation.oscillatory x a)
         (hoc.comp continuous_ofReal),

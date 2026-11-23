@@ -89,7 +89,7 @@ theorem ExpIntegralZeros.auxF_pos {x : ℝ} (hx : 0 < x) :
     0 < Real.cosIntegral x * Real.sin x - (Real.sinIntegral x - π / 2) * Real.cos x := by
   have h := sinIntegralAuxiliaryF_laplace_integral (z := (x : ℂ)) (by simp; linarith)
   rw [ExpIntegralZeros.auxF_ofReal hx] at h
-  have h' := (Complex.continuous_re.tendsto _).comp h
+  have h' := (Complex.continuous_re.tendsto _).comp h.tendsto
   simp only [Function.comp_def, ofReal_re] at h'
   set g : ℝ → ℝ := fun t => Real.exp (-x * t) / (t ^ 2 + 1) with hg
   have hcg : Continuous g := by
@@ -633,22 +633,37 @@ theorem cosIntegral_fourier_integral  :
   constructor
   · have h := (continuous_ofReal.tendsto _).comp
         ExpIntegralTransforms.tendsto_integral_cos_mul_cosIntegral
-    unfold HasIntegralAtTop
     rw [show (-π/4 : ℂ) = ((-(π/4) : ℝ) : ℂ) by push_cast; ring]
-    refine h.congr' ?_
-    filter_upwards [eventually_ge_atTop 0] with R hR
-    rw [Function.comp_apply, ← intervalIntegral.integral_ofReal]
-    refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht => ?_)
-    rw [uIoc_of_le hR] at ht
-    rw [cosIntegral_ofReal ht.1]; push_cast; ring
+    refine ⟨fun R hR => ?_, h.congr' ?_⟩
+    · have hreal := ExpIntegralTransforms.intervalIntegrable_cos_mul_cosIntegral R
+      have hcast : IntervalIntegrable
+          (fun t : ℝ => ((Real.cos t * Real.cosIntegral t : ℝ) : ℂ)) volume 0 R :=
+        ⟨hreal.1.ofReal, hreal.2.ofReal⟩
+      refine hcast.congr fun t ht => ?_
+      rw [uIoc_of_le hR] at ht
+      rw [cosIntegral_ofReal ht.1]
+      push_cast
+      rfl
+    · filter_upwards [eventually_ge_atTop 0] with R hR
+      rw [Function.comp_apply, ← intervalIntegral.integral_ofReal]
+      refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht => ?_)
+      rw [uIoc_of_le hR] at ht
+      rw [cosIntegral_ofReal ht.1]; push_cast; ring
   · have h := (continuous_ofReal.tendsto _).comp
         ExpIntegralTransforms.tendsto_integral_sin_mul_sinIntegralTail
-    unfold HasIntegralAtTop
     rw [show (-π/4 : ℂ) = ((-(π/4) : ℝ) : ℂ) by push_cast; ring]
-    refine h.congr' (Eventually.of_forall fun R => ?_)
-    rw [Function.comp_apply, ← intervalIntegral.integral_ofReal]
-    refine intervalIntegral.integral_congr (fun t _ => ?_)
-    simp only [sinIntegralTail, sinIntegral_ofReal]; push_cast; ring
+    have hc := continuous_ofReal.comp ExpIntegralTransforms.continuous_sinIntegralTail
+    refine ⟨fun R _ => ?_, h.congr' (Eventually.of_forall fun R => ?_)⟩
+    · have he (t : ℝ) : ((Real.sinIntegral t - π / 2 : ℝ) : ℂ) = sinIntegralTail t := by
+        simp only [sinIntegralTail, sinIntegral_ofReal]
+        push_cast
+        rfl
+      have hc' : Continuous (fun t : ℝ => sinIntegralTail t) := by
+        simpa only [Function.comp_def, he] using hc
+      exact (Continuous.mul (by fun_prop) hc').intervalIntegrable 0 R
+    · rw [Function.comp_apply, ← intervalIntegral.integral_ofReal]
+      refine intervalIntegral.integral_congr (fun t _ => ?_)
+      simp only [sinIntegralTail, sinIntegral_ofReal]; push_cast; ring
 
 /-- Identity under the stated parameter and domain assumptions:
 `(∫ t : ℝ in Ioi 0, cosIntegral t^2) = π/2 ∧ (∫ t : ℝ in Ioi 0, sinIntegralTail t^2) = π/2`. -/

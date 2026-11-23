@@ -196,8 +196,8 @@ theorem angerA_integral (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
     filter_upwards [eventually_nhdsNE_not_int ν] with μ hμ
     exact (hreg hμ).symm
   have ht := (tendsto_intervalIntegral_schlafli ν hz).div_const (π : ℂ)
-  unfold HasIntegralAtTop
   rw [hA]
+  refine ⟨fun R _ => Continuous.intervalIntegrable (by fun_prop) 0 R, ?_⟩
   refine ht.congr fun b => ?_
   rw [← intervalIntegral.integral_div]
   refine intervalIntegral.integral_congr fun t _ => ?_
@@ -235,8 +235,8 @@ theorem angerA_boundary_integral {ν z : ℂ} (hν : 0 < ν.re) (hz : z.re = 0) 
     filter_upwards [eventually_nhdsNE_not_int ν, hopen] with μ hμ hμr
     exact (hkey hμ hμr).symm
   have ht := (tendsto_intervalIntegral_schlafliBoundary hν hzre hz0).div_const (π : ℂ)
-  unfold HasIntegralAtTop
   rw [hA]
+  refine ⟨fun R _ => Continuous.intervalIntegrable (by fun_prop) 0 R, ?_⟩
   refine ht.congr fun b => ?_
   rw [← intervalIntegral.integral_div]
   refine intervalIntegral.integral_congr fun t _ => ?_

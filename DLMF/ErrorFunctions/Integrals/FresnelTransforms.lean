@@ -486,10 +486,7 @@ theorem FresnelMellinBarnes.integral_integrand_real (aux : Bool) {c : ℝ} (hc :
 /-- An absolutely integrable function has a convergent whole-line improper integral. -/
 theorem FresnelMellinBarnes.hasIntegralWholeLine {f : ℝ → ℂ} (hf : Integrable f) :
     HasIntegralWholeLine f (∫ y, f y) :=
-  ⟨∫ y in Iic 0, f y, ∫ y in Ioi 0, f y,
-    intervalIntegral_tendsto_integral_Iic 0 hf.integrableOn tendsto_id,
-    intervalIntegral_tendsto_integral_Ioi 0 hf.integrableOn tendsto_id,
-    intervalIntegral.integral_Iic_add_Ioi hf.integrableOn hf.integrableOn⟩
+  hasIntegralWholeLine_of_integrable hf
 
 /-- The function `(FresnelMellinBarnes.integrand b c z)` is continuous. -/
 theorem FresnelMellinBarnes.continuous_integrand {b c : ℝ} (hc : 0 < c) (hcb : 0 < c + b)

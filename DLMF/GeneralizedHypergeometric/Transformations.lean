@@ -15,6 +15,8 @@ public import DLMF.Hypergeometric.ArgumentContinuation
 public import DLMF.Hypergeometric.Solutions
 public import DLMF.Hypergeometric.Clausen
 import DLMF.GeneralizedHypergeometric.GeneralSquare
+import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.TerminatingSummations
 
 /-!
 # Transformations, expansions and products of `ₚF_q` (DLMF §§16.6, 16.10, 16.12)
@@ -44,7 +46,10 @@ import DLMF.GeneralizedHypergeometric.GeneralSquare
 
 Variable transformations use the component containing zero of the simultaneous principal
 domains. This retains analytic continuation without equating unrelated branches on disconnected
-preimages of cuts. The Fields–Wimp expansion has an unrestricted formal coefficient identity
+preimages of cuts. The local quadratic and cubic identities use the binomial expansion
+and terminating Pfaff–Saalschütz summation. Mathlib supplies the regrouping of absolutely
+convergent double series and the analytic identity theorem. The Fields–Wimp expansion has an
+unrestricted formal coefficient identity
 and an analytic statement under absolute convergence of the expanded double series; DLMF does
 not print a sharper convergence region. All terminating auxiliary functions are finite sums.
 -/
@@ -88,6 +93,181 @@ def genFieldsWimpDoubleTerm (a b c d : Multiset ℂ) (α β γ z ζ : ℂ) (kn :
       ((γ + 2 * kn.1 + 1) ::ₘ shiftParameters b kn.1) kn.2 * z ^ kn.2 *
     generalizedHypergeometricTruncated kn.1 ((-kn.1 : ℂ) ::ₘ (γ + kn.1) ::ₘ c) (α ::ₘ β ::ₘ d) ζ
 
+/-- The finite coefficient identity in the quadratic transformation, obtained by terminating
+Pfaff–Saalschütz after duplication of the rising factorial. -/
+private theorem sum_quadratic_coefficients (a b c : ℂ)
+    (hb : LowerParametersRegular {a - b + 1, a - c + 1}) (n : ℕ) :
+    ∑ k ∈ range (n + 1),
+      generalizedHypergeometricCoeff {a - b - c + 1, a / 2, (a + 1) / 2}
+        {a - b + 1, a - c + 1} k * (-4 : ℂ) ^ k *
+        (pochhammer (a + 2 * (k : ℂ)) (n - k) / (n - k).factorial) =
+      generalizedHypergeometricCoeff {a, b, c} {a - b + 1, a - c + 1} n := by
+  let d := a - b + 1
+  let e := a - c + 1
+  let v := a - b - c + 1
+  change ∑ k ∈ range (n + 1),
+      generalizedHypergeometricCoeff {v, a / 2, (a + 1) / 2} {d, e} k * (-4 : ℂ) ^ k *
+        (pochhammer (a + 2 * (k : ℂ)) (n - k) / (n - k).factorial) =
+      generalizedHypergeometricCoeff {a, b, c} {d, e} n
+  have hd (k : ℕ) : pochhammer d k ≠ 0 :=
+    pochhammer_ne_zero_of_not_neg_nat (hb d (by simp [d])) k
+  have he (k : ℕ) : pochhammer e k ≠ 0 :=
+    pochhammer_ne_zero_of_not_neg_nat (hb e (by simp [e])) k
+  have hshift : 1 + (a + n) + v - d - n = e := by dsimp only [d, e, v]; ring
+  have hps := pfaff_saalschutz_of_finite_regular n (a + n) v d
+    (fun k _ => hd k) (fun k _ => hshift ▸ he k)
+  rw [hshift, show d - (a + n) - v = 1 - e - n by dsimp only [d, v, e]; ring,
+    show d - (a + n) = 1 - b - n by dsimp only [d]; ring,
+    show d - v = c by dsimp only [d, v]; ring,
+    pochhammer_reflect b n, pochhammer_reflect e n] at hps
+  calc
+    _ = pochhammer a n / n.factorial * (∑ k ∈ range (n + 1),
+      pochhammer (a + n) k * pochhammer v k * pochhammer (-(n : ℂ)) k /
+        (pochhammer d k * pochhammer e k * k.factorial)) := by
+      rw [mul_sum]
+      refine sum_congr rfl fun k hk => ?_
+      have hkn : k ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hk)
+      have hsum : 2 * k + (n - k) = n + k := by omega
+      have hdup := pochhammer_two_mul_two_mul (a / 2) k
+      rw [show 2 * (a / 2) = a by ring, show a / 2 + 1 / 2 = (a + 1) / 2 by ring] at hdup
+      have hprod : 4 ^ k * pochhammer (a / 2) k * pochhammer ((a + 1) / 2) k *
+          pochhammer (a + 2 * (k : ℂ)) (n - k) =
+          pochhammer a n * pochhammer (a + n) k := by
+        rw [← hdup, ← show a + ((2 * k : ℕ) : ℂ) = a + 2 * (k : ℂ) by push_cast; ring,
+          ← pochhammer_add, hsum, pochhammer_add]
+      simp only [generalizedHypergeometricCoeff, pochhammerProduct, Multiset.insert_eq_cons,
+        Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton]
+      rw [show (-4 : ℂ) ^ k = (-1 : ℂ) ^ k * 4 ^ k by rw [← mul_pow]; norm_num,
+        DLMF.Gamma.pochhammer_neg_nat_eq, ite_eq_left hkn]
+      have hk₀ : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
+      have hn₀ : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+      have hnk₀ : ((n - k).factorial : ℂ) ≠ 0 :=
+        Nat.cast_ne_zero.mpr (n - k).factorial_ne_zero
+      field_simp [hd k, he k, hk₀, hn₀, hnk₀]
+      linear_combination pochhammer v k * hprod
+    _ = _ := by
+      rw [hps]
+      simp only [generalizedHypergeometricCoeff, pochhammerProduct, Multiset.insert_eq_cons,
+        Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton]
+      have hn₀ : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+      have hs₀ : (-1 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
+      field_simp [hd n, he n, hn₀, hs₀]
+
+/-- Expanding a hypergeometric series after the argument change `κz/(1-z)^m` and
+multiplication by `(1-z)^(-a)` gives a double series grouped by total degree. -/
+private theorem hasSum_shifted_hypergeometric (a κ : ℂ) (m : ℕ) (A B : Multiset ℂ)
+    (hAB : A.card ≤ B.card + 1) (hB : LowerParametersRegular B) {z : ℂ}
+    (hz : ‖z‖ < 1 / 2) (hscale : ‖κ‖ * 2 ^ m * ‖z‖ < 1)
+    (hbinomial : 2 * (1 + ‖a‖) * ‖z‖ < 1) :
+    HasSum (fun n : ℕ => (∑ k ∈ range (n + 1),
+      generalizedHypergeometricCoeff A B k * κ ^ k *
+        (pochhammer (a + m * (k : ℂ)) (n - k) / (n - k).factorial)) * z ^ n)
+      ((1 - z) ^ (-a) * generalizedHypergeometric A B (κ * z / (1 - z) ^ m)) := by
+  let r := ‖z‖
+  have hr : 0 ≤ r := norm_nonneg z
+  have hrs : ‖z‖ < 1 := hz.trans (by norm_num)
+  have hd : (1 : ℝ) - r ≤ ‖1 - z‖ := by
+    simpa only [r, norm_one] using norm_sub_norm_le (1 : ℂ) z
+  have hhalf : 1 / 2 ≤ ‖(1 : ℂ) - z‖ := by linarith
+  have hs : 0 < ‖(1 : ℂ) - z‖ := by linarith
+  have hs₀ : 1 - z ≠ 0 := norm_pos_iff.mp hs
+  let t := κ * z / (1 - z) ^ m
+  have ht : ‖t‖ < 1 := by
+    have hi : ‖(1 : ℂ) - z‖⁻¹ ≤ 2 := by
+      exact (inv_le_iff_one_le_mul₀ hs).2 (by linarith)
+    rw [show ‖t‖ = ‖κ‖ * r * (‖(1 : ℂ) - z‖⁻¹) ^ m by
+      dsimp only [t, r]
+      rw [norm_div, norm_mul, norm_pow, div_eq_mul_inv, inv_pow]]
+    calc
+      _ ≤ ‖κ‖ * r * 2 ^ m := mul_le_mul_of_nonneg_left
+        (pow_le_pow_left₀ (by positivity) hi _) (by positivity)
+      _ = ‖κ‖ * 2 ^ m * r := by ring
+      _ < 1 := hscale
+  let D := generalizedHypergeometricCoeff A B
+  let F : ℕ × ℕ → ℂ := fun kj =>
+    D kj.1 * κ ^ kj.1 *
+      (pochhammer (a + m * (kj.1 : ℂ)) kj.2 / kj.2.factorial) * z ^ (kj.1 + kj.2)
+  have hD : Summable (fun k : ℕ => ‖D k‖ * (‖κ‖ * 2 ^ m * r) ^ k) := by
+    have hpos : 0 ≤ ‖κ‖ * 2 ^ m * r := by positivity
+    have hh : ‖((‖κ‖ * 2 ^ m * r : ℝ) : ℂ)‖ < 1 := by
+      rwa [Complex.norm_real, Real.norm_of_nonneg hpos]
+    have h := (generalizedHypergeometric_hasSum_disk hAB hB hh).summable.norm
+    simpa only [D, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hpos] using h
+  have hgeom₀ : 0 ≤ 2 * (1 + ‖a‖) * r := by positivity
+  have hmajor :=
+    hD.mul_of_nonneg (summable_geometric_of_lt_one hgeom₀ hbinomial)
+      (fun k => mul_nonneg (norm_nonneg _) (pow_nonneg (by positivity) k))
+      (fun j => pow_nonneg hgeom₀ j)
+  have hF : Summable F := by
+    refine hmajor.of_norm_bounded fun ⟨k, j⟩ => ?_
+    have hP := norm_pochhammer_add_div_factorial_le a (m * k) j
+    push_cast [Nat.cast_mul] at hP
+    have hchoose : (((m * k + j).choose (m * k) : ℕ) : ℝ) ≤ 2 ^ (m * k + j) := by
+      exact_mod_cast Nat.choose_le_two_pow (m * k + j) (m * k)
+    calc
+      _ = ‖D k‖ * ‖κ‖ ^ k *
+          ‖pochhammer (a + m * (k : ℂ)) j / j.factorial‖ * r ^ (k + j) := by
+        simp [F, r, norm_pow]
+      _ ≤ ‖D k‖ * ‖κ‖ ^ k * ((1 + ‖a‖) ^ j * 2 ^ (m * k + j)) * r ^ (k + j) := by
+        refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+          (hP.trans (mul_le_mul_of_nonneg_left hchoose (by positivity))) (by positivity))
+          (pow_nonneg hr _)
+      _ = _ := by
+        simp only [pow_add, pow_mul, mul_pow]
+        ring
+  have hrow (k : ℕ) : HasSum (fun j => F (k, j))
+      ((1 - z) ^ (-a) * (D k * t ^ k)) := by
+    have h := (hasSum_one_sub_cpow_neg (a + m * (k : ℂ)) hrs).mul_left
+      (D k * κ ^ k * z ^ k)
+    convert h using 1
+    · funext j
+      simp only [F, pow_add]
+      ring
+    · have hpow : (1 - z) ^ ((m : ℂ) * (k : ℂ)) = ((1 - z) ^ m) ^ k := by
+        rw [← Nat.cast_mul, cpow_natCast, pow_mul]
+      rw [neg_add, cpow_add _ _ hs₀, cpow_neg _ ((m : ℂ) * (k : ℂ)), hpow]
+      simp only [t, mul_pow, div_eq_mul_inv]
+      ring
+  have hright := (generalizedHypergeometric_hasSum_disk hAB hB ht).mul_left ((1 - z) ^ (-a))
+  have hR := hF.hasSum.prod_fiberwise hrow
+  have hT : HasSum (F ∘ Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd) (∑' v, F v) :=
+    Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.hasSum_iff.mpr hF.hasSum
+  have hfiber (n : ℕ) : HasSum
+      (fun v : antidiagonal n => (F ∘ Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd) ⟨n, v⟩)
+      ((∑ k ∈ range (n + 1), D k * κ ^ k *
+        (pochhammer (a + m * (k : ℂ)) (n - k) / (n - k).factorial)) * z ^ n) := by
+    convert hasSum_fintype (fun v : antidiagonal n =>
+      (F ∘ Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd) ⟨n, v⟩) using 1
+    change _ = ∑ v : antidiagonal n, F v.val
+    rw [Finset.sum_mul, Finset.sum_coe_sort, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    refine sum_congr rfl fun k hk => ?_
+    have hkn : k ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hk)
+    simp only [F, Nat.add_sub_cancel' hkn]
+  rw [← hR.unique hright]
+  exact hT.sigma hfiber
+
+/-- The quadratic transformation on a disk about zero. -/
+private theorem quadratic_transformation_of_norm_lt (a b c : ℂ)
+    (hb : LowerParametersRegular {a - b + 1, a - c + 1}) {z : ℂ}
+    (hz : ‖z‖ < min (1 / 32) (2 * (1 + ‖a‖))⁻¹) :
+    generalizedHypergeometric {a, b, c} {a - b + 1, a - c + 1} z =
+      (1 - z) ^ (-a) * generalizedHypergeometric {a - b - c + 1, a / 2, (a + 1) / 2}
+        {a - b + 1, a - c + 1} (-4 * z / (1 - z) ^ 2) := by
+  obtain ⟨h₁, h₂⟩ := lt_min_iff.mp hz
+  have hs : ‖(-4 : ℂ)‖ * 2 ^ (2 : ℕ) * ‖z‖ < 1 := by
+    norm_num
+    linarith
+  have ht : 2 * (1 + ‖a‖) * ‖z‖ < 1 := by
+    have h : ‖z‖ < 1 / (2 * (1 + ‖a‖)) := by simpa only [one_div] using h₂
+    rw [mul_comm]
+    exact (lt_div_iff₀ (by positivity)).mp h
+  have hR := hasSum_shifted_hypergeometric a (-4) 2 {a - b - c + 1, a / 2, (a + 1) / 2}
+    {a - b + 1, a - c + 1} (by simp) hb (h₁.trans (by norm_num)) hs ht
+  simp_rw [Nat.cast_ofNat, sum_quadratic_coefficients a b c hb] at hR
+  exact (generalizedHypergeometric_hasSum_disk (a := {a, b, c}) (by simp) hb
+    (h₁.trans (by norm_num))).unique hR
+
+set_option maxHeartbeats 500000 in
 /-- Quadratic transformation on the full common principal component. -/
 @[dlmf 16.6.E1]
 theorem generalizedHypergeometric_quadratic_transformation (a b c : ℂ)
@@ -96,8 +276,162 @@ theorem generalizedHypergeometric_quadratic_transformation (a b c : ℂ)
     generalizedHypergeometric {a, b, c} {a - b + 1, a - c + 1} z = (1 - z) ^ (-a) *
       generalizedHypergeometric {a - b - c + 1, a / 2, (a + 1) / 2}
         {a - b + 1, a - c + 1} (-4 * z / (1 - z) ^ 2) := by
-  sorry
+  let t (w : ℂ) := -4 * w / (1 - w) ^ 2
+  let f := generalizedHypergeometric {a, b, c} {a - b + 1, a - c + 1}
+  let g := generalizedHypergeometric {a - b - c + 1, a / 2, (a + 1) / 2}
+    {a - b + 1, a - c + 1}
+  have hmem (w : ℂ) (hw : w ∈ genQuadraticDomain) :
+      w ∈ cutPlane ∧ 1 - w ∈ slitPlane ∧ t w ∈ cutPlane :=
+    connectedComponentIn_subset _ _ hw
+  have hf : AnalyticOnNhd ℂ f genQuadraticDomain := fun w hw =>
+    generalizedHypergeometric_principal_analytic (by simp) w (hmem w hw).1
+  have hg : AnalyticOnNhd ℂ (fun w => (1 - w) ^ (-a) * g (t w)) genQuadraticDomain := by
+    intro w hw
+    obtain ⟨hw₀, hw₁, hw₂⟩ := hmem w hw
+    have hp : AnalyticAt ℂ (fun u : ℂ => 1 - u) w := by fun_prop
+    have ht : AnalyticAt ℂ t w := by
+      have hn : (1 - w) ^ 2 ≠ 0 := pow_ne_zero 2 (slitPlane_ne_zero hw₁)
+      dsimp only [t]
+      fun_prop
+    exact (hp.cpow analyticAt_const hw₁).mul
+      ((generalizedHypergeometric_principal_analytic (by simp) _ hw₂).comp ht)
+  have hzero : (0 : ℂ) ∈ genQuadraticDomain := by
+    apply mem_connectedComponentIn
+    simp [cutPlane]
+  have hnear : f =ᶠ[𝓝 0] fun w => (1 - w) ^ (-a) * g (t w) := by
+    have hr : 0 < min (1 / 32 : ℝ) (2 * (1 + ‖a‖))⁻¹ :=
+      lt_min (by norm_num) (by positivity)
+    filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hr] with w hw
+    exact quadratic_transformation_of_norm_lt a b c hb (by simpa [Metric.mem_ball] using hw)
+  exact hf.eqOn_of_preconnected_of_eventuallyEq hg isPreconnected_connectedComponentIn
+    hzero hnear hz
 
+/-- Triplication for the rising factorial. -/
+private theorem pochhammer_three_mul_index (a : ℂ) (k : ℕ) :
+    pochhammer a (3 * k) = 27 ^ k * pochhammer (a / 3) k *
+      pochhammer (a / 3 + 1 / 3) k * pochhammer (a / 3 + 2 / 3) k := by
+  induction k with
+  | zero => simp [pochhammer_zero]
+  | succ k ih =>
+    rw [show 3 * (k + 1) = 3 * k + 1 + 1 + 1 by omega,
+      pochhammer_succ, pochhammer_succ, pochhammer_succ, ih,
+      pochhammer_succ (a / 3), pochhammer_succ (a / 3 + 1 / 3),
+      pochhammer_succ (a / 3 + 2 / 3), pow_succ]
+    push_cast
+    ring
+
+/-- The finite coefficient identity in the cubic transformation is a balanced
+Pfaff–Saalschütz summation after triplication and duplication. -/
+private theorem sum_cubic_coefficients (a b : ℂ)
+    (hb : LowerParametersRegular {b, a - b + 3 / 2}) (n : ℕ) :
+    ∑ k ∈ range (n + 1),
+      generalizedHypergeometricCoeff {a / 3, a / 3 + 1 / 3, a / 3 + 2 / 3}
+        {b, a - b + 3 / 2} k * (-27 / 4 : ℂ) ^ k *
+        (pochhammer (a + 3 * (k : ℂ)) (n - k) / (n - k).factorial) =
+      generalizedHypergeometricCoeff {a, 2 * b - a - 1, 2 - 2 * b + a}
+        {b, a - b + 3 / 2} n / 4 ^ n := by
+  let e := a - b + 3 / 2
+  let U := (a + (n : ℂ)) / 2
+  let V := (a + (n : ℂ) + 1) / 2
+  let B := 2 * b - a - 1
+  let C := 2 - 2 * b + a
+  change ∑ k ∈ range (n + 1),
+      generalizedHypergeometricCoeff {a / 3, a / 3 + 1 / 3, a / 3 + 2 / 3}
+        {b, e} k * (-27 / 4 : ℂ) ^ k *
+        (pochhammer (a + 3 * (k : ℂ)) (n - k) / (n - k).factorial) =
+      generalizedHypergeometricCoeff {a, B, C} {b, e} n / 4 ^ n
+  have hd (k : ℕ) : pochhammer b k ≠ 0 :=
+    pochhammer_ne_zero_of_not_neg_nat (hb b (by simp)) k
+  have he (k : ℕ) : pochhammer e k ≠ 0 :=
+    pochhammer_ne_zero_of_not_neg_nat (hb e (by simp [e])) k
+  have hshift : 1 + U + V - b - n = e := by dsimp only [U, V, e]; ring
+  have hps := pfaff_saalschutz_of_finite_regular n U V b
+    (fun k _ => hd k) (fun k _ => hshift ▸ he k)
+  rw [hshift, show b - U - V = 1 - e - (n : ℂ) by dsimp only [U, V, e]; ring,
+    pochhammer_reflect e n] at hps
+  have hnum : 4 ^ n * pochhammer (b - U) n * pochhammer (b - V) n =
+      (-1 : ℂ) ^ n * pochhammer C n * pochhammer B n := by
+    have hdup := pochhammer_two_mul_two_mul (b - V) n
+    rw [show 2 * (b - V) = 1 - C - (n : ℂ) by dsimp only [V, C]; ring,
+      show b - V + 1 / 2 = b - U by dsimp only [U, V]; ring,
+      two_mul n, pochhammer_add,
+      show 1 - C - (n : ℂ) + n = B by dsimp only [B, C]; ring,
+      pochhammer_reflect C n] at hdup
+    linear_combination -hdup
+  calc
+    _ = pochhammer a n / n.factorial * (∑ k ∈ range (n + 1),
+      pochhammer U k * pochhammer V k * pochhammer (-(n : ℂ)) k /
+        (pochhammer b k * pochhammer e k * k.factorial)) := by
+      rw [mul_sum]
+      refine sum_congr rfl fun k hk => ?_
+      have hkn : k ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hk)
+      have hsum : 3 * k + (n - k) = n + 2 * k := by omega
+      have hdup := pochhammer_two_mul_two_mul U k
+      rw [show 2 * U = a + n by dsimp only [U]; ring,
+        show U + 1 / 2 = V by dsimp only [U, V]; ring] at hdup
+      have hprod : 27 ^ k * pochhammer (a / 3) k * pochhammer (a / 3 + 1 / 3) k *
+          pochhammer (a / 3 + 2 / 3) k * pochhammer (a + 3 * (k : ℂ)) (n - k) =
+          pochhammer a n * (4 ^ k * pochhammer U k * pochhammer V k) := by
+        rw [← pochhammer_three_mul_index,
+          ← show a + ((3 * k : ℕ) : ℂ) = a + 3 * (k : ℂ) by push_cast; ring,
+          ← pochhammer_add, hsum, pochhammer_add, hdup]
+      simp only [generalizedHypergeometricCoeff, pochhammerProduct, Multiset.insert_eq_cons,
+        Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton]
+      rw [show (-27 / 4 : ℂ) ^ k = (-1 : ℂ) ^ k * (27 ^ k / 4 ^ k) by
+        rw [← div_pow, ← mul_pow]; congr 1; norm_num,
+        DLMF.Gamma.pochhammer_neg_nat_eq, ite_eq_left hkn]
+      have hk₀ : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
+      have hn₀ : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+      have hnk₀ : ((n - k).factorial : ℂ) ≠ 0 :=
+        Nat.cast_ne_zero.mpr (n - k).factorial_ne_zero
+      have h4 : (4 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
+      rw [show a / 3 + 1 / 3 = (a + 1) / 3 by ring,
+        show a / 3 + 2 / 3 = (a + 2) / 3 by ring] at hprod
+      field_simp [hd k, he k, hk₀, hn₀, hnk₀, h4]
+      linear_combination hprod
+    _ = _ := by
+      rw [hps]
+      simp only [generalizedHypergeometricCoeff, pochhammerProduct, Multiset.insert_eq_cons,
+        Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton]
+      have hn₀ : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+      have hs₀ : (-1 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
+      have h4 : (4 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
+      field_simp [hd n, he n, hn₀, hs₀, h4]
+      linear_combination pochhammer a n * hnum
+
+/-- The cubic transformation on a disk about zero. -/
+private theorem cubic_transformation_of_norm_lt (a b : ℂ)
+    (hb : LowerParametersRegular {b, a - b + 3 / 2}) {z : ℂ}
+    (hz : ‖z‖ < min (1 / 64) (2 * (1 + ‖a‖))⁻¹) :
+    generalizedHypergeometric {a, 2 * b - a - 1, 2 - 2 * b + a} {b, a - b + 3 / 2} (z / 4) =
+      (1 - z) ^ (-a) * generalizedHypergeometric {a / 3, a / 3 + 1 / 3, a / 3 + 2 / 3}
+        {b, a - b + 3 / 2} (-27 * z / (4 * (1 - z) ^ 3)) := by
+  obtain ⟨h₁, h₂⟩ := lt_min_iff.mp hz
+  have hs : ‖(-27 / 4 : ℂ)‖ * 2 ^ (3 : ℕ) * ‖z‖ < 1 := by
+    norm_num [norm_div]
+    linarith
+  have ht : 2 * (1 + ‖a‖) * ‖z‖ < 1 := by
+    have h : ‖z‖ < 1 / (2 * (1 + ‖a‖)) := by simpa only [one_div] using h₂
+    rw [mul_comm]
+    exact (lt_div_iff₀ (by positivity)).mp h
+  have hR := hasSum_shifted_hypergeometric a (-27 / 4) 3
+    {a / 3, a / 3 + 1 / 3, a / 3 + 2 / 3} {b, a - b + 3 / 2}
+    (by simp) hb (h₁.trans (by norm_num)) hs ht
+  simp_rw [Nat.cast_ofNat, sum_cubic_coefficients a b hb] at hR
+  have hL := generalizedHypergeometric_hasSum_disk (a := {a, 2 * b - a - 1, 2 - 2 * b + a})
+    (by simp) hb (z := z / 4) (by norm_num [norm_div]; linarith)
+  have he (n : ℕ) :
+      generalizedHypergeometricCoeff {a, 2 * b - a - 1, 2 - 2 * b + a} {b, a - b + 3 / 2} n /
+        (4 : ℂ) ^ n * z ^ n =
+      generalizedHypergeometricCoeff {a, 2 * b - a - 1, 2 - 2 * b + a} {b, a - b + 3 / 2} n *
+        (z / 4) ^ n := by rw [div_pow]; ring
+  have harg : (-27 / 4 : ℂ) * z / (1 - z) ^ 3 = -27 * z / (4 * (1 - z) ^ 3) := by
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
+  rw [harg] at hR
+  exact (hL.congr_fun he).unique hR
+
+set_option maxHeartbeats 500000 in
 /-- Cubic transformation on the full common principal component. -/
 @[dlmf 16.6.E2]
 theorem generalizedHypergeometric_cubic_transformation (a b : ℂ)
@@ -106,7 +440,42 @@ theorem generalizedHypergeometric_cubic_transformation (a b : ℂ)
     generalizedHypergeometric {a, 2 * b - a - 1, 2 - 2 * b + a} {b, a - b + 3 / 2} (z / 4) =
       (1 - z) ^ (-a) * generalizedHypergeometric {a / 3, a / 3 + 1 / 3, a / 3 + 2 / 3}
         {b, a - b + 3 / 2} (-27 * z / (4 * (1 - z) ^ 3)) := by
-  sorry
+  let t (w : ℂ) := -27 * w / (4 * (1 - w) ^ 3)
+  let f (w : ℂ) := generalizedHypergeometric {a, 2 * b - a - 1, 2 - 2 * b + a}
+    {b, a - b + 3 / 2} (w / 4)
+  let g := generalizedHypergeometric {a / 3, a / 3 + 1 / 3, a / 3 + 2 / 3}
+    {b, a - b + 3 / 2}
+  have hmem (w : ℂ) (hw : w ∈ genCubicDomain) :
+      w / 4 ∈ cutPlane ∧ 1 - w ∈ slitPlane ∧ t w ∈ cutPlane :=
+    connectedComponentIn_subset _ _ hw
+  have hf : AnalyticOnNhd ℂ f genCubicDomain := by
+    intro w hw
+    have hfa : AnalyticAt ℂ (generalizedHypergeometric {a, 2 * b - a - 1, 2 - 2 * b + a}
+        {b, a - b + 3 / 2}) (w / 4) :=
+      generalizedHypergeometric_principal_analytic (by simp) _ (hmem w hw).1
+    have hdiv : AnalyticAt ℂ (fun u : ℂ => u / 4) w := by fun_prop
+    exact hfa.comp_of_eq hdiv rfl
+  have hg : AnalyticOnNhd ℂ (fun w => (1 - w) ^ (-a) * g (t w)) genCubicDomain := by
+    intro w hw
+    obtain ⟨hw₀, hw₁, hw₂⟩ := hmem w hw
+    have hp : AnalyticAt ℂ (fun u : ℂ => 1 - u) w := by fun_prop
+    have ht : AnalyticAt ℂ t w := by
+      have hn : 4 * (1 - w) ^ 3 ≠ 0 :=
+        mul_ne_zero (by norm_num) (pow_ne_zero 3 (slitPlane_ne_zero hw₁))
+      dsimp only [t]
+      fun_prop
+    exact (hp.cpow analyticAt_const hw₁).mul
+      ((generalizedHypergeometric_principal_analytic (by simp) _ hw₂).comp ht)
+  have hzero : (0 : ℂ) ∈ genCubicDomain := by
+    apply mem_connectedComponentIn
+    simp [cutPlane]
+  have hnear : f =ᶠ[𝓝 0] fun w => (1 - w) ^ (-a) * g (t w) := by
+    have hr : 0 < min (1 / 64 : ℝ) (2 * (1 + ‖a‖))⁻¹ :=
+      lt_min (by norm_num) (by positivity)
+    filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hr] with w hw
+    exact cubic_transformation_of_norm_lt a b hb (by simpa [Metric.mem_ball] using hw)
+  exact hf.eqOn_of_preconnected_of_eventuallyEq hg isPreconnected_connectedComponentIn
+    hzero hnear hz
 
 /-- `(g + r + 1)ₙ ≠ 0` when `g` avoids the negative integers. -/
 private lemma pochhammer_ne_zero_of_add_succ {g : ℂ} (hg : ∀ i : ℕ, g + (i + 1) ≠ 0)

@@ -64,7 +64,16 @@ theorem bailey_pochhammer_ratio_recurrence (a b : ℂ) (n : ℕ)
         (pochhammer (b - a) (n + 1) / pochhammer b (n + 1)) -
       (b + n + 1) * (a + n + 2) *
         (pochhammer (b - a) (n + 2) / pochhammer b (n + 2)) = 0 := by
-  sorry
+  have hbn := hb n (by omega)
+  have hbn₁ := hb (n + 1) (by omega)
+  have hbn₂ := hb (n + 2) (by omega)
+  rw [pochhammer_succ (b - a) (n + 1), pochhammer_succ b (n + 1),
+    pochhammer_succ (b - a) n, pochhammer_succ b n]
+  rw [pochhammer_succ b (n + 1)] at hbn₂
+  rw [pochhammer_succ b n] at hbn₁
+  push_cast at hbn₂ ⊢
+  field_simp [right_ne_zero_of_mul hbn₁, right_ne_zero_of_mul hbn₂]
+  ring
 
 /-- Pfaff's first-order recurrence for the terminating Vandermonde quotient.
 Andrews–Askey–Roy, *Special Functions*, §3.12 (synopsis AAR-3.10–3.12).

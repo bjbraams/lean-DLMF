@@ -20,7 +20,7 @@ slit and Taylor expansion then give DLMF 25.14.3_2 for `Re a > 0`.
 
 public noncomputable section
 open Complex Set Filter MeasureTheory
-open scoped Real Topology Nat
+open scoped Real Topology Nat Pointwise
 
 namespace DLMF.Zeta.LerchLogarithmic
 

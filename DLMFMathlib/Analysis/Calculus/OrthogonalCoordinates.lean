@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
@@ -25,7 +26,9 @@ identity in Kristensson, *Second Order Differential Equations*, Chapter 1, pp. 1
 The coordinate transformation uses Mathlib's Euclidean-space Laplacian, the Hessian chain
 rule, and cancellation of the weighted coordinate derivatives. Nonzero scales give
 a locally open coordinate map by the inverse function theorem.
-The product formula follows by differentiating only the factor in the indicated direction.
+Restricting to each coordinate line gives a formula using ordinary derivatives of the
+weighted first derivative. The product formula differentiates only the factor in the
+indicated direction.
 The constant scale formula follows by taking constant metric coefficients.
 -/
 
@@ -61,6 +64,96 @@ theorem orthogonalLaplacian_def {n : ℕ} {F : Type*}
 
 local notation "𝔼[" n "]" => EuclideanSpace ℝ (Fin n)
 local notation "basisVector[" i "]" => EuclideanSpace.single i (1 : ℝ)
+
+/-- Varying the `j`th coordinate through `t` with the other coordinates fixed. -/
+def coordinateLine {n : ℕ} (q : EuclideanSpace ℝ (Fin n)) (j : Fin n) (t : ℝ) :
+    EuclideanSpace ℝ (Fin n) :=
+  q + (t - q j) • EuclideanSpace.single j 1
+
+/-- Coordinate `j` is the line parameter, and every other coordinate is fixed. -/
+@[simp]
+theorem coordinateLine_apply {n : ℕ} (q : EuclideanSpace ℝ (Fin n)) (j k : Fin n) (t : ℝ) :
+    coordinateLine q j t k = if k = j then t else q k := by
+  by_cases h : k = j
+  · subst k
+    simp [coordinateLine, EuclideanSpace.single]
+  · simp [coordinateLine, EuclideanSpace.single, h]
+
+/-- Substituting the original coordinate gives the base point of the coordinate line. -/
+@[simp]
+theorem coordinateLine_self {n : ℕ} (q : EuclideanSpace ℝ (Fin n)) (j : Fin n) :
+    coordinateLine q j (q j) = q := by
+  simp [coordinateLine]
+
+/-- The affine formula for the line obtained by varying a single coordinate. -/
+theorem coordinateLine_def {n : ℕ} (q : EuclideanSpace ℝ (Fin n)) (j : Fin n) (t : ℝ) :
+    coordinateLine q j t = q + (t - q j) • EuclideanSpace.single j 1 := rfl
+
+/-- Continuity of the affine coordinate line in its varying coordinate. -/
+theorem continuous_coordinateLine {n : ℕ} (q : EuclideanSpace ℝ (Fin n)) (j : Fin n) :
+    Continuous (coordinateLine q j) := by
+  unfold coordinateLine
+  fun_prop
+
+/-- A derivative along a coordinate line is the Fréchet derivative in the coordinate direction. -/
+theorem deriv_comp_coordinateLine {n : ℕ} {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {f : EuclideanSpace ℝ (Fin n) → F}
+    (q : EuclideanSpace ℝ (Fin n)) (j : Fin n) (t : ℝ)
+    (hf : DifferentiableAt ℝ f (coordinateLine q j t)) :
+    deriv (f ∘ coordinateLine q j) t =
+      fderiv ℝ f (coordinateLine q j t) (EuclideanSpace.single j 1) := by
+  have h : HasDerivAt (coordinateLine q j) (EuclideanSpace.single j 1) t := by
+    unfold coordinateLine
+    have hlin := ((hasDerivAt_id' t).sub_const (q j)).smul_const
+      (EuclideanSpace.single j (1 : ℝ))
+    simpa only [one_smul] using hlin.const_add q
+  exact (hf.hasFDerivAt.comp_hasDerivAt t h).deriv
+
+/-- The weighted second directional derivatives in the orthogonal Laplacian can be taken as
+ordinary derivatives of the restrictions to the coordinate lines. -/
+theorem orthogonalLaplacian_eq_sum_deriv_coordinateLine {n : ℕ} {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (h : Fin n → EuclideanSpace ℝ (Fin n) → ℝ)
+    (u : EuclideanSpace ℝ (Fin n) → F) (q : EuclideanSpace ℝ (Fin n))
+    (hh : ∀ j, DifferentiableAt ℝ (h j) q) (hne : ∀ j, h j q ≠ 0)
+    (hu : ContDiffAt ℝ 2 u q) :
+    orthogonalLaplacian h u q =
+      (∏ j, h j q)⁻¹ • ∑ j, deriv (fun t =>
+        ((∏ k, h k (coordinateLine q j t)) / (h j (coordinateLine q j t)) ^ 2) •
+          deriv (u ∘ coordinateLine q j) t) (q j) := by
+  rw [orthogonalLaplacian_def]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j _
+  let v := EuclideanSpace.single j (1 : ℝ)
+  let a := fun p => (∏ k, h k p) / (h j p) ^ 2
+  let w := fun p => a p • fderiv ℝ u p v
+  have hprod : DifferentiableAt ℝ (fun p => ∏ k, h k p) q := by
+    exact (HasFDerivAt.finsetProd (u := Finset.univ)
+      (fun k _ => (hh k).hasFDerivAt)).differentiableAt
+  have ha : DifferentiableAt ℝ a q := by
+    simpa only [a, div_eq_mul_inv, Pi.mul_def, Pi.inv_apply, Pi.pow_apply] using
+      hprod.mul (((hh j).pow 2).inv (pow_ne_zero _ (hne j)))
+  have hdu : DifferentiableAt ℝ (fderiv ℝ u) q :=
+    (hu.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  have hw : DifferentiableAt ℝ w q :=
+    ha.smul (hdu.clm_apply (differentiableAt_const v))
+  have hline := continuous_coordinateLine q j
+  have hev : ∀ᶠ t in 𝓝 (q j), DifferentiableAt ℝ u (coordinateLine q j t) := by
+    have ht : Tendsto (coordinateLine q j) (𝓝 (q j)) (𝓝 q) := by
+      simpa only [coordinateLine_self] using (hline.continuousAt (x := q j)).tendsto
+    exact (ht.eventually (hu.eventually (by norm_num))).mono fun _ ht' =>
+      ht'.differentiableAt (by norm_num)
+  have hderiv := deriv_comp_coordinateLine q j (q j) (f := w)
+    (by rwa [coordinateLine_self])
+  rw [coordinateLine_self] at hderiv
+  change fderiv ℝ w q v = deriv (fun t => a (coordinateLine q j t) •
+      deriv (u ∘ coordinateLine q j) t) (q j)
+  rw [← hderiv]
+  apply Filter.EventuallyEq.deriv_eq
+  filter_upwards [hev] with t ht
+  rw [deriv_comp_coordinateLine q j t ht]
+  rfl
 
 /-- Dividing the derivative of the scale product by the product gives the sum
 of the scale derivatives divided by their respective scales. -/

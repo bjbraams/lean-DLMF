@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Mathieu.Modified.CrossConnection
+import DLMFMathlib.Analysis.Calculus.Deriv.Parity
 
 /-!
 # Modified Mathieu functions: connection formulas (DLMF §28.22)
@@ -78,18 +79,6 @@ theorem radialMathieuMs_two_eq {m : ℕ} (hm : m ≠ 0) {h : ℝ} (hh : 0 < h) (
         2 / (π * mathieuGeS m (h ^ 2)) * modMathieuGe m z (h ^ 2)) :=
   radialMathieuMs_two_eq' hm hh z
 
-/-- An even function differentiable at `0` has derivative `0` there. -/
-private lemma deriv_zero_of_even {f : ℂ → ℂ} (hf : DifferentiableAt ℂ f 0)
-    (he : ∀ z, f (-z) = f z) : deriv f 0 = 0 := by
-  have h1 : HasDerivAt (fun z => f (-z)) (deriv f (-0) * -1) 0 :=
-    (by simpa using hf.hasDerivAt : HasDerivAt f (deriv f (-0)) (-0)).comp (0 : ℂ)
-      (hasDerivAt_neg (0 : ℂ))
-  have h2 : (fun z => f (-z)) = f := funext he
-  rw [h2] at h1
-  have := h1.unique hf.hasDerivAt
-  simp at this
-  linear_combination -this / 2
-
 /-- `(√(2/π))² = 2/π` in `ℂ`. -/
 private lemma ofReal_sqrt_two_div_pi_sq : ((Real.sqrt (2 / π) : ℝ) : ℂ) ^ 2 = 2 / π := by
   rw [← ofReal_pow, Real.sq_sqrt (by positivity)]; push_cast; ring
@@ -115,7 +104,7 @@ theorem radialMathieu_two_zero (m : ℕ) {h : ℝ} (hh : 0 < h) :
       rw [← radialMathieuMc, radialMathieuMc_one_eq m hh z, modMathieuCe_natCast]
     have hce := (isMathieuSolution_mathieuCe m (h ^ 2)).differentiable
     have dce : deriv (fun z => mathieuCe m z (h ^ 2)) 0 = 0 :=
-      deriv_zero_of_even (hce 0) (fun z => mathieuCe_neg m z (h ^ 2))
+      deriv_zero_of_eventually_even (Eventually.of_forall fun z => mathieuCe_neg m z (h ^ 2))
     have hCe : HasDerivAt (fun z => mathieuCe m (I * z) (h ^ 2)) 0 0 := by
       have := ((hce (I * 0)).hasDerivAt).comp (0 : ℂ) ((hasDerivAt_id (0 : ℂ)).const_mul I)
       simp only [mul_zero, dce, zero_mul, mul_one] at this
@@ -206,7 +195,7 @@ theorem mathieuFe_ge_zero_eq_joinG (m : ℕ) {h : ℝ} (hh : 0 < h) :
     have hce := (isMathieuSolution_mathieuCe m (h ^ 2)).differentiable
     have hfe := (isMathieuSolution_mathieuFe (n := m) (q := h ^ 2) (by tauto)).differentiable
     have dce : deriv (fun z => mathieuCe m z (h ^ 2)) 0 = 0 :=
-      deriv_zero_of_even (hce 0) (fun z => mathieuCe_neg m z (h ^ 2))
+      deriv_zero_of_eventually_even (Eventually.of_forall fun z => mathieuCe_neg m z (h ^ 2))
     have hCe : HasDerivAt (fun z => mathieuCe m (I * z) (h ^ 2)) 0 0 := by
       have := ((hce (I * 0)).hasDerivAt).comp (0 : ℂ) ((hasDerivAt_id (0 : ℂ)).const_mul I)
       simp only [mul_zero, dce, zero_mul, mul_one] at this

@@ -81,7 +81,10 @@ theorem airyBesselIOnLog_airyLogZeta (ν : ℂ) {z : ℂ} (hz : z ≠ 0) :
     airyBesselIOnLog ν (airyLogZeta z) =
       exp (-ν * log 3) * exp (3 / 2 * ν * log z) *
         regularizedHGFun ∅ {ν + 1} (z ^ 3 / 9) := by
-  rw [airyBesselIOnLog, exp_two_mul_airyLogZeta hz, ← exp_add]
+  rw [airyBesselIOnLog, DLMF.Bessel.besselIOnLog, ofReal_log (by norm_num : (0 : ℝ) ≤ 2),
+    show exp (airyLogZeta z) ^ 2 = exp (2 * airyLogZeta z) by
+      rw [pow_two, ← exp_add, two_mul], exp_two_mul_airyLogZeta hz, ← exp_add]
+  push_cast
   congr 2
   rw [airyLogZeta, log_two_thirds]
   ring
@@ -424,18 +427,22 @@ theorem sqrt_three_ne_zero_complex : ((Real.sqrt 3 : ℝ) : ℂ) ≠ 0 := by
 /-- `J_ν(w + iπ/2) = e^{iπν/2} I_ν(w)` on the logarithmic plane. -/
 theorem airyBesselJOnLog_add_half_pi_I (ν w : ℂ) :
     airyBesselJOnLog ν (w + π * I / 2) = exp (ν * (π * I / 2)) * airyBesselIOnLog ν w := by
-  simp only [airyBesselJOnLog, airyBesselIOnLog]
+  simp only [airyBesselJOnLog, airyBesselIOnLog, DLMF.Bessel.besselIOnLog,
+    ofReal_log (by norm_num : (0 : ℝ) ≤ 2), ofReal_ofNat]
   rw [show 2 * (w + π * I / 2) = 2 * w + π * I by ring, exp_add, exp_pi_mul_I,
     show ν * (w + π * I / 2 - log 2) = ν * (π * I / 2) + ν * (w - log 2) by ring, exp_add,
     show -(exp (2 * w) * -1) / 4 = exp (2 * w) / 4 by ring, mul_assoc]
+  rw [pow_two, ← exp_add, two_mul]
 
 /-- `J_ν(w - iπ/2) = e^{-iπν/2} I_ν(w)` on the logarithmic plane. -/
 theorem airyBesselJOnLog_sub_half_pi_I (ν w : ℂ) :
     airyBesselJOnLog ν (w - π * I / 2) = exp (-ν * (π * I / 2)) * airyBesselIOnLog ν w := by
-  simp only [airyBesselJOnLog, airyBesselIOnLog]
+  simp only [airyBesselJOnLog, airyBesselIOnLog, DLMF.Bessel.besselIOnLog,
+    ofReal_log (by norm_num : (0 : ℝ) ≤ 2), ofReal_ofNat]
   rw [show 2 * (w - π * I / 2) = 2 * w - π * I by ring, exp_sub, exp_pi_mul_I,
     show ν * (w - π * I / 2 - log 2) = -ν * (π * I / 2) + ν * (w - log 2) by ring, exp_add,
     show -(exp (2 * w) / -1) / 4 = exp (2 * w) / 4 by ring, mul_assoc]
+  rw [pow_two, ← exp_add, two_mul]
 
 /-- `exp (c π i) = cos (c π) + i sin (c π)` for real `c`. -/
 theorem exp_real_mul_pi_I (c : ℝ) {x : ℂ} (hx : x = (c : ℂ) * (π * I)) :

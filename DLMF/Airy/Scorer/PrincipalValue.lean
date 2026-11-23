@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import DLMF.Core.PrincipalValue
+
 public import DLMF.Airy.Scorer.RealZeros
 
 /-!
@@ -173,34 +175,9 @@ theorem scorerGi_principalValue_converges {x : ℝ} (hx : 0 < x) :
             have : (0:ℝ) < d ^ 2 - c ^ 2 := by nlinarith
             field_simp
       _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-  have hI : ∀ d : ℝ, c < d → HasIntegralAtTop f d (∫ t in Ioi d, f t) := fun d hd =>
-    intervalIntegral_tendsto_integral_Ioi d (htail d hd) tendsto_id
-  have himp : ∀ d : ℝ, c < d → improperAtTop f d = ∫ t in Ioi d, f t := fun d hd =>
-    (hI d hd).limUnder_eq
-  have hP : HasPrincipalValueIoi f c ((∫ t in (0:ℝ)..b, (f t - h c / (t - c))) +
-      h c * Real.log ((b - c) / (c - 0)) + ∫ t in Ioi b, f t) := by
-    refine ⟨fun ε hε => ?_, ?_⟩
-    · rw [himp _ (by linarith)]; exact hI _ (by linarith)
-    have hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), (∫ t in (0:ℝ)..c - ε, f t) + improperAtTop f (c + ε) =
-        ((∫ t in (0:ℝ)..c - ε, f t) + ∫ t in c + ε..b, f t) + ∫ t in Ioi b, f t := by
-      filter_upwards [Ioo_mem_nhdsGT (sub_pos.mpr hcb)] with ε hε
-      have hd : c < c + ε := by linarith [hε.1]
-      have hdb : c + ε ≤ b := by linarith [hε.2]
-      have hfi : IntervalIntegrable f volume (c + ε) b :=
-        (intervalIntegrable_iff_integrableOn_Ioc_of_le hdb).mpr
-          ((htail _ hd).mono_set Ioc_subset_Ioi_self)
-      have hloc : ∀ R, b ≤ R → IntervalIntegrable f volume b R := fun R hR =>
-        (intervalIntegrable_iff_integrableOn_Ioc_of_le hR).mpr
-          ((htail _ (by linarith)).mono_set Ioc_subset_Ioi_self)
-      have h := pv_tendsto_intervalIntegral_atTop_of_le (hI b hcb) hfi hloc
-      rw [himp _ hd, tendsto_nhds_unique
-        (intervalIntegral_tendsto_integral_Ioi _ (htail _ hd) tendsto_id) h]
-      ring
-    exact ((pv_tendsto_of_integrableOn_sub (h c) hc hcb hsub).add_const _).congr'
-      (EventuallyEq.symm hev)
-  refine ⟨hP.1, ?_⟩
-  rw [principalValueIoi, hP.2.limUnder_eq]
-  exact hP.2
+  have hP := hasPrincipalValueIoi_of_integrableOn_sub (h c) hc hcb hsub htail
+  rw [principalValueIoi, hP.2.2.2.limUnder_eq]
+  exact hP
 
 end DLMF.Airy
 

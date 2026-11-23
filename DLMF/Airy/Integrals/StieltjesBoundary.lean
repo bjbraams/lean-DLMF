@@ -241,7 +241,7 @@ lemma finitePart_relation {x : ℝ} (hx : 0 < x) :
       apply setIntegral_congr_fun measurableSet_Ioi
       intro t ht
       exact jacobianKernel_eq hx (lt_trans (by linarith : 0 < x + ε) ht)
-  have horig := (airyBi_stieltjes_principalValue_converges hx).2.const_mul (-conversion)
+  have horig := (airyBi_stieltjes_principalValue_converges hx).2.2.2.const_mul (-conversion)
   exact tendsto_nhds_unique (hgen.congr' heq) horig
 
 /-- The two signed boundary values of the dilated Tricomi Stieltjes transform. -/

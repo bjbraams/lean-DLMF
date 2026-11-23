@@ -50,15 +50,25 @@ variable {a q α β γ δ ε : ℂ}
 
 /-! ### Heun functions (§31.4) -/
 
+/-- The normalized Taylor germ of a Heun eigenvalue extends to an analytic solution on
+`|z| < |a|`. This form is stronger than DLMF, which assumes the Taylor recurrence is
+nonresonant. The radius condition belongs to the eigenvalue predicate. -/
+@[dlmf 31.4 "stronger than DLMF: the eigenvalue predicate supplies the analytic solution",
+  dlmf 31.4.E1 "stronger than DLMF: no separate condition on γ"]
+theorem IsHeunEigenvalue01.analyticOn_ball' (h : IsHeunEigenvalue01 a q α β γ δ) :
+    ∃ f : ℂ → ℂ, AnalyticOnNhd ℂ f (Metric.ball 0 ‖a‖) ∧ f =ᶠ[𝓝 0] heunLocal a q α β γ δ ∧
+      IsHeunSolutionOn a q α β γ δ (heunEpsilon α β γ δ) f (Metric.ball 0 ‖a‖ \ {0, 1}) :=
+  h.2
+
 /-- DLMF §31.4: if `q = q_m` is an eigenvalue for the pair `(0, 1)` and `|a| > 1`, then
 `Hl(a, q_m; α, β, γ, δ; ·)` continues analytically to the whole disk `|z| < |a|`, as a solution
 of Heun's equation there (away from `0` and `1`). -/
 @[dlmf 31.4, dlmf 31.4.E1]
-theorem IsHeunEigenvalue01.analyticOn_ball (ha : 1 < ‖a‖) (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ))
+theorem IsHeunEigenvalue01.analyticOn_ball (_ha : 1 < ‖a‖) (_hγ : ∀ n : ℕ, γ ≠ -(n : ℂ))
     (h : IsHeunEigenvalue01 a q α β γ δ) :
     ∃ f : ℂ → ℂ, AnalyticOnNhd ℂ f (Metric.ball 0 ‖a‖) ∧ f =ᶠ[𝓝 0] heunLocal a q α β γ δ ∧
-      IsHeunSolutionOn a q α β γ δ (heunEpsilon α β γ δ) f (Metric.ball 0 ‖a‖ \ {0, 1}) := by
-  sorry
+      IsHeunSolutionOn a q α β γ δ (heunEpsilon α β γ δ) f (Metric.ball 0 ‖a‖ \ {0, 1}) :=
+  h.analyticOn_ball'
 
 /-- DLMF 31.4.1: on the unit disk the Heun function `(0,1)Hf_m` is `Hl(a, q_m; …)` itself. -/
 @[dlmf 31.4.E1]

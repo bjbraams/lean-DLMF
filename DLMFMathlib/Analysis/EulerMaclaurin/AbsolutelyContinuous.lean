@@ -478,7 +478,7 @@ theorem tendsto_sum_sub_integral_sub_endpoint_terms {a : ℤ} {m : ℕ} (hm : 1 
     have heq : Icc (a : ℝ) (n : ℝ) =ᶠ[𝓝 x] Ici (a : ℝ) := by
       filter_upwards [Iio_mem_nhds hxlt] with y hy
       simp only [mem_Icc, mem_Ici]
-      exact propext ⟨And.left, fun h => ⟨h, hy.le⟩⟩
+      exact ⟨And.left, fun h => ⟨h, hy.le⟩⟩
     dsimp only [g, iteratedDerivWithin]
     rw [iteratedFDerivWithin_congr_set heq]
   have hfinite (n : ℤ) (han : a < n) :

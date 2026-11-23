@@ -96,12 +96,11 @@ theorem mathieuA_zero_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 5 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 5) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 10) (by decide)
           (s := fun q : ℝ => 0)
           (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
@@ -173,12 +172,11 @@ theorem mathieuA_one_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 5 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 5) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 9) (by decide)
           (s := fun q : ℝ => 0)
           (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
@@ -260,12 +258,11 @@ theorem mathieuB_one_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 5 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 5) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 9) (by decide)
           (s := fun q : ℝ => 0)
           (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
@@ -344,12 +341,11 @@ theorem mathieuA_two_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 6 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 6) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 9) (by decide)
           (s := fun q : ℝ => ((4261291001 : ℂ) / 1834588569600)
             - ((1591151909 : ℂ) / 5870683422720) * (q : ℂ) ^ 2
@@ -428,12 +424,11 @@ theorem mathieuB_two_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 5 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 5) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 10) (by decide)
           (s := fun q : ℝ => 0)
           (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
@@ -506,12 +501,11 @@ theorem mathieuA_three_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 5 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 5) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 7) (by decide)
           (s := fun q : ℝ => ((3203 : ℂ) / 188743680) + ((15473 : ℂ) / 3774873600) * (q : ℂ)
             + ((11869 : ℂ) / 48318382080) * (q : ℂ) ^ 2 - ((33443 : ℂ) / 966367641600) * (q : ℂ) ^ 3
@@ -589,12 +583,11 @@ theorem mathieuB_three_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 5 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 5) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 7) (by decide)
           (s := fun q : ℝ => ((3203 : ℂ) / 188743680) - ((15473 : ℂ) / 3774873600) * (q : ℂ)
             + ((11869 : ℂ) / 48318382080) * (q : ℂ) ^ 2 + ((33443 : ℂ) / 966367641600) * (q : ℂ) ^ 3
@@ -667,12 +660,11 @@ theorem mathieuA_four_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 6 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 6) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 6) (by decide)
           (s := fun q : ℝ => -((1991 : ℂ) / 497664000) - ((139 : ℂ) / 38707200000) * (q : ℂ) ^ 2
             + ((5701 : ℂ) / 94058496000000) * (q : ℂ) ^ 4)
@@ -742,12 +734,11 @@ theorem mathieuB_four_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 5 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 5) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 7) (by decide)
           (s := fun q : ℝ => -((32593 : ℂ) / 65318400000)
             + ((1524079 : ℂ) / 752467968000000) * (q : ℂ) ^ 2
@@ -812,12 +803,11 @@ theorem mathieuA_five_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 6 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 6) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 5) (by decide)
           (s := fun q : ℝ => ((1 : ℂ) / 98304) + ((11 : ℂ) / 297271296) * (q : ℂ)
             - ((137 : ℂ) / 7134511104) * (q : ℂ) ^ 2 - ((211 : ℂ) / 228304355328) * (q : ℂ) ^ 3
@@ -892,12 +882,11 @@ theorem mathieuB_five_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 6 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 6) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 5) (by decide)
           (s := fun q : ℝ => -((1 : ℂ) / 98304) + ((11 : ℂ) / 297271296) * (q : ℂ)
             + ((137 : ℂ) / 7134511104) * (q : ℂ) ^ 2 - ((211 : ℂ) / 228304355328) * (q : ℂ) ^ 3
@@ -973,12 +962,11 @@ theorem mathieuA_six_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 7 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 7) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 5) (by decide)
           (s := fun q : ℝ => ((39 : ℂ) / 14336000) - ((187 : ℂ) / 1011548160000) * (q : ℂ) ^ 2
             - ((6743617 : ℂ) / 2141245145088000000) * (q : ℂ) ^ 4)
@@ -1057,12 +1045,11 @@ theorem mathieuB_six_small_q :
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
     interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
-  · intro i hi
-    by_cases htail : 6 < i
-    · refine isBigO_residual_of_support htail ?_
-      intro q j hj
+  · refine isBigO_residual_of_finite_rows (k := 6) ?_ ?_
+    · intro q j hj
       split <;> first | rfl | omega
-    · interval_cases i
+    · intro i hi hik
+      interval_cases i
       · exact isBigO_pow_of_eq_pow_mul (e := 6) (by decide)
           (s := fun q : ℝ => -((3537 : ℂ) / 140492800000)
             + ((11405179 : ℂ) / 118958063616000000) * (q : ℂ) ^ 2

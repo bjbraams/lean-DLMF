@@ -7,13 +7,17 @@ module
 
 public import DLMF.Gamma.Multidimensional.SelbergLimits
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.LinearAlgebra.Matrix.Diagonal
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Weighted Dirichlet and Liouville integrals
 
 Scaled positive power coordinates in Andrews, Askey and Roy, *Special Functions*,
 §1.8, Corollaries 1.8.2–1.8.4 and Theorem 1.8.5. The simplex identities themselves
-are supplied by `dirichlet_simplex` and `dirichlet_simplex_full`.
+are supplied by `dirichlet_simplex` and `dirichlet_simplex_full`. The ellipsoid volume
+uses Mathlib's `MeasureTheory.volume_sum_rpow_lt_one` and `Measure.addHaar_image_linearMap`
+for a diagonal linear map.
 -/
 
 public section
@@ -89,6 +93,39 @@ theorem volume_ellipsoid {n : ℕ} (a : Fin n → ℝ) (ha : ∀ i, 0 < a i) :
     volume {x : Fin n → ℝ | ∑ i, (x i / a i) ^ 2 < 1} =
       ENNReal.ofReal (Real.pi ^ ((n : ℝ) / 2) * (∏ i, a i) /
         Real.Gamma (1 + (n : ℝ) / 2)) := by
-  sorry
+  classical
+  let L : (Fin n → ℝ) ≃ₗ[ℝ] (Fin n → ℝ) :=
+    LinearEquiv.piCongrRight fun i => LinearEquiv.smulOfNeZero ℝ ℝ (a i) (ha i).ne'
+  have hL (x : Fin n → ℝ) (i : Fin n) : L x i = a i * x i := rfl
+  have hm : LinearMap.toMatrix (Pi.basisFun ℝ (Fin n)) (Pi.basisFun ℝ (Fin n)) L.toLinearMap =
+      Matrix.diagonal a := by
+    ext i j
+    rw [LinearMap.toMatrix_apply]
+    simp [hL, Pi.basisFun_apply, Matrix.diagonal_apply, Pi.single_apply]
+  have hd : LinearMap.det L.toLinearMap = ∏ i, a i := by
+    rw [← LinearMap.det_toMatrix (Pi.basisFun ℝ (Fin n)), hm, Matrix.det_diagonal]
+  let S : Set (Fin n → ℝ) := {x | ∑ i, |x i| ^ (2 : ℝ) < 1}
+  have hS : L '' S = {x : Fin n → ℝ | ∑ i, (x i / a i) ^ 2 < 1} := by
+    apply Set.ext
+    intro y
+    obtain ⟨x, rfl⟩ := L.surjective y
+    simp only [mem_image, mem_ofPred_eq, (L.injective.eq_iff), exists_eq_right, hL]
+    change (∑ i, |x i| ^ (2 : ℝ) < 1) ↔ ∑ i, (a i * x i / a i) ^ 2 < 1
+    simp [sq_abs, mul_div_cancel_left₀ _ (ha _).ne']
+  rw [← hS]
+  change volume (L.toLinearMap '' S) = _
+  rw [((volume : Measure (Fin n → ℝ)).addHaar_image_linearMap L.toLinearMap S), hd,
+    abs_of_pos (Finset.prod_pos fun i _ => ha i)]
+  have hv := MeasureTheory.volume_sum_rpow_lt_one (Fin n) (p := 2) (by norm_num)
+  change volume S = _ at hv
+  rw [hv]
+  rw [show (1 / 2 : ℝ) + 1 = 1 / 2 + 1 by rfl,
+    Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq]
+  norm_num only [Fintype.card_fin, Nat.cast_ofNat, one_div] at *
+  rw [show 2 * (1 / (2 : ℝ) * √Real.pi) = √Real.pi by ring]
+  rw [← ENNReal.ofReal_mul (le_of_lt (Finset.prod_pos fun i _ => ha i)),
+    ← Real.rpow_natCast, Real.sqrt_eq_rpow, ← Real.rpow_mul Real.pi_pos.le]
+  rw [add_comm (1 : ℝ), mul_comm (Real.pi ^ ((n : ℝ) / 2)), ← mul_div_assoc,
+    show (1 / 2 : ℝ) * n = n / 2 by ring]
 
 end DLMF.Gamma

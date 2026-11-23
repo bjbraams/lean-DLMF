@@ -663,7 +663,10 @@ theorem struveH_integral_plain {ν : ℂ} (h0 : -2 < ν.re) (h1 : ν.re < 0) :
   have he : ∀ t : ℝ, (t : ℂ) ^ (ν + 1 - ν - 1) * struveH ν t = struveH ν t := fun t => by
     rw [show ν + 1 - ν - 1 = 0 by ring, cpow_zero, one_mul]
   simp only [he] at h
-  unfold HasIntegralAtTop
+  refine ⟨fun R hR => ?_, ?_⟩
+  · have hi := MellinTransform.intervalIntegrable_struveH
+      (μ := ν + 1) (by simp; linarith) ν hR
+    simpa only [he] using hi
   convert h using 2
   unfold MellinTransform.value
   have hs : sin (π * (ν + 1) / 2) = cos (π * ν / 2) := by
@@ -698,7 +701,9 @@ theorem struveH_integral_mellin_zero {ν : ℂ} (hν : -3/2 < ν.re) :
   have h := MellinTransform.tendsto (μ := 0) (ν := ν) (by norm_num) (by norm_num)
       (by simp; linarith)
   simp only [MellinTransform.value, zero_sub] at h
-  exact h
+  exact ⟨fun _ hR => by
+    simpa only [zero_sub] using MellinTransform.intervalIntegrable_struveH
+      (μ := 0) (by norm_num) ν hR, h⟩
 
 /-- Horizontal-ray integral representation: `HasIntegralAtTop (fun t : ℝ => (t:ℂ)^(μ-ν-1)*struveH
 ν t) 0 (if μ=0 then π/(2^(ν+1)*Gamma (ν+1)) else Gamma (μ/2)*2^(μ-ν-1)*sin (π*μ/2)/(cos
@@ -709,7 +714,8 @@ theorem struveH_integral_mellin {μ ν : ℂ} (hμ : |μ.re| < 1) (hν : μ.re-3
         (if μ=0 then π/(2^(ν+1)*Gamma (ν+1)) else
         Gamma (μ/2)*2^(μ-ν-1)*sin (π*μ/2)/(cos (π*μ/2)*Gamma (ν-μ/2+1))) := by
   obtain ⟨h0, h1⟩ := abs_lt.mp hμ
-  exact MellinTransform.tendsto h0 h1 hν
+  exact ⟨fun _ hR => MellinTransform.intervalIntegrable_struveH h0 ν hR,
+    MellinTransform.tendsto h0 h1 hν⟩
 
 /-- Product integral for the Struve functions `H`. DLMF 11.7.12 states only `Re(μ+ν) > 0`; the
 integral then

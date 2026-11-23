@@ -54,7 +54,7 @@ lemma coeff_pow_sum_monomial {R ι : Type*} [CommSemiring R] [DecidableEq ι]
   intro m _
   rw [prod_monomial_pow]
   rw [show (Nat.multinomial s m : R[X]) = C (Nat.multinomial s m : R) by simp]
-  simp only [coeff_C_mul, coeff_monomial, eq_comm]
+  simp only [coeff_C_mul, coeff_monomial, Finsupp.single_apply, eq_comm]
 /-- A coefficient of a polynomial in a polynomial with zero constant term is indexed by
 the multiplicities of its positive-degree monomials. -/
 lemma coeff_sum_powers_sum_monomial {R : Type*} [CommSemiring R]

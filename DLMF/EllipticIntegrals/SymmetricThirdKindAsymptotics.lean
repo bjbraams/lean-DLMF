@@ -5,6 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.EllipticIntegrals.SymmetricConnection
 public import DLMF.EllipticIntegrals.SymmetricLogarithmicAsymptotics
 public import DLMFMathlib.Analysis.Integral.SquareRootPairRegularization
 
@@ -257,23 +258,6 @@ theorem regularizedThirdKind_zero_isBigO_of_tendsto {z p : ℝ} {P : ℝ → ℝ
   exact H.trans (mean_log_zero_isBigO (mul_pos (by norm_num) hp))
 
 
-/-- The positive companion parameter for a negative third-kind parameter. -/
-@[expose]
-def negativeParameterCompanion (z p y : ℝ) : ℝ := z * (p - y) / (p - z)
-
-/-- The companion of a negative parameter is positive for nonnegative nodes. -/
-theorem negativeParameterCompanion_pos {z p y : ℝ} (hz : 0 < z) (hp : p < 0) (hy : 0 ≤ y) :
-    0 < negativeParameterCompanion z p y := by
-  unfold negativeParameterCompanion
-  exact div_pos_of_neg_of_neg (mul_neg_of_pos_of_neg hz (by linarith)) (by linarith)
-
-/-- The positive companion stays below the outer node when the small node does. -/
-theorem negativeParameterCompanion_lt {z p y : ℝ} (hz : 0 < z) (hp : p < 0) (hy : y < z) :
-    negativeParameterCompanion z p y < z := by
-  unfold negativeParameterCompanion
-  apply (div_lt_iff_of_neg (by linarith : p - z < 0)).mpr
-  nlinarith [mul_pos hz (sub_pos.mpr hy)]
-
 /-- The fixed-endpoint companion transforms the principal-value `R_C` into a positive value. -/
 theorem symmetricEllipticRC_negativeParameterCompanion {z p : ℝ} (hz : 0 < z) (hp : p < 0) :
     symmetricEllipticRC z p = ((z / (z - p) : ℝ) : ℂ) *
@@ -297,33 +281,6 @@ theorem symmetricEllipticRC_negativeParameterCompanion {z p : ℝ} (hz : 0 < z) 
   change symmetricEllipticRC z p = (l : ℂ) * symmetricEllipticRC z _
   rw [Hneg, H, ← hsquare]
   field_simp [ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hl).ne']
-
-/-- The negative-parameter change connects `R_J` to its positive companion. -/
-theorem negativeParameterCompanion_change {z p y : ℝ} (hz : 0 < z) (hp : p < 0) (hy : 0 < y) :
-    ((p - z : ℝ) : ℂ) * symmetricEllipticRJ 0 y z p +
-      ((negativeParameterCompanion z p y - z : ℝ) : ℂ) *
-        symmetricEllipticRJ 0 y z (negativeParameterCompanion z p y) =
-      3 * symmetricEllipticRF 0 y z := by
-  have hQ := negativeParameterCompanion_pos hz hp hy.le
-  have hpz : p - z ≠ 0 := by linarith
-  have hrel : (p - z) * (negativeParameterCompanion z p y - z) = (0 - z) * (y - z) := by
-    dsimp only [negativeParameterCompanion]
-    field_simp [hpz]
-    ring
-  have H := symmetricEllipticRJ_change_parameter' (x := z) (y := 0) (z := y)
-    (p := p) (q := negativeParameterCompanion z p y) hz le_rfl hy.le
-    (fun _ => hy.ne') hp.ne hQ.ne' hrel
-  simp only [ofReal_zero] at H
-  rw [symmetricEllipticRJ_comm_left 0 z y p, symmetricEllipticRJ_comm_right 0 y z p,
-    symmetricEllipticRJ_comm_left 0 z y (negativeParameterCompanion z p y),
-    symmetricEllipticRJ_comm_right 0 y z (negativeParameterCompanion z p y),
-    symmetricEllipticRF_comm_left 0 z y, symmetricEllipticRF_comm_right 0 y z] at H
-  simp only [zero_mul, zero_div, ofReal_zero] at H
-  have hneg : p * negativeParameterCompanion z p y / z < 0 :=
-    div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hp hQ) hz
-  rw [symmetricEllipticRC_special.2.2.2 _ hneg, mul_zero, sub_zero] at H
-  exact H
-
 
 /-- The regularized logarithmic remainder for a fixed negative parameter. -/
 theorem regularizedThirdKind_zero_isBigO_of_neg {z p : ℝ} (hz : 0 < z) (hp : p < 0) :

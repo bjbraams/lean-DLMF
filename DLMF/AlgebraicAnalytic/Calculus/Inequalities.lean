@@ -961,10 +961,9 @@ theorem harmMean_le_geomMean_le_arithMean {n : ℕ} (hn : 0 < n) (a : Fin n → 
     (ha : ∀ j, 0 < a j) :
     (n : ℝ) / ∑ j, 1 / a j ≤ (∏ j, a j) ^ (1 / (n : ℝ)) ∧
       (∏ j, a j) ^ (1 / (n : ℝ)) ≤ (∑ j, a j) / n := by
-  have hne : (Finset.univ : Finset (Fin n)).Nonempty := ⟨⟨0, hn⟩, Finset.mem_univ _⟩
   have h1 := Real.geom_mean_le_arith_mean Finset.univ (fun _ => (1 : ℝ)) a (by simp)
     (by simp [hn]) (fun j _ => (ha j).le)
-  have h2 := Real.harm_mean_le_geom_mean Finset.univ hne (fun _ => (1 : ℝ)) a (by simp)
+  have h2 := Real.harm_mean_le_geom_mean Finset.univ (fun _ => (1 : ℝ)) a (by simp)
     (by simp [hn]) (fun j _ => ha j)
   simp only [Real.rpow_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, mul_one, one_mul] at h1 h2

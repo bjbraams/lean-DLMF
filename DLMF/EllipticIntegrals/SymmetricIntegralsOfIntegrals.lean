@@ -14,7 +14,7 @@ public import Dirichlet.Average.TwoNode
 public import Carlson.R.IntegralExercises
 import DLMFMathlib.Analysis.Integral.ReciprocalSquareRootProducts
 import DLMF.EllipticIntegrals.LegendreSymmetricForms
-import TauCeti.Analysis.SpecialFunctions.Beta
+import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 import DLMF.EllipticIntegrals.SymmetricRelations
 import DLMF.Hypergeometric.BetaIntegrals
 

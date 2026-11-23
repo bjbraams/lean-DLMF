@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Transforms.Fourier
+public import DLMF.AlgebraicAnalytic.Transforms.Tables.HyperbolicSineRatio
+public import DLMF.AlgebraicAnalytic.Transforms.Tables.LogarithmicSine
 import DLMFMathlib.Analysis.Integral.QuadraticKernel
 public import DLMF.AlgebraicAnalytic.Transforms.LaplaceTable
 public import DLMF.AlgebraicAnalytic.Transforms.MellinTable
@@ -37,7 +39,9 @@ Each row of DLMF Tables 1.14.1 (Fourier transforms, 1.14.1), 1.14.2 (Fourier cos
 ID. The Laplace entries of Table 1.14.4 (1.14.17) are in the imported
 `DLMF.AlgebraicAnalytic.Transforms.LaplaceTable`, the Mellin entries of Table 1.14.5 (1.14.32) in
 the imported `DLMF.AlgebraicAnalytic.Transforms.MellinTable`. The logarithmic cosine
-entries are in `DLMF.AlgebraicAnalytic.Transforms.Tables.LogarithmicCosine`.
+entries are in `DLMF.AlgebraicAnalytic.Transforms.Tables.LogarithmicCosine`, and the
+logarithmic sine entry is imported from
+`DLMF.AlgebraicAnalytic.Transforms.Tables.LogarithmicSine`.
 
 ## Main results
 
@@ -338,15 +342,6 @@ theorem fourierTransform_exp_neg_abs_div_sqrt {a : ℝ} (ha : 0 < a) (x : ℝ) :
   have hr' : (Real.sqrt (a ^ 2 + x ^ 2) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr0.ne'
   field_simp
   linear_combination -(Real.sqrt (a + Real.sqrt (a ^ 2 + x ^ 2)) : ℂ) * this
-
-/-- DLMF Table 1.14.1, row 7: `sinh(at)/sinh(πt) ↦ (2π)^{-1/2} sin a/(cosh x + cos a)`,
-`-π < a < π` (the Lean value at `t = 0` is `0/0 = 0`, a null set). -/
-@[dlmf 1.14.T1]
-theorem fourierTransform_sinh_div_sinh {a : ℝ} (ha1 : -Real.pi < a) (ha2 : a < Real.pi)
-    (x : ℝ) :
-    fourierTransform (fun t => (Real.sinh (a * t) / Real.sinh (Real.pi * t) : ℂ)) x =
-      ((Real.sqrt (2 * Real.pi))⁻¹ : ℂ) * (Real.sin a / (Real.cosh x + Real.cos a) : ℝ) := by
-  sorry
 
 /-- DLMF Table 1.14.1, row 8:
 `cosh(at)/cosh(πt) ↦ √(2/π) cos(½a) cosh(½x)/(cosh x + cos a)`, `-π < a < π`. -/
@@ -1356,14 +1351,5 @@ theorem tendsto_fourierSinTransform_arctan_abel {a : ℝ} (ha : 0 < a) {x : ℝ}
         (Real.sqrt (2 / Real.pi) *
           ∫ t in Ioi (0 : ℝ), a / (a ^ 2 + t ^ 2) * Real.cos (x * t)) / x by ring, hv]
   rwa [hn] at h
-
-/-- DLMF Table 1.14.3, row 14: `ln|(t + a)/(t - a)| ↦ √(2π) sin(ax)/x`, `a > 0`
-(conditionally convergent at infinity, integrable logarithmic singularity at `t = a`). -/
-@[dlmf 1.14.T3]
-theorem tendsto_fourierSinTransform_log_abs {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : 0 < x) :
-    Tendsto (fun R : ℝ => Real.sqrt (2 / Real.pi) *
-        ∫ t in (0 : ℝ)..R, Real.log |(t + a) / (t - a)| * Real.sin (x * t)) atTop
-      (𝓝 (Real.sqrt (2 * Real.pi) * Real.sin (a * x) / x)) := by
-  sorry
 
 end DLMF.AlgebraicAnalytic

@@ -17,6 +17,7 @@ public import Carlson.Elliptic.CapacityBound
 public import Carlson.Mean.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import DLMF.Elliptic.Complete
+import DLMF.EllipticIntegrals.CompleteFirstKindSeriesComparison
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -504,12 +505,85 @@ theorem log_four_le_completeEllipticK_add_log {k : ℝ} (hk0 : 0 < k) (hk1 : k <
   have h := completeEllipticKOfParameter_add_log_bounds (sq_nonneg k) hk2
   constructor <;> linarith [h.1, h.2]
 
+/-- The difference from a logarithmic comparison with correction proportional to `1 - m`
+vanishes as the parameter approaches one. -/
+private lemma tendsto_completeEllipticKOfParameter_sub_corrected_log (w : ℝ) :
+    Tendsto (fun m : ℝ => DLMF.Elliptic.Real.completeEllipticKOfParameter m -
+      (1 + (1 - m) / w) * (Real.log 4 - Real.log (1 - m) / 2)) (𝓝[<] 1) (𝓝 0) := by
+  have ht : Tendsto (fun m : ℝ => 1 - m) (𝓝[<] 1) (𝓝 0) := by
+    have ht := (by fun_prop : Continuous (fun m : ℝ => 1 - m)).tendsto 1
+    simpa only [sub_self] using ht.mono_left nhdsWithin_le_nhds
+  have hlog := (Real.continuous_mul_log.tendsto 0).comp ht
+  simp only [zero_mul] at hlog
+  have hmul : Tendsto (fun m : ℝ => (1 - m) * (Real.log 4 - Real.log (1 - m) / 2))
+      (𝓝[<] 1) (𝓝 0) := by
+    have h := (ht.mul_const (Real.log 4)).sub (hlog.div_const 2)
+    simp only [zero_mul, zero_div, sub_zero] at h
+    refine h.congr fun m => ?_
+    dsimp only [Function.comp_apply]
+    ring
+  have hbase := tendsto_completeEllipticKOfParameter_add_log.sub_const (Real.log 4)
+  have h := hbase.sub (hmul.div_const w)
+  simp only [sub_self, zero_div] at h
+  refine h.congr fun m => ?_
+  ring
+
+/-- The logarithm in 19.9.2 is positive and can be written directly in the parameter `m`. -/
+private lemma log_four_div_sqrt_one_sub {m : ℝ} (hm0 : 0 ≤ m) (hm1 : m < 1) :
+    Real.log (4 / Real.sqrt (1 - m)) = Real.log 4 - Real.log (1 - m) / 2 ∧
+    0 < Real.log (4 / Real.sqrt (1 - m)) := by
+  have h : 0 < 1 - m := sub_pos.mpr hm1
+  rw [Real.log_div (by norm_num) (Real.sqrt_pos.mpr h).ne', Real.log_sqrt h.le]
+  refine ⟨rfl, ?_⟩
+  have hl : Real.log (1 - m) ≤ 0 := Real.log_nonpos h.le (sub_le_self _ hm0)
+  linarith [Real.log_pos (by norm_num : (1 : ℝ) < 4)]
+
 /-- DLMF 19.9.2: `1 + k'²/8 < K(k)/ln(4/k') < 1 + k'²/4` for `0 < k < 1`. -/
 @[dlmf 19.9.E2]
 theorem completeEllipticK_div_log_bounds {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     1 + (1 - k ^ 2) / 8 < (completeEllipticK k).re / Real.log (4 / Real.sqrt (1 - k ^ 2)) ∧
       (completeEllipticK k).re / Real.log (4 / Real.sqrt (1 - k ^ 2)) < 1 + (1 - k ^ 2) / 4 := by
-  sorry
+  let m := k ^ 2
+  have hm0 : 0 < m := sq_pos_of_pos hk0
+  have hm1 : m < 1 := (sq_lt_one_iff₀ hk0.le).2 hk1
+  have hmc : (k : ℂ) ^ 2 = (m : ℂ) := by dsimp only [m]; norm_cast
+  obtain ⟨hlog, hlogpos⟩ := log_four_div_sqrt_one_sub hm0.le hm1
+  let lower (u : ℝ) := (DLMF.Elliptic.Real.completeEllipticKOfParameter u -
+    (1 + (1 - u) / 8) * (Real.log 4 - Real.log (1 - u) / 2)) / u ^ 2
+  let upper (u : ℝ) := DLMF.Elliptic.Real.completeEllipticKOfParameter u -
+    (1 + (1 - u) / 4) * (Real.log 4 - Real.log (1 - u) / 2)
+  have hLow : Tendsto lower (𝓝[<] 1) (𝓝 0) := by
+    have hSq := ((continuous_pow 2).tendsto (1 : ℝ)).mono_left
+      (nhdsWithin_le_nhds (s := Iio 1))
+    simp only [one_pow] at hSq
+    simpa only [lower, zero_div, Pi.div_def] using
+      (tendsto_completeEllipticKOfParameter_sub_corrected_log 8).div hSq one_ne_zero
+  have hUp : Tendsto upper (𝓝[<] 1) (𝓝 0) :=
+    tendsto_completeEllipticKOfParameter_sub_corrected_log 4
+  let y := (m + 1) / 2
+  have hy : y ∈ Ioo 0 1 := by dsimp only [y]; exact ⟨by linarith, by linarith⟩
+  have hmy : m < y := by dsimp only [y]; linarith
+  have hLanti : StrictAntiOn lower (Ioo 0 1) :=
+    DLMF.EllipticIntegrals.Real.strictAntiOn_completeEllipticKOfParameter_sub_log_div_sq
+  have hUmono : StrictMonoOn upper (Ioo 0 1) :=
+    DLMF.EllipticIntegrals.Real.strictMonoOn_completeEllipticKOfParameter_sub_log
+  have hly : 0 ≤ lower y := by
+    apply le_of_tendsto hLow
+    filter_upwards [Ioo_mem_nhdsLT hy.2] with z hz
+    exact (hLanti hy ⟨hy.1.trans hz.1, hz.2⟩ hz.1).le
+  have huy : upper y ≤ 0 := by
+    apply ge_of_tendsto hUp
+    filter_upwards [Ioo_mem_nhdsLT hy.2] with z hz
+    exact (hUmono hy ⟨hy.1.trans hz.1, hz.2⟩ hz.1).le
+  have hLower := hly.trans_lt (hLanti ⟨hm0, hm1⟩ hy hmy)
+  have hUpper := (hUmono ⟨hm0, hm1⟩ hy hmy).trans_le huy
+  have hLower' : 0 < DLMF.Elliptic.Real.completeEllipticKOfParameter m -
+      (1 + (1 - m) / 8) * (Real.log 4 - Real.log (1 - m) / 2) := by
+    simpa only [lower, zero_mul] using (lt_div_iff₀ (sq_pos_of_pos hm0)).1 hLower
+  rw [completeEllipticK_eq_ofReal hmc hm1.le, ofReal_re, hlog]
+  rw [hlog] at hlogpos
+  exact ⟨(lt_div_iff₀ hlogpos).2 (sub_pos.mp hLower'),
+    (div_lt_iff₀ hlogpos).2 (sub_neg.mp hUpper)⟩
 
 /-- DLMF 19.9.3: `9 + k²k'²/8 < (8 + k²) K(k)/ln(4/k') < 9.096` for `0 < k < 1`. -/
 @[dlmf 19.9.E3]
@@ -517,7 +591,23 @@ theorem eight_add_sq_mul_completeEllipticK_div_log_bounds {k : ℝ} (hk0 : 0 < k
     9 + k ^ 2 * (1 - k ^ 2) / 8 <
         (8 + k ^ 2) * (completeEllipticK k).re / Real.log (4 / Real.sqrt (1 - k ^ 2)) ∧
       (8 + k ^ 2) * (completeEllipticK k).re / Real.log (4 / Real.sqrt (1 - k ^ 2)) < 9.096 := by
-  sorry
+  have h₁ := (completeEllipticK_div_log_bounds hk0 hk1).1
+  let m := k ^ 2
+  have hm0 : 0 < m := sq_pos_of_pos hk0
+  have hm1 : m < 1 := (sq_lt_one_iff₀ hk0.le).2 hk1
+  have hpos : 0 < 8 + m := by positivity
+  constructor
+  · calc
+      _ = (8 + k ^ 2) * (1 + (1 - k ^ 2) / 8) := by ring
+      _ < (8 + k ^ 2) * ((completeEllipticK k).re /
+          Real.log (4 / Real.sqrt (1 - k ^ 2))) := mul_lt_mul_of_pos_left h₁ hpos
+      _ = _ := (mul_div_assoc _ _ _).symm
+  · have hmc : (k : ℂ) ^ 2 = (m : ℂ) := by dsimp only [m]; norm_cast
+    obtain ⟨hlog, hlogpos⟩ := log_four_div_sqrt_one_sub hm0.le hm1
+    rw [completeEllipticK_eq_ofReal hmc hm1.le, ofReal_re]
+    apply (div_lt_iff₀ hlogpos).2
+    rw [hlog]
+    exact DLMF.EllipticIntegrals.Real.mul_completeEllipticKOfParameter_lt_mul_log hm0 hm1
 
 /-- The real binomial series `∑ (β)ₘ/m! xᵐ = (1 - x)^{-β}` for `0 ≤ x < 1`. -/
 private lemma hasSum_ascPochhammer_binomial (β : ℝ) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :

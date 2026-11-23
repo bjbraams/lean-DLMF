@@ -179,13 +179,16 @@ theorem repr_X_mul_top (k : ℕ) :
     (h.expansion (q := X * p k) (N := k + 2) (by
       rw [h.degree_X_mul]
       exact_mod_cast Nat.lt_succ_self (k + 1)))
-  simp only [coeff_X_mul, finsetSum_coeff, coeff_smul, smul_eq_mul] at he
+  simp only [coeff_X_mul, finsetSum_coeff, smul_eq_C_mul, coeff_C_mul] at he
   rw [Finset.sum_range_succ] at he
   have hz : ∑ i ∈ Finset.range (k + 1),
       h.basis.repr (X * p k) i * (p i).coeff (k + 1) = 0 := by
     apply Finset.sum_eq_zero
     intro i hi
-    rw [coeff_eq_zero_of_natDegree_lt (by rw [h.1]; exact Finset.mem_range.mp hi), mul_zero]
+    have hdegree : (p i).natDegree < k + 1 := by
+      rw [h.1]
+      exact Finset.mem_range.mp hi
+    rw [coeff_eq_zero_of_natDegree_lt hdegree, mul_zero]
   have hcoeff (j : ℕ) : (p j).coeff j = (p j).leadingCoeff := by
     simpa only [h.1] using (p j).coeff_natDegree
   rw [hz, zero_add, hcoeff, hcoeff] at he

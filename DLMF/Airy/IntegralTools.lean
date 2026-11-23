@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Airy.Scorer
+import DLMF.Airy.Basic.ModulusPhase
+import Mathlib.Analysis.ODE.Gronwall
 
 /-!
 # Tools for the Airy integrals of DLMF §9.10
@@ -14,6 +16,9 @@ Estimates for Scorer and Airy functions on the real axis used for the improper i
 DLMF §9.10.
 
 ## Main results
+
+* `IntegralRepresentation.exists_norm_airyAi_le_vertical`: the growth of `Ai` on a vertical
+  segment, using the real-axis energy of Airy's equation and Mathlib's Grönwall estimate.
 
 * `IntegralRepresentation.primitive_ofReal`: the entire primitive on the real axis is an interval
   integral.
@@ -207,7 +212,7 @@ theorem IntegralRepresentation.hasIntegralAtBot_of_cross {f g : ℂ → ℂ}
           ← IntegralRepresentation.primitive_ofReal hfd,
       ← hid R]
     ring
-  unfold HasIntegralAtBot
+  refine ⟨fun _ _ => hc.intervalIntegrable _ _, ?_⟩
   simp only [he]
   have := ((hg.const_mul (π : ℂ)).sub_const c).const_sub (primitive f x)
   simpa [add_comm] using this
@@ -393,6 +398,170 @@ theorem IntegralRepresentation.norm_airyAiDeriv_le {x : ℝ} (hx : 1 ≤ x) : �
   calc _ ≤ _ := h
     _ ≤ x ^ (1 / 4 : ℝ) * 1 / (2 * 1) * (1 + 1) := by gcongr
     _ ≤ 2 * x ^ (1 / 4 : ℝ) := by linarith
+
+/-- An energy bound for Ai and its derivative on the negative real axis. -/
+private lemma exists_norm_airyAi_neg_and_deriv_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 1 ≤ t → ‖airyAi (-(t : ℂ))‖ ≤ C ∧
+      ‖airyAiDeriv (-(t : ℂ))‖ ≤ C * t := by
+  let u : ℝ → ℝ := fun t => DLMF.Airy.Real.airyAi (-t)
+  let v : ℝ → ℝ := fun t => DLMF.Airy.Real.airyAiDeriv (-t)
+  let E : ℝ → ℝ := fun t => u t ^ 2 + v t ^ 2 / t
+  have hE (t : ℝ) (ht : t ≠ 0) : HasDerivAt E (-(v t ^ 2 / t ^ 2)) t := by
+    have ht' : HasDerivAt (fun s : ℝ => -s) (-1) t := (hasDerivAt_id' t).neg
+    have hu : HasDerivAt u (-v t) t := by
+      simpa only [u, v, Function.comp_def, mul_neg, mul_one] using
+        (DLMF.Airy.Real.hasDerivAt_airyAi (-t)).comp t ht'
+    have hv : HasDerivAt v (t * u t) t := by
+      simpa only [u, v, Function.comp_def, mul_neg, mul_one, neg_mul, neg_neg] using
+        (DLMF.Airy.Real.hasDerivAt_airyAiDeriv (-t)).comp t ht'
+    apply ((hu.pow 2).add ((hv.pow 2).div (hasDerivAt_id' t) ht)).congr_deriv
+    simp only [Pi.pow_apply]
+    field_simp
+    ring
+  have hD (t : ℝ) (ht : 1 ≤ t) : HasDerivAt E (-(v t ^ 2 / t ^ 2)) t :=
+    hE t (zero_lt_one.trans_le ht).ne'
+  have hm : AntitoneOn E (Ici 1) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Ici _)
+      (fun t ht => (hD t ht).continuousAt.continuousWithinAt)
+      (fun t ht => (hD t (interior_subset ht)).differentiableAt.differentiableWithinAt)
+    intro t ht
+    rw [(hD t (interior_subset ht)).deriv]
+    exact neg_nonpos.mpr (div_nonneg (sq_nonneg _) (sq_nonneg _))
+  have hE1 : 0 ≤ E 1 := by dsimp only [E]; positivity
+  let C := Real.sqrt (E 1)
+  have hC : 0 ≤ C := Real.sqrt_nonneg _
+  have hC2 : C ^ 2 = E 1 := Real.sq_sqrt hE1
+  refine ⟨C, hC, fun t ht => ?_⟩
+  have ht0 : 0 < t := zero_lt_one.trans_le ht
+  have hh : u t ^ 2 + v t ^ 2 / t ≤ C ^ 2 := by
+    rw [hC2]; exact hm (self_mem_Ici) ht ht
+  have hu : |u t| ≤ C := (sq_le_sq₀ (abs_nonneg _) hC).mp
+    (by
+      rw [sq_abs]
+      exact (le_add_of_nonneg_right (div_nonneg (sq_nonneg _) ht0.le)).trans hh)
+  have hv : |v t| ≤ C * t := (sq_le_sq₀ (abs_nonneg _) (mul_nonneg hC ht0.le)).mp (by
+    rw [sq_abs, mul_pow]
+    calc v t ^ 2 ≤ C ^ 2 * t := (div_le_iff₀ ht0).mp
+          ((le_add_of_nonneg_left (sq_nonneg _)).trans hh)
+      _ ≤ C ^ 2 * t ^ 2 := by
+        gcongr
+        nlinarith)
+  rw [← ofReal_neg, airyAi_ofReal_eq, airyAiDeriv_ofReal_eq, norm_real, norm_real,
+    Real.norm_eq_abs, Real.norm_eq_abs]
+  exact ⟨hu, hv⟩
+
+/-- The real-axis Airy initial values on a vertical segment have at most linear growth. -/
+private lemma exists_norm_airyAi_pair_ofReal_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, ‖(airyAi (t : ℂ), airyAiDeriv (t : ℂ))‖ ≤ C * (1 + |t|) := by
+  obtain ⟨B, hB, hneg⟩ := exists_norm_airyAi_neg_and_deriv_le
+  have hcont : Continuous (fun t : ℝ => (airyAi (t : ℂ), airyAiDeriv (t : ℂ))) :=
+    (differentiable_airyAi.continuous.comp continuous_ofReal).prodMk
+      ((continuous_iff_continuousAt.mpr fun z => (hasDerivAt_airyAiDeriv z).continuousAt).comp
+        continuous_ofReal)
+  obtain ⟨M, hM⟩ := (isCompact_Icc (a := (-1 : ℝ)) (b := 1)).exists_bound_of_continuousOn
+    hcont.continuousOn
+  let C := max (max B M) 2
+  have hCB : B ≤ C := (le_max_left _ _).trans (le_max_left _ _)
+  have hCM : M ≤ C := (le_max_right _ _).trans (le_max_left _ _)
+  have hC2 : 2 ≤ C := le_max_right _ _
+  have hC : 0 ≤ C := hB.trans hCB
+  refine ⟨C, hC, fun t => ?_⟩
+  have hfac : 1 ≤ 1 + |t| := by linarith [abs_nonneg t]
+  have htop : C ≤ C * (1 + |t|) := le_mul_of_one_le_right hC hfac
+  rcases le_total t (-1) with hlt | hlt
+  · have htn : t < 0 := hlt.trans_lt (by norm_num)
+    have hn : 1 ≤ -t := by linarith
+    obtain ⟨ha, hb⟩ := hneg (-t) hn
+    rw [ofReal_neg, neg_neg] at ha hb
+    rw [Prod.norm_def, max_le_iff, abs_of_neg htn]
+    exact ⟨ha.trans (hCB.trans (by rwa [abs_of_neg htn] at htop)),
+      hb.trans (by gcongr; linarith)⟩
+  rcases le_total t 1 with ht | ht
+  · exact (hM t ⟨hlt, ht⟩).trans (hCM.trans htop)
+  · have ht0 := zero_lt_one.trans_le ht
+    have hpower : t ^ (1 / 4 : ℝ) ≤ t := by
+      simpa only [Real.rpow_one] using
+        Real.rpow_le_rpow_of_exponent_le ht (by norm_num : (1 / 4 : ℝ) ≤ 1)
+    rw [Prod.norm_def, max_le_iff]
+    exact ⟨(IntegralRepresentation.norm_airyAi_le ht).trans
+      ((by norm_num : (1 : ℝ) ≤ 2).trans (hC2.trans htop)),
+      (IntegralRepresentation.norm_airyAiDeriv_le ht).trans (by
+        rw [abs_of_pos ht0]
+        calc _ ≤ 2 * t := by gcongr
+          _ ≤ C * (1 + t) := by gcongr; linarith)⟩
+
+/-- A vertical segment bound for Ai, with linear real-axis growth and exponential
+growth controlled by the length of the segment. -/
+theorem IntegralRepresentation.exists_norm_airyAi_le_vertical :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ z : ℂ,
+      ‖airyAi z‖ ≤ C * (1 + |z.re|) *
+        Real.exp ((1 + |z.re| + |z.im|) * |z.im|) := by
+  obtain ⟨C, hC, hR⟩ := exists_norm_airyAi_pair_ofReal_le
+  refine ⟨C, hC, fun z => ?_⟩
+  let d : ℂ := (z.im : ℂ) * I
+  let p : ℝ → ℂ := fun t => (z.re : ℂ) + (t : ℂ) * d
+  let u : ℝ → ℂ × ℂ := fun t => (airyAi (p t), airyAiDeriv (p t))
+  let u' : ℝ → ℂ × ℂ := fun t =>
+    (airyAiDeriv (p t) * d, p t * airyAi (p t) * d)
+  let K : ℝ := (1 + |z.re| + |z.im|) * |z.im|
+  have hp (t : ℝ) : HasDerivAt p d t := by
+    simpa only [p, id_eq, one_mul] using
+      (((hasDerivAt_id (t : ℂ)).comp_ofReal.mul_const d).const_add (z.re : ℂ))
+  have hu (t : ℝ) : HasDerivAt u (u' t) t :=
+    ((hasDerivAt_airyAi (p t)).comp t (hp t)).prodMk
+      ((hasDerivAt_airyAiDeriv (p t)).comp t (hp t))
+  have hbound (t : ℝ) (ht : t ∈ Ico 0 1) : ‖u' t‖ ≤ K * ‖u t‖ + 0 := by
+    have hd : ‖d‖ = |z.im| := by
+      dsimp only [d]
+      rw [norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs]
+    have hP : ‖p t‖ ≤ |z.re| + |z.im| := by
+      calc
+        _ ≤ ‖(z.re : ℂ)‖ + ‖(t : ℂ) * d‖ := norm_add_le _ _
+        _ ≤ _ := by
+          rw [norm_mul, hd, norm_real, norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+            abs_of_nonneg ht.1]
+          exact add_le_add_right
+            (mul_le_of_le_one_left (abs_nonneg _) ht.2.le) _
+    have hAi : ‖airyAi (p t)‖ ≤ ‖u t‖ := le_max_left _ _
+    have hAi' : ‖airyAiDeriv (p t)‖ ≤ ‖u t‖ := le_max_right _ _
+    have h1 : 1 ≤ 1 + |z.re| + |z.im| := by linarith [abs_nonneg z.re, abs_nonneg z.im]
+    have h2 : |z.re| + |z.im| ≤ 1 + |z.re| + |z.im| := by linarith
+    dsimp only [u']
+    rw [Prod.norm_def, add_zero, max_le_iff, norm_mul (airyAiDeriv (p t)) d,
+      norm_mul (p t * airyAi (p t)) d, norm_mul (p t) (airyAi (p t)), hd]
+    refine ⟨?_, ?_⟩
+    · calc
+        _ ≤ ‖u t‖ * |z.im| := mul_le_mul_of_nonneg_right hAi' (abs_nonneg _)
+        _ ≤ _ := by
+          dsimp only [K]
+          rw [mul_right_comm]
+          exact mul_le_mul_of_nonneg_right
+            (le_mul_of_one_le_left (norm_nonneg _) h1) (abs_nonneg _)
+    · calc
+        _ ≤ (|z.re| + |z.im|) * ‖u t‖ * |z.im| :=
+          mul_le_mul_of_nonneg_right (mul_le_mul hP hAi (norm_nonneg _) (by positivity))
+            (abs_nonneg _)
+        _ ≤ _ := by
+          dsimp only [K]
+          rw [mul_right_comm (1 + |z.re| + |z.im|) |z.im|]
+          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h2 (norm_nonneg _))
+            (abs_nonneg _)
+  have h0 : p 0 = (z.re : ℂ) := by simp only [p, ofReal_zero, zero_mul, add_zero]
+  have h1 : p 1 = z := by
+    simp only [p, ofReal_one, one_mul, d]
+    exact re_add_im z
+  -- Apply the Mathlib Grönwall estimate to the Airy equation along the segment.
+  have hg := norm_le_gronwallBound_of_norm_deriv_right_le
+    (continuous_iff_continuousAt.mpr (fun t => (hu t).continuousAt)).continuousOn
+    (fun t _ => (hu t).hasDerivWithinAt)
+    (a := 0) (b := 1) (ε := 0) (δ := C * (1 + |z.re|))
+    (by simpa only [u, h0] using hR z.re) hbound 1 ⟨zero_le_one, le_rfl⟩
+  rw [gronwallBound_ε0, sub_zero, mul_one] at hg
+  have hproj : ‖airyAi z‖ ≤ ‖u 1‖ := by
+    dsimp only [u]
+    rw [h1, Prod.norm_def]
+    exact le_max_left _ _
+  exact hproj.trans hg
 
 /-- `Ai Gi' - Ai' Gi → 0` at `+∞`. -/
 theorem IntegralRepresentation.tendsto_cross_gi_atTop :

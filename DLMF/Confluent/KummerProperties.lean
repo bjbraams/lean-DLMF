@@ -12,7 +12,7 @@ public import DLMF.Hypergeometric.EulerIntegral
 public import Mathlib.Analysis.Complex.AbsMax
 public import Mathlib.Analysis.Complex.IntegerCompl
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
-public import TauCeti.Analysis.SpecialFunctions.Erf
+public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 
 /-!
 # Properties of Kummer's function
@@ -27,6 +27,7 @@ Euler's integral, and parabolic zero-free regions (AAR §4.16).
   convolution in Kummer's transformation.
 * `tendsto_ordinaryHypergeometric_div_atTop`: confluence,
   `M(a,c,z) = lim_{b→∞} ₂F₁(a,b;c;z/b)`.
+* `one_le_re_kummerM_of_nonneg`: the zeroth-term lower bound for nonnegative real data.
 * `kummerM_eq_euler_integral`: Euler's integral for `M` (DLMF 13.4.1).
 * `SaffVarga.partialSums`: the Saff–Varga theorem for partial sums (AAR Theorem 4.16.1).
 * `kummerM_ne_zero_of_mem_parabolicRegion`: the parabolic zero-free regions of AAR
@@ -53,6 +54,30 @@ open DLMF.Hypergeometric
 noncomputable section
 
 namespace DLMF.Confluent
+
+/-- The zeroth term bounds the real Kummer series below by one for nonnegative numerator and
+argument and positive denominator. -/
+theorem one_le_re_kummerM_of_nonneg {a b x : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (hx : 0 ≤ x) :
+    1 ≤ (kummerM a b x).re := by
+  have hb' : ∀ k : ℕ, (b : ℂ) ≠ -k := not_neg_nat_of_re_pos (by simpa using hb)
+  have hs := (hasFPowerSeriesOnBall_kummerM (a := (a : ℂ)) hb').hasSum_mul_pow
+    (z := (x : ℂ)) (by simp)
+  have hr := Complex.hasSum_re hs
+  let t : ℕ → ℝ := fun n => (ascPochhammer ℝ n).eval a /
+    ((ascPochhammer ℝ n).eval b * n.factorial) * x ^ n
+  have ht : ∀ n : ℕ, (kummerMCoeff (a : ℂ) b n * (x : ℂ) ^ n).re = t n := by
+    intro n
+    simp [t, kummerMCoeff, pochhammer_ofReal, ← ofReal_natCast, ← ofReal_mul,
+      ← ofReal_div, ← ofReal_pow]
+  simp only [ht] at hr
+  have hnonneg : ∀ n, 0 ≤ t n := fun n => mul_nonneg
+    (div_nonneg (pochhammer_eval_nonneg ha n)
+      (mul_nonneg (pochhammer_eval_nonneg hb.le n) (Nat.cast_nonneg _)))
+    (pow_nonneg hx n)
+  have hle := hr.summable.sum_le_tsum ({0} : Finset ℕ) (fun n _ => hnonneg n)
+  have h0 : t 0 = 1 := by simp [t]
+  rw [Finset.sum_singleton, h0, hr.tsum_eq] at hle
+  exact hle
 
 /-- Chu–Vandermonde evaluates the coefficient convolution in Kummer's transformation. -/
 theorem kummerMCoeff_kummer_convolution {a c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (n : ℕ) :

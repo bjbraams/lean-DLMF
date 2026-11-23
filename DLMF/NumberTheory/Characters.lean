@@ -16,6 +16,10 @@ public import Mathlib.NumberTheory.DirichletCharacter.GaussSum
 public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 
+import TauCeti.NumberTheory.DirichletCharacter.LocalFactor
+import TauCeti.NumberTheory.DirichletCharacter.OddPrimePower.Quadratic
+import TauCeti.NumberTheory.MulChar.Real
+
 /-!
 # Dirichlet characters, quadratic characters, periodic functions (DLMF §§27.8–27.10)
 
@@ -58,6 +62,10 @@ four properties 27.8.1–27.8.4 (`IsDirichletCharacterFn`). Mathlib's
 `DirichletCharacter ℂ k` (a multiplicative character of `ZMod k`) is the same object:
 `DirichletCharacter.isDirichletCharacterFn` shows that `n ↦ χ n` has the four properties.
 Mathlib's `legendreSym p a` and `jacobiSym a P` (`J(a | P)`) are DLMF's `(a|p)` and `(a|P)`.
+
+The odd-modulus classification uses Tau Ceti's `MulChar.isQuadratic_iff_forall_im_eq_zero`,
+`DirichletCharacter.prod_changeLevel_localFactor`, and
+`MulChar.IsQuadratic.apply_intCast_eq_legendreSym`.
 
 The exponentials `e^{2πimn/k}` of §27.10 are written `Complex.exp (2πi m n / k)`;
 `ramanujanSum k n` is `c_k(n)` (27.10.4) and `dirichletGaussSum χ n` is `G(n, χ)` (27.10.9),
@@ -290,13 +298,68 @@ theorem DirichletCharacter.eq_mul_principal {k : ℕ} (χ : DirichletCharacter �
       ∀ n : ℕ, χ n = χ₀ n * (1 : DirichletCharacter ℂ k) n :=
   isInducedModulus_conductor_and_exists_eq_mul_one χ
 
+/-- Multiplicativity of the Jacobi symbol over a finite product of nonzero moduli. -/
+private lemma jacobiSym_prod_right (n : ℤ) (s : Finset ℕ) (hs : ∀ p ∈ s, p ≠ 0) :
+    jacobiSym n (∏ p ∈ s, p) = ∏ p ∈ s, jacobiSym n p := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert p s hp ih =>
+    have hp0 := hs p (Finset.mem_insert_self _ _)
+    have hs0 (q : ℕ) (hq : q ∈ s) := hs q (Finset.mem_insert_of_mem hq)
+    rw [Finset.prod_insert hp, Finset.prod_insert hp, jacobiSym.mul_right' n hp0
+      (Finset.prod_ne_zero_iff.mpr hs0), ih hs0]
+
 /-- §27.8 after 27.8.8: for odd `k`, the real characters mod `k` are the principal character
 and the quadratic characters `n ↦ (n|P) χ₁(n)`, `P ∣ k` (§27.9). -/
 @[dlmf 27.8]
 theorem real_character_eq_jacobiSym {k : ℕ} [NeZero k] (hk : Odd k)
     (χ : DirichletCharacter ℂ k) (hχ : ∀ n : ℕ, (χ n).im = 0) :
     ∃ P : ℕ, P ∣ k ∧ ∀ n : ℕ, χ n = (jacobiSym n P : ℂ) * (1 : DirichletCharacter ℂ k) n := by
-  sorry
+  classical
+  -- TauCeti identifies real characters with quadratic characters and classifies the
+  -- quadratic factors at odd prime powers.
+  have hquad : χ.IsQuadratic := MulChar.isQuadratic_iff_forall_im_eq_zero.mpr fun a => by
+    rw [RCLike.im_eq_complex_im, ← ZMod.natCast_zmod_val a]
+    exact hχ a.val
+  let selected := k.primeFactors.filter fun p => DirichletCharacter.localFactor p χ ≠ 1
+  have hsub : selected ⊆ k.primeFactors := Finset.filter_subset _ _
+  refine ⟨∏ p ∈ selected, p,
+    (Finset.prod_dvd_prod_of_subset _ _ id hsub).trans k.prod_primeFactors_dvd, ?_⟩
+  intro n
+  by_cases hn : n.Coprime k
+  · have hcop : IsCoprime (n : ℤ) (k : ℤ) := Nat.isCoprime_iff_coprime.mpr hn
+    let u := ZMod.unitOfIsCoprime (n : ℤ) hcop
+    have hu : ((u : (ZMod k)ˣ) : ZMod k) = (n : ZMod k) := by
+      simpa only [u, Int.cast_natCast] using ZMod.coe_unitOfIsCoprime (n : ℤ) hcop
+    have heval (ψ : DirichletCharacter ℂ k) :
+        ψ u = (MulChar.mulEquivToUnitHom ψ u : ℂ) := by simp
+    have hprod := congrArg (fun ψ : DirichletCharacter ℂ k =>
+        (MulChar.mulEquivToUnitHom ψ u : ℂ)) (DirichletCharacter.prod_changeLevel_localFactor χ)
+    simp only [map_prod, MonoidHom.finsetProd_apply, Units.coe_prod] at hprod
+    simp_rw [← heval, hu] at hprod
+    rw [← hprod, MulChar.one_apply ((ZMod.isUnit_iff_coprime n k).mpr hn), mul_one,
+      jacobiSym_prod_right _ _ (fun p hp => (Nat.prime_of_mem_primeFactors (hsub hp)).ne_zero),
+      Int.cast_prod]
+    dsimp only [selected]
+    rw [Finset.prod_filter]
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hpPrime := Nat.prime_of_mem_primeFactors hp
+    have hpOdd : p ≠ 2 := fun h => hk.not_two_dvd_nat (h ▸ Nat.dvd_of_mem_primeFactors hp)
+    have : Fact p.Prime := ⟨hpPrime⟩
+    by_cases hlocal : DirichletCharacter.localFactor p χ = 1
+    · rw [ite_eq_right (not_not_intro hlocal), hlocal, DirichletCharacter.changeLevel_one]
+      exact MulChar.one_apply ((ZMod.isUnit_iff_coprime n k).mpr hn)
+    · rw [ite_eq_left hlocal, ← jacobiSym.legendreSym.to_jacobiSym]
+      have h := DirichletCharacter.changeLevel_eq_cast_of_dvd'
+        (DirichletCharacter.localFactor p χ) (Nat.ordProj_dvd k p) hcop
+      rw [Int.cast_natCast, Int.cast_natCast] at h
+      rw [h]
+      have hs := (hquad.localFactor p).apply_intCast_eq_legendreSym hpOdd hlocal (n : ℤ)
+      simpa only [Int.cast_natCast] using hs
+  · have hnu := (ZMod.isUnit_iff_coprime n k).not.mpr hn
+    rw [χ.map_nonunit hnu, MulChar.map_nonunit _ hnu, mul_zero]
 
 /-! ### §27.9 Quadratic characters -/
 

@@ -24,7 +24,8 @@ public import DLMF.Hypergeometric.FurtherTransformations
 * `riemannNormalOperator_gauss`: the Gauss equation as a normalized Riemann equation,
   DLMF 15.11.4.
 * `riemann_mobius_covariance`: covariance under Möbius maps, DLMF 15.11.5–15.11.6.
-* `riemann_hypergeometric_solution`: hypergeometric solutions, DLMF 15.11.7.
+* `riemannOperator_eq_gaussOperator`, `riemann_hypergeometric_solution`: reduction to the Gauss
+  operator and its local hypergeometric solution, DLMF 15.11.7.
 * `riemann_gauge_shift`: shifting exponents by a gauge factor, DLMF 15.11.8.
 
 ## Implementation notes
@@ -91,25 +92,26 @@ theorem analyticAt_of_contDiffAt_two {f : ℂ → ℂ} {z : ℂ} (hf : ContDiffA
       (fun y hy => ((hU y hy).differentiableAt (by norm_num)).differentiableWithinAt)
     (hUo.mem_nhds hzU)
 
-/-- Identity under the stated parameter and domain assumptions: `riemannOperator α β γ a₁ a₂ b₁ b₂
-c₁ c₂ (fun w => ((w - α) / (w - γ)) ^ a₁ * ((w - β) / (w - γ)) ^ b₁ * ₂F₁ (a₁ + b₁ + c₁) (a₁ +
-b₁ + c₂) (1 + a₁ - a₂) ((w - α) * (β - γ) / ((w - γ) * (β - α)))) z = 0`. -/
-@[dlmf 15.11.E7]
-theorem riemann_hypergeometric_solution {α β γ a₁ a₂ b₁ b₂ c₁ c₂ z : ℂ}
+set_option maxHeartbeats 2000000 in
+/-- Pullback by the cross-ratio and exponent gauge identifies the Papperitz and
+Gauss operators, with the derivative-square scaling of their normalized forms. The finite
+singularities are distinct and the gauge uses principal powers on their slit planes. -/
+theorem riemannOperator_eq_gaussOperator {α β γ a₁ a₂ b₁ b₂ c₁ c₂ z : ℂ}
     (hαβ : α ≠ β) (hαγ : α ≠ γ) (hβγ : β ≠ γ) (hzγ : z ≠ γ)
     (hfuchs : a₁ + a₂ + b₁ + b₂ + c₁ + c₂ = 1)
-    (hc : ∀ k : ℕ, 1 + a₁ - a₂ ≠ -(k : ℂ))
     (hα : (z - α) / (z - γ) ∈ slitPlane) (hβ : (z - β) / (z - γ) ∈ slitPlane)
-    (hz : ‖(z - α) * (β - γ) / ((z - γ) * (β - α))‖ < 1) :
-    riemannOperator α β γ a₁ a₂ b₁ b₂ c₁ c₂
-      (fun w => ((w - α) / (w - γ)) ^ a₁ * ((w - β) / (w - γ)) ^ b₁ *
-        ₂F₁ (a₁ + b₁ + c₁) (a₁ + b₁ + c₂) (1 + a₁ - a₂)
-            ((w - α) * (β - γ) / ((w - γ) * (β - α)))) z = 0 := by
-  set T : ℂ → ℂ := fun w => (w - α) * (β - γ) / ((w - γ) * (β - α)) with hT
+    (f : ℂ → ℂ) :
+    let T := fun w : ℂ => (w - α) * (β - γ) / ((w - γ) * (β - α))
+    let P := fun w : ℂ => ((w - α) / (w - γ)) ^ a₁ * ((w - β) / (w - γ)) ^ b₁
+    ContDiffAt ℂ 2 f (T z) →
+      riemannOperator α β γ a₁ a₂ b₁ b₂ c₁ c₂ (fun w => P w * f (T w)) z =
+        P z * (deriv T z) ^ 2 / (T z * (1 - T z)) *
+          gaussOperator (a₁ + b₁ + c₁) (a₁ + b₁ + c₂) (1 + a₁ - a₂) f (T z) := by
+  intro T P hf
+  have hT : T = fun w => (w - α) * (β - γ) / ((w - γ) * (β - α)) := rfl
   set A : ℂ → ℂ := fun w => (w - α) / (w - γ) with hA
   set B : ℂ → ℂ := fun w => (w - β) / (w - γ) with hB
-  set P : ℂ → ℂ := fun w => A w ^ a₁ * B w ^ b₁ with hP
-  set Fh : ℂ → ℂ := ₂F₁ (a₁ + b₁ + c₁) (a₁ + b₁ + c₂) (1 + a₁ - a₂) with hFh
+  have hP : P = fun w => A w ^ a₁ * B w ^ b₁ := rfl
   set L : ℂ → ℂ := fun w =>
     a₁ * ((w - α)⁻¹ - (w - γ)⁻¹) + b₁ * ((w - β)⁻¹ - (w - γ)⁻¹) with hL
   have h4 : α - β ≠ 0 := sub_ne_zero.mpr hαβ
@@ -119,16 +121,20 @@ theorem riemann_hypergeometric_solution {α β γ a₁ a₂ b₁ b₂ c₁ c₂ 
   set U : Set ℂ := {w | w - γ ≠ 0 ∧ A w ∈ slitPlane ∧ B w ∈ slitPlane} with hU
   have hUo : IsOpen U := by
     have hcont : ContinuousOn A {w | w - γ ≠ 0} := by
-      intro w hw; exact ((continuous_id.sub continuous_const).continuousAt.div
+      intro w hw
+      exact ((continuous_id.sub continuous_const).continuousAt.div
         (continuous_id.sub continuous_const).continuousAt hw).continuousWithinAt
     have hcontB : ContinuousOn B {w | w - γ ≠ 0} := by
-      intro w hw; exact ((continuous_id.sub continuous_const).continuousAt.div
+      intro w hw
+      exact ((continuous_id.sub continuous_const).continuousAt.div
         (continuous_id.sub continuous_const).continuousAt hw).continuousWithinAt
     have ho : IsOpen {w : ℂ | w - γ ≠ 0} := isOpen_ne_fun (by fun_prop) continuous_const
     have h1 := hcont.isOpen_inter_preimage ho isOpen_slitPlane
     have h2 := hcontB.isOpen_inter_preimage ho isOpen_slitPlane
     convert h1.inter h2 using 1
-    ext w; simp only [hU, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage]; tauto
+    ext w
+    simp only [hU, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage]
+    tauto
   have hzU : z ∈ U := ⟨sub_ne_zero.mpr hzγ, hα, hβ⟩
   have hne : ∀ w ∈ U, w - α ≠ 0 ∧ w - β ≠ 0 ∧ w - γ ≠ 0 := by
     rintro w ⟨hγ', hA', hB'⟩
@@ -139,10 +145,16 @@ theorem riemann_hypergeometric_solution {α β γ a₁ a₂ b₁ b₂ c₁ c₂ 
     obtain ⟨hwα, hwβ, hwγ⟩ := hne w hw
     have hAd : HasDerivAt A ((α - γ) / (w - γ) ^ 2) w := by
       have h := ((hasDerivAt_id w).sub_const α).div ((hasDerivAt_id w).sub_const γ) hwγ
-      refine h.congr_deriv ?_; simp only [id]; field_simp; ring
+      refine h.congr_deriv ?_
+      simp only [id]
+      field_simp
+      ring
     have hBd : HasDerivAt B ((β - γ) / (w - γ) ^ 2) w := by
       have h := ((hasDerivAt_id w).sub_const β).div ((hasDerivAt_id w).sub_const γ) hwγ
-      refine h.congr_deriv ?_; simp only [id]; field_simp; ring
+      refine h.congr_deriv ?_
+      simp only [id]
+      field_simp
+      ring
     have hA0 : A w ≠ 0 := slitPlane_ne_zero hw.2.1
     have hB0 : B w ≠ 0 := slitPlane_ne_zero hw.2.2
     refine ((hAd.cpow_const (c := a₁) hw.2.1).mul (hBd.cpow_const (c := b₁) hw.2.2)).congr_deriv ?_
@@ -158,7 +170,8 @@ theorem riemann_hypergeometric_solution {α β γ a₁ a₂ b₁ b₂ c₁ c₂ 
         analyticAt_const hβ)
   obtain ⟨hzα, hzβ, hzγ'⟩ := hne z hzU
   have hPdd : deriv (deriv P) z = P z * (L z ^ 2 +
-      (a₁ * (-((z - α) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹) + b₁ * (-((z - β) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹))) := by
+      (a₁ * (-((z - α) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹) +
+        b₁ * (-((z - β) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹))) := by
     have hev : deriv P =ᶠ[𝓝 z] fun w => P w * L w := by
       filter_upwards [hUo.mem_nhds hzU] with w hw
       rw [(hPd w hw).deriv]
@@ -169,17 +182,21 @@ theorem riemann_hypergeometric_solution {α β γ a₁ a₂ b₁ b₂ c₁ c₂ 
         (((hasDerivAt_id z).sub_const γ).inv hzγ')).const_mul a₁ |>.add
         (((((hasDerivAt_id z).sub_const β).inv hzβ).sub
         (((hasDerivAt_id z).sub_const γ).inv hzγ')).const_mul b₁)
-      refine h.congr_deriv ?_; simp only [id]; ring
+      refine h.congr_deriv ?_
+      simp only [id]
+      ring
     have hd : HasDerivAt (fun w => P w * L w) _ z := (hPd z hzU).mul hLd
     rw [hd.deriv]
     ring
-  -- the Möbius argument
   set k : ℂ := (β - γ) * (α - γ) / (β - α) with hk
   have hTd : ∀ w : ℂ, w - γ ≠ 0 → HasDerivAt T (k * ((w - γ) ^ 2)⁻¹) w := by
     intro w hw
     have h := (((hasDerivAt_id w).sub_const α).mul_const (β - γ)).div
       (((hasDerivAt_id w).sub_const γ).mul_const (β - α)) (mul_ne_zero hw h4')
-    refine h.congr_deriv ?_; simp only [id, hk]; field_simp; ring
+    refine h.congr_deriv ?_
+    simp only [id, hk]
+    field_simp
+    ring
   have hTa : AnalyticAt ℂ T z :=
     ((analyticAt_id.sub analyticAt_const).mul analyticAt_const).div
       ((analyticAt_id.sub analyticAt_const).mul analyticAt_const) (mul_ne_zero hzγ' h4')
@@ -195,42 +212,52 @@ theorem riemann_hypergeometric_solution {α β γ a₁ a₂ b₁ b₂ c₁ c₂ 
     simp only [id, Nat.cast_ofNat, Pi.pow_apply]
     field_simp
     ring
-  have hTz : ‖T z‖ < 1 := hz
-  have hFa : AnalyticAt ℂ Fh (T z) :=
-    (hasFPowerSeriesOnBall_ordinaryHypergeometric _ _ _).analyticAt_of_mem
-      (mem_eball_one_of_norm_lt_one hTz)
-  have hT0 : T z ≠ 0 := by
-    simp only [hT]; exact div_ne_zero (mul_ne_zero hzα h6) (mul_ne_zero hzγ' h4')
+  have hFa := analyticAt_of_contDiffAt_two hf
   have h1T : 1 - T z = (γ - α) * (z - β) / ((z - γ) * (β - α)) := by
-    simp only [hT]; field_simp; ring
-  have hT1 : T z ≠ 1 := by
-    intro h
-    have h0 : 1 - T z = 0 := by rw [h]; ring
-    rw [h1T] at h0
-    exact div_ne_zero (mul_ne_zero (sub_ne_zero.mpr hαγ.symm) hzβ) (mul_ne_zero hzγ' h4') h0
-  have hode := ordinaryHypergeometric_ode (a := a₁ + b₁ + c₁) (b := a₁ + b₁ + c₂) hc hTz
-  have hf : (fun w => ((w - α) / (w - γ)) ^ a₁ * ((w - β) / (w - γ)) ^ b₁ *
-      ₂F₁ (a₁ + b₁ + c₁) (a₁ + b₁ + c₂) (1 + a₁ - a₂) ((w - α) * (β - γ) / ((w - γ) * (β - α)))) =
-      fun w => P w * Fh (T w) := rfl
-  rw [hf]
+    simp only [hT]
+    field_simp
+    ring
+
   simp only [riemannOperator]
-  rw [show iteratedDeriv 2 (fun w => P w * Fh (T w)) z =
-      deriv (deriv (fun w => P w * Fh (T w))) z by
+  rw [show iteratedDeriv 2 (fun w => P w * f (T w)) z =
+      deriv (deriv (fun w => P w * f (T w))) z by
     simp only [iteratedDeriv_succ, iteratedDeriv_zero], deriv_deriv_mul_comp hPa hTa hFa,
     (deriv_mul_comp_eventuallyEq hPa hTa hFa).eq_of_nhds, hPdd, (hPd z hzU).deriv, hTdd,
     (hTd z hzγ').deriv]
-  rw [← hFh] at hode
+  unfold gaussOperator
   have hc2 : c₂ = 1 - a₁ - a₂ - b₁ - b₂ - c₁ := by linear_combination hfuchs
   subst hc2
-  generalize Fh (T z) = F0 at *
-  generalize deriv Fh (T z) = F1 at *
-  generalize iteratedDeriv 2 Fh (T z) = F2 at *
-  generalize P z = P0
-  simp only [hT, hL, hk] at hode ⊢
-  linear_combination (norm := skip) (P0 * ((β - γ) * (α - γ) / (β - α)) ^ 2 * (β - α) ^ 2 *
-    (z - γ) ^ 2 / ((z - α) * (β - γ) * (γ - α) * (z - β)) / (z - γ) ^ 4) * hode
-  field_simp
+  generalize f (T z) = F₀
+  generalize deriv f (T z) = F₁
+  generalize iteratedDeriv 2 f (T z) = F₂
+  generalize P z = P₀
+  rw [h1T]
+  simp only [hT, hL, hk]
+  field_simp [h4, h5]
   ring
+
+/-- The cross-ratio and exponent gauge give a local Gauss solution of the
+Riemann equation on the principal power branches. DLMF 15.11.7. -/
+@[dlmf 15.11.E7]
+theorem riemann_hypergeometric_solution {α β γ a₁ a₂ b₁ b₂ c₁ c₂ z : ℂ}
+    (hαβ : α ≠ β) (hαγ : α ≠ γ) (hβγ : β ≠ γ) (hzγ : z ≠ γ)
+    (hfuchs : a₁ + a₂ + b₁ + b₂ + c₁ + c₂ = 1)
+    (hc : ∀ k : ℕ, 1 + a₁ - a₂ ≠ -(k : ℂ))
+    (hα : (z - α) / (z - γ) ∈ slitPlane) (hβ : (z - β) / (z - γ) ∈ slitPlane)
+    (hz : ‖(z - α) * (β - γ) / ((z - γ) * (β - α))‖ < 1) :
+    riemannOperator α β γ a₁ a₂ b₁ b₂ c₁ c₂
+      (fun w => ((w - α) / (w - γ)) ^ a₁ * ((w - β) / (w - γ)) ^ b₁ *
+        ₂F₁ (a₁ + b₁ + c₁) (a₁ + b₁ + c₂) (1 + a₁ - a₂)
+            ((w - α) * (β - γ) / ((w - γ) * (β - α)))) z = 0 := by
+  let T (w : ℂ) := (w - α) * (β - γ) / ((w - γ) * (β - α))
+  let f : ℂ → ℂ := ₂F₁ (a₁ + b₁ + c₁) (a₁ + b₁ + c₂) (1 + a₁ - a₂)
+  have hf : ContDiffAt ℂ 2 f (T z) :=
+    ((hasFPowerSeriesOnBall_ordinaryHypergeometric _ _ _).analyticAt_of_mem
+      (mem_eball_one_of_norm_lt_one hz)).contDiffAt
+  have heq := riemannOperator_eq_gaussOperator hαβ hαγ hβγ hzγ hfuchs hα hβ f hf
+  have hode : gaussOperator (a₁ + b₁ + c₁) (a₁ + b₁ + c₂) (1 + a₁ - a₂) f (T z) = 0 :=
+    ordinaryHypergeometric_ode hc hz
+  rw [heq, hode, mul_zero]
 
 /-- Identity under the stated parameter and domain assumptions: `riemannNormalOperator (a₁ + l)
 (a₂ + l) (b₁ + m) (b₂ + m) (c₁ - l - m) (c₂ - l - m) (fun w => w ^ l * (1 - w) ^ m * f w) z =

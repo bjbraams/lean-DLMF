@@ -33,6 +33,8 @@ of parameter of `R_J` (§19.21(iii)).
 * `symmetricEllipticRJ_change_parameter`, `symmetricEllipticRJ_change_parameter_identities`,
   `symmetricEllipticRJ_change_parameter_zero`: the change of parameter of `R_J`
   (DLMF 19.21.12–19.21.15).
+* `SymmetricThirdKindEndpoint.negativeParameterCompanion_change`: the complete
+  third-kind change from a negative to a positive parameter.
 
 ## Implementation notes
 
@@ -374,5 +376,53 @@ theorem symmetricEllipticRJ_change_parameter_zero {y z p q : ℝ} (hy : 0 < y)
     (p : ℂ) * symmetricEllipticRJ 0 y z p + (q : ℂ) * symmetricEllipticRJ 0 y z q = 3 *
         symmetricEllipticRF 0 y z :=
   mul_symmetricEllipticRJ_zero_add_mul hy hz hp hpq
+
+namespace SymmetricThirdKindEndpoint
+
+/-- The positive companion parameter for a negative third-kind parameter. -/
+@[expose]
+def negativeParameterCompanion (z p y : ℝ) : ℝ := z * (p - y) / (p - z)
+
+/-- The companion of a negative parameter is positive for nonnegative nodes. -/
+theorem negativeParameterCompanion_pos {z p y : ℝ} (hz : 0 < z) (hp : p < 0) (hy : 0 ≤ y) :
+    0 < negativeParameterCompanion z p y := by
+  unfold negativeParameterCompanion
+  exact div_pos_of_neg_of_neg (mul_neg_of_pos_of_neg hz (by linarith)) (by linarith)
+
+/-- The positive companion stays below the outer node when the small node does. -/
+theorem negativeParameterCompanion_lt {z p y : ℝ} (hz : 0 < z) (hp : p < 0) (hy : y < z) :
+    negativeParameterCompanion z p y < z := by
+  unfold negativeParameterCompanion
+  apply (div_lt_iff_of_neg (by linarith : p - z < 0)).mpr
+  nlinarith [mul_pos hz (sub_pos.mpr hy)]
+
+/-- The negative-parameter change connects `R_J` to its positive companion. -/
+theorem negativeParameterCompanion_change {z p y : ℝ} (hz : 0 < z) (hp : p < 0) (hy : 0 < y) :
+    ((p - z : ℝ) : ℂ) * symmetricEllipticRJ 0 y z p +
+      ((negativeParameterCompanion z p y - z : ℝ) : ℂ) *
+        symmetricEllipticRJ 0 y z (negativeParameterCompanion z p y) =
+      3 * symmetricEllipticRF 0 y z := by
+  have hQ := negativeParameterCompanion_pos hz hp hy.le
+  have hpz : p - z ≠ 0 := by linarith
+  have hrel : (p - z) * (negativeParameterCompanion z p y - z) = (0 - z) * (y - z) := by
+    dsimp only [negativeParameterCompanion]
+    field_simp [hpz]
+    ring
+  have H := symmetricEllipticRJ_change_parameter' (x := z) (y := 0) (z := y)
+    (p := p) (q := negativeParameterCompanion z p y) hz le_rfl hy.le
+    (fun _ => hy.ne') hp.ne hQ.ne' hrel
+  simp only [ofReal_zero] at H
+  rw [symmetricEllipticRJ_comm_left 0 z y p, symmetricEllipticRJ_comm_right 0 y z p,
+    symmetricEllipticRJ_comm_left 0 z y (negativeParameterCompanion z p y),
+    symmetricEllipticRJ_comm_right 0 y z (negativeParameterCompanion z p y),
+    symmetricEllipticRF_comm_left 0 z y, symmetricEllipticRF_comm_right 0 y z] at H
+  simp only [zero_mul, zero_div, ofReal_zero] at H
+  have hneg : p * negativeParameterCompanion z p y / z < 0 :=
+    div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hp hQ) hz
+  rw [symmetricEllipticRC_special.2.2.2 _ hneg, mul_zero, sub_zero] at H
+  exact H
+
+
+end SymmetricThirdKindEndpoint
 
 end DLMF.EllipticIntegrals

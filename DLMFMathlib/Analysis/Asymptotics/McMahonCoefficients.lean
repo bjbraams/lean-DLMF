@@ -53,7 +53,7 @@ theorem mcMahonSeries_coeff_three {K : Type*} [NormedField K] [CharZero K] (P : 
       coeff n (PowerSeries.C (coeff 0 P) + PowerSeries.C (coeff 1 P) * Q +
         PowerSeries.C (coeff 2 P) * Q ^ 2 + PowerSeries.C (coeff 3 P) * Q ^ 3) := by
     intro n hn
-    have h := congrArg (fun q => Polynomial.coeff q n)
+    have h := congrArg (fun q : Polynomial K => q.coeff n)
       (AsymptoticInversion.trunc_subst (P := P) hQ0 4)
     simp only [coeff_trunc, hn, ite_true] at h
     rw [h]

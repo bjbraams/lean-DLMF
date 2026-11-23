@@ -889,11 +889,12 @@ theorem natDegree_norlundPolynomial (n : ℕ) : (norlundPolynomial n).natDegree 
     (natDegree_C_mul_le _ _).trans ((descPochhammer_natDegree ℚ j).le.trans
       (Nat.lt_succ_iff.mp (mem_range.mp hj)))
   have hcoeff : (norlundPolynomial n).coeff n = (-1 / 2) ^ n := by
-    rw [norlundPolynomial, binomialSeriesCoeff, coeff_smul, finsetSum_coeff, sum_range_succ,
-      Finset.sum_eq_zero, zero_add, coeff_C_mul, coeff_pow_self_of_constantCoeff_eq_zero g hg, hg1]
+    rw [norlundPolynomial, binomialSeriesCoeff, smul_eq_C_mul, coeff_C_mul, finsetSum_coeff,
+      sum_range_succ, Finset.sum_eq_zero, zero_add, coeff_C_mul,
+      coeff_pow_self_of_constantCoeff_eq_zero g hg, hg1]
     · have hm := (monic_descPochhammer ℚ n).leadingCoeff
       rw [leadingCoeff, descPochhammer_natDegree ℚ n] at hm
-      rw [hm, smul_eq_mul]
+      rw [hm]
       have : (n ! : ℚ) ≠ 0 := by positivity
       field_simp
     · intro j hj

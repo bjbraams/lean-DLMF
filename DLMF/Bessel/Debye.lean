@@ -213,13 +213,13 @@ theorem natDegree_polynomialU (n : ℕ) : (polynomialU n).natDegree = 3 * n := b
             (polynomialU m).coeff (3 * m) := by
         rw [polynomialU_succ, coeff_sum, Polynomial.sum_def]
         rw [Finset.sum_eq_single (3 * m)]
-        · simp only [coeff_sub, coeff_monomial]
+        · simp only [coeff_sub, coeff_monomial, Finsupp.single_apply]
           rw [ite_eq_right (by omega), ite_eq_left (by omega)]
           ring
         · intro k hk hkm
           have hkdeg := le_natDegree_of_mem_supp k hk
           rw [ih.2] at hkdeg
-          simp only [coeff_sub, coeff_monomial]
+          simp only [coeff_sub, coeff_monomial, Finsupp.single_apply]
           rw [ite_eq_right (by omega), ite_eq_right (by omega)]
           ring
         · exact fun hnot => (hnot hmem).elim

@@ -341,7 +341,8 @@ structure IsAiryCoeffs (ψ : ℝ → ℝ) (α₁ α₂ : ℝ) (A Ad Ad2 B Bd Bd2
   B_neg : ∀ s, ∀ ξ ∈ Ioo α₁ α₂, ξ < 0 →
     B s ξ = (2 * √(-ξ))⁻¹ * ∫ v in ξ..0, (ψ v * A s v - Ad2 s v) / √(-v)
   /-- The next A coefficient satisfies `A_(s+1)′ = -B_s″/2 + ψ B_s/2`. -/
-  A_succ : ∀ s, ∀ ξ ∈ Ioo α₁ α₂, Ad (s + 1) ξ = -(1 / 2) * Bd2 s ξ + 1 / 2 * ψ ξ * B s ξ
+  deriv_nextCoefficient_eq : ∀ s, ∀ ξ ∈ Ioo α₁ α₂,
+    Ad (s + 1) ξ = -(1 / 2) * Bd2 s ξ + 1 / 2 * ψ ξ * B s ξ
 
 /-- The coefficient relations of DLMF 2.8.27–2.8.28 and 2.8.31 (Case III): `A_0 = 1`,
 `B_s = -A_s' + |ξ|^{-1/2} ∫ (ψ A_s - (ν + ½) A_s') |v|^{-1/2} dv` (from `0` to `ξ` for
@@ -363,7 +364,7 @@ structure IsBesselCoeffs (ψ : ℝ → ℝ) (ν α₁ α₂ : ℝ) (A Ad B Bd Bd
   B_neg : ∀ s, ∀ ξ ∈ Ioo α₁ α₂, ξ < 0 → B s ξ = -Ad s ξ +
     (√(-ξ))⁻¹ * ∫ v in ξ..0, (ψ v * A s v - (ν + 1 / 2) * Ad s v) / √(-v)
   /-- The next A coefficient satisfies `A_(s+1)′ = ν B_s′ - (ξ B_s′)′ + ψ B_s`. -/
-  A_succ : ∀ s, ∀ ξ ∈ Ioo α₁ α₂,
+  deriv_nextCoefficient_eq : ∀ s, ∀ ξ ∈ Ioo α₁ α₂,
     Ad (s + 1) ξ = ν * Bd s ξ - (Bd s ξ + ξ * Bd2 s ξ) + ψ ξ * B s ξ
 
 end

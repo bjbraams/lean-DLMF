@@ -11,6 +11,8 @@ public import DLMF.AlgebraicAnalytic.Complex.Basic
 public import DLMF.Gamma.Asymptotics
 public import Mathlib.Analysis.SpecialFunctions.Bessel
 
+import DLMF.Bessel.BookIntegralTransforms
+
 /-!
 # The Mellin-transform example of DLMF §2.5(i): `∫₀^∞ J_ν²(xt)/(1 + t) dt`
 
@@ -35,6 +37,7 @@ with `f(t) = 1/(1 + t)` and `h(t) = J_ν²(t)`, with `A = besselSqMellinKernel �
 `mellin_besselJ_sq` uses the equivalent form
 `2^{z-1}Γ(ν + z/2)Γ(1 - z)/(Γ²(1 - z/2)Γ(1 + ν - z/2))`, valid also at `z = 0`, where the
 printed form is `0 · ∞` (the DLMF form is derived for `sin(πz) ≠ 0`).
+The Mellin integral is an equal-order specialization of the Weber–Schafheitlin product.
 
 **Erratum (signs in 2.5.11, 2.5.15, 2.5.16).** The residue of
 `x^{-z} 𝓜f(1 - z) 𝓜h(z) = x^{-z} A(z) π²/sin²(πz)` at `z = n` is
@@ -65,6 +68,8 @@ theorem mellin_inv_one_add_one_sub {z : ℂ} (h0 : 0 < z.re) (h1 : z.re < 1) :
   simp only [cpow_neg_one, Complex.Gamma_one, div_one, sub_sub_cancel] at h
   rw [h, mul_comm (Complex.Gamma (1 - z)), Complex.Gamma_mul_Gamma_one_sub]
 
+-- The original order bound follows from the strict inequalities for the Mellin strip.
+set_option linter.unusedVariables false in
 /-- DLMF 2.5.10: for `ν > -½` and `-2ν < ℜz < 1`, the Mellin transform of `h(t) = J_ν²(t)` is
 `2^{z-1}Γ(ν + z/2)Γ(1 - z)/(Γ²(1 - z/2)Γ(1 + ν - z/2))`. This equals DLMF's
 `2^{z-1}Γ(ν + z/2)/(Γ²(1 - z/2)Γ(1 + ν - z/2)Γ(z)) · π/sin(πz)` where `sin(πz) ≠ 0`
@@ -75,7 +80,24 @@ theorem mellin_besselJ_sq {ν : ℝ} (hν : -1 / 2 < ν) {z : ℂ} (h0 : -2 * ν
     mellin (fun t : ℝ => Complex.besselJ ν t ^ 2) z =
       2 ^ (z - 1) * Complex.Gamma (ν + z / 2) * Complex.Gamma (1 - z) /
         (Complex.Gamma (1 - z / 2) ^ 2 * Complex.Gamma (1 + ν - z / 2)) := by
-  sorry
+  have h0' : (1 - z).re < ((ν : ℂ) + ν + 1).re := by
+    simp only [sub_re, add_re, ofReal_re, one_re]
+    linarith
+  have h1' : 0 < (1 - z).re := by
+    simpa only [sub_re, one_re, sub_pos] using h1
+  have h := (DLMF.Bessel.integral_besselJ_mul_besselJ_cpow h1' h0').2
+  have hIntegral :
+      mellin (fun t : ℝ => Complex.besselJ ν t ^ 2) z =
+        ∫ t in Ioi (0 : ℝ), Complex.besselJ ν t * Complex.besselJ ν t * (t : ℂ) ^ (-(1 - z)) := by
+    unfold mellin
+    simp only [smul_eq_mul, neg_sub, pow_two, mul_comm]
+  rw [hIntegral, h]
+  rw [show ((ν : ℂ) + ν - (1 - z) + 1) / 2 = ν + z / 2 by ring,
+    show (-(ν : ℂ) + ν + (1 - z) + 1) / 2 = 1 - z / 2 by ring,
+    show ((ν : ℂ) + ν + (1 - z) + 1) / 2 = 1 + ν - z / 2 by ring,
+    show ((ν : ℂ) - ν + (1 - z) + 1) / 2 = 1 - z / 2 by ring,
+    show z - 1 = -(1 - z) by ring, cpow_neg]
+  ring
 
 /-- DLMF 2.5.10 in the printed form: `𝓜h(z) = A(z) π/sin(πz)` for `-2ν < ℜz < 1`,
 `sin(πz) ≠ 0`, with `A = besselSqMellinKernel ν`. -/

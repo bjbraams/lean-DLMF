@@ -10,6 +10,10 @@ public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 public import Mathlib.Analysis.Complex.AbelLimit
 public import Mathlib.RingTheory.PowerSeries.Basic
 
+import TauCeti.Analysis.Polynomial.Integral
+import TauCeti.Analysis.Polynomial.OneSidedApproximation
+import TauCeti.Analysis.SpecialFunctions.Exp.Limits
+
 /-!
 # Summability of series: regularity and Tauberian theorems (DLMF §1.15(ii), §1.15(viii))
 
@@ -28,6 +32,10 @@ convergence of its partial sums (`seriesPartialSum`), not Mathlib's unconditiona
 * `tendsto_of_hasAbelSum_of_lower_bound`: Littlewood's Tauberian theorem
   (DLMF 1.15.54–1.15.55).
 * `tendsto_cesaro_of_abel_mean`: the Hardy–Littlewood Tauberian theorem (DLMF 1.15.56–1.15.57).
+
+The proof of the Hardy–Littlewood theorem samples the Abel means at exponential rates.
+TauCeti's one-sided polynomial approximation to a step function recovers the truncated
+sums from their exponential moments.
 -/
 
 public noncomputable section
@@ -336,6 +344,260 @@ theorem tendsto_of_hasAbelSum_of_lower_bound {a : ℕ → ℝ} {s : ℝ} {K : �
     Tendsto (fun n => ∑ k ∈ range (n + 1), a k) atTop (𝓝 s) := by
   sorry
 
+namespace AbelMean
+
+open Polynomial
+
+/-- The exponential sampling mesh tends to the endpoint of Abel summation. -/
+private theorem tendsto_exp_neg_natCast_inv {t : ℝ} (ht : 0 < t) :
+    Tendsto (fun n : ℕ => Real.exp (-t * (n : ℝ)⁻¹)) atTop (𝓝[<] (1 : ℝ)) := by
+  refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+  · have ht0 : Tendsto (fun n : ℕ => -t * (n : ℝ)⁻¹) atTop (𝓝 0) := by
+      simpa only [mul_zero, Function.comp_def] using
+        (tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop : Tendsto
+          (fun n : ℕ => (n : ℝ)) atTop atTop)).const_mul (-t)
+    simpa only [Function.comp_def, Real.exp_zero] using (Real.continuous_exp.tendsto 0).comp ht0
+  · filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+    exact Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (neg_neg_of_pos ht)
+      (inv_pos.mpr (Nat.cast_pos.mpr hn)))
+
+/-- Abel convergence gives exponential moments sampled at a positive scale. -/
+private theorem tendsto_tsum_exp_weight {a : ℕ → ℝ} {s : ℝ}
+    (hA : Tendsto (fun x : ℝ => (1 - x) * ∑' k, a k * x ^ k) (𝓝[<] 1) (𝓝 s))
+    {t : ℝ} (ht : 0 < t) :
+    Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑' k, a k * Real.exp (-t * (n : ℝ)⁻¹) ^ k)
+      atTop (𝓝 (s / t)) := by
+  have hr : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (𝓝[≠] (0 : ℝ)) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop) ?_
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+    exact inv_ne_zero (Nat.cast_ne_zero.mpr hn.ne')
+  have hquot : Tendsto (fun n : ℕ => (1 - Real.exp (-t * (n : ℝ)⁻¹)) / (n : ℝ)⁻¹)
+      atTop (𝓝 t) := by
+    simpa only [Function.comp_def, ← neg_div, neg_sub, neg_neg] using
+      ((Real.tendsto_exp_mul_sub_one_div (-t)).comp hr).neg
+  refine ((hA.comp (tendsto_exp_neg_natCast_inv ht)).div hquot ht.ne').congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  have h0 : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
+  have he := sub_pos.mpr (Real.exp_lt_one_iff.mpr
+    (mul_neg_of_neg_of_pos (neg_neg_of_pos ht) (inv_pos.mpr h0)))
+  simp only [Pi.div_apply, Function.comp_apply]
+  rw [div_div_eq_mul_div]
+  have heq :
+      (1 - Real.exp (-t * (n : ℝ)⁻¹)) *
+            (∑' k, a k * Real.exp (-t * (n : ℝ)⁻¹) ^ k) * (n : ℝ)⁻¹ =
+        ((n : ℝ)⁻¹ * ∑' k, a k * Real.exp (-t * (n : ℝ)⁻¹) ^ k) *
+          (1 - Real.exp (-t * (n : ℝ)⁻¹)) := by ring
+  rw [heq, mul_div_cancel_right₀ _ he.ne']
+
+/-- A polynomial test of the sampled weights is a finite sum of exponential moments. -/
+private theorem summable_polynomial_weight {a : ℕ → ℝ}
+    (hsum : ∀ x ∈ Ioo (0 : ℝ) 1, Summable fun k => a k * x ^ k)
+    {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) (Q : ℝ[X]) :
+    Summable (fun k => a k * x ^ k * Q.eval (x ^ k)) ∧
+      (∑' k, a k * x ^ k * Q.eval (x ^ k)) =
+        ∑ j ∈ range (Q.natDegree + 1), Q.coeff j * ∑' k, a k * (x ^ (j + 1)) ^ k := by
+  have hterm (j : ℕ) : Summable (fun k => Q.coeff j * (a k * (x ^ (j + 1)) ^ k)) :=
+    (hsum _ ⟨pow_pos hx.1 _, pow_lt_one₀ hx.1.le hx.2 (Nat.succ_ne_zero j)⟩).mul_left _
+  have hEq (k : ℕ) : a k * x ^ k * Q.eval (x ^ k) =
+      ∑ j ∈ range (Q.natDegree + 1), Q.coeff j * (a k * (x ^ (j + 1)) ^ k) := by
+    rw [Polynomial.eval_eq_sum_range, mul_sum]
+    refine sum_congr rfl fun j _ => ?_
+    rw [← pow_mul, ← pow_mul, show (j + 1) * k = k + k * j by ring, pow_add]
+    ring
+  simp_rw [hEq]
+  refine ⟨summable_sum fun j _ => hterm j, ?_⟩
+  rw [Summable.tsum_finsetSum fun j _ => hterm j]
+  simp_rw [tsum_mul_left]
+
+/-- Polynomial tests converge to their integral on the unit interval. -/
+private theorem tendsto_tsum_polynomial_weight {a : ℕ → ℝ} {s : ℝ}
+    (hsum : ∀ x ∈ Ioo (0 : ℝ) 1, Summable fun k => a k * x ^ k)
+    (hA : Tendsto (fun x : ℝ => (1 - x) * ∑' k, a k * x ^ k) (𝓝[<] 1) (𝓝 s))
+    {t : ℝ} (ht : 0 < t) (Q : ℝ[X]) :
+    Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑' k,
+      a k * Real.exp (-t * (n : ℝ)⁻¹) ^ k * Q.eval (Real.exp (-t * (n : ℝ)⁻¹) ^ k))
+      atTop (𝓝 (s / t * ∫ u in (0 : ℝ)..1, Q.eval u)) := by
+  have hval : s / t * (∫ u in (0 : ℝ)..1, Q.eval u) =
+      ∑ j ∈ range (Q.natDegree + 1), Q.coeff j * (s / (t * ((j : ℝ) + 1))) := by
+    rw [Q.integral_eval_eq_sum, mul_sum]
+    refine sum_congr rfl fun j _ => ?_
+    rw [one_pow, zero_pow (Nat.succ_ne_zero j), sub_zero]
+    have hj : (j : ℝ) + 1 ≠ 0 := by positivity
+    field_simp [ht.ne', hj]
+  rw [hval]
+  refine (tendsto_finsetSum (range (Q.natDegree + 1)) fun j _ =>
+    (tendsto_tsum_exp_weight hA (t := t * ((j : ℝ) + 1)) (by positivity)).const_mul
+      (Q.coeff j)).congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  let x := Real.exp (-t * (n : ℝ)⁻¹)
+  have hx : x ∈ Ioo (0 : ℝ) 1 := ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr
+    (mul_neg_of_neg_of_pos (neg_neg_of_pos ht) (inv_pos.mpr (Nat.cast_pos.mpr hn)))⟩
+  change _ = (n : ℝ)⁻¹ * ∑' k, a k * x ^ k * Q.eval (x ^ k)
+  rw [(summable_polynomial_weight hsum hx Q).2, mul_sum]
+  refine sum_congr rfl fun j _ => ?_
+  have hp : x ^ (j + 1) = Real.exp (-(t * ((j : ℝ) + 1)) * (n : ℝ)⁻¹) := by
+    dsimp only [x]
+    rw [← Real.exp_nat_mul, Nat.cast_add, Nat.cast_one]
+    congr 1
+    ring
+  rw [hp]
+  ring
+
+/-- The polynomial estimates imply convergence of the samples truncated at a fixed cutoff. -/
+private theorem tendsto_tsum_indicator_weight {a : ℕ → ℝ} {s : ℝ}
+    (ha : ∀ n, 0 ≤ a n)
+    (hsum : ∀ x ∈ Ioo (0 : ℝ) 1, Summable fun k => a k * x ^ k)
+    (hA : Tendsto (fun x : ℝ => (1 - x) * ∑' k, a k * x ^ k) (𝓝[<] 1) (𝓝 s))
+    {t b : ℝ} (ht : 0 < t) (hb0 : 0 ≤ b) (hb1 : b < 1) :
+    Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑' k, a k * Real.exp (-t * (n : ℝ)⁻¹) ^ k *
+        (if b ≤ Real.exp (-t * (n : ℝ)⁻¹) ^ k then (1 : ℝ) else 0))
+      atTop (𝓝 (s / t * (1 - b))) := by
+  let L := s / t
+  have hL : 0 ≤ L := ge_of_tendsto' (tendsto_tsum_exp_weight hA ht) fun n =>
+    mul_nonneg (by positivity) (tsum_nonneg fun k => by positivity [ha k])
+  have hmem {n : ℕ} (hn : 0 < n) :
+      Real.exp (-t * (n : ℝ)⁻¹) ∈ Ioo (0 : ℝ) 1 :=
+    ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (neg_neg_of_pos ht)
+      (inv_pos.mpr (Nat.cast_pos.mpr hn)))⟩
+  have hind {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+      Summable fun k => a k * x ^ k * (if b ≤ x ^ k then (1 : ℝ) else 0) :=
+    Summable.of_nonneg_of_le
+      (fun k => mul_nonneg (by positivity [ha k, hx.1]) (by split_ifs <;> norm_num))
+      (fun k => mul_le_of_le_one_right (by positivity [ha k, hx.1]) (by split_ifs <;> norm_num))
+      (hsum x hx)
+  change Tendsto _ _ (𝓝 (L * (1 - b)))
+  refine tendsto_order.2 ⟨fun c hc => ?_, fun d hd => ?_⟩
+  · let η := (L * (1 - b) - c) / (L + 1)
+    have hη : 0 < η := div_pos (sub_pos.mpr hc) (by positivity)
+    have hLη : L * η < L * (1 - b) - c := by
+      dsimp only [η]
+      rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+      nlinarith
+    obtain ⟨Q, hQ, hQi⟩ := TauCeti.exists_polynomial_le_indicator hb0 hb1 hη
+    have hi : c < L * ∫ u in (0 : ℝ)..1, Q.eval u := by nlinarith
+    filter_upwards [(tendsto_tsum_polynomial_weight hsum hA ht Q).eventually (lt_mem_nhds hi),
+      eventually_gt_atTop (0 : ℕ)] with n hnP hn
+    let x := Real.exp (-t * (n : ℝ)⁻¹)
+    have hx : x ∈ Ioo (0 : ℝ) 1 := hmem hn
+    refine hnP.trans_le (mul_le_mul_of_nonneg_left ?_ (by positivity))
+    exact (summable_polynomial_weight hsum hx Q).1.tsum_le_tsum
+      (fun k => mul_le_mul_of_nonneg_left
+        (hQ _ ⟨pow_nonneg hx.1.le _, pow_le_one₀ hx.1.le hx.2.le⟩) (by positivity [ha k, hx.1]))
+      (hind hx)
+  · let η := (d - L * (1 - b)) / (L + 1)
+    have hη : 0 < η := div_pos (sub_pos.mpr hd) (by positivity)
+    have hLη : L * η < d - L * (1 - b) := by
+      dsimp only [η]
+      rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+      nlinarith
+    obtain ⟨Q, hQ, hQi⟩ := TauCeti.exists_polynomial_ge_indicator hb1.le hη
+    have hi : L * ∫ u in (0 : ℝ)..1, Q.eval u < d := by nlinarith
+    filter_upwards [(tendsto_tsum_polynomial_weight hsum hA ht Q).eventually (gt_mem_nhds hi),
+      eventually_gt_atTop (0 : ℕ)] with n hnP hn
+    let x := Real.exp (-t * (n : ℝ)⁻¹)
+    have hx : x ∈ Ioo (0 : ℝ) 1 := hmem hn
+    refine (mul_le_mul_of_nonneg_left ?_ (by positivity)).trans_lt hnP
+    exact (hind hx).tsum_le_tsum
+      (fun k => mul_le_mul_of_nonneg_left
+        (hQ _ ⟨pow_nonneg hx.1.le _, pow_le_one₀ hx.1.le hx.2.le⟩) (by positivity [ha k, hx.1]))
+      (summable_polynomial_weight hsum hx Q).1
+
+/-- The cutoff at exp(-t) selects exactly the terms through n of the sampled series. -/
+private theorem tendsto_sum_exp_weight {a : ℕ → ℝ} {s : ℝ}
+    (ha : ∀ n, 0 ≤ a n)
+    (hsum : ∀ x ∈ Ioo (0 : ℝ) 1, Summable fun k => a k * x ^ k)
+    (hA : Tendsto (fun x : ℝ => (1 - x) * ∑' k, a k * x ^ k) (𝓝[<] 1) (𝓝 s))
+    {t : ℝ} (ht : 0 < t) :
+    Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ k ∈ range (n + 1),
+        a k * Real.exp (-t * (n : ℝ)⁻¹) ^ k)
+      atTop (𝓝 (s / t * (1 - Real.exp (-t)))) := by
+  refine (tendsto_tsum_indicator_weight ha hsum hA ht (Real.exp_pos (-t)).le
+    (Real.exp_lt_one_iff.mpr (neg_neg_of_pos ht))).congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  have hn0 : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
+  have htiff (k : ℕ) : Real.exp (-t) ≤ Real.exp (-t * (n : ℝ)⁻¹) ^ k ↔ k ≤ n := by
+    rw [← Real.exp_nat_mul, Real.exp_le_exp, show
+      (k : ℝ) * (-t * (n : ℝ)⁻¹) = -(t * (k / (n : ℝ))) by ring, neg_le_neg_iff,
+      mul_le_iff_le_one_right ht, div_le_one hn0]
+    exact Nat.cast_le
+  simp only [htiff]
+  rw [tsum_eq_sum (s := range (n + 1)) (fun k hk => by
+    have : ¬ k ≤ n := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hk
+    rw [ite_eq_right this, mul_zero])]
+  congr 1
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [ite_eq_left (Nat.lt_succ_iff.mp (mem_range.mp hk)), mul_one]
+
+/-- The sampled exponential means bound the Cesàro means of a nonnegative sequence. -/
+private theorem tendsto_cesaro_nonneg {a : ℕ → ℝ} {s : ℝ}
+    (ha : ∀ n, 0 ≤ a n)
+    (hsum : ∀ x ∈ Ioo (0 : ℝ) 1, Summable fun k => a k * x ^ k)
+    (hA : Tendsto (fun x : ℝ => (1 - x) * ∑' k, a k * x ^ k) (𝓝[<] 1) (𝓝 s)) :
+    Tendsto (fun n : ℕ => (∑ k ∈ range (n + 1), a k) / (n + 1)) atTop (𝓝 s) := by
+  let A (n : ℕ) := (n : ℝ)⁻¹ * ∑ k ∈ range (n + 1), a k
+  let W (t : ℝ) (n : ℕ) := (n : ℝ)⁻¹ * ∑ k ∈ range (n + 1),
+    a k * Real.exp (-t * (n : ℝ)⁻¹) ^ k
+  let L (t : ℝ) := s / t * (1 - Real.exp (-t))
+  have hW {t : ℝ} (ht : 0 < t) : Tendsto (W t) atTop (𝓝 (L t)) :=
+    tendsto_sum_exp_weight ha hsum hA ht
+  have hbound {t : ℝ} (ht : 0 < t) : ∀ᶠ n in atTop,
+      W t n ≤ A n ∧ A n ≤ Real.exp t * W t n := by
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+    let q := Real.exp (-t * (n : ℝ)⁻¹)
+    have hq0 : 0 ≤ q := (Real.exp_pos _).le
+    have hn0 : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
+    have hq1 : q ≤ 1 := Real.exp_le_one_iff.mpr
+      (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr ht.le) (inv_nonneg.mpr hn0.le))
+    have hqk {k : ℕ} (hk : k ∈ range (n + 1)) : Real.exp (-t) ≤ q ^ k := by
+      have hk' : (k : ℝ) ≤ n := by exact_mod_cast Nat.lt_succ_iff.mp (mem_range.mp hk)
+      dsimp only [q]
+      rw [← Real.exp_nat_mul, Real.exp_le_exp, show
+        (k : ℝ) * (-t * (n : ℝ)⁻¹) = -(t * (k / (n : ℝ))) by ring, neg_le_neg_iff]
+      exact mul_le_of_le_one_right ht.le ((div_le_one hn0).2 hk')
+    constructor
+    · exact mul_le_mul_of_nonneg_left
+        (sum_le_sum fun k _ => mul_le_of_le_one_right (ha k) (pow_le_one₀ hq0 hq1))
+        (by positivity)
+    · dsimp only [A, W]
+      rw [mul_left_comm (Real.exp t) ((n : ℝ)⁻¹)]
+      refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hn0.le)
+      rw [Finset.mul_sum]
+      refine sum_le_sum fun k hk => ?_
+      calc a k = Real.exp t * (a k * Real.exp (-t)) := by
+            rw [mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+        _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hqk hk) (ha k))
+          (Real.exp_nonneg _)
+  have hlimit : Tendsto L (𝓝[>] 0) (𝓝 s) := by
+    have h := (Real.tendsto_exp_mul_sub_one_div (-1)).neg.mono_left (nhdsGT_le_nhdsNE 0)
+    have h' : Tendsto (fun t : ℝ => (1 - Real.exp (-t)) / t) (𝓝[>] 0) (𝓝 1) := by
+      simpa only [neg_one_mul, ← neg_div, neg_sub, neg_neg] using h
+    refine ((h'.const_mul s).congr fun t => ?_).trans (by rw [mul_one])
+    dsimp only [L]
+    ring
+  have hlimit' : Tendsto (fun t => Real.exp t * L t) (𝓝[>] (0 : ℝ)) (𝓝 s) := by
+    simpa only [Real.exp_zero, one_mul] using
+      ((Real.continuous_exp.tendsto 0).mono_left nhdsWithin_le_nhds).mul hlimit
+  have hces : Tendsto A atTop (𝓝 s) := by
+    refine tendsto_order.2 ⟨fun c hc => ?_, fun d hd => ?_⟩
+    · obtain ⟨t, htc, (ht : 0 < t)⟩ :=
+        ((hlimit.eventually (lt_mem_nhds hc)).and self_mem_nhdsWithin).exists
+      filter_upwards [(hW ht).eventually (lt_mem_nhds htc), hbound ht] with n h1 h2
+      exact h1.trans_le h2.1
+    · obtain ⟨t, htd, (ht : 0 < t)⟩ :=
+        ((hlimit'.eventually (gt_mem_nhds hd)).and self_mem_nhdsWithin).exists
+      filter_upwards [((hW ht).const_mul (Real.exp t)).eventually (gt_mem_nhds htd), hbound ht]
+        with n h1 h2
+      exact h2.2.trans_lt h1
+  have h := hces.mul (tendsto_natCast_div_add_atTop (1 : ℝ))
+  rw [mul_one] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  dsimp only [A]
+  field_simp [Nat.cast_ne_zero.mpr hn.ne']
+
+end AbelMean
+
 /-- DLMF 1.15.56–1.15.57 (Hardy–Littlewood Tauberian theorem): if
 `lim_{x→1-} (1 - x) ∑ a_n xⁿ = s` for real `a_n` (the series converging for `0 < x < 1`) and
 either `|a_n| ≤ K` for all `n` or `a_n ≥ 0` for all `n`, then
@@ -346,6 +608,30 @@ theorem tendsto_cesaro_of_abel_mean {a : ℕ → ℝ} {s : ℝ}
     (hA : Tendsto (fun x : ℝ => (1 - x) * ∑' n, a n * x ^ n) (𝓝[<] 1) (𝓝 s))
     (hb : (∃ K : ℝ, ∀ n, |a n| ≤ K) ∨ ∀ n, 0 ≤ a n) :
     Tendsto (fun n : ℕ => (∑ k ∈ range (n + 1), a k) / (n + 1)) atTop (𝓝 s) := by
-  sorry
+  rcases hb with ⟨K, hK⟩ | ha
+  · let b (k : ℕ) := a k + K
+    have hb (k : ℕ) : 0 ≤ b k := by
+      dsimp only [b]
+      linarith [(abs_le.mp (hK k)).1]
+    have hg {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+        HasSum (fun k => K * x ^ k) (K * (1 - x)⁻¹) :=
+      (hasSum_geometric_of_lt_one hx.1.le hx.2).mul_left K
+    have hbs (x : ℝ) (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
+        HasSum (fun k => b k * x ^ k) ((∑' k, a k * x ^ k) + K * (1 - x)⁻¹) := by
+      simpa only [b, add_mul] using (hsum x hx).hasSum.add (hg hx)
+    have hB : Tendsto (fun x : ℝ => (1 - x) * ∑' k, b k * x ^ k) (𝓝[<] 1) (𝓝 (s + K)) := by
+      refine (hA.add_const K).congr' ?_
+      filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with x hx
+      rw [(hbs x hx).tsum_eq]
+      have hx1 : 1 - x ≠ 0 := (sub_pos.mpr hx.2).ne'
+      field_simp
+    have h := (AbelMean.tendsto_cesaro_nonneg hb (fun x hx => (hbs x hx).summable) hB).sub_const K
+    rw [add_sub_cancel_right] at h
+    refine h.congr fun n => ?_
+    simp only [b, sum_add_distrib, sum_const, card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
+    have hn : (n : ℝ) + 1 ≠ 0 := by positivity
+    field_simp
+    ring
+  · exact AbelMean.tendsto_cesaro_nonneg ha hsum hA
 
 end DLMF.AlgebraicAnalytic

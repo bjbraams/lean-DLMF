@@ -8,6 +8,7 @@ module
 public import Carlson.Elliptic.QuarticIntegral
 public import DLMF.EllipticIntegrals.Symmetric
 public import DLMF.EllipticIntegrals.Reduction
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Reduction of general elliptic integrals (DLMF §19.29)
@@ -54,10 +55,12 @@ root of a quartic or cubic polynomial, written as a product of linear factors
 
 ## Implementation notes
 
-* The reduction theorems (19.29.4), (19.29.6)–(19.29.8) and the example (19.29.10) are stated
-  for DLMF's complex coefficients. The real case of (19.29.4) with four positive linear factors
-  comes from Carlson's (9.8-12) in `lean-codes` (`Carlson.integral_quartic_eq_carlsonRF`), and
-  the case `0 < y` of (19.29.19) from Carlson's Exercise 9.8-3
+* The reduction theorems (19.29.4) and (19.29.6)–(19.29.8) use principal roots of positive
+  real factors. The finite first-kind identity comes from Carlson's (9.8-12) in
+  `lean-codes` (`Carlson.integral_quartic_eq_carlsonRF`). The half-line formulas follow
+  by continuity of `R_F` at the positive limiting arguments and the convergence of the
+  integrals over expanding intervals. The case `0 < y` of (19.29.19)
+  comes from Carlson's Exercise 9.8-3
   (`Carlson.integral_quadratic_mul_quadratic`). The relations (19.29.15) and (19.29.18) carry
   explicit integrability hypotheses that DLMF leaves implicit.
 * **Convergence.** In §19.29(iii) DLMF assumes only that the quadratics are positive on the
@@ -87,7 +90,7 @@ The notation of §19.29 and the reduction helpers live in the namespace
 
 public noncomputable section
 
-open Complex Set MeasureTheory
+open Complex Set Filter MeasureTheory
 open scoped Real Topology
 
 namespace DLMF.EllipticIntegrals
@@ -427,101 +430,6 @@ theorem SymmetricReduction.pairSFive_sq_sub_pairQFiveSq (a b : Fin 5 → ℂ) {x
   simp only [pairSFive, pairQFiveSq, pairUFiveSq, pairU, factorDet]
   exact H
 
-/-! ### Reduction theorems (19.29.4), (19.29.6)–(19.29.8) -/
-
-/-- DLMF 19.29.4: `∫_y^x dt / s(t) = 2 R_F(U_{12}², U_{13}², U_{23}²)`, under the hypotheses
-of §19.29(i) (`SymmetricReductionConditions`): complex coefficients, `d_{αβ} ≠ 0`, segments in
-`ℂ \ (-∞, 0)`. The cubic case is `a_4 = 1`, `b_4 = 0`. -/
-@[dlmf 19.29.E4]
-theorem SymmetricReduction.integral_inv_s {a b : Fin 5 → ℂ} {x y : ℝ}
-    (h : SymmetricReductionConditions a b x y) :
-    ∫ t in Ioo y x, (quarticProduct a b t)⁻¹ =
-      2 * symmetricEllipticRF (pairU a b x y 0 1 2 3 ^ 2) (pairU a b x y 0 2 1 3 ^ 2)
-        (pairU a b x y 1 2 0 3 ^ 2) := by
-  sorry
-
-/-- DLMF 19.29.6 with (19.29.4), case `x = ∞`:
-`∫_y^∞ dt / s(t) = 2 R_F(U_{12}², U_{13}², U_{23}²)` with `U_{αβ}` from (19.29.6)
-(`pairUAtTop`); the `d_{αβ}` are nonzero and each ray `a_α + b_α [y, ∞)` lies in
-`ℂ \ (-∞, 0)`. -/
-@[dlmf 19.29.E6]
-theorem SymmetricReduction.integral_inv_s_Ioi {a b : Fin 5 → ℂ} {y : ℝ}
-    (hd : ∀ α β : Fin 5, α ≠ β → α ≠ 4 → β ≠ 4 → factorDet a b α β ≠ 0)
-    (hseg : ∀ α : Fin 5, α ≠ 4 → ∀ t ∈ Ici y, IsCarlsonArgument (a α + b α * t)) :
-    ∫ t in Ioi y, (quarticProduct a b t)⁻¹ =
-      2 * symmetricEllipticRF (pairUAtTop a b y 0 1 2 3 ^ 2) (pairUAtTop a b y 0 2 1 3 ^ 2)
-        (pairUAtTop a b y 1 2 0 3 ^ 2) := by
-  sorry
-
-/-- DLMF 19.29.6 with (19.29.4), case `y = -∞`:
-`∫_{-∞}^x dt / s(t) = 2 R_F(U_{12}², U_{13}², U_{23}²)` with `U_{αβ}` from (19.29.6)
-(`pairUAtBot`); the `d_{αβ}` are nonzero and each ray `a_α + b_α (-∞, x]` lies in
-`ℂ \ (-∞, 0)`. -/
-@[dlmf 19.29.E6]
-theorem SymmetricReduction.integral_inv_s_Iio {a b : Fin 5 → ℂ} {x : ℝ}
-    (hd : ∀ α β : Fin 5, α ≠ β → α ≠ 4 → β ≠ 4 → factorDet a b α β ≠ 0)
-    (hseg : ∀ α : Fin 5, α ≠ 4 → ∀ t ∈ Iic x, IsCarlsonArgument (a α + b α * t)) :
-    ∫ t in Iio x, (quarticProduct a b t)⁻¹ =
-      2 * symmetricEllipticRF (pairUAtBot a b x 0 1 2 3 ^ 2) (pairUAtBot a b x 0 2 1 3 ^ 2)
-        (pairUAtBot a b x 1 2 0 3 ^ 2) := by
-  sorry
-
-/-- DLMF 19.29.7: for a permutation `α, β, γ, δ` of the four factors and `U_{αδ} ≠ 0`,
-`∫_y^x (a_α + b_α t)/(a_δ + b_δ t) dt / s(t) =
-(2/3) d_{αβ} d_{αγ} R_D(U_{αβ}², U_{αγ}², U_{αδ}²) + 2 X_α Y_α / (X_δ Y_δ U_{αδ})`. -/
-@[dlmf 19.29.E7]
-theorem SymmetricReduction.integral_ratio_s {a b : Fin 5 → ℂ} {x y : ℝ}
-    (h : SymmetricReductionConditions a b x y)
-    {α β γ δ : Fin 5} (hp : IsReductionIndexPermutation α β γ δ)
-        (hU : pairU a b x y α δ β γ ≠ 0) :
-    ∫ t in Ioo y x, (a α + b α * t) / (a δ + b δ * t) * (quarticProduct a b t)⁻¹ =
-      2 / 3 * factorDet a b α β * factorDet a b α γ *
-          symmetricEllipticRD (pairU a b x y α β γ δ ^ 2) (pairU a b x y α γ β δ ^ 2)
-            (pairU a b x y α δ β γ ^ 2) +
-        2 * linearRoot a b x α * linearRoot a b y α /
-          (linearRoot a b x δ * linearRoot a b y δ * pairU a b x y α δ β γ) := by
-  sorry
-
-/-- DLMF 19.29.8: for a permutation `α, β, γ, δ` of the four factors, a fifth factor
-`a_5 + b_5 t` (Lean index `4`) with `d_{α5} ≠ 0`, `U_{α5}² ≠ 0`, `Q_{α5}² ≠ 0` and
-`S_{α5}² ∈ ℂ \ (-∞, 0)`,
-`∫_y^x (a_α + b_α t)/(a_5 + b_5 t) dt / s(t) = (2/3) (d_{αβ} d_{αγ} d_{αδ}/d_{α5})
-R_J(U_{12}², U_{13}², U_{23}², U_{α5}²) + 2 R_C(S_{α5}², Q_{α5}²)`.
-`R_J` and `R_C` are DLMF's, so the Cauchy principal value is taken when `U_{α5}²` or `Q_{α5}²`
-is real and negative, as DLMF prescribes. **Restriction:** the fifth factor is assumed nonzero
-on `[y, x]`, so that the left side is an ordinary integral; DLMF's principal-value reading of
-the left side when `a_5 + b_5 t` vanishes inside `(y, x)` is not covered. -/
-@[dlmf 19.29.E8]
-theorem SymmetricReduction.integral_ratio5_s {a b : Fin 5 → ℂ} {x y : ℝ}
-    (h : SymmetricReductionConditions a b x y)
-    {α β γ δ : Fin 5} (hp : IsReductionIndexPermutation α β γ δ)
-    (hd5 : ∀ ε : Fin 5, ε ≠ 4 → factorDet a b ε 4 ≠ 0)
-    (h5 : ∀ t ∈ Icc y x, a 4 + b 4 * t ≠ 0)
-    (hU5 : pairUFiveSq a b x y α β γ δ ≠ 0) (hQ5 : pairQFiveSq a b x y α β γ δ ≠ 0)
-    (hS5 : IsCarlsonArgument (pairSFive a b x y α β γ δ ^ 2)) :
-    ∫ t in Ioo y x, (a α + b α * t) / (a 4 + b 4 * t) * (quarticProduct a b t)⁻¹ =
-      2 / 3 * (factorDet a b α β * factorDet a b α γ * factorDet a b α δ / factorDet a b α 4) *
-          symmetricEllipticRJ (pairU a b x y 0 1 2 3 ^ 2) (pairU a b x y 0 2 1 3 ^ 2)
-            (pairU a b x y 1 2 0 3 ^ 2) (pairUFiveSq a b x y α β γ δ) +
-        2 * symmetricEllipticRC (pairSFive a b x y α β γ δ ^ 2) (pairQFiveSq a b x y α β γ δ) := by
-  sorry
-
-/-- DLMF 19.29.10 (Gradshteyn–Ryzhik 3.142(2) as a cubic case of (19.29.7)): for real
-`a > b > u > c`,
-`∫_u^b √((a - t)/((b - t)(t - c)³)) dt = -(2/3)(a - b)(b - u)^{3/2}
-R_D((a - b)(u - c), (b - c)(a - u), (a - b)(b - c)) + (2/(b - c)) √((a - u)(b - u)/(u - c))`. -/
-@[dlmf 19.29.E10]
-theorem SymmetricReduction.gradshteynRyzhik_3_142 {a b u c : ℝ} (hab : b < a) (hbu : u < b)
-    (huc : c < u) :
-    ((∫ t in Ioo u b, √((a - t) / ((b - t) * (t - c) ^ 3)) : ℝ) : ℂ) =
-      -(2 / 3) * (a - b) * ((b - u : ℝ) : ℂ) ^ (3 / 2 : ℂ) *
-          symmetricEllipticRD ((a - b) * (u - c) : ℝ) ((b - c) * (a - u) : ℝ)
-              ((a - b) * (b - c) : ℝ) +
-        ((2 / (b - c) * √((a - u) * (b - u) / (u - c)) : ℝ) : ℂ) := by
-  sorry
-
-/-! ### Real positive factors: (19.29.4) from `lean-codes` -/
-
 /-- DLMF 19.29.4 for **real** coefficients with the four linear factors positive on `[y, x]`
 (proved): `∫_y^x dt / s(t) = 2 R_F(U_{12}², U_{13}², U_{23}²)`. This is Carlson's (9.8-12),
 `Carlson.integral_quartic_eq_carlsonRF` of `lean-codes`, transported to DLMF's notation. -/
@@ -597,6 +505,315 @@ theorem SymmetricReduction.integral_inv_s_of_pos {a b : Fin 5 → ℝ} {x y : �
     symmetricEllipticRF_eq_carlsonRF (ofReal_mem_slitPlane.mpr (by positivity))
       (ofReal_mem_slitPlane.mpr (by positivity)) (ofReal_mem_slitPlane.mpr (by positivity))]
   congr 3 <;> ring_nf
+
+/-! ### Reduction theorems (19.29.4), (19.29.6)–(19.29.8) -/
+
+/-- DLMF 19.29.4: `∫_y^x dt / s(t) = 2 R_F(U_{12}², U_{13}², U_{23}²)`, under the hypotheses
+of §19.29(i), restricted to real coefficients with positive factors on the interval.
+The usual cubic specialization sets one of the four factors to one. -/
+@[dlmf 19.29.E4 "restricted to positive real factors on the integration interval"]
+theorem SymmetricReduction.integral_inv_s {a b : Fin 5 → ℝ} {x y : ℝ} (hxy : y < x)
+    (hpos : ∀ j : Fin 5, j ≠ 4 → ∀ t ∈ Icc y x, 0 < a j + b j * t) :
+    ∫ t in Ioo y x, (quarticProduct (fun j => a j) (fun j => b j) t)⁻¹ =
+      2 * symmetricEllipticRF (pairU (fun j => a j) (fun j => b j) x y 0 1 2 3 ^ 2)
+        (pairU (fun j => a j) (fun j => b j) x y 0 2 1 3 ^ 2)
+        (pairU (fun j => a j) (fun j => b j) x y 1 2 0 3 ^ 2) :=
+  SymmetricReduction.integral_inv_s_of_pos hxy hpos
+
+/-- The finite positive-real quartic reduction converges to its half-line form, with
+the two square roots at the moving endpoint of each summand divided by `√(x-y)`. -/
+private lemma integral_inv_s_Ioi_of_pos {a b : Fin 5 → ℝ} {y : ℝ}
+    (hd : ∀ i j : Fin 5, i ≠ j → i ≠ 4 → j ≠ 4 → a i * b j - a j * b i ≠ 0)
+    (hpos : ∀ j : Fin 5, j ≠ 4 → ∀ t ∈ Ici y, 0 < a j + b j * t) :
+    ∫ t in Ioi y, (quarticProduct (fun j => a j) (fun j => b j) t)⁻¹ =
+      2 * symmetricEllipticRF (pairUAtTop (fun j => a j) (fun j => b j) y 0 1 2 3 ^ 2)
+        (pairUAtTop (fun j => a j) (fun j => b j) y 0 2 1 3 ^ 2)
+        (pairUAtTop (fun j => a j) (fun j => b j) y 1 2 0 3 ^ 2) := by
+  let root (i : Fin 5) (t : ℝ) := √(a i + b i * t)
+  let lower (i : Fin 5) := root i y
+  let pair (x : ℝ) (i j k l : Fin 5) :=
+    (root i x * root j x * lower k * lower l + lower i * lower j * root k x * root l x) / (x - y)
+  let bound (i j k l : Fin 5) :=
+    √(b i) * √(b j) * lower k * lower l + lower i * lower j * √(b k) * √(b l)
+  have hb (j : Fin 5) (hj : j ≠ 4) : 0 ≤ b j := by
+    by_contra! h
+    let t := max y (-a j / b j)
+    have ht := hpos j hj t (le_max_left _ _)
+    have hle := mul_le_mul_of_nonpos_left (le_max_right y (-a j / b j)) h.le
+    have heq : b j * (-a j / b j) = -a j := by field_simp [h.ne]
+    linarith
+  have hroot (i : Fin 5) (hi : i ≠ 4) {t : ℝ} (ht : y ≤ t) :
+      linearRoot (fun j => (a j : ℂ)) (fun j => (b j : ℂ)) t i = (root i t : ℂ) := by
+    simpa only [linearRoot, root, ofReal_add, ofReal_mul] using
+      Carlson.ofReal_cpow_half (hpos i hi t ht).le
+  have hpair (i j k l : Fin 5) (hi : i ≠ 4) (hj : j ≠ 4) (hk : k ≠ 4) (hl : l ≠ 4)
+      {x : ℝ} (hx : y ≤ x) :
+      pairU (fun j => a j) (fun j => b j) x y i j k l = (pair x i j k l : ℂ) := by
+    simp only [pairU, pair, lower, hroot i hi hx, hroot j hj hx, hroot k hk hx, hroot l hl hx,
+      hroot i hi le_rfl, hroot j hj le_rfl, hroot k hk le_rfl, hroot l hl le_rfl,
+      ofReal_div, ofReal_add, ofReal_mul, ofReal_sub]
+  have hbound (i j k l : Fin 5) (hi : i ≠ 4) (hj : j ≠ 4) (hk : k ≠ 4) (hl : l ≠ 4) :
+      pairUAtTop (fun j => a j) (fun j => b j) y i j k l = (bound i j k l : ℂ) := by
+    simp only [pairUAtTop, bound, lower, hroot i hi le_rfl, hroot j hj le_rfl,
+      hroot k hk le_rfl, hroot l hl le_rfl,
+      Carlson.ofReal_cpow_half (hb i hi), Carlson.ofReal_cpow_half (hb j hj),
+      Carlson.ofReal_cpow_half (hb k hk), Carlson.ofReal_cpow_half (hb l hl),
+      ofReal_add, ofReal_mul]
+  have hpairPos (i j k l : Fin 5) (hi : i ≠ 4) (hj : j ≠ 4) (hk : k ≠ 4) (hl : l ≠ 4)
+      {x : ℝ} (hx : y < x) : 0 < pair x i j k l := by
+    dsimp only [pair, lower, root]
+    have := Real.sqrt_pos.2 (hpos i hi x hx.le)
+    have := Real.sqrt_pos.2 (hpos j hj x hx.le)
+    have := Real.sqrt_pos.2 (hpos k hk y le_rfl)
+    have := Real.sqrt_pos.2 (hpos l hl y le_rfl)
+    have := sub_pos.2 hx
+    positivity
+  have hboundPos (i j k l : Fin 5) (hi : i ≠ 4) (hj : j ≠ 4) (hk : k ≠ 4) (hl : l ≠ 4)
+      (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k) (hjl : j ≠ l) : 0 < bound i j k l := by
+    have hi' : 0 < lower i := Real.sqrt_pos.2 (hpos i hi y le_rfl)
+    have hj' : 0 < lower j := Real.sqrt_pos.2 (hpos j hj y le_rfl)
+    have hk' : 0 < lower k := Real.sqrt_pos.2 (hpos k hk y le_rfl)
+    have hl' : 0 < lower l := Real.sqrt_pos.2 (hpos l hl y le_rfl)
+    by_contra! h
+    have hleft : √(b i) * √(b j) * lower k * lower l ≤ 0 :=
+      le_of_add_le_of_nonneg_left h (by positivity)
+    have hright : lower i * lower j * √(b k) * √(b l) ≤ 0 :=
+      le_of_add_le_of_nonneg_right h (by positivity)
+    have hleft' : √(b i) * √(b j) * lower k * lower l = 0 :=
+      le_antisymm hleft (by positivity)
+    have hright' : lower i * lower j * √(b k) * √(b l) = 0 :=
+      le_antisymm hright (by positivity)
+    simp only [mul_eq_zero, hk'.ne', hl'.ne', or_false, Real.sqrt_eq_zero (hb i hi),
+      Real.sqrt_eq_zero (hb j hj)] at hleft'
+    simp only [mul_eq_zero, hi'.ne', hj'.ne', false_or, Real.sqrt_eq_zero (hb k hk),
+      Real.sqrt_eq_zero (hb l hl)] at hright'
+    rcases hleft' with he | he <;> rcases hright' with hf | hf
+    · exact hd i k hik hi hk (by rw [he, hf]; ring)
+    · exact hd i l hil hi hl (by rw [he, hf]; ring)
+    · exact hd j k hjk hj hk (by rw [he, hf]; ring)
+    · exact hd j l hjl hj hl (by rw [he, hf]; ring)
+  have hnormalized (i : Fin 5) : Tendsto (fun x : ℝ => √((a i + b i * x) / (x - y)))
+      atTop (𝓝 (√(b i))) := by
+    have htop : Tendsto (fun x : ℝ => x - y) atTop atTop := by
+      simpa only [sub_eq_add_neg, id_eq] using
+        tendsto_atTop_add_const_right atTop (-y) tendsto_id
+    have h := (tendsto_const_nhds (x := b i)).add ((tendsto_inv_atTop_zero.comp htop).const_mul
+      (a i + b i * y))
+    simp only [mul_zero, add_zero] at h
+    refine (Real.continuous_sqrt.tendsto _).comp (h.congr' ?_)
+    filter_upwards [eventually_gt_atTop y] with x hx
+    dsimp only [Function.comp_apply]
+    field_simp [sub_ne_zero.2 hx.ne']; ring
+  have hpairLimit (i j k l : Fin 5) :
+      Tendsto (fun x : ℝ => pair x i j k l) atTop (𝓝 (bound i j k l)) := by
+    have h1 := (((hnormalized i).mul (hnormalized j)).mul_const (lower k)).mul_const (lower l)
+    have h2 := (((tendsto_const_nhds (x := lower i * lower j)).mul
+      (hnormalized k)).mul (hnormalized l))
+    refine (h1.add h2).congr' ?_
+    filter_upwards [eventually_gt_atTop y] with x hx
+    have hxy := sub_pos.2 hx
+    dsimp only [pair, root]
+    simp only [Real.sqrt_div' _ hxy.le]
+    conv_rhs => rw [div_eq_mul_inv, ← Real.sq_sqrt hxy.le, ← inv_pow]
+    simp only [div_eq_mul_inv]
+    ring
+  have h0 : (0 : Fin 5) ≠ 4 := by decide
+  have h1 : (1 : Fin 5) ≠ 4 := by decide
+  have h2 : (2 : Fin 5) ≠ 4 := by decide
+  have h3 : (3 : Fin 5) ≠ 4 := by decide
+  have hlimit := (tendsto_symmetricEllipticRF_ofReal_of_pos
+    ((hpairLimit 0 1 2 3).pow 2) ((hpairLimit 0 2 1 3).pow 2) ((hpairLimit 1 2 0 3).pow 2)
+    (by
+      filter_upwards [eventually_gt_atTop y] with x hx
+      exact ⟨pow_pos (hpairPos 0 1 2 3 h0 h1 h2 h3 hx) _,
+        pow_pos (hpairPos 0 2 1 3 h0 h2 h1 h3 hx) _, pow_pos (hpairPos 1 2 0 3 h1 h2 h0 h3 hx) _⟩)
+    (sq_nonneg _) (pow_pos (hboundPos 0 2 1 3 h0 h2 h1 h3 (by decide) (by decide) (by decide)
+      (by decide)) _)
+    (pow_pos (hboundPos 1 2 0 3 h1 h2 h0 h3 (by decide) (by decide) (by decide) (by decide)) _)
+    ).const_mul 2
+  let f (t : ℝ) := (quarticProduct (fun j => a j) (fun j => b j) t)⁻¹
+  have hf (x : ℝ) : IntegrableOn f (Ioc y x) := by
+    by_cases hx : y ≤ x
+    · have hs (i : Fin 5) (hi : i ≠ 4) :
+          ContinuousOn (fun t : ℝ => linearRoot (fun j => a j) (fun j => b j) t i) (Icc y x) :=
+        ((continuous_ofReal.comp (by fun_prop : Continuous (root i))).continuousOn
+          (s := Icc y x)).congr (fun t ht => hroot i hi ht.1)
+      have hnz (i : Fin 5) (hi : i ≠ 4) {t : ℝ} (ht : t ∈ Icc y x) :
+          linearRoot (fun j => a j) (fun j => b j) t i ≠ 0 := by
+        rw [hroot i hi ht.1, ofReal_ne_zero]
+        exact (Real.sqrt_pos.2 (hpos i hi t ht.1)).ne'
+      refine ((?_ : ContinuousOn f (Icc y x)).integrableOn_compact isCompact_Icc).mono_set
+        Ioc_subset_Icc_self
+      dsimp only [f, quarticProduct]
+      refine ((((hs 0 h0).mul (hs 1 h1)).mul (hs 2 h2)).mul (hs 3 h3)).inv₀ fun t ht => ?_
+      exact mul_ne_zero (mul_ne_zero (mul_ne_zero (hnz 0 h0 ht) (hnz 1 h1 ht)) (hnz 2 h2 ht))
+        (hnz 3 h3 ht)
+    · rw [Ioc_eq_empty (fun h => hx h.le)]
+      exact integrableOn_empty
+  have hF : Tendsto (fun x : ℝ => ∫ t in y..x, f t) atTop
+      (𝓝 (2 * symmetricEllipticRF (pairUAtTop (fun j => a j) (fun j => b j) y 0 1 2 3 ^ 2)
+        (pairUAtTop (fun j => a j) (fun j => b j) y 0 2 1 3 ^ 2)
+        (pairUAtTop (fun j => a j) (fun j => b j) y 1 2 0 3 ^ 2))) := by
+    rw [hbound 0 1 2 3 h0 h1 h2 h3, hbound 0 2 1 3 h0 h2 h1 h3, hbound 1 2 0 3 h1 h2 h0 h3,
+      ← ofReal_pow, ← ofReal_pow, ← ofReal_pow]
+    refine hlimit.congr' ?_
+    filter_upwards [eventually_gt_atTop y] with x hx
+    rw [intervalIntegral.integral_of_le hx.le, integral_Ioc_eq_integral_Ioo]
+    simp only [f]
+    rw [SymmetricReduction.integral_inv_s hx (fun j hj t ht => hpos j hj t ht.1),
+      hpair 0 1 2 3 h0 h1 h2 h3 hx.le, hpair 0 2 1 3 h0 h2 h1 h3 hx.le,
+      hpair 1 2 0 3 h1 h2 h0 h3 hx.le, ← ofReal_pow, ← ofReal_pow, ← ofReal_pow]
+  have hn := (continuous_re.tendsto _).comp hF
+  have hinc : IntegrableOn f (Ioi y) := by
+    apply integrableOn_Ioi_of_intervalIntegral_norm_tendsto _ y hf tendsto_id
+    refine hn.congr' ?_
+    filter_upwards [eventually_gt_atTop y] with x hx
+    simp only [Function.comp_apply, intervalIntegral.integral_of_le hx.le]
+    have hre : (∫ t in Ioc y x, f t).re = ∫ t in Ioc y x, (f t).re :=
+      (integral_re (hf x)).symm
+    rw [hre]
+    refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
+    simp only [f, quarticProduct, hroot 0 h0 ht.1.le, hroot 1 h1 ht.1.le, hroot 2 h2 ht.1.le,
+      hroot 3 h3 ht.1.le, ← ofReal_mul, ← ofReal_inv, ofReal_re]
+    rw [Complex.norm_of_nonneg]
+    dsimp only [root]
+    positivity
+  exact tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi y hinc tendsto_id) hF
+
+/-- DLMF 19.29.6 with (19.29.4), case `x = ∞`:
+`∫_y^∞ dt / s(t) = 2 R_F(U_{12}², U_{13}², U_{23}²)` with `U_{αβ}` from (19.29.6)
+(`pairUAtTop`); the `d_{αβ}` are nonzero and each ray `a_α + b_α [y, ∞)` lies on
+the positive real axis. -/
+@[dlmf 19.29.E6 "restricted to positive real factors on the integration ray"]
+theorem SymmetricReduction.integral_inv_s_Ioi {a b : Fin 5 → ℂ} {y : ℝ}
+    (hd : ∀ α β : Fin 5, α ≠ β → α ≠ 4 → β ≠ 4 → factorDet a b α β ≠ 0)
+    (hpos : ∀ α : Fin 5, α ≠ 4 → ∀ t ∈ Ici y,
+      0 < (a α + b α * t).re ∧ (a α + b α * t).im = 0) :
+    ∫ t in Ioi y, (quarticProduct a b t)⁻¹ =
+      2 * symmetricEllipticRF (pairUAtTop a b y 0 1 2 3 ^ 2) (pairUAtTop a b y 0 2 1 3 ^ 2)
+        (pairUAtTop a b y 1 2 0 3 ^ 2) := by
+  have him (j : Fin 5) (hj : j ≠ 4) : (a j).im = 0 ∧ (b j).im = 0 := by
+    have hzero := (hpos j hj y le_rfl).2
+    have hone := (hpos j hj (y + 1) (le_add_of_nonneg_right zero_le_one)).2
+    simp only [add_im, mul_im, ofReal_re, ofReal_im, mul_zero, zero_add] at hzero hone
+    have hbi : (b j).im = 0 := by linarith
+    exact ⟨by simpa only [hbi, zero_mul, add_zero] using hzero, hbi⟩
+  have ha (j : Fin 5) (hj : j ≠ 4) : ((a j).re : ℂ) = a j := by
+    simpa only [(him j hj).1, ofReal_zero, zero_mul, add_zero] using re_add_im (a j)
+  have hb (j : Fin 5) (hj : j ≠ 4) : ((b j).re : ℂ) = b j := by
+    simpa only [(him j hj).2, ofReal_zero, zero_mul, add_zero] using re_add_im (b j)
+  have hdet (i j : Fin 5) (hij : i ≠ j) (hi : i ≠ 4) (hj : j ≠ 4) :
+      (a i).re * (b j).re - (a j).re * (b i).re ≠ 0 := by
+    intro h
+    apply hd i j hij hi hj
+    have h' := congrArg (fun r : ℝ => (r : ℂ)) h
+    simpa only [factorDet, ofReal_sub, ofReal_mul, ofReal_zero, ha i hi, ha j hj, hb i hi, hb j hj]
+      using h'
+  have hreal (j : Fin 5) (hj : j ≠ 4) (t : ℝ) (ht : t ∈ Ici y) :
+      0 < (a j).re + (b j).re * t := by
+    simpa only [add_re, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero] using (hpos j hj t ht).1
+  have h0 : (0 : Fin 5) ≠ 4 := by decide
+  have h1 : (1 : Fin 5) ≠ 4 := by decide
+  have h2 : (2 : Fin 5) ≠ 4 := by decide
+  have h3 : (3 : Fin 5) ≠ 4 := by decide
+  simpa only [quarticProduct, linearRoot, pairUAtTop,
+    ha 0 h0, ha 1 h1, ha 2 h2, ha 3 h3, hb 0 h0, hb 1 h1, hb 2 h2, hb 3 h3] using
+      integral_inv_s_Ioi_of_pos hdet hreal
+
+/-- DLMF 19.29.6 with (19.29.4), case `y = -∞`:
+`∫_{-∞}^x dt / s(t) = 2 R_F(U_{12}², U_{13}², U_{23}²)` with `U_{αβ}` from (19.29.6)
+(`pairUAtBot`); the `d_{αβ}` are nonzero and each ray `a_α + b_α (-∞, x]` lies on
+the positive real axis. -/
+@[dlmf 19.29.E6 "restricted to positive real factors on the integration ray"]
+theorem SymmetricReduction.integral_inv_s_Iio {a b : Fin 5 → ℂ} {x : ℝ}
+    (hd : ∀ α β : Fin 5, α ≠ β → α ≠ 4 → β ≠ 4 → factorDet a b α β ≠ 0)
+    (hpos : ∀ α : Fin 5, α ≠ 4 → ∀ t ∈ Iic x,
+      0 < (a α + b α * t).re ∧ (a α + b α * t).im = 0) :
+    ∫ t in Iio x, (quarticProduct a b t)⁻¹ =
+      2 * symmetricEllipticRF (pairUAtBot a b x 0 1 2 3 ^ 2) (pairUAtBot a b x 0 2 1 3 ^ 2)
+        (pairUAtBot a b x 1 2 0 3 ^ 2) := by
+  let b' (j : Fin 5) := -b j
+  have hdet (i j : Fin 5) (hij : i ≠ j) (hi : i ≠ 4) (hj : j ≠ 4) :
+      factorDet a b' i j ≠ 0 := by
+    have he : factorDet a b' i j = -factorDet a b i j := by
+      simp only [factorDet, b']
+      ring
+    rw [he, neg_ne_zero]
+    exact hd i j hij hi hj
+  have hf (t : ℝ) (i : Fin 5) : a i + b' i * (t : ℂ) = a i + b i * ((-t : ℝ) : ℂ) := by
+    simp only [b', ofReal_neg, mul_neg, neg_mul]
+  have hpos' (i : Fin 5) (hi : i ≠ 4) (t : ℝ) (ht : t ∈ Ici (-x)) :
+      0 < (a i + b' i * (t : ℂ)).re ∧ (a i + b' i * (t : ℂ)).im = 0 := by
+    rw [hf]
+    exact hpos i hi (-t) (neg_le.mp ht)
+  have hroot (t : ℝ) (i : Fin 5) : linearRoot a b' t i = linearRoot a b (-t) i := by
+    rw [linearRoot, linearRoot, hf]
+  have hpair (i j k l : Fin 5) : pairUAtTop a b' (-x) i j k l = pairUAtBot a b x i j k l := by
+    simp only [pairUAtTop, pairUAtBot, hroot, neg_neg, b']
+    exact add_comm _ _
+  have h := SymmetricReduction.integral_inv_s_Ioi hdet hpos'
+  have hsub := integral_comp_neg_Ioi (-x) (fun t => (quarticProduct a b t)⁻¹)
+  rw [neg_neg, integral_Iic_eq_integral_Iio] at hsub
+  simp only [quarticProduct] at hsub
+  simp only [hpair, quarticProduct, hroot] at h
+  rwa [hsub] at h
+
+/-- DLMF 19.29.7: for a permutation `α, β, γ, δ` of the four distinct factors
+with positive real values on the integration interval,
+`∫_y^x (a_α + b_α t)/(a_δ + b_δ t) dt / s(t) =
+(2/3) d_{αβ} d_{αγ} R_D(U_{αβ}², U_{αγ}², U_{αδ}²) + 2 X_α Y_α / (X_δ Y_δ U_{αδ})`. -/
+@[dlmf 19.29.E7 "restricted to positive real factors"]
+theorem SymmetricReduction.integral_ratio_s {a b : Fin 5 → ℂ} {x y : ℝ}
+    (hxy : y < x)
+    (hd : ∀ α β : Fin 5, α ≠ β → α ≠ 4 → β ≠ 4 → factorDet a b α β ≠ 0)
+    (hpos : ∀ j : Fin 5, j ≠ 4 → ∀ t ∈ Icc y x,
+      0 < (a j + b j * t).re ∧ (a j + b j * t).im = 0)
+    {α β γ δ : Fin 5} (hp : IsReductionIndexPermutation α β γ δ) :
+    ∫ t in Ioo y x, (a α + b α * t) / (a δ + b δ * t) * (quarticProduct a b t)⁻¹ =
+      2 / 3 * factorDet a b α β * factorDet a b α γ *
+          symmetricEllipticRD (pairU a b x y α β γ δ ^ 2) (pairU a b x y α γ β δ ^ 2)
+            (pairU a b x y α δ β γ ^ 2) +
+        2 * linearRoot a b x α * linearRoot a b y α /
+          (linearRoot a b x δ * linearRoot a b y δ * pairU a b x y α δ β γ) := by
+  sorry
+
+/-- DLMF 19.29.8: for a permutation `α, β, γ, δ` of the four factors, a fifth factor
+`a_5 + b_5 t` (Lean index `4`) with `d_{α5} ≠ 0` and positive real `U_{α5}²` and `S_{α5}`,
+`∫_y^x (a_α + b_α t)/(a_5 + b_5 t) dt / s(t) = (2/3) (d_{αβ} d_{αγ} d_{αδ}/d_{α5})
+R_J(U_{12}², U_{13}², U_{23}², U_{α5}²) + 2 R_C(S_{α5}², Q_{α5}²)`.
+All five factors are positive and real on `[y, x]`. The argument `Q_{α5}²` is positive because it
+is a positive multiple of `U_{α5}²`, so the formula uses ordinary integrals. -/
+@[dlmf 19.29.E8 "restricted to five positive real factors"]
+theorem SymmetricReduction.integral_ratio5_s {a b : Fin 5 → ℂ} {x y : ℝ}
+    (hxy : y < x)
+    (hd : ∀ α β : Fin 5, α ≠ β → α ≠ 4 → β ≠ 4 → factorDet a b α β ≠ 0)
+    (hpos : ∀ j : Fin 5, ∀ t ∈ Icc y x,
+      0 < (a j + b j * t).re ∧ (a j + b j * t).im = 0)
+    {α β γ δ : Fin 5} (hp : IsReductionIndexPermutation α β γ δ)
+    (hd5 : ∀ ε : Fin 5, ε ≠ 4 → factorDet a b ε 4 ≠ 0)
+    (hU5 : 0 < (pairUFiveSq a b x y α β γ δ).re)
+    (hS5 : 0 < (pairSFive a b x y α β γ δ).re) :
+    ∫ t in Ioo y x, (a α + b α * t) / (a 4 + b 4 * t) * (quarticProduct a b t)⁻¹ =
+      2 / 3 * (factorDet a b α β * factorDet a b α γ * factorDet a b α δ / factorDet a b α 4) *
+          symmetricEllipticRJ (pairU a b x y 0 1 2 3 ^ 2) (pairU a b x y 0 2 1 3 ^ 2)
+            (pairU a b x y 1 2 0 3 ^ 2) (pairUFiveSq a b x y α β γ δ) +
+        2 * symmetricEllipticRC (pairSFive a b x y α β γ δ ^ 2) (pairQFiveSq a b x y α β γ δ) := by
+  sorry
+
+/-- DLMF 19.29.10 (Gradshteyn–Ryzhik 3.142(2) as a cubic case of (19.29.7)): for real
+`a > b > u > c`,
+`∫_u^b √((a - t)/((b - t)(t - c)³)) dt = -(2/3)(a - b)(b - u)^{3/2}
+R_D((a - b)(u - c), (b - c)(a - u), (a - b)(b - c)) + (2/(b - c)) √((a - u)(b - u)/(u - c))`. -/
+@[dlmf 19.29.E10]
+theorem SymmetricReduction.gradshteynRyzhik_3_142 {a b u c : ℝ} (hab : b < a) (hbu : u < b)
+    (huc : c < u) :
+    ((∫ t in Ioo u b, √((a - t) / ((b - t) * (t - c) ^ 3)) : ℝ) : ℂ) =
+      -(2 / 3) * (a - b) * ((b - u : ℝ) : ℂ) ^ (3 / 2 : ℂ) *
+          symmetricEllipticRD ((a - b) * (u - c) : ℝ) ((b - c) * (a - u) : ℝ)
+              ((a - b) * (b - c) : ℝ) +
+        ((2 / (b - c) * √((a - u) * (b - u) / (u - c)) : ℝ) : ℂ) := by
+  sorry
+
 
 /-! ### §19.29(ii) Reduction to basic integrals -/
 

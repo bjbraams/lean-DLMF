@@ -761,7 +761,11 @@ theorem olverQ_nat_reduction_integral (n m : ℕ) (hmn : m ≤ n) {x : ℝ} (hx 
     rw [hFx, mul_zero, zero_sub, neg_neg] at this
     rw [hFx]
     exact this
-  refine hlim.congr' ?_
+  refine ⟨fun _ hR => ?_, hlim.congr' ?_⟩
+  · apply ContinuousOn.intervalIntegrable
+    intro t ht
+    rw [uIcc_of_le hR] at ht
+    exact (hcont t (hx.trans_le ht.1)).continuousWithinAt
   filter_upwards [eventually_ge_atTop x] with R hR
   exact (hint R hR).symm
 
@@ -793,11 +797,19 @@ theorem olverQ_nat_heine (n : ℕ) {x : ℝ} (hx : 1 < x) :
     HasIntegralAtTop (fun t : ℝ => 1/((n.factorial:ℂ)*(x+Real.sqrt (x^2-1)*Real.cosh t:ℂ)^(n+1))) 0
         (olverQ n 0 x) := by
   rw [olverQ_nat_zero_order _]
-  refine ((LaplaceIntegrals.heine x hx n).div_const (n.factorial:ℂ)).congr fun R => ?_
+  have he (t : ℝ) :
+      ((↑(1 / LaplaceIntegrals.heineKernel x t ^ (n + 1)) : ℂ) / n.factorial) =
+        1 / ((n.factorial : ℂ) * (x + Real.sqrt (x ^ 2 - 1) * Real.cosh t : ℂ) ^ (n + 1)) := by
+    simp only [LaplaceIntegrals.heineKernel]
+    push_cast
+    simp [div_eq_mul_inv, mul_inv_rev]
+  have hc :=
+    (continuous_ofReal.comp (LaplaceIntegrals.continuous_heineKernel_pow hx (n + 1))).div_const
+      (n.factorial : ℂ)
+  refine ⟨fun R _ => (hc.intervalIntegrable 0 R).congr (fun t _ => he t),
+    ((LaplaceIntegrals.heine x hx n).div_const (n.factorial : ℂ)).congr fun R => ?_⟩
   rw [← intervalIntegral.integral_ofReal, ← intervalIntegral.integral_div]
-  refine intervalIntegral.integral_congr fun t _ => ?_
-  simp only [LaplaceIntegrals.heineKernel]; push_cast
-  field_simp
+  exact intervalIntegral.integral_congr fun t _ => he t
 
 /-- DLMF 14.6.6: for `m ≥ 1` and `-1 < x < 1`, `𝖯^{−m}_ν(x) = (1−x²)^{−m/2} ∫_x^1 ⋯ ∫_x^1 𝖯_ν(x)
 (dx)^m`, the `m`-fold iterated integral over `(x, 1)`. -/

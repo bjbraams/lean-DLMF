@@ -491,7 +491,8 @@ theorem ErrorFunctionIntegrals.goodwin_gaussian_e1 {z : ℂ} (hr : 0 < z.re) (hi
     rw [← mul_div_assoc, ← Complex.exp_add,
       show -z^2 + -(-z^2+(u:ℂ)) = -(u:ℂ) by ring,
       show -z^2+(u:ℂ) = (u:ℂ)-z^2 by ring]
-  have he := tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi 0 hint tendsto_id) hH'
+  have hlimit := intervalIntegral_tendsto_integral_Ioi 0 hint tendsto_id
+  have he := tendsto_nhds_unique hlimit hH'.tendsto
   have hsub := integral_comp_rpow_Ioi_of_pos (p := 2)
     (g := fun u : ℝ => exp (-(u:ℂ))/((u:ℂ)-z^2)) (by norm_num)
   rw [← he, ← hsub]

@@ -98,7 +98,7 @@ theorem cuspoidContour_pow (K : ℕ) (r : ℝ) :
     rw [this]; ring
   · push Not at h
     rw [mul_pow, exp_neg_cuspoidAngle_mul_I_pow]
-    have ho : Odd (K + 2) := (Nat.not_even_iff_odd.mp h.2).add_even even_two
+    have ho : Odd (K + 2) := h.2.add_even even_two
     have : (r : ℂ) ^ (K + 2) = -((|r| ^ (K + 2) : ℝ) : ℂ) := by
       rw [abs_of_neg h.1, ho.neg_pow]; push_cast; ring
     rw [this]; ring

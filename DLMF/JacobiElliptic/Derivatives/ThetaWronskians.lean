@@ -8,6 +8,7 @@ module
 public import DLMF.JacobiElliptic.AnalyticProperties
 public import DLMF.JacobiElliptic.ElementaryIdentities
 public import DLMF.Elliptic.Jacobi
+import DLMFMathlib.Analysis.Calculus.Deriv.Parity
 
 /-!
 # Theta Wronskians and Jacobi derivatives
@@ -54,11 +55,6 @@ local notation "θ₃" => jacobiThetaThreeTau
 
 local notation "θ₄" => jacobiThetaFourTau
 
-/-- Identity under the stated parameter and domain assumptions: `deriv f 0 = 0`. -/
-private lemma deriv_zero_of_even {f : ℂ → ℂ} (hf : Differentiable ℂ f) (he : ∀ z, f (-z) = f z) :
-    deriv f 0 = 0 :=
-  DLMF.Theta.deriv_zero_of_even hf he
-
 /-- Identity under the stated parameter and domain assumptions: `κ * (f' * g x - f x * g') = A x *
 b' + C x * e'`. -/
 private lemma wronskian_eq_of_mul_sub_eq_add {f g A B C E : ℂ → ℂ} {f' g' b' e' : ℂ} (κ x : ℂ)
@@ -99,16 +95,13 @@ theorem hasDerivAt_jacobiThetaFourTau (z : ℂ) : HasDerivAt (fun w => θ₄ w �
 
 /-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₂ w τ) 0 = 0`. -/
 private lemma deriv_jacobiThetaTwoTau_zero : deriv (fun w => θ₂ w τ) 0 = 0 :=
-  deriv_zero_of_even (DLMF.Theta.differentiable_jacobiThetaTau 2 hτ)
-    fun z => jacobiThetaTwoTau_neg z τ
+  deriv_zero_of_eventually_even (Filter.Eventually.of_forall fun z => jacobiThetaTwoTau_neg z τ)
 /-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₃ w τ) 0 = 0`. -/
 private lemma deriv_jacobiThetaThreeTau_zero : deriv (fun w => θ₃ w τ) 0 = 0 :=
-  deriv_zero_of_even (DLMF.Theta.differentiable_jacobiThetaTau 3 hτ)
-    fun z => jacobiThetaThreeTau_neg z τ
+  deriv_zero_of_eventually_even (Filter.Eventually.of_forall fun z => jacobiThetaThreeTau_neg z τ)
 /-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₄ w τ) 0 = 0`. -/
 private lemma deriv_jacobiThetaFourTau_zero : deriv (fun w => θ₄ w τ) 0 = 0 :=
-  deriv_zero_of_even (DLMF.Theta.differentiable_jacobiThetaTau 4 hτ)
-    fun z => jacobiThetaFourTau_neg z τ
+  deriv_zero_of_eventually_even (Filter.Eventually.of_forall fun z => jacobiThetaFourTau_neg z τ)
 /-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₁ w τ) 0 = θ₂ 0
 τ * θ₃ 0 τ * θ₄ 0 τ`. -/
 private lemma deriv_jacobiThetaOneTau_zero : deriv (fun w => θ₁ w τ) 0 = θ₂ 0 τ * θ₃ 0 τ * θ₄ 0 τ :=

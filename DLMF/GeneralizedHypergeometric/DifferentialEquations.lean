@@ -6,12 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.AnalyticProperties
+public import DLMF.GeneralizedHypergeometric.Confluence
 public import DLMF.GeneralizedHypergeometric.Derivatives
 public import DLMFMathlib.Analysis.ODE.Singularities
 public import Mathlib.Algebra.Group.ForwardDiff
 
 /-!
-# Differential equations and confluence of `ₚF_q` (DLMF §16.8)
+# Differential equations of `ₚF_q` (DLMF §16.8)
 
 ## Main definitions
 
@@ -38,8 +39,6 @@ public import Mathlib.Algebra.Group.ForwardDiff
   cases.
 * `generalizedHypergeometric_infinity_connection`,
   `generalizedHypergeometric_centered_infinity_connection`: connection formulas, DLMF 16.8.8–16.8.9.
-* `generalizedHypergeometric_upper_confluence`, `generalizedHypergeometric_lower_confluence`:
-  confluence, DLMF 16.8.10–16.8.11.
 
 ## Implementation notes
 
@@ -1123,115 +1122,6 @@ theorem generalizedHypergeometric_centered_infinity_connection {q : ℕ} (a : Fi
       gammaProduct (parametersOfFin a) *
           regularizedGeneralizedHypergeometric (parametersOfFin a) (parametersOfFin b) z =
         ∑ j, (z₀ - z) ^ (-a j) * v j := by
-  sorry
-
-/-- A rising factorial divided by the matching power is a product of `1 + j/α`. -/
-private lemma pochhammer_div_pow_eq_prod {α : ℂ} (hα : α ≠ 0) (k : ℕ) :
-    pochhammer α k / α ^ k = ∏ j ∈ range k, (1 + j / α) := by
-  induction k with
-  | zero => simp [pochhammer_zero]
-  | succ k ih =>
-    rw [pochhammer_succ, prod_range_succ, ← ih, pow_succ]
-    field_simp
-
-/-- Adding an upper parameter multiplies the coefficient by one rising factorial. -/
-private lemma generalizedHypergeometricCoeff_cons (x : ℂ) (a b : Multiset ℂ) (n : ℕ) :
-    generalizedHypergeometricCoeff (x ::ₘ a) b n = pochhammer x n *
-        generalizedHypergeometricCoeff a b n := by
-  simp only [generalizedHypergeometricCoeff, pochhammerProduct, Multiset.map_cons,
-      Multiset.prod_cons]
-  ring
-
-/-- The coefficient series converges absolutely in the open unit disk for p≤q+1. -/
-private lemma summable_norm_generalizedHypergeometricCoeff_mul_pow_of_norm_lt_one {a b : Multiset ℂ}
-    (h : a.card ≤ b.card + 1)
-    (hb : LowerParametersRegular b) {w : ℂ} (hw : ‖w‖ < 1) :
-    Summable (fun n : ℕ => ‖generalizedHypergeometricCoeff a b n * w ^ n‖) := by
-  have hr : (1 : ENNReal) ≤
-      (FormalMultilinearSeries.ofScalars ℂ (generalizedHypergeometricCoeff a b)).radius := by
-    rw [genScalarSeries_eq_gamma_smul hb,
-      FormalMultilinearSeries.radius_smul_eq _ (gammaProduct_ne_zero hb)]
-    by_cases hc : a.card ≤ b.card
-    · rw [Complex.radius_regularizedHGFunSeries_eq_top hc]; exact le_top
-    · exact Complex.radius_regularizedHGFunSeries_ge_one (by omega)
-  have hlt : ((‖w‖₊ : NNReal) : ENNReal) <
-      (FormalMultilinearSeries.ofScalars ℂ (generalizedHypergeometricCoeff a b)).radius :=
-    lt_of_lt_of_le (by exact_mod_cast hw) hr
-  have := (FormalMultilinearSeries.ofScalars ℂ
-      (generalizedHypergeometricCoeff a b)).summable_norm_mul_pow hlt
-  simpa only [FormalMultilinearSeries.ofScalars_norm, coe_nnnorm, norm_mul, norm_pow] using this
-
-/-- Upper-parameter confluence along every complex direction to infinity. -/
-@[dlmf 16.8.E10]
-theorem generalizedHypergeometric_upper_confluence (a b : Multiset ℂ) (h : a.card ≤ b.card)
-    (hb : LowerParametersRegular b) (z : ℂ) :
-    Tendsto (fun α : ℂ => generalizedHypergeometric (α ::ₘ a) b (z / α)) (Bornology.cobounded ℂ)
-      (𝓝 (generalizedHypergeometric a b z)) := by
-  set R : ℝ := ‖z‖ + 1 with hR
-  have hR0 : 0 < R := by positivity
-  have hfar : ∀ᶠ α : ℂ in Bornology.cobounded ℂ, R ≤ ‖α‖ :=
-    tendsto_norm_cobounded_atTop.eventually_ge_atTop R
-  have hsum : ∀ᶠ α : ℂ in Bornology.cobounded ℂ,
-      generalizedHypergeometric (α ::ₘ a) b (z / α) = ∑' n,
-          generalizedHypergeometricCoeff (α ::ₘ a) b n * (z / α) ^ n := by
-    filter_upwards [hfar] with α hα
-    have hα0 : 0 < ‖α‖ := lt_of_lt_of_le hR0 hα
-    refine (generalizedHypergeometric_hasSum_disk (by simp; omega) hb ?_).tsum_eq.symm
-    rw [norm_div, div_lt_one hα0]; linarith
-  rw [← (generalizedHypergeometric_hasSum_entire h hb z).tsum_eq]
-  refine Tendsto.congr' (EventuallyEq.symm hsum) ?_
-  have hRz : ‖z / (R : ℂ)‖ < 1 := by
-    rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hR0.le, div_lt_one hR0]; linarith
-  refine tendsto_tsum_of_dominated_convergence
-    (summable_norm_generalizedHypergeometricCoeff_mul_pow_of_norm_lt_one (a := (R : ℂ) ::ₘ a)
-        (by simp; omega) hb hRz) ?_ ?_
-  · intro k
-    have hinv : Tendsto (fun α : ℂ => α⁻¹) (Bornology.cobounded ℂ) (𝓝 0) := tendsto_inv₀_cobounded
-    have hprod : Tendsto (fun α : ℂ => ∏ j ∈ range k, (1 + (j : ℂ) * α⁻¹))
-        (Bornology.cobounded ℂ) (𝓝 1) := by
-      have := tendsto_finsetProd (range k) (fun j _ =>
-        ((hinv.const_mul (j : ℂ)).const_add 1))
-      simpa using this
-    have := hprod.mul_const (generalizedHypergeometricCoeff a b k * z ^ k)
-    rw [one_mul] at this
-    refine this.congr' ?_
-    filter_upwards [hfar] with α hα
-    have hα0 : α ≠ 0 := norm_pos_iff.mp (lt_of_lt_of_le hR0 hα)
-    simp only [← div_eq_mul_inv]
-    rw [generalizedHypergeometricCoeff_cons, div_pow, ← pochhammer_div_pow_eq_prod hα0]
-    ring
-  · filter_upwards [hfar] with α hα k
-    have hα0 : α ≠ 0 := norm_pos_iff.mp (lt_of_lt_of_le hR0 hα)
-    have hR0' : (R : ℂ) ≠ 0 := by exact_mod_cast hR0.ne'
-    have e1 : generalizedHypergeometricCoeff (α ::ₘ a) b k * (z / α) ^ k =
-        (∏ j ∈ range k, (1 + j / α)) * (generalizedHypergeometricCoeff a b k * z ^ k) := by
-      rw [generalizedHypergeometricCoeff_cons, div_pow, ← pochhammer_div_pow_eq_prod hα0]; ring
-    have e2 : generalizedHypergeometricCoeff ((R : ℂ) ::ₘ a) b k * (z / R) ^ k =
-        (∏ j ∈ range k, (1 + j / (R : ℂ))) * (generalizedHypergeometricCoeff a b k * z ^ k) := by
-      rw [generalizedHypergeometricCoeff_cons, div_pow, ← pochhammer_div_pow_eq_prod hR0']; ring
-    rw [e1, e2, norm_mul, norm_mul _ (generalizedHypergeometricCoeff a b k * z ^ k)]
-    gcongr
-    rw [norm_prod, norm_prod]
-    gcongr with j hj
-    have hj : ‖(1 : ℂ) + j / R‖ = 1 + j / R := by
-      rw [show (1 : ℂ) + j / R = ((1 + j / R : ℝ) : ℂ) by push_cast; ring, Complex.norm_real,
-        Real.norm_of_nonneg (by positivity)]
-    rw [hj]
-    calc ‖(1 : ℂ) + j / α‖ ≤ 1 + j / ‖α‖ := by
-          refine (norm_add_le _ _).trans ?_
-          rw [norm_one, norm_div, Complex.norm_natCast]
-      _ ≤ 1 + j / R := by gcongr
-
-/-- Lower-parameter confluence with the full angle-dependent z restriction from the source. -/
-@[dlmf 16.8.E11]
-theorem generalizedHypergeometric_lower_confluence (a b : Multiset ℂ) (h : a.card ≤ b.card + 1)
-    (hb : LowerParametersRegular b)
-    (z : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ ≤ Real.pi) :
-    Tendsto (fun β : ℂ => generalizedHypergeometric a (β ::ₘ b) (β * z))
-      (comap norm atTop ⊓ 𝓟 {β : ℂ | β ≠ 0 ∧ |β.arg| ≤ Real.pi - δ ∧
-        (a.card ≤ b.card ∨ (|β.arg| ≤ Real.pi / 2 ∧ ‖z‖ < 1) ∨
-          (Real.pi / 2 ≤ |β.arg| ∧ ‖z‖ < |Real.sin β.arg|))})
-      (𝓝 (generalizedHypergeometric a b z)) := by
   sorry
 
 /-- Resonant infinity exponents admit a fundamental system with power series in 1/z

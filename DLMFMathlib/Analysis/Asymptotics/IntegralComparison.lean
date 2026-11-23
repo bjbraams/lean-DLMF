@@ -11,14 +11,15 @@ public import Mathlib.MeasureTheory.Integral.Asymptotics
 import DLMFMathlib.Analysis.Asymptotics.IntegralMajorants
 
 /-!
-# Integrating power-law asymptotics
+# Integral comparisons for asymptotics
 
 A continuous function dominated at infinity by an integrable complex power is
 integrable on a positive half-line. Asymptotic equivalence to such a power passes
 to the tail integral, by integrating the uniform tail bound on the error.
 For nonintegrable powers, asymptotic equivalence instead passes to growing
 primitives; the fixed initial segment becomes negligible. The borderline
-comparison with `1/x` gives a logarithmic primitive.
+comparison with `1/x` gives a logarithmic primitive. Asymptotic equivalence of
+real densities also passes to large power moments against a positive comparison density.
 
 ## Main results
 
@@ -29,12 +30,15 @@ comparison with `1/x` gives a logarithmic primitive.
 * `Asymptotics.IsLittleO.intervalIntegral_of_nonneg`,
   `Asymptotics.IsEquivalent.intervalIntegral_of_integral_norm`: little-o bounds and asymptotic
   equivalence pass to primitives when the comparison integral diverges.
+* `Asymptotics.IsLittleO.of_hasDerivAt_rpow`: a derivative with smaller growth than the
+  derivative of a positive power gives a primitive with smaller growth than that power.
 * `Asymptotics.IsEquivalent.intervalIntegral_cpow`: growing power-law primitives, for real part
   above `-1`.
 * `Asymptotics.IsEquivalent.intervalIntegral_inv`: a function asymptotic to `1/x` has a primitive
   asymptotic to `log x`.
 * `isBigO_integral_Ioi_bdd_mul_rpow`: tail integrals of a bounded function times an integrable
   real power.
+* `Asymptotics.IsEquivalent.integral_Ioi_mul_pow` transfers equivalence to power moments.
 -/
 
 @[expose] public noncomputable section
@@ -104,6 +108,66 @@ theorem Asymptotics.IsLittleO.intervalIntegral_of_nonneg {E : Type*}
     (fun b hb => (hg.mono (by
       rw [uIcc_of_le hb]
       exact Icc_subset_Ici_self)).intervalIntegrable) hg0 hG
+
+/-- A derivative of order little-o of the derivative of a positive power gives
+a primitive of order little-o of that power. -/
+theorem Asymptotics.IsLittleO.of_hasDerivAt_rpow {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    {f d : ℝ → E} {p : ℝ} (hp : 0 < p)
+    (hd : ∀ t : ℝ, 0 < t → HasDerivAt f (d t) t)
+    (hc : ContinuousOn d (Ici 0))
+    (ho : d =o[atTop] fun t : ℝ => t ^ (p - 1)) :
+    f =o[atTop] fun t : ℝ => t ^ p := by
+  let g : ℝ → ℝ := fun x => x ^ (p - 1)
+  let G : ℝ → ℝ := fun x => ∫ t in 1..x, g t
+  have hg : ContinuousOn g (Ici 1) := by
+    intro t ht
+    exact (Real.continuousAt_rpow_const _ _
+      (Or.inl (zero_lt_one.trans_le ht).ne')).continuousWithinAt
+  have hG (x : ℝ) : G x = (x ^ p - 1) / p := by
+    dsimp [G, g]
+    rw [integral_rpow (Or.inl (by linarith)), sub_add_cancel, Real.one_rpow]
+  have ht : Tendsto (fun x : ℝ => x ^ p) atTop atTop := tendsto_rpow_atTop hp
+  have hGt : Tendsto G atTop atTop := by
+    refine ((ht.atTop_add (tendsto_const_nhds (x := (-1 : ℝ)))).atTop_div_const hp).congr' ?_
+    exact Eventually.of_forall fun x => by simpa only [← sub_eq_add_neg] using (hG x).symm
+  have hb : G =O[atTop] (fun x : ℝ => x ^ p) := by
+    refine IsBigO.of_bound (1 / p) ?_
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+    have hx1 := Real.one_le_rpow hx hp.le
+    rw [hG x, Real.norm_of_nonneg (div_nonneg (sub_nonneg.mpr hx1) hp.le),
+      Real.norm_of_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _),
+      show 1 / p * x ^ p = x ^ p / p by ring,
+      div_le_div_iff_of_pos_right hp]
+    linarith
+  have hdc : ContinuousOn d (Ici 1) := hc.mono fun x hx => zero_le_one.trans hx
+  have h := (ho.intervalIntegral_of_nonneg hdc hg
+    (fun x hx => Real.rpow_nonneg (zero_le_one.trans hx) _) hGt).trans_isBigO hb
+  have h' : (fun x => f x - f 1) =o[atTop] (fun x : ℝ => x ^ p) := by
+    refine h.congr' ?_ EventuallyEq.rfl
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+    have hi : IntervalIntegrable d volume 1 x :=
+      (hdc.mono (by rw [uIcc_of_le hx]; exact Icc_subset_Ici_self)).intervalIntegrable
+    exact intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t ht => hd t (zero_lt_one.trans_le (by rw [uIcc_of_le hx] at ht; exact ht.1))) hi
+  have hc' : (fun _ : ℝ => f 1) =o[atTop] (fun x : ℝ => x ^ p) := by
+    refine isLittleO_const_left.mpr (Or.inr ?_)
+    refine ht.congr' ?_
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
+    simp only [Function.comp_apply, Real.norm_of_nonneg (Real.rpow_nonneg hx _)]
+  exact (h'.add hc').congr (fun x => sub_add_cancel _ _) (fun _ => rfl)
+
+/-- Smaller real powers are little-o at positive infinity. -/
+theorem Asymptotics.isLittleO_rpow_rpow_atTop {p q : ℝ} (hpq : p < q) :
+    (fun x : ℝ => x ^ p) =o[atTop] (fun x : ℝ => x ^ q) := by
+  refine isLittleO_of_tendsto' ((eventually_gt_atTop (0 : ℝ)).mono fun x hx h =>
+    ((Real.rpow_pos_of_pos hx q).ne' h).elim) ?_
+  have ht := tendsto_rpow_neg_atTop (sub_pos.mpr hpq)
+  refine ht.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+  rw [← Real.rpow_sub hx]
+  congr 1
+  ring
 
 /-- Asymptotic equivalence passes to primitives if the integral of the reference
 norm diverges and is bounded by the proposed leading primitive. -/
@@ -259,3 +323,102 @@ theorem Asymptotics.IsEquivalent.intervalIntegral_inv {f : ℝ → ℂ} {a : ℝ
     rw [hnormInt x hx, hInt x hx, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp]
   have hO := hF.isBigO.norm_left.congr' he.symm EventuallyEq.rfl
   exact h.intervalIntegral_of_integral_norm hf hg hF hO hG
+
+/-- Asymptotic equivalence of real densities at infinity passes to their power moments
+on the positive half-line. The positive comparison density supplies a lower bound on
+every tail, while the contribution of a fixed bounded interval is geometrically small. -/
+theorem Asymptotics.IsEquivalent.integral_Ioi_mul_pow {f g : ℝ → ℝ} (h : f ~[atTop] g)
+    (hgpos : ∀ t > 0, 0 < g t)
+    (hf : ∀ n : ℕ, IntegrableOn (fun t => f t * t ^ n) (Ioi 0))
+    (hg : ∀ n : ℕ, IntegrableOn (fun t => g t * t ^ n) (Ioi 0)) :
+    (fun n : ℕ => ∫ t in Ioi 0, f t * t ^ n) ~[atTop]
+      (fun n : ℕ => ∫ t in Ioi 0, g t * t ^ n) := by
+  refine IsLittleO.of_bound fun ε hε => ?_
+  obtain ⟨R, hR⟩ := eventually_atTop.mp (h.isLittleO.def (half_pos hε))
+  let r := max 1 R
+  have hr : 0 < r := zero_lt_one.trans_le (le_max_left 1 R)
+  have hhead : Ioc 0 r ⊆ Ioi 0 := fun _ ht => ht.1
+  have htail : Ioi r ⊆ Ioi 0 := fun _ ht => hr.trans ht
+  have hfar : Ioi (r + 1) ⊆ Ioi 0 := fun t ht =>
+    (show 0 < r + 1 by positivity).trans (show r + 1 < t from ht)
+  have hg₀ : IntegrableOn g (Ioi 0) := by simpa only [pow_zero, mul_one] using hg 0
+  have hf₀ : IntegrableOn f (Ioi 0) := by simpa only [pow_zero, mul_one] using hf 0
+  let A := ∫ t in Ioc 0 r, ‖f t - g t‖
+  let B := ∫ t in Ioi (r + 1), g t
+  have hB : 0 < B := by
+    apply (setIntegral_pos_iff_support_of_nonneg_ae ?_ (hg₀.mono_set hfar)).2
+    · have hsub : Ioi (r + 1) ⊆ Function.support g := fun t ht =>
+        (hgpos t (hfar ht)).ne'
+      simp [inter_eq_right.mpr hsub, Real.volume_Ioi]
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    exact (hgpos t (hfar ht)).le
+  have hdy : ∀ n : ℕ, B * (r + 1) ^ n ≤ ∫ t in Ioi 0, g t * t ^ n := by
+    intro n
+    calc
+      _ = ∫ t in Ioi (r + 1), g t * (r + 1) ^ n := (integral_mul_const _ _).symm
+      _ ≤ ∫ t in Ioi (r + 1), g t * t ^ n := by
+        refine setIntegral_mono_on ((hg₀.mono_set hfar).mul_const _) ((hg n).mono_set hfar)
+          measurableSet_Ioi fun t ht => ?_
+        exact mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (by positivity) ht.le _) (hgpos t (hfar ht)).le
+      _ ≤ _ := setIntegral_mono_set (hg n) (by
+        filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+        exact mul_nonneg (hgpos t ht).le (pow_nonneg ht.le _)) (Eventually.of_forall hfar)
+  have hsmall : Tendsto (fun n : ℕ => A * (r / (r + 1)) ^ n) atTop (𝓝 0) := by
+    have hh := tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity : 0 ≤ r / (r + 1))
+      ((div_lt_one (by positivity)).2 (by linarith))
+    simpa only [mul_zero] using hh.const_mul A
+  filter_upwards [hsmall.eventually_lt_const (mul_pos (half_pos hε) hB)] with n hn
+  let H (t : ℝ) := (f t - g t) * t ^ n
+  have hi : IntegrableOn H (Ioi 0) := by
+    refine IntegrableOn.congr_fun ((hf n).sub (hg n)) (fun t _ => ?_) measurableSet_Ioi
+    exact (sub_mul _ _ _).symm
+  have hsplit : Ioc 0 r ∪ Ioi r = Ioi 0 := Ioc_union_Ioi_eq_Ioi hr.le
+  have hpos : 0 ≤ ∫ t in Ioi 0, g t * t ^ n :=
+    (by positivity : 0 ≤ B * (r + 1) ^ n).trans (hdy n)
+  have hheadBound : ‖∫ t in Ioc 0 r, H t‖ ≤ A * r ^ n := by
+    rw [← integral_mul_const]
+    have hAi : IntegrableOn (fun t => ‖f t - g t‖ * r ^ n) (Ioc 0 r) :=
+      ((hf₀.sub hg₀).mono_set hhead).norm.mul_const _
+    refine norm_integral_le_of_norm_le hAi ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+    simp only [H, norm_mul, Real.norm_eq_abs (t ^ n), abs_of_nonneg (pow_nonneg ht.1.le _)]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ht.1.le ht.2 _) (norm_nonneg _)
+  have htailBound : ‖∫ t in Ioi r, H t‖ ≤ ε / 2 * (∫ t in Ioi 0, g t * t ^ n) := by
+    calc
+      _ ≤ ε / 2 * (∫ t in Ioi r, g t * t ^ n) := by
+        rw [← integral_const_mul]
+        refine norm_integral_le_of_norm_le (((hg n).mono_set htail).const_mul _) ?_
+        filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+        have ht₀ := htail ht
+        have hh := hR t ((le_max_right 1 R).trans ht.le)
+        simp only [Pi.sub_apply, Real.norm_eq_abs] at hh
+        rw [abs_of_nonneg (hgpos t ht₀).le] at hh
+        simp only [H, norm_mul, Real.norm_eq_abs (t ^ n), abs_of_nonneg (pow_nonneg ht₀.le _),
+          ← mul_assoc, Real.norm_eq_abs]
+        exact mul_le_mul_of_nonneg_right hh (pow_nonneg ht₀.le _)
+      _ ≤ _ := by
+        refine mul_le_mul_of_nonneg_left (setIntegral_mono_set (hg n) ?_
+          (Eventually.of_forall htail)) (half_pos hε).le
+        filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+        exact mul_nonneg (hgpos t ht).le (pow_nonneg ht.le _)
+  have hA : A * r ^ n ≤ ε / 2 * (∫ t in Ioi 0, g t * t ^ n) := by
+    calc
+      _ = (A * (r / (r + 1)) ^ n) * (r + 1) ^ n := by
+        rw [div_pow, mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ (by positivity))]
+      _ ≤ (ε / 2 * B) * (r + 1) ^ n := mul_le_mul_of_nonneg_right hn.le (by positivity)
+      _ ≤ _ := by
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_left (hdy n) (half_pos hε).le
+  simp only [Pi.sub_apply]
+  rw [← integral_sub (hf n) (hg n), show (fun t => f t * t ^ n - g t * t ^ n) = H from
+    funext fun t => (sub_mul _ _ _).symm, ← hsplit,
+    setIntegral_union Ioc_disjoint_Ioi_same measurableSet_Ioi (hi.mono_set hhead)
+      (hi.mono_set htail)]
+  rw [hsplit]
+  simp only [Real.norm_eq_abs (∫ t in Ioi 0, g t * t ^ n), abs_of_nonneg hpos]
+  calc
+    _ ≤ ‖∫ t in Ioc 0 r, H t‖ + ‖∫ t in Ioi r, H t‖ := norm_add_le _ _
+    _ ≤ ε / 2 * (∫ t in Ioi 0, g t * t ^ n) + ε / 2 * (∫ t in Ioi 0, g t * t ^ n) :=
+      add_le_add (hheadBound.trans hA) htailBound
+    _ = _ := by ring

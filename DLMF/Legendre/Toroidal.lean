@@ -7,6 +7,7 @@ module
 
 public import DLMF.Legendre.IntegralRepresentations
 public import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Core.ImproperIntegrals
 
 /-!
 # Toroidal functions, coordinates and representations
@@ -713,10 +714,7 @@ theorem toroidalQ_integral (n m : ℕ) (hmn : m ≤ n) {ξ : ℝ} (hξ : 0 < ξ)
   unfold toroidalQ
   rw [hW]
   have hK := hI.const_mul ((π/2:ℂ)^(1/2:ℂ) * exp (-(Real.log s:ℂ)/2))
-  unfold HasIntegralAtTop at hK ⊢
-  refine hK.congr fun R => ?_
-  rw [← intervalIntegral.integral_const_mul]
-  refine intervalIntegral.integral_congr fun t _ => ?_
+  refine hK.congr fun t _ => ?_
   have hcm : (c^2/s^2 - 1) = 1/s^2 := by field_simp; linarith
   have hY : 0 < c + Real.cosh t * s := by positivity
   rw [show -(m:ℂ)-1/2+n+1 = n-m+1/2 by ring, show (n:ℂ)-(-m-1/2) = n+m+1/2 by ring,

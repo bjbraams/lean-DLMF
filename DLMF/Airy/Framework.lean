@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Airy.Properties
+public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Core.Basic
 public import DLMF.IncompleteGamma.Basic
 
@@ -70,12 +71,9 @@ def principalValueIoi (f : ℝ → ℂ) (a : ℝ) : ℂ :=
   limUnder (𝓝[>] (0 : ℝ)) (fun ε =>
     (∫ t in (0 : ℝ)..(a - ε), f t) + improperAtTop f (a + ε))
 
-/-- Existence of the tail integrals and of the symmetric principal-value limit. -/
-@[expose]
-def HasPrincipalValueIoi (f : ℝ → ℂ) (a : ℝ) (v : ℂ) : Prop :=
-  (∀ ε : ℝ, 0 < ε → HasIntegralAtTop f (a + ε) (improperAtTop f (a + ε))) ∧
-    Tendsto (fun ε : ℝ => (∫ t in (0 : ℝ)..(a - ε), f t) +
-      improperAtTop f (a + ε)) (𝓝[>] (0 : ℝ)) (𝓝 v)
+/-- Symmetric principal value on the positive half-line with integrable truncations. -/
+abbrev HasPrincipalValueIoi (f : ℝ → ℂ) (a : ℝ) (v : ℂ) : Prop :=
+  DLMF.Core.HasPrincipalValueIoi f 0 a v
 
 /-- Principal Airy change of variable. -/
 @[expose,
@@ -85,14 +83,10 @@ def airyZetaComplex (z : ℂ) : ℂ := 2 / 3 * z ^ (3 / 2 : ℂ)
 @[expose]
 def airyLogZeta (z : ℂ) : ℂ := log (2 / 3 : ℂ) + 3 / 2 * log z
 /-- Uniform approach to infinity in a closed sector of half-angle `α`. -/
-@[expose]
-def airySector (α : ℝ) : Filter ℂ :=
-  comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z : ℂ | z ≠ 0 ∧ |arg z| ≤ α}
+abbrev airySector (α : ℝ) : Filter ℂ := DLMF.Core.sector α
 
 /-- The modified Bessel I function on its logarithmic argument plane. -/
-@[expose]
-def airyBesselIOnLog (ν w : ℂ) : ℂ :=
-  exp (ν * (w - log 2)) * regularizedHGFun ∅ {ν + 1} (exp (2 * w) / 4)
+abbrev airyBesselIOnLog (ν w : ℂ) : ℂ := DLMF.Bessel.besselIOnLog ν w
 /-- The Bessel J function on its logarithmic argument plane. -/
 @[expose]
 def airyBesselJOnLog (ν w : ℂ) : ℂ :=

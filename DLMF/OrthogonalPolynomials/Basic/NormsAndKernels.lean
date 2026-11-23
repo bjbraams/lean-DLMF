@@ -126,12 +126,15 @@ theorem sum_recurrenceDiagonal {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOr
       (h.expansion (q := X * p j) (N := j + 2) (by
         rw [h.degree_X_mul]
         exact_mod_cast Nat.lt_succ_self (j + 1)))
-    simp only [finsetSum_coeff, coeff_smul, smul_eq_mul] at he
+    simp only [finsetSum_coeff, smul_eq_C_mul, coeff_C_mul] at he
     rw [Finset.sum_range_succ, Finset.sum_range_succ] at he
     have hz : ∑ k ∈ Finset.range j, h.basis.repr (X * p j) k * (p k).coeff j = 0 := by
       apply Finset.sum_eq_zero
       intro k hk
-      rw [coeff_eq_zero_of_natDegree_lt (by rw [h.1]; exact Finset.mem_range.mp hk), mul_zero]
+      have hdegree : (p k).natDegree < j := by
+        rw [h.1]
+        exact Finset.mem_range.mp hk
+      rw [coeff_eq_zero_of_natDegree_lt hdegree, mul_zero]
     have hj : (p j).coeff j = (p j).leadingCoeff := by
       simpa only [h.1] using (p j).coeff_natDegree
     rw [hz, zero_add, hj, h.repr_X_mul_top] at he

@@ -8,6 +8,8 @@ module
 public import DLMF.JacobiElliptic.AnalyticProperties
 public import DLMF.EllipticIntegrals.Symmetric
 public import DLMF.EllipticIntegrals.SymmetricRelations
+import DLMF.Theta.JointConvergence
+import TauCeti.Analysis.SpecialFunctions.EllipticIntegral.Carlson.JointAnalytic
 
 /-!
 # Theta functions: relations to other functions (DLMF §20.9)
@@ -49,7 +51,9 @@ Chapter 19 integral `DLMF.EllipticIntegrals.symmetricEllipticRF` (DLMF 19.16.1).
 `τ = 0.8i`) the two sides differ for `z = 1.6, 2, 2.5`. For `τ = it` the identity holds for
 complex `z` in the open period rectangle `|Re z| < π/2`, `|Im z| < πt/2`, and for general `τ`
 it holds near `z = 0`; it fails at some points of the period parallelogram `π(s + rτ)`,
-`|s|, |r| < 1/2`, for non-rectangular `τ`.
+`|s|, |r| < 1/2`, for non-rectangular `τ`. The near-zero identity applies the identity theorem
+first in `τ` and then in `z`, using `AnalyticAt.carlsonRF` from TauCeti for joint analyticity
+in the three Carlson nodes.
 
 The relation between `θⱼ` and the Jacobian and Weierstrass elliptic functions (§20.9(ii),
 DLMF §§22.2, 23.6(i)) is treated in the Chapter 22 and 23 modules.
@@ -59,7 +63,7 @@ nome in the form `m = 1 - θ₄⁴/θ₃⁴`.
 
 public section
 
-open Complex Filter Topology
+open Complex Filter Set Topology
 open scoped Real
 
 noncomputable section
@@ -198,14 +202,21 @@ private lemma ofReal_sq_cpow_one_half {r : ℝ} (hr : 0 < r) :
 open DLMF.EllipticIntegrals
     (completeEllipticK symmetricEllipticRF_scale incompleteEllipticF_eq_ofReal
   incompleteEllipticF_eq_symmetricEllipticRF') in
-/-- DLMF 20.9.3 for `0 < x ≤ π/2` (helper). -/
+/-- DLMF 20.9.3 for `0 < x ≤ π/2`, including the complex formula with `θ₁` cleared. -/
 private lemma symmetricEllipticRF_jacobiTheta_of_pos {t : ℝ} (ht : 0 < t) {x : ℝ} (hx0 : 0 < x)
     (hx : x ≤ π / 2) :
     symmetricEllipticRF
       ((jacobiThetaTwoTau x (I * t) ^ 2 / jacobiThetaTwoNullTau (I * t) ^ 2).re : ℂ)
       ((jacobiThetaThreeTau x (I * t) ^ 2 / jacobiThetaThreeNullTau (I * t) ^ 2).re : ℂ)
       ((jacobiThetaFourTau x (I * t) ^ 2 / jacobiThetaFourNullTau (I * t) ^ 2).re : ℂ) =
-      jacobiThetaOneDerivNullTau (I * t) / jacobiThetaOneTau x (I * t) * x := by
+      jacobiThetaOneDerivNullTau (I * t) / jacobiThetaOneTau x (I * t) * x ∧
+    symmetricEllipticRF
+      (jacobiThetaTwoTau x (I * t) ^ 2 / jacobiThetaTwoNullTau (I * t) ^ 2)
+      (jacobiThetaThreeTau x (I * t) ^ 2 / jacobiThetaThreeNullTau (I * t) ^ 2)
+      (jacobiThetaFourTau x (I * t) ^ 2 / jacobiThetaFourNullTau (I * t) ^ 2) *
+        jacobiThetaOneTau x (I * t) =
+      x * (jacobiThetaTwoNullTau (I * t) * jacobiThetaThreeNullTau (I * t) *
+        jacobiThetaFourNullTau (I * t)) := by
   obtain ⟨hk0, hk1, hτk, -, -, hKτ, -, -⟩ := jacobiModulusImag_spec ht
   set k := jacobiModulusImag t with hkdef
   set τ : ℂ := I * t with hτdef
@@ -259,16 +270,16 @@ private lemma symmetricEllipticRF_jacobiTheta_of_pos {t : ℝ} (ht : 0 < t) {x :
   have e1 : jacobiThetaOneTau (x : ℂ) τ = sn * aR * jacobiThetaTwoTau 0 τ *
       jacobiThetaFourTau 0 τ / jacobiThetaThreeTau 0 τ := by
     rw [← hsn]; field_simp
-  have hsc := symmetricEllipticRF_scale (l := aR ^ 2) (by positivity) ((cn ^ 2 : ℝ) : ℂ)
-    ((dn ^ 2 : ℝ) : ℂ) 1
-  rw [mul_one, ofReal_sq_cpow_one_half haR] at hsc
-  rw [← div_pow, e2, ← div_pow, e3, ← div_pow, ha,
-    show ((cn : ℂ) * aR) ^ 2 = ((cn * aR) ^ 2 : ℝ) by push_cast; ring,
-    show ((dn : ℂ) * aR) ^ 2 = ((dn * aR) ^ 2 : ℝ) by push_cast; ring,
-    show ((aR : ℂ)) ^ 2 = ((aR ^ 2 : ℝ) : ℂ) by push_cast; ring, ofReal_re, ofReal_re, ofReal_re,
-    show (((cn * aR) ^ 2 : ℝ) : ℂ) = ((aR ^ 2 : ℝ) : ℂ) * ((cn ^ 2 : ℝ) : ℂ) by push_cast; ring,
-    show (((dn * aR) ^ 2 : ℝ) : ℂ) = ((aR ^ 2 : ℝ) : ℂ) * ((dn ^ 2 : ℝ) : ℂ) by push_cast; ring,
-    hsc]
+  have hre (w : ℝ) : ((w : ℂ).re : ℂ) = w := by rw [ofReal_re]
+  have e2re : ((jacobiThetaTwoTau x τ ^ 2 / jacobiThetaTwoTau 0 τ ^ 2).re : ℂ) =
+      jacobiThetaTwoTau x τ ^ 2 / jacobiThetaTwoTau 0 τ ^ 2 := by
+    rw [← div_pow, e2, ← ofReal_mul, ← ofReal_pow, hre]
+  have e3re : ((jacobiThetaThreeTau x τ ^ 2 / jacobiThetaThreeTau 0 τ ^ 2).re : ℂ) =
+      jacobiThetaThreeTau x τ ^ 2 / jacobiThetaThreeTau 0 τ ^ 2 := by
+    rw [← div_pow, e3, ← ofReal_mul, ← ofReal_pow, hre]
+  have e4re : ((jacobiThetaFourTau x τ ^ 2 / jacobiThetaFourTau 0 τ ^ 2).re : ℂ) =
+      jacobiThetaFourTau x τ ^ 2 / jacobiThetaFourTau 0 τ ^ 2 := by
+    rw [← div_pow, ha, ← ofReal_pow, hre]
   -- `R_F(cn², dn², 1) = u / sn` from DLMF 19.25.5 at `φ = am u`
   set φ := Real.jacobiAmOfParameter u (k ^ 2) with hφdef
   have hmono : StrictMono (fun v => Real.jacobiAmOfParameter v (k ^ 2)) := by
@@ -286,6 +297,26 @@ private lemma symmetricEllipticRF_jacobiTheta_of_pos {t : ℝ} (ht : 0 < t) {x :
     rw [← hsin]; exact Real.sin_pos_of_pos_of_lt_pi hφ0 (by linarith [Real.pi_pos])
   obtain ⟨hp1, hp2⟩ := jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq_and hm u
   have hsn0 : (sn : ℂ) ≠ 0 := ofReal_ne_zero.mpr hsnpos.ne'
+  suffices h : symmetricEllipticRF
+      ((jacobiThetaTwoTau x τ ^ 2 / jacobiThetaTwoTau 0 τ ^ 2).re : ℂ)
+      ((jacobiThetaThreeTau x τ ^ 2 / jacobiThetaThreeTau 0 τ ^ 2).re : ℂ)
+      ((jacobiThetaFourTau x τ ^ 2 / jacobiThetaFourTau 0 τ ^ 2).re : ℂ) =
+      jacobiThetaTwoTau 0 τ * jacobiThetaThreeTau 0 τ * jacobiThetaFourTau 0 τ /
+        jacobiThetaOneTau x τ * x by
+    refine ⟨h, ?_⟩
+    rw [e2re, e3re, e4re] at h
+    rw [h, e1]
+    field_simp
+  have hsc := symmetricEllipticRF_scale (l := aR ^ 2) (by positivity) ((cn ^ 2 : ℝ) : ℂ)
+    ((dn ^ 2 : ℝ) : ℂ) 1
+  rw [mul_one, ofReal_sq_cpow_one_half haR] at hsc
+  rw [← div_pow, e2, ← div_pow, e3, ← div_pow, ha,
+    show ((cn : ℂ) * aR) ^ 2 = ((cn * aR) ^ 2 : ℝ) by push_cast; ring,
+    show ((dn : ℂ) * aR) ^ 2 = ((dn * aR) ^ 2 : ℝ) by push_cast; ring,
+    show ((aR : ℂ)) ^ 2 = ((aR ^ 2 : ℝ) : ℂ) by push_cast; ring, ofReal_re, ofReal_re, ofReal_re,
+    show (((cn * aR) ^ 2 : ℝ) : ℂ) = ((aR ^ 2 : ℝ) : ℂ) * ((cn ^ 2 : ℝ) : ℂ) by push_cast; ring,
+    show (((dn * aR) ^ 2 : ℝ) : ℂ) = ((aR ^ 2 : ℝ) : ℂ) * ((dn ^ 2 : ℝ) : ℂ) by push_cast; ring,
+    hsc]
   have hp1' : (sn : ℂ) ^ 2 + (cn : ℂ) ^ 2 = 1 := by exact_mod_cast hp1
   have hp2' : (k : ℂ) ^ 2 * (sn : ℂ) ^ 2 + (dn : ℂ) ^ 2 = 1 := by exact_mod_cast hp2
   have hsc' := symmetricEllipticRF_scale (l := (1 / sn) ^ 2) (by positivity) ((cn ^ 2 : ℝ) : ℂ)
@@ -325,14 +356,15 @@ theorem symmetricEllipticRF_jacobiTheta {t : ℝ} (ht : 0 < t) {x : ℝ} (hx0 : 
       jacobiThetaOneDerivNullTau (I * t) / jacobiThetaOneTau x (I * t) * x := by
   rcases lt_or_gt_of_ne (abs_pos.mp hx0) with hneg | hpos
   · rw [abs_of_neg hneg] at hx
-    have h := symmetricEllipticRF_jacobiTheta_of_pos ht (x := -x) (by linarith) (by linarith)
+    have h := (symmetricEllipticRF_jacobiTheta_of_pos ht (x := -x)
+      (by linarith) (by linarith)).1
     push_cast at h
     rw [jacobiThetaTwoTau_neg, jacobiThetaThreeTau_neg, jacobiThetaFourTau_neg,
       jacobiThetaOneTau_neg] at h
     rw [h]
     ring
   · rw [abs_of_pos hpos] at hx
-    exact symmetricEllipticRF_jacobiTheta_of_pos ht hpos hx
+    exact (symmetricEllipticRF_jacobiTheta_of_pos ht hpos hx).1
 
 /-- DLMF 20.9.3, **corrected complex form** (rectangular case): for `τ = it`, `t > 0`, and
 complex `z ≠ 0` in the open period rectangle `|Re z| < π/2`, `|Im z| < πt/2`,
@@ -368,7 +400,126 @@ theorem symmetricEllipticRF_jacobiTheta_eventually {τ : ℂ} (hτ : 0 < τ.im) 
         (jacobiThetaThreeTau z τ ^ 2 / jacobiThetaThreeNullTau τ ^ 2)
         (jacobiThetaFourTau z τ ^ 2 / jacobiThetaFourNullTau τ ^ 2) =
         jacobiThetaOneDerivNullTau τ / jacobiThetaOneTau z τ * z := by
-  sorry
+  let theta (j : ℕ) (p : ℂ × ℂ) := jacobiThetaTau j p.1 p.2
+  let node (j : ℕ) (p : ℂ × ℂ) := theta j p ^ 2 / theta j (0, p.2) ^ 2
+  let S : Set (ℂ × ℂ) := {p | 0 < p.2.im ∧ node 2 p ∈ slitPlane ∧
+    node 3 p ∈ slitPlane ∧ node 4 p ∈ slitPlane}
+  have htheta (j : ℕ) (p : ℂ × ℂ) (hp : 0 < p.2.im) : AnalyticAt ℂ (theta j) p :=
+    analyticOnNhd_jacobiThetaTau_joint j p hp
+  have hnull (j : ℕ) (p : ℂ × ℂ) (hp : 0 < p.2.im) :
+      AnalyticAt ℂ (fun q => theta j (0, q.2)) p :=
+    (htheta j (0, p.2) hp).comp (f := fun q : ℂ × ℂ => ((0 : ℂ), q.2))
+      (analyticAt_const.prod (analyticAt_snd (𝕜 := ℂ) (p := p)))
+  have hnode (j : ℕ) (p : ℂ × ℂ) (hp : 0 < p.2.im) (hn : theta j (0, p.2) ≠ 0) :
+      AnalyticAt ℂ (node j) p :=
+    ((htheta j p hp).pow 2).div ((hnull j p hp).pow 2) (pow_ne_zero _ hn)
+  have hS : IsOpen S := by
+    refine isOpen_iff_mem_nhds.2 fun p hp => ?_
+    obtain ⟨h2, h3, h4⟩ := jacobiThetaNullTau_ne_zero hp.1
+    filter_upwards [(isOpen_lt continuous_const (continuous_im.comp continuous_snd)).mem_nhds hp.1,
+      (hnode 2 p hp.1 h2).continuousAt.eventually (isOpen_slitPlane.mem_nhds hp.2.1),
+      (hnode 3 p hp.1 h3).continuousAt.eventually (isOpen_slitPlane.mem_nhds hp.2.2.1),
+      (hnode 4 p hp.1 h4).continuousAt.eventually (isOpen_slitPlane.mem_nhds hp.2.2.2)]
+      with q hq hq2 hq3 hq4
+    exact ⟨hq, hq2, hq3, hq4⟩
+  let lhs (p : ℂ × ℂ) := Complex.carlsonRF (node 2 p) (node 3 p) (node 4 p) * theta 1 p
+  let rhs (p : ℂ × ℂ) := p.1 * (theta 2 (0, p.2) * theta 3 (0, p.2) * theta 4 (0, p.2))
+  have hlhs : AnalyticOnNhd ℂ lhs S := by
+    intro p hp
+    obtain ⟨h2, h3, h4⟩ := jacobiThetaNullTau_ne_zero hp.1
+    -- TauCeti supplies joint analyticity on the Carlson slit domain.
+    exact ((hnode 2 p hp.1 h2).carlsonRF (hnode 3 p hp.1 h3) (hnode 4 p hp.1 h4)
+      hp.2.1 hp.2.2.1 hp.2.2.2).mul (htheta 1 p hp.1)
+  have hrhs : AnalyticOnNhd ℂ rhs S := by
+    intro p hp
+    exact (analyticAt_fst (𝕜 := ℂ) (p := p)).mul
+      (((hnull 2 p hp.1).mul (hnull 3 p hp.1)).mul (hnull 4 p hp.1))
+  have hbridge (a b c : ℂ) : Complex.carlsonRF a b c = symmetricEllipticRF a b c := by
+    simp only [Complex.carlsonRF_def, DLMF.EllipticIntegrals.symmetricEllipticRF,
+      DLMF.EllipticIntegrals.carlsonRootProduct, mul_inv,
+      DLMF.EllipticIntegrals.inv_cpow_half_eq_cpow_neg_half, neg_div]
+  let t := τ.im
+  let R := |τ.re| + 1
+  let K : Set ℂ := Icc (-R) R ×ℂ Icc (t / 2) (2 * t)
+  have ht : 0 < t := hτ
+  have hR : 0 < R := by dsimp only [R]; positivity
+  have hK : IsCompact K := isCompact_Icc.reProdIm isCompact_Icc
+  have hconvex : Convex ℝ K :=
+    ((convex_halfSpace_re_ge (-R)).inter (convex_halfSpace_re_le R)).inter
+      ((convex_halfSpace_im_ge (t / 2)).inter (convex_halfSpace_im_le (2 * t)))
+  have hτK : τ ∈ K := by
+    simp only [K, mem_reProdIm, mem_Icc]
+    exact ⟨⟨by dsimp only [R]; linarith [neg_abs_le τ.re], by
+      dsimp only [R]; linarith [le_abs_self τ.re]⟩, by
+      dsimp only [t]; constructor <;> linarith⟩
+  have hIK {s : ℝ} (hs : t ≤ s) (hs' : s ≤ 2 * t) : I * (s : ℂ) ∈ K := by
+    simp only [K, mem_reProdIm, mem_Icc, I_mul_re, ofReal_im, neg_zero, I_mul_im, ofReal_re]
+    exact ⟨⟨by linarith, hR.le⟩, by constructor <;> linarith⟩
+  have hKS : ({0} : Set ℂ) ×ˢ K ⊆ S := by
+    rintro ⟨z, u⟩ ⟨hz, hu⟩
+    obtain rfl := mem_singleton_iff.mp hz
+    have hu' : 0 < u.im := (half_pos ht).trans_le (mem_reProdIm.mp hu).2.1
+    obtain ⟨h2, h3, h4⟩ := jacobiThetaNullTau_ne_zero hu'
+    exact ⟨hu', by
+      simp only [node, theta, jacobiThetaTau, div_self (pow_ne_zero _ h2),
+        div_self (pow_ne_zero _ h3), div_self (pow_ne_zero _ h4), one_mem_slitPlane, and_self]⟩
+  obtain ⟨U, V, hU, -, h0U, hKV, hUV⟩ := generalized_tube_lemma isCompact_singleton hK hS hKS
+  obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.mp hU 0 (h0U (mem_singleton _))
+  let δ := min r (π / 2)
+  have hδ : 0 < δ := lt_min hr Real.pi_div_two_pos
+  have hballK {z u : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) δ) (hu : u ∈ K) : (z, u) ∈ S :=
+    hUV ⟨hrU (Metric.ball_subset_ball (min_le_left _ _) hz), hKV hu⟩
+  -- First continue in τ with the amplitude kept real.
+  have hreal (x : ℝ) (hx : 0 < x) (hx' : x < δ) : lhs (x, τ) = rhs (x, τ) := by
+    have hxb : (x : ℂ) ∈ Metric.ball (0 : ℂ) δ := by
+      simpa only [Metric.mem_ball, dist_zero_right, norm_real, Real.norm_of_nonneg hx.le] using hx'
+    have hcomp (u : ℂ) : AnalyticAt ℂ (fun w : ℂ => ((x : ℂ), w)) u :=
+      analyticAt_const.prod analyticAt_id
+    have hf : AnalyticOnNhd ℂ (fun u => lhs (x, u)) K := fun u hu =>
+      (hlhs (x, u) (hballK hxb hu)).comp (hcomp u)
+    have hg : AnalyticOnNhd ℂ (fun u => rhs (x, u)) K := fun u hu =>
+      (hrhs (x, u) (hballK hxb hu)).comp (hcomp u)
+    refine hf.eqOn_of_preconnected_of_frequently_eq hg hconvex.isPreconnected
+      (hIK le_rfl (by linarith)) ?_ hτK
+    have hmul : Tendsto (fun u : ℂ => I * u) (𝓝[≠] (t : ℂ)) (𝓝[≠] (I * t)) := by
+      rw [tendsto_nhdsWithin_iff]
+      refine ⟨((continuous_const.mul continuous_id).continuousAt.tendsto).mono_left
+        nhdsWithin_le_nhds, ?_⟩
+      filter_upwards [self_mem_nhdsWithin] with u hu
+      exact fun he => hu (mul_left_cancel₀ I_ne_zero he)
+    refine hmul.frequently (Carlson.TwoVariable.frequently_ofReal_Ioo (a := t) (ε := t) ht
+      fun s hs hs' => ?_)
+    have hs0 : 0 < s := ht.trans hs
+    have h := (symmetricEllipticRF_jacobiTheta_of_pos hs0 hx
+      (hx'.le.trans (min_le_right _ _))).2
+    simpa only [lhs, rhs, node, theta, jacobiThetaTau, Function.comp_apply, hbridge] using h
+  -- Then continue in z for the fixed τ, clearing the theta denominator at zero.
+  have hcomp (z : ℂ) : AnalyticAt ℂ (fun w : ℂ => (w, τ)) z :=
+    analyticAt_id.prod analyticAt_const
+  have hf : AnalyticOnNhd ℂ (fun z => lhs (z, τ)) (Metric.ball (0 : ℂ) δ) := fun z hz =>
+    (hlhs (z, τ) (hballK hz hτK)).comp (f := fun w : ℂ => (w, τ)) (hcomp z)
+  have hg : AnalyticOnNhd ℂ (fun z => rhs (z, τ)) (Metric.ball (0 : ℂ) δ) := fun z hz =>
+    (hrhs (z, τ) (hballK hz hτK)).comp (f := fun w : ℂ => (w, τ)) (hcomp z)
+  have heq := hf.eqOn_of_preconnected_of_frequently_eq hg (convex_ball (0 : ℂ) δ).isPreconnected
+    (Metric.mem_ball_self hδ)
+    (by
+      simpa only [ofReal_zero] using (Carlson.TwoVariable.frequently_ofReal_Ioo
+        (a := 0) (ε := δ) hδ fun x hx hx' => hreal x hx (by simpa only [zero_add] using hx')))
+  have hfun : AnalyticAt ℂ (fun z => jacobiThetaOneTau z τ) 0 :=
+    (htheta 1 (0, τ) hτ).comp (f := fun w : ℂ => (w, τ)) (hcomp 0)
+  have hnz : ∀ᶠ z in 𝓝[≠] (0 : ℂ), jacobiThetaOneTau z τ ≠ 0 := by
+    rcases hfun.eventually_eq_zero_or_eventually_ne_zero with h | h
+    · have he : (fun z => jacobiThetaOneTau z τ) =ᶠ[𝓝 (0 : ℂ)] fun _ => (0 : ℂ) := h
+      have hd : jacobiThetaOneDerivNullTau τ = 0 := he.deriv_eq.trans (by simp)
+      obtain ⟨h2, h3, h4⟩ := jacobiThetaNullTau_ne_zero hτ
+      rw [jacobiThetaOneDerivNullTau_eq_mul hτ] at hd
+      exact ((mul_ne_zero (mul_ne_zero h2 h3) h4) hd).elim
+    · exact h
+  filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds _ hδ), hnz] with z hz h1
+  have h := heq hz
+  simp only [lhs, rhs, node, theta, jacobiThetaTau, hbridge] at h
+  rw [jacobiThetaOneDerivNullTau_eq_mul hτ, div_mul_eq_mul_div, eq_div_iff h1, h]
+  exact mul_comm _ _
 
 /-- DLMF 20.9.4 (rectangular case `τ = it`): `R_F(0, θ₃⁴(0,q), θ₄⁴(0,q)) = π/2`. -/
 @[dlmf 20.9.E4]

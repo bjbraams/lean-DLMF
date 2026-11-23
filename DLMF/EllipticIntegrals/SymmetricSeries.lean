@@ -7,6 +7,8 @@ module
 
 public import Carlson.R.BinomialSeries
 public import DLMF.EllipticIntegrals.Symmetric
+import DLMFMathlib.RingTheory.Binomial
+import DLMFMathlib.RingTheory.PowerSeries.BinomialSubstitution
 
 /-!
 # Symmetric elliptic integrals: Taylor and related series (DLMF §19.19)
@@ -41,7 +43,8 @@ Series are stated with `HasSum` (absolute convergence holds in the stated discs)
 symbols are `(ascPochhammer ℂ N).eval a`; DLMF's `(c)_N` in a denominator is assumed nonzero
 through `0 < re c`. For `n = 2`, (19.19.3) is a Gauss series (see (19.25.43), (15.2.1);
 19.19.p3). The remark 19.19.p5 on the number of terms of `T_N(½, 𝐙)` when `E₁(𝐙) = 0` (at most
-one term for `N ≤ 5` for `R_F`, …) is a computational remark and is not formalized.
+one term for `N ≤ 5` for `R_F`, …) is a computational remark. The half-weight expansion
+uses coefficients of inverse square roots in the formal power-series ring.
 
 ## References
 
@@ -241,6 +244,58 @@ theorem symmetricEllipticR_hasSum_T_last {n : ℕ} (a : ℂ) (b : Fin (n + 1) �
   rw [homogeneousHypergeometricPolynomial_last_zero N b (fun j => 1 - w j)
       (by simp only [hwl]; ring)]
 
+open scoped PowerSeries
+open PowerSeries
+
+/-- Expand a product of linear factors in elementary symmetric functions. -/
+private lemma prod_sub_monomial_eq_esymm {n : ℕ} (z : Fin n → ℂ) :
+    ∏ i, (1 - monomial 1 (z i) : ℂ⟦X⟧) =
+      ∑ j ∈ Finset.range (n + 1), monomial j ((-1 : ℂ) ^ j * elementarySymmetric j z) := by
+  classical
+  simp_rw [sub_eq_add_neg, ← map_neg]
+  rw [Finset.prod_one_add]
+  simp only [prod_monomial, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.prod_neg]
+  rw [← Finset.sum_fiberwise_of_maps_to (t := Finset.range (n + 1))
+    (g := Finset.card) (fun s hs => Finset.mem_range.mpr (Nat.lt_succ_of_le (by
+      simpa using Finset.card_le_card (Finset.mem_powerset.mp hs))))]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have hset : (Finset.univ : Finset (Fin n)).powerset.filter (fun s => s.card = j) =
+      (Finset.univ : Finset (Fin n)).powersetCard j := by
+    ext s; simp [Finset.mem_powersetCard]
+  rw [hset, elementarySymmetric, Finset.esymm_map_val, Finset.mul_sum, map_sum]
+  refine Finset.sum_congr rfl fun s hs => ?_
+  rw [(Finset.mem_powersetCard.mp hs).2]
+  rfl
+
+/-- Extract the coefficient of the product of the individual binomial series. -/
+private lemma coeff_prod_rescale_binomialSeries_eq {n : ℕ} (N : ℕ) (z : Fin n → ℂ) :
+    coeff N (∏ j, rescale (-z j) (binomialSeries ℂ (-(1 / 2) : ℂ))) =
+      homogeneousHypergeometricPolynomial N (fun _ => 1 / 2) z := by
+  classical
+  rw [coeff_prod, homogeneousHypergeometricPolynomial]
+  refine Finset.sum_nbij' (fun m => (m : Fin n → ℕ)) Finsupp.equivFunOnFinite.symm
+    ?_ ?_ ?_ ?_ ?_
+  · intro m hm
+    exact Finset.Nat.mem_antidiagonalTuple.mpr (Finset.mem_finsuppAntidiag.mp hm).1
+  · intro m hm
+    refine Finset.mem_finsuppAntidiag.mpr ⟨?_, Finset.subset_univ _⟩
+    simpa only [Finsupp.equivFunOnFinite_symm_apply_apply] using
+      Finset.Nat.mem_antidiagonalTuple.mp hm
+  · intro m _
+    exact Finsupp.equivFunOnFinite.symm_apply_apply m
+  · intro m _
+    exact Finsupp.equivFunOnFinite.apply_symm_apply m
+  · intro m _
+    refine Finset.prod_congr rfl fun j _ => ?_
+    rw [coeff_rescale, binomialSeries_coeff, smul_eq_mul, mul_one,
+      Ring.choose_neg_eq_ascPochhammer_div, neg_eq_neg_one_mul, mul_pow]
+    have hs : ((-1 : ℂ) ^ m j) ^ 2 = 1 := by
+      rw [← pow_mul, mul_comm, pow_mul]; norm_num
+    calc
+      _ = ((-1 : ℂ) ^ m j) ^ 2 *
+          ((ascPochhammer ℂ (m j)).eval (1 / 2) / (m j).factorial * z j ^ m j) := by ring
+      _ = _ := by rw [hs, one_mul]
+
 /-- DLMF 19.19.5: `T_N(½, 𝐳) = ∑ (-1)^{M+N} (½)_M E₁^{m₁}⋯Eₙ^{mₙ} / (m₁!⋯mₙ!)`, over
 `m₁, …, mₙ ≥ 0` with `∑ j mⱼ = N`, `M = ∑ mⱼ` (here `mⱼ` is indexed by `j - 1 : Fin n`). -/
 @[dlmf 19.19.E5]
@@ -250,7 +305,34 @@ theorem homogeneousHypergeometricPolynomial_half {n : ℕ} (N : ℕ) (z : Fin n 
           (fun m => ∑ j : Fin n, ((j : ℕ) + 1) * m j = N),
         (-1 : ℂ) ^ ((∑ j : Fin n, m j) + N) * (ascPochhammer ℂ (∑ j : Fin n, m j)).eval (1 / 2) *
           ∏ j : Fin n, elementarySymmetric ((j : ℕ) + 1) z ^ (m j) / ((m j).factorial : ℂ) := by
-  sorry
+  classical
+  let p : ℂ⟦X⟧ := ∏ j, (1 - monomial 1 (z j))
+  let b := PowerSeries.binomialSeries ℂ (-(1 / 2) : ℂ)
+  let d : Fin n → ℂ := fun j => (-1 : ℂ) ^ ((j : ℕ) + 1) * elementarySymmetric ((j : ℕ) + 1) z
+  have hp : p - 1 = ∑ j : Fin n, monomial ((j : ℕ) + 1) (d j) := by
+    dsimp only [p]
+    rw [prod_sub_monomial_eq_esymm, Finset.sum_range_succ']
+    simp only [pow_zero, one_mul, elementarySymmetric, Multiset.esymm_zero,
+      monomial_zero_eq_C_apply, map_one, add_sub_cancel_right]
+    exact (Fin.sum_univ_eq_sum_range
+      (fun j : ℕ => monomial (j + 1) ((-1 : ℂ) ^ (j + 1) * elementarySymmetric (j + 1) z)) n).symm
+  have hb : b.subst (p - 1) = ∏ j, rescale (-z j) b :=
+    binomialSeries_neg_half_subst_prod_one_sub_monomial z
+  rw [← coeff_prod_rescale_binomialSeries_eq, ← hb, hp, coeff_subst_sum_monomial_succ]
+  refine Finset.sum_congr rfl fun m hm => ?_
+  have hw := (Finset.mem_filter.mp hm).2
+  have hf : (∏ j, ((m j).factorial : ℂ)) ≠ 0 := by
+    exact Finset.prod_ne_zero_iff.mpr fun j _ => by exact_mod_cast (m j).factorial_ne_zero
+  have h := Nat.multinomial_spec Finset.univ m
+  have hc : (∏ j, ((m j).factorial : ℂ)) * (Nat.multinomial Finset.univ m : ℂ) =
+      ((∑ j, m j).factorial : ℂ) := by exact_mod_cast h
+  have hM : (Nat.multinomial Finset.univ m : ℂ) ≠ 0 := by
+    have hn : ((∑ j, m j).factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
+    exact right_ne_zero_of_mul (hc ▸ hn)
+  simp only [b, binomialSeries_coeff, smul_eq_mul, mul_one,
+    Ring.choose_neg_eq_ascPochhammer_div, ← hc, Finset.prod_div_distrib, d, mul_pow, ← pow_mul]
+  simp only [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hw, pow_add]
+  field_simp
 
 /-- DLMF 19.19.6: `R_J(x, y, z, p) = R_{-3/2}(½, ½, ½, ½, ½; x, y, z, p, p)` (slit-plane
 variables). Proved by comparing the integrals (19.16.9). -/

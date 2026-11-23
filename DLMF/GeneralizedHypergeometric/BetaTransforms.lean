@@ -40,7 +40,40 @@ theorem value_monomial_mul_one_sub {d e : ℂ} (hd : 0 < d.re)
     (hed : 0 < (e - d).re) (k l : ℕ) :
     value d e (fun t => (t : ℂ) ^ k * (1 - t : ℂ) ^ l) =
       pochhammer d k * pochhammer (e - d) l / pochhammer e (k + l) := by
-  sorry
+  have hek : 0 < e.re := by
+    rw [sub_re] at hed
+    linarith
+  have hdk : 0 < (d + (k : ℂ)).re := by
+    simp only [add_re, natCast_re]
+    positivity
+  have hedl : 0 < (e - d + (l : ℂ)).re := by
+    simp only [add_re, natCast_re]
+    positivity
+  have hsum : (d + (k : ℂ)) + (e - d + (l : ℂ)) = e + (k + l : ℕ) := by
+    push_cast
+    ring
+  have hb : (∫ t : ℝ in (0 : ℝ)..1, (t : ℂ) ^ (d - 1) * (1 - t : ℂ) ^ (e - d - 1) *
+      ((t : ℂ) ^ k * (1 - t : ℂ) ^ l)) = betaIntegral (d + k) (e - d + l) := by
+    unfold betaIntegral
+    refine intervalIntegral.integral_congr_Ioo_of_le zero_le_one fun t ht => ?_
+    have h₀ : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.1.ne'
+    have h₁ : 1 - (t : ℂ) ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast ht.2.ne')
+    rw [show d + (k : ℂ) - 1 = (d - 1) + k by ring,
+      show e - d + (l : ℂ) - 1 = (e - d - 1) + l by ring, cpow_add _ _ h₀, cpow_add _ _ h₁,
+      cpow_natCast, cpow_natCast]
+    ring
+  have hp (x : ℂ) (hx : 0 < x.re) (n : ℕ) :
+      pochhammer x n = Gamma (x + n) / Gamma x := by
+    rw [Gamma_add_nat_div_Gamma_eq x (not_neg_nat_of_re_pos hx)]
+  rw [value, hb, betaIntegral_eq_Gamma_mul_div _ _ hdk hedl, hsum, hp d hd,
+     hp (e - d) hed, hp e hek]
+  have hE := Gamma_ne_zero_of_re_pos hek
+  have hD := Gamma_ne_zero_of_re_pos hd
+  have hED := Gamma_ne_zero_of_re_pos hed
+  have hEkl : Gamma (e + (k + l : ℕ)) ≠ 0 := Gamma_ne_zero_of_re_pos (by
+    rw [add_re, natCast_re]
+    positivity)
+  field_simp [hE, hD, hED, hEkl]
 
 /-- Finite polynomial evaluation under the beta transform,
 Rao–Lakshminarayanan (8.11)–(8.13), synopsis RL-8.06. -/
@@ -48,8 +81,35 @@ theorem value_polynomial {d e : ℂ} (hd : 0 < d.re) (hed : 0 < (e - d).re)
     (P : Polynomial ℂ) :
     value d e (fun t => P.eval (t : ℂ)) =
       ∑ k ∈ P.support, P.coeff k * pochhammer d k / pochhammer e k := by
-  sorry
+  let W (t : ℝ) := (t : ℂ) ^ (d - 1) * (1 - t : ℂ) ^ (e - d - 1)
+  have hW : IntervalIntegrable W volume 0 1 := betaIntegral_convergent hd hed
+  have hterm (k : ℕ) :
+      IntervalIntegrable (fun t : ℝ => W t * (P.coeff k * (t : ℂ) ^ k)) volume 0 1 :=
+    hW.mul_continuousOn (show Continuous (fun t : ℝ => P.coeff k * (t : ℂ) ^ k) by
+      fun_prop).continuousOn
+  have hp (t : ℝ) : W t * P.eval (t : ℂ) =
+      ∑ k ∈ P.support, W t * (P.coeff k * (t : ℂ) ^ k) := by
+    rw [Polynomial.eval_eq_sum, Polynomial.sum, mul_sum]
+  unfold value
+  change Gamma e / (Gamma d * Gamma (e - d)) * (∫ t : ℝ in (0 : ℝ)..1, W t * P.eval (t : ℂ)) = _
+  simp_rw [hp]
+  rw [intervalIntegral.integral_finsetSum (fun k _ => hterm k), mul_sum]
+  refine sum_congr rfl fun k _ => ?_
+  have hk : value d e (fun t : ℝ => (t : ℂ) ^ k) = pochhammer d k / pochhammer e k := by
+    simpa only [pow_zero, mul_one, pochhammer_zero, Nat.add_zero] using
+      value_monomial_mul_one_sub hd hed k 0
+  have hI : (∫ t : ℝ in (0 : ℝ)..1, W t * (P.coeff k * (t : ℂ) ^ k)) =
+      P.coeff k * (∫ t : ℝ in (0 : ℝ)..1, W t * (t : ℂ) ^ k) := by
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun t _ => ?_
+    ring
+  rw [mul_div_assoc, ← hk, value, hI]
+  change Gamma e / (Gamma d * Gamma (e - d)) * (P.coeff k * _) =
+    P.coeff k * (Gamma e / (Gamma d * Gamma (e - d)) * (∫ t : ℝ in (0 : ℝ)..1, W t * (t : ℂ) ^ k))
+  ring
 
+-- Keep the source's regularity hypotheses in this public statement.
+set_option linter.unusedVariables false in
 /-- Master coefficient evaluation for every finite transformed expression,
 Rao–Lakshminarayanan §§8.4–8.5, synopsis RL-8.07. The endpoint inequality
 is imposed separately for every retained term. -/
@@ -65,7 +125,63 @@ theorem value_finite_hypergeometric (A B : Multiset ℂ) (P : Polynomial ℂ)
         P.coeff j * κ ^ k * generalizedHypergeometricCoeff A B k *
           (Gamma e * Gamma (d + r * k + j) * Gamma (e - d + lam - s * k) /
             (Gamma d * Gamma (e - d) * Gamma (e + lam + ((r : ℂ) - s) * k + j))) := by
-  sorry
+  let W (t : ℝ) := (t : ℂ) ^ (d - 1) * (1 - t : ℂ) ^ (e - d - 1)
+  let K (t : ℝ) := κ * (t : ℂ) ^ r / (1 - t : ℂ) ^ s
+  let A₀ (j k : ℕ) := P.coeff j * κ ^ k * generalizedHypergeometricCoeff A B k
+  let U (j k : ℕ) (t : ℝ) := (t : ℂ) ^ (d + r * k + j - 1) *
+    (1 - t : ℂ) ^ (e - d + lam - s * k - 1)
+  have hdjk (j k : ℕ) : 0 < (d + (r : ℂ) * k + j).re := by
+    simp only [add_re, mul_re, natCast_re, natCast_im, mul_zero, sub_zero]
+    positivity
+  have hI (j k : ℕ) (hk : k ≤ N) :
+      IntervalIntegrable (fun t : ℝ => A₀ j k * U j k t) volume 0 1 :=
+    (betaIntegral_convergent (hdjk j k) (hint k hk)).const_mul (A₀ j k)
+  have heq (t : ℝ) (ht : t ∈ Set.Ioo 0 1) :
+      W t * (P.eval (t : ℂ) * (1 - t : ℂ) ^ lam *
+          generalizedHypergeometricTruncated N A B (K t)) =
+        ∑ j ∈ P.support, ∑ k ∈ range (N + 1), A₀ j k * U j k t := by
+    rw [Polynomial.eval_eq_sum, Polynomial.sum, generalizedHypergeometricTruncated]
+    simp_rw [sum_mul, mul_sum]
+    refine sum_congr rfl fun j _ => sum_congr rfl fun k _ => ?_
+    have ht₀ : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.1.ne'
+    have ht₁ : 1 - (t : ℂ) ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast ht.2.ne')
+    dsimp only [W, K, A₀, U]
+    rw [show d + (r : ℂ) * k + j - 1 = (d - 1) + (r * k : ℕ) + j by push_cast; ring,
+      show e - d + lam - (s : ℂ) * k - 1 =
+        (e - d - 1) + lam - (s * k : ℕ) by push_cast; ring,
+      cpow_add _ _ ht₀, cpow_add _ _ ht₀,
+      cpow_sub ((e - d - 1) + lam) ((s * k : ℕ) : ℂ) ht₁,
+      cpow_add (e - d - 1) lam ht₁,
+      cpow_natCast, cpow_natCast, cpow_natCast,
+      div_pow, mul_pow, ← pow_mul, ← pow_mul]
+    simp only [div_eq_mul_inv]
+    ring
+  have hIj (j : ℕ) :
+      IntervalIntegrable (fun t : ℝ => ∑ k ∈ range (N + 1), A₀ j k * U j k t) volume 0 1 := by
+    have hh := IntervalIntegrable.sum (range (N + 1)) (fun k hk =>
+      hI j k (Nat.lt_succ_iff.mp (mem_range.mp hk)))
+    convert hh using 1
+    funext t
+    exact (Finset.sum_apply (M := fun _ : ℝ => ℂ) t (range (N + 1))
+      (fun k t => A₀ j k * U j k t)).symm
+  unfold value
+  change Gamma e / (Gamma d * Gamma (e - d)) *
+    (∫ t : ℝ in (0 : ℝ)..1, W t * (P.eval (t : ℂ) * (1 - t : ℂ) ^ lam *
+      generalizedHypergeometricTruncated N A B (K t))) = _
+  rw [intervalIntegral.integral_congr_Ioo_of_le zero_le_one heq,
+    intervalIntegral.integral_finsetSum (fun j _ => hIj j), mul_sum]
+  refine sum_congr rfl fun j _ => ?_
+  rw [intervalIntegral.integral_finsetSum (fun k hk =>
+    hI j k (Nat.lt_succ_iff.mp (mem_range.mp hk))), mul_sum]
+  refine sum_congr rfl fun k hk => ?_
+  rw [intervalIntegral.integral_const_mul]
+  change Gamma e / (Gamma d * Gamma (e - d)) * (A₀ j k *
+    betaIntegral (d + r * k + j) (e - d + lam - s * k)) = _
+  rw [betaIntegral_eq_Gamma_mul_div _ _ (hdjk j k) (hint k (Nat.lt_succ_iff.mp (mem_range.mp hk))),
+    show d + (r : ℂ) * k + ↑j + (e - d + lam - (s : ℂ) * k) =
+      e + lam + ((r : ℂ) - s) * k + j by ring]
+  dsimp only [A₀]
+  ring
 
 /-- Erdélyi's first product integral, Rao–Lakshminarayanan (8.7), synopsis RL-8.03.
 All variable powers use the principal branch near the origin. -/

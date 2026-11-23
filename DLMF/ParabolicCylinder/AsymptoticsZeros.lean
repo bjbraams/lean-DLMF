@@ -39,7 +39,7 @@ This file treats the large-argument expansions of `U(a,z)` and `V(a,z)` in secto
 
 public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
-open scoped Real Topology Nat
+open scoped Real Topology Nat Pointwise
 open DLMF.Core
 
 namespace DLMF.Confluent

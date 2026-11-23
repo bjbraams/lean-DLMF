@@ -536,7 +536,7 @@ theorem AngerAsymptotics.angerA_eq_integral (ν : ℂ) {z : ℂ} (hz : 0 < z.re)
     ring_nf
   have hlim := intervalIntegral_tendsto_integral_Ioi 0 hI' tendsto_id
   have hA := angerA_integral ν hz
-  rw [DLMF.Core.HasIntegralAtTop] at hA
+  have hA := hA.tendsto
   rw [tendsto_nhds_unique hA hlim, AngerAsymptotics.integral_sinh, integral_div]
   ring
 

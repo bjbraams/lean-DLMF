@@ -372,6 +372,54 @@ lemma jacobiThetaTwoTau_add_mul_jacobiThetaTwoTau_sub_four : θ₄ 0 τ ^ 4 *
 
 end
 
+/-- A nonzero Jacobi addition denominator gives a nonzero product of the shifted
+theta factors for the `·n` quotients. -/
+private theorem jacobiThetaFourTau_add_mul_sub_ne_zero {x y τ : ℂ} (hτ : 0 < τ.im)
+    (hx : θ₄ x τ ≠ 0) (hy : θ₄ y τ ≠ 0)
+    (hden : (1 - jacobiModulusOfTau τ ^ 2 *
+      jacobiGlaisher .s .n x τ ^ 2 * jacobiGlaisher .s .n y τ ^ 2) ≠ 0) :
+    θ₄ (x + y) τ * θ₄ (x - y) τ ≠ 0 := by
+  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  intro hzero
+  apply hden
+  simp only [jacobiModulusOfTau, jacobiGlaisher, jacobiLetterTheta,
+    reduceCtorEq, ↓reduceIte]
+  field_simp
+  linear_combination -jacobiThetaFourTau_add_mul_jacobiThetaFourTau_sub x y τ hτ +
+    θ₄ 0 τ ^ 2 * hzero
+
+/-- A nonzero Jacobi addition denominator gives a nonzero product of the shifted
+theta factors for the `·d` quotients. -/
+private theorem jacobiThetaThreeTau_add_mul_sub_ne_zero {x y τ : ℂ} (hτ : 0 < τ.im)
+    (hx : θ₃ x τ ≠ 0) (hy : θ₃ y τ ≠ 0)
+    (hden : (1 + jacobiModulusOfTau τ ^ 2 * jacobiComodulusOfTau τ ^ 2 *
+      jacobiGlaisher .s .d x τ ^ 2 * jacobiGlaisher .s .d y τ ^ 2) ≠ 0) :
+    θ₃ (x + y) τ * θ₃ (x - y) τ ≠ 0 := by
+  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  intro hzero
+  apply hden
+  simp only [jacobiModulusOfTau, jacobiComodulusOfTau, jacobiGlaisher, jacobiLetterTheta,
+    reduceCtorEq, ↓reduceIte]
+  field_simp
+  linear_combination -jacobiThetaThreeTau_add_mul_jacobiThetaThreeTau_sub x y τ hτ +
+    θ₃ 0 τ ^ 2 * hzero
+
+/-- A nonzero Jacobi addition denominator gives a nonzero product of the shifted
+theta factors for the `·c` quotients. -/
+private theorem jacobiThetaTwoTau_add_mul_sub_ne_zero {x y τ : ℂ} (hτ : 0 < τ.im)
+    (hx : θ₂ x τ ≠ 0) (hy : θ₂ y τ ≠ 0)
+    (hden : (1 - jacobiComodulusOfTau τ ^ 2 *
+      jacobiGlaisher .s .c x τ ^ 2 * jacobiGlaisher .s .c y τ ^ 2) ≠ 0) :
+    θ₂ (x + y) τ * θ₂ (x - y) τ ≠ 0 := by
+  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  intro hzero
+  apply hden
+  simp only [jacobiComodulusOfTau, jacobiGlaisher, jacobiLetterTheta,
+    reduceCtorEq, ↓reduceIte]
+  field_simp
+  linear_combination -jacobiThetaTwoTau_add_mul_jacobiThetaTwoTau_sub x y τ hτ +
+    θ₂ 0 τ ^ 2 * hzero
+
 /-- DLMF 22.8.1: an addition theorem for `sn`, at points `u`, `v` where the functions
 `·n` are finite (`IsJacobiRegular .n`) and the printed denominator is nonzero. -/
 @[dlmf 22.8.E1]
@@ -399,10 +447,7 @@ theorem jacobiSn_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
   have h4 := jacobiThetaFourTau_zero_ne_zero hτ
   have M := jacobiThetaOneTau_add_mul_jacobiThetaFourTau_sub x y τ hτ
   have N := jacobiThetaFourTau_add_mul_jacobiThetaFourTau_sub x y τ hτ
-  have hD : jacobiThetaFourTau (x + y) τ * jacobiThetaFourTau (x - y) τ ≠ 0 := by
-    intro h0; apply hden
-    field_simp
-    linear_combination (-(1 : ℂ)) * N + jacobiThetaFourTau 0 τ ^ 2 * h0
+  have hD := jacobiThetaFourTau_add_mul_sub_ne_zero hτ hu' hv' hden
   have hp : jacobiThetaFourTau (x + y) τ ≠ 0 := left_ne_zero_of_mul hD
   field_simp
   linear_combination (-(jacobiThetaTwoTau 0 τ * jacobiThetaThreeTau 0 τ *
@@ -436,10 +481,7 @@ theorem jacobiCn_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
   have h4 := jacobiThetaFourTau_zero_ne_zero hτ
   have M := jacobiThetaTwoTau_add_mul_jacobiThetaFourTau_sub x y τ hτ
   have N := jacobiThetaFourTau_add_mul_jacobiThetaFourTau_sub x y τ hτ
-  have hD : jacobiThetaFourTau (x + y) τ * jacobiThetaFourTau (x - y) τ ≠ 0 := by
-    intro h0; apply hden
-    field_simp
-    linear_combination (-(1 : ℂ)) * N + jacobiThetaFourTau 0 τ ^ 2 * h0
+  have hD := jacobiThetaFourTau_add_mul_sub_ne_zero hτ hu' hv' hden
   have hp : jacobiThetaFourTau (x + y) τ ≠ 0 := left_ne_zero_of_mul hD
   field_simp
   linear_combination (-(jacobiThetaTwoTau 0 τ * jacobiThetaTwoTau (x + y) τ)) * N +
@@ -472,14 +514,27 @@ theorem jacobiDn_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
   have h4 := jacobiThetaFourTau_zero_ne_zero hτ
   have M := jacobiThetaThreeTau_add_mul_jacobiThetaFourTau_sub x y τ hτ
   have N := jacobiThetaFourTau_add_mul_jacobiThetaFourTau_sub x y τ hτ
-  have hD : jacobiThetaFourTau (x + y) τ * jacobiThetaFourTau (x - y) τ ≠ 0 := by
-    intro h0; apply hden
-    field_simp
-    linear_combination (-(1 : ℂ)) * N + jacobiThetaFourTau 0 τ ^ 2 * h0
+  have hD := jacobiThetaFourTau_add_mul_sub_ne_zero hτ hu' hv' hden
   have hp : jacobiThetaFourTau (x + y) τ ≠ 0 := left_ne_zero_of_mul hD
   field_simp
   linear_combination (-(jacobiThetaThreeTau 0 τ * jacobiThetaThreeTau (x + y) τ)) * N +
     jacobiThetaFourTau 0 τ * jacobiThetaFourTau (x + y) τ * M
+
+/-- Regularity of the `·d` quotients forces the associated third theta factor to be nonzero. -/
+private theorem jacobiThetaThreeTau_argument_ne_zero {u k : ℂ}
+    (h : IsJacobiRegular .d u k) :
+    θ₃ (jacobiThetaArgument u k) (jacobiTau k) ≠ 0 := by
+  intro hzero
+  apply h
+  simp [jacobiLetterTheta, hzero]
+
+/-- Regularity of the `·c` quotients forces the associated second theta factor to be nonzero. -/
+private theorem jacobiThetaTwoTau_argument_ne_zero {u k : ℂ}
+    (h : IsJacobiRegular .c u k) :
+    θ₂ (jacobiThetaArgument u k) (jacobiTau k) ≠ 0 := by
+  intro hzero
+  apply h
+  simp [jacobiLetterTheta, hzero]
 
 /-- DLMF 22.8.4: an addition theorem for `cd`, at points `u`, `v` where the functions
 `·d` are finite (`IsJacobiRegular .d`) and the printed denominator is nonzero. -/
@@ -493,10 +548,8 @@ theorem jacobiCd_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
           jacobiSd v k ^ 2) := by
   have hτ := jacobiTau_im_pos hk
   have hmod := (jacobi_inversion_k hk).1
-  have hu' : θ₃ (jacobiThetaArgument u k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hu; simp [jacobiLetterTheta, h']
-  have hv' : θ₃ (jacobiThetaArgument v k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hv; simp [jacobiLetterTheta, h']
+  have hu' := jacobiThetaThreeTau_argument_ne_zero hu
+  have hv' := jacobiThetaThreeTau_argument_ne_zero hv
   rw [eq_div_iff hden]
   rw [← (jacobi_inversion_k hk).2.1] at hden ⊢
   simp only [jacobiCd, jacobiSd, jacobiNd, jacobiPQ, jacobiGlaisher, jacobiLetterTheta,
@@ -508,11 +561,7 @@ theorem jacobiCd_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
   generalize jacobiTau k = τ at hτ hu' hv' hden hmod ⊢
   subst hmod
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
-  have hD : (θ₃ (x + y) τ * θ₃ (x - y) τ) ≠ 0 := by
-    intro h0; apply hden
-    field_simp
-    linear_combination -jacobiThetaThreeTau_add_mul_jacobiThetaThreeTau_sub x y τ hτ +
-        θ₃ 0 τ ^ 2 * h0
+  have hD := jacobiThetaThreeTau_add_mul_sub_ne_zero hτ hu' hv' hden
   have hp := left_ne_zero_of_mul hD
   field_simp
   linear_combination (-(θ₂ (x + y) τ * θ₂ 0 τ)) *
@@ -531,10 +580,8 @@ theorem jacobiSd_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
           jacobiSd v k ^ 2) := by
   have hτ := jacobiTau_im_pos hk
   have hmod := (jacobi_inversion_k hk).1
-  have hu' : θ₃ (jacobiThetaArgument u k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hu; simp [jacobiLetterTheta, h']
-  have hv' : θ₃ (jacobiThetaArgument v k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hv; simp [jacobiLetterTheta, h']
+  have hu' := jacobiThetaThreeTau_argument_ne_zero hu
+  have hv' := jacobiThetaThreeTau_argument_ne_zero hv
   rw [eq_div_iff hden]
   rw [← (jacobi_inversion_k hk).2.1] at hden ⊢
   simp only [jacobiCd, jacobiSd, jacobiNd, jacobiPQ, jacobiGlaisher, jacobiLetterTheta,
@@ -546,11 +593,7 @@ theorem jacobiSd_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
   generalize jacobiTau k = τ at hτ hu' hv' hden hmod ⊢
   subst hmod
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
-  have hD : (θ₃ (x + y) τ * θ₃ (x - y) τ) ≠ 0 := by
-    intro h0; apply hden
-    field_simp
-    linear_combination -jacobiThetaThreeTau_add_mul_jacobiThetaThreeTau_sub x y τ hτ +
-        θ₃ 0 τ ^ 2 * h0
+  have hD := jacobiThetaThreeTau_add_mul_sub_ne_zero hτ hu' hv' hden
   have hp := left_ne_zero_of_mul hD
   field_simp
   linear_combination (-(θ₂ 0 τ * θ₄ 0 τ * θ₁ (x + y) τ)) *
@@ -569,10 +612,8 @@ theorem jacobiNd_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
           jacobiSd v k ^ 2) := by
   have hτ := jacobiTau_im_pos hk
   have hmod := (jacobi_inversion_k hk).1
-  have hu' : θ₃ (jacobiThetaArgument u k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hu; simp [jacobiLetterTheta, h']
-  have hv' : θ₃ (jacobiThetaArgument v k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hv; simp [jacobiLetterTheta, h']
+  have hu' := jacobiThetaThreeTau_argument_ne_zero hu
+  have hv' := jacobiThetaThreeTau_argument_ne_zero hv
   rw [eq_div_iff hden]
   rw [← (jacobi_inversion_k hk).2.1] at hden ⊢
   simp only [jacobiCd, jacobiSd, jacobiNd, jacobiPQ, jacobiGlaisher, jacobiLetterTheta,
@@ -584,11 +625,7 @@ theorem jacobiNd_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
   generalize jacobiTau k = τ at hτ hu' hv' hden hmod ⊢
   subst hmod
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
-  have hD : (θ₃ (x + y) τ * θ₃ (x - y) τ) ≠ 0 := by
-    intro h0; apply hden
-    field_simp
-    linear_combination -jacobiThetaThreeTau_add_mul_jacobiThetaThreeTau_sub x y τ hτ +
-        θ₃ 0 τ ^ 2 * h0
+  have hD := jacobiThetaThreeTau_add_mul_sub_ne_zero hτ hu' hv' hden
   have hp := left_ne_zero_of_mul hD
   field_simp
   linear_combination (-(θ₄ (x + y) τ * θ₄ 0 τ)) *
@@ -607,10 +644,8 @@ theorem jacobiDc_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
           jacobiSc v k ^ 2) := by
   have hτ := jacobiTau_im_pos hk
   have hmod := (jacobi_inversion_k hk).1
-  have hu' : θ₂ (jacobiThetaArgument u k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hu; simp [jacobiLetterTheta, h']
-  have hv' : θ₂ (jacobiThetaArgument v k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hv; simp [jacobiLetterTheta, h']
+  have hu' := jacobiThetaTwoTau_argument_ne_zero hu
+  have hv' := jacobiThetaTwoTau_argument_ne_zero hv
   rw [eq_div_iff hden]
   rw [← (jacobi_inversion_k hk).2.1] at hden ⊢
   simp only [jacobiDc, jacobiNc, jacobiSc, jacobiPQ, jacobiGlaisher, jacobiLetterTheta,
@@ -622,10 +657,7 @@ theorem jacobiDc_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
   generalize jacobiTau k = τ at hτ hu' hv' hden hmod ⊢
   subst hmod
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
-  have hD : (θ₂ (x + y) τ * θ₂ (x - y) τ) ≠ 0 := by
-    intro h0; apply hden
-    field_simp
-    linear_combination -jacobiThetaTwoTau_add_mul_jacobiThetaTwoTau_sub x y τ hτ + θ₂ 0 τ ^ 2 * h0
+  have hD := jacobiThetaTwoTau_add_mul_sub_ne_zero hτ hu' hv' hden
   have hp := left_ne_zero_of_mul hD
   field_simp
   linear_combination (-(θ₃ (x + y) τ * θ₃ 0 τ)) *
@@ -643,10 +675,8 @@ theorem jacobiNc_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
         jacobiDc v k) / (1 - jacobiComodulus k ^ 2 * jacobiSc u k ^ 2 * jacobiSc v k ^ 2) := by
   have hτ := jacobiTau_im_pos hk
   have hmod := (jacobi_inversion_k hk).1
-  have hu' : θ₂ (jacobiThetaArgument u k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hu; simp [jacobiLetterTheta, h']
-  have hv' : θ₂ (jacobiThetaArgument v k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hv; simp [jacobiLetterTheta, h']
+  have hu' := jacobiThetaTwoTau_argument_ne_zero hu
+  have hv' := jacobiThetaTwoTau_argument_ne_zero hv
   rw [eq_div_iff hden]
   rw [← (jacobi_inversion_k hk).2.1] at hden ⊢
   simp only [jacobiDc, jacobiNc, jacobiSc, jacobiPQ, jacobiGlaisher, jacobiLetterTheta,
@@ -658,10 +688,7 @@ theorem jacobiNc_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
   generalize jacobiTau k = τ at hτ hu' hv' hden hmod ⊢
   subst hmod
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
-  have hD : (θ₂ (x + y) τ * θ₂ (x - y) τ) ≠ 0 := by
-    intro h0; apply hden
-    field_simp
-    linear_combination -jacobiThetaTwoTau_add_mul_jacobiThetaTwoTau_sub x y τ hτ + θ₂ 0 τ ^ 2 * h0
+  have hD := jacobiThetaTwoTau_add_mul_sub_ne_zero hτ hu' hv' hden
   have hp := left_ne_zero_of_mul hD
   field_simp
   linear_combination (-(θ₄ (x + y) τ * θ₄ 0 τ)) *
@@ -679,10 +706,8 @@ theorem jacobiSc_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
         jacobiNc u k) / (1 - jacobiComodulus k ^ 2 * jacobiSc u k ^ 2 * jacobiSc v k ^ 2) := by
   have hτ := jacobiTau_im_pos hk
   have hmod := (jacobi_inversion_k hk).1
-  have hu' : θ₂ (jacobiThetaArgument u k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hu; simp [jacobiLetterTheta, h']
-  have hv' : θ₂ (jacobiThetaArgument v k) (jacobiTau k) ≠ 0 := by
-    intro h'; apply hv; simp [jacobiLetterTheta, h']
+  have hu' := jacobiThetaTwoTau_argument_ne_zero hu
+  have hv' := jacobiThetaTwoTau_argument_ne_zero hv
   rw [eq_div_iff hden]
   rw [← (jacobi_inversion_k hk).2.1] at hden ⊢
   simp only [jacobiDc, jacobiNc, jacobiSc, jacobiPQ, jacobiGlaisher, jacobiLetterTheta,
@@ -694,10 +719,7 @@ theorem jacobiSc_add {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : ℂ}
   generalize jacobiTau k = τ at hτ hu' hv' hden hmod ⊢
   subst hmod
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
-  have hD : (θ₂ (x + y) τ * θ₂ (x - y) τ) ≠ 0 := by
-    intro h0; apply hden
-    field_simp
-    linear_combination -jacobiThetaTwoTau_add_mul_jacobiThetaTwoTau_sub x y τ hτ + θ₂ 0 τ ^ 2 * h0
+  have hD := jacobiThetaTwoTau_add_mul_sub_ne_zero hτ hu' hv' hden
   have hp := left_ne_zero_of_mul hD
   field_simp
   linear_combination (-(θ₃ 0 τ * θ₄ 0 τ * θ₁ (x + y) τ)) *

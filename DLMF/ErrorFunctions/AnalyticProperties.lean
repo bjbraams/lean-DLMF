@@ -152,7 +152,7 @@ theorem erfc_horizontal_integral (z : ℂ) :
       Real.sqrt π/2*erf (z+R) - Real.sqrt π/2*erf (z+(0:ℝ)) :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hd t)
       (by apply Continuous.intervalIntegrable; fun_prop)
-  unfold HasIntegralAtTop
+  refine ⟨fun R _ => Continuous.intervalIntegrable (by fun_prop) 0 R, ?_⟩
   simp_rw [hi]
   have h := ((tendsto_erf_add_ofReal_atTop z).const_mul ((Real.sqrt π:ℂ)/2)).sub_const
     ((Real.sqrt π:ℂ)/2*erf (z+(0:ℝ)))

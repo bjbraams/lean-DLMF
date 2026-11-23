@@ -9,7 +9,7 @@ public import DLMF.Hypergeometric.EulerIntegral
 public import DLMF.Hypergeometric.Derivatives
 public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 public import DLMFMathlib.Analysis.Asymptotics.StieltjesRemainder
-public import TauCeti.Analysis.SpecialFunctions.Beta
+public import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 public import Mathlib.MeasureTheory.Integral.Gamma
 public import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
 

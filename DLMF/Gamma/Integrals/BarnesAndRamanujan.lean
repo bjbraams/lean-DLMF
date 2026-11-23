@@ -459,8 +459,10 @@ from log-convexity of `Γ` and the reflection formula. -/
 namespace RamanujanIntegral
 
 /-- `|Γ(x+iy)| ≤ Γ(x)` for `x > 0`. -/
-theorem norm_Gamma_le_Gamma_re {z : ℂ} (hz : 0 < z.re) : ‖Complex.Gamma z‖ ≤ Real.Gamma z.re := by
-  apply_rules [Complex.norm_Gamma_le_Gamma_re]
+@[deprecated "Use Complex.norm_Gamma_le_Gamma_re." (since := "2026-11-21")]
+theorem norm_Gamma_le_Gamma_re {z : ℂ} (hz : 0 < z.re) :
+    ‖Complex.Gamma z‖ ≤ Real.Gamma z.re :=
+  Complex.norm_Gamma_le_Gamma_re hz
 
 
 /-- `∏ₖ (1 + y²/(x + k)²)` is monotone in `|y|`: it is at most its value at `Y ≥ |y|`. -/
@@ -746,7 +748,7 @@ theorem exists_norm_Gamma_ratio_le (u v : ℂ) : ∃ K T : ℝ, 0 ≤ K ∧ 0 < 
   have ht0 : 0 < t := by linarith [abs_nonneg u.re, abs_nonneg v.re]
   have hu : 0 < ((t : ℂ) + u).re := by simp; linarith [neg_abs_le u.re, abs_nonneg v.re]
   have hv : 1 ≤ ((t : ℂ) + v).re := by simp; linarith [neg_abs_le v.re, abs_nonneg u.re]
-  have h1 := norm_Gamma_le_Gamma_re hu
+  have h1 := Complex.norm_Gamma_le_Gamma_re hu
   have h2 := Gamma_re_le_mul_norm_Gamma one_pos hv (Y := |v.im|) (by simp)
   have h3 := h t htT
   simp only [add_re, ofReal_re] at h1 h2
@@ -841,7 +843,7 @@ theorem right_tail (a₀ b c d : ℂ) (ρ : ℝ) : ∃ K T : ℝ, 0 ≤ K ∧ 0 
     have h := norm_recip_Gamma_le_reflect (z := c - t) (by simp; linarith [le_abs_self c.re])
     refine h.trans ?_
     have hre : 0 < (1 - (c - t)).re := by simp; linarith [le_abs_self c.re]
-    have h' := norm_Gamma_le_Gamma_re hre
+    have h' := Complex.norm_Gamma_le_Gamma_re hre
     simp only [sub_re, one_re, ofReal_re, sub_im, ofReal_im, sub_zero] at h' ⊢
     rw [show 1 - (c.re - t) = t + (1 - c.re) by ring] at h'
     gcongr
@@ -910,7 +912,7 @@ theorem left_tail (a₀ b c d : ℂ) (ρ : ℝ) : ∃ K T : ℝ, 0 ≤ K ∧ 0 <
     have h := norm_recip_Gamma_le_reflect (z := a - u) (by simp; linarith)
     refine h.trans ?_
     have hre : 0 < (1 - (a - u)).re := by simp; linarith
-    have h' := norm_Gamma_le_Gamma_re hre
+    have h' := Complex.norm_Gamma_le_Gamma_re hre
     simp only [sub_re, one_re, ofReal_re, sub_im, ofReal_im, sub_zero] at h' ⊢
     have hmono : Real.Gamma (1 - (a.re - u)) ≤ Real.Gamma (u + (1 - α)) :=
       Real.Gamma_strictMonoOn_Ici.monotoneOn (mem_Ici.2 (by linarith))

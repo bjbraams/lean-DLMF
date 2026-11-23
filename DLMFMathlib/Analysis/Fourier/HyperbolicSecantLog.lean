@@ -9,6 +9,7 @@ public import DLMFMathlib.Analysis.Fourier.HyperbolicSecant
 public import Mathlib.Analysis.SpecialFunctions.FrullaniIntegral
 public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 /-!
 # A logarithmic hyperbolic secant integral
@@ -46,25 +47,6 @@ private lemma continuous_sinh_div_three_extension :
   apply Continuous.div _ continuous_cosh (fun x => (cosh_pos x).ne')
   rw [← continuousOn_univ, continuousOn_dslope (univ_mem : univ ∈ 𝓝 (0 : ℝ))]
   exact ⟨by fun_prop, by fun_prop⟩
-
-/-- The hyperbolic tangent tends to one at positive infinity. -/
-lemma tendsto_tanh_atTop : Tendsto tanh atTop (𝓝 1) := by
-  have h (x : ℝ) : tanh x = (1 - exp (-2 * x)) / (1 + exp (-2 * x)) := by
-    rw [tanh_eq_sinh_div_cosh, sinh_eq, cosh_eq]
-    have he := exp_pos x
-    have he2 : exp (-(x * 2)) * exp x = exp (-x) := by
-      rw [← exp_add]; congr 1; ring
-    field_simp
-    nlinarith
-  change Tendsto (fun x : ℝ => tanh x) atTop (𝓝 1)
-  simp_rw [h]
-  have hz : Tendsto (fun x : ℝ => exp (-2 * x)) atTop (𝓝 0) :=
-    tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by norm_num : (-2 : ℝ) < 0))
-  have ho : Tendsto (fun _ : ℝ => (1 : ℝ)) atTop (𝓝 1) := tendsto_const_nhds
-  have hd := (ho.sub hz).div (ho.add hz) (by norm_num : (1 : ℝ) + 0 ≠ 0)
-  convert hd using 1
-  norm_num
-
 
 /-- The logarithmic hyperbolic secant kernel is absolutely integrable. -/
 lemma integrable_sinh_div_three_div_mul_cosh :

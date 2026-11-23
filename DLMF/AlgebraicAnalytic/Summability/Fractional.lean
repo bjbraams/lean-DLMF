@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Summability.Basic
+public import DLMF.AlgebraicAnalytic.Summability.FubiniFractional
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -58,74 +59,6 @@ namespace DLMF.AlgebraicAnalytic
 @[dlmf 1.15.vi]
 theorem fractionalIntegral_eq_riemannLiouvilleIntegralFrom (α : ℂ) (f : ℝ → ℂ) (x : ℝ) :
     fractionalIntegral α f x = riemannLiouvilleIntegralFrom 0 α f x := rfl
-
-/-- DLMF 1.15.50 for a single power (power rule): for `ℜα > 0`, `ℜμ > -1` and `x > 0`,
-`I^α t^μ = Γ(μ+1)/Γ(μ+α+1) x^{μ+α}`. For `μ = k` this is the `k`-th term of 1.15.50,
-`k!/Γ(k+α+1) x^{k+α}`; stronger than DLMF (complex `μ`). -/
-@[dlmf 1.15.E50]
-theorem fractionalIntegral_cpow {α μ : ℂ} (hα : 0 < α.re) (hμ : -1 < μ.re) {x : ℝ}
-    (hx : 0 < x) :
-    fractionalIntegral α (fun t => (t : ℂ) ^ μ) x =
-      Complex.Gamma (μ + 1) / Complex.Gamma (μ + α + 1) * (x : ℂ) ^ (μ + α) := by
-  unfold fractionalIntegral
-  set g : ℝ → ℂ := fun t => ((x - t : ℝ) : ℂ) ^ (α - 1) * (t : ℂ) ^ μ with hg
-  have hx0 : (0 : ℝ) ≤ x := hx.le
-  have hxc : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
-  have h1 : x • (∫ u in (0 : ℝ)..1, g (x * u)) = ∫ t in (0 : ℝ)..x, g t := by
-    have := intervalIntegral.smul_integral_comp_mul_left g x (a := 0) (b := 1)
-    simp only [mul_zero, mul_one] at this
-    exact this
-  have h2 : (∫ u in (0 : ℝ)..1, g (x * u)) =
-      (x : ℂ) ^ (α - 1 + μ) * Complex.betaIntegral (μ + 1) α := by
-    unfold Complex.betaIntegral
-    rw [← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun u hu => ?_
-    rw [uIcc_of_le zero_le_one] at hu
-    simp only [hg]
-    have e1 : ((x - x * u : ℝ) : ℂ) = ((x * (1 - u) : ℝ) : ℂ) := by push_cast; ring
-    rw [e1, Complex.ofReal_mul, Complex.ofReal_mul,
-      Complex.mul_cpow_ofReal_nonneg hx0 (by linarith [hu.2]),
-      Complex.mul_cpow_ofReal_nonneg hx0 hu.1, Complex.cpow_add _ _ hxc]
-    push_cast
-    ring_nf
-  have h3 : (∫ t in (0 : ℝ)..x, g t) = (x : ℂ) ^ (μ + α) * Complex.betaIntegral (μ + 1) α := by
-    rw [← h1, h2, Complex.real_smul, ← mul_assoc]
-    congr 1
-    have hp : (x : ℂ) ^ (μ + α) = x * (x : ℂ) ^ (α - 1 + μ) := by
-      rw [show μ + α = 1 + (α - 1 + μ) by ring, Complex.cpow_add _ _ hxc, Complex.cpow_one]
-    exact hp.symm
-  rw [h3]
-  have hb := Complex.Gamma_mul_Gamma_eq_betaIntegral (s := μ + 1) (t := α)
-    (by simp; linarith) hα
-  have hG : Complex.Gamma α ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hα
-  have hG2 : Complex.Gamma (μ + 1 + α) ≠ 0 :=
-    Complex.Gamma_ne_zero_of_re_pos (by simp; linarith)
-  have e : μ + α + 1 = μ + 1 + α := by ring
-  rw [e]
-  field_simp
-  linear_combination (-(x : ℂ) ^ (μ + α)) * hb
-
-/-- The shifted Beta integral `∫_u^x (x-t)^{α-1} (t-u)^{β-1} dt = B(α,β) (x-u)^{α+β-1}`. -/
-private lemma integral_cpow_mul_cpow_shift {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.re) {u x : ℝ}
-    (hux : u < x) :
-    ∫ t in u..x, ((x - t : ℝ) : ℂ) ^ (α - 1) * ((t - u : ℝ) : ℂ) ^ (β - 1) =
-      Complex.Gamma α * Complex.Gamma β / Complex.Gamma (α + β) *
-        ((x - u : ℝ) : ℂ) ^ (α + β - 1) := by
-  have h := fractionalIntegral_cpow (α := α) (μ := β - 1) hα (by simp; linarith)
-    (sub_pos.mpr hux)
-  unfold fractionalIntegral at h
-  have hs := intervalIntegral.integral_comp_sub_right
-    (fun s : ℝ => (((x - u) - s : ℝ) : ℂ) ^ (α - 1) * (s : ℂ) ^ (β - 1)) u (a := u) (b := x)
-  simp only [sub_self] at hs
-  have he : (fun t : ℝ => ((x - t : ℝ) : ℂ) ^ (α - 1) * ((t - u : ℝ) : ℂ) ^ (β - 1)) =
-      fun t => (((x - u) - (t - u) : ℝ) : ℂ) ^ (α - 1) * ((t - u : ℝ) : ℂ) ^ (β - 1) := by
-    funext t; congr 3; ring
-  rw [he, hs]
-  have hg : Complex.Gamma α ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hα
-  rw [inv_mul_eq_iff_eq_mul₀ hg] at h
-  rw [h, show β - 1 + 1 = β by ring, show β - 1 + α + 1 = α + β by ring,
-    show β - 1 + α = α + β - 1 by ring]
-  field_simp
 
 /-- `∫₀^t (t - u)^{b-1} du = t^b/b` for `b > 0`, `t ≥ 0`. -/
 private lemma integral_sub_rpow {b t : ℝ} (hb : 0 < b) :
@@ -239,61 +172,18 @@ theorem fractionalIntegral_fractionalIntegral {α β : ℂ} (hα : 0 < α.re) (h
             (x - p.1) ^ (α.re - 1) * (p.1 - p.2) ^ (β.re - 1) * M := by gcongr
         _ = _ := by ring
     · simp
-  have hA : ∀ t ∈ Ioo 0 x, ∫ u, G (t, u) ∂μ =
-      ((x - t : ℝ) : ℂ) ^ (α - 1) * ∫ u in (0 : ℝ)..t, ((t - u : ℝ) : ℂ) ^ (β - 1) * f u := by
-    intro t ht
-    have he : (fun u => G (t, u)) = (Iio t).indicator
-        (fun u => ((x - t : ℝ) : ℂ) ^ (α - 1) * (((t - u : ℝ) : ℂ) ^ (β - 1) * f u)) := by
-      funext u
-      simp only [hG, hK, indicator, mem_Iio]
-      split_ifs <;> ring
-    rw [he, integral_indicator measurableSet_Iio, hμ,
-      Measure.restrict_restrict measurableSet_Iio,
-      show Iio t ∩ Ioo 0 x = Ioo 0 t by
-        ext u; simp only [mem_inter_iff, mem_Iio, mem_Ioo]
-        constructor
-        · rintro ⟨h1, h2, _⟩; exact ⟨h2, h1⟩
-        · rintro ⟨h1, h2⟩; exact ⟨h2, h1, h2.trans ht.2⟩,
-      integral_const_mul, intervalIntegral.integral_of_le ht.1.le, integral_Ioc_eq_integral_Ioo]
-  have hB : ∀ u ∈ Ioo 0 x, ∫ t, G (t, u) ∂μ =
-      Complex.Gamma α * Complex.Gamma β / Complex.Gamma (α + β) *
-        (((x - u : ℝ) : ℂ) ^ (α + β - 1) * f u) := by
-    intro u hu
-    have he : (fun t => G (t, u)) = (Ioi u).indicator
-        (fun t => ((x - t : ℝ) : ℂ) ^ (α - 1) * ((t - u : ℝ) : ℂ) ^ (β - 1) * f u) := by
-      funext t
-      simp only [hG, hK, indicator, mem_Ioi]
-      split_ifs <;> ring
-    rw [he, integral_indicator measurableSet_Ioi, hμ,
-      Measure.restrict_restrict measurableSet_Ioi, integral_mul_const,
-      show Ioi u ∩ Ioo 0 x = Ioo u x by
-        ext t; simp only [mem_inter_iff, mem_Ioi, mem_Ioo]
-        constructor
-        · rintro ⟨h1, _, h2⟩; exact ⟨h1, h2⟩
-        · rintro ⟨h1, h2⟩; exact ⟨h1, hu.1.trans h1, h2⟩,
-      ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hu.2.le,
-      integral_cpow_mul_cpow_shift hα hβ hu.2]
-    ring
-  have hΓα : Complex.Gamma α ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hα
-  have hΓβ : Complex.Gamma β ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hβ
-  have hΓ : Complex.Gamma (α + β) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by simp; linarith)
-  have hL : ∫ t in (0 : ℝ)..x, ((x - t : ℝ) : ℂ) ^ (α - 1) * fractionalIntegral β f t =
-      (Complex.Gamma β)⁻¹ * ∫ t, ∫ u, G (t, u) ∂μ ∂μ := by
-    rw [intervalIntegral.integral_of_le hx.le, integral_Ioc_eq_integral_Ioo, hμ,
-      ← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ioo fun t ht => ?_
-    rw [← hμ, hA t ht, fractionalIntegral]
-    ring
-  have hswap := integral_integral_swap (μ := μ) (ν := μ) (f := fun t u => G (t, u)) hGi
-  have hR : ∫ u, ∫ t, G (t, u) ∂μ ∂μ = Complex.Gamma α * Complex.Gamma β /
-      Complex.Gamma (α + β) * ∫ u in (0 : ℝ)..x, ((x - u : ℝ) : ℂ) ^ (α + β - 1) * f u := by
-    rw [intervalIntegral.integral_of_le hx.le, integral_Ioc_eq_integral_Ioo, ← integral_const_mul,
-      hμ]
-    exact setIntegral_congr_fun measurableSet_Ioo fun u hu => by rw [← hμ, hB u hu]
-  conv_lhs => rw [fractionalIntegral]
-  rw [hL, hswap, hR]
-  conv_rhs => rw [fractionalIntegral]
-  field_simp
+  have hGrest : IntegrableOn G (Ioo 0 x ×ˢ Ioo 0 x) := by
+    rwa [hμ, Measure.prod_restrict, ← Measure.volume_eq_prod] at hGi
+  apply fractionalIntegral_fractionalIntegral_of_integrable hα hβ hx.le f hfm
+  refine ((integrable_indicator_iff (measurableSet_Ioo.prod measurableSet_Ioo)).mpr hGrest).congr
+    (Eventually.of_forall fun p => ?_)
+  have he : p ∈ Ioo 0 x ×ˢ Ioo 0 x ∧ p.2 < p.1 ↔ 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < x := by
+    constructor
+    · rintro ⟨⟨ht, hu⟩, h⟩
+      exact ⟨hu.1, h, ht.2⟩
+    · rintro ⟨hu, h, ht⟩
+      exact ⟨⟨⟨hu.trans h, ht⟩, ⟨hu, h.trans ht⟩⟩, h⟩
+  simp only [hG, hK, indicator, ite_mul, zero_mul, ← he, ite_and]
 
 /-- DLMF 1.15.49–1.15.50: if `f(t) = ∑ a_k t^k` on `[0, x]` with `∑ |a_k| x^k < ∞`, then
 `I^α f(x) = ∑ k!/Γ(k+α+1) a_k x^{k+α}` for `ℜα > 0`, `x > 0`. -/
@@ -541,14 +431,9 @@ private lemma iteratedDeriv_ofReal_cpow (c : ℂ) (k : ℕ) {y : ℝ} (hy : 0 < 
         fun y : ℝ => (descPochhammer ℂ k).eval c * (y : ℂ) ^ (c - k) := by
       filter_upwards [Ioi_mem_nhds hy] with z hz using ih hz
     rw [iteratedDeriv_succ, hev.deriv_eq, deriv_const_mul_field, descPochhammer_succ_eval]
-    rcases eq_or_ne (c - k) 0 with h | h
-    · have : (fun y : ℝ => (y : ℂ) ^ (c - k)) = fun _ => 1 := by
-        funext z; rw [h, Complex.cpow_zero]
-      rw [this, deriv_const, h]
-      simp
-    · rw [Complex.deriv_ofReal_cpow_const hy.ne' h]
-      push_cast
-      ring_nf
+    rw [Complex.deriv_ofReal_cpow_const (c - k) hy.ne']
+    push_cast
+    ring_nf
 
 /-- The power rule for the fractional derivative: `D^γ t^μ = Γ(μ+1)/Γ(μ-γ+1) x^{μ-γ}` for
 `ℜμ > -1` and `x > 0`. -/
@@ -649,7 +534,7 @@ theorem fractionalDerivative_half_deriv_ne :
   have hD : deriv (fun x : ℝ => (x : ℂ) ^ (1 / 2 : ℂ)) =ᶠ[𝓝 (1 : ℝ)]
       (fun x : ℝ => (1 / 2 : ℂ) * (x : ℂ) ^ (-(1 / 2) : ℂ)) := by
     filter_upwards [Ioi_mem_nhds (by norm_num : (0 : ℝ) < 1)] with x hx
-    rw [Complex.deriv_ofReal_cpow_const hx.ne' (by norm_num)]
+    rw [Complex.deriv_ofReal_cpow_const (1 / 2) hx.ne']
     norm_num
   have hDD : iteratedDeriv 2 (fun x : ℝ => (x : ℂ) ^ (1 / 2 : ℂ)) 1 = -(1 / 4 : ℂ) := by
     rw [iteratedDeriv_succ, iteratedDeriv_one,

@@ -495,7 +495,7 @@ theorem CubicTransformation.cube_root {y : ℂ} (hy : ‖y - 1‖ < 1 / 5) : (y 
     rw [harg, ← h6]; exact Real.arcsin_le_arcsin hs.2
   have hlo : -(π / 6) ≤ arg y := by
     rw [harg, ← h6, ← Real.arcsin_neg]; exact Real.arcsin_le_arcsin (by linarith)
-  have := pow_cpow_nat_inv (x := y) (n := 3) (by norm_num) (by push_cast; linarith [Real.pi_pos])
+  have := pow_cpow_nat_inv (x := y) (n := 3) (by push_cast; linarith [Real.pi_pos])
     (by push_cast; linarith [Real.pi_pos])
   simpa using this
 

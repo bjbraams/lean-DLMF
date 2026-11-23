@@ -903,7 +903,7 @@ theorem RotatedExpansions.sector_le {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π) :
           (π / 2 - δ / 4) ⊔
       RotatedExpansions.filter (-(π - δ / 4)) (π / 2 - δ / 4) ⊔
       RotatedExpansions.filter (π - δ / 4) (π / 2 - δ / 4) := by
-  simp only [RotatedExpansions.filter, airySector, ← inf_sup_left, sup_principal]
+  simp only [RotatedExpansions.filter, airySector, DLMF.Core.sector, ← inf_sup_left, sup_principal]
   refine inf_le_inf_left _ (principal_mono.mpr ?_)
   rintro z ⟨hz, harg⟩
   have ha := abs_le.mp harg

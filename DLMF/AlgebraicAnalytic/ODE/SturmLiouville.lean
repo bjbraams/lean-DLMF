@@ -8,6 +8,13 @@ module
 public import DLMF.AlgebraicAnalytic.ODE.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+
 /-!
 # Sturm–Liouville systems and the Liouville normal form (DLMF §1.13(viii))
 
@@ -31,12 +38,14 @@ given by hypotheses, so that no new definitions are needed.
 DLMF §1.13(viii) also says that periodic boundary conditions are carried to periodic ones. This
 holds only when `pρ`, its derivative and `ρ/p` agree at `a` and `b` (for example for
 `(b - a)`-periodic coefficients), since `w(0) = m(a) u(a)` and `w(c) = m(b) u(b)`; the periodic
-statement carries these hypotheses.
+statement carries these hypotheses. The normal-form calculation uses the local inverse
+theorem for `T` and the transformed flux `m w' - w m' = (p u') ∘ X`.
 -/
 
 public noncomputable section
 
-open Set
+open Set Filter
+open scoped Topology ContDiff
 
 namespace DLMF.AlgebraicAnalytic
 
@@ -54,6 +63,9 @@ theorem regularSL_eigenvalues {p q ρ : ℝ → ℝ} {a b α α' β β' : ℝ} (
       ∀ c, ({lam | IsRegularSLEigenvalue p q ρ a b α α' β β' lam} ∩ Iio c).Finite := by
   sorry
 
+-- The continuity of q is part of the stated regularity assumptions. The flux identity
+-- uses the equation pointwise.
+set_option linter.unusedVariables false in
 /-- DLMF 1.13.29–1.13.31 (Liouville normal form): let `p, ρ > 0` be of class `C²` and `q`
 continuous on `(a, b)`, let `T` be a primitive of `√(ρ/p)` on `(a, b)` with `X` its inverse
 (`T(X t) = t`, `X t ∈ (a, b)` for `t ∈ T '' (a, b)`), and `m = (pρ)^{1/4}`. If `u` solves
@@ -72,7 +84,138 @@ theorem liouville_normal_form {p q ρ T X u : ℝ → ℝ} {a b lam : ℝ}
       DifferentiableAt ℝ w t ∧
         HasDerivAt (deriv w)
           (-(lam - (q (X t) / ρ (X t) + (m t)⁻¹ * iteratedDeriv 2 m t)) * w t) t := by
-  sorry
+  let J := Ioo a b
+  let V := T '' J
+  let D (x : ℝ) := Real.sqrt (ρ x / p x)
+  let M (x : ℝ) := (p x * ρ x) ^ (1 / 4 : ℝ)
+  have hDpos (x : ℝ) (hx : x ∈ J) : 0 < D x :=
+    Real.sqrt_pos.2 (div_pos (hpos x hx).2 (hpos x hx).1)
+  have hDiffD : ContDiffOn ℝ 1 D J :=
+    ((hρ.of_le (by norm_num : (1 : ℕ∞ω) ≤ 2)).div (hp.of_le (by norm_num))
+      (fun x hx => (hpos x hx).1.ne')).sqrt
+      (fun x hx => (div_pos (hpos x hx).2 (hpos x hx).1).ne')
+  have hDiffM : ContDiffOn ℝ 2 M J :=
+    (hp.mul hρ).rpow_const_of_ne (fun x hx => (mul_pos (hpos x hx).1 (hpos x hx).2).ne')
+  have hDiffT : DifferentiableOn ℝ T J := fun x hx =>
+    (hT x hx).differentiableAt.differentiableWithinAt
+  have hTmono : StrictMonoOn T J :=
+    strictMonoOn_of_hasDerivWithinAt_pos (convex_Ioo a b) hDiffT.continuousOn
+      (fun x hx => (hT x (interior_subset hx)).hasDerivWithinAt)
+      (fun x hx => hDpos x (interior_subset hx))
+  have hTC : ContDiffOn ℝ 1 T J := by
+    rw [show (1 : ℕ∞ω) = 0 + 1 by norm_num, contDiffOn_succ_iff_deriv_of_isOpen isOpen_Ioo]
+    refine ⟨hDiffT, fun h => by norm_num at h, ?_⟩
+    exact (hDiffD.of_le (by norm_num : (0 : ℕ∞ω) ≤ 1)).congr fun x hx => (hT x hx).deriv
+  have hTS (x : ℝ) (hx : x ∈ J) : HasStrictDerivAt T (D x) x :=
+    (hTC.contDiffAt (isOpen_Ioo.mem_nhds hx)).hasStrictDerivAt (hT x hx) (by norm_num)
+  have hV : IsOpen V := by
+    apply isOpen_iff_mem_nhds.mpr
+    rintro z ⟨x, hx, rfl⟩
+    rw [← (hTS x hx).map_nhds_eq (hDpos x hx).ne']
+    exact Filter.image_mem_map (isOpen_Ioo.mem_nhds hx)
+  have hXD (t : ℝ) (ht : t ∈ V) : HasDerivAt X (D (X t))⁻¹ t := by
+    obtain ⟨hx, htback⟩ := hX t ht
+    have hXlt : ∀ᶠ y in 𝓝 (X t), X (T y) = y := by
+      filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy
+      have hy' : T y ∈ V := ⟨y, hy, rfl⟩
+      exact hTmono.injOn (hX _ hy').1 hy (hX _ hy').2
+    simpa only [htback] using
+      ((hTS (X t) hx).to_local_left_inverse (hDpos _ hx).ne' hXlt).hasDerivAt
+  have hMscale (x : ℝ) (hx : x ∈ J) :
+      M x ^ 2 * (D x)⁻¹ = p x ∧ ρ x * (D x)⁻¹ = M x ^ 2 := by
+    obtain ⟨hp0, hρ0⟩ := hpos x hx
+    have hρρ : Real.sqrt (ρ x) ≠ 0 := (Real.sqrt_pos.2 hρ0).ne'
+    have hM2 : M x ^ 2 = Real.sqrt (p x) * Real.sqrt (ρ x) := by
+      dsimp only [M]
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (mul_nonneg hp0.le hρ0.le)]
+      norm_num only [Nat.cast_ofNat]
+      rw [← Real.sqrt_eq_rpow, Real.sqrt_mul hp0.le]
+    rw [hM2]
+    dsimp only [D]
+    rw [Real.sqrt_div hρ0.le, inv_div]
+    constructor
+    · calc
+        _ = Real.sqrt (p x) * Real.sqrt (p x) := by field_simp
+        _ = p x := Real.mul_self_sqrt hp0.le
+    · calc
+        _ = (Real.sqrt (ρ x) * Real.sqrt (ρ x)) * (Real.sqrt (p x) / Real.sqrt (ρ x)) := by
+          rw [Real.mul_self_sqrt hρ0.le]
+        _ = _ := by field_simp
+  have huD (x : ℝ) (hx : x ∈ J) : DifferentiableAt ℝ (deriv u) x := by
+    have hp0 := (hpos x hx).1.ne'
+    have hd := ((hu x hx).2.differentiableAt.div
+      ((hp.contDiffAt (isOpen_Ioo.mem_nhds hx)).differentiableAt (by norm_num)) hp0)
+    apply hd.congr_of_eventuallyEq
+    filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy
+    exact (mul_div_cancel_left₀ _ (hpos y hy).1.ne').symm
+  intro t ht
+  let m (t : ℝ) := M (X t)
+  let w (t : ℝ) := u (X t) * m t
+  change DifferentiableAt ℝ w t ∧
+    HasDerivAt (deriv w)
+      (-(lam - (q (X t) / ρ (X t) + (m t)⁻¹ * iteratedDeriv 2 m t)) * w t) t
+  have hx := (hX t ht).1
+  have hMD {s : ℝ} (hs : s ∈ V) :
+      HasDerivAt m (deriv M (X s) * (D (X s))⁻¹) s := by
+    have hd := (hDiffM.contDiffAt (isOpen_Ioo.mem_nhds (hX s hs).1)).differentiableAt (by norm_num)
+    exact hd.hasDerivAt.comp s (hXD s hs)
+  have huX {s : ℝ} (hs : s ∈ V) :
+      HasDerivAt (fun r => u (X r)) (deriv u (X s) * (D (X s))⁻¹) s :=
+    (hu _ (hX s hs).1).1.hasDerivAt.comp s (hXD s hs)
+  have hwD {s : ℝ} (hs : s ∈ V) :
+      HasDerivAt w (deriv u (X s) * (D (X s))⁻¹ * m s + u (X s) * deriv m s) s := by
+    simpa only [← (hMD hs).deriv] using (huX hs).fun_mul (hMD hs)
+  have hDinv : DifferentiableAt ℝ (fun s => (D (X s))⁻¹) t := by
+    refine (((hDiffD.contDiffAt (isOpen_Ioo.mem_nhds hx)).differentiableAt
+      (by norm_num)).comp t (hXD t ht).differentiableAt).inv (hDpos _ hx).ne'
+  have hMd : DifferentiableAt ℝ (deriv m) t := by
+    have hM' : ContDiffAt ℝ 1 (deriv M) (X t) :=
+      (hDiffM.contDiffAt (isOpen_Ioo.mem_nhds hx)).derivWithin (by norm_num)
+    have h' : DifferentiableAt ℝ (fun s => deriv M (X s) * (D (X s))⁻¹) t :=
+      ((hM'.differentiableAt (by norm_num)).comp t (hXD t ht).differentiableAt).mul hDinv
+    apply h'.congr_of_eventuallyEq
+    filter_upwards [hV.mem_nhds ht] with s hs
+    exact (hMD hs).deriv
+  have hWd : DifferentiableAt ℝ (deriv w) t := by
+    have h' := ((((huD (X t) hx).comp t (hXD t ht).differentiableAt).mul hDinv).mul
+      (hMD ht).differentiableAt).add ((huX ht).differentiableAt.mul hMd)
+    apply h'.congr_of_eventuallyEq
+    filter_upwards [hV.mem_nhds ht] with s hs
+    exact (hwD hs).deriv
+  have hFlux : (fun s => m s * deriv w s - w s * deriv m s) =ᶠ[𝓝 t]
+      fun s => p (X s) * deriv u (X s) := by
+    filter_upwards [hV.mem_nhds ht] with s hs
+    rw [(hwD hs).deriv]
+    calc
+      _ = (m s ^ 2 * (D (X s))⁻¹) * deriv u (X s) := by dsimp only [w]; ring
+      _ = _ := by rw [(hMscale (X s) (hX s hs).1).1]
+  have hLeft := ((hMD ht).fun_mul hWd.hasDerivAt).sub
+    ((hwD ht).fun_mul hMd.hasDerivAt)
+  have hRight :=
+    (((hu _ hx).2.comp t (hXD t ht)).congr_of_eventuallyEq hFlux)
+  have hbal : m t * deriv (deriv w) t - w t * deriv (deriv m) t =
+      ((q (X t) - lam * ρ (X t)) * u (X t)) * (D (X t))⁻¹ := by
+    have heq := hLeft.unique hRight
+    rw [← (hMD ht).deriv, ← (hwD ht).deriv] at heq
+    linear_combination heq
+  refine ⟨(hwD ht).differentiableAt, hWd.hasDerivAt.congr_deriv ?_⟩
+  rw [iteratedDeriv_succ, iteratedDeriv_one]
+  have hm0 : m t ≠ 0 := (Real.rpow_pos_of_pos (mul_pos (hpos _ hx).1 (hpos _ hx).2) _).ne'
+  have hρ0 := (hpos _ hx).2.ne'
+  have hρm : ρ (X t) * (D (X t))⁻¹ = m t ^ 2 := (hMscale _ hx).2
+  have hbal' : m t * deriv (deriv w) t - w t * deriv (deriv m) t =
+      (q (X t) / ρ (X t) - lam) * u (X t) * m t ^ 2 := by
+    rw [hbal, ← hρm]
+    field_simp
+  have hwval : w t = u (X t) * m t := rfl
+  apply mul_left_cancel₀ hm0
+  calc
+    _ = w t * deriv (deriv m) t + (q (X t) / ρ (X t) - lam) * u (X t) * m t ^ 2 := by
+      linarith only [hbal']
+    _ = _ := by
+      rw [hwval]
+      field_simp [hm0]
+      ring
 
 /-- DLMF §1.13(viii), the nodes: if `T` maps `(a, b)` bijectively onto `(0, c)` and
 `w(T x) = u(x) m(x)` with `m > 0`, then `u` on `(a, b)` and `w` on `(0, c)` have the same

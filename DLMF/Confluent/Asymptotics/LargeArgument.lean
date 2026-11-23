@@ -380,7 +380,7 @@ theorem hasAsymptoticExpansion_kummerU_sector_of_re_pos {a b : ℂ} (ha : 0 < a.
     rw [kummerU_laplace ha hre]
     congr 1
     refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
-    simp only [hFdef, smul_eq_mul]
+    simp only [hFdef]
     ring_nf
   · funext n
     have hG : Gamma (a + n) / Gamma a = pochhammer a n := Gamma_add_nat_div_Gamma_eq (n := n) a ha'
@@ -607,6 +607,214 @@ theorem isBigO_ofReal_mul_of_isBigO_exp_mul_cpow {f : ℝ → ℂ} {c : ℂ}
   ((isBigO_refl (fun x : ℝ => (x : ℂ)) atTop).mul h).congr' EventuallyEq.rfl
     (by filter_upwards [eventually_gt_atTop 0] with x hx using ofReal_mul_exp_mul_cpow hx c)
 
+/-- Exponential-power scales are ordered by the real part of the power exponent. -/
+private theorem isBigO_exp_mul_cpow_at_large_norm {X : Type*} {l : Filter X}
+    {z : X → ℂ} (hz : ∀ᶠ x in l, 1 ≤ ‖z x‖) {c d : ℂ} (h : c.re ≤ d.re) :
+    (fun x => exp (z x) * z x ^ c) =O[l] (fun x => exp (z x) * z x ^ d) := by
+  refine IsBigO.of_bound (Real.exp (Real.pi * |(c - d).im|)) ?_
+  filter_upwards [hz] with x hx
+  have hx₀ : z x ≠ 0 := norm_pos_iff.mp (zero_lt_one.trans_le hx)
+  have h₁ : ‖z x ^ (c - d)‖ ≤ Real.exp (Real.pi * |(c - d).im|) := by
+    rw [norm_cpow_of_ne_zero hx₀, div_eq_mul_inv, ← Real.exp_neg]
+    have hsmall : ‖z x‖ ^ (c - d).re ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos hx (by simpa only [sub_re, sub_nonpos] using h)
+    have harg : -(arg (z x) * (c - d).im) ≤ Real.pi * |(c - d).im| := by
+      calc
+        _ ≤ |arg (z x) * (c - d).im| := neg_le_abs _
+        _ = _ := abs_mul _ _
+        _ ≤ _ := mul_le_mul_of_nonneg_right (abs_arg_le_pi _) (abs_nonneg _)
+    exact (mul_le_mul_of_nonneg_right hsmall (Real.exp_pos _).le).trans
+      (by rw [one_mul]; exact Real.exp_le_exp.2 harg)
+  have h₂ : exp (z x) * z x ^ c = (z x) ^ (c - d) * (exp (z x) * z x ^ d) := by
+    rw [mul_left_comm (z x ^ (c - d)), ← Complex.cpow_add _ _ hx₀, sub_add_cancel]
+  rw [h₂, norm_mul]
+  exact mul_le_mul_of_nonneg_right h₁ (norm_nonneg _)
+
+/-- Multiplying a Kummer exponential scale by its argument increases the exponent by one. -/
+private theorem mul_exp_mul_cpow_of_ne_zero {z : ℂ} (hz : z ≠ 0) (c : ℂ) :
+    z * (exp z * z ^ c) = exp z * z ^ (c + 1) := by
+  rw [Complex.cpow_add _ _ hz, Complex.cpow_one]
+  ring
+
+/-- Multiplication by the argument shifts the power in a Kummer exponential scale. -/
+private theorem isBigO_mul_of_isBigO_exp_mul_cpow {X : Type*} {l : Filter X}
+    {z : X → ℂ} (hz : ∀ᶠ x in l, 1 ≤ ‖z x‖) {f : X → ℂ} {c : ℂ}
+    (h : f =O[l] fun x => exp (z x) * z x ^ c) :
+    (fun x => z x * f x) =O[l] fun x => exp (z x) * z x ^ (c + 1) := by
+  refine ((isBigO_refl z l).mul h).congr' EventuallyEq.rfl ?_
+  filter_upwards [hz] with x hx
+  have hx₀ : z x ≠ 0 := norm_pos_iff.mp (zero_lt_one.trans_le hx)
+  exact mul_exp_mul_cpow_of_ne_zero hx₀ c
+
+/-- The downward step in `a`, from the regularized 13.3.4. -/
+private theorem hasAsymptoticExpansion_regularizedConfluent_sub_one_of_eventually_one_le_norm
+    {X : Type*} {l : Filter X} {z : X → ℂ} {a b : ℂ} (hz : ∀ᶠ x in l, 1 ≤ ‖z x‖)
+    (h1 : HasAsymptoticExpansion l
+      (fun (n : ℕ) (x : X) => exp (z x) * z x ^ (a - b - n))
+      (kummerCoeff a b) (fun x : X => regularizedHGFun {a} {b} (z x)))
+    (h2 : HasAsymptoticExpansion l
+      (fun (n : ℕ) (x : X) => exp (z x) * z x ^ (a - (b + 1) - n))
+      (kummerCoeff a (b + 1)) (fun x : X => regularizedHGFun {a} {b + 1} (z x))) :
+    HasAsymptoticExpansion l
+      (fun (n : ℕ) (x : X) => exp (z x) * z x ^ (a - 1 - b - n))
+      (kummerCoeff (a - 1) b) (fun x : X => regularizedHGFun {a - 1} {b} (z x)) := by
+  intro N
+  have hA := (h1 (N + 1)).trans (isBigO_exp_mul_cpow_at_large_norm hz
+    (c := a - b - ((N + 1 : ℕ) : ℂ)) (d := a - 1 - b - N) (by simp; linarith))
+  have hB := (isBigO_mul_of_isBigO_exp_mul_cpow hz (h2 (N + 1))).trans
+    (isBigO_exp_mul_cpow_at_large_norm hz (c := a - (b + 1) - ((N + 1 : ℕ) : ℂ) + 1)
+      (d := a - 1 - b - N) (by simp; linarith))
+  refine (hA.sub hB).congr' ?_ EventuallyEq.rfl
+  filter_upwards [hz] with x hx
+  have hx₀ : z x ≠ 0 := norm_pos_iff.mp (zero_lt_one.trans_le hx)
+  have hrel := regularizedConfluent_contiguous_shift_a a b (z x)
+  have hmul : ∀ n : ℕ, z x * (exp (z x) * z x ^ (a - (b + 1) - n)) =
+      exp (z x) * z x ^ (a - b - n) := fun n => by
+    rw [mul_exp_mul_cpow_of_ne_zero hx₀]; ring_nf
+  have hsh : ∀ n : ℕ, exp (z x) * z x ^ (a - b - ((n + 1 : ℕ) : ℂ)) =
+      exp (z x) * z x ^ (a - 1 - b - n) := fun n => by push_cast; ring_nf
+  have hsum : ∑ n ∈ Finset.range N, exp (z x) * z x ^ (a - 1 - b - n) *
+      kummerCoeff (a - 1) b n =
+      ∑ n ∈ Finset.range (N + 1), exp (z x) * z x ^ (a - b - n) * kummerCoeff a b n -
+        z x * ∑ n ∈ Finset.range (N + 1),
+          exp (z x) * z x ^ (a - (b + 1) - n) * kummerCoeff a (b + 1) n := by
+    simp only [Finset.mul_sum, ← mul_assoc, hmul]
+    rw [← Finset.sum_sub_distrib, Finset.sum_range_succ']
+    simp only [kummerCoeff_zero, sub_self, add_zero, Nat.cast_zero, sub_zero, ← mul_sub, ← hsh,
+      kummerCoeff_sub_one]
+  simp only [smul_eq_mul] at hsum ⊢
+  rw [hsum]
+  linear_combination hrel
+
+/-- The downward step in `b`, from the regularized 13.3.2. -/
+private theorem hasAsymptoticExpansion_regularizedConfluent_b_sub_one_of_eventually_one_le_norm
+    {X : Type*} {l : Filter X} {z : X → ℂ} {a b : ℂ} (hz : ∀ᶠ x in l, 1 ≤ ‖z x‖)
+    (h1 : HasAsymptoticExpansion l
+      (fun (n : ℕ) (x : X) => exp (z x) * z x ^ (a - b - n))
+      (kummerCoeff a b) (fun x : X => regularizedHGFun {a} {b} (z x)))
+    (h2 : HasAsymptoticExpansion l
+      (fun (n : ℕ) (x : X) => exp (z x) * z x ^ (a - (b + 1) - n))
+      (kummerCoeff a (b + 1)) (fun x : X => regularizedHGFun {a} {b + 1} (z x))) :
+    HasAsymptoticExpansion l
+      (fun (n : ℕ) (x : X) => exp (z x) * z x ^ (a - (b - 1) - n))
+      (kummerCoeff a (b - 1)) (fun x : X => regularizedHGFun {a} {b - 1} (z x)) := by
+  intro N
+  have hNre : ((N : ℂ) - 1).re ≤ ((N - 1 : ℕ) : ℂ).re := by
+    simp only [Complex.sub_re, Complex.natCast_re, Complex.one_re]
+    have : (N : ℝ) ≤ ((N - 1 : ℕ) : ℝ) + 1 := by exact_mod_cast (by omega : N ≤ N - 1 + 1)
+    linarith
+  have hA := (isBigO_mul_of_isBigO_exp_mul_cpow hz (h1 N)).trans
+    (isBigO_exp_mul_cpow_at_large_norm hz (c := a - b - N + 1)
+      (d := a - (b - 1) - N) (by simp; linarith))
+  have hB := ((h1 (N - 1)).trans (isBigO_exp_mul_cpow_at_large_norm hz
+    (c := a - b - ((N - 1 : ℕ) : ℂ)) (d := a - (b - 1) - N)
+      (by simp at hNre ⊢; linarith))).const_mul_left (b - 1)
+  have hC := ((isBigO_mul_of_isBigO_exp_mul_cpow hz (h2 (N - 1))).trans
+    (isBigO_exp_mul_cpow_at_large_norm hz (c := a - (b + 1) - ((N - 1 : ℕ) : ℂ) + 1)
+      (d := a - (b - 1) - N) (by simp at hNre ⊢; linarith))).const_mul_left (b - a)
+  refine ((hA.add hB).sub hC).congr' ?_ EventuallyEq.rfl
+  filter_upwards [hz] with x hx
+  have hx₀ : z x ≠ 0 := norm_pos_iff.mp (zero_lt_one.trans_le hx)
+  have hrel := regularizedConfluent_contiguous_b a b (z x)
+  have f1 : ∀ n : ℕ, z x * (exp (z x) * z x ^ (a - b - n)) =
+      exp (z x) * z x ^ (a - (b - 1) - n) := fun n => by
+    rw [mul_exp_mul_cpow_of_ne_zero hx₀]; ring_nf
+  have f2 : ∀ n : ℕ, exp (z x) * z x ^ (a - b - n) =
+      exp (z x) * z x ^ (a - (b - 1) - ((n + 1 : ℕ) : ℂ)) := fun n => by
+    push_cast; ring_nf
+  have f3 : ∀ n : ℕ, z x * (exp (z x) * z x ^ (a - (b + 1) - n)) =
+      exp (z x) * z x ^ (a - (b - 1) - ((n + 1 : ℕ) : ℂ)) := fun n => by
+    rw [mul_exp_mul_cpow_of_ne_zero hx₀]; push_cast; ring_nf
+  simp only [smul_eq_mul]
+  rcases N with _ | M
+  · simp only [Finset.range_zero, Finset.sum_empty, sub_zero, zero_tsub]
+    linear_combination -hrel
+  · have hterm : ∀ m ∈ Finset.range M,
+        exp (z x) * z x ^ (a - (b - 1) - ((m + 1 : ℕ) : ℂ)) *
+          kummerCoeff a (b - 1) (m + 1) =
+        z x * (exp (z x) * z x ^ (a - b - ((m + 1 : ℕ) : ℂ)) *
+          kummerCoeff a b (m + 1)) +
+        (b - 1) * (exp (z x) * z x ^ (a - b - m) * kummerCoeff a b m) -
+        (b - a) * (z x * (exp (z x) * z x ^ (a - (b + 1) - m) *
+          kummerCoeff a (b + 1) m)) := by
+      intro m _
+      have e1 := f1 (m + 1)
+      have e2 := f2 m
+      have e3 := f3 m
+      rw [kummerCoeff_b_sub_one]
+      linear_combination (-kummerCoeff a b (m + 1)) * e1 - (b - 1) * kummerCoeff a b m * e2 +
+        (b - a) * kummerCoeff a (b + 1) m * e3
+    have hsum : ∑ n ∈ Finset.range (M + 1), exp (z x) * z x ^ (a - (b - 1) - n) *
+        kummerCoeff a (b - 1) n =
+        z x * ∑ n ∈ Finset.range (M + 1), exp (z x) * z x ^ (a - b - n) *
+          kummerCoeff a b n +
+        (b - 1) * ∑ n ∈ Finset.range M, exp (z x) * z x ^ (a - b - n) *
+          kummerCoeff a b n -
+        (b - a) * (z x * ∑ n ∈ Finset.range M, exp (z x) * z x ^ (a - (b + 1) - n) *
+          kummerCoeff a (b + 1) n) := by
+      rw [Finset.sum_range_succ', Finset.sum_congr rfl hterm, Finset.mul_sum,
+        Finset.sum_range_succ' (fun n => z x * (exp (z x) * z x ^ (a - b - n) *
+          kummerCoeff a b n)), Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
+        Finset.sum_sub_distrib, Finset.sum_add_distrib]
+      have e0 := f1 0
+      simp only [kummerCoeff_zero, Nat.cast_zero] at e0 ⊢
+      linear_combination (-(Gamma a)⁻¹) * e0
+    simp only [Nat.add_sub_cancel]
+    rw [hsum]
+    linear_combination -hrel
+
+/-- The two Kummer contiguous relations extend an expansion from the Euler-integral range
+to all fixed parameters. The comparison only uses the large norm of the argument. -/
+theorem hasAsymptoticExpansion_regularizedConfluent_of_eventually_one_le_norm
+    {X : Type*} {l : Filter X} {z : X → ℂ} (hz : ∀ᶠ x in l, 1 ≤ ‖z x‖)
+    (hbase : ∀ a b : ℂ, 0 < a.re → 0 < (b - a).re →
+      HasAsymptoticExpansion l (fun (n : ℕ) x => exp (z x) * (z x) ^ (a - b - n))
+        (kummerCoeff a b) (fun x => regularizedHGFun {a} {b} (z x)))
+    (a b : ℂ) :
+    HasAsymptoticExpansion l (fun (n : ℕ) x => exp (z x) * (z x) ^ (a - b - n))
+      (kummerCoeff a b) (fun x => regularizedHGFun {a} {b} (z x)) := by
+  -- first all `b` with `re (b - a)` large, by lowering `a`
+  have hQ : ∀ m : ℕ, ∀ a b : ℂ, 0 < (a + m).re → (m : ℝ) < (b - a).re →
+      HasAsymptoticExpansion l (fun (n : ℕ) (x : X) => exp (z x) * (z x) ^ (a - b - n))
+        (kummerCoeff a b) (fun x : X => regularizedHGFun {a} {b} (z x)) := by
+    intro m
+    induction m with
+    | zero =>
+      intro a b ha hba
+      exact hbase a b (by simpa using ha) (by simpa using hba)
+    | succ m ih =>
+      intro a b ha hba
+      have ha1 : 0 < (a + 1 + m).re := by simp at ha ⊢; linarith
+      have hb1 : (m : ℝ) < (b - (a + 1)).re := by simp at hba ⊢; linarith
+      have hb2 : (m : ℝ) < (b + 1 - (a + 1)).re := by simp at hba ⊢; linarith
+      have h1 := ih (a + 1) b ha1 hb1
+      have h2 := ih (a + 1) (b + 1) ha1 hb2
+      have h :=
+        hasAsymptoticExpansion_regularizedConfluent_sub_one_of_eventually_one_le_norm hz h1 h2
+      simp only [add_sub_cancel_right] at h
+      refine h.congr_scale fun n => Eventually.of_forall fun x => ?_
+      ring_nf
+  obtain ⟨m, hm⟩ := exists_nat_gt (-a.re)
+  -- then lower `b`
+  have hR : ∀ k : ℕ, ∀ b : ℂ, (m : ℝ) < (b + k - a).re →
+      HasAsymptoticExpansion l (fun (n : ℕ) (x : X) => exp (z x) * (z x) ^ (a - b - n))
+        (kummerCoeff a b) (fun x : X => regularizedHGFun {a} {b} (z x)) := by
+    intro k
+    induction k with
+    | zero =>
+      intro b hb
+      exact hQ m a b (by simp; linarith) (by simpa using hb)
+    | succ k ih =>
+      intro b hb
+      have h1 := ih (b + 1) (by simp at hb ⊢; linarith)
+      have h2 := ih (b + 1 + 1) (by simp at hb ⊢; linarith)
+      have h :=
+        hasAsymptoticExpansion_regularizedConfluent_b_sub_one_of_eventually_one_le_norm hz h1 h2
+      simp only [add_sub_cancel_right] at h
+      exact h
+  obtain ⟨k, hk⟩ := exists_nat_gt ((m : ℝ) - (b - a).re)
+  exact hR k b (by simp only [Complex.sub_re] at hk; simp; linarith)
+
 /-- The downward step in `a`, from the regularized 13.3.4. -/
 theorem hasAsymptoticExpansion_regularizedConfluent_sub_one {a b : ℂ}
     (h1 : HasAsymptoticExpansion atTop
@@ -617,32 +825,12 @@ theorem hasAsymptoticExpansion_regularizedConfluent_sub_one {a b : ℂ}
       (kummerCoeff a (b + 1)) (fun x : ℝ => regularizedHGFun {a} {b + 1} (x : ℂ))) :
     HasAsymptoticExpansion atTop
       (fun (n : ℕ) (x : ℝ) => exp (x : ℂ) * (x : ℂ) ^ (a - 1 - b - n))
-      (kummerCoeff (a - 1) b) (fun x : ℝ => regularizedHGFun {a - 1} {b} (x : ℂ)) := by
-  intro N
-  have hA := (h1 (N + 1)).trans (isBigO_exp_mul_cpow (c := a - b - ((N + 1 : ℕ) : ℂ))
-    (d := a - 1 - b - N) (by simp; linarith))
-  have hB := (isBigO_ofReal_mul_of_isBigO_exp_mul_cpow (h2 (N + 1))).trans (isBigO_exp_mul_cpow
-    (c := a - (b + 1) - ((N + 1 : ℕ) : ℂ) + 1) (d := a - 1 - b - N) (by simp; linarith))
-  refine (hA.sub hB).congr' ?_ EventuallyEq.rfl
-  filter_upwards [eventually_gt_atTop 0] with x hx
-  have hrel := regularizedConfluent_contiguous_shift_a a b x
-  have hmul : ∀ n : ℕ, (x : ℂ) * (exp (x : ℂ) * (x : ℂ) ^ (a - (b + 1) - n)) =
-      exp (x : ℂ) * (x : ℂ) ^ (a - b - n) := fun n => by
-    rw [ofReal_mul_exp_mul_cpow hx]; ring_nf
-  have hsh : ∀ n : ℕ, exp (x : ℂ) * (x : ℂ) ^ (a - b - ((n + 1 : ℕ) : ℂ)) =
-      exp (x : ℂ) * (x : ℂ) ^ (a - 1 - b - n) := fun n => by push_cast; ring_nf
-  have hsum : ∑ n ∈ Finset.range N, exp (x : ℂ) * (x : ℂ) ^ (a - 1 - b - n) *
-      kummerCoeff (a - 1) b n =
-      ∑ n ∈ Finset.range (N + 1), exp (x : ℂ) * (x : ℂ) ^ (a - b - n) * kummerCoeff a b n -
-        (x : ℂ) * ∑ n ∈ Finset.range (N + 1),
-          exp (x : ℂ) * (x : ℂ) ^ (a - (b + 1) - n) * kummerCoeff a (b + 1) n := by
-    simp only [Finset.mul_sum, ← mul_assoc, hmul]
-    rw [← Finset.sum_sub_distrib, Finset.sum_range_succ']
-    simp only [kummerCoeff_zero, sub_self, add_zero, Nat.cast_zero, sub_zero, ← mul_sub, ← hsh,
-      kummerCoeff_sub_one]
-  simp only [smul_eq_mul] at hsum ⊢
-  rw [hsum]
-  linear_combination hrel
+      (kummerCoeff (a - 1) b) (fun x : ℝ => regularizedHGFun {a - 1} {b} (x : ℂ)) :=
+  hasAsymptoticExpansion_regularizedConfluent_sub_one_of_eventually_one_le_norm
+    (by
+      filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+      simpa only [Complex.norm_real, Real.norm_of_nonneg (zero_le_one.trans hx)] using hx)
+    h1 h2
 
 /-- The downward step in `b`, from the regularized 13.3.2. -/
 theorem hasAsymptoticExpansion_regularizedConfluent_b_sub_one {a b : ℂ}
@@ -654,68 +842,12 @@ theorem hasAsymptoticExpansion_regularizedConfluent_b_sub_one {a b : ℂ}
       (kummerCoeff a (b + 1)) (fun x : ℝ => regularizedHGFun {a} {b + 1} (x : ℂ))) :
     HasAsymptoticExpansion atTop
       (fun (n : ℕ) (x : ℝ) => exp (x : ℂ) * (x : ℂ) ^ (a - (b - 1) - n))
-      (kummerCoeff a (b - 1)) (fun x : ℝ => regularizedHGFun {a} {b - 1} (x : ℂ)) := by
-  intro N
-  have hNre : ((N : ℂ) - 1).re ≤ ((N - 1 : ℕ) : ℂ).re := by
-    simp only [Complex.sub_re, Complex.natCast_re, Complex.one_re]
-    have : (N : ℝ) ≤ ((N - 1 : ℕ) : ℝ) + 1 := by exact_mod_cast (by omega : N ≤ N - 1 + 1)
-    linarith
-  have hA := (isBigO_ofReal_mul_of_isBigO_exp_mul_cpow (h1 N)).trans
-    (isBigO_exp_mul_cpow (c := a - b - N + 1) (d := a - (b - 1) - N) (by simp; linarith))
-  have hB := ((h1 (N - 1)).trans (isBigO_exp_mul_cpow (c := a - b - ((N - 1 : ℕ) : ℂ))
-    (d := a - (b - 1) - N) (by simp at hNre ⊢; linarith))).const_mul_left (b - 1)
-  have hC := ((isBigO_ofReal_mul_of_isBigO_exp_mul_cpow (h2 (N - 1))).trans
-    (isBigO_exp_mul_cpow (c := a - (b + 1) - ((N - 1 : ℕ) : ℂ) + 1) (d := a - (b - 1) - N)
-      (by simp at hNre ⊢; linarith))).const_mul_left (b - a)
-  refine ((hA.add hB).sub hC).congr' ?_ EventuallyEq.rfl
-  filter_upwards [eventually_gt_atTop 0] with x hx
-  have hrel := regularizedConfluent_contiguous_b a b x
-  have f1 : ∀ n : ℕ, (x : ℂ) * (exp (x : ℂ) * (x : ℂ) ^ (a - b - n)) =
-      exp (x : ℂ) * (x : ℂ) ^ (a - (b - 1) - n) := fun n => by
-    rw [ofReal_mul_exp_mul_cpow hx]; ring_nf
-  have f2 : ∀ n : ℕ, exp (x : ℂ) * (x : ℂ) ^ (a - b - n) =
-      exp (x : ℂ) * (x : ℂ) ^ (a - (b - 1) - ((n + 1 : ℕ) : ℂ)) := fun n => by
-    push_cast; ring_nf
-  have f3 : ∀ n : ℕ, (x : ℂ) * (exp (x : ℂ) * (x : ℂ) ^ (a - (b + 1) - n)) =
-      exp (x : ℂ) * (x : ℂ) ^ (a - (b - 1) - ((n + 1 : ℕ) : ℂ)) := fun n => by
-    rw [ofReal_mul_exp_mul_cpow hx]; push_cast; ring_nf
-  simp only [smul_eq_mul]
-  rcases N with _ | M
-  · simp only [Finset.range_zero, Finset.sum_empty, sub_zero, zero_tsub]
-    linear_combination -hrel
-  · have hterm : ∀ m ∈ Finset.range M,
-        exp (x : ℂ) * (x : ℂ) ^ (a - (b - 1) - ((m + 1 : ℕ) : ℂ)) *
-          kummerCoeff a (b - 1) (m + 1) =
-        (x : ℂ) * (exp (x : ℂ) * (x : ℂ) ^ (a - b - ((m + 1 : ℕ) : ℂ)) *
-          kummerCoeff a b (m + 1)) +
-        (b - 1) * (exp (x : ℂ) * (x : ℂ) ^ (a - b - m) * kummerCoeff a b m) -
-        (b - a) * ((x : ℂ) * (exp (x : ℂ) * (x : ℂ) ^ (a - (b + 1) - m) *
-          kummerCoeff a (b + 1) m)) := by
-      intro m _
-      have e1 := f1 (m + 1)
-      have e2 := f2 m
-      have e3 := f3 m
-      rw [kummerCoeff_b_sub_one]
-      linear_combination (-kummerCoeff a b (m + 1)) * e1 - (b - 1) * kummerCoeff a b m * e2 +
-        (b - a) * kummerCoeff a (b + 1) m * e3
-    have hsum : ∑ n ∈ Finset.range (M + 1), exp (x : ℂ) * (x : ℂ) ^ (a - (b - 1) - n) *
-        kummerCoeff a (b - 1) n =
-        (x : ℂ) * ∑ n ∈ Finset.range (M + 1), exp (x : ℂ) * (x : ℂ) ^ (a - b - n) *
-          kummerCoeff a b n +
-        (b - 1) * ∑ n ∈ Finset.range M, exp (x : ℂ) * (x : ℂ) ^ (a - b - n) *
-          kummerCoeff a b n -
-        (b - a) * ((x : ℂ) * ∑ n ∈ Finset.range M, exp (x : ℂ) * (x : ℂ) ^ (a - (b + 1) - n) *
-          kummerCoeff a (b + 1) n) := by
-      rw [Finset.sum_range_succ', Finset.sum_congr rfl hterm, Finset.mul_sum,
-        Finset.sum_range_succ' (fun n => (x : ℂ) * (exp (x : ℂ) * (x : ℂ) ^ (a - b - n) *
-          kummerCoeff a b n)), Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
-        Finset.sum_sub_distrib, Finset.sum_add_distrib]
-      have e0 := f1 0
-      simp only [kummerCoeff_zero, Nat.cast_zero] at e0 ⊢
-      linear_combination (-(Gamma a)⁻¹) * e0
-    simp only [Nat.add_sub_cancel]
-    rw [hsum]
-    linear_combination -hrel
+      (kummerCoeff a (b - 1)) (fun x : ℝ => regularizedHGFun {a} {b - 1} (x : ℂ)) :=
+  hasAsymptoticExpansion_regularizedConfluent_b_sub_one_of_eventually_one_le_norm
+    (by
+      filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+      simpa only [Complex.norm_real, Real.norm_of_nonneg (zero_le_one.trans hx)] using hx)
+    h1 h2
 
 /-- **Expansion of the regularized Kummer function** (DLMF 13.7.1 on the positive axis,
 Temme §7.1): `𝐌(a,b,x) ~ eˣ x^{a-b} / Γ(a) · ∑ (1-a)_s (b-a)_s / s! · x^{-s}` as `x → +∞`,
@@ -723,46 +855,11 @@ for all complex `a, b`. -/
 theorem hasAsymptoticExpansion_regularizedConfluent (a b : ℂ) :
     HasAsymptoticExpansion atTop (fun (n : ℕ) (x : ℝ) => exp (x : ℂ) * (x : ℂ) ^ (a - b - n))
       (kummerCoeff a b) (fun x : ℝ => regularizedHGFun {a} {b} (x : ℂ)) := by
-  -- first all `b` with `re (b - a)` large, by lowering `a`
-  have hQ : ∀ m : ℕ, ∀ a b : ℂ, 0 < (a + m).re → (m : ℝ) < (b - a).re →
-      HasAsymptoticExpansion atTop (fun (n : ℕ) (x : ℝ) => exp (x : ℂ) * (x : ℂ) ^ (a - b - n))
-        (kummerCoeff a b) (fun x : ℝ => regularizedHGFun {a} {b} (x : ℂ)) := by
-    intro m
-    induction m with
-    | zero =>
-      intro a b ha hba
-      exact hasAsymptoticExpansion_regularizedConfluent_of_re_pos (by simpa using ha)
-        (by simpa using hba)
-    | succ m ih =>
-      intro a b ha hba
-      have ha1 : 0 < (a + 1 + m).re := by simp at ha ⊢; linarith
-      have hb1 : (m : ℝ) < (b - (a + 1)).re := by simp at hba ⊢; linarith
-      have hb2 : (m : ℝ) < (b + 1 - (a + 1)).re := by simp at hba ⊢; linarith
-      have h1 := ih (a + 1) b ha1 hb1
-      have h2 := ih (a + 1) (b + 1) ha1 hb2
-      have h := hasAsymptoticExpansion_regularizedConfluent_sub_one h1 h2
-      simp only [add_sub_cancel_right] at h
-      refine h.congr_scale fun n => Eventually.of_forall fun x => ?_
-      ring_nf
-  obtain ⟨m, hm⟩ := exists_nat_gt (-a.re)
-  -- then lower `b`
-  have hR : ∀ k : ℕ, ∀ b : ℂ, (m : ℝ) < (b + k - a).re →
-      HasAsymptoticExpansion atTop (fun (n : ℕ) (x : ℝ) => exp (x : ℂ) * (x : ℂ) ^ (a - b - n))
-        (kummerCoeff a b) (fun x : ℝ => regularizedHGFun {a} {b} (x : ℂ)) := by
-    intro k
-    induction k with
-    | zero =>
-      intro b hb
-      exact hQ m a b (by simp; linarith) (by simpa using hb)
-    | succ k ih =>
-      intro b hb
-      have h1 := ih (b + 1) (by simp at hb ⊢; linarith)
-      have h2 := ih (b + 1 + 1) (by simp at hb ⊢; linarith)
-      have h := hasAsymptoticExpansion_regularizedConfluent_b_sub_one h1 h2
-      simp only [add_sub_cancel_right] at h
-      exact h
-  obtain ⟨k, hk⟩ := exists_nat_gt ((m : ℝ) - (b - a).re)
-  exact hR k b (by simp only [Complex.sub_re] at hk; simp; linarith)
+  apply hasAsymptoticExpansion_regularizedConfluent_of_eventually_one_le_norm
+  · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+    simpa only [Complex.norm_real, Real.norm_of_nonneg (zero_le_one.trans hx)] using hx
+  · intro a b ha hba
+    exact hasAsymptoticExpansion_regularizedConfluent_of_re_pos ha hba
 
 /-- The partial sums of the Kummer expansion in the form of DLMF 13.7.1. -/
 theorem regularizedConfluent_sum_eq {x : ℝ} (hx : 0 < x) (a b : ℂ) (n : ℕ) :

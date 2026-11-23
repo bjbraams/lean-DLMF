@@ -220,14 +220,15 @@ def IsHeunFunctionOn (a q α β γ δ ε : ℂ) (s₁ s₂ : ℂ) (w : ℂ → �
   IsOpen U ∧ IsPreconnected U ∧ s₁ ∈ U ∧ s₂ ∈ U ∧ AnalyticOnNhd ℂ w U ∧
     IsHeunSolutionOn a q α β γ δ ε w (U \ {0, 1, a}) ∧ ∃ z ∈ U, w z ≠ 0
 
-/-- §31.4: `q` is an eigenvalue `q_m` of the accessory parameter for the pair `(0, 1)`: the local
-solution `Hl(a, q; α, β, γ, δ; ·)` continues analytically to a Heun function on a preconnected
-open set containing `0` and `1`. -/
+/-- DLMF §31.4: for `|a| > 1`, the accessory parameter `q` is an eigenvalue for `(0, 1)` if the
+normalized Taylor germ at zero extends as a solution analytic throughout `|z| < |a|`.
+In particular its extension at `1` agrees with the Taylor germ on the unit disk. -/
 @[expose,
   dlmf 31.4]
 def IsHeunEigenvalue01 (a q α β γ δ : ℂ) : Prop :=
-  ∃ (U : Set ℂ) (w : ℂ → ℂ), IsHeunFunctionOn a q α β γ δ (heunEpsilon α β γ δ) 0 1 w U ∧
-    w =ᶠ[𝓝 0] heunLocal a q α β γ δ
+  1 < ‖a‖ ∧ ∃ w : ℂ → ℂ, AnalyticOnNhd ℂ w (Metric.ball 0 ‖a‖) ∧
+    w =ᶠ[𝓝 0] heunLocal a q α β γ δ ∧
+    IsHeunSolutionOn a q α β γ δ (heunEpsilon α β γ δ) w (Metric.ball 0 ‖a‖ \ {0, 1})
 
 open Classical in
 /-- DLMF 31.4.1: the Heun function `(0,1)Hf_m(a, q_m; α, β, γ, δ; z)`, the analytic continuation

@@ -127,6 +127,93 @@ private theorem log_one_sub_cotangent_arguments {θ : ℝ} (hθ : 0 < θ)
   exact ⟨hArgumentLog hθ hθπ, hArgumentLogConjugate hθ hθπ⟩
 
 set_option maxHeartbeats 2000000 in
+/-- Combining the phase with the principal cotangent power. -/
+private theorem phase_mul_cpow_eq (n : ℕ) {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi) :
+    exp (I * (((n : ℂ) + 1 / 2) * θ - (Real.pi : ℂ) / 4)) *
+        (1 - (1 - I * (Real.cos θ : ℂ) / Real.sin θ) / 2) ^ ((n : ℂ) + 1 / 2) =
+      ((2 * Real.sin θ : ℝ) : ℂ) ^ (-((n : ℂ) + 1 / 2)) *
+        exp ((n : ℂ) * Real.pi * I / 2) := by
+  have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
+  have hb : 1 - (1 - I * (Real.cos θ : ℂ) / Real.sin θ) / 2 ≠ 0 := by
+    apply ne_of_apply_ne Complex.re
+    norm_num [div_re, mul_re]
+  rw [cpow_def_of_ne_zero hb, (log_one_sub_cotangent_arguments hθ hθπ).1,
+    cpow_def_of_ne_zero (ofReal_ne_zero.mpr (by positivity)),
+    ← ofReal_log (by positivity : 0 ≤ 2 * Real.sin θ), ← exp_add, ← exp_add]
+  congr 1
+  ring
+
+/-- The opposite phase and principal cotangent power. -/
+private theorem conjugate_phase_mul_cpow_eq (n : ℕ) {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi) :
+    exp (-I * (((n : ℂ) + 1 / 2) * θ - (Real.pi : ℂ) / 4)) *
+        (1 - (1 + I * (Real.cos θ : ℂ) / Real.sin θ) / 2) ^ ((n : ℂ) + 1 / 2) =
+      ((2 * Real.sin θ : ℝ) : ℂ) ^ (-((n : ℂ) + 1 / 2)) *
+        exp (-(n : ℂ) * Real.pi * I / 2) := by
+  have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
+  have hb : 1 - (1 + I * (Real.cos θ : ℂ) / Real.sin θ) / 2 ≠ 0 := by
+    apply ne_of_apply_ne Complex.re
+    norm_num [div_re, mul_re]
+  rw [cpow_def_of_ne_zero hb, (log_one_sub_cotangent_arguments hθ hθπ).2,
+    cpow_def_of_ne_zero (ofReal_ne_zero.mpr (by positivity)),
+    ← ofReal_log (by positivity : 0 ≤ 2 * Real.sin θ), ← exp_add, ← exp_add]
+  congr 1
+  ring
+
+/-- Normalization of the positive-base powers in the kernel. -/
+private theorem mul_cpow_normalization (a b : ℂ) {q : ℝ} (hq : 0 < q) :
+    ((2 / (Real.pi * q) : ℝ) : ℂ) ^ (1 / 2 : ℂ) *
+        ((2 * q : ℝ) : ℂ) ^ (-(a + 1 / 2)) *
+        ((1 / q ^ 2 : ℝ) : ℂ) ^ (-((a + 1 + b) / 2)) =
+      (2 : ℂ) ^ (-a) / (Real.sqrt Real.pi : ℂ) * (q : ℂ) ^ b := by
+  have hq0 : q ≠ 0 := hq.ne'
+  have hq2 : q ^ 2 ≠ 0 := pow_ne_zero _ hq0
+  have hπ : Real.pi ≠ 0 := Real.pi_ne_zero
+  have hsqrt : (Real.sqrt Real.pi : ℂ) = (Real.pi : ℂ) ^ (1 / 2 : ℂ) := by
+    rw [Real.sqrt_eq_rpow, ofReal_cpow Real.pi_pos.le]
+    norm_num only [ofReal_div, ofReal_one, ofReal_ofNat]
+  have hl1 : Real.log (2 / (Real.pi * q)) = Real.log 2 - (Real.log Real.pi + Real.log q) := by
+    rw [Real.log_div (by norm_num) (mul_ne_zero hπ hq0), Real.log_mul hπ hq0]
+  have hl2 : Real.log (2 * q) = Real.log 2 + Real.log q := Real.log_mul (by norm_num) hq0
+  have hl3 : Real.log (1 / q ^ 2) = -2 * Real.log q := by
+    rw [Real.log_div one_ne_zero hq2, Real.log_one, Real.log_pow]
+    ring
+  rw [hsqrt]
+  conv_rhs => rw [div_eq_mul_inv, ← cpow_neg]
+  rw [cpow_def_of_ne_zero (ofReal_ne_zero.mpr (div_ne_zero (by norm_num) (mul_ne_zero hπ hq0))),
+    cpow_def_of_ne_zero (ofReal_ne_zero.mpr (mul_ne_zero (by norm_num) hq0)),
+    cpow_def_of_ne_zero (ofReal_ne_zero.mpr (div_ne_zero one_ne_zero hq2)),
+    cpow_def_of_ne_zero (by norm_num : (2 : ℂ) ≠ 0),
+    cpow_def_of_ne_zero (ofReal_ne_zero.mpr hπ), cpow_def_of_ne_zero (ofReal_ne_zero.mpr hq0)]
+  have hlog2 : log (2 : ℂ) = (Real.log 2 : ℂ) := by
+    simpa only [ofReal_ofNat] using
+      (ofReal_log (by norm_num : (0 : ℝ) ≤ 2)).symm
+  rw [← ofReal_log (by positivity : 0 ≤ 2 / (Real.pi * q)),
+    ← ofReal_log (by positivity : 0 ≤ 2 * q),
+    ← ofReal_log (by positivity : 0 ≤ 1 / q ^ 2),
+    ← ofReal_log Real.pi_pos.le, ← ofReal_log hq.le, hlog2]
+  simp only [hl1, hl2, hl3, ofReal_sub, ofReal_add, ofReal_mul, ofReal_neg, ofReal_ofNat]
+  simp only [← exp_add]
+  congr 1
+  ring
+
+/-- The Gauss arguments in the quadratic transformation lie in the unit disk. -/
+private theorem cotangent_quadratic_arguments_norm_lt_one {u : ℝ} (hu : |u| < 1) :
+    ‖(1 - I * (u : ℂ)) / 2‖ < 1 ∧
+      ‖(1 - 2 * ((1 - I * (u : ℂ)) / 2)) ^ 2‖ < 1 := by
+  have hu2 : u ^ 2 < 1 := by
+    obtain ⟨hl, hr⟩ := abs_lt.mp hu
+    nlinarith
+  have hz : ‖(1 - I * (u : ℂ)) / 2‖ ^ 2 = (1 + u ^ 2) / 4 := by
+    rw [Complex.sq_norm, normSq_apply]
+    norm_num only [div_ofNat_re, div_ofNat_im, sub_re, sub_im, one_re, one_im,
+      mul_re, mul_im, I_re, I_im, ofReal_re, ofReal_im, zero_mul, mul_zero, zero_add,
+      add_zero, one_mul, sub_zero, zero_sub]
+    ring
+  refine ⟨by nlinarith [norm_nonneg ((1 - I * (u : ℂ)) / 2)], ?_⟩
+  rw [show 1 - 2 * ((1 - I * (u : ℂ)) / 2) = I * u by ring,
+    mul_pow, I_sq, neg_one_mul, norm_neg, norm_pow, norm_real, Real.norm_eq_abs, sq_abs]
+  exact hu2
+
 /-- In the central overlap region, the complementary quadratic connection and Pfaff
 transformation identify the Stieltjes kernel with the Ferrers polynomial solution.
 Reciprocal Gamma reflection identities retain the even and odd exceptional cases. -/
@@ -134,85 +221,6 @@ private theorem hypergeometricKernel_eq_ferrersP_of_abs_cos_lt_sin (n : ℕ) {θ
     (hθ : 0 < θ) (hθπ : θ < Real.pi)
       (hcentral : |Real.cos θ| < Real.sin θ) :
       hypergeometricKernel n θ = ferrersP n 0 (Real.cos θ)  := by
-  have hPhasePower (n : ℕ) {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi) :
-      exp (I * (((n : ℂ) + 1 / 2) * θ - (Real.pi : ℂ) / 4)) *
-          (1 - (1 - I * (Real.cos θ : ℂ) / Real.sin θ) / 2) ^ ((n : ℂ) + 1 / 2) =
-        ((2 * Real.sin θ : ℝ) : ℂ) ^ (-((n : ℂ) + 1 / 2)) *
-          exp ((n : ℂ) * Real.pi * I / 2) := by
-    have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
-    have hb : 1 - (1 - I * (Real.cos θ : ℂ) / Real.sin θ) / 2 ≠ 0 := by
-      apply ne_of_apply_ne Complex.re
-      norm_num [div_re, mul_re]
-    rw [cpow_def_of_ne_zero hb, (log_one_sub_cotangent_arguments hθ hθπ).1,
-      cpow_def_of_ne_zero (ofReal_ne_zero.mpr (by positivity)),
-      ← ofReal_log (by positivity : 0 ≤ 2 * Real.sin θ), ← exp_add, ← exp_add]
-    congr 1
-    ring
-  have hPhasePowerConjugate (n : ℕ) {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi) :
-      exp (-I * (((n : ℂ) + 1 / 2) * θ - (Real.pi : ℂ) / 4)) *
-          (1 - (1 + I * (Real.cos θ : ℂ) / Real.sin θ) / 2) ^ ((n : ℂ) + 1 / 2) =
-        ((2 * Real.sin θ : ℝ) : ℂ) ^ (-((n : ℂ) + 1 / 2)) *
-          exp (-(n : ℂ) * Real.pi * I / 2) := by
-    have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
-    have hb : 1 - (1 + I * (Real.cos θ : ℂ) / Real.sin θ) / 2 ≠ 0 := by
-      apply ne_of_apply_ne Complex.re
-      norm_num [div_re, mul_re]
-    rw [cpow_def_of_ne_zero hb, (log_one_sub_cotangent_arguments hθ hθπ).2,
-      cpow_def_of_ne_zero (ofReal_ne_zero.mpr (by positivity)),
-      ← ofReal_log (by positivity : 0 ≤ 2 * Real.sin θ), ← exp_add, ← exp_add]
-    congr 1
-    ring
-  have hPowerNormalization (a b : ℂ) {q : ℝ} (hq : 0 < q) :
-      ((2 / (Real.pi * q) : ℝ) : ℂ) ^ (1 / 2 : ℂ) *
-          ((2 * q : ℝ) : ℂ) ^ (-(a + 1 / 2)) *
-          ((1 / q ^ 2 : ℝ) : ℂ) ^ (-((a + 1 + b) / 2)) =
-        (2 : ℂ) ^ (-a) / (Real.sqrt Real.pi : ℂ) * (q : ℂ) ^ b := by
-    have hq0 : q ≠ 0 := hq.ne'
-    have hq2 : q ^ 2 ≠ 0 := pow_ne_zero _ hq0
-    have hπ : Real.pi ≠ 0 := Real.pi_ne_zero
-    have hsqrt : (Real.sqrt Real.pi : ℂ) = (Real.pi : ℂ) ^ (1 / 2 : ℂ) := by
-      rw [Real.sqrt_eq_rpow, ofReal_cpow Real.pi_pos.le]
-      norm_num only [ofReal_div, ofReal_one, ofReal_ofNat]
-    have hl1 : Real.log (2 / (Real.pi * q)) = Real.log 2 - (Real.log Real.pi + Real.log q) := by
-      rw [Real.log_div (by norm_num) (mul_ne_zero hπ hq0), Real.log_mul hπ hq0]
-    have hl2 : Real.log (2 * q) = Real.log 2 + Real.log q := Real.log_mul (by norm_num) hq0
-    have hl3 : Real.log (1 / q ^ 2) = -2 * Real.log q := by
-      rw [Real.log_div one_ne_zero hq2, Real.log_one, Real.log_pow]
-      ring
-    rw [hsqrt]
-    conv_rhs => rw [div_eq_mul_inv, ← cpow_neg]
-    rw [cpow_def_of_ne_zero (ofReal_ne_zero.mpr (div_ne_zero (by norm_num) (mul_ne_zero hπ hq0))),
-      cpow_def_of_ne_zero (ofReal_ne_zero.mpr (mul_ne_zero (by norm_num) hq0)),
-      cpow_def_of_ne_zero (ofReal_ne_zero.mpr (div_ne_zero one_ne_zero hq2)),
-      cpow_def_of_ne_zero (by norm_num : (2 : ℂ) ≠ 0),
-      cpow_def_of_ne_zero (ofReal_ne_zero.mpr hπ), cpow_def_of_ne_zero (ofReal_ne_zero.mpr hq0)]
-    have hlog2 : log (2 : ℂ) = (Real.log 2 : ℂ) := by
-      simpa only [ofReal_ofNat] using
-        (ofReal_log (by norm_num : (0 : ℝ) ≤ 2)).symm
-    rw [← ofReal_log (by positivity : 0 ≤ 2 / (Real.pi * q)),
-      ← ofReal_log (by positivity : 0 ≤ 2 * q),
-      ← ofReal_log (by positivity : 0 ≤ 1 / q ^ 2),
-      ← ofReal_log Real.pi_pos.le, ← ofReal_log hq.le, hlog2]
-    simp only [hl1, hl2, hl3, ofReal_sub, ofReal_add, ofReal_mul, ofReal_neg, ofReal_ofNat]
-    simp only [← exp_add]
-    congr 1
-    ring
-  have hArgumentNorms {u : ℝ} (hu : |u| < 1) :
-      ‖(1 - I * (u : ℂ)) / 2‖ < 1 ∧
-        ‖(1 - 2 * ((1 - I * (u : ℂ)) / 2)) ^ 2‖ < 1 := by
-    have hu2 : u ^ 2 < 1 := by
-      obtain ⟨hl, hr⟩ := abs_lt.mp hu
-      nlinarith
-    have hz : ‖(1 - I * (u : ℂ)) / 2‖ ^ 2 = (1 + u ^ 2) / 4 := by
-      rw [Complex.sq_norm, normSq_apply]
-      norm_num only [div_ofNat_re, div_ofNat_im, sub_re, sub_im, one_re, one_im,
-        mul_re, mul_im, I_re, I_im, ofReal_re, ofReal_im, zero_mul, mul_zero, zero_add,
-        add_zero, one_mul, sub_zero, zero_sub]
-      ring
-    refine ⟨by nlinarith [norm_nonneg ((1 - I * (u : ℂ)) / 2)], ?_⟩
-    rw [show 1 - 2 * ((1 - I * (u : ℂ)) / 2) = I * u by ring,
-      mul_pow, I_sq, neg_one_mul, norm_neg, norm_pow, norm_real, Real.norm_eq_abs, sq_abs]
-    exact hu2
   have hQuadraticArgument {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi) :
       let z : ℂ := (1 - I * (Real.cos θ : ℂ) / Real.sin θ) / 2
       (1 - 2 * z) ^ 2 = -((Real.cos θ / Real.sin θ : ℝ) : ℂ) ^ 2 ∧
@@ -261,7 +269,7 @@ private theorem hypergeometricKernel_eq_ferrersP_of_abs_cos_lt_sin (n : ℕ) {θ
     have hu : |Real.cos θ / Real.sin θ| < 1 := by
       rw [abs_div, abs_of_pos hs, div_lt_one hs]
       exact hcentral
-    have hn := hArgumentNorms hu
+    have hn := cotangent_quadratic_arguments_norm_lt_one hu
     have hz : ‖z‖ < 1 := by simpa only [z, ofReal_div, mul_div_assoc] using hn.1
     have hw : ‖w‖ < 1 := by simpa only [w, z, ofReal_div, mul_div_assoc] using hn.2
     have hmap : w / (w - 1) = (Real.cos θ : ℂ) ^ 2 :=
@@ -359,13 +367,13 @@ private theorem hypergeometricKernel_eq_ferrersP_of_abs_cos_lt_sin (n : ℕ) {θ
       ((1 / Real.sin θ ^ 2 : ℝ) : ℂ) ^ (-(((n : ℂ) + 1 + b) / 2))
     let Q : ℂ := exp ((n : ℂ) * Real.pi * I / 2)
     have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
-    have hphase : P * E = B * Q := hPhasePower n hθ hθπ
+    have hphase : P * E = B * Q := phase_mul_cpow_eq n hθ hθπ
     have hp0 : A * B * T 0 = (2 : ℂ) ^ (-(n : ℂ)) / (Real.sqrt Real.pi : ℂ) := by
       simpa only [A, B, T, add_zero, cpow_zero, mul_one] using
-        hPowerNormalization (n : ℂ) 0 hs
+        mul_cpow_normalization (n : ℂ) 0 hs
     have hp1 : A * B * T 1 =
         (2 : ℂ) ^ (-(n : ℂ)) / (Real.sqrt Real.pi : ℂ) * Real.sin θ := by
-      simpa only [A, B, T, cpow_one] using hPowerNormalization (n : ℂ) 1 hs
+      simpa only [A, B, T, cpow_one] using mul_cpow_normalization (n : ℂ) 1 hs
     have hS0 : A * P * E * T 0 =
         (2 : ℂ) ^ (-(n : ℂ)) / (Real.sqrt Real.pi : ℂ) * Q := by
       calc
@@ -428,13 +436,13 @@ private theorem hypergeometricKernel_eq_ferrersP_of_abs_cos_lt_sin (n : ℕ) {θ
       ((1 / Real.sin θ ^ 2 : ℝ) : ℂ) ^ (-(((n : ℂ) + 1 + b) / 2))
     let Q : ℂ := exp (-(n : ℂ) * Real.pi * I / 2)
     have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
-    have hphase : P * E = B * Q := hPhasePowerConjugate n hθ hθπ
+    have hphase : P * E = B * Q := conjugate_phase_mul_cpow_eq n hθ hθπ
     have hp0 : A * B * T 0 = (2 : ℂ) ^ (-(n : ℂ)) / (Real.sqrt Real.pi : ℂ) := by
       simpa only [A, B, T, add_zero, cpow_zero, mul_one] using
-        hPowerNormalization (n : ℂ) 0 hs
+        mul_cpow_normalization (n : ℂ) 0 hs
     have hp1 : A * B * T 1 =
         (2 : ℂ) ^ (-(n : ℂ)) / (Real.sqrt Real.pi : ℂ) * Real.sin θ := by
-      simpa only [A, B, T, cpow_one] using hPowerNormalization (n : ℂ) 1 hs
+      simpa only [A, B, T, cpow_one] using mul_cpow_normalization (n : ℂ) 1 hs
     have hS0 : A * P * E * T 0 =
         (2 : ℂ) ^ (-(n : ℂ)) / (Real.sqrt Real.pi : ℂ) * Q := by
       calc
@@ -485,9 +493,9 @@ private theorem hypergeometricKernel_eq_ferrersP_of_abs_cos_lt_sin (n : ℕ) {θ
     rw [abs_div, abs_of_pos hs, div_lt_one hs]
     exact hcentral
   have hz0 : ‖(1 - I * (Real.cos θ : ℂ) / Real.sin θ) / 2‖ < 1 := by
-    simpa only [ofReal_div, mul_div_assoc] using (hArgumentNorms hu).1
+    simpa only [ofReal_div, mul_div_assoc] using (cotangent_quadratic_arguments_norm_lt_one hu).1
   have hz1 : ‖(1 + I * (Real.cos θ : ℂ) / Real.sin θ) / 2‖ < 1 := by
-    have h := (hArgumentNorms (u := -(Real.cos θ / Real.sin θ))
+    have h := (cotangent_quadratic_arguments_norm_lt_one (u := -(Real.cos θ / Real.sin θ))
       (by simpa only [abs_neg] using hu)).1
     simpa only [ofReal_neg, ofReal_div, mul_neg, sub_neg_eq_add, mul_div_assoc] using h
   have hc2 : Real.cos θ ^ 2 < 1 := by

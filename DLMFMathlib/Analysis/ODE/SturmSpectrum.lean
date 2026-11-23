@@ -32,6 +32,7 @@ separated boundary conditions, used for the Mathieu eigenvalues `a_n(q)`, `b_n(q
   the boundary function at `λ = k_j²`, from an energy estimate comparing `y` with the solution
   `α cos kx + (β / k) sin kx` of `y'' = -k² y` (Grönwall).
 * `exists_encard_inter_Iio_eq`: enumeration of an infinite discrete set bounded below.
+* `finsum_threshold_spec`: enumeration with multiplicity by cumulative counting thresholds.
 * `zeros_Icc_finite_of_analyticAt`: a real analytic function that does not vanish identically
   has finitely many zeros in a compact interval.
 * `exists_zero_encard_inter_Iio_eq`: for every `k` the boundary function has a zero with
@@ -101,6 +102,102 @@ theorem exists_encard_inter_Iio_eq {S : Set ℝ} (hinf : S.Infinite) (hfin : ∀
         · exact ⟨ht, htx.trans hm.2⟩
     rw [hset, Set.encard_insert_of_notMem (fun h : x ∈ S ∩ Iio x => lt_irrefl x h.2), hxk]
     push_cast; rfl
+
+/-- If a natural-valued weight on the reals is nonzero infinitely often and its support below
+each threshold is finite, the infima of its cumulative count thresholds enumerate its support,
+with multiplicity, and tend to infinity. -/
+theorem finsum_threshold_spec {w : ℝ → ℕ}
+    (hfin : ∀ t : ℝ, (Function.support w ∩ Iic t).Finite) (hinf : (Function.support w).Infinite) :
+    let count (t : ℝ) := ∑ᶠ x ∈ Iic t, w x
+    let threshold (n : ℕ) := sInf {t : ℝ | n + 1 ≤ count t}
+    (∀ n, w (threshold n) ≠ 0) ∧
+      (∀ x : ℝ, w x ≠ 0 ↔ ∃ n, x = threshold n) ∧ Tendsto threshold atTop atTop := by
+  classical
+  let S := Function.support w
+  dsimp only
+  let count (t : ℝ) := ∑ᶠ x ∈ Iic t, w x
+  let threshold (n : ℕ) := sInf {t : ℝ | n + 1 ≤ count t}
+  change (∀ n, w (threshold n) ≠ 0) ∧
+    (∀ x : ℝ, w x ≠ 0 ↔ ∃ n, x = threshold n) ∧ Tendsto threshold atTop atTop
+  have hfin' (t : ℝ) : (S ∩ Iio t).Finite := (hfin t).subset
+    (inter_subset_inter_right _ Iio_subset_Iic_self)
+  have hcount (t : ℝ) : count t = ∑ x ∈ (hfin t).toFinset, w x := by
+    dsimp only [count]
+    rw [← finsum_mem_inter_support w, inter_comm, finsum_mem_eq_finite_toFinset_sum w (hfin t)]
+  have hsubset {x t : ℝ} (hxt : x ≤ t) : (hfin x).toFinset ⊆ (hfin t).toFinset := by
+    simpa using inter_subset_inter_right S (Iic_subset_Iic.mpr hxt)
+  have hmono : Monotone count := by
+    intro x t hxt
+    rw [hcount, hcount]
+    exact Finset.sum_le_sum_of_subset (hsubset hxt)
+  have hstrict {x t : ℝ} (hxt : x < t) (ht : t ∈ S) : count x < count t := by
+    rw [hcount, hcount]
+    exact Finset.sum_lt_sum_of_subset (hsubset hxt.le)
+      ((hfin t).mem_toFinset.mpr ⟨ht, le_rfl⟩)
+      (fun h => hxt.not_ge ((hfin x).mem_toFinset.mp h).2)
+      (Nat.pos_of_ne_zero ht) (fun _ _ _ => Nat.zero_le _)
+  have hlarge (n : ℕ) : ∃ t ∈ S, n + 1 ≤ count t := by
+    obtain ⟨t, ht, henc⟩ := exists_encard_inter_Iio_eq hinf hfin' (n + 1)
+    refine ⟨t, ht, ?_⟩
+    have hcard : (S ∩ Iio t).ncard = n + 1 := by
+      simpa only [Set.ncard_def, ENat.toNat_natCast] using congrArg ENat.toNat henc
+    calc n + 1 = (S ∩ Iio t).ncard := hcard.symm
+      _ ≤ (S ∩ Iic t).ncard := Set.ncard_le_ncard
+        (inter_subset_inter_right _ Iio_subset_Iic_self) (hfin t)
+      _ ≤ count t := by
+        rw [Set.ncard_eq_toFinset_card _ (hfin t), hcount]
+        calc (hfin t).toFinset.card = ∑ x ∈ (hfin t).toFinset, (1 : ℕ) := by simp
+          _ ≤ _ := Finset.sum_le_sum fun x hx =>
+            Nat.pos_of_ne_zero ((hfin t).mem_toFinset.mp hx).1
+  have hreduce {t : ℝ} (ht : 0 < count t) : ∃ x ∈ S, x ≤ t ∧ count x = count t := by
+    have hne : (S ∩ Iic t).Nonempty := by
+      by_contra! h
+      have he : (hfin t).toFinset = ∅ := by
+        apply Finset.eq_empty_iff_forall_notMem.mpr
+        intro x hx
+        exact (notMem_empty x) (h ▸ (hfin t).mem_toFinset.mp hx)
+      simp [hcount, he] at ht
+    obtain ⟨x, hx, hmax⟩ := Set.exists_max_image _ id (hfin t) hne
+    refine ⟨x, hx.1, hx.2, ?_⟩
+    have heq : (hfin x).toFinset = (hfin t).toFinset := by
+      ext z
+      simp only [Set.Finite.mem_toFinset]
+      exact ⟨fun hz => ⟨hz.1, hz.2.trans hx.2⟩, fun hz => ⟨hz.1, hmax z hz⟩⟩
+    rw [hcount, hcount, heq]
+  have hleast (n : ℕ) : ∃ x ∈ S, IsLeast {t : ℝ | n + 1 ≤ count t} x := by
+    obtain ⟨x, hx, hmin⟩ := exists_least_of_inter_Iio_finite hfin'
+      (T := S ∩ {t : ℝ | n + 1 ≤ count t}) inter_subset_left (by
+        obtain ⟨t, ht, hcount⟩ := hlarge n
+        exact ⟨t, ht, hcount⟩)
+    refine ⟨x, hx.1, hx.2, fun t ht => ?_⟩
+    obtain ⟨y, hy, hyt, hycount⟩ := hreduce (lt_of_lt_of_le (Nat.succ_pos n) ht)
+    have hny : n + 1 ≤ count y := hycount.symm ▸ (show n + 1 ≤ count t from ht)
+    exact (hmin y ⟨hy, hny⟩).trans hyt
+  have hspec (n : ℕ) : threshold n ∈ S ∧
+      IsLeast {t : ℝ | n + 1 ≤ count t} (threshold n) := by
+    obtain ⟨t, ht, h⟩ := hleast n
+    dsimp only [threshold]
+    rw [h.csInf_eq]
+    exact ⟨ht, h⟩
+  refine ⟨fun n => (hspec n).1, fun x => ⟨fun hx => ?_, ?_⟩, ?_⟩
+  · have hx' : 0 < count x := by
+      rw [hcount]
+      exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨x,
+        (hfin x).mem_toFinset.mpr ⟨hx, le_rfl⟩, Nat.pos_of_ne_zero hx⟩
+    refine ⟨count x - 1, le_antisymm ?_ ?_⟩
+    · by_contra! h
+      have hb := hstrict h hx
+      have hc : count x - 1 + 1 ≤ count (threshold (count x - 1)) :=
+        (hspec (count x - 1)).2.1
+      omega
+    · exact (hspec (count x - 1)).2.2 (by change count x - 1 + 1 ≤ count x; omega)
+  · rintro ⟨n, rfl⟩
+    exact (hspec n).1
+  · refine tendsto_atTop.2 fun t => eventually_atTop.2 ⟨count t, fun n hn => ?_⟩
+    by_contra! h
+    have hw : n + 1 ≤ count (threshold n) := (hspec n).2.1
+    have hm := hmono h.le
+    omega
 
 /-! ### Zeros of real restrictions of entire functions -/
 

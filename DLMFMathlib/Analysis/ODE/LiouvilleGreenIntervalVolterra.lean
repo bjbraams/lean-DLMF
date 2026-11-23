@@ -98,7 +98,7 @@ theorem tail_anti (hρ0 : ∀ t ∈ Ioo a b, 0 ≤ ρ t)
     ∫ t in Ioo y b, ρ t ≤ ∫ t in Ioo x b, ρ t :=
   setIntegral_mono_set (hρi x hx)
     (ae_restrict_of_forall_mem measurableSet_Ioo fun t ht => hρ0 t ⟨hx.1.trans ht.1, ht.2⟩)
-    (Ioo_subset_Ioo hxy le_rfl).eventuallyLE
+    (Ioo_subset_Ioo hxy le_rfl).eventuallySubset
 
 /-- Integrating a continuous function of an integrable finite tail. -/
 theorem integral_Ioo_mul_comp_tail (hρc : ContinuousOn ρ (Ioo a b))

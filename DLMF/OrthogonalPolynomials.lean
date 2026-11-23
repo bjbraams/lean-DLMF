@@ -121,7 +121,8 @@ in several variables, bounds, zeros, integrals and series.
 `JacobiDarbouxAsymptotic` proves the two-root coefficient comparison and Darboux cosine.
 `JacobiDarbouxKernel` gives Puiseux coordinates and integrable derivative remainders
 for the Jacobi generating kernel.
-`JacobiZeroAngles` gives complete increasing zero-angle arrays, exact ranks and parameter comparison.
+`JacobiZeroAngles` gives complete increasing arrays of zero angles, exact ranks, and parameter
+comparison.
 `AskeyWilsonAsymptotics` proves the two unit-circle waves of DLMF18.29.1 for complex parameters
 and a complex base, with the real-parameter formula as a corollary.
 `AskeyWilsonGenerating` expresses the finite polynomial as a convolution of two basic

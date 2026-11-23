@@ -17,6 +17,8 @@ These adapters connect the polynomial evaluation API for Pochhammer symbols to
 
 * `Ring.choose_eq_descPochhammer_div`: generalized binomial coefficients as falling-factorial
   evaluations divided by the factorial.
+* `Ring.choose_neg_eq_ascPochhammer_div`: binomial coefficients with negated upper argument as
+  signed rising-factorial evaluations.
 * `Ring.natCast_mul_choose_succ`: the falling-factorial recursion between consecutive
   generalized binomial coefficients, with no restriction on the upper argument.
 * `Ring.choose_neg_add_even_sub_two`: the sign relation for the odd-order shifted binomial
@@ -36,6 +38,17 @@ theorem choose_eq_descPochhammer_div {K : Type*} [Field K] [CharZero K] (z : K) 
   rw [choose_eq_smul, descPochhammer_smeval_eq_ascPochhammer,
     ascPochhammer_smeval_eq_eval, descPochhammer_eval_eq_ascPochhammer,
     smul_eq_mul, div_eq_mul_inv, mul_comm]
+
+/-- A binomial coefficient with negated upper argument is the signed rising factorial
+divided by the factorial. -/
+theorem choose_neg_eq_ascPochhammer_div {K : Type*} [Field K] [CharZero K] (z : K) (n : ℕ) :
+    choose (-z) n = (-1 : K) ^ n * (ascPochhammer K n).eval z / n.factorial := by
+  rw [choose_eq_descPochhammer_div]
+  congr 1
+  have h := ascPochhammer_eval_neg_eq_descPochhammer K (-z) n
+  rw [neg_neg] at h
+  rw [h, ← mul_assoc, ← pow_add, ← two_mul, pow_mul]
+  norm_num
 
 /-- The odd-order shifted binomial coefficient in Euler–Maclaurin has the
 opposite sign to the corresponding falling coefficient. -/
