@@ -24,6 +24,7 @@ public import DLMF.Zeta.DirichletTest
 public import DLMF.Zeta.HurwitzContinuation
 public import DLMF.Zeta.Hurwitz
 public import DLMF.Zeta.HurwitzIntegrals
+public import DLMF.Zeta.HurwitzDerivativeIntegrals
 public import DLMF.Zeta.Polylog
 public import DLMF.Zeta.Periodic
 public import DLMF.Zeta.LerchContinuation

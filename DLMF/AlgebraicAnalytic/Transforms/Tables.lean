@@ -7,7 +7,9 @@ module -- shake: keep-all
 
 public import DLMF.AlgebraicAnalytic.Transforms.Tables.Fourier
 public import DLMF.AlgebraicAnalytic.Transforms.Tables.FourierAndCosine
+public import DLMF.AlgebraicAnalytic.Transforms.Tables.HyperbolicSineRatio
 public import DLMF.AlgebraicAnalytic.Transforms.Tables.LogarithmicCosine
+public import DLMF.AlgebraicAnalytic.Transforms.Tables.LogarithmicSine
 
 /-!
 # Tables of Fourier, cosine, sine, Laplace and Mellin transforms

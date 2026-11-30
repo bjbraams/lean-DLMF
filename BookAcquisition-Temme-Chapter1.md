@@ -74,7 +74,7 @@ through the DLMFMathlib umbrella by the integration agent.
 - Canonical `periodicBernoulli` is in `DLMFMathlib.Analysis.EulerMaclaurin`;
   `periodicBernoulliB_eq_periodizedBernoulli` identifies the area convention.
 - Shared new admitted `contDiff_periodicBernoulli`,
-  `hasDerivAt_periodicBernoulli`, `tendsto_periodicBernoulli_one_sides` in
+  `hasDerivAt_periodicBernoulli`, `tendsto_periodicBernoulli_one_nhdsLT_and_nhdsGT` in
   `DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean` give precisely
   `C^(n-2)`, off-integer derivatives and the downward jump of size one.
   They do not reproduce the erroneous `C^(n-1)` source assertion.
@@ -92,7 +92,7 @@ through the DLMFMathlib umbrella by the integration agent.
 
 ## TEM-01-07: one-cell Euler summation
 
-- Shared new admitted `euler_summation_one_cell` in
+- Shared new admitted `eulerMaclaurin_unitInterval` in
   `DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean` uses a complete
   normed vector target and a supplied continuous derivative chain. This includes
   every complex `C^k` function, and retains the exact endpoint and remainder signs.
@@ -165,7 +165,7 @@ through the DLMFMathlib umbrella by the integration agent.
 
 ## TEM-01-13: corrected one-cell Boole
 
-- Shared new admitted `boole_summation_one_cell` in `PolynomialRemainders.lean`
+- Shared new admitted `booleSummation_unitInterval` in `PolynomialRemainders.lean`
   carries the exact corrected `(-1)^(k+1)` remainder factor and includes complex
   functions via its complete normed vector target.
 

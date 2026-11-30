@@ -1057,7 +1057,7 @@ mathematical assumptions, not restrictions on the types of these total functions
   [UnitCircle](DLMF/OrthogonalPolynomials/UnitCircle.lean#L38) specifies
   **monic** orthogonal polynomials for a probability measure on the circle.
   DLMF's displayed system is orthonormal; norm rescaling is needed to obtain
-  that normalization. `IsUnitCircleOP.ip` is the measure inner product.
+  that normalization. `IsUnitCircleOP.innerProduct` is the measure inner product.
 
 ### §18.34(i): Bessel definitions
 

@@ -10,6 +10,7 @@ public import DLMF.Elementary.Trigonometric.Inequalities
 public import DLMF.Elementary.Trigonometric.InverseBranches
 public import DLMF.Elementary.Trigonometric.InverseIdentities
 public import DLMF.Elementary.Trigonometric.InverseValues
+public import DLMF.Elementary.Trigonometric.LogarithmicSeries
 public import DLMF.Elementary.Trigonometric.ValuesAndIntegrals
 public import DLMF.Elementary.Trigonometric.ExactTables
 /-!

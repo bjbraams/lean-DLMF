@@ -16,7 +16,9 @@ needed) and reports
   `DLMF.Core` modules and `lean-codes` modules);
 * every module in the import closure of `DLMF.Basic` outside Mathlib, TauCeti, `DLMFMathlib`
   and the foundational layer (for example a `lean-codes` module reached through `DLMFMathlib`);
-* missing project modules and file-import cycles.
+* missing project modules and file-import cycles;
+* every module of `DLMF/` or `DLMFMathlib/` that the top umbrella `DLMF.lean` or
+  `DLMFMathlib.lean` does not reach through imports (an unregistered module).
 
 An area is the second component of a module name (`DLMF.Bessel.Basic` lies in `Bessel`). An
 area umbrella `DLMF/<Area>.lean` (one with a directory `DLMF/<Area>/`) and the
@@ -28,7 +30,8 @@ foundational modules. `DLMF.Core` modules are left out of the area graph.
 
 With `--baseline`, two-way pairs and definitions-file imports that are already in the baseline
 are listed as known and the new ones are marked NEW. Foundational violations, missing
-project modules and file-import cycles always fail; they cannot be grandfathered by a baseline.
+project modules, file-import cycles and unreachable modules always fail; they cannot be
+grandfathered by a baseline.
 `--write-baseline` writes the current state to the baseline file instead.
 """
 
@@ -65,7 +68,9 @@ def read_modules(root, top='DLMF'):
 def umbrellas(root, mods):
     """The area umbrellas `DLMF.<Area>` that have a directory `DLMF/<Area>/`."""
     return {m for m in mods
-            if m.count('.') == 1 and os.path.isdir(os.path.join(root, 'DLMF', m.split('.')[1]))} | ({'DLMF.Basic'} & mods.keys())
+            if m.count('.') == 1
+            and os.path.isdir(os.path.join(root, 'DLMF', m.split('.')[1]))} | (
+                {'DLMF.Basic'} & mods.keys())
 
 
 def area(m):
@@ -120,6 +125,24 @@ def basic_closure_violations(root, mods):
     return sorted(bad)
 
 
+def unreachable_modules(root, mods):
+    """Modules of `DLMF/` and `DLMFMathlib/` not reached from `DLMF.lean` or `DLMFMathlib.lean`."""
+    graph = dict(mods)
+    graph.update(read_modules(root, 'DLMFMathlib'))
+    tops = [t for t in ('DLMF', 'DLMFMathlib') if os.path.isfile(os.path.join(root, t + '.lean'))]
+    for t in tops:
+        with open(os.path.join(root, t + '.lean'), encoding='utf8') as h:
+            graph[t] = IMPORT_RE.findall(h.read())
+    seen, stack = set(), list(tops)
+    while stack:
+        m = stack.pop()
+        if m in seen or m not in graph:
+            continue
+        seen.add(m)
+        stack += graph[m]
+    return sorted(m for m in graph if m not in seen)
+
+
 def strongly_connected(graph):
     """Tarjan's algorithm; returns the components with more than one area."""
     sys.setrecursionlimit(10000)
@@ -167,10 +190,12 @@ def main():
     cycles = strongly_connected(module_graph)
     self_imports = sorted(m for m, imports in mods.items() if m in imports)
     closure_bad = basic_closure_violations(args.root, mods) if 'DLMF.Basic' in mods else []
+    unreachable = unreachable_modules(args.root, mods)
 
     if args.write_baseline:
-        if defs_imports or closure_bad or missing or cycles or self_imports:
-            ap.error('foundational violations, missing imports and file cycles cannot be baselined')
+        if defs_imports or closure_bad or missing or cycles or self_imports or unreachable:
+            ap.error('foundational violations, missing imports, file cycles and unreachable '
+                     'modules cannot be baselined')
         if not args.baseline:
             ap.error('--write-baseline needs --baseline FILE')
         with open(args.baseline, 'w', encoding='utf8') as h:
@@ -221,7 +246,11 @@ def main():
         print('  ' + ', '.join(component))
     for module in self_imports:
         print(f'  {module} imports itself')
-    return 1 if new or defs_imports or closure_bad or missing or cycles or self_imports else 0
+    print(f'\nUnreachable modules ({len(unreachable)}):')
+    for module in unreachable:
+        print(f'  {module}')
+    return 1 if (new or defs_imports or closure_bad or missing or cycles or self_imports
+                 or unreachable) else 0
 
 
 if __name__ == '__main__':

@@ -589,69 +589,31 @@ theorem mathieuA_seven_sub_isBigO :
     interval_cases i <;> exact isBigO_one_of_continuous (by (simp only); fun_prop)
   · intro i hi
     interval_cases i
-    · exact isBigO_pow_of_eq_pow_mul (e := 4) (by decide)
-        (s := fun q : ℝ => ((1 : ℂ) / 46080) + ((1 : ℂ) / 1474560) * (q : ℂ)
+    · residual_isBigO 4
+        (fun q : ℝ => ((1 : ℂ) / 46080) + ((1 : ℂ) / 1474560) * (q : ℂ)
           - ((7 : ℂ) / 203843174400) * (q : ℂ) ^ 3 - ((17 : ℂ) / 939309347635200) * (q : ℂ) ^ 5)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 6) (by decide)
-        (s := fun q : ℝ => ((41 : ℂ) / 3185049600) - ((1 : ℂ) / 434865438720) * (q : ℂ) ^ 2
+    · residual_isBigO 6
+        (fun q : ℝ => ((41 : ℂ) / 3185049600) - ((1 : ℂ) / 434865438720) * (q : ℂ) ^ 2
           - ((17 : ℂ) / 22543424343244800) * (q : ℂ) ^ 4)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 7) (by decide)
-        (s := fun q : ℝ => -((793 : ℂ) / 2446118092800)
+    · residual_isBigO 7
+        (fun q : ℝ => -((793 : ℂ) / 2446118092800)
           - ((133 : ℂ) / 2254342434324480) * (q : ℂ) ^ 2
           - ((1037 : ℂ) / 51940049686836019200) * (q : ℂ) ^ 4)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 7) (by decide)
-        (s := fun q : ℝ => 0)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 7) (by decide)
-        (s := fun q : ℝ => ((397 : ℂ) / 1304596316160)
+    · residual_isBigO 7 (fun q : ℝ => 0)
+    · residual_isBigO 7
+        (fun q : ℝ => ((397 : ℂ) / 1304596316160)
           + ((847 : ℂ) / 15028949562163200) * (q : ℂ) ^ 2
           + ((2669 : ℂ) / 138506799164896051200) * (q : ℂ) ^ 4)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 6) (by decide)
-        (s := fun q : ℝ => -((193 : ℂ) / 6794772480) - ((499 : ℂ) / 469654673817600) * (q : ℂ) ^ 2
+    · residual_isBigO 6
+        (fun q : ℝ => -((193 : ℂ) / 6794772480) - ((499 : ℂ) / 469654673817600) * (q : ℂ) ^ 2
           - ((799 : ℂ) / 2164168736951500800) * (q : ℂ) ^ 4)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 5) (by decide)
-        (s := fun q : ℝ => ((17 : ℂ) / 35389440) + ((7 : ℂ) / 1223059046400) * (q : ℂ) ^ 2
+    · residual_isBigO 5
+        (fun q : ℝ => ((17 : ℂ) / 35389440) + ((7 : ℂ) / 1223059046400) * (q : ℂ) ^ 2
           + ((17 : ℂ) / 5635856085811200) * (q : ℂ) ^ 4)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 4) (by decide)
-        (s := fun q : ℝ => -((1 : ℂ) / 276480))
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 2) (by decide)
-        (s := fun q : ℝ => 0)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 1) (by decide)
-        (s := fun q : ℝ => 0)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 0) (by decide)
-        (s := fun q : ℝ => 0)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
+    · residual_isBigO 4 (fun q : ℝ => -((1 : ℂ) / 276480))
+    · residual_isBigO 2 (fun q : ℝ => 0)
+    · residual_isBigO 1 (fun q : ℝ => 0)
+    · residual_isBigO 0 (fun q : ℝ => 0)
   · intro q; push_cast; ring_nf
 
 /-- DLMF 28.6.14 at `m = 7` (`b_7`), remainder `O(q⁷)`. -/
@@ -680,69 +642,31 @@ theorem mathieuB_seven_sub_isBigO :
     interval_cases i <;> exact isBigO_one_of_continuous (by (simp only); fun_prop)
   · intro i hi
     interval_cases i
-    · exact isBigO_pow_of_eq_pow_mul (e := 4) (by decide)
-        (s := fun q : ℝ => -((1 : ℂ) / 46080) + ((1 : ℂ) / 1474560) * (q : ℂ)
+    · residual_isBigO 4
+        (fun q : ℝ => -((1 : ℂ) / 46080) + ((1 : ℂ) / 1474560) * (q : ℂ)
           - ((7 : ℂ) / 203843174400) * (q : ℂ) ^ 3 - ((17 : ℂ) / 939309347635200) * (q : ℂ) ^ 5)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 6) (by decide)
-        (s := fun q : ℝ => ((41 : ℂ) / 3185049600) - ((1 : ℂ) / 434865438720) * (q : ℂ) ^ 2
+    · residual_isBigO 6
+        (fun q : ℝ => ((41 : ℂ) / 3185049600) - ((1 : ℂ) / 434865438720) * (q : ℂ) ^ 2
           - ((17 : ℂ) / 22543424343244800) * (q : ℂ) ^ 4)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 7) (by decide)
-        (s := fun q : ℝ => -((793 : ℂ) / 2446118092800)
+    · residual_isBigO 7
+        (fun q : ℝ => -((793 : ℂ) / 2446118092800)
           - ((133 : ℂ) / 2254342434324480) * (q : ℂ) ^ 2
           - ((1037 : ℂ) / 51940049686836019200) * (q : ℂ) ^ 4)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 7) (by decide)
-        (s := fun q : ℝ => 0)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 7) (by decide)
-        (s := fun q : ℝ => ((397 : ℂ) / 1304596316160)
+    · residual_isBigO 7 (fun q : ℝ => 0)
+    · residual_isBigO 7
+        (fun q : ℝ => ((397 : ℂ) / 1304596316160)
           + ((847 : ℂ) / 15028949562163200) * (q : ℂ) ^ 2
           + ((2669 : ℂ) / 138506799164896051200) * (q : ℂ) ^ 4)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 6) (by decide)
-        (s := fun q : ℝ => -((193 : ℂ) / 6794772480) - ((499 : ℂ) / 469654673817600) * (q : ℂ) ^ 2
+    · residual_isBigO 6
+        (fun q : ℝ => -((193 : ℂ) / 6794772480) - ((499 : ℂ) / 469654673817600) * (q : ℂ) ^ 2
           - ((799 : ℂ) / 2164168736951500800) * (q : ℂ) ^ 4)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 5) (by decide)
-        (s := fun q : ℝ => ((17 : ℂ) / 35389440) + ((7 : ℂ) / 1223059046400) * (q : ℂ) ^ 2
+    · residual_isBigO 5
+        (fun q : ℝ => ((17 : ℂ) / 35389440) + ((7 : ℂ) / 1223059046400) * (q : ℂ) ^ 2
           + ((17 : ℂ) / 5635856085811200) * (q : ℂ) ^ 4)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 4) (by decide)
-        (s := fun q : ℝ => -((1 : ℂ) / 276480))
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 2) (by decide)
-        (s := fun q : ℝ => 0)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 1) (by decide)
-        (s := fun q : ℝ => 0)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
-    · exact isBigO_pow_of_eq_pow_mul (e := 0) (by decide)
-        (s := fun q : ℝ => 0)
-        (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd];
-                     push_cast; ring)
-        (by fun_prop)
+    · residual_isBigO 4 (fun q : ℝ => -((1 : ℂ) / 276480))
+    · residual_isBigO 2 (fun q : ℝ => 0)
+    · residual_isBigO 1 (fun q : ℝ => 0)
+    · residual_isBigO 0 (fun q : ℝ => 0)
   · intro q; push_cast; ring_nf
 
 end DLMF.Mathieu

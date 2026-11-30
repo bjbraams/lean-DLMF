@@ -144,7 +144,7 @@ source erratum requiring user approval was identified in this supplement.
 - [DLMF.Hypergeometric.KummerSeedForms.prefactor_def](DLMF/Hypergeometric/KummerSeedForms.lean#L78) — proved, no admission.
 - [DLMF.Hypergeometric.TransformationGroups.card_cubeRotations](DLMF/GeneralizedHypergeometric/FiniteTransformationGroups.lean#L57) — direct admission.
 - [DLMF.Hypergeometric.TransformationGroups.card_cubeSymmetries](DLMF/GeneralizedHypergeometric/FiniteTransformationGroups.lean#L67) — direct admission.
-- [DLMF.Hypergeometric.TransformationGroups.card_range_riemannLabelAction](DLMF/Hypergeometric/RiemannLabelAction.lean#L76) — depends on admission.
+- [DLMF.Hypergeometric.TransformationGroups.card_range_riemannLabelAction](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L93) — depends on admission.
 - [DLMF.Hypergeometric.TransformationGroups.cubeBodyDiagonal](DLMF/GeneralizedHypergeometric/CubeDiagonalAction.lean#L35) — definition, no admission.
 - [DLMF.Hypergeometric.TransformationGroups.cubeBodyDiagonal_def](DLMF/GeneralizedHypergeometric/CubeDiagonalAction.lean#L45) — proved, no admission.
 - [DLMF.Hypergeometric.TransformationGroups.cubeGenerator](DLMF/GeneralizedHypergeometric/FiniteTransformationGroups.lean#L32) — definition, no admission.
@@ -152,8 +152,8 @@ source erratum requiring user approval was identified in this supplement.
 - [DLMF.Hypergeometric.TransformationGroups.cubeOppositeFace_apply](DLMF/GeneralizedHypergeometric/CubeDiagonalAction.lean#L41) — proved, no admission.
 - [DLMF.Hypergeometric.TransformationGroups.cubeRotations](DLMF/GeneralizedHypergeometric/FiniteTransformationGroups.lean#L37) — definition, no admission.
 - [DLMF.Hypergeometric.TransformationGroups.exists_cubeBodyDiagonal_mulEquiv](DLMF/GeneralizedHypergeometric/CubeDiagonalAction.lean#L53) — direct admission.
-- [DLMF.Hypergeometric.TransformationGroups.exists_riemannPointAction_perm](DLMF/Hypergeometric/RiemannLabelAction.lean#L84) — direct admission.
-- [DLMF.Hypergeometric.TransformationGroups.injective_riemannLabelAction](DLMF/Hypergeometric/RiemannLabelAction.lean#L69) — proved, no admission.
+- [DLMF.Hypergeometric.TransformationGroups.exists_riemannPointAction_perm](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L101) — direct admission.
+- [DLMF.Hypergeometric.TransformationGroups.injective_riemannLabelAction](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L86) — proved, no admission.
 - [DLMF.Hypergeometric.TransformationGroups.kummerCubeParameters](DLMF/GeneralizedHypergeometric/KummerCubeCoordinates.lean#L24) — definition, no admission.
 - [DLMF.Hypergeometric.TransformationGroups.kummerCubeParameters_argument_mem](DLMF/GeneralizedHypergeometric/KummerCubeCoordinates.lean#L45) — direct admission.
 - [DLMF.Hypergeometric.TransformationGroups.kummerCubeParameters_def](DLMF/GeneralizedHypergeometric/KummerCubeCoordinates.lean#L29) — proved, no admission.
@@ -161,14 +161,14 @@ source erratum requiring user approval was identified in this supplement.
 - [DLMF.Hypergeometric.TransformationGroups.kummerCubeParameters_mem_kummer_orbit](DLMF/GeneralizedHypergeometric/KummerCubeAction.lean#L48) — direct admission.
 - [DLMF.Hypergeometric.TransformationGroups.kummerCubeParameters_mirror](DLMF/GeneralizedHypergeometric/KummerCubeCoordinates.lean#L35) — proved, no admission.
 - [DLMF.Hypergeometric.TransformationGroups.nonempty_cubeRotations_mulEquiv_perm_four](DLMF/GeneralizedHypergeometric/FiniteTransformationGroups.lean#L62) — direct admission.
-- [DLMF.Hypergeometric.TransformationGroups.riemannFaceLabelEquiv](DLMF/Hypergeometric/RiemannLabelAction.lean#L29) — definition, no admission.
-- [DLMF.Hypergeometric.TransformationGroups.riemannLabelAction](DLMF/Hypergeometric/RiemannLabelAction.lean#L38) — definition, no admission.
-- [DLMF.Hypergeometric.TransformationGroups.riemannLabelAction_def](DLMF/Hypergeometric/RiemannLabelAction.lean#L47) — proved, no admission.
-- [DLMF.Hypergeometric.TransformationGroups.riemannLabelAction_mul](DLMF/Hypergeometric/RiemannLabelAction.lean#L61) — proved, no admission.
-- [DLMF.Hypergeometric.TransformationGroups.riemannLabelAction_one](DLMF/Hypergeometric/RiemannLabelAction.lean#L55) — proved, no admission.
-- [DLMF.Hypergeometric.TransformationGroups.riemannOperator_labelAction](DLMF/Hypergeometric/RiemannLabelAction.lean#L91) — direct admission.
-- [DLMF.Hypergeometric.TransformationGroups.riemannPointAction](DLMF/Hypergeometric/RiemannLabelAction.lean#L43) — definition, no admission.
-- [DLMF.Hypergeometric.TransformationGroups.riemannPointAction_def](DLMF/Hypergeometric/RiemannLabelAction.lean#L51) — proved, no admission.
+- [DLMF.Hypergeometric.TransformationGroups.riemannFaceLabelEquiv](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L44) — definition, no admission.
+- [DLMF.Hypergeometric.TransformationGroups.riemannLabelAction](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L54) — definition, no admission.
+- [DLMF.Hypergeometric.TransformationGroups.riemannLabelAction_def](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L64) — proved, no admission.
+- [DLMF.Hypergeometric.TransformationGroups.riemannLabelAction_mul](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L78) — proved, no admission.
+- [DLMF.Hypergeometric.TransformationGroups.riemannLabelAction_one](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L72) — proved, no admission.
+- [DLMF.Hypergeometric.TransformationGroups.riemannOperator_labelAction](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L108) — direct admission.
+- [DLMF.Hypergeometric.TransformationGroups.riemannPointAction](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L60) — definition, no admission.
+- [DLMF.Hypergeometric.TransformationGroups.riemannPointAction_def](DLMF/GeneralizedHypergeometric/RiemannLabelAction.lean#L68) — proved, no admission.
 - [DLMF.Hypergeometric.coefficients_eq_gauss_of_regularSingular](DLMF/Hypergeometric/RiemannClassification.lean#L33) — direct admission.
 - [DLMF.Hypergeometric.gauss_fuchs_relation](DLMF/Hypergeometric/Riemann.lean#L69) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometricTruncated_theta_ode](DLMF/GeneralizedHypergeometric/TerminatingDifferentialEquation.lean#L25) — direct admission.

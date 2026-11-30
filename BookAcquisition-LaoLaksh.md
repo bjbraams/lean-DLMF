@@ -657,7 +657,7 @@ The synopsis is unchanged; [revision notes](BookAcquisition-RevisionNotes.md) re
   finite-only Bailey domain; denominator-cleared S6 invariance handles its polynomial extension.
 - Source: [DLMF/GeneralizedHypergeometric/TransformationGroups.lean](DLMF/GeneralizedHypergeometric/TransformationGroups.lean).
 - Source: [DLMF/GeneralizedHypergeometric/UnitArgument.lean](DLMF/GeneralizedHypergeometric/UnitArgument.lean).
-- Source: [DLMF/Hypergeometric/FiniteBalancedTransformations.lean](DLMF/Hypergeometric/FiniteBalancedTransformations.lean).
+- Source: [DLMF/GeneralizedHypergeometric/FiniteBalancedTransformations.lean](DLMF/GeneralizedHypergeometric/FiniteBalancedTransformations.lean).
 
 ## RL-6.07 — Bargmann–Shelepin arrays (6.61–6.67, pp. 6-13–6-14).
 
@@ -694,7 +694,7 @@ The synopsis is unchanged; [revision notes](BookAcquisition-RevisionNotes.md) re
   finite-only Bailey domain; denominator-cleared S6 invariance handles its polynomial extension.
 - Source: [DLMF/GeneralizedHypergeometric/TransformationGroups.lean](DLMF/GeneralizedHypergeometric/TransformationGroups.lean).
 - Source: [DLMF/GeneralizedHypergeometric/UnitArgument.lean](DLMF/GeneralizedHypergeometric/UnitArgument.lean).
-- Source: [DLMF/Hypergeometric/FiniteBalancedTransformations.lean](DLMF/Hypergeometric/FiniteBalancedTransformations.lean).
+- Source: [DLMF/GeneralizedHypergeometric/FiniteBalancedTransformations.lean](DLMF/GeneralizedHypergeometric/FiniteBalancedTransformations.lean).
 
 ## RL-6.10 — All twenty transformations and S6 symmetry (6.76–6.99, pp. 6-16–6-19).
 
@@ -707,7 +707,7 @@ The synopsis is unchanged; [revision notes](BookAcquisition-RevisionNotes.md) re
   finite-only Bailey domain; denominator-cleared S6 invariance handles its polynomial extension.
 - Source: [DLMF/GeneralizedHypergeometric/TransformationGroups.lean](DLMF/GeneralizedHypergeometric/TransformationGroups.lean).
 - Source: [DLMF/GeneralizedHypergeometric/UnitArgument.lean](DLMF/GeneralizedHypergeometric/UnitArgument.lean).
-- Source: [DLMF/Hypergeometric/FiniteBalancedTransformations.lean](DLMF/Hypergeometric/FiniteBalancedTransformations.lean).
+- Source: [DLMF/GeneralizedHypergeometric/FiniteBalancedTransformations.lean](DLMF/GeneralizedHypergeometric/FiniteBalancedTransformations.lean).
 
 ## RL-6.11 — Scope of mirror continuation (6.43–6.46, pp. 6-9–6-10).
 
@@ -1016,7 +1016,7 @@ The synopsis is unchanged; [revision notes](BookAcquisition-RevisionNotes.md) re
   generalizedHypergeometricTruncated_quadratic_inverse_sqrt gives the all-t-not-one finite
   polynomial identity with only retained finite lower factors nonzero; no square-root branch
   condition remains in its polynomial prefactor.
-- Source: [DLMF/Hypergeometric/QuadraticGerms.lean](DLMF/Hypergeometric/QuadraticGerms.lean).
+- Source: [DLMF/GeneralizedHypergeometric/QuadraticGerms.lean](DLMF/GeneralizedHypergeometric/QuadraticGerms.lean).
 
 ## RL-8.14 — Quadratic generator 7 (8.27–8.28, pp. 8-8–8-9).
 
@@ -1162,7 +1162,7 @@ The synopsis is unchanged; [revision notes](BookAcquisition-RevisionNotes.md) re
 - Source: [DLMF/GeneralizedHypergeometric/UnitArgument.lean](DLMF/GeneralizedHypergeometric/UnitArgument.lean).
 - Source: [DLMF/GeneralizedHypergeometric/UnitArgumentDougall.lean](DLMF/GeneralizedHypergeometric/UnitArgumentDougall.lean).
 - Source: [DLMF/Hypergeometric/Boundary.lean](DLMF/Hypergeometric/Boundary.lean).
-- Source: [DLMF/Hypergeometric/WellPoisedSummations.lean](DLMF/Hypergeometric/WellPoisedSummations.lean).
+- Source: [DLMF/GeneralizedHypergeometric/WellPoisedSummations.lean](DLMF/GeneralizedHypergeometric/WellPoisedSummations.lean).
 
 ## RL-9.05 — Gamma/digamma conventions (9.10–9.12, 9.17–9.28, pp. 9-7–9-9).
 

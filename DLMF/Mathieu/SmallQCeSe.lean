@@ -38,13 +38,6 @@ open scoped Topology Real
 
 namespace DLMF.Mathieu
 
-/-- Close a residual estimate `(L v - p v)_i = O(q^e)` of a polynomial trial vector, given the
-quotient `s` with residual `q^e s(q)`, by `isBigO_pow_of_eq_pow_mul`. -/
-local macro "residual_isBigO " e:num s:term:max : tactic => `(tactic|
-  exact isBigO_pow_of_eq_pow_mul (e := $e) (by decide) (s := $s)
-    (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd]; push_cast; ring)
-    (by fun_prop))
-
 /-- DLMF 28.6.21: `√2 ce₀(z, q) = 1 - (q/2) cos 2z + (q²/32)(cos 4z - 2)
 - (q³/128)((1/9) cos 6z - 11 cos 2z) + O(q⁴)`. -/
 theorem mathieuCe_zero_sub_isBigO (z : ℂ) :

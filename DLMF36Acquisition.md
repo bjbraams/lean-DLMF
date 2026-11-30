@@ -123,14 +123,14 @@ declarations:
 - [36.2.E1](https://dlmf.nist.gov/36.2.E1): [`DLMF.CoalescingSaddles.cuspoidPotential`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L79) (definition)
 - [36.2.E2](https://dlmf.nist.gov/36.2.E2): [`DLMF.CoalescingSaddles.ellipticUmbilicPotential`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L86) (definition)
 - [36.2.E3](https://dlmf.nist.gov/36.2.E3): [`DLMF.CoalescingSaddles.hyperbolicUmbilicPotential`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L93) (definition)
-- [36.2.E4](https://dlmf.nist.gov/36.2.E4): [`DLMF.CoalescingSaddles.cuspoidIntegral`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L134) (definition); [`DLMF.CoalescingSaddles.hasIntegralWholeLine_cuspoidIntegral`](DLMF/CoalescingSaddles/CanonicalIntegrals/OscillatoryRepresentations.lean#L308) (proved)
-- [36.2.E5](https://dlmf.nist.gov/36.2.E5): [`DLMF.CoalescingSaddles.hyperbolicUmbilicIntegral`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L142) (definition); [`DLMF.CoalescingSaddles.ellipticUmbilicIntegral`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L158) (definition); [`DLMF.CoalescingSaddles.hasIteratedIntegral_hyperbolicUmbilicIntegral`](DLMF/CoalescingSaddles/CanonicalIntegrals/OscillatoryRepresentations.lean#L316) (admitted); [`DLMF.CoalescingSaddles.hasIteratedIntegral_ellipticUmbilicIntegral`](DLMF/CoalescingSaddles/CanonicalIntegrals/OscillatoryRepresentations.lean#L325) (admitted)
-- [36.2.E6](https://dlmf.nist.gov/36.2.E6): [`DLMF.CoalescingSaddles.ellipticUmbilicIntegral_eq_contour`](DLMF/CoalescingSaddles/CanonicalIntegrals/OscillatoryRepresentations.lean#L608) (admitted)
-- [36.2.E7](https://dlmf.nist.gov/36.2.E7): [`DLMF.CoalescingSaddles.ellipticUmbilicIntegral_eq_airy`](DLMF/CoalescingSaddles/CanonicalIntegrals/OscillatoryRepresentations.lean#L620) (admitted)
+- [36.2.E4](https://dlmf.nist.gov/36.2.E4): [`DLMF.CoalescingSaddles.cuspoidIntegral`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L134) (definition); [`DLMF.CoalescingSaddles.hasIntegralWholeLine_cuspoidIntegral`](DLMF/CoalescingSaddles/CanonicalIntegrals/ContourRotation.lean#L320) (proved)
+- [36.2.E5](https://dlmf.nist.gov/36.2.E5): [`DLMF.CoalescingSaddles.hyperbolicUmbilicIntegral`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L142) (definition); [`DLMF.CoalescingSaddles.ellipticUmbilicIntegral`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L158) (definition); [`DLMF.CoalescingSaddles.hasIteratedIntegral_hyperbolicUmbilicIntegral`](DLMF/CoalescingSaddles/CanonicalIntegrals/ContourRotation.lean#L456) (admitted); [`DLMF.CoalescingSaddles.hasIteratedIntegral_ellipticUmbilicIntegral`](DLMF/CoalescingSaddles/CanonicalIntegrals/ContourRotation.lean#L328) (admitted)
+- [36.2.E6](https://dlmf.nist.gov/36.2.E6): [`DLMF.CoalescingSaddles.ellipticUmbilicIntegral_eq_contour`](DLMF/CoalescingSaddles/CanonicalIntegrals/ContourRotation.lean#L372) (admitted)
+- [36.2.E7](https://dlmf.nist.gov/36.2.E7): [`DLMF.CoalescingSaddles.ellipticUmbilicIntegral_eq_airy`](DLMF/CoalescingSaddles/CanonicalIntegrals/ContourRotation.lean#L386) (admitted)
 - [36.2.E8](https://dlmf.nist.gov/36.2.E8): [`DLMF.CoalescingSaddles.hyperbolicUmbilicIntegral_eq_contour`](DLMF/CoalescingSaddles/CanonicalIntegrals/HyperbolicUmbilicSextic.lean#L548) (proved)
-- [36.2.E9](https://dlmf.nist.gov/36.2.E9): [`DLMF.CoalescingSaddles.hyperbolicUmbilicIntegral_eq_airy`](DLMF/CoalescingSaddles/CanonicalIntegrals/OscillatoryRepresentations.lean#L705) (proved)
-- [36.2.E10](https://dlmf.nist.gov/36.2.E10): [`DLMF.CoalescingSaddles.cuspoidDiffraction`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L167) (definition); [`DLMF.CoalescingSaddles.hasIntegralWholeLine_cuspoidDiffraction`](DLMF/CoalescingSaddles/CanonicalIntegrals/OscillatoryRepresentations.lean#L349) (proved)
-- [36.2.E11](https://dlmf.nist.gov/36.2.E11): [`DLMF.CoalescingSaddles.hyperbolicUmbilicDiffraction`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L175) (definition); [`DLMF.CoalescingSaddles.ellipticUmbilicDiffraction`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L183) (definition); [`DLMF.CoalescingSaddles.hasIteratedIntegral_hyperbolicUmbilicDiffraction`](DLMF/CoalescingSaddles/CanonicalIntegrals/OscillatoryRepresentations.lean#L357) (admitted); [`DLMF.CoalescingSaddles.hasIteratedIntegral_ellipticUmbilicDiffraction`](DLMF/CoalescingSaddles/CanonicalIntegrals/OscillatoryRepresentations.lean#L366) (admitted)
+- [36.2.E9](https://dlmf.nist.gov/36.2.E9): [`DLMF.CoalescingSaddles.hyperbolicUmbilicIntegral_eq_airy`](DLMF/CoalescingSaddles/CanonicalIntegrals/ContourRotation.lean#L608) (proved)
+- [36.2.E10](https://dlmf.nist.gov/36.2.E10): [`DLMF.CoalescingSaddles.cuspoidDiffraction`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L167) (definition); [`DLMF.CoalescingSaddles.hasIntegralWholeLine_cuspoidDiffraction`](DLMF/CoalescingSaddles/CanonicalIntegrals/ContourRotation.lean#L352) (proved)
+- [36.2.E11](https://dlmf.nist.gov/36.2.E11): [`DLMF.CoalescingSaddles.hyperbolicUmbilicDiffraction`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L175) (definition); [`DLMF.CoalescingSaddles.ellipticUmbilicDiffraction`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L183) (definition); [`DLMF.CoalescingSaddles.hasIteratedIntegral_hyperbolicUmbilicDiffraction`](DLMF/CoalescingSaddles/CanonicalIntegrals/ContourRotation.lean#L570) (admitted); [`DLMF.CoalescingSaddles.hasIteratedIntegral_ellipticUmbilicDiffraction`](DLMF/CoalescingSaddles/CanonicalIntegrals/ContourRotation.lean#L360) (admitted)
 - [36.2.E12](https://dlmf.nist.gov/36.2.E12): [`DLMF.CoalescingSaddles.cuspoidIntegral_zero_dim`](DLMF/CoalescingSaddles/Basic/ContoursAndSymmetries.lean#L230) (proved)
 - [36.2.E13](https://dlmf.nist.gov/36.2.E13): [`DLMF.CoalescingSaddles.cuspoidIntegral_one`](DLMF/CoalescingSaddles/CanonicalIntegrals/ContoursAndSymmetries.lean#L70) (proved)
 - [36.2.E14](https://dlmf.nist.gov/36.2.E14): [`DLMF.CoalescingSaddles.pearcey`](DLMF/CoalescingSaddles/Basic/CanonicalIntegrals.lean#L190) (definition); [`DLMF.CoalescingSaddles.hasIntegralWholeLine_pearcey`](DLMF/CoalescingSaddles/CanonicalIntegrals/OscillatoryRepresentations.lean#L770) (proved)
@@ -266,7 +266,7 @@ declarations:
 ## Part B: §§36.7–36.15 (agent cs2, 2026-10-26)
 
 The part B modules, in import order, are
-[AuxiliaryData](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean) (part-B definitions; uses `Basic.CanonicalIntegrals` and
+[AuxiliaryData](DLMF/CoalescingSaddles/AuxiliaryData.lean) (part-B definitions; uses `Basic.CanonicalIntegrals` and
 the Airy definition layer `DLMF.Airy.Basic`),
 [DifferentialEquations](DLMF/CoalescingSaddles/DifferentialEquations.lean) (§36.10; imports
 `Basic` and `CanonicalIntegrals`),
@@ -292,7 +292,7 @@ corrected `z → -∞` forms of 36.11.7–36.11.8, derived from the admitted `z 
 Module admissions (`grep -cE 'by sorry|:= sorry|^\s*(·\s*)?sorry\s*$|exact sorry'`) and
 declarations:
 
-- [AuxiliaryData](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean): 0 admissions; 19 definitions.
+- [AuxiliaryData](DLMF/CoalescingSaddles/AuxiliaryData.lean): 0 admissions; 19 definitions.
 - [DifferentialEquations](DLMF/CoalescingSaddles/DifferentialEquations.lean): 3 admissions;
   66 theorems: 63 proved, 3 admitted.
 - [Zeros](DLMF/CoalescingSaddles/Zeros.lean): 2 admissions; 6 theorems: 4 proved, 2 admitted.
@@ -350,14 +350,14 @@ declarations:
 
 ## [§36.7 Zeros](https://dlmf.nist.gov/36.7)
 
-- [36.7.E1](https://dlmf.nist.gov/36.7.E1): [`DLMF.CoalescingSaddles.cuspInnerZeroY`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L113) (definition); [`DLMF.CoalescingSaddles.cuspInnerZeroX`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L118) (definition)
-- [36.7.E2](https://dlmf.nist.gov/36.7.E2): [`DLMF.CoalescingSaddles.cuspOuterZeroY`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L135) (definition); [`DLMF.CoalescingSaddles.cuspOuterZeroX`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L140) (definition)
-- [36.7.E3](https://dlmf.nist.gov/36.7.E3): [`DLMF.CoalescingSaddles.IsCuspOuterZeroParam`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L126) (definition); [`DLMF.CoalescingSaddles.existsUnique_cuspOuterZeroParam`](DLMF/CoalescingSaddles/Zeros.lean#L95) (proved)
-- [36.7.E4](https://dlmf.nist.gov/36.7.E4): [`DLMF.CoalescingSaddles.ellipticUmbilicRingPlane`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L146) (definition); [`DLMF.CoalescingSaddles.ellipticUmbilicRingPlane_eq`](DLMF/CoalescingSaddles/Zeros.lean#L169) (proved)
-- [36.7.E5](https://dlmf.nist.gov/36.7.E5): [`DLMF.CoalescingSaddles.ellipticUmbilicLatticeDz`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L152) (definition); [`DLMF.CoalescingSaddles.ellipticUmbilicLatticeDx`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L157) (definition)
-- [36.7.E6](https://dlmf.nist.gov/36.7.E6): [`DLMF.CoalescingSaddles.ellipticUmbilicRingEquation`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L161) (definition)
-- [36.7.E7](https://dlmf.nist.gov/36.7.E7): [`DLMF.CoalescingSaddles.ellipticUmbilicRingCount`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L174) (definition)
-- [36.7.E8](https://dlmf.nist.gov/36.7.E8): [`DLMF.CoalescingSaddles.ellipticUmbilicPlaneZeroRadius`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L179) (definition); [`DLMF.CoalescingSaddles.ellipticUmbilicIntegral_plane_zeros`](DLMF/CoalescingSaddles/Zeros.lean#L179) (admitted)
+- [36.7.E1](https://dlmf.nist.gov/36.7.E1): [`DLMF.CoalescingSaddles.cuspInnerZeroY`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L175) (definition); [`DLMF.CoalescingSaddles.cuspInnerZeroX`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L188) (definition)
+- [36.7.E2](https://dlmf.nist.gov/36.7.E2): [`DLMF.CoalescingSaddles.cuspOuterZeroY`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L220) (definition); [`DLMF.CoalescingSaddles.cuspOuterZeroX`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L232) (definition)
+- [36.7.E3](https://dlmf.nist.gov/36.7.E3): [`DLMF.CoalescingSaddles.IsCuspOuterZeroParam`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L205) (definition); [`DLMF.CoalescingSaddles.existsUnique_cuspOuterZeroParam`](DLMF/CoalescingSaddles/Zeros.lean#L95) (proved)
+- [36.7.E4](https://dlmf.nist.gov/36.7.E4): [`DLMF.CoalescingSaddles.ellipticUmbilicRingPlane`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L246) (definition); [`DLMF.CoalescingSaddles.ellipticUmbilicRingPlane_eq`](DLMF/CoalescingSaddles/Zeros.lean#L169) (proved)
+- [36.7.E5](https://dlmf.nist.gov/36.7.E5): [`DLMF.CoalescingSaddles.ellipticUmbilicLatticeDz`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L258) (definition); [`DLMF.CoalescingSaddles.ellipticUmbilicLatticeDx`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L269) (definition)
+- [36.7.E6](https://dlmf.nist.gov/36.7.E6): [`DLMF.CoalescingSaddles.ellipticUmbilicRingEquation`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L283) (definition)
+- [36.7.E7](https://dlmf.nist.gov/36.7.E7): [`DLMF.CoalescingSaddles.ellipticUmbilicRingCount`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L306) (definition)
+- [36.7.E8](https://dlmf.nist.gov/36.7.E8): [`DLMF.CoalescingSaddles.ellipticUmbilicPlaneZeroRadius`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L318) (definition); [`DLMF.CoalescingSaddles.ellipticUmbilicIntegral_plane_zeros`](DLMF/CoalescingSaddles/Zeros.lean#L179) (admitted)
 - [36.7.i](https://dlmf.nist.gov/36.7.i): [`DLMF.CoalescingSaddles.cuspoidIntegral_one_eq_zero_iff`](DLMF/CoalescingSaddles/Zeros.lean#L47) (proved)
 - [36.7.ii](https://dlmf.nist.gov/36.7.ii): [`DLMF.CoalescingSaddles.cuspoidIntegral_two_ne_zero_of_nonneg`](DLMF/CoalescingSaddles/Zeros.lean#L61) (admitted)
 - [36.7.iii](https://dlmf.nist.gov/36.7.iii): the descriptive prose (the zeros are lines in
@@ -371,11 +371,11 @@ declarations:
 ## [§36.8 Convergent Series](https://dlmf.nist.gov/36.8)
 
 - [36.8.E1](https://dlmf.nist.gov/36.8.E1): [`DLMF.CoalescingSaddles.hasSum_cuspoidIntegral_even`](DLMF/CoalescingSaddles/Series.lean#L626) (proved); [`DLMF.CoalescingSaddles.hasSum_cuspoidIntegral_odd`](DLMF/CoalescingSaddles/Series.lean#L655) (proved)
-- [36.8.E2](https://dlmf.nist.gov/36.8.E2): [`DLMF.CoalescingSaddles.cuspoidSeriesCoeff`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L71) (definition); [`DLMF.CoalescingSaddles.cuspoidSeriesCoeff_zero`](DLMF/CoalescingSaddles/Series.lean#L50) (proved); [`DLMF.CoalescingSaddles.cuspoidSeriesCoeff_succ`](DLMF/CoalescingSaddles/Series.lean#L55) (proved)
+- [36.8.E2](https://dlmf.nist.gov/36.8.E2): [`DLMF.CoalescingSaddles.cuspoidSeriesCoeff`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L95) (definition); [`DLMF.CoalescingSaddles.cuspoidSeriesCoeff_zero`](DLMF/CoalescingSaddles/Series.lean#L50) (proved); [`DLMF.CoalescingSaddles.cuspoidSeriesCoeff_succ`](DLMF/CoalescingSaddles/Series.lean#L55) (proved)
 - [36.8.E3](https://dlmf.nist.gov/36.8.E3): [`DLMF.CoalescingSaddles.hasSum_hyperbolicUmbilicIntegral`](DLMF/CoalescingSaddles/Series.lean#L678) (proved)
 - [36.8.E4](https://dlmf.nist.gov/36.8.E4): [`DLMF.CoalescingSaddles.hasSum_ellipticUmbilicIntegral`](DLMF/CoalescingSaddles/Series.lean#L722) (admitted)
-- [36.8.E5](https://dlmf.nist.gov/36.8.E5): [`DLMF.CoalescingSaddles.ellipticUmbilicSeriesF`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L97) (definition)
-- [36.8.E6](https://dlmf.nist.gov/36.8.E6): [`DLMF.CoalescingSaddles.umbilicSeriesC`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L89) (definition); [`DLMF.CoalescingSaddles.umbilicSeriesD`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L93) (definition); [`DLMF.CoalescingSaddles.umbilicSeries_recurrence`](DLMF/CoalescingSaddles/Series.lean#L63) (proved)
+- [36.8.E5](https://dlmf.nist.gov/36.8.E5): [`DLMF.CoalescingSaddles.ellipticUmbilicSeriesF`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L148) (definition)
+- [36.8.E6](https://dlmf.nist.gov/36.8.E6): [`DLMF.CoalescingSaddles.umbilicSeriesC`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L123) (definition); [`DLMF.CoalescingSaddles.umbilicSeriesD`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L134) (definition); [`DLMF.CoalescingSaddles.umbilicSeries_recurrence`](DLMF/CoalescingSaddles/Series.lean#L63) (proved)
 - The reference to Connor and Curtis (1982) for multinomial series is not acquired.
 
 ## [§36.9 Integral Identities](https://dlmf.nist.gov/36.9)
@@ -413,8 +413,8 @@ declarations:
 
 ## [§36.11 Leading-Order Asymptotics](https://dlmf.nist.gov/36.11)
 
-- [36.11.E1](https://dlmf.nist.gov/36.11.E1): [`DLMF.CoalescingSaddles.cuspoidStationaryPhaseSum`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L187) (definition)
-- [36.11.E2](https://dlmf.nist.gov/36.11.E2): [`DLMF.CoalescingSaddles.cuspoidStationaryPhaseSum`](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L187) (definition); [`DLMF.CoalescingSaddles.cuspoidIntegral_sub_stationaryPhaseSum_isLittleO`](DLMF/CoalescingSaddles/Asymptotics.lean#L78) (admitted)
+- [36.11.E1](https://dlmf.nist.gov/36.11.E1): [`DLMF.CoalescingSaddles.cuspoidStationaryPhaseSum`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L337) (definition)
+- [36.11.E2](https://dlmf.nist.gov/36.11.E2): [`DLMF.CoalescingSaddles.cuspoidStationaryPhaseSum`](DLMF/CoalescingSaddles/AuxiliaryData.lean#L337) (definition); [`DLMF.CoalescingSaddles.cuspoidIntegral_sub_stationaryPhaseSum_isLittleO`](DLMF/CoalescingSaddles/Asymptotics.lean#L78) (admitted)
 - [36.11.E3](https://dlmf.nist.gov/36.11.E3): [`DLMF.CoalescingSaddles.cuspoidIntegral_two_zero_atTop`](DLMF/CoalescingSaddles/Asymptotics.lean#L560) (proved); [`DLMF.CoalescingSaddles.cuspoidIntegral_two_zero_atBot`](DLMF/CoalescingSaddles/Asymptotics/Pearcey.lean#L34) (proved)
 - [36.11.E4](https://dlmf.nist.gov/36.11.E4): [`DLMF.CoalescingSaddles.cuspoidIntegral_three_x_atTop`](DLMF/CoalescingSaddles/Asymptotics.lean#L587) (admitted); [`DLMF.CoalescingSaddles.cuspoidIntegral_three_x_atBot`](DLMF/CoalescingSaddles/Asymptotics.lean#L599) (admitted)
 - [36.11.E5](https://dlmf.nist.gov/36.11.E5): [`DLMF.CoalescingSaddles.cuspoidIntegral_three_y_conj`](DLMF/CoalescingSaddles/Asymptotics.lean#L609) (proved); [`DLMF.CoalescingSaddles.cuspoidIntegral_three_y_atTop`](DLMF/CoalescingSaddles/Asymptotics.lean#L618) (admitted)
@@ -468,5 +468,5 @@ declarations:
   partial `u`-integrals oscillate; no evidence against the formula was found.
 - DLMF.lean, the umbrella `DLMF/CoalescingSaddles.lean`, the lakefile, part A's files and the
   other ledgers are unchanged by part B. The umbrella should add
-  `DLMF.CoalescingSaddles.Basic.AuxiliaryData`, `.DifferentialEquations`, `.Zeros`, `.Series`,
+  `DLMF.CoalescingSaddles.AuxiliaryData`, `.DifferentialEquations`, `.Zeros`, `.Series`,
   `.IntegralIdentities` and `.Asymptotics`.

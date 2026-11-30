@@ -67,8 +67,8 @@ absent.
 | 5.5.E3 | Mathlib: `Gamma_mul_Gamma_one_sub` |
 | 5.5.E4 | Mathlib: `digamma_one_sub` |
 | 5.5.E5 | Mathlib: `Gamma_mul_Gamma_add_half` |
-| 5.5.E6 | Project: [`Gamma_mul_nat`](Multiplication.lean) |
-| 5.5.E7 | Project: [`prod_Gamma_div`](Multiplication.lean) |
+| 5.5.E6 | TauCeti: `Complex.Gamma_natCast_mul` |
+| 5.5.E7 | TauCeti: `Complex.prod_Gamma_div` |
 | 5.5.E8 | Mathlib: `digamma_two_mul`; project: [`digamma_add_digamma_add_half`](GaussDigamma.lean) |
 | 5.5.E9 | Project: [`digamma_sum_add_div`](GaussDigamma.lean) |
 | 5.7.E6 | Project: [`digamma_eq_tsum`](Digamma.lean) |

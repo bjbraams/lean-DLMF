@@ -336,13 +336,13 @@ paragraph in §1.2(vi), §1.8(i), §1.15(i), §1.15(iv), and §1.17(iv).
   `DLMF.AlgebraicAnalytic.contFrac` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L54)), `DLMF.AlgebraicAnalytic.contFracTail` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L60)). The underlying `GenContFract` object has `nums`, `dens`, `convs`, `convs'` and auxiliary initial pair. DLMF a₁ is the first numerator; local `a 0` is unused. Canonical Aₙ/Bₙ and nested division agree only when the relevant denominators do not vanish; totalized complex division does not model ∞.
 
 - **Equivalence and normalization factors for continued fractions**, [DLMF 1.12.ii](https://dlmf.nist.gov/1.12.ii):
-  `DLMF.AlgebraicAnalytic.ContFracEquiv` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L72)), `DLMF.AlgebraicAnalytic.contFracUnitFactor` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L79)). Equivalence means equality of all convergents. The dₙ factor recurrence supplies the unit-numerator transformation when its nonvanishing hypotheses hold.
+  `DLMF.AlgebraicAnalytic.ContinuedFractionEquiv` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L72)), `DLMF.AlgebraicAnalytic.contFracUnitFactor` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L79)). Equivalence means equality of all convergents. The dₙ factor recurrence supplies the unit-numerator transformation when its nonvanishing hypotheses hold.
 
 - **Fractional approximant Cₙ(w)**, [DLMF 1.12.E20](https://dlmf.nist.gov/1.12.E20):
   `DLMF.AlgebraicAnalytic.contFracApprox` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L66)). It replaces the final bₙ by bₙ+w in the nested fraction. The extended value at w=∞ is the preceding convergent; no separate infinity-valued approximant function is defined by this ordinary-field object.
 
 - **Contraction, extension, even/odd parts and convergence**, [DLMF 1.12.iv](https://dlmf.nist.gov/1.12.iv):
-  `DLMF.AlgebraicAnalytic.IsContraction` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L87)), `DLMF.AlgebraicAnalytic.evenPartA` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L99)), `DLMF.AlgebraicAnalytic.evenPartB` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L108)), `DLMF.AlgebraicAnalytic.oddPartA` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L117)), `DLMF.AlgebraicAnalytic.oddPartB` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L125)), `DLMF.AlgebraicAnalytic.ContFracConverges` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L93)). Contraction is a strictly increasing subsequence of convergents; extension reverses that relation. Even/odd coefficients are the explicit DLMF formulas, and convergence means a finite limit.
+  `DLMF.AlgebraicAnalytic.IsContraction` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L87)), `DLMF.AlgebraicAnalytic.evenPartA` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L99)), `DLMF.AlgebraicAnalytic.evenPartB` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L108)), `DLMF.AlgebraicAnalytic.oddPartA` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L117)), `DLMF.AlgebraicAnalytic.oddPartB` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L125)), `DLMF.AlgebraicAnalytic.ContinuedFractionConverges` ([source](DLMF/AlgebraicAnalytic/ContinuedFractions/Basic.lean#L93)). Contraction is a strictly increasing subsequence of convergents; extension reverses that relation. Even/odd coefficients are the explicit DLMF formulas, and convergence means a finite limit.
 
 ### §1.13 Differential Equations
 
@@ -356,7 +356,7 @@ paragraph in §1.2(vi), §1.8(i), §1.15(i), §1.15(iv), and §1.17(iv).
   `DLMF.AlgebraicAnalytic.schwarzian` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L90)). U=(ζ′)^(1/2)W is the local transformed function expression; the square-root branch and nonvanishing derivative matter. The Schwarzian is z‴/z′−(3/2)(z″/z′)², with totalized division outside its intended domain.
 
 - **Sturm–Liouville equation, unmixed/periodic boundary conditions and eigenvalue**, [DLMF 1.13.E26](https://dlmf.nist.gov/1.13.E26):
-  `DLMF.AlgebraicAnalytic.IsSturmLiouvilleSolutionOn` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L96)), `DLMF.AlgebraicAnalytic.SLUnmixedBC` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L104)), `DLMF.AlgebraicAnalytic.SLPeriodicBC` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L109)), `DLMF.AlgebraicAnalytic.IsRegularSLEigenvalue` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L117)), `DLMF.AlgebraicAnalytic.IsPeriodicSLEigenvalue` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L125)). Eigenvalues require a nonzero solution satisfying the specified boundary conditions; p,ρ positivity and nondegenerate boundary coefficients are recorded in the predicates.
+  `DLMF.AlgebraicAnalytic.IsSturmLiouvilleSolutionOn` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L96)), `DLMF.AlgebraicAnalytic.SturmLiouvilleUnmixedBoundaryCondition` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L104)), `DLMF.AlgebraicAnalytic.SturmLiouvillePeriodicBoundaryCondition` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L109)), `DLMF.AlgebraicAnalytic.IsRegularSturmLiouvilleEigenvalue` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L117)), `DLMF.AlgebraicAnalytic.IsPeriodicSturmLiouvilleEigenvalue` ([source](DLMF/AlgebraicAnalytic/ODE/Basic.lean#L125)). Eigenvalues require a nonzero solution satisfying the specified boundary conditions; p,ρ positivity and nondegenerate boundary coefficients are recorded in the predicates.
 
 - **Liouville normal coordinate, potential and eigenfunction nodes**, [DLMF 1.13.E29](https://dlmf.nist.gov/1.13.E29):
   The coordinate t is the positive-density integral, w=u(pρ)^(1/4), and q̂ is the transformed potential in 1.13.30–31. They are expressions in the Sturm–Liouville transformation statements; no globally selected inverse coordinate is fixed here. Nodes are interior zeros, counted in the relevant eigenfunction theorem rather than by a new universal node-list definition.
@@ -694,7 +694,7 @@ five subsections.
   `DLMF.AsymptoticApproximations.HasSingularityRank` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L95)) uses the least ℓ≥1 making the two products removable analytic germs, with rank ℓ−1. As written, this predicate can also hold with rank zero at an ordinary point; DLMF’s use of the word singularity additionally assumes the point is singular.
 
 - **Rank-one characteristic data and formal coefficients**, [DLMF 2.7.E7](https://dlmf.nist.gov/2.7.E7):
-  `DLMF.AsymptoticApproximations.IsRankOneAtInfinity` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L240)), `DLMF.AsymptoticApproximations.rankOneExponent` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L104)), `DLMF.AsymptoticApproximations.rankOneCoeff` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L112)) encode convergent coefficient expansions at infinity, distinct characteristic roots, exponents μⱼ and normalized formal coefficients. `DLMF.AsymptoticApproximations.rankOneScale` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L235)), `DLMF.AsymptoticApproximations.logSectorFilter` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L230)), `DLMF.AsymptoticApproximations.logExterior` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L257)) retain the logarithmic plane needed for sectors wider than 2π. Stokes multipliers C₁,C₂ in 2.7.17 are connection constants supplied by existence statements, not independently chosen functions of f,g.
+  `DLMF.AsymptoticApproximations.IsRankOneAtInfinity` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L240)), `DLMF.AsymptoticApproximations.rankOneExponent` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L104)), `DLMF.AsymptoticApproximations.rankOneCoeff` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L112)) encode convergent coefficient expansions at infinity, distinct characteristic roots, exponents μⱼ and normalized formal coefficients. `DLMF.AsymptoticApproximations.rankOneScale` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L235)), `DLMF.Core.logSectorFilter` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L230)), `DLMF.AsymptoticApproximations.logExterior` ([source](DLMF/AsymptoticApproximations/ODE/Basic.lean#L257)) retain the logarithmic plane needed for sectors wider than 2π. Stokes multipliers C₁,C₂ in 2.7.17 are connection constants supplied by existence statements, not independently chosen functions of f,g.
 
 - **Fabry transformation**, [DLMF 2.7.E19](https://dlmf.nist.gov/2.7.E19):
   The exceptional repeated-characteristic-root substitution w=e^{−f₀z/2}W, t=z^{1/2} is expressed directly in the transformation statement; no canonical square-root covering map or selected transformed solution is defined locally.
@@ -1925,7 +1925,7 @@ Integral formulas are bridge theorems, not alternative public Ai/Bi definitions.
 ### §9.12 Scorer Functions
 
 - **Scorer functions and inhomogeneous equation**, [DLMF 9.12](https://dlmf.nist.gov/9.12):
-  Hi is constructed by its entire series `DLMF.Airy.scorerHi`, Gi by `scorerGi=airyBi−scorerHi`; their derivative constructions, `DLMF.Airy.scorerHiCoeff`, `DLMF.Airy.scorerGiCoeff`, `DLMF.Airy.IsScorerSolution`, and `DLMF.Airy.IsAiryInhomSol` also exist ([source](DLMF/Airy/Scorer/Representations.lean#L31)). Integral representations and independent series constructions are separate objects. The third-order Wronskian and `DLMF.Airy.IsWellConditionedTripleOn` package the stated satisfactory-triple properties.
+  Hi is constructed by its entire series `DLMF.Airy.scorerHi`, Gi by `scorerGi=airyBi−scorerHi`; their derivative constructions, `DLMF.Airy.scorerHiCoeff`, `DLMF.Airy.scorerGiCoeff`, `DLMF.Airy.IsScorerSolution`, and `DLMF.Airy.IsInhomogeneousAirySolution` also exist ([source](DLMF/Airy/Scorer/Representations.lean#L31)). Integral representations and independent series constructions are separate objects. The third-order Wronskian and `DLMF.Airy.IsWellConditionedTripleOn` package the stated satisfactory-triple properties.
 
   [DLMF 9.12.E17](https://dlmf.nist.gov/9.12.E17):
   The entire Scorer function Hi, specified by its Maclaurin series.
@@ -1934,7 +1934,7 @@ Integral formulas are bridge theorems, not alternative public Ai/Bi definitions.
 ### §9.13 Generalized Airy Functions
 
 - **Generalized Airy families in three normalizations**, [DLMF 9.13.i](https://dlmf.nist.gov/9.13.i):
-  In addition to `DLMF.Airy.generalizedAiryOrder`, `DLMF.Airy.generalizedAiryZeta`, there are `DLMF.Airy.generalizedAiryF`, `DLMF.Airy.generalizedAiryG`, `DLMF.Airy.generalizedAiryA`, `DLMF.Airy.generalizedAiryB` and their four derivative constructions, `DLMF.Airy.IsGenAirySol`, `DLMF.Airy.olverAiryVariable`, `DLMF.Airy.olverAiryU`, `DLMF.Airy.olverAiryVBar`, `DLMF.Airy.olverAiryW`, `DLMF.Airy.smirnovAiryU1`, `DLMF.Airy.smirnovAiryU2`, and `DLMF.Airy.smirnovAiryVariable` ([source](DLMF/Airy/Generalized.lean#L1425)). The entire hypergeometric Aₙ,Bₙ constructions and their positive-real Bessel identities give the continuation without making principal Bessel formulas globally equivalent. Olver's overbar is a separate solution name, not complex conjugation; odd/even m and the scaled independent variable matter.
+  In addition to `DLMF.Airy.generalizedAiryOrder`, `DLMF.Airy.generalizedAiryZeta`, there are `DLMF.Airy.generalizedAiryF`, `DLMF.Airy.generalizedAiryG`, `DLMF.Airy.generalizedAiryA`, `DLMF.Airy.generalizedAiryB` and their four derivative constructions, `DLMF.Airy.IsGeneralizedAirySolution`, `DLMF.Airy.olverAiryVariable`, `DLMF.Airy.olverAiryU`, `DLMF.Airy.olverAiryVBar`, `DLMF.Airy.olverAiryW`, `DLMF.Airy.smirnovAiryU1`, `DLMF.Airy.smirnovAiryU2`, and `DLMF.Airy.smirnovAiryVariable` ([source](DLMF/Airy/Generalized.lean#L1425)). The entire hypergeometric Aₙ,Bₙ constructions and their positive-real Bessel identities give the continuation without making principal Bessel formulas globally equivalent. Olver's overbar is a separate solution name, not complex conjugation; odd/even m and the scaled independent variable matter.
 
   [DLMF 9.13.E3](https://dlmf.nist.gov/9.13.E3):
   The fractional Bessel order p=1/(n+2).
@@ -3503,11 +3503,11 @@ Traversal: all §§16.1–16.27 checked; matching headings are §16.2 and §16.1
 ### §16.8 Differential Equations
 
 - **Ordinary/regular singularities and generalized hypergeometric ODE**, [DLMF 16.8](https://dlmf.nist.gov/16.8):
-  The classification extends §2.7 to arbitrary order; the local predicates are `Complex.LinearODEOrdinaryAt`, `Complex.LinearODEAtMostRegularAt`, `Complex.LinearODERegularSingularAt`, `Complex.LinearODEIrregularAt` and their infinity counterparts ([source](DLMFMathlib/Analysis/ODE/Singularities.lean#L33)). The module path is `DLMFMathlib.Analysis.ODE.Singularities`; the declaration namespace is `Complex`. Eulerθ=zD is `DLMF.Hypergeometric.eulerTheta`, while the normalized differential form, coefficient polynomials and Frobenius solutions are `DLMF.Hypergeometric.genNormalizedODE`, `DLMF.Hypergeometric.genD`, `DLMF.Hypergeometric.genThetaA`, `DLMF.Hypergeometric.genThetaB`, `DLMF.Hypergeometric.genThetaDCoeff`, `DLMF.Hypergeometric.genODEAlpha`, `DLMF.Hypergeometric.genODEBeta`, `DLMF.Hypergeometric.genODEOrder`, `DLMF.Hypergeometric.genODECoeff`, `DLMF.Hypergeometric.GenODESolution`, `DLMF.Hypergeometric.GenFundamentalSystem`, `DLMF.Hypergeometric.genFrobeniusRoot`, `DLMF.Hypergeometric.genFrobeniusZero`, `DLMF.Hypergeometric.genHGNegativeLog`, `DLMF.Hypergeometric.genFrobeniusInfinityLog`, `DLMF.Hypergeometric.genInfinityConnectionCoeff`, `DLMF.Hypergeometric.genCenteredInfinityTerm` ([source](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L154)). Ordinary powers and full logarithmic sheets remain separate.
+  The classification extends §2.7 to arbitrary order; the local predicates are `Complex.LinearODEOrdinaryAt`, `Complex.LinearODEAtMostRegularAt`, `Complex.LinearODERegularSingularAt`, `Complex.LinearODEIrregularAt` and their infinity counterparts ([source](DLMFMathlib/Analysis/ODE/Singularities.lean#L33)). The module path is `DLMFMathlib.Analysis.ODE.Singularities`; the declaration namespace is `Complex`. Eulerθ=zD is `DLMF.Hypergeometric.eulerTheta`, while the normalized differential form, coefficient polynomials and Frobenius solutions are `DLMF.Hypergeometric.generalizedNormalizedODE`, `DLMF.Hypergeometric.generalizedD`, `DLMF.Hypergeometric.generalizedThetaA`, `DLMF.Hypergeometric.generalizedThetaB`, `DLMF.Hypergeometric.generalizedThetaDCoeff`, `DLMF.Hypergeometric.generalizedODEAlpha`, `DLMF.Hypergeometric.generalizedODEBeta`, `DLMF.Hypergeometric.generalizedODEOrder`, `DLMF.Hypergeometric.generalizedODECoeff`, `DLMF.Hypergeometric.GeneralizedODESolution`, `DLMF.Hypergeometric.GeneralizedFundamentalSystem`, `DLMF.Hypergeometric.generalizedFrobeniusRoot`, `DLMF.Hypergeometric.generalizedFrobeniusZero`, `DLMF.Hypergeometric.generalizedHGNegativeLog`, `DLMF.Hypergeometric.generalizedFrobeniusInfinityLog`, `DLMF.Hypergeometric.generalizedInfinityConnectionCoeff`, `DLMF.Hypergeometric.generalizedCenteredInfinityTerm` ([source](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L154)). Ordinary powers and full logarithmic sheets remain separate.
 
   [DLMF 16.8.E1](https://dlmf.nist.gov/16.8.E1):
   Normalized scalar ODE value (16.8.1).
-  `DLMF.Hypergeometric.genNormalizedODE` ([definition](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L63)).
+  `DLMF.Hypergeometric.generalizedNormalizedODE` ([definition](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L63)).
 
   [DLMF 16.8.E2](https://dlmf.nist.gov/16.8.E2):
   The Euler operator `θ f = z f'`.
@@ -3515,44 +3515,44 @@ Traversal: all §§16.1–16.27 checked; matching headings are §16.2 and §16.1
 
   [DLMF 16.8.E2](https://dlmf.nist.gov/16.8.E2):
   Differentiation operator; theta itself is the existing `eulerTheta` (16.8.2).
-  `DLMF.Hypergeometric.genD` ([definition](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L68)).
+  `DLMF.Hypergeometric.generalizedD` ([definition](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L68)).
 
   [DLMF 16.8.E6](https://dlmf.nist.gov/16.8.E6):
   The nonresonant Frobenius solutions at zero (16.8.6).
-  `DLMF.Hypergeometric.genFrobeniusZero` ([definition](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L117)).
+  `DLMF.Hypergeometric.generalizedFrobeniusZero` ([definition](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L117)).
 
   [DLMF 16.8.E7](https://dlmf.nist.gov/16.8.E7):
   The nonresonant infinity solutions with an explicit log(-z) sheet (16.8.7).
-  `DLMF.Hypergeometric.genFrobeniusInfinityLog` ([definition](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L133)).
+  `DLMF.Hypergeometric.generalizedFrobeniusInfinityLog` ([definition](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L133)).
 
 ### §16.11 Asymptotic Expansions
 
 - **Formal exponential/algebraic hypergeometric expansions**, [DLMF 16.11](https://dlmf.nist.gov/16.11):
-  κ,ν,augmented lower parameters,e_{k,m},cₖ are `DLMF.Hypergeometric.genAsymptoticKappa`, `DLMF.Hypergeometric.genAsymptoticNu`, `DLMF.Hypergeometric.genAsymptoticAugment`, `DLMF.Hypergeometric.genAsymptoticEkm`, `DLMF.Hypergeometric.genAsymptoticCRaw`. Repeated-parameter continuation uses `DLMF.Hypergeometric.genAsymptoticPerturb`, `DLMF.Hypergeometric.genAsymptoticC`; its identifying limit theorem is still admitted. E,H are represented by `DLMF.Hypergeometric.genETermLog`, `DLMF.Hypergeometric.genHTermLog`; repeated upper poles use `DLMF.Hypergeometric.genHPoleSet`, `DLMF.Hypergeometric.genHResidueLog`, `DLMF.Hypergeometric.genHPoleTrunc`, `DLMF.Hypergeometric.genHTruncLog`, retaining logarithmic residue terms ([source](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L35)). Remainder scales and shifted parameters also have actual constructions there. These formal/asymptotic series must not be described as convergent whole-plane definitions.
+  κ,ν,augmented lower parameters,e_{k,m},cₖ are `DLMF.Hypergeometric.generalizedAsymptoticKappa`, `DLMF.Hypergeometric.generalizedAsymptoticNu`, `DLMF.Hypergeometric.generalizedAsymptoticAugment`, `DLMF.Hypergeometric.generalizedAsymptoticEkm`, `DLMF.Hypergeometric.generalizedAsymptoticCRaw`. Repeated-parameter continuation uses `DLMF.Hypergeometric.generalizedAsymptoticPerturb`, `DLMF.Hypergeometric.generalizedAsymptoticC`; its identifying limit theorem is still admitted. E,H are represented by `DLMF.Hypergeometric.generalizedETermLog`, `DLMF.Hypergeometric.generalizedHTermLog`; repeated upper poles use `DLMF.Hypergeometric.generalizedHPoleSet`, `DLMF.Hypergeometric.generalizedHResidueLog`, `DLMF.Hypergeometric.generalizedHPoleTrunc`, `DLMF.Hypergeometric.generalizedHTruncLog`, retaining logarithmic residue terms ([source](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L35)). Remainder scales and shifted parameters also have actual constructions there. These formal/asymptotic series must not be described as convergent whole-plane definitions.
 
   [DLMF 16.11.E1](https://dlmf.nist.gov/16.11.E1):
   The kth formal exponential term E_(p,q) on the logarithm sheet w (16.11.1).
-  `DLMF.Hypergeometric.genETermLog` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L97)).
+  `DLMF.Hypergeometric.generalizedETermLog` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L97)).
 
   [DLMF 16.11.E2](https://dlmf.nist.gov/16.11.E2):
   The formal algebraic simple-pole term H_(p,q) on logarithm sheet w (16.11.2).
-  `DLMF.Hypergeometric.genHTermLog` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L106)).
+  `DLMF.Hypergeometric.generalizedHTermLog` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L106)).
 
   [DLMF 16.11.E3](https://dlmf.nist.gov/16.11.E3):
   The positive exponential index kappa, for p<q+1 (16.11.3).
-  `DLMF.Hypergeometric.genAsymptoticKappa` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L58)).
+  `DLMF.Hypergeometric.generalizedAsymptoticKappa` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L58)).
 
   [DLMF 16.11.E3](https://dlmf.nist.gov/16.11.E3):
   The full complex exponent nu (16.11.3).
-  `DLMF.Hypergeometric.genAsymptoticNu` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L62)).
+  `DLMF.Hypergeometric.generalizedAsymptoticNu` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L62)).
 
   [DLMF 16.11.E4](https://dlmf.nist.gov/16.11.E4):
   Raw c coefficients from the complete finite recurrence (16.11.4).
-  `DLMF.Hypergeometric.genAsymptoticCRaw` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L80)).
+  `DLMF.Hypergeometric.generalizedAsymptoticCRaw` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L80)).
 
   [DLMF 16.11.E5](https://dlmf.nist.gov/16.11.E5):
   The raw e_(k,m) coefficient, where the augmented lower parameters are distinct.
-  `DLMF.Hypergeometric.genAsymptoticEkm` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L71)).
+  `DLMF.Hypergeometric.generalizedAsymptoticEkm` ([definition](DLMF/GeneralizedHypergeometric/Asymptotics.lean#L71)).
 
 ### §16.13 Appell Functions
 
@@ -3884,7 +3884,7 @@ mathematical assumptions, not restrictions on the types of these total functions
 
 ### §18.3 Definitions
 
-- **Pseudo-Jacobi/Routh–Romanovski polynomials and their weight**, [§18.3, Jacobi on other intervals](https://dlmf.nist.gov/18.3): Pₙ⁽⁻ᴺ⁻¹⁺ⁱν,⁻ᴺ⁻¹⁻ⁱν⁾(ix), with weight (1+x²)⁻ᴺ⁻¹exp(2ν arctan x), define a finite orthogonal system. There is no separate named wrapper. The finite complex-coefficient object `DLMF.OrthogonalPolynomials.JacobiDisc.jacPoly` in [JacobiDiscriminant](DLMF/OrthogonalPolynomials/JacobiDiscriminant.lean#L49) supplies the continued polynomial at all parameters; the raw `jacobiPolynomialP` formula cannot automatically be substituted at singular lower parameters. Real-parameter finite polynomials are `jacobiPolyPR`. This distinction also applies to the finite Jacobi systems on (1,∞).
+- **Pseudo-Jacobi/Routh–Romanovski polynomials and their weight**, [§18.3, Jacobi on other intervals](https://dlmf.nist.gov/18.3): Pₙ⁽⁻ᴺ⁻¹⁺ⁱν,⁻ᴺ⁻¹⁻ⁱν⁾(ix), with weight (1+x²)⁻ᴺ⁻¹exp(2ν arctan x), define a finite orthogonal system. There is no separate named wrapper. The finite complex-coefficient object `DLMF.OrthogonalPolynomials.JacobiDiscriminant.jacobiPolynomial` in [JacobiDiscriminant](DLMF/OrthogonalPolynomials/JacobiDiscriminant.lean#L49) supplies the continued polynomial at all parameters; the raw `jacobiPolynomialP` formula cannot automatically be substituted at singular lower parameters. Real-parameter finite polynomials are `jacobiPolyPR`. This distinction also applies to the finite Jacobi systems on (1,∞).
 
 <!-- retained entry 121 -->
 - **Jacobi**, [Table 18.3.1](https://dlmf.nist.gov/18.3.T1):
@@ -3954,11 +3954,11 @@ mathematical assumptions, not restrictions on the types of these total functions
 
 ### §18.5 Explicit Representations
 
-- **Rodrigues data and finite-coefficient continuations**, [18.5.5 and Table 18.5.1](https://dlmf.nist.gov/18.5.E5), [18.5.7–13](https://dlmf.nist.gov/18.5.E7): the Rodrigues weights w, polynomial factors F and constants κₙ are the table's elementary expressions; no separate generic Rodrigues-data structure is used. The finite power-series formulas are alternative realizations of the same classical families, not additional functions. `JacobiDisc.jacPoly`/`jacobiPolyPR`, `laguerreExtended`/`laguerrePolyLR`, and real `ultrasphPolyR` are relevant finite-polynomial objects, with coefficient definitions in their respective modules. The raw complex hypergeometric realizations retain exceptional-parameter limitations.
+- **Rodrigues data and finite-coefficient continuations**, [18.5.5 and Table 18.5.1](https://dlmf.nist.gov/18.5.E5), [18.5.7–13](https://dlmf.nist.gov/18.5.E7): the Rodrigues weights w, polynomial factors F and constants κₙ are the table's elementary expressions; no separate generic Rodrigues-data structure is used. The finite power-series formulas are alternative realizations of the same classical families, not additional functions. `JacobiDiscriminant.jacobiPolynomial`/`jacobiPolyPR`, `laguerreExtended`/`laguerrePolyLR`, and real `ultrasphPolyR` are relevant finite-polynomial objects, with coefficient definitions in their respective modules. The raw complex hypergeometric realizations retain exceptional-parameter limitations.
 
 ### §18.8 Differential Equations
 
-- **Weighted angular/radial classical polynomial functions**, [Table 18.8.1](https://dlmf.nist.gov/18.8.T1): the table includes Jacobi functions multiplied by half-angle powers, radial/exponentially weighted Laguerre functions, and exp(−x²/2)Hₙ(x), in addition to plain polynomials. `DLMF.OrthogonalPolynomials.JacobiZeroBounds.u` in [JacobiZeroBounds](DLMF/OrthogonalPolynomials/JacobiZeroBounds.lean#L44) is the angular Jacobi function with multiplier (1−cos t)^(α/2+1/4)(1+cos t)^(β/2+1/4), hence differs from the half-angle row by the constant 2^((α+β+1)/2). `HermiteFixedX.u` in [HermiteFixedX](DLMF/OrthogonalPolynomials/HermiteFixedX.lean#L38) is exactly the unnormalized weighted physicists' Hermite function. `TauCeti.hermiteFunction` in [Basic](.lake/packages/TauCeti/TauCeti/Analysis/SpecialFunctions/Hermite/Function/Basic.lean#L36) is the normalized Hermite function, implemented with probabilists' Hermite at √2x. Other table rescalings and ODE coefficients are expressions, without separate named family objects.
+- **Weighted angular/radial classical polynomial functions**, [Table 18.8.1](https://dlmf.nist.gov/18.8.T1): the table includes Jacobi functions multiplied by half-angle powers, radial/exponentially weighted Laguerre functions, and exp(−x²/2)Hₙ(x), in addition to plain polynomials. `DLMF.OrthogonalPolynomials.JacobiZeroBounds.angularFunction` in [JacobiZeroBounds](DLMF/OrthogonalPolynomials/JacobiZeroBounds.lean#L44) is the angular Jacobi function with multiplier (1−cos t)^(α/2+1/4)(1+cos t)^(β/2+1/4), hence differs from the half-angle row by the constant 2^((α+β+1)/2). `HermiteFixedX.hermiteFunction` in [HermiteFixedX](DLMF/OrthogonalPolynomials/HermiteFixedX.lean#L38) is exactly the unnormalized weighted physicists' Hermite function. `TauCeti.hermiteFunction` in [Basic](.lake/packages/TauCeti/TauCeti/Analysis/SpecialFunctions/Hermite/Function/Basic.lean#L36) is the normalized Hermite function, implemented with probabilists' Hermite at √2x. Other table rescalings and ODE coefficients are expressions, without separate named family objects.
 
 ### §18.12 Generating Functions
 
@@ -3970,13 +3970,13 @@ mathematical assumptions, not restrictions on the types of these total functions
 
 ### §18.15 Asymptotic Approximations
 
-- **Jacobi asymptotic coefficients, phase and Bessel scaling**, [18.15.2–9](https://dlmf.nist.gov/18.15.E2): fₘ(θ), Cₘ,ℓ(α,β), θₙ,ₘ,ℓ, ρ=n+(α+β+1)/2, Aₘ(θ), Bₘ(θ), g(θ), and the remainder εₘ(ρ,θ) are defined by the displayed sums, powers, phase, expansion and leading-coefficient formulas. No complete local coefficient/remainder API was found. The scale ρ can be written using `JacobiZeroBounds.gamma`; the Darboux leading term in the current theorem is not an implementation of all these coefficient sequences. Higher A/B coefficients are referred to the cited literature rather than defined recursively on this DLMF page.
+- **Jacobi asymptotic coefficients, phase and Bessel scaling**, [18.15.2–9](https://dlmf.nist.gov/18.15.E2): fₘ(θ), Cₘ,ℓ(α,β), θₙ,ₘ,ℓ, ρ=n+(α+β+1)/2, Aₘ(θ), Bₘ(θ), g(θ), and the remainder εₘ(ρ,θ) are defined by the displayed sums, powers, phase, expansion and leading-coefficient formulas. No complete local coefficient/remainder API was found. The scale ρ can be written using `JacobiZeroBounds.shiftedHalfSum`; the Darboux leading term in the current theorem is not an implementation of all these coefficient sequences. Higher A/B coefficients are referred to the cited literature rather than defined recursively on this DLMF page.
 
 - **Ultraspherical and Legendre asymptotic phases**, [18.15.11](https://dlmf.nist.gov/18.15.E11), [18.15.13](https://dlmf.nist.gov/18.15.E13): θₙ,ₘ=(n+m+λ)θ−(m+λ)π/2 and αₙ,ₘ=(n−m+1/2)θ+(n−m/2−1/4)π. They are elementary expressions without dedicated local definitions; the surrounding coefficients are explicit Pochhammer/binomial expressions.
 
 - **Laguerre asymptotic phases, coordinates and coefficient families**, [18.15.15–23](https://dlmf.nist.gov/18.15.E15): θₙ⁽α⁾(x)=2√(nx)−(α/2+1/4)π, ν=4n+2α+2, ξ=(√(x−x²)+arcsin√x)/2 on [0,1], and the piecewise Airy coordinate ζ of 18.15.21. The coefficient families aₘ,bₘ,Aₘ,Bₘ,Eₘ,Fₘ are the expansion coefficients with the displayed initial values. No dedicated local implementations of these Laguerre coordinate/coefficient families were found. `env J` and `env Ai` refer back to the envelope notions in Chapter 2, not to numerical approximations.
 
-- **Hermite asymptotic frequency, phase and coefficient polynomials**, [18.15.24–27](https://dlmf.nist.gov/18.15.E24): μ=2n+1, ωₙ,ₘ(x)=√μ x−(m+n)π/2, and polynomials uₘ(x), with u₀=1,u₁=x³/6. `HermiteFixedX.freq` in [HermiteFixedX](DLMF/OrthogonalPolynomials/HermiteFixedX.lean#L45) is √μ; the phase is an unnamed elementary expression, and no all-order public uₘ family was found. The existing `HermiteFixedX.u n x` is the weighted Hermite function and is a **different** use of the letter u. The normalization λₙ is the already catalogued `hermiteLambda`; the symbol μ is later re-used as √(2n+1) in the Chapter 12 cross-reference, as the prose states explicitly.
+- **Hermite asymptotic frequency, phase and coefficient polynomials**, [18.15.24–27](https://dlmf.nist.gov/18.15.E24): μ=2n+1, ωₙ,ₘ(x)=√μ x−(m+n)π/2, and polynomials uₘ(x), with u₀=1,u₁=x³/6. `HermiteFixedX.frequency` in [HermiteFixedX](DLMF/OrthogonalPolynomials/HermiteFixedX.lean#L45) is √μ; the phase is an unnamed elementary expression, and no all-order public uₘ family was found. The existing `HermiteFixedX.hermiteFunction n x` is the weighted Hermite function and is a **different** use of the letter u. The normalization λₙ is the already catalogued `hermiteLambda`; the symbol μ is later re-used as √(2n+1) in the Chapter 12 cross-reference, as the prose states explicitly.
 
   [DLMF 18.15.E25](https://dlmf.nist.gov/18.15.E25):
   The constant `λ_n` of DLMF 18.15.25: `Γ(n+1)/Γ(n/2+1)` for even `n` and
@@ -4186,9 +4186,9 @@ Differences
   [UnitCircle](DLMF/OrthogonalPolynomials/UnitCircle.lean#L38) specifies
   **monic** orthogonal polynomials for a probability measure on the circle.
   DLMF's displayed system is orthonormal; norm rescaling is needed to obtain
-  that normalization. `IsUnitCircleOP.ip` is the measure inner product.
+  that normalization. `IsUnitCircleOP.innerProduct` is the measure inner product.
 
-- **Orthonormal OPUC, leading coefficients and line-weight transforms**, [18.33.1–3](https://dlmf.nist.gov/18.33.E1), [18.33.7](https://dlmf.nist.gov/18.33.E7), [18.33.17–19](https://dlmf.nist.gov/18.33.E17): DLMF's φₙ is orthonormal, with positive leading coefficient κₙ; the project's `IsUnitCircleOP` packages monic Φₙ and a probability measure. Thus φₙ=κₙΦₙ, where κₙ is the inverse square root of its squared norm. κₙ and the line weights w₁=(1−x²)⁻¹ᐟ²w(x+i√(1−x²)), w₂=(1−x²)¹ᐟ²w(x+i√(1−x²)) have no dedicated wrappers. Reflection of both φ and Φ is handled by `reflectedPolynomial`. The unit-circle inner product is also a public object `IsUnitCircleOP.ip` in [UnitCircle](DLMF/OrthogonalPolynomials/UnitCircle.lean#L71).
+- **Orthonormal OPUC, leading coefficients and line-weight transforms**, [18.33.1–3](https://dlmf.nist.gov/18.33.E1), [18.33.7](https://dlmf.nist.gov/18.33.E7), [18.33.17–19](https://dlmf.nist.gov/18.33.E17): DLMF's φₙ is orthonormal, with positive leading coefficient κₙ; the project's `IsUnitCircleOP` packages monic Φₙ and a probability measure. Thus φₙ=κₙΦₙ, where κₙ is the inverse square root of its squared norm. κₙ and the line weights w₁=(1−x²)⁻¹ᐟ²w(x+i√(1−x²)), w₂=(1−x²)¹ᐟ²w(x+i√(1−x²)) have no dedicated wrappers. Reflection of both φ and Φ is handled by `reflectedPolynomial`. The unit-circle inner product is also a public object `IsUnitCircleOP.innerProduct` in [UnitCircle](DLMF/OrthogonalPolynomials/UnitCircle.lean#L71).
 
   [DLMF 18.33.E22](https://dlmf.nist.gov/18.33.E22):
   Reverse-conjugation at a specified degree; meaningful even if the constant
@@ -4402,7 +4402,7 @@ Traversal: all §§19.1–19.39 checked; matching sections are §19.2 and §19.1
 ### §19.6 Special Cases
 
 - **The Legendre square-root factor Δ**, [DLMF 19.6.iv](https://dlmf.nist.gov/19.6.iv):
-  Δ(φ,k)=√(1−k²sin²φ) has several existing implementations: `DLMF.EllipticIntegrals.ellDelta` ([source](DLMF/EllipticIntegrals/SpecialCases.lean#L212)), `DLMF.EllipticIntegrals.ellDeltaComplex` ([source](DLMF/EllipticIntegrals/Derivatives.lean#L429)), and the real `DLMF.EllipticIntegrals.ellDeltaReal` ([source](DLMF/EllipticIntegrals/Addition.lean#L78)). The first takes a real angle and complex modulus, the second complex arguments, and the last real arguments. Principal complex and nonnegative real roots should not be silently identified outside their domains.
+  Δ(φ,k)=√(1−k²sin²φ) has several existing implementations: `DLMF.EllipticIntegrals.ellipticDelta` ([source](DLMF/EllipticIntegrals/SpecialCases.lean#L212)), `DLMF.EllipticIntegrals.ellipticDeltaComplex` ([source](DLMF/EllipticIntegrals/Derivatives.lean#L429)), and the real `DLMF.EllipticIntegrals.ellipticDeltaReal` ([source](DLMF/EllipticIntegrals/Addition.lean#L78)). The first takes a real angle and complex modulus, the second complex arguments, and the last real arguments. Principal complex and nonnegative real roots should not be silently identified outside their domains.
 
 ### §19.7 Connection Formulas
 
@@ -4415,19 +4415,19 @@ Traversal: all §§19.1–19.39 checked; matching sections are §19.2 and §19.1
   Mathlib supplies `NNReal.agmSequences` and `NNReal.agm` ([source](.lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/ArithmeticGeometricMean.lean#L56)); its sequence index and component ordering differ from the displayed a₀,g₀ convention. The direct DLMF sequences are `DLMF.EllipticIntegrals.agmSeqA`, `DLMF.EllipticIntegrals.agmSeqG`, `DLMF.EllipticIntegrals.agmSeqC` ([source](DLMF/EllipticIntegrals/Quadratic.lean#L86)), with cₙ=√(aₙ²−gₙ²). Other existing real iterations are `DLMF.EllipticIntegrals.agmA`, `DLMF.EllipticIntegrals.agmG` ([source](DLMF/EllipticIntegrals/SymmetricQuadratic.lean#L286)), and lean-codes' `Carlson.agmStep`, `Carlson.agmSeq`, `Carlson.agmX`, `Carlson.agmY` ([source](../lean-codes/Carlson/Elliptic/AGMSecondKind.lean#L45)). The independent integral construction `DLMF.Elliptic.agmIntegral` ([source](DLMF/Elliptic/AGM.lean#L145)) is linked to the mean by representation theorems; it is an integral, rather than another name for the limit.
 
   [DLMF 19.8.E1](https://dlmf.nist.gov/19.8.E1): DLMF's arithmetic means `aₙ` (19.8.1): `a₀`, `a_{n+1} = (aₙ + gₙ)/2`.
-  [`DLMF.EllipticIntegrals.agmSeqA`](DLMF/EllipticIntegrals/Quadratic.lean#L42).
+  [`DLMF.EllipticIntegrals.agmSeqA`](DLMF/EllipticIntegrals/AGMSequences.lean#L91).
 
   [DLMF 19.8.E1](https://dlmf.nist.gov/19.8.E1): DLMF's geometric means `gₙ` (19.8.1): `g₀`, `g_{n+1} = √(aₙ gₙ)`.
-  [`DLMF.EllipticIntegrals.agmSeqG`](DLMF/EllipticIntegrals/Quadratic.lean#L48).
+  [`DLMF.EllipticIntegrals.agmSeqG`](DLMF/EllipticIntegrals/AGMSequences.lean#L98).
 
   [DLMF 19.8.E2](https://dlmf.nist.gov/19.8.E2): DLMF 19.8.2: `cₙ = √(aₙ² - gₙ²)`.
-  [`DLMF.EllipticIntegrals.agmSeqC`](DLMF/EllipticIntegrals/Quadratic.lean#L54).
+  [`DLMF.EllipticIntegrals.agmSeqC`](DLMF/EllipticIntegrals/AGMSequences.lean#L105).
 
 - **AGM third-kind correction sequences ε and Q**, [DLMF 19.8.E8](https://dlmf.nist.gov/19.8.E8): `εₙ = (pₙ² - aₙgₙ)/(pₙ² + aₙgₙ)` (DLMF 19.8.8).
-  [`DLMF.EllipticIntegrals.agmPiEps`](DLMF/EllipticIntegrals/Quadratic.lean#L299).
+  [`DLMF.EllipticIntegrals.agmPiEps`](DLMF/EllipticIntegrals/AGMSequences.lean#L354).
 
   [DLMF 19.8.E8](https://dlmf.nist.gov/19.8.E8): The sequences `(pₙ, εₙ, Qₙ)` of DLMF 19.8.8 with `a₀ = 1`, `g₀`, initial `p₀`, `Q₀ = 1`: `p_{n+1} = (pₙ² + aₙgₙ)/(2pₙ)`, `εₙ = (pₙ² - aₙgₙ)/(pₙ² + aₙgₙ)`, `Q_{n+1} = Qₙεₙ/2` (returned as `(pₙ, Qₙ)`; `εₙ` is `agmPiEps`).
-  [`DLMF.EllipticIntegrals.agmPiSeq`](DLMF/EllipticIntegrals/Quadratic.lean#L289).
+  [`DLMF.EllipticIntegrals.agmPiSeq`](DLMF/EllipticIntegrals/AGMSequences.lean#L343).
 
 ### §19.9 Inequalities
 
@@ -4445,7 +4445,7 @@ Traversal: all §§19.1–19.39 checked; matching sections are §19.2 and §19.1
 ### §19.12 Asymptotic Approximations
 
 - **Logarithmic complete-elliptic expansion coefficients**, [DLMF 19.12.E3](https://dlmf.nist.gov/19.12.E3): DLMF 19.12.3: `d(m) = ψ(1 + m) - ψ(½ + m)`, `ψ` the digamma function (`Complex.digamma`).
-  [`DLMF.EllipticIntegrals.compEllIntLogCoeff`](DLMF/EllipticIntegrals/Asymptotics.lean#L44).
+  [`DLMF.EllipticIntegrals.completeEllipticLogCoefficient`](DLMF/EllipticIntegrals/Asymptotics.lean#L44).
 
 ### §19.14 Reduction of General Elliptic Integrals
 
@@ -4525,7 +4525,7 @@ Traversal: all §§19.1–19.39 checked; matching sections are §19.2 and §19.1
 ### §19.25 Relations to Other Functions
 
 - **Jacobi quotient square-difference constants**, [DLMF 19.25.E28](https://dlmf.nist.gov/19.25.E28): DLMF 19.25.28: `Δ(p, q) = ps²(u, k) - qs²(u, k)` for `p, q ∈ {c, d, n}` (real `u`, parameter `m = k²`), with `Δ(p, q) = -Δ(q, p)`.
-  [`DLMF.EllipticIntegrals.jacobiDeltam`](DLMF/EllipticIntegrals/SymmetricRelations.lean#L623).
+  [`DLMF.EllipticIntegrals.jacobiSquareDifference`](DLMF/EllipticIntegrals/SymmetricRelations.lean#L623).
 
 - **Shifted Weierstrass sigma functions σⱼ**, [DLMF 19.25.E41](https://dlmf.nist.gov/19.25.E41): DLMF 19.25.41: `σ_j(z) = exp(-η_j z) σ(z + ω_j)/σ(ω_j)`, `j = 1, 2, 3`, with `η_j = ζ(ω_j)` (23.2.12) and `ω₂ = -ω₁ - ω₃`.
   [`DLMF.EllipticIntegrals.weierstrassSigmaIdx`](DLMF/EllipticIntegrals/SymmetricRelations.lean#L863).
@@ -4538,22 +4538,22 @@ Traversal: all §§19.1–19.39 checked; matching sections are §19.2 and §19.1
 ### §19.27 Asymptotic Approximations and Expansions
 
 - **Symmetric-integral asymptotic averages and scales**, [DLMF 19.27.E1](https://dlmf.nist.gov/19.27.E1): DLMF 19.27.1: `a = (x + y)/2`.
-  [`DLMF.EllipticIntegrals.ellAsymA`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L193).
+  [`DLMF.EllipticIntegrals.meanXY`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L193).
 
   [DLMF 19.27.E1](https://dlmf.nist.gov/19.27.E1): DLMF 19.27.1: `b = (y + z)/2`.
-  [`DLMF.EllipticIntegrals.ellAsymB`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L197).
+  [`DLMF.EllipticIntegrals.meanYZ`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L197).
 
   [DLMF 19.27.E1](https://dlmf.nist.gov/19.27.E1): DLMF 19.27.1: `c = (x + y + z)/3`.
-  [`DLMF.EllipticIntegrals.ellAsymC`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L201).
+  [`DLMF.EllipticIntegrals.meanXYZ`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L201).
 
   [DLMF 19.27.E1](https://dlmf.nist.gov/19.27.E1): DLMF 19.27.1: `f = (xyz)^{1/3}`.
-  [`DLMF.EllipticIntegrals.ellAsymF`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L205).
+  [`DLMF.EllipticIntegrals.geometricMeanXYZ`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L205).
 
   [DLMF 19.27.E1](https://dlmf.nist.gov/19.27.E1): DLMF 19.27.1: `g = (xy)^{1/2}`.
-  [`DLMF.EllipticIntegrals.ellAsymG`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L209).
+  [`DLMF.EllipticIntegrals.geometricMeanXY`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L209).
 
   [DLMF 19.27.E1](https://dlmf.nist.gov/19.27.E1): DLMF 19.27.1: `h = (yz)^{1/2}`.
-  [`DLMF.EllipticIntegrals.ellAsymH`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L213).
+  [`DLMF.EllipticIntegrals.geometricMeanYZ`](DLMF/EllipticIntegrals/SymmetricAsymptotics.lean#L213).
 
 ### §19.29 Reduction of General Elliptic Integrals
 
@@ -4561,25 +4561,25 @@ Traversal: all §§19.1–19.39 checked; matching sections are §19.2 and §19.1
   The individual construction entries below include `DLMF.EllipticIntegrals.SymmetricReduction.linearRoot`, `DLMF.EllipticIntegrals.SymmetricReduction.factorDet`, `DLMF.EllipticIntegrals.SymmetricReduction.quarticProduct`, `DLMF.EllipticIntegrals.SymmetricReduction.pairU`, its two infinite-endpoint variants, `DLMF.EllipticIntegrals.SymmetricReduction.pairUFiveSq`, `DLMF.EllipticIntegrals.SymmetricReduction.pairSFive`, `DLMF.EllipticIntegrals.SymmetricReduction.pairQFiveSq`, `DLMF.EllipticIntegrals.SymmetricReduction.reductionIntegral`, `DLMF.EllipticIntegrals.SymmetricReduction.unitVector`, `DLMF.EllipticIntegrals.SymmetricReduction.basicIndices`, `DLMF.EllipticIntegrals.SymmetricReduction.cubicProduct`, `DLMF.EllipticIntegrals.quadraticPairU`, `DLMF.EllipticIntegrals.SymmetricReduction.quadraticS`, `DLMF.EllipticIntegrals.SymmetricReduction.quadraticD`, `DLMF.EllipticIntegrals.SymmetricReduction.quadraticRF`, and `DLMF.EllipticIntegrals.SymmetricReduction.biquadraticU`. Their shared namespace is `DLMF.EllipticIntegrals` and [source](DLMF/EllipticIntegrals/SymmetricReduction.lean#L64). There is also `DLMF.EllipticIntegrals.SymmetricReduction.reductionIntegrand` ([source](DLMF/EllipticIntegrals/SymmetricReduction.lean#L595)) and domain/permutation predicates `DLMF.EllipticIntegrals.SymmetricReductionConditions`, `DLMF.EllipticIntegrals.IsReductionIndexPermutation` ([source](DLMF/EllipticIntegrals/SymmetricReduction.lean#L170)). Only the squares of U_{α5} and Q_{α5} are chosen locally; the DLMF signed roots are not independently supplied. The first-/second-/third-kind classification and the quadratic examples' ξ,η are prose/local formulas, rather than additional selected functions.
 
   [DLMF 19.29.E1](https://dlmf.nist.gov/19.29.E1): DLMF 19.29.1: `X_α = √(a_α + b_α x)` (and `Y_α = √(a_α + b_α y)` is `SymmetricReduction.linearRoot a b y α`), principal square root.
-  [`DLMF.EllipticIntegrals.SymmetricReduction.linearRoot`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L66).
+  [`DLMF.EllipticIntegrals.SymmetricReduction.linearRoot`](DLMF/EllipticIntegrals/SymmetricReductionIdentities.lean#L75).
 
   [DLMF 19.29.E2](https://dlmf.nist.gov/19.29.E2): DLMF 19.29.2: `d_{αβ} = a_α b_β - a_β b_α`.
-  [`DLMF.EllipticIntegrals.SymmetricReduction.factorDet`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L70).
+  [`DLMF.EllipticIntegrals.SymmetricReduction.factorDet`](DLMF/EllipticIntegrals/SymmetricReductionIdentities.lean#L81).
 
   [DLMF 19.29.E3](https://dlmf.nist.gov/19.29.E3): DLMF 19.29.3: `s(t) = ∏_{α=1}^{4} √(a_α + b_α t)` (Lean indices `0, …, 3`). Cubic cases are obtained by setting one factor equal to `1` (`a = 1`, `b = 0`).
-  [`DLMF.EllipticIntegrals.SymmetricReduction.quarticProduct`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L75).
+  [`DLMF.EllipticIntegrals.SymmetricReduction.quarticProduct`](DLMF/EllipticIntegrals/SymmetricReductionIdentities.lean#L87).
 
   [DLMF 19.29.E5](https://dlmf.nist.gov/19.29.E5): DLMF 19.29.5: `U_{αβ} = (X_α X_β Y_γ Y_δ + Y_α Y_β X_γ X_δ)/(x - y)`, for a permutation `α, β, γ, δ` of the four factors (the complementary pair `γ, δ` is given explicitly).
-  [`DLMF.EllipticIntegrals.SymmetricReduction.pairU`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L81).
+  [`DLMF.EllipticIntegrals.SymmetricReduction.pairU`](DLMF/EllipticIntegrals/SymmetricReductionIdentities.lean#L94).
 
   [DLMF 19.29.E9](https://dlmf.nist.gov/19.29.E9): DLMF 19.29.9: `Q_{α5}² = (X_5 Y_5 / (X_α Y_α))² U_{α5}²` (DLMF defines `Q_{α5} = X_5 Y_5 U_{α5} / (X_α Y_α)`; only its square enters (19.29.8)).
-  [`DLMF.EllipticIntegrals.SymmetricReduction.pairQFiveSq`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L118).
+  [`DLMF.EllipticIntegrals.SymmetricReduction.pairQFiveSq`](DLMF/EllipticIntegrals/SymmetricReductionIdentities.lean#L136).
 
   [DLMF 19.29.E9](https://dlmf.nist.gov/19.29.E9): DLMF 19.29.9: `S_{α5} = (X_β X_γ X_δ Y_5² / X_α + Y_β Y_γ Y_δ X_5² / Y_α)/(x - y)`.
-  [`DLMF.EllipticIntegrals.SymmetricReduction.pairSFive`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L109).
+  [`DLMF.EllipticIntegrals.SymmetricReduction.pairSFive`](DLMF/EllipticIntegrals/SymmetricReductionIdentities.lean#L126).
 
   [DLMF 19.29.E9](https://dlmf.nist.gov/19.29.E9): DLMF 19.29.9: `U_{α5}² = U_{αβ}² - d_{αγ} d_{αδ} d_{β5} / d_{α5}` (Lean index `4` for DLMF's `5`). Only the square `U_{α5}²` enters (19.29.8).
-  [`DLMF.EllipticIntegrals.SymmetricReduction.pairUFiveSq`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L103).
+  [`DLMF.EllipticIntegrals.SymmetricReduction.pairUFiveSq`](DLMF/EllipticIntegrals/SymmetricReductionIdentities.lean#L119).
 
   [DLMF 19.29.E11](https://dlmf.nist.gov/19.29.E11): DLMF 19.29.11: `I(𝐦) = ∫_y^x ∏_{α=1}^{h} (a_α + b_α t)^{-1/2} ∏_{j=1}^{n} (a_j + b_j t)^{m_j} dt`, `x > y`, `h = 3` or `4`, `n ≥ h`, integer `m_j` (DLMF's rewriting of (19.2.3)).
   [`DLMF.EllipticIntegrals.SymmetricReduction.reductionIntegral`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L429).
@@ -4609,10 +4609,10 @@ Traversal: all §§19.1–19.39 checked; matching sections are §19.2 and §19.1
   [`DLMF.EllipticIntegrals.SymmetricReduction.biquadraticU`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L960).
 
 - **Infinite-endpoint symmetric-reduction variables**, [DLMF 19.29.E6](https://dlmf.nist.gov/19.29.E6): DLMF 19.29.6, case `x = ∞`: `U_{αβ} = √b_α √b_β Y_γ Y_δ + Y_α Y_β √b_γ √b_δ`.
-  [`DLMF.EllipticIntegrals.SymmetricReduction.pairUAtTop`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L89).
+  [`DLMF.EllipticIntegrals.SymmetricReduction.pairUAtTop`](DLMF/EllipticIntegrals/SymmetricReductionIdentities.lean#L103).
 
   [DLMF 19.29.E6](https://dlmf.nist.gov/19.29.E6): DLMF 19.29.6, case `y = -∞`: `U_{αβ} = X_α X_β √(-b_γ) √(-b_δ) + √(-b_α) √(-b_β) X_γ X_δ`.
-  [`DLMF.EllipticIntegrals.SymmetricReduction.pairUAtBot`](DLMF/EllipticIntegrals/SymmetricReduction.lean#L96).
+  [`DLMF.EllipticIntegrals.SymmetricReduction.pairUAtBot`](DLMF/EllipticIntegrals/SymmetricReductionIdentities.lean#L111).
 
 ### §19.30 Lengths of Plane Curves
 
@@ -5049,13 +5049,13 @@ Traversal: all §§23.1–23.24 checked; matching sections are §23.2 and §23.1
 ### §23.10 Addition Theorems and Other Identities
 
 - **Multiplication constants Aₙ and G**, [DLMF 23.10.E14](https://dlmf.nist.gov/23.10.E14):
-  The actual constructions are `DLMF.Weierstrass.HalfPeriods.nTupleConst`, `DLMF.Weierstrass.HalfPeriods.nTupleG` ([source](DLMF/Weierstrass/Addition.lean#L1398)). The local Aₙ deliberately corrects DLMF's printed product: omit only (j,ℓ)=(0,0), rather than every diagonal pairℓ=j. This is a deliberate statement/source discrepancy, rather than an exact transcription of the printed product. G is the exact infinite product ∏(1−q^(2n)), with its convergence hypotheses supplied by theorems.
+  The actual constructions are `DLMF.Weierstrass.HalfPeriods.sigmaMultiplicationConstant`, `DLMF.Weierstrass.HalfPeriods.nomeProductG` ([source](DLMF/Weierstrass/Addition.lean#L1398)). The local Aₙ deliberately corrects DLMF's printed product: omit only (j,ℓ)=(0,0), rather than every diagonal pairℓ=j. This is a deliberate statement/source discrepancy, rather than an exact transcription of the printed product. G is the exact infinite product ∏(1−q^(2n)), with its convergence hypotheses supplied by theorems.
 
   [DLMF 23.10.E14](https://dlmf.nist.gov/23.10.E14): The constant `A_n` of 23.10.13, by the **corrected** DLMF 23.10.14: `A_n = n ∏_{(j,ℓ) ≠ (0,0)} 1/σ((2jω₁ + 2ℓω₃)/n)`, `0 ≤ j, ℓ < n`. Corrected from the printed DLMF formula: the printed index set `ℓ ≠ j` is wrong (relative error 0.71 at `n = 2`); the product runs over `(j, ℓ) ≠ (0, 0)`, excluding only the zero of `σ`.
-  [`DLMF.Weierstrass.HalfPeriods.nTupleConst`](DLMF/Weierstrass/Addition.lean#L848).
+  [`DLMF.Weierstrass.HalfPeriods.sigmaMultiplicationConstant`](DLMF/Weierstrass/Addition.lean#L848).
 
   [DLMF 23.10.E16](https://dlmf.nist.gov/23.10.E16): `G = ∏_{n≥1} (1 - q^{2n})`, `q = e^{πiω₃/ω₁}` (DLMF 23.10.16).
-  [`DLMF.Weierstrass.HalfPeriods.nTupleG`](DLMF/Weierstrass/Addition.lean#L863).
+  [`DLMF.Weierstrass.HalfPeriods.nomeProductG`](DLMF/Weierstrass/Addition.lean#L863).
 
 ### §23.11 Integral Representations
 
@@ -6983,8 +6983,8 @@ Traversal: all §§30.1–30.18 checked; matching headings are §§30.3(i),
   `DLMF.Spheroidal.spheroidalEigenvalueCoeff` is the kth Taylor coefficient at t=0 of
   t↦λ_n^m(t), corresponding to ℓ_(2k)γ^(2k)
   ([source](DLMF/Spheroidal/Basic/EquationAndSpectralData.lean#L296)).
-  `DLMF.Spheroidal.spheroidalEigenvalueAuxA`, `DLMF.Spheroidal.spheroidalEigenvalueAuxB`,
-  `DLMF.Spheroidal.spheroidalEigenvalueAuxC`, `DLMF.Spheroidal.spheroidalEigenvalueAuxD` are the
+  `DLMF.Spheroidal.spheroidalEigenvalueCoeffFourA`, `DLMF.Spheroidal.spheroidalEigenvalueCoeffFourB`,
+  `DLMF.Spheroidal.spheroidalEigenvalueCoeffFourC`, `DLMF.Spheroidal.spheroidalEigenvalueCoeffFourD` are the
   exact rational auxiliaries in the ℓ₈ formula. The positive radius r_n^m is
   existential in `DLMF.Spheroidal.hasSum_spheroidalEigenvalueCoeff`
   ([source](DLMF/Spheroidal/Eigenvalues.lean#L176)), not a chosen maximal
@@ -6997,19 +6997,19 @@ Traversal: all §§30.1–30.18 checked; matching headings are §§30.3(i),
 
   [DLMF 30.3.E12](https://dlmf.nist.gov/30.3.E12):
   The auxiliary quantity `A` of DLMF 30.3.12 (entering `ℓ_8`, 30.3.11).
-  `DLMF.Spheroidal.spheroidalEigenvalueAuxA` ([definition](DLMF/Spheroidal/Basic/EquationAndSpectralData.lean#L311)).
+  `DLMF.Spheroidal.spheroidalEigenvalueCoeffFourA` ([definition](DLMF/Spheroidal/Basic/EquationAndSpectralData.lean#L311)).
 
   [DLMF 30.3.E12](https://dlmf.nist.gov/30.3.E12):
   The auxiliary quantity `B` of DLMF 30.3.12.
-  `DLMF.Spheroidal.spheroidalEigenvalueAuxB` ([definition](DLMF/Spheroidal/Basic/EquationAndSpectralData.lean#L321)).
+  `DLMF.Spheroidal.spheroidalEigenvalueCoeffFourB` ([definition](DLMF/Spheroidal/Basic/EquationAndSpectralData.lean#L321)).
 
   [DLMF 30.3.E12](https://dlmf.nist.gov/30.3.E12):
   The auxiliary quantity `C` of DLMF 30.3.12.
-  `DLMF.Spheroidal.spheroidalEigenvalueAuxC` ([definition](DLMF/Spheroidal/Basic/EquationAndSpectralData.lean#L333)).
+  `DLMF.Spheroidal.spheroidalEigenvalueCoeffFourC` ([definition](DLMF/Spheroidal/Basic/EquationAndSpectralData.lean#L333)).
 
   [DLMF 30.3.E12](https://dlmf.nist.gov/30.3.E12):
   The auxiliary quantity `D` of DLMF 30.3.12.
-  `DLMF.Spheroidal.spheroidalEigenvalueAuxD` ([definition](DLMF/Spheroidal/Basic/EquationAndSpectralData.lean#L343)).
+  `DLMF.Spheroidal.spheroidalEigenvalueCoeffFourD` ([definition](DLMF/Spheroidal/Basic/EquationAndSpectralData.lean#L343)).
 
 ### §30.4 Functions of the First Kind
 
@@ -8502,13 +8502,13 @@ and 36.5(i). Names below are in `DLMF.CoalescingSaddles`.
 - **Inner cusp zero coordinates and indexing conditions**, [DLMF 36.7.E1](https://dlmf.nist.gov/36.7.E1):
   The ordinate `y_m = -√(2π(2m+1))`, `m = 1, 2, …`, of the `m`-th curved row of zeros of the
   Pearcey integral inside the cusp, close to the `y`-axis (DLMF 36.7.1, approximate).
-  `DLMF.CoalescingSaddles.cuspInnerZeroY` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L116)).
+  `DLMF.CoalescingSaddles.cuspInnerZeroY` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L116)).
 
   [DLMF 36.7.E1](https://dlmf.nist.gov/36.7.E1):
   The abscissae `x^±_{m,n} = √(2/(-y_m)) (2n + 1/2 + (-1)^m/2 ± 1/4) π`, `m = 1, 2, …`,
   `n ∈ ℤ`, of the pairs of zeros of the Pearcey integral inside the cusp (DLMF 36.7.1,
   approximate); the sign `±` is the unit `σ : ℤˣ`.
-  `DLMF.CoalescingSaddles.cuspInnerZeroX` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L122)).
+  `DLMF.CoalescingSaddles.cuspInnerZeroX` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L122)).
 
 - **Asymptotic zero-location models versus exact zero selectors**, [DLMF 36.7.E1](https://dlmf.nist.gov/36.7.E1):
   The curved-row, outer-cusp, ring-plane/lattice and radial functions listed here are explicit asymptotic location formulas. `IsCuspOuterZeroParam` specifies the implicit ξ equation, without choosing its root. None of these functions enumerates exact zeros of the canonical integrals; decimal zero tables and accuracy claims are excluded: numerical.
@@ -8518,49 +8518,49 @@ and 36.5(i). Names below are in `DLMF.CoalescingSaddles`.
   `3π(8n+5)/(9+8ξ) · ξ^{3/2} = (27/16)(3/2)^{1/2} (ln(1/ξ) + 3 ln(3/2))`. DLMF takes `ξ_n` to be
   "the real solution"; it exists and is unique among `ξ > 0`
   (`existsUnique_cuspOuterZeroParam`).
-  `DLMF.CoalescingSaddles.IsCuspOuterZeroParam` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L131)).
+  `DLMF.CoalescingSaddles.IsCuspOuterZeroParam` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L131)).
 
 - **Outer cusp zero coordinates and indexing conditions**, [DLMF 36.7.E2](https://dlmf.nist.gov/36.7.E2):
   The ordinate `y_n = -(3π(8n+5)/(9+8ξ_n))^{1/2}`, `n = 0, 1, …`, of the zeros just outside the
   cusp (DLMF 36.7.2, approximate), as a function of the parameter `ξ = ξ_n` of 36.7.3.
-  `DLMF.CoalescingSaddles.cuspOuterZeroY` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L138)).
+  `DLMF.CoalescingSaddles.cuspOuterZeroY` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L138)).
 
   [DLMF 36.7.E2](https://dlmf.nist.gov/36.7.E2):
   The abscissa `x_n = ±(8/27)^{1/2} |y_n|^{3/2} (1 + ξ_n)` of the zeros just outside the cusp
   (DLMF 36.7.2, approximate); the sign `±` is the unit `σ : ℤˣ`.
-  `DLMF.CoalescingSaddles.cuspOuterZeroX` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L143)).
+  `DLMF.CoalescingSaddles.cuspOuterZeroX` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L143)).
 
 - **Elliptic-umbilic zero-ring plane**, [DLMF 36.7.E4](https://dlmf.nist.gov/36.7.E4):
   The planes `z = ±z_n`, `z_n = 3(π(2n - 1/2)/4)^{1/3}`, `n = 1, 2, …`, near which the zero
   rings of the elliptic umbilic integral lie, deep inside the bifurcation set (DLMF 36.7.4,
   approximate; DLMF's decimal form `3.48734 (n - 1/4)^{1/3}` is excluded as numerical).
-  `DLMF.CoalescingSaddles.ellipticUmbilicRingPlane` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L150)).
+  `DLMF.CoalescingSaddles.ellipticUmbilicRingPlane` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L150)).
 
 - **Elliptic-umbilic zero lattice and displacement coordinates**, [DLMF 36.7.E5](https://dlmf.nist.gov/36.7.E5):
   The `z` repeat distance `Δz = 9π/(2 z_n²)` of the ring lattice near `z = z_n`
   (DLMF 36.7.5).
-  `DLMF.CoalescingSaddles.ellipticUmbilicLatticeDz` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L155)).
+  `DLMF.CoalescingSaddles.ellipticUmbilicLatticeDz` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L155)).
 
   [DLMF 36.7.E5](https://dlmf.nist.gov/36.7.E5):
   The `x` repeat distance `Δx = 6π/z_n` of the ring lattice near `z = z_n` (DLMF 36.7.5).
-  `DLMF.CoalescingSaddles.ellipticUmbilicLatticeDx` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L159)).
+  `DLMF.CoalescingSaddles.ellipticUmbilicLatticeDx` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L159)).
 
 - **Elliptic-umbilic zero-ring radius equation**, [DLMF 36.7.E6](https://dlmf.nist.gov/36.7.E6):
   The left-hand side of 36.7.6,
   `exp(-2πi((z - z_n)/Δz + 2x/Δx)) (2 exp(-6πix/Δx) cos(2√3πy/Δx) + 1)`, with `z_n`, `Δz`, `Δx`
   from 36.7.4–36.7.5; the zeros of `Ψ^{(E)}` near `z = z_n` are approximated by the solutions of
   `ellipticUmbilicRingEquation n x y z = √3` (DLMF 36.7.6).
-  `DLMF.CoalescingSaddles.ellipticUmbilicRingEquation` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L166)).
+  `DLMF.CoalescingSaddles.ellipticUmbilicRingEquation` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L166)).
 
 - **Elliptic-umbilic zero-ring count**, [DLMF 36.7.E7](https://dlmf.nist.gov/36.7.E7):
   The number `n_max(m) = ⌊(256/13) m - 269/52⌋` of zero rings in the `m`-th row of a symmetry
   plane, before the transition to hairpins (DLMF 36.7.7, an empirical count).
-  `DLMF.CoalescingSaddles.ellipticUmbilicRingCount` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L177)).
+  `DLMF.CoalescingSaddles.ellipticUmbilicRingCount` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L177)).
 
 - **Elliptic-umbilic planar zero radius**, [DLMF 36.7.E8](https://dlmf.nist.gov/36.7.E8):
   The leading term `3((2n-1)π/(4|sin(3θ/2)|))^{2/3}` of the radius of the `n`-th zero of
   `Ψ^{(E)}(r cos θ, r sin θ, 0)` (DLMF 36.7.8).
-  `DLMF.CoalescingSaddles.ellipticUmbilicPlaneZeroRadius` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L182)).
+  `DLMF.CoalescingSaddles.ellipticUmbilicPlaneZeroRadius` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L182)).
 
 ### §36.8 Convergent Series Expansions
 
@@ -8569,30 +8569,30 @@ and 36.5(i). Names below are in `DLMF.CoalescingSaddles`.
   `a_0 = 1`, `a_{n+1} = (i/(n+1)) ∑_{p=0}^{min(n, K-1)} (p+1) x_{p+1} a_{n-p}`. In Lean the index
   `p` runs over `Fin (min (n+1) K)` (the same range, and empty when `K = 0`), and DLMF's `x_{p+1}`
   is `x p`. They are the Maclaurin coefficients of `exp(i ∑ₘ xₘ tᵐ)`.
-  `DLMF.CoalescingSaddles.cuspoidSeriesCoeff` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L76)).
+  `DLMF.CoalescingSaddles.cuspoidSeriesCoeff` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L76)).
 
 - **Elliptic-umbilic series factor F**, [DLMF 36.8.E5](https://dlmf.nist.gov/36.8.E5):
   The functions `f_n(ζ, ζ')` of 36.8.5 (DLMF writes `f_n(ζ, ζ̄)` and evaluates at
   `ζ' = ζ̄`):
   `f_n = c_n(ζ)c_n(ζ')Ai(ζ)Bi(ζ') + c_n(ζ)d_n(ζ')Ai(ζ)Bi'(ζ') + d_n(ζ)c_n(ζ')Ai'(ζ)Bi(ζ')
     + d_n(ζ)d_n(ζ')Ai'(ζ)Bi'(ζ')`.
-  `DLMF.CoalescingSaddles.ellipticUmbilicSeriesF` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L102)).
+  `DLMF.CoalescingSaddles.ellipticUmbilicSeriesF` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L102)).
 
 - **Coupled Airy-derivative polynomial recurrence**, [DLMF 36.8.E6](https://dlmf.nist.gov/36.8.E6):
-  `DLMF.CoalescingSaddles.umbilicSeriesCD` ([source](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L84)) is the actual paired recurrence whose projections are `umbilicSeriesC` and `umbilicSeriesD`. These cₙ,dₙ also encode higher derivatives of Airy solutions; the two-variable `ellipticUmbilicSeriesF` retains independent complex inputs and is specialized to conjugate inputs in DLMF. The series identities represent existing canonical integrals rather than independently defining additional continuations.
+  `DLMF.CoalescingSaddles.umbilicSeriesCD` ([source](DLMF/CoalescingSaddles/AuxiliaryData.lean#L84)) is the actual paired recurrence whose projections are `umbilicSeriesC` and `umbilicSeriesD`. These cₙ,dₙ also encode higher derivatives of Airy solutions; the two-variable `ellipticUmbilicSeriesF` retains independent complex inputs and is specialized to conjugate inputs in DLMF. The series identities represent existing canonical integrals rather than independently defining additional continuations.
 
   [DLMF 36.8.E6](https://dlmf.nist.gov/36.8.E6):
   The polynomials `c_n(t)` of 36.8.6: `c_0 = 1`, `c_{n+1} = c_n' + t d_n`.
-  `DLMF.CoalescingSaddles.umbilicSeriesC` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L91)).
+  `DLMF.CoalescingSaddles.umbilicSeriesC` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L91)).
 
   [DLMF 36.8.E6](https://dlmf.nist.gov/36.8.E6):
   The polynomials `d_n(t)` of 36.8.6: `d_0 = 0`, `d_{n+1} = c_n + d_n'`.
-  `DLMF.CoalescingSaddles.umbilicSeriesD` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L95)).
+  `DLMF.CoalescingSaddles.umbilicSeriesD` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L95)).
 
 ### §36.10 Differential Equations
 
 - **Canonical differential operators and contour moments**, [DLMF 36.10.E1](https://dlmf.nist.gov/36.10.E1):
-  `DLMF.CoalescingSaddles.cuspoidMoment` ([source](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L58)), `DLMF.CoalescingSaddles.hyperbolicUmbilicMoment` ([source](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L64)) are actual rotated-contour moment integrals used to realize repeated derivatives. Polynomial substitution −i∂x into the phase derivatives defines the operator equations; 36.10.17 is the paraxial wave equation. No separate general differential-operator algebra or PDE-selected canonical function is constructed.
+  `DLMF.CoalescingSaddles.cuspoidMoment` ([source](DLMF/CoalescingSaddles/AuxiliaryData.lean#L58)), `DLMF.CoalescingSaddles.hyperbolicUmbilicMoment` ([source](DLMF/CoalescingSaddles/AuxiliaryData.lean#L64)) are actual rotated-contour moment integrals used to realize repeated derivatives. Polynomial substitution −i∂x into the phase derivatives defines the operator equations; 36.10.17 is the paraxial wave equation. No separate general differential-operator algebra or PDE-selected canonical function is constructed.
 
 ### §36.11 Leading-Order Asymptotics
 
@@ -8603,7 +8603,7 @@ and 36.5(i). Names below are in `DLMF.CoalescingSaddles`.
   the sign of `∂²Φ_K/∂t²(tⱼ)`: the leading coefficient of `∂Φ_K/∂t` is positive and its degree is
   `K + 1`, so at simple critical points the signs of `∂²Φ_K/∂t²` alternate and that at `t₁` is
   `(-1)^K`. The sum is a `finsum` over the (finite) set of real critical points.
-  `DLMF.CoalescingSaddles.cuspoidStationaryPhaseSum` ([definition](DLMF/CoalescingSaddles/Basic/AuxiliaryData.lean#L194)).
+  `DLMF.CoalescingSaddles.cuspoidStationaryPhaseSum` ([definition](DLMF/CoalescingSaddles/AuxiliaryData.lean#L194)).
 
 ### §36.12 Uniform Approximation of Integrals
 

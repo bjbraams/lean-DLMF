@@ -137,38 +137,38 @@ remaining connection formulas 12.2.18–19, and the uniform expansions of §§12
 
 | DLMF | Declaration | Status |
 | --- | --- | --- |
-| [12.2.E2](https://dlmf.nist.gov/12.2.E2) | [hasDerivAt_parabolicCylinderUDeriv](ParabolicCylinder.lean) (line 161); [hasDerivAt_parabolicCylinderVDeriv](ParabolicCylinder.lean) (line 1072) | proved |
-| [12.2.E5](https://dlmf.nist.gov/12.2.E5) | [parabolicCylinderD](ParabolicCylinder.lean) (line 154) | definition |
-| [12.2.E6](https://dlmf.nist.gov/12.2.E6) | [parabolicCylinderU_zero](ParabolicCylinder.lean) (line 176) | proved |
-| [12.2.E7](https://dlmf.nist.gov/12.2.E7) | [parabolicCylinderUDeriv_zero](ParabolicCylinder.lean) (line 184) | proved |
-| [12.2.E8](https://dlmf.nist.gov/12.2.E8) | [parabolicCylinderV_zero](ParabolicCylinder.lean) (line 1093) | proved |
-| [12.2.E9](https://dlmf.nist.gov/12.2.E9) | [parabolicCylinderVDeriv_zero](ParabolicCylinder.lean) (line 1102) | proved |
-| [12.2.E10](https://dlmf.nist.gov/12.2.E10) | [parabolicCylinderV_wronskian](ParabolicCylinder.lean) (line 1154) | proved |
-| [12.2.E11](https://dlmf.nist.gov/12.2.E11) | [parabolicCylinderU_wronskian_neg](ParabolicCylinder.lean) (line 813) | proved |
-| [12.2.E12](https://dlmf.nist.gov/12.2.E12) | [parabolicCylinderU_wronskian_mul_I](ParabolicCylinder.lean) (line 869); [parabolicCylinderU_wronskian_mul_neg_I](ParabolicCylinder.lean) (line 907) | proved |
-| [12.2.E13](https://dlmf.nist.gov/12.2.E13) | [parabolicCylinderU_neg_nat_sub_half_neg](ParabolicCylinder.lean) (line 1310) | proved |
-| [12.2.E14](https://dlmf.nist.gov/12.2.E14) | [parabolicCylinderV_nat_add_half_neg](ParabolicCylinder.lean) (line 1321) | proved |
-| [12.2.E15](https://dlmf.nist.gov/12.2.E15) | [parabolicCylinderU_neg_eq](ParabolicCylinder.lean) (line 1203) | proved |
-| [12.2.E16](https://dlmf.nist.gov/12.2.E16) | [parabolicCylinderV_neg_eq](ParabolicCylinder.lean) (line 1252) | proved |
-| [12.2.E17](https://dlmf.nist.gov/12.2.E17) | [parabolicCylinderU_connection_mul_I](ParabolicCylinder.lean) (line 957); [parabolicCylinderU_connection_mul_neg_I](ParabolicCylinder.lean) (line 1042) | proved |
-| [12.2.E20](https://dlmf.nist.gov/12.2.E20) | [parabolicCylinderV_eq_mul_I](ParabolicCylinder.lean) (line 1357); [parabolicCylinderV_eq_mul_neg_I](ParabolicCylinder.lean) (line 1419) | proved |
-| [12.4.E1](https://dlmf.nist.gov/12.4.E1) | [parabolicCylinderU](ParabolicCylinder.lean) (line 142) | definition |
-| [12.4.E2](https://dlmf.nist.gov/12.4.E2) | [parabolicCylinderV](ParabolicCylinder.lean) (line 1062) | definition |
-| [12.5.E1](https://dlmf.nist.gov/12.5.E1) | [parabolicCylinderU_eq_integral](ParabolicCylinder.lean) (line 694) | proved |
-| [12.7.E1](https://dlmf.nist.gov/12.7.E1) | [parabolicCylinderU_neg_half](ParabolicCylinder.lean) (line 193) | proved |
-| [12.7.E2](https://dlmf.nist.gov/12.7.E2) | [parabolicCylinderD_nat](ParabolicCylinder.lean) (line 494) | proved |
-| [12.7.E12](https://dlmf.nist.gov/12.7.E12) | [parabolicCylinderEven](ParabolicCylinder.lean) (line 60) | definition |
-| [12.7.E13](https://dlmf.nist.gov/12.7.E13) | [parabolicCylinderOdd](ParabolicCylinder.lean) (line 65) | definition |
-| [12.7.E14](https://dlmf.nist.gov/12.7.E14) | [parabolicCylinderU_eq_kummerU](ParabolicCylinder.lean) (line 211) | proved |
-| [12.8.E1](https://dlmf.nist.gov/12.8.E1) | [parabolicCylinderU_three_term](ParabolicCylinder.lean) (line 460) | proved |
-| [12.8.E2](https://dlmf.nist.gov/12.8.E2) | [parabolicCylinderU_recurrence_add](ParabolicCylinder.lean) (line 425) | proved |
-| [12.8.E3](https://dlmf.nist.gov/12.8.E3) | [parabolicCylinderU_recurrence_sub](ParabolicCylinder.lean) (line 391) | proved |
-| [12.8.E4](https://dlmf.nist.gov/12.8.E4) | [parabolicCylinderU_deriv_recurrence](ParabolicCylinder.lean) (line 466) | proved |
-| [12.8.E5](https://dlmf.nist.gov/12.8.E5) | [parabolicCylinderV_three_term](ParabolicCylinder.lean) (line 1562) | proved |
-| [12.8.E6](https://dlmf.nist.gov/12.8.E6) | [parabolicCylinderV_recurrence_sub](ParabolicCylinder.lean) (line 1520) | proved |
-| [12.8.E7](https://dlmf.nist.gov/12.8.E7) | [parabolicCylinderV_recurrence_add](ParabolicCylinder.lean) (line 1480) | proved |
-| [12.8.E8](https://dlmf.nist.gov/12.8.E8) | [parabolicCylinderV_deriv_recurrence](ParabolicCylinder.lean) (line 1568) | proved |
-| [12.9.E1](https://dlmf.nist.gov/12.9.E1) | [hasAsymptoticExpansion_parabolicCylinderU](ParabolicCylinder.lean) (line 266) | proved |
+| [12.2.E2](https://dlmf.nist.gov/12.2.E2) | [hasDerivAt_parabolicCylinderUDeriv](../ParabolicCylinder/Basic/WeberEquation.lean) (line 161); [hasDerivAt_parabolicCylinderVDeriv](../ParabolicCylinder/Basic/Wronskians.lean) (line 1072) | proved |
+| [12.2.E5](https://dlmf.nist.gov/12.2.E5) | [parabolicCylinderD](../ParabolicCylinder/Basic/Functions.lean) (line 154) | definition |
+| [12.2.E6](https://dlmf.nist.gov/12.2.E6) | [parabolicCylinderU_zero](../ParabolicCylinder/Basic/WeberEquation.lean) (line 176) | proved |
+| [12.2.E7](https://dlmf.nist.gov/12.2.E7) | [parabolicCylinderUDeriv_zero](../ParabolicCylinder/Basic/WeberEquation.lean) (line 184) | proved |
+| [12.2.E8](https://dlmf.nist.gov/12.2.E8) | [parabolicCylinderV_zero](../ParabolicCylinder/Basic/Wronskians.lean) (line 1093) | proved |
+| [12.2.E9](https://dlmf.nist.gov/12.2.E9) | [parabolicCylinderVDeriv_zero](../ParabolicCylinder/Basic/Wronskians.lean) (line 1102) | proved |
+| [12.2.E10](https://dlmf.nist.gov/12.2.E10) | [parabolicCylinderV_wronskian](../ParabolicCylinder/Basic/Wronskians.lean) (line 1154) | proved |
+| [12.2.E11](https://dlmf.nist.gov/12.2.E11) | [parabolicCylinderU_wronskian_neg](../ParabolicCylinder/Basic/Wronskians.lean) (line 813) | proved |
+| [12.2.E12](https://dlmf.nist.gov/12.2.E12) | [parabolicCylinderU_wronskian_mul_I](../ParabolicCylinder/Basic/Wronskians.lean) (line 869); [parabolicCylinderU_wronskian_mul_neg_I](../ParabolicCylinder/Basic/Wronskians.lean) (line 907) | proved |
+| [12.2.E13](https://dlmf.nist.gov/12.2.E13) | [parabolicCylinderU_neg_nat_sub_half_neg](../ParabolicCylinder/WronskiansAndConnections.lean) (line 1310) | proved |
+| [12.2.E14](https://dlmf.nist.gov/12.2.E14) | [parabolicCylinderV_nat_add_half_neg](../ParabolicCylinder/WronskiansAndConnections.lean) (line 1321) | proved |
+| [12.2.E15](https://dlmf.nist.gov/12.2.E15) | [parabolicCylinderU_neg_eq](../ParabolicCylinder/WronskiansAndConnections.lean) (line 1203) | proved |
+| [12.2.E16](https://dlmf.nist.gov/12.2.E16) | [parabolicCylinderV_neg_eq](../ParabolicCylinder/WronskiansAndConnections.lean) (line 1252) | proved |
+| [12.2.E17](https://dlmf.nist.gov/12.2.E17) | [parabolicCylinderU_connection_mul_I](../ParabolicCylinder/Basic/Wronskians.lean) (line 957); [parabolicCylinderU_connection_mul_neg_I](../ParabolicCylinder/Basic/Wronskians.lean) (line 1042) | proved |
+| [12.2.E20](https://dlmf.nist.gov/12.2.E20) | [parabolicCylinderV_eq_mul_I](../ParabolicCylinder/WronskiansAndConnections.lean) (line 1357); [parabolicCylinderV_eq_mul_neg_I](../ParabolicCylinder/WronskiansAndConnections.lean) (line 1419) | proved |
+| [12.4.E1](https://dlmf.nist.gov/12.4.E1) | [parabolicCylinderU](../ParabolicCylinder/Basic/Functions.lean) (line 142) | definition |
+| [12.4.E2](https://dlmf.nist.gov/12.4.E2) | [parabolicCylinderV](../ParabolicCylinder/Basic/Functions.lean) (line 1062) | definition |
+| [12.5.E1](https://dlmf.nist.gov/12.5.E1) | [parabolicCylinderU_eq_integral](../ParabolicCylinder/EquationAndIntegrals.lean) (line 694) | proved |
+| [12.7.E1](https://dlmf.nist.gov/12.7.E1) | [parabolicCylinderU_neg_half](../ParabolicCylinder/Basic/WeberEquation.lean) (line 193) | proved |
+| [12.7.E2](https://dlmf.nist.gov/12.7.E2) | [parabolicCylinderD_nat](../ParabolicCylinder/Basic/WeberEquation.lean) (line 494) | proved |
+| [12.7.E12](https://dlmf.nist.gov/12.7.E12) | [parabolicCylinderEven](../ParabolicCylinder/Basic/Functions.lean) (line 60) | definition |
+| [12.7.E13](https://dlmf.nist.gov/12.7.E13) | [parabolicCylinderOdd](../ParabolicCylinder/Basic/Functions.lean) (line 65) | definition |
+| [12.7.E14](https://dlmf.nist.gov/12.7.E14) | [parabolicCylinderU_eq_kummerU](../ParabolicCylinder/EquationAndIntegrals.lean) (line 211) | proved |
+| [12.8.E1](https://dlmf.nist.gov/12.8.E1) | [parabolicCylinderU_three_term](../ParabolicCylinder/Basic/WeberEquation.lean) (line 460) | proved |
+| [12.8.E2](https://dlmf.nist.gov/12.8.E2) | [parabolicCylinderU_recurrence_add](../ParabolicCylinder/Basic/WeberEquation.lean) (line 425) | proved |
+| [12.8.E3](https://dlmf.nist.gov/12.8.E3) | [parabolicCylinderU_recurrence_sub](../ParabolicCylinder/Basic/WeberEquation.lean) (line 391) | proved |
+| [12.8.E4](https://dlmf.nist.gov/12.8.E4) | [parabolicCylinderU_deriv_recurrence](../ParabolicCylinder/Basic/WeberEquation.lean) (line 466) | proved |
+| [12.8.E5](https://dlmf.nist.gov/12.8.E5) | [parabolicCylinderV_three_term](../ParabolicCylinder/WronskiansAndConnections.lean) (line 1562) | proved |
+| [12.8.E6](https://dlmf.nist.gov/12.8.E6) | [parabolicCylinderV_recurrence_sub](../ParabolicCylinder/WronskiansAndConnections.lean) (line 1520) | proved |
+| [12.8.E7](https://dlmf.nist.gov/12.8.E7) | [parabolicCylinderV_recurrence_add](../ParabolicCylinder/WronskiansAndConnections.lean) (line 1480) | proved |
+| [12.8.E8](https://dlmf.nist.gov/12.8.E8) | [parabolicCylinderV_deriv_recurrence](../ParabolicCylinder/WronskiansAndConnections.lean) (line 1568) | proved |
+| [12.9.E1](https://dlmf.nist.gov/12.9.E1) | [hasAsymptoticExpansion_parabolicCylinderU](../ParabolicCylinder/EquationAndIntegrals.lean) (line 266) | proved |
 
 ## Current proof status (2026-10-24)
 

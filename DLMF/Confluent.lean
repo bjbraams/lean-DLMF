@@ -43,6 +43,7 @@ public import DLMF.Confluent.Zeros
 public import DLMF.Confluent.KummerDecay
 public import DLMF.Confluent.Integrals
 public import DLMF.Confluent.Series
+public import DLMF.Confluent.WhittakerBuchholz
 public import DLMF.Confluent.ProductsAddition
 public import DLMF.Confluent.MathlibCoverage
 public import DLMF.Confluent.Continuation

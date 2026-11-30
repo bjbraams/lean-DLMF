@@ -12,6 +12,7 @@ import DLMF.ParabolicCylinder.Basic.WeberEquation
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenReal
 public import DLMF.ParabolicCylinder.UniformLGTools
 
 /-!
@@ -287,54 +288,6 @@ private theorem CylinderLiouvilleGreen.exists_lg_expansion {u c I V0 : ℝ} (hu1
         gcongr
     _ = I * Real.exp (V0 / 2) * t ^ (-2:ℝ) / u ^ N := by ring
 
-/-- Combination of the bounds `|s - 1| ≤ K/u` for a truncated series and
-`|e| ≤ C t^{-2}/u^N` for the error term. -/
-private theorem CylinderLiouvilleGreen.abs_add_sub_one_le {u K C s e t : ℝ} {N : ℕ}
-    (hN : 1 ≤ N) (hu1 : 1 ≤ u) (hC : 0 ≤ C) (ht : 1 ≤ t) (hsmall : (K + C) / u ≤ 1 / 2)
-    (hs : |s - 1| ≤ K / u) (he : |e| ≤ C * t ^ (-2:ℝ) / u ^ N) : |s + e - 1| ≤ 1 / 2 := by
-  have hu0 : 0 < u := by linarith
-  have he' : |e| ≤ C / u := by
-    have h1 : t ^ (-2:ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos ht (by norm_num)
-    have h2 : u ≤ u ^ N := by
-      calc u = u^1 := (pow_one u).symm
-        _ ≤ u ^ N := pow_le_pow_right₀ hu1 hN
-    refine he.trans ?_
-    calc C * t ^ (-2:ℝ) / u ^ N ≤ C * 1 / u ^ N := by gcongr
-      _ ≤ C / u := by rw [mul_one]; exact div_le_div_of_nonneg_left hC hu0 h2
-  have : |s + e - 1| ≤ |s - 1| + |e| := by
-    rw [show s + e - 1 = (s - 1) + e by ring]
-    exact abs_add_le _ _
-  have : K / u + C / u ≤ 1 / 2 := by rw [← add_div]; exact hsmall
-  linarith
-
-/-- `A(t) e^{-uξ(t)} f(t) → 0` at `+∞` when `|f - 1| ≤ 1/2` on `[c, ∞)`. -/
-private theorem CylinderLiouvilleGreen.tendsto_mul_of_abs_sub_one_le {u c : ℝ} (hu0 : 0 < u)
-    (hc : 1 < c) {f : ℝ → ℝ} (hf : ∀ t, c ≤ t → |f t - 1| ≤ 1 / 2) :
-    Tendsto (fun t => CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * pcfXi t)) * f t)
-      atTop (𝓝 0) := by
-  have hb : Tendsto (fun t => (3/2 * Real.exp (-(u * pcfXi c))) *
-      CylinderLiouvilleGreen.amplitude t) atTop (𝓝 0) := by
-    simpa using CylinderLiouvilleGreen.tendsto_amplitude.const_mul
-        (3/2 * Real.exp (-(u * pcfXi c)))
-  refine squeeze_zero' ?_ ?_ hb
-  · filter_upwards [eventually_ge_atTop c] with t ht
-    have ht1 : 1 < t := lt_of_lt_of_le hc ht
-    have h12 := abs_le.1 (hf t ht)
-    exact (mul_pos (mul_pos (CylinderLiouvilleGreen.amplitude_pos ht1) (Real.exp_pos _))
-      (by linarith [h12.1])).le
-  · filter_upwards [eventually_ge_atTop c] with t ht
-    have ht1 : 1 < t := lt_of_lt_of_le hc ht
-    have h1 : Real.exp (-(u * pcfXi t)) ≤ Real.exp (-(u * pcfXi c)) :=
-      Real.exp_le_exp.2 (by nlinarith [CylinderLiouvilleGreen.xi_mono hc ht])
-    have h12 := abs_le.1 (hf t ht)
-    have h2 : f t ≤ 3/2 := by linarith [h12.2]
-    have hA := (CylinderLiouvilleGreen.amplitude_pos ht1).le
-    calc CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * pcfXi t)) * f t
-        ≤ CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * pcfXi c)) * (3/2) := by
-          gcongr
-          linarith [h12.1]
-      _ = 3/2 * Real.exp (-(u * pcfXi c)) * CylinderLiouvilleGreen.amplitude t := by ring
-
 /-- A function bounded by `C t^{-2}/u^N` on `[c, ∞)` tends to `0` at `+∞`. -/
 private theorem CylinderLiouvilleGreen.tendsto_of_abs_le_rpow {c C u : ℝ} {N : ℕ}
     {ε : ℝ → ℝ} (h : ∀ t, c ≤ t → |ε t| ≤ C * t ^ (-2:ℝ) / u^N) : Tendsto ε atTop (𝓝 0) := by
@@ -382,8 +335,13 @@ private theorem CylinderLiouvilleGreen.exists_U_eq_mul {μ u c : ℝ} (hμ0 : 0 
       Real.exp (-(u * pcfXi t)) := fun t ht =>
     mul_pos (CylinderLiouvilleGreen.amplitude_pos ht) (Real.exp_pos _)
   -- `W → 0`
-  have hWl : Tendsto W atTop (𝓝 0) := CylinderLiouvilleGreen.tendsto_mul_of_abs_sub_one_le
-    (f := fun t => CylinderLiouvilleGreen.coeffSum N u t + ε t) hu0 hc hsum
+  have hWl : Tendsto W atTop (𝓝 0) := LiouvilleGreen.tendsto_mul_of_abs_sub_one_le
+    (f := fun t => CylinderLiouvilleGreen.coeffSum N u t + ε t)
+    (fun t ht => CylinderLiouvilleGreen.amplitude_pos (hc.trans ht))
+    (fun t ht => by
+      rw [CylinderLiouvilleGreen.amplitude_sq_recip (hc.trans ht)]
+      exact CylinderLiouvilleGreen.hasDerivAt_xi (hc.trans ht))
+    CylinderLiouvilleGreen.tendsto_amplitude hu0 (fun t ht => hsum t ht.le)
   -- `ε → 0` and the limit of the series
   have hserl : Tendsto (fun t => CylinderLiouvilleGreen.coeffSum N u t) atTop
       (𝓝 (CylinderLiouvilleGreen.limitCoeffSum N u)) :=
@@ -471,8 +429,9 @@ theorem CylinderLiouvilleGreen.core {δ : ℝ} (hδ : 0 < δ) {N : ℕ} (hN : 1 
   obtain ⟨ε, w', H, hεb⟩ := CylinderLiouvilleGreen.exists_lg_expansion hu1 hc N hI0 hI hV
   have hεb : ∀ t, c ≤ t → |ε t| ≤ Cε * t ^ (-2:ℝ) / u^N := hεb
   have hsum : ∀ t, c ≤ t → |CylinderLiouvilleGreen.coeffSum N u t + ε t - 1| ≤ 1/2 :=
-    fun t ht => CylinderLiouvilleGreen.abs_add_sub_one_le hN hu1 hCε (by linarith) hsmall
-      (hser t ht) (hεb t ht)
+    fun t ht => LiouvilleGreen.abs_add_sub_one_le hN hu1 hCε hsmall (hser t ht)
+      ((hεb t ht).trans (div_le_div_of_nonneg_right (mul_le_of_le_one_right hCε
+        (Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by norm_num))) (by positivity)))
   have hS0 : CylinderLiouvilleGreen.limitCoeffSum N u ≠ 0 := by
     have := abs_le.1 (hS.trans hKSu); intro h; rw [h] at this; linarith [this.1]
   have hS0' : (CylinderLiouvilleGreen.limitCoeffSum N u : ℂ) ≠ 0 := by exact_mod_cast hS0

@@ -44,6 +44,8 @@ consecutive squares (from their explicit values at `q = 0`), this identifies the
 * `mathieuA_even_sub_isBigO_of_trial`, `mathieuA_odd_sub_isBigO_of_trial`,
   `mathieuB_odd_sub_isBigO_of_trial`, `mathieuB_even_sub_isBigO_of_trial`: the eigenvalue
   estimates from trial vectors for each of the recurrences 28.4.5–28.4.8.
+* `isBigO_pow_of_eq_pow_mul` and the tactic `residual_isBigO`: the residual estimates
+  `O(q^e)` of polynomial trial vectors.
 -/
 
 public noncomputable section
@@ -843,6 +845,17 @@ theorem isBigO_pow_of_eq_pow_mul {f s : ℝ → ℂ} {e e' : ℕ} (he : e' ≤ e
   have := (h2.mul h1).trans (pow_isBigO_pow_of_le (by omega : e' ≤ e) |>.congr_left (fun q => by
     simp))
   simpa only [mul_one, ← h] using this
+
+/-- The tactic `residual_isBigO e s` closes a residual estimate
+`(fun q => (L v - p v)_i) =O[𝓝 0] (fun q => q ^ e')` of a polynomial trial vector `v` for a
+recurrence operator `L = recurrenceOperator d β q`, given the order `e` (a numeral with `e' ≤ e`)
+and the continuous quotient `s` with `(L v - p v)_i = q ^ e * s q`. It applies
+`isBigO_pow_of_eq_pow_mul`, checks `e' ≤ e` by `decide`, the factorization by unfolding the
+recurrence and `ring`, and the continuity of `s` by `fun_prop`. -/
+macro "residual_isBigO " e:num s:term:max : tactic => `(tactic|
+  exact isBigO_pow_of_eq_pow_mul (e := $e) (by decide) (s := $s)
+    (fun q => by simp only [recurrenceOperator, recurrenceLower, Nat.reduceAdd]; push_cast; ring)
+    (by fun_prop))
 
 /-- A continuous function is `O(1)` at `0`. -/
 theorem isBigO_one_of_continuous {s : ℝ → ℂ} (hs : Continuous s) :

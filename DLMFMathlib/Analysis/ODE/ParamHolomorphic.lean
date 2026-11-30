@@ -31,6 +31,11 @@ independent of `λ`, then `λ ↦ F(t, λ)` and `λ ↦ F'(t, λ)` are entire fo
 
 * `differentiable_param_of_linear_ode`: holomorphic dependence of the solution and its
   derivative on the parameter.
+* `exists_continuous_boundedHolomorphicOnBallAlgebra_Icc`: a jointly continuous family on
+  `U × [a, b]`, holomorphic in the parameter, lifts to a continuous curve in the bounded
+  holomorphic algebra of a closed disc in `U`.
+* `differentiableAt_boundedHolomorphicOnBallAlgebra_sub`: an element of that algebra, recentred
+  at `u₀`, is complex differentiable at `u₀`.
 
 ## Implementation notes
 
@@ -374,5 +379,46 @@ theorem exists_continuous_boundedHolomorphicOnBallAlgebra
     refine (hd t).congr fun z hz => ?_
     exact heq t z (mem_ball_zero_iff.mp hz).le
   exact ⟨fun t => ⟨B t, hhol t⟩, hB.subtype_mk _, fun t z hz => heq t z hz⟩
+
+/-- Lift of a family `f u t`, jointly continuous and holomorphic in `u` on a set containing the
+closed disc of radius `R` about `u₀`, to a continuous curve in the bounded holomorphic algebra
+that agrees with `z ↦ f (u₀ + z) t` on the closed disc for `t ∈ [a, b]`. -/
+theorem exists_continuous_boundedHolomorphicOnBallAlgebra_Icc {U : Set ℂ} {u₀ : ℂ}
+    {R : ℝ} (hR : 0 < R) (hshift : ∀ z : ℂ, ‖z‖ ≤ R → u₀ + z ∈ U) {a b : ℝ} (hab : a ≤ b)
+    {f : ℂ → ℝ → ℂ} (hfc : ContinuousOn (Function.uncurry f) (U ×ˢ Icc a b))
+    (hfd : ∀ t ∈ Icc a b, DifferentiableOn ℂ (fun u => f u t) U) :
+    ∃ F : ℝ → boundedHolomorphicOnBallAlgebra R, Continuous F ∧
+      ∀ t ∈ Icc a b, ∀ z, ‖z‖ ≤ R → (F t : ℂ →ᵇ ℂ) z = f (u₀ + z) t := by
+  let clamp := fun t : ℝ => (projIcc a b hab t : ℝ)
+  have hclamp : Continuous clamp := continuous_subtype_val.comp continuous_projIcc
+  let g := fun t : ℝ => fun z : ℂ => f (u₀ + z) (clamp t)
+  have hgc : ContinuousOn (Function.uncurry g) (univ ×ˢ closedBall 0 R) := by
+    have hm : Continuous (fun x : ℝ × ℂ => (u₀ + x.2, clamp x.1)) :=
+      (continuous_const.add continuous_snd).prodMk (hclamp.comp continuous_fst)
+    exact hfc.comp hm.continuousOn fun x hx =>
+      ⟨hshift x.2 (mem_closedBall_zero_iff.mp hx.2), (projIcc a b hab x.1).property⟩
+  have hgd (t : ℝ) : DifferentiableOn ℂ (g t) (ball 0 R) :=
+    (hfd (clamp t) (projIcc a b hab t).property).comp
+      ((differentiableOn_const u₀).add differentiableOn_id)
+      (fun z hz => hshift z (mem_ball_zero_iff.mp hz).le)
+  obtain ⟨F, hF, heq⟩ := exists_continuous_boundedHolomorphicOnBallAlgebra hR hgc hgd
+  refine ⟨F, hF, fun t ht z hz => ?_⟩
+  have he := heq t z hz
+  dsimp only [g] at he
+  rwa [show clamp t = t from congrArg Subtype.val (projIcc_of_mem hab ht)] at he
+
+/-- An element of the bounded holomorphic algebra on the disc of radius `R > 0`, recentred at
+`u₀`, is complex differentiable at `u₀`. -/
+theorem differentiableAt_boundedHolomorphicOnBallAlgebra_sub {R : ℝ} (hR : 0 < R)
+    (F : boundedHolomorphicOnBallAlgebra R) (u₀ : ℂ) :
+    DifferentiableAt ℂ (fun u => (F : ℂ →ᵇ ℂ) (u - u₀)) u₀ := by
+  have hF : DifferentiableOn ℂ (F : ℂ →ᵇ ℂ) (ball 0 R) := F.property
+  have hF0 : DifferentiableAt ℂ (F : ℂ →ᵇ ℂ) 0 :=
+    hF.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hR))
+  have hFshift : DifferentiableAt ℂ (F : ℂ →ᵇ ℂ) (u₀ - u₀) := by
+    simpa only [sub_self] using hF0
+  have hi : DifferentiableAt ℂ (fun u : ℂ => u - u₀) u₀ := by
+    simpa only [id_eq] using (differentiableAt_id (𝕜 := ℂ) (x := u₀)).sub_const u₀
+  exact hFshift.comp (f := fun u : ℂ => u - u₀) u₀ hi
 
 end ODE

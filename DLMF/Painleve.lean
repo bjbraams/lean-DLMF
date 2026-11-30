@@ -19,6 +19,7 @@ public import DLMF.Painleve.Hamiltonian
 public import DLMF.Painleve.Isomonodromy
 public import DLMF.Painleve.Basic.Solutions
 public import DLMF.Painleve.RationalDLMF
+public import DLMF.Painleve.RationalForms
 public import DLMF.Painleve.RationalPII
 public import DLMF.Painleve.ElementarySolutions
 public import DLMF.Painleve.SpecialSolutions

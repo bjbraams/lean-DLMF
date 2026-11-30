@@ -134,11 +134,6 @@ theorem LegendreSturm.nonneg_right {u : ℝ → ℝ} {a b : ℝ} (hc : Continuou
   refine ge_of_tendsto (hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Iio b))) ?_
   filter_upwards [Ioo_mem_nhdsLT hab] with x hx using (hpos x hx).le
 
-/-- A continuous function without zeros on an interval has constant sign there. -/
-theorem LegendreSturm.sign {f : ℝ → ℝ} {s : Set ℝ} (hs : s.OrdConnected) (hc : ContinuousOn f s)
-    (hne : ∀ x ∈ s, f x ≠ 0) : (∀ x ∈ s, 0 < f x) ∨ (∀ x ∈ s, f x < 0) :=
-  ContinuousOn.pos_or_neg_of_ne_zero hs hc hne
-
 /-- **Divergence of a ratio at the right end.** If `u > 0`, `(1-x²)u² ≤ K(1-x)` and the
 weighted Wronskian satisfies `W ≤ -c₀ < 0` on `[s, 1)`, then `y/u` is unbounded above there. -/
 theorem LegendreSturm.ratio_right {y y' u u' : ℝ → ℝ} {s K c₀ : ℝ} (hs : s < 1)

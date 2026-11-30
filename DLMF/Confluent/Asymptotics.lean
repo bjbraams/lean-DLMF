@@ -10,6 +10,8 @@ public import DLMF.Confluent.Asymptotics.LogarithmicSector
 public import DLMF.Confluent.Asymptotics.LargeArgument
 public import DLMF.Confluent.Asymptotics.LargeArgumentU
 public import DLMF.Confluent.Asymptotics.LargeParameter
+public import DLMF.Confluent.Asymptotics.JointParameters
+public import DLMF.Confluent.Asymptotics.EulerTransition
 public import DLMF.Confluent.Asymptotics.RightHalfPlane
 
 public import DLMF.Confluent.Asymptotics.LogarithmicTwoExponentials

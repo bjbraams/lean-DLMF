@@ -38,6 +38,9 @@ first in terms of an amplitude `A` with `ξ' = A⁻²` (`f = A⁻⁴`), then wit
 
 * `LiouvilleGreen.exists_solution_exp`, `LiouvilleGreen.exists_solution_osc`: amplitude form.
 * `LiouvilleGreen.errorDensity`: the integrand `f^{-1/4} (f^{-1/4})'' - g f^{-1/2}`.
+* `LiouvilleGreen.abs_add_sub_one_le`, `LiouvilleGreen.abs_le_div_pow_of_abs_le_mul_exp`,
+  `LiouvilleGreen.tendsto_mul_of_abs_sub_one_le`: elementary bounds for truncated expansions
+  `A e^{-uξ} (∑_{s<N} a_s/u^s + ε)` and their decay at `+∞`.
 * `LiouvilleGreen.exists_solution_exp_of_pos`, `LiouvilleGreen.exists_solution_osc_of_pos`:
   Olver's theorems for `w'' = (± u² f + g) w`.
 -/
@@ -62,6 +65,77 @@ theorem le_of_hasDerivAt_nonneg {a : ℝ} {ξ d : ℝ → ℝ}
     rw [(hξ y hy).deriv]
     exact hd y hy
   exact hmono hx (lt_of_lt_of_le hx hxt) hxt
+
+/-- If `|s - 1| ≤ K/u`, `|e| ≤ C/u^N` and `(K + C)/u ≤ 1/2`, with `C ≥ 0`, `N ≥ 1` and
+`u ≥ 1`, then `|s + e - 1| ≤ 1/2`: a truncated expansion plus a small error stays within `1/2`
+of `1`. -/
+theorem abs_add_sub_one_le {u K C s e : ℝ} {N : ℕ} (hN : 1 ≤ N) (hu1 : 1 ≤ u) (hC : 0 ≤ C)
+    (hsmall : (K + C) / u ≤ 1 / 2) (hs : |s - 1| ≤ K / u) (he : |e| ≤ C / u ^ N) :
+    |s + e - 1| ≤ 1 / 2 := by
+  have hu0 : 0 < u := by linarith
+  have he' : |e| ≤ C / u :=
+    he.trans (div_le_div_of_nonneg_left hC hu0 (by simpa using pow_le_pow_right₀ hu1 hN))
+  have : |s + e - 1| ≤ |s - 1| + |e| := by
+    rw [show s + e - 1 = (s - 1) + e by ring]
+    exact abs_add_le _ _
+  have : K / u + C / u ≤ 1 / 2 := by rw [← add_div]; exact hsmall
+  linarith
+
+/-- Error bounds of a Liouville–Green expansion from the bounds of its error-control
+integrals: if `|e| ≤ J/u^N e^{V_t/(2u)}` and `|e₂| ≤ 2u (J/u^N) e^{V_t/(2u)}` with
+`0 ≤ V_t ≤ V₀`, `0 ≤ J ≤ I`, `I e^{V₀/2} ≤ C`, `N ≥ 1` and `u ≥ 1`, then
+`|e| ≤ J e^{V₀/2}/u^N`, `|e| ≤ C/u^N` and `|e₂| ≤ 2C/u^{N-1}`. -/
+theorem abs_le_div_pow_of_abs_le_mul_exp {u V0 Vt J I C e e2 : ℝ} {N : ℕ}
+    (h4 : |e| ≤ J / u ^ N * Real.exp (Vt / (2 * u)))
+    (h5 : |e2| ≤ 2 * u * (J / u ^ N) * Real.exp (Vt / (2 * u))) (hN : 1 ≤ N) (hu1 : 1 ≤ u)
+    (hVt0 : 0 ≤ Vt) (hVt : Vt ≤ V0) (hJ0 : 0 ≤ J) (hJ : J ≤ I) (hC : I * Real.exp (V0/2) ≤ C) :
+    |e| ≤ J * Real.exp (V0/2) / u ^ N ∧ |e| ≤ C / u ^ N ∧ |e2| ≤ 2 * C / u ^ (N-1) := by
+  have e1 : Real.exp (Vt / (2*u)) ≤ Real.exp (V0/2) := by
+    refine Real.exp_le_exp.2 ?_
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith
+  have h1 : J * Real.exp (V0/2) ≤ C :=
+    (mul_le_mul_of_nonneg_right hJ (Real.exp_pos _).le).trans hC
+  have hp : 0 < u ^ N := by positivity
+  have hpow : u ^ N = u ^ (N-1) * u := by rw [← pow_succ, Nat.sub_add_cancel hN]
+  have e4 : |e| ≤ J * Real.exp (V0/2) / u ^ N := by
+    calc |e| ≤ J / u ^ N * Real.exp (Vt / (2 * u)) := h4
+      _ ≤ J / u ^ N * Real.exp (V0/2) := by gcongr
+      _ = _ := by ring
+  refine ⟨e4, e4.trans (div_le_div_of_nonneg_right h1 hp.le), ?_⟩
+  calc |e2| ≤ 2 * u * (J / u ^ N) * Real.exp (Vt / (2 * u)) := h5
+    _ ≤ 2 * u * (J / u ^ N) * Real.exp (V0/2) := by gcongr
+    _ = 2 * u * (J * Real.exp (V0/2) / u ^ N) := by ring
+    _ ≤ 2 * u * (C / u ^ N) := by gcongr
+    _ = 2 * C / u ^ (N-1) := by rw [hpow]; field_simp
+
+/-- `A e^{-uξ} f → 0` at `+∞` when `u > 0`, `A > 0` on `(b, ∞)` with `A → 0`, `ξ' = A⁻²` on
+`(b, ∞)` (so `ξ` is nondecreasing there) and `|f - 1| ≤ 1/2` on `(b, ∞)`. -/
+theorem tendsto_mul_of_abs_sub_one_le {b u : ℝ} {A ξ f : ℝ → ℝ}
+    (hA : ∀ t, b < t → 0 < A t) (hξ : ∀ t, b < t → HasDerivAt ξ ((A t ^ 2)⁻¹) t)
+    (hAl : Tendsto A atTop (𝓝 0)) (hu0 : 0 < u) (hf : ∀ t, b < t → |f t - 1| ≤ 1/2) :
+    Tendsto (fun t => A t * Real.exp (-(u * ξ t)) * f t) atTop (𝓝 0) := by
+  have hb1 : b < b + 1 := by linarith
+  have hξm : ∀ x t, b < x → x ≤ t → ξ x ≤ ξ t := fun x t hx hxt =>
+    le_of_hasDerivAt_nonneg hξ (fun y _ => inv_nonneg.2 (sq_nonneg _)) hx hxt
+  have hb : Tendsto (fun t => (3/2 * Real.exp (-(u * ξ (b+1)))) * A t) atTop (𝓝 0) := by
+    simpa using hAl.const_mul (3/2 * Real.exp (-(u * ξ (b+1))))
+  refine squeeze_zero' ?_ ?_ hb
+  · filter_upwards [eventually_gt_atTop b] with t ht
+    have h12 := abs_le.1 (hf t ht)
+    exact (mul_pos (mul_pos (hA t ht) (Real.exp_pos _)) (by linarith [h12.1])).le
+  · filter_upwards [eventually_ge_atTop (b+1)] with t ht
+    have htb : b < t := by linarith
+    have h1 : Real.exp (-(u * ξ t)) ≤ Real.exp (-(u * ξ (b+1))) :=
+      Real.exp_le_exp.2 (by nlinarith [hξm (b+1) t hb1 ht])
+    have h12 := abs_le.1 (hf t htb)
+    have h2 : f t ≤ 3/2 := by linarith [h12.2]
+    have hA' := (hA t htb).le
+    calc A t * Real.exp (-(u * ξ t)) * f t
+        ≤ A t * Real.exp (-(u * ξ (b+1))) * (3/2) := by
+          gcongr
+          linarith [h12.1]
+      _ = 3/2 * Real.exp (-(u * ξ (b+1))) * A t := by ring
 
 /-- The exponential Liouville–Green kernel: for `ξ' = A⁻²` and `u > 0`, `E = exp (-u ξ)` solves
 `E' = -u A⁻² E`, `|E|` is nonincreasing and `|(1 - E(t)²/E(x)²)/(2u)| ≤ 1/(2u)` for `x < t`. -/

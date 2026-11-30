@@ -151,8 +151,8 @@ The named declarations have no `sorryAx` dependency.
 
 Existing: trigonometric beta substitutions in `DLMF.Gamma.beta_sin_cos`,
 `DLMF.Gamma.integral_rpow_div_one_add` in `PrymAndOscillatory.lean`, and
-`DLMF.Gamma.Real.Gamma_mul_nat` in `Gamma/Multiplication.lean` at m=3. The first source integral
-follows by beta at parameters (α+1)/2 and 1/2, then duplication; the second is the explicit
+TauCeti's `Real.Gamma_natCast_mul` (`TauCeti.Analysis.SpecialFunctions.Gamma.Multiplication`)
+at m=3. The first source integral follows by beta at parameters (α+1)/2 and 1/2, then duplication; the second is the explicit
 half-line integral; the third is the multiplication theorem at three.
 
 The named declarations have no `sorryAx` dependency.
@@ -283,7 +283,7 @@ The named declarations have no `sorryAx` dependency.
 
 Existing: signed canonical `eulerNumber`, `sum_choose_mul_eulerNumber`,
 `eulerNumber_eq_zero_of_odd`, and the full-radius
-`DLMF.BernoulliEuler.hasSum_eulerNumber_mul_pow_div'` in
+`DLMF.BernoulliEuler.hasSum_eulerNumber_mul_pow_div_of_norm_lt_pi_div_two` in
 `BernoulliEuler/GeneratingFunctions.lean`; positivity and integrality are
 `DLMF.BernoulliEuler.eulerNumber_two_mul_add_one_eq_zero_and_sign` and
 `DLMF.BernoulliEuler.eulerNumber_eq_two_pow_mul_and_integer`. The positive secant coefficients are
@@ -424,14 +424,14 @@ The named declarations have no `sorryAx` dependency.
 ### DU-2.25 — Euler–Maclaurin on a unit interval (Exercise 2.16, p. 51).
 
 The exact local-regularity one-cell formula is newly acquired by the Temme audit as
-`euler_summation_one_cell` in `DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean`.
+`eulerMaclaurin_unitInterval` in `DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean`.
 Instantiate its derivative jet by iterated derivatives within [0,1], and k=2N+1. Splitting off
 j=1, vanishing of odd Bernoulli numbers above one, and solving for the integral give precisely the
 synopsis remainder and sign. The older `integral_eq_sum_bernoulliFun_add` in
 `DLMFMathlib/Analysis/EulerMaclaurin.lean` requires global ContDiff and is recorded only as
 partial regularity coverage. No independent duplicate target is introduced.
 
-Admission status: `euler_summation_one_cell`.
+Admission status: `eulerMaclaurin_unitInterval`.
 
 ### DU-2.26 — Catalan special values (Exercise 2.12, p. 50).
 
@@ -499,7 +499,7 @@ Admission status: `DLMF.Hypergeometric.generalizedHypergeometric_empty_empty`,
 
 Existing definition and series: `DLMF.Confluent.Real.sinIntegral`,
 `DLMF.Confluent.Real.hasSum_sinIntegral`; hypergeometric formula
-`DLMF.Hypergeometric.Real.sinIntegral_eq_regularizedHGFun` in `Hypergeometric/SpecialCases.lean`.
+`DLMF.Confluent.Real.sinIntegral_eq_regularizedHGFun` in `Hypergeometric/SpecialCases.lean`.
 Existing all-order auxiliary F/G expansions in `ExpIntegrals/Asymptotics.lean`, combined with the
 defining Si auxiliary relation, give the displayed three-term remainder. The integrand uses the
 sinc removable value at zero.
@@ -580,7 +580,7 @@ The named declarations have no `sorryAx` dependency.
 Existing generalized raising identities: `DLMF.Hypergeometric.regularizedHGFun_contiguous` and
 `DLMF.Hypergeometric.generalizedHypergeometric_raising_iterate`,
 `DLMF.Hypergeometric.generalizedHypergeometric_lower_weighted_iteratedDeriv`, plus
-`DLMF.Hypergeometric.GenContiguous`. For two upper shifts, eliminate theta between two instances
+`DLMF.Hypergeometric.GeneralizedContiguous`. For two upper shifts, eliminate theta between two instances
 of the raising identity; for an upper/lower shift, combine the upper raising and lower shift
 identities. All appearing ordinary lower parameters remain regular.
 
@@ -1517,12 +1517,12 @@ Admission status: `DLMF.Constants.summable_bbpSeries`, `DLMF.Constants.bbpSeries
 
 ### DU-8.19 — Root-of-unity evaluation (8.98–8.99, p. 259).
 
-New `DLMF.Constants.bbpSeries_eq_sum_polylog` in `Constants/BBPFamily.lean`. The formula uses
+New `DLMF.Zeta.bbpSeries_eq_sum_polylog` in `Constants/BBPFamily.lean`. The formula uses
 every chosen root ω with ω^h=a and explicitly constructs r_j=ω exp(2πij/h). Independence of the
 chosen root follows because the same series equals the expression for each choice; the modulus
 condition follows from |ω|^h=|a|>=2.
 
-Admission status: `DLMF.Constants.bbpSeries_eq_sum_polylog`.
+Admission status: `DLMF.Zeta.bbpSeries_eq_sum_polylog`.
 
 ### DU-8.20 — Exact BBP and Machin examples (8.81–8.91, pp. 256–257).
 
@@ -1583,7 +1583,7 @@ Admission status: `DLMF.OrthogonalPolynomials.orthogonal_and_norm_of_rodrigues`.
 ### DU-9.05 — Jacobi definition and Theorem 9.7 (9.23–9.24, p. 287).
 
 Existing `DLMF.OrthogonalPolynomials.jacobiPolynomialP`,
-`DLMF.OrthogonalPolynomials.jacobiPolyPR`, their evaluation bridge and degree API, plus
+`DLMF.OrthogonalPolynomials.jacobiRealPolynomial`, their evaluation bridge and degree API, plus
 `DLMF.OrthogonalPolynomials.jacobi_rodrigues` in the Differential area. The hypergeometric lower
 parameter α+1 is positive, so the terminating finite convention has no denominator issue for
 α,β>-1.
@@ -1685,7 +1685,7 @@ The named declarations have no `sorryAx` dependency.
 ### DU-9.14 — Laguerre definition and equation (9.82–9.86, pp. 299–300).
 
 Existing `DLMF.OrthogonalPolynomials.laguerrePolynomialL`, polynomial representative
-`DLMF.OrthogonalPolynomials.laguerrePolyLR`, its degree, Rodrigues formula and
+`DLMF.OrthogonalPolynomials.laguerreRealPolynomial`, its degree, Rodrigues formula and
 `DLMF.OrthogonalPolynomials.laguerrePolynomialL_differential_equation`. The source α>-1 ensures
 the lower M parameter α+1 is regular and the polynomial has degree n.
 
@@ -2139,7 +2139,7 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Airy.Real.airy_equation_iff_existsUnique_hypergeometric_coordinates](DLMF/Airy/HypergeometricBasis.lean#L26) — direct admission.
 - [DLMF.Airy.airyAi](DLMF/Airy/Basic.lean#L53) — definition, no admission.
 - [DLMF.Airy.airyAiDeriv](DLMF/Airy/Basic.lean#L58) — definition, no admission.
-- [DLMF.Airy.airyAi_neg_eq_besselJ_complex](DLMF/Airy/Relations/BesselRepresentations.lean#L312) — proved, no admission.
+- [DLMF.Airy.airyAi_neg_eq_besselJ_complex](DLMF/Airy/Relations/BesselIJRepresentations.lean#L318) — proved, no admission.
 - [DLMF.AsymptoticApproximations.HasPoincareExpansion.deriv](DLMF/AsymptoticApproximations/Basics/Calculus.lean#L39) — proved, no admission.
 - [DLMF.BernoulliEuler.bernoulliPolyB_eq_sum](DLMF/BernoulliEuler/Basic/GeneratingFunctions.lean#L128) — proved, no admission.
 - [DLMF.BernoulliEuler.bernoulli_two_mul_add_one_eq_zero_and_sign](DLMF/BernoulliEuler/Basic/GeneratingFunctions.lean#L106) — proved, no admission.
@@ -2151,7 +2151,7 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.BernoulliEuler.eulerPolyE_eq_sum](DLMF/BernoulliEuler/Basic/GeneratingFunctions.lean#L227) — proved, no admission.
 - [DLMF.BernoulliEuler.hasSum_alt_inv_odd_pow_eulerNumber](DLMF/BernoulliEuler/Basic/GeneratingFunctions.lean#L167) — proved, no admission.
 - [DLMF.BernoulliEuler.hasSum_bernoulliPolyB_mul_pow_div](DLMF/BernoulliEuler/Basic/GeneratingFunctions.lean#L138) — proved, no admission.
-- [DLMF.BernoulliEuler.hasSum_eulerNumber_mul_pow_div'](DLMF/BernoulliEuler/GeneratingFunctions.lean#L44) — proved, no admission.
+- [DLMF.BernoulliEuler.hasSum_eulerNumber_mul_pow_div_of_norm_lt_pi_div_two](DLMF/BernoulliEuler/GeneratingFunctions.lean#L44) — proved, no admission.
 - [DLMF.Bessel.besselJ_eq_poisson_cos](DLMF/Bessel/YIntegralRep.lean#L613) — proved, no admission.
 - [DLMF.Bessel.besselJ_eq_poisson_integral](DLMF/Bessel/Theorems.lean#L37) — proved, no admission.
 - [DLMF.Bessel.besselJ_eq_regularized](DLMF/Bessel/Basic/RegularizedSeries.lean#L52) — proved, no admission.
@@ -2184,8 +2184,8 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Bessel.regularized0F1_half_eq_cos](DLMF/Bessel/RegularizedSeries.lean#L248) — proved, no admission.
 - [DLMF.Bessel.regularized0F1_three_halves_eq_sinc](DLMF/Bessel/RegularizedSeries.lean#L209) — proved, no admission.
 - [DLMF.Bessel.tendsto_besselNormPrimitive](DLMF/Bessel/Lommel.lean#L311) — proved, no admission.
-- [DLMF.Bessel.wronskian_besselJ_besselY](DLMF/Bessel/Basic/SecondKind.lean#L524) — proved, no admission.
-- [DLMF.Bessel.wronskian_besselJ_neg](DLMF/Bessel/Basic/SecondKind.lean#L467) — proved, no admission.
+- [DLMF.Bessel.wronskian_besselJ_besselY](DLMF/Bessel/Basic/WeberAndHankel.lean#L519) — proved, no admission.
+- [DLMF.Bessel.wronskian_besselJ_neg](DLMF/Bessel/Basic/WeberAndHankel.lean#L462) — proved, no admission.
 - [DLMF.Confluent.Real.hasSum_sinIntegral](DLMF/Confluent/Basic/ExponentialIntegralSeries.lean#L115) — proved, no admission.
 - [DLMF.Confluent.Real.hermite_equation_iff_existsUnique_kummer_coordinates](DLMF/Confluent/HermiteBasis.lean#L25) — direct admission.
 - [DLMF.Confluent.Real.sinIntegral](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L52) — definition, no admission.
@@ -2201,14 +2201,14 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Confluent.fresnelC_hypergeometric](DLMF/ErrorFunctions/Relations.lean#L635) — proved, no admission.
 - [DLMF.Confluent.fresnelS](DLMF/ErrorFunctions/Basic/Functions.lean#L66) — definition, no admission.
 - [DLMF.Confluent.fresnelS_hypergeometric](DLMF/ErrorFunctions/Relations.lean#L661) — proved, no admission.
-- [DLMF.Confluent.hasDerivAt_kummerU](DLMF/Confluent/Recurrence/Derivatives.lean#L119) — proved, no admission.
+- [DLMF.Confluent.hasDerivAt_kummerU](DLMF/Confluent/Recurrence/TricomiDerivatives.lean#L116) — proved, no admission.
 - [DLMF.Confluent.hasSum_kummerM](DLMF/Confluent/Basic/KummerContiguous.lean#L50) — proved, no admission.
-- [DLMF.Confluent.iteratedDeriv_iteratedErfc_zero](DLMF/ErrorFunctions/Repeated.lean#L524) — proved, no admission.
+- [DLMF.Confluent.iteratedDeriv_iteratedErfc_zero](DLMF/ErrorFunctions/RepeatedPCF.lean#L537) — proved, no admission.
 - [DLMF.Confluent.iteratedErfc](DLMF/ErrorFunctions/Basic/Functions.lean#L123) — definition, no admission.
-- [DLMF.Confluent.iteratedErfc_general_solution](DLMF/ErrorFunctions/Repeated.lean#L474) — proved, no admission.
-- [DLMF.Confluent.iteratedErfc_normalization](DLMF/ErrorFunctions/Repeated.lean#L125) — proved, no admission.
-- [DLMF.Confluent.iteratedErfc_ode](DLMF/ErrorFunctions/Repeated.lean#L419) — proved, no admission.
-- [DLMF.Confluent.iteratedErfc_tail](DLMF/ErrorFunctions/Repeated.lean#L289) — proved, no admission.
+- [DLMF.Confluent.iteratedErfc_general_solution](DLMF/ErrorFunctions/RepeatedPCF.lean#L487) — proved, no admission.
+- [DLMF.Confluent.iteratedErfc_normalization](DLMF/ErrorFunctions/RepeatedPCF.lean#L136) — proved, no admission.
+- [DLMF.Confluent.iteratedErfc_ode](DLMF/ErrorFunctions/RepeatedPCF.lean#L432) — proved, no admission.
+- [DLMF.Confluent.iteratedErfc_tail](DLMF/ErrorFunctions/RepeatedPCF.lean#L300) — proved, no admission.
 - [DLMF.Confluent.kummerM](DLMF/Confluent/Basic/KummerM.lean#L47) — definition, no admission.
 - [DLMF.Confluent.kummerM_contiguous_a](DLMF/Confluent/Basic/KummerContiguous.lean#L254) — proved, no admission.
 - [DLMF.Confluent.kummerM_contiguous_a_b](DLMF/Confluent/Basic/KummerContiguous.lean#L275) — proved, no admission.
@@ -2218,27 +2218,27 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Confluent.kummerM_contiguous_mixed_b_pred](DLMF/Confluent/Basic/KummerContiguous.lean#L374) — proved, no admission.
 - [DLMF.Confluent.kummerM_contiguous_shift_a](DLMF/Confluent/Basic/KummerContiguous.lean#L286) — proved, no admission.
 - [DLMF.Confluent.kummerM_contiguous_shift_b_succ](DLMF/Confluent/Basic/KummerContiguous.lean#L362) — proved, no admission.
-- [DLMF.Confluent.kummerM_erf](DLMF/Confluent/Relations.lean#L166) — proved, no admission.
+- [DLMF.Confluent.kummerM_erf](DLMF/Confluent/RelationsBessel.lean#L164) — proved, no admission.
 - [DLMF.Confluent.kummerM_hermite_even](DLMF/Confluent/Relations.lean#L769) — proved, no admission.
 - [DLMF.Confluent.kummerM_hermite_odd](DLMF/Confluent/Relations.lean#L788) — proved, no admission.
 - [DLMF.Confluent.kummerM_kummer_transform](DLMF/Confluent/Basic/KummerProperties.lean#L230) — proved, no admission.
-- [DLMF.Confluent.kummerM_lowerIncompleteGamma](DLMF/Confluent/Relations.lean#L133) — proved, no admission.
+- [DLMF.Confluent.kummerM_lowerIncompleteGamma](DLMF/Confluent/RelationsBessel.lean#L132) — proved, no admission.
 - [DLMF.Confluent.kummerM_ode](DLMF/Confluent/Basic/KummerProperties.lean#L160) — proved, no admission.
 - [DLMF.Confluent.kummerM_ode_contiguous](DLMF/Confluent/Basic/KummerContiguous.lean#L321) — proved, no admission.
-- [DLMF.Confluent.kummerU_laplace](DLMF/Confluent/IntegralRepresentations/EulerAndBessel.lean#L694) — proved, no admission.
-- [DLMF.Confluent.kummerU_laplace_integrable](DLMF/Confluent/IntegralRepresentations/EulerAndBessel.lean#L309) — proved, no admission.
+- [DLMF.Confluent.kummerU_laplace](DLMF/Confluent/IntegralRepresentations/EulerAndLaplace.lean#L700) — proved, no admission.
+- [DLMF.Confluent.kummerU_laplace_integrable](DLMF/Confluent/IntegralRepresentations/EulerAndLaplace.lean#L318) — proved, no admission.
 - [DLMF.Confluent.kummerU_ode_contiguous](DLMF/Confluent/Recurrence/Contiguous.lean#L501) — proved, no admission.
 - [DLMF.Confluent.lowerIncompleteGamma](DLMF/Confluent/Basic/IncompleteGamma.lean#L32) — definition, no admission.
 - [DLMF.Confluent.lowerIncompleteGamma_eq_integral](DLMF/Confluent/IncompleteGamma.lean#L169) — proved, no admission.
 - [DLMF.Confluent.regularizedConfluent_kummer_transform](DLMF/Confluent/Continuation.lean#L287) — proved, no admission.
 - [DLMF.Confluent.regularizedHGFun_of_neg_nat](DLMF/Confluent/BasicProperties/Continuity.lean#L56) — proved, no admission.
-- [DLMF.Confluent.regularized_euler_integral](DLMF/Confluent/IntegralRepresentations/EulerAndBessel.lean#L70) — proved, no admission.
+- [DLMF.Confluent.regularized_euler_integral](DLMF/Confluent/IntegralRepresentations/EulerAndLaplace.lean#L80) — proved, no admission.
 - [DLMF.Confluent.wronskian_kummerM_pair](DLMF/Confluent/BasicProperties/Wronskians.lean#L323) — proved, no admission.
 - [DLMF.Confluent.wronskian_regularizedHGFun_kummerU_all](DLMF/Confluent/BasicProperties/Wronskians.lean#L376) — proved, no admission.
 - [DLMF.Constants.bbpSeries](DLMF/Constants/BBPFamily.lean#L30) — definition, no admission.
 - [DLMF.Constants.bbpSeries_def](DLMF/Constants/BBPFamily.lean#L35) — proved, no admission.
 - [DLMF.Constants.bbpSeries_eq_integral](DLMF/Constants/BBPFamily.lean#L49) — direct admission.
-- [DLMF.Constants.bbpSeries_eq_sum_polylog](DLMF/Constants/BBPFamily.lean#L60) — direct admission.
+- [DLMF.Zeta.bbpSeries_eq_sum_polylog](DLMF/Constants/BBPFamily.lean#L60) — direct admission.
 - [DLMF.Constants.catalanConstant](DLMF/Constants/Basic.lean#L38) — definition, no admission.
 - [DLMF.Constants.dirichletEta](DLMF/Constants/Dirichlet.lean#L78) — definition, no admission.
 - [DLMF.Constants.dirichletEta_eq](DLMF/Constants/Dirichlet.lean#L146) — proved, no admission.
@@ -2304,7 +2304,7 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Gamma.Gamma_laplace_power](DLMF/Gamma/IntegralRepresentations/HankelAndGaussian.lean#L73) — proved, no admission.
 - [DLMF.Gamma.Gamma_mul_hurwitzZeta_eq_integral](DLMF/Gamma/PolygammaHurwitz.lean#L148) — proved, no admission.
 - [DLMF.Gamma.Gamma_ratio_power](DLMF/Gamma/Asymptotics/Stirling.lean#L701) — proved, no admission.
-- [DLMF.Gamma.Real.Gamma_mul_nat](DLMF/Gamma/Multiplication.lean#L696) — proved, no admission.
+- [Real.Gamma_natCast_mul](.lake/packages/TauCeti/TauCeti/Analysis/SpecialFunctions/Gamma/Multiplication.lean) — TauCeti, proved, no admission.
 - [DLMF.Gamma.Real.digamma](DLMF/Gamma/Basic/Digamma.lean#L55) — definition, no admission.
 - [DLMF.Gamma.Real.digamma_add_one_of_not_neg_nat](DLMF/Gamma/Basic/RealDigamma.lean#L50) — proved, no admission.
 - [DLMF.Gamma.Real.digamma_eq_tsum](DLMF/Gamma/Digamma.lean#L268) — proved, no admission.
@@ -2319,8 +2319,8 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Gamma.binetIntegral](DLMF/Gamma/IntegralRepresentations/DigammaAndBinet.lean#L537) — definition, no admission.
 - [DLMF.Gamma.deriv_Gamma_one](DLMF/Gamma/SpecialValues.lean#L179) — proved, no admission.
 - [DLMF.Gamma.differentiable_recipGammaDeriv](DLMF/Gamma/RecipGammaDeriv.lean#L75) — proved, no admission.
-- [DLMF.Gamma.digamma_add_euler_Ioi](DLMF/Gamma/IntegralRepresentations/DigammaAndBinet.lean#L156) — proved, no admission.
-- [DLMF.Gamma.digamma_add_euler_Ioo](DLMF/Gamma/IntegralRepresentations/DigammaAndBinet.lean#L93) — proved, no admission.
+- [DLMF.Gamma.digamma_add_euler_Ioi](DLMF/Gamma/IntegralRepresentations/DigammaIntegrals.lean#L145) — proved, no admission.
+- [DLMF.Gamma.digamma_add_euler_Ioo](DLMF/Gamma/IntegralRepresentations/DigammaIntegrals.lean#L82) — proved, no admission.
 - [DLMF.Gamma.digamma_eq_log_sub_binetBeta](DLMF/Gamma/IntegralRepresentations/DigammaAndBinet.lean#L596) — proved, no admission.
 - [DLMF.Gamma.digamma_frullani](DLMF/Gamma/IntegralRepresentations/FrullaniAndMoments.lean#L346) — proved, no admission.
 - [DLMF.Gamma.digamma_gauss](DLMF/Gamma/IntegralRepresentations/FrullaniAndMoments.lean#L52) — proved, no admission.
@@ -2330,10 +2330,10 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Gamma.hasSum_polynomial_div_of_distinct_real_roots](DLMF/Gamma/PolynomialSeries.lean#L28) — direct admission.
 - [DLMF.Gamma.hasSum_sum_div_sub](DLMF/Gamma/RationalSeries.lean#L55) — proved, no admission.
 - [DLMF.Gamma.hurwitzZeta_one_half_nat](DLMF/Gamma/PolygammaHurwitz.lean#L61) — proved, no admission.
-- [DLMF.Gamma.integrableOn_exp_neg_sub_exp_neg_div](DLMF/Gamma/IntegralRepresentations/DigammaAndBinet.lean#L259) — proved, no admission.
+- [DLMF.Gamma.integrableOn_exp_neg_sub_exp_neg_div](DLMF/Gamma/IntegralRepresentations/DigammaIntegrals.lean#L248) — proved, no admission.
 - [DLMF.Gamma.integrableOn_log_pow_mul_Gamma](DLMF/Gamma/IntegralRepresentations/FrullaniAndMoments.lean#L572) — proved, no admission.
 - [DLMF.Gamma.integral_cpow_mul_exp_neg_mul_Ioi](DLMF/Gamma/IntegralRepresentations/HankelAndGaussian.lean#L64) — proved, no admission.
-- [DLMF.Gamma.integral_exp_neg_sub_exp_neg_div](DLMF/Gamma/IntegralRepresentations/DigammaAndBinet.lean#L273) — proved, no admission.
+- [DLMF.Gamma.integral_exp_neg_sub_exp_neg_div](DLMF/Gamma/IntegralRepresentations/DigammaIntegrals.lean#L262) — proved, no admission.
 - [DLMF.Gamma.integral_rpow_div_one_add](DLMF/Gamma/IntegralRepresentations/PrymAndOscillatory.lean#L450) — proved, no admission.
 - [DLMF.Gamma.iteratedDeriv_Gamma](DLMF/Gamma/IntegralRepresentations/FrullaniAndMoments.lean#L643) — proved, no admission.
 - [DLMF.Gamma.log_Gamma_binet_exp](DLMF/Gamma/IntegralRepresentations/DigammaAndBinet.lean#L633) — proved, no admission.
@@ -2351,7 +2351,7 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Gamma.tendsto_Gamma_add_div_Gamma_mul_cpow](DLMF/Gamma/Asymptotics/Stirling.lean#L660) — proved, no admission.
 - [DLMF.Gamma.tendsto_integral_rpow_mul_cos](DLMF/Gamma/IntegralRepresentations/PrymAndOscillatory.lean#L709) — proved, no admission.
 - [DLMF.Gamma.tendsto_integral_rpow_mul_sin](DLMF/Gamma/IntegralRepresentations/PrymAndOscillatory.lean#L748) — proved, no admission.
-- [DLMF.Hypergeometric.GenContiguous](DLMF/GeneralizedHypergeometric/Derivatives.lean#L61) — definition, no admission.
+- [DLMF.Hypergeometric.GeneralizedContiguous](DLMF/GeneralizedHypergeometric/Derivatives.lean#L61) — definition, no admission.
 - [DLMF.Hypergeometric.IsTerminating](DLMF/GeneralizedHypergeometric/Basic/ParametersAndSeries.lean#L58) — definition, no admission.
 - [DLMF.Hypergeometric.KummerSolutions.eightSolutions](DLMF/Hypergeometric/RegularizedKummerSolutions.lean#L30) — definition, no admission.
 - [DLMF.Hypergeometric.KummerSolutions.eightSolutions_def](DLMF/Hypergeometric/RegularizedKummerSolutions.lean#L47) — proved, no admission.
@@ -2360,7 +2360,7 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Hypergeometric.KummerSolutions.eightSolutions_pfaff_inversion_ode](DLMF/Hypergeometric/RegularizedKummerSolutions.lean#L82) — direct admission.
 - [DLMF.Hypergeometric.LowerParametersRegular](DLMF/GeneralizedHypergeometric/Basic/ParametersAndSeries.lean#L55) — definition, no admission.
 - [DLMF.Hypergeometric.PrincipalContinuation](DLMF/GeneralizedHypergeometric/Basic/PrincipalContinuation.lean#L31) — definition, no admission.
-- [DLMF.Hypergeometric.Real.sinIntegral_eq_regularizedHGFun](DLMF/Hypergeometric/SpecialCases.lean#L61) — proved, no admission.
+- [DLMF.Confluent.Real.sinIntegral_eq_regularizedHGFun](DLMF/Hypergeometric/SpecialCases.lean#L61) — proved, no admission.
 - [DLMF.Hypergeometric.analyticOnNhd_regularizedGeneralizedHypergeometric](DLMF/GeneralizedHypergeometric/Basic/PrincipalContinuationExistence.lean#L766) — proved, no admission.
 - [DLMF.Hypergeometric.arcsin_eq_ordinaryHypergeometric](DLMF/Hypergeometric/DiffEq.lean#L143) — proved, no admission.
 - [DLMF.Hypergeometric.arctan_eq_regularizedGaussHypergeometric](DLMF/GeneralizedHypergeometric/BookSeries.lean#L49) — direct admission.
@@ -2374,7 +2374,7 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Hypergeometric.eq_generalizedHypergeometric_of_coefficient_recurrence](DLMF/GeneralizedHypergeometric/BookSeries.lean#L56) — direct admission.
 - [DLMF.Hypergeometric.eulerTheta](DLMF/Hypergeometric/Basic/GeneralizedEquation.lean#L41) — definition, no admission.
 - [DLMF.Hypergeometric.gammaProduct_ne_zero](DLMF/GeneralizedHypergeometric/Basic/SeriesProperties.lean#L92) — proved, no admission.
-- [DLMF.Hypergeometric.gauss_quadratic](DLMF/Hypergeometric/FurtherTransformations/Quadratic.lean#L466) — proved, no admission.
+- [DLMF.Hypergeometric.gauss_quadratic](DLMF/Hypergeometric/FurtherTransformations/LinearAndTerminating.lean#L465) — proved, no admission.
 - [DLMF.Hypergeometric.gauss_second_summation](DLMF/Hypergeometric/Elementary/AlgebraicValues.lean#L727) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric](DLMF/GeneralizedHypergeometric/Basic/PrincipalContinuation.lean#L56) — definition, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometricCoeff](DLMF/GeneralizedHypergeometric/Basic/ParametersAndSeries.lean#L51) — definition, no admission.
@@ -2383,25 +2383,25 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Hypergeometric.generalizedHypergeometric_clausen_principal](DLMF/GeneralizedHypergeometric/Transformations.lean#L528) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_diverges_nonzero](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L1057) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_empty_empty](DLMF/GeneralizedHypergeometric/BookSeries.lean#L30) — direct admission.
-- [DLMF.Hypergeometric.generalizedHypergeometric_entire](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L66) — proved, no admission.
+- [DLMF.Hypergeometric.generalizedHypergeometric_entire](DLMF/GeneralizedHypergeometric/Convergence.lean#L44) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_euler_integral](DLMF/GeneralizedHypergeometric/Integrals.lean#L186) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_euler_integral'](DLMF/GeneralizedHypergeometric/Integrals.lean#L153) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_hasSum_disk](DLMF/GeneralizedHypergeometric/Basic/SeriesProperties.lean#L146) — proved, no admission.
-- [DLMF.Hypergeometric.generalizedHypergeometric_hasSum_entire](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L74) — proved, no admission.
+- [DLMF.Hypergeometric.generalizedHypergeometric_hasSum_entire](DLMF/GeneralizedHypergeometric/Convergence.lean#L52) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_iteratedDeriv](DLMF/GeneralizedHypergeometric/Derivatives.lean#L217) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_laplace_integral](DLMF/GeneralizedHypergeometric/Integrals.lean#L199) — direct admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_lower_weighted_iteratedDeriv](DLMF/GeneralizedHypergeometric/Derivatives.lean#L739) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_one_converges_iff](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L942) — proved, no admission.
-- [DLMF.Hypergeometric.generalizedHypergeometric_principal_analytic](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L294) — proved, no admission.
-- [DLMF.Hypergeometric.generalizedHypergeometric_radius_one](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L102) — proved, no admission.
+- [DLMF.Hypergeometric.generalizedHypergeometric_principal_analytic](DLMF/GeneralizedHypergeometric/Convergence.lean#L272) — proved, no admission.
+- [DLMF.Hypergeometric.generalizedHypergeometric_radius_one](DLMF/GeneralizedHypergeometric/Convergence.lean#L80) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_radius_zero](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L1036) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_raising_iterate](DLMF/GeneralizedHypergeometric/Derivatives.lean#L729) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_singleton_empty](DLMF/GeneralizedHypergeometric/BookSeries.lean#L36) — direct admission.
-- [DLMF.Hypergeometric.generalizedHypergeometric_terminating_entire](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L92) — proved, no admission.
-- [DLMF.Hypergeometric.generalizedHypergeometric_theta_ode](DLMF/GeneralizedHypergeometric/DifferentialEquations.lean#L407) — proved, no admission.
-- [DLMF.Hypergeometric.generalizedHypergeometric_unit_absolute_iff](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L299) — proved, no admission.
+- [DLMF.Hypergeometric.generalizedHypergeometric_terminating_entire](DLMF/GeneralizedHypergeometric/Convergence.lean#L70) — proved, no admission.
+- [DLMF.Hypergeometric.generalizedHypergeometric_theta_ode](DLMF/GeneralizedHypergeometric/DifferentialOperators.lean#L427) — proved, no admission.
+- [DLMF.Hypergeometric.generalizedHypergeometric_unit_absolute_iff](DLMF/GeneralizedHypergeometric/Convergence.lean#L277) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_unit_conditional](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L892) — proved, no admission.
-- [DLMF.Hypergeometric.generalizedHypergeometric_unit_diverges](DLMF/GeneralizedHypergeometric/AnalyticProperties.lean#L345) — proved, no admission.
+- [DLMF.Hypergeometric.generalizedHypergeometric_unit_diverges](DLMF/GeneralizedHypergeometric/Convergence.lean#L323) — proved, no admission.
 - [DLMF.Hypergeometric.generalizedHypergeometric_upper_confluence](DLMF/GeneralizedHypergeometric/Confluence.lean#L69) — proved, no admission.
 - [DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometric_lower_parameter](DLMF/GeneralizedHypergeometric/BookSeries.lean#L89) — direct admission.
 - [DLMF.Hypergeometric.hasDerivAt_generalizedHypergeometric_upper_parameter](DLMF/GeneralizedHypergeometric/BookSeries.lean#L68) — direct admission.
@@ -2440,7 +2440,7 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.Hypergeometric.regularizedHGFun_ode_of_card_eq_add_one](DLMF/Hypergeometric/Basic/GeneralizedEquation.lean#L182) — proved, no admission.
 - [DLMF.Hypergeometric.regularizedHGFun_ode_of_card_le](DLMF/Hypergeometric/Basic/GeneralizedEquation.lean#L175) — proved, no admission.
 - [DLMF.Hypergeometric.scalarSeries_unique_ball](DLMF/Hypergeometric/Basic/GeneralizedCalculus.lean#L302) — proved, no admission.
-- [DLMF.Hypergeometric.sin_sq_cos](DLMF/Hypergeometric/Elementary/AlgebraicValues.lean#L492) — proved, no admission.
+- [DLMF.Hypergeometric.sin_sq_cos](DLMF/Hypergeometric/Elementary/ElementaryValueTools.lean#L503) — proved, no admission.
 - [DLMF.Hypergeometric.sin_sq_sin](DLMF/Hypergeometric/Elementary/AlgebraicValues.lean#L639) — proved, no admission.
 - [DLMF.Hypergeometric.sum_pochhammer_mul_neg_nat_div](DLMF/Hypergeometric/TerminatingSummations.lean#L27) — direct admission.
 - [DLMF.Hypergeometric.summable_generalizedHypergeometric_lower_parameter_derivative](DLMF/GeneralizedHypergeometric/BookSeries.lean#L99) — direct admission.
@@ -2468,33 +2468,33 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.OrthogonalPolynomials.hasSum_charlier_coefficient](DLMF/OrthogonalPolynomials/CharlierCoefficientNormalization.lean#L35) — direct admission.
 - [DLMF.OrthogonalPolynomials.hasSum_laguerreExtended_generating_function](DLMF/OrthogonalPolynomials/Classical.lean#L312) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.hermitePolynomialH](DLMF/OrthogonalPolynomials/Basic/Definitions.lean#L56) — definition, no admission.
-- [DLMF.OrthogonalPolynomials.hermitePolynomialH_differential_equation](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L199) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.hermitePolynomialH_differential_equation](DLMF/OrthogonalPolynomials/Differential/JacobiEquation.lean#L199) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.hermitePolynomialH_even_eq_laguerrePolynomialL](DLMF/OrthogonalPolynomials/Explicit.lean#L285) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.hermitePolynomialH_generating_function](DLMF/OrthogonalPolynomials/Classical.lean#L137) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.hermitePolynomialH_odd_eq_laguerrePolynomialL](DLMF/OrthogonalPolynomials/Explicit.lean#L305) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.hermitePolynomialH_orthogonality](DLMF/OrthogonalPolynomials/Integrals/AngularRepresentations.lean#L474) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.hermite_isOrthogonalPolynomials](DLMF/OrthogonalPolynomials/ClassicalInstances.lean#L240) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.hermite_orthogonality](DLMF/OrthogonalPolynomials/Integrals/AngularRepresentations.lean#L510) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.hermitePolynomialH_orthogonality](DLMF/OrthogonalPolynomials/Integrals/HermiteNorms.lean#L469) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.hermite_isOrthogonalPolynomials](DLMF/OrthogonalPolynomials/ClassicalWeights.lean#L247) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.hermite_orthogonality](DLMF/OrthogonalPolynomials/Integrals/HermiteNorms.lean#L505) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.integral_eval_U_mul_of_ne](DLMF/OrthogonalPolynomials/General.lean#L516) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.integral_eval_U_mul_self](DLMF/OrthogonalPolynomials/General.lean#L568) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.iteratedDeriv_cexp_neg_sq](DLMF/OrthogonalPolynomials/Classical.lean#L82) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.jacobiPolyPR](DLMF/OrthogonalPolynomials/ClassicalInstances.lean#L515) — definition, no admission.
+- [DLMF.OrthogonalPolynomials.jacobiRealPolynomial](DLMF/OrthogonalPolynomials/ClassicalInstances.lean#L515) — definition, no admission.
 - [DLMF.OrthogonalPolynomials.jacobiPolynomialP](DLMF/OrthogonalPolynomials/Basic/Definitions.lean#L71) — definition, no admission.
 - [DLMF.OrthogonalPolynomials.jacobiPolynomialP_one_eq](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L781) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.jacobiPolynomialP_orthogonal](DLMF/OrthogonalPolynomials/Classical.lean#L480) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.jacobi_differential_equation](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L128) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.jacobi_norm_all](DLMF/OrthogonalPolynomials/Integrals/AngularRepresentations.lean#L356) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.jacobi_recurrence](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L303) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.jacobi_differential_equation](DLMF/OrthogonalPolynomials/Differential/JacobiEquation.lean#L128) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.jacobi_norm_all](DLMF/OrthogonalPolynomials/Integrals/HermiteNorms.lean#L351) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.jacobi_recurrence](DLMF/OrthogonalPolynomials/Differential/JacobiEquation.lean#L303) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.jacobi_reflection](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L821) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.jacobi_rodrigues](DLMF/OrthogonalPolynomials/Integrals/AngularRepresentations.lean#L791) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.laguerrePolyLR](DLMF/OrthogonalPolynomials/ClassicalInstances.lean#L389) — definition, no admission.
+- [DLMF.OrthogonalPolynomials.laguerreRealPolynomial](DLMF/OrthogonalPolynomials/ClassicalWeights.lean#L408) — definition, no admission.
 - [DLMF.OrthogonalPolynomials.laguerrePolynomialL](DLMF/OrthogonalPolynomials/Basic/Definitions.lean#L64) — definition, no admission.
-- [DLMF.OrthogonalPolynomials.laguerrePolynomialL_differential_equation](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L179) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.laguerrePolynomialL_differential_equation](DLMF/OrthogonalPolynomials/Differential/JacobiEquation.lean#L179) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.laguerrePolynomialL_generating_function](DLMF/OrthogonalPolynomials/Classical.lean#L381) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.laguerrePolynomialL_orthogonal](DLMF/OrthogonalPolynomials/Classical.lean#L220) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.laguerrePolynomialL_recurrence](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L425) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.laguerrePolynomialL_recurrence](DLMF/OrthogonalPolynomials/Differential/JacobiEquation.lean#L425) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.legendrePolynomialP](DLMF/OrthogonalPolynomials/Basic/Definitions.lean#L76) — definition, no admission.
-- [DLMF.OrthogonalPolynomials.legendre_differential_equation](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L167) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.legendre_differential_equation](DLMF/OrthogonalPolynomials/Differential/JacobiEquation.lean#L167) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.legendre_generating_function](DLMF/OrthogonalPolynomials/Series/ClassicalGenerating.lean#L670) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.littleQJacobi](DLMF/OrthogonalPolynomials/Basic/QFamilies.lean#L59) — definition, no admission.
 - [DLMF.OrthogonalPolynomials.orthogonal_and_norm_of_rodrigues](DLMF/OrthogonalPolynomials/GeneralRodrigues.lean#L31) — direct admission.
@@ -2503,13 +2503,13 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [DLMF.OrthogonalPolynomials.three_term_recurrence_explicit](DLMF/OrthogonalPolynomials/GeneralRecurrenceCoefficients.lean#L26) — direct admission.
 - [DLMF.OrthogonalPolynomials.ultrasph_isOrthogonalPolynomials](DLMF/OrthogonalPolynomials/ClassicalInstances.lean#L926) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial](DLMF/OrthogonalPolynomials/Basic/Definitions.lean#L83) — definition, no admission.
-- [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_differential_equation](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L147) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_differential_equation](DLMF/OrthogonalPolynomials/Differential/JacobiEquation.lean#L147) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_even_at_zero](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L872) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_generating_function](DLMF/OrthogonalPolynomials/Series/ClassicalGenerating.lean#L471) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_generating_function](DLMF/OrthogonalPolynomials/Series/HermiteGenerating.lean#L491) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_norm](DLMF/OrthogonalPolynomials/Integrals/AngularRepresentations.lean#L616) — proved, no admission.
 - [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_norm_of_nonzero](DLMF/OrthogonalPolynomials/GegenbauerNorm.lean#L27) — direct admission.
 - [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_one_eq](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L795) — proved, no admission.
-- [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_recurrence](DLMF/OrthogonalPolynomials/Differential/ClassicalEquations.lean#L368) — proved, no admission.
+- [DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_recurrence](DLMF/OrthogonalPolynomials/Differential/JacobiEquation.lean#L368) — proved, no admission.
 - [DLMF.Polylog.Real.dilog](DLMF/Polylog/Basic/Dilog.lean#L76) — definition, no admission.
 - [DLMF.Polylog.Real.dilog_add_dilog_div_sub_one](DLMF/Polylog/Dilog.lean#L124) — proved, no admission.
 - [DLMF.Polylog.Real.dilog_add_dilog_one_sub](DLMF/Polylog/Dilog.lean#L67) — proved, no admission.
@@ -2754,7 +2754,7 @@ in [ERRATA-Duverney.md](ERRATA-Duverney.md). No unresolved user approval is need
 - [descPochhammer](.lake/packages/mathlib/Mathlib/RingTheory/Polynomial/Pochhammer.lean#L265) — definition, no admission.
 - [eulerNumber](DLMFMathlib/NumberTheory/EulerPolynomials.lean#L312) — definition, no admission.
 - [eulerNumber_eq_zero_of_odd](DLMFMathlib/NumberTheory/EulerPolynomials.lean#L320) — proved, no admission.
-- [euler_summation_one_cell](DLMFMathlib/Analysis/Summation/PolynomialRemainders.lean#L63) — direct admission.
+- [eulerMaclaurin_unitInterval](DLMFMathlib/Analysis/Summation/PeriodicBernoulli.lean#L181) — direct admission.
 - [expNegInvGlue.contDiff](.lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/SmoothTransition.lean#L140) — proved, no admission.
 - [fwdDiff](.lake/packages/mathlib/Mathlib/Algebra/Group/ForwardDiff.lean#L40) — definition, no admission.
 - [hasAsymptoticExpansion_integral_exp_smul](DLMFMathlib/Analysis/Asymptotics/Watson.lean#L183) — proved, no admission.

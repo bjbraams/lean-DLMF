@@ -132,7 +132,7 @@ All the following statements were initially acquired with `sorry`; their current
 proofs have no transitive `sorryAx` dependency. The batch also adds three proved
 supporting product/initial-value lemmas.
 
-- [Asymptotics.lean](DLMF/Airy/Asymptotics.lean): `airyU_recurrence`, `airyHyperR_reexpansion`, `airyHyperS_reexpansion`, `airyAiDeriv_exact_remainder`, `airyAi_exact_remainder`.
+- [Asymptotics.lean](DLMF/Airy/Asymptotics.lean): `airyU_recurrence`, `airyRemainder_ai_eq_hyperasymptotic`, `airyRemainder_aiDeriv_eq_hyperasymptotic`, `airyAiDeriv_exact_remainder`, `airyAi_exact_remainder`.
 - [Equation.lean](DLMF/Airy/Equation.lean): `airyAi_neg_connection`, `airyBi_neg_connection`, `airy_general_solution`, `airy_log_derivative_riccati`, `isAirySolution_rotated`, `wronskian_airyAi_rotated`, `wronskian_airyAi_rotations`.
 - [Generalized.lean](DLMF/Airy/Generalized.lean): `generalizedAiryA_entire`, `generalizedAiryB_entire`.
 - [GeneralizedContours.lean](DLMF/Airy/GeneralizedContours.lean): `reidAiryB_ordinary_ray`.
@@ -242,12 +242,12 @@ Definitions record source notation and do not replace the accompanying theorem.
 
 ### §9.8: Modulus and phase (23 equations)
 
-- [9.8.E1](https://dlmf.nist.gov/9.8.E1): [DLMF.Airy.Real.airyAi_modulus_phase](DLMF/Airy/ModulusPhase/Representations.lean#L468) (proved).
-- [9.8.E2](https://dlmf.nist.gov/9.8.E2): [DLMF.Airy.Real.airyBi_modulus_phase](DLMF/Airy/ModulusPhase/Representations.lean#L474) (proved).
+- [9.8.E1](https://dlmf.nist.gov/9.8.E1): [DLMF.Airy.Real.airyAi_modulus_phase](DLMF/Airy/ModulusPhase/ModulusPhaseCoefficients.lean#L499) (proved).
+- [9.8.E2](https://dlmf.nist.gov/9.8.E2): [DLMF.Airy.Real.airyBi_modulus_phase](DLMF/Airy/ModulusPhase/ModulusPhaseCoefficients.lean#L505) (proved).
 - [9.8.E3](https://dlmf.nist.gov/9.8.E3): [airyModulus](DLMF/Airy/Basic/ModulusPhase.lean#L60) (definition).
 - [9.8.E4](https://dlmf.nist.gov/9.8.E4): [airyPhase_atan_branch](DLMF/Airy/ModulusPhase/Representations.lean#L492) (proved).
-- [9.8.E5](https://dlmf.nist.gov/9.8.E5): [DLMF.Airy.Real.airyAiDeriv_modulus_phase](DLMF/Airy/ModulusPhase/Representations.lean#L480) (proved).
-- [9.8.E6](https://dlmf.nist.gov/9.8.E6): [DLMF.Airy.Real.airyBiDeriv_modulus_phase](DLMF/Airy/ModulusPhase/Representations.lean#L486) (proved).
+- [9.8.E5](https://dlmf.nist.gov/9.8.E5): [DLMF.Airy.Real.airyAiDeriv_modulus_phase](DLMF/Airy/ModulusPhase/ModulusPhaseCoefficients.lean#L511) (proved).
+- [9.8.E6](https://dlmf.nist.gov/9.8.E6): [DLMF.Airy.Real.airyBiDeriv_modulus_phase](DLMF/Airy/ModulusPhase/ModulusPhaseCoefficients.lean#L517) (proved).
 - [9.8.E7](https://dlmf.nist.gov/9.8.E7): [airyDerivModulus](DLMF/Airy/Basic/ModulusPhase.lean#L64) (definition).
 - [9.8.E8](https://dlmf.nist.gov/9.8.E8): [airyDerivPhase_atan_branch](DLMF/Airy/ModulusPhase/Representations.lean#L515) (proved).
 - [9.8.E9](https://dlmf.nist.gov/9.8.E9): [airyModulus_bessel](DLMF/Airy/ModulusPhase/Representations.lean#L538) (proved).

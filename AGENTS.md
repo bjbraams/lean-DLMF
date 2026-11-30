@@ -92,16 +92,20 @@ congruences are stated in DLMF 27.14(v); both remain in the DLMF priority scope.
 - `DLMF.Basic` is the foundational entry point. When adding a new `Basic.lean` entry
   point, include it there. The complete area and top-level umbrellas may import both
   foundational and theorem modules.
-- There is no hierarchy between areas: imports in both directions between areas are
-  allowed, and only the file graph must be acyclic. A bridge theorem imports the
+- There is no hierarchy between areas, but do not add a two-way area pair (two areas that
+  import each other). The pairs in `scripts/import_baseline.json` are a baseline to shrink,
+  never to grow; when a pair is broken, rewrite the baseline with `--write-baseline`. To avoid
+  a new pair, move a general lemma to `DLMFMathlib` or to the area that owns it, or put the
+  bridge theorem in the area that already imports the other. A bridge theorem imports the
   foundational modules it connects. If a definition or lemma is needed below its
   current file, move it down unchanged rather than copying it or adding a theorem-file
   dependency to a foundation.
-- At integration run `scripts/import_survey.py`. Report new two-way area pairs. The
+- At integration run `scripts/import_survey.py --baseline scripts/import_baseline.json`; a
+  two-way area pair marked NEW fails the round. The
   survey checks the imports of the entire foundational layer (including `Basic/`
   submodules and same-area imports), the import closure of `DLMF.Basic`, missing project
-  modules and file-import cycles. These violations fail regardless of the two-way-area
-  baseline.
+  modules, file-import cycles and modules not reachable from `DLMF.lean` or
+  `DLMFMathlib.lean`. These violations fail regardless of the two-way-area baseline.
 
 Mathlib and TauCeti are allowed throughout the DLMF library, including when filling
 existing admissions. Preserve complex branches, normalizations, exceptional parameters

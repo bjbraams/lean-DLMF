@@ -11,6 +11,7 @@ import DLMF.Legendre.ZeroTools
 import DLMF.Legendre.SturmComparison
 import DLMF.Legendre.Associated.Wronskians
 import DLMFMathlib.Analysis.ODE.SturmCount
+import DLMFMathlib.Analysis.Calculus.Deriv.Sign
 
 /-!
 # Zero counts of real solutions of the Ferrers equation
@@ -169,7 +170,7 @@ theorem ZeroCount.parity {f f' : ℝ → ℝ} {a : ℝ} (n : ℕ) : ∀ (b σ : 
     have hx1s : (a + min s b) / 2 ∈ Ioo a s := ⟨by linarith, by linarith⟩
     have hx2 : (max t a + b) / 2 ∈ Ioo a b := ⟨by linarith, by linarith⟩
     have hx2t : (max t a + b) / 2 ∈ Ioo t b := ⟨by linarith, by linarith⟩
-    rcases LegendreSturm.sign ordConnected_Ioo hc hne with hp | hn'
+    rcases ContinuousOn.pos_or_neg_of_ne_zero ordConnected_Ioo hc hne with hp | hn'
     · have h1 := htr _ hx2t
       have h2 := hp _ hx2
       have : 0 < σ := pos_of_mul_pos_left h1 h2.le
@@ -195,7 +196,7 @@ theorem ZeroCount.parity {f f' : ℝ → ℝ} {a : ℝ} (n : ℕ) : ∀ (b σ : 
     have hx2t : x2 ∈ Ioo t b := ⟨by linarith, by linarith⟩
     have hσf : ∀ x ∈ Ioo z b, 0 < σ * f x := by
       have h1 := htr x2 hx2t
-      rcases LegendreSturm.sign ordConnected_Ioo hc hnz with hp | hm
+      rcases ContinuousOn.pos_or_neg_of_ne_zero ordConnected_Ioo hc hnz with hp | hm
       · have hσ : 0 < σ := pos_of_mul_pos_left h1 (hp x2 hx2).le
         exact fun x hx => mul_pos hσ (hp x hx)
       · have hσ : σ < 0 := by
@@ -346,7 +347,7 @@ theorem ZeroCount.zero_right {u u' y y' : ℝ → ℝ} {c K s s0 : ℝ}
         (fun x hx => by have := hWU x hx; linarith [this]) hs0 hU0 hUp hs hK hbU
       exact ⟨t, ht, neg_eq_zero.mp h0⟩
     · exact ZeroCount.zero_right_of_wronskian hU hyd hp hWU hs0 hU0 hUp hs hK hbU
-  rcases LegendreSturm.sign ordConnected_Ioo hcont hne with hp | hn
+  rcases ContinuousOn.pos_or_neg_of_ne_zero ordConnected_Ioo hcont hne with hp | hn
   · exact hy hud hc hW hu0 hp hb
   · refine hy (U := fun x => -u x) (U' := fun x => -u' x) (C := -c) (fun x hx => (hud x hx).neg)
       (neg_ne_zero.mpr hc) (fun x hx => by have := hW x hx; linarith [this]) (by simp [hu0])
@@ -529,7 +530,7 @@ theorem ZeroCount.ferrers_parity {ν μ : ℝ} (hμ : 0 ≤ μ) {f f' : ℝ → 
     rwa [neg_sq, sub_neg_eq_add] at this
   have hcont : ContinuousOn u (Ico s 1) := fun x hx =>
     (hud x (hsI hx)).continuousAt.continuousWithinAt
-  rcases LegendreSturm.sign ordConnected_Ico hcont (fun x hx => (hnear x hx).1) with hp | hn
+  rcases hcont.pos_or_neg_of_ne_zero ordConnected_Ico (fun x hx => (hnear x hx).1) with hp | hn
   · exact ZeroCount.parity_ends (u := u) (u' := u') (v := fun t => u (-t)) (v' := fun t => -u' (-t))
       hfd hsimp hfin hs hs' hK (fun x hx => hud x (hsI hx)) hp (fun x hx => (hnear x hx).2)
       (fun x hx => hvd x (hsI' hx)) (fun x hx => hp _ (hIoc x hx)) hbv

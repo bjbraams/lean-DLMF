@@ -12,6 +12,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import DLMFMathlib.Analysis.Complex.BoundarySquareRoot
 import Mathlib.Tactic.NormNum.RealSqrt
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.ComplexReal
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Puiseux coordinates for the Jacobi generating kernel
@@ -256,64 +258,6 @@ theorem analyticAt_generatingKernel {w z : ℂ} (hw : ‖w‖ = 1) (hz : ‖z‖
       (R u * (1 - u + R u) ^ a * (1 + u + R u) ^ b)) z :=
     analyticAt_const.fun_div hd (mul_ne_zero (mul_ne_zero hR0 hA0) hB0)
   exact hq
-
-/-- Polar form of `1 ∓ e^{iθ}`: `1 - e^{iθ} = 2 sin(θ/2) e^{i(θ/2 - π/2)}` and
-`1 + e^{iθ} = 2 cos(θ/2) e^{iθ/2}`. -/
-theorem one_sub_exp_and_one_add_exp_polar (θ : ℝ) :
-    (1 - exp ((θ : ℂ) * I) =
-      ((2 * Real.sin (θ / 2) : ℝ) : ℂ) * exp (((θ / 2 - Real.pi / 2 : ℝ) : ℂ) * I)) ∧
-    (1 + exp ((θ : ℂ) * I) =
-      ((2 * Real.cos (θ / 2) : ℝ) : ℂ) * exp (((θ / 2 : ℝ) : ℂ) * I)) := by
-  let E : ℂ := exp (((θ / 2 : ℝ) : ℂ) * I)
-  let Em : ℂ := exp (-((θ / 2 : ℝ) : ℂ) * I)
-  have hEm : Em * E = 1 := by
-    dsimp only [Em, E]
-    rw [← exp_add, neg_mul, neg_add_cancel, exp_zero]
-  have hE : E ^ 2 = exp ((θ : ℂ) * I) := by
-    rw [← exp_nat_mul]
-    congr 1
-    push_cast
-    ring
-  have hsin : ((2 * Real.sin (θ / 2) : ℝ) : ℂ) = (Em - E) * I := by
-    rw [ofReal_mul, ofReal_ofNat, ofReal_sin, Complex.two_sin]
-  have hcos : ((2 * Real.cos (θ / 2) : ℝ) : ℂ) = E + Em := by
-    rw [ofReal_mul, ofReal_ofNat, ofReal_cos, Complex.two_cos]
-  have hphase : exp (((θ / 2 - Real.pi / 2 : ℝ) : ℂ) * I) = E * (-I) := by
-    rw [ofReal_sub, sub_mul, sub_eq_add_neg, exp_add]
-    congr 1
-    have he : -(((Real.pi / 2 : ℝ) : ℂ) * I) = -(Real.pi : ℂ) / 2 * I := by
-      push_cast
-      ring
-    rw [he, exp_neg_pi_div_two_mul_I]
-  constructor
-  · rw [hsin, hphase]
-    symm
-    calc
-      _ = (Em - E) * E * (I * (-I)) := by ring
-      _ = (Em - E) * E := by simp only [mul_neg, I_mul_I, neg_neg, mul_one]
-      _ = _ := by rw [sub_mul, hEm, ← pow_two, hE]
-  · rw [hcos]
-    rw [add_mul, hEm, ← pow_two, hE]
-    ring
-
-/-- A principal real power of a polar point `r e^{iχ}` with `χ ∈ (-π, π]`. -/
-theorem ofReal_mul_exp_cpow_ofReal {r χ : ℝ} (hr : 0 < r) (hχ : χ ∈ Ioc (-Real.pi) Real.pi)
-    (γ : ℝ) :
-    ((r : ℂ) * exp ((χ : ℂ) * I)) ^ (γ : ℂ) =
-      ((r ^ γ : ℝ) : ℂ) * exp (((χ * γ : ℝ) : ℂ) * I) := by
-  have hPower : ((r : ℂ) * exp ((χ : ℂ) * I)) ^ (γ : ℂ) =
-      (r : ℂ) ^ (γ : ℂ) * exp (((χ : ℂ) * I) * γ) := by
-    have hrC : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr.ne'
-    rw [cpow_def_of_ne_zero (mul_ne_zero hrC (exp_ne_zero _)), log_ofReal_mul hr (exp_ne_zero _),
-      log_exp (by simpa only [mul_im, ofReal_re, I_im, ofReal_im, I_re, mul_one, mul_zero,
-        add_zero] using hχ.1) (by simpa only [mul_im, ofReal_re, I_im, ofReal_im, I_re,
-        mul_one, mul_zero, add_zero] using hχ.2), add_mul, exp_add,
-      cpow_def_of_ne_zero hrC, ← ofReal_log hr.le]
-  rw [hPower, ← ofReal_cpow hr.le γ]
-  congr 1
-  congr 1
-  push_cast
-  ring
 
 /-- The positive angular Jacobi amplitude cancels the three polar moduli. -/
 private theorem jacobi_polar_amplitude {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi) (a b : ℝ) :

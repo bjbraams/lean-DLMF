@@ -89,9 +89,9 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
 ### AAR-1.5.1–1.5.2: multiplication (pp. 22–25)
 
 - Duplication: Mathlib `Complex.Gamma_mul_Gamma_add_half`.
-- General multiplication: existing proved `DLMF.Gamma.Gamma_prod_add_div`,
-  `Gamma_mul_nat`; rational product: `DLMF.Gamma.Real.prod_Gamma_div`
-  (`Gamma/Multiplication.lean`).
+- General multiplication: existing proved `Complex.prod_Gamma_add_div`,
+  `Complex.Gamma_natCast_mul`; rational product: `Real.prod_Gamma_div`
+  (TauCeti `TauCeti.Analysis.SpecialFunctions.Gamma.Multiplication`).
 
 ### AAR-1.6.1–1.7.1: logarithmic integral and Fourier formulas (pp. 26–31)
 
@@ -103,7 +103,7 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
 - Existing proved positive-real Binet cases: `DLMF.Gamma.log_Gamma_binet_exp`,
   `log_Gamma_binet_arctan`.
 - Newly admitted full Kummer Fourier formula:
-  `DLMF.Gamma.Real.tendsto_sum_log_Gamma_sine` (`KummerFourier.lean`). Ordered partial
+  `DLMF.Zeta.Real.tendsto_sum_log_Gamma_sine` (`KummerFourier.lean`). Ordered partial
   sums, not unconditional `HasSum`, retain conditional convergence.
 
 ### AAR-1.8.1–1.8.6: Dirichlet integrals (pp. 32–34)
@@ -376,7 +376,7 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
 - Existing admitted: `generalizedHypergeometric_dougall_5F4_sum`,
   `generalizedHypergeometric_whipple_nonterminating_left`,
   `generalizedHypergeometric_whipple_general`.
-- New admitted targets in `Hypergeometric/WellPoisedSummations.lean`:
+- New admitted targets in `GeneralizedHypergeometric/WellPoisedSummations.lean`:
   `bailey_terminating_fiveFFour` (3.4.2), `sum_veryWellPoised_fiveFFour` (3.4.3),
   `sum_veryWellPoised_dougall` (3.5.1), `hasSum_veryWellPoised_dougall` (3.5.2),
   `tendsto_sum_veryWellPoised_minus_one` (3.5.3),
@@ -1139,7 +1139,7 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
 
 - Triple product: existing proved `DLMF.QSeries.jacobi_triple_product`.
   Pentagonal/cube consequences: `DLMF.NumberTheory.eulerReciprocal_pentagonal`,
-  `DLMF.Theta.hasSum_eulerFunction_pow_three`; Gauss triangular identity:
+  `DLMF.NumberTheory.hasSum_eulerFunction_pow_three`; Gauss triangular identity:
   `DLMF.Combinatorics.hasSum_pow_triangular_mul_eulerFunction`.
 - Ramanujan 1psi1: existing proved `DLMF.QSeries.ramanujan_1psi1_of_regular` and
   `ramanujan_1psi1`, preserving bilateral denominator regularity.
@@ -1173,7 +1173,7 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
 - New `DLMF.QHypergeometric.pairedShiftedFactorial` and proved defining lemma
   retain complex paired products, including complex bases.
 - New admitted `askey_wilson_integral` (10.8.1), `nassrallah_rahman_integral` (10.8.2)
-  in `QHypergeometric/ContinuousBetaIntegrals.lean` include Bochner integrability.
+  in `OrthogonalPolynomials/QFamilies/ContinuousBetaIntegrals.lean` include Bochner integrability.
   Rahman's A/a_i is explicitly the product of the other four parameters, including a_i=0.
 
 - The explicit q-to-one integral scaling is newly admitted
@@ -1185,8 +1185,8 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
 
 - Existing proved `DLMF.QSeries.q_gauss_summation`, `heine_transformation`,
   `heine_transformation_two`, `heine_transformation_three`.
-- Existing `DLMF.QHypergeometric.qPhi3_sears_first`, `qPhi3_sears_second`,
-  terminating first/second/third/fourth, `qPhi4_balanced_transformations` in `Transformations.lean`
+- Existing `DLMF.QHypergeometric.three_phi_two_sears_first`, `three_phi_two_sears_second`,
+  terminating first/second/third/fourth, `balanced_four_phi_three_transformations` in `Transformations.lean`
   supply the terminating/analytic transformations with explicit denominator conditions.
 - Q-Chu and q-Pfaff–Saalschütz have canonical finite forms, including shared finite-only
   q-parameter refinements from the Duverney acquisition.
@@ -1201,8 +1201,8 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
   q-Pochhammers only through n; their `q*q⁻¹^n` equals `q^(1−n)`.
   The bridges `qPhi_four_three_eq_searsSum`, `qPhi_three_two_eq_phiSum` and
   `qPhi_three_two_eq_searsSum` identify the displayed canonical finite series exactly.
-- The two infinite 10.10.3 formulas are proved `qPhi3_sears_first` and
-  `qPhi3_sears_second` (interchange a,b in the latter), with both argument-norm
+- The two infinite 10.10.3 formulas are proved `three_phi_two_sears_first` and
+  `three_phi_two_sears_second` (interchange a,b in the latter), with both argument-norm
   restrictions and all printed product denominators retained. Thus no global lower
   lattice restriction is imposed on the finite source transformations.
 
@@ -1317,7 +1317,7 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
 - Infinite Rogers–Ramanujan products already proved in `DLMF.Bailey.rogers_ramanujan_first`,
   `rogers_ramanujan_second`; the exact bilateral numerator forms are newly admitted
   `hasSum_rogersRamanujan_first_bilateral`, `hasSum_rogersRamanujan_second_bilateral`
-  in `QSeries/RogersBilateral.lean`, with integer exponents and the zero-base value retained.
+  in `QHypergeometric/RogersBilateral.lean`, with integer exponents and the zero-base value retained.
 
 ### AAR-12.2.1–12.2.3: Bailey transform and chain (pp. 582–586)
 

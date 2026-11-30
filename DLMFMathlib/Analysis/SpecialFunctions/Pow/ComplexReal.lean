@@ -19,6 +19,8 @@ Small identities and bounds for complex powers `x ^ w` with a positive real base
   and `(x²) ^ (-1/2) = x⁻¹` for `x > 0`.
 * `Complex.mul_ofReal_cpow_of_ne_zero`: `(w a) ^ s = w ^ s a ^ s` for a positive real `a`.
 * `Complex.conj_two_cpow`: `conj (2 ^ w) = 2 ^ conj w`.
+* `Complex.ofReal_mul_exp_cpow_ofReal`: `(r e^{iχ}) ^ γ = r ^ γ e^{iχγ}` for `r > 0`,
+  `χ ∈ (-π, π]` and real `γ`.
 * `Complex.norm_cpow_le_rpow_mul_exp`: `‖w ^ s‖ ≤ ‖w‖ ^ Re s e^{π |Im s|}` for `w ≠ 0`.
 * `Real.abs_log_le_four_mul_rpow_neg_one_fourth`: `|log t| ≤ 4 t^{-1/4}` for `0 < t ≤ 1`.
 -/
@@ -63,6 +65,25 @@ theorem conj_two_cpow (w : ℂ) : conj ((2 : ℂ) ^ w) = 2 ^ conj w := by
     rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, arg_ofReal_of_nonneg (by norm_num)]
     exact Real.pi_ne_zero.symm
   rw [cpow_conj _ _ h2, map_ofNat]
+
+/-- A principal real power of a polar point `r e^{iχ}` with `χ ∈ (-π, π]`. -/
+theorem ofReal_mul_exp_cpow_ofReal {r χ : ℝ} (hr : 0 < r) (hχ : χ ∈ Set.Ioc (-Real.pi) Real.pi)
+    (γ : ℝ) :
+    ((r : ℂ) * exp ((χ : ℂ) * I)) ^ (γ : ℂ) =
+      ((r ^ γ : ℝ) : ℂ) * exp (((χ * γ : ℝ) : ℂ) * I) := by
+  have hPower : ((r : ℂ) * exp ((χ : ℂ) * I)) ^ (γ : ℂ) =
+      (r : ℂ) ^ (γ : ℂ) * exp (((χ : ℂ) * I) * γ) := by
+    have hrC : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr.ne'
+    rw [cpow_def_of_ne_zero (mul_ne_zero hrC (exp_ne_zero _)), log_ofReal_mul hr (exp_ne_zero _),
+      log_exp (by simpa only [mul_im, ofReal_re, I_im, ofReal_im, I_re, mul_one, mul_zero,
+        add_zero] using hχ.1) (by simpa only [mul_im, ofReal_re, I_im, ofReal_im, I_re,
+        mul_one, mul_zero, add_zero] using hχ.2), add_mul, exp_add,
+      cpow_def_of_ne_zero hrC, ← ofReal_log hr.le]
+  rw [hPower, ← ofReal_cpow hr.le γ]
+  congr 1
+  congr 1
+  push_cast
+  ring
 
 end Complex
 

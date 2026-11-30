@@ -23,6 +23,8 @@ integral on the punctured neighborhood of zero.
 
 * `IntervalIntegrable.ofReal`: interval integrability is preserved by the real embedding.
 * `intervalIntegral.tendsto_integral_comp_smul_zero`: averaging on a shrinking segment.
+* `intervalIntegral.intervalIntegrable_and_integral_eq_of_affine_pullback`: the substitution
+  `t = 2u - 1` from `[0, 1]` to `[-1, 1]`, with integrability.
 * `Complex.tendsto_integral_mul_comp_mul_div`: the normalized complex segment integral.
 -/
 
@@ -81,6 +83,39 @@ theorem tendsto_integral_comp_smul_zero {E F : Type*}
       exact (hball t (Ioc_subset_Icc_self ht)).trans_le (min_le_right _ _)
     simpa only [dist_eq_norm] using (hδf hm).le
   · simpa using (half_lt_self hε)
+
+/-- Pulling back along `t = 2u - 1`: if `f (2u - 1) = C g(u)` on `[0, 1]` and `g` is
+interval integrable on `[0, 1]`, then `f` is interval integrable on `[-1, 1]` and
+`∫_{-1}^1 f = 2 C ∫_0^1 g`. -/
+theorem intervalIntegrable_and_integral_eq_of_affine_pullback {f g : ℝ → ℂ} {C : ℂ}
+    (hg : IntervalIntegrable g MeasureTheory.volume 0 1)
+    (hpoint : ∀ u ∈ Set.Icc (0 : ℝ) 1, f (2 * u - 1) = C * g u) :
+    IntervalIntegrable f MeasureTheory.volume (-1) 1 ∧
+      (∫ t in (-1 : ℝ)..1, f t) = 2 * C * ∫ u in (0 : ℝ)..1, g u := by
+  have hcomp : IntervalIntegrable (fun u : ℝ => f (2 * u - 1)) MeasureTheory.volume 0 1 := by
+    apply (hg.const_mul C).congr
+    intro u hu
+    rw [Set.uIoc_of_le zero_le_one] at hu
+    exact (hpoint u ⟨hu.1.le, hu.2⟩).symm
+  have hshift := (hcomp.comp_add_right (1 / 2)).comp_mul_left (c := 1 / 2)
+  have hf : IntervalIntegrable f MeasureTheory.volume (-1) 1 := by
+    convert hshift using 1
+    · funext t
+      congr 1
+      ring
+    · norm_num
+    · norm_num
+  refine ⟨hf, ?_⟩
+  have hchange := intervalIntegral.smul_integral_comp_mul_sub f (a := 0) (b := 1)
+    (2 : ℝ) (1 : ℝ)
+  norm_num only [mul_zero, mul_one, zero_sub, Complex.real_smul, Complex.ofReal_ofNat] at hchange
+  have he : (∫ u in (0 : ℝ)..1, f (2 * u - 1)) = C * ∫ u in (0 : ℝ)..1, g u := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro u hu
+    exact hpoint u (by simpa only [Set.uIcc_of_le zero_le_one] using hu)
+  rw [← hchange, he]
+  ring
 
 end intervalIntegral
 

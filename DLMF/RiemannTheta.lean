@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.RiemannTheta.Characteristics
+public import DLMF.RiemannTheta.Scaled
 public import DLMF.RiemannTheta.CharacteristicParity
 public import DLMF.RiemannTheta.HigherOrderAddition
 public import DLMF.RiemannTheta.Translations

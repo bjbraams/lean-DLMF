@@ -200,10 +200,10 @@ The synopsis is unchanged; [revision notes](BookAcquisition-RevisionNotes.md) re
 
 - Status: acquired / mapped.
 - Coverage: Complex.Gamma_mul_Gamma_add_half, Gamma_mul_Gamma_one_sub and Gamma_one_half_eq are
-  upstream. DLMF.Gamma.Gamma_prod_add_div is the full complex multiplication formula, with
+  upstream. Complex.prod_Gamma_add_div is the full complex multiplication formula, with
   totalization at poles distinguished from ordinary evaluation.
 - Source: [DLMF/Gamma/MathlibCoverage.lean](DLMF/Gamma/MathlibCoverage.lean).
-- Source: [DLMF/Gamma/Multiplication.lean](DLMF/Gamma/Multiplication.lean).
+- Source: TauCeti [Gamma/Multiplication.lean](.lake/packages/TauCeti/TauCeti/Analysis/SpecialFunctions/Gamma/Multiplication.lean).
 
 ## TEM-03-04 — Hankel integral (3.6), pp. 48–49.
 

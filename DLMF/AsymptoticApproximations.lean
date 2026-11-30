@@ -71,6 +71,7 @@ public import DLMF.AsymptoticApproximations.Sums.LegendreDarboux
 public import DLMF.AsymptoticApproximations.Sums.Basic
 public import DLMF.AsymptoticApproximations.Sums.EulerMaclaurin
 public import DLMF.AsymptoticApproximations.Sums.EulerMaclaurinFormula
+public import DLMF.AsymptoticApproximations.Sums.PowerSums
 public import DLMF.AsymptoticApproximations.Sums.MathlibCoverage
 
 public import DLMF.AsymptoticApproximations.Sums.LegendreDarbouxComplete

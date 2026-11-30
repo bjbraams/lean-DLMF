@@ -11,7 +11,6 @@ public import DLMF.IncompleteGamma.Basic.Definitions
 import DLMF.IncompleteGamma.RealIntegrals
 import DLMF.IncompleteGamma.SeriesRecurrences
 import DLMF.IncompleteGamma.ContinuedProperties
-import DLMF.Confluent.IncompleteGamma
 
 /-!
 # Fixed-radius Hankel contours and normal convergence of Prym's series
@@ -214,8 +213,19 @@ theorem inv_Gamma_eq_hankel_fixed_radius (a : ℂ) {ρ : ℝ} (hρ : 0 < ρ) :
           ((t : ℂ) ^ (-a) * Real.exp (-t)) := by
       exact setIntegral_congr_fun measurableSet_Ioi fun t ht =>
         HankelContour.exp_mul_sub_eq_cpow_mul a (hρ.trans ht)
-    have hΓ := upperIncompleteGamma_eq_integral (1 - a) hρ
-    rw [show (1 - a) - 1 = -a by ring] at hΓ
+    have hΓ : upperIncompleteGamma (1 - a) ρ =
+        ∫ t : ℝ in Ioi ρ, (t : ℂ) ^ (-a) * Real.exp (-t) := by
+      refine tendsto_nhds_unique (upperIncompleteGamma_horizontal_integral (1 - a)
+        (ofReal_mem_slitPlane.2 hρ)).2 ((intervalIntegral_tendsto_integral_Ioi ρ hi
+          (tendsto_atTop_add_const_left atTop ρ tendsto_id)).congr fun R => ?_)
+      have hshift := intervalIntegral.integral_comp_add_left
+        (fun t : ℝ => (t : ℂ) ^ (-a) * Real.exp (-t)) ρ (a := 0) (b := R)
+      rw [add_zero] at hshift
+      rw [id, ← hshift]
+      refine intervalIntegral.integral_congr fun t _ => ?_
+      simp only [sub_sub_cancel_left]
+      push_cast
+      rfl
     rw [he, integral_const_mul, ← hΓ]
   have hupper : upperIncompleteGammaOnLog (1 - a) (Real.log ρ) =
       upperIncompleteGamma (1 - a) ρ := by

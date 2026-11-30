@@ -49,6 +49,7 @@ public import DLMF.Hypergeometric.Solutions
 public import DLMF.GeneralizedHypergeometric.Derivatives
 public import DLMF.GeneralizedHypergeometric.BookSeries
 public import DLMF.GeneralizedHypergeometric.DifferentialEquations
+public import DLMF.GeneralizedHypergeometric.Confluence
 public import DLMF.GeneralizedHypergeometric.DifferentialOperators
 public import DLMF.GeneralizedHypergeometric.Integrals
 public import DLMF.GeneralizedHypergeometric.MathlibCoverage

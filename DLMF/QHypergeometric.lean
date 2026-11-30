@@ -23,6 +23,7 @@ public import DLMF.QHypergeometric.BasicSummations
 public import DLMF.QHypergeometric.BasicSummations.FineCounterexample
 public import DLMF.QHypergeometric.BasicSummations.HeineClassicalLimits
 public import DLMF.QHypergeometric.BasicSummations.RogersFine
+public import DLMF.QHypergeometric.BasicSummations.FirstFine
 public import DLMF.QHypergeometric.BilateralParameterContinuity
 public import DLMF.QHypergeometric.BilateralSummations
 public import DLMF.QHypergeometric.BilateralSummations.Continuation
@@ -32,6 +33,7 @@ public import DLMF.QHypergeometric.ConstantTerms
 public import DLMF.QHypergeometric.Elementary
 public import DLMF.QHypergeometric.HigherSummations
 public import DLMF.QHypergeometric.HigherSummations.KarlssonMintonAndBibasic
+public import DLMF.QHypergeometric.TwoPhiTwoSums
 public import DLMF.QHypergeometric.VeryWellPoised
 public import DLMF.QHypergeometric.HigherSummationCounterexamples
 public import DLMF.QHypergeometric.Integrals
