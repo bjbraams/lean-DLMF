@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
   -/
 module
 
-public import DLMF.JacobiElliptic.Cyclic.TripleProducts
-public import DLMF.JacobiElliptic.Cyclic.MixedCyclicAlgebra
+public import DLMF.JacobiElliptic.Cyclic.QuarterPeriodAndThreePoint
+import DLMF.JacobiElliptic.Cyclic.MixedCyclicAlgebra
+import DLMF.JacobiElliptic.ElementaryIdentities
+import DLMF.JacobiElliptic.Addition.SymmetricAndThreePoint
 
 /-!
 # Mixed cyclic products of Jacobian elliptic functions
@@ -16,8 +18,8 @@ The rank-four three-point cyclic identities DLMF 22.9.22 and 22.9.23, mixing `sn
 
 ## Main results
 
-* `jacobi_cyclic_scdd_three`: DLMF 22.9.22.
-* `jacobi_cyclic_sdcc_three`: DLMF 22.9.23, corrected.
+* `jacobiCyclicS_mul_C_mul_D_mul_D_three_points`: DLMF 22.9.22.
+* `jacobiCyclicS_mul_D_mul_C_mul_C_three_points`: DLMF 22.9.23, corrected.
 
 ## Implementation notes
 
@@ -42,7 +44,7 @@ set_option maxHeartbeats 1600000 in
 /-- DLMF 22.9.22: cyclic identity (three points, rank 4), at points where the
 functions are finite. -/
 @[dlmf 22.9.E7, dlmf 22.9.E22]
-theorem jacobi_cyclic_scdd_three {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
+theorem jacobiCyclicS_mul_C_mul_D_mul_D_three_points {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
     (hreg2 : ∀ m : ℕ, IsJacobiRegular .n (jacobiCyclicArg 2 m 3 z k) k) :
     jacobiCyclicS 2 1 3 z k * jacobiCyclicC 2 1 3 z k * jacobiCyclicD 2 2 3 z k *
       jacobiCyclicD 2 3 3 z k + jacobiCyclicS 2 2 3 z k * jacobiCyclicC 2 2 3 z k *
@@ -67,7 +69,7 @@ theorem jacobi_cyclic_scdd_three {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z :
   generalize jacobiSn (2 * completeEllipticK k / 3) k = sa at *
   generalize jacobiCn (2 * completeEllipticK k / 3) k = ca at *
   generalize jacobiDn (2 * completeEllipticK k / 3) k = κ at *
-  exact MixedCyclicAlgebra.scdd_three k s c d sa ca κ h1 h2 ha1 ha2 E1 E2 hD hκ hsa hk0
+  exact MixedCyclicAlgebra.sum_s_mul_c_mul_d_mul_d k s c d sa ca κ h1 h2 ha1 ha2 E1 E2 hD hκ hsa hk0
 
 /-- DLMF 22.9.23: cyclic identity (three points, rank 4; corrected), at points where
 the functions are finite. Corrected from the printed DLMF formula: the printed right side repeats
@@ -75,7 +77,7 @@ the functions are finite. Corrected from the printed DLMF formula: the printed r
 ≈ 4.208 - 0.036i against left side ≈ 0.552 + 0.183i at `k = 0.6`, `z = 0.37 + 0.21i`). -/
 @[dlmf 22.9.E7,
   dlmf 22.9.E23 "corrected: last summand s_{3,3} d_{3,3} instead of the repeated s_{2,3} d_{2,3}"]
-theorem jacobi_cyclic_sdcc_three {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
+theorem jacobiCyclicS_mul_D_mul_C_mul_C_three_points {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
     (hreg4 : ∀ m : ℕ, IsJacobiRegular .n (jacobiCyclicArg 4 m 3 z k) k) :
     jacobiCyclicS 4 1 3 z k * jacobiCyclicD 4 1 3 z k * jacobiCyclicC 4 2 3 z k *
       jacobiCyclicC 4 3 3 z k + jacobiCyclicS 4 2 3 z k * jacobiCyclicD 4 2 3 z k *
@@ -100,7 +102,7 @@ theorem jacobi_cyclic_sdcc_three {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z :
   generalize jacobiSn (2 * completeEllipticK k / 3) k = sa at *
   generalize jacobiCn (2 * completeEllipticK k / 3) k = ca at *
   generalize jacobiDn (2 * completeEllipticK k / 3) k = κ at *
-  exact MixedCyclicAlgebra.sdcc_three k s c d sa ca κ h1 h2 ha1 ha2 E1 E2 hD hκ hsa hk0
+  exact MixedCyclicAlgebra.sum_s_mul_d_mul_c_mul_c k s c d sa ca κ h1 h2 ha1 ha2 E1 E2 hD hκ hsa hk0
 
 end DLMF.JacobiElliptic
 

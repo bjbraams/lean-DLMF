@@ -6,21 +6,22 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Transforms.Basic
-public import DLMF.AlgebraicAnalytic.Transforms.Fourier
-public import DLMFMathlib.Analysis.MellinConvolution
-public import DLMFMathlib.Analysis.MellinParseval
-public import Mathlib.Analysis.MellinInversion
-public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+import DLMF.AlgebraicAnalytic.Transforms.Fourier
+import DLMFMathlib.Analysis.MellinConvolution
+import DLMFMathlib.Analysis.MellinParseval
+import Mathlib.Analysis.MellinInversion
+import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
-public import Mathlib.Analysis.BoundedVariation
+import Mathlib.Analysis.BoundedVariation
 public import Mathlib.Basic.Real.Sign
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import TauCeti.Analysis.Complex.SlitPlane
-public import Mathlib.Analysis.Calculus.IteratedDeriv.WithinZpow
-public import Mathlib.MeasureTheory.Integral.Asymptotics
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import TauCeti.Analysis.Complex.SlitPlane
+import Mathlib.Analysis.Calculus.IteratedDeriv.WithinZpow
+import Mathlib.MeasureTheory.Integral.Asymptotics
 public import DLMFMathlib.Analysis.Fourier.PoissonKernel
+public import Mathlib.Analysis.MellinTransform
 import DLMFMathlib.Analysis.Integral.HilbertKernel
+import DLMFMathlib.Analysis.Fourier.DirichletJordan
 
 /-!
 # Mellin, Hilbert and Stieltjes transforms (DLMF §1.14(iv)–(vi))
@@ -301,13 +302,13 @@ theorem integral_sq_eq_mellin {f : ℝ → ℝ} (hf : MellinConvergent (fun x =>
       1 / (2 * Real.pi) * ∫ t : ℝ, ‖mellin (fun x => (f x : ℂ)) (1 / 2 + t * I)‖ ^ 2 := by
   have h := integral_mul_eq_mellin_parseval
     (f := fun x => (f x : ℂ)) (g := fun x => (f x : ℂ)) (σ := 1 / 2)
-    (by convert hf using 1 <;> norm_num) (by simpa using hf) (Or.inl hint)
+    (by convert hf using 1; norm_num) (by simpa using hf) (Or.inl hint)
   have hm (t : ℝ) :
       mellin (fun x => (f x : ℂ)) (1 - ((1 / 2 : ℝ) + t * I)) =
         starRingEnd ℂ (mellin (fun x => (f x : ℂ)) ((1 / 2 : ℝ) + t * I)) := by
     have hc := mellin_conj (fun x => (f x : ℂ)) ((1 / 2 : ℝ) + t * I)
-    convert hc using 1 <;> simp only [conj_ofReal, map_add, map_mul, map_div₀,
-      map_one, map_ofNat, conj_I]
+    convert hc using 1
+    simp only [conj_ofReal, map_add, map_mul, conj_I]
     congr 1
     push_cast
     ring
@@ -387,6 +388,11 @@ theorem hilbertTransform_hilbertTransform {f : ℝ → ℂ} (hf : ContDiff ℝ 1
 def pichoridesConstant (p : ℝ) : ℝ :=
   if p ≤ 2 then Real.tan (Real.pi / (2 * p)) else Real.cot (Real.pi / (2 * p))
 
+/-- The defining formula of `pichoridesConstant`. -/
+theorem pichoridesConstant_def (p : ℝ) :
+    pichoridesConstant p =
+      if p ≤ 2 then Real.tan (Real.pi / (2 * p)) else Real.cot (Real.pi / (2 * p)) := rfl
+
 /-- DLMF 1.14.45 (M. Riesz inequality with Pichorides' sharp constant), **corrected**: if
 `|f|^p` is integrable, `1 < p < ∞`, then so is `|ℋ(f)|^p` and
 `∫ |ℋ(f)(x)|^p dx ≤ A_p^p ∫ |f(t)|^p dt`. DLMF prints `A_p` instead of `A_p^p`, which is
@@ -420,11 +426,8 @@ theorem tendsto_fourier_hilbertTransform {f : ℝ → ℂ} (hf : ContDiff ℝ 1 
 /-- The Stieltjes denominator has no zeros on the slit plane for nonnegative integration
 variables. -/
 private lemma stieltjes_denominator_ne_zero {z : ℂ} (hz : z ∈ slitPlane) {t : ℝ}
-    (ht : 0 ≤ t) : z + (t : ℂ) ≠ 0 := by
-  obtain ⟨c, hc, hb⟩ := TauCeti.exists_pos_forall_mem_ball_mul_one_add_le_norm_add hz
-  have h := hb z (Metric.mem_ball_self hc) ⟨t, ht⟩
-  change c * (1 + t) ≤ ‖z + (t : ℂ)‖ at h
-  exact norm_pos_iff.mp (lt_of_lt_of_le (by positivity) h)
+    (ht : 0 ≤ t) : z + (t : ℂ) ≠ 0 :=
+  add_comm (t : ℂ) z ▸ slitPlane_ne_zero (TauCeti.ofReal_add_mem_slitPlane hz ht)
 
 /-- Convergence at a positive real point supplies measurability of all Stieltjes kernels. -/
 private lemma stieltjesKernel_aestronglyMeasurable {f : ℝ → ℂ} {s₀ : ℝ} (hs₀ : 0 < s₀)
@@ -732,7 +735,7 @@ theorem stieltjesTransform_eq_laplace_laplace {f : ℝ → ℂ} (hf : LocallyInt
       add_re, ofReal_re, ofReal_im, mul_zero, sub_zero, μ]
     simp only [← neg_mul]
     rw [integral_mul_const, integral_exp_mul_Ioi (by linarith : -(s.re + t) < 0) 0]
-    simp only [mul_zero, Real.exp_zero, div_neg, neg_neg, one_div]
+    simp only [mul_zero, Real.exp_zero, div_neg]
     ring
   have hk : Integrable (fun t : ℝ => f t / ((s.re : ℂ) + t)) μ :=
     integrable_stieltjesKernel zero_lt_one (by simpa using hconv)
@@ -753,7 +756,7 @@ theorem stieltjesTransform_eq_laplace_laplace {f : ℝ → ℂ} (hf : LocallyInt
         change 0 < t at ht
         dsimp [Φ, μ]
         rw [integral_mul_const, integral_exp_mul_complex_Ioi (by simp; linarith) 0]
-        simp only [ofReal_zero, mul_zero, Complex.exp_zero, div_neg, neg_neg]
+        simp only [ofReal_zero, mul_zero, Complex.exp_zero, div_neg]
         ring
     _ = ∫ u, ∫ t, Φ (t, u) ∂μ ∂μ := integral_integral_swap hi
     _ = _ := by

@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.ClausenInitialValues
-public import DLMF.QHypergeometric.PfaffSaalschutz
+public import DLMF.QHypergeometric.ClausenSecondRecurrence
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QHypergeometric.ClausenInitialValues
+import DLMF.QHypergeometric.PfaffSaalschutz
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
 
 /-!
 # The q-Clausen identity with a common terminating upper parameter

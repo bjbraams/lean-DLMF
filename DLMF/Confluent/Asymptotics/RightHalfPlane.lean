@@ -6,8 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Asymptotics.LargeArgument
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
 
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
 /-!
 # Kummer expansions in the right half-plane
 
@@ -69,7 +71,7 @@ theorem hasAsymptoticExpansion_regularizedConfluent_sector_of_re_pos {a b : ℂ}
       rw [show (N : ℝ) + (b - a).re - 1 = ((b - a).re - 1) + N by ring, Real.rpow_add ht,
         Real.rpow_natCast]
   have hW := ((hasAsymptoticExpansion_integral_cexp_smul_sector hba hδ hint hF).const_smul
-    (1 / (Gamma a * Gamma (b - a)))).mul_left (fun z : ℂ => exp z)
+    (1 / (Gamma a * Gamma (b - a)))).smul_left (fun z : ℂ => exp z)
   have hba' : ∀ k : ℕ, b - a ≠ -k := fun k hk => by
     have := congrArg Complex.re hk
     simp only [Complex.neg_re, Complex.natCast_re] at this
@@ -78,7 +80,8 @@ theorem hasAsymptoticExpansion_regularizedConfluent_sector_of_re_pos {a b : ℂ}
     have := congrArg Complex.re hk
     simp at this
     linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-  refine ((hW.congr' ?_).congr_scale fun n => Eventually.of_forall fun x => ?_).congr_coeff ?_
+  refine ((hW.congr' ?_).congr_scale fun n => Eventually.of_forall fun x => ?_).congr_coeff
+      (congrFun ?_)
   · refine Eventually.of_forall fun x => ?_
     simp only [Pi.smul_apply, smul_eq_mul]
     have hI : ∫ t in Set.Ioi (0 : ℝ), Complex.exp (-(x * (t : ℂ))) • F t =

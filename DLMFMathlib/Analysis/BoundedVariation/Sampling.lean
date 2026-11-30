@@ -6,10 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.Tactic
 
 /-!
 # Summable samples of integrable functions of bounded variation

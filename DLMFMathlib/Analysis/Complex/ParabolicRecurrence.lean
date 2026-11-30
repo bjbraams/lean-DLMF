@@ -5,18 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # A zero-free parabola for a three-term recurrence
 
-Andrews, Askey and Roy, *Special Functions*, Theorem 4.16.1, pp. 231–233
-(synopsis AAR-4.14.1–4.16.4). This is the general recurrence theorem,
+Andrews, Askey and Roy, *Special Functions*, Theorem 4.16.1, pp. 231–233. This is the general
+recurrence theorem,
 rather than just its power-series partial-sum specialization.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Complex
 
 /-- Saff–Varga's zero-free parabola for all retained recurrence polynomials.

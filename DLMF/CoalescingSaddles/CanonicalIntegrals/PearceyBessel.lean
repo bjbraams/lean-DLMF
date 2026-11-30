@@ -5,12 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.Basic
 public import DLMF.Confluent.Basic.KummerM
 public import Mathlib.Analysis.SpecialFunctions.Bessel
-import DLMF.Confluent.ParabolicCylinder.EquationAndIntegrals
+public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
+import DLMF.ParabolicCylinder.EquationAndIntegrals
 import DLMF.Bessel.RegularizedSeries
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # The Pearcey integral on its symmetry line
@@ -85,6 +89,91 @@ lemma pearcey_eq_quartic (y : ℝ) :
   dsimp only [d]
   ring
 
+/-- The substitution `r = t²`: `∫_0^∞ exp(-t⁴ + bt²) dt = ½ ∫_0^∞ r^{-1/2} exp(-r² + br) dr`. -/
+private lemma integral_exp_neg_quartic_eq_half_integral (b : ℂ) :
+    (∫ t : ℝ in Ioi 0, exp (-(t:ℂ) ^ 4 + b * (t:ℂ) ^ 2)) =
+      (1 / 2 : ℂ) * ∫ r : ℝ in Ioi 0, (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 + b * r) := by
+  have h := integral_comp_rpow_Ioi_of_pos (g := fun r : ℝ =>
+    (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 + b * r)) (by norm_num : (0:ℝ)<2)
+  have he (t : ℝ) (ht : 0 < t) :
+      (2 * t ^ (2 - 1:ℝ)) • (((t ^ (2:ℝ):ℝ):ℂ) ^ (-1 / 2:ℂ) *
+        exp (-(((t ^ (2:ℝ):ℝ):ℂ)) ^ 2 + b * (t ^ (2:ℝ):ℝ))) =
+      (2:ℂ) * exp (-(t:ℂ) ^ 4 + b * (t:ℂ) ^ 2) := by
+    have hp : (((t ^ 2 : ℝ):ℂ)) ^ (-1 / 2:ℂ) = (t:ℂ)⁻¹ := by
+      have hc : ((-1 / 2:ℝ):ℂ) = (-1 / 2:ℂ) := by norm_num
+      rw [← hc, ← ofReal_cpow (sq_nonneg t) (-1 / 2:ℝ)]
+      have hr : (t ^ 2) ^ (-1 / 2:ℝ) = t⁻¹ := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul ht.le]
+        norm_num [Real.rpow_neg_one]
+      rw [hr, ofReal_inv]
+    rw [show (2 - 1:ℝ) = 1 by norm_num, Real.rpow_one, Real.rpow_two, hp]
+    rw [Complex.real_smul]
+    push_cast
+    have ht0 : (t:ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'
+    field_simp
+  have h2 : (2:ℂ) * (∫ t : ℝ in Ioi 0, exp (-(t:ℂ) ^ 4 + b * (t:ℂ) ^ 2)) =
+      ∫ r : ℝ in Ioi 0, (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 + b * r) := by
+    rw [← h, ← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioi fun t ht => (he t ht).symm
+  linear_combination (1 / 2:ℂ) * h2
+
+/-- The quartic Gaussian integral `∫_0^∞ exp(-t⁴ + bt²) dt` in terms of `U(0, -b/√2)`
+(DLMF 12.5.1 at `a = 0` after the scaling `r = √2 ρ`). -/
+private lemma integral_exp_neg_quartic_eq_parabolicCylinderU (b : ℂ) :
+    (∫ t : ℝ in Ioi 0, exp (-(t:ℂ) ^ 4 + b * (t:ℂ) ^ 2)) =
+      (1 / 2:ℂ) * (Real.sqrt 2 : ℂ) ^ (-1 / 2:ℂ) * Gamma (1 / 2) *
+        exp ((-b / (Real.sqrt 2 : ℂ)) ^ 2 / 4) *
+        DLMF.Confluent.parabolicCylinderU 0 (-b / (Real.sqrt 2 : ℂ)) := by
+  let c : ℝ := Real.sqrt 2
+  have hc : 0 < c := Real.sqrt_pos.mpr (by norm_num)
+  have hc0 : (c:ℂ) ≠ 0 := ofReal_ne_zero.mpr hc.ne'
+  have hc2 : (c:ℂ) ^ 2 = 2 := by exact_mod_cast Real.sq_sqrt (by norm_num : (0:ℝ)≤2)
+  let g : ℝ → ℂ := fun r => (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 / 2 + (b / (c:ℂ)) * r)
+  have hscale := integral_comp_mul_left_Ioi g 0 hc
+  simp only [mul_zero, Complex.real_smul, ofReal_inv] at hscale
+  have hleft : (∫ r : ℝ in Ioi 0, g (c * r)) = (c:ℂ) ^ (-1 / 2:ℂ) *
+      ∫ r : ℝ in Ioi 0, (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 + b * r) := by
+    rw [← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+    dsimp only [g]
+    rw [ofReal_mul, mul_cpow_ofReal_nonneg hc.le hr.le]
+    have he : -((c:ℂ) * r) ^ 2 / 2 + b / (c:ℂ) * ((c:ℂ) * r) = -(r:ℂ) ^ 2 + b * r := by
+      rw [mul_pow, hc2]
+      field_simp
+    rw [he]
+    ring
+  rw [hleft] at hscale
+  have hq : (c:ℂ) ^ (-1 / 2:ℂ) * (c:ℂ) ^ (-1 / 2:ℂ) = (c:ℂ)⁻¹ := by
+    rw [← cpow_add _ _ hc0]
+    rw [show (-1 / 2:ℂ) + (-1 / 2) = -1 by ring, cpow_neg, cpow_one]
+  have hq0 : (c:ℂ) ^ (-1 / 2:ℂ) ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl hc0)
+  have hi : (∫ r : ℝ in Ioi 0, (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 + b * r)) =
+      (c:ℂ) ^ (-1 / 2:ℂ) * ∫ r : ℝ in Ioi 0, g r := by
+    apply mul_left_cancel₀ hq0
+    rw [← mul_assoc, hq]
+    exact hscale
+  have hU := DLMF.Confluent.parabolicCylinderU_eq_integral
+    (a := (0:ℂ)) (by norm_num) (-b / (c:ℂ))
+  simp only [zero_sub, add_zero, neg_div] at hU
+  have hUg : DLMF.Confluent.parabolicCylinderU 0 (-b / (c:ℂ)) =
+      exp (-(-b / (c:ℂ)) ^ 2 / 4) / Gamma (1 / 2:ℂ) * (∫ r : ℝ in Ioi 0, g r) := by
+    convert hU using 1 <;> norm_num [g, neg_div]
+  have hG0 : Gamma (1 / 2:ℂ) ≠ 0 := by
+    rw [Gamma_one_half_eq_sqrt]
+    exact ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
+  have hJ : (∫ r : ℝ in Ioi 0, g r) = Gamma (1 / 2:ℂ) *
+      exp ((-b / (c:ℂ)) ^ 2 / 4) * DLMF.Confluent.parabolicCylinderU 0 (-b / (c:ℂ)) := by
+    rw [hUg]
+    have he : exp ((-b / (c:ℂ)) ^ 2 / 4) * exp (-(-b / (c:ℂ)) ^ 2 / 4) = 1 := by
+      rw [← exp_add]
+      ring_nf
+      simp
+    linear_combination (norm := (field_simp [hG0];ring))
+      (-(∫ r : ℝ in Ioi 0, g r)) * he
+  rw [integral_exp_neg_quartic_eq_half_integral, hi, hJ]
+  dsimp only [c]
+  ring
+
 /-- The Pearcey symmetry line is a linear combination of two entire Kummer functions. -/
 lemma pearcey_eq_kummer (y : ℝ) :
     cuspoidIntegral 2 ![0, y] =
@@ -95,88 +184,6 @@ lemma pearcey_eq_kummer (y : ℝ) :
   have hsqrtTwoPower : (Real.sqrt 2 : ℂ) ^ (-1 / 2:ℂ) = (2:ℂ) ^ (-1 / 4:ℂ) := by
     rw [Real.sqrt_eq_rpow, ← cpow_mul_ofReal_nonneg (by norm_num : (0:ℝ)≤2) (1 / 2)]
     norm_num
-  have hquarticIntegral (b : ℂ) :
-      (∫ t : ℝ in Ioi 0, exp (-(t:ℂ) ^ 4 + b * (t:ℂ) ^ 2)) =
-        (1 / 2:ℂ) * (Real.sqrt 2 : ℂ) ^ (-1 / 2:ℂ) * Gamma (1 / 2) *
-          exp ((-b / (Real.sqrt 2 : ℂ)) ^ 2 / 4) *
-          DLMF.Confluent.parabolicCylinderU 0 (-b / (Real.sqrt 2 : ℂ)) := by
-    have hsubstitution (b : ℂ) :
-        (∫ t : ℝ in Ioi 0, exp (-(t:ℂ) ^ 4 + b * (t:ℂ) ^ 2)) =
-          (1 / 2 : ℂ) * ∫ r : ℝ in Ioi 0, (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 + b * r) := by
-      have h := integral_comp_rpow_Ioi_of_pos (g := fun r : ℝ =>
-        (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 + b * r)) (by norm_num : (0:ℝ)<2)
-      have he (t : ℝ) (ht : 0 < t) :
-          (2 * t ^ (2 - 1:ℝ)) • (((t ^ (2:ℝ):ℝ):ℂ) ^ (-1 / 2:ℂ) *
-            exp (-(((t ^ (2:ℝ):ℝ):ℂ)) ^ 2 + b * (t ^ (2:ℝ):ℝ))) =
-          (2:ℂ) * exp (-(t:ℂ) ^ 4 + b * (t:ℂ) ^ 2) := by
-        have hp : (((t ^ 2 : ℝ):ℂ)) ^ (-1 / 2:ℂ) = (t:ℂ)⁻¹ := by
-          have hc : ((-1 / 2:ℝ):ℂ) = (-1 / 2:ℂ) := by norm_num
-          rw [← hc, ← ofReal_cpow (sq_nonneg t) (-1 / 2:ℝ)]
-          have hr : (t ^ 2) ^ (-1 / 2:ℝ) = t⁻¹ := by
-            rw [← Real.rpow_natCast, ← Real.rpow_mul ht.le]
-            norm_num [Real.rpow_neg_one]
-          rw [hr, ofReal_inv]
-        rw [show (2 - 1:ℝ) = 1 by norm_num, Real.rpow_one, Real.rpow_two, hp]
-        rw [Complex.real_smul]
-        push_cast
-        have ht0 : (t:ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'
-        field_simp
-      have h2 : (2:ℂ) * (∫ t : ℝ in Ioi 0, exp (-(t:ℂ) ^ 4 + b * (t:ℂ) ^ 2)) =
-          ∫ r : ℝ in Ioi 0, (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 + b * r) := by
-        rw [← h, ← integral_const_mul]
-        exact setIntegral_congr_fun measurableSet_Ioi fun t ht => (he t ht).symm
-      linear_combination (1 / 2:ℂ) * h2
-
-    let c : ℝ := Real.sqrt 2
-    have hc : 0 < c := Real.sqrt_pos.mpr (by norm_num)
-    have hc0 : (c:ℂ) ≠ 0 := ofReal_ne_zero.mpr hc.ne'
-    have hc2 : (c:ℂ) ^ 2 = 2 := by exact_mod_cast Real.sq_sqrt (by norm_num : (0:ℝ)≤2)
-    let g : ℝ → ℂ := fun r => (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 / 2 + (b / (c:ℂ)) * r)
-    have hscale := integral_comp_mul_left_Ioi g 0 hc
-    simp only [mul_zero, Complex.real_smul, ofReal_inv] at hscale
-    have hleft : (∫ r : ℝ in Ioi 0, g (c * r)) = (c:ℂ) ^ (-1 / 2:ℂ) *
-        ∫ r : ℝ in Ioi 0, (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 + b * r) := by
-      rw [← integral_const_mul]
-      refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
-      dsimp only [g]
-      rw [ofReal_mul, mul_cpow_ofReal_nonneg hc.le hr.le]
-      have he : -((c:ℂ) * r) ^ 2 / 2 + b / (c:ℂ) * ((c:ℂ) * r) = -(r:ℂ) ^ 2 + b * r := by
-        rw [mul_pow, hc2]
-        field_simp
-      rw [he]
-      ring
-    rw [hleft] at hscale
-    have hq : (c:ℂ) ^ (-1 / 2:ℂ) * (c:ℂ) ^ (-1 / 2:ℂ) = (c:ℂ)⁻¹ := by
-      rw [← cpow_add _ _ hc0]
-      rw [show (-1 / 2:ℂ) + (-1 / 2) = -1 by ring, cpow_neg, cpow_one]
-    have hq0 : (c:ℂ) ^ (-1 / 2:ℂ) ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl hc0)
-    have hi : (∫ r : ℝ in Ioi 0, (r:ℂ) ^ (-1 / 2:ℂ) * exp (-(r:ℂ) ^ 2 + b * r)) =
-        (c:ℂ) ^ (-1 / 2:ℂ) * ∫ r : ℝ in Ioi 0, g r := by
-      apply mul_left_cancel₀ hq0
-      rw [← mul_assoc, hq]
-      exact hscale
-    have hU := DLMF.Confluent.parabolicCylinderU_eq_integral
-      (a := (0:ℂ)) (by norm_num) (-b / (c:ℂ))
-    simp only [zero_sub, add_zero, neg_div] at hU
-    have hUg : DLMF.Confluent.parabolicCylinderU 0 (-b / (c:ℂ)) =
-        exp (-(-b / (c:ℂ)) ^ 2 / 4) / Gamma (1 / 2:ℂ) * (∫ r : ℝ in Ioi 0, g r) := by
-      convert hU using 1 <;> norm_num [g, neg_div]
-    have hG0 : Gamma (1 / 2:ℂ) ≠ 0 := by
-      rw [Gamma_one_half_eq_sqrt]
-      exact ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
-    have hJ : (∫ r : ℝ in Ioi 0, g r) = Gamma (1 / 2:ℂ) *
-        exp ((-b / (c:ℂ)) ^ 2 / 4) * DLMF.Confluent.parabolicCylinderU 0 (-b / (c:ℂ)) := by
-      rw [hUg]
-      have he : exp ((-b / (c:ℂ)) ^ 2 / 4) * exp (-(-b / (c:ℂ)) ^ 2 / 4) = 1 := by
-        rw [← exp_add]
-        ring_nf
-        simp
-      linear_combination (norm := (field_simp [hG0];ring))
-        (-(∫ r : ℝ in Ioi 0, g r)) * he
-    rw [hsubstitution, hi, hJ]
-    dsimp only [c]
-    ring
-
   let d : ℂ := exp ((π / 8:ℂ) * I)
   have hd2 : d ^ 2 = exp ((π / 4:ℂ) * I) := by
     dsimp only [d]; rw [←exp_nat_mul]; congr 1; push_cast; ring
@@ -206,7 +213,7 @@ lemma pearcey_eq_kummer (y : ℝ) :
       _ = exp (-(π / 8:ℂ) * I) * ((y:ℂ) / c) := by rw [hdm]
       _ = _ := by ring
   have hp0 := pearcey_eq_quartic y
-  rw [hquarticIntegral] at hp0
+  rw [integral_exp_neg_quartic_eq_parabolicCylinderU] at hp0
   rw [←hd2] at hp0
   have hz : -(I * (y:ℂ) * d ^ 2) / (Real.sqrt 2 : ℂ) = z := by dsimp only [z, c];ring
   rw [hz] at hp0
@@ -287,11 +294,11 @@ lemma value_bessel {y : ℝ} (hy : y ≠ 0) :
 
   have hy2 : 0 < y ^ 2 / 8 := div_pos (sq_pos_of_ne_zero hy) (by norm_num)
   have hM1 := hconversion (ν := (-1 / 4:ℂ)) hy2
-    (DLMF.Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
-    (DLMF.Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
+    (Complex.ne_neg_natCast_of_re_pos (by norm_num))
+    (Complex.ne_neg_natCast_of_re_pos (by norm_num))
   have hM2 := hconversion (ν := (1 / 4:ℂ)) hy2
-    (DLMF.Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
-    (DLMF.Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
+    (Complex.ne_neg_natCast_of_re_pos (by norm_num))
+    (Complex.ne_neg_natCast_of_re_pos (by norm_num))
   have hMp : DLMF.Confluent.kummerM (1 / 4) (1 / 2) (-I * (y:ℂ) ^ 2 / 4) =
       Gamma (3 / 4) * exp (-I * (y:ℂ) ^ 2 / 8) * ((y:ℂ) ^ 2 / 16) ^ (1 / 4:ℂ) *
         Complex.besselJ (-1 / 4) ((y:ℂ) ^ 2 / 8) := by

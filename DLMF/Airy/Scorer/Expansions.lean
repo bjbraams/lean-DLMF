@@ -5,8 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Scorer.Representations
-public import DLMFMathlib.Analysis.Integral.PrincipalValue
+public import DLMF.Airy.Framework
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import DLMF.Airy.Basic.Scorer
+import DLMF.Airy.Scorer.Representations
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Airy.Asymptotics.OscillatoryForms
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Asymptotic expansions of the Scorer functions
@@ -193,12 +203,7 @@ theorem ScorerExpansions.laplace_rotate (m : ℕ) {θ : ℝ} (hθ : |θ| < π / 
       ∫ r in Ioi (0 : ℝ), cexp (-(v * exp (θ * I) * r)) •
         (((r : ℂ) * exp (θ * I)) ^ m * cexp (-(((r : ℂ) * exp (θ * I)) ^ 3 / 3))) := by
     have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (1 : ℝ)) (𝓝[≠] (1 : ℂ)) := by
-      apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-      · have := (continuous_ofReal.tendsto (1 : ℝ)).mono_left
-          (nhdsWithin_le_nhds (s := ({1}ᶜ : Set ℝ)))
-        rwa [ofReal_one] at this
-      · filter_upwards [self_mem_nhdsWithin] with r hr
-        simpa using hr
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     apply ht.frequently
     apply Eventually.frequently
     filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one' ℝ))] with r hr
@@ -212,6 +217,11 @@ theorem ScorerExpansions.laplace_rotate (m : ℕ) {θ : ℝ} (hθ : |θ| < π / 
 @[expose]
 noncomputable def ScorerExpansions.coeff (n : ℕ) : ℂ :=
   if 3 ∣ n then (-1 / 3 : ℂ) ^ (n / 3) / ((n / 3).factorial : ℂ) else 0
+
+/-- The defining equation of `coeff`. -/
+theorem ScorerExpansions.coeff_def (n : ℕ) :
+    ScorerExpansions.coeff n =
+      if 3 ∣ n then (-1 / 3 : ℂ) ^ (n / 3) / ((n / 3).factorial : ℂ) else 0 := rfl
 
 /-- Partial sums of the Taylor series `∑ aₙ tⁿ` of `e^{-t³/3}` up to `3M`, `3M+1` and `3M+2` terms
 equal the partial sums of the exponential series in `-t³/3`. -/

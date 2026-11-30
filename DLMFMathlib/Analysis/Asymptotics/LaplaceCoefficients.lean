@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Asymptotics.RamifiedPowerSeries
-public import DLMFMathlib.RingTheory.PowerSeries.LagrangeBurmann
+import DLMFMathlib.RingTheory.PowerSeries.LagrangeBurmann
+import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
 # Formal powers and coefficients of ramified inverse coordinates
@@ -17,14 +18,14 @@ Formal differentiation and Lagrange–Bürmann extraction identify the coefficie
 weighted densities under the coordinate `v=t^μ P(t)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset PowerSeries
 
 namespace PowerSeries
 
 /-- The formal power of a series with a chosen logarithm of its constant coefficient. -/
-def logarithmicPower (P : ℂ⟦X⟧) (L β : ℂ) : ℂ⟦X⟧ :=
+@[expose] def logarithmicPower (P : ℂ⟦X⟧) (L β : ℂ) : ℂ⟦X⟧ :=
   C (Complex.exp (β * L)) * binomialSubstitution (C (constantCoeff P)⁻¹ * P - 1) β
 
 /-- The normalized nonconstant part of a unit series has zero constant coefficient. -/

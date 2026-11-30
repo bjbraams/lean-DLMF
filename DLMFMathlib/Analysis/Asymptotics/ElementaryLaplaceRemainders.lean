@@ -5,27 +5,25 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
 import DLMFMathlib.Analysis.Asymptotics.StieltjesRemainder
 import TauCeti.Analysis.SpecialFunctions.Integrals.CosinePower
 import TauCeti.MeasureTheory.Integral.Exp.Decay
-import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Exact elementary Laplace remainders
 
-Olver, *Asymptotics and Special Functions*, Chapter 1, §1, pp. 1–4,
-synopsis O-1.01. Finite identities and first-omitted-term bounds remain
+Olver, *Asymptotics and Special Functions*, Chapter 1, §1, pp. 1–4.
+Finite identities and first-omitted-term bounds remain
 meaningful even when the associated full factorial series diverges. The proofs reuse
 TauCeti's exact cosine Laplace transform and Gamma moments, the project's finite
 Stieltjes identity, and Mathlib's exponential-series coefficient decay. Strict remainder
 bounds follow from positivity of the residual integral, including at truncation zero.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Set
 open Finset hiding Ioi
@@ -34,7 +32,7 @@ open scoped Topology
 namespace Real
 
 /-- The cosine Laplace integral has an exact finite geometric remainder.
-Olver, Chapter 1, §1, pp. 1–2, synopsis O-1.01. Its value is the already known
+Olver, Chapter 1, §1, pp. 1–2. Its value is the already known
 `s/(s²+1)`; the finite identity is valid at every positive `s`. -/
 theorem integral_exp_neg_mul_cos_eq_sum_add {x : ℝ} (hx : 0 < x) (N : ℕ) :
     let F := ∫ t : ℝ in Set.Ioi 0, exp (-x * t) * cos t
@@ -69,8 +67,8 @@ theorem integral_exp_neg_mul_cos_eq_sum_add {x : ℝ} (hx : 0 < x) (N : ℕ) :
       _ = _ := by rw [he]; ring
 
 /-- The factorial Laplace prototype has an exact signed integral remainder strictly
-between zero and the first omitted term. Olver, Chapter 1, §1, pp. 2–4,
-synopsis O-1.01. The assertion includes truncation index zero. -/
+between zero and the first omitted term. Olver, Chapter 1, §1, pp. 2–4.
+The assertion includes truncation index zero. -/
 theorem integral_exp_neg_mul_div_one_add_remainder {x : ℝ} (hx : 0 < x) (N : ℕ) :
     let G := ∫ t : ℝ in Set.Ioi 0, exp (-x * t) / (1 + t)
     let R := G - ∑ k ∈ Finset.range N, (-1 : ℝ) ^ k * k.factorial / x ^ (k + 1)
@@ -153,7 +151,7 @@ theorem integral_exp_neg_mul_div_one_add_remainder {x : ℝ} (hx : 0 < x) (N : �
     exact hlt
 
 /-- At every fixed positive argument the factorial Laplace terms grow without bound.
-Olver, Chapter 1, §1, pp. 2–4, synopsis O-1.01. Consequently the full formal
+Olver, Chapter 1, §1, pp. 2–4. Consequently the full formal
 series cannot converge, despite its strictly controlled finite remainders. -/
 theorem tendsto_factorial_div_pow_atTop {x : ℝ} (hx : 0 < x) :
     Tendsto (fun N : ℕ => (N.factorial : ℝ) / x ^ (N + 1)) atTop atTop := by

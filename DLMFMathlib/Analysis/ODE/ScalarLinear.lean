@@ -6,12 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.Module
 
 /-!
 # Integrating factors for continuous scalar equations
@@ -32,7 +31,7 @@ namespace ODE
 
 /-- A continuous scalar equation on an order-connected real set has the integrating-factor
 formula, with coefficients in a commutative Banach algebra and either interval orientation. -/
-theorem eq_exp_integral_smul_of_hasDerivWithinAt_smul
+theorem eq_exp_integral_smul_of_hasDerivWithinAt_smul_of_normedAlgebra
     {A V : Type*} [NormedCommRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
     [NormedAddCommGroup V] [NormedSpace ℝ V] [Module A V] [IsBoundedSMul A V]
     [IsScalarTower ℝ A V] {J : Set ℝ} (hJ : J.OrdConnected)

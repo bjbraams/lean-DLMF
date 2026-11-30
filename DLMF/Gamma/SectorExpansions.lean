@@ -5,17 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Asymptotics.ShiftedStirling
-public import DLMF.Gamma.IntegralRepresentations.JointComplex
+import DLMF.Gamma.Asymptotics.ShiftedStirling
 public import DLMF.IncompleteGamma.UniformAsymptotics
 public import DLMF.BernoulliEuler.Basic.ComplexOrder
+public import DLMF.Gamma.Asymptotics.Stirling
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Log
+public import DLMF.Gamma.Basic.ScaledGamma
 
 import DLMF.Gamma.IntegralRepresentations.BetaLaplace
 import DLMF.BernoulliEuler.Generalizations.ComplexOrder
 import DLMFMathlib.Analysis.Asymptotics.WatsonComplexKernel
 import DLMFMathlib.Analysis.Analytic.ScalarSeries
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.Real.Pi.Bounds
 import DLMFMathlib.Analysis.Asymptotics.CofinalRemainders
 import DLMFMathlib.Analysis.Asymptotics.ExponentialPowerSeries
@@ -24,9 +24,9 @@ import DLMF.Gamma.StieltjesRemainder
 import DLMF.Gamma.Asymptotics.ScaledGammaSeries
 import DLMF.Core.AsymptoticCoefficients
 import DLMF.Core.SectorLimits
-import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Algebra.BigOperators.Intervals
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Complex-sector Stirling and Gamma-ratio expansions
@@ -55,7 +55,7 @@ open scoped Real Nat Topology
 namespace DLMF.Gamma
 
 /-- Full complex-sector logarithmic Stirling expansion,
-Temme (3.22)–(3.28), synopsis TEM-03-08. -/
+Temme (3.22)–(3.28). -/
 theorem logGamma_stirling_sector {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) (N : ℕ) :
     (fun z : ℂ => TauCeti.logGamma z -
       ((z - 1 / 2) * log z - z + (Real.log (2 * Real.pi) / 2 : ℝ)) -
@@ -127,7 +127,7 @@ theorem logGamma_stirling_sector {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi
       ring
 
 /-- The integral-saddle Stirling coefficients agree with the canonical recursive
-coefficients, Temme (3.24)–(3.25), synopsis TEM-03-09. -/
+coefficients, Temme (3.24)–(3.25). -/
 theorem gammaStirlingCoeff_eq_stirlingG (n : ℕ) :
     DLMF.Confluent.gammaStirlingCoeff n = stirlingG n := by
   have h : HasAsymptoticPowerSeries atTop (fun t : ℝ => (t : ℂ)⁻¹)
@@ -140,7 +140,7 @@ theorem gammaStirlingCoeff_eq_stirlingG (n : ℕ) :
     DLMF.Core.asymptoticCoeff_eq_coeff_of_hasAsymptoticPowerSeries h n
 
 /-- The full formal exponential identity defining the Gamma-ratio coefficients,
-Temme (3.29)–(3.30), synopsis TEM-03-10. -/
+Temme (3.29)–(3.30). -/
 theorem stirlingRatioG_series_eq_exp (a b : ℂ) :
     PowerSeries.mk (stirlingRatioG a b) = (PowerSeries.exp ℂ).subst
       (PowerSeries.mk (fun n : ℕ => if n = 0 then 0 else
@@ -168,7 +168,7 @@ theorem stirlingRatioG_series_eq_exp (a b : ℂ) :
   · simp [PowerSeries.constantCoeff_mk, stirlingRatioG]
 
 /-- The exponentiation recurrence for the canonical Stirling coefficients,
-Temme (3.24)–(3.25), synopsis TEM-03-09. -/
+Temme (3.24)–(3.25). -/
 theorem gammaStirlingCoeff_recurrence (n : ℕ) :
     (n + 1 : ℂ) * DLMF.Confluent.gammaStirlingCoeff (n + 1) =
       ∑ r ∈ Finset.Icc 1 ((n + 2) / 2),
@@ -258,7 +258,7 @@ theorem hasAsymptoticPowerSeries_scaledGamma_sector {δ : ℝ}
   rw [scaledGamma_eq_exp_binetMu hzslit, Complex.exp_eq_exp_ℂ]
 
 /-- The canonical scaled Gamma coefficients on every closed slit-plane sector,
-Temme (3.24)–(3.25), synopsis TEM-03-09. -/
+Temme (3.24)–(3.25). -/
 theorem scaledGamma_sector_expansion {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) (N : ℕ) :
     (fun z : ℂ => scaledGamma z - ∑ n ∈ Finset.range N,
       DLMF.Confluent.gammaStirlingCoeff n / z ^ n)
@@ -321,7 +321,7 @@ theorem hasAsymptoticPowerSeries_inv_scaledGamma_sector {δ : ℝ}
   rw [scaledGamma_eq_exp_binetMu hzslit, ← Complex.exp_neg, Complex.exp_eq_exp_ℂ]
 
 /-- Alternating Stirling coefficients for reciprocal scaled Gamma,
-Temme (3.24)–(3.25), synopsis TEM-03-09. -/
+Temme (3.24)–(3.25). -/
 theorem inv_scaledGamma_sector_expansion {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < Real.pi) (N : ℕ) :
     (fun z : ℂ => (scaledGamma z)⁻¹ - ∑ n ∈ Finset.range N,
@@ -417,7 +417,7 @@ private theorem exists_Gamma_ratio_normalized_series (a b : ℂ) {δ : ℝ}
   have hw := tendsto_inv_sector (Real.pi - δ)
   obtain ⟨P, _, hP⟩ := exists_scaledGamma_shift_series a hδ hδπ
   obtain ⟨Q, hQ, hQR⟩ := exists_scaledGamma_shift_series b hδ hδπ
-  have hQi := hQR.recip hw (by rw [hQ]; exact one_ne_zero)
+  have hQi := hQR.inv hw (by rw [hQ]; exact one_ne_zero)
   have hE : AnalyticAt ℂ (fun w : ℂ => Complex.exp
       (shiftLogCorrection a w - shiftLogCorrection b w)) 0 :=
     ((analyticAt_shiftLogCorrection a).sub
@@ -491,7 +491,7 @@ theorem hasAsymptoticPowerSeries_Gamma_ratio_sector (a b : ℂ) {δ : ℝ}
   rwa [heq] at hP
 
 /-- Gamma-ratio expansion on the full complex sector rather than just the
-positive ray, Temme (3.29)–(3.33), synopsis TEM-03-10. -/
+positive ray, Temme (3.29)–(3.33). -/
 theorem Gamma_ratio_sector_expansion (a b : ℂ) {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < Real.pi) (N : ℕ) :
     (fun z : ℂ => Complex.Gamma (z + a) / Complex.Gamma (z + b) -
@@ -517,7 +517,7 @@ theorem Gamma_ratio_sector_expansion (a b : ℂ) {δ : ℝ}
     simp only [div_eq_mul_inv, inv_pow]
 
 /-- The centered Gamma-ratio coefficient in terms of complex-order Bernoulli
-polynomials, Temme (3.31)–(3.33), synopsis TEM-03-10. -/
+polynomials, Temme (3.31)–(3.33). -/
 @[expose]
 def centeredGammaRatioCoefficient (ρ : ℂ) (n : ℕ) : ℂ :=
   (DLMF.BernoulliEuler.ComplexOrder.bernoulliPolynomial (1 - ρ) (2 * n)).eval
@@ -715,7 +715,7 @@ private theorem betaKernel_laplace_expansion {ρ : ℂ} (hρ : 0 < ρ.re)
     (betaKernel_endpoint_series hL hL0 he hs)
   have hm (n : ℕ) : mellin f ((n : ℂ) + ρ) = Gamma ((n : ℂ) + ρ) := by
     rw [← GammaIntegral_eq_mellin, Gamma_eq_integral (hef n)]
-  exact hW.congr_coeff (funext fun n => by rw [hm])
+  exact hW.congr_coeff (fun n => by rw [hm])
 
 /-- The centered Beta Laplace expansion has generalized Bernoulli coefficients. -/
 private theorem betaKernel_laplace_expansion_bernoulli {ρ : ℂ} (hρ : 0 < ρ.re) :
@@ -742,7 +742,7 @@ private theorem betaKernel_laplace_expansion_bernoulli {ρ : ℂ} (hρ : 0 < ρ.
       linarith [Real.pi_gt_three]
     exact (hs (1 - ρ) ((1 - ρ) / 2) z hb).congr_fun fun n => by ring
   have h := betaKernel_laplace_expansion hρ (hL 0 hmem).continuousAt hL0 hev hc
-  refine h.congr_coeff (funext fun n => ?_)
+  refine h.congr_coeff (fun n => ?_)
   ring
 
 /-- The centered Laplace kernel is Euler's Beta integral. -/
@@ -769,7 +769,7 @@ private theorem hasAsymptoticPowerSeries_ofReal {ρ : ℂ} (hρ : 0 < ρ.re) :
         (x : ℂ) ^ (-ρ)) := by
   have hG := Gamma_ne_zero_of_re_pos hρ
   have h := ((betaKernel_laplace_expansion_bernoulli hρ).const_smul
-    ((Gamma ρ)⁻¹)).mul_left (fun x : ℝ => (x : ℂ) ^ ρ)
+    ((Gamma ρ)⁻¹)).smul_left (fun x : ℝ => (x : ℂ) ^ ρ)
   have hscale (n : ℕ) : (fun x : ℝ => (x : ℂ) ^ ρ *
       (x : ℂ) ^ (-((n : ℂ) + ρ))) =ᶠ[atTop] (fun x : ℝ => ((x : ℂ)⁻¹) ^ n) := by
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
@@ -778,7 +778,7 @@ private theorem hasAsymptoticPowerSeries_ofReal {ρ : ℂ} (hρ : 0 < ρ.re) :
       cpow_neg, cpow_natCast, inv_pow]
   have hc := (h.congr_scale hscale).congr_coeff (b := fun n =>
     (DLMF.BernoulliEuler.ComplexOrder.bernoulliPolynomial (1 - ρ) n).eval ((1 - ρ) / 2) *
-      DLMF.Hypergeometric.pochhammer ρ n / n.factorial) (funext fun n => by
+      DLMF.Hypergeometric.pochhammer ρ n / n.factorial) (fun n => by
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [add_comm (n : ℂ) ρ, DLMF.Hypergeometric.Gamma_add_nat_eq_pochhammer_mul_Gamma hρ]
     field_simp)
@@ -845,7 +845,7 @@ private theorem sum_stirlingRatioG_eq {ρ : ℂ} (hρ : 0 < ρ.re) (N : ℕ) (w 
 end CenteredGammaRatio
 
 /-- Even inverse powers in the centered Gamma ratio, with actual prescribed
-coefficients, Temme (3.31)–(3.33), synopsis TEM-03-10. -/
+coefficients, Temme (3.31)–(3.33). -/
 theorem Gamma_ratio_centered_sector_expansion (a b : ℂ) (hρ : 0 < (b - a).re)
     {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) (N : ℕ) :
     let w : ℂ → ℂ := fun z => z + (a + b - 1) / 2

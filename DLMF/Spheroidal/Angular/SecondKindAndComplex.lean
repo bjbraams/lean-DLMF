@@ -5,7 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Spheroidal.Angular.FirstKind
+public import DLMF.Spheroidal.Basic.Ferrers
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Spheroidal.Angular.FirstKind
+import DLMF.Spheroidal.FerrersTools
+import DLMF.Spheroidal.FerrersProperties
+import DLMF.Spheroidal.CutPlaneSolutions
+import DLMF.Spheroidal.Existence
+import DLMF.Legendre.IntegerTheory
+import DLMF.Legendre.IntegralTools.Orthogonality
+import DLMF.Legendre.Associated.Wronskians
+import DLMF.Spheroidal.Basic.Equation
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 
 /-!
 # Second-kind and complex angular spheroidal functions

@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.SixJ
+public import DLMF.WignerSymbols.Basic.Definitions
+import DLMF.WignerSymbols.SixJ
+import DLMF.WignerSymbols.SixJDefinition
+import DLMF.WignerSymbols.FactorialHelpers
 
 /-!
 # The recursion relation of the `6j` symbol

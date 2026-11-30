@@ -5,7 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Hahn.HahnAndMeixner
+public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.Hahn.HahnAndMeixner
+import DLMF.Hypergeometric.FiniteConvolution
+import DLMF.OrthogonalPolynomials.BinomialSeries
+import DLMF.Hypergeometric.Saalschutz
+import DLMF.Confluent.KummerProperties
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Charlier polynomials and discrete-family connections
@@ -298,6 +310,12 @@ def charlierPoly (a : ℂ) (n : ℕ) : ℂ[X] :=
   ∑ k ∈ Finset.range (n + 1), C (pochhammer (-(n : ℂ)) k * (-a⁻¹) ^ k / k.factorial) *
     (ascPochhammer ℂ k).comp (-X)
 
+/-- `charlierPoly` unfolds to its defining formula. -/
+theorem charlierPoly_def (a : ℂ) (n : ℕ) :
+    charlierPoly a n =
+      ∑ k ∈ Finset.range (n + 1), C (pochhammer (-(n : ℂ)) k * (-a⁻¹) ^ k / k.factorial) *
+          (ascPochhammer ℂ k).comp (-X) := rfl
+
 /-- Evaluation of `charlierPoly` is the Charlier polynomial. -/
 theorem eval_charlierPoly (a : ℂ) (n : ℕ) (x : ℂ) : (charlierPoly a n).eval x = charlier a n x := by
   simp only [charlierPoly, charlier, terminatingHypergeometric, eval_finsetSum, eval_mul,
@@ -440,7 +458,7 @@ theorem hahn_limit_meixner {β c : ℝ} (hc : 0 < c) (hc1 : c < 1) (n : ℕ) (x 
 theorem meixner_limit_laguerrePolynomialL {α : ℝ} (hα : -1 < α) (n : ℕ) (x : ℂ) :
     Tendsto (fun c : ℝ => meixner (α + 1) c n (x / (1 - c : ℂ))) (𝓝[<] 1)
       (𝓝 (laguerrePolynomialL α n x / laguerrePolynomialL α n 0)) := by
-  have hα' : ∀ k : ℕ, (α : ℂ) + 1 ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
+  have hα' : ∀ k : ℕ, (α : ℂ) + 1 ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hp : pochhammer ((α : ℂ) + 1) n / n.factorial ≠ 0 :=
     div_ne_zero (pochhammer_ne_zero_of_not_neg_nat hα' n) (Nat.cast_ne_zero.mpr n.factorial_ne_zero)
   have hL : laguerrePolynomialL α n x / laguerrePolynomialL α n 0 = kummerM (-n) (α + 1) x := by
@@ -581,11 +599,11 @@ theorem meixnerPollaczek_limit_hermite (n : ℕ) (x : ℂ) :
     push_cast
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `(x + I * star a) * (x + I * star
-b) * (continuousHahn a b (star a) (star b) n (x + I) - continuousHahn a b (star a) (star b) n
-x) + (x - I * a) * (x - I * b) * (continuousHahn a b (star a) (star b) n (x - I) -
-continuousHahn a b (star a) (star b) n x) + n * (n + a + b + star a + star b - 1) *
-continuousHahn a b (star a) (star b) n x = 0`. -/
+/-- The difference equation of the continuous Hahn polynomials, for `0 < a.re` and `0 < b.re` (DLMF
+18.22.14): `(x + I * star a) * (x + I * star b) * (continuousHahn a b (star a) (star b) n (x +
+I) - continuousHahn a b (star a) (star b) n x) + (x - I * a) * (x - I * b) * (continuousHahn a b
+(star a) (star b) n (x - I) - continuousHahn a b (star a) (star b) n x) + n * (n + a + b + star
+a + star b - 1) * continuousHahn a b (star a) (star b) n x = 0`. -/
 @[dlmf 18.22.E14]
 theorem continuousHahn_difference_equation {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
     (n : ℕ) (x : ℂ) :
@@ -672,10 +690,10 @@ theorem continuousHahn_difference_equation {a b : ℂ} (ha : 0 < a.re) (hb : 0 <
     (I ^ n * pochhammer (a + c) n * pochhammer (a + d) n / n ! * n *
       ∑ k ∈ Finset.range (n + 1), cf k * pochhammer w k) * hs
 
-/-- Identity under the stated parameter and domain assumptions: `exp (I * phi) * (x + I * lam) *
-(meixnerPollaczek lam phi n (x + I) - meixnerPollaczek lam phi n x) + exp (-I * phi) * (x - I
-* lam) * (meixnerPollaczek lam phi n (x - I) - meixnerPollaczek lam phi n x) + 2 * n * sin phi
-* meixnerPollaczek lam phi n x = 0`. -/
+/-- The difference equation of the Meixner–Pollaczek polynomials, for `0 < lam.re` (DLMF 18.22.17):
+`exp (I * phi) * (x + I * lam) * (meixnerPollaczek lam phi n (x + I) - meixnerPollaczek lam phi
+n x) + exp (-I * phi) * (x - I * lam) * (meixnerPollaczek lam phi n (x - I) - meixnerPollaczek
+lam phi n x) + 2 * n * sin phi * meixnerPollaczek lam phi n x = 0`. -/
 @[dlmf 18.22.E17]
 theorem meixnerPollaczek_difference_equation {lam : ℂ} (hlam : 0 < lam.re) (phi : ℂ)
     (n : ℕ) (x : ℂ) :
@@ -752,8 +770,9 @@ theorem meixnerPollaczek_difference_equation {lam : ℂ} (hlam : 0 < lam.re) (ph
   rw [hkey] at hexp
   linear_combination (-(pochhammer (2 * lam) n / n ! * exp (I * n * phi))) * hexp
 
-/-- Identity under the stated parameter and domain assumptions: `(continuousHahn a b c d (n + 1)
-(x + I / 2) - continuousHahn a b c d (n + 1) (x - I / 2)) / I = (n + a + b + c + d) *
+/-- The central difference of a continuous Hahn polynomial lowers the degree and raises the
+parameters, for `0 < (a + c).re` and `0 < (a + d).re` (DLMF 18.22.27): `(continuousHahn a b c d
+(n + 1) (x + I / 2) - continuousHahn a b c d (n + 1) (x - I / 2)) / I = (n + a + b + c + d) *
 continuousHahn (a + 1 / 2) (b + 1 / 2) (c + 1 / 2) (d + 1 / 2) n x`. -/
 @[dlmf 18.22.E27]
 theorem continuousHahn_central_difference {a b c d : ℂ} (hac : 0 < (a + c).re)
@@ -862,8 +881,8 @@ theorem continuousHahn_generating_function {a b : ℂ} (ha : 0 < a.re) (hb : 0 <
   have hac : 0 < (a + star a).re := by simp; linarith
   have had : 0 < (a + star b).re := by simp; linarith
   have hbd : 0 < (b + star b).re := by simp; linarith
-  have hs1 := hasSum_kummerM (a := a + I * x) (not_neg_nat_of_re_pos hac) (-I * z)
-  have hs2 := hasSum_kummerM (a := star b - I * x) (not_neg_nat_of_re_pos hbd) (I * z)
+  have hs1 := hasSum_kummerM (a := a + I * x) (Complex.ne_neg_natCast_of_re_pos hac) (-I * z)
+  have hs2 := hasSum_kummerM (a := star b - I * x) (Complex.ne_neg_natCast_of_re_pos hbd) (I * z)
   have h1 : HasSum (fun n => (kummerMCoeff (a + I * x) (a + star a) n * (-I) ^ n) * z ^ n)
       (kummerM (a + I * x) (a + star a) (-I * z)) := by
     simpa only [mul_pow, mul_assoc] using hs1

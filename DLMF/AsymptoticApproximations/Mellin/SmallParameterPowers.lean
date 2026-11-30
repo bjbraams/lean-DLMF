@@ -5,10 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Basics.OrderSymbols
-public import DLMF.AsymptoticApproximations.Mellin.Transforms
-public import DLMF.IncompleteGamma.ExponentialIntegral
-public import DLMFMathlib.Analysis.Integral.LaplaceMoments
+public import DLMF.Confluent.Basic.ExponentialIntegrals
+public import DLMF.AsymptoticApproximations.Mellin.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import DLMF.AlgebraicAnalytic.Transforms.Basic
+public import Mathlib.Analysis.MellinTransform
+import DLMF.AsymptoticApproximations.Basics.OrderSymbols
+import DLMF.AsymptoticApproximations.Mellin.Transforms
+import DLMF.AsymptoticApproximations.Mellin.Convolution
+import DLMFMathlib.Analysis.Integral.LaplaceMoments
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.IncompleteGamma.ExponentialIntegral.RepresentationsAndContinuation
 
 /-!
 # Power-tail models for small-parameter Laplace expansions
@@ -90,7 +97,7 @@ theorem laplace_cpow_tail_sub_sum_isBigO {β : ℂ} (hβ : ∀ n : ℕ, β ≠ n
     continuous_ofReal.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
   have hscale : (fun ζ : ℝ => (ζ : ℂ) ^ M) =O[𝓝[>] 0] (fun ζ : ℝ => ζ ^ M) := by
     refine IsBigO.of_bound 1 (Eventually.of_forall fun ζ => ?_)
-    simp [norm_pow, norm_real, Real.norm_eq_abs, abs_pow]
+    simp [norm_pow, norm_real, Real.norm_eq_abs]
   refine (((htail.comp_tendsto hzero).neg_left).trans hscale).congr' ?_ EventuallyEq.rfl
   filter_upwards [self_mem_nhdsWithin] with ζ hζ
   have hζ0 : (ζ : ℂ) ≠ 0 := ofReal_ne_zero.mpr (ne_of_gt hζ)
@@ -156,7 +163,7 @@ theorem laplace_small_parameter_of_lt_re {h : ℝ → ℂ} {b β : ℕ → ℂ} 
   have hpoint (t : ℝ) : h t = g t +
       ∑ s ∈ range N, mellinTruncHigh (fun t => (t : ℂ) ^ (-β s) * b s) t := by
     dsimp only [g, r]
-    by_cases ht : t ≤ 1 <;> simp [mellinTruncHigh, mellinTruncLow, ht] <;> ring
+    by_cases ht : t ≤ 1 <;> simp [mellinTruncHigh, mellinTruncLow, ht]
   have hsplit (ζ : ℝ) (hζ : 0 < ζ) : DLMF.AlgebraicAnalytic.laplaceTransform h ζ =
       (∫ t in Ioi (0 : ℝ), exp (-(ζ : ℂ) * t) * g t) +
         ∑ s ∈ range N, (∫ t in Ioi (1 : ℝ), exp (-(ζ : ℂ) * t) *

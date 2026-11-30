@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Analysis.Calculus.Deriv.Star
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 
 /-!
@@ -17,18 +17,18 @@ at the positive integers, the recurrence and the reflection formula.
 
 ## Main definitions
 
-* `Gamma.Real.digamma`: the real digamma function `ψ(x) = Γ'(x)/Γ(x)`.
+* `DLMF.Gamma.Real.digamma`: the real digamma function `ψ(x) = Γ'(x)/Γ(x)`.
 
 ## Main results
 
-* `Gamma.Real.digamma_eq_deriv_log`, `Gamma.Real.hasDerivAt_log_Gamma`: `log Γ` has derivative `ψ`
-  on `(0, ∞)`.
-* `Gamma.Real.digamma_eq_re_digamma`: agreement with the real part of Mathlib's `Complex.digamma`.
-* `Gamma.Real.digamma_one`, `Gamma.Real.digamma_nat_add_one`: `ψ(1) = -γ` and `ψ(n+1) = -γ + H_n`
+All names are in the namespace `DLMF.Gamma.Real`.
+
+* `digamma_eq_deriv_log`, `hasDerivAt_log_Gamma`: `log Γ` has derivative `ψ` on `(0, ∞)`.
+* `digamma_eq_re_digamma`: agreement with the real part of Mathlib's `Complex.digamma`.
+* `digamma_one`, `digamma_nat_add_one`: `ψ(1) = -γ` and `ψ(n+1) = -γ + H_n`
   (DLMF 5.4.12, 5.4.14).
-* `Gamma.Real.digamma_add_one`, `Gamma.Real.digamma_add_nat`: the recurrence `ψ(x+1) = ψ(x) + 1/x`
-  (DLMF 5.5.2).
-* `Gamma.Real.digamma_one_sub`: the reflection formula `ψ(1-x) - ψ(x) = π cot(π x)` on `(0, 1)`.
+* `digamma_add_one`, `digamma_add_nat`: the recurrence `ψ(x+1) = ψ(x) + 1/x` (DLMF 5.5.2).
+* `digamma_one_sub`: the reflection formula `ψ(1-x) - ψ(x) = π cot(π x)` on `(0, 1)`.
 
 ## Implementation notes
 
@@ -51,10 +51,17 @@ open _root_.Real
 
 local notation "γ" => eulerMascheroniConstant
 
-/-- The real digamma function `ψ(x) = Γ'(x)/Γ(x)`. -/
+/-- The real digamma function `ψ(x) = Γ'(x)/Γ(x)` (DLMF 5.2.2), for every real `x`. At the poles
+`x = 0, -1, -2, …` Mathlib's `Real.Gamma` is `0`, so `ψ` takes the junk value `0` there. It is
+TauCeti's `Real.digamma = logDeriv Gamma` (`DLMF.Gamma.Real.digamma_eq_realDigamma` in
+`DLMF.Gamma.Basic.DigammaBridge`). -/
 @[expose]
 def digamma (x : ℝ) : ℝ :=
   deriv Gamma x / Gamma x
+
+/-- Unfolding lemma for `digamma`: `ψ(x) = Γ'(x)/Γ(x)`. -/
+theorem digamma_def (x : ℝ) : digamma x = deriv Gamma x / Gamma x :=
+  rfl
 
 /-- For `x > 0`, `ψ(x)` is the derivative of `log Γ` at `x`. -/
 theorem digamma_eq_deriv_log {x : ℝ} (hx : 0 < x) :

@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Lerch.LogarithmicExpansion
+public import DLMF.Zeta.Basic.Polylog
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.Lerch.LogarithmicExpansion
+import DLMF.Zeta.Hurwitz.SeriesAndContinuation
 
 /-!
 # The regular logarithmic series of the principal polylogarithm
@@ -13,6 +17,10 @@ public import DLMF.Zeta.Lerch.LogarithmicExpansion
 Specializing Lerch's expansion at parameter one gives the regular part of the
 polylogarithm at `z = 1`. The singular term is expressed using `-log z`, which retains
 the principal branch on the negative real axis.
+
+## Main results
+
+* `hasSum_regularized`: the regular Taylor series of the polylogarithm in `ln z`.
 -/
 
 public noncomputable section

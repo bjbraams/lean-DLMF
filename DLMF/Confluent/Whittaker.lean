@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.BasicProperties
 public import DLMF.Confluent.Basic.WhittakerLogarithmic
+public import DLMFMathlib.Analysis.ODE.Wronskian
+import DLMF.Confluent.BasicProperties.Wronskians
+import Carlson.TwoVariable.R.ElementaryValues
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 
 /-!
 # Whittaker functions
@@ -49,8 +57,7 @@ theorem whittakerW_zero_half {z : ℂ} (hz : z ≠ 0) :
   norm_num [whittakerW, hU, cpow_neg_one]
   field [hz]
 
-/-- Identity under the stated parameter and domain assumptions: `kummerM a b z = exp (z / 2) * z ^
-(-b / 2) * whittakerM (b / 2 - a) (b / 2 - 1 / 2) z`. -/
+/-- `M(a,b,z) = e^{z/2} z^{-b/2} M_{b/2-a, b/2-1/2}(z)` for `z` in the slit plane (DLMF 13.14.4). -/
 @[dlmf 13.14.E4]
 theorem kummerM_eq_whittakerM {a b z : ℂ} (hz : z ∈ slitPlane)
     :
@@ -77,8 +84,7 @@ theorem kummerM_eq_whittakerM {a b z : ℂ} (hz : z ∈ slitPlane)
     _ = exp (z / 2) * z ^ (-b / 2) *
           (exp (-z / 2) * z ^ (b / 2) * kummerM a b z) := by ring
 
-/-- Identity under the stated parameter and domain assumptions: `kummerU a b z = exp (z / 2) * z ^
-(-b / 2) * whittakerW (b / 2 - a) (b / 2 - 1 / 2) z`. -/
+/-- `U(a,b,z) = e^{z/2} z^{-b/2} W_{b/2-a, b/2-1/2}(z)` for `z` in the slit plane (DLMF 13.14.5). -/
 @[dlmf 13.14.E5]
 theorem kummerU_eq_whittakerW {a b z : ℂ} (hz : z ∈ slitPlane) :
     kummerU a b z =
@@ -243,8 +249,8 @@ theorem whittakerW_continuation {κ μ z : ℂ} (m : ℤ) (hz : z ∈ slitPlane)
     exp (-2 * m * μ * π * I) by linear_combination ht]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))
-(fun z => whittakerM κ μ z - z ^ (μ + 1 / 2)) (fun z => z ^ (μ + 3 / 2))`. -/
+/-- `M_{κ,μ}(z) = z^{μ+1/2} + O(z^{μ+3/2})` as `z → 0`, `z ≠ 0`, for `2μ ∉ -ℕ - 1`
+(DLMF 13.14.14). -/
 @[dlmf 13.14.E14]
 theorem isBigO_whittakerM_at_zero {κ μ : ℂ} (hμ : ∀ k : ℕ, 2 * μ ≠ -k - 1) :
     Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))
@@ -303,8 +309,7 @@ theorem differentiableAt_kummerU (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     DifferentiableAt ℂ (kummerU a b) z :=
   (differentiableOn_kummerU a b).differentiableAt (isOpen_slitPlane.mem_nhds hz)
 
-/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (whittakerM κ μ)
-(whittakerM κ (-μ)) z = -2 * μ`. -/
+/-- `𝒲{M_{κ,μ}, M_{κ,-μ}}(z) = -2μ` for `z` in the slit plane and `1 ± 2μ ∉ -ℕ` (DLMF 13.14.25). -/
 @[dlmf 13.14.E25]
 theorem wronskian_whittakerM {κ μ z : ℂ} (hz : z ∈ slitPlane)
     (hμ : ∀ k : ℕ, 1 + 2 * μ ≠ -k) (hμ' : ∀ k : ℕ, 1 - 2 * μ ≠ -k) :
@@ -345,8 +350,8 @@ theorem wronskian_whittakerM {κ μ z : ℂ} (hz : z ∈ slitPlane)
   simp only [b] at hp ⊢
   linear_combination (-2 * μ) * (exp (-z) * exp z) * hp + (-2 * μ) * he
 
-/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (whittakerM κ μ)
-(whittakerW κ μ) z = -Gamma (1 + 2 * μ) / Gamma (1 / 2 + μ - κ)`. -/
+/-- `𝒲{M_{κ,μ}, W_{κ,μ}}(z) = -Γ(1+2μ)/Γ(1/2+μ-κ)` for `z` in the slit plane and `1 + 2μ ∉ -ℕ`
+(DLMF 13.14.26). -/
 @[dlmf 13.14.E26]
 theorem wronskian_whittakerM_W {κ μ z : ℂ} (hz : z ∈ slitPlane)
     (hμ : ∀ k : ℕ, 1 + 2 * μ ≠ -k) :
@@ -381,8 +386,8 @@ theorem wronskian_whittakerM_W {κ μ z : ℂ} (hz : z ∈ slitPlane)
   linear_combination (-Gamma (1 + 2 * μ) / Gamma (1 / 2 + μ - κ)) * (exp (-z) * exp z) * hp +
     (-Gamma (1 + 2 * μ) / Gamma (1 / 2 + μ - κ)) * he
 
-/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (whittakerM κ (-μ))
-(whittakerW κ μ) z = -Gamma (1 - 2 * μ) / Gamma (1 / 2 - μ - κ)`. -/
+/-- `𝒲{M_{κ,-μ}, W_{κ,μ}}(z) = -Γ(1-2μ)/Γ(1/2-μ-κ)` for `z` in the slit plane and `1 - 2μ ∉ -ℕ`
+(DLMF 13.14.28). -/
 @[dlmf 13.14.E28]
 theorem wronskian_whittakerM_neg_W {κ μ z : ℂ} (hz : z ∈ slitPlane)
     (hμ : ∀ k : ℕ, 1 - 2 * μ ≠ -k) :
@@ -462,7 +467,7 @@ theorem whittakerM_jump {κ μ z : ℂ} (hz : z ∈ slitPlane) (hμi : ∀ n : �
     hμi (1 + k) (by push_cast; linear_combination -hk)
   have hnp := whittakerM_neg_argument (κ := κ) hz true hμ'
   have hnm := whittakerM_neg_argument (κ := κ) hz false hμ'
-  simp only [Bool.false_eq_true, ↓reduceIte, one_mul, neg_one_mul, neg_neg, neg_mul,
+  simp only [Bool.false_eq_true, ↓reduceIte, one_mul, neg_neg, neg_mul,
     ← sub_eq_add_neg] at hp hm hnp hnm
   have hGne := Gamma_ne_zero hμ
   have hsin : sin (2 * π * μ) ≠ 0 := by
@@ -519,7 +524,7 @@ theorem whittakerW_jump {κ μ z : ℂ} (hz : z ∈ slitPlane) (hμi : ∀ n : �
   have h := kummerU_jump_all (1 / 2 + μ - κ) (1 + 2 * μ) hz hb
   have hp := whittakerWConnectionOnLog_half_turn κ μ hz0 true
   have hm := whittakerWConnectionOnLog_half_turn κ μ hz0 false
-  simp only [Bool.false_eq_true, ↓reduceIte, one_mul, neg_one_mul, neg_neg, neg_mul,
+  simp only [Bool.false_eq_true, ↓reduceIte, one_mul, neg_mul,
     ← sub_eq_add_neg] at hp hm
   rw [show (1 / 2 + μ - κ) - (1 + 2 * μ) + 1 = 1 / 2 - μ - κ by ring,
     show (1 + 2 * μ) - (1 / 2 + μ - κ) = 1 / 2 + μ - -κ by ring] at h

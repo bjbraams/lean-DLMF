@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.SeriesAndZeros
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Mathlib.Analysis.PSeriesComplex
+public import DLMF.Theta.Basic.Definitions
+import Mathlib.Analysis.PSeriesComplex
+import DLMF.Theta.Basic.Series
 
 /-!
 # Theta functions: integrals (DLMF §20.10)
@@ -58,11 +59,11 @@ private lemma integrableOn_of_hasSum_of_summable_norm {ι : Type*} [Countable ι
   show ∫⁻ x in S, ‖G x‖ₑ < ⊤
   calc ∫⁻ x in S, ‖G x‖ₑ ≤ ∫⁻ x in S, ∑' i, ‖F i x‖ₑ := by
         refine setLIntegral_mono_ae' hS (Eventually.of_forall fun x hx => ?_)
-        rw [← (hpt x hx).tsum_eq]; exact enorm_tsum_le_tsum_enorm
+        rw [← (hpt x hx).tsum_eq]; exact eNorm_tsum_le_tsum_eNorm
     _ = ∑' i, ∫⁻ x in S, ‖F i x‖ₑ :=
-        lintegral_tsum fun i => (hF i).aestronglyMeasurable.enorm
+        lintegral_tsum fun i => (hF i).aestronglyMeasurable.eNorm
     _ = ∑' i, ENNReal.ofReal (∫ x in S, ‖F i x‖) := by
-        congr 1; funext i; exact (ofReal_integral_norm_eq_lintegral_enorm (hF i)).symm
+        congr 1; funext i; exact (ofReal_integral_norm_eq_lintegral_eNorm (hF i)).symm
     _ = ENNReal.ofReal (∑' i, ∫ x in S, ‖F i x‖) :=
         (ENNReal.ofReal_tsum_of_nonneg (fun i => integral_nonneg fun _ => norm_nonneg _) hsum).symm
     _ < ⊤ := ENNReal.ofReal_lt_top
@@ -314,6 +315,10 @@ theorem mellin_jacobiThetaThreeNullTau_sub_one {s : ℂ} (hs : 1 < s.re) :
 /-- `1 - θ₄(0|it)` (helper for 20.10.3). -/
 @[expose]
 noncomputable def oneSubJacobiThetaFourNullI (t : ℝ) : ℂ := 1 - jacobiThetaFourNullTau (I * t)
+
+/-- The defining formula of `oneSubJacobiThetaFourNullI`. -/
+theorem oneSubJacobiThetaFourNullI_def (t : ℝ) :
+    oneSubJacobiThetaFourNullI t = 1 - jacobiThetaFourNullTau (I * t) := rfl
 
 /-- `1/2 ≠ 0` in `UnitAddCircle`. -/
 private lemma unitAddCircle_half_ne_zero : (((1 / 2 : ℝ)) : UnitAddCircle) ≠ 0 := by

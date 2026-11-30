@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Associated.ConjugationAndValues
-public import DLMFMathlib.Analysis.Integral.HyperbolicComparison
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMFMathlib.Analysis.Integral.HyperbolicComparison
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The hyperbolic associated Legendre equation
@@ -32,6 +35,12 @@ noncomputable def value (ν : ℂ) (μ u : ℝ) : ℂ :=
 noncomputable def firstDerivative (ν : ℂ) (μ u : ℝ) : ℂ :=
   (1 - (Real.cosh u / Real.sinh u : ℂ)^2) *
     deriv (associatedP ν (-(μ : ℂ))) (Real.cosh u / Real.sinh u)
+
+/-- The defining equation of `firstDerivative`. -/
+theorem firstDerivative_def (ν : ℂ) (μ u : ℝ) :
+    firstDerivative ν μ u =
+      (1 - (Real.cosh u / Real.sinh u : ℂ)^2) *
+        deriv (associatedP ν (-(μ : ℂ))) (Real.cosh u / Real.sinh u) := rfl
 /-- The first derivative of the pulled-back associated Legendre solution. -/
 lemma hasDerivAt_value (ν : ℂ) (μ : ℝ) {u : ℝ} (hu : 0 < u) :
     HasDerivAt (value ν μ) (firstDerivative ν μ u) u := by
@@ -86,7 +95,7 @@ lemma exp_mul_firstDerivative (ν : ℂ) (μ : ℝ) {u : ℝ} (hu : 0 < u) :
       (ν+1)*(-ν)/2 * (1-(Real.cosh u / Real.sinh u : ℂ)^2) *
         regularizedGaussHypergeometric (ν+2) (-ν+1) (2+μ)
           ((1-(Real.cosh u / Real.sinh u : ℂ))/2) := by
-  have hh := (hasDerivAt_associatedP_aux (ν+1) (-ν) (1-(-(μ : ℂ))) (-(μ : ℂ))
+  have hh := (hasDerivAt_associatedP_form (ν+1) (-ν) (1-(-(μ : ℂ))) (-(μ : ℂ))
     (Complex.cosh_div_sinh_sub_one_mem_slitPlane hu)).deriv
   change deriv (associatedP ν (-(μ : ℂ))) (Real.cosh u/Real.sinh u) = _ at hh
   simp only [sub_neg_eq_add] at hh

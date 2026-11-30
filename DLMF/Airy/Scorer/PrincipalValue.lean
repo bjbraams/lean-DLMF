@@ -5,9 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Airy.Bessel
+public import DLMF.Airy.Framework
 import DLMF.Core.PrincipalValue
-
-public import DLMF.Airy.Scorer.RealZeros
+import DLMF.Airy.Zeros.RealAndAi
+import DLMFMathlib.Analysis.Integral.PrincipalValue
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Airy.Basic.Properties
 
 /-!
 # The Scorer principal-value representation
@@ -24,7 +28,7 @@ at positive real arguments. Airy bounds control the endpoint singularity of
 
 public noncomputable section
 
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
+open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology Nat
 open DLMF.Core
 

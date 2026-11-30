@@ -6,8 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-public import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Asymptotics.Lemmas
 
 /-!
 # Truncated expansions of inverse and algebraic functions
@@ -18,17 +17,17 @@ for a polynomial identity satisfied by `F`.
 
 ## Main results
 
-* `invSer_isBigO_sub_of_pow_sub`: if `A → a ≠ 0`, `B → a` and `A^n - B^n = O(φ)`, then
+* `Asymptotics.IsBigO.sub_of_pow_sub`: if `A → a ≠ 0`, `B → a` and `A^n - B^n = O(φ)`, then
   `A - B = O(φ)` (roots of algebraic relations, e.g. square and unitCube roots).
-* `invSer_isBigO_sub_of_leftInverse`: if `g` is a left inverse of `f` near `x₀` with a strict
-  derivative at `f x₀`, then for any approximant `P → x₀` of `g ∘ h`,
+* `Asymptotics.isBigO_sub_comp_of_leftInverse`: if `g` is a left inverse of `f` near `x₀` with a
+  strict derivative at `f x₀`, then for any approximant `P → x₀` of `g ∘ h`,
   `P - g ∘ h = O(f ∘ P - h)`: a candidate expansion of an inverse function is verified by
   substituting it into `f`.
-* `invSer_isBigO_pow_of_eq_mul`: a function of the form `y^n · q(y)` with `q` bounded near the
-  point is `O(y^n)`.
+* `Asymptotics.isBigO_pow_of_eventuallyEq_pow_mul`: a function of the form `y^n · q(y)` with `q`
+  bounded near the point is `O(y^n)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Topology Asymptotics
 
@@ -38,7 +37,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {α : Type*} {l : Filter 
 
 /-- Roots of algebraic relations: if `A → a ≠ 0`, `B → a` and `A^n - B^n = O(φ)` (with
 `n ≠ 0` in characteristic zero), then `A - B = O(φ)`. -/
-theorem invSer_isBigO_sub_of_pow_sub [CharZero 𝕜] {A B : α → 𝕜} {a : 𝕜}
+theorem Asymptotics.IsBigO.sub_of_pow_sub [CharZero 𝕜] {A B : α → 𝕜} {a : 𝕜}
     {φ : α → 𝕜} {n : ℕ} (hn : n ≠ 0) (ha : a ≠ 0) (hA : Tendsto A l (𝓝 a))
     (hB : Tendsto B l (𝓝 a)) (h : (fun z => A z ^ n - B z ^ n) =O[l] φ) :
     (fun z => A z - B z) =O[l] φ := by
@@ -61,8 +60,8 @@ theorem invSer_isBigO_sub_of_pow_sub [CharZero 𝕜] {A B : α → 𝕜} {a : �
   rfl
 
 /-- A function of the form `y^n · q(y)` with `q` bounded is `O(y^n)`. -/
-theorem invSer_isBigO_pow_of_eq_mul {f q : α → 𝕜} {y : α → 𝕜} (n : ℕ)
-    (hq : q =O[l] (fun _ => (1 : 𝕜))) (hf : ∀ᶠ z in l, f z = y z ^ n * q z) :
+theorem Asymptotics.isBigO_pow_of_eventuallyEq_pow_mul {f q : α → 𝕜} {y : α → 𝕜}
+    (n : ℕ) (hq : q =O[l] (fun _ => (1 : 𝕜))) (hf : ∀ᶠ z in l, f z = y z ^ n * q z) :
     f =O[l] (fun z => y z ^ n) := by
   refine (((isBigO_refl (fun z => y z ^ n) l).mul hq).congr' (hf.mono fun z hz => hz.symm)
     (Eventually.of_forall fun _ => rfl)).trans ?_
@@ -71,7 +70,7 @@ theorem invSer_isBigO_pow_of_eq_mul {f q : α → 𝕜} {y : α → 𝕜} (n : �
 /-- Verifying an expansion of an inverse function by substitution. If `g` is a left inverse of
 `f` near `x₀`, strictly differentiable at `y₀ = f x₀`, `f` is continuous at `x₀`, and `P → x₀`,
 `h → y₀`, then `P - g ∘ h = O(f ∘ P - h)`. -/
-theorem invSer_isBigO_sub_of_leftInverse {f g : 𝕜 → 𝕜} {x₀ g' : 𝕜}
+theorem Asymptotics.isBigO_sub_comp_of_leftInverse {f g : 𝕜 → 𝕜} {x₀ g' : 𝕜}
     (hg : HasStrictDerivAt g g' (f x₀)) (hgf : ∀ᶠ x in 𝓝 x₀, g (f x) = x)
     (hf : ContinuousAt f x₀) {P h : α → 𝕜} (hP : Tendsto P l (𝓝 x₀))
     (hh : Tendsto h l (𝓝 (f x₀))) :

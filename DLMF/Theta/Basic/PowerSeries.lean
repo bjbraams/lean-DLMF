@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Lattice coefficients and convergence radii for theta power series
@@ -41,11 +42,20 @@ Iterated sum, inner over `m`. -/
 def thetaDelta (k : ℕ) (τ : ℂ) : ℂ :=
   ∑' n : ℤ, ∑' m : ℤ, if m = 0 ∧ n = 0 then 0 else ((m : ℂ) + n * τ) ^ (-(k : ℤ))
 
+/-- The defining formula of `thetaDelta`. -/
+theorem thetaDelta_def (k : ℕ) (τ : ℂ) :
+    thetaDelta k τ =
+      ∑' n : ℤ, ∑' m : ℤ, if m = 0 ∧ n = 0 then 0 else ((m : ℂ) + n * τ) ^ (-(k : ℤ)) := rfl
+
 /-- DLMF 20.6.7: `α_k(τ) = ∑_n ∑_m (m - 1/2 + nτ)^{-k}` (`k = 2j`). -/
 @[expose,
   dlmf 20.6.E7]
 def thetaAlpha (k : ℕ) (τ : ℂ) : ℂ :=
   ∑' n : ℤ, ∑' m : ℤ, ((m : ℂ) - 1 / 2 + n * τ) ^ (-(k : ℤ))
+
+/-- The defining formula of `thetaAlpha`. -/
+theorem thetaAlpha_def (k : ℕ) (τ : ℂ) :
+    thetaAlpha k τ = ∑' n : ℤ, ∑' m : ℤ, ((m : ℂ) - 1 / 2 + n * τ) ^ (-(k : ℤ)) := rfl
 
 /-- DLMF 20.6.8: `β_k(τ) = ∑_n ∑_m (m - 1/2 + (n - 1/2)τ)^{-k}` (`k = 2j`). -/
 @[expose,
@@ -53,11 +63,19 @@ def thetaAlpha (k : ℕ) (τ : ℂ) : ℂ :=
 def thetaBeta (k : ℕ) (τ : ℂ) : ℂ :=
   ∑' n : ℤ, ∑' m : ℤ, ((m : ℂ) - 1 / 2 + (n - 1 / 2) * τ) ^ (-(k : ℤ))
 
+/-- The defining formula of `thetaBeta`. -/
+theorem thetaBeta_def (k : ℕ) (τ : ℂ) :
+    thetaBeta k τ = ∑' n : ℤ, ∑' m : ℤ, ((m : ℂ) - 1 / 2 + (n - 1 / 2) * τ) ^ (-(k : ℤ)) := rfl
+
 /-- DLMF 20.6.9: `γ_k(τ) = ∑_n ∑_m (m + (n - 1/2)τ)^{-k}` (`k = 2j`). -/
 @[expose,
   dlmf 20.6.E9]
 def thetaGamma (k : ℕ) (τ : ℂ) : ℂ :=
   ∑' n : ℤ, ∑' m : ℤ, ((m : ℂ) + (n - 1 / 2) * τ) ^ (-(k : ℤ))
+
+/-- The defining formula of `thetaGamma`. -/
+theorem thetaGamma_def (k : ℕ) (τ : ℂ) :
+    thetaGamma k τ = ∑' n : ℤ, ∑' m : ℤ, ((m : ℂ) + (n - 1 / 2) * τ) ^ (-(k : ℤ)) := rfl
 
 /-- Infimum of the norms of the points `π(m + nτ)` with `(m,n) ≠ (0,0)`. In the upper
 half-plane this is the distance to the nearest nonzero lattice point, and is the
@@ -68,12 +86,21 @@ functions require the distances to their shifted zero lattices. -/
 def thetaLatticeMinNorm (τ : ℂ) : ℝ :=
   ⨅ p : {p : ℤ × ℤ // p ≠ 0}, ‖((p.1.1 : ℂ) + p.1.2 * τ) * π‖
 
+/-- The defining formula of `thetaLatticeMinNorm`. -/
+theorem thetaLatticeMinNorm_def (τ : ℂ) :
+    thetaLatticeMinNorm τ = ⨅ p : {p : ℤ × ℤ // p ≠ 0}, ‖((p.1.1 : ℂ) + p.1.2 * τ) * π‖ := rfl
+
 /-- Infimum of the distances from zero to the points of the shifted lattice
 `π(m - u + (n - v)τ)`. The shifts `(1/2,0)`, `(1/2,1/2)` and `(0,1/2)` give the
 logarithmic power-series radii for `θ₂`, `θ₃` and `θ₄`, respectively. -/
 @[expose]
 def thetaShiftedLatticeMinNorm (u v : ℝ) (τ : ℂ) : ℝ :=
   ⨅ p : ℤ × ℤ, ‖(((p.1 : ℂ) - u) + ((p.2 : ℂ) - v) * τ) * π‖
+
+/-- The defining formula of `thetaShiftedLatticeMinNorm`. -/
+theorem thetaShiftedLatticeMinNorm_def (u v : ℝ) (τ : ℂ) :
+    thetaShiftedLatticeMinNorm u v τ = ⨅ p : ℤ × ℤ, ‖(((p.1 : ℂ) - u) + ((p.2 : ℂ) - v) * τ) * π‖ :=
+  rfl
 
 /-- The shifted-lattice distance is nonnegative. -/
 lemma thetaShiftedLatticeMinNorm_nonneg (u v : ℝ) (τ : ℂ) :

@@ -6,10 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Summability.Basic
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.OneSubCosIntegral
-public import TauCeti.Analysis.Fourier.ExpNegAbs
-public import DLMFMathlib.MeasureTheory.Integral.ApproximateIdentity
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.OneSubCosIntegral
+import TauCeti.Analysis.Fourier.ExpNegAbs
+import DLMFMathlib.MeasureTheory.Integral.ApproximateIdentity
 
 /-!
 # Summability of integrals and of Fourier integrals (DLMF §1.15(iv)–(v))
@@ -741,7 +741,6 @@ theorem differentiableOn_poissonCauchyIntegral {f : ℝ → ℝ} (hf : Integrabl
     apply integral_congr_ae
     filter_upwards [] with t
     congr 1
-    push_cast
     linear_combination Complex.re_add_im z
   rw [heq]
   exact hI.const_mul _

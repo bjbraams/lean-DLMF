@@ -4,9 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.JacobiElliptic.ModulusInversion
-public import DLMFMathlib.Analysis.Asymptotics.SparsePowerSeries
-import Mathlib.Tactic
+
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMFMathlib.Analysis.Asymptotics.SparsePowerSeries
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Elliptic.Complete
+import DLMF.Theta.Basic.Series
+import DLMF.JacobiElliptic.Basic.ThetaShifts
 
 /-!
 # Asymptotic expansions of the elliptic nome

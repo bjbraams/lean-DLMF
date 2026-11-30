@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.KummerProperties
+public import DLMF.Confluent.Basic.KummerM
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import DLMF.Confluent.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Confluence of Gauss's function with a shifted large parameter

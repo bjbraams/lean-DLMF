@@ -6,32 +6,39 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Continuous complex characters of the real line and positive ray
 
-The elementary character classifications of Andrews, Askey and Roy,
-*Special Functions*, Theorem 1.10.1 and Corollary 1.10.2. The trivial character
-is retained, and continuity of multiplicative characters is explicit.
+The elementary character classifications of Andrews, Askey and Roy, *Special Functions*,
+Theorem 1.10.1 and Corollary 1.10.2 (§1.10, pp. 39–42). The trivial character is retained,
+and continuity of multiplicative characters is explicit.
+
+## Main results
+
+* `Complex.character_real_eq_exp`: a character of `(ℝ, +)` differentiable at `0` is
+  `x ↦ exp (c x)`.
+* `Complex.character_pos_eq_cpow`: a continuous character of `(ℝ_{>0}, ·)` is `x ↦ x ^ c`.
 -/
 
-@[expose] public section
+public section
 
 namespace Complex
 
-/-- A nonvanishing multiplicative solution of the additive real Cauchy equation,
-differentiable at zero, is an exponential. Andrews–Askey–Roy, *Special Functions*,
-Theorem 1.10.1 (synopsis AAR-1.10.1–1.10.11). -/
-theorem character_real_eq_exp (f : ℝ → ℂ) (hzero : ∀ x : ℝ, f x ≠ 0)
+/-- A solution `f : ℝ → ℂ` of `f (x + y) = f x f y` that is nonzero at one point and
+differentiable at `0` is the exponential `x ↦ exp (f'(0) x)`. Andrews–Askey–Roy, *Special
+Functions*, Theorem 1.10.1 (§1.10, pp. 39–42). Nonvanishing at one point forces `f 0 = 1` and
+`f x ≠ 0` everywhere. -/
+theorem character_real_eq_exp (f : ℝ → ℂ) (hzero : ∃ x₀ : ℝ, f x₀ ≠ 0)
     (hadd : ∀ x y : ℝ, f (x + y) = f x * f y)
     (hdiff : DifferentiableAt ℝ f 0) :
     ∀ x : ℝ, f x = exp (deriv f 0 * x) := by
   sorry
 
 /-- A continuous nonvanishing multiplicative character of positive real numbers is a
-complex power. Andrews–Askey–Roy, *Special Functions*, Corollary 1.10.2
-(synopsis AAR-1.10.1–1.10.11). Powers use the real logarithm of the positive input. -/
+complex power `x ↦ x ^ c`. Andrews–Askey–Roy, *Special Functions*, Corollary 1.10.2
+(§1.10, pp. 39–42). Powers use the real logarithm of the positive input. -/
 theorem character_pos_eq_cpow (g : ℝ → ℂ)
     (hzero : ∀ x : ℝ, 0 < x → g x ≠ 0)
     (hmul : ∀ x y : ℝ, 0 < x → 0 < y → g (x * y) = g x * g y)

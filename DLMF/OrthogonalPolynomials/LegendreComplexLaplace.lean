@@ -5,17 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.CircleIntegral
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 import DLMF.OrthogonalPolynomials.JacobiContinuation
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import DLMF.OrthogonalPolynomials.PolynomialContinuation
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # Complex Laplace integral and growth bound for Legendre polynomials
 
 Olver, *Asymptotics and Special Functions*, Chapter 2, (7.19) and
-Exercise 7.9, pp. 51–52, synopsis O-2.18. Either square root is allowed.
+Exercise 7.9, pp. 51–52. Either square root is allowed.
 The complex Laplace integral satisfies the Legendre recurrence by integration by parts.
 Its exponential convex combination gives the complex hyperbolic-cosine growth bound.
 The Rodrigues numerator derivative follows from the normalized Jacobi coefficient identity
@@ -31,7 +36,7 @@ open scoped Topology Real
 namespace DLMF.OrthogonalPolynomials
 
 /-- The complex angular representation depends only on the square of the chosen root.
-Olver, Chapter 2, (7.19), synopsis O-2.18. -/
+Olver, Chapter 2, (7.19). -/
 theorem legendrePolynomialP_eq_laplace_integral_complex (n : ℕ) (z s : ℂ)
     (hs : s ^ 2 = z ^ 2 - 1) :
     legendrePolynomialP n z = (Real.pi : ℂ)⁻¹ *
@@ -110,7 +115,7 @@ theorem legendrePolynomialP_eq_laplace_integral_complex (n : ℕ) (z s : ℂ)
     linear_combination -(Real.pi : ℂ) * hP
 
 /-- The hyperbolic-cosine growth bound for complex Legendre polynomials.
-Olver, Chapter 2, Exercise 7.9, synopsis O-2.18. -/
+Olver, Chapter 2, Exercise 7.9. -/
 theorem norm_legendrePolynomialP_cosh_le (n : ℕ) (α β : ℝ) :
     ‖legendrePolynomialP n (Complex.cosh (α + Complex.I * β))‖ ≤
       Real.exp ((n : ℝ) * |α|) := by
@@ -184,7 +189,7 @@ theorem iteratedDeriv_legendreRodrigues_numerator (n : ℕ) (z : ℂ) :
     jacobiExtended_eq_jacobiPolynomialP (by norm_num : -1 < (0 : ℂ).re)] using h
 
 /-- The Rodrigues–Cauchy contour formula on any positively oriented circle about `z`.
-Olver, Chapter 2, (7.19), synopsis O-2.18. -/
+Olver, Chapter 2, (7.19). -/
 theorem legendrePolynomialP_eq_circleIntegral (n : ℕ) (z : ℂ) {R : ℝ} (hR : 0 < R) :
     legendrePolynomialP n z = (2 : ℂ)⁻¹ ^ n / (2 * Real.pi * I) *
       circleIntegral (fun t => (t ^ 2 - 1) ^ n / (t - z) ^ (n + 1)) z R := by

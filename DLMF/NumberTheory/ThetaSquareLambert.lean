@@ -6,8 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.NumberTheory.Basic.GeneratingFunctions
-public import DLMF.QSeries.Identities
-public import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
+public import DLMF.QSeries.Basic.Series
+import DLMF.QSeries.Identities
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # The square of `ϑ` as a Lambert series (DLMF §27.13(iv))

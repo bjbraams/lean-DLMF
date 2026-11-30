@@ -8,11 +8,9 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Analytic.Order
-public import Mathlib.Data.Set.Card.Arithmetic
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+import Mathlib.Data.Set.Card.Arithmetic
 import TauCeti.Analysis.Complex.Conformal.Hurwitz
 import TauCeti.Analysis.Analytic.IsolatedZeros
-import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # Stability of positive real zeros under locally uniform convergence

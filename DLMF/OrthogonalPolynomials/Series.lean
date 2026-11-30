@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
+public import DLMF.OrthogonalPolynomials.Series.HermiteGenerating
 public import DLMF.OrthogonalPolynomials.Series.JacobiParameterSeries
+public import DLMF.OrthogonalPolynomials.Series.Connection
 public import DLMF.OrthogonalPolynomials.Series.BrafmanAndWeighted
 public import DLMF.OrthogonalPolynomials.Series.AdjacentJacobi
 

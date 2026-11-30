@@ -7,6 +7,7 @@ module -- shake: keep-all
 
 public import DLMF.Struve.Representations
 public import DLMF.Struve.Lommel
+public import DLMF.Struve.LommelSeries
 public import DLMF.Struve.AngerWeber
 public import DLMF.Struve.Asymptotics
 public import DLMF.Struve.Computation
@@ -14,6 +15,7 @@ public import DLMF.Struve.Coefficients
 public import DLMF.Struve.SeriesAndEquations
 public import DLMF.Struve.Poisson
 public import DLMF.Struve.Properties
+public import DLMF.Struve.HalfIntegerOrders
 public import DLMF.Struve.AsymptoticTools
 public import DLMF.Struve.TurningTools
 public import DLMF.Struve.BarnesTools

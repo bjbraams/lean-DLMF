@@ -5,11 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.Classical
-public import Mathlib.Topology.UniformSpace.UniformConvergence
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 import DLMF.OrthogonalPolynomials.GegenbauerPoisson
-import Mathlib.Tactic
 
 /-!
 # Uniform Gegenbauer expansion of the ball Poisson kernel
@@ -24,8 +21,8 @@ public section
 namespace DLMF.SphericalHarmonics
 
 /-- The Poisson-kernel Gegenbauer series converges uniformly for `|r| ≤ R < 1` and
-`-1 ≤ t ≤ 1`. Andrews–Askey–Roy, *Special Functions*, Theorem 9.9.1, pp. 463–464
-(synopsis AAR-9.9.1). Surface measure is normalized to probability in this kernel. -/
+`-1 ≤ t ≤ 1`. Andrews–Askey–Roy, *Special Functions*, Theorem 9.9.1, pp. 463–464.
+Surface measure is normalized to probability in this kernel. -/
 theorem tendstoUniformlyOn_poissonKernel_gegenbauer {n : ℕ} (hn : 3 ≤ n)
     {R : ℝ} (hR : 0 ≤ R) (hRone : R < 1) :
     let lam : ℂ := ((n : ℂ) - 2) / 2

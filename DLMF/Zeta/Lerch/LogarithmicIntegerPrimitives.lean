@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Lerch.LogarithmicKernel
-public import DLMFMathlib.Analysis.Complex.StarPrimitive
+import DLMFMathlib.Analysis.Complex.StarPrimitive
+import Mathlib.Analysis.Complex.TaylorSeries
 
 /-!
 # Successive primitives for the integer-order Lerch expansion
@@ -15,6 +16,13 @@ Starting from the regularized order-zero function and a holomorphic order-one ba
 normalized segment primitives produce the higher positive integer orders. Their constants
 are Hurwitz zeta values; the order-one constant is zero. Consequently their Taylor series
 omit exactly the coefficient at index `m - 1`, as in DLMF 25.14.3_2.
+
+## Main results
+
+* `integerRegularized`: the normalized primitives.
+* `hasDerivAt_integerRegularized`, `iteratedDeriv_integerRegularized_zero`: their derivatives
+  and Taylor coefficients.
+* `hasSum_integerRegularized`: their Taylor expansion with the pole term omitted.
 -/
 
 public noncomputable section
@@ -30,6 +38,21 @@ def integerRegularized (a : ℂ) (b : ℂ → ℂ) : ℕ → ℂ → ℂ
   | 1 => b
   | n + 2 => fun w => hurwitzZetaComplex (n + 2) a +
       w * ∫ t in (0 : ℝ)..1, integerRegularized a b (n + 1) (t * w)
+
+/-- The order-zero normalized primitive is `regularized 0 a`. -/
+theorem integerRegularized_order_zero (a : ℂ) (b : ℂ → ℂ) :
+    integerRegularized a b 0 = regularized 0 a :=
+  rfl
+
+/-- The order-one normalized primitive is the base `b`. -/
+theorem integerRegularized_order_one (a : ℂ) (b : ℂ → ℂ) : integerRegularized a b 1 = b :=
+  rfl
+
+/-- The recursion defining the normalized primitive of order `n + 2`. -/
+theorem integerRegularized_order_add_two (a : ℂ) (b : ℂ → ℂ) (n : ℕ) (w : ℂ) :
+    integerRegularized a b (n + 2) w = hurwitzZetaComplex (n + 2) a +
+      w * ∫ t in (0 : ℝ)..1, integerRegularized a b (n + 1) (t * w) :=
+  rfl
 
 /-- The normalized primitives have the prescribed values at the origin. -/
 theorem integerRegularized_zero {a : ℂ} (ha : 0 < a.re) {b : ℂ → ℂ} (hb : b 0 = 0)

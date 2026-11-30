@@ -5,15 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Fourier.PoissonSummation
+import Mathlib.Analysis.Fourier.PoissonSummation
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
 public import DLMFMathlib.Analysis.Fourier.CosinePartialSumKernel
+public import Mathlib.Analysis.Fourier.FourierTransform
+public import Mathlib.Analysis.Fourier.AddCircle
 import DLMFMathlib.Analysis.Fourier.CosineKernelConvergence
 import DLMFMathlib.Algebra.BigOperators
 import DLMFMathlib.Analysis.BoundedVariation.Sampling
 import DLMFMathlib.Analysis.BoundedVariation.Series
-import Mathlib.Topology.Order.Compact
-import Mathlib.Tactic
 
 /-!
 # Periodization of integrable functions of bounded variation

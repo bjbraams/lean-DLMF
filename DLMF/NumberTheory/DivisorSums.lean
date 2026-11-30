@@ -6,7 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.NumberTheory.Basic.GeneratingFunctions
-public import DLMF.NumberTheory.Inversion
+public import DLMF.NumberTheory.Basic.Functions
+import DLMF.NumberTheory.Inversion
+import DLMF.NumberTheory.DirichletSeries
+import DLMF.NumberTheory.Functions
 
 /-!
 # Divisor sums and Lambert series (DLMF §§27.6–27.7)

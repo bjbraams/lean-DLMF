@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.LagrangeBurmann
-public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import DLMFMathlib.Analysis.Complex.LagrangeBurmann
+import Mathlib.Analysis.Complex.RemovableSingularity
 
 /-!
 # The Lagrange inversion theorem
@@ -33,7 +36,7 @@ is a contraction on a fixed closed disc, so `g` has no zeros there; and
 `[tⁿ⁺¹](F Ψⁿ⁺¹) = [tⁿ](G' Ψⁿ⁺¹) / (n + 1)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Metric Set Filter MeasureTheory
 open scoped Real Topology Nat NNReal ENNReal
@@ -79,6 +82,119 @@ private theorem iteratedDeriv_succ_lagrange_aux {A Ψ : ℂ → ℂ} (hA : Analy
   ring
 
 
+/-- Smallness step of the Lagrange inversion theorem: given a bound `K` for `dslope h 0` on the
+closed disc of radius `r` and `M, M' ≥ 0`, every `w` near `0` lies in the disc, `h w = w D(w)`,
+and `ζ = h w` satisfies `‖ζ‖ (M + 1) < r / 2` and `‖ζ‖ (M' + 1) < 1`. -/
+private theorem lagrangeInversion_eventually_small {h : ℂ → ℂ} (h0 : h 0 = 0) {r K M M' : ℝ}
+    (hr : 0 < r) (hK0 : 0 ≤ K) (hM0 : 0 ≤ M) (hM'0 : 0 ≤ M')
+    (hK : ∀ t ∈ closedBall (0 : ℂ) r, ‖dslope h 0 t‖ ≤ K) :
+    ∃ ε > 0, ∀ w : ℂ, ‖w‖ < ε → ‖w‖ < r / 2 ∧ h w = w * dslope h 0 w ∧
+      ‖h w‖ * (M + 1) < r / 2 ∧ ‖h w‖ * (M' + 1) < 1 := by
+  refine ⟨min (r / 2) (min (r / (2 * (K + 1) * (M + 1))) (1 / (2 * (K + 1) * (M' + 1)))),
+    by positivity, fun w hw => ?_⟩
+  have hw1 : ‖w‖ < r / 2 := hw.trans_le (min_le_left _ _)
+  have hw2 : ‖w‖ < r / (2 * (K + 1) * (M + 1)) :=
+    hw.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+  have hw3 : ‖w‖ < 1 / (2 * (K + 1) * (M' + 1)) :=
+    hw.trans_le ((min_le_right _ _).trans (min_le_right _ _))
+  have hwB : w ∈ closedBall (0 : ℂ) r := by
+    rw [mem_closedBall, dist_zero_right]; linarith
+  have hζ : h w = w * dslope h 0 w := by
+    have := sub_smul_dslope h 0 w
+    rw [h0, sub_zero, sub_zero, smul_eq_mul] at this
+    exact this.symm
+  have hζn : ‖h w‖ ≤ ‖w‖ * (K + 1) := by
+    rw [hζ, norm_mul]
+    exact mul_le_mul_of_nonneg_left ((hK w hwB).trans (by linarith)) (norm_nonneg _)
+  have hζM : ‖h w‖ * (M + 1) < r / 2 := by
+    have h1 : ‖w‖ * (K + 1) * (M + 1) < r / 2 := by
+      rw [lt_div_iff₀ (by positivity)] at hw2
+      nlinarith
+    calc ‖h w‖ * (M + 1) ≤ ‖w‖ * (K + 1) * (M + 1) :=
+          mul_le_mul_of_nonneg_right hζn (by linarith)
+      _ < r / 2 := h1
+  have hζM' : ‖h w‖ * (M' + 1) < 1 := by
+    have h1 : ‖w‖ * (K + 1) * (M' + 1) < 1 / 2 := by
+      rw [lt_div_iff₀ (by positivity)] at hw3
+      nlinarith
+    calc ‖h w‖ * (M' + 1) ≤ ‖w‖ * (K + 1) * (M' + 1) :=
+          mul_le_mul_of_nonneg_right hζn (by linarith)
+      _ < 1 := by linarith
+  exact ⟨hw1, hζ, hζM, hζM'⟩
+
+/-- Contraction step of Lagrange inversion: if `Ψ` is differentiable on an open `U` containing
+the closed disc of radius `r`, `‖Ψ'‖ ≤ M'` on the disc, `‖ζ‖ (M' + 1) < 1`, and `w` in the disc
+solves `w = ζ Ψ(w)`, then `dslope (t ↦ t - ζ Ψ(t)) w` has no zeros on the disc. -/
+theorem dslope_sub_const_mul_ne_zero {Ψ : ℂ → ℂ} {U : Set ℂ} (hUo : IsOpen U) {r M' : ℝ}
+    (hsub : closedBall (0 : ℂ) r ⊆ U) (hΨU : DifferentiableOn ℂ Ψ U)
+    (hM' : ∀ t ∈ closedBall (0 : ℂ) r, ‖deriv Ψ t‖ ≤ M') {ζ w : ℂ}
+    (hwB : w ∈ closedBall (0 : ℂ) r) (hfw : w - ζ * Ψ w = 0) (hζM' : ‖ζ‖ * (M' + 1) < 1) :
+    ∀ t ∈ closedBall (0 : ℂ) r, dslope (fun t => t - ζ * Ψ t) w t ≠ 0 := by
+  have hwU : w ∈ U := hsub hwB
+  set f : ℂ → ℂ := fun t => t - ζ * Ψ t
+  set g := dslope f w with hgdef
+  have hfw' : f w = 0 := hfw
+  have hfac : ∀ t, t - ζ * Ψ t = (t - w) * g t := by
+    intro t
+    have := sub_smul_dslope f w t
+    rw [hfw', sub_zero, smul_eq_mul] at this
+    exact this.symm
+  have hgw : g w = 1 - ζ * deriv Ψ w := by
+    rw [hgdef, dslope_same]
+    exact ((hasDerivAt_id w).sub ((hΨU.differentiableAt (hUo.mem_nhds hwU)).hasDerivAt.const_mul
+      ζ)).deriv
+  intro t ht hgt
+  by_cases htw : t = w
+  · subst htw
+    rw [hgw, sub_eq_zero] at hgt
+    have : ‖ζ * deriv Ψ t‖ < 1 := by
+      rw [norm_mul]
+      calc ‖ζ‖ * ‖deriv Ψ t‖ ≤ ‖ζ‖ * (M' + 1) :=
+            mul_le_mul_of_nonneg_left ((hM' t ht).trans (by linarith)) (norm_nonneg _)
+        _ < 1 := hζM'
+    rw [← hgt, norm_one] at this
+    exact lt_irrefl _ this
+  · have hft : t - ζ * Ψ t = 0 := by rw [hfac t, hgt, mul_zero]
+    have hlip : ‖Ψ t - Ψ w‖ ≤ M' * ‖t - w‖ :=
+      (convex_closedBall (0 : ℂ) r).norm_image_sub_le_of_norm_deriv_le
+        (fun x hx => hΨU.differentiableAt (hUo.mem_nhds (hsub hx))) hM' hwB ht
+    have heq : t - w = ζ * (Ψ t - Ψ w) := by
+      have : w - ζ * Ψ w = 0 := hfw
+      linear_combination hft - this
+    have hpos : 0 < ‖t - w‖ := norm_pos_iff.2 (sub_ne_zero.2 htw)
+    have : ‖t - w‖ ≤ ‖ζ‖ * M' * ‖t - w‖ := by
+      calc ‖t - w‖ = ‖ζ‖ * ‖Ψ t - Ψ w‖ := by rw [heq, norm_mul]
+        _ ≤ ‖ζ‖ * (M' * ‖t - w‖) := mul_le_mul_of_nonneg_left hlip (norm_nonneg _)
+        _ = ‖ζ‖ * M' * ‖t - w‖ := by ring
+    nlinarith [norm_nonneg ζ]
+
+/-- Coefficient step of the Lagrange inversion theorem: the Lagrange–Bürmann series of
+`F(t) = (G(t) - G(0)) (1 - t Ψ'(t) / Ψ(t))` in powers of `ζ` is the series with coefficients
+`(G' Ψⁿ⁺¹)⁽ⁿ⁾(0) / (n + 1)!` of `ζⁿ⁺¹`. -/
+private theorem hasSum_lagrangeInversion_of_lagB {G Ψ F : ℂ → ℂ} {U : Set ℂ} (hUo : IsOpen U)
+    (h0U : (0 : ℂ) ∈ U) (hG : AnalyticAt ℂ G 0) (hΨan : AnalyticAt ℂ Ψ 0)
+    (hΨne : ∀ t ∈ U, Ψ t ≠ 0) (hFdef : ∀ t, F t = (G t - G 0) * (1 - t * deriv Ψ t / Ψ t))
+    {ζ S : ℂ}
+    (key : HasSum (fun n : ℕ => ζ ^ n * (iteratedDeriv n (fun t => F t * Ψ t ^ n) 0 / n !)) S) :
+    HasSum (fun n : ℕ => iteratedDeriv n (fun t => deriv G t * Ψ t ^ (n + 1)) 0 / (n + 1)! *
+      ζ ^ (n + 1)) S := by
+  have key1 := (hasSum_nat_add_iff' 1).2 key
+  have hF0 : F 0 = 0 := by simp [hFdef]
+  simp only [Finset.range_one, Finset.sum_singleton, pow_zero, iteratedDeriv_zero,
+    one_mul, Nat.factorial_zero, Nat.cast_one, div_one, hF0, zero_mul, sub_zero] at key1
+  have hAan : AnalyticAt ℂ (fun t => G t - G 0) 0 := hG.sub analyticAt_const
+  refine key1.congr_fun fun n => ?_
+  have hev : (fun t => F t * Ψ t ^ (n + 1)) =ᶠ[𝓝 0] fun t => (G t - G 0) * Ψ t ^ (n + 1) -
+      t * ((G t - G 0) * deriv Ψ t * Ψ t ^ n) := by
+    filter_upwards [hUo.mem_nhds h0U] with t ht
+    simp only [hFdef]
+    have := hΨne t ht
+    field_simp
+    ring
+  rw [hev.iteratedDeriv_eq, iteratedDeriv_succ_lagrange_aux hAan hΨan n]
+  simp only [deriv_sub_const]
+  ring
+
 /-- **Lagrange inversion theorem** (Bürmann's form). If `h` is analytic at `0`, `h(0) = 0`,
 `h'(0) ≠ 0`, and `G` is analytic at `0`, then for all `w` near `0`
 `G(w) - G(0) = ∑ₙ (G' Ψⁿ⁺¹)⁽ⁿ⁾(0) / (n + 1)! · h(w)ⁿ⁺¹`, where `Ψ(t) = t / h(t)`
@@ -122,39 +238,13 @@ theorem hasSum_lagrangeInversion {h G : ℂ → ℂ} (hh : AnalyticAt ℂ h 0) (
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 h0mem)
   have hM'0 : 0 ≤ M' := (norm_nonneg _).trans (hM' 0 h0mem)
   have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0 h0mem)
-  set ε := min (r / 2) (min (r / (2 * (K + 1) * (M + 1))) (1 / (2 * (K + 1) * (M' + 1))))
-    with hεdef
-  refine ⟨ε, by positivity, fun w hw => ?_⟩
-  have hw1 : ‖w‖ < r / 2 := hw.trans_le (min_le_left _ _)
-  have hw2 : ‖w‖ < r / (2 * (K + 1) * (M + 1)) :=
-    hw.trans_le ((min_le_right _ _).trans (min_le_left _ _))
-  have hw3 : ‖w‖ < 1 / (2 * (K + 1) * (M' + 1)) :=
-    hw.trans_le ((min_le_right _ _).trans (min_le_right _ _))
+  obtain ⟨ε, hε, hsmall⟩ := lagrangeInversion_eventually_small h0 hr hK0 hM0 hM'0 hK
+  refine ⟨ε, hε, fun w hw => ?_⟩
+  obtain ⟨hw1, hζ, hζM, hζM'⟩ := hsmall w hw
   have hwB : w ∈ closedBall (0 : ℂ) r := by
     rw [mem_closedBall, dist_zero_right]; linarith
   have hwU : w ∈ U := hsub hwB
-  set ζ := h w with hζdef
-  have hζ : ζ = w * dslope h 0 w := by
-    have := sub_smul_dslope h 0 w
-    rw [h0, sub_zero, sub_zero, smul_eq_mul] at this
-    exact this.symm
-  have hζn : ‖ζ‖ ≤ ‖w‖ * (K + 1) := by
-    rw [hζ, norm_mul]
-    exact mul_le_mul_of_nonneg_left ((hK w hwB).trans (by linarith)) (norm_nonneg _)
-  have hζM : ‖ζ‖ * (M + 1) < r / 2 := by
-    have h1 : ‖w‖ * (K + 1) * (M + 1) < r / 2 := by
-      rw [lt_div_iff₀ (by positivity)] at hw2
-      nlinarith
-    calc ‖ζ‖ * (M + 1) ≤ ‖w‖ * (K + 1) * (M + 1) :=
-          mul_le_mul_of_nonneg_right hζn (by linarith)
-      _ < r / 2 := h1
-  have hζM' : ‖ζ‖ * (M' + 1) < 1 := by
-    have h1 : ‖w‖ * (K + 1) * (M' + 1) < 1 / 2 := by
-      rw [lt_div_iff₀ (by positivity)] at hw3
-      nlinarith
-    calc ‖ζ‖ * (M' + 1) ≤ ‖w‖ * (K + 1) * (M' + 1) :=
-          mul_le_mul_of_nonneg_right hζn (by linarith)
-      _ < 1 := by linarith
+  set ζ := h w
   set f : ℂ → ℂ := fun t => t - ζ * Ψ t with hfdef
   have hfU : DifferentiableOn ℂ f U := differentiableOn_id.sub (hΨU.const_mul ζ)
   set g := dslope f w with hgdef
@@ -172,31 +262,8 @@ theorem hasSum_lagrangeInversion {h G : ℂ → ℂ} (hh : AnalyticAt ℂ h 0) (
     rw [hgdef, dslope_same]
     exact ((hasDerivAt_id w).sub ((hΨU.differentiableAt (hUo.mem_nhds hwU)).hasDerivAt.const_mul
       ζ)).deriv
-  have hg0 : ∀ t ∈ closedBall (0 : ℂ) r, g t ≠ 0 := by
-    intro t ht hgt
-    by_cases htw : t = w
-    · subst htw
-      rw [hgw, sub_eq_zero] at hgt
-      have : ‖ζ * deriv Ψ t‖ < 1 := by
-        rw [norm_mul]
-        calc ‖ζ‖ * ‖deriv Ψ t‖ ≤ ‖ζ‖ * (M' + 1) :=
-              mul_le_mul_of_nonneg_left ((hM' t ht).trans (by linarith)) (norm_nonneg _)
-          _ < 1 := hζM'
-      rw [← hgt, norm_one] at this
-      exact lt_irrefl _ this
-    · have hft : t - ζ * Ψ t = 0 := by rw [hfac t, hgt, mul_zero]
-      have hlip : ‖Ψ t - Ψ w‖ ≤ M' * ‖t - w‖ :=
-        (convex_closedBall (0 : ℂ) r).norm_image_sub_le_of_norm_deriv_le
-          (fun x hx => hΨU.differentiableAt (hUo.mem_nhds (hsub hx))) hM' hwB ht
-      have heq : t - w = ζ * (Ψ t - Ψ w) := by
-        have : w - ζ * Ψ w = 0 := hfw
-        linear_combination hft - this
-      have hpos : 0 < ‖t - w‖ := norm_pos_iff.2 (sub_ne_zero.2 htw)
-      have : ‖t - w‖ ≤ ‖ζ‖ * M' * ‖t - w‖ := by
-        calc ‖t - w‖ = ‖ζ‖ * ‖Ψ t - Ψ w‖ := by rw [heq, norm_mul]
-          _ ≤ ‖ζ‖ * (M' * ‖t - w‖) := mul_le_mul_of_nonneg_left hlip (norm_nonneg _)
-          _ = ‖ζ‖ * M' * ‖t - w‖ := by ring
-      nlinarith [norm_nonneg ζ]
+  have hg0 : ∀ t ∈ closedBall (0 : ℂ) r, g t ≠ 0 :=
+    dslope_sub_const_mul_ne_zero hUo hsub hΨU hM' hwB hfw hζM'
   set F : ℂ → ℂ := fun t => (G t - G 0) * (1 - t * deriv Ψ t / Ψ t) with hFdef
   have hFU : DifferentiableOn ℂ F U :=
     (hGU.sub_const _).mul ((differentiableOn_const 1).sub
@@ -218,22 +285,7 @@ theorem hasSum_lagrangeInversion {h G : ℂ → ℂ} (hh : AnalyticAt ℂ h 0) (
       field_simp [hDne w hwU]
     rw [hFw', mul_div_assoc, div_self (hg0 w hwB), mul_one]
   rw [hFw] at key
-  have key1 := (hasSum_nat_add_iff' 1).2 key
-  have hF0 : F 0 = 0 := by simp [hFdef]
-  simp only [Finset.range_one, Finset.sum_singleton, pow_zero, iteratedDeriv_zero,
-    one_mul, Nat.factorial_zero, Nat.cast_one, div_one, hF0, zero_mul, sub_zero] at key1
-  have hAan : AnalyticAt ℂ (fun t => G t - G 0) 0 := hG.sub analyticAt_const
   have hΨan : AnalyticAt ℂ Ψ 0 := hΨU.analyticAt (hUo.mem_nhds (mem_ball_self hR))
-  refine key1.congr_fun fun n => ?_
-  have hev : (fun t => F t * Ψ t ^ (n + 1)) =ᶠ[𝓝 0] fun t => (G t - G 0) * Ψ t ^ (n + 1) -
-      t * ((G t - G 0) * deriv Ψ t * Ψ t ^ n) := by
-    filter_upwards [hUo.mem_nhds (mem_ball_self hR)] with t ht
-    simp only [hFdef]
-    have := hΨne t ht
-    field_simp
-    ring
-  rw [hev.iteratedDeriv_eq, iteratedDeriv_succ_lagrange_aux hAan hΨan n]
-  simp only [deriv_sub_const]
-  ring
+  exact hasSum_lagrangeInversion_of_lagB hUo (mem_ball_self hR) hG hΨan hΨne (fun t => rfl) key
 
 end Complex

@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Distribution.Distribution
-public import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
+import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
 
 /-!
 # Iterated directional derivatives of test functions and distributions
@@ -24,7 +24,7 @@ step reuses Tau Ceti's `TestFunction.lineDerivOp_comm`.
   distribution to a test function gives one minus sign per derivative.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open scoped Distributions LineDeriv
 

@@ -4,15 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.EllipticIntegrals.LegendreIdentities
-public import DLMF.EllipticIntegrals.SymmetricRelations
-public import DLMFMathlib.Analysis.Analytic.ScalarSeries
+
+public import DLMF.EllipticIntegrals.Basic.Legendre
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+import DLMF.EllipticIntegrals.LegendreIdentities
+import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMFMathlib.Analysis.Analytic.ScalarSeries
 import DLMF.EllipticIntegrals.SymmetricConnection
 import DLMF.Hypergeometric.ConnectionFormulas
-import Pochhammer.Estimates
-import Mathlib.Analysis.Complex.Convex
 import DLMFMathlib.Analysis.Integral.SquareRootPairRegularization
-import Mathlib.Tactic
+import DLMF.EllipticIntegrals.SymmetricRelations.LegendreAndBulirsch
+import DLMF.Elliptic.Complete
+import Carlson.TwoVariable.R.ElementaryValues
 
 /-!
 # Logarithmic expansions of complete elliptic integrals
@@ -25,7 +29,8 @@ interval; the identity principle extends it across the slit unit disk.
 
 ## Main results
 
-* `compEllIntLogCoeff_zero`, `compEllIntLogCoeff_succ`: the coefficient values (DLMF 19.12.3).
+* `completeEllipticLogCoefficient_zero`, `completeEllipticLogCoefficient_succ`: the coefficient
+  values (DLMF 19.12.3).
 * `symmetricEllipticRF_zero_hasSum_log`: the logarithmic series of `R_F(0,w,1)`.
 * `completeEllipticK_hasSum_log`, `completeEllipticE_hasSum_log`: the logarithmic series of
   `K(k)` and `E(k)` (DLMF 19.12.1–19.12.2).
@@ -37,21 +42,22 @@ namespace DLMF.EllipticIntegrals
 /-- DLMF 19.12.3: `d(m) = ψ(1 + m) - ψ(½ + m)`, `ψ` the digamma function
 (`Complex.digamma`). -/
 @[dlmf 19.12.E3, expose]
-public noncomputable def compEllIntLogCoeff (m : ℕ) : ℂ :=
+public noncomputable def completeEllipticLogCoefficient (m : ℕ) : ℂ :=
   digamma (1 + m) - digamma (1 / 2 + m)
 
 /-- DLMF 19.12.3: `d(0) = 2 ln 2`. -/
 @[dlmf 19.12.E3]
-public theorem compEllIntLogCoeff_zero : compEllIntLogCoeff 0 = 2 * Complex.log 2 := by
-  simp only [compEllIntLogCoeff, Nat.cast_zero, add_zero]
+public theorem completeEllipticLogCoefficient_zero :
+    completeEllipticLogCoefficient 0 = 2 * Complex.log 2 := by
+  simp only [completeEllipticLogCoefficient, Nat.cast_zero, add_zero]
   rw [digamma_one, digamma_one_half]
   ring
 
 /-- DLMF 19.12.3: `d(m + 1) = d(m) - 2/((2m + 1)(2m + 2))`. -/
 @[dlmf 19.12.E3]
-public theorem compEllIntLogCoeff_succ (m : ℕ) :
-    compEllIntLogCoeff (m + 1) =
-      compEllIntLogCoeff m - 2 / ((2 * m + 1) * (2 * m + 2)) := by
+public theorem completeEllipticLogCoefficient_succ (m : ℕ) :
+    completeEllipticLogCoefficient (m + 1) =
+      completeEllipticLogCoefficient m - 2 / ((2 * m + 1) * (2 * m + 2)) := by
   have h1 : ∀ n : ℕ, (1 + (m : ℂ)) ≠ -n := by
     intro n h
     have := congrArg Complex.re h
@@ -62,7 +68,7 @@ public theorem compEllIntLogCoeff_succ (m : ℕ) :
     have := congrArg Complex.re h
     simp at this
     linarith [(m.cast_nonneg : (0 : ℝ) ≤ m), (n.cast_nonneg : (0 : ℝ) ≤ n)]
-  simp only [compEllIntLogCoeff]
+  simp only [completeEllipticLogCoefficient]
   push_cast
   rw [show (1 : ℂ) + (m + 1) = 1 + m + 1 by ring,
     show (1 / 2 : ℂ) + (m + 1) = 1 / 2 + m + 1 by ring,
@@ -76,8 +82,8 @@ public theorem compEllIntLogCoeff_succ (m : ℕ) :
   ring
 
 /-- A linear norm bound for the coefficients in the logarithmic elliptic expansions. -/
-public theorem norm_compEllIntLogCoeff_le (n : ℕ) :
-    ‖compEllIntLogCoeff n‖ ≤ ‖compEllIntLogCoeff 0‖ + 2 * n := by
+public theorem norm_completeEllipticLogCoefficient_le (n : ℕ) :
+    ‖completeEllipticLogCoefficient n‖ ≤ ‖completeEllipticLogCoefficient 0‖ + 2 * n := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -88,10 +94,14 @@ public theorem norm_compEllIntLogCoeff_le (n : ℕ) :
       rw [he, norm_real, Real.norm_of_nonneg (by positivity)]
       apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 * n + 1) * (2 * n + 2))).mpr
       nlinarith [hn]
-    rw [compEllIntLogCoeff_succ]
-    have H := norm_sub_le (compEllIntLogCoeff n) (2 / ((2 * (n : ℂ) + 1) * (2 * n + 2)))
+    rw [completeEllipticLogCoefficient_succ]
+    have H := norm_sub_le (completeEllipticLogCoefficient n) (2 / ((2 * (n : ℂ) + 1) * (2 * n + 2)))
     push_cast
     linarith only [H, ih, hb]
+
+/-- Deprecated name of `norm_completeEllipticLogCoefficient_le`. -/
+@[deprecated (since := "2026-11-28")]
+public alias norm_compEllIntLogCoeff_le := norm_completeEllipticLogCoefficient_le
 
 /-- The coefficient `((1/2)_n/n!)²` of the complete elliptic logarithmic series. -/
 private noncomputable def ellipticLogSeriesCoeff (n : ℕ) : ℂ :=
@@ -121,11 +131,11 @@ private theorem summable_norm_ellipticLogSeriesCoeff {r : ℝ} (hr0 : 0 ≤ r) (
 /-- The logarithmically weighted elliptic coefficients are absolutely summable. -/
 private theorem summable_norm_ellipticLogSeriesCoeff_mul_logCoeff {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) :
-    Summable (fun n => ‖ellipticLogSeriesCoeff n * compEllIntLogCoeff n‖ * r ^ n) := by
+    Summable (fun n => ‖ellipticLogSeriesCoeff n * completeEllipticLogCoefficient n‖ * r ^ n) := by
   have hn := summable_pow_mul_geometric_of_norm_lt_one 1 (r := r)
     (by simpa only [Real.norm_eq_abs, abs_of_nonneg hr0] using hr1)
-  have hmaj : Summable (fun n : ℕ => (‖compEllIntLogCoeff 0‖ + 2 * n) * r ^ n) := by
-    convert ((summable_geometric_of_lt_one hr0 hr1).mul_left ‖compEllIntLogCoeff 0‖).add
+  have hmaj : Summable (fun n : ℕ => (‖completeEllipticLogCoefficient 0‖ + 2 * n) * r ^ n) := by
+    convert ((summable_geometric_of_lt_one hr0 hr1).mul_left ‖completeEllipticLogCoefficient 0‖).add
       (hn.mul_left 2) using 1
     funext n
     simp only [pow_one]
@@ -134,38 +144,38 @@ private theorem summable_norm_ellipticLogSeriesCoeff_mul_logCoeff {r : ℝ}
   rw [norm_mul]
   gcongr
   exact (mul_le_of_le_one_left (norm_nonneg _) (norm_ellipticLogSeriesCoeff_le n)).trans
-    (norm_compEllIntLogCoeff_le n)
+    (norm_completeEllipticLogCoefficient_le n)
 
 /-- The complete elliptic logarithmic series has its stated sum. -/
 private theorem ellipticLogSeries_hasSum {w : ℂ} (hw : ‖w‖ < 1) :
     HasSum (fun n => ellipticLogSeriesCoeff n * w ^ n *
-        (-(1 / 2 : ℂ) * log w + compEllIntLogCoeff n))
+        (-(1 / 2 : ℂ) * log w + completeEllipticLogCoefficient n))
       (-(1 / 2 : ℂ) * log w * (∑' n, ellipticLogSeriesCoeff n * w ^ n) +
-        ∑' n, (ellipticLogSeriesCoeff n * compEllIntLogCoeff n) * w ^ n) := by
+        ∑' n, (ellipticLogSeriesCoeff n * completeEllipticLogCoefficient n) * w ^ n) := by
   have hs := (summable_norm_ellipticLogSeriesCoeff (norm_nonneg w) hw).of_norm_bounded
     (f := fun n => ellipticLogSeriesCoeff n * w ^ n)
       (by intro n; simp only [norm_mul, norm_pow]; rfl)
   have ht := (summable_norm_ellipticLogSeriesCoeff_mul_logCoeff (norm_nonneg w) hw).of_norm_bounded
-    (f := fun n => (ellipticLogSeriesCoeff n * compEllIntLogCoeff n) * w ^ n)
+    (f := fun n => (ellipticLogSeriesCoeff n * completeEllipticLogCoefficient n) * w ^ n)
       (by intro n; simp only [norm_mul, norm_pow]; rfl)
   exact ((hs.hasSum.mul_left (-(1 / 2 : ℂ) * log w)).add ht.hasSum).congr_fun fun n => by ring
 /-- The logarithmic expansion of `R_F(0,w,1)` on the slit unit disk. -/
 public theorem symmetricEllipticRF_zero_hasSum_log {w : ℂ}
     (hw : w ∈ slitPlane) (hwn : ‖w‖ < 1) :
     HasSum (fun n => ((ascPochhammer ℂ n).eval (1 / 2 : ℂ)) ^ 2 /
-        (n.factorial : ℂ) ^ 2 * w ^ n * (-(1 / 2 : ℂ) * log w + compEllIntLogCoeff n))
+        (n.factorial : ℂ) ^ 2 * w ^ n * (-(1 / 2 : ℂ) * log w + completeEllipticLogCoefficient n))
       (symmetricEllipticRF 0 w 1) := by
   let U : Set ℂ := slitPlane ∩ Metric.ball 0 1
   let F : ℂ → ℂ := fun w => symmetricEllipticRF 0 w 1
   let G : ℂ → ℂ := fun w =>
     -(1 / 2 : ℂ) * log w * (∑' n, ellipticLogSeriesCoeff n * w ^ n) +
-        ∑' n, (ellipticLogSeriesCoeff n * compEllIntLogCoeff n) * w ^ n
+        ∑' n, (ellipticLogSeriesCoeff n * completeEllipticLogCoefficient n) * w ^ n
   have hF : AnalyticOnNhd ℂ F U := fun w hw =>
     analyticAt_symmetricEllipticRF_zero_comp analyticAt_id analyticAt_const hw.1 one_mem_slitPlane
   have hA := FormalMultilinearSeries.analyticOnNhd_tsum_mul_pow_of_summable_norm
     ellipticLogSeriesCoeff (fun _ hr0 hr1 => summable_norm_ellipticLogSeriesCoeff hr0 hr1)
   have hB := FormalMultilinearSeries.analyticOnNhd_tsum_mul_pow_of_summable_norm
-    (fun n => ellipticLogSeriesCoeff n * compEllIntLogCoeff n)
+    (fun n => ellipticLogSeriesCoeff n * completeEllipticLogCoefficient n)
     (fun _ hr0 hr1 => summable_norm_ellipticLogSeriesCoeff_mul_logCoeff hr0 hr1)
   have hG : AnalyticOnNhd ℂ G U := fun w hw =>
     ((analyticAt_const.mul (analyticAt_id.clog hw.1)).mul (hA w hw.2)).add (hB w hw.2)
@@ -222,7 +232,7 @@ public theorem symmetricEllipticRF_zero_hasSum_log {w : ℂ}
     rw [hscalar, ← tsum_mul_left]
     congr 1
     funext n
-    simp only [ellipticLogSeriesCoeff, compEllIntLogCoeff, pochhammer]
+    simp only [ellipticLogSeriesCoeff, completeEllipticLogCoefficient, pochhammer]
     rw [show (n : ℂ) + 1 = 1 + n by ring]
     field_simp
     ring
@@ -250,7 +260,7 @@ public theorem completeEllipticK_hasSum_log {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPl
     (h1 : ‖jacobiComodulus k‖ < 1) :
     HasSum (fun m : ℕ => ((ascPochhammer ℂ m).eval (1 / 2 : ℂ)) ^ 2 / (m.factorial : ℂ) ^ 2 *
         jacobiComodulus k ^ (2 * m) *
-          (Complex.log (1 / jacobiComodulus k) + compEllIntLogCoeff m))
+          (Complex.log (1 / jacobiComodulus k) + completeEllipticLogCoefficient m))
       (completeEllipticK k) := by
   have hn : ‖1 - k ^ 2‖ < 1 := by
     rw [← jacobiComodulus_sq_eq_one_sub_sq, norm_pow]
@@ -329,17 +339,17 @@ private theorem summable_norm_ellipticSecondLogSeriesCoeff {r : ℝ}
 private theorem summable_norm_ellipticSecondLogSeriesCoeff_mul_logCoeff {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Summable (fun n => ‖ellipticSecondLogSeriesCoeff n *
-      (compEllIntLogCoeff n - ellipticSecondLogCorrection n)‖ * r ^ n) := by
+      (completeEllipticLogCoefficient n - ellipticSecondLogCorrection n)‖ * r ^ n) := by
   have hmaj := ((summable_norm_ellipticLogSeriesCoeff_mul_logCoeff hr0 hr1).add
     (summable_norm_ellipticLogSeriesCoeff hr0 hr1)).mul_left 2
   refine hmaj.of_nonneg_of_le (fun n => by positivity) fun n => ?_
   dsimp only [ellipticSecondLogSeriesCoeff]
   have h1 := norm_ellipticSecondLogSeriesRatio_le n
   have h2 := norm_ellipticSecondLogCorrection_le n
-  have H := norm_sub_le (compEllIntLogCoeff n) (ellipticSecondLogCorrection n)
+  have H := norm_sub_le (completeEllipticLogCoefficient n) (ellipticSecondLogCorrection n)
   rw [norm_mul, norm_mul]
   calc _ ≤ 2 * ‖ellipticLogSeriesCoeff n‖ *
-        (‖compEllIntLogCoeff n‖ + 1) * r ^ n := by
+        (‖completeEllipticLogCoefficient n‖ + 1) * r ^ n := by
           gcongr
           exact H.trans (by linarith [h2])
        _ = _ := by rw [norm_mul]; ring
@@ -347,17 +357,17 @@ private theorem summable_norm_ellipticSecondLogSeriesCoeff_mul_logCoeff {r : ℝ
 /-- The second complete elliptic logarithmic series has its asserted sum. -/
 private theorem ellipticSecondLogSeries_hasSum {w : ℂ} (hw : ‖w‖ < 1) :
     HasSum (fun n => (1 / 2 : ℂ) * ellipticSecondLogSeriesCoeff n * w ^ (n + 1) *
-        (-(1 / 2 : ℂ) * log w + compEllIntLogCoeff n - ellipticSecondLogCorrection n))
+        (-(1 / 2 : ℂ) * log w + completeEllipticLogCoefficient n - ellipticSecondLogCorrection n))
       (w / 2 * (-(1 / 2 : ℂ) * log w * (∑' n, ellipticSecondLogSeriesCoeff n * w ^ n) +
         ∑' n, (ellipticSecondLogSeriesCoeff n *
-          (compEllIntLogCoeff n - ellipticSecondLogCorrection n)) * w ^ n)) := by
+          (completeEllipticLogCoefficient n - ellipticSecondLogCorrection n)) * w ^ n)) := by
   have hs := (summable_norm_ellipticSecondLogSeriesCoeff (norm_nonneg w) hw).of_norm_bounded
     (f := fun n => ellipticSecondLogSeriesCoeff n * w ^ n)
       (by intro n; simp only [norm_mul, norm_pow]; rfl)
   have ht := (summable_norm_ellipticSecondLogSeriesCoeff_mul_logCoeff
     (norm_nonneg w) hw).of_norm_bounded
     (f := fun n => (ellipticSecondLogSeriesCoeff n *
-      (compEllIntLogCoeff n - ellipticSecondLogCorrection n)) * w ^ n)
+      (completeEllipticLogCoefficient n - ellipticSecondLogCorrection n)) * w ^ n)
       (by intro n; simp only [norm_mul, norm_pow]; rfl)
   exact (((hs.hasSum.mul_left (-(1 / 2 : ℂ) * log w)).add ht.hasSum).mul_left
     (w / 2)).congr_fun fun n => by rw [pow_succ]; ring
@@ -366,7 +376,7 @@ private theorem ellipticSecondLogSeries_hasSum {w : ℂ} (hw : ‖w‖ < 1) :
 private theorem symmetricEllipticRF_sub_RD_hasSum_log {w : ℂ}
     (hw : w ∈ slitPlane) (hwn : ‖w‖ < 1) :
     HasSum (fun n => (1 / 2 : ℂ) * ellipticSecondLogSeriesCoeff n * w ^ (n + 1) *
-        (-(1 / 2 : ℂ) * log w + compEllIntLogCoeff n - ellipticSecondLogCorrection n))
+        (-(1 / 2 : ℂ) * log w + completeEllipticLogCoefficient n - ellipticSecondLogCorrection n))
       (symmetricEllipticRF 0 w 1 - (1 - w) / 3 * symmetricEllipticRD 0 w 1 - 1) := by
   let U : Set ℂ := slitPlane ∩ Metric.ball 0 1
   let F : ℂ → ℂ := fun w =>
@@ -374,7 +384,7 @@ private theorem symmetricEllipticRF_sub_RD_hasSum_log {w : ℂ}
   let G : ℂ → ℂ := fun w => w / 2 *
     (-(1 / 2 : ℂ) * log w * (∑' n, ellipticSecondLogSeriesCoeff n * w ^ n) +
       ∑' n, (ellipticSecondLogSeriesCoeff n *
-        (compEllIntLogCoeff n - ellipticSecondLogCorrection n)) * w ^ n)
+        (completeEllipticLogCoefficient n - ellipticSecondLogCorrection n)) * w ^ n)
   have hF : AnalyticOnNhd ℂ F U := fun w hw =>
     ((analyticAt_symmetricEllipticRF_zero_comp analyticAt_id analyticAt_const
       hw.1 one_mem_slitPlane).sub
@@ -386,7 +396,7 @@ private theorem symmetricEllipticRF_sub_RD_hasSum_log {w : ℂ}
     (fun _ hr0 hr1 => summable_norm_ellipticSecondLogSeriesCoeff hr0 hr1)
   have hB := FormalMultilinearSeries.analyticOnNhd_tsum_mul_pow_of_summable_norm
     (fun n => ellipticSecondLogSeriesCoeff n *
-      (compEllIntLogCoeff n - ellipticSecondLogCorrection n))
+      (completeEllipticLogCoefficient n - ellipticSecondLogCorrection n))
     (fun _ hr0 hr1 => summable_norm_ellipticSecondLogSeriesCoeff_mul_logCoeff hr0 hr1)
   have hG : AnalyticOnNhd ℂ G U := fun w hw =>
     (analyticAt_id.div_const (c := (2 : ℂ))).mul
@@ -493,10 +503,11 @@ private theorem symmetricEllipticRF_sub_RD_hasSum_log {w : ℂ}
       linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
     have hpsi : log (x : ℂ) - digamma ((n : ℂ) + 1) - digamma ((n : ℂ) + 1 + 1) +
         digamma (-(1 / 2 : ℂ) + n + 1) + digamma ((1 / 2 : ℂ) + n + 1) =
-        -2 * (-(1 / 2 : ℂ) * log x + compEllIntLogCoeff n - ellipticSecondLogCorrection n) := by
+        -2 * (-(1 / 2 : ℂ) * log x + completeEllipticLogCoefficient n -
+          ellipticSecondLogCorrection n) := by
       rw [hd1, show (-(1 / 2) : ℂ) + n + 1 = (n : ℂ) + 1 / 2 by ring,
         show (1 / 2 : ℂ) + n + 1 = (n : ℂ) + 1 / 2 + 1 by ring, hd2]
-      dsimp only [compEllIntLogCoeff, ellipticSecondLogCorrection]
+      dsimp only [completeEllipticLogCoefficient, ellipticSecondLogCorrection]
       rw [show (n : ℂ) + 1 = 1 + n by ring, show (n : ℂ) + 1 / 2 = 1 / 2 + n by ring]
       have hInv : (1 + (n : ℂ) * 2) * (1 + (n : ℂ) * 2)⁻¹ = 1 :=
         mul_inv_cancel₀ (by simpa only [add_comm, mul_comm] using hna)
@@ -526,7 +537,7 @@ public theorem completeEllipticE_hasSum_log {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPl
         (ascPochhammer ℂ m).eval (3 / 2 : ℂ) /
           ((ascPochhammer ℂ m).eval (2 : ℂ) * (m.factorial : ℂ)) *
         jacobiComodulus k ^ (2 * m + 2) *
-          (Complex.log (1 / jacobiComodulus k) + compEllIntLogCoeff m -
+          (Complex.log (1 / jacobiComodulus k) + completeEllipticLogCoefficient m -
             1 / ((2 * m + 1) * (2 * m + 2)))))
       (completeEllipticE k - 1) := by
   rcases hk with hk | hk
@@ -567,7 +578,7 @@ public theorem symmetricEllipticRG_zero_one_isBigO_log :
         fun x : ℝ => x ^ 2 * Real.log x := by
   let A : ℂ → ℂ := fun w => ∑' n, ellipticSecondLogSeriesCoeff n * w ^ n
   let B : ℂ → ℂ := fun w => ∑' n, (ellipticSecondLogSeriesCoeff n *
-    (compEllIntLogCoeff n - ellipticSecondLogCorrection n)) * w ^ n
+    (completeEllipticLogCoefficient n - ellipticSecondLogCorrection n)) * w ^ n
   have hAa : AnalyticAt ℂ A 0 :=
     FormalMultilinearSeries.analyticOnNhd_tsum_mul_pow_of_summable_norm
       ellipticSecondLogSeriesCoeff (fun _ hr0 hr1 =>
@@ -575,13 +586,13 @@ public theorem symmetricEllipticRG_zero_one_isBigO_log :
   have hBa : AnalyticAt ℂ B 0 :=
     FormalMultilinearSeries.analyticOnNhd_tsum_mul_pow_of_summable_norm
       (fun n => ellipticSecondLogSeriesCoeff n *
-        (compEllIntLogCoeff n - ellipticSecondLogCorrection n)) (fun _ hr0 hr1 =>
+        (completeEllipticLogCoefficient n - ellipticSecondLogCorrection n)) (fun _ hr0 hr1 =>
         summable_norm_ellipticSecondLogSeriesCoeff_mul_logCoeff hr0 hr1) 0 (by simp)
   have hAz : A 0 = 1 := by
     dsimp only [A]
     rw [tsum_eq_single 0 (fun n hn => by rw [zero_pow hn, mul_zero])]
     norm_num [ellipticSecondLogSeriesCoeff, ellipticLogSeriesCoeff]
-  have hBz : B 0 = compEllIntLogCoeff 0 - 1 / 2 := by
+  have hBz : B 0 = completeEllipticLogCoefficient 0 - 1 / 2 := by
     dsimp only [B]
     rw [tsum_eq_single 0 (fun n hn => by rw [zero_pow hn, mul_zero])]
     norm_num [ellipticSecondLogSeriesCoeff, ellipticLogSeriesCoeff, ellipticSecondLogCorrection]
@@ -591,7 +602,7 @@ public theorem symmetricEllipticRG_zero_one_isBigO_log :
     apply IsBigO.of_norm_right
     simpa only [hAz, sub_zero, Function.comp_def, norm_real] using
       (hAa.differentiableAt.hasDerivAt.isBigO_sub.comp_tendsto hc).norm_right
-  have hB : (fun x : ℝ => B x - (compEllIntLogCoeff 0 - 1 / 2)) =O[𝓝[>] 0]
+  have hB : (fun x : ℝ => B x - (completeEllipticLogCoefficient 0 - 1 / 2)) =O[𝓝[>] 0]
       fun x : ℝ => x := by
     apply IsBigO.of_norm_right
     simpa only [hBz, sub_zero, Function.comp_def, norm_real] using
@@ -604,7 +615,7 @@ public theorem symmetricEllipticRG_zero_one_isBigO_log :
     apply IsBigO.of_bound 1
     exact Eventually.of_forall fun x => by rw [norm_real, one_mul]
   have hsum : (fun x : ℝ => -(1 / 2 : ℂ) * log (x : ℂ) * (A x - 1) +
-      (B x - (compEllIntLogCoeff 0 - 1 / 2))) =O[𝓝[>] 0]
+      (B x - (completeEllipticLogCoefficient 0 - 1 / 2))) =O[𝓝[>] 0]
         fun x : ℝ => x * Real.log x := by
     have H1 := (hlog.mul hA).const_mul_left (-(1 / 2 : ℂ))
     have H2 := hB.trans Real.isBigO_id_mul_log_nhdsGT_zero
@@ -625,7 +636,7 @@ public theorem symmetricEllipticRG_zero_one_isBigO_log :
       linear_combination HS + (1 / 3 : ℂ) * HRG
     have hlog2 : log (2 : ℂ) = (Real.log 2 : ℂ) :=
       (ofReal_log (by norm_num : (0 : ℝ) ≤ 2)).symm
-    rw [compEllIntLogCoeff_zero, ← ofReal_log hx.1.le, hlog2]
+    rw [completeEllipticLogCoefficient_zero, ← ofReal_log hx.1.le, hlog2]
     have hlog16 : Real.log 16 = 4 * Real.log 2 := by
       rw [show (16 : ℝ) = 2 ^ (4 : ℕ) by norm_num, Real.log_pow]
       norm_num

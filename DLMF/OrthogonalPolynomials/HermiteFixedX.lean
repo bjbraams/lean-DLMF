@@ -5,21 +5,28 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Integrals
 public import DLMFMathlib.Analysis.ODE.Volterra
+public import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+public import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.Gamma.Inequalities
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Hermite polynomials of large degree at a fixed point
 
-The Hermite function `u = e^{-x²/2} H_n` solves `u'' + (2n+1) u = x² u`. The Volterra
-perturbation estimate `ODE.norm_sub_oscFree_le'` with `ω = √(2n+1)` and `g = x²` compares
-`u` with the free oscillation having the same data at `0`, and the data at `0` are known
+The Hermite function `u = e^{-x²/2} H_n` (`hermiteFunction`) solves `u'' + (2n+1) u = x² u`.
+The Volterra perturbation estimate `ODE.norm_sub_oscFree_le'` with `ω = √(2n+1)` and `g = x²`
+compares `u` with the free oscillation having the same data at `0`, and the data at `0` are known
 explicitly. This gives the leading term of the large-`n` expansion at fixed `x`
 (Beals–Wong, §13.1; Szegő, (8.22.8)) with an explicit error bound.
 
 ## Main definitions
 
-* `u`, `u'`: the Hermite function `e^{-x²/2} H_n(x)` and its derivative.
+* `hermiteFunction`, `hermiteFunctionDeriv`: the Hermite function `e^{-x²/2} H_n(x)` and its
+derivative.
 * `hermiteLambda`: the parity-dependent constant `λ_n` of DLMF 18.15.25.
 * `szegoConst`: Szegő's normalizing constant `Γ(n+1)/Γ(n/2+1)`.
 
@@ -29,7 +36,7 @@ explicitly. This gives the leading term of the large-`n` expansion at fixed `x`
   `M = 1`, `e^{-x²/2} H_n(x) / λ_n = cos (√(2n+1) x - nπ/2) + O(n^{-1/2})`.
 * `abs_hermite_scaled_sub_cos_le`, `hermite_scaled_isBigO`: Szegő's form with the constant
   `Γ(n+1)/Γ(n/2+1)`.
-* `hermitePolyHR_even_eval_zero`: `H_{2m}(0) = (-1)^m (2m)!/m!`.
+* `hermiteRealPolynomial_even_eval_zero`: `H_{2m}(0) = (-1)^m (2m)!/m!`.
 -/
 
 public section
@@ -44,36 +51,53 @@ namespace HermiteFixedX
 
 /-- The Hermite function `e^{-x²/2} H_n(x)`. -/
 @[expose]
-def u (n : ℕ) (x : ℝ) : ℝ := exp (-x ^ 2 / 2) * (hermitePolyHR n).eval x
+def hermiteFunction (n : ℕ) (x : ℝ) : ℝ := exp (-x ^ 2 / 2) * (hermiteRealPolynomial n).eval x
+
+/-- `hermiteFunction` unfolds to its defining formula. -/
+theorem hermiteFunction_def (n : ℕ) (x : ℝ) :
+    hermiteFunction n x = exp (-x ^ 2 / 2) * (hermiteRealPolynomial n).eval x := rfl
 
 /-- The derivative of the Hermite function. -/
 @[expose]
-def u' (n : ℕ) (x : ℝ) : ℝ :=
-  exp (-x ^ 2 / 2) * ((hermitePolyHR n).derivative.eval x - x * (hermitePolyHR n).eval x)
+def hermiteFunctionDeriv (n : ℕ) (x : ℝ) : ℝ :=
+  exp (-x ^ 2 / 2) *
+      ((hermiteRealPolynomial n).derivative.eval x - x * (hermiteRealPolynomial n).eval x)
+
+/-- `hermiteFunctionDeriv` unfolds to its defining formula. -/
+theorem hermiteFunctionDeriv_def (n : ℕ) (x : ℝ) :
+    hermiteFunctionDeriv n x =
+      exp (-x ^ 2 / 2) *
+          ((hermiteRealPolynomial n).derivative.eval x - x * (hermiteRealPolynomial n).eval x) :=
+  rfl
 
 /-- The frequency `√(2n+1)`. -/
 @[expose]
-def freq (n : ℕ) : ℝ := √(2 * n + 1)
+def frequency (n : ℕ) : ℝ := √(2 * n + 1)
+
+/-- `frequency` unfolds to its defining formula. -/
+theorem frequency_def (n : ℕ) :
+    frequency n = √(2 * n + 1) := rfl
 
 /-- `√(2n+1) > 0`. -/
-theorem freq_pos (n : ℕ) : 0 < freq n := Real.sqrt_pos.2 (by positivity)
+theorem frequency_pos (n : ℕ) : 0 < frequency n := Real.sqrt_pos.2 (by positivity)
 
 /-- `√(2n+1) ≥ 1`. -/
-theorem one_le_freq (n : ℕ) : 1 ≤ freq n := by
-  rw [freq, Real.one_le_sqrt]
+theorem one_le_frequency (n : ℕ) : 1 ≤ frequency n := by
+  rw [frequency, Real.one_le_sqrt]
   have : (0 : ℝ) ≤ n := n.cast_nonneg
   linarith
 
 /-- `(√(2n+1))² = 2n+1`. -/
-theorem freq_sq (n : ℕ) : freq n ^ 2 = 2 * n + 1 := Real.sq_sqrt (by positivity)
+theorem frequency_sq (n : ℕ) : frequency n ^ 2 = 2 * n + 1 := Real.sq_sqrt (by positivity)
 
 /-- Hermite's equation `H_n'' - 2x H_n' + 2n H_n = 0`. -/
-theorem hermitePolyHR_ode (n : ℕ) (x : ℝ) :
-    (hermitePolyHR n).derivative.derivative.eval x -
-        2 * x * (hermitePolyHR n).derivative.eval x + 2 * n * (hermitePolyHR n).eval x = 0 := by
+theorem hermiteRealPolynomial_ode (n : ℕ) (x : ℝ) :
+    (hermiteRealPolynomial n).derivative.derivative.eval x -
+        2 * x * (hermiteRealPolynomial n).derivative.eval x + 2 * n *
+            (hermiteRealPolynomial n).eval x = 0 := by
   have h := congrArg (fun p : ℤ[X] => (p.map (Int.castRingHom ℝ)).eval x)
     (hermitePolynomialH_differential_equation n)
-  simpa [Polynomial.derivative_map, hermitePolyHR] using h
+  simpa [Polynomial.derivative_map, hermiteRealPolynomial] using h
 
 /-- The derivative of `e^{-x²/2}` is `-x e^{-x²/2}`. -/
 theorem hasDerivAt_exp_neg_sq_half (x : ℝ) :
@@ -84,68 +108,74 @@ theorem hasDerivAt_exp_neg_sq_half (x : ℝ) :
   push_cast
   ring
 
-/-- The derivative of the Hermite function `u n` is `u' n`. -/
-theorem hasDerivAt_u (n : ℕ) (x : ℝ) : HasDerivAt (u n) (u' n x) x := by
-  have h := (hasDerivAt_exp_neg_sq_half x).mul (Polynomial.hasDerivAt (hermitePolyHR n) x)
+/-- The derivative of the Hermite function `hermiteFunction n` is `hermiteFunctionDeriv n`. -/
+theorem hasDerivAt_hermiteFunction (n : ℕ) (x : ℝ) : HasDerivAt (hermiteFunction n)
+    (hermiteFunctionDeriv n x) x := by
+  have h := (hasDerivAt_exp_neg_sq_half x).mul (Polynomial.hasDerivAt (hermiteRealPolynomial n) x)
   refine h.congr_deriv ?_
-  simp only [u']
+  simp only [hermiteFunctionDeriv]
   ring
 
 /-- The Hermite function satisfies `u'' = (x² - (2n+1)) u`. -/
-theorem hasDerivAt_u' (n : ℕ) (x : ℝ) :
-    HasDerivAt (u' n) ((x ^ 2 - freq n ^ 2) * u n x) x := by
+theorem hasDerivAt_hermiteFunctionDeriv (n : ℕ) (x : ℝ) :
+    HasDerivAt (hermiteFunctionDeriv n) ((x ^ 2 - frequency n ^ 2) * hermiteFunction n x) x := by
   have h := (hasDerivAt_exp_neg_sq_half x).mul
-    ((Polynomial.hasDerivAt (hermitePolyHR n).derivative x).sub
-      ((hasDerivAt_id x).mul (Polynomial.hasDerivAt (hermitePolyHR n) x)))
+    ((Polynomial.hasDerivAt (hermiteRealPolynomial n).derivative x).sub
+      ((hasDerivAt_id x).mul (Polynomial.hasDerivAt (hermiteRealPolynomial n) x)))
   simp only [Pi.sub_apply, Pi.mul_apply, id] at h
   refine h.congr_deriv ?_
-  simp only [u, freq_sq]
-  linear_combination (exp (-x ^ 2 / 2)) * hermitePolyHR_ode n x
+  simp only [hermiteFunction, frequency_sq]
+  linear_combination (exp (-x ^ 2 / 2)) * hermiteRealPolynomial_ode n x
 
 /-- The perturbation estimate for `x ≥ 0`. -/
-theorem abs_u_sub_oscFree_le_of_nonneg (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
-    |u n x - ODE.oscFree (freq n) 0 (u n 0) (u' n 0) x| ≤
-      (|u n 0| + |u' n 0| / freq n) * (exp (x ^ 3 / 3 / freq n) - 1) := by
-  have h := ODE.norm_sub_oscFree_le' (E := ℝ) (a := 0) (b := x) (ω := freq n)
-    (freq_pos n).ne' (g := fun t => t ^ 2) (u := u n) (u' := u' n)
-    (continuous_pow 2).continuousOn (fun t _ => hasDerivAt_u n t)
-    (fun t _ => by simpa [smul_eq_mul] using hasDerivAt_u' n t) ⟨hx, le_rfl⟩
+theorem abs_hermiteFunction_sub_oscFree_le_of_nonneg (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
+    |hermiteFunction n x -
+        ODE.oscFree (frequency n) 0 (hermiteFunction n 0) (hermiteFunctionDeriv n 0) x| ≤
+      (|hermiteFunction n 0| + |hermiteFunctionDeriv n 0| / frequency n) *
+          (exp (x ^ 3 / 3 / frequency n) - 1) := by
+  have h := ODE.norm_sub_oscFree_le' (E := ℝ) (a := 0) (b := x) (ω := frequency n)
+    (frequency_pos n).ne' (g := fun t => t ^ 2) (u := hermiteFunction n) (u' :=
+        hermiteFunctionDeriv n)
+    (continuous_pow 2).continuousOn (fun t _ => hasDerivAt_hermiteFunction n t)
+    (fun t _ => by simpa [smul_eq_mul] using hasDerivAt_hermiteFunctionDeriv n t) ⟨hx, le_rfl⟩
   have hint : ∫ t in (0 : ℝ)..x, |t ^ 2| = x ^ 3 / 3 := by
     simp only [fun t : ℝ => abs_of_nonneg (sq_nonneg t)]
     rw [integral_pow]
     norm_num
-  simpa only [Real.norm_eq_abs, hint, abs_of_pos (freq_pos n)] using h
+  simpa only [Real.norm_eq_abs, hint, abs_of_pos (frequency_pos n)] using h
 
 /-- The perturbation estimate on all of `ℝ`, using the parity of the equation for `x < 0`. -/
-theorem abs_u_sub_oscFree_le (n : ℕ) (x : ℝ) :
-    |u n x - ODE.oscFree (freq n) 0 (u n 0) (u' n 0) x| ≤
-      (|u n 0| + |u' n 0| / freq n) * (exp (|x| ^ 3 / 3 / freq n) - 1) := by
+theorem abs_hermiteFunction_sub_oscFree_le (n : ℕ) (x : ℝ) :
+    |hermiteFunction n x -
+        ODE.oscFree (frequency n) 0 (hermiteFunction n 0) (hermiteFunctionDeriv n 0) x| ≤
+      (|hermiteFunction n 0| + |hermiteFunctionDeriv n 0| / frequency n) *
+          (exp (|x| ^ 3 / 3 / frequency n) - 1) := by
   rcases le_or_gt 0 x with hx | hx
-  · simpa [abs_of_nonneg hx] using abs_u_sub_oscFree_le_of_nonneg n hx
-  · set v : ℝ → ℝ := fun t => u n (-t)
-    set v' : ℝ → ℝ := fun t => -u' n (-t)
+  · simpa [abs_of_nonneg hx] using abs_hermiteFunction_sub_oscFree_le_of_nonneg n hx
+  · set v : ℝ → ℝ := fun t => hermiteFunction n (-t)
+    set v' : ℝ → ℝ := fun t => -hermiteFunctionDeriv n (-t)
     have hv : ∀ t, HasDerivAt v (v' t) t := fun t => by
-      have := (hasDerivAt_u n (-t)).comp t (hasDerivAt_neg t)
+      have := (hasDerivAt_hermiteFunction n (-t)).comp t (hasDerivAt_neg t)
       refine this.congr_deriv ?_
       simp [v']
-    have hv' : ∀ t, HasDerivAt v' ((t ^ 2 - freq n ^ 2) • v t) t := fun t => by
-      have := ((hasDerivAt_u' n (-t)).comp t (hasDerivAt_neg t)).neg
+    have hv' : ∀ t, HasDerivAt v' ((t ^ 2 - frequency n ^ 2) • v t) t := fun t => by
+      have := ((hasDerivAt_hermiteFunctionDeriv n (-t)).comp t (hasDerivAt_neg t)).neg
       refine this.congr_deriv ?_
       simp [v, smul_eq_mul]
-    have h := ODE.norm_sub_oscFree_le' (E := ℝ) (a := 0) (b := -x) (ω := freq n)
-      (freq_pos n).ne' (g := fun t => t ^ 2) (u := v) (u' := v')
+    have h := ODE.norm_sub_oscFree_le' (E := ℝ) (a := 0) (b := -x) (ω := frequency n)
+      (frequency_pos n).ne' (g := fun t => t ^ 2) (u := v) (u' := v')
       (continuous_pow 2).continuousOn (fun t _ => hv t) (fun t _ => hv' t)
       ⟨by linarith, le_rfl⟩
     have hint : ∫ t in (0 : ℝ)..(-x), |t ^ 2| = (-x) ^ 3 / 3 := by
       simp only [fun t : ℝ => abs_of_nonneg (sq_nonneg t)]
       rw [integral_pow]
       norm_num
-    have hosc : ODE.oscFree (freq n) 0 (v 0) (v' 0) (-x) =
-        ODE.oscFree (freq n) 0 (u n 0) (u' n 0) x := by
+    have hosc : ODE.oscFree (frequency n) 0 (v 0) (v' 0) (-x) =
+        ODE.oscFree (frequency n) 0 (hermiteFunction n 0) (hermiteFunctionDeriv n 0) x := by
       simp only [ODE.oscFree, v, v', neg_zero, sub_zero, mul_neg, Real.cos_neg, Real.sin_neg,
         smul_eq_mul]
       ring
-    simp only [Real.norm_eq_abs, hint, abs_of_pos (freq_pos n), hosc] at h
+    simp only [Real.norm_eq_abs, hint, abs_of_pos (frequency_pos n), hosc] at h
     simpa [v, v', abs_of_neg hx, abs_neg] using h
 
 /-! ### The data at `0` -/
@@ -161,30 +191,34 @@ theorem hermitePolynomialH_odd_at_zero (m : ℕ) : (hermitePolynomialH (2 * m + 
       sub_zero]
 
 /-- The real Hermite polynomial at `0` is the cast of the integer value. -/
-theorem hermitePolyHR_eval_zero (n : ℕ) :
-    (hermitePolyHR n).eval 0 = ((hermitePolynomialH n).eval 0 : ℤ) :=
+theorem hermiteRealPolynomial_eval_zero (n : ℕ) :
+    (hermiteRealPolynomial n).eval 0 = ((hermitePolynomialH n).eval 0 : ℤ) :=
   eval_zero_map _ _
 
 /-- `H_{k+1}'(0) = 2(k+1) H_k(0)`. -/
-theorem hermitePolyHR_derivative_eval_zero (k : ℕ) :
-    (hermitePolyHR (k + 1)).derivative.eval 0 = 2 * (k + 1) * (hermitePolyHR k).eval 0 := by
-  rw [hermitePolyHR, Polynomial.derivative_map, hermitePolynomialH_derivative, Polynomial.map_mul,
+theorem hermiteRealPolynomial_derivative_eval_zero (k : ℕ) :
+    (hermiteRealPolynomial (k + 1)).derivative.eval 0 = 2 * (k + 1) *
+        (hermiteRealPolynomial k).eval 0 := by
+  rw [hermiteRealPolynomial, Polynomial.derivative_map, hermitePolynomialH_derivative,
+      Polynomial.map_mul,
     Polynomial.map_C, eval_mul, eval_C]
-  simp [hermitePolyHR]
+  simp [hermiteRealPolynomial]
 
 /-- `H_{2m}(0) = (-1)^m (2m)!/m!`. -/
-theorem hermitePolyHR_even_eval_zero (m : ℕ) :
-    (hermitePolyHR (2 * m)).eval 0 =
+theorem hermiteRealPolynomial_even_eval_zero (m : ℕ) :
+    (hermiteRealPolynomial (2 * m)).eval 0 =
       (-1) ^ m * ((2 * m).factorial / m.factorial : ℝ) := by
-  rw [hermitePolyHR_eval_zero, hermitePolynomialH_even_at_zero, Int.cast_mul, Int.cast_pow,
+  rw [hermiteRealPolynomial_eval_zero, hermitePolynomialH_even_at_zero, Int.cast_mul, Int.cast_pow,
     Int.cast_neg, Int.cast_one, Int.cast_natCast,
     Nat.cast_div (Nat.factorial_dvd_factorial (by omega)) (by positivity)]
 
-/-- `u n 0 = H_n(0)`. -/
-theorem u_zero (n : ℕ) : u n 0 = (hermitePolyHR n).eval 0 := by simp [u]
+/-- `hermiteFunction n 0 = H_n(0)`. -/
+theorem hermiteFunction_zero (n : ℕ) : hermiteFunction n 0 = (hermiteRealPolynomial n).eval 0 :=
+    by simp [hermiteFunction]
 
-/-- `u' n 0 = H_n'(0)`. -/
-theorem u'_zero (n : ℕ) : u' n 0 = (hermitePolyHR n).derivative.eval 0 := by simp [u']
+/-- `hermiteFunctionDeriv n 0 = H_n'(0)`. -/
+theorem hermiteFunctionDeriv_zero (n : ℕ) : hermiteFunctionDeriv n 0 =
+    (hermiteRealPolynomial n).derivative.eval 0 := by simp [hermiteFunctionDeriv]
 
 end HermiteFixedX
 
@@ -196,6 +230,13 @@ open HermiteFixedX in
 def hermiteLambda (n : ℕ) : ℝ :=
   if Even n then Real.Gamma (n + 1) / Real.Gamma (n / 2 + 1)
   else Real.Gamma (n + 2) / (√(2 * n + 1) * Real.Gamma (n / 2 + 3 / 2))
+
+open HermiteFixedX in
+/-- `hermiteLambda` unfolds to its defining formula. -/
+theorem hermiteLambda_def (n : ℕ) :
+    hermiteLambda n =
+      if Even n then Real.Gamma (n + 1) / Real.Gamma (n / 2 + 1)
+        else Real.Gamma (n + 2) / (√(2 * n + 1) * Real.Gamma (n / 2 + 3 / 2)) := rfl
 
 namespace HermiteFixedX
 
@@ -209,44 +250,47 @@ theorem hermiteLambda_even (m : ℕ) :
 /-- `λ_{2m+1} = (2m+2)!/((m+1)! √(4m+3))`. -/
 theorem hermiteLambda_odd (m : ℕ) :
     hermiteLambda (2 * m + 1) =
-      ((2 * m + 2).factorial / (m + 1).factorial : ℝ) / freq (2 * m + 1) := by
+      ((2 * m + 2).factorial / (m + 1).factorial : ℝ) / frequency (2 * m + 1) := by
   have hne : ¬Even (2 * m + 1) := Nat.not_even_iff_odd.2 (odd_two_mul_add_one m)
   simp only [hermiteLambda, hne, ↓reduceIte]
   rw [show (((2 * m + 1 : ℕ) : ℝ) / 2 + 3 / 2) = ((m + 1 : ℕ) : ℝ) + 1 by push_cast; ring,
     show (((2 * m + 1 : ℕ) : ℝ) + 2) = ((2 * m + 2 : ℕ) : ℝ) + 1 by push_cast; ring,
-    Real.Gamma_nat_eq_factorial, Real.Gamma_nat_eq_factorial, freq]
+    Real.Gamma_nat_eq_factorial, Real.Gamma_nat_eq_factorial, frequency]
   field_simp
 
 /-- The data at `0` of the Hermite function in terms of `λ_n`. -/
 theorem data_zero (n : ℕ) :
-    u n 0 = hermiteLambda n * Real.cos (n * π / 2) ∧
-      u' n 0 = freq n * (hermiteLambda n * Real.sin (n * π / 2)) ∧
-      |u n 0| + |u' n 0| / freq n = hermiteLambda n ∧ 0 < hermiteLambda n := by
-  have hω := freq_pos n
+    hermiteFunction n 0 = hermiteLambda n * Real.cos (n * π / 2) ∧
+      hermiteFunctionDeriv n 0 = frequency n * (hermiteLambda n * Real.sin (n * π / 2)) ∧
+      |hermiteFunction n 0| + |hermiteFunctionDeriv n 0| / frequency n = hermiteLambda n ∧ 0 <
+          hermiteLambda n := by
+  have hω := frequency_pos n
   obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
   · have hpos : 0 < ((2 * m).factorial / m.factorial : ℝ) := by positivity
     have harg : ((2 * m : ℕ) : ℝ) * π / 2 = (m : ℝ) * π := by push_cast; ring
-    have hd : u' (2 * m) 0 = 0 := by
-      rw [u'_zero]
+    have hd : hermiteFunctionDeriv (2 * m) 0 = 0 := by
+      rw [hermiteFunctionDeriv_zero]
       rcases m with _ | k
       · simp
-      · rw [show 2 * (k + 1) = 2 * k + 1 + 1 by ring, hermitePolyHR_derivative_eval_zero,
-          hermitePolyHR_eval_zero, hermitePolynomialH_odd_at_zero]
+      · rw [show 2 * (k + 1) = 2 * k + 1 + 1 by ring, hermiteRealPolynomial_derivative_eval_zero,
+          hermiteRealPolynomial_eval_zero, hermitePolynomialH_odd_at_zero]
         simp
-    rw [hd, harg, Real.cos_nat_mul_pi, Real.sin_nat_mul_pi, hermiteLambda_even, u_zero,
-      hermitePolyHR_even_eval_zero]
+    rw [hd, harg, Real.cos_nat_mul_pi, Real.sin_nat_mul_pi, hermiteLambda_even,
+        hermiteFunction_zero,
+      hermiteRealPolynomial_even_eval_zero]
     refine ⟨by ring, by ring, ?_, hpos⟩
     rw [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_of_pos hpos]
     simp
-  · have hpos : 0 < ((2 * m + 2).factorial / (m + 1).factorial : ℝ) / freq (2 * m + 1) := by
+  · have hpos : 0 < ((2 * m + 2).factorial / (m + 1).factorial : ℝ) / frequency (2 * m + 1) := by
       positivity
     have harg : ((2 * m + 1 : ℕ) : ℝ) * π / 2 = (m : ℝ) * π + π / 2 := by push_cast; ring
-    have h0 : u (2 * m + 1) 0 = 0 := by
-      rw [u_zero, hermitePolyHR_eval_zero, hermitePolynomialH_odd_at_zero]
+    have h0 : hermiteFunction (2 * m + 1) 0 = 0 := by
+      rw [hermiteFunction_zero, hermiteRealPolynomial_eval_zero, hermitePolynomialH_odd_at_zero]
       simp
-    have hd : u' (2 * m + 1) 0 =
+    have hd : hermiteFunctionDeriv (2 * m + 1) 0 =
         2 * (2 * m + 1) * ((-1) ^ m * ((2 * m).factorial / m.factorial : ℝ)) := by
-      rw [u'_zero, hermitePolyHR_derivative_eval_zero, hermitePolyHR_even_eval_zero]
+      rw [hermiteFunctionDeriv_zero, hermiteRealPolynomial_derivative_eval_zero,
+          hermiteRealPolynomial_even_eval_zero]
       push_cast
       ring
     have hfac : 2 * (2 * m + 1) * ((2 * m).factorial / m.factorial : ℝ) =
@@ -268,11 +312,11 @@ theorem data_zero (n : ℕ) :
 
 /-- The free oscillation with the data of the Hermite function is `λ_n cos (√(2n+1) x - nπ/2)`. -/
 theorem oscFree_eq (n : ℕ) (x : ℝ) :
-    ODE.oscFree (freq n) 0 (u n 0) (u' n 0) x =
-      hermiteLambda n * Real.cos (freq n * x - n * π / 2) := by
+    ODE.oscFree (frequency n) 0 (hermiteFunction n 0) (hermiteFunctionDeriv n 0) x =
+      hermiteLambda n * Real.cos (frequency n * x - n * π / 2) := by
   obtain ⟨h0, h1, -, -⟩ := data_zero n
   rw [ODE.oscFree, h0, h1, Real.cos_sub, sub_zero, smul_eq_mul, smul_eq_mul]
-  field_simp [(freq_pos n).ne']
+  field_simp [(frequency_pos n).ne']
 
 /-- `e^y - 1 ≤ y e^y` for real `y`. -/
 theorem exp_sub_one_le (y : ℝ) : Real.exp y - 1 ≤ y * Real.exp y := by
@@ -282,23 +326,24 @@ theorem exp_sub_one_le (y : ℝ) : Real.exp y - 1 ≤ y * Real.exp y := by
   nlinarith
 
 /-- The explicit error bound behind DLMF 18.15.27 with `M = 1`. -/
-theorem abs_u_div_sub_cos_le (n : ℕ) (x : ℝ) :
-    |u n x / hermiteLambda n - Real.cos (freq n * x - n * π / 2)| ≤
-      |x| ^ 3 * Real.exp (|x| ^ 3 / 3) / (3 * freq n) := by
+theorem abs_hermiteFunction_div_sub_cos_le (n : ℕ) (x : ℝ) :
+    |hermiteFunction n x / hermiteLambda n - Real.cos (frequency n * x - n * π / 2)| ≤
+      |x| ^ 3 * Real.exp (|x| ^ 3 / 3) / (3 * frequency n) := by
   obtain ⟨-, -, hM, hlam⟩ := data_zero n
-  have hω := freq_pos n
-  have h1 := one_le_freq n
-  have hb := abs_u_sub_oscFree_le n x
+  have hω := frequency_pos n
+  have h1 := one_le_frequency n
+  have hb := abs_hermiteFunction_sub_oscFree_le n x
   rw [hM, oscFree_eq] at hb
-  have hy : 0 ≤ |x| ^ 3 / 3 / freq n := by positivity
-  have hy' : |x| ^ 3 / 3 / freq n ≤ |x| ^ 3 / 3 := div_le_self (by positivity) h1
-  have he := exp_sub_one_le (|x| ^ 3 / 3 / freq n)
-  have he' : Real.exp (|x| ^ 3 / 3 / freq n) ≤ Real.exp (|x| ^ 3 / 3) := Real.exp_le_exp.2 hy'
-  rw [show u n x / hermiteLambda n - Real.cos (freq n * x - n * π / 2) =
-      (u n x - hermiteLambda n * Real.cos (freq n * x - n * π / 2)) / hermiteLambda n by
+  have hy : 0 ≤ |x| ^ 3 / 3 / frequency n := by positivity
+  have hy' : |x| ^ 3 / 3 / frequency n ≤ |x| ^ 3 / 3 := div_le_self (by positivity) h1
+  have he := exp_sub_one_le (|x| ^ 3 / 3 / frequency n)
+  have he' : Real.exp (|x| ^ 3 / 3 / frequency n) ≤ Real.exp (|x| ^ 3 / 3) := Real.exp_le_exp.2 hy'
+  rw [show hermiteFunction n x / hermiteLambda n - Real.cos (frequency n * x - n * π / 2) =
+      (hermiteFunction n x - hermiteLambda n * Real.cos (frequency n * x - n * π / 2)) /
+          hermiteLambda n by
     field_simp, abs_div, abs_of_pos hlam, div_le_iff₀ hlam]
-  calc _ ≤ hermiteLambda n * (Real.exp (|x| ^ 3 / 3 / freq n) - 1) := hb
-    _ ≤ hermiteLambda n * (|x| ^ 3 / 3 / freq n * Real.exp (|x| ^ 3 / 3)) := by
+  calc _ ≤ hermiteLambda n * (Real.exp (|x| ^ 3 / 3 / frequency n) - 1) := hb
+    _ ≤ hermiteLambda n * (|x| ^ 3 / 3 / frequency n * Real.exp (|x| ^ 3 / 3)) := by
         gcongr
         exact he.trans (mul_le_mul_of_nonneg_left he' hy)
     _ = _ := by field_simp
@@ -315,8 +360,8 @@ theorem abs_hermite_div_lambda_sub_cos_le (n : ℕ) (x : ℝ) :
     |Real.exp (-x ^ 2 / 2) * aeval x (hermitePolynomialH n) / hermiteLambda n -
         Real.cos (√(2 * n + 1) * x - n * π / 2)| ≤
       |x| ^ 3 * Real.exp (|x| ^ 3 / 3) / (3 * √(2 * n + 1)) := by
-  have h := abs_u_div_sub_cos_le n x
-  rwa [u, ← aeval_hermitePolynomialH_eq_eval] at h
+  have h := abs_hermiteFunction_div_sub_cos_le n x
+  rwa [hermiteFunction, ← aeval_hermitePolynomialH_eq_eval] at h
 
 /-- DLMF 18.15.27 with `M = 1`: `e^{-x²/2} H_n(x) = λ_n (cos (√(2n+1) x - nπ/2) + O(n^{-1/2}))`
 as `n → ∞`, for fixed real `x`. -/
@@ -338,6 +383,10 @@ namespace HermiteFixedX
 @[expose]
 def szegoConst (n : ℕ) : ℝ := Real.Gamma (n + 1) / Real.Gamma (n / 2 + 1)
 
+/-- `szegoConst` unfolds to its defining formula. -/
+theorem szegoConst_def (n : ℕ) :
+    szegoConst n = Real.Gamma (n + 1) / Real.Gamma (n / 2 + 1) := rfl
+
 /-- Szegő's normalizing constant is positive. -/
 theorem szegoConst_pos (n : ℕ) : 0 < szegoConst n :=
   div_pos (Real.Gamma_pos_of_pos (by positivity)) (Real.Gamma_pos_of_pos (by positivity))
@@ -354,10 +403,10 @@ theorem lambda_div_szegoConst (n : ℕ) :
     rw [sub_self, abs_zero]
     positivity
   · set Q := Real.Gamma (m + 1 / 2 + 1) / Real.Gamma (m + 1 / 2 + 1 / 2) with hQ
-    have hω := freq_pos (2 * m + 1)
-    have hω2 : freq (2 * m + 1) ^ 2 = 4 * m + 3 := by rw [freq_sq]; push_cast; ring
+    have hω := frequency_pos (2 * m + 1)
+    have hω2 : frequency (2 * m + 1) ^ 2 = 4 * m + 3 := by rw [frequency_sq]; push_cast; ring
     have hratio : hermiteLambda (2 * m + 1) / szegoConst (2 * m + 1) =
-        2 * Q / freq (2 * m + 1) := by
+        2 * Q / frequency (2 * m + 1) := by
       have hne : ¬Even (2 * m + 1) := Nat.not_even_iff_odd.2 (odd_two_mul_add_one m)
       simp only [hermiteLambda, hne, ↓reduceIte, szegoConst, hQ]
       have hG1 : Real.Gamma ((2 * m + 1 : ℕ) + 2) =
@@ -370,7 +419,7 @@ theorem lambda_div_szegoConst (n : ℕ) :
           push_cast; ring, Real.Gamma_add_one (by positivity)]
         ring
       have hG3 : ((2 * m + 1 : ℕ) : ℝ) / 2 + 1 = (m : ℝ) + 1 / 2 + 1 := by push_cast; ring
-      rw [hG1, hG2, hG3, freq]
+      rw [hG1, hG2, hG3, frequency]
       have h1 : 0 < Real.Gamma (((2 * m + 1 : ℕ) : ℝ) + 1) := Real.Gamma_pos_of_pos (by positivity)
       have h2 : 0 < Real.Gamma ((m : ℝ) + 1 / 2 + 1 / 2) := Real.Gamma_pos_of_pos (by positivity)
       have h3 : 0 < Real.Gamma ((m : ℝ) + 1 / 2 + 1) := Real.Gamma_pos_of_pos (by positivity)
@@ -385,8 +434,8 @@ theorem lambda_div_szegoConst (n : ℕ) :
     have hQ2lo : (m : ℝ) + 1 / 2 < Q ^ 2 := (Real.sqrt_lt' hQpos).1 hlo
     have hQ2hi : Q ^ 2 < (m : ℝ) + 1 / 2 + 1 := (Real.lt_sqrt hQpos.le).1 hhi
     rw [hratio]
-    set r := 2 * Q / freq (2 * m + 1) with hr
-    have hrω : r * freq (2 * m + 1) = 2 * Q := by rw [hr]; field_simp
+    set r := 2 * Q / frequency (2 * m + 1) with hr
+    have hrω : r * frequency (2 * m + 1) = 2 * Q := by rw [hr]; field_simp
     have hr2 : r ^ 2 * (4 * m + 3) = 4 * Q ^ 2 := by
       rw [← hω2, ← mul_pow, hrω]; ring
     have hrpos : 0 < r := by positivity
@@ -427,7 +476,7 @@ theorem abs_hermite_scaled_sub_cos_le (n : ℕ) (x : ℝ) :
   have hA := abs_hermite_div_lambda_sub_cos_le n x
   have hC := szegoConst_pos n
   have hω : 0 < √(2 * (n : ℝ) + 1) := Real.sqrt_pos.2 (by positivity)
-  have hω1 : 1 ≤ √(2 * (n : ℝ) + 1) := one_le_freq n
+  have hω1 : 1 ≤ √(2 * (n : ℝ) + 1) := one_le_frequency n
   set A := Real.exp (-x ^ 2 / 2) * aeval x (hermitePolynomialH n) / hermiteLambda n -
     Real.cos (√(2 * n + 1) * x - n * π / 2) with hAdef
   set c := Real.cos (√(2 * n + 1) * x - n * π / 2) with hc

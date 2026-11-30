@@ -6,14 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
-public import Mathlib.Analysis.RCLike.Basic
 import TauCeti.Order.Interval.Finite
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Tactic.Abel
 
 /-!
 # Fundamental theorem along piecewise continuously differentiable curves

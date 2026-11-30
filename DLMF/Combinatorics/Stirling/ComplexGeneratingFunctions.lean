@@ -5,11 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.Stirling.DefinitionsAndSeries
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.OfScalars
+public import DLMF.Combinatorics.Basic.Stirling
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import DLMF.Combinatorics.Stirling.DefinitionsAndSeries
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Complex exponential generating functions for Stirling numbers
@@ -23,8 +23,7 @@ open Complex Filter Finset
 open scoped Topology
 namespace DLMF.Combinatorics
 
-/-- The complex first-kind exponential generating series, Temme (1.30),
-synopsis TEM-01-16. -/
+/-- The complex first-kind exponential generating series, Temme (1.30). -/
 theorem hasSum_signedStirlingFirst_complex (m : ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
     HasSum (fun n : ℕ => (signedStirlingFirst n m : ℂ) * z ^ n / n.factorial)
       (log (1 + z) ^ m / m.factorial) := by
@@ -99,8 +98,7 @@ theorem hasSum_signedStirlingFirst_complex (m : ℕ) {z : ℂ} (hz : ‖z‖ < 1
   rw [heq hz'] at h
   simpa only [c, G, mul_div_right_comm] using h
 
-/-- The entire second-kind exponential generating series, Temme (1.31),
-synopsis TEM-01-16. -/
+/-- The entire second-kind exponential generating series, Temme (1.31). -/
 theorem hasSum_stirlingSecond_complex (m : ℕ) (z : ℂ) :
     HasSum (fun n : ℕ => (n.stirlingSecond m : ℂ) * z ^ n / n.factorial)
       ((exp z - 1) ^ m / m.factorial) := by

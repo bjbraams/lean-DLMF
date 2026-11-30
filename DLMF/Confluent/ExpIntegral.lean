@@ -6,9 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Basic.ExponentialIntegrals
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
-public import DLMF.Confluent.IncompleteGamma
-public import DLMF.Confluent.Basic.ExponentialIntegralSeries
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Confluent.Basic.ExponentialIntegralSeries
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Gamma.IntegralRepresentations.FrullaniAndMoments
+import DLMF.Confluent.Asymptotics.LargeArgument
+import DLMF.Confluent.Recurrence.Derivatives
+import DLMF.Confluent.Recurrence.TricomiDerivatives
+import DLMF.Confluent.Recurrence.Contiguous
 
 /-!
 # Exponential, sine and cosine integrals (Temme §7.3.5; DLMF Chapter 6, §§8.19–8.20)
@@ -110,9 +117,9 @@ theorem hasDerivAt_expIntegralE (p : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
 theorem hasAsymptoticExpansion_expIntegralE (p : ℂ) :
     HasAsymptoticExpansion atTop (fun (k : ℕ) (x : ℝ) => exp (-(x : ℂ)) * (x : ℂ) ^ (-1 - k : ℂ))
       (fun k => (-1) ^ k * pochhammer p k) (fun x : ℝ => expIntegralE p x) := by
-  refine (((hasAsymptoticExpansion_kummerU 1 (2 - p)).mul_left
+  refine (((hasAsymptoticExpansion_kummerU 1 (2 - p)).smul_left
     (fun x : ℝ => exp (-(x : ℂ)))).congr_scale fun k => Eventually.of_forall fun x => ?_
-    ).congr_coeff ?_ |>.congr' ?_
+    ).congr_coeff (congrFun ?_) |>.congr' ?_
   · simp only
     ring_nf
   · funext k

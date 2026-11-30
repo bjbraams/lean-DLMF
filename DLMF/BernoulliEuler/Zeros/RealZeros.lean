@@ -5,10 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Asymptotics
-public import DLMF.BernoulliEuler.Series
 public import DLMFMathlib.NumberTheory.EulerPolynomials
 public import Mathlib.NumberTheory.ZetaValues
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Real zeros of Bernoulli polynomials
@@ -99,13 +98,12 @@ def eulerRealZero (n j : ℕ) : ℝ := (eulerRealZerosGE n).getD (j - 1) 0
 
 /-! ### Basic properties of the zero lists -/
 
-/-- Estimate under the stated parameter and domain assumptions: `(realZerosGE p).Pairwise (· ≤
-·)`. -/
+/-- The list of real zeros `≥ 1/2` of a real polynomial is sorted increasingly. -/
 lemma realZerosGE_sorted (p : ℝ[X]) : (realZerosGE p).Pairwise (· ≤ ·) :=
   Multiset.pairwise_sort _ _
 
-/-- Estimate under the stated parameter and domain assumptions: `x ∈ realZerosGE p ↔ 1 / 2 ≤ x ∧
-p.eval x = 0`. -/
+/-- For `p ≠ 0`, `x` belongs to the real zeros of `p` in `[1/2, ∞)` exactly when `x ≥ 1/2` and
+`p(x) = 0`. -/
 private lemma mem_realZerosGE {p : ℝ[X]} (hp : p ≠ 0) {x : ℝ} :
     x ∈ realZerosGE p ↔ 1 / 2 ≤ x ∧ p.eval x = 0 := by
   rw [realZerosGE, Multiset.mem_sort, Multiset.mem_filter, mem_roots hp, IsRoot.def, and_comm]
@@ -756,8 +754,8 @@ private lemma bernoulliRealZero_two_mul_one_bounds {k : ℕ} (hk : 3 ≤ k) {c :
     push Not at hge
     exact absurd this (not_lt.mpr (mul_nonneg hKK.le hge))
 
-/-- Estimate under the stated parameter and domain assumptions: `3 / 4 + 1 / (2 ^ (2 + 2) * π) <
-bernoulliRealZero 2 1 ∧ bernoulliRealZero 2 1 < 3 / 4 + 1 / (2 ^ (2 + 1) * π)`. -/
+/-- The first zero of `B₂` in `[1/2, ∞)` lies strictly between `3/4 + 1/(2⁴π)` and
+`3/4 + 1/(2³π)`. -/
 private lemma bernoulliRealZero_two_one_bounds :
     3 / 4 + 1 / (2 ^ (2 + 2) * π) < bernoulliRealZero 2 1 ∧
       bernoulliRealZero 2 1 < 3 / 4 + 1 / (2 ^ (2 + 1) * π) := by
@@ -778,8 +776,8 @@ private lemma bernoulliRealZero_two_one_bounds :
     norm_num at hu2
     refine mul_neg_of_neg_of_pos (by nlinarith) (by nlinarith)
 
-/-- Estimate under the stated parameter and domain assumptions: `3 / 4 + 1 / (2 ^ (4 + 2) * π) <
-bernoulliRealZero 4 1 ∧ bernoulliRealZero 4 1 < 3 / 4 + 1 / (2 ^ (4 + 1) * π)`. -/
+/-- The first zero of `B₄` in `[1/2, ∞)` lies strictly between `3/4 + 1/(2⁶π)` and
+`3/4 + 1/(2⁵π)`. -/
 private lemma bernoulliRealZero_four_one_bounds :
     3 / 4 + 1 / (2 ^ (4 + 2) * π) < bernoulliRealZero 4 1 ∧
       bernoulliRealZero 4 1 < 3 / 4 + 1 / (2 ^ (4 + 1) * π) := by

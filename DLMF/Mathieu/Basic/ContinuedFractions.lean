@@ -5,9 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Algebra.Order.BigOperators.Expect
-public import Mathlib.Analysis.Complex.Order
-public import Mathlib.Tactic.ContinuousFunctionalCalculus
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Truncated continued fractions for the Mathieu eigenvalues (DLMF 28.6.16–28.6.19)
@@ -37,6 +35,11 @@ continued fraction of DLMF 28.6.16–28.6.19 (`0` for `N = 0`). -/
 @[expose]
 def mathieuContinuedFractionTail (q a : ℂ) (s : ℕ → ℂ) (N : ℕ) : ℂ :=
   (List.range N).foldr (fun k F => q ^ 2 / (s k - a - F)) 0
+
+/-- The defining formula of `mathieuContinuedFractionTail`. -/
+theorem mathieuContinuedFractionTail_def (q a : ℂ) (s : ℕ → ℂ) (N : ℕ) :
+    mathieuContinuedFractionTail q a s N =
+      (List.range N).foldr (fun k F => q ^ 2 / (s k - a - F)) 0 := rfl
 
 /-- The finite continued fraction of the left-hand sides of DLMF 28.6.16–28.6.19:
 `E₀ = e₀`, `E_{k+1} = a - s_k - c_k q²/E_k`. -/

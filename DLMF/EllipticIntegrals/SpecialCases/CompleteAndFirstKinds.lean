@@ -8,16 +8,19 @@ module
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexKernels
 import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
 
-import TauCeti.Analysis.Complex.SlitPlane
-public import Carlson.TwoVariable.R.ElementaryValues
-public import Carlson.TwoVariable.Reduction
-public import DLMF.EllipticIntegrals.Legendre
-public import DLMF.EllipticIntegrals.LegendreIdentities
-public import DLMF.EllipticIntegrals.LegendrePrincipalValue
-public import DLMF.EllipticIntegrals.Symmetric
-public import DLMF.JacobiElliptic.SpecialValues
+import Carlson.TwoVariable.R.ElementaryValues
+import Carlson.TwoVariable.Reduction
+import DLMF.EllipticIntegrals.LegendrePrincipalValue
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import DLMF.EllipticIntegrals.Basic.Legendre
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.EllipticIntegrals.LegendreSymmetricForms
+import DLMF.Elliptic.ThirdKind
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Elliptic.Complete
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Complete elliptic integrals and the first and second kinds
@@ -46,10 +49,10 @@ open DLMF.JacobiElliptic
 
 /-! ### §19.6(i) Complete elliptic integrals -/
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiComodulus 0 = 1`. -/
+/-- The complementary modulus of `k = 0` is `k' = 1`. -/
 private lemma jacobiComodulus_zero : jacobiComodulus 0 = 1 := by simp [jacobiComodulus]
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiComodulus 1 = 0`. -/
+/-- The complementary modulus of `k = 1` is `k' = 0`. -/
 private lemma jacobiComodulus_one : jacobiComodulus 1 = 0 := by simp [jacobiComodulus]
 
 
@@ -92,7 +95,7 @@ private lemma re_cos_eq_cos_mul_cosh (z : ℂ) : (Complex.cos z).re = Real.cos z
 
 /-- DLMF 19.6.1: `K(0) = E(0) = K'(1) = E'(1) = π/2`. -/
 @[dlmf 19.6.E1]
-theorem compEllInt_special_pi_div_two :
+theorem completeElliptic_eq_pi_div_two :
     completeEllipticK 0 = π / 2 ∧ completeEllipticE 0 = π / 2 ∧ complementaryEllipticK 1 = π / 2 ∧
       complementaryEllipticE 1 = π / 2 := by
   have hE0 : completeEllipticE 0 = π / 2 := by
@@ -105,7 +108,7 @@ theorem compEllInt_special_pi_div_two :
 
 /-- DLMF 19.6.1: `E(1) = E'(0) = 1`. -/
 @[dlmf 19.6.E1]
-theorem compEllInt_special_one : completeEllipticE 1 = 1 ∧ complementaryEllipticE 0 = 1 := by
+theorem completeElliptic_eq_one : completeEllipticE 1 = 1 ∧ complementaryEllipticE 0 = 1 := by
   have h1 : completeEllipticE 1 = 1 := by
     rw [completeEllipticE_eq_ofReal (m := 1) (by simp) le_rfl,
         DLMF.Elliptic.Real.completeEllipticEOfParameter_one,
@@ -129,25 +132,28 @@ theorem tendsto_norm_complementaryEllipticK_zero :
     completeEllipticK_jacobiComodulusk]
 
 /-- `Δ(θ) = (1 - k² sin²θ)^{1/2}` for real `θ`. -/
-abbrev ellDelta (k : ℂ) (θ : ℝ) : ℂ := (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (1 / 2 : ℂ)
+abbrev ellipticDelta (k : ℂ) (θ : ℝ) : ℂ := (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (1 / 2 : ℂ)
 
 /-- `Δ² = 1 - k² sin²θ`. -/
-theorem ellDelta_sq (k : ℂ) (θ : ℝ) : ellDelta k θ ^ 2 = 1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2 := by
-  rw [ellDelta, sq, cpow_half_mul_cpow_half]
+theorem ellipticDelta_sq (k : ℂ) (θ : ℝ) :
+    ellipticDelta k θ ^ 2 = 1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2 := by
+  rw [ellipticDelta, sq, cpow_half_mul_cpow_half]
 
 /-- `Δ ≠ 0` in the principal domain. -/
-theorem ellDelta_ne_zero {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) (θ : ℝ) : ellDelta k θ ≠ 0 := by
+theorem ellipticDelta_ne_zero {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) (θ : ℝ) :
+    ellipticDelta k θ ≠ 0 := by
   have h := one_sub_sq_mul_sin_sq_mem_slitPlane hk θ
-  rw [ellDelta, Ne, cpow_eq_zero_iff]; exact fun h' => slitPlane_ne_zero h h'.1
+  rw [ellipticDelta, Ne, cpow_eq_zero_iff]; exact fun h' => slitPlane_ne_zero h h'.1
 
 /-- `(1 - k² sin²θ)^{-1/2} = Δ⁻¹`. -/
 private lemma one_sub_sq_mul_sin_sq_cpow_neg_half {k : ℂ} (θ : ℝ) :
-    (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) = (ellDelta k θ)⁻¹ := by
+    (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) = (ellipticDelta k θ)⁻¹ := by
   rw [cpow_neg]
 
 /-- `Δ′ = -k² sin θ cos θ / Δ`. -/
-theorem hasDerivAt_ellDelta {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) (θ : ℝ) :
-    HasDerivAt (ellDelta k) (-(k ^ 2 * Real.sin θ * Real.cos θ) * (ellDelta k θ)⁻¹) θ := by
+theorem hasDerivAt_ellipticDelta {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) (θ : ℝ) :
+    HasDerivAt (ellipticDelta k)
+      (-(k ^ 2 * Real.sin θ * Real.cos θ) * (ellipticDelta k θ)⁻¹) θ := by
   have hb : HasDerivAt (fun θ : ℝ => 1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2)
       (-(k ^ 2 * (2 * Real.sin θ * Real.cos θ))) θ := by
     have := ((Real.hasDerivAt_sin θ).ofReal_comp.pow 2).const_mul (k ^ 2) |>.const_sub 1
@@ -159,43 +165,45 @@ theorem hasDerivAt_ellDelta {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) (θ : ℝ) 
   ring
 
 /-- `Δ` is continuous in the principal domain. -/
-theorem continuous_ellDelta {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) : Continuous (ellDelta k) :=
-  continuous_iff_continuousAt.2 fun θ => (hasDerivAt_ellDelta hk θ).continuousAt
+theorem continuous_ellipticDelta {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) :
+    Continuous (ellipticDelta k) :=
+  continuous_iff_continuousAt.2 fun θ => (hasDerivAt_ellipticDelta hk θ).continuousAt
 
 /-- `∫₀^φ Δ⁻³ dθ = (E(φ, k) - k² sin φ cos φ/Δ(φ))/k′²` for real `φ`. -/
-theorem integral_inv_ellDelta_cube {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) (φ : ℝ) :
+theorem integral_inv_ellipticDelta_cube {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) (φ : ℝ) :
     ∫ θ in (0 : ℝ)..φ, (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2)⁻¹ *
         (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) =
-      (incompleteEllipticE φ k - k ^ 2 * Real.sin φ * Real.cos φ / ellDelta k φ) / (1 - k ^ 2) := by
+      (incompleteEllipticE φ k - k ^ 2 * Real.sin φ * Real.cos φ / ellipticDelta k φ) /
+        (1 - k ^ 2) := by
   have hk0 : (1 - k ^ 2) ≠ 0 := slitPlane_ne_zero hk
-  set A : ℝ → ℂ := fun θ => ((∫ x in (0 : ℝ)..θ, ellDelta k x) -
-    k ^ 2 * ((Real.sin θ : ℂ) * Real.cos θ / ellDelta k θ)) / (1 - k ^ 2) with hA
+  set A : ℝ → ℂ := fun θ => ((∫ x in (0 : ℝ)..θ, ellipticDelta k x) -
+    k ^ 2 * ((Real.sin θ : ℂ) * Real.cos θ / ellipticDelta k θ)) / (1 - k ^ 2) with hA
   have hd : ∀ θ : ℝ, HasDerivAt A ((1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2)⁻¹ *
       (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ))) θ := by
     intro θ
-    have hΔ := hasDerivAt_ellDelta hk θ
-    have hΔ0 := ellDelta_ne_zero hk θ
-    have hI := ((continuous_ellDelta hk).integral_hasStrictDerivAt 0 θ).hasDerivAt
+    have hΔ := hasDerivAt_ellipticDelta hk θ
+    have hΔ0 := ellipticDelta_ne_zero hk θ
+    have hI := ((continuous_ellipticDelta hk).integral_hasStrictDerivAt 0 θ).hasDerivAt
     have hs := (Real.hasDerivAt_sin θ).ofReal_comp
     have hc := (Real.hasDerivAt_cos θ).ofReal_comp
     have h := ((hI.sub (((hs.mul hc).div hΔ hΔ0).const_mul (k ^ 2))).div_const (1 - k ^ 2))
     refine h.congr_deriv ?_
-    rw [one_sub_sq_mul_sin_sq_cpow_neg_half, ← ellDelta_sq]
+    rw [one_sub_sq_mul_sin_sq_cpow_neg_half, ← ellipticDelta_sq]
     have hsc : (Real.sin θ : ℂ) ^ 2 + (Real.cos θ : ℂ) ^ 2 = 1 := by
       exact_mod_cast Real.sin_sq_add_cos_sq θ
-    have h2 := ellDelta_sq k θ
+    have h2 := ellipticDelta_sq k θ
     simp only [Pi.mul_apply, ofReal_neg]
     field_simp
-    linear_combination (ellDelta k θ ^ 2 + (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) +
+    linear_combination (ellipticDelta k θ ^ 2 + (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) +
       k ^ 2 * ((Real.sin θ : ℂ) ^ 2 - (Real.cos θ : ℂ) ^ 2)) * h2 - k ^ 2 * hsc
   have hfun : (fun θ : ℝ => (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2)⁻¹ *
       (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ))) =
-      fun θ => (ellDelta k θ ^ 2)⁻¹ * (ellDelta k θ)⁻¹ := by
-    funext θ; rw [one_sub_sq_mul_sin_sq_cpow_neg_half, ellDelta_sq]
-  have hcont : Continuous fun θ => (ellDelta k θ ^ 2)⁻¹ * (ellDelta k θ)⁻¹ := by
-    have := continuous_ellDelta hk
-    exact ((this.pow 2).inv₀ fun θ => pow_ne_zero 2 (ellDelta_ne_zero hk θ)).mul
-      (this.inv₀ (ellDelta_ne_zero hk))
+      fun θ => (ellipticDelta k θ ^ 2)⁻¹ * (ellipticDelta k θ)⁻¹ := by
+    funext θ; rw [one_sub_sq_mul_sin_sq_cpow_neg_half, ellipticDelta_sq]
+  have hcont : Continuous fun θ => (ellipticDelta k θ ^ 2)⁻¹ * (ellipticDelta k θ)⁻¹ := by
+    have := continuous_ellipticDelta hk
+    exact ((this.pow 2).inv₀ fun θ => pow_ne_zero 2 (ellipticDelta_ne_zero hk θ)).mul
+      (this.inv₀ (ellipticDelta_ne_zero hk))
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hd θ)
     (by rw [hfun]; exact hcont.intervalIntegrable _ _)]
   simp only [hA, intervalIntegral.integral_same, Real.sin_zero, ofReal_zero, zero_mul, zero_div,
@@ -203,12 +211,11 @@ theorem integral_inv_ellDelta_cube {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) (φ 
   ring
 
 /-- `∫₀^φ sec²θ Δ⁻¹ dθ = F(φ, k) - (E(φ, k) - Δ(φ) tan φ)/k′²` for real `|φ| < π/2`. -/
-lemma SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellDelta {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) {φ
-    : ℝ}
-    (hφ : |φ| < π / 2) :
+lemma SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellipticDelta {k : ℂ}
+    (hk : 1 - k ^ 2 ∈ slitPlane) {φ : ℝ} (hφ : |φ| < π / 2) :
     ∫ θ in (0 : ℝ)..φ, (1 - 1 * (Real.sin θ : ℂ) ^ 2)⁻¹ *
         (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) =
-      incompleteEllipticF φ k - (incompleteEllipticE φ k - ellDelta k φ * Real.tan φ) /
+      incompleteEllipticF φ k - (incompleteEllipticE φ k - ellipticDelta k φ * Real.tan φ) /
           (1 - k ^ 2) := by
   have hk0 : (1 - k ^ 2) ≠ 0 := slitPlane_ne_zero hk
   have hsub : ∀ θ ∈ uIcc (0 : ℝ) φ, Real.cos θ ≠ 0 := by
@@ -219,18 +226,18 @@ lemma SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellDelta {k : ℂ} (hk : 1 - 
       rw [abs_lt] at hφ; constructor <;> linarith [hθ.1, hθ.2]
     · rw [uIcc_of_ge h] at hθ
       rw [abs_lt] at hφ; constructor <;> linarith [hθ.1, hθ.2]
-  set B : ℝ → ℂ := fun θ => (∫ x in (0 : ℝ)..θ, (ellDelta k x)⁻¹) -
-    ((∫ x in (0 : ℝ)..θ, ellDelta k x) - ellDelta k θ * ((Real.sin θ : ℂ) / Real.cos θ)) /
+  set B : ℝ → ℂ := fun θ => (∫ x in (0 : ℝ)..θ, (ellipticDelta k x)⁻¹) -
+    ((∫ x in (0 : ℝ)..θ, ellipticDelta k x) - ellipticDelta k θ * ((Real.sin θ : ℂ) / Real.cos θ)) /
       (1 - k ^ 2) with hB
-  have hcΔi : Continuous fun θ => (ellDelta k θ)⁻¹ :=
-    (continuous_ellDelta hk).inv₀ (ellDelta_ne_zero hk)
+  have hcΔi : Continuous fun θ => (ellipticDelta k θ)⁻¹ :=
+    (continuous_ellipticDelta hk).inv₀ (ellipticDelta_ne_zero hk)
   have hd : ∀ θ ∈ uIcc (0 : ℝ) φ, HasDerivAt B ((1 - 1 * (Real.sin θ : ℂ) ^ 2)⁻¹ *
       (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ))) θ := by
     intro θ hθ
     have hc0 : (Real.cos θ : ℂ) ≠ 0 := by exact_mod_cast hsub θ hθ
-    have hΔ := hasDerivAt_ellDelta hk θ
-    have hΔ0 := ellDelta_ne_zero hk θ
-    have hI := ((continuous_ellDelta hk).integral_hasStrictDerivAt 0 θ).hasDerivAt
+    have hΔ := hasDerivAt_ellipticDelta hk θ
+    have hΔ0 := ellipticDelta_ne_zero hk θ
+    have hI := ((continuous_ellipticDelta hk).integral_hasStrictDerivAt 0 θ).hasDerivAt
     have hJ := (hcΔi.integral_hasStrictDerivAt 0 θ).hasDerivAt
     have hs := (Real.hasDerivAt_sin θ).ofReal_comp
     have hc := (Real.hasDerivAt_cos θ).ofReal_comp
@@ -239,7 +246,7 @@ lemma SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellDelta {k : ℂ} (hk : 1 - 
     rw [one_sub_sq_mul_sin_sq_cpow_neg_half]
     have hsc : (Real.sin θ : ℂ) ^ 2 + (Real.cos θ : ℂ) ^ 2 = 1 := by
       exact_mod_cast Real.sin_sq_add_cos_sq θ
-    have h2 := ellDelta_sq k θ
+    have h2 := ellipticDelta_sq k θ
     have h1 : (1 - 1 * (Real.sin θ : ℂ) ^ 2) = (Real.cos θ : ℂ) ^ 2 := by
       linear_combination -hsc
     rw [h1]
@@ -251,7 +258,7 @@ lemma SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellDelta {k : ℂ} (hk : 1 - 
       (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ))) MeasureTheory.volume 0 φ := by
     have hfun : (fun θ : ℝ => (1 - 1 * (Real.sin θ : ℂ) ^ 2)⁻¹ *
         (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ))) =
-        fun θ => ((Real.cos θ : ℂ) ^ 2)⁻¹ * (ellDelta k θ)⁻¹ := by
+        fun θ => ((Real.cos θ : ℂ) ^ 2)⁻¹ * (ellipticDelta k θ)⁻¹ := by
       funext θ
       rw [one_sub_sq_mul_sin_sq_cpow_neg_half]
       have hsc : (Real.sin θ : ℂ) ^ 2 + (Real.cos θ : ℂ) ^ 2 = 1 := by
@@ -286,14 +293,14 @@ theorem completeEllipticPi_sq_self {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) :
   obtain ⟨δ, hδ, h⟩ := Complex.exists_pos_le_norm_one_sub_mul_sin_sq hk
   rw [completeEllipticPi, show ((π : ℂ) / 2) = ((π / 2 : ℝ) : ℂ) by push_cast; ring,
     incompleteEllipticPi_ofReal_eq_integral_of_norm_ge hδ (fun t _ => h _),
-        integral_inv_ellDelta_cube hk, completeEllipticE]
+        integral_inv_ellipticDelta_cube hk, completeEllipticE]
   simp
 
-/-- Identity under the stated parameter and domain assumptions: `incompleteEllipticPi φ (k ^ 2) k =
-(incompleteEllipticE φ k - k ^ 2 * Real.sin φ * Real.cos φ / (1 - k ^ 2 * (Real.sin φ : ℂ) ^ 2) ^ (1
-/ 2 : ℂ)) / (1 - k ^ 2) ∧ incompleteEllipticPi φ 1 k = incompleteEllipticF φ k -
-(incompleteEllipticE φ k - (1 - k ^ 2 * (Real.sin φ : ℂ) ^ 2) ^ (1 / 2 : ℂ) * Real.tan φ) / (1 - k ^
-2)`. -/
+/-- DLMF 19.6.11 for complex `k` with `1 - k² ∈ ℂ \ (-∞, 0]` and real `|φ| < π/2`: the third kind
+at `α² = k²` and at `α² = 1` in terms of `F` and `E`,
+`Π(φ, k², k) = (E(φ, k) - k² sin φ cos φ / Δ)/k'²` and
+`Π(φ, 1, k) = F(φ, k) - (E(φ, k) - Δ tan φ)/k'²`, with `Δ = (1 - k² sin²φ)^{1/2}` and
+`k'² = 1 - k²`. -/
 theorem incompleteEllipticPi_special_k' {φ : ℝ} (hφ : |φ| < π / 2) {k : ℂ}
     (hk : 1 - k ^ 2 ∈ slitPlane) :
     incompleteEllipticPi φ (k ^ 2) k = (incompleteEllipticE φ k - k ^ 2 * Real.sin φ * Real.cos φ /
@@ -302,7 +309,7 @@ theorem incompleteEllipticPi_special_k' {φ : ℝ} (hφ : |φ| < π / 2) {k : �
         (1 - k ^ 2 * (Real.sin φ : ℂ) ^ 2) ^ (1 / 2 : ℂ) * Real.tan φ) / (1 - k ^ 2) := by
   obtain ⟨δ, hδ, h⟩ := Complex.exists_pos_le_norm_one_sub_mul_sin_sq hk
   refine ⟨by rw [incompleteEllipticPi_ofReal_eq_integral_of_norm_ge hδ (fun t _ => h _),
-               integral_inv_ellDelta_cube hk], ?_⟩
+               integral_inv_ellipticDelta_cube hk], ?_⟩
   have hc : 0 < Real.cos φ :=
     Real.cos_pos_of_mem_Ioo ⟨by linarith [neg_abs_le φ], by linarith [le_abs_self φ]⟩
   have hcθ : ∀ t ∈ Icc (0 : ℝ) 1, Real.cos φ ≤ Real.cos (t * φ) := by
@@ -311,7 +318,7 @@ theorem incompleteEllipticPi_special_k' {φ : ℝ} (hφ : |φ| < π / 2) {k : �
     refine Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) (by linarith [Real.pi_pos]) ?_
     rw [abs_mul, abs_of_nonneg ht.1]; exact mul_le_of_le_one_left (abs_nonneg _) ht.2
   rw [incompleteEllipticPi_ofReal_eq_integral_of_norm_ge (δ := Real.cos φ ^ 2) (by positivity),
-      SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellDelta hk hφ]
+      SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellipticDelta hk hφ]
   intro t ht
   have : (1 - 1 * (Real.sin (t * φ) : ℂ) ^ 2) = ((Real.cos (t * φ) ^ 2 : ℝ) : ℂ) := by
     have h1 : (Real.sin (t * φ) : ℂ) ^ 2 + (Real.cos (t * φ) : ℂ) ^ 2 = 1 := by

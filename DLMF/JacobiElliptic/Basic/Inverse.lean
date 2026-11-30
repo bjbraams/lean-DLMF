@@ -54,6 +54,10 @@ namespace DLMF.JacobiElliptic
   dlmf 22.15.E4]
 def Real.jacobiArccn (x m : ℝ) : ℝ := Real.incompleteEllipticFOfParameter (Real.arccos x) m
 
+/-- The defining equation of `Real.jacobiArccn`. -/
+theorem Real.jacobiArccn_def (x m : ℝ) :
+    Real.jacobiArccn x m = Real.incompleteEllipticFOfParameter (Real.arccos x) m := rfl
+
 /-- `arcdn(x, k) = F(arcsin √((1 - x²)/k²) | k²)`: the solution `ζ ∈ [0, K]` of `dn(ζ, k) = x`,
 `k' ≤ x ≤ 1` (DLMF 22.15.3, 22.15.4, 22.15.7); meaningful for `0 < m < 1`. -/
 @[expose,
@@ -61,10 +65,19 @@ def Real.jacobiArccn (x m : ℝ) : ℝ := Real.incompleteEllipticFOfParameter (R
 def Real.jacobiArcdn (x m : ℝ) : ℝ :=
     Real.incompleteEllipticFOfParameter (Real.arcsin (√((1 - x ^ 2) / m))) m
 
+/-- The defining equation of `Real.jacobiArcdn`. -/
+theorem Real.jacobiArcdn_def (x m : ℝ) :
+    Real.jacobiArcdn x m = Real.incompleteEllipticFOfParameter (Real.arcsin (√((1 - x ^ 2) / m))) m
+        := rfl
+
 /-- `arccd(x, k) = ∫ₓ¹ dt/√((1 - t²)(1 - k²t²))`, `-1 ≤ x ≤ 1` (DLMF 22.15.15). -/
 @[expose,
   dlmf 22.15.E15]
 def Real.jacobiArccd (x m : ℝ) : ℝ := ∫ t in x..1, 1 / √((1 - t ^ 2) * (1 - m * t ^ 2))
+
+/-- The defining equation of `Real.jacobiArccd`. -/
+theorem Real.jacobiArccd_def (x m : ℝ) :
+    Real.jacobiArccd x m = ∫ t in x..1, 1 / √((1 - t ^ 2) * (1 - m * t ^ 2)) := rfl
 
 /-- `arcsd(x, k) = ∫₀ˣ dt/√((1 - k'²t²)(1 + k²t²))`, `-1/k' ≤ x ≤ 1/k'` (DLMF 22.15.16). -/
 @[expose,
@@ -72,16 +85,28 @@ def Real.jacobiArccd (x m : ℝ) : ℝ := ∫ t in x..1, 1 / √((1 - t ^ 2) * (
 def Real.jacobiArcsd (x m : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, 1 / √((1 - (1 - m) * t ^ 2) * (1 + m * t ^ 2))
 
+/-- The defining equation of `Real.jacobiArcsd`. -/
+theorem Real.jacobiArcsd_def (x m : ℝ) :
+    Real.jacobiArcsd x m = ∫ t in (0 : ℝ)..x, 1 / √((1 - (1 - m) * t ^ 2) * (1 + m * t ^ 2)) := rfl
+
 /-- `arcnd(x, k) = ∫₁ˣ dt/√((t² - 1)(1 - k'²t²))`, `1 ≤ x ≤ 1/k'` (DLMF 22.15.17). -/
 @[expose,
   dlmf 22.15.E17]
 def Real.jacobiArcnd (x m : ℝ) : ℝ :=
   ∫ t in (1 : ℝ)..x, 1 / √((t ^ 2 - 1) * (1 - (1 - m) * t ^ 2))
 
+/-- The defining equation of `Real.jacobiArcnd`. -/
+theorem Real.jacobiArcnd_def (x m : ℝ) :
+    Real.jacobiArcnd x m = ∫ t in (1 : ℝ)..x, 1 / √((t ^ 2 - 1) * (1 - (1 - m) * t ^ 2)) := rfl
+
 /-- `arcdc(x, k) = ∫₁ˣ dt/√((t² - 1)(t² - k²))`, `1 ≤ x < ∞` (DLMF 22.15.18). -/
 @[expose,
   dlmf 22.15.E18]
 def Real.jacobiArcdc (x m : ℝ) : ℝ := ∫ t in (1 : ℝ)..x, 1 / √((t ^ 2 - 1) * (t ^ 2 - m))
+
+/-- The defining equation of `Real.jacobiArcdc`. -/
+theorem Real.jacobiArcdc_def (x m : ℝ) :
+    Real.jacobiArcdc x m = ∫ t in (1 : ℝ)..x, 1 / √((t ^ 2 - 1) * (t ^ 2 - m)) := rfl
 
 /-- `arcnc(x, k) = ∫₁ˣ dt/√((t² - 1)(k² + k'²t²))`, `1 ≤ x < ∞` (DLMF 22.15.19). -/
 @[expose,
@@ -89,26 +114,46 @@ def Real.jacobiArcdc (x m : ℝ) : ℝ := ∫ t in (1 : ℝ)..x, 1 / √((t ^ 2 
 def Real.jacobiArcnc (x m : ℝ) : ℝ :=
   ∫ t in (1 : ℝ)..x, 1 / √((t ^ 2 - 1) * (m + (1 - m) * t ^ 2))
 
+/-- The defining equation of `Real.jacobiArcnc`. -/
+theorem Real.jacobiArcnc_def (x m : ℝ) :
+    Real.jacobiArcnc x m = ∫ t in (1 : ℝ)..x, 1 / √((t ^ 2 - 1) * (m + (1 - m) * t ^ 2)) := rfl
+
 /-- `arcsc(x, k) = ∫₀ˣ dt/√((1 + t²)(1 + k'²t²))`, `x ∈ ℝ` (DLMF 22.15.20). -/
 @[expose,
   dlmf 22.15.E20]
 def Real.jacobiArcsc (x m : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, 1 / √((1 + t ^ 2) * (1 + (1 - m) * t ^ 2))
 
+/-- The defining equation of `Real.jacobiArcsc`. -/
+theorem Real.jacobiArcsc_def (x m : ℝ) :
+    Real.jacobiArcsc x m = ∫ t in (0 : ℝ)..x, 1 / √((1 + t ^ 2) * (1 + (1 - m) * t ^ 2)) := rfl
+
 /-- `arcns(x, k) = ∫ₓ^∞ dt/√((t² - 1)(t² - k²))`, `1 ≤ x < ∞` (DLMF 22.15.21). -/
 @[expose,
   dlmf 22.15.E21]
 def Real.jacobiArcns (x m : ℝ) : ℝ := ∫ t in Set.Ioi x, 1 / √((t ^ 2 - 1) * (t ^ 2 - m))
+
+/-- The defining equation of `Real.jacobiArcns`. -/
+theorem Real.jacobiArcns_def (x m : ℝ) :
+    Real.jacobiArcns x m = ∫ t in Set.Ioi x, 1 / √((t ^ 2 - 1) * (t ^ 2 - m)) := rfl
 
 /-- `arcds(x, k) = ∫ₓ^∞ dt/√((t² + k²)(t² - k'²))`, `k' ≤ x < ∞` (DLMF 22.15.22). -/
 @[expose,
   dlmf 22.15.E22]
 def Real.jacobiArcds (x m : ℝ) : ℝ := ∫ t in Set.Ioi x, 1 / √((t ^ 2 + m) * (t ^ 2 - (1 - m)))
 
+/-- The defining equation of `Real.jacobiArcds`. -/
+theorem Real.jacobiArcds_def (x m : ℝ) :
+    Real.jacobiArcds x m = ∫ t in Set.Ioi x, 1 / √((t ^ 2 + m) * (t ^ 2 - (1 - m))) := rfl
+
 /-- `arccs(x, k) = ∫ₓ^∞ dt/√((1 + t²)(t² + k'²))`, `x ∈ ℝ` (DLMF 22.15.23). -/
 @[expose,
   dlmf 22.15.E23]
 def Real.jacobiArccs (x m : ℝ) : ℝ := ∫ t in Set.Ioi x, 1 / √((1 + t ^ 2) * (t ^ 2 + (1 - m)))
+
+/-- The defining equation of `Real.jacobiArccs`. -/
+theorem Real.jacobiArccs_def (x m : ℝ) :
+    Real.jacobiArccs x m = ∫ t in Set.Ioi x, 1 / √((1 + t ^ 2) * (t ^ 2 + (1 - m))) := rfl
 
 /-! ### §22.15(i): the principal inverses of `sn, cn, dn` -/
 

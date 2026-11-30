@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Associated.ConjugationAndValues
 public import DLMFMathlib.Analysis.ODE.Wronskian
+public import DLMF.Legendre.Associated.QuadraticFerrers
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMFMathlib.Analysis.Complex.NonInteger
 
 /-!
 # Ferrers fundamental pairs and their Wronskians
@@ -52,6 +56,12 @@ with a second derivative of `f` in the strong sense. -/
 def IsFerrersSolution (ν μ : ℂ) (f : ℝ → ℂ) : Prop :=
   ∀ y ∈ Ioo (-1:ℝ) 1, DifferentiableAt ℝ f y ∧ ∃ f2, HasDerivAt (deriv f) f2 y ∧
     (1-(y:ℂ)^2)*f2-2*y*deriv f y+(ν*(ν+1)-μ^2/(1-(y:ℂ)^2))*f y = 0
+
+/-- The defining property of `IsFerrersSolution`. -/
+theorem isFerrersSolution_iff (ν μ : ℂ) (f : ℝ → ℂ) :
+    IsFerrersSolution ν μ f ↔
+      ∀ y ∈ Ioo (-1:ℝ) 1, DifferentiableAt ℝ f y ∧ ∃ f2, HasDerivAt (deriv f) f2 y ∧
+        (1-(y:ℂ)^2)*f2-2*y*deriv f y+(ν*(ν+1)-μ^2/(1-(y:ℂ)^2))*f y = 0 := Iff.rfl
 
 /-- Abel's identity: `(1-x²)` times the Wronskian of two Ferrers solutions is constant. -/
 theorem IsFerrersSolution.wronskian_const {ν μ : ℂ} {f g : ℝ → ℂ} (hf : IsFerrersSolution ν μ f)

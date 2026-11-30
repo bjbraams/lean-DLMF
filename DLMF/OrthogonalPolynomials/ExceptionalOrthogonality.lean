@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+public import DLMF.OrthogonalPolynomials.Basic.Associated
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import TauCeti.Probability.Distributions.Gaussian.PolynomialMemLp
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevIdentities
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Classical
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Orthogonality of the exceptional Laguerre and Hermite polynomials
@@ -102,7 +112,7 @@ private lemma exceptionalLaguerre_eq_eval {k : ℝ} (hk : 0 < k) (n : ℕ) (z : 
     linear_combination (z + k + 1) * raise - (z + k) * der
 
 /-- `k L̂_n + x L̂_n' = -(n + k + 1)(x + k) L_n^{(k-1)}`. -/
-private lemma excPoly_key {k : ℝ} (hk : 0 < k) (n : ℕ) :
+private lemma exceptionalPolynomial_euler_identity {k : ℝ} (hk : 0 < k) (n : ℕ) :
     C (k : ℂ) * excPoly k n + X * derivative (excPoly k n) +
       C ((n : ℂ) + k + 1) * (X + C (k : ℂ)) * laguerrePoly k n = 0 := by
   have h := laguerrePoly_ode hk n
@@ -139,7 +149,7 @@ private lemma hasDerivAt_leftFactor {k : ℝ} (hk : 0 < k) (m : ℕ) {x : ℝ} (
       ((derivative (excPoly k m)).eval (x : ℂ)) x :=
     ((excPoly k m).hasDerivAt (x : ℂ)).comp_ofReal
   refine (h1.mul h2).congr_deriv ?_
-  have key := congrArg (Polynomial.eval (x : ℂ)) (excPoly_key hk m)
+  have key := congrArg (Polynomial.eval (x : ℂ)) (exceptionalPolynomial_euler_identity hk m)
   simp only [eval_add, eval_mul, eval_C, eval_X, eval_zero] at key
   have hxk : ((x ^ k : ℝ) : ℂ) = (x : ℂ) * ((x ^ (k - 1) : ℝ) : ℂ) := by
     rw [← ofReal_mul, Real.rpow_sub_one hx.ne', mul_div_cancel₀ _ hx.ne']
@@ -217,9 +227,10 @@ private lemma tendsto_atTop_leftFactor_mul_rightFactor (k : ℝ) (m n : ℕ) :
 
 end ExceptionalLaguerre
 open ExceptionalLaguerre in
-/-- Identity under the stated parameter and domain assumptions: `∫ x : ℝ in Set.Ioi 0,
-exceptionalLaguerre k m x * exceptionalLaguerre k n x * exceptionalLaguerreWeight k x = if m =
-n then (n + 1 + (k : ℂ)) * Gamma (n + (k : ℂ)) / n.factorial else 0`. -/
+/-- Orthogonality of the exceptional Laguerre polynomials on `(0, ∞)`, for `0 < k` (DLMF 18.36.6):
+`∫ x : ℝ in Set.Ioi 0, exceptionalLaguerre k m x * exceptionalLaguerre k n x *
+exceptionalLaguerreWeight k x = if m = n then (n + 1 + (k : ℂ)) * Gamma (n + (k : ℂ)) /
+n.factorial else 0`. -/
 @[dlmf 18.36.E6]
 theorem exceptionalLaguerre_orthogonality {k : ℝ} (hk : 0 < k) (m n : ℕ) :
     ∫ x : ℝ in Set.Ioi 0, exceptionalLaguerre k m x * exceptionalLaguerre k n x *
@@ -305,24 +316,25 @@ private lemma eta_eval_pos (x : ℝ) : 0 < eta.eval x := by simp; positivity
 
 /-- Numerator polynomial. -/
 private abbrev num (n : ℕ) : ℝ[X] :=
-  4 * X * (2 * X ^ 2 + 3) * hermitePolyHR n - 2 * eta * derivative (hermitePolyHR n)
+  4 * X * (2 * X ^ 2 + 3) * hermiteRealPolynomial n - 2 * eta * derivative (hermiteRealPolynomial n)
 
 /-- `H_{n+1}' = 2(n+1) H_n` for the real Hermite polynomials. -/
-private lemma derivative_hermitePolyHR_succ (n : ℕ) :
-    derivative (hermitePolyHR (n + 1)) = C (2 * (n + 1) : ℝ) * hermitePolyHR n := by
-  rw [hermitePolyHR, derivative_map, hermitePolynomialH_derivative, Polynomial.map_mul, map_C]
+private lemma derivative_hermiteRealPolynomial_succ (n : ℕ) :
+    derivative (hermiteRealPolynomial (n + 1)) = C (2 * (n + 1) : ℝ) * hermiteRealPolynomial n := by
+  rw [hermiteRealPolynomial, derivative_map, hermitePolynomialH_derivative, Polynomial.map_mul,
+      map_C]
   simp
 
 /-- Hermite's differential equation `H_n'' = 2x H_n' - 2n H_n`. -/
-private lemma hermitePolyHR_ode (n : ℕ) :
-    derivative (derivative (hermitePolyHR n)) =
-      2 * X * derivative (hermitePolyHR n) - C (2 * n : ℝ) * hermitePolyHR n := by
-  have h1 := derivative_hermitePolyHR_succ n
-  rw [hermitePolyHR_succ] at h1
+private lemma hermiteRealPolynomial_ode (n : ℕ) :
+    derivative (derivative (hermiteRealPolynomial n)) =
+      2 * X * derivative (hermiteRealPolynomial n) - C (2 * n : ℝ) * hermiteRealPolynomial n := by
+  have h1 := derivative_hermiteRealPolynomial_succ n
+  rw [hermiteRealPolynomial_succ] at h1
   simp only [derivative_sub, derivative_mul, derivative_ofNat, derivative_X] at h1
-  have : derivative (derivative (hermitePolyHR n)) =
-      2 * hermitePolyHR n + 2 * X * derivative (hermitePolyHR n) -
-        C (2 * (n + 1) : ℝ) * hermitePolyHR n := by
+  have : derivative (derivative (hermiteRealPolynomial n)) =
+      2 * hermiteRealPolynomial n + 2 * X * derivative (hermiteRealPolynomial n) -
+        C (2 * (n + 1) : ℝ) * hermiteRealPolynomial n := by
     rw [← h1]; ring
   rw [this, show (C (2 * (n + 1) : ℝ)) = C (2 * n : ℝ) + 2 by
     simp only [map_mul, map_add, map_natCast, map_one, map_ofNat]; ring]
@@ -330,16 +342,16 @@ private lemma hermitePolyHR_ode (n : ℕ) :
 
 /-- `num_n' = 4(n + 3) η H_n`. -/
 private lemma derivative_num (n : ℕ) :
-    derivative (num n) = C (4 * (n + 3) : ℝ) * eta * hermitePolyHR n := by
+    derivative (num n) = C (4 * (n + 3) : ℝ) * eta * hermiteRealPolynomial n := by
   simp only [num, eta, derivative_sub, derivative_mul, derivative_ofNat, derivative_X,
-    derivative_add, derivative_X_pow, derivative_one, hermitePolyHR_ode]
+    derivative_add, derivative_X_pow, derivative_one, hermiteRealPolynomial_ode]
   simp only [map_mul, map_add, map_natCast, map_ofNat]
   ring
 
 
 /-- `H_n(x) e^{-x²} / η(x)`. -/
 private def gaussQuotient (n : ℕ) (x : ℝ) : ℝ :=
-  (hermitePolyHR n).eval x * Real.exp (-(x ^ 2)) / eta.eval x
+  (hermiteRealPolynomial n).eval x * Real.exp (-(x ^ 2)) / eta.eval x
 
 /-- Derivative of `H_n(x) e^{-x²} / η(x)`. -/
 private lemma hasDerivAt_gaussQuotient (n : ℕ) (x : ℝ) :
@@ -350,7 +362,7 @@ private lemma hasDerivAt_gaussQuotient (n : ℕ) (x : ℝ) :
   unfold gaussQuotient
   convert h using 1
   have hη := (eta_eval_pos x).ne'
-  rw [hermitePolyHR_succ]
+  rw [hermiteRealPolynomial_succ]
   simp only [num, eta, eval_sub, eval_mul, eval_add, eval_pow, eval_X, eval_ofNat, eval_one,
     derivative_add, derivative_mul, derivative_ofNat, derivative_X_pow, derivative_one,
     eval_C, eval_zero] at hη ⊢
@@ -374,7 +386,7 @@ private lemma integrable_eval_gauss_div (p : ℝ[X]) (k : ℕ) :
 private lemma exceptionalHermite_some_eq (n : ℕ) (x : ℝ) :
     exceptionalHermite (some n) x = (num n).eval x /
       (Real.pi ^ (1 / 4 : ℝ) * Real.sqrt (2 ^ (n + 1) * (n + 3) * n.factorial)) := by
-  simp only [exceptionalHermite, aeval_hermitePolynomialH_eq_eval, hermitePolyHR_succ]
+  simp only [exceptionalHermite, aeval_hermitePolynomialH_eq_eval, hermiteRealPolynomial_succ]
   congr 1
   simp only [num, eta, eval_sub, eval_mul, eval_add, eval_pow, eval_X, eval_ofNat, eval_one]
   ring
@@ -386,7 +398,7 @@ private lemma integral_num_mul_num (m n : ℕ) :
         Real.exp (-(x ^ 2)) := by
   have hibp := integral_mul_deriv_eq_deriv_mul_of_integrable
     (u := fun x => (num m).eval x)
-    (u' := fun x => (C (4 * (m + 3) : ℝ) * eta * hermitePolyHR m).eval x)
+    (u' := fun x => (C (4 * (m + 3) : ℝ) * eta * hermiteRealPolynomial m).eval x)
     (v := gaussQuotient n)
     (v' := fun x => -((num n).eval x * Real.exp (-(x ^ 2))) / (2 * eta.eval x ^ 2))
     (fun x _ => ((num m).hasDerivAt x).congr_deriv (by rw [derivative_num]))
@@ -397,20 +409,21 @@ private lemma integral_num_mul_num (m n : ℕ) :
       simp only [Pi.mul_apply, eval_mul]; ring)
     (by
       refine ((integrable_eval_gauss_div
-        (C (4 * (m + 3) : ℝ) * hermitePolyHR m * hermitePolyHR n) 0)).congr
+        (C (4 * (m + 3) : ℝ) * hermiteRealPolynomial m * hermiteRealPolynomial n) 0)).congr
         (Eventually.of_forall fun x => ?_)
       have hη := (eta_eval_pos x).ne'
       simp only [Pi.mul_apply, eval_mul, gaussQuotient, pow_zero, div_one]
       field_simp)
     (by
-      refine (integrable_eval_gauss_div (num m * hermitePolyHR n) 1).congr
+      refine (integrable_eval_gauss_div (num m * hermiteRealPolynomial n) 1).congr
         (Eventually.of_forall fun x => ?_)
       simp only [Pi.mul_apply, eval_mul, gaussQuotient, pow_one]; ring)
   have h1 : ∫ x : ℝ, (num m).eval x * (num n).eval x * Real.exp (-(x ^ 2)) /
       (4 * eta.eval x ^ 2) = -(1 / 2) * ∫ x : ℝ, (num m).eval x *
         (-((num n).eval x * Real.exp (-(x ^ 2))) / (2 * eta.eval x ^ 2)) := by
     rw [← integral_const_mul]; congr 1; funext x; ring
-  have h2 : ∫ x : ℝ, (C (4 * (m + 3) : ℝ) * eta * hermitePolyHR m).eval x * gaussQuotient n x =
+  have h2 : ∫ x : ℝ, (C (4 * (m + 3) : ℝ) * eta * hermiteRealPolynomial m).eval x *
+      gaussQuotient n x =
       4 * (m + 3) * ∫ x : ℝ, (aeval x (hermitePolynomialH m) : ℝ) * aeval x (hermitePolynomialH n) *
         Real.exp (-(x ^ 2)) := by
     rw [← integral_const_mul]; congr 1; funext x
@@ -432,7 +445,7 @@ private lemma integral_num_div (n : ℕ) :
       simp only [Pi.mul_apply]; ring)
     (by simp [Pi.mul_def])
     (by
-      refine (integrable_eval_gauss_div (hermitePolyHR n) 1).congr
+      refine (integrable_eval_gauss_div (hermiteRealPolynomial n) 1).congr
         (Eventually.of_forall fun x => ?_)
       simp [gaussQuotient])
   simp only [one_mul, zero_mul, integral_zero, neg_zero] at hibp
@@ -485,9 +498,9 @@ private lemma integral_gauss_div_eta_sq :
 
 end ExceptionalHermite
 open ExceptionalHermite in
-/-- Identity under the stated parameter and domain assumptions: `∫ x : ℝ, exceptionalHermite m x *
-exceptionalHermite n x * (Real.exp (-(x ^ 2)) / (4 * x ^ 2 + 2) ^ 2) = if m = n then 1 else
-0`. -/
+/-- Orthogonality of the exceptional Hermite polynomials on `ℝ` (DLMF 18.36.10): `∫ x : ℝ,
+exceptionalHermite m x * exceptionalHermite n x * (Real.exp (-(x ^ 2)) / (4 * x ^ 2 + 2) ^ 2) =
+if m = n then 1 else 0`. -/
 @[dlmf 18.36.E10]
 theorem exceptionalHermite_orthonormal (m n : Option ℕ) :
     ∫ x : ℝ, exceptionalHermite m x * exceptionalHermite n x *

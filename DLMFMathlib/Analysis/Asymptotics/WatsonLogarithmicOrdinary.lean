@@ -5,18 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonComplexLog
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Ordinary logarithmically weighted Watson expansions
 
 Olver, *Asymptotics and Special Functions*, Chapter 9, Theorem 1.1,
-pp. 323–324, synopsis O-9.01. The natural improper limit is retained;
+pp. 323–324. The natural improper limit is retained;
 absolute convergence is not substituted for the source's convergence hypothesis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set Filter Asymptotics
 open scoped Topology
 namespace Complex

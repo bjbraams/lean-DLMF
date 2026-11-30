@@ -5,17 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.ParameterDependence
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Parameter derivatives and Dirichlet eigenvalues in Liouville coordinates
 
 Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 9.1 and
-§9, pp. 214–217, synopsis O-6.12–O-6.13. All interval-end derivatives
+§9, pp. 214–217-6.13. All interval-end derivatives
 are within the closed interval. The explicit uniqueness threshold includes the
 arcsine derivative factor, rather than suppressing it in an unspecified threshold.
 -/
@@ -94,7 +91,7 @@ theorem parameterBound_def (D : Data a b) (u x : ℝ) :
 /-- The actual oscillatory initial-value family has a jointly continuously differentiable
 relative error and the explicit parameter derivative estimate. The minus family is its
 complex conjugate because all coefficients are real.
-Olver, Chapter 6, Theorem 9.1, synopsis O-6.12. -/
+Olver, Chapter 6, Theorem 9.1. -/
 theorem exists_oscillatory_parameter_family (D : Data a b) :
     ∃ W ε : ℝ → ℝ → ℂ,
       ContDiffOn ℝ 1 (Function.uncurry ε) (Ioi 0 ×ˢ Icc a b) ∧
@@ -114,7 +111,7 @@ theorem exists_oscillatory_parameter_family (D : Data a b) :
 /-- Large Dirichlet frequencies retain the phase integer, have simple characteristic
 zeros, and give a uniform sine approximation to their normalized eigenfunctions.
 The index begins at a finite threshold; no unsupported claim about low eigenvalues is made.
-Olver, Chapter 6, §9, synopsis O-6.13. -/
+Olver, Chapter 6, §9. -/
 theorem exists_dirichlet_frequency_sequence (D : Data a b) :
     ∃ (y : ℝ → ℝ → ℝ) (frequency : ℕ → ℝ) (N : ℕ) (C : ℝ),
       0 < C ∧
@@ -135,7 +132,7 @@ theorem exists_dirichlet_frequency_sequence (D : Data a b) :
 /-- The finite computable threshold for exactly one Dirichlet frequency in a prescribed
 phase cell. The two majorants are the value error and the parameter error, with the
 additional differentiated exponential factor retained.
-Olver, Chapter 6, §9 and Theorem 9.1, synopsis O-6.12–O-6.13. -/
+Olver, Chapter 6, §9 and Theorem 9.1-6.13. -/
 theorem existsUnique_dirichlet_frequency_of_threshold (D : Data a b)
     {y : ℝ → ℝ → ℝ}
     (hy : ∀ u > 0, ContDiffOn ℝ 2 (y u) (Icc a b) ∧ y u a = 0 ∧

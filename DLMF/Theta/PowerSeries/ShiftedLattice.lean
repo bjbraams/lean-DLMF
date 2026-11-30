@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Theta.Basic.PowerSeries
+public import Mathlib.Analysis.Analytic.Basic
 import DLMF.Theta.PowerSeries.LatticeCoefficients
 import DLMF.Weierstrass.Series.LogarithmicSigma
 import DLMF.Weierstrass.Basic.LatticesAndSigma

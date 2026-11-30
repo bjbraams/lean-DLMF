@@ -8,9 +8,11 @@ module
 public import DLMF.Airy.Basic.Definitions
 public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
 public import DLMF.Core.Basic
-import DLMF.Airy.IntegralRepresentations
 import DLMF.Airy.IntegralTools
 import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
+import DLMF.Airy.IntegralRepresentations.Oscillatory
+import Mathlib.Analysis.Complex.HasPrimitives
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Contour rotation for a cubic phase with an Airy amplitude

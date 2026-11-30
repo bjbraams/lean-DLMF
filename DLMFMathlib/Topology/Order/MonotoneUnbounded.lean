@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Topology.Order.Monotone
-public import Mathlib.Order.Filter.IsBounded
-public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 
 /-!
 # Endpoint divergence of monotone functions

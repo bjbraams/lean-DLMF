@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Legendre.Integrals.FerrersGreen
+public import DLMF.Legendre.Integrals.FerrersOrthogonality
 public import DLMF.Legendre.Integrals.FerrersDiagonal
+public import DLMF.Legendre.Integrals.ParameterBounds
 public import DLMF.Legendre.Integrals.FerrersTriple
 public import DLMF.Legendre.Integrals.ExteriorGreen
 

@@ -5,10 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Complex.IntegerCompl
-public import Mathlib.Topology.Algebra.Module.Cardinality
-public import Mathlib.Tactic.LinearCombination
+import Mathlib.Topology.Algebra.Module.Cardinality
 
 /-!
 # Complex numbers off the integers and off the poles of `Γ`
@@ -34,7 +32,7 @@ all of `ℂ`.
   integers agree at `b`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Topology

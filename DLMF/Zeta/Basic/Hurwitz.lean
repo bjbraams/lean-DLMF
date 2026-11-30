@@ -6,12 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Basic.Pochhammer
-public import DLMFMathlib.Analysis.Complex.SlitPlane
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMFMathlib.Analysis.Complex.SlitPlane
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.NumberTheory.LSeries.HurwitzZeta
 public import Mathlib.NumberTheory.ZetaValues
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Normed.Module.Connected
 
 /-!
 # Euler–Maclaurin continuation of the Hurwitz zeta function
@@ -121,13 +122,19 @@ theorem hasDerivAt_add_ofReal_cpow {w c : ℂ} {t : ℝ} (h : w + t ∈ slitPlan
   have := ((hasDerivAt_id (t : ℂ)).const_add w).cpow_const (c := c) h
   simpa using this.comp_ofReal
 
-/-- Formula under the stated hypotheses: `w + t ∈ slitPlane`. -/
+/-- For `Re w > 0` and real `t ≥ 0`, `w + t` lies in the slit plane. -/
 theorem add_ofReal_mem_slitPlane {w : ℂ} (hw : 0 < w.re) {t : ℝ} (ht : 0 ≤ t) : w + t ∈ slitPlane :=
   Complex.mem_slitPlane_iff.mpr (Or.inl (by simp; linarith))
 
 /-- The derivative family of `t ↦ (w+t)^{-s}`. -/
 @[expose]
 def cpowDerivFamily (s w : ℂ) (j : ℕ) (t : ℝ) : ℂ := (-1) ^ j * pochhammer s j * (w + t) ^ (-s - j)
+
+/-- The defining formula of `cpowDerivFamily`. -/
+theorem cpowDerivFamily_def (s w : ℂ) (j : ℕ) (t : ℝ) :
+    cpowDerivFamily s w j t =
+      (-1) ^ j * pochhammer s j * (w + t) ^ (-s - j) :=
+  rfl
 
 /-- At `t`, the function `(cpowDerivFamily s w j)` has derivative `(cpowDerivFamily s w (j + 1)
 t)`. -/
@@ -153,14 +160,26 @@ theorem hasDerivAt_cpowDerivFamily {s w : ℂ} (hw : 0 < w.re) (j : ℕ) {t : �
 def eulerMaclaurinCoeff (s : ℂ) (k : ℕ) : ℂ :=
   (bernoulli (2 * k + 2) : ℂ) / (2 * k + 2).factorial * pochhammer s (2 * k + 1)
 
+/-- The defining formula of `eulerMaclaurinCoeff`. -/
+theorem eulerMaclaurinCoeff_def (s : ℂ) (k : ℕ) :
+    eulerMaclaurinCoeff s k =
+      (bernoulli (2 * k + 2) : ℂ) / (2 * k + 2).factorial * pochhammer s (2 * k + 1) :=
+  rfl
+
 /-- The Euler–Maclaurin tail `w^{1-s}/(s-1) + w^{-s}/2 + ∑_{k<M} c_k w^{-s-2k-1}`. -/
 @[expose]
 def eulerMaclaurinTail (M : ℕ) (s w : ℂ) : ℂ :=
   w ^ (1 - s) / (s - 1) + w ^ (-s) / 2 +
     ∑ k ∈ Finset.range M, eulerMaclaurinCoeff s k * w ^ (-s - (2 * k + 1))
 
-/-- Formula under the stated hypotheses: `∑ j ∈ Finset.range (2 * M), T j = ∑ k ∈ Finset.range M,
-(T (2 * k) + T (2 * k + 1))`. -/
+/-- The defining formula of `eulerMaclaurinTail`. -/
+theorem eulerMaclaurinTail_def (M : ℕ) (s w : ℂ) :
+    eulerMaclaurinTail M s w =
+    w ^ (1 - s) / (s - 1) + w ^ (-s) / 2 +
+        ∑ k ∈ Finset.range M, eulerMaclaurinCoeff s k * w ^ (-s - (2 * k + 1)) :=
+  rfl
+
+/-- A sum over `j < 2M` regrouped in consecutive pairs `(2k, 2k + 1)`, `k < M`. -/
 private lemma sum_range_two_mul_eq_sum_pairs_complex (T : ℕ → ℂ) (M : ℕ) :
     ∑ j ∈ Finset.range (2 * M), T j = ∑ k ∈ Finset.range M, (T (2 * k) + T (2 * k + 1)) := by
   induction M with
@@ -307,9 +326,14 @@ def eulerMaclaurinSeq (M : ℕ) (s z : ℂ) (N : ℕ) : ℂ :=
 def eulerMaclaurinIncrement (M : ℕ) (s w : ℂ) : ℂ :=
   w ^ (-s) + eulerMaclaurinTail M s (w + 1) - eulerMaclaurinTail M s w
 
-/-- Formula under the stated hypotheses: `eulerMaclaurinSeq M s z (N₀ + N) = eulerMaclaurinSeq M
-s z N₀ + ∑ n ∈
-Finset.range N, eulerMaclaurinIncrement M s (z + (N₀ + n : ℕ))`. -/
+/-- The defining formula of `eulerMaclaurinIncrement`. -/
+theorem eulerMaclaurinIncrement_def (M : ℕ) (s w : ℂ) :
+    eulerMaclaurinIncrement M s w =
+      w ^ (-s) + eulerMaclaurinTail M s (w + 1) - eulerMaclaurinTail M s w :=
+  rfl
+
+/-- Advancing the cut-off of the Euler–Maclaurin sequence from `N₀` to `N₀ + N` adds the
+increments at `z + N₀ + n`, `n < N`. -/
 theorem eulerMaclaurinSeq_add (M : ℕ) (s z : ℂ) (N₀ N : ℕ) :
     eulerMaclaurinSeq M s z (N₀ + N) =
       eulerMaclaurinSeq M s z N₀ + ∑ n ∈ Finset.range N, eulerMaclaurinIncrement M s
@@ -322,7 +346,7 @@ theorem eulerMaclaurinSeq_add (M : ℕ) (s z : ℂ) (N₀ N : ℕ) :
     push_cast
     ring_nf
 
-/-- Estimate under the stated parameter and domain assumptions: `‖pochhammer s n‖ ≤ (R + n) ^ n`. -/
+/-- For `‖s‖ ≤ R`, the rising factorial satisfies `‖(s)ₙ‖ ≤ (R + n)ⁿ`. -/
 private lemma norm_pochhammer_le_add_pow {s : ℂ} {R : ℝ} (hR : 0 ≤ R) (hs : ‖s‖ ≤ R) (n : ℕ) :
     ‖pochhammer s n‖ ≤ (R + n) ^ n := by
   induction n with
@@ -443,8 +467,8 @@ theorem tendsto_add_natCast_cpow_atTop (z : ℂ) {w : ℂ} (hw : w.re < 0) :
         rw [← abs_mul]; exact neg_le_abs _
     _ ≤ π * |w.im| := by gcongr
 
-/-- Identity under the stated parameter and domain assumptions: `eulerMaclaurinSeq (M + 1) s z N =
-eulerMaclaurinSeq M s z N + eulerMaclaurinCoeff s M * (z + N) ^ (-s - (2 * M + 1))`. -/
+/-- Raising the number `M` of Bernoulli correction terms adds the term
+`c_M(s) (z + N)^{-s-2M-1}`. -/
 theorem eulerMaclaurinSeq_succ_left (M : ℕ) (s z : ℂ) (N : ℕ) :
     eulerMaclaurinSeq (M + 1) s z N =
       eulerMaclaurinSeq M s z N + eulerMaclaurinCoeff s M * (z + N) ^ (-s - (2 * M + 1)) := by
@@ -484,6 +508,14 @@ def hurwitzZetaComplex (s z : ℂ) : ℂ :=
   let M := ⌈(1-s.re)/2⌉₊+1; limUnder atTop (fun N : ℕ => (∑ n ∈ Finset.range N, (z+n)^(-s)) +
     (z+N)^(1-s)/(s-1)+(z+N)^(-s)/2+∑ k ∈ Finset.range M,
       (bernoulli (2*k+2) : ℂ)/(2*k+2).factorial*pochhammer s (2*k+1)*(z+N)^(-s-(2*k+1)))
+
+/-- The defining formula of `hurwitzZetaComplex`. -/
+theorem hurwitzZetaComplex_def (s z : ℂ) :
+    hurwitzZetaComplex s z =
+    let M := ⌈(1-s.re)/2⌉₊+1; limUnder atTop (fun N : ℕ => (∑ n ∈ Finset.range N, (z+n)^(-s)) +
+        (z+N)^(1-s)/(s-1)+(z+N)^(-s)/2+∑ k ∈ Finset.range M,
+          (bernoulli (2*k+2) : ℂ)/(2*k+2).factorial*pochhammer s (2*k+1)*(z+N)^(-s-(2*k+1))) :=
+  rfl
 
 /-- The project's `hurwitzZetaComplex` is the Euler–Maclaurin limit for any admissible `M`. -/
 theorem hurwitzZetaComplex_eq_limUnder_eulerMaclaurinSeq {M : ℕ} {s z : ℂ} (hs : s ≠ 1)

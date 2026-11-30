@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.PfaffSaalschutz
+import DLMF.QHypergeometric.PfaffSaalschutz
 public import DLMF.QHypergeometric.Transformations
 public import DLMF.QHypergeometric.DixonPolynomial
-public import Mathlib.Algebra.Polynomial.BigOperators
+import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.QBinomial
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # The terminating quadratic three-phi-two transformation
@@ -360,12 +366,25 @@ def summandCoefficient (b c q : ℂ) (N k : ℕ) : ℂ :=
         qPochhammer (q ^ (-(N : ℤ)) * q / c) q k * qPochhammer q q k) *
     (-1) ^ k * q ^ (-(k.choose 2 : ℤ))
 
+/-- The defining formula of `summandCoefficient`. -/
+theorem summandCoefficient_def (b c q : ℂ) (N k : ℕ) :
+    summandCoefficient b c q N k = qPochhammer (q ^ (-(N : ℤ))) q (2 * k) *
+        qPochhammer (q ^ (-(N : ℤ)) * q / (b * c)) q k /
+          (qPochhammer (q ^ (-(N : ℤ)) * q / b) q k *
+            qPochhammer (q ^ (-(N : ℤ)) * q / c) q k * qPochhammer q q k) *
+        (-1) ^ k * q ^ (-(k.choose 2 : ℤ)) := rfl
+
 /-- The polynomial obtained after multiplying the five-phi-four series by its finite prefactor.
 -/
 @[expose]
 def quadraticPolynomial (b c q : ℂ) (N : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (N / 2 + 1), C (summandCoefficient b c q N k) *
     (X ^ k * DixonPolynomial.pochhammerPolynomial (q ^ ((k : ℤ) - N)) q (N - 2 * k))
+
+/-- The defining formula of `quadraticPolynomial`. -/
+theorem quadraticPolynomial_def (b c q : ℂ) (N : ℕ) :
+    quadraticPolynomial b c q N = ∑ k ∈ range (N / 2 + 1), C (summandCoefficient b c q N k) *
+        (X ^ k * DixonPolynomial.pochhammerPolynomial (q ^ ((k : ℤ) - N)) q (N - 2 * k)) := rfl
 
 /-- The coefficient of the terminating three-phi-two on the other side. -/
 @[expose]
@@ -374,6 +393,14 @@ def leftCoefficient (b c q : ℂ) (N j : ℕ) : ℂ :=
     (qPochhammer (q ^ (-(N : ℤ)) * q / b) q j *
       qPochhammer (q ^ (-(N : ℤ)) * q / c) q j * qPochhammer q q j) *
     (q ^ (-(N : ℤ)) * q / (b * c)) ^ j
+
+/-- The defining formula of `leftCoefficient`. -/
+theorem leftCoefficient_def (b c q : ℂ) (N j : ℕ) :
+    leftCoefficient b c q N j =
+      qPochhammer (q ^ (-(N : ℤ))) q j * qPochhammer b q j * qPochhammer c q j /
+          (qPochhammer (q ^ (-(N : ℤ)) * q / b) q j *
+            qPochhammer (q ^ (-(N : ℤ)) * q / c) q j * qPochhammer q q j) *
+          (q ^ (-(N : ℤ)) * q / (b * c)) ^ j := rfl
 
 /-- Each coefficient of a quadratic summand is its corresponding balanced finite-series term.
 -/
@@ -589,9 +616,14 @@ end DLMF.QHypergeometric.QuadraticTransformation
 
 namespace DLMF.QHypergeometric
 
-/-- DLMF 17.9.E17: qPhi3 terminating quadratic. -/
+/-- Quadratic transformation of a terminating well-poised `₃φ₂` (DLMF 17.9.17): for
+`a = q^{-n}`,
+`₃φ₂(a, b, c; aq/b, aq/c; q, aqz/(bc)) = (az; q)_∞/(z; q)_∞ ·
+  ₅φ₄(a^{1/2}, -a^{1/2}, (aq)^{1/2}, -(aq)^{1/2}, aq/(bc); aq/b, aq/c, az, q/z; q, q)`,
+for `0 < |q| < 1`, nonzero `b`, `c`, `z`, and `aq/b`, `aq/c`, `z`, `az`, `q/z` off the lattices
+`q^{-m}`. Here the square roots are principal powers. -/
 @[dlmf 17.9.E17]
-theorem qPhi3_terminating_quadratic (n : ℕ) (a b c q z : ℂ)
+theorem terminating_three_phi_two_quadratic (n : ℕ) (a b c q z : ℂ)
     (hq : ‖q‖<1) (hq0 : q≠0)
     (hpar : ∀ x ∈ [b,c,z], x≠0)
     (hden : QDenominatorRegular [a*q/b,a*q/c,z,a*z,q/z] q)

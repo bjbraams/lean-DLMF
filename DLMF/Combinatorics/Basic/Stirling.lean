@@ -7,9 +7,8 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.NumberTheory.Harmonic.Defs
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
-public import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Signed Stirling numbers of the first kind (DLMF §26.8(i))
@@ -57,21 +56,24 @@ Mathlib's unsigned `Nat.stirlingFirst`. It is `0` for `k > n`. -/
   dlmf 26.8.i]
 def signedStirlingFirst (n k : ℕ) : ℤ := (-1) ^ (n - k) * (Nat.stirlingFirst n k : ℤ)
 
-/-- Identity under the stated parameter and domain assumptions: `signedStirlingFirst 0 0 = 1`. -/
+/-- Unfolds `signedStirlingFirst` to its defining expression. -/
+theorem signedStirlingFirst_def (n k : ℕ) :
+    signedStirlingFirst n k =
+      (-1) ^ (n - k) * (Nat.stirlingFirst n k : ℤ) := rfl
+
+/-- `s(0, 0) = 1` for the signed Stirling numbers of the first kind. -/
 @[simp] theorem signedStirlingFirst_zero_zero : signedStirlingFirst 0 0 = 1 := by
   simp [signedStirlingFirst, Nat.stirlingFirst_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `signedStirlingFirst 0 (k + 1) =
-0`. -/
+/-- `s(0, k + 1) = 0` for the signed Stirling numbers of the first kind. -/
 @[simp] theorem signedStirlingFirst_zero_succ (k : ℕ) : signedStirlingFirst 0 (k + 1) = 0 := by
   simp [signedStirlingFirst, Nat.stirlingFirst_zero_succ]
 
-/-- Identity under the stated parameter and domain assumptions: `signedStirlingFirst (n + 1) 0 =
-0`. -/
+/-- `s(n + 1, 0) = 0` for the signed Stirling numbers of the first kind. -/
 @[simp] theorem signedStirlingFirst_succ_zero (n : ℕ) : signedStirlingFirst (n + 1) 0 = 0 := by
   simp [signedStirlingFirst, Nat.stirlingFirst_succ_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `signedStirlingFirst n k = 0`. -/
+/-- `s(n, k) = 0` for `n < k` (signed Stirling numbers of the first kind). -/
 theorem signedStirlingFirst_eq_zero_of_lt {n k : ℕ} (h : n < k) : signedStirlingFirst n k = 0 := by
   simp [signedStirlingFirst, Nat.stirlingFirst_eq_zero_of_lt h]
 
@@ -133,7 +135,7 @@ theorem signedStirlingFirst_one_right {n : ℕ} (hn : 1 ≤ n) :
   simp [signedStirlingFirst, Nat.stirlingFirst_one_right]
 
 /-- The unsigned `c(n+1, 2) = n! H_n`. -/
-private lemma combBasic_stirlingFirst_succ_two (n : ℕ) :
+private lemma stirlingFirst_succ_two (n : ℕ) :
     (Nat.stirlingFirst (n + 1) 2 : ℚ) = n.factorial * harmonic n := by
   induction n with
   | zero => simp [Nat.stirlingFirst_eq_zero_of_lt]
@@ -154,7 +156,7 @@ theorem signedStirlingFirst_two_right {n : ℕ} (hn : 1 ≤ n) :
   · simp [signedStirlingFirst, Nat.stirlingFirst_eq_zero_of_lt]
   · simp only [signedStirlingFirst, Nat.add_sub_cancel]
     push_cast
-    rw [combBasic_stirlingFirst_succ_two, pow_succ, pow_succ]
+    rw [stirlingFirst_succ_two, pow_succ, pow_succ]
     ring
 
 /-- DLMF 26.8.16: `-s(n, n-1) = S(n, n-1) = C(n, 2)` for `n ≥ 1`. -/

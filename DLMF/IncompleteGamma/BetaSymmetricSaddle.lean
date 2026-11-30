@@ -7,9 +7,8 @@ module
 
 public import DLMF.IncompleteGamma.BetaAsymptotics
 public import DLMFMathlib.Analysis.Analytic.QuadraticInverse
-public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 import DLMFMathlib.Analysis.Complex.LocallyUniformLogDeriv
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Taylor coefficients of the symmetric beta saddle
@@ -31,19 +30,19 @@ open scoped Real Topology
 namespace DLMF.Statistical
 
 /-- The entropy phase normalized to vanish at the beta saddle.
-Temme (11.45), synopsis TEM-11-14. -/
+Temme (11.45). -/
 @[expose]
 def betaSymmetricPhase (s : ℝ) (t : ℂ) : ℂ :=
   -(s : ℂ) * log (t / s) - (1 - s : ℂ) * log ((1 - t) / (1 - s))
 
 /-- The inverse branch with `t'(0)=i√(s(1-s))`.
-Temme (11.45), synopsis TEM-11-14. -/
+Temme (11.45). -/
 @[expose]
 def betaSymmetricSaddleInverse (s : ℝ) : ℂ → ℂ :=
   quadraticInverse (betaSymmetricPhase s) s (I * _root_.Real.sqrt (s * (1 - s)))
 
 /-- The pole-subtracted beta amplitude, filled at its removable pole.
-Temme (11.45)–(11.46), synopsis TEM-11-14. -/
+Temme (11.45)–(11.46). -/
 @[expose]
 def betaSymmetricSaddleAmplitude (s x : ℝ) (u : ℂ) : ℂ :=
   let η := Real.betaEta s x
@@ -52,7 +51,7 @@ def betaSymmetricSaddleAmplitude (s x : ℝ) (u : ℂ) : ℂ :=
   if u = -I * η then limUnder (𝓝[≠] u) raw else raw u
 
 /-- The explicit derivative algorithm for the symmetric beta coefficients.
-Temme (11.46), synopsis TEM-11-14. -/
+Temme (11.46). -/
 @[expose]
 def betaSymmetricSaddleCoefficient (n : ℕ) (s x : ℝ) : ℂ :=
   -I * ((2 * n - 1).doubleFactorial : ℂ) *
@@ -145,7 +144,7 @@ theorem betaSymmetricPhase_derivatives {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
   field_simp [hs0, hs10]
   ring
 /-- The inverse germ satisfies the precise phase equation and imaginary normalization.
-Temme (11.45), synopsis TEM-11-14. -/
+Temme (11.45). -/
 theorem betaSymmetricSaddleInverse_spec {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     IsAnalyticSaddleMap (betaSymmetricPhase s) (fun u => -u ^ 2 / 2) 0 s
       (I * _root_.Real.sqrt (s * (1 - s))) (betaSymmetricSaddleInverse s) := by
@@ -174,7 +173,7 @@ theorem betaSymmetricSaddleInverse_spec {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
   field_simp
 
 /-- Pole subtraction is analytic, including at the central beta transition.
-Temme (11.45)–(11.46), synopsis TEM-11-14. -/
+Temme (11.45)–(11.46). -/
 theorem analyticAt_betaSymmetricSaddleAmplitude {s x : ℝ}
     (hs : 0 < s) (hs1 : s < 1) (hx : 0 < x) (hx1 : x < 1) :
     AnalyticAt ℂ (betaSymmetricSaddleAmplitude s x) 0 := by
@@ -231,7 +230,7 @@ theorem analyticAt_betaSymmetricSaddleAmplitude {s x : ℝ}
 
 /-- The explicit Taylor algorithm agrees with the canonical asymptotic coefficients.
 The alternating factor accounts for the canonical DLMF normalization.
-Temme (11.46), synopsis TEM-11-14. -/
+Temme (11.46). -/
 theorem betaSymmetricSaddleCoefficient_eq (n : ℕ) {s x : ℝ}
     (hs : 0 < s) (hs1 : s < 1) (hx : 0 < x) (hx1 : x < 1) :
     betaSymmetricSaddleCoefficient n s x =

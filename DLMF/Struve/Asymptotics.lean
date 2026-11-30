@@ -15,8 +15,9 @@ public import DLMF.Struve.Asymptotics.AngerWeberExpansions
 public import DLMF.Struve.Asymptotics.AngerSaddle
 public import DLMF.Struve.Asymptotics.TurningPointEstimates
 public import DLMF.Struve.Asymptotics.InnerExpansions
+public import DLMF.Struve.Asymptotics.TurningAndRealPhase
 public import DLMF.Struve.Asymptotics.ScaledExpansions
-
+public import DLMF.Struve.Asymptotics.TurningUniformEstimate
 /-!
 # Asymptotic expansions of Struve and Anger–Weber functions
 

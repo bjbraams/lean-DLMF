@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Coulomb.RhoEtaProperties
-public import DLMF.Airy.Properties
+public import DLMF.Coulomb.Basic.AuxiliaryData
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Coulomb.RhoEtaProperties
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Coulomb.Irregular
+import DLMF.Coulomb.HankelAsymptotics
+import DLMF.Confluent.Recurrence.Derivatives
 
+import DLMF.Confluent.Recurrence.TricomiDerivatives
 /-!
 # Coulomb functions: asymptotic expansions for large `ρ` and large `η`
 
@@ -32,7 +38,7 @@ transition-region and turning-point expansions for large `η` (DLMF §33.12).
 ## Implementation notes
 
 The expansion 33.11.1 of `H^±_ℓ` is `hasAsymptoticExpansion_coulombHPlus` and
-`hasAsymptoticExpansion_coulombHMinus` in `DLMF.Confluent.CoulombAsymptotics`; this file gives
+`hasAsymptoticExpansion_coulombHMinus` in `DLMF.Coulomb.HankelAsymptotics`; this file gives
 the equivalent amplitude–phase form. The expansions 33.11.5–33.11.6 are stated in Poincaré form:
 the remainder after the terms `k ≤ K` is `O(ρ^{-K-1})`. The transition-region expansions
 33.12.2–33.12.3 are uniform for bounded `x = (2η-ρ)/(2η)^{1/3}`; three terms are given, so the
@@ -187,7 +193,7 @@ private lemma hasAsymptoticExpansion_cpow_mul_kummerU_neg_two_I (a b : ℂ) :
   have h := hasAsymptoticExpansion_ray_cpow_mul_kummerU a b
     (c := -2 * I) (by simp [I_ne_zero]) (δ := 1 / 2) (α := π / 4) (by norm_num)
     (by rw [abs_of_pos (by positivity)]; linarith [Real.pi_pos]) ?_
-  · refine h.congr_coeff (funext fun k => ?_)
+  · refine h.congr_coeff (fun k => ?_)
     simp only [neg_mul, neg_neg]
   · rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi_div_four,
       Real.sin_pi_div_four]

@@ -7,8 +7,9 @@ module
 
 public import DLMFMathlib.NumberTheory.EulerPolynomials
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.MeasureTheory.Function.Floor
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Function.Floor
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
 # Boole's summation formula
@@ -38,7 +39,7 @@ The proof integrates by parts on `[a, a+1]` against `Eⱼ(x - a)`, using `Eⱼ' 
 `Eⱼ(1) = -Eⱼ(0)` for `j ≥ 1`, and sums with alternating signs, which telescopes.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,7 +50,7 @@ open scoped Nat
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
 /-- The antiperiodic Euler function `Ẽₖ(x) = (-1)^{⌊x⌋} Eₖ(x - ⌊x⌋)`. -/
-@[dlmf 24.2.iii]
+@[expose, dlmf 24.2.iii]
 def antiperiodicEuler (k : ℕ) (x : ℝ) : ℝ := (-1 : ℝ) ^ ⌊x⌋ * eulerFun k (Int.fract x)
 
 /-- Measurability of the indicated function: `Measurable (antiperiodicEuler k)`. -/
@@ -59,13 +60,12 @@ theorem measurable_antiperiodicEuler (k : ℕ) : Measurable (antiperiodicEuler k
     (measurable_from_top (f := fun m : ℤ => (-1 : ℝ) ^ m)).comp Int.measurable_floor
   exact h1.mul ((continuous_eulerFun k).measurable.comp measurable_fract)
 
-/-- Identity under the stated parameter and domain assumptions: `antiperiodicEuler k x = (-1 : ℝ)
-^ m * eulerFun k (x - m)`. -/
+/-- On `[m, m + 1)` the antiperiodic Euler function is `(-1)^m E_k(x - m)`. -/
 theorem antiperiodicEuler_eq_of_mem_Ico {k : ℕ} {x : ℝ} {m : ℤ} (hx : x ∈ Ico (m : ℝ) (m + 1)) :
     antiperiodicEuler k x = (-1 : ℝ) ^ m * eulerFun k (x - m) := by
   rw [antiperiodicEuler, Int.fract, Int.floor_eq_iff.mpr ⟨hx.1, hx.2⟩]
 
-/-- Identity under the stated parameter and domain assumptions: `eulerFun k 1 = -eulerFun k 0`. -/
+/-- For `k ≠ 0`, the Euler polynomial satisfies `E_k(1) = -E_k(0)`. -/
 theorem eulerFun_one_eq_neg {k : ℕ} (hk : k ≠ 0) : eulerFun k 1 = -eulerFun k 0 := by
   have h := euler_eval_one_add_eval_zero k
   rw [zero_pow hk, mul_zero] at h

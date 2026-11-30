@@ -5,14 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
 
 public import DLMF.Gamma.Integrals.BarnesAndRamanujan
 
 import DLMF.Gamma.RecipGammaDeriv
 public import DLMF.Gamma.Integrals.WilsonContour
-import DLMF.Gamma.Asymptotics.Stirling
-import DLMF.Gamma.VerticalBounds
+public import DLMF.Gamma.Digamma
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
+import DLMF.Gamma.Polygamma
+import DLMF.Gamma.BetaFunction.Cosine
+import Mathlib.NumberTheory.ZetaValues
 
 /-!
 # Ramanujan and de Branges–Wilson integrals; trigamma sums (DLMF 5.13.4, 5.13.5, §5.16)
@@ -289,7 +294,7 @@ theorem differentiableOn_ramanujanR (b c d : ℂ) :
     DifferentiableOn ℂ (fun a : ℂ => ramanujanR a b c d) {a | 3 < (a + b + c + d).re} := by
   intro a ha
   change 3 < (a + b + c + d).re at ha
-  have hg := differentiable_recip_Gamma
+  have hg := Complex.differentiable_one_div_Gamma
   have hΓ : DifferentiableAt ℂ (fun a : ℂ => Complex.Gamma (a + b + c + d - 3)) a := by
     refine (Complex.differentiableAt_Gamma _ fun m hm => ?_).comp a (by fun_prop)
     have := congrArg re hm; simp at this
@@ -317,9 +322,7 @@ theorem eqOn_of_real_halfline {f g : ℂ → ℂ} {s : ℝ}
   have hev : ∀ᶠ x : ℝ in 𝓝[≠] (x₀ + 1), f x = g x := by
     filter_upwards [nhdsWithin_le_nhds (lt_mem_nhds (show x₀ < x₀ + 1 by linarith))] with x hx
     exact hfg x hx
-  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] (x₀ + 1)) (𝓝[≠] ((x₀ + 1 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx h =>
-      hx (Complex.ofReal_injective h)
+  have ht := Complex.tendsto_ofReal_nhdsNE (x₀ + 1)
   exact ht.frequently hev.frequently
 
 /-- `{a | 3 < Re(a + k)} = {a | 3 - Re k < Re a}`. -/
@@ -507,7 +510,7 @@ private theorem norm_Gamma_ratio_le {a : ℂ} (ha : 0 < a.re) {t : ℝ}
   have hT : 0 < (a + t).re := by simp only [add_re, ofReal_re]; linarith
   have hab : a.re ≤ (a + t).re := by simp only [add_re, ofReal_re]; linarith
   have hG : ‖Gamma (a + t)‖ ≠ 0 := norm_ne_zero_iff.mpr (Gamma_ne_zero_of_re_pos hT)
-  have h1 := RamanujanIntegral.norm_Gamma_le_Gamma_re (hre ▸ hT)
+  have h1 := Complex.norm_Gamma_le_Gamma_re (hre ▸ hT)
   rw [hre] at h1
   have h2 := RamanujanIntegral.Gamma_re_le_mul_norm_Gamma ha hab
     (by simp : |(a + t).im| ≤ |a.im|)
@@ -861,7 +864,7 @@ private lemma sumTrigamma_tri (j : ℕ) :
     rw [Gamma.Real.trigamma_eq_tsum (by positivity)]; positivity
   rw [← Summable.sum_add_tsum_nat_add' (f := fun p : ℕ =>
     if j ≤ p then ENNReal.ofReal (1 / ((j + 1 : ℝ) * (p + 1) ^ 2)) else 0) (k := j)
-    ENNReal.summable, sum_eq_zero fun i hi => by simp [show ¬ j ≤ i by simpa using hi],
+    CompleteLattice.summable, sum_eq_zero fun i hi => by simp [show ¬ j ≤ i by simpa using hi],
     zero_add]
   simp only [le_add_iff_nonneg_left, zero_le, ite_true]
   rw [show (fun i : ℕ => ENNReal.ofReal (1 / ((j + 1 : ℝ) * (((i + j : ℕ) : ℝ) + 1) ^ 2))) =
@@ -869,7 +872,7 @@ private lemma sumTrigamma_tri (j : ℕ) :
       ENNReal.ofReal (((j : ℝ) + 1 + i)⁻¹ ^ 2) by
     funext i; rw [← ENNReal.ofReal_mul (by positivity)]; congr 1; push_cast
     field_simp; ring,
-    ENNReal.tsum_mul_left, tsum_eq_zero_add' ENNReal.summable]
+    ENNReal.tsum_mul_left, tsum_eq_zero_add' CompleteLattice.summable]
   have hS := Gamma.Real.summable_trigamma (by positivity : (0 : ℝ) < j + 2)
   rw [show (fun i : ℕ => ENNReal.ofReal (((j : ℝ) + 1 + ((i + 1 : ℕ) : ℝ))⁻¹ ^ 2)) =
       fun i : ℕ => ENNReal.ofReal (((j : ℝ) + 2 + i)⁻¹ ^ 2) by
@@ -925,8 +928,8 @@ theorem sum_trigamma_div :
   have hrow : ∀ p : ℕ, ∑' q, ENNReal.ofReal (g p q) = ENNReal.ofReal (a p) :=
     sumTrigamma_row
   have hsym : ∑' p, ∑' q, ENNReal.ofReal (f p q) = 2 * L := by
-    simp_rw [hfg, ENNReal.tsum_add]
-    rw [ENNReal.tsum_comm (f := fun p q => ENNReal.ofReal (g q p))]
+    simp_rw [hfg, tsum_add]
+    rw [tsum_comm (f := fun p q => ENNReal.ofReal (g q p))]
     simp_rw [hrow]
     rw [hL, two_mul]
   -- summing over `q` first gives harmonic numbers
@@ -945,9 +948,9 @@ theorem sum_trigamma_div :
       exact sum_congr rfl fun j hj => by
         simp only [mem_range] at hj; simp [show j ≤ p by omega]
     simp_rw [hcol, h1]
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     simp_rw [hrow2]
-    rw [ENNReal.tsum_add, ENNReal.ofReal_tsum_of_nonneg (fun j => by positivity) hzS]
+    rw [tsum_add, ENNReal.ofReal_tsum_of_nonneg (fun j => by positivity) hzS]
   -- conclude
   have hLfin : L = ENNReal.ofReal (∑' k, a k) := (ENNReal.ofReal_tsum_of_nonneg ha0 haS).symm
   have hLne : L ≠ ∞ := by rw [hLfin]; exact ENNReal.ofReal_ne_top

@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Painleve.Basic.Transformations
+public import DLMF.Painleve.Basic.Equations
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import DLMF.Painleve.Basic.Transformations
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The coalescence cascade of the Painlevé equations: DLMF §32.2(vi)
@@ -230,7 +233,7 @@ theorem painleveV_coalescence_IV_tendsto (a b ζ X Y : ℂ) (hX : X ≠ 0) :
     have hr7 : r ^ 7 = 8 * r := by rw [pow_succ, hr6]
     have hr8 : r ^ 8 = 16 := by rw [pow_succ, hr7]; linear_combination 8 * hr
     ring_nf
-    simp only [hr, hr3, hr4, hr5, hr6, hr7, hr8]
+    simp only [hr, hr3, hr4, hr5]
     ring_nf
   · exact ContinuousAt.div (by fun_prop) (by fun_prop) (by simp [hX])
   · simp only [painleveIVRhs]

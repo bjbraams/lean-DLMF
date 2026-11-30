@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.Basic.Properties
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+public import DLMF.Confluent.Basic.ErrorFunctions
+public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
+import DLMF.ErrorFunctions.Basic.Properties
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Inverse error functions (DLMF 7.17.1)
@@ -14,7 +17,7 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
 ## Main definitions
 
 * `Real.invErf`, `Real.invErfc`: the inverse error functions on `(-1, 1)` and `(0, 2)`
-  (DLMF 7.17.1), totalized by `0` outside these intervals.
+  (DLMF 7.17.1), with the junk value `0` outside these intervals.
 
 ## Main results
 
@@ -35,25 +38,39 @@ open Complex Filter Set
 open scoped Real Topology
 namespace DLMF.Confluent
 
-/-- Inverse erf on (-1,1), reusing TauCeti; zero outside that interval. -/
+/-- The inverse error function `inverf x` (DLMF 7.17.1): for `-1 < x < 1` the unique real `t` with
+`erf t = x`. It is TauCeti's `Real.erfInv`, which takes the junk value `0` outside `(-1, 1)`
+(`Real.invErf_of_notMem`). The wrapper gives the tag 7.17.E1 a home beside `Real.invErfc`. -/
 @[expose,
   dlmf 7.17.E1]
 def Real.invErf (x : ℝ) : ℝ :=
   _root_.Real.erfInv x
 
-/-- Inverse erfc on (0,2), with totalization inherited from invErf. -/
+/-- `Real.invErf` is TauCeti's `Real.erfInv`. -/
+theorem Real.invErf_def (x : ℝ) : Real.invErf x = _root_.Real.erfInv x := rfl
+
+/-- Outside `(-1, 1)` the inverse error function takes the junk value `0`. -/
+theorem Real.invErf_of_notMem {x : ℝ} (hx : x ∉ Ioo (-1 : ℝ) 1) : Real.invErf x = 0 :=
+  _root_.Real.erfInv_of_notMem hx
+
+/-- The inverse complementary error function `inverfc x = inverf (1 - x)` (DLMF 7.17.1): for
+`0 < x < 2` the unique real `t` with `erfc t = x`; outside `(0, 2)` it takes the junk value
+`0`. -/
 @[expose,
   dlmf 7.17.E1]
 def Real.invErfc (x : ℝ) : ℝ :=
-  Real.invErf (1-x)
+  Real.invErf (1 - x)
 
-/-- Inverse identity; `Real.erf_erfInv` from TauCeti supplies the real theorem. -/
+/-- The defining formula of `Real.invErfc`. -/
+theorem Real.invErfc_def (x : ℝ) : Real.invErfc x = Real.invErf (1 - x) := rfl
+
+/-- `erf (inverf x) = x` for `|x| < 1` (DLMF 7.17.1), from TauCeti's `Real.erf_erfInv`. -/
 theorem Real.invErf_spec {x : ℝ} (hx : |x| < 1) :
     (erf (Real.invErf x)).re=x := by
   rw [erf_ofReal]
   simpa [Real.invErf] using _root_.Real.erf_erfInv (abs_lt.mp hx)
 
-/-- Inverse complementary error function identity. -/
+/-- `erfc (inverfc x) = x` for `0 < x < 2` (DLMF 7.17.1). -/
 theorem Real.invErfc_spec {x : ℝ} (hx : 0 < x) (hx2 : x < 2) :
     (erfc (Real.invErfc x)).re=x := by
   have h : |1-x| < 1 := abs_lt.mpr (by constructor <;> linarith)
@@ -63,7 +80,7 @@ theorem Real.invErfc_spec {x : ℝ} (hx : 0 < x) (hx2 : x < 2) :
   simp only [Complex.sub_re, Complex.one_re, he]
   ring
 
-/-- Analyticity of the real inverse error function on its full interval. -/
+/-- The inverse error function is real analytic on `(-1, 1)`. -/
 theorem invErf_analyticAt {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     AnalyticAt ℝ Real.invErf x := by
   have hf : AnalyticAt ℝ TauCeti.Real.erf (_root_.Real.erfInv x) := by
@@ -79,20 +96,20 @@ theorem invErf_analyticAt {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
   rw [_root_.Real.erf_erfInv hx] at h
   exact h.congr (Eventually.of_forall fun y => rfl)
 
-/-- The derivative of the project's real inverse error function. -/
+/-- On `(-1, 1)`, `d/dx inverf x = (√π/2) e^{(inverf x)²}`. -/
 theorem hasDerivAt_invErf {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt Real.invErf (Real.sqrt π / 2 * Real.exp (Real.invErf x ^ 2)) x := by
   change HasDerivAt _root_.Real.erfInv _ x
   exact _root_.Real.hasDerivAt_erfInv hx
 
-/-- The real inverse error function is nonnegative on the positive half-interval. -/
+/-- `inverf x ≥ 0` for `0 ≤ x < 1`. -/
 theorem invErf_nonneg {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) : 0 ≤ Real.invErf x := by
   have h := _root_.Real.strictMonoOn_erfInv.monotoneOn
     (show (0 : ℝ) ∈ Ioo (-1 : ℝ) 1 by norm_num)
     (show x ∈ Ioo (-1 : ℝ) 1 from ⟨by linarith, hx1⟩) hx0
   simpa only [_root_.Real.erfInv_zero, Real.invErf] using h
 
-/-- The inverse complementary error function tends to positive infinity at zero from above. -/
+/-- `inverfc x → +∞` as `x → 0+`. -/
 theorem Real.tendsto_invErfc_nhdsGT_zero : Tendsto Real.invErfc (𝓝[>] (0 : ℝ)) atTop := by
   exact _root_.Real.tendsto_erfInv_nhdsLT_one.comp
     (show Tendsto (fun x : ℝ => 1-x) (𝓝[>] (0 : ℝ)) (𝓝[<] 1) from

@@ -5,18 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Basic
 public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
-public import Mathlib.Algebra.Polynomial.Monic
-public import Mathlib.Analysis.Complex.Trigonometric
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import DLMFMathlib.NumberTheory.EulerPolynomials
 import DLMF.BernoulliEuler.Integrals
+import DLMF.BernoulliEuler.IntegralsNumbers
 import DLMF.OrthogonalPolynomials.Hahn.HahnAndMeixner
 import DLMFMathlib.Analysis.Integral.HyperbolicCosineMoments
 import DLMFMathlib.LinearAlgebra.Matrix.PolynomialMoments
 import Mathlib.Algebra.Polynomial.Basis
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # The Euler number Hankel determinant
@@ -34,6 +32,28 @@ The product of squared norms formula gives DLMF 24.14.12.
 The proof uses Mathlib's polynomial monomial basis and determinant APIs, the project's
 proved Meixner–Pollaczek orthogonality and Euler number secant integral, and the generic
 polynomial moment determinant factorization.
+
+## Main definitions
+
+* `polynomial`: the monic polynomial sequence `P₀ = 1`, `P₁ = X`, `Pₙ₊₂ = X Pₙ₊₁ + (n + 1)² Pₙ`
+  associated with the Euler number moments.
+
+## Main results
+
+* `polynomial_zero`: the zeroth Euler moment polynomial is one.
+* `polynomial_one`: the first Euler moment polynomial is its variable.
+* `polynomial_add_two`: the three-term recurrence of the monic Euler moment polynomials.
+* `monic_polynomial_and_natDegree`: the Euler moment polynomial of index `n` is monic of degree `n`.
+* `eval_polynomial_two_mul_I`: the monic Euler moment polynomial is a rescaled Meixner–Pollaczek
+  polynomial.
+* `eulerNumber_eq_integral_moment`: Euler numbers are the complex moments of the hyperbolic secant
+  density.
+* `linearMap_eq_integral_euler_moment`: a linear functional with Euler number moments is integration
+  against the secant density.
+* `linearMap_polynomial_mul`: the monic Euler moment polynomials diagonalize the Euler moment
+  functional.
+* `det_hankel_eulerNumber`: DLMF 24.14.12: the Hankel determinant `det[E_{r + s}]_{r, s = 0}^{n}`
+  equals `(-1)^{n(n + 1) / 2} (∏_{k = 1}^n k!)²`.
 -/
 
 public noncomputable section

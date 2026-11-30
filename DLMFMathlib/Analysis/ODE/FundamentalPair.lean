@@ -5,20 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 public import DLMFMathlib.Analysis.ODE.Wronskian
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
 
-public import Mathlib.LinearAlgebra.LinearIndependent.Defs
-public import Mathlib.Data.Fin.VecNotation
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.RingTheory.LocalRing.Basic
+
 /-!
 # Fundamental pairs for second-order linear equations
 
@@ -35,7 +31,7 @@ Wronskian at any chosen point, over an arbitrary real normed coefficient field.
 fundamental pair as data and gives the full characterization of global `C²` solutions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology ContDiff
@@ -43,8 +39,7 @@ open scoped Topology ContDiff
 namespace ODE
 
 /-- A pair of solutions with nonzero Wronskian gives unique constant coordinates for
-every `C²` solution on an open interval. Duverney Theorems 6.3, 7.1, 7.11;
-synopsis DU-6.07, DU-7.02, DU-7.13. -/
+every `C²` solution on an open interval. Duverney Theorems 6.3, 7.1, 7.11;. -/
 theorem existsUnique_linearCombination_of_wronskian_ne_zero
     {𝕜 : Type*} [RCLike 𝕜] {U : Set ℝ} (hU : IsOpen U) (hconnected : U.OrdConnected)
     {p q f g y : ℝ → 𝕜} (hp : ContinuousOn p U) (hq : ContinuousOn q U)

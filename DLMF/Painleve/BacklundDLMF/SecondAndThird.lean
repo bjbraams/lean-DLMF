@@ -6,7 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Painleve.Backlund
-public import DLMF.Painleve.Equations
+public import DLMF.Painleve.Basic.Equations
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Painleve.Basic.Transformations
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Bäcklund transformations for Painlevé II and III (DLMF §32.7(ii)–(iii))
@@ -138,8 +144,7 @@ theorem IsPainleveIIOn.special {w : ℂ → ℂ} {U : Set ℂ} (h : IsPainleveII
   rcases hε with rfl | rfl <;>
   · field_simp
     ring_nf
-    simp only [ht, show t ^ 4 = 2 * t by simpa using ht' 1, show t ^ 5 = 2 * t ^ 2 by
-      simpa using ht' 2, show t ^ 6 = 4 by rw [ht' 3, ht]; norm_num]
+    simp only [ht, show t ^ 4 = 2 * t by simpa using ht' 1]
     ring
 
 /-- DLMF 32.7.4, the equivalent form of the special transformation:
@@ -259,11 +264,10 @@ theorem IsPainleveIIIOn.t₁ {α β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
     have hc := ((hX0).div ((hw).mul (hX1)) (mul_ne_zero h0 hd))
     convert hc using 1
     · funext x
-      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
           Pi.div_apply, id]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, painleveIIIRhs]
+    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+        id, painleveIIIRhs]
       generalize deriv w z = b at hn hd ⊢
       generalize w z = a at h0 hn hd ⊢
       generalize eN : z * b + z * a ^ 2 - β * a - a + z = NN at hn ⊢
@@ -294,9 +298,8 @@ theorem IsPainleveIIIOn.t₁ {α β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
     · funext x
       simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
           Pi.div_apply, id]
-      try ring
     · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, painleveIIIRhs]
+        id, painleveIIIRhs]
       generalize deriv w z = b at hn hd ⊢
       generalize w z = a at h0 hn hd ⊢
       generalize eN : z * b + z * a ^ 2 - β * a - a + z = NN at hn ⊢
@@ -343,9 +346,8 @@ theorem IsPainleveIIIOn.t₂ {α β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
     · funext x
       simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
           Pi.div_apply, id]
-      try ring
     · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, painleveIIIRhs]
+        id, painleveIIIRhs]
       generalize deriv w z = b at hn hd ⊢
       generalize w z = a at h0 hn hd ⊢
       generalize eN : z * b - z * a ^ 2 - β * a - a + z = NN at hn ⊢
@@ -374,11 +376,10 @@ theorem IsPainleveIIIOn.t₂ {α β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
         (pow_ne_zero 2 hd) (pow_ne_zero 2 h0)))
     convert hc using 1
     · funext x
-      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
           Pi.div_apply, id]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, painleveIIIRhs]
+    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+        id, painleveIIIRhs]
       generalize deriv w z = b at hn hd ⊢
       generalize w z = a at h0 hn hd ⊢
       generalize eN : z * b - z * a ^ 2 - β * a - a + z = NN at hn ⊢
@@ -425,9 +426,8 @@ theorem IsPainleveIIIOn.t₃ {α β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
     · funext x
       simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
           Pi.div_apply, id]
-      try ring
     · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, painleveIIIRhs]
+        id, painleveIIIRhs]
       generalize deriv w z = b at hn hd ⊢
       generalize w z = a at h0 hn hd ⊢
       generalize eN : z * b + z * a ^ 2 + β * a - a - z = NN at hn ⊢
@@ -456,11 +456,10 @@ theorem IsPainleveIIIOn.t₃ {α β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
         (pow_ne_zero 2 hd) (pow_ne_zero 2 h0)))
     convert hc using 1
     · funext x
-      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
           Pi.div_apply, id]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, painleveIIIRhs]
+    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+        id, painleveIIIRhs]
       generalize deriv w z = b at hn hd ⊢
       generalize w z = a at h0 hn hd ⊢
       generalize eN : z * b + z * a ^ 2 + β * a - a - z = NN at hn ⊢
@@ -505,11 +504,10 @@ theorem IsPainleveIIIOn.t₄ {α β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
     have hc := ((hX0).div ((hw).mul (hX1)) (mul_ne_zero h0 hd))
     convert hc using 1
     · funext x
-      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
           Pi.div_apply, id]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, painleveIIIRhs]
+    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+        id, painleveIIIRhs]
       generalize deriv w z = b at hn hd ⊢
       generalize w z = a at h0 hn hd ⊢
       generalize eN : z * b - z * a ^ 2 + β * a - a - z = NN at hn ⊢
@@ -540,9 +538,8 @@ theorem IsPainleveIIIOn.t₄ {α β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
     · funext x
       simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
           Pi.div_apply, id]
-      try ring
     · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, painleveIIIRhs]
+        id, painleveIIIRhs]
       generalize deriv w z = b at hn hd ⊢
       generalize w z = a at h0 hn hd ⊢
       generalize eN : z * b - z * a ^ 2 + β * a - a - z = NN at hn ⊢
@@ -572,12 +569,10 @@ theorem IsPainleveIIIOn.t₅ {β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
       (hw.const_mul (β + 1))).div (hw.pow 2) (pow_ne_zero 2 h0)
     convert hd using 1
     · funext x
-      try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id,
-          Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id,
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+          Pi.div_apply, id]
+    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+        id,
         Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
       simp only [painleveIIIRhs]
       field_simp
@@ -593,12 +588,11 @@ theorem IsPainleveIIIOn.t₅ {β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
     have hd := P.neg.div (hw.pow 3) (pow_ne_zero 3 h0)
     convert hd using 1
     · funext x
-      try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id,
-          Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
-      try ring
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+          Pi.div_apply, id]
+      ring
     · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id,
+        id,
         Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
       simp only [painleveIIIRhs]
       generalize hn : z * deriv w z + z - (β + 1) * w z = n at hu0 ⊢
@@ -627,12 +621,10 @@ theorem IsPainleveIIIOn.t₆ {β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
       (hw.const_mul (β - 1))).neg.div (hw.pow 2) (pow_ne_zero 2 h0)
     convert hd using 1
     · funext x
-      try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id,
-          Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
-      try ring
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+          Pi.div_apply, id]
     · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id,
+        id,
         Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
       simp only [painleveIIIRhs]
       field_simp
@@ -648,12 +640,11 @@ theorem IsPainleveIIIOn.t₆ {β : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
     have hd := P.div (hw.pow 3) (pow_ne_zero 3 h0)
     convert hd using 1
     · funext x
-      try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id,
-          Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id,
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+          Pi.div_apply, id]
+      ring
+    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+        id,
         Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
       simp only [painleveIIIRhs]
       generalize hn : z * deriv w z - z + (β - 1) * w z = n at hu0 ⊢
@@ -689,17 +680,15 @@ theorem isPainleveIIIOn_sq_of_isPainleveIIIOn {a b : ℂ} {W s : ℂ → ℂ} {U
     have hc := (hX).pow 2
     convert hc using 1
     · funext x
-      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one, Function.comp]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveIIIRhs, Function.comp]
+      simp only [Pi.pow_apply,
+          Function.comp]
+    · simp only [
+        Nat.cast_ofNat, Nat.reduceSub, pow_one, Function.comp]
       generalize deriv W (s z) = Y
       generalize W (s z) = X at hX0 ⊢
       generalize s z = S at hS0 hs2 ⊢
       subst hs2
       field_simp
-      all_goals set_option maxRecDepth 100000 in ring
   · have hm := hsV z hz
     have hS := hs' z hz
     have hX := (hW.ode.hasDerivAt hm).comp z hS
@@ -712,17 +701,16 @@ theorem isPainleveIIIOn_sq_of_isPainleveIIIOn {a b : ℂ} {W s : ℂ → ℂ} {U
     have hc := ((((hX).const_mul 2).mul (hY)).div (hS) hS0)
     convert hc using 1
     · funext x
-      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one, Function.comp]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveIIIRhs, Function.comp]
+      simp only [Pi.mul_apply,
+          Pi.div_apply, Function.comp]
+    · simp only [Pi.mul_apply,
+        painleveIIIRhs, Function.comp]
       generalize deriv W (s z) = Y
       generalize W (s z) = X at hX0 ⊢
       generalize s z = S at hS0 hs2 ⊢
       subst hs2
       field_simp
-      all_goals set_option maxRecDepth 100000 in ring
+      set_option maxRecDepth 100000 in ring
 
 end DLMF.Painleve
 end

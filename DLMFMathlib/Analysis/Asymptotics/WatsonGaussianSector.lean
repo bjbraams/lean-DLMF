@@ -6,12 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import DLMFMathlib.Analysis.Asymptotics.WatsonGaussian
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Gaussian sector expansions with analytic amplitude

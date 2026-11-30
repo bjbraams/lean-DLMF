@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Straight-segment primitives on star-convex domains
@@ -23,7 +25,7 @@ fundamental theorem of calculus to `t ↦ t h(tz)`.
 * `Complex.starPrim_differentiableOn`: the segment primitive is holomorphic on `U`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set MeasureTheory Filter Metric
 open scoped Interval Topology

@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Recurrences
-public import DLMF.Legendre.Basic.Properties
-public import DLMF.Hypergeometric.AnalyticProperties
+public import DLMF.Legendre.Basic.Functions
+import DLMF.Legendre.Recurrences
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # Ferrers functions (Temme §8.7; DLMF §§14.2, 14.3, 14.6)

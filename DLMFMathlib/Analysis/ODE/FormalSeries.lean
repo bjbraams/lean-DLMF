@@ -6,10 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.RingTheory.PowerSeries.Derivative
-public import Mathlib.Algebra.BigOperators.Fin
 
-
-import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -20,13 +17,13 @@ Andrews, Askey and Roy, *Special Functions*, Appendix F, equations (F.1.4) and
 convergent majorant estimates are in `FrobeniusMajorants`.
 -/
 
-@[expose] public section
+public section
 
 namespace PowerSeries
 
 /-- Taylor coefficients of a second-order ordinary differential equation obey the
 convolution recurrence. Andrews–Askey–Roy, *Special Functions*, Appendix F,
-equation (F.1.4) (synopsis AAR-F.1–F.3). -/
+equation (F.1.4). -/
 theorem coeff_ordinary_second_order {K : Type*} [Field K] [CharZero K]
     (B C Y : PowerSeries K)
     (hY : derivative (derivative Y) = B * derivative Y + C * Y) (n : ℕ) :
@@ -51,7 +48,7 @@ theorem coeff_ordinary_second_order {K : Type*} [Field K] [CharZero K]
 
 /-- The constant coefficient of the Frobenius-transformed equation forces the indicial
 polynomial to vanish. Andrews–Askey–Roy, *Special Functions*, Appendix F,
-§F.2 (synopsis AAR-F.1–F.3). -/
+§F.2. -/
 theorem indicial_eq_zero_of_formal_frobenius {K : Type*} [Field K] [CharZero K]
     (P Q Y : PowerSeries K) (r : K) (hY₀ : coeff 0 Y ≠ 0)
     (hY : X ^ 2 * derivative (derivative Y) +
@@ -67,8 +64,8 @@ theorem indicial_eq_zero_of_formal_frobenius {K : Type*} [Field K] [CharZero K]
   simpa only [mul_comm (coeff 0 P) r] using hp
 
 /-- Higher Frobenius coefficients satisfy the exact shifted-indicial recurrence.
-Andrews–Askey–Roy, *Special Functions*, Appendix F, equation (F.2.3)
-(synopsis AAR-F.1–F.3). No nonresonance hypothesis is needed for this identity. -/
+Andrews–Askey–Roy, *Special Functions*, Appendix F, equation (F.2.3). No nonresonance hypothesis is
+needed for this identity. -/
 theorem coeff_formal_frobenius {K : Type*} [Field K] [CharZero K]
     (P Q Y : PowerSeries K) (r : K)
     (hY : X ^ 2 * derivative (derivative Y) +

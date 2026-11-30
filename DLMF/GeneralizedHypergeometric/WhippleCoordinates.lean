@@ -7,7 +7,7 @@ module
 
 public import DLMF.GeneralizedHypergeometric.TransformationGroups
 public import DLMF.GeneralizedHypergeometric.FiniteTransformationGroups
-public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.Algebra.Field.ZMod
 
 /-!
 # Whipple coordinates and the full terminating transformation action
@@ -15,6 +15,23 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
 §§4.1–4.2, (4.6)–(4.95). The normalized functions use entire reciprocal
 Gamma factors; statements distinguish convergence and exceptional parameters.
+
+## Main results
+
+* `alpha_def`: The explicit triangular coordinate, RL-4.05
+* `beta_def`: The explicit pair coordinate, RL-4.05
+* `upper_def`: The explicit upper parameter multiset, RL-4.05
+* `lower_def`: The explicit lower parameter multiset, RL-4.05
+* `positive_def`: The Gamma normalization of the positive function, RL-4.05
+* `negative_def`: The negative function is the coordinate sign reversal, RL-4.05
+* `parameterExcess_upper_lower`: The excess in a positive Whipple arrangement, Rao–Lakshminarayanan
+  RL-4.05
+* `positive_eq_of_same_first`
+* `arrangement_def`: The six fixed arrangements used in RL-4.06
+* `terminatingFactor_def`: The explicit Gamma products in the six terminating relations, RL-4.06
+* `terminating_relations`: The six normalized terminating Whipple functions agree with the
+  prescribed sign, Rao–Lakshminarayanan (4.36)–(4.56), RL-4.06
+* `epsilon_def`: The defining sign character, RL-4.10
 -/
 
 public noncomputable section
@@ -86,7 +103,7 @@ theorem parameterExcess_upper_lower (r : Fin 6 → ℂ) (hr : ∑ i, r i = 0)
 
 /-- For a fixed excluded index, the ten choices of the lower pair give the same
 normalized Whipple function on their common convergence domain,
-Rao–Lakshminarayanan (4.8)–(4.10), synopsis RL-4.05. -/
+Rao–Lakshminarayanan (4.8)–(4.10). -/
 theorem positive_eq_of_same_first (r : Fin 6 → ℂ) (hr : ∑ i, r i = 0)
     (p q : Equiv.Perm (Fin 6)) (hpq : p 0 = q 0)
     (hp : LowerParametersRegular (lower r p)) (hq : LowerParametersRegular (lower r q))
@@ -95,7 +112,7 @@ theorem positive_eq_of_same_first (r : Fin 6 → ℂ) (hr : ∑ i, r i = 0)
   sorry
 
 /-- Six fixed arrangements choosing the terminating upper parameter in the two blocks,
-Rao–Lakshminarayanan (4.36)–(4.56), synopsis RL-4.06. -/
+Rao–Lakshminarayanan (4.36)–(4.56). -/
 @[expose]
 def arrangement : Fin 6 → Equiv.Perm (Fin 6) :=
   ![1, Equiv.swap 0 1, Equiv.swap 0 2,
@@ -151,7 +168,7 @@ def action (g : terminatingGroup) (r : Fin 6 → ℂ) (i : Fin 6) : ℂ :=
   epsilon g * r (g.val.1⁻¹ i)
 
 /-- The five terminating parameters extracted from the six Whipple coordinates,
-Rao–Lakshminarayanan (4.6)–(4.11), synopsis RL-4.10. -/
+Rao–Lakshminarayanan (4.6)–(4.11). -/
 @[expose]
 def parameters (r : Fin 6 → ℂ) : Fin 5 → ℂ :=
   ![alpha r 1 4 5, alpha r 2 4 5, 1 + alpha r 3 4 5, beta r 4 0, beta r 5 0]
@@ -172,7 +189,7 @@ theorem epsilon_mul (g h : terminatingGroup) : epsilon (g * h) = epsilon g * eps
   sorry
 
 /-- Polynomial invariance under every generated terminating transformation,
-Rao–Lakshminarayanan (4.93)–(4.95), synopsis RL-4.10. -/
+Rao–Lakshminarayanan (4.93)–(4.95). -/
 theorem scaledThreeF2_action (N : ℕ) (r : Fin 6 → ℂ) (hr : ∑ i, r i = 0)
     (hN : alpha r 3 4 5 = -(N : ℂ)) (g : terminatingGroup) :
     TerminatingTransformations.scaledThreeF2 N (parameters r) =

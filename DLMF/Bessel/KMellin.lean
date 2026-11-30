@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.Gamma
-public import DLMF.Bessel.KIntegralRep
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.MeasureTheory.Integral.Gamma
+import DLMF.Bessel.KIntegralRep
 import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
+import Mathlib.Analysis.Meromorphic.Complex
 
 /-!
 # The Mellin transform of `K_ν` (DLMF 10.43.19)

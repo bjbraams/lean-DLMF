@@ -5,8 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Integrals
-public import Mathlib.Analysis.SpecialFunctions.PolarCoord
+public import DLMF.OrthogonalPolynomials.Basic.Multivariate
+import Mathlib.Analysis.SpecialFunctions.PolarCoord
+import DLMF.OrthogonalPolynomials.Integrals.DoubleLaplaceAndGaussian
+import DLMF.OrthogonalPolynomials.Integrals.AngularJacobiSums
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Explicit
+import DLMF.OrthogonalPolynomials.Classical
+import DLMF.Hypergeometric.EulerIntegral
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.RingTheory.Finiteness.Prod
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Disk and triangle orthogonal polynomials
@@ -47,22 +57,6 @@ set_option autoImplicit false
 
 namespace DLMF.OrthogonalPolynomials
 
-/-- The disk polynomials `R_{m,n}^{(α)}(z)` in `z` and `z̄` (DLMF 18.37.6). -/
-@[expose,
-  dlmf 18.37.E6]
-def diskPolynomial (α : ℂ) (m n : ℕ) (z : ℂ) : ℂ :=
-  ∑ j ∈ Finset.range (min m n + 1), (-1 : ℂ) ^ j * pochhammer (α + 1) (m + n - j) *
-    pochhammer (-(m : ℂ)) j * pochhammer (-(n : ℂ)) j /
-    (pochhammer (α + 1) m * pochhammer (α + 1) n * j.factorial) * z ^ (m - j) * star z ^ (n - j)
-
-/-- Triangle polynomials: the meaningful degree range is `n ≤ m`. The product
-at `x = 0` is used only off the boundary in the integral statements below. -/
-@[expose,
-  dlmf 18.37.E7]
-def trianglePolynomial (α β γ : ℂ) (m n : ℕ) (x y : ℂ) : ℂ :=
-  jacobiPolynomialP α (β + γ + 2 * n + 1) (m - n) (2 * x - 1) * x ^ n *
-    jacobiPolynomialP β γ n (2 * y / x - 1)
-
 /-- Reversed Jacobi coefficients in the normalization of the disk polynomials. -/
 theorem jacobi_disk_coefficients {α : ℂ} (hα : -1 < α.re) {m n : ℕ} (hmn : n ≤ m) (s : ℂ) :
     jacobiPolynomialP α ((m - n : ℕ) : ℂ) n (2 * s - 1) /
@@ -73,7 +67,7 @@ theorem jacobi_disk_coefficients {α : ℂ} (hα : -1 < α.re) {m n : ℕ} (hmn 
   have hd : -1 < ((m - n : ℕ) : ℂ).re := by
     simp only [natCast_re]
     linarith [Nat.cast_nonneg (α := ℝ) (m - n)]
-  have hnp : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by simp; linarith)
+  have hnp : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hp (k : ℕ) := pochhammer_ne_zero_of_not_neg_nat hnp k
   have hf (k : ℕ) : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
   rw [show 2 * s - 1 = -(1 - 2 * s) by ring, jacobi_reflection hα hd,
@@ -141,10 +135,10 @@ theorem diskPolynomial_swap (α : ℂ) (m n : ℕ) (z : ℂ) :
   rw [star_star, Nat.add_comm n m]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `diskPolynomial α m n ((r : ℂ) *
-exp (I * θ)) = exp (I * ((m : ℂ) - n) * θ) * (r : ℂ) ^ (Int.natAbs ((m : ℤ) - n)) *
-jacobiPolynomialP α (Int.natAbs ((m : ℤ) - n)) (min m n) (2 * (r : ℂ) ^ 2 - 1) / jacobiPolynomialP α
-(Int.natAbs ((m : ℤ) - n)) (min m n) 1`. -/
+/-- The disk polynomials in polar coordinates, in terms of Jacobi polynomials, for `-1 < α` (DLMF
+18.37.1): `diskPolynomial α m n ((r : ℂ) * exp (I * θ)) = exp (I * ((m : ℂ) - n) * θ) * (r : ℂ)
+^ (Int.natAbs ((m : ℤ) - n)) * jacobiPolynomialP α (Int.natAbs ((m : ℤ) - n)) (min m n) (2 * (r
+: ℂ) ^ 2 - 1) / jacobiPolynomialP α (Int.natAbs ((m : ℤ) - n)) (min m n) 1`. -/
 @[dlmf 18.37.E1]
 theorem diskPolynomial_polar {α : ℝ} (hα : -1 < α) (m n : ℕ) (r θ : ℝ) :
     diskPolynomial α m n ((r : ℂ) * exp (I * θ)) =
@@ -182,7 +176,8 @@ theorem diskPolynomial_polar {α : ℝ} (hα : -1 < α) (m n : ℕ) (r θ : ℝ)
     rw [he]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `diskPolynomial α m n 1 = 1`. -/
+/-- The disk polynomials take the value `1` at `1`, for `-1 < α.re` (DLMF 18.37.5): `diskPolynomial
+α m n 1 = 1`. -/
 @[dlmf 18.37.E5]
 theorem diskPolynomial_at_one {α : ℂ} (hα : -1 < α.re) (m n : ℕ) : diskPolynomial α m n 1 = 1 := by
   have hnp : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := fun k h => by

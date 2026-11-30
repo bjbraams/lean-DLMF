@@ -11,21 +11,25 @@ public import DLMF.Mathieu.Properties
 public import DLMF.Mathieu.FourierSeries
 public import DLMF.Mathieu.SecondSolutions
 public import DLMF.Mathieu.SmallQ
+public import DLMF.Mathieu.SmallQHigherOrders
 public import DLMF.Mathieu.Continuation
 public import DLMF.Mathieu.LargeQ
 public import DLMF.Mathieu.Zeros
 public import DLMF.Mathieu.IntegralEquations
+public import DLMF.Mathieu.IntegralEquationKernels
 public import DLMF.Mathieu.Expansions
 public import DLMF.Mathieu.Noninteger.Basic
 public import DLMF.Mathieu.Noninteger.CoefficientPaths
 public import DLMF.Mathieu.Noninteger.ExpSeries
 public import DLMF.Mathieu.Noninteger.RealContinuation
+public import DLMF.Mathieu.Noninteger.Eigenfunctions
 public import DLMF.Mathieu.Noninteger.Properties
 public import DLMF.Mathieu.Noninteger.Fourier
 public import DLMF.Mathieu.Noninteger.Expansions
 public import DLMF.Mathieu.Modified.Basic
 public import DLMF.Mathieu.Modified.BesselSeries
 public import DLMF.Mathieu.Modified.Properties
+public import DLMF.Mathieu.Modified.Equation
 public import DLMF.Mathieu.Modified.Connection
 public import DLMF.Mathieu.Modified.Asymptotics
 public import DLMF.Mathieu.Modified.Integrals
@@ -51,6 +55,7 @@ public import DLMF.Mathieu.ContinuedFractionTails
 public import DLMF.Mathieu.SmallQContinuedFractions
 public import DLMF.Mathieu.SpectralContinuity
 public import DLMF.Mathieu.EigenvalueInterlacing
+public import DLMF.Mathieu.EigenvalueSplitting
 
 /-!
 # Mathieu functions and Hill's equation (DLMF Chapter 28)

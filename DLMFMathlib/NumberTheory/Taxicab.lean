@@ -5,24 +5,25 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Data.Nat.Basic
-public import Mathlib.Data.Fin.Basic
-public import Mathlib.Tactic.NormNum
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Tactic.ToDual
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.NormNum.Pow
 
 /-!
 # The first taxicab number
 
 The exact arithmetic claim in Rao–Lakshminarayanan, *Generalized Hypergeometric
-Functions* (2018), §9.6, p. 9-14, synopsis RL-9.10. Representations are positive
+Functions* (2018), §9.6, p. 9-14. Representations are positive
 and unordered pairs are encoded in increasing order.
 -/
 
-@[expose] public section
+public section
 namespace Nat
 
 /-- Two distinct unordered positive cube representations,
-Rao–Lakshminarayanan §9.6, synopsis RL-9.10. -/
-def HasTwoCubeRepresentations (n : ℕ) : Prop :=
+Rao–Lakshminarayanan §9.6. -/
+@[expose] def HasTwoCubeRepresentations (n : ℕ) : Prop :=
   ∃ a b c d : ℕ, 0 < a ∧ a ≤ b ∧ 0 < c ∧ c ≤ d ∧
     (a, b) ≠ (c, d) ∧ a ^ 3 + b ^ 3 = n ∧ c ^ 3 + d ^ 3 = n
 
@@ -48,7 +49,7 @@ private theorem cube_pair_unique_small :
   decide
 
 /-- Minimality of 1729 among integers with two positive unordered cube
-representations, Rao–Lakshminarayanan §9.6, synopsis RL-9.10. -/
+representations, Rao–Lakshminarayanan §9.6. -/
 theorem le_of_hasTwoCubeRepresentations {n : ℕ} (hn : HasTwoCubeRepresentations n) :
     1729 ≤ n := by
   by_contra h

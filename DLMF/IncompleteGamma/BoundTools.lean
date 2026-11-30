@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.ContinuedProperties
+public import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
+public import DLMF.IncompleteGamma.Basic.Definitions
+import DLMF.IncompleteGamma.Regularized
+import DLMF.Confluent.IncompleteGamma
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Convex.Deriv
 
 /-!
 # Real-variable tools for the incomplete Gamma inequalities, DLMF §8.10

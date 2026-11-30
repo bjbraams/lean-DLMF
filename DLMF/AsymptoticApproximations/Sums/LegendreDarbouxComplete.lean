@@ -5,14 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Sums.LegendreDarboux
 public import Mathlib.RingTheory.Binomial
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 
 /-!
 # Full Darboux coefficients and the convergent-series warning
 
 Olver, *Asymptotics and Special Functions*, Chapter 8, §10,
-(10.02)–(10.05), pp. 312–313, synopsis O-8.13. The truncation is indexed
+(10.02)–(10.05), pp. 312–313. The truncation is indexed
 by its final retained term, so m means m+1 terms. The complete convergent
 coefficient series sums to twice the Legendre polynomial.
 -/

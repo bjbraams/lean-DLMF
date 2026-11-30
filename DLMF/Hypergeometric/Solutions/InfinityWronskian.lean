@@ -8,15 +8,19 @@ module
 public import DLMF.Hypergeometric.Basic.GaussEquation
 import DLMFMathlib.Analysis.Complex.SlitDisc
 import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
-import Mathlib.Tactic
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # The infinity-solution Wronskian on its full complex branch domain
 
 Rao and Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), Chapter 1,
-equations (1.58)–(1.80), pp. 1-10–1-13, synopsis RL-1.09. The exterior disk is
+equations (1.58)–(1.80), pp. 1-10–1-13. The exterior disk is
 intersected with the principal slit plane. Inverting the exterior variable transports
 the analytic identity to a connected slit disc, where Mathlib’s identity theorem applies.
+
+## Main results
+
+* `infinity_wronskian_slit`: The infinity-pair Wronskian on the whole slit exterior disk
 -/
 
 public noncomputable section
@@ -29,7 +33,7 @@ namespace DLMF.Hypergeometric
 /-- The infinity-pair Wronskian on the whole slit exterior disk. In the nonresonant
 case `a-b∉ℤ`, its coefficient and both power factors are nonzero, giving the local
 fundamental pair at every complex infinity germ on this branch.
-Rao–Lakshminarayanan (1.58)–(1.80), pp. 1-10–1-13, synopsis RL-1.09. -/
+Rao–Lakshminarayanan (1.58)–(1.80), pp. 1-10–1-13. -/
 theorem infinity_wronskian_slit {a b c z : ℂ}
     (hc : ∀ k : ℕ, a - b + 1 ≠ -(k : ℂ))
     (hd : ∀ k : ℕ, b - a + 1 ≠ -(k : ℂ))

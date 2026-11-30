@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Confluence
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import DLMF.Confluent.Basic.KummerM
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.Confluence
+import DLMF.Confluent.KummerProperties
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Analysis.Normed.Group.Tannery
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Locally uniform confluence limits

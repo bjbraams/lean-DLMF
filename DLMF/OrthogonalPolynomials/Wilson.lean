@@ -6,10 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
-public import DLMF.Confluent.Relations
-public import DLMF.OrthogonalPolynomials.Hahn
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+import DLMF.Confluent.Relations
 import DLMF.OrthogonalPolynomials.WilsonHahnNorms
 import DLMF.OrthogonalPolynomials.WilsonMoments
+import DLMF.Hypergeometric.FiniteConvolution
+import DLMF.Hypergeometric.Saalschutz
+import DLMF.Confluent.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+
 /-!
 # Wilson, continuous dual Hahn, Racah, and dual Hahn polynomials
 
@@ -85,10 +92,9 @@ theorem pochhammer_quadratic_pair (v y : ℂ) (k : ℕ) :
   intro j _
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`wilson a b c d n (y ^ 2) = pochhammer (a + b) n * pochhammer (a + c) n * pochhammer (a + d) n *
-terminatingHypergeometric n [-(n : ℂ), n + a + b + c + d - 1, a + I * y, a - I * y] [a + b, a + c, a
-+ d] 1`. -/
+/-- The Wilson polynomial as a terminating balanced `₄F₃` (DLMF 18.26.1): `wilson a b c d n (y ^ 2)
+= pochhammer (a + b) n * pochhammer (a + c) n * pochhammer (a + d) n * terminatingHypergeometric
+n [-(n : ℂ), n + a + b + c + d - 1, a + I * y, a - I * y] [a + b, a + c, a + d] 1`. -/
 @[dlmf 18.26.E1]
 theorem wilson_hypergeometric (a b c d : ℂ) (n : ℕ) (y : ℂ) :
     wilson a b c d n (y ^ 2) = pochhammer (a + b) n * pochhammer (a + c) n * pochhammer (a + d) n *
@@ -102,9 +108,9 @@ theorem wilson_hypergeometric (a b c d : ℂ) (n : ℕ) (y : ℂ) :
   rw [pochhammer_conjugate_pair]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `continuousDualHahn a b c n (y ^
-2) = pochhammer (a + b) n * pochhammer (a + c) n * terminatingHypergeometric n [-(n : ℂ), a + I * y,
-a - I * y] [a + b, a + c] 1`. -/
+/-- The continuous dual Hahn polynomial as a terminating `₃F₂` (DLMF 18.26.2): `continuousDualHahn a
+b c n (y ^ 2) = pochhammer (a + b) n * pochhammer (a + c) n * terminatingHypergeometric n [-(n :
+ℂ), a + I * y, a - I * y] [a + b, a + c] 1`. -/
 @[dlmf 18.26.E2]
 theorem continuousDualHahn_hypergeometric (a b c : ℂ) (n : ℕ) (y : ℂ) :
     continuousDualHahn a b c n (y ^ 2) = pochhammer (a + b) n * pochhammer (a + c) n *
@@ -117,9 +123,9 @@ theorem continuousDualHahn_hypergeometric (a b c : ℂ) (n : ℕ) (y : ℂ) :
   rw [pochhammer_conjugate_pair]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `racah α β γ δ n (y * (y + γ + δ +
-1)) = terminatingHypergeometric n [-(n : ℂ), n + α + β + 1, -y, y + γ + δ + 1] [α + 1, β + δ + 1, γ
-+ 1] 1`. -/
+/-- The Racah polynomial as a terminating balanced `₄F₃` (DLMF 18.26.3): `racah α β γ δ n (y * (y +
+γ + δ + 1)) = terminatingHypergeometric n [-(n : ℂ), n + α + β + 1, -y, y + γ + δ + 1] [α + 1, β
++ δ + 1, γ + 1] 1`. -/
 @[dlmf 18.26.E3]
 theorem racah_hypergeometric (α β γ δ : ℂ) (n : ℕ) (y : ℂ) :
     racah α β γ δ n (y * (y + γ + δ + 1)) =
@@ -135,8 +141,8 @@ theorem racah_hypergeometric (α β γ δ : ℂ) (n : ℕ) (y : ℂ) :
   rw [hp]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `dualHahn γ δ N n (y * (y + γ + δ
-+ 1)) = terminatingHypergeometric n [-(n : ℂ), -y, y + γ + δ + 1] [γ + 1, -(N : ℂ)] 1`. -/
+/-- The dual Hahn polynomial as a terminating `₃F₂` (DLMF 18.26.4): `dualHahn γ δ N n (y * (y + γ +
+δ + 1)) = terminatingHypergeometric n [-(n : ℂ), -y, y + γ + δ + 1] [γ + 1, -(N : ℂ)] 1`. -/
 @[dlmf 18.26.E4]
 theorem dualHahn_hypergeometric (γ δ : ℂ) (N n : ℕ) (y : ℂ) :
     dualHahn γ δ N n (y * (y + γ + δ + 1)) =
@@ -151,8 +157,8 @@ theorem dualHahn_hypergeometric (γ δ : ℂ) (N n : ℕ) (y : ℂ) :
   rw [hp]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `dualHahn γ δ N n ((y : ℂ) * (y +
-γ + δ + 1)) = hahn γ δ N y n`. -/
+/-- Duality between the dual Hahn and Hahn polynomials (DLMF §18.26, after (18.26.4)): `dualHahn γ δ
+N n ((y : ℂ) * (y + γ + δ + 1)) = hahn γ δ N y n`. -/
 @[dlmf 18.26.E4_1]
 theorem dualHahn_hahn_duality (γ δ : ℂ) {N n y : ℕ} :
     dualHahn γ δ N n ((y : ℂ) * (y + γ + δ + 1)) = hahn γ δ N y n := by
@@ -167,8 +173,8 @@ theorem dualHahn_hahn_duality (γ δ : ℂ) {N n y : ℕ} :
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `racah α β γ δ n ((y : ℂ) * (y + γ
-+ δ + 1)) = racah γ δ α β y ((n : ℂ) * (n + α + β + 1))`. -/
+/-- Duality of the Racah polynomials (DLMF §18.26, after (18.26.4)): `racah α β γ δ n ((y : ℂ) * (y
++ γ + δ + 1)) = racah γ δ α β y ((n : ℂ) * (n + α + β + 1))`. -/
 @[dlmf 18.26.E4_2]
 theorem racah_duality (α β γ δ : ℂ) (n y : ℕ) :
     racah α β γ δ n ((y : ℂ) * (y + γ + δ + 1)) = racah γ δ α β y ((n : ℂ) * (n + α + β + 1)) := by
@@ -184,9 +190,10 @@ theorem racah_duality (α β γ δ : ℂ) (n y : ℕ) :
   rw [show δ + β + 1 = β + δ + 1 by ring]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `∫ y : ℝ in Set.Ioi 0, wilson a b
-c d m ((y : ℂ) ^ 2) * wilson a b c d n ((y : ℂ) ^ 2) * (‖Gamma (a + I * y) * Gamma (b + I * y)
-* Gamma (c + I * y) * Gamma (d + I * y) / Gamma (2 * I * y)‖ ^ 2 : ℝ) = 0`. -/
+/-- Orthogonality of the Wilson polynomials on `(0, ∞)`, for `0 < a`, `0 < b`, `0 < c`, `0 < d` and
+`m ≠ n` (DLMF 18.25.2): `∫ y : ℝ in Set.Ioi 0, wilson a b c d m ((y : ℂ) ^ 2) * wilson a b c d n
+((y : ℂ) ^ 2) * (‖Gamma (a + I * y) * Gamma (b + I * y) * Gamma (c + I * y) * Gamma (d + I * y)
+/ Gamma (2 * I * y)‖ ^ 2 : ℝ) = 0`. -/
 @[dlmf 18.25.E2]
 theorem wilson_orthogonal {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     {m n : ℕ} (hmn : m ≠ n) :
@@ -195,11 +202,11 @@ theorem wilson_orthogonal {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
           Gamma (2 * I * y)‖ ^ 2 : ℝ) = 0 := by
   rw [wilson_integral_mul ha hb hc hd m n, ite_eq_right hmn]
 
-/-- Identity under the stated parameter and domain assumptions: `∫ y : ℝ in Set.Ioi 0,
-continuousDualHahn a b c m ((y : ℂ) ^ 2) * continuousDualHahn a b c n ((y : ℂ) ^ 2) * (‖Gamma
-(a + I * y) * Gamma (b + I * y) * Gamma (c + I * y) / Gamma (2 * I * y)‖ ^ 2 : ℝ) = if m = n
-then n.factorial * 2 * Real.pi * Gamma (n + (a : ℂ) + b) * Gamma (n + (a : ℂ) + c) * Gamma (n
-+ (b : ℂ) + c) else 0`. -/
+/-- Orthogonality of the continuous dual Hahn polynomials on `(0, ∞)`, for `0 < a`, `0 < b` and `0 <
+c` (DLMF 18.25.8): `∫ y : ℝ in Set.Ioi 0, continuousDualHahn a b c m ((y : ℂ) ^ 2) *
+continuousDualHahn a b c n ((y : ℂ) ^ 2) * (‖Gamma (a + I * y) * Gamma (b + I * y) * Gamma (c +
+I * y) / Gamma (2 * I * y)‖ ^ 2 : ℝ) = if m = n then n.factorial * 2 * Real.pi * Gamma (n + (a :
+ℂ) + b) * Gamma (n + (a : ℂ) + c) * Gamma (n + (b : ℂ) + c) else 0`. -/
 @[dlmf 18.25.E8]
 theorem continuousDualHahn_orthogonality {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hc : 0 < c) (m n : ℕ) :
@@ -322,9 +329,10 @@ theorem pochhammer_pair_sub (u v : ℂ) (k : ℕ) :
     show v - 1 / 2 + 1 = v + 1 / 2 by ring]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `wilson a b c d (n + 1) ((y + I /
-2) ^ 2) - wilson a b c d (n + 1) ((y - I / 2) ^ 2) = -2 * I * y * (n + 1) * (n + a + b + c +
-d) * wilson (a + 1 / 2) (b + 1 / 2) (c + 1 / 2) (d + 1 / 2) n (y ^ 2)`. -/
+/-- The central difference of a Wilson polynomial lowers the degree and raises the parameters, for
+`0 < (a + b).re`, `0 < (a + c).re` and `0 < (a + d).re` (DLMF 18.26.14): `wilson a b c d (n + 1)
+((y + I / 2) ^ 2) - wilson a b c d (n + 1) ((y - I / 2) ^ 2) = -2 * I * y * (n + 1) * (n + a + b
++ c + d) * wilson (a + 1 / 2) (b + 1 / 2) (c + 1 / 2) (d + 1 / 2) n (y ^ 2)`. -/
 @[dlmf 18.26.E14]
 theorem wilson_central_difference {a b c d : ℂ}
     (hab : 0 < (a + b).re) (hac : 0 < (a + c).re) (had : 0 < (a + d).re) (n : ℕ) (y : ℂ) :
@@ -376,9 +384,10 @@ theorem wilson_central_difference {a b c d : ℂ}
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `continuousDualHahn a b c (n + 1)
-((y + I / 2) ^ 2) - continuousDualHahn a b c (n + 1) ((y - I / 2) ^ 2) = -2 * I * y * (n + 1)
-* continuousDualHahn (a + 1 / 2) (b + 1 / 2) (c + 1 / 2) n (y ^ 2)`. -/
+/-- The central difference of a continuous dual Hahn polynomial lowers the degree and raises the
+parameters, for `0 < (a + b).re` and `0 < (a + c).re` (DLMF 18.26.15): `continuousDualHahn a b c
+(n + 1) ((y + I / 2) ^ 2) - continuousDualHahn a b c (n + 1) ((y - I / 2) ^ 2) = -2 * I * y * (n
++ 1) * continuousDualHahn (a + 1 / 2) (b + 1 / 2) (c + 1 / 2) n (y ^ 2)`. -/
 @[dlmf 18.26.E15]
 theorem continuousDualHahn_central_difference {a b c : ℂ}
     (hab : 0 < (a + b).re) (hac : 0 < (a + c).re) (n : ℕ) (y : ℂ) :

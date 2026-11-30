@@ -5,7 +5,6 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -16,7 +15,7 @@ fractional-power scale of `u^μ g`. The corresponding density weights cancel eve
 when the complex density denominator is totalized at zero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 /-- Powers of a positive ramified coordinate agree with the corresponding phase powers. -/
 theorem Real.rpow_ramified_phase (u g mu lam : ℝ) (n : ℕ) (hu : 0 < u) (hg : 0 < g)

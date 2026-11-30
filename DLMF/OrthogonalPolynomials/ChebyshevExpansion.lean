@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Series
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
 public import DLMFMathlib.Analysis.SpecialFunctions.ChebyshevSeries
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 
 /-!
 # Chebyshev expansions (Temme §6.9.2)
@@ -47,6 +50,10 @@ namespace DLMF.OrthogonalPolynomials
 def chebyshevCoeff (f : ℝ → ℝ) (n : ℕ) : ℝ :=
   2 / π * ∫ θ in (0 : ℝ)..π, f (Real.cos θ) * Real.cos (n * θ)
 
+/-- `chebyshevCoeff` unfolds to its defining formula. -/
+theorem chebyshevCoeff_def (f : ℝ → ℝ) (n : ℕ) :
+    chebyshevCoeff f n = 2 / π * ∫ θ in (0 : ℝ)..π, f (Real.cos θ) * Real.cos (n * θ) := rfl
+
 /-- The coefficients as integrals against the Chebyshev weight `dx/√(1-x²)` (Temme (6.65)). -/
 theorem chebyshevCoeff_eq_integral_measureT (f : ℝ → ℝ) (n : ℕ) :
     chebyshevCoeff f n = 2 / π * ∫ x, f x * (Chebyshev.T ℝ n).eval x ∂Chebyshev.measureT := by
@@ -78,6 +85,16 @@ def clenshaw {R : Type*} [CommRing R] (x : R) : ℕ → (ℕ → R) → R × R
   | N + 1, c =>
     let p := clenshaw x N (fun k => c (k + 1))
     (c 0 + 2 * x * p.1 - p.2, p.1)
+
+/-- Clenshaw's recurrence with no coefficients beyond `c₀` returns `(c₀, 0)`. -/
+theorem clenshaw_zero {R : Type*} [CommRing R] (x : R) (c : ℕ → R) :
+    clenshaw x 0 c = (c 0, 0) := rfl
+
+/-- One step of Clenshaw's backward recurrence. -/
+theorem clenshaw_succ {R : Type*} [CommRing R] (x : R) (N : ℕ) (c : ℕ → R) :
+    clenshaw x (N + 1) c =
+      (c 0 + 2 * x * (clenshaw x N fun k => c (k + 1)).1 -
+        (clenshaw x N fun k => c (k + 1)).2, (clenshaw x N fun k => c (k + 1)).1) := rfl
 
 /-- Clenshaw's identity for any sequence obeying the three-term recurrence
 `Y_{k+2} = 2x Y_{k+1} - Y_k`. -/

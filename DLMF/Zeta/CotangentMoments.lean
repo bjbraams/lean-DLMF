@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.IntegerArguments
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+import DLMF.Zeta.IntegerArguments.FunctionValues
 
 /-!
 # A cotangent moment for the zeta summation formula 25.8.10

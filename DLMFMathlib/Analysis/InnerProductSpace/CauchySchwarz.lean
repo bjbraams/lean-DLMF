@@ -5,7 +5,6 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
@@ -23,7 +22,7 @@ below includes both degenerate cases without selecting a distinguished vector.
   is the integral of their pointwise product.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory
 

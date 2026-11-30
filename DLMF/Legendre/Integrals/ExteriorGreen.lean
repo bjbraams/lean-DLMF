@@ -5,7 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Integrals.FerrersDiagonal
+public import DLMF.Legendre.Integrals.FerrersGreen
+public import DLMF.Core.Basic
+import DLMF.Legendre.Integrals.FerrersDiagonal
+import DLMF.Legendre.Integrals.ParameterBounds
+import DLMF.Legendre.Singularities
+import DLMF.Legendre.Hypergeometric
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.Associated.BoundaryAndConnections
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.MeasureTheory.Integral.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import DLMF.Legendre.BoundaryLimits
 
 /-!
 # Exterior Legendre Green identities and diagonal integrals
@@ -28,10 +42,11 @@ are uniform for `λ` near `ν`. Helper names live in the namespaces `ExteriorGre
   solutions, and its improper-integral form on `(1, ∞)`.
 * `ExteriorGreen.boundary`, `ExteriorGreen.tendsto_zero_atTop`: limits of the boundary form at `1⁺`
   and at `∞`.
-* `ExteriorGreen.Q_isBigO`: DLMF 14.8.9 in the variable `τ = (x-1)/2`.
+* `ExteriorGreen.associatedQ_isBigO`: DLMF 14.8.9 in the variable `τ = (x-1)/2`.
 * `ExteriorGreen.olverQ_isBigO_atTop`, `ExteriorGreen.associatedP_isBigO_atTop`,
   `ExteriorGreen.associatedQ_isBigO_atTop`: power bounds at `∞`.
-* `ExteriorGreen.recurrence_P`, `ExteriorGreen.recurrence_Q`: the case `μ = 0` of DLMF 14.10.5 on
+* `ExteriorGreen.associatedP_recurrence`, `ExteriorGreen.associatedQ_recurrence`: the case `μ = 0`
+  of DLMF 14.10.5 on
   `(1, ∞)`.
 * `UniformBound.bound_exteriorQ`, `UniformBound.continuousAt_exteriorQ`: bounds and continuity of
   `𝑄_λ(x)` uniform in `λ` near a regular `ν`.
@@ -248,6 +263,29 @@ def ExteriorGreen.boundaryRemainder (kf kg cf cg rf rg n l : ℂ) (v : Fin 11 �
     (-cf*l - cf)*v 5 +
     (cg*n + cg)*v 6
 
+/-- The defining equation of `boundaryRemainder`. -/
+theorem ExteriorGreen.boundaryRemainder_def (kf kg cf cg rf rg n l : ℂ) (v : Fin 11 → ℂ) :
+    boundaryRemainder kf kg cf cg rf rg n l v =
+      (2*kf*kg*l - 2*kf*kg*n)*v 2 +
+        (-2*kg*l + 2*kg*n)*v 7*v 0 +
+        (-2*kf*l + 2*kf*n)*v 8*v 0 +
+        (-2*cf*kg*l + 2*cf*kg*n - 2*cg*kf*l + 2*cg*kf*n)*v 1 +
+        (2*l - 2*n)*v 3*v 4*v 0 +
+        (2*cg*l - 2*cg*n)*v 3*v 0 +
+        (2*cf*l - 2*cf*n)*v 4*v 0 +
+        (2*cf*cg*l - 2*cf*cg*n)*v 0 +
+        (kg*n + kg)*v 7 +
+        (-kf*l - kf)*v 8 +
+        (kf*l + kf)*v 9 +
+        (-kg*n - kg)*v 10 +
+        (l - n)*v 3*v 4 +
+        (-l - 1)*v 3*v 5 +
+        (-cg*n - cg - l*rg - rg)*v 3 +
+        (n + 1)*v 4*v 6 +
+        (cf*l + cf + n*rf + rf)*v 4 +
+        (-cf*l - cf)*v 5 +
+        (cg*n + cg)*v 6 := rfl
+
 /-- The boundary-form remainder `ExteriorGreen.boundaryRemainder kf kg cf cg rf rg n l` is
 continuous in `v`. -/
 theorem ExteriorGreen.continuous_boundaryRemainder (kf kg cf cg rf rg n l : ℂ) : Continuous
@@ -345,7 +383,7 @@ theorem ExteriorGreen.associatedP_eq (α z : ℂ) :
   simp [associatedP]
 
 /-- `P_α - 1 = O(τ ln τ)` with `τ = (x-1)/2`, as `x → 1⁺`. -/
-theorem ExteriorGreen.P_isBigO (α : ℂ) :
+theorem ExteriorGreen.associatedP_isBigO (α : ℂ) :
     (fun x : ℝ => associatedP α 0 x + (0:ℂ) * Real.log ((x-1)/2) - 1) =O[𝓝[>] (1:ℝ)]
       (fun x => (x-1)/2 * Real.log ((x-1)/2)) := by
   have hfun : (fun y : ℝ => associatedP α 0 y) =
@@ -369,7 +407,7 @@ theorem ExteriorGreen.P_isBigO (α : ℂ) :
   ring
 
 /-- DLMF 14.8.9 in the variable `τ = (x-1)/2`: `Q_α + ½ ln τ - (-γ - ψ(α+1)) = O(τ ln τ)`. -/
-theorem ExteriorGreen.Q_isBigO {α : ℂ} (h : LegendreQRegular α 0) :
+theorem ExteriorGreen.associatedQ_isBigO {α : ℂ} (h : LegendreQRegular α 0) :
     (fun x : ℝ => associatedQ α 0 x + (1/2:ℂ) * Real.log ((x-1)/2) - FerrersGreen.constPos α)
       =O[𝓝[>] (1:ℝ)] (fun x => (x-1)/2 * Real.log ((x-1)/2)) := by
   have hp := DegreeDerivative.add_one_ne_neg_nat h
@@ -391,18 +429,18 @@ theorem ExteriorGreen.Q_isBigO {α : ℂ} (h : LegendreQRegular α 0) :
   ring_nf
 
 /-- Expansion of `P_{α+1}` at `1⁺` in the shape required by `ExteriorGreen.boundary`. -/
-theorem ExteriorGreen.P_isBigO_succ (α : ℂ) :
+theorem ExteriorGreen.associatedP_isBigO_succ (α : ℂ) :
     (fun x : ℝ => associatedP (α+1) 0 x + (0:ℂ) * Real.log ((x-1)/2) - (1 + 0)) =O[𝓝[>] (1:ℝ)]
       (fun x => (x-1)/2 * Real.log ((x-1)/2)) :=
-  (ExteriorGreen.P_isBigO (α+1)).congr_left fun x => by ring
+  (ExteriorGreen.associatedP_isBigO (α+1)).congr_left fun x => by ring
 
 /-- Expansion of `Q_{α+1}` at `1⁺` in the shape required by `ExteriorGreen.boundary`. -/
-theorem ExteriorGreen.Q_isBigO_succ {α : ℂ} (h : LegendreQRegular α 0) :
+theorem ExteriorGreen.associatedQ_isBigO_succ {α : ℂ} (h : LegendreQRegular α 0) :
     (fun x : ℝ => associatedQ (α+1) 0 x + (1/2:ℂ) * Real.log ((x-1)/2) -
       (FerrersGreen.constPos α +
           (FerrersGreen.constPos (α+1) - FerrersGreen.constPos α))) =O[𝓝[>] (1:ℝ)]
       (fun x => (x-1)/2 * Real.log ((x-1)/2)) :=
-  (ExteriorGreen.Q_isBigO (FerrersGreen.regular_succ h)).congr_left fun x => by ring
+  (ExteriorGreen.associatedQ_isBigO (FerrersGreen.regular_succ h)).congr_left fun x => by ring
 
 /-- `𝑸_ν(x) = O(x^{-Re ν - 1})` as `x → ∞`, for every degree `ν`. -/
 theorem ExteriorGreen.olverQ_isBigO_atTop (ν : ℂ) :
@@ -485,26 +523,26 @@ theorem ExteriorGreen.associatedQ_eq (α : ℂ) :
   funext z; simp [associatedQ]
 
 /-- The Legendre function `associatedP α 0` is complex differentiable on `ExteriorGreen.domain`. -/
-theorem ExteriorGreen.differentiableOn_P (α : ℂ) : DifferentiableOn ℂ (associatedP α 0)
+theorem ExteriorGreen.differentiableOn_associatedP (α : ℂ) : DifferentiableOn ℂ (associatedP α 0)
     ExteriorGreen.domain :=
   (associatedP_analytic α 0).differentiableOn
 
 /-- The Legendre function `associatedQ α 0` is complex differentiable on `ExteriorGreen.domain`. -/
-theorem ExteriorGreen.differentiableOn_Q (α : ℂ) : DifferentiableOn ℂ (associatedQ α 0)
+theorem ExteriorGreen.differentiableOn_associatedQ (α : ℂ) : DifferentiableOn ℂ (associatedQ α 0)
     ExteriorGreen.domain := by
   rw [ExteriorGreen.associatedQ_eq]
   exact (olverQ_analytic α 0).differentiableOn.const_mul _
 
 /-- On `ExteriorGreen.domain`, `P_α = associatedP α 0` satisfies Legendre's equation
 `(1-z²)w'' - 2z w' + α(α+1) w = 0`. -/
-theorem ExteriorGreen.ode_P (α : ℂ) : ∀ z ∈ ExteriorGreen.domain,
+theorem ExteriorGreen.associatedP_zero_ode (α : ℂ) : ∀ z ∈ ExteriorGreen.domain,
     (1-z^2)*iteratedDeriv 2 (associatedP α 0) z -
     2*z*deriv (associatedP α 0) z + (α*(α+1)-0^2/(1-z^2))*associatedP α 0 z = 0 :=
   fun _ hz => associatedP_ode α 0 hz
 
 /-- On `ExteriorGreen.domain`, `Q_α = associatedQ α 0` satisfies Legendre's equation
 `(1-z²)w'' - 2z w' + α(α+1) w = 0`. -/
-theorem ExteriorGreen.ode_Q (α : ℂ) : ∀ z ∈ ExteriorGreen.domain,
+theorem ExteriorGreen.associatedQ_zero_ode (α : ℂ) : ∀ z ∈ ExteriorGreen.domain,
     (1-z^2)*iteratedDeriv 2 (associatedQ α 0) z -
     2*z*deriv (associatedQ α 0) z + (α*(α+1)-0^2/(1-z^2))*associatedQ α 0 z = 0 := by
   intro z hz
@@ -514,13 +552,13 @@ theorem ExteriorGreen.ode_Q (α : ℂ) : ∀ z ∈ ExteriorGreen.domain,
 
 /-- For real `x > 1`, `(1-x²) P_α'(x) = (α+1)(x P_α(x) - P_{α+1}(x))` (`μ = 0` case of DLMF
 14.10.5). -/
-theorem ExteriorGreen.recurrence_P (α : ℂ) : ∀ x : ℝ, 1 < x →
+theorem ExteriorGreen.associatedP_recurrence (α : ℂ) : ∀ x : ℝ, 1 < x →
     (1-(x:ℂ)^2)*deriv (associatedP α 0) x = (α+1)*(x*associatedP α 0 x - associatedP (α+1) 0 x) :=
   fun x hx => by rw [associatedP_recurrence_4 α 0 (ExteriorGreen.mem_domain hx)]; ring
 
 /-- For `LegendreQRegular α 0` and real `x > 1`, `(1-x²) Q_α'(x) = (α+1)(x Q_α(x) - Q_{α+1}(x))` (`μ
 = 0` case of DLMF 14.10.5). -/
-theorem ExteriorGreen.recurrence_Q {α : ℂ} (h : LegendreQRegular α 0) : ∀ x : ℝ, 1 < x →
+theorem ExteriorGreen.associatedQ_recurrence {α : ℂ} (h : LegendreQRegular α 0) : ∀ x : ℝ, 1 < x →
     (1-(x:ℂ)^2)*deriv (associatedQ α 0) x = (α+1)*(x*associatedQ α 0 x - associatedQ (α+1) 0 x) :=
   fun x hx => by rw [associatedQ_recurrence_4 α 0 h (ExteriorGreen.mem_domain hx)]; ring
 
@@ -567,7 +605,7 @@ theorem UniformBound.bound_real (R : ℝ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ a b : �
     ∀ y : ℝ, 0 ≤ y →
     y < 1 → ‖regularizedGaussHypergeometric a b (a+b) (y:ℂ)‖ ≤ M * (1-y)^(-(1/4:ℝ)) := by
   obtain ⟨C, hC0, hC⟩ := UniformBound.bound_zeroBalanced R
-  obtain ⟨MF, hMF⟩ := UniformBound.bound_F (2*|R| + 1)
+  obtain ⟨MF, hMF⟩ := UniformBound.exists_bound_regularizedGaussHGFun (2*|R| + 1)
   refine ⟨max MF 0 + C, by positivity, fun a b ha hb y hy0 hy1 => ?_⟩
   have hR1 : R ≤ |R| := le_abs_self R
   have hp : 1 ≤ (1-y)^(-(1/4:ℝ)) := FerrersGreen.rpow_ge_one (by linarith) (by linarith)
@@ -759,18 +797,20 @@ theorem legendre_product_integral_18 (ν : ℂ) (lam : ℂ) (hν : 0 < ν.re) (h
     · exact ExteriorGreen.isBigO_rpow_mono (by simp)
           (ExteriorGreen.associatedQ_isBigO_atTop (lam+1))
   have h1 := ExteriorGreen.boundary (ν := ν) ExteriorGreen.tendsto_half
-      ExteriorGreen.eventually_ofReal_eq (ExteriorGreen.P_isBigO ν)
-      (ExteriorGreen.Q_isBigO hr)
-    (ExteriorGreen.Q_isBigO_succ hr) (ExteriorGreen.P_isBigO_succ ν)
+      ExteriorGreen.eventually_ofReal_eq (ExteriorGreen.associatedP_isBigO ν)
+      (ExteriorGreen.associatedQ_isBigO hr)
+    (ExteriorGreen.associatedQ_isBigO_succ hr) (ExteriorGreen.associatedP_isBigO_succ ν)
     (by rw [FerrersGreen.constPos_succ hr]; ring) (by ring)
-  have := ExteriorGreen.integral_green (ExteriorGreen.differentiableOn_P ν)
-      (ExteriorGreen.differentiableOn_Q lam)
-    (ExteriorGreen.ode_P ν) (ExteriorGreen.ode_Q lam) (ExteriorGreen.recurrence_P ν)
-        (ExteriorGreen.recurrence_Q hr)
+  have := ExteriorGreen.integral_green (ExteriorGreen.differentiableOn_associatedP ν)
+      (ExteriorGreen.differentiableOn_associatedQ lam)
+    (ExteriorGreen.associatedP_zero_ode ν) (ExteriorGreen.associatedQ_zero_ode lam)
+      (ExteriorGreen.associatedP_recurrence ν)
+        (ExteriorGreen.associatedQ_recurrence hr)
     (fun R hR => ExteriorGreen.intervalIntegrable_mul
-        (ExteriorGreen.continuousOn (ExteriorGreen.differentiableOn_P ν))
-      (ExteriorGreen.continuousOn (ExteriorGreen.differentiableOn_Q lam)) (ExteriorGreen.P_isBigO ν)
-      (ExteriorGreen.Q_isBigO hr) hR) h1 hinf hc
+        (ExteriorGreen.continuousOn (ExteriorGreen.differentiableOn_associatedP ν))
+      (ExteriorGreen.continuousOn (ExteriorGreen.differentiableOn_associatedQ lam))
+        (ExteriorGreen.associatedP_isBigO ν)
+      (ExteriorGreen.associatedQ_isBigO hr) hR) h1 hinf hc
   convert this using 1
   rw [show ν*(ν+1) - lam*(lam+1) = -((lam-ν)*(ν+lam+1)) by ring]
   have : (lam - ν) ≠ 0 := fun h => hd1 (by linear_combination -h)
@@ -799,19 +839,20 @@ theorem legendre_product_integral_19 (ν : ℂ) (lam : ℂ) (h : -1 < (lam+ν).r
     · exact ExteriorGreen.isBigO_rpow_mono (by simp)
           (ExteriorGreen.associatedQ_isBigO_atTop (lam+1))
   have h1 := ExteriorGreen.boundary (ν := ν) ExteriorGreen.tendsto_half
-      ExteriorGreen.eventually_ofReal_eq (ExteriorGreen.Q_isBigO hν)
-      (ExteriorGreen.Q_isBigO hlam)
-    (ExteriorGreen.Q_isBigO_succ hlam) (ExteriorGreen.Q_isBigO_succ hν)
+      ExteriorGreen.eventually_ofReal_eq (ExteriorGreen.associatedQ_isBigO hν)
+      (ExteriorGreen.associatedQ_isBigO hlam)
+    (ExteriorGreen.associatedQ_isBigO_succ hlam) (ExteriorGreen.associatedQ_isBigO_succ hν)
     (by rw [FerrersGreen.constPos_succ hlam]; ring) (by rw [FerrersGreen.constPos_succ hν]; ring)
-  have := ExteriorGreen.integral_green (ExteriorGreen.differentiableOn_Q ν)
-      (ExteriorGreen.differentiableOn_Q lam)
-    (ExteriorGreen.ode_Q ν) (ExteriorGreen.ode_Q lam) (ExteriorGreen.recurrence_Q hν)
-        (ExteriorGreen.recurrence_Q hlam)
+  have := ExteriorGreen.integral_green (ExteriorGreen.differentiableOn_associatedQ ν)
+      (ExteriorGreen.differentiableOn_associatedQ lam)
+    (ExteriorGreen.associatedQ_zero_ode ν) (ExteriorGreen.associatedQ_zero_ode lam)
+      (ExteriorGreen.associatedQ_recurrence hν)
+        (ExteriorGreen.associatedQ_recurrence hlam)
     (fun R hR => ExteriorGreen.intervalIntegrable_mul
-        (ExteriorGreen.continuousOn (ExteriorGreen.differentiableOn_Q ν))
-      (ExteriorGreen.continuousOn (ExteriorGreen.differentiableOn_Q lam))
-          (ExteriorGreen.Q_isBigO hν)
-      (ExteriorGreen.Q_isBigO hlam) hR) h1 hinf hc
+        (ExteriorGreen.continuousOn (ExteriorGreen.differentiableOn_associatedQ ν))
+      (ExteriorGreen.continuousOn (ExteriorGreen.differentiableOn_associatedQ lam))
+          (ExteriorGreen.associatedQ_isBigO hν)
+      (ExteriorGreen.associatedQ_isBigO hlam) hR) h1 hinf hc
   convert this using 1
   rw [show ν*(ν+1) - lam*(lam+1) = -((lam-ν)*(lam+ν+1)) by ring]
   unfold FerrersGreen.constPos
@@ -834,7 +875,7 @@ theorem legendre_product_integral_20 (ν : ℂ) (hν : -1/2 < ν.re) :
   have hgI : IntegrableOn g (Ioi (1:ℝ)) := (UniformBound.integrableOn_weight (p := 2*q) (by
     simp only [q]; linarith)).const_mul _
   have hQc : ∀ lam : ℂ, ContinuousOn (fun x : ℝ => associatedQ lam 0 x) (Ioi (1:ℝ)) :=
-    fun lam => ExteriorGreen.continuousOn (ExteriorGreen.differentiableOn_Q lam)
+    fun lam => ExteriorGreen.continuousOn (ExteriorGreen.differentiableOn_associatedQ lam)
   have hbd : ∀ lam : ℂ, ‖lam - ν‖ ≤ r → ∀ x : ℝ, 1 < x →
       ‖associatedQ ν 0 x * associatedQ lam 0 x‖ ≤ g x := by
     intro lam hl x hx

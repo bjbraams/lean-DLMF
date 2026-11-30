@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.NumberTheory.DirichletSeries
-public import Mathlib.Algebra.Order.Floor.Semifield
-public import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.LSeries.Basic
+import DLMF.NumberTheory.DirichletSeries
+import Mathlib.Algebra.Order.Floor.Semifield
+import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
+import Mathlib.NumberTheory.LSeries.Convolution
 
 /-!
 # Inversion formulas (DLMF §27.5)
@@ -506,7 +509,7 @@ theorem moebius_inversion_prod (f g : ℕ → ℂ) (hf : ∀ n, 0 < n → f n �
     (hg : ∀ n, 0 < n → g n ≠ 0) :
     (∀ n > 0, g n = ∏ d ∈ n.divisors, f d) ↔
       ∀ n > 0, f n = ∏ d ∈ n.divisors, g (n / d) ^ μ d := by
-  have h := prod_eq_iff_prod_pow_moebius_eq_of_nonzero hf hg
+  have h := prod_eq_iff_prod_pow_moebius_eq_of_ne_zero hf hg
   simp_rw [Nat.prod_divisorsAntidiagonal (fun x y ↦ g y ^ μ x)] at h
   constructor
   · intro H n hn

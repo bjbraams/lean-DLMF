@@ -5,10 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Complex exponential difference bounds

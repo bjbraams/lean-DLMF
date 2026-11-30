@@ -30,11 +30,13 @@ public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 public import Mathlib.Data.ZMod.QuotientRing
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.NumberTheory.ModularForms.JacobiTheta.OneVariable
+public import TauCeti.NumberTheory.Chebyshev.Mertens
+public import TauCeti.NumberTheory.ModularForms.DedekindEta.DedekindSum
 
 /-!
-# DLMF Chapter 27 results already in Mathlib
+# DLMF Chapter 27 results already in Mathlib or Tau Ceti
 
-The `dlmf_upstream` commands below are checked pointers to Mathlib declarations for
+The `dlmf_upstream` commands below are checked pointers to Mathlib and Tau Ceti declarations for
 DLMF §§27.2–27.16, deliberately not duplicate local theorems. Mathlib's arithmetic functions are
 `ArithmeticFunction R` (with `f 0 = 0`), its `LSeries f s = ∑' n, f n / n ^ s` is DLMF 27.4.4
 with the `n = 0` term dropped, and its Dirichlet characters are `DirichletCharacter R n`,
@@ -131,6 +133,10 @@ dlmf_upstream 27.10.E11 gaussSum_mulShift_of_isPrimitive
   "partial: separability of Gauss sums of primitive characters"
 
 /- §27.11–27.12: primes. -/
+dlmf_upstream 27.11.E8 Chebyshev.exists_abs_sum_primesLE_one_div_sub_log_log_sub_le
+  "stronger: Mertens' second theorem with the explicit bound 2(log 4 + 4)/log x, x ≥ 2 (TauCeti)"
+dlmf_upstream 27.11.E10 Chebyshev.isBigO_sum_primesLE_log_div_sub_log
+  "exact: Mertens' first theorem ∑_{p≤x} (ln p)/p = ln x + O(1) (TauCeti)"
 dlmf_upstream 27.11 Nat.infinite_setOf_prime_and_eq_mod
   "exact: Dirichlet's theorem on primes in arithmetic progressions"
 dlmf_upstream 27.12 Nat.IsCarmichael
@@ -155,6 +161,8 @@ dlmf_upstream 27.14.E4 PowerSeries.WithPiTopology.hasProd_one_sub_X_pow
   "exact: formal pentagonal number theorem"
 dlmf_upstream 27.14.E5 pentagonal
   "exact: ω(k) = k(3k - 1)/2, k ∈ ℤ"
+dlmf_upstream 27.14.E14 TauCeti.ModularForm.eta_smul_of_c_pos
+  "different convention: principal √(cτ + d) in place of √(-i(cτ + d)), exponent shifted by -1/4"
 dlmf_upstream 27.14.E12 ModularForm.eta
   "exact: η(τ) = e^{πiτ/12} ∏ (1 - e^{2πinτ})"
 dlmf_upstream 27.14.E16 ModularForm.discriminant

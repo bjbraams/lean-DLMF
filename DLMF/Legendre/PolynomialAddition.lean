@@ -5,13 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.LegendreAddition
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.LegendreAddition
 
 /-!
 # The branch-free polynomial Legendre addition identity
 
 Olver, *Asymptotics and Special Functions*, Chapter 5, Theorem 14.1,
-p. 183, synopsis O-5.24. Arbitrary paired square roots are permitted, so
+p. 183. Arbitrary paired square roots are permitted, so
 artificial branch restrictions disappear after forming their products.
 The source's associated-polynomial version follows by Rodrigues's identity.
 -/
@@ -26,7 +27,7 @@ namespace DLMF.Legendre
 
 /-- The finite addition formula for every pair of complex square roots, with no
 principal-branch or slit-plane restrictions on the polynomial arguments.
-Olver, Chapter 5, Theorem 14.1, p. 183, synopsis O-5.24. -/
+Olver, Chapter 5, Theorem 14.1, p. 183. -/
 theorem legendrePolynomialP_addition_sqrt_pair (n : ℕ) (z₁ z₂ r₁ r₂ φ : ℂ)
     (hr₁ : r₁ ^ 2 = z₁ ^ 2 - 1) (hr₂ : r₂ ^ 2 = z₂ ^ 2 - 1) :
     legendrePolynomialP n (z₁ * z₂ - r₁ * r₂ * cos φ) =

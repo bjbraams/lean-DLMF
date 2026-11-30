@@ -5,14 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.ProductAnalyticity
 public import Mathlib.Analysis.MellinTransform
+public import DLMF.QSeries.Basic.Pochhammer
 import DLMF.QSeries.Pochhammer
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 import DLMFMathlib.Analysis.SpecialFunctions.Gamma.BetaHalfLine
-import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Mellin transform of the shifted-factorial quotient
@@ -43,6 +44,10 @@ namespace DLMF.QHypergeometric.MellinBeta
 @[expose]
 def kernel (q : ℝ) (p : ℂ) (t : ℝ) : ℂ :=
   qPochhammerInf (-(p * (t : ℂ))) q / qPochhammerInf (-(t : ℂ)) q
+
+/-- The defining formula of `kernel`. -/
+theorem kernel_def (q : ℝ) (p : ℂ) (t : ℝ) :
+    kernel q p t = qPochhammerInf (-(p * (t : ℂ))) q / qPochhammerInf (-(t : ℂ)) q := rfl
 
 /-- The coefficients of the partial fractions of the shifted-factorial ratio. -/
 private def coefficient (q p : ℂ) (n : ℕ) : ℂ :=
@@ -513,8 +518,7 @@ theorem sin_mul_mellin_kernel {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) {s a : ℂ}
   have hx1 : x₀ < 1 := (half_lt_self (lt_min zero_lt_one hs)).trans_le (min_le_left _ _)
   have hxs : x₀ < s.re := (half_lt_self (lt_min zero_lt_one hs)).trans_le (min_le_right _ _)
   have hF : ∃ᶠ x : ℂ in 𝓝[≠] (x₀ : ℂ), L x = R x := by
-    have hcast : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] x₀) (𝓝[≠] (x₀ : ℂ)) :=
-      continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx => by simpa using hx
+    have hcast := Complex.tendsto_ofReal_nhdsNE x₀
     refine hcast.frequently (Eventually.frequently ?_)
     filter_upwards [nhdsWithin_le_nhds (Ioo_mem_nhds hx0 hx1),
       nhdsWithin_le_nhds (Iio_mem_nhds hxs)] with x hx hxs'

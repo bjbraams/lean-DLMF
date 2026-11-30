@@ -5,23 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.Basic
 public import Mathlib.Algebra.Polynomial.Bivariate
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.Inclusion.Extension.Core.Core
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
+public import DLMF.Weierstrass.Basic.Invariants
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Definitions for the solutions, reductions and applications of Painlevé equations
@@ -89,6 +75,15 @@ def rationalPainleveII (n : ℤ) (z : ℂ) : ℂ :=
         (derivative (yablonskiiVorobievQ (-n).toNat)).eval z /
           (yablonskiiVorobievQ (-n).toNat).eval z)
 
+/-- The defining equation of `rationalPainleveII`. -/
+theorem rationalPainleveII_def (n : ℤ) (z : ℂ) :
+    rationalPainleveII n z = if 0 < n then (derivative (yablonskiiVorobievQ (n.toNat - 1))).eval z
+        / (yablonskiiVorobievQ (n.toNat - 1)).eval z - (derivative (yablonskiiVorobievQ
+            n.toNat)).eval z / (yablonskiiVorobievQ n.toNat).eval z else if n = 0 then 0 else
+                -((derivative (yablonskiiVorobievQ ((-n).toNat - 1))).eval z / (yablonskiiVorobievQ
+                    ((-n).toNat - 1)).eval z - (derivative (yablonskiiVorobievQ (-n).toNat)).eval z
+                        / (yablonskiiVorobievQ (-n).toNat).eval z) := rfl
+
 /-- DLMF 32.8.8: the polynomials `p_m(z)` with `∑ p_m(z) λ^m = exp(zλ - (4/3)λ³)`,
 `p_m(z) = ∑_{3j ≤ m} (-4/3)^j z^{m-3j} / (j! (m-3j)!)`. (DLMF also sets `p_m = 0` for
 `m < 0`; only `m ≥ 0` occurs here.) -/
@@ -98,12 +93,22 @@ def yablonskiiVorobievP (m : ℕ) : ℂ[X] :=
   ∑ j ∈ Finset.range (m / 3 + 1),
     C ((-4 / 3 : ℂ) ^ j / ((j.factorial : ℂ) * ((m - 3 * j).factorial : ℂ))) * X ^ (m - 3 * j)
 
+/-- The defining equation of `yablonskiiVorobievP`. -/
+theorem yablonskiiVorobievP_def (m : ℕ) :
+    yablonskiiVorobievP m = ∑ j ∈ Finset.range (m / 3 + 1), C ((-4 / 3 : ℂ) ^ j / ((j.factorial :
+        ℂ) * ((m - 3 * j).factorial : ℂ))) * X ^ (m - 3 * j) := rfl
+
 /-- DLMF 32.8.10: the `n × n` Wronskian `τ_n = 𝒲{p₁, p₃, …, p_{2n-1}}`, the determinant of
 `(p_{2j+1}^{(i)})_{0 ≤ i, j < n}`; `τ₀ = 1`. -/
 @[expose,
   dlmf 32.8.E10]
 def yablonskiiVorobievTau (n : ℕ) : ℂ[X] :=
   (Matrix.of fun i j : Fin n => derivative^[i] (yablonskiiVorobievP (2 * j + 1))).det
+
+/-- The defining equation of `yablonskiiVorobievTau`. -/
+theorem yablonskiiVorobievTau_def (n : ℕ) :
+    yablonskiiVorobievTau n = (Matrix.of fun i j : Fin n => derivative^[i] (yablonskiiVorobievP (2
+        * j + 1))).det := rfl
 
 /-! ## Wronskian tau functions (§32.10(ii)) -/
 
@@ -114,6 +119,10 @@ def yablonskiiVorobievTau (n : ℕ) : ℂ[X] :=
 def wronskianTau (φ : ℂ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   (Matrix.of fun i j : Fin n => iteratedDeriv (i + j) φ z).det
 
+/-- The defining equation of `wronskianTau`. -/
+theorem wronskianTau_def (φ : ℂ → ℂ) (n : ℕ) (z : ℂ) :
+    wronskianTau φ n z = (Matrix.of fun i j : Fin n => iteratedDeriv (i + j) φ z).det := rfl
+
 /-! ## Rational and algebraic functions -/
 
 /-- `w` agrees on `U` with a polynomial quotient `p/q` whose denominator has no zero in `U`.
@@ -122,12 +131,20 @@ This is the meaning of "rational solution" in §32.8. -/
 def IsRationalOn (w : ℂ → ℂ) (U : Set ℂ) : Prop :=
   ∃ p q : ℂ[X], ∀ z ∈ U, q.eval z ≠ 0 ∧ w z = p.eval z / q.eval z
 
+/-- The defining condition of `IsRationalOn`. -/
+theorem isRationalOn_iff (w : ℂ → ℂ) (U : Set ℂ) :
+    IsRationalOn w U ↔ ∃ p q : ℂ[X], ∀ z ∈ U, q.eval z ≠ 0 ∧ w z = p.eval z / q.eval z := Iff.rfl
+
 /-- `w` is algebraic on `U`: a nonzero bivariate polynomial `P` satisfies `P(z, w(z)) = 0`
 on `U` (`P ∈ ℂ[X][Y]`, evaluated with `Polynomial.evalEval`). This is the meaning of
 "algebraic solution" in §32.9. -/
 @[expose]
 def IsAlgebraicOn (w : ℂ → ℂ) (U : Set ℂ) : Prop :=
   ∃ P : ℂ[X][X], P ≠ 0 ∧ ∀ z ∈ U, P.evalEval z (w z) = 0
+
+/-- The defining condition of `IsAlgebraicOn`. -/
+theorem isAlgebraicOn_iff (w : ℂ → ℂ) (U : Set ℂ) :
+    IsAlgebraicOn w U ↔ ∃ P : ℂ[X][X], P ≠ 0 ∧ ∀ z ∈ U, P.evalEval z (w z) = 0 := Iff.rfl
 
 /-! ## Real-variable equations (§32.11) -/
 
@@ -143,26 +160,48 @@ structure IsRealODE2SolutionOn (F : ℝ → ℝ → ℝ → ℝ) (w : ℝ → �
 @[expose]
 def realPainleveIRhs (x w _v : ℝ) : ℝ := 6 * w ^ 2 + x
 
+/-- The defining equation of `realPainleveIRhs`. -/
+theorem realPainleveIRhs_def (x w _v : ℝ) :
+    realPainleveIRhs x w _v = 6 * w ^ 2 + x := rfl
+
 /-- The right-hand side `2w³ + xw + α` of real `PII` (32.2.2 on the real line); with `α = 0`
 it is DLMF 32.11.4. -/
 @[expose]
 def realPainleveIIRhs (α : ℝ) (x w _v : ℝ) : ℝ := 2 * w ^ 3 + x * w + α
+
+/-- The defining equation of `realPainleveIIRhs`. -/
+theorem realPainleveIIRhs_def (α : ℝ) (x w _v : ℝ) :
+    realPainleveIIRhs α x w _v = 2 * w ^ 3 + x * w + α := rfl
 
 /-- The right-hand side `-2w³ + xw` of the modified `PII` equation, DLMF 32.11.12. -/
 @[expose,
   dlmf 32.11.E12]
 def modifiedPainleveIIRhs (x w _v : ℝ) : ℝ := -2 * w ^ 3 + x * w
 
+/-- The defining equation of `modifiedPainleveIIRhs`. -/
+theorem modifiedPainleveIIRhs_def (x w _v : ℝ) :
+    modifiedPainleveIIRhs x w _v = -2 * w ^ 3 + x * w := rfl
+
 /-- The right-hand side of real `PIII` (32.2.3 on the real line, `x ≠ 0`, `w ≠ 0`). -/
 @[expose]
 def realPainleveIIIRhs (α β γ δ : ℝ) (x w v : ℝ) : ℝ :=
   v ^ 2 / w - v / x + (α * w ^ 2 + β) / x + γ * w ^ 3 + δ / w
+
+/-- The defining equation of `realPainleveIIIRhs`. -/
+theorem realPainleveIIIRhs_def (α β γ δ : ℝ) (x w v : ℝ) :
+    realPainleveIIIRhs α β γ δ x w v = v ^ 2 / w - v / x + (α * w ^ 2 + β) / x + γ * w ^ 3 + δ / w
+        := rfl
 
 /-- The right-hand side of real `PIV` (32.2.4 on the real line, `w ≠ 0`); with `α = 2ν + 1`,
 `β = 0` it is DLMF 32.11.29. -/
 @[expose]
 def realPainleveIVRhs (α β : ℝ) (x w v : ℝ) : ℝ :=
   v ^ 2 / (2 * w) + 3 / 2 * w ^ 3 + 4 * x * w ^ 2 + 2 * (x ^ 2 - α) * w + β / w
+
+/-- The defining equation of `realPainleveIVRhs`. -/
+theorem realPainleveIVRhs_def (α β : ℝ) (x w v : ℝ) :
+    realPainleveIVRhs α β x w v = v ^ 2 / (2 * w) + 3 / 2 * w ^ 3 + 4 * x * w ^ 2 + 2 * (x ^ 2 - α)
+        * w + β / w := rfl
 
 /-! ## Partial differential equations (§32.13)
 
@@ -234,6 +273,11 @@ def longestIncreasingLength {N : ℕ} (π : Equiv.Perm (Fin N)) : ℕ :=
     fun s : Finset (Fin N) => StrictMonoOn π (s : Set (Fin N))).sup
     Finset.card
 
+/-- The defining equation of `longestIncreasingLength`. -/
+theorem longestIncreasingLength_def {N : ℕ} (π : Equiv.Perm (Fin N)) :
+    longestIncreasingLength π = ((Finset.univ : Finset (Finset (Fin N))).filter fun s : Finset (Fin
+        N) => StrictMonoOn π (s : Set (Fin N))).sup Finset.card := rfl
+
 /-- DLMF 32.14.2: `F(s) = exp(-∫_s^∞ (x - s) w(x)² dx)` for a real function `w` (in 32.14
 the Hastings–McLeod solution of `PII` with `α = 0`). The integral is a Bochner integral over
 `(s, ∞)`, totalized to `0` when not integrable. -/
@@ -242,6 +286,10 @@ the Hastings–McLeod solution of `PII` with `α = 0`). The integral is a Bochne
 def tracyWidomF (w : ℝ → ℝ) (s : ℝ) : ℝ :=
   Real.exp (-∫ x in Ioi s, (x - s) * w x ^ 2)
 
+/-- The defining equation of `tracyWidomF`. -/
+theorem tracyWidomF_def (w : ℝ → ℝ) (s : ℝ) :
+    tracyWidomF w s = Real.exp (-∫ x in Ioi s, (x - s) * w x ^ 2) := rfl
+
 /-! ## Orthogonal polynomials (§32.15) -/
 
 /-- The moments `μ_k(z) = ∫_ℝ ξ^k exp(-ξ⁴/4 - zξ²) dξ` of the weight of DLMF 32.15.1. -/
@@ -249,6 +297,10 @@ def tracyWidomF (w : ℝ → ℝ) (s : ℝ) : ℝ :=
   dlmf 32.15.E1]
 def freudMoment (z : ℝ) (k : ℕ) : ℝ :=
   ∫ ξ : ℝ, ξ ^ k * Real.exp (-(ξ ^ 4 / 4) - z * ξ ^ 2)
+
+/-- The defining equation of `freudMoment`. -/
+theorem freudMoment_def (z : ℝ) (k : ℕ) :
+    freudMoment z k = ∫ ξ : ℝ, ξ ^ k * Real.exp (-(ξ ^ 4 / 4) - z * ξ ^ 2) := rfl
 
 /-- The Hankel determinant `D_n(z) = det[μ_{i+j}(z)]_{0 ≤ i, j < n}` of the moments of the
 weight of DLMF 32.15.1 (`D_0 = 1`). -/
@@ -265,6 +317,11 @@ also hold for `n = 0` with `p_{-1} = 0`). -/
 def freudRecurrenceSq (z : ℝ) (n : ℕ) : ℝ :=
   if n = 0 then 0 else freudHankel z (n - 1) * freudHankel z (n + 1) / freudHankel z n ^ 2
 
+/-- The defining equation of `freudRecurrenceSq`. -/
+theorem freudRecurrenceSq_def (z : ℝ) (n : ℕ) :
+    freudRecurrenceSq z n = if n = 0 then 0 else freudHankel z (n - 1) * freudHankel z (n + 1) /
+        freudHankel z n ^ 2 := rfl
+
 /-! ### Picard's solution of PVI (DLMF 32.10.32–32.10.34) -/
 
 /-- The invariant `g₂(z) = (z² - z + 1)/12` of Picard's elliptic function: with
@@ -273,10 +330,18 @@ def freudRecurrenceSq (z : ℝ) (n : ℕ) : ℝ :=
 @[expose]
 def picardG₂ (z : ℂ) : ℂ := (z ^ 2 - z + 1) / 12
 
+/-- The defining equation of `picardG₂`. -/
+theorem picardG₂_def (z : ℂ) :
+    picardG₂ z = (z ^ 2 - z + 1) / 12 := rfl
+
 /-- The invariant `g₃(z) = -(1 + z)(2 - z)(2z - 1)/432` of Picard's elliptic function
 (see `picardG₂`). -/
 @[expose]
 def picardG₃ (z : ℂ) : ℂ := -((1 + z) * (2 - z) * (2 * z - 1)) / 432
+
+/-- The defining equation of `picardG₃`. -/
+theorem picardG₃_def (z : ℂ) :
+    picardG₃ z = -((1 + z) * (2 - z) * (2 * z - 1)) / 432 := rfl
 
 /-- **Picard's elliptic function** `Λ(u, z)` (DLMF 32.10.32), the inverse of
 `u = ∫_0^Λ dt/√(t(t-1)(t-z))`, in Weierstrass form
@@ -286,5 +351,10 @@ def picardG₃ (z : ℂ) : ℂ := -((1 + z) * (2 - z) * (2 * z - 1)) / 432
 @[expose]
 def picardLambda (ω₀ u z : ℂ) : ℂ :=
   4 * DLMF.Weierstrass.weierstrassPInvariants (picardG₂ z) (picardG₃ z) (u + ω₀) + (1 + z) / 3
+
+/-- The defining equation of `picardLambda`. -/
+theorem picardLambda_def (ω₀ u z : ℂ) :
+    picardLambda ω₀ u z = 4 * DLMF.Weierstrass.weierstrassPInvariants (picardG₂ z) (picardG₃ z) (u
+        + ω₀) + (1 + z) / 3 := rfl
 
 end DLMF.Painleve

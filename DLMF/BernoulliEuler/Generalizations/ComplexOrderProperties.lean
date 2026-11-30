@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.BernoulliEuler.Basic.ComplexOrder
-public import Mathlib.Algebra.Polynomial.Monic
 
 import DLMFMathlib.Algebra.Polynomial.CoefficientReversal
 
@@ -18,6 +17,19 @@ The order parameter varies over all complex values, including exceptional intege
 Finite coefficient reversal identifies each coefficient polynomial; its degree bound follows
 from the descending-Pochhammer basis. Mathlib’s `IsMonicOfDegree` API supplies monicity
 and the exact degree without restrictions on the order.
+
+## Main results
+
+* `natDegree_binomialSeriesCoeff_le`: the coefficient polynomial of a formal binomial power has
+  degree at most its series index, for every rational formal power series.
+* `monic_bernoulliPolynomial`: generalized Bernoulli polynomials remain monic of degree `n` at every
+  complex order.
+* `exists_polynomial_coeff_bernoulliPolynomial`: every coefficient is a polynomial in the complex
+  order, of the expected maximum degree.
+* `monic_eulerPolynomial`: generalized Euler polynomials are monic of degree `n` at every complex
+  order.
+* `exists_polynomial_coeff_eulerPolynomial`: every generalized Euler coefficient is polynomial in
+  its complex order.
 -/
 
 public section
@@ -40,7 +52,7 @@ theorem natDegree_binomialSeriesCoeff_le (g : PowerSeries ℚ) (n : ℕ) :
 namespace ComplexOrder
 
 /-- Generalized Bernoulli polynomials remain monic of degree `n` at every complex order.
-Temme, *Special Functions*, Chapter 1, (1.1)–(1.3), synopsis TEM-01-01. -/
+Temme, *Special Functions*, Chapter 1, (1.1)–(1.3). -/
 theorem monic_bernoulliPolynomial (σ : ℂ) (n : ℕ) :
     (bernoulliPolynomial σ n).Monic ∧ (bernoulliPolynomial σ n).natDegree = n := by
   have h := isMonicOfDegree_sum_range_C_mul_X_pow_sub
@@ -49,7 +61,7 @@ theorem monic_bernoulliPolynomial (σ : ℂ) (n : ℕ) :
   exact ⟨h.monic, h.natDegree_eq⟩
 
 /-- Every coefficient is a polynomial in the complex order, of the expected maximum degree.
-Temme, *Special Functions*, Chapter 1, (1.1)–(1.3), synopsis TEM-01-01.
+Temme, *Special Functions*, Chapter 1, (1.1)–(1.3).
 Thus the defining family is polynomial jointly in its argument and order. -/
 theorem exists_polynomial_coeff_bernoulliPolynomial (n j : ℕ) :
     ∃ P : Polynomial ℂ, P.natDegree ≤ n - j ∧
@@ -71,7 +83,7 @@ theorem exists_polynomial_coeff_bernoulliPolynomial (n j : ℕ) :
     simp [hj]
 
 /-- Generalized Euler polynomials are monic of degree `n` at every complex order.
-Temme, *Special Functions*, Chapter 1, (1.24), synopsis TEM-01-11. -/
+Temme, *Special Functions*, Chapter 1, (1.24). -/
 theorem monic_eulerPolynomial (σ : ℂ) (n : ℕ) :
     (eulerPolynomial σ n).Monic ∧ (eulerPolynomial σ n).natDegree = n := by
   have h := isMonicOfDegree_sum_range_C_mul_X_pow_sub
@@ -81,7 +93,7 @@ theorem monic_eulerPolynomial (σ : ℂ) (n : ℕ) :
   exact ⟨h.monic, h.natDegree_eq⟩
 
 /-- Every generalized Euler coefficient is polynomial in its complex order.
-Temme, *Special Functions*, Chapter 1, (1.24), synopsis TEM-01-11. -/
+Temme, *Special Functions*, Chapter 1, (1.24). -/
 theorem exists_polynomial_coeff_eulerPolynomial (n j : ℕ) :
     ∃ P : Polynomial ℂ, P.natDegree ≤ n - j ∧
       ∀ σ : ℂ, (eulerPolynomial σ n).coeff j = P.eval σ := by

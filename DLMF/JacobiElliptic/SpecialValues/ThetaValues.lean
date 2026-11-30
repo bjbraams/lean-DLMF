@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.Derivatives
-public import Mathlib.Analysis.ODE.ExistUnique
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import DLMF.Elliptic.JacobiIdentities
+public import DLMF.JacobiElliptic.Basic.Definitions
+import DLMF.JacobiElliptic.PeriodsPolesZeros
+import DLMF.JacobiElliptic.QuarterPeriodShifts
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta-quotient values at elliptic special points
@@ -106,7 +107,10 @@ theorem jacobiSc_zero {k : ℂ} (hk : k ∈ jacobiModulusDomain) : jacobiSc 0 k 
   rw [jacobiSc, jacobiPQ_zero hk _ _ (by decide)]
   rfl
 
-/-- Evaluate a coefficient times a value at `0`. -/
+/-- `jacobi_value_tac hk` closes a goal about Jacobian elliptic values at `z = 0` for a modulus
+`hk : k ∈ jacobiModulusDomain`: it rewrites `sn, cn, dn, cd, sd, nd, dc, nc, sc` at `0` to
+their values `0` or `1`, simplifies products with `0` and `1`, and finishes with `ring`.
+It is used here and in the later `SpecialValues` files. -/
 macro "jacobi_value_tac " hk:term:max : tactic => `(tactic|
   (simp only [jacobiSn_zero $hk, jacobiCn_zero $hk, jacobiDn_zero $hk, jacobiCd_zero $hk,
     jacobiSd_zero $hk, jacobiNd_zero $hk, jacobiDc_zero $hk, jacobiNc_zero $hk,

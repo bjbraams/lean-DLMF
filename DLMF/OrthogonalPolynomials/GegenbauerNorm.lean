@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Gegenbauer norms for the full orthogonality range
@@ -23,7 +29,7 @@ open scoped Real
 namespace DLMF.OrthogonalPolynomials
 
 /-- The Gegenbauer squared norm for `λ>-1/2`, `λ≠0`, including negative λ and n=0.
-Duverney (9.41)–(9.48), synopsis DU-9.09. -/
+Duverney (9.41)–(9.48). -/
 theorem ultrasphericalPolynomial_norm_of_nonzero {s : ℝ} (hs : -1 / 2 < s)
     (hs0 : s ≠ 0) (n : ℕ) :
     (∫ t : ℝ in (-1 : ℝ)..1, ultrasphericalPolynomial s n t ^ 2 *
@@ -70,7 +76,7 @@ theorem ultrasphericalPolynomial_norm_of_nonzero {s : ℝ} (hs : -1 / 2 < s)
   rw [he, jacobi_norm_all ha ha]
   push_cast
   have h1 := Gamma_add_nat_div_Gamma_eq (n := n) ((s : ℂ) + 1 / 2)
-    (not_neg_nat_of_re_pos (by simp; linarith))
+    (Complex.ne_neg_natCast_of_re_pos (by simp; linarith))
   change _ = pochhammer ((s : ℂ) + 1 / 2) n at h1
   have h2 := Gamma_add_nat_div_Gamma_eq (n := n) (2 * (s : ℂ)) h2snot
   change _ = pochhammer (2 * (s : ℂ)) n at h2

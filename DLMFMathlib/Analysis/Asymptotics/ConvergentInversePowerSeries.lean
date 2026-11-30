@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-import Mathlib.Analysis.SpecificLimits.Normed
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Asymptotic expansions of convergent inverse-power series

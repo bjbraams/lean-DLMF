@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.NumberTheory.Additive
-public import Mathlib.NumberTheory.Divisors
-public import Mathlib.SetTheory.Cardinal.Finite
+public import DLMF.NumberTheory.Basic.GeneratingFunctions
+import DLMF.NumberTheory.Additive
+import DLMF.NumberTheory.ThetaFourthPowerLambert
+import DLMFMathlib.Analysis.Complex.ScalarSeries
 
 /-!
 # Representations by the form x²+2y²
@@ -16,6 +17,19 @@ The additional binary quadratic representation formula in Andrews, Askey and Roy
 *Special Functions*, Theorem 10.6.1. Signs are counted and coordinates are ordered.
 The four-square formula follows by extracting coefficients from the fourth power
 of the theta series and removing the divisors divisible by four.
+
+## Main definitions
+
+* `sumSquareTwiceSquareCount`: the number of signed ordered integer representations by x²+2y².
+
+## Main results
+
+* `finite_sumSquareTwiceSquare_representations`: the representation type of a fixed nonnegative
+  integer is finite.
+* `sumSquareTwiceSquareCount_zero`: zero has one signed ordered representation.
+* `sumSquareTwiceSquareCount_eq_divisor_classes`: the divisor-class formula for x²+2y².
+* `sumSquaresCount_four_eq_sum_divisors_not_dvd_four`: Jacobi's four-square divisor formula with all
+  multiples of four excluded.
 -/
 
 public section
@@ -28,8 +42,7 @@ noncomputable section
 namespace DLMF.NumberTheory
 
 /-- The number of signed ordered integer representations by x²+2y².
-Andrews–Askey–Roy, *Special Functions*, Theorem 10.6.1
-(synopsis AAR-10.4.1–10.6.1). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 10.6.1. -/
 @[expose]
 def sumSquareTwiceSquareCount (n : ℕ) : ℕ :=
   Nat.card {v : ℤ × ℤ // v.1 ^ 2 + 2 * v.2 ^ 2 = n}
@@ -40,8 +53,7 @@ theorem sumSquareTwiceSquareCount_def (n : ℕ) :
       Nat.card {v : ℤ × ℤ // v.1 ^ 2 + 2 * v.2 ^ 2 = n} := rfl
 
 /-- The representation type of a fixed nonnegative integer is finite.
-Andrews–Askey–Roy, *Special Functions*, Theorem 10.6.1
-(synopsis AAR-10.4.1–10.6.1). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 10.6.1. -/
 theorem finite_sumSquareTwiceSquare_representations (n : ℕ) :
     Finite {v : ℤ × ℤ // v.1 ^ 2 + 2 * v.2 ^ 2 = n} := by
   let I := Set.Icc (-(n : ℤ) - 1) ((n : ℤ) + 1)
@@ -61,7 +73,7 @@ theorem finite_sumSquareTwiceSquare_representations (n : ℕ) :
   · exact congrArg (fun p : I × I => p.2.val) h
 
 /-- Zero has one signed ordered representation. Andrews–Askey–Roy,
-*Special Functions*, §10.6 (synopsis AAR-10.4.1–10.6.1). -/
+*Special Functions*, §10.6. -/
 theorem sumSquareTwiceSquareCount_zero : sumSquareTwiceSquareCount 0 = 1 := by
   rw [sumSquareTwiceSquareCount_def, Nat.card_eq_one_iff_unique]
   let origin : {v : ℤ × ℤ // v.1 ^ 2 + 2 * v.2 ^ 2 = (0 : ℕ)} := ⟨(0, 0), by norm_num⟩
@@ -76,8 +88,7 @@ theorem sumSquareTwiceSquareCount_zero : sumSquareTwiceSquareCount 0 = 1 := by
   exact ⟨⟨fun a b => (eq_origin a).trans (eq_origin b).symm⟩, ⟨origin⟩⟩
 
 /-- The divisor-class formula for x²+2y².
-Andrews–Askey–Roy, *Special Functions*, Theorem 10.6.1
-(synopsis AAR-10.4.1–10.6.1). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 10.6.1. -/
 theorem sumSquareTwiceSquareCount_eq_divisor_classes {n : ℕ} (hn : 1 ≤ n) :
     (sumSquareTwiceSquareCount n : ℤ) =
       2 * (((n.divisors.filter fun d => d % 8 = 1).card : ℤ) +
@@ -87,7 +98,7 @@ theorem sumSquareTwiceSquareCount_eq_divisor_classes {n : ℕ} (hn : 1 ≤ n) :
   sorry
 
 /-- Jacobi's four-square divisor formula with all multiples of four excluded.
-Andrews–Askey–Roy, *Special Functions*, Theorem 10.6.1, synopsis AAR-10.4.1–10.6.1.
+Andrews–Askey–Roy, *Special Functions*, Theorem 10.6.1.
 Signs and coordinate order are both counted by the canonical `sumSquaresCount`. -/
 theorem sumSquaresCount_four_eq_sum_divisors_not_dvd_four {n : ℕ} (hn : 1 ≤ n) :
     sumSquaresCount 4 n = 8 * ∑ d ∈ n.divisors.filter (fun d => ¬4 ∣ d), d := by

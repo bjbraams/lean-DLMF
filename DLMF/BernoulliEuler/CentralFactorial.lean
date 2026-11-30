@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Properties
 public import DLMFMathlib.Algebra.Polynomial.CentralFactorial
+public import DLMF.BernoulliEuler.Properties.SpecialValuesAndUmbral
 import DLMFMathlib.Algebra.BigOperators
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Bernoulli numbers from central factorials
@@ -16,6 +17,12 @@ DLMF 24.6.3 follows by applying Bernoulli umbral substitution to the central-fac
 expansion of an even monomial. The defining Bernoulli difference equation evaluates each
 basis element through the derivative of its discrete antiderivative at zero.
 The expansion and antiderivative use Mathlib's polynomial and forward-difference APIs.
+
+## Main results
+
+* `umbralBernoulli_evenCentralFactorial_succ`: Bernoulli umbral substitution of an even central
+  factorial.
+* `bernoulli_two_mul_eq_explicit₃`: DLMF 24.6.3, the explicit double sum for `B₂ₙ`, `n ≥ 1`.
 -/
 
 public noncomputable section

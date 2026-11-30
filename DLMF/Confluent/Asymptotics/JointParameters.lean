@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Basic.KummerContiguous
-public import DLMF.Gamma.ScaledGammaEstimates
-public import DLMFMathlib.Analysis.SpecialFunctions.ExponentialSeries
+public import DLMF.Gamma.Basic.ScaledGamma
+public import DLMF.Confluent.Basic.KummerM
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMF.Gamma.ScaledGammaEstimates
+import DLMFMathlib.Analysis.SpecialFunctions.ExponentialSeries
 
 /-!
 # Joint large-parameter expansion of Kummer’s function
@@ -240,10 +242,11 @@ end DLMF.Confluent.KummerLargeParameter
 
 namespace DLMF.Confluent
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO atTop (fun a :
-ℝ => kummerM a (a / ν) z - exp (ν * z) * DLMF.Gamma.scaledGamma (a / ν : ℂ) /
-DLMF.Gamma.scaledGamma (a : ℂ) * (1 + (1 - ν) * (1 + 6 * ν ^ 2 * z ^ 2) / (12 * a))) (fun a :
-ℝ => (a : ℂ)⁻¹ ^ 2)`. -/
+/-- The asymptotics of `M(a, a/ν, z)` for fixed `0 < ν < 1` as `a → +∞` (DLMF 13.8.17):
+`M = e^{νz} (Γ*(a/ν)/Γ*(a)) (1 + (1-ν)(1+6ν²z²)/(12a)) + O(a⁻²)`, with the scaled gamma
+function `Γ*`.
+This is weaker than DLMF, which lets `a, b → +∞` with `ν = a/b` bounded (any `ν > 0`); the
+hypothesis `ν < 1` is an extra restriction. -/
 @[dlmf 13.8.E17]
 theorem kummerM_large_a_b (ν : ℝ) (z : ℂ) (hν : 0 < ν) (hν1 : ν < 1) :
     Asymptotics.IsBigO atTop

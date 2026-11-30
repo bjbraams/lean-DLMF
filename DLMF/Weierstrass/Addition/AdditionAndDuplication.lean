@@ -5,11 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Weierstrass.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMFMathlib.Analysis.SpecialFunctions.Elliptic.LatticeContinuity
 
 import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
-public import DLMF.Weierstrass.EllipticFunctionsAndInvariants
-public import DLMF.Weierstrass.DifferentialEquations
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.Weierstrass.DifferentialEquations
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Weierstrass addition and duplication formulas
@@ -26,10 +29,10 @@ Lattice exclusions are retained where the meromorphic expressions require them.
 
 ## Upstream results
 
-* `PeriodPair.hasDerivAt_derivWeierstrassP` from
-  `TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem`.
-* `PeriodPair.hasDerivAt_weierstrassP` from
-  `TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem`.
+The addition theorem 23.10.1 is derived from TauCeti's `PeriodPair.weierstrassP_add` and
+`PeriodPair.weierstrassP_eq_weierstrassP_iff`; the derivatives of `℘` and `℘'` are TauCeti's
+`PeriodPair.hasDerivAt_weierstrassP` and `PeriodPair.hasDerivAt_derivWeierstrassP`
+(`TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem`).
 -/
 
 public noncomputable section
@@ -291,18 +294,6 @@ private lemma weierstrassSigma_add_mul_sub_of_not_mem (L : PeriodPair) {u v : �
   field_simp at hp
   linear_combination hp
 
-/-- `℘` has derivative `℘'` off the lattice. -/
-theorem hasDerivAt_weierstrassP (L : PeriodPair) {x : ℂ} (hx : x ∉ L.lattice) :
-    HasDerivAt ℘[L] (℘'[L] x) x := by
-  apply_rules [PeriodPair.hasDerivAt_weierstrassP]
-
-
-/-- `℘'` has derivative `6℘² - g₂/2` off the lattice. -/
-theorem hasDerivAt_derivWeierstrassP (L : PeriodPair) {x : ℂ} (hx : x ∉ L.lattice) :
-    HasDerivAt ℘'[L] (6 * ℘[L] x ^ 2 - L.g₂ / 2) x := by
-  apply_rules [PeriodPair.hasDerivAt_derivWeierstrassP]
-
-
 /-- The addition formula for `ζ` in terms of `℘` and `℘'`, together with `℘(u) ≠ ℘(v)`. -/
 private lemma weierstrassP_ne_and_weierstrassZeta_add (L : PeriodPair) {u v : ℂ}
     (hu : u ∉ L.lattice) (hv : v ∉ L.lattice)
@@ -329,7 +320,7 @@ private lemma weierstrassP_ne_and_weierstrassZeta_add (L : PeriodPair) {u v : �
       ((hσd _).hasDerivAt.comp_add_const u v).mul ((hσd _).hasDerivAt.comp_sub_const u v)
     have hg : HasDerivAt (fun w => (℘[L] v - ℘[L] w) * σ w ^ 2 * σ v ^ 2)
         ((-℘'[L] u * σ u ^ 2 + (℘[L] v - ℘[L] u) * (2 * σ u * deriv σ u)) * σ v ^ 2) u := by
-      have h1 := ((hasDerivAt_weierstrassP L hu).const_sub (℘[L] v)).mul
+      have h1 := ((L.hasDerivAt_weierstrassP hu).const_sub (℘[L] v)).mul
         ((hσd u).hasDerivAt.pow 2)
       convert h1.mul_const (σ v ^ 2) using 1
       simp
@@ -352,7 +343,7 @@ private lemma weierstrassP_ne_and_weierstrassZeta_add (L : PeriodPair) {u v : �
       ((hσd _).hasDerivAt.comp_const_add u v).mul ((hσd _).hasDerivAt.comp_const_sub u v)
     have hg : HasDerivAt (fun w => (℘[L] w - ℘[L] u) * σ u ^ 2 * σ w ^ 2)
         (℘'[L] v * σ u ^ 2 * σ v ^ 2 + (℘[L] v - ℘[L] u) * σ u ^ 2 * (2 * σ v * deriv σ v)) v := by
-      have h1 := (((hasDerivAt_weierstrassP L hv).sub_const (℘[L] u)).mul_const (σ u ^ 2)).mul
+      have h1 := (((L.hasDerivAt_weierstrassP hv).sub_const (℘[L] u)).mul_const (σ u ^ 2)).mul
         ((hσd v).hasDerivAt.pow 2)
       convert h1 using 1
       simp
@@ -391,8 +382,8 @@ private lemma hasDerivAt_weierstrassP_difference_quotient (L : PeriodPair) {u v 
     HasDerivAt (fun w => (℘'[L] w - ℘'[L] v) / (℘[L] w - ℘[L] v))
       (((6 * ℘[L] u ^ 2 - L.g₂ / 2) * (℘[L] u - ℘[L] v) - (℘'[L] u - ℘'[L] v) * ℘'[L] u) /
         (℘[L] u - ℘[L] v) ^ 2) u :=
-  ((hasDerivAt_derivWeierstrassP L hu).sub_const _).div
-      ((hasDerivAt_weierstrassP L hu).sub_const _) hne
+  ((L.hasDerivAt_derivWeierstrassP hu).sub_const _).div
+      ((L.hasDerivAt_weierstrassP hu).sub_const _) hne
 
 /-- Differentiated `ζ`-addition formula: `℘(u+v) = ℘(u) - ½ X'(u)`. -/
 private lemma neg_weierstrassP_add_eq_deriv_form (L : PeriodPair) {u v : ℂ} (hu : u ∉ L.lattice)
@@ -412,18 +403,16 @@ private lemma neg_weierstrassP_add_eq_deriv_form (L : PeriodPair) {u v : ℂ} (h
     ((hasDerivAt_weierstrassP_difference_quotient L hu hne).const_mul (1 / 2)))
   exact (hf.congr_of_eventuallyEq heq.symm).unique hg
 
-/-- The addition formula 23.10.1 (helper form). -/
-private lemma weierstrassP_add_of_not_mem (L : PeriodPair) {u v : ℂ} (hu : u ∉ L.lattice)
-    (hv : v ∉ L.lattice)
+/-- DLMF 23.10.1: `℘(u + v) = ¼((℘'(u) - ℘'(v))/(℘(u) - ℘(v)))² - ℘(u) - ℘(v)` for
+`u, v, u ± v ∉ 𝕃`. -/
+@[dlmf 23.10.E1]
+theorem weierstrassP_add (L : PeriodPair) {u v : ℂ} (hu : u ∉ L.lattice) (hv : v ∉ L.lattice)
     (huv : u + v ∉ L.lattice) (huv' : u - v ∉ L.lattice) :
     ℘[L] (u + v) = 1 / 4 * ((℘'[L] u - ℘'[L] v) / (℘[L] u - ℘[L] v)) ^ 2 - ℘[L] u - ℘[L] v := by
-  have hne : ℘[L] u - ℘[L] v ≠ 0 :=
-      sub_ne_zero.mpr (weierstrassP_ne_and_weierstrassZeta_add L hu hv huv huv').1
-  have h := neg_weierstrassP_add_eq_deriv_form L hu hv huv huv'
-  have hp := L.derivWeierstrassP_sq u hu
-  have hq := L.derivWeierstrassP_sq v hv
-  field_simp at h ⊢
-  linear_combination -h + hp - hq
+  have hne : ℘[L] u ≠ ℘[L] v := fun h ↦
+    ((L.weierstrassP_eq_weierstrassP_iff hu hv).mp h).elim huv' huv
+  rw [L.weierstrassP_add hu hv hne]
+  ring
 
 /-- `ζ' = -℘` off the lattice. -/
 private lemma deriv_weierstrassZeta (L : PeriodPair) {x : ℂ} (hx : x ∉ L.lattice) :
@@ -439,7 +428,7 @@ private lemma deriv_weierstrassZeta_eventuallyEq (L : PeriodPair) {x : ℂ} (hx 
 private lemma deriv_deriv_weierstrassZeta (L : PeriodPair) {x : ℂ} (hx : x ∉ L.lattice) :
     deriv (deriv (weierstrassZeta L)) x = -℘'[L] x := by
   rw [(deriv_weierstrassZeta_eventuallyEq L hx).deriv_eq]
-  exact ((hasDerivAt_weierstrassP L hx).neg).deriv
+  exact ((L.hasDerivAt_weierstrassP hx).neg).deriv
 
 /-- The third derivative of `ζ` is `-(6℘² - g₂/2)` off the lattice. -/
 private lemma deriv_deriv_deriv_weierstrassZeta (L : PeriodPair) {x : ℂ} (hx : x ∉ L.lattice) :
@@ -448,7 +437,7 @@ private lemma deriv_deriv_deriv_weierstrassZeta (L : PeriodPair) {x : ℂ} (hx :
     filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hx] with y hy
     exact deriv_deriv_weierstrassZeta L hy
   rw [this.deriv_eq]
-  exact ((hasDerivAt_derivWeierstrassP L hx).neg).deriv
+  exact ((L.hasDerivAt_derivWeierstrassP hx).neg).deriv
 
 /-- The addition formula for `℘'`: `℘'(u+v) = X (℘(u) - ℘(u+v)) - ℘'(u)` with
 `X = (℘'(u) - ℘'(v))/(℘(u) - ℘(v))`. -/
@@ -462,10 +451,10 @@ private lemma derivWeierstrassP_add (L : PeriodPair) {u v : ℂ} (hu : u ∉ L.l
   have heq : (fun w => ℘[L] (w + v)) =ᶠ[𝓝 u] (fun w => 1 / 4 *
       ((℘'[L] w - ℘'[L] v) / (℘[L] w - ℘[L] v)) ^ 2 - ℘[L] w - ℘[L] v) := by
     filter_upwards [eventually_not_mem_lattice_add_sub L hu huv huv'] with w ⟨a, b, c⟩
-    exact weierstrassP_add_of_not_mem L a hv b c
-  have hf := (hasDerivAt_weierstrassP L huv).comp_add_const u v
+    exact weierstrassP_add L a hv b c
+  have hf := (L.hasDerivAt_weierstrassP huv).comp_add_const u v
   have hg := ((((hasDerivAt_weierstrassP_difference_quotient L hu hne).pow 2).const_mul (1 / 4)).sub
-    (hasDerivAt_weierstrassP L hu)).sub_const (℘[L] v)
+    (L.hasDerivAt_weierstrassP hu)).sub_const (℘[L] v)
   have h := (hf.congr_of_eventuallyEq heq.symm).unique hg
   have ha := neg_weierstrassP_add_eq_deriv_form L hu hv huv huv'
   norm_num at h
@@ -514,7 +503,7 @@ private lemma weierstrassZeta_sum_sq_of_sub_not_mem (L : PeriodPair) {u v w : �
   have huv : u + v ∉ L.lattice := fun hm => hw (by rw [hw']; exact neg_mem hm)
   obtain ⟨hne, hz⟩ := weierstrassP_ne_and_weierstrassZeta_add L hu hv huv huv'
   rw [deriv_weierstrassZeta L hu, deriv_weierstrassZeta L hv, deriv_weierstrassZeta L hw, hw',
-    weierstrassZeta_neg, L.weierstrassP_neg, hz, weierstrassP_add_of_not_mem L hu hv huv huv']
+    weierstrassZeta_neg, L.weierstrassP_neg, hz, weierstrassP_add L hu hv huv huv']
   ring
 
 /-- Points near `z` (`z ∉ 𝕃`) other than `z` satisfy `v ∉ 𝕃`, `z - v ∉ 𝕃`. -/
@@ -534,7 +523,7 @@ private lemma tendsto_derivWeierstrassP_difference_quotient (L : PeriodPair) {z 
     (hz : z ∉ L.lattice) (hp : ℘'[L] z ≠ 0) :
     Tendsto (fun v => (℘'[L] z - ℘'[L] v) / (℘[L] z - ℘[L] v)) (𝓝[≠] z)
       (𝓝 (deriv ℘'[L] z / ℘'[L] z)) := by
-  have h1 := hasDerivAt_iff_tendsto_slope.mp (hasDerivAt_weierstrassP L hz)
+  have h1 := hasDerivAt_iff_tendsto_slope.mp (L.hasDerivAt_weierstrassP hz)
   have hd : HasDerivAt ℘'[L] (deriv ℘'[L] z) z := by
     have h := (L.analyticOnNhd_weierstrassP z hz).deriv
     rw [L.deriv_weierstrassP] at h
@@ -546,16 +535,7 @@ private lemma tendsto_derivWeierstrassP_difference_quotient (L : PeriodPair) {z 
   rw [Pi.div_apply, slope_def_field, slope_def_field, div_div_div_cancel_right₀ hv',
       ← neg_sub (℘'[L] v), ← neg_sub (℘[L] v), neg_div_neg_eq]
 
-
 end Addition
-/-- DLMF 23.10.1: `℘(u + v) = ¼((℘'(u) - ℘'(v))/(℘(u) - ℘(v)))² - ℘(u) - ℘(v)` for
-`u, v, u ± v ∉ 𝕃`. -/
-@[dlmf 23.10.E1]
-theorem weierstrassP_add (L : PeriodPair) {u v : ℂ} (hu : u ∉ L.lattice) (hv : v ∉ L.lattice)
-    (huv : u + v ∉ L.lattice) (huv' : u - v ∉ L.lattice) :
-    ℘[L] (u + v) = 1 / 4 * ((℘'[L] u - ℘'[L] v) / (℘[L] u - ℘[L] v)) ^ 2 - ℘[L] u - ℘[L] v := by
-  exact weierstrassP_add_of_not_mem L hu hv huv huv'
-
 /-- DLMF 23.10.2: `ζ(u + v) = ζ(u) + ζ(v) + ½(ζ''(u) - ζ''(v))/(ζ'(u) - ζ'(v))` for
 `u, v, u ± v ∉ 𝕃`. -/
 @[dlmf 23.10.E2]
@@ -671,7 +651,7 @@ theorem weierstrassZeta_sum_sq (L : PeriodPair) {u v w : ℂ} (hu : u ∉ L.latt
   have hcz : ∀ x, x ∉ L.lattice → ContinuousAt ζ x := fun x hx =>
     (hasDerivAt_weierstrassZeta L hx).continuousAt
   have hcd : ∀ x, x ∉ L.lattice → ContinuousAt (deriv ζ) x := fun x hx =>
-    ((hasDerivAt_weierstrassP L hx).continuousAt.neg).congr
+    ((L.hasDerivAt_weierstrassP hx).continuousAt.neg).congr
         (deriv_weierstrassZeta_eventuallyEq L hx).symm
   have hc1 : Continuous fun y : ℂ => -u - y := by fun_prop
   have hcont : ContinuousAt f v := by
@@ -715,15 +695,15 @@ theorem weierstrassP_two_mul (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice)
       1 / 4 * ((℘'[L] z - ℘'[L] v) / (℘[L] z - ℘[L] v)) ^ 2 - ℘[L] z - ℘[L] v := by
     filter_upwards [eventually_not_mem_lattice_sub_nhdsNE L hz, nhdsWithin_le_nhds hB]
         with v ⟨h1, h2⟩ h3
-    exact weierstrassP_add_of_not_mem L hz h1 h3 h2
+    exact weierstrassP_add L hz h1 h3 h2
   have hl : Tendsto (fun v => ℘[L] (z + v)) (𝓝[≠] z) (𝓝 (℘[L] (z + z))) :=
-    (((hasDerivAt_weierstrassP L hzz).continuousAt.comp
+    (((L.hasDerivAt_weierstrassP hzz).continuousAt.comp
       (continuous_const.add continuous_id).continuousAt).tendsto).mono_left nhdsWithin_le_nhds
   have hr : Tendsto (fun v => 1 / 4 * ((℘'[L] z - ℘'[L] v) / (℘[L] z - ℘[L] v)) ^ 2 -
       ℘[L] z - ℘[L] v) (𝓝[≠] z)
       (𝓝 (1 / 4 * (deriv ℘'[L] z / ℘'[L] z) ^ 2 - ℘[L] z - ℘[L] z)) :=
     ((((tendsto_derivWeierstrassP_difference_quotient L hz hp).pow 2).const_mul _).sub_const _).sub
-      ((hasDerivAt_weierstrassP L hz).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+      ((L.hasDerivAt_weierstrassP hz).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
   rw [two_mul, tendsto_nhds_unique hl (hr.congr' (hev.mono fun v hv => hv.symm))]
   ring
 
@@ -744,7 +724,7 @@ theorem weierstrassP_two_mul_sub_e {z : ℂ} (hz : z ∉ H.lattice) (h2z : 2 * z
         ((H.weierstrassP z - H.e 3) ^ 2 - (H.e 3 - H.e 1) * (H.e 3 - H.e 2)) ^ 2 := by
   have hp := derivWeierstrassP_ne_zero_of_two_mul_not_mem H.periodPair hz h2z
   have h7 := weierstrassP_two_mul H.periodPair hz h2z
-  rw [deriv_derivWeierstrassP H.periodPair hz] at h7
+  rw [H.periodPair.deriv_derivWeierstrassP hz] at h7
   have hsq := H.derivWeierstrassP_sq_eq_prod hz
   have hg := H.g₂_eq_e.1
   have hs := H.e_sum
@@ -790,7 +770,7 @@ theorem weierstrassZeta_two_mul (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice
   rw [two_mul, tendsto_nhds_unique hl (hr.congr' (hev.mono fun v hv => hv.symm)),
     deriv_deriv_weierstrassZeta L hz,
     (show deriv (deriv (deriv (weierstrassZeta L))) z = -deriv ℘'[L] z by
-      rw [deriv_deriv_deriv_weierstrassZeta L hz, deriv_derivWeierstrassP L hz]), neg_div_neg_eq]
+      rw [deriv_deriv_deriv_weierstrassZeta L hz, L.deriv_derivWeierstrassP hz]), neg_div_neg_eq]
   ring
 
 /-- DLMF 23.10.10: `σ(2z) = -℘'(z)σ⁴(z)` for `z ∈ ℂ` (both sides vanish on `𝕃`). -/
@@ -831,7 +811,7 @@ theorem weierstrassSigma_two_mul (L : PeriodPair) (z : ℂ) :
       nhdsWithin_le_nhds).mul (hT2.comp h0).neg
   have hr : Tendsto (fun v => slope ℘[L] z v * σ z ^ 2 * σ v ^ 2) (𝓝[≠] z)
       (𝓝 (℘'[L] z * σ z ^ 2 * σ z ^ 2)) :=
-    ((hasDerivAt_iff_tendsto_slope.mp (hasDerivAt_weierstrassP L hz)).mul_const _).mul
+    ((hasDerivAt_iff_tendsto_slope.mp (L.hasDerivAt_weierstrassP hz)).mul_const _).mul
       (((hσd.continuous.tendsto z).pow 2).mono_left nhdsWithin_le_nhds)
   have := tendsto_nhds_unique hl (hr.congr' (hev.mono fun v hv => hv.symm))
   rw [two_mul]

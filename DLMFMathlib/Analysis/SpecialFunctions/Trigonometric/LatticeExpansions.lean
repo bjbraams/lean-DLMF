@@ -5,25 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
+public import Mathlib.Analysis.Complex.IntegerCompl
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
 import DLMFMathlib.Analysis.Complex.LocallyUniformLogDeriv
 import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Analysis.Normed.Field.Lemmas
-import Mathlib.Topology.MetricSpace.Algebra
-import Mathlib.Topology.UniformSpace.UniformApproximation
-import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 import Mathlib.Order.Filter.AtTopBot.Interval
 import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
-import Mathlib.Tactic
 
 /-!
 # Locally uniform trigonometric lattice expansions
 
-Andrews, Askey and Roy, *Special Functions*, Theorem 1.2.2, pp. 9–11
-(synopsis AAR-1.2.1–1.2.7). Mathlib supplies Euler's sine product and the
+Andrews, Askey and Roy, *Special Functions*, Theorem 1.2.2, pp. 9–11.
+Mathlib supplies Euler's sine product and the
 paired cotangent partial fractions pointwise. Locally uniform convergence of the
 logarithmic derivatives gives the paired cotangent expansion; differentiation gives
 the absolutely convergent squared-cosecant lattice identity. Reciprocal lattice powers
@@ -145,8 +143,8 @@ private theorem hasDerivAt_sum_cotTerm {z : ℂ} (hz : z ∈ integerComplement) 
     HasDerivAt.sum (fun n (_ : n ∈ range N) => hasDerivAt_cotTerm hz n)
 
 /-- Euler's sine product converges locally uniformly on the entire plane.
-Andrews–Askey–Roy, *Special Functions*, Theorem 1.2.2
-(synopsis AAR-1.2.1–1.2.7). The prefactor retains the value at zero. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 1.2.2.
+The prefactor retains the value at zero. -/
 theorem tendstoLocallyUniformly_euler_sin_prod :
     TendstoLocallyUniformly
       (fun N (z : ℂ) => (Real.pi : ℂ) * z *
@@ -179,8 +177,8 @@ theorem tendstoLocallyUniformly_euler_sin_prod :
 
 
 /-- The paired cotangent expansion converges locally uniformly off the integer lattice.
-Andrews–Askey–Roy, *Special Functions*, Theorem 1.2.2
-(synopsis AAR-1.2.1–1.2.7). The displayed symmetric pairing is part of the statement. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 1.2.2.
+The displayed symmetric pairing is part of the statement. -/
 theorem tendstoLocallyUniformlyOn_cot_series :
     TendstoLocallyUniformlyOn
       (fun N (z : ℂ) => z⁻¹ +
@@ -209,8 +207,8 @@ theorem tendstoLocallyUniformlyOn_cot_series :
 
 set_option maxHeartbeats 800000 in
 /-- The reciprocal-square lattice expansion of the squared cosecant is absolute.
-Andrews–Askey–Roy, *Special Functions*, Theorem 1.2.2
-(synopsis AAR-1.2.1–1.2.7). No choice of ordering is needed for this series. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 1.2.2.
+No choice of ordering is needed for this series. -/
 theorem hasSum_one_div_add_intCast_sq {z : ℂ} (hz : z ∈ integerComplement) :
     HasSum (fun n : ℤ => 1 / (z + n) ^ 2)
       ((Real.pi : ℂ) ^ 2 / sin (Real.pi * z) ^ 2) := by
@@ -259,8 +257,8 @@ theorem hasSum_one_div_add_intCast_sq {z : ℂ} (hz : z ∈ integerComplement) :
 
 
 /-- Symmetric square-lattice partial sums converge locally uniformly off the poles.
-Andrews–Askey–Roy, *Special Functions*, Theorem 1.2.2
-(synopsis AAR-1.2.1–1.2.7). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 1.2.2.
+-/
 theorem tendstoLocallyUniformlyOn_one_div_add_intCast_sq :
     TendstoLocallyUniformlyOn
       (fun N (z : ℂ) => ∑ n ∈ Icc (-(N : ℤ)) (N : ℤ), 1 / (z + n) ^ 2)

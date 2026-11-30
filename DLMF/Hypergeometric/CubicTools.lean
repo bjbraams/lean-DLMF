@@ -5,8 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.FurtherTransformations
-public import DLMF.Hypergeometric.ParameterHolomorphy
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.Solutions.Connections
+import DLMF.Hypergeometric.Solutions.Logarithmic
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Tools for the cubic connection formula (DLMF 15.8.32)
@@ -341,7 +352,8 @@ theorem CubicTransformation.connection {a w : ℂ} (hc : ∀ k : ℕ, 2 * a + 2 
   have e2 : ∀ b : ℂ, ₂F₁ (b + 1 / 3) (b + 2 / 3) (4 / 3) w = Gamma (4 / 3) * F₂ b := fun b => by
     simp only [hF₂]
     rw [regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hw,
-      regularizedGaussHypergeometricFun_eq_div_Gamma (not_neg_nat_of_re_pos (by norm_num))]
+      regularizedGaussHypergeometricFun_eq_div_Gamma
+          (Complex.ne_neg_natCast_of_re_pos (by norm_num))]
     field_simp [hGne (4 / 3) (by norm_num)]
   have e3 : ∀ b : ℂ, (∀ k : ℕ, 2 * b + 2 / 3 ≠ -(k : ℂ)) →
       ₂F₁ b (b + 1 / 3) (2 * b + 2 / 3) (1 - w) = Gamma (2 * b + 2 / 3) * F₃ b := fun b hb => by

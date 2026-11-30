@@ -5,10 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
 
 /-!
 # Borel–Laplace recovery of a convergent power series
@@ -18,14 +17,14 @@ equations (3.63)–(3.64): dividing power-series coefficients by factorials give
 Laplace-integrable entire transform whose Laplace integral recovers the original sum.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set
 
 namespace Complex
 
 /-- Borel–Laplace recovery inside the convergence disk, including absolute integrability.
-Duverney Chapter 3, Exercise 3.17, (3.63)–(3.64), synopsis DU-3.19. -/
+Duverney Chapter 3, Exercise 3.17, (3.63)–(3.64). -/
 theorem integral_exp_neg_mul_factorialSeries {a : ℕ → ℂ} {f : ℂ → ℂ} {R : ℝ}
     (hR : 0 < R) (hf : ∀ z : ℂ, ‖z‖ < R → HasSum (fun n => a n * z ^ n) (f z))
     {z : ℂ} (hz : ‖z‖ < R) :

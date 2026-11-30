@@ -7,16 +7,12 @@ module
 
 public import Mathlib.Analysis.RCLike.Sqrt
 public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Tactic.Ring
 import TauCeti.Analysis.Complex.Sqrt
 import TauCeti.Analysis.Complex.BranchLogRoot
 import TauCeti.Analysis.Convex.SimplyConnected
 import DLMFMathlib.Analysis.Complex.SlitDisc
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Topology.Separation.Connected
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Tactic
 
 /-!
 # Branch and scaling identities for the principal square root
@@ -50,7 +46,8 @@ open scoped Real Topology
 noncomputable section
 
 namespace Complex
-/-- A nonnegative real factor scales the principal complex square root without changing its bank. -/
+/-- A nonnegative real factor scales the principal complex square root without changing its
+branch. -/
 lemma sqrt_ofReal_mul {a : ℝ} (ha : 0≤a) (w : ℂ) :
     sqrt ((a:ℂ)*w) = (Real.sqrt a:ℂ)*sqrt w := by
   rcases eq_or_lt_of_le ha with rfl | ha

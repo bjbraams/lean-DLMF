@@ -5,11 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.SturmDeformationContinuity
+import DLMFMathlib.Analysis.ODE.SturmDeformationContinuity
 public import DLMFMathlib.Order.Set.NthLeast
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.ImplicitContDiff
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import DLMFMathlib.Analysis.ODE.SturmDeformation
 
 /-!
 # Continuous enumeration of finitely many simple zeros

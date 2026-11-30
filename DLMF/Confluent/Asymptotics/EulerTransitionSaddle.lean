@@ -6,6 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Asymptotics.Transition
+public import DLMF.Confluent.Asymptotics.TransitionSaddle
+import DLMFMathlib.Analysis.Asymptotics.WatsonGaussian
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # The reflected quadratic saddle in the diagonal Euler integral
@@ -270,7 +274,7 @@ lemma isBigO_euler_local {T : ℝ → ℝ} {δ : ℝ} (hδ : 0 < δ)
   obtain ⟨p,hp⟩ := hAref
   have hp0 : p.coeff 0 = 1 := (hp.coeff_zero _).trans (by simpa using hA0)
   have hp1 : p.coeff 1 = 2*(a+1)/3 := hp.hasDerivAt.unique hArefd
-  have hW := (Asymptotics.hasAsymptoticExpansion_gaussian_cpow hp hδ hAc ha) 2
+  have hW := (Asymptotics.hasAsymptoticExpansion_gaussian_cpow hp hδ hAc ha).isBigO 2
   have h := (hW.comp_tendsto Real.tendsto_sqrt_atTop).const_mul_left (1/Gamma a)
   refine h.congr' ?_ ?_
   · filter_upwards [eventually_gt_atTop 0] with b hb

@@ -6,11 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Sums.Basic
-public import DLMF.Zeta.Riemann
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-public import DLMFMathlib.Analysis.Asymptotics.IntegralComparison
-public import DLMFMathlib.RingTheory.Binomial
-public import Mathlib.Analysis.Analytic.Binomial
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Zeta.Riemann
+import DLMFMathlib.Analysis.Asymptotics.IntegralComparison
+import Mathlib.Analysis.Analytic.Binomial
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Power-sum asymptotics

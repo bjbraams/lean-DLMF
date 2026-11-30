@@ -5,9 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Differential
-public import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Lagrange
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevIdentities
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Explicit
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # The discriminant of a Jacobi polynomial (AAR Theorem 8.5.3, DLMF 18.16.19)
@@ -18,16 +26,17 @@ the three-term recurrence, and so does the closed form.
 
 ## Main definitions
 
-* `jacPoly`: the Jacobi polynomial as an element of `ℂ[X]`.
-* `kk`: the leading coefficient of `P_n^{(α,β)}`.
+* `jacobiPolynomial`: the Jacobi polynomial as an element of `ℂ[X]`.
+* `jacobiLeadingCoeff`: the leading coefficient of `P_n^{(α,β)}`.
 * `rootProd`: the product of `P_n` over the zeros of `P_{n+1}`.
 * `discClosedForm`: the closed form of the discriminant, indexed as in AAR Theorem 8.5.3.
 
 ## Main results
 
-* `natDegree_jacPoly`, `leadingCoeff_jacPoly`: degree and leading coefficient for
+* `natDegree_jacobiPolynomial`, `leadingCoeff_jacobiPolynomial`: degree and leading coefficient for
   `α, β > -1`.
-* `jacPoly_eq_nodal`: `P_n^{(α,β)} = kk ∏ (X - xᵢ)` over its `n` distinct real zeros.
+* `jacobiPolynomial_eq_nodal`: `P_n^{(α,β)} = jacobiLeadingCoeff ∏ (X - xᵢ)` over its `n` distinct
+real zeros.
 * `discRootProdForm_eq_discClosedForm`, `disc_eq_discRootProdForm`: the two steps of the
   evaluation.
 * `jacobiPolynomialP_prod_sq_sub`: the product of squared differences of the zeros (AAR 8.5.3).
@@ -58,25 +67,37 @@ recurrence evaluates `P_{n+2}` at the zeros of `P_{n+1}`. This gives a recursion
 `(1 - x²) P_{n+1}' = c P_n` at the zeros, together with the values at `±1`, expresses the
 discriminant through `SS`, and an induction identifies the closed form. -/
 
-namespace JacobiDisc
+namespace JacobiDiscriminant
 
 open Polynomial Finset
 
 /-- Coefficients of the Jacobi polynomial in powers of `(x - 1)/2`. -/
 @[expose]
-def coef (a b : ℂ) (n k : ℕ) : ℂ :=
+def jacobiCoefficient (a b : ℂ) (n k : ℕ) : ℂ :=
   pochhammer (n + a + b + 1) k * pochhammer (a + k + 1) (n - k) / ((k ! : ℂ) * (n - k)!)
+
+/-- `jacobiCoefficient` unfolds to its defining formula. -/
+theorem jacobiCoefficient_def (a b : ℂ) (n k : ℕ) :
+    jacobiCoefficient a b n k =
+      pochhammer (n + a + b + 1) k * pochhammer (a + k + 1) (n - k) / ((k ! : ℂ) * (n - k)!) := rfl
 
 /-- The Jacobi polynomial as an element of `ℂ[X]`. -/
 @[expose]
-def jacPoly (a b : ℂ) (n : ℕ) : ℂ[X] :=
-  ∑ k ∈ Finset.range (n + 1), C (coef a b n k) * (C (1 / 2 : ℂ) * (X - C 1)) ^ k
+def jacobiPolynomial (a b : ℂ) (n : ℕ) : ℂ[X] :=
+  ∑ k ∈ Finset.range (n + 1), C (jacobiCoefficient a b n k) * (C (1 / 2 : ℂ) * (X - C 1)) ^ k
 
-/-- For `Re a > -1`, `jacPoly a b n` evaluates to `P_n^{(a,b)}`. -/
-theorem eval_jacPoly {a : ℂ} (hα : -1 < a.re) (b : ℂ) (n : ℕ) (x : ℂ) :
-    (jacPoly a b n).eval x = jacobiPolynomialP a b n x := by
+/-- `jacobiPolynomial` unfolds to its defining formula. -/
+theorem jacobiPolynomial_def (a b : ℂ) (n : ℕ) :
+    jacobiPolynomial a b n =
+      ∑ k ∈ Finset.range (n + 1), C (jacobiCoefficient a b n k) * (C (1 / 2 : ℂ) * (X - C 1)) ^ k :=
+  rfl
+
+/-- For `Re a > -1`, `jacobiPolynomial a b n` evaluates to `P_n^{(a,b)}`. -/
+theorem eval_jacobiPolynomial {a : ℂ} (hα : -1 < a.re) (b : ℂ) (n : ℕ) (x : ℂ) :
+    (jacobiPolynomial a b n).eval x = jacobiPolynomialP a b n x := by
   rw [jacobi_finite_sum hα]
-  simp only [jacPoly, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_sub, eval_X, coef]
+  simp only [jacobiPolynomial, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_sub, eval_X,
+      jacobiCoefficient]
   refine Finset.sum_congr rfl fun k _ => ?_
   ring
 
@@ -92,15 +113,16 @@ theorem degree_term_le (c : ℂ) (k : ℕ) :
   rw [degree_pow, degree_C_mul (by norm_num), degree_X_sub_C]
   simp
 
-/-- Splitting off the top term of `jacPoly a b n`. -/
-theorem jacPoly_eq (a b : ℂ) (n : ℕ) :
-    jacPoly a b n = (∑ k ∈ Finset.range n, C (coef a b n k) * (C (1 / 2 : ℂ) * (X - C 1)) ^ k) +
-      C (coef a b n n * (1 / 2) ^ n) * (X - C 1) ^ n := by
-  rw [jacPoly, Finset.sum_range_succ, mul_pow, ← C_pow, ← mul_assoc, ← C_mul]
+/-- Splitting off the top term of `jacobiPolynomial a b n`. -/
+theorem jacobiPolynomial_eq (a b : ℂ) (n : ℕ) :
+    jacobiPolynomial a b n =
+        (∑ k ∈ Finset.range n, C (jacobiCoefficient a b n k) * (C (1 / 2 : ℂ) * (X - C 1)) ^ k) +
+      C (jacobiCoefficient a b n n * (1 / 2) ^ n) * (X - C 1) ^ n := by
+  rw [jacobiPolynomial, Finset.sum_range_succ, mul_pow, ← C_pow, ← mul_assoc, ← C_mul]
 
-/-- The terms of `jacPoly a b n` below the top one have degree `< n`. -/
+/-- The terms of `jacobiPolynomial a b n` below the top one have degree `< n`. -/
 theorem lower_degree_lt (a b : ℂ) (n : ℕ) :
-    (∑ k ∈ Finset.range n, C (coef a b n k) * (C (1 / 2 : ℂ) * (X - C 1)) ^ k).degree <
+    (∑ k ∈ Finset.range n, C (jacobiCoefficient a b n k) * (C (1 / 2 : ℂ) * (X - C 1)) ^ k).degree <
       (n : WithBot ℕ) := by
   refine lt_of_le_of_lt (degree_sum_le _ _) ?_
   exact (Finset.sup_lt_iff (WithBot.bot_lt_coe n)).2 fun k hk =>
@@ -112,17 +134,19 @@ theorem degree_top (c : ℂ) (hc : c ≠ 0) (n : ℕ) :
   rw [degree_C_mul hc, degree_pow, degree_X_sub_C]
   simp
 
-/-- If the top coefficient is nonzero, `jacPoly a b n` has degree `n` and leading coefficient
-`coef a b n n / 2ⁿ`. -/
-theorem jacPoly_natDegree_lc (a b : ℂ) (n : ℕ) (hc : coef a b n n ≠ 0) :
-    (jacPoly a b n).natDegree = n ∧
-      (jacPoly a b n).leadingCoeff = coef a b n n * (1 / 2) ^ n := by
-  have hc' : coef a b n n * (1 / 2 : ℂ) ^ n ≠ 0 := mul_ne_zero hc (by norm_num)
+/-- If the top coefficient is nonzero, `jacobiPolynomial a b n` has degree `n` and leading
+coefficient
+`jacobiCoefficient a b n n / 2ⁿ`. -/
+theorem jacobiPolynomial_natDegree_lc (a b : ℂ) (n : ℕ) (hc : jacobiCoefficient a b n n ≠ 0) :
+    (jacobiPolynomial a b n).natDegree = n ∧
+      (jacobiPolynomial a b n).leadingCoeff = jacobiCoefficient a b n n * (1 / 2) ^ n := by
+  have hc' : jacobiCoefficient a b n n * (1 / 2 : ℂ) ^ n ≠ 0 := mul_ne_zero hc (by norm_num)
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [jacPoly]
-  rw [jacPoly_eq]
-  have hlt : (∑ k ∈ Finset.range n, C (coef a b n k) * (C (1 / 2 : ℂ) * (X - C 1)) ^ k).degree <
-      (C (coef a b n n * (1 / 2) ^ n) * (X - C (1 : ℂ)) ^ n).degree := by
+  · simp [jacobiPolynomial]
+  rw [jacobiPolynomial_eq]
+  have hlt : (∑ k ∈ Finset.range n, C (jacobiCoefficient a b n k) *
+      (C (1 / 2 : ℂ) * (X - C 1)) ^ k).degree <
+      (C (jacobiCoefficient a b n n * (1 / 2) ^ n) * (X - C (1 : ℂ)) ^ n).degree := by
     rw [degree_top _ hc']
     exact lower_degree_lt a b n
   refine ⟨?_, ?_⟩
@@ -131,16 +155,8 @@ theorem jacPoly_natDegree_lc (a b : ℂ) (n : ℕ) (hc : coef a b n n ≠ 0) :
   · rw [leadingCoeff_add_of_degree_lt hlt, leadingCoeff_mul, leadingCoeff_C,
       leadingCoeff_pow, leadingCoeff_X_sub_C, one_pow, mul_one]
 
-/-- A complex polynomial is its leading coefficient times `∏ (x - r)` over its roots. -/
-theorem eval_eq_lc_mul_prod_roots (p : ℂ[X]) (x : ℂ) :
-    p.eval x = p.leadingCoeff * (p.roots.map fun r => x - r).prod := by
-  conv_lhs => rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C
-    (IsAlgClosed.card_roots_eq_natDegree (k := ℂ) (p := p))]
-  rw [eval_mul, eval_C, eval_multiset_prod, Multiset.map_map]
-  simp
-
 /-- `∏_{x ∈ s} c f(x) = c^{|s|} ∏_{x ∈ s} f(x)` for a multiset `s`. -/
-theorem prod_map_const_mul {s : Multiset ℂ} (c : ℂ) (f : ℂ → ℂ) :
+theorem prod_map_const_mul {M α : Type*} [CommMonoid M] {s : Multiset α} (c : M) (f : α → M) :
     (s.map fun x => c * f x).prod = c ^ Multiset.card s * (s.map f).prod := by
   rw [Multiset.prod_map_mul, Multiset.map_const', Multiset.prod_replicate]
 
@@ -151,7 +167,8 @@ theorem lc_pow_mul_prod_roots_eval (p q : ℂ[X]) :
         (q.roots.map fun y => p.eval y).prod := by
   have hp := IsAlgClosed.card_roots_eq_natDegree (k := ℂ) (p := p)
   have hq := IsAlgClosed.card_roots_eq_natDegree (k := ℂ) (p := q)
-  simp_rw [eval_eq_lc_mul_prod_roots q, eval_eq_lc_mul_prod_roots p, prod_map_const_mul, hp, hq]
+  simp_rw [(IsAlgClosed.splits q).eval_eq_prod_roots, (IsAlgClosed.splits p).eval_eq_prod_roots,
+    prod_map_const_mul, hp, hq]
   have key : (q.roots.map fun y => (p.roots.map fun x => y - x).prod).prod =
       (-1) ^ (p.natDegree * q.natDegree) *
         (p.roots.map fun x => (q.roots.map fun y => x - y).prod).prod := by
@@ -256,48 +273,56 @@ variable {α β : ℝ}
 
 /-- The leading coefficient of `P_n^{(α,β)}`. -/
 @[expose]
-def kk (a b : ℂ) (n : ℕ) : ℂ := coef a b n n * (1 / 2) ^ n
+def jacobiLeadingCoeff (a b : ℂ) (n : ℕ) : ℂ := jacobiCoefficient a b n n * (1 / 2) ^ n
 
-/-- The top coefficient `coef a b n n = (n+a+b+1)_n / n!`. -/
-theorem coef_diag (a b : ℂ) (n : ℕ) : coef a b n n = pochhammer (n + a + b + 1) n / n ! := by
-  simp [coef, pochhammer_zero]
+/-- `jacobiLeadingCoeff` unfolds to its defining formula. -/
+theorem jacobiLeadingCoeff_def (a b : ℂ) (n : ℕ) :
+    jacobiLeadingCoeff a b n = jacobiCoefficient a b n n * (1 / 2) ^ n := rfl
+
+/-- The top coefficient `jacobiCoefficient a b n n = (n+a+b+1)_n / n!`. -/
+theorem jacobiCoefficient_diag (a b : ℂ) (n : ℕ) : jacobiCoefficient a b n n =
+    pochhammer (n + a + b + 1) n / n ! := by
+  simp [jacobiCoefficient, pochhammer_zero]
 
 /-- For `α, β > -1` the leading coefficient of `P_n^{(α,β)}` is nonzero. -/
-theorem kk_ne_zero (hα : -1 < α) (hβ : -1 < β) (n : ℕ) : kk α β n ≠ 0 := by
+theorem jacobiLeadingCoeff_ne_zero (hα : -1 < α) (hβ : -1 <
+    β) (n : ℕ) : jacobiLeadingCoeff α β n ≠ 0 := by
   refine mul_ne_zero ?_ (by norm_num)
-  rw [coef_diag]
+  rw [jacobiCoefficient_diag]
   refine div_ne_zero ?_ (by exact_mod_cast n.factorial_ne_zero)
   rcases n with _ | n
   · simp [pochhammer_zero]
-  refine pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos ?_) _
+  refine pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos ?_) _
   simp only [add_re, natCast_re, ofReal_re, one_re]
   push_cast
   linarith
 
-/-- For `α, β > -1`, `coef α β n n ≠ 0`. -/
-theorem coef_diag_ne_zero (hα : -1 < α) (hβ : -1 < β) (n : ℕ) : coef α β n n ≠ 0 :=
-  left_ne_zero_of_mul (kk_ne_zero hα hβ n)
+/-- For `α, β > -1`, `jacobiCoefficient α β n n ≠ 0`. -/
+theorem jacobiCoefficient_diag_ne_zero (hα : -1 < α) (hβ : -1 <
+    β) (n : ℕ) : jacobiCoefficient α β n n ≠ 0 :=
+  left_ne_zero_of_mul (jacobiLeadingCoeff_ne_zero hα hβ n)
 
 /-- For `α, β > -1`, `P_n^{(α,β)}` has degree `n`. -/
-theorem natDegree_jacPoly (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
-    (jacPoly α β n).natDegree = n :=
-  (jacPoly_natDegree_lc α β n (coef_diag_ne_zero hα hβ n)).1
+theorem natDegree_jacobiPolynomial (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
+    (jacobiPolynomial α β n).natDegree = n :=
+  (jacobiPolynomial_natDegree_lc α β n (jacobiCoefficient_diag_ne_zero hα hβ n)).1
 
-/-- For `α, β > -1`, the leading coefficient of `P_n^{(α,β)}` is `kk α β n`. -/
-theorem leadingCoeff_jacPoly (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
-    (jacPoly α β n).leadingCoeff = kk α β n :=
-  (jacPoly_natDegree_lc α β n (coef_diag_ne_zero hα hβ n)).2
+/-- For `α, β > -1`, the leading coefficient of `P_n^{(α,β)}` is `jacobiLeadingCoeff α β n`. -/
+theorem leadingCoeff_jacobiPolynomial (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
+    (jacobiPolynomial α β n).leadingCoeff = jacobiLeadingCoeff α β n :=
+  (jacobiPolynomial_natDegree_lc α β n (jacobiCoefficient_diag_ne_zero hα hβ n)).2
 
 /-- For `α, β > -1`, `P_n^{(α,β)} ≠ 0`. -/
-theorem jacPoly_ne_zero (hα : -1 < α) (hβ : -1 < β) (n : ℕ) : jacPoly α β n ≠ 0 := by
+theorem jacobiPolynomial_ne_zero (hα : -1 < α) (hβ : -1 <
+    β) (n : ℕ) : jacobiPolynomial α β n ≠ 0 := by
   intro h
-  have := leadingCoeff_jacPoly hα hβ n
+  have := leadingCoeff_jacobiPolynomial hα hβ n
   rw [h, leadingCoeff_zero] at this
-  exact kk_ne_zero hα hβ n this.symm
+  exact jacobiLeadingCoeff_ne_zero hα hβ n this.symm
 
 /-- The ratio of consecutive leading coefficients of the Jacobi polynomials. -/
-theorem kk_succ (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
-    kk α β (n + 2) = kk α β (n + 1) *
+theorem jacobiLeadingCoeff_succ (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
+    jacobiLeadingCoeff α β (n + 2) = jacobiLeadingCoeff α β (n + 1) *
       ((2 * n + α + β + 3) * (2 * ((n + 1 : ℕ) : ℂ) + α + β + 2) /
         (2 * ((n + 1 + 1 : ℕ) : ℂ) * (n + α + β + 2))) := by
   set x : ℂ := (n : ℂ) + α + β + 2 with hxdef
@@ -312,7 +337,7 @@ theorem kk_succ (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
     rw [← h2, h1, Nat.cast_one, mul_comm]
   have e1 : ((n + 1 : ℕ) : ℂ) + α + β + 1 = x := by push_cast; ring
   have e2 : ((n + 2 : ℕ) : ℂ) + α + β + 1 = x + 1 := by push_cast; ring
-  simp only [kk, coef_diag, e1, e2]
+  simp only [jacobiLeadingCoeff, jacobiCoefficient_diag, e1, e2]
   have hf : (((n + 2)! : ℕ) : ℂ) = ((n + 1)! : ℕ) * ((n + 1 + 1 : ℕ) : ℂ) := by
     rw [Nat.factorial_succ (n + 1)]; push_cast; ring
   rw [hf]
@@ -329,17 +354,24 @@ theorem kk_succ (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
 
 /-- The constant in the three-term recurrence at a zero of `P_{n+1}`. -/
 @[expose]
-def recA (a b : ℂ) (n : ℕ) : ℂ :=
+def recurrenceConstant (a b : ℂ) (n : ℕ) : ℂ :=
   ((n : ℂ) + a + 1) * ((n : ℂ) + b + 1) * (2 * ((n + 1 : ℕ) : ℂ) + a + b + 2) /
     (((n + 1 + 1 : ℕ) : ℂ) * ((n : ℂ) + a + b + 2) * (2 * (n : ℂ) + a + b + 2))
 
-/-- At a zero of `P_{n+1}^{(α,β)}` the recurrence gives `P_{n+2} = -recA P_n`. -/
-theorem eval_jacPoly_two_of_root (hα : -1 < α) (hβ : -1 < β) (n : ℕ) {y : ℂ}
-    (hy : (jacPoly α β (n + 1)).eval y = 0) :
-    (jacPoly α β (n + 2)).eval y = -recA α β n * (jacPoly α β n).eval y := by
+/-- `recurrenceConstant` unfolds to its defining formula. -/
+theorem recurrenceConstant_def (a b : ℂ) (n : ℕ) :
+    recurrenceConstant a b n =
+      ((n : ℂ) + a + 1) * ((n : ℂ) + b + 1) * (2 * ((n + 1 : ℕ) : ℂ) + a + b + 2) /
+          (((n + 1 + 1 : ℕ) : ℂ) * ((n : ℂ) + a + b + 2) * (2 * (n : ℂ) + a + b + 2)) := rfl
+
+/-- At a zero of `P_{n+1}^{(α,β)}` the recurrence gives `P_{n+2} = -recurrenceConstant P_n`. -/
+theorem eval_jacobiPolynomial_two_of_root (hα : -1 < α) (hβ : -1 < β) (n : ℕ) {y : ℂ}
+    (hy : (jacobiPolynomial α β (n + 1)).eval y = 0) :
+    (jacobiPolynomial α β (n + 2)).eval y = -recurrenceConstant α β n *
+        (jacobiPolynomial α β n).eval y := by
   have hα' : -1 < (α : ℂ).re := by simpa using hα
   have hrec := jacobi_recurrence (β := (β : ℂ)) hα' n y
-  simp only [eval_jacPoly hα'] at hy ⊢
+  simp only [eval_jacobiPolynomial hα'] at hy ⊢
   rw [hy] at hrec
   have h1 : ((n : ℂ) + 2) ≠ 0 := ne_zero_of_re_pos (by simp; positivity)
   have h2 : ((n : ℂ) + α + β + 2) ≠ 0 :=
@@ -354,7 +386,7 @@ theorem eval_jacPoly_two_of_root (hα : -1 < α) (hβ : -1 < β) (n : ℕ) {y : 
     rw [eq_div_iff hK]
     linear_combination hrec
   rw [hP]
-  unfold recA
+  unfold recurrenceConstant
   have h1' : ((n : ℂ) + 1 + 1) ≠ 0 := by rw [add_assoc]; norm_num; exact h1
   push_cast
   field_simp
@@ -363,28 +395,38 @@ theorem eval_jacPoly_two_of_root (hα : -1 < α) (hβ : -1 < β) (n : ℕ) {y : 
 /-- The product of `P_n` over the zeros of `P_{n+1}`. -/
 @[expose]
 def rootProd (a b : ℂ) (n : ℕ) : ℂ :=
-  ((jacPoly a b (n + 1)).roots.map fun x => (jacPoly a b n).eval x).prod
+  ((jacobiPolynomial a b (n + 1)).roots.map fun x => (jacobiPolynomial a b n).eval x).prod
+
+/-- `rootProd` unfolds to its defining formula. -/
+theorem rootProd_def (a b : ℂ) (n : ℕ) :
+    rootProd a b n =
+      ((jacobiPolynomial a b (n + 1)).roots.map fun x => (jacobiPolynomial a b n).eval x).prod :=
+  rfl
 
 /-- `SS a b 0 = 1`. -/
 theorem rootProd_zero (a b : ℂ) : rootProd a b 0 = 1 := by
-  have : ∀ x, (jacPoly a b 0).eval x = 1 := by
-    intro x; simp [jacPoly, coef, pochhammer_zero]
+  have : ∀ x, (jacobiPolynomial a b 0).eval x = 1 := by
+    intro x; simp [jacobiPolynomial, jacobiCoefficient, pochhammer_zero]
   simp [rootProd, this]
 
 /-- The recursion for the product of `P_n` over the zeros of `P_{n+1}`. -/
 theorem rootProd_succ (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
-    kk α β (n + 2) ^ (n + 1) * rootProd α β (n + 1) =
-      kk α β (n + 1) ^ (n + 2) * ((-1) ^ (n + 1) * recA α β n ^ (n + 1)) * rootProd α β n := by
-  have h := lc_pow_mul_prod_roots_eval (jacPoly α β (n + 2)) (jacPoly α β (n + 1))
-  rw [natDegree_jacPoly hα hβ, natDegree_jacPoly hα hβ, leadingCoeff_jacPoly hα hβ,
-    leadingCoeff_jacPoly hα hβ] at h
-  have hroots : ((jacPoly α β (n + 1)).roots.map fun y => (jacPoly α β (n + 2)).eval y) =
-      (jacPoly α β (n + 1)).roots.map fun y => -recA α β n * (jacPoly α β n).eval y := by
+    jacobiLeadingCoeff α β (n + 2) ^ (n + 1) * rootProd α β (n + 1) =
+      jacobiLeadingCoeff α β (n + 1) ^ (n + 2) *
+          ((-1) ^ (n + 1) * recurrenceConstant α β n ^ (n + 1)) * rootProd α β n := by
+  have h := lc_pow_mul_prod_roots_eval (jacobiPolynomial α β (n + 2)) (jacobiPolynomial α β (n + 1))
+  rw [natDegree_jacobiPolynomial hα hβ, natDegree_jacobiPolynomial hα hβ,
+      leadingCoeff_jacobiPolynomial hα hβ,
+    leadingCoeff_jacobiPolynomial hα hβ] at h
+  have hroots : ((jacobiPolynomial α β (n + 1)).roots.map fun y =>
+      (jacobiPolynomial α β (n + 2)).eval y) =
+      (jacobiPolynomial α β (n + 1)).roots.map fun y => -recurrenceConstant α β n *
+          (jacobiPolynomial α β n).eval y := by
     refine Multiset.map_congr rfl fun y hy => ?_
-    exact eval_jacPoly_two_of_root hα hβ n
-      ((mem_roots (jacPoly_ne_zero hα hβ _)).mp hy).eq_zero
+    exact eval_jacobiPolynomial_two_of_root hα hβ n
+      ((mem_roots (jacobiPolynomial_ne_zero hα hβ _)).mp hy).eq_zero
   rw [hroots, prod_map_const_mul, IsAlgClosed.card_roots_eq_natDegree,
-    natDegree_jacPoly hα hβ] at h
+    natDegree_jacobiPolynomial hα hβ] at h
   have hev : Even ((n + 2) * (n + 1)) := by
     have := Nat.even_mul_succ_self (n + 1); rwa [mul_comm] at this
   rw [hev.neg_one_pow, one_mul] at h
@@ -404,12 +446,28 @@ def discClosedForm (a b : ℂ) (N : ℕ) : ℂ :=
     ((j : ℂ) + 1) ^ (j + 1) * ((j : ℂ) + 1 + a) ^ j * ((j : ℂ) + 1 + b) ^ j /
       ((N : ℂ) + j + 1 + a + b) ^ (N + j - 1)
 
+/-- `discClosedForm` unfolds to its defining formula. -/
+theorem discClosedForm_def (a b : ℂ) (N : ℕ) :
+    discClosedForm a b N =
+      (2 : ℂ) ^ (N * (N - 1)) * ∏ j ∈ range N,
+          ((j : ℂ) + 1) ^ (j + 1) * ((j : ℂ) + 1 + a) ^ j * ((j : ℂ) + 1 + b) ^ j /
+            ((N : ℂ) + j + 1 + a + b) ^ (N + j - 1) := rfl
+
 /-- The ratio of consecutive closed forms. -/
 @[expose]
 def ratioR (a b : ℂ) (n : ℕ) : ℂ :=
   2 ^ (2 * n + 2) * ((n + 1 + 1 : ℕ) : ℂ) ^ (n + 2) * (((n + 1 : ℕ) : ℂ) + a + 1) ^ (n + 1) *
     (((n + 1 : ℕ) : ℂ) + b + 1) ^ (n + 1) * ((n : ℂ) + a + b + 2) ^ n /
     ((2 * (n : ℂ) + a + b + 3) ^ (2 * n + 1) * (2 * ((n + 1 : ℕ) : ℂ) + a + b + 2) ^ (2 * n + 2))
+
+/-- `ratioR` unfolds to its defining formula. -/
+theorem ratioR_def (a b : ℂ) (n : ℕ) :
+    ratioR a b n =
+      2 ^ (2 * n + 2) * ((n + 1 + 1 : ℕ) : ℂ) ^ (n + 2) * (((n + 1 : ℕ) : ℂ) + a + 1) ^ (n + 1) *
+          (((n + 1 : ℕ) : ℂ) + b + 1) ^ (n + 1) * ((n : ℂ) + a + b + 2) ^ n /
+          ((2 * (n : ℂ) + a + b + 3) ^ (2 * n + 1) *
+              (2 * ((n + 1 : ℕ) : ℂ) + a + b + 2) ^ (2 * n + 2)) :=
+  rfl
 
 /-- The closed form `Fr` satisfies `Fr (n+2) = Fr (n+1) · ratioR n`. -/
 theorem discClosedForm_succ (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
@@ -466,15 +524,26 @@ variable {α β : ℝ}
 def discRootProdForm (a b : ℂ) (n : ℕ) : ℂ :=
   (-1) ^ ((n + 1).choose 2) * (2 * ((n : ℂ) + a + 1) * ((n : ℂ) + b + 1)) ^ (n + 1) *
       rootProd a b n *
-      (((n + 1)! : ℕ) : ℂ) ^ 2 * kk a b (n + 1) ^ 2 /
+      (((n + 1)! : ℕ) : ℂ) ^ 2 * jacobiLeadingCoeff a b (n + 1) ^ 2 /
     ((2 * (n : ℂ) + a + b + 2) ^ (n + 1) * pochhammer (a + 1) (n + 1) * pochhammer (b + 1) (n + 1) *
-      kk a b (n + 1) ^ (n + 1))
+      jacobiLeadingCoeff a b (n + 1) ^ (n + 1))
+
+/-- `discRootProdForm` unfolds to its defining formula. -/
+theorem discRootProdForm_def (a b : ℂ) (n : ℕ) :
+    discRootProdForm a b n =
+      (-1) ^ ((n + 1).choose 2) * (2 * ((n : ℂ) + a + 1) * ((n : ℂ) + b + 1)) ^ (n + 1) *
+            rootProd a b n *
+            (((n + 1)! : ℕ) : ℂ) ^ 2 * jacobiLeadingCoeff a b (n + 1) ^ 2 /
+          ((2 * (n : ℂ) + a + b + 2) ^ (n + 1) * pochhammer (a + 1) (n + 1) *
+              pochhammer (b + 1) (n + 1) *
+            jacobiLeadingCoeff a b (n + 1) ^ (n + 1)) := rfl
 
 /-- `EE` satisfies the same recursion as `Fr`. -/
 theorem discRootProdForm_succ (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
     discRootProdForm α β (n + 1) = discRootProdForm α β n * ratioR α β n := by
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have h := disc_step_algebra n (K := kk α β (n + 1)) (K2 := kk α β (n + 2))
+  have h := disc_step_algebra n (K := jacobiLeadingCoeff α β (n + 1)) (K2 :=
+      jacobiLeadingCoeff α β (n + 2))
     (S0 := rootProd α β n) (S1 := rootProd α β (n + 1)) (u1 := (n : ℂ) + α + 1)
         (v1 := (n : ℂ) + β + 1)
     (c1 := 2 * (n : ℂ) + α + β + 2) (u2 := ((n + 1 : ℕ) : ℂ) + α + 1)
@@ -483,15 +552,15 @@ theorem discRootProdForm_succ (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
     (pa1 := pochhammer (α + 1) (n + 1)) (pb1 := pochhammer (β + 1) (n + 1))
         (f1 := (((n + 1)! : ℕ) : ℂ))
     (σ1 := (-1) ^ ((n + 1).choose 2))
-    (kk_ne_zero hα hβ _) (ne_zero_of_re_pos (by simp; linarith))
+    (jacobiLeadingCoeff_ne_zero hα hβ _) (ne_zero_of_re_pos (by simp; linarith))
     (ne_zero_of_re_pos (by simp; linarith)) (by exact_mod_cast Nat.succ_ne_zero (n + 1))
     (ne_zero_of_re_pos (by simp; linarith)) (ne_zero_of_re_pos (by simp; linarith))
     (ne_zero_of_re_pos (by simp; linarith)) (ne_zero_of_re_pos (by simp; linarith))
     (ne_zero_of_re_pos (by simp; linarith)) (ne_zero_of_re_pos (by simp; linarith))
-    (pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; linarith)) _)
-    (pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; linarith)) _)
+    (pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; linarith)) _)
+    (pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; linarith)) _)
     (by exact_mod_cast Nat.factorial_ne_zero (n + 1))
-    (kk_succ hα hβ n) (rootProd_succ hα hβ n)
+    (jacobiLeadingCoeff_succ hα hβ n) (rootProd_succ hα hβ n)
   have hσ : (-1 : ℂ) ^ ((n + 1 + 1).choose 2) = (-1) ^ ((n + 1).choose 2) * (-1) ^ (n + 1) := by
     rw [← pow_add, Nat.choose_succ_succ', Nat.choose_one_right, add_comm]
   have hpa : pochhammer ((α : ℂ) + 1) (n + 1 + 1) =
@@ -508,8 +577,8 @@ theorem discRootProdForm_succ (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
 
 /-- `EE α β 0 = 1`. -/
 theorem discRootProdForm_zero (hα : -1 < α) (hβ : -1 < β) : discRootProdForm α β 0 = 1 := by
-  have hk : kk α β 1 = ((α : ℂ) + β + 2) / 2 := by
-    simp [kk, coef_diag, pochhammer_one]; ring
+  have hk : jacobiLeadingCoeff α β 1 = ((α : ℂ) + β + 2) / 2 := by
+    simp [jacobiLeadingCoeff, jacobiCoefficient_diag, pochhammer_one]; ring
   have h1 : (α : ℂ) + 1 ≠ 0 := ne_zero_of_re_pos (by simp; linarith)
   have h2 : (β : ℂ) + 1 ≠ 0 := ne_zero_of_re_pos (by simp; linarith)
   have h3 : (α : ℂ) + β + 2 ≠ 0 := ne_zero_of_re_pos (by simp; linarith)
@@ -530,30 +599,32 @@ section Main
 variable {α β : ℝ}
 
 /-- If `x` lists `n` distinct real zeros of `P_n^{(α,β)}`, they are all its complex roots. -/
-theorem roots_jacPoly_eq (hα : -1 < α) (hβ : -1 < β) {n : ℕ} (x : Fin n → ℝ)
+theorem roots_jacobiPolynomial_eq (hα : -1 < α) (hβ : -1 < β) {n : ℕ} (x : Fin n → ℝ)
     (hroot : ∀ i, jacobiPolynomialP α β n (x i) = 0) (hinj : Function.Injective x) :
-    (jacPoly α β n).roots = (univ.val.map fun i => (x i : ℂ)) := by
+    (jacobiPolynomial α β n).roots = (univ.val.map fun i => (x i : ℂ)) := by
   have hα' : -1 < (α : ℂ).re := by simpa using hα
-  have hne := jacPoly_ne_zero hα hβ n
+  have hne := jacobiPolynomial_ne_zero hα hβ n
   have hnd : (univ.val.map fun i => (x i : ℂ)).Nodup :=
     Multiset.Nodup.map (fun i j h => hinj (by exact_mod_cast h)) univ.nodup
-  have hle : (univ.val.map fun i => (x i : ℂ)) ≤ (jacPoly α β n).roots := by
+  have hle : (univ.val.map fun i => (x i : ℂ)) ≤ (jacobiPolynomial α β n).roots := by
     rw [Multiset.le_iff_subset hnd]
     intro y hy
     obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp hy
-    rw [mem_roots hne, IsRoot, eval_jacPoly hα']
+    rw [mem_roots hne, IsRoot, eval_jacobiPolynomial hα']
     exact hroot i
   refine (Multiset.eq_of_le_of_card_le hle ?_).symm
-  rw [IsAlgClosed.card_roots_eq_natDegree, natDegree_jacPoly hα hβ, Multiset.card_map,
+  rw [IsAlgClosed.card_roots_eq_natDegree, natDegree_jacobiPolynomial hα hβ, Multiset.card_map,
     card_val, card_univ, Fintype.card_fin]
 
-/-- `P_n^{(α,β)} = kk ∏ (X - xᵢ)` over its `n` distinct real zeros. -/
-theorem jacPoly_eq_nodal (hα : -1 < α) (hβ : -1 < β) {n : ℕ} (x : Fin n → ℝ)
+/-- `P_n^{(α,β)} = jacobiLeadingCoeff ∏ (X - xᵢ)` over its `n` distinct real zeros. -/
+theorem jacobiPolynomial_eq_nodal (hα : -1 < α) (hβ : -1 < β) {n : ℕ} (x : Fin n → ℝ)
     (hroot : ∀ i, jacobiPolynomialP α β n (x i) = 0) (hinj : Function.Injective x) :
-    jacPoly α β n = C (kk α β n) * Lagrange.nodal univ fun i => (x i : ℂ) := by
+    jacobiPolynomial α β n = C (jacobiLeadingCoeff α β n) * Lagrange.nodal univ fun i =>
+        (x i : ℂ) := by
   conv_lhs => rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C
-    (IsAlgClosed.card_roots_eq_natDegree (k := ℂ) (p := jacPoly α β n))]
-  rw [leadingCoeff_jacPoly hα hβ, roots_jacPoly_eq hα hβ x hroot hinj, Multiset.map_map]
+    (IsAlgClosed.card_roots_eq_natDegree (k := ℂ) (p := jacobiPolynomial α β n))]
+  rw [leadingCoeff_jacobiPolynomial hα hβ, roots_jacobiPolynomial_eq hα hβ x hroot hinj,
+      Multiset.map_map]
   rfl
 
 /-- The Jacobi discriminant equals `EE`. -/
@@ -565,15 +636,15 @@ theorem disc_eq_discRootProdForm (hα : -1 < α) (hβ : -1 < β) (m : ℕ) (x : 
   have hβ' : -1 < (β : ℂ).re := by simpa using hβ
   have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   set xc : Fin (m + 1) → ℂ := fun i => (x i : ℂ) with hxc
-  set K := kk α β (m + 1) with hK
-  have hK0 : K ≠ 0 := kk_ne_zero hα hβ _
-  have hnodal := jacPoly_eq_nodal hα hβ x hroot hinj
+  set K := jacobiLeadingCoeff α β (m + 1) with hK
+  have hK0 : K ≠ 0 := jacobiLeadingCoeff_ne_zero hα hβ _
+  have hnodal := jacobiPolynomial_eq_nodal hα hβ x hroot hinj
   -- derivative at the nodes
   have hder : ∀ i, deriv (jacobiPolynomialP α β (m + 1)) (xc i) =
       K * ∏ j ∈ univ.erase i, (xc i - xc j) := by
     intro i
-    have hfun : jacobiPolynomialP α β (m + 1) = fun z => (jacPoly α β (m + 1)).eval z :=
-      funext fun z => (eval_jacPoly hα' _ _ z).symm
+    have hfun : jacobiPolynomialP α β (m + 1) = fun z => (jacobiPolynomial α β (m + 1)).eval z :=
+      funext fun z => (eval_jacobiPolynomial hα' _ _ z).symm
     rw [hfun, Polynomial.deriv, hnodal, derivative_C_mul, eval_mul, eval_C,
       Lagrange.eval_nodal_derivative_eval_node_eq (mem_univ i), Lagrange.eval_nodal]
   -- lowering relation at the nodes
@@ -589,17 +660,17 @@ theorem disc_eq_discRootProdForm (hα : -1 < α) (hβ : -1 < β) (m : ℕ) (x : 
   -- the product of `P_m` over the nodes
   have hSS : ∏ i, jacobiPolynomialP α β m (xc i) = rootProd α β m := by
     unfold rootProd
-    rw [roots_jacPoly_eq hα hβ x hroot hinj, Multiset.map_map]
-    simp only [Function.comp_def, eval_jacPoly hα']
+    rw [roots_jacobiPolynomial_eq hα hβ x hroot hinj, Multiset.map_map]
+    simp only [Function.comp_def, eval_jacobiPolynomial hα']
     rfl
   -- values at `±1`
   have h1 : K * ∏ i, (1 - xc i) = pochhammer (α + 1) (m + 1) / (m + 1)! := by
     have := congrArg (fun p => p.eval 1) hnodal
-    simp only [eval_mul, eval_C, Lagrange.eval_nodal, eval_jacPoly hα'] at this
+    simp only [eval_mul, eval_C, Lagrange.eval_nodal, eval_jacobiPolynomial hα'] at this
     rw [← this, jacobiPolynomialP_one ]
   have h2 : K * ∏ i, (1 + xc i) = pochhammer (β + 1) (m + 1) / (m + 1)! := by
     have := congrArg (fun p => p.eval (-1)) hnodal
-    simp only [eval_mul, eval_C, Lagrange.eval_nodal, eval_jacPoly hα'] at this
+    simp only [eval_mul, eval_C, Lagrange.eval_nodal, eval_jacobiPolynomial hα'] at this
     rw [jacobi_reflection hα' hβ' (m + 1) 1, jacobiPolynomialP_one ] at this
     have hneg : ∏ i, (-1 - xc i) = (-1) ^ (m + 1) * ∏ i, (1 + xc i) := by
       have hc : ∏ _i : Fin (m + 1), (-1 : ℂ) = (-1) ^ (m + 1) := by simp
@@ -625,9 +696,9 @@ theorem disc_eq_discRootProdForm (hα : -1 < α) (hβ : -1 < β) (m : ℕ) (x : 
   have hσ : ((-1 : ℂ) ^ (m + 1).choose 2) * (-1) ^ (m + 1).choose 2 = 1 := by
     rw [← pow_add, ← two_mul, pow_mul]; norm_num
   have hpa : pochhammer ((α : ℂ) + 1) (m + 1) ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; linarith)) _
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; linarith)) _
   have hpb : pochhammer ((β : ℂ) + 1) (m + 1) ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; linarith)) _
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; linarith)) _
   have hc : (2 * (m : ℂ) + α + β + 2) ≠ 0 := ne_zero_of_re_pos (by simp; linarith)
   have hf : (((m + 1)! : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero (m + 1)
   have hA : ∏ i, (1 - xc i) = pochhammer (α + 1) (m + 1) / (m + 1)! / K := by
@@ -652,7 +723,7 @@ theorem disc_eq_discRootProdForm (hα : -1 < α) (hβ : -1 < β) (m : ℕ) (x : 
 
 end Main
 
-end JacobiDisc
+end JacobiDiscriminant
 
 /-- The product of squared differences of the Jacobi roots (AAR Theorem 8.5.3). -/
 theorem jacobiPolynomialP_prod_sq_sub {α β : ℝ} {n : ℕ} (hn : n ≠ 0)
@@ -667,8 +738,9 @@ theorem jacobiPolynomialP_prod_sq_sub {α β : ℝ} {n : ℕ} (hn : n ≠ 0)
             ((j : ℂ) + 1 + β) ^ j.val /
             ((n : ℂ) + j + 1 + α + β) ^ (n + j.val - 1) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn
-  rw [JacobiDisc.disc_eq_discRootProdForm hα hβ m x hroot hinj,
-      JacobiDisc.discRootProdForm_eq_discClosedForm hα hβ m, JacobiDisc.discClosedForm]
+  rw [JacobiDiscriminant.disc_eq_discRootProdForm hα hβ m x hroot hinj,
+      JacobiDiscriminant.discRootProdForm_eq_discClosedForm hα hβ m,
+          JacobiDiscriminant.discClosedForm]
   congr 1
   exact (Fin.prod_univ_eq_prod_range (fun j : ℕ => ((j : ℂ) + 1) ^ (j + 1) *
     ((j : ℂ) + 1 + α) ^ j * ((j : ℂ) + 1 + β) ^ j /

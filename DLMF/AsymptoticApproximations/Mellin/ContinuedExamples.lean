@@ -5,11 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Mellin.ContinuationResidues
-public import DLMF.AsymptoticApproximations.Mellin.SmallParameter
-public import DLMF.AsymptoticApproximations.Mellin.BesselExample
-public import DLMFMathlib.Analysis.Asymptotics.ElementaryPowerSeries
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+public import DLMF.AsymptoticApproximations.Mellin.Transforms
+public import TauCeti.Analysis.Contour.Residue.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.AsymptoticApproximations.Mellin.ContinuationResidues
+import DLMF.AsymptoticApproximations.Mellin.SmallParameter
+import DLMF.AsymptoticApproximations.Mellin.BesselExample
+import DLMFMathlib.Analysis.Asymptotics.ElementaryPowerSeries
+import DLMFMathlib.Analysis.Complex.MeromorphicUniqueness
 
 /-!
 # Continued Mellin transforms of elementary kernels

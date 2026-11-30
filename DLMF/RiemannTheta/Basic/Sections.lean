@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.RiemannTheta.Basic.Analytic
-public import DLMF.RiemannTheta.Basic.Periodicity
-import Mathlib.Tactic
+public import DLMF.RiemannTheta.Basic.Definitions
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import DLMF.RiemannTheta.Basic.Analytic
+import DLMF.RiemannTheta.Basic.Periodicity
+import DLMF.RiemannTheta.Basic.Characteristics
 
 /-!
 # Spaces of theta functions of integral order

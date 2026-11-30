@@ -7,9 +7,9 @@ module
 
 public import DLMF.Painleve.Basic.Equations
 public import DLMF.Painleve.Basic.BealsWong
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Transformations of the Painlevé equations: DLMF §32.2(ii)–(v)
@@ -405,7 +405,6 @@ theorem isPainleveVOn_coth_sq {α β γ δ : ℂ} {u : ℂ → ℂ} {V : Set ℂ
         ^ 2 + 1) / (2 * ((Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2
         - 1) ^ 2)) / z) z := by
       refine ((h.hasDerivAt_deriv _ hz.2).comp z hlog).congr_deriv ?_
-      beta_reduce
       rw [show Complex.exp (2 * Complex.log z) = z ^ 2 by
         rw [two_mul, Complex.exp_add, Complex.exp_log hz0]; ring, Complex.exp_log hz0,
         show (4 : ℂ) * u (Complex.log z) = 2 * (2 * u (Complex.log z)) by ring]
@@ -416,14 +415,8 @@ theorem isPainleveVOn_coth_sq {α β γ δ : ℂ} {u : ℂ → ℂ} {V : Set ℂ
     have hid := hasDerivAt_id z
     have hc := (hT).pow 2
     convert hc using 1
-    all_goals first
-      | (funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one]; done)
-      | (funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
-      | skip
-    try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs]
+    simp only [
+        Nat.cast_ofNat, Nat.reduceSub, pow_one]
   · have hsl := hz.1
     have hz0 : z ≠ 0 := Complex.slitPlane_ne_zero hsl
     have hS0 := hs _ hz.2
@@ -483,7 +476,6 @@ theorem isPainleveVOn_coth_sq {α β γ δ : ℂ} {u : ℂ → ℂ} {V : Set ℂ
         ^ 2 + 1) / (2 * ((Complex.cosh (u (Complex.log z)) / Complex.sinh (u (Complex.log z))) ^ 2
         - 1) ^ 2)) / z) z := by
       refine ((h.hasDerivAt_deriv _ hz.2).comp z hlog).congr_deriv ?_
-      beta_reduce
       rw [show Complex.exp (2 * Complex.log z) = z ^ 2 by
         rw [two_mul, Complex.exp_add, Complex.exp_log hz0]; ring, Complex.exp_log hz0,
         show (4 : ℂ) * u (Complex.log z) = 2 * (2 * u (Complex.log z)) by ring]
@@ -494,18 +486,14 @@ theorem isPainleveVOn_coth_sq {α β γ δ : ℂ} {u : ℂ → ℂ} {V : Set ℂ
     have hid := hasDerivAt_id z
     have hc := ((hT).const_mul 2).mul ((((((hT).pow 2).const_sub 1).mul (hp)).div (hid) hz0))
     convert hc using 1
-    all_goals first
-      | (funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one]; done)
-      | (funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
-      | skip
-    try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+    · funext x; simp only [Pi.mul_apply, Pi.pow_apply,
+          Pi.div_apply, id]
+    simp only [Pi.mul_apply, Pi.pow_apply,
         Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs]
     generalize deriv u (Complex.log z) = P
     generalize Complex.cosh (u (log z)) / Complex.sinh (u (log z)) = T at hT0 hT1 ⊢
     field_simp
-    all_goals set_option maxRecDepth 100000 in ring
+    set_option maxRecDepth 100000 in ring
   · exact pow_ne_zero 2 (div_ne_zero (hc _ hz.2) (hs _ hz.2))
   · intro h'
     rw [div_pow, div_eq_one_iff_eq (pow_ne_zero 2 (hs _ hz.2))] at h'
@@ -587,25 +575,14 @@ theorem isPainleveVOn_of_symmetric {μ₁ μ₂ μ₃ μ₄ : ℂ} {f₁ f₂ f�
     have hsq : z = s z ^ 2 := (hs z hz).symm
     have hc := (((hS).div (hF1) hF10)).const_sub 1
     convert hc using 1
-    all_goals first
-      | (funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one]; done)
-      | (funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
-      | skip
-    try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs]
-    try rw [hf3e]
-    try rw [hf4e]
-    try rw [hμ4]
+    rw [hf3e]
+    rw [hf4e]
     generalize s z = S at hS0 hsq hW ⊢
     generalize f₁ z = F1 at hF10 hW ⊢
     generalize f₂ z = F2
     subst hsq
     field_simp
-    try ring_nf
-    try field_simp
-    all_goals set_option maxRecDepth 100000 in ring
+    ring_nf
   · have hS := hs' z hz
     have hF1 := h₁ z hz
     have hF2 := h₂ z hz
@@ -621,24 +598,18 @@ theorem isPainleveVOn_of_symmetric {μ₁ μ₂ μ₃ μ₄ : ℂ} {f₁ f₂ f�
         (hS)).const_mul (2 * μ₁))).div ((((hF1).pow 2).const_mul 2).mul (hS)) (mul_ne_zero
         (mul_ne_zero (by norm_num) (pow_ne_zero 2 hF10)) hS0))
     convert hc using 1
-    all_goals first
-      | (funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one]; done)
-      | (funext x; simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-          Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
-      | skip
-    try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id, Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs]
-    try rw [hf3e]
-    try rw [hf4e]
-    try rw [hμ4]
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+        Nat.cast_ofNat, Nat.reduceSub, pow_one, painleveVRhs]
+    rw [hf3e]
+    rw [hf4e]
+    rw [hμ4]
     generalize s z = S at hS0 hsq hW ⊢
     generalize f₁ z = F1 at hF10 hW ⊢
     generalize f₂ z = F2
     subst hsq
     field_simp
-    try ring_nf
-    try field_simp
-    all_goals set_option maxRecDepth 100000 in ring
+    ring_nf
+    field_simp
+    set_option maxRecDepth 100000 in ring
 
 end DLMF.Painleve

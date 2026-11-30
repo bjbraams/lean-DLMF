@@ -33,6 +33,7 @@ public import DLMF.Zeta.MathlibCoverageB
 public import DLMF.Zeta.CotangentMoments
 public import DLMF.Zeta.HurwitzAsymptotics
 public import DLMF.Zeta.HurwitzLoopIntegral
+public import DLMF.Zeta.KummerFourier
 
 /-!
 # Zeta and related functions

@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Basic.KummerProperties
-public import DLMFMathlib.Analysis.Complex.NonInteger
+public import DLMF.Confluent.Basic.KummerM
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Kummer's function: derivative, contiguous relations and conjugation
@@ -248,8 +251,8 @@ theorem deriv_kummerM_eq_shift_b_succ {a b : ℂ} (hb : ∀ k : ℕ, b ≠ -k) (
   funext n
   linear_combination (z ^ n) * kummerMCoeff_shift_b_succ (a := a) hb n
 
-/-- Identity under the stated parameter and domain assumptions: `(b - a) * kummerM (a - 1) b z +
-(2 * a - b + z) * kummerM a b z - a * kummerM (a + 1) b z = 0`. -/
+/-- Gauss's contiguous relation in `a` (DLMF 13.3.1):
+`(b - a) M(a-1,b,z) + (2a - b + z) M(a,b,z) - a M(a+1,b,z) = 0`, for `b ∉ -ℕ`. -/
 @[dlmf 13.3.E1]
 theorem kummerM_contiguous_a {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) :
     (b - a) * kummerM (a - 1) b z + (2 * a - b + z) * kummerM a b z -
@@ -258,8 +261,8 @@ theorem kummerM_contiguous_a {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) :
   have hC := z_mul_deriv_kummerM_eq_shift_a_pred (a := a) hb z
   linear_combination hA - hC
 
-/-- Identity under the stated parameter and domain assumptions: `b * (b - 1) * kummerM a (b - 1) z
-+ b * (1 - b - z) * kummerM a b z + z * (b - a) * kummerM a (b + 1) z = 0`. -/
+/-- The contiguous relation in `b` (DLMF 13.3.2):
+`b(b-1) M(a,b-1,z) + b(1 - b - z) M(a,b,z) + z(b - a) M(a,b+1,z) = 0`, for `b - 1 ∉ -ℕ`. -/
 @[dlmf 13.3.E2]
 theorem kummerM_contiguous_b {a b z : ℂ} (hb : ∀ k : ℕ, b - 1 ≠ -k) :
     b * (b - 1) * kummerM a (b - 1) z + b * (1 - b - z) * kummerM a b z +
@@ -269,8 +272,8 @@ theorem kummerM_contiguous_b {a b z : ℂ} (hb : ∀ k : ℕ, b - 1 ≠ -k) :
   have hD := deriv_kummerM_eq_shift_b_succ (a := a) hb' z
   linear_combination z * hD - b * hB
 
-/-- Identity under the stated parameter and domain assumptions: `(a - b + 1) * kummerM a b z - a *
-kummerM (a + 1) b z + (b - 1) * kummerM a (b - 1) z = 0`. -/
+/-- The contiguous relation (DLMF 13.3.3):
+`(a - b + 1) M(a,b,z) - a M(a+1,b,z) + (b - 1) M(a,b-1,z) = 0`, for `b - 1 ∉ -ℕ`. -/
 @[dlmf 13.3.E3]
 theorem kummerM_contiguous_a_b {a b z : ℂ} (hb : ∀ k : ℕ, b - 1 ≠ -k) :
     (a - b + 1) * kummerM a b z - a * kummerM (a + 1) b z +
@@ -280,8 +283,8 @@ theorem kummerM_contiguous_a_b {a b z : ℂ} (hb : ∀ k : ℕ, b - 1 ≠ -k) :
   have hB := z_mul_deriv_kummerM_eq_shift_b_pred (a := a) hb z
   linear_combination hA - hB
 
-/-- Identity under the stated parameter and domain assumptions: `b * kummerM a b z - b * kummerM
-(a - 1) b z - z * kummerM a (b + 1) z = 0`. -/
+/-- The contiguous relation (DLMF 13.3.4):
+`b M(a,b,z) - b M(a-1,b,z) - z M(a,b+1,z) = 0`, for `b ∉ -ℕ`. -/
 @[dlmf 13.3.E4]
 theorem kummerM_contiguous_shift_a {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) :
     b * kummerM a b z - b * kummerM (a - 1) b z - z * kummerM a (b + 1) z = 0 := by
@@ -294,8 +297,8 @@ theorem kummerM_contiguous_shift_a {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) :
   funext n
   linear_combination (z ^ n) * kummerMCoeff_contiguous_shift_a (a := a) hb n
 
-/-- Identity under the stated parameter and domain assumptions: `b * (a + z) * kummerM a b z + z *
-(a - b) * kummerM a (b + 1) z - a * b * kummerM (a + 1) b z = 0`. -/
+/-- The contiguous relation (DLMF 13.3.5):
+`b(a + z) M(a,b,z) + z(a - b) M(a,b+1,z) - ab M(a+1,b,z) = 0`, for `b ∉ -ℕ`. -/
 @[dlmf 13.3.E5]
 theorem kummerM_contiguous_mixed {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) :
     b * (a + z) * kummerM a b z + z * (a - b) * kummerM a (b + 1) z -
@@ -304,8 +307,8 @@ theorem kummerM_contiguous_mixed {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) :
   have hD := deriv_kummerM_eq_shift_b_succ (a := a) hb z
   linear_combination b * hA - z * hD
 
-/-- Identity under the stated parameter and domain assumptions: `(a - 1 + z) * kummerM a b z + (b
-- a) * kummerM (a - 1) b z + (1 - b) * kummerM a (b - 1) z = 0`. -/
+/-- The contiguous relation (DLMF 13.3.6):
+`(a - 1 + z) M(a,b,z) + (b - a) M(a-1,b,z) + (1 - b) M(a,b-1,z) = 0`, for `b - 1 ∉ -ℕ`. -/
 @[dlmf 13.3.E6]
 theorem kummerM_contiguous_down {a b z : ℂ} (hb : ∀ k : ℕ, b - 1 ≠ -k) :
     (a - 1 + z) * kummerM a b z + (b - a) * kummerM (a - 1) b z +
@@ -315,8 +318,9 @@ theorem kummerM_contiguous_down {a b z : ℂ} (hb : ∀ k : ℕ, b - 1 ≠ -k) :
   have hC := z_mul_deriv_kummerM_eq_shift_a_pred (a := a) hb' z
   linear_combination hB - hC
 
-/-- Identity under the stated parameter and domain assumptions: `(a + 1) * z * kummerM (a + 2) (b
-+ 2) z + (b + 1) * (b - z) * kummerM (a + 1) (b + 1) z - b * (b + 1) * kummerM a b z = 0`. -/
+/-- The relation between `M` and its first two derivatives, written through Kummer's equation
+(DLMF 13.3.13):
+`(a + 1) z M(a+2,b+2,z) + (b + 1)(b - z) M(a+1,b+1,z) - b(b + 1) M(a,b,z) = 0`, for `b ∉ -ℕ`. -/
 @[dlmf 13.3.E13]
 theorem kummerM_ode_contiguous {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) :
     (a + 1) * z * kummerM (a + 2) (b + 2) z +
@@ -337,8 +341,7 @@ theorem kummerM_ode_contiguous {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) :
     linear_combination (z ^ n) * kummerMCoeff_ode_contiguous (a := a) hb n
   linear_combination h0
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (kummerM a b) z = a / b *
-kummerM (a + 1) (b + 1) z`. -/
+/-- The derivative `M'(a,b,z) = (a/b) M(a+1,b+1,z)` (DLMF 13.3.15 with `n = 1`), for `b ∉ -ℕ`. -/
 @[dlmf 13.3.E15]
 theorem deriv_kummerM {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) (hb0 : b ≠ 0) :
     deriv (kummerM a b) z = a / b * kummerM (a + 1) (b + 1) z := by
@@ -392,12 +395,6 @@ theorem hasDerivAt_kummerM_shift {a b : ℂ} (hb : ∀ k : ℕ, b ≠ -k) (z : �
   have hb0 : b ≠ 0 := by simpa using hb 0
   rw [← deriv_kummerM hb hb0]
   exact h.differentiableAt.hasDerivAt
-
-/-- Complex conjugation commutes with the Pochhammer symbol: `conj((a)_n) = (conj a)_n`. -/
-theorem conj_pochhammer (a : ℂ) (n : ℕ) : conj (pochhammer a n) = pochhammer (conj a) n := by
-  induction n with
-  | zero => simp [pochhammer_zero]
-  | succ n ih => rw [pochhammer_succ, pochhammer_succ, map_mul, ih, map_add, map_natCast]
 
 /-- Kummer's function commutes with complex conjugation. -/
 theorem conj_kummerM (a c z : ℂ) :

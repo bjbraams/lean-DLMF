@@ -5,19 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.DiniZeros
-public import DLMF.Bessel.PositiveZeroSequence
-public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Bessel.DiniZeros
 import DLMF.Bessel.HankelAndNormalConvergence
-import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import TauCeti.Analysis.Complex.GrowthOrder.Zero.Summability
 import TauCeti.Analysis.Complex.Hadamard.OrderOne
+import DLMF.Bessel.SturmZeros
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # The canonical product of the normalized Bessel function
 
-Andrews, Askey and Roy, *Special Functions*, §4.14, pp. 225–229
-(synopsis AAR-4.14.1–4.16.4). Normalization removes the power at zero and
+Andrews, Askey and Roy, *Special Functions*, §4.14, pp. 225–229. Normalization removes the power at
+zero and
 states an entire identity without a choice of power branch.
 
 The Poisson bound and the contiguous relation give growth order at most one.

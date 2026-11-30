@@ -5,12 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.GaussSeries
-public import DLMFMathlib.Analysis.Complex.ParameterContinuity
-public import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Bounds
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Complex.ParameterContinuity
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Bounds
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # The regularized Gauss function in its parameters (DLMF §15.2(ii))
@@ -55,20 +57,20 @@ noncomputable section
 
 namespace DLMF.Hypergeometric
 
-/-- Helper lemma for contiguous relations: `a (a+1)_n = (a+n) (a)_n`. -/
+/-- `a (a + 1)ₙ = (a + n) (a)ₙ`. -/
 theorem pochhammer_succ_left_mul (a : ℂ) (n : ℕ) : a * pochhammer (a + 1) n = (a + n) *
     pochhammer a n := by
   rw [← pochhammer_succ_left, pochhammer_succ, mul_comm]
 
-/-- Helper lemma for `contiguous_shift_b`. -/
+/-- `(b)ₙ₊₁ - (b + 1)ₙ₊₁ = -(n + 1) (b + 1)ₙ`. -/
 theorem pochhammer_sub_succ (b : ℂ) (n : ℕ) :
     pochhammer b (n + 1) - pochhammer (b + 1) (n + 1) = -(n + 1 : ℂ) * pochhammer (b + 1) n := by
   rw [pochhammer_succ_left, pochhammer_succ]
   ring
 
-/-- Helper lemma for `contiguous_shift_b`. The identity is false at `c = 0` without this
-regularity hypothesis: both left-hand hypergeometric series collapse to `1` in Lean's
-totalization, while the right-hand side need not vanish. -/
+/-- Coefficient form of the contiguous relation in `b`: for `c` not a non-positive integer,
+`c (F_{n+1}(a, b; c) - F_{n+1}(a, b + 1; c)) = -a F_n(a + 1, b + 1; c + 1)`, where `F_n` is the
+`n`-th Gauss coefficient. -/
 theorem gaussHypergeometricCoeff_contiguous_shift_b {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (n : ℕ) :
     c * gaussHypergeometricCoeff a b c (n + 1) - c * gaussHypergeometricCoeff a (b + 1) c (n + 1) =
       -a * gaussHypergeometricCoeff (a + 1) (b + 1) (c + 1) n := by
@@ -131,7 +133,9 @@ theorem contiguous_shift_b {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (hz : �
       -(a * z) * ₂F₁ (a + 1) (b + 1) (c + 1) z := by ring
   exact hL'.unique (hval ▸ hR)
 
-/-- Helper lemma for `contiguous_c`. -/
+/-- Coefficient form of the contiguous relation in `c`: for `c` not a non-positive integer,
+`c F_n(a, b; c) - (c - a) F_n(a, b; c + 1) - a F_n(a + 1, b; c + 1) = 0`, where `F_n` is the
+`n`-th Gauss coefficient. -/
 theorem gaussHypergeometricCoeff_contiguous_c {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (n : ℕ) :
     c * gaussHypergeometricCoeff a b c n - (c - a) * gaussHypergeometricCoeff a b (c + 1) n -
       a * gaussHypergeometricCoeff (a + 1) b (c + 1) n = 0 := by
@@ -357,7 +361,7 @@ theorem norm_term_le_majorant {a b c : ℂ} {z : ℂ} {α β : ℝ}
     norm_mul, norm_pow, Complex.norm_natCast]
   have hA := norm_ascPochhammer_eval_le ha n
   have hB := norm_ascPochhammer_eval_le hb n
-  have hG := norm_recip_Gamma_add_nat_le hre hm hΓ hn
+  have hG := norm_inv_Gamma_add_nat_le_inv_factorial_mul_inv hre hm hΓ hn
   have hf : (0 : ℝ) < n.factorial := by positivity
   have hf' : (0 : ℝ) < (n - N).factorial := by positivity
   calc ‖(ascPochhammer ℂ n).eval a‖ * ‖(ascPochhammer ℂ n).eval b‖ * ‖z‖ ^ n / n.factorial *
@@ -365,6 +369,48 @@ theorem norm_term_le_majorant {a b c : ℂ} {z : ℂ} {α β : ℝ}
       ≤ ‖(ascPochhammer ℂ n).eval (α : ℂ)‖ * ‖(ascPochhammer ℂ n).eval (β : ℂ)‖ * ‖z‖ ^ n /
           n.factorial * (((n - N).factorial : ℝ)⁻¹ * m⁻¹) := by gcongr
     _ = _ := by field_simp
+
+/-- **Local domination of the regularized Gauss series** along continuous parameter maps: for
+`‖z‖ < 1` and every `w₀` there are `N` and a summable `u` such that, for `w` near `w₀`, the
+terms of order `n ≥ N` of `𝐅(A w, B w; C w; z)` have norm at most `u n`. -/
+theorem eventually_norm_regularizedGaussHGFun_term_le {E : Type*} [TopologicalSpace E]
+    {A B C : E → ℂ} (hA : Continuous A) (hB : Continuous B) (hC : Continuous C) {z : ℂ}
+    (hz : ‖z‖ < 1) (w₀ : E) :
+    ∃ N : ℕ, ∃ u : ℕ → ℝ, Summable u ∧ ∀ᶠ w in 𝓝 w₀, ∀ n, N ≤ n →
+      ‖(ascPochhammer ℂ n).eval (A w) * (ascPochhammer ℂ n).eval (B w) * z ^ n / n.factorial *
+        (Gamma (C w + n))⁻¹‖ ≤ u n := by
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, 3 - (C w₀).re ≤ N := exists_nat_ge _
+  have hre0 : 2 ≤ (C w₀ + N).re := by
+    simp only [Complex.add_re, Complex.natCast_re]
+    linarith
+  obtain ⟨V, hVopen, hc₀V, hV⟩ := exists_open_norm_Gamma_add_nat_gt hre0
+  have hevA : ∀ᶠ w in 𝓝 w₀, ‖A w‖ < ‖A w₀‖ + 1 :=
+    hA.continuousAt.norm.eventually (gt_mem_nhds (by linarith))
+  have hevB : ∀ᶠ w in 𝓝 w₀, ‖B w‖ < ‖B w₀‖ + 1 :=
+    hB.continuousAt.norm.eventually (gt_mem_nhds (by linarith))
+  have hevC : ∀ᶠ w in 𝓝 w₀, (C w₀).re - 1 < (C w).re :=
+    (Complex.continuous_re.comp hC).continuousAt.eventually
+      (lt_mem_nhds (by show (C w₀).re - 1 < (C w₀).re; linarith))
+  have hevV : ∀ᶠ w in 𝓝 w₀, C w ∈ V := hC.continuousAt (hVopen.mem_nhds hc₀V)
+  set p := regularizedGaussHGFunSeries ((‖A w₀‖ + 1 : ℝ) : ℂ) ((‖B w₀‖ + 1 : ℝ) : ℂ) (1 - N)
+  have hz' : (‖z‖₊ : ENNReal) < p.radius := by
+    refine lt_of_lt_of_le ?_ (radius_regularizedGaussHGFunSeries_ge_one _ _ _)
+    rw [← ENNReal.coe_one, ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe, coe_nnNorm, NNReal.coe_one]
+    exact hz
+  have hm : 0 < ‖Gamma (C w₀ + N)‖ / 2 := by
+    have hpole : ∀ k : ℕ, C w₀ + N ≠ -k := fun k h => by
+      have := congrArg Complex.re h
+      simp only [Complex.neg_re, Complex.natCast_re] at this
+      linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+    have := norm_pos_iff.mpr (Gamma_ne_zero hpole)
+    positivity
+  refine ⟨N, fun n => (‖Gamma (C w₀ + N)‖ / 2)⁻¹ * (‖p n‖ * (‖z‖₊ : ℝ) ^ n),
+    (p.summable_norm_mul_pow hz').mul_left _, ?_⟩
+  filter_upwards [hevA, hevB, hevC, hevV] with w hAw hBw hCw hVw n hn
+  have hre : 1 ≤ (C w + N).re := by
+    simp only [Complex.add_re, Complex.natCast_re] at hre0 ⊢
+    linarith
+  simpa only [coe_nnNorm] using norm_term_le_majorant hAw.le hBw.le hre hm (hV _ hVw).le hn
 
 /-- The regularized Gauss function is entire along any entire curve in the parameter space
 (DLMF §15.2(ii)): for entire `A B C`, `w ↦ 𝐅(A w, B w; C w; z)` is entire when `‖z‖ < 1`. -/
@@ -384,43 +430,10 @@ theorem analyticOnNhd_regularizedGaussHypergeometricFun_comp {A B C : ℂ → �
   · intro w
     exact summable_regularizedGaussHypergeometricFun_term _ _ _ hz
   · intro w₀
-    obtain ⟨N, hN⟩ : ∃ N : ℕ, 3 - (C w₀).re ≤ N := exists_nat_ge _
-    have hre0 : 2 ≤ (C w₀ + N).re := by
-      simp only [Complex.add_re, Complex.natCast_re]
-      linarith
-    obtain ⟨V, hVopen, hc₀V, hV⟩ := exists_open_norm_Gamma_add_nat_gt hre0
-    have hevA : ∀ᶠ w in 𝓝 w₀, ‖A w‖ < ‖A w₀‖ + 1 :=
-      hA.continuous.continuousAt.norm.eventually (gt_mem_nhds (by linarith))
-    have hevB : ∀ᶠ w in 𝓝 w₀, ‖B w‖ < ‖B w₀‖ + 1 :=
-      hB.continuous.continuousAt.norm.eventually (gt_mem_nhds (by linarith))
-    have hevC : ∀ᶠ w in 𝓝 w₀, (C w₀).re - 1 < (C w).re :=
-      (Complex.continuous_re.comp hC.continuous).continuousAt.eventually
-        (lt_mem_nhds (by show (C w₀).re - 1 < (C w₀).re; linarith))
-    have hevV : ∀ᶠ w in 𝓝 w₀, C w ∈ V := hC.continuous.continuousAt (hVopen.mem_nhds hc₀V)
-    obtain ⟨U, hU, hUopen, hw₀U⟩ := eventually_nhds_iff.mp (hevA.and (hevB.and (hevC.and hevV)))
-    refine ⟨U, hUopen, hw₀U, N, ?_⟩
-    set p := regularizedGaussHGFunSeries ((‖A w₀‖ + 1 : ℝ) : ℂ) ((‖B w₀‖ + 1 : ℝ) : ℂ) (1 - N)
-      with hp
-    have hz' : (‖z‖₊ : ENNReal) < p.radius := by
-      refine lt_of_lt_of_le ?_ (radius_regularizedGaussHGFunSeries_ge_one _ _ _)
-      rw [← ENNReal.coe_one, ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe, coe_nnnorm, NNReal.coe_one]
-      exact hz
-    have hm : 0 < ‖Gamma (C w₀ + N)‖ / 2 := by
-      have hpole : ∀ k : ℕ, C w₀ + N ≠ -k := fun k h => by
-        have := congrArg Complex.re h
-        simp only [Complex.neg_re, Complex.natCast_re] at this
-        linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-      have := norm_pos_iff.mpr (Gamma_ne_zero hpole)
-      positivity
-    refine ⟨fun n => (‖Gamma (C w₀ + N)‖ / 2)⁻¹ * (‖p n‖ * (‖z‖₊ : ℝ) ^ n),
-      (p.summable_norm_mul_pow hz').mul_left _, ?_⟩
-    intro n hn w hw
-    obtain ⟨hAw, hBw, hCw, hVw⟩ := hU w hw
-    have hre : 1 ≤ (C w + N).re := by
-      simp only [Complex.add_re, Complex.natCast_re] at hre0 ⊢
-      linarith
-    simpa only [coe_nnnorm] using
-      norm_term_le_majorant hAw.le hBw.le hre hm (hV _ hVw).le hn
+    obtain ⟨N, u, hu, hev⟩ := eventually_norm_regularizedGaussHGFun_term_le hA.continuous
+      hB.continuous hC.continuous hz w₀
+    obtain ⟨U, hU, hUopen, hw₀U⟩ := eventually_nhds_iff.mp hev
+    exact ⟨U, hUopen, hw₀U, N, u, hu, fun n hn w hw => hU w hw n hn⟩
 
 /-- The regularized Gauss function is entire in the parameter `c` (DLMF §15.2(ii)). -/
 theorem analyticOnNhd_regularizedGaussHypergeometricFun_c (a b : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
@@ -631,9 +644,8 @@ theorem regularizedGaussHypergeometricFun_contiguous_shift_b (a b c : ℂ) {z : 
       field_simp [hΓ0, ne_zero_of_not_neg_nat hc]
       linear_combination h) c
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedGaussHGFun a b (-n) z
-= pochhammer a (n + 1) * pochhammer b (n + 1) / ((n + 1).factorial : ℂ) * z ^ (n + 1) * ₂F₁ (a + n +
-1) (b + n + 1) (n + 2) z`. -/
+/-- The regularized Gauss series at a non-positive integer `c = -n`, DLMF 15.2.3_5: for `‖z‖ < 1`,
+`𝐅(a, b; -n; z) = (a)ₙ₊₁ (b)ₙ₊₁ / (n + 1)! · zⁿ⁺¹ ₂F₁(a + n + 1, b + n + 1; n + 2; z)`. -/
 @[dlmf 15.2.E3_5]
 theorem regularized_at_neg_nat (a b : ℂ) (n : ℕ) {z : ℂ} (hz : ‖z‖ < 1) :
     regularizedGaussHGFun a b (-n) z =

@@ -5,18 +5,26 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.GaussSeries
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 import DLMF.Hypergeometric.FurtherTransformations.Quadratic
 
 /-!
 # The classical quadratic transformations as analytic germs
 
 Andrews, Askey and Roy, *Special Functions*, §3.1, (3.1.1) and (3.1.3),
-pp. 125–131 (synopsis AAR-3.1.1–3.1.3). Both sides use the branch equal
+pp. 125–131. Both sides use the branch equal
 to one for the elementary power at zero. Compatible continuation preserves
 these germ identities; disconnected simultaneous convergence regions are avoided.
 The proofs restrict the proved DLMF 15.8.13 and 15.8.16 transformations to a common
 neighborhood of zero, retaining the original lower-parameter exclusions.
+
+## Main results
+
+* `eventuallyEq_quadratic_well_poised`: The well-poised quadratic transformation as a coherent germ
+  at zero
+* `eventuallyEq_quadratic_double_lower`: The doubled-lower-parameter quadratic transformation as a
+  coherent germ at zero
 -/
 
 public noncomputable section

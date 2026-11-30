@@ -5,12 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Basic.RelatedNumbers
-public import DLMF.BernoulliEuler.GeneratingFunctions
-public import DLMF.Combinatorics.Stirling
-public import Pochhammer.PochhammerTransform
+public import Mathlib.Data.Nat.Fib.Basic
+public import Mathlib.NumberTheory.Bernoulli
+public import DLMFMathlib.NumberTheory.EulerPolynomials
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Combinatorics.Enumerative.Stirling
+import Pochhammer.PochhammerTransform
 import DLMFMathlib.NumberTheory.StirlingCongruences
-import DLMFMathlib.NumberTheory.BernoulliCongruences
+import DLMF.Combinatorics.Stirling.DefinitionsAndSeries
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Sequences of numbers related to Bernoulli and Euler numbers

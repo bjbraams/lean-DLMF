@@ -4,10 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMFMathlib.Analysis.Fourier.CosineKernelConvergence
+
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+import DLMFMathlib.Analysis.Fourier.CosineKernelConvergence
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.Tactic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+
 /-!
 # Integration of Fourier series
 

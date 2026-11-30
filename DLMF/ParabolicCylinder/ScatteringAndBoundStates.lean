@@ -5,18 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.Basic
 public import DLMFMathlib.Analysis.ODE.ConfiningQuantization
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import DLMF.ParabolicCylinder.Basic.Functions
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.Calculus.Deriv.Star
+import DLMF.ParabolicCylinder.Basic.WeberEquation
 
 /-!
 # Exact Weber scattering and two-end bound states
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §15,
-pp. 513–516, synopsis O-13.12. Scattering coefficients are Wronskians of
+pp. 513–516. Scattering coefficients are Wronskians of
 actual unit-flux solutions of the modified Weber equation; their values are not
 defined to be the desired logistic formulas. Mathlib's `Complex.Gamma_mul_Gamma_one_sub`
 evaluates the initial flux. Second-order uniqueness gives the connection between the two

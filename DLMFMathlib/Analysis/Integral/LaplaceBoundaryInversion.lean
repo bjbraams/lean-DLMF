@@ -5,7 +5,6 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
@@ -13,11 +12,11 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 # Laplace inversion on the line of absolute convergence
 
 Olver, *Asymptotics and Special Functions*, Chapter 8, Theorem 11.1,
-pp. 315–316, synopsis O-8.14. The inversion limit is symmetric and retains
+pp. 315–316. The inversion limit is symmetric and retains
 jumps. The inner integral is the defining unilateral Laplace transform.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Complex

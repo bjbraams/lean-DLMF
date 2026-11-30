@@ -6,10 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Bessel
-public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
-public import Mathlib.Tactic.CrossRefAttribute
-public import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # The regularized series `₀F̃₁`
@@ -55,8 +54,7 @@ theorem besselJ_eq_regularized (ν z : ℂ) :
   rw [besselJ, Multiset.empty_eq_zero, div_pow]
   norm_num
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedHGFunCoeff (∅ :
-Multiset ℂ) {c} n = 1 / (n ! * Gamma (c + n))`. -/
+/-- The coefficients of the regularized `₀F₁(; c; w)` are `1/(n! Γ(c + n))`. -/
 theorem regularizedHGFunCoeff_empty (c : ℂ) (n : ℕ) :
     regularizedHGFunCoeff (∅ : Multiset ℂ) {c} n = 1 / (n ! * Gamma (c + n)) := by
   simp [regularizedHGFunCoeff]
@@ -72,16 +70,18 @@ theorem hasFPowerSeriesOnBall_regularized0F1 (c : ℂ) :
   simpa only [hr] using (regularizedHGFunSeries ∅ {c}).hasFPowerSeriesOnBall
     (by rw [hr]; simp)
 
-/-- The function `(regularizedHGFun (∅ : Multiset ℂ) {c})` is analytic over `ℂ` at `z`. -/
+/-- The regularized `₀F̃₁(; c; ·)` is entire, for every complex `c`: Mathlib's
+`analyticAt_regularizedHGFun_zero`. -/
 theorem analyticAt_regularized0F1 (c z : ℂ) :
     AnalyticAt ℂ (regularizedHGFun (∅ : Multiset ℂ) {c}) z :=
-  (hasFPowerSeriesOnBall_regularized0F1 c).analyticAt_of_mem (by simp)
+  analyticAt_regularizedHGFun_zero z
 
-/-- The Maclaurin series of the regularized `₀F₁`, valid on all of `ℂ`. -/
+/-- The Maclaurin series of the regularized `₀F̃₁(; c; w)` converges to it for every complex `w`:
+TauCeti's `hasSum_regularizedHGFun` with `card ∅ ≤ card {c}`. -/
 theorem hasSum_regularized0F1 (c w : ℂ) :
     HasSum (fun n => regularizedHGFunCoeff (∅ : Multiset ℂ) {c} n * w ^ n)
       (regularizedHGFun (∅ : Multiset ℂ) {c} w) :=
-  HasFPowerSeriesOnBall.hasSum_mul_pow (hasFPowerSeriesOnBall_regularized0F1 c) (by simp)
+  hasSum_regularizedHGFun (by simp) w
 
 /-- The reciprocal Gamma recurrence avoids restrictions on the parameter. -/
 theorem regularized0F1_coeff_recurrence (c : ℂ) (n : ℕ) :
@@ -146,8 +146,7 @@ theorem regularized0F1_ode (c w : ℂ) :
   rw [h2, deriv_regularized0F1, regularized0F1_contiguous c w]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedHGFun (∅ : Multiset ℂ)
-{c} w = ∑' n : ℕ, w ^ n / n ! * (Gamma (c + n))⁻¹`. -/
+/-- The regularized `₀F₁(; c; w) = ∑_n w^n/(n! Γ(c + n))`. -/
 theorem regularized0F1_eq_tsum (c w : ℂ) :
     regularizedHGFun (∅ : Multiset ℂ) {c} w = ∑' n : ℕ, w ^ n / n ! * (Gamma (c + n))⁻¹ := by
   rw [(hasSum_regularized0F1 c w).tsum_eq.symm]
@@ -213,13 +212,6 @@ real argument, including exceptional lower parameters. -/
 theorem regularized0F1_ofReal_eq_re (c x : ℝ) :
     regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ) =
       (((regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ)).re : ℝ) : ℂ) := by
-  have hconj : conj (regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ)) =
-      regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ) := by
-    simpa only [conj_ofReal] using (regularized0F1_conj c (x : ℂ)).symm
-  have him : (regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (x : ℂ)).im = 0 := by
-    have hi := congrArg Complex.im hconj
-    simp only [conj_im] at hi
-    linarith
-  exact Complex.ext (by simp) (by simpa using him)
+  exact Complex.ext (by simp) (by simp)
 
 end DLMF.Bessel

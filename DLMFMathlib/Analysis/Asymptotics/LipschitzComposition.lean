@@ -5,11 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import Mathlib.Topology.EMetricSpace.Lipschitz
+public import Mathlib.Analysis.Asymptotics.Defs
+import Mathlib.Analysis.Asymptotics.Basic
+import Mathlib.Topology.MetricSpace.Lipschitz
+import Mathlib.Analysis.Normed.Field.Basic
 
 /-!
 # Lipschitz transfer of asymptotic errors
@@ -20,7 +20,7 @@ inverse-coordinate step in Olver, *Asymptotics and Special Functions*,
 Chapter 11, §6, pp. 405–408, after the perturbed Airy zero displacement estimate.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Asymptotics NNReal
 

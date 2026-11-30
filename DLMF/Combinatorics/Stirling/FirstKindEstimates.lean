@@ -5,11 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.Basic.Stirling
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-public import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.NumberTheory.Harmonic.Bounds
-import Mathlib.Algebra.Order.Ring.Pow
 import Mathlib.Analysis.PSeries
 
 /-!

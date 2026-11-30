@@ -6,16 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.NumberTheory.Basic.GeneratingFunctions
-public import DLMF.NumberTheory.Functions
-public import DLMF.NumberTheory.HeckeOperators
+import DLMF.NumberTheory.HeckeOperators
 public import DLMF.Partitions
-public import DLMF.Weierstrass.ModularFunctions
-public import DLMFMathlib.RingTheory.PowerSeriesEvaluation
-public import Mathlib.Algebra.Order.Field.GeomSum
-public import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
-public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
-public import TauCeti.NumberTheory.ModularForms.LevelOne.DiscriminantEigenform
-public import DLMF.Combinatorics.RestrictedPartitions
+public import DLMF.NumberTheory.Basic.Functions
+public import DLMF.Weierstrass.Basic.Modular
+import DLMF.Weierstrass.ModularFunctions
+import DLMFMathlib.RingTheory.PowerSeriesEvaluation
+import Mathlib.Algebra.Order.Field.GeomSum
+import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
+import TauCeti.NumberTheory.ModularForms.LevelOne.DiscriminantEigenform
 
 /-!
 # Unrestricted partitions (DLMF §27.14)
@@ -69,10 +68,14 @@ as the `n`th coefficient of the formal power series `X ∏_{m≥1} (1 - Xᵐ)²�
 integer valued by construction; the analytic generating function is `hasSum_ramanujanTau`.
 
 27.14.17 holds for every `𝒜 ∈ SL(2, ℤ)` (stronger than DLMF, which assumes `c > 0`).
-Ramanujan's congruences are `DLMF.Partitions.ramanujan_mod_five` etc. (tagged there). Lehmer's
+Ramanujan's congruences are `DLMF.NumberTheory.ramanujan_mod_five` etc. (tagged there). Lehmer's
 conjecture `τ(n) ≠ 0` is open and stated only as a proposition (`LehmerConjecture`); Lehmer's
 numerical verification bound is out of scope.
 
+Dedekind's functional equation 27.14.14 (`eta_transform`) is DLMF 23.18.5
+(`DLMF.Weierstrass.eta_smul`, derived from Tau Ceti's `TauCeti.ModularForm.eta_smul_of_c_pos`)
+with `s(-d, c) = -s(d, c)`, through the Dedekind-sum bridge
+`DLMF.Weierstrass.dedekindSum_eq_tauCeti_dedekindSum`.
 The multiplicativity of `τ` and 27.14.19 come from Tau Ceti's Hecke eigenform theory of `Δ`
 (`TauCeti.ModularForm.discriminant_qExpansion_coeff_mul`,
 `TauCeti.ModularForm.discriminant_qExpansion_coeff_prime_pow_add_two`), transported to
@@ -542,16 +545,23 @@ theorem eta_eq_eulerReciprocal (τ : ℂ) :
   push_cast
   ring
 
-/-- DLMF 27.14.14: for `a, b, c, d ∈ ℤ`, `ad - bc = 1`, `c > 0`,
+/-- DLMF 27.14.14 (Dedekind's functional equation): for `𝒜 = (a b; c d) ∈ SL(2, ℤ)` with
+`c > 0` and `τ` in the upper half-plane,
 `η((aτ + b)/(cτ + d)) = ε (-i(cτ + d))^{1/2} η(τ)` with
 `ε = exp(πi((a + d)/(12c) - s(d, c)))` and the principal square root. This is DLMF 23.18.5
-(`DLMF.Weierstrass.eta_smul`) with `s(-d, c) = -s(d, c)`. -/
+with `s(-d, c) = -s(d, c)`, and is derived from `DLMF.Weierstrass.eta_smul`. -/
 @[dlmf 27.14.E14]
 theorem eta_transform (A : SL(2, ℤ)) (hc : 0 < A 1 0) (τ : ℍ) :
     η (A • τ : ℍ) = cexp (π * I * (((A 0 0 + A 1 1 : ℤ) : ℂ) / (12 * (A 1 0 : ℂ)) -
         (DLMF.Weierstrass.dedekindSum (A 1 1) (A 1 0) : ℂ))) *
       (-I * ((A 1 0 : ℂ) * τ + A 1 1)) ^ (1 / 2 : ℂ) * η (τ : ℂ) := by
-  sorry
+  have hcop : IsCoprime (A 1 1) (A 1 0) := (A.isCoprime_row 1).symm
+  rw [DLMF.Weierstrass.eta_smul A hc τ, DLMF.Weierstrass.etaMultiplier,
+    DLMF.Weierstrass.dedekindSum_eq_tauCeti_dedekindSum hcop.neg_left,
+    DLMF.Weierstrass.dedekindSum_eq_tauCeti_dedekindSum hcop, TauCeti.dedekindSum_neg]
+  congr 3
+  push_cast
+  ring
 
 /-! ### §27.14(v) Divisibility properties -/
 
@@ -677,7 +687,7 @@ private lemma coeff_qExpansion_E6 (m : ℕ) :
 /-- The coefficients of `E₁₂ - E₆²` for `n ≥ 1`. -/
 private lemma coeff_qExpansion_e12SubE6Sq (n : ℕ) (hn : n ≠ 0) :
     (qExpansion 1 e12SubE6Sq).coeff n = (65520 / 691 : ℂ) * (σ 11 n : ℂ) -
-      ((∑ x ∈ Finset.antidiagonal n, e6Coeff x.1 * e6Coeff x.2 : ℤ) : ℂ) := by
+      ((∑ x ∈ Finset.HasAntidiagonal.antidiagonal n, e6Coeff x.1 * e6Coeff x.2 : ℤ) : ℂ) := by
   rw [qExpansion_e12SubE6Sq, map_sub, coeff_qExpansion_E12, PowerSeries.coeff_mul]
   simp [hn, coeff_qExpansion_E6]
 
@@ -728,7 +738,7 @@ theorem ramanujanTau_modEq (n : ℕ) : ramanujanTau n ≡ (σ 11 n : ℤ) [ZMOD 
   · simp [ramanujanTau]
   obtain ⟨c, hc⟩ := exists_coeff_e12SubE6Sq_eq_mul_ramanujanTau
   have h1 := hc 1
-  have hA1 : (∑ x ∈ Finset.antidiagonal 1, e6Coeff x.1 * e6Coeff x.2) = -1008 := by
+  have hA1 : (∑ x ∈ Finset.HasAntidiagonal.antidiagonal 1, e6Coeff x.1 * e6Coeff x.2) = -1008 := by
     simp [e6Coeff, Finset.Nat.antidiagonal_succ]
   rw [coeff_qExpansion_e12SubE6Sq 1 one_ne_zero, ramanujanTau_one, hA1] at h1
   have hc' : c = 65520 / 691 + 1008 := by
@@ -736,7 +746,7 @@ theorem ramanujanTau_modEq (n : ℕ) : ramanujanTau n ≡ (σ 11 n : ℤ) [ZMOD 
     linear_combination -h1
   have hn' := hc n
   rw [coeff_qExpansion_e12SubE6Sq n hn, hc'] at hn'
-  set A := ∑ x ∈ Finset.antidiagonal n, e6Coeff x.1 * e6Coeff x.2
+  set A := ∑ x ∈ Finset.HasAntidiagonal.antidiagonal n, e6Coeff x.1 * e6Coeff x.2
   have key : 65520 * (σ 11 n : ℤ) - 691 * A = 762048 * ramanujanTau n := by
     have : ((65520 * (σ 11 n : ℤ) - 691 * A : ℤ) : ℂ) =
         ((762048 * ramanujanTau n : ℤ) : ℂ) := by

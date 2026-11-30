@@ -6,17 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.Symmetric
-public import DLMF.EllipticIntegrals.Legendre
-public import DLMF.EllipticIntegrals.SymmetricAddition
-public import DLMF.EllipticIntegrals.LegendrePrincipalValue
-public import DLMF.EllipticIntegrals.LegendreSymmetricForms
-public import DLMF.EllipticIntegrals.SymmetricLegendreConnection
-public import DLMF.EllipticIntegrals.LegendreIdentities
-public import DLMF.EllipticIntegrals.Derivatives
-public import DLMF.EllipticIntegrals.Connection.ParameterChanges
-public import Carlson.TwoVariable.GaussHypergeometric
-public import DLMF.JacobiElliptic.Inverse
-public import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+public import DLMF.EllipticIntegrals.Basic.Legendre
+import DLMF.EllipticIntegrals.Legendre
+import DLMF.EllipticIntegrals.LegendrePrincipalValue
+import DLMF.EllipticIntegrals.LegendreSymmetricForms
+import DLMF.EllipticIntegrals.SymmetricLegendreConnection
+import DLMF.EllipticIntegrals.LegendreIdentities
+import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.Derivatives
+import DLMF.EllipticIntegrals.Connection.ParameterChanges
+import DLMF.EllipticIntegrals.SymmetricAddition.FirstAndSecondKinds
+import DLMFMathlib.Analysis.Integral.PrincipalValueLevelSets
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Legendre and Bulirsch symmetric integral relations
@@ -663,7 +664,6 @@ theorem bulirschEl1_eq_symmetricEllipticRF' {x : ℝ} {kc : ℂ} (hx : 0 < x)
     bulirschEl1 x kc = symmetricEllipticRF r (r + kc ^ 2) (r + 1) :=
   bulirschEl1_eq_symmetricEllipticRF_of_pos hx kc
 
-set_option linter.unusedVariables false in
 /-- DLMF 19.25.20: `el1(x, k_c) = R_F(r, r + k_c², r + 1)`, `r = 1/x²`, for real `x > 0` and
 `k_c² ∈ ℂ \ (-∞, 0]`. -/
 @[dlmf 19.25.E20]
@@ -773,8 +773,8 @@ theorem sqrt_mul_symmetricEllipticRF_eq_incompleteEllipticF {x y z : ℝ} (hx : 
 /-- DLMF 19.25.25 with 19.25.23: `(z - x)^{3/2} R_D(x, y, z) = (3/k²)(F(φ, k) - E(φ, k))`, under
 the assumptions of (19.25.24) and `y < z` (so that `k ≠ 0`; DLMF divides by `k²`). -/
 @[dlmf 19.25.E23, dlmf 19.25.E25]
-theorem symmetricEllipticRD_eq_incEllInt {x y z : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hyz : y < z)
-    (h0 : (x, y) ≠ (0, 0)) :
+theorem symmetricEllipticRD_eq_incompleteElliptic {x y z : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y)
+    (hyz : y < z) (h0 : (x, y) ≠ (0, 0)) :
     let φ := Real.arccos √(x / z)
     let k := √((z - y) / (z - x))
     (((z - x) ^ (3 / 2 : ℝ) : ℝ) : ℂ) * symmetricEllipticRD x y z =
@@ -805,8 +805,8 @@ theorem symmetricEllipticRD_eq_incEllInt {x y z : ℝ} (hx : 0 ≤ x) (hxy : x �
 `α² = (z - p)/(z - x) ≠ 0`, under the assumptions of (19.25.24) and `p > 0` (a Cauchy principal
 value when `α² sin² φ > 1`, i.e. `p < x`). -/
 @[dlmf 19.25.E23, dlmf 19.25.E26]
-theorem symmetricEllipticRJ_eq_incEllInt {x y z p : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hyz : y ≤ z)
-    (hxz : x < z) (h0 : (x, y) ≠ (0, 0)) (hp : 0 < p) (hpz : p ≠ z) :
+theorem symmetricEllipticRJ_eq_incompleteElliptic {x y z p : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y)
+    (hyz : y ≤ z) (hxz : x < z) (h0 : (x, y) ≠ (0, 0)) (hp : 0 < p) (hpz : p ≠ z) :
     let φ := Real.arccos √(x / z)
     let k := √((z - y) / (z - x))
     let α2 := (z - p) / (z - x)
@@ -846,8 +846,8 @@ theorem symmetricEllipticRJ_eq_incEllInt {x y z p : ℝ} (hx : 0 ≤ x) (hxy : x
 /-- DLMF 19.25.27 with 19.25.23: `2(z - x)^{-1/2} R_G(x, y, z) = E(φ, k) + cot² φ F(φ, k)
 + cot φ √(1 - k² sin² φ)`, under the assumptions of (19.25.24). -/
 @[dlmf 19.25.E23, dlmf 19.25.E27]
-theorem symmetricEllipticRG_eq_incEllInt {x y z : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hyz : y ≤ z)
-    (hxz : x < z) (h0 : (x, y) ≠ (0, 0)) :
+theorem symmetricEllipticRG_eq_incompleteElliptic {x y z : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y)
+    (hyz : y ≤ z) (hxz : x < z) (h0 : (x, y) ≠ (0, 0)) :
     let φ := Real.arccos √(x / z)
     let k := √((z - y) / (z - x))
     2 * (((z - x) ^ (-1 / 2 : ℝ) : ℝ) : ℂ) * symmetricEllipticRG x y z =

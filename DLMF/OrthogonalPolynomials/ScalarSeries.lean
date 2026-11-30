@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.ScalarSeries
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Scalar power series helpers

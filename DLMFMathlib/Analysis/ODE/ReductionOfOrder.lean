@@ -7,12 +7,11 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 import TauCeti.Analysis.Complex.Conformal.SimplyConnected
 import TauCeti.Analysis.Contour.Primitive
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
 
 /-!
 # Reduction of order for analytic second-order equations
@@ -24,7 +23,7 @@ The global primitives use `IsSimplyConnected.filledHull_subset` and
 `TauCeti.Contour.isExactOn_of_filledHull_subset` from pinned TauCeti.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter
 open scoped Topology
@@ -75,13 +74,11 @@ theorem reduction_of_order_of_primitives {D : Set ℂ} {p q u F G : ℂ → ℂ}
     field_simp [hne z hz]
     ring
 
--- Retain the original public base-point membership hypothesis.
-set_option linter.unusedVariables false in
 /-- Kristensson, §2.3.1, and Olver, Chapter 5, §1: on a simply connected
 nonvanishing-solution domain the two normalized analytic primitives exist and give
 a second solution with nowhere-zero Wronskian. -/
 theorem exists_reduction_of_order {D : Set ℂ} {p q u : ℂ → ℂ} {b : ℂ}
-    (hD : IsOpen D) (hsc : IsSimplyConnected D) (hb : b ∈ D)
+    (hD : IsOpen D) (hsc : IsSimplyConnected D)
     (hp : AnalyticOnNhd ℂ p D)
     (hu : AnalyticOnNhd ℂ u D) (hne : ∀ z ∈ D, u z ≠ 0)
     (hode : ∀ z ∈ D, deriv (deriv u) z + p z * deriv u z + q z * u z = 0) :

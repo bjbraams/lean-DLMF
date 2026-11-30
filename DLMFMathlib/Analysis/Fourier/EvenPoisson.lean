@@ -5,13 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.BoundedVariation.Sampling
-public import Mathlib.Analysis.Fourier.PoissonSummation
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
+public import Mathlib.Analysis.Fourier.FourierTransform
+import DLMFMathlib.Analysis.BoundedVariation.Sampling
 import DLMFMathlib.Analysis.Fourier.BoundedVariationPeriodization
 import DLMFMathlib.MeasureTheory.Integral.HalfLine
 import DLMFMathlib.Algebra.BigOperators
 import TauCeti.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Tactic
 
 /-!
 # Fourier transforms and Poisson summation for even extensions

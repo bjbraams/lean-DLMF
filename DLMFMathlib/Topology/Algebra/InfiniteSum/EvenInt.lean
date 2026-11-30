@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 public import Mathlib.Analysis.Normed.Field.Basic
-public import Mathlib.Analysis.Normed.Group.Uniform
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+import Mathlib.Analysis.Normed.Group.Uniform
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -15,14 +15,14 @@ import Mathlib.Tactic.LinearCombination
 
 An even summable sequence indexed by the integers is its central term plus twice
 its positive-index sum. Olver, *Asymptotics and Special Functions*, Chapter 2,
-Exercise 9.2, p. 59, uses this pairing for Bessel squares (synopsis O-2.23).
+Exercise 9.2, p. 59, uses this pairing for Bessel squares.
 The proof uses Mathlib's integer-to-natural decomposition of summable series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 /-- The positive-index sum of an even bilateral series is half the total minus the central term.
-Olver, Chapter 2, Exercise 9.2, synopsis O-2.23. -/
+Olver, Chapter 2, Exercise 9.2. -/
 theorem HasSum.nat_succ_of_even {K : Type*} [NormedField K] [CharZero K]
     [CompleteSpace K] {f : ℤ → K} {S : K} (hf : HasSum f S)
     (heven : ∀ n : ℤ, f (-n) = f n) :

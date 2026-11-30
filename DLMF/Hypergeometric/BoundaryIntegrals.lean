@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.IntegralRepresentations
-public import DLMF.Hypergeometric.Boundary
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Hypergeometric.Boundary
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Fractional integrals at the Gauss boundary
@@ -15,6 +17,11 @@ When the inner regularized Gauss series converges absolutely at one, its fractio
 integral on the unit interval can be evaluated termwise by beta moments and Gauss summation.
 This is the boundary form of DLMF 15.6.8 under `Re d > 0`, `Re(c-d) > 0`,
 `Re(d-a-b) > 0`.
+
+## Main results
+
+* `fractional_integral_one`: The fractional integral at `z = 1`, when the inner Gauss series is
+  absolutely convergent
 -/
 
 public noncomputable section

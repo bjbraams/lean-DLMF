@@ -6,20 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bessel.Basic.Definitions
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import DLMF.Bessel.KIntegralRep
 import DLMF.Bessel.LargeOrder
 import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 import DLMFMathlib.Analysis.Calculus.WeightedRayPrimitive
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic.NormNum.RealSqrt
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.Equation
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Power moments along modified Bessel rays

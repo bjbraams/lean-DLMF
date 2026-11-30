@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Modified.RadialSeries
-public import DLMF.Mathieu.FourierSeries
-public import DLMF.Bessel.RegularizedSeries
+public import DLMF.Mathieu.Modified.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.FourierSeries
+import DLMF.Mathieu.Modified.RadialSeries.IntegerCrossProducts
+import DLMF.Mathieu.Modified.CrossSeries
+import DLMF.Bessel.Basic.SecondKind
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMF.Bessel.Basic.WeberAndHankel
 
 /-!
 # Modified Mathieu functions at imaginary `h` (DLMF 28.24.6–28.24.13)
@@ -29,7 +35,7 @@ integer `k`), and the continued `H^{(1)}_μ(ih e^z)` through `K_μ(h e^z)` for `
 
 public noncomputable section
 
-open Complex hiding besselI
+open Complex
 open Set Filter
 open scoped Topology Real
 
@@ -164,6 +170,14 @@ private lemma I_pow_sq_eq_neg_one_pow (a : ℕ) : (I ^ a) ^ 2 = (-1 : ℂ) ^ a :
 private lemma neg_one_pow_sq_eq_one (a : ℕ) : ((-1 : ℂ) ^ a) ^ 2 = 1 := by
   rw [← pow_mul, mul_comm, pow_mul]; simp
 
+/-- The power facts used to clear denominators in the cross-product series 28.24.6–28.24.9:
+`(i^ℓ)² = (-1)^ℓ`, `((-1)^ℓ)² = ((-1)^s)² = 1`, and `(-1)^s, (-1)^m, i^s ≠ 0`. -/
+private lemma I_pow_sq_and_neg_one_pow_facts (ℓ s m : ℕ) :
+    (I ^ ℓ) ^ 2 = (-1 : ℂ) ^ ℓ ∧ ((-1 : ℂ) ^ ℓ) ^ 2 = 1 ∧ ((-1 : ℂ) ^ s) ^ 2 = 1 ∧
+      (-1 : ℂ) ^ s ≠ 0 ∧ (-1 : ℂ) ^ m ≠ 0 ∧ I ^ s ≠ 0 :=
+  ⟨I_pow_sq_eq_neg_one_pow ℓ, neg_one_pow_sq_eq_one ℓ, neg_one_pow_sq_eq_one s, by simp, by simp,
+    pow_ne_zero _ I_ne_zero⟩
+
 open DLMF.Bessel in
 /-- DLMF 28.24.6. -/
 theorem hasSum_modMathieuIe_even' (m s : ℕ) {h : ℝ} (hh : 0 < h)
@@ -191,14 +205,7 @@ theorem hasSum_modMathieuIe_even' (m s : ℕ) {h : ℝ} (hh : 0 < h)
       I_zpow_natCast_sub, I_zpow_natCast_add, I_zpow_neg_natCast_two_mul_eq_inv,
           neg_one_zpow_natCast_sub,
       neg_one_zpow_natCast_sub]
-    have h1 := I_pow_sq_eq_neg_one_pow ℓ
-    have h2 := I_pow_sq_eq_neg_one_pow s
-    have h3 := neg_one_pow_sq_eq_one ℓ
-    have h4 := neg_one_pow_sq_eq_one s
-    have h5 := neg_one_pow_sq_eq_one m
-    have hs0 : (-1 : ℂ) ^ s ≠ 0 := by simp
-    have hm0 : (-1 : ℂ) ^ m ≠ 0 := by simp
-    have hIs : I ^ s ≠ 0 := pow_ne_zero _ I_ne_zero
+    obtain ⟨h1, h3, h4, hs0, hm0, hIs⟩ := I_pow_sq_and_neg_one_pow_facts ℓ s m
     field_simp
     rw [h1, h4]
     linear_combination (-(mathieuFourierA (2 * m) (2 * ℓ) (h ^ 2) *
@@ -247,14 +254,7 @@ theorem hasSum_modMathieuIo_even' (m s : ℕ) {h : ℝ} (hh : 0 < h)
       besselJExp_intCast_I_mul, mathieuFourierB_even_neg_q, mathieuFourierB_even_neg_q,
       I_zpow_natCast_sub, zpow_natCast, I_zpow_neg_natCast, I_pow_two_mul_add_two,
       neg_one_zpow_natCast_sub, neg_one_zpow_natCast_sub, pow_add, pow_add, I_sq]
-    have h1 := I_pow_sq_eq_neg_one_pow ℓ
-    have h2 := I_pow_sq_eq_neg_one_pow s
-    have h3 := neg_one_pow_sq_eq_one ℓ
-    have h4 := neg_one_pow_sq_eq_one s
-    have h5 := neg_one_pow_sq_eq_one m
-    have hs0 : (-1 : ℂ) ^ s ≠ 0 := by simp
-    have hm0 : (-1 : ℂ) ^ m ≠ 0 := by simp
-    have hIs : I ^ s ≠ 0 := pow_ne_zero _ I_ne_zero
+    obtain ⟨h1, -, h4, hs0, hm0, hIs⟩ := I_pow_sq_and_neg_one_pow_facts ℓ s m
     field_simp
     rw [h1, h4]
     rcases neg_one_pow_eq_or ℂ ℓ with e | e <;> rw [e] <;> ring
@@ -287,14 +287,7 @@ theorem hasSum_modMathieuIe_odd' (m s : ℕ) {h : ℝ} (hh : 0 < h)
       besselJExp_intCast_I_mul, mathieuFourierA_odd_neg_q, mathieuFourierA_odd_neg_q,
       I_zpow_natCast_sub, zpow_natCast, I_zpow_neg_natCast, I_pow_two_mul_add_one,
       neg_one_zpow_natCast_sub, neg_one_zpow_natCast_sub, pow_add, pow_add, pow_one]
-    have h1 := I_pow_sq_eq_neg_one_pow ℓ
-    have h2 := I_pow_sq_eq_neg_one_pow s
-    have h3 := neg_one_pow_sq_eq_one ℓ
-    have h4 := neg_one_pow_sq_eq_one s
-    have h5 := neg_one_pow_sq_eq_one m
-    have hs0 : (-1 : ℂ) ^ s ≠ 0 := by simp
-    have hm0 : (-1 : ℂ) ^ m ≠ 0 := by simp
-    have hIs : I ^ s ≠ 0 := pow_ne_zero _ I_ne_zero
+    obtain ⟨h1, -, h4, hs0, hm0, hIs⟩ := I_pow_sq_and_neg_one_pow_facts ℓ s m
     field_simp
     rw [h1, h4]
     rcases neg_one_pow_eq_or ℂ ℓ with e | e <;> rw [e] <;> ring
@@ -327,14 +320,7 @@ theorem hasSum_modMathieuIo_odd' (m s : ℕ) {h : ℝ} (hh : 0 < h)
       besselJExp_intCast_I_mul, mathieuFourierB_odd_neg_q, mathieuFourierB_odd_neg_q,
       I_zpow_natCast_sub, zpow_natCast, I_zpow_neg_natCast, I_pow_two_mul_add_one,
       neg_one_zpow_natCast_sub, neg_one_zpow_natCast_sub, pow_add, pow_add, pow_one]
-    have h1 := I_pow_sq_eq_neg_one_pow ℓ
-    have h2 := I_pow_sq_eq_neg_one_pow s
-    have h3 := neg_one_pow_sq_eq_one ℓ
-    have h4 := neg_one_pow_sq_eq_one s
-    have h5 := neg_one_pow_sq_eq_one m
-    have hs0 : (-1 : ℂ) ^ s ≠ 0 := by simp
-    have hm0 : (-1 : ℂ) ^ m ≠ 0 := by simp
-    have hIs : I ^ s ≠ 0 := pow_ne_zero _ I_ne_zero
+    obtain ⟨h1, -, h4, hs0, hm0, hIs⟩ := I_pow_sq_and_neg_one_pow_facts ℓ s m
     field_simp
     rw [h1, h4]
     rcases neg_one_pow_eq_or ℂ ℓ with e | e <;> rw [e] <;> ring
@@ -422,16 +408,7 @@ theorem hasSum_modMathieuKe_even' (m s : ℕ) {h : ℝ} (hh : 0 < h)
       I_zpow_neg_two_mul_natCast, I_zpow_two_mul_natCast,
       mathieuFourierA_even_neg_q, mathieuFourierA_even_neg_q, neg_one_zpow_natCast_sub,
       neg_one_zpow_natCast_sub]
-    have h1 := I_pow_sq_eq_neg_one_pow ℓ
-    have h2 := I_pow_sq_eq_neg_one_pow s
-    have h3 := neg_one_pow_sq_eq_one ℓ
-    have h4 := neg_one_pow_sq_eq_one s
-    have h5 := neg_one_pow_sq_eq_one m
     have hs0 : (-1 : ℂ) ^ s ≠ 0 := by simp
-    have hm0 : (-1 : ℂ) ^ m ≠ 0 := by simp
-    have hl0 : (-1 : ℂ) ^ ℓ ≠ 0 := by simp
-    have hIs : I ^ s ≠ 0 := pow_ne_zero _ I_ne_zero
-    have hIl : I ^ ℓ ≠ 0 := pow_ne_zero _ I_ne_zero
     field_simp
     rcases neg_one_pow_eq_or ℂ m with e | e <;> rcases neg_one_pow_eq_or ℂ ℓ with e' | e' <;>
       simp only [e, e', pow_succ] <;> ring
@@ -468,16 +445,7 @@ theorem hasSum_modMathieuKo_even' (m s : ℕ) {h : ℝ} (hh : 0 < h)
       I_zpow_neg_two_mul_natCast_add_two, I_zpow_two_mul_natCast_add_two,
       mathieuFourierB_even_neg_q, mathieuFourierB_even_neg_q, neg_one_zpow_natCast_sub,
       neg_one_zpow_natCast_sub]
-    have h1 := I_pow_sq_eq_neg_one_pow ℓ
-    have h2 := I_pow_sq_eq_neg_one_pow s
-    have h3 := neg_one_pow_sq_eq_one ℓ
-    have h4 := neg_one_pow_sq_eq_one s
-    have h5 := neg_one_pow_sq_eq_one m
     have hs0 : (-1 : ℂ) ^ s ≠ 0 := by simp
-    have hm0 : (-1 : ℂ) ^ m ≠ 0 := by simp
-    have hl0 : (-1 : ℂ) ^ ℓ ≠ 0 := by simp
-    have hIs : I ^ s ≠ 0 := pow_ne_zero _ I_ne_zero
-    have hIl : I ^ ℓ ≠ 0 := pow_ne_zero _ I_ne_zero
     field_simp
     rcases neg_one_pow_eq_or ℂ m with e | e <;> rcases neg_one_pow_eq_or ℂ ℓ with e' | e' <;>
       simp only [e, e', pow_succ] <;> ring
@@ -515,16 +483,7 @@ theorem hasSum_modMathieuKe_odd' (m s : ℕ) {h : ℝ} (hh : 0 < h)
       I_zpow_neg_two_mul_natCast_add_one, I_zpow_two_mul_natCast_add_one,
       mathieuFourierA_odd_neg_q, mathieuFourierA_odd_neg_q, neg_one_zpow_natCast_sub,
       neg_one_zpow_natCast_sub]
-    have h1 := I_pow_sq_eq_neg_one_pow ℓ
-    have h2 := I_pow_sq_eq_neg_one_pow s
-    have h3 := neg_one_pow_sq_eq_one ℓ
-    have h4 := neg_one_pow_sq_eq_one s
-    have h5 := neg_one_pow_sq_eq_one m
     have hs0 : (-1 : ℂ) ^ s ≠ 0 := by simp
-    have hm0 : (-1 : ℂ) ^ m ≠ 0 := by simp
-    have hl0 : (-1 : ℂ) ^ ℓ ≠ 0 := by simp
-    have hIs : I ^ s ≠ 0 := pow_ne_zero _ I_ne_zero
-    have hIl : I ^ ℓ ≠ 0 := pow_ne_zero _ I_ne_zero
     field_simp
     rcases neg_one_pow_eq_or ℂ m with e | e <;> rcases neg_one_pow_eq_or ℂ ℓ with e' | e' <;>
       simp only [e, e', pow_succ] <;> ring
@@ -561,16 +520,7 @@ theorem hasSum_modMathieuKo_odd' (m s : ℕ) {h : ℝ} (hh : 0 < h)
       I_zpow_neg_two_mul_natCast_add_one, I_zpow_two_mul_natCast_add_one,
       mathieuFourierB_odd_neg_q, mathieuFourierB_odd_neg_q, neg_one_zpow_natCast_sub,
       neg_one_zpow_natCast_sub]
-    have h1 := I_pow_sq_eq_neg_one_pow ℓ
-    have h2 := I_pow_sq_eq_neg_one_pow s
-    have h3 := neg_one_pow_sq_eq_one ℓ
-    have h4 := neg_one_pow_sq_eq_one s
-    have h5 := neg_one_pow_sq_eq_one m
     have hs0 : (-1 : ℂ) ^ s ≠ 0 := by simp
-    have hm0 : (-1 : ℂ) ^ m ≠ 0 := by simp
-    have hl0 : (-1 : ℂ) ^ ℓ ≠ 0 := by simp
-    have hIs : I ^ s ≠ 0 := pow_ne_zero _ I_ne_zero
-    have hIl : I ^ ℓ ≠ 0 := pow_ne_zero _ I_ne_zero
     field_simp
     rcases neg_one_pow_eq_or ℂ m with e | e <;> rcases neg_one_pow_eq_or ℂ ℓ with e' | e' <;>
       simp only [e, e', pow_succ] <;> ring

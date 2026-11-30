@@ -5,11 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.Jacobi
-public import DLMF.Lame.Basic
-public import DLMF.Mathieu.Basic.SpectralExistence
-import Mathlib.Tactic.Basify
-import Mathlib.Tactic.ENatToNat
+public import DLMF.Mathieu.Basic.Functions
+public import DLMF.Lame.Basic.SpectralData
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import DLMF.Elliptic.Complete
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import DLMF.Elliptic.Basic.Jacobi
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Lamé functions: special cases and limiting forms (DLMF §29.5)
@@ -61,6 +64,11 @@ namespace DLMF.Lame
 @[expose]
 def IsZeroModulusSolution (h : ℝ) (w : ℝ → ℝ) : Prop :=
   Differentiable ℝ w ∧ ∀ x, HasDerivAt (deriv w) (-h * w x) x
+
+/-- `IsZeroModulusSolution` holds exactly when its defining condition holds. -/
+theorem isZeroModulusSolution_iff (h : ℝ) (w : ℝ → ℝ) :
+    IsZeroModulusSolution h w ↔
+      Differentiable ℝ w ∧ ∀ x, HasDerivAt (deriv w) (-h * w x) x := Iff.rfl
 
 /-- At `k = 0` Lamé's equation is `w'' + h w = 0`. -/
 private lemma isLameSolution_modulus_zero_iff {h ν : ℝ} {w : ℝ → ℝ} :
@@ -187,10 +195,20 @@ private lemma exists_eq_two_mul_add_one_of_cos_mul_pi_div_two_eq_zero {s : ℝ} 
 def zeroModulusEigenfunction (N : ℕ) (oddK : Bool) (x : ℝ) : ℝ :=
   if oddK then Real.sin (N * (π / 2 - x)) else Real.cos (N * (π / 2 - x))
 
+/-- The defining formula of `zeroModulusEigenfunction`. -/
+theorem zeroModulusEigenfunction_def (N : ℕ) (oddK : Bool) (x : ℝ) :
+    zeroModulusEigenfunction N oddK x =
+      if oddK then Real.sin (N * (π / 2 - x)) else Real.cos (N * (π / 2 - x)) := rfl
+
 /-- The derivative of `zeroModulusEigenfunction`. -/
 @[expose]
 def zeroModulusEigenfunctionDeriv (N : ℕ) (oddK : Bool) (x : ℝ) : ℝ :=
   if oddK then -(N * Real.cos (N * (π / 2 - x))) else N * Real.sin (N * (π / 2 - x))
+
+/-- The defining formula of `zeroModulusEigenfunctionDeriv`. -/
+theorem zeroModulusEigenfunctionDeriv_def (N : ℕ) (oddK : Bool) (x : ℝ) :
+    zeroModulusEigenfunctionDeriv N oddK x =
+      if oddK then -(N * Real.cos (N * (π / 2 - x))) else N * Real.sin (N * (π / 2 - x)) := rfl
 
 /-- `zeroModulusEigenfunction N oddK` has derivative `zeroModulusEigenfunctionDeriv N oddK`, whose
 derivative is `-N² zeroModulusEigenfunction`. -/

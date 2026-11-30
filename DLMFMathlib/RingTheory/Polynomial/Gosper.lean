@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.RingTheory.Polynomial.Basic
-public import Mathlib.Algebra.Polynomial.FieldDivision
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.RingTheory.Coprime.Basic
 
 /-!
 # Gosper's polynomial antidifference criterion
@@ -16,7 +16,7 @@ A rational certificate is represented by numerator and denominator polynomials.
 This keeps both shifted denominators and every cancellation explicit.
 -/
 
-@[expose] public section
+public section
 
 namespace Polynomial
 
@@ -24,7 +24,7 @@ variable {K : Type*} [Field K] [CharZero K]
 
 /-- Gosper's normalized rational antidifference exists precisely when the polynomial
 certificate equation is solvable. Andrews–Askey–Roy, *Special Functions*, §3.10,
-pp. 163–166 (synopsis AAR-3.10–3.12). The dispersion condition is imposed for
+pp. 163–166. The dispersion condition is imposed for
 all nonnegative integer shifts, and the rational identity is cleared of denominators. -/
 theorem exists_gosper_rational_iff_polynomial (p q r : K[X])
     (hp : p ≠ 0) (hq : q ≠ 0) (hr : r ≠ 0)

@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.DifferentialEquations.Cuspoid
+public import DLMF.CoalescingSaddles.AuxiliaryData
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.CoalescingSaddles.DifferentialEquations.Cuspoid
+import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
 
 /-!
 # Moments of the hyperbolic umbilic integral

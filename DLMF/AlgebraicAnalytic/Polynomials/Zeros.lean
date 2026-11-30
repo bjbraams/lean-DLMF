@@ -8,10 +8,11 @@ module
 public import DLMF.AlgebraicAnalytic.Polynomials.Basic
 public import Mathlib.Algebra.Polynomial.RuleOfSigns
 import DLMFMathlib.Algebra.Polynomial.DescartesParity
-public import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
-public import Mathlib.RingTheory.RootsOfUnity.Complex
-public import TauCeti.FieldTheory.GaloisGroups.Resolvent.Quartic.Discriminant
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import TauCeti.FieldTheory.GaloisGroups.Resolvent.Quartic.Discriminant
 
 /-!
 # Zeros of polynomials (DLMF §1.11)
@@ -530,7 +531,7 @@ theorem hurwitzDet_three (f : ℝ[X]) :
 /-- DLMF §1.11(v), **Hurwitz criterion**: a real polynomial `f` of degree `n` (`a_n ≠ 0`) is
 stable iff `a₀ ≠ 0`, `D_{2k} > 0` for `k = 1, …, ⌊n/2⌋` (that is, `2k ≤ n`), and
 `sign D_{2k+1} = sign a₀` for `k = 0, 1, …, ⌊(n-1)/2⌋` (that is, `2k + 1 ≤ n`; the range is empty
-for `n = 0`). (Checked numerically on random polynomials of degrees 1–7.) -/
+for `n = 0`). -/
 @[dlmf 1.11.v]
 theorem isStablePolynomial_iff_hurwitz {f : ℝ[X]} (hf : f ≠ 0) :
     IsStablePolynomial f ↔ f.coeff 0 ≠ 0 ∧

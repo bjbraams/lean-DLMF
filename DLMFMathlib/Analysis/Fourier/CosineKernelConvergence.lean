@@ -4,13 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
+
 public import DLMFMathlib.Analysis.Fourier.CosinePartialSumKernel
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
-public import DLMFMathlib.Analysis.Fourier.DirichletJordan
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
+import DLMFMathlib.Analysis.Fourier.DirichletJordan
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
-import Mathlib.Analysis.BoundedVariation
-import Mathlib.Tactic
-import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Reparam
+
 /-!
 # Convergence of the cosine partial-sum kernel
 

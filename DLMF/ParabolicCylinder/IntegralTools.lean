@@ -5,8 +5,26 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.Relations
+import DLMF.ParabolicCylinder.Relations
 public import DLMF.Confluent.TricomiLaplace
+public import DLMF.ParabolicCylinder.Basic.Functions
+public import DLMF.Core.Basic
+import DLMF.ParabolicCylinder.ElementaryProperties
+import DLMF.ParabolicCylinder.EquationAndIntegrals
+import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.Elementary.ElementaryValueTools
+import DLMF.Confluent.IntegralRepresentations.BarnesAndConnections
+import DLMF.Confluent.IntegralRepresentations.Barnes
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Gamma.MellinBarnes
+import DLMF.Gamma.VerticalBounds
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import ComplexAnalysis.HalfPlane
 
 /-!
 # Tools for the parabolic cylinder Laplace and Barnes integrals (DLMF 12.5.2–12.5.3, 12.5.8)
@@ -26,10 +44,12 @@ and 12.5.8 of `U(a,z)` and the integrals DLMF 12.12.1–12.12.2.
 
 * `CylinderIntegrals.differentiableOn_laplaceIntegral`: `CylinderIntegrals.laplaceIntegral c p` is
   holomorphic on the slit plane.
-* `CylinderIntegrals.U_real_2`, `CylinderIntegrals.U_real_3`: DLMF 12.5.2–12.5.3 for real positive
+* `CylinderIntegrals.parabolicCylinderU_eq_mul_laplaceIntegral`,
+  `CylinderIntegrals.parabolicCylinderU_eq_laplaceIntegral`: DLMF 12.5.2–12.5.3 for real positive
   argument.
 * `CylinderIntegrals.eq_of_real`: the identity theorem on the right half-plane.
-* `CylinderIntegrals.integrand_1`, `CylinderIntegrals.integrand_2`, `CylinderIntegrals.laplace_two`:
+* `CylinderIntegrals.integrand_exp_neg_sq_div_four_eq`,
+  `CylinderIntegrals.integrand_exp_neg_three_sq_div_four_eq`, `CylinderIntegrals.laplace_two`:
   the integrands of DLMF 12.12.1–12.12.2 as Laplace kernels of Kummer's `U`, and the value at
   `z = 2`.
 * `CylinderIntegrals.barnesIntegrand_real`: DLMF 12.5.8 for real positive argument.
@@ -76,15 +96,6 @@ theorem CylinderIntegrals.add_mem_slitPlane {w : ℂ} (hw : w ∈ slitPlane) {t 
   rcases hw with h | h
   · left; nlinarith
   · right; simpa using h
-
-/-- The square of a point of the right half-plane lies in the slit plane. -/
-theorem CylinderIntegrals.sq_mem_slitPlane {z : ℂ} (hz : 0 < z.re) : z^2 ∈ slitPlane := by
-  rw [mem_slitPlane_iff]
-  by_cases h : z.im = 0
-  · left; simp [sq, h]; nlinarith
-  · right; simp only [sq, mul_im]
-    have := mul_ne_zero hz.ne' h
-    intro h'; apply this; linarith
 
 /-- Near a point of the slit plane, `w + 2t` (`t ≥ 0`) stays uniformly away from `0`. -/
 theorem CylinderIntegrals.norm_add_ge {w₀ : ℂ} (hw₀ : w₀ ∈ slitPlane) :
@@ -294,7 +305,8 @@ theorem CylinderIntegrals.sq_cpow_neg_half {x : ℝ} (hx : 0 < x) : ((x^2:ℝ):�
   rw [show (-1/2:ℂ) = -(1/2) by ring, cpow_neg, CylinderIntegrals.sq_cpow_half hx]
 
 /-- DLMF 12.5.2 for real positive argument. -/
-theorem CylinderIntegrals.U_real_2 {a : ℂ} (ha : -1/2 < a.re) {x : ℝ} (hx : 0 < x) :
+theorem CylinderIntegrals.parabolicCylinderU_eq_mul_laplaceIntegral {a : ℂ} (ha : -1/2 < a.re)
+    {x : ℝ} (hx : 0 < x) :
     parabolicCylinderU a x = x * exp (-(x:ℂ)^2/4) / Gamma (a/2+1/4) *
         CylinderIntegrals.laplaceIntegral (a/2+1/4) (-a/2-3/4) (x^2) := by
   have hα : 0 < (a/2+1/4).re := by simp; linarith
@@ -316,7 +328,8 @@ theorem CylinderIntegrals.U_real_2 {a : ℂ} (ha : -1/2 < a.re) {x : ℝ} (hx : 
     ((2:ℂ)^(-(1/4:ℂ)-a/2) * key + x * h2)
 
 /-- DLMF 12.5.3 for real positive argument. -/
-theorem CylinderIntegrals.U_real_3 {a : ℂ} (ha : -3/2 < a.re) {x : ℝ} (hx : 0 < x) :
+theorem CylinderIntegrals.parabolicCylinderU_eq_laplaceIntegral {a : ℂ} (ha : -3/2 < a.re) {x : ℝ}
+    (hx : 0 < x) :
     parabolicCylinderU a x = exp (-(x:ℂ)^2/4) / Gamma (a/2+3/4) *
         CylinderIntegrals.laplaceIntegral (a/2+3/4) (-a/2-1/4) (x^2) := by
   have hα : 0 < (a/2+3/4).re := by simp; linarith
@@ -346,12 +359,7 @@ theorem CylinderIntegrals.eq_of_real {f g : ℂ → ℂ} (hf : DifferentiableOn 
   have hU : IsOpen {z : ℂ | 0 < z.re} := isOpen_lt continuous_const continuous_re
   have hfreq : ∃ᶠ w in 𝓝[≠] (1 : ℂ), f w = g w := by
     have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (1 : ℝ)) (𝓝[≠] (1 : ℂ)) := by
-      apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-      · have := (continuous_ofReal.tendsto (1 : ℝ)).mono_left
-          (nhdsWithin_le_nhds (s := ({1}ᶜ : Set ℝ)))
-        rwa [ofReal_one] at this
-      · filter_upwards [self_mem_nhdsWithin] with r hr
-        simpa using hr
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     apply ht.frequently
     apply Eventually.frequently
     filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one' ℝ))] with r hr
@@ -363,7 +371,7 @@ theorem CylinderIntegrals.eq_of_real {f g : ℂ → ℂ} (hf : DifferentiableOn 
 theorem CylinderIntegrals.differentiableOn_comp {c : ℂ} (hc : 0 < c.re) (p : ℂ) :
     DifferentiableOn ℂ (fun z : ℂ => CylinderIntegrals.laplaceIntegral c p (z^2)) {z | 0 < z.re} :=
   (CylinderIntegrals.differentiableOn_laplaceIntegral hc p).comp (differentiableOn_id.pow 2)
-    (fun _ hz => CylinderIntegrals.sq_mem_slitPlane hz)
+    (fun _ hz => Complex.sq_mem_slitPlane_of_re_pos hz)
 
 
 /-- `𝐅(a,b;c;0) = 1/Γ(c)` for every `c` (both sides vanish at the poles of `Γ`). -/
@@ -405,7 +413,7 @@ theorem CylinderIntegrals.sq_cpow {t : ℝ} (ht : 0 < t) (s : ℂ) : ((t^2:ℝ):
   push_cast; ring_nf
 
 /-- The integrand of DLMF 12.12.1 in terms of the Laplace kernel of Kummer's `U`. -/
-theorem CylinderIntegrals.integrand_1 (μ a : ℂ) {t : ℝ} (ht : 0 < t) :
+theorem CylinderIntegrals.integrand_exp_neg_sq_div_four_eq (μ a : ℂ) {t : ℝ} (ht : 0 < t) :
     exp (-t^2/4) * (t:ℂ)^(μ-1) * parabolicCylinderU a t =
       (2:ℂ)^(-(1/4)-a/2) * (2:ℂ)^(μ/2-1) *
         ((t:ℂ) * tricomiLaplaceKernel (a/2+1/4) (μ/2) (1/2) 1 (t^2/2)) := by
@@ -427,7 +435,7 @@ theorem CylinderIntegrals.integrand_1 (μ a : ℂ) {t : ℝ} (ht : 0 < t) :
     (t:ℂ)^(2*(μ/2-1)) * kummerU (a/2+1/4) (1/2) ((t^2/2:ℝ):ℂ)) * e3
 
 /-- The integrand of DLMF 12.12.2 in terms of the Laplace kernel of Kummer's `U` at `z = 2`. -/
-theorem CylinderIntegrals.integrand_2 (μ a : ℂ) {t : ℝ} (ht : 0 < t) :
+theorem CylinderIntegrals.integrand_exp_neg_three_sq_div_four_eq (μ a : ℂ) {t : ℝ} (ht : 0 < t) :
     exp (-3*t^2/4) * (t:ℂ)^(μ-1) * parabolicCylinderU a t =
       (2:ℂ)^(-(1/4)-a/2) * (2:ℂ)^(μ/2-1) *
         ((t:ℂ) * tricomiLaplaceKernel (a/2+1/4) (μ/2) (1/2) 2 (t^2/2)) := by

@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Identities.CarlsonTools
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Hypergeometric.Identities.CarlsonTools
+import DLMF.Hypergeometric.EulerIntegral
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Dougall's bilateral sum

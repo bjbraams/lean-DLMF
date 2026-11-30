@@ -10,8 +10,12 @@ public import DLMF.OrthogonalPolynomials.JacobiDarbouxKernel
 public import DLMF.AsymptoticApproximations.Sums.Basic
 import DLMF.AsymptoticApproximations.Sums.Darboux
 import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
+import DLMF.OrthogonalPolynomials.Series.HermiteGenerating
 import DLMFMathlib.Analysis.Complex.BoundarySquareRoot
-import Mathlib.Tactic
+import DLMF.AsymptoticApproximations.Sums.LegendreDarboux
+import DLMFMathlib.Analysis.Complex.LaurentPowerSeries
+import DLMF.Hypergeometric.Saalschutz
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Darboux's method for the Jacobi generating function

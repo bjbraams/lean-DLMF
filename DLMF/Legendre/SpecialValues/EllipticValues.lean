@@ -5,7 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.SpecialValues.HalfOrders
+public import DLMF.Legendre.Basic.Associated
+public import DLMF.Elliptic.Basic.Integrals
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import DLMF.Elliptic.AGM
+import DLMF.Elliptic.Complete
+import DLMF.Legendre.Connections
+import DLMF.Legendre.Laplace
+import DLMF.Legendre.Associated.ConjugationAndValues
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Hypergeometric.Derivatives
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Legendre functions with equal degree and order and elliptic values

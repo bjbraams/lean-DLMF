@@ -7,13 +7,15 @@ module
 
 public import DLMF.Theta.Basic.PowerSeries
 public import DLMF.Theta.Basic.Definitions
-public import DLMF.Elliptic.Basic.Theta
 import DLMF.Theta.PowerSeries.ShiftedLattice
 import DLMF.Theta.PowerSeries.ThetaOne
-import DLMF.Theta.Identities
-import DLMF.Theta.ZeroValues
 import DLMF.JacobiElliptic.QuarterPeriods
-import Mathlib.Analysis.Analytic.Uniqueness
+import DLMF.Theta.Identities.AdditionAndLanden
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Theta.Basic.Analytic
+import DLMF.Elliptic.Basic.ThetaPeriodicity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # The logarithmic power series of the second Jacobi theta function

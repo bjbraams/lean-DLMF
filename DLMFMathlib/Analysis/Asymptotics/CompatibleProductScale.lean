@@ -5,20 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Products on compatible asymptotic scales
 
-Olver, *Asymptotics and Special Functions*, Chapter 1, §10, pp. 24–26,
-synopsis O-1.16. Multiplication is asserted only when the scale has the displayed
+Olver, *Asymptotics and Special Functions*, Chapter 1, §10, pp. 24–26.
+Multiplication is asserted only when the scale has the displayed
 multiplicative compatibility; it is not an arbitrary-scale rule. Compatibility reduces the
 scale to powers of its first term, so the proof reuses the formal power-series product
 theorem `HasAsymptoticPowerSeries.mul` and Mathlib's antidiagonal coefficient formula.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 open scoped Topology
@@ -26,7 +27,7 @@ open scoped Topology
 namespace Asymptotics
 
 /-- Cauchy multiplication on a multiplicatively compatible asymptotic scale.
-Olver, Chapter 1, §10, synopsis O-1.16. -/
+Olver, Chapter 1, §10. -/
 theorem HasAsymptoticExpansion.mul_of_compatible_scale {α K : Type*} [NormedField K]
     {l : Filter α} {φ : ℕ → α → K} {a b : ℕ → K} {f g : α → K}
     (hφ : IsAsymptoticScale l φ) (hzero : φ 0 =ᶠ[l] fun _ => 1)
@@ -47,8 +48,7 @@ theorem HasAsymptoticExpansion.mul_of_compatible_scale {α K : Type*} [NormedFie
   have hg' : HasAsymptoticPowerSeries l (φ 1) (PowerSeries.mk b) g := by
     simpa only [HasAsymptoticPowerSeries, PowerSeries.coeff_mk] using hg.congr_scale hpow
   have h := (hf'.mul hw hg').congr_scale (fun n => (hpow n).symm)
-  apply h.congr_coeff
-  funext n
+  refine h.congr_coeff fun n => ?_
   simp only [PowerSeries.coeff_mul, PowerSeries.coeff_mk]
   exact Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => a i * b j) n
 

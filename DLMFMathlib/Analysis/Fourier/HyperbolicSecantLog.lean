@@ -5,11 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Fourier.HyperbolicSecant
-public import Mathlib.Analysis.SpecialFunctions.FrullaniIntegral
-public import Mathlib.Analysis.Calculus.DSlope
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import TauCeti.Analysis.SpecialFunctions.Hyperbolic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import DLMFMathlib.Analysis.Fourier.HyperbolicSecant
+import Mathlib.Analysis.SpecialFunctions.FrullaniIntegral
+import Mathlib.Analysis.Calculus.DSlope
+import TauCeti.Analysis.SpecialFunctions.Hyperbolic
+import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
 /-!
 # A logarithmic hyperbolic secant integral
@@ -24,7 +26,7 @@ singularity at zero and exponential decay at both infinities.
 * `Real.integral_sinh_div_three_div_mul_cosh`: its integral is `log 3`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology

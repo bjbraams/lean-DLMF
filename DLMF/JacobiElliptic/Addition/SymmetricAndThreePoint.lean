@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
   -/
 module
 
-public import DLMF.JacobiElliptic.Addition.ThetaAndQuotients
+public import DLMF.JacobiElliptic.PeriodsPolesZeros
+public import DLMF.JacobiElliptic.QuarterPeriodShifts
+import DLMF.JacobiElliptic.Addition.ThetaAndQuotients
 import DLMF.JacobiElliptic.Addition.FourPoint
 import DLMF.JacobiElliptic.Addition.FourPointAlgebra
 import DLMF.JacobiElliptic.Addition.FourPointPeriod
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.SeriesAndZeros
+import DLMF.JacobiElliptic.Basic.Properties
 
 /-!
 # Symmetric and three-point Jacobi addition formulas
@@ -29,9 +35,13 @@ and the constant three-point and four-point expressions (DLMF 22.8.24–22.8.27)
   points where the functions involved are finite.
 * `jacobiSnCnDnk_add_sub`: the addition formulas at `u + v` and `u - v` with the common
   denominator.
-* `jacobi_det_sum_zero`, `jacobi_prod_sum_zero`: the four-point identities DLMF 22.8.19–22.8.21
+* `det_jacobiSn_jacobiCn_jacobiDn_one_eq_zero_of_sum_eq_zero`,
+  `prod_jacobiSn_jacobiCn_jacobiDn_relation_of_sum_eq_zero`: the four-point identities DLMF
+  22.8.19–22.8.21
   for `z₁ + z₂ + z₃ + z₄ = 0`.
-* `jacobi_det_sum_two_K`, `jacobi_det_sum_two_K'`: corrected forms of DLMF 22.8.22–22.8.23.
+* `det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK`,
+  `det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK'`: corrected forms of DLMF
+  22.8.22–22.8.23.
 * `jacobiSnCnDnk_two_mul_completeEllipticK_div_three`: the values at `2K/3` and `4K/3`.
 * `jacobiDnThreePointExpr_const`: DLMF 22.8.24–22.8.25, proved from the values at `2K/3` and
   the addition theorem.
@@ -42,7 +52,8 @@ and the constant three-point and four-point expressions (DLMF 22.8.24–22.8.27)
 **Correction.** DLMF 22.8.23 as printed (columns `sn cn, cn dn, cn, dn` with
 `z₁ + z₂ + z₃ + z₄ = 2K`) fails numerically (e.g. `k = 0.6`, determinant `≈ -0.107 + 0.033i`).
 Replacing the third column by `sn`, or the second by `sn dn`, gives true identities; both are
-stated (`jacobi_det_sum_two_K`, `jacobi_det_sum_two_K'`).
+stated (`det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK`,
+`det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK'`).
   -/
 
 public section
@@ -326,7 +337,8 @@ private lemma one_sub_sq_mul_jacobiSn_sq_mul_jacobiSn_sq_ne_zero {k : ℂ}
     · exact hp' h
     · exact hm' h
 
-/-- The stated relation follows from the given hypotheses: `IsJacobiRegular .n (-v) k`. -/
+/-- Regularity of the denominator letter `n` is preserved by `v ↦ -v`, since the theta function of
+`n` is even. -/
 private lemma isJacobiRegular_n_neg {k : ℂ} {v : ℂ} (hv : IsJacobiRegular .n v k) : IsJacobiRegular
     .n (-v) k := by
   unfold IsJacobiRegular at *
@@ -365,15 +377,17 @@ theorem jacobiSnCnDnk_add_sub {k : ℂ} (hk : k ∈ jacobiModulusDomain) {u v : 
   · rw [a2]; ring
   · rw [a3]; ring
 
-/-- Nonvanishing under the stated hypotheses: `jacobiPQ p q z k ≠ 0`. -/
+/-- For distinct letters `p ≠ q`, the quotient `pq(z, k)` does not vanish at a point where both
+theta functions of `p` and `q` are nonzero. -/
 private lemma jacobiPQ_ne_zero_of_regular {p q : JacobiLetter} (hpq : p ≠ q) {z k : ℂ}
     (hp : IsJacobiRegular p z k) (hq : IsJacobiRegular q z k) : jacobiPQ p q z k ≠ 0 := by
   unfold jacobiPQ jacobiGlaisher
   simp only [hpq, ↓reduceIte]
   exact div_ne_zero hp hq
 
-/-- The stated relation follows from the given hypotheses:
-`IsJacobiRegular r (z + completeEllipticK k) k ↔ IsJacobiRegular r.swapK z k`. -/
+/-- The quarter-period shift `z ↦ z + K` exchanges the letters by `JacobiLetter.swapK` (DLMF Table
+22.4.3): `p` is regular at `z + K` if and only if `swapK p` is regular at `z`, for
+`k ∈ jacobiModulusDomain`. -/
 theorem isJacobiRegular_add_completeEllipticK_iff {k : ℂ} (hk : k ∈ jacobiModulusDomain)
     (r : JacobiLetter) (z : ℂ) :
     IsJacobiRegular r (z + completeEllipticK k) k ↔ IsJacobiRegular r.swapK z k := by
@@ -386,8 +400,8 @@ theorem isJacobiRegular_add_completeEllipticK_iff {k : ℂ} (hk : k ∈ jacobiMo
   exact ⟨fun h => right_ne_zero_of_mul h,
     fun h => mul_ne_zero (jacobiLetterMultiplierK_ne_zero hτ r) h⟩
 
-/-- The stated relation follows from the given hypotheses: `IsJacobiRegular .n (z + 2 *
-completeEllipticK k) k ↔ IsJacobiRegular .n z k`. -/
+/-- The letter `n` is regular at `z + 2K` if and only if it is regular at `z`, for
+`k ∈ jacobiModulusDomain`. -/
 theorem isJacobiRegular_n_add_two_mul_completeEllipticK_iff {k : ℂ}
     (hk : k ∈ jacobiModulusDomain) (z : ℂ) :
     IsJacobiRegular .n (z + 2 * completeEllipticK k) k ↔ IsJacobiRegular .n z k := by
@@ -422,17 +436,15 @@ theorem jacobiThetaTau_real_mul_pi_ne_zero {τ : ℂ} (hτ : 0 < τ.im) (r : ℝ
   · intro hr; rw [Ne, h1]; rintro ⟨m, n, h⟩
     exact hr m (key m n (by rw [h]; push_cast; ring)).2
 
-/-- Identity under the stated parameter and domain assumptions:
-`jacobiThetaArgument (c * completeEllipticK k) k = ((c / 2 : ℝ) : ℂ) * π`. -/
+/-- For real `c`, the theta argument of `cK` is `(c/2)π`, for `k ∈ jacobiModulusDomain`. -/
 private lemma jacobiThetaArgument_real_mul_completeEllipticK {k : ℂ}
     (hk : k ∈ jacobiModulusDomain) (c : ℝ) :
     jacobiThetaArgument (c * completeEllipticK k) k = ((c / 2 : ℝ) : ℂ) * π := by
   have hK := completeEllipticK_ne_zero hk
   rw [jacobiThetaArgument]; push_cast; field_simp
 
-/-- Nonvanishing under the stated hypotheses: `IsJacobiRegular .n (c * completeEllipticK k) k ∧
-IsJacobiRegular .d (c * completeEllipticK k) k ∧ ((∀ m : ℤ, c / 2 ≠ m) → IsJacobiRegular .s (c *
-completeEllipticK k) k)`. -/
+/-- At a real multiple `cK` of the quarter period, the letters `n` and `d` are regular, and so is
+`s` when `c/2` is not an integer; `k ∈ jacobiModulusDomain`. -/
 private lemma isJacobiRegular_real_mul_completeEllipticK {k : ℂ}
     (hk : k ∈ jacobiModulusDomain) (c : ℝ) :
     IsJacobiRegular .n (c * completeEllipticK k) k ∧
@@ -492,11 +504,11 @@ theorem jacobiSnCnDnk_two_mul_completeEllipticK_div_three {k : ℂ} (hk : k ∈ 
   refine ⟨hna, hnb, hsa', vs, vc, vd, hD, E1, ?_⟩
   linear_combination -d2 - jacobiCn a k * E1
 
-/-- Nonvanishing under the stated hypotheses: `k ≠ 0`. -/
+/-- A modulus in `jacobiModulusDomain` is nonzero. -/
 theorem ne_zero_of_mem_jacobiModulusDomain {k : ℂ} (hk : k ∈ jacobiModulusDomain) : k ≠ 0 := by
   rintro rfl; simp [jacobiModulusDomain] at hk
 
-/-- Nonvanishing under the stated hypotheses: `jacobiDn (2 * completeEllipticK k / 3) k ≠ 0`. -/
+/-- `dn(2K/3, k) ≠ 0` for `k ∈ jacobiModulusDomain`. -/
 theorem jacobiDn_two_mul_completeEllipticK_div_three_ne_zero {k : ℂ}
     (hk : k ∈ jacobiModulusDomain) :
     jacobiDn (2 * completeEllipticK k / 3) k ≠ 0 := by
@@ -515,7 +527,8 @@ private lemma jacobiSn_sq_add_jacobiCn_sq_and_of_regular {k : ℂ}
 /-- DLMF 22.8.19–22.8.20: if `z₁ + z₂ + z₃ + z₄ = 0` then
 `det [sn zⱼ, cn zⱼ, dn zⱼ, 1] = 0` (at points where `sn, cn, dn` are finite). -/
 @[dlmf 22.8.E19, dlmf 22.8.E20]
-theorem jacobi_det_sum_zero {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fin 4 → ℂ)
+theorem det_jacobiSn_jacobiCn_jacobiDn_one_eq_zero_of_sum_eq_zero
+    {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fin 4 → ℂ)
     (hz : z 0 + z 1 + z 2 + z 3 = 0) (hreg : ∀ j, IsJacobiRegular .n (z j) k) :
     Matrix.det (Matrix.of fun i : Fin 4 =>
       ![jacobiSn (z i) k, jacobiCn (z i) k, jacobiDn (z i) k, 1]) = 0 := by
@@ -524,7 +537,8 @@ theorem jacobi_det_sum_zero {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fin 
 /-- DLMF 22.8.21: if `z₁ + z₂ + z₃ + z₄ = 0` then
 `k'² - k'²k² ∏ sn zⱼ + k² ∏ cn zⱼ - ∏ dn zⱼ = 0`. -/
 @[dlmf 22.8.E19, dlmf 22.8.E21]
-theorem jacobi_prod_sum_zero {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fin 4 → ℂ)
+theorem prod_jacobiSn_jacobiCn_jacobiDn_relation_of_sum_eq_zero
+    {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fin 4 → ℂ)
     (hz : z 0 + z 1 + z 2 + z 3 = 0) (hreg : ∀ j, IsJacobiRegular .n (z j) k) :
     jacobiComodulus k ^ 2 - jacobiComodulus k ^ 2 * k ^ 2 * ∏ j, jacobiSn (z j) k +
       k ^ 2 * ∏ j, jacobiCn (z j) k - ∏ j, jacobiDn (z j) k = 0 := by
@@ -540,7 +554,8 @@ Corrected from the printed DLMF formula: with the printed third column `cn zⱼ`
 is nonzero (≈ -0.107 + 0.033i at `k = 0.6`); with `sn zⱼ` it vanishes. -/
 @[dlmf 22.8.E22,
   dlmf 22.8.E23 "corrected: printed third column cn z_j replaced by sn z_j"]
-theorem jacobi_det_sum_two_K {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fin 4 → ℂ)
+theorem det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK
+    {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fin 4 → ℂ)
     (hz : z 0 + z 1 + z 2 + z 3 = 2 * completeEllipticK k)
         (hreg : ∀ j, IsJacobiRegular .n (z j) k) :
     Matrix.det (Matrix.of fun i : Fin 4 =>
@@ -553,10 +568,11 @@ theorem jacobi_det_sum_two_K {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fin
 `det [sn zⱼ cn zⱼ, sn zⱼ dn zⱼ, cn zⱼ, dn zⱼ] = 0`.
 Corrected from the printed DLMF formula: the printed determinant (second column `cn zⱼ dn zⱼ`)
 is nonzero numerically; with second column `sn zⱼ dn zⱼ` it vanishes (an alternative to
-`jacobi_det_sum_two_K`). -/
+`det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK`). -/
 @[dlmf 22.8.E22,
   dlmf 22.8.E23 "corrected: printed second column cn z_j dn z_j replaced by sn z_j dn z_j"]
-theorem jacobi_det_sum_two_K' {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fin 4 → ℂ)
+theorem det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK'
+    {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : Fin 4 → ℂ)
     (hz : z 0 + z 1 + z 2 + z 3 = 2 * completeEllipticK k)
         (hreg : ∀ j, IsJacobiRegular .n (z j) k) :
     Matrix.det (Matrix.of fun i : Fin 4 =>
@@ -890,6 +906,15 @@ theorem jacobiDn_four_point {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z₁ z�
   have e₁ : z₁ = z₃ + completeEllipticK k := by linear_combination h₁ + h₂
   have e₂ : z₂ = z₄ + completeEllipticK k := by linear_combination h₂ + h₃
   exact ⟨e₁ ▸ jacobiDn_add_K_mul hk hn₃ hd₃, e₂ ▸ jacobiDn_add_K_mul hk hn₄ hd₄⟩
+
+@[deprecated (since := "2026-11-28")] alias jacobi_det_sum_zero :=
+  det_jacobiSn_jacobiCn_jacobiDn_one_eq_zero_of_sum_eq_zero
+@[deprecated (since := "2026-11-28")] alias jacobi_prod_sum_zero :=
+  prod_jacobiSn_jacobiCn_jacobiDn_relation_of_sum_eq_zero
+@[deprecated (since := "2026-11-28")] alias jacobi_det_sum_two_K :=
+  det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK
+@[deprecated (since := "2026-11-28")] alias jacobi_det_sum_two_K' :=
+  det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK'
 
 end DLMF.JacobiElliptic
 

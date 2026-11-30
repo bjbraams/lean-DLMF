@@ -5,9 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.RingTheory.Binomial
 public import DLMF.BernoulliEuler.Basic.HigherOrder
 
@@ -53,6 +51,11 @@ def variationalOperator {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (
     (f : ℝ → E) : ℝ :=
   ∫ t in a..b, ‖deriv f t‖
 
+/-- The defining formula of `variationalOperator`. -/
+theorem variationalOperator_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (a b : ℝ)
+    (f : ℝ → E) :
+    variationalOperator a b f = ∫ t in a..b, ‖deriv f t‖ := rfl
+
 /-- The coefficient `[τⁿ] (P(τ)/p₀)^β` of the binomial series, where `P(τ) = ∑ pₖ τᵏ` with
 `p₀ ≠ 0`: `(P/p₀)^β = ∑ₖ (β choose k) (P/p₀ - 1)ᵏ`, and `P/p₀ - 1` has no constant term, so only
 `k ≤ n` contributes to `[τⁿ]`. -/
@@ -91,6 +94,11 @@ def laplaceCoeff (L₀ : ℂ) (p q : ℕ → ℂ) (lam mu : ℂ) (s : ℕ) : ℂ
   mu⁻¹ * Complex.exp (-((lam + s) / mu) * L₀) *
     ∑ j ∈ range (s + 1), q j * binomSeriesCoeff p (-((lam + s) / mu)) (s - j)
 
+/-- The defining formula of `laplaceCoeff`. -/
+theorem laplaceCoeff_def (L₀ : ℂ) (p q : ℕ → ℂ) (lam mu : ℂ) (s : ℕ) :
+    laplaceCoeff L₀ p q lam mu s = mu⁻¹ * Complex.exp (-((lam + s) / mu) * L₀) *
+      ∑ j ∈ range (s + 1), q j * binomSeriesCoeff p (-((lam + s) / mu)) (s - j) := rfl
+
 /-- DLMF 2.4.3, 2.4.6: the truncated inversion integral
 `(2πi)⁻¹ ∫_{σ-iη}^{σ+iη} e^{tz} Q(z) dz = (2π)⁻¹ ∫_{-η}^{η} e^{t(σ+iτ)} Q(σ+iτ) dτ`
 (path `z = σ + iτ`, `dz = i dτ`). -/
@@ -98,6 +106,11 @@ def laplaceCoeff (L₀ : ℂ) (p q : ℕ → ℂ) (lam mu : ℂ) (s : ℕ) : ℂ
 def bromwichPartialIntegral (Q : ℂ → ℂ) (σ t η : ℝ) : ℂ :=
   ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
     ∫ τ in -η..η, Complex.exp (t * (σ + τ * Complex.I)) * Q (σ + τ * Complex.I)
+
+/-- The defining formula of `bromwichPartialIntegral`. -/
+theorem bromwichPartialIntegral_def (Q : ℂ → ℂ) (σ t η : ℝ) :
+    bromwichPartialIntegral Q σ t η = ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+      ∫ τ in -η..η, Complex.exp (t * (σ + τ * Complex.I)) * Q (σ + τ * Complex.I) := rfl
 
 /-- DLMF 2.3.21: `Pₛ(t) = ((1/p'(t)) d/dt)ˢ (q(t)/p'(t))`, `s = 0, 1, 2, …`. -/
 @[expose,
@@ -115,11 +128,20 @@ requirement stated before 2.3.26 that `t = 0` correspond to `w = 0` under 2.3.27
 def bleisteinA (p : ℝ → ℝ → ℝ) (α : ℝ) : ℝ :=
   if 0 ≤ α then Real.sqrt (2 * p α 0 - 2 * p α α) else -Real.sqrt (2 * p α 0 - 2 * p α α)
 
+/-- The defining formula of `bleisteinA`. -/
+theorem bleisteinA_def (p : ℝ → ℝ → ℝ) (α : ℝ) :
+    bleisteinA p α =
+      if 0 ≤ α then Real.sqrt (2 * p α 0 - 2 * p α α) else -Real.sqrt (2 * p α 0 - 2 * p α α) := rfl
+
 /-- DLMF 2.3.26: `b(α) = p(α, 0)`. -/
 @[expose,
   dlmf 2.3.E26]
 def bleisteinB (p : ℝ → ℝ → ℝ) (α : ℝ) : ℝ :=
   p α 0
+
+/-- The defining formula of `bleisteinB`. -/
+theorem bleisteinB_def (p : ℝ → ℝ → ℝ) (α : ℝ) :
+    bleisteinB p α = p α 0 := rfl
 
 /-- DLMF 2.3.27: the new variable `w = a(α) ± (2p(α,t) - 2p(α,α))^{1/2}`, upper sign for
 `t > α`, lower sign for `t < α` (at `t = α` both give `w = a`); DLMF writes
@@ -130,11 +152,21 @@ def bleisteinW (p : ℝ → ℝ → ℝ) (α t : ℝ) : ℝ :=
   if α ≤ t then bleisteinA p α + Real.sqrt (2 * p α t - 2 * p α α)
   else bleisteinA p α - Real.sqrt (2 * p α t - 2 * p α α)
 
+/-- The defining formula of `bleisteinW`. -/
+theorem bleisteinW_def (p : ℝ → ℝ → ℝ) (α t : ℝ) :
+    bleisteinW p α t = if α ≤ t then bleisteinA p α + Real.sqrt (2 * p α t - 2 * p α α)
+      else bleisteinA p α - Real.sqrt (2 * p α t - 2 * p α α) := rfl
+
 /-- DLMF 2.3.33: `Fₛ(y) = ∫₀^∞ exp(-½τ² + yτ) (τ - y)ˢ τ^{λ-1} dτ` (`λ > 0`). -/
 @[expose,
   dlmf 2.3.E33]
 def bleisteinF (lam : ℝ) (s : ℕ) (y : ℝ) : ℝ :=
   ∫ τ in Set.Ioi (0 : ℝ), Real.exp (-(τ ^ 2 / 2) + y * τ) * (τ - y) ^ s * τ ^ (lam - 1)
+
+/-- The defining formula of `bleisteinF`. -/
+theorem bleisteinF_def (lam : ℝ) (s : ℕ) (y : ℝ) :
+    bleisteinF lam s y =
+      ∫ τ in Set.Ioi (0 : ℝ), Real.exp (-(τ ^ 2 / 2) + y * τ) * (τ - y) ^ s * τ ^ (lam - 1) := rfl
 
 /-- The power `(γ(u) - a)^ν = |γ(u) - a|^ν e^{iνθ(u)}` along a path with the branch `θ` of
 `ph(γ(u) - a)` (DLMF §2.4(iii)(a)). -/
@@ -142,11 +174,21 @@ def bleisteinF (lam : ℝ) (s : ℕ) (y : ℝ) : ℝ :=
 def pathPow (γ : ℝ → ℂ) (θ : ℝ → ℝ) (a ν : ℂ) (u : ℝ) : ℂ :=
   (‖γ u - a‖ : ℂ) ^ ν * Complex.exp (ν * (θ u * Complex.I))
 
+/-- The defining formula of `pathPow`. -/
+theorem pathPow_def (γ : ℝ → ℂ) (θ : ℝ → ℝ) (a ν : ℂ) (u : ℝ) :
+    pathPow γ θ a ν u = (‖γ u - a‖ : ℂ) ^ ν * Complex.exp (ν * (θ u * Complex.I)) := rfl
+
 /-- The scale `z^{-ν} e^{-zp(a)}` for `z = r e^{iθ}`, written in polar coordinates
 `(r, θ)` so that `z^{-ν} = r^{-ν} e^{-iνθ}` (DLMF 2.4.12). -/
 @[expose]
 def polarScale (pa : ℂ) (ν : ℂ) (rθ : ℝ × ℝ) : ℂ :=
   Complex.exp (-(rθ.1 * Complex.exp (rθ.2 * Complex.I)) * pa) * (rθ.1 : ℂ) ^ (-ν) *
     Complex.exp (-ν * (rθ.2 * Complex.I))
+
+/-- The defining formula of `polarScale`. -/
+theorem polarScale_def (pa : ℂ) (ν : ℂ) (rθ : ℝ × ℝ) :
+    polarScale pa ν rθ =
+      Complex.exp (-(rθ.1 * Complex.exp (rθ.2 * Complex.I)) * pa) * (rθ.1 : ℂ) ^ (-ν) *
+      Complex.exp (-ν * (rθ.2 * Complex.I)) := rfl
 
 end DLMF.AsymptoticApproximations

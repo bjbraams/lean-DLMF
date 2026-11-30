@@ -6,15 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
-public import DLMF.OrthogonalPolynomials.Basic.Classical
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.RingTheory.Polynomial.Chebyshev
 
 /-!
 # Fractional Jacobi transforms with a rational weight
 
-Andrews, Askey and Roy, *Special Functions*, Theorem 6.7.2(c)–(d), pp. 314–315
-(synopsis AAR-6.7.1–6.7.4). The polynomial continuation is used throughout;
+Andrews, Askey and Roy, *Special Functions*, Theorem 6.7.2(c)–(d), pp. 314–315. The polynomial
+continuation is used throughout;
 normalization is at the endpoint from which the fractional integral is taken.
 Positive real-part conditions are the precise local endpoint conditions.
 -/
@@ -26,10 +25,15 @@ open scoped Classical
 
 namespace DLMF.OrthogonalPolynomials
 
-/-- The right-endpoint fractional transform with the rational Jacobi weight.
-Andrews–Askey–Roy, *Special Functions*, Theorem 6.7.2(c), pp. 314–315
-(synopsis AAR-6.7.1–6.7.4). This complex-parameter form uses principal powers
-of positive real bases, and includes the book's real-parameter statement. -/
+/-- The right-endpoint fractional integral of a Jacobi polynomial against the rational
+weight `(1 - t)^α (1 + t)^{-(n + α + μ + 1)}`: for `Re α > -1`, `Re μ > 0` and `-1 < x < 1`,
+`(1 - x)^{α + μ} (1 + x)^{-(n + α + 1)} P_n^{(α + μ, β)}(x) / P_n^{(α + μ, β)}(1)` equals
+`2^μ Γ(α + μ + 1) / (Γ(α + 1) Γ(μ))` times the integral over `(x, 1)` of
+`(1 - t)^α P_n^{(α, β)}(t) / P_n^{(α, β)}(1) (1 + t)^{-(n + α + μ + 1)} (t - x)^{μ - 1}`,
+and the integrand is integrable. Andrews–Askey–Roy, *Special Functions*, Theorem 6.7.2(c),
+p. 314. The book states it for real parameters; here `α`, `β`, `μ` are complex and all powers
+are principal powers of positive real bases. The exponents of `1 + x` and `1 + t` do not
+contain `β`. -/
 theorem jacobiExtended_fractional_integral_weighted {α β μ : ℂ}
     (hα : -1 < α.re) (hμ : 0 < μ.re) (n : ℕ) {x : ℝ}
     (hx : x ∈ Set.Ioo (-1) 1) :
@@ -37,17 +41,21 @@ theorem jacobiExtended_fractional_integral_weighted {α β μ : ℂ}
       jacobiExtended a b n 1
     IntervalIntegrable (fun t : ℝ =>
       (1 - t : ℂ) ^ α * R α β t /
-        (1 + t : ℂ) ^ (n + α + β + μ + 1) * (t - x : ℂ) ^ (μ - 1)) volume x 1 ∧
-    (1 - x : ℂ) ^ (α + μ) / (1 + x : ℂ) ^ (n + α + β + 1) * R (α + μ) β x =
+        (1 + t : ℂ) ^ (n + α + μ + 1) * (t - x : ℂ) ^ (μ - 1)) volume x 1 ∧
+    (1 - x : ℂ) ^ (α + μ) / (1 + x : ℂ) ^ (n + α + 1) * R (α + μ) β x =
       (2 : ℂ) ^ μ * Gamma (α + μ + 1) / (Gamma (α + 1) * Gamma μ) *
         ∫ t : ℝ in x..1, (1 - t : ℂ) ^ α * R α β t /
-          (1 + t : ℂ) ^ (n + α + β + μ + 1) * (t - x : ℂ) ^ (μ - 1) := by
+          (1 + t : ℂ) ^ (n + α + μ + 1) * (t - x : ℂ) ^ (μ - 1) := by
   sorry
 
-/-- Reflection gives the corresponding left-endpoint rational-weight transform.
-Andrews–Askey–Roy, *Special Functions*, Theorem 6.7.2(d), pp. 314–315
-(synopsis AAR-6.7.1–6.7.4). The quotient is normalized at `-1`, so reflection
-introduces no additional parity factor. -/
+/-- The left-endpoint fractional integral of a Jacobi polynomial against the rational
+weight `(1 + t)^β (1 - t)^{-(n + β + μ + 1)}`: for `Re β > -1`, `Re μ > 0` and `-1 < x < 1`,
+`(1 + x)^{β + μ} (1 - x)^{-(n + β + 1)} P_n^{(α, β + μ)}(x) / P_n^{(α, β + μ)}(-1)` equals
+`2^μ Γ(β + μ + 1) / (Γ(β + 1) Γ(μ))` times the integral over `(-1, x)` of
+`(1 + t)^β P_n^{(α, β)}(t) / P_n^{(α, β)}(-1) (1 - t)^{-(n + β + μ + 1)} (x - t)^{μ - 1}`,
+and the integrand is integrable. Andrews–Askey–Roy, *Special Functions*, Theorem 6.7.2(d),
+p. 314, which normalizes by `P_n^{(β + μ, α)}(1)`; normalizing at `-1` gives the same quotient,
+because `P_n^{(a, b)}(-1) = (-1)^n P_n^{(b, a)}(1)`. Complex parameters, principal powers. -/
 theorem jacobiExtended_fractional_integral_weighted_left {α β μ : ℂ}
     (hβ : -1 < β.re) (hμ : 0 < μ.re) (n : ℕ) {x : ℝ}
     (hx : x ∈ Set.Ioo (-1) 1) :
@@ -55,17 +63,17 @@ theorem jacobiExtended_fractional_integral_weighted_left {α β μ : ℂ}
       jacobiExtended a b n (-1)
     IntervalIntegrable (fun t : ℝ =>
       (1 + t : ℂ) ^ β * R α β t /
-        (1 - t : ℂ) ^ (n + α + β + μ + 1) * (x - t : ℂ) ^ (μ - 1)) volume (-1) x ∧
-    (1 + x : ℂ) ^ (β + μ) / (1 - x : ℂ) ^ (n + α + β + 1) * R α (β + μ) x =
+        (1 - t : ℂ) ^ (n + β + μ + 1) * (x - t : ℂ) ^ (μ - 1)) volume (-1) x ∧
+    (1 + x : ℂ) ^ (β + μ) / (1 - x : ℂ) ^ (n + β + 1) * R α (β + μ) x =
       (2 : ℂ) ^ μ * Gamma (β + μ + 1) / (Gamma (β + 1) * Gamma μ) *
         ∫ t : ℝ in (-1 : ℝ)..x, (1 + t : ℂ) ^ β * R α β t /
-          (1 - t : ℂ) ^ (n + α + β + μ + 1) * (x - t : ℂ) ^ (μ - 1) := by
+          (1 - t : ℂ) ^ (n + β + μ + 1) * (x - t : ℂ) ^ (μ - 1) := by
   sorry
 
 
 /-- The Gegenbauer angular fractional transform, including the Chebyshev removable case.
-Andrews–Askey–Roy, *Special Functions*, Corollary 6.7.3, pp. 315–316
-(synopsis AAR-6.7.1–6.7.4). Both parameters may pass through zero: the normalized
+Andrews–Askey–Roy, *Special Functions*, Corollary 6.7.3, pp. 315–316. Both parameters may pass
+through zero: the normalized
 zero-parameter family is the Chebyshev polynomial. The weight has its full
 integrability range `ν > λ > -1/2`. -/
 theorem ultrasphericalPolynomial_normalized_fractional_angular {lam ν : ℝ}

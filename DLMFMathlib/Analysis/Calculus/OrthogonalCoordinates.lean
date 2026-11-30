@@ -6,17 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
 /-!
 # The Laplacian in orthogonal coordinates
@@ -32,7 +25,7 @@ indicated direction.
 The constant scale formula follows by taking constant metric coefficients.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 open scoped BigOperators RealInnerProductSpace Topology
@@ -44,7 +37,7 @@ namespace EuclideanSpace
 /-- Kristensson, Chapter 1, p. 2: the orthogonal-coordinate Laplacian with
 metric scales `h_j`, expressed by directional derivatives along the standard basis.
 For a genuine nonsingular coordinate chart the scales are strictly positive. -/
-def orthogonalLaplacian {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+@[expose] def orthogonalLaplacian {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (h : Fin n → EuclideanSpace ℝ (Fin n) → ℝ)
     (u : EuclideanSpace ℝ (Fin n) → F) (ξ : EuclideanSpace ℝ (Fin n)) : F :=
   (∏ j, h j ξ)⁻¹ • ∑ j, fderiv ℝ (fun η =>
@@ -66,7 +59,7 @@ local notation "𝔼[" n "]" => EuclideanSpace ℝ (Fin n)
 local notation "basisVector[" i "]" => EuclideanSpace.single i (1 : ℝ)
 
 /-- Varying the `j`th coordinate through `t` with the other coordinates fixed. -/
-def coordinateLine {n : ℕ} (q : EuclideanSpace ℝ (Fin n)) (j : Fin n) (t : ℝ) :
+@[expose] def coordinateLine {n : ℕ} (q : EuclideanSpace ℝ (Fin n)) (j : Fin n) (t : ℝ) :
     EuclideanSpace ℝ (Fin n) :=
   q + (t - q j) • EuclideanSpace.single j 1
 

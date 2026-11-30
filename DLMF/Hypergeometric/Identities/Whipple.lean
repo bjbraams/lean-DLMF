@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Identities.Dixon
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import DLMF.Hypergeometric.Identities.Dougall
+import DLMF.Bailey
+import DLMF.QSeries.Basic.PochhammerProperties
+import DLMF.Hypergeometric.Basic.CutPlane
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Whipple's transformation, Dougall's sum and the complete elliptic integral
@@ -298,7 +305,7 @@ theorem whipple_7F6 {a b c d e : ℂ} (m : ℕ)
   have hE := hden (a-e+1) (by simp)
   have hN := hden (a+m+1) (by simp)
   have hY := hden (d+e-a-m) (by simp)
-  have h1 : ∀ j : ℕ,(1:ℂ) ≠ -j := not_neg_nat_of_re_pos (by norm_num)
+  have h1 : ∀ j : ℕ,(1:ℂ) ≠ -j := Complex.ne_neg_natCast_of_re_pos (by norm_num)
   have hden8 : ∀ p ∈ [a-b+1,a-c+1,a-d+1,a-e+1,a+m+1,1], ∀ j : ℕ,p ≠ -j := by
     intro p hp
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hp

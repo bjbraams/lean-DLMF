@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.Watson
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 
 /-!
 # Logarithmic moments for Watson's lemma
@@ -26,7 +27,7 @@ dilation gives its exact dependence on the Laplace parameter.
 * `isBigO_integral_exp_mul_log_sub_sum`: Watson's lemma with a logarithmic factor.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics
 open scoped Topology

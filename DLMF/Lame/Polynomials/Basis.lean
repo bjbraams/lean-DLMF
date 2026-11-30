@@ -6,8 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Lame.Polynomials.Basic
-public import Mathlib.Analysis.Matrix.Spectrum
-public import DLMF.JacobiElliptic.PeriodsPolesZeros
+import Mathlib.Analysis.Matrix.Spectrum
+import DLMF.JacobiElliptic.PeriodsPolesZeros
+import DLMF.JacobiElliptic.QuarterPeriodShifts
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.JacobiElliptic.Basic.Properties
+import Mathlib.Data.List.GetD
 
 /-!
 # Lamé polynomials: the matrix eigenvalues, polynomial form, periods and parities
@@ -65,6 +70,14 @@ def tridiagMatrix (a b c : ℕ → ℝ) (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n
     else if (j : ℕ) = i then b i
     else if (j : ℕ) + 1 = i then c i
     else 0
+
+/-- The entries of `tridiagMatrix`. -/
+theorem tridiagMatrix_apply (a b c : ℕ → ℝ) (n : ℕ) (i j : Fin (n + 1)) :
+    tridiagMatrix a b c n i j =
+      if (j : ℕ) = i + 1 then a i
+      else if (j : ℕ) = i then b i
+      else if (j : ℕ) + 1 = i then c i
+      else 0 := rfl
 
 /-- The diagonal symmetrizer `d₀ = 1`, `d_{p+1} = d_p √(a_p / c_{p+1})` of a tridiagonal matrix. -/
 @[expose]
@@ -284,6 +297,10 @@ open Matrix
 @[expose]
 def vecExtendZero {n : ℕ} (u : Fin (n + 1) → ℝ) (q : ℕ) : ℝ :=
   if h : q < n + 1 then u ⟨q, h⟩ else 0
+
+/-- The defining formula of `vecExtendZero`. -/
+theorem vecExtendZero_def {n : ℕ} (u : Fin (n + 1) → ℝ) (q : ℕ) :
+    vecExtendZero u q = if h : q < n + 1 then u ⟨q, h⟩ else 0 := rfl
 
 /-- Row `p` of `M u` for the tridiagonal `M`: `a_p u_{p+1} + b_p u_p + c_p u_{p-1}`, with `u`
 extended by zero and the last term absent for `p = 0`. -/
@@ -679,6 +696,11 @@ theorem jacobiSn_cnk_dnk_add_periods (hk0 : 0 < k) (hk1 : k < 1) (z : ℂ) :
 @[expose]
 def lameSqPoly (t : LamePolynomialType) (n m : ℕ) (k : ℝ) : ℝ[X] :=
   ∑ p ∈ Finset.range (n + 1), C (lamePolynomialCoeff t n m k p) * lameBasisSqPoly t p
+
+/-- The defining formula of `lameSqPoly`. -/
+theorem lameSqPoly_def (t : LamePolynomialType) (n m : ℕ) (k : ℝ) :
+    lameSqPoly t n m k =
+      ∑ p ∈ Finset.range (n + 1), C (lamePolynomialCoeff t n m k p) * lameBasisSqPoly t p := rfl
 
 /-- The polynomial `lameSqPoly t n m k` has degree `n`. -/
 theorem degree_lameSqPoly (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType) {n m : ℕ}

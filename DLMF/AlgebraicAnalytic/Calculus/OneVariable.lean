@@ -6,15 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Calculus.Basic
-public import DLMFMathlib.Analysis.Calculus.LHopitalInfinity
+import DLMFMathlib.Analysis.Calculus.LHopitalInfinity
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.Convex.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.MeanValue
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.MeanValue
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
-public import TauCeti.MeasureTheory.Function.MetricDerivative.Variation
+import TauCeti.MeasureTheory.Function.MetricDerivative.Variation
 
 import DLMFMathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 
@@ -384,13 +383,13 @@ theorem iterate_primitive_eq_integral {f : ℝ → ℝ} (hf : Continuous f) (a b
     have hcF : Continuous F := continuous_iff_continuousAt.mpr (fun x => (hF x).continuousAt)
     have hu (x : ℝ) : HasDerivAt (fun x : ℝ => (b - x) ^ (n + 1))
         (-((n + 1 : ℕ) : ℝ) * (b - x) ^ n) x := by
-      convert! ((hasDerivAt_id x).const_sub b).pow (n + 1) using 1 <;> simp <;> ring
+      convert! ((hasDerivAt_id x).const_sub b).pow (n + 1) using 1; simp; ring
     have hcU : Continuous (fun x : ℝ => -((n + 1 : ℕ) : ℝ) * (b - x) ^ n) := by fun_prop
     have hbyp := intervalIntegral.integral_mul_deriv_eq_deriv_mul
       (fun x hx => hu x) (fun x hx => hF x)
       (hcU.intervalIntegrable a b) (hf.intervalIntegrable a b)
     simp only [sub_self, zero_pow (Nat.succ_ne_zero n), zero_mul, F,
-      intervalIntegral.integral_same, mul_zero, sub_zero, zero_sub] at hbyp
+      intervalIntegral.integral_same, mul_zero, zero_sub] at hbyp
     have he : (∫ x in a..b, (b - x) ^ (n + 1) * f x) =
         (n + 1 : ℝ) * ∫ x in a..b, (b - x) ^ n * F x := by
       rw [show (fun x => -((n + 1 : ℕ) : ℝ) * (b - x) ^ n * ∫ t in a..x, f t) =
@@ -512,11 +511,11 @@ theorem eVariationOn_eq_integral_norm_deriv {E : Type*} [NormedAddCommGroup E]
     rw [uIcc_of_le hab]
     intro s hs u hu
     rcases le_total s u with hsu | hsu
-    · rw [uIoc_of_le hsu, ← hconv s u hs.1 hsu hu.2, edist_comm, edist_eq_enorm_sub,
+    · rw [uIoc_of_le hsu, ← hconv s u hs.1 hsu hu.2, edist_comm, eDist_eq_eNorm_sub,
         ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal
         (norm_sub_le_integral_norm_deriv hf hd hd' hi hs.1 hsu hu.2)
-    · rw [uIoc_of_ge hsu, ← hconv u s hu.1 hsu hs.2, edist_eq_enorm_sub, ← ofReal_norm]
+    · rw [uIoc_of_ge hsu, ← hconv u s hu.1 hsu hs.2, eDist_eq_eNorm_sub, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal
         (norm_sub_le_integral_norm_deriv hf hd hd' hi hu.1 hsu hs.2)
   have hfin : ∫⁻ r in uIoc a b, ‖deriv f r‖ₑ ≠ ∞ := by

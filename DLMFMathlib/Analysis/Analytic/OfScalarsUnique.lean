@@ -6,9 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Analytic.OfScalars
-public import Mathlib.Analysis.Analytic.Uniqueness
-public import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Exponential
 
 /-!
 # Scalar power series: uniqueness of coefficients and the exponential series
@@ -31,7 +32,7 @@ Uniqueness of the coefficients of one-variable scalar power series, the exponent
   leading term has nonzero sum.
 -/
 
-@[expose] public section
+public section
 open FormalMultilinearSeries
 open scoped Nat
 

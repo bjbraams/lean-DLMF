@@ -5,11 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.SpectralExistence
-public import DLMF.Mathieu.Basic
+import DLMF.Mathieu.Basic.SpectralExistence
 public import DLMF.Mathieu.Noninteger.Basic
-public import DLMF.Mathieu.Properties.BasicSolutions
-public import DLMFMathlib.Analysis.ODE.SturmDeformation
+import DLMF.Mathieu.Properties.BasicSolutions
+import DLMFMathlib.Analysis.ODE.SturmDeformation
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMFMathlib.Analysis.ODE.SturmSpectrum
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # Continuation of real Floquet roots along a segment

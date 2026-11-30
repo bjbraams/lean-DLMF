@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Lame.Eigenvalues
-public import DLMF.Legendre.AdditionTools
+public import DLMF.Lame.Basic.RecurrenceData
+import DLMF.Lame.Eigenvalues
+import DLMF.Lame.Existence
+import DLMF.Legendre.FourierCoefficients
+import DLMF.Elliptic.Basic.Jacobi
+import Mathlib.Analysis.PSeries
 
 /-!
 # Fourier series of `C²` periodic functions, for the Lamé expansions of §29.6
@@ -213,11 +217,22 @@ theorem hasDerivAt_lamePhi (hk : k ^ 2 < 1) (x : ℝ) :
 def fourierWeight (k : ℝ) (weighted : Bool) (φ : ℝ) : ℝ :=
   if weighted then 1 else (1 - k ^ 2 * Real.cos φ ^ 2) ^ (1 / 2 : ℝ)
 
+/-- The defining formula of `fourierWeight`. -/
+theorem fourierWeight_def (k : ℝ) (weighted : Bool) (φ : ℝ) :
+    fourierWeight k weighted φ =
+      if weighted then 1 else (1 - k ^ 2 * Real.cos φ ^ 2) ^ (1 / 2 : ℝ) := rfl
+
 /-- A real function `w(x)` divided by the weight, as a function of `φ`:
 `F(φ) = w(F(π/2 - φ | k²)) / ρ(φ)`, so that `F(φ(x)) = w(x)/ρ`. -/
 @[expose]
 def phiTransform (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (φ : ℝ) : ℝ :=
   w (Real.incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2)) / fourierWeight k weighted φ
+
+/-- The defining formula of `phiTransform`. -/
+theorem phiTransform_def (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (φ : ℝ) :
+    phiTransform w k weighted φ =
+      w (Real.incompleteEllipticFOfParameter (π / 2 - φ) (k ^ 2)) / fourierWeight k weighted φ :=
+  rfl
 
 /-- For `k² < 1`, `1 - k² cos²φ > 0`. -/
 theorem one_sub_sq_mul_cos_sq_pos (hk : k ^ 2 < 1) (φ : ℝ) : 0 < 1 - k ^ 2 * Real.cos φ ^ 2 := by

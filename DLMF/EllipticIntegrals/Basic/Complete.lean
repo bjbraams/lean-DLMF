@@ -5,10 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Tactic.CrossRefAttribute
 
 /-!
 # The complete elliptic integral of the first kind (DLMF 19.2.8–19.2.9)
@@ -47,11 +44,21 @@ principal branch for `k² ∈ ℂ \ [1, ∞)`. -/
 def completeEllipticK (k : ℂ) : ℂ :=
   ∫ θ in (0 : ℝ)..(π / 2), (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ))
 
+/-- The defining equation of `completeEllipticK`. -/
+theorem completeEllipticK_def (k : ℂ) :
+    completeEllipticK k =
+      ∫ θ in (0 : ℝ)..(π / 2), (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) := rfl
+
 /-- The complementary integral `K'(k) = K(k') = ∫₀^{π/2} (1 - (1 - k²) sin²θ)^{-1/2} dθ`
 (DLMF 19.2.9), principal for `k² ∈ ℂ \ (-∞, 0]`. -/
 @[expose,
   dlmf 19.2.E9]
 def completeEllipticKPrime (k : ℂ) : ℂ :=
   ∫ θ in (0 : ℝ)..(π / 2), (1 - (1 - k ^ 2) * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ))
+
+/-- The defining equation of `completeEllipticKPrime`. -/
+theorem completeEllipticKPrime_def (k : ℂ) :
+    completeEllipticKPrime k =
+      ∫ θ in (0 : ℝ)..(π / 2), (1 - (1 - k ^ 2) * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) := rfl
 
 end DLMF.EllipticIntegrals

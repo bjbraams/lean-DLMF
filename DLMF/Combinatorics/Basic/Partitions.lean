@@ -5,10 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-import TauCeti.Combinatorics.Enumerative.Partition.Basic
-
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
-public import Mathlib.Combinatorics.Enumerative.Composition
 public import Mathlib.Data.Int.ModEq
 
 /-!
@@ -35,7 +32,6 @@ compositions (DLMF §26.11), on Mathlib's `Nat.Partition` and `Composition`.
 
 ## Main results
 
-* `card_parts_le`: a partition of `n` has at most `n` parts.
 * `partitionCountAtMostParts_zero`, `partitionCountAtMostParts_one`: DLMF 26.9.2, 26.9.3
   (first line).
 * `partitionCount_zero`: `p(𝒟, 0) = p(𝒟k, 0) = p(∈ S, 0) = 1` (DLMF 26.10.1).
@@ -49,11 +45,10 @@ and further identities are in `DLMF.Combinatorics.RestrictedPartitions`,
 `DLMF.Combinatorics.PartitionIdentities.RestrictedProducts` and
 `DLMF.Combinatorics.Compositions`.
 
-
 ## Upstream results
 
-The proof of `DLMF.Combinatorics.card_parts_le` uses `Nat.Partition.card_parts_le` from
-`TauCeti.Combinatorics.Enumerative.Partition.Basic`.
+The bound `p.parts.card ≤ n` for a partition of `n` is TauCeti's `Nat.Partition.card_parts_le`
+(`TauCeti.Combinatorics.Enumerative.Partition.Basic`).
 
 -/
 
@@ -71,6 +66,11 @@ namespace DLMF.Combinatorics
 def partitionCountAtMostParts (k n : ℕ) : ℕ :=
   #{p : n.Partition | p.parts.card ≤ k}
 
+/-- Unfolds `partitionCountAtMostParts` to its defining expression. -/
+theorem partitionCountAtMostParts_def (k n : ℕ) :
+    partitionCountAtMostParts k n =
+      #{p : n.Partition | p.parts.card ≤ k} := rfl
+
 /-- `p_k(≤ m, n)`: the number of partitions of `n` into at most `k` parts, each at most `m`
 (DLMF §26.9(i)). -/
 @[expose,
@@ -78,10 +78,10 @@ def partitionCountAtMostParts (k n : ℕ) : ℕ :=
 def partitionCountBoxed (k m n : ℕ) : ℕ :=
   #{p : n.Partition | p.parts.card ≤ k ∧ ∀ i ∈ p.parts, i ≤ m}
 
-/-- A partition of `n` has at most `n` parts. -/
-theorem card_parts_le {n : ℕ} (p : n.Partition) : p.parts.card ≤ n := by
-  apply_rules [Nat.Partition.card_parts_le]
-
+/-- Unfolds `partitionCountBoxed` to its defining expression. -/
+theorem partitionCountBoxed_def (k m n : ℕ) :
+    partitionCountBoxed k m n =
+      #{p : n.Partition | p.parts.card ≤ k ∧ ∀ i ∈ p.parts, i ≤ m} := rfl
 
 /-- (26.9.2): `p_0(n) = 0` for `n > 0`. -/
 @[dlmf 26.9.E2]
@@ -128,16 +128,31 @@ theorem partitionCountAtMostParts_one (n : ℕ) : partitionCountAtMostParts 1 n 
   dlmf 26.10.i]
 def partitionCountDistinct (n : ℕ) : ℕ := #(Nat.Partition.distincts n)
 
+/-- Unfolds `partitionCountDistinct` to its defining expression. -/
+theorem partitionCountDistinct_def (n : ℕ) :
+    partitionCountDistinct n =
+      #(Nat.Partition.distincts n) := rfl
+
 /-- `p(𝒪, n)`: partitions of `n` into odd parts (DLMF §26.10(i)). -/
 @[expose,
   dlmf 26.10.i]
 def partitionCountOdd (n : ℕ) : ℕ := #(Nat.Partition.odds n)
+
+/-- Unfolds `partitionCountOdd` to its defining expression. -/
+theorem partitionCountOdd_def (n : ℕ) :
+    partitionCountOdd n =
+      #(Nat.Partition.odds n) := rfl
 
 /-- `p_m(𝒟, n)`: partitions of `n` into at most `m` distinct parts (DLMF §26.10(i)). -/
 @[expose,
   dlmf 26.10.i]
 def partitionCountAtMostDistinct (m n : ℕ) : ℕ :=
   #{p ∈ Nat.Partition.distincts n | p.parts.card ≤ m}
+
+/-- Unfolds `partitionCountAtMostDistinct` to its defining expression. -/
+theorem partitionCountAtMostDistinct_def (m n : ℕ) :
+    partitionCountAtMostDistinct m n =
+      #{p ∈ Nat.Partition.distincts n | p.parts.card ≤ m} := rfl
 
 /-- `p_m(≤ k, 𝒟, n)`: partitions of `n` into at most `m` distinct parts, each at most `k`
 (DLMF (26.10.3)). -/
@@ -146,10 +161,20 @@ def partitionCountAtMostDistinct (m n : ℕ) : ℕ :=
 def partitionCountAtMostDistinctBoxed (m k n : ℕ) : ℕ :=
   #{p ∈ Nat.Partition.distincts n | p.parts.card ≤ m ∧ ∀ i ∈ p.parts, i ≤ k}
 
+/-- Unfolds `partitionCountAtMostDistinctBoxed` to its defining expression. -/
+theorem partitionCountAtMostDistinctBoxed_def (m k n : ℕ) :
+    partitionCountAtMostDistinctBoxed m k n =
+      #{p ∈ Nat.Partition.distincts n | p.parts.card ≤ m ∧ ∀ i ∈ p.parts, i ≤ k} := rfl
+
 /-- Any two parts of `p` (two different occurrences) differ by at least `k`. -/
 @[expose]
 def PartsDifferAtLeast {n : ℕ} (k : ℕ) (p : n.Partition) : Prop :=
   ∀ a ∈ p.parts, ∀ b ∈ p.parts.erase a, a + k ≤ b ∨ b + k ≤ a
+
+/-- Unfolds `PartsDifferAtLeast` to its defining condition. -/
+theorem partsDifferAtLeast_iff {n : ℕ} (k : ℕ) (p : n.Partition) :
+    PartsDifferAtLeast k p ↔
+      ∀ a ∈ p.parts, ∀ b ∈ p.parts.erase a, a + k ≤ b ∨ b + k ≤ a := Iff.rfl
 
 /-- The minimum-gap condition on the finitely many parts of a partition is decidable. -/
 instance {n : ℕ} (k : ℕ) (p : n.Partition) : Decidable (PartsDifferAtLeast k p) := by
@@ -160,11 +185,22 @@ instance {n : ℕ} (k : ℕ) (p : n.Partition) : Decidable (PartsDifferAtLeast k
   dlmf 26.10.i]
 def partitionCountDiff (k n : ℕ) : ℕ := #{p : n.Partition | PartsDifferAtLeast k p}
 
+/-- Unfolds `partitionCountDiff` to its defining expression. -/
+theorem partitionCountDiff_def (k n : ℕ) :
+    partitionCountDiff k n =
+      #{p : n.Partition | PartsDifferAtLeast k p} := rfl
+
 /-- Schur's condition: parts differ by at least 3, and multiples of 3 by at least 6. -/
 @[expose]
 def SchurCondition {n : ℕ} (p : n.Partition) : Prop :=
   PartsDifferAtLeast 3 p ∧
     ∀ a ∈ p.parts, ∀ b ∈ p.parts.erase a, 3 ∣ a → 3 ∣ b → a + 6 ≤ b ∨ b + 6 ≤ a
+
+/-- Unfolds `SchurCondition` to its defining condition. -/
+theorem schurCondition_iff {n : ℕ} (p : n.Partition) :
+    SchurCondition p ↔
+      PartsDifferAtLeast 3 p ∧
+          ∀ a ∈ p.parts, ∀ b ∈ p.parts.erase a, 3 ∣ a → 3 ∣ b → a + 6 ≤ b ∨ b + 6 ≤ a := Iff.rfl
 
 /-- Schur condition on the finitely many parts of a partition is decidable. -/
 instance {n : ℕ} (p : n.Partition) : Decidable (SchurCondition p) := by
@@ -176,17 +212,31 @@ multiples of 3 must differ by at least 6 (DLMF §26.10(i)). -/
   dlmf 26.10.i]
 def partitionCountSchur (n : ℕ) : ℕ := #{p : n.Partition | SchurCondition p}
 
+/-- Unfolds `partitionCountSchur` to its defining expression. -/
+theorem partitionCountSchur_def (n : ℕ) :
+    partitionCountSchur n =
+      #{p : n.Partition | SchurCondition p} := rfl
+
 /-- `p(∈ S, n)`: partitions of `n` into parts taken from `S` (DLMF §26.10(i)). -/
 @[expose,
   dlmf 26.10.i]
 def partitionCountIn (S : Set ℕ) [DecidablePred (· ∈ S)] (n : ℕ) : ℕ :=
   #(Nat.Partition.restricted n (· ∈ S))
 
+/-- Unfolds `partitionCountIn` to its defining expression. -/
+theorem partitionCountIn_def (S : Set ℕ) [DecidablePred (· ∈ S)] (n : ℕ) :
+    partitionCountIn S n =
+      #(Nat.Partition.restricted n (· ∈ S)) := rfl
+
 /-- `A_{j,k} = {n ≥ 1 | n ≡ ±j (mod k)}` (DLMF §26.10(i)). -/
 @[expose,
   dlmf 26.10.i]
 def residueSetPM (j k : ℕ) : Set ℕ :=
   {n | 1 ≤ n ∧ ((n : ℤ) ≡ j [ZMOD k] ∨ (n : ℤ) ≡ -j [ZMOD k])}
+
+/-- Membership in `A_{j,k}`: `n ∈ residueSetPM j k` iff `n ≥ 1` and `n ≡ ±j (mod k)`. -/
+theorem mem_residueSetPM {j k n : ℕ} :
+    n ∈ residueSetPM j k ↔ 1 ≤ n ∧ ((n : ℤ) ≡ j [ZMOD k] ∨ (n : ℤ) ≡ -j [ZMOD k]) := Iff.rfl
 
 /-- Membership in the two prescribed residue classes is decidable. -/
 instance (j k : ℕ) : DecidablePred (· ∈ residueSetPM j k) := fun n => by
@@ -196,6 +246,9 @@ instance (j k : ℕ) : DecidablePred (· ∈ residueSetPM j k) := fun n => by
 @[expose,
   dlmf 26.10.i]
 def setGeTwo : Set ℕ := {n | 2 ≤ n}
+
+/-- Membership in `T = {2, 3, …}`. -/
+theorem mem_setGeTwo {n : ℕ} : n ∈ setGeTwo ↔ 2 ≤ n := Iff.rfl
 
 /-- Membership in the set of natural parts at least two is decidable. -/
 instance : DecidablePred (· ∈ setGeTwo) := fun n => by
@@ -207,9 +260,13 @@ instance : DecidablePred (· ∈ setGeTwo) := fun n => by
 def partitionCountDiffTwoNoOne (n : ℕ) : ℕ :=
   #{p : n.Partition | PartsDifferAtLeast 2 p ∧ ∀ i ∈ p.parts, i ∈ setGeTwo}
 
-/-- Identity under the stated parameter and domain assumptions: `#{p : (0 : ℕ).Partition | P p} =
-1`. -/
-private lemma combBasic_card_filter_partition_zero (P : (0 : ℕ).Partition → Prop) [DecidablePred P]
+/-- Unfolds `partitionCountDiffTwoNoOne` to its defining expression. -/
+theorem partitionCountDiffTwoNoOne_def (n : ℕ) :
+    partitionCountDiffTwoNoOne n =
+      #{p : n.Partition | PartsDifferAtLeast 2 p ∧ ∀ i ∈ p.parts, i ∈ setGeTwo} := rfl
+
+/-- A predicate that holds at the empty partition holds at exactly one partition of `0`. -/
+private lemma card_filter_partition_zero (P : (0 : ℕ).Partition → Prop) [DecidablePred P]
     (h : ∀ p, p.parts = 0 → P p) : #{p : (0 : ℕ).Partition | P p} = 1 := by
   rw [Finset.filter_true_of_mem fun p _ => h p (Nat.Partition.partition_zero_parts p), card_univ]
   exact Fintype.card_unique
@@ -220,28 +277,43 @@ theorem partitionCount_zero (k : ℕ) (S : Set ℕ) [DecidablePred (· ∈ S)] :
     partitionCountDistinct 0 = 1 ∧ partitionCountDiff k 0 = 1 ∧ partitionCountIn S 0 = 1 := by
   refine ⟨?_, ?_, ?_⟩
   · unfold partitionCountDistinct Nat.Partition.distincts
-    exact combBasic_card_filter_partition_zero _ fun p hp => by rw [hp]; simp
+    exact card_filter_partition_zero _ fun p hp => by rw [hp]; simp
   · unfold partitionCountDiff
-    exact combBasic_card_filter_partition_zero _ fun p hp => by
+    exact card_filter_partition_zero _ fun p hp => by
       unfold PartsDifferAtLeast; rw [hp]; simp
   · unfold partitionCountIn Nat.Partition.restricted
-    exact combBasic_card_filter_partition_zero _ fun p hp => by rw [hp]; simp
+    exact card_filter_partition_zero _ fun p hp => by rw [hp]; simp
 
 /-- `c(n)`: the number of compositions of `n` (DLMF §26.11). -/
 @[expose,
   dlmf 26.11]
 def compositionCount (n : ℕ) : ℕ := Fintype.card (Composition n)
 
+/-- Unfolds `compositionCount` to its defining expression. -/
+theorem compositionCount_def (n : ℕ) :
+    compositionCount n =
+      Fintype.card (Composition n) := rfl
+
 /-- `c_m(n)`: the number of compositions of `n` into exactly `m` parts (DLMF §26.11). -/
 @[expose,
   dlmf 26.11]
 def compositionCountLength (m n : ℕ) : ℕ := #{c : Composition n | c.length = m}
+
+/-- Unfolds `compositionCountLength` to its defining expression. -/
+theorem compositionCountLength_def (m n : ℕ) :
+    compositionCountLength m n =
+      #{c : Composition n | c.length = m} := rfl
 
 /-- `c(∈ T, n)`: the number of compositions of `n` with no part `1`, `T = {2, 3, …}`
 (DLMF §26.11). -/
 @[expose,
   dlmf 26.11]
 def compositionCountNoOne (n : ℕ) : ℕ := #{c : Composition n | ∀ i ∈ c.blocks, 2 ≤ i}
+
+/-- Unfolds `compositionCountNoOne` to its defining expression. -/
+theorem compositionCountNoOne_def (n : ℕ) :
+    compositionCountNoOne n =
+      #{c : Composition n | ∀ i ∈ c.blocks, 2 ≤ i} := rfl
 
 /-- (26.11.1): `c(0) = c(∈ T, 0) = 1`. -/
 @[dlmf 26.11.E1]
@@ -273,7 +345,7 @@ theorem compositionCountLength_zero (m : ℕ) :
 
 /-- For `n ≥ 1`, the boundary-set model of a composition has one element fewer than its
 number of blocks. -/
-private lemma combBasic_card_compositionAsSetEquiv_add_one {n : ℕ} (hn : 1 ≤ n)
+private lemma card_compositionAsSetEquiv_add_one {n : ℕ} (hn : 1 ≤ n)
     (d : CompositionAsSet n) :
     ((compositionAsSetEquiv n) d).card + 1 = d.length := by
   classical
@@ -331,7 +403,7 @@ theorem compositionCountLength_eq_choose {n : ℕ} (hn : 1 ≤ n) (m : ℕ) :
     (t := univ.filter fun s : Finset (Fin (n - 1)) => s.card + 1 = m) (by
       intro c
       simp only [mem_filter, mem_univ, true_and, Equiv.trans_apply]
-      rw [combBasic_card_compositionAsSetEquiv_add_one hn]
+      rw [card_compositionAsSetEquiv_add_one hn]
       simp [compositionEquiv])
   rw [h]
   split_ifs with hm

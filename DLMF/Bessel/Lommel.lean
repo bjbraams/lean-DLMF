@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.SecondKind
-import DLMF.Bessel.Basic.RealCylinder
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMF.Bessel.Basic.Equation
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Lommel's integral and Fourier–Bessel orthogonality (DLMF 10.22.5, 10.22.37)

@@ -17,7 +17,8 @@ real parameters expresses it as two successive weighted Euler integrals.
 
 ## Main results
 
-* `Dirichlet.regDirichletIntegral_fin_three_ofReal`: the iterated Euler integral representation
+* `MeasureTheory.DirichletThreeNode.regDirichletIntegral_fin_three_ofReal`: the iterated Euler
+  integral representation
   for an arbitrary continuous complex-valued kernel on the standard simplex.
 
 ## Implementation notes
@@ -27,10 +28,8 @@ The proof reuses `Dirichlet.regDirichletIntegral_ofReal_eq_merge` and
 Dirichlet measure or copy their proofs.
 -/
 
-open Complex Set MeasureTheory
-namespace Dirichlet
-
-namespace ThreeNodeIntegration
+open Complex Set MeasureTheory Dirichlet
+namespace MeasureTheory.DirichletThreeNode
 
 /-- The two surviving coordinate indices after merging coordinates zero and one. -/
 private def mergedIndex (j : {i : Fin 3 // i ≠ 1}) : Fin 2 :=
@@ -70,9 +69,6 @@ private lemma aggregate_mergedIndex {R : Type*} [CommSemiring R]
       · simp [mergedIndex]
     simpa using congrArg (fun s => Finset.sum s y) hset
 
-end ThreeNodeIntegration
-
-open ThreeNodeIntegration in
 /-- A three-coordinate Dirichlet integral is an iterated weighted Euler integral. -/
 public theorem regDirichletIntegral_fin_three_ofReal {b : Fin 3 → ℝ}
     (hb : ∀ i, 0 < b i) {g : (Fin 3 → ℝ) → ℂ}
@@ -139,4 +135,10 @@ public theorem regDirichletIntegral_fin_three_ofReal {b : Fin 3 → ℝ}
   simp only [Fin.sum_univ_two] at hsum
   have hv1 : v 1 = 1 - v 0 := by linarith [hsum]
   rw [hv1]
-end Dirichlet
+
+end MeasureTheory.DirichletThreeNode
+
+@[deprecated MeasureTheory.DirichletThreeNode.regDirichletIntegral_fin_three_ofReal
+  (since := "2026-11-28")]
+public alias Dirichlet.regDirichletIntegral_fin_three_ofReal :=
+  MeasureTheory.DirichletThreeNode.regDirichletIntegral_fin_three_ofReal

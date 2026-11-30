@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic.Definitions
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Barnes's second lemma and very-well-poised Barnes integrals
@@ -27,8 +26,7 @@ namespace DLMF.Gamma
 namespace BarnesProducts
 
 /-- A ratio of Gamma blocks along a vertical line. Lists retain repeated parameters.
-Andrews–Askey–Roy, *Special Functions*, §§2.4, 3.6
-(synopsis AAR-2.4.1–2.4.6 and AAR-3.6.1–3.8.2). -/
+Andrews–Askey–Roy, *Special Functions*, §§2.4, 3.6. -/
 @[expose]
 def verticalKernel (A B C D : List ℂ) (σ t : ℝ) : ℂ :=
   ((A.map fun a => Complex.Gamma (a + σ + Complex.I * t)).prod *
@@ -47,8 +45,7 @@ theorem verticalKernel_def (A B C D : List ℂ) (σ t : ℝ) :
 end BarnesProducts
 
 /-- Barnes's second lemma on an explicitly separating vertical line.
-Andrews–Askey–Roy, *Special Functions*, Theorem 2.4.3
-(synopsis AAR-2.4.1–2.4.6). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 2.4.3. -/
 theorem barnes_second_lemma (a b c d e : ℂ) (σ : ℝ)
     (hplus : ∀ u ∈ [a, b, c], 0 < (u + σ).re)
     (hminus : ∀ u ∈ [d, e], 0 < (u - σ).re) :
@@ -63,8 +60,7 @@ theorem barnes_second_lemma (a b c d e : ℂ) (σ : ℝ)
   sorry
 
 /-- The very-well-poised seven-Gamma Barnes evaluation.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.6.1
-(synopsis AAR-3.6.1–3.8.2). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.6.1. -/
 theorem barnes_very_well_poised_seven (a b c d : ℂ) (σ : ℝ)
     (hplus : ∀ u ∈ [a, 1 + a / 2, b, c, d], 0 < (u + σ).re)
     (hminus : ∀ u ∈ [b - a, 0], 0 < (u - σ).re) :
@@ -78,8 +74,7 @@ theorem barnes_very_well_poised_seven (a b c d : ℂ) (σ : ℝ)
   sorry
 
 /-- The balanced nine-Gamma Barnes evaluation.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.6.3
-(synopsis AAR-3.6.1–3.8.2). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.6.3. -/
 theorem barnes_balanced_nine (a b c d e f : ℂ) (σ : ℝ)
     (hbalance : 2 * a + 1 = b + c + d + e + f)
     (hplus : ∀ u ∈ [a, 1 + a / 2, b, c, d, e, f], 0 < (u + σ).re)

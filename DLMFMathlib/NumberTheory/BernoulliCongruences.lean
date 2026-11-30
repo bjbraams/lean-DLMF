@@ -6,15 +6,24 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.NumberTheory.Bernoulli
-public import Mathlib.NumberTheory.Padics.PadicNorm
-public import Mathlib.Topology.Instances.Rat
 import DLMFMathlib.NumberTheory.PadicNorm
 import DLMFMathlib.NumberTheory.PowerSums
-import Mathlib.Tactic
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.FieldTheory.Finite.Basic
 import DLMFMathlib.NumberTheory.BernoulliMoments
 import DLMFMathlib.NumberTheory.PadicPolynomial
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity.Basic
+public import Mathlib.NumberTheory.Padics.PadicNorm
+public import Mathlib.Topology.Instances.Rat
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Algebra.Order.Field.Power
 
 /-!
 # p-adic estimates for Bernoulli numbers

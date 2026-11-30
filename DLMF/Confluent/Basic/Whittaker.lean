@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Basic.KummerProperties
+public import DLMF.Confluent.Basic.Tricomi
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Whittaker functions: definitions and Whittaker's equation
@@ -54,12 +57,23 @@ namespace DLMF.Confluent
 def whittakerM (κ μ z : ℂ) : ℂ :=
   exp (-z / 2) * z ^ (μ + 1 / 2) * kummerM (μ - κ + 1 / 2) (1 + 2 * μ) z
 
+/-- The defining formula of `whittakerM`. -/
+theorem whittakerM_def (κ μ z : ℂ) :
+    whittakerM κ μ z =
+      exp (-z / 2) * z ^ (μ + 1 / 2) * kummerM (μ - κ + 1 / 2) (1 + 2 * μ) z := rfl
+
 /-- Whittaker M regularized in its second parameter. This remains meaningful at
 `1 + 2 * μ = -n`, where dividing the totalized ordinary M by Gamma would give zero. -/
 @[expose]
 def regularizedWhittakerM (κ μ z : ℂ) : ℂ :=
   exp (-z / 2) * z ^ (μ + 1 / 2) *
     regularizedHGFun {μ - κ + 1 / 2} {1 + 2 * μ} z
+
+/-- The defining formula of `regularizedWhittakerM`. -/
+theorem regularizedWhittakerM_def (κ μ z : ℂ) :
+    regularizedWhittakerM κ μ z =
+      exp (-z / 2) * z ^ (μ + 1 / 2) *
+        regularizedHGFun {μ - κ + 1 / 2} {1 + 2 * μ} z := rfl
 
 /-- Away from Gamma poles, regularized Whittaker M agrees with the ordinary quotient. -/
 theorem regularizedWhittakerM_eq_div_Gamma {κ μ z : ℂ}
@@ -75,6 +89,11 @@ theorem regularizedWhittakerM_eq_div_Gamma {κ μ z : ℂ}
 def whittakerW (κ μ z : ℂ) : ℂ :=
   exp (-z / 2) * z ^ (1 / 2 + μ) * kummerU (1 / 2 + μ - κ) (1 + 2 * μ) z
 
+/-- The defining formula of `whittakerW`. -/
+theorem whittakerW_def (κ μ z : ℂ) :
+    whittakerW κ μ z =
+      exp (-z / 2) * z ^ (1 / 2 + μ) * kummerU (1 / 2 + μ - κ) (1 + 2 * μ) z := rfl
+
 /-- At `κ = 1/2` and `μ = 0`, the principal Whittaker function is `exp(-z/2) z^(1/2)`. -/
 theorem whittakerW_half_zero (z : ℂ) :
     whittakerW (1 / 2) 0 z = exp (-z / 2) * z ^ (1 / 2 : ℂ) := by
@@ -85,6 +104,12 @@ theorem whittakerW_half_zero (z : ℂ) :
 def whittakerMOnLog (κ μ w : ℂ) : ℂ :=
   exp (-exp w / 2) * exp ((μ + 1 / 2) * w) *
     kummerM (μ - κ + 1 / 2) (1 + 2 * μ) (exp w)
+
+/-- The defining formula of `whittakerMOnLog`. -/
+theorem whittakerMOnLog_def (κ μ w : ℂ) :
+    whittakerMOnLog κ μ w =
+      exp (-exp w / 2) * exp ((μ + 1 / 2) * w) *
+        kummerM (μ - κ + 1 / 2) (1 + 2 * μ) (exp w) := rfl
 
 /-- Whittaker's W connection formula on the logarithmic argument plane.
 It represents W when `2 * μ` is not an integer. -/

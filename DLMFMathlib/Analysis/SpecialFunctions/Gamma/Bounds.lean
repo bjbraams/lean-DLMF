@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
-public import Mathlib.RingTheory.Polynomial.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Bounds for the Pochhammer symbol and the reciprocal Gamma function
@@ -19,12 +18,13 @@ a point with large real part.
 ## Main results
 
 * `Complex.factorial_le_norm_ascPochhammer_eval`: `k! ≤ ‖(w)ₖ‖` for `1 ≤ Re w`.
-* `Complex.norm_recip_Gamma_add_nat_le`: `‖1/Γ(c+n)‖ ≤ 1/((n-N)! m)` for `n ≥ N`.
+* `Complex.norm_inv_Gamma_add_nat_le_inv_factorial_mul_inv`:
+  `‖1/Γ(c+n)‖ ≤ 1/((n-N)! m)` for `n ≥ N`.
 * `Complex.exists_open_norm_Gamma_add_nat_gt`: `‖Γ(c + N)‖` stays above half its value near
   `c₀` when `2 ≤ Re (c₀ + N)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Topology Nat
@@ -47,7 +47,8 @@ theorem factorial_le_norm_ascPochhammer_eval {w : ℂ} (hw : 1 ≤ w.re) (k : �
       _ = _ := by ring
 
 /-- `‖1/Γ(c+n)‖ ≤ 1/((n-N)! m)` for `n ≥ N`, when `1 ≤ Re (c+N)` and `m ≤ ‖Γ(c+N)‖`. -/
-theorem norm_recip_Gamma_add_nat_le {c : ℂ} {N : ℕ} (hre : 1 ≤ (c + N).re) {m : ℝ} (hm : 0 < m)
+theorem norm_inv_Gamma_add_nat_le_inv_factorial_mul_inv {c : ℂ} {N : ℕ} (hre : 1 ≤ (c + N).re)
+    {m : ℝ} (hm : 0 < m)
     (hΓ : m ≤ ‖Gamma (c + N)‖) {n : ℕ} (hn : N ≤ n) :
     ‖(Gamma (c + n))⁻¹‖ ≤ ((n - N).factorial : ℝ)⁻¹ * m⁻¹ := by
   have hpole : ∀ k : ℕ, c + N ≠ -k := fun k h => by

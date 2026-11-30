@@ -5,7 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Differential
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.RingTheory.PowerSeries.Derivative
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # The formal Laguerre generating series
@@ -51,6 +60,10 @@ open PowerSeries
 /-- The formal Laguerre generating series `∑ L_n^{(α)}(x) tⁿ`. -/
 @[expose]
 def laguerreSeries (α x : ℂ) : PowerSeries ℂ := mk fun n => laguerreExtended α n x
+
+/-- `laguerreSeries` unfolds to its defining formula. -/
+theorem laguerreSeries_def (α x : ℂ) :
+    laguerreSeries α x = mk fun n => laguerreExtended α n x := rfl
 
 /-- The Laguerre generating differential equation `(1 - t)² f' = ((α + 1)(1 - t) - x) f`. -/
 @[expose]
@@ -153,7 +166,7 @@ theorem laguerreODE_mul {α β x y : ℂ} {F G : PowerSeries ℂ} (hF : Laguerre
 /-- The Laguerre series solves the Laguerre equation for `Re α > -1`. -/
 theorem laguerreODE_laguerreSeries {α : ℂ} (hα : -1 < α.re) (x : ℂ) :
     LaguerreODE α x (laguerreSeries α x) := by
-  have hc : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by
+  have hc : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by
     simp only [Complex.add_re, Complex.one_re]
     linarith)
   apply laguerreODE_of_coeff

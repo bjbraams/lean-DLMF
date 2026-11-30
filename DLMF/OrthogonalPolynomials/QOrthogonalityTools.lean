@@ -5,9 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Saalschutz
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import DLMF.QSeries.Basic.Calculus
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.Saalschutz
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Pochhammer
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Tools for orthogonality of `q`-families

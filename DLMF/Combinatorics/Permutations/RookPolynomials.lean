@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.Basic.Permutations
-public import DLMF.Combinatorics.Permutations.EulerianNumbers
+public import DLMF.Combinatorics.Permutations.CyclesAndExcedances
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+import DLMFMathlib.Combinatorics.Surjections
 
 /-!
 # Permutation matrices, rook polynomials and hit polynomials (DLMF §26.15)
@@ -46,7 +47,7 @@ noncomputable section
 
 open Finset Equiv
 
-open Polynomial hiding bernoulli
+open Polynomial
 
 namespace DLMF.Combinatorics
 

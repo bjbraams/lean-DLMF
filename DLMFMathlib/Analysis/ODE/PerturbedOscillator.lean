@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.ODE.Gronwall
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Analysis.Complex.RealDeriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # The perturbed harmonic oscillator
@@ -26,7 +28,7 @@ equation with the same data, and its derivative within `O(1/k)` of `-ak sin kx +
   `‖Q‖ ≤ M`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Real
 

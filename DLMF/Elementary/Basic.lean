@@ -12,7 +12,7 @@ public import DLMF.Elementary.Basic.Gudermannian
 public import DLMF.Elementary.Basic.Hyperbolic
 public import DLMF.Elementary.Basic.InverseHyperbolic
 public import DLMF.Elementary.Basic.LambertW
-
+public import DLMF.Elementary.Basic.LambertWDomains
 /-!
 # Elementary functions: foundations
 

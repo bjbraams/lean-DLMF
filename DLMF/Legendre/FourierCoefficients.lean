@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Series
-public import DLMF.Legendre.Harmonics
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import ToMathlib.Analysis.Complex.Carlson
+import Mathlib.Analysis.Fourier.AddCircle
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.PSeries
 
 /-!
 # Fourier coefficients and Carlson's theorem for the addition theorems
@@ -29,7 +35,7 @@ in `DLMF.Legendre.AdditionTools`.
 -/
 
 public noncomputable section
-open Complex Filter Set MeasureTheory DLMF.Hypergeometric DLMF
+open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat
 
 namespace DLMF.Legendre
@@ -38,6 +44,10 @@ namespace DLMF.Legendre
 @[expose]
 def AdditionTheorem.coeff (f : ℝ → ℂ) (n : ℤ) : ℂ :=
   1 / (2 * π) * ∫ t in (-π)..π, exp (-(n * t * I)) * f t
+
+/-- The defining equation of `coeff`. -/
+theorem AdditionTheorem.coeff_def (f : ℝ → ℂ) (n : ℤ) :
+    coeff f n = 1 / (2 * π) * ∫ t in (-π)..π, exp (-(n * t * I)) * f t := rfl
 
 /-- For an integer `n`, `exp (-(n π i)) = exp (-(n (-π) i))`, i.e. the Fourier kernel takes equal
 values at `t = π` and `t = -π`. -/

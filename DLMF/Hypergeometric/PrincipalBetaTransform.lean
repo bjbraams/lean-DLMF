@@ -5,15 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
 
 /-!
 # The beta transform on the principal cut plane
 
-Andrews, Askey and Roy, *Special Functions*, Theorem 2.2.4, pp. 67–69
-(synopsis AAR-2.2.1–2.2.7). The regularized continued Gauss function, rather
+Andrews, Askey and Roy, *Special Functions*, Theorem 2.2.4, pp. 67–69. The regularized continued
+Gauss function, rather
 than the totalized disk series outside its convergence disk, is used throughout.
+
+## Main results
+
+* `regularizedGaussHypergeometric_eq_beta_integral`: The fractional beta transform on the full
+  principal cut plane
+* `regularizedGaussHypergeometric_eq_erdelyi_product_integral`: Erdélyi's product beta integral on
+  the full principal cut plane, in regularized normalization
 -/
 
 public section
@@ -23,8 +29,8 @@ open Complex MeasureTheory
 namespace DLMF.Hypergeometric
 
 /-- The fractional beta transform on the full principal cut plane.
-Andrews–Askey–Roy, *Special Functions*, Theorem 2.2.4, pp. 67–69
-(synopsis AAR-2.2.1–2.2.7). The positive real-part hypotheses guarantee absolute
+Andrews–Askey–Roy, *Special Functions*, Theorem 2.2.4, pp. 67–69. The positive real-part hypotheses
+guarantee absolute
 endpoint convergence; the complete weighted integrand is explicitly integrable. -/
 theorem regularizedGaussHypergeometric_eq_beta_integral {a b c d z : ℂ}
     (hd : 0 < d.re) (hcd : 0 < (c - d).re) (hz : z ∈ cutPlane) :
@@ -40,7 +46,7 @@ theorem regularizedGaussHypergeometric_eq_beta_integral {a b c d z : ℂ}
 
 /-- Erdélyi's product beta integral on the full principal cut plane, in regularized
 normalization. Andrews–Askey–Roy, *Special Functions*, Theorem 2.9.1,
-pp. 111–114 (synopsis AAR-2.9.1); also Rao–Lakshminarayanan (8.7), RL-8.03.
+pp. 111–114; also Rao–Lakshminarayanan (8.7), RL-8.03.
 The two regularization factors cancel the beta prefactor completely. -/
 theorem regularizedGaussHypergeometric_eq_erdelyi_product_integral
     (a b c μ lam : ℂ) (hμ : 0 < μ.re) (hcμ : 0 < (c - μ).re) {z : ℂ}

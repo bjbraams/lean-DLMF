@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinstein
-public import DLMFMathlib.Analysis.Fourier.HorizontalStrip
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinstein
+import DLMFMathlib.Analysis.Fourier.HorizontalStrip
 
 /-!
 # Exponential weights for the Bose–Einstein kernel
@@ -16,7 +18,7 @@ multiplication by `exp(θx)` whenever `θ < 2π`. A global exponential majorant 
 the removable singularity at the origin and the tail at infinity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set MeasureTheory
 open scoped Real

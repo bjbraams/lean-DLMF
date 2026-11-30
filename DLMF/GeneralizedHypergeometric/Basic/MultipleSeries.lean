@@ -14,6 +14,15 @@ The coefficients use parameter multisets and the normalizations of Rao and
 Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), §§7.1 and 7.8,
 equations (7.16)–(7.18) and (7.109). Values are totalized sums; analytic identities
 involving them separately require absolute summability or finite support.
+
+## Main results
+
+* `coefficient_def`: The defining coefficient formula of RL-7.13
+* `term_def`: The defining summand formula of RL-7.13
+* `value_def`: The defining sum of RL-7.13
+* `coefficient_def`: The defining formula for the general triple coefficient of RL-7.03
+* `term_def`: The defining summand of RL-7.03
+* `value_def`: The defining totalized sum of RL-7.03
 -/
 
 public noncomputable section
@@ -24,7 +33,7 @@ namespace DLMF.Hypergeometric
 namespace KampeDeFeriet
 
 /-- The two-index coefficient of the Kampé de Fériet series, Rao–Lakshminarayanan
-§7.8, (7.109), synopsis RL-7.13. `A,C` couple both indices; the other lists
+§7.8, (7.109). `A,C` couple both indices; the other lists
 belong to the first and second indices respectively. -/
 @[expose]
 def coefficient (A B B' C D D' : Multiset ℂ) (mn : ℕ × ℕ) : ℂ :=
@@ -34,12 +43,12 @@ def coefficient (A B B' C D D' : Multiset ℂ) (mn : ℕ × ℕ) : ℂ :=
       pochhammerProduct D' mn.2 * mn.1.factorial * mn.2.factorial)
 
 /-- The explicitly indexed Kampé de Fériet term at `(x,y)`,
-Rao–Lakshminarayanan §7.8, (7.109), synopsis RL-7.13. -/
+Rao–Lakshminarayanan §7.8, (7.109). -/
 @[expose]
 def term (A B B' C D D' : Multiset ℂ) (x y : ℂ) (mn : ℕ × ℕ) : ℂ :=
   coefficient A B B' C D D' mn * x ^ mn.1 * y ^ mn.2
 
-/-- The Kampé de Fériet series in Rao–Lakshminarayanan (7.109), synopsis RL-7.13.
+/-- The Kampé de Fériet series in Rao–Lakshminarayanan (7.109).
 This is a totalized sum, not a choice of analytic continuation at divergent arguments. -/
 @[expose]
 def value (A B B' C D D' : Multiset ℂ) (x y : ℂ) : ℂ :=
@@ -67,7 +76,7 @@ end KampeDeFeriet
 namespace TripleHypergeometric
 
 /-- The general three-index coefficient, Rao–Lakshminarayanan §7.1,
-(7.16)–(7.18), synopsis RL-7.03. The three `B,F` lists correspond to
+(7.16)–(7.18). The three `B,F` lists correspond to
 `m+n,n+r,r+m`, and the `C,G` lists to the three separate indices. -/
 @[expose]
 def coefficient (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
@@ -79,14 +88,13 @@ def coefficient (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
     ∏ i : Fin 3, pochhammerProduct (C i) (m i) /
       (pochhammerProduct (G i) (m i) * (m i).factorial)
 
-/-- The general triple series term, Rao–Lakshminarayanan (7.16)–(7.18),
-synopsis RL-7.03. -/
+/-- The general triple series term, Rao–Lakshminarayanan (7.16)–(7.18). -/
 @[expose]
 def term (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
     (z : Fin 3 → ℂ) (m : Fin 3 → ℕ) : ℂ :=
   coefficient A E B C F G m * ∏ i : Fin 3, z i ^ m i
 
-/-- Rao–Lakshminarayanan's `F^(3)` series (7.16)–(7.18), synopsis RL-7.03,
+/-- Rao–Lakshminarayanan's `F^(3)` series (7.16)–(7.18),
 with the natural totalized sum at divergent arguments. -/
 @[expose]
 def value (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)

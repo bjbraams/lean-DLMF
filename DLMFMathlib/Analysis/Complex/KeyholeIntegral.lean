@@ -5,12 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.MeasureTheory.Integral.ExpDecay
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 
 /-!
 # Keyhole integrals around the negative real axis
@@ -41,7 +41,7 @@ In the coordinate `w = log z` the keyhole becomes three sides of the rectangle
 radius; for `Re a > 0` the circle contributes nothing as `δ → 0`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set MeasureTheory intervalIntegral
 open scoped Topology Real Interval
@@ -70,12 +70,6 @@ theorem half_norm_le_norm_exp_sub_one {z : ℂ} (h : ‖z‖ ≤ 1 / 2) : ‖z�
   have h2 := norm_sub_le (cexp z - 1) (cexp z - 1 - z)
   rw [show cexp z - 1 - (cexp z - 1 - z) = z by ring] at h2
   nlinarith [norm_nonneg z]
-
-/-- `(eᵗ)^a = e^{ta}` for real `t`. -/
-private lemma ofReal_exp_cpow_eq (t : ℝ) (a : ℂ) :
-    ((Real.exp t : ℝ) : ℂ) ^ a = cexp (t * a) := by
-  rw [cpow_def_of_ne_zero (by exact_mod_cast (Real.exp_pos t).ne'), ← ofReal_log
-    (Real.exp_pos t).le, Real.log_exp]
 
 /-- `x ↦ x^a g(-x)` is continuous at every `0 < x < R`. -/
 private lemma continuousAt_cpow_mul_comp_neg {g : ℂ → ℂ} {a : ℂ} {R : ℝ}
@@ -114,7 +108,7 @@ private lemma integral_horizontal {g : ℂ → ℂ} {a : ℂ} {R δ₁ δ₂ : �
   rw [Real.exp_log hδ₁, Real.exp_log hδ₂] at h
   rw [← h, ← intervalIntegral.integral_const_mul]
   refine intervalIntegral.integral_congr fun x _ => ?_
-  simp only [Function.comp_apply, Complex.real_smul, ofReal_exp_cpow_eq]
+  simp only [Function.comp_apply, Complex.real_smul, TauCeti.ofReal_exp_cpow]
   rw [exp_add, hσ, show cexp (x : ℂ) * -1 = -((Real.exp x : ℝ) : ℂ) by push_cast; ring,
     show (a + 1) * ((x : ℂ) + σ * I) = (a + 1) * (σ * I) + x * a + x by ring, exp_add, exp_add]
   push_cast

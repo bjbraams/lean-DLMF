@@ -6,6 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.Asymptotics.Stirling
+public import DLMF.Gamma.ComplexBinet
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Shifted Stirling expansion and Gamma ratios (DLMF 5.11.8, 5.11.13–5.11.15)
@@ -47,7 +53,6 @@ open Complex Filter MeasureTheory
 
 open scoped Real Topology
 
-open DLMF.Hypergeometric
 
 noncomputable section
 
@@ -138,7 +143,7 @@ theorem HasSeriesAtZero.mul {f g : ℝ → ℂ} {c d : ℕ → ℂ} (hf : HasSer
   have h3 : (fun s : ℝ => (F * G - PowerSeries.trunc N ((F * G : Polynomial ℂ) :
       PowerSeries ℂ)).eval (s : ℂ)) =O[𝓝[>] 0] fun s => s ^ N := by
     refine isBigO_polynomial_eval_of_coeff _ N fun m hm => ?_
-    simp [Polynomial.coeff_sub, PowerSeries.coeff_trunc, hm, -Polynomial.coe_mul]
+    simp [PowerSeries.coeff_trunc, hm, -Polynomial.coe_mul]
   refine ((h1.add h2).add h3).congr_left fun s => ?_
   rw [hsum, Polynomial.eval_sub, Polynomial.eval_mul, ← hfF, ← hgG]
   ring
@@ -207,7 +212,7 @@ theorem hasSeriesAtZero_binetBeta_div :
       ∑ n ∈ Finset.range N, c n * (s : ℂ) ^ n) =O[𝓝[>] 0] fun s => s ^ N := by
     simp_rw [sum_range_eq_eval_trunc, ← Polynomial.eval_sub]
     refine isBigO_polynomial_eval_of_coeff _ N fun m hm => ?_
-    simp [Polynomial.coeff_sub, PowerSeries.coeff_trunc, hm, show m < 2 * N by omega]
+    simp [PowerSeries.coeff_trunc, hm, show m < 2 * N by omega]
   refine (h1.add h2).congr_left fun s => ?_
   rw [← hP]
   push_cast
@@ -306,9 +311,8 @@ theorem binetMu_eq_laplace {w : ℂ} (hw : 0 < w.re) :
     refine setIntegral_congr_fun measurableSet_Ioi fun s _ => ?_
     push_cast
     ring_nf
-  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) :=
-    Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx => by
-      simpa using hx
+  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) := by
+    simpa using Complex.tendsto_ofReal_nhdsNE 1
   exact ht.frequently hev.frequently
 
 /-- Watson's lemma for `μ(t + a)`, `t → +∞`. -/
@@ -582,7 +586,7 @@ theorem hasAsymptoticExpansion_stirlingShiftRem (a : ℂ) :
       (stirlingShiftCoeff a) (stirlingShiftRem a) := by
   rw [stirlingShiftRem_eq]
   refine ((hasAsymptoticExpansion_stirlingLogPart a).add
-    (hasAsymptoticExpansion_binetMu_add a)).congr_coeff ?_
+    (hasAsymptoticExpansion_binetMu_add a)).congr_coeff (congrFun ?_)
   funext n
   exact stirlingLogCoeff_add_coeff a n
 

@@ -5,12 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.NumberTheory.Functions
-public import Mathlib.NumberTheory.LSeries.PrimesInAP
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Mathlib.NumberTheory.Harmonic.Bounds
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Nat.Totient
+import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.NumberTheory.LSeries.Dirichlet
 
 /-!
 # Asymptotics of elementary arithmetic sums
@@ -659,7 +661,8 @@ lemma hasPartialSumAsymptotic_sigma_zero :
 noncomputable def logDivTelescopeError (a : ℕ) : ℝ := Real.log a / (a * ((a : ℝ) - 1)) + 1 /
     ((a : ℝ) - 1) ^ 2
 
-/-- Estimate under the stated parameter and domain assumptions: `0 ≤ logDivTelescopeError a`. -/
+/-- The telescoping error `e(a) = ln a/(a(a - 1)) + 1/(a - 1)²` is nonnegative for every natural `a`
+(with Lean's convention `x/0 = 0` at `a = 0, 1`). -/
 lemma logDivTelescopeError_nonneg (a : ℕ) : 0 ≤ logDivTelescopeError a := by
   unfold logDivTelescopeError
   rcases Nat.lt_or_ge a 1 with h | h

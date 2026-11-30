@@ -6,13 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QSeries.Basic.Logarithm
-public import DLMF.QHypergeometric.Elementary
-public import DLMF.QSeries.QExponential
+public import DLMF.QSeries.Basic.Pochhammer
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 import DLMF.QSeries.Basic.ProductAnalyticity
 import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
-import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # The unscaled q-logarithm
@@ -51,14 +52,14 @@ private theorem summable_qLogarithm_coefficients {q z : ℂ} (hq : ‖q‖ < 1)
       rw [norm_div, norm_pow, div_le_iff₀ (norm_pos_iff.mpr (hz k))]
       nlinarith [pow_nonneg (norm_nonneg q) k])
 
-/-- Convergence away from the poles. Duverney (10.30), synopsis DU-10.08. -/
+/-- Convergence away from the poles. Duverney (10.30). -/
 theorem summable_qLogarithm {q z : ℂ} (hq : ‖q‖ < 1)
     (hz : ∀ n : ℕ, 1 - q ^ n * z ≠ 0) :
     Summable (fun k : ℕ => q ^ k * z / (1 - q ^ k * z)) := by
   simpa only [div_mul_eq_mul_div] using (summable_qLogarithm_coefficients hq hz).mul_right z
 
 /-- The q-logarithm is the logarithmic derivative of the unscaled little exponential.
-Duverney (10.30), synopsis DU-10.08. -/
+Duverney (10.30). -/
 theorem qLogarithm_eq_logarithmicDeriv {q z : ℂ} (hq : ‖q‖ < 1)
     (hz : ∀ n : ℕ, 1 - q ^ n * z ≠ 0) :
     qLogarithm q z = z * deriv (fun w => (qPochhammerInf w q)⁻¹) z /
@@ -103,7 +104,7 @@ theorem qLogarithm_eq_logarithmicDeriv {q z : ℂ} (hq : ‖q‖ < 1)
   intro k
   rw [← mul_div_assoc, mul_comm z]
 
-/-- The q-logarithm shift equation. Duverney (10.31), synopsis DU-10.08. -/
+/-- The q-logarithm shift equation. Duverney (10.31). -/
 theorem qLogarithm_mul {q z : ℂ} (hq : ‖q‖ < 1)
     (hz : ∀ n : ℕ, 1 - q ^ n * z ≠ 0) :
     qLogarithm q (q * z) = qLogarithm q z - z / (1 - z) := by
@@ -112,7 +113,7 @@ theorem qLogarithm_mul {q z : ℂ} (hq : ‖q‖ < 1)
     (summable_qLogarithm hq hz).sum_add_tsum_nat_add 1
 
 /-- The Lambert series expansion of the q-logarithm.
-Duverney (10.32), synopsis DU-10.06 and DU-10.08. -/
+Duverney (10.32) -/
 theorem hasSum_qLogarithm {q z : ℂ} (hq : ‖q‖ < 1) (hz : ‖z‖ < 1) :
     HasSum (fun k : ℕ => z ^ (k + 1) / (1 - q ^ (k + 1))) (qLogarithm q z) := by
   let F : ℕ × ℕ → ℂ := fun p => (q ^ p.1 * z) ^ (p.2 + 1)
@@ -152,7 +153,7 @@ theorem hasSum_qLogarithm {q z : ℂ} (hq : ‖q‖ < 1) (hz : ‖z‖ < 1) :
   exact heq ▸ hF'.prod_fiberwise hcol
 
 /-- The classical limit of the q-logarithm.
-Duverney (10.32), synopsis DU-10.08. -/
+Duverney (10.32). -/
 theorem tendsto_qLogarithm {z : ℂ} (hz : ‖z‖ < 1) :
     Tendsto (fun q : ℝ => (1 - (q : ℂ)) * qLogarithm q z)
       (𝓝[<] 1) (𝓝 (-log (1 - z))) := by

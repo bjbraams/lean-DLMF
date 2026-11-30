@@ -6,6 +6,25 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Lame.Polynomials.Eigenvalues
+public import DLMFMathlib.Analysis.ODE.SturmLiouville
+import DLMF.Lame.Polynomials.DifferentialEquation.GreenIdentities
+import DLMF.Lame.Polynomials.DifferentialEquation.PolynomialOperator
+import DLMF.Lame.Polynomials.Basis
+import DLMF.Lame.Eigenvalues
+import DLMF.Lame.Existence
+import DLMFMathlib.Analysis.ODE.SturmOscillation
+import DLMF.JacobiElliptic.SpecialValues.ModulusLimits
+import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+import DLMF.JacobiElliptic.SpecialValues.RealBridges
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.JacobiElliptic.ElementaryIdentities
+import DLMF.JacobiElliptic.PeriodsPolesZeros
+import DLMF.JacobiElliptic.QuarterPeriodShifts
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.JacobiElliptic.Basic.Properties
+import DLMF.Elliptic.Basic.Jacobi
+import Mathlib.RingTheory.Polynomial.Tower
 
 /-!
 # Zeros of the Lamé polynomials (DLMF §29.12(i))

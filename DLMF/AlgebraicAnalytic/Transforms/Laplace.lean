@@ -6,19 +6,20 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Transforms.Basic
-public import DLMF.AlgebraicAnalytic.Transforms.Fourier
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import DLMFMathlib.Analysis.Integral.LaplaceRay
-public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import DLMF.AlgebraicAnalytic.Transforms.Fourier
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMFMathlib.Analysis.Integral.LaplaceRay
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.Calculus.ParametricIntegral
-public import Mathlib.Analysis.BoundedVariation
-public import Mathlib.Analysis.Convolution
-public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-public import Mathlib.Analysis.MellinTransform
-public import Mathlib.MeasureTheory.Integral.Asymptotics
-public import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.Analysis.BoundedVariation
+import Mathlib.Analysis.Convolution
+import Mathlib.Analysis.MellinTransform
+import Mathlib.MeasureTheory.Integral.Asymptotics
+import Mathlib.MeasureTheory.Integral.ExpDecay
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
+import DLMFMathlib.Analysis.Fourier.DirichletJordan
+import Mathlib.Analysis.Complex.Convex
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # The Laplace transform (DLMF §1.14(iii))

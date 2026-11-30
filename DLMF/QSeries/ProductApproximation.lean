@@ -6,12 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QSeries.Basic.Pochhammer
-public import Mathlib.Analysis.Asymptotics.Defs
 import DLMF.QSeries.Basic.ProductAnalyticity
 import DLMF.QSeries.Basic.PochhammerProperties
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.Calculus.FDeriv.Basic
-import Mathlib.Tactic
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 
 /-!
 # Geometric errors in finite q-shifted factorial ratios

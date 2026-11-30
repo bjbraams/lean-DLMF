@@ -11,7 +11,7 @@ public import DLMF.Bessel.Debye
 # Real exponential Debye expansion for the ordinary Bessel function
 
 Olver, *Asymptotics and Special Functions*, Chapter 4, §9,
-pp. 130–134, synopsis O-4.12. The full expansion uses the same canonical
+pp. 130–134. The full expansion uses the same canonical
 Debye polynomials as the modified-function expansions, evaluated at coth(alpha).
 -/
 
@@ -22,7 +22,8 @@ open Complex
 namespace DLMF.Bessel
 
 /-- The scaled-order ordinary Bessel expansion is uniform on compact positive hyperbolic
-angles. Olver, Chapter 4, §9, synopsis O-4.12; DLMF 10.19.3. -/
+angles. Olver, Chapter 4, §9; DLMF 10.19.3. -/
+@[dlmf 10.19.E3 "special case: J only, remainder C/ν^N uniform for α in [δ, A]"]
 theorem exists_uniform_besselJ_sech_debye_remainder {δ A : ℝ}
     (hδ : 0 < δ) (hA : δ ≤ A) (N : ℕ) :
     ∃ C R : ℝ, 0 < C ∧ 0 < R ∧ ∀ ν : ℝ, R ≤ ν → ∀ α ∈ Set.Icc δ A,

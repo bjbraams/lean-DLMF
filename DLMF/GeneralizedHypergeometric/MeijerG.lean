@@ -5,7 +5,6 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.Basic
 public import DLMF.GeneralizedHypergeometric.Basic.MeijerG
 
 /-!
@@ -29,7 +28,9 @@ open Complex Filter Set MeasureTheory
 open scoped Real Topology Nat
 namespace DLMF.Hypergeometric
 
-/-- 16.17: meijerG contour exists. -/
+/-- For valid Meijer G parameters, DLMF §16.17, each of the three DLMF contour types has an
+admissible contour: one separating the poles of `Γ(bⱼ - s)` (`j ≤ m`) from those of
+`Γ(1 - aⱼ + s)` (`j ≤ n`) and avoiding every numerator pole. -/
 @[dlmf 16.17]
 theorem meijerG_contour_exists (P : MeijerGParameters) (hP : P.Valid) (kind : MeijerContourKind) :
     ∃ L : MeijerGContour,L.kind=kind ∧ L.Admissible P := by
@@ -48,20 +49,23 @@ theorem meijerG_contour_independent {P : MeijerGParameters} {w v v' : ℂ}
     (h : MeijerGHasValueLog P w v) (h' : MeijerGHasValueLog P w v') : v=v' := by
   sorry
 
-/-- 16.17: meijerG converges of region. -/
+/-- Convergence of the Meijer G integral, DLMF §16.17: for valid parameters and `w` in the
+convergence region of a contour type, the contour integral at `z = e^w` converges. -/
 @[dlmf 16.17]
 theorem meijerG_converges_of_region {P : MeijerGParameters} (hP : P.Valid)
     (kind : MeijerContourKind)
     {w : ℂ} (hw : MeijerGContourRegion P kind w) : MeijerGConvergesLog P w := by
   sorry
 
-/-- 16.17: meijerGLog eq of value. -/
+/-- If an admissible convergent contour integral at `z = e^w` has value `v`, then
+`meijerGLog P w = v` (independence of the contour, DLMF §16.17). -/
 @[dlmf 16.17]
 theorem meijerGLog_eq_of_value {P : MeijerGParameters} {w v : ℂ} (h : MeijerGHasValueLog P w v) :
     meijerGLog P w=v := by
   sorry
 
-/-- 16.17: meijerGLog analytic. -/
+/-- The Meijer G function `w ↦ G(e^w)` is analytic on the open set where its contour integral
+converges, DLMF §16.17. -/
 @[dlmf 16.17]
 theorem analyticOnNhd_meijerGLog (P : MeijerGParameters) (hP : P.Valid) :
     AnalyticOnNhd ℂ (meijerGLog P) {w | MeijerGConvergesLog P w} := by

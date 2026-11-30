@@ -7,8 +7,7 @@ module
 
 public import DLMF.Mathieu.Basic.ContinuedFractions
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Convergence of the continued fractions of Mathieu's equation
@@ -69,10 +68,19 @@ noncomputable def coefficients (q a : ℂ) (s : ℕ → ℂ) : ℕ → ℕ → �
 noncomputable def numerator (q a : ℂ) (s : ℕ → ℂ) (L j : ℕ) (T : ℂ) : ℂ :=
   (coefficients q a s L j).1 * T + (coefficients q a s L j).2.1
 
+/-- The defining formula of `numerator`. -/
+theorem numerator_def (q a : ℂ) (s : ℕ → ℂ) (L j : ℕ) (T : ℂ) :
+    numerator q a s L j T = (coefficients q a s L j).1 * T + (coefficients q a s L j).2.1 := rfl
+
 /-- Denominator of the projective form. -/
 @[expose]
 noncomputable def denominator (q a : ℂ) (s : ℕ → ℂ) (L j : ℕ) (T : ℂ) : ℂ :=
   (coefficients q a s L j).2.2.1 * T + (coefficients q a s L j).2.2.2
+
+/-- The defining formula of `denominator`. -/
+theorem denominator_def (q a : ℂ) (s : ℕ → ℂ) (L j : ℕ) (T : ℂ) :
+    denominator q a s L j T =
+      (coefficients q a s L j).2.2.1 * T + (coefficients q a s L j).2.2.2 := rfl
 
 /-- Recursion of the numerator. -/
 lemma numerator_succ (L j : ℕ) (T : ℂ) : numerator q a s (L + 1) j T = q ^ 2 *
@@ -196,24 +204,14 @@ lemma eventually_denominatorsNonzero (hq : q ≠ 0) {T : ℕ → ℂ} {u : ℂ} 
 
 end ContinuedFractionTail
 
-open ContinuedFractionTail in
-/-- **Convergence of the tails** (Pincherle's theorem for the continued fractions of
-DLMF 28.6.16–28.6.19): let `A` be a solution of `q (A_k + A_{k+2}) = (a - s_k) A_{k+1}` with
-`A_0 ≠ 0` and `A_k → 0`, where `|s_k| → ∞`. Then the truncations
-`q²/(s₀ - a - q²/(s₁ - a - ⋯))` converge to `-q A₁/A₀`. -/
-theorem tendsto_mathieuContinuedFractionTail_of_tendsto_zero {q a : ℂ} {s A : ℕ → ℂ} (hq : q ≠ 0)
+/-- A decaying solution of the three-term recurrence has no zero and decreases strictly in
+modulus beyond any index `K` from which `4 |q| ≤ |s_k - a|`. -/
+private lemma ne_zero_and_norm_lt_of_tendsto_zero {q a : ℂ} {s A : ℕ → ℂ} (hq : q ≠ 0)
     (hrec : ∀ k, q * (A k + A (k + 2)) = (a - s k) * A (k + 1))
-    (hA0 : A 0 ≠ 0) (hlim : Tendsto A atTop (𝓝 0))
-    (hs : Tendsto (fun k => ‖s k‖) atTop atTop) :
-    Tendsto (fun N => mathieuContinuedFractionTail q a s N) atTop (𝓝 (-(q * A 1 / A 0))) := by
+    (hA0 : A 0 ≠ 0) (hlim : Tendsto A atTop (𝓝 0)) {K : ℕ}
+    (hK : ∀ k ≥ K, 4 * ‖q‖ ≤ ‖s k - a‖) :
+    ∀ k ≥ K, A (k + 1) ≠ 0 ∧ ‖A (k + 1)‖ < ‖A k‖ := by
   have hq0 : 0 < ‖q‖ := norm_pos_iff.2 hq
-  -- (a) the region where `|s_k - a| ≥ 4|q|`
-  obtain ⟨K, hK⟩ : ∃ K, ∀ k ≥ K, 4 * ‖q‖ ≤ ‖s k - a‖ := by
-    obtain ⟨K, hK⟩ := eventually_atTop.1 (hs.eventually_ge_atTop (4 * ‖q‖ + ‖a‖))
-    refine ⟨K, fun k hk => ?_⟩
-    have := hK k hk
-    have := norm_sub_norm_le (s k) a
-    linarith
   -- (b) no two consecutive zeros
   have hz : ∀ k, A k = 0 → A (k + 1) = 0 → False := by
     intro k
@@ -270,32 +268,57 @@ theorem tendsto_mathieuContinuedFractionTail_of_tendsto_zero {q a : ℂ} {s A : 
     rw [h0, norm_zero]; exact norm_nonneg _
   have hdec : ∀ k ≥ K, ‖A (k + 1)‖ < ‖A k‖ := fun k hk =>
     lt_of_not_ge fun h => hgrow k hk (hne1 k hk) h
-  set L₀ := K + 1 with hL₀
+  exact fun k hk => ⟨hne1 k hk, hdec k hk⟩
+
+/-- One step of the shifted tail recursion. -/
+private lemma mathieuContinuedFractionTail_shift_succ (q a : ℂ) (s : ℕ → ℂ) (L N : ℕ) :
+    mathieuContinuedFractionTail q a (fun k => s (L + k)) (N + 1) =
+      q ^ 2 / (s L - a - mathieuContinuedFractionTail q a (fun k => s (L + 1 + k)) N) := by
+  simp only [mathieuContinuedFractionTail_succ, add_zero]
+  congr 3
+  funext k; rw [show L + (k + 1) = L + 1 + k by ring]
+
+/-- In the region `4 |q| ≤ |s_L - a|`, a denominator perturbed by at most `|q|` stays at least
+`3 |q|`. -/
+private lemma three_mul_norm_le_norm_sub {q a : ℂ} {s : ℕ → ℂ} {K : ℕ}
+    (hK : ∀ k ≥ K, 4 * ‖q‖ ≤ ‖s k - a‖) {L : ℕ} (hL : K ≤ L) {F : ℂ} (hF : ‖F‖ ≤ ‖q‖) :
+    3 * ‖q‖ ≤ ‖s L - a - F‖ := by
+  have := norm_sub_norm_le (s L - a) F
+  linarith [hK L hL]
+
+/-- In the region `4 |q| ≤ |s_k - a|` all shifted truncations are bounded by `|q|`. -/
+private lemma norm_mathieuContinuedFractionTail_shift_le {q a : ℂ} {s : ℕ → ℂ} {K : ℕ}
+    (hq : q ≠ 0) (hK : ∀ k ≥ K, 4 * ‖q‖ ≤ ‖s k - a‖) (N : ℕ) :
+    ∀ L ≥ K, ‖mathieuContinuedFractionTail q a (fun k => s (L + k)) N‖ ≤ ‖q‖ := by
+  have hq0 : 0 < ‖q‖ := norm_pos_iff.2 hq
+  induction N with
+  | zero => intro L _; simp [mathieuContinuedFractionTail]
+  | succ N ih =>
+    intro L hL
+    rw [mathieuContinuedFractionTail_shift_succ, norm_div, norm_pow]
+    have h3 := three_mul_norm_le_norm_sub hK hL (ih (L + 1) (by omega))
+    rw [div_le_iff₀ (by linarith)]
+    nlinarith
+
+/-- Beyond the decay region the shifted truncations converge geometrically, with ratio `1/9`,
+to the minimal-solution ratio `-q A_{L+1} / A_L`, and never equal it. -/
+private lemma norm_mathieuContinuedFractionTail_shift_sub_le {q a : ℂ} {s A : ℕ → ℂ} (hq : q ≠ 0)
+    (hrec : ∀ k, q * (A k + A (k + 2)) = (a - s k) * A (k + 1)) {K : ℕ}
+    (hK : ∀ k ≥ K, 4 * ‖q‖ ≤ ‖s k - a‖) (hAne : ∀ k ≥ K + 1, A k ≠ 0)
+    (hdec : ∀ k ≥ K, ‖A (k + 1)‖ < ‖A k‖) (N : ℕ) :
+    ∀ L ≥ K + 1,
+      ‖mathieuContinuedFractionTail q a (fun k => s (L + k)) N - -(q * A (L + 1) / A L)‖ ≤
+        ‖q‖ * (1 / 9) ^ N ∧
+      mathieuContinuedFractionTail q a (fun k => s (L + k)) N ≠ -(q * A (L + 1) / A L) := by
+  have hq0 : 0 < ‖q‖ := norm_pos_iff.2 hq
+  set L₀ := K + 1
   set u : ℕ → ℂ := fun k => -(q * A (k + 1) / A k) with hu
-  have hAne : ∀ k ≥ L₀, A k ≠ 0 := fun k hk => by
-    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-    exact hne1 k' (by omega)
   set T : ℕ → ℕ → ℂ := fun L N => mathieuContinuedFractionTail q a (fun k => s (L + k)) N with hT
-  have hTsucc : ∀ L N, T L (N + 1) = q ^ 2 / (s L - a - T (L + 1) N) := by
-    intro L N
-    simp only [hT, mathieuContinuedFractionTail_succ, add_zero]
-    congr 3
-    funext k; rw [show L + (k + 1) = L + 1 + k by ring]
-  -- (e), (f) the contraction region
-  have hden3 : ∀ L ≥ K, ∀ F : ℂ, ‖F‖ ≤ ‖q‖ → 3 * ‖q‖ ≤ ‖s L - a - F‖ := by
-    intro L hL F hF
-    have := norm_sub_norm_le (s L - a) F
-    linarith [hK L hL]
-  have hTb : ∀ N, ∀ L ≥ K, ‖T L N‖ ≤ ‖q‖ := by
-    intro N
-    induction N with
-    | zero => intro L _; simp [hT, mathieuContinuedFractionTail]
-    | succ N ih =>
-      intro L hL
-      rw [hTsucc, norm_div, norm_pow]
-      have h3 := hden3 L hL _ (ih (L + 1) (by omega))
-      rw [div_le_iff₀ (by linarith)]
-      nlinarith
+  have hTsucc : ∀ L N, T L (N + 1) = q ^ 2 / (s L - a - T (L + 1) N) :=
+    fun L N => mathieuContinuedFractionTail_shift_succ q a s L N
+  have hden3 : ∀ L ≥ K, ∀ F : ℂ, ‖F‖ ≤ ‖q‖ → 3 * ‖q‖ ≤ ‖s L - a - F‖ :=
+    fun L hL F hF => three_mul_norm_le_norm_sub hK hL hF
+  have hTb : ∀ N, ∀ L ≥ K, ‖T L N‖ ≤ ‖q‖ := norm_mathieuContinuedFractionTail_shift_le hq hK
   have hub : ∀ L ≥ L₀, ‖u L‖ ≤ ‖q‖ := by
     intro L hL
     simp only [hu, norm_neg, norm_div, norm_mul]
@@ -354,6 +377,35 @@ theorem tendsto_mathieuContinuedFractionTail_of_tendsto_zero {q a : ℂ} {s A : 
         · exact ih2 h
         · exact hD1' (sub_eq_zero.2 h)
         · exact hD2' (sub_eq_zero.2 h)
+  exact hdist N
+
+open ContinuedFractionTail in
+/-- **Convergence of the tails** (Pincherle's theorem for the continued fractions of
+DLMF 28.6.16–28.6.19): let `A` be a solution of `q (A_k + A_{k+2}) = (a - s_k) A_{k+1}` with
+`A_0 ≠ 0` and `A_k → 0`, where `|s_k| → ∞`. Then the truncations
+`q²/(s₀ - a - q²/(s₁ - a - ⋯))` converge to `-q A₁/A₀`. -/
+theorem tendsto_mathieuContinuedFractionTail_of_tendsto_zero {q a : ℂ} {s A : ℕ → ℂ} (hq : q ≠ 0)
+    (hrec : ∀ k, q * (A k + A (k + 2)) = (a - s k) * A (k + 1))
+    (hA0 : A 0 ≠ 0) (hlim : Tendsto A atTop (𝓝 0))
+    (hs : Tendsto (fun k => ‖s k‖) atTop atTop) :
+    Tendsto (fun N => mathieuContinuedFractionTail q a s N) atTop (𝓝 (-(q * A 1 / A 0))) := by
+  -- (a) the region where `|s_k - a| ≥ 4|q|`
+  obtain ⟨K, hK⟩ : ∃ K, ∀ k ≥ K, 4 * ‖q‖ ≤ ‖s k - a‖ := by
+    obtain ⟨K, hK⟩ := eventually_atTop.1 (hs.eventually_ge_atTop (4 * ‖q‖ + ‖a‖))
+    refine ⟨K, fun k hk => ?_⟩
+    have := hK k hk
+    have := norm_sub_norm_le (s k) a
+    linarith
+  obtain ⟨hne1, hdec⟩ : (∀ k ≥ K, A (k + 1) ≠ 0) ∧ ∀ k ≥ K, ‖A (k + 1)‖ < ‖A k‖ :=
+    ⟨fun k hk => (ne_zero_and_norm_lt_of_tendsto_zero hq hrec hA0 hlim hK k hk).1,
+      fun k hk => (ne_zero_and_norm_lt_of_tendsto_zero hq hrec hA0 hlim hK k hk).2⟩
+  set L₀ := K + 1
+  set u : ℕ → ℂ := fun k => -(q * A (k + 1) / A k) with hu
+  have hAne : ∀ k ≥ L₀, A k ≠ 0 := fun k hk => by
+    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+    exact hne1 k' (by omega)
+  set T : ℕ → ℕ → ℂ := fun L N => mathieuContinuedFractionTail q a (fun k => s (L + k)) N
+  have hdist := fun N => norm_mathieuContinuedFractionTail_shift_sub_le hq hrec hK hAne hdec N
   have hTlim : Tendsto (T L₀) atTop (𝓝 (u L₀)) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
     refine squeeze_zero (fun _ => norm_nonneg _) (fun N => (hdist N L₀ le_rfl).1) ?_

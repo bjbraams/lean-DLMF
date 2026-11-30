@@ -5,16 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
-public import Mathlib.RingTheory.PowerSeries.Exp
-public import DLMF.Gamma.ComplexBinet
-public import DLMF.Gamma.MellinBarnes
-public import DLMF.Hypergeometric.Basic.SpecialValues
+public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.NumberTheory.BernoulliPolynomials
 
+import DLMF.Gamma.ComplexBinet
 import DLMFMathlib.Analysis.Asymptotics.RamifiedPowerSeries
 import DLMFMathlib.RingTheory.PowerSeries.Exponential
+import Mathlib.NumberTheory.ZetaValues
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Asymptotics.Watson
 
 /-!
 # Stirling expansions from Binet's integral (DLMF 5.11.1–5.11.12, 5.11.15)
@@ -58,8 +59,6 @@ public section
 open Complex Filter MeasureTheory
 
 open scoped Real Topology
-
-open DLMF.Hypergeometric
 
 noncomputable section
 
@@ -522,7 +521,7 @@ theorem hasAsymptoticExpansion_binetIntegral :
       (fun n => (bernoulli (n + 2) : ℝ) / ((n + 1) * (n + 2))) binetIntegral := by
   have hW := hasAsymptoticExpansion_integral_exp_smul (F := fun t => binetBeta t / t)
     (a := binetCoeff) (μ := 1) (c := 1) one_pos ?_ ?_
-  · refine (hW.congr' (Eventually.of_forall fun z => ?_)).congr_coeff ?_
+  · refine (hW.congr' (Eventually.of_forall fun z => ?_)).congr_coeff (congrFun ?_)
     · simp only [binetIntegral, smul_eq_mul]
       exact setIntegral_congr_fun measurableSet_Ioi fun t _ => by ring
     · funext n
@@ -667,7 +666,7 @@ theorem stirlingG_recurrence (n : ℕ) :
         rw [he, hi, hc]
 
 /-- The formal exponential generating identity for all Stirling coefficients,
-Temme (3.24)–(3.25), synopsis TEM-03-09. The exponent has zero constant term. -/
+Temme (3.24)–(3.25). The exponent has zero constant term. -/
 theorem stirlingG_series_eq_exp :
     PowerSeries.mk stirlingG = (PowerSeries.exp ℂ).subst
       (PowerSeries.mk (fun n : ℕ => if n = 0 then 0 else

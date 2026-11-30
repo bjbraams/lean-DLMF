@@ -5,9 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BasicSummations.OnePhiZero
-public import DLMF.QSeries.RamanujanPsi
-public import DLMFMathlib.Analysis.SpecificLimits.PowMulPowChoose
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+import DLMF.QSeries.RamanujanPsi
+import DLMFMathlib.Analysis.SpecificLimits.PowMulPowChoose
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # The Rogers–Fine expansion
@@ -29,6 +36,10 @@ namespace DLMF.QHypergeometric.RogersFine
 /-- The two-phi-one series in Fine's fourth expansion. -/
 @[expose]
 def series (a b q z : ℂ) : ℂ := qPhi [q, a * q] [b * q] q z
+
+/-- The defining formula of `series`. -/
+theorem series_def (a b q z : ℂ) :
+    series a b q z = qPhi [q, a * q] [b * q] q z := rfl
 
 /-- The q-factorial in this series cancels, leaving a ratio of two shifted factorials. -/
 lemma hasSum_series {a b q z : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) (hz : ‖z‖ < 1)
@@ -168,6 +179,11 @@ def weight (a b q z : ℂ) (n : ℕ) : ℂ :=
   qPochhammer (a * q) q n * qPochhammer (a * z * q / b) q n /
     (qPochhammer (b * q) q n * qPochhammer (z * q) q n) * (b * z) ^ n * q ^ (n * n)
 
+/-- The defining formula of `weight`. -/
+theorem weight_def (a b q z : ℂ) (n : ℕ) :
+    weight a b q z n = qPochhammer (a * q) q n * qPochhammer (a * z * q / b) q n /
+        (qPochhammer (b * q) q n * qPochhammer (z * q) q n) * (b * z) ^ n * q ^ (n * n) := rfl
+
 /-- The Fine iteration weights have summable norms. -/
 lemma summable_norm_weight {a b q z : ℂ} (hq : ‖q‖ < 1) (hz : ‖z‖ < 1)
     (hb : QDenominatorRegular [b * q] q) : Summable (fun n => ‖weight a b q z n‖) := by
@@ -209,6 +225,11 @@ lemma summable_norm_weight {a b q z : ℂ} (hq : ‖q‖ < 1) (hz : ‖z‖ < 1)
 def remainder (a b q z : ℂ) (n : ℕ) : ℂ :=
   weight a b q z n * ((1 - z * q ^ n) *
     series (a * q ^ n) (b * q ^ n) q (z * q ^ n))
+
+/-- The defining formula of `remainder`. -/
+theorem remainder_def (a b q z : ℂ) (n : ℕ) :
+    remainder a b q z n = weight a b q z n * ((1 - z * q ^ n) *
+        series (a * q ^ n) (b * q ^ n) q (z * q ^ n)) := rfl
 
 /-- Consecutive remainders differ by the well-poised summand in Fine's fourth expansion. -/
 lemma remainder_step {a b q z : ℂ} (hb0 : b ≠ 0) (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
@@ -357,6 +378,12 @@ def weight (a b q z : ℂ) (p n : ℕ) : ℂ :=
   qPochhammer (a * q) q n * qPochhammer (a * z * q / b) q (2 * n + p) * (b * q ^ p) ^ n /
     (qPochhammer (z * q) q n * qPochhammer (a * q / b) q (n + p))
 
+/-- The defining formula of `weight`. -/
+theorem weight_def (a b q z : ℂ) (p n : ℕ) :
+    weight a b q z p n =
+      qPochhammer (a * q) q n * qPochhammer (a * z * q / b) q (2 * n + p) * (b * q ^ p) ^ n /
+          (qPochhammer (z * q) q n * qPochhammer (a * q / b) q (n + p)) := rfl
+
 /-- Each parity of the Fine weights has summable norms when `‖b‖ < 1`. -/
 lemma summable_norm_weight {a b q z : ℂ} (hq : ‖q‖ < 1) (hz : ‖z‖ < 1)
     (hb : ‖b‖ < 1) (ha : QDenominatorRegular [a * q / b] q) (p : ℕ) :
@@ -395,6 +422,11 @@ lemma summable_norm_weight {a b q z : ℂ} (hq : ‖q‖ < 1) (hz : ‖z‖ < 1)
 def remainder (a b q z : ℂ) (n : ℕ) : ℂ :=
   weight a b q z 0 n * ((1 - z * q ^ n) / (1 - b) *
     series (a * q ^ n) b q (z * q ^ n))
+
+/-- The defining formula of `remainder`. -/
+theorem remainder_def (a b q z : ℂ) (n : ℕ) :
+    remainder a b q z n = weight a b q z 0 n * ((1 - z * q ^ n) / (1 - b) *
+        series (a * q ^ n) b q (z * q ^ n)) := rfl
 
 /-- The remainders in the even-odd expansion tend to zero. -/
 lemma tendsto_remainder_zero {a b q z : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)

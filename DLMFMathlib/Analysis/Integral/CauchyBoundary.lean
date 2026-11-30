@@ -5,11 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Integral.PrincipalValue
-public import DLMFMathlib.Analysis.Complex.BarnesResidue
-public import DLMFMathlib.Analysis.Complex.ParameterContinuity
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import DLMFMathlib.Analysis.Integral.PrincipalValue
+import DLMFMathlib.Analysis.Complex.BarnesResidue
+import DLMFMathlib.Analysis.Complex.ParameterContinuity
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
@@ -403,6 +404,11 @@ namespace Complex
 /-- The approach `-x + iεxη` to the negative axis for real parameters; `ε = ±1` selects the side. -/
 def negativeAxisApproach (x ε η : ℝ) : ℂ :=
   -(x:ℂ)+(ε*x*η:ℝ)*I
+
+/-- The defining formula of `negativeAxisApproach`. -/
+theorem negativeAxisApproach_def (x ε η : ℝ) :
+    negativeAxisApproach x ε η = -(x:ℂ)+(ε*x*η:ℝ)*I := by
+  unfold negativeAxisApproach; rfl
 
 /-- The signed imaginary approach tends to its point on the negative real axis. -/
 theorem tendsto_negativeAxisApproach (x ε : ℝ) :

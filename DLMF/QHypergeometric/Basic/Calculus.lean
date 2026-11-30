@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic
+public import DLMF.QSeries.Basic.Calculus
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMF.QSeries.Basic.CalculusProperties
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Topology.Algebra.Module.PerfectSpace
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # The extended `q`-derivative and the bilateral Jackson integral (DLMF §17.2(iv)–(v))
@@ -46,10 +53,18 @@ namespace DLMF.QHypergeometric
 def qDerivExtended (q : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   if z=0 then deriv f 0 else DLMF.QSeries.qDeriv q f z
 
+/-- The defining formula of `qDerivExtended`. -/
+theorem qDerivExtended_def (q : ℂ) (f : ℂ → ℂ) (z : ℂ) :
+    qDerivExtended q f z = if z=0 then deriv f 0 else DLMF.QSeries.qDeriv q f z := rfl
+
 /-- The n-fold q-derivative, including its DLMF value at the origin. -/
 @[expose]
 def qDerivIterate (n : ℕ) (q : ℂ) (f : ℂ → ℂ) : ℂ → ℂ :=
   (fun g : ℂ → ℂ => qDerivExtended q g)^[n] f
+
+/-- The defining formula of `qDerivIterate`. -/
+theorem qDerivIterate_def (n : ℕ) (q : ℂ) (f : ℂ → ℂ) :
+    qDerivIterate n q f = (fun g : ℂ → ℂ => qDerivExtended q g)^[n] f := rfl
 
 /-- Away from the origin the existing q-derivative is reused exactly. -/
 theorem qDerivExtended_of_ne_zero {z : ℂ} (hz : z≠0) (q : ℂ) (f : ℂ → ℂ) :
@@ -83,5 +98,9 @@ theorem qDeriv_limit {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℂ f z)
   dlmf 17.2.E48]
 def jacksonBilateral (q : ℂ) (f : ℂ → ℂ) : ℂ :=
   (1-q)*∑' n : ℤ, q^n*f (q^n)
+
+/-- The defining formula of `jacksonBilateral`. -/
+theorem jacksonBilateral_def (q : ℂ) (f : ℂ → ℂ) :
+    jacksonBilateral q f = (1-q)*∑' n : ℤ, q^n*f (q^n) := rfl
 
 end DLMF.QHypergeometric

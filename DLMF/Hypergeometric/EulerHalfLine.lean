@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.ArgumentContinuation
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # Euler's integral for `₂F₁` on the positive half-line

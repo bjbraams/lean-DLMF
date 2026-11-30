@@ -6,10 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Combinatorics.Enumerative.Stirling
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.RingTheory.PowerSeries.Derivative
-import Mathlib.Algebra.BigOperators.NatAntidiagonal
-import Mathlib.Tactic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.Normed.Field.Lemmas
 
 /-!
 # A Newton identity for Stirling numbers and power sums

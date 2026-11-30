@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Digamma
+public import DLMF.Gamma.Basic.Digamma
+import DLMF.Gamma.Digamma
 
 /-!
 # Integrals of `ψ` (AAR §1.6)

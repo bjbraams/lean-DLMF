@@ -5,16 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Carlson.Elliptic.Addition
-public import Carlson.Elliptic.Applications
-public import Carlson.R.SlitDeriv
-public import DLMF.EllipticIntegrals.SymmetricNodeDerivatives
-public import Carlson.Elliptic.ZeroVariable
-public import Carlson.TwoVariable.QuadraticHybrid
-public import Carlson.TwoVariable.R.ElementaryValues
-public import Carlson.TwoVariable.Reduction
-public import DLMF.EllipticIntegrals.Symmetric
-public import DLMF.EllipticIntegrals.SymmetricRCAddition
+public import Carlson.Elliptic.RF
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+import Carlson.Elliptic.Applications
+import DLMF.EllipticIntegrals.SymmetricNodeDerivatives
+import Carlson.Elliptic.ZeroVariable
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Symmetric elliptic addition: first and second kinds
@@ -46,13 +42,13 @@ def CarlsonNonnegDomain (x y z : ℝ) : Prop :=
 
 /-! ### §19.26(i) General formulas -/
 
-/-- Identity under the stated parameter and domain assumptions: `√(a * b * c) = √a * √b * √c`. -/
+/-- For `a, b ≥ 0`, `√(abc) = √a √b √c`. -/
 private lemma sqrt_mul_mul_of_nonneg {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     √(a * b * c) = √a * √b * √c := by
   rw [Real.sqrt_mul (mul_nonneg ha hb), Real.sqrt_mul ha]
 
-/-- Identity under the stated parameter and domain assumptions: `(b ^ 2 + m) * l ^ 2 = (B * a * c
-+ b * A * C) ^ 2 ∧ (c ^ 2 + m) * l ^ 2 = (C * a * b + c * A * B) ^ 2`. -/
+/-- Permuting the addition relation: if `A² = a² + l`, `B² = b² + l`, `C² = c² + l` and
+`(a² + m) l² = (Abc + aBC)²`, then the same relation holds with `b` or `c` in the first place. -/
 private lemma addition_algebra_perm {a b c A B C l m : ℝ} (hA : A ^ 2 = a ^ 2 + l)
     (hB : B ^ 2 = b ^ 2 + l)
     (hC : C ^ 2 = c ^ 2 + l) (h : (a ^ 2 + m) * l ^ 2 = (A * b * c + a * B * C) ^ 2) :
@@ -200,9 +196,9 @@ theorem symmetricEllipticRF_addition_zero {y z l m : ℝ} (hy : 0 < y) (hz : 0 <
     symmetricEllipticRF_eq_carlsonRF (hs _ (by linarith)) (hs _ (by linarith)) (hs m hm), ← H]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `l * (l * m - (x * y + x * z + y *
-z)) = 2 * √(x * y * z) * (√(x * y * z) + √((x + l) * (y + l) * (z + l))) ∧ l ^ 2 * (l + m + x
-+ y + z) = (√(x * y * z) + √((x + l) * (y + l) * (z + l))) ^ 2`. -/
+/-- With `m` defined from `l` by DLMF 19.26.5, two identities used to derive (19.26.2):
+`l(lm - (xy + xz + yz)) = 2√(xyz)(√(xyz) + √((x + l)(y + l)(z + l)))` and
+`l²(l + m + x + y + z) = (√(xyz) + √((x + l)(y + l)(z + l)))²`. -/
 private lemma addition_parameter_identities {x y z l m : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hz : 0 ≤ z) (hl : 0 < l)
     (h5 : m = (√(x * y * z) + √((x + l) * (y + l) * (z + l))) ^ 2 / l ^ 2 - l - x - y - z) :
@@ -273,9 +269,8 @@ theorem symmetricElliptic_addition_quadratic {x y z l m : ℝ}
       (√(x * y * z) + √((x + l) * (y + l) * (z + l)))) * h1 +
     4 * (√(x * y * z) + √((x + l) * (y + l) * (z + l))) ^ 2 * hP - 4 * (x * y * z) * h2
 
-/-- Identity under the stated parameter and domain assumptions:
-`symmetricEllipticRF ((x + l : ℝ) : ℂ) ((y + l : ℝ) : ℂ) ((z + l : ℝ) : ℂ) + symmetricEllipticRF ((x
-+ m : ℝ) : ℂ) ((y + m : ℝ) : ℂ) ((z + m : ℝ) : ℂ) = symmetricEllipticRF x y z`. -/
+/-- DLMF 19.26.1 for `x, y, z, l, m > 0` with `m` given by 19.26.5:
+`R_F(x + l, y + l, z + l) + R_F(x + m, y + m, z + m) = R_F(x, y, z)`. -/
 private lemma symmetricEllipticRF_addition_of_pos {x y z l m : ℝ} (hx : 0 < x) (hy : 0 < y)
     (hz : 0 < z) (hl : 0 < l)
     (hm : 0 < m)
@@ -300,9 +295,7 @@ private lemma symmetricEllipticRF_addition_of_pos {x y z l m : ℝ} (hx : 0 < x)
     symmetricEllipticRF_eq_carlsonRF (hs x hx) (hs y hy) (hs z hz)]
   exact Carlson.carlsonRF_add_carlsonRF hx hy hz hl hm h13
 
-/-- Identity under the stated parameter and domain assumptions:
-`symmetricEllipticRF ((x + l : ℝ) : ℂ) ((y + l : ℝ) : ℂ) ((z + l : ℝ) : ℂ) + symmetricEllipticRF ((x
-+ m : ℝ) : ℂ) ((y + m : ℝ) : ℂ) ((z + m : ℝ) : ℂ) = symmetricEllipticRF x y z`. -/
+/-- DLMF 19.26.1 with `x = 0` allowed (`x ≥ 0`, `y, z, l, m > 0`, `m` given by 19.26.5). -/
 private lemma symmetricEllipticRF_addition_of_nonneg_left {x y z l m : ℝ} (hx : 0 ≤ x)
     (hy : 0 < y) (hz : 0 < z)
     (hl : 0 < l) (hm : 0 < m)

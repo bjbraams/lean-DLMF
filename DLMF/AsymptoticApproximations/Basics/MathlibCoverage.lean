@@ -17,6 +17,7 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.MellinInversion
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # DLMF §§2.1–2.5 results already upstream

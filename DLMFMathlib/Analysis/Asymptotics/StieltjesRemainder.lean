@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Remainders of Stieltjes transforms
@@ -35,7 +37,7 @@ enclosed by the first neglected term with its sign.
 All declarations are in the namespace `StieltjesRemainder`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -45,15 +47,15 @@ open scoped Real
 namespace StieltjesRemainder
 
 /-- The Stieltjes-type transform `∫₀^∞ φ(τ) / (1 + τ/S) dτ`. -/
-def transform (φ : ℝ → ℝ) (S : ℂ) : ℂ :=
+@[expose] def transform (φ : ℝ → ℝ) (S : ℂ) : ℂ :=
   ∫ τ in Ioi (0 : ℝ), (φ τ : ℂ) / (1 + τ / S)
 
 /-- The moment `∫₀^∞ τ^k φ(τ) dτ`. -/
-def moment (φ : ℝ → ℝ) (k : ℕ) : ℝ :=
+@[expose] def moment (φ : ℝ → ℝ) (k : ℕ) : ℝ :=
   ∫ τ in Ioi (0 : ℝ), τ ^ k * φ τ
 
 /-- The lower bound for `‖1 + τ/S‖` on `τ ≥ 0`: `1` if `re S ≥ 0`, else `|sin (arg S)|`. -/
-def normLowerBound (S : ℂ) : ℝ := if 0 ≤ S.re then 1 else |Real.sin (arg S)|
+@[expose] def normLowerBound (S : ℂ) : ℝ := if 0 ≤ S.re then 1 else |Real.sin (arg S)|
 
 /-- The finite geometric expansion `1/(1+x) = Σ_{k<N} (-x)^k + (-x)^N/(1+x)`. -/
 theorem geom {𝕜 : Type*} [Field 𝕜] (x : 𝕜) (hx : 1 + x ≠ 0) (N : ℕ) :
@@ -68,7 +70,7 @@ theorem norm_one_add_div {S : ℂ} (hS : S ≠ 0) (τ : ℝ) :
     ‖1 + (τ : ℂ) / S‖ = ‖S + τ‖ / ‖S‖ := by
   rw [show 1 + (τ : ℂ) / S = (S + τ) / S by field_simp, norm_div]
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < normLowerBound S`. -/
+/-- On the slit plane the lower bound `normLowerBound S` is positive. -/
 theorem normLowerBound_pos {S : ℂ} (hS : S ∈ slitPlane) : 0 < normLowerBound S := by
   unfold normLowerBound
   split_ifs with h
@@ -81,7 +83,7 @@ theorem normLowerBound_pos {S : ℂ} (hS : S ∈ slitPlane) : 0 < normLowerBound
     have : 0 < ‖S‖ := norm_pos_iff.mpr (slitPlane_ne_zero hS)
     exact abs_pos.mpr (div_ne_zero him this.ne')
 
-/-- Estimate under the stated parameter and domain assumptions: `normLowerBound S ≤ 1`. -/
+/-- The lower bound `normLowerBound S` never exceeds `1`. -/
 theorem normLowerBound_le_one (S : ℂ) : normLowerBound S ≤ 1 := by
   unfold normLowerBound
   split_ifs
@@ -106,7 +108,7 @@ theorem normLowerBound_le_norm {S : ℂ} (hS : S ∈ slitPlane) {τ : ℝ} (hτ 
     calc |S.im| = |(S + τ).im| := by simp
       _ ≤ ‖S + τ‖ := Complex.abs_im_le_norm _
 
-/-- Nonvanishing under the stated hypotheses: `1 + (τ : ℂ) / S ≠ 0`. -/
+/-- For `S` in the slit plane and `τ ≥ 0`, the factor `1 + τ / S` does not vanish. -/
 theorem one_add_ne_zero {S : ℂ} (hS : S ∈ slitPlane) {τ : ℝ} (hτ : 0 ≤ τ) :
     1 + (τ : ℂ) / S ≠ 0 := by
   intro h
@@ -115,7 +117,7 @@ theorem one_add_ne_zero {S : ℂ} (hS : S ∈ slitPlane) {τ : ℝ} (hτ : 0 ≤
   exact (normLowerBound_pos hS).not_ge this
 
 /-- `‖1/(1+τ/S)‖ ≤ 1/normLowerBound S`. -/
-theorem norm_recip_le {S : ℂ} (hS : S ∈ slitPlane) {τ : ℝ} (hτ : 0 ≤ τ) :
+theorem norm_one_div_one_add_div_le {S : ℂ} (hS : S ∈ slitPlane) {τ : ℝ} (hτ : 0 ≤ τ) :
     ‖1 / (1 + (τ : ℂ) / S)‖ ≤ 1 / normLowerBound S := by
   rw [norm_div, norm_one]
   exact one_div_le_one_div_of_le (normLowerBound_pos hS) (normLowerBound_le_norm hS hτ)
@@ -127,7 +129,7 @@ theorem integrableOn {ψ : ℝ → ℂ} (hψ : IntegrableOn ψ (Ioi 0)) {S : ℂ
   refine Integrable.mono' (hψ.norm.const_mul (1 / normLowerBound S))
     (hψ.aestronglyMeasurable.mul hm.aestronglyMeasurable) ?_
   refine (ae_restrict_iff' measurableSet_Ioi).mpr (Filter.Eventually.of_forall fun τ hτ => ?_)
-  have h := norm_recip_le hS (le_of_lt (show (0:ℝ) < τ from hτ))
+  have h := norm_one_div_one_add_div_le hS (le_of_lt (show (0:ℝ) < τ from hτ))
   rw [div_eq_mul_one_div, norm_mul]
   calc ‖ψ τ‖ * ‖1 / (1 + (τ : ℂ) / S)‖ ≤ ‖ψ τ‖ * (1 / normLowerBound S) :=
         mul_le_mul_of_nonneg_left h (norm_nonneg _)
@@ -193,7 +195,7 @@ theorem remainder_le {φ : ℝ → ℝ} {N : ℕ} (hφ0 : ∀ τ ∈ Ioi (0 : �
     have hτ' : (0 : ℝ) < τ := hτ
     rw [div_eq_mul_one_div, norm_mul, Complex.norm_real,
       Real.norm_of_nonneg (mul_nonneg (pow_nonneg hτ'.le _) (hφ0 τ hτ))]
-    exact mul_le_mul_of_nonneg_left (norm_recip_le hS hτ'.le)
+    exact mul_le_mul_of_nonneg_left (norm_one_div_one_add_div_le hS hτ'.le)
       (mul_nonneg (pow_nonneg hτ'.le _) (hφ0 τ hτ))
   rw [integral_mul_const] at hI
   calc 1 / ‖S‖ ^ N * ‖∫ τ in Ioi (0 : ℝ), ((τ ^ N * φ τ : ℝ) : ℂ) / (1 + τ / S)‖
@@ -238,11 +240,11 @@ theorem remainder_le_csc {φ : ℝ → ℝ} {N : ℕ} (hφ0 : ∀ τ ∈ Ioi (0 
 /-! ### The imaginary axis: even and odd parts -/
 
 /-- The even real transform `∫₀^∞ φ(τ) / (1 + (τ/X)²) dτ`. -/
-def even (φ : ℝ → ℝ) (X : ℝ) : ℝ :=
+@[expose] def even (φ : ℝ → ℝ) (X : ℝ) : ℝ :=
   ∫ τ in Ioi (0 : ℝ), φ τ / (1 + (τ / X) ^ 2)
 
 /-- The odd real transform `∫₀^∞ φ(τ) (τ/X) / (1 + (τ/X)²) dτ`. -/
-def odd (φ : ℝ → ℝ) (X : ℝ) : ℝ :=
+@[expose] def odd (φ : ℝ → ℝ) (X : ℝ) : ℝ :=
   ∫ τ in Ioi (0 : ℝ), φ τ * (τ / X) / (1 + (τ / X) ^ 2)
 
 /-- Integrability of `ψ(τ)/(1+(τ/X)²)` for integrable `ψ`. -/
@@ -408,9 +410,8 @@ is bounded by `Γ(m+1) ∫₀^∞ (W² + ρ²)^{-(m+1)/2} dρ = Γ(m) χ(m) W^{-
 `θ + β = ±π/2` with `|β| < π/2`, i.e. for `π/2 ≤ |θ| < π`.
 -/
 
-/-- Identity under the stated parameter and domain assumptions: `1 / c = ∫ ρ in Ioi (0 : ℝ),
-Complex.exp (-(c * ρ))`. -/
-theorem recip_eq_integral {c : ℂ} (hc : 0 < c.re) :
+/-- For `0 < Re c`, `1 / c = ∫₀^∞ exp (-c ρ) dρ`. -/
+theorem one_div_eq_integral_exp_neg_mul {c : ℂ} (hc : 0 < c.re) :
     1 / c = ∫ ρ in Ioi (0 : ℝ), Complex.exp (-(c * ρ)) := by
   have h := integral_exp_mul_complex_Ioi (a := -c) (by simp; linarith) 0
   simp only [ofReal_zero, mul_zero, Complex.exp_zero] at h
@@ -418,8 +419,8 @@ theorem recip_eq_integral {c : ℂ} (hc : 0 < c.re) :
     funext x; ring_nf, h]
   rw [neg_div, div_neg, neg_neg]
 
-/-- Identity under the stated parameter and domain assumptions: `‖(W : ℂ) + ρ * exp (σ * I)‖ =
-Real.sqrt (W ^ 2 + ρ ^ 2)`. -/
+/-- If `cos σ = 0` (so `exp (σ i) = ± i`), then
+`‖W + ρ exp (σ i)‖ = √(W² + ρ²)` for real `W` and `ρ`. -/
 theorem norm_add_exp {W ρ σ : ℝ} (hσ : Real.cos σ = 0) :
     ‖(W : ℂ) + ρ * exp (σ * I)‖ = Real.sqrt (W ^ 2 + ρ ^ 2) := by
   rw [norm_eq_sqrt_sq_add_sq]
@@ -442,8 +443,8 @@ theorem integrableOn_rpow_exp {m W : ℝ} (hm : -1 < m) (hW : 0 < W) :
 
 /-- **The χ-kernel bound along a ray.** If `cos β > 0` and `cos (θ + β) = 0`, then
 `‖∫₀^∞ r^m e^{-Wr} / (X + r e^{iθ}) dr‖ ≤ Γ(m+1) ∫₀^∞ (W² + ρ²)^{-(m+1)/2} dρ`. -/
-theorem chi_ray {m W X θ β : ℝ} (hm : 0 < m) (hW : 0 < W) (hX : 0 < X)
-    (hβ : 0 < Real.cos β) (hσ : Real.cos (θ + β) = 0) :
+theorem norm_integral_rpow_mul_exp_div_ray_le {m W X θ β : ℝ} (hm : 0 < m) (hW : 0 < W)
+    (hX : 0 < X) (hβ : 0 < Real.cos β) (hσ : Real.cos (θ + β) = 0) :
     ‖∫ r in Ioi (0 : ℝ), (r : ℂ) ^ (m : ℂ) * Complex.exp (-(W * r)) / (X + r * exp (θ * I))‖ ≤
       Real.Gamma (m + 1) * ∫ ρ in Ioi (0 : ℝ), (W ^ 2 + ρ ^ 2) ^ (-(m + 1) / 2) := by
   set σ := θ + β with hσdef
@@ -464,7 +465,7 @@ theorem chi_ray {m W X θ β : ℝ} (hm : 0 < m) (hW : 0 < W) (hX : 0 < X)
     have hne : (X : ℂ) + r * exp (θ * I) ≠ 0 := by
       intro h; have := hcpos r; simp [hc, h] at this
     simp only [hf]
-    rw [integral_const_mul, integral_const_mul, ← recip_eq_integral (hcpos r)]
+    rw [integral_const_mul, integral_const_mul, ← one_div_eq_integral_exp_neg_mul (hcpos r)]
     simp only [hc]
     field_simp
   rw [setIntegral_congr_fun measurableSet_Ioi (fun r _ => hpt r)]
@@ -626,7 +627,8 @@ theorem mix_chi {m W θ β : ℝ} (hm : 0 < m) (hW : 0 < W) (hβ : 0 < Real.cos 
       push_cast
       field_simp
     rw [heq, norm_mul, Complex.norm_real, Real.norm_of_nonneg (div_nonneg (hg0 τ hτ) hτ0.le)]
-    exact mul_le_mul_of_nonneg_left (chi_ray hm hW (by positivity) hβ hσ)
+    exact mul_le_mul_of_nonneg_left
+      (norm_integral_rpow_mul_exp_div_ray_le hm hW (by positivity) hβ hσ)
       (div_nonneg (hg0 τ hτ) hτ0.le)
   calc ‖∫ τ in Ioo (0 : ℝ) 1, ∫ r in Ioi (0 : ℝ), F r τ‖
       ≤ ∫ τ in Ioo (0 : ℝ) 1, g τ / τ * C :=

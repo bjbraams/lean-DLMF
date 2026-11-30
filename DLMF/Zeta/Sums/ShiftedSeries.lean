@@ -5,12 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.SeriesExpansions
-public import DLMFMathlib.NumberTheory.BernoulliTaylor
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Log
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
-public import DLMF.Zeta.CotangentMoments
-public import DLMF.Zeta.Riemann
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.Riemann
+import Mathlib.Analysis.PSeriesComplex
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Analytic.Binomial
 
 /-!
 # Series of shifted zeta values (DLMF 25.8.1–25.8.3)
@@ -142,11 +142,17 @@ private lemma norm_ascPochhammer_eval_le (s : ℂ) (k : ℕ) :
 @[expose]
 def complOneSubNat : Set ℂ := (Set.range fun n : ℕ => (1 : ℂ) - n)ᶜ
 
-/-- Formula under the stated hypotheses: `s ∈ complOneSubNat ↔ ∀ n : ℕ, s ≠ 1 - n`. -/
+/-- The defining formula of `complOneSubNat`. -/
+theorem complOneSubNat_def :
+    complOneSubNat =
+      (Set.range fun n : ℕ => (1 : ℂ) - n)ᶜ :=
+  rfl
+
+/-- Membership in `complOneSubNat`: `s` avoids the points `1 - n`, `n ∈ ℕ`. -/
 private lemma mem_complOneSubNat {s : ℂ} : s ∈ complOneSubNat ↔ ∀ n : ℕ, s ≠ 1 - n := by
   simp [complOneSubNat, eq_comm]
 
-/-- The indicated domain is open: `IsOpen complOneSubNat`. -/
+/-- The complement of `{1 - n : n ∈ ℕ}` is open. -/
 private lemma isOpen_complOneSubNat : IsOpen complOneSubNat := by
   have : (Set.range fun n : ℕ => (1 : ℂ) - n) =
       Set.range ((↑) : ℤ → ℂ) ∩ {z : ℂ | z.re ≤ 1} := by
@@ -166,13 +172,12 @@ private lemma isOpen_complOneSubNat : IsOpen complOneSubNat := by
   rw [complOneSubNat, this, isOpen_compl_iff]
   exact Complex.isClosed_range_intCast.inter (isClosed_le continuous_re continuous_const)
 
-/-- The stated relation follows from the given hypotheses: `IsPreconnected complOneSubNat`. -/
+/-- The complement of the countable set `{1 - n : n ∈ ℕ}` is preconnected. -/
 private lemma isPreconnected_complOneSubNat : IsPreconnected complOneSubNat :=
   ((Set.countable_range _).isConnected_compl_of_one_lt_rank
     (by rw [Complex.rank_real_complex]; norm_num)).isPreconnected
 
-/-- Estimate under the stated parameter and domain assumptions:
-`{s : ℂ | 1 < s.re} ⊆ complOneSubNat`. -/
+/-- The half-plane `Re s > 1` avoids the points `1 - n`, `n ∈ ℕ`. -/
 private lemma setOf_one_lt_re_subset_complOneSubNat : {s : ℂ | 1 < s.re} ⊆ complOneSubNat := by
   intro s hs
   have hs' : 1 < s.re := hs

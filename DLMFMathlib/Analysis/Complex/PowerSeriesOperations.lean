@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.TrigSeriesExtension
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Derivative identities for scalar power-series operations
@@ -27,7 +29,7 @@ identity, convenient for determining coefficients of powers by convolution.
   powers on the slit plane.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Finset
 open scoped Topology
 namespace Complex

@@ -5,8 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BasicSummations.Heine
-public import DLMF.Hypergeometric.Derivatives
+public import DLMF.QHypergeometric.Basic.Calculus
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import DLMF.Hypergeometric.Derivatives
+import DLMF.QHypergeometric.BasicSummations.Heine.ContiguousAndIntegralRelations
+import DLMF.QHypergeometric.Convergence
+import DLMF.QHypergeometric.ClassicalLimits.ShiftedFactorials
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # The classical limit of Heine's q-derivatives

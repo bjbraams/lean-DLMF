@@ -5,15 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Hurwitz
-public import DLMF.Zeta.Polylog
-public import DLMF.Zeta.Basic.Polylog
 public import DLMF.Zeta.Basic.LerchProperties
 public import DLMF.Zeta.Lerch.Barnes
 public import DLMF.Zeta.Lerch.Hermite
 public import DLMF.Zeta.Lerch.LogarithmicExpansion
 public import DLMF.Zeta.Lerch.LogarithmicIntegerExpansion
 public import DLMF.Zeta.Lerch.LogarithmicIntegerShift
+import DLMF.Zeta.Hurwitz.SeriesAndContinuation
+import DLMF.Zeta.Basic.PolylogProperties
 
 /-!
 # Lerch's transcendent
@@ -224,12 +223,12 @@ theorem lerchPhi_neg_eq_mellinBarnes' {z s a : ℂ} (hz : z ∈ slitPlane)  {σ 
     ((le_max_right (-a.re) (-1)).trans_lt hσ1) hσ2
     (by have h := (le_max_left (-a.re) (-1)).trans_lt hσ1; linarith)
 
-set_option linter.unusedVariables false in
+-- `_ha` is a hypothesis of the source statement; the proof does not use it.
 /-- **Mellin–Barnes integral** (DLMF 25.14.8): for `|ph z| < π`, `Re a > 0` and
 `max(-Re a, -1) < σ < 0`,
 `Φ(-z, s, a) = (1/2πi) ∫_{σ-i∞}^{σ+i∞} Γ(1+t)Γ(-t) z^t/(a+t)^s dt`. -/
 @[dlmf 25.14.E8]
-theorem lerchPhi_neg_eq_mellinBarnes {z s a : ℂ} (hz : z ∈ slitPlane) (ha : 0 < a.re) {σ : ℝ}
+theorem lerchPhi_neg_eq_mellinBarnes {z s a : ℂ} (hz : z ∈ slitPlane) (_ha : 0 < a.re) {σ : ℝ}
     (hσ1 : max (-a.re) (-1) < σ) (hσ2 : σ < 0) :
     lerchPhi (-z) s a = 1 / (2 * π) *
       ∫ y : ℝ, Gamma (1 + (σ + y * I)) * Gamma (-(σ + y * I)) * z ^ (σ + y * I) /

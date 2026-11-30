@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.Basic.ZetaProperties
-public import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Tactic
+public import DLMF.Weierstrass.Basic.Functions
+public import TauCeti.Analysis.SpecialFunctions.Elliptic.WeierstrassZeta
+import DLMF.Weierstrass.Basic.LatticesAndSigma
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Balanced sigma products

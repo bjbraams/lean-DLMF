@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Path lifts for the inverse sine, tangent and hyperbolic cosine
@@ -140,6 +141,10 @@ real line at interior times whenever `w` is real. -/
 def pathDetour (w : ℂ) (c : ℝ) (s : ℝ) : ℂ :=
   (s : ℂ) * w + ((c * (s * (1 - s)) : ℝ) : ℂ) * I
 
+/-- The defining equation of `pathDetour`. -/
+theorem pathDetour_def (w : ℂ) (c : ℝ) (s : ℝ) :
+    pathDetour w c s = (s : ℂ) * w + ((c * (s * (1 - s)) : ℝ) : ℂ) * I := rfl
+
 /-- The derivative of `pathDetour`. -/
 theorem hasDerivAt_pathDetour (w : ℂ) (c s : ℝ) :
     HasDerivAt (pathDetour w c) (w + ((c * (1 - 2 * s) : ℝ) : ℂ) * I) s := by
@@ -256,6 +261,10 @@ theorem sin_of_arcsin_lift {γ r : ℝ → ℂ} {z : ℂ} (hγ : ContDiffOn ℝ 
 /-- The sign of the detour bulge, chosen to agree with the sign of `w.im`. -/
 @[expose]
 def pathDetourSign (w : ℂ) : ℝ := if 0 ≤ w.im then 1 else -1
+
+/-- The defining equation of `pathDetourSign`. -/
+theorem pathDetourSign_def (w : ℂ) :
+    pathDetourSign w = if 0 ≤ w.im then 1 else -1 := rfl
 
 /-- If `cos w ≠ 0`, the cosine does not vanish along the detour from `0` to `w`. -/
 theorem cos_pathDetour_ne_zero {w : ℂ} (hw : Complex.cos w ≠ 0) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :

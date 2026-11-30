@@ -4,12 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.QHypergeometric.Convergence
-import DLMF.QHypergeometric.BasicSummations.Heine
+
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QHypergeometric.Convergence
 import DLMF.QHypergeometric.Ramanujan
 import DLMF.QHypergeometric.BilateralFirstTransformation
-import DLMF.QHypergeometric.BilateralParameterContinuity
-import Mathlib.Tactic
+import DLMF.QHypergeometric.FiniteBilateralTransformations
+import DLMF.QHypergeometric.BasicSummations.Heine.Transformations
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+
 /-!
 # Even parts of bilateral basic hypergeometric series
 
@@ -104,6 +111,107 @@ lemma qPsi_paired_eq_even_part {a b q t : ℂ} (hf : Summable (fun k : ℤ => qP
     ← zpow_natCast, ← zpow_mul]
   norm_num only [Nat.cast_ofNat]
 
+ /-- Denominator regularity for the first bilateral transformation used in
+`qPsi_even_eq_of_ramanujan_annulus`. -/
+private lemma denominatorRegular_annulus {b c q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) (hb : b ≠ 0)
+    (hc : c ≠ 0) (hz : ‖c / b ^ 2‖ < 1) :
+    QDenominatorRegular
+      [c * q ^ 2 / b ^ 2, q, q ^ 2 / (b ^ 2 / c),
+        (c * q) * q / (b ^ 2 * (b ^ 2 / c) * (c * q ^ 2 / b ^ 2))] (q ^ 2) := by
+  have hQ : ‖q ^ 2‖<1 := by rw [norm_pow];exact pow_lt_one₀ (norm_nonneg q) hq two_ne_zero
+  have hzq : ‖c * q ^ 2 / b ^ 2‖<1 := by
+    rw [show c * q ^ 2 / b ^ 2=(c / b ^ 2) * q ^ 2 by ring, norm_mul]
+    exact (mul_le_of_le_one_right (norm_nonneg _) hQ.le).trans_lt hz
+  have hw : (c * q) * q / (b ^ 2 * (b ^ 2 / c) * (c * q ^ 2 / b ^ 2))=c / b ^ 2 := by field_simp
+  have he : q ^ 2 / (b ^ 2 / c)=c * q ^ 2 / b ^ 2 := by field_simp
+  rw [he, hw]
+  intro u hu n
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+  rcases hu with rfl|rfl|rfl|rfl
+  · exact one_sub_mul_pow_ne_zero_of_norm hzq hQ n ∘ (fun h => by rw [h];ring)
+  · exact one_sub_mul_pow_ne_zero_of_norm hq hQ n ∘ (fun h => by rw [h];ring)
+  · exact one_sub_mul_pow_ne_zero_of_norm hzq hQ n ∘ (fun h => by rw [h];ring)
+  · exact one_sub_mul_pow_ne_zero_of_norm hz hQ n ∘ (fun h => by rw [h];ring)
+ /-- Regularity of the doubled parameters `[b², b²q] [cq², cq]` in base `q²` from regularity of
+`[b²] [cq]` in base `q`. -/
+private lemma bilateralRegular_double {b c q : ℂ} (hq0 : q ≠ 0)
+    (hR : QBilateralRegular [b ^ 2] [c * q] q) :
+    QBilateralRegular [b ^ 2, b ^ 2 * q] [c * q ^ 2, c * q] (q ^ 2) := by
+  constructor
+  · intro u hu n
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+    rcases hu with rfl|rfl
+    · have H := hR.1 (c * q) (by simp) (2 * n + 1)
+      rw [pow_succ, pow_mul] at H
+      convert H using 1; ring
+    · have H := hR.1 (c * q) (by simp) (2 * n)
+      rw [pow_mul] at H
+      exact H
+  · intro u hu n hn
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+    rcases hu with rfl|rfl
+    · apply hR.2 (b ^ 2) (by simp) (2 * n + 1)
+      rw [hn, ← pow_mul]
+      congr 1
+    · apply hR.2 (b ^ 2) (by simp) (2 * n)
+      apply (mul_right_cancel₀ hq0)
+      calc b ^ 2 * q=(q ^ 2) ^ (n + 1) := hn
+        _=q ^ (2 * n + 1) * q := by
+          rw [← pow_mul, ← pow_succ]
+          congr 1
+ /-- Summability of the Ramanujan `₁ψ₁` series `[b²] [cq]` at `t` on its annulus. -/
+private lemma summable_qPsiTerm_annulus {b c q t : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) (hb : b ≠ 0)
+    (hR : QBilateralRegular [b ^ 2] [c * q] q) (ht0 : t≠0) (ht1 : ‖t‖<1)
+    (hct1 : ‖c * q / b ^ 2‖<‖t‖) :
+    Summable (fun k : ℤ => qPsiTerm [b ^ 2] [c * q] q t k) := by
+  have hi : ‖(c * q) / (b ^ 2 * t)‖<1 := by
+    rw [← div_div, norm_div, div_lt_one (norm_pos_iff.mpr ht0)]
+    exact hct1
+  exact (qPsi_hasSum hq0 hq hR (by simp [hb]) ht0 (by simp)
+    (by simpa only [List.prod_cons, List.prod_nil, mul_one] using hi) (fun _ => ht1)).summable
+ /-- The Ramanujan value of `[b²] [cq]` at `v/b` for a square root `v` of `q`. -/
+private lemma qRamanujanValue_sq_root {b c q v : ℂ} (hq : ‖q‖ < 1) (hb : b ≠ 0) (hv : v ^ 2=q)
+    (hv0 : v≠0) (hvt : ‖v / b‖<1) :
+    qRamanujanValue (b ^ 2) (c * q) q (v / b) =
+      (qPochhammerInf q q * qPochhammerInf (c * q / b ^ 2) q /
+        (qPochhammerInf (c * q) q * qPochhammerInf (q / b ^ 2) q)) *
+        qPochhammerInf (b * v) q / qPochhammerInf (c * v / b) q := by
+  have h₁ : b ^ 2 * (v / b)=b * v := by field_simp
+  have h₂ : q / (b * v)=v / b := by rw [← hv];field_simp
+  have h₃ : c * q / (b * v)=c * v / b := by rw [← hv];field_simp
+  have hT := qPochhammerInf_ne_zero_of_norm_lt_one hvt hq
+  have hAlg (A B C D E F T : ℂ) (hT : T≠0) :
+      A * (B * (C * T)) / (D * (E * (T * F)))=(A * B / (D * E)) * C / F := by
+    field_simp
+  simp only [qRamanujanValue, h₁, h₂, h₃, qPochhammerListInf, List.map_cons, List.map_nil,
+    List.prod_cons, List.prod_nil, mul_one]
+  exact hAlg _ _ _ _ _ _ _ hT
+
+ /-- Norm conditions on the arguments of the first bilateral transformation used in
+`qPsi_even_eq_of_ramanujan_annulus`. -/
+private lemma norm_args_annulus {b c q r : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hb : b≠0) (hc : c≠0)
+    (hr : r ^ 2=q) (hz : ‖c / b ^ 2‖<1) (ht : ‖r / b‖<1) (hct : ‖c * q / b ^ 2‖<‖r / b‖) :
+    ‖(c * q) * q / (b ^ 2 * (b ^ 2 / c))‖<‖c * q ^ 2 / b ^ 2‖ ∧ ‖c * q ^ 2 / b ^ 2‖<1 ∧
+      (‖(c * q) * q / (b ^ 2 * (b ^ 2 / c))‖<‖q / b ^ 2‖ ∧ ‖q / b ^ 2‖<1) := by
+  have hQ0 := pow_ne_zero 2 hq0
+  have hQ : ‖q ^ 2‖<1 := by rw [norm_pow];exact pow_lt_one₀ (norm_nonneg q) hq two_ne_zero
+  have ht2 : (r / b) ^ 2=q / b ^ 2 := by rw [div_pow, hr]
+  have hprod : (c * q) * q / (b ^ 2 * (b ^ 2 / c))=(c * q / b ^ 2) ^ 2 := by field_simp
+  have hArgOrig : ‖(c * q) * q / (b ^ 2 * (b ^ 2 / c))‖<‖c * q ^ 2 / b ^ 2‖ := by
+    rw [show (c * q) * q / (b ^ 2 * (b ^ 2 / c))=(c / b ^ 2) * (c * q ^ 2 / b ^ 2) by field_simp,
+      norm_mul]
+    exact mul_lt_of_lt_one_left (norm_pos_iff.mpr
+      (div_ne_zero (mul_ne_zero hc hQ0) (pow_ne_zero 2 hb))) hz
+  have hArg1 : ‖c * q ^ 2 / b ^ 2‖<1 := by
+    rw [show c * q ^ 2 / b ^ 2=(c / b ^ 2) * q ^ 2 by ring, norm_mul]
+    exact (mul_le_of_le_one_right (norm_nonneg _) hQ.le).trans_lt hz
+  have hnewarg : ‖(c * q) * q / (b ^ 2 * (b ^ 2 / c))‖<‖q / b ^ 2‖ ∧ ‖q / b ^ 2‖<1 := by
+    rw [hprod, ← ht2, norm_pow, norm_pow]
+    constructor
+    · nlinarith [norm_nonneg (c * q / b ^ 2), norm_nonneg (r / b)]
+    · exact pow_lt_one₀ (norm_nonneg _) ht two_ne_zero
+  exact ⟨hArgOrig, hArg1, hnewarg⟩
+
  /-- The even bilateral sum on the annulus of the two Ramanujan series. -/
 lemma qPsi_even_eq_of_ramanujan_annulus {b c q r : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hb : b≠0) (hc : c≠0)
     (hr : r ^ 2=q) (hz : ‖c / b ^ 2‖<1)
@@ -120,63 +228,13 @@ lemma qPsi_even_eq_of_ramanujan_annulus {b c q r : ℂ} (hq0 : q≠0) (hq : ‖q
   have hQ : ‖q ^ 2‖<1 := by rw [norm_pow];exact pow_lt_one₀ (norm_nonneg q) hq two_ne_zero
   have ht2 : (r / b) ^ 2=q / b ^ 2 := by rw [div_pow, hr]
   have ht0 := div_ne_zero hr0 hb
-  have hden : QDenominatorRegular
-      [c * q ^ 2 / b ^ 2, q, q ^ 2 / (b ^ 2 / c),
-        (c * q) * q / (b ^ 2 * (b ^ 2 / c) * (c * q ^ 2 / b ^ 2))] (q ^ 2) := by
-    have hzq : ‖c * q ^ 2 / b ^ 2‖<1 := by
-      rw [show c * q ^ 2 / b ^ 2=(c / b ^ 2) * q ^ 2 by ring, norm_mul]
-      exact (mul_le_of_le_one_right (norm_nonneg _) hQ.le).trans_lt hz
-    have hw : (c * q) * q / (b ^ 2 * (b ^ 2 / c) * (c * q ^ 2 / b ^ 2))=c / b ^ 2 := by field_simp
-    have he : q ^ 2 / (b ^ 2 / c)=c * q ^ 2 / b ^ 2 := by field_simp
-    rw [he, hw]
-    intro u hu n
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
-    rcases hu with rfl|rfl|rfl|rfl
-    · exact one_sub_mul_pow_ne_zero_of_norm hzq hQ n ∘ (fun h => by rw [h];ring)
-    · exact one_sub_mul_pow_ne_zero_of_norm hq hQ n ∘ (fun h => by rw [h];ring)
-    · exact one_sub_mul_pow_ne_zero_of_norm hzq hQ n ∘ (fun h => by rw [h];ring)
-    · exact one_sub_mul_pow_ne_zero_of_norm hz hQ n ∘ (fun h => by rw [h];ring)
-  have hnew : QBilateralRegular [b ^ 2, b ^ 2 * q] [c * q ^ 2, c * q] (q ^ 2) := by
-    constructor
-    · intro u hu n
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
-      rcases hu with rfl|rfl
-      · have H := hR.1 (c * q) (by simp) (2 * n + 1)
-        rw [pow_succ, pow_mul] at H
-        convert H using 1; ring
-      · have H := hR.1 (c * q) (by simp) (2 * n)
-        rw [pow_mul] at H
-        exact H
-    · intro u hu n hn
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
-      rcases hu with rfl|rfl
-      · apply hR.2 (b ^ 2) (by simp) (2 * n + 1)
-        rw [hn, ← pow_mul]
-        congr 1
-      · apply hR.2 (b ^ 2) (by simp) (2 * n)
-        apply (mul_right_cancel₀ hq0)
-        calc b ^ 2 * q=(q ^ 2) ^ (n + 1) := hn
-          _=q ^ (2 * n + 1) * q := by
-            rw [← pow_mul, ← pow_succ]
-            congr 1
+  have hden := denominatorRegular_annulus hq0 hq hb hc hz
+  have hnew := bilateralRegular_double hq0 hR
   have hBswap : QBilateralRegular [b ^ 2, b ^ 2 / c] [c * q, q] (q ^ 2) :=
     ⟨fun u hu => hB.1 u (by simpa [List.mem_cons, or_comm, or_left_comm, or_assoc] using hu), hB.2⟩
   have hArg : b ^ 2 * (b ^ 2 / c) * (c * q ^ 2 / b ^ 2) / q=b ^ 2 * q := by field_simp
   have hAz : b ^ 2 * (c * q ^ 2 / b ^ 2)=c * q ^ 2 := by field_simp
-  have hprod : (c * q) * q / (b ^ 2 * (b ^ 2 / c))=(c * q / b ^ 2) ^ 2 := by field_simp
-  have hArgOrig : ‖(c * q) * q / (b ^ 2 * (b ^ 2 / c))‖<‖c * q ^ 2 / b ^ 2‖ := by
-    rw [show (c * q) * q / (b ^ 2 * (b ^ 2 / c))=(c / b ^ 2) * (c * q ^ 2 / b ^ 2) by field_simp,
-      norm_mul]
-    exact mul_lt_of_lt_one_left (norm_pos_iff.mpr
-      (div_ne_zero (mul_ne_zero hc hQ0) (pow_ne_zero 2 hb))) hz
-  have hArg1 : ‖c * q ^ 2 / b ^ 2‖<1 := by
-    rw [show c * q ^ 2 / b ^ 2=(c / b ^ 2) * q ^ 2 by ring, norm_mul]
-    exact (mul_le_of_le_one_right (norm_nonneg _) hQ.le).trans_lt hz
-  have hnewarg : ‖(c * q) * q / (b ^ 2 * (b ^ 2 / c))‖<‖q / b ^ 2‖ ∧ ‖q / b ^ 2‖<1 := by
-    rw [hprod, ← ht2, norm_pow, norm_pow]
-    constructor
-    · nlinarith [norm_nonneg (c * q / b ^ 2), norm_nonneg (r / b)]
-    · exact pow_lt_one₀ (norm_nonneg _) ht two_ne_zero
+  obtain ⟨hArgOrig, hArg1, hnewarg⟩ := norm_args_annulus hq0 hq hb hc hr hz ht hct
   have H := BilateralFirstTransformation.transformation_one (b ^ 2) (b ^ 2 / c)
     (c * q) q (q ^ 2) (c * q ^ 2 / b ^ 2)
     hQ hQ0 (by simp [hb, hc, hq0]) hden
@@ -184,13 +242,8 @@ lemma qPsi_even_eq_of_ramanujan_annulus {b c q r : ℂ} (hq0 : q≠0) (hq : ‖q
   rw [FiniteBilateral.qPsi_perm (List.Perm.refl _)
     (List.Perm.swap q (c * q) [])] at H
   rw [hArg, hAz] at H
-  have hsum (t : ℂ) (ht0 : t≠0) (ht1 : ‖t‖<1) (hct1 : ‖c * q / b ^ 2‖<‖t‖) :
-      Summable (fun k : ℤ => qPsiTerm [b ^ 2] [c * q] q t k) := by
-    have hi : ‖(c * q) / (b ^ 2 * t)‖<1 := by
-      rw [← div_div, norm_div, div_lt_one (norm_pos_iff.mpr ht0)]
-      exact hct1
-    exact (qPsi_hasSum hq0 hq hR (by simp [hb]) ht0 (by simp)
-      (by simpa only [List.prod_cons, List.prod_nil, mul_one] using hi) (fun _ => ht1)).summable
+  have hsum (t : ℂ) (ht0 : t≠0) (ht1 : ‖t‖<1) (hct1 : ‖c * q / b ^ 2‖<‖t‖) :=
+    summable_qPsiTerm_annulus hq0 hq hb hR ht0 ht1 hct1
   have hp := hsum (r / b) ht0 ht hct
   have hm := hsum (-(r / b)) (neg_ne_zero.mpr ht0) (by rwa [norm_neg]) (by rwa [norm_neg])
   have hpair := qPsi_paired_eq_even_part hp hm
@@ -201,21 +254,8 @@ lemma qPsi_even_eq_of_ramanujan_annulus {b c q r : ℂ} (hq0 : q≠0) (hq : ‖q
   have hRm := ramanujan_one_psi_one (z := -(r / b)) hq0 hq (pow_ne_zero 2 hb) hR
     ⟨by simpa only [norm_neg] using hct, by simpa only [norm_neg] using ht⟩
   rw [hRp, hRm] at H
-  have hval (v : ℂ) (hv : v ^ 2=q) (hv0 : v≠0) (hvt : ‖v / b‖<1) :
-      qRamanujanValue (b ^ 2) (c * q) q (v / b) =
-        (qPochhammerInf q q * qPochhammerInf (c * q / b ^ 2) q /
-          (qPochhammerInf (c * q) q * qPochhammerInf (q / b ^ 2) q)) *
-          qPochhammerInf (b * v) q / qPochhammerInf (c * v / b) q := by
-    have h₁ : b ^ 2 * (v / b)=b * v := by field_simp
-    have h₂ : q / (b * v)=v / b := by rw [← hv];field_simp
-    have h₃ : c * q / (b * v)=c * v / b := by rw [← hv];field_simp
-    have hT := qPochhammerInf_ne_zero_of_norm_lt_one hvt hq
-    have hAlg (A B C D E F T : ℂ) (hT : T≠0) :
-        A * (B * (C * T)) / (D * (E * (T * F)))=(A * B / (D * E)) * C / F := by
-      field_simp
-    simp only [qRamanujanValue, h₁, h₂, h₃, qPochhammerListInf, List.map_cons, List.map_nil,
-      List.prod_cons, List.prod_nil, mul_one]
-    exact hAlg _ _ _ _ _ _ _ hT
+  have hval (v : ℂ) (hv : v ^ 2=q) (hv0 : v≠0) (hvt : ‖v / b‖<1) :=
+    qRamanujanValue_sq_root (c := c) hq hb hv hv0 hvt
   rw [← neg_div] at H
   rw [hval r hr hr0 ht, hval (-r) (by simpa only [neg_sq] using hr)
     (neg_ne_zero.mpr hr0) (by simpa only [neg_div, norm_neg] using ht)] at H

@@ -6,22 +6,20 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.Wronskian
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 /-!
 # The symmetric-square equation with a first-derivative coefficient
 
 Olver, *Asymptotics and Special Functions*, Chapter 5, Exercise 11.1,
-p. 169, synopsis O-5.17. A product of two solutions of
+p. 169. A product of two solutions of
 `y''+p*y'+q*y=0` satisfies the displayed third-order equation.
 The elementary cyclic Wronskian identity is the algebraic basis for Chapter 13,
-§11, (11.13), synopsis O-13.09.
+§11, (11.13).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open scoped Topology
 
@@ -29,7 +27,7 @@ namespace ODE
 
 /-- The product equation for a general second-order scalar differential equation,
 including its first-derivative term. Olver, Chapter 5, Exercise 11.1,
-p. 169, synopsis O-5.17. -/
+p. 169. -/
 theorem product_symmetricSquare_equation {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {U : Set 𝕜} (hU : IsOpen U) {p q f g : 𝕜 → 𝕜}
     (hp : DifferentiableOn 𝕜 p U) (hq : DifferentiableOn 𝕜 q U)
@@ -82,7 +80,7 @@ theorem product_symmetricSquare_equation {𝕜 : Type*} [NontriviallyNormedField
 
 /-- The three Wronskian cofactors give an exact pointwise linear relation for any three
 functions. For solutions of one second-order ODE, Abel normalization makes these
-cofactors constant connection coefficients. Olver, Chapter 13, (11.13), synopsis O-13.09. -/
+cofactors constant connection coefficients. Olver, Chapter 13, (11.13). -/
 theorem wronskian_cyclic_sum {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedCommRing E] [NormedSpace 𝕜 E] (f g h : 𝕜 → E) (z : 𝕜) :
     wronskian g h z * f z + wronskian h f z * g z + wronskian f g z * h z = 0 := by

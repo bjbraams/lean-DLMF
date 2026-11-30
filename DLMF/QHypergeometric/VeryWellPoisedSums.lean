@@ -8,6 +8,16 @@ module
 import TauCeti.Analysis.Complex.Sqrt
 
 public import DLMF.QHypergeometric.HigherSummations
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QHypergeometric.BasicSummations.Heine.Transformations
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.Heine
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QHypergeometric.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Nonterminating very-well-poised `₆φ₅` and `₄φ₃` sums (DLMF 17.7.15, 17.7.7)
@@ -37,8 +47,7 @@ continuity in `r = √a`, after clearing the lower parameters by their infinite 
 
 ## Upstream results
 
-The proof of `DLMF.QHypergeometric.sqrt_sq_eq` uses `Complex.sq_sqrt` from
-`TauCeti.Analysis.Complex.Sqrt`.
+The proofs use `Complex.sq_sqrt` from `TauCeti.Analysis.Complex.Sqrt`.
 
 -/
 
@@ -374,10 +383,6 @@ theorem eventually_mul_pow_ne_one_nhds {q x₀ : ℂ} (hq : ‖q‖ < 1) (h : �
   rw [← nhdsNE_sup_pure, eventually_sup]
   exact ⟨eventually_mul_pow_ne_one_nhdsNE hq x₀, eventually_pure.mpr h⟩
 
-/-- The square of the principal complex square root is its argument. -/
-private lemma sqrt_sq_eq (x : ℂ) : (Complex.sqrt x)^2 = x := by
-  apply_rules [Complex.sq_sqrt]
-
 
 /-- The very-well-poised `₄φ₃` sum for a square-root parameter `r` off the lattice `{q^{-j}}`. -/
 private lemma four_phi_three_generic {r b c q : ℂ} (hq : ‖q‖<1) (hr0 : r ≠ 0)
@@ -391,7 +396,7 @@ private lemma four_phi_three_generic {r b c q : ℂ} (hq : ‖q‖<1) (hr0 : r �
   have hb : b ≠ 0 := left_ne_zero_of_mul hbc
   have hc : c ≠ 0 := right_ne_zero_of_mul hbc
   set s := Complex.sqrt (r^2) with hsdef
-  have hs : s = r ∨ s = -r := sq_eq_sq_iff_eq_or_eq_neg.mp (sqrt_sq_eq _)
+  have hs : s = r ∨ s = -r := sq_eq_sq_iff_eq_or_eq_neg.mp (Complex.sq_sqrt _)
   have hR' : ∀ j : ℕ, -r*q^j ≠ 1 := hd (-r) (by simp)
   have hqr : ∀ j : ℕ, q*r*q^j ≠ 1 := fun j => by
     rw [show q*r*q^j = r*q^(j+1) by ring]; exact hreg _
@@ -424,10 +429,10 @@ private lemma four_phi_three_generic {r b c q : ℂ} (hq : ‖q‖<1) (hr0 : r �
     have e1 : qPochhammer (q*s) q k * qPochhammer (-q*s) q k =
         qPochhammer (q*r) q k * qPochhammer (-(q*r)) q k := by
       rw [neg_mul, ← qPochhammer_squared, ← qPochhammer_squared, mul_pow, mul_pow,
-        sqrt_sq_eq]
+        Complex.sq_sqrt]
     have e2 : qPochhammer s q k * qPochhammer (-s) q k =
         qPochhammer r q k * qPochhammer (-r) q k := by
-      rw [← qPochhammer_squared, ← qPochhammer_squared, sqrt_sq_eq]
+      rw [← qPochhammer_squared, ← qPochhammer_squared, Complex.sq_sqrt]
     have h1 := hregk _ hreg k
     have h2 := hregk _ hqr k
     simp only [qPhiTerm, qPhiExponent, qPochhammerList, List.map_cons, List.map_nil,
@@ -453,7 +458,7 @@ private lemma four_phi_three_generic {r b c q : ℂ} (hq : ‖q‖<1) (hr0 : r �
     mul_one]
   rw [show r^2*q/(b*r) = q*r/b by field_simp, show r^2*q/(c*r) = q*r/c by field_simp,
     show r^2*q/r = q*r by field_simp, show r^2*q/(b*c*r) = q*r/(b*c) by field_simp]
-  have hsq : (r*Complex.sqrt q)^2 = r^2*q := by rw [mul_pow, sqrt_sq_eq]
+  have hsq : (r*Complex.sqrt q)^2 = r^2*q := by rw [mul_pow, Complex.sq_sqrt]
   have hsplit : qPochhammerInf (r^2*q) q = qPochhammerInf (r*Complex.sqrt q) q *
       qPochhammerInf (-r*Complex.sqrt q) q * qPochhammerInf (-r*q) q * qPochhammerInf (q*r) q := by
     rw [qPochhammerInf_split_sq hq (a := r^2*q), neg_mul, neg_mul,
@@ -603,7 +608,7 @@ theorem four_phi_three_sum {a b c q : ℂ} (hq : ‖q‖<1) (hz : ‖q*Complex.s
   have hb : b ≠ 0 := left_ne_zero_of_mul hbc
   have hc : c ≠ 0 := right_ne_zero_of_mul hbc
   unfold qFourPhiThreeValue
-  have ha : a = (Complex.sqrt a)^2 := (sqrt_sq_eq a).symm
+  have ha : a = (Complex.sqrt a)^2 := (Complex.sq_sqrt a).symm
   generalize Complex.sqrt a = r₀ at ha hz hd ⊢
   subst ha
   by_cases hr0 : r₀ = 0

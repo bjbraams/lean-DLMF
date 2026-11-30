@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Spheroidal.FerrersProperties
-public import DLMF.Bessel.RegularizedSeries
-public import DLMF.Bessel.SphericalSeriesTools
-public import DLMF.Spheroidal.FerrersSeries.RatiosAndSecondKind
+public import DLMF.Spheroidal.Basic.Ferrers
+public import DLMF.Core.Basic
+import DLMF.Bessel.SphericalSeriesTools
+import DLMF.Spheroidal.FerrersSeries.RatiosAndSecondKind
+import DLMF.Spheroidal.FerrersSeries.RecurrencesAndConvergence
+import DLMF.Spheroidal.FerrersSeries.Recurrences
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMF.Bessel.Basic.Equation
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Radial spheroidal wave functions (DLMF §30.11)

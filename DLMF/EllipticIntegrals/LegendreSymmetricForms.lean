@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Legendre
 public import DLMF.EllipticIntegrals.Symmetric
+public import DLMF.EllipticIntegrals.Basic.Legendre
+import Carlson.Elliptic.ReductionRelations
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Legendre's integrals as symmetric integrals: the substitution (DLMF §19.25(i))
@@ -400,7 +402,7 @@ private lemma one_le_csc_sq {φ : ℝ} (h0 : 0 < φ) (h1 : φ ≤ π / 2) :
   rw [le_div_iff₀ (by positivity), one_mul]
   nlinarith [Real.sin_le_one φ]
 
-/-- Estimate under the stated parameter and domain assumptions: `1 < 1 / Real.sin φ ^ 2`. -/
+/-- For `0 < φ < π/2`, `csc²φ > 1`. -/
 theorem one_lt_csc_sq {φ : ℝ} (h0 : 0 < φ) (h1 : φ < π / 2) :
     1 < 1 / Real.sin φ ^ 2 := by
   have hs : 0 < Real.sin φ := Real.sin_pos_of_pos_of_lt_pi h0 (by linarith [Real.pi_pos])
@@ -410,7 +412,7 @@ theorem one_lt_csc_sq {φ : ℝ} (h0 : 0 < φ) (h1 : φ < π / 2) :
   rw [lt_div_iff₀ (by positivity), one_mul]
   nlinarith
 
-/-- Formula under the stated hypotheses: `((1 / Real.sin φ ^ 2 : ℝ) : ℂ) ∈ slitPlane`. -/
+/-- For `0 < φ ≤ π/2`, `c = csc²φ` lies in the slit plane (it is a positive real). -/
 theorem csc_sq_mem_slitPlane {φ : ℝ} (h0 : 0 < φ) (h1 : φ ≤ π / 2) :
     ((1 / Real.sin φ ^ 2 : ℝ) : ℂ) ∈ slitPlane :=
   ofReal_mem_slitPlane.mpr (lt_of_lt_of_le one_pos (one_le_csc_sq h0 h1))
@@ -426,7 +428,7 @@ theorem isCarlsonArgument_csc_sq_sub_one {φ : ℝ} (h0 : 0 < φ) (h1 : φ ≤ �
       push_cast; ring]
     exact ofReal_mem_slitPlane.mpr (by linarith)
 
-/-- Formula under the stated hypotheses: `((1 / Real.sin φ ^ 2 : ℝ) : ℂ) - 1 ∈ slitPlane`. -/
+/-- For `0 < φ < π/2`, `c - 1 = cot²φ` lies in the slit plane (it is a positive real). -/
 theorem csc_sq_sub_one_mem_slitPlane {φ : ℝ} (h0 : 0 < φ) (h1 : φ < π / 2) :
     ((1 / Real.sin φ ^ 2 : ℝ) : ℂ) - 1 ∈ slitPlane := by
   rw [show ((1 / Real.sin φ ^ 2 : ℝ) : ℂ) - 1 = ((1 / Real.sin φ ^ 2 - 1 : ℝ) : ℂ) by
@@ -450,8 +452,7 @@ theorem csc_sq_sub_mem_slitPlane {φ : ℝ} (h0 : 0 < φ) (h1 : φ ≤ π / 2) {
   · exact mem_slitPlane_iff.mpr (Or.inl (by simpa using mul_pos hr h))
   · exact mem_slitPlane_iff.mpr (Or.inr (by simpa using And.intro hr.ne' h))
 
-/-- Identity under the stated parameter and domain assumptions: `((1 / Real.sin (π / 2) ^ 2 : ℝ) :
-ℂ) = 1`. -/
+/-- `csc²(π/2) = 1`, the value of `c` for the complete integrals. -/
 theorem csc_sq_pi_div_two : ((1 / Real.sin (π / 2) ^ 2 : ℝ) : ℂ) = 1 := by
   simp [Real.sin_pi_div_two]
 
@@ -488,7 +489,7 @@ theorem incompleteEllipticE_eq_symmetricEllipticR_csc_sq {φ : ℝ} (h0 : 0 < φ
   have hy := csc_sq_sub_mem_slitPlane h0 h1.le hk
   have hz := csc_sq_mem_slitPlane h0 h1.le
   rw [symmetricEllipticR_eq_integral (a' := 1) (by norm_num) (by norm_num)
-    (by simp [Fin.sum_univ_three]; try norm_num) (vec3_mem_carlsonRSlitDomain hx hy hz),
+    (by simp [Fin.sum_univ_three]; norm_num) (vec3_mem_carlsonRSlitDomain hx hy hz),
     inv_betaIntegral (by norm_num) (by norm_num)]
   simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons, sub_self, cpow_zero, one_mul, Gamma_one, mul_one]
@@ -534,7 +535,7 @@ theorem incompleteEllipticPi_eq_symmetricEllipticR_csc_sq {φ : ℝ} (h0 : 0 < �
   have hz := csc_sq_mem_slitPlane h0 h1.le
   have hp := csc_sq_sub_mem_slitPlane h0 h1.le hα
   rw [symmetricEllipticR_eq_integral (a' := 1) (by norm_num) (by norm_num)
-    (by simp [Fin.sum_univ_four]; try norm_num) (vec4_mem_carlsonRSlitDomain hx hy hz hp),
+    (by simp [Fin.sum_univ_four]; norm_num) (vec4_mem_carlsonRSlitDomain hx hy hz hp),
     inv_betaIntegral (by norm_num) (by norm_num)]
   simp only [Fin.prod_univ_four, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, sub_self, cpow_zero, one_mul,
@@ -585,7 +586,7 @@ theorem completeEllipticPi_eq_pi_div_two_mul_symmetricEllipticR {k α2 : ℂ}
   have hα' : 1 - α2 * (Real.sin (π / 2) : ℂ) ^ 2 ∈ slitPlane := by
     simpa [Real.sin_pi_div_two] using hα
   rw [symmetricEllipticR_eq_integral (a' := 1 / 2) (by norm_num) (by norm_num)
-    (by simp [Fin.sum_univ_three]; try norm_num)
+    (by simp [Fin.sum_univ_three]; norm_num)
         (vec3_mem_carlsonRSlitDomain hk one_mem_slitPlane hα),
     inv_betaIntegral (by norm_num) (by norm_num)]
   simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
@@ -631,17 +632,14 @@ theorem completeEllipticPi_eq_pi_div_two_mul_symmetricEllipticR {k α2 : ℂ}
 
 /-! ### Homogeneity for all arguments (positive real scale) -/
 
-/-- Identity under the stated parameter and domain assumptions: `∫ t in Ioi (0 : ℝ), g t = (l : ℂ)
-* ∫ s in Ioi (0 : ℝ), g (l * s)`. -/
+/-- Scaling of an integral over `(0, ∞)`: for `l > 0`, `∫₀^∞ g(t) dt = l ∫₀^∞ g(ls) ds`. -/
 private lemma integral_Ioi_scale (g : ℝ → ℂ) {l : ℝ} (hl : 0 < l) :
     ∫ t in Ioi (0 : ℝ), g t = (l : ℂ) * ∫ s in Ioi (0 : ℝ), g (l * s) := by
   have h := integral_comp_mul_left_Ioi' g 0 hl
   rw [mul_zero] at h
   rw [← h, Complex.real_smul]
 
-/-- Identity under the stated parameter and domain assumptions:
-`carlsonRootProduct ((l : ℂ) * x) ((l : ℂ)
-* y) ((l : ℂ) * z) (l * s) = ((l : ℂ) ^ (1 / 2 : ℂ)) ^ 3 * carlsonRootProduct x y z s`. -/
+/-- Homogeneity of `s(t)` (19.16.4): for `l > 0`, `s_{lx, ly, lz}(ls) = (l^{1/2})³ s_{x,y,z}(s)`. -/
 private lemma carlsonRootProduct_scale {l : ℝ} (hl : 0 < l) (x y z : ℂ) (s : ℝ) :
     carlsonRootProduct ((l : ℂ) * x) ((l : ℂ) * y) ((l : ℂ) * z) (l * s) =
       ((l : ℂ) ^ (1 / 2 : ℂ)) ^ 3 * carlsonRootProduct x y z s := by
@@ -651,12 +649,11 @@ private lemma carlsonRootProduct_scale {l : ℝ} (hl : 0 < l) (x y z : ℂ) (s :
   rw [e, e, e, ofReal_mul_cpow_of_pos hl, ofReal_mul_cpow_of_pos hl, ofReal_mul_cpow_of_pos hl]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `((l : ℂ) ^ (1 / 2 : ℂ)) ^ 2 = l`.
--/
+/-- The principal square root of a real number squares back to it: `(l^{1/2})² = l`. -/
 theorem ofReal_cpow_half_sq {l : ℝ} : ((l : ℂ) ^ (1 / 2 : ℂ)) ^ 2 = l := by
   rw [sq, cpow_half_mul_cpow_half]
 
-/-- Nonvanishing under the stated hypotheses: `(l : ℂ) ^ (1 / 2 : ℂ) ≠ 0`. -/
+/-- For `l > 0`, the principal square root `l^{1/2}` is nonzero. -/
 theorem ofReal_cpow_half_ne_zero {l : ℝ} (hl : 0 < l) : (l : ℂ) ^ (1 / 2 : ℂ) ≠ 0 := by
   rw [Ne, cpow_eq_zero_iff]; push Not; intro h; exact absurd h (ofReal_ne_zero.mpr hl.ne')
 
@@ -741,8 +738,8 @@ theorem symmetricEllipticRG_scale {l : ℝ} (hl : 0 < l) (x y z : ℂ) :
 
 /-! ### §19.25(iii): the parametrization `sin² φ = (z - x)/z`, `k² = (z - y)/(z - x)` -/
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < Real.arccos √(x / z) ∧
-Real.arccos √(x / z) ≤ π / 2 ∧ 1 / Real.sin (Real.arccos √(x / z)) ^ 2 = z / (z - x)`. -/
+/-- For `0 ≤ x < z`, `φ = arccos √(x/z)` lies in `(0, π/2]` and `csc²φ = z/(z - x)`; this
+expresses the amplitude through the arguments `x, z` of a symmetric integral. -/
 private lemma arccos_sqrt_div_mem_and_csc_sq {x z : ℝ} (hx : 0 ≤ x) (hxz : x < z) :
     0 < Real.arccos √(x / z) ∧ Real.arccos √(x / z) ≤ π / 2 ∧
       1 / Real.sin (Real.arccos √(x / z)) ^ 2 = z / (z - x) := by
@@ -756,8 +753,8 @@ private lemma arccos_sqrt_div_mem_and_csc_sq {x z : ℝ} (hx : 0 ≤ x) (hxz : x
     have : z - x ≠ 0 := by linarith
     field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `(w : ℂ) = ((z - x : ℝ) : ℂ) * ((c
-: ℂ) - (((z - w) / (z - x) : ℝ) : ℂ))`. -/
+/-- For `x < z` and `c = z/(z - x)`, every real `w` satisfies `w = (z - x)(c - (z - w)/(z - x))`,
+which rewrites the arguments `c - α²`, `c - k²` of DLMF 19.25.5–19.25.7 through `x, z, w`. -/
 theorem ofReal_eq_sub_mul_csc_sq_sub {x z w : ℝ} (hxz : x < z) (c : ℝ) (hc : c = z / (z - x)) :
     (w : ℂ) = ((z - x : ℝ) : ℂ) * ((c : ℂ) - (((z - w) / (z - x) : ℝ) : ℂ)) := by
   have : (z - x : ℝ) ≠ 0 := by linarith
@@ -767,12 +764,11 @@ theorem ofReal_eq_sub_mul_csc_sq_sub {x z w : ℝ} (hxz : x < z) (c : ℝ) (hc :
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `((√r : ℝ) : ℂ) ^ 2 = (r : ℂ)`. -/
+/-- For `r ≥ 0`, the complexified real square root squares to `r`. -/
 theorem ofReal_sqrt_sq_of_nonneg {r : ℝ} (hr : 0 ≤ r) : ((√r : ℝ) : ℂ) ^ 2 = (r : ℂ) := by
   rw [← ofReal_pow, Real.sq_sqrt hr]
 
-/-- Identity under the stated parameter and domain assumptions: `((√r : ℝ) : ℂ) = (r : ℂ) ^ (1 / 2
-: ℂ)`. -/
+/-- For `r ≥ 0`, the real square root is the principal complex power `r^{1/2}`. -/
 theorem ofReal_sqrt_eq_cpow_half {r : ℝ} (hr : 0 ≤ r) : ((√r : ℝ) : ℂ) = (r : ℂ) ^ (1 / 2 : ℂ) := by
   rw [Real.sqrt_eq_rpow, ofReal_cpow hr]; push_cast; ring_nf
 
@@ -811,16 +807,14 @@ theorem real_symmetric_legendre_parametrization {x y z : ℝ} (hx : 0 ≤ x) (hy
     field_simp
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `(((l ^ (3 / 2 : ℝ) : ℝ)) : ℂ) =
-((l : ℂ) ^ (1 / 2 : ℂ)) ^ 3`. -/
+/-- For `l > 0`, the real power `l^{3/2}` is the cube of the principal square root `l^{1/2}`. -/
 theorem ofReal_rpow_three_halves {l : ℝ} (hl : 0 < l) :
     (((l ^ (3 / 2 : ℝ) : ℝ)) : ℂ) = ((l : ℂ) ^ (1 / 2 : ℂ)) ^ 3 := by
   rw [← ofReal_sqrt_eq_cpow_half hl.le, ← ofReal_pow, Real.sqrt_eq_rpow, ← Real.rpow_natCast,
     ← Real.rpow_mul hl.le]
   norm_num
 
-/-- Identity under the stated parameter and domain assumptions: `(((l ^ (-1 / 2 : ℝ) : ℝ)) : ℂ) =
-((l : ℂ) ^ (1 / 2 : ℂ))⁻¹`. -/
+/-- For `l > 0`, the real power `l^{-1/2}` is the reciprocal of the principal square root. -/
 theorem ofReal_rpow_neg_half {l : ℝ} (hl : 0 < l) :
     (((l ^ (-1 / 2 : ℝ) : ℝ)) : ℂ) = ((l : ℂ) ^ (1 / 2 : ℂ))⁻¹ := by
   rw [← ofReal_sqrt_eq_cpow_half hl.le, show (-1 / 2 : ℝ) = -(1 / 2) by norm_num,
@@ -846,8 +840,8 @@ theorem cot_mul_sqrt_eq_sqrt_csc_sq {φ : ℝ} (h0 : 0 < φ) (h1 : φ ≤ π / 2
 
 /-! ### §19.25(ii): Bulirsch's `el1`, `el2` -/
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < Real.arctan x ∧ Real.arctan x
-< π / 2 ∧ 1 / Real.sin (Real.arctan x) ^ 2 = 1 / x ^ 2 + 1`. -/
+/-- For `x > 0`, `φ = arctan x` lies in `(0, π/2)` and `csc²φ = 1/x² + 1` (the amplitude of
+Bulirsch's incomplete integrals, DLMF 19.2.11_5–19.2.12). -/
 theorem arctan_mem_and_csc_sq {x : ℝ} (hx : 0 < x) :
     0 < Real.arctan x ∧ Real.arctan x < π / 2 ∧
       1 / Real.sin (Real.arctan x) ^ 2 = 1 / x ^ 2 + 1 := by
@@ -863,9 +857,8 @@ private lemma cos_sq_add_kc_sq_mul_sin_sq (θ : ℝ) (kc : ℂ) :
     Complex.cos_sq']
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`bulirschEl1 x kc = symmetricEllipticRF ((1 / x ^ 2 : ℝ) : ℂ) (((1 / x ^ 2 : ℝ) : ℂ) + kc ^ 2) (((1
-/ x ^ 2 : ℝ) : ℂ) + 1)`. -/
+/-- DLMF 19.25.20: for real `x > 0`, Bulirsch's
+`el1(x, k_c) = R_F(r, r + k_c², r + 1)` with `r = 1/x²`. -/
 theorem bulirschEl1_eq_symmetricEllipticRF_of_pos {x : ℝ} (hx : 0 < x) (kc : ℂ) :
     bulirschEl1 x kc = symmetricEllipticRF ((1 / x ^ 2 : ℝ) : ℂ) (((1 / x ^ 2 : ℝ) : ℂ) + kc ^ 2)
       (((1 / x ^ 2 : ℝ) : ℂ) + 1) := by
@@ -877,8 +870,7 @@ theorem bulirschEl1_eq_symmetricEllipticRF_of_pos {x : ℝ} (hx : 0 < x) (kc : �
   push_cast
   ring_nf
 
-/-- Formula under the stated hypotheses: `1 - ((1 - kc ^ 2) ^ (1 / 2 : ℂ)) ^ 2 * (Real.sin φ : ℂ)
-^ 2 ∈ slitPlane`. -/
+/-- If `k_c² ∈ ℂ \ (-∞, 0]`, then `1 - k² sin²φ ∈ ℂ \ (-∞, 0]` for `k² = 1 - k_c²` and real `φ`. -/
 private lemma one_sub_bulirsch_mul_sin_sq_mem_slitPlane {φ : ℝ} {kc : ℂ}
     (hkc : kc ^ 2 ∈ slitPlane) :
     1 - ((1 - kc ^ 2) ^ (1 / 2 : ℂ)) ^ 2 * (Real.sin φ : ℂ) ^ 2 ∈ slitPlane := by
@@ -888,11 +880,8 @@ private lemma one_sub_bulirsch_mul_sin_sq_mem_slitPlane {φ : ℝ} {kc : ℂ}
   convert h using 1
   rw [Complex.real_smul]; push_cast; ring
 
-/-- Identity under the stated parameter and domain assumptions: `((a : ℂ) + (b : ℂ) * Complex.tan
-(θ : ℂ) ^ 2) * ((1 + Complex.tan (θ : ℂ) ^ 2) * (1 + kc ^ 2 * Complex.tan (θ : ℂ) ^ 2)) ^ (-(1
-/ 2 : ℂ)) = (a : ℂ) * (1 - ((1 - kc ^ 2) ^ (1 / 2 : ℂ)) ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2
-: ℂ)) + ((b - a : ℝ) : ℂ) * ((Real.sin θ : ℂ) ^ 2 * (1 - ((1 - kc ^ 2) ^ (1 / 2 : ℂ)) ^ 2 *
-(Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)))`. -/
+/-- The integrand of Bulirsch's `el2` (19.2.12) after `t = tan θ`, for `cos θ > 0`: it splits as
+`a Δ⁻¹ + (b - a) sin²θ Δ⁻¹` with `Δ = (1 - k² sin²θ)^{1/2}` and `k² = 1 - k_c²`. -/
 private lemma bulirschEl2_integrand_eq {θ : ℝ} (hc : 0 < Real.cos θ) (kc : ℂ) (a b : ℝ) :
     ((a : ℂ) + (b : ℂ) * Complex.tan (θ : ℂ) ^ 2) *
         ((1 + Complex.tan (θ : ℂ) ^ 2) * (1 + kc ^ 2 * Complex.tan (θ : ℂ) ^ 2)) ^ (-(1 / 2 : ℂ)) =
@@ -922,18 +911,16 @@ private lemma bulirschEl2_integrand_eq {θ : ℝ} (hc : 0 < Real.cos θ) (kc : �
   field_simp
   linear_combination (a : ℂ) * V * hsc
 
-/-- Identity under the stated parameter and domain assumptions: `bulirschEl1 x kc = ∫ θ in (0 :
-ℝ)..Real.arctan x, (1 - ((1 - kc ^ 2) ^ (1 / 2 : ℂ)) ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 :
-ℂ))`. -/
+/-- Bulirsch's `el1(x, k_c)` (19.2.11_5) is Legendre's `F(arctan x, k)` written as an integral over
+`θ ∈ [0, arctan x]`, with `k² = 1 - k_c²`. -/
 private lemma bulirschEl1_eq_integral {x : ℝ} (kc : ℂ) :
     bulirschEl1 x kc = ∫ θ in (0 : ℝ)..Real.arctan x,
       (1 - ((1 - kc ^ 2) ^ (1 / 2 : ℂ)) ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) := by
   rw [bulirschEl1, ← ofReal_arctan, primitive_ofReal]
   simp_rw [cos_sq_add_kc_sq_mul_sin_sq]
 
-/-- Identity under the stated parameter and domain assumptions: `bulirschEl2 x kc a b = a *
-bulirschEl1 x kc + (1 / 3) * ((b - a : ℝ) : ℂ) * symmetricEllipticRD ((1 / x ^ 2 : ℝ) : ℂ) (((1 / x
-^ 2 : ℝ) : ℂ) + kc ^ 2) (((1 / x ^ 2 : ℝ) : ℂ) + 1)`. -/
+/-- DLMF 19.25.21: for real `x > 0` and `k_c² ∈ ℂ \ (-∞, 0]`, Bulirsch's
+`el2(x, k_c, a, b) = a el1(x, k_c) + ((b - a)/3) R_D(r, r + k_c², r + 1)` with `r = 1/x²`. -/
 theorem bulirschEl2_eq_symmetricEllipticRD {x : ℝ} (hx : 0 < x) {kc : ℂ}
     (hkc : kc ^ 2 ∈ slitPlane) (a b : ℝ) :
     bulirschEl2 x kc a b = a * bulirschEl1 x kc + (1 / 3) * ((b - a : ℝ) : ℂ) *

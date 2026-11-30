@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Fourier.FourierTransform
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import DLMFMathlib.Analysis.Fourier.HyperbolicSecant
 import Mathlib.Analysis.Fourier.PoissonSummation
 import Mathlib.Analysis.PSeries

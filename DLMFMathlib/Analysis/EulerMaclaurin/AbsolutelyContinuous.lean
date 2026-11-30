@@ -6,17 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.EulerMaclaurin
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 import DLMFMathlib.Analysis.PeriodicBernoulliCalculus
 import DLMFMathlib.Analysis.EulerMaclaurin.IntegerInterval
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 /-!
 # Euler–Maclaurin with absolutely continuous highest antiderivative
 
 Olver, *Asymptotics and Special Functions*, Chapter 8, §2,
-pp. 284–287, synopsis O-8.03. Derivatives within the closed interval
+pp. 284–287. Derivatives within the closed interval
 retain endpoint data; the last derivative need only be integrable.
 
 `evenRemainder` omits the final even endpoint term. The finite summation identity,
@@ -30,7 +30,7 @@ Periodic Bernoulli primitives are Lipschitz by the right-derivative mean value b
 the finite formula follows from the continuous closed-interval derivative-chain API.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Filter Set
 open scoped Topology ContDiff
 /-- Absolute continuity gives the fundamental theorem for successive within derivatives. -/
@@ -52,7 +52,7 @@ namespace Real.EulerMaclaurin
 
 /-- The even periodic-Bernoulli remainder, with Olver's omitted-endpoint-term
 normalization. Olver, Chapter 8, §2, pp. 284–287. -/
-def evenRemainder (f : ℝ → ℝ) (m : ℕ) (a n : ℤ) : ℝ :=
+@[expose] def evenRemainder (f : ℝ → ℝ) (m : ℕ) (a n : ℤ) : ℝ :=
   ∫ x in (a : ℝ)..(n : ℝ),
     ((bernoulli (2 * m) : ℝ) - periodicBernoulli (2 * m) x) /
       (2 * m).factorial * iteratedDerivWithin (2 * m) f (Icc (a : ℝ) n) x
@@ -212,7 +212,6 @@ set_option linter.unusedVariables.analyzeTactics true in
 omitted-term bound. Olver, Chapter 8, §2, pp. 284–287. -/
 theorem sign_and_abs_evenRemainder_le_endpoint {a n : ℤ} (han : a < n)
     {m : ℕ} (hm : 1 ≤ m) {f : ℝ → ℝ}
-    (hf : ContDiffOn ℝ (2 * m - 1) f (Icc (a : ℝ) n))
     (hac : AbsolutelyContinuousOnInterval
       (iteratedDerivWithin (2 * m - 1) f (Icc (a : ℝ) n)) a n)
     (hi : IntervalIntegrable
@@ -225,7 +224,6 @@ theorem sign_and_abs_evenRemainder_le_endpoint {a n : ℤ} (han : a < n)
         |(bernoulli (2 * m) : ℝ) / (2 * m).factorial *
           (iteratedDerivWithin (2 * m - 1) f (Icc (a : ℝ) n) n -
             iteratedDerivWithin (2 * m - 1) f (Icc (a : ℝ) n) a)| := by
-  clear hf
   let g := iteratedDerivWithin (2 * m) f (Icc (a : ℝ) n)
   have han' : (a : ℝ) < n := by exact_mod_cast han
   have hεabs : |ε| = 1 := by rcases hε with rfl | rfl <;> norm_num
@@ -402,15 +400,9 @@ theorem abs_evenRemainder_le_endpoint_of_two_even_signs {a n : ℤ} (han : a < n
   have hsignae : ∀ᵐ x ∂volume.restrict J,
       0 ≤ ε * iteratedDerivWithin (2 * m) f J x :=
     (ae_restrict_mem measurableSet_Icc).mono fun x hx => hsign x hx
-  have hR := (sign_and_abs_evenRemainder_le_endpoint han hm
-    (hf.of_le (tsub_le_self.trans (le_add_of_nonneg_right zero_le_one)))
-      haclower hgi hε hsignae).1
+  have hR := (sign_and_abs_evenRemainder_le_endpoint han hm haclower hgi hε hsignae).1
   have hRnext : 0 ≤ (-1 : ℝ) ^ (m + 1 + 1) * ε * evenRemainder f (m + 1) a n := by
     have h := (sign_and_abs_evenRemainder_le_endpoint han (m := m + 1) (by omega)
-      (by
-        have he : (2 : ℕ∞ω) * ((m : ℕ∞ω) + 1) - 1 = 2 * m + 1 := by
-          norm_cast
-        simpa only [Nat.cast_add, Nat.cast_one, he] using hf)
       (by simpa only [show 2 * (m + 1) - 1 = 2 * m + 1 by omega] using hac)
       (by simpa only [show 2 * (m + 1) = 2 * m + 2 by omega] using hi) hε
       (by simpa only [show 2 * (m + 1) = 2 * m + 2 by omega] using hsign')).1

@@ -6,6 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Zeros.RealZeros
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.Zeros.ExpModelZeros
+import DLMFMathlib.Analysis.Complex.ZeroLocalization
+import DLMF.Confluent.ZeroTools.TricomiCounts
+import DLMF.Confluent.AsymptoticConsequences
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
 
 /-!
 # Large complex zeros and sector zero counts
@@ -25,14 +35,16 @@ the sector `|ph z| < π` and on the positive real axis (DLMF §13.9).
 * `kummerM_zeros_in_a`: large zeros of `M(·,b,z)` in the first parameter (DLMF 13.9.10).
 * `kummerU_sectorZeros_gamma_pos`, `kummerU_sectorZeros_gamma_neg`: the sector counts
   DLMF 13.9.11 and 13.9.12.
-* `kummerU_posZeros_none`: no positive zeros for `a ≥ 0` (DLMF 13.9.13).
+* `kummerU_sectorZeros_eq_zero`: no zeros in the sector `|ph z| < π` for `a > 0`
+  (DLMF 13.9.13); `kummerU_posZeros_none`: no positive zeros for `a ≥ 0`, for every real `b`.
 * `kummerU_posZeros_ceil`: the number `P(a,b)` of positive zeros when `a + 1 < b ≤ 1`
   (DLMF 13.9.14).
 * `kummerU_posZeros_none_of_le`: no positive zeros when `a + 1 ≥ b` (DLMF 13.9.15); stronger
   than DLMF, with no restriction on `b` and no nonintegrality hypotheses.
 * `kummerU_negZeros_none`: no zeros of the principal-branch `U(a,b,·)` on the negative axis when
   `a + 1 ≥ b` and `a ∉ -ℕ`.
-* `kummerU_zeros_in_a`: large zeros of `U(·,b,z)` in the first parameter (DLMF 13.9.16).
+* `kummerU_zeros_in_a`: large zeros of `U(·,b,z)` in the first parameter (DLMF 13.9.16), and
+  its three-term form `kummerU_zeros_in_a_isBigO_inv_sqrt`.
 
 ## Implementation notes
 
@@ -124,10 +136,176 @@ theorem KummerZeros.norm_exp_le_three {ζ : ℂ} (h : ‖ζ‖ ≤ 1) : ‖exp �
   calc Real.exp ζ.re ≤ Real.exp 1 := Real.exp_le_exp.mpr h1
     _ ≤ 3 := by linarith
 
+/-- Choice of the small parameter `θ` of the localization of the large zeros:
+`C θ ≤ 1/2` and `2 L θ M₀ ≤ 1/2`. -/
+private lemma KummerZeros.exists_pos_mul_le_half {C L M₀ : ℝ} (hC0 : 4 ≤ C) (hL : 0 ≤ L)
+    (hM₀1 : 1 ≤ M₀) : ∃ θ : ℝ, 0 < θ ∧ C * θ ≤ 1 / 2 ∧ 2 * L * θ * M₀ ≤ 1 / 2 := by
+  have hX : 0 ≤ L * M₀ := mul_nonneg hL (zero_le_one.trans hM₀1)
+  have hden : 0 < 2 * C + 4 * L * M₀ + 4 := by linarith only [hX, hC0]
+  refine ⟨1 / (2 * C + 4 * L * M₀ + 4), one_div_pos.mpr hden, ?_, ?_⟩
+  · rw [mul_one_div, div_le_iff₀ hden]
+    linarith only [hX]
+  · rw [show 2 * L * (1 / (2 * C + 4 * L * M₀ + 4)) * M₀ =
+      (2 * L * M₀) / (2 * C + 4 * L * M₀ + 4) by ring, div_le_iff₀ hden]
+    linarith only [hC0]
+
+/-- Geometry of a point `z` with `‖z - w‖ = ρ ≤ 1/2` around an approximate zero `w` with
+`‖w - t i‖ ≤ K log t`, for `t` so large that `log t ≤ θ t`: `z` is large, `log z` is close to
+`log(t i)` and `arg z` is close to `π/2`. -/
+private lemma KummerZeros.circle_geometry {K θ M₀ t ρ : ℝ} {z w : ℂ} (ht0 : 0 < t)
+    (hlt1 : 1 ≤ Real.log t) (hθt : Real.log t ≤ θ * t) (hM₀1 : 1 ≤ M₀)
+    (hKθ : 2 * (1 + |K|) * θ * M₀ ≤ 1 / 2) (hρ2 : ρ ≤ 1 / 2) (hzw : ‖z - w‖ = ρ)
+    (hwK : ‖w - t * I‖ ≤ K * Real.log t) :
+    t / 2 ≤ ‖z‖ ∧ ‖log z - log ((t : ℂ) * I)‖ ≤ 2 * (1 + |K|) * (Real.log t / t) ∧
+      |z.arg - π / 2| ≤ 1 / 2 := by
+  set u : ℂ := (t : ℂ) * I with hu
+  have hzu : ‖z - u‖ ≤ (1 + |K|) * Real.log t := by
+    have h1 : ‖z - u‖ ≤ ‖z - w‖ + ‖w - u‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
+    have h2 : K * Real.log t ≤ |K| * Real.log t :=
+      mul_le_mul_of_nonneg_right (le_abs_self K) (by linarith)
+    rw [hzw] at h1
+    have h3 : (1 + |K|) * Real.log t = Real.log t + |K| * Real.log t := by ring
+    linarith only [h1, h2, hwK, hρ2, hlt1, h3]
+  have hzu2 : ‖z - u‖ ≤ t / 2 := by
+    have : (1 + |K|) * Real.log t ≤ (1 + |K|) * (θ * t) :=
+      mul_le_mul_of_nonneg_left hθt (by positivity)
+    have h3 : (1 + |K|) * θ ≤ 1 / 4 := by nlinarith only [hKθ, hM₀1, abs_nonneg K]
+    nlinarith only [this, h3, hzu, ht0]
+  set ε : ℂ := log z - log u with hε
+  have hεb : ‖ε‖ ≤ 2 * (1 + |K|) * (Real.log t / t) := by
+    have := KummerZeros.norm_log_sub_le ht0 hzu2
+    calc ‖ε‖ ≤ 2 / t * ‖z - u‖ := this
+      _ ≤ 2 / t * ((1 + |K|) * Real.log t) := by gcongr
+      _ = 2 * (1 + |K|) * (Real.log t / t) := by ring
+  have hzim : t / 2 ≤ z.im := by
+    have h1 := abs_im_le_norm (z - u)
+    simp only [hu, sub_im, mul_im, ofReal_re, I_im, mul_one, ofReal_im, I_re, mul_zero,
+      add_zero] at h1
+    rw [abs_le] at h1
+    linarith only [h1.1, hzu2]
+  refine ⟨hzim.trans ((le_abs_self _).trans (abs_im_le_norm z)), hεb, ?_⟩
+  have h1 : ε.im = z.arg - π / 2 := by
+    rw [hε, sub_im, log_im, hu, KummerZeros.log_ofReal_mul_I ht0]; simp
+  rw [← h1]
+  refine (abs_im_le_norm ε).trans (hεb.trans ?_)
+  have hlamθ : Real.log t / t ≤ θ := by rw [div_le_iff₀ ht0]; exact hθt
+  have hη : 2 * (1 + |K|) * (Real.log t / t) ≤ 2 * (1 + |K|) * θ := by gcongr
+  have hη0 : 0 ≤ 2 * (1 + |K|) * (Real.log t / t) :=
+    mul_nonneg (by positivity) (div_nonneg (by linarith) ht0.le)
+  nlinarith only [hη, hKθ, hM₀1, hη0]
+
+/-- Bound for the model discrepancy `B((e^{-aε} - 1) - e^{z-w}(e^{(a-b)ε} - 1))` on the circle
+around an approximate zero, in terms of a bound `η` for `‖ε‖`. -/
+private lemma KummerZeros.norm_model_discrepancy_le (a b B ε z w : ℂ) {η : ℝ}
+    (hεa : ‖-a * ε‖ ≤ ‖a‖ * η) (hεab : ‖(a - b) * ε‖ ≤ ‖a - b‖ * η)
+    (haη : ‖a‖ * η ≤ 1 / 2) (habη : ‖a - b‖ * η ≤ 1 / 2) (hzw1 : ‖z - w‖ ≤ 1) :
+    ‖B * ((exp (-a * ε) - 1) - exp (z - w) * (exp ((a - b) * ε) - 1))‖ ≤
+      ‖B‖ * ((2 * ‖a‖ + 6 * ‖a - b‖) * η) := by
+  have hexp3 := KummerZeros.norm_exp_le_three hzw1
+  have hea := norm_exp_sub_one_le (x := -a * ε) (by linarith only [hεa, haη])
+  have heab := norm_exp_sub_one_le (x := (a - b) * ε) (by linarith only [hεab, habη])
+  rw [norm_mul]
+  gcongr
+  calc ‖(exp (-a * ε) - 1) - exp (z - w) * (exp ((a - b) * ε) - 1)‖
+      ≤ ‖exp (-a * ε) - 1‖ + ‖exp (z - w)‖ * ‖exp ((a - b) * ε) - 1‖ := by
+        rw [← norm_mul]; exact norm_sub_le _ _
+    _ ≤ 2 * (‖a‖ * η) + 3 * (2 * (‖a - b‖ * η)) := by
+        gcongr
+        · exact hea.trans (by gcongr)
+        · exact heab.trans (by gcongr)
+    _ = (2 * ‖a‖ + 6 * ‖a - b‖) * η := by ring
+
+/-- Bound for the error terms `K₁(‖e^z z^{a-b-1}‖ + ‖z^{-a-1}‖)` of the sector expansion of `𝐌`
+on the circle around an approximate zero, through the factorizations of the two leading terms
+by the model amplitude `B`. -/
+private lemma KummerZeros.norm_error_terms_le {a b B ε z w : ℂ} {t K₁ : ℝ} (hK₁ : 0 < K₁)
+    (ht0 : 0 < t) (hz0 : z ≠ 0) (hzn : t / 2 ≤ ‖z‖) (hGa : Gamma a ≠ 0)
+    (hGba : Gamma (b - a) ≠ 0) (hzw1 : ‖z - w‖ ≤ 1) (hεab : ‖(a - b) * ε‖ ≤ 1)
+    (hεa : ‖-a * ε‖ ≤ 1)
+    (hP1 : exp z * z ^ (a - b) / Gamma a = -(B * exp (z - w) * exp ((a - b) * ε)))
+    (hP2 : exp (π * I * a) * z ^ (-a) / Gamma (b - a) = B * exp (-a * ε)) :
+    K₁ * (‖exp z * z ^ (a - b - 1)‖ + ‖z ^ (-a - 1)‖) ≤
+      ‖B‖ * (K₁ * (9 * ‖Gamma a‖ + 3 * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖) * 2 / t) := by
+  have he : exp (π * I * a) ≠ 0 := Complex.exp_ne_zero _
+  have hexp3 := KummerZeros.norm_exp_le_three hzw1
+  have hexpab3 := KummerZeros.norm_exp_le_three hεab
+  have hexpa3 := KummerZeros.norm_exp_le_three hεa
+  have hz3 : z ^ (a - b - 1) = z ^ (a - b) / z := by rw [cpow_sub _ _ hz0, cpow_one]
+  have hz4 : z ^ (-a - 1) = z ^ (-a) / z := by rw [cpow_sub _ _ hz0, cpow_one]
+  have hz2 : z ^ (-a) = B * Gamma (b - a) / exp (π * I * a) * exp (-a * ε) := by
+    calc z ^ (-a) = exp (π * I * a) * z ^ (-a) / Gamma (b - a) * Gamma (b - a) /
+          exp (π * I * a) := by field_simp
+      _ = _ := by rw [hP2]; ring
+  have h1 : exp z * z ^ (a - b - 1) = Gamma a * (exp z * z ^ (a - b) / Gamma a) / z := by
+    rw [hz3]; field_simp
+  have h2 : z ^ (-a - 1) = (B * Gamma (b - a) / exp (π * I * a)) * exp (-a * ε) / z := by
+    rw [hz4, hz2]
+  have hzinv : 1 / ‖z‖ ≤ 2 / t := by
+    rw [div_le_div_iff₀ (by positivity) ht0]; linarith only [hzn]
+  have hb1 : ‖exp z * z ^ (a - b - 1)‖ ≤ ‖Gamma a‖ * ‖B‖ * 9 * (2 / t) := by
+    rw [h1, hP1, norm_div, norm_mul, norm_neg, norm_mul, norm_mul]
+    calc ‖Gamma a‖ * (‖B‖ * ‖exp (z - w)‖ * ‖exp ((a - b) * ε)‖) / ‖z‖
+        = ‖Gamma a‖ * (‖B‖ * ‖exp (z - w)‖ * ‖exp ((a - b) * ε)‖) * (1 / ‖z‖) := by ring
+      _ ≤ ‖Gamma a‖ * (‖B‖ * 3 * 3) * (2 / t) := by gcongr
+      _ = ‖Gamma a‖ * ‖B‖ * 9 * (2 / t) := by ring
+  have hb2 : ‖z ^ (-a - 1)‖ ≤ ‖B‖ * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖ * 3 * (2 / t) := by
+    rw [h2, norm_div, norm_mul, norm_div, norm_mul]
+    calc ‖B‖ * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖ * ‖exp (-a * ε)‖ / ‖z‖
+        = ‖B‖ * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖ * ‖exp (-a * ε)‖ * (1 / ‖z‖) := by ring
+      _ ≤ ‖B‖ * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖ * 3 * (2 / t) := by gcongr
+  calc K₁ * (‖exp z * z ^ (a - b - 1)‖ + ‖z ^ (-a - 1)‖)
+      ≤ K₁ * (‖Gamma a‖ * ‖B‖ * 9 * (2 / t) +
+          ‖B‖ * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖ * 3 * (2 / t)) := by gcongr
+    _ = ‖B‖ * (K₁ * (9 * ‖Gamma a‖ + 3 * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖) * 2 / t) := by
+        ring
+
+/-- Bounds for `-a ε` and `(a - b) ε` from a bound `η` for `‖ε‖` with
+`η (‖a‖ + ‖a - b‖ + 1) ≤ 1/2`. -/
+private lemma KummerZeros.norm_mul_le_of_norm_le {a b ε : ℂ} {η : ℝ}
+    (hεb : ‖ε‖ ≤ η) (hηM : η * (‖a‖ + ‖a - b‖ + 1) ≤ 1 / 2) :
+    ‖-a * ε‖ ≤ ‖a‖ * η ∧ ‖(a - b) * ε‖ ≤ ‖a - b‖ * η ∧ ‖a‖ * η ≤ 1 / 2 ∧
+      ‖a - b‖ * η ≤ 1 / 2 := by
+  refine ⟨by rw [norm_mul, norm_neg]; gcongr, by rw [norm_mul]; gcongr, ?_, ?_⟩
+  · nlinarith only [hηM, norm_nonneg a, norm_nonneg (a - b)]
+  · nlinarith only [hηM, norm_nonneg a, norm_nonneg (a - b)]
+
+/-- Splitting of `𝐌(a,b,z) - (-B)(e^{z-w} - 1)` on the circle around an approximate zero `w` of
+the exponential model, `B = e^{πia} u^{-a}/Γ(b-a)`: the error of the two-term sector expansion
+of `𝐌` plus the model discrepancy, with `ε = log z - log u`. -/
+private lemma KummerZeros.kummerM_div_Gamma_sub_model_eq {a b u w z B ε : ℂ}
+    (hb : ∀ k : ℕ, b ≠ -k) (hGa : Gamma a ≠ 0) (hGba : Gamma (b - a) ≠ 0) (hu0 : u ≠ 0)
+    (hz0 : z ≠ 0) (hw : exp w = -(exp (π * I * a) * Gamma a / Gamma (b - a)) * u ^ (b - 2 * a))
+    (hB : B = exp (π * I * a) * u ^ (-a) / Gamma (b - a)) (hε : ε = log z - log u) :
+    exp z * z ^ (a - b) / Gamma a = -(B * exp (z - w) * exp ((a - b) * ε)) ∧
+      exp (π * I * a) * z ^ (-a) / Gamma (b - a) = B * exp (-a * ε) ∧
+      kummerM a b z / Gamma b - -B * (exp (z - w) - 1) =
+        (regularizedHGFun {a} {b} z -
+          (exp z * z ^ (a - b) / Gamma a + exp (π * I * a) * z ^ (-a) / Gamma (b - a))) +
+        B * ((exp (-a * ε) - 1) - exp (z - w) * (exp ((a - b) * ε) - 1)) := by
+  subst hε
+  have hGb : Gamma b ≠ 0 := Gamma_ne_zero hb
+  have hz1 : z ^ (a - b) = u ^ (a - b) * exp ((a - b) * (log z - log u)) :=
+    KummerZeros.cpow_eq hu0 hz0 _
+  have hz2 : z ^ (-a) = u ^ (-a) * exp (-a * (log z - log u)) := KummerZeros.cpow_eq hu0 hz0 _
+  have hu' : u ^ (a - b) * u ^ (b - 2 * a) = u ^ (-a) := by
+    rw [← cpow_add _ _ hu0]; ring_nf
+  have hexpz : exp z = exp (z - w) * exp w := by rw [← Complex.exp_add]; ring_nf
+  have hP1 : exp z * z ^ (a - b) / Gamma a =
+      -(B * exp (z - w) * exp ((a - b) * (log z - log u))) := by
+    rw [hexpz, hw, hz1, hB, ← hu']
+    field_simp
+  have hP2 : exp (π * I * a) * z ^ (-a) / Gamma (b - a) = B * exp (-a * (log z - log u)) := by
+    rw [hz2, hB]; ring
+  have hMeq : kummerM a b z / Gamma b = regularizedHGFun {a} {b} z := by
+    rw [kummerM_eq_mul_regularizedHGFun hb]; field_simp
+  refine ⟨hP1, hP2, ?_⟩
+  rw [hMeq, hP1, hP2]; ring
+
 /-- Core localization for the large zeros of `M(a,b,·)` in the upper half-plane: every exact
 solution `w` of the model equation `exp w = -(e^{πia} Γ(a)/Γ(b-a)) (t i)^{b-2a}` with
 `‖w - t i‖ ≤ K log t` has a zero of `M(a,b,·)` within `C log t / t`, for all large `t`. -/
-theorem KummerZeros.core (a b : ℂ) (hb : ∀ k : ℕ, b ≠ -k) (ha : ∀ k : ℕ, a ≠ -k)
+theorem KummerZeros.exists_zero_near_of_exp_eq (a b : ℂ) (hb : ∀ k : ℕ, b ≠ -k) (ha : ∀ k : ℕ, a ≠
+    -k)
     (hba : ∀ k : ℕ, b - a ≠ -k) (K : ℝ) :
     ∃ C : ℝ, ∀ᶠ t : ℝ in atTop, ∀ w : ℂ,
       exp w = -(exp (π * I * a) * Gamma a / Gamma (b - a)) * ((t : ℂ) * I) ^ (b - 2 * a) →
@@ -138,35 +316,22 @@ theorem KummerZeros.core (a b : ℂ) (hb : ∀ k : ℕ, b ≠ -k) (ha : ∀ k : 
   have hGba : Gamma (b - a) ≠ 0 := Gamma_ne_zero hba
   have hGb : Gamma b ≠ 0 := Gamma_ne_zero hb
   have he : exp (π * I * a) ≠ 0 := Complex.exp_ne_zero _
-  set E : ℝ := 2 * ‖a‖ + 6 * ‖a - b‖ with hE
-  set D : ℝ := K₁ * (9 * ‖Gamma a‖ + 3 * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖) * 2 with hD
+  set E : ℝ := 2 * ‖a‖ + 6 * ‖a - b‖
+  set D : ℝ := K₁ * (9 * ‖Gamma a‖ + 3 * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖) * 2
   have hE0 : 0 ≤ E := by positivity
   have hD0 : 0 ≤ D := by positivity
   set C : ℝ := 4 * (E * 2 * (1 + |K|) + D + 1) with hC
-  have hC0 : 4 ≤ C := by
-    have : 0 ≤ E * 2 * (1 + |K|) := by positivity
-    linarith
-  set M₀ : ℝ := ‖a‖ + ‖a - b‖ + 1 with hM₀
+  have hC0 : 4 ≤ C := by linarith [show 0 ≤ E * 2 * (1 + |K|) by positivity]
+  set M₀ : ℝ := ‖a‖ + ‖a - b‖ + 1
   have hM₀1 : 1 ≤ M₀ := by have := norm_nonneg a; have := norm_nonneg (a - b); linarith
-  set θ : ℝ := 1 / (2 * C + 4 * (1 + |K|) * M₀ + 4) with hθ
-  have hden : 0 < 2 * C + 4 * (1 + |K|) * M₀ + 4 := by positivity
-  have hθ0 : 0 < θ := by positivity
-  have hCθ : C * θ ≤ 1 / 2 := by
-    rw [hθ, mul_one_div, div_le_iff₀ hden]
-    have hX : 0 ≤ (1 + |K|) * M₀ := by positivity
-    linarith only [hX]
-  have hKθ : 2 * (1 + |K|) * θ * M₀ ≤ 1 / 2 := by
-    rw [hθ]
-    rw [show 2 * (1 + |K|) * (1 / (2 * C + 4 * (1 + |K|) * M₀ + 4)) * M₀ =
-      (2 * (1 + |K|) * M₀) / (2 * C + 4 * (1 + |K|) * M₀ + 4) by ring, div_le_iff₀ hden]
-    linarith only [hC0]
+  obtain ⟨θ, hθ0, hCθ, hKθ⟩ := KummerZeros.exists_pos_mul_le_half hC0
+    (by positivity : (0 : ℝ) ≤ 1 + |K|) hM₀1
   refine ⟨C, ?_⟩
   have hlog : ∀ᶠ t : ℝ in atTop, ‖Real.log t‖ ≤ θ * ‖t‖ := Real.isLittleO_log_id_atTop.bound hθ0
   filter_upwards [hlog, eventually_ge_atTop (max (2 * |R|) (Real.exp 1))] with t hθt htT
   intro w hw hwK
   have htexp : Real.exp 1 ≤ t := le_of_max_le_right htT
   have ht0 : 0 < t := lt_of_lt_of_le (Real.exp_pos 1) htexp
-  have htR : 2 * |R| ≤ t := le_of_max_le_left htT
   have hlt1 : 1 ≤ Real.log t := by
     rw [← Real.log_exp 1]; exact Real.log_le_log (Real.exp_pos 1) htexp
   rw [Real.norm_of_nonneg (by linarith), Real.norm_of_nonneg ht0.le] at hθt
@@ -179,13 +344,11 @@ theorem KummerZeros.core (a b : ℂ) (hb : ∀ k : ℕ, b ≠ -k) (ha : ∀ k : 
   have hρpos : 0 < ρ := by rw [hρlam]; positivity
   have hρ2 : ρ ≤ 1 / 2 := by
     rw [hρlam]; nlinarith only [hlamθ, hCθ, hC0]
-  set u : ℂ := (t : ℂ) * I with hu
+  set u : ℂ := (t : ℂ) * I
   have hu0 : u ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr ht0.ne') I_ne_zero
-  set B : ℂ := exp (π * I * a) * u ^ (-a) / Gamma (b - a) with hB
-  have hB0 : B ≠ 0 := by
-    rw [hB]
-    refine div_ne_zero (mul_ne_zero he ?_) hGba
-    rw [cpow_def_of_ne_zero hu0]; exact Complex.exp_ne_zero _
+  set B : ℂ := exp (π * I * a) * u ^ (-a) / Gamma (b - a)
+  have hB0 : B ≠ 0 := div_ne_zero (mul_ne_zero he
+    (by rw [cpow_def_of_ne_zero hu0]; exact Complex.exp_ne_zero _)) hGba
   have hBn : 0 < ‖B‖ := norm_pos_iff.mpr hB0
   have hanM : AnalyticOnNhd ℂ (fun z => kummerM a b z / Gamma b) (closedBall w ρ) :=
     fun z _ => ((hasFPowerSeriesOnBall_kummerM (a := a) hb).analyticAt_of_mem
@@ -199,119 +362,30 @@ theorem KummerZeros.core (a b : ℂ) (hb : ∀ k : ℕ, b ≠ -k) (ha : ∀ k : 
   intro z hz
   -- the main estimate on the circle
   have hzw : ‖z - w‖ = ρ := mem_sphere_iff_norm.mp hz
-  have hzu : ‖z - u‖ ≤ (1 + |K|) * Real.log t := by
-    have h1 : ‖z - u‖ ≤ ‖z - w‖ + ‖w - u‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
-    have h2 : K * Real.log t ≤ |K| * Real.log t :=
-      mul_le_mul_of_nonneg_right (le_abs_self K) (by linarith)
-    rw [hzw] at h1
-    have h3 : (1 + |K|) * Real.log t = Real.log t + |K| * Real.log t := by ring
-    linarith only [h1, h2, hwK, hρ2, hlt1, h3]
-  have hzu2 : ‖z - u‖ ≤ t / 2 := by
-    have : (1 + |K|) * Real.log t ≤ (1 + |K|) * (θ * t) :=
-      mul_le_mul_of_nonneg_left hθt (by positivity)
-    have h3 : (1 + |K|) * θ ≤ 1 / 4 := by nlinarith only [hKθ, hM₀1, abs_nonneg K, hθ0]
-    nlinarith only [this, h3, hzu, ht0]
+  obtain ⟨hzn, hεb', harg⟩ :=
+    KummerZeros.circle_geometry ht0 hlt1 hθt hM₀1 hKθ hρ2 hzw hwK
   set ε : ℂ := log z - log u with hε
-  have hεb : ‖ε‖ ≤ 2 * (1 + |K|) * lam := by
-    have := KummerZeros.norm_log_sub_le ht0 hzu2
-    calc ‖ε‖ ≤ 2 / t * ‖z - u‖ := this
-      _ ≤ 2 / t * ((1 + |K|) * Real.log t) := by gcongr
-      _ = 2 * (1 + |K|) * lam := by rw [hlam]; ring
+  have hεb : ‖ε‖ ≤ 2 * (1 + |K|) * lam := hεb'
   set η : ℝ := 2 * (1 + |K|) * lam with hη
   have hη0 : 0 ≤ η := by positivity
   have hηM : η * M₀ ≤ 1 / 2 := by
     have : η ≤ 2 * (1 + |K|) * θ := by rw [hη]; gcongr
     nlinarith only [this, hKθ, hM₀1, hη0]
-  have hεa : ‖-a * ε‖ ≤ ‖a‖ * η := by
-    rw [norm_mul, norm_neg]; gcongr
-  have hεab : ‖(a - b) * ε‖ ≤ ‖a - b‖ * η := by
-    rw [norm_mul]; gcongr
-  have haη : ‖a‖ * η ≤ 1 / 2 := by
-                                  nlinarith only [hηM, hη0, norm_nonneg a, norm_nonneg (a - b), hM₀]
-  have habη : ‖a - b‖ * η ≤ 1 / 2 := by
-                                       nlinarith only [hηM, hη0, norm_nonneg a,
-                                         norm_nonneg (a - b), hM₀]
-  -- `z` lies in the sector and is large
-  have hzim : t / 2 ≤ z.im := by
-    have h1 := abs_im_le_norm (z - u)
-    simp only [hu, sub_im, mul_im, ofReal_re, I_im, mul_one, ofReal_im, I_re, mul_zero,
-      add_zero] at h1
-    rw [abs_le] at h1
-    linarith only [h1.1, hzu2]
-  have hzn : t / 2 ≤ ‖z‖ := hzim.trans ((le_abs_self _).trans (abs_im_le_norm z))
-  have hz0' : z ≠ 0 := by
-    intro h; rw [h, norm_zero] at hzn; linarith only [hzn, ht0]
-  have harg : |z.arg - π / 2| ≤ 1 / 2 := by
-    have h1 : ε.im = z.arg - π / 2 := by
-      rw [hε, sub_im, log_im, hu, KummerZeros.log_ofReal_mul_I ht0]; simp
-    rw [← h1]
-    refine (abs_im_le_norm ε).trans (hεb.trans ?_)
-    nlinarith only [hηM, hM₀1, hη0]
+  obtain ⟨hεa, hεab, haη, habη⟩ := KummerZeros.norm_mul_le_of_norm_le hεb hηM
+  have hz0' : z ≠ 0 := fun h => by rw [h, norm_zero] at hzn; linarith only [hzn, ht0]
   have hpi := Real.two_le_pi
-  have hbound := hR z (by linarith only [le_abs_self R, hzn, htR])
+  have hbound := hR z (by linarith only [le_abs_self R, hzn, le_of_max_le_left htT])
       (by rw [abs_le] at harg; linarith only [harg.1, hpi])
     (by rw [abs_le] at harg; linarith only [harg.2, hpi])
-  -- algebraic identities
-  have hz1 : z ^ (a - b) = u ^ (a - b) * exp ((a - b) * ε) := KummerZeros.cpow_eq hu0 hz0' _
-  have hz2 : z ^ (-a) = u ^ (-a) * exp (-a * ε) := KummerZeros.cpow_eq hu0 hz0' _
-  have hz3 : z ^ (a - b - 1) = z ^ (a - b) / z := by rw [cpow_sub _ _ hz0', cpow_one]
-  have hz4 : z ^ (-a - 1) = z ^ (-a) / z := by rw [cpow_sub _ _ hz0', cpow_one]
-  have hu' : u ^ (a - b) * u ^ (b - 2 * a) = u ^ (-a) := by
-    rw [← cpow_add _ _ hu0]; ring_nf
-  have hexpz : exp z = exp (z - w) * exp w := by rw [← Complex.exp_add]; ring_nf
-  have hP1 : exp z * z ^ (a - b) / Gamma a = -(B * exp (z - w) * exp ((a - b) * ε)) := by
-    rw [hexpz, hw, hz1, hB, ← hu']
-    field_simp
-  have hP2 : exp (π * I * a) * z ^ (-a) / Gamma (b - a) = B * exp (-a * ε) := by
-    rw [hz2, hB]; ring
-  have hMeq : kummerM a b z / Gamma b = regularizedHGFun {a} {b} z := by
-    rw [kummerM_eq_mul_regularizedHGFun hb]; field_simp
-  have hsplit : kummerM a b z / Gamma b - -B * (exp (z - w) - 1) =
-      (regularizedHGFun {a} {b} z -
-        (exp z * z ^ (a - b) / Gamma a + exp (π * I * a) * z ^ (-a) / Gamma (b - a))) +
-      B * ((exp (-a * ε) - 1) - exp (z - w) * (exp ((a - b) * ε) - 1)) := by
-    rw [hMeq, hP1, hP2]; ring
+  obtain ⟨hP1, hP2, hsplit⟩ :=
+    KummerZeros.kummerM_div_Gamma_sub_model_eq hb hGa hGba hu0 hz0' hw rfl rfl
   -- bound the model discrepancy
   have hzw1 : ‖z - w‖ ≤ 1 := by rw [hzw]; linarith only [hρ2]
-  have hexp3 := KummerZeros.norm_exp_le_three hzw1
-  have hea := norm_exp_sub_one_le (x := -a * ε) (by linarith only [hεa, haη])
-  have heab := norm_exp_sub_one_le (x := (a - b) * ε) (by linarith only [hεab, habη])
-  have hexpab3 := KummerZeros.norm_exp_le_three (ζ := (a - b) * ε) (by linarith only [hεab, habη])
-  have hexpa3 := KummerZeros.norm_exp_le_three (ζ := -a * ε) (by linarith only [hεa, haη])
   have hmodel : ‖B * ((exp (-a * ε) - 1) - exp (z - w) * (exp ((a - b) * ε) - 1))‖ ≤
-      ‖B‖ * (E * η) := by
-    rw [norm_mul]
-    gcongr
-    calc ‖(exp (-a * ε) - 1) - exp (z - w) * (exp ((a - b) * ε) - 1)‖
-        ≤ ‖exp (-a * ε) - 1‖ + ‖exp (z - w)‖ * ‖exp ((a - b) * ε) - 1‖ := by
-          rw [← norm_mul]; exact norm_sub_le _ _
-      _ ≤ 2 * (‖a‖ * η) + 3 * (2 * (‖a - b‖ * η)) := by
-          gcongr
-          · exact hea.trans (by gcongr)
-          · exact heab.trans (by gcongr)
-      _ = E * η := by rw [hE]; ring
-  have hasym : K₁ * (‖exp z * z ^ (a - b - 1)‖ + ‖z ^ (-a - 1)‖) ≤ ‖B‖ * (D / t) := by
-    have h1 : exp z * z ^ (a - b - 1) = Gamma a * (exp z * z ^ (a - b) / Gamma a) / z := by
-      rw [hz3]; field_simp
-    have h2 : z ^ (-a - 1) = (B * Gamma (b - a) / exp (π * I * a)) * exp (-a * ε) / z := by
-      rw [hz4, hz2, hB]; field_simp
-    have hzinv : 1 / ‖z‖ ≤ 2 / t := by
-      rw [div_le_div_iff₀ (by positivity) ht0]; linarith only [hzn]
-    have hb1 : ‖exp z * z ^ (a - b - 1)‖ ≤ ‖Gamma a‖ * ‖B‖ * 9 * (2 / t) := by
-      rw [h1, hP1, norm_div, norm_mul, norm_neg, norm_mul, norm_mul]
-      calc ‖Gamma a‖ * (‖B‖ * ‖exp (z - w)‖ * ‖exp ((a - b) * ε)‖) / ‖z‖
-          = ‖Gamma a‖ * (‖B‖ * ‖exp (z - w)‖ * ‖exp ((a - b) * ε)‖) * (1 / ‖z‖) := by ring
-        _ ≤ ‖Gamma a‖ * (‖B‖ * 3 * 3) * (2 / t) := by gcongr
-        _ = ‖Gamma a‖ * ‖B‖ * 9 * (2 / t) := by ring
-    have hb2 : ‖z ^ (-a - 1)‖ ≤ ‖B‖ * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖ * 3 * (2 / t) := by
-      rw [h2, norm_div, norm_mul, norm_div, norm_mul]
-      calc ‖B‖ * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖ * ‖exp (-a * ε)‖ / ‖z‖
-          = ‖B‖ * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖ * ‖exp (-a * ε)‖ * (1 / ‖z‖) := by ring
-        _ ≤ ‖B‖ * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖ * 3 * (2 / t) := by gcongr
-    calc K₁ * (‖exp z * z ^ (a - b - 1)‖ + ‖z ^ (-a - 1)‖)
-        ≤ K₁ * (‖Gamma a‖ * ‖B‖ * 9 * (2 / t) +
-            ‖B‖ * ‖Gamma (b - a)‖ / ‖exp (π * I * a)‖ * 3 * (2 / t)) := by gcongr
-      _ = ‖B‖ * (D / t) := by rw [hD]; ring
+      ‖B‖ * (E * η) := KummerZeros.norm_model_discrepancy_le a b B ε z w hεa hεab haη habη hzw1
+  have hasym : K₁ * (‖exp z * z ^ (a - b - 1)‖ + ‖z ^ (-a - 1)‖) ≤ ‖B‖ * (D / t) :=
+    KummerZeros.norm_error_terms_le hK₁ ht0 hz0' hzn hGa hGba hzw1
+      (by linarith only [hεab, habη]) (by linarith only [hεa, haη]) hP1 hP2
   rw [norm_neg, hsplit]
   calc ‖(regularizedHGFun {a} {b} z -
         (exp z * z ^ (a - b) / Gamma a + exp (π * I * a) * z ^ (-a) / Gamma (b - a))) +
@@ -467,7 +541,7 @@ theorem kummerM_large_zeros (a b : ℂ) (sign : Bool) (ha : ∀ k : ℕ, a ≠ -
   | true =>
     obtain ⟨K, hK⟩ := KummerZeros.dist_bound (-Gamma a / Gamma (b - a)) I (b - 2 * a) (a * π * I) hG
       I_ne_zero
-    obtain ⟨C, hC⟩ := KummerZeros.core a b hb ha hba K
+    obtain ⟨C, hC⟩ := KummerZeros.exists_zero_near_of_exp_eq a b hb ha hba K
     refine ⟨C, ?_⟩
     filter_upwards [ht.eventually hC, ht.eventually (eventually_ge_atTop (Real.exp 1))]
       with n hn hn1
@@ -493,7 +567,7 @@ theorem kummerM_large_zeros (a b : ℂ) (sign : Bool) (ha : ∀ k : ℕ, a ≠ -
     obtain ⟨K, hK⟩ := KummerZeros.dist_bound (-Gamma a / Gamma (b - a)) (-I) (b - 2 * a)
       (-(a * π * I)) hG (neg_ne_zero.mpr I_ne_zero)
     have ha' : ∀ k : ℕ, b - (b - a) ≠ -k := by simpa [sub_sub_cancel] using ha
-    obtain ⟨C, hC⟩ := KummerZeros.core (b - a) b hb hba ha' K
+    obtain ⟨C, hC⟩ := KummerZeros.exists_zero_near_of_exp_eq (b - a) b hb hba ha' K
     refine ⟨C, ?_⟩
     filter_upwards [ht.eventually hC, ht.eventually (eventually_ge_atTop (Real.exp 1))]
       with n hn hn1
@@ -540,10 +614,10 @@ theorem kummerM_large_zeros (a b : ℂ) (sign : Bool) (ha : ∀ k : ℕ, a ≠ -
     · rw [show -z' - F n = -(z' - -F n) by ring, norm_neg]; exact hz'
     · rw [kummerM_kummer_transform hb, neg_neg, hz'0, mul_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `∃ α : ℕ → ℂ, Asymptotics.IsBigO
-atTop (fun n : ℕ => α n + π ^ 2 / (4 * z) * ((n : ℂ) ^ 2 + (b - 3 / 2) * n) + 1 / (16 * z) *
-((b - 3 / 2) ^ 2 * π ^ 2 + 4 / 3 * z ^ 2 - 8 * b * (z - 1) - 4 * b ^ 2 - 3)) (fun n : ℕ => (n
-: ℂ)⁻¹) ∧ ∀ᶠ n : ℕ in atTop, kummerM (α n) b z = 0`. -/
+/-- Large zeros of `M(·,b,z)` in the first parameter (DLMF 13.9.10): for fixed `z ≠ 0` and
+`b ∉ -ℕ` there are zeros `α n` with
+`α n = -π²/(4z) (n² + (b - 3/2) n) - ((b - 3/2)² π² + 4z²/3 - 8b(z - 1) - 4b² - 3)/(16z)
+  + O(1/n)` as `n → ∞`. -/
 @[dlmf 13.9.E10]
 theorem kummerM_zeros_in_a (b z : ℂ) (hz : z ≠ 0) (hb : ∀ k : ℕ, b ≠ -k) :
     ∃ α : ℕ → ℂ,
@@ -581,9 +655,20 @@ theorem kummerU_sectorZeros_gamma_neg {a b : ℝ} (hb : b ≤ 1) (ha : a < 0)
     (kummerUSectorZeros a b).encard = Int.toNat ⌊-a⌋ := by
   sorry
 
-/-- Identity under the stated parameter and domain assumptions: `(kummerUPosZeros a b).encard =
-0`. -/
+/-- DLMF 13.9.13: `T(a,b) = 0` for `a > 0`, that is, `U(a,b,·)` has no zeros in the sector
+`|ph z| < π`, under DLMF's standing hypotheses of §13.9(ii): `b ≤ 1` and `a`, `b`, `a - b + 1`
+nonintegral. -/
 @[dlmf 13.9.E13]
+theorem kummerU_sectorZeros_eq_zero {a b : ℝ} (hb : b ≤ 1) (ha : 0 < a)
+    (hai : ∀ n : ℤ, a ≠ n) (hbi : ∀ n : ℤ, b ≠ n) (habi : ∀ n : ℤ, a - b + 1 ≠ n) :
+    (kummerUSectorZeros a b).encard = 0 := by
+  sorry
+
+/-- `U(a,b,·)` has no zeros on the positive real axis when `a ≥ 0`, for every real `b`.
+This is weaker than DLMF 13.9.13 (`kummerU_sectorZeros_eq_zero`) in its conclusion, which there
+covers the whole sector `|ph z| < π`, and stronger in its hypotheses: it allows `a = 0`, every
+real `b` and integral parameters. The proof uses the Laplace integral DLMF 13.4.4, whose
+integrand is positive. -/
 theorem kummerU_posZeros_none {a b : ℝ} (ha : 0 ≤ a) :
     (kummerUPosZeros a b).encard = 0 := by
   rw [Set.encard_eq_zero, Set.eq_empty_iff_forall_notMem]
@@ -672,11 +757,6 @@ theorem kummerU_posZeros_none_of_le {a b : ℝ} (h : b ≤ a + 1) :
   push_cast
   exact (mul_eq_zero.mp hzero).resolve_left hpow
 
-/- DLMF 13.9.14 (count of zeros of `U(a,b,·)` on the negative axis) was removed from the
-formalization: with the principal-branch `kummerU` the stated count is false, since `U` is
-complex-valued and bounded away from zero on the negative axis in tested cases where the
-count is positive. See `STATEMENT_AUDIT_2026-09-27.md`. -/
-
 /-- No zeros of the principal-branch `U(a,b,·)` on the negative axis when `a + 1 ≥ b`,
 for nonpolynomial parameters. The nonpositive-integer case is excluded:
 `U(-n,b,x) = (-1)ⁿ n! L_n^(b-1)(x)` can vanish there when `b - 1 ≤ -n`;
@@ -687,18 +767,74 @@ theorem kummerU_negZeros_none {a b : ℝ} (h : a + 1 ≥ b) (ha : ∀ n : ℕ, a
   rintro x ⟨hx, hU⟩
   exact DLMF.Confluent.KummerUZeroCount.realU_neg_ne_zero h ha hx hU
 
-/-- Identity under the stated parameter and domain assumptions: `∃ α : ℕ → ℂ, Asymptotics.IsBigO
-atTop (fun n : ℕ => α n + n + 2 / π * (z * n) ^ (1 / 2 : ℂ) + 2 * z / π ^ 2 - b / 2 - 1 / 4)
-(fun n : ℕ => (n : ℂ)⁻¹ ^ (1 / 2 : ℂ)) ∧ ∀ᶠ n : ℕ in atTop, kummerU (α n) b z = 0`. -/
+/-- Large zeros of `U(·,b,z)` in the first parameter (DLMF 13.9.16): for fixed `z` in the slit
+plane there are zeros `α n` with
+`α n = -n - (2/π) √(zn) - 2z/π² + b/2 + 1/4
+  + (z²(1/3 - 4/π²) + z - (b - 1)² + 1/4)/(4π √(zn)) + O(1/n)` as `n → ∞`. -/
 @[dlmf 13.9.E16]
 theorem kummerU_zeros_in_a (b z : ℂ) (hz : z ∈ slitPlane) :
+    ∃ α : ℕ → ℂ,
+      Asymptotics.IsBigO atTop
+        (fun n : ℕ => α n + n + 2 / π * (z * n) ^ (1 / 2 : ℂ) + 2 * z / π ^ 2 -
+          b / 2 - 1 / 4 -
+          (z ^ 2 * (1 / 3 - 4 / π ^ 2) + z - (b - 1) ^ 2 + 1 / 4) /
+            (4 * π * (z * n) ^ (1 / 2 : ℂ)))
+        (fun n : ℕ => (n : ℂ)⁻¹) ∧
+      ∀ᶠ n : ℕ in atTop, kummerU (α n) b z = 0 := by
+  sorry
+
+/-- The norm of `(z n)^{1/2}` is `‖z‖^{1/2} n^{1/2}`. -/
+private theorem norm_cpow_half_mul_natCast (z : ℂ) (n : ℕ) :
+    ‖(z * n) ^ (1 / 2 : ℂ)‖ = ‖z‖ ^ (1 / 2 : ℝ) * (n : ℝ) ^ (1 / 2 : ℝ) := by
+  rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring, norm_cpow_real, norm_mul,
+    Complex.norm_natCast, Real.mul_rpow (norm_nonneg _) (Nat.cast_nonneg _)]
+
+/-- The norm of `(1/n)^{1/2}` is `n^{-1/2}`. -/
+private theorem norm_inv_natCast_cpow_half (n : ℕ) :
+    ‖((n : ℂ)⁻¹) ^ (1 / 2 : ℂ)‖ = ((n : ℝ) ^ (1 / 2 : ℝ))⁻¹ := by
+  rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring, norm_cpow_real, norm_inv,
+    Complex.norm_natCast, Real.inv_rpow (Nat.cast_nonneg _)]
+
+/-- The three-term form of DLMF 13.9.16: there are zeros `α n` of `U(·,b,z)` with
+`α n = -n - (2/π) √(zn) - 2z/π² + b/2 + 1/4 + O(n^{-1/2})`. This is weaker than DLMF, which
+gives the next term and an `O(1/n)` remainder (`kummerU_zeros_in_a`), and follows from it. -/
+theorem kummerU_zeros_in_a_isBigO_inv_sqrt (b z : ℂ) (hz : z ∈ slitPlane) :
     ∃ α : ℕ → ℂ,
       Asymptotics.IsBigO atTop
         (fun n : ℕ => α n + n + 2 / π * (z * n) ^ (1 / 2 : ℂ) + 2 * z / π ^ 2 -
           b / 2 - 1 / 4)
         (fun n : ℕ => (n : ℂ)⁻¹ ^ (1 / 2 : ℂ)) ∧
       ∀ᶠ n : ℕ in atTop, kummerU (α n) b z = 0 := by
-  sorry
+  obtain ⟨α, hα, hzero⟩ := kummerU_zeros_in_a b z hz
+  refine ⟨α, ?_, hzero⟩
+  set c : ℂ := z ^ 2 * (1 / 3 - 4 / π ^ 2) + z - (b - 1) ^ 2 + 1 / 4
+  have hz0 : z ≠ 0 := slitPlane_ne_zero hz
+  have hzn : 0 < ‖z‖ ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos (norm_pos_iff.mpr hz0) _
+  -- `1/n = O(n^{-1/2})`
+  have h1 : Asymptotics.IsBigO atTop (fun n : ℕ => (n : ℂ)⁻¹)
+      (fun n : ℕ => (n : ℂ)⁻¹ ^ (1 / 2 : ℂ)) := by
+    refine Asymptotics.IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    have hs : (1 : ℝ) ≤ (n : ℝ) ^ (1 / 2 : ℝ) := Real.one_le_rpow hn1 (by norm_num)
+    have hsn : (n : ℝ) ^ (1 / 2 : ℝ) ≤ n := by
+      simpa using Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num : (1 / 2 : ℝ) ≤ 1)
+    rw [norm_inv_natCast_cpow_half, norm_inv, Complex.norm_natCast, one_mul]
+    exact inv_anti₀ (by linarith) hsn
+  -- the extra term `c / (4π (zn)^{1/2})` is `O(n^{-1/2})`
+  have h2 : Asymptotics.IsBigO atTop
+      (fun n : ℕ => c / (4 * π * (z * n) ^ (1 / 2 : ℂ)))
+      (fun n : ℕ => (n : ℂ)⁻¹ ^ (1 / 2 : ℂ)) := by
+    refine Asymptotics.IsBigO.of_bound (‖c‖ / (4 * π * ‖z‖ ^ (1 / 2 : ℝ))) ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have hn0 : (0 : ℝ) < (n : ℝ) ^ (1 / 2 : ℝ) :=
+      Real.rpow_pos_of_pos (by exact_mod_cast (show 0 < n by omega)) _
+    rw [norm_div, norm_mul, norm_mul, norm_cpow_half_mul_natCast, norm_inv_natCast_cpow_half,
+      Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le, show ‖(4 : ℂ)‖ = 4 by simp]
+    apply le_of_eq
+    field_simp
+  refine (hα.trans h1).add h2 |>.congr_left fun n => ?_
+  ring
 
 end DLMF.Confluent
 

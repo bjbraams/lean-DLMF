@@ -13,10 +13,10 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 # Analytic inverses in nested exterior sectors
 
 Olver, *Asymptotics and Special Functions*, Chapter 1, Theorem 6.1,
-pp. 14–16, synopsis O-1.08. Strictly nested arguments keep all sectors on one sheet.
+pp. 14–16. Strictly nested arguments keep all sectors on one sheet.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set Asymptotics
 open scoped Topology
@@ -25,7 +25,7 @@ namespace Complex
 
 /-- A uniformly near-identity holomorphic function has an analytic inverse sufficiently far
 out on each properly interior sector. The root is unique in a common intermediate sector.
-Olver, Chapter 1, Theorem 6.1, synopsis O-1.08. -/
+Olver, Chapter 1, Theorem 6.1. -/
 theorem exists_analytic_inverse_of_isEquivalent_sector {f : ℂ → ℂ}
     {R θ ω ω₁ ω₂ : ℝ} (hω : ω < Real.pi) (hω₂ : 0 < ω₂)
     (h₂₁ : ω₂ < ω₁) (h₁ : ω₁ < ω)

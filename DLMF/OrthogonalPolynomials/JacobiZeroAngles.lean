@@ -5,14 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.Classical
-public import Mathlib.Data.Set.Card
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 import DLMF.OrthogonalPolynomials.ClassicalInstances
 import DLMF.OrthogonalPolynomials.PolynomialContinuation
 import DLMF.OrthogonalPolynomials.JacobiParameterZeros
 import DLMFMathlib.Order.Set.NthLeast
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 /-!
 # Complete Jacobi zero-angle enumerations

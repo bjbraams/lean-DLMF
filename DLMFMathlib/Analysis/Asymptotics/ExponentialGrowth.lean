@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Exponential bounds for primitives on a half-line
@@ -21,7 +23,7 @@ bound with the same rate for its primitive. One-sided derivatives at zero suffic
   primitive.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set
 

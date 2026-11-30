@@ -5,8 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.FourierSeries
+import DLMF.Mathieu.FourierSeries
 public import DLMF.Mathieu.SmallQJacobi
+public import DLMF.Mathieu.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Mathieu.Properties.Spectra
+import DLMF.Mathieu.SturmBridge
+import DLMFMathlib.Analysis.ODE.SturmOscillation
+import DLMF.Mathieu.Basic.SpectralExistence
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The eigenvalues `a_n(q)`, `b_n(q)` near `q = 0`

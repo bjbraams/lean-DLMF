@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.SpecialFunctions.ChebyshevSeries
-public import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Decay of Chebyshev coefficients of twice differentiable functions
@@ -27,7 +28,7 @@ endpoint whose derivatives all vanish there).
   converging on `[-1, 1]`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter MeasureTheory Set Polynomial intervalIntegral
 open scoped Real Topology Interval
 namespace Polynomial.Chebyshev

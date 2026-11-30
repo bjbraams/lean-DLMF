@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.LogarithmicCalculus
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Bessel.Basic.LogarithmicCalculus
 import DLMF.Gamma.HankelAndPrymConvergence
 import DLMFMathlib.Analysis.Integral.BoundedExponentialSeries
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Fixed-radius Hankel representations for cylinder functions
@@ -19,7 +20,7 @@ Both banks and the finite circle are explicit. Expanding the reciprocal-argument
 exponential and applying the all-parameter Gamma Hankel identity retains every exceptional
 integer order. The modified first kind follows by an exact quarter-turn of its logarithm.
 
-The Bessel contour is Olver, Chapter 2, §9, synopsis O-2.22.
+The Bessel contour is Olver, Chapter 2, §9.
 -/
 
 public noncomputable section
@@ -167,7 +168,7 @@ theorem regularized0F1_eq_hankel (a q : ℂ) {ρ : ℝ} (hρ : 0 < ρ) :
 
 
 /-- Fixed-radius Hankel representation for arbitrary Bessel order, on its logarithmic cover.
-Olver, Chapter 2, §9, synopsis O-2.22. -/
+Olver, Chapter 2, §9. -/
 theorem besselJOnLog_eq_hankel (ν w : ℂ) {ρ : ℝ} (hρ : 0 < ρ) :
     besselJOnLog ν w = exp (ν * (w - Real.log 2)) / (2 * Real.pi * I) *
       ((∫ t : ℝ in Ioi ρ, exp (-t + exp (2 * w) / (4 * t)) *

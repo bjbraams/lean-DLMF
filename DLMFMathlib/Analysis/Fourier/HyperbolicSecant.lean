@@ -5,11 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.SpecialFunctions.Gamma.BetaHalfLine
-public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
-public import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.BetaHalfLine
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
 
 /-!
 # Fourier transform of the hyperbolic secant
@@ -18,7 +18,7 @@ The exponential substitution in Euler's second beta integral, followed by Gamma 
 gives the Fourier transform of the hyperbolic secant.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set
 open scoped Real

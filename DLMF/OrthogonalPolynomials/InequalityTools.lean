@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Inequalities
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Gamma.Inequalities
 
 /-!
 # Tools for inequalities of classical orthogonal polynomials
@@ -31,16 +32,6 @@ open scoped Topology
 noncomputable section
 
 namespace DLMF.OrthogonalPolynomials
-
-/-- `Γ(x + m) = (x)_m Γ(x)` for real `x > 0`. -/
-theorem ClassicalInequalities.Gamma_add_nat {x : ℝ} (hx : 0 < x) (m : ℕ) :
-    Real.Gamma (x + m) = (ascPochhammer ℝ m).eval x * Real.Gamma x := by
-  induction m with
-  | zero => simp
-  | succ k ih =>
-    rw [ascPochhammer_succ_eval, Nat.cast_succ, ← add_assoc,
-      Real.Gamma_add_one (by positivity : x + (k : ℝ) ≠ 0), ih]
-    ring
 
 /-- A function vanishing at `0` with positive derivative on `(0, T)` is positive at `T`. -/
 theorem ClassicalInequalities.pos_of_hasDerivAt {F F' : ℝ → ℝ} {T : ℝ} (hT : 0 < T) (h0 : F 0 = 0)

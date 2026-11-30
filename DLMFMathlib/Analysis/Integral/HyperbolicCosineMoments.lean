@@ -5,13 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import DLMFMathlib.Analysis.Fourier.HyperbolicSecant
 import TauCeti.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Tactic.Linarith
 
 /-!
 # Polynomial moments of a hyperbolic secant

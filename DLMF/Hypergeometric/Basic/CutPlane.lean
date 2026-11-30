@@ -6,10 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Basic.PrincipalBranch
-public import DLMF.Hypergeometric.Basic.ParameterAnalyticity
-public import DLMF.Hypergeometric.Basic.GaussEquation
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-public import Mathlib.Analysis.Normed.Group.Tannery
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussEquation
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # The Gauss function on the cut plane (DLMF §§15.2(i), 15.6)
@@ -55,20 +58,14 @@ noncomputable section
 
 namespace DLMF.Hypergeometric
 
-/-- Helper lemma for `ordinaryHypergeometric_eq_integral`. -/
+/-- If `0 < re b` and `0 < re (c - b)` then `0 < re c`: the Euler-integral region lies in
+`re c > 0`. -/
 theorem re_c_pos_of {b c : ℂ} (hb : 0 < b.re) (hcb : 0 < (c - b).re) : 0 < c.re := by
   have : c.re = b.re + (c - b).re := by simp [sub_re]
   linarith
 
-/-- Helper lemma for `ordinaryHypergeometric_eq_integral`. -/
-theorem not_neg_nat_of_re_pos {w : ℂ} (hw : 0 < w.re) : ∀ k : ℕ, w ≠ -k := by
-  intro k hk
-  have : w.re = -k := by simpa using congrArg Complex.re hk
-  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  linarith
-
-/-- Helper lemma for `ordinaryHypergeometric_eq_integral`.
-AAR's binomial expansion of `(1-zt)^{-a}` on `t ∈ [0,1]`. -/
+/-- The binomial series of the Euler kernel: for `t ∈ [0, 1]` and `‖z‖ < 1`,
+`(1 - z t)^(-a) = ∑ (a)ₙ (z t)ⁿ / n!`. -/
 theorem hasSum_one_sub_mul_cpow {a z : ℂ} {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (hz : ‖z‖ < 1) :
     HasSum (fun n : ℕ => pochhammer a n / n.factorial * (z * t) ^ n) ((1 - z * t) ^ (-a)) := by
@@ -80,7 +77,9 @@ theorem hasSum_one_sub_mul_cpow {a z : ℂ} {t : ℝ} (ht : t ∈ Set.Icc (0 : �
     nlinarith [norm_nonneg z, hz, abs_nonneg t]
   simpa using hasSum_pochhammer_div_factorial (β := a) (z := z * t) hzt
 
-/-- Helper lemma for `ordinaryHypergeometric_eq_integral`. -/
+/-- Term-by-term Euler integration: for `0 < re b` and `0 < re (c - b)`, the `n`-th term
+`Γ(c)/(Γ(b) Γ(c - b)) (a)ₙ/n! B(b + n, c - b)` of the integrated binomial series is the Gauss
+coefficient `(a)ₙ (b)ₙ / ((c)ₙ n!)`. -/
 theorem euler_term_eq_gaussHypergeometricCoeff {a b c : ℂ} (n : ℕ)
     (hb : 0 < b.re) (hcb : 0 < (c - b).re) :
     Gamma c / (Gamma b * Gamma (c - b)) *
@@ -92,8 +91,8 @@ theorem euler_term_eq_gaussHypergeometricCoeff {a b c : ℂ} (n : ℕ)
     linarith
   have hGamma := Gamma_mul_Gamma_eq_betaIntegral hb' hcb
   have hcpos := re_c_pos_of hb hcb
-  have hc : ∀ k : ℕ, c ≠ -k := not_neg_nat_of_re_pos hcpos
-  have hbn : ∀ k : ℕ, b ≠ -k := not_neg_nat_of_re_pos hb
+  have hc : ∀ k : ℕ, c ≠ -k := Complex.ne_neg_natCast_of_re_pos hcpos
+  have hbn : ∀ k : ℕ, b ≠ -k := Complex.ne_neg_natCast_of_re_pos hb
   have hcn : Gamma (c + n) ≠ 0 := Gamma_ne_zero (not_neg_nat_add_nat hc n)
   have hb0 : Gamma b ≠ 0 := Gamma_ne_zero_of_re_pos hb
   have hc0 : Gamma c ≠ 0 := Gamma_ne_zero_of_re_pos hcpos
@@ -179,10 +178,10 @@ theorem regularizedGaussHypergeometricIntegral_eq_regularizedGaussHypergeometric
     (hcb : 0 < (c - b).re)
     {z : ℂ} (hz : ‖z‖ < 1) : regularizedGaussHypergeometricIntegral a b c z
         = regularizedGaussHGFun a b c z := by
-  have hc := not_neg_nat_of_re_pos (re_c_pos_of hb hcb)
+  have hc := Complex.ne_neg_natCast_of_re_pos (re_c_pos_of hb hcb)
   have hΓc : Gamma c ≠ 0 := Gamma_ne_zero hc
-  have hΓb : Gamma b ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos hb)
-  have hΓcb : Gamma (c - b) ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos hcb)
+  have hΓb : Gamma b ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hb)
+  have hΓcb : Gamma (c - b) ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hcb)
   rw [regularizedGaussHypergeometricFun_eq_div_Gamma hc,
       ordinaryHypergeometric_eq_integral hb hcb hz,
     regularizedGaussHypergeometricIntegral]

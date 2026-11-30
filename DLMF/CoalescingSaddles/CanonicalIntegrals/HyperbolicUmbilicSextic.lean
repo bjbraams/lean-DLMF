@@ -6,10 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.CoalescingSaddles.CanonicalIntegrals.HyperbolicUmbilicGaussianReduction
+public import DLMF.Airy.Framework
 
 import DLMFMathlib.Analysis.Complex.StarPrimitive
-import Mathlib.Analysis.Complex.Convex
 import Mathlib.MeasureTheory.Integral.Asymptotics
+import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
 
 /-!
 # The hyperbolic umbilic sextic contour
@@ -349,6 +350,191 @@ private lemma tendsto_hyperbolicGaussian_vertical (x y z ε : ℝ) (hε : ε = 1
       rw [mul_comm (Real.exp (-(R ^ 2)))]
       exact mul_le_mul (by linarith) (Real.exp_le_exp.mpr (by nlinarith)) (Real.exp_pos _).le hR0
 
+/-- A point of the open first quadrant has a square in the upper half-plane. -/
+private lemma im_sq_pos {w : ℂ} (hr : 0 < w.re) (hi : 0 < w.im) : 0 < (w ^ 2).im := by
+  rw [pow_two, mul_im]
+  exact add_pos (mul_pos hr hi) (mul_pos hi hr)
+
+/-- The integral of `f` along the horizontal line `Im u = 1` from `a + i` to `b + i`, by a
+primitive `G` on the upper half-plane. -/
+private lemma intervalIntegral_add_I_eq_sub {f G : ℂ → ℂ}
+    (hf : DifferentiableOn ℂ f {q : ℂ | 0 < q.im})
+    (hG : ∀ w : ℂ, 0 < w.im → HasDerivAt G (f w) w) (a b : ℝ) :
+    (∫ t in a..b, f ((t : ℂ) + I)) = G ((b : ℂ) + I) - G ((a : ℂ) + I) := by
+  have hp (t : ℝ) : (((t : ℂ) + I)).im = 1 := by simp only [add_im, ofReal_im, I_im, zero_add]
+  have hmap : MapsTo (fun t : ℝ => (t : ℂ) + I) (uIcc a b) {u : ℂ | 0 < u.im} := by
+    intro t _
+    simp only [mem_ofPred_eq, hp, zero_lt_one]
+  apply intervalIntegral.integral_eq_sub_of_hasDerivAt
+  · intro t _
+    have h1 : HasDerivAt (fun s : ℝ => (s : ℂ) + I) 1 t := by
+      simpa only [id_eq] using ((hasDerivAt_id (t : ℂ)).comp_ofReal.add_const I)
+    have ht : 0 < ((t : ℂ) + I).im := by rw [hp]; exact one_pos
+    simpa only [Function.comp_def, mul_one, one_mul] using (hG ((t : ℂ) + I) ht).comp t h1
+  · exact (hf.continuousOn.comp (by fun_prop) hmap).intervalIntegrable
+
+/-- The integral of `f` up the vertical segment from `r + i` to `r + iR/2`, by a primitive `G` on
+the upper half-plane. -/
+private lemma intervalIntegral_vertical_eq_sub {f G : ℂ → ℂ}
+    (hf : DifferentiableOn ℂ f {q : ℂ | 0 < q.im})
+    (hG : ∀ w : ℂ, 0 < w.im → HasDerivAt G (f w) w) (r R : ℝ) (hR : 2 ≤ R) :
+    (∫ t in 1..R / 2, I * f ((r : ℂ) + (t : ℂ) * I)) =
+      G ((r : ℂ) + ((R / 2 : ℝ) : ℂ) * I) - G ((r : ℂ) + I) := by
+  have hR' : 1 ≤ R / 2 := by linarith
+  let p (t : ℝ) := (r : ℂ) + (t : ℂ) * I
+  have hp (t : ℝ) : (p t).im = t := by
+    simp only [p, add_im, ofReal_im, mul_I_im, ofReal_re, zero_add]
+  have hmap : MapsTo p (uIcc 1 (R / 2)) {u : ℂ | 0 < u.im} := by
+    intro t ht
+    rw [uIcc_of_le hR'] at ht
+    simp only [mem_ofPred_eq, hp]
+    exact zero_lt_one.trans_le ht.1
+  have hD (t : ℝ) (ht : t ∈ uIcc 1 (R / 2)) :
+      HasDerivAt (fun s => G (p s)) (I * f (p t)) t := by
+    have hp' : HasDerivAt p I t := by
+      simpa only [p, id_eq, one_mul] using
+        (((hasDerivAt_id (t : ℂ)).comp_ofReal.mul_const I).const_add (r : ℂ))
+    simpa only [Function.comp_def, mul_comm I] using (hG (p t) (hmap ht)).comp t hp'
+  have hC := hf.continuousOn.comp (by dsimp only [p]; fun_prop) hmap
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hD (hC.const_mul I).intervalIntegrable
+  simpa only [p, ofReal_one, one_mul] using h
+
+/-- Powers of a unit complex exponential: `(e^{iθ})ⁿ = e^{i nθ}`. -/
+theorem exp_ofReal_mul_I_pow (θ : ℝ) (n : ℕ) :
+    exp ((θ : ℂ) * I) ^ n = exp ((((n : ℝ) * θ : ℝ) : ℂ) * I) := by
+  rw [← exp_nat_mul]
+  push_cast
+  ring_nf
+
+/-- A point `r e^{iθ}` with `r > 0` and `θ ∈ (0, π/2)` lies in the open first quadrant. -/
+theorem re_pos_and_im_pos_ofReal_mul_exp {θ r : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2))
+    (hr : 0 < r) :
+    0 < (((r : ℂ) * exp ((θ : ℂ) * I)).re) ∧ 0 < (((r : ℂ) * exp ((θ : ℂ) * I)).im) := by
+  rw [re_ofReal_mul, im_ofReal_mul, exp_ofReal_mul_I_re, exp_ofReal_mul_I_im]
+  exact ⟨mul_pos hr (Real.cos_pos_of_mem_Ioo
+    ⟨by linarith [Real.pi_pos, hθ.1], hθ.2⟩),
+    mul_pos hr (Real.sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, Real.pi_pos]))⟩
+
+/-- Along a ray `r e^{iθ}` with `e^{6iθ} = i` in the first quadrant, the sextic integral from
+`r = 1` to `R` is the increment of a Gaussian primitive `G` between the squared endpoints. -/
+private lemma hyperbolicSextic_ray_eq_sub (x y z : ℝ) {G : ℂ → ℂ}
+    (hG : ∀ w : ℂ, 0 < w.im → HasDerivAt G (hyperbolicGaussianIntegrand x y z w) w)
+    (θ R : ℝ) (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) (hθ6 : exp ((θ : ℂ) * I) ^ 6 = I) (hR : 1 ≤ R) :
+    2 * hyperbolicGaussianPrefactor * (∫ r in 1..R, exp ((θ : ℂ) * I) *
+        hyperbolicSexticIntegrand x y z ((r : ℂ) * exp ((θ : ℂ) * I))) =
+      G (((R : ℂ) * exp ((θ : ℂ) * I)) ^ 2) - G (exp ((θ : ℂ) * I) ^ 2) := by
+  let j := hyperbolicSexticIntegrand x y z
+  let k := 2 * hyperbolicGaussianPrefactor
+  let v (θ : ℝ) := exp ((θ : ℂ) * I)
+  have hQ {θ r : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) (hr : 0 < r) :
+      0 < (((r : ℂ) * v θ).re) ∧ 0 < (((r : ℂ) * v θ).im) :=
+    re_pos_and_im_pos_ofReal_mul_exp hθ hr
+  show k * (∫ r in 1..R, v θ * j ((r : ℂ) * v θ)) = G (((R : ℂ) * v θ) ^ 2) - G (v θ ^ 2)
+  let w (r : ℝ) := (r : ℂ) * v θ
+  have hD (r : ℝ) (hr : r ∈ uIcc 1 R) :
+      HasDerivAt (fun t => G (w t ^ 2)) (k * (v θ * j (w r))) r := by
+    rw [uIcc_of_le hR] at hr
+    have hr0 := zero_lt_one.trans_le hr.1
+    obtain ⟨hre, him⟩ := hQ hθ hr0
+    have hw0 : w r ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr hr0.ne') (exp_ne_zero _)
+    have hW : HasDerivAt w (v θ) r := by
+      simpa only [w, id_eq, one_mul] using ((hasDerivAt_id (r : ℂ)).comp_ofReal.mul_const (v θ))
+    have hW2 : HasDerivAt (fun t => w t ^ 2) (2 * w r * v θ) r := by
+      simpa only [Nat.reduceSub, pow_one, nsmul_eq_mul, Nat.cast_ofNat] using hW.fun_pow 2
+    apply ((hG (w r ^ 2) (im_sq_pos hre him)).comp r hW2).congr_deriv
+    rw [hyperbolicGaussianIntegrand_sq x y z hre him]
+    change hyperbolicGaussianPrefactor / w r * j (w r) * (2 * w r * v θ) =
+      2 * hyperbolicGaussianPrefactor * (v θ * j (w r))
+    field_simp [hw0]
+  have hi : IntervalIntegrable (fun r => v θ * j (w r)) volume 1 R :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hR).2
+      ((integrableOn_hyperbolicSextic_ray x y z θ hθ6).mono_set Ioc_subset_Ioi_self)
+  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt hD (hi.const_mul k)
+  simpa only [w, ofReal_one, one_mul, intervalIntegral.integral_const_mul] using he
+
+/-- The sextic integral over the arc `θ ∈ [π/12, 5π/12]` of the unit circle is the increment of a
+Gaussian primitive `G` between the squared endpoints. -/
+private lemma hyperbolicSextic_arc_eq_sub (x y z : ℝ) {G : ℂ → ℂ}
+    (hG : ∀ w : ℂ, 0 < w.im → HasDerivAt G (hyperbolicGaussianIntegrand x y z w) w) :
+    2 * hyperbolicGaussianPrefactor *
+        DLMF.Airy.arcIntegral (hyperbolicSexticIntegrand x y z) (5 * π / 12) (π / 12) =
+      G (exp (((π / 12 : ℝ) : ℂ) * I) ^ 2) - G (exp (((5 * π / 12 : ℝ) : ℂ) * I) ^ 2) := by
+  let j := hyperbolicSexticIntegrand x y z
+  let k := 2 * hyperbolicGaussianPrefactor
+  let α : ℝ := 5 * π / 12
+  let β : ℝ := π / 12
+  let v (θ : ℝ) := exp ((θ : ℂ) * I)
+  have hα : α ∈ Ioo (0 : ℝ) (π / 2) := by dsimp only [α]; constructor <;> linarith [Real.pi_pos]
+  have hβ : β ∈ Ioo (0 : ℝ) (π / 2) := by dsimp only [β]; constructor <;> linarith [Real.pi_pos]
+  have hαβ : β ≤ α := by dsimp only [α, β]; linarith [Real.pi_pos]
+  have hQ {θ r : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) (hr : 0 < r) :
+      0 < (((r : ℂ) * v θ).re) ∧ 0 < (((r : ℂ) * v θ).im) :=
+    re_pos_and_im_pos_ofReal_mul_exp hθ hr
+  show k * DLMF.Airy.arcIntegral j α β = G (v β ^ 2) - G (v α ^ 2)
+  have hd (θ : ℝ) (hθ : θ ∈ uIcc α β) :
+      HasDerivAt (fun t => G (v t ^ 2)) (k * (I * v θ * j (v θ))) θ := by
+    have hθ' : θ ∈ Ioo (0 : ℝ) (π / 2) := by
+      rw [uIcc_of_ge hαβ] at hθ
+      exact ⟨hβ.1.trans_le hθ.1, hθ.2.trans_lt hα.2⟩
+    obtain ⟨hr, hi⟩ := hQ hθ' one_pos
+    simp only [ofReal_one, one_mul] at hr hi
+    have hvD : HasDerivAt v (I * v θ) θ := by
+      simpa only [v, id_eq, one_mul, mul_comm I] using
+        (((hasDerivAt_id (θ : ℂ)).comp_ofReal.mul_const I).cexp)
+    have hvD2 : HasDerivAt (fun t => v t ^ 2) (2 * v θ * (I * v θ)) θ := by
+      simpa only [Nat.reduceSub, pow_one, nsmul_eq_mul, Nat.cast_ofNat] using hvD.fun_pow 2
+    apply ((hG (v θ ^ 2) (im_sq_pos hr hi)).comp θ hvD2).congr_deriv
+    rw [hyperbolicGaussianIntegrand_sq x y z hr hi]
+    dsimp only [k]
+    field_simp [exp_ne_zero ((θ : ℂ) * I)]
+    ring
+  have hC : Continuous v := by dsimp only [v]; fun_prop
+  have hCinv : Continuous (fun θ => ((y : ℂ) - x) ^ 2 / (24 * v θ ^ 2)) :=
+    continuous_const.div (continuous_const.mul (hC.pow 2)) fun θ =>
+      mul_ne_zero (by norm_num) (pow_ne_zero _ (exp_ne_zero ((θ : ℂ) * I)))
+  have hCArc : Continuous (fun θ => I * v θ * j (v θ)) := by
+    dsimp only [j, hyperbolicSexticIntegrand]
+    fun_prop
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    ((hCArc.const_mul k).intervalIntegrable _ _)
+  simpa only [DLMF.Airy.arcIntegral, v, intervalIntegral.integral_const_mul] using h
+
+/-- The squared endpoints `(R e^{iπ/12})²` and `(R e^{5iπ/12})²` are the points
+`±(√3/2) R² + i R²/2` of the cuspoid contour. -/
+private lemma sq_hyperbolicRay_endpoints {R : ℝ} (hR : 0 < R) :
+    (((R : ℂ) * exp (((π / 12 : ℝ) : ℂ) * I)) ^ 2) =
+        ((Real.sqrt 3 / 2 * R ^ 2 : ℝ) : ℂ) + (((R ^ 2 / 2 : ℝ) : ℂ) * I) ∧
+      (((R : ℂ) * exp (((5 * π / 12 : ℝ) : ℂ) * I)) ^ 2) =
+        ((-(Real.sqrt 3 / 2 * R ^ 2) : ℝ) : ℂ) + (((R ^ 2 / 2 : ℝ) : ℂ) * I) := by
+  let α : ℝ := 5 * π / 12
+  let β : ℝ := π / 12
+  let v (θ : ℝ) := exp ((θ : ℂ) * I)
+  let s (R : ℝ) := Real.sqrt 3 / 2 * R
+  have hvPow (θ : ℝ) (n : ℕ) : v θ ^ n = exp ((((n : ℝ) * θ : ℝ) : ℂ) * I) :=
+    exp_ofReal_mul_I_pow θ n
+  show (((R : ℂ) * v β) ^ 2) = ((s (R ^ 2) : ℝ) : ℂ) + (((R ^ 2 / 2 : ℝ) : ℂ) * I) ∧
+      (((R : ℂ) * v α) ^ 2) = ((-s (R ^ 2) : ℝ) : ℂ) + (((R ^ 2 / 2 : ℝ) : ℂ) * I)
+  have hβ2 : v β ^ 2 = exp (((π / 6 : ℝ) : ℂ) * I) := by
+    rw [hvPow]
+    norm_num only [Nat.cast_ofNat]
+    rw [show (2 : ℝ) * β = π / 6 by dsimp only [β]; ring]
+  have hα2 : v α ^ 2 = -exp (((-π / 6 : ℝ) : ℂ) * I) := by
+    rw [hvPow]
+    norm_num only [Nat.cast_ofNat]
+    rw [show (2 : ℝ) * α = π + (-π / 6) by dsimp only [α]; ring]
+    rw [ofReal_add, add_mul, exp_add, exp_pi_mul_I, neg_one_mul]
+  have hθ : cuspoidAngle 1 = π / 6 := by unfold cuspoidAngle; norm_num
+  constructor
+  · rw [mul_pow, hβ2, ← hθ, ← ofReal_pow, ← cuspoidContourDir_of_nonneg 1 (sq_nonneg R)]
+    exact cuspoidContour_one_eq_right (sq_nonneg R)
+  · have hneg : -(R ^ 2) < 0 := neg_neg_of_pos (sq_pos_of_pos hR)
+    rw [mul_pow, hα2, mul_neg, ← ofReal_pow, ← neg_mul, ← ofReal_neg,
+      show -π / 6 = -cuspoidAngle 1 by rw [hθ]; ring]
+    have he : exp ((-(cuspoidAngle 1) : ℝ) * I) = cuspoidContourDir 1 (-(R ^ 2)) := by
+      rw [cuspoidContourDir_of_odd_of_neg (by decide : ¬ Even 1) hneg, ofReal_neg]
+    rw [he]
+    exact cuspoidContour_one_eq_left (sq_pos_of_pos hR)
+
 /-- The Gaussian integral on the upper horizontal line becomes the sextic contour integral
 under the principal quadratic change of variables. -/
 private lemma integral_hyperbolicGaussian_eq_contour (x y z : ℝ)
@@ -366,12 +552,8 @@ private lemma integral_hyperbolicGaussian_eq_contour (x y z : ℝ)
   obtain ⟨G, hG⟩ := exists_hasDerivAt_upper_primitive hf
   have hα : α ∈ Ioo (0 : ℝ) (π / 2) := by dsimp only [α]; constructor <;> linarith [Real.pi_pos]
   have hβ : β ∈ Ioo (0 : ℝ) (π / 2) := by dsimp only [β]; constructor <;> linarith [Real.pi_pos]
-  have hαβ : β ≤ α := by dsimp only [α, β]; linarith [Real.pi_pos]
-  have hvPow (θ : ℝ) (n : ℕ) : v θ ^ n = exp ((((n : ℝ) * θ : ℝ) : ℂ) * I) := by
-    dsimp only [v]
-    rw [← exp_nat_mul]
-    push_cast
-    ring_nf
+  have hvPow (θ : ℝ) (n : ℕ) : v θ ^ n = exp ((((n : ℝ) * θ : ℝ) : ℂ) * I) :=
+    exp_ofReal_mul_I_pow θ n
   have hvβ : v β ^ 6 = I := by
     rw [hvPow]
     norm_num only [Nat.cast_ofNat]
@@ -384,128 +566,21 @@ private lemma integral_hyperbolicGaussian_eq_contour (x y z : ℝ)
     rw [show (6 : ℝ) * α = (π / 2) + 2 * π by dsimp only [α]; ring]
     push_cast
     rw [add_mul, exp_add, exp_pi_div_two_mul_I, exp_two_pi_mul_I, mul_one]
-  have hQ {θ r : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) (hr : 0 < r) :
-      0 < (((r : ℂ) * v θ).re) ∧ 0 < (((r : ℂ) * v θ).im) := by
-    dsimp only [v]
-    rw [re_ofReal_mul, im_ofReal_mul, exp_ofReal_mul_I_re, exp_ofReal_mul_I_im]
-    exact ⟨mul_pos hr (Real.cos_pos_of_mem_Ioo
-      ⟨by linarith [Real.pi_pos, hθ.1], hθ.2⟩),
-      mul_pos hr (Real.sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, Real.pi_pos]))⟩
-  have hsqim {w : ℂ} (hr : 0 < w.re) (hi : 0 < w.im) : 0 < (w ^ 2).im := by
-    rw [pow_two, mul_im]
-    exact add_pos (mul_pos hr hi) (mul_pos hi hr)
-  have hRay (θ R : ℝ) (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) (hθ6 : v θ ^ 6 = I)
-      (hR : 1 ≤ R) :
-      k * (∫ r in 1..R, v θ * j ((r : ℂ) * v θ)) =
-        G (((R : ℂ) * v θ) ^ 2) - G (v θ ^ 2) := by
-    let w (r : ℝ) := (r : ℂ) * v θ
-    have hD (r : ℝ) (hr : r ∈ uIcc 1 R) :
-        HasDerivAt (fun t => G (w t ^ 2)) (k * (v θ * j (w r))) r := by
-      rw [uIcc_of_le hR] at hr
-      have hr0 := zero_lt_one.trans_le hr.1
-      obtain ⟨hre, him⟩ := hQ hθ hr0
-      have hw0 : w r ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr hr0.ne') (exp_ne_zero _)
-      have hW : HasDerivAt w (v θ) r := by
-        simpa only [w, id_eq, one_mul] using ((hasDerivAt_id (r : ℂ)).comp_ofReal.mul_const (v θ))
-      have hW2 : HasDerivAt (fun t => w t ^ 2) (2 * w r * v θ) r := by
-        simpa only [Nat.reduceSub, pow_one, nsmul_eq_mul, Nat.cast_ofNat] using hW.fun_pow 2
-      apply ((hG (w r ^ 2) (hsqim hre him)).comp r hW2).congr_deriv
-      rw [hyperbolicGaussianIntegrand_sq x y z hre him]
-      change hyperbolicGaussianPrefactor / w r * j (w r) * (2 * w r * v θ) =
-        2 * hyperbolicGaussianPrefactor * (v θ * j (w r))
-      field_simp [hw0]
-    have hi : IntervalIntegrable (fun r => v θ * j (w r)) volume 1 R :=
-      (intervalIntegrable_iff_integrableOn_Ioc_of_le hR).2
-        ((integrableOn_hyperbolicSextic_ray x y z θ hθ6).mono_set Ioc_subset_Ioi_self)
-    have he := intervalIntegral.integral_eq_sub_of_hasDerivAt hD (hi.const_mul k)
-    simpa only [w, ofReal_one, one_mul, intervalIntegral.integral_const_mul] using he
-  have hArc :
-      k * DLMF.Airy.arcIntegral j α β = G (v β ^ 2) - G (v α ^ 2) := by
-    have hd (θ : ℝ) (hθ : θ ∈ uIcc α β) :
-        HasDerivAt (fun t => G (v t ^ 2)) (k * (I * v θ * j (v θ))) θ := by
-      have hθ' : θ ∈ Ioo (0 : ℝ) (π / 2) := by
-        rw [uIcc_of_ge hαβ] at hθ
-        exact ⟨hβ.1.trans_le hθ.1, hθ.2.trans_lt hα.2⟩
-      obtain ⟨hr, hi⟩ := hQ hθ' one_pos
-      simp only [ofReal_one, one_mul] at hr hi
-      have hvD : HasDerivAt v (I * v θ) θ := by
-        simpa only [v, id_eq, one_mul, mul_comm I] using
-          (((hasDerivAt_id (θ : ℂ)).comp_ofReal.mul_const I).cexp)
-      have hvD2 : HasDerivAt (fun t => v t ^ 2) (2 * v θ * (I * v θ)) θ := by
-        simpa only [Nat.reduceSub, pow_one, nsmul_eq_mul, Nat.cast_ofNat] using hvD.fun_pow 2
-      apply ((hG (v θ ^ 2) (hsqim hr hi)).comp θ hvD2).congr_deriv
-      rw [hyperbolicGaussianIntegrand_sq x y z hr hi]
-      dsimp only [k]
-      field_simp [exp_ne_zero ((θ : ℂ) * I)]
-      ring
-    have hC : Continuous v := by dsimp only [v]; fun_prop
-    have hCinv : Continuous (fun θ => ((y : ℂ) - x) ^ 2 / (24 * v θ ^ 2)) :=
-      continuous_const.div (continuous_const.mul (hC.pow 2)) fun θ =>
-        mul_ne_zero (by norm_num) (pow_ne_zero _ (exp_ne_zero ((θ : ℂ) * I)))
-    have hCArc : Continuous (fun θ => I * v θ * j (v θ)) := by
-      dsimp only [j, hyperbolicSexticIntegrand]
-      fun_prop
-    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hd
-      ((hCArc.const_mul k).intervalIntegrable _ _)
-    simpa only [DLMF.Airy.arcIntegral, v, intervalIntegral.integral_const_mul] using h
-  have hH (a b : ℝ) :
-      (∫ t in a..b, f ((t : ℂ) + I)) = G ((b : ℂ) + I) - G ((a : ℂ) + I) := by
-    have hp (t : ℝ) : (((t : ℂ) + I)).im = 1 := by simp only [add_im, ofReal_im, I_im, zero_add]
-    have hmap : MapsTo (fun t : ℝ => (t : ℂ) + I) (uIcc a b) {u : ℂ | 0 < u.im} := by
-      intro t _
-      simp only [mem_ofPred_eq, hp, zero_lt_one]
-    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-    · intro t _
-      have h1 : HasDerivAt (fun s : ℝ => (s : ℂ) + I) 1 t := by
-        simpa only [id_eq] using ((hasDerivAt_id (t : ℂ)).comp_ofReal.add_const I)
-      have ht : 0 < ((t : ℂ) + I).im := by rw [hp]; exact one_pos
-      simpa only [Function.comp_def, mul_one, one_mul] using (hG ((t : ℂ) + I) ht).comp t h1
-    · exact (hf.continuousOn.comp (by fun_prop) hmap).intervalIntegrable
-  have hSide (r R : ℝ) (hR : 2 ≤ R) :
-      (∫ t in 1..R / 2, I * f ((r : ℂ) + (t : ℂ) * I)) =
-        G ((r : ℂ) + ((R / 2 : ℝ) : ℂ) * I) - G ((r : ℂ) + I) := by
-    have hR' : 1 ≤ R / 2 := by linarith
-    let p (t : ℝ) := (r : ℂ) + (t : ℂ) * I
-    have hp (t : ℝ) : (p t).im = t := by
-      simp only [p, add_im, ofReal_im, mul_I_im, ofReal_re, zero_add]
-    have hmap : MapsTo p (uIcc 1 (R / 2)) {u : ℂ | 0 < u.im} := by
-      intro t ht
-      rw [uIcc_of_le hR'] at ht
-      simp only [mem_ofPred_eq, hp]
-      exact zero_lt_one.trans_le ht.1
-    have hD (t : ℝ) (ht : t ∈ uIcc 1 (R / 2)) :
-        HasDerivAt (fun s => G (p s)) (I * f (p t)) t := by
-      have hp' : HasDerivAt p I t := by
-        simpa only [p, id_eq, one_mul] using
-          (((hasDerivAt_id (t : ℂ)).comp_ofReal.mul_const I).const_add (r : ℂ))
-      simpa only [Function.comp_def, mul_comm I] using (hG (p t) (hmap ht)).comp t hp'
-    have hC := hf.continuousOn.comp (by dsimp only [p]; fun_prop) hmap
-    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hD (hC.const_mul I).intervalIntegrable
-    simpa only [p, ofReal_one, one_mul] using h
+  have hRay (θ R : ℝ) (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) (hθ6 : v θ ^ 6 = I) (hR : 1 ≤ R) :
+      k * (∫ r in 1..R, v θ * j ((r : ℂ) * v θ)) = G (((R : ℂ) * v θ) ^ 2) - G (v θ ^ 2) :=
+    hyperbolicSextic_ray_eq_sub x y z hG θ R hθ hθ6 hR
+  have hArc : k * DLMF.Airy.arcIntegral j α β = G (v β ^ 2) - G (v α ^ 2) :=
+    hyperbolicSextic_arc_eq_sub x y z hG
+  have hH : ∀ a b : ℝ, (∫ t in a..b, f ((t : ℂ) + I)) = G ((b : ℂ) + I) - G ((a : ℂ) + I) :=
+    intervalIntegral_add_I_eq_sub hf hG
+  have hSide : ∀ r R : ℝ, 2 ≤ R → (∫ t in 1..R / 2, I * f ((r : ℂ) + (t : ℂ) * I)) =
+      G ((r : ℂ) + ((R / 2 : ℝ) : ℂ) * I) - G ((r : ℂ) + I) :=
+    intervalIntegral_vertical_eq_sub hf hG
   let s (R : ℝ) := Real.sqrt 3 / 2 * R
   have hEndpoints (R : ℝ) (hR : 0 < R) :
       (((R : ℂ) * v β) ^ 2) = ((s (R ^ 2) : ℝ) : ℂ) + (((R ^ 2 / 2 : ℝ) : ℂ) * I) ∧
-      (((R : ℂ) * v α) ^ 2) = ((-s (R ^ 2) : ℝ) : ℂ) + (((R ^ 2 / 2 : ℝ) : ℂ) * I) := by
-    have hβ2 : v β ^ 2 = exp (((π / 6 : ℝ) : ℂ) * I) := by
-      rw [hvPow]
-      norm_num only [Nat.cast_ofNat]
-      rw [show (2 : ℝ) * β = π / 6 by dsimp only [β]; ring]
-    have hα2 : v α ^ 2 = -exp (((-π / 6 : ℝ) : ℂ) * I) := by
-      rw [hvPow]
-      norm_num only [Nat.cast_ofNat]
-      rw [show (2 : ℝ) * α = π + (-π / 6) by dsimp only [α]; ring]
-      rw [ofReal_add, add_mul, exp_add, exp_pi_mul_I, neg_one_mul]
-    have hθ : cuspoidAngle 1 = π / 6 := by unfold cuspoidAngle; norm_num
-    constructor
-    · rw [mul_pow, hβ2, ← hθ, ← ofReal_pow, ← cuspoidContourDir_of_nonneg 1 (sq_nonneg R)]
-      exact cuspoidContour_one_eq_right (sq_nonneg R)
-    · have hneg : -(R ^ 2) < 0 := neg_neg_of_pos (sq_pos_of_pos hR)
-      rw [mul_pow, hα2, mul_neg, ← ofReal_pow, ← neg_mul, ← ofReal_neg,
-        show -π / 6 = -cuspoidAngle 1 by rw [hθ]; ring]
-      have he : exp ((-(cuspoidAngle 1) : ℝ) * I) = cuspoidContourDir 1 (-(R ^ 2)) := by
-        rw [cuspoidContourDir_of_odd_of_neg (by decide : ¬ Even 1) hneg, ofReal_neg]
-      rw [he]
-      exact cuspoidContour_one_eq_left (sq_pos_of_pos hR)
+      (((R : ℂ) * v α) ^ 2) = ((-s (R ^ 2) : ℝ) : ℂ) + (((R ^ 2 / 2 : ℝ) : ℂ) * I) :=
+    sq_hyperbolicRay_endpoints hR
   have hFin (R : ℝ) (hR : 2 ≤ R) :
       k * (-(∫ r in 1..R, v α * j ((r : ℂ) * v α)) + DLMF.Airy.arcIntegral j α β +
           (∫ r in 1..R, v β * j ((r : ℂ) * v β))) =

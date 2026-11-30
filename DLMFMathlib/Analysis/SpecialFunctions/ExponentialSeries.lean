@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Bounds for weighted exponential series
@@ -17,7 +17,7 @@ Gaussian factor to cancel before checking integrability of a parameterized serie
 Polynomially weighted exponential series are summable by comparison with a larger argument.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Set
 open scoped Topology Nat
 namespace Real

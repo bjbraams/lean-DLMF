@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Theta.Basic.Definitions
-public import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta functions: nome forms and Fourier series (DLMF §20.2(i))

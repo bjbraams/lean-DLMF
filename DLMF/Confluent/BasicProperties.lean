@@ -5,6 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMF.Confluent.BasicProperties.Conjugation
 public import DLMF.Confluent.BasicProperties.Continuity
 public import DLMF.Confluent.BasicProperties.IntegerParametersAndLimits
 public import DLMF.Confluent.BasicProperties.Wronskians

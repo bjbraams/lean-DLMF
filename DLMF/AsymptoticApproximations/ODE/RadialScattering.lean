@@ -6,13 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.ODE.BesselEnvelopes
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Radial scattering with weighted Bessel error bounds
 
-The origin normalization is a limit of the actual solution divided by the
+The origin normalization is a limit of the solution divided by the
 recessive Bessel comparison function. The phase at infinity is fixed modulo
 `2*pi` by a principal interval; the small-control bound selects its small branch.
 Source: Olver, *Asymptotics and Special Functions*, Chapter 12,

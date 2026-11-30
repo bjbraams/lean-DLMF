@@ -5,9 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.PartialFractions
+import DLMF.JacobiElliptic.PartialFractions
 public import DLMF.JacobiElliptic.FourierSeries.SquaredSn
 public import DLMF.JacobiElliptic.FourierSeries.HyperbolicSn
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.JacobiElliptic.EisensteinCotSeries
+import DLMF.JacobiElliptic.Addition.SymmetricAndThreePoint
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
 
 /-!
 # Fourier and hyperbolic series of the Jacobian elliptic functions (DLMF §22.11)

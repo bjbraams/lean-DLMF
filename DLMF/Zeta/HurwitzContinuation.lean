@@ -5,28 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Basic.HurwitzProperties
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.Inclusion.Extension.Core.Core
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
+public import DLMF.Zeta.Basic.Hurwitz
 
 /-!
 # Continuation of the Hurwitz zeta function by Euler–Maclaurin summation
@@ -81,8 +61,8 @@ def subOneMulEulerMaclaurinSeq (M : ℕ) (s a : ℂ) (N : ℕ) : ℂ :=
     ∑ k ∈ Finset.range M, eulerMaclaurinCoeff s k * (a + N) ^ (-s - (2 * k + 1))) +
         (a + N) ^ (1 - s)
 
-/-- Identity under the stated parameter and domain assumptions:
-`subOneMulEulerMaclaurinSeq M s a N = (s - 1) * eulerMaclaurinSeq M s a N`. -/
+/-- Off `s = 1`, `subOneMulEulerMaclaurinSeq` is `(s - 1)` times the Euler–Maclaurin
+sequence. -/
 private lemma subOneMulEulerMaclaurinSeq_eq {M : ℕ} {s : ℂ} (hs : s ≠ 1) (a : ℂ) (N : ℕ) :
     subOneMulEulerMaclaurinSeq M s a N = (s - 1) * eulerMaclaurinSeq M s a N := by
   have hs1 : s - 1 ≠ 0 := sub_ne_zero.mpr hs
@@ -90,9 +70,8 @@ private lemma subOneMulEulerMaclaurinSeq_eq {M : ℕ} {s : ℂ} (hs : s ≠ 1) (
   field_simp
   ring
 
-/-- Formula under the stated hypotheses:
-`subOneMulEulerMaclaurinSeq M s a (N₀ + N) = subOneMulEulerMaclaurinSeq M s a N₀ + ∑ n ∈
-Finset.range N, (s - 1) * eulerMaclaurinIncrement M s (a + (N₀ + n : ℕ))`. -/
+/-- Advancing the cut-off of `subOneMulEulerMaclaurinSeq` from `N₀` to `N₀ + N` adds the
+increments `(s - 1)` times those at `a + N₀ + n`, `n < N`. -/
 private lemma subOneMulEulerMaclaurinSeq_add (M : ℕ) (s a : ℂ) (N₀ N : ℕ) :
     subOneMulEulerMaclaurinSeq M s a (N₀ + N) =
       subOneMulEulerMaclaurinSeq M s a N₀ + ∑ n ∈ Finset.range N, (s - 1) *

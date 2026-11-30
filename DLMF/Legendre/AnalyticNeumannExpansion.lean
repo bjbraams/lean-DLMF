@@ -8,7 +8,8 @@ module
 public import DLMF.Legendre.Sums
 public import DLMFMathlib.Analysis.Complex.Joukowski
 import DLMF.Legendre.IntegerSecondKind
-import Mathlib.Tactic
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
 
 /-!
 # Analytic Heine and Neumann expansions in confocal ellipses
@@ -28,7 +29,7 @@ open scoped Real Topology
 namespace DLMF.Legendre
 
 /-- The positively oriented confocal ellipse with foci `-1,1`, parametrized over
-`0<=t<=2*pi`, with outer radius `R>1`. Olver, Chapter 12, Exercise13.2, p. 473. -/
+`0<=t<=2*pi`, with outer radius `R>1`. Olver, Chapter 12, Exercise 13.2, p. 473. -/
 @[expose]
 def ellipsePath (R t : ℝ) : ℂ := 2 * Complex.Joukowski.ellipseParametrization R t - 1
 
@@ -37,7 +38,7 @@ theorem ellipsePath_def (R t : ℝ) : ellipsePath R t =
     2 * Complex.Joukowski.ellipseParametrization R t - 1 := rfl
 
 /-- The Legendre coefficient of an analytic function, normalized for the
-unweighted interval `[-1,1]`. Olver, Chapter 12, Exercise13.2, p. 473. -/
+unweighted interval `[-1,1]`. Olver, Chapter 12, Exercise 13.2, p. 473. -/
 @[expose]
 def analyticLegendreCoefficient (f : ℂ → ℂ) (n : ℕ) : ℂ :=
   ((n : ℂ) + 1 / 2) * ∫ x : ℝ in (-1)..1,
@@ -50,7 +51,7 @@ theorem analyticLegendreCoefficient_def (f : ℂ → ℂ) (n : ℕ) :
 
 /-- Heine's expansion on the full exterior branch of integer-degree `Q`,
 uniformly on separated closed confocal ellipses. The exterior set is unbounded.
-Olver, Chapter 12, Exercise13.1, p. 473. -/
+Olver, Chapter 12, Exercise 13.1, p. 473. -/
 theorem legendre_heine_uniform_full_exterior {R S : ℝ} (hR : 1 ≤ R) (hRS : R < S) :
     TendstoUniformlyOn (fun N : ℕ => fun p : ℂ × ℂ => ∑ n ∈ Finset.range N,
       (2 * n + 1 : ℂ) * DLMF.OrthogonalPolynomials.legendrePolynomialP n p.1 *
@@ -135,7 +136,7 @@ theorem legendre_heine_uniform_full_exterior {R S : ℝ} (hR : 1 ≤ R) (hRS : R
 
 /-- The real interval coefficient equals the positively oriented contour
 coefficient on every intermediate ellipse. The contour stays inside the analytic
-region and outside the focal segment. Olver, Chapter 12, Exercise13.2, p. 473. -/
+region and outside the focal segment. Olver, Chapter 12, Exercise 13.2, p. 473. -/
 theorem analyticLegendreCoefficient_eq_contour {f : ℂ → ℂ} {R r : ℝ}
     (hR : 1 < R) (hr : 1 < r) (hrR : r < R)
     (hf : AnalyticOnNhd ℂ f {z | legendreEllipseRadius z < R + R⁻¹}) (n : ℕ) :
@@ -144,13 +145,14 @@ theorem analyticLegendreCoefficient_eq_contour {f : ℂ → ℂ} {R r : ℝ}
         deriv (ellipsePath r) t := by
   sorry
 
-/-- Neumann's expansion converges uniformly on every strictly smaller closed
-ellipse. Analyticity in the open outer ellipse and continuity on its closure
-are precisely the source's hypotheses. Olver, Chapter 12, Exercise13.2, p. 473. -/
+/-- Neumann's expansion `f = ∑ aₙ Pₙ` of a function analytic inside the ellipse with foci `±1`
+and radius `R > 1` converges uniformly on every closed confocal ellipse of radius `r < R`
+(Olver, *Asymptotics and Special Functions*, Chapter 12, Exercise 13.2, p. 473). Olver also
+assumes continuity on the closed outer ellipse; analyticity in the open ellipse suffices,
+since every ellipse of radius `r < R` lies inside one of radius `r' ∈ (r, R)`. -/
 theorem tendstoUniformlyOn_analyticLegendre_expansion {f : ℂ → ℂ} {R r : ℝ}
     (hR : 1 < R) (hr : 1 ≤ r) (hrR : r < R)
-    (hf : AnalyticOnNhd ℂ f {z | legendreEllipseRadius z < R + R⁻¹})
-    (hcontinuous : ContinuousOn f {z | legendreEllipseRadius z ≤ R + R⁻¹}) :
+    (hf : AnalyticOnNhd ℂ f {z | legendreEllipseRadius z < R + R⁻¹}) :
     TendstoUniformlyOn (fun N : ℕ => fun z => ∑ n ∈ Finset.range N,
       analyticLegendreCoefficient f n * DLMF.OrthogonalPolynomials.legendrePolynomialP n z)
       f atTop {z | legendreEllipseRadius z ≤ r + r⁻¹} := by

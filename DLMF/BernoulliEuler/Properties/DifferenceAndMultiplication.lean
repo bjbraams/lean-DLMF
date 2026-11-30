@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.GeneratingFunctions
-public import Mathlib.Algebra.Group.ForwardDiff
+public import DLMF.BernoulliEuler.Basic.Polynomials
+import Mathlib.Algebra.Group.ForwardDiff
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
+import DLMFMathlib.NumberTheory.EulerNumbers
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Bernoulli and Euler difference and multiplication identities
@@ -49,14 +53,12 @@ private lemma eq_zero_of_polynomial_of_real_eq_zero {f : ℂ → ℂ} (F : ℂ[X
     simp [Polynomial.IsRoot, hF, hreal]
   rw [← hF, hF0, Polynomial.eval_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `aeval z ((Polynomial.bernoulli
-n).comp p) = bernoulliPolyB n (aeval z p)`. -/
+/-- Evaluating `Bₙ ∘ p` at `z` is `Bₙ(p(z))`. -/
 private lemma aeval_bernoulli_comp (n : ℕ) (p : ℚ[X]) (z : ℂ) :
     aeval z ((Polynomial.bernoulli n).comp p) = bernoulliPolyB n (aeval z p) := by
   rw [Polynomial.aeval_comp]; rfl
 
-/-- Identity under the stated parameter and domain assumptions: `aeval z ((Polynomial.euler
-n).comp p) = eulerPolyE n (aeval z p)`. -/
+/-- Evaluating `Eₙ ∘ p` at `z` is `Eₙ(p(z))`. -/
 private lemma aeval_euler_comp (n : ℕ) (p : ℚ[X]) (z : ℂ) :
     aeval z ((Polynomial.euler n).comp p) = eulerPolyE n (aeval z p) := by
   rw [Polynomial.aeval_comp]; rfl
@@ -503,7 +505,7 @@ theorem eulerPolyE_eq_bernoulliPolyB_sub (n : ℕ) (x : ℂ) :
 
 /-- **DLMF 24.4.22**: `Eₙ₋₁(x) = (2/n)(Bₙ(x) - 2ⁿ Bₙ(x/2))`, `n ≥ 1` (written for `n+1`). -/
 @[dlmf 24.4.E22]
-theorem eulerPolyE_eq_bernoulliPolyB_sub' (n : ℕ) (x : ℂ) :
+theorem eulerPolyE_eq_two_div_mul_bernoulliPolyB_sub (n : ℕ) (x : ℂ) :
     eulerPolyE n x = 2 / (n + 1) *
       (bernoulliPolyB (n + 1) x - 2 ^ (n + 1) * bernoulliPolyB (n + 1) (x / 2)) := by
   rw [eulerPolyE_eq_bernoulliPolyB_sub, bernoulliPolyB_eq_half (n + 1) x]
@@ -517,8 +519,8 @@ theorem eulerPolyE_eq_bernoulliPolyB_sub' (n : ℕ) (x : ℂ) :
 theorem eulerPolyE_eq_sum_bernoulli (n : ℕ) (x : ℂ) :
     eulerPolyE n x = 2 / (n + 1) * ∑ k ∈ range (n + 2),
       ((n + 1).choose k : ℂ) * (1 - 2 ^ k) * bernoulli k * x ^ (n + 1 - k) := by
-  rw [eulerPolyE_eq_bernoulliPolyB_sub', bernoulliPolyB_eq_sum, bernoulliPolyB_eq_sum, mul_sum,
-    ← sum_sub_distrib]
+  rw [eulerPolyE_eq_two_div_mul_bernoulliPolyB_sub, bernoulliPolyB_eq_sum, bernoulliPolyB_eq_sum,
+    mul_sum, ← sum_sub_distrib]
   congr 1
   refine sum_congr rfl fun k hk => ?_
   have hk' : k ≤ n + 1 := Nat.lt_succ_iff.mp (mem_range.mp hk)

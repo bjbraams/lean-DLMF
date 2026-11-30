@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Basic.SeriesProperties
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Exceptional parameters in the terminating q-Dixon quotient

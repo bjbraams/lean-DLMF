@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMF.Mathieu.Basic.FundamentalSolutions
 public import DLMFMathlib.Analysis.ODE.Singularities
+public import DLMF.Mathieu.Basic.EquationAndSolutions
+import DLMFMathlib.Analysis.ODE.ParamHolomorphic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Basic Mathieu solutions and symmetries

@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Function.Floor
+import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.NumberTheory.ZetaValues
 
 /-!
@@ -35,7 +35,7 @@ The proof integrates by parts on each `[a, a+1]` against `Bₚ(x - a)`, using
 * `sum_range_succ_eq_integral_add`: the Euler–Maclaurin formula with remainder.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -46,17 +46,16 @@ open scoped Nat
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
 /-- The periodic Bernoulli function `B̃ₚ(x) = Bₚ(x - ⌊x⌋)`. -/
-@[dlmf 24.2.iii]
+@[expose, dlmf 24.2.iii]
 def periodicBernoulli (p : ℕ) (x : ℝ) : ℝ := bernoulliFun p (Int.fract x)
 
-/-- Identity under the stated parameter and domain assumptions: `periodicBernoulli p (x + m) =
-periodicBernoulli p x`. -/
+/-- The periodic Bernoulli function has period `1`: it is unchanged by an integer shift. -/
 theorem periodicBernoulli_add_intCast (p : ℕ) (x : ℝ) (m : ℤ) :
     periodicBernoulli p (x + m) = periodicBernoulli p x := by
   simp [periodicBernoulli]
 
-/-- Identity under the stated parameter and domain assumptions: `periodicBernoulli p x =
-bernoulliFun p (x - m)`. -/
+/-- On `[m, m + 1)` the periodic Bernoulli function is the Bernoulli polynomial
+shifted by `m`: `periodicBernoulli p x = B_p(x - m)`. -/
 theorem periodicBernoulli_eq_of_mem_Ico {p : ℕ} {x : ℝ} {m : ℤ} (hx : x ∈ Ico (m : ℝ) (m + 1)) :
     periodicBernoulli p x = bernoulliFun p (x - m) := by
   rw [periodicBernoulli, Int.fract, Int.floor_eq_iff.mpr ⟨hx.1, hx.2⟩]

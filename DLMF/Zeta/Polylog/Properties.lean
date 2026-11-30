@@ -5,34 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Polylog.Dilog
-public import DLMF.Zeta.Basic.PolylogProperties
-public import DLMF.Zeta.Polylog.LogarithmicExpansion
-public import DLMF.Zeta.Basic.Hurwitz
-public import DLMF.Zeta.Basic.Polylog
+import DLMF.Polylog.Dilog
+import DLMF.Zeta.Basic.PolylogProperties
+import DLMF.Zeta.Polylog.LogarithmicExpansion
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Integrability.Log
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import DLMF.Polylog.Basic.Dilog
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import Mathlib.Analysis.SpecialFunctions.Integrability.Log
 import Mathlib.Tactic.Basify
 import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.Inclusion.Extension.Core.Core
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
+import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Polylogarithms of complex order (DLMF §25.12)
@@ -120,7 +104,7 @@ theorem polylog_two_ofReal_eq_dilog {x : ℝ} (hx : x < 1) :
     (show (0 : ℝ) ∈ Iio (1 : ℝ) by norm_num)
   have hp0 : polylog 2 0 = 0 := by
     have := hasSum_polylog (s := 2) (z := 0) (by simp)
-    simpa using this.tsum_eq.symm
+    simp
   simp only [ofReal_zero, hp0, Real.dilog_zero] at hc
   exact sub_eq_zero.mp (hc.trans (sub_self 0))
 
@@ -129,9 +113,7 @@ in `ℂ`. -/
 private lemma frequently_ofReal_of_eventually {P : ℂ → Prop} {x₀ : ℝ}
     (h : ∀ᶠ x : ℝ in 𝓝 x₀, P (x : ℂ)) :
     ∃ᶠ z in 𝓝[≠] (x₀ : ℂ), P z := by
-  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] x₀) (𝓝[≠] (x₀ : ℂ)) :=
-    tendsto_nhdsWithin_iff.mpr ⟨(continuous_ofReal.tendsto x₀).mono_left nhdsWithin_le_nhds,
-      eventually_nhdsWithin_of_forall fun x hx => ofReal_injective.ne hx⟩
+  have ht := Complex.tendsto_ofReal_nhdsNE x₀
   exact ht.frequently (h.filter_mono nhdsWithin_le_nhds).frequently
 
 /-- The function `(fun w => polylog 2 (f w))` is analytic over `ℂ` at `z`. -/
@@ -181,7 +163,7 @@ theorem polylog_two_eq_integral {z : ℂ} (hz : z.im ≠ 0 ∨ z.re ≤ 1) :
     have hF := intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable)
     have hp0 : polylog 2 0 = 0 := by
       have := hasSum_polylog (s := 2) (z := 0) (by simp)
-      simpa using this.tsum_eq.symm
+      simp
     simp only [ofReal_one, one_mul, ofReal_zero, zero_mul, hp0, sub_zero] at hF
     rw [← hF, ← intervalIntegral.integral_neg]
     refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun u hu => ?_)

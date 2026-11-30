@@ -5,28 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Topology.Instances.Complex
-public import Mathlib.Analysis.Normed.Operator.Prod
+public import Mathlib.Analysis.Calculus.DSlope
+import Mathlib.Analysis.Normed.Operator.Prod
 public import Mathlib.Analysis.Normed.Operator.Mul
+public import Mathlib.Analysis.Complex.Basic
 
 import DLMFMathlib.Analysis.Calculus.DSlope
 import DLMFMathlib.Analysis.ODE.ParametricLinear
-import Mathlib.Algebra.Notation.Prod
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 import TauCeti.Analysis.ODE.DysonSeries
 import DLMFMathlib.Analysis.ODE.ParamHolomorphic
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Calculus.FDeriv.Comp
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Dependence of linear initial-value problems on parameters
@@ -195,7 +185,196 @@ theorem continuousOn_parametric_linear_ode {A : Type*} [TopologicalSpace A]
     exact (heq ⟨z.1.1, z.2.1⟩).2 z.2.2
   exact ⟨hwc, hvc, (hp.neg.mul hvc).sub (hq.mul hwc)⟩
 
-set_option maxHeartbeats 400000 in
+/-- Joint continuity of the parameter `dslope` at a fixed centre `u₀ ∈ I`: on a convex open `I`
+and a time interval `[a, b]`, if `u ↦ f u t` has derivative `fp u t` and `fp` is jointly
+continuous, then `(u, t) ↦ dslope (f · t) u₀ u` is jointly continuous on `I × [a, b]`. -/
+theorem continuousOn_dslope_parametric_Icc {I : Set ℝ} (hI : IsOpen I) (hconv : Convex ℝ I)
+    {u₀ : ℝ} (hu₀ : u₀ ∈ I) {a b : ℝ} {f fp : ℝ → ℝ → ℂ}
+    (hd : ∀ u ∈ I, ∀ t ∈ Icc a b, HasDerivAt (fun u => f u t) (fp u t) u)
+    (hfp : ContinuousOn (Function.uncurry fp) (I ×ˢ Icc a b)) :
+    ContinuousOn (fun z : ℝ × ℝ => dslope (fun u => f u z.2) u₀ z.1)
+      (I ×ˢ Icc a b) := by
+  have hmap : Continuous (fun z : Icc a b × ℝ => (z.2, (z.1 : ℝ))) := by fun_prop
+  have hfp' : ContinuousOn
+      (Function.uncurry (fun t : Icc a b => fun u => fp u t)) (univ ×ˢ I) :=
+    hfp.comp hmap.continuousOn (fun z hz => ⟨hz.2, z.1.property⟩)
+  have h := continuousOn_dslope_parametric (f := fun t : Icc a b => fun u => f u t)
+    hI hconv hu₀
+    (fun t u hu => hd u hu t t.property) hfp'
+  rw [continuousOn_iff_continuous_domRestrict]
+  have hm : Continuous (fun z : I ×ˢ Icc a b =>
+      ((⟨z.1.2, z.2.2⟩ : Icc a b), z.1.1)) := by fun_prop
+  exact h.comp_continuous hm (fun z => ⟨mem_univ _, z.2.1⟩)
+
+/-- A function whose secants `(u - u₀)⁻¹ • (f u - f u₀)` near `u₀` agree with a function `g`
+continuous at `u₀` has derivative `g u₀` at `u₀`. -/
+theorem hasDerivAt_of_continuousAt_of_eq_slope {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {f g : ℝ → E} {I : Set ℝ} {u₀ : ℝ} {L : E} (hI : I ∈ 𝓝 u₀)
+    (hg : ContinuousAt g u₀) (hg0 : g u₀ = L)
+    (heq : ∀ u ∈ I, u ≠ u₀ → g u = (u - u₀)⁻¹ • (f u - f u₀)) :
+    HasDerivAt f L u₀ := by
+  apply hasDerivAt_iff_tendsto_slope.mpr
+  have hlim : Tendsto g (𝓝[≠] u₀) (𝓝 L) := hg0 ▸ hg.tendsto.mono_left nhdsWithin_le_nhds
+  refine hlim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hI] with u hne hu
+  exact heq u hu hne
+
+/-- Local secant system for `differentiable_parametric_linear_ode`: near `u₀` the parameter
+secants of `(w, v)` extend jointly continuously to `u = u₀`, where they solve the
+parameter-differentiated equation with the parameter derivative of the data as initial value. -/
+private theorem parametric_linear_ode_secant_solution {U : Set ℝ} (hU : IsOpen U)
+    {a b t₀ : ℝ} (ht₀ : t₀ ∈ Icc a b) {p q pParam qParam w v : ℝ → ℝ → ℂ}
+    (hp : ContinuousOn (Function.uncurry p) (U ×ˢ Icc a b))
+    (hq : ContinuousOn (Function.uncurry q) (U ×ˢ Icc a b))
+    (hpp : ContinuousOn (Function.uncurry pParam) (U ×ˢ Icc a b))
+    (hqp : ContinuousOn (Function.uncurry qParam) (U ×ˢ Icc a b))
+    (hdp : ∀ u ∈ U, ∀ t ∈ Icc a b, HasDerivAt (fun u => p u t) (pParam u t) u)
+    (hdq : ∀ u ∈ U, ∀ t ∈ Icc a b, HasDerivAt (fun u => q u t) (qParam u t) u)
+    (h₀ : DifferentiableOn ℝ (fun u => w u t₀) U)
+    (h₁ : DifferentiableOn ℝ (fun u => v u t₀) U)
+    (hwc : ContinuousOn (Function.uncurry w) (U ×ˢ Icc a b))
+    (hvc : ContinuousOn (Function.uncurry v) (U ×ˢ Icc a b))
+    (hode : ∀ u ∈ U, ∀ t ∈ Icc a b,
+      HasDerivWithinAt (w u) (v u t) (Icc a b) t ∧
+      HasDerivWithinAt (v u) (-p u t * v u t - q u t * w u t) (Icc a b) t)
+    {u₀ : ℝ} (hu₀ : u₀ ∈ U) :
+    ∃ I ∈ 𝓝 u₀, ∃ Z : ℝ → ℝ → ℂ × ℂ, ContinuousOn (Function.uncurry Z) (I ×ˢ Icc a b) ∧
+      Z u₀ t₀ = (deriv (fun u => w u t₀) u₀, deriv (fun u => v u t₀) u₀) ∧
+      (∀ s ∈ Icc a b, HasDerivWithinAt (Z u₀)
+        (SecondOrderSystem.coefficient (p u₀ s) (q u₀ s) (Z u₀ s) +
+          (0, -pParam u₀ s * v u₀ s - qParam u₀ s * w u₀ s)) (Icc a b) s) ∧
+      ∀ u ∈ I, u ≠ u₀ →
+        EqOn (Z u) (fun s => (u - u₀)⁻¹ • ((w u s, v u s) - (w u₀ s, v u₀ s))) (Icc a b) := by
+  let S : ℝ → ℝ → ℂ × ℂ := fun u t => (w u t, v u t)
+  let M : ℝ → ℝ → (ℂ × ℂ) →L[ℝ] (ℂ × ℂ) := fun u t =>
+    SecondOrderSystem.coefficient (p u t) (q u t)
+  have hM : ContinuousOn (Function.uncurry M) (U ×ˢ Icc a b) := by
+    have h := (SecondOrderSystem.continuous_coefficient (R := ℂ)).comp_continuousOn
+      (hp.prodMk hq)
+    simpa only [Function.comp_def, Function.uncurry_def, M] using h
+  have hSd (u : ℝ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
+      HasDerivWithinAt (S u) (M u t (S u t)) (Icc a b) t := by
+    simpa only [S, M, SecondOrderSystem.coefficient_apply] using
+      (hode u hu t ht).1.prodMk (hode u hu t ht).2
+  obtain ⟨R, hR, hRU⟩ := Metric.isOpen_iff.mp hU u₀ hu₀
+  let I := ball u₀ R
+  have hI : IsOpen I := isOpen_ball
+  have huI : u₀ ∈ I := mem_ball_self hR
+  have hIU : I ⊆ U := hRU
+  let dp := fun u t => dslope (fun u => p u t) u₀ u
+  let dq := fun u t => dslope (fun u => q u t) u₀ u
+  let G : ℝ → ℝ → ℂ × ℂ := fun u t => (0, -dp u t * v u₀ t - dq u t * w u₀ t)
+  have hdpc : ContinuousOn (Function.uncurry dp) (I ×ˢ Icc a b) :=
+    continuousOn_dslope_parametric_Icc hI (convex_ball u₀ R) huI
+      (fun u hu t ht => hdp u (hIU hu) t ht) (hpp.mono (prod_mono hIU Subset.rfl))
+  have hdqc : ContinuousOn (Function.uncurry dq) (I ×ˢ Icc a b) :=
+    continuousOn_dslope_parametric_Icc hI (convex_ball u₀ R) huI
+      (fun u hu t ht => hdq u (hIU hu) t ht) (hqp.mono (prod_mono hIU Subset.rfl))
+  have hw₀ : ContinuousOn (fun z : ℝ × ℝ => w u₀ z.2) (I ×ˢ Icc a b) :=
+    hwc.comp (continuousOn_const.prodMk continuousOn_snd) (fun z hz => ⟨hu₀, hz.2⟩)
+  have hv₀ : ContinuousOn (fun z : ℝ × ℝ => v u₀ z.2) (I ×ˢ Icc a b) :=
+    hvc.comp (continuousOn_const.prodMk continuousOn_snd) (fun z hz => ⟨hu₀, hz.2⟩)
+  have hGc : ContinuousOn (Function.uncurry G) (I ×ˢ Icc a b) :=
+    continuousOn_const.prodMk ((hdpc.neg.mul hv₀).sub (hdqc.mul hw₀))
+  have hwinit : ContinuousOn (dslope (fun u => w u t₀) u₀) I :=
+    (continuousOn_dslope (hI.mem_nhds huI)).2
+      ⟨h₀.continuousOn.mono hIU, (h₀ u₀ hu₀).differentiableAt (hU.mem_nhds hu₀)⟩
+  have hvinit : ContinuousOn (dslope (fun u => v u t₀) u₀) I :=
+    (continuousOn_dslope (hI.mem_nhds huI)).2
+      ⟨h₁.continuousOn.mono hIU, (h₁ u₀ hu₀).differentiableAt (hU.mem_nhds hu₀)⟩
+  obtain ⟨Z, hZ, hZ0, hZd⟩ := exists_continuousOn_parametric_affine_linear_ode
+    (M := M) (F := G) ht₀ (hM.mono (prod_mono hIU Subset.rfl)) hGc
+    (hwinit.prodMk hvinit)
+  have hMt (u : ℝ) (hu : u ∈ U) : ContinuousOn (M u) (Icc a b) := by
+    have hm : ContinuousOn (fun s : ℝ => (u, s)) (Icc a b) :=
+      continuousOn_const.prodMk continuousOn_id
+    have h := hM.comp hm (fun s hs => ⟨hu, hs⟩)
+    simpa only [Function.comp_def, Function.uncurry_def] using h
+  have hG0 (s : ℝ) (hs : s ∈ Icc a b) :
+      G u₀ s = (0, -pParam u₀ s * v u₀ s - qParam u₀ s * w u₀ s) := by
+    simp only [G, dp, dq, dslope_same, (hdp u₀ hu₀ s hs).deriv, (hdq u₀ hu₀ s hs).deriv]
+  refine ⟨I, ball_mem_nhds u₀ hR, Z, hZ, ?_, fun s hs => ?_, fun u hu hne => ?_⟩
+  · rw [hZ0 u₀ huI]
+    simp only [dslope_same]
+  · simpa only [hG0 s hs] using hZd u₀ huI s hs
+  -- Actual parameter secants solve the same forced equation away from the center.
+  have hdiff (s : ℝ) (hs : s ∈ Icc a b) :
+      HasDerivWithinAt (fun s => (u - u₀)⁻¹ • (S u s - S u₀ s))
+        (M u s ((u - u₀)⁻¹ • (S u s - S u₀ s)) + G u s) (Icc a b) s := by
+    have hd := ((hSd u (hIU hu) s hs).sub (hSd u₀ hu₀ s hs)).const_smul
+      ((u - u₀)⁻¹ : ℝ)
+    convert hd using 1
+    ext <;> simp only [M, G, dp, dq, S, SecondOrderSystem.coefficient_apply,
+      dslope_of_ne _ hne, slope_def_module, Prod.smul_fst, Prod.smul_snd,
+      Prod.fst_sub, Prod.snd_sub, Prod.fst_add, Prod.snd_add, Complex.real_smul] <;> ring
+  refine (hMt u (hIU hu)).eqOn_Icc_of_hasDerivWithinAt_clm_apply_add ht₀ (G u)
+    (hZd u hu) hdiff ?_
+  rw [hZ0 u hu]
+  ext <;> simp only [dslope_of_ne _ hne, slope_def_module, Prod.smul_fst,
+    Prod.smul_snd, Prod.fst_sub, Prod.snd_sub]
+
+/-- The parameter derivative in `differentiable_parametric_linear_ode`: a jointly continuous
+`Y` with `∂ᵤ (w, v) = Y` that solves the parameter-differentiated equation. -/
+private theorem parametric_linear_ode_exists_paramDeriv {U : Set ℝ} (hU : IsOpen U)
+    {a b t₀ : ℝ} (ht₀ : t₀ ∈ Icc a b) {p q pParam qParam w v : ℝ → ℝ → ℂ}
+    (hp : ContinuousOn (Function.uncurry p) (U ×ˢ Icc a b))
+    (hq : ContinuousOn (Function.uncurry q) (U ×ˢ Icc a b))
+    (hpp : ContinuousOn (Function.uncurry pParam) (U ×ˢ Icc a b))
+    (hqp : ContinuousOn (Function.uncurry qParam) (U ×ˢ Icc a b))
+    (hdp : ∀ u ∈ U, ∀ t ∈ Icc a b, HasDerivAt (fun u => p u t) (pParam u t) u)
+    (hdq : ∀ u ∈ U, ∀ t ∈ Icc a b, HasDerivAt (fun u => q u t) (qParam u t) u)
+    (h₀ : DifferentiableOn ℝ (fun u => w u t₀) U)
+    (h₁ : DifferentiableOn ℝ (fun u => v u t₀) U)
+    (h₀' : ContinuousOn (deriv (fun u => w u t₀)) U)
+    (h₁' : ContinuousOn (deriv (fun u => v u t₀)) U)
+    (hwc : ContinuousOn (Function.uncurry w) (U ×ˢ Icc a b))
+    (hvc : ContinuousOn (Function.uncurry v) (U ×ˢ Icc a b))
+    (hode : ∀ u ∈ U, ∀ t ∈ Icc a b,
+      HasDerivWithinAt (w u) (v u t) (Icc a b) t ∧
+      HasDerivWithinAt (v u) (-p u t * v u t - q u t * w u t) (Icc a b) t) :
+    ∃ Y : ℝ → ℝ → ℂ × ℂ, ContinuousOn (Function.uncurry Y) (U ×ˢ Icc a b) ∧
+      (∀ u ∈ U, ∀ t ∈ Icc a b, HasDerivAt (fun u => w u t) (Y u t).1 u ∧
+        HasDerivAt (fun u => v u t) (Y u t).2 u) ∧
+      ∀ u ∈ U, ∀ t ∈ Icc a b, HasDerivWithinAt (Y u)
+        (SecondOrderSystem.coefficient (p u t) (q u t) (Y u t) +
+          (0, -pParam u t * v u t - qParam u t * w u t)) (Icc a b) t := by
+  let M : ℝ → ℝ → (ℂ × ℂ) →L[ℝ] (ℂ × ℂ) := fun u t =>
+    SecondOrderSystem.coefficient (p u t) (q u t)
+  let F : ℝ → ℝ → ℂ × ℂ := fun u t => (0, -pParam u t * v u t - qParam u t * w u t)
+  have hM : ContinuousOn (Function.uncurry M) (U ×ˢ Icc a b) := by
+    have h := (SecondOrderSystem.continuous_coefficient (R := ℂ)).comp_continuousOn
+      (hp.prodMk hq)
+    simpa only [Function.comp_def, Function.uncurry_def, M] using h
+  have hF : ContinuousOn (Function.uncurry F) (U ×ˢ Icc a b) :=
+    continuousOn_const.prodMk ((hpp.neg.mul hvc).sub (hqp.mul hwc))
+  have hinit : ContinuousOn (fun u =>
+      (deriv (fun u => w u t₀) u, deriv (fun u => v u t₀) u)) U := h₀'.prodMk h₁'
+  obtain ⟨Y, hY, hY0, hYd⟩ := exists_continuousOn_parametric_affine_linear_ode
+    (M := M) (F := F) ht₀ hM hF hinit
+  have hparam (u₀ : ℝ) (hu₀ : u₀ ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
+      HasDerivAt (fun u => (w u t, v u t)) (Y u₀ t) u₀ := by
+    obtain ⟨I, hI, Z, hZ, hZ0, hZd, hZD⟩ := parametric_linear_ode_secant_solution hU ht₀ hp hq
+      hpp hqp hdp hdq h₀ h₁ hwc hvc hode hu₀
+    have hMt : ContinuousOn (M u₀) (Icc a b) := by
+      have hm : ContinuousOn (fun s : ℝ => (u₀, s)) (Icc a b) :=
+        continuousOn_const.prodMk continuousOn_id
+      simpa only [Function.comp_def, Function.uncurry_def] using
+        hM.comp hm (fun s hs => ⟨hu₀, hs⟩)
+    have hZY : EqOn (Z u₀) (Y u₀) (Icc a b) := by
+      refine hMt.eqOn_Icc_of_hasDerivWithinAt_clm_apply_add ht₀ (F u₀) hZd (hYd u₀ hu₀) ?_
+      rw [hZ0, hY0 u₀ hu₀]
+    -- Joint continuity of the propagated secants identifies their center limit.
+    have hZt : ContinuousAt (fun u => Z u t) u₀ :=
+      (hZ.comp (continuousOn_id.prodMk continuousOn_const)
+        (fun u hu => ⟨hu, ht⟩)).continuousAt hI
+    exact hasDerivAt_of_continuousAt_of_eq_slope hI hZt (hZY ht)
+      (fun u hu hne => hZD u hu hne ht)
+  refine ⟨Y, hY, fun u hu t ht => ⟨?_, ?_⟩, hYd⟩
+  · simpa only [ContinuousLinearMap.coe_fst', Function.comp_def] using
+      (ContinuousLinearMap.fst ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt u (hparam u hu t ht)
+  · simpa only [ContinuousLinearMap.coe_snd', Function.comp_def] using
+      (ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt u (hparam u hu t ht)
+
 /-- Continuously differentiable real parameter dependence, including the differentiated
 inhomogeneous equation and continuity of all three parameter derivatives. The coefficients
 need only be continuous in time. Olver, Chapter 5, Theorem 2.1, pp. 143–144. -/
@@ -229,129 +408,14 @@ theorem differentiable_parametric_linear_ode {U : Set ℝ} (hU : IsOpen U)
       HasDerivWithinAt (fun t => deriv (fun u => v u t) u)
         (-p u t * deriv (fun u => v u t) u - q u t * deriv (fun u => w u t) u -
           pParam u t * v u t - qParam u t * w u t) (Icc a b) t := by
-  have hds {I : Set ℝ} (hI : IsOpen I) (hconv : Convex ℝ I) {u₀ : ℝ} (hu₀ : u₀ ∈ I)
-      {a b : ℝ} {f fp : ℝ → ℝ → ℂ}
-      (hd : ∀ u ∈ I, ∀ t ∈ Icc a b, HasDerivAt (fun u => f u t) (fp u t) u)
-      (hfp : ContinuousOn (Function.uncurry fp) (I ×ˢ Icc a b)) :
-      ContinuousOn (fun z : ℝ × ℝ => dslope (fun u => f u z.2) u₀ z.1)
-        (I ×ˢ Icc a b) := by
-    have hmap : Continuous (fun z : Icc a b × ℝ => (z.2, (z.1 : ℝ))) := by fun_prop
-    have hfp' : ContinuousOn
-        (Function.uncurry (fun t : Icc a b => fun u => fp u t)) (univ ×ˢ I) :=
-      hfp.comp hmap.continuousOn (fun z hz => ⟨hz.2, z.1.property⟩)
-    have h := continuousOn_dslope_parametric (f := fun t : Icc a b => fun u => f u t)
-      hI hconv hu₀
-      (fun t u hu => hd u hu t t.property) hfp'
-    rw [continuousOn_iff_continuous_domRestrict]
-    have hm : Continuous (fun z : I ×ˢ Icc a b =>
-        ((⟨z.1.2, z.2.2⟩ : Icc a b), z.1.1)) := by fun_prop
-    exact h.comp_continuous hm (fun z => ⟨mem_univ _, z.2.1⟩)
   have hcont := ODE.continuousOn_parametric_linear_ode ht₀ hab hp hq
     h₀.continuousOn h₁.continuousOn hode
-  let S : ℝ → ℝ → ℂ × ℂ := fun u t => (w u t, v u t)
-  let M : ℝ → ℝ → (ℂ × ℂ) →L[ℝ] (ℂ × ℂ) := fun u t =>
-    ODE.SecondOrderSystem.coefficient (p u t) (q u t)
-  let F : ℝ → ℝ → ℂ × ℂ := fun u t => (0, -pParam u t * v u t - qParam u t * w u t)
-  have hM : ContinuousOn (Function.uncurry M) (U ×ˢ Icc a b) := by
-    have h := (ODE.SecondOrderSystem.continuous_coefficient (R := ℂ)).comp_continuousOn
-      (hp.prodMk hq)
-    simpa only [Function.comp_def, Function.uncurry_def, M] using h
-  have hF : ContinuousOn (Function.uncurry F) (U ×ˢ Icc a b) :=
-    continuousOn_const.prodMk ((hpp.neg.mul hcont.2.1).sub (hqp.mul hcont.1))
-  have hinit : ContinuousOn (fun u =>
-      (deriv (fun u => w u t₀) u, deriv (fun u => v u t₀) u)) U := h₀'.prodMk h₁'
-  obtain ⟨Y, hY, hY0, hYd⟩ := ODE.exists_continuousOn_parametric_affine_linear_ode
-    (M := M) (F := F) ht₀ hM hF hinit
-  have hSd (u : ℝ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
-      HasDerivWithinAt (S u) (M u t (S u t)) (Icc a b) t := by
-    simpa only [S, M, ODE.SecondOrderSystem.coefficient_apply] using
-      (hode u hu t ht).1.prodMk (hode u hu t ht).2
-  have hparam (u₀ : ℝ) (hu₀ : u₀ ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
-      HasDerivAt (fun u => S u t) (Y u₀ t) u₀ := by
-    obtain ⟨R, hR, hRU⟩ := Metric.isOpen_iff.mp hU u₀ hu₀
-    let I := ball u₀ R
-    have hI : IsOpen I := isOpen_ball
-    have hconv : Convex ℝ I := convex_ball u₀ R
-    have huI : u₀ ∈ I := mem_ball_self hR
-    have hIU : I ⊆ U := hRU
-    let dp := fun u t => dslope (fun u => p u t) u₀ u
-    let dq := fun u t => dslope (fun u => q u t) u₀ u
-    let G : ℝ → ℝ → ℂ × ℂ := fun u t => (0, -dp u t * v u₀ t - dq u t * w u₀ t)
-    have hdpc : ContinuousOn (Function.uncurry dp) (I ×ˢ Icc a b) :=
-      hds hI hconv huI (fun u hu t ht => hdp u (hIU hu) t ht)
-        (hpp.mono (prod_mono hIU Subset.rfl))
-    have hdqc : ContinuousOn (Function.uncurry dq) (I ×ˢ Icc a b) :=
-      hds hI hconv huI (fun u hu t ht => hdq u (hIU hu) t ht)
-        (hqp.mono (prod_mono hIU Subset.rfl))
-    have hw₀ : ContinuousOn (fun z : ℝ × ℝ => w u₀ z.2) (I ×ˢ Icc a b) :=
-      hcont.1.comp (continuousOn_const.prodMk continuousOn_snd)
-        (fun z hz => ⟨hu₀, hz.2⟩)
-    have hv₀ : ContinuousOn (fun z : ℝ × ℝ => v u₀ z.2) (I ×ˢ Icc a b) :=
-      hcont.2.1.comp (continuousOn_const.prodMk continuousOn_snd)
-        (fun z hz => ⟨hu₀, hz.2⟩)
-    have hGc : ContinuousOn (Function.uncurry G) (I ×ˢ Icc a b) :=
-      continuousOn_const.prodMk ((hdpc.neg.mul hv₀).sub (hdqc.mul hw₀))
-    have hwinit : ContinuousOn (dslope (fun u => w u t₀) u₀) I :=
-      (continuousOn_dslope (hI.mem_nhds huI)).2
-        ⟨h₀.continuousOn.mono hIU, (h₀ u₀ hu₀).differentiableAt (hU.mem_nhds hu₀)⟩
-    have hvinit : ContinuousOn (dslope (fun u => v u t₀) u₀) I :=
-      (continuousOn_dslope (hI.mem_nhds huI)).2
-        ⟨h₁.continuousOn.mono hIU, (h₁ u₀ hu₀).differentiableAt (hU.mem_nhds hu₀)⟩
-    obtain ⟨Z, hZ, hZ0, hZd⟩ := ODE.exists_continuousOn_parametric_affine_linear_ode
-      (M := M) (F := G) ht₀ (hM.mono (prod_mono hIU Subset.rfl)) hGc
-      (hwinit.prodMk hvinit)
-    have hMt (u : ℝ) (hu : u ∈ U) : ContinuousOn (M u) (Icc a b) := by
-      have hm : ContinuousOn (fun s : ℝ => (u, s)) (Icc a b) :=
-        continuousOn_const.prodMk continuousOn_id
-      have h := hM.comp hm (fun s hs => ⟨hu, hs⟩)
-      simpa only [Function.comp_def, Function.uncurry_def] using h
-    have hG0 (s : ℝ) (hs : s ∈ Icc a b) : G u₀ s = F u₀ s := by
-      simp only [G, F, dp, dq, dslope_same, (hdp u₀ hu₀ s hs).deriv,
-        (hdq u₀ hu₀ s hs).deriv]
-    have hZY : EqOn (Z u₀) (Y u₀) (Icc a b) := by
-      refine (hMt u₀ hu₀).eqOn_Icc_of_hasDerivWithinAt_clm_apply_add ht₀ (F u₀)
-        (fun s hs => ?_) (hYd u₀ hu₀) ?_
-      · simpa only [hG0 s hs] using hZd u₀ huI s hs
-      · rw [hZ0 u₀ huI, hY0 u₀ hu₀]
-        simp only [dslope_same]
-    -- Actual parameter secants solve the same forced equation away from the center.
-    have hZD (u : ℝ) (hu : u ∈ I) (hne : u ≠ u₀) :
-        EqOn (Z u) (fun s => (u - u₀)⁻¹ • (S u s - S u₀ s)) (Icc a b) := by
-      have hdiff (s : ℝ) (hs : s ∈ Icc a b) :
-          HasDerivWithinAt (fun s => (u - u₀)⁻¹ • (S u s - S u₀ s))
-            (M u s ((u - u₀)⁻¹ • (S u s - S u₀ s)) + G u s) (Icc a b) s := by
-        have hd := ((hSd u (hIU hu) s hs).sub (hSd u₀ hu₀ s hs)).const_smul
-          ((u - u₀)⁻¹ : ℝ)
-        convert hd using 1
-        ext <;> simp only [M, G, dp, dq, S, ODE.SecondOrderSystem.coefficient_apply,
-          dslope_of_ne _ hne, slope_def_module, Prod.smul_fst, Prod.smul_snd,
-          Prod.fst_sub, Prod.snd_sub, Prod.fst_add, Prod.snd_add, Complex.real_smul] <;> ring
-      refine (hMt u (hIU hu)).eqOn_Icc_of_hasDerivWithinAt_clm_apply_add ht₀ (G u)
-        (hZd u hu) hdiff ?_
-      rw [hZ0 u hu]
-      ext <;> simp only [S, dslope_of_ne _ hne, slope_def_module, Prod.smul_fst,
-        Prod.smul_snd, Prod.fst_sub, Prod.snd_sub]
-    -- Joint continuity of the propagated secants identifies their center limit.
-    have hZt : ContinuousAt (fun u => Z u t) u₀ := by
-      have hc : ContinuousOn (fun u => Z u t) I :=
-        hZ.comp (continuousOn_id.prodMk continuousOn_const) (fun u hu => ⟨hu, ht⟩)
-      exact hc.continuousAt (hI.mem_nhds huI)
-    apply hasDerivAt_iff_tendsto_slope.mpr
-    have hzlim : Tendsto (fun u => Z u t) (𝓝[≠] u₀) (𝓝 (Y u₀ t)) := by
-      rw [← hZY ht]
-      exact hZt.tendsto.mono_left nhdsWithin_le_nhds
-    refine hzlim.congr' ?_
-    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (hI.mem_nhds huI)]
-      with u hne hu
-    exact hZD u hu hne ht
+  obtain ⟨Y, hY, hwvd, hYd⟩ := parametric_linear_ode_exists_paramDeriv hU ht₀ hp hq hpp hqp
+    hdp hdq h₀ h₁ h₀' h₁' hcont.1 hcont.2.1 hode
   have hwd (u : ℝ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
-      HasDerivAt (fun u => w u t) (Y u t).1 u := by
-    simpa only [ContinuousLinearMap.coe_fst', Function.comp_def, S] using
-      (ContinuousLinearMap.fst ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt u (hparam u hu t ht)
+      HasDerivAt (fun u => w u t) (Y u t).1 u := (hwvd u hu t ht).1
   have hvd (u : ℝ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
-      HasDerivAt (fun u => v u t) (Y u t).2 u := by
-    simpa only [ContinuousLinearMap.coe_snd', Function.comp_def, S] using
-      (ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt u (hparam u hu t ht)
+      HasDerivAt (fun u => v u t) (Y u t).2 u := (hwvd u hu t ht).2
   have hrd (u : ℝ) (hu : u ∈ U) (t : ℝ) (ht : t ∈ Icc a b) :
       HasDerivAt (fun u => -p u t * v u t - q u t * w u t)
         (-(pParam u t * v u t + p u t * (Y u t).2) -
@@ -374,18 +438,131 @@ theorem differentiable_parametric_linear_ode {U : Set ℝ} (hU : IsOpen U)
     have hdv := (ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivWithinAt t
       (hYd u hu t ht)
     have hw' : HasDerivWithinAt (fun s => (Y u s).1) ((Y u t).2) (Icc a b) t := by
-      simpa only [ContinuousLinearMap.coe_fst', Function.comp_def, M, F,
+      simpa only [ContinuousLinearMap.coe_fst', Function.comp_def,
         ODE.SecondOrderSystem.coefficient_apply, Prod.fst_add, add_zero] using hdw
     have hv' : HasDerivWithinAt (fun s => (Y u s).2)
         (-p u t * (Y u t).2 - q u t * (Y u t).1 +
           (-pParam u t * v u t - qParam u t * w u t)) (Icc a b) t := by
-      simpa only [ContinuousLinearMap.coe_snd', Function.comp_def, M, F,
+      simpa only [ContinuousLinearMap.coe_snd', Function.comp_def,
         ODE.SecondOrderSystem.coefficient_apply, Prod.snd_add] using hdv
     constructor
     · rw [(hvd u hu t ht).deriv]
       exact hw'.congr_of_mem (fun s hs => (hwd u hu s hs).deriv) ht
     · rw [(hwd u hu t ht).deriv, (hvd u hu t ht).deriv]
       exact (hv'.congr_of_mem (fun s hs => (hvd u hu s hs).deriv) ht).congr_deriv (by ring)
+
+/-- Lift of a family `f u t`, jointly continuous and holomorphic in `u` on a set containing the
+closed disc of radius `R` about `u₀`, to a continuous curve in the bounded holomorphic algebra
+that agrees with `z ↦ f (u₀ + z) t` on the closed disc for `t ∈ [a, b]`. -/
+private theorem exists_continuous_boundedHolomorphicOnBallAlgebra_Icc {U : Set ℂ} {u₀ : ℂ}
+    {R : ℝ} (hR : 0 < R) (hshift : ∀ z : ℂ, ‖z‖ ≤ R → u₀ + z ∈ U) {a b : ℝ} (hab : a ≤ b)
+    {f : ℂ → ℝ → ℂ} (hfc : ContinuousOn (Function.uncurry f) (U ×ˢ Icc a b))
+    (hfd : ∀ t ∈ Icc a b, DifferentiableOn ℂ (fun u => f u t) U) :
+    ∃ F : ℝ → boundedHolomorphicOnBallAlgebra R, Continuous F ∧
+      ∀ t ∈ Icc a b, ∀ z, ‖z‖ ≤ R → (F t : ℂ →ᵇ ℂ) z = f (u₀ + z) t := by
+  let clamp := fun t : ℝ => (projIcc a b hab t : ℝ)
+  have hclamp : Continuous clamp := continuous_subtype_val.comp continuous_projIcc
+  let g := fun t : ℝ => fun z : ℂ => f (u₀ + z) (clamp t)
+  have hgc : ContinuousOn (Function.uncurry g) (univ ×ˢ closedBall 0 R) := by
+    have hm : Continuous (fun x : ℝ × ℂ => (u₀ + x.2, clamp x.1)) :=
+      (continuous_const.add continuous_snd).prodMk (hclamp.comp continuous_fst)
+    exact hfc.comp hm.continuousOn fun x hx =>
+      ⟨hshift x.2 (mem_closedBall_zero_iff.mp hx.2), (projIcc a b hab x.1).property⟩
+  have hgd (t : ℝ) : DifferentiableOn ℂ (g t) (ball 0 R) :=
+    (hfd (clamp t) (projIcc a b hab t).property).comp
+      ((differentiableOn_const u₀).add differentiableOn_id)
+      (fun z hz => hshift z (mem_ball_zero_iff.mp hz).le)
+  obtain ⟨F, hF, heq⟩ := exists_continuous_boundedHolomorphicOnBallAlgebra hR hgc hgd
+  refine ⟨F, hF, fun t ht z hz => ?_⟩
+  have he := heq t z hz
+  dsimp only [g] at he
+  rwa [show clamp t = t from congrArg Subtype.val (projIcc_of_mem hab ht)] at he
+
+/-- An element of the bounded holomorphic algebra on the disc of radius `R > 0`, recentred at
+`u₀`, is complex differentiable at `u₀`. -/
+private theorem differentiableAt_boundedHolomorphicOnBallAlgebra_sub {R : ℝ} (hR : 0 < R)
+    (F : boundedHolomorphicOnBallAlgebra R) (u₀ : ℂ) :
+    DifferentiableAt ℂ (fun u => (F : ℂ →ᵇ ℂ) (u - u₀)) u₀ := by
+  have hF : DifferentiableOn ℂ (F : ℂ →ᵇ ℂ) (ball 0 R) := F.property
+  have hF0 : DifferentiableAt ℂ (F : ℂ →ᵇ ℂ) 0 :=
+    hF.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hR))
+  have hFshift : DifferentiableAt ℂ (F : ℂ →ᵇ ℂ) (u₀ - u₀) := by
+    simpa only [sub_self] using hF0
+  have hi : DifferentiableAt ℂ (fun u : ℂ => u - u₀) u₀ := by
+    simpa only [id_eq] using (differentiableAt_id (𝕜 := ℂ) (x := u₀)).sub_const u₀
+  exact hFshift.comp (f := fun u : ℂ => u - u₀) u₀ hi
+
+/-- The holomorphic-algebra propagator of `differentiable_complex_parametric_linear_ode`
+evaluates, at each point `z` of the closed disc, to the scalar solution with parameter
+`u₀ + z`. -/
+private theorem complex_parametric_linear_ode_eval_eqOn {U : Set ℂ} {a b t₀ : ℝ}
+    (ht₀ : t₀ ∈ Icc a b) {u₀ : ℂ} {R : ℝ} (hshift : ∀ z : ℂ, ‖z‖ ≤ R → u₀ + z ∈ U)
+    {p q w v : ℂ → ℝ → ℂ}
+    (hp : ContinuousOn (Function.uncurry p) (U ×ˢ Icc a b))
+    (hq : ContinuousOn (Function.uncurry q) (U ×ˢ Icc a b))
+    (hode : ∀ u ∈ U, ∀ t ∈ Icc a b,
+      HasDerivWithinAt (w u) (v u t) (Icc a b) t ∧
+      HasDerivWithinAt (v u) (-p u t * v u t - q u t * w u t) (Icc a b) t)
+    {P Q : ℝ → boundedHolomorphicOnBallAlgebra R}
+    (hPeq : ∀ t ∈ Icc a b, ∀ z, ‖z‖ ≤ R → (P t : ℂ →ᵇ ℂ) z = p (u₀ + z) t)
+    (hQeq : ∀ t ∈ Icc a b, ∀ z, ‖z‖ ≤ R → (Q t : ℂ →ᵇ ℂ) z = q (u₀ + z) t)
+    {Z : ℝ → boundedHolomorphicOnBallAlgebra R × boundedHolomorphicOnBallAlgebra R}
+    (hZd : ∀ t, HasDerivAt Z ((Z t).2, -P t * (Z t).2 - Q t * (Z t).1) t)
+    (hW₀ : ∀ z, ‖z‖ ≤ R → ((Z t₀).1 : ℂ →ᵇ ℂ) z = w (u₀ + z) t₀)
+    (hV₀ : ∀ z, ‖z‖ ≤ R → ((Z t₀).2 : ℂ →ᵇ ℂ) z = v (u₀ + z) t₀)
+    (z : ℂ) (hz : ‖z‖ ≤ R) :
+    EqOn (fun t => ((Z t).1 : ℂ →ᵇ ℂ) z) (w (u₀ + z)) (Icc a b) ∧
+      EqOn (fun t => ((Z t).2 : ℂ →ᵇ ℂ) z) (v (u₀ + z)) (Icc a b) := by
+  let H := boundedHolomorphicOnBallAlgebra R
+  let L : H →L[ℝ] ℂ := ((evalCLM ℂ z).comp
+    (boundedHolomorphicOnBallAlgebra R).toSubmodule.subtypeL).restrictScalars ℝ
+  have hL (F : H) : L F = (F : ℂ →ᵇ ℂ) z := rfl
+  have hLmul (F G : H) : L (F * G) = L F * L G := rfl
+  have hLsub (F G : H) : L (F - G) = L F - L G := rfl
+  have hLneg (F : H) : L (-F) = -L F := rfl
+  have hproj (t : ℝ) :=
+    ((ContinuousLinearMap.fst ℝ H H).hasFDerivAt.comp_hasDerivAt t (hZd t))
+  have hproj' (t : ℝ) :=
+    ((ContinuousLinearMap.snd ℝ H H).hasFDerivAt.comp_hasDerivAt t (hZd t))
+  have hY (t : ℝ) : HasDerivAt (fun r => ((Z r).1 : ℂ →ᵇ ℂ) z)
+      (((Z t).2 : ℂ →ᵇ ℂ) z) t := by
+    simpa only [Function.comp_def, ContinuousLinearMap.coe_fst', hL] using
+      L.hasFDerivAt.comp_hasDerivAt t (hproj t)
+  have hV (t : ℝ) (ht : t ∈ Icc a b) :
+      HasDerivAt (fun r => ((Z r).2 : ℂ →ᵇ ℂ) z)
+        (-p (u₀ + z) t * ((Z t).2 : ℂ →ᵇ ℂ) z -
+          q (u₀ + z) t * ((Z t).1 : ℂ →ᵇ ℂ) z) t := by
+    have hd : HasDerivAt (fun r => L ((Z r).2))
+        (L (-P t * (Z t).2 - Q t * (Z t).1)) t := by
+      simpa only [Function.comp_def, ContinuousLinearMap.coe_snd'] using
+        L.hasFDerivAt.comp_hasDerivAt t (hproj' t)
+    have hdv : L (-P t * (Z t).2 - Q t * (Z t).1) =
+        -p (u₀ + z) t * ((Z t).2 : ℂ →ᵇ ℂ) z -
+          q (u₀ + z) t * ((Z t).1 : ℂ →ᵇ ℂ) z := by
+      rw [hLsub, hLmul, hLmul, hLneg, hL (P t), hL (Q t), hPeq t ht z hz,
+        hQeq t ht z hz, hL ((Z t).1), hL ((Z t).2)]
+    simpa only [hL] using hd.congr_deriv hdv
+  have hpc : ContinuousOn (p (u₀ + z)) (Icc a b) := hp.comp
+    (continuousOn_const.prodMk continuousOn_id) (fun t ht => ⟨hshift z hz, ht⟩)
+  have hqc : ContinuousOn (q (u₀ + z)) (Icc a b) := hq.comp
+    (continuousOn_const.prodMk continuousOn_id) (fun t ht => ⟨hshift z hz, ht⟩)
+  apply eqOn_Icc_of_linear_system (𝕜 := ℂ) ht₀ (a₁₁ := fun _ => 0)
+    (a₁₂ := fun _ => 1) (a₂₁ := fun t => -q (u₀ + z) t)
+    (a₂₂ := fun t => -p (u₀ + z) t)
+    continuousOn_const continuousOn_const hqc.neg hpc.neg
+  · intro t ht
+    refine ⟨by simpa only [zero_smul, one_smul, zero_add] using (hY t).hasDerivWithinAt,
+      (hV t ht).hasDerivWithinAt.congr_deriv ?_⟩
+    simp only [smul_eq_mul]
+    ring
+  · intro t ht
+    refine ⟨by simpa only [zero_smul, one_smul, zero_add] using
+        (hode (u₀ + z) (hshift z hz) t ht).1,
+      (hode (u₀ + z) (hshift z hz) t ht).2.congr_deriv ?_⟩
+    simp only [smul_eq_mul]
+    ring
+  · exact hW₀ z hz
+  · exact hV₀ z hz
 
 /-- Holomorphic parameter dependence with a real independent variable and only
 continuous time coefficients. Unlike an affine-parameter specialization, this allows
@@ -420,28 +597,10 @@ theorem differentiable_complex_parametric_linear_ode {U : Set ℂ} (hU : IsOpen 
   have hshift (z : ℂ) (hz : ‖z‖ ≤ R) : u₀ + z ∈ U := by
     apply hsub
     simpa only [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left] using hz
-  let clamp := fun t : ℝ => (projIcc a b hab.le t : ℝ)
-  have hclamp : Continuous clamp := continuous_subtype_val.comp continuous_projIcc
   have hlift (f : ℂ → ℝ → ℂ)
       (hfc : ContinuousOn (Function.uncurry f) (U ×ˢ Icc a b))
-      (hfd : ∀ t ∈ Icc a b, DifferentiableOn ℂ (fun u => f u t) U) :
-      ∃ F : ℝ → boundedHolomorphicOnBallAlgebra R, Continuous F ∧
-        ∀ t ∈ Icc a b, ∀ z, ‖z‖ ≤ R → (F t : ℂ →ᵇ ℂ) z = f (u₀ + z) t := by
-    let g := fun t : ℝ => fun z : ℂ => f (u₀ + z) (clamp t)
-    have hgc : ContinuousOn (Function.uncurry g) (univ ×ˢ closedBall 0 R) := by
-      have hm : Continuous (fun x : ℝ × ℂ => (u₀ + x.2, clamp x.1)) :=
-        (continuous_const.add continuous_snd).prodMk (hclamp.comp continuous_fst)
-      exact hfc.comp hm.continuousOn fun x hx =>
-        ⟨hshift x.2 (mem_closedBall_zero_iff.mp hx.2), (projIcc a b hab.le x.1).property⟩
-    have hgd (t : ℝ) : DifferentiableOn ℂ (g t) (ball 0 R) :=
-      (hfd (clamp t) (projIcc a b hab.le t).property).comp
-        ((differentiableOn_const u₀).add differentiableOn_id)
-        (fun z hz => hshift z (mem_ball_zero_iff.mp hz).le)
-    obtain ⟨F, hF, heq⟩ := exists_continuous_boundedHolomorphicOnBallAlgebra hR hgc hgd
-    refine ⟨F, hF, fun t ht z hz => ?_⟩
-    have he := heq t z hz
-    dsimp only [g] at he
-    rwa [show clamp t = t from congrArg Subtype.val (projIcc_of_mem hab.le ht)] at he
+      (hfd : ∀ t ∈ Icc a b, DifferentiableOn ℂ (fun u => f u t) U) :=
+    exists_continuous_boundedHolomorphicOnBallAlgebra_Icc hR hshift hab.le hfc hfd
   -- Compact-disc lifting retains arbitrary holomorphic coefficient families.
   obtain ⟨P, hP, hPeq⟩ := hlift p hp hpu
   obtain ⟨Q, hQ, hQeq⟩ := hlift q hq hqu
@@ -473,70 +632,10 @@ theorem differentiable_complex_parametric_linear_ode {U : Set ℂ} (hU : IsOpen 
       SecondOrderSystem.coefficient_apply] using hd
   have hZ0 : Z t₀ = (W₀, V₀) := by simp only [Z, sub_self, TauCeti.dysonSeriesLeft_zero,
     one_apply_eq_self]
-  have heq (z : ℂ) (hz : ‖z‖ ≤ R) :
-      EqOn (fun t => ((Z t).1 : ℂ →ᵇ ℂ) z) (w (u₀ + z)) (Icc a b) ∧
-        EqOn (fun t => ((Z t).2 : ℂ →ᵇ ℂ) z) (v (u₀ + z)) (Icc a b) := by
-    let L : H →L[ℝ] ℂ := ((evalCLM ℂ z).comp
-      (boundedHolomorphicOnBallAlgebra R).toSubmodule.subtypeL).restrictScalars ℝ
-    have hL (F : H) : L F = (F : ℂ →ᵇ ℂ) z := rfl
-    have hLmul (F G : H) : L (F * G) = L F * L G := rfl
-    have hLsub (F G : H) : L (F - G) = L F - L G := rfl
-    have hLneg (F : H) : L (-F) = -L F := rfl
-    have hproj (t : ℝ) :=
-      ((ContinuousLinearMap.fst ℝ H H).hasFDerivAt.comp_hasDerivAt t (hZd t))
-    have hproj' (t : ℝ) :=
-      ((ContinuousLinearMap.snd ℝ H H).hasFDerivAt.comp_hasDerivAt t (hZd t))
-    have hY (t : ℝ) : HasDerivAt (fun r => ((Z r).1 : ℂ →ᵇ ℂ) z)
-        (((Z t).2 : ℂ →ᵇ ℂ) z) t := by
-      simpa only [Function.comp_def, ContinuousLinearMap.coe_fst', hL] using
-        L.hasFDerivAt.comp_hasDerivAt t (hproj t)
-    have hV (t : ℝ) (ht : t ∈ Icc a b) :
-        HasDerivAt (fun r => ((Z r).2 : ℂ →ᵇ ℂ) z)
-          (-p (u₀ + z) t * ((Z t).2 : ℂ →ᵇ ℂ) z -
-            q (u₀ + z) t * ((Z t).1 : ℂ →ᵇ ℂ) z) t := by
-      have hd : HasDerivAt (fun r => L ((Z r).2))
-          (L (-P t * (Z t).2 - Q t * (Z t).1)) t := by
-        simpa only [Function.comp_def, ContinuousLinearMap.coe_snd'] using
-          L.hasFDerivAt.comp_hasDerivAt t (hproj' t)
-      have hdv : L (-P t * (Z t).2 - Q t * (Z t).1) =
-          -p (u₀ + z) t * ((Z t).2 : ℂ →ᵇ ℂ) z -
-            q (u₀ + z) t * ((Z t).1 : ℂ →ᵇ ℂ) z := by
-        rw [hLsub, hLmul, hLmul, hLneg, hL (P t), hL (Q t), hPeq t ht z hz,
-          hQeq t ht z hz, hL ((Z t).1), hL ((Z t).2)]
-      simpa only [hL] using hd.congr_deriv hdv
-    have hpc : ContinuousOn (p (u₀ + z)) (Icc a b) := hp.comp
-      (continuousOn_const.prodMk continuousOn_id) (fun t ht => ⟨hshift z hz, ht⟩)
-    have hqc : ContinuousOn (q (u₀ + z)) (Icc a b) := hq.comp
-      (continuousOn_const.prodMk continuousOn_id) (fun t ht => ⟨hshift z hz, ht⟩)
-    apply eqOn_Icc_of_linear_system (𝕜 := ℂ) ht₀ (a₁₁ := fun _ => 0)
-      (a₁₂ := fun _ => 1) (a₂₁ := fun t => -q (u₀ + z) t)
-      (a₂₂ := fun t => -p (u₀ + z) t)
-      continuousOn_const continuousOn_const hqc.neg hpc.neg
-    · intro t ht
-      refine ⟨by simpa only [zero_smul, one_smul, zero_add] using (hY t).hasDerivWithinAt,
-        (hV t ht).hasDerivWithinAt.congr_deriv ?_⟩
-      simp only [smul_eq_mul]
-      ring
-    · intro t ht
-      refine ⟨by simpa only [zero_smul, one_smul, zero_add] using
-          (hode (u₀ + z) (hshift z hz) t ht).1,
-        (hode (u₀ + z) (hshift z hz) t ht).2.congr_deriv ?_⟩
-      simp only [smul_eq_mul]
-      ring
-    · rw [hZ0]
-      exact hW₀ z hz
-    · rw [hZ0]
-      exact hV₀ z hz
+  have heq := complex_parametric_linear_ode_eval_eqOn ht₀ hshift hp hq hode hPeq hQeq hZd
+    (fun z hz => by rw [hZ0]; exact hW₀ z hz) (fun z hz => by rw [hZ0]; exact hV₀ z hz)
   intro t ht
-  have hdiff (F : H) : DifferentiableAt ℂ (fun u => (F : ℂ →ᵇ ℂ) (u - u₀)) u₀ := by
-    have hF : DifferentiableOn ℂ (F : ℂ →ᵇ ℂ) (ball 0 R) := F.property
-    have hF0 : DifferentiableAt ℂ (F : ℂ →ᵇ ℂ) 0 :=
-      hF.differentiableAt (isOpen_ball.mem_nhds (mem_ball_self hR))
-    have hFshift : DifferentiableAt ℂ (F : ℂ →ᵇ ℂ) (u₀ - u₀) := by
-      simpa only [sub_self] using hF0
-    have hi : DifferentiableAt ℂ (fun u : ℂ => u - u₀) u₀ := by
-      simpa only [id_eq] using (differentiableAt_id (𝕜 := ℂ) (x := u₀)).sub_const u₀
-    exact hFshift.comp (f := fun u : ℂ => u - u₀) u₀ hi
+  have hdiff (F : H) := differentiableAt_boundedHolomorphicOnBallAlgebra_sub hR F u₀
   constructor
   · refine (hdiff (Z t).1).congr_of_eventuallyEq ?_
     filter_upwards [ball_mem_nhds u₀ hR] with u hu

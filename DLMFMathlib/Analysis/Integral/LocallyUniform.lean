@@ -4,9 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
+
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+
 /-!
 # Locally uniform half-line integrals
 

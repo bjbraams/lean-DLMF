@@ -5,22 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic.Definitions
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import DLMF.Gamma.Inequalities
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 import TauCeti.MeasureTheory.Integral.Exp.Decay
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # The Volterra function and its logarithmic expansion
 
 Olver, *Asymptotics and Special Functions*, Chapter 8, §11,
-pp. 316–320, synopsis O-8.15. The Gamma integral defines an auxiliary
+pp. 316–320. The Gamma integral defines an auxiliary
 special function of positive real argument. Its Laplace transform includes the
 boundary parameter a=0; the pole at p=1 supplies the separate exponential term.
 The defining kernel is absolutely integrable above every real lower endpoint:

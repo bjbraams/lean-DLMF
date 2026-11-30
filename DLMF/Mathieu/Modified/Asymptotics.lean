@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Modified.Properties
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
+public import DLMF.Mathieu.Modified.Basic.AsymptoticData
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Modified.Properties
+import DLMF.Mathieu.Modified.Equation
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Modified Mathieu functions: asymptotics (DLMF §§28.25–28.26)

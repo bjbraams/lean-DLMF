@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Taylor
-public import DLMF.Confluent.IncompleteGamma
-public import DLMF.ErrorFunctions.AnalyticProperties
+import Mathlib.Analysis.Calculus.Taylor
+import DLMF.Confluent.IncompleteGamma
 public import DLMF.ErrorFunctions.Basic.Inverse
+public import DLMF.Confluent.Basic.IncompleteGamma
+public import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.IteratedDeriv.ConvergenceOnBall
 
 /-!
 # Generalized and inverse error functions (DLMF §§7.16–7.17)
@@ -212,8 +215,8 @@ def invErfSeriesCoeff : ℕ → ℝ
       invErfSeriesCoeff (m-n)*invErfSeriesCoeff (m-(m-n)))/(2*m+3)
 termination_by m => m
 
-/-- Estimate under the stated parameter and domain assumptions: `∀ n < 4, invErfSeriesCoeff
-n=([1,1/3,7/30,127/630] : List ℝ)[n]!`. -/
+/-- The first four coefficients of the Maclaurin series of `inverf` in the variable `t = (√π/2) x`
+(DLMF 7.17.2) are `1, 1/3, 7/30, 127/630`. -/
 @[dlmf 7.17.E2]
 theorem invErfSeriesCoeff_initial  :
     ∀ n < 4, invErfSeriesCoeff n=([1,1/3,7/30,127/630] : List ℝ)[n]! := by

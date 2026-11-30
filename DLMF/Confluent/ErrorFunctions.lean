@@ -6,9 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Basic.ErrorFunctions
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
-public import DLMF.Confluent.Asymptotics
-public import DLMF.Confluent.Relations
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.Asymptotics.LargeArgument
+import DLMF.Gamma.IntegralRepresentations.PrymAndOscillatory
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Fresnel integrals and Dawson's integral (Temme §§7.3.4, 7.3.6; DLMF Chapter 7)
@@ -27,8 +34,13 @@ Fresnel integrals `C`, `S` and Dawson's integral `F` on the real line.
 * `Real.hasAsymptoticExpansion_dawsonF`: `F(x) ~ ∑ (1/2)_k / (2 x^{2k+1})`, from the expansion of
   the regularized Kummer function.
 
-The auxiliary functions `f`, `g` of DLMF 7.2.10–7.2.11 and their asymptotic expansions, which
-need the complementary error function off the real axis, are not yet formalized.
+The auxiliary functions `f`, `g` of DLMF 7.2.10–7.2.11 are defined in
+`DLMF.Confluent.Basic.ErrorFunctions`; their relation to `erfc` (DLMF 7.5.10) and their
+asymptotic expansions (DLMF 7.12.2–7.12.3) on the real line are in
+`DLMF.Confluent.FresnelAsymptotics`. The complex forms are in `DLMF.ErrorFunctions`.
+
+`Real.dawsonF_eq_kummerM` is the base case from which `dawsonF_eq_kummerM`
+(`DLMF.ErrorFunctions.AnalyticProperties`) is continued to complex arguments.
 -/
 
 public section
@@ -194,9 +206,9 @@ theorem Real.hasAsymptoticExpansion_dawsonF :
   have hπ : (Real.sqrt π : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have h := (((hasAsymptoticExpansion_regularizedConfluent (1 / 2) (3 / 2)).comp_tendsto
-    hsq).mul_left (fun x : ℝ => (x : ℂ) * exp (-(x : ℂ) ^ 2))).const_smul
+    hsq).smul_left (fun x : ℝ => (x : ℂ) * exp (-(x : ℂ) ^ 2))).const_smul
       (Gamma (3 / 2 : ℂ))
-  refine ((h.congr' ?_).congr_scale fun k => ?_).congr_coeff ?_
+  refine ((h.congr' ?_).congr_scale fun k => ?_).congr_coeff (congrFun ?_)
   · filter_upwards with x
     simp only [Pi.smul_apply, Function.comp_apply, smul_eq_mul]
     rw [Real.dawsonF, Complex.ofReal_mul, integral_exp_sq_eq_kummerM,

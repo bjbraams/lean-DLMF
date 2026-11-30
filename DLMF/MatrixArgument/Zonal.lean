@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.MatrixArgument.GammaBeta
-public import Mathlib.Algebra.MvPolynomial.Funext
-public import Mathlib.Data.Matrix.PEquiv
+import Mathlib.Algebra.MvPolynomial.Funext
+import Mathlib.Data.Matrix.PEquiv
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import DLMF.MatrixArgument.Basic
+public import Mathlib.Analysis.Matrix.Order
+import DLMF.MatrixArgument.GammaBeta.GammaIntegrals
 
 /-!
 # Partitions and zonal polynomials (DLMF §35.4)
@@ -111,8 +113,7 @@ private lemma det_orthogonal_conj {m : ℕ} (H : Matrix.orthogonalGroup (Fin m) 
 
 /-! ## 35.4.1: the partitional shifted factorial as a ratio of gamma functions -/
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.Gamma (z + n) =
-(ascPochhammer ℂ n).eval z * Complex.Gamma z`. -/
+/-- Off the poles, `Γ(z + n) = (z)_n Γ(z)` with the rising factorial `(z)_n`. -/
 private lemma Gamma_add_nat_eq_eval_ascPochhammer_mul {z : ℂ} (hz : Complex.Gamma z ≠ 0) (n : ℕ) :
     Complex.Gamma (z + n) = (ascPochhammer ℂ n).eval z * Complex.Gamma z := by
   induction n with
@@ -262,8 +263,8 @@ theorem zonalPolynomial_conj {m : ℕ} (κ : Fin m → ℕ) (H₀ : Matrix.ortho
 
 /-! ## 35.4(ii): polynomiality -/
 
-/-- Formula under the stated hypotheses: `∑ n ∈ Finset.range N, (n + 1) * (K n - K (n + 1)) + N *
-K N = ∑ n ∈ Finset.range N, K n`. -/
+/-- Abel summation for an antitone sequence of naturals:
+`∑_{n<N} (n + 1)(K_n - K_{n+1}) + N K_N = ∑_{n<N} K_n`. -/
 private lemma sum_range_succ_mul_sub_add_eq (K : ℕ → ℕ) (hK : Antitone K) (N : ℕ) :
     ∑ n ∈ Finset.range N, (n + 1) * (K n - K (n + 1)) + N * K N =
       ∑ n ∈ Finset.range N, K n := by
@@ -304,16 +305,19 @@ open MvPolynomial
 def HasContinuousCoeffs {G σ : Type*} [TopologicalSpace G] (F : G → MvPolynomial σ ℝ) : Prop :=
   ∀ α, Continuous fun g => (F g).coeff α
 
+/-- `F` has continuous coefficients exactly when each coefficient `g ↦ (F g).coeff α` is
+continuous. -/
+theorem hasContinuousCoeffs_iff {G σ : Type*} [TopologicalSpace G] {F : G → MvPolynomial σ ℝ} :
+    HasContinuousCoeffs F ↔ ∀ α, Continuous fun g => (F g).coeff α := Iff.rfl
+
 section CoeffCont
 variable {G σ : Type*} [TopologicalSpace G]
 
-/-- Identity under the stated parameter and domain assumptions:
-`HasContinuousCoeffs (fun _ : G => p)`. -/
+/-- A constant family of polynomials has continuous coefficients. -/
 theorem HasContinuousCoeffs.const (p : MvPolynomial σ ℝ) : HasContinuousCoeffs (fun _ : G => p) :=
   fun _ => continuous_const
 
-/-- Identity under the stated parameter and domain assumptions: `HasContinuousCoeffs (fun g =>
-(MvPolynomial.C (f g) : MvPolynomial σ ℝ))`. -/
+/-- The constant polynomials `C (f g)` have continuous coefficients when `f` is continuous. -/
 theorem HasContinuousCoeffs.C {f : G → ℝ} (hf : Continuous f) :
     HasContinuousCoeffs (fun g => (MvPolynomial.C (f g) : MvPolynomial σ ℝ)) := by
   intro α
@@ -323,30 +327,28 @@ theorem HasContinuousCoeffs.C {f : G → ℝ} (hf : Continuous f) :
   · exact hf
   · exact continuous_const
 
-/-- Identity under the stated parameter and domain assumptions:
-`HasContinuousCoeffs (fun g => F₁ g + F₂ g)`. -/
+/-- Families with continuous coefficients are closed under addition. -/
 theorem HasContinuousCoeffs.add {F₁ F₂ : G → MvPolynomial σ ℝ} (h₁ : HasContinuousCoeffs F₁)
     (h₂ : HasContinuousCoeffs F₂) : HasContinuousCoeffs (fun g => F₁ g + F₂ g) := fun α => by
   have : ∀ g, (F₁ g + F₂ g).coeff α = (F₁ g).coeff α + (F₂ g).coeff α :=
     fun g => (MvPolynomial.lcoeff ℝ α).map_add _ _
   simp only [this]; exact (h₁ α).add (h₂ α)
 
-/-- Identity under the stated parameter and domain assumptions:
-`HasContinuousCoeffs (fun g => F₁ g * F₂ g)`. -/
+/-- Families with continuous coefficients are closed under multiplication. -/
 theorem HasContinuousCoeffs.mul {F₁ F₂ : G → MvPolynomial σ ℝ} (h₁ : HasContinuousCoeffs F₁)
     (h₂ : HasContinuousCoeffs F₂) : HasContinuousCoeffs (fun g => F₁ g * F₂ g) := fun α => by
   classical
   simp only [MvPolynomial.coeff_mul]
   exact continuous_finsetSum _ fun x _ => (h₁ x.1).mul (h₂ x.2)
 
-/-- Formula under the stated hypotheses: `HasContinuousCoeffs (fun g => ∑ i ∈ s, F i g)`. -/
+/-- Families with continuous coefficients are closed under finite sums. -/
 theorem HasContinuousCoeffs.sum {ι : Type*} (s : Finset ι) {F : ι → G → MvPolynomial σ ℝ}
     (h : ∀ i ∈ s, HasContinuousCoeffs (F i)) : HasContinuousCoeffs
         (fun g => ∑ i ∈ s, F i g) := fun α => by
   simp only [MvPolynomial.coeff_sum]
   exact continuous_finsetSum _ fun i hi => h i hi α
 
-/-- Formula under the stated hypotheses: `HasContinuousCoeffs (fun g => ∏ i ∈ s, F i g)`. -/
+/-- Families with continuous coefficients are closed under finite products. -/
 theorem HasContinuousCoeffs.prod {ι : Type*} (s : Finset ι) {F : ι → G → MvPolynomial σ ℝ}
     (h : ∀ i ∈ s, HasContinuousCoeffs (F i)) : HasContinuousCoeffs (fun g => ∏ i ∈ s, F i g) := by
   classical
@@ -357,15 +359,14 @@ theorem HasContinuousCoeffs.prod {ι : Type*} (s : Finset ι) {F : ι → G → 
     exact (h a (Finset.mem_insert_self a s)).mul
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-/-- Identity under the stated parameter and domain assumptions: `HasContinuousCoeffs (fun g => F g ^
-n)`. -/
+/-- Families with continuous coefficients are closed under natural powers. -/
 theorem HasContinuousCoeffs.pow {F : G → MvPolynomial σ ℝ} (h : HasContinuousCoeffs F) (n : ℕ) :
     HasContinuousCoeffs (fun g => F g ^ n) := by
   have := HasContinuousCoeffs.prod (Finset.range n) (F := fun _ => F) (fun _ _ => h)
   simpa using this
 
-/-- Identity under the stated parameter and domain assumptions: `HasContinuousCoeffs (fun g => (M
-g).det)`. -/
+/-- The determinant of a matrix of polynomials whose entries have continuous coefficients has
+continuous coefficients. -/
 theorem HasContinuousCoeffs.det {n : Type*} [Fintype n] [DecidableEq n]
     {M : G → Matrix n n (MvPolynomial σ ℝ)} (h : ∀ a b, HasContinuousCoeffs fun g => M g a b) :
     HasContinuousCoeffs (fun g => (M g).det) := by
@@ -373,8 +374,8 @@ theorem HasContinuousCoeffs.det {n : Type*} [Fintype n] [DecidableEq n]
   exact HasContinuousCoeffs.sum _ fun σ' _ => (HasContinuousCoeffs.const _).mul
     (HasContinuousCoeffs.prod _ fun i _ => h _ _)
 
-/-- Identity under the stated parameter and domain assumptions:
-`HasContinuousCoeffs fun g => (A g * B g) a b`. -/
+/-- Each entry of a product of matrices of polynomials whose entries have continuous coefficients
+has continuous coefficients. -/
 theorem HasContinuousCoeffs.matMul {n : Type*} [Fintype n]
     {A B : G → Matrix n n (MvPolynomial σ ℝ)} (hA : ∀ a b, HasContinuousCoeffs fun g => A g a b)
     (hB : ∀ a b, HasContinuousCoeffs fun g => B g a b) (a b : n) :
@@ -412,14 +413,23 @@ def diagonalConjPoly {m : ℕ} (H : Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin m) (Fin m) (MvPolynomial (Fin m) ℝ) :=
   H.map MvPolynomial.C * diagonal (fun i => X i) * (H.map MvPolynomial.C)ᵀ
 
+/-- The defining formula of `diagonalConjPoly`. -/
+theorem diagonalConjPoly_def {m : ℕ} (H : Matrix (Fin m) (Fin m) ℝ) :
+    diagonalConjPoly H =
+      H.map MvPolynomial.C * diagonal (fun i => X i) * (H.map MvPolynomial.C)ᵀ := rfl
+
 /-- The integrand of 35.4.3 at `T = diag(X₁, …, X_m)`, as a polynomial. -/
 @[expose]
 def zonalIntegrandPoly {m : ℕ} (κ : Fin m → ℕ) (H : Matrix (Fin m) (Fin m) ℝ) :
     MvPolynomial (Fin m) ℝ :=
   ∏ j : Fin m, leadingMinor (diagonalConjPoly H) (j.1 + 1) ^ (κ j - nextPart κ j)
 
-/-- Identity under the stated parameter and domain assumptions: `f (leadingMinor M j) =
-leadingMinor (M.map f) j`. -/
+/-- The defining formula of `zonalIntegrandPoly`. -/
+theorem zonalIntegrandPoly_def {m : ℕ} (κ : Fin m → ℕ) (H : Matrix (Fin m) (Fin m) ℝ) :
+    zonalIntegrandPoly κ H =
+      ∏ j : Fin m, leadingMinor (diagonalConjPoly H) (j.1 + 1) ^ (κ j - nextPart κ j) := rfl
+
+/-- A ring homomorphism commutes with leading principal minors. -/
 private lemma map_leadingMinor {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) {m : ℕ}
     (M : Matrix (Fin m) (Fin m) R) (j : ℕ) : f (leadingMinor M j) = leadingMinor (M.map f) j := by
   unfold leadingMinor
@@ -427,9 +437,8 @@ private lemma map_leadingMinor {R S : Type*} [CommRing R] [CommRing S] (f : R �
   · rw [RingHom.map_det]; rfl
   · exact map_zero f
 
-/-- Identity under the stated parameter and domain assumptions:
-`eval t (zonalIntegrandPoly κ H) = ∏ j : Fin m, leadingMinor (H * diagonal t * Hᵀ) (j.1 + 1) ^ (κ j
-- nextPart κ j)`. -/
+/-- Evaluating `zonalIntegrandPoly κ H` at `t` gives the integrand
+`∏_j |(H diag(t) Hᵀ)_j|^{k_j - k_{j+1}}` of 35.4.3. -/
 private lemma eval_zonalIntegrandPoly {m : ℕ} (κ : Fin m → ℕ) (H : Matrix (Fin m) (Fin m) ℝ)
     (t : Fin m → ℝ) : eval t (zonalIntegrandPoly κ H) =
       ∏ j : Fin m, leadingMinor (H * diagonal t * Hᵀ) (j.1 + 1) ^ (κ j - nextPart κ j) := by
@@ -444,8 +453,7 @@ private lemma eval_zonalIntegrandPoly {m : ℕ} (κ : Fin m → ℕ) (H : Matrix
     Matrix.diagonal_map (map_zero _)]
   simp
 
-/-- Identity under the stated parameter and domain assumptions: `HasContinuousCoeffs (fun H :
-Matrix.orthogonalGroup (Fin m) ℝ => zonalIntegrandPoly κ (H : Matrix (Fin m) (Fin m) ℝ))`. -/
+/-- The coefficients of `zonalIntegrandPoly κ H` depend continuously on `H ∈ O(m)`. -/
 private lemma coeffCont_zonalIntegrandPoly {m : ℕ} (κ : Fin m → ℕ) :
     HasContinuousCoeffs (fun H : Matrix.orthogonalGroup (Fin m) ℝ =>
       zonalIntegrandPoly κ (H : Matrix (Fin m) (Fin m) ℝ)) := by
@@ -635,15 +643,13 @@ The leading-minor product `φ_κ(Y) = ∏_j |(Y)_j|^{k_j - k_{j+1}}` satisfies
 section LaplaceTransform
 open scoped ENNReal
 
-/-- Identity under the stated parameter and domain assumptions: `(H : Matrix (Fin m) (Fin m) ℝ) *
-(H : Matrix (Fin m) (Fin m) ℝ)ᵀ = 1`. -/
+/-- For `H ∈ O(m)`, `H Hᵀ = I`. -/
 private lemma orthogonalGroup_mul_transpose {m : ℕ} (H : Matrix.orthogonalGroup (Fin m) ℝ) :
     (H : Matrix (Fin m) (Fin m) ℝ) * (H : Matrix (Fin m) (Fin m) ℝ)ᵀ = 1 := by
   have := (Matrix.mem_orthogonalGroup_iff (Fin m) ℝ).mp H.2
   exact this
 
-/-- Identity under the stated parameter and domain assumptions: `(H : Matrix (Fin m) (Fin m) ℝ)ᵀ *
-(H : Matrix (Fin m) (Fin m) ℝ) = 1`. -/
+/-- For `H ∈ O(m)`, `Hᵀ H = I`. -/
 private lemma orthogonalGroup_transpose_mul {m : ℕ} (H : Matrix.orthogonalGroup (Fin m) ℝ) :
     (H : Matrix (Fin m) (Fin m) ℝ)ᵀ * (H : Matrix (Fin m) (Fin m) ℝ) = 1 := by
   have := (Matrix.mem_orthogonalGroup_iff' (Fin m) ℝ).mp H.2
@@ -661,9 +667,7 @@ private lemma posDef_orthogonalGroup_conj {m : ℕ} (H : Matrix.orthogonalGroup 
   have := hX.conjTranspose_mul_mul_same hinj
   rwa [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.transpose_transpose] at this
 
-/-- Measurability of the indicated function:
-`Measurable fun X : SymMatrix m => (expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ))) : ℂ) * (((X :
-Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ p)`. -/
+/-- The Laplace kernel `X ↦ expTrace(-TX) |X|^p` is measurable on `𝓢`. -/
 private lemma measurable_expTrace_neg_mul_det_cpow {m : ℕ} (T : Matrix (Fin m) (Fin m) ℝ) (p : ℂ) :
     Measurable fun X : SymMatrix m => (expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ))) : ℂ) *
       (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ p) := by

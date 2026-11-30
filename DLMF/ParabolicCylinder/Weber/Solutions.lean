@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
-public import DLMF.ParabolicCylinder.SectorAsymptotics
+public import DLMF.ParabolicCylinder.Basic.EquationAndPhaseData
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+import DLMF.ParabolicCylinder.ElementaryProperties
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # The Weber function `W(a,x)` and its connection data
@@ -44,7 +49,6 @@ open scoped Real Topology Nat ComplexConjugate
 
 namespace DLMF.Confluent
 
-open DLMF.Bessel
 
 /-- The value at zero of the normalized real Weber function W, given by the modulus of a
 quarter-shifted Gamma ratio. -/
@@ -81,8 +85,7 @@ prescribed initial values. -/
 def pcfW (a : ℝ) (z : ℂ) : ℂ :=
   pcfWZero a*pcfWEven a z+pcfWDerivZero a*pcfWOdd a z
 
-/-- Identity under the stated parameter and domain assumptions: `pcfW a 0=pcfWZero a ∧ HasDerivAt
-(pcfW a) (pcfWDerivZero a) 0`. -/
+/-- DLMF 12.14.1–12.14.2: the initial values `W(a, 0)` and `W'(a, 0)` of Weber's function. -/
 @[dlmf 12.14.E1, dlmf 12.14.E2]
 theorem pcfW_initial (a : ℝ) :
     pcfW a 0=pcfWZero a ∧ HasDerivAt (pcfW a) (pcfWDerivZero a) 0 := by
@@ -116,9 +119,8 @@ theorem exp_pi_I_quarter_sq : exp (π*I/4)^2 = I := by
 theorem exp_neg_pi_I_quarter_mul : exp (-π*I/4) * exp (π*I/4) = 1 := by
   rw [← Complex.exp_add]; ring_nf; simp
 
-/-- Identity under the stated parameter and domain assumptions: `pcfWEven a z = exp
-(-I*z^2/4)*kummerM (1/4-I*a/2) (1/2) (I*z^2/2) ∧ pcfWEven a z = exp (I*z^2/4)*kummerM
-(1/4+I*a/2) (1/2) (-I*z^2/2)`. -/
+/-- DLMF 12.14.15: the even solution is `e^{-iz²/4} M(1/4 - ia/2, 1/2, iz²/2) = e^{iz²/4} M(1/4 +
+ia/2, 1/2, -iz²/2)`. -/
 @[dlmf 12.14.E15]
 theorem pcfWEven_kummer (a z : ℂ) :
     pcfWEven a z = exp (-I*z^2/4)*kummerM (1/4-I*a/2) (1/2) (I*z^2/2) ∧ pcfWEven a z =
@@ -130,9 +132,8 @@ theorem pcfWEven_kummer (a z : ℂ) :
   · rw [pcfWEven, parabolicCylinderEven_kummer_alternative, mul_pow, exp_pi_I_quarter_sq,
       show -(-I*a)/2 + 1/4 = 1/4+I*a/2 by ring, show -(I*z^2)/2 = -I*z^2/2 by ring]
 
-/-- Identity under the stated parameter and domain assumptions: `pcfWOdd a z = z*exp
-(-I*z^2/4)*kummerM (3/4-I*a/2) (3/2) (I*z^2/2) ∧ pcfWOdd a z = z*exp (I*z^2/4)*kummerM
-(3/4+I*a/2) (3/2) (-I*z^2/2)`. -/
+/-- DLMF 12.14.16: the odd solution is `z e^{-iz²/4} M(3/4 - ia/2, 3/2, iz²/2) = z e^{iz²/4} M(3/4 +
+ia/2, 3/2, -iz²/2)`. -/
 @[dlmf 12.14.E16]
 theorem pcfWOdd_kummer (a z : ℂ) :
     pcfWOdd a z = z*exp (-I*z^2/4)*kummerM (3/4-I*a/2) (3/2) (I*z^2/2) ∧ pcfWOdd a z =
@@ -196,8 +197,7 @@ theorem hasDerivAt_pcfWDeriv (a : ℝ) (z : ℂ) :
 theorem deriv_pcfW (a : ℝ) : deriv (pcfW a) = pcfWDeriv a :=
   funext fun z => (hasDerivAt_pcfW a z).deriv
 
-/-- The stated relation follows from the given hypotheses: `IsOscillatoryCylinderSolution a (pcfW
-a)`. -/
+/-- DLMF 12.2.3: `W(a, ·)` satisfies `w'' + (z²/4 - a) w = 0`. -/
 @[dlmf 12.2.E3]
 theorem pcfW_ode (a : ℝ) :
     IsOscillatoryCylinderSolution a (pcfW a) := by
@@ -265,8 +265,7 @@ theorem pcfWZero_mul_pcfWDerivZero (a : ℝ) : pcfWZero a * pcfWDerivZero a = -1
     rw [← Real.rpow_add (by norm_num)]; norm_num
   linear_combination (-(2:ℝ)^(-3/4:ℝ) * 2^(-1/4:ℝ)) * hs - h2
 
-/-- Identity under the stated parameter and domain assumptions: `pcfW a z*(-deriv (pcfW a)
-(-z))-pcfW a (-z)*deriv (pcfW a) z=1`. -/
+/-- DLMF 12.14.3: the Wronskian `𝒲{W(a, z), W(a, -z)} = 1`. -/
 @[dlmf 12.14.E3]
 theorem pcfW_wronskian (a : ℝ) (z : ℂ) :
     pcfW a z*(-deriv (pcfW a) (-z))-pcfW a (-z)*deriv (pcfW a) z=1 := by
@@ -318,8 +317,8 @@ theorem continuous_digamma_half_line : Continuous fun t : ℝ => Complex.digamma
   show (0:ℝ) < (1/2+I*t).re
   simp
 
-/-- Identity under the stated parameter and domain assumptions: `Gamma (1/2+I*a) = ‖Gamma
-(1/2+I*a)‖*exp (I*pcfGammaPhase a)`. -/
+/-- DLMF 12.14.7: `Γ(1/2 + ia) = |Γ(1/2 + ia)| e^{iφ₂}` with the continuous phase `φ₂ =
+pcfGammaPhase a`. -/
 @[dlmf 12.14.E7]
 theorem pcfGammaPhase_spec (a : ℝ) :
     Gamma (1/2+I*a) = ‖Gamma (1/2+I*a)‖*exp (I*pcfGammaPhase a) := by

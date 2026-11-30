@@ -6,10 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Integrals.Basic
-public import DLMFMathlib.RingTheory.Binomial
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-public import DLMFMathlib.Analysis.Asymptotics.LaplaceReversion
+import DLMFMathlib.RingTheory.Binomial
+import DLMFMathlib.Analysis.Asymptotics.LaplaceReversion
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Laplace's method and saddle points (DLMF §§2.3(iii), 2.4(iii)–(iv))
@@ -152,7 +153,7 @@ theorem laplaceCoeff_hasAsymptoticExpansion {p : ℝ → ℝ} {q : ℝ → ℂ} 
     (by simpa only [P, PowerSeries.coeff_mk] using hp'exp)
     (by simpa only [Q, PowerSeries.coeff_mk] using hqexp)
   rw [hP0, hmap, hPc0, hU] at H
-  refine H.congr_coeff ?_
+  refine H.congr_coeff (congrFun ?_)
   funext n
   rw [PowerSeries.coeff_mul_binomialSubstitution hU0]
   simp only [Q, PowerSeries.coeff_mk, laplaceCoeff, binomSeriesCoeff, U]
@@ -162,17 +163,16 @@ section Coefficients
 
 variable {L₀ : ℂ} {p q : ℕ → ℂ} {lam mu : ℂ}
 
-/-- Identity under the stated parameter and domain assumptions: `binomSeriesCoeff p β 0 = 1`. -/
+/-- The constant coefficient of `(P(τ)/p₀)^β`, `P(τ) = ∑ pₖ τᵏ`, is `1`. -/
 theorem binomSeriesCoeff_zero (β : ℂ) : binomSeriesCoeff p β 0 = 1 := by
   simp [binomSeriesCoeff]
 
-/-- Identity under the stated parameter and domain assumptions: `binomSeriesCoeff p β 1 = β * (p 1
-/ p 0)`. -/
+/-- The linear coefficient of `(P(τ)/p₀)^β`, `P(τ) = ∑ pₖ τᵏ`, is `β p₁/p₀`. -/
 theorem binomSeriesCoeff_one (β : ℂ) : binomSeriesCoeff p β 1 = β * (p 1 / p 0) := by
   simp [binomSeriesCoeff, sum_range_succ, PowerSeries.coeff_one]
 
-/-- Identity under the stated parameter and domain assumptions: `binomSeriesCoeff p β 2 = β * (p 2
-/ p 0) + β * (β - 1) / 2 * (p 1 / p 0) ^ 2`. -/
+/-- The quadratic coefficient of `(P(τ)/p₀)^β`, `P(τ) = ∑ pₖ τᵏ`, is
+`β p₂/p₀ + β(β - 1)/2 · (p₁/p₀)²`. -/
 theorem binomSeriesCoeff_two (β : ℂ) :
     binomSeriesCoeff p β 2 = β * (p 2 / p 0) + β * (β - 1) / 2 * (p 1 / p 0) ^ 2 := by
   simp only [binomSeriesCoeff, Ring.choose_eq_descPochhammer_div, sum_range_succ, range_zero,

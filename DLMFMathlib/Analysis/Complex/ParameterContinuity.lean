@@ -5,11 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Complex.RemovableSingularity
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.Analysis.Normed.Group.FunctionSeries
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.ContDiff
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Continuity in a parameter
@@ -29,7 +28,7 @@ continuity, and continuity of series that are locally dominated from some index 
   (entire) sum.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set Metric
 open scoped Real Topology

@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.Basic.WeberEquation
+public import DLMF.ParabolicCylinder.Basic.Functions
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Parabolic cylinder functions: Wronskians and the second solution (DLMF §12.2)
@@ -31,7 +33,7 @@ DLMF 12.2.17, and Weber's equation, initial values and Wronskian of the second s
 
 The upper-sign Wronskian in DLMF 12.2.12 is proved as printed in the DLMF. The connection
 formulas DLMF 12.2.15, 12.2.16, 12.2.20, the parity relations and the recurrences of `V` are in
-`DLMF.Confluent.ParabolicCylinder.WronskiansAndConnections`.
+`DLMF.ParabolicCylinder.WronskiansAndConnections`.
 -/
 
 public section

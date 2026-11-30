@@ -6,9 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.MeasureTheory.Integral.CircleIntegral
-public import Mathlib.Analysis.Calculus.Deriv.ZPow
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
-public import Mathlib.Order.Filter.Cofinite
 
 /-!
 # Differentiating Laurent moments on a circle
@@ -18,7 +15,7 @@ Integrating the derivative of `f(z)z⁻ⁿ` around a circle relates the Laurent 
 first derivative are required; the enclosed center may be singular.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set Metric
 open scoped Real Topology

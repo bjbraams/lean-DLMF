@@ -5,8 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Associated.Wronskians
-public import ToMathlib.Analysis.SpecialFunctions.Pow
+public import DLMF.Legendre.Basic.Associated
+public import DLMFMathlib.Analysis.ODE.Wronskian
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Integer
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Hypergeometric.FurtherTransformations.Cubic
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import Mathlib.Topology.Algebra.Module.Cardinality
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Boundary behavior and connections of associated Legendre functions
@@ -224,11 +239,7 @@ theorem associated_connection_15_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠
     rw [show ((x₀:ℝ):ℂ) - 1 = ((x₀-1:ℝ):ℂ) by push_cast; ring]
     exact Or.inl (by simp [x₀]; norm_num)
   refine hf.eqOn_of_preconnected_of_frequently_eq hg isPreconnected_sub_one_mem_slitPlane h2 ?_ hz
-  have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] x₀) (𝓝[≠] ((x₀ : ℝ) : ℂ)) := by
-    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-    · exact (continuous_ofReal.tendsto _).mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with r hr
-      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff, ofReal_inj] using hr
+  have ht := Complex.tendsto_ofReal_nhdsNE x₀
   apply ht.frequently
   have hI : Ioo (1:ℝ) (7/5) ∈ 𝓝 x₀ := Ioo_mem_nhds (by norm_num [x₀]) (by norm_num [x₀])
   refine (Filter.Eventually.frequently (nhdsWithin_le_nhds (Filter.mem_of_superset hI ?_)))
@@ -336,8 +347,8 @@ theorem associated_wronskian_7 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) 
       (1-y^2)*ODE.wronskian (associatedP ν (-μ)) (associatedP ν μ) y = H y := by
     intro y hy
     have hf : HasDerivAt (associatedP ν (-μ)) _ y :=
-        hasDerivAt_associatedP_aux (ν+1) (-ν) (1-(-μ)) (-μ) hy
-    have hg : HasDerivAt (associatedP ν μ) _ y := hasDerivAt_associatedP_aux (ν+1) (-ν) (1-μ) μ hy
+        hasDerivAt_associatedP_form (ν+1) (-ν) (1-(-μ)) (-μ) hy
+    have hg : HasDerivAt (associatedP ν μ) _ y := hasDerivAt_associatedP_form (ν+1) (-ν) (1-μ) μ hy
     have hE : exp (-μ/2*(log (y+1)-log (y-1)))*exp (μ/2*(log (y+1)-log (y-1))) = 1 := by
       rw [← exp_add]; ring_nf; exact exp_zero
     have hB : exp (μ/2*(log (y+1)-log (y-1))) ≠ 0 := exp_ne_zero _
@@ -491,7 +502,7 @@ theorem deriv_associatedP (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     deriv (associatedP ν μ) z = μ/(1-z^2)*associatedP ν μ z-
       (ν+1)*(-ν)/2*(exp (μ/2*(log (z+1)-log (z-1)))*regularizedGaussHypergeometric (ν+1+1) (-ν+1)
           (1-μ+1) ((1-z)/2)) :=
-  (hasDerivAt_associatedP_aux (ν+1) (-ν) (1-μ) μ hz).deriv
+  (hasDerivAt_associatedP_form (ν+1) (-ν) (1-μ) μ hz).deriv
 
 /-- For `z - 1` in the slit plane, the derivative `(P^μ_ν)'(z)` is continuous in the order `μ`. -/
 theorem continuous_deriv_associatedP_order (ν : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
@@ -706,6 +717,12 @@ theorem associated_wronskian_9 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) 
   dlmf 14.29.E1]
 def IsGeneralizedLegendreSolution (ν μ₁ μ₂ : ℂ) (f : ℂ → ℂ) (z : ℂ) : Prop :=
   (1-z^2)*iteratedDeriv 2 f z-2*z*deriv f z+(ν*(ν+1)-μ₁^2/(2*(1-z))-μ₂^2/(2*(1+z)))*f z=0
+
+/-- The defining property of `IsGeneralizedLegendreSolution`. -/
+theorem isGeneralizedLegendreSolution_iff (ν μ₁ μ₂ : ℂ) (f : ℂ → ℂ) (z : ℂ) :
+    IsGeneralizedLegendreSolution ν μ₁ μ₂ f z ↔
+      (1-z^2)*iteratedDeriv 2 f z-2*z*deriv f z+(ν*(ν+1)-μ₁^2/(2*(1-z))-μ₂^2/(2*(1+z)))*f z=0 :=
+  Iff.rfl
 
 /-- DLMF 14.29.1 with `μ₁ = μ₂ = μ`: for `z ≠ ±1` the generalized Legendre equation reduces to the
 associated Legendre equation `(1-z²) f'' - 2z f' + (ν(ν+1) - μ²/(1-z²)) f = 0`. -/

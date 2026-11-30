@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.RiemannTheta.Basic.Characteristics
-public import DLMF.RiemannTheta.Scaled
+public import DLMF.RiemannTheta.Basic.Definitions
+import DLMF.RiemannTheta.Basic.Convergence
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Examples of Riemann theta functions (DLMF 21.2.3–21.2.4, 21.4.2–21.4.3)
@@ -39,8 +41,7 @@ namespace DLMF.RiemannTheta
 theorem riemannMatrixExample_eq_omegaOne :
     riemannMatrixExample = !![I, -1 / 2; -1 / 2, I] := rfl
 
-/-- Identity under the stated parameter and domain assumptions: `riemannMatrixExample.map
-Complex.im = 1`. -/
+/-- The imaginary part of the example period matrix `riemannMatrixExample` is the identity. -/
 theorem riemannMatrixExample_map_im : riemannMatrixExample.map Complex.im = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [riemannMatrixExample]
@@ -54,9 +55,8 @@ theorem riemannMatrixExample_mem : riemannMatrixExample ∈ siegelUpperHalfSpace
   · rw [riemannMatrixExample_map_im]
     exact Matrix.PosDef.one
 
-/-- Identity under the stated parameter and domain assumptions: `riemannThetaTerm z
-riemannMatrixExample n = cexp (-π * ((n 0 : ℂ) ^ 2 + (n 1 : ℂ) ^ 2)) * cexp (-I * π * (n 0 * n
-1 : ℂ)) * cexp (2 * π * I * (n 0 * z 0 + n 1 * z 1))`. -/
+/-- The genus-two theta term for the example period matrix `riemannMatrixExample`, written as a
+product of three exponentials. -/
 private lemma riemannThetaTerm_riemannMatrixExample (z : Fin 2 → ℂ) (n : Fin 2 → ℤ) :
     riemannThetaTerm z riemannMatrixExample n =
       cexp (-π * ((n 0 : ℂ) ^ 2 + (n 1 : ℂ) ^ 2)) * cexp (-I * π * (n 0 * n 1 : ℂ)) *

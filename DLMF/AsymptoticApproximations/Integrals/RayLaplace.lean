@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Integrals.Watson
+import DLMF.AsymptoticApproximations.Integrals.Watson
 public import DLMFMathlib.Analysis.Integral.RayLaplace
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Watson expansions on the logarithmic plane
@@ -52,7 +54,7 @@ theorem hasAsymptoticExpansion_rayLaplace {q : ℂ → ℂ} {a α : ℕ → ℂ}
         tendsto_comap.mono_left inf_le_left
       convert Real.tendsto_exp_atTop.comp ht using 1
       funext ζ
-      simp [Function.comp_def, norm_exp]
+      simp [norm_exp]
     · apply tendsto_principal.mpr
       filter_upwards [hphase] with ζ hζ
       have hc : γ ≤ Real.cos (ζ.im + θ) := by
@@ -61,12 +63,12 @@ theorem hasAsymptoticExpansion_rayLaplace {q : ℂ → ℂ} {a α : ℕ → ℂ}
       simpa [norm_exp, exp_re, mul_comm] using
         mul_le_mul_of_nonneg_right hc (Real.exp_pos ζ.re).le
   have hw := (hasAsymptoticExpansion_integral_cexp_smul_cpow_seq hα hγ hint hq).comp_tendsto he
-  have hw' := (hw.mul_left (fun _ => exp (θ * I))).smul_scale
+  have hw' := (hw.smul_left (fun _ => exp (θ * I))).smul_scale
     (ψ := fun n ζ => exp (-α n * ζ)) (κ := fun n => exp (θ * I * (1 - α n))) (fun n => by
       filter_upwards [hphase] with ζ hζ
       have hlog : log (exp (ζ + θ * I)) = ζ + θ * I := by
         apply log_exp <;> simp only [add_im, ofReal_im, mul_im, ofReal_re, I_im, mul_one,
-          I_re, mul_zero, sub_zero] <;> linarith [(abs_le.mp hζ).1, (abs_le.mp hζ).2,
+          I_re, mul_zero] <;> linarith [(abs_le.mp hζ).1, (abs_le.mp hζ).2,
             Real.pi_pos]
       rw [cpow_def_of_ne_zero (exp_ne_zero _), hlog, ← exp_add, ← exp_add]
       congr 1

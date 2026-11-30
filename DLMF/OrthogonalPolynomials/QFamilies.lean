@@ -6,12 +6,15 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.OrthogonalPolynomials.QFamilies.BasicIdentities
+public import DLMF.OrthogonalPolynomials.QFamilies.QHahnAndLittleJacobi
 public import DLMF.OrthogonalPolynomials.QFamilies.ClassicalLimits
 public import DLMF.OrthogonalPolynomials.QFamilies.RogersAndHermite
 public import DLMF.OrthogonalPolynomials.QFamilies.RogersOrthogonality
 public import DLMF.OrthogonalPolynomials.QFamilies.RogersNorm
 public import DLMF.OrthogonalPolynomials.QFamilies.ContinuousQHermitePoisson
 public import DLMF.OrthogonalPolynomials.QFamilies.AskeyWilsonOrthogonality
+public import DLMF.OrthogonalPolynomials.QFamilies.AskeyWilsonIntegral
+public import DLMF.OrthogonalPolynomials.QFamilies.ContinuousBetaIntegrals
 
 /-!
 # The q-Hahn and Askey–Wilson classes

@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Analytic.Basic
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Analytic series in a geometric Newton basis
@@ -28,7 +31,7 @@ The estimate uses Mathlib's geometric series and `1 + x ≤ exp x`; normal conve
 locally dominated holomorphic-series theorem `Complex.differentiableOn_tsum_of_locally_dominated`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Finset Filter Set
 open scoped Topology

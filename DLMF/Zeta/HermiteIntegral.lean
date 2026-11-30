@@ -5,12 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Hurwitz
 public import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinstein
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import DLMFMathlib.Analysis.Integral.LaplaceSine
+public import DLMF.Zeta.Basic.LerchContinuation
+public import DLMF.Zeta.Basic.Hurwitz
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinstein
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMFMathlib.Analysis.Integral.LaplaceSine
+import DLMF.Zeta.Hurwitz.SeriesAndContinuation
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import Mathlib.Analysis.Normed.Module.Connected
 
 /-!
 # Hermite's integral for the Hurwitz zeta function
@@ -19,6 +26,14 @@ The integral kernel in DLMF 25.11.29 uses principal powers and the principal arc
 For `Re a > 0` it is integrable on the positive half-line and its integral is entire in the
 order parameter. Polynomial bounds uniform on compact sets of orders justify continuation
 from the half-plane of absolute convergence.
+
+## Main results
+
+* `kernel`: the principal-branch kernel of Hermite's formula.
+* `integrableOn_kernel`, `differentiable_integral_kernel`: convergence of Hermite's integral and
+  holomorphy in the order.
+* `gamma_mul_hurwitzZetaComplex_eq_integral`: the Laplace integral for `ζ(s, a)`.
+* `hurwitzZetaComplex_eq_kernel`: Hermite's formula for every regular order.
 -/
 
 public noncomputable section
@@ -34,6 +49,13 @@ namespace DLMF.Zeta.HermiteIntegral
 def kernel (s a : ℂ) (x : ℝ) : ℂ :=
   sin (s * arctan (x / a)) /
     (a ^ 2 + (x : ℂ) ^ 2) ^ (s / 2) / (Real.exp (2 * π * x) - 1 : ℝ)
+
+/-- The defining formula of `kernel`. -/
+theorem kernel_def (s a : ℂ) (x : ℝ) :
+    kernel s a x =
+    sin (s * arctan (x / a)) /
+        (a ^ 2 + (x : ℂ) ^ 2) ^ (s / 2) / (Real.exp (2 * π * x) - 1 : ℝ) :=
+  rfl
 
 /-- Expressing the kernel in powers makes its entire dependence on the order explicit. -/
 theorem kernel_eq_cpow {a : ℂ} (ha : 0 < a.re) (s : ℂ) (x : ℝ) :
@@ -74,7 +96,8 @@ theorem exists_integrable_bound_kernel {a : ℂ} (ha : 0 < a.re) {M : ℝ} (hM :
     sub_pos.mpr (Real.one_lt_exp_iff.mpr (by positivity))
   rw [kernel, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hE]
   have h := div_le_div_of_nonneg_right (hb s hs x hx.le) hE.le
-  convert h using 1 <;> ring
+  convert h using 1
+  ring
 
 /-- Absolute convergence of Hermite's integral for every complex order. -/
 theorem integrableOn_kernel {a : ℂ} (ha : 0 < a.re) (s : ℂ) :
@@ -150,7 +173,8 @@ theorem integrable_prod_sine {a s : ℂ} (ha : 0 < a.re) (hs : 0 < s.re) :
     _ ≤ t ^ (s.re - 1) * Real.exp (-a.re * t) * (t * x) /
         (Real.exp (2 * π * x) - 1) := by gcongr
     _ = _ := by
-      rw [show s.re = (s.re - 1) + 1 by ring, Real.rpow_add ht0, Real.rpow_one]
+      rw [show s.re = (s.re - 1) + 1 by ring, Real.rpow_add ht0, Real.rpow_one,
+        add_sub_cancel_right, neg_mul]
       ring
 
 /-- Interchanging the two Laplace integrals yields the regularized Bose–Einstein kernel. -/
@@ -277,7 +301,9 @@ theorem hurwitzZetaComplex_eq_kernel_of_one_lt_re {a s : ℂ}
     integral_cpow_mul_cexp_neg_mul_Ioi hs0 ha
   have hPval : (∫ t in Ioi (0 : ℝ), P t) = Gamma (s - 1) * a ^ (1 - s) := by
     change (∫ t in Ioi (0 : ℝ), (t : ℂ) ^ (s - 2) * exp (-(a * t))) = _
-    convert integral_cpow_mul_cexp_neg_mul_Ioi hsminus ha using 1 <;> congr 2 <;> ring
+    convert integral_cpow_mul_cexp_neg_mul_Ioi hsminus ha using 1 <;> congr 2
+    · rw [sub_sub, one_add_one_eq_two]
+    · ring
   rw [hCval, hPval] at hW
   have hF := gamma_mul_integral_kernel ha hs0
   change Gamma s * (∫ x in Ioi (0 : ℝ), kernel s a x) = (∫ t in Ioi (0 : ℝ), B t) / 2 at hF

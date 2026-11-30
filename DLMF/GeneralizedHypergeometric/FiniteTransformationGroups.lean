@@ -5,15 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.GroupTheory.Coset.Card
-
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Algebra.Group.ConjFinite
-public import Mathlib.Algebra.Group.Subgroup.Basic
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.GroupTheory.Perm.List
 public import Mathlib.RepresentationTheory.Character
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Finite groups of hypergeometric parameter transformations
@@ -21,6 +14,29 @@ public import Mathlib.RepresentationTheory.Character
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), Chapter 3
 and §4.2. Cube symmetries act on six faces; the terminating `₃F₂` group is
 realized by the book's signed permutations on six Whipple coordinates.
+
+## Main results
+
+* `cubeGenerator_def`: The face generator formula, Rao–Lakshminarayanan (3.6)–(3.7)
+* `cubeRotations_def`: The generating subgroup for cube rotations, Rao–Lakshminarayanan (3.6)–(3.7)
+* `cubeSymmetries_def`: The generating subgroup for all cube symmetries, Rao–Lakshminarayanan
+  (3.6)–(3.7)
+* `card_cubeSymmetries`: Full cube symmetries have order 48, Rao–Lakshminarayanan (3.6)–(3.7),
+  RL-3.01
+* `terminatingGenerator_def`: The explicit signed generators of RL-4.07
+* `terminatingGroup_def`: The generated subgroup in RL-4.07
+* `terminatingGenerator_sq`: Each terminating generator has square one, Rao–Lakshminarayanan
+  (4.57)–(4.69)
+* `card_terminatingGroup`: Order 72 of the signed transformation group, Rao–Lakshminarayanan
+  (4.57)–(4.69)
+* `exists_terminating_conjugacy_classes`: The nine specified representatives exhaust conjugacy
+  classes with the printed sizes and orders
+* `exists_terminating_irreducible_characters`: All nine character rows are realized by irreducible
+  complex representations; the four four-dimensional ones are faithful
+* `terminatingParameterPermutations_def`: The defining two-swap subgroup, Rao–Lakshminarayanan
+  RL-4.03
+* `card_terminatingParameterPermutations`: The two independent parameter permutations form a
+  subgroup of order four, Rao–Lakshminarayanan (4.18)–(4.35)
 -/
 
 public noncomputable section
@@ -28,7 +44,7 @@ open Equiv
 namespace DLMF.Hypergeometric.TransformationGroups
 
 /-- The two face permutations generating cube rotations, Rao–Lakshminarayanan
-(3.6)–(3.7), synopsis RL-3.01. Faces `1,…,6` are encoded by `0,…,5`. -/
+(3.6)–(3.7). Faces `1,…,6` are encoded by `0,…,5`. -/
 @[expose]
 def cubeGenerator (i : Fin 2) : Perm (Fin 6) :=
   if i = 0 then ([1, 3, 4, 2] : List (Fin 6)).formPerm
@@ -56,22 +72,12 @@ theorem cubeRotations_def : cubeRotations = Subgroup.closure (Set.range cubeGene
 theorem cubeSymmetries_def : cubeSymmetries =
     Subgroup.closure (Set.range cubeGenerator ∪ {Equiv.swap 2 3}) := rfl
 
-/-- The cube rotation group has order 24, Rao–Lakshminarayanan (3.6)–(3.7), RL-3.01. -/
-theorem card_cubeRotations : Nat.card cubeRotations = 24 := by
-  sorry
-
-/-- The diagonal action identifies cube rotations with `S₄`,
-Rao–Lakshminarayanan (3.6)–(3.7), synopsis RL-3.01. -/
-theorem nonempty_cubeRotations_mulEquiv_perm_four :
-    Nonempty (cubeRotations ≃* Perm (Fin 4)) := by
-  sorry
-
 /-- Full cube symmetries have order 48, Rao–Lakshminarayanan (3.6)–(3.7), RL-3.01. -/
 theorem card_cubeSymmetries : Nat.card cubeSymmetries = 48 := by
   sorry
 
 /-- The three signed generators on Whipple's six coordinates,
-Rao–Lakshminarayanan (4.57)–(4.69), synopsis RL-4.07. The second component
+Rao–Lakshminarayanan (4.57)–(4.69). The second component
 is the additive sign exponent modulo two, regarded multiplicatively. -/
 @[expose]
 def terminatingGenerator (i : Fin 3) : Perm (Fin 6) × Multiplicative (ZMod 2) :=
@@ -80,7 +86,7 @@ def terminatingGenerator (i : Fin 3) : Perm (Fin 6) × Multiplicative (ZMod 2) :
   else if i = 1 then (Equiv.swap 1 2, 1) else (Equiv.swap 4 5, 1)
 
 /-- The signed-permutation group of terminating `₃F₂` transformations,
-Rao–Lakshminarayanan (4.57)–(4.69), synopsis RL-4.07. -/
+Rao–Lakshminarayanan (4.57)–(4.69). -/
 @[expose]
 def terminatingGroup : Subgroup (Perm (Fin 6) × Multiplicative (ZMod 2)) :=
   Subgroup.closure (Set.range terminatingGenerator)
@@ -96,17 +102,17 @@ theorem terminatingGroup_def : terminatingGroup =
     Subgroup.closure (Set.range terminatingGenerator) := rfl
 
 /-- Each terminating generator has square one, Rao–Lakshminarayanan
-(4.57)–(4.69), synopsis RL-4.07. -/
+(4.57)–(4.69). -/
 theorem terminatingGenerator_sq (i : Fin 3) : terminatingGenerator i ^ 2 = 1 := by
   sorry
 
 /-- Order 72 of the signed transformation group, Rao–Lakshminarayanan
-(4.57)–(4.69), synopsis RL-4.07. -/
+(4.57)–(4.69). -/
 theorem card_terminatingGroup : Nat.card terminatingGroup = 72 := by
   sorry
 
-/-- The nine printed conjugacy representatives, Rao–Lakshminarayanan p. 4-12,
-synopsis RL-4.08. The signs are encoded by the second coordinate. -/
+/-- The nine printed conjugacy representatives, Rao–Lakshminarayanan p. 4-12. The signs are encoded
+by the second coordinate. -/
 @[expose]
 def terminatingClassRepresentative : Fin 9 → Perm (Fin 6) × Multiplicative (ZMod 2) :=
   ![(1, 1), (([3, 4, 5] : List (Fin 6)).formPerm, 1),
@@ -130,7 +136,7 @@ def terminatingClassOrder : Fin 9 → ℕ := ![1, 3, 3, 2, 2, 2, 6, 6, 4]
 def terminatingIrreducibleDimension : Fin 9 → ℕ := ![1, 1, 1, 1, 2, 4, 4, 4, 4]
 
 /-- The full irreducible character table in the printed class order,
-Rao–Lakshminarayanan p. 4-12, synopsis RL-4.08. -/
+Rao–Lakshminarayanan p. 4-12. -/
 @[expose]
 def terminatingCharacterTable : Fin 9 → Fin 9 → ℤ :=
   ![![1, 1, 1, 1, 1, 1, 1, 1, 1], ![1, 1, 1, -1, 1, 1, -1, 1, -1],
@@ -140,7 +146,7 @@ def terminatingCharacterTable : Fin 9 → Fin 9 → ℤ :=
     ![4, -2, 1, -2, 0, 0, 1, 0, 0]]
 
 /-- The nine specified representatives exhaust conjugacy classes with the printed
-sizes and orders, Rao–Lakshminarayanan p. 4-12, synopsis RL-4.08. -/
+sizes and orders, Rao–Lakshminarayanan p. 4-12. -/
 theorem exists_terminating_conjugacy_classes :
     ∃ r : Fin 9 → terminatingGroup,
       (∀ i, (r i).val = terminatingClassRepresentative i) ∧
@@ -162,7 +168,7 @@ theorem exists_terminating_irreducible_characters :
   sorry
 
 /-- The subgroup generated by the two independent upper/lower parameter swaps,
-Rao–Lakshminarayanan (4.18)–(4.35), synopsis RL-4.03. -/
+Rao–Lakshminarayanan (4.18)–(4.35). -/
 @[expose]
 def terminatingParameterPermutations : Subgroup terminatingGroup :=
   Subgroup.closure {g | g.val = terminatingGenerator 1 ∨ g.val = terminatingGenerator 2}
@@ -172,13 +178,13 @@ theorem terminatingParameterPermutations_def : terminatingParameterPermutations 
     Subgroup.closure {g | g.val = terminatingGenerator 1 ∨ g.val = terminatingGenerator 2} := rfl
 
 /-- The two independent parameter permutations form a subgroup of order four,
-Rao–Lakshminarayanan (4.18)–(4.35), synopsis RL-4.03. -/
+Rao–Lakshminarayanan (4.18)–(4.35). -/
 theorem card_terminatingParameterPermutations :
     Nat.card terminatingParameterPermutations = 4 := by
   sorry
 
 /-- The eighteen transformation forms are the cosets modulo the two parameter swaps,
-Rao–Lakshminarayanan (4.18)–(4.35), synopsis RL-4.03. The quotient is a coset type;
+Rao–Lakshminarayanan (4.18)–(4.35). The quotient is a coset type;
 normality of the parameter-swap subgroup is not required. -/
 theorem card_terminating_parameter_forms :
     Nat.card (terminatingGroup ⧸ terminatingParameterPermutations) = 18 := by
@@ -195,7 +201,7 @@ theorem terminatingNormalClasses_def : terminatingNormalClasses =
     ![{0, 1, 2}, {0, 1, 2, 5}, {0, 1, 2, 5, 8}, {0, 1, 2, 5, 3, 6}, {0, 1, 2, 5, 4, 7}] := rfl
 
 /-- Exactly five proper nontrivial normal subgroups occur, with orders
-`9,18,36,36,36`, Rao–Lakshminarayanan (4.72)–(4.89), synopsis RL-4.09. -/
+`9,18,36,36,36`, Rao–Lakshminarayanan (4.72)–(4.89). -/
 theorem exists_terminating_normal_subgroups :
     ∃ H : Fin 5 → Subgroup terminatingGroup,
       Function.Injective H ∧
@@ -207,7 +213,7 @@ theorem exists_terminating_normal_subgroups :
   sorry
 
 /-- The explicit finite data for the terminating group,
-Rao–Lakshminarayanan p. 4-12, synopsis RL-4.08. -/
+Rao–Lakshminarayanan p. 4-12. -/
 theorem terminatingClassRepresentative_def : terminatingClassRepresentative =
   ![(1, 1), (([3, 4, 5] : List (Fin 6)).formPerm, 1),
     (([0, 1, 2] : List (Fin 6)).formPerm * ([3, 4, 5] : List (Fin 6)).formPerm, 1),
@@ -218,22 +224,22 @@ theorem terminatingClassRepresentative_def : terminatingClassRepresentative =
     (Equiv.swap 0 5 * ([1, 4, 2, 3] : List (Fin 6)).formPerm, Multiplicative.ofAdd 1)] := rfl
 
 /-- The explicit finite data for the terminating group,
-Rao–Lakshminarayanan p. 4-12, synopsis RL-4.08. -/
+Rao–Lakshminarayanan p. 4-12. -/
 theorem terminatingClassSize_def : terminatingClassSize =
   ![1, 4, 4, 6, 6, 9, 12, 12, 18] := rfl
 
 /-- The explicit finite data for the terminating group,
-Rao–Lakshminarayanan p. 4-12, synopsis RL-4.08. -/
+Rao–Lakshminarayanan p. 4-12. -/
 theorem terminatingClassOrder_def : terminatingClassOrder =
   ![1, 3, 3, 2, 2, 2, 6, 6, 4] := rfl
 
 /-- The explicit finite data for the terminating group,
-Rao–Lakshminarayanan p. 4-12, synopsis RL-4.08. -/
+Rao–Lakshminarayanan p. 4-12. -/
 theorem terminatingIrreducibleDimension_def : terminatingIrreducibleDimension =
   ![1, 1, 1, 1, 2, 4, 4, 4, 4] := rfl
 
 /-- The explicit finite data for the terminating group,
-Rao–Lakshminarayanan p. 4-12, synopsis RL-4.08. -/
+Rao–Lakshminarayanan p. 4-12. -/
 theorem terminatingCharacterTable_def : terminatingCharacterTable =
   ![![1, 1, 1, 1, 1, 1, 1, 1, 1], ![1, 1, 1, -1, 1, 1, -1, 1, -1],
     ![1, 1, 1, 1, -1, 1, 1, -1, -1], ![1, 1, 1, -1, -1, 1, -1, -1, 1],

@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Fourier.DirichletKernel
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.MeanValue
-public import Mathlib.Topology.EMetricSpace.VariationOnFromTo
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import DLMFMathlib.Analysis.Fourier.DirichletKernel
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.MeanValue
+import Mathlib.Topology.EMetricSpace.VariationOnFromTo
+import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
 
 /-!
 # The Dirichlet–Jordan theorem for Fourier integrals
@@ -30,7 +33,7 @@ sine integral; the remainder tends to `0` by the Riemann–Lebesgue lemma.
   intervals (a weight that occurs when the theorem is applied to Laplace and Mellin transforms).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Filter Set Asymptotics
 open scoped Topology Real

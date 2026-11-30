@@ -5,10 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic
 public import DLMFMathlib.Combinatorics.SimpleGraph.MatchingPolynomial
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 
 /-!
 # Gaussian Hermite-product integrals and multipartite matchings
@@ -27,8 +25,7 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials
 
 /-- A Gaussian product moment of probabilists' Hermite polynomials counts multipartite
-perfect matchings. Andrews–Askey–Roy, *Special Functions*, Theorem 6.9.4
-(synopsis AAR-6.8.1–6.9.9). -/
+perfect matchings. Andrews–Askey–Roy, *Special Functions*, Theorem 6.9.4. -/
 theorem integral_prod_hermite_eq_matchingCount {r : ℕ} (blocks : Fin r → ℕ) :
     (∫ x : ℝ, (∏ j, (Polynomial.hermite (blocks j)).eval₂ (Int.castRingHom ℝ) x) *
       Real.exp (-x ^ 2 / 2)) = Real.sqrt (2 * Real.pi) *
@@ -36,8 +33,7 @@ theorem integral_prod_hermite_eq_matchingCount {r : ℕ} (blocks : Fin r → ℕ
   sorry
 
 /-- The physicists' normalization of the Gaussian matching integral.
-Andrews–Askey–Roy, *Special Functions*, Theorem 6.9.4
-(synopsis AAR-6.8.1–6.9.9). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 6.9.4. -/
 theorem integral_prod_hermitePolynomialH_eq_matchingCount {r : ℕ}
     (blocks : Fin r → ℕ) :
     (∫ x : ℝ, (∏ j, (hermitePolynomialH (blocks j)).eval₂ (Int.castRingHom ℝ) x) *

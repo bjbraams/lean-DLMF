@@ -5,19 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.Classical
-public import DLMF.Bessel.Basic.Definitions
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import DLMF.OrthogonalPolynomials.Legendre
 import DLMF.OrthogonalPolynomials.BoundsZeros.PointwiseAndZeroBounds
+import DLMF.OrthogonalPolynomials.BoundsZeros.PointwiseBounds
 import DLMF.Bessel.RealCylinderBounds
 import DLMF.Bessel.Basic.AnalyticFamilies
 import DLMFMathlib.Analysis.ODE.ComparisonGreenIdentity
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
-import Mathlib.Tactic
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMF.Bessel.Basic.Equation
+import Mathlib.RingTheory.Polynomial.Tower
+import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Uniform Hilb approximation for Legendre polynomials
@@ -251,14 +256,14 @@ private theorem regularCorrection_def (n : ℕ) (w t : ℝ) :
 private theorem contDiffAt_regularCorrection_zero (n : ℕ) (w : ℝ) :
     ContDiffAt ℝ 1 (regularCorrection n w) 0 := by
   have hP : legendrePolynomialP n = fun z : ℂ =>
-      ((jacobiPolyPR 0 0 n).map (algebraMap ℝ ℂ)).eval z := by
+      ((jacobiRealPolynomial 0 0 n).map (algebraMap ℝ ℂ)).eval z := by
     funext z
-    exact (eval_map_jacobiPolyPR (by norm_num) 0 n z).symm
+    exact (eval_map_jacobiRealPolynomial (by norm_num) 0 n z).symm
   have hPc : ContDiff ℝ 1 (fun t : ℝ => legendrePolynomialP n (Real.cos t)) := by
     rw [hP]
     have hp : ContDiff ℂ 1 (fun z : ℂ =>
-        ((jacobiPolyPR 0 0 n).map (algebraMap ℝ ℂ)).eval z) := by
-      simpa using ((jacobiPolyPR 0 0 n).map (algebraMap ℝ ℂ)).contDiff_aeval (𝕜 := ℂ) 1
+        ((jacobiRealPolynomial 0 0 n).map (algebraMap ℝ ℂ)).eval z) := by
+      simpa using ((jacobiRealPolynomial 0 0 n).map (algebraMap ℝ ℂ)).contDiff_aeval (𝕜 := ℂ) 1
     exact (hp.restrict_scalars ℝ).comp
       (Complex.ofRealCLM.contDiff.comp Real.contDiff_cos)
   have hs : ContDiffAt ℝ 1 (fun t : ℝ => (Real.sqrt (Real.sinc t) : ℂ)) 0 := by
@@ -289,22 +294,23 @@ end DLMF.OrthogonalPolynomials.LegendreHilb
 namespace DLMF.OrthogonalPolynomials.LegendreHilb
 /-- The Legendre solution in normal form. -/
 private def weightedLegendrePolynomial (n : ℕ) (t : ℝ) : ℝ :=
-  Real.sqrt (Real.sin t) * (jacobiPolyPR 0 0 n).eval (Real.cos t)
+  Real.sqrt (Real.sin t) * (jacobiRealPolynomial 0 0 n).eval (Real.cos t)
 /-- The defining comparison formula. -/
 private theorem weightedLegendrePolynomial_def (n : ℕ) (t : ℝ) :
     weightedLegendrePolynomial n t =
-      Real.sqrt (Real.sin t) * (jacobiPolyPR 0 0 n).eval (Real.cos t) := by
+      Real.sqrt (Real.sin t) * (jacobiRealPolynomial 0 0 n).eval (Real.cos t) := by
   simp only [weightedLegendrePolynomial]
 
 /-- Its explicit first derivative in the angular interval. -/
 private def weightedLegendrePolynomialDerivative (n : ℕ) (t : ℝ) : ℝ :=
-  Real.cos t / (2 * Real.sqrt (Real.sin t)) * (jacobiPolyPR 0 0 n).eval (Real.cos t) -
-    Real.sqrt (Real.sin t) * Real.sin t * (jacobiPolyPR 0 0 n).derivative.eval (Real.cos t)
+  Real.cos t / (2 * Real.sqrt (Real.sin t)) * (jacobiRealPolynomial 0 0 n).eval (Real.cos t) -
+    Real.sqrt (Real.sin t) * Real.sin t * (jacobiRealPolynomial 0 0 n).derivative.eval (Real.cos t)
 /-- The defining comparison formula. -/
 private theorem weightedLegendrePolynomialDerivative_def (n : ℕ) (t : ℝ) :
     weightedLegendrePolynomialDerivative n t =
-      Real.cos t / (2 * Real.sqrt (Real.sin t)) * (jacobiPolyPR 0 0 n).eval (Real.cos t) -
-        Real.sqrt (Real.sin t) * Real.sin t * (jacobiPolyPR 0 0 n).derivative.eval (Real.cos t)
+      Real.cos t / (2 * Real.sqrt (Real.sin t)) * (jacobiRealPolynomial 0 0 n).eval (Real.cos t) -
+        Real.sqrt (Real.sin t) * Real.sin t *
+            (jacobiRealPolynomial 0 0 n).derivative.eval (Real.cos t)
           := by
   simp only [weightedLegendrePolynomialDerivative]
 
@@ -312,7 +318,7 @@ private theorem weightedLegendrePolynomialDerivative_def (n : ℕ) (t : ℝ) :
 private theorem hasDerivAt_weightedLegendrePolynomial (n : ℕ) {t : ℝ} (ht : 0 < Real.sin t) :
     HasDerivAt (weightedLegendrePolynomial n) (weightedLegendrePolynomialDerivative n t) t := by
   have hs := (Real.hasDerivAt_sin t).sqrt ht.ne'
-  have hp := ((jacobiPolyPR 0 0 n).hasDerivAt (Real.cos t)).comp t (Real.hasDerivAt_cos t)
+  have hp := ((jacobiRealPolynomial 0 0 n).hasDerivAt (Real.cos t)).comp t (Real.hasDerivAt_cos t)
   convert hs.mul hp using 1
   · rfl
   · dsimp only [weightedLegendrePolynomialDerivative, Function.comp_apply, Pi.div_apply,
@@ -324,8 +330,8 @@ private theorem hasDerivAt_weightedLegendrePolynomialDerivative (n : ℕ) {t : �
     HasDerivAt (weightedLegendrePolynomialDerivative n)
       (-(((n : ℝ) + 1 / 2) ^ 2 + 1 / (4 * Real.sin t ^ 2)) * weightedLegendrePolynomial n t) t := by
   have hs := (Real.hasDerivAt_sin t).sqrt ht.ne'
-  have hp := ((jacobiPolyPR 0 0 n).hasDerivAt (Real.cos t)).comp t (Real.hasDerivAt_cos t)
-  have hp1 := ((jacobiPolyPR 0 0 n).derivative.hasDerivAt (Real.cos t)).comp t
+  have hp := ((jacobiRealPolynomial 0 0 n).hasDerivAt (Real.cos t)).comp t (Real.hasDerivAt_cos t)
+  have hp1 := ((jacobiRealPolynomial 0 0 n).derivative.hasDerivAt (Real.cos t)).comp t
     (Real.hasDerivAt_cos t)
   have hs0 : Real.sqrt (Real.sin t) ≠ 0 := (Real.sqrt_pos.mpr ht).ne'
   have he := (((Real.hasDerivAt_cos t).div (hs.const_mul 2)
@@ -336,7 +342,7 @@ private theorem hasDerivAt_weightedLegendrePolynomialDerivative (n : ℕ) {t : �
          _ = _ := by rw [hsq]
   have hc2 : Real.cos t ^ 2 = 1 - Real.sin t ^ 2 := by
     nlinarith [Real.sin_sq_add_cos_sq t]
-  have hode := jacobiPolyPR_ode (α := 0) (by norm_num) 0 n (Real.cos t)
+  have hode := jacobiRealPolynomial_ode (α := 0) (by norm_num) 0 n (Real.cos t)
   norm_num only [zero_sub, sub_zero, zero_add, add_zero, Nat.cast_zero] at hode
   rw [hc2] at hode
   convert he using 1
@@ -427,9 +433,9 @@ private theorem sqrt_sin_eq {t : ℝ} (ht : 0 < t) :
 private theorem comparisonDifference_eq_sqrt_mul_regularCorrection (n : ℕ) (w : ℝ) {t : ℝ} (ht :
   0 < t) :
     comparisonDifference n w t = (Real.sqrt t : ℂ) * regularCorrection n w t := by
-  have hp : (((jacobiPolyPR 0 0 n).eval (Real.cos t) : ℝ) : ℂ) =
+  have hp : (((jacobiRealPolynomial 0 0 n).eval (Real.cos t) : ℝ) : ℂ) =
       legendrePolynomialP n (Real.cos t) := by
-    exact eval_jacobiPolyPR (by norm_num) 0 n (Real.cos t)
+    exact eval_jacobiRealPolynomial (by norm_num) 0 n (Real.cos t)
   dsimp only [comparisonDifference, complexWeightedLegendrePolynomial,
     weightedLegendrePolynomial, firstKindComparison, regularCorrection]
   rw [ofReal_mul, hp, sqrt_sin_eq ht, ofReal_mul]
@@ -543,7 +549,7 @@ private theorem complexWeightedLegendrePolynomial_eq (n : ℕ) (t : ℝ) :
     complexWeightedLegendrePolynomial n t = (Real.sqrt (Real.sin t) : ℂ) * legendrePolynomialP n
       (Real.cos t) := by
   dsimp only [complexWeightedLegendrePolynomial, weightedLegendrePolynomial]
-  rw [ofReal_mul, eval_jacobiPolyPR (by norm_num)]
+  rw [ofReal_mul, eval_jacobiRealPolynomial (by norm_num)]
   rfl
 /-- The normal-form Legendre solution is bounded by one on the entire real axis. -/
 private theorem norm_complexWeightedLegendrePolynomial_le_one (n : ℕ) (t : ℝ) :
@@ -559,7 +565,7 @@ private theorem continuous_complexWeightedLegendrePolynomial (n : ℕ) : Continu
   (complexWeightedLegendrePolynomial n) := by
   have hc : Continuous (weightedLegendrePolynomial n) :=
     (Real.continuous_sqrt.comp Real.continuous_sin).mul
-      ((jacobiPolyPR 0 0 n).continuous.comp Real.continuous_cos)
+      ((jacobiRealPolynomial 0 0 n).continuous.comp Real.continuous_cos)
   exact Complex.continuous_ofReal.comp hc
 /-- The normalized Green determinant for the comparison pair. -/
 private def comparisonGreenKernel (w x t : ℝ) : ℂ :=

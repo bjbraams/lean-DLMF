@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.ErrorFunctions.Basic.Inverse
-public import DLMF.ErrorFunctions.BoundsAsymptotics.GaussianRemainders
+import DLMF.ErrorFunctions.BoundsAsymptotics.GaussianRemainders
+import DLMF.ErrorFunctions.Basic.Properties
 
 /-!
 # Leading logarithmic asymptotics of the inverse complementary error function

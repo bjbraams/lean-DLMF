@@ -5,10 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Mellin.Transforms
-public import DLMF.Gamma.VerticalStrips
-public import DLMFMathlib.Analysis.MellinBounds
-public import Mathlib.Analysis.Meromorphic.Complex
+public import DLMF.AsymptoticApproximations.Mellin.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.Analysis.MellinTransform
+import DLMF.AsymptoticApproximations.Mellin.Transforms
+import DLMFMathlib.Analysis.MellinBounds
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Vertical bounds for continued Mellin transforms

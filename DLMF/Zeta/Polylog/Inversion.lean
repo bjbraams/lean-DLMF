@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Polylog.Properties
-public import DLMF.Zeta.Basic.HurwitzProperties
-public import DLMFMathlib.Analysis.Complex.IdentityTheoremStrip
-public import Mathlib.NumberTheory.LSeries.HurwitzZeta
+public import DLMF.Zeta.Basic.Hurwitz
+public import DLMF.Zeta.Basic.Polylog
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.Basic.HurwitzProperties
+import DLMFMathlib.Analysis.Complex.IdentityTheoremStrip
+import DLMF.Zeta.Basic.PolylogProperties
 
 /-!
 # Inversion of the principal polylogarithm
@@ -16,6 +18,12 @@ public import Mathlib.NumberTheory.LSeries.HurwitzZeta
 The branch-corrected inversion formula of DLMF 25.12.13 follows from the Hurwitz functional
 equation on the unit circle, analytic continuation in the vertical strip, and the derivative
 recurrence for the polylogarithm.
+
+## Main results
+
+* `combination`, `coefficient`: the two sides of the inversion formula on the unit strip.
+* `eq_on_strip_of_ne_zero`: the inversion identity on the unit strip for `s ≠ 0`.
+* `polylog_add_exp_mul_polylog_inv`: DLMF 25.12.13, branch corrected.
 -/
 
 public noncomputable section
@@ -33,10 +41,23 @@ def combination (s w : ℂ) : ℂ :=
   polylog s (exp (2 * π * I * w)) + exp (π * I * s) *
     polylog s (exp (-(2 * π * I * w)))
 
+/-- The defining formula of `combination`. -/
+theorem combination_def (s w : ℂ) :
+    combination s w =
+    polylog s (exp (2 * π * I * w)) + exp (π * I * s) *
+        polylog s (exp (-(2 * π * I * w))) :=
+  rfl
+
 /-- The Gamma-normalized coefficient in the polylogarithm inversion formula. -/
 @[expose]
 def coefficient (s : ℂ) : ℂ :=
   (2 * π) ^ s * exp (π * I * s / 2) / Gamma s
+
+/-- The defining formula of `coefficient`. -/
+theorem coefficient_def (s : ℂ) :
+    coefficient s =
+      (2 * π) ^ s * exp (π * I * s / 2) / Gamma s :=
+  rfl
 
 /-- The exponential parameter of a point in the open unit strip avoids the
 principal polylogarithm cut. -/
@@ -118,7 +139,6 @@ theorem eq_on_strip_of_one_lt_re {s : ℂ} (hs : 1 < s.re) {w : ℂ}
     have hP : (2 * π : ℂ) ^ s ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl (by
       exact_mod_cast (mul_pos (by norm_num : (0 : ℝ) < 2) Real.pi_pos).ne'))
     field_simp [Gamma_ne_zero_of_re_pos (by linarith : 0 < s.re), hP]
-    <;> ring
 
 /-- Differentiating the opposite exponential parameters lowers the polylogarithm order. -/
 theorem hasDerivAt_combination (s : ℂ) {w : ℂ} (hw : 0 < w.re ∧ w.re < 1) :
@@ -134,7 +154,6 @@ theorem hasDerivAt_combination (s : ℂ) {w : ℂ} (hw : 0 < w.re ∧ w.re < 1) 
   · dsimp [combination]
     rw [he]
     field_simp
-    <;> ring
 
 /-- The inversion coefficient satisfies the same order-lowering recurrence. -/
 theorem coefficient_sub_one (s : ℂ) :
@@ -211,13 +230,13 @@ theorem combination_zero {w : ℂ} (hw : 0 < w.re ∧ w.re < 1) :
   have hp := exp_mem_slitOne hw
   have hm := exp_neg_mem_slitOne hw
   have h1 : exp (2 * π * I * w) ≠ 1 := by
-    intro h; simpa [h, slitOne] using hp
+    intro h; simp [h, slitOne] at hp
   unfold combination
   rw [polylog_zero_order hp, polylog_zero_order hm]
   simp only [mul_zero, exp_zero, one_mul, exp_neg]
   field_simp
-  <;> simp_all
-  <;> ring
+  simp_all
+  ring
 
 /-- The inversion combination vanishes at all negative integer orders. -/
 theorem combination_neg_nat (n : ℕ) {w : ℂ} (hw : 0 < w.re ∧ w.re < 1) :
@@ -243,7 +262,7 @@ theorem eq_on_strip_of_ne_zero {s : ℂ} (hs : s ≠ 0) {w : ℂ}
     combination s w = coefficient s * hurwitzZetaComplex (1 - s) w := by
   by_cases h : ∃ n : ℕ, s = -n
   · obtain ⟨n, rfl⟩ := h
-    have hn : n ≠ 0 := by intro h; simpa [h] using hs
+    have hn : n ≠ 0 := by intro h; simp [h] at hs
     rw [combination_neg_nat n hw]
     simp [hn, coefficient, Gamma_neg_nat_eq_zero]
   · exact eq_on_strip (by simpa using h) hw
@@ -263,7 +282,7 @@ theorem logarithmicParameter_mem_strip {z : ℂ} (hz : z.im ≠ 0 ∨ z.re < 0) 
       ofReal_re, ofReal_im, I_re, I_im, zero_mul, mul_zero, sub_zero, add_zero,
       zero_add, one_mul, mul_one, log_im, normSq_apply]
     field_simp
-    <;> ring
+    ring
   rw [hr]
   constructor
   · have h : -(1 / 2 : ℝ) < arg (-z) / (2 * π) :=
@@ -295,7 +314,7 @@ theorem polylog_add_exp_mul_polylog_inv {s z : ℂ} (hs : s ≠ 0) (hz : z.im �
       (2 * π) ^ s * cexp (π * I * s / 2) / Gamma s *
         hurwitzZetaComplex (1 - s) (1 / 2 + Complex.log (-z) / (2 * π * I)) := by
   have hz0 : z ≠ 0 := by
-    intro h; simpa [h] using hz
+    intro h; simp [h] at hz
   have hw := PolylogInversion.logarithmicParameter_mem_strip hz
   have h := PolylogInversion.eq_on_strip_of_ne_zero hs hw
   have hp := PolylogInversion.exp_logarithmicParameter hz0

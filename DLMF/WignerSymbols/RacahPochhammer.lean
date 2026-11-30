@@ -15,7 +15,7 @@ Racah's sums for the `3j` and `6j` symbols are finite sums of products of recipr
 `ratInvFactorial`, which vanish at negative arguments. After the substitution of natural-number
 parameters each factor is a Pochhammer symbol in the summation index, and the sums become
 terminating hypergeometric series with cleared denominators
-(`DLMF.Hypergeometric.genClearedFiniteHG`).
+(`DLMF.Hypergeometric.generalizedClearedFiniteHG`).
 
 ## Main results
 

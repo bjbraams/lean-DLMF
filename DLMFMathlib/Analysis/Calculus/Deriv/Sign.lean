@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import Mathlib.Analysis.Complex.RealDeriv
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-!
 # Signs of real functions near zeros, and two derivatives
@@ -31,7 +31,7 @@ curve and `x ↦ x²` as a map of `𝓝[<] 1` to itself.
 * `tendsto_sq_nhdsLT_one`: squaring maps `𝓝[<] 1` to itself.
 -/
 
-@[expose] public section
+public section
 open Filter Set
 open scoped Topology
 

@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Polylog.Basic.Series
+public import DLMF.Zeta.Basic.Polylog
+import DLMF.Polylog.Basic.Series
 
 /-!
 # The real dilogarithm: definition and basic properties (DLMF §25.12(i))
@@ -51,6 +52,10 @@ open DLMF.Zeta (polylogSeries polylogSeries_natCast polylogSeries_zero_arg)
 @[expose]
 def dilogKernel (t : ℝ) : ℝ := dslope (fun t => -Real.log (1 - t)) 0 t
 
+/-- The defining equation of `dilogKernel`. -/
+theorem dilogKernel_def (t : ℝ) :
+    dilogKernel t = dslope (fun t => -Real.log (1 - t)) 0 t := rfl
+
 /-- The kernel away from `0`. -/
 theorem dilogKernel_of_ne {t : ℝ} (ht : t ≠ 0) : dilogKernel t = -Real.log (1 - t) / t := by
   rw [dilogKernel, dslope_of_ne _ ht, slope_def_field]
@@ -76,6 +81,10 @@ theorem continuousAt_dilogKernel {t : ℝ} (ht : t < 1) : ContinuousAt dilogKern
 @[expose,
   dlmf 25.12.E2]
 def Real.dilog (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, dilogKernel t
+
+/-- The defining equation of `Real.dilog`. -/
+theorem Real.dilog_def (x : ℝ) :
+    Real.dilog x = ∫ t in (0 : ℝ)..x, dilogKernel t := rfl
 
 /-- The kernel is continuous on `(-∞, 1)`. -/
 theorem continuousOn_dilogKernel : ContinuousOn dilogKernel (Iio 1) :=

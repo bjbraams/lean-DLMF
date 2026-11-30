@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Basic.Polynomials
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.NumberTheory.Bernoulli
 import DLMFMathlib.NumberTheory.BernoulliMoments
 import DLMFMathlib.LinearAlgebra.Matrix.PolynomialMoments
 import DLMFMathlib.LinearAlgebra.Matrix.HilbertDeterminant
@@ -20,6 +19,11 @@ The Hilbert determinant formula then gives DLMF 24.14.11.
 
 The proof uses the generic Bernoulli moment functional and mixed monic basis change
 from `DLMFMathlib`, with Mathlib's monic Pochhammer polynomials and determinant scaling APIs.
+
+## Main results
+
+* `det_hankel_bernoulli`: DLMF 24.14.11: the Hankel determinant `det[B_{r+s}]_{r,s = 0}^{n}` equals
+  `(-1)^{n(n+1)/2} (∏_{k = 1}^n k!)⁶ / ∏_{k = 1}^{2n+1} k!`.
 -/
 
 public noncomputable section

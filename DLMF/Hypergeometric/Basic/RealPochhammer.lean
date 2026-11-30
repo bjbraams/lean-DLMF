@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Basic.Pochhammer
-public import DLMF.Hypergeometric.Basic.GaussSeries
-public import DLMF.Hypergeometric.Basic.SpecialValues
 
 /-!
 # Pochhammer symbols of real arguments
@@ -30,7 +28,7 @@ noncomputable section
 
 namespace DLMF.Hypergeometric
 
-/-- Helper lemma for generating-function estimates. -/
+/-- The complex Pochhammer symbol at a real point is the real Pochhammer symbol: `(x)ₙ ∈ ℝ`. -/
 theorem pochhammer_ofReal (x : ℝ) (n : ℕ) :
     pochhammer (x : ℂ) n = ↑((ascPochhammer ℝ n).eval x) := by
   induction n with

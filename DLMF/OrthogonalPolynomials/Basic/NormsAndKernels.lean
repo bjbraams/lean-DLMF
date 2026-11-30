@@ -6,10 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.General
-public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 
 /-!
 # Squared norms, kernels and moments of orthogonal polynomials
@@ -64,22 +62,39 @@ namespace DLMF.OrthogonalPolynomials
 def squaredNorm (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) : ℝ :=
   ∫ x, (p n).eval x ^ 2 ∂μ
 
+/-- `squaredNorm` unfolds to its defining formula. -/
+theorem squaredNorm_def (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) :
+    squaredNorm μ p n = ∫ x, (p n).eval x ^ 2 ∂μ := rfl
+
 /-- The Christoffel–Darboux kernel `K_n(x, y) = ∑_{k ≤ n} p_k(x) p_k(y)/h_k` (DLMF 18.2.12). -/
 @[expose,
   dlmf 18.2.E12]
 def christoffelDarbouxKernel (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) (x y : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1), (p k).eval x * (p k).eval y / squaredNorm μ p k
 
+/-- `christoffelDarbouxKernel` unfolds to its defining formula. -/
+theorem christoffelDarbouxKernel_def (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) (x y : ℝ) :
+    christoffelDarbouxKernel μ p n x y =
+      ∑ k ∈ Finset.range (n + 1), (p k).eval x * (p k).eval y / squaredNorm μ p k := rfl
+
 /-- The `n`-th moment `∫ xⁿ dμ` (DLMF 18.2.26). -/
 @[expose,
   dlmf 18.2.E26]
 def moment (μ : Measure ℝ) (n : ℕ) : ℝ := ∫ x, x ^ n ∂μ
+
+/-- `moment` unfolds to its defining formula. -/
+theorem moment_def (μ : Measure ℝ) (n : ℕ) :
+    moment μ n = ∫ x, x ^ n ∂μ := rfl
 
 /-- The Hankel determinant `det (μ_{i+j})_{i,j<n}` (DLMF 18.2.27). -/
 @[expose,
   dlmf 18.2.E27]
 def hankelDeterminant (μ : Measure ℝ) (n : ℕ) : ℝ :=
   Matrix.det (fun i j : Fin n => moment μ (i.val + j.val))
+
+/-- `hankelDeterminant` unfolds to its defining formula. -/
+theorem hankelDeterminant_def (μ : Measure ℝ) (n : ℕ) :
+    hankelDeterminant μ n = Matrix.det (fun i j : Fin n => moment μ (i.val + j.val)) := rfl
 
 /-- The coefficient of degree `n` in `X p_n`, expanded in the OP basis. -/
 @[expose,
@@ -88,8 +103,15 @@ def recurrenceDiagonal {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) (n : ℕ) : ℝ :=
   h.basis.repr (X * p n) n
 
-/-- Identity under the stated parameter and domain assumptions: `∫ x, (p m).eval x * (p n).eval x
-∂μ = if m = n then squaredNorm μ p n else 0`. -/
+/-- `recurrenceDiagonal` unfolds to its defining formula. -/
+theorem recurrenceDiagonal_def {μ : Measure ℝ} {p : ℕ → ℝ[X]}
+  (h : IsOrthogonalPolynomials μ p) (n : ℕ) :
+    recurrenceDiagonal h n =
+      h.basis.repr (X * p n) n := rfl
+
+/-- Orthogonality relation: the integral of `p_m p_n` is `h_n` when `m = n` and `0` otherwise, for
+`IsOrthogonalPolynomials μ p` (DLMF §18.2, after (18.2.5)): `∫ x, (p m).eval x * (p n).eval x ∂μ
+= if m = n then squaredNorm μ p n else 0`. -/
 @[dlmf 18.2.E5_5]
 theorem integral_product {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
     (m n : ℕ) :
@@ -99,8 +121,9 @@ theorem integral_product {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogon
     simp [squaredNorm, pow_two]
   · simp [hmn, h.2.2.2 m n hmn]
 
-/-- Identity under the stated parameter and domain assumptions: `recurrenceDiagonal h n = (∫ x, x
-* (p n).eval x ^ 2 ∂μ) / squaredNorm μ p n`. -/
+/-- The diagonal recurrence coefficient as a normalized first moment of `p_n²`, for
+`IsOrthogonalPolynomials μ p` (DLMF 18.2.11): `recurrenceDiagonal h n = (∫ x, x * (p n).eval x ^
+2 ∂μ) / squaredNorm μ p n`. -/
 @[dlmf 18.2.E11]
 theorem recurrenceDiagonal_eq_integral
     {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
@@ -175,7 +198,8 @@ theorem integral_mul_kernel {μ : Measure ℝ} {p : ℕ → ℝ[X]}
   · intro k _
     exact (hf.integrable_mul (h.memLp_eval (p k))).const_mul _
 
-/-- Identity under the stated parameter and domain assumptions: `∫ y, f.eval y *
+/-- The Christoffel–Darboux kernel of degree `n` reproduces polynomials of degree at most `n`, for
+`IsOrthogonalPolynomials μ p` and `f.degree ≤ n` (DLMF §18.2, after (18.2.12)): `∫ y, f.eval y *
 christoffelDarbouxKernel μ p n x y ∂μ = f.eval x`. -/
 @[dlmf 18.2.E12_5]
 theorem kernel_reproduces {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
@@ -192,9 +216,10 @@ theorem kernel_reproduces {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogo
   dsimp [squaredNorm]
   field_simp [ne_of_gt (h.2.2.1 k)]
 
-/-- Identity under the stated parameter and domain assumptions: `christoffelDarbouxKernel μ p n x
-x = (p n).leadingCoeff / (squaredNorm μ p n * (p (n + 1)).leadingCoeff) * ((derivative (p (n +
-1))).eval x * (p n).eval x - (derivative (p n)).eval x * (p (n + 1)).eval x)`. -/
+/-- The confluent Christoffel–Darboux formula on the diagonal, for `IsOrthogonalPolynomials μ p`
+(DLMF 18.2.13): `christoffelDarbouxKernel μ p n x x = (p n).leadingCoeff / (squaredNorm μ p n *
+(p (n + 1)).leadingCoeff) * ((derivative (p (n + 1))).eval x * (p n).eval x - (derivative (p
+n)).eval x * (p (n + 1)).eval x)`. -/
 @[dlmf 18.2.E13]
 theorem christoffel_darboux_diagonal
     {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
@@ -231,9 +256,9 @@ theorem christoffel_darboux_diagonal
   rw [hK] at hd
   simpa [A, mul_comm, mul_left_comm, mul_assoc] using hd
 
-/-- Identity under the stated parameter and domain assumptions: `christoffelDarbouxKernel μ p (n +
-1) x y - christoffelDarbouxKernel μ p n x y = (p (n + 1)).eval x * (p (n + 1)).eval y /
-squaredNorm μ p (n + 1)`. -/
+/-- Consecutive Christoffel–Darboux kernels differ by the normalized term `p_{n+1}(x) p_{n+1}(y) /
+h_{n+1}` (DLMF 18.2.16): `christoffelDarbouxKernel μ p (n + 1) x y - christoffelDarbouxKernel μ
+p n x y = (p (n + 1)).eval x * (p (n + 1)).eval y / squaredNorm μ p (n + 1)`. -/
 @[dlmf 18.2.E16]
 theorem kernel_difference (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) (x y : ℝ) :
     christoffelDarbouxKernel μ p (n + 1) x y - christoffelDarbouxKernel μ p n x y =
@@ -241,7 +266,8 @@ theorem kernel_difference (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) (x y
   simp only [christoffelDarbouxKernel, Finset.sum_range_succ]
   ring
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < hankelDeterminant μ n`. -/
+/-- The Hankel moment determinants of an orthogonality measure are positive, for
+`IsOrthogonalPolynomials μ p` (DLMF 18.2.27): `0 < hankelDeterminant μ n`. -/
 @[dlmf 18.2.E27]
 theorem hankelDeterminant_pos {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
     (n : ℕ) :
@@ -287,8 +313,9 @@ theorem hankelDeterminant_pos {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrt
     simpa using this
   exact h.integral_eval_sq_pos hq0 hdeg
 
-/-- Identity under the stated parameter and domain assumptions: `h.basis.repr (X * p (n + 1)) n =
-squaredNorm μ p (n + 1) / squaredNorm μ p n`. -/
+/-- For monic orthogonal polynomials the off-diagonal recurrence coefficient is the ratio `h_{n+1} /
+h_n`, for `IsOrthogonalPolynomials μ p` and `∀ n, (p n).Monic` (DLMF §18.2, after (18.2.11)):
+`h.basis.repr (X * p (n + 1)) n = squaredNorm μ p (n + 1) / squaredNorm μ p n`. -/
 @[dlmf 18.2.E11_4]
 theorem monic_squaredNorm_ratio {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
     (hmonic : ∀ n, (p n).Monic) (n : ℕ) :
@@ -308,6 +335,10 @@ theorem monic_squaredNorm_ratio {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsO
 def firstWeightedSquaredNorm (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) : ℝ :=
   ∫ x, x * (p n).eval x ^ 2 ∂μ
 
+/-- `firstWeightedSquaredNorm` unfolds to its defining formula. -/
+theorem firstWeightedSquaredNorm_def (μ : Measure ℝ) (p : ℕ → ℝ[X]) (n : ℕ) :
+    firstWeightedSquaredNorm μ p n = ∫ x, x * (p n).eval x ^ 2 ∂μ := rfl
+
 /-- The Hankel determinant with its last column shifted by one, `0` at `n = 0`
 (DLMF 18.2.28). -/
 @[expose,
@@ -316,11 +347,23 @@ def shiftedHankelDeterminant (μ : Measure ℝ) (n : ℕ) : ℝ :=
   if n = 0 then 0 else
     Matrix.det (fun i j : Fin n => moment μ (i.val + if j.val + 1 = n then n else j.val))
 
+/-- `shiftedHankelDeterminant` unfolds to its defining formula. -/
+theorem shiftedHankelDeterminant_def (μ : Measure ℝ) (n : ℕ) :
+    shiftedHankelDeterminant μ n =
+      if n = 0 then 0 else
+          Matrix.det (fun i j : Fin n => moment μ (i.val + if j.val + 1 = n then n else j.val)) :=
+  rfl
+
 /-- The Poisson kernel `∑ p_n(x) p_n(y)/h_n zⁿ` (DLMF 18.2.41). -/
 @[expose,
   dlmf 18.2.E41]
 def poissonKernel (μ : Measure ℝ) (p : ℕ → ℝ[X]) (z x y : ℝ) : ℝ :=
   ∑' n : ℕ, (p n).eval x * (p n).eval y / squaredNorm μ p n * z ^ n
+
+/-- `poissonKernel` unfolds to its defining formula. -/
+theorem poissonKernel_def (μ : Measure ℝ) (p : ℕ → ℝ[X]) (z x y : ℝ) :
+    poissonKernel μ p z x y = ∑' n : ℕ, (p n).eval x * (p n).eval y / squaredNorm μ p n * z ^ n :=
+  rfl
 
 /-- The Szegő integrability condition on `(-1,1)`, with positivity stated
 explicitly so that totalized `Real.log 0` cannot mask a zero weight. -/
@@ -331,14 +374,27 @@ def IsSzegoWeight (w : ℝ → ℝ) : Prop :=
   Integrable (fun x => |Real.log (w x)| / Real.sqrt (1 - x ^ 2))
     (volume.restrict (Set.Ioo (-1 : ℝ) 1))
 
+/-- The defining condition of `IsSzegoWeight`. -/
+theorem isSzegoWeight_iff (w : ℝ → ℝ) :
+    IsSzegoWeight w ↔
+      (∀ᵐ x ∂(volume.restrict (Set.Ioo (-1 : ℝ) 1)), 0 < w x) ∧
+        Integrable (fun x => |Real.log (w x)| / Real.sqrt (1 - x ^ 2))
+          (volume.restrict (Set.Ioo (-1 : ℝ) 1)) := Iff.rfl
+
 /-- The Nevai class `M(a, b)`: `√β_n → a/2` and `α_n → b` (DLMF 18.2.40). -/
 @[expose,
   dlmf 18.2.E40]
 def IsNevaiClass (a b : ℝ) (α β : ℕ → ℝ) : Prop :=
   Tendsto (fun n => Real.sqrt (β n)) atTop (𝓝 (a / 2)) ∧ Tendsto α atTop (𝓝 b)
 
-/-- Identity under the stated parameter and domain assumptions: `∫ y, f y *
-christoffelDarbouxKernel μ p n x y ∂μ = 0`. -/
+/-- The defining condition of `IsNevaiClass`. -/
+theorem isNevaiClass_iff (a b : ℝ) (α β : ℕ → ℝ) :
+    IsNevaiClass a b α β ↔
+      Tendsto (fun n => Real.sqrt (β n)) atTop (𝓝 (a / 2)) ∧ Tendsto α atTop (𝓝 b) := Iff.rfl
+
+/-- The Christoffel–Darboux kernel annihilates every square-integrable function orthogonal to `p_0,
+…, p_n`, for `IsOrthogonalPolynomials μ p`, `MemLp f 2 μ` and `∀ k ≤ n, ∫ y, f y * (p k).eval y
+∂μ = 0` (DLMF §18.2, after (18.2.12)): `∫ y, f y * christoffelDarbouxKernel μ p n x y ∂μ = 0`. -/
 @[dlmf 18.2.E12_5]
 theorem kernel_annihilates {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
     {f : ℝ → ℝ} (hf : MemLp f 2 μ) (n : ℕ) (horth : ∀ k ≤ n, ∫ y, f y * (p k).eval y ∂μ = 0)
@@ -349,8 +405,10 @@ theorem kernel_annihilates {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthog
   intro k hk
   rw [horth k (Nat.le_of_lt_succ (Finset.mem_range.mp hk)), mul_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `∫ x, christoffelDarbouxKernel μ p
-n x y * christoffelDarbouxKernel μ p m x y * |y - x| ∂μ = 0`. -/
+/-- Kernel polynomials at a point `y` outside the support interval are orthogonal with respect to
+`|y - x| dμ`, for `IsOrthogonalPolynomials μ p`, `μ (Set.Icc a b)ᶜ = 0`, `y < a ∨ b < y` and `m
+≠ n` (DLMF 18.2.15): `∫ x, christoffelDarbouxKernel μ p n x y * christoffelDarbouxKernel μ p m x
+y * |y - x| ∂μ = 0`. -/
 @[dlmf 18.2.E15]
 theorem kernel_polynomials_orthogonal
     {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)

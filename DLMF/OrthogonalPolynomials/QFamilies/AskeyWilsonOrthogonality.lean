@@ -5,11 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.AskeyWilsonEquation
+import DLMF.OrthogonalPolynomials.Basic.AskeyWilsonEquation
 public import DLMF.QHypergeometric.Basic.PairedShiftedFactorial
+public import DLMF.OrthogonalPolynomials.Basic.QFamilies
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import DLMF.QSeries.Basic.ProductAnalyticity
 import DLMFMathlib.Analysis.Complex.CircleIntegral
-import Mathlib.Tactic
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Tactic.Polynomial.Basic
 
 /-!
 # Askey–Wilson orthogonality from its spectral equation

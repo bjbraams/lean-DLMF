@@ -7,10 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Meromorphic.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
-public import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
 # Meromorphic equations admitting a separated scaling
@@ -22,7 +19,7 @@ meromorphic at an irregular singularity. Source: Olver, *Asymptotics and Special
 Functions*, Chapter 12, Theorem 14.1, pp. 475–476.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology

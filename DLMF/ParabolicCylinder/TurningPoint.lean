@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Zeros
-public import DLMF.ParabolicCylinder.Uniform
-public import DLMF.ParabolicCylinder.RealZeros
+public import DLMF.Airy.Zeros.RealAndAi
+public import DLMF.ParabolicCylinder.Uniform.ExpansionData
+import DLMF.ParabolicCylinder.RealZeros
 
 /-!
 # Turning-point expansions and large-parameter zeros of parabolic cylinder functions
@@ -29,7 +29,8 @@ expansions of the real zeros for large parameter (DLMF 12.11.4–12.11.9).
 * `pcf_parameter_scaling`: the scaled form of Weber's equation (DLMF 12.10.1–12.10.2).
 * `pcf_airy_uniform`: uniform Airy-type expansions (DLMF 12.10.35–12.10.38).
 * `pcfZeroP1_limit`: the removable limit defining `pcfZeroP1` (DLMF 12.11.6).
-* `pcf_real_zero_expansion_4`, `pcf_real_zero_expansion_7`: the zero expansions
+* `parabolicCylinderU_real_zeros_expansion`, `parabolicCylinderUDeriv_real_zeros_expansion`: the
+  zero expansions
   DLMF 12.11.4–12.11.5 and 12.11.7–12.11.8.
 * `pcfFirstZero_expansion`, `pcfFirstZero_coefficients`: the expansion of the largest zero
   and the structure of its coefficients (DLMF 12.11.9).
@@ -66,8 +67,8 @@ theorem iteratedDeriv_two_comp_const_mul {f : ℂ → ℂ} (hf : Differentiable 
     iteratedDeriv_one, d1, d2]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv 2 (fun t : ℂ => f
-(μ*t*Real.sqrt 2)) t=(μ:ℂ)^4*(t^2+s)*f (μ*t*Real.sqrt 2)`. -/
+/-- DLMF 12.10.1–12.10.2: if `f` solves `f'' = (z²/4 + sμ²/2) f`, then `w(t) = f(μt√2)` solves `w''
+= μ⁴ (t² + s) w`. -/
 @[dlmf 12.10.E1, dlmf 12.10.E2]
 theorem pcf_parameter_scaling (μ : ℝ) (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     (hf2 : Differentiable ℂ (deriv f)) (s : ℂ)
@@ -133,7 +134,9 @@ def pcfDescendingZero (a : ℝ) (isDeriv : Bool) (s : ℕ) : ℝ :=
       ({y : ℝ | x < y ∧ F y=0}:Set ℝ).ncard=s-1)
 
 set_option maxHeartbeats 800000 in
-/-- The stated relation follows from the given hypotheses: `∀ᶠ μ : ℝ in atTop, let x`. -/
+/-- For each `s ≥ 1` and all sufficiently large `μ`, the `s`-th largest real zero `x` of `U(-μ²/2,
+·)` (of `U'(-μ²/2, ·)` when `isDeriv`) exists: `x` is a zero, the set of larger real zeros is finite
+and has exactly `s - 1` elements. -/
 theorem pcfDescendingZero_eventually (s : ℕ) (hs : 0 < s) (isDeriv : Bool) :
     ∀ᶠ μ : ℝ in atTop, let x:=pcfDescendingZero (-μ^2/2) isDeriv s;
         let F : ℝ → ℂ:=if isDeriv then fun x => parabolicCylinderUDeriv (-μ^2/2) x
@@ -270,8 +273,9 @@ private theorem inverseTaylorPoly_sub_one (w : ℝ) :
 end TurningPointCorrection
 
 open TurningPointCorrection in
-/-- The map `(fun u : ℝ => let t:=pcfInverseZeta u; (t^3-6*t)/(24*(t^2-1)^2)+5/(48*Real.sqrt
-((t^2-1)*u^3)))` tends to `(𝓝 (pcfZeroP1 ζ))` along `(𝓝[≠] ζ)`. -/
+/-- DLMF 12.11.6: for `ζ > -(3π/4)^{2/3}`, `p₁(ζ)` is the limit as `u → ζ`, `u ≠ ζ`, of `(t³ -
+6t)/(24(t² - 1)²) + 5/(48 √((t² - 1)u³))` with `t = t(u)`, which gives the value at the removable
+singularity `ζ = 0`. -/
 @[dlmf 12.11.E6]
 theorem pcfZeroP1_limit {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
     Tendsto (fun u : ℝ => let t:=pcfInverseZeta u;
@@ -431,46 +435,52 @@ theorem pcfZeroP1_limit {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
     field_simp
     ring
 
-/-- Asymptotic bound with the indicated comparison function: `∃ p : ℕ → ℝ → ℝ, p 0=pcfInverseZeta
-∧ p 1=pcfZeroP1 ∧ ∀ s : ℕ, 0 < s → ∀ N : ℕ, (fun μ : ℝ => pcfDescendingZero (-μ^2/2) false
-s/(Real.sqrt 2*μ)-∑ j ∈ Finset.range N, p j (μ^(-4/3:ℝ)*airyAiZero s)/(μ^(4*j))) =O[atTop]
-(fun μ : ℝ => μ^(-(4*N:ℝ)))`. -/
+/-- DLMF 12.11.4–12.11.5: there are coefficient functions `p_j` with `p₀ = t(ζ)` and `p₁` of 12.11.6
+such that the `s`-th largest zero of `U(-μ²/2, ·)` satisfies `a_s/(√2 μ) ~ ∑_j p_j(μ^{-4/3}
+a_s)/μ^{4j}` as `μ → ∞`, with `a_s` the `s`-th zero of `Ai` and remainder `O(μ^{-4N})` after `N`
+terms. -/
 @[dlmf 12.11.E4, dlmf 12.11.E5]
-theorem pcf_real_zero_expansion_4  :
+theorem parabolicCylinderU_real_zeros_expansion  :
     ∃ p : ℕ → ℝ → ℝ, p 0=pcfInverseZeta ∧ p 1=pcfZeroP1 ∧ ∀ s : ℕ, 0 < s → ∀ N : ℕ,
         (fun μ : ℝ => pcfDescendingZero (-μ^2/2) false s/(Real.sqrt 2*μ)-∑ j ∈ Finset.range N,
         p j (μ^(-4/3:ℝ)*airyAiZero s)/(μ^(4*j))) =O[atTop] (fun μ : ℝ => μ^(-(4*N:ℝ))) := by
   sorry
 
-/-- Asymptotic bound with the indicated comparison function: `∃ p : ℕ → ℝ → ℝ, p 0=pcfInverseZeta
-∧ ∀ s : ℕ, 0 < s → ∀ N : ℕ, (fun μ : ℝ => pcfDescendingZero (-μ^2/2) true s/(Real.sqrt 2*μ)-∑
-j ∈ Finset.range N, p j (μ^(-4/3:ℝ)*airyAiDerivZero s)/(μ^(4*j))) =O[atTop] (fun μ : ℝ =>
-μ^(-(4*N:ℝ)))`. -/
+/-- DLMF 12.11.7–12.11.8: there are coefficient functions `p_j` with `p₀ = t(ζ)` such that the
+`s`-th largest zero of `U'(-μ²/2, ·)` satisfies `a'_s/(√2 μ) ~ ∑_j p_j(μ^{-4/3} a'_s)/μ^{4j}` as `μ
+→ ∞`, with `a'_s` the `s`-th zero of `Ai'` and remainder `O(μ^{-4N})` after `N` terms. -/
 @[dlmf 12.11.E7, dlmf 12.11.E8]
-theorem pcf_real_zero_expansion_7  :
+theorem parabolicCylinderUDeriv_real_zeros_expansion  :
     ∃ p : ℕ → ℝ → ℝ, p 0=pcfInverseZeta ∧ ∀ s : ℕ, 0 < s → ∀ N : ℕ,
         (fun μ : ℝ => pcfDescendingZero (-μ^2/2) true s/(Real.sqrt 2*μ)-∑ j ∈ Finset.range N,
         p j (μ^(-4/3:ℝ)*airyAiDerivZero s)/(μ^(4*j))) =O[atTop] (fun μ : ℝ => μ^(-(4*N:ℝ))) := by
   sorry
 
-/-- Exact coefficients, rather than rounded decimals treated as exact asymptotic constants. -/
+/-- The coefficients of the expansion of the largest real zero of `U(-μ²/2, x)` in powers of
+`μ^{-4/3}` (DLMF 12.11.9), defined as the successive limits (`DLMF.Core.asymptoticCoeff`) of the
+normalized zero `a₁(-μ²/2)/(√2 μ)` written in the variable `v = μ^{2/3}`. Where one of these limits
+does not exist the value is a junk value; `pcfFirstZero_expansion` asserts that the expansion with
+these coefficients holds. -/
 @[expose,
   dlmf 12.11.E9]
 def pcfFirstZeroCoeff (k : ℕ) : ℂ :=
   asymptoticCoeff (fun v : ℝ =>
       ((pcfDescendingZero (-v^3/2) false 1/(Real.sqrt 2*v^(3/2:ℝ)):ℝ):ℂ)) (2*k)
 
-/-- Asymptotic bound with the indicated comparison function: `(fun μ : ℝ => (pcfDescendingZero
-(-μ^2/2) false 1/(Real.sqrt 2*μ):ℂ)-∑ j ∈ Finset.range N, pcfFirstZeroCoeff
-j*(μ:ℂ)^(-4*(j:ℂ)/3)) =O[atTop] (fun μ : ℝ => μ^(-4*(N:ℝ)/3))`. -/
+/-- DLMF 12.11.9: the largest zero `a₁` of `U(-μ²/2, ·)` satisfies `a₁/(√2 μ) ~ ∑_j cⱼ μ^{-4j/3}` as
+`μ → ∞`, with the coefficients `cⱼ = pcfFirstZeroCoeff j` and remainder `O(μ^{-4N/3})` after `N`
+terms. -/
 @[dlmf 12.11.E9]
 theorem pcfFirstZero_expansion (N : ℕ) :
     (fun μ : ℝ => (pcfDescendingZero (-μ^2/2) false 1/(Real.sqrt 2*μ):ℂ)-∑ j ∈ Finset.range N,
         pcfFirstZeroCoeff j*(μ:ℂ)^(-4*(j:ℂ)/3)) =O[atTop] (fun μ : ℝ => μ^(-4*(N:ℝ)/3)) := by
   sorry
 
-/-- Structural facts about the coefficients of DLMF 12.11.9. The decimal values of the
-coefficients printed there are numerical results and out of scope. -/
+/-- The leading coefficient of DLMF 12.11.9 is `1`, and all coefficients are real. This is weaker
+than DLMF, which prints decimal values of the coefficients (numerical results, out of scope);
+the substantive content, the existence of the expansion, is `pcfFirstZero_expansion`, and the
+realness claim is nearly definitional, since `pcfFirstZeroCoeff` is a limit of a real-valued
+function cast to `ℂ`. -/
 @[dlmf 12.11.E9]
 theorem pcfFirstZero_coefficients :
     pcfFirstZeroCoeff 0 = 1 ∧ ∀ k : ℕ, (pcfFirstZeroCoeff k).im = 0 := by

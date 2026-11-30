@@ -5,9 +5,25 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ExpIntegrals.AnalyticProperties
-public import DLMF.IncompleteGamma.Basic
-public import DLMF.IncompleteGamma.Regularized
+public import DLMF.IncompleteGamma.Basic.Definitions
+import DLMF.ExpIntegrals.AnalyticProperties
+import DLMF.Statistical.IncompleteGamma
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import DLMF.Confluent.Continuation
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Confluent.Recurrence.Derivatives
+import DLMF.Confluent.Recurrence.TricomiDerivatives
+import DLMF.Confluent.Recurrence.Contiguous
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Confluent.Regularized
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.Topology.Algebra.Module.Cardinality
+import Mathlib.Analysis.Complex.RemovableSingularity
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Continued incomplete Gamma functions: analytic and differential properties
@@ -37,7 +53,8 @@ derivatives from DLMF §§8.7–8.8.
 -/
 
 public noncomputable section
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
+open Complex
+open Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
 
@@ -59,8 +76,7 @@ theorem tricomiIncompleteGamma_hasSum_exponential (a z : ℂ) :
   rw [show a+1+k=a+k+1 by ring]
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`z*tricomiIncompleteGamma (a+1) z=tricomiIncompleteGamma a z-exp (-z)/Gamma (a+1)`. -/
+/-- DLMF 8.8.4: for all complex `a` and `z`, `z γ*(a+1, z) = γ*(a, z) - e^{-z}/Γ(a+1)`. -/
 @[dlmf 8.8.E4]
 theorem tricomiIncompleteGamma_recurrence (a z : ℂ) :
     z*tricomiIncompleteGamma (a+1) z=tricomiIncompleteGamma a z-exp (-z)/Gamma (a+1) := by
@@ -105,8 +121,7 @@ theorem regularizedIncompleteGammaQ_shift_up (n : ℕ) (a : ℂ) {z : ℂ} (hz :
   rw [regularizedIncompleteGammaQ, regularizedIncompleteGammaQ, regularizedGamma_shift_up n a hz]
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`tricomiIncompleteGamma a z=1/Gamma a*(∫ t : ℝ in 0..1, (t : ℂ)^(a-1)*exp (-z*t))`. -/
+/-- DLMF 8.2.7: for `Re a > 0` and every `z`, `γ*(a, z) = Γ(a)⁻¹ ∫₀¹ t^{a-1} e^{-zt} dt`. -/
 @[dlmf 8.2.E7]
 theorem tricomiIncompleteGamma_integral {a : ℂ} (ha : 0 < a.re) (z : ℂ) :
     tricomiIncompleteGamma a z=1/Gamma a*(∫ t : ℝ in 0..1, (t : ℂ)^(a-1)*exp (-z*t)) := by
@@ -121,8 +136,8 @@ theorem tricomiIncompleteGamma_integral {a : ℂ} (ha : 0 < a.re) (z : ℂ) :
   simp only [cpow_zero, mul_one]
   ring_nf
 
-/-- Identity under the stated parameter and domain assumptions:
-`lowerIncompleteGamma a z=primitive (fun t => t^(a-1)*exp (-t)) z`. -/
+/-- DLMF 8.2.1: for `Re a > 0` and `z` in the slit plane, `γ(a, z) = ∫₀^z t^{a-1} e^{-t} dt`
+along the segment from `0` to `z`, with the principal power. -/
 @[dlmf 8.2.E1]
 theorem lowerIncompleteGamma_segment_integral {a : ℂ} (ha : 0 < a.re) {z : ℂ} (hz : z ∈ slitPlane) :
     lowerIncompleteGamma a z=primitive (fun t => t^(a-1)*exp (-t)) z := by
@@ -469,8 +484,8 @@ theorem exp_eps_pi_I {ε : ℝ} (hε : ε=1 ∨ ε = -1) : exp (ε*π*I) = -1 :=
   · simp
   · simp [neg_mul]
 
-/-- Identity under the stated parameter and domain assumptions: `lowerIncompleteGammaOnLog a
-(w+2*π*m*I)=exp (2*π*m*I*a)*lowerIncompleteGammaOnLog a w`. -/
+/-- DLMF 8.2.8: for every `m ∈ ℤ`, continuing `γ(a, z)` once around the origin `m` times
+multiplies it by `e^{2πima}`: `γ(a, z e^{2πim}) = e^{2πima} γ(a, z)` on the logarithmic plane. -/
 @[dlmf 8.2.E8]
 theorem lowerIncompleteGammaOnLog_monodromy (w : ℂ) (m : ℤ) {a : ℂ} :
     lowerIncompleteGammaOnLog a (w+2*π*m*I)=exp (2*π*m*I*a)*lowerIncompleteGammaOnLog a w := by
@@ -480,8 +495,8 @@ theorem lowerIncompleteGammaOnLog_monodromy (w : ℂ) (m : ℤ) {a : ℂ} :
   rw [show a*(w+2*π*m*I)=2*π*m*I*a+a*w by ring, exp_add]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `upperIncompleteGammaOnLog a
-(w+2*π*m*I)=exp (2*π*m*I*a)*upperIncompleteGammaOnLog a w+(1-exp (2*π*m*I*a))*Gamma a`. -/
+/-- DLMF 8.2.9: for `a ∉ {0, -1, -2, …}` and every `m ∈ ℤ`, on the logarithmic plane
+`Γ(a, z e^{2πim}) = e^{2πima} Γ(a, z) + (1 - e^{2πima}) Γ(a)`. -/
 @[dlmf 8.2.E9]
 theorem upperIncompleteGammaOnLog_monodromy (w : ℂ) (m : ℤ) {a : ℂ} (ha : ∀ n : ℕ, a ≠ -n) :
     upperIncompleteGammaOnLog a (w+2*π*m*I)=exp (2*π*m*I*a)*upperIncompleteGammaOnLog a
@@ -505,8 +520,8 @@ theorem upperIncompleteGammaOnLog_monodromy_limit (w : ℂ) (m : ℤ) (n : ℕ) 
   filter_upwards [eventually_nhdsNE_neg_nat_ne n] with a ha
   exact upperIncompleteGammaOnLog_monodromy w m ha
 
-/-- Identity under the stated parameter and domain assumptions: `upperIncompleteGammaOnLog a
-(w+ε*π*I)=Gamma a*(1-exp (a*w+ε*π*I*a)*tricomiIncompleteGamma a (-exp w))`. -/
+/-- DLMF 8.2.11: for `a ∉ {0, -1, -2, …}` and `ε = ±1`, on the logarithmic plane
+`Γ(a, z e^{επi}) = Γ(a) (1 - z^a e^{επia} γ*(a, -z))` at `z = e^w`, with `z^a = e^{aw}`. -/
 @[dlmf 8.2.E11]
 theorem upperIncompleteGammaOnLog_halfTurn (w : ℂ) {a : ℂ} (ha : ∀ n : ℕ, a ≠ -n) {ε : ℝ}
     (hε : ε=1 ∨ ε = -1) :
@@ -516,9 +531,8 @@ theorem upperIncompleteGammaOnLog_halfTurn (w : ℂ) {a : ℂ} (ha : ∀ n : ℕ
       exp_eps_pi_I hε]
   ring_nf
 
-/-- Identity under the stated parameter and domain assumptions:
-`exp (-π*I*a)*upperIncompleteGammaOnLog a (w+π*I)-exp (π*I*a)*upperIncompleteGammaOnLog a (w-π*I) =
--2*π*I/Gamma (1-a)`. -/
+/-- DLMF 8.2.10: for all complex `a` and `z = e^w`, on the logarithmic plane
+`e^{-πia} Γ(a, z e^{πi}) - e^{πia} Γ(a, z e^{-πi}) = -2πi/Γ(1-a)`. -/
 @[dlmf 8.2.E10]
 theorem upperIncompleteGammaOnLog_jump (a w : ℂ) :
     exp (-π*I*a)*upperIncompleteGammaOnLog a (w+π*I)-exp
@@ -686,9 +700,8 @@ theorem upperIncompleteGamma_scaled_ode (a : ℂ) {z : ℂ} (hz : z ∈ slitPlan
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`z*deriv (deriv (tricomiIncompleteGamma a)) z+(a+1+z)*deriv (tricomiIncompleteGamma a)
-z+a*tricomiIncompleteGamma a z=0`. -/
+/-- DLMF 8.2.14: `w = γ*(a, z)` satisfies `z w'' + (a + 1 + z) w' + a w = 0` for all complex
+`a` and `z`. -/
 @[dlmf 8.2.E14]
 theorem tricomiIncompleteGamma_ode (a z : ℂ) :
     z*deriv (deriv (tricomiIncompleteGamma a)) z+(a+1+z)*deriv (tricomiIncompleteGamma a)

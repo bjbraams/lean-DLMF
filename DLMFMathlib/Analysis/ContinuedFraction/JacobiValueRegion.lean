@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ContinuedFraction.Convergence
-public import Mathlib.Analysis.Complex.Basic
 
+public import DLMFMathlib.Analysis.ContinuedFraction.ConvergenceCriteria
 /-!
 # Value regions of Jacobi continued fractions
 
@@ -17,7 +17,7 @@ are bounded by `‖a₀‖/(d₀ |Im z|)`. Bounds outside the real interval foll
 dominance when `d_k ≥ c_k + c_{k+1}`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset
 open scoped Topology

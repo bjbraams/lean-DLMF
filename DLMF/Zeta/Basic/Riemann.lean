@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Functions attached to the Riemann zeta function (DLMF Chapter 25)
@@ -47,6 +46,12 @@ constant `γₙ` (DLMF 25.2.5). -/
 def stieltjesSeq (n m : ℕ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 m, Real.log k ^ n / k - Real.log m ^ (n + 1) / (n + 1)
 
+/-- The defining formula of `stieltjesSeq`. -/
+theorem stieltjesSeq_def (n m : ℕ) :
+    stieltjesSeq n m =
+      ∑ k ∈ Finset.Icc 1 m, Real.log k ^ n / k - Real.log m ^ (n + 1) / (n + 1) :=
+  rfl
+
 /-- DLMF 25.2.5: the Stieltjes constants `γₙ = lim_{m→∞} (∑_{k=1}^{m} (ln k)ⁿ/k -
 (ln m)^{n+1}/(n+1))`, as the `limUnder` of `stieltjesSeq n`; the limit exists by
 `tendsto_stieltjesSeq`. -/
@@ -54,6 +59,12 @@ def stieltjesSeq (n m : ℕ) : ℝ :=
   dlmf 25.2.E5]
 def stieltjesConstant (n : ℕ) : ℝ :=
   limUnder atTop (stieltjesSeq n)
+
+/-- The defining formula of `stieltjesConstant`. -/
+theorem stieltjesConstant_def (n : ℕ) :
+    stieltjesConstant n =
+      limUnder atTop (stieltjesSeq n) :=
+  rfl
 
 /-- DLMF 25.4.4: Riemann's `ξ`-function `ξ(s) = ½ s(s-1) Γ(s/2) π^{-s/2} ζ(s)`, defined as the
 entire function `½ s(s-1) Λ₀(s) + ½`, where `Λ₀ = completedRiemannZeta₀` is Mathlib's entire
@@ -70,11 +81,23 @@ def riemannXi (s : ℂ) : ℂ :=
 def reflectionConst : ℂ :=
   -(Real.log (2 * π) : ℂ) - π * I / 2
 
+/-- The defining formula of `reflectionConst`. -/
+theorem reflectionConst_def :
+    reflectionConst =
+      -(Real.log (2 * π) : ℂ) - π * I / 2 :=
+  rfl
+
 /-- DLMF 25.9.2: `χ(s) = π^{s-½} Γ(½ - s/2) / Γ(s/2)`. -/
 @[expose,
   dlmf 25.9.E2]
 def riemannChi (s : ℂ) : ℂ :=
   (π : ℂ) ^ (s - 1 / 2) * Gamma (1 / 2 - s / 2) / Gamma (s / 2)
+
+/-- The defining formula of `riemannChi`. -/
+theorem riemannChi_def (s : ℂ) :
+    riemannChi s =
+      (π : ℂ) ^ (s - 1 / 2) * Gamma (1 / 2 - s / 2) / Gamma (s / 2) :=
+  rfl
 
 /-- DLMF 25.10.2: the Riemann–Siegel theta function `θ(t) = ph Γ(¼ + ½it) - ½ t ln π`, with the
 principal value of the phase (`Complex.arg`), as DLMF prescribes. -/
@@ -83,10 +106,22 @@ principal value of the phase (`Complex.arg`), as DLMF prescribes. -/
 def riemannSiegelTheta (t : ℝ) : ℝ :=
   arg (Gamma (1 / 4 + t / 2 * I)) - t / 2 * Real.log π
 
+/-- The defining formula of `riemannSiegelTheta`. -/
+theorem riemannSiegelTheta_def (t : ℝ) :
+    riemannSiegelTheta t =
+      arg (Gamma (1 / 4 + t / 2 * I)) - t / 2 * Real.log π :=
+  rfl
+
 /-- DLMF 25.10.1: `Z(t) = e^{iθ(t)} ζ(½ + it)`. -/
 @[expose,
   dlmf 25.10.E1]
 def riemannSiegelZ (t : ℝ) : ℂ :=
   cexp (I * riemannSiegelTheta t) * riemannZeta (1 / 2 + t * I)
+
+/-- The defining formula of `riemannSiegelZ`. -/
+theorem riemannSiegelZ_def (t : ℝ) :
+    riemannSiegelZ t =
+      cexp (I * riemannSiegelTheta t) * riemannZeta (1 / 2 + t * I) :=
+  rfl
 
 end DLMF.Zeta

@@ -6,8 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Painleve.Backlund
-public import DLMF.Airy.Properties
-public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Meromorphic.Basic
+public import DLMF.Airy.Basic.Definitions
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Order.Interval.Finset.Box
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Airy solutions of Painlevé II at half-integral parameters
@@ -61,10 +65,18 @@ theorem isPIIOn_of_riccati {𝕜 : Type*} [RCLike 𝕜] {u : 𝕜 → 𝕜} {s :
 @[expose]
 def airySeed (k a b : ℂ) (z : ℂ) : ℂ := a * airyAi (k * z) + b * airyBi (k * z)
 
+/-- The defining equation of `airySeed`. -/
+theorem airySeed_def (k a b : ℂ) (z : ℂ) :
+    airySeed k a b z = a * airyAi (k * z) + b * airyBi (k * z) := rfl
+
 /-- The explicit derivative of the scaled Airy seed. -/
 @[expose]
 def airySeedDeriv (k a b : ℂ) (z : ℂ) : ℂ :=
   a * k * airyAiDeriv (k * z) + b * k * airyBiDeriv (k * z)
+
+/-- The defining equation of `airySeedDeriv`. -/
+theorem airySeedDeriv_def (k a b : ℂ) (z : ℂ) :
+    airySeedDeriv k a b z = a * k * airyAiDeriv (k * z) + b * k * airyBiDeriv (k * z) := rfl
 
 /-- Differentiation of the Airy seed. -/
 theorem hasDerivAt_airySeed (k a b z : ℂ) :
@@ -86,6 +98,10 @@ theorem hasDerivAt_airySeedDeriv {k : ℂ} (hk : k ^ 3 = -1 / 2) (a b z : ℂ) :
 /-- The Airy logarithmic derivative which solves `PII(1/2)`. -/
 @[expose]
 def airyPII (k a b : ℂ) (z : ℂ) : ℂ := airySeedDeriv k a b z / airySeed k a b z
+
+/-- The defining equation of `airyPII`. -/
+theorem airyPII_def (k a b : ℂ) (z : ℂ) :
+    airyPII k a b z = airySeedDeriv k a b z / airySeed k a b z := rfl
 
 /-- The Airy logarithmic derivative satisfies the Riccati equation off its poles. -/
 theorem hasDerivAt_airyPII {k : ℂ} (hk : k ^ 3 = -1 / 2) (a b : ℂ) {z : ℂ}
@@ -216,6 +232,11 @@ theorem exists_open_isPIIOn_airyPIIJet {k a b : ℂ} (hk : k ^ 3 = -1 / 2)
 @[expose]
 def airyPIIHierarchy (k a b : ℂ) (n : ℤ) (z : ℂ) : ℂ :=
   if 0 ≤ n then (airyPIIJet k a b n.toNat z).1 else -(airyPIIJet k a b (-n - 1).toNat z).1
+
+/-- The defining equation of `airyPIIHierarchy`. -/
+theorem airyPIIHierarchy_def (k a b : ℂ) (n : ℤ) (z : ℂ) :
+    airyPIIHierarchy k a b n z = if 0 ≤ n then (airyPIIJet k a b n.toNat z).1 else -(airyPIIJet k a
+        b (-n - 1).toNat z).1 := rfl
 
 /-- The explicitly constructed half-integer Airy hierarchy is globally meromorphic.
 This concerns these particular solutions, not the Painlevé property for arbitrary data. -/

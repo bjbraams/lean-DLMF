@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Carlson.Elliptic.Addition
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Carlson.Elliptic.Addition
 
 /-!
 # Bounds and integrability for the symmetric elliptic integrands

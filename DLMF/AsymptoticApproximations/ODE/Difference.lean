@@ -7,8 +7,9 @@ module
 
 public import DLMF.AsymptoticApproximations.ODE.Basic
 public import Mathlib.Algebra.Group.ForwardDiff
+public import DLMF.AsymptoticApproximations.Basics.Basic
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Difference equations (DLMF §2.9)

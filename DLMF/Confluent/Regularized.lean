@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.KummerProperties
-public import DLMF.Hypergeometric.Continuation
-public import DLMFMathlib.Analysis.Complex.ParameterContinuity
+public import DLMF.Confluent.Basic.KummerM
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMFMathlib.Analysis.Complex.ParameterContinuity
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Bounds
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # The regularized Kummer function as an entire function of its parameters
@@ -97,7 +103,7 @@ theorem norm_confluent_term_le_majorant {a b z : ℂ} {α : ℝ} (ha : ‖a‖ �
   rw [norm_regularizedConfluentSeries_apply_ofReal α N n hn, norm_mul, norm_div, norm_mul,
     norm_pow, Complex.norm_natCast]
   have hA : ‖pochhammer a n‖ ≤ ‖pochhammer (α : ℂ) n‖ := norm_ascPochhammer_eval_le ha n
-  have hG := norm_recip_Gamma_add_nat_le hre hm hΓ hn
+  have hG := norm_inv_Gamma_add_nat_le_inv_factorial_mul_inv hre hm hΓ hn
   have hf : (0 : ℝ) < n.factorial := by positivity
   have hf' : (0 : ℝ) < (n - N).factorial := by positivity
   calc ‖pochhammer a n‖ * ‖z‖ ^ n / n.factorial * ‖(Gamma (b + n))⁻¹‖
@@ -152,7 +158,7 @@ theorem analyticOnNhd_regularizedConfluent_comp {A B : ℂ → ℂ} (hA : Differ
     have hre : 1 ≤ (B w + N).re := by
       simp only [Complex.add_re, Complex.natCast_re] at hre0 ⊢
       linarith
-    simpa only [coe_nnnorm] using norm_confluent_term_le_majorant hAw.le hre hm (hV _ hVw).le hn
+    simpa only [coe_nnNorm] using norm_confluent_term_le_majorant hAw.le hre hm (hV _ hVw).le hn
 
 /-- `𝐌(a,b,z)` is entire in `b`. -/
 theorem analyticOnNhd_regularizedConfluent_b (a z : ℂ) :

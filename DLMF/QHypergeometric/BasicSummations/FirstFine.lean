@@ -6,6 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.BasicSummations.RogersFine
+import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Fine's first expansion
@@ -76,11 +85,21 @@ def weight (a b q z : ℂ) (n : ℕ) : ℂ :=
   qPochhammer (a * q) q n * qPochhammer (a * z * q / b) q n /
     qPochhammer (a * q / b) q n
 
+/-- The defining formula of `weight`. -/
+theorem weight_def (a b q z : ℂ) (n : ℕ) :
+    weight a b q z n = qPochhammer (a * q) q n * qPochhammer (a * z * q / b) q n /
+        qPochhammer (a * q / b) q n := rfl
+
 /-- The summands in the corrected first Fine expansion. -/
 @[expose]
 def term (a b q z : ℂ) (n : ℕ) : ℂ :=
   qPochhammer (a * q) q n * qPochhammer (a * z * q / b) q n * q ^ n /
     qPochhammer (a * q ^ 2 / b) q n
+
+/-- The defining formula of `term`. -/
+theorem term_def (a b q z : ℂ) (n : ℕ) :
+    term a b q z n = qPochhammer (a * q) q n * qPochhammer (a * z * q / b) q n * q ^ n /
+        qPochhammer (a * q ^ 2 / b) q n := rfl
 
 /-- The finite upper-iteration products converge to their infinite-product quotient. -/
 lemma tendsto_weight {a b q z : ℂ} (hq : ‖q‖ < 1)

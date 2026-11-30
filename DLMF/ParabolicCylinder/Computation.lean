@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.SpecialFunctions.ChebyshevSeries
-public import DLMF.ParabolicCylinder.ElementaryProperties
-public import DLMF.ParabolicCylinder.AsymptoticsZeros
-public import DLMFMathlib.Analysis.SpecialFunctions.ChebyshevSeriesDecay
+public import DLMF.ParabolicCylinder.Basic.Functions
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+import DLMF.ParabolicCylinder.ElementaryProperties
+import DLMF.ParabolicCylinder.AsymptoticsZeros
+import DLMFMathlib.Analysis.SpecialFunctions.ChebyshevSeriesDecay
+import DLMF.ParabolicCylinder.Basic.WeberEquation
 
 /-!
 # Chebyshev-series expansions of parabolic cylinder functions (DLMF §12.20)
@@ -166,17 +168,15 @@ private lemma parabolicCylinderUDeriv_real_decay (a : ℂ) (k : ℕ) :
         ring
 
 
-/-- DLMF 12.20: compactification of the half-line for the recessive solution. -/
-theorem parabolicCylinderU_chebyshev_infinite (a : ℂ) {lam : ℝ} (hlam : 0 < lam) :
-    ∃ c : ℕ → ℂ, Summable c ∧ ∀ x : ℝ, lam ≤ x →
-        HasSum (fun k : ℕ => c k*(Polynomial.Chebyshev.T ℂ (k:ℤ)).eval (1-2*(lam:ℂ)/x))
-        (parabolicCylinderU a x) := by
-  obtain ⟨X, hX⟩ : ∃ X : ℝ → ℝ, X = fun θ => 2 * lam / (1 - Real.cos θ) := ⟨_, rfl⟩
-  have hUc : Continuous (parabolicCylinderU a) := (parabolicCylinderU_entire a).continuous
-  have hU'c : Continuous (parabolicCylinderUDeriv a) := continuous_iff_continuousAt.mpr fun z =>
-    (hasDerivAt_parabolicCylinderUDeriv a z).continuousAt
-  have hcos : ∀ θ ∈ Ioc 0 π, Real.cos θ < 1 := fun θ hθ => by
-    have := Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl hθ.2 hθ.1; rwa [Real.cos_zero] at this
+/-- First and second derivatives of the coordinate `X θ = 2λ/(1 - cos θ)` of the
+compactification in 12.20, and `λ ≤ X θ`. -/
+private lemma chebyshevInfinite_coord {lam : ℝ} (hlam : 0 < lam) {X Y1 Y2 : ℝ → ℝ}
+    (hX : X = fun θ => 2 * lam / (1 - Real.cos θ))
+    (hY1 : Y1 = fun θ => -(Real.sin θ) * X θ ^ 2 / (2 * lam))
+    (hY2 : Y2 = fun θ => -(Real.cos θ) * X θ ^ 2 / (2 * lam) +
+      Real.sin θ ^ 2 * X θ ^ 3 / (2 * lam ^ 2))
+    {θ : ℝ} (hθ : Real.cos θ < 1) :
+    HasDerivAt X (Y1 θ) θ ∧ HasDerivAt Y1 (Y2 θ) θ ∧ lam ≤ X θ := by
   have hXd : ∀ θ, Real.cos θ < 1 →
       HasDerivAt X (-(Real.sin θ) * X θ ^ 2 / (2 * lam)) θ := by
     intro θ hθ
@@ -188,66 +188,70 @@ theorem parabolicCylinderU_chebyshev_infinite (a : ℂ) {lam : ℝ} (hlam : 0 < 
     convert h using 1
     field_simp
     ring
-  have hXge : ∀ θ, Real.cos θ < 1 → lam ≤ X θ := by
-    intro θ hθ
-    rw [hX]; dsimp only
-    rw [le_div_iff₀ (by linarith)]
-    nlinarith [Real.neg_one_le_cos θ]
-  obtain ⟨Y1, hY1⟩ : ∃ Y : ℝ → ℝ, Y = fun θ => -(Real.sin θ) * X θ ^ 2 / (2 * lam) := ⟨_, rfl⟩
-  obtain ⟨Y2, hY2⟩ : ∃ Y : ℝ → ℝ, Y = fun θ => -(Real.cos θ) * X θ ^ 2 / (2 * lam) +
-      Real.sin θ ^ 2 * X θ ^ 3 / (2 * lam ^ 2) := ⟨_, rfl⟩
-  have hXd' : ∀ θ, Real.cos θ < 1 → HasDerivAt X (Y1 θ) θ := by
-    intro θ hθ; rw [hY1]; exact hXd θ hθ
-  have hY1d : ∀ θ, Real.cos θ < 1 → HasDerivAt Y1 (Y2 θ) θ := by
-    intro θ hθ
-    have h := (((Real.hasDerivAt_sin θ).neg.mul ((hXd θ hθ).pow 2)).div_const (2 * lam))
+  refine ⟨by rw [hY1]; exact hXd θ hθ, ?_, ?_⟩
+  · have h := (((Real.hasDerivAt_sin θ).neg.mul ((hXd θ hθ).pow 2)).div_const (2 * lam))
     simp only [Pi.mul_apply, Pi.neg_apply, Pi.pow_apply] at h
     rw [hY1, hY2]
     convert h using 1
     field_simp
     ring
-  have hUd : ∀ θ, Real.cos θ < 1 →
-      HasDerivAt (fun θ => parabolicCylinderU a (X θ))
-          (parabolicCylinderUDeriv a (X θ) * Y1 θ) θ := by
-    intro θ hθ
-    have h := (hasDerivAt_parabolicCylinderU a (X θ)).comp_ofReal.scomp θ (hXd' θ hθ)
-    refine h.congr_deriv ?_
-    rw [real_smul, mul_comm]
-  have hU'd : ∀ θ, Real.cos θ < 1 →
+  · rw [hX]; dsimp only
+    rw [le_div_iff₀ (by linarith)]
+    nlinarith [Real.neg_one_le_cos θ]
+
+/-- The derivatives in `θ` of `U(a, X θ)` and of `U'(a, X θ) X'(θ)`, by the chain rule and the
+Weber equation. -/
+private lemma chebyshevInfinite_hasDerivAt_U (a : ℂ) {X Y1 Y2 : ℝ → ℝ} {θ : ℝ}
+    (hXd : HasDerivAt X (Y1 θ) θ) (hY1d : HasDerivAt Y1 (Y2 θ) θ) :
+    HasDerivAt (fun θ => parabolicCylinderU a (X θ))
+        (parabolicCylinderUDeriv a (X θ) * Y1 θ) θ ∧
       HasDerivAt (fun θ => parabolicCylinderUDeriv a (X θ) * Y1 θ)
         (((X θ : ℂ) ^ 2 / 4 + a) * parabolicCylinderU a (X θ) * Y1 θ * Y1 θ +
             parabolicCylinderUDeriv a (X θ) * Y2 θ) θ := by
-    intro θ hθ
-    have h1 := (hasDerivAt_parabolicCylinderUDeriv a (X θ)).comp_ofReal.scomp θ (hXd' θ hθ)
-    have h2 := (hY1d θ hθ).ofReal_comp
+  constructor
+  · have h := (hasDerivAt_parabolicCylinderU a (X θ)).comp_ofReal.scomp θ hXd
+    refine h.congr_deriv ?_
+    rw [real_smul, mul_comm]
+  · have h1 := (hasDerivAt_parabolicCylinderUDeriv a (X θ)).comp_ofReal.scomp θ hXd
+    have h2 := hY1d.ofReal_comp
     have h := h1.mul h2
     refine h.congr_deriv ?_
     rw [real_smul, Function.comp_apply]
     ring
-  -- growth of the coordinate and decay of the data at `θ = 0`
-  have hXlim : Tendsto X (𝓝[>] 0) atTop := by
-    have h1 : Tendsto (fun θ : ℝ => 1 - Real.cos θ) (𝓝[>] 0) (𝓝[>] 0) := by
-      refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-      · have : Tendsto (fun θ : ℝ => 1 - Real.cos θ) (𝓝 0) (𝓝 (1 - Real.cos 0)) :=
-          (continuous_const.sub Real.continuous_cos).tendsto 0
-        rw [Real.cos_zero, sub_self] at this
-        exact this.mono_left nhdsWithin_le_nhds
-      · filter_upwards [Ioo_mem_nhdsGT Real.pi_pos] with θ hθ
-        simpa using hcos θ ⟨hθ.1, hθ.2.le⟩
-    have h2 := (tendsto_inv_nhdsGT_zero.comp h1).const_mul_atTop (show 0 < 2 * lam by positivity)
-    rw [hX]
-    refine h2.congr fun θ => ?_
-    simp [div_eq_mul_inv]
-  have hA : Tendsto (fun x : ℝ => ‖parabolicCylinderUDeriv a x‖ * (x ^ 2 / (2 * lam)))
-      atTop (𝓝 0) := by
-    have h := (parabolicCylinderUDeriv_real_decay a 2).const_mul (1 / (2 * lam))
+
+/-- `cos θ < 1` on `(0, π]`. -/
+private lemma cos_lt_one_of_mem_Ioc {θ : ℝ} (hθ : θ ∈ Ioc 0 π) : Real.cos θ < 1 := by
+  have := Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl hθ.2 hθ.1; rwa [Real.cos_zero] at this
+
+/-- The coordinate `X θ = 2λ/(1 - cos θ)` tends to `+∞` as `θ → 0+`. -/
+private lemma chebyshevInfinite_tendsto_coord {lam : ℝ} (hlam : 0 < lam) {X : ℝ → ℝ}
+    (hX : X = fun θ => 2 * lam / (1 - Real.cos θ)) : Tendsto X (𝓝[>] 0) atTop := by
+  have h1 : Tendsto (fun θ : ℝ => 1 - Real.cos θ) (𝓝[>] 0) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · have : Tendsto (fun θ : ℝ => 1 - Real.cos θ) (𝓝 0) (𝓝 (1 - Real.cos 0)) :=
+        (continuous_const.sub Real.continuous_cos).tendsto 0
+      rw [Real.cos_zero, sub_self] at this
+      exact this.mono_left nhdsWithin_le_nhds
+    · filter_upwards [Ioo_mem_nhdsGT Real.pi_pos] with θ hθ
+      simpa using cos_lt_one_of_mem_Ioc ⟨hθ.1, hθ.2.le⟩
+  have h2 := (tendsto_inv_nhdsGT_zero.comp h1).const_mul_atTop (show 0 < 2 * lam by positivity)
+  rw [hX]
+  refine h2.congr fun θ => ?_
+  simp [div_eq_mul_inv]
+
+/-- Decay at `+∞` of the majorants of the two `θ`-derivatives in 12.20, from 12.9.1. -/
+private lemma chebyshevInfinite_decay (a : ℂ) {lam : ℝ} (hlam : 0 < lam) :
+    Tendsto (fun x : ℝ => ‖parabolicCylinderUDeriv a x‖ * (x ^ 2 / (2 * lam))) atTop (𝓝 0) ∧
+    Tendsto (fun x : ℝ => (x ^ 2 / 4 + ‖a‖) * ‖parabolicCylinderU a x‖ *
+      (x ^ 2 / (2 * lam)) ^ 2 +
+      ‖parabolicCylinderUDeriv a x‖ * (x ^ 2 / (2 * lam) + x ^ 3 / (2 * lam ^ 2))) atTop
+        (𝓝 0) := by
+  constructor
+  · have h := (parabolicCylinderUDeriv_real_decay a 2).const_mul (1 / (2 * lam))
     rw [mul_zero] at h
     refine h.congr fun x => ?_
     ring
-  have hB : Tendsto (fun x : ℝ => (x ^ 2 / 4 + ‖a‖) * ‖parabolicCylinderU a x‖ *
-      (x ^ 2 / (2 * lam)) ^ 2 +
-      ‖parabolicCylinderUDeriv a x‖ * (x ^ 2 / (2 * lam) + x ^ 3 / (2 * lam ^ 2))) atTop (𝓝 0) := by
-    have h := ((((parabolicCylinderU_real_decay a 6).const_mul (1 / (16 * lam ^ 2))).add
+  · have h := ((((parabolicCylinderU_real_decay a 6).const_mul (1 / (16 * lam ^ 2))).add
       ((parabolicCylinderU_real_decay a 4).const_mul (‖a‖ / (4 * lam ^ 2)))).add
       ((parabolicCylinderUDeriv_real_decay a 2).const_mul (1 / (2 * lam)))).add
       ((parabolicCylinderUDeriv_real_decay a 3).const_mul (1 / (2 * lam ^ 2)))
@@ -255,52 +259,175 @@ theorem parabolicCylinderU_chebyshev_infinite (a : ℂ) {lam : ℝ} (hlam : 0 < 
     refine h.congr fun x => ?_
     field_simp
     ring
-  have hbd1 : ∀ θ, Real.cos θ < 1 →
-      ‖parabolicCylinderUDeriv a (X θ) * Y1 θ‖ ≤ ‖parabolicCylinderUDeriv a (X θ)‖ *
-          (X θ ^ 2 / (2 * lam)) := by
-    intro θ hθ
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, hY1]
-    gcongr
+
+/-- Bounds for the two `θ`-derivatives in 12.20 by the majorants of
+`chebyshevInfinite_decay`. -/
+private lemma chebyshevInfinite_bounds (a : ℂ) {lam : ℝ} (hlam : 0 < lam) {X Y1 Y2 : ℝ → ℝ}
+    (hY1 : Y1 = fun θ => -(Real.sin θ) * X θ ^ 2 / (2 * lam))
+    (hY2 : Y2 = fun θ => -(Real.cos θ) * X θ ^ 2 / (2 * lam) +
+      Real.sin θ ^ 2 * X θ ^ 3 / (2 * lam ^ 2))
+    {θ : ℝ} (hX0 : 0 ≤ X θ) :
+    ‖parabolicCylinderUDeriv a (X θ) * Y1 θ‖ ≤ ‖parabolicCylinderUDeriv a (X θ)‖ *
+        (X θ ^ 2 / (2 * lam)) ∧
+    ‖((X θ : ℂ) ^ 2 / 4 + a) * parabolicCylinderU a (X θ) * Y1 θ * Y1 θ +
+          parabolicCylinderUDeriv a (X θ) * Y2 θ‖ ≤
+        (X θ ^ 2 / 4 + ‖a‖) * ‖parabolicCylinderU a (X θ)‖ * (X θ ^ 2 / (2 * lam)) ^ 2 +
+          ‖parabolicCylinderUDeriv a (X θ)‖ * (X θ ^ 2 / (2 * lam) + X θ ^ 3 / (2 * lam ^ 2)) := by
+  have hY1b : |Y1 θ| ≤ X θ ^ 2 / (2 * lam) := by
+    rw [hY1]; dsimp only
     rw [abs_div, abs_mul, abs_neg, abs_of_pos (by positivity : 0 < 2 * lam),
       abs_of_nonneg (by positivity : 0 ≤ X θ ^ 2)]
     gcongr
     exact mul_le_of_le_one_left (by positivity) (Real.abs_sin_le_one θ)
-  have hbd2 : ∀ θ, Real.cos θ < 1 →
-      ‖((X θ : ℂ) ^ 2 / 4 + a) * parabolicCylinderU a (X θ) * Y1 θ * Y1 θ +
-          parabolicCylinderUDeriv a (X θ) * Y2 θ‖ ≤
-        (X θ ^ 2 / 4 + ‖a‖) * ‖parabolicCylinderU a (X θ)‖ * (X θ ^ 2 / (2 * lam)) ^ 2 +
-          ‖parabolicCylinderUDeriv a (X θ)‖ * (X θ ^ 2 / (2 * lam) + X θ ^ 3 / (2 * lam ^ 2)) := by
-    intro θ hθ
-    have hX0 : 0 ≤ X θ := hlam.le.trans (hXge θ hθ)
-    have hY1b : |Y1 θ| ≤ X θ ^ 2 / (2 * lam) := by
-      rw [hY1]; dsimp only
-      rw [abs_div, abs_mul, abs_neg, abs_of_pos (by positivity : 0 < 2 * lam),
+  have hY2b : |Y2 θ| ≤ X θ ^ 2 / (2 * lam) + X θ ^ 3 / (2 * lam ^ 2) := by
+    rw [hY2]; dsimp only
+    refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [abs_div, abs_mul, abs_neg, abs_of_pos (by positivity : 0 < 2 * lam),
         abs_of_nonneg (by positivity : 0 ≤ X θ ^ 2)]
       gcongr
-      exact mul_le_of_le_one_left (by positivity) (Real.abs_sin_le_one θ)
-    have hY2b : |Y2 θ| ≤ X θ ^ 2 / (2 * lam) + X θ ^ 3 / (2 * lam ^ 2) := by
-      rw [hY2]; dsimp only
-      refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
-      · rw [abs_div, abs_mul, abs_neg, abs_of_pos (by positivity : 0 < 2 * lam),
-          abs_of_nonneg (by positivity : 0 ≤ X θ ^ 2)]
-        gcongr
-        exact mul_le_of_le_one_left (by positivity) (Real.abs_cos_le_one θ)
-      · rw [abs_div, abs_mul, abs_of_pos (by positivity : 0 < 2 * lam ^ 2),
-          abs_of_nonneg (by positivity : 0 ≤ X θ ^ 3), abs_of_nonneg (sq_nonneg _)]
-        gcongr
-        refine mul_le_of_le_one_left (by positivity) ?_
-        nlinarith [Real.sin_sq_add_cos_sq θ, sq_nonneg (Real.cos θ)]
-    have ha : ‖((X θ : ℂ) ^ 2 / 4 + a)‖ ≤ X θ ^ 2 / 4 + ‖a‖ := by
-      refine (norm_add_le _ _).trans (le_of_eq ?_)
-      rw [norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg hX0]
-      norm_num
-    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+      exact mul_le_of_le_one_left (by positivity) (Real.abs_cos_le_one θ)
+    · rw [abs_div, abs_mul, abs_of_pos (by positivity : 0 < 2 * lam ^ 2),
+        abs_of_nonneg (by positivity : 0 ≤ X θ ^ 3), abs_of_nonneg (sq_nonneg _)]
+      gcongr
+      refine mul_le_of_le_one_left (by positivity) ?_
+      nlinarith [Real.sin_sq_add_cos_sq θ, sq_nonneg (Real.cos θ)]
+  have ha : ‖((X θ : ℂ) ^ 2 / 4 + a)‖ ≤ X θ ^ 2 / 4 + ‖a‖ := by
+    refine (norm_add_le _ _).trans (le_of_eq ?_)
+    rw [norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg hX0]
+    norm_num
+  refine ⟨?_, ?_⟩
+  · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    gcongr
+  · refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
     · rw [norm_mul, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
       calc _ ≤ (X θ ^ 2 / 4 + ‖a‖) * ‖parabolicCylinderU a (X θ)‖ * (X θ ^ 2 / (2 * lam)) *
             (X θ ^ 2 / (2 * lam)) := by gcongr
         _ = _ := by ring
     · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
       gcongr
+
+/-- Continuity on `[-1, 1]` of `s ↦ U(a, 2λ/(1 - s))`, extended by `0` at `s = 1` (12.9.1). -/
+private lemma chebyshevInfinite_continuousOn (a : ℂ) {lam : ℝ} (hlam : 0 < lam) :
+    ContinuousOn (fun s : ℝ => if s < 1 then
+      parabolicCylinderU a ((2 * lam / (1 - s) : ℝ)) else 0) (Icc (-1) 1) := by
+  have hUc : Continuous (parabolicCylinderU a) := (parabolicCylinderU_entire a).continuous
+  set f : ℝ → ℂ := fun s => if s < 1 then
+      parabolicCylinderU a ((2 * lam / (1 - s) : ℝ)) else 0 with hf
+  intro s hs
+  rcases hs.2.lt_or_eq with h1 | rfl
+  · refine ContinuousAt.continuousWithinAt ?_
+    have hD : 1 - s ≠ 0 := by linarith
+    have hc : ContinuousAt (fun s : ℝ => parabolicCylinderU a ((2 * lam / (1 - s) : ℝ))) s :=
+      hUc.continuousAt.comp (continuous_ofReal.continuousAt.comp
+        (continuousAt_const.div (continuousAt_const.sub continuousAt_id) hD))
+    refine hc.congr ?_
+    filter_upwards [eventually_lt_nhds h1] with t ht
+    simp only [hf, ht, ↓reduceIte]
+  · refine (continuousWithinAt_Iio_iff_Iic.mp ?_).mono fun t ht => ht.2
+    have h1 : Tendsto (fun s : ℝ => 1 - s) (𝓝[<] 1) (𝓝[>] 0) := by
+      refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+      · have : Tendsto (fun s : ℝ => 1 - s) (𝓝 1) (𝓝 (1 - 1)) :=
+          (continuous_const.sub continuous_id).tendsto 1
+        rw [sub_self] at this
+        exact this.mono_left nhdsWithin_le_nhds
+      · filter_upwards [self_mem_nhdsWithin] with s hs
+        simpa using hs
+    have h2 : Tendsto (fun s : ℝ => 2 * lam / (1 - s)) (𝓝[<] 1) atTop := by
+      refine ((tendsto_inv_nhdsGT_zero.comp h1).const_mul_atTop
+        (show 0 < 2 * lam by positivity)).congr fun s => ?_
+      simp [div_eq_mul_inv]
+    have h3 : Tendsto (fun x : ℝ => parabolicCylinderU a x) atTop (𝓝 0) := by
+      rw [tendsto_zero_iff_norm_tendsto_zero]
+      simpa using parabolicCylinderU_real_decay a 0
+    rw [ContinuousWithinAt, show f 1 = 0 by simp [hf]]
+    refine (h3.comp h2).congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    simp only [Function.comp_apply, hf, show s < 1 from hs, ↓reduceIte]
+
+/-- Continuity of the second `θ`-derivative in 12.20 at a point with `cos θ < 1`. -/
+private lemma chebyshevInfinite_continuousAt_second (a : ℂ) {lam : ℝ} {X Y1 Y2 : ℝ → ℝ}
+    (hY2 : Y2 = fun θ => -(Real.cos θ) * X θ ^ 2 / (2 * lam) +
+      Real.sin θ ^ 2 * X θ ^ 3 / (2 * lam ^ 2))
+    {θ : ℝ} (hXd : HasDerivAt X (Y1 θ) θ) (hY1d : HasDerivAt Y1 (Y2 θ) θ) :
+    ContinuousAt (fun t => ((X t : ℂ) ^ 2 / 4 + a) * parabolicCylinderU a (X t) * Y1 t * Y1 t +
+      parabolicCylinderUDeriv a (X t) * Y2 t) θ := by
+  have hUc : Continuous (parabolicCylinderU a) := (parabolicCylinderU_entire a).continuous
+  have hU'c : Continuous (parabolicCylinderUDeriv a) := continuous_iff_continuousAt.mpr fun z =>
+    (hasDerivAt_parabolicCylinderUDeriv a z).continuousAt
+  have hY2c : ContinuousAt Y2 θ := by
+    have hXc := hXd.continuousAt
+    rw [hY2]
+    exact ((Real.continuous_cos.continuousAt.neg.mul (hXc.pow 2)).div_const _).add
+      (((Real.continuous_sin.continuousAt.pow 2).mul (hXc.pow 3)).div_const _)
+  have hXc : ContinuousAt (fun t => (X t : ℂ)) θ :=
+    continuous_ofReal.continuousAt.comp hXd.continuousAt
+  have hY1c : ContinuousAt (fun t => (Y1 t : ℂ)) θ :=
+    continuous_ofReal.continuousAt.comp hY1d.continuousAt
+  have hY2c' : ContinuousAt (fun t => (Y2 t : ℂ)) θ := continuous_ofReal.continuousAt.comp hY2c
+  have hUx : ContinuousAt (fun t => parabolicCylinderU a (X t)) θ := hUc.continuousAt.comp hXc
+  have hU'x : ContinuousAt (fun t => parabolicCylinderUDeriv a (X t)) θ :=
+    hU'c.continuousAt.comp hXc
+  exact (((((hXc.pow 2).div_const 4).add continuousAt_const).mul hUx).mul hY1c).mul hY1c
+    |>.add (hU'x.mul hY2c')
+
+/-- Transfer of a Chebyshev expansion on `[-1, 1]` of `s ↦ U(a, 2λ/(1 - s))` to `x ≥ λ` through
+`s = 1 - 2λ/x`. -/
+private lemma chebyshevInfinite_hasSum (a : ℂ) {lam : ℝ} (hlam : 0 < lam) {c : ℕ → ℂ}
+    (hs : ∀ s ∈ Icc (-1 : ℝ) 1,
+      HasSum (fun n : ℕ => c n * (Polynomial.Chebyshev.T ℂ (n : ℤ)).eval (s : ℂ))
+        ((fun s : ℝ => if s < 1 then parabolicCylinderU a ((2 * lam / (1 - s) : ℝ)) else 0) s))
+    {x : ℝ} (hx : lam ≤ x) :
+    HasSum (fun k : ℕ => c k*(Polynomial.Chebyshev.T ℂ (k:ℤ)).eval (1-2*(lam:ℂ)/x))
+      (parabolicCylinderU a x) := by
+  set f : ℝ → ℂ := fun s => if s < 1 then
+      parabolicCylinderU a ((2 * lam / (1 - s) : ℝ)) else 0 with hf
+  have hx0 : 0 < x := hlam.trans_le hx
+  have hmem : 1 - 2 * lam / x ∈ Icc (-1 : ℝ) 1 := by
+    constructor
+    · rw [le_sub_comm, sub_neg_eq_add, div_le_iff₀ hx0]; linarith
+    · have : 0 ≤ 2 * lam / x := by positivity
+      linarith
+  have h := hs _ hmem
+  have hlt : 1 - 2 * lam / x < 1 := by
+    have : 0 < 2 * lam / x := by positivity
+    linarith
+  have hval : f (1 - 2 * lam / x) = parabolicCylinderU a x := by
+    simp only [hf, hlt, ↓reduceIte]
+    congr 2
+    field_simp
+    ring
+  rw [hval] at h
+  convert h using 3
+  push_cast
+  ring
+
+
+/-- DLMF 12.20: compactification of the half-line for the recessive solution. -/
+theorem parabolicCylinderU_chebyshev_infinite (a : ℂ) {lam : ℝ} (hlam : 0 < lam) :
+    ∃ c : ℕ → ℂ, Summable c ∧ ∀ x : ℝ, lam ≤ x →
+        HasSum (fun k : ℕ => c k*(Polynomial.Chebyshev.T ℂ (k:ℤ)).eval (1-2*(lam:ℂ)/x))
+        (parabolicCylinderU a x) := by
+  obtain ⟨X, hX⟩ : ∃ X : ℝ → ℝ, X = fun θ => 2 * lam / (1 - Real.cos θ) := ⟨_, rfl⟩
+  obtain ⟨Y1, hY1⟩ : ∃ Y : ℝ → ℝ, Y = fun θ => -(Real.sin θ) * X θ ^ 2 / (2 * lam) := ⟨_, rfl⟩
+  obtain ⟨Y2, hY2⟩ : ∃ Y : ℝ → ℝ, Y = fun θ => -(Real.cos θ) * X θ ^ 2 / (2 * lam) +
+      Real.sin θ ^ 2 * X θ ^ 3 / (2 * lam ^ 2) := ⟨_, rfl⟩
+  have hcos : ∀ θ ∈ Ioc 0 π, Real.cos θ < 1 := fun θ hθ => cos_lt_one_of_mem_Ioc hθ
+  have hXd' : ∀ θ, Real.cos θ < 1 → HasDerivAt X (Y1 θ) θ := fun θ hθ =>
+    (chebyshevInfinite_coord hlam hX hY1 hY2 hθ).1
+  have hY1d : ∀ θ, Real.cos θ < 1 → HasDerivAt Y1 (Y2 θ) θ := fun θ hθ =>
+    (chebyshevInfinite_coord hlam hX hY1 hY2 hθ).2.1
+  have hX0 : ∀ θ, Real.cos θ < 1 → 0 ≤ X θ := fun θ hθ =>
+    hlam.le.trans (chebyshevInfinite_coord hlam hX hY1 hY2 hθ).2.2
+  have hUd := fun θ (hθ : Real.cos θ < 1) =>
+    (chebyshevInfinite_hasDerivAt_U a (hXd' θ hθ) (hY1d θ hθ)).1
+  have hU'd := fun θ (hθ : Real.cos θ < 1) =>
+    (chebyshevInfinite_hasDerivAt_U a (hXd' θ hθ) (hY1d θ hθ)).2
+  have hXlim := chebyshevInfinite_tendsto_coord hlam hX
+  obtain ⟨hA, hB⟩ := chebyshevInfinite_decay a hlam
+  have hbd1 := fun θ (hθ : Real.cos θ < 1) =>
+    (chebyshevInfinite_bounds a hlam hY1 hY2 (hX0 θ hθ)).1
+  have hbd2 := fun θ (hθ : Real.cos θ < 1) =>
+    (chebyshevInfinite_bounds a hlam hY1 hY2 (hX0 θ hθ)).2
   -- the function, its derivatives in `θ`, and the expansion
   set f : ℝ → ℂ := fun s => if s < 1 then
       parabolicCylinderU a ((2 * lam / (1 - s) : ℝ)) else 0 with hf
@@ -325,37 +452,7 @@ theorem parabolicCylinderU_chebyshev_infinite (a : ℂ) {lam : ℝ} (hlam : 0 < 
     intro g hg0 ht
     refine (continuousWithinAt_Ioi_iff_Ici.mp ?_).mono Icc_subset_Ici_self
     rw [ContinuousWithinAt, hg0]; exact ht
-  have hfc : ContinuousOn f (Icc (-1) 1) := by
-    intro s hs
-    rcases hs.2.lt_or_eq with h1 | rfl
-    · refine ContinuousAt.continuousWithinAt ?_
-      have hD : 1 - s ≠ 0 := by linarith
-      have hc : ContinuousAt (fun s : ℝ => parabolicCylinderU a ((2 * lam / (1 - s) : ℝ))) s :=
-        hUc.continuousAt.comp (continuous_ofReal.continuousAt.comp
-          (continuousAt_const.div (continuousAt_const.sub continuousAt_id) hD))
-      refine hc.congr ?_
-      filter_upwards [eventually_lt_nhds h1] with t ht
-      simp only [hf, ht, ↓reduceIte]
-    · refine (continuousWithinAt_Iio_iff_Iic.mp ?_).mono fun t ht => ht.2
-      have h1 : Tendsto (fun s : ℝ => 1 - s) (𝓝[<] 1) (𝓝[>] 0) := by
-        refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-        · have : Tendsto (fun s : ℝ => 1 - s) (𝓝 1) (𝓝 (1 - 1)) :=
-            (continuous_const.sub continuous_id).tendsto 1
-          rw [sub_self] at this
-          exact this.mono_left nhdsWithin_le_nhds
-        · filter_upwards [self_mem_nhdsWithin] with s hs
-          simpa using hs
-      have h2 : Tendsto (fun s : ℝ => 2 * lam / (1 - s)) (𝓝[<] 1) atTop := by
-        refine ((tendsto_inv_nhdsGT_zero.comp h1).const_mul_atTop
-          (show 0 < 2 * lam by positivity)).congr fun s => ?_
-        simp [div_eq_mul_inv]
-      have h3 : Tendsto (fun x : ℝ => parabolicCylinderU a x) atTop (𝓝 0) := by
-        rw [tendsto_zero_iff_norm_tendsto_zero]
-        simpa using parabolicCylinderU_real_decay a 0
-      rw [ContinuousWithinAt, show f 1 = 0 by simp [hf]]
-      refine (h3.comp h2).congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with s hs
-      simp only [Function.comp_apply, hf, show s < 1 from hs, ↓reduceIte]
+  have hfc : ContinuousOn f (Icc (-1) 1) := chebyshevInfinite_continuousOn a hlam
   have hsmall : ∀ᶠ θ in 𝓝[>] (0 : ℝ), θ ∈ Ioc 0 π := by
     filter_upwards [Ioo_mem_nhdsGT Real.pi_pos] with θ hθ
     exact ⟨hθ.1, hθ.2.le⟩
@@ -368,29 +465,13 @@ theorem parabolicCylinderU_chebyshev_infinite (a : ℂ) {lam : ℝ} (hlam : 0 < 
       filter_upwards [hsmall] with θ hθ
       simp only [hg₁, hθ.1.ne', ↓reduceIte, Function.comp_apply]
       exact hbd1 θ (hcos θ hθ)
-  have hY2c : ∀ θ, Real.cos θ < 1 → ContinuousAt Y2 θ := by
-    intro θ hθ
-    have hXc := (hXd' θ hθ).continuousAt
-    rw [hY2]
-    exact ((Real.continuous_cos.continuousAt.neg.mul (hXc.pow 2)).div_const _).add
-      (((Real.continuous_sin.continuousAt.pow 2).mul (hXc.pow 3)).div_const _)
   have hg₂c : ContinuousOn g₂ (Icc 0 π) := by
     intro θ hθ
     rcases hθ.1.lt_or_eq with h0 | rfl
     · have hθ' : θ ∈ Ioc 0 π := ⟨h0, hθ.2⟩
       have hc := hcos θ hθ'
-      have hXc : ContinuousAt (fun t => (X t : ℂ)) θ :=
-        continuous_ofReal.continuousAt.comp (hXd' θ hc).continuousAt
-      have hY1c : ContinuousAt (fun t => (Y1 t : ℂ)) θ :=
-        continuous_ofReal.continuousAt.comp (hY1d θ hc).continuousAt
-      have hY2c' : ContinuousAt (fun t => (Y2 t : ℂ)) θ :=
-        continuous_ofReal.continuousAt.comp (hY2c θ hc)
-      have hUx : ContinuousAt (fun t => parabolicCylinderU a (X t)) θ := hUc.continuousAt.comp hXc
-      have hU'x : ContinuousAt (fun t => parabolicCylinderUDeriv a (X t)) θ :=
-          hU'c.continuousAt.comp hXc
       refine ContinuousAt.continuousWithinAt (ContinuousAt.congr ?_ (hg₂e θ hθ').symm)
-      exact (((((hXc.pow 2).div_const 4).add continuousAt_const).mul hUx).mul hY1c).mul hY1c
-        |>.add (hU'x.mul hY2c')
+      exact chebyshevInfinite_continuousAt_second a hY2 (hXd' θ hc) (hY1d θ hc)
     · refine hzero g₂ (by simp [hg₂]) (squeeze_zero_norm' ?_ (hB.comp hXlim))
       filter_upwards [hsmall] with θ hθ
       simp only [hg₂, hθ.1.ne', ↓reduceIte, Function.comp_apply]
@@ -409,26 +490,7 @@ theorem parabolicCylinderU_chebyshev_infinite (a : ℂ) {lam : ℝ} (hlam : 0 < 
     simp [hg₁, Real.pi_ne_zero, hY1]
   obtain ⟨c, hc, hs⟩ := Polynomial.Chebyshev.exists_summable_series_of_hasDerivAt hfc hf' hg₁c
     (by simp [hg₁]) hg₁π hg₁' hg₂c
-  refine ⟨c, hc, fun x hx => ?_⟩
-  have hx0 : 0 < x := hlam.trans_le hx
-  have hmem : 1 - 2 * lam / x ∈ Icc (-1 : ℝ) 1 := by
-    constructor
-    · rw [le_sub_comm, sub_neg_eq_add, div_le_iff₀ hx0]; linarith
-    · have : 0 ≤ 2 * lam / x := by positivity
-      linarith
-  have h := hs _ hmem
-  have hlt : 1 - 2 * lam / x < 1 := by
-    have : 0 < 2 * lam / x := by positivity
-    linarith
-  have hval : f (1 - 2 * lam / x) = parabolicCylinderU a x := by
-    simp only [hf, hlt, ↓reduceIte]
-    congr 2
-    field_simp
-    ring
-  rw [hval] at h
-  convert h using 3
-  push_cast
-  ring
+  exact ⟨c, hc, fun x hx => chebyshevInfinite_hasSum a hlam hs hx⟩
 
 /- DLMF 12.6 points to a continued-fraction reference without specifying
 coefficients; it adds no displayed fraction to acquire. Sections 12.18–21

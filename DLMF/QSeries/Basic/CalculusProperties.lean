@@ -6,7 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QSeries.Basic.Calculus
-public import DLMF.QSeries.Basic.PochhammerProperties
+public import DLMF.QSeries.Basic.Pochhammer
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.EuclideanDomain.Basic
+import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # Basic properties of Gaussian coefficients and of the `q`-derivative

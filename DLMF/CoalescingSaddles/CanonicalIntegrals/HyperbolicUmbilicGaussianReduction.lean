@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.CanonicalIntegrals.ContoursAndSymmetries
-
+public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Airy.Basic.Definitions
 import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+import DLMF.Airy.IntegralRepresentations.Oscillatory
+import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
 
 /-!
 # Gaussian reduction of the hyperbolic umbilic
@@ -652,6 +655,14 @@ def hyperbolicGaussianIntegrand (x y z : ℝ) (u : ℂ) : ℂ :=
   ((π : ℂ) / (-(6 * I * u))) ^ (1 / 2 : ℂ) *
     exp (I * (2 * u ^ 3 + 2 * z * u ^ 2 + ((z : ℂ) ^ 2 / 2 + x + y) * u -
       ((y : ℂ) - x) ^ 2 / (24 * u)))
+
+/-- Defining equation of `hyperbolicGaussianIntegrand`. -/
+theorem hyperbolicGaussianIntegrand_def (x y z : ℝ) (u : ℂ) :
+    hyperbolicGaussianIntegrand x y z u =
+      ((π : ℂ) / (-(6 * I * u))) ^ (1 / 2 : ℂ) *
+        exp (I * (2 * u ^ 3 + 2 * z * u ^ 2 + ((z : ℂ) ^ 2 / 2 + x + y) * u -
+          ((y : ℂ) - x) ^ 2 / (24 * u))) :=
+  rfl
 
 /-- Integrating the transverse Gaussian gives a single integral on a horizontal line. -/
 theorem hyperbolicUmbilicIntegral_eq_gaussianHorizontal (x y z : ℝ) :

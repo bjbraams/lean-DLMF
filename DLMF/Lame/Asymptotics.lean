@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Lame.Basic
+public import DLMF.Lame.Basic.RecurrenceData
+public import DLMF.Lame.Basic.SpectralData
 
 /-!
 # Lamé functions: asymptotic expansions of the eigenvalues (DLMF §29.7(i))

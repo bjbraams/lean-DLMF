@@ -6,10 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.Basic
-public import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.RingTheory.Binomial
-public import Mathlib.Analysis.SpecialFunctions.Stirling
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+import Mathlib.Analysis.SpecialFunctions.Stirling
 
 /-!
 # Lattice paths: binomial coefficients

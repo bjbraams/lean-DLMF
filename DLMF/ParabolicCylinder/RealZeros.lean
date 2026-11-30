@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.AsymptoticsZeros
-public import DLMFMathlib.Analysis.ODE.SturmCount
+public import DLMF.ParabolicCylinder.Basic.Functions
+import DLMF.ParabolicCylinder.AsymptoticsZeros
+import DLMFMathlib.Analysis.ODE.SturmCount
+import DLMFMathlib.Analysis.ODE.SturmDeformation
+import DLMFMathlib.Analysis.ODE.SturmComparison
 
 /-!
 # Positive real zeros of the cylinder functions and their derivatives

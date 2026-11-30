@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Order.Interval.Finset.Nat
-public import Mathlib.Data.Finset.Prod
 
 /-!
 # Plane partitions (DLMF §26.12(i))
@@ -60,6 +59,11 @@ def planeBox (r s t : ℕ) : Finset (ℕ × ℕ × ℕ) := Icc 1 r ×ˢ Icc 1 s 
 def IsPlanePartition (π : Finset (ℕ × ℕ × ℕ)) : Prop :=
   ∀ x ∈ π, 1 ≤ x.1 ∧ 1 ≤ x.2.1 ∧ 1 ≤ x.2.2 ∧ planeBox x.1 x.2.1 x.2.2 ⊆ π
 
+/-- Unfolds `IsPlanePartition` to its defining condition. -/
+theorem isPlanePartition_iff (π : Finset (ℕ × ℕ × ℕ)) :
+    IsPlanePartition π ↔
+      ∀ x ∈ π, 1 ≤ x.1 ∧ 1 ≤ x.2.1 ∧ 1 ≤ x.2.2 ∧ planeBox x.1 x.2.1 x.2.2 ⊆ π := Iff.rfl
+
 /-- The downward-closure condition defining a finite plane partition is decidable. -/
 instance (π : Finset (ℕ × ℕ × ℕ)) : Decidable (IsPlanePartition π) := by
   unfold IsPlanePartition; infer_instance
@@ -93,6 +97,11 @@ points lies in `B(n, n, n)`. -/
 def planePartitionCount (n : ℕ) : ℕ :=
   #{π ∈ (planeBox n n n).powerset | IsPlanePartition π ∧ π.card = n}
 
+/-- Unfolds `planePartitionCount` to its defining expression. -/
+theorem planePartitionCount_def (n : ℕ) :
+    planePartitionCount n =
+      #{π ∈ (planeBox n n n).powerset | IsPlanePartition π ∧ π.card = n} := rfl
+
 /-- §26.12(i): `pp(0) = 1`. -/
 @[dlmf 26.12.i]
 theorem planePartitionCount_zero : planePartitionCount 0 = 1 := by
@@ -109,10 +118,20 @@ theorem planePartitionCount_one_two : planePartitionCount 1 = 1 ∧ planePartiti
   dlmf 26.12.i]
 def IsSymmetricPP (π : Finset (ℕ × ℕ × ℕ)) : Prop := ∀ x ∈ π, (x.2.1, x.1, x.2.2) ∈ π
 
+/-- Unfolds `IsSymmetricPP` to its defining condition. -/
+theorem isSymmetricPP_iff (π : Finset (ℕ × ℕ × ℕ)) :
+    IsSymmetricPP π ↔
+      ∀ x ∈ π, (x.2.1, x.1, x.2.2) ∈ π := Iff.rfl
+
 /-- Cyclically symmetric plane partition: `(h, j, k) ∈ π` implies `(j, k, h) ∈ π`. -/
 @[expose,
   dlmf 26.12.i]
 def IsCyclicallySymmetricPP (π : Finset (ℕ × ℕ × ℕ)) : Prop := ∀ x ∈ π, (x.2.1, x.2.2, x.1) ∈ π
+
+/-- Unfolds `IsCyclicallySymmetricPP` to its defining condition. -/
+theorem isCyclicallySymmetricPP_iff (π : Finset (ℕ × ℕ × ℕ)) :
+    IsCyclicallySymmetricPP π ↔
+      ∀ x ∈ π, (x.2.1, x.2.2, x.1) ∈ π := Iff.rfl
 
 /-- Totally symmetric: symmetric and cyclically symmetric. -/
 @[expose,
@@ -120,17 +139,33 @@ def IsCyclicallySymmetricPP (π : Finset (ℕ × ℕ × ℕ)) : Prop := ∀ x �
 def IsTotallySymmetricPP (π : Finset (ℕ × ℕ × ℕ)) : Prop :=
   IsSymmetricPP π ∧ IsCyclicallySymmetricPP π
 
+/-- Unfolds `IsTotallySymmetricPP` to its defining condition. -/
+theorem isTotallySymmetricPP_iff (π : Finset (ℕ × ℕ × ℕ)) :
+    IsTotallySymmetricPP π ↔
+      IsSymmetricPP π ∧ IsCyclicallySymmetricPP π := Iff.rfl
+
 /-- The complement `π^c = {(h, j, k) | (r-h+1, s-j+1, t-k+1) ∉ π}` of `π ⊆ B(r, s, t)`. -/
 @[expose,
   dlmf 26.12.i]
 def planeComplement (r s t : ℕ) (π : Finset (ℕ × ℕ × ℕ)) : Finset (ℕ × ℕ × ℕ) :=
   (planeBox r s t).filter fun x => (r + 1 - x.1, s + 1 - x.2.1, t + 1 - x.2.2) ∉ π
 
+/-- Unfolds `planeComplement` to its defining expression. -/
+theorem planeComplement_def (r s t : ℕ) (π : Finset (ℕ × ℕ × ℕ)) :
+    planeComplement r s t π =
+      (planeBox r s t).filter fun x => (r + 1 - x.1, s + 1 - x.2.1, t + 1 - x.2.2) ∉ π := rfl
+
 /-- The transpose `{(j, h, k) | (h, j, k) ∈ π}`. -/
 @[expose]
 def planeTranspose (π : Finset (ℕ × ℕ × ℕ)) : Finset (ℕ × ℕ × ℕ) :=
   π.map ⟨fun x => (x.2.1, x.1, x.2.2), fun x y h => by
     simp only [Prod.mk.injEq] at h; exact Prod.ext h.2.1 (Prod.ext h.1 h.2.2)⟩
+
+/-- Unfolds `planeTranspose` to its defining expression. -/
+theorem planeTranspose_def (π : Finset (ℕ × ℕ × ℕ)) :
+    planeTranspose π =
+      π.map ⟨fun x => (x.2.1, x.1, x.2.2), fun x y h => by
+          simp only [Prod.mk.injEq] at h; exact Prod.ext h.2.1 (Prod.ext h.1 h.2.2)⟩ := rfl
 
 /-- Symmetry of a finite plane partition under interchange of its first two coordinates is
 decidable. -/
@@ -155,6 +190,14 @@ def IsStrictShiftedPP (d : List (List ℕ)) : Prop :=
       (d[i + 1]).length < (d[i]).length ∧
         ∀ p (hp : p < (d[i + 1]).length), (d[i + 1])[p] < (d[i]).getD (p + 1) 0
 
+/-- Unfolds `IsStrictShiftedPP` to its defining condition. -/
+theorem isStrictShiftedPP_iff (d : List (List ℕ)) :
+    IsStrictShiftedPP d ↔
+      (∀ row ∈ d, row ≠ [] ∧ (∀ a ∈ row, 1 ≤ a) ∧ row.Pairwise (· ≥ ·)) ∧
+          ∀ i (hi : i + 1 < d.length),
+          (d[i + 1]).length < (d[i]).length ∧
+            ∀ p (hp : p < (d[i + 1]).length), (d[i + 1])[p] < (d[i]).getD (p + 1) 0 := Iff.rfl
+
 /-- A descending plane partition (DLMF §26.12(i)): a strict shifted plane partition in which the
 number of parts of each row is strictly less than the largest part of that row and at least the
 largest part of the next row. -/
@@ -165,10 +208,22 @@ def IsDescendingPlanePartition (d : List (List ℕ)) : Prop :=
     ∀ i (hi : i < d.length), (d[i]).length < (d[i]).headD 0 ∧
       ∀ hi' : i + 1 < d.length, (d[i + 1]).headD 0 ≤ (d[i]).length
 
+/-- Unfolds `IsDescendingPlanePartition` to its defining condition. -/
+theorem isDescendingPlanePartition_iff (d : List (List ℕ)) :
+    IsDescendingPlanePartition d ↔
+      IsStrictShiftedPP d ∧
+          ∀ i (hi : i < d.length), (d[i]).length < (d[i]).headD 0 ∧
+          ∀ hi' : i + 1 < d.length, (d[i + 1]).headD 0 ≤ (d[i]).length := Iff.rfl
+
 /-- The descending plane partitions with all parts at most `r` ("in `B(r, r, r)`"). -/
 @[expose]
 def DescendingPlanePartitionIn (r : ℕ) : Type :=
   {d : List (List ℕ) // IsDescendingPlanePartition d ∧ ∀ row ∈ d, ∀ a ∈ row, a ≤ r}
+
+/-- Unfolds `DescendingPlanePartitionIn` to its defining expression. -/
+theorem descendingPlanePartitionIn_def (r : ℕ) :
+    DescendingPlanePartitionIn r =
+      {d : List (List ℕ) // IsDescendingPlanePartition d ∧ ∀ row ∈ d, ∀ a ∈ row, a ≤ r} := rfl
 
 end DLMF.Combinatorics
 

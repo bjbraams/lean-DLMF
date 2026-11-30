@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import Mathlib.Algebra.Polynomial.Degree.Defs
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.RingTheory.LocalRing.Basic
+import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.Algebra.Polynomial.BigOperators
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
-import Mathlib.Tactic
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Module
 
 /-!
 # The polynomial numerator of a sum of simple partial fractions
@@ -22,7 +28,7 @@ The coefficient computations reuse Mathlib's product-coefficient formulas,
 including `Polynomial.prod_X_sub_C_coeff_card_pred`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 open scoped BigOperators
@@ -31,7 +37,7 @@ namespace Polynomial
 
 /-- The common-denominator numerator of a finite simple-pole sum. Coincident marked
 points and zero residues are allowed in this polynomial definition. -/
-def simplePoleNumerator {R : Type*} [CommRing R] {n : ℕ} (a f : Fin n → R) : R[X] :=
+@[expose] def simplePoleNumerator {R : Type*} [CommRing R] {n : ℕ} (a f : Fin n → R) : R[X] :=
   ∑ i, C (f i) * ∏ j ∈ univ.erase i, (X - C (a j))
 
 /-- The defining common-denominator polynomial. -/

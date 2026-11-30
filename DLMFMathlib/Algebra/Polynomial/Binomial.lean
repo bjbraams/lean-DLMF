@@ -6,10 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.RingTheory.Binomial
-public import Mathlib.Algebra.Field.Basic
-import Mathlib.Algebra.Polynomial.Sequence
-import Mathlib.Algebra.CharZero.Infinite
-import Mathlib.Tactic
+public import Mathlib.Algebra.Polynomial.Sequence
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.RingTheory.LocalRing.Basic
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Binomial polynomials

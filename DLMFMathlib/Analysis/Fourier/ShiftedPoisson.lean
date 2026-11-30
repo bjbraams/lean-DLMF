@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Fourier.PoissonBoundedVariation
-public import Mathlib.Topology.Order.LeftRightLim
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
 # Shifted, twisted Poisson summation for integrable functions of bounded variation
@@ -16,7 +17,7 @@ values at jumps and the absolute value of the spacing. The Fourier side is an
 ordered symmetric limit; absolute convergence is asserted only on the sampling side.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter MeasureTheory Set
 open scoped Real Topology
@@ -25,8 +26,8 @@ namespace Real
 
 /-- Full bounded-variation Poisson summation, with arbitrary translation, real twist
 and nonzero signed spacing. No continuity or integrable monotone envelope is assumed.
-Temme, Theorem 12.2, pp. 326–327, synopsis TEM-12-08; corrected midpoint convention
-and absolute spacing as recorded in TEM-E07. -/
+Temme, Theorem 12.2, pp. 326–327, with the midpoint convention at jumps and the absolute
+value of the spacing corrected from the printed statement. -/
 theorem tendsto_sum_Icc_twistedFourier_of_boundedVariationOn (f : ℝ → ℂ)
     (hf : Integrable f) (hbv : BoundedVariationOn f univ) (a x : ℝ)
     {b : ℝ} (hb : b ≠ 0) :

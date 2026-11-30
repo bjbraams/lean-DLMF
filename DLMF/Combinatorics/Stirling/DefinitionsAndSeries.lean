@@ -6,18 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.Basic.Stirling
-public import Mathlib.Algebra.Group.ForwardDiff
-public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Mathlib.Analysis.Complex.TaylorSeries
-public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-public import Mathlib.NumberTheory.Bernoulli
-public import Mathlib.Analysis.Analytic.Binomial
-public import Mathlib.Order.Partition.Finpartition
-public import Mathlib.Algebra.Polynomial.Derivative
-public import Mathlib.RingTheory.Binomial
-public import DLMFMathlib.Combinatorics.Finpartition
-public import DLMFMathlib.Combinatorics.Surjections
+public import Mathlib.RingTheory.Polynomial.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
+import Mathlib.Algebra.Group.ForwardDiff
+import Mathlib.Analysis.Analytic.Binomial
 
 /-!
 # Stirling numbers: definitions, generating functions and special values (DLMF §26.8)

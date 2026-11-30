@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.Basic
-public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-public import Mathlib.Analysis.SpecialFunctions.PolarCoord
+public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.Analysis.SpecialFunctions.PolarCoord
 
 /-!
 # Scaling relations

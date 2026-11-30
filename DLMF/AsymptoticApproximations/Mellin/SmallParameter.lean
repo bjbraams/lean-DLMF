@@ -5,15 +5,25 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Mellin.Transforms
-public import DLMF.AsymptoticApproximations.Mellin.SmallParameterPowers
-public import DLMF.AsymptoticApproximations.Mellin.Residues
+import DLMF.AsymptoticApproximations.Mellin.Transforms
+import DLMF.AsymptoticApproximations.Mellin.Convolution
+import DLMF.AsymptoticApproximations.Mellin.SmallParameterPowers
+import DLMF.AsymptoticApproximations.Mellin.Residues
 public import DLMF.AlgebraicAnalytic.Transforms.Basic
-public import DLMF.ExpIntegrals.Expansions
-public import DLMF.IncompleteGamma.ExponentialIntegral
-public import DLMF.Hypergeometric.Solutions.Logarithmic
-public import DLMF.Gamma.VerticalBounds
-public import DLMFMathlib.Analysis.Complex.BarnesResidue
+public import DLMF.Confluent.Basic.ExponentialIntegrals
+public import DLMF.AsymptoticApproximations.Mellin.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import DLMF.AlgebraicAnalytic.Complex.Basic
+import DLMF.Hypergeometric.Solutions.Logarithmic
+import DLMF.Gamma.VerticalBounds
+import DLMFMathlib.Analysis.Complex.BarnesResidue
+
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.IncompleteGamma.ExponentialIntegral.RepresentationsAndContinuation
+import DLMF.ExpIntegrals.AnalyticProperties
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Laplace transforms with small parameters (DLMF §2.5(iii))
@@ -108,12 +118,6 @@ theorem laplace_trunc_eq_mellinInv {h : ℝ → ℂ} {p x : ℝ} (hp : p < 1) (h
   rw [mellin_convolution_eq_mellinInv hx hconv' hint' hcont]
   unfold mellinInv
   simp only [hline]
-
-/-- `Γ` is holomorphic at points of positive real part. -/
-private lemma differentiableAt_Gamma_of_re_pos {s : ℂ} (hs : 0 < s.re) :
-    DifferentiableAt ℂ Gamma s :=
-  Complex.differentiableAt_Gamma s fun m h => by
-    rw [h] at hs; simp at hs; linarith [(m.cast_nonneg : (0 : ℝ) ≤ m)]
 
 /-- Uniform vertical bound for `Γ` on a strip. -/
 private lemma norm_Gamma_le_of_mem_Icc {a b x : ℝ} (ha : 0 < a) (hx : x ∈ Icc a b) (y : ℝ) :
@@ -282,7 +286,8 @@ theorem laplace_truncLow_shift {h : ℝ → ℂ} {c ρ x : ℝ} (hc : -1 < c) (h
       have hz : ((p : ℂ) + y * I).re = p := by simp
       refine ContinuousAt.comp (g := F) ?_ (by fun_prop)
       refine ContinuousAt.mul ?_ (hdiff _ hz.ge).continuousAt
-      refine (differentiableAt_Gamma_of_re_pos ?_).continuousAt.comp (by fun_prop)
+      refine (Complex.differentiableAt_Gamma _
+        (Complex.ne_neg_natCast_of_re_pos ?_)).continuousAt.comp (by fun_prop)
       simp; linarith
     · simp only [hF]
       rw [norm_mul, mul_comm]
@@ -315,7 +320,8 @@ theorem laplace_truncLow_shift {h : ℝ → ℂ} {c ρ x : ℝ} (hc : -1 < c) (h
     refine DifferentiableAt.differentiableWithinAt ?_
     refine ((DifferentiableAt.mul ?_ ?_).mul (hdiff z hz'.1)).neg
     · exact (differentiableAt_id.neg).const_cpow (Or.inl hxpos)
-    · refine (differentiableAt_Gamma_of_re_pos ?_).comp z (by fun_prop)
+    · refine (Complex.differentiableAt_Gamma _
+        (Complex.ne_neg_natCast_of_re_pos ?_)).comp z (by fun_prop)
       simp; linarith [hz'.2]
   set X : ℝ := x ^ (-p) + x ^ (-ρ)
   set M : ℝ := max (Real.Gamma (2 - ρ)) (Real.Gamma (2 - p)) / Real.Gamma (2 - p)
@@ -696,7 +702,8 @@ private lemma hasDerivAt_neg_cpow_div_Gamma {ζ : ℝ} (hζ : 0 < ζ) (m : ℕ) 
       ((-Real.log ζ + digamma (m + 1)) * (ζ : ℂ) ^ m / m !) (m + 1) := by
   have hζ0 : (ζ : ℂ) ≠ 0 := ofReal_ne_zero.2 hζ.ne'
   have hpos : 0 < ((m : ℂ) + 1).re := by simp; positivity
-  have hG := (differentiableAt_Gamma_of_re_pos hpos).hasDerivAt
+  have hG :=
+    (Complex.differentiableAt_Gamma _ (Complex.ne_neg_natCast_of_re_pos hpos)).hasDerivAt
   have hΓ : Gamma ((m : ℂ) + 1) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hpos
   have hd := ((((hasDerivAt_id' ((m : ℂ) + 1)).sub_const 1).const_cpow (c := (ζ : ℂ))
     (Or.inl hζ0)).mul (hG.inv hΓ)).neg
@@ -802,7 +809,8 @@ theorem residueAt_laplace_inv_one_add_truncHigh {ζ : ℝ} (hζ : 0 < ζ) :
   have hv : DifferentiableOn ℂ (fun z : ℂ => -((ζ : ℂ) ^ (z - 1) * Gamma (2 - z) * M z))
       (ball ((1 : ℤ) : ℂ) (1 / 2)) := fun z hz =>
     ((((differentiableAt_id.sub_const 1).const_cpow (Or.inl hζ0)).mul
-      ((differentiableAt_Gamma_of_re_pos (hball z hz).2).comp z
+      ((Complex.differentiableAt_Gamma _
+          (Complex.ne_neg_natCast_of_re_pos (hball z hz).2)).comp z
         (differentiableAt_const _ |>.sub differentiableAt_id))).mul
       (mellin_truncLow_inv_one_add_differentiableAt (hball z hz).1)).neg.differentiableWithinAt
   have h := residueAt_mul_pi_div_sin_sq_add

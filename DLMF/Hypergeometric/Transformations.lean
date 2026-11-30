@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.EulerIntegral
-public import ComplexAnalysis.Pow
-public import Carlson.RPolynomial.GeneratingIdentities
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+import Carlson.RPolynomial.GeneratingIdentities
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Euler's and Pfaff's transformations (AAR §2.2)

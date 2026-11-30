@@ -5,17 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic.Definitions
-public import DLMFMathlib.Analysis.Complex.GlobalLogSineBounds
-public import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Log
+import DLMFMathlib.Analysis.Complex.GlobalLogSineBounds
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic
 import DLMF.Gamma.ComplexBinet
-import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
 import DLMFMathlib.Analysis.Integral.CauchyBoundary
 import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Tactic
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinstein
 
 /-!
 # Gamma magnitude bounds away from pole discs
@@ -148,9 +145,11 @@ theorem exists_abs_log_norm_Gamma_sub_stirling_global_le {ε : ℝ} (hε : 0 < �
         ((abs_sub _ _).trans (_root_.add_le_add le_rfl hslog)) hbn))
     exact hbz
 
-/-- Global Stirling magnitude bounds for every positive pole separation radius; stronger
-than Kristensson, which assumes `ε < 1/2`. -/
-theorem exists_norm_Gamma_stirling_global_bounds' {ε : ℝ} (hε : 0 < ε) :
+/-- Kristensson, Appendix A, Lemma A.3, pp. 170–172: global two-sided Stirling magnitude bounds
+away from the discs of radius `ε` about the Gamma poles, for every `ε > 0` (Kristensson assumes
+`ε < 1/2`): `c ≤ |Γ(z)| exp(-(Re z - 1/2) ln |z| + Im z · arg z + Re z) ≤ C`, with the
+principal argument. -/
+theorem exists_norm_Gamma_stirling_global_bounds {ε : ℝ} (hε : 0 < ε) :
     ∃ c C : ℝ, 0 < c ∧ c ≤ C ∧ ∀ z : ℂ,
       (∀ n : ℕ, ε < ‖z + n‖) →
       c ≤ ‖Complex.Gamma z‖ * Real.exp
@@ -177,20 +176,6 @@ theorem exists_norm_Gamma_stirling_global_bounds' {ε : ℝ} (hε : 0 < ε) :
   exact ⟨Real.exp_le_exp.mpr (abs_le.mp (hbound z hz)).1,
     Real.exp_le_exp.mpr (abs_le.mp (hbound z hz)).2⟩
 
--- The primed comparison allows every positive radius; retain the source range in this API.
-set_option linter.unusedVariables false in
-/-- Kristensson, Appendix A, Lemma A.3, pp. 170–172: global two-sided Stirling
-magnitude bounds away from discs about the Gamma poles. The argument is principal. -/
-theorem exists_norm_Gamma_stirling_global_bounds {ε : ℝ}
-    (hε : 0 < ε) (hεhalf : ε < 1 / 2) :
-    ∃ c C : ℝ, 0 < c ∧ c ≤ C ∧ ∀ z : ℂ,
-      (∀ n : ℕ, ε < ‖z + n‖) →
-      c ≤ ‖Complex.Gamma z‖ * Real.exp
-        (-(z.re - 1 / 2) * Real.log ‖z‖ + z.im * z.arg + z.re) ∧
-      ‖Complex.Gamma z‖ * Real.exp
-        (-(z.re - 1 / 2) * Real.log ‖z‖ + z.im * z.arg + z.re) ≤ C := by
-  exact exists_norm_Gamma_stirling_global_bounds' hε
-
 /-- Kristensson, Appendix A, Corollary A.2, p. 172: the shifted Gamma magnitude
 bound, with the power and exponential expressed in the original variable `z`. -/
 theorem exists_norm_Gamma_add_stirling_global_bounds (α : ℂ) {ε : ℝ}
@@ -201,7 +186,7 @@ theorem exists_norm_Gamma_add_stirling_global_bounds (α : ℂ) {ε : ℝ}
         (-(z.re + α.re - 1 / 2) * Real.log ‖z‖ + z.im * z.arg + z.re) ∧
       ‖Complex.Gamma (z + α)‖ * Real.exp
         (-(z.re + α.re - 1 / 2) * Real.log ‖z‖ + z.im * z.arg + z.re) ≤ C := by
-  obtain ⟨c0, C0, hc0, hcC, h0⟩ := exists_norm_Gamma_stirling_global_bounds' hε
+  obtain ⟨c0, C0, hc0, hcC, h0⟩ := exists_norm_Gamma_stirling_global_bounds hε
   obtain ⟨L, hL, hlog⟩ := Complex.exists_abs_re_mul_log_sub_log_le α (α - 1 / 2) hε
   let M := L + |α.re| + π * |α.im|
   have hM : 0 ≤ M := add_nonneg (add_nonneg hL (abs_nonneg _))
@@ -250,7 +235,7 @@ theorem exists_norm_Gamma_add_div_Gamma_global_bounds (α : ℂ) {ε : ℝ} (hε
       (∀ n : ℕ, ε < ‖z + n‖) → (∀ n : ℕ, ε < ‖z + α + n‖) →
       c * ‖z‖ ^ α.re ≤ ‖Complex.Gamma (z + α) / Complex.Gamma z‖ ∧
         ‖Complex.Gamma (z + α) / Complex.Gamma z‖ ≤ C * ‖z‖ ^ α.re := by
-  obtain ⟨c0, C0, hc0, hc0C, h0⟩ := exists_norm_Gamma_stirling_global_bounds' hε
+  obtain ⟨c0, C0, hc0, hc0C, h0⟩ := exists_norm_Gamma_stirling_global_bounds hε
   obtain ⟨cA, CA, hcA, hcAC, hA⟩ := exists_norm_Gamma_add_stirling_global_bounds α hε
   have hC0 : 0 < C0 := hc0.trans_le hc0C
   have hCA : 0 < CA := hcA.trans_le hcAC
@@ -342,8 +327,8 @@ theorem logGamma_stirling_remainder_eq_integral {z : ℂ} (hz : 0 < z.re) :
     have hev : ∀ᶠ x : ℝ in 𝓝[≠] 1, binetMu x = H x := by
       filter_upwards [nhdsWithin_le_nhds (lt_mem_nhds zero_lt_one)] with x hx
       exact hHr x hx
-    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) :=
-      continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx => by simpa using hx
+    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) := by
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     exact ht.frequently hev.frequently
   have hk (t : ℝ) : z * (g t / (z ^ 2 + (t : ℂ) ^ 2)) =
       z / (z ^ 2 + (t : ℂ) ^ 2) *

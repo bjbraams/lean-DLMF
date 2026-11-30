@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.QuadraticSummation
-public import DLMF.QHypergeometric.PfaffSaalschutz
+public import DLMF.QHypergeometric.FiniteDifferencePolynomial
+public import DLMF.QHypergeometric.DixonPolynomial
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QHypergeometric.QuadraticSummation
+import DLMF.QHypergeometric.PfaffSaalschutz
+import Mathlib.LinearAlgebra.Lagrange
+import DLMF.QSeries.Saalschutz
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The companion balanced quadratic summation
@@ -45,6 +53,11 @@ def termPolynomial (q : ℂ) (n k : ℕ) : Polynomial ℂ :=
   DixonPolynomial.pochhammerPolynomial (q ^ k) q k *
     DixonPolynomial.pochhammerPolynomial (-q ^ k) q (n - k)
 
+/-- The defining formula of `termPolynomial`. -/
+theorem termPolynomial_def (q : ℂ) (n k : ℕ) :
+    termPolynomial q n k = DixonPolynomial.pochhammerPolynomial (q ^ k) q k *
+        DixonPolynomial.pochhammerPolynomial (-q ^ k) q (n - k) := rfl
+
 /-- The coefficients independent of the interpolated parameter. -/
 @[expose]
 def coefficient (b q : ℂ) (n k : ℕ) : ℂ :=
@@ -52,10 +65,20 @@ def coefficient (b q : ℂ) (n k : ℕ) : ℂ :=
     qPochhammer (b ^ 2 * q ^ (2 * (n - 1))) (q ^ 2) k /
       (qPochhammer b q (2 * k) * qPochhammer (q ^ 2) (q ^ 2) k) * (q ^ 2) ^ k
 
+/-- The defining formula of `coefficient`. -/
+theorem coefficient_def (b q : ℂ) (n k : ℕ) :
+    coefficient b q n k = qPochhammer ((q ^ 2) ^ (-(n : ℤ))) (q ^ 2) k *
+        qPochhammer (b ^ 2 * q ^ (2 * (n - 1))) (q ^ 2) k /
+          (qPochhammer b q (2 * k) * qPochhammer (q ^ 2) (q ^ 2) k) * (q ^ 2) ^ k := rfl
+
 /-- The first balanced quadratic sum after clearing its parameter-dependent denominator. -/
 @[expose]
 def sumPolynomial (b q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (n + 1), C (coefficient b q n k) * termPolynomial q n k
+
+/-- The defining formula of `sumPolynomial`. -/
+theorem sumPolynomial_def (b q : ℂ) (n : ℕ) :
+    sumPolynomial b q n = ∑ k ∈ range (n + 1), C (coefficient b q n k) * termPolynomial q n k := rfl
 
 /-- The product value after clearing the parameter-dependent denominator. -/
 @[expose]
@@ -63,6 +86,12 @@ def valuePolynomial (b q : ℂ) (n : ℕ) : Polynomial ℂ :=
   C (qPochhammer (-q) q n * (1 - b * q ^ (n - 1)) /
     (qPochhammer b q n * (1 - b * q ^ (2 * n - 1)))) *
     ∏ j ∈ range n, (X - C (b * q ^ j))
+
+/-- The defining formula of `valuePolynomial`. -/
+theorem valuePolynomial_def (b q : ℂ) (n : ℕ) :
+    valuePolynomial b q n = C (qPochhammer (-q) q n * (1 - b * q ^ (n - 1)) /
+        (qPochhammer b q n * (1 - b * q ^ (2 * n - 1)))) *
+        ∏ j ∈ range n, (X - C (b * q ^ j)) := rfl
 
 
 /-- The cancellation polynomial has degree at most its truncation index. -/
@@ -126,6 +155,13 @@ def seriesTerm (a b q : ℂ) (n k : ℕ) : ℂ :=
       (qPochhammer (a ^ 2) (q ^ 2) k * qPochhammer b q (2 * k) *
         qPochhammer (q ^ 2) (q ^ 2) k) * (q ^ 2) ^ k
 
+/-- The defining formula of `seriesTerm`. -/
+theorem seriesTerm_def (a b q : ℂ) (n k : ℕ) :
+    seriesTerm a b q n k = qPochhammer ((q ^ 2) ^ (-(n : ℤ))) (q ^ 2) k * qPochhammer a q (2 * k) *
+        qPochhammer (b ^ 2 * q ^ (2 * (n - 1))) (q ^ 2) k /
+          (qPochhammer (a ^ 2) (q ^ 2) k * qPochhammer b q (2 * k) *
+            qPochhammer (q ^ 2) (q ^ 2) k) * (q ^ 2) ^ k := rfl
+
 /-- The polynomial and finite series agree after multiplying by the removable factor. -/
 theorem eval_sumPolynomial (a b q : ℂ) (n : ℕ) (hq : ‖q‖ < 1)
     (hA : qPochhammer (a ^ 2) (q ^ 2) n ≠ 0)
@@ -152,6 +188,12 @@ def rootPolynomial (b q : ℂ) (n m : ℕ) : Polynomial ℂ :=
   DixonPolynomial.pochhammerPolynomial b q m *
     DixonPolynomial.pochhammerPolynomial (b ^ 2 * q ^ (2 * m))
       (q ^ 2) (n - m - 1)
+
+/-- The defining formula of `rootPolynomial`. -/
+theorem rootPolynomial_def (b q : ℂ) (n m : ℕ) :
+    rootPolynomial b q n m = DixonPolynomial.pochhammerPolynomial b q m *
+        DixonPolynomial.pochhammerPolynomial (b ^ 2 * q ^ (2 * m))
+          (q ^ 2) (n - m - 1) := rfl
 
 /-- The polynomial at a vanishing parameter has degree smaller than the difference order. -/
 theorem natDegree_rootPolynomial_lt (b q : ℂ) (n m : ℕ) (hm : m < n) :
@@ -394,12 +436,26 @@ def clearedSumPolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
       (DixonPolynomial.pochhammerPolynomial (q ^ (2 * (n - 1))) (q ^ 2) k).comp (X ^ 2) *
       DixonPolynomial.pochhammerPolynomial (q ^ (2 * k)) q (2 * n - 2 * k)
 
+/-- The defining formula of `clearedSumPolynomial`. -/
+theorem clearedSumPolynomial_def (a q : ℂ) (n : ℕ) :
+    clearedSumPolynomial a q n = ∑ k ∈ range (n + 1),
+        C (qPochhammer ((q ^ 2) ^ (-(n : ℤ))) (q ^ 2) k /
+          qPochhammer (q ^ 2) (q ^ 2) k * (q ^ 2) ^ k * (termPolynomial q n k).eval a) *
+          (DixonPolynomial.pochhammerPolynomial (q ^ (2 * (n - 1))) (q ^ 2) k).comp (X ^ 2) *
+          DixonPolynomial.pochhammerPolynomial (q ^ (2 * k)) q (2 * n - 2 * k) := rfl
+
 /-- The denominator-free product polynomial for the companion sum. -/
 @[expose]
 def clearedValuePolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
   C (qPochhammer (-q) q n) * (1 - X * C (q ^ (n - 1))) *
     (∏ j ∈ range n, (C a - X * C (q ^ j))) *
     DixonPolynomial.pochhammerPolynomial (q ^ n) q (n - 1)
+
+/-- The defining formula of `clearedValuePolynomial`. -/
+theorem clearedValuePolynomial_def (a q : ℂ) (n : ℕ) :
+    clearedValuePolynomial a q n = C (qPochhammer (-q) q n) * (1 - X * C (q ^ (n - 1))) *
+        (∏ j ∈ range n, (C a - X * C (q ^ j))) *
+        DixonPolynomial.pochhammerPolynomial (q ^ n) q (n - 1) := rfl
 
 /-- Clearing the shifted factorial in the other parameter gives the polynomial sum. -/
 theorem eval_clearedSumPolynomial (a b q : ℂ) (n : ℕ) (hq : ‖q‖ < 1)

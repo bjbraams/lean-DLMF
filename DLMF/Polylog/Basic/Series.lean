@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Basic.Polylog
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
-public import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
 /-!

@@ -6,14 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Heun.Basic.Definitions
-public import DLMF.Heun.Basic.Equation
-public import DLMF.Heun.IntegralPath
-public import DLMF.Heun.KernelExamples
-public import DLMF.Heun.KernelAngles
-public import DLMF.Hypergeometric.Riemann
-public import DLMFMathlib.Analysis.Complex.BivariateCalculus
-public import DLMFMathlib.Analysis.Calculus.Deriv.CompCurve
-public import DLMFMathlib.MeasureTheory.Integral.PathParametric
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Heun.Basic.Equation
+import DLMF.Heun.IntegralPath
+import DLMF.Heun.KernelAngles
+import DLMFMathlib.Analysis.Complex.BivariateCalculus
+import DLMFMathlib.MeasureTheory.Integral.PathParametric
+import Mathlib.Analysis.Calculus.FDeriv.Measurable
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Heun quadratures and integral equations

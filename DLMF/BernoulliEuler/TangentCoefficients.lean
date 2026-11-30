@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.BernoulliEuler.Basic.RelatedNumbers
-import Mathlib.Tactic
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Integrality and positivity of tangent coefficients
@@ -15,6 +15,14 @@ Temme, *Special Functions* (1996), §1.1, (1.12), pp. 4–5.
 The rational tangent numbers use the canonical DLMF normalization. Their binomial
 convolution, proved in the foundational layer from the tangent differential equation,
 gives natural-valued coefficients and strict positivity at every odd index.
+
+## Main results
+
+* `exists_natCast_tangentNumber`: every tangent number is a natural number, viewed in `ℚ`.
+* `tangentNumber_nonneg`: all tangent numbers are nonnegative.
+* `tangentNumber_odd_pos`: every odd-indexed tangent number is strictly positive.
+* `exists_pos_natCast_tangentNumber_odd`: every odd tangent coefficient is a positive integer, Temme
+  (1.12).
 -/
 
 public noncomputable section
@@ -69,7 +77,7 @@ theorem tangentNumber_odd_pos (n : ℕ) : 0 < tangentNumber (2 * n + 1) := by
       exact mul_pos (by positivity) ih
 
 /-- Every odd tangent coefficient is a positive integer,
-Temme (1.12), synopsis TEM-01-03. -/
+Temme (1.12). -/
 theorem exists_pos_natCast_tangentNumber_odd (n : ℕ) :
     ∃ k : ℕ, 0 < k ∧ tangentNumber (2 * n + 1) = k := by
   obtain ⟨k, hk⟩ := exists_natCast_tangentNumber (2 * n + 1)

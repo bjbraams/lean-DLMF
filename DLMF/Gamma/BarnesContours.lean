@@ -7,7 +7,6 @@ module
 
 public import DLMF.Gamma.BarnesContours.Integrability
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # Barnes Gamma integrals on contours with finite deformations

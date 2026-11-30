@@ -6,6 +6,22 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.ZeroTools.SturmComparison
+public import DLMF.OrthogonalPolynomials.ClassicalInstances
+public import DLMF.Confluent.Basic.Tricomi
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.BasicProperties.Conjugation
+import DLMF.Confluent.AsymptoticConsequences
+import DLMF.Confluent.Relations
+import DLMF.Confluent.Recurrence.Derivatives
+import DLMF.Confluent.Recurrence.TricomiDerivatives
+import DLMF.Confluent.Recurrence.Contiguous
+import DLMF.Confluent.BasicProperties.Wronskians
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.RealPochhammer
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Tricomi zeros on the positive and negative axes
@@ -191,7 +207,7 @@ theorem KummerUZeroCount.base_zeros {b : ℝ} (hb : 0 < b) (n : ℕ) :
 /-- `U(-n,b,x)` is a real polynomial in `x`, times `(-1)ⁿ n!`. -/
 theorem KummerUZeroCount.base_poly {b : ℝ} (hb : 0 < b) (n : ℕ) {x : ℝ} (hx : 0 < x) :
     KummerUZeroCount.realU (-(n : ℝ)) b x = (-1) ^ n * n.factorial *
-        (laguerrePolyLR (b - 1) n).eval x := by
+        (laguerreRealPolynomial (b - 1) n).eval x := by
   have hα : ∀ k : ℕ, (((b - 1 : ℝ) : ℂ)) + 1 ≠ -(k : ℂ) := fun k h => by
     have : ((b : ℝ) : ℂ) = -(k : ℂ) := by push_cast at h ⊢; linear_combination h
     have h2 : b = -(k : ℝ) := by exact_mod_cast this
@@ -200,8 +216,8 @@ theorem KummerUZeroCount.base_poly {b : ℝ} (hb : 0 < b) (n : ℕ) {x : ℝ} (h
   rw [show ((b - 1 : ℝ) : ℂ) + 1 = (b : ℂ) by push_cast; ring] at hL
   have hcast : ((-(n : ℝ) : ℝ) : ℂ) = -(n : ℂ) := by push_cast; ring
   have hP : laguerrePolynomialL ((b - 1 : ℝ) : ℂ) n (x : ℂ) =
-      (((laguerrePolyLR (b - 1) n).eval x : ℝ) : ℂ) := by
-    rw [← eval_map_laguerrePolyLR, Polynomial.eval_map_algebraMap,
+      (((laguerreRealPolynomial (b - 1) n).eval x : ℝ) : ℂ) := by
+    rw [← eval_map_laguerreRealPolynomial, Polynomial.eval_map_algebraMap,
       ← Complex.coe_algebraMap, Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval]
   apply ofReal_injective
   rw [← KummerUZeroCount.realU_eq _ _ hx, hcast, hL, hP]
@@ -213,7 +229,7 @@ theorem KummerUZeroCount.base_bounds {b : ℝ} (hb : 1 ≤ b) (n : ℕ) :
     ∃ K > 0, (∀ x ∈ Ioo (0:ℝ) 1, laguerreWeight b x *
         KummerUZeroCount.realU (-(n : ℝ)) b x ^ 2 ≤ K * x) ∧
       ∃ s₀, ∀ x ∈ Ioi s₀, laguerreWeight b x * KummerUZeroCount.realU (-(n : ℝ)) b x ^ 2 ≤ K := by
-  set P := laguerrePolyLR (b - 1) n
+  set P := laguerreRealPolynomial (b - 1) n
   obtain ⟨Mp, hMp⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (P.continuous.continuousOn (s := Icc (0:ℝ) 1))
   set K := (n.factorial : ℝ) ^ 2 * Mp ^ 2 + 1 with hK

@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.ContinuedFractions.Convergents
+public import DLMF.AlgebraicAnalytic.ContinuedFractions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import DLMF.AlgebraicAnalytic.ContinuedFractions.Convergents
+import Mathlib.Algebra.ContinuedFractions.Translations
 
 /-!
 # Convergence of continued fractions (DLMF §1.12(v))
@@ -14,9 +17,9 @@ The convergence theorems of Pringsheim and Van Vleck.
 
 ## Main results
 
-* `pringsheim_norm_convs_lt_one`, `pringsheim`, `contFracConverges_of_pringsheim`: Pringsheim's
-  theorem (DLMF 1.12.25): if `b₀ = 0` and `|b_n| ≥ |a_n| + 1` for `n ≥ 1`, then `|C_n| < 1` and
-  `C_n → C` with `|C| ≤ 1`.
+* `pringsheim_norm_convs_lt_one`, `pringsheim`, `continuedFractionConverges_of_pringsheim`:
+  Pringsheim's theorem (DLMF 1.12.25): if `b₀ = 0` and `|b_n| ≥ |a_n| + 1` for `n ≥ 1`, then
+  `|C_n| < 1` and `C_n → C` with `|C| ≤ 1`.
 * `vanVleck_arg_convs`, `vanVleck_even_odd`, `vanVleck_converges_iff`, `vanVleck_arg_limit`:
   Van Vleck's theorem (DLMF 1.12.26–1.12.28) for `1/(b₁ + 1/(b₂ + ⋯))` with all `b_n` in the
   sector `|ph b_n| < π/2 - δ`.
@@ -143,10 +146,10 @@ theorem pringsheim [CompleteSpace K] (hb0 : b 0 = 0) (h : ∀ n, 1 ≤ n → ‖
   exact ⟨C, le_of_tendsto' hC.norm fun n => (pringsheim_norm_convs_lt_one hb0 h n).le, hC⟩
 
 /-- DLMF §1.12(v): under the Pringsheim condition 1.12.25 the continued fraction converges in
-the sense of `ContFracConverges`. -/
+the sense of `ContinuedFractionConverges`. -/
 @[dlmf 1.12.E25]
-theorem contFracConverges_of_pringsheim [CompleteSpace K] (hb0 : b 0 = 0)
-    (h : ∀ n, 1 ≤ n → ‖a n‖ + 1 ≤ ‖b n‖) : ContFracConverges a b :=
+theorem continuedFractionConverges_of_pringsheim [CompleteSpace K] (hb0 : b 0 = 0)
+    (h : ∀ n, 1 ≤ n → ‖a n‖ + 1 ≤ ‖b n‖) : ContinuedFractionConverges a b :=
   let ⟨C, _, hC⟩ := pringsheim hb0 h
   ⟨C, hC⟩
 
@@ -223,7 +226,7 @@ theorem vanVleck_even_odd {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ) (hb0 : b 0
 @[dlmf 1.12.E28]
 theorem vanVleck_converges_iff {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ) (hb0 : b 0 = 0)
     (hb : ∀ n, 1 ≤ n → b n ≠ 0 ∧ |(b n).arg| < Real.pi / 2 - δ) :
-    ContFracConverges (fun _ => 1) b ↔ ¬ Summable fun n => ‖b (n + 1)‖ := by
+    ContinuedFractionConverges (fun _ => 1) b ↔ ¬ Summable fun n => ‖b (n + 1)‖ := by
   sorry
 
 /-- DLMF §1.12(v) (Van Vleck's theorem, last part): under 1.12.26, if the continued fraction

@@ -5,10 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.SecondKind
-public import DLMF.Bessel.CylinderZeroFree
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
 import DLMF.Bessel.Elementary
 import DLMF.Bessel.KIntegralRep
 import DLMF.Bessel.RayIntegrals
@@ -20,11 +19,10 @@ import DLMFMathlib.Analysis.ODE.MaximumPrinciple
 import DLMFMathlib.Analysis.Complex.LogLimits
 import DLMF.Bessel.Basic.AnalyticFamilies
 import DLMFMathlib.Analysis.Complex.BivariateCalculus
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import DLMF.Bessel.Basic.Equation
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Modified-cylinder magnitudes and Nicholson kernel bounds

@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Fourier.OscillatoryInversePowers
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import DLMFMathlib.Analysis.MellinOscillation
 
 /-!
 # Conditional trigonometric tails
@@ -17,7 +16,7 @@ absolutely integrable, although all its improper Fourier integrals converge unif
 for frequencies at least two.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Complex
 open scoped Topology
@@ -46,7 +45,7 @@ theorem tendsto_integral_cos_mul_div {κ : ℝ} (hκ : κ ≠ 0) :
   intro t ht
   simp only [← Complex.ofReal_inv, Complex.mul_re, Complex.ofReal_re,
     Complex.ofReal_im, zero_mul, sub_zero]
-  simp [Complex.exp_re, Complex.normSq_ofReal, div_eq_mul_inv, mul_comm, mul_assoc]
+  simp [Complex.exp_re, div_eq_mul_inv, mul_comm]
 
 /-- The oscillatory inverse-power amplitude `cos(t)/t` is not absolutely integrable. -/
 theorem not_integrableOn_cos_div : ¬ IntegrableOn (fun t : ℝ => cos t / t) (Ioi 1) := by
@@ -138,9 +137,9 @@ theorem not_integrableOn_iteratedDerivWithin_one_sin_div :
     (uniqueDiffOn_Ici (1 : ℝ) t (le_of_lt (show 1 < t from ht)))
   rw [show (1 : ℕ) = 0 + 1 by rfl, iteratedDerivWithin_succ,
     iteratedDerivWithin_zero, hw, hdr.deriv]
-  simp only [id_eq, mul_one, ← Complex.ofReal_sin, ← Complex.ofReal_cos,
+  simp only [← Complex.ofReal_sin, ← Complex.ofReal_cos,
     ← Complex.ofReal_mul, ← Complex.ofReal_sub, ← Complex.ofReal_pow,
-    ← Complex.ofReal_div, Complex.ofReal_re]
+    ← Complex.ofReal_div]
   rfl
 
 end Complex.FourierInversePowers

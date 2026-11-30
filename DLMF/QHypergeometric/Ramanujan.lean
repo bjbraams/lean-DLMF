@@ -4,9 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.QHypergeometric.Convergence
+
+public import DLMF.QHypergeometric.Basic.Series
 import DLMF.QSeries.RamanujanPsi
-import Mathlib.Tactic.Ring
+
 /-!
 # Ramanujan’s bilateral one-psi-one sum
 

@@ -5,19 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.Pochhammer
-public import DLMF.Hypergeometric.Basic.GaussCoefficients
-public import DLMF.Hypergeometric.Basic.PrincipalBranch
-public import DLMF.Hypergeometric.Basic.AppellF4
-public import DLMF.Hypergeometric.Basic.GaussEquation
-public import DLMF.Hypergeometric.Basic.ParameterAnalyticity
-public import DLMF.Hypergeometric.Basic.CutPlane
-public import DLMF.Hypergeometric.Basic.GaussSeries
-
-public import Mathlib.Analysis.Analytic.Binomial
-public import Mathlib.Analysis.PSeries
+import DLMF.Hypergeometric.Basic.CutPlane
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Elementary special values of the hypergeometric series (AAR §2.1)
@@ -83,7 +75,7 @@ theorem radius_ordinaryHypergeometric_one_one_two :
       have : (kn : ℝ) = -2 := by simpa using congrArg Complex.re h
       linarith [hk]
 
-/-- Helper lemma for `log_one_add_eq_ordinaryHypergeometric`: the series of `₂F₁(1,1;2;-x)`. -/
+/-- For `‖x‖ < 1`, `₂F₁(1, 1; 2; -x) = ∑ (-x)ⁿ / (n + 1)`. -/
 theorem hasSum_ordinaryHypergeometric_one_one_two {x : ℂ} (hx : ‖x‖ < 1) :
     HasSum (fun n : ℕ => (-x) ^ n / (n + 1 : ℂ)) (₂F₁ (1 : ℂ) 1 2 (-x)) := by
   have hmem : -x ∈ Metric.eball (0 : ℂ)
@@ -118,7 +110,7 @@ theorem log_one_add_eq_ordinaryHypergeometric {x : ℂ} (hx : ‖x‖ < 1) :
     rwa [heq] at h
   exact hlog.unique hF
 
-/-- Helper lemma for `arctan_eq_ordinaryHypergeometric`. -/
+/-- The Gauss coefficients of `₂F₁(1/2, 1; 3/2; ·)` are `1/(2n + 1)`. -/
 theorem gaussHypergeometricCoeff_half_one_three_halves (n : ℕ) :
     gaussHypergeometricCoeff (1 / 2) 1 (3 / 2) n = 1 / (2 * n + 1 : ℂ) := by
   have hne : (2 * n + 1 : ℂ) ≠ 0 := by
@@ -134,7 +126,7 @@ theorem gaussHypergeometricCoeff_half_one_three_halves (n : ℕ) :
   rw [gaussHypergeometricCoeff, pochhammer_nat_one, pochhammer_three_halves_eq]
   field [Nat.cast_ne_zero.mpr n.factorial_ne_zero, hne, hp]
 
-/-- Helper lemma for `arctan_eq_ordinaryHypergeometric`. -/
+/-- The series `₂F₁(1/2, 1; 3/2; ·)` has radius of convergence `1`. -/
 theorem radius_ordinaryHypergeometric_half_one_three_halves :
     (ordinaryHypergeometricSeries ℂ (1 / 2 : ℂ) 1 (3 / 2)).radius = 1 :=
   ordinaryHypergeometricSeries_radius_eq_one ℂ (1 / 2 : ℂ) 1 (3 / 2) fun kn => by
@@ -153,8 +145,7 @@ theorem radius_ordinaryHypergeometric_half_one_three_halves :
       simp at hre
       linarith [hk]
 
-/-- Helper lemma for `arctan_eq_ordinaryHypergeometric`: the series of
-`₂F₁(1/2,1;3/2;-x²)`. -/
+/-- For `‖x‖ < 1`, `₂F₁(1/2, 1; 3/2; -x²) = ∑ (-x²)ⁿ / (2n + 1)`. -/
 theorem hasSum_ordinaryHypergeometric_half_one_three_halves {x : ℂ} (hx : ‖x‖ < 1) :
     HasSum (fun n : ℕ => (-(x ^ 2)) ^ n / (2 * n + 1 : ℂ))
       (₂F₁ (1 / 2 : ℂ) 1 (3 / 2) (-(x ^ 2))) := by

@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Volterra integral equations on a half-line (Liouville–Green, stage 1)
@@ -36,7 +38,7 @@ integrability at `a` is required: all estimates are pointwise in `x > a`.
 * `LiouvilleGreen.tendsto_exp_integral_Ioi_sub_one`: the error bounds tend to `0`.
 * `LiouvilleGreen.integral_Ioi_mul_comp_tail`: `∫_{(x,∞)} ρ φ(R) = Φ(R x) - Φ 0` for the
   tail `R` of `ρ` and `Φ' = φ`, with the power and exponential cases.
-* `LiouvilleGreen.volterraOp`: the rank-two Volterra operator.
+* `LiouvilleGreen.volterraOperator`: the rank-two Volterra operator.
 * `LiouvilleGreen.exists_volterra_solution_add`: existence of a solution of the inhomogeneous
   equation `h = σ + L h` with the bound `‖h - σ‖ ≤ B (exp R - 1)`.
 * `LiouvilleGreen.exists_volterra_solution`: the form `h = L (J + h)` with `‖h‖ ≤ exp R - 1`.
@@ -203,15 +205,22 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- The Volterra operator with the rank-two kernel `K x t = p₁ x q₁ t + p₂ x q₂ t` and weight
 `ψ`: `(L φ) x = ∫_{(x,∞)} K x t ψ t φ t dt`, written with the two factors separated. -/
-noncomputable def volterraOp (p₁ p₂ q₁ q₂ ψ : ℝ → 𝕜) (φ : ℝ → 𝕜) (x : ℝ) : 𝕜 :=
+noncomputable def volterraOperator (p₁ p₂ q₁ q₂ ψ : ℝ → 𝕜) (φ : ℝ → 𝕜) (x : ℝ) : 𝕜 :=
   p₁ x * (∫ t in Ioi x, q₁ t * ψ t * φ t) + p₂ x * ∫ t in Ioi x, q₂ t * ψ t * φ t
+
+/-- The defining formula of `volterraOperator`. -/
+theorem volterraOperator_def (p₁ p₂ q₁ q₂ ψ : ℝ → 𝕜) (φ : ℝ → 𝕜) (x : ℝ) :
+    volterraOperator p₁ p₂ q₁ q₂ ψ φ x =
+      p₁ x * (∫ t in Ioi x, q₁ t * ψ t * φ t) + p₂ x * ∫ t in Ioi x, q₂ t * ψ t * φ t := by
+  unfold volterraOperator; rfl
 
 variable {p₁ p₂ q₁ q₂ ψ : ℝ → 𝕜} {ρ : ℝ → ℝ} {a : ℝ}
 
 /-- One Picard step: if `‖φ t‖ ≤ B t R(t)ⁿ / n!` with `R` the tail of `ρ` and `B ≥ 0`
-nonincreasing, then the integrands of `volterraOp` are integrable, `volterraOp φ` is measurable
-and `‖volterraOp φ x‖ ≤ B x R(x)ⁿ⁺¹ / (n + 1)!`. -/
-theorem volterraOp_step
+nonincreasing, then the integrands of `volterraOperator` are integrable, `volterraOperator φ` is
+measurable
+and `‖volterraOperator φ x‖ ≤ B x R(x)ⁿ⁺¹ / (n + 1)!`. -/
+theorem volterraOperator_step
     (hp₁ : AEStronglyMeasurable p₁ (volume.restrict (Ioi a)))
     (hp₂ : AEStronglyMeasurable p₂ (volume.restrict (Ioi a)))
     (hq₁ : ∀ c, a < c → IntegrableOn (fun t => q₁ t * ψ t) (Ioi c))
@@ -223,8 +232,8 @@ theorem volterraOp_step
     (hφ : ∀ t, a < t → ‖φ t‖ ≤ B t * ((∫ s in Ioi t, ρ s) ^ n / n.factorial)) :
     (∀ x, a < x → IntegrableOn (fun t => q₁ t * ψ t * φ t) (Ioi x)) ∧
     (∀ x, a < x → IntegrableOn (fun t => q₂ t * ψ t * φ t) (Ioi x)) ∧
-    AEStronglyMeasurable (volterraOp p₁ p₂ q₁ q₂ ψ φ) (volume.restrict (Ioi a)) ∧
-    ∀ x, a < x → ‖volterraOp p₁ p₂ q₁ q₂ ψ φ x‖ ≤
+    AEStronglyMeasurable (volterraOperator p₁ p₂ q₁ q₂ ψ φ) (volume.restrict (Ioi a)) ∧
+    ∀ x, a < x → ‖volterraOperator p₁ p₂ q₁ q₂ ψ φ x‖ ≤
       B x * ((∫ s in Ioi x, ρ s) ^ (n + 1) / (n + 1).factorial) := by
   have hρ0 : ∀ t, a < t → 0 ≤ ρ t := fun t ht =>
     (norm_nonneg _).trans (hK ((a + t) / 2) t (by linarith) (by linarith))
@@ -249,9 +258,9 @@ theorem volterraOp_step
   · exact (hp₁.mul ((continuousOn_integral_Ioi hi₁).aestronglyMeasurable measurableSet_Ioi)).add
       (hp₂.mul ((continuousOn_integral_Ioi hi₂).aestronglyMeasurable measurableSet_Ioi))
   · intro x hx
-    have heq : volterraOp p₁ p₂ q₁ q₂ ψ φ x =
+    have heq : volterraOperator p₁ p₂ q₁ q₂ ψ φ x =
         ∫ t in Ioi x, (p₁ x * q₁ t + p₂ x * q₂ t) * ψ t * φ t := by
-      rw [volterraOp, ← integral_const_mul, ← integral_const_mul, ← integral_add
+      rw [volterraOperator, ← integral_const_mul, ← integral_const_mul, ← integral_add
         ((hi₁ x hx).const_mul _) ((hi₂ x hx).const_mul _)]
       congr 1
       ext t
@@ -289,9 +298,9 @@ theorem exists_volterra_solution_add
     (hK : ∀ x t, a < x → x < t → ‖(p₁ x * q₁ t + p₂ x * q₂ t) * ψ t‖ ≤ ρ t) :
     ∃ h : ℝ → 𝕜, AEStronglyMeasurable h (volume.restrict (Ioi a)) ∧
       (∀ x, a < x → ‖h x - σ x‖ ≤ B x * (Real.exp (∫ s in Ioi x, ρ s) - 1)) ∧
-      ∀ x, a < x → h x = σ x + volterraOp p₁ p₂ q₁ q₂ ψ h x := by
+      ∀ x, a < x → h x = σ x + volterraOperator p₁ p₂ q₁ q₂ ψ h x := by
   have hB0 : ∀ t, a < t → 0 ≤ B t := fun t ht => (norm_nonneg _).trans (hσ t ht)
-  set L := volterraOp p₁ p₂ q₁ q₂ ψ with hL
+  set L := volterraOperator p₁ p₂ q₁ q₂ ψ with hL
   set φ : ℕ → ℝ → 𝕜 := fun n => L^[n] σ with hφdef
   set R : ℝ → ℝ := fun t => ∫ s in Ioi t, ρ s with hR
   have hφ : ∀ n, AEStronglyMeasurable (φ n) (volume.restrict (Ioi a)) ∧
@@ -300,11 +309,11 @@ theorem exists_volterra_solution_add
     induction n with
     | zero => exact ⟨hσm, fun t ht => by simpa [φ] using hσ t ht⟩
     | succ n ih =>
-      have hs := volterraOp_step hp₁ hp₂ hq₁ hq₂ hρc hρi hK hB0 hBa ih.1 n ih.2
+      have hs := volterraOperator_step hp₁ hp₂ hq₁ hq₂ hρc hρi hK hB0 hBa ih.1 n ih.2
       have hφs : φ (n + 1) = L (φ n) := Function.iterate_succ_apply' L n σ
       rw [hφs]
       exact ⟨hs.2.2.1, hs.2.2.2⟩
-  have hstep : ∀ n, _ := fun n => volterraOp_step hp₁ hp₂ hq₁ hq₂ hρc hρi hK hB0 hBa
+  have hstep : ∀ n, _ := fun n => volterraOperator_step hp₁ hp₂ hq₁ hq₂ hρc hρi hK hB0 hBa
     (hφ n).1 n (hφ n).2
   have hρ0 : ∀ t, a < t → 0 ≤ ρ t := fun t ht =>
     (norm_nonneg _).trans (hK ((a + t) / 2) t (by linarith) (by linarith))
@@ -366,7 +375,7 @@ theorem exists_volterra_solution_add
       rw [hS, tsum_mul_left]
     have h₁ := hswap hq₁ fun n => (hstep n).1 x hx
     have h₂ := hswap hq₂ fun n => (hstep n).2.1 x hx
-    rw [← sub_eq_iff_eq_add', hSσ x hx, hL, volterraOp, h₁.2, h₂.2, ← tsum_mul_left,
+    rw [← sub_eq_iff_eq_add', hSσ x hx, hL, volterraOperator, h₁.2, h₂.2, ← tsum_mul_left,
       ← tsum_mul_left, ← (h₁.1.mul_left _).tsum_add (h₂.1.mul_left _)]
     congr 1
     ext n
@@ -388,7 +397,7 @@ theorem exists_volterra_solution
     (hK : ∀ x t, a < x → x < t → ‖(p₁ x * q₁ t + p₂ x * q₂ t) * ψ t‖ ≤ ρ t) :
     ∃ h : ℝ → 𝕜, AEStronglyMeasurable h (volume.restrict (Ioi a)) ∧
       (∀ x, a < x → ‖h x‖ ≤ Real.exp (∫ s in Ioi x, ρ s) - 1) ∧
-      ∀ x, a < x → h x = volterraOp p₁ p₂ q₁ q₂ ψ (fun t => J t + h t) x := by
+      ∀ x, a < x → h x = volterraOperator p₁ p₂ q₁ q₂ ψ (fun t => J t + h t) x := by
   obtain ⟨S, hSm, hSb, hSeq⟩ := exists_volterra_solution_add hp₁ hp₂ hq₁ hq₂ hJm
     (B := fun _ => 1) hJ (fun _ _ _ _ => le_rfl) hρc hρi hK
   refine ⟨fun x => S x - J x, hSm.sub hJm, fun x hx => by simpa using hSb x hx, fun x hx => ?_⟩

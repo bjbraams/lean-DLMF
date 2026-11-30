@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Elementary.Basic.InverseTrigonometric
-public import DLMF.Elementary.Trigonometric.DirectIdentities
-public import DLMF.Elementary.PathLifts
+public import DLMF.Elementary.Basic.Trigonometric
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Elementary.PathLifts
 
 /-!
 # Principal and general inverse trigonometric functions
@@ -59,35 +60,68 @@ namespace DLMF.Elementary
 @[expose]
 def trigBankSign (upper : Bool) : ℂ := if upper then 1 else -1
 
+/-- The defining equation of `trigBankSign`. -/
+theorem trigBankSign_def (upper : Bool) :
+    trigBankSign upper = if upper then 1 else -1 := rfl
+
 /-- General arcsine values, retaining every inverse image. -/
 @[expose]
 def arcsinGeneral (z : ℂ) : Set ℂ := {w | Complex.sin w=z}
+
+/-- Membership in `arcsinGeneral`. -/
+theorem mem_arcsinGeneral (z : ℂ) {w} :
+    w ∈ arcsinGeneral z ↔ Complex.sin w=z := Iff.rfl
 
 /-- General arccosine values, retaining every inverse image. -/
 @[expose]
 def arccosGeneral (z : ℂ) : Set ℂ := {w | Complex.cos w=z}
 
+/-- Membership in `arccosGeneral`. -/
+theorem mem_arccosGeneral (z : ℂ) {w} :
+    w ∈ arccosGeneral z ↔ Complex.cos w=z := Iff.rfl
+
 /-- General arctangent values; totalized tangent poles are excluded. -/
 @[expose]
 def arctanGeneral (z : ℂ) : Set ℂ := {w | Complex.cos w≠0 ∧ Complex.tan w=z}
+
+/-- Membership in `arctanGeneral`. -/
+theorem mem_arctanGeneral (z : ℂ) {w} :
+    w ∈ arctanGeneral z ↔ Complex.cos w≠0 ∧ Complex.tan w=z := Iff.rfl
 
 /-- General inverse cosecant values, excluding poles of cosecant. -/
 @[expose]
 def arccscGeneral (z : ℂ) : Set ℂ := {w | Complex.sin w≠0 ∧ csc w=z}
 
+/-- Membership in `arccscGeneral`. -/
+theorem mem_arccscGeneral (z : ℂ) {w} :
+    w ∈ arccscGeneral z ↔ Complex.sin w≠0 ∧ csc w=z := Iff.rfl
+
 /-- General inverse secant values, excluding poles of secant. -/
 @[expose]
 def arcsecGeneral (z : ℂ) : Set ℂ := {w | Complex.cos w≠0 ∧ sec w=z}
 
+/-- Membership in `arcsecGeneral`. -/
+theorem mem_arcsecGeneral (z : ℂ) {w} :
+    w ∈ arcsecGeneral z ↔ Complex.cos w≠0 ∧ sec w=z := Iff.rfl
+
 /-- General inverse cotangent values, excluding poles of cotangent. -/
 @[expose]
 def arccotGeneral (z : ℂ) : Set ℂ := {w | Complex.sin w≠0 ∧ Complex.cot w=z}
+
+/-- Membership in `arccotGeneral`. -/
+theorem mem_arccotGeneral (z : ℂ) {w} :
+    w ∈ arccotGeneral z ↔ Complex.sin w≠0 ∧ Complex.cot w=z := Iff.rfl
 
 /-- A path together with a continuously continued square root starting at +1. -/
 @[expose]
 def ArcsinLift (γ r : ℝ→ℂ) (z : ℂ) : Prop :=
   ContDiffOn ℝ 1 γ (Icc 0 1) ∧ γ 0=0 ∧ γ 1=z ∧ ContinuousOn r (Icc 0 1) ∧ r 0=1 ∧
     ∀ t∈Icc 0 1,r t≠0 ∧ (r t)^2=1-(γ t)^2
+
+/-- The defining condition of `ArcsinLift`. -/
+theorem arcsinLift_iff (γ r : ℝ→ℂ) (z : ℂ) :
+    ArcsinLift γ r z ↔ ContDiffOn ℝ 1 γ (Icc 0 1) ∧ γ 0=0 ∧ γ 1=z ∧ ContinuousOn r (Icc 0 1) ∧ r
+        0=1 ∧ ∀ t∈Icc 0 1,r t≠0 ∧ (r t)^2=1-(γ t)^2 := Iff.rfl
 
 /-- DLMF 4.23.E1: arcsin general integral. -/
 @[dlmf 4.23.E1]
@@ -197,19 +231,35 @@ theorem arccot_general_reciprocal {z : ℂ} (hz : z≠0) : arccotGeneral z=arcta
 def arcsinRightBank (upper : Bool) (x : ℝ) : ℂ :=
   π/2+trigBankSign upper*I*(Real.log (Real.sqrt (x^2-1)+x):ℂ)
 
+/-- The defining equation of `arcsinRightBank`. -/
+theorem arcsinRightBank_def (upper : Bool) (x : ℝ) :
+    arcsinRightBank upper x = π/2+trigBankSign upper*I*(Real.log (Real.sqrt (x^2-1)+x):ℂ) := rfl
+
 /-- Arcsine on either bank of the negative real cut. -/
 @[expose,
   dlmf 4.23.E21]
 def arcsinLeftBank (upper : Bool) (x : ℝ) : ℂ :=
   -π/2+trigBankSign upper*I*(Real.log (Real.sqrt (x^2-1)-x):ℂ)
 
+/-- The defining equation of `arcsinLeftBank`. -/
+theorem arcsinLeftBank_def (upper : Bool) (x : ℝ) :
+    arcsinLeftBank upper x = -π/2+trigBankSign upper*I*(Real.log (Real.sqrt (x^2-1)-x):ℂ) := rfl
+
 /-- The principal square root formula valid on the lower half-plane, extended continuously. -/
 @[expose]
 def sqrtLowerBank (w : ℂ) : ℂ := (Real.sqrt ((‖w‖ + w.re)/2) : ℂ) - I * Real.sqrt ((‖w‖ - w.re)/2)
 
+/-- The defining equation of `sqrtLowerBank`. -/
+theorem sqrtLowerBank_def (w : ℂ) :
+    sqrtLowerBank w = (Real.sqrt ((‖w‖ + w.re)/2) : ℂ) - I * Real.sqrt ((‖w‖ - w.re)/2) := rfl
+
 /-- The principal square root formula valid on the closed upper half-plane. -/
 @[expose]
 def sqrtUpperBank (w : ℂ) : ℂ := (Real.sqrt ((‖w‖ + w.re)/2) : ℂ) + I * Real.sqrt ((‖w‖ - w.re)/2)
+
+/-- The defining equation of `sqrtUpperBank`. -/
+theorem sqrtUpperBank_def (w : ℂ) :
+    sqrtUpperBank w = (Real.sqrt ((‖w‖ + w.re)/2) : ℂ) + I * Real.sqrt ((‖w‖ - w.re)/2) := rfl
 
 /-- On the lower half-plane the principal root is `sqrtLowerBank`. -/
 private lemma sqrt_eq_sqrtLowerBank {w : ℂ} (h : w.im < 0) : Complex.sqrt w = sqrtLowerBank w := by
@@ -415,6 +465,10 @@ theorem arctan_principal_log {z : ℂ} (hz : z∈arctanCutPlane) :
   dlmf 4.23.E27]
 def arctanCutBank (right : Bool) (y : ℝ) : ℂ :=
   trigBankSign right*π/2+I/2*(Real.log ((y+1)/(y-1)):ℂ)
+
+/-- The defining equation of `arctanCutBank`. -/
+theorem arctanCutBank_def (right : Bool) (y : ℝ) :
+    arctanCutBank right y = trigBankSign right*π/2+I/2*(Real.log ((y+1)/(y-1)):ℂ) := rfl
 
 /-- Imaginary part of the arctangent logarithm argument. -/
 private lemma im_one_add_mul_I_div_one_sub_mul_I (z : ℂ) :

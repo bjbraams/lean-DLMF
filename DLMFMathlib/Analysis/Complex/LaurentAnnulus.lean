@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.MeasureTheory.Integral.CircleIntegral
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Cauchy integral formula on an annulus and the inner Laurent expansion
@@ -25,7 +25,7 @@ powers of `z - c`. Together these give Laurent's theorem.
   powers.
 -/
 
-@[expose] public section
+public section
 
 open Set Metric Filter
 open scoped Real Topology

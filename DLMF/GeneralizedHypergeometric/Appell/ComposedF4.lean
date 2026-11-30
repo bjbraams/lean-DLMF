@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Appell.SeriesAndDifferentialEquations
+public import DLMF.GeneralizedHypergeometric.Appell.Basic.Series
+public import DLMF.Hypergeometric.Basic.AppellF4
+import DLMF.GeneralizedHypergeometric.Appell.SeriesAndDifferentialEquations
+import DLMF.GeneralizedHypergeometric.Appell.Series
+import DLMF.Hypergeometric.AppellF4
 
 /-!
 # The binomially expanded composed Appell F4 series

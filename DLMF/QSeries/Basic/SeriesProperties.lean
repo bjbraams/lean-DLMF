@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QSeries.Basic.Series
-public import DLMF.QSeries.Basic.CalculusProperties
-public import Mathlib.Data.Nat.Choose.Cast
+import DLMF.QSeries.Basic.CalculusProperties
+import Mathlib.Data.Nat.Choose.Cast
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Basic properties of integer-index shifted factorials and the triangular exponent

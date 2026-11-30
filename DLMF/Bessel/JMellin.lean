@@ -5,24 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.Definitions
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Analysis.SpecialFunctions.Bessel
 import DLMF.Bessel.Basic.RegularizedSeries
 import DLMF.Bessel.Asymptotics
 import DLMF.Bessel.LaplaceTransform
 import DLMF.Hypergeometric.Boundary
 import DLMFMathlib.Analysis.Integral.ImproperFourier
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import DLMFMathlib.Analysis.Asymptotics.IntegralMajorants
-import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+import DLMFMathlib.Analysis.Integral.Improper
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Bessel.Basic.Equation
 
 /-!
 # The ordinary Mellin transform of the first-kind Bessel function
 
 Temme, *Special Functions* (1996), Chapter 9, Exercises 9.9–9.10,
-pp. 251–252, synopsis TEM-09-17. The full strip includes conditional convergence;
+pp. 251–252. The full strip includes conditional convergence;
 the upper-endpoint limit is therefore stated using finite-interval integrals.
 The principal-power factorization on negative finite intervals uses
 `TauCeti.ofReal_mul_cpow` from `TauCeti.Analysis.SpecialFunctions.Pow.Complex`.
@@ -34,9 +33,10 @@ open scoped Topology
 namespace DLMF.Bessel
 open DLMF.Hypergeometric
 
-/-- Integrability of the Mellin kernel on every finite real interval, including
-negative endpoints on the principal branch. -/
-theorem intervalIntegrable_besselJ_mellin' {ν s : ℂ} (hzero : 0 < (ν + s).re)
+/-- For `Re(ν + s) > 0`, the Mellin kernel `t^{s-1} J_ν(t)` is interval integrable on `[0, R]`
+for every real `R`, negative `R` included (principal branch of `t^{s-1}`); Temme Chapter 9,
+Exercises 9.9–9.10. -/
+theorem intervalIntegrable_besselJ_mellin {ν s : ℂ} (hzero : 0 < (ν + s).re)
     (R : ℝ) :
     IntervalIntegrable (fun t : ℝ => (t : ℂ) ^ (s - 1) * besselJ ν t)
       volume 0 R := by
@@ -68,18 +68,6 @@ theorem intervalIntegrable_besselJ_mellin' {ν s : ℂ} (hzero : 0 < (ν + s).re
     ring
   rw [besselJ_eq_regularized, hdiv, he]
   ring
-
-
-
--- Preserve the positive-endpoint hypothesis in the established local-integrability API.
-set_option linter.unusedVariables false in
-/-- Local integrability of the Mellin kernel at zero. Temme Chapter 9,
-Exercises 9.9–9.10, synopsis TEM-09-17. -/
-theorem intervalIntegrable_besselJ_mellin {ν s : ℂ} (hzero : 0 < (ν + s).re)
-    {R : ℝ} (hR : 0 < R) :
-    IntervalIntegrable (fun t : ℝ => (t : ℂ) ^ (s - 1) * besselJ ν t)
-      volume 0 R := by
-  exact intervalIntegrable_besselJ_mellin' hzero R
 
 namespace MellinTransform
 
@@ -199,7 +187,7 @@ private lemma exists_tendsto_integral {ν s : ℂ}
     intro t ht
     rw [uIcc_of_le hX] at ht
     exact (hcg t (by linarith [ht.1])).continuousWithinAt
-  have hi := intervalIntegrable_besselJ_mellin hzero (by norm_num : (0 : ℝ) < 1)
+  have hi := intervalIntegrable_besselJ_mellin hzero 1
   have htotal := ((tendsto_const_nhds (x := ∫ t in (0 : ℝ)..1, f t)).add
     (intervalIntegral_tendsto_integral_Ioi 1 hri tendsto_id)).add hG
   refine ⟨_, htotal.congr' ?_⟩
@@ -321,7 +309,7 @@ private lemma tendsto_laplace_value {ν s : ℂ} (hzero : 0 < (ν + s).re) :
 end MellinTransform
 
 /-- The Mellin integral of `J_ν` converges in its full ordinary strip.
-Temme Chapter 9, Exercises 9.9–9.10, synopsis TEM-09-17. The conclusion retains
+Temme Chapter 9, Exercises 9.9–9.10. The conclusion retains
 natural increasing truncation even when absolute integrability fails. -/
 theorem tendsto_integral_besselJ_mellin {ν s : ℂ}
     (hzero : 0 < (ν + s).re) (hinfty : s.re < 3 / 2) :
@@ -358,12 +346,12 @@ theorem tendsto_integral_besselJ_mellin {ν s : ℂ}
     rw [besselJ_laplace_integral hsum hεc (w := 1) one_pos] at h
     simpa only [Function.comp_def, id_eq, ofReal_one, one_mul, one_pow, add_comm s ν] using h
   have hvalue := MeasureTheory.eq_of_tendsto_abel hcf
-    (fun R => intervalIntegrable_besselJ_mellin' hzero R) hL hreg
+    (fun R => intervalIntegrable_besselJ_mellin hzero R) hL hreg
     (MellinTransform.tendsto_laplace_value hzero)
   rw [← hvalue]
   exact hL
 /-- Absolute convergence on the narrower Mellin strip, Temme Chapter 9,
-Exercises 9.9–9.10, synopsis TEM-09-17. Exceptional integral orders can enlarge
+Exercises 9.9–9.10. Exceptional integral orders can enlarge
 the lower strip; the stated condition is uniform in the complex order. -/
 theorem integrableOn_besselJ_mellin {ν s : ℂ}
     (hzero : 0 < (ν + s).re) (hinfty : s.re < 1 / 2) :
@@ -397,7 +385,7 @@ theorem integrableOn_besselJ_mellin {ν s : ℂ}
     intro t ht
     exact (hc t (by linarith [ht.1])).continuousWithinAt
   have hsmall := (intervalIntegrable_iff_integrableOn_Ioc_of_le (zero_le_one : (0 : ℝ) ≤ 1)).mp
-    (intervalIntegrable_besselJ_mellin hzero (by norm_num : 0 < (1 : ℝ)))
+    (intervalIntegrable_besselJ_mellin hzero 1)
   have hunion : Ioc (0 : ℝ) 1 ∪ Ioi 1 = Ioi 0 := by
     ext t
     simp only [mem_union, mem_Ioc, mem_Ioi]

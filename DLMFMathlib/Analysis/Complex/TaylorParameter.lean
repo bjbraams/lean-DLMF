@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Analysis.Complex.Liouville
 
 /-!
 # Parameter derivatives and bounds of Taylor coefficients
@@ -24,7 +28,7 @@ inputs are from Mathlib.
   compact parameter ball.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter MeasureTheory Set Metric
 open scoped Nat Real Topology
 namespace Complex

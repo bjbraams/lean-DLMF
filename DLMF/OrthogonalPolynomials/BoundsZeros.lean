@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.OrthogonalPolynomials.BoundsZeros.PointwiseAndZeroBounds
+public import DLMF.OrthogonalPolynomials.BoundsZeros.PointwiseBounds
 public import DLMF.OrthogonalPolynomials.BoundsZeros.Discriminants
 
 /-!

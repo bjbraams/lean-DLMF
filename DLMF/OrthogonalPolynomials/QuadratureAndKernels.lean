@@ -5,13 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.General
+import DLMF.OrthogonalPolynomials.General
 public import DLMF.OrthogonalPolynomials.Basic.NormsAndKernels
-public import Mathlib.Topology.UniformSpace.UniformConvergence
+public import Mathlib.LinearAlgebra.Lagrange
 import DLMFMathlib.Analysis.Integral.PolynomialQuadrature
 import DLMF.OrthogonalPolynomials.RootLocation
-import Mathlib.Algebra.Polynomial.RingDivision
-import Mathlib.Tactic
 
 /-!
 # Quadrature weights, Christoffel functions and Markov's theorem
@@ -35,8 +33,7 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials
 
 /-- The Gaussian weight attached to node `i` is the integral of its Lagrange cardinal
-polynomial. Andrews–Askey–Roy, *Special Functions*, §5.3, Theorem 5.3.2
-(synopsis AAR-5.3.2–5.4.4). -/
+polynomial. Andrews–Askey–Roy, *Special Functions*, §5.3, Theorem 5.3.2. -/
 @[expose]
 def gaussWeight {n : ℕ} (μ : Measure ℝ) (x : Fin n → ℝ) (i : Fin n) : ℝ :=
   ∫ t, (Lagrange.basis Finset.univ x i).eval t ∂μ
@@ -68,8 +65,7 @@ theorem integral_eq_sum_gaussWeight_of_natDegree_lt {μ : Measure ℝ} {p : ℕ 
   simpa only [heq] using hw q hq
 
 /-- A Gaussian weight is the positive squared norm of its cardinal polynomial.
-Andrews–Askey–Roy, *Special Functions*, Theorem 5.3.2, p. 249
-(synopsis AAR-5.3.2–5.4.4). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 5.3.2, p. 249. -/
 theorem gaussWeight_eq_integral_sq {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (hx : Function.Injective x) (hroot : ∀ i, (p n).eval (x i) = 0) (i : Fin n) :
@@ -100,8 +96,8 @@ theorem gaussWeight_eq_integral_sq {μ : Measure ℝ} {p : ℕ → ℝ[X]}
   · simp
 
 /-- Gaussian quadrature converges on every continuous function on a compact support.
-Andrews–Askey–Roy, *Special Functions*, Theorem 5.3.3, p. 251
-(synopsis AAR-5.3.2–5.4.4). Node sets have `n + 1` elements to avoid a zero-node convention. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 5.3.3, p. 251. Node sets have `n + 1` elements to
+avoid a zero-node convention. -/
 theorem tendsto_gauss_quadrature {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) {a b : ℝ} (hab : a < b)
     (hsupport : μ (Icc a b)ᶜ = 0) (x : (n : ℕ) → Fin (n + 1) → ℝ)
@@ -127,10 +123,13 @@ theorem tendsto_gauss_quadrature {μ : Measure ℝ} {p : ℕ → ℝ[X]}
       (x n) (hx n) (hroot n) q (by omega)).symm
   exact tendsto_const_nhds.congr' (he.mono fun _ hi => hi.symm)
 
-/-- Markov–Stieltjes bounds use different half-open cumulative intervals at a possible atom.
-Andrews–Askey–Roy, *Special Functions*, Theorem 5.4.4, p. 255
-(synopsis AAR-5.3.2–5.4.4). -/
-theorem markov_stieltjes_inequalities {μ : Measure ℝ} [IsFiniteMeasure μ]
+/-- The Markov–Stieltjes inequalities: if `x₀ < ⋯ < x_{n-1}` are the zeros of `p n` in `(a, b)`
+and `μ` lives on `[a, b]`, then the Gauss weights of the nodes below `x_j` sum to at most
+`μ [a, x_j)`, and `μ [a, x_j]` is at most the sum of the weights of the nodes up to `x_j`.
+The middle conjunct `μ [a, x_j) ≤ μ [a, x_j]` records the possible atom at `x_j`.
+The measure is finite, since `p 0` is a nonzero constant with integrable square.
+Andrews–Askey–Roy, *Special Functions*, Theorem 5.4.4, p. 255. -/
+theorem markov_stieltjes_inequalities {μ : Measure ℝ}
     {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p) {n : ℕ} (hn : 0 < n)
     {a b : ℝ} (hsupport : μ (Icc a b)ᶜ = 0) (x : Fin n → ℝ)
     (hx : StrictMono x) (hroot : ∀ i, (p n).eval (x i) = 0)
@@ -143,8 +142,7 @@ theorem markov_stieltjes_inequalities {μ : Measure ℝ} [IsFiniteMeasure μ]
   sorry
 
 /-- The reciprocal Gaussian weight is the diagonal kernel of degree `n - 1`.
-Andrews–Askey–Roy, *Special Functions*, Theorem 5.6.4, p. 261
-(synopsis AAR-5.6.2–5.6.5). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 5.6.4, p. 261. -/
 theorem gaussWeight_inv_eq_kernel {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (hx : Function.Injective x) (hroot : ∀ i, (p n).eval (x i) = 0) (i : Fin n) :
@@ -193,8 +191,8 @@ theorem gaussWeight_inv_eq_kernel {μ : Measure ℝ} {p : ℕ → ℝ[X]}
   · simp
 
 /-- The Christoffel–Darboux diagonal is the sharp squared evaluation bound on unit-norm
-polynomials. Andrews–Askey–Roy, *Special Functions*, Theorem 5.6.5, p. 262
-(synopsis AAR-5.6.2–5.6.5). Equality is attained by the two normalized kernel polynomials. -/
+polynomials. Andrews–Askey–Roy, *Special Functions*, Theorem 5.6.5, p. 262. Equality is attained by
+the two normalized kernel polynomials. -/
 theorem kernel_evaluation_extremum {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) (n : ℕ) (x : ℝ) :
     (∀ q : ℝ[X], q.degree ≤ n → (∫ t, q.eval t ^ 2 ∂μ) = 1 →
@@ -312,8 +310,8 @@ theorem kernel_evaluation_extremum {μ : Measure ℝ} {p : ℕ → ℝ[X]}
       nlinarith [hs2]
 
 /-- The second-kind polynomial `Q` is the coefficientwise integral of the polynomial
-divided difference of `P`. Andrews–Askey–Roy, *Special Functions*, §5.5, Theorem 5.5.4
-(synopsis AAR-5.5.2–5.5.6). This normalization gives `Q₀ = 0` and, for monic `P₁`,
+divided difference of `P`. Andrews–Askey–Roy, *Special Functions*, §5.5, Theorem 5.5.4. This
+normalization gives `Q₀ = 0` and, for monic `P₁`,
 `Q₁ = μ(ℝ)`. -/
 @[expose]
 def secondKindPolynomial (μ : Measure ℝ) (P : ℝ[X]) : ℝ[X] :=
@@ -331,14 +329,14 @@ theorem coeff_secondKindPolynomial (μ : Measure ℝ) (P : ℝ[X]) (k : ℕ) :
     (secondKindPolynomial μ P).coeff k = ∫ t, (P /ₘ (X - C t)).coeff k ∂μ := by
   classical
   by_cases hk : k < P.natDegree
-  · simp [secondKindPolynomial_def, finsetSum_coeff, hk]
+  · simp [secondKindPolynomial_def, hk]
   have hzero (t : ℝ) : (P /ₘ (X - C t)).coeff k = 0 := by
     by_cases hP : P = 0
     · simp [hP]
     apply coeff_eq_zero_of_degree_lt
     have hd := degree_divByMonic_lt P (X - C t) hP (by rw [degree_X_sub_C]; norm_num)
     exact hd.trans_le (degree_le_natDegree.trans (by exact_mod_cast Nat.le_of_not_gt hk))
-  simp [secondKindPolynomial_def, finsetSum_coeff, hk, hzero]
+  simp [secondKindPolynomial_def, hk, hzero]
 
 /-- The coefficient functions in the integrated divided difference are absolutely integrable. -/
 theorem integrable_secondKindPolynomial_coefficient {μ : Measure ℝ} {p : ℕ → ℝ[X]}
@@ -352,21 +350,20 @@ theorem integrable_secondKindPolynomial_coefficient {μ : Measure ℝ} {p : ℕ 
 
 
 /-- A constant polynomial has zero second-kind polynomial. Andrews–Askey–Roy,
-*Special Functions*, §5.5, p. 257 (synopsis AAR-5.5.2–5.5.6). -/
+*Special Functions*, §5.5, p. 257. -/
 @[simp] theorem secondKindPolynomial_C (μ : Measure ℝ) (c : ℝ) :
     secondKindPolynomial μ (C c) = 0 := by
   simp [secondKindPolynomial]
 
 /-- A monic linear polynomial has constant second-kind polynomial equal to the measure's
-mass. Andrews–Askey–Roy, *Special Functions*, §5.5, p. 257
-(synopsis AAR-5.5.2–5.5.6). The totalized identity also holds for infinite measures. -/
+mass. Andrews–Askey–Roy, *Special Functions*, §5.5, p. 257. The totalized identity also holds for
+infinite measures. -/
 theorem secondKindPolynomial_X_sub_C (μ : Measure ℝ) (a : ℝ) :
     secondKindPolynomial μ (X - C a) = C (μ.real Set.univ) := by
   simp [secondKindPolynomial, Polynomial.coeff_divByMonic_X_sub_C]
 
 /-- Evaluating the second-kind polynomial integrates the continuously extended divided
-difference. Andrews–Askey–Roy, *Special Functions*, Theorem 5.5.4, p. 257
-(synopsis AAR-5.5.2–5.5.6). -/
+difference. Andrews–Askey–Roy, *Special Functions*, Theorem 5.5.4, p. 257. -/
 theorem eval_secondKindPolynomial {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) (n : ℕ) (z : ℝ) :
     (secondKindPolynomial μ (p n)).eval z =
@@ -498,8 +495,7 @@ theorem exists_gauss_nodes_mem_Ioo {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     mem_Ioo_of_eval_eq_zero_of_measure_compl_Icc_eq_zero h hμ n (hroot i)⟩
 
 /-- The second-kind polynomials satisfy the same monic recurrence from index one onward.
-Andrews–Askey–Roy, *Special Functions*, Theorem 5.5.4, p. 257
-(synopsis AAR-5.5.2–5.5.6). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 5.5.4, p. 257. -/
 theorem secondKindPolynomial_recurrence {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) (hmonic : ∀ n, (p n).Monic)
     {α β : ℕ → ℝ}
@@ -524,8 +520,7 @@ theorem secondKindPolynomial_recurrence {μ : Measure ℝ} {p : ℕ → ℝ[X]}
       simp only [hrec n, eval_sub, eval_mul, eval_X, eval_C, map_sub, map_mul]
       linear_combination (X - C (α (n + 1))) * h1 - C (β (n + 1)) * h0
     · exact degree_C_le.trans_lt (by rw [degree_X_sub_C]; norm_num)
-  apply Polynomial.ext
-  intro k
+  ext k
   cases k with
   | zero =>
     have hc (t : ℝ) : ((p (n + 2)) /ₘ (X - C t)).coeff 0 =
@@ -567,8 +562,7 @@ theorem secondKindPolynomial_recurrence {μ : Measure ℝ} {p : ℕ → ℝ[X]}
       integral_const_mul, integral_const_mul]
 
 /-- Partial fractions for the ratio of second-kind and first-kind polynomials.
-Andrews–Askey–Roy, *Special Functions*, Theorem 5.5.5, p. 258
-(synopsis AAR-5.5.2–5.5.6). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 5.5.5, p. 258. -/
 theorem secondKindPolynomial_div_eq_sum {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (hx : Function.Injective x) (hroot : ∀ i, (p n).eval (x i) = 0)
@@ -598,8 +592,7 @@ theorem secondKindPolynomial_div_eq_sum {μ : Measure ℝ} {p : ℕ → ℝ[X]}
 
 /-- Markov's theorem: the rational second-kind approximants converge locally uniformly
 to the Cauchy transform off the compact support interval.
-Andrews–Askey–Roy, *Special Functions*, Theorem 5.5.6, p. 258
-(synopsis AAR-5.5.2–5.5.6). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 5.5.6, p. 258. -/
 theorem tendstoLocallyUniformlyOn_secondKindPolynomial_div
     {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
     {a b : ℝ} (hab : a < b) (hsupport : μ (Icc a b)ᶜ = 0) :

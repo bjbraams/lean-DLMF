@@ -15,7 +15,6 @@ public import DLMF.GeneralizedHypergeometric.TerminatingDifferentialEquation
 
 public import DLMF.GeneralizedHypergeometric.ThomaeGroup
 
-
 public import DLMF.GeneralizedHypergeometric.FactorialTripleSeries
 
 public import DLMF.GeneralizedHypergeometric.KummerCubeCoordinates
@@ -33,11 +32,13 @@ public import DLMF.GeneralizedHypergeometric.Whipple
 public import DLMF.GeneralizedHypergeometric.Thomae
 public import DLMF.GeneralizedHypergeometric.UnitParameterAnalyticity
 public import DLMF.GeneralizedHypergeometric.AnalyticProperties
+public import DLMF.GeneralizedHypergeometric.Convergence
 public import DLMF.GeneralizedHypergeometric.Appell
 public import DLMF.GeneralizedHypergeometric.GeneralSquare
 public import DLMF.GeneralizedHypergeometric.GHATools
 public import DLMF.GeneralizedHypergeometric.AppellContinuation
 public import DLMF.GeneralizedHypergeometric.Asymptotics
+public import DLMF.GeneralizedHypergeometric.AsymptoticData
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 public import DLMF.GeneralizedHypergeometric.Basic
 public import DLMF.GeneralizedHypergeometric.LimitFunctionBarnes
@@ -48,16 +49,23 @@ public import DLMF.Hypergeometric.Solutions
 public import DLMF.GeneralizedHypergeometric.Derivatives
 public import DLMF.GeneralizedHypergeometric.BookSeries
 public import DLMF.GeneralizedHypergeometric.DifferentialEquations
+public import DLMF.GeneralizedHypergeometric.DifferentialOperators
 public import DLMF.GeneralizedHypergeometric.Integrals
 public import DLMF.GeneralizedHypergeometric.MathlibCoverage
 public import DLMF.GeneralizedHypergeometric.MeijerG
 public import DLMF.GeneralizedHypergeometric.MeijerGRelations
 public import DLMF.GeneralizedHypergeometric.Transformations
 public import DLMF.GeneralizedHypergeometric.UnitArgument
+public import DLMF.GeneralizedHypergeometric.TerminatingUnitArgument
 public import DLMF.GeneralizedHypergeometric.TwoTermConnections
 public import DLMF.GeneralizedHypergeometric.UnitArgumentDougall
 public import DLMF.GeneralizedHypergeometric.ClearedTerminating
 public import DLMF.GeneralizedHypergeometric.WhippleTerminating
+public import DLMF.GeneralizedHypergeometric.FiniteBalancedTransformations
+public import DLMF.GeneralizedHypergeometric.FiniteReciprocity
+public import DLMF.GeneralizedHypergeometric.QuadraticGerms
+public import DLMF.GeneralizedHypergeometric.RiemannLabelAction
+public import DLMF.GeneralizedHypergeometric.WellPoisedSummations
 
 /-!
 # Generalized hypergeometric, Appell and Meijer G functions (DLMF Chapter 16)

@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.Addition
-public import Carlson.Elliptic.Addition
+public import DLMF.JacobiElliptic.Basic.Definitions
+import Carlson.Elliptic.Addition
+import DLMF.JacobiElliptic.Addition.ThetaAndQuotients
+import DLMF.JacobiElliptic.PeriodsPolesZeros
+import DLMF.JacobiElliptic.QuarterPeriodShifts
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.Identities.Transformations
+import DLMF.Theta.Identities.AdditionAndLanden
+import DLMF.JacobiElliptic.Basic.Properties
 
 /-!
 # Jacobian elliptic functions: elementary identities (DLMF §22.6)
@@ -24,11 +32,13 @@ are nonzero.
 ## Main results
 
 * `jacobi_sq_sum`: `sn² + cn² = 1` and `k² sn² + dn² = 1` (DLMF 22.6.1).
-* `jacobi_sq_sum_s`, `jacobi_sq_sum_c`, `jacobi_sq_sum_d`: DLMF 22.6.2–22.6.4.
+* `jacobiCs_jacobiDs_jacobiNs_sq_relations`, `jacobiSc_jacobiDc_jacobiNc_sq_relations`,
+  `jacobiSd_jacobiCd_jacobiNd_sq_relations`: DLMF 22.6.2–22.6.4.
 * `jacobiSn_two_mul`, `jacobiCn_two_mul`, `jacobiDn_two_mul`, `jacobiCd_two_mul`,
   `jacobiSd_two_mul`, `jacobiNd_two_mul`, `jacobiDc_two_mul`, `jacobiNc_two_mul`,
   `jacobiSc_two_mul`: the double-argument formulas DLMF 22.6.5–22.6.13.
-* `jacobi_two_mul_s`, `jacobi_two_mul_ratio`: DLMF 22.6.14–22.6.16 and 22.6.17–22.6.18.
+* `jacobiNs_jacobiDs_jacobiCs_two_mul`, `jacobiCn_jacobiDn_two_mul_ratio`: DLMF 22.6.14–22.6.16 and
+  22.6.17–22.6.18.
 * `jacobiSn_half_sq`, `jacobiCn_half_sq`, `jacobiDn_half_sq`, `jacobiPQ_half_sq`: the
   half-argument formulas DLMF 22.6.19–22.6.22.
 * `jacobiPQ_I_mul`, `jacobi_imaginary_transformation`: Jacobi's imaginary transformation,
@@ -125,7 +135,7 @@ macro "jacobi_lin_comb" : tactic => `(tactic| first
 /-- DLMF 22.6.2: `1 + cs²= k² + ds² = ns²`, where `sn`, `cn`, `dn` are finite and `sn ≠ 0`.
 Proved from 22.6.1. -/
 @[dlmf 22.6.E2]
-theorem jacobi_sq_sum_s {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
+theorem jacobiCs_jacobiDs_jacobiNs_sq_relations {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hn : IsJacobiRegular .n z k) (hs : IsJacobiRegular .s z k) :
     1 + jacobiCs z k ^ 2 = k ^ 2 + jacobiDs z k ^ 2 ∧
       k ^ 2 + jacobiDs z k ^ 2 = jacobiNs z k ^ 2 := by
@@ -138,7 +148,7 @@ theorem jacobi_sq_sum_s {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
 /-- DLMF 22.6.3: `k'² sc² + 1 = dc² = k'² nc² + k²`, where `sn`, `cn`, `dn` are finite and
 `cn ≠ 0`. Proved from 22.6.1. -/
 @[dlmf 22.6.E3]
-theorem jacobi_sq_sum_c {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
+theorem jacobiSc_jacobiDc_jacobiNc_sq_relations {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hn : IsJacobiRegular .n z k) (hc : IsJacobiRegular .c z k) :
     jacobiComodulus k ^ 2 * jacobiSc z k ^ 2 + 1 = jacobiDc z k ^ 2 ∧
       jacobiDc z k ^ 2 = jacobiComodulus k ^ 2 * jacobiNc z k ^ 2 + k ^ 2 := by
@@ -151,7 +161,7 @@ theorem jacobi_sq_sum_c {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
 /-- DLMF 22.6.4: `-k²k'² sd² = k²(cd² - 1) = k'²(1 - nd²)`, where `sn`, `cn`, `dn` are finite
 and `dn ≠ 0`. Proved from 22.6.1. -/
 @[dlmf 22.6.E4]
-theorem jacobi_sq_sum_d {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
+theorem jacobiSd_jacobiCd_jacobiNd_sq_relations {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hn : IsJacobiRegular .n z k) (hd : IsJacobiRegular .d z k) :
     -k ^ 2 * jacobiComodulus k ^ 2 * jacobiSd z k ^ 2 = k ^ 2 * (jacobiCd z k ^ 2 - 1) ∧
       k ^ 2 * (jacobiCd z k ^ 2 - 1) = jacobiComodulus k ^ 2 * (1 - jacobiNd z k ^ 2) := by
@@ -326,7 +336,7 @@ private lemma one_sub_sq_mul_jacobiSn_pow_four_ne_zero {k : ℂ}
 `ds 2z = (k²k'² + ds⁴)/(2 cs ds ns)`, `cs 2z = (cs⁴ - k'²)/(2 cs ds ns)`, where the `·s`
 functions are finite and the denominator is nonzero. -/
 @[dlmf 22.6.E14, dlmf 22.6.E15, dlmf 22.6.E16]
-theorem jacobi_two_mul_s {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
+theorem jacobiNs_jacobiDs_jacobiCs_two_mul {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hs : IsJacobiRegular .s z k)
     (hden : 2 * jacobiCs z k * jacobiDs z k * jacobiNs z k ≠ 0) :
     jacobiNs (2 * z) k = (jacobiNs z k ^ 4 - k ^ 2) /
@@ -377,7 +387,7 @@ theorem jacobi_two_mul_s {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
 `(1 - cn 2z)/(1 + cn 2z) = sn² dn²/cn²` and `(1 - dn 2z)/(1 + dn 2z) = k² sn² cn²/dn²`, where
 `sn, cn, dn` are finite at `z` and `2z` and the denominators are nonzero. -/
 @[dlmf 22.6.E17, dlmf 22.6.E18]
-theorem jacobi_two_mul_ratio {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
+theorem jacobiCn_jacobiDn_two_mul_ratio {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hn : IsJacobiRegular .n z k) (hn2 : IsJacobiRegular .n (2 * z) k)
     (hc : jacobiCn z k ≠ 0) (hd : jacobiDn z k ≠ 0)
     (hc2 : 1 + jacobiCn (2 * z) k ≠ 0) (hd2 : 1 + jacobiDn (2 * z) k ≠ 0) :
@@ -696,22 +706,20 @@ theorem jacobiComodulus_mem_jacobiModulusDomain {k : ℂ} (hk : k ∈ jacobiModu
   · exact absurd rfl hm
   · nlinarith
 
-/-- Identity under the stated parameter and domain assumptions:
-`completeEllipticK (jacobiComodulus k) = completeEllipticKPrime k`. -/
+/-- `K(k') = K'(k)` for every complex `k`, where `k' = √(1 - k²)` is the complementary modulus. -/
 theorem completeEllipticK_jacobiComodulus_eq_completeEllipticKPrime (k : ℂ) : completeEllipticK
     (jacobiComodulus k) =
     completeEllipticKPrime k := by
   rw [completeEllipticK, completeEllipticKPrime, jacobiComodulus_sq]
 
-/-- Identity under the stated parameter and domain assumptions:
-`completeEllipticKPrime (jacobiComodulus k) = completeEllipticK k`. -/
+/-- `K'(k') = K(k)` for every complex `k`, where `k' = √(1 - k²)` is the complementary modulus. -/
 private lemma completeEllipticKPrime_jacobiComodulus_eq_completeEllipticK (k : ℂ) :
     completeEllipticKPrime
     (jacobiComodulus k) = completeEllipticK k := by
   rw [completeEllipticK, completeEllipticKPrime, jacobiComodulus_sq]; ring_nf
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiTau (jacobiComodulus k) =
--1 / jacobiTau k`. -/
+/-- Passing to the complementary modulus inverts the period ratio: `τ(k') = -1/τ(k)` for
+`k ∈ jacobiModulusDomain`. -/
 private lemma jacobiTau_jacobiComodulus {k : ℂ} (hk : k ∈ jacobiModulusDomain) :
     jacobiTau (jacobiComodulus k) = -1 / jacobiTau k := by
   have h1 := completeEllipticK_ne_zero hk
@@ -809,8 +817,7 @@ theorem jacobiPQ_I_mul {k : ℂ} (hk : k ∈ jacobiModulusDomain) (p q : JacobiL
   by_cases hp : p = .s <;> by_cases hq : q = .s <;> simp only [hp, hq, ↓reduceIte]
   · exact absurd (hp.trans hq.symm) hpq
   all_goals rcases eq_or_ne Y 0 with rfl | hY
-  all_goals first | (simp; done) | (field_simp; ring) | (simp; field_simp; done) |
-    (simp; field_simp; ring_nf; simp [I_sq]; done) | (field_simp; ring_nf; simp [I_sq]; done)
+  all_goals first | (simp; done) | field_simp
 
 /-- Table 22.6.1 (Jacobi's imaginary transformation), with the complementary
 modulus `k' = √(1 - k²)` (which again lies in `jacobiModulusDomain`). Both sides have the same
@@ -831,6 +838,6 @@ theorem jacobi_imaginary_transformation {k : ℂ} (hk : k ∈ jacobiModulusDomai
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     (rw [jacobiPQ_I_mul hk _ _ (by decide)];
         simp only [jacobiLetterModularSwap, reduceCtorEq, ↓reduceIte, k'];
-      try field_simp) <;> (try ring_nf) <;> (try simp [I_sq])
+      field_simp) <;> (ring_nf) <;> (simp [I_sq])
 
 end DLMF.JacobiElliptic

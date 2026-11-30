@@ -6,14 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.ODE.AiryEnvelopes
-public import Mathlib.Data.EReal.Basic
-public import Mathlib.Analysis.BoundedVariation
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
 # Real turning-point Airy approximations with explicit errors
 
-The control function is an actual weighted integral. Extended-real interval
+The control function is an weighted integral. Extended-real interval
 endpoints cover finite, boundary and infinite reference points, while weighted
 integrability states precisely the finite-variation requirement. The solutions
 retain both the Airy and derivative moduli and the exact supremum error constant.
@@ -44,10 +42,14 @@ theorem airyPerturbationControl_def (ψ : ℝ → ℂ) (c x : ℝ) :
     airyPerturbationControl ψ c c = 0 := by
   simp [airyPerturbationControl]
 
-/-- The real Airy approximation theorem on an interval with arbitrary finite or
-infinite endpoints. Both normalized endpoint errors vanish at their prescribed
-reference ends. The four quantitative inequalities use the actual E/M/N envelopes
-and Lambda supremum, with no numerical substitutions. Olver, Chapter 11,
+/-- Olver's Theorem 11.3.1: on an interval `(a, b)` with finite or infinite endpoints, for
+`w'' = (u²x + ψ(x)) w` with `ψ` continuous and `∫ |ψ(x)| |x|^{-1/2} dx < ∞`, there are solutions
+`Bi(u^{2/3}x) + ε_Bi(x)` and `Ai(u^{2/3}x) + ε_Ai(x)`; the errors divided by `M E` (resp. `M/E`),
+and their derivatives divided by `u^{2/3} N E` (resp. `u^{2/3} N/E`), tend to `0` at `a` (resp.
+at `b`). With `λ` the Airy error constant and `𝒱_left`, `𝒱_right` the variations of the
+control function `H` on `(a, x]` and `[x, b)`, `|ε_Bi|/M` and `|ε_Bi'|/(u^{2/3} N)` are at most
+`(E/λ)(exp(λ 𝒱_left/u) - 1)`, and `|ε_Ai|/M` and `|ε_Ai'|/(u^{2/3} N)` are at most
+`(1/(λE))(exp(λ 𝒱_right/u) - 1)`; `H` has bounded variation on `(a, b)`. Olver, Chapter 11,
 Theorem 3.1, pp. 399–400. -/
 theorem exists_airy_perturbation_interval (a b : EReal) (c : ℝ)
     (hac : a < (c : EReal)) (hcb : (c : EReal) < b) {u : ℝ} (hu : 0 < u)

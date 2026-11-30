@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.Properties
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import DLMF.Mathieu.Basic.EquationAndSolutions
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
 # Floquet's theorem for Mathieu's equation

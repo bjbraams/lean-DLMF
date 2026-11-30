@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.BernoulliEuler.Basic.Polynomials
-public import DLMFMathlib.NumberTheory.BernoulliTaylor
-public import DLMFMathlib.NumberTheory.EulerNumbers
+public import DLMFMathlib.Analysis.BooleSummation
+import DLMFMathlib.NumberTheory.BernoulliTaylor
+import DLMFMathlib.NumberTheory.EulerNumbers
 
 /-!
 # Bernoulli and Euler polynomials: generating functions and tables

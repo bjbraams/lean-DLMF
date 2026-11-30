@@ -5,16 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Airy.Basic.Definitions
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Bessel
 
 /-!
 # The Airy transition scale for large real Bessel order
 
 Olver, *Asymptotics and Special Functions*, Chapter 9, §5,
-pp. 334–336, synopsis O-9.06. The remainder is absolute and uniform for
+pp. 334–336. The remainder is absolute and uniform for
 complex shifts in compact sets; no division by an Airy factor occurs.
 -/
 
@@ -25,6 +23,7 @@ namespace DLMF.Bessel
 
 /-- Compact-complex uniform Airy transition with absolute `O(nu^(-1))` error.
 Olver, Chapter 9, §5, pp. 334–336. It includes zeros of the leading Airy factor. -/
+@[dlmf 10.19.E8 "special case: J only, leading term with O(ν^{-1}) error, a in a compact set"]
 theorem exists_norm_besselJ_transition_sub_airy_le {K : Set ℂ} (hK : IsCompact K) :
     ∃ C R : ℝ, 0 < C ∧ 0 < R ∧ ∀ ν : ℝ, R ≤ ν → ∀ a ∈ K,
       ‖besselJ ν ((ν : ℂ) + a * (ν ^ (1 / 3 : ℝ) : ℝ)) -

@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.ErrorFunctions.Basic.Functions
-public import DLMF.Confluent.Basic.KummerProperties
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+public import TauCeti.Analysis.SpecialFunctions.Dawson
 
 /-!
 # Error, Dawson and Fresnel functions: basic properties (DLMF §7.2)
@@ -31,6 +32,7 @@ in `DLMF.Confluent.Basic.ErrorFunctions` and `DLMF.ErrorFunctions.Basic.Function
   (DLMF 7.6.4, 7.6.6).
 * `dawsonF_ofReal`, `fresnelC_ofReal`, `fresnelS_ofReal`, `fresnelAuxiliaryFComplex_ofReal`,
   `fresnelAuxiliaryGComplex_ofReal`: agreement with the real-variable definitions.
+* `dawsonF_eq_dawson`: `dawsonF` is TauCeti's `TauCeti.dawson`.
 * `iteratedErfc_neg_one`: the initial repeated integral `i⁻¹ erfc z = (2/√π) e^{-z²}`.
 * `Real.voigt_symmetry`: the parity of the Voigt functions in `x` (DLMF 7.19.6).
 
@@ -46,9 +48,6 @@ open scoped Real Topology Nat
 open DLMF.Core
 
 namespace DLMF.Confluent
-
-/-- `erf 0 = 0`. -/
-theorem erf_zero : erf 0 = 0 := by simp [erf]
 
 /-- Integral representation `erf z = (2/√π) ∫_0^z e^{-t²} dt`. -/
 @[dlmf 7.2.E1]
@@ -76,7 +75,7 @@ theorem erf_ofReal (x : ℝ) : erf x = (TauCeti.Real.erf x : ℂ) := by
 theorem erfc_ofReal (x : ℝ) : erfc x = (TauCeti.Real.erfc x : ℂ) := by
   simp [erfc, erf_ofReal, TauCeti.Real.erfc_def]
 
-/-- The proved Kummer Gaussian antiderivative gives the complex error-function derivative. -/
+/-- `erf'(z) = (2/√π) e^{-z²}` for complex `z` (DLMF 7.10.1 with `n = 0`). -/
 theorem hasDerivAt_erf_complex (z : ℂ) :
     HasDerivAt erf (2/Real.sqrt π*exp (-z^2)) z := by
   have he : erf = fun w : ℂ => (2/(Real.sqrt π:ℂ))*(w*kummerM (1/2) (3/2) (-w^2)) := by
@@ -86,23 +85,22 @@ theorem hasDerivAt_erf_complex (z : ℂ) :
   rw [he]
   exact (hasDerivAt_gaussianPrimitive z).const_mul _
 
-/-- The complex error function is entire, directly from its Kummer derivative. -/
+/-- The error function is entire. -/
 @[fun_prop] theorem differentiable_erf_complex : Differentiable ℂ erf :=
   fun z => (hasDerivAt_erf_complex z).differentiableAt
 
-/-- Fresnel primitives differentiate to their entire cosine integrand. -/
+/-- `C'(z) = cos(πz²/2)` for complex `z`. -/
 theorem hasDerivAt_fresnelC_complex (z : ℂ) :
     HasDerivAt fresnelC (cos (π*z^2/2)) z :=
   hasDerivAt_primitive (by fun_prop) z
 
-/-- Fresnel primitives differentiate to their entire sine integrand. -/
+/-- `S'(z) = sin(πz²/2)` for complex `z`. -/
 theorem hasDerivAt_fresnelS_complex (z : ℂ) :
     HasDerivAt fresnelS (sin (π*z^2/2)) z :=
   hasDerivAt_primitive (by fun_prop) z
 
-/-- The series with terms `(fun n : ℕ => (-1 :
-ℂ)^n*(π/2)^(2*n+0)*z^(4*n+1)/((2*n+0).factorial*(4*n+1 : ℂ)))` converges to `(fresnelC
-z)`. -/
+/-- The Maclaurin series `C(z) = ∑ₙ (-1)ⁿ (π/2)^{2n} z^{4n+1} / ((2n)! (4n+1))` (DLMF 7.6.4),
+for all complex `z`. -/
 @[dlmf 7.6.E4]
 theorem fresnelC_hasSum (z : ℂ) :
     HasSum (fun n : ℕ => (-1 : ℂ)^n*(π/2)^(2*n+0)*z^(4*n+1)/((2*n+0).factorial*(4*n+1 : ℂ)))
@@ -124,9 +122,8 @@ theorem fresnelC_hasSum (z : ℂ) :
   simp only [div_eq_mul_inv,mul_inv_rev]
   ring
 
-/-- The series with terms `(fun n : ℕ => (-1 :
-ℂ)^n*(π/2)^(2*n+1)*z^(4*n+3)/((2*n+1).factorial*(4*n+3 : ℂ)))` converges to `(fresnelS
-z)`. -/
+/-- The Maclaurin series `S(z) = ∑ₙ (-1)ⁿ (π/2)^{2n+1} z^{4n+3} / ((2n+1)! (4n+3))`
+(DLMF 7.6.6), for all complex `z`. -/
 @[dlmf 7.6.E6]
 theorem fresnelS_hasSum (z : ℂ) :
     HasSum (fun n : ℕ => (-1 : ℂ)^n*(π/2)^(2*n+1)*z^(4*n+3)/((2*n+1).factorial*(4*n+3 : ℂ)))
@@ -135,10 +132,9 @@ theorem fresnelS_hasSum (z : ℂ) :
       ((-1:ℂ)^n*(π/2:ℂ)^(2*n+1)/(2*n+1).factorial)*w^(2*(2*n+1)))
       (sin (π*w^2/2)) := by
     convert Complex.hasSum_sin (π*w^2/2) using 1
-    all_goals
-      funext n
-      simp only [Nat.add_zero,div_pow,mul_pow,← pow_mul]
-      ring
+    funext n
+    simp only [div_pow, mul_pow, ← pow_mul]
+    ring
   have h := hasSum_primitive_monomials
     (fun n : ℕ=>(-1:ℂ)^n*(π/2:ℂ)^(2*n+1)/(2*n+1).factorial)
     (fun n=>2*(2*n+1)) hs z
@@ -149,7 +145,7 @@ theorem fresnelS_hasSum (z : ℂ) :
   simp only [div_eq_mul_inv,mul_inv_rev]
   ring
 
-/-- Dawson differentiation uses only the entire Gaussian primitive. -/
+/-- Dawson's integral satisfies `F'(z) = 1 - 2z F(z)` (DLMF 7.10.2 with `n = 1`). -/
 theorem hasDerivAt_dawsonF_complex (z : ℂ) :
     HasDerivAt dawsonF (1-2*z*dawsonF z) z := by
   have hd := (((hasDerivAt_id z).pow 2).neg.cexp).mul
@@ -159,55 +155,55 @@ theorem hasDerivAt_dawsonF_complex (z : ℂ) :
   dsimp [dawsonF]
   linear_combination he
 
-/-- Entire differentiability asserted in DLMF §7.2. -/
-theorem faddeevaW_entire  :
+/-- The Faddeeva function `w(z)` is entire (DLMF §7.2(i)). -/
+theorem faddeevaW_entire :
     Differentiable ℂ faddeevaW := by
   unfold faddeevaW erfc
   fun_prop
 
-/-- Entire differentiability asserted in DLMF §7.2. -/
-theorem dawsonF_entire  :
+/-- Dawson's integral `F(z)` is entire (DLMF §7.2(ii)). -/
+theorem dawsonF_entire :
     Differentiable ℂ dawsonF := by
   exact fun z => (hasDerivAt_dawsonF_complex z).differentiableAt
 
-/-- Entire differentiability asserted in DLMF §7.2. -/
-theorem fresnelC_entire  :
+/-- The Fresnel integral `C(z)` is entire (DLMF §7.2(iv)). -/
+theorem fresnelC_entire :
     Differentiable ℂ fresnelC := by
   exact differentiable_primitive (by fun_prop)
 
-/-- Entire differentiability asserted in DLMF §7.2. -/
-theorem fresnelS_entire  :
+/-- The Fresnel integral `S(z)` is entire (DLMF §7.2(iv)). -/
+theorem fresnelS_entire :
     Differentiable ℂ fresnelS := by
   exact differentiable_primitive (by fun_prop)
 
-/-- Entire differentiability asserted in DLMF §7.2. -/
-theorem fresnelTail_entire  :
+/-- The Fresnel tail `ℱ(z)` is entire (DLMF §7.2(iv)). -/
+theorem fresnelTail_entire :
     Differentiable ℂ fresnelTail := by
   unfold fresnelTail
   exact ((differentiable_const _).sub fresnelC_entire).sub (fresnelS_entire.const_mul I)
 
-/-- Entire differentiability asserted in DLMF §7.2. -/
-theorem fresnelAuxiliaryFComplex_entire  :
+/-- The auxiliary Fresnel function `f(z)` is entire (DLMF §7.2(iv)). -/
+theorem fresnelAuxiliaryFComplex_entire :
     Differentiable ℂ fresnelAuxiliaryFComplex := by
   unfold fresnelAuxiliaryFComplex
   exact (((differentiable_const (1/2:ℂ)).sub fresnelS_entire).mul (by fun_prop)).sub
     (((differentiable_const (1/2:ℂ)).sub fresnelC_entire).mul (by fun_prop))
 
-/-- Entire differentiability asserted in DLMF §7.2. -/
-theorem fresnelAuxiliaryGComplex_entire  :
+/-- The auxiliary Fresnel function `g(z)` is entire (DLMF §7.2(iv)). -/
+theorem fresnelAuxiliaryGComplex_entire :
     Differentiable ℂ fresnelAuxiliaryGComplex := by
   unfold fresnelAuxiliaryGComplex
   exact (((differentiable_const (1/2:ℂ)).sub fresnelC_entire).mul (by fun_prop)).add
     (((differentiable_const (1/2:ℂ)).sub fresnelS_entire).mul (by fun_prop))
 
-/-- Agreement with the existing real-variable definition. -/
+/-- On the real line Dawson's integral is the real `Real.dawsonF`. -/
 theorem dawsonF_ofReal (x : ℝ) :
     dawsonF x = (Real.dawsonF x : ℂ) := by
   rw [dawsonF, primitive_ofReal, Real.dawsonF, Complex.ofReal_mul,
     ← intervalIntegral.integral_ofReal]
   simp only [Complex.ofReal_exp, Complex.ofReal_neg, Complex.ofReal_pow]
 
-/-- Agreement with the existing real-variable definition. -/
+/-- On the real line `C` is the real Fresnel integral `Real.fresnelC`. -/
 theorem fresnelC_ofReal (x : ℝ) :
     fresnelC x = (Real.fresnelC x : ℂ) := by
   rw [fresnelC, primitive_ofReal, Real.fresnelC, ← intervalIntegral.integral_ofReal]
@@ -216,7 +212,7 @@ theorem fresnelC_ofReal (x : ℝ) :
   push_cast
   rfl
 
-/-- Agreement with the existing real-variable definition. -/
+/-- On the real line `S` is the real Fresnel integral `Real.fresnelS`. -/
 theorem fresnelS_ofReal (x : ℝ) :
     fresnelS x = (Real.fresnelS x : ℂ) := by
   rw [fresnelS, primitive_ofReal, Real.fresnelS, ← intervalIntegral.integral_ofReal]
@@ -225,22 +221,29 @@ theorem fresnelS_ofReal (x : ℝ) :
   push_cast
   rfl
 
-/-- Agreement with the existing real-variable definition. -/
+/-- On the real line `f` is the real auxiliary function `fresnelAuxiliaryF`. -/
 theorem fresnelAuxiliaryFComplex_ofReal (x : ℝ) :
     fresnelAuxiliaryFComplex x = (fresnelAuxiliaryF x : ℂ) := by
   simp only [fresnelAuxiliaryFComplex, fresnelAuxiliaryF, fresnelC_ofReal, fresnelS_ofReal]
   push_cast
   rfl
 
-/-- Agreement with the existing real-variable definition. -/
+/-- On the real line `g` is the real auxiliary function `fresnelAuxiliaryG`. -/
 theorem fresnelAuxiliaryGComplex_ofReal (x : ℝ) :
     fresnelAuxiliaryGComplex x = (fresnelAuxiliaryG x : ℂ) := by
   simp only [fresnelAuxiliaryGComplex, fresnelAuxiliaryG, fresnelC_ofReal, fresnelS_ofReal]
   push_cast
   rfl
 
-/-- Identity under the stated parameter and domain assumptions: `erf z = 2/Real.sqrt π*primitive
-(fun t => exp (-t^2)) z`. -/
+/-- Dawson's integral `dawsonF` is TauCeti's `TauCeti.dawson`: both are
+`e^{-z²} ∫₀^z e^{t²} dt` along the segment from `0` to `z` (DLMF 7.2.5). -/
+theorem dawsonF_eq_dawson (z : ℂ) : dawsonF z = TauCeti.dawson z := by
+  rw [dawsonF, TauCeti.dawson_def, primitive, segmentIntegral, sub_zero,
+    ← intervalIntegral.integral_const_mul]
+  simp only [zero_add]
+
+/-- `erf z = (2/√π) ∫₀^z e^{-t²} dt` for complex `z`, the integral along the segment from `0` to
+`z` (DLMF 7.2.1). -/
 @[dlmf 7.2.E1]
 theorem erf_complex_segment_integral (z : ℂ) :
     erf z = 2/Real.sqrt π*primitive (fun t => exp (-t^2)) z := by
@@ -254,8 +257,8 @@ theorem erf_complex_segment_integral (z : ℂ) :
 theorem iteratedErfc_neg_one (z : ℂ) : iteratedErfc (-1) z = 2/Real.sqrt π*exp (-z^2) := by
   simp [iteratedErfc]
 
-/-- Identity under the stated parameter and domain assumptions: `Real.voigtU (-x) t=Real.voigtU x
-t ∧ Real.voigtV (-x) t = -Real.voigtV x t`. -/
+/-- The Voigt functions are even and odd in `x`: `U(-x,t) = U(x,t)` and `V(-x,t) = -V(x,t)`
+(DLMF 7.19.6). -/
 @[dlmf 7.19.E6]
 theorem Real.voigt_symmetry (x : ℝ) {t : ℝ} :
     Real.voigtU (-x) t=Real.voigtU x t ∧ Real.voigtV (-x) t = -Real.voigtV x t := by

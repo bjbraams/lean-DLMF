@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Carlson.Elliptic.ReductionTables
+import Carlson.Elliptic.ReductionTables
 public import Carlson.Elliptic.Standard
-public import DLMF.EllipticIntegrals.Basic.SymmetricProperties
-public import DLMF.EllipticIntegrals.SymmetricBounds
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+import DLMF.EllipticIntegrals.SymmetricBounds
 
 /-!
 # Symmetric elliptic integrals: Carlson bridges and elementary identities
@@ -105,32 +106,29 @@ def symmetricEllipticR {ι : Type*} [Fintype ι] (a : ℂ) (b z : ι → ℂ) : 
   exact if z ∈ Carlson.carlsonRSlitDomain then Carlson.carlsonR (-a) b z
     else limUnder (𝓝[Carlson.carlsonRSlitDomain] z) (Carlson.carlsonR (-a) b)
 
-/-- Identity under the stated parameter and domain assumptions: `symmetricEllipticR a b z =
-Carlson.carlsonR (-a) b z`. -/
+/-- On Carlson's slit domain (no argument a nonpositive real number), the DLMF function
+`R_{-a}(b; z)` is the `lean-codes` function `Carlson.carlsonR (-a) b z` (DLMF 19.16.9). -/
 theorem symmetricEllipticR_of_mem {ι : Type*} [Fintype ι] (a : ℂ) (b : ι → ℂ) {z : ι → ℂ}
     (hz : z ∈ Carlson.carlsonRSlitDomain) : symmetricEllipticR a b z =
         Carlson.carlsonR (-a) b z := by
   simp [symmetricEllipticR, hz]
 
-/-- Identity under the stated parameter and domain assumptions: `(betaIntegral a a')⁻¹ = Gamma (a
-+ a') / (Gamma a * Gamma a')`. -/
+/-- For `ℜa, ℜa' > 0`, `1/B(a, a') = Γ(a + a')/(Γ(a)Γ(a'))` (DLMF 5.12.1). -/
 theorem inv_betaIntegral {a a' : ℂ} (ha : 0 < a.re) (ha' : 0 < a'.re) :
     (betaIntegral a a')⁻¹ = Gamma (a + a') / (Gamma a * Gamma a') := by
   have h := Complex.Gamma_mul_Gamma_eq_betaIntegral ha ha'
   have h1 : Gamma (a + a') ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by simp; linarith)
   rw [h]; field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `Gamma (5 / 2 : ℂ) = (3 / 2) *
-Gamma (3 / 2)`. -/
+/-- `Γ(5/2) = (3/2) Γ(3/2)`, the recurrence `Γ(z + 1) = zΓ(z)` at `z = 3/2`. -/
 lemma Gamma_five_halves_eq_mul : Gamma (5 / 2 : ℂ) = (3 / 2) * Gamma (3 / 2) := by
   rw [show (5 / 2 : ℂ) = 3 / 2 + 1 by norm_num, Complex.Gamma_add_one _ (by norm_num)]
 
-/-- Nonvanishing under the stated hypotheses: `Gamma (1 / 2 : ℂ) ≠ 0`. -/
+/-- `Γ(1/2) ≠ 0`. -/
 theorem Gamma_one_half_ne_zero : Gamma (1 / 2 : ℂ) ≠ 0 :=
   Complex.Gamma_ne_zero_of_re_pos (by norm_num)
 
-/-- Identity under the stated parameter and domain assumptions: `Gamma (1 / 2 : ℂ) * Gamma (1 / 2)
-= π`. -/
+/-- `Γ(1/2)² = π`. -/
 lemma Gamma_one_half_mul_self : Gamma (1 / 2 : ℂ) * Gamma (1 / 2) = π := by
   rw [Complex.Gamma_one_half_eq, cpow_half_mul_cpow_half]
 
@@ -166,19 +164,18 @@ def symmetricEllipticRConjugateExponent {ι : Type*} [Fintype ι] (a : ℂ) (b :
 
 /-! ### The named integrals as `R`-functions (19.16.14–19.16.18) -/
 
-/-- Formula under the stated hypotheses: `(![x, y, z] : Fin 3 → ℂ) ∈ Carlson.carlsonRSlitDomain`. -/
+/-- Three arguments in `ℂ \ (-∞, 0]` form a point of Carlson's slit domain. -/
 theorem vec3_mem_carlsonRSlitDomain {x y z : ℂ} (hx : x ∈ slitPlane) (hy : y ∈ slitPlane)
     (hz : z ∈ slitPlane) :
     (![x, y, z] : Fin 3 → ℂ) ∈ Carlson.carlsonRSlitDomain := by
   intro i; fin_cases i <;> assumption
 
-/-- Formula under the stated hypotheses: `(![x, y] : Fin 2 → ℂ) ∈ Carlson.carlsonRSlitDomain`. -/
+/-- Two arguments in `ℂ \ (-∞, 0]` form a point of Carlson's slit domain. -/
 theorem vec2_mem_carlsonRSlitDomain {x y : ℂ} (hx : x ∈ slitPlane) (hy : y ∈ slitPlane) :
     (![x, y] : Fin 2 → ℂ) ∈ Carlson.carlsonRSlitDomain := by
   intro i; fin_cases i <;> assumption
 
-/-- Formula under the stated hypotheses: `(![x, y, z, p] : Fin 4 → ℂ) ∈
-Carlson.carlsonRSlitDomain`. -/
+/-- Four arguments in `ℂ \ (-∞, 0]` form a point of Carlson's slit domain. -/
 theorem vec4_mem_carlsonRSlitDomain {x y z p : ℂ} (hx : x ∈ slitPlane) (hy : y ∈ slitPlane)
     (hz : z ∈ slitPlane) (hp : p ∈ slitPlane) :
     (![x, y, z, p] : Fin 4 → ℂ) ∈ Carlson.carlsonRSlitDomain := by
@@ -191,7 +188,7 @@ theorem symmetricEllipticRF_eq_symmetricEllipticR {x y z : ℂ} (hx : x ∈ slit
     (hz : z ∈ slitPlane) :
     symmetricEllipticRF x y z = symmetricEllipticR (1 / 2) (fun _ : Fin 3 => 1 / 2) ![x, y, z] := by
   rw [symmetricEllipticR_eq_integral (a' := 1) (by norm_num) (by norm_num)
-    (by simp; try norm_num) (vec3_mem_carlsonRSlitDomain hx hy hz),
+    (by simp; norm_num) (vec3_mem_carlsonRSlitDomain hx hy hz),
     inv_betaIntegral (by norm_num) (by norm_num), symmetricEllipticRF]
   simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons, sub_self, cpow_zero, one_mul, Gamma_one, mul_one]
@@ -218,7 +215,7 @@ theorem symmetricEllipticRJ_eq_symmetricEllipticR {x y z p : ℂ} (hx : x ∈ sl
     symmetricEllipticRJ x y z p =
         symmetricEllipticR (3 / 2) ![1 / 2, 1 / 2, 1 / 2, 1] ![x, y, z, p] := by
   rw [symmetricEllipticR_eq_integral (a' := 1) (by norm_num) (by norm_num)
-    (by simp [Fin.sum_univ_four]; try norm_num) (vec4_mem_carlsonRSlitDomain hx hy hz hp),
+    (by simp [Fin.sum_univ_four]; norm_num) (vec4_mem_carlsonRSlitDomain hx hy hz hp),
     inv_betaIntegral (by norm_num) (by norm_num), symmetricEllipticRJ,
     ite_eq_right (not_isNegReal_of_mem_slitPlane hp)]
   simp only [Fin.prod_univ_four, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
@@ -246,7 +243,7 @@ theorem symmetricEllipticRD_eq_symmetricEllipticR {x y z : ℂ} (hx : x ∈ slit
     (hz : z ∈ slitPlane) :
     symmetricEllipticRD x y z = symmetricEllipticR (3 / 2) ![1 / 2, 1 / 2, 3 / 2] ![x, y, z] := by
   rw [symmetricEllipticR_eq_integral (a' := 1) (by norm_num) (by norm_num)
-    (by simp [Fin.sum_univ_three]; try norm_num) (vec3_mem_carlsonRSlitDomain hx hy hz),
+    (by simp [Fin.sum_univ_three]; norm_num) (vec3_mem_carlsonRSlitDomain hx hy hz),
     inv_betaIntegral (by norm_num) (by norm_num), symmetricEllipticRD, symmetricEllipticRJ,
     ite_eq_right (not_isNegReal_of_mem_slitPlane hz)]
   simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
@@ -331,7 +328,7 @@ theorem symmetricEllipticRJ_zero_left {y z p : ℂ} (hy : y ∈ slitPlane) (hz :
     symmetricEllipticRJ 0 y z p = (3 * π / 4) *
         symmetricEllipticR (3 / 2) ![1 / 2, 1 / 2, 1] ![y, z, p] := by
   rw [symmetricEllipticR_eq_integral (a' := 1 / 2) (by norm_num) (by norm_num)
-    (by simp [Fin.sum_univ_three]; try norm_num) (vec3_mem_carlsonRSlitDomain hy hz hp),
+    (by simp [Fin.sum_univ_three]; norm_num) (vec3_mem_carlsonRSlitDomain hy hz hp),
     inv_betaIntegral (by norm_num) (by norm_num), symmetricEllipticRJ,
     ite_eq_right (not_isNegReal_of_mem_slitPlane hp)]
   simp only [Fin.prod_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
@@ -411,8 +408,8 @@ theorem symmetricEllipticRJ_one_one_one_one : symmetricEllipticRJ 1 1 1 1 = 1 :=
 
 /-- DLMF 19.21.10 at the level of the defining integrals, **stronger than DLMF** in allowing
 `x = 0`: `2R_G(x, y, z) = z R_F(x, y, z) - (1/3)(x - z)(y - z) R_D(x, y, z)
-+ x^{1/2} y^{1/2} z^{-1/2}` for admissible `x` and `y, z ∈ ℂ \ (-∞, 0]`. Proved from the exact
-antiderivative of `symmetricEllipticRG_integral_identity`. -/
++ x^{1/2} y^{1/2} z^{-1/2}` for admissible `x` and `y, z ∈ ℂ \ (-∞, 0]`. It follows from the exact
+antiderivative in `symmetricEllipticRG_integral_identity`. -/
 @[dlmf 19.21.E10]
 theorem two_mul_symmetricEllipticRG {x y z : ℂ} (hx : IsCarlsonArgument x) (hy : y ∈ slitPlane)
     (hz : z ∈ slitPlane) :

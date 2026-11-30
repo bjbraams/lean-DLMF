@@ -7,13 +7,9 @@ module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Analysis.Convolution
 import Mathlib.Analysis.Calculus.TaylorIntegral
-import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.Tactic
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
 # Integrability of intermediate derivatives

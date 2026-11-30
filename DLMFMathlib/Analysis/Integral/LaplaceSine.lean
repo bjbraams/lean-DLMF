@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
 
 /-!
 # Laplace transforms of complex powers times a sine or cosine
@@ -17,7 +19,7 @@ principal complex powers when the damping parameter is in the right half-plane. 
 transforms also admit the arctangent forms used by the zeta integrals.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set MeasureTheory
 open scoped Real

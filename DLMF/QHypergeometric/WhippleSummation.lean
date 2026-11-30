@@ -7,7 +7,11 @@ module
 
 public import DLMF.QHypergeometric.WhippleRecurrence
 public import DLMF.QHypergeometric.WhippleProducts
-public import DLMF.QHypergeometric.PfaffSaalschutz
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QHypergeometric.PfaffSaalschutz
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The terminating q-Whipple sum

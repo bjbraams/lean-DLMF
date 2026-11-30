@@ -6,13 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.IncompleteGamma.BetaAsymptotics
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.Topology.Order.MonotoneContinuity
 import DLMFMathlib.Analysis.Analytic.RealSaddleMap
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
 # The real beta-to-gamma transition coordinate
@@ -193,7 +187,7 @@ end Real
 open DLMF.Statistical.Real
 
 /-- The real phase coordinate decreases bijectively from `(0,1)` onto `(0,∞)`.
-Temme (11.47)–(11.49), synopsis TEM-11-15. -/
+Temme (11.47)–(11.49). -/
 theorem Real.betaZeta_strictAntiOn_bijOn {μ : ℝ} (hμ : 0 < μ) :
     StrictAntiOn (Real.betaZeta μ) (Ioo 0 1) ∧
       BijOn (Real.betaZeta μ) (Ioo 0 1) (Ioi 0) := by
@@ -245,7 +239,7 @@ theorem continuousAt_betaZeta {μ x : ℝ} (hμ : 0 < μ) (hx : 0 < x) (hx1 : x 
 end Real
 
 /-- The derivative away from the saddle follows the explicit phase equation.
-Temme (11.49), synopsis TEM-11-15. -/
+Temme (11.49). -/
 theorem Real.hasDerivAt_betaZeta {μ x : ℝ} (hμ : 0 < μ)
     (hx : 0 < x) (hx1 : x < 1) (hxs : x ≠ 1 / (1 + μ)) :
     HasDerivAt (Real.betaZeta μ)
@@ -425,7 +419,7 @@ theorem analyticAt_betaZeta_saddle {μ : ℝ} (hμ : 0 < μ) :
 end Real
 
 /-- The derivative at the removable real saddle has the stated negative value.
-Temme (11.49), synopsis TEM-11-15. -/
+Temme (11.49). -/
 theorem Real.hasDerivAt_betaZeta_saddle {μ : ℝ} (hμ : 0 < μ) :
     HasDerivAt (Real.betaZeta μ) (-((1 + μ) ^ (3 / 2 : ℝ))) (1 / (1 + μ)) := by
   exact (Real.BetaGammaTransition.betaZeta_saddle_regularity hμ).2

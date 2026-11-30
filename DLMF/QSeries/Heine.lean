@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Identities
+public import DLMF.QSeries.Basic.Series
+import DLMF.QSeries.Identities
+import DLMF.QSeries.Pochhammer
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Heine's transformations and summations (Duverney §§10.2–10.3)

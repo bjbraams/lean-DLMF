@@ -5,11 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Basic.LerchProperties
 public import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinstein
-public import DLMFMathlib.Analysis.Integral.LaplaceSine
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinstein
+import DLMFMathlib.Analysis.Integral.LaplaceSine
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
 
 /-!
 # The Hermite kernel for Lerch's transcendent
@@ -18,6 +20,14 @@ For `Re a > 0`, the kernel in DLMF 25.14.6 is expressed as a difference of princ
 of `a ± ix`, multiplied by exponential factors in the logarithmic argument. This form makes
 its holomorphic dependence on the order and logarithmic argument explicit. Gamma and
 Bose–Einstein sine transforms give its integral representation in the initial half-plane.
+
+## Main results
+
+* `kernel`, `rayKernel`, `doubleKernel`: the Hermite correction kernel, the ray kernel and the
+  double sine-transform kernel.
+* `integral_doubleKernel_first`, `integral_doubleKernel_second`: the two iterated integrals.
+* `gamma_mul_integral_kernel_of_real`, `gamma_mul_integral_rayKernel_of_real`: the correction
+  and ray integrals in Binet form.
 -/
 
 public noncomputable section
@@ -34,10 +44,23 @@ def kernel (s a w : ℂ) (x : ℝ) : ℂ :=
   sin (s * arctan (x / a) - x * w) / (a ^ 2 + (x : ℂ) ^ 2) ^ (s / 2) /
     (Real.exp (2 * π * x) - 1 : ℝ)
 
+/-- The defining formula of `kernel`. -/
+theorem kernel_def (s a w : ℂ) (x : ℝ) :
+    kernel s a w x =
+    sin (s * arctan (x / a) - x * w) / (a ^ 2 + (x : ℂ) ^ 2) ^ (s / 2) /
+        (Real.exp (2 * π * x) - 1 : ℝ) :=
+  rfl
+
 /-- For `Re a > 0`, the ray kernel with principal powers is integrable
 when `Re w < 0`, and also when `Re w = 0` and `Re s > 1`. -/
 @[expose]
 def rayKernel (s a w : ℂ) (x : ℝ) : ℂ := exp (w * x) * (a + x) ^ (-s)
+
+/-- The defining formula of `rayKernel`. -/
+theorem rayKernel_def (s a w : ℂ) (x : ℝ) :
+    rayKernel s a w x =
+      exp (w * x) * (a + x) ^ (-s) :=
+  rfl
 
 /-- Principal powers express the Hermite kernel without an arctangent. -/
 theorem kernel_eq_cpow {a : ℂ} (ha : 0 < a.re) (s w : ℂ) (x : ℝ) :
@@ -109,6 +132,13 @@ def doubleKernel (s a : ℂ) (r t y : ℝ) : ℂ :=
   (t : ℂ) ^ (s - 1) * exp (-(a * t)) * sin (((t : ℂ) - r) * y) /
     (Real.exp (2 * π * y) - 1 : ℝ)
 
+/-- The defining formula of `doubleKernel`. -/
+theorem doubleKernel_def (s a : ℂ) (r t y : ℝ) :
+    doubleKernel s a r t y =
+    (t : ℂ) ^ (s - 1) * exp (-(a * t)) * sin (((t : ℂ) - r) * y) /
+        (Real.exp (2 * π * y) - 1 : ℝ) :=
+  rfl
+
 /-- The shifted double sine transform is absolutely convergent in the Gamma half-plane. -/
 theorem integrable_doubleKernel {a s : ℂ} (ha : 0 < a.re) (hs : 0 < s.re)
     {r : ℝ} (hr : r < 0) :
@@ -148,7 +178,8 @@ theorem integrable_doubleKernel {a s : ℂ} (ha : 0 < a.re) (hs : 0 < s.re)
         (Real.exp (2 * π * y) - 1) := by gcongr
     _ = _ := by
       dsimp [Function.uncurry]
-      rw [show s.re = (s.re - 1) + 1 by ring, Real.rpow_add ht, Real.rpow_one]
+      rw [show s.re = (s.re - 1) + 1 by ring, Real.rpow_add ht, Real.rpow_one,
+        add_sub_cancel_right, neg_mul]
       ring
 
 /-- The Gamma transform of the shifted sine gives the Hermite kernel. -/

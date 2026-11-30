@@ -8,7 +8,7 @@ module -- shake: keep-all
 public import DLMF.OrthogonalPolynomials.Hahn.HahnAndMeixner
 public import DLMF.OrthogonalPolynomials.Hahn.CharlierAndConnections
 public import DLMF.OrthogonalPolynomials.Hahn.Orthogonality
-
+public import DLMF.OrthogonalPolynomials.Hahn.DiscreteSums
 /-!
 # The Hahn class: definitions, orthogonality, differences, and generating functions
 

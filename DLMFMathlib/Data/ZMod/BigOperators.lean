@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Sums over canonical modular residues

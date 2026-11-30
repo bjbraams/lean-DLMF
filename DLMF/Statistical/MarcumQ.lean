@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.SecondKind
 public import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # The noncentral chi-squared distribution and Marcum's Q-function (Temme §11.4)
@@ -45,6 +47,10 @@ namespace DLMF.Statistical
 @[expose]
 def poissonWeight (x : ℝ) (n : ℕ) : ℝ := Real.exp (-x) * x ^ n / n !
 
+/-- The defining formula of the Poisson weight. -/
+theorem poissonWeight_def (x : ℝ) (n : ℕ) : poissonWeight x n = Real.exp (-x) * x ^ n / n ! :=
+  rfl
+
 /-- The Poisson weights sum to `1`. -/
 theorem hasSum_poissonWeight (x : ℝ) : HasSum (poissonWeight x) 1 := by
   have h : HasSum (fun n : ℕ => x ^ n / n !) (Real.exp x) := by
@@ -60,15 +66,29 @@ theorem hasSum_poissonWeight (x : ℝ) : HasSum (poissonWeight x) 1 := by
 theorem poissonWeight_nonneg {x : ℝ} (hx : 0 ≤ x) (n : ℕ) : 0 ≤ poissonWeight x n := by
   unfold poissonWeight; positivity
 
-/-- The noncentral chi-squared distribution function `P_μ(x,y)` (Temme (11.62)). -/
+/-- The noncentral chi-squared distribution function
+`P_μ(x,y) = ∑ₙ e^{-x} xⁿ/n! · P(μ+n, y)` (Temme (11.62)), a Poisson mixture of the regularized
+lower incomplete Gamma function `P = TauCeti.regularizedGamma`. Since `0 ≤ P ≤ 1`, the series
+converges absolutely for every real `x`; it is a distribution function for `x ≥ 0`. -/
 @[expose]
 def marcumP (μ x y : ℝ) : ℝ :=
   ∑' n : ℕ, poissonWeight x n * TauCeti.regularizedGamma (μ + n) y
 
-/-- The complementary function `Q_μ(x,y)`, the generalized Marcum Q-function (Temme (11.61)). -/
+/-- The complementary function `Q_μ(x,y) = ∑ₙ e^{-x} xⁿ/n! · (1 - P(μ+n, y))`, the
+generalized Marcum Q-function `Q_μ(√(2x), √(2y))` (Temme (11.61)). As for `marcumP`, the
+series converges absolutely for every real `x`. -/
 @[expose]
 def marcumQ (μ x y : ℝ) : ℝ :=
   ∑' n : ℕ, poissonWeight x n * (1 - TauCeti.regularizedGamma (μ + n) y)
+
+/-- The defining Poisson mixture of `P_μ(x,y)`. -/
+theorem marcumP_def (μ x y : ℝ) :
+    marcumP μ x y = ∑' n : ℕ, poissonWeight x n * TauCeti.regularizedGamma (μ + n) y := rfl
+
+/-- The defining Poisson mixture of `Q_μ(x,y)`. -/
+theorem marcumQ_def (μ x y : ℝ) :
+    marcumQ μ x y = ∑' n : ℕ, poissonWeight x n * (1 - TauCeti.regularizedGamma (μ + n) y) :=
+  rfl
 
 /-- For `x ≥ 0`, the series `∑ₙ e^{-x} xⁿ/n! · P(μ+n, y)` defining `marcumP μ x y` converges. -/
 theorem summable_marcumP_term (μ : ℝ) {x : ℝ} (hx : 0 ≤ x) (y : ℝ) :
@@ -164,6 +184,10 @@ theorem marcumQ_add_one {μ x y : ℝ} (hμ : 0 < μ) (hx : 0 < x) (hy : 0 < y) 
 /-- The coefficient `(y/x)^{ν/2} e^{-x-y}` of the Marcum recurrence. -/
 @[expose]
 def marcumCoeff (ν x y : ℝ) : ℝ := (y / x) ^ (ν / 2) * Real.exp (-x - y)
+
+/-- The defining formula of the coefficient of the Marcum recurrence. -/
+theorem marcumCoeff_def (ν x y : ℝ) :
+    marcumCoeff ν x y = (y / x) ^ (ν / 2) * Real.exp (-x - y) := rfl
 
 /-- For `x, y > 0`, `x · marcumCoeff (μ+1) x y = √(xy) · marcumCoeff μ x y`. -/
 theorem x_mul_marcumCoeff_add_one (μ : ℝ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :

@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.Basic
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Taylor coefficients obstruct separated analytic products
@@ -21,7 +25,7 @@ Leibniz rule `iteratedDeriv_fun_mul`.
   sum is not locally a product of one-variable analytic functions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory
 open scoped Topology

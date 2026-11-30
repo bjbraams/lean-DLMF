@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.Jacobi
+public import DLMF.Elliptic.Basic.Amplitude
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import DLMF.Elliptic.Basic.Jacobi
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Identities for Jacobi's elliptic functions

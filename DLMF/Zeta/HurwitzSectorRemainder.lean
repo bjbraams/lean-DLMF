@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Basic.Hurwitz
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.Complex.Liouville
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
+import DLMFMathlib.Analysis.Complex.SlitPlane
 
 /-!
 # Sector bounds for the Hurwitz Euler–Maclaurin remainder
@@ -16,6 +17,13 @@ Uniform bounds for the Euler–Maclaurin increments on closed sectors separated 
 negative real axis. Taking enough correction terms gives summable product majorants in
 the argument and in the increment index. Compact uniformity in the order parameter and
 Cauchy’s estimate give the corresponding bounds for the order derivative.
+
+## Main results
+
+* `exists_remainder_bound`, `exists_uniform_remainder_bound`: power decay of the
+  Euler–Maclaurin remainder on closed sectors, uniformly on compact sets of orders.
+* `isBigO_sub_tail`, `isBigO_deriv_sub_tail`: the remainder and its order derivative are
+  `O` of the first omitted power.
 -/
 
 public noncomputable section

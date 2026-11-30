@@ -5,25 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenGeneralInterval.OscillatoryKernel
+public import DLMFMathlib.Analysis.ODE.LiouvilleGreenGeneralInterval.Data
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenGeneralInterval.OscillatoryKernel
 
 import DLMFMathlib.Analysis.Calculus.SecondDerivative
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Topology.Algebra.Group.Order
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Oscillatory Liouville–Green solutions at arbitrary references
@@ -33,13 +23,13 @@ continuous regularity. Reflection gives the opposite orientation and signed freq
 give both oscillatory solutions. Their exact variation bounds and normalized derivative
 limits hold at every finite or improper reference. For a real perturbation the two
 solutions and errors can be chosen as conjugates. Olver, *Asymptotics and Special
-Functions*, Chapter 6, Theorem 2.2 and §5, synopsis O-6.04 and O-6.07.
+Functions*, Chapter 6, Theorem 2.2 and §5.
 
 The finite-reference gluing uses Mathlib's one-sided derivative-extension lemmas through
 `hasDerivAt_of_continuousAt_of_tendsto_deriv`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory Complex Asymptotics ComplexConjugate
 open scoped Topology ContDiff
@@ -438,7 +428,7 @@ end LiouvilleGreen.RealInterval.Data
 namespace LiouvilleGreen.RealInterval.Data
 variable {a b : EReal}
 /-- The two oscillatory solutions from any finite or improper reference, with conjugate
-choices when the perturbation is real. Olver, Theorem 2.2, synopsis O-6.04 and O-6.07. -/
+choices when the perturbation is real. Olver, Theorem 2.2. -/
 theorem exists_oscillatory_pair (D : Data a b) {u : ℝ} (hu : 0 < u)
     {c : EReal} (hc : c ∈ Icc a b)
     (hF : ∀ x ∈ ODE.WeightedVolterra.interval a b,

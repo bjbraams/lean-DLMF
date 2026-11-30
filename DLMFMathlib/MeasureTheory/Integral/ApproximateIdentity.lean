@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.MeasureTheory.Group.Integral
-public import Mathlib.MeasureTheory.Group.Prod
-public import TauCeti.MeasureTheory.Function.Lp.Translation
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Group.Integral
+import TauCeti.MeasureTheory.Function.Lp.Translation
 
 /-!
 # Approximate identities on the line in `L¹`
@@ -26,7 +27,7 @@ line.
   convergence of the scaled averages.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Topology
 

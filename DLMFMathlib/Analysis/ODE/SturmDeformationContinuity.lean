@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.SturmDeformation
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.ODE.SturmDeformation
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Continuity of the `k`-th zero in families of functions
@@ -25,7 +27,7 @@ the last window by a compactness argument.
   zero above a level.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 

@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.BesselIntegral
-public import ToMathlib.Analysis.SpecialFunctions.Bessel
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Bessel.BesselIntegral
+import ToMathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Bessel.Generating
 
 /-!
 # Graf's addition theorem (DLMF 10.23.7)

@@ -6,19 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreenExpansion
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.Analysis.Calculus.Deriv.Inv
 import DLMFMathlib.Analysis.Calculus.SecondDerivative
 import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
 import DLMFMathlib.Analysis.Complex.Sqrt
 import DLMFMathlib.Analysis.Complex.SlitDisc
-import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
 
 /-!
 # Liouville–Green coefficients at meromorphic singularities

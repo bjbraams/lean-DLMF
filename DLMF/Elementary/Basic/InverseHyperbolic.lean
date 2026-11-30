@@ -10,6 +10,10 @@ public import DLMF.Elementary.Basic.InverseTrigonometric
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 public import Mathlib.Analysis.SpecialFunctions.Artanh
+import TauCeti.Analysis.Complex.Sqrt
+import Mathlib.Analysis.Complex.SqrtDeriv
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Principal inverse hyperbolic functions: analytic properties
@@ -50,7 +54,7 @@ open scoped Real Topology
 
 namespace DLMF.Elementary
 
-/-- Identity under the stated parameter and domain assumptions: `arccoth z=arctanh z⁻¹`. -/
+/-- DLMF 4.37.9: `arccoth z = arctanh (1/z)` for `z ≠ 0`. -/
 @[dlmf 4.37.E9]
 theorem arccoth_eq_inv {z : ℂ} (hz : z≠0) : arccoth z=arctanh z⁻¹ := by
   simp [arccoth,hz]
@@ -73,7 +77,7 @@ lemma Hyperbolic.sinh_cosh_log_lift (u s : ℂ) (hs : s^2=1+u^2) :
 /-- The factored principal square root in inverse cosh has its prescribed square. -/
 private lemma Hyperbolic.arccosh_root_sq (z : ℂ) :
     (Complex.sqrt (z-1)*Complex.sqrt (z+1))^2=z^2-1 := by
-  rw [mul_pow,Trigonometric.complexSqrt_sq,Trigonometric.complexSqrt_sq]
+  rw [mul_pow,Complex.sq_sqrt,Complex.sq_sqrt]
   ring
 
 /-- The logarithmic inverse-cosh definition is a right inverse even at its cut values. -/
@@ -86,7 +90,7 @@ lemma Hyperbolic.cosh_arccosh (z : ℂ) : Complex.cosh (arccosh z)=z := by
 /-- The logarithmic inverse sinh is a right inverse also at the cut and branch points. -/
 lemma Hyperbolic.sinh_arcsinh (z:ℂ) : Complex.sinh (arcsinh z)=z := by
   exact (Hyperbolic.sinh_cosh_log_lift z (Complex.sqrt (z^2+1))
-    (by rw [Trigonometric.complexSqrt_sq];ring)).1
+    (by rw [Complex.sq_sqrt];ring)).1
 
 /-- Rotation of Mathlib's two sine fibers preserves the integer branch parity. -/
 lemma Hyperbolic.sinh_fiber_forms (A w:ℂ) :
@@ -157,7 +161,7 @@ theorem hasDerivAt_arcsinh {z : ℂ} (hz : z∈arcsinhDomain) : HasDerivAt arcsi
 /-- The two logarithm factors multiply to one, including the square-root cut. -/
 private lemma Hyperbolic.asinh_product (z:ℂ) :
     (Complex.sqrt (z^2+1)+z)*(Complex.sqrt (z^2+1)-z)=1 := by
-  linear_combination Trigonometric.complexSqrt_sq (z^2+1)
+  linear_combination Complex.sq_sqrt (z^2+1)
 
 /-- The inverse-sinh logarithm argument is nonzero. -/
 private lemma Hyperbolic.asinh_log_ne (z:ℂ) : Complex.sqrt (z^2+1)+z≠0 := by
@@ -338,8 +342,8 @@ lemma hasDerivAt_arccosh_of_mem {z : ℂ} (hz : z ∈ arccoshDomain) :
       (1 + ((Complex.sqrt (z-1))⁻¹/2*Complex.sqrt (z+1) +
         Complex.sqrt (z-1)*((Complex.sqrt (z+1))⁻¹/2)))
       = (Complex.sqrt (z-1)*Complex.sqrt (z+1))⁻¹ := by
-    have eA := Trigonometric.complexSqrt_sq (z-1)
-    have eB := Trigonometric.complexSqrt_sq (z+1)
+    have eA := Complex.sq_sqrt (z-1)
+    have eB := Complex.sq_sqrt (z+1)
     generalize Complex.sqrt (z-1) = A at *
     generalize Complex.sqrt (z+1) = B at *
     field_simp
@@ -561,7 +565,7 @@ theorem arcsinh_neg (z : ℂ) : arcsinh (-z)= -arcsinh z := by
   have hn:Complex.sqrt ((-z)^2+1)+(-z)=(Complex.sqrt (z^2+1)+z)⁻¹ := by
     apply mul_left_cancel₀ (Hyperbolic.asinh_log_ne z)
     rw [mul_inv_cancel₀ (Hyperbolic.asinh_log_ne z)]
-    convert Hyperbolic.asinh_product z using 1 <;> ring
+    convert Hyperbolic.asinh_product z using 1; ring
   unfold arcsinh
   rw [hn,Complex.log_inv _ (Complex.mem_slitPlane_iff_arg.mp (Hyperbolic.asinh_log_slit z)).1]
 

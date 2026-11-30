@@ -5,23 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
-public import DLMF.GeneralizedHypergeometric.Basic
-public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
-public import Mathlib.RingTheory.PowerSeries.Basic
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMF.Hypergeometric.Solutions
 public import DLMFMathlib.Analysis.Calculus.DifferentialOperators
-public import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
+import DLMF.Hypergeometric.Basic.GeneralizedIntegral
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Derivatives and contiguous functions (DLMF §16.3)
 
 ## Main definitions
 
-* `genAnalyticDomain`: the analytic domain of a principal value (the whole plane for a
+* `generalizedAnalyticDomain`: the analytic domain of a principal value (the whole plane for a
   polynomial).
-* `GenContiguous`: contiguity, integer shifts of corresponding parameters.
+* `GeneralizedContiguous`: contiguity, integer shifts of corresponding parameters.
 
 ## Main results
 
@@ -30,12 +31,13 @@ public import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
 * `generalizedHypergeometric_weighted_iteratedDeriv`,
   `generalizedHypergeometric_lower_weighted_iteratedDeriv`: weighted derivatives, DLMF 16.3.2 and
   16.3.4; the primed forms drop the regularity of `b`.
-* `generalizedHypergeometric_raising_iterate`, `genRaiseOp_iterate`: iterated raising operators,
+* `generalizedHypergeometric_raising_iterate`, `generalizedRaiseOp_iterate`: iterated raising
+  operators,
   DLMF 16.3.3 and 16.3.5; `generalizedHypergeometric_raising_iterate'` drops the regularity of `b`.
 * `generalizedHypergeometric_0F1_contiguous`, `generalizedHypergeometric_3F2_contiguous`: contiguous
   relations, DLMF 16.3.6–16.3.7.
-* `genContiguous_linear_relation`: any `q + 2` contiguous functions are linearly dependent over
-  the rational functions.
+* `generalizedContiguous_linear_relation`: any `q + 2` contiguous functions are linearly dependent
+  over the rational functions.
 
 ## Implementation notes
 
@@ -55,12 +57,12 @@ namespace DLMF.Hypergeometric
 
 /-- The analytic domain of a principal value, enlarged to the whole plane for a polynomial. -/
 @[expose]
-def genAnalyticDomain (a b : Multiset ℂ) : Set ℂ :=
+def generalizedAnalyticDomain (a b : Multiset ℂ) : Set ℂ :=
   by classical exact if a.card ≤ b.card ∨ IsTerminating a then univ else cutPlane
 
 /-- Generalized contiguity means integer shifts of corresponding vector parameters. -/
 @[expose]
-def GenContiguous {p q : ℕ} (a a' : Fin p → ℂ) (b b' : Fin q → ℂ) : Prop :=
+def GeneralizedContiguous {p q : ℕ} (a a' : Fin p → ℂ) (b b' : Fin q → ℂ) : Prop :=
   (∀ j, ∃ k : ℤ, a' j - a j = k) ∧ (∀ j, ∃ k : ℤ, b' j - b j = k)
 
 /-- Iterated derivatives depend only on the germ. -/
@@ -169,7 +171,7 @@ private lemma radius_eq_top_of_domain {a b : Multiset ℂ}
 regularized form of DLMF 16.3.1. -/
 theorem regularizedGeneralizedHypergeometric_iteratedDeriv {a b : Multiset ℂ}
     (h : a.card ≤ b.card + 1 ∨ IsTerminating a) (n : ℕ)
-    {z : ℂ} (hz : z ∈ genAnalyticDomain a b) :
+    {z : ℂ} (hz : z ∈ generalizedAnalyticDomain a b) :
     iteratedDeriv n (regularizedGeneralizedHypergeometric a b) z =
       pochhammerProduct a n *
           regularizedGeneralizedHypergeometric (shiftParameters a n) (shiftParameters b n) z := by
@@ -192,7 +194,7 @@ theorem regularizedGeneralizedHypergeometric_iteratedDeriv {a b : Multiset ℂ}
       · omega
       · exact absurd (Or.inr h) hD
     have hzc : z ∈ cutPlane := by
-      unfold genAnalyticDomain at hz
+      unfold generalizedAnalyticDomain at hz
       rwa [ite_eq_right hD] at hz
     have hA := analyticOnNhd_regularizedGeneralizedHypergeometric hc
     have hA' := analyticOnNhd_regularizedGeneralizedHypergeometric (a := shiftParameters a n)
@@ -218,7 +220,7 @@ theorem regularizedGeneralizedHypergeometric_iteratedDeriv {a b : Multiset ℂ}
 @[dlmf 16.3.E1]
 theorem generalizedHypergeometric_iteratedDeriv {a b : Multiset ℂ} (hb : LowerParametersRegular b)
     (h : a.card ≤ b.card + 1 ∨ IsTerminating a) (n : ℕ)
-    {z : ℂ} (hz : z ∈ genAnalyticDomain a b) :
+    {z : ℂ} (hz : z ∈ generalizedAnalyticDomain a b) :
     iteratedDeriv n (generalizedHypergeometric a b) z = pochhammerProduct a n /
         pochhammerProduct b n *
       generalizedHypergeometric (shiftParameters a n) (shiftParameters b n) z := by
@@ -234,8 +236,9 @@ theorem generalizedHypergeometric_iteratedDeriv {a b : Multiset ℂ} (hb : Lower
   field_simp
 
 /-- The analytic domain is open. -/
-private lemma isOpen_genAnalyticDomain (a b : Multiset ℂ) : IsOpen (genAnalyticDomain a b) := by
-  unfold genAnalyticDomain
+private lemma isOpen_genAnalyticDomain (a b : Multiset ℂ) : IsOpen (generalizedAnalyticDomain a
+    b) := by
+  unfold generalizedAnalyticDomain
   split_ifs
   · exact isOpen_univ
   · exact isOpen_cutPlane
@@ -243,7 +246,7 @@ private lemma isOpen_genAnalyticDomain (a b : Multiset ℂ) : IsOpen (genAnalyti
 /-- The regularized principal function is analytic on its analytic domain. -/
 private lemma analyticOnNhd_regularizedGeneralizedHypergeometric_domain {a b : Multiset ℂ}
     (h : a.card ≤ b.card + 1 ∨ IsTerminating a) :
-    AnalyticOnNhd ℂ (regularizedGeneralizedHypergeometric a b) (genAnalyticDomain a b) := by
+    AnalyticOnNhd ℂ (regularizedGeneralizedHypergeometric a b) (generalizedAnalyticDomain a b) := by
   by_cases hD : a.card ≤ b.card ∨ IsTerminating a
   · rw [regularizedGeneralizedHypergeometric_eq_series_of_domain hD]
     have hr := radius_eq_top_of_domain (b := b) hD
@@ -255,7 +258,7 @@ private lemma analyticOnNhd_regularizedGeneralizedHypergeometric_domain {a b : M
       rcases h with h | h
       · omega
       · exact absurd (Or.inr h) hD
-    unfold genAnalyticDomain
+    unfold generalizedAnalyticDomain
     simp only [hD, ↓reduceIte]
     exact analyticOnNhd_regularizedGeneralizedHypergeometric hc
 
@@ -278,10 +281,10 @@ private lemma hasSum_regularizedGeneralizedHypergeometric_disk {a b : Multiset �
 
 /-- Two analytic functions on the analytic domain that agree on the unit disk agree. -/
 private lemma eqOn_genAnalyticDomain {a b : Multiset ℂ} {f g : ℂ → ℂ}
-    (hf : AnalyticOnNhd ℂ f (genAnalyticDomain a b))
-    (hg : AnalyticOnNhd ℂ g (genAnalyticDomain a b))
-    (h : ∀ z : ℂ, ‖z‖ < 1 → f z = g z) : EqOn f g (genAnalyticDomain a b) := by
-  unfold genAnalyticDomain at hf hg ⊢
+    (hf : AnalyticOnNhd ℂ f (generalizedAnalyticDomain a b))
+    (hg : AnalyticOnNhd ℂ g (generalizedAnalyticDomain a b))
+    (h : ∀ z : ℂ, ‖z‖ < 1 → f z = g z) : EqOn f g (generalizedAnalyticDomain a b) := by
+  unfold generalizedAnalyticDomain at hf hg ⊢
   split_ifs at hf hg ⊢
   · refine hf.eqOn_of_preconnected_of_eventuallyEq hg isPreconnected_univ (mem_univ 0) ?_
     filter_upwards [Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self one_pos)] with w hw
@@ -289,9 +292,9 @@ private lemma eqOn_genAnalyticDomain {a b : Multiset ℂ} {f g : ℂ → ℂ}
   · exact eqOn_cutPlane_of_eqOn_disk hf hg h
 
 /-- The analytic domain depends only on the number of lower parameters. -/
-private lemma genAnalyticDomain_cons_right (a b : Multiset ℂ) (c c' : ℂ) :
-    genAnalyticDomain a (c ::ₘ b) = genAnalyticDomain a (c' ::ₘ b) := by
-  unfold genAnalyticDomain
+private lemma generalizedAnalyticDomain_cons_right (a b : Multiset ℂ) (c c' : ℂ) :
+    generalizedAnalyticDomain a (c ::ₘ b) = generalizedAnalyticDomain a (c' ::ₘ b) := by
+  unfold generalizedAnalyticDomain
   split_ifs with h1 h2 h2 <;> simp only [Multiset.card_cons] at h1 h2 <;> first | rfl | tauto
 
 /-- The coefficient form of the lower contiguous relation, for all parameters. -/
@@ -309,7 +312,7 @@ private lemma regularizedHGFunCoeff_lower_contiguous (a b : Multiset ℂ) (c : �
 /-- The lower contiguous relation `(c-1) 𝐅 + z 𝐅' = 𝐅(c-1)` on the whole analytic domain. -/
 private lemma regularizedGeneralizedHypergeometric_lower_contiguous {a b : Multiset ℂ} (c : ℂ)
     (h : a.card ≤ b.card + 2 ∨ IsTerminating a) {z : ℂ}
-    (hz : z ∈ genAnalyticDomain a (c ::ₘ b)) :
+    (hz : z ∈ generalizedAnalyticDomain a (c ::ₘ b)) :
     (c - 1) * regularizedGeneralizedHypergeometric a (c ::ₘ b) z + z *
         deriv (regularizedGeneralizedHypergeometric a (c ::ₘ b)) z =
       regularizedGeneralizedHypergeometric a ((c - 1) ::ₘ b) z := by
@@ -319,7 +322,7 @@ private lemma regularizedGeneralizedHypergeometric_lower_contiguous {a b : Multi
     simpa [Multiset.card_cons] using h
   have hA := analyticOnNhd_regularizedGeneralizedHypergeometric_domain h1
   have hA' := analyticOnNhd_regularizedGeneralizedHypergeometric_domain h2
-  rw [genAnalyticDomain_cons_right a b (c - 1) c] at hA'
+  rw [generalizedAnalyticDomain_cons_right a b (c - 1) c] at hA'
   have hO := isOpen_genAnalyticDomain a (c ::ₘ b)
   refine eqOn_genAnalyticDomain
       (f := fun z => (c - 1) * regularizedGeneralizedHypergeometric a (c ::ₘ b) z +
@@ -358,7 +361,7 @@ private lemma cpow_one_add_eq {z : ℂ} (hz0 : z ≠ 0) {c : ℂ} :
 private lemma hasDerivAt_cpow_mul_regularizedGeneralizedHypergeometric_lower
     {a b : Multiset ℂ} (c : ℂ)
     (h : a.card ≤ b.card + 2 ∨ IsTerminating a) {z : ℂ}
-    (hz : z ∈ Complex.slitPlane ∩ genAnalyticDomain a (c ::ₘ b)) :
+    (hz : z ∈ Complex.slitPlane ∩ generalizedAnalyticDomain a (c ::ₘ b)) :
     HasDerivAt (fun w => w ^ (c - 1) * regularizedGeneralizedHypergeometric a (c ::ₘ b) w)
       (z ^ (c - 1 - 1) * regularizedGeneralizedHypergeometric a ((c - 1) ::ₘ b) z) z := by
   have h1 : a.card ≤ (c ::ₘ b).card + 1 ∨ IsTerminating a := by
@@ -376,7 +379,7 @@ private lemma hasDerivAt_cpow_mul_regularizedGeneralizedHypergeometric_lower
 /-- The regularized form of DLMF 16.3.4, for all parameters. -/
 private lemma iteratedDeriv_cpow_mul_regularizedGeneralizedHypergeometric_lower {a b : Multiset ℂ}
     (h : a.card ≤ b.card + 2 ∨ IsTerminating a) (n : ℕ) :
-    ∀ (c z : ℂ), z ∈ Complex.slitPlane ∩ genAnalyticDomain a (c ::ₘ b) →
+    ∀ (c z : ℂ), z ∈ Complex.slitPlane ∩ generalizedAnalyticDomain a (c ::ₘ b) →
       iteratedDeriv n (fun w => w ^ (c - 1) *
           regularizedGeneralizedHypergeometric a (c ::ₘ b) w) z =
         z ^ (c - n - 1) * regularizedGeneralizedHypergeometric a ((c - n) ::ₘ b) z := by
@@ -384,7 +387,7 @@ private lemma iteratedDeriv_cpow_mul_regularizedGeneralizedHypergeometric_lower 
   | zero => intro c z _; simp
   | succ n ih =>
     intro c z hz
-    have hU : IsOpen (Complex.slitPlane ∩ genAnalyticDomain a (c ::ₘ b)) :=
+    have hU : IsOpen (Complex.slitPlane ∩ generalizedAnalyticDomain a (c ::ₘ b)) :=
       Complex.isOpen_slitPlane.inter (isOpen_genAnalyticDomain _ _)
     have hev : deriv (fun w => w ^ (c - 1) *
         regularizedGeneralizedHypergeometric a (c ::ₘ b) w) =ᶠ[𝓝 z]
@@ -392,7 +395,7 @@ private lemma iteratedDeriv_cpow_mul_regularizedGeneralizedHypergeometric_lower 
       filter_upwards [hU.mem_nhds hz] with w hw
       exact (hasDerivAt_cpow_mul_regularizedGeneralizedHypergeometric_lower c h hw).deriv
     rw [iteratedDeriv_succ', (iteratedDeriv_eventuallyEq hev n).eq_of_nhds,
-      ih (c - 1) z (by rwa [genAnalyticDomain_cons_right a b (c - 1) c])]
+      ih (c - 1) z (by rwa [generalizedAnalyticDomain_cons_right a b (c - 1) c])]
     push_cast
     ring_nf
 
@@ -404,9 +407,9 @@ private lemma Gamma_eq_pochhammer_mul_Gamma_sub {c : ℂ} {n : ℕ} (hc : ∀ k 
   rw [pochhammer, ← this, div_mul_cancel₀ _ (Complex.Gamma_ne_zero hc)]
 
 /-- Adding the same regular parameter above and below leaves the domain larger. -/
-private lemma genAnalyticDomain_subset_cons (a b : Multiset ℂ) (c c' : ℂ) :
-    genAnalyticDomain a b ⊆ genAnalyticDomain (c ::ₘ a) (c' ::ₘ b) := by
-  unfold genAnalyticDomain
+private lemma generalizedAnalyticDomain_subset_cons (a b : Multiset ℂ) (c c' : ℂ) :
+    generalizedAnalyticDomain a b ⊆ generalizedAnalyticDomain (c ::ₘ a) (c' ::ₘ b) := by
+  unfold generalizedAnalyticDomain
   split_ifs with h1 h2
   · exact subset_rfl
   · exfalso
@@ -420,18 +423,18 @@ private lemma genAnalyticDomain_subset_cons (a b : Multiset ℂ) (c c' : ℂ) :
 /-- Cancelling a regular parameter that appears both above and below. -/
 private lemma generalizedHypergeometric_cons_cancel {a b : Multiset ℂ} {c : ℂ}
     (hc : ∀ k : ℕ, c ≠ -k)
-    (h : a.card ≤ b.card + 1 ∨ IsTerminating a) {z : ℂ} (hz : z ∈ genAnalyticDomain a b) :
+    (h : a.card ≤ b.card + 1 ∨ IsTerminating a) {z : ℂ} (hz : z ∈ generalizedAnalyticDomain a b) :
     generalizedHypergeometric (c ::ₘ a) (c ::ₘ b) z = generalizedHypergeometric a b z := by
   have h' : (c ::ₘ a).card ≤ (c ::ₘ b).card + 1 ∨ IsTerminating (c ::ₘ a) := by
     rcases h with h | ⟨x, hx, m, hm⟩
     · left; simpa using h
     · right; exact ⟨x, Multiset.mem_cons_of_mem hx, m, hm⟩
   have hA := (analyticOnNhd_regularizedGeneralizedHypergeometric_domain h').mono
-    (genAnalyticDomain_subset_cons a b c c)
+    (generalizedAnalyticDomain_subset_cons a b c c)
   have hA' := analyticOnNhd_regularizedGeneralizedHypergeometric_domain h
   have hE : EqOn (regularizedGeneralizedHypergeometric (c ::ₘ a) (c ::ₘ b))
       (fun w => (Gamma c)⁻¹ * regularizedGeneralizedHypergeometric a b w)
-          (genAnalyticDomain a b) := by
+          (generalizedAnalyticDomain a b) := by
     refine eqOn_genAnalyticDomain hA (analyticOnNhd_const.mul hA') fun w hw => ?_
     rw [regularizedGeneralizedHypergeometric_eq_series hw,
         regularizedGeneralizedHypergeometric_eq_series hw,
@@ -449,9 +452,9 @@ private lemma generalizedHypergeometric_cons_cancel {a b : Multiset ℂ} {c : �
   field_simp
 
 /-- Raising a nonzero numerator parameter by one does not shrink the analytic domain. -/
-private lemma genAnalyticDomain_cons_succ_left {δ : ℂ} (hδ : δ ≠ 0) (a b : Multiset ℂ) :
-    genAnalyticDomain (δ ::ₘ a) b ⊆ genAnalyticDomain ((δ + 1) ::ₘ a) b := by
-  unfold genAnalyticDomain
+private lemma generalizedAnalyticDomain_cons_succ_left {δ : ℂ} (hδ : δ ≠ 0) (a b : Multiset ℂ) :
+    generalizedAnalyticDomain (δ ::ₘ a) b ⊆ generalizedAnalyticDomain ((δ + 1) ::ₘ a) b := by
+  unfold generalizedAnalyticDomain
   split_ifs with h1 h2
   · exact subset_rfl
   · exfalso
@@ -483,7 +486,7 @@ private lemma regularizedGeneralizedHypergeometric_zero_cons (a b : Multiset ℂ
 /-- The numerator contiguous relation `δ 𝐅 + z 𝐅' = δ 𝐅(δ+1)` on the analytic domain. -/
 private lemma regularizedGeneralizedHypergeometric_numerator_contiguous {a b : Multiset ℂ} (δ : ℂ)
     (h : a.card ≤ b.card ∨ IsTerminating (δ ::ₘ a)) {z : ℂ}
-    (hz : z ∈ genAnalyticDomain (δ ::ₘ a) b) :
+    (hz : z ∈ generalizedAnalyticDomain (δ ::ₘ a) b) :
     δ * regularizedGeneralizedHypergeometric (δ ::ₘ a) b z + z *
         deriv (regularizedGeneralizedHypergeometric (δ ::ₘ a) b) z =
       δ * regularizedGeneralizedHypergeometric ((δ + 1) ::ₘ a) b z := by
@@ -508,7 +511,7 @@ private lemma regularizedGeneralizedHypergeometric_numerator_contiguous {a b : M
       · exact ⟨x, Multiset.mem_cons_of_mem hx, m, hm⟩
   have hA := analyticOnNhd_regularizedGeneralizedHypergeometric_domain h1
   have hA' := (analyticOnNhd_regularizedGeneralizedHypergeometric_domain h2).mono
-    (genAnalyticDomain_cons_succ_left hδ a b)
+    (generalizedAnalyticDomain_cons_succ_left hδ a b)
   refine eqOn_genAnalyticDomain
       (f := fun z => δ * regularizedGeneralizedHypergeometric (δ ::ₘ a) b z +
       z * deriv (regularizedGeneralizedHypergeometric (δ ::ₘ a) b) z)
@@ -568,7 +571,7 @@ private lemma mulDerivMul_iterate_const_mul (c : ℂ) (n : ℕ) :
 /-- One raising step: `z (z · z^(δ-1) 𝐅(δ, a; b; z))' = δ z^δ 𝐅(δ+1, a; b; z)`. -/
 private lemma mulDerivMul_cpow_mul_regularizedGeneralizedHypergeometric {a b : Multiset ℂ} (δ : ℂ)
     (h : a.card ≤ b.card ∨ IsTerminating (δ ::ₘ a)) {z : ℂ}
-    (hz : z ∈ Complex.slitPlane ∩ genAnalyticDomain (δ ::ₘ a) b) :
+    (hz : z ∈ Complex.slitPlane ∩ generalizedAnalyticDomain (δ ::ₘ a) b) :
     mulDerivMul (fun w => w ^ (δ - 1) * regularizedGeneralizedHypergeometric (δ ::ₘ a) b w) z =
       δ * z ^ δ * regularizedGeneralizedHypergeometric ((δ + 1) ::ₘ a) b z := by
   have h1 : (δ ::ₘ a).card ≤ b.card + 1 ∨ IsTerminating (δ ::ₘ a) := by
@@ -598,9 +601,9 @@ private lemma mulDerivMul_cpow_mul_regularizedGeneralizedHypergeometric {a b : M
   linear_combination z ^ δ * hc + δ * regularizedGeneralizedHypergeometric (δ ::ₘ a) b z * hzp
 
 /-- Raising a parameter `n` times keeps the domain and the hypotheses while `(γ)_n ≠ 0`. -/
-private lemma genAnalyticDomain_cons_add_left {γ : ℂ} {a b : Multiset ℂ} (n : ℕ)
+private lemma generalizedAnalyticDomain_cons_add_left {γ : ℂ} {a b : Multiset ℂ} (n : ℕ)
     (hp : pochhammer γ n ≠ 0) :
-    genAnalyticDomain (γ ::ₘ a) b ⊆ genAnalyticDomain ((γ + n) ::ₘ a) b ∧
+    generalizedAnalyticDomain (γ ::ₘ a) b ⊆ generalizedAnalyticDomain ((γ + n) ::ₘ a) b ∧
       (IsTerminating (γ ::ₘ a) → IsTerminating ((γ + n) ::ₘ a)) := by
   induction n with
   | zero => simp
@@ -610,13 +613,13 @@ private lemma genAnalyticDomain_cons_add_left {γ : ℂ} {a b : Multiset ℂ} (n
     obtain ⟨ih1, ih2⟩ := ih (left_ne_zero_of_mul hp)
     push_cast
     rw [← add_assoc]
-    exact ⟨ih1.trans (genAnalyticDomain_cons_succ_left hδ a b),
+    exact ⟨ih1.trans (generalizedAnalyticDomain_cons_succ_left hδ a b),
       fun ht => isTerminating_cons_succ hδ (ih2 ht)⟩
 
 /-- The regularized form of DLMF 16.3.3, for all parameters. -/
 private lemma mulDerivMul_iterate_regularizedGeneralizedHypergeometric {a b : Multiset ℂ} (γ : ℂ)
     (h : a.card ≤ b.card ∨ IsTerminating (γ ::ₘ a)) (n : ℕ) :
-    ∀ z ∈ Complex.slitPlane ∩ genAnalyticDomain (γ ::ₘ a) b,
+    ∀ z ∈ Complex.slitPlane ∩ generalizedAnalyticDomain (γ ::ₘ a) b,
       (mulDerivMul^[n]) (fun w => w ^ (γ - 1) *
           regularizedGeneralizedHypergeometric (γ ::ₘ a) b w) z =
         pochhammer γ n * z ^ (γ + n - 1) *
@@ -625,7 +628,7 @@ private lemma mulDerivMul_iterate_regularizedGeneralizedHypergeometric {a b : Mu
   | zero => intro z _; simp [pochhammer]
   | succ n ih =>
     intro z hz
-    have hU : IsOpen (Complex.slitPlane ∩ genAnalyticDomain (γ ::ₘ a) b) :=
+    have hU : IsOpen (Complex.slitPlane ∩ generalizedAnalyticDomain (γ ::ₘ a) b) :=
       Complex.isOpen_slitPlane.inter (isOpen_genAnalyticDomain _ _)
     have hev : (mulDerivMul^[n])
         (fun w => w ^ (γ - 1) * regularizedGeneralizedHypergeometric (γ ::ₘ a) b w)
@@ -637,7 +640,7 @@ private lemma mulDerivMul_iterate_regularizedGeneralizedHypergeometric {a b : Mu
     rw [Function.iterate_succ_apply', mulDerivMul_congr hev, mulDerivMul_const_mul]
     by_cases hp : pochhammer γ n = 0
     · simp [pochhammer_succ, hp]
-    obtain ⟨hD, hT⟩ := genAnalyticDomain_cons_add_left (b := b) n hp
+    obtain ⟨hD, hT⟩ := generalizedAnalyticDomain_cons_add_left (b := b) n hp
     have h' : a.card ≤ b.card ∨ IsTerminating ((γ + n) ::ₘ a) := h.imp id hT
     simp only
     rw [mulDerivMul_cpow_mul_regularizedGeneralizedHypergeometric (γ + n) h' ⟨hz.1, hD hz.2⟩,
@@ -651,7 +654,7 @@ are regular. -/
 theorem generalizedHypergeometric_lower_weighted_iteratedDeriv' (a b : Multiset ℂ) (γ : ℂ) (n : ℕ)
     (hγ : LowerParametersRegular {γ - n})
     (h : a.card ≤ b.card + 2 ∨ IsTerminating a)
-    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ genAnalyticDomain a (γ ::ₘ b)) :
+    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ generalizedAnalyticDomain a (γ ::ₘ b)) :
     iteratedDeriv n (fun z => z ^ (γ - 1) * generalizedHypergeometric a (γ ::ₘ b) z) z =
       pochhammer (γ - n) n * z ^ (γ - n - 1) * generalizedHypergeometric a ((γ - n) ::ₘ b) z := by
   have hfun : (fun z => z ^ (γ - 1) * generalizedHypergeometric a (γ ::ₘ b) z) = fun z =>
@@ -672,14 +675,14 @@ regular. -/
 theorem generalizedHypergeometric_weighted_iteratedDeriv' (a b : Multiset ℂ) (γ : ℂ) (n : ℕ)
     (hγ : LowerParametersRegular {(γ + 1 - n)})
     (h : a.card ≤ b.card + 1 ∨ IsTerminating a)
-    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ genAnalyticDomain a b) :
+    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ generalizedAnalyticDomain a b) :
     iteratedDeriv n (fun z => z ^ γ * generalizedHypergeometric a b z) z =
       pochhammer (γ - n + 1) n * z ^ (γ - n) *
         generalizedHypergeometric ((γ + 1) ::ₘ a) ((γ + 1 - n) ::ₘ b) z := by
   have hreg : ∀ k : ℕ, γ + 1 - n ≠ -k := hγ _ (by simp)
   have hc : ∀ k : ℕ, γ + 1 ≠ -k := fun k hk =>
     hreg (k + n) (by rw [hk]; push_cast; ring)
-  have hU : IsOpen (Complex.slitPlane ∩ genAnalyticDomain a b) :=
+  have hU : IsOpen (Complex.slitPlane ∩ generalizedAnalyticDomain a b) :=
     Complex.isOpen_slitPlane.inter (isOpen_genAnalyticDomain _ _)
   have hev : (fun z => z ^ γ * generalizedHypergeometric a b z) =ᶠ[𝓝 z]
       fun z => z ^ (γ + 1 - 1) * generalizedHypergeometric ((γ + 1) ::ₘ a) ((γ + 1) ::ₘ b) z := by
@@ -691,7 +694,7 @@ theorem generalizedHypergeometric_weighted_iteratedDeriv' (a b : Multiset ℂ) (
     · right; exact ⟨x, Multiset.mem_cons_of_mem hx, m, hm⟩
   rw [(iteratedDeriv_eventuallyEq hev n).eq_of_nhds,
     generalizedHypergeometric_lower_weighted_iteratedDeriv' _ b (γ + 1) n hγ h'
-      ⟨hz.1, genAnalyticDomain_subset_cons a b _ _ hz.2⟩]
+      ⟨hz.1, generalizedAnalyticDomain_subset_cons a b _ _ hz.2⟩]
   ring_nf
 
 /-- DLMF 16.3.3 with fewer hypotheses: stronger than DLMF, which also assumes that `b` is
@@ -699,7 +702,7 @@ regular. -/
 @[dlmf 16.3.E3]
 theorem generalizedHypergeometric_raising_iterate' (a b : Multiset ℂ) (γ : ℂ) (n : ℕ)
     (h : a.card + 1 ≤ b.card + 1 ∨ IsTerminating (γ ::ₘ a))
-    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ genAnalyticDomain (γ ::ₘ a) b) :
+    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ generalizedAnalyticDomain (γ ::ₘ a) b) :
     (mulDerivMul^[n]) (fun z => z ^ (γ - 1) * generalizedHypergeometric (γ ::ₘ a) b z) z =
       pochhammer γ n * z ^ (γ + n - 1) * generalizedHypergeometric ((γ + n) ::ₘ a) b z := by
   have hfun : (fun z => z ^ (γ - 1) * generalizedHypergeometric (γ ::ₘ a) b z) = fun z =>
@@ -720,7 +723,7 @@ theorem generalizedHypergeometric_weighted_iteratedDeriv (a b : Multiset ℂ)
     (_hb : LowerParametersRegular b) (γ : ℂ) (n : ℕ)
     (hγ : LowerParametersRegular {(γ + 1 - n)})
     (h : a.card ≤ b.card + 1 ∨ IsTerminating a)
-    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ genAnalyticDomain a b) :
+    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ generalizedAnalyticDomain a b) :
     iteratedDeriv n (fun z => z ^ γ * generalizedHypergeometric a b z) z =
       pochhammer (γ - n + 1) n * z ^ (γ - n) *
         generalizedHypergeometric ((γ + 1) ::ₘ a) ((γ + 1 - n) ::ₘ b) z :=
@@ -731,7 +734,7 @@ theorem generalizedHypergeometric_weighted_iteratedDeriv (a b : Multiset ℂ)
 theorem generalizedHypergeometric_raising_iterate (a b : Multiset ℂ)
     (_hb : LowerParametersRegular b) (γ : ℂ) (n : ℕ)
     (h : a.card + 1 ≤ b.card + 1 ∨ IsTerminating (γ ::ₘ a))
-    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ genAnalyticDomain (γ ::ₘ a) b) :
+    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ generalizedAnalyticDomain (γ ::ₘ a) b) :
     (mulDerivMul^[n]) (fun z => z ^ (γ - 1) * generalizedHypergeometric (γ ::ₘ a) b z) z =
       pochhammer γ n * z ^ (γ + n - 1) * generalizedHypergeometric ((γ + n) ::ₘ a) b z :=
   generalizedHypergeometric_raising_iterate' a b γ n h hz
@@ -743,7 +746,7 @@ theorem generalizedHypergeometric_lower_weighted_iteratedDeriv (a b : Multiset �
     (n : ℕ)
     (hγ : LowerParametersRegular {γ, γ - n})
     (h : a.card ≤ b.card + 2 ∨ IsTerminating a)
-    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ genAnalyticDomain a (γ ::ₘ b)) :
+    {z : ℂ} (hz : z ∈ Complex.slitPlane ∩ generalizedAnalyticDomain a (γ ::ₘ b)) :
     iteratedDeriv n (fun z => z ^ (γ - 1) * generalizedHypergeometric a (γ ::ₘ b) z) z =
       pochhammer (γ - n) n * z ^ (γ - n - 1) * generalizedHypergeometric a ((γ - n) ::ₘ b) z :=
   generalizedHypergeometric_lower_weighted_iteratedDeriv' a b γ n
@@ -751,7 +754,7 @@ theorem generalizedHypergeometric_lower_weighted_iteratedDeriv (a b : Multiset �
 
 /-- Leibniz' rule for an analytic function times the identity, keeping just
 the two nonzero derivatives of the identity function. -/
-theorem genIteratedDeriv_id_mul (f : ℂ → ℂ) (n : ℕ) {z : ℂ} (hf : AnalyticAt ℂ f z) :
+theorem generalizedIteratedDeriv_id_mul (f : ℂ → ℂ) (n : ℕ) {z : ℂ} (hf : AnalyticAt ℂ f z) :
     iteratedDeriv (n + 1) (fun w => w * f w) z =
       z * iteratedDeriv (n + 1) f z + (n + 1) * iteratedDeriv n f z := by
   rw [iteratedDeriv_fun_mul (by fun_prop) hf.contDiffAt]
@@ -772,7 +775,7 @@ theorem genIteratedDeriv_id_mul (f : ℂ → ℂ) (n : ℕ) {z : ℂ} (hf : Anal
 
 /-- The general operator identity for every analytic germ and every natural order. -/
 @[dlmf 16.3.E5]
-theorem genRaiseOp_iterate (f : ℂ → ℂ) (n : ℕ) {z : ℂ} (hf : AnalyticAt ℂ f z) :
+theorem generalizedRaiseOp_iterate (f : ℂ → ℂ) (n : ℕ) {z : ℂ} (hf : AnalyticAt ℂ f z) :
     (mulDerivMul^[n]) f z = z ^ n * iteratedDeriv n (fun z => z ^ n * f z) z := by
   induction n generalizing z with
   | zero => simp
@@ -794,7 +797,7 @@ theorem genRaiseOp_iterate (f : ℂ → ℂ) (n : ℕ) {z : ℂ} (hf : AnalyticA
       simpa only [id_eq, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, mul_one] using
         (((hasDerivAt_id z).fun_pow (n + 1)).fun_mul hD).deriv
     rw [hder]
-    have hid := genIteratedDeriv_id_mul (fun w => w ^ n * f w) n hg
+    have hid := generalizedIteratedDeriv_id_mul (fun w => w ^ n * f w) n hg
     have hfun : (fun w => w ^ (n + 1) * f w) = (fun w => w * (w ^ n * f w)) := by
       funext w
       ring
@@ -803,10 +806,10 @@ theorem genRaiseOp_iterate (f : ℂ → ℂ) (n : ℕ) {z : ℂ} (hf : AnalyticA
     ring
 
 /-- Any q+2 contiguous functions are linearly dependent over rational functions. -/
-theorem genContiguous_linear_relation {p q : ℕ} (hpq : p ≤ q + 1)
+theorem generalizedContiguous_linear_relation {p q : ℕ} (hpq : p ≤ q + 1)
     (a : Fin (q + 2) → Fin p → ℂ) (b : Fin (q + 2) → Fin q → ℂ)
     (hb : ∀ i, LowerParametersRegular (parametersOfFin (b i)))
-    (hc : ∀ i, GenContiguous (a 0) (a i) (b 0) (b i)) :
+    (hc : ∀ i, GeneralizedContiguous (a 0) (a i) (b 0) (b i)) :
     ∃ P : Fin (q + 2) → Polynomial ℂ, (∃ i, P i ≠ 0) ∧
       ∀ z ∈ cutPlane, ∑ i, (P i).eval z *
           generalizedHypergeometric (parametersOfFin (a i)) (parametersOfFin (b i)) z = 0 := by

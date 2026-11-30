@@ -6,12 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.NormsAndKernels
+import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
 # Weighted least-squares projection onto polynomial spaces
 
-Olver, *Asymptotics and Special Functions*, Chapter 2, Exercise 6.3, p. 48,
-synopsis O-2.14; Andrews, Askey and Roy, *Special Functions*, §5.7.
+Olver, *Asymptotics and Special Functions*, Chapter 2, Exercise 6.3, p. 48; Andrews, Askey and Roy,
+*Special Functions*, §5.7.
 The exact Pythagorean identity also characterizes equality and uniqueness. Finite
 orthogonal expansions and Mathlib's `L²` Hölder inequality identify the residual as
 orthogonal to the polynomial subspace; positive squared norms give uniqueness.
@@ -25,8 +26,7 @@ namespace DLMF.OrthogonalPolynomials
 
 /-- Orthogonal Fourier coefficients give the unique best polynomial approximation in weighted
 `L²`. The displayed error identity implies minimality and characterizes every equality case.
-Olver, Chapter 2, Exercise 6.3, synopsis O-2.14; Andrews–Askey–Roy, §5.7,
-synopsis AAR-5.7.1–5.7.4. -/
+Olver, Chapter 2, Exercise 6.3; Andrews–Askey–Roy, §5.7. -/
 theorem polynomial_projection_leastSquares {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (hp : IsOrthogonalPolynomials μ p) {f : ℝ → ℝ} (hf : MemLp f 2 μ) (N : ℕ) :
     let P : ℝ[X] := ∑ j ∈ range (N + 1),

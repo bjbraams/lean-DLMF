@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.QOrthogonalityTools
-public import DLMF.QSeries.Identities
+import DLMF.OrthogonalPolynomials.QOrthogonalityTools
+import DLMF.QSeries.Identities
 public import DLMF.OrthogonalPolynomials.Basic.QFamilies
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Orthogonality of the continuous `q`-Hermite polynomials
@@ -420,10 +426,10 @@ private lemma integral_full_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) {m n : ℕ}
 end ContinuousQHermite
 
 open ContinuousQHermite in
-/-- Identity under the stated parameter and domain assumptions: `(∫ θ : ℝ in (0 : ℝ)..Real.pi,
-continuousQHermiteLaurent q m (exp (I * θ)) * continuousQHermiteLaurent q n (exp (I * θ)) *
-(‖qPochhammerInf (exp (2 * I * θ)) q‖ ^ 2 : ℝ)) / (2 * Real.pi) = if m = n then
-(qPochhammerInf ((q : ℂ) ^ (n + 1)) q)⁻¹ else 0`. -/
+/-- Orthogonality of the continuous `q`-Hermite polynomials, for `0 < q` and `q < 1` (DLMF
+18.28.17): `(∫ θ : ℝ in (0 : ℝ)..Real.pi, continuousQHermiteLaurent q m (exp (I * θ)) *
+continuousQHermiteLaurent q n (exp (I * θ)) * (‖qPochhammerInf (exp (2 * I * θ)) q‖ ^ 2 : ℝ)) /
+(2 * Real.pi) = if m = n then (qPochhammerInf ((q : ℂ) ^ (n + 1)) q)⁻¹ else 0`. -/
 @[dlmf 18.28.E17]
 theorem continuousQHermite_orthogonality {q : ℝ} (hq : 0 < q) (hq1 : q < 1) (m n : ℕ) :
     (∫ θ : ℝ in (0 : ℝ)..Real.pi, continuousQHermiteLaurent q m (exp (I * θ)) *

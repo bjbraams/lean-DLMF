@@ -22,8 +22,8 @@ open MeasureTheory Polynomial
 namespace DLMF.OrthogonalPolynomials
 
 /-- Gaussian weights expressed through consecutive orthogonal polynomials and a derivative.
-Temme, *Special Functions*, Theorem 6.5 (synopsis TEM-06-05); Andrews–Askey–Roy,
-§5.3 (synopsis AAR-5.3.2–5.4.4). -/
+Temme, *Special Functions*, Theorem 6.5; Andrews–Askey–Roy,
+§5.3. -/
 theorem gaussWeight_eq_derivative_quotient {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (hp : IsOrthogonalPolynomials μ p) {n : ℕ} (hn : 0 < n)
     (x : Fin n → ℝ) (hx : Function.Injective x) (hroot : ∀ i, (p n).eval (x i) = 0)
@@ -46,7 +46,7 @@ theorem gaussWeight_eq_derivative_quotient {μ : Measure ℝ} {p : ℕ → ℝ[X
   ring
 
 /-- The Gaussian quadrature error is a derivative value times the monic squared norm.
-Temme, *Special Functions*, Theorem 6.5, pp. 140–141 (synopsis TEM-06-05).
+Temme, *Special Functions*, Theorem 6.5, pp. 140–141.
 For an orthonormal family this is `f^(2n)(ξ)/((2n)! κ_n²)`. -/
 theorem exists_gauss_quadrature_error_eq_iteratedDeriv
     {μ : Measure ℝ} {p : ℕ → ℝ[X]} (hp : IsOrthogonalPolynomials μ p)
@@ -63,7 +63,7 @@ theorem exists_gauss_quadrature_error_eq_iteratedDeriv
 
 /-- The canonical Lagrange-integral Gaussian weights integrate every polynomial of degree
 less than twice the number of nodes exactly. Temme, *Special Functions*, §6.1.2,
-Theorem 6.5 (synopsis TEM-06-05); Andrews–Askey–Roy, §5.3. -/
+Theorem 6.5; Andrews–Askey–Roy, §5.3. -/
 theorem integral_eq_sum_gaussWeight {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (hp : IsOrthogonalPolynomials μ p) {n : ℕ} (hn : 0 < n)
     (x : Fin n → ℝ) (hx : Function.Injective x) (hroot : ∀ i, (p n).eval (x i) = 0)
@@ -76,7 +76,7 @@ theorem integral_eq_sum_gaussWeight {μ : Measure ℝ} {p : ℕ → ℝ[X]}
 
 /-- Markov–Stieltjes inequalities are strict on both outside bounds for an atom-free
 measure positive on all open subintervals. Andrews–Askey–Roy, *Special Functions*,
-Theorem 5.4.4, pp. 253–256 (synopsis AAR-5.3.2–5.4.4). -/
+Theorem 5.4.4, pp. 253–256. -/
 theorem strict_markov_stieltjes_inequalities {μ : Measure ℝ} [NullSingletonClass μ]
     {p : ℕ → ℝ[X]} (hp : IsOrthogonalPolynomials μ p) {a b : ℝ} (hab : a < b)
     (hsupport : μ (Set.Icc a b)ᶜ = 0)

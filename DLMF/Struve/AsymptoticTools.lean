@@ -5,11 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Struve.AngerWeber
-public import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
-public import Mathlib.Analysis.SpecialFunctions.Arsinh
-public import Carlson.Elliptic.Addition
+public import DLMF.Struve.AngerWeber.IntegralAndSeries
+public import DLMF.Confluent.TricomiRotated
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.SpecialFunctions.Arsinh
+import Carlson.Elliptic.Addition
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMF.Bessel.Basic.Equation
 
 /-!
 # Tools for the Struve and Anger–Weber asymptotics
@@ -748,7 +753,7 @@ theorem AngerAsymptotics.angerA_hasAsymptoticExpansion (ν : ℂ) {δ θ : ℝ} 
     hθ (by simp) hδ (AngerAsymptotics.integrableOn_ray ν hθ one_pos)
         (AngerAsymptotics.kernel_ray_isBigO ν θ)
   have hW' := hW.const_smul (1 / π : ℂ)
-  refine (hW'.congr' ?_).congr_coeff ?_
+  refine (hW'.congr' ?_).congr_coeff (congrFun ?_)
   · filter_upwards [DLMF.Confluent.eventually_rotSectorAtTop hδ hθ] with z hz
     rw [AngerAsymptotics.angerA_eq_rotated ν hθ hz.2.1, AngerAsymptotics.rotatedIntegral]
     simp only [Pi.smul_apply, smul_eq_mul]

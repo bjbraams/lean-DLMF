@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Elementary.Basic.LambertW
-public import DLMF.Gamma.Asymptotics
-public import DLMFMathlib.Analysis.Complex.LagrangeBurmann
 
 /-!
 # Expansion coefficients and leading asymptotics of the Lambert W function
@@ -42,6 +40,10 @@ namespace DLMF.Elementary
 @[expose]
 def lambertXi (k : ℤ) (z : ℂ) : ℂ := Complex.log z + 2 * Real.pi * I * k
 
+/-- The defining equation of `lambertXi`. -/
+theorem lambertXi_def (k : ℤ) (z : ℂ) :
+    lambertXi k z = Complex.log z + 2 * Real.pi * I * k := rfl
+
 /-- Coefficients of the logarithmic square-root parameter at the branch point. -/
 @[expose]
 def lambertC (n : ℕ) : ℝ :=
@@ -67,12 +69,22 @@ decreasing_by all_goals omega
 @[expose]
 def lambertWOver (z : ℂ) : ℂ := if z = 0 then 1 else lambertW 0 z / z
 
+/-- The defining equation of `lambertWOver`. -/
+theorem lambertWOver_def (z : ℂ) :
+    lambertWOver z = if z = 0 then 1 else lambertW 0 z / z := rfl
+
 /-- The exact nth outer term of the large-argument Lambert expansion. -/
 @[expose]
 def lambertAsymptoticTerm (k : ℤ) (z : ℂ) (n : ℕ) : ℂ :=
   (-1 : ℂ) ^ (n + 1) / lambertXi k z ^ (n + 1) *
     ∑ m ∈ range (n + 1), (Nat.stirlingFirst (n + 1) (n + 1 - m) : ℂ) *
       (-Complex.log (lambertXi k z)) ^ (m + 1) / (m + 1).factorial
+
+/-- The defining equation of `lambertAsymptoticTerm`. -/
+theorem lambertAsymptoticTerm_def (k : ℤ) (z : ℂ) (n : ℕ) :
+    lambertAsymptoticTerm k z n = (-1 : ℂ) ^ (n + 1) / lambertXi k z ^ (n + 1) * ∑ m ∈ range (n +
+        1), (Nat.stirlingFirst (n + 1) (n + 1 - m) : ℂ) * (-Complex.log (lambertXi k z)) ^ (m + 1)
+            / (m + 1).factorial := rfl
 
 /-- All integer branches have their normalized leading asymptotic at complex infinity. -/
 @[dlmf 4.13.E1_1]

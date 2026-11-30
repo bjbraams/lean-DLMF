@@ -5,19 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.WeightedVolterra.Iteration
+public import DLMFMathlib.Analysis.ODE.WeightedVolterra.Kernel
+import DLMFMathlib.Analysis.ODE.WeightedVolterra.Iteration
 import DLMFMathlib.Analysis.ODE.WeightedVolterra.Differentiation
-import Mathlib.Data.Fin.SuccPred
 
 /-!
 # Existence of normalized weighted Volterra solution jets
 
-Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 10.1, pp. 219–220,
-synopsis O-6.15: existence, uniqueness, compact-uniform Picard convergence and explicit
+Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 10.1, pp. 219–220: existence,
+uniqueness, compact-uniform Picard convergence and explicit
 error bounds for the actual value and path-derivative equations.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology
@@ -78,7 +78,7 @@ theorem isSolution_tsum_iterate_succ_sub {a b : EReal} (D : Data a b) :
 /-- The unique normalized Volterra solution, its explicit two-component error bound,
 and compact-uniform convergence of the actual successive approximations. Uniqueness
 is equality on the interval, since values outside it are immaterial.
-Olver, Chapter 6, Theorem 10.1, pp. 219–220, synopsis O-6.15. -/
+Olver, Chapter 6, Theorem 10.1, pp. 219–220. -/
 theorem existsUnique_isSolution (D : Data a b) :
     ∃ H : ℝ → ℂ × ℂ, D.IsSolution H ∧
       (∀ G : ℝ → ℂ × ℂ, D.IsSolution G → EqOn G H (interval a b)) ∧

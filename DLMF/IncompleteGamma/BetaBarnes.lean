@@ -5,9 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Integrals.Laplace
-public import DLMFMathlib.Analysis.Fourier.L1Inversion
-public import DLMFMathlib.Analysis.Complex.LaplaceInversion
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import Mathlib.Analysis.Fourier.FourierTransform
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.Integrals.Laplace
+import DLMFMathlib.Analysis.Fourier.L1Inversion
+import DLMFMathlib.Analysis.Complex.LaplaceInversion
+import DLMF.Confluent.Growth
+import DLMFMathlib.Analysis.Complex.VerticalLineShift
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Fourier pairings for the incomplete Beta Barnes integral
@@ -87,7 +97,7 @@ theorem fourier_kummerKernel {a x c : ℝ} (ha : 0 < a) (hx : 0 < x) (hxc : x < 
   have harg : ‖(x:ℂ)/z‖ < 1 := by
     rw [norm_div, div_lt_one (norm_pos_iff.mpr hz0), norm_real, Real.norm_of_nonneg hx.le]
     exact hzx.trans_le (re_le_norm z)
-  have hreg := not_neg_nat_of_re_pos (show 0 < ((a:ℂ)+1).re by simp; linarith)
+  have hreg := Complex.ne_neg_natCast_of_re_pos (show 0 < ((a:ℂ)+1).re by simp; linarith)
   have h := laplace_regularizedHGFun (a := 1) (b := (a:ℂ)+1) (c := (a:ℂ)+1)
     (k := x) (z := z) (by simp; linarith) hzx hz
   rw [regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ harg,
@@ -147,10 +157,12 @@ theorem integrable_fourier_kummerKernel {a x c : ℝ} (ha : 0 < a) (hx : 0 < x)
         congr 1
         ring
 
-/-- The time-domain product is a single regularized Kummer Laplace integral.
-No separate assumptions `0 < x` are required. -/
-theorem integral_kummerKernel_mul_gammaKernel' {a b x c : ℝ} (ha : 0 < a) (hb : 0 < b)
-     (hx1 : x < 1) :
+/-- The time-domain product of the Kummer and Gamma kernels is a single regularized Kummer
+Laplace integral: for `a, b > 0` and `x < 1`,
+`∫ kummerKernel a x c t · gammaKernel b (1 - c) t dt = Γ(a + b) F(1, a + b; a + 1; x)` with the
+regularized Gauss function `F`. -/
+theorem integral_kummerKernel_mul_gammaKernel {a b x c : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hx1 : x < 1) :
     (∫ t : ℝ, kummerKernel a x c t * gammaKernel b (1-c) t) =
       Gamma ((a:ℂ)+b) * regularizedGaussHypergeometric 1 ((a:ℂ)+b) ((a:ℂ)+1) x := by
   simp only [kummerKernel, gammaKernel, ← indicator_mul, integral_indicator measurableSet_Ioi]
@@ -166,15 +178,6 @@ theorem integral_kummerKernel_mul_gammaKernel' {a b x c : ℝ} (ha : 0 < a) (hb 
   linear_combination (t:ℂ)^(a:ℂ) * (t:ℂ)^((b:ℂ)-1) *
     regularizedHGFun {1} {(a:ℂ)+1} ((x:ℂ)*t) * he +
     exp (-(1:ℂ)*t) * regularizedHGFun {1} {(a:ℂ)+1} ((x:ℂ)*t) * hp
-
-set_option linter.unusedVariables false in
-/-- The time-domain product is a single regularized Kummer Laplace integral. -/
-theorem integral_kummerKernel_mul_gammaKernel {a b x c : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (_hx : 0 < x) (hx1 : x < 1) :
-    (∫ t : ℝ, kummerKernel a x c t * gammaKernel b (1-c) t) =
-      Gamma ((a:ℂ)+b) * regularizedGaussHypergeometric 1 ((a:ℂ)+b) ((a:ℂ)+1) x := by
-  exact integral_kummerKernel_mul_gammaKernel' (a := a) (b := b) (x := x) (c := c) (ha := ha) (hb :=
-    hb) (hx1 := hx1)
 
 /-- The vertical incomplete-Beta integrand is absolutely integrable, and its integral
 is the regularized Gauss expression for the incomplete Beta function. -/
@@ -216,7 +219,7 @@ theorem integral_vertical {a b x c : ℝ} (ha : 0 < a) (hb : 0 < b)
   have htime : (∫ t : ℝ, gammaKernel b (1-c) t * kummerKernel a x c t) =
       Gamma ((a:ℂ)+b) * regularizedGaussHypergeometric 1 ((a:ℂ)+b) ((a:ℂ)+1) x := by
     simpa only [mul_comm] using integral_kummerKernel_mul_gammaKernel (c := c)
-      ha hb hx (hxc.trans hc1)
+      ha hb (hxc.trans hc1)
   rw [htime] at hp
   have hscale := Measure.integral_comp_mul_left F (2*π)
   simp only [abs_of_pos (inv_pos.mpr (by positivity : 0 < (2*π:ℝ))),

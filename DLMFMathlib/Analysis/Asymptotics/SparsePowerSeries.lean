@@ -4,10 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Analysis.SpecificLimits.Normed
-public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mathlib.Tactic
+
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.Analysis.Asymptotics.Defs
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Analysis.Normed.Order.Lattice
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.Normed.Field.Lemmas
+
 /-!
 # Remainder bounds for sparse power series
 

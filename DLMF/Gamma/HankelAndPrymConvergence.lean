@@ -6,13 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.IntegralRepresentations.PrymAndOscillatory
-public import DLMFMathlib.Analysis.Asymptotics.WatsonHankel
-public import DLMF.IncompleteGamma.Basic
+public import DLMF.IncompleteGamma.Basic.Definitions
 
-import Mathlib.Analysis.Normed.Group.FunctionSeries
 import DLMF.IncompleteGamma.RealIntegrals
 import DLMF.IncompleteGamma.SeriesRecurrences
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import DLMF.IncompleteGamma.ContinuedProperties
+import DLMF.Confluent.IncompleteGamma
 
 /-!
 # Fixed-radius Hankel contours and normal convergence of Prym's series
@@ -60,7 +59,7 @@ theorem tendstoLocallyUniformly_prymSeries :
     nlinarith
 
 /-- Prym's meromorphic partial sums converge locally uniformly away from their poles,
-Temme §3.2.1, pp. 43–44, synopsis TEM-03-02. -/
+Temme §3.2.1, pp. 43–44. -/
 theorem tendstoLocallyUniformlyOn_prymSeries :
     TendstoLocallyUniformlyOn
       (fun N z => ∑ n ∈ Finset.range N, (-1 : ℂ) ^ n / ((z + n) * n.factorial))
@@ -156,7 +155,7 @@ end HankelContour
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The fixed-radius Hankel formula is valid for every complex Gamma parameter,
-Temme (3.6), pp. 48–49, synopsis TEM-03-04. Both banks and the circular arc
+Temme (3.6), pp. 48–49. Both banks and the circular arc
 are absolutely integrable at every fixed positive radius. -/
 theorem inv_Gamma_eq_hankel_fixed_radius (a : ℂ) {ρ : ℝ} (hρ : 0 < ρ) :
     IntegrableOn (fun t : ℝ => exp (-t) *
@@ -244,7 +243,7 @@ theorem inv_Gamma_eq_hankel_fixed_radius (a : ℂ) {ρ : ℝ} (hρ : 0 < ρ) :
   linear_combination (norm := ring_nf) hj
 
 /-- The small circular arc vanishes in the unregularized Hankel limit for `Re(a)<1`,
-Temme (3.6), pp. 48–49, synopsis TEM-03-04. -/
+Temme (3.6), pp. 48–49. -/
 theorem tendsto_hankel_small_arc {a : ℂ} (ha : a.re < 1) :
     Tendsto (fun ρ : ℝ => ∫ θ : ℝ in -Real.pi..Real.pi,
       exp (ρ * exp (θ * I)) * exp (-a * ((Real.log ρ : ℂ) + θ * I)) *

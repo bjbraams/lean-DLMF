@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.Permutations
+public import DLMF.Combinatorics.Basic.Permutations
+import DLMF.Combinatorics.Permutations.RookPolynomials
+import DLMFMathlib.Combinatorics.Surjections
+import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 
 /-!
 # Counting techniques

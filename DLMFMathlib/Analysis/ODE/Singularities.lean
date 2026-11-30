@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Singularities of normalized scalar complex linear differential equations
@@ -47,14 +46,31 @@ namespace Complex
 def linearODEValue {n : ℕ} (c : Fin n → ℂ → ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   iteratedDeriv n f z + ∑ j, c j z * iteratedDeriv j.val f z
 
+/-- The defining formula of `linearODEValue`. -/
+theorem linearODEValue_def {n : ℕ} (c : Fin n → ℂ → ℂ) (f : ℂ → ℂ) (z : ℂ) :
+    linearODEValue c f z = iteratedDeriv n f z + ∑ j, c j z * iteratedDeriv j.val f z := by
+  unfold linearODEValue; rfl
+
 /-- A coefficient germ has an analytic extension at a finite point. -/
 def LinearODEOrdinaryAt {n : ℕ} (c : Fin n → ℂ → ℂ) (z₀ : ℂ) : Prop :=
   ∀ j, ∃ g : ℂ → ℂ, AnalyticAt ℂ g z₀ ∧ c j =ᶠ[𝓝[≠] z₀] g
+
+/-- The defining characterization of `LinearODEOrdinaryAt`. -/
+theorem linearODEOrdinaryAt_iff {n : ℕ} (c : Fin n → ℂ → ℂ) (z₀ : ℂ) :
+    LinearODEOrdinaryAt c z₀ ↔ ∀ j, ∃ g : ℂ → ℂ, AnalyticAt ℂ g z₀ ∧ c j =ᶠ[𝓝[≠] z₀] g := by
+  unfold LinearODEOrdinaryAt; exact Iff.rfl
 
 /-- Weighted coefficients have analytic extensions, allowing an ordinary point. -/
 def LinearODEAtMostRegularAt {n : ℕ} (c : Fin n → ℂ → ℂ) (z₀ : ℂ) : Prop :=
   ∀ j, ∃ g : ℂ → ℂ, AnalyticAt ℂ g z₀ ∧
     (fun z => (z - z₀) ^ (n - j.val) * c j z) =ᶠ[𝓝[≠] z₀] g
+
+/-- The defining characterization of `LinearODEAtMostRegularAt`. -/
+theorem linearODEAtMostRegularAt_iff {n : ℕ} (c : Fin n → ℂ → ℂ) (z₀ : ℂ) :
+    LinearODEAtMostRegularAt c z₀ ↔
+      ∀ j, ∃ g : ℂ → ℂ, AnalyticAt ℂ g z₀ ∧
+      (fun z => (z - z₀) ^ (n - j.val) * c j z) =ᶠ[𝓝[≠] z₀] g := by
+  unfold LinearODEAtMostRegularAt; exact Iff.rfl
 
 /-- A regular singular point, explicitly excluding ordinary points. -/
 def LinearODERegularSingularAt {n : ℕ} (c : Fin n → ℂ → ℂ) (z₀ : ℂ) : Prop :=
@@ -64,10 +80,20 @@ def LinearODERegularSingularAt {n : ℕ} (c : Fin n → ℂ → ℂ) (z₀ : ℂ
 def LinearODEIrregularAt {n : ℕ} (c : Fin n → ℂ → ℂ) (z₀ : ℂ) : Prop :=
   ¬LinearODEOrdinaryAt c z₀ ∧ ¬LinearODEAtMostRegularAt c z₀
 
+/-- The defining characterization of `LinearODEIrregularAt`. -/
+theorem linearODEIrregularAt_iff {n : ℕ} (c : Fin n → ℂ → ℂ) (z₀ : ℂ) :
+    LinearODEIrregularAt c z₀ ↔ ¬LinearODEOrdinaryAt c z₀ ∧ ¬LinearODEAtMostRegularAt c z₀ := by
+  unfold LinearODEIrregularAt; exact Iff.rfl
+
 /-- The unnormalized coefficient of the jth derivative after the change z=1/u.
 Normalized monomials extract each derivative coefficient by its jet at u. -/
 def linearODEReciprocalRaw {n : ℕ} (c : Fin n → ℂ → ℂ) (j : ℕ) (u : ℂ) : ℂ :=
   linearODEValue c (fun z => (z⁻¹ - u) ^ j / j.factorial) u⁻¹
+
+/-- The defining formula of `linearODEReciprocalRaw`. -/
+theorem linearODEReciprocalRaw_def {n : ℕ} (c : Fin n → ℂ → ℂ) (j : ℕ) (u : ℂ) :
+    linearODEReciprocalRaw c j u = linearODEValue c (fun z => (z⁻¹ - u) ^ j / j.factorial) u⁻¹ := by
+  unfold linearODEReciprocalRaw; rfl
 
 /-- Normalized coefficients after the reciprocal change of variable. -/
 def linearODEReciprocalCoeff {n : ℕ} (c : Fin n → ℂ → ℂ) (j : Fin n) (u : ℂ) : ℂ :=
@@ -77,6 +103,11 @@ def linearODEReciprocalCoeff {n : ℕ} (c : Fin n → ℂ → ℂ) (j : Fin n) (
 def LinearODEOrdinaryAtInfinity {n : ℕ} (c : Fin n → ℂ → ℂ) : Prop :=
   LinearODEOrdinaryAt (linearODEReciprocalCoeff c) 0
 
+/-- The defining characterization of `LinearODEOrdinaryAtInfinity`. -/
+theorem linearODEOrdinaryAtInfinity_iff {n : ℕ} (c : Fin n → ℂ → ℂ) :
+    LinearODEOrdinaryAtInfinity c ↔ LinearODEOrdinaryAt (linearODEReciprocalCoeff c) 0 := by
+  unfold LinearODEOrdinaryAtInfinity; exact Iff.rfl
+
 /-- At most regular behavior at infinity, including removable degeneracies. -/
 def LinearODEAtMostRegularAtInfinity {n : ℕ} (c : Fin n → ℂ → ℂ) : Prop :=
   LinearODEAtMostRegularAt (linearODEReciprocalCoeff c) 0
@@ -84,5 +115,10 @@ def LinearODEAtMostRegularAtInfinity {n : ℕ} (c : Fin n → ℂ → ℂ) : Pro
 /-- Irregular behavior at infinity. -/
 def LinearODEIrregularAtInfinity {n : ℕ} (c : Fin n → ℂ → ℂ) : Prop :=
   LinearODEIrregularAt (linearODEReciprocalCoeff c) 0
+
+/-- The defining characterization of `LinearODEIrregularAtInfinity`. -/
+theorem linearODEIrregularAtInfinity_iff {n : ℕ} (c : Fin n → ℂ → ℂ) :
+    LinearODEIrregularAtInfinity c ↔ LinearODEIrregularAt (linearODEReciprocalCoeff c) 0 := by
+  unfold LinearODEIrregularAtInfinity; exact Iff.rfl
 
 end Complex

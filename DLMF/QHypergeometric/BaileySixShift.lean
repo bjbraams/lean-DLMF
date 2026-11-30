@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.BaileySixRootless
+public import DLMF.QHypergeometric.SixPhiFiveCleared
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Semi-finite index shifts for Bailey's six-psi-six sum
@@ -28,6 +30,10 @@ namespace DLMF.QHypergeometric.BaileySixSummation
 @[expose]
 def shiftArgument (a b c d q : ℂ) (m : ℕ) : ℂ := a * q ^ (m + 1) / (b * c * d)
 
+/-- The defining formula of `shiftArgument`. -/
+theorem shiftArgument_def (a b c d q : ℂ) (m : ℕ) :
+    shiftArgument a b c d q m = a * q ^ (m + 1) / (b * c * d) := rfl
+
 /-- The constant left by shifting the bilateral series from `-m` to zero. -/
 @[expose]
 def shiftFactor (a b c d q : ℂ) (m : ℕ) : ℂ :=
@@ -37,6 +43,16 @@ def shiftFactor (a b c d q : ℂ) (m : ℕ) : ℂ :=
       ((1 - a) * qPochhammer (b / q ^ m) q m * qPochhammer (c / q ^ m) q m *
         qPochhammer (d / q ^ m) q m * qPochhammer (a / q ^ (2 * m)) q m *
         shiftArgument a b c d q m ^ m)
+
+/-- The defining formula of `shiftFactor`. -/
+theorem shiftFactor_def (a b c d q : ℂ) (m : ℕ) :
+    shiftFactor a b c d q m =
+      (1 - a / q ^ (2 * m)) * qPochhammerInf q q * qPochhammerInf (q / b) q *
+          qPochhammerInf (q / c) q * qPochhammerInf (q / d) q *
+          qPochhammerInf (q ^ (m + 1) / a) q * qPochhammerInf (shiftArgument a b c d q m) q /
+            ((1 - a) * qPochhammer (b / q ^ m) q m * qPochhammer (c / q ^ m) q m *
+              qPochhammer (d / q ^ m) q m * qPochhammer (a / q ^ (2 * m)) q m *
+              shiftArgument a b c d q m ^ m) := rfl
 
 /-- The geometric parameter node has the displayed unilateral argument. -/
 lemma scale_mul_pow_div {a b c d q : ℂ} (ha : a ≠ 0) (hq0 : q ≠ 0) (m : ℕ) :

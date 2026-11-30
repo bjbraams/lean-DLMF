@@ -5,14 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elementary.Trigonometric
-public import DLMF.Mathieu.Basic.Properties
-public import DLMF.Mathieu.SturmBridge
-public import DLMF.Mathieu.Basic.SpectralExistence
-public import DLMFMathlib.Analysis.Fourier.EntirePeriodic
-public import DLMFMathlib.Analysis.ODE.Singularities
-public import Mathlib.Analysis.Convex.Contractible
-public import SeveralComplexVariables.SeparateAnalytic
+public import DLMF.Mathieu.Basic.EquationAndSolutions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Basic.Properties
+import SeveralComplexVariables.SeparateAnalytic
+import DLMF.Mathieu.Basic.FundamentalSolutions
 
 /-!
 # Joint analyticity of the basic Mathieu solutions

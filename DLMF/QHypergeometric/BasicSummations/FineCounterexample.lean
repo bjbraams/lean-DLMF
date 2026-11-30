@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Basic.SeriesProperties
-public import DLMF.QSeries.Heine
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QHypergeometric.Basic.SeriesProperties
+import DLMF.QSeries.Heine
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # A counterexample to Fine's first transformation

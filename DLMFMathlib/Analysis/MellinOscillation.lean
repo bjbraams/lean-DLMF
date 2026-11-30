@@ -5,17 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-
 public import Mathlib.Analysis.MellinTransform
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.Analysis.Complex.Convex
-public import Mathlib.Analysis.Analytic.Uniqueness
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
-public import DLMFMathlib.Analysis.Fourier.HorizontalStrip
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
+import DLMFMathlib.Analysis.Fourier.HorizontalStrip
 public import Mathlib.Basic.Real.Sign
-public import DLMFMathlib.Analysis.SpecificLimits.Oscillation
+import DLMFMathlib.Analysis.SpecificLimits.Oscillation
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Entire continuation of oscillatory Mellin tails
@@ -25,7 +23,7 @@ extends to an entire function of its exponent. Integration by parts gives a recu
 that continues the initially absolutely convergent transform through successive half-planes.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics
 open scoped Topology Real ComplexConjugate
@@ -36,8 +34,13 @@ namespace OscillatoryMellinTail
 
 /-- The exponentially decaying integrand on the vertical ray from one. The principal
 power is evaluated in the open right half-plane, where its real part is one. -/
-def integrand (κ : ℝ) (w : ℂ) (y : ℝ) : ℂ :=
+@[expose] def integrand (κ : ℝ) (w : ℂ) (y : ℝ) : ℂ :=
   (1 + I * (Real.sign κ : ℂ) * y) ^ (w - 1) * (Real.exp (-|κ| * y) : ℂ)
+
+/-- The value of the vertical-ray integrand. -/
+theorem integrand_apply (κ : ℝ) (w : ℂ) (y : ℝ) :
+    integrand κ w y = (1 + I * (Real.sign κ : ℂ) * y) ^ (w - 1) * (Real.exp (-|κ| * y) : ℂ) :=
+  rfl
 
 /-- The vertical-ray integrand is continuous in its real integration variable. -/
 theorem continuous_integrand (κ : ℝ) (w : ℂ) : Continuous (integrand κ w) := by
@@ -86,7 +89,7 @@ end OscillatoryMellinTail
 
 /-- The entire oscillatory Mellin tail on the vertical ray from one, rotated into the
 half-plane where `exp(iκu)` decays. The complex powers use the principal logarithm. -/
-def oscillatoryMellinTail (κ : ℝ) (w : ℂ) : ℂ :=
+@[expose] def oscillatoryMellinTail (κ : ℝ) (w : ℂ) : ℂ :=
   I * (Real.sign κ : ℂ) * exp (I * κ) *
     ∫ y in Ioi (0 : ℝ), OscillatoryMellinTail.integrand κ w y
 
@@ -314,10 +317,10 @@ theorem not_tendsto_integral_exp_mul_I {κ : ℝ} (hκ : κ ≠ 0) (L : ℂ) :
   rw [integral_exp_mul_complex hκc]
   simp only [ofReal_one, mul_one]
   field_simp [ofReal_ne_zero.mpr hκ]
-  <;> ring
+  ring
 
 /-- The absolutely convergent oscillatory Mellin tail, initially defined for `Re w < 0`. -/
-def oscillatoryMellinTailIntegral (κ : ℝ) (w : ℂ) : ℂ :=
+@[expose] def oscillatoryMellinTailIntegral (κ : ℝ) (w : ℂ) : ℂ :=
   ∫ t in Ioi (1 : ℝ), (t : ℂ) ^ (w - 1) * exp (I * κ * t)
 
 /-- Absolute integrability of an oscillatory power on the tail. -/
@@ -404,7 +407,7 @@ theorem oscillatoryMellinTailIntegral_recurrence {κ : ℝ} (hκ : κ ≠ 0) {w 
       (by simpa using (tendsto_rpow_neg_atTop (y := 1 - w.re)
         (by linarith)).div_const ‖I * (κ : ℂ)‖)
     filter_upwards [eventually_gt_atTop 0] with t ht
-    simp [u, v, norm_mul, norm_div, norm_exp, norm_cpow_eq_rpow_re_of_pos ht,
+    simp [u, v, norm_exp, norm_cpow_eq_rpow_re_of_pos ht,
       div_eq_mul_inv]
   have h := integral_Ioi_mul_deriv_eq_deriv_mul hu hv hi
     (by
@@ -475,6 +478,6 @@ theorem hasMellin_indicator_exp_I_mul_rpow_cpow {κ p : ℝ} (hp : 0 < p) {β z 
       dsimp only
       rw [heq t ht],
       mellin_cpow_smul, mellin_comp_rpow, show z + -β = z - β by ring, he]
-    simp [abs_of_pos hp, smul_eq_mul]
+    simp [abs_of_pos hp]
 
 end Complex

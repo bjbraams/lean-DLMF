@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.BarnesResidue
-public import DLMFMathlib.Analysis.Complex.LaurentAnnulus
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+public import Mathlib.MeasureTheory.Integral.CircleIntegral
+import DLMFMathlib.Analysis.Complex.BarnesResidue
+import DLMFMathlib.Analysis.Complex.LaurentAnnulus
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 
 /-!
 # Shifting a vertical line of integration across isolated singularities
@@ -39,7 +40,7 @@ poles are handled by `Complex.BarnesResidue.vertical_shift`.
   vanishing integral along the boundary line.
 -/
 
-@[expose] public section
+public section
 
 open Set Metric Filter MeasureTheory
 open scoped Real Topology Interval
@@ -353,6 +354,511 @@ private lemma norm_circleIntegral_add_le_sq {f : ℂ → ℂ} {c z : ℂ} {r M :
     (mul_le_mul_of_nonneg_right (by linarith) hpos.le)
 
 
+/-- Near the singularities: within `4ρ` of a point of `P`, and away from it, `f` is
+differentiable, where `ρ` is the separation radius of `exists_radius_of_finset`. -/
+private theorem verticalShift_differentiableAt_near {f : ℂ → ℂ} {c₁ c₂ ρ : ℝ} {P : Finset ℂ}
+    (hf : DifferentiableOn ℂ f (re ⁻¹' Icc c₁ c₂ \ P))
+    (hρP : ∀ p ∈ P, c₁ < p.re - 4 * ρ ∧ p.re + 4 * ρ < c₂ ∧ ∀ q ∈ P, q ≠ p → 4 * ρ < ‖q - p‖) :
+    ∀ p ∈ P, ∀ w : ℂ, w ≠ p → ‖w - p‖ < 4 * ρ → DifferentiableAt ℂ f w := by
+  have hfa : ∀ w : ℂ, c₁ < w.re → w.re < c₂ → w ∉ P → DifferentiableAt ℂ f w := by
+    intro w h1 h2 hw
+    refine hf.differentiableAt (Filter.mem_of_superset ((((isOpen_Ioo (a := c₁) (b := c₂)).preimage
+      continuous_re).inter P.finite_toSet.isClosed.isOpen_compl).mem_nhds ⟨⟨h1, h2⟩, hw⟩) ?_)
+    rintro v ⟨hv, hvP⟩
+    exact ⟨Ioo_subset_Icc_self hv, hvP⟩
+  intro p hp w hwp hw
+  obtain ⟨h1, h2, h3⟩ := hρP p hp
+  have hre : |w.re - p.re| ≤ ‖w - p‖ := by
+    rw [← sub_re]; exact abs_re_le_norm _
+  refine hfa w (by linarith [neg_abs_le (w.re - p.re)]) (by linarith [le_abs_self (w.re - p.re)])
+    fun hwP => ?_
+  have := h3 w hwP hwp
+  linarith
+
+/-- The Cauchy integrals over the circles of radii `r` and `R = 2r` around the singularities:
+continuity of `f` on the small circles, differentiability of the inner integral `J` outside the
+small disc and of the outer integral `O` inside the large disc, and the annulus identity
+`O - J = 2πi f`. -/
+private theorem verticalShift_circle_data {f : ℂ → ℂ} {ρ r : ℝ} {P : Finset ℂ}
+    (hnear : ∀ p ∈ P, ∀ w : ℂ, w ≠ p → ‖w - p‖ < 4 * ρ → DifferentiableAt ℂ f w)
+    (hr : 0 < r) (hrρ : r < ρ) :
+    (∀ p ∈ P, ContinuousOn f (sphere p r)) ∧
+    (∀ p ∈ P, ∀ w : ℂ, r < ‖w - p‖ →
+      DifferentiableAt ℂ (fun z => ∮ w in C(p, r), (w - z)⁻¹ * f w) w) ∧
+    (∀ p ∈ P, DifferentiableOn ℂ (fun z => ∮ w in C(p, 2 * r), (w - z)⁻¹ * f w)
+      (ball p (2 * r))) ∧
+    ∀ p ∈ P, ∀ z : ℂ, r < ‖z - p‖ → ‖z - p‖ < 2 * r →
+      (∮ w in C(p, 2 * r), (w - z)⁻¹ * f w) - (∮ w in C(p, r), (w - z)⁻¹ * f w) =
+        2 * π * I * f z := by
+  set R := 2 * r with hRdef
+  have hrR : r < R := by rw [hRdef]; linarith
+  have hcontA : ∀ p ∈ P, ContinuousOn f (closedBall p R \ ball p r) := by
+    intro p hp w hw
+    have hw1 : ‖w - p‖ ≤ R := by simpa [dist_eq_norm] using hw.1
+    have hw2 : r ≤ ‖w - p‖ := by simpa [dist_eq_norm] using hw.2
+    refine (hnear p hp w (fun h => ?_) (by linarith)).continuousAt.continuousWithinAt
+    rw [h, sub_self, norm_zero] at hw2; linarith
+  have hsphr : ∀ p ∈ P, ContinuousOn f (sphere p r) := fun p hp =>
+    (hcontA p hp).mono fun w hw => ⟨closedBall_subset_closedBall hrR.le
+      (sphere_subset_closedBall hw), by rw [mem_ball, not_lt, mem_sphere.mp hw]⟩
+  have hsphR : ∀ p ∈ P, ContinuousOn f (sphere p R) := fun p hp =>
+    (hcontA p hp).mono fun w hw => ⟨sphere_subset_closedBall hw, by
+      rw [mem_ball, not_lt, mem_sphere.mp hw]; exact hrR.le⟩
+  refine ⟨hsphr, fun p hp w hw => ?_, fun p hp => ?_, fun p hp z h1 h2 => ?_⟩
+  · have hJd : DifferentiableOn ℂ (fun z => ∮ w in C(p, r), (w - z)⁻¹ * f w)
+        {z | r < ‖z - p‖} :=
+      (differentiableOn_circleIntegral_sub_inv_mul hr.le (hsphr p hp)).mono fun z hz hz' => by
+        rw [mem_sphere, dist_eq_norm] at hz'
+        have hz2 : r < ‖z - p‖ := hz
+        linarith
+    exact hJd.differentiableAt ((isOpen_lt continuous_const
+      (continuous_id.sub continuous_const).norm).mem_nhds hw)
+  · exact (differentiableOn_circleIntegral_sub_inv_mul (by linarith) (hsphR p hp)).mono
+      fun z hz hz' => by
+        rw [mem_ball] at hz; rw [mem_sphere] at hz'; linarith
+  · exact circleIntegral_sub_inv_mul_annulus hr h1 h2 (hcontA p hp)
+      fun w hw => hnear p hp w (fun h => by
+        have := hw.2; rw [h] at this; exact this (by simp [hr.le])) (by
+        have := hw.1; rw [mem_ball, dist_eq_norm] at this; linarith)
+
+/-- The corrected function `Ψ = 2πi f - Σₚ Eₚ` is holomorphic on the closed strip, where
+`Eₚ = 2πi f - Oₚ - Aₚ / (z - q₀)` inside the small disc around `p` and
+`Eₚ = -Jₚ - Aₚ / (z - q₀)` outside it. -/
+private theorem verticalShift_correction_differentiableOn {f Ψ : ℂ → ℂ} {c₁ c₂ r R : ℝ}
+    {P : Finset ℂ} {J O Et : ℂ → ℂ → ℂ} {A : ℂ → ℂ} {q₀ : ℂ}
+    (hf : DifferentiableOn ℂ f (re ⁻¹' Icc c₁ c₂ \ P)) (hr : 0 < r) (hrR : r < R)
+    (hOd : ∀ p ∈ P, DifferentiableOn ℂ (O p) (ball p R))
+    (hJat : ∀ p ∈ P, ∀ w : ℂ, r < ‖w - p‖ → DifferentiableAt ℂ (J p) w)
+    (hann : ∀ p ∈ P, ∀ z : ℂ, r < ‖z - p‖ → ‖z - p‖ < R → O p z - J p z = 2 * π * I * f z)
+    (hfar : ∀ p ∈ P, ∀ q ∈ P, q ≠ p → ∀ w : ℂ, ‖w - p‖ < R → r < ‖w - q‖)
+    (hneq₀ : ∀ w : ℂ, c₁ ≤ w.re → w - q₀ ≠ 0)
+    (hEt : Et = fun p z => if ‖z - p‖ ≤ r then 2 * π * I * f z - O p z - A p / (z - q₀)
+      else -J p z - A p / (z - q₀))
+    (hΨ : Ψ = fun z => 2 * π * I * f z - ∑ p ∈ P, Et p z) :
+    DifferentiableOn ℂ Ψ (re ⁻¹' Icc c₁ c₂) := by
+  classical
+  have hEt_near : ∀ p ∈ P, ∀ w : ℂ, ‖w - p‖ < R →
+      Et p w = 2 * π * I * f w - O p w - A p / (w - q₀) := by
+    intro p hp w hw
+    by_cases hwr : ‖w - p‖ ≤ r
+    · simp only [hEt, hwr, ↓reduceIte]
+    · simp only [hEt, hwr, ↓reduceIte]
+      have := hann p hp w (lt_of_not_ge hwr) hw
+      linear_combination this
+  have hEt_far : ∀ p : ℂ, ∀ w : ℂ, r < ‖w - p‖ → Et p w = -J p w - A p / (w - q₀) := by
+    intro p w hw
+    simp only [hEt, not_le.mpr hw, ↓reduceIte]
+  intro z hz
+  have hzc₁ : c₁ ≤ z.re := hz.1
+  by_cases hz' : ∃ p ∈ P, ‖z - p‖ ≤ r
+  · obtain ⟨p, hp, hzp⟩ := hz'
+    set G : ℂ → ℂ := fun w => O p w + A p / (w - q₀) -
+      ∑ q ∈ P.erase p, (-J q w - A q / (w - q₀)) with hG
+    have hzb : z ∈ ball p R := by rw [mem_ball, dist_eq_norm]; linarith
+    have heq : Ψ =ᶠ[𝓝 z] G := by
+      filter_upwards [isOpen_ball.mem_nhds hzb] with w hw
+      rw [mem_ball, dist_eq_norm] at hw
+      simp only [hΨ, hG]
+      rw [← Finset.add_sum_erase P _ hp, hEt_near p hp w hw,
+        Finset.sum_congr rfl fun q hq => hEt_far q w
+          (hfar p hp q (Finset.mem_of_mem_erase hq) (Finset.ne_of_mem_erase hq) w hw)]
+      ring
+    have hzq : z - q₀ ≠ 0 := hneq₀ z hzc₁
+    have hGd : DifferentiableAt ℂ G z := by
+      refine (((hOd p hp).differentiableAt (isOpen_ball.mem_nhds hzb)).add
+        ((differentiableAt_const _).div (differentiableAt_id.sub_const _) hzq)).sub ?_
+      refine DifferentiableAt.fun_sum fun q hq => ?_
+      exact (hJat q (Finset.mem_of_mem_erase hq) z (hfar p hp q (Finset.mem_of_mem_erase hq)
+        (Finset.ne_of_mem_erase hq) z (by rw [mem_ball, dist_eq_norm] at hzb; exact hzb))).neg.sub
+        ((differentiableAt_const _).div (differentiableAt_id.sub_const _) hzq)
+    exact (hGd.congr_of_eventuallyEq heq).differentiableWithinAt
+  · push Not at hz'
+    have hzP : z ∉ P := fun hzP => by
+      have := hz' z hzP; rw [sub_self, norm_zero] at this; linarith
+    set H : ℂ → ℂ := fun w => 2 * π * I * f w - ∑ p ∈ P, (-J p w - A p / (w - q₀)) with hH
+    have hV : ∀ᶠ w in 𝓝 z, ∀ p ∈ P, r < ‖w - p‖ :=
+      (Filter.eventually_all_finset P).mpr fun p hp => (isOpen_lt continuous_const
+        (continuous_id.sub continuous_const).norm).mem_nhds (hz' p hp)
+    have heq : Ψ =ᶠ[𝓝 z] H := by
+      filter_upwards [hV] with w hw
+      simp only [hΨ, hH]
+      rw [Finset.sum_congr rfl fun p hp => hEt_far p w (hw p hp)]
+    have hfz : DifferentiableWithinAt ℂ f (re ⁻¹' Icc c₁ c₂) z :=
+      (hf z ⟨hz, hzP⟩).mono_of_mem_nhdsWithin
+        (inter_mem_nhdsWithin _ (P.finite_toSet.isClosed.isOpen_compl.mem_nhds hzP))
+    have hzq : z - q₀ ≠ 0 := hneq₀ z hzc₁
+    have hHd : DifferentiableWithinAt ℂ H (re ⁻¹' Icc c₁ c₂) z := by
+      refine (hfz.const_mul _).sub ?_
+      refine DifferentiableWithinAt.fun_sum fun p hp => ?_
+      exact ((hJat p hp z (hz' p hp)).neg.sub ((differentiableAt_const _).div
+        (differentiableAt_id.sub_const _) hzq)).differentiableWithinAt
+    exact hHd.congr_of_eventuallyEq (heq.filter_mono nhdsWithin_le_nhds) heq.eq_of_nhds
+
+/-- Decay of the remainders around one singularity `p`: for `‖z - p‖ ≥ 2r` the Cauchy remainder
+`Kf z = -(∮ (w - z)⁻¹ f + (∮ f) / (z - p))` is `O(‖z - p‖⁻²)`, and on the half-plane
+`ℜz ≥ c₁` both it and the rational part `Rf z = (∮ f) (p - q₀) / ((z - q₀)(z - p))` are
+`O((1 + |ℑz|)⁻²)`, where `ℜq₀ = c₁ - 1`. -/
+private theorem verticalShift_remainder_bounds {f Kf Rf : ℂ → ℂ} {p q₀ : ℂ} {r c₁ : ℝ}
+    (hr : 0 < r) (hf : ContinuousOn f (sphere p r)) (hq₀re : q₀.re = c₁ - 1)
+    (hKf : Kf = fun z => -((∮ w in C(p, r), (w - z)⁻¹ * f w) + (∮ w in C(p, r), f w) / (z - p)))
+    (hRf : Rf = fun z => (∮ w in C(p, r), f w) * (p - q₀) / (z - q₀) / (z - p)) :
+    ∃ K B : ℝ, (∀ z : ℂ, 2 * r ≤ ‖z - p‖ → ‖Kf z‖ ≤ K / ‖z - p‖ ^ 2) ∧
+      ∀ z : ℂ, c₁ ≤ z.re → 2 * r ≤ ‖z - p‖ →
+        ‖Kf z‖ ≤ B * ((1 + |z.im|) ^ 2)⁻¹ ∧ ‖Rf z‖ ≤ B * ((1 + |z.im|) ^ 2)⁻¹ := by
+  obtain ⟨M₀, hM₀⟩ := (isCompact_sphere p r).exists_bound_of_continuousOn hf
+  set M : ℝ := max M₀ 0
+  have hM : ∀ w ∈ sphere p r, ‖f w‖ ≤ M := fun w hw => (hM₀ w hw).trans (le_max_left _ _)
+  have hKb : ∀ z : ℂ, 2 * r ≤ ‖z - p‖ → ‖Kf z‖ ≤ 4 * π * r ^ 2 * M / ‖z - p‖ ^ 2 :=
+    fun z hz => by
+      simp only [hKf, norm_neg]
+      exact norm_circleIntegral_add_le_sq hr hf hM hz
+  set Cp : ℝ := 1 + (1 + |p.im|) / (2 * r)
+  set C0 : ℝ := 1 + (1 + |q₀.im|) / 1
+  have hR0 : 0 < 2 * r := by linarith
+  have hup : ∀ z : ℂ, 2 * r ≤ ‖z - p‖ → ‖z - p‖⁻¹ ≤ Cp * (1 + |z.im|)⁻¹ :=
+    fun z hz => inv_norm_sub_le hR0 hz
+  have hu0 : ∀ z : ℂ, c₁ ≤ z.re → ‖z - q₀‖⁻¹ ≤ C0 * (1 + |z.im|)⁻¹ := by
+    intro z hz
+    refine inv_norm_sub_le one_pos ?_
+    have := re_le_norm (z - q₀)
+    rw [sub_re, hq₀re] at this
+    linarith
+  have hKu : ∀ z : ℂ, 2 * r ≤ ‖z - p‖ →
+      ‖Kf z‖ ≤ 4 * π * r ^ 2 * M * Cp ^ 2 * ((1 + |z.im|) ^ 2)⁻¹ := by
+    intro z hz
+    have hu := hup z hz
+    refine (hKb z hz).trans ?_
+    rw [div_eq_mul_inv]
+    simp only [← inv_pow]
+    have := pow_le_pow_left₀ (inv_nonneg.mpr (norm_nonneg _)) hu 2
+    rw [mul_pow] at this
+    calc 4 * π * r ^ 2 * M * ‖z - p‖⁻¹ ^ 2 ≤
+        4 * π * r ^ 2 * M * (Cp ^ 2 * (1 + |z.im|)⁻¹ ^ 2) := by gcongr
+      _ = _ := by ring
+  have hRu : ∀ z : ℂ, c₁ ≤ z.re → 2 * r ≤ ‖z - p‖ →
+      ‖Rf z‖ ≤ ‖(∮ w in C(p, r), f w) * (p - q₀)‖ * C0 * Cp * ((1 + |z.im|) ^ 2)⁻¹ := by
+    intro z hz hzp
+    have hu := hup z hzp
+    simp only [hRf, norm_div]
+    rw [div_div, div_eq_mul_inv, mul_inv, ← inv_pow]
+    have h0 := hu0 z hz
+    calc ‖(∮ w in C(p, r), f w) * (p - q₀)‖ * (‖z - q₀‖⁻¹ * ‖z - p‖⁻¹) ≤
+        ‖(∮ w in C(p, r), f w) * (p - q₀)‖ * ((C0 * (1 + |z.im|)⁻¹) * (Cp * (1 + |z.im|)⁻¹)) := by
+          gcongr
+      _ = _ := by ring
+  refine ⟨4 * π * r ^ 2 * M, max (4 * π * r ^ 2 * M * Cp ^ 2)
+    (‖(∮ w in C(p, r), f w) * (p - q₀)‖ * C0 * Cp), hKb, fun z hz hzp => ⟨?_, ?_⟩⟩
+  · exact (hKu z hzp).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+  · exact (hRu z hz hzp).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+
+/-- The boundary lines, and eventually every horizontal cross-section of the strip, lie in the
+set `{z | c₁ ≤ ℜz ∧ ∀ p ∈ P, R ≤ ‖z - p‖}` when `R < 4ρ`. -/
+private theorem verticalShift_mem_far_set {c₁ c₂ ρ R : ℝ} (h : c₁ < c₂) {P : Finset ℂ}
+    (hρ : 0 < ρ)
+    (hρP : ∀ p ∈ P, c₁ < p.re - 4 * ρ ∧ p.re + 4 * ρ < c₂ ∧ ∀ q ∈ P, q ≠ p → 4 * ρ < ‖q - p‖)
+    (hR : R < 4 * ρ) :
+    (∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ y : ℝ,
+      (σ : ℂ) + y * I ∈ {z : ℂ | c₁ ≤ z.re ∧ ∀ p ∈ P, R ≤ ‖z - p‖}) ∧
+    ∀ l : Filter ℝ, Tendsto (fun T => |T|) l atTop →
+      ∀ᶠ T : ℝ in l, ∀ x : ℝ, x ∈ Icc c₁ c₂ →
+        (x : ℂ) + T * I ∈ {z : ℂ | c₁ ≤ z.re ∧ ∀ p ∈ P, R ≤ ‖z - p‖} := by
+  refine ⟨fun σ hσ y => ?_, fun l hl => ?_⟩
+  · refine ⟨by rcases hσ with rfl | rfl <;> simp [h.le], fun p hp => ?_⟩
+    obtain ⟨h1, h2, -⟩ := hρP p hp
+    have hre : |σ - p.re| ≤ ‖(σ : ℂ) + y * I - p‖ := by
+      have := abs_re_le_norm ((σ : ℂ) + y * I - p); simpa using this
+    rcases hσ with rfl | rfl
+    · rw [abs_of_neg (by linarith)] at hre; linarith
+    · rw [abs_of_pos (by linarith)] at hre; linarith
+  · filter_upwards [(Filter.eventually_all_finset P).mpr fun p _ =>
+      hl.eventually_ge_atTop (R + |p.im|)] with T hT x hx
+    refine ⟨by simpa using hx.1, fun p hp => ?_⟩
+    have h1 : |T - p.im| ≤ ‖(x : ℂ) + T * I - p‖ := by
+      have := abs_im_le_norm ((x : ℂ) + T * I - p); simpa using this
+    have h2 := abs_sub_abs_le_abs_sub T p.im
+    linarith [hT p hp]
+
+/-- Horizontal cross-sections of `Ψ = 2πi f - G` tend to `0` along `l` when those of `f` and
+`G` do, provided the cross-sections eventually lie in a set `W` off `P` on which the identity
+holds and `G` is continuous. -/
+private theorem verticalShift_tendsto_correction {f Ψ G : ℂ → ℂ} {c₁ c₂ : ℝ} (h : c₁ ≤ c₂)
+    {P : Finset ℂ} {W : Set ℂ} {l : Filter ℝ}
+    (hf : DifferentiableOn ℂ f (re ⁻¹' Icc c₁ c₂ \ P)) (hWP : ∀ z ∈ W, z ∉ P)
+    (hev : ∀ᶠ T : ℝ in l, ∀ x : ℝ, x ∈ Icc c₁ c₂ → (x : ℂ) + T * I ∈ W)
+    (hGc : ContinuousOn G W) (hΨG : ∀ z ∈ W, Ψ z = 2 * π * I * f z - G z)
+    (hfl : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, f (x + T * I)) l (𝓝 0))
+    (hGl : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, G (x + T * I)) l (𝓝 0)) :
+    Tendsto (fun T : ℝ => ∫ x in c₁..c₂, Ψ (x + T * I)) l (𝓝 0) := by
+  have hlim := (hfl.const_mul (2 * π * I)).sub hGl
+  rw [mul_zero, sub_zero] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [hev] with T hT
+  have hfT : IntervalIntegrable (fun x : ℝ => f (x + T * I)) volume c₁ c₂ := by
+    refine ContinuousOn.intervalIntegrable ?_
+    rw [uIcc_of_le h]
+    refine hf.continuousOn.comp (Continuous.continuousOn (by fun_prop)) fun x hx => ?_
+    exact ⟨by simpa using hx, hWP _ (hT x hx)⟩
+  have hGT : IntervalIntegrable (fun x : ℝ => G (x + T * I)) volume c₁ c₂ := by
+    refine ContinuousOn.intervalIntegrable ?_
+    rw [uIcc_of_le h]
+    exact hGc.comp (by fun_prop) fun x hx => hT x hx
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub
+    (hfT.const_mul _) hGT]
+  refine intervalIntegral.integral_congr fun x hx => ?_
+  rw [uIcc_of_le h] at hx
+  exact (hΨG _ (hT x hx)).symm
+
+/-- The Cauchy remainder around a singularity `p` has vanishing integral over each boundary
+line, by its `O(‖z - p‖⁻²)` decay and holomorphy outside the small disc. -/
+private theorem verticalShift_integral_remainder_eq_zero {Kf : ℂ → ℂ} {p : ℂ}
+    {c₁ c₂ r ρ K : ℝ} (hr : 0 < r) (hrρ : r < ρ) (h1 : c₁ < p.re - 4 * ρ)
+    (h2 : p.re + 4 * ρ < c₂) (hKd : DifferentiableOn ℂ Kf {z | r < ‖z - p‖})
+    (hKb : ∀ z : ℂ, 2 * r ≤ ‖z - p‖ → ‖Kf z‖ ≤ K / ‖z - p‖ ^ 2) {σ : ℝ}
+    (hσ : σ = c₁ ∨ σ = c₂) : ∫ y : ℝ, Kf (σ + y * I) = 0 := by
+  have hreN : ∀ z : ℂ, |z.re - p.re| ≤ ‖z - p‖ := fun z => by
+    rw [← sub_re]; exact abs_re_le_norm _
+  rcases hσ with hσ | hσ <;> rw [hσ]
+  · refine integral_vertical_eq_zero_of_norm_le' (K := K) (by linarith)
+      (hKd.mono fun z (hz : z.re ≤ c₁) => ?_) fun z (hz : z.re ≤ c₁) => ?_
+    · have := hreN z
+      rw [abs_of_neg (by linarith)] at this
+      show r < ‖z - p‖; linarith
+    · have := hreN z
+      rw [abs_of_neg (by linarith)] at this
+      exact hKb z (by linarith)
+  · refine integral_vertical_eq_zero_of_norm_le (K := K) (by linarith)
+      (hKd.mono fun z (hz : c₂ ≤ z.re) => ?_) fun z (hz : c₂ ≤ z.re) => ?_
+    · have := hreN z
+      rw [abs_of_pos (by linarith)] at this
+      show r < ‖z - p‖; linarith
+    · have := hreN z
+      rw [abs_of_pos (by linarith)] at this
+      exact hKb z (by linarith)
+
+/-- The rational part `Rf z = a (p - q₀) / ((z - q₀)(z - p))` carries the residue:
+`∫ Rf(c₂ + iy) dy - ∫ Rf(c₁ + iy) dy = 2π a` for `c₁ < ℜp < c₂` and `q₀` left of the strip. -/
+private theorem verticalShift_integral_rational {Rf : ℂ → ℂ} {p q₀ a : ℂ} {c₁ c₂ : ℝ}
+    (hp : c₁ < p.re ∧ p.re < c₂) (hneq₀ : ∀ w : ℂ, c₁ ≤ w.re → w - q₀ ≠ 0)
+    (hRf : Rf = fun z => a * (p - q₀) / (z - q₀) / (z - p))
+    (hi₁ : Integrable fun y : ℝ => Rf (c₁ + y * I))
+    (hi₂ : Integrable fun y : ℝ => Rf (c₂ + y * I))
+    (htop : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, Rf (x + T * I)) atTop (𝓝 0))
+    (hbot : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, Rf (x + T * I)) atBot (𝓝 0)) :
+    (∫ y : ℝ, Rf (c₂ + y * I)) - ∫ y : ℝ, Rf (c₁ + y * I) = 2 * π * a := by
+  subst hRf
+  have hpq : p - q₀ ≠ 0 := hneq₀ p hp.1.le
+  have := BarnesResidue.vertical_shift (φ := fun z => a * (p - q₀) / (z - q₀)) hp.1 hp.2
+    (fun z hz => by
+      have : DifferentiableAt ℂ (fun w : ℂ => a * (p - q₀) / (w - q₀)) z :=
+        (differentiableAt_const _).div (differentiableAt_id.sub_const _) (hneq₀ z hz.1)
+      exact this.differentiableWithinAt)
+    hi₁ hi₂ htop hbot
+  rw [mul_div_assoc, div_self hpq, mul_one] at this
+  exact this
+
+/-- Assembly of the vertical shift: if `Ψ` is holomorphic on the closed strip with vanishing
+horizontal cross-sections, `Ψ = 2πi f - Σₚ (Kfₚ + Rfₚ)` on both boundary lines, the `Kfₚ`
+have vanishing line integrals and the `Rfₚ` carry the residues `2π Aₚ`, then
+`i (∫ f(c₂ + iy) dy - ∫ f(c₁ + iy) dy) = Σₚ Aₚ`. -/
+private theorem verticalShift_assembly {f Ψ : ℂ → ℂ} {Kf Rf : ℂ → ℂ → ℂ} {A : ℂ → ℂ}
+    {c₁ c₂ : ℝ} (h : c₁ < c₂) {P : Finset ℂ}
+    (hΨd : DifferentiableOn ℂ Ψ (re ⁻¹' Icc c₁ c₂))
+    (hi₁ : Integrable fun y : ℝ => f (c₁ + y * I))
+    (hi₂ : Integrable fun y : ℝ => f (c₂ + y * I))
+    (hKi : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ p ∈ P, Integrable fun y : ℝ => Kf p (σ + y * I))
+    (hRi : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ p ∈ P, Integrable fun y : ℝ => Rf p (σ + y * I))
+    (hΨline : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → (fun y : ℝ => Ψ (σ + y * I)) =
+      fun y : ℝ => 2 * π * I * f (σ + y * I) -
+        ∑ p ∈ P, (Kf p (σ + y * I) + Rf p (σ + y * I)))
+    (htop : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, Ψ (x + T * I)) atTop (𝓝 0))
+    (hbot : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, Ψ (x + T * I)) atBot (𝓝 0))
+    (hK0 : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ p ∈ P, ∫ y : ℝ, Kf p (σ + y * I) = 0)
+    (hR2 : ∀ p ∈ P, (∫ y : ℝ, Rf p (c₂ + y * I)) - ∫ y : ℝ, Rf p (c₁ + y * I) =
+      2 * π * A p) :
+    I * ((∫ y : ℝ, f (c₂ + y * I)) - ∫ y : ℝ, f (c₁ + y * I)) = ∑ p ∈ P, A p := by
+  have hc₁ : c₁ = c₁ ∨ c₁ = c₂ := Or.inl rfl
+  have hc₂ : c₂ = c₁ ∨ c₂ = c₂ := Or.inr rfl
+  have hGi : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) →
+      Integrable fun y : ℝ => ∑ p ∈ P, (Kf p (σ + y * I) + Rf p (σ + y * I)) :=
+    fun σ hσ => integrable_finsetSum P fun p hp => (hKi σ hσ p hp).add (hRi σ hσ p hp)
+  have hΨi₁ : Integrable fun y : ℝ => Ψ (c₁ + y * I) := by
+    rw [hΨline c₁ hc₁]; exact (hi₁.const_mul _).sub (hGi c₁ hc₁)
+  have hΨi₂ : Integrable fun y : ℝ => Ψ (c₂ + y * I) := by
+    rw [hΨline c₂ hc₂]; exact (hi₂.const_mul _).sub (hGi c₂ hc₂)
+  have hshift := BarnesResidue.vertical_shift_of_differentiableOn h hΨd hΨi₁ hΨi₂ htop hbot
+  have hΨint : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∫ y : ℝ, Ψ (σ + y * I) =
+      2 * π * I * (∫ y : ℝ, f (σ + y * I)) - ∑ p ∈ P, ∫ y : ℝ, Rf p (σ + y * I) := by
+    intro σ hσ
+    have hfi : Integrable fun y : ℝ => f (σ + y * I) := by rcases hσ with rfl | rfl <;> assumption
+    rw [hΨline σ hσ, integral_sub (hfi.const_mul _) (hGi σ hσ), integral_const_mul]
+    congr 1
+    rw [integral_finsetSum P (f := fun p (y : ℝ) => Kf p (σ + y * I) + Rf p (σ + y * I))
+      fun p hp => (hKi σ hσ p hp).add (hRi σ hσ p hp)]
+    refine Finset.sum_congr rfl fun p hp => ?_
+    rw [integral_add (hKi σ hσ p hp) (hRi σ hσ p hp), hK0 σ hσ p hp, zero_add]
+  rw [hΨint c₁ hc₁, hΨint c₂ hc₂] at hshift
+  have hsum : ∑ p ∈ P, ((∫ y : ℝ, Rf p (c₂ + y * I)) - ∫ y : ℝ, Rf p (c₁ + y * I)) =
+      2 * π * ∑ p ∈ P, A p := by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl hR2
+  rw [Finset.sum_sub_distrib] at hsum
+  have hpi : (2 * π : ℂ) ≠ 0 := by
+    have := Real.pi_pos; exact mul_ne_zero two_ne_zero (ofReal_ne_zero.mpr this.ne')
+  refine mul_left_cancel₀ hpi ?_
+  linear_combination hshift + hsum
+
+/-- Final step of `integral_vertical_sub_eq_sum_circleIntegral`: from holomorphy of the
+corrected function `Ψ`, its identity `Ψ = 2πi f - G` with `G = Σₚ (Kfₚ + Rfₚ)` on the far set
+`{z | c₁ ≤ ℜz ∧ ∀ p ∈ P, 2r ≤ ‖z - p‖}`, and the decay and continuity of the remainders there,
+the shift formula follows. -/
+private theorem verticalShift_of_remainders {f Ψ G : ℂ → ℂ} {c₁ c₂ : ℝ} (h : c₁ < c₂)
+    {P : Finset ℂ} (hP : ∀ p ∈ P, c₁ < p.re ∧ p.re < c₂)
+    (hf : DifferentiableOn ℂ f (re ⁻¹' Icc c₁ c₂ \ P))
+    (hi₁ : Integrable fun y : ℝ => f (c₁ + y * I))
+    (hi₂ : Integrable fun y : ℝ => f (c₂ + y * I))
+    (htop : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, f (x + T * I)) atTop (𝓝 0))
+    (hbot : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, f (x + T * I)) atBot (𝓝 0))
+    {ρ r : ℝ} (hρ : 0 < ρ)
+    (hρP : ∀ p ∈ P, c₁ < p.re - 4 * ρ ∧ p.re + 4 * ρ < c₂ ∧ ∀ q ∈ P, q ≠ p → 4 * ρ < ‖q - p‖)
+    (hr : 0 < r) (hrρ : r < ρ) {Kf Rf : ℂ → ℂ → ℂ} {A : ℂ → ℂ} {q₀ : ℂ} {K B : ℂ → ℝ}
+    {KG : ℝ} (hRf : Rf = fun p z => A p * (p - q₀) / (z - q₀) / (z - p))
+    (hGdef : G = fun z => ∑ p ∈ P, (Kf p z + Rf p z))
+    (hneq₀ : ∀ w : ℂ, c₁ ≤ w.re → w - q₀ ≠ 0)
+    (hKd : ∀ p ∈ P, DifferentiableOn ℂ (Kf p) {z | r < ‖z - p‖})
+    (hKb : ∀ p ∈ P, ∀ z : ℂ, 2 * r ≤ ‖z - p‖ → ‖Kf p z‖ ≤ K p / ‖z - p‖ ^ 2)
+    (hKc : ∀ p ∈ P, ContinuousOn (Kf p) {z | c₁ ≤ z.re ∧ ∀ p ∈ P, 2 * r ≤ ‖z - p‖})
+    (hRc : ∀ p ∈ P, ContinuousOn (Rf p) {z | c₁ ≤ z.re ∧ ∀ p ∈ P, 2 * r ≤ ‖z - p‖})
+    (hGc : ContinuousOn G {z | c₁ ≤ z.re ∧ ∀ p ∈ P, 2 * r ≤ ‖z - p‖})
+    (hKW : ∀ p ∈ P, ∀ z ∈ {z : ℂ | c₁ ≤ z.re ∧ ∀ p ∈ P, 2 * r ≤ ‖z - p‖},
+      ‖Kf p z‖ ≤ B p * ((1 + |z.im|) ^ 2)⁻¹)
+    (hRW : ∀ p ∈ P, ∀ z ∈ {z : ℂ | c₁ ≤ z.re ∧ ∀ p ∈ P, 2 * r ≤ ‖z - p‖},
+      ‖Rf p z‖ ≤ B p * ((1 + |z.im|) ^ 2)⁻¹)
+    (hGW : ∀ z ∈ {z : ℂ | c₁ ≤ z.re ∧ ∀ p ∈ P, 2 * r ≤ ‖z - p‖},
+      ‖G z‖ ≤ KG * ((1 + |z.im|) ^ 2)⁻¹)
+    (hΨG : ∀ z ∈ {z : ℂ | c₁ ≤ z.re ∧ ∀ p ∈ P, 2 * r ≤ ‖z - p‖},
+      Ψ z = 2 * π * I * f z - G z)
+    (hΨd : DifferentiableOn ℂ Ψ (re ⁻¹' Icc c₁ c₂)) :
+    I * ((∫ y : ℝ, f (c₂ + y * I)) - ∫ y : ℝ, f (c₁ + y * I)) = ∑ p ∈ P, A p := by
+  set Wset : Set ℂ := {z | c₁ ≤ z.re ∧ ∀ p ∈ P, 2 * r ≤ ‖z - p‖}
+  obtain ⟨hline, hev⟩ := verticalShift_mem_far_set (R := 2 * r) h hρ hρP (by linarith)
+  have him : ∀ σ y : ℝ, ((σ : ℂ) + y * I).im = y := fun σ y => by simp
+  have hlineInt : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ g : ℂ → ℂ, ∀ K : ℝ, ContinuousOn g Wset →
+      (∀ z ∈ Wset, ‖g z‖ ≤ K * ((1 + |z.im|) ^ 2)⁻¹) → Integrable fun y : ℝ => g (σ + y * I) :=
+    fun σ hσ g K hg hb => integrable_of_norm_le_inv_one_add_abs_sq
+      (hg.comp_continuous (by fun_prop) (hline σ hσ)) fun y => by
+        have := hb _ (hline σ hσ y); rwa [him] at this
+  have hhor : ∀ l : Filter ℝ, Tendsto (fun T => |T|) l atTop → ∀ g : ℂ → ℂ, ∀ K : ℝ,
+      (∀ z ∈ Wset, ‖g z‖ ≤ K * ((1 + |z.im|) ^ 2)⁻¹) →
+      Tendsto (fun T : ℝ => ∫ x in c₁..c₂, g (x + T * I)) l (𝓝 0) := by
+    intro l hl g K hb
+    refine tendsto_intervalIntegral_horizontal_of_norm_le (K := K) hl ?_
+    filter_upwards [hev l hl] with T hT x hx
+    rw [uIoc_of_le h.le] at hx
+    have := hb _ (hT x (Ioc_subset_Icc_self hx))
+    rwa [him] at this
+  have htopA : Tendsto (fun T : ℝ => |T|) atTop atTop := tendsto_abs_atTop_atTop
+  have hbotA : Tendsto (fun T : ℝ => |T|) atBot atTop := tendsto_abs_atBot_atTop
+  have hKi : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ p ∈ P, Integrable fun y : ℝ => Kf p (σ + y * I) :=
+    fun σ hσ p hp => hlineInt σ hσ _ _ (hKc p hp) (hKW p hp)
+  have hRi : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ p ∈ P, Integrable fun y : ℝ => Rf p (σ + y * I) :=
+    fun σ hσ p hp => hlineInt σ hσ _ _ (hRc p hp) (hRW p hp)
+  have hWP : ∀ z ∈ Wset, z ∉ P := fun z hz hzP => by
+    have := hz.2 z hzP; rw [sub_self, norm_zero] at this; linarith
+  have hΨhor (l : Filter ℝ) (hl : Tendsto (fun T => |T|) l atTop)
+      (hfl : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, f (x + T * I)) l (𝓝 0)) :=
+    verticalShift_tendsto_correction h.le hf hWP (hev l hl) hGc hΨG hfl (hhor l hl G KG hGW)
+  refine verticalShift_assembly h hΨd hi₁ hi₂ hKi hRi (fun σ hσ => funext fun y => ?_)
+    (hΨhor atTop htopA htop) (hΨhor atBot hbotA hbot)
+    (fun σ hσ p hp => verticalShift_integral_remainder_eq_zero hr hrρ (hρP p hp).1
+      (hρP p hp).2.1 (hKd p hp) (hKb p hp) hσ)
+    (fun p hp => verticalShift_integral_rational (hP p hp) hneq₀ (congrFun hRf p)
+      (hRi c₁ (Or.inl rfl) p hp) (hRi c₂ (Or.inr rfl) p hp)
+      (hhor atTop htopA (Rf p) _ (hRW p hp)) (hhor atBot hbotA (Rf p) _ (hRW p hp)))
+  rw [hΨG _ (hline σ hσ y), hGdef]
+
+/-- Middle step of `integral_vertical_sub_eq_sum_circleIntegral`: on the far set
+`{z | c₁ ≤ ℜz ∧ ∀ p ∈ P, 2r ≤ ‖z - p‖}` the local corrections `Etₚ` split as Cauchy remainders
+`Kfₚ` plus rational parts `Rfₚ`, which are continuous and `O((1 + |ℑz|)⁻²)` there. -/
+private theorem verticalShift_of_correction {f Ψ : ℂ → ℂ} {c₁ c₂ : ℝ} (h : c₁ < c₂)
+    {P : Finset ℂ} (hP : ∀ p ∈ P, c₁ < p.re ∧ p.re < c₂)
+    (hf : DifferentiableOn ℂ f (re ⁻¹' Icc c₁ c₂ \ P))
+    (hi₁ : Integrable fun y : ℝ => f (c₁ + y * I))
+    (hi₂ : Integrable fun y : ℝ => f (c₂ + y * I))
+    (htop : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, f (x + T * I)) atTop (𝓝 0))
+    (hbot : Tendsto (fun T : ℝ => ∫ x in c₁..c₂, f (x + T * I)) atBot (𝓝 0))
+    {ρ r : ℝ} (hρ : 0 < ρ)
+    (hρP : ∀ p ∈ P, c₁ < p.re - 4 * ρ ∧ p.re + 4 * ρ < c₂ ∧ ∀ q ∈ P, q ≠ p → 4 * ρ < ‖q - p‖)
+    (hr : 0 < r) (hrρ : r < ρ) {J Et Kf Rf : ℂ → ℂ → ℂ} {A : ℂ → ℂ} {q₀ : ℂ}
+    (hJ : J = fun p z => ∮ w in C(p, r), (w - z)⁻¹ * f w)
+    (hA : A = fun p => ∮ w in C(p, r), f w)
+    (hKf : Kf = fun p z => -(J p z + A p / (z - p)))
+    (hRf : Rf = fun p z => A p * (p - q₀) / (z - q₀) / (z - p))
+    (hΨ : Ψ = fun z => 2 * π * I * f z - ∑ p ∈ P, Et p z)
+    (hsphr : ∀ p ∈ P, ContinuousOn f (sphere p r))
+    (hq₀re : q₀.re = c₁ - 1) (hneq₀ : ∀ w : ℂ, c₁ ≤ w.re → w - q₀ ≠ 0)
+    (hEt_far : ∀ p : ℂ, ∀ w : ℂ, r < ‖w - p‖ → Et p w = -J p w - A p / (w - q₀))
+    (hJat : ∀ p ∈ P, ∀ w : ℂ, r < ‖w - p‖ → DifferentiableAt ℂ (J p) w)
+    (hΨd : DifferentiableOn ℂ Ψ (re ⁻¹' Icc c₁ c₂)) :
+    I * ((∫ y : ℝ, f (c₂ + y * I)) - ∫ y : ℝ, f (c₁ + y * I)) = ∑ p ∈ P, A p := by
+  have hbd (p : ℂ) : ∃ K B : ℝ, p ∈ P →
+      (∀ z : ℂ, 2 * r ≤ ‖z - p‖ → ‖Kf p z‖ ≤ K / ‖z - p‖ ^ 2) ∧
+      ∀ z : ℂ, c₁ ≤ z.re → 2 * r ≤ ‖z - p‖ →
+        ‖Kf p z‖ ≤ B * ((1 + |z.im|) ^ 2)⁻¹ ∧ ‖Rf p z‖ ≤ B * ((1 + |z.im|) ^ 2)⁻¹ := by
+    by_cases hp : p ∈ P
+    · obtain ⟨K, B, hK, hB⟩ := verticalShift_remainder_bounds (Kf := Kf p) (Rf := Rf p) hr
+        (hsphr p hp) hq₀re (by subst hKf hJ hA; rfl) (by subst hRf hA; rfl)
+      exact ⟨K, B, fun _ => ⟨hK, hB⟩⟩
+    · exact ⟨0, 0, fun h => absurd h hp⟩
+  choose K B hbd using hbd
+  set G : ℂ → ℂ := fun z => ∑ p ∈ P, (Kf p z + Rf p z) with hGdef
+  set KG : ℝ := ∑ p ∈ P, 2 * B p with hKG
+  set Wset : Set ℂ := {z | c₁ ≤ z.re ∧ ∀ p ∈ P, 2 * r ≤ ‖z - p‖}
+  have hKW : ∀ p ∈ P, ∀ z ∈ Wset, ‖Kf p z‖ ≤ B p * ((1 + |z.im|) ^ 2)⁻¹ :=
+    fun p hp z hz => ((hbd p hp).2 z hz.1 (hz.2 p hp)).1
+  have hRW : ∀ p ∈ P, ∀ z ∈ Wset, ‖Rf p z‖ ≤ B p * ((1 + |z.im|) ^ 2)⁻¹ :=
+    fun p hp z hz => ((hbd p hp).2 z hz.1 (hz.2 p hp)).2
+  have hGW : ∀ z ∈ Wset, ‖G z‖ ≤ KG * ((1 + |z.im|) ^ 2)⁻¹ := by
+    intro z hz
+    simp only [hGdef, hKG, Finset.sum_mul]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun p hp => ?_)
+    refine (norm_add_le _ _).trans ?_
+    have h1 := hKW p hp z hz
+    have h2 := hRW p hp z hz
+    linarith
+  -- continuity away from the singularities
+  have hKd : ∀ p ∈ P, DifferentiableOn ℂ (Kf p) {z | r < ‖z - p‖} := by
+    intro p hp z hz
+    have hzp : z - p ≠ 0 := fun h0 => by
+      have hz' : r < ‖z - p‖ := hz
+      rw [h0, norm_zero] at hz'; linarith
+    rw [hKf]
+    exact ((hJat p hp z hz).add ((differentiableAt_const _).div
+      (differentiableAt_id.sub_const _) hzp)).neg.differentiableWithinAt
+  have hRc : ∀ p ∈ P, ContinuousOn (Rf p) Wset := by
+    intro p hp z hz
+    have hzp : z - p ≠ 0 := fun h0 => by
+      have := hz.2 p hp; rw [h0, norm_zero] at this; linarith
+    rw [hRf]
+    exact (((continuousAt_const.div (continuousAt_id.sub continuousAt_const)
+      (hneq₀ z hz.1)).div (continuousAt_id.sub continuousAt_const) hzp)).continuousWithinAt
+  have hKc : ∀ p ∈ P, ContinuousOn (Kf p) Wset := fun p hp =>
+    (hKd p hp).continuousOn.mono fun z hz => by
+      have := hz.2 p hp; show r < ‖z - p‖; linarith
+  have hGc : ContinuousOn G Wset := continuousOn_finsetSum _ fun p hp => (hKc p hp).add (hRc p hp)
+  have hEtKR : ∀ p ∈ P, ∀ z ∈ Wset, Et p z = Kf p z + Rf p z := by
+    intro p hp z hz
+    have hzp : z - p ≠ 0 := fun h0 => by
+      have := hz.2 p hp; rw [h0, norm_zero] at this; linarith
+    have hzq := hneq₀ z hz.1
+    rw [hEt_far p z (by linarith [hz.2 p hp])]
+    simp only [hKf, hRf]
+    field_simp
+    ring
+  have hΨG : ∀ z ∈ Wset, Ψ z = 2 * π * I * f z - G z := fun z hz => by
+    simp only [hΨ, hGdef]
+    rw [Finset.sum_congr rfl fun p hp => hEtKR p hp z hz]
+  exact verticalShift_of_remainders h hP hf hi₁ hi₂ htop hbot hρ hρP hr hrρ hRf hGdef hneq₀
+    hKd (fun p hp => (hbd p hp).1) hKc hRc hGc hKW hRW hGW hΨG hΨd
+
 /-- **Shifting a vertical line of integration across isolated singularities.** Let `f` be
 holomorphic on the closed strip `c₁ ≤ ℜz ≤ c₂` except at the points of a finite set `P` in the open
 strip (the singularities may be essential), integrable on both boundary lines, with horizontal
@@ -372,37 +878,10 @@ theorem integral_vertical_sub_eq_sum_circleIntegral {f : ℂ → ℂ} {c₁ c₂
   obtain ⟨ρ, hρ, hρP⟩ := exists_radius_of_finset P hP
   refine ⟨ρ, hρ, fun r hr hrρ => ?_⟩
   set R := 2 * r with hRdef
-  -- differentiability of `f` near the singularities and in the open strip
-  have hfa : ∀ w : ℂ, c₁ < w.re → w.re < c₂ → w ∉ P → DifferentiableAt ℂ f w := by
-    intro w h1 h2 hw
-    refine hf.differentiableAt (Filter.mem_of_superset ((((isOpen_Ioo (a := c₁) (b := c₂)).preimage
-      continuous_re).inter P.finite_toSet.isClosed.isOpen_compl).mem_nhds ⟨⟨h1, h2⟩, hw⟩) ?_)
-    rintro v ⟨hv, hvP⟩
-    exact ⟨Ioo_subset_Icc_self hv, hvP⟩
-  have hnear : ∀ p ∈ P, ∀ w : ℂ, w ≠ p → ‖w - p‖ < 4 * ρ → DifferentiableAt ℂ f w := by
-    intro p hp w hwp hw
-    obtain ⟨h1, h2, h3⟩ := hρP p hp
-    have hre : |w.re - p.re| ≤ ‖w - p‖ := by
-      rw [← sub_re]; exact abs_re_le_norm _
-    refine hfa w (by linarith [neg_abs_le (w.re - p.re)]) (by linarith [le_abs_self (w.re - p.re)])
-      fun hwP => ?_
-    have := h3 w hwP hwp
-    linarith
+  -- differentiability of `f` near the singularities and the circle integrals around them
+  have hnear := verticalShift_differentiableAt_near hf hρP
   have hrR : r < R := by rw [hRdef]; linarith
-  have hR4 : R < 4 * ρ := by rw [hRdef]; linarith
-  -- continuity of `f` on circles and annuli around the singularities
-  have hcontA : ∀ p ∈ P, ContinuousOn f (closedBall p R \ ball p r) := by
-    intro p hp w hw
-    have hw1 : ‖w - p‖ ≤ R := by simpa [dist_eq_norm] using hw.1
-    have hw2 : r ≤ ‖w - p‖ := by simpa [dist_eq_norm] using hw.2
-    refine (hnear p hp w (fun h => ?_) (by linarith)).continuousAt.continuousWithinAt
-    rw [h, sub_self, norm_zero] at hw2; linarith
-  have hsphr : ∀ p ∈ P, ContinuousOn f (sphere p r) := fun p hp =>
-    (hcontA p hp).mono fun w hw => ⟨closedBall_subset_closedBall hrR.le
-      (sphere_subset_closedBall hw), by rw [mem_ball, not_lt, mem_sphere.mp hw]⟩
-  have hsphR : ∀ p ∈ P, ContinuousOn f (sphere p R) := fun p hp =>
-    (hcontA p hp).mono fun w hw => ⟨sphere_subset_closedBall hw, by
-      rw [mem_ball, not_lt, mem_sphere.mp hw]; exact hrR.le⟩
+  obtain ⟨hsphr, hJat', hOd', hann'⟩ := verticalShift_circle_data hnear hr hrρ
   -- the auxiliary functions
   set J : ℂ → ℂ → ℂ := fun p z => ∮ w in C(p, r), (w - z)⁻¹ * f w with hJ
   set O : ℂ → ℂ → ℂ := fun p z => ∮ w in C(p, R), (w - z)⁻¹ * f w with hO
@@ -413,20 +892,10 @@ theorem integral_vertical_sub_eq_sum_circleIntegral {f : ℂ → ℂ} {c₁ c₂
   set Et : ℂ → ℂ → ℂ := fun p z => if ‖z - p‖ ≤ r then 2 * π * I * f z - O p z - A p / (z - q₀)
     else -J p z - A p / (z - q₀) with hEt
   set Ψ : ℂ → ℂ := fun z => 2 * π * I * f z - ∑ p ∈ P, Et p z with hΨ
-  have hJd : ∀ p ∈ P, DifferentiableOn ℂ (J p) {z | r < ‖z - p‖} := fun p hp =>
-    (differentiableOn_circleIntegral_sub_inv_mul hr.le (hsphr p hp)).mono fun z hz hz' => by
-      rw [mem_sphere, dist_eq_norm] at hz'
-      have hz2 : r < ‖z - p‖ := hz
-      linarith
-  have hOd : ∀ p ∈ P, DifferentiableOn ℂ (O p) (ball p R) := fun p hp =>
-    (differentiableOn_circleIntegral_sub_inv_mul (by linarith) (hsphR p hp)).mono
-      fun z hz hz' => by
-        rw [mem_ball] at hz; rw [mem_sphere] at hz'; linarith
+  have hJat : ∀ p ∈ P, ∀ w : ℂ, r < ‖w - p‖ → DifferentiableAt ℂ (J p) w := hJat'
+  have hOd : ∀ p ∈ P, DifferentiableOn ℂ (O p) (ball p R) := hOd'
   have hann : ∀ p ∈ P, ∀ z : ℂ, r < ‖z - p‖ → ‖z - p‖ < R → O p z - J p z = 2 * π * I * f z :=
-    fun p hp z h1 h2 => circleIntegral_sub_inv_mul_annulus hr h1 h2 (hcontA p hp)
-      fun w hw => hnear p hp w (fun h => by
-        have := hw.2; rw [h] at this; exact this (by simp [hr.le])) (by
-        have := hw.1; rw [mem_ball, dist_eq_norm] at this; linarith)
+    hann'
   have hfar : ∀ p ∈ P, ∀ q ∈ P, q ≠ p → ∀ w : ℂ, ‖w - p‖ < R → r < ‖w - q‖ := by
     intro p hp q hq hqp w hw
     have h1 := (hρP p hp).2.2 q hq hqp
@@ -441,313 +910,12 @@ theorem integral_vertical_sub_eq_sum_circleIntegral {f : ℂ → ℂ} {c₁ c₂
     have := congrArg re h0
     rw [sub_re, hq₀re, zero_re] at this
     linarith
-  have hnearre : ∀ p ∈ P, ∀ w : ℂ, ‖w - p‖ < 4 * ρ → c₁ < w.re ∧ w.re < c₂ := by
-    intro p hp w hw
-    obtain ⟨h1, h2, -⟩ := hρP p hp
-    have hre : |w.re - p.re| ≤ ‖w - p‖ := by
-      rw [← sub_re]; exact abs_re_le_norm _
-    constructor
-    · linarith [neg_abs_le (w.re - p.re)]
-    · linarith [le_abs_self (w.re - p.re)]
-  have hEt_near : ∀ p ∈ P, ∀ w : ℂ, ‖w - p‖ < R →
-      Et p w = 2 * π * I * f w - O p w - A p / (w - q₀) := by
-    intro p hp w hw
-    by_cases hwr : ‖w - p‖ ≤ r
-    · simp only [hEt, hwr, ↓reduceIte]
-    · simp only [hEt, hwr, ↓reduceIte]
-      have := hann p hp w (lt_of_not_ge hwr) hw
-      linear_combination this
   have hEt_far : ∀ p : ℂ, ∀ w : ℂ, r < ‖w - p‖ → Et p w = -J p w - A p / (w - q₀) := by
     intro p w hw
     simp only [hEt, not_le.mpr hw, ↓reduceIte]
-  have hJat : ∀ p ∈ P, ∀ w : ℂ, r < ‖w - p‖ → DifferentiableAt ℂ (J p) w := fun p hp w hw =>
-    (hJd p hp).differentiableAt ((isOpen_lt continuous_const
-      (continuous_id.sub continuous_const).norm).mem_nhds hw)
   -- `Ψ` is holomorphic on the closed strip
-  have hΨd : DifferentiableOn ℂ Ψ (re ⁻¹' Icc c₁ c₂) := by
-    intro z hz
-    have hzc₁ : c₁ ≤ z.re := hz.1
-    by_cases hz' : ∃ p ∈ P, ‖z - p‖ ≤ r
-    · obtain ⟨p, hp, hzp⟩ := hz'
-      set G : ℂ → ℂ := fun w => O p w + A p / (w - q₀) -
-        ∑ q ∈ P.erase p, (-J q w - A q / (w - q₀)) with hG
-      have hzb : z ∈ ball p R := by rw [mem_ball, dist_eq_norm]; linarith
-      have heq : Ψ =ᶠ[𝓝 z] G := by
-        filter_upwards [isOpen_ball.mem_nhds hzb] with w hw
-        rw [mem_ball, dist_eq_norm] at hw
-        simp only [hΨ, hG]
-        rw [← Finset.add_sum_erase P _ hp, hEt_near p hp w hw,
-          Finset.sum_congr rfl fun q hq => hEt_far q w
-            (hfar p hp q (Finset.mem_of_mem_erase hq) (Finset.ne_of_mem_erase hq) w hw)]
-        ring
-      have hzq : z - q₀ ≠ 0 := hneq₀ z hzc₁
-      have hGd : DifferentiableAt ℂ G z := by
-        refine (((hOd p hp).differentiableAt (isOpen_ball.mem_nhds hzb)).add
-          ((differentiableAt_const _).div (differentiableAt_id.sub_const _) hzq)).sub ?_
-        refine DifferentiableAt.fun_sum fun q hq => ?_
-        exact (hJat q (Finset.mem_of_mem_erase hq) z (hfar p hp q (Finset.mem_of_mem_erase hq)
-          (Finset.ne_of_mem_erase hq) z (by rw [mem_ball, dist_eq_norm] at hzb; exact hzb))).neg.sub
-          ((differentiableAt_const _).div (differentiableAt_id.sub_const _) hzq)
-      exact (hGd.congr_of_eventuallyEq heq).differentiableWithinAt
-    · push Not at hz'
-      have hzP : z ∉ P := fun hzP => by
-        have := hz' z hzP; rw [sub_self, norm_zero] at this; linarith
-      set H : ℂ → ℂ := fun w => 2 * π * I * f w - ∑ p ∈ P, (-J p w - A p / (w - q₀)) with hH
-      have hV : ∀ᶠ w in 𝓝 z, ∀ p ∈ P, r < ‖w - p‖ :=
-        (Filter.eventually_all_finset P).mpr fun p hp => (isOpen_lt continuous_const
-          (continuous_id.sub continuous_const).norm).mem_nhds (hz' p hp)
-      have heq : Ψ =ᶠ[𝓝 z] H := by
-        filter_upwards [hV] with w hw
-        simp only [hΨ, hH]
-        rw [Finset.sum_congr rfl fun p hp => hEt_far p w (hw p hp)]
-      have hfz : DifferentiableWithinAt ℂ f (re ⁻¹' Icc c₁ c₂) z :=
-        (hf z ⟨hz, hzP⟩).mono_of_mem_nhdsWithin
-          (inter_mem_nhdsWithin _ (P.finite_toSet.isClosed.isOpen_compl.mem_nhds hzP))
-      have hzq : z - q₀ ≠ 0 := hneq₀ z hzc₁
-      have hHd : DifferentiableWithinAt ℂ H (re ⁻¹' Icc c₁ c₂) z := by
-        refine (hfz.const_mul _).sub ?_
-        refine DifferentiableWithinAt.fun_sum fun p hp => ?_
-        exact ((hJat p hp z (hz' p hp)).neg.sub ((differentiableAt_const _).div
-          (differentiableAt_id.sub_const _) hzq)).differentiableWithinAt
-      exact hHd.congr_of_eventuallyEq (heq.filter_mono nhdsWithin_le_nhds) heq.eq_of_nhds
-  -- bounds away from the singularities
-  obtain ⟨M₀, hM₀⟩ : ∃ M, ∀ w ∈ ⋃ p ∈ P, sphere p r, ‖f w‖ ≤ M := by
-    refine (P.finite_toSet.isCompact_biUnion fun p _ => isCompact_sphere p r)
-      |>.exists_bound_of_continuousOn fun w hw => ?_
-    obtain ⟨p, hp, hw⟩ := mem_iUnion₂.mp hw
-    refine (hnear p hp w (fun h => ?_) ?_).continuousAt.continuousWithinAt
-    · rw [h, mem_sphere, dist_self] at hw; linarith
-    · rw [mem_sphere, dist_eq_norm] at hw; linarith
-  set M : ℝ := max M₀ 0 with hMdef
-  have hM0 : 0 ≤ M := le_max_right _ _
-  have hM : ∀ p ∈ P, ∀ w ∈ sphere p r, ‖f w‖ ≤ M := fun p hp w hw =>
-    (hM₀ w (mem_iUnion₂.mpr ⟨p, hp, hw⟩)).trans (le_max_left _ _)
-  have hKb : ∀ p ∈ P, ∀ z : ℂ, R ≤ ‖z - p‖ → ‖Kf p z‖ ≤ 4 * π * r ^ 2 * M / ‖z - p‖ ^ 2 :=
-    fun p hp z hz => by
-      simp only [hKf, norm_neg]
-      exact norm_circleIntegral_add_le_sq hr (hsphr p hp) (hM p hp) hz
-  set Cp : ℂ → ℝ := fun p => 1 + (1 + |p.im|) / R with hCp
-  set C0 : ℝ := 1 + (1 + |q₀.im|) / 1 with hC0
-  have hR0 : 0 < R := by linarith
-  have hCp0 : ∀ p, 0 ≤ Cp p := fun p => by simp only [hCp]; positivity
-  have hC00 : 0 ≤ C0 := by simp only [hC0]; positivity
-  have hup : ∀ p : ℂ, ∀ z : ℂ, R ≤ ‖z - p‖ → ‖z - p‖⁻¹ ≤ Cp p * (1 + |z.im|)⁻¹ :=
-    fun p z hz => inv_norm_sub_le hR0 hz
-  have hu0 : ∀ z : ℂ, c₁ ≤ z.re → ‖z - q₀‖⁻¹ ≤ C0 * (1 + |z.im|)⁻¹ := by
-    intro z hz
-    refine inv_norm_sub_le one_pos ?_
-    have := re_le_norm (z - q₀)
-    rw [sub_re, hq₀re] at this
-    linarith
-  have hKu : ∀ p ∈ P, ∀ z : ℂ, R ≤ ‖z - p‖ →
-      ‖Kf p z‖ ≤ 4 * π * r ^ 2 * M * Cp p ^ 2 * ((1 + |z.im|) ^ 2)⁻¹ := by
-    intro p hp z hz
-    have hu := hup p z hz
-    refine (hKb p hp z hz).trans ?_
-    rw [div_eq_mul_inv]
-    simp only [← inv_pow]
-    have := pow_le_pow_left₀ (inv_nonneg.mpr (norm_nonneg _)) hu 2
-    rw [mul_pow] at this
-    calc 4 * π * r ^ 2 * M * ‖z - p‖⁻¹ ^ 2 ≤
-        4 * π * r ^ 2 * M * (Cp p ^ 2 * (1 + |z.im|)⁻¹ ^ 2) := by gcongr
-      _ = _ := by ring
-  have hRu : ∀ p ∈ P, ∀ z : ℂ, c₁ ≤ z.re → R ≤ ‖z - p‖ →
-      ‖Rf p z‖ ≤ ‖A p * (p - q₀)‖ * C0 * Cp p * ((1 + |z.im|) ^ 2)⁻¹ := by
-    intro p hp z hz hzp
-    have hu := hup p z hzp
-    have hi0 : 0 ≤ (1 + |z.im|)⁻¹ := by positivity
-    simp only [hRf, norm_div]
-    rw [div_div, div_eq_mul_inv, mul_inv, ← inv_pow]
-    have h0 := hu0 z hz
-    calc ‖A p * (p - q₀)‖ * (‖z - q₀‖⁻¹ * ‖z - p‖⁻¹) ≤
-        ‖A p * (p - q₀)‖ * ((C0 * (1 + |z.im|)⁻¹) * (Cp p * (1 + |z.im|)⁻¹)) := by
-          gcongr
-      _ = _ := by ring
-  set G : ℂ → ℂ := fun z => ∑ p ∈ P, (Kf p z + Rf p z) with hGdef
-  set KG : ℝ := ∑ p ∈ P, (4 * π * r ^ 2 * M * Cp p ^ 2 + ‖A p * (p - q₀)‖ * C0 * Cp p) with hKG
-  have hGb : ∀ z : ℂ, c₁ ≤ z.re → (∀ p ∈ P, R ≤ ‖z - p‖) →
-      ‖G z‖ ≤ KG * ((1 + |z.im|) ^ 2)⁻¹ := by
-    intro z hz hzP
-    simp only [hGdef, hKG, Finset.sum_mul]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun p hp => ?_)
-    refine (norm_add_le _ _).trans ?_
-    have h1 := hKu p hp z (hzP p hp)
-    have h2 := hRu p hp z hz (hzP p hp)
-    linarith
-  -- continuity away from the singularities
-  have hKd : ∀ p ∈ P, DifferentiableOn ℂ (Kf p) {z | r < ‖z - p‖} := by
-    intro p hp z hz
-    have hzp : z - p ≠ 0 := fun h0 => by
-      have hz' : r < ‖z - p‖ := hz
-      rw [h0, norm_zero] at hz'; linarith
-    exact ((hJat p hp z hz).add ((differentiableAt_const _).div
-      (differentiableAt_id.sub_const _) hzp)).neg.differentiableWithinAt
-  set Wset : Set ℂ := {z | c₁ ≤ z.re ∧ ∀ p ∈ P, R ≤ ‖z - p‖} with hWset
-  have hRc : ∀ p ∈ P, ContinuousOn (Rf p) Wset := by
-    intro p hp z hz
-    have hzp : z - p ≠ 0 := fun h0 => by
-      have := hz.2 p hp; rw [h0, norm_zero] at this; linarith
-    exact (((continuousAt_const.div (continuousAt_id.sub continuousAt_const)
-      (hneq₀ z hz.1)).div (continuousAt_id.sub continuousAt_const) hzp)).continuousWithinAt
-  have hKc : ∀ p ∈ P, ContinuousOn (Kf p) Wset := fun p hp =>
-    (hKd p hp).continuousOn.mono fun z hz => by
-      have := hz.2 p hp; show r < ‖z - p‖; linarith
-  have hGc : ContinuousOn G Wset := continuousOn_finsetSum _ fun p hp => (hKc p hp).add (hRc p hp)
-  have hEtKR : ∀ p ∈ P, ∀ z ∈ Wset, Et p z = Kf p z + Rf p z := by
-    intro p hp z hz
-    have hzp : z - p ≠ 0 := fun h0 => by
-      have := hz.2 p hp; rw [h0, norm_zero] at this; linarith
-    have hzq := hneq₀ z hz.1
-    rw [hEt_far p z (by linarith [hz.2 p hp])]
-    simp only [hKf, hRf]
-    field_simp
-    ring
-  have hΨG : ∀ z ∈ Wset, Ψ z = 2 * π * I * f z - G z := fun z hz => by
-    simp only [hΨ, hGdef]
-    rw [Finset.sum_congr rfl fun p hp => hEtKR p hp z hz]
-  -- the boundary lines lie in `Wset`
-  have hline : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ y : ℝ, (σ : ℂ) + y * I ∈ Wset := by
-    intro σ hσ y
-    refine ⟨by rcases hσ with rfl | rfl <;> simp [h.le], fun p hp => ?_⟩
-    obtain ⟨h1, h2, -⟩ := hρP p hp
-    have hre : |σ - p.re| ≤ ‖(σ : ℂ) + y * I - p‖ := by
-      have := abs_re_le_norm ((σ : ℂ) + y * I - p); simpa using this
-    rcases hσ with rfl | rfl
-    · rw [abs_of_neg (by linarith)] at hre; linarith
-    · rw [abs_of_pos (by linarith)] at hre; linarith
-  have him : ∀ σ y : ℝ, ((σ : ℂ) + y * I).im = y := fun σ y => by simp
-  have hlineInt : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ g : ℂ → ℂ, ∀ K : ℝ, ContinuousOn g Wset →
-      (∀ z ∈ Wset, ‖g z‖ ≤ K * ((1 + |z.im|) ^ 2)⁻¹) → Integrable fun y : ℝ => g (σ + y * I) :=
-    fun σ hσ g K hg hb => integrable_of_norm_le_inv_one_add_abs_sq
-      (hg.comp_continuous (by fun_prop) (hline σ hσ)) fun y => by
-        have := hb _ (hline σ hσ y); rwa [him] at this
-  have hKW : ∀ p ∈ P, ∀ z ∈ Wset, ‖Kf p z‖ ≤ 4 * π * r ^ 2 * M * Cp p ^ 2 *
-      ((1 + |z.im|) ^ 2)⁻¹ := fun p hp z hz => hKu p hp z (hz.2 p hp)
-  have hRW : ∀ p ∈ P, ∀ z ∈ Wset, ‖Rf p z‖ ≤ ‖A p * (p - q₀)‖ * C0 * Cp p *
-      ((1 + |z.im|) ^ 2)⁻¹ := fun p hp z hz => hRu p hp z hz.1 (hz.2 p hp)
-  have hGW : ∀ z ∈ Wset, ‖G z‖ ≤ KG * ((1 + |z.im|) ^ 2)⁻¹ := fun z hz => hGb z hz.1 hz.2
-  -- horizontal cross-sections eventually lie in `Wset`
-  have hev : ∀ l : Filter ℝ, Tendsto (fun T => |T|) l atTop →
-      ∀ᶠ T : ℝ in l, ∀ x : ℝ, x ∈ Icc c₁ c₂ → (x : ℂ) + T * I ∈ Wset := by
-    intro l hl
-    filter_upwards [(Filter.eventually_all_finset P).mpr fun p _ =>
-      hl.eventually_ge_atTop (R + |p.im|)] with T hT x hx
-    refine ⟨by simpa using hx.1, fun p hp => ?_⟩
-    have h1 : |T - p.im| ≤ ‖(x : ℂ) + T * I - p‖ := by
-      have := abs_im_le_norm ((x : ℂ) + T * I - p); simpa using this
-    have h2 := abs_sub_abs_le_abs_sub T p.im
-    linarith [hT p hp]
-  have hhor : ∀ l : Filter ℝ, Tendsto (fun T => |T|) l atTop → ∀ g : ℂ → ℂ, ∀ K : ℝ,
-      (∀ z ∈ Wset, ‖g z‖ ≤ K * ((1 + |z.im|) ^ 2)⁻¹) →
-      Tendsto (fun T : ℝ => ∫ x in c₁..c₂, g (x + T * I)) l (𝓝 0) := by
-    intro l hl g K hb
-    refine tendsto_intervalIntegral_horizontal_of_norm_le (K := K) hl ?_
-    filter_upwards [hev l hl] with T hT x hx
-    rw [uIoc_of_le h.le] at hx
-    have := hb _ (hT x (Ioc_subset_Icc_self hx))
-    rwa [him] at this
-  have htopA : Tendsto (fun T : ℝ => |T|) atTop atTop := tendsto_abs_atTop_atTop
-  have hbotA : Tendsto (fun T : ℝ => |T|) atBot atTop := tendsto_abs_atBot_atTop
-  have hc₁ : c₁ = c₁ ∨ c₁ = c₂ := Or.inl rfl
-  have hc₂ : c₂ = c₁ ∨ c₂ = c₂ := Or.inr rfl
-  -- integrability on the boundary lines
-  have hKi : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ p ∈ P, Integrable fun y : ℝ => Kf p (σ + y * I) :=
-    fun σ hσ p hp => hlineInt σ hσ _ _ (hKc p hp) (hKW p hp)
-  have hRi : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ p ∈ P, Integrable fun y : ℝ => Rf p (σ + y * I) :=
-    fun σ hσ p hp => hlineInt σ hσ _ _ (hRc p hp) (hRW p hp)
-  have hGi : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → Integrable fun y : ℝ => G (σ + y * I) :=
-    fun σ hσ => hlineInt σ hσ _ _ hGc hGW
-  have hΨline : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → (fun y : ℝ => Ψ (σ + y * I)) =
-      fun y : ℝ => 2 * π * I * f (σ + y * I) - G (σ + y * I) :=
-    fun σ hσ => funext fun y => hΨG _ (hline σ hσ y)
-  have hΨi₁ : Integrable fun y : ℝ => Ψ (c₁ + y * I) := by
-    rw [hΨline c₁ hc₁]; exact (hi₁.const_mul _).sub (hGi c₁ hc₁)
-  have hΨi₂ : Integrable fun y : ℝ => Ψ (c₂ + y * I) := by
-    rw [hΨline c₂ hc₂]; exact (hi₂.const_mul _).sub (hGi c₂ hc₂)
-  -- horizontal cross-sections of `Ψ`
-  have hΨhor : ∀ l : Filter ℝ, Tendsto (fun T => |T|) l atTop →
-      Tendsto (fun T : ℝ => ∫ x in c₁..c₂, f (x + T * I)) l (𝓝 0) →
-      Tendsto (fun T : ℝ => ∫ x in c₁..c₂, Ψ (x + T * I)) l (𝓝 0) := by
-    intro l hl hfl
-    have hlim := (hfl.const_mul (2 * π * I)).sub (hhor l hl G KG hGW)
-    rw [mul_zero, sub_zero] at hlim
-    refine hlim.congr' ?_
-    filter_upwards [hev l hl] with T hT
-    have hfT : IntervalIntegrable (fun x : ℝ => f (x + T * I)) volume c₁ c₂ := by
-      refine ContinuousOn.intervalIntegrable ?_
-      rw [uIcc_of_le h.le]
-      refine hf.continuousOn.comp (Continuous.continuousOn (by fun_prop)) fun x hx => ?_
-      refine ⟨by simpa using hx, fun hP' => ?_⟩
-      have := (hT x hx).2 _ hP'
-      rw [sub_self, norm_zero] at this; linarith
-    have hGT : IntervalIntegrable (fun x : ℝ => G (x + T * I)) volume c₁ c₂ := by
-      refine ContinuousOn.intervalIntegrable ?_
-      rw [uIcc_of_le h.le]
-      exact hGc.comp (by fun_prop) fun x hx => hT x hx
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub
-      (hfT.const_mul _) hGT]
-    refine intervalIntegral.integral_congr fun x hx => ?_
-    rw [uIcc_of_le h.le] at hx
-    exact (hΨG _ (hT x hx)).symm
-  have hshift := BarnesResidue.vertical_shift_of_differentiableOn h hΨd hΨi₁ hΨi₂
-    (hΨhor atTop htopA htop) (hΨhor atBot hbotA hbot)
-  -- the remainders `Kf` have vanishing line integrals
-  have hreN : ∀ p : ℂ, ∀ z : ℂ, |z.re - p.re| ≤ ‖z - p‖ := fun p z => by
-    rw [← sub_re]; exact abs_re_le_norm _
-  have hK0 : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∀ p ∈ P, ∫ y : ℝ, Kf p (σ + y * I) = 0 := by
-    intro σ hσ p hp
-    obtain ⟨h1, h2, -⟩ := hρP p hp
-    rcases hσ with hσ | hσ <;> rw [hσ]
-    · refine integral_vertical_eq_zero_of_norm_le' (K := 4 * π * r ^ 2 * M) (by linarith)
-        ((hKd p hp).mono fun z (hz : z.re ≤ c₁) => ?_) fun z (hz : z.re ≤ c₁) => ?_
-      · have := hreN p z
-        rw [abs_of_neg (by linarith)] at this
-        show r < ‖z - p‖; linarith
-      · have := hreN p z
-        rw [abs_of_neg (by linarith)] at this
-        exact hKb p hp z (by linarith)
-    · refine integral_vertical_eq_zero_of_norm_le (K := 4 * π * r ^ 2 * M) (by linarith)
-        ((hKd p hp).mono fun z (hz : c₂ ≤ z.re) => ?_) fun z (hz : c₂ ≤ z.re) => ?_
-      · have := hreN p z
-        rw [abs_of_pos (by linarith)] at this
-        show r < ‖z - p‖; linarith
-      · have := hreN p z
-        rw [abs_of_pos (by linarith)] at this
-        exact hKb p hp z (by linarith)
-  -- the rational parts `Rf` carry the residues
-  have hR2 : ∀ p ∈ P, (∫ y : ℝ, Rf p (c₂ + y * I)) - ∫ y : ℝ, Rf p (c₁ + y * I) =
-      2 * π * A p := by
-    intro p hp
-    have hpq : p - q₀ ≠ 0 := hneq₀ p (hP p hp).1.le
-    have := BarnesResidue.vertical_shift (φ := fun z => A p * (p - q₀) / (z - q₀))
-      (hP p hp).1 (hP p hp).2
-      (fun z hz => by
-        have : DifferentiableAt ℂ (fun w : ℂ => A p * (p - q₀) / (w - q₀)) z :=
-          (differentiableAt_const _).div (differentiableAt_id.sub_const _) (hneq₀ z hz.1)
-        exact this.differentiableWithinAt)
-      (hRi c₁ hc₁ p hp) (hRi c₂ hc₂ p hp) (hhor atTop htopA (Rf p) _ (hRW p hp))
-      (hhor atBot hbotA (Rf p) _ (hRW p hp))
-    rw [mul_div_assoc, div_self hpq, mul_one] at this
-    exact this
-  have hΨint : ∀ σ : ℝ, (σ = c₁ ∨ σ = c₂) → ∫ y : ℝ, Ψ (σ + y * I) =
-      2 * π * I * (∫ y : ℝ, f (σ + y * I)) - ∑ p ∈ P, ∫ y : ℝ, Rf p (σ + y * I) := by
-    intro σ hσ
-    have hfi : Integrable fun y : ℝ => f (σ + y * I) := by rcases hσ with rfl | rfl <;> assumption
-    rw [hΨline σ hσ, integral_sub (hfi.const_mul _) (hGi σ hσ), integral_const_mul]
-    congr 1
-    simp only [hGdef]
-    rw [integral_finsetSum P (f := fun p (y : ℝ) => Kf p (σ + y * I) + Rf p (σ + y * I))
-      fun p hp => (hKi σ hσ p hp).add (hRi σ hσ p hp)]
-    refine Finset.sum_congr rfl fun p hp => ?_
-    rw [integral_add (hKi σ hσ p hp) (hRi σ hσ p hp), hK0 σ hσ p hp, zero_add]
-  rw [hΨint c₁ hc₁, hΨint c₂ hc₂] at hshift
-  have hsum : ∑ p ∈ P, ((∫ y : ℝ, Rf p (c₂ + y * I)) - ∫ y : ℝ, Rf p (c₁ + y * I)) =
-      2 * π * ∑ p ∈ P, A p := by
-    rw [Finset.mul_sum]; exact Finset.sum_congr rfl hR2
-  rw [Finset.sum_sub_distrib] at hsum
-  have hpi : (2 * π : ℂ) ≠ 0 := by
-    have := Real.pi_pos; exact mul_ne_zero two_ne_zero (ofReal_ne_zero.mpr this.ne')
-  refine mul_left_cancel₀ hpi ?_
-  linear_combination hshift + hsum
+  have hΨd := verticalShift_correction_differentiableOn hf hr hrR hOd hJat hann hfar hneq₀ hEt hΨ
+  exact verticalShift_of_correction h hP hf hi₁ hi₂ htop hbot hρ hρP hr hrρ hJ hA hKf hRf hΨ
+    hsphr hq₀re hneq₀ hEt_far hJat hΨd
 
 end Complex

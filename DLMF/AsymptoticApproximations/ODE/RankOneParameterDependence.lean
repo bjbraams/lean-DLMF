@@ -5,19 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.ODE.Singularities
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Tactic.LinearCombination
+public import DLMF.AsymptoticApproximations.ODE.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Literal rank-one normalization, differentiated expansions and analytic parameters
 
 Olver, *Asymptotics and Special Functions*, Chapter 7, Theorems 2.1–3.1,
-pp. 232–237, synopsis O-7.02–O-7.04. The source normalizer is `exp(λz)z^μ`,
-with the actual unwrapped logarithm of `z`. The argument used to orient the sectors
+pp. 232–237. The source normalizer is `exp(λz)z^μ`,
+with the unwrapped logarithm of `z`. The argument used to orient the sectors
 is not inserted into that power normalizer.
 -/
 
@@ -32,20 +29,20 @@ namespace DLMF.AsymptoticApproximations.RankOne
 half-turn later on the same logarithmic cover. -/
 @[expose]
 def canonicalSector (lam₁ lam₂ : ℂ) (first : Bool) (δ : ℝ) : Filter ℂ :=
-  if first then logSectorFilter (-(3 * π / 2) + δ) (3 * π / 2 - δ) (log (lam₂ - lam₁))
-  else logSectorFilter (-(π / 2) + δ) (5 * π / 2 - δ) (log (lam₂ - lam₁))
+  if first then Core.logSectorFilter (-(3 * π / 2) + δ) (3 * π / 2 - δ) (log (lam₂ - lam₁))
+  else Core.logSectorFilter (-(π / 2) + δ) (5 * π / 2 - δ) (log (lam₂ - lam₁))
 
-/-- The actual unwrapped canonical-sector filters. -/
+/-- The unwrapped canonical-sector filters. -/
 theorem canonicalSector_def (lam₁ lam₂ : ℂ) (first : Bool) (δ : ℝ) :
     canonicalSector lam₁ lam₂ first δ =
-      if first then logSectorFilter (-(3 * π / 2) + δ) (3 * π / 2 - δ) (log (lam₂ - lam₁))
-      else logSectorFilter (-(π / 2) + δ) (5 * π / 2 - δ) (log (lam₂ - lam₁)) := rfl
+      if first then Core.logSectorFilter (-(3 * π / 2) + δ) (3 * π / 2 - δ) (log (lam₂ - lam₁))
+      else Core.logSectorFilter (-(π / 2) + δ) (5 * π / 2 - δ) (log (lam₂ - lam₁)) := rfl
 
-/-- The canonical solutions in the literal source normalization, their first two
+/-- The canonical solutions in the source normalization, their first two
 termwise differentiated expansions, and uniqueness on the full widened sectors.
 The factor `exp(j*w)` converts logarithmic-coordinate derivatives into ordinary
 argument derivative orders without discarding the case `λ=0`.
-Olver, Theorems 2.1–2.2, synopsis O-7.02–O-7.03. -/
+Olver, Theorems 2.1–2.2 -/
 theorem exists_unique_differentiated_solutions {p q : ℂ → ℂ} {pc qc : ℕ → ℂ}
     {R : ℝ} {lam₁ lam₂ : ℂ} (h : IsRankOneAtInfinity p q pc qc R lam₁ lam₂) :
     ∃ W : Bool → ℂ → ℂ,
@@ -67,8 +64,8 @@ theorem exists_unique_differentiated_solutions {p q : ℂ → ℂ} {pc qc : ℕ 
   sorry
 
 /-- Holomorphic Laurent coefficient families with fixed distinct characteristic roots
-and actual common convergent majorants on every compact parameter set.
-Olver, Theorem 3.1, synopsis O-7.04. -/
+and common convergent majorants on every compact parameter set.
+Olver, Theorem 3.1 -/
 structure ParameterData (U : Set ℂ) where
   /-- The parameter domain is open. -/
   isOpen : IsOpen U
@@ -114,7 +111,7 @@ structure ParameterData (U : Set ℂ) where
         HasSum (fun n => perturbationSeries u n / z ^ n) (perturbation u z))
 
 /-- All exponents and recursive coefficients depend holomorphically on the parameter.
-Olver, Chapter 7, Theorem 3.1, synopsis O-7.04. -/
+Olver, Chapter 7, Theorem 3.1 -/
 theorem ParameterData.analyticOnNhd_exponent_coeff {U : Set ℂ} (D : ParameterData U) :
     ∀ first : Bool,
       let lam := if first then D.firstRoot else D.secondRoot
@@ -169,8 +166,8 @@ theorem ParameterData.analyticOnNhd_exponent_coeff {U : Set ℂ} (D : ParameterD
 
 /-- Canonical-at-infinity solutions are jointly analytic locally in the parameter and
 on the entire lifted exterior. Every differentiated remainder is locally uniform in
-the parameter with the actual varying exponent and multiplier.
-Olver, Chapter 7, Theorem 3.1, synopsis O-7.04. -/
+the parameter with the varying exponent and multiplier.
+Olver, Chapter 7, Theorem 3.1 -/
 theorem ParameterData.exists_analytic_canonical_family {U : Set ℂ} (D : ParameterData U)
     {multiplier : ℂ → ℂ} (hm : AnalyticOnNhd ℂ multiplier U) {u₀ : ℂ} (hu₀ : u₀ ∈ U) :
     ∃ (V : Set ℂ) (R : ℝ) (W : Bool → ℂ → ℂ → ℂ),

@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.Regularized
+public import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
+public import DLMF.IncompleteGamma.Basic.Definitions
+import DLMF.IncompleteGamma.Regularized
 import DLMFMathlib.Analysis.Complex.LaplaceInversion
 import DLMF.IncompleteGamma.IntegralTransforms
 import DLMFMathlib.Analysis.Complex.BarnesResidue
@@ -34,7 +36,7 @@ open scoped Real Topology
 namespace DLMF.Confluent
 
 /-- The inverse-Laplace kernel `exp(zs)/(s(1+s)^a)` on `s=c+it`.
-Temme (11.20), synopsis TEM-11-06. -/
+Temme (11.20). -/
 @[expose]
 def gammaInversionKernel (a z c t : ℝ) : ℂ :=
   let s : ℂ := c + t * I
@@ -46,7 +48,7 @@ theorem gammaInversionKernel_def (a z c t : ℝ) :
       exp (z * (c + t * I)) / ((c + t * I) * (1 + (c + t * I)) ^ (a : ℂ)) := rfl
 
 /-- Positive shape gives absolute integrability on every admissible vertical line.
-Temme (11.20), synopsis TEM-11-06. -/
+Temme (11.20). -/
 theorem integrable_gammaInversionKernel {a z c : ℝ} (ha : 0 < a)
     (hz : 0 < z) (hc : -1 < c) (hc0 : c ≠ 0) :
     Integrable (gammaInversionKernel a z c) := by
@@ -126,7 +128,7 @@ theorem integrable_exp_mul_regularizedGamma {a c : ℝ} (hc : 0 < c) :
           TauCeti.regularizedGamma_eq_zero_of_nonpos_right a (le_of_not_gt hy)]
         simp only [ofReal_zero, mul_zero, norm_zero, le_refl]
 /-- The right-hand inversion line represents the lower regularized gamma ratio.
-Temme (11.20), synopsis TEM-11-06. -/
+Temme (11.20). -/
 theorem regularizedGamma_eq_vertical_integral {a z c : ℝ} (ha : 0 < a)
     (hz : 0 < z) (hc : 0 < c) :
     regularizedGamma a z = (2 * π : ℂ)⁻¹ *
@@ -187,7 +189,7 @@ theorem regularizedGamma_eq_vertical_integral {a z c : ℝ} (ha : 0 < a)
         ring
 
 /-- The line between `-1` and zero represents minus the upper gamma ratio.
-Temme (11.20), synopsis TEM-11-06. -/
+Temme (11.20). -/
 theorem regularizedIncompleteGammaQ_eq_vertical_integral {a z c : ℝ}
     (ha : 0 < a) (hz : 0 < z) (hc : -1 < c) (hc0 : c < 0) :
     regularizedIncompleteGammaQ a z = -(2 * π : ℂ)⁻¹ *

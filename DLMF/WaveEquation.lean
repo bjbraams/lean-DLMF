@@ -21,6 +21,14 @@ public import DLMF.WaveEquation.ProlateSeparation
 /-!
 # Separating the wave equation (Temme Chapter 10)
 
-Separated solutions of the Helmholtz equation in cylindrical and spherical coordinates, in
-Cartesian form, and the heat-conduction modes of a cooled cylinder.
+Temme, *Special Functions* (1996), Chapter 10, and Kristensson, *Second Order Differential
+Equations*, §8.6. Separated solutions of the Helmholtz equation in cylindrical, spherical,
+elliptic-cylinder, parabolic-cylinder and spheroidal coordinates, the spherical radial bases,
+the heat-conduction modes of a cooled cylinder, scattering by a sphere and the potential of a
+conducting disc.
+
+This area has no DLMF chapter and no foundational `Basic` layer: its definitions
+(`heatMode`, `cylinderWave`, `radialVolume`, `conductingDiscPotential`,
+`sphereScatteringTerm`, …) are auxiliary to the theorems and live in the theorem files, so
+`DLMF.Basic` contains nothing from it.
 -/

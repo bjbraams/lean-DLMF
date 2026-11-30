@@ -30,7 +30,7 @@ The secant expansion is obtained from the cosecant at `x + ½`. The even and odd
 summable series are separated with `HasSum.even_add_odd`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Real Topology

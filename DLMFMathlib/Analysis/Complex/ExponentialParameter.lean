@@ -5,12 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Algebra.Polynomial.Degree.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Algebra.Polynomial.Eval.Defs
 
 import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.Algebra.Polynomial.Degree.Operations
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.RingTheory.LocalRing.Basic
 
 /-!
 # Polynomial parameters in derivatives of an exponential

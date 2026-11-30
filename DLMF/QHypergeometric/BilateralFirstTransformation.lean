@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BilateralGaussianTransposition
-public import DLMF.QHypergeometric.BilateralZeroLowerContinuity
+public import DLMF.QHypergeometric.Transformations
+import DLMF.QHypergeometric.BilateralGaussianTransposition
+import DLMF.QHypergeometric.BilateralZeroLowerContinuity
+import DLMF.QHypergeometric.BilateralContinuity
+import DLMF.QHypergeometric.FiniteBilateralTransformations
+import DLMF.QSeries.Basic.ProductAnalyticity
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Topology.Algebra.Module.PerfectSpace
+import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 /-!
 # Bailey's first two-psi-two transformation

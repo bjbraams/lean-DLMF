@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.JacobiElliptic.ModulusInversion
-public import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
 
 /-!
 # Monotonicity of the theta constants on the imaginary axis

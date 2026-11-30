@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
 public import Mathlib.Analysis.Calculus.DSlope
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Square roots at double zeros and Airy-type turning-point coordinates
@@ -48,7 +49,7 @@ expansions, as real analysis on `ℝ`.
   (a wrapper around Mathlib's `AnalyticAt.analyticAt_localInverse`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Topology intervalIntegral
 open scoped NNReal ENNReal
@@ -87,7 +88,7 @@ theorem _root_.AnalyticAt.dblZero_integral_smul_comp_mul {q : ℝ → E} (hq : A
     rw [zero_add]
     have hyr : (‖y‖₊ : ℝ≥0∞) < p.radius := by
       have : (‖y‖₊ : ℝ≥0∞) < r := by
-        rw [Metric.mem_eball, edist_zero_right] at hy; simpa [enorm_eq_nnnorm] using hy
+        rw [Metric.mem_eball, edist_zero_right] at hy; simpa [eNorm_eq_nnNorm] using hy
       exact this.trans_le hp.r_le
     have hsum := p.summable_norm_mul_pow hyr
     have hPn : ∀ n, P n (fun _ => y) = ∫ τ in (0:ℝ)..1, (w τ * τ ^ n) • p n (fun _ => y) := by
@@ -116,7 +117,7 @@ theorem _root_.AnalyticAt.dblZero_integral_smul_comp_mul {q : ℝ → E} (hq : A
       have hmem : y * τ ∈ Metric.eball (0:ℝ) r := by
         rw [Metric.mem_eball, edist_zero_right] at hy ⊢
         refine lt_of_le_of_lt ?_ hy
-        rw [enorm_mul]
+        rw [eNorm_mul]
         have : ‖τ‖ₑ ≤ 1 := by
           rw [← ofReal_norm, Real.norm_eq_abs, abs_of_pos hτ.1]
           exact ENNReal.ofReal_le_one.2 hτ.2
@@ -196,12 +197,12 @@ theorem integral_rpow_mul_left (q : ℝ → ℝ) (α : ℝ) {x₀ x : ℝ} (hx :
   linear_combination (∫ s in x₀..x, (x₀ - s) ^ α * q s) * key
 
 /-- The weighted average `K(x) = ∫₀¹ τ^{1/2} √(p(x₀ + (x - x₀)τ)) dτ` behind the Airy coordinate. -/
-def airyAvg (p : ℝ → ℝ) (x₀ x : ℝ) : ℝ :=
+@[expose] def airyAvg (p : ℝ → ℝ) (x₀ x : ℝ) : ℝ :=
   ∫ τ in (0:ℝ)..1, τ ^ (1/2:ℝ) * Real.sqrt (p (x₀ + (x - x₀) * τ))
 
 /-- The Airy-type (Langer) coordinate `ζ(x) = (x - x₀) ((3/2) K(x))^{2/3}` attached to
 `f(x) = (x - x₀) p(x)`. -/
-def airyCoord (p : ℝ → ℝ) (x₀ x : ℝ) : ℝ :=
+@[expose] def airyCoord (p : ℝ → ℝ) (x₀ x : ℝ) : ℝ :=
   (x - x₀) * ((3/2) * airyAvg p x₀ x) ^ (2/3:ℝ)
 
 /-- The weighted average is nonnegative. -/
@@ -314,7 +315,7 @@ theorem eq_sq_mul_dslope {g : ℝ → ℝ} {x₀ : ℝ} (hg0 : g x₀ = 0) (hg1 
 
 /-- The signed square root `x ↦ (x - x₀) √(2 Q(x))`: where `g = (x - x₀)² Q`, it is a square
 root of `2 g` with the sign of `x - x₀`. -/
-def signedSqrt (Q : ℝ → ℝ) (x₀ x : ℝ) : ℝ := (x - x₀) * Real.sqrt (2 * Q x)
+@[expose] def signedSqrt (Q : ℝ → ℝ) (x₀ x : ℝ) : ℝ := (x - x₀) * Real.sqrt (2 * Q x)
 
 private theorem signedSqrt_spec {g Q : ℝ → ℝ} {x₀ : ℝ} (hQ : AnalyticAt ℝ Q x₀) (hQ0 : 0 < Q x₀)
     (hg : ∀ᶠ x in 𝓝 x₀, g x = (x - x₀) ^ 2 * Q x) :

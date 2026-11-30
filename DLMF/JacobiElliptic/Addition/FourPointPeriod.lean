@@ -11,6 +11,13 @@ import DLMF.JacobiElliptic.Addition.FourPointAlgebra
 import DLMF.JacobiElliptic.Addition.ThetaAndQuotients
 import DLMF.JacobiElliptic.Addition.FourPointPeriodAlgebra
 import DLMF.JacobiElliptic.PeriodsPolesZeros
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.JacobiElliptic.Basic.Properties
+import DLMF.Elliptic.Basic.ThetaPeriodicity
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Complex.CauchyIntegral
+import DLMF.JacobiElliptic.QuarterPeriodShifts
 
 /-!
 # Four-point Jacobi determinants at a real half-period
@@ -25,6 +32,124 @@ open Complex Filter Set DLMF.Elliptic DLMF.EllipticIntegrals
 open scoped Real Topology
 public section
 namespace DLMF.JacobiElliptic.FourPointAddition
+
+/-- Reflection in the real half-period `2K`: sn and dn are even, cn is odd about `K`. -/
+private lemma jacobi_two_K_sub {k : ℂ} (hk : k ∈ jacobiModulusDomain) (u : ℂ) :
+    jacobiSn (2 * completeEllipticK k - u) k = jacobiSn u k ∧
+      jacobiCn (2 * completeEllipticK k - u) k = -jacobiCn u k ∧
+      jacobiDn (2 * completeEllipticK k - u) k = jacobiDn u k := by
+  have e : 2 * completeEllipticK k - u = -u + 2 * completeEllipticK k := by ring
+  rw [e, (jacobiSn_shift hk (-u)).2.2.2.1, (jacobiCn_shift hk (-u)).2.2.2.1,
+    (jacobiDn_shift hk (-u)).2.2.2.1]
+  simp [jacobiSn, jacobiCn, jacobiDn, jacobiPQ_neg]
+
+/-- The first real-half-period determinant from the triple-addition values of the fourth
+point: scaling its row by `E²` gives the polynomial determinant, which vanishes. -/
+private lemma det_sn_of_threePoint
+    {m s0 c0 d0 s1 c1 d1 s2 c2 d2 s3 c3 d3 A B C D E Ns Nc Nd : ℂ}
+    (hA : A = s0 * c1 * d1 + s1 * c0 * d0) (hB : B = c0 * c1 - s0 * s1 * d0 * d1)
+    (hC : C = d0 * d1 - m * s0 * s1 * c0 * c1) (hD : D = 1 - m * s0 ^ 2 * s1 ^ 2)
+    (hEq : E = D ^ 2 - m * A ^ 2 * s2 ^ 2) (hNs : Ns = A * c2 * d2 * D + s2 * B * C)
+    (hNc : Nc = B * c2 * D - A * s2 * C * d2) (hNd : Nd = C * d2 * D - m * A * s2 * B * c2)
+    (hE : E ≠ 0) (hs3 : s3 * E = Ns) (hc3 : c3 * E = -Nc) (hd3 : d3 * E = Nd)
+    (hc0 : c0 ^ 2 = 1 - s0 ^ 2) (hd0 : d0 ^ 2 = 1 - m * s0 ^ 2)
+    (hc1 : c1 ^ 2 = 1 - s1 ^ 2) (hd1 : d1 ^ 2 = 1 - m * s1 ^ 2)
+    (hc2 : c2 ^ 2 = 1 - s2 ^ 2) (hd2 : d2 ^ 2 = 1 - m * s2 ^ 2) :
+    Matrix.det !![s0 * c0, c0 * d0, s0, d0; s1 * c1, c1 * d1, s1, d1; s2 * c2, c2 * d2, s2, d2;
+      s3 * c3, c3 * d3, s3, d3] = 0 := by
+  let M := !![s0 * c0, c0 * d0, s0, d0;
+        s1 * c1, c1 * d1, s1, d1;
+        s2 * c2, c2 * d2, s2, d2;
+        s3 * c3, c3 * d3, s3, d3]
+  let v : Fin 4 → ℂ := ![1, 1, 1, E ^ 2]
+  have hrow : E ^ 2 • ![s3 * c3, c3 * d3, s3, d3] = ![-Ns * Nc, -Nc * Nd, Ns * E, Nd * E] := by
+    ext j; fin_cases j <;> simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero',
+      Matrix.cons_val_succ', Matrix.cons_val_fin_one]
+    · calc E ^ 2 * (s3 * c3) = (s3 * E) * (c3 * E) := by ring
+           _ = -Ns * Nc := by simp only [hs3, hc3, mul_neg, neg_mul]
+    · calc E ^ 2 * (c3 * d3) = (c3 * E) * (d3 * E) := by ring
+           _ = -Nc * Nd := by rw [hc3, hd3]
+    · calc E ^ 2 * s3 = (s3 * E) * E := by ring
+           _ = Ns * E := by rw [hs3]
+    · calc E ^ 2 * d3 = (d3 * E) * E := by ring
+           _ = Nd * E := by rw [hd3]
+  have heq : (Matrix.of fun i j => v i * M i j) = !![s0 * c0, c0 * d0, s0, d0;
+        s1 * c1, c1 * d1, s1, d1;
+        s2 * c2, c2 * d2, s2, d2;
+       -Ns * Nc, -Nc * Nd, Ns * E, Nd * E] := by
+    ext i j
+    fin_cases i
+    · simp [M, v]
+    · simp [M, v]
+    · simp [M, v]
+    · simpa only [v, M, Matrix.cons_val_zero', Matrix.cons_val_succ',
+        Matrix.cons_val_fin_one, Matrix.of_apply, Pi.smul_apply, smul_eq_mul]
+      using congrFun hrow j
+  have hp : Matrix.det !![s0 * c0, c0 * d0, s0, d0;
+        s1 * c1, c1 * d1, s1, d1;
+        s2 * c2, c2 * d2, s2, d2;
+       -Ns * Nc, -Nc * Nd, Ns * E, Nd * E] = 0 := by
+    subst hNs hNc hNd hEq hA hB hC hD
+    exact det_two_K_sn_polynomial m s0 c0 d0 s1 c1 d1 s2 c2 d2 hc0 hd0 hc1 hd1 hc2 hd2
+  have h := Matrix.det_mul_column v M
+  rw [heq, hp] at h
+  have hv : (∏ i, v i) = E ^ 2 := by norm_num [v, Fin.prod_univ_succ]
+  rw [hv] at h
+  exact (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero 2 hE)
+
+/-- The second real-half-period determinant from the triple-addition values of the fourth
+point. -/
+private lemma det_cn_of_threePoint
+    {m s0 c0 d0 s1 c1 d1 s2 c2 d2 s3 c3 d3 A B C D E Ns Nc Nd : ℂ}
+    (hA : A = s0 * c1 * d1 + s1 * c0 * d0) (hB : B = c0 * c1 - s0 * s1 * d0 * d1)
+    (hC : C = d0 * d1 - m * s0 * s1 * c0 * c1) (hD : D = 1 - m * s0 ^ 2 * s1 ^ 2)
+    (hEq : E = D ^ 2 - m * A ^ 2 * s2 ^ 2) (hNs : Ns = A * c2 * d2 * D + s2 * B * C)
+    (hNc : Nc = B * c2 * D - A * s2 * C * d2) (hNd : Nd = C * d2 * D - m * A * s2 * B * c2)
+    (hE : E ≠ 0) (hs3 : s3 * E = Ns) (hc3 : c3 * E = -Nc) (hd3 : d3 * E = Nd)
+    (hc0 : c0 ^ 2 = 1 - s0 ^ 2) (hd0 : d0 ^ 2 = 1 - m * s0 ^ 2)
+    (hc1 : c1 ^ 2 = 1 - s1 ^ 2) (hd1 : d1 ^ 2 = 1 - m * s1 ^ 2)
+    (hc2 : c2 ^ 2 = 1 - s2 ^ 2) (hd2 : d2 ^ 2 = 1 - m * s2 ^ 2) :
+    Matrix.det !![s0 * c0, s0 * d0, c0, d0; s1 * c1, s1 * d1, c1, d1; s2 * c2, s2 * d2, c2, d2;
+      s3 * c3, s3 * d3, c3, d3] = 0 := by
+  let M := !![s0 * c0, s0 * d0, c0, d0;
+        s1 * c1, s1 * d1, c1, d1;
+        s2 * c2, s2 * d2, c2, d2;
+        s3 * c3, s3 * d3, c3, d3]
+  let v : Fin 4 → ℂ := ![1, 1, 1, E ^ 2]
+  have hrow : E ^ 2 • ![s3 * c3, s3 * d3, c3, d3] = ![-Ns * Nc, Ns * Nd, -Nc * E, Nd * E] := by
+    ext j; fin_cases j <;> simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero',
+      Matrix.cons_val_succ', Matrix.cons_val_fin_one]
+    · calc E ^ 2 * (s3 * c3) = (s3 * E) * (c3 * E) := by ring
+           _ = -Ns * Nc := by simp only [hs3, hc3, mul_neg, neg_mul]
+    · calc E ^ 2 * (s3 * d3) = (s3 * E) * (d3 * E) := by ring
+           _ = Ns * Nd := by rw [hs3, hd3]
+    · calc E ^ 2 * c3 = (c3 * E) * E := by ring
+           _ = -Nc * E := by rw [hc3]
+    · calc E ^ 2 * d3 = (d3 * E) * E := by ring
+           _ = Nd * E := by rw [hd3]
+  have heq : (Matrix.of fun i j => v i * M i j) = !![s0 * c0, s0 * d0, c0, d0;
+        s1 * c1, s1 * d1, c1, d1;
+        s2 * c2, s2 * d2, c2, d2;
+       -Ns * Nc, Ns * Nd, -Nc * E, Nd * E] := by
+    ext i j
+    fin_cases i
+    · simp [M, v]
+    · simp [M, v]
+    · simp [M, v]
+    · simpa only [v, M, Matrix.cons_val_zero', Matrix.cons_val_succ',
+        Matrix.cons_val_fin_one, Matrix.of_apply, Pi.smul_apply, smul_eq_mul]
+      using congrFun hrow j
+  have hp : Matrix.det !![s0 * c0, s0 * d0, c0, d0;
+        s1 * c1, s1 * d1, c1, d1;
+        s2 * c2, s2 * d2, c2, d2;
+       -Ns * Nc, Ns * Nd, -Nc * E, Nd * E] = 0 := by
+    subst hNs hNc hNd hEq hA hB hC hD
+    exact det_two_K_cn_polynomial m s0 c0 d0 s1 c1 d1 s2 c2 d2 hc0 hd0 hc1 hd1 hc2 hd2
+  have h := Matrix.det_mul_column v M
+  rw [heq, hp] at h
+  have hv : (∏ i, v i) = E ^ 2 := by norm_num [v, Fin.prod_univ_succ]
+  rw [hv] at h
+  exact (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero 2 hE)
 
 /-- The two real-half-period determinants away from intermediate addition poles. -/
 lemma det_two_K_of_additionDenominators_ne_zero {k : ℂ} (hk : k ∈ jacobiModulusDomain)
@@ -60,74 +185,22 @@ lemma det_two_K_of_additionDenominators_ne_zero {k : ℂ} (hk : k ∈ jacobiModu
   let Ns := A * c2 * d2 * D + s2 * B * C
   let Nc := B * c2 * D - A * s2 * C * d2
   let Nd := C * d2 * D - m * A * s2 * B * c2
-  have hs01 : jacobiSn (z 0 + z 1) k = A / D := jacobiSn_add hk (hreg 0) (hreg 1) h01
-  have hc01 : jacobiCn (z 0 + z 1) k = B / D := by
-    convert jacobiCn_add hk (hreg 0) (hreg 1) h01 using 1
-    dsimp only [B, D]
-    ring
-  have hd01 : jacobiDn (z 0 + z 1) k = C / D := by
-    convert jacobiDn_add hk (hreg 0) (hreg 1) h01 using 1
-    dsimp only [C, D]
-    ring
-  have hD : D ≠ 0 := h01
-  have hD2 : 1 - m * (A / D) ^ 2 * s2 ^ 2 ≠ 0 := by simpa only [hs01] using h012
-  have hE : E ≠ 0 := by
-    have he : E = D ^ 2 * (1 - m * (A / D) ^ 2 * s2 ^ 2) := by
-      dsimp only [E]
-      field_simp [hD]
-    rw [he]
-    exact mul_ne_zero (pow_ne_zero 2 hD) hD2
+  obtain ⟨hE, hs, hc, hd⟩ := mul_threePointDenominator hk (hreg 0) (hreg 1) (hreg 2) hreg01 h01 h012
   have hz3 : z 3 = 2 * completeEllipticK k - ((z 0 + z 1) + z 2) := by
     linear_combination hz
-  have hr :
-      jacobiSn (2 * completeEllipticK k - ((z 0 + z 1) + z 2)) k =
-        jacobiSn ((z 0 + z 1) + z 2) k ∧
-      jacobiCn (2 * completeEllipticK k - ((z 0 + z 1) + z 2)) k =
-        -jacobiCn ((z 0 + z 1) + z 2) k ∧
-      jacobiDn (2 * completeEllipticK k - ((z 0 + z 1) + z 2)) k =
-        jacobiDn ((z 0 + z 1) + z 2) k := by
-    have reflection (u : ℂ) :
-        jacobiSn (2 * completeEllipticK k - u) k = jacobiSn u k ∧
-        jacobiCn (2 * completeEllipticK k - u) k = -jacobiCn u k ∧
-        jacobiDn (2 * completeEllipticK k - u) k = jacobiDn u k := by
-      have e : 2 * completeEllipticK k - u = -u + 2 * completeEllipticK k := by ring
-      rw [e, (jacobiSn_shift hk (-u)).2.2.2.1, (jacobiCn_shift hk (-u)).2.2.2.1,
-        (jacobiDn_shift hk (-u)).2.2.2.1]
-      simp [jacobiSn, jacobiCn, jacobiDn, jacobiPQ_neg]
-    exact reflection _
+  have hr := jacobi_two_K_sub hk ((z 0 + z 1) + z 2)
   have hs3 : s3 * E = Ns := by
     dsimp only [s3]
     rw [hz3, hr.1]
-    rw [jacobiSn_add hk hreg01 (hreg 2) h012, hs01, hc01, hd01]
-    -- Expose the named common denominator for clearing fractions.
-    change ((A / D * c2 * d2 + s2 * (B / D) * (C / D)) / (1 - m * (A / D) ^ 2 * s2 ^ 2)) * E = Ns
-    dsimp only [E, Ns]
-    have heN2 : D ^ 2 - A ^ 2 * s2 ^ 2 * m ≠ 0 := by
-      convert hE using 1
-      dsimp only [E]
-      ring
-    field_simp [heN2]
+    exact hs
   have hc3 : c3 * E = -Nc := by
     dsimp only [c3]
-    rw [hz3, hr.2.1]
-    rw [jacobiCn_add hk hreg01 (hreg 2) h012, hs01, hc01, hd01]
-    -- Expose the named common denominator for clearing fractions.
-    change -((B / D * c2 - A / D * (C / D) * s2 * d2) / (1 - m * (A / D) ^ 2 * s2 ^ 2)) * E = -Nc
-    dsimp only [E, Nc]
-    have heN2 : D ^ 2 - A ^ 2 * s2 ^ 2 * m ≠ 0 := by
-      convert hE using 1
-      dsimp only [E]
-      ring
-    field_simp [heN2]
+    rw [hz3, hr.2.1, neg_mul]
+    exact congrArg Neg.neg hc
   have hd3 : d3 * E = Nd := by
     dsimp only [d3]
     rw [hz3, hr.2.2]
-    rw [jacobiDn_add hk hreg01 (hreg 2) h012, hs01, hc01, hd01]
-    -- Expose the named common denominator for clearing fractions.
-    change (C / D * d2 - m * (A / D) * (B / D) * s2 * c2) / (1 - m * (A / D) ^ 2 * s2 ^ 2) * E = Nd
-    dsimp only [E, Nd]
-    have heN3 : D ^ 2 - m * A ^ 2 * s2 ^ 2 ≠ 0 := hE
-    field_simp [heN3]
+    exact hd
   have hc0 : c0 ^ 2 = 1 - s0 ^ 2 := by linear_combination (squares hk (hreg 0)).1
   have hd0 : d0 ^ 2 = 1 - m * s0 ^ 2 := by linear_combination (squares hk (hreg 0)).2
   have hc1 : c1 ^ 2 = 1 - s1 ^ 2 := by linear_combination (squares hk (hreg 1)).1
@@ -144,44 +217,8 @@ lemma det_two_K_of_additionDenominators_ne_zero {k : ℂ} (hk : k ∈ jacobiModu
         s3 * c3, c3 * d3, s3, d3] := by
       ext i j; fin_cases i <;> fin_cases j <;> rfl
     rw [hm]
-    let M := !![s0 * c0, c0 * d0, s0, d0;
-          s1 * c1, c1 * d1, s1, d1;
-          s2 * c2, c2 * d2, s2, d2;
-          s3 * c3, c3 * d3, s3, d3]
-    let v : Fin 4 → ℂ := ![1, 1, 1, E ^ 2]
-    have hrow : E ^ 2 • ![s3 * c3, c3 * d3, s3, d3] = ![-Ns * Nc, -Nc * Nd, Ns * E, Nd * E] := by
-      ext j; fin_cases j <;> simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero',
-        Matrix.cons_val_succ', Matrix.cons_val_fin_one]
-      · calc E ^ 2 * (s3 * c3) = (s3 * E) * (c3 * E) := by ring
-             _ = -Ns * Nc := by simp only [hs3, hc3, mul_neg, neg_mul]
-      · calc E ^ 2 * (c3 * d3) = (c3 * E) * (d3 * E) := by ring
-             _ = -Nc * Nd := by rw [hc3, hd3]
-      · calc E ^ 2 * s3 = (s3 * E) * E := by ring
-             _ = Ns * E := by rw [hs3]
-      · calc E ^ 2 * d3 = (d3 * E) * E := by ring
-             _ = Nd * E := by rw [hd3]
-    have heq : (Matrix.of fun i j => v i * M i j) = !![s0 * c0, c0 * d0, s0, d0;
-          s1 * c1, c1 * d1, s1, d1;
-          s2 * c2, c2 * d2, s2, d2;
-         -Ns * Nc, -Nc * Nd, Ns * E, Nd * E] := by
-      ext i j
-      fin_cases i
-      · simp [M, v]
-      · simp [M, v]
-      · simp [M, v]
-      · simpa only [v, M, Matrix.cons_val_zero', Matrix.cons_val_succ',
-          Matrix.cons_val_fin_one, Matrix.of_apply, Pi.smul_apply, smul_eq_mul]
-        using congrFun hrow j
-    have hp : Matrix.det !![s0 * c0, c0 * d0, s0, d0;
-          s1 * c1, c1 * d1, s1, d1;
-          s2 * c2, c2 * d2, s2, d2;
-         -Ns * Nc, -Nc * Nd, Ns * E, Nd * E] = 0 :=
-      det_two_K_sn_polynomial m s0 c0 d0 s1 c1 d1 s2 c2 d2 hc0 hd0 hc1 hd1 hc2 hd2
-    have h := Matrix.det_mul_column v M
-    rw [heq, hp] at h
-    have hv : (∏ i, v i) = E ^ 2 := by norm_num [v, Fin.prod_univ_succ]
-    rw [hv] at h
-    exact (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero 2 hE)
+    exact det_sn_of_threePoint rfl rfl rfl rfl rfl rfl rfl rfl hE hs3 hc3 hd3 hc0 hd0 hc1 hd1
+      hc2 hd2
   · have hm : (Matrix.of fun i : Fin 4 =>
         ![jacobiSn (z i) k * jacobiCn (z i) k, jacobiSn (z i) k * jacobiDn (z i) k,
           jacobiCn (z i) k, jacobiDn (z i) k]) =
@@ -191,44 +228,8 @@ lemma det_two_K_of_additionDenominators_ne_zero {k : ℂ} (hk : k ∈ jacobiModu
         s3 * c3, s3 * d3, c3, d3] := by
       ext i j; fin_cases i <;> fin_cases j <;> rfl
     rw [hm]
-    let M := !![s0 * c0, s0 * d0, c0, d0;
-          s1 * c1, s1 * d1, c1, d1;
-          s2 * c2, s2 * d2, c2, d2;
-          s3 * c3, s3 * d3, c3, d3]
-    let v : Fin 4 → ℂ := ![1, 1, 1, E ^ 2]
-    have hrow : E ^ 2 • ![s3 * c3, s3 * d3, c3, d3] = ![-Ns * Nc, Ns * Nd, -Nc * E, Nd * E] := by
-      ext j; fin_cases j <;> simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero',
-        Matrix.cons_val_succ', Matrix.cons_val_fin_one]
-      · calc E ^ 2 * (s3 * c3) = (s3 * E) * (c3 * E) := by ring
-             _ = -Ns * Nc := by simp only [hs3, hc3, mul_neg, neg_mul]
-      · calc E ^ 2 * (s3 * d3) = (s3 * E) * (d3 * E) := by ring
-             _ = Ns * Nd := by rw [hs3, hd3]
-      · calc E ^ 2 * c3 = (c3 * E) * E := by ring
-             _ = -Nc * E := by rw [hc3]
-      · calc E ^ 2 * d3 = (d3 * E) * E := by ring
-             _ = Nd * E := by rw [hd3]
-    have heq : (Matrix.of fun i j => v i * M i j) = !![s0 * c0, s0 * d0, c0, d0;
-          s1 * c1, s1 * d1, c1, d1;
-          s2 * c2, s2 * d2, c2, d2;
-         -Ns * Nc, Ns * Nd, -Nc * E, Nd * E] := by
-      ext i j
-      fin_cases i
-      · simp [M, v]
-      · simp [M, v]
-      · simp [M, v]
-      · simpa only [v, M, Matrix.cons_val_zero', Matrix.cons_val_succ',
-          Matrix.cons_val_fin_one, Matrix.of_apply, Pi.smul_apply, smul_eq_mul]
-        using congrFun hrow j
-    have hp : Matrix.det !![s0 * c0, s0 * d0, c0, d0;
-          s1 * c1, s1 * d1, c1, d1;
-          s2 * c2, s2 * d2, c2, d2;
-         -Ns * Nc, Ns * Nd, -Nc * E, Nd * E] = 0 :=
-      det_two_K_cn_polynomial m s0 c0 d0 s1 c1 d1 s2 c2 d2 hc0 hd0 hc1 hd1 hc2 hd2
-    have h := Matrix.det_mul_column v M
-    rw [heq, hp] at h
-    have hv : (∏ i, v i) = E ^ 2 := by norm_num [v, Fin.prod_univ_succ]
-    rw [hv] at h
-    exact (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero 2 hE)
+    exact det_cn_of_threePoint rfl rfl rfl rfl rfl rfl rfl rfl hE hs3 hc3 hd3 hc0 hd0 hc1 hd1
+      hc2 hd2
 
 /-- Clearing the squared theta denominators in the two half-period determinants. -/
 lemma det_two_K_thetaMatrix_eq_prod_mul_det (b : Bool) (k : ℂ) (z : Fin 4 → ℂ)

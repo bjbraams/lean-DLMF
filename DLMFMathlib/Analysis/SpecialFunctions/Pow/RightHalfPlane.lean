@@ -6,9 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.Calculus.MeanValue
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.ComplexReal
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
 
 /-!
 # Complex powers at vertical displacements
@@ -18,7 +17,7 @@ For `Re a > 0` and a real displacement `x`, the powers of `a ± ix` can be expre
 logarithms of the product and quotient, so these identities also apply to complex `a`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set
 open scoped Real

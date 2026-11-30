@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.SymmetricSpecialCasesRD
-public import Carlson.R.EulerPoisson
-public import DLMF.EllipticIntegrals.SymmetricNodeDerivatives
+public import DLMF.EllipticIntegrals.Symmetric
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.EllipticIntegrals.SymmetricSpecialCasesRD
+import Carlson.R.EulerPoisson
+import DLMF.EllipticIntegrals.SymmetricNodeDerivatives
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Symmetric elliptic integrals: derivatives and differential equations (DLMF §19.18)
@@ -78,9 +81,8 @@ theorem hasDerivAt_symmetricEllipticR_translate (a : ℂ) (b z : ι → ℂ) {x 
   rw [show -a - 1 = -(a + 1) by ring]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Dirichlet.carlsonPartialDeriv j
-(symmetricEllipticR a b) z = Gamma (∑ i, b i) * (-a * b j * Carlson.regCarlsonR (-a - 1)
-(Dirichlet.addDirichletUnit b j) z)`. -/
+/-- DLMF 19.18.1 in Dirichlet form: `∂ⱼ R_{-a}(b; z) = -a bⱼ R_{-a-1}(b + eⱼ; z) / (∑ bᵢ)`, written
+with the regularized function `Carlson.regCarlsonR` (which carries the factor `1/Γ(∑ bᵢ)`). -/
 private lemma carlsonPartialDeriv_symmetricEllipticR (a : ℂ) (b : ι → ℂ) {z : ι → ℂ}
     (hz : z ∈ Carlson.carlsonRSlitDomain) (j : ι) :
     Dirichlet.carlsonPartialDeriv j (symmetricEllipticR a b) z =
@@ -127,16 +129,13 @@ theorem mul_partialDeriv_add_symmetricEllipticR (a : ℂ) (b : ι → ℂ) {z : 
   linear_combination Gamma (∑ i, b i) * h1
 
 open scoped Classical in
-/-- Identity under the stated parameter and domain assumptions: `Dirichlet.carlsonPartialDeriv j F
-z = Dirichlet.carlsonPartialDeriv j G z`. -/
+/-- Partial derivatives at `z` depend only on the germ of the function at `z`. -/
 private lemma carlsonPartialDeriv_congr {F G : (ι → ℂ) → ℂ} {z : ι → ℂ} (h : F =ᶠ[𝓝 z] G) (j : ι) :
     Dirichlet.carlsonPartialDeriv j F z = Dirichlet.carlsonPartialDeriv j G z :=
   SeveralComplexVariables.partialDeriv_congr h j
 
 open scoped Classical in
-/-- Identity under the stated parameter and domain assumptions:
-`Dirichlet.carlsonEulerPoissonOperator i j b z F = Dirichlet.carlsonEulerPoissonOperator i j b
-z G`. -/
+/-- The Euler–Poisson operator at `z` depends only on the germ of the function at `z`. -/
 private lemma carlsonEulerPoissonOperator_congr {F G : (ι → ℂ) → ℂ} {z : ι → ℂ} (h : F =ᶠ[𝓝 z] G)
     (i j : ι) (b : ι → ℂ) :
     Dirichlet.carlsonEulerPoissonOperator i j b z F =
@@ -211,13 +210,12 @@ def symmetricEllipticRFVec (v : Fin 3 → ℂ) : ℂ := symmetricEllipticRF (v 0
 @[expose]
 def symmetricEllipticRGVec (v : Fin 3 → ℂ) : ℂ := symmetricEllipticRG (v 0) (v 1) (v 2)
 
-/-- Identity under the stated parameter and domain assumptions: `(![v 0, v 1, v 2] : Fin 3 → ℂ) =
-v`. -/
+/-- A vector in `Fin 3 → ℂ` is the literal `![v 0, v 1, v 2]`. -/
 private lemma vecCons_three_eq_self (v : Fin 3 → ℂ) : (![v 0, v 1, v 2] : Fin 3 → ℂ) = v := by
   funext i; fin_cases i <;> rfl
 
-/-- Identity under the stated parameter and domain assumptions:
-`symmetricEllipticRFVec =ᶠ[𝓝 v] symmetricEllipticR (1 / 2) (fun _ : Fin 3 => 1 / 2)`. -/
+/-- Near every point, the vector form of `R_F` agrees with `R_{-1/2}(1/2, 1/2, 1/2; ·)`
+(DLMF 19.16.9). -/
 private lemma symmetricEllipticRFVec_eventuallyEq {v : Fin 3 → ℂ}
     (hv : v ∈ Carlson.carlsonRSlitDomain) :
     symmetricEllipticRFVec =ᶠ[𝓝 v] symmetricEllipticR (1 / 2) (fun _ : Fin 3 => 1 / 2) := by
@@ -225,8 +223,8 @@ private lemma symmetricEllipticRFVec_eventuallyEq {v : Fin 3 → ℂ}
   rw [symmetricEllipticRFVec, symmetricEllipticRF_eq_symmetricEllipticR (hw 0) (hw 1) (hw 2),
       vecCons_three_eq_self]
 
-/-- Identity under the stated parameter and domain assumptions:
-`symmetricEllipticRGVec =ᶠ[𝓝 v] symmetricEllipticR (-1 / 2) (fun _ : Fin 3 => 1 / 2)`. -/
+/-- Near every point, the vector form of `R_G` agrees with `R_{1/2}(1/2, 1/2, 1/2; ·)`
+(DLMF 19.16.9). -/
 private lemma symmetricEllipticRGVec_eventuallyEq {v : Fin 3 → ℂ}
     (hv : v ∈ Carlson.carlsonRSlitDomain) :
     symmetricEllipticRGVec =ᶠ[𝓝 v] symmetricEllipticR (-1 / 2) (fun _ : Fin 3 => 1 / 2) := by
@@ -409,7 +407,7 @@ theorem eulerPoissonDarboux_symmetricEllipticR (a : ℂ) {x y : ℝ} (hxy : |y| 
     intro r; funext i; fin_cases i <;> simp <;> ring
   have e2 : ∀ r : ℝ, (![((x + r : ℝ) : ℂ), ((x - r : ℝ) : ℂ)] : Fin 2 → ℂ) =
       ![(x : ℂ), x] + (r : ℂ) • ![1, -1] := by
-    intro r; funext i; fin_cases i <;> (simp; try ring)
+    intro r; funext i; fin_cases i <;> simp; ring
   set p : Fin 2 → ℂ := ![((x + y : ℝ) : ℂ), ((x - y : ℝ) : ℂ)] with hp_def
   have hp : p ∈ Carlson.carlsonRSlitDomain := by
     have h1 : 0 < x + y := by cases abs_lt.mp hxy; linarith
@@ -583,7 +581,7 @@ theorem axialPotential_symmetricEllipticR (a : ℂ) {x y : ℝ} (hy : y ≠ 0) :
     intro r; funext i; fin_cases i <;> simp <;> ring
   have e2 : ∀ r : ℝ, (![(x : ℂ) + r * I, x - r * I] : Fin 2 → ℂ) =
       ![(x : ℂ), x] + (r : ℂ) • ![I, -I] := by
-    intro r; funext i; fin_cases i <;> (simp; try ring)
+    intro r; funext i; fin_cases i <;> simp; ring
   set p : Fin 2 → ℂ := ![(x : ℂ) + y * I, x - y * I] with hp_def
   have hp : p ∈ Carlson.carlsonRSlitDomain := by
     intro i; fin_cases i <;> refine mem_slitPlane_iff.mpr (Or.inr ?_) <;> simp [p, hy]

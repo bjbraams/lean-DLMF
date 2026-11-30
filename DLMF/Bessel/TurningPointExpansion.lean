@@ -8,8 +8,7 @@ module
 public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Airy.Basic.Definitions
 public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
-public import Mathlib.Analysis.Complex.SqrtDeriv
-public import Mathlib.Data.Set.Function
+public import Mathlib.Analysis.RCLike.Sqrt
 
 /-!
 # Large-order Bessel expansions through the turning point
@@ -160,6 +159,8 @@ their derivatives uniformly in every unbounded proper sector of the slit plane.
 The majorants include both Airy value and derivative, retaining control at zeros;
 each Hankel function has its own recessive comparison rather than a difference
 of separately bounded dominant errors. Olver, Chapter 11, §10, pp. 421–426. -/
+@[dlmf 10.20.E4, dlmf 10.20.E5, dlmf 10.20.E6, dlmf 10.20.E7
+  "different convention: one normalized coefficient pair, remainder bounds in |ph z| ≤ π - δ"]
 theorem exists_uniform_cylinder_turningPoint_coefficients :
     ∃ A B : ℕ → ℂ → ℂ,
       IsTurningPointCoefficientSequence perturbation A B (coordinate '' slitPlane) ∧

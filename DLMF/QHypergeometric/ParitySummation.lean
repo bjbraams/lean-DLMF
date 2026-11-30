@@ -5,8 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.QuadraticSummation
-public import DLMF.QHypergeometric.FiniteDifferenceRational
+public import DLMF.QHypergeometric.FiniteDifferencePolynomial
+public import DLMF.QHypergeometric.DixonPolynomial
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QHypergeometric.QuadraticSummation
+import DLMF.QHypergeometric.FiniteDifferenceRational
+import DLMF.QHypergeometric.Convergence
+import Mathlib.LinearAlgebra.Lagrange
+import DLMF.QSeries.Saalschutz
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # The terminating q-Watson parity summation
@@ -46,6 +55,15 @@ def termPolynomial (q : ℂ) (m k : ℕ) : Polynomial ℂ :=
   else
     DixonPolynomial.pochhammerPolynomial (q ^ (k + 1)) (q ^ 2) (k / 2) *
       DixonPolynomial.pochhammerPolynomial (q ^ k) (q ^ 2) (m - k / 2)
+
+/-- The defining formula of `termPolynomial`. -/
+theorem termPolynomial_def (q : ℂ) (m k : ℕ) :
+    termPolynomial q m k = if Even k then
+        DixonPolynomial.pochhammerPolynomial (q ^ k) (q ^ 2) (k / 2) *
+          DixonPolynomial.pochhammerPolynomial (q ^ (k + 1)) (q ^ 2) (m - k / 2)
+      else
+        DixonPolynomial.pochhammerPolynomial (q ^ (k + 1)) (q ^ 2) (k / 2) *
+          DixonPolynomial.pochhammerPolynomial (q ^ k) (q ^ 2) (m - k / 2) := rfl
 
 /-- Every cancellation polynomial has degree at most the half truncation index. -/
 lemma natDegree_termPolynomial_le (q : ℂ) (m k : ℕ) (hk : k / 2 ≤ m) :
@@ -118,6 +136,12 @@ def seriesTerm (a x q : ℂ) (n k : ℕ) : ℂ :=
     qPochhammer (a * q ^ n) q k / qPochhammer (a * q) (q ^ 2) k *
       qPochhammer x (q ^ 2) k / qPochhammer x q k
 
+/-- The defining formula of `seriesTerm`. -/
+theorem seriesTerm_def (a x q : ℂ) (n k : ℕ) :
+    seriesTerm a x q n k = FiniteDifferencePolynomial.coefficient q n k *
+        qPochhammer (a * q ^ n) q k / qPochhammer (a * q) (q ^ 2) k *
+          qPochhammer x (q ^ 2) k / qPochhammer x q k := rfl
+
 /-- Clearing the squared upper parameter produces a polynomial of half the truncation degree.
 -/
 @[expose]
@@ -126,12 +150,24 @@ def sumPolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
     qPochhammer (a * q ^ n) q k / qPochhammer (a * q) (q ^ 2) k) *
       termPolynomial q (n / 2) k
 
+/-- The defining formula of `sumPolynomial`. -/
+theorem sumPolynomial_def (a q : ℂ) (n : ℕ) :
+    sumPolynomial a q n = ∑ k ∈ range (n + 1), C (FiniteDifferencePolynomial.coefficient q n k *
+        qPochhammer (a * q ^ n) q k / qPochhammer (a * q) (q ^ 2) k) *
+          termPolynomial q (n / 2) k := rfl
+
 /-- The product value of the parity sum after clearing the parameter-dependent denominator. -/
 @[expose]
 def valuePolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
   if Odd n then 0 else
     C (qPochhammer q (q ^ 2) (n / 2) / qPochhammer (a * q) (q ^ 2) (n / 2)) *
       ∏ j ∈ range (n / 2), (X - C (a * q ^ (2 * j + 1)))
+
+/-- The defining formula of `valuePolynomial`. -/
+theorem valuePolynomial_def (a q : ℂ) (n : ℕ) :
+    valuePolynomial a q n = if Odd n then 0 else
+        C (qPochhammer q (q ^ 2) (n / 2) / qPochhammer (a * q) (q ^ 2) (n / 2)) *
+          ∏ j ∈ range (n / 2), (X - C (a * q ^ (2 * j + 1))) := rfl
 
 /-- The cleared sum has degree at most its half truncation index. -/
 lemma natDegree_sumPolynomial_le (a q : ℂ) (n : ℕ) :
@@ -178,12 +214,22 @@ lemma eval_sumPolynomial (a x q : ℂ) (n : ℕ) (hx : qPochhammer x q n ≠ 0) 
 @[expose]
 def interpolationPoint (a q : ℂ) (t : ℕ) : ℂ := a * q ^ (2 * t + 1)
 
+/-- The defining formula of `interpolationPoint`. -/
+theorem interpolationPoint_def (a q : ℂ) (t : ℕ) :
+    interpolationPoint a q t = a * q ^ (2 * t + 1) := rfl
+
 /-- At a root of the parity product, the summand is a finite difference of this polynomial.
 -/
 @[expose]
 def rootPolynomial (a q : ℂ) (n t : ℕ) : Polynomial ℂ :=
   DixonPolynomial.pochhammerPolynomial (interpolationPoint a q t) q (n - 2 * t - 1) *
     (DixonPolynomial.pochhammerPolynomial (a * q) (q ^ 2) t).comp (X ^ 2)
+
+/-- The defining formula of `rootPolynomial`. -/
+theorem rootPolynomial_def (a q : ℂ) (n t : ℕ) :
+    rootPolynomial a q n t =
+      DixonPolynomial.pochhammerPolynomial (interpolationPoint a q t) q (n - 2 * t - 1) *
+          (DixonPolynomial.pochhammerPolynomial (a * q) (q ^ 2) t).comp (X ^ 2) := rfl
 
 /-- The polynomial at a root has degree below the finite-difference order. -/
 lemma natDegree_rootPolynomial_lt (a q : ℂ) (n t : ℕ) (ht : 2 * t < n) :
@@ -290,6 +336,11 @@ lemma injective_interpolationPoint {a q : ℂ} (ha0 : a ≠ 0) (hq0 : q ≠ 0) (
 @[expose]
 def normalizationPolynomial (a q : ℂ) (m : ℕ) : Polynomial ℂ :=
   (DixonPolynomial.pochhammerPolynomial (a * q) (q ^ 2) m).comp (X ^ 2)
+
+/-- The defining formula of `normalizationPolynomial`. -/
+theorem normalizationPolynomial_def (a q : ℂ) (m : ℕ) :
+    normalizationPolynomial a q m =
+      (DixonPolynomial.pochhammerPolynomial (a * q) (q ^ 2) m).comp (X ^ 2) := rfl
 
 /-- The normalization polynomial has degree at most the even difference order. -/
 lemma natDegree_normalizationPolynomial_le (a q : ℂ) (m : ℕ) :
@@ -537,6 +588,13 @@ def clearedSumPolynomial (x q : ℂ) (n : ℕ) : Polynomial ℂ :=
       DixonPolynomial.pochhammerPolynomial (q ^ n) q k *
         DixonPolynomial.pochhammerPolynomial (q ^ (2 * k + 1)) (q ^ 2) (n - k)
 
+/-- The defining formula of `clearedSumPolynomial`. -/
+theorem clearedSumPolynomial_def (x q : ℂ) (n : ℕ) :
+    clearedSumPolynomial x q n = ∑ k ∈ range (n + 1),
+        C (FiniteDifferencePolynomial.coefficient q n k * (termPolynomial q (n / 2) k).eval x) *
+          DixonPolynomial.pochhammerPolynomial (q ^ n) q k *
+            DixonPolynomial.pochhammerPolynomial (q ^ (2 * k + 1)) (q ^ 2) (n - k) := rfl
+
 /-- The product value with the same fixed-parameter denominator cleared. -/
 @[expose]
 def clearedValuePolynomial (x q : ℂ) (n : ℕ) : Polynomial ℂ :=
@@ -544,6 +602,13 @@ def clearedValuePolynomial (x q : ℂ) (n : ℕ) : Polynomial ℂ :=
     C (qPochhammer q (q ^ 2) (n / 2)) *
       DixonPolynomial.pochhammerPolynomial (q ^ (2 * (n / 2) + 1)) (q ^ 2) (n - n / 2) *
         ∏ j ∈ range (n / 2), (C x - X * C (q ^ (2 * j + 1)))
+
+/-- The defining formula of `clearedValuePolynomial`. -/
+theorem clearedValuePolynomial_def (x q : ℂ) (n : ℕ) :
+    clearedValuePolynomial x q n = if Odd n then 0 else
+        C (qPochhammer q (q ^ 2) (n / 2)) *
+          DixonPolynomial.pochhammerPolynomial (q ^ (2 * (n / 2) + 1)) (q ^ 2) (n - n / 2) *
+            ∏ j ∈ range (n / 2), (C x - X * C (q ^ (2 * j + 1))) := rfl
 
 /-- Evaluation of the cleared sum polynomial cancels the fixed shifted factorial. -/
 lemma eval_clearedSumPolynomial (a x q : ℂ) (n : ℕ)

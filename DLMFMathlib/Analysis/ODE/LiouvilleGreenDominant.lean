@@ -5,19 +5,25 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenEndpoint
-public import DLMFMathlib.Analysis.ODE.LinearInterval
-public import DLMFMathlib.Analysis.Calculus.LHopitalInfinity
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.ODE.LinearInterval
+import DLMFMathlib.Analysis.Calculus.LHopitalInfinity
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Topology.Algebra.Group.Order
 
 /-!
 # Dominant solutions complementary to a recessive Liouville–Green solution
 
 An independent interior initial condition normalizes the Wronskian to one. The quotient by
 the recessive solution then has derivative `1/u²`. L'Hôpital's rule identifies its leading
-exponential term at a finite endpoint or positive infinity. See Olver, *Asymptotics and Special Functions*, Chapter 6, §2.
+exponential term at a finite endpoint or positive infinity. See Olver, *Asymptotics and
+Special Functions*, Chapter 6, §2.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 

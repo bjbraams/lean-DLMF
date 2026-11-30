@@ -5,7 +5,6 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
-public import DLMF.Confluent.ParabolicCylinder.LogarithmicRelation
 public import DLMF.Confluent.JointRegularizedParameters
 public import DLMF.Confluent.Asymptotics.WhittakerLogarithmic
 
@@ -13,6 +12,7 @@ public import DLMF.Confluent.LaguerreContinuation
 public import DLMF.Confluent.HermiteBasis
 
 public import DLMF.Confluent.ParameterMinimality
+public import DLMF.Confluent.UpperParameterKernel
 public import DLMF.Confluent.TricomiLaplace
 public import DLMF.Confluent.MobiusTaylor
 public import DLMF.Confluent.KummerProperties
@@ -28,18 +28,16 @@ public import DLMF.Confluent.Recurrence
 public import DLMF.Confluent.ConnectionWronskians
 public import DLMF.Confluent.IntegralRepresentations
 public import DLMF.Confluent.ContinuedFractions
+public import DLMF.Confluent.KummerContinuedFractions
 public import DLMF.Confluent.Relations
+public import DLMF.Confluent.RelationsBessel
 public import DLMF.Confluent.Asymptotics
 public import DLMF.Confluent.TricomiRotated
 public import DLMF.Confluent.AsymptoticConsequences
 public import DLMF.Confluent.IncompleteGamma
 public import DLMF.Confluent.ExpIntegral
-public import DLMF.Confluent.ParabolicCylinder
 public import DLMF.Confluent.ErrorFunctions
 public import DLMF.Confluent.FresnelAsymptotics
-public import DLMF.Confluent.Coulomb
-public import DLMF.Confluent.CoulombAsymptotics
-public import DLMF.Confluent.CoulombIrregular
 public import DLMF.Confluent.ZeroTools
 public import DLMF.Confluent.Zeros
 public import DLMF.Confluent.KummerDecay
@@ -50,7 +48,7 @@ public import DLMF.Confluent.MathlibCoverage
 public import DLMF.Confluent.Continuation
 public import DLMF.Confluent.LargeA
 public import DLMF.Confluent.LargeASharp
-
+public import DLMF.Confluent.LargeASharpData
 public import DLMF.Confluent.ConvergingFactors
 
 public import DLMF.Confluent.FrobeniusPair

@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Iterated derivatives of restrictions of holomorphic functions
@@ -15,7 +16,7 @@ Restricting a holomorphic function to the real axis commutes with iterated diffe
 Taking its real part gives the corresponding real-valued derivative identity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Set
 open scoped Topology
 namespace Complex

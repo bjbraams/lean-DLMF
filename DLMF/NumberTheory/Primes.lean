@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.NumberTheory.Functions
-public import DLMF.ExpIntegrals.AnalyticProperties
 public import Mathlib.NumberTheory.CarmichaelNumber
-public import Mathlib.NumberTheory.LucasLehmer
+public import DLMF.NumberTheory.Basic.Functions
+public import DLMF.ExpIntegrals.Basic.Functions
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Asymptotic formulas: primes (DLMF §27.12)

@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.QBinomial
-public import DLMF.QSeries.Basic.SeriesProperties
-public import Mathlib.Algebra.Polynomial.Roots
+public import DLMF.QSeries.Basic.Series
+public import DLMF.QSeries.Basic.Calculus
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Basic.SeriesProperties
+import Mathlib.Algebra.Polynomial.Roots
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Algebra.EuclideanDomain.Int
+import Mathlib.Algebra.EuclideanDomain.Basic
 
 /-!
 # The polynomial form of Jackson's q-Dixon sum
@@ -30,14 +36,26 @@ namespace DLMF.QHypergeometric.DixonPolynomial
 @[expose]
 def exponent (n k : ℕ) : ℤ := (n : ℤ) * k - tri k
 
+/-- The defining formula of `exponent`. -/
+theorem exponent_def (n k : ℕ) :
+    exponent n k = (n : ℤ) * k - tri k := rfl
+
 /-- The signed symmetric Dixon weight. -/
 @[expose]
 def weight (q : ℂ) (n k : ℕ) : ℂ := (-1) ^ k * q ^ exponent n k
+
+/-- The defining formula of `weight`. -/
+theorem weight_def (q : ℂ) (n k : ℕ) :
+    weight q n k = (-1) ^ k * q ^ exponent n k := rfl
 
 /-- A polynomial shifted factorial in its free argument. -/
 @[expose]
 def pochhammerPolynomial (a q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∏ j ∈ range n, (1 - C a * X * C (q ^ j))
+
+/-- The defining formula of `pochhammerPolynomial`. -/
+theorem pochhammerPolynomial_def (a q : ℂ) (n : ℕ) :
+    pochhammerPolynomial a q n = ∏ j ∈ range n, (1 - C a * X * C (q ^ j)) := rfl
 
 /-- Evaluation of the polynomial shifted factorial. -/
 @[simp] theorem eval_pochhammerPolynomial (a q x : ℂ) (n : ℕ) :
@@ -51,16 +69,32 @@ def singleSum (b q : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (2 * n + 1), weight q n k * qPochhammer b q k *
     qPochhammer b q (2 * n - k)
 
+/-- The defining formula of `singleSum`. -/
+theorem singleSum_def (b q : ℂ) (n : ℕ) :
+    singleSum b q n = ∑ k ∈ range (2 * n + 1), weight q n k * qPochhammer b q k *
+        qPochhammer b q (2 * n - k) := rfl
+
 /-- The polynomial corresponding to the symmetric one-parameter sum. -/
 @[expose]
 def singleSumPolynomial (q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (2 * n + 1), C (weight q n k) * pochhammerPolynomial 1 q k *
     pochhammerPolynomial 1 q (2 * n - k)
 
+/-- The defining formula of `singleSumPolynomial`. -/
+theorem singleSumPolynomial_def (q : ℂ) (n : ℕ) :
+    singleSumPolynomial q n =
+      ∑ k ∈ range (2 * n + 1), C (weight q n k) * pochhammerPolynomial 1 q k *
+          pochhammerPolynomial 1 q (2 * n - k) := rfl
+
 /-- The polynomial product corresponding to the one-parameter sum. -/
 @[expose]
 def singleValuePolynomial (q : ℂ) (n : ℕ) : Polynomial ℂ :=
   pochhammerPolynomial 1 q n * pochhammerPolynomial (q ^ (n + 1)) q n
+
+/-- The defining formula of `singleValuePolynomial`. -/
+theorem singleValuePolynomial_def (q : ℂ) (n : ℕ) :
+    singleValuePolynomial q n =
+      pochhammerPolynomial 1 q n * pochhammerPolynomial (q ^ (n + 1)) q n := rfl
 
 /-- Evaluation of the polynomial one-parameter sum. -/
 @[simp] theorem eval_singleSumPolynomial (b q : ℂ) (n : ℕ) :
@@ -139,6 +173,10 @@ theorem pow_mul_weight_succ {q : ℂ} (hq0 : q ≠ 0) (n k : ℕ) (hk : k ≤ 2 
 def oddTerm (b q : ℂ) (n k : ℕ) : ℂ :=
   weight q n k * qPochhammer b q k * qPochhammer b q (2 * n + 1 - k)
 
+/-- The defining formula of `oddTerm`. -/
+theorem oddTerm_def (b q : ℂ) (n k : ℕ) :
+    oddTerm b q n k = weight q n k * qPochhammer b q k * qPochhammer b q (2 * n + 1 - k) := rfl
+
 /-- The single-parameter summand is an adjacent difference of odd summands. -/
 theorem singleTerm_mul (b : ℂ) {q : ℂ} (hq0 : q ≠ 0) (n k : ℕ) (hk : k ≤ 2 * n) :
     (1 - b ^ 2 * q ^ (2 * n)) *
@@ -213,17 +251,31 @@ theorem singleSum_eq_product (b : ℂ) {q : ℂ} (hq0 : q ≠ 0) (n : ℕ) :
 @[expose]
 def pair (b q : ℂ) (N k : ℕ) : ℂ := qPochhammer b q k * qPochhammer b q (N - k)
 
+/-- The defining formula of `pair`. -/
+theorem pair_def (b q : ℂ) (N k : ℕ) :
+    pair b q N k = qPochhammer b q k * qPochhammer b q (N - k) := rfl
+
 /-- The cleared polynomial form of the terminating q-Dixon sum. -/
 @[expose]
 def clearedSum (b c q : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (2 * n + 1), qBinom q (2 * n) k * weight q n k *
     pair b q (2 * n) k * pair c q (2 * n) k
 
+/-- The defining formula of `clearedSum`. -/
+theorem clearedSum_def (b c q : ℂ) (n : ℕ) :
+    clearedSum b c q n = ∑ k ∈ range (2 * n + 1), qBinom q (2 * n) k * weight q n k *
+        pair b q (2 * n) k * pair c q (2 * n) k := rfl
+
 /-- The cleared product value of the terminating q-Dixon sum. -/
 @[expose]
 def clearedValue (b c q : ℂ) (n : ℕ) : ℂ :=
   qPochhammer b q n * qPochhammer c q n * qPochhammer (q ^ (n + 1)) q n *
     qPochhammer (b * c * q ^ n) q n
+
+/-- The defining formula of `clearedValue`. -/
+theorem clearedValue_def (b c q : ℂ) (n : ℕ) :
+    clearedValue b c q n = qPochhammer b q n * qPochhammer c q n * qPochhammer (q ^ (n + 1)) q n *
+        qPochhammer (b * c * q ^ n) q n := rfl
 
 /-- A shifted factorial with the initial factor moved to the other end. -/
 theorem one_sub_mul_pochhammer_shift (b q : ℂ) (k : ℕ) :
@@ -333,11 +385,22 @@ def sumPolynomial (b q : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range (2 * n + 1), C (qBinom q (2 * n) k * weight q n k * pair b q (2 * n) k) *
     pochhammerPolynomial 1 q k * pochhammerPolynomial 1 q (2 * n - k)
 
+/-- The defining formula of `sumPolynomial`. -/
+theorem sumPolynomial_def (b q : ℂ) (n : ℕ) :
+    sumPolynomial b q n =
+      ∑ k ∈ range (2 * n + 1), C (qBinom q (2 * n) k * weight q n k * pair b q (2 * n) k) *
+          pochhammerPolynomial 1 q k * pochhammerPolynomial 1 q (2 * n - k) := rfl
+
 /-- The Dixon product as a polynomial in the second parameter. -/
 @[expose]
 def valuePolynomial (b q : ℂ) (n : ℕ) : Polynomial ℂ :=
   C (qPochhammer b q n * qPochhammer (q ^ (n + 1)) q n) *
     pochhammerPolynomial 1 q n * pochhammerPolynomial (b * q ^ n) q n
+
+/-- The defining formula of `valuePolynomial`. -/
+theorem valuePolynomial_def (b q : ℂ) (n : ℕ) :
+    valuePolynomial b q n = C (qPochhammer b q n * qPochhammer (q ^ (n + 1)) q n) *
+        pochhammerPolynomial 1 q n * pochhammerPolynomial (b * q ^ n) q n := rfl
 
 /-- Evaluation of the polynomial finite Dixon sum. -/
 @[simp] theorem eval_sumPolynomial (b c q : ℂ) (n : ℕ) :

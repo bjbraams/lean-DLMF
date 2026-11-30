@@ -5,19 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.Basic
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import Mathlib.Analysis.Calculus.FDeriv.WithLp
-import Mathlib.Analysis.Complex.RealDeriv
+public import DLMF.ErrorFunctions.Basic.Functions
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Tactic
+import DLMF.ErrorFunctions.Basic.Properties
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Arc length and curvature of the Cornu curve
 
-Temme, *Special Functions* (1996), §7.4, (7.26), pp. 182–185,
-synopsis TEM-07-11. The curve uses Temme's scaled Fresnel functions
+Temme, *Special Functions* (1996), §7.4, (7.26), pp. 182–185. The curve uses Temme's scaled Fresnel
+functions
 `C₁,S₁`, not the DLMF argument convention.
 The proof differentiates the existing Fresnel primitives and uses Mathlib's
 Euclidean-space norm and coordinate differentiation APIs.
@@ -29,7 +26,7 @@ open scoped Real
 namespace DLMF.Confluent
 
 /-- The Cornu curve in Temme's parameter, with Euclidean rather than supremum norm,
-Temme (7.26), synopsis TEM-07-11. -/
+Temme (7.26). -/
 @[expose]
 def Real.cornuCurve (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![(fresnelC1 t).re, (fresnelS1 t).re]
@@ -79,7 +76,7 @@ private lemma hasDerivAt_cornuCurve (t : ℝ) :
   exact (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 => ℝ)).symm.hasFDerivAt
     |>.comp_hasDerivAt t hc
 
-/-- Constant speed in Temme's Cornu parameter, Temme (7.26), TEM-07-11. -/
+/-- Constant speed in Temme's Cornu parameter, Temme (7.26). -/
 theorem Real.norm_deriv_cornuCurve (t : ℝ) :
     ‖deriv Real.cornuCurve t‖ = Real.sqrt (2 / Real.pi) := by
   rw [(hasDerivAt_cornuCurve t).deriv]
@@ -88,7 +85,7 @@ theorem Real.norm_deriv_cornuCurve (t : ℝ) :
     Matrix.cons_val_one, Real.norm_eq_abs, sq_abs, mul_pow]
   rw [← mul_add, Real.cos_sq_add_sin_sq, mul_one, Real.sqrt_sq (by positivity)]
 
-/-- Arc length of the initial Cornu segment, Temme (7.26), synopsis TEM-07-11. -/
+/-- Arc length of the initial Cornu segment, Temme (7.26). -/
 theorem Real.integral_norm_deriv_cornuCurve {t : ℝ} (ht : 0 ≤ t) :
     (∫ s : ℝ in (0 : ℝ)..t, ‖deriv Real.cornuCurve s‖) =
       Real.sqrt (2 / Real.pi) * t := by
@@ -99,7 +96,7 @@ theorem Real.integral_norm_deriv_cornuCurve {t : ℝ} (ht : 0 ≤ t) :
     _ = _ := by rw [abs_of_nonneg ht]
 
 /-- Curvature of the Cornu curve, hence curvature equals `π` times arc length,
-Temme (7.26), pp. 182–185, synopsis TEM-07-11. -/
+Temme (7.26), pp. 182–185. -/
 theorem Real.curvature_cornuCurve {t : ℝ} (ht : 0 ≤ t) :
     |(deriv Real.cornuCurve t) 0 * (iteratedDeriv 2 Real.cornuCurve t) 1 -
       (deriv Real.cornuCurve t) 1 * (iteratedDeriv 2 Real.cornuCurve t) 0| /

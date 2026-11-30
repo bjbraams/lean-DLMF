@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Coulomb.Basic.Functions
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Coulomb functions: basic properties (DLMF §33.2)
@@ -23,8 +25,8 @@ public import DLMF.Coulomb.Basic.Functions
 ## Implementation notes
 
 The Coulomb wave equation, the Whittaker forms and the Wronskians of §33.2 use Kummer's and
-Whittaker's functions; they are in `DLMF.Coulomb.RhoEtaProperties`, `DLMF.Confluent.Coulomb`
-and `DLMF.Confluent.CoulombIrregular`.
+Whittaker's functions; they are in `DLMF.Coulomb.RhoEtaProperties`,
+`DLMF.Coulomb.KummerRepresentation` and `DLMF.Coulomb.Irregular`.
 -/
 
 public section

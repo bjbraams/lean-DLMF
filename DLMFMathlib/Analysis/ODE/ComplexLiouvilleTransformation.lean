@@ -7,11 +7,11 @@ module
 
 public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreen
 
-
 import DLMFMathlib.Analysis.Calculus.SecondDerivative
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # The complex Liouville normal transformation
@@ -22,7 +22,7 @@ and its derivatives. Source: Olver, *Asymptotics and Special Functions*,
 Chapter 10, §1, pp. 362–363.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology

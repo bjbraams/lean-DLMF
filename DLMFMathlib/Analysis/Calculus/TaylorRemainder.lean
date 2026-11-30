@@ -6,10 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
-public import Mathlib.Analysis.Asymptotics.Defs
-public import TauCeti.Analysis.Calculus.Taylor.Integral
-import Mathlib.Analysis.Asymptotics.Lemmas
+import TauCeti.Analysis.Calculus.Taylor.Integral
 
 /-!
 # Norm estimates for multivariable Taylor remainders

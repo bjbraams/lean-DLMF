@@ -6,11 +6,25 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Heun.Basic.Definitions
-public import DLMF.Heun.LocalSolutions
-public import DLMF.JacobiElliptic.AnalyticProperties
-public import DLMF.JacobiElliptic.SpecialValues
-public import DLMF.Weierstrass.EllipticFunctionsAndInvariants
-public import DLMF.Weierstrass.Relations
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import DLMF.Weierstrass.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Heun.LocalSolutions
+import DLMF.Heun.LocalSeries
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Weierstrass.Relations.JacobiIdentities
+import DLMF.Weierstrass.Addition.AdditionAndDuplication
+import DLMF.Weierstrass.DifferentialEquations
+import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
+import DLMF.JacobiElliptic.SpecialValues.ThetaValues
+import DLMF.JacobiElliptic.Derivatives.ThetaWronskians
+import DLMF.JacobiElliptic.ElementaryIdentities
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.JacobiElliptic.Basic.Properties
+import DLMF.Heun.Basic.Equation
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Doubly-periodic forms of Heun's equation and Lamé's equation (DLMF §31.2(iv), §31.7(ii))
@@ -32,6 +46,9 @@ public import DLMF.Weierstrass.Relations
 * `heunLocal_lame_even_odd`: the solutions 31.3.1 and 31.3.5 give even and odd Lamé solutions.
 
 ## Implementation notes
+
+The parameter conditions `γ ∉ {0, -1, …}` use TauCeti's `Complex.ne_neg_natCast_of_re_pos`
+(`TauCeti.Analysis.SpecialFunctions.Gamma.Basic`).
 
 The remark that the specializations of §31.3(ii) give solutions near `ζ = K, K + iK', iK'` is
 not formalized.
@@ -324,10 +341,10 @@ theorem heun_weierstrassForm (L : HalfPeriods) (hF : α + β + 1 = γ + δ + ε)
     obtain ⟨-, -, h1, h2, h3⟩ := hVU ξ h
     exact ⟨slitPlane_ne_zero h1, slitPlane_ne_zero h2, slitPlane_ne_zero h3⟩
   have hP : ∀ ξ ∈ V, HasDerivAt L.weierstrassP (L.derivWeierstrassP ξ) ξ := fun ξ h =>
-    hasDerivAt_weierstrassP L.periodPair (hVU ξ h).1
+    L.periodPair.hasDerivAt_weierstrassP (hVU ξ h).1
   have hD : ∀ ξ ∈ V, HasDerivAt L.derivWeierstrassP
       (6 * L.weierstrassP ξ ^ 2 - 2 * (L.e 1 ^ 2 + L.e 2 ^ 2 + L.e 3 ^ 2) / 2) ξ := fun ξ h => by
-    rw [← hg2]; exact hasDerivAt_derivWeierstrassP L.periodPair (hVU ξ h).1
+    rw [← hg2]; exact L.periodPair.hasDerivAt_derivWeierstrassP (hVU ξ h).1
   have hsq : ∀ ξ ∈ V, L.derivWeierstrassP ξ ^ 2 = 4 * (L.weierstrassP ξ - L.e 1) *
       (L.weierstrassP ξ - L.e 2) * (L.weierstrassP ξ - L.e 3) := fun ξ h =>
     L.derivWeierstrassP_sq_eq_prod (hVU ξ h).1
@@ -441,14 +458,6 @@ private lemma isLinearODE2On_of_diff_singleton {p r w : ℂ → ℂ} {V : Set �
       ((hc2.tendsto.mono_left nhdsWithin_le_nhds).congr' hev.symm)
   · exact h.hasDerivAt_deriv z ⟨hz, hz0⟩
 
-/-- A parameter with positive real part is not in `{0, -1, -2, …}`. -/
-private lemma ne_neg_nat_of_re_pos {c : ℂ} (hc : 0 < c.re) : ∀ n : ℕ, c ≠ -(n : ℂ) := by
-  intro n h
-  have := congrArg Complex.re h
-  simp at this
-  have : (0 : ℝ) ≤ n := n.cast_nonneg
-  linarith
-
 /-- DLMF §31.7(ii): the local solutions 31.3.1 and 31.3.5 at `z = 0` become, with the parameters
 31.7.5, an even and an odd solution of Lamé's equation near `ζ = 0`:
 `Hl(k^{-2}, -h/(4k²); -ν/2, (ν+1)/2, 1/2, 1/2; sn²ζ)` and
@@ -521,8 +530,8 @@ theorem heunLocal_lame_even_odd {k h ν : ℂ} (hk : k ∈ jacobiModulusDomain) 
     have h2 : AnalyticAt ℂ (fun ζ => jacobiSn ζ k ^ 2) ζ := (hsnA ζ hζ).pow 2
     exact AnalyticAt.comp (g := H) (f := fun ζ => jacobiSn ζ k ^ 2)
       (hH _ (hball ζ hζ).2.2.2.1) h2
-  have hγ1 := ne_neg_nat_of_re_pos (c := 1 / 2) (by norm_num)
-  have hγ3 := ne_neg_nat_of_re_pos (c := 3 / 2) (by norm_num)
+  have hγ1 := Complex.ne_neg_natCast_of_re_pos (b := 1 / 2) (by norm_num)
+  have hγ3 := Complex.ne_neg_natCast_of_re_pos (b := 3 / 2) (by norm_num)
   have hsneg : ∀ ζ, jacobiSn (-ζ) k = -jacobiSn ζ k := fun ζ => by
     simp [jacobiSn, jacobiPQ_neg]
   refine ⟨V, Metric.ball_mem_nhds 0 hρ, ⟨?_, ?_⟩, fun ζ _ _ => ⟨by rw [hsneg, neg_sq], hsneg ζ⟩⟩

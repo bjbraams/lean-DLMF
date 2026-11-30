@@ -5,14 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Basic
-public import DLMF.ErrorFunctions.Basic.Properties
-
-public import DLMF.Hypergeometric.EulerIntegral
-public import Mathlib.Analysis.Complex.AbsMax
-public import Mathlib.Analysis.Complex.IntegerCompl
-public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
-public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import DLMF.Confluent.Basic.ExpansionData
+public import DLMF.Confluent.Basic.KummerM
+import DLMF.Hypergeometric.EulerIntegral
+import Mathlib.Analysis.Complex.AbsMax
+import DLMF.Hypergeometric.Basic.RealPochhammer
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Properties of Kummer's function
@@ -59,7 +64,7 @@ namespace DLMF.Confluent
 argument and positive denominator. -/
 theorem one_le_re_kummerM_of_nonneg {a b x : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (hx : 0 ≤ x) :
     1 ≤ (kummerM a b x).re := by
-  have hb' : ∀ k : ℕ, (b : ℂ) ≠ -k := not_neg_nat_of_re_pos (by simpa using hb)
+  have hb' : ∀ k : ℕ, (b : ℂ) ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simpa using hb)
   have hs := (hasFPowerSeriesOnBall_kummerM (a := (a : ℂ)) hb').hasSum_mul_pow
     (z := (x : ℂ)) (by simp)
   have hr := Complex.hasSum_re hs
@@ -278,7 +283,6 @@ theorem kummerM_eq_euler_integral {a c z : ℂ}
           (norm_nonneg _)
       _ = _ := by ring
   · convert (hexp (z * t)).mul_left (w t) using 1
-    congr 1
     funext n
     simp only [F, d, mul_pow]
     ring
@@ -292,7 +296,8 @@ open scoped NNReal
 
 /-- The basic step of Saff–Varga: if `z` lies in the parabolic region `P_α` and `Re β ≥ α > 0`,
 then `z + β ≠ 0` and `Re (z / (z + β)) < 1`. -/
-theorem SaffVarga.step {α : ℝ} (hα : 0 < α) {z β : ℂ} (hz : z.im ^ 2 < 4 * α * (z.re + α))
+theorem SaffVarga.add_ne_zero_and_re_div_lt_one {α : ℝ} (hα : 0 < α) {z β : ℂ} (hz : z.im ^ 2 < 4 *
+    α * (z.re + α))
     (hβ : α ≤ β.re) : z + β ≠ 0 ∧ (z / (z + β)).re < 1 := by
   have key : 0 < z.re * β.re + z.im * β.im + (β.re ^ 2 + β.im ^ 2) := by
     have h1 : 0 < z.re + β.re + α := by nlinarith [sq_nonneg z.im]
@@ -332,7 +337,8 @@ theorem SaffVarga.partialSums {A b : ℕ → ℝ} (hA : ∀ k, 0 < A k) (hb : �
       have hrec1 : (b 1 : ℂ) * S 1 = (z + b 1) * S 0 := by
         simp only [hS, Finset.sum_range_succ, Finset.sum_range_zero]
         linear_combination z * hbA' 0
-      obtain ⟨hne, hlt⟩ := SaffVarga.step hα (β := (b 1 : ℂ)) hz (by simpa using h1)
+      obtain ⟨hne, hlt⟩ := SaffVarga.add_ne_zero_and_re_div_lt_one hα (β := (b 1 : ℂ)) hz (by simpa
+          using h1)
       have hA0 : S 0 ≠ 0 := by rw [hS0]; exact_mod_cast (hA 0).ne'
       have hS1 : S 1 = (z + b 1) * S 0 / b 1 := by
         rw [eq_div_iff (hb' 0), mul_comm, hrec1]
@@ -349,7 +355,7 @@ theorem SaffVarga.partialSums {A b : ℕ → ℝ} (hA : ∀ k, 0 < A k) (hb : �
         rw [this]
         have := h2 n
         nlinarith [hb n]
-      obtain ⟨hzβ, hlt'⟩ := SaffVarga.step hα hz hβre
+      obtain ⟨hzβ, hlt'⟩ := SaffVarga.add_ne_zero_and_re_div_lt_one hα hz hβre
       have hμS : (b (n + 1) : ℂ) * μ * S (n + 1) = z * S n := by
         rw [hμ]; field_simp [hb' n]
       have hrec' : (b (n + 2) : ℂ) * S (n + 2) = S (n + 1) * (z + β) := by

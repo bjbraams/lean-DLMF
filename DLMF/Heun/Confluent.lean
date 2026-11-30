@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic.Equation
+public import DLMFMathlib.Analysis.ODE.Singularities
+public import DLMF.Heun.Basic.Definitions
+import DLMF.Heun.Basic.Equation
+import Mathlib.Topology.Algebra.Module.PerfectSpace
 
 /-!
 # Confluent forms of Heun's equation (DLMF §31.12)

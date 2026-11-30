@@ -5,16 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Calculus.ProlateCoordinates
-public import DLMF.Spheroidal.Basic
+public import DLMFMathlib.Analysis.Calculus.OrthogonalCoordinates
 
 /-!
 # Prolate spheroidal separation of Helmholtz's equation
 
-The radial and angular equations use the same algebraic expression on their
-respective domains, with the prolate sign of the spectral term. Source:
-Kristensson, *Second Order Differential Equations*, Chapter 8, §8.6,
-pp. 159–161.
+Kristensson, *Second Order Differential Equations*, Chapter 8, §8.6, pp. 159–161. In prolate
+spheroidal coordinates `(ξ, η, φ)` with `ξ > 1`, `-1 < η < 1`, the product
+`R(ξ) S(η) e^{imφ}` solves `Δu + k²u = 0` when `R` and `S` solve the radial and angular prolate
+spheroidal equations with separation constant `λ`. Both equations use the same algebraic
+expression on their respective domains, with the prolate sign of the spectral term `c²k²η²`.
+
+## Main results
+
+* `helmholtz_prolate_product`: the separated prolate mode solves the Helmholtz equation,
+  admitted.
 -/
 
 public noncomputable section

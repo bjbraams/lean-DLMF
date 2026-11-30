@@ -8,8 +8,12 @@ module
 import TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification
 
 public import DLMF.Weierstrass.Basic.Invariants
-public import DLMF.Weierstrass.Basic.LatticesAndSigma
-public import DLMFMathlib.NumberTheory.ModularForms.KleinJSurjective
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Weierstrass.Basic.LatticesAndSigma
+import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.Normed.Module.Connected
 
 /-!
 # Weierstrass elliptic functions and lattice invariants
@@ -32,8 +36,8 @@ facts (Liouville's theorem, pole orders) needed to prove them.
 * `latticeDiscriminant_ne_zero'`: the discriminant of every lattice is nonzero.
 * `invariants_roots_eq_of_lattice_eq`: `g₂`, `g₃` and `{e₁, e₂, e₃}` depend only on the lattice.
 * `invariants_scale`: scaling of the invariants (DLMF §23.10(iv)).
-* `exists_periodPair_invariants`, `lattice_eq_of_invariants_eq`: every pair `g₂, g₃` with
-  `g₂³ ≠ 27g₃²` comes from exactly one lattice (DLMF §23.3(i)).
+* `lattice_eq_of_invariants_eq`: with TauCeti's `PeriodPair.exists_g₂_g₃_eq`, every pair
+  `g₂, g₃` with `g₂³ ≠ 27g₃²` comes from exactly one lattice (DLMF §23.3(i)).
 * `weierstrassPInvariants_eq`: DLMF 23.3.8, `℘(z; g₂, g₃) = ℘(z|𝕃)`.
 * `exists_entire_weierstrassSigmaInvariants`: `σ(z; g₂, g₃)` is entire in `(z, g₂, g₃)`.
 
@@ -41,11 +45,10 @@ facts (Liouville's theorem, pole orders) needed to prove them.
 
 Source references are collected in `DLMF.Weierstrass.Basic`.
 
-
 ## Upstream results
 
-The proof of `DLMF.Weierstrass.exists_periodPair_invariants` uses `PeriodPair.exists_g₂_g₃_eq`
-from `TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification`.
+The existence half of DLMF §23.3(i) is TauCeti's uniformization theorem
+`PeriodPair.exists_g₂_g₃_eq` (`TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification`).
 
 -/
 
@@ -274,7 +277,7 @@ namespace HalfPeriods
 
 variable (H : HalfPeriods)
 
-/-- Formula under the stated hypotheses: `2 * H.halfPeriod j ∈ H.lattice`. -/
+/-- Twice each half-period `ω_j`, `j = 1, 2, 3`, lies in the lattice `𝕃` (DLMF §23.2(i)). -/
 theorem two_mul_halfPeriod_mem {j : ℕ} (hj : j ∈ ({1, 2, 3} : Finset ℕ)) :
     2 * H.halfPeriod j ∈ H.lattice := by
   simp only [Finset.mem_insert, Finset.mem_singleton] at hj
@@ -579,15 +582,14 @@ end HalfPeriods
 
 /-! ### The invariants form `℘(z; g₂, g₃)` (DLMF 23.3.8) -/
 
-/-- Identity under the stated parameter and domain assumptions: `L.G n = L'.G n`. -/
+/-- The lattice sums `G n = ∑' w⁻ⁿ` depend only on the lattice, not on the chosen period pair. -/
 theorem G_eq_of_lattice_eq (L L' : PeriodPair) (h : L.lattice = L'.lattice) (n : ℕ) :
     L.G n = L'.G n := by
   simp only [PeriodPair.G]
   rw [← (Equiv.subtypeEquivRight (fun x => by rw [h]) : L.lattice ≃ L'.lattice).tsum_eq]
   rfl
 
-/-- Identity under the stated parameter and domain assumptions: `(halfPeriodsOf L).lattice =
-L.lattice`. -/
+/-- The half-period data `halfPeriodsOf L` built from a period pair generate the same lattice. -/
 theorem halfPeriodsOf_lattice (L : PeriodPair) : (halfPeriodsOf L).lattice = L.lattice := by
   unfold halfPeriodsOf
   split_ifs with h
@@ -648,13 +650,10 @@ private theorem G_ofTau_eq_tsum_eisSummand (τ : ℍ) (k : ℕ) :
   simp [L, HalfPeriods.periodPair, _root_.zpow_neg, zpow_natCast]
   ring_nf
 
-/-- `B₆ = 1/42`. -/
-private lemma bernoulli_six : bernoulli 6 = 1 / 42 := by decide +kernel
-
 /-- `ζ(6) = π⁶/945`. -/
 theorem riemannZeta_six_eq_pi_pow : riemannZeta 6 = π ^ 6 / 945 := by
   have := riemannZeta_two_mul_nat (k := 3) (by norm_num)
-  norm_num [bernoulli_six, Nat.factorial] at this
+  norm_num [show bernoulli 6 = 1 / 42 by decide +kernel, Nat.factorial] at this
   rw [this]; ring
 
 /-- `G_k(ℤ + ℤτ) = 2ζ(k)E_k(τ)` with Mathlib's normalised Eisenstein series. -/
@@ -667,14 +666,6 @@ theorem G_ofTau_eq_two_mul_riemannZeta_mul_E (τ : ℍ) {k : ℕ} (hk : 3 ≤ k)
   ring
 
 end Discriminant
-open ModularForm EisensteinSeries UpperHalfPlane in
-/-- DLMF §23.3(i): if `g₂³ ≠ 27g₃²` there is a lattice with invariants `g₂, g₃`.  Proved from the
-surjectivity of the modular invariant `E₄³/(E₄³ - E₆²)` and the homogeneity of the invariants. -/
-@[dlmf 23.3.i]
-theorem exists_periodPair_invariants (g₂ g₃ : ℂ) (h : g₂ ^ 3 - 27 * g₃ ^ 2 ≠ 0) :
-    ∃ L : PeriodPair, L.g₂ = g₂ ∧ L.g₃ = g₃ := by
-  apply_rules [PeriodPair.exists_g₂_g₃_eq]
-
 
 section Uniqueness
 open Filter Topology
@@ -846,30 +837,28 @@ theorem lattice_eq_of_invariants_eq (L L' : PeriodPair) (h₂ : L.g₂ = L'.g₂
   le_antisymm (lattice_le_of_invariants L L' h₂ h₃)
     (lattice_le_of_invariants L' L h₂.symm h₃.symm)
 
-/-- Identity under the stated parameter and domain assumptions: `(periodPairOfInvariants g₂ g₃).g₂
-= g₂ ∧ (periodPairOfInvariants g₂ g₃).g₃ = g₃`. -/
+/-- If `g₂³ ≠ 27g₃²`, the chosen lattice `periodPairOfInvariants g₂ g₃` has invariants `g₂` and
+`g₃` (DLMF §23.3(i)). -/
 theorem periodPairOfInvariants_spec (g₂ g₃ : ℂ) (h : g₂ ^ 3 - 27 * g₃ ^ 2 ≠ 0) :
     (periodPairOfInvariants g₂ g₃).g₂ = g₂ ∧ (periodPairOfInvariants g₂ g₃).g₃ = g₃ := by
   unfold periodPairOfInvariants
-  exact Classical.epsilon_spec (exists_periodPair_invariants g₂ g₃ h)
+  exact Classical.epsilon_spec (PeriodPair.exists_g₂_g₃_eq h)
 
-/-- Identity under the stated parameter and domain assumptions: `℘[L] z = ℘[L'] z`. -/
+/-- `℘` depends only on the lattice, not on the chosen period pair. -/
 theorem weierstrassP_eq_of_lattice_eq (L L' : PeriodPair) (h : L.lattice = L'.lattice)
     (z : ℂ) : ℘[L] z = ℘[L'] z := by
   simp only [PeriodPair.weierstrassP]
   rw [← (Equiv.subtypeEquivRight (fun x => by rw [h]) : L.lattice ≃ L'.lattice).tsum_eq]
   rfl
 
-/-- Identity under the stated parameter and domain assumptions: `weierstrassZeta L z =
-weierstrassZeta L' z`. -/
+/-- `ζ` depends only on the lattice, not on the chosen period pair. -/
 theorem weierstrassZeta_eq_of_lattice_eq (L L' : PeriodPair) (h : L.lattice = L'.lattice)
     (z : ℂ) : weierstrassZeta L z = weierstrassZeta L' z := by
   simp only [weierstrassZeta]
   rw [← (Equiv.subtypeEquivRight (fun x => by rw [h]) : L.lattice ≃ L'.lattice).tsum_eq]
   rfl
 
-/-- Identity under the stated parameter and domain assumptions: `weierstrassSigma L z =
-weierstrassSigma L' z`. -/
+/-- `σ` depends only on the lattice, not on the chosen period pair. -/
 private lemma weierstrassSigma_eq_of_lattice_eq (L L' : PeriodPair) (h : L.lattice = L'.lattice)
     (z : ℂ) : weierstrassSigma L z = weierstrassSigma L' z := by
   simp only [weierstrassSigma]

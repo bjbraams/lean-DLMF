@@ -5,14 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Algebra.Order.Field.Power
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Normed.Group.InfiniteSum
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 /-!
 # Convergent evaluation of formal power series
@@ -49,7 +46,7 @@ finite-dimensional over `ℝ` (for example `ℂ`), because there `HasSum` implie
 convergence; multiplicativity uses Mathlib's absolutely convergent Cauchy-product theorem.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 
@@ -63,8 +60,12 @@ variable [CommSemiring R] [NormedRing A] [Algebra R A]
 
 /-- The monomial series of `P` evaluated at `x` has sum `s`: `∑ₙ (coeff n P) xⁿ = s`, with the
 coefficients mapped into `A` by `algebraMap R A`. -/
-def HasSumAt (P : PowerSeries R) (x s : A) : Prop :=
+@[expose] def HasSumAt (P : PowerSeries R) (x s : A) : Prop :=
   HasSum (fun n ↦ algebraMap R A (coeff n P) * x ^ n) s
+
+/-- The defining property of `HasSumAt`. -/
+theorem hasSumAt_iff {P : PowerSeries R} {x s : A} :
+    HasSumAt P x s ↔ HasSum (fun n ↦ algebraMap R A (coeff n P) * x ^ n) s := Iff.rfl
 
 /-- For integer power series the coefficients enter through the integer cast. -/
 theorem hasSumAt_int_iff {P : PowerSeries ℤ} {x s : A} :
@@ -202,7 +203,7 @@ lemma hasSumAt_one_sub_X_pow [CommRing R] [NormedCommRing A] [Algebra R A] [Norm
 /-- The integer power series with coefficient `1` in degrees divisible by `k` and `0`
 elsewhere. For positive `k` it is the geometric series `∑_{j ≥ 0} X^{kj}`; for `k = 0`
 it is the constant series `1`. -/
-def geomSeriesOnMultiples (k : ℕ) : PowerSeries ℤ :=
+@[expose] def geomSeriesOnMultiples (k : ℕ) : PowerSeries ℤ :=
   PowerSeries.mk fun n ↦ if k ∣ n then 1 else 0
 
 /-- `(∑_j X^{kj}) (1 - X^k) = 1` for `k ≥ 1`. -/

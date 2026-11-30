@@ -6,14 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.NumberTheory.Bernoulli
-public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 import DLMFMathlib.Algebra.Polynomial.CentralFactorial
 import Mathlib.Algebra.Polynomial.Basis
 import DLMFMathlib.Algebra.Polynomial.Antiderivative
 import DLMFMathlib.Algebra.Polynomial.FiniteDifference
 import Mathlib.Algebra.CharZero.Infinite
-import Mathlib.Tactic
 
 /-!
 # Bernoulli moments in factorial bases

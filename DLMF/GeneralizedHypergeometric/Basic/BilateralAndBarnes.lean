@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+public import DLMF.GeneralizedHypergeometric.Basic.ParametersAndSeries
+public import DLMF.Core.Basic
 
 /-!
 # Bilateral series and logarithmic Barnes integrals

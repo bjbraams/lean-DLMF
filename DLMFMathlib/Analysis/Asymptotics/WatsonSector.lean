@@ -5,9 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.Watson
-public import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import Mathlib.Analysis.Complex.CauchyIntegral
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Watson's lemma in a sector
@@ -28,7 +32,7 @@ The Laplace transform `∫₀^∞ e^{-zt} F(t) dt` has the asymptotic expansion 
 * `hasAsymptoticExpansion_integral_cexp_smul_sector`: Watson's lemma in a sector.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -139,12 +143,7 @@ theorem integral_cpow_mul_cexp_neg_mul_Ioi {s z : ℂ} (hs : 0 < s.re) (hz : 0 <
       _).differentiableWithinAt
   have hfreq : ∃ᶠ w in 𝓝[≠] (1 : ℂ), I w = Complex.Gamma s * w ^ (-s) := by
     have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (1 : ℝ)) (𝓝[≠] (1 : ℂ)) := by
-      apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-      · have := (continuous_ofReal.tendsto (1 : ℝ)).mono_left
-          (nhdsWithin_le_nhds (s := ({1}ᶜ : Set ℝ)))
-        rwa [ofReal_one] at this
-      · filter_upwards [self_mem_nhdsWithin] with r hr
-        simpa using hr
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     apply ht.frequently
     apply Eventually.frequently
     filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one' ℝ))] with r hr
@@ -155,8 +154,12 @@ theorem integral_cpow_mul_cexp_neg_mul_Ioi {s z : ℂ} (hs : 0 < s.re) (hz : 0 <
 namespace Asymptotics
 
 /-- The filter `z → ∞` within the closed sector `δ |z| ≤ re z`, that is `|arg z| ≤ arccos δ`. -/
-def sectorAtTop (δ : ℝ) : Filter ℂ :=
+@[expose] def sectorAtTop (δ : ℝ) : Filter ℂ :=
   comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z : ℂ | δ * ‖z‖ ≤ z.re}
+
+/-- The sector filter is the filter `‖z‖ → ∞` restricted to `δ ‖z‖ ≤ re z`. -/
+theorem sectorAtTop_def (δ : ℝ) :
+    sectorAtTop δ = comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z : ℂ | δ * ‖z‖ ≤ z.re} := rfl
 
 /-- The stated relation follows from the given hypotheses: `∀ᶠ z in sectorAtTop δ, p z`. -/
 theorem eventually_sectorAtTop {δ : ℝ} {p : ℂ → Prop} {R : ℝ}

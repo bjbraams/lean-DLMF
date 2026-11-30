@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.FirstKindProperties
-public import DLMF.Lame.Basic
+public import DLMF.Legendre.Basic.Functions
+public import DLMF.Lame.Basic.SpectralData
 
 /-!
 # Lamé functions: integral equations (DLMF §29.8)

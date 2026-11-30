@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
+
 public import DLMF.JacobiElliptic.ModulusInversion
 import DLMFMathlib.Analysis.Asymptotics.SparsePowerSeries
-import Mathlib.Tactic
 
 /-!
 # Bounds for real theta constants

@@ -5,8 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Associated
-public import DLMF.Legendre.Laplace
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.Associated.BoundaryAndConnections
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Integer
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Hypergeometric.FurtherTransformations.Cubic
+import DLMF.Hypergeometric.ArgumentContinuation
+import ComplexAnalysis.HalfPlane
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Ferrers and associated Legendre connection formulas

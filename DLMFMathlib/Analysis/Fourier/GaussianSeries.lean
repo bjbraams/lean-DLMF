@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
-public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+import Mathlib.Analysis.PSeries
 
 /-!
 # Absolute convergence of complex Gaussian series
@@ -20,7 +22,7 @@ including arbitrary complex linear and constant terms.
   has negative real part is absolutely summable over the integers.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Asymptotics
 

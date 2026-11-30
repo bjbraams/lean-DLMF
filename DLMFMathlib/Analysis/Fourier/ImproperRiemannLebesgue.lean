@@ -5,19 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.UniformSpace.UniformConvergence
 
 /-!
 # Riemann–Lebesgue limits for uniformly convergent improper cutoffs
 
 Olver, *Asymptotics and Special Functions*, Chapter 3, Theorem 4.1,
-pp. 73–74, synopsis O-3.03. A finite family of intervals allows independent
+pp. 73–74. A finite family of intervals allows independent
 excision of both endpoints and every interior improper point.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory Complex
 open scoped Topology
@@ -25,7 +23,7 @@ open scoped Topology
 namespace Complex
 
 /-- Uniform ordinary-improper convergence at finitely many endpoints preserves the
-Riemann–Lebesgue limit. Olver, Chapter 3, Theorem 4.1, synopsis O-3.03.
+Riemann–Lebesgue limit. Olver, Chapter 3, Theorem 4.1.
 No absolute integrability of the full improper amplitude is imposed. -/
 theorem tendsto_zero_of_uniform_improper_fourier_cutoffs {ι : Type*}
     {l : Filter ι} [l.NeBot] {m : ℕ} {a b : ι → Fin m → ℝ}

@@ -5,10 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Integrals.Watson
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import DLMFMathlib.Analysis.Integral.LaplaceConvergence
+public import DLMF.AsymptoticApproximations.Integrals.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.AsymptoticApproximations.Integrals.Watson
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Complex.LaplaceInversion
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Inverse Laplace expansions with complex exponents
@@ -102,7 +106,7 @@ theorem exists_inverseLaplace_hasExpansion' {Q : ℂ → ℂ} {a α : ℕ → �
     convert HasDerivAt.fun_sum (fun s (_ : s ∈ range N) =>
       (((hasDerivAt_id z).cpow_const (c := -α s) (Or.inl (hc.trans_le hz))).const_mul
         (Gamma (α s) * a s))) using 1 <;>
-      simp only [R, P, mul_one, id_eq]
+      simp only [P, mul_one, id_eq]
     apply Finset.sum_congr rfl
     intro s _
     ring

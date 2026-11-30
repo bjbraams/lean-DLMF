@@ -17,6 +17,8 @@ public import DLMF.OrthogonalPolynomials.Basic.QFamilies
 public import DLMF.OrthogonalPolynomials.Basic.AskeyWilsonEquation
 public import DLMF.OrthogonalPolynomials.Basic.RogersEquation
 public import DLMF.OrthogonalPolynomials.Basic.Associated
+public import DLMF.OrthogonalPolynomials.Basic.Multivariate
+public import DLMF.OrthogonalPolynomials.Basic.UnitCircle
 
 /-!
 # Orthogonal polynomials: the foundational layer
@@ -39,6 +41,9 @@ The foundational entry point for orthogonal polynomials (DLMF Chapter 18).
   Laurent inversion and analyticity (DLMF §18.28(ii)).
 * `OrthogonalPolynomials.Basic.RogersEquation`: the Rogers spectral equation, Laurent inversion
   and analyticity (DLMF §18.28(v)).
-* `OrthogonalPolynomials.Basic.Associated`: associated, Bessel and Pollaczek polynomials
-  (DLMF §§18.30, 18.34, 18.35).
+* `OrthogonalPolynomials.Basic.Associated`: associated, Bessel and Pollaczek polynomials, Freud
+  weights, Morse functions and exceptional polynomials (DLMF §§18.30, 18.32, 18.34–18.36).
+* `OrthogonalPolynomials.Basic.Multivariate`: disk and triangle polynomials (DLMF §18.37).
+* `OrthogonalPolynomials.Basic.UnitCircle`: orthogonal polynomials on the unit circle, Verblunsky
+  coefficients and the Szegő–Askey polynomials (DLMF §18.33).
 -/

@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Tactic.Linarith
+import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+import Mathlib.Topology.Order.T5
 
 /-!
 # First positive zeros from a sign change

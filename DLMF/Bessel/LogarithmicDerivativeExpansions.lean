@@ -5,15 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.LogarithmicMonodromy
-import DLMF.Core.SectorLimits
+public import DLMF.Bessel.LogarithmicAsymptotics
 import DLMFMathlib.Analysis.Complex.StripDerivatives
+import DLMF.Bessel.Basic.LogarithmicCalculus
 
 /-!
 # Differentiated lifted Hankel expansions
 
 Olver, *Asymptotics and Special Functions*, Chapter 7, §5,
-pp. 239–241, synopsis O-7.07. Partial sums include the exact exponential
+pp. 239–241. Partial sums include the exact exponential
 prefactor. Differentiating in the logarithmic coordinate supplies one factor
 `exp(w)` relative to differentiating in the original argument.
 A fixed-radius Cauchy estimate controls the derivative of the normalized entire remainder
@@ -29,7 +29,7 @@ namespace DLMF.Bessel
 
 /-- Termwise differentiated Hankel expansions on the full lifted sectors, to every finite
 order. The `j=0` and `j=1` estimates give both the original and first derivative expansions.
-Olver, Chapter 7, §5, pp. 239–241, synopsis O-7.07. -/
+Olver, Chapter 7, §5, pp. 239–241. -/
 theorem isBigO_hankelOnLog_derivative_remainder (ν : ℂ) (first : Bool) {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < 3 * π / 2) (N j : ℕ) (hj : j ≤ 1) :
     let sign : ℂ := if first then 1 else -1

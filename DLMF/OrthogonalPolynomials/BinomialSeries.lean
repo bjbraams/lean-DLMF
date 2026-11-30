@@ -5,13 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Classical
 public import Mathlib.RingTheory.PowerSeries.Derivative
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Hypergeometric.EulerIntegral
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Data.Nat.Choose.Cast
 
 /-!
 # Products of binomial series
 
-`binomSeries a = ∑ (a)_n / n! Xⁿ` is the formal binomial series `(1 - X)^{-a}`. It satisfies
+`binomialPowerSeries a = ∑ (a)_n / n! Xⁿ` is the formal binomial series `(1 - X)^{-a}`. It satisfies
 `(1 - X) G' = a G` and `G_a G_b = G_{a+b}` (Chu–Vandermonde). The product
 `binomProductSeries a b u = G_a(uX) G_b(X/u)` satisfies a first-order differential equation,
 which gives a three-term recurrence for its coefficients. The coefficients are therefore
@@ -21,14 +26,14 @@ the coefficient series sums to `(1 - u z)^{-a} (1 - z/u)^{-b}`.
 
 ## Main definitions
 
-* `binomSeries`: the formal binomial series `(1 - X)^{-λ} = ∑ (λ)_n / n! Xⁿ`.
+* `binomialPowerSeries`: the formal binomial series `(1 - X)^{-λ} = ∑ (λ)_n / n! Xⁿ`.
 * `binomProductSeries`: the product `G_a(uX) G_b(X/u)` of two rescaled binomial series.
 
 ## Main results
 
-* `coeff_binomSeries`, `one_sub_X_mul_derivative_binomSeries`: coefficients and the
+* `coeff_binomialPowerSeries`, `one_sub_X_mul_derivative_binomialPowerSeries`: coefficients and the
   differential equation `(1 - X) G' = λ G`.
-* `binomSeries_mul`: `G_λ G_μ = G_{λ+μ}` (Chu–Vandermonde).
+* `binomialPowerSeries_mul`: `G_λ G_μ = G_{λ+μ}` (Chu–Vandermonde).
 * `summable_norm_pochhammer_div_factorial_mul_pow`: absolute convergence in the open unit disk.
 * `binomProductSeries_ode`, `coeff_binomProductSeries_recurrence`: the differential equation
   of the product and the three-term recurrence of its coefficients.
@@ -50,25 +55,32 @@ namespace DLMF.OrthogonalPolynomials
 open PowerSeries in
 /-- The binomial series `(1 - X)^{-λ} = ∑ (λ)_n / n! Xⁿ` as a formal power series. -/
 @[expose]
-def binomSeries (lam : ℂ) : PowerSeries ℂ := PowerSeries.mk fun n => pochhammer lam n /
+def binomialPowerSeries (lam : ℂ) : PowerSeries ℂ := PowerSeries.mk fun n => pochhammer lam n /
     (n.factorial : ℂ)
 
 open PowerSeries in
+/-- `binomialPowerSeries` unfolds to its defining formula. -/
+theorem binomialPowerSeries_def (lam : ℂ) :
+    binomialPowerSeries lam =
+      PowerSeries.mk fun n => pochhammer lam n /
+          (n.factorial : ℂ) := rfl
+
+open PowerSeries in
 /-- Coefficients of the binomial series. -/
-theorem coeff_binomSeries (lam : ℂ) (n : ℕ) :
-    coeff n (binomSeries lam) = pochhammer lam n / (n.factorial : ℂ) := by
-  simp [binomSeries]
+theorem coeff_binomialPowerSeries (lam : ℂ) (n : ℕ) :
+    coeff n (binomialPowerSeries lam) = pochhammer lam n / (n.factorial : ℂ) := by
+  simp [binomialPowerSeries]
 
 open PowerSeries in
 /-- The binomial series satisfies `(1 - X) G' = λ G`. -/
-theorem one_sub_X_mul_derivative_binomSeries (lam : ℂ) :
-    (1 - X) * d⁄dX (binomSeries lam) = C lam * binomSeries lam := by
+theorem one_sub_X_mul_derivative_binomialPowerSeries (lam : ℂ) :
+    (1 - X) * d⁄dX (binomialPowerSeries lam) = C lam * binomialPowerSeries lam := by
   ext n
-  rw [sub_mul, one_mul, map_sub, coeff_C_mul, coeff_derivative, coeff_binomSeries,
-    coeff_binomSeries]
+  rw [sub_mul, one_mul, map_sub, coeff_C_mul, coeff_derivative, coeff_binomialPowerSeries,
+    coeff_binomialPowerSeries]
   rcases n with _ | n
   · simp [pochhammer_succ, pochhammer_zero]
-  · rw [coeff_succ_X_mul, coeff_derivative, coeff_binomSeries, pochhammer_succ lam (n + 1),
+  · rw [coeff_succ_X_mul, coeff_derivative, coeff_binomialPowerSeries, pochhammer_succ lam (n + 1),
       pochhammer_succ lam n]
     have h1 : ((n + 1 : ℕ) ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
     have h2 : ((n : ℕ) ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
@@ -90,10 +102,10 @@ theorem derivative_rescale (a : ℂ) (f : PowerSeries ℂ) :
 
 open PowerSeries in
 /-- The rescaled binomial series satisfies `(1 - aX) G' = a λ G`. -/
-theorem one_sub_mul_derivative_rescale_binomSeries (lam a : ℂ) :
-    (1 - C a * X) * d⁄dX (rescale a (binomSeries lam)) =
-      C (a * lam) * rescale a (binomSeries lam) := by
-  have h := congrArg (rescale a) (one_sub_X_mul_derivative_binomSeries lam)
+theorem one_sub_mul_derivative_rescale_binomialPowerSeries (lam a : ℂ) :
+    (1 - C a * X) * d⁄dX (rescale a (binomialPowerSeries lam)) =
+      C (a * lam) * rescale a (binomialPowerSeries lam) := by
+  have h := congrArg (rescale a) (one_sub_X_mul_derivative_binomialPowerSeries lam)
   rw [map_mul, map_mul, map_sub, map_one, rescale_X] at h
   have hC : rescale a (C lam) = C lam := by
     ext n; rcases n with _ | n <;> simp [coeff_rescale, coeff_C]
@@ -103,14 +115,14 @@ theorem one_sub_mul_derivative_rescale_binomSeries (lam a : ℂ) :
 
 open PowerSeries in
 /-- `G_λ G_μ = G_{λ+μ}` (Chu–Vandermonde). -/
-theorem binomSeries_mul (lam μ : ℂ) :
-    binomSeries lam * binomSeries μ = binomSeries (lam + μ) := by
+theorem binomialPowerSeries_mul (lam μ : ℂ) :
+    binomialPowerSeries lam * binomialPowerSeries μ = binomialPowerSeries (lam + μ) := by
   ext n
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, coeff_binomSeries,
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, coeff_binomialPowerSeries,
     ← pochhammer_add_binomial_sum, Finset.sum_div]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  simp only [coeff_binomSeries]
+  simp only [coeff_binomialPowerSeries]
   rw [Nat.cast_choose ℂ hkn]
   have h1 : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   have h2 : ((n - k).factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
@@ -119,11 +131,11 @@ theorem binomSeries_mul (lam μ : ℂ) :
 
 open PowerSeries in
 /-- `(1 - aX) G_1(aX) = 1`: the geometric series. -/
-theorem one_sub_mul_rescale_binomSeries_one (a : ℂ) :
-    (1 - C a * X) * rescale a (binomSeries 1) = 1 := by
-  have hG : binomSeries 1 = mk fun _ => (1 : ℂ) := by
+theorem one_sub_mul_rescale_binomialPowerSeries_one (a : ℂ) :
+    (1 - C a * X) * rescale a (binomialPowerSeries 1) = 1 := by
+  have hG : binomialPowerSeries 1 = mk fun _ => (1 : ℂ) := by
     ext n
-    rw [coeff_binomSeries, coeff_mk, pochhammer_nat_one]
+    rw [coeff_binomialPowerSeries, coeff_mk, pochhammer_nat_one]
     exact div_self (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))
   ext n
   rw [hG, rescale_mk, sub_mul, one_mul, map_sub, mul_assoc, coeff_C_mul]
@@ -163,17 +175,23 @@ open PowerSeries in
 /-- The product `G_a(uX) G_b(X/u)` of two rescaled binomial series. -/
 @[expose]
 def binomProductSeries (a b u : ℂ) : PowerSeries ℂ :=
-  rescale u (binomSeries a) * rescale u⁻¹ (binomSeries b)
+  rescale u (binomialPowerSeries a) * rescale u⁻¹ (binomialPowerSeries b)
+
+open PowerSeries in
+/-- `binomProductSeries` unfolds to its defining formula. -/
+theorem binomProductSeries_def (a b u : ℂ) :
+    binomProductSeries a b u =
+      rescale u (binomialPowerSeries a) * rescale u⁻¹ (binomialPowerSeries b) := rfl
 
 open PowerSeries in
 /-- The differential equation of `G_a(uX) G_b(X/u)`. -/
 theorem binomProductSeries_ode (a b : ℂ) {u : ℂ} (hu : u ≠ 0) :
     (1 - C (u + u⁻¹) * X + X ^ 2) * d⁄dX (binomProductSeries a b u) =
       (C (a * u + b * u⁻¹) - C (a + b) * X) * binomProductSeries a b u := by
-  have hA := one_sub_mul_derivative_rescale_binomSeries a u
-  have hB := one_sub_mul_derivative_rescale_binomSeries b u⁻¹
-  set A := rescale u (binomSeries a)
-  set B := rescale u⁻¹ (binomSeries b)
+  have hA := one_sub_mul_derivative_rescale_binomialPowerSeries a u
+  have hB := one_sub_mul_derivative_rescale_binomialPowerSeries b u⁻¹
+  set A := rescale u (binomialPowerSeries a)
+  set B := rescale u⁻¹ (binomialPowerSeries b)
   have this : C u * C u⁻¹ = (1 : PowerSeries ℂ) := by rw [← map_mul, mul_inv_cancel₀ hu, map_one]
   unfold binomProductSeries
   rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
@@ -208,13 +226,13 @@ theorem coeff_binomProductSeries_recurrence (a b : ℂ) {u : ℂ} (hu : u ≠ 0)
 open PowerSeries in
 /-- The constant coefficient of `G_a(uX) G_b(X/u)`. -/
 theorem coeff_zero_binomProductSeries (a b u : ℂ) : coeff 0 (binomProductSeries a b u) = 1 := by
-  simp [binomProductSeries, coeff_mul, coeff_rescale, coeff_binomSeries, pochhammer_zero]
+  simp [binomProductSeries, coeff_mul, coeff_rescale, coeff_binomialPowerSeries, pochhammer_zero]
 
 open PowerSeries in
 /-- The linear coefficient of `G_a(uX) G_b(X/u)`. -/
 theorem coeff_one_binomProductSeries (a b u : ℂ) :
     coeff 1 (binomProductSeries a b u) = a * u + b * u⁻¹ := by
-  simp [binomProductSeries, coeff_mul, coeff_rescale, coeff_binomSeries,
+  simp [binomProductSeries, coeff_mul, coeff_rescale, coeff_binomialPowerSeries,
     Finset.Nat.antidiagonal_succ, pochhammer_succ, pochhammer_zero]
   ring
 
@@ -245,7 +263,7 @@ theorem coeff_binomProductSeries (a b u : ℂ) (n : ℕ) :
         (u ^ k * u⁻¹ ^ (n - k)) := by
   rw [binomProductSeries, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   refine Finset.sum_congr rfl fun k _ => ?_
-  simp only [coeff_rescale, coeff_binomSeries]
+  simp only [coeff_rescale, coeff_binomialPowerSeries]
   ring
 
 open PowerSeries in
@@ -268,7 +286,7 @@ theorem hasSum_coeff_binomProductSeries_mul_pow (a b : ℂ) {u z : ℂ} (h1 : �
     rw [binomProductSeries, coeff_mul, Finset.sum_mul]
     refine Finset.sum_congr rfl fun ij hij => ?_
     rw [Finset.mem_antidiagonal] at hij
-    simp only [coeff_rescale, coeff_binomSeries, hf, hg, mul_pow]
+    simp only [coeff_rescale, coeff_binomialPowerSeries, hf, hg, mul_pow]
     rw [← hij, pow_add]
     ring
   simpa only [hcoeff] using hsum

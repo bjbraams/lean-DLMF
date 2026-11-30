@@ -5,11 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Basic.LerchProperties
-public import DLMF.Gamma.MellinBarnes
-public import DLMFMathlib.Analysis.Fourier.HorizontalStrip
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
-public import DLMFMathlib.Analysis.Complex.IdentityTheoremStrip
+public import DLMF.Zeta.Basic.LerchContinuation
+import DLMF.Zeta.Basic.LerchProperties
+import DLMF.Gamma.MellinBarnes
+import DLMFMathlib.Analysis.Fourier.HorizontalStrip
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
+import TauCeti.Analysis.SpecialFunctions.Complex.Arg
+import TauCeti.MeasureTheory.Integral.RpowLaplace
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.ComplexReal
+import TauCeti.MeasureTheory.Integral.Exp.Decay
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Analysis.Meromorphic.Complex
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # Mellin–Barnes representation of Lerch's transcendent
@@ -19,6 +27,20 @@ product decays at rate `π` along that line. Polynomial bounds for the remaining
 power give absolute convergence and holomorphy in the order and logarithmic argument.
 Mellin inversion first gives the formula in a half-plane of orders; analytic continuation
 then covers every complex order and the principal slit plane of arguments.
+
+## Main results
+
+* `kernel`, `value`: the Barnes kernel and the normalized Barnes integral.
+* `differentiableOn_value`, `differentiable_value_order`: holomorphy in the logarithmic argument
+  and in the order.
+* `lerchPhi_neg_exp_eq_value`: the Barnes representation on the logarithmic strip.
+* `lerchPhi_neg_eq_integral`: DLMF 25.14.8 with principal powers on the slit plane.
+
+## Upstream results
+
+`Complex.exp_mem_slitPlane_of_abs_im_lt` (`TauCeti.Analysis.SpecialFunctions.Complex.Arg`) and
+`TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi` (`TauCeti.MeasureTheory.Integral.RpowLaplace`)
+are used for the slit-plane membership and the Gamma kernel.
 -/
 
 public noncomputable section
@@ -34,10 +56,23 @@ def kernel (s a : ℂ) (σ y : ℝ) : ℂ :=
   Gamma (1 + ((σ : ℂ) + y * I)) * Gamma (-((σ : ℂ) + y * I)) *
     (a + ((σ : ℂ) + y * I)) ^ (-s)
 
+/-- The defining formula of `kernel`. -/
+theorem kernel_def (s a : ℂ) (σ y : ℝ) :
+    kernel s a σ y =
+    Gamma (1 + ((σ : ℂ) + y * I)) * Gamma (-((σ : ℂ) + y * I)) *
+        (a + ((σ : ℂ) + y * I)) ^ (-s) :=
+  rfl
+
 /-- The normalized Barnes integral as a function of the logarithm of its argument. -/
 @[expose]
 def value (s a : ℂ) (σ : ℝ) (w : ℂ) : ℂ :=
   1 / (2 * π) * ∫ y : ℝ, kernel s a σ y * exp (((σ : ℂ) + I * y) * w)
+
+/-- The defining formula of `value`. -/
+theorem value_def (s a : ℂ) (σ : ℝ) (w : ℂ) :
+    value s a σ w =
+      1 / (2 * π) * ∫ y : ℝ, kernel s a σ y * exp (((σ : ℂ) + I * y) * w) :=
+  rfl
 
 /-- The Barnes kernel is continuous along every admissible line. -/
 theorem continuous_kernel {a : ℂ} {σ : ℝ} (hσ0 : -1 < σ) (hσ1 : σ < 0)
@@ -124,13 +159,21 @@ def doubleKernel (s a : ℂ) (σ r x y : ℝ) : ℂ :=
     exp (((σ : ℂ) + y * I) * (r - x)) *
     ((x : ℂ) ^ (s - 1) * exp (-(a * x)))
 
+/-- The defining formula of `doubleKernel`. -/
+theorem doubleKernel_def (s a : ℂ) (σ r x y : ℝ) :
+    doubleKernel s a σ r x y =
+    (Gamma (1 + ((σ : ℂ) + y * I)) * Gamma (-((σ : ℂ) + y * I))) *
+        exp (((σ : ℂ) + y * I) * (r - x)) *
+        ((x : ℂ) ^ (s - 1) * exp (-(a * x))) :=
+  rfl
+
 /-- The two integrations in the initial half-plane are absolutely convergent. -/
 theorem integrable_doubleKernel {s a : ℂ} {σ : ℝ} (hσ0 : -1 < σ) (hσ1 : σ < 0)
     (haσ : 0 < a.re + σ) (hs : 0 < s.re) (r : ℝ) :
     Integrable (Function.uncurry (doubleKernel s a σ r))
       ((volume.restrict (Ioi (0 : ℝ))).prod volume) := by
   obtain ⟨C, hC, hG⟩ := DLMF.Gamma.exists_norm_Gamma_one_add_mul_Gamma_neg_le hσ0 hσ1
-  have hx := integrableOn_rpow_mul_exp_neg (σ := s.re) hs haσ
+  have hx := TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi (a := s.re) hs haσ
   have hy := TauCeti.integrable_exp_neg_mul_abs Real.pi_pos
   have hGamma : Continuous (fun y : ℝ =>
       Gamma (1 + ((σ : ℂ) + y * I)) * Gamma (-((σ : ℂ) + y * I))) := by
@@ -170,7 +213,7 @@ theorem integrable_doubleKernel {s a : ℂ} {σ : ℝ} (hσ0 : -1 < σ) (hσ1 : 
     _ = _ := by
       dsimp [Function.uncurry]
       rw [show σ * (r - x) = σ * r + -(σ * x) by ring, Real.exp_add,
-        show -((a.re + σ) * x) = -(a.re * x) + -(σ * x) by ring, Real.exp_add]
+        show -((a.re + σ) * x) = -(a.re * x) + -(σ * x) by ring, Real.exp_add, neg_mul a.re]
       ring
 
 /-- Integrating the Laplace variable first recovers the complex power in the Barnes kernel. -/
@@ -295,22 +338,9 @@ theorem lerchPhi_neg_exp_eq_value_of_neg {a : ℂ} {σ : ℝ}
     (show (0 : ℝ) < (1 : ℂ).re by norm_num)] with t ht
   exact lerchPhi_neg_exp_eq_value_of_re_pos hσ0 hσ1 haσ ht r
 
-/-- Exponentials whose imaginary part stays between `-π` and `π` avoid the negative ray. -/
-theorem exp_mem_slitPlane_of_abs_im_lt {w : ℂ} (hw : |w.im| < π) :
-    exp w ∈ slitPlane := by
-  by_cases him : w.im = 0
-  · left
-    rw [exp_re, him, Real.cos_zero, mul_one]
-    exact Real.exp_pos _
-  · right
-    rw [exp_im]
-    apply mul_ne_zero (Real.exp_ne_zero _)
-    intro h
-    exact him ((Real.sin_eq_zero_iff_of_lt_of_lt (abs_lt.mp hw).1 (abs_lt.mp hw).2).mp h)
-
 /-- The negated exponential avoids the principal Lerch cut throughout the logarithmic strip. -/
 theorem neg_exp_mem_slitOne {w : ℂ} (hw : |w.im| < π) : -exp w ∈ slitOne := by
-  rcases exp_mem_slitPlane_of_abs_im_lt hw with h | h
+  rcases Complex.exp_mem_slitPlane_of_abs_im_lt hw with h | h
   · right
     simp only [neg_re]
     linarith

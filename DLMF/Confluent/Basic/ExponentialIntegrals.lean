@@ -7,7 +7,6 @@ module
 
 public import DLMF.Confluent.Basic.IncompleteGamma
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Generalized exponential integral and real sine and cosine integrals
@@ -43,11 +42,21 @@ namespace DLMF.Confluent
 def expIntegralE (p z : ℂ) : ℂ :=
   z ^ (p - 1) * upperIncompleteGamma (1 - p) z
 
+/-- The defining formula of `expIntegralE`. -/
+theorem expIntegralE_def (p z : ℂ) :
+    expIntegralE p z =
+      z ^ (p - 1) * upperIncompleteGamma (1 - p) z := rfl
+
 /-- The entire function `Ein(x) = ∫₀ˣ (1 - e^{-t})/t dt` (DLMF 6.2.3), on the real line. -/
 @[expose,
   dlmf 6.2.E3]
 def Real.expIntegralEin (x : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, (1 - Real.exp (-t)) / t
+
+/-- The defining formula of `Real.expIntegralEin`. -/
+theorem Real.expIntegralEin_def (x : ℝ) :
+    Real.expIntegralEin x =
+      ∫ t in (0 : ℝ)..x, (1 - Real.exp (-t)) / t := rfl
 
 /-- The sine integral `Si(x) = ∫₀ˣ sin t / t dt` (DLMF 6.2.9). -/
 @[expose,
@@ -55,16 +64,29 @@ def Real.expIntegralEin (x : ℝ) : ℝ :=
 def Real.sinIntegral (x : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, Real.sinc t
 
+/-- The defining formula of `Real.sinIntegral`. -/
+theorem Real.sinIntegral_def (x : ℝ) : Real.sinIntegral x = ∫ t in (0 : ℝ)..x, Real.sinc t := rfl
+
 /-- The entire function `Cin(x) = ∫₀ˣ (1 - cos t)/t dt` (DLMF 6.2.12), on the real line. -/
 @[expose,
   dlmf 6.2.E12]
 def Real.cosIntegralCin (x : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, (1 - Real.cos t) / t
 
+/-- The defining formula of `Real.cosIntegralCin`. -/
+theorem Real.cosIntegralCin_def (x : ℝ) :
+    Real.cosIntegralCin x =
+      ∫ t in (0 : ℝ)..x, (1 - Real.cos t) / t := rfl
+
 /-- The cosine integral `Ci(x) = -Cin(x) + log x + γ` (DLMF 6.2.13), for `x > 0`. -/
 @[expose,
   dlmf 6.2.E13]
 def Real.cosIntegral (x : ℝ) : ℝ :=
   -Real.cosIntegralCin x + Real.log x + Real.eulerMascheroniConstant
+
+/-- The defining formula of `Real.cosIntegral`. -/
+theorem Real.cosIntegral_def (x : ℝ) :
+    Real.cosIntegral x =
+      -Real.cosIntegralCin x + Real.log x + Real.eulerMascheroniConstant := rfl
 
 end DLMF.Confluent

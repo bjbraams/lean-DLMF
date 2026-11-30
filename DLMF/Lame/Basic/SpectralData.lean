@@ -60,6 +60,13 @@ def Real.LameBoundary (k : ℝ) (odd0 oddK : Bool) (w : ℝ → ℝ) : Prop :=
     (if oddK then w (Real.completeEllipticKOfParameter (k ^ 2)) = 0 else
         deriv w (Real.completeEllipticKOfParameter (k ^ 2)) = 0)
 
+/-- `Real.LameBoundary` holds exactly when its defining condition holds. -/
+theorem Real.lameBoundary_iff (k : ℝ) (odd0 oddK : Bool) (w : ℝ → ℝ) :
+    Real.LameBoundary k odd0 oddK w ↔
+      (if odd0 then w 0 = 0 else deriv w 0 = 0) ∧
+        (if oddK then w (Real.completeEllipticKOfParameter (k ^ 2)) = 0 else
+            deriv w (Real.completeEllipticKOfParameter (k ^ 2)) = 0) := Iff.rfl
+
 /-- `w` is an eigenfunction of the Lamé problem with eigenvalue `h` and boundary types
 `odd0`, `oddK` (Table 29.3.2): a nonzero real solution of 29.2.1 satisfying the boundary
 conditions. -/
@@ -67,10 +74,19 @@ conditions. -/
 def Real.IsLameEigenfunction (h ν k : ℝ) (odd0 oddK : Bool) (w : ℝ → ℝ) : Prop :=
   Real.IsLameSolution h ν k w ∧ Real.LameBoundary k odd0 oddK w ∧ w ≠ 0
 
+/-- `Real.IsLameEigenfunction` holds exactly when its defining condition holds. -/
+theorem Real.isLameEigenfunction_iff (h ν k : ℝ) (odd0 oddK : Bool) (w : ℝ → ℝ) :
+    Real.IsLameEigenfunction h ν k odd0 oddK w ↔
+      Real.IsLameSolution h ν k w ∧ Real.LameBoundary k odd0 oddK w ∧ w ≠ 0 := Iff.rfl
+
 /-- The spectrum of the Lamé problem with boundary types `odd0`, `oddK` (§29.3(i)). -/
 @[expose]
 def Real.lameSpectrum (ν k : ℝ) (odd0 oddK : Bool) : Set ℝ :=
   {h | ∃ w, Real.IsLameEigenfunction h ν k odd0 oddK w}
+
+/-- The defining formula of `Real.lameSpectrum`. -/
+theorem Real.lameSpectrum_def (ν k : ℝ) (odd0 oddK : Bool) :
+    Real.lameSpectrum ν k odd0 oddK = {h | ∃ w, Real.IsLameEigenfunction h ν k odd0 oddK w} := rfl
 
 /-- `h` is the `j`th eigenvalue (counting from `0`) of the problem `odd0`, `oddK`: it lies in
 the spectrum and exactly `j` points of the spectrum lie below it. -/
@@ -78,6 +94,12 @@ the spectrum and exactly `j` points of the spectrum lie below it. -/
 def Real.IsNthLameEigenvalue (ν k : ℝ) (odd0 oddK : Bool) (j : ℕ) (h : ℝ) : Prop :=
   h ∈ Real.lameSpectrum ν k odd0 oddK ∧ (Real.lameSpectrum ν k odd0 oddK ∩ Set.Iio h).Finite ∧
     (Real.lameSpectrum ν k odd0 oddK ∩ Set.Iio h).ncard = j
+
+/-- `Real.IsNthLameEigenvalue` holds exactly when its defining condition holds. -/
+theorem Real.isNthLameEigenvalue_iff (ν k : ℝ) (odd0 oddK : Bool) (j : ℕ) (h : ℝ) :
+    Real.IsNthLameEigenvalue ν k odd0 oddK j h ↔
+      h ∈ Real.lameSpectrum ν k odd0 oddK ∧ (Real.lameSpectrum ν k odd0 oddK ∩ Set.Iio h).Finite ∧
+        (Real.lameSpectrum ν k odd0 oddK ∩ Set.Iio h).ncard = j := Iff.rfl
 
 /-- The `j`th eigenvalue of the Lamé problem with boundary types `odd0`, `oddK` (§29.3(i)),
 defined by choice as the unique `h` with `IsNthLameEigenvalue` (junk value `0` if there is
@@ -87,11 +109,21 @@ def Real.lameEigenvalue (ν k : ℝ) (odd0 oddK : Bool) (j : ℕ) : ℝ :=
   open Classical in
   if hx : ∃! h, Real.IsNthLameEigenvalue ν k odd0 oddK j h then hx.exists.choose else 0
 
+/-- The defining formula of `Real.lameEigenvalue`. -/
+theorem Real.lameEigenvalue_def (ν k : ℝ) (odd0 oddK : Bool) (j : ℕ) :
+    Real.lameEigenvalue ν k odd0 oddK j =
+      open Classical in
+      if hx : ∃! h, Real.IsNthLameEigenvalue ν k odd0 oddK j h then hx.exists.choose else 0 := rfl
+
 /-- The eigenvalue `a^m_ν(k²)` (DLMF §29.3(i), Table 29.3.1): `a^{2j}` is the `j`th eigenvalue
 of the problem `w'(0) = w'(K) = 0`, `a^{2j+1}` that of `w(0) = w'(K) = 0`. -/
 @[expose,
   dlmf 29.3.i]
 def Real.lameA (ν : ℝ) (m : ℕ) (k : ℝ) : ℝ := Real.lameEigenvalue ν k m.bodd false (m / 2)
+
+/-- The defining formula of `Real.lameA`. -/
+theorem Real.lameA_def (ν : ℝ) (m : ℕ) (k : ℝ) :
+    Real.lameA ν m k = Real.lameEigenvalue ν k m.bodd false (m / 2) := rfl
 
 /-- The eigenvalue `b^m_ν(k²)`, `m ≥ 1` (DLMF §29.3(i), Table 29.3.1): `b^{2j+1}` is the `j`th
 eigenvalue of the problem `w'(0) = w(K) = 0`, `b^{2j+2}` that of `w(0) = w(K) = 0`. The value
@@ -100,6 +132,10 @@ at `m = 0` is not used. -/
   dlmf 29.3.i]
 def Real.lameB (ν : ℝ) (m : ℕ) (k : ℝ) : ℝ :=
   Real.lameEigenvalue ν k (!m.bodd) true ((m - 1) / 2)
+
+/-- The defining formula of `Real.lameB`. -/
+theorem Real.lameB_def (ν : ℝ) (m : ℕ) (k : ℝ) :
+    Real.lameB ν m k = Real.lameEigenvalue ν k (!m.bodd) true ((m - 1) / 2) := rfl
 
 /-- `w` is the normalized `j`th eigenfunction of the problem `odd0`, `oddK`: an eigenfunction
 for `Real.lameEigenvalue ν k odd0 oddK j`, normalized by DLMF 29.3.18,
@@ -114,6 +150,16 @@ def Real.IsNormalizedLameEigenfunction (ν k : ℝ) (odd0 oddK : Bool) (j : ℕ)
     (if oddK then deriv w (Real.completeEllipticKOfParameter (k ^ 2)) < 0 else 0 <
         w (Real.completeEllipticKOfParameter (k ^ 2)))
 
+/-- `Real.IsNormalizedLameEigenfunction` holds exactly when its defining condition holds. -/
+theorem Real.isNormalizedLameEigenfunction_iff (ν k : ℝ) (odd0 oddK : Bool) (j : ℕ)
+    (w : ℝ → ℝ) :
+    Real.IsNormalizedLameEigenfunction ν k odd0 oddK j w ↔
+      Real.IsLameEigenfunction (Real.lameEigenvalue ν k odd0 oddK j) ν k odd0 oddK w ∧
+        ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+            Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2 = π / 4 ∧
+        (if oddK then deriv w (Real.completeEllipticKOfParameter (k ^ 2)) < 0 else 0 <
+            w (Real.completeEllipticKOfParameter (k ^ 2))) := Iff.rfl
+
 /-- The normalized `j`th eigenfunction of the Lamé problem `odd0`, `oddK`, defined by choice
 (junk value `0` if it does not exist uniquely; see `Real.lameEigenfunction_spec`). -/
 @[expose]
@@ -122,12 +168,23 @@ def Real.lameEigenfunction (ν k : ℝ) (odd0 oddK : Bool) (j : ℕ) : ℝ → �
   if hx : ∃! w, Real.IsNormalizedLameEigenfunction ν k odd0 oddK j w then hx.exists.choose
   else 0
 
+/-- The defining formula of `Real.lameEigenfunction`. -/
+theorem Real.lameEigenfunction_def (ν k : ℝ) (odd0 oddK : Bool) (j : ℕ) :
+    Real.lameEigenfunction ν k odd0 oddK j =
+      open Classical in
+      if hx : ∃! w, Real.IsNormalizedLameEigenfunction ν k odd0 oddK j w then hx.exists.choose
+      else 0 := rfl
+
 /-- The Lamé function `Ec^m_ν(x, k²)` for real `x` (DLMF §29.3(iv), Table 29.3.2): the
 eigenfunction for `a^m_ν(k²)`, normalized by 29.3.18 and `Ec^m_ν(K, k²) > 0`. -/
 @[expose,
   dlmf 29.3.iv]
 def Real.lameEc (ν : ℝ) (m : ℕ) (x k : ℝ) : ℝ :=
   Real.lameEigenfunction ν k m.bodd false (m / 2) x
+
+/-- The defining formula of `Real.lameEc`. -/
+theorem Real.lameEc_def (ν : ℝ) (m : ℕ) (x k : ℝ) :
+    Real.lameEc ν m x k = Real.lameEigenfunction ν k m.bodd false (m / 2) x := rfl
 
 /-- The Lamé function `Es^m_ν(x, k²)`, `m ≥ 1`, for real `x` (DLMF §29.3(iv), Table 29.3.2):
 the eigenfunction for `b^m_ν(k²)`, normalized by 29.3.18 and `dEs^m_ν(z, k²)/dz < 0` at
@@ -136,5 +193,9 @@ the eigenfunction for `b^m_ν(k²)`, normalized by 29.3.18 and `dEs^m_ν(z, k²)
   dlmf 29.3.iv]
 def Real.lameEs (ν : ℝ) (m : ℕ) (x k : ℝ) : ℝ :=
   Real.lameEigenfunction ν k (!m.bodd) true ((m - 1) / 2) x
+
+/-- The defining formula of `Real.lameEs`. -/
+theorem Real.lameEs_def (ν : ℝ) (m : ℕ) (x k : ℝ) :
+    Real.lameEs ν m x k = Real.lameEigenfunction ν k (!m.bodd) true ((m - 1) / 2) x := rfl
 
 end DLMF.Lame

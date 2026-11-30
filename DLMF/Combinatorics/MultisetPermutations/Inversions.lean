@@ -6,12 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.Basic.Permutations
-public import Mathlib.Analysis.Complex.Basic
+public import DLMF.QSeries.Basic.Pochhammer
 import DLMF.QSeries.QBinomial
-import Mathlib.Data.List.Permutation
-import Mathlib.Data.Finsupp.Multiset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.Normed.Module.RCLike.Real
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # The inversion enumerator for multiset permutations

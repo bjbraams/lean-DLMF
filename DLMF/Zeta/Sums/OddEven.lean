@@ -5,13 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.SeriesExpansions
-public import DLMFMathlib.NumberTheory.BernoulliTaylor
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Log
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
-public import DLMF.Zeta.CotangentMoments
-public import DLMF.Zeta.Riemann
-public import DLMF.Zeta.Sums.PowerSeries
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Gamma.SeriesExpansions
+import Mathlib.Analysis.SpecialFunctions.Integrals.Log
+import DLMF.Zeta.CotangentMoments
+import DLMF.Zeta.Sums.PowerSeries
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # Zeta sums with odd and even denominators (DLMF 25.8.9–25.8.10)

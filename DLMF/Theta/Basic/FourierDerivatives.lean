@@ -4,9 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.Theta.Basic.Analytic
+
+public import DLMF.Elliptic.Basic.Theta
 import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import DLMF.Theta.Basic.Series
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+
 /-!
 # Second theta derivatives and their Fourier series
 

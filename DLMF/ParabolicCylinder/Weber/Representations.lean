@@ -6,6 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.ParabolicCylinder.Weber.Solutions
+public import DLMF.ParabolicCylinder.SectorAsymptotics
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.ParabolicCylinder.ElementaryProperties
+import DLMF.Bessel.RegularizedSeries
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMF.Bessel.Basic.Equation
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # Representations of the Weber function `W(a,x)`
@@ -29,8 +41,9 @@ the modulus–phase representations.
 * `pcfW_connection`: the connection formula DLMF 12.14.4, with its companion
   `pcfW_connection_neg`.
 * `pcfWEven_series`, `pcfWOdd_series`: the Maclaurin series DLMF 12.14.9–12.14.12.
-* `pcfW_zero_bessel_1`, `pcfW_zero_bessel_2`: `W(0, ±x)` through `J_{±1/4}` (DLMF 12.14.13).
-* `pcfW_zero_bessel_deriv_1`, `pcfW_zero_bessel_deriv_2`: the derivatives (DLMF 12.14.14).
+* `pcfW_zero_eq_besselJ`, `pcfW_zero_neg_eq_besselJ`: `W(0, ±x)` through `J_{±1/4}` (DLMF 12.14.13).
+* `hasDerivAt_pcfW_zero_besselJ`, `hasDerivAt_pcfW_zero_neg_besselJ`: the derivatives (DLMF
+  12.14.14).
 * `pcfW_amplitude`: the amplitude representation DLMF 12.14.17–12.14.18.
 * `pcfWS_asymptotic`: the large-argument expansion DLMF 12.14.20–12.14.21, 12.14.23.
 * `pcfWF_phase`, `pcfWG_phase`: the modulus–phase representations DLMF 12.14.37–12.14.38.
@@ -95,9 +108,8 @@ theorem conj_exp_I_ofReal (x : ℝ) : conj (exp (I*x)) = exp (-I*x) := by
 theorem conj_exp_neg_pi_I_quarter : conj (exp (-π*I/4)) = exp (π*I/4) := by
   rw [← Complex.exp_conj]; congr 1; simp [map_div₀, map_ofNat]
 
-/-- Identity under the stated parameter and domain assumptions: `pcfW a z=(Real.sqrt (pcfWK
-a/2):ℂ)*exp (π*a/4)*(exp (I*pcfWRho a)*parabolicCylinderU (I*a) (z*exp (-π*I/4))+exp (-I*pcfWRho
-a)*parabolicCylinderU (-I*a) (z*exp (π*I/4)))`. -/
+/-- DLMF 12.14.4: for real `a`, `W(a, z) = √(k/2) e^{πa/4} (e^{iρ} U(ia, z e^{-πi/4}) + e^{-iρ}
+U(-ia, z e^{πi/4}))`, with `k = pcfWK a` and `ρ = pcfWRho a` of 12.14.5–12.14.6. -/
 @[dlmf 12.14.E4]
 theorem pcfW_connection (a : ℝ) (z : ℂ) :
     pcfW a z=(Real.sqrt (pcfWK a/2):ℂ)*exp
@@ -383,7 +395,7 @@ theorem pcfWDerivZero_zero : pcfWDerivZero 0 = -2^(-1/4:ℝ) *
     Real.norm_of_nonneg (div_nonneg (Real.Gamma_pos_of_pos (by norm_num)).le
         (Real.Gamma_pos_of_pos (by norm_num)).le)]
 
-/-- Identity under the stated parameter and domain assumptions: `(y^(r/4))^4 = y^r`. -/
+/-- `(y^{r/4})⁴ = y^r` for `y ≥ 0`. -/
 theorem rpow_quarter_pow_four {y : ℝ} (hy : 0 ≤ y) (r : ℝ) : (y^(r/4))^4 = y^r := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hy]; norm_num
 
@@ -554,10 +566,10 @@ lemma pcfW_zero_bessel_hasDerivAt_aux (ε : ℂ) {x : ℝ} (hx : 0 < x) :
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `pcfW 0
-(1*x)=2^(-5/4:ℂ)*(π*x:ℂ)^(1/2:ℂ)*(besselJ (-1/4) (x^2/4)-(1:ℂ)*besselJ (1/4) (x^2/4))`. -/
+/-- DLMF 12.14.13 (upper sign): for `x > 0`, `W(0, x) = 2^{-5/4} √(πx) (J_{-1/4}(x²/4) -
+J_{1/4}(x²/4))`. -/
 @[dlmf 12.14.E13]
-theorem pcfW_zero_bessel_1 {x : ℝ} (hx : 0 < x) :
+theorem pcfW_zero_eq_besselJ {x : ℝ} (hx : 0 < x) :
     pcfW 0 (1*x)=2^(-5/4:ℂ)*(π*x:ℂ)^(1/2:ℂ)*(besselJ (-1/4) (x^2/4)-(1:ℂ)*besselJ
         (1/4) (x^2/4)) := by
   rw [one_mul, pcfW, Complex.ofReal_zero, pcfWEven_zero_besselJ hx, pcfWOdd_zero_besselJ hx]
@@ -567,17 +579,17 @@ theorem pcfW_zero_bessel_1 {x : ℝ} (hx : 0 < x) :
 /-- At `x`, the function `(fun t : ℝ => pcfW 0 (1*t))` has derivative
 `(-2^(-9/4:ℂ)*x*(π*x:ℂ)^(1/2:ℂ)*(besselJ (3/4) (x^2/4)+(1:ℂ)*besselJ (-3/4) (x^2/4)))`. -/
 @[dlmf 12.14.E14]
-theorem pcfW_zero_bessel_deriv_1 {x : ℝ} (hx : 0 < x) :
+theorem hasDerivAt_pcfW_zero_besselJ {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun t : ℝ => pcfW 0 (1*t))
         (-2^(-9/4:ℂ)*x*(π*x:ℂ)^(1/2:ℂ)*(besselJ (3/4) (x^2/4)+(1:ℂ)*besselJ (-3/4) (x^2/4))) x := by
   refine (pcfW_zero_bessel_hasDerivAt_aux 1 hx).comp_ofReal.congr_of_eventuallyEq ?_
   filter_upwards [lt_mem_nhds hx] with t ht
-  exact pcfW_zero_bessel_1 ht
+  exact pcfW_zero_eq_besselJ ht
 
-/-- Identity under the stated parameter and domain assumptions: `pcfW 0
-(-1*x)=2^(-5/4:ℂ)*(π*x:ℂ)^(1/2:ℂ)*(besselJ (-1/4) (x^2/4)-(-1:ℂ)*besselJ (1/4) (x^2/4))`. -/
+/-- DLMF 12.14.13 (lower sign): for `x > 0`, `W(0, -x) = 2^{-5/4} √(πx) (J_{-1/4}(x²/4) +
+J_{1/4}(x²/4))`. -/
 @[dlmf 12.14.E13]
-theorem pcfW_zero_bessel_2 {x : ℝ} (hx : 0 < x) :
+theorem pcfW_zero_neg_eq_besselJ {x : ℝ} (hx : 0 < x) :
     pcfW 0 (-1*x)=2^(-5/4:ℂ)*(π*x:ℂ)^(1/2:ℂ)*(besselJ (-1/4) (x^2/4)-(-1:ℂ)*besselJ
         (1/4) (x^2/4)) := by
   rw [neg_one_mul, pcfW, Complex.ofReal_zero, pcfWEven_neg, pcfWOdd_neg, pcfWEven_zero_besselJ hx,
@@ -588,13 +600,13 @@ theorem pcfW_zero_bessel_2 {x : ℝ} (hx : 0 < x) :
 /-- At `x`, the function `(fun t : ℝ => pcfW 0 (-1*t))` has derivative
 `(-2^(-9/4:ℂ)*x*(π*x:ℂ)^(1/2:ℂ)*(besselJ (3/4) (x^2/4)+(-1:ℂ)*besselJ (-3/4) (x^2/4)))`. -/
 @[dlmf 12.14.E14]
-theorem pcfW_zero_bessel_deriv_2 {x : ℝ} (hx : 0 < x) :
+theorem hasDerivAt_pcfW_zero_neg_besselJ {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun t : ℝ => pcfW 0 (-1*t))
         (-2^(-9/4:ℂ)*x*(π*x:ℂ)^(1/2:ℂ)*(besselJ (3/4) (x^2/4)+(-1:ℂ)*besselJ (-3/4)
         (x^2/4))) x := by
   refine (pcfW_zero_bessel_hasDerivAt_aux (-1) hx).comp_ofReal.congr_of_eventuallyEq ?_
   filter_upwards [lt_mem_nhds hx] with t ht
-  exact pcfW_zero_bessel_2 ht
+  exact pcfW_zero_neg_eq_besselJ ht
 
 /-- The large-real-argument phase `x²/4 - a log x + π/4` plus half the Gamma phase. -/
 @[expose,
@@ -631,10 +643,8 @@ theorem pcfWDeriv_one_ne (a : ℝ) (z : ℂ) (h1 : pcfWDeriv a z = 0)
 def pcfWS (a x : ℝ) : ℂ :=
   exp (-I*pcfWOmega a x)*(Real.sqrt (x/(2*pcfWK a))*pcfW a x+I*Real.sqrt (pcfWK a*x/2)*pcfW a (-x))
 
-/-- Identity under the stated parameter and domain assumptions: `pcfW a x=Real.sqrt (2*pcfWK
-a/x)*((pcfWS a x).re*Real.cos (pcfWOmega a x)-(pcfWS a x).im*Real.sin (pcfWOmega a x)) ∧ pcfW
-a (-x)=Real.sqrt (2/(pcfWK a*x))*((pcfWS a x).re*Real.sin (pcfWOmega a x)+(pcfWS a
-x).im*Real.cos (pcfWOmega a x))`. -/
+/-- DLMF 12.14.17–12.14.18: for `x > 0`, `W(a, x) = √(2k/x) (ℜs cos ω - ℑs sin ω)` and `W(a, -x) =
+√(2/(kx)) (ℜs sin ω + ℑs cos ω)`, with `s = pcfWS a x` and the phase `ω = pcfWOmega a x`. -/
 @[dlmf 12.14.E17, dlmf 12.14.E18]
 theorem pcfW_amplitude (a : ℝ) {x : ℝ} (hx : 0 < x) :
     pcfW a x=Real.sqrt (2*pcfWK a/x)*((pcfWS a x).re*Real.cos
@@ -746,9 +756,8 @@ theorem CylinderSectorAsymptotics.pcfWS_eq (a : ℝ) {x : ℝ} (hx : 0 < x) :
   linear_combination (exp (-I * (pcfWOmega a x : ℂ)) * eA * (eρ * (P * G) + eρ' * U2)) * hs1 +
     (exp (-I * (pcfWOmega a x : ℂ)) * eA * (eρ * (P * G) - eρ' * U2)) * hs2 + G * key
 
-/-- Asymptotic bound with the indicated comparison function: `(fun x : ℝ => pcfWS a x-∑ r ∈
-Finset.range N, (-I)^r*pcfWCoeff a r/(2^r*(r.factorial:ℂ)*(x:ℂ)^(2*r))) =O[atTop] (fun x : ℝ
-=> (x:ℂ)^(-(2*N:ℤ)))`. -/
+/-- DLMF 12.14.20–12.14.23: as `x → +∞`, `s(a, x) ~ ∑ᵣ (-i)ʳ vᵣ/(2ʳ r! x^{2r})`, with the
+coefficients `vᵣ = pcfWCoeff a r`; the remainder after `N` terms is `O(x^{-2N})`. -/
 @[dlmf 12.14.E20, dlmf 12.14.E21, dlmf 12.14.E23]
 theorem pcfWS_asymptotic (a : ℝ) (N : ℕ) :
     (fun x : ℝ => pcfWS a x-∑ r ∈ Finset.range N,
@@ -800,8 +809,8 @@ real-axis phase. -/
 def pcfWTheta (a x : ℝ) : ℝ :=
   arg ((1/Real.sqrt (pcfWK a)*(pcfW a) x+I*Real.sqrt (pcfWK a)*(pcfW a) (-x)))
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < pcfWF a x ∧ 1/Real.sqrt
-(pcfWK a)*(pcfW a) x+I*Real.sqrt (pcfWK a)*(pcfW a) (-x)=(pcfWF a x*exp (I*pcfWTheta a x))`. -/
+/-- DLMF 12.14.37: for real `a, x`, the modulus `F(a, x)` is positive and `k^{-1/2} W(a, x) + i
+k^{1/2} W(a, -x) = F(a, x) e^{iθ(a, x)}`. -/
 @[dlmf 12.14.E37]
 theorem pcfWF_phase (a x : ℝ) :
     0 < pcfWF a x ∧ 1/Real.sqrt (pcfWK a)*(pcfW a) x+I*Real.sqrt (pcfWK a)*(pcfW a)
@@ -835,9 +844,8 @@ representation. -/
 def pcfWPsi (a x : ℝ) : ℝ :=
   arg (-(1/Real.sqrt (pcfWK a)*(deriv (pcfW a)) x+I*Real.sqrt (pcfWK a)*(deriv (pcfW a)) (-x)))
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < pcfWG a x ∧ 1/Real.sqrt
-(pcfWK a)*(deriv (pcfW a)) x+I*Real.sqrt (pcfWK a)*(deriv (pcfW a)) (-x)=-(pcfWG a x*exp
-(I*pcfWPsi a x))`. -/
+/-- DLMF 12.14.38: for real `a, x`, the modulus `G(a, x)` is positive and `k^{-1/2} W'(a, x) + i
+k^{1/2} W'(a, -x) = -G(a, x) e^{iψ(a, x)}`. -/
 @[dlmf 12.14.E38]
 theorem pcfWG_phase (a x : ℝ) :
     0 < pcfWG a x ∧ 1/Real.sqrt (pcfWK a)*(deriv (pcfW a)) x+I*Real.sqrt (pcfWK a)*(deriv (pcfW a))

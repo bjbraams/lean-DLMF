@@ -6,15 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Airy.Generalized.Properties
-public import DLMF.Bessel.Basic.LogarithmicCalculus
+import DLMF.Bessel.Basic.LogarithmicCalculus
 
 import TauCeti.Analysis.Complex.RealIdentity
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import DLMF.Bessel.Basic.AnalyticFamilies
 
 /-!
 # Lifted Bessel normalizations for generalized Airy functions

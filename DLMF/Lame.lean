@@ -9,12 +9,14 @@ public import DLMF.Lame.Basic
 public import DLMF.Lame.Polynomials.Basic
 public import DLMF.Lame.Polynomials.Comodulus
 public import DLMF.Lame.Eigenvalues
+public import DLMF.Lame.Existence
 public import DLMF.Lame.DifferentialEquations
 public import DLMF.Lame.FourierSeries
 public import DLMF.Lame.SpecialCases
 public import DLMF.Lame.Asymptotics
 public import DLMF.Lame.IntegralEquations
 public import DLMF.Lame.Polynomials.Series
+public import DLMF.Lame.Polynomials.ZeroExtremal
 public import DLMF.Lame.Polynomials.Orthogonality
 public import DLMF.Lame.OtherSolutions
 public import DLMF.Lame.FourierExistence

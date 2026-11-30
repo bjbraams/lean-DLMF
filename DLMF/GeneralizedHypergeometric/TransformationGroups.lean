@@ -5,12 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Basic
-public import DLMF.GeneralizedHypergeometric.UnitArgument
-public import Mathlib.Algebra.Group.Subgroup.Basic
-public import Mathlib.Data.ZMod.Basic
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
 import DLMF.GeneralizedHypergeometric.ClearedTerminating
-import Mathlib.GroupTheory.Perm.Sign
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
 
 /-!
 # Finite permutation invariants of hypergeometric transformations
@@ -18,6 +15,25 @@ import Mathlib.GroupTheory.Perm.Sign
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), Chapters
 3, 4 and 6. Polynomial scaling records the identities at singular parameters
 without assigning arbitrary values to quotients of Gamma poles.
+
+## Main results
+
+* `scaledThreeF2_def`: The defining finite polynomial for RL-4.03
+* `weberMap_def`: The defining parameter map for RL-4.03
+* `weberMap_involutive`: The first parameter generator is an involution, Rao–Lakshminarayanan
+  (4.57)–(4.69)
+* `scaledThreeF2_weber`: Polynomial Weber–Erdélyi transformation, Rao–Lakshminarayanan
+  (4.18)–(4.35)
+* `scaledThreeF2_eq`: The polynomial scaling agrees with ordinary finite evaluation on its regular
+  locus, Rao–Lakshminarayanan (4.93)
+* `finite_reversal`: Reversal of an arbitrary terminating `ₚ₊₁Fₚ(1)`, Rao–Lakshminarayanan (4.28),
+  (6.57)–(6.60), synopses RL-4.04 and RL-6.06
+* `balancedPolynomial_def`: The finite formula defining the balanced polynomial of RL-6.10
+* `balancedPolynomial_perm`: Full `S₆` invariance including singular finite parameters,
+  Rao–Lakshminarayanan (6.76)–(6.99)
+* `parameters_def`: The defining five-coordinate map of RL-4.12
+* `normalized_threeF2_perm`: Full `S₅` invariance of the Gamma-normalized `₃F₂(1)`,
+  Rao–Lakshminarayanan (4.107)–(4.122)
 -/
 
 public noncomputable section
@@ -28,7 +44,7 @@ namespace DLMF.Hypergeometric
 namespace TerminatingTransformations
 
 /-- The denominator-cleared terminating `₃F₂`, Rao–Lakshminarayanan
-(4.18)–(4.35), synopsis RL-4.03. Coordinates are `(a,b,t,d,e)`;
+(4.18)–(4.35). Coordinates are `(a,b,t,d,e)`;
 `t=1-N` is used in the transformation theorem. -/
 @[expose]
 def scaledThreeF2 (N : ℕ) (v : Fin 5 → ℂ) : ℂ :=
@@ -53,7 +69,7 @@ theorem weberMap_def (v : Fin 5 → ℂ) :
     weberMap v = ![v 0, v 4 - v 1, v 2, v 0 + v 2 - v 3, v 4] := rfl
 
 /-- The first parameter generator is an involution, Rao–Lakshminarayanan
-(4.57)–(4.69), synopsis RL-4.07. -/
+(4.57)–(4.69). -/
 theorem weberMap_involutive : Function.Involutive weberMap := by
   intro v
   funext i
@@ -61,17 +77,17 @@ theorem weberMap_involutive : Function.Involutive weberMap := by
 
 /-- The scaled polynomial is the denominator-cleared `₃F₂` with these parameters. -/
 private theorem scaledThreeF2_eq_cleared (N : ℕ) (v : Fin 5 → ℂ) :
-    scaledThreeF2 N v = genClearedFiniteHG N {-(N : ℂ), v 0, v 1} {v 3, v 4} := by
-  simp only [scaledThreeF2, genClearedFiniteHG, pochhammerProduct, Multiset.insert_eq_cons,
+    scaledThreeF2 N v = generalizedClearedFiniteHG N {-(N : ℂ), v 0, v 1} {v 3, v 4} := by
+  simp only [scaledThreeF2, generalizedClearedFiniteHG, pochhammerProduct, Multiset.insert_eq_cons,
     Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton,
     mul_assoc]
 
 /-- Polynomial Weber–Erdélyi transformation, Rao–Lakshminarayanan
-(4.18)–(4.35), synopsis RL-4.03. -/
+(4.18)–(4.35). -/
 theorem scaledThreeF2_weber (N : ℕ) (v : Fin 5 → ℂ) (ht : v 2 = 1 - N) :
     scaledThreeF2 N v = (-1 : ℂ) ^ N * scaledThreeF2 N (weberMap v) := by
   rw [scaledThreeF2_eq_cleared, scaledThreeF2_eq_cleared]
-  have h := genClearedFiniteHG_sheppard N (v 0) (v 1) (v 4) (v 3)
+  have h := generalizedClearedFiniteHG_sheppard N (v 0) (v 1) (v 4) (v 3)
   have ht' : v 0 + v 2 - v 3 = 1 + v 0 - v 3 - N := by rw [ht]; ring
   norm_num [weberMap, ht']
   rw [Multiset.pair_comm (v 1) (v 0), Multiset.pair_comm (v 4) (v 3),
@@ -79,7 +95,7 @@ theorem scaledThreeF2_weber (N : ℕ) (v : Fin 5 → ℂ) (ht : v 2 = 1 - N) :
   simpa only [Multiset.insert_eq_cons] using h
 
 /-- The polynomial scaling agrees with ordinary finite evaluation on its
-regular locus, Rao–Lakshminarayanan (4.93), synopsis RL-4.10. -/
+regular locus, Rao–Lakshminarayanan (4.93). -/
 theorem scaledThreeF2_eq (N : ℕ) (v : Fin 5 → ℂ)
     (hreg : ∀ k ≤ N, pochhammer (v 3) k * pochhammer (v 4) k ≠ 0) :
     scaledThreeF2 N v = pochhammer (v 3) N * pochhammer (v 4) N *
@@ -91,7 +107,7 @@ theorem scaledThreeF2_eq (N : ℕ) (v : Fin 5 → ℂ)
     rcases hy with rfl | rfl
     · exact fun h => hn (by rw [h, zero_mul])
     · exact fun h => hn (by rw [h, mul_zero])
-  rw [scaledThreeF2_eq_cleared, genClearedFiniteHG_eq_mul _ _ hb]
+  rw [scaledThreeF2_eq_cleared, generalizedClearedFiniteHG_eq_mul _ _ hb]
   have ha : ({-(N : ℂ), v 0, v 1} : Multiset ℂ) = {v 0, v 1, -(N : ℂ)} := by
     simp only [Multiset.insert_eq_cons]
     rw [Multiset.cons_swap]
@@ -129,7 +145,7 @@ theorem finite_reversal (N : ℕ) (A B : Multiset ℂ) (hcard : A.card = B.card)
   simpa only [hreflect, hsign, div_one, mul_comm (pochhammerProduct A N)] using h
 
 /-- The balanced denominator-cleared polynomial, Rao–Lakshminarayanan
-(6.76)–(6.99), synopsis RL-6.10. -/
+(6.76)–(6.99). -/
 @[expose]
 def balancedPolynomial (N : ℕ) (x : Fin 6 → ℂ) : ℂ :=
   ∑ k ∈ range (N + 1), pochhammer (-(N : ℂ)) k / k.factorial *
@@ -147,10 +163,10 @@ theorem balancedPolynomial_def (N : ℕ) (x : Fin 6 → ℂ) :
 
 /-- The balanced polynomial is the cleared `₄F₃` of its upper and lower coordinates. -/
 private theorem balancedPolynomial_eq_cleared (N : ℕ) (x : Fin 6 → ℂ) :
-    balancedPolynomial N x = genClearedFiniteHG N
+    balancedPolynomial N x = generalizedClearedFiniteHG N
       {-(N : ℂ), x 0 + x 1, x 1 + x 2, x 0 + x 2}
       {x 0 + x 1 + x 2 + x 3, x 0 + x 1 + x 2 + x 4, x 0 + x 1 + x 2 + x 5} := by
-  unfold balancedPolynomial genClearedFiniteHG
+  unfold balancedPolynomial generalizedClearedFiniteHG
   apply sum_congr rfl
   intro k _
   rw [Fin.prod_univ_three]
@@ -163,7 +179,7 @@ private theorem balancedPolynomial_swap_middle (N : ℕ) (x : Fin 6 → ℂ)
     (hx : ∑ i, x i = 1 - N) :
     balancedPolynomial N x = balancedPolynomial N (x ∘ Equiv.swap 2 3) := by
   norm_num [Fin.sum_univ_succ] at hx
-  have h := genClearedFiniteHG_whipple N (x 0 + x 1) (x 1 + x 2) (x 0 + x 2)
+  have h := generalizedClearedFiniteHG_whipple N (x 0 + x 1) (x 1 + x 2) (x 0 + x 2)
     (x 0 + x 1 + x 2 + x 3) (x 0 + x 1 + x 2 + x 4) (x 0 + x 1 + x 2 + x 5)
     (by linear_combination -hx)
   have e1 : x 0 + x 1 + x 2 + x 3 - (x 1 + x 2) = x 0 + x 3 := by ring
@@ -191,7 +207,7 @@ private theorem balancedPolynomial_swap_within (N : ℕ) (x : Fin 6 → ℂ)
   · simp only [add_left_comm (x 1) (x 0)]
 
 /-- Full `S₆` invariance including singular finite parameters,
-Rao–Lakshminarayanan (6.76)–(6.99), synopsis RL-6.10. -/
+Rao–Lakshminarayanan (6.76)–(6.99). -/
 theorem balancedPolynomial_perm (N : ℕ) (x : Fin 6 → ℂ)
     (hx : ∑ i, x i = 1 - N) (π : Equiv.Perm (Fin 6)) :
     balancedPolynomial N x = balancedPolynomial N (x ∘ π) := by
@@ -222,7 +238,7 @@ end TerminatingTransformations
 namespace ThomaeCoordinates
 
 /-- The affine five-coordinate Gauss parameters of the `S₅` invariant,
-Rao–Lakshminarayanan (4.107)–(4.122), synopsis RL-4.12. -/
+Rao–Lakshminarayanan (4.107)–(4.122). -/
 @[expose]
 def parameters (x : Fin 5 → ℂ) : Fin 5 → ℂ :=
   ![1 / 2 + x 0 + x 3 + x 4, 1 / 2 + x 1 + x 3 + x 4,
@@ -234,7 +250,7 @@ theorem parameters_def (x : Fin 5 → ℂ) : parameters x =
       1 / 2 + x 2 + x 3 + x 4, 1 + (∑ i, x i) + x 3, 1 + (∑ i, x i) + x 4] := rfl
 
 /-- Full `S₅` invariance of the Gamma-normalized `₃F₂(1)`,
-Rao–Lakshminarayanan (4.107)–(4.122), synopsis RL-4.12. Both ordinary
+Rao–Lakshminarayanan (4.107)–(4.122). Both ordinary
 series converge on the stated common excess domain. -/
 theorem normalized_threeF2_perm (x : Fin 5 → ℂ) (π : Equiv.Perm (Fin 5))
     (hreg : LowerParametersRegular {(parameters x) 3, (parameters x) 4})

@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BasicSummations.OnePhiZero
-public import Mathlib.Algebra.Polynomial.Eval.Degree
+public import DLMF.QSeries.Basic.Pochhammer
+public import Mathlib.Algebra.Polynomial.Degree.Defs
+import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Annihilation of polynomials by finite q-differences
@@ -27,6 +30,10 @@ namespace DLMF.QHypergeometric.FiniteDifferencePolynomial
 @[expose]
 def coefficient (q : ℂ) (n k : ℕ) : ℂ :=
   qPochhammer (q ^ (-(n : ℤ))) q k / qPochhammer q q k * q ^ k
+
+/-- The defining formula of `coefficient`. -/
+theorem coefficient_def (q : ℂ) (n k : ℕ) :
+    coefficient q n k = qPochhammer (q ^ (-(n : ℤ))) q k / qPochhammer q q k * q ^ k := rfl
 
 /-- A finite q-difference vanishes on a monomial of degree less than its order. -/
 theorem sum_monomial_eq_zero {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) {m n : ℕ}

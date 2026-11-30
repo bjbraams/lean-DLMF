@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Associated
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # An elementary test of the DLMF left-cut zero rule

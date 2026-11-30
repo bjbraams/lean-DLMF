@@ -6,7 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-public import DLMFMathlib.Analysis.Complex.RotateRay
+import DLMFMathlib.Analysis.Complex.RotateRay
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
 # Watson's lemma along rotated rays
@@ -41,7 +44,7 @@ integral then gives the same Poincaré expansion uniformly in closed subsectors 
   when the other coefficients vanish.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -54,7 +57,7 @@ section Laplace
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [CompleteSpace V]
 
 /-- `t e^{-δ t} ≤ 1/δ` for `δ > 0`. -/
-theorem mul_exp_neg_mul_le_recip {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
+theorem mul_exp_neg_mul_le_inv {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
     t * Real.exp (-δ * t) ≤ δ⁻¹ := by
   have h1 := Real.add_one_le_exp (δ * t)
   have h2 : Real.exp (-δ * t) * Real.exp (δ * t) = 1 := by
@@ -117,7 +120,7 @@ theorem differentiableOn_integral_cexp_neg_mul_smul {G : ℝ → V} {c : ℝ}
       apply Real.exp_le_exp.mpr
       simp only [neg_re, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
       nlinarith
-    have hm := mul_exp_neg_mul_le_recip hδ0 t
+    have hm := mul_exp_neg_mul_le_inv hδ0 t
     calc Real.exp (-(w * t)).re * t * ‖G t‖
         ≤ Real.exp (-c * t) * Real.exp (-δ * t) * t * ‖G t‖ := by gcongr
       _ = (t * Real.exp (-δ * t)) * (Real.exp (-c * t) * ‖G t‖) := by ring
@@ -447,7 +450,7 @@ theorem hasAsymptoticExpansion_integral_cexp_smul_rotate_comap {F : ℂ → V} {
     filter_upwards [h] with z hz
     refine ⟨fun h0 => by simp [h0] at hz, Complex.abs_arg_add_lt_of_re_mul_exp_pos hθ hz⟩
   refine ((hW.smul_scale (κ := fun n => exp (θ * I * (-((n : ℂ) + μ))))
-    (ψ := fun (n : ℕ) (z : ℂ) => z ^ (-((n : ℂ) + μ))) fun n => ?_)).congr_coeff ?_
+    (ψ := fun (n : ℕ) (z : ℂ) => z ^ (-((n : ℂ) + μ))) fun n => ?_)).congr_coeff (congrFun ?_)
   · filter_upwards [hev] with z hz
     rw [Complex.cpow_mul_exp_ofReal_mul_I hz.1 (by linarith [(abs_lt.mp hz.2).1, Real.pi_pos])
       (by linarith [(abs_lt.mp hz.2).2, Real.pi_pos])]
@@ -466,10 +469,6 @@ namespace HasAsymptoticExpansion
 
 variable {α 𝕜 E : Type*} [NormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {l l₁ l₂ : Filter α} {φ : ℕ → α → 𝕜} {a : ℕ → E} {f f₁ f₂ : α → E}
-
-/-- Expansions restrict to smaller filters. -/
-theorem mono (hf : HasAsymptoticExpansion l₁ φ a f) (hl : l₂ ≤ l₁) :
-    HasAsymptoticExpansion l₂ φ a f := fun N => (hf N).mono hl
 
 /-- **Gluing**: an expansion valid along `l₁` and along `l₂` is valid along `l₁ ⊔ l₂`. -/
 theorem sup (h₁ : HasAsymptoticExpansion l₁ φ a f) (h₂ : HasAsymptoticExpansion l₂ φ a f) :

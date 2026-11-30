@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.MeasureTheory.Function.JacobianOneDim
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Principal values under asymmetric excision
@@ -31,7 +32,7 @@ about `φ⁻¹(c)` that is symmetric only to first order.
   subset of `(0, ∞)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

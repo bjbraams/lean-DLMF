@@ -4,16 +4,17 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
+
 public import TauCeti.Topology.FilledHull
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Complex.ReImTopology
-public import Mathlib.Analysis.Meromorphic.Order
-public import TauCeti.Analysis.Contour.Residue.LogDeriv
-import Mathlib.Tactic
+public import TauCeti.Analysis.Contour.Residue.Basic
+public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
+public import TauCeti.Analysis.Contour.Winding.Number.Basic
 import TauCeti.Analysis.Contour.Residue.Cycle
 import TauCeti.Analysis.Contour.Winding.AbsolutelyContinuous.UnboundedComponent
 import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On.AbsolutelyContinuous
+import TauCeti.Analysis.Contour.Argument.Principle
+import TauCeti.Analysis.Contour.Residue.SimplePole
+
 /-!
 # Weighted argument principle on filled hulls
 

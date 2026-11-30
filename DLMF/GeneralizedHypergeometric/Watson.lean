@@ -4,11 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.GeneralizedHypergeometric.Basic
+
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
 import DLMF.GeneralizedHypergeometric.Whipple
 import DLMF.GeneralizedHypergeometric.Thomae
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Tactic
+import DLMF.GeneralizedHypergeometric.UnitParameterAnalyticity
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+
 /-!
 # Watson summation at unit argument
 
@@ -45,7 +49,7 @@ lemma generalizedHypergeometric_eq_of_re_pos {a b c : ℂ} (hc : 0 < c.re)
     rcases hu with rfl|rfl|rfl
     · exact hd _ (by simp) n
     · exact hd _ (by simp) n
-    · apply not_neg_nat_of_re_pos (k := n)
+    · apply Complex.ne_neg_natCast_of_re_pos (n := n)
       convert hcs using 1
       congr 1
       ring
@@ -61,7 +65,7 @@ lemma generalizedHypergeometric_eq_of_re_pos {a b c : ℂ} (hc : 0 < c.re)
       simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hu
       rcases hu with rfl|rfl
       · exact hd _ (by simp) n
-      · apply not_neg_nat_of_re_pos (k := n)
+      · apply Complex.ne_neg_natCast_of_re_pos (n := n)
         convert hcs using 1
         congr 1
         ring)
@@ -219,8 +223,8 @@ lemma generalizedHypergeometric_eq {a b c : ℂ}
   have hzx : 0 < (z₀ + x).re := by
     dsimp [z₀]
     nlinarith [neg_le_abs x.re, abs_nonneg x.re]
-  have hz₀U : z₀ ∈ U := ⟨not_neg_nat_of_re_pos hzx,
-    not_neg_nat_of_re_pos (by rw [show 2 * z₀ = z₀ + z₀ by ring, add_re];linarith)⟩
+  have hz₀U : z₀ ∈ U := ⟨Complex.ne_neg_natCast_of_re_pos hzx,
+    Complex.ne_neg_natCast_of_re_pos (by rw [show 2 * z₀ = z₀ + z₀ by ring, add_re];linarith)⟩
   have hEq : L =ᶠ[𝓝 z₀] R := by
     have hpos : ∀ᶠ z : ℂ in 𝓝 z₀, 0 < z.re :=
       continuous_re.continuousAt.eventually (Ioi_mem_nhds hz₀)
@@ -232,8 +236,8 @@ lemma generalizedHypergeometric_eq {a b c : ℂ}
     have hsz : z + (1 - A z - b) / 2 = s := by dsimp [A];ring
     have hdz : LowerParametersRegular {(A z + b + 1) / 2, 2 * z} := by
       rw [hAz]
-      exact hlow ⟨not_neg_nat_of_re_pos hzx,
-        not_neg_nat_of_re_pos (by rw [show 2 * z = z + z by ring, add_re];linarith)⟩
+      exact hlow ⟨Complex.ne_neg_natCast_of_re_pos hzx,
+        Complex.ne_neg_natCast_of_re_pos (by rw [show 2 * z = z + z by ring, add_re];linarith)⟩
     have H := generalizedHypergeometric_eq_of_re_pos hz hdz (by rwa [hsz])
     rw [hAz, hsz] at H
     exact H

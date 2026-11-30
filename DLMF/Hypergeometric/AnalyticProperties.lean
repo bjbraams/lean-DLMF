@@ -5,8 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.SpecialValues
-public import DLMF.Hypergeometric.ConnectionFormulas
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Hypergeometric.ConnectionFormulas
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.Solutions.Connections
+import DLMF.Hypergeometric.Solutions.Logarithmic
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.PSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Parameter dependence and boundary convergence (DLMF §§15.2, 15.4)
@@ -85,9 +99,9 @@ theorem exists_tendsto_sum_mul_of_bdd_variation {f g : ℕ → ℂ} {B : ℝ}
     exact mul_le_mul_of_nonneg_left (hB n) (norm_nonneg _)
   · exact hhs.hasSum.tendsto_sum_nat.comp (tendsto_sub_atTop_nat 1)
 
-/-- Formula under the stated hypotheses: `(∃ s : ℂ, Tendsto (fun n : ℕ => ∑ k ∈ Finset.range n,
-gaussHypergeometricCoeff a b c k * z ^ k) atTop (𝓝 s)) ∧ ¬ Summable (fun k : ℕ =>
-‖gaussHypergeometricCoeff a b c k * z ^ k‖)`. -/
+/-- Conditional convergence on the unit circle, DLMF §15.2(i): if none of `a, b, c` is a
+non-positive integer, `‖z‖ = 1`, `z ≠ 1` and `-1 < re (c - a - b) ≤ 0`, then the Gauss series
+at `z` converges but not absolutely. -/
 @[dlmf 15.2.i]
 theorem conditional_convergence_on_circle
     {a b c z : ℂ}
@@ -222,8 +236,8 @@ theorem conditional_convergence_on_circle
       _ = 2 / ‖L‖ * (‖L‖ / 2 * (k : ℝ) ^ σ) := by field_simp
       _ ≤ 2 / ‖L‖ * ‖gaussHypergeometricCoeff a b c k‖ := by gcongr; exact hk.1
 
-/-- Formula under the stated hypotheses: `¬ ∃ s : ℂ, Tendsto (fun n : ℕ => ∑ k ∈ Finset.range n,
-gaussHypergeometricCoeff a b c k * z ^ k) atTop (𝓝 s)`. -/
+/-- Divergence on the unit circle, DLMF §15.2(i): if none of `a, b, c` is a non-positive integer,
+`‖z‖ = 1` and `re (c - a - b) ≤ -1`, then the partial sums of the Gauss series at `z` diverge. -/
 @[dlmf 15.2.i]
 theorem divergence_on_circle
     {a b c z : ℂ}

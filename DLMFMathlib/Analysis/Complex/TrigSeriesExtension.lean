@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.TaylorSeries
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Complex.TaylorSeries
 
 /-!
 # Extending the disk of convergence of a scalar power series
@@ -34,7 +36,7 @@ Mathlib's analytic and summation APIs.
   termwise integration gives the primitive normalized at zero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter
 open scoped Nat Topology
 namespace Complex

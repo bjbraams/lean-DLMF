@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.IntegralRepresentations
-public import DLMF.Hypergeometric.EulerHalfLine
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Confluent.Basic.Tricomi
+import DLMF.Hypergeometric.EulerHalfLine
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Confluent.Recurrence.Contiguous
+import DLMF.Gamma.IntegralRepresentations.HankelAndGaussian
+import DLMF.Hypergeometric.ArgumentContinuation
 
 /-!
 # Laplace transform of Tricomi's function with unrestricted first parameter

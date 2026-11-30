@@ -5,13 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Elliott's generalization of Legendre's relation
 
 The product identity in Andrews, Askey and Roy, *Special Functions*, Theorem 3.2.8.
 The parameter shifts follow the printed theorem on p. 138.
+
+## Main results
+
+* `elliott_relation`: Elliott's relation on the real interval between the two regular singularities
 -/
 
 public section
@@ -19,8 +25,8 @@ public section
 namespace DLMF.Hypergeometric
 
 /-- Elliott's relation on the real interval between the two regular singularities.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.2.8, p. 138
-(synopsis AAR-3.2.3–3.2.11). The two lower parameters are regular; the inverse
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.2.8, p. 138. The two lower parameters are regular;
+the inverse
 Gamma factors on the right include their zeros. -/
 theorem elliott_relation (a b c : ℂ) {x : ℝ} (hx : 0 < x) (hx₁ : x < 1)
     (hu : ∀ k : ℕ, a + b + 1 ≠ -(k : ℂ))

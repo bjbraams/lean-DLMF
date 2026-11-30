@@ -5,16 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.Basic
-public import DLMFMathlib.NumberTheory.BernoulliTaylor
-public import DLMFMathlib.Analysis.Complex.TrigSeriesExtension
-public import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
-public import Mathlib.Analysis.Calculus.DSlope
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Analysis.Convex.Deriv
-public import TauCeti.Analysis.SpecialFunctions.Artanh
+public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import DLMFMathlib.NumberTheory.BernoulliTaylor
+import DLMFMathlib.Analysis.Complex.TrigSeriesExtension
+import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.Convex.Deriv
+import TauCeti.Analysis.SpecialFunctions.Artanh
 
 /-!
 # Principal logarithmic Bernoulli series

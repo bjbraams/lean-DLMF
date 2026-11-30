@@ -25,6 +25,7 @@ public import DLMF.Airy
 public import DLMF.AlgebraicAnalytic
 public import DLMF.AsymptoticApproximations
 public import DLMF.Bailey
+public import DLMF.BaileyLemma
 public import DLMF.BernoulliEuler
 public import DLMF.Bessel
 public import DLMF.CoalescingSaddles

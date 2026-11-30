@@ -6,32 +6,29 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Explicit Laplace remainder majorants
 
-Olver, *Asymptotics and Special Functions*, Chapter 3, §9, pp. 89–92,
-synopsis O-3.09. For a complex exponent lambda take rho=(N+Re lambda)/mu.
+Olver, *Asymptotics and Special Functions*, Chapter 3, §9, pp. 89–92.
+For a complex exponent lambda take rho=(N+Re lambda)/mu.
 The bounds use Mathlib's exact Gamma moments and norm comparison for Bochner integrals.
 Splitting the local interval retains the absolute tail; a measurable bounded exponential
 multiplier controls contributions separated by a phase gap. The complex-exponential
 phase-gap bound allows arbitrary measures and complex normed targets, without completeness.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter
 
 namespace Asymptotics
 
 /-- A global exponential power majorant bounds the Laplace remainder by an exact Gamma moment.
-Olver, Chapter 3, §9, synopsis O-3.09. -/
+Olver, Chapter 3, §9. -/
 theorem integrableOn_and_norm_integral_exp_mul_le_gamma {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
     {R : ℝ → E} {K ρ σ x : ℝ} (hK : 0 ≤ K) (hρ : 0 < ρ) (hx : σ < x)
     (hm : AEStronglyMeasurable R (volume.restrict (Ioi 0)))
     (hR : ∀ t : ℝ, 0 < t → ‖R t‖ ≤ K * t ^ (ρ - 1) * Real.exp (σ * t)) :
@@ -64,9 +61,9 @@ theorem integrableOn_and_norm_integral_exp_mul_le_gamma {E : Type*}
     ring
 
 /-- A local majorant gives a Gamma bound plus the separately retained absolute tail.
-Olver, Chapter 3, §9, synopsis O-3.09. -/
+Olver, Chapter 3, §9. -/
 theorem norm_integral_exp_mul_le_gamma_add_tail {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
     {R : ℝ → E} {K ρ σ x k : ℝ} (hK : 0 ≤ K) (hρ : 0 < ρ)
     (hx : σ < x) (hk : 0 < k)
     (hi : IntegrableOn (fun t => Real.exp (-x * t) • R t) (Ioi 0))
@@ -123,9 +120,9 @@ theorem norm_integral_exp_mul_le_gamma_add_tail {E : Type*}
       simp only [F, norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
 
 /-- A separated positive phase gap yields an explicit exponentially small outer contribution.
-Olver, Chapter 4, §10, synopsis O-4.13. -/
+Olver, Chapter 4, §10. -/
 theorem integrableOn_and_norm_integral_exp_le_of_phase_gap {A E : Type*}
-    [MeasurableSpace A] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [MeasurableSpace A] [NormedAddCommGroup E] [NormedSpace ℝ E]
     (ν : Measure A) {S : Set A} {p : A → ℝ} {q : A → E} {x x₀ η : ℝ}
     (hp : AEStronglyMeasurable p (ν.restrict S)) (hx : x₀ ≤ x)
     (hgap : ∀ᵐ t ∂ν.restrict S, η ≤ p t)

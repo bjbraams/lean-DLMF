@@ -6,8 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.FiniteDifferencePolynomial
-public import DLMF.QHypergeometric.BasicSummations.QGauss
-public import Mathlib.Algebra.Polynomial.Div
+import DLMF.QHypergeometric.BasicSummations.QGauss
+import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.Saalschutz
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Finite q-differences of rational functions

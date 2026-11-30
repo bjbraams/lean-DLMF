@@ -5,14 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Properties
-public import Mathlib.Analysis.Complex.AbelLimit
-public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-public import Mathlib.NumberTheory.ModularForms.Identities
+public import Mathlib.NumberTheory.ZetaValues
+public import DLMFMathlib.NumberTheory.EulerPolynomials
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Complex.AbelLimit
+import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 import DLMFMathlib.Analysis.Fourier.HyperbolicSecantPoisson
 import DLMFMathlib.Analysis.Analytic.HyperbolicSeries
 import DLMFMathlib.Analysis.Analytic.OfScalarsUnique
 import DLMFMathlib.NumberTheory.EulerNumbers
+import DLMF.BernoulliEuler.Properties.DifferenceAndMultiplication
+import Mathlib.Analysis.Real.Pi.Bounds
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
 
 /-!
 # Bernoulli and Euler polynomials: series expansions
@@ -776,7 +780,7 @@ private lemma moments_identity (n : ℕ) (hn : n ≠ 0) :
   dsimp only [c, d] at hen
   simp only [hn, ↓reduceIte, add_zero] at hen
   have hfac : ((2 * n).factorial : ℝ) ≠ 0 := by positivity
-  have h := (div_left_inj' hfac).mp hen
+  have h := (div_left_inj₀ hfac).mp hen
   exact h
 
 

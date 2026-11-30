@@ -6,18 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import TauCeti.Analysis.Contour.Residue.Basic
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import DLMFMathlib.Analysis.Calculus.WeightedRayPrimitive
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Calculus.Deriv.ZPow
 
 /-!
 # The logarithmic coefficient of a resonant reduction-of-order primitive
 
-Olver, *Asymptotics and Special Functions*, Chapter 5, §5, pp. 151–153,
-synopsis O-5.09. If an analytic numerator is divided by `z^(N+1)`, its
+Olver, *Asymptotics and Special Functions*, Chapter 5, §5, pp. 151–153. If an analytic numerator is
+divided by `z^(N+1)`, its
 primitive has one logarithm, whose coefficient is both the `N`th Taylor
 coefficient of the numerator and the contour residue. Multiplying this
 primitive by the first Frobenius solution gives the resonant second solution.
@@ -26,7 +23,7 @@ The residue formula uses `TauCeti.Contour.residue_div_sub_pow_of_analyticAt`;
 the regular analytic primitive is supplied by the weighted-ray primitive API.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Complex Filter
 open scoped BigOperators Topology
@@ -36,7 +33,7 @@ namespace Complex
 /-- The analytic regular part of a meromorphic primitive and its exact logarithmic
 coefficient. The finite principal part is displayed explicitly; `N=0` gives no such
 part and leaves precisely the repeated-root logarithm.
-Olver, Chapter 5, §5, pp. 151–153, synopsis O-5.09. -/
+Olver, Chapter 5, §5, pp. 151–153. -/
 theorem exists_resonant_primitive {k : ℂ → ℂ} {R : ℝ} (hR : 0 < R)
     (hk : AnalyticOnNhd ℂ k (Metric.ball 0 R)) (N : ℕ) :
     ∃ H : ℂ → ℂ, AnalyticOnNhd ℂ H (Metric.ball 0 R) ∧ H 0 = 0 ∧

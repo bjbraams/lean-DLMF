@@ -5,19 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.Basic
-public import DLMF.IncompleteGamma.ContinuedProperties
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import DLMF.IncompleteGamma.Basic.Definitions
+import DLMF.IncompleteGamma.ContinuedProperties
 
 import DLMF.IncompleteGamma.RealIntegrals
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Incomplete-Gamma tails in steepest-ray remainder bounds
 
 Olver, *Asymptotics and Special Functions*, Chapter 4, §10,
-pp. 135–137, synopsis O-4.13. The omitted finite-ray tail is retained exactly.
+pp. 135–137. The omitted finite-ray tail is retained exactly.
 The change of scale and integrability estimates use Mathlib's half-line integral
 substitution and exponential-power integrability theorems.
 -/
@@ -28,11 +25,11 @@ open MeasureTheory Set Complex DLMF.Hypergeometric
 
 namespace DLMF.Confluent
 
-set_option linter.unusedVariables false in
-/-- The exact incomplete-Gamma tail of a decreasing exponential power majorant.
-Olver, Chapter 4, §10, synopsis O-4.13. -/
+/-- The tail integral of an exponential–power majorant is an upper incomplete Gamma value: for
+`κ > 0`, `T > 0` and every real `ρ`, `∫_T^∞ e^{-κt} t^{ρ-1} dt = κ^{-ρ} Γ(ρ, κT)`.
+Olver, Chapter 4, §10. -/
 theorem integral_Ioi_exp_neg_mul_rpow_eq_upperIncompleteGamma {ρ κ T : ℝ}
-    (hρ : 0 < ρ) (hκ : 0 < κ) (hT : 0 < T) :
+    (hκ : 0 < κ) (hT : 0 < T) :
     ((∫ t : ℝ in Ioi T, Real.exp (-κ * t) * t ^ (ρ - 1) : ℝ) : ℂ) =
       ((κ ^ (-ρ) : ℝ) : ℂ) * upperIncompleteGamma ρ (κ * T) := by
   rw [← Complex.ofReal_mul,
@@ -61,11 +58,12 @@ theorem integral_Ioi_exp_neg_mul_rpow_eq_upperIncompleteGamma {ρ κ T : ℝ}
     ring
   rwa [← mul_assoc, h1, one_mul, ← mul_assoc, h2] at hm
 
-set_option linter.unusedVariables false in
-/-- A transformed steepest-ray tail inherits an explicit incomplete-Gamma majorant.
-Olver, Chapter 4, §10, synopsis O-4.13. Here kappa=Re(z*exp(i*beta))-sigma. -/
+/-- A tail majorant by an exponential–power function gives an incomplete-Gamma bound: if
+`‖f t‖ ≤ K e^{-κt} t^{ρ-1}` on `(T, ∞)` with `ρ, κ, T > 0`, then `f` is integrable there and
+`‖∫_T^∞ f‖ ≤ K κ^{-ρ} Re Γ(ρ, κT)`. In Olver's application `κ = Re(z e^{iβ}) - σ`.
+Olver, Chapter 4, §10. -/
 theorem norm_integral_Ioi_le_upperIncompleteGamma {f : ℝ → ℂ} {K ρ κ T : ℝ}
-    (hK : 0 ≤ K) (hρ : 0 < ρ) (hκ : 0 < κ) (hT : 0 < T)
+    (hρ : 0 < ρ) (hκ : 0 < κ) (hT : 0 < T)
     (hm : AEStronglyMeasurable f (volume.restrict (Ioi T)))
     (hbound : ∀ t ∈ Ioi T, ‖f t‖ ≤ K * Real.exp (-κ * t) * t ^ (ρ - 1)) :
     IntegrableOn f (Ioi T) ∧ ‖∫ t in Ioi T, f t‖ ≤
@@ -81,7 +79,8 @@ theorem norm_integral_Ioi_le_upperIncompleteGamma {f : ℝ → ℂ} {K ρ κ T :
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     simpa only [mul_assoc] using hbound t ht
   refine ⟨hiK.mono' hm hb, ?_⟩
-  have he := congrArg Complex.re (integral_Ioi_exp_neg_mul_rpow_eq_upperIncompleteGamma hρ hκ hT)
+  have he := congrArg Complex.re
+    (integral_Ioi_exp_neg_mul_rpow_eq_upperIncompleteGamma (ρ := ρ) hκ hT)
   simp only [Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, zero_mul, sub_zero] at he
   calc
     ‖∫ t in Ioi T, f t‖ ≤
@@ -91,7 +90,7 @@ theorem norm_integral_Ioi_le_upperIncompleteGamma {f : ℝ → ℂ} {K ρ κ T :
       rw [integral_const_mul, he, mul_assoc]
 
 /-- The exact large-argument finite expansion on every logarithmic sheet, including all
-exceptional parameters. Olver, Chapter 4, §2, pp. 109–112, synopsis O-4.02. -/
+exceptional parameters. Olver, Chapter 4, §2, pp. 109–112. -/
 theorem upperIncompleteGammaOnLog_eq_sum_add_shift (a w : ℂ) (N : ℕ) :
     upperIncompleteGammaOnLog a w =
       (∑ k ∈ Finset.range N, (-1 : ℂ) ^ k * pochhammer (1 - a) k *

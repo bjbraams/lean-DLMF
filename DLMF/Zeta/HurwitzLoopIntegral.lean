@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.HurwitzIntegrals
+public import DLMF.Zeta.IntegralReps.PolygammaAndContours
+public import DLMF.Zeta.Basic.Hurwitz
+import TauCeti.MeasureTheory.Integral.RpowLaplace
+import DLMF.Zeta.HurwitzIntegrals.IntegralRepresentations
+import DLMFMathlib.Analysis.Complex.KeyholeIntegral
+import DLMF.Zeta.Basic.HurwitzProperties
 
 /-!
 # The loop integral for the Hurwitz zeta function
@@ -22,6 +27,11 @@ The loop-integral representation DLMF 25.11.30 of `ζ(s, a)`, over the keyhole
 For `Re s > 1` the keyhole integral reduces to the Laplace-type integral 25.11.25
 (`Complex.keyholeIntegral_eq_mul_integral_Ioi`); both sides continue analytically to
 `s ≠ 1, 2, 3, …` (`eq_Gamma_one_sub_mul_of_eq_sin_mul_Gamma`).
+
+## Upstream results
+
+The integrability of the Gamma kernel `x^{σ-1} e^{-βx}` on `(0, ∞)` is
+`TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi` (`TauCeti.MeasureTheory.Integral.RpowLaplace`).
 -/
 
 public section
@@ -89,8 +99,8 @@ private lemma hurwitzLoopKernel_props {a : ℂ} {δ : ℝ} (hδ : 0 < δ)
 private lemma integrableOn_cpow_mul_hurwitzKernel {s a : ℂ} (hs : 1 < s.re) (ha : 0 < a.re) :
     IntegrableOn (fun x : ℝ => (x : ℂ) ^ (s - 1) * (cexp (a * -(x : ℂ)) /
       (1 - cexp (-(x : ℂ))))) (Ioi 0) := by
-  have h1 := integrableOn_rpow_mul_exp_neg (σ := s.re) (by linarith) ha
-  have h2 := integrableOn_rpow_mul_exp_neg (σ := s.re - 1) (by linarith) ha
+  have h1 := TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi (a := s.re) (by linarith) ha
+  have h2 := TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi (a := s.re - 1) (by linarith) ha
   refine (h1.add h2).mono' (ContinuousOn.aestronglyMeasurable (fun x hx => ?_) measurableSet_Ioi)
     ?_
   · have hx0 : (0 : ℝ) < x := hx

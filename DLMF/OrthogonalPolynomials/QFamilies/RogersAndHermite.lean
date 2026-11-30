@@ -5,13 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.RogersEquation
-public import DLMF.QHypergeometric.ContinuousBetaIntegrals
+public import DLMF.QHypergeometric.Basic.PairedShiftedFactorial
+public import DLMF.OrthogonalPolynomials.Basic.QFamilies
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import DLMF.OrthogonalPolynomials.Basic.RogersEquation
 import DLMF.QSeries.Pochhammer
 import DLMF.OrthogonalPolynomials.QFamilies.RogersNorm
 import DLMF.OrthogonalPolynomials.QFamilies.ContinuousQHermitePoisson
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.Tactic
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Rogers and continuous q-Hermite polynomial identities
@@ -37,8 +39,7 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials
 
 /-- The Rogers generating function in a Laurent variable.
-Andrews–Askey–Roy, *Special Functions*, §6.11
-(synopsis AAR-6.10–6.11 and AAR-10.11.1). -/
+Andrews–Askey–Roy, *Special Functions*, §6.11. -/
 theorem hasSum_qGegenbauer_generating {q z t : ℂ} (hq : ‖q‖ < 1)
     (hz : z ≠ 0) (htz : ‖t * z‖ < 1) (htz' : ‖t / z‖ < 1) (β : ℂ) :
     HasSum (fun n : ℕ => qGegenbauer β q n z * t ^ n)
@@ -71,8 +72,8 @@ theorem hasSum_qGegenbauer_generating {q z t : ℂ} (hq : ‖q‖ < 1)
   ring_nf
 
 /-- The full Rogers orthogonality norm, including equal degrees and complex parameters.
-Andrews–Askey–Roy, *Special Functions*, Theorem 10.11.1
-(synopsis AAR-10.11.1). Products are paired, rather than squared absolute values. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 10.11.1. Products are paired, rather than squared
+absolute values. -/
 theorem qGegenbauer_integral_mul {β q : ℂ} (hq : ‖q‖ < 1) (hβ : ‖β‖ < 1)
     (m n : ℕ) :
     (∫ θ : ℝ in Set.Ioo 0 Real.pi,
@@ -90,7 +91,7 @@ theorem qGegenbauer_integral_mul {β q : ℂ} (hq : ‖q‖ < 1) (hβ : ‖β‖
   exact integral_qGegenbauer_mul hq hβ m n
 
 /-- The continuous q-Hermite generating function. Andrews–Askey–Roy,
-*Special Functions*, §10.11 (synopsis AAR-10.11.1). -/
+*Special Functions*, §10.11. -/
 theorem hasSum_continuousQHermiteLaurent_generating {q z t : ℂ} (hq : ‖q‖ < 1)
     (hz : z ≠ 0) (htz : ‖t * z‖ < 1) (htz' : ‖t / z‖ < 1) :
     HasSum (fun n : ℕ => continuousQHermiteLaurent q n z * t ^ n / qPochhammer q q n)
@@ -250,7 +251,7 @@ private theorem coefficient_comm (q : ℂ) (m n k : ℕ) :
 end ContinuousQHermiteLinearization
 
 /-- The finite continuous q-Hermite linearization formula. Andrews–Askey–Roy,
-*Special Functions*, §10.11 (synopsis AAR-10.11.1). -/
+*Special Functions*, §10.11. -/
 theorem continuousQHermiteLaurent_mul {q : ℂ} (hq : ‖q‖ < 1)
     (m n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     continuousQHermiteLaurent q m z * continuousQHermiteLaurent q n z =
@@ -269,7 +270,7 @@ theorem continuousQHermiteLaurent_mul {q : ℂ} (hq : ‖q‖ < 1)
 
 
 /-- The Poisson kernel of continuous q-Hermite polynomials.
-Andrews–Askey–Roy, *Special Functions*, §10.11 (synopsis AAR-10.11.1). -/
+Andrews–Askey–Roy, *Special Functions*, §10.11. -/
 theorem hasSum_continuousQHermiteLaurent_poisson {q r : ℂ}
     (hq : ‖q‖ < 1) (hr : ‖r‖ < 1) (θ φ : ℝ) :
     HasSum (fun n : ℕ =>

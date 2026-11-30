@@ -7,11 +7,8 @@ module
 
 public import DLMF.Heun.Basic.Definitions
 public import DLMFMathlib.Analysis.ODE.Singularities
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-public import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Heun's equation and its automorphisms (DLMF §31.2)

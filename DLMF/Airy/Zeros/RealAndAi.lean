@@ -5,8 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.ModulusPhase
-public import DLMF.ErrorFunctions.ZeroTools
+public import DLMF.Airy.Framework
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import DLMF.Airy.Basic.ModulusPhase
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Airy.ModulusPhase.ReciprocalExpansions
+import DLMF.Airy.Asymptotics.RotatedBi
+import DLMF.Airy.Relations.InverseBesselRelations
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import DLMF.Airy.Basic.Properties
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Real Airy zeros and the absence of nonreal Ai zeros
@@ -42,7 +51,9 @@ open scoped Real Topology
 
 namespace DLMF.Airy
 
-/-- The k-th negative real zero, ordered from zero towards negative infinity (k≥1). -/
+/-- The `k`-th negative real zero of `f`, counted from zero towards `-∞`, for `k ≥ 1`: a
+negative zero `x` with exactly `k - 1` zeros of `f` in `(x, 0)`, chosen by `Classical.epsilon`.
+Since `k - 1` is truncated subtraction, index `0` gives the same value as index `1`. -/
 @[expose]
 def airyRealZero (f : ℝ → ℝ) (k : ℕ) : ℝ :=
   Classical.epsilon (fun x : ℝ => x < 0 ∧ f x = 0 ∧
@@ -50,19 +61,43 @@ def airyRealZero (f : ℝ → ℝ) (k : ℕ) : ℝ :=
 /-- Negative zeros of Ai. -/
 @[expose]
 def airyAiZero : ℕ → ℝ := airyRealZero DLMF.Airy.Real.airyAi
+
+/-- The defining equation of `airyAiZero`. -/
+theorem airyAiZero_def : airyAiZero = airyRealZero DLMF.Airy.Real.airyAi := rfl
+
 /-- Negative zeros of Ai'. -/
 @[expose]
 def airyAiDerivZero : ℕ → ℝ := airyRealZero DLMF.Airy.Real.airyAiDeriv
+
+/-- The defining equation of `airyAiDerivZero`. -/
+theorem airyAiDerivZero_def : airyAiDerivZero = airyRealZero DLMF.Airy.Real.airyAiDeriv := rfl
+
 /-- Negative zeros of Bi. -/
 @[expose]
 def airyBiZero : ℕ → ℝ := airyRealZero DLMF.Airy.Real.airyBi
+
+/-- The defining equation of `airyBiZero`. -/
+theorem airyBiZero_def : airyBiZero = airyRealZero DLMF.Airy.Real.airyBi := rfl
+
 /-- Negative zeros of Bi'. -/
 @[expose]
 def airyBiDerivZero : ℕ → ℝ := airyRealZero DLMF.Airy.Real.airyBiDeriv
+
+/-- The defining equation of `airyBiDerivZero`. -/
+theorem airyBiDerivZero_def : airyBiDerivZero = airyRealZero DLMF.Airy.Real.airyBiDeriv := rfl
+
 /-- Zeros in the upper complex-zero sector of Bi or Bi'. -/
 @[expose]
 def airyUpperZeroSet (f : ℂ → ℂ) : Set ℂ := {z | π / 3 < arg z ∧ arg z < π / 2 ∧ f z = 0}
-/-- Complex zeros ordered by increasing modulus; the specification theorem establishes existence. -/
+
+/-- The defining equation of `airyUpperZeroSet`. -/
+theorem airyUpperZeroSet_def (f : ℂ → ℂ) :
+    airyUpperZeroSet f = {z | π / 3 < arg z ∧ arg z < π / 2 ∧ f z = 0} := rfl
+
+/-- The `k`-th zero of `f` in the sector `π/3 < arg z < π/2`, ordered by increasing modulus, for
+`k ≥ 1`: a zero with exactly `k - 1` such zeros of smaller modulus, chosen by
+`Classical.epsilon`. Index `0` gives the same value as index `1`; the specification theorem
+establishes existence. -/
 @[expose]
 def airyComplexZero (f : ℂ → ℂ) (k : ℕ) : ℂ :=
   Classical.epsilon (fun z : ℂ => z ∈ airyUpperZeroSet f ∧
@@ -70,13 +105,26 @@ def airyComplexZero (f : ℂ → ℂ) (k : ℕ) : ℂ :=
 /-- Upper-half-plane complex zeros of Bi. -/
 @[expose]
 def airyBiComplexZero : ℕ → ℂ := airyComplexZero airyBi
+
+/-- The defining equation of `airyBiComplexZero`. -/
+theorem airyBiComplexZero_def : airyBiComplexZero = airyComplexZero airyBi := rfl
+
 /-- Upper-half-plane complex zeros of Bi'. -/
 @[expose]
 def airyBiDerivComplexZero : ℕ → ℂ := airyComplexZero airyBiDeriv
+
+/-- The defining equation of `airyBiDerivComplexZero`. -/
+theorem airyBiDerivComplexZero_def : airyBiDerivComplexZero = airyComplexZero airyBiDeriv := rfl
+
 /-- The continuous extension of the Ai zero index, via the unwrapped phase. -/
 @[expose]
 def airyAiZeroContinuous (k : ℝ) : ℝ :=
   Classical.epsilon (fun x : ℝ => x ≤ 0 ∧ airyPhase x = k * π)
+
+/-- The defining equation of `airyAiZeroContinuous`. -/
+theorem airyAiZeroContinuous_def (k : ℝ) :
+    airyAiZeroContinuous k = Classical.epsilon (fun x : ℝ => x ≤ 0 ∧ airyPhase x = k * π) := rfl
+
 /-- The continuous extension of the Ai' zero index. -/
 @[expose]
 def airyAiDerivZeroContinuous (k : ℝ) : ℝ :=
@@ -89,10 +137,19 @@ def HasAiryZeroExpansion (q : ℝ) (f t : ℕ → ℂ) (c : ℕ → ℂ) : Prop 
 /-- The real argument of the T,V pair at the (k+1)-st Ai zero. -/
 @[expose]
 def airyZeroArgument (offset : ℝ) (k : ℕ) : ℂ := (3 * π / 8 * (4 * (k + 1 : ℝ) - offset) : ℝ)
+
+/-- The defining equation of `airyZeroArgument`. -/
+theorem airyZeroArgument_def (offset : ℝ) (k : ℕ) :
+    airyZeroArgument offset k = (3 * π / 8 * (4 * (k + 1 : ℝ) - offset) : ℝ) := rfl
+
 /-- The complex argument of the T,V and U,W pairs for Bi's upper-sector zeros. -/
 @[expose]
 def airyComplexZeroArgument (offset : ℝ) (k : ℕ) : ℂ := airyZeroArgument offset k + 3 *
     I * Real.log 2 / 4
+
+/-- The defining equation of `airyComplexZeroArgument`. -/
+theorem airyComplexZeroArgument_def (offset : ℝ) (k : ℕ) :
+    airyComplexZeroArgument offset k = airyZeroArgument offset k + 3 * I * Real.log 2 / 4 := rfl
 
 /-- `Ai(x) → 0` as `x → +∞` on the real axis. -/
 theorem Real.tendsto_airyAi_atTop : Tendsto DLMF.Airy.Real.airyAi atTop (𝓝 0) := by
@@ -199,6 +256,10 @@ theorem zero_of_level (h : PhaseZeroData f g c) {x : ℝ} (hx : x ≤ 0) {j : �
 @[expose]
 noncomputable def pt (h : PhaseZeroData f g c) (j : ℕ) : ℝ :=
   Classical.choose (h.exists_level (le_max_right (c + j * π) (g 0)))
+
+/-- The defining equation of `pt`. -/
+theorem pt_def (h : PhaseZeroData f g c) (j : ℕ) :
+    pt h j = Classical.choose (h.exists_level (le_max_right (c + j * π) (g 0))) := rfl
 
 /-- The level-`j` point lies in `(-∞, 0]` on the level `c + jπ`. -/
 theorem pt_spec (h : PhaseZeroData f g c) {j : ℕ} (hj : 1 ≤ j) :

@@ -6,6 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.LargeA.OscillatorComparison
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.Confluent.Basic.Tricomi
+import DLMF.Bessel.Asymptotics
+import DLMF.Confluent.BasicProperties.Wronskians
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # Large negative-parameter Kummer and Tricomi limits

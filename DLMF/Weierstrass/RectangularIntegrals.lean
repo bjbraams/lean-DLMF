@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.SpecialLattices
+public import DLMF.Weierstrass.Relations.JacobiIdentities
+import DLMF.Weierstrass.SpecialLattices.Geometry
+import DLMF.Weierstrass.RealPaths
+import DLMFMathlib.MeasureTheory.Function.JacobianSqrt
+import DLMFMathlib.Analysis.Calculus.Deriv.InjOn
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Inversion of `℘` by real integrals on a rectangular lattice (DLMF 23.6.30–23.6.35)

@@ -5,17 +5,26 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
-public import DLMFMathlib.Analysis.Integral.LaplaceSine
-public import DLMFMathlib.Analysis.Fourier.HyperbolicSecant
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
+import DLMFMathlib.Analysis.Integral.LaplaceSine
+import DLMFMathlib.Analysis.Fourier.HyperbolicSecant
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
 
 /-!
 # The hyperbolic-cosine kernel in the zeta integral
 
 The integral in DLMF 25.5.10 is entire in the order. Its Laplace representation follows
 from the Fourier transform of the hyperbolic secant and Fubini's theorem.
+
+## Main results
+
+* `kernel`: the kernel of DLMF 25.5.10.
+* `integrableOn_kernel`, `differentiable_integral_kernel`: absolute convergence for every complex
+  order, and holomorphy in the order.
+* `gamma_mul_integral_kernel`, `gamma_mul_integral_kernel_eq_mellin`: the Laplace and
+  Fermi–Dirac Mellin forms of the integral.
 -/
 
 public noncomputable section
@@ -31,6 +40,13 @@ principal power of the positive base `1 + x²`. -/
 def kernel (s : ℂ) (x : ℝ) : ℂ :=
   cos (s * Real.arctan x) / ((1 + x ^ 2 : ℝ) : ℂ) ^ (s / 2) /
     (Real.cosh (π * x / 2) : ℝ)
+
+/-- The defining formula of `kernel`. -/
+theorem kernel_def (s : ℂ) (x : ℝ) :
+    kernel s x =
+    cos (s * Real.arctan x) / ((1 + x ^ 2 : ℝ) : ℂ) ^ (s / 2) /
+        (Real.cosh (π * x / 2) : ℝ) :=
+  rfl
 
 /-- A representation in vertical complex powers. -/
 theorem kernel_eq_cpow (s : ℂ) (x : ℝ) :

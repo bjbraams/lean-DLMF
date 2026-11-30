@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonLog
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.MellinTransform
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 
 /-!
 # Complex logarithmic moments for Watson's lemma
@@ -17,7 +20,7 @@ The proof uses Mathlib's differentiation theorem for Mellin transforms and the p
 complex-order Gamma integral in `Watson`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Topology

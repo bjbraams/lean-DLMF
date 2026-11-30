@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.JacobiContinuation
+import DLMF.OrthogonalPolynomials.JacobiContinuation
 public import DLMF.AlgebraicAnalytic.Complex.Basic
+public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import TauCeti.Analysis.Contour.Cauchy.HomologyFormula
 import TauCeti.Analysis.Contour.Winding.UnboundedComponent
 

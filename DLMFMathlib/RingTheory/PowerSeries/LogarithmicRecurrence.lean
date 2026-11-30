@@ -6,19 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.RingTheory.PowerSeries.Log
-public import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
 # Coefficient recurrences for formal logarithms and reciprocals
 
-Olver, *Asymptotics and Special Functions*, Chapter 1, §8, pp. 19–22,
-synopsis O-1.13. The logarithm is Mathlib's canonical `PowerSeries.logOf`.
+Olver, *Asymptotics and Special Functions*, Chapter 1, §8, pp. 19–22.
+The logarithm is Mathlib's canonical `PowerSeries.logOf`.
 The coefficient formulas follow from `(logOf P)' P = P'` and `P P⁻¹ = 1`.
 The proofs use Mathlib's formal logarithm, chain rule, substitution homomorphism,
 and reciprocal identity.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 
@@ -42,7 +41,7 @@ theorem derivative_logOf_mul {R : Type*} [CommRing R] [Algebra ℚ R]
 variable {K : Type*} [Field K] [Algebra ℚ K]
 
 /-- The coefficient recurrence obtained from `P (log P)' = P'`.
-Olver, Chapter 1, §8, synopsis O-1.13. -/
+Olver, Chapter 1, §8. -/
 theorem natCast_mul_coeff_logOf (P : K⟦X⟧) (hP : constantCoeff P = 1) (n : ℕ) :
     (n : K) * coeff n (logOf P) = (n : K) * coeff n P -
       ∑ j ∈ Icc 1 (n - 1), (j : K) * coeff j (logOf P) * coeff (n - j) P := by
@@ -68,9 +67,9 @@ theorem natCast_mul_coeff_logOf (P : K⟦X⟧) (hP : constantCoeff P = 1) (n : �
     rw [hs]
     linear_combination (norm := ring_nf) he
 
-set_option linter.unusedSectionVars false in
+omit [Algebra ℚ K] in
 /-- The reciprocal recurrence, indexed by positive first-factor degree.
-Olver, Chapter 1, §8, synopsis O-1.13; equivalent to Mathlib `coeff_inv`.
+Olver, Chapter 1, §8.13; equivalent to Mathlib `coeff_inv`.
 The nonzero constant coefficient is precisely the formal unit condition. -/
 theorem coeff_inv_eq_sum_Icc (P : K⟦X⟧) (hP : constantCoeff P ≠ 0)
     {n : ℕ} (hn : 0 < n) :

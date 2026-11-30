@@ -6,6 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.IncompleteGamma.Asymptotics.PartialSums
+public import DLMF.ErrorFunctions.Basic.Functions
+public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
+import DLMF.IncompleteGamma.Regularized
+import DLMF.Confluent.IncompleteGamma
+import DLMF.ErrorFunctions.Basic.Properties
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # The central incomplete Gamma expansion (DLMF 8.11.10–8.11.11)
@@ -25,7 +31,8 @@ See `DLMF.IncompleteGamma.Asymptotics` for the overview.
 
 public noncomputable section
 
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
+open Complex
+open Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 
 open scoped Real Topology Nat
 
@@ -909,10 +916,10 @@ theorem regularizedGamma_central_expansion {B : ℝ} (hB : 0 < B) :
   calc _ ≤ C * s^2 := hc
     _ = 2*C*a⁻¹ := by rw [hss]; ring
 
-/-- Identity under the stated parameter and domain assumptions: `IsBigO (gammaCentralFilter B)
-(fun p : ℝ × ℝ => let x := p.1+Real.sqrt (2*p.1)*p.2; (x : ℂ)^(1-(p.1 : ℂ))*tricomiIncompleteGamma
-(1-p.1) (-x)+Real.cos (π*p.1)-Real.sin (π*p.1)/π*(2*Real.sqrt π*dawsonF p.2+(2/3*Real.sqrt
-(2*π/p.1)*(1-p.2^2) : ℝ))*Real.exp (p.2^2)) (fun p => p.1⁻¹)`. -/
+/-- DLMF 8.11.11: as `a → ∞` with `x = a + √(2a) y` and `|y| ≤ B` (the filter
+`gammaCentralFilter B`),
+`x^{1-a} γ*(1-a, -x) = -cos πa + (sin πa/π)(2√π F(y) + (2/3)√(2π/a)(1 - y²)) e^{y²} + O(1/a)`,
+with Dawson's integral `F`. -/
 @[dlmf 8.11.E11]
 theorem tricomiIncompleteGamma_central_expansion {B : ℝ} (hB : 0 < B) :
     IsBigO (gammaCentralFilter B)

@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+public import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
 public import DLMF.Hypergeometric.FurtherTransformations.Cubic
 
 /-!

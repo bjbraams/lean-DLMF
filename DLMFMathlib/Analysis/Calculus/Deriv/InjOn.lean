@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.LocalExtr.Rolle
-public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 
 /-!
 # Injectivity and images of real functions with nonvanishing derivative
@@ -26,7 +26,7 @@ statement on `(0, c]` for a function tending to `+∞` at `0`.
   limit `+∞` at `0⁺` is strictly decreasing and maps `(0, x)` onto `(f x, ∞)`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 

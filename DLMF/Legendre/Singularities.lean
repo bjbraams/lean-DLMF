@@ -6,9 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.RecipGammaDeriv
-public import DLMF.Legendre.BoundaryAsymptotics
-public import DLMF.Legendre.Hypergeometric
-public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.BoundaryAsymptotics
+import DLMF.Legendre.BoundaryLimits
+import DLMF.Legendre.Hypergeometric
+import DLMF.Legendre.GaussRepresentations
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import DLMF.Legendre.Laplace
+import DLMF.Legendre.Associated.BoundaryAndConnections
+import DLMF.Legendre.Associated.QuadraticFerrers
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # Behavior of Legendre functions at the singularities

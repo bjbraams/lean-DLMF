@@ -7,7 +7,12 @@ module
 
 public import DLMF.Airy.Integrals.StieltjesRepresentation
 public import DLMFMathlib.Analysis.Integral.CauchyBoundary
-import DLMF.Airy.Integrals.HalfLineLaplace
+public import DLMF.Confluent.TricomiLaplace
+import DLMF.Airy.Integrals.HalfLineLaplace.MellinStieltjesAndTails
+import DLMF.Confluent.Integrals.Stieltjes
+import DLMF.Confluent.Recurrence.Derivatives
+import DLMF.Confluent.Recurrence.TricomiDerivatives
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Boundary reduction of the Airy Stieltjes transform

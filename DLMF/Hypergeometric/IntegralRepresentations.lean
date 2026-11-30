@@ -5,10 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.BarnesAux
-public import DLMF.Hypergeometric.FurtherTransformations
-public import DLMF.Hypergeometric.Saalschutz
-public import DLMF.Gamma.Integrals
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Hypergeometric.BarnesAux
+import DLMF.Hypergeometric.Saalschutz
+import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
+import DLMF.Gamma.Integrals.BarnesAndRamanujan
+import DLMF.Gamma.Integrals.BarnesIntegrals
+import DLMF.Gamma.MellinBarnes
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Topology.Algebra.Polynomial
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Integral representations (DLMF §15.6)
@@ -43,9 +54,8 @@ noncomputable section
 
 namespace DLMF.Hypergeometric
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedGaussHGFun a b c z =
-(1 / (Gamma b * Gamma (c - b))) * ∫ t : ℝ in Set.Ioi 0, (t : ℂ) ^ (b - 1) * (t + 1 : ℂ) ^ (a -
-c) / ((t : ℂ) - z * t + 1) ^ a`. -/
+/-- Euler's integral on the half-line, DLMF 15.6.2_5: for `0 < re b < re c` and `‖z‖ < 1`,
+`𝐅(a, b; c; z) = (Γ(b) Γ(c - b))⁻¹ ∫₀^∞ t^(b-1) (t + 1)^(a-c) (t - z t + 1)^(-a) dt`. -/
 @[dlmf 15.6.E2_5]
 theorem integral_Ioi {a b c z : ℂ} (hb : 0 < b.re) (hcb : 0 < (c - b).re) (hz : ‖z‖ < 1) :
     regularizedGaussHGFun a b c z =
@@ -54,7 +64,7 @@ theorem integral_Ioi {a b c z : ℂ} (hb : 0 < b.re) (hcb : 0 < (c - b).re) (hz 
   have hc0 : 0 < c.re := by
     have : c.re = b.re + (c - b).re := by simp
     linarith
-  have hcn : ∀ k : ℕ, c ≠ -(k : ℂ) := not_neg_nat_of_re_pos hc0
+  have hcn : ∀ k : ℕ, c ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos hc0
   have hΓc : Gamma c ≠ 0 := Gamma_ne_zero_of_re_pos hc0
   -- The substitution `u = t/(1+t)`.
   set f : ℝ → ℝ := fun t => t / (1 + t) with hf
@@ -154,10 +164,10 @@ theorem ProductIntegral.real_Gamma_add_nat {x : ℝ} (hx : 0 < x) (n : ℕ) :
 
 open MeasureTheory in
 open scoped Nat in
-/-- Identity under the stated parameter and domain assumptions: `regularizedGaussHGFun a b c z =
-(1 / (2 * Real.pi * Gamma a * Gamma b * Gamma (c - a) * Gamma (c - b))) * ∫ y : ℝ, Gamma (a +
-σ + I * y) * Gamma (b + σ + I * y) * Gamma (c - a - b - σ - I * y)* Gamma (-((σ : ℂ) + I * y))
-* (1 - z) ^ ((σ : ℂ) + I * y)`. -/
+/-- Barnes' integral in the variable `1 - z`, DLMF 15.6.7, on the vertical line `re s = σ`: for
+`‖z‖ < 1`, `-min(re a, re b) < σ < 0` and `σ < re (c - a - b)`, `𝐅(a, b; c; z)` is
+`(2π Γ(a) Γ(b) Γ(c - a) Γ(c - b))⁻¹ ∫ Γ(a + s) Γ(b + s) Γ(c - a - b - s) Γ(-s) (1 - z)^s dy` with
+`s = σ + i y`. -/
 @[dlmf 15.6.E7]
 theorem barnes_integral_one_sub {a b c z : ℂ} {σ : ℝ} (hz : ‖z‖ < 1)
     (ha : 0 < a.re + σ) (hb : 0 < b.re + σ) (hσ : σ < 0)
@@ -182,7 +192,7 @@ theorem barnes_integral_one_sub {a b c z : ℂ} {σ : ℝ} (hz : ‖z‖ < 1)
         Gamma (-((σ : ℂ) + I * y)) * (1 - z) ^ ((σ : ℂ) + I * y)) := by
     intro y
     have hs : ∀ k : ℕ, -((σ : ℂ) + I * y) ≠ -(k : ℂ) := by
-      apply not_neg_nat_of_re_pos; simp; linarith
+      apply Complex.ne_neg_natCast_of_re_pos; simp; linarith
     have h := (hasSum_pochhammer_div_factorial (β := -((σ : ℂ) + I * y)) hz).mul_left
       (Gamma (a + σ + I * y) * Gamma (b + σ + I * y) * Gamma (c - a - b - σ - I * y) *
         Gamma (-((σ : ℂ) + I * y)))
@@ -234,11 +244,11 @@ theorem barnes_integral_one_sub {a b c z : ℂ} {σ : ℝ} (hz : ‖z‖ < 1)
   have hbd (n : ℕ) (y : ℝ) : ‖F n y‖ ≤ bound n y := by
     simp only [hF, hbound, he, hg, norm_mul, norm_div, norm_pow, Complex.norm_natCast]
     have h1 : ‖Gamma (b' + I * y)‖ ≤ Real.Gamma b'.re := by
-      have := DLMF.Gamma.RamanujanIntegral.norm_Gamma_le_Gamma_re (z := b' + I * y)
+      have := Complex.norm_Gamma_le_Gamma_re (s := b' + I * y)
           (by simpa using hb'0)
       simpa using this
     have h2 : ‖Gamma (((n - σ : ℝ) : ℂ) - I * y)‖ ≤ Real.Gamma (n + τ) := by
-      have := DLMF.Gamma.RamanujanIntegral.norm_Gamma_le_Gamma_re (z := ((n - σ : ℝ) : ℂ) - I * y)
+      have := Complex.norm_Gamma_le_Gamma_re (s := ((n - σ : ℝ) : ℂ) - I * y)
         (by simpa using hτn n)
       simpa [hτ, sub_eq_add_neg] using this
     have h0 : 0 ≤ ‖z‖ ^ n / (n ! : ℝ) := by positivity
@@ -283,9 +293,9 @@ theorem barnes_integral_one_sub {a b c z : ℂ} {σ : ℝ} (hz : ‖z‖ < 1)
     have e5 : a' + b' + c' + ((n - σ : ℝ) : ℂ) = c + n := by
       simp only [ha', hb', hc']; push_cast; ring
     rw [e1, e2, e3, e4, e5]
-    have hpa := Gamma_add_nat_div_Gamma_eq (n := n) a (not_neg_nat_of_re_pos (by
+    have hpa := Gamma_add_nat_div_Gamma_eq (n := n) a (Complex.ne_neg_natCast_of_re_pos (by
       simp [ha'] at ha'0; linarith))
-    have hpb := Gamma_add_nat_div_Gamma_eq (n := n) b (not_neg_nat_of_re_pos (by
+    have hpb := Gamma_add_nat_div_Gamma_eq (n := n) b (Complex.ne_neg_natCast_of_re_pos (by
       simp [hb'] at hb'0; linarith))
     rw [div_eq_iff hΓa] at hpa
     rw [div_eq_iff hΓb] at hpb
@@ -311,9 +321,8 @@ theorem summable_norm_regularizedGaussHypergeometricFun_term (a b c : ℂ) {z : 
   congr 1
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedGaussHGFun a b c z =
-(1 / Gamma (c - d)) * ∫ t : ℝ in (0 : ℝ)..1, regularizedGaussHGFun a b d (z * t) * (t : ℂ) ^
-(d - 1) * (1 - (t : ℂ)) ^ (c - d - 1)`. -/
+/-- The fractional-integral representation, DLMF 15.6.8: for `0 < re d < re c` and `‖z‖ < 1`,
+`𝐅(a, b; c; z) = Γ(c - d)⁻¹ ∫₀¹ 𝐅(a, b; d; z t) t^(d-1) (1 - t)^(c-d-1) dt`. -/
 @[dlmf 15.6.E8]
 theorem fractional_integral {a b c d z : ℂ} (hd : 0 < d.re) (hcd : 0 < (c - d).re) (hz : ‖z‖ < 1) :
     regularizedGaussHGFun a b c z =
@@ -462,8 +471,8 @@ theorem ProductIntegral.norm_pochhammer_ge {c : ℂ} (hc : 0 < c.re) (n : ℕ) :
 /-- `‖Γ(c+N)‖⁻¹ ≤ (‖Γ(Re c)‖/‖Γ c‖) ‖Γ(Re c + N)‖⁻¹` for `Re c > 0`. -/
 theorem ProductIntegral.norm_inv_Gamma_le {c : ℂ} (hc : 0 < c.re) (N : ℕ) :
     ‖Gamma (c + N)‖⁻¹ ≤ ‖Gamma (c.re : ℂ)‖ / ‖Gamma c‖ * ‖Gamma ((c.re : ℂ) + N)‖⁻¹ := by
-  have hcn : ∀ k : ℕ, c ≠ -k := not_neg_nat_of_re_pos hc
-  have hCn : ∀ k : ℕ, (c.re : ℂ) ≠ -k := not_neg_nat_of_re_pos (by simpa using hc)
+  have hcn : ∀ k : ℕ, c ≠ -k := Complex.ne_neg_natCast_of_re_pos hc
+  have hCn : ∀ k : ℕ, (c.re : ℂ) ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simpa using hc)
   have h1 := Gamma_add_nat_div_Gamma_eq (n := N) c hcn
   have h2 := Gamma_add_nat_div_Gamma_eq (n := N) (c.re : ℂ) hCn
   have hg1 : Gamma c ≠ 0 := Gamma_ne_zero hcn
@@ -728,7 +737,7 @@ theorem ProductIntegral.product_inner_term {α c d K : ℂ} {x : ℝ} (m n : ℕ
   have hc0 : 0 < (c + m + n).re := by
     have : (c + m + n).re = (d + m).re + (c - d + n).re := by simp; ring
     rw [this]; exact add_pos hdm hcdn'
-  have hcn : ∀ k : ℕ, c + m + n ≠ -(k : ℂ) := not_neg_nat_of_re_pos hc0
+  have hcn : ∀ k : ℕ, c + m + n ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos hc0
   have hg1 : Gamma (d + m) ≠ 0 := Gamma_ne_zero_of_re_pos hdm
   have hg2 : Gamma (c - d + n) ≠ 0 := Gamma_ne_zero_of_re_pos hcdn'
   have hg3 : Gamma (c + m + n) ≠ 0 := Gamma_ne_zero hcn
@@ -756,10 +765,9 @@ theorem ProductIntegral.product_inner_term {α c d K : ℂ} {x : ℝ} (m n : ℕ
         (1 - (x : ℂ) * t) ^ (-(α + n))) = J
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedGaussHGFun a b c (x :
-ℂ) = ∫ t : ℝ in (0 : ℝ)..1, (t : ℂ) ^ (d - 1) * (1 - (t : ℂ)) ^ (c - d - 1) / (1 - (x : ℂ) *
-t) ^ (a + b - l) * regularizedGaussHGFun (l - a) (l - b) d ((x : ℂ) * t) *
-regularizedGaussHGFun (a + b - l) (l - d) (c - d) ((1 - (t : ℂ)) * x / (1 - (x : ℂ) * t))`. -/
+/-- Erdélyi's product integral, DLMF 15.6.9, for real `0 ≤ x < 1` and `0 < re d < re c`:
+`𝐅(a, b; c; x) = ∫₀¹ t^(d-1) (1 - t)^(c-d-1) (1 - x t)^(λ-a-b) 𝐅(λ - a, λ - b; d; x t)
+𝐅(a + b - λ, λ - d; c - d; (1 - t) x/(1 - x t)) dt`. -/
 @[dlmf 15.6.E9]
 theorem product_integral {a b c d : ℂ} (l : ℂ) {x : ℝ}
     (hd : 0 < d.re) (hcd : 0 < (c - d).re) (hx0 : 0 ≤ x) (hx1 : x < 1) :

@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.SmallQSpectrum
+public import DLMF.Mathieu.Basic.Spectral
+import DLMF.Mathieu.SmallQSpectrum
 
 /-!
 # The expansion DLMF 28.6.14 of `a_m(q)`, `b_m(q)` for general `m`
@@ -585,7 +586,7 @@ theorem mathieuA_seven_sub_isBigO :
       | _ => 0)
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
-    interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
+    interval_cases i <;> exact isBigO_one_of_continuous (by (simp only); fun_prop)
   · intro i hi
     interval_cases i
     · exact isBigO_pow_of_eq_pow_mul (e := 4) (by decide)
@@ -676,7 +677,7 @@ theorem mathieuB_seven_sub_isBigO :
       | _ => 0)
     (by norm_num) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ?_ ?_) ?_
   · intro i hi
-    interval_cases i <;> exact isBigO_one_of_continuous (by (try simp only); fun_prop)
+    interval_cases i <;> exact isBigO_one_of_continuous (by (simp only); fun_prop)
   · intro i hi
     interval_cases i
     · exact isBigO_pow_of_eq_pow_mul (e := 4) (by decide)

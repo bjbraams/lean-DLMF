@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.RingTheory.PowerSeries.Substitution
-public import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Derivative
 
 /-!
@@ -17,7 +16,7 @@ powers of the coordinate's unit factor. Finite coefficient sums allow formal ser
 any convergence assumption.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 

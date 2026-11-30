@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenInterval
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Uniqueness of a recessive solution at a singular endpoint
@@ -17,7 +22,7 @@ right endpoint. This is the uniqueness argument of Olver, *Asymptotics and Speci
 Chapter 6, §2, expressed directly in the original independent variable.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 

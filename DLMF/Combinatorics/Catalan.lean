@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.Binomial
+import DLMF.Combinatorics.Binomial
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
-public import Mathlib.Analysis.Analytic.Binomial
-public import DLMFMathlib.Combinatorics.QuadraticSeries
+public import DLMF.Combinatorics.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+import Mathlib.Analysis.Analytic.Binomial
+import DLMFMathlib.Combinatorics.QuadraticSeries
 
 /-!
 # Catalan numbers

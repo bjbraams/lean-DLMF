@@ -9,16 +9,15 @@ public import DLMF.AsymptoticApproximations.Connections.SimplePole
 public import DLMFMathlib.Analysis.ODE.SimplePoleScaling
 import DLMFMathlib.Analysis.ODE.FrobeniusMajorants
 import Mathlib.Analysis.Complex.TaylorSeries
-import Mathlib.Analysis.Analytic.OfScalars
 
 /-!
 # Frobenius normalization in a large-parameter simple-pole equation
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §§5–6,
-pp. 487–491, synopsis O-13.03. The canonical solution is an actual
+pp. 487–491. The canonical solution is a
 dilation of the unit-parameter Frobenius series, with its positive-real
 parameter power and chosen residue logarithm explicit.
-The coefficient recurrence has a quadratic majorant, so its actual power series
+The coefficient recurrence has a quadratic majorant, so its power series
 is analytic at the center. Mathlib's Taylor convergence theorem supplies the
 analytic perturbation coefficients; the existing Frobenius convolution estimate
 then gives all logarithmic approaches without a restriction on their arguments.
@@ -36,7 +35,7 @@ def parameterRecessive (ν : ℝ) (ψ : ℂ → ℂ) (u : ℝ) (w : ℂ) : ℂ :
   (u : ℂ)⁻¹ * recessive ν (ODE.SimplePoleScaling.perturbation ψ u)
     (w + 2 * Real.log u)
 
-/-- The defining dilation of the actual Frobenius series. -/
+/-- The defining dilation of the Frobenius series. -/
 theorem parameterRecessive_def (ν : ℝ) (ψ : ℂ → ℂ) (u : ℝ) (w : ℂ) :
     parameterRecessive ν ψ u w = (u : ℂ)⁻¹ *
       recessive ν (ODE.SimplePoleScaling.perturbation ψ u) (w + 2 * Real.log u) := rfl
@@ -160,7 +159,7 @@ theorem analyticAt_coefficient_sum {ν : ℝ} (hν : 0 ≤ ν) {ψ : ℂ → ℂ
   rw [he] at ha
   exact ha
 
-/-- On any logarithmic approach to the center, the actual recessive series has
+/-- On any logarithmic approach to the center, the recessive series has
 its leading coefficient. -/
 theorem tendsto_recessive_div_exp {ν : ℝ} (hν : 0 ≤ ν) {ψ : ℂ → ℂ}
     (hψ : AnalyticAt ℂ ψ 0) {ι : Type*} {l : Filter ι} {W : ι → ℂ}

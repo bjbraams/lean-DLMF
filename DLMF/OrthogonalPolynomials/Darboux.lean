@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.PolynomialContinuation
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
 
 /-!
 # Uniform Darboux asymptotics of Jacobi polynomials
@@ -23,8 +22,7 @@ open scoped Real
 namespace DLMF.OrthogonalPolynomials
 
 /-- Darboux's Jacobi expansion uniformly away from both endpoints.
-Andrews–Askey–Roy, *Special Functions*, §6.6, pp. 310–312
-(synopsis AAR-6.5.1–6.6.2). -/
+Andrews–Askey–Roy, *Special Functions*, §6.6, pp. 310–312. -/
 theorem jacobiExtended_darboux_uniform (α β : ℝ) {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ ≤ Real.pi / 2) :
     ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 1 ≤ N ∧

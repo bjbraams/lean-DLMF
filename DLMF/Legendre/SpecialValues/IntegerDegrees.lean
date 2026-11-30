@@ -5,12 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.AGM
-public import DLMF.Elliptic.Complete
-public import DLMF.Hypergeometric.Clausen
-public import DLMF.Legendre.Associated
-public import DLMF.Legendre.Connections
-public import DLMF.Legendre.Neumann
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.Neumann
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.SecondKind
+import DLMF.Legendre.FirstKindProperties
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.Elementary.ElementaryValueTools
+import DLMF.Hypergeometric.QuadraticConnections
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMFMathlib.Analysis.Complex.NonInteger
 
 /-!
 # Ferrers and Legendre values at zero and integer degrees
@@ -215,7 +224,7 @@ theorem regularizedGaussHypergeometric_half_one_half {w : ℂ} (hw : w ∈ cutPl
   ring
 
 /-- Values of `𝐅(·,·;·;x²)` behind `𝖰₀, 𝖰₁, 𝖰₂`, in terms of `A = 𝐅(1/2,1;3/2;x²)`. -/
-lemma regularizedGaussHypergeometric_ferrersQ_aux {w : ℂ} (hw : w ∈ cutPlane) :
+lemma regularizedGaussHypergeometric_sq_ferrersQ_values {w : ℂ} (hw : w ∈ cutPlane) :
     regularizedGaussHypergeometric (-(1/2)) 1 (1/2) w = 1/Real.sqrt π -
         w/2*regularizedGaussHypergeometric (1/2) 1 (3/2) w ∧
     w*regularizedGaussHypergeometric (-(1/2)) 2 (3/2) w =
@@ -269,7 +278,7 @@ theorem ferrersQ_degree_1 {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
   have hpi : (π:ℂ) = (Real.sqrt π : ℂ)^2 := by rw [← ofReal_pow, Real.sq_sqrt Real.pi_pos.le]
   have hw : (x:ℂ)^2 ∈ cutPlane := mem_cutPlane_of_norm_lt_one (by
     rw [norm_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]; nlinarith [hx.1, hx.2])
-  obtain ⟨h1, h2⟩ := regularizedGaussHypergeometric_ferrersQ_aux hw
+  obtain ⟨h1, h2⟩ := regularizedGaussHypergeometric_sq_ferrersQ_values hw
   rw [h1, legendre_Gamma_three_halves, hpi]
   field_simp at hA ⊢
   linear_combination (x:ℂ) * hA
@@ -285,7 +294,7 @@ theorem ferrersQ_degree_2 {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
   have hpi : (π:ℂ) = (Real.sqrt π : ℂ)^2 := by rw [← ofReal_pow, Real.sq_sqrt Real.pi_pos.le]
   have hw : (x:ℂ)^2 ∈ cutPlane := mem_cutPlane_of_norm_lt_one (by
     rw [norm_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]; nlinarith [hx.1, hx.2])
-  obtain ⟨h1, h2⟩ := regularizedGaussHypergeometric_ferrersQ_aux hw
+  obtain ⟨h1, h2⟩ := regularizedGaussHypergeometric_sq_ferrersQ_values hw
   rcases eq_or_ne x 0 with rfl | hx0
   · simp
   have hx0' : (x:ℂ)^2 ≠ 0 := pow_ne_zero 2 (ofReal_ne_zero.mpr hx0)

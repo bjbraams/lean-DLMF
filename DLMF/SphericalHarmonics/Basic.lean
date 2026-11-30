@@ -7,23 +7,23 @@ module
 
 public import DLMF.SphericalHarmonics.Basic.SymmetricPowerMatrix
 
-public import TauCeti.RingTheory.MvPolynomial.Homogeneous
-public import Mathlib.Algebra.MvPolynomial.PDeriv
+public import TauCeti.RingTheory.MvPolynomial.Harmonic
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
-public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-public import Mathlib.RingTheory.MvPolynomial.Homogeneous
-public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
-public import Mathlib.Topology.Algebra.MvPolynomial
-public import TauCeti.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+import Mathlib.Topology.Algebra.MvPolynomial
+import TauCeti.MeasureTheory.Constructions.HaarToSphere
 
 /-!
 # Harmonic polynomials (AAR §§9.1–9.5)
 
 This file defines the homogeneous harmonic polynomials (spherical harmonics), their surface
 inner product and dimension, and proves the orthogonality of harmonic polynomials of different
-degrees on the sphere. Mathlib has harmonic functions (`InnerProductSpace.HarmonicAt`) and the
-Laplacian, but not these finite-dimensional spaces.
+degrees on the sphere. Mathlib has harmonic functions (`InnerProductSpace.HarmonicAt`); TauCeti has
+the polynomial
+Laplacian `MvPolynomial.laplacian` and the spaces `MvPolynomial.harmonicSubmodule` over any
+commutative ring, to which the definitions here are bridged.
 
 ## Main definitions
 
@@ -36,6 +36,9 @@ Laplacian, but not these finite-dimensional spaces.
 
 * `harmonicHomogeneousDim_three`: in three variables the dimension is `2k + 1`.
 * `sphericalHarmonicInner_one_three`: the unnormalized area `4π` of the sphere in `ℝ³`.
+* `laplacianEuclidean_eq_laplacian`, `isHarmonicHomogeneous_iff_mem_harmonicSubmodule`,
+  `harmonicHomogeneousDim_eq_finrank`: the bridges to TauCeti's `MvPolynomial.laplacian`,
+  `MvPolynomial.harmonicSubmodule` and its dimension.
 * `harmonicHomogeneous_orthogonal`: orthogonality of harmonic homogeneous polynomials of
   different degrees on the sphere.
 
@@ -64,10 +67,18 @@ namespace DLMF.SphericalHarmonics
 def laplacianEuclidean {n : ℕ} (p : MvPolynomial (Fin n) ℝ) : MvPolynomial (Fin n) ℝ :=
   ∑ i : Fin n, pderiv i (pderiv i p)
 
+/-- The defining equation of `laplacianEuclidean`. -/
+theorem laplacianEuclidean_def {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
+    laplacianEuclidean p = ∑ i : Fin n, pderiv i (pderiv i p) := rfl
+
 /-- Homogeneous harmonic polynomials of degree `k` in `n` variables. -/
 @[expose]
 def IsHarmonicHomogeneous {n : ℕ} (k : ℕ) (p : MvPolynomial (Fin n) ℝ) : Prop :=
   p.IsHomogeneous k ∧ laplacianEuclidean p = 0
+
+/-- The defining property of `IsHarmonicHomogeneous`. -/
+theorem isHarmonicHomogeneous_iff {n : ℕ} (k : ℕ) (p : MvPolynomial (Fin n) ℝ) :
+    IsHarmonicHomogeneous k p ↔ p.IsHomogeneous k ∧ laplacianEuclidean p = 0 := Iff.rfl
 
 /-- The real surface inner product of polynomial restrictions to the Euclidean unit sphere,
 AAR (9.4.4), p. 452. Mathlib's `Measure.toSphere` supplies surface measure from Lebesgue
@@ -77,6 +88,13 @@ def sphericalHarmonicInner {n : ℕ} (p q : MvPolynomial (Fin n) ℝ) : ℝ :=
   ∫ x : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
     eval (fun i => x.val i) p * eval (fun i => x.val i) q
       ∂(MeasureTheory.volume : MeasureTheory.Measure (EuclideanSpace ℝ (Fin n))).toSphere
+
+/-- The defining equation of `sphericalHarmonicInner`. -/
+theorem sphericalHarmonicInner_def {n : ℕ} (p q : MvPolynomial (Fin n) ℝ) :
+    sphericalHarmonicInner p q =
+      ∫ x : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
+        eval (fun i => x.val i) p * eval (fun i => x.val i) q
+          ∂(MeasureTheory.volume : MeasureTheory.Measure (EuclideanSpace ℝ (Fin n))).toSphere := rfl
 
 /-- The surface inner product has the unnormalized area `4π` in three dimensions,
 as required by the coefficient in AAR's addition theorem. -/
@@ -92,6 +110,11 @@ degree `k` in `n` variables (AAR §9.3): `\binom{n+k-1}{k} - \binom{n+k-3}{k-2}`
 @[expose]
 def harmonicHomogeneousDim (n k : ℕ) : ℕ :=
   (n + k - 1).choose k - if 2 ≤ k then (n + k - 3).choose (k - 2) else 0
+
+/-- The defining equation of `harmonicHomogeneousDim`. -/
+theorem harmonicHomogeneousDim_def (n k : ℕ) :
+    harmonicHomogeneousDim n k =
+      (n + k - 1).choose k - if 2 ≤ k then (n + k - 3).choose (k - 2) else 0 := rfl
 
 /-- In three variables the dimension is `2k + 1`. -/
 theorem harmonicHomogeneousDim_three (k : ℕ) :
@@ -109,6 +132,31 @@ theorem harmonicHomogeneousDim_three (k : ℕ) :
   · have : k = 0 ∨ k = 1 := by omega
     rcases this with rfl | rfl <;> norm_num
 
+/-- `laplacianEuclidean` is TauCeti's polynomial Laplacian `MvPolynomial.laplacian`. -/
+theorem laplacianEuclidean_eq_laplacian {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
+    laplacianEuclidean p = MvPolynomial.laplacian p :=
+  (MvPolynomial.laplacian_apply p).symm
+
+/-- `IsHarmonicHomogeneous k` is membership in TauCeti's space of harmonic homogeneous
+polynomials `MvPolynomial.harmonicSubmodule (Fin n) ℝ k`. -/
+theorem isHarmonicHomogeneous_iff_mem_harmonicSubmodule {n k : ℕ} {p : MvPolynomial (Fin n) ℝ} :
+    IsHarmonicHomogeneous k p ↔ p ∈ harmonicSubmodule (Fin n) ℝ k := by
+  rw [mem_harmonicSubmodule_iff, isHarmonicHomogeneous_iff, laplacianEuclidean_eq_laplacian]
+
+/-- `harmonicHomogeneousDim n k` is the dimension of TauCeti's space of harmonic homogeneous
+polynomials of degree `k` in `n` variables. -/
+theorem harmonicHomogeneousDim_eq_finrank (n k : ℕ) :
+    harmonicHomogeneousDim n k = Module.finrank ℝ (harmonicSubmodule (Fin n) ℝ k) := by
+  rcases k with _ | _ | e
+  · rw [finrank_harmonicSubmodule_of_le_one (by norm_num), Fintype.card_fin,
+      Nat.multichoose_eq]
+    simp [harmonicHomogeneousDim]
+  · rw [finrank_harmonicSubmodule_of_le_one le_rfl, Fintype.card_fin, Nat.multichoose_eq]
+    simp [harmonicHomogeneousDim]
+  · rw [finrank_harmonicSubmodule_add_two, Fintype.card_fin, Nat.multichoose_eq,
+      Nat.multichoose_eq, harmonicHomogeneousDim_def, ite_eq_left (by omega : 2 ≤ e + 1 + 1),
+      show n + (e + 1 + 1) - 3 = n + e - 1 by omega, show e + 1 + 1 - 2 = e by omega]
+
 /-- Constants are harmonic. -/
 theorem laplacianEuclidean_C {n : ℕ} (r : ℝ) : laplacianEuclidean
     (C r : MvPolynomial (Fin n) ℝ) = 0 := by
@@ -125,7 +173,7 @@ section Orthogonality
 open MeasureTheory
 
 /-- Coordinate line derivatives of polynomial functions on Euclidean space. -/
-private lemma hhOrth_hasLineDerivAt {n : ℕ} (P : MvPolynomial (Fin n) ℝ)
+private lemma HarmonicOrthogonality.hasLineDerivAt {n : ℕ} (P : MvPolynomial (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     HasLineDerivAt ℝ (fun y : EuclideanSpace ℝ (Fin n) => eval (fun j => y j) P)
       (eval (fun j => x j) (pderiv i P)) x (EuclideanSpace.single i 1) := by
@@ -149,29 +197,31 @@ private lemma hhOrth_hasLineDerivAt {n : ℕ} (P : MvPolynomial (Fin n) ℝ)
       · simp [Ne.symm h, mul_comm]
 
 /-- The squared Euclidean norm as a polynomial. -/
-private lemma hhOrth_norm_sq {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
+private lemma HarmonicOrthogonality.norm_sq {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
     ‖x‖ ^ 2 = eval (fun j => x j) (∑ j : Fin n, (X j : MvPolynomial (Fin n) ℝ) ^ 2) := by
   rw [EuclideanSpace.norm_sq_eq]
   simp [Real.norm_eq_abs, sq_abs]
 
 /-- Coordinate line derivatives of the Gaussian `exp (-‖x‖²)`. -/
-private lemma hhOrth_hasLineDerivAt_gauss {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
+private lemma HarmonicOrthogonality.hasLineDerivAt_gauss {n : ℕ} (x : EuclideanSpace ℝ (Fin n))
+    (i : Fin n) :
     HasLineDerivAt ℝ (fun y : EuclideanSpace ℝ (Fin n) => Real.exp (-‖y‖ ^ 2))
       (-(2 * x i) * Real.exp (-‖x‖ ^ 2)) x (EuclideanSpace.single i 1) := by
-  have h := hhOrth_hasLineDerivAt (∑ j : Fin n, (X j : MvPolynomial (Fin n) ℝ) ^ 2) x i
+  have h := HarmonicOrthogonality.hasLineDerivAt (∑ j : Fin n, (X j : MvPolynomial (Fin n) ℝ) ^ 2)
+    x i
   have hd : eval (fun j => x j) (pderiv i (∑ j : Fin n, (X j : MvPolynomial (Fin n) ℝ) ^ 2)) =
       2 * x i := by
     simp [map_sum, Derivation.leibniz_pow, pderiv_X, Pi.single_apply]
   rw [hd] at h
   unfold HasLineDerivAt at h ⊢
-  simp only [hhOrth_norm_sq]
+  simp only [HarmonicOrthogonality.norm_sq]
   have := h.neg.exp
   convert this using 1
   simp only [Pi.neg_apply, zero_smul, add_zero]
   ring
 
 /-- Polynomial growth of polynomial functions on Euclidean space. -/
-private lemma hhOrth_bound {n : ℕ} (P : MvPolynomial (Fin n) ℝ) :
+private lemma HarmonicOrthogonality.bound {n : ℕ} (P : MvPolynomial (Fin n) ℝ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∃ d : ℕ, ∀ x : EuclideanSpace ℝ (Fin n),
       |eval (fun j => x j) P| ≤ K * (1 + ‖x‖) ^ d := by
   induction P using MvPolynomial.induction_on with
@@ -201,11 +251,11 @@ private lemma hhOrth_bound {n : ℕ} (P : MvPolynomial (Fin n) ℝ) :
     exact mul_le_mul (h x) hj (abs_nonneg _) (mul_nonneg hK (by positivity))
 
 /-- Polynomials times the Gaussian are integrable on Euclidean space. -/
-private lemma hhOrth_integrable {n : ℕ} [Nontrivial (EuclideanSpace ℝ (Fin n))]
+private lemma HarmonicOrthogonality.integrable {n : ℕ} [Nontrivial (EuclideanSpace ℝ (Fin n))]
     (P : MvPolynomial (Fin n) ℝ) :
     Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
       eval (fun j => x j) P * Real.exp (-‖x‖ ^ 2)) := by
-  obtain ⟨K, hK, d, h⟩ := hhOrth_bound P
+  obtain ⟨K, hK, d, h⟩ := HarmonicOrthogonality.bound P
   have hcont : Continuous fun x : EuclideanSpace ℝ (Fin n) => eval (fun j => x j) P :=
     (MvPolynomial.continuous_eval P).comp (PiLp.continuous_ofLp 2 _)
   have hg : Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
@@ -232,13 +282,14 @@ private lemma hhOrth_integrable {n : ℕ} [Nontrivial (EuclideanSpace ℝ (Fin n
 
 /-- Scaling the variables of a homogeneous polynomial; adapted from the Tau Ceti contributors'
 `MvPolynomial.IsHomogeneous.eval₂_const_mul`. -/
-private lemma hhOrth_eval_smul {n m : ℕ} {P : MvPolynomial (Fin n) ℝ} (hP : P.IsHomogeneous m)
+private lemma HarmonicOrthogonality.eval_smul {n m : ℕ} {P : MvPolynomial (Fin n) ℝ}
+    (hP : P.IsHomogeneous m)
     (r : ℝ) (u : EuclideanSpace ℝ (Fin n)) :
     eval (fun j => (r • u) j) P = r ^ m * eval (fun j => u j) P := by
   exact hP.eval₂_const_mul (RingHom.id ℝ) (fun j => u j) r
 
 /-- The polynomial identity behind the Gaussian integration by parts. -/
-private lemma hhOrth_div {n : ℕ} (p q : MvPolynomial (Fin n) ℝ) :
+private lemma HarmonicOrthogonality.div {n : ℕ} (p q : MvPolynomial (Fin n) ℝ) :
     ∑ i : Fin n, pderiv i (q * pderiv i p - p * pderiv i q) =
       q * laplacianEuclidean p - p * laplacianEuclidean q := by
   simp only [laplacianEuclidean, map_sub, Derivation.leibniz, smul_eq_mul, Finset.mul_sum,
@@ -266,25 +317,28 @@ theorem harmonicHomogeneous_orthogonal {n k l : ℕ} {p q : MvPolynomial (Fin n)
   have hIBP : ∀ i : Fin n, ∫ x, ev (F i) x * (-(2 * x i) * G x) =
       -∫ x, ev (pderiv i (F i)) x * G x := by
     intro i
-    have h1 : Integrable fun x => ev (pderiv i (F i)) x * G x := hhOrth_integrable _
+    have h1 : Integrable fun x => ev (pderiv i (F i)) x * G x := HarmonicOrthogonality.integrable _
     have h2 : Integrable fun x => ev (F i) x * (-(2 * x i) * G x) := by
-      refine (hhOrth_integrable (F i * (C (-2) * X i))).congr (Filter.Eventually.of_forall
+      refine (HarmonicOrthogonality.integrable (F i * (C (-2) * X i))).congr
+        (Filter.Eventually.of_forall
         fun x => ?_)
       simp only [hev, eval_mul, eval_C, eval_X]; ring
-    have h3 : Integrable fun x => ev (F i) x * G x := hhOrth_integrable _
+    have h3 : Integrable fun x => ev (F i) x * G x := HarmonicOrthogonality.integrable _
     have := integral_bilinear_hasLineDerivAt_right_eq_neg_left_of_integrable
       (μ := volume) (B := ContinuousLinearMap.mul ℝ ℝ) (v := EuclideanSpace.single i 1)
       (f := ev (F i)) (f' := fun x => ev (pderiv i (F i)) x) (g := G)
       (g' := fun x => -(2 * x i) * G x) h1 h2 h3
-      (fun x _ => hhOrth_hasLineDerivAt (F i) x i)
-      (fun x _ => hhOrth_hasLineDerivAt_gauss x i)
+      (fun x _ => HarmonicOrthogonality.hasLineDerivAt (F i) x i)
+      (fun x _ => HarmonicOrthogonality.hasLineDerivAt_gauss x i)
     simpa using this
   -- summing over the directions
   have hkey : ((k : ℝ) - l) * ∫ x, ev (p * q) x * G x = 0 := by
     have hsum := Finset.sum_congr rfl fun i (_ : i ∈ Finset.univ) => hIBP i
-    rw [← integral_finsetSum _ fun i _ => (hhOrth_integrable (F i * (C (-2) * X i))).congr
+    rw [← integral_finsetSum _ fun i _ =>
+      (HarmonicOrthogonality.integrable (F i * (C (-2) * X i))).congr
         (Filter.Eventually.of_forall fun x => by simp only [hev, eval_mul, eval_C, eval_X]; ring),
-      Finset.sum_neg_distrib, ← integral_finsetSum _ fun i _ => hhOrth_integrable _] at hsum
+      Finset.sum_neg_distrib, ← integral_finsetSum _ fun i _ => HarmonicOrthogonality.integrable _]
+        at hsum
     have hL : ∀ x, ∑ i, ev (F i) x * (-(2 * x i) * G x) =
         -2 * (((k : ℝ) - l) * (ev (p * q) x * G x)) := by
       intro x
@@ -304,7 +358,7 @@ theorem harmonicHomogeneous_orthogonal {n k l : ℕ} {p q : MvPolynomial (Fin n)
     have hR : ∀ x, ∑ i, ev (pderiv i (F i)) x * G x = 0 := by
       intro x
       rw [← Finset.sum_mul]
-      have := congrArg (eval fun j => x j) (hhOrth_div p q)
+      have := congrArg (eval fun j => x j) (HarmonicOrthogonality.div p q)
       simp only [hp.2, hq.2, mul_zero, sub_zero, map_zero, map_sum] at this
       simp only [hev, hF, this, zero_mul]
     have e1 : (∫ a, ∑ i, ev (F i) a * (-(2 * a i) * G a)) =
@@ -319,7 +373,7 @@ theorem harmonicHomogeneous_orthogonal {n k l : ℕ} {p q : MvPolynomial (Fin n)
   have hint0 : ∫ x, ev (p * q) x * G x = 0 := (mul_eq_zero.1 hkey).resolve_left hkl'
   -- polar coordinates
   have hpolar := TauCeti.integral_eq_integral_Ioi_integral_toSphere (μ := volume)
-    (fun x => ev (p * q) x * G x) (hhOrth_integrable (p * q))
+    (fun x => ev (p * q) x * G x) (HarmonicOrthogonality.integrable (p * q))
   have hpq := hp.1.mul hq.1
   set N : ℕ := Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) - 1 with hN
   have hin : ∀ r ∈ Set.Ioi (0 : ℝ), r ^ N • ∫ u : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
@@ -335,7 +389,7 @@ theorem harmonicHomogeneous_orthogonal {n k l : ℕ} {p q : MvPolynomial (Fin n)
             eval (fun i => (u : EuclideanSpace ℝ (Fin n)) i) q) := by
       intro u
       have hu : ‖(u : EuclideanSpace ℝ (Fin n))‖ = 1 := by simp
-      simp only [hev, hG, hhOrth_eval_smul hpq, norm_smul, hu, Real.norm_eq_abs,
+      simp only [hev, hG, HarmonicOrthogonality.eval_smul hpq, norm_smul, hu, Real.norm_eq_abs,
         abs_of_pos hr0, mul_one, eval_mul]
       ring_nf
     simp only [this, integral_const_mul, sphericalHarmonicInner, smul_eq_mul]

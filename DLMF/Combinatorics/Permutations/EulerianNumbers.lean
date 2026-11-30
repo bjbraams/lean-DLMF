@@ -5,11 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.Permutations.CyclesAndExcedances
-public import DLMFMathlib.Analysis.Analytic.OfScalarsUnique
-public import DLMFMathlib.RingTheory.PowerSeriesEvaluation
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import DLMF.Combinatorics.Basic.Permutations
+public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.RingTheory.Polynomial.Pochhammer
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Combinatorics.Enumerative.Stirling
+import DLMF.Combinatorics.Permutations.CyclesAndExcedances
+import DLMFMathlib.Analysis.Analytic.OfScalarsUnique
+import DLMFMathlib.RingTheory.PowerSeriesEvaluation
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMF.BernoulliEuler.Explicit
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Complex.Convex
 
 /-!
 # Eulerian numbers (DLMF §26.14)

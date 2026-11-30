@@ -5,14 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.FiniteConvolution
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Matroid.Init
-public import Mathlib.Data.Nat.Choose.Multinomial
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Hypergeometric.EulerIntegral
+import Mathlib.Analysis.Complex.AbelLimit
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Gauss summation for regularized coefficients on the boundary
@@ -64,7 +64,7 @@ theorem hasSum_regularizedGauss_one {a b c : ℂ} (h : 0 < (c - a - b).re) :
   obtain ⟨m, rfl⟩ := hc
   let N := m + 1
   have hN : (N : ℂ) ≠ 0 := by dsimp [N]; exact_mod_cast Nat.succ_ne_zero m
-  have hcN : ∀ k : ℕ, (N : ℂ) + 1 ≠ -k := not_neg_nat_of_re_pos (by simp; positivity)
+  have hcN : ∀ k : ℕ, (N : ℂ) + 1 ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; positivity)
   have hgap : (N : ℂ) + 1 - (a + N) - (b + N) = -(m : ℂ) - a - b := by
     dsimp [N]; push_cast; ring
   have hs : Summable (gaussHypergeometricCoeff (a + N) (b + N) (N + 1)) := by

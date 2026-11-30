@@ -7,13 +7,12 @@ module
 
 public import DLMFMathlib.Analysis.ODE.ThreeReferenceLiouvilleGreen
 public import DLMFMathlib.Analysis.ODE.TwoTurningPoints
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Exact scattering probabilities from three-reference endpoint errors
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §15.1–15.2,
-pp. 513–515, synopsis O-13.12. The inputs are the actual canonical
+pp. 513–515. The inputs are the actual canonical
 solutions, coefficient branches, unit-phase comparison waves and the explicitly
 required vanishing endpoint errors. Connection coefficients and probabilities
 are conclusions, and the scattering state uses its actual value and derivative
@@ -47,7 +46,7 @@ theorem rightRelativeError_def (F : ℝ → ℝ) (a b u scale : ℝ) (phase : �
 exact probability quotients. Flux makes the incoming denominator nonzero and gives the
 exponentially informative reflection identity. All comparison phases are unit-modulus;
 the common positive amplitude scale cancels.
-Olver, Chapter 13, (15.02)–(15.10), synopsis O-13.12. -/
+Olver, Chapter 13, (15.02)–(15.10). -/
 theorem scattering_probabilities_of_canonical_family
     {F : ℝ → ℝ} (hF : ContDiff ℝ 2 F) (hFpos : ∀ x, 0 < F x)
     {g : ℝ → ℂ} (hg : Continuous g) (hgreal : ∀ x, (g x).im = 0)

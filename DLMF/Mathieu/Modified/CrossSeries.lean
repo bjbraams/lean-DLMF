@@ -5,9 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.SecondKind
-public import DLMF.Mathieu.Modified.Basic
-public import DLMF.Mathieu.Noninteger.Fourier
+public import DLMF.Mathieu.Modified.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Noninteger.Fourier
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Convergence of the cross-product series of the modified Mathieu functions (DLMF 28.24.1)
@@ -93,6 +97,10 @@ theorem differentiable_besselJExp_order {h : ℂ} (hh : h ≠ 0) (z : ℂ) :
 @[expose]
 def besselYExpNumerator (μ h z : ℂ) : ℂ :=
   besselJExp μ h z * Complex.cos (μ * π) - besselJExp (-μ) h z
+
+/-- The defining formula of `besselYExpNumerator`. -/
+theorem besselYExpNumerator_def (μ h z : ℂ) :
+    besselYExpNumerator μ h z = besselJExp μ h z * Complex.cos (μ * π) - besselJExp (-μ) h z := rfl
 
 /-- For `h ≠ 0`, `μ ↦ J_μ(h e^z) cos μπ - J_{-μ}(h e^z)` is entire. -/
 theorem differentiable_besselYExpNumerator {h : ℂ} (hh : h ≠ 0) (z : ℂ) :
@@ -468,6 +476,10 @@ private lemma factorial_add_le_two_pow_mul (a b : ℕ) : ((a + b) ! : ℝ) ≤ 2
 @[expose]
 def crossTerm (c Jx Cy : ℤ → ℂ) (α β ℓ : ℤ) : ℂ :=
   (-1 : ℂ) ^ ℓ * c ℓ * Jx (ℓ + α) * Cy (β + ℓ)
+
+/-- The defining formula of `crossTerm`. -/
+theorem crossTerm_def (c Jx Cy : ℤ → ℂ) (α β ℓ : ℤ) :
+    crossTerm c Jx Cy α β ℓ = (-1 : ℂ) ^ ℓ * c ℓ * Jx (ℓ + α) * Cy (β + ℓ) := rfl
 
 /-- The common bound for the cross-product terms. -/
 theorem norm_crossTerm_le {c Jx Cy : ℤ → ℂ} {Cc K EJ B EC A : ℝ} (hCc : 0 ≤ Cc) (hK : 0 ≤ K)

@@ -5,19 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.Basic
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-
+public import DLMF.ParabolicCylinder.Basic.Functions
 import DLMF.ParabolicCylinder.PositiveParameterError
-import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
-import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # The fixed-argument large-positive-parameter cylinder scale
 
 Olver, *Asymptotics and Special Functions*, Chapter 9, §5,
-pp. 334–336, synopsis O-9.06. The normalization is the canonical Weber
+pp. 334–336. The normalization is the canonical Weber
 function U(a,z). The uniform Liouville–Green estimate and Binet's formula
 give the relative error `O(n⁻¹ᐟ²)` for every real fixed argument.
 -/

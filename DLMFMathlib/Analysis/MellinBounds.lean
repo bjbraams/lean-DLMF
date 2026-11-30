@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.MellinTransform
-public import DLMFMathlib.Analysis.Integral.LaplaceConvergence
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
 
 /-!
 # Norm dilation and uniform Mellin bounds
@@ -17,7 +17,7 @@ scale weighted absolute Mellin integrals for arbitrary seminormed complex target
 including totalized nonintegrable integrals.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Complex Filter
 open scoped Topology Real

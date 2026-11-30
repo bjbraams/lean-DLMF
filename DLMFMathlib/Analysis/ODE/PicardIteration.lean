@@ -7,12 +7,6 @@ module
 
 public import Mathlib.Analysis.ODE.PicardLindelof
 import Mathlib.Topology.Algebra.Order.Floor
-import Mathlib.Topology.MetricSpace.Pseudo.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Uniform convergence of Picard iterates on compact intervals

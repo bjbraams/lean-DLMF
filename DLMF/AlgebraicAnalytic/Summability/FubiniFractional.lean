@@ -6,15 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Summability.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Tactic
 
 /-!
 # Fractional integration under absolute Fubini hypotheses
@@ -102,14 +96,15 @@ private lemma integral_cpow_mul_cpow_shift {α β : ℂ} (hα : 0 < α.re) (hβ 
     show β - 1 + α = α + β - 1 by ring]
   field_simp
 
-/-- `∫₀^t (t - u)^{b-1} du = t^b/b` for `b > 0`, `t ≥ 0`. -/
-private lemma integral_sub_rpow {b t : ℝ} (hb : 0 < b) :
+/-- `∫₀^t (t - u)^{b-1} du = t^b/b` for `b > 0` and every real `t` (an oriented integral, with
+Mathlib's real power `Real.rpow`). -/
+theorem integral_sub_rpow {b t : ℝ} (hb : 0 < b) :
     ∫ u in (0 : ℝ)..t, (t - u) ^ (b - 1) = t ^ b / b := by
   rw [intervalIntegral.integral_comp_sub_left (fun v => v ^ (b - 1)) t, sub_self, sub_zero,
     integral_rpow (Or.inl (by linarith)), sub_add_cancel, Real.zero_rpow hb.ne', sub_zero]
 
-/-- `u ↦ (t - u)^{b-1}` is integrable on `(0, t]` for `b > 0`. -/
-private lemma integrableOn_sub_rpow {b t : ℝ} (hb : 0 < b) (ht : 0 ≤ t) :
+/-- `u ↦ (t - u)^{b-1}` is integrable on `(0, t]` for `b > 0` and `t ≥ 0`. -/
+theorem integrableOn_sub_rpow {b t : ℝ} (hb : 0 < b) (ht : 0 ≤ t) :
     IntegrableOn (fun u : ℝ => (t - u) ^ (b - 1)) (Ioc 0 t) := by
   have h := (intervalIntegral.intervalIntegrable_rpow' (r := b - 1) (a := 0) (b := t)
     (by linarith)).comp_sub_left t
@@ -190,14 +185,14 @@ private theorem riemannLiouvilleIntegralFrom_comp_of_integrable {a x : ℝ} (hax
   field_simp
 
 -- The original measurability hypothesis is retained in the public statement.
-set_option linter.unusedVariables false in
+-- `_hf` is a hypothesis of the source statement; the proof does not use it.
 /-- The fractional-integral semigroup law under the absolute Fubini hypothesis.
-Andrews–Askey–Roy, *Special Functions*, Appendix B, §B.3, pp. 604–605
-(synopsis AAR-B.2–B.3). All powers use the principal complex power of a
+Andrews–Askey–Roy, *Special Functions*, Appendix B, §B.3, pp. 604–605. All powers use the principal
+complex power of a
 positive real base on the integration triangle. -/
 theorem fractionalIntegral_fractionalIntegral_of_integrable
     {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.re) {x : ℝ} (hx : 0 ≤ x)
-    (f : ℝ → ℂ) (hf : AEStronglyMeasurable f (volume.restrict (Set.Ioo 0 x)))
+    (f : ℝ → ℂ) (_hf : AEStronglyMeasurable f (volume.restrict (Set.Ioo 0 x)))
     (hFubini : Integrable (fun p : ℝ × ℝ =>
       if 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < x then
         ((x - p.1 : ℝ) : ℂ) ^ (α - 1) *
@@ -293,8 +288,8 @@ private lemma integrable_fractionalTriangle_of_integrable_weight {a x : ℝ}
       measurableSet_Ioo
 
 /-- Abel's inversion of a half-integral for locally integrable data.
-Andrews–Askey–Roy, *Special Functions*, Appendix B, §B.3, pp. 604–605
-(synopsis AAR-B.2–B.3). The derivative equality is necessarily almost everywhere. -/
+Andrews–Askey–Roy, *Special Functions*, Appendix B, §B.3, pp. 604–605. The derivative equality is
+necessarily almost everywhere. -/
 theorem ae_hasDerivAt_fractionalIntegral_half_twice {f : ℝ → ℂ}
     (hf : ∀ b : ℝ, 0 < b → IntegrableOn f (Set.Icc 0 b)) :
     ∀ᵐ x : ℝ ∂volume.restrict (Set.Ioi 0),
@@ -418,13 +413,13 @@ private lemma ae_integrable_power_weight {a b c : ℝ} (hc : -1 < c)
   simpa only [IntegrableOn, μ, Measure.restrict_restrict measurableSet_Iio, hC] using hx
 
 -- The original strict ordering of the endpoints is retained in the public statement.
-set_option linter.unusedVariables false in
+-- `_hab` is a hypothesis of the source statement; the proof does not use it.
 /-- The fractional semigroup law for arbitrary `L¹` data holds almost everywhere on a
-finite interval. Andrews–Askey–Roy, *Special Functions*, §2.9, pp. 111–114
-(synopsis AAR-2.9.1). Absolute Fubini integrability at almost every outer point
+finite interval. Andrews–Askey–Roy, *Special Functions*, §2.9, pp. 111–114. Absolute Fubini
+integrability at almost every outer point
 follows from the positive real parts and is not an extra hypothesis. -/
 theorem ae_riemannLiouvilleIntegralFrom_riemannLiouvilleIntegralFrom
-    {a b : ℝ} (hab : a < b) {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.re)
+    {a b : ℝ} (_hab : a < b) {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.re)
     {f : ℝ → ℂ} (hf : IntegrableOn f (Set.Icc a b)) :
     (fun x => riemannLiouvilleIntegralFrom a α (riemannLiouvilleIntegralFrom a β f) x)
       =ᵐ[volume.restrict (Set.Icc a b)] riemannLiouvilleIntegralFrom a (α + β) f := by
@@ -439,14 +434,14 @@ theorem ae_riemannLiouvilleIntegralFrom_riemannLiouvilleIntegralFrom
     (integrable_fractionalTriangle_of_integrable_weight hα hβ hfx.aestronglyMeasurable hx)
 
 -- The original data and order hypotheses are retained in the public statement.
-set_option linter.unusedVariables false in
-/-- Left and right fractional integrals are dual under the actual triangular Fubini
-hypothesis. Andrews–Askey–Roy, *Special Functions*, §2.9, pp. 111–114
-(synopsis AAR-2.9.1). Both products are integrable; no positivity or conjugation
+-- `_hα`, `_hf`, `_hg` are hypotheses of the source statement; the proof does not use them.
+/-- Left and right fractional integrals are dual under the triangular Fubini
+hypothesis. Andrews–Askey–Roy, *Special Functions*, §2.9, pp. 111–114. Both products are
+integrable; no positivity or conjugation
 of the complex data is imposed. -/
 theorem integral_riemannLiouvilleIntegralFrom_mul_eq
-    {a b : ℝ} (hab : a < b) {α : ℂ} (hα : 0 < α.re) {f g : ℝ → ℂ}
-    (hf : IntegrableOn f (Set.Icc a b)) (hg : IntegrableOn g (Set.Icc a b))
+    {a b : ℝ} (hab : a < b) {α : ℂ} (_hα : 0 < α.re) {f g : ℝ → ℂ}
+    (_hf : IntegrableOn f (Set.Icc a b)) (_hg : IntegrableOn g (Set.Icc a b))
     (hFubini : IntegrableOn (fun p : ℝ × ℝ =>
       ((p.2 - p.1 : ℝ) : ℂ) ^ (α - 1) * f p.1 * g p.2)
       {p | a < p.1 ∧ p.1 < p.2 ∧ p.2 < b}) :

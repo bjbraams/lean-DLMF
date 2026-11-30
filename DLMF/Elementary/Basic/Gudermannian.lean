@@ -10,9 +10,10 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 public import Mathlib.Analysis.SpecialFunctions.Artanh
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # The Gudermannian function
@@ -44,7 +45,7 @@ formulas.
 
 ## Upstream results
 
-The proof of `DLMF.Elementary.Trigonometric.sqrt_one_sub_tanh` uses `Real.sqrt_one_sub_tanh_sq`
+The proof of `gudermannian_elementary` uses `Real.sqrt_one_sub_tanh_sq`
 from `TauCeti.Analysis.SpecialFunctions.Hyperbolic`.
 
 -/
@@ -57,17 +58,29 @@ open scoped Real
 
 namespace DLMF.Elementary
 
-/-- The Gudermannian, real and odd on the full real line. -/
+/-- The Gudermannian `gd x = ∫₀ˣ sech t dt` (DLMF 4.23.39), real, odd and increasing on `ℝ`. -/
 @[expose,
   dlmf 4.23.E39]
 def gudermannian (x : ℝ) : ℝ := ∫ t in (0:ℝ)..x,(Real.cosh t)⁻¹
 
-/-- The inverse Gudermannian on the open strip (-pi/2,pi/2). -/
+/-- The defining equation of `gudermannian`. -/
+theorem gudermannian_def (x : ℝ) :
+    gudermannian x = ∫ t in (0:ℝ)..x,(Real.cosh t)⁻¹ := rfl
+
+/-- The inverse Gudermannian `gd⁻¹ x = ∫₀ˣ sec t dt` (DLMF 4.23.41), the inverse of `gudermannian`
+on the open interval `(-π/2, π/2)`. It is defined on all of `ℝ`: for `|x| ≥ π/2` the integrand
+`sec` is not interval integrable on `[0, x]`, so the value is the junk value `0` of Lean's
+interval integral. -/
 @[expose,
   dlmf 4.23.E41]
 def inverseGudermannian (x : ℝ) : ℝ := ∫ t in (0:ℝ)..x,(Real.cos t)⁻¹
 
-/-- Identity under the stated parameter and domain assumptions: `gudermannian x=f x`. -/
+/-- The defining equation of `inverseGudermannian`. -/
+theorem inverseGudermannian_def (x : ℝ) :
+    inverseGudermannian x = ∫ t in (0:ℝ)..x,(Real.cos t)⁻¹ := rfl
+
+/-- Uniqueness of the primitive: if `f' = sech` on `ℝ` and `f 0 = 0`, then `f` is the Gudermannian
+function `gd`. -/
 private lemma Trigonometric.gudermannian_integral {f:ℝ→ℝ}
     (hf:∀x,HasDerivAt f (Real.cosh x)⁻¹ x) (h0:f 0=0) (x:ℝ) : gudermannian x=f x := by
   have hc:Continuous (fun t:ℝ=>(Real.cosh t)⁻¹) :=
@@ -75,21 +88,14 @@ private lemma Trigonometric.gudermannian_integral {f:ℝ→ℝ}
   rw [gudermannian,intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _=>hf t)
       (hc.intervalIntegrable 0 x),h0,sub_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `Real.sqrt (1-(Real.tanh
-x)^2)=(Real.cosh x)⁻¹`. -/
-private lemma Trigonometric.sqrt_one_sub_tanh (x:ℝ) :
-    Real.sqrt (1-(Real.tanh x)^2)=(Real.cosh x)⁻¹ := by
-  apply_rules [Real.sqrt_one_sub_tanh_sq]
-
-
-/-- Identity under the stated parameter and domain assumptions: `Real.sqrt (1+(Real.tan
-x)^2)=(Real.cos x)⁻¹`. -/
+/-- `√(1 + tan² x) = sec x` for `|x| < π/2`. -/
 private lemma Trigonometric.sqrt_one_add_tan {x:ℝ} (hx:|x|<π/2) :
     Real.sqrt (1+(Real.tan x)^2)=(Real.cos x)⁻¹ := by
   simpa only [inv_inv] using congrArg Inv.inv
     (Real.inv_sqrt_one_add_tan_sq (Real.cos_pos_of_mem_Ioo (abs_lt.mp hx)))
 
-/-- Identity under the stated parameter and domain assumptions: `inverseGudermannian x=f x`. -/
+/-- Uniqueness of the primitive: if `f' = sec` on `(-π/2, π/2)` and `f 0 = 0`, then `f x = gd⁻¹ x`
+for `|x| < π/2`. -/
 private lemma Trigonometric.inverse_gudermannian_integral {f:ℝ→ℝ}
     (hf:∀t,|t|<π/2→HasDerivAt f (Real.cos t)⁻¹ t) (h0:f 0=0)
     {x:ℝ} (hx:|x|<π/2) : inverseGudermannian x=f x := by
@@ -108,8 +114,7 @@ private lemma Trigonometric.inverse_gudermannian_integral {f:ℝ→ℝ}
   rw [inverseGudermannian,intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun t ht=>hf t (hmem t ht)) hc.intervalIntegrable,h0,sub_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `inverseGudermannian x=Real.arsinh
-(Real.tan x)`. -/
+/-- `gd⁻¹ x = arsinh (tan x)` for `|x| < π/2`. -/
 private lemma Trigonometric.inverse_gudermannian_arsinh {x:ℝ} (hx:|x|<π/2) :
     inverseGudermannian x=Real.arsinh (Real.tan x) := by
   refine Trigonometric.inverse_gudermannian_integral (f:=fun t=>Real.arsinh (Real.tan t)) ?_ ?_ hx
@@ -149,7 +154,7 @@ theorem gudermannian_elementary (x : ℝ) :
     · simp
   refine ⟨he,?_,hs⟩
   rw [Real.arcsin_eq_arctan ⟨Real.neg_one_lt_tanh x, Real.tanh_lt_one x⟩,
-      Trigonometric.sqrt_one_sub_tanh]
+      Real.sqrt_one_sub_tanh_sq]
   convert hs using 2
   rw [Real.tanh_eq_sinh_div_cosh]
   field_simp

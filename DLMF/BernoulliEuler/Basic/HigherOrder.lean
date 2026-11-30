@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Basic.GeneratingFunctions
+public import Mathlib.NumberTheory.Bernoulli
+public import DLMFMathlib.NumberTheory.EulerPolynomials
+public import Mathlib.RingTheory.Polynomial.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
+import DLMFMathlib.NumberTheory.BernoulliTaylor
 
 /-!
 # Higher-order Bernoulli and Euler polynomials
@@ -60,12 +65,22 @@ with zero constant term: `∑_{j ≤ n} [tⁿ] gʲ · x(x-1)⋯(x-j+1)/j!`. -/
 def binomialSeriesCoeff (g : PowerSeries ℚ) (n : ℕ) : ℚ[X] :=
   ∑ j ∈ range (n + 1), C (PowerSeries.coeff n (g ^ j) / j !) * descPochhammer ℚ j
 
+/-- The defining formula of `binomialSeriesCoeff`. -/
+theorem binomialSeriesCoeff_def (g : PowerSeries ℚ) (n : ℕ) :
+    binomialSeriesCoeff g n =
+      ∑ j ∈ range (n + 1), C (PowerSeries.coeff n (g ^ j) / j !) * descPochhammer ℚ j := rfl
+
 /-- DLMF 24.16.9: the Nörlund polynomial `B_n^{(x)}`, as a polynomial in the order `x`, defined
 by `(t/(eᵗ-1))^x = ∑ₙ B_n^{(x)} tⁿ/n!` in the sense of formal power series. -/
 @[expose,
   dlmf 24.16.E9]
 def norlundPolynomial (n : ℕ) : ℚ[X] :=
   (n ! : ℚ) • binomialSeriesCoeff (bernoulliPowerSeries ℚ - 1) n
+
+/-- The defining formula of `norlundPolynomial`. -/
+theorem norlundPolynomial_def (n : ℕ) :
+    norlundPolynomial n =
+      (n ! : ℚ) • binomialSeriesCoeff (bernoulliPowerSeries ℚ - 1) n := rfl
 
 /-- DLMF 24.16.3: the Bernoulli numbers of order `ℓ`, `B_n^{(ℓ)} = B_n^{(ℓ)}(0)`. -/
 @[expose,
@@ -79,6 +94,11 @@ def bernoulliNumberOrder (ℓ n : ℕ) : ℚ := (norlundPolynomial n).eval (ℓ 
 def bernoulliOrder (ℓ n : ℕ) : ℚ[X] :=
   ∑ k ∈ range (n + 1), C ((n.choose k : ℚ) * bernoulliNumberOrder ℓ k) * X ^ (n - k)
 
+/-- The defining formula of `bernoulliOrder`. -/
+theorem bernoulliOrder_def (ℓ n : ℕ) :
+    bernoulliOrder ℓ n =
+      ∑ k ∈ range (n + 1), C ((n.choose k : ℚ) * bernoulliNumberOrder ℓ k) * X ^ (n - k) := rfl
+
 /-- Consistency check of the definition: `B_n^{(1)} = Bₙ`. -/
 theorem bernoulliNumberOrder_one (n : ℕ) : bernoulliNumberOrder 1 n = _root_.bernoulli n := by
   rw [bernoulliNumberOrder, norlundPolynomial, binomialSeriesCoeff, eval_smul, eval_finsetSum,
@@ -89,12 +109,17 @@ theorem bernoulliNumberOrder_one (n : ℕ) : bernoulliNumberOrder 1 n = _root_.b
   · simp [bernoulliPowerSeries]
     field_simp
   · intro j hj
-    rw [eval_mul, eval_C, descPochhammer_eval_coe_nat_of_lt (by omega), mul_zero]
+    rw [eval_mul, eval_C, descPochhammer_eval_natCast_of_lt (by omega), mul_zero]
 
 /-- The power series `2/(eᵗ + 1) = ∑ Eₙ(0) tⁿ/n!`. -/
 @[expose]
 def eulerPowerSeries : PowerSeries ℚ :=
   PowerSeries.mk fun n => (Polynomial.euler n).eval 0 / n !
+
+/-- The defining formula of `eulerPowerSeries`. -/
+theorem eulerPowerSeries_def :
+    eulerPowerSeries =
+      PowerSeries.mk fun n => (Polynomial.euler n).eval 0 / n ! := rfl
 
 /-- DLMF 24.16.3: the Euler numbers of order `ℓ`, `E_n^{(ℓ)} = E_n^{(ℓ)}(0)`, the coefficients of
 `(2/(eᵗ+1))^ℓ`. -/
@@ -109,6 +134,11 @@ def eulerNumberOrder (ℓ n : ℕ) : ℚ :=
   dlmf 24.16.E2]
 def eulerOrder (ℓ n : ℕ) : ℚ[X] :=
   ∑ k ∈ range (n + 1), C ((n.choose k : ℚ) * eulerNumberOrder ℓ k) * X ^ (n - k)
+
+/-- The defining formula of `eulerOrder`. -/
+theorem eulerOrder_def (ℓ n : ℕ) :
+    eulerOrder ℓ n =
+      ∑ k ∈ range (n + 1), C ((n.choose k : ℚ) * eulerNumberOrder ℓ k) * X ^ (n - k) := rfl
 
 /-! ### Powers of power series (helpers for §24.16(i)) -/
 

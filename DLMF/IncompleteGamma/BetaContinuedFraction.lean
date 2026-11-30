@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.ContinuedFractions
-public import DLMFMathlib.Analysis.SpecificLimits.PoincarePerron
+public import DLMF.Core.Basic
+import DLMFMathlib.Analysis.SpecificLimits.PoincarePerron
+import Mathlib.Algebra.ContinuedFractions.Translations
 
 /-!
 # Convergence of the continued fraction for the incomplete Beta function (DLMF 8.17.22)

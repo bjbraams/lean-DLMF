@@ -4,9 +4,17 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.QHypergeometric.BilateralParity
+
+import DLMF.QHypergeometric.BilateralParity
 public import DLMF.QHypergeometric.BilateralParameterContinuity
-import Mathlib.Tactic
+import DLMF.QHypergeometric.BilateralContinuity
+import DLMF.QHypergeometric.FiniteBilateralTransformations
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+
 /-!
 # The even bilateral summation
 

@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Core.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # The Meijer G function and its contours (DLMF §16.17)
@@ -163,6 +164,10 @@ def MeijerGHasValueLog (P : MeijerGParameters) (w v : ℂ) : Prop :=
 @[expose]
 def MeijerGConvergesLog (P : MeijerGParameters) (w : ℂ) : Prop := ∃ v,MeijerGHasValueLog P w v
 
+/-- The defining property of `MeijerGConvergesLog`. -/
+theorem meijerGConvergesLog_iff (P : MeijerGParameters) (w : ℂ) :
+    MeijerGConvergesLog P w ↔ ∃ v,MeijerGHasValueLog P w v := Iff.rfl
+
 /-- Meijer G on the logarithmic plane. Its totalized fallback is never used as convergence
 evidence. -/
 @[expose,
@@ -175,7 +180,12 @@ def meijerGLog (P : MeijerGParameters) (w : ℂ) : ℂ := by
 @[expose]
 def meijerG (P : MeijerGParameters) (z : ℂ) : ℂ := meijerGLog P (Complex.log z)
 
-/-- 16.17: meijerGLog has value. -/
+/-- The defining equation of `meijerG`. -/
+theorem meijerG_def (P : MeijerGParameters) (z : ℂ) :
+    meijerG P z = (meijerGLog P (Complex.log z) : ℂ) := rfl
+
+/-- Where some admissible contour integral converges at `z = e^w`, `meijerGLog P w` is the value of
+such an integral, DLMF 16.17.1. -/
 @[dlmf 16.17]
 theorem meijerGLog_has_value {P : MeijerGParameters} {w : ℂ} (h : MeijerGConvergesLog P w) :
     MeijerGHasValueLog P w (meijerGLog P w) := by

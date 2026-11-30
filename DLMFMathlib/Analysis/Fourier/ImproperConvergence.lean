@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Integral.RepeatedIntegrationByParts
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.Topology.MetricSpace.Pseudo.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.Integral.RepeatedIntegrationByParts
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Uniform convergence of improper Fourier integrals
@@ -17,7 +18,7 @@ zero when the amplitude vanishes at infinity and its derivative is integrable.
 The tail estimate is uniform in all frequencies of absolute value at least one.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Complex
 open scoped Topology

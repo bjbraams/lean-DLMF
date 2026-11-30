@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.Transforms.Tables.Fourier
+public import DLMF.AlgebraicAnalytic.Transforms.Basic
+import DLMF.AlgebraicAnalytic.Transforms.Tables.Fourier
+import DLMF.AlgebraicAnalytic.Transforms.Tables.FourierAndCosine
 import DLMFMathlib.Analysis.Integral.QuadraticKernel
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Logarithmic Fourier cosine transforms

@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.AlgebraicAnalytic.Transforms.Tables.Fourier
+public import DLMF.AlgebraicAnalytic.Transforms.Tables.FourierAndCosine
 public import DLMF.AlgebraicAnalytic.Transforms.Tables.LogarithmicCosine
 
 /-!

@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.SpecialValues
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # Convergence tools for double power series (DLMF §16.13)

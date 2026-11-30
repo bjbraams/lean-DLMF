@@ -6,7 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Selberg.Basic.Parameters
-public import DLMF.Selberg.IntegrationByParts
+public import DLMF.Selberg.Basic.Integrands
+import DLMF.Selberg.AomotoRecurrence
+
+import DLMF.Hypergeometric.Identities.CarlsonTools
+import DLMF.Gamma.BetaFunction.Vertical
+import DLMF.Selberg.IntegrationByParts
+import DLMF.Hypergeometric.Basic.CutPlane
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # The dimension recursion and holomorphy in the parameters of Selberg's integral
@@ -251,7 +258,7 @@ theorem selbergRHS_succ_one {n : ℕ} {a c : ℂ} (ha : 0 < a.re) (hc : 0 ≤ c.
 
 /-! ### Holomorphy in the parameters -/
 
-/-- Almost every point of the unitCube has all coordinates in `(0,1)`. -/
+/-- Almost every point of the unit cube has all coordinates in `(0,1)`. -/
 theorem ae_unitCube_coords_Ioo (N : ℕ) :
     ∀ᵐ t : Fin N → ℝ, t ∈ unitCube N → ∀ i, t i ∈ Ioo (0 : ℝ) 1 := by
   have h0 : ∀ᵐ t : Fin N → ℝ, ∀ i, t i ≠ 0 := ae_all_iff.2 fun i => ae_coord_ne i 0
@@ -365,13 +372,13 @@ theorem differentiableOn_selbergRHS_a (N : ℕ) {b c : ℂ} (hb : 0 < b.re) (hc 
   have hab : 0 < (a + b).re := by simp; linarith
   refine DifferentiableAt.div (DifferentiableAt.mul (DifferentiableAt.mul ?_ ?_) ?_) ?_ ?_
   · exact (Complex.differentiableAt_Gamma _
-      (DLMF.Hypergeometric.not_neg_nat_of_re_pos (re_pos_add_nat_mul ha' hc j))).comp a
+      (Complex.ne_neg_natCast_of_re_pos (re_pos_add_nat_mul ha' hc j))).comp a
       (by fun_prop : DifferentiableAt ℂ (fun x : ℂ => x + ((j : ℕ) : ℂ) * c) a)
   · exact differentiableAt_const _
   · exact differentiableAt_const _
   · refine DifferentiableAt.mul ?_ (differentiableAt_const _)
     exact (Complex.differentiableAt_Gamma _
-      (DLMF.Hypergeometric.not_neg_nat_of_re_pos (re_pos_add_nat_mul hab hc (N + j - 1)))).comp a
+      (Complex.ne_neg_natCast_of_re_pos (re_pos_add_nat_mul hab hc (N + j - 1)))).comp a
       (by fun_prop : DifferentiableAt ℂ
         (fun x : ℂ => x + b + ((N + (j : ℕ) - 1 : ℕ) : ℂ) * c) a)
   · refine mul_ne_zero (Complex.Gamma_ne_zero_of_re_pos (re_pos_add_nat_mul hab hc _))
@@ -703,17 +710,17 @@ theorem differentiableOn_selbergRHS_c {N : ℕ} {a b : ℂ} (ha : 0 < a.re) (hb 
   refine DifferentiableAt.mul ?_ ?_
   · refine DifferentiableAt.mul (DifferentiableAt.mul ?_ ?_) ?_
     · exact (Complex.differentiableAt_Gamma _
-        (DLMF.Hypergeometric.not_neg_nat_of_re_pos
+        (Complex.ne_neg_natCast_of_re_pos
             (re_pos_of_mem_selbergConvergenceDomain ha hc hj))).comp c
         (by fun_prop : DifferentiableAt ℂ (fun x : ℂ => a + ((j : ℕ) : ℂ) * x) c)
     · have hc' : c ∈ selbergConvergenceDomain N b a := ⟨hc.1, hc.2.2, hc.2.1⟩
       exact (Complex.differentiableAt_Gamma _
-        (DLMF.Hypergeometric.not_neg_nat_of_re_pos
+        (Complex.ne_neg_natCast_of_re_pos
             (re_pos_of_mem_selbergConvergenceDomain hb hc' hj))).comp c
         (by fun_prop : DifferentiableAt ℂ (fun x : ℂ => b + ((j : ℕ) : ℂ) * x) c)
     · have := re_one_add_pos_of_mem_selbergConvergenceDomain hc (j := (j : ℕ) + 1) (by omega)
       exact (Complex.differentiableAt_Gamma _
-        (DLMF.Hypergeometric.not_neg_nat_of_re_pos (by simpa using this))).comp c
+        (Complex.ne_neg_natCast_of_re_pos (by simpa using this))).comp c
         (by fun_prop : DifferentiableAt ℂ (fun x : ℂ => 1 + (((j : ℕ) : ℂ) + 1) * x) c)
   · have hG : Gamma (1 + c) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hc1
     have h1 : DifferentiableAt ℂ (fun x : ℂ => (Gamma (a + b + ((N + j - 1 : ℕ) : ℂ) * x))⁻¹) c :=

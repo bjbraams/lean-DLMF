@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.BetaFunction.Cosine
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Analysis.Fourier.Inversion
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Cauchy's vertical Beta integral (DLMF 5.12.8)

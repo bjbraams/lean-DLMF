@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.Symmetric
-public import Carlson.R.SlitDeriv
 
 /-!
 # Node derivatives of symmetric elliptic integrals
@@ -33,8 +32,8 @@ namespace DLMF.EllipticIntegrals
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Identity under the stated parameter and domain assumptions: `symmetricEllipticR a b =ᶠ[𝓝 z]
-Carlson.carlsonR (-a) b`. -/
+/-- Near a point of Carlson's slit domain, the DLMF function `R_{-a}(b; ·)` agrees with
+`Carlson.carlsonR (-a) b`. -/
 lemma symmetricEllipticR_eventuallyEq_carlsonR (a : ℂ) (b : ι → ℂ) {z : ι → ℂ}
     (hz : z ∈ Carlson.carlsonRSlitDomain) :
     symmetricEllipticR a b =ᶠ[𝓝 z] Carlson.carlsonR (-a) b := by

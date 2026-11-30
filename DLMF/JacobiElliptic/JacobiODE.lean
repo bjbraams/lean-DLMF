@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.SpecialValues
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Meromorphic.Order
+import DLMF.JacobiElliptic.SpecialValues.DerivativesAndResidues
+import DLMF.JacobiElliptic.SpecialValues.SpecialDerivatives
+import DLMF.JacobiElliptic.Derivatives.ThetaWronskians
+import DLMF.JacobiElliptic.PeriodsPolesZeros
+import DLMF.JacobiElliptic.QuarterPeriods
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Uniqueness for the Jacobi system and an identity principle
@@ -182,6 +192,10 @@ theorem jacobiSystem_eventuallyEq_of_initial {s c d s₂ c₂ d₂ : ℂ → ℂ
 @[expose]
 def HasPoleDichotomy (f : ℂ → ℂ) : Prop :=
   ∀ z, AnalyticAt ℂ f z ∨ (meromorphicOrderAt f z < 0 ∧ f z = 0)
+
+/-- The defining condition of `HasPoleDichotomy`. -/
+theorem hasPoleDichotomy_iff (f : ℂ → ℂ) :
+    HasPoleDichotomy f ↔ ∀ z, AnalyticAt ℂ f z ∨ (meromorphicOrderAt f z < 0 ∧ f z = 0) := Iff.rfl
 
 /-- A function with the pole dichotomy is meromorphic. -/
 theorem HasPoleDichotomy.meromorphicAt {f : ℂ → ℂ} (hf : HasPoleDichotomy f) (z : ℂ) :

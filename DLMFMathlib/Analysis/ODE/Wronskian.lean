@@ -10,8 +10,8 @@ public import Mathlib.Analysis.Complex.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Tactic.Ring
 import Mathlib.Analysis.Complex.RealDeriv
+
 /-!
 # Wronskians of two functions
 
@@ -40,6 +40,12 @@ namespace ODE
 def wronskian {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedRing E]
     [NormedSpace 𝕜 E] (f g : 𝕜 → E) (z : 𝕜) : E :=
   f z * deriv g z - g z * deriv f z
+
+/-- The defining formula of `wronskian`. -/
+theorem wronskian_def {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedRing E] [NormedSpace 𝕜 E]
+    (f g : 𝕜 → E) (z : 𝕜) :
+    wronskian f g z = f z * deriv g z - g z * deriv f z := by
+  unfold wronskian; rfl
 
 /-- The Wronskian of two twice differentiable scalar functions has derivative
 `f g'' - g f''`. The normed commutative coefficient algebra need not be complete. -/

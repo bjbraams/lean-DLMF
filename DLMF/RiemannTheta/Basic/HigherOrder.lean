@@ -6,7 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.RiemannTheta.Basic.Sections
-import Mathlib.Tactic
+import DLMF.RiemannTheta.Basic.Periodicity
+import DLMF.RiemannTheta.Basic.Analytic
+import DLMF.RiemannTheta.Basic.Characteristics
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Theta functions of higher integral order

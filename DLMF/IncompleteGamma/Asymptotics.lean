@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.IncompleteGamma.Asymptotics.LargeArgument
+public import DLMF.IncompleteGamma.Asymptotics.LargeArgumentRemainders
 public import DLMF.IncompleteGamma.Asymptotics.PartialSums
+public import DLMF.IncompleteGamma.Asymptotics.PartialSumIntegrals
 public import DLMF.IncompleteGamma.Asymptotics.Central
 
 /-!

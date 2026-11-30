@@ -5,10 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.OrthogonalPolynomials.Basic.Classical
 public import DLMF.OrthogonalPolynomials.Basic.Definitions
-public import DLMF.Confluent.Relations
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Data.Nat.Choose.Cast
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Explicit formulas, symmetry, and transformations (DLMF §§18.5–18.7)
@@ -53,15 +63,15 @@ set_option autoImplicit false
 
 namespace DLMF.OrthogonalPolynomials
 
-/-- Formula under the stated hypotheses:
-`jacobiPolynomialP α β n x = ∑ k ∈ Finset.range (n + 1), pochhammer (n + α + β + 1) k * pochhammer
-(α + k + 1) (n - k) / ((k.factorial : ℂ) * (n - k).factorial) * ((x - 1) / 2) ^ k`. -/
+/-- The explicit sum of the Jacobi polynomial in powers of `(x - 1)/2`, for `Re α > -1` (DLMF
+18.5.7): `jacobiPolynomialP α β n x = ∑ k ∈ Finset.range (n + 1), pochhammer (n + α + β + 1) k *
+pochhammer (α + k + 1) (n - k) / ((k.factorial : ℂ) * (n - k).factorial) * ((x - 1) / 2) ^ k`. -/
 @[dlmf 18.5.E7]
 theorem jacobi_finite_sum {α β : ℂ} (hα : -1 < α.re) (n : ℕ) (x : ℂ) :
     jacobiPolynomialP α β n x = ∑ k ∈ Finset.range (n + 1),
       pochhammer (n + α + β + 1) k * pochhammer (α + k + 1) (n - k) /
         ((k.factorial : ℂ) * (n - k).factorial) * ((x - 1) / 2) ^ k := by
-  have hα' : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by
+  have hα' : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by
     simp only [Complex.add_re, Complex.one_re]
     linarith)
   have hn : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
@@ -99,12 +109,12 @@ theorem pochhammer_neg_nat_mul_factorial {n k : ℕ} (hk : k ≤ n) :
   linear_combination (-1 : ℂ) ^ k * h'
 
 /-- 18.5.8 away from `x = -1`, via the terminating Pfaff transformation. -/
-lemma jacobi_binomial_sum_aux {α β : ℂ} (hα : -1 < α.re) (n : ℕ) {x : ℂ} (hx : x ≠ -1) :
+lemma jacobi_binomial_sum_of_ne_neg_one {α β : ℂ} (hα : -1 < α.re) (n : ℕ) {x : ℂ} (hx : x ≠ -1) :
     jacobiPolynomialP α β n x = ((2 : ℂ) ^ n)⁻¹ * ∑ k ∈ Finset.range (n + 1),
       (pochhammer (α + n - k + 1) k / k.factorial) *
       (pochhammer (β + k + 1) (n - k) / (n - k).factorial) *
       (x - 1) ^ (n - k) * (x + 1) ^ k := by
-  have hα' : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by
+  have hα' : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by
     simp only [Complex.add_re, Complex.one_re]
     linarith)
   have hw : (1 - x) / 2 ≠ 1 := fun h => hx (by linear_combination -2 * h)
@@ -145,10 +155,10 @@ lemma jacobi_binomial_sum_aux {α β : ℂ} (hα : -1 < α.re) (n : ℕ) {x : �
   field_simp
   rw [hsq, mul_one]
 
-/-- Formula under the stated hypotheses: `jacobiPolynomialP α β n x = ((2 : ℂ) ^ n)⁻¹ * ∑ k ∈
-Finset.range (n + 1), (pochhammer (α + n - k + 1) k / k.factorial) * (pochhammer (β + k + 1) (n - k)
-/ (n
-- k).factorial) * (x - 1) ^ (n - k) * (x + 1) ^ k`. -/
+/-- The binomial sum of the Jacobi polynomial in powers of `x - 1` and `x + 1`, for `-1 < α.re`
+(DLMF 18.5.8): `jacobiPolynomialP α β n x = ((2 : ℂ) ^ n)⁻¹ * ∑ k ∈ Finset.range (n + 1),
+(pochhammer (α + n - k + 1) k / k.factorial) * (pochhammer (β + k + 1) (n - k) / (n -
+k).factorial) * (x - 1) ^ (n - k) * (x + 1) ^ k`. -/
 @[dlmf 18.5.E8]
 theorem jacobi_binomial_sum {α β : ℂ} (hα : -1 < α.re) (n : ℕ) (x : ℂ) :
     jacobiPolynomialP α β n x = ((2 : ℂ) ^ n)⁻¹ * ∑ k ∈ Finset.range (n + 1),
@@ -166,7 +176,7 @@ theorem jacobi_binomial_sum {α β : ℂ} (hα : -1 < α.re) (n : ℕ) (x : ℂ)
       (pochhammer (β + k + 1) (n - k) / (n - k).factorial) *
       (x - 1) ^ (n - k) * (x + 1) ^ k := by fun_prop
   exact congrFun (Continuous.ext_on (dense_compl_singleton (-1 : ℂ)) hL hR
-    fun y hy => jacobi_binomial_sum_aux hα n hy) x
+    fun y hy => jacobi_binomial_sum_of_ne_neg_one hα n hy) x
 
 /-- The finite sum for `H_n` at even degree `n = 2m`, via the confluent form 13.6.16. -/
 theorem hermitePolynomialH_even_sum (m : ℕ) (x : ℂ) :
@@ -230,9 +240,9 @@ theorem hermitePolynomialH_odd_sum (m : ℕ) (x : ℂ) :
   rw [e4]
   linear_combination (((2 * (j + i) + 1) ! : ℂ) * (-1) ^ i * 2 * x * 2 ^ (2 * j) * x ^ (2 * j)) * e
 
-/-- Formula under the stated hypotheses: `aeval x (hermitePolynomialH n) = (n.factorial : ℂ) * ∑ k ∈
-Finset.range (n / 2 + 1), (-1 : ℂ) ^ k * (2 * x) ^ (n - 2 * k) / ((k.factorial : ℂ) * (n - 2 *
-k).factorial)`. -/
+/-- The explicit sum of the Hermite polynomial (DLMF 18.5.13): `aeval x (hermitePolynomialH n) =
+(n.factorial : ℂ) * ∑ k ∈ Finset.range (n / 2 + 1), (-1 : ℂ) ^ k * (2 * x) ^ (n - 2 * k) /
+((k.factorial : ℂ) * (n - 2 * k).factorial)`. -/
 @[dlmf 18.5.E13]
 theorem hermitePolynomialH_finite_sum (n : ℕ) (x : ℂ) :
     aeval x (hermitePolynomialH n) = (n.factorial : ℂ) * ∑ k ∈ Finset.range (n / 2 + 1),
@@ -278,9 +288,9 @@ theorem two_pow_mul_pochhammer_three_half (n : ℕ) :
     push_cast
     linear_combination (4 * (3 / 2 + (n : ℂ)) * ((n : ℂ) + 1)) * ih
 
-/-- Identity under the stated parameter and domain assumptions:
-`aeval x (hermitePolynomialH (2 * n)) = (-1 : ℂ) ^ n * 2 ^ (2 * n) * n.factorial *
-laguerrePolynomialL (-1 / 2) n (x ^ 2)`. -/
+/-- Even Hermite polynomials as Laguerre polynomials with `α = -1/2` in `x²` (DLMF 18.7.19): `aeval
+x (hermitePolynomialH (2 * n)) = (-1 : ℂ) ^ n * 2 ^ (2 * n) * n.factorial * laguerrePolynomialL
+(-1 / 2) n (x ^ 2)`. -/
 @[dlmf 18.7.E19]
 theorem hermitePolynomialH_even_eq_laguerrePolynomialL (n : ℕ) (x : ℂ) :
     aeval x (hermitePolynomialH (2 * n)) = (-1 : ℂ) ^ n * 2 ^ (2 * n) * n.factorial
@@ -298,7 +308,7 @@ theorem hermitePolynomialH_even_eq_laguerrePolynomialL (n : ℕ) (x : ℂ) :
   linear_combination h - ((-1 : ℂ) ^ n * 2 ^ (2 * n) * n.factorial) * hL -
     ((-1 : ℂ) ^ n * kummerM (-(n : ℂ)) (1 / 2) (x ^ 2)) * hp
 
-/-- Identity under the stated parameter and domain assumptions:
+/-- Odd Hermite polynomials as `x` times Laguerre polynomials with `α = 1/2` in `x²` (DLMF 18.7.20):
 `aeval x (hermitePolynomialH (2 * n + 1)) = (-1 : ℂ) ^ n * 2 ^ (2 * n + 1) * n.factorial * x *
 laguerrePolynomialL (1 / 2) n (x ^ 2)`. -/
 @[dlmf 18.7.E20]
@@ -318,7 +328,9 @@ theorem hermitePolynomialH_odd_eq_laguerrePolynomialL (n : ℕ) (x : ℂ) :
   linear_combination h - ((-1 : ℂ) ^ n * 2 ^ (2 * n + 1) * n.factorial * x) * hL -
     ((-1 : ℂ) ^ n * 2 * x * kummerM (-(n : ℂ)) (3 / 2) (x ^ 2)) * hp
 
-/-- The cosines of `k` times the Chebyshev–Gauss angles sum to zero unless `2M ∣ k`. -/
+/-- The cosines of `k` times the Chebyshev–Gauss angles `(2i + 1)π / (2M)`, `i < M`, sum to zero
+unless `2M ∣ k`. Mathlib's `Polynomial.Chebyshev.sumZeroes_T_of_not_dvd` is the same statement
+for the evaluation sum `sumZeroes`, whose body is not exposed to importers. -/
 theorem sum_cos_chebyshevGauss_eq_zero {M : ℕ} {k : ℤ} (hk : ¬ (2 * M : ℤ) ∣ k) :
     ∑ i ∈ Finset.range M, Real.cos (k * ((2 * i + 1) * π / (2 * M))) = 0 := by
   rcases Nat.eq_zero_or_pos M with rfl | hM
@@ -353,9 +365,10 @@ theorem sum_cos_chebyshevGauss_eq_zero {M : ℕ} {k : ℤ} (hk : ¬ (2 * M : ℤ
     simp [Real.sin_int_mul_pi]
   exact (mul_eq_zero.mp hsum).resolve_left (mul_ne_zero two_ne_zero hs)
 
-/-- Identity under the stated parameter and domain assumptions: `∑ i : Fin (N + 1), (Chebyshev.T ℝ
-m).eval (Real.cos ((i.val + 1 / 2) * Real.pi / (N + 1))) * (Chebyshev.T ℝ n).eval (Real.cos
-((i.val + 1 / 2) * Real.pi / (N + 1))) = 0`. -/
+/-- Discrete orthogonality of the Chebyshev polynomials `T_m`, `T_n` (`m ≠ n ≤ N`) on the
+Chebyshev–Gauss nodes, for `m ≤ N`, `n ≤ N` and `m ≠ n` (DLMF 18.3.1): `∑ i : Fin (N + 1),
+(Chebyshev.T ℝ m).eval (Real.cos ((i.val + 1 / 2) * Real.pi / (N + 1))) * (Chebyshev.T ℝ n).eval
+(Real.cos ((i.val + 1 / 2) * Real.pi / (N + 1))) = 0`. -/
 @[dlmf 18.3.E1]
 theorem chebyshevT_discrete_orthogonality {N m n : ℕ} (hm : m ≤ N) (hn : n ≤ N)
     (hmn : m ≠ n) :
@@ -424,9 +437,9 @@ theorem chebyshevU_eval_eq_sum_antidiagonal (n : ℕ) (x : ℂ) :
     refine Finset.sum_congr rfl fun p _ => ?_
     ring
 
-/-- Formula under the stated hypotheses: `(Chebyshev.U ℂ n).eval x = ∑ k ∈ Finset.range (n / 2 +
-1), (-1 : ℂ) ^ k * (n - k).factorial / ((k.factorial : ℂ) * (n - 2 * k).factorial) * (2 * x) ^
-(n - 2 * k)`. -/
+/-- The explicit sum of the Chebyshev polynomial `U_n` (DLMF §18.5, after (18.5.11)): `(Chebyshev.U
+ℂ n).eval x = ∑ k ∈ Finset.range (n / 2 + 1), (-1 : ℂ) ^ k * (n - k).factorial / ((k.factorial :
+ℂ) * (n - 2 * k).factorial) * (2 * x) ^ (n - 2 * k)`. -/
 @[dlmf 18.5.E11_3]
 theorem chebyshevU_finite_sum (n : ℕ) (x : ℂ) :
     (Chebyshev.U ℂ n).eval x = ∑ k ∈ Finset.range (n / 2 + 1),
@@ -447,9 +460,9 @@ theorem chebyshevU_finite_sum (n : ℕ) (x : ℂ) :
     rw [Nat.choose_eq_zero_of_lt (by omega : n - k < k)]
     simp
 
-/-- Formula under the stated hypotheses: `(Chebyshev.T ℂ n).eval x = (n : ℂ) / 2 * ∑ k ∈
-Finset.range (n / 2 + 1), (-1 : ℂ) ^ k * (n - k - 1).factorial / ((k.factorial : ℂ) * (n - 2 *
-k).factorial) * (2 * x) ^ (n - 2 * k)`. -/
+/-- The explicit sum of the Chebyshev polynomial `T_n`, for `n > 0` (DLMF §18.5, after (18.5.11)):
+`(Chebyshev.T ℂ n).eval x = (n : ℂ) / 2 * ∑ k ∈ Finset.range (n / 2 + 1), (-1 : ℂ) ^ k * (n - k
+- 1).factorial / ((k.factorial : ℂ) * (n - 2 * k).factorial) * (2 * x) ^ (n - 2 * k)`. -/
 @[dlmf 18.5.E11_1]
 theorem chebyshevT_finite_sum {n : ℕ} (hn : 0 < n) (x : ℂ) :
     (Chebyshev.T ℂ n).eval x = (n : ℂ) / 2 * ∑ k ∈ Finset.range (n / 2 + 1),

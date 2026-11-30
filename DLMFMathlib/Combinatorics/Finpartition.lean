@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Order.Partition.Finpartition
-public import Mathlib.Data.Fintype.Perm
-public import Mathlib.Algebra.Ring.Nat
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Algebra.Ring.Nat
 public import Mathlib.Data.Fintype.Pi
 
 /-!
@@ -30,17 +30,17 @@ kind, Bell numbers, set partitions of a given type) to counting maps.
   `#{f : α → Fin k | f surjective, R (fibre sizes)} = k! · #{P | #P.parts = k, R (block sizes)}`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- The fibre of `f` over `j`. -/
-def Finpartition.fiber {k : ℕ} (f : α → Fin k) (j : Fin k) : Finset α := {x | f x = j}
+@[expose] def Finpartition.fiber {k : ℕ} (f : α → Fin k) (j : Fin k) : Finset α := {x | f x = j}
 
 /-- The finpartition of `univ` into the nonempty fibres of `f`. -/
-def Finpartition.ofFun {k : ℕ} (f : α → Fin k) : Finpartition (univ : Finset α) :=
+@[expose] def Finpartition.ofFun {k : ℕ} (f : α → Fin k) : Finpartition (univ : Finset α) :=
   Finpartition.ofExistsUnique (univ.image fun x => Finpartition.fiber f (f x)) (by simp)
     (fun a _ => ⟨Finpartition.fiber f (f a),
         ⟨mem_image_of_mem _ (mem_univ a), by simp [Finpartition.fiber]⟩,
@@ -55,8 +55,7 @@ def Finpartition.ofFun {k : ℕ} (f : α → Fin k) : Finpartition (univ : Finse
       have : x ∈ Finpartition.fiber f (f x) := by simp [Finpartition.fiber]
       rw [hx] at this; simp at this)
 
-/-- Identity under the stated parameter and domain assumptions:
-`(Finpartition.ofFun f).parts = univ.image fun x => Finpartition.fiber f (f x)`. -/
+/-- The parts of the partition by fibres of `f` are the fibres through the points. -/
 private lemma Finpartition.ofFun_parts {k : ℕ} (f : α → Fin k) :
     (Finpartition.ofFun f).parts = univ.image fun x => Finpartition.fiber f (f x) := rfl
 
@@ -67,7 +66,7 @@ private lemma Finpartition.part_ofFun {k : ℕ} (f : α → Fin k) (x : α) :
       (by rw [Finpartition.ofFun_parts]; exact mem_image_of_mem _ (mem_univ x))
     (by simp [Finpartition.fiber])
 
-/-- Identity under the stated parameter and domain assumptions: `P = Q`. -/
+/-- Two partitions of `univ` that put every point in the same part are equal. -/
 private lemma Finpartition.ext_of_part_eq {P Q : Finpartition (univ : Finset α)}
     (h : ∀ x, P.part x = Q.part x) : P = Q := by
   ext t
@@ -79,8 +78,7 @@ private lemma Finpartition.ext_of_part_eq {P Q : Finpartition (univ : Finset α)
     obtain ⟨x, hx⟩ := Q.nonempty_of_mem_parts ht
     rw [← Q.part_eq_of_mem ht hx, ← h]; simp
 
-/-- Identity under the stated parameter and domain assumptions:
-`(Finpartition.ofFun f).parts = univ.image (Finpartition.fiber f)`. -/
+/-- For surjective `f`, the parts of the fibre partition are the fibres over all values. -/
 private lemma Finpartition.ofFun_parts_of_surjective {k : ℕ} {f : α → Fin k} (hf : Surjective f) :
     (Finpartition.ofFun f).parts = univ.image (Finpartition.fiber f) := by
   ext t
@@ -99,16 +97,15 @@ private lemma Finpartition.fiber_injective {k : ℕ} {f : α → Fin k} (hf : Su
   rw [hij] at this
   simpa [Finpartition.fiber] using this
 
-/-- Identity under the stated parameter and domain assumptions: `#(Finpartition.ofFun f).parts = k`.
--/
+/-- For surjective `f : α → Fin k`, the fibre partition has exactly `k` parts. -/
 private lemma Finpartition.card_parts_ofFun {k : ℕ} {f : α → Fin k} (hf : Surjective f) :
     #(Finpartition.ofFun f).parts = k := by
   rw [Finpartition.ofFun_parts_of_surjective hf,
       card_image_of_injective _ (Finpartition.fiber_injective hf), card_univ,
     Fintype.card_fin]
 
-/-- Identity under the stated parameter and domain assumptions:
-`(Finpartition.ofFun f).parts.val.map card = univ.val.map fun j => #(Finpartition.fiber f j)`. -/
+/-- For surjective `f`, the multiset of part sizes of the fibre partition is the multiset of
+fibre sizes. -/
 private lemma Finpartition.map_card_parts_ofFun {k : ℕ} {f : α → Fin k} (hf : Surjective f) :
     (Finpartition.ofFun f).parts.val.map card = univ.val.map fun j =>
         #(Finpartition.fiber f j) := by

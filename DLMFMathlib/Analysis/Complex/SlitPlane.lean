@@ -5,17 +5,26 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import TauCeti.Analysis.Complex.SectorBounds
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import TauCeti.Analysis.Complex.SectorBounds
+import TauCeti.Analysis.Complex.SlitPlane
 
 /-!
 # Nonnegative translations in the slit plane
 
 A nonnegative real translation preserves the principal slit plane. On a closed sector
 away from the negative real axis, the norm of `z+t` uniformly bounds `‖z‖+t` from below.
-The translation estimate uses TauCeti’s `Complex.mul_norm_add_le_norm_add_ofReal`.
+The membership statement is TauCeti's `TauCeti.ofReal_add_mem_slitPlane` with the summands
+swapped; the translation estimate uses TauCeti's `Complex.mul_norm_add_le_norm_add_ofReal`.
+
+## Main results
+
+* `Complex.add_ofReal_mem_slitPlane_of_nonneg`
+* `Complex.mul_norm_add_le_norm_add_ofReal_of_le_re`
+* `Complex.sector_norm_add_ofReal_bound`
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Real
@@ -24,10 +33,8 @@ namespace Complex
 
 /-- Nonnegative real translation preserves the principal slit plane. -/
 lemma add_ofReal_mem_slitPlane_of_nonneg {z : ℂ} (hz : z ∈ slitPlane) {t : ℝ} (ht : 0 ≤ t) :
-    z + t ∈ slitPlane := by
-  rcases mem_slitPlane_iff.mp hz with hr | hi
-  · exact mem_slitPlane_iff.mpr (Or.inl (by simpa using add_pos_of_pos_of_nonneg hr ht))
-  · exact mem_slitPlane_iff.mpr (Or.inr (by simpa using hi))
+    z + t ∈ slitPlane :=
+  add_comm (t : ℂ) z ▸ TauCeti.ofReal_add_mem_slitPlane hz ht
 
 /-- A lower bound for translations when the real part stays away from `-‖z‖`. -/
 lemma mul_norm_add_le_norm_add_ofReal_of_le_re {z : ℂ} {d t : ℝ} (hd : 0 < d) (hd1 : d ≤ 1)
@@ -37,7 +44,7 @@ lemma mul_norm_add_le_norm_add_ofReal_of_le_re {z : ℂ} {d t : ℝ} (hd : 0 < d
   · positivity
   · linarith
   · exact ht
-  · convert hz using 1 <;> ring
+  · convert hz using 1; ring
 
 /-- Uniform translation bound on a sector separated from the negative real axis. -/
 lemma sector_norm_add_ofReal_bound {δ : ℝ} (hδ0 : 0 < δ) (hδ : δ < π) :

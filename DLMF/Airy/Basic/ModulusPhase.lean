@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Basic.Properties
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Airy.Basic.Properties
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Modulus and phase of the Airy functions (DLMF §9.8)
@@ -61,24 +61,60 @@ def Real.airyAiDeriv (x : ℝ) : ℝ := (Airy.airyAiDeriv x).re
 @[expose]
 def Real.airyBiDeriv (x : ℝ) : ℝ := (Airy.airyBiDeriv x).re
 
-/-- Airy modulus M. -/
+/-- The Airy modulus `M(x) = √(Ai(x)² + Bi(x)²)` on the real line (DLMF 9.8.3); it is
+positive, and `Bi(x) + i Ai(x) = M(x) e^{iθ(x)}`. -/
 @[expose,
   dlmf 9.8.E3]
 def airyModulus (x : ℝ) : ℝ := Real.sqrt (DLMF.Airy.Real.airyAi x ^ 2 + DLMF.Airy.Real.airyBi x ^ 2)
 
-/-- Derivative modulus N. -/
+/-- The derivative modulus `N(x) = √(Ai'(x)² + Bi'(x)²)` on the real line (DLMF 9.8.7). -/
 @[expose,
   dlmf 9.8.E7]
 def airyDerivModulus (x : ℝ) : ℝ :=
     Real.sqrt (DLMF.Airy.Real.airyAiDeriv x ^ 2 + DLMF.Airy.Real.airyBiDeriv x ^ 2)
 
-/-- The unwrapped phase θ, normalized to θ(0)=π/6. -/
+/-- The Airy phase `θ(x)` (DLMF 9.8(i)), the continuous branch with `θ(0) = π/6`, defined as
+`π/6 - ∫₀ˣ dt/(π M(t)²)` through its derivative `θ' = -1/(πM²)`. With this
+convention `Ai = M sin θ` and `Bi = M cos θ`. -/
 @[expose]
 def airyPhase (x : ℝ) : ℝ := π / 6 - ∫ t in (0 : ℝ)..x, 1 / (π * airyModulus t ^ 2)
 
-/-- The unwrapped derivative phase φ, normalized to φ(0)=-π/6. -/
+/-- The derivative phase `φ(x)` (DLMF 9.8(i)), the continuous branch with `φ(0) = -π/6`,
+defined as `-π/6 + ∫₀ˣ t dt/(π N(t)²)` through `φ' = x/(πN²)`. With this convention
+`Ai' = N sin φ` and `Bi' = N cos φ`. -/
 @[expose]
 def airyDerivPhase (x : ℝ) : ℝ := -π / 6 + ∫ t in (0 : ℝ)..x, t / (π * airyDerivModulus t ^ 2)
+
+/-- `Real.airyAi x` is the real part of `Ai(x)`. -/
+theorem Real.airyAi_def (x : ℝ) : DLMF.Airy.Real.airyAi x = (Airy.airyAi x).re := rfl
+
+/-- `Real.airyBi x` is the real part of `Bi(x)`. -/
+theorem Real.airyBi_def (x : ℝ) : DLMF.Airy.Real.airyBi x = (Airy.airyBi x).re := rfl
+
+/-- `Real.airyAiDeriv x` is the real part of `Ai'(x)`. -/
+theorem Real.airyAiDeriv_def (x : ℝ) : DLMF.Airy.Real.airyAiDeriv x = (Airy.airyAiDeriv x).re :=
+  rfl
+
+/-- `Real.airyBiDeriv x` is the real part of `Bi'(x)`. -/
+theorem Real.airyBiDeriv_def (x : ℝ) : DLMF.Airy.Real.airyBiDeriv x = (Airy.airyBiDeriv x).re :=
+  rfl
+
+/-- `M(x) = √(Ai(x)² + Bi(x)²)` (DLMF 9.8.3). -/
+theorem airyModulus_def (x : ℝ) :
+    airyModulus x = Real.sqrt (DLMF.Airy.Real.airyAi x ^ 2 + DLMF.Airy.Real.airyBi x ^ 2) := rfl
+
+/-- `N(x) = √(Ai'(x)² + Bi'(x)²)` (DLMF 9.8.7). -/
+theorem airyDerivModulus_def (x : ℝ) :
+    airyDerivModulus x =
+      Real.sqrt (DLMF.Airy.Real.airyAiDeriv x ^ 2 + DLMF.Airy.Real.airyBiDeriv x ^ 2) := rfl
+
+/-- `θ(x) = π/6 - ∫₀ˣ dt/(π M(t)²)`. -/
+theorem airyPhase_def (x : ℝ) :
+    airyPhase x = π / 6 - ∫ t in (0 : ℝ)..x, 1 / (π * airyModulus t ^ 2) := rfl
+
+/-- `φ(x) = -π/6 + ∫₀ˣ t dt/(π N(t)²)`. -/
+theorem airyDerivPhase_def (x : ℝ) :
+    airyDerivPhase x = -π / 6 + ∫ t in (0 : ℝ)..x, t / (π * airyDerivModulus t ^ 2) := rfl
 
 /-- `Ai(x)` as the cast of its real part. -/
 theorem airyAi_ofReal_eq (x : ℝ) : airyAi x = (DLMF.Airy.Real.airyAi x : ℂ) :=

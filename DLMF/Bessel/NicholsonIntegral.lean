@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.CylinderMagnitude.Bounds
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Bessel.CylinderMagnitude.Bounds
 import DLMF.Bessel.BookIntegralTransforms
 import DLMF.Bessel.KMellin
 import DLMF.Bessel.ModifiedComparison
@@ -17,11 +17,14 @@ import DLMFMathlib.Analysis.Integral.LocallyUniform
 import DLMFMathlib.Analysis.MellinBounds
 import DLMFMathlib.Analysis.SpecialFunctions.Gamma.BetaHalfLine
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.MellinInversion
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.MeasureTheory.Integral.Prod
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.Equation
+import Mathlib.RingTheory.Finiteness.Prod
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import DLMF.Bessel.Basic.WeberAndHankel
 
 /-!
 # Nicholson's integral and locally uniform truncation
@@ -204,6 +207,102 @@ private theorem integrableOn_and_integral_cpow_mul_nicholson {ν lam : ℂ}
         rw [show (1 - lam - 2 * ν) / 2 = (1 - lam) / 2 - ν by ring,
           show (1 - lam + 2 * ν) / 2 = (1 - lam) / 2 + ν by ring]
         ring
+/-- A reflection-formula identity for the Nicholson Mellin moment: for `0 < Re A, Re(A ± v) < 1`
+and `sin(πv) ≠ 0`, the combination of Gamma quotients arising from `J_ν² + Y_ν²` collapses to
+`Γ(A)²/π² (Γ(A+v)/Γ(1-A+v) + Γ(A-v)/Γ(1-A-v))`. -/
+theorem Gamma_reflection_quotient_identity (A v : ℂ)
+    (hA : 0 < A.re) (hB : A.re < 1)
+    (hplus : 0 < (A + v).re) (hplus' : (A + v).re < 1)
+    (hminus : 0 < (A - v).re) (hminus' : (A - v).re < 1)
+    (hv : sin (Real.pi * v) ≠ 0) :
+    (((Gamma (A + v) / Gamma (1 - A + v) + Gamma (A - v) / Gamma (1 - A - v)) /
+        Gamma (1 - A) ^ 2 -
+      2 * cos (Real.pi * v) * Gamma A /
+        (Gamma (1 - A - v) * Gamma (1 - A) * Gamma (1 - A + v))) /
+      sin (Real.pi * v) ^ 2) =
+      Gamma A ^ 2 / (Real.pi : ℂ) ^ 2 *
+        (Gamma (A + v) / Gamma (1 - A + v) + Gamma (A - v) / Gamma (1 - A - v)) := by
+  have hrefl (z : ℂ) (hz : 0 < z.re) (hz' : z.re < 1) :
+      Gamma z * Gamma (1 - z) * sin (Real.pi * z) = Real.pi := by
+    have hg0 := Gamma_ne_zero_of_re_pos hz
+    have hg1 := Gamma_ne_zero_of_re_pos (s := 1 - z) (by simp only [sub_re, one_re]; linarith)
+    have h := Gamma_mul_Gamma_one_sub z
+    have hs : sin (Real.pi * z) ≠ 0 := by
+      intro hn
+      rw [hn, div_zero] at h
+      exact (mul_ne_zero hg0 hg1) h
+    exact (eq_div_iff hs).mp h
+  have hrA := hrefl A hA hB
+  have hrplus := hrefl (A + v) hplus hplus'
+  have hrminus := hrefl (A - v) hminus hminus'
+  rw [show 1 - (A + v) = 1 - A - v by ring] at hrplus
+  rw [show 1 - (A - v) = 1 - A + v by ring] at hrminus
+  have hsum : sin (Real.pi * (A + v)) + sin (Real.pi * (A - v)) =
+      2 * sin (Real.pi * A) * cos (Real.pi * v) := by
+    rw [mul_add, mul_sub, sin_add, sin_sub]
+    ring
+  have hprod : sin (Real.pi * (A + v)) * sin (Real.pi * (A - v)) =
+      sin (Real.pi * A) ^ 2 - sin (Real.pi * v) ^ 2 := by
+    rw [mul_add, mul_sub, sin_add, sin_sub]
+    linear_combination (sin (Real.pi * A)) ^ 2 * (sin_sq_add_cos_sq (Real.pi * v)) -
+      (sin (Real.pi * v)) ^ 2 * (sin_sq_add_cos_sq (Real.pi * A))
+  have he : (Gamma (A + v) * Gamma (1 - A - v) + Gamma (A - v) * Gamma (1 - A + v)) *
+      (sin (Real.pi * A) ^ 2 - sin (Real.pi * v) ^ 2) =
+      2 * Real.pi * sin (Real.pi * A) * cos (Real.pi * v) := by
+    rw [← hprod]
+    calc
+      _ = (Gamma (A + v) * Gamma (1 - A - v) * sin (Real.pi * (A + v))) *
+          sin (Real.pi * (A - v)) +
+          (Gamma (A - v) * Gamma (1 - A + v) * sin (Real.pi * (A - v))) *
+          sin (Real.pi * (A + v)) := by ring
+      _ = _ := by rw [hrplus, hrminus, ← mul_add, add_comm, hsum]; ring
+  have hmain : (Real.pi : ℂ) ^ 2 *
+      (Gamma (A + v) * Gamma (1 - A - v) + Gamma (A - v) * Gamma (1 - A + v) -
+        2 * cos (Real.pi * v) * Gamma A * Gamma (1 - A)) =
+      sin (Real.pi * v) ^ 2 * (Gamma A * Gamma (1 - A)) ^ 2 *
+        (Gamma (A + v) * Gamma (1 - A - v) + Gamma (A - v) * Gamma (1 - A + v)) := by
+    linear_combination (Gamma A * Gamma (1 - A)) ^ 2 * he +
+      (2 * Real.pi * cos (Real.pi * v) * Gamma A * Gamma (1 - A) -
+        (Gamma A * Gamma (1 - A) * sin (Real.pi * A) + Real.pi) *
+          (Gamma (A + v) * Gamma (1 - A - v) + Gamma (A - v) * Gamma (1 - A + v))) * hrA
+  have hG : Gamma (1 - A) ≠ 0 := Gamma_ne_zero_of_re_pos (by simp only [sub_re, one_re]; linarith)
+  have hGp : Gamma (1 - A + v) ≠ 0 := Gamma_ne_zero_of_re_pos (by
+    simp only [sub_re, add_re, one_re] at *; linarith)
+  have hGm : Gamma (1 - A - v) ≠ 0 := Gamma_ne_zero_of_re_pos (by
+    simp only [sub_re, add_re, one_re] at *; linarith)
+  have hpi : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+  rw [mul_comm (Real.pi : ℂ) v] at hv hmain ⊢
+  field_simp [hG, hGp, hGm, hv, hpi]
+  linear_combination hmain
+
+/-- The real-part bounds of the Mellin strip for `J_ν² + Y_ν²`: with `A = (1 - λ)/2`, all of
+`A`, `A + ν`, `A - ν` have real part in `(0, 1)`. -/
+private theorem re_bounds_nicholsonStrip {ν lam : ℂ} (hlam : 0 < lam.re)
+    (hstrip : lam.re + 2 * |ν.re| < 1) :
+    0 < ((1 - lam) / 2).re ∧ ((1 - lam) / 2).re < 1 ∧ 0 < ((1 - lam) / 2 + ν).re ∧
+      ((1 - lam) / 2 + ν).re < 1 ∧ 0 < ((1 - lam) / 2 - ν).re ∧ ((1 - lam) / 2 - ν).re < 1 := by
+  simp only [add_re, sub_re, div_ofNat_re, one_re]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    linarith [abs_nonneg ν.re, neg_abs_le ν.re, le_abs_self ν.re]
+
+/-- For non-integer `ν`, `x^{-λ} (J_ν² + Y_ν²)` is the combination
+`(J_ν² + J_{-ν}² - 2 cos(πν) J_ν J_{-ν}) x^{-λ} / sin²(πν)`. -/
+private theorem cpow_mul_cylinder_magnitude_eq {ν lam : ℂ} (hsin : sin (Real.pi * ν) ≠ 0)
+    (x : ℝ) : (x : ℂ) ^ (-lam) * (besselJ ν x ^ 2 + besselY ν x ^ 2) =
+      (besselJ ν x * besselJ ν x * (x : ℂ) ^ (-lam) +
+          besselJ (-ν) x * besselJ (-ν) x * (x : ℂ) ^ (-lam) -
+        2 * cos (Real.pi * ν) * (besselJ ν x * besselJ (-ν) x * (x : ℂ) ^ (-lam))) /
+        sin (Real.pi * ν) ^ 2 := by
+  have hsin' : sin (ν * Real.pi) ≠ 0 := by simpa only [mul_comm] using hsin
+  have hn : ∀ k : ℤ, ν ≠ k := by
+    intro k hk
+    apply hsin'
+    rw [hk, sin_int_mul_pi]
+  rw [besselY_eq_of_not_int hn, besselD]
+  rw [mul_comm (Real.pi : ℂ) ν]
+  field_simp [hsin']
+  linear_combination (x : ℂ) ^ (-lam) * besselJ ν x ^ 2 * sin_sq_add_cos_sq (ν * Real.pi)
+
 set_option maxHeartbeats 1000000 in
 /-- Mellin moment of the squared ordinary-cylinder magnitude in its initial common strip. -/
 private theorem integrableOn_and_integral_cpow_mul_cylinder_magnitude {ν lam : ℂ}
@@ -215,71 +314,6 @@ private theorem integrableOn_and_integral_cpow_mul_cylinder_magnitude {ν lam : 
         (2 : ℂ) ^ (-lam) / (Real.pi : ℂ) ^ 2 * Gamma lam * Gamma ((1 - lam) / 2) ^ 2 *
           (Gamma ((1 - lam) / 2 + ν) / Gamma ((1 + lam) / 2 + ν) +
             Gamma ((1 - lam) / 2 - ν) / Gamma ((1 + lam) / 2 - ν)) := by
-  have hGammaIdentity (A v : ℂ)
-      (hA : 0 < A.re) (hB : A.re < 1)
-      (hplus : 0 < (A + v).re) (hplus' : (A + v).re < 1)
-      (hminus : 0 < (A - v).re) (hminus' : (A - v).re < 1)
-      (hv : sin (Real.pi * v) ≠ 0) :
-      (((Gamma (A + v) / Gamma (1 - A + v) + Gamma (A - v) / Gamma (1 - A - v)) /
-          Gamma (1 - A) ^ 2 -
-        2 * cos (Real.pi * v) * Gamma A /
-          (Gamma (1 - A - v) * Gamma (1 - A) * Gamma (1 - A + v))) /
-        sin (Real.pi * v) ^ 2) =
-        Gamma A ^ 2 / (Real.pi : ℂ) ^ 2 *
-          (Gamma (A + v) / Gamma (1 - A + v) + Gamma (A - v) / Gamma (1 - A - v)) := by
-    have hrefl (z : ℂ) (hz : 0 < z.re) (hz' : z.re < 1) :
-        Gamma z * Gamma (1 - z) * sin (Real.pi * z) = Real.pi := by
-      have hg0 := Gamma_ne_zero_of_re_pos hz
-      have hg1 := Gamma_ne_zero_of_re_pos (s := 1 - z) (by simp only [sub_re, one_re]; linarith)
-      have h := Gamma_mul_Gamma_one_sub z
-      have hs : sin (Real.pi * z) ≠ 0 := by
-        intro hn
-        rw [hn, div_zero] at h
-        exact (mul_ne_zero hg0 hg1) h
-      exact (eq_div_iff hs).mp h
-    have hrA := hrefl A hA hB
-    have hrplus := hrefl (A + v) hplus hplus'
-    have hrminus := hrefl (A - v) hminus hminus'
-    rw [show 1 - (A + v) = 1 - A - v by ring] at hrplus
-    rw [show 1 - (A - v) = 1 - A + v by ring] at hrminus
-    have hsum : sin (Real.pi * (A + v)) + sin (Real.pi * (A - v)) =
-        2 * sin (Real.pi * A) * cos (Real.pi * v) := by
-      rw [mul_add, mul_sub, sin_add, sin_sub]
-      ring
-    have hprod : sin (Real.pi * (A + v)) * sin (Real.pi * (A - v)) =
-        sin (Real.pi * A) ^ 2 - sin (Real.pi * v) ^ 2 := by
-      rw [mul_add, mul_sub, sin_add, sin_sub]
-      linear_combination (sin (Real.pi * A)) ^ 2 * (sin_sq_add_cos_sq (Real.pi * v)) -
-        (sin (Real.pi * v)) ^ 2 * (sin_sq_add_cos_sq (Real.pi * A))
-    have he : (Gamma (A + v) * Gamma (1 - A - v) + Gamma (A - v) * Gamma (1 - A + v)) *
-        (sin (Real.pi * A) ^ 2 - sin (Real.pi * v) ^ 2) =
-        2 * Real.pi * sin (Real.pi * A) * cos (Real.pi * v) := by
-      rw [← hprod]
-      calc
-        _ = (Gamma (A + v) * Gamma (1 - A - v) * sin (Real.pi * (A + v))) *
-            sin (Real.pi * (A - v)) +
-            (Gamma (A - v) * Gamma (1 - A + v) * sin (Real.pi * (A - v))) *
-            sin (Real.pi * (A + v)) := by ring
-        _ = _ := by rw [hrplus, hrminus, ← mul_add, add_comm, hsum]; ring
-    have hmain : (Real.pi : ℂ) ^ 2 *
-        (Gamma (A + v) * Gamma (1 - A - v) + Gamma (A - v) * Gamma (1 - A + v) -
-          2 * cos (Real.pi * v) * Gamma A * Gamma (1 - A)) =
-        sin (Real.pi * v) ^ 2 * (Gamma A * Gamma (1 - A)) ^ 2 *
-          (Gamma (A + v) * Gamma (1 - A - v) + Gamma (A - v) * Gamma (1 - A + v)) := by
-      linear_combination (Gamma A * Gamma (1 - A)) ^ 2 * he +
-        (2 * Real.pi * cos (Real.pi * v) * Gamma A * Gamma (1 - A) -
-          (Gamma A * Gamma (1 - A) * sin (Real.pi * A) + Real.pi) *
-            (Gamma (A + v) * Gamma (1 - A - v) + Gamma (A - v) * Gamma (1 - A + v))) * hrA
-    have hG : Gamma (1 - A) ≠ 0 := Gamma_ne_zero_of_re_pos (by simp only [sub_re, one_re]; linarith)
-    have hGp : Gamma (1 - A + v) ≠ 0 := Gamma_ne_zero_of_re_pos (by
-      simp only [sub_re, add_re, one_re] at *; linarith)
-    have hGm : Gamma (1 - A - v) ≠ 0 := Gamma_ne_zero_of_re_pos (by
-      simp only [sub_re, add_re, one_re] at *; linarith)
-    have hpi : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
-    rw [mul_comm (Real.pi : ℂ) v] at hv hmain ⊢
-    field_simp [hG, hGp, hGm, hv, hpi]
-    linear_combination hmain
-
   let A := (1 - lam) / 2
   let B := (1 + lam) / 2
   let P : ℂ → ℂ → ℝ → ℂ := fun a b x => besselJ a x * besselJ b x * (x : ℂ) ^ (-lam)
@@ -290,19 +324,9 @@ private theorem integrableOn_and_integral_cpow_mul_cylinder_magnitude {ν lam : 
   have hpm := integral_besselJ_mul_besselJ_cpow (μ := ν) (ν := -ν) hlam (by
     simp only [add_re, neg_re, one_re]
     linarith [abs_nonneg ν.re])
-  have hsin' : sin (ν * Real.pi) ≠ 0 := by simpa only [mul_comm] using hsin
-  have hn : ∀ k : ℤ, ν ≠ k := by
-    intro k hk
-    apply hsin'
-    rw [hk, sin_int_mul_pi]
   have hpoint (x : ℝ) : (x : ℂ) ^ (-lam) * (besselJ ν x ^ 2 + besselY ν x ^ 2) =
       (P ν ν x + P (-ν) (-ν) x - 2 * cos (Real.pi * ν) * P ν (-ν) x) /
-        sin (Real.pi * ν) ^ 2 := by
-    rw [besselY_eq_of_not_int hn, besselD]
-    rw [mul_comm (Real.pi : ℂ) ν]
-    dsimp only [P]
-    field_simp [hsin']
-    linear_combination (x : ℂ) ^ (-lam) * besselJ ν x ^ 2 * sin_sq_add_cos_sq (ν * Real.pi)
+        sin (Real.pi * ν) ^ 2 := cpow_mul_cylinder_magnitude_eq hsin x
   have hi : IntegrableOn (fun x : ℝ =>
       (P ν ν x + P (-ν) (-ν) x - 2 * cos (Real.pi * ν) * P ν (-ν) x) /
         sin (Real.pi * ν) ^ 2) (Ioi 0) :=
@@ -334,31 +358,8 @@ private theorem integrableOn_and_integral_cpow_mul_cylinder_magnitude {ν lam : 
       show (ν - -ν + lam + 1) / 2 = B + ν by dsimp only [B]; ring]
     simp only [cpow_neg, div_eq_mul_inv, mul_inv_rev]
     ring
-  have hA : 0 < A.re := by
-    dsimp only [A]
-    simp only [div_ofNat_re, sub_re, one_re]
-    linarith [abs_nonneg ν.re]
-  have hB : A.re < 1 := by
-    dsimp only [A]
-    simp only [div_ofNat_re, sub_re, one_re]
-    linarith
-  have hAp : 0 < (A + ν).re := by
-    dsimp only [A]
-    simp only [add_re, div_ofNat_re, sub_re, one_re]
-    linarith [neg_abs_le ν.re]
-  have hAp' : (A + ν).re < 1 := by
-    dsimp only [A]
-    simp only [add_re, div_ofNat_re, sub_re, one_re]
-    linarith [le_abs_self ν.re]
-  have hAm : 0 < (A - ν).re := by
-    dsimp only [A]
-    simp only [div_ofNat_re, sub_re, one_re]
-    linarith [le_abs_self ν.re]
-  have hAm' : (A - ν).re < 1 := by
-    dsimp only [A]
-    simp only [div_ofNat_re, sub_re, one_re]
-    linarith [neg_abs_le ν.re]
-  have hgamma := hGammaIdentity A ν hA hB hAp hAp' hAm hAm' hsin
+  obtain ⟨hA, hB, hAp, hAp', hAm, hAm'⟩ := re_bounds_nicholsonStrip (ν := ν) hlam hstrip
+  have hgamma := Gamma_reflection_quotient_identity A ν hA hB hAp hAp' hAm hAm' hsin
   have hAB : 1 - A = B := by dsimp only [A, B]; ring
   rw [hAB] at hgamma
   refine ⟨hi.congr (Eventually.of_forall fun x => (hpoint x).symm), ?_⟩

@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.ODE.RealBesselExpansion
-public import DLMFMathlib.Analysis.ODE.SimplePoleRealUniform
 
 /-!
 # All-orders and order-uniform real Bessel comparison solutions

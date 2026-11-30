@@ -38,10 +38,18 @@ namespace DLMF.Elliptic
 @[expose]
 def jacobiThetaThreeTau (z τ : ℂ) : ℂ := jacobiTheta₂ (z / π) τ
 
+/-- The defining equation of `jacobiThetaThreeTau`. -/
+theorem jacobiThetaThreeTau_def (z τ : ℂ) :
+    jacobiThetaThreeTau z τ = jacobiTheta₂ (z / π) τ := rfl
+
 /-- `θ₄(z|τ) = θ₃(z + π/2|τ) = ∑ₙ (-1)ⁿ q^{n²} e^{2inz}` (DLMF 20.2.4). -/
 @[expose,
   dlmf 20.2.E14 "first equality, used as the definition of θ₄"]
 def jacobiThetaFourTau (z τ : ℂ) : ℂ := jacobiThetaThreeTau (z + π / 2) τ
+
+/-- The defining equation of `jacobiThetaFourTau`. -/
+theorem jacobiThetaFourTau_def (z τ : ℂ) :
+    jacobiThetaFourTau z τ = jacobiThetaThreeTau (z + π / 2) τ := rfl
 
 /-- `θ₂(z|τ) = q^{1/4} e^{iz} θ₃(z + πτ/2|τ) = ∑ₙ q^{(n+1/2)²} e^{(2n+1)iz}` (DLMF 20.2.2). -/
 @[expose,
@@ -49,10 +57,19 @@ def jacobiThetaFourTau (z τ : ℂ) : ℂ := jacobiThetaThreeTau (z + π / 2) τ
 def jacobiThetaTwoTau (z τ : ℂ) : ℂ := cexp (π * I * τ / 4 + I * z) *
     jacobiThetaThreeTau (z + π * τ / 2) τ
 
+/-- The defining equation of `jacobiThetaTwoTau`. -/
+theorem jacobiThetaTwoTau_def (z τ : ℂ) :
+    jacobiThetaTwoTau z τ =
+      cexp (π * I * τ / 4 + I * z) * jacobiThetaThreeTau (z + π * τ / 2) τ := rfl
+
 /-- `θ₁(z|τ) = -θ₂(z + π/2|τ)` (DLMF §20.2). -/
 @[expose,
   dlmf 20.2.E11 "first equality, used as the definition of θ₁"]
 def jacobiThetaOneTau (z τ : ℂ) : ℂ := -jacobiThetaTwoTau (z + π / 2) τ
+
+/-- The defining equation of `jacobiThetaOneTau`. -/
+theorem jacobiThetaOneTau_def (z τ : ℂ) :
+    jacobiThetaOneTau z τ = -jacobiThetaTwoTau (z + π / 2) τ := rfl
 
 /-- `(π : ℂ) ≠ 0`. -/
 theorem pi_ne_zero' : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero

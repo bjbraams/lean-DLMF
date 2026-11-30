@@ -6,10 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Basic.Pochhammer
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.Analytic.Binomial
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 
 /-!
 # Coefficients of the Gauss series

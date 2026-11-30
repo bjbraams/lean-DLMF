@@ -11,7 +11,6 @@ public import DLMF.OrthogonalPolynomials.OrderMinimality
 
 public import DLMF.OrthogonalPolynomials.LegendreSeries
 public import DLMF.OrthogonalPolynomials.LegendreHilb
-public import DLMF.OrthogonalPolynomials.LegendreStieltjes
 public import DLMF.OrthogonalPolynomials.CharlierCoefficientNormalization
 public import DLMF.OrthogonalPolynomials.General
 public import DLMF.OrthogonalPolynomials.RootLocation
@@ -36,6 +35,7 @@ public import DLMF.OrthogonalPolynomials.Explicit
 public import DLMF.OrthogonalPolynomials.Differential
 public import DLMF.OrthogonalPolynomials.JacobiDiscriminant
 public import DLMF.OrthogonalPolynomials.ClassicalInstances
+public import DLMF.OrthogonalPolynomials.ClassicalWeights
 public import DLMF.OrthogonalPolynomials.SoninePolyaApplications
 public import DLMF.OrthogonalPolynomials.HermiteFixedX
 public import DLMF.OrthogonalPolynomials.HermiteZeroBounds
@@ -70,9 +70,11 @@ public import DLMF.OrthogonalPolynomials.QFamilies
 public import DLMF.OrthogonalPolynomials.AskeyWilsonGenerating
 public import DLMF.OrthogonalPolynomials.AskeyWilsonAsymptotics
 public import DLMF.OrthogonalPolynomials.Associated
+public import DLMF.OrthogonalPolynomials.PollaczekAndBessel
 public import DLMF.OrthogonalPolynomials.ExceptionalOrthogonality
 public import DLMF.OrthogonalPolynomials.QFamilies.ContinuousQHermite
 public import DLMF.OrthogonalPolynomials.UnitCircle
+public import DLMF.OrthogonalPolynomials.UnitCircleInnerProduct
 public import DLMF.OrthogonalPolynomials.Multivariate
 public import DLMF.OrthogonalPolynomials.InequalityTools
 public import DLMF.OrthogonalPolynomials.SzegoAskeyOrthogonality
@@ -97,9 +99,8 @@ public import DLMF.OrthogonalPolynomials.PrescribedLeadingCoefficients
 public import DLMF.OrthogonalPolynomials.LeastSquaresProjection
 public import DLMF.OrthogonalPolynomials.LegendreComplexLaplace
 
-public import DLMF.OrthogonalPolynomials.LegendreDarbouxLeading
-
 public import DLMF.OrthogonalPolynomials.JacobiBesselZeroLimit
+public import DLMF.OrthogonalPolynomials.BesselZeroFamily
 
 public import DLMF.OrthogonalPolynomials.LaguerreDualSeries
 
@@ -123,7 +124,7 @@ in several variables, bounds, zeros, integrals and series.
 for the Jacobi generating kernel.
 `JacobiZeroAngles` gives complete increasing arrays of zero angles, exact ranks, and parameter
 comparison.
-`AskeyWilsonAsymptotics` proves the two unit-circle waves of DLMF18.29.1 for complex parameters
+`AskeyWilsonAsymptotics` proves the two unit-circle waves of DLMF 18.29.1 for complex parameters
 and a complex base, with the real-parameter formula as a corollary.
 `AskeyWilsonGenerating` expresses the finite polynomial as a convolution of two basic
 hypergeometric coefficient sequences, including removable transformation parameters.

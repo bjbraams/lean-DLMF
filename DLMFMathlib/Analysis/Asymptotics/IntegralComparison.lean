@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.MeasureTheory.Integral.Asymptotics
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.Asymptotics
 import DLMFMathlib.Analysis.Asymptotics.IntegralMajorants
 
 /-!
@@ -41,7 +42,7 @@ real densities also passes to large power moments against a positive comparison 
 * `Asymptotics.IsEquivalent.integral_Ioi_mul_pow` transfers equivalence to power moments.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set Asymptotics MeasureTheory Complex
 open scoped Topology
@@ -156,18 +157,6 @@ theorem Asymptotics.IsLittleO.of_hasDerivAt_rpow {E : Type*}
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
     simp only [Function.comp_apply, Real.norm_of_nonneg (Real.rpow_nonneg hx _)]
   exact (h'.add hc').congr (fun x => sub_add_cancel _ _) (fun _ => rfl)
-
-/-- Smaller real powers are little-o at positive infinity. -/
-theorem Asymptotics.isLittleO_rpow_rpow_atTop {p q : ℝ} (hpq : p < q) :
-    (fun x : ℝ => x ^ p) =o[atTop] (fun x : ℝ => x ^ q) := by
-  refine isLittleO_of_tendsto' ((eventually_gt_atTop (0 : ℝ)).mono fun x hx h =>
-    ((Real.rpow_pos_of_pos hx q).ne' h).elim) ?_
-  have ht := tendsto_rpow_neg_atTop (sub_pos.mpr hpq)
-  refine ht.congr' ?_
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-  rw [← Real.rpow_sub hx]
-  congr 1
-  ring
 
 /-- Asymptotic equivalence passes to primitives if the integral of the reference
 norm diverges and is bounded by the proposed leading primitive. -/

@@ -8,8 +8,12 @@ module
 public import DLMF.Core.Basic
 public import DLMF.Statistical.ContinuedFraction
 public import DLMF.Confluent.ContinuedFractions
-public import DLMF.IncompleteGamma.ContinuedProperties
-public import TauCeti.Analysis.Complex.Conformal.Vitali
+public import TauCeti.Analysis.Normed.Group.LocallyBounded
+public import DLMFMathlib.Analysis.ContinuedFraction.Convergence
+public import DLMFMathlib.Analysis.ContinuedFraction.ConvergenceCriteria
+import DLMF.IncompleteGamma.ContinuedProperties
+import TauCeti.Analysis.Complex.Conformal.Vitali
+import Mathlib.Algebra.ContinuedFractions.Translations
 
 /-!
 # Tools for the continued fractions of Chapter 8
@@ -53,7 +57,7 @@ used for DLMF 8.10.5.
 
 In the slit-plane convergence proof, local boundedness and nonvanishing denominators come from
 the S-fraction value region `GenContFract.ofFun_sFraction_bound`; the real case is
-`DLMF.Statistical.tendsto_gammaIncContFract`.
+`DLMF.Statistical.tendsto_convs_legendreGammaContinuedFraction`.
 -/
 
 public noncomputable section
@@ -115,7 +119,7 @@ theorem IncompleteGammaFractions.continuedFractionTail_ofReal {A B : ℕ → ℂ
 /-- Partial numerators `x, 1-a, 1, 2-a, 2, …` of the fraction for `x^{1-a} e^x Γ(a,x)`. -/
 @[expose]
 def IncompleteGammaFractions.padeNumerator (a x : ℝ) (k : ℕ) : ℝ :=
-  if k = 0 then x else DLMF.Statistical.gammaIncCFNum a x k
+  if k = 0 then x else DLMF.Statistical.LegendreGammaContinuedFraction.numerator a x k
 
 /-- The Padé numerators are positive for `a < 1`, `x > 0`. -/
 theorem IncompleteGammaFractions.padeNumerator_pos {a x : ℝ} (ha : a < 1) (hx : 0 < x) (k : ℕ) :
@@ -123,18 +127,20 @@ theorem IncompleteGammaFractions.padeNumerator_pos {a x : ℝ} (ha : a < 1) (hx 
   unfold IncompleteGammaFractions.padeNumerator
   split_ifs
   · exact hx
-  · exact DLMF.Statistical.gammaIncCFNum_pos ha hx k
+  · exact DLMF.Statistical.LegendreGammaContinuedFraction.numerator_pos ha hx k
 
 /-- The value `x w₁ / w₀` of the fraction is `x^{1-a} e^x Γ(a,x)`. -/
 theorem IncompleteGammaFractions.pade_value {a x : ℝ} (hx : 0 < x) :
-    0 + IncompleteGammaFractions.padeNumerator a x 0 * DLMF.Statistical.gammaIncCFTail a x 1 /
-        DLMF.Statistical.gammaIncCFTail a x 0 =
+    0 + IncompleteGammaFractions.padeNumerator a x 0 *
+          DLMF.Statistical.LegendreGammaContinuedFraction.tail a x 1 /
+        DLMF.Statistical.LegendreGammaContinuedFraction.tail a x 0 =
       x ^ (1 - a) * Real.exp x * (upperIncompleteGamma a x).re := by
   rw [DLMF.Statistical.upperIncompleteGamma_eq_gammaTail a hx, ofReal_re]
-  have h1 := DLMF.Statistical.gammaIncCFTail_even a x 0
+  have h1 := DLMF.Statistical.LegendreGammaContinuedFraction.tail_two_mul_add_one a x 0
   simp only [mul_zero, zero_add] at h1
   rw [h1]
-  simp only [IncompleteGammaFractions.padeNumerator, DLMF.Statistical.gammaIncCFTail, ite_true]
+  simp only [IncompleteGammaFractions.padeNumerator,
+    DLMF.Statistical.LegendreGammaContinuedFraction.tail, ite_true]
   have e1 : x ^ (1 - a) * x ^ a = x := by
     rw [← Real.rpow_add hx]; simp
   have e2 : Real.exp x * Real.exp (-x) = 1 := by rw [← Real.exp_add]; simp
@@ -144,32 +150,35 @@ theorem IncompleteGammaFractions.pade_value {a x : ℝ} (hx : 0 < x) :
 
 /-- The backward recurrence of the fraction with first numerator `x`. -/
 theorem IncompleteGammaFractions.pade_rec {a x : ℝ} (hx : 0 < x) (k : ℕ) :
-    DLMF.Statistical.gammaIncCFTail a x k =
-      DLMF.Statistical.gammaIncCFDen x k * DLMF.Statistical.gammaIncCFTail a x (k + 1) +
+    DLMF.Statistical.LegendreGammaContinuedFraction.tail a x k =
+      DLMF.Statistical.LegendreGammaContinuedFraction.denominator x k *
+          DLMF.Statistical.LegendreGammaContinuedFraction.tail a x (k + 1) +
         IncompleteGammaFractions.padeNumerator a x (k + 1) *
-            DLMF.Statistical.gammaIncCFTail a x (k + 2) := by
-  rw [DLMF.Statistical.gammaIncCFTail_rec hx k]
+            DLMF.Statistical.LegendreGammaContinuedFraction.tail a x (k + 2) := by
+  rw [DLMF.Statistical.LegendreGammaContinuedFraction.tail_recurrence hx k]
   simp [IncompleteGammaFractions.padeNumerator]
 
 /-- Even convergents lie strictly below `x^{1-a} e^x Γ(a,x)`. -/
 theorem IncompleteGammaFractions.pade_lt {a x : ℝ} (ha : a < 1) (hx : 0 < x) {n : ℕ} (hn : 1 ≤ n) :
     (ofFun 0 (IncompleteGammaFractions.padeNumerator a x)
-        (DLMF.Statistical.gammaIncCFDen x)).convs (2 * n) <
+        (DLMF.Statistical.LegendreGammaContinuedFraction.denominator x)).convs (2 * n) <
       x ^ (1 - a) * Real.exp x * (upperIncompleteGamma a x).re := by
   rw [← IncompleteGammaFractions.pade_value (a := a) hx]
   exact ofFun_convs_even_lt_of_pos (IncompleteGammaFractions.padeNumerator_pos ha hx)
-    (DLMF.Statistical.gammaIncCFDen_pos hx) (DLMF.Statistical.gammaIncCFTail_pos hx)
+    (DLMF.Statistical.LegendreGammaContinuedFraction.denominator_pos hx)
+    (DLMF.Statistical.LegendreGammaContinuedFraction.tail_pos hx)
     (IncompleteGammaFractions.pade_rec hx) hn
 
 /-- Odd convergents lie strictly above `x^{1-a} e^x Γ(a,x)`. -/
 theorem IncompleteGammaFractions.lt_pade {a x : ℝ} (ha : a < 1) (hx : 0 < x) (n : ℕ) :
     x ^ (1 - a) * Real.exp x * (upperIncompleteGamma a x).re <
       (ofFun 0 (IncompleteGammaFractions.padeNumerator a x)
-          (DLMF.Statistical.gammaIncCFDen x)).convs
+          (DLMF.Statistical.LegendreGammaContinuedFraction.denominator x)).convs
         (2 * n + 1) := by
   rw [← IncompleteGammaFractions.pade_value (a := a) hx]
   exact lt_ofFun_convs_odd_of_pos (IncompleteGammaFractions.padeNumerator_pos ha hx)
-    (DLMF.Statistical.gammaIncCFDen_pos hx) (DLMF.Statistical.gammaIncCFTail_pos hx)
+    (DLMF.Statistical.LegendreGammaContinuedFraction.denominator_pos hx)
+    (DLMF.Statistical.LegendreGammaContinuedFraction.tail_pos hx)
     (IncompleteGammaFractions.pade_rec hx) n
 
 /-! ### The fraction 8.9.1 -/
@@ -521,7 +530,7 @@ theorem IncompleteGammaFractions.normalizedTarget_differentiableOn (α : ℝ) : 
     (hasDerivAt_upperIncompleteGamma_complex α hz).differentiableAt
 
 /-- The real case: Legendre's fraction converges for real `a < 1`, `x > 0` (from
-`DLMF.Statistical.tendsto_gammaIncContFract`). -/
+`DLMF.Statistical.tendsto_convs_legendreGammaContinuedFraction`). -/
 theorem IncompleteGammaFractions.normalizedConvergent_tendsto_real {α : ℝ} (hα : α < 1)
     {t : ℝ} (ht : 0 < t) :
     Tendsto (fun n => IncompleteGammaFractions.normalizedConvergent α n t) atTop
@@ -542,41 +551,45 @@ theorem IncompleteGammaFractions.normalizedConvergent_tendsto_real {α : ℝ} (h
     funext k
     simp only [IncompleteGammaFractions.normalizedNumerator, aR]
     split_ifs <;> push_cast <;> rfl
-  -- the real convergents are those of `DLMF.Statistical.gammaIncContFract`, rescaled
+  -- the real convergents are those of `DLMF.Statistical.legendreGammaContinuedFraction`, rescaled
   set r : ℕ → ℝ := fun k => if k % 2 = 0 then t⁻¹ else 1 with hr
   have hr0 : ∀ k, r k ≠ 0 := fun k => by simp only [r]; split_ifs <;> positivity
   have hequiv := fun n => ofFun_convs_equiv (h := (0 : ℝ))
-    (a := DLMF.Statistical.gammaIncCFNum α t) (b := DLMF.Statistical.gammaIncCFDen t) r hr0 n
+    (a := DLMF.Statistical.LegendreGammaContinuedFraction.numerator α t)
+    (b := DLMF.Statistical.LegendreGammaContinuedFraction.denominator t) r hr0 n
   have hA : (fun k => (if k = 0 then r 0 else r (k - 1) * r k) *
-      DLMF.Statistical.gammaIncCFNum α t k) = fun k => if k = 0 then C * aR 0 else aR k := by
+      DLMF.Statistical.LegendreGammaContinuedFraction.numerator α t k) =
+        fun k => if k = 0 then C * aR 0 else aR k := by
     funext k
     rcases Nat.even_or_odd' k with ⟨m, rfl | rfl⟩
     · rcases m with _ | m
-      · simp [r, aR, C, DLMF.Statistical.gammaIncCFNum]
+      · simp [r, aR, C, DLMF.Statistical.LegendreGammaContinuedFraction.numerator]
       · have h1 : ¬ (2 * (m + 1) = 0) := by omega
         have h2 : (2 * (m + 1)) % 2 = 0 := by omega
         have h3 : (2 * (m + 1) - 1) % 2 = 1 := by omega
         have h4 : ¬ ((2 * (m + 1) - 1) % 2 = 0) := by omega
-        simp only [h1, h2, h4, ↓reduceIte, aR, DLMF.Statistical.gammaIncCFNum,
+        simp only [h1, h2, h4, ↓reduceIte, aR,
+          DLMF.Statistical.LegendreGammaContinuedFraction.numerator,
             IncompleteGammaFractions.legendreNumerator, r]
         field_simp
     · have h1 : ¬ (2 * m + 1 = 0) := by omega
       have h2 : ¬ ((2 * m + 1) % 2 = 0) := by omega
       have h3 : (2 * m + 1 - 1) % 2 = 0 := by omega
-      simp only [h1, h3, ↓reduceIte, aR, DLMF.Statistical.gammaIncCFNum,
+      simp only [h1, h3, ↓reduceIte, aR, DLMF.Statistical.LegendreGammaContinuedFraction.numerator,
           IncompleteGammaFractions.legendreNumerator, r,
         show (2 * m + 1) % 2 = 1 by omega]
       simp only [one_ne_zero, ↓reduceIte]
       field_simp
-  have hB : (fun k => r k * DLMF.Statistical.gammaIncCFDen t k) = fun _ => (1 : ℝ) := by
+  have hB : (fun k => r k * DLMF.Statistical.LegendreGammaContinuedFraction.denominator t k) =
+      fun _ => (1 : ℝ) := by
     funext k
-    simp only [r, DLMF.Statistical.gammaIncCFDen]
+    simp only [r, DLMF.Statistical.LegendreGammaContinuedFraction.denominator]
     split_ifs <;> field_simp
   have hreal : Tendsto (ofFun 0 aR (fun _ => 1)).convs atTop
       (𝓝 ((DLMF.Confluent.upperIncompleteGamma α t).re / C)) := by
-    have h := DLMF.Statistical.tendsto_gammaIncContFract hα ht
+    have h := DLMF.Statistical.tendsto_convs_legendreGammaContinuedFraction hα ht
     have e : ∀ n, (ofFun 0 aR (fun _ => 1)).convs n =
-        (DLMF.Statistical.gammaIncContFract α t).convs n / C := by
+        (DLMF.Statistical.legendreGammaContinuedFraction α t).convs n / C := by
       intro n
       have h1 := hequiv n
       rw [hA, hB] at h1
@@ -624,7 +637,7 @@ theorem IncompleteGammaFractions.normalizedConvergent_tendsto {α : ℝ} (hα : 
         IncompleteGammaFractions.stieltjesBound_continuousOn fun n _ hz =>
         (IncompleteGammaFractions.normalizedConvergent_bound hα hz n).2)
     (IncompleteGammaFractions.normalizedTarget_differentiableOn α)
-        (fun t ht => IncompleteGammaFractions.normalizedConvergent_tendsto_real hα ht) hz
+        (fun _ ht => IncompleteGammaFractions.normalizedConvergent_tendsto_real hα ht) hz
 
 /-- Legendre's fraction with first numerator `A₀` in the form
 `A₀/(1 + ((1-a)/z)/(1 + (1/z)/(1 + ⋯)))` (DLMF 8.9.2 divided by `z`). -/

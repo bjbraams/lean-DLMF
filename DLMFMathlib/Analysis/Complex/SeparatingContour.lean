@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Tactic.Positivity.Finset
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Geometric predicates for separating infinite contours
@@ -38,11 +37,28 @@ def SeparatesPoleSets (L : ℝ → ℂ) (P Q : Set ℂ) : Prop :=
     P ⊆ connectedComponentIn (Set.range L)ᶜ u ∧
     Q ⊆ connectedComponentIn (Set.range L)ᶜ v
 
+/-- The defining characterization of `SeparatesPoleSets`. -/
+theorem separatesPoleSets_iff (L : ℝ → ℂ) (P Q : Set ℂ) :
+    SeparatesPoleSets L P Q ↔
+      ∃ u v : ℂ, u ∉ Set.range L ∧ v ∉ Set.range L ∧
+      connectedComponentIn (Set.range L)ᶜ u ≠ connectedComponentIn (Set.range L)ᶜ v ∧
+      P ⊆ connectedComponentIn (Set.range L)ᶜ u ∧
+      Q ⊆ connectedComponentIn (Set.range L)ᶜ v := by
+  unfold SeparatesPoleSets; exact Iff.rfl
+
 /-- An upward contour with straight vertical tails; the two real offsets may differ. -/
 def HasVerticalTails (L : ℝ → ℂ) : Prop :=
   ∃ σ₀ σ₁ : ℝ,
     (∀ᶠ t : ℝ in atBot, L t = σ₀ + t * Complex.I) ∧
     (∀ᶠ t : ℝ in atTop, L t = σ₁ + t * Complex.I)
+
+/-- The defining characterization of `HasVerticalTails`. -/
+theorem hasVerticalTails_iff (L : ℝ → ℂ) :
+    HasVerticalTails L ↔
+      ∃ σ₀ σ₁ : ℝ,
+      (∀ᶠ t : ℝ in atBot, L t = σ₀ + t * Complex.I) ∧
+      (∀ᶠ t : ℝ in atTop, L t = σ₁ + t * Complex.I) := by
+  unfold HasVerticalTails; exact Iff.rfl
 
 /-- A right-infinite contour with lower outgoing and upper returning horizontal tails. -/
 def HasHorizontalRightTails (L : ℝ → ℂ) : Prop :=
@@ -50,8 +66,21 @@ def HasHorizontalRightTails (L : ℝ → ℂ) : Prop :=
     (∀ᶠ t : ℝ in atBot, L t = (-t + x₀) + h₀ * Complex.I) ∧
     (∀ᶠ t : ℝ in atTop, L t = (t + x₁) + h₁ * Complex.I)
 
+/-- The defining characterization of `HasHorizontalRightTails`. -/
+theorem hasHorizontalRightTails_iff (L : ℝ → ℂ) :
+    HasHorizontalRightTails L ↔
+      ∃ x₀ x₁ h₀ h₁ : ℝ, h₀ < h₁ ∧
+      (∀ᶠ t : ℝ in atBot, L t = (-t + x₀) + h₀ * Complex.I) ∧
+      (∀ᶠ t : ℝ in atTop, L t = (t + x₁) + h₁ * Complex.I) := by
+  unfold HasHorizontalRightTails; exact Iff.rfl
+
 /-- A contour stays a uniform positive distance from a specified pole set. -/
 def StaysAwayFrom (L : ℝ → ℂ) (P : Set ℂ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ t : ℝ, ∀ s ∈ P, δ ≤ ‖L t - s‖
+
+/-- The defining characterization of `StaysAwayFrom`. -/
+theorem staysAwayFrom_iff (L : ℝ → ℂ) (P : Set ℂ) :
+    StaysAwayFrom L P ↔ ∃ δ : ℝ, 0 < δ ∧ ∀ t : ℝ, ∀ s ∈ P, δ ≤ ‖L t - s‖ := by
+  unfold StaysAwayFrom; exact Iff.rfl
 
 end Complex

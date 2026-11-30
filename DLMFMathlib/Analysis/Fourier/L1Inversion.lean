@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Fourier.Pairing
-public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+public import Mathlib.Analysis.Fourier.FourierTransform
+import DLMFMathlib.Analysis.Fourier.Pairing
+import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 
 /-!
 # Almost-everywhere Fourier inversion and integral pairings on `L¹`
@@ -25,7 +26,7 @@ The resulting pairing requires integrability of only one of the Fourier transfor
   the bilinear Parseval identity, assuming integrability of one of the Fourier transforms.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory FourierTransform
 open scoped FourierTransform SchwartzMap ContDiff

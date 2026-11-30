@@ -4,18 +4,26 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
+
 public import DLMF.Elementary.Basic.InverseTrigonometric
 public import DLMF.Hypergeometric.ContinuedFractions
 import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.Elementary.ElementaryValueTools
 import DLMFMathlib.Analysis.ContinuedFraction.JacobiValueRegion
 public import DLMFMathlib.Analysis.Complex.RealSegmentComplement
-public import DLMF.Elementary.Basic.InverseHyperbolic
-public import DLMF.IncompleteGamma.FractionTools
+import DLMF.Elementary.Basic.InverseHyperbolic
+import DLMF.IncompleteGamma.FractionTools
 public import TauCeti.Analysis.Normed.Group.LocallyBounded
+public import DLMF.Elementary.Basic.Hyperbolic
+public import DLMF.Core.Basic
 import TauCeti.Analysis.Complex.Conformal.Vitali
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import TauCeti.Analysis.Complex.Sqrt
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Complex.NonInteger
+
 /-!
 # Continued fractions for the inverse sine
 
@@ -292,7 +300,7 @@ lemma differentiableOn_value : DifferentiableOn ℂ value (realSegmentComplement
   have hq := Trigonometric.one_sub_sq_slit hdom
   have hroot : Complex.sqrt (1 - (z⁻¹) ^ 2) ≠ 0 := by
     intro h
-    have hs := Trigonometric.complexSqrt_sq (1 - (z⁻¹) ^ 2)
+    have hs := Complex.sq_sqrt (1 - (z⁻¹) ^ 2)
     rw [h,zero_pow two_ne_zero] at hs
     exact slitPlane_ne_zero hq hs.symm
   have hi : DifferentiableAt ℂ (fun z : ℂ => z⁻¹) z := differentiableAt_id.inv hz0

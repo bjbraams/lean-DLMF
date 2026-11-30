@@ -5,16 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.ODE.RealAiryPerturbation
 public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
-public import Mathlib.Analysis.Asymptotics.Defs
+public import DLMF.AsymptoticApproximations.ODE.AiryEnvelopes
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
 # Higher real Airy expansions and variation errors
 
 The coefficient sequence is the canonical generic turning-point recursion.
-The finite approximant is an actual compound sum, and both function and derivative
-errors use the exact source variation constants. A separate tail theorem gives
+The finite approximant is an compound sum, and both function and derivative
+errors use the source variation constants. A separate tail theorem gives
 convergence of the variations from differentiated decay of the perturbation.
 Source: Olver, *Asymptotics and Special Functions*, Chapter 11,
 Theorem 7.1 and its following discussion, pp. 409–412.

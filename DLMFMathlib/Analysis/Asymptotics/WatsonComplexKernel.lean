@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonKernel
-public import DLMFMathlib.Analysis.MellinConvolution
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.MellinTransform
+import DLMFMathlib.Analysis.Asymptotics.WatsonKernel
+import DLMFMathlib.Analysis.MellinConvolution
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Watson's lemma for general kernels and complex exponent sequences
@@ -16,7 +19,7 @@ powers at zero to an expansion with Mellin-moment coefficients at infinity. This
 the real-exponent kernel theorem to the complex powers in DLMF 2.3.10–2.3.12.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics Finset
 open scoped Topology
@@ -149,7 +152,7 @@ theorem hasAsymptoticExpansion_integral_kernel_mul_cpow_seq {f q : ℝ → ℂ} 
     dsimp only
     rw [hgf t ht]
   have h := kernel_expansion_of_bound_on_nonnegative_axis he hA ha hb hκ hgm hgb hqi hqb hq
-  have h' := h.congr_coeff (funext fun n => by rw [hm])
+  have h' := h.congr_coeff (fun n => by rw [hm])
   refine h'.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with x hx
   apply setIntegral_congr_fun measurableSet_Ioi

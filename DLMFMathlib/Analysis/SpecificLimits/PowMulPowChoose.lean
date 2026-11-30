@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Summability of `R^k r^(k choose 2)`
@@ -19,7 +21,7 @@ basic hypergeometric series with a quadratic phase factor.
 * `summable_pow_mul_pow_choose_two`: `∑ R^k r^(k choose 2)` converges for `0 ≤ R`, `0 ≤ r < 1`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 

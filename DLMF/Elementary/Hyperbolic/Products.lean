@@ -6,6 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Elementary.Hyperbolic.IdentitiesAndSeries
+import DLMF.Elementary.Trigonometric.DirectIdentities
+import DLMFMathlib.Analysis.Complex.TrigonometricProducts
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.PartialFractions
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Hyperbolic addition formulas and products
@@ -47,34 +52,34 @@ open scoped Real Topology
 
 namespace DLMF.Elementary
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.tanh (u+v)=(Complex.tanh
-u+Complex.tanh v)/(1+Complex.tanh u*Complex.tanh v)`. -/
+/-- DLMF 4.35.3 with the sign `+`: `tanh (u + v) = (tanh u + tanh v)/(1 + tanh u tanh v)` when
+`cosh u ≠ 0` and `cosh v ≠ 0`. -/
 @[dlmf 4.35.E3]
 theorem tanh_add {u v : ℂ} (hu : Complex.cosh u≠0) (hv : Complex.cosh v≠0) : Complex.tanh
     (u+v)=(Complex.tanh u+Complex.tanh v)/(1+Complex.tanh u*Complex.tanh v) := by
   unfold Complex.tanh
   rw [Complex.sinh_add,Complex.cosh_add]
-  field_simp <;> ring
+  field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.tanh (u-v)=(Complex.tanh
-u-Complex.tanh v)/(1-Complex.tanh u*Complex.tanh v)`. -/
+/-- DLMF 4.35.3 with the sign `-`: `tanh (u - v) = (tanh u - tanh v)/(1 - tanh u tanh v)` when
+`cosh u ≠ 0` and `cosh v ≠ 0`. -/
 @[dlmf 4.35.E3]
 theorem tanh_sub {u v : ℂ} (hu : Complex.cosh u≠0) (hv : Complex.cosh v≠0) : Complex.tanh
     (u-v)=(Complex.tanh u-Complex.tanh v)/(1-Complex.tanh u*Complex.tanh v) := by
   simpa [sub_eq_add_neg, Complex.tanh_neg] using tanh_add hu
       (show Complex.cosh (-v)≠0 by simpa using hv)
 
-/-- Identity under the stated parameter and domain assumptions: `coth (u+v)=(coth u*coth
-v+1)/(coth u+coth v)`. -/
+/-- DLMF 4.35.4 with the sign `+`: `coth (u + v) = (coth u coth v + 1)/(coth u + coth v)` when
+`sinh u ≠ 0` and `sinh v ≠ 0`. -/
 @[dlmf 4.35.E4]
 theorem coth_add {u v : ℂ} (hu : Complex.sinh u≠0) (hv : Complex.sinh v≠0) : coth
     (u+v)=(coth u*coth v+1)/(coth u+coth v) := by
   unfold coth
   rw [Complex.sinh_add,Complex.cosh_add]
-  field_simp <;> ring
+  field_simp; ring
 
-/-- Identity under the stated parameter and domain assumptions: `coth (u-v)=(-coth u*coth
-v+1)/(coth u-coth v)`. -/
+/-- DLMF 4.35.4 with the sign `-`: `coth (u - v) = (1 - coth u coth v)/(coth u - coth v)` when
+`sinh u ≠ 0` and `sinh v ≠ 0`. -/
 @[dlmf 4.35.E4]
 theorem coth_sub {u v : ℂ} (hu : Complex.sinh u≠0) (hv : Complex.sinh v≠0) : coth
     (u-v)=(-coth u*coth v+1)/(coth u-coth v) := by
@@ -82,8 +87,8 @@ theorem coth_sub {u v : ℂ} (hu : Complex.sinh u≠0) (hv : Complex.sinh v≠0)
   have hh:=coth_add hu hn
   simpa [coth,sub_eq_add_neg,Complex.sinh_neg,Complex.cosh_neg,div_neg] using hh
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sinh u+Complex.sinh
-v=2*Complex.sinh ((u+v)/2)*Complex.cosh ((u-v)/2)`. -/
+/-- DLMF 4.35.5: `sinh u + sinh v = 2 sinh ((u + v)/2) cosh ((u - v)/2)` for all complex `u`, `v`.
+-/
 @[dlmf 4.35.E5]
 theorem sinh_add_sinh (u v : ℂ) : Complex.sinh u+Complex.sinh v=2*Complex.sinh
     ((u+v)/2)*Complex.cosh ((u-v)/2) := by
@@ -93,8 +98,8 @@ theorem sinh_add_sinh (u v : ℂ) : Complex.sinh u+Complex.sinh v=2*Complex.sinh
   rw [show (u+v)/2-(u-v)/2=v by ring] at h2
   linear_combination h1+h2
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sinh u-Complex.sinh
-v=2*Complex.cosh ((u+v)/2)*Complex.sinh ((u-v)/2)`. -/
+/-- DLMF 4.35.6: `sinh u - sinh v = 2 cosh ((u + v)/2) sinh ((u - v)/2)` for all complex `u`, `v`.
+-/
 @[dlmf 4.35.E6]
 theorem sinh_sub_sinh (u v : ℂ) : Complex.sinh u-Complex.sinh v=2*Complex.cosh
     ((u+v)/2)*Complex.sinh ((u-v)/2) := by
@@ -104,8 +109,8 @@ theorem sinh_sub_sinh (u v : ℂ) : Complex.sinh u-Complex.sinh v=2*Complex.cosh
   rw [show (u+v)/2-(u-v)/2=v by ring] at h2
   linear_combination h1-h2
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cosh u+Complex.cosh
-v=2*Complex.cosh ((u+v)/2)*Complex.cosh ((u-v)/2)`. -/
+/-- DLMF 4.35.7: `cosh u + cosh v = 2 cosh ((u + v)/2) cosh ((u - v)/2)` for all complex `u`, `v`.
+-/
 @[dlmf 4.35.E7]
 theorem cosh_add_cosh (u v : ℂ) : Complex.cosh u+Complex.cosh v=2*Complex.cosh
     ((u+v)/2)*Complex.cosh ((u-v)/2) := by
@@ -115,8 +120,8 @@ theorem cosh_add_cosh (u v : ℂ) : Complex.cosh u+Complex.cosh v=2*Complex.cosh
   rw [show (u+v)/2-(u-v)/2=v by ring] at h2
   linear_combination h1+h2
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cosh u-Complex.cosh
-v=2*Complex.sinh ((u+v)/2)*Complex.sinh ((u-v)/2)`. -/
+/-- DLMF 4.35.8: `cosh u - cosh v = 2 sinh ((u + v)/2) sinh ((u - v)/2)` for all complex `u`, `v`.
+-/
 @[dlmf 4.35.E8]
 theorem cosh_sub_cosh (u v : ℂ) : Complex.cosh u-Complex.cosh v=2*Complex.sinh
     ((u+v)/2)*Complex.sinh ((u-v)/2) := by
@@ -126,78 +131,74 @@ theorem cosh_sub_cosh (u v : ℂ) : Complex.cosh u-Complex.cosh v=2*Complex.sinh
   rw [show (u+v)/2-(u-v)/2=v by ring] at h2
   linear_combination h1-h2
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.tanh u+Complex.tanh
-v=Complex.sinh (u+v)/(Complex.cosh u*Complex.cosh v)`. -/
+/-- DLMF 4.35.9 with the sign `+`: `tanh u + tanh v = sinh (u + v)/(cosh u cosh v)` when
+`cosh u ≠ 0` and `cosh v ≠ 0`. -/
 @[dlmf 4.35.E9]
 theorem tanh_add_tanh {u v : ℂ} (hu : Complex.cosh u≠0) (hv : Complex.cosh v≠0) : Complex.tanh
     u+Complex.tanh v=Complex.sinh (u+v)/(Complex.cosh u*Complex.cosh v) := by
   simp only [Complex.tanh_eq_sinh_div_cosh, Complex.sinh_add]
-  field_simp <;> ring
+  field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.tanh u-Complex.tanh
-v=Complex.sinh (u-v)/(Complex.cosh u*Complex.cosh v)`. -/
+/-- DLMF 4.35.9 with the sign `-`: `tanh u - tanh v = sinh (u - v)/(cosh u cosh v)` when
+`cosh u ≠ 0` and `cosh v ≠ 0`. -/
 @[dlmf 4.35.E9]
 theorem tanh_sub_tanh {u v : ℂ} (hu : Complex.cosh u≠0) (hv : Complex.cosh v≠0) : Complex.tanh
     u-Complex.tanh v=Complex.sinh (u-v)/(Complex.cosh u*Complex.cosh v) := by
   simp only [Complex.tanh_eq_sinh_div_cosh, Complex.sinh_sub]
-  field_simp <;> ring
+  field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `coth u+coth v=Complex.sinh
-(v+u)/(Complex.sinh u*Complex.sinh v)`. -/
+/-- DLMF 4.35.10 with the sign `+`: `coth u + coth v = sinh (v + u)/(sinh u sinh v)` when
+`sinh u ≠ 0` and `sinh v ≠ 0`. -/
 @[dlmf 4.35.E10]
 theorem coth_add_coth {u v : ℂ} (hu : Complex.sinh u≠0) (hv : Complex.sinh v≠0) : coth u+coth
     v=Complex.sinh (v+u)/(Complex.sinh u*Complex.sinh v) := by
   simp only [coth, Complex.sinh_add]
-  field_simp <;> ring
+  field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `coth u-coth v=Complex.sinh
-(v-u)/(Complex.sinh u*Complex.sinh v)`. -/
+/-- DLMF 4.35.10 with the sign `-`: `coth u - coth v = sinh (v - u)/(sinh u sinh v)` when
+`sinh u ≠ 0` and `sinh v ≠ 0`. -/
 @[dlmf 4.35.E10]
 theorem coth_sub_coth {u v : ℂ} (hu : Complex.sinh u≠0) (hv : Complex.sinh v≠0) : coth u-coth
     v=Complex.sinh (v-u)/(Complex.sinh u*Complex.sinh v) := by
   simp only [coth, Complex.sinh_sub]
-  field_simp <;> ring
+  field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `sech z^2=1-Complex.tanh z^2`. -/
+/-- DLMF 4.35.12: `sech² z = 1 - tanh² z` when `cosh z ≠ 0`. -/
 @[dlmf 4.35.E12]
 theorem sech_sq {z : ℂ} (hz : Complex.cosh z≠0) : sech z^2=1-Complex.tanh z^2 := by
   simp only [sech, Complex.tanh_eq_sinh_div_cosh]
   field_simp
   linear_combination -(Complex.cosh_sq_sub_sinh_sq z)
 
-/-- Identity under the stated parameter and domain assumptions: `csch z^2=coth z^2-1`. -/
+/-- DLMF 4.35.13: `csch² z = coth² z - 1` when `sinh z ≠ 0`. -/
 @[dlmf 4.35.E13]
 theorem csch_sq {z : ℂ} (hz : Complex.sinh z≠0) : csch z^2=coth z^2-1 := by
   simp only [csch, coth]
   field_simp
   linear_combination -(Complex.cosh_sq_sub_sinh_sq z)
 
-/-- Identity under the stated parameter and domain assumptions: `2*Complex.sinh u*Complex.sinh
-v=Complex.cosh (u+v)-Complex.cosh (u-v)`. -/
+/-- DLMF 4.35.14: `2 sinh u sinh v = cosh (u + v) - cosh (u - v)` for all complex `u`, `v`. -/
 @[dlmf 4.35.E14]
 theorem two_sinh_mul_sinh (u v : ℂ) : 2*Complex.sinh u*Complex.sinh v=Complex.cosh
     (u+v)-Complex.cosh (u-v) := by
   rw [Complex.cosh_add, Complex.cosh_sub]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `2*Complex.cosh u*Complex.cosh
-v=Complex.cosh (u+v)+Complex.cosh (u-v)`. -/
+/-- DLMF 4.35.15: `2 cosh u cosh v = cosh (u + v) + cosh (u - v)` for all complex `u`, `v`. -/
 @[dlmf 4.35.E15]
 theorem two_cosh_mul_cosh (u v : ℂ) : 2*Complex.cosh u*Complex.cosh v=Complex.cosh
     (u+v)+Complex.cosh (u-v) := by
   rw [Complex.cosh_add, Complex.cosh_sub]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `2*Complex.sinh u*Complex.cosh
-v=Complex.sinh (u+v)+Complex.sinh (u-v)`. -/
+/-- DLMF 4.35.16: `2 sinh u cosh v = sinh (u + v) + sinh (u - v)` for all complex `u`, `v`. -/
 @[dlmf 4.35.E16]
 theorem two_sinh_mul_cosh (u v : ℂ) : 2*Complex.sinh u*Complex.cosh v=Complex.sinh
     (u+v)+Complex.sinh (u-v) := by
   rw [Complex.sinh_add, Complex.sinh_sub]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sinh u^2-Complex.sinh
-v^2=Complex.sinh (u+v)*Complex.sinh (u-v)`. -/
+/-- DLMF 4.35.17: `sinh² u - sinh² v = sinh (u + v) sinh (u - v)` for all complex `u`, `v`. -/
 @[dlmf 4.35.E17]
 theorem sinh_sq_sub_sinh_sq (u v : ℂ) : Complex.sinh u^2-Complex.sinh v^2=Complex.sinh
     (u+v)*Complex.sinh (u-v) := by
@@ -205,16 +206,14 @@ theorem sinh_sq_sub_sinh_sq (u v : ℂ) : Complex.sinh u^2-Complex.sinh v^2=Comp
   linear_combination -(Complex.sinh u)^2*(Complex.cosh_sq_sub_sinh_sq v) +
     (Complex.sinh v)^2*(Complex.cosh_sq_sub_sinh_sq u)
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cosh u^2-Complex.cosh
-v^2=Complex.sinh (u+v)*Complex.sinh (u-v)`. -/
+/-- DLMF 4.35.18: `cosh² u - cosh² v = sinh (u + v) sinh (u - v)` for all complex `u`, `v`. -/
 @[dlmf 4.35.E18]
 theorem cosh_sq_sub_cosh_sq (u v : ℂ) : Complex.cosh u^2-Complex.cosh v^2=Complex.sinh
     (u+v)*Complex.sinh (u-v) := by
   linear_combination (Complex.cosh_sq_sub_sinh_sq u) -
     (Complex.cosh_sq_sub_sinh_sq v) + (sinh_sq_sub_sinh_sq u v)
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sinh u^2+Complex.cosh
-v^2=Complex.cosh (u+v)*Complex.cosh (u-v)`. -/
+/-- DLMF 4.35.19: `sinh² u + cosh² v = cosh (u + v) cosh (u - v)` for all complex `u`, `v`. -/
 @[dlmf 4.35.E19]
 theorem sinh_sq_add_cosh_sq (u v : ℂ) : Complex.sinh u^2+Complex.cosh v^2=Complex.cosh
     (u+v)*Complex.cosh (u-v) := by
@@ -222,24 +221,21 @@ theorem sinh_sq_add_cosh_sq (u v : ℂ) : Complex.sinh u^2+Complex.cosh v^2=Comp
   linear_combination -(Complex.cosh v)^2*(Complex.cosh_sq_sub_sinh_sq u) -
     (Complex.sinh u)^2*(Complex.cosh_sq_sub_sinh_sq v)
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sinh
-(z/2)^2=(Complex.cosh z-1)/2`. -/
+/-- DLMF 4.35.20 (squared form): `sinh² (z/2) = (cosh z - 1)/2` for every complex `z`. -/
 @[dlmf 4.35.E20]
 theorem sinh_half_sq (z : ℂ) : Complex.sinh (z/2)^2=(Complex.cosh z-1)/2 := by
   have h := Complex.cosh_two_mul (z/2)
   rw [show 2*(z/2)=z by ring] at h
   linear_combination -h/2-(Complex.cosh_sq_sub_sinh_sq (z/2))/2
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cosh
-(z/2)^2=(Complex.cosh z+1)/2`. -/
+/-- DLMF 4.35.21 (squared form): `cosh² (z/2) = (cosh z + 1)/2` for every complex `z`. -/
 @[dlmf 4.35.E21]
 theorem cosh_half_sq (z : ℂ) : Complex.cosh (z/2)^2=(Complex.cosh z+1)/2 := by
   have h := Complex.cosh_two_mul (z/2)
   rw [show 2*(z/2)=z by ring] at h
   linear_combination -h/2+(Complex.cosh_sq_sub_sinh_sq (z/2))/2
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.tanh
-(z/2)^2=(Complex.cosh z-1)/(Complex.cosh z+1)`. -/
+/-- DLMF 4.35.22 (squared form): `tanh² (z/2) = (cosh z - 1)/(cosh z + 1)` when `cosh (z/2) ≠ 0`. -/
 @[dlmf 4.35.E22]
 theorem tanh_half_sq {z : ℂ} (hz : Complex.cosh (z/2)≠0) : Complex.tanh
     (z/2)^2=(Complex.cosh z-1)/(Complex.cosh z+1) := by
@@ -248,8 +244,7 @@ theorem tanh_half_sq {z : ℂ} (hz : Complex.cosh (z/2)≠0) : Complex.tanh
   rw [hs,hc,Complex.tanh,div_pow]
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.tanh (z/2)=(Complex.cosh
-z-1)/Complex.sinh z ∧ Complex.tanh (z/2)=Complex.sinh z/(Complex.cosh z+1)`. -/
+/-- DLMF 4.35.22: `tanh (z/2) = (cosh z - 1)/sinh z = sinh z/(cosh z + 1)` when `sinh z ≠ 0`. -/
 @[dlmf 4.35.E22]
 theorem tanh_half_ratios {z : ℂ} (hz : Complex.sinh z≠0) : Complex.tanh
     (z/2)=(Complex.cosh z-1)/Complex.sinh z ∧
@@ -261,10 +256,9 @@ theorem tanh_half_ratios {z : ℂ} (hz : Complex.sinh z≠0) : Complex.tanh
   have hch : Complex.cosh (z/2) ≠ 0 := by intro h; apply hz; rw [h2,h]; ring
   have hsh : Complex.sinh (z/2) ≠ 0 := by intro h; apply hz; rw [h2,h]; ring
   rw [Complex.tanh_eq_sinh_div_cosh, hc, hc', h2]
-  constructor <;> field_simp <;> ring
+  constructor <;> field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sinh (2*z)=2*Complex.tanh
-z/(1-Complex.tanh z^2)`. -/
+/-- DLMF 4.35.26: `sinh (2z) = 2 tanh z/(1 - tanh² z)` when `cosh z ≠ 0`. -/
 @[dlmf 4.35.E26]
 theorem sinh_two_mul_tanh {z : ℂ} (hz : Complex.cosh z≠0) : Complex.sinh (2*z)=2*Complex.tanh
     z/(1-Complex.tanh z^2) := by
@@ -273,8 +267,7 @@ theorem sinh_two_mul_tanh {z : ℂ} (hz : Complex.cosh z≠0) : Complex.sinh (2*
   rw [Complex.cosh_sq]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cosh (2*z)=2*Complex.cosh
-z^2-1 ∧ Complex.cosh (2*z)=2*Complex.sinh z^2+1`. -/
+/-- DLMF 4.35.27: `cosh (2z) = 2 cosh² z - 1 = 2 sinh² z + 1` for every complex `z`. -/
 @[dlmf 4.35.E27]
 theorem cosh_two_mul_forms (z : ℂ) : Complex.cosh (2*z)=2*Complex.cosh z^2-1 ∧
     Complex.cosh (2*z)=2*Complex.sinh z^2+1 := by
@@ -283,16 +276,14 @@ theorem cosh_two_mul_forms (z : ℂ) : Complex.cosh (2*z)=2*Complex.cosh z^2-1 �
   · linear_combination -(Complex.cosh_sq_sub_sinh_sq z)
   · linear_combination (Complex.cosh_sq_sub_sinh_sq z)
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.tanh (2*z)=2*Complex.tanh
-z/(1+Complex.tanh z^2)`. -/
+/-- DLMF 4.35.28: `tanh (2z) = 2 tanh z/(1 + tanh² z)` when `cosh z ≠ 0`. -/
 @[dlmf 4.35.E28]
 theorem tanh_two_mul {z : ℂ} (hz : Complex.cosh z≠0) : Complex.tanh (2*z)=2*Complex.tanh
     z/(1+Complex.tanh z^2) := by
   have hh:=tanh_add hz hz
   simpa only [← two_mul,pow_two] using hh
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sinh (4*z)=4*Complex.sinh
-z^3*Complex.cosh z+4*Complex.cosh z^3*Complex.sinh z`. -/
+/-- DLMF 4.35.31: `sinh (4z) = 4 sinh³ z cosh z + 4 cosh³ z sinh z` for every complex `z`. -/
 @[dlmf 4.35.E31]
 theorem sinh_four_mul (z : ℂ) : Complex.sinh (4*z)=4*Complex.sinh z^3*Complex.cosh z+4*Complex.cosh
     z^3*Complex.sinh z := by
@@ -300,8 +291,7 @@ theorem sinh_four_mul (z : ℂ) : Complex.sinh (4*z)=4*Complex.sinh z^3*Complex.
     Complex.sinh_two_mul, Complex.cosh_two_mul]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cosh (4*z)=Complex.cosh
-z^4+6*Complex.sinh z^2*Complex.cosh z^2+Complex.sinh z^4`. -/
+/-- DLMF 4.35.32: `cosh (4z) = cosh⁴ z + 6 sinh² z cosh² z + sinh⁴ z` for every complex `z`. -/
 @[dlmf 4.35.E32]
 theorem cosh_four_mul (z : ℂ) : Complex.cosh (4*z)=Complex.cosh z^4+6*Complex.sinh z^2*Complex.cosh
     z^2+Complex.sinh z^4 := by
@@ -309,9 +299,8 @@ theorem cosh_four_mul (z : ℂ) : Complex.cosh (4*z)=Complex.cosh z^4+6*Complex.
     Complex.cosh_two_mul, Complex.sinh_two_mul]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cosh
-((n:ℂ)*z)+Complex.sinh ((n:ℂ)*z)=(Complex.cosh z+Complex.sinh z)^n ∧ Complex.cosh
-((n:ℂ)*z)-Complex.sinh ((n:ℂ)*z)=(Complex.cosh z-Complex.sinh z)^n`. -/
+/-- DLMF 4.35.33: `cosh (nz) ± sinh (nz) = (cosh z ± sinh z)^n` for every integer `n` and complex
+`z`. -/
 @[dlmf 4.35.E33]
 theorem cosh_add_sinh_int_mul (n : ℤ) (z : ℂ) : Complex.cosh ((n:ℂ)*z)+Complex.sinh
     ((n:ℂ)*z)=(Complex.cosh z+Complex.sinh z)^n ∧
@@ -321,8 +310,8 @@ theorem cosh_add_sinh_int_mul (n : ℤ) (z : ℂ) : Complex.cosh ((n:ℂ)*z)+Com
   · rw [Complex.cosh_sub_sinh, Complex.cosh_sub_sinh,
         show -((n:ℂ)*z)=(n:ℂ)*(-z) by ring, Complex.exp_int_mul]
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sinh z=Real.sinh
-z.re*Real.cos z.im+I*(Real.cosh z.re*Real.sin z.im)`. -/
+/-- DLMF 4.35.34: `sinh (x + iy) = sinh x cos y + i cosh x sin y`, with `x = Re z` and `y = Im z`.
+-/
 @[dlmf 4.35.E34]
 theorem sinh_cartesian (z : ℂ) : Complex.sinh z=Real.sinh z.re*Real.cos
     z.im+I*(Real.cosh z.re*Real.sin z.im) := by
@@ -331,8 +320,8 @@ theorem sinh_cartesian (z : ℂ) : Complex.sinh z=Real.sinh z.re*Real.cos
   push_cast
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cosh z=Real.cosh
-z.re*Real.cos z.im+I*(Real.sinh z.re*Real.sin z.im)`. -/
+/-- DLMF 4.35.35: `cosh (x + iy) = cosh x cos y + i sinh x sin y`, with `x = Re z` and `y = Im z`.
+-/
 @[dlmf 4.35.E35]
 theorem cosh_cartesian (z : ℂ) : Complex.cosh z=Real.cosh z.re*Real.cos
     z.im+I*(Real.sinh z.re*Real.sin z.im) := by
@@ -341,8 +330,8 @@ theorem cosh_cartesian (z : ℂ) : Complex.cosh z=Real.cosh z.re*Real.cos
   push_cast
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.tanh z=((Real.sinh
-(2*z.re):ℂ)+I*Real.sin (2*z.im))/(Real.cosh (2*z.re)+Real.cos (2*z.im))`. -/
+/-- DLMF 4.35.36: `tanh (x + iy) = (sinh (2x) + i sin (2y))/(cosh (2x) + cos (2y))`, with `x = Re z`
+and `y = Im z` (both sides are `0` at the poles, by Lean's convention `x / 0 = 0`). -/
 @[dlmf 4.35.E36]
 theorem tanh_cartesian (z : ℂ) : Complex.tanh
     z=((Real.sinh (2*z.re):ℂ)+I*Real.sin (2*z.im))/(Real.cosh (2*z.re)+Real.cos (2*z.im)) := by
@@ -396,8 +385,8 @@ theorem tanh_cartesian (z : ℂ) : Complex.tanh
     generalize (Real.sin z.im:ℂ) = s at *
     linear_combination (I*b*s - a*c)*e1' + (-2*I^2*a*c)*e2' + (2*a*c^3 - 2*a*c)*Complex.I_sq
 
-/-- Identity under the stated parameter and domain assumptions: `coth z=((Real.sinh
-(2*z.re):ℂ)-I*Real.sin (2*z.im))/(Real.cosh (2*z.re)-Real.cos (2*z.im))`. -/
+/-- DLMF 4.35.37: `coth (x + iy) = (sinh (2x) - i sin (2y))/(cosh (2x) - cos (2y))`, with `x = Re z`
+and `y = Im z` (both sides are `0` at the poles, by Lean's convention `x / 0 = 0`). -/
 @[dlmf 4.35.E37]
 theorem coth_cartesian (z : ℂ) : coth
     z=((Real.sinh (2*z.re):ℂ)-I*Real.sin (2*z.im))/(Real.cosh (2*z.re)-Real.cos (2*z.im)) := by
@@ -451,9 +440,7 @@ theorem coth_cartesian (z : ℂ) : coth
     generalize (Real.sin z.im:ℂ) = s at *
     linear_combination (-I*a*s + b*c)*e1' + (2*I^2*b*c)*e2' + (-2*b*c^3 + 2*b*c)*Complex.I_sq
 
-/-- Identity under the stated parameter and domain assumptions: `‖Complex.sinh z‖=Real.sqrt
-(Real.sinh z.re^2+Real.sin z.im^2) ∧ ‖Complex.sinh z‖=Real.sqrt ((Real.cosh (2*z.re)-Real.cos
-(2*z.im))/2)`. -/
+/-- DLMF 4.35.38: `|sinh (x + iy)| = √(sinh² x + sin² y) = √((cosh (2x) - cos (2y))/2)`. -/
 @[dlmf 4.35.E38]
 theorem norm_sinh_cartesian (z : ℂ) : ‖Complex.sinh z‖=Real.sqrt (Real.sinh z.re^2+Real.sin z.im^2)
     ∧ ‖Complex.sinh z‖=Real.sqrt ((Real.cosh (2*z.re)-Real.cos (2*z.im))/2) := by
@@ -462,17 +449,15 @@ theorem norm_sinh_cartesian (z : ℂ) : ‖Complex.sinh z‖=Real.sqrt (Real.sin
   simpa [hn, Complex.I_mul_re, Complex.I_mul_im, Real.sin_neg, Real.cos_neg, add_comm] using
       norm_sin_explicit (I*z)
 
-/-- Identity under the stated parameter and domain assumptions: `‖Complex.cosh z‖=Real.sqrt
-(Real.sinh z.re^2+Real.cos z.im^2) ∧ ‖Complex.cosh z‖=Real.sqrt ((Real.cosh (2*z.re)+Real.cos
-(2*z.im))/2)`. -/
+/-- DLMF 4.35.39: `|cosh (x + iy)| = √(sinh² x + cos² y) = √((cosh (2x) + cos (2y))/2)`. -/
 @[dlmf 4.35.E39]
 theorem norm_cosh_cartesian (z : ℂ) : ‖Complex.cosh z‖=Real.sqrt (Real.sinh z.re^2+Real.cos z.im^2)
     ∧ ‖Complex.cosh z‖=Real.sqrt ((Real.cosh (2*z.re)+Real.cos (2*z.im))/2) := by
   have hn:Complex.cos (I*z)=Complex.cosh z := by rw [mul_comm I z,Complex.cos_mul_I]
   simpa [hn,Complex.I_mul_re,Complex.I_mul_im,Real.cos_neg,add_comm] using norm_cos_explicit (I*z)
 
-/-- Identity under the stated parameter and domain assumptions: `‖Complex.tanh z‖=Real.sqrt
-((Real.cosh (2*z.re)-Real.cos (2*z.im))/(Real.cosh (2*z.re)+Real.cos (2*z.im)))`. -/
+/-- DLMF 4.35.40: `|tanh (x + iy)| = √((cosh (2x) - cos (2y))/(cosh (2x) + cos (2y)))` (both sides
+are `0` at the poles, by Lean's conventions for `x / 0` and `√`). -/
 @[dlmf 4.35.E40]
 theorem norm_tanh_cartesian (z : ℂ) : ‖Complex.tanh z‖=Real.sqrt
     ((Real.cosh (2*z.re)-Real.cos (2*z.im))/(Real.cosh (2*z.re)+Real.cos (2*z.im))) := by
@@ -550,14 +535,13 @@ theorem tanh_half_continued_root {U : Set ℂ} (hU : IsOpen U) (hc : IsConnected
     exact div_pos (Real.sinh_pos_iff.mpr (by linarith)) (Real.cosh_pos _)
   exact_mod_cast this.ne'
 
-/-- Identity under the stated parameter and domain assumptions: `HasProd (fun n : ℕ =>
-1+z^2/(((n+1:ℂ)^2)*π^2)) (sinhc z)`. -/
+/-- DLMF 4.36.1: `sinh z / z = ∏_{n ≥ 1} (1 + z²/(n²π²))` for every complex `z`, with the value `1`
+of `sinhc` at `z = 0`. -/
 @[dlmf 4.36.E1]
 theorem hasProd_sinh (z : ℂ) : HasProd (fun n : ℕ => 1+z^2/(((n+1:ℂ)^2)*π^2)) (sinhc z) := by
   simpa [sinhc] using Complex.hasProd_sinh_div z
 
-/-- Identity under the stated parameter and domain assumptions: `HasProd (fun n : ℕ =>
-1+4*z^2/(((2*n+1:ℂ)^2)*π^2)) (Complex.cosh z)`. -/
+/-- DLMF 4.36.2: `cosh z = ∏_{n ≥ 1} (1 + 4z²/((2n - 1)²π²))` for every complex `z`. -/
 @[dlmf 4.36.E2]
 theorem hasProd_cosh (z : ℂ) : HasProd (fun n : ℕ => 1+4*z^2/(((2*n+1:ℂ)^2)*π^2))
     (Complex.cosh z) := by

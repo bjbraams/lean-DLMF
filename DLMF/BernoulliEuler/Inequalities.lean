@@ -5,10 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Series
+public import Mathlib.NumberTheory.ZetaValues
+public import DLMFMathlib.NumberTheory.EulerPolynomials
+import DLMF.BernoulliEuler.Series
 import DLMFMathlib.Analysis.PeriodicBernoulliCalculus
-public import Mathlib.Analysis.SpecialFunctions.Stirling
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.SpecialFunctions.Stirling
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.Real.Pi.Bounds
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
 
 /-!
 # Bernoulli and Euler numbers and polynomials: inequalities

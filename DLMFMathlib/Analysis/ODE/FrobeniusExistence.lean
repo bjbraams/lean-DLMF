@@ -6,15 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.Wronskian
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.Analytic.Basic
 import DLMFMathlib.Analysis.ODE.ResonantCoefficients
 import DLMFMathlib.Analysis.ODE.FrobeniusMajorants
 import DLMFMathlib.Analysis.Analytic.ScalarSeries
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.Analysis.Normed.Module.FiniteDimension
 import DLMFMathlib.Analysis.Analytic.OfScalarsUnique
 import DLMFMathlib.Analysis.Calculus.SecondDerivative
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.RCLike.Lemmas
 
 /-!
 # Existence and lifting of Frobenius factors

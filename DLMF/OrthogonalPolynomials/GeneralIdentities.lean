@@ -6,11 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.NormsAndKernels
-public import TauCeti.LinearAlgebra.Matrix.CornerMinor
-public import DLMF.OrthogonalPolynomials.General
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import TauCeti.LinearAlgebra.Matrix.CornerMinor
+import DLMF.OrthogonalPolynomials.General
+import TauCeti.Analysis.InnerProductSpace.PolynomialCompleteness
+import Mathlib.LinearAlgebra.Lagrange
+
 /-!
 # Kernels, moments, recurrence coefficients, and zeros
 
@@ -97,9 +97,10 @@ private lemma exists_eval_eq_zero_of_mul_neg {f : ℝ[X]} {a b : ℝ} (hab : a �
   · exact intermediate_value_Ioo' hab hcont ⟨hb, ha⟩
   · exact intermediate_value_Ioo hab hcont ⟨ha, hb⟩
 
-/-- Estimate under the stated parameter and domain assumptions: `∃ x : Fin n → ℝ, ∃ y : Fin (n +
-1) → ℝ, StrictMono x ∧ StrictMono y ∧ (∀ i, (p n).eval (x i) = 0) ∧ (∀ i, (p (n + 1)).eval (y
-i) = 0) ∧ ∀ i : Fin n, y i.castSucc < x i ∧ x i < y i.succ`. -/
+/-- The zeros of consecutive orthogonal polynomials are real, simple and interlace, for
+`IsOrthogonalPolynomials μ p` (DLMF §18.2(vi)): `∃ x : Fin n → ℝ, ∃ y : Fin (n + 1) → ℝ,
+StrictMono x ∧ StrictMono y ∧ (∀ i, (p n).eval (x i) = 0) ∧ (∀ i, (p (n + 1)).eval (y i) = 0) ∧
+∀ i : Fin n, y i.castSucc < x i ∧ x i < y i.succ`. -/
 @[dlmf 18.2.vi]
 theorem zeros_interlace {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p) (n : ℕ) :
     ∃ x : Fin n → ℝ, ∃ y : Fin (n + 1) → ℝ, StrictMono x ∧ StrictMono y ∧
@@ -175,8 +176,9 @@ theorem zeros_interlace {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogona
     hymono.monotone (by simp [Fin.le_def]; omega)
   exact ((hxI i).2.trans_le hle).trans (hxI j).1
 
-/-- Identity under the stated parameter and domain assumptions: `(p n).eval (-x) = (-1 : ℝ) ^ n *
-(p n).eval x`. -/
+/-- Orthogonal polynomials of a symmetric measure have the parity of their degree, for
+`IsOrthogonalPolynomials μ p` and `Measure.map (fun x : ℝ => -x) μ = μ` (DLMF 18.2.21): `(p
+n).eval (-x) = (-1 : ℝ) ^ n * (p n).eval x`. -/
 @[dlmf 18.2.E21]
 theorem symmetric_measure_parity {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
     (hμ : Measure.map (fun x : ℝ => -x) μ = μ) (n : ℕ) (x : ℝ) :
@@ -250,9 +252,10 @@ theorem moment_coeff_sum {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogon
     exact (show Integrable (fun t : ℝ => t ^ (i + j)) μ by
       simpa using h.integrable_mul (X ^ (i + j)) 1).const_mul _
 
-/-- Identity under the stated parameter and domain assumptions: `(p n).eval x = Matrix.det (fun i
-j : Fin (n + 1) => if i.val = n then x ^ j.val else moment μ (i.val + j.val)) /
-hankelDeterminant μ n`. -/
+/-- The monic orthogonal polynomial as a ratio of a bordered moment determinant and a Hankel
+determinant, for `IsOrthogonalPolynomials μ p` and `∀ n, (p n).Monic` (DLMF 18.2.29): `(p
+n).eval x = Matrix.det (fun i j : Fin (n + 1) => if i.val = n then x ^ j.val else moment μ
+(i.val + j.val)) / hankelDeterminant μ n`. -/
 @[dlmf 18.2.E29]
 theorem monic_moment_determinant {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
     (hmonic : ∀ n, (p n).Monic) (n : ℕ) (x : ℝ) :
@@ -349,8 +352,10 @@ theorem hankelDeterminant_succ_eq_squaredNorm_mul {μ : Measure ℝ} {p : ℕ �
   rw [hdet, hlast, hminor] at hh
   exact hh
 
-/-- Identity under the stated parameter and domain assumptions: `h.basis.repr (X * p (n + 1)) n =
-hankelDeterminant μ (n + 2) * hankelDeterminant μ n / hankelDeterminant μ (n + 1) ^ 2`. -/
+/-- The off-diagonal recurrence coefficient of monic orthogonal polynomials in terms of Hankel
+determinants, for `IsOrthogonalPolynomials μ p` and `∀ n, (p n).Monic` (DLMF 18.2.30):
+`h.basis.repr (X * p (n + 1)) n = hankelDeterminant μ (n + 2) * hankelDeterminant μ n /
+hankelDeterminant μ (n + 1) ^ 2`. -/
 @[dlmf 18.2.E30]
 theorem monic_offdiagonal_moment_determinant {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) (hmonic : ∀ n, (p n).Monic) (n : ℕ) :
@@ -404,9 +409,10 @@ theorem monic_subleading_coeff_moment_determinant {μ : Measure ℝ} {p : ℕ �
   exact (eq_div_iff (hankelDeterminant_pos h (n + 1)).ne').mpr
       (by simpa only [A, hankelDeterminant, neg_one_mul] using hh.symm)
 
-/-- Identity under the stated parameter and domain assumptions: `recurrenceDiagonal h n =
-shiftedHankelDeterminant μ (n + 1) / hankelDeterminant μ (n + 1) - shiftedHankelDeterminant μ
-n / hankelDeterminant μ n`. -/
+/-- The diagonal recurrence coefficient of monic orthogonal polynomials in terms of Hankel
+determinants, for `IsOrthogonalPolynomials μ p` and `∀ n, (p n).Monic` (DLMF 18.2.30):
+`recurrenceDiagonal h n = shiftedHankelDeterminant μ (n + 1) / hankelDeterminant μ (n + 1) -
+shiftedHankelDeterminant μ n / hankelDeterminant μ n`. -/
 @[dlmf 18.2.E30]
 theorem monic_diagonal_moment_determinant {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) (hmonic : ∀ n, (p n).Monic) (n : ℕ) :

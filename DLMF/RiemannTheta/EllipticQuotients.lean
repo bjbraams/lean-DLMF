@@ -7,7 +7,8 @@ module
 
 public import DLMF.RiemannTheta.Basic.Sections
 public import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.Tactic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Elliptic functions from theta sections in genus one

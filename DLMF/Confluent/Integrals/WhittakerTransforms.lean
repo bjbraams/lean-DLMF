@@ -5,7 +5,26 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Integrals.BesselTransforms
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Confluent.Basic.Whittaker
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Confluent.Integrals.BesselTransforms
+import DLMF.Confluent.Integrals.HankelKernels
+import DLMF.Confluent.Integrals.Laplace
+import DLMF.Confluent.TricomiLaplace
+import DLMF.Confluent.Continuation
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Gamma.IntegralRepresentations.HankelAndGaussian
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Integral transforms of Whittaker functions
@@ -145,7 +164,8 @@ theorem bessel_kummerU_M {a b ν x : ℂ} (hx : 0 < x.re)
     rw [MeasureTheory.integral_const_mul, (hL n).2, sub_self,
         regularizedGaussHypergeometric_zero_arg, hd,
       DLMF.Bessel.regularizedHGFunCoeff_empty, regularizedHGFunCoeff_singleton]
-    have hp := (Gamma_add_nat_div_Gamma_eq (n := n) (ν - b + 2) (not_neg_nat_of_re_pos hc))
+    have hp := (Gamma_add_nat_div_Gamma_eq (n := n) (ν - b + 2)
+        (Complex.ne_neg_natCast_of_re_pos hc))
     have hG1 : Gamma (ν + 1 + n) ≠ 0 :=
         Gamma_ne_zero_of_re_pos (by simp; linarith [(Nat.cast_nonneg n : (0:ℝ) ≤ n)])
     have hG2 : Gamma (ν - b + 2) ≠ 0 := Gamma_ne_zero_of_re_pos hc
@@ -179,9 +199,9 @@ theorem bessel_kummerU_M {a b ν x : ℂ} (hx : 0 < x.re)
     show a - b + ν + 2 - (ν - b + 2) = a by ring]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `∫ t : ℝ in Set.Ioi 0, exp (-z *
-t) * (t : ℂ) ^ (ν - 1) * whittakerM κ μ t = Gamma (μ + ν + 1 / 2) / (z + 1 / 2) ^ (μ + ν + 1 /
-2) * ₂F₁ (1 / 2 + μ - κ) (1 / 2 + μ + ν) (1 + 2 * μ) (1 / (z + 1 / 2))`. -/
+/-- The Laplace transform of `M_{κ,μ}` (DLMF 13.23.1): for `Re(μ + ν) + 1/2 > 0` and `Re z > 1/2`,
+`∫₀^∞ e^{-zt} t^{ν-1} M_{κ,μ}(t) dt
+= Γ(μ+ν+1/2)/(z+1/2)^{μ+ν+1/2} ₂F₁(1/2+μ-κ, 1/2+μ+ν; 1+2μ; 1/(z+1/2))`. -/
 @[dlmf 13.23.E1]
 theorem laplace_whittakerM {κ μ ν z : ℂ}
     (h : 0 < μ.re + ν.re + 1 / 2) (hz : 1 / 2 < z.re) :
@@ -227,7 +247,7 @@ theorem laplace_whittakerM {κ μ ν z : ℂ}
       rw [← integral_const_mul]; congr 1; funext t; ring
     rw [hm, hl]
     field_simp
-  · push_neg at hC
+  · push Not at hC
     obtain ⟨m, hm⟩ := hC
     have hK : ∀ t : ℂ, kummerM A C t =
         ∑ n ∈ Finset.range (m + 1), pochhammer A n /
@@ -280,16 +300,15 @@ theorem laplace_whittakerM {κ μ ν z : ℂ}
       hF, Finset.mul_sum]
     refine Finset.sum_congr rfl fun n _ => ?_
     rw [integral_const_mul, DLMF.Gamma.integral_cpow_mul_exp_neg_mul_Ioi (hBn n) hZ]
-    have hp := not_neg_nat_of_re_pos hB
+    have hp := Complex.ne_neg_natCast_of_re_pos hB
     have hGb := (div_eq_iff (Gamma_ne_zero hp)).mp (Gamma_add_nat_div_Gamma_eq (n := n) B hp)
     rw [hGb, show -(B + (n : ℂ)) = -B + -(n : ℂ) by ring, cpow_add _ _ hZ0, cpow_neg Z (n : ℂ),
       cpow_natCast, gaussHypergeometricCoeff, one_div, inv_pow]
     simp only [pochhammer]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `∫ t : ℝ in Set.Ioi 0, exp (-z *
-t) * (t : ℂ) ^ (μ - 1 / 2) * whittakerM κ μ t = Gamma (2 * μ + 1) * (z + 1 / 2) ^ (-κ - μ - 1
-/ 2) * (z - 1 / 2) ^ (κ - μ - 1 / 2)`. -/
+/-- The Laplace transform (DLMF 13.23.2): for `Re μ > -1/2` and `Re z > 1/2`,
+`∫₀^∞ e^{-zt} t^{μ-1/2} M_{κ,μ}(t) dt = Γ(2μ+1) (z+1/2)^{-κ-μ-1/2} (z-1/2)^{κ-μ-1/2}`. -/
 @[dlmf 13.23.E2]
 theorem laplace_whittakerM_closed {κ μ z : ℂ}
     (hμ : -1 / 2 < μ.re) (hz : 1 / 2 < z.re) :
@@ -298,11 +317,11 @@ theorem laplace_whittakerM_closed {κ μ z : ℂ}
         (z - 1 / 2) ^ (κ - μ - 1 / 2) := by
   have hb : 0 < (2 * μ + 1).re := by simp; linarith
   have hp : ∀ k : ℕ, 1 + 2 * μ ≠ -(k : ℂ) :=
-    not_neg_nat_of_re_pos (by simpa [add_comm] using hb)
+    Complex.ne_neg_natCast_of_re_pos (by simpa [add_comm] using hb)
   have hB : 0 < (z + 1 / 2).re := by simp; linarith
   have hA : 0 < (z - 1 / 2).re := by simp; linarith
-  have hB0 : z + 1 / 2 ≠ 0 := by intro h; rw [h] at hB; simpa using hB
-  have hA0 : z - 1 / 2 ≠ 0 := by intro h; rw [h] at hA; simpa using hA
+  have hB0 : z + 1 / 2 ≠ 0 := by intro h; rw [h] at hB; simp at hB
+  have hA0 : z - 1 / 2 ≠ 0 := by intro h; rw [h] at hA; simp at hA
   have hr : 1 - (z + 1 / 2)⁻¹ = (z - 1 / 2) / (z + 1 / 2) := by
     apply (eq_div_iff hB0).mpr
     rw [sub_mul, one_mul, inv_mul_cancel₀ hB0]
@@ -313,7 +332,7 @@ theorem laplace_whittakerM_closed {κ μ z : ℂ}
   have hlog : log ((z - 1 / 2) / (z + 1 / 2)) = log (z - 1 / 2) - log (z + 1 / 2) := by
     rw [div_eq_mul_inv, Complex.log_mul hA0 (inv_ne_zero hB0), Complex.log_inv _ hargBπ]
     · rfl
-    · rw [arg_inv, if_neg hargBπ]
+    · rw [arg_inv, ite_eq_right_of_eq_false _ _ (eq_false hargBπ)]
       constructor <;> linarith [hargA.1, hargA.2, hargB.1, hargB.2]
   have hpow : (1 - (z + 1 / 2)⁻¹) ^ (κ - μ - 1 / 2) =
       (z - 1 / 2) ^ (κ - μ - 1 / 2) * (z + 1 / 2) ^ (-(κ - μ - 1 / 2)) := by
@@ -381,10 +400,9 @@ theorem mellin_whittakerM {κ μ ν : ℂ}
     show (1 + 2 * μ) - (μ - κ + 1 / 2) = 1 / 2 + μ + κ by ring,
     show (1 + 2 * μ) - (μ + ν + 1 / 2) = 1 / 2 + μ - ν by ring]
 
-/-- Identity under the stated parameter and domain assumptions: `∫ t : ℝ in Set.Ioi 0, exp (-z *
-t) * (t : ℂ) ^ (ν - 1) * whittakerW κ μ t = Gamma (1 / 2 + μ + ν) * Gamma (1 / 2 - μ + ν) *
-DLMF.Hypergeometric.regularizedGaussHypergeometric (1 / 2 - μ + ν) (1 / 2 + μ + ν) (ν - κ + 1) (1 /
-2 - z)`. -/
+/-- The Laplace transform of `W_{κ,μ}` (DLMF 13.23.4): for `|Re μ| < Re ν + 1/2` and `Re z > -1/2`,
+the transform `∫₀^∞ e^{-zt} t^{ν-1} W_{κ,μ}(t) dt` is `Γ(1/2+μ+ν)Γ(1/2-μ+ν)` times a regularized
+Gauss function `𝐅(1/2-μ+ν, 1/2+μ+ν; ν-κ+1; ·)`. -/
 @[dlmf 13.23.E4]
 theorem laplace_whittakerW {κ μ ν z : ℂ}
     (h : |μ.re| < ν.re + 1 / 2) (hz : -1 / 2 < z.re) :
@@ -418,9 +436,8 @@ theorem laplace_whittakerW {κ μ ν z : ℂ}
       change 1 - (1 / 2 - z) ∈ slitPlane
       left; simp; linarith)]
 
-/-- Identity under the stated parameter and domain assumptions: `∫ t : ℝ in Set.Ioi 0, exp ((t :
-ℂ) / 2) * (t : ℂ) ^ (ν - 1) * whittakerW κ μ t = Gamma (1 / 2 + μ + ν) * Gamma (1 / 2 - μ + ν)
-* Gamma (-κ - ν) / (Gamma (1 / 2 + μ - κ) * Gamma (1 / 2 - μ - κ))`. -/
+/-- The Mellin transform (DLMF 13.23.5): for `|Re μ| - 1/2 < Re ν < -Re κ`,
+`∫₀^∞ e^{t/2} t^{ν-1} W_{κ,μ}(t) dt = Γ(1/2+μ+ν)Γ(1/2-μ+ν)Γ(-κ-ν)/(Γ(1/2+μ-κ)Γ(1/2-μ-κ))`. -/
 @[dlmf 13.23.E5]
 theorem mellin_whittakerW {κ μ ν : ℂ}
     (h0 : |μ.re| - 1 / 2 < ν.re) (h1 : ν.re < -κ.re) :

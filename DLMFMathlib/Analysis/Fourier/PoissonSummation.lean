@@ -5,14 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Fourier.PoissonSummation
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Fourier.PoissonSummation
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Fourier.FourierTransform
 import TauCeti.Analysis.Sobolev.WeakDeriv.Interval
 import DLMFMathlib.Analysis.Calculus.IntegrableDerivatives
-import Mathlib.Analysis.Fourier.FourierTransformDeriv
 import Mathlib.Analysis.PSeries
-import Mathlib.Tactic
 
 /-!
 # Poisson summation from integrable derivatives

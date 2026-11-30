@@ -6,6 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Airy.Asymptotics.SectorRemainders
+public import DLMF.Airy.Asymptotics.OscillatoryForms
+public import DLMF.Airy.StieltjesForm
+import DLMF.Airy.Asymptotics.RealRemainders
+import DLMF.Airy.Asymptotics.BinomialRemainders
+import DLMFMathlib.Analysis.Asymptotics.StieltjesRemainder
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Ray integrals and signed oscillatory Airy remainders
@@ -293,7 +300,7 @@ theorem DerivativeRemainders.cos_sin (w : ℂ) :
 
 /-- `Ai(-z)` through the even and odd parts of the normalized `Ai`, exactly (DLMF 9.7.9). -/
 theorem DerivativeRemainders.airyAi_neg {z : ℂ} (hz0 : z ≠ 0) (hz3 : |arg z| < 2 * π / 3) :
-    airyAi (-z) = airyOscPrefactor .ai z *
+    airyAi (-z) = airyOscillatoryPrefactor .ai z *
       (cos (airyZetaComplex z - π / 4) *
           RotatedExpansions.even (fun w => airyAi w / airyPrefactor .ai w) z +
         sin (airyZetaComplex z - π / 4) *
@@ -322,14 +329,14 @@ theorem DerivativeRemainders.airyAi_neg {z : ℂ} (hz0 : z ≠ 0) (hz3 : |arg z|
   rw [← mul_assoc, ← mul_assoc]
   rw [RotatedExpansions.decomposition (fun w => airyAi w / airyPrefactor .ai w)]
   have ep : exp (π * I / 3) * airyPrefactor .ai (z * exp ((π / 3 : ℝ) * I)) =
-      airyOscPrefactor .ai z * (exp (π * I / 4) / 2 * exp (-(airyZetaComplex z * I))) := by
-    simp only [airyPrefactor, airyOscPrefactor]
+      airyOscillatoryPrefactor .ai z * (exp (π * I / 4) / 2 * exp (-(airyZetaComplex z * I))) := by
+    simp only [airyPrefactor, airyOscillatoryPrefactor]
     rw [d1, d3, u4, u3]
     field_simp
     rw [hu]; ring_nf
   have em : exp (-π * I / 3) * airyPrefactor .ai (z * exp ((-(π / 3) : ℝ) * I)) =
-      airyOscPrefactor .ai z * (exp (-(π * I / 4)) / 2 * exp (airyZetaComplex z * I)) := by
-    simp only [airyPrefactor, airyOscPrefactor]
+      airyOscillatoryPrefactor .ai z * (exp (-(π * I / 4)) / 2 * exp (airyZetaComplex z * I)) := by
+    simp only [airyPrefactor, airyOscillatoryPrefactor]
     rw [d2, d4, um4, um3, neg_neg]
     field_simp
     rw [hu]; ring_nf
@@ -338,7 +345,7 @@ theorem DerivativeRemainders.airyAi_neg {z : ℂ} (hz0 : z ≠ 0) (hz3 : |arg z|
 
 /-- `Bi(-z)` through the even and odd parts of the normalized `Ai`, exactly (DLMF 9.7.11). -/
 theorem DerivativeRemainders.airyBi_neg {z : ℂ} (hz0 : z ≠ 0) (hz3 : |arg z| < 2 * π / 3) :
-    airyBi (-z) = airyOscPrefactor .ai z *
+    airyBi (-z) = airyOscillatoryPrefactor .ai z *
       (-sin (airyZetaComplex z - π / 4) *
           RotatedExpansions.even (fun w => airyAi w / airyPrefactor .ai w) z +
         cos (airyZetaComplex z - π / 4) *
@@ -387,14 +394,14 @@ theorem DerivativeRemainders.airyBi_neg {z : ℂ} (hz0 : z ≠ 0) (hz3 : |arg z|
   rw [← mul_assoc, ← mul_assoc]
   rw [RotatedExpansions.decomposition (fun w => airyAi w / airyPrefactor .ai w)]
   have ep : exp (-π * I / 6) * airyPrefactor .ai (z * exp ((π / 3 : ℝ) * I)) =
-      airyOscPrefactor .ai z *
+      airyOscillatoryPrefactor .ai z *
         (exp (-(π * I / 4)) / 2 * exp (-(airyZetaComplex z * I))) := by
-    simp only [airyPrefactor, airyOscPrefactor]
+    simp only [airyPrefactor, airyOscillatoryPrefactor]
     rw [d1, d3, ← hu, um2, um3]
     field_simp
   have em : exp (π * I / 6) * airyPrefactor .ai (z * exp ((-(π / 3) : ℝ) * I)) =
-      airyOscPrefactor .ai z * (exp (π * I / 4) / 2 * exp (airyZetaComplex z * I)) := by
-    simp only [airyPrefactor, airyOscPrefactor]
+      airyOscillatoryPrefactor .ai z * (exp (π * I / 4) / 2 * exp (airyZetaComplex z * I)) := by
+    simp only [airyPrefactor, airyOscillatoryPrefactor]
     rw [d2, d4, ← hu, u2, u3, neg_neg]
     field_simp
   rw [ep, em]
@@ -471,9 +478,9 @@ theorem DerivativeRemainders.sum_odd (c : ℕ → ℂ) {Z : ℂ} (hZ : Z ≠ 0) 
 
 /-- The normalized `Ai`. -/
 theorem DerivativeRemainders.comp_false {x : ℝ} (hx : 0 < x) :
-    airyOscComponent false 0 x =
+    airyOscillatoryComponent false 0 x =
         RotatedExpansions.even (fun w => airyAi w / airyPrefactor .ai w) x ∧
-    airyOscComponent false 1 x =
+    airyOscillatoryComponent false 1 x =
         RotatedExpansions.odd (fun w => airyAi w / airyPrefactor .ai w) x := by
   have hx0 : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
   have harg : |arg (x : ℂ)| < 2 * π / 3 := by
@@ -481,22 +488,22 @@ theorem DerivativeRemainders.comp_false {x : ℝ} (hx : 0 < x) :
   have hA := DerivativeRemainders.airyAi_neg hx0 harg
   have hB := DerivativeRemainders.airyBi_neg hx0 harg
   rw [RealRemainders.zeta_ofReal hx] at hA hB
-  have hP : airyOscPrefactor .ai (x : ℂ) ≠ 0 := by
-    simp only [airyOscPrefactor]
+  have hP : airyOscillatoryPrefactor .ai (x : ℂ) ≠ 0 := by
+    simp only [airyOscillatoryPrefactor]
     have hπs : (Real.sqrt π : ℂ) ≠ 0 :=
       ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
     have hq : (x : ℂ) ^ (1 / 4 : ℂ) ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl hx0)
     exact one_div_ne_zero (mul_ne_zero hπs hq)
   have hcs := Complex.cos_sq_add_sin_sq (((airyZeta x : ℝ) : ℂ) - π / 4)
-  simp only [airyOscComponent, Bool.false_eq_true, ite_false, Fin.val_zero, Fin.val_one,
+  simp only [airyOscillatoryComponent, Bool.false_eq_true, ite_false, Fin.val_zero, Fin.val_one,
     ite_true, one_ne_zero]
   rw [hA, hB]
   constructor
   · rw [div_eq_iff hP]
-    linear_combination (airyOscPrefactor .ai (x : ℂ) *
+    linear_combination (airyOscillatoryPrefactor .ai (x : ℂ) *
       RotatedExpansions.even (fun w => airyAi w / airyPrefactor .ai w) x) * hcs
   · rw [div_eq_iff hP]
-    linear_combination (airyOscPrefactor .ai (x : ℂ) *
+    linear_combination (airyOscillatoryPrefactor .ai (x : ℂ) *
       RotatedExpansions.odd (fun w => airyAi w / airyPrefactor .ai w) x) * hcs
 
 /-- A complex number with zero imaginary part is the cast of its real part. -/
@@ -505,7 +512,7 @@ theorem DerivativeRemainders.eq_ofReal {w : ℂ} (h : w.im = 0) : w = (w.re : �
 
 /-- The oscillatory components are real on the positive axis. -/
 theorem DerivativeRemainders.comp_im (derivative : Bool) (parity : Fin 2) {x : ℝ} (hx : 0 < x) :
-    (airyOscComponent derivative parity x).im = 0 := by
+    (airyOscillatoryComponent derivative parity x).im = 0 := by
   have hneg : (-(x : ℂ)) = ((-x : ℝ) : ℂ) := by push_cast; ring
   have hA := DerivativeRemainders.eq_ofReal (w := airyAi (-(x : ℂ)))
       (by rw [hneg]; exact airyAi_ofReal_im _)
@@ -521,16 +528,16 @@ theorem DerivativeRemainders.comp_im (derivative : Bool) (parity : Fin 2) {x : �
     push_cast; rfl
   have hs : sin (((airyZeta x : ℝ) : ℂ) - π / 4) = ((Real.sin (airyZeta x - π / 4) : ℝ) : ℂ) := by
     push_cast; rfl
-  cases derivative <;> simp only [airyOscComponent, Bool.false_eq_true, ite_false, ite_true,
-    airyOscPrefactor, hq, hc, hs] <;> split_ifs <;>
+  cases derivative <;> simp only [airyOscillatoryComponent, Bool.false_eq_true, ite_false, ite_true,
+    airyOscillatoryPrefactor, hq, hc, hs] <;> split_ifs <;>
     first
     | rw [hA, hB]; norm_cast
     | rw [hA', hB']; norm_cast
 
 /-- The truncated oscillatory sums are real on the positive axis. -/
 theorem DerivativeRemainders.oscSum_im (derivative : Bool) (parity N : ℕ) {x : ℝ} (hx : 0 < x) :
-    (airyOscSum derivative parity N x).im = 0 := by
-  unfold airyOscSum
+    (airyOscillatorySum derivative parity N x).im = 0 := by
+  unfold airyOscillatorySum
   rw [RealRemainders.zeta_ofReal hx, Complex.im_sum]
   refine Finset.sum_eq_zero fun k _ => ?_
   rw [show (-1 : ℂ) ^ k *
@@ -714,14 +721,14 @@ theorem DerivativeRemainders.ai_ratio' {w : ℂ} (hw : w ≠ 0) (harg : |arg w| 
 
 /-- DLMF §9.7(iii) for the even subseries of the `Ai`, `Bi` oscillatory expansions. -/
 theorem DerivativeRemainders.oscillatory_even {x : ℝ} (hx : 0 < x) (N : ℕ) :
-    ‖airyOscComponent false 0 x - airyOscSum false 0 N x‖ ≤
+    ‖airyOscillatoryComponent false 0 x - airyOscillatorySum false 0 N x‖ ≤
         ‖(-1 : ℂ) ^ N * (airyU (2 * N) : ℂ) / airyZetaComplex x ^ (2 * N)‖ ∧
-      0 ≤ (airyOscComponent false 0 x - airyOscSum false 0 N x).re *
+      0 ≤ (airyOscillatoryComponent false 0 x - airyOscillatorySum false 0 N x).re *
         ((-1 : ℝ) ^ N * airyU (2 * N)) := by
   obtain ⟨hp0, hpa, hm0, hma⟩ := DerivativeRemainders.rotation_data hx
-  have hS : airyOscSum false 0 N x = ∑ j ∈ Finset.range N,
+  have hS : airyOscillatorySum false 0 N x = ∑ j ∈ Finset.range N,
       (-1 : ℂ) ^ j * (airyU (2 * j) : ℂ) / airyZetaComplex x ^ (2 * j) := by
-    simp [airyOscSum]
+    simp [airyOscillatorySum]
   have hre := (DerivativeRemainders.comp_im false 0 hx)
   have hre' := DerivativeRemainders.oscSum_im false 0 N hx
   rw [hS] at hre'
@@ -734,14 +741,14 @@ theorem DerivativeRemainders.oscillatory_even {x : ℝ} (hx : 0 < x) (N : ℕ) :
 
 /-- DLMF §9.7(iii) for the odd subseries of the `Ai`, `Bi` oscillatory expansions. -/
 theorem DerivativeRemainders.oscillatory_odd {x : ℝ} (hx : 0 < x) (N : ℕ) :
-    ‖airyOscComponent false 1 x - airyOscSum false 1 N x‖ ≤
+    ‖airyOscillatoryComponent false 1 x - airyOscillatorySum false 1 N x‖ ≤
         ‖(-1 : ℂ) ^ N * (airyU (2 * N + 1) : ℂ) / airyZetaComplex x ^ (2 * N + 1)‖ ∧
-      0 ≤ (airyOscComponent false 1 x - airyOscSum false 1 N x).re *
+      0 ≤ (airyOscillatoryComponent false 1 x - airyOscillatorySum false 1 N x).re *
         ((-1 : ℝ) ^ N * airyU (2 * N + 1)) := by
   obtain ⟨hp0, hpa, hm0, hma⟩ := DerivativeRemainders.rotation_data hx
-  have hS : airyOscSum false 1 N x = ∑ j ∈ Finset.range N,
+  have hS : airyOscillatorySum false 1 N x = ∑ j ∈ Finset.range N,
       (-1 : ℂ) ^ j * (airyU (2 * j + 1) : ℂ) / airyZetaComplex x ^ (2 * j + 1) := by
-    simp [airyOscSum]
+    simp [airyOscillatorySum]
   have hre := (DerivativeRemainders.comp_im false 1 hx)
   have hre' := DerivativeRemainders.oscSum_im false 1 N hx
   rw [hS] at hre'

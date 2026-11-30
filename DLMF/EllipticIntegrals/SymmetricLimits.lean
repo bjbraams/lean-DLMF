@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.SpecialCases
-public import DLMF.EllipticIntegrals.SymmetricConnection
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.EllipticIntegrals.SymmetricConnection
+import DLMF.EllipticIntegrals.SpecialCases.ThirdKindAndPrincipalValues
+import DLMF.EllipticIntegrals.LegendrePrincipalValue
+import DLMF.EllipticIntegrals.SymmetricPrincipalValue
+import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Limits of the symmetric third elliptic integral

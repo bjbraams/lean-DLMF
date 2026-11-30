@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.Calculus.Vectors
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.LinearAlgebra.Basis.Fin
+public import DLMF.AlgebraicAnalytic.Calculus.Basic
+import DLMF.AlgebraicAnalytic.Calculus.Vectors
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import DLMF.AlgebraicAnalytic.Calculus.SeveralVariables
+import DLMF.AlgebraicAnalytic.Calculus.PartialDerivatives
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Path, line and surface integrals; Gauss's theorem (DLMF §1.6(iv)–(v))
@@ -161,15 +164,15 @@ theorem tangent_dotProduct_cross (Φ : ℝ × ℝ → Fin 3 → ℝ) (p : ℝ ×
       tangentV Φ p ⬝ᵥ (tangentU Φ p ⨯₃ tangentV Φ p) = 0 := by
   exact ⟨dot_self_cross _ _, dot_cross_self _ _⟩
 
-/-- Identity under the stated parameter and domain assumptions: `tangentU Φ p i = deriv (fun u =>
-Φ (u, p.2) i) p.1`. -/
+/-- The components of the tangent vector `T_u = ∂Φ/∂u` are the partial derivatives of the
+components of `Φ`, where `Φ` is differentiable in `u`. -/
 private lemma tangentU_apply {Φ : ℝ × ℝ → Fin 3 → ℝ} {p : ℝ × ℝ}
     (hu : DifferentiableAt ℝ (fun u => Φ (u, p.2)) p.1) (i : Fin 3) :
     tangentU Φ p i = deriv (fun u => Φ (u, p.2) i) p.1 :=
   ((hasDerivAt_pi.mp hu.hasDerivAt) i).deriv.symm
 
-/-- Identity under the stated parameter and domain assumptions: `tangentV Φ p i = deriv (fun v =>
-Φ (p.1, v) i) p.2`. -/
+/-- The components of the tangent vector `T_v = ∂Φ/∂v` are the partial derivatives of the
+components of `Φ`, where `Φ` is differentiable in `v`. -/
 private lemma tangentV_apply {Φ : ℝ × ℝ → Fin 3 → ℝ} {p : ℝ × ℝ}
     (hv : DifferentiableAt ℝ (fun v => Φ (p.1, v)) p.2) (i : Fin 3) :
     tangentV Φ p i = deriv (fun v => Φ (p.1, v) i) p.2 :=
@@ -416,14 +419,14 @@ theorem surfaceArea_comp_diffeomorph' {Φ : ℝ × ℝ → Fin 3 → ℝ} {ψ : 
   rw [cross_tangentU_tangentV_comp (hΦ.differentiable one_ne_zero _) (hψd p hp), vecNorm_smul,
     smul_eq_mul]
 
-set_option linter.unusedVariables false in
+-- `_hdet` is a hypothesis of the source statement (DLMF 1.6.v); the proof does not use it.
 /-- DLMF §1.6(v): the area is independent of the parametrization: if `Φ₁ = Φ₂ ∘ ψ` with
 `ψ : D₁ → D₂` a `C¹` diffeomorphism of open sets and `Φ₂` of class `C¹`, then
 `A(Φ₁(D₁)) = A(Φ₂(D₂))`. -/
 @[dlmf 1.6.v]
 theorem surfaceArea_comp_diffeomorph {Φ : ℝ × ℝ → Fin 3 → ℝ} {ψ : ℝ × ℝ → ℝ × ℝ}
     {D₁ D₂ : Set (ℝ × ℝ)} (hD₁ : IsOpen D₁) (hΦ : ContDiff ℝ 1 Φ) (hψ : ContDiffOn ℝ 1 ψ D₁)
-    (hbij : BijOn ψ D₁ D₂) (hdet : ∀ p ∈ D₁, (fderiv ℝ ψ p).det ≠ 0) :
+    (hbij : BijOn ψ D₁ D₂) (_hdet : ∀ p ∈ D₁, (fderiv ℝ ψ p).det ≠ 0) :
     surfaceArea (Φ ∘ ψ) D₁ = surfaceArea Φ D₂ := by
   exact surfaceArea_comp_diffeomorph' (Φ := Φ) (ψ := ψ) (D₁ := D₁) (D₂ := D₂) (hD₁ := hD₁) (hΦ :=
     hΦ) (hψ := hψ) (hbij := hbij)
@@ -467,14 +470,14 @@ theorem fluxIntegral_comp_diffeomorph' {F : (Fin 3 → ℝ) → Fin 3 → ℝ} {
     simp only [neg_mul, neg_neg]
     rfl
 
-set_option linter.unusedVariables false in
+-- `_hF` is a hypothesis of the source statement (DLMF 1.6.E56); the proof does not use it.
 /-- DLMF 1.6.56: the flux is invariant under orientation-preserving reparametrizations and
 changes sign under orientation-reversing ones: for `Φ₁ = Φ₂ ∘ ψ` with `ψ : D₁ → D₂` a `C¹`
 diffeomorphism of open sets and `F` continuous, the fluxes agree if `det Dψ > 0` on `D₁`
 (then `T_u × T_v` has the same direction for both) and are opposite if `det Dψ < 0`. -/
 @[dlmf 1.6.E56]
 theorem fluxIntegral_comp_diffeomorph {F : (Fin 3 → ℝ) → Fin 3 → ℝ} {Φ : ℝ × ℝ → Fin 3 → ℝ}
-    {ψ : ℝ × ℝ → ℝ × ℝ} {D₁ D₂ : Set (ℝ × ℝ)} (hF : Continuous F) (hD₁ : IsOpen D₁)
+    {ψ : ℝ × ℝ → ℝ × ℝ} {D₁ D₂ : Set (ℝ × ℝ)} (_hF : Continuous F) (hD₁ : IsOpen D₁)
     (hΦ : ContDiff ℝ 1 Φ) (hψ : ContDiffOn ℝ 1 ψ D₁) (hbij : BijOn ψ D₁ D₂) :
     ((∀ p ∈ D₁, 0 < (fderiv ℝ ψ p).det) → fluxIntegral F (Φ ∘ ψ) D₁ = fluxIntegral F Φ D₂) ∧
       ((∀ p ∈ D₁, (fderiv ℝ ψ p).det < 0) →

@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Asymptotics
-public import DLMFMathlib.Analysis.Complex.RotateRay
+public import DLMF.Confluent.Asymptotics.LargeArgument
+import DLMFMathlib.Analysis.Complex.RotateRay
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Confluent.BasicProperties.Wronskians
+import Mathlib.Analysis.Analytic.Binomial
 
 /-!
 # Tricomi's function along rotated rays
@@ -81,11 +86,11 @@ theorem abs_lt_pi_div_two_of_cos_pos {u : ℝ} (h1 : -(3 * π / 2) < u) (h2 : u 
   rw [abs_lt]
   constructor
   · by_contra h
-    push_neg at h
+    push Not at h
     have := Real.cos_nonpos_of_pi_div_two_le_of_le (x := -u) (by linarith) (by linarith)
     rw [Real.cos_neg] at this; linarith
   · by_contra h
-    push_neg at h
+    push Not at h
     have := Real.cos_nonpos_of_pi_div_two_le_of_le (x := u) h (by linarith)
     linarith
 
@@ -101,7 +106,7 @@ theorem re_mul_exp_mul_I_ge {z : ℂ} {α : ℝ} (hα : |α| < π / 2) (hz0 : 0 
   rw [re_mul_exp_mul_I] at hzα ⊢
   rw [re_mul_exp_mul_I]
   have hcosα : 0 < Real.cos (arg z + α) := by
-    by_contra h; push_neg at h; nlinarith
+    by_contra h; push Not at h; nlinarith
   have hφα : |arg z + α| < π / 2 := abs_lt_pi_div_two_of_cos_pos
     (by linarith [abs_lt.mp hφ, abs_lt.mp hα]) (by linarith [abs_lt.mp hφ, abs_lt.mp hα]) hcosα
   have hre0 : z.re = ‖z‖ * Real.cos (arg z + 0) := by
@@ -171,7 +176,7 @@ theorem exists_rpow_mul_exp_neg_le (s : ℝ) {b : ℝ} (hb : 0 < b) :
   · have := hM r ⟨hr, h⟩
     rw [Real.norm_eq_abs] at this
     exact (le_abs_self _).trans (this.trans (le_max_left _ _))
-  · push_neg at h
+  · push Not at h
     exact (hR r (le_of_lt ((le_max_left R 1).trans_lt h))).trans (le_max_right _ _)
 
 /-- The integrand of Tricomi's Laplace representation. -/
@@ -404,7 +409,7 @@ theorem kummerU_eq_tricomiRotated {a b z : ℂ} {α : ℝ} (ha : 0 < a.re) (hα 
     change 0 < (w * ω).re at hw
     by_contra h
     rw [mem_slitPlane_iff, not_or] at h
-    push_neg at h
+    push Not at h
     have hw' : w = (w.re : ℂ) := Complex.ext (by simp) (by simp [h.2])
     rw [hw', re_ofReal_mul, hω, exp_ofReal_mul_I_re] at hw
     nlinarith [h.1]
@@ -468,7 +473,7 @@ theorem eventually_rotSectorAtTop {δ α : ℝ} (hδ : 0 < δ) (hα : |α| < π 
   rw [re_mul_exp_mul_I] at hre
   have hz0 : 0 < ‖z‖ := by linarith [hz.1]
   have hc : 0 < Real.cos (arg z + α) := by
-    by_contra h; push_neg at h; nlinarith
+    by_contra h; push Not at h; nlinarith
   have h1 := Complex.neg_pi_lt_arg z
   have h2 := Complex.arg_le_pi z
   exact abs_lt_pi_div_two_of_cos_pos (by linarith [neg_abs_le α]) (by linarith [le_abs_self α]) hc
@@ -557,7 +562,7 @@ theorem hasAsymptoticExpansion_kummerU_rotSector_of_re_pos {a b : ℂ} (ha : 0 <
     linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   have hev := eventually_rotSectorAtTop hδ hα
   refine ((hW.smul_scale (κ := fun n => exp (α * I * (-((n : ℂ) + a)))) (ψ := fun (n : ℕ) (z : ℂ) =>
-    z ^ (-((n : ℂ) + a))) fun n => ?_).congr' ?_).congr_coeff ?_
+    z ^ (-((n : ℂ) + a))) fun n => ?_).congr' ?_).congr_coeff (congrFun ?_)
   · filter_upwards [hev] with z hz
     have hz0 : z ≠ 0 := by intro h; rw [h, norm_zero] at hz; linarith [hz.1]
     rw [cpow_mul_exp_mul_I hz0 (by linarith [(abs_lt.mp hz.2.2).1, Real.pi_pos])

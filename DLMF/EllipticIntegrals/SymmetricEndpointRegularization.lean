@@ -6,7 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.SymmetricAsymptotics
-public import DLMFMathlib.Analysis.Integral.SquareRootKernel
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import DLMFMathlib.Analysis.Integral.SquareRootKernel
+import DLMF.EllipticIntegrals.SpecialCases.ThirdKindAndPrincipalValues
+import DLMF.EllipticIntegrals.SymmetricPrincipalValue
+import DLMF.EllipticIntegrals.SymmetricLegendreConnection
+import DLMF.EllipticIntegrals.SymmetricBounds
+import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Endpoint regularization of the third symmetric elliptic integral
@@ -126,7 +134,7 @@ theorem symmetricEllipticRC_sub_symmetricEllipticRJ_eq_integral {x y z p : ℝ}
   linear_combination (3 / 2 : ℂ) * H
 
 /-- The `R_F` and positive-parameter `R_J` kernels are integrable on the nonnegative domain. -/
-theorem integrableOn_root_product_of_mem {q : ℝ × ℝ × ℝ} (hq : q ∈ ellAsymTriple)
+theorem integrableOn_root_product_of_mem {q : ℝ × ℝ × ℝ} (hq : q ∈ smallTriple)
     {p : ℝ} (hp : 0 < p) :
     IntegrableOn (fun t => (carlsonRootProduct q.1 q.2.1 q.2.2 t)⁻¹) (Ioi 0) ∧
       IntegrableOn (fun t =>
@@ -142,7 +150,7 @@ theorem integrableOn_root_product_of_mem {q : ℝ × ℝ × ℝ} (hq : q ∈ ell
 
 /-- Subtracting `R_J` from `3R_F/p` cancels the nonintegrable zero-node part. -/
 theorem symmetricEllipticRF_sub_symmetricEllipticRJ_eq_integral
-    {q : ℝ × ℝ × ℝ} (hq : q ∈ ellAsymTriple) {p : ℝ} (hp : 0 < p) :
+    {q : ℝ × ℝ × ℝ} (hq : q ∈ smallTriple) {p : ℝ} (hp : 0 < p) :
     3 / (p : ℂ) * symmetricEllipticRF q.1 q.2.1 q.2.2 -
         symmetricEllipticRJ q.1 q.2.1 q.2.2 p =
       (3 / (2 * p) : ℂ) * ((∫ t in Ioi (0 : ℝ),
@@ -340,7 +348,7 @@ theorem symmetricEllipticRJ_asymp_small_xp {y z : ℝ} (hy : 0 < y) (hz : 0 < z)
       (𝓝[>] 0) (𝓝 0) := by
     apply hRemainder.trans_tendsto
     have hc : Continuous (fun s : ℝ => 6 / (y * z : ℝ) * symmetricEllipticRG y z 0 *
-        ((√(s / ellAsymG y z) : ℝ) : ℂ)) := by fun_prop
+        ((√(s / geometricMeanXY y z) : ℝ) : ℂ)) := by fun_prop
     simpa only [zero_div, Real.sqrt_zero, ofReal_zero, mul_zero] using
       (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
   have hdiagEq (s : ℝ) (hs : 0 < s) : (H s s : ℂ) =
@@ -405,9 +413,9 @@ theorem symmetricEllipticRJ_asymp_large_p {p : ℝ} (hp : 0 < p) :
     (fun q : ℝ × ℝ × ℝ => symmetricEllipticRJ q.1 q.2.1 q.2.2 p -
         (3 / (p : ℂ) * symmetricEllipticRF q.1 q.2.1 q.2.2 -
             ((3 * π / (2 * p ^ (3 / 2 : ℝ)) : ℝ) : ℂ)))
-      =O[𝓝[ellAsymTriple] 0]
+      =O[𝓝[smallTriple] 0]
       (fun q : ℝ × ℝ × ℝ => ((3 * π / (2 * p ^ (3 / 2 : ℝ)) *
-        √(ellAsymC q.1 q.2.1 q.2.2 / p) : ℝ) : ℂ)) := by
+        √(meanXYZ q.1 q.2.1 q.2.2 / p) : ℝ) : ℂ)) := by
   let B : ℝ := 3 * π / (2 * p ^ (3 / 2 : ℝ))
   have hB : 0 < B := by dsimp only [B]; positivity
   have hpower : p ^ (3 / 2 : ℝ) = p * √p := by
@@ -418,7 +426,7 @@ theorem symmetricEllipticRJ_asymp_large_p {p : ℝ} (hp : 0 < p) :
     rw [hpower]
     push_cast
     ring
-  have hbound (q : ℝ × ℝ × ℝ) (hq : q ∈ ellAsymTriple) :
+  have hbound (q : ℝ × ℝ × ℝ) (hq : q ∈ smallTriple) :
       ‖symmetricEllipticRJ q.1 q.2.1 q.2.2 p -
         (3 / (p : ℂ) * symmetricEllipticRF q.1 q.2.1 q.2.2 - B)‖ ≤
         (3 / p ^ 2) * (√q.1 + √q.2.1 + √q.2.2) := by
@@ -441,7 +449,7 @@ theorem symmetricEllipticRJ_asymp_large_p {p : ℝ} (hp : 0 < p) :
       _ = (3 / p ^ 2) * (√q.1 + √q.2.1 + √q.2.2) := by ring
   refine isBigO_iff.mpr ⟨(9 / p ^ 2) * √(3 * p) / B, ?_⟩
   filter_upwards [self_mem_nhdsWithin] with q hq
-  change q ∈ ellAsymTriple at hq
+  change q ∈ smallTriple at hq
   change ‖symmetricEllipticRJ _ _ _ p - (3 / (p : ℂ) * symmetricEllipticRF _ _ _ - B)‖ ≤ _
   rw [Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (mul_nonneg hB.le (Real.sqrt_nonneg _))]
@@ -452,16 +460,16 @@ theorem symmetricEllipticRJ_asymp_large_p {p : ℝ} (hp : 0 < p) :
     Real.sqrt_le_sqrt (by linarith [hq.1, hq.2.2.1])
   have h3 : √q.2.2 ≤ √(q.1 + q.2.1 + q.2.2) :=
     Real.sqrt_le_sqrt (by linarith [hq.1, hq.2.1])
-  have heq : √(q.1 + q.2.1 + q.2.2) = √(3 * p) * √(ellAsymC q.1 q.2.1 q.2.2 / p) := by
+  have heq : √(q.1 + q.2.1 + q.2.2) = √(3 * p) * √(meanXYZ q.1 q.2.1 q.2.2 / p) := by
     rw [← Real.sqrt_mul (by positivity : 0 ≤ 3 * p)]
     congr 1
-    dsimp only [ellAsymC]
+    dsimp only [meanXYZ]
     field_simp
   calc _ ≤ (3 / p ^ 2) * (√q.1 + √q.2.1 + √q.2.2) := hbound q hq
     _ ≤ (9 / p ^ 2) * √(q.1 + q.2.1 + q.2.2) := by
       have H : √q.1 + √q.2.1 + √q.2.2 ≤ 3 * √(q.1 + q.2.1 + q.2.2) := by linarith
       convert mul_le_mul_of_nonneg_left H (by positivity : 0 ≤ 3 / p ^ 2) using 1; ring
-    _ = (9 / p ^ 2) * √(3 * p) / B * (B * √(ellAsymC q.1 q.2.1 q.2.2 / p)) := by
+    _ = (9 / p ^ 2) * √(3 * p) / B * (B * √(meanXYZ q.1 q.2.1 q.2.2 / p)) := by
       rw [heq]
       field_simp
 
@@ -470,15 +478,16 @@ as `x/min(y, z, p) → 0`: for fixed `y, z, p > 0`, as `x → 0+`. -/
 @[dlmf 19.27.E15]
 theorem symmetricEllipticRJ_asymp_small_x {y z p : ℝ} (hy : 0 < y) (hz : 0 < z) (hp : 0 < p) :
     (fun x : ℝ => symmetricEllipticRJ x y z p - symmetricEllipticRJ 0 y z p +
-        ((3 * √x / (ellAsymH y z * p) : ℝ) : ℂ)) =O[𝓝[≥] 0]
-      (fun x : ℝ => ((3 * √x / (ellAsymH y z * p) *
-        ((ellAsymB y z / ellAsymH y z + ellAsymH y z / p) * √(x / ellAsymH y z)) : ℝ) : ℂ)) := by
-  let h : ℝ := ellAsymH y z
-  let b : ℝ := ellAsymB y z
+        ((3 * √x / (geometricMeanYZ y z * p) : ℝ) : ℂ)) =O[𝓝[≥] 0]
+      (fun x : ℝ => ((3 * √x / (geometricMeanYZ y z * p) *
+        ((meanYZ y z / geometricMeanYZ y z + geometricMeanYZ y z / p) *
+          √(x / geometricMeanYZ y z)) : ℝ) : ℂ)) := by
+  let h : ℝ := geometricMeanYZ y z
+  let b : ℝ := meanYZ y z
   let A : ℝ := 3 / (h * p) * (b / h + h / p) / √h
   let I : ℝ := ∫ t in Ioi (0 : ℝ), SymmetricEndpoint.thirdKindNumerator y z p t / (√t * t)
   have hh : 0 < h := Real.sqrt_pos.mpr (mul_pos hy hz)
-  have hb : 0 < b := by dsimp [b, ellAsymB]; positivity
+  have hb : 0 < b := by dsimp [b, meanYZ]; positivity
   have hA : 0 < A := by dsimp only [A]; positivity
   have hs : √y * √z = h := (Real.sqrt_mul hy.le z).symm
   have hbound (x : ℝ) (hx : 0 ≤ x) :

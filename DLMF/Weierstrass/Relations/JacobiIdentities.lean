@@ -6,7 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Weierstrass.Relations.ThetaIdentities
-public import DLMF.JacobiElliptic.EisensteinSeries
+public import DLMF.JacobiElliptic.Basic.Definitions
+import DLMF.JacobiElliptic.EisensteinSeries
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.Identities.AdditionAndLanden
+import DLMF.Theta.SeriesAndZeros
+import DLMF.Theta.Basic.Periodicity
+import DLMF.JacobiElliptic.Basic.Properties
+import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Relations between Weierstrass and Jacobian elliptic functions

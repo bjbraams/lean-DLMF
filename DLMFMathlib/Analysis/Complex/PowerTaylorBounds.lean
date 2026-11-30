@@ -9,9 +9,7 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Tactic
 
 /-!
 # Taylor bounds for principal complex powers
@@ -48,7 +46,8 @@ theorem iteratedDerivWithin_one_sub_mul_cpow (a z : ℂ) (k : ℕ) {s : Set ℝ}
       simpa only [id_eq, mul_one] using
         (((hasDerivAt_id (t : ℂ)).const_mul z).const_sub 1).cpow_const
           (c := -a - k) (hcut t ht)
-    rw [((hd.comp_ofReal).const_mul ((ascPochhammer ℂ k).eval a * z ^ k)).hasDerivWithinAt.derivWithin
+    rw [((hd.comp_ofReal).const_mul
+      ((ascPochhammer ℂ k).eval a * z ^ k)).hasDerivWithinAt.derivWithin
       (hs t ht)]
     simp only [ascPochhammer_succ_eval, Nat.cast_add, Nat.cast_one, pow_succ]
     rw [show -a - ((k : ℂ) + 1) = -a - k - 1 by ring]

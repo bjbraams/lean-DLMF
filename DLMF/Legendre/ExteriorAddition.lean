@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.QAdditionTools
+import DLMF.Legendre.QAdditionTools
 public import DLMF.Legendre.Continuation.LogarithmicBranches
+public import DLMF.Legendre.AdditionTools
+public import DLMF.Legendre.AdditionBounds
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Exterior Legendre Q addition theorem
@@ -50,15 +55,15 @@ lemma argument_eq_cos_sub_add (κ : ℝ) (w : ℂ) (t : ℝ) :
   simp only [argument]
   ring
 
-/-- The cosine has negative imaginary part in the angular strip.
-No separate assumptions `0 < κ`; `κ < 1` are required. -/
-lemma im_cos_mul_neg' {κ r : ℝ}
+/-- For `0 < r ≤ 1 + κ` and `w` in the angular strip `domain κ`, `cos (r w)` has negative
+imaginary part. -/
+lemma im_cos_mul_neg {κ r : ℝ}
     (hr0 : 0 < r) (hrκ : r ≤ 1+κ) {w : ℂ} (hw : w ∈ domain κ) :
     (cos (r*w)).im < 0 := by
   have hrπ : r*w.re < π := lt_of_le_of_lt (mul_le_mul_of_nonneg_right hrκ hw.1.le) hw.2.1
   have him : (cos (r*w)).im = -Real.sin (r*w.re)*Real.sinh (r*w.im) := by
     rw [cos_eq]
-    simp only [mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero, mul_im, zero_add,
+    simp only [mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero, mul_im,
       sub_im, cos_ofReal_im, cosh_ofReal_im, sin_ofReal_re, sinh_ofReal_re,
       sin_ofReal_im, sinh_ofReal_im, cos_ofReal_re, cosh_ofReal_re, I_im, I_re, mul_zero,
       add_zero, sub_zero]
@@ -68,22 +73,15 @@ lemma im_cos_mul_neg' {κ r : ℝ}
   have hh : 0 < Real.sinh (r*w.im) := Real.sinh_pos_iff.mpr (mul_pos hr0 hw.2.2)
   nlinarith
 
-set_option linter.unusedVariables false in
-/-- The cosine has negative imaginary part in the angular strip. -/
-lemma im_cos_mul_neg {κ r : ℝ} (_hκ0 : 0 < κ) (_hκ1 : κ < 1)
-    (hr0 : 0 < r) (hrκ : r ≤ 1+κ) {w : ℂ} (hw : w ∈ domain κ) :
-    (cos (r*w)).im < 0 := by
-  exact im_cos_mul_neg' (κ := κ) (r := r) (hr0 := hr0) (hrκ := hrκ) (w := w) (hw := hw)
-
 /-- The combined angular argument has negative imaginary part for every real angle. -/
 lemma im_argument_neg {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
     {w : ℂ} (hw : w ∈ domain κ) (t : ℝ) : (argument κ w t).im < 0 := by
-  have hm := im_cos_mul_neg hκ0 hκ1 (by linarith : 0 < 1-κ) (by linarith : 1-κ ≤ 1+κ) hw
-  have hp := im_cos_mul_neg hκ0 hκ1 (by linarith : 0 < 1+κ) le_rfl hw
+  have hm := im_cos_mul_neg (by linarith : 0 < 1-κ) (by linarith : 1-κ ≤ 1+κ) hw
+  have hp := im_cos_mul_neg (by linarith : 0 < 1+κ) le_rfl hw
   push_cast at hm hp
   rw [argument_eq_cos_sub_add]
   simp only [add_im, mul_im, div_ofNat_re, div_ofNat_im, add_re, one_re, ofReal_re,
-    add_im, one_im, ofReal_im, add_zero, zero_add, zero_div, zero_mul, sub_re, sub_im,
+    add_im, one_im, ofReal_im, add_zero, zero_div, zero_mul, sub_re, sub_im,
     sub_zero]
   have hc0 := Real.neg_one_le_cos t
   have hc1 := Real.cos_le_one t
@@ -111,10 +109,10 @@ lemma convex_domain {κ : ℝ} (hκ : 0 < κ) : Convex ℝ (domain κ) := by
     ((convex_halfSpace_re_lt (π/(1+κ))).inter (convex_halfSpace_im_gt 0))
 
 /-- The cosine arguments avoid the associated Legendre cut. -/
-lemma cos_mul_sub_one_mem_slitPlane {κ r : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
+lemma cos_mul_sub_one_mem_slitPlane {κ r : ℝ}
     (hr0 : 0 < r) (hrκ : r ≤ 1+κ) {w : ℂ} (hw : w ∈ domain κ) :
     cos (r*w)-1 ∈ slitPlane := Or.inr (by
-  have him := im_cos_mul_neg hκ0 hκ1 hr0 hrκ hw
+  have him := im_cos_mul_neg hr0 hrκ hw
   simpa only [sub_im,one_im,sub_zero] using him.ne)
 
 /-- Every combined argument avoids the associated Legendre cut. -/
@@ -167,6 +165,12 @@ def localDomain (κ : ℝ) : Set ℂ :=
   {w | ‖cos (κ*w)*cos w‖+‖sin (κ*w)*sin w‖ < 1 ∧
     ‖cos (κ*w)‖ < 1 ∧ ‖cos w‖ < 1}
 
+/-- The defining equation of `localDomain`. -/
+theorem localDomain_def (κ : ℝ) :
+    localDomain κ =
+      {w | ‖cos (κ*w)*cos w‖+‖sin (κ*w)*sin w‖ < 1 ∧
+        ‖cos (κ*w)‖ < 1 ∧ ‖cos w‖ < 1} := rfl
+
 /-- The disk neighborhood of angular parameters is open. -/
 lemma isOpen_localDomain (κ : ℝ) : IsOpen (localDomain κ) := by
   change IsOpen ({w : ℂ | ‖cos (κ*w)*cos w‖+‖sin (κ*w)*sin w‖ < 1} ∩
@@ -213,7 +217,7 @@ lemma ofReal_mem_localDomain {κ r : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
     simpa only [mul_comm] using hc
   simp only [localDomain,mem_ofPred_eq]
   rw [← ofReal_mul,← ofReal_cos,← ofReal_cos,← ofReal_sin,← ofReal_sin]
-  simp only [mem_ofPred_eq,norm_mul,norm_real,Real.norm_eq_abs,abs_of_pos hc1,
+  simp only [norm_mul,norm_real,Real.norm_eq_abs,abs_of_pos hc1,
     abs_of_pos hc2,abs_of_pos hs1,abs_of_pos hs2]
   exact ⟨hsum,hc1lt,hc2lt⟩
 
@@ -221,6 +225,10 @@ lemma ofReal_mem_localDomain {κ r : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
 /-- The continued Ferrers combination `𝖰 + (πi/2)𝖯` giving the lower Q boundary. -/
 @[expose]
 def localCombination (ν μ z : ℂ) : ℂ := ferrersQCont ν μ z + π*I/2*ferrersPCont ν μ z
+
+/-- The defining equation of `localCombination`. -/
+theorem localCombination_def (ν μ z : ℂ) :
+    localCombination ν μ z = ferrersQCont ν μ z + π*I/2*ferrersPCont ν μ z := rfl
 
 /-- Real complex angles recover the Ferrers addition argument. -/
 lemma argument_ofReal (κ r t : ℝ) : argument κ r t = AdditionTheorem.ferrersArg (κ*r) r t := by
@@ -297,11 +305,23 @@ def localDifference (κ : ℝ) (ν : ℂ) (m : ℕ) (w : ℂ) : ℂ :=
   AdditionTheorem.coeff (fun t => localCombination ν 0 (argument κ w t)) m -
     (-1:ℂ)^m*ferrersPCont ν (-m) (cos (κ*w))*localCombination ν m (cos w)
 
+/-- The defining equation of `localDifference`. -/
+theorem localDifference_def (κ : ℝ) (ν : ℂ) (m : ℕ) (w : ℂ) :
+    localDifference κ ν m w =
+      AdditionTheorem.coeff (fun t => localCombination ν 0 (argument κ w t)) m -
+        (-1:ℂ)^m*ferrersPCont ν (-m) (cos (κ*w))*localCombination ν m (cos w) := rfl
+
 /-- The Fourier coefficient difference for the principal exterior Legendre Q function. -/
 @[expose]
 def difference (κ : ℝ) (ν : ℂ) (m : ℕ) (w : ℂ) : ℂ :=
   AdditionTheorem.coeff (fun t => associatedQ ν 0 (argument κ w t)) m -
     (-1:ℂ)^m*associatedP ν (-m) (cos (κ*w))*associatedQ ν m (cos w)
+
+/-- The defining equation of `difference`. -/
+theorem difference_def (κ : ℝ) (ν : ℂ) (m : ℕ) (w : ℂ) :
+    difference κ ν m w =
+      AdditionTheorem.coeff (fun t => associatedQ ν 0 (argument κ w t)) m -
+        (-1:ℂ)^m*associatedP ν (-m) (cos (κ*w))*associatedQ ν m (cos w) := rfl
 
 /-- The continued Ferrers combination is analytic in the unit disk. -/
 lemma analyticOnNhd_localCombination (ν μ : ℂ) :
@@ -332,13 +352,13 @@ lemma differentiableOn_difference {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) (ν
   have hp : DifferentiableOn ℂ (fun w => associatedP ν (-m) (cos (κ*w))) (domain κ) := by
     intro w hw
     exact ((associatedP_analytic ν (-m) _
-      (cos_mul_sub_one_mem_slitPlane hκ0 hκ1 hκ0 (by linarith) hw)).differentiableAt.comp w
+      (cos_mul_sub_one_mem_slitPlane hκ0 (by linarith) hw)).differentiableAt.comp w
       (by fun_prop : DifferentiableAt ℂ (fun w : ℂ => cos (κ*w)) w)).differentiableWithinAt
   have hq : DifferentiableOn ℂ (fun w => associatedQ ν m (cos w)) (domain κ) := by
     intro w hw
     have hz : cos w-1 ∈ slitPlane := by
       simpa only [ofReal_one,one_mul] using
-        cos_mul_sub_one_mem_slitPlane hκ0 hκ1 (by norm_num : (0:ℝ) < 1) (by linarith) hw
+        cos_mul_sub_one_mem_slitPlane (by norm_num : (0:ℝ) < 1) (by linarith) hw
     exact ((analyticAt_const.mul (olverQ_analytic ν m _ hz)).differentiableAt.comp w
       (Complex.differentiable_cos w)).differentiableWithinAt
   exact (differentiableOn_coefficient_associatedQ hκ0 hκ1 ν m).sub ((hp.const_mul _).mul hq)
@@ -364,18 +384,18 @@ lemma difference_eq_localDifference {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
         (im_argument_neg hκ0 hκ1 hwD t)
   have hP := associatedP_eq_ferrersPCont (s := -1) (Or.inr rfl) ν (-m)
     (show 0 < (-1:ℝ)*(cos (κ*w)).im by
-      have h := im_cos_mul_neg hκ0 hκ1 hκ0 (by linarith) hwD
+      have h := im_cos_mul_neg hκ0 (by linarith) hwD
       linarith)
   have hQ2 := associatedQ_eq_localCombination (legendreQRegular_nat_order hr m)
     (show cos w ∈ Metric.ball (0:ℂ) 1 by simpa only [Metric.mem_ball,dist_zero_right] using hwL.2.2)
     (show (cos w).im < 0 by
-      simpa using im_cos_mul_neg hκ0 hκ1 (by norm_num : (0:ℝ) < 1) (by linarith) hwD)
+      simpa using im_cos_mul_neg (by norm_num : (0:ℝ) < 1) (by linarith) hwD)
   dsimp only [difference,localDifference]
   rw [hQ,hP,hQ2]
   simp only [ofReal_neg,ofReal_one,neg_mul,one_mul,neg_neg]
   have he : exp (-(m:ℂ)*π*I/2)*exp ((m:ℂ)*π*I/2) = 1 := by
     rw [← exp_add]
-    convert exp_zero using 1 <;> ring
+    convert exp_zero using 1; ring
   rw [show -((m:ℂ)*π*I)/2 = -(m:ℂ)*π*I/2 by ring]
   linear_combination (-(-1:ℂ)^m*ferrersPCont ν (-m) (cos (κ*w))*
     localCombination ν m (cos w))*he
@@ -445,6 +465,12 @@ def exteriorDomain (κ : ℝ) : Set ℂ :=
   {w | 1 < (cos ((1-κ)*w)).re ∧ 1 < (cos ((1+κ)*w)).re ∧
     1 < (cos (κ*w)).re ∧ 1 < (cos w).re}
 
+/-- The defining equation of `exteriorDomain`. -/
+theorem exteriorDomain_def (κ : ℝ) :
+    exteriorDomain κ =
+      {w | 1 < (cos ((1-κ)*w)).re ∧ 1 < (cos ((1+κ)*w)).re ∧
+        1 < (cos (κ*w)).re ∧ 1 < (cos w).re} := rfl
+
 /-- The exterior neighborhood of angular parameters is open. -/
 lemma isOpen_exteriorDomain (κ : ℝ) : IsOpen (exteriorDomain κ) := by
   change IsOpen ({w : ℂ | 1 < (cos ((1-κ)*w)).re} ∩
@@ -460,10 +486,9 @@ lemma argument_re_gt_one {κ : ℝ} {w : ℂ} (hw : w ∈ exteriorDomain κ) (t 
     1 < (argument κ w t).re := by
   have hm := hw.1
   have hp := hw.2.1
-  push_cast at hm hp
   rw [argument_eq_cos_sub_add]
   simp only [add_re,mul_re,div_ofNat_re,div_ofNat_im,one_re,one_im,ofReal_re,ofReal_im,
-    add_zero,sub_zero,zero_mul,mul_zero,zero_div,sub_re,sub_im,add_im]
+    add_zero,sub_zero,zero_mul,zero_div,sub_re,sub_im,add_im]
   let a := (cos ((1-(κ:ℂ))*w)).re
   let b := (cos ((1+(κ:ℂ))*w)).re
   have hmin : 1 < min a b := lt_min hm hp
@@ -520,8 +545,8 @@ lemma difference_mul_I_eq_zero {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
       nhdsWithin_le_nhds (Iio_mem_nhds (div_pos Real.pi_pos hden))] with ε he0 he1
     apply difference_eq_zero hκ0 hκ1 hr m
     dsimp [domain]
-    simp only [add_re,add_im,ofReal_re,ofReal_im,mul_re,mul_im,I_re,I_im,mul_zero,
-      zero_mul,sub_zero,zero_add,add_zero,mul_one]
+    simp only [ofReal_re,ofReal_im,mul_re,mul_im,I_re,I_im,mul_zero,
+      sub_zero,zero_add,add_zero,mul_one]
     exact ⟨he0,by simpa only [mul_comm] using (lt_div_iff₀ hden).mp he1,hu⟩
   exact tendsto_nhds_unique (hc.tendsto.comp ht) (tendsto_const_nhds.congr' he.symm)
 

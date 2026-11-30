@@ -6,10 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Legendre.Basic.Associated
-public import DLMF.Hypergeometric.Basic.CutPlane
-public import DLMF.Legendre.Ferrers
-public import DLMF.Legendre.Integer
-public import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+import DLMF.Hypergeometric.QuadraticConnections
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # Quadratic bases for associated Legendre and Ferrers functions
@@ -49,10 +51,9 @@ open scoped Real Topology Nat ComplexConjugate
 
 namespace DLMF.Legendre
 
-/-- `Γ(1/2) = √π` in the complex Gamma function. -/
-theorem legendre_Gamma_one_half : Gamma (1 / 2 : ℂ) = (Real.sqrt π : ℂ) := by
-  rw [Complex.Gamma_one_half_eq, Real.sqrt_eq_rpow, Complex.ofReal_cpow Real.pi_pos.le]
-  norm_num
+/-- `Γ(1/2) = √π` in the complex Gamma function; this is `Complex.Gamma_one_half_eq_sqrt`. -/
+theorem legendre_Gamma_one_half : Gamma (1 / 2 : ℂ) = (Real.sqrt π : ℂ) :=
+  Complex.Gamma_one_half_eq_sqrt
 
 /-- `Γ(3/2) = √π/2`. -/
 theorem legendre_Gamma_three_halves : Gamma (3 / 2 : ℂ) = (Real.sqrt π : ℂ)/2 := by
@@ -169,10 +170,23 @@ regularity hypothesis is needed for `𝖯`. -/
 def ferrersEven (ν μ : ℂ) (x : ℝ) : ℂ :=
   (1-(x:ℂ)^2)^(-μ/2)*regularizedGaussHypergeometric (-(ν+μ)/2) ((ν-μ+1)/2) (1/2) ((x:ℂ)^2)
 
+/-- The defining equation of `ferrersEven`. -/
+theorem ferrersEven_def (ν μ : ℂ) (x : ℝ) :
+    ferrersEven ν μ x =
+      (1-(x:ℂ)^2)^(-μ/2)*regularizedGaussHypergeometric (-(ν+μ)/2) ((ν-μ+1)/2) (1/2) ((x:ℂ)^2) :=
+  rfl
+
 /-- The odd quadratic Ferrers solution `x (1-x²)^{-μ/2} 𝐅((1-ν-μ)/2, (ν-μ+2)/2; 3/2; x²)`. -/
 @[expose]
 def ferrersOdd (ν μ : ℂ) (x : ℝ) : ℂ :=
   (x:ℂ)*((1-(x:ℂ)^2)^(-μ/2)*regularizedGaussHypergeometric ((1-ν-μ)/2) ((ν-μ+2)/2) (3/2) ((x:ℂ)^2))
+
+/-- The defining equation of `ferrersOdd`. -/
+theorem ferrersOdd_def (ν μ : ℂ) (x : ℝ) :
+    ferrersOdd ν μ x =
+      (x:ℂ)*((1-(x:ℂ)^2)^(-μ/2)*regularizedGaussHypergeometric ((1-ν-μ)/2) ((ν-μ+2)/2) (3/2)
+        ((x:ℂ)^2)) :=
+  rfl
 
 /-- `1-x²` lies in the slit plane for `x ∈ (-1,1)`. -/
 theorem ferrers_one_sub_sq_mem_slitPlane {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) : 1-(x:ℂ)^2 ∈

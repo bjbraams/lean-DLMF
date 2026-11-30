@@ -45,12 +45,21 @@ namespace DLMF.AsymptoticApproximations
   dlmf 2.11.E1]
 def cosRationalIntegral (m : ℝ) : ℝ := ∫ t in (0 : ℝ)..π, Real.cos (m * t) / (t ^ 2 + 1)
 
+/-- The defining formula of `cosRationalIntegral`. -/
+theorem cosRationalIntegral_def (m : ℝ) :
+    cosRationalIntegral m = ∫ t in (0 : ℝ)..π, Real.cos (m * t) / (t ^ 2 + 1) := rfl
+
 /-- The coefficients `q_s(t) = (-1)^{s+1} h^{(2s-1)}(t)`, `h(t) = 1/(t² + 1)`, of the expansion
 2.11.2 obtained by repeated integration by parts (DLMF 2.11.2–2.11.3). -/
 @[expose,
   dlmf 2.11.E2]
 def cosRationalCoeff (s : ℕ) (t : ℝ) : ℝ :=
   (-1) ^ (s + 1) * iteratedDeriv (2 * s - 1) (fun t : ℝ => 1 / (t ^ 2 + 1)) t
+
+/-- The defining formula of `cosRationalCoeff`. -/
+theorem cosRationalCoeff_def (s : ℕ) (t : ℝ) :
+    cosRationalCoeff s t =
+      (-1) ^ (s + 1) * iteratedDeriv (2 * s - 1) (fun t : ℝ => 1 / (t ^ 2 + 1)) t := rfl
 
 /-- DLMF 2.11.16: `c(θ) = (2(1 + e^{iθ} + i(θ - π)))^{1/2}`, with the branch continuous for
 `-π < θ < 3π` and `c(θ) ∼ π - θ` as `θ → π`; it is written as
@@ -62,6 +71,11 @@ def stokesC (θ : ℝ) : ℂ :=
   ((π - θ : ℝ) : ℂ) *
     (2 * (1 + Complex.exp (I * θ) + I * (θ - π)) / ((π - θ : ℝ) : ℂ) ^ 2) ^ (1 / 2 : ℂ)
 
+/-- The defining formula of `stokesC`. -/
+theorem stokesC_def (θ : ℝ) :
+    stokesC θ = ((π - θ : ℝ) : ℂ) *
+      (2 * (1 + Complex.exp (I * θ) + I * (θ - π)) / ((π - θ : ℝ) : ℂ) ^ 2) ^ (1 / 2 : ℂ) := rfl
+
 /-- DLMF 2.11.14:
 `a₂(θ, α) = (6α² - 6α + 1)/12 - α/(1 + e^{iθ}) + 1/(1 + e^{iθ})²`. -/
 @[expose,
@@ -69,6 +83,11 @@ def stokesC (θ : ℝ) : ℂ :=
 def stokesA2 (θ : ℝ) (α : ℂ) : ℂ :=
   (6 * α ^ 2 - 6 * α + 1) / 12 - α / (1 + Complex.exp (I * θ)) +
     1 / (1 + Complex.exp (I * θ)) ^ 2
+
+/-- The defining formula of `stokesA2`. -/
+theorem stokesA2_def (θ : ℝ) (α : ℂ) :
+    stokesA2 θ α = (6 * α ^ 2 - 6 * α + 1) / 12 - α / (1 + Complex.exp (I * θ)) +
+      1 / (1 + Complex.exp (I * θ)) ^ 2 := rfl
 
 /-- DLMF 2.11.17: given the coefficients `a_{2s}(θ, α)` of 2.11.13 (here `a s θ α`),
 `h_{2s}(θ, α) = e^{iα(π-θ)}/(1 + e^{-iθ}) a_{2s}(θ, α)
@@ -79,6 +98,12 @@ def stokesH (a : ℕ → ℝ → ℂ → ℂ) (s : ℕ) (θ : ℝ) (α : ℂ) : 
   Complex.exp (I * α * (π - θ)) / (1 + Complex.exp (-(I * θ))) * a s θ α +
     (-1) ^ (s + 1) * I * ((2 * s - 1)‼ : ℂ) / stokesC θ ^ (2 * s + 1)
 
+/-- The defining formula of `stokesH`. -/
+theorem stokesH_def (a : ℕ → ℝ → ℂ → ℂ) (s : ℕ) (θ : ℝ) (α : ℂ) :
+    stokesH a s θ α =
+      Complex.exp (I * α * (π - θ)) / (1 + Complex.exp (-(I * θ))) * a s θ α +
+      (-1) ^ (s + 1) * I * ((2 * s - 1)‼ : ℂ) / stokesC θ ^ (2 * s + 1) := rfl
+
 /-- DLMF 2.11.30: the terms
 `a_n = e^{-z/2}/(z^{n-κ} n!) (μ² - (κ - 1/2)²)(μ² - (κ - 3/2)²)⋯(μ² - (κ - n + 1/2)²)`
 of the expansion 2.11.29 of `W_{κ,μ}(z)` (principal power). -/
@@ -87,6 +112,11 @@ of the expansion 2.11.29 of `W_{κ,μ}(z)` (principal power). -/
 def whittakerTerm (κ μ z : ℂ) (n : ℕ) : ℂ :=
   Complex.exp (-z / 2) / (z ^ ((n : ℂ) - κ) * n.factorial) *
     ∏ k ∈ Finset.Icc 1 n, (μ ^ 2 - (κ - k + 1 / 2) ^ 2)
+
+/-- The defining formula of `whittakerTerm`. -/
+theorem whittakerTerm_def (κ μ z : ℂ) (n : ℕ) :
+    whittakerTerm κ μ z n = Complex.exp (-z / 2) / (z ^ ((n : ℂ) - κ) * n.factorial) *
+      ∏ k ∈ Finset.Icc 1 n, (μ ^ 2 - (κ - k + 1 / 2) ^ 2) := rfl
 
 /-- DLMF 2.11.32 (a variant of Levin's transformation): for terms `a_j` with partial sums
 `s_j = a_0 + ⋯ + a_j`,
@@ -99,5 +129,13 @@ def levinTransform (a : ℕ → ℂ) (n : ℕ) : ℂ :=
       ((∑ k ∈ Finset.range (j + 1), a k) / a (j + 1))) /
     ∑ j ∈ Finset.range (n + 1), (-1) ^ j * (n.choose j : ℂ) * ((j + 1 : ℂ) ^ ((n : ℤ) - 1)) /
       a (j + 1)
+
+/-- The defining formula of `levinTransform`. -/
+theorem levinTransform_def (a : ℕ → ℂ) (n : ℕ) :
+    levinTransform a n =
+      (∑ j ∈ Finset.range (n + 1), (-1) ^ j * (n.choose j : ℂ) * ((j + 1 : ℂ) ^ ((n : ℤ) - 1)) *
+      ((∑ k ∈ Finset.range (j + 1), a k) / a (j + 1))) /
+      ∑ j ∈ Finset.range (n + 1), (-1) ^ j * (n.choose j : ℂ) * ((j + 1 : ℂ) ^ ((n : ℤ) - 1)) /
+      a (j + 1) := rfl
 
 end DLMF.AsymptoticApproximations

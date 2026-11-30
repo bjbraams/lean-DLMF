@@ -33,6 +33,7 @@ public import DLMF.Bessel.BesselIntegral
 public import DLMF.Bessel.Elementary
 public import DLMF.Bessel.KIntegrals
 public import DLMF.Bessel.KIntegralRep
+public import DLMF.Bessel.KIntegralKernel
 public import DLMF.Bessel.IntegralTransforms
 public import DLMF.Bessel.RayIntegrals
 public import DLMF.Bessel.LaplaceTransform
@@ -47,6 +48,7 @@ public import DLMF.Bessel.AlternatingQuadraticSum
 public import DLMF.Bessel.ModifiedComparison
 public import DLMF.Bessel.ModifiedComparison.Asymptotics
 public import DLMF.Bessel.NeumannSeries
+public import DLMF.Bessel.NeumannExpansions
 public import DLMF.Bessel.ProductIntegral
 public import DLMF.Bessel.Schlafli
 public import DLMF.Bessel.SecondKind

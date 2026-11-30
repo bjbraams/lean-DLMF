@@ -5,11 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.SpectralExistence
 public import Mathlib.RingTheory.Polynomial.Hermite.Basic
-public import DLMFMathlib.Analysis.ODE.Oscillation
-public import DLMF.Mathieu.Properties
-public import DLMF.Mathieu.SpectralContinuity
+public import DLMF.Mathieu.Basic.Functions
+import DLMFMathlib.Analysis.ODE.Oscillation
+import DLMF.Mathieu.SpectralContinuity
+import DLMF.Mathieu.SturmBridge
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMFMathlib.Analysis.ODE.SturmSpectrum
+import Mathlib.Analysis.Calculus.Deriv.Linear
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-!
 # Zeros of the Mathieu functions

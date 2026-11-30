@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
 public import DLMF.GeneralizedHypergeometric.Basic.BilateralAndBarnes
-public import DLMF.Hypergeometric.Basic.GaussSeries
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Generalized hypergeometric series and the principal value (DLMF §16.2)
@@ -207,7 +207,7 @@ theorem regularizedGeneralizedHypergeometric_eq_series_of_terminates {a b : Mult
 
 /-- Scalar ordinary and regularized multilinear series differ by the same fixed
 nonzero Gamma product, so all convergence radii agree for regular bottoms. -/
-theorem genScalarSeries_eq_gamma_smul {a b : Multiset ℂ} (hb : LowerParametersRegular b) :
+theorem generalizedScalarSeries_eq_gamma_smul {a b : Multiset ℂ} (hb : LowerParametersRegular b) :
     FormalMultilinearSeries.ofScalars ℂ (generalizedHypergeometricCoeff a b) =
       gammaProduct b • Complex.regularizedHGFunSeries a b := by
   have hc : generalizedHypergeometricCoeff a b =

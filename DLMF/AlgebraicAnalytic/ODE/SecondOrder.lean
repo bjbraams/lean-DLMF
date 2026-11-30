@@ -6,12 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.ODE.Basic
-public import DLMFMathlib.Analysis.ODE.EntireLinear
-public import DLMFMathlib.Analysis.ODE.BallLinear
-public import TauCeti.Analysis.Complex.Conformal.RiemannMapping.Normalization
-public import Mathlib.Analysis.Complex.HasPrimitives
-public import TauCeti.Analysis.Complex.Conformal.Inverse.Function
+import DLMFMathlib.Analysis.ODE.EntireLinear
+import DLMFMathlib.Analysis.ODE.BallLinear
+import TauCeti.Analysis.Complex.Conformal.RiemannMapping.Normalization
+import Mathlib.Analysis.Complex.HasPrimitives
+import TauCeti.Analysis.Complex.Conformal.Inverse.Function
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import DLMFMathlib.Analysis.ODE.Wronskian
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 
 /-!
 # Linear second-order differential equations (DLMF §§1.13(i)–1.13(iii))

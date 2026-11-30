@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Integral.LogarithmicSquareRootKernel
-public import Mathlib.Analysis.Asymptotics.Ring
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import DLMFMathlib.Analysis.Integral.LogarithmicSquareRootKernel
 
 /-!
 # Regularization of a pair of square roots
@@ -26,6 +28,11 @@ namespace MeasureTheory.SquareRootPairRegularization
 
 /-- The numerator obtained by removing the zero-node limit of a pair-root kernel. -/
 def numerator (x y t : ℝ) : ℝ := 1 - t / (√(t + x) * √(t + y))
+
+/-- The defining formula of `numerator`. -/
+theorem numerator_def (x y t : ℝ) :
+    numerator x y t = 1 - t / (√(t + x) * √(t + y)) := by
+  unfold numerator; rfl
 
 /-- The arithmetic mean controls the regularized pair-root numerator. -/
 theorem numerator_bounds {x y t : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 < t) :
@@ -50,6 +57,11 @@ theorem numerator_bounds {x y t : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 < t
 
 /-- The regularized pair-root kernel with positive outer parameters. -/
 def kernel (x y z p t : ℝ) : ℝ := numerator x y t / (√(t + z) * (t + p))
+
+/-- The defining formula of `kernel`. -/
+theorem kernel_def (x y z p t : ℝ) :
+    kernel x y z p t = numerator x y t / (√(t + z) * (t + p)) := by
+  unfold kernel; rfl
 
 /-- A rational profile majorizes the regularized pair-root kernel. -/
 theorem kernel_bounds {x y z p t : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)

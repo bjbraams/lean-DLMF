@@ -6,19 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Fourier endpoint expansions with an integrable highest derivative
 
 Olver, *Asymptotics and Special Functions*, Chapter 3, §5,
-pp. 74–76, synopsis O-3.04. Lower derivatives have finite endpoint limits,
+pp. 74–76. Lower derivatives have finite endpoint limits,
 while the highest derivative is only integrable and piecewise continuous.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory Complex Asymptotics
 open scoped Topology
@@ -26,7 +24,7 @@ open scoped Topology
 namespace Asymptotics
 
 /-- Exact finite-endpoint expansion and little-oh remainder under an integrable highest
-piecewise continuous derivative. Olver, Chapter 3, §5, synopsis O-3.04. -/
+piecewise continuous derivative. Olver, Chapter 3, §5. -/
 theorem fourier_endpoint_expansion_of_integrable_highestDerivative
     {a b : ℝ} (hab : a < b) (D : ℕ → ℝ → ℂ) (N : ℕ)
     (singular : Finset ℝ)
@@ -48,7 +46,7 @@ theorem fourier_endpoint_expansion_of_integrable_highestDerivative
   sorry
 
 /-- The half-line endpoint expansion preserves an ordinary conditional cutoff integral.
-Olver, Chapter 3, §5, synopsis O-3.04. No absolute integrability of lower derivatives is
+Olver, Chapter 3, §5. No absolute integrability of lower derivatives is
 assumed. Their endpoint contributions at infinity vanish by explicit hypotheses. -/
 theorem exists_fourier_halfLine_expansion_of_integrable_highestDerivative
     (a : ℝ) (D : ℕ → ℝ → ℂ) (N : ℕ) (singular : Finset ℝ)

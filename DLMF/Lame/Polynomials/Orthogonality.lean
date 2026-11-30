@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Lame.Polynomials.Basic
-public import DLMF.Lame.Polynomials.DifferentialEquation
+import DLMF.Lame.Polynomials.DifferentialEquation.GreenIdentities
 
 /-!
 # Lamé polynomials: orthogonality and completeness (DLMF §29.14)

@@ -5,13 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.Transforms.Laplace
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-public import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
-public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import DLMF.AlgebraicAnalytic.Transforms.Laplace
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
-public import DLMFMathlib.Analysis.Integral.Frullani
-public import TauCeti.Analysis.Complex.SlitPlane
+public import DLMF.AlgebraicAnalytic.Transforms.Basic
+import DLMFMathlib.Analysis.Integral.Frullani
+import TauCeti.Analysis.Complex.SlitPlane
 
 /-!
 # Elementary Laplace transforms (DLMF Table 1.14.4)
@@ -182,16 +183,22 @@ theorem laplaceTransform_exp_neg_sub_exp_neg {a b s : ℂ} (hab : a ≠ b) (ha :
   field_simp
   ring
 
+/-- If `|ℑa| < ℜs`, then `ℜ(s - a i) > 0`. -/
+theorem re_sub_mul_I_pos {a s : ℂ} (hs : |a.im| < s.re) : 0 < (s - a * I).re := by
+  simp only [sub_re, mul_I_re]
+  linarith [neg_le_abs a.im]
+
+/-- If `|ℑa| < ℜs`, then `ℜ(s + a i) > 0`. -/
+theorem re_sub_neg_mul_I_pos {a s : ℂ} (hs : |a.im| < s.re) : 0 < (s - -(a * I)).re := by
+  simp only [sub_re, neg_re, mul_I_re]
+  linarith [le_abs_self a.im]
+
 /-- DLMF Table 1.14.4, row 8: `sin(at) ↦ a/(s² + a²)`, `ℜs > |ℑa|`. -/
 @[dlmf 1.14.T4]
 theorem laplaceTransform_sin {a s : ℂ} (hs : |a.im| < s.re) :
     laplaceTransform (fun t => Complex.sin (a * t)) s = a / (s ^ 2 + a ^ 2) := by
-  have hp : 0 < (s - (-(a * I))).re := by
-    simp only [sub_re, neg_re, mul_I_re]
-    linarith [le_abs_self a.im, neg_le_abs a.im]
-  have hq : 0 < (s - (a * I)).re := by
-    simp only [sub_re, mul_I_re]
-    linarith [le_abs_self a.im, neg_le_abs a.im]
+  have hp : 0 < (s - (-(a * I))).re := re_sub_neg_mul_I_pos hs
+  have hq : 0 < (s - (a * I)).re := re_sub_mul_I_pos hs
   have hp0 : s - (-(a * I)) ≠ 0 := fun h => by simp [h] at hp
   have hq0 : s - (a * I) ≠ 0 := fun h => by simp [h] at hq
   have hd : s ^ 2 + a ^ 2 ≠ 0 := by
@@ -236,12 +243,8 @@ theorem laplaceTransform_sin {a s : ℂ} (hs : |a.im| < s.re) :
 @[dlmf 1.14.T4]
 theorem laplaceTransform_cos {a s : ℂ} (hs : |a.im| < s.re) :
     laplaceTransform (fun t => Complex.cos (a * t)) s = s / (s ^ 2 + a ^ 2) := by
-  have hp : 0 < (s - ((a * I))).re := by
-    simp only [sub_re, mul_I_re]
-    linarith [le_abs_self a.im, neg_le_abs a.im]
-  have hq : 0 < (s - (-(a * I))).re := by
-    simp only [sub_re, neg_re, mul_I_re]
-    linarith [le_abs_self a.im, neg_le_abs a.im]
+  have hp : 0 < (s - (a * I)).re := re_sub_mul_I_pos hs
+  have hq : 0 < (s - (-(a * I))).re := re_sub_neg_mul_I_pos hs
   have hp0 : s - ((a * I)) ≠ 0 := fun h => by simp [h] at hp
   have hq0 : s - (-(a * I)) ≠ 0 := fun h => by simp [h] at hq
   have hd : s ^ 2 + a ^ 2 ≠ 0 := by
@@ -335,12 +338,8 @@ theorem laplaceTransform_cosh {a s : ℂ} (hs : |a.re| < s.re) :
 @[dlmf 1.14.T4]
 theorem laplaceTransform_mul_sin {a s : ℂ} (hs : |a.im| < s.re) :
     laplaceTransform (fun t => t * Complex.sin (a * t)) s = 2 * a * s / (s ^ 2 + a ^ 2) ^ 2 := by
-  have hp : 0 < (s - (-(a * I))).re := by
-    simp only [sub_re, neg_re, mul_I_re]
-    linarith [le_abs_self a.im, neg_le_abs a.im]
-  have hq : 0 < (s - (a * I)).re := by
-    simp only [sub_re, mul_I_re]
-    linarith [le_abs_self a.im, neg_le_abs a.im]
+  have hp : 0 < (s - (-(a * I))).re := re_sub_neg_mul_I_pos hs
+  have hq : 0 < (s - (a * I)).re := re_sub_mul_I_pos hs
   have hp0 : s - (-(a * I)) ≠ 0 := fun h => by simp [h] at hp
   have hq0 : s - (a * I) ≠ 0 := fun h => by simp [h] at hq
   have hd : s ^ 2 + a ^ 2 ≠ 0 := by
@@ -386,12 +385,8 @@ theorem laplaceTransform_mul_sin {a s : ℂ} (hs : |a.im| < s.re) :
 theorem laplaceTransform_mul_cos {a s : ℂ} (hs : |a.im| < s.re) :
     laplaceTransform (fun t => t * Complex.cos (a * t)) s =
       (s ^ 2 - a ^ 2) / (s ^ 2 + a ^ 2) ^ 2 := by
-  have hp : 0 < (s - ((a * I))).re := by
-    simp only [sub_re, mul_I_re]
-    linarith [le_abs_self a.im, neg_le_abs a.im]
-  have hq : 0 < (s - (-(a * I))).re := by
-    simp only [sub_re, neg_re, mul_I_re]
-    linarith [le_abs_self a.im, neg_le_abs a.im]
+  have hp : 0 < (s - (a * I)).re := re_sub_mul_I_pos hs
+  have hq : 0 < (s - (-(a * I))).re := re_sub_neg_mul_I_pos hs
   have hp0 : s - ((a * I)) ≠ 0 := fun h => by simp [h] at hp
   have hq0 : s - (-(a * I)) ≠ 0 := fun h => by simp [h] at hq
   have hd : s ^ 2 + a ^ 2 ≠ 0 := by

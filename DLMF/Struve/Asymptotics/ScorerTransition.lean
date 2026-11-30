@@ -7,21 +7,18 @@ module
 
 public import DLMF.Struve.AngerWeber.IntegralAndSeries
 public import DLMF.Airy.Scorer.ShiftedMoments
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import DLMFMathlib.Analysis.Analytic.RealSaddleMap
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Analytic.Order
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The uniform Anger–Scorer cubic transition
 
 Olver, *Asymptotics and Special Functions*, Chapter 9, §§12–13,
-pp. 352–360, synopsis O-9.14. The canonical associated Anger function is
+pp. 352–360. The canonical associated Anger function is
 used directly. The even centered Scorer moments retain the positive error majorant.
 
 The exact increasing cubic coordinate has an analytic inverse germ at every saddle,

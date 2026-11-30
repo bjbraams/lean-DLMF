@@ -6,9 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Core.Basic
-public import DLMFMathlib.Analysis.ContinuedFraction.Convergence
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
-public import Mathlib.Analysis.SpecialFunctions.Exponential
+import DLMFMathlib.Analysis.ContinuedFraction.Convergence
+import DLMFMathlib.Analysis.ContinuedFraction.ConvergenceCriteria
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Algebra.ContinuedFractions.Translations
 
 /-!
 # Continued fractions with odd partial denominators
@@ -50,6 +51,10 @@ namespace DLMF.Elementary
 @[expose]
 def oddFactorialProd (k : ℕ) : ℕ := ∏ i ∈ range k, (2 * i + 1)
 
+/-- The defining equation of `oddFactorialProd`. -/
+theorem oddFactorialProd_def (k : ℕ) :
+    oddFactorialProd k = ∏ i ∈ range k, (2 * i + 1) := rfl
+
 /-- The odd products are positive. -/
 theorem oddFactorialProd_pos (k : ℕ) : 0 < oddFactorialProd k :=
   Finset.prod_pos fun i _ => by omega
@@ -87,10 +92,18 @@ private lemma oddFactorialProd_le_add (k m : ℕ) (hm : 1 ≤ m) :
 @[expose]
 def oddFractionTerm (c : ℂ) (k m : ℕ) : ℂ := (c / 2) ^ m / (m ! * oddFactorialProd (k + m))
 
+/-- The defining equation of `oddFractionTerm`. -/
+theorem oddFractionTerm_def (c : ℂ) (k m : ℕ) :
+    oddFractionTerm c k m = (c / 2) ^ m / (m ! * oddFactorialProd (k + m)) := rfl
+
 /-- The entire backward solution `w_k(c) = ∑ₘ (c/2)^m / (m! · 1·3···(2k+2m-1))` of the
 recurrence `w_k = (2k+1) w_{k+1} + c w_{k+2}`; for `c = -z²` it is `z^{1-k} j_{k-1}(z)`. -/
 @[expose]
 def oddFractionTail (c : ℂ) (k : ℕ) : ℂ := ∑' m, oddFractionTerm c k m
+
+/-- The defining equation of `oddFractionTail`. -/
+theorem oddFractionTail_def (c : ℂ) (k : ℕ) :
+    oddFractionTail c k = ∑' m, oddFractionTerm c k m := rfl
 
 /-- Termwise bound by the exponential series. -/
 private lemma norm_oddFractionTerm_le (c : ℂ) (k m : ℕ) :

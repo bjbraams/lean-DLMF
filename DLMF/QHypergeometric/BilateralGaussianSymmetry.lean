@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BilateralGaussianLimit
-public import DLMF.QHypergeometric.BilateralContinuity
+public import DLMF.QHypergeometric.BilateralGaussianTransformation
+public import DLMF.QHypergeometric.Transformations
+import DLMF.QHypergeometric.BilateralGaussianLimit
+import DLMF.QHypergeometric.BilateralContinuity
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Topology.Algebra.Module.PerfectSpace
+import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 /-!
 # Pair symmetry of the bilateral Gaussian transformation

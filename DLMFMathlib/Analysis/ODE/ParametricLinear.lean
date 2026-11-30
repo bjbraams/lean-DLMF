@@ -6,15 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Normed.Operator.Basic
-public import Mathlib.Topology.EMetricSpace.Lipschitz
-public import Mathlib.Topology.ContinuousOn
 
 import Mathlib.Analysis.ODE.ExistUnique
 import TauCeti.Analysis.ODE.DysonSeries
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Tactic.FunProp
 
 /-!
 # Continuous families of affine linear differential equations

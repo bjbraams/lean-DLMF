@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.NineJ
-public import DLMF.WignerSymbols.SixJ
+public import DLMF.WignerSymbols.Basic.Definitions
 
 /-!
 # Clebsch–Gordan overlaps and recoupling normalizations
@@ -14,6 +13,13 @@ public import DLMF.WignerSymbols.SixJ
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
 §§5.4, 6.1 and 7.2. Fixed magnetic labels give explicit finite overlaps
 with the canonical real Clebsch–Gordan phase convention.
+
+## Main results
+
+* `sum_four_clebschGordan_eq_wigner6j`: the three-spin recoupling overlap at a fixed total magnetic
+  label, Rao–Lakshminarayanan (6.1)–(6.16).
+* `sum_six_clebschGordan_eq_wigner9j`: the four-spin recoupling overlap is independent of the chosen
+  total projection, Rao–Lakshminarayanan (7.19)–(7.36).
 -/
 
 public noncomputable section
@@ -21,7 +27,7 @@ open Finset
 namespace DLMF.WignerSymbols
 
 /-- The three-spin recoupling overlap at a fixed total magnetic label,
-Rao–Lakshminarayanan (6.1)–(6.16), synopses RL-6.01–02. -/
+Rao–Lakshminarayanan (6.1)–(6.16). -/
 theorem sum_four_clebschGordan_eq_wigner6j (j₁ j₂ j₃ J e f M : ℚ)
     (h₁ : IsTriad j₁ j₂ e) (h₂ : IsTriad e j₃ J)
     (h₃ : IsTriad j₂ j₃ f) (h₄ : IsTriad j₁ f J) (hM : IsProjection J M) :
@@ -35,7 +41,7 @@ theorem sum_four_clebschGordan_eq_wigner6j (j₁ j₂ j₃ J e f M : ℚ)
   sorry
 
 /-- The four-spin recoupling overlap is independent of the chosen total projection,
-Rao–Lakshminarayanan (7.19)–(7.36), synopsis RL-7.04. -/
+Rao–Lakshminarayanan (7.19)–(7.36). -/
 theorem sum_six_clebschGordan_eq_wigner9j (a b c d e f g h i M : ℚ)
     (hab : IsTriad a b c) (hde : IsTriad d e f) (hcf : IsTriad c f i)
     (had : IsTriad a d g) (hbe : IsTriad b e h) (hgh : IsTriad g h i)

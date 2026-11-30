@@ -5,9 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.ProductIntegral
-public import DLMF.OrthogonalPolynomials.HahnMoments
-public import DLMF.Hypergeometric.FiniteConvolution
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Bessel.ProductIntegral
+import DLMF.OrthogonalPolynomials.HahnMoments
+import DLMF.Hypergeometric.FiniteConvolution
+import DLMF.Gamma.MellinBarnes
+import DLMF.Gamma.VerticalBounds
+import DLMF.Hypergeometric.Basic.CutPlane
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+
 /-!
 # Tilted Gamma moments and Meixner–Pollaczek orthogonality
 
@@ -53,6 +60,10 @@ namespace DLMF.OrthogonalPolynomials.PollaczekMoments
 @[expose]
 def pairHalf (a b : ℝ) (y : ℝ) : ℂ :=
   Gamma ((a:ℂ)+I*(y/2)) * Gamma ((b:ℂ)-I*(y/2))
+
+/-- `pairHalf` unfolds to its defining formula. -/
+theorem pairHalf_def (a b : ℝ) (y : ℝ) :
+    pairHalf a b y = Gamma ((a:ℂ)+I*(y/2)) * Gamma ((b:ℂ)-I*(y/2)) := rfl
 /-- The rescaled Gamma pair is continuous for positive real parameters. -/
 theorem pairHalf_continuous {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     Continuous (pairHalf a b) := by
@@ -290,16 +301,32 @@ open DLMF.Hypergeometric
 @[expose]
 def weight (lam θ : ℝ) (x : ℝ) : ℂ :=
   Gamma ((lam:ℂ)+I*x)*Gamma ((lam:ℂ)-I*x)*exp (θ*x)
+
+/-- `weight` unfolds to its defining formula. -/
+theorem weight_def (lam θ : ℝ) (x : ℝ) :
+    weight lam θ x = Gamma ((lam:ℂ)+I*x)*Gamma ((lam:ℂ)-I*x)*exp (θ*x) := rfl
 /-- The positive scale in the tilted Gamma transform. -/
 @[expose]
 def scale (θ : ℝ) : ℂ := (2*Real.cos (θ/2):ℝ)
+
+/-- `scale` unfolds to its defining formula. -/
+theorem scale_def (θ : ℝ) :
+    scale θ = (2*Real.cos (θ/2):ℝ) := rfl
 /-- The phase in the tilted Gamma transform. -/
 @[expose]
 def phase (θ : ℝ) : ℂ := exp (I*θ/2)
+
+/-- `phase` unfolds to its defining formula. -/
+theorem phase_def (θ : ℝ) :
+    phase θ = exp (I*θ/2) := rfl
 /-- The reversed rising-factorial moment. -/
 @[expose]
 def reversedMoment (lam θ : ℝ) (j : ℕ) : ℂ :=
   2*π*Gamma (2*(lam:ℂ)+j)*exp (-I*θ*j/2) / scale θ^(2*(lam:ℂ)+j)
+
+/-- `reversedMoment` unfolds to its defining formula. -/
+theorem reversedMoment_def (lam θ : ℝ) (j : ℕ) :
+    reversedMoment lam θ j = 2*π*Gamma (2*(lam:ℂ)+j)*exp (-I*θ*j/2) / scale θ^(2*(lam:ℂ)+j) := rfl
 /-- The transform scale does not vanish inside the convergence strip. -/
 theorem scale_ne_zero {θ : ℝ} (hθ : |θ| < π) : scale θ ≠ 0 := by
   apply ofReal_ne_zero.mpr
@@ -344,6 +371,12 @@ theorem mixed_moment {lam θ : ℝ} (hlam : 0 < lam) (hθ : |θ| < π) (k j : �
 def poly (lam θ : ℝ) (n : ℕ) (x : ℝ) : ℂ :=
   ∑ k ∈ Finset.range (n+1), ((-1:ℂ)^k*n.choose k/pochhammer (2*(lam:ℂ)) k)*
     (scale θ / phase θ)^k * pochhammer ((lam:ℂ)+I*x) k
+
+/-- `poly` unfolds to its defining formula. -/
+theorem poly_def (lam θ : ℝ) (n : ℕ) (x : ℝ) :
+    poly lam θ n x =
+      ∑ k ∈ Finset.range (n+1), ((-1:ℂ)^k*n.choose k/pochhammer (2*(lam:ℂ)) k)*
+          (scale θ / phase θ)^k * pochhammer ((lam:ℂ)+I*x) k := rfl
 /-- Absolute integrability of every polynomial against a reversed rising factorial. -/
 theorem integrable_poly_basis {lam θ : ℝ} (hlam : 0 < lam) (hθ : |θ| < π) (n j : ℕ) :
     Integrable (fun x : ℝ => poly lam θ n x * pochhammer ((lam:ℂ)-I*x) j * weight lam θ x) := by
@@ -357,7 +390,7 @@ theorem integral_poly_basis {lam θ : ℝ} (hlam : 0 < lam) (hθ : |θ| < π) (n
     (∫ x : ℝ, poly lam θ n x * pochhammer ((lam:ℂ)-I*x) j * weight lam θ x) =
       reversedMoment lam θ j * pochhammer (-(j:ℂ)) n / pochhammer (2*(lam:ℂ)) n := by
   have hP (k : ℕ) : pochhammer (2*(lam:ℂ)) k ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; positivity)) k
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; positivity)) k
   have hr : phase θ ≠ 0 := Complex.exp_ne_zero _
   have hs := scale_ne_zero hθ
   have he : (fun x : ℝ => poly lam θ n x * pochhammer ((lam:ℂ)-I*x) j * weight lam θ x) =
@@ -477,7 +510,7 @@ theorem normalized_square {lam θ : ℝ} (hlam : 0 < lam) (hθ : |θ| < π) (n :
       (∫ x : ℝ, poly lam θ n x*poly lam θ n x*weight lam θ x) =
       2*π*Gamma (2*(lam:ℂ)+n)/(scale θ^(2*(lam:ℂ))*n.factorial) := by
   have hP : pochhammer (2*(lam:ℂ)) n ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; positivity)) n
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; positivity)) n
   have hf : (n.factorial:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
   have hs := scale_ne_zero hθ
   have hr : phase θ ≠ 0 := Complex.exp_ne_zero _

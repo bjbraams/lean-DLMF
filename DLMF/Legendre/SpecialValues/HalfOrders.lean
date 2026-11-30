@@ -5,7 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.SpecialValues.IntegerDegrees
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Hypergeometric.Clausen
+import DLMF.Legendre.Associated.QuadraticFerrers
+import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.Elementary.ElementaryValueTools
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.DiffEq
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Half-odd-integer-order Ferrers and Legendre functions

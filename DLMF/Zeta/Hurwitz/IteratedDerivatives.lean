@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Hurwitz.ValuesAndDerivatives
-public import DLMF.Zeta.Riemann
+public import DLMF.Zeta.Basic.Hurwitz
+public import DLMFMathlib.Analysis.EulerMaclaurin
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.Riemann
+import DLMF.Zeta.Hurwitz.SeriesAndContinuation
+import DLMF.Zeta.DirichletTest
 
 /-!
 # Higher `s`-derivatives of the Hurwitz zeta function

@@ -12,6 +12,7 @@ public import DLMF.Zeta.Polylog.LogarithmicExpansion
 public import DLMF.Zeta.Polylog.HypergeometricSeries
 
 public import DLMF.Zeta.Polylog.OrderAndRemovableLog
+public import DLMF.Zeta.Polylog.BBP
 
 /-!
 # Polylogarithms of complex order

@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.SeriesAndZeros
-public import DLMF.Theta.Products
-public import Mathlib.NumberTheory.ModularForms.DedekindEta
+public import DLMF.Theta.Basic.Definitions
+import DLMF.Theta.SeriesAndZeros
+import DLMF.Theta.Basic.Periodicity
+import DLMF.Elliptic.Basic.ThetaPeriodicity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Theta products, addition and Landen transformations
@@ -617,6 +620,10 @@ theorem jacobiThetaThreeTau_mul_watson (z w τ : ℂ) (hτ : 0 < τ.im) :
   dlmf 20.7.E15]
 def thetaLandenA (τ : ℂ) : ℂ := 1 / jacobiThetaFourNullTau (2 * τ)
 
+/-- The defining formula of `thetaLandenA`. -/
+theorem thetaLandenA_def (τ : ℂ) :
+    thetaLandenA τ = 1 / jacobiThetaFourNullTau (2 * τ) := rfl
+
 /-- DLMF 20.7.16: `θ₁(2z|2τ) = A θ₁(z|τ) θ₂(z|τ)`. -/
 @[dlmf 20.7.E16]
 theorem jacobiThetaOneTau_landen (z τ : ℂ) (hτ : 0 < τ.im) :
@@ -654,6 +661,12 @@ theorem jacobiThetaFourTau_landen (z τ : ℂ) (hτ : 0 < τ.im) :
   dlmf 20.7.E20]
 def thetaLandenB (τ : ℂ) : ℂ :=
   1 / (jacobiThetaThreeNullTau τ * jacobiThetaFourNullTau τ * jacobiThetaThreeTau (π / 4) τ)
+
+/-- The defining formula of `thetaLandenB`. -/
+theorem thetaLandenB_def (τ : ℂ) :
+    thetaLandenB τ =
+      1 / (jacobiThetaThreeNullTau τ * jacobiThetaFourNullTau τ * jacobiThetaThreeTau (π / 4) τ) :=
+  rfl
 
 /-- DLMF 20.7.21: `θ₁(4z|4τ) = B θ₁(z|τ) θ₁(π/4 - z|τ) θ₁(π/4 + z|τ) θ₂(z|τ)`. -/
 @[dlmf 20.7.E21]

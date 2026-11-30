@@ -6,10 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.BernoulliEuler.Basic.HigherOrder
-public import DLMF.BernoulliEuler.GeneratingFunctions
-public import DLMF.Combinatorics.Stirling
-public import Mathlib.NumberTheory.DirichletCharacter.Basic
-public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+import DLMF.BernoulliEuler.GeneratingFunctions
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
+import Mathlib.Analysis.Analytic.Binomial
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
 /-!
 # Higher-order Bernoulli and Euler polynomials

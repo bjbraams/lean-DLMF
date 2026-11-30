@@ -6,12 +6,16 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+public import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
 public import DLMF.OrthogonalPolynomials.Integrals.GegenbauerAndLegendre
 public import DLMF.OrthogonalPolynomials.Integrals.LaguerreAndHermite
+public import DLMF.OrthogonalPolynomials.Integrals.LaguerreFractional
 public import DLMF.OrthogonalPolynomials.Integrals.ConvolutionsAndFourier
+public import DLMF.OrthogonalPolynomials.Integrals.WeightedConvolutions
 public import DLMF.OrthogonalPolynomials.Integrals.BesselAndLaguerreTransforms
+public import DLMF.OrthogonalPolynomials.Integrals.HermiteFourier
 public import DLMF.OrthogonalPolynomials.Integrals.DoubleLaplaceAndGaussian
-
+public import DLMF.OrthogonalPolynomials.Integrals.AngularJacobiSums
 /-!
 # Integrals of classical orthogonal polynomials
 

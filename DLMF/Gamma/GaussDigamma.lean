@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Digamma
-public import DLMF.Gamma.Multiplication
+public import DLMF.Gamma.Basic.Digamma
+import TauCeti.Analysis.SpecialFunctions.Gamma.Multiplication
 
 /-!
 # Gauss's multiplication formula for the digamma function (AAR Theorem 1.2.7)
@@ -113,7 +113,7 @@ theorem digamma_sum_add_div {m : ℕ} (hm : 0 < m) {s : ℝ} (hs : 0 < s) :
       fun y => log ((2 * π) ^ ((m - 1 : ℝ) / 2)) + (1 / 2 - m * y) * log m +
         log (Gamma (m * y)) := by
     filter_upwards [Ioi_mem_nhds hs] with y hy
-    have hprod := Gamma_prod_add_div_of_pos hm hy
+    have hprod := _root_.Real.prod_Gamma_add_div hm y
     have hposP : 0 < ∏ k ∈ range m, Gamma (y + k / m) :=
       prod_pos fun k _ =>
         Gamma_pos_of_pos

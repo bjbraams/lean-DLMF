@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.MellinConvolution
-public import DLMFMathlib.Analysis.Fourier.L1Inversion
+public import Mathlib.Analysis.Fourier.FourierTransform
+public import Mathlib.Analysis.MellinTransform
+import DLMFMathlib.Analysis.MellinConvolution
+import DLMFMathlib.Analysis.Fourier.L1Inversion
+import Mathlib.Analysis.MellinInversion
 
 /-!
 # Mellin Parseval identities with weighted `L¹` hypotheses
@@ -27,7 +30,7 @@ assumption on the original functions is required.
   vertical lines.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set
 open scoped FourierTransform

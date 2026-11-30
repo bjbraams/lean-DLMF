@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Legendre.ZonalSeries
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.PartialFractions
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.PartialFractions
 
 /-!
 # Endpoint sum of the Legendre expansion coefficients

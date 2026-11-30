@@ -5,11 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.TaylorSeries
-public import DLMF.Gamma.Polygamma
+import Mathlib.Analysis.Complex.TaylorSeries
+import DLMF.Gamma.Polygamma
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
-public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Real.Pi.Bounds
+import DLMF.Gamma.SpecialValues
+import Mathlib.NumberTheory.ZetaValues
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Series expansions (DLMF §5.7)
@@ -203,7 +210,7 @@ theorem eq_zero_of_hasSum_pow {d : ℕ → ℂ} {r : ℝ} (hr : 0 < r) (h0 : d 0
       r_pos := ENNReal.coe_pos.mpr (by rw [← NNReal.coe_pos, hρ]; positivity)
       hasSum := fun {y} hy => by
         have hy' : ‖y‖ < r := by
-          rw [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm, ENNReal.coe_lt_coe] at hy
+          rw [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm, ENNReal.coe_lt_coe] at hy
           have : ‖y‖₊ < ρ := hy
           have : ‖y‖ < r / 2 := by exact_mod_cast this
           linarith
@@ -213,10 +220,6 @@ theorem eq_zero_of_hasSum_pow {d : ℕ → ℂ} {r : ℝ} (hr : 0 < r) (h0 : d 0
   have hd := (FormalMultilinearSeries.ofScalars_series_eq_zero ℂ).mp this
   exact congrFun hd n
 
-/-- `1/Γ` is entire. -/
-theorem differentiable_recip_Gamma' : Differentiable ℂ fun z : ℂ => (Complex.Gamma z)⁻¹ := by
-  simpa [one_div] using Complex.differentiable_one_div_Gamma
-
 /-- The constant Taylor coefficient of `1/Γ` at `0` vanishes. -/
 theorem recipGammaCoeff_zero : recipGammaCoeff 0 = 0 := by
   simp [recipGammaCoeff, Complex.Gamma_zero]
@@ -225,9 +228,11 @@ theorem recipGammaCoeff_zero : recipGammaCoeff 0 = 0 := by
 theorem hasSum_deriv_recipGamma (z : ℂ) :
     HasSum (fun k : ℕ => ((k : ℂ) + 1) * recipGammaCoeff (k + 1) * z ^ k)
       (deriv (fun w : ℂ => (Complex.Gamma w)⁻¹) z) := by
+  have hg : Differentiable ℂ fun w : ℂ => (Complex.Gamma w)⁻¹ := by
+    simpa [one_div] using Complex.differentiable_one_div_Gamma
   have hd : Differentiable ℂ (deriv fun w : ℂ => (Complex.Gamma w)⁻¹) := by
     simpa [iteratedDeriv_one] using
-      (differentiable_recip_Gamma'.contDiff (n := ⊤)).differentiable_iteratedDeriv 1
+      (hg.contDiff (n := ⊤)).differentiable_iteratedDeriv 1
         (by exact_mod_cast WithTop.coe_lt_top _)
   convert Complex.hasSum_taylorSeries_of_entire hd 0 z using 1
   funext k

@@ -6,7 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bailey
-public import DLMF.QHypergeometric.Convergence
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.Saalschutz
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Sears' transformation of a terminating balanced `₄φ₃` and its limits (DLMF 17.9)
@@ -59,11 +66,24 @@ def searsSum (q : ℂ) (n : ℕ) (x₁ x₂ x₃ y₁ y₂ y₃ : ℂ) : ℂ :=
     qPochhammer x₃ q k / (qPochhammer y₁ q k * qPochhammer y₂ q k * qPochhammer y₃ q k *
       qPochhammer q q k) * q ^ k
 
+/-- The defining formula of `searsSum`. -/
+theorem searsSum_def (q : ℂ) (n : ℕ) (x₁ x₂ x₃ y₁ y₂ y₃ : ℂ) :
+    searsSum q n x₁ x₂ x₃ y₁ y₂ y₃ =
+      ∑ k ∈ range (n + 1), qPochhammer (q⁻¹ ^ n) q k * qPochhammer x₁ q k * qPochhammer x₂ q k *
+          qPochhammer x₃ q k / (qPochhammer y₁ q k * qPochhammer y₂ q k * qPochhammer y₃ q k *
+            qPochhammer q q k) * q ^ k := rfl
+
 /-- The terminating `₃φ₂(q⁻ⁿ,x₁,x₂;y₁,y₂;q,z)` as a finite sum. -/
 @[expose]
 def phiSum (q : ℂ) (n : ℕ) (x₁ x₂ y₁ y₂ z : ℂ) : ℂ :=
   ∑ k ∈ range (n + 1), qPochhammer (q⁻¹ ^ n) q k * qPochhammer x₁ q k * qPochhammer x₂ q k /
     (qPochhammer y₁ q k * qPochhammer y₂ q k * qPochhammer q q k) * z ^ k
+
+/-- The defining formula of `phiSum`. -/
+theorem phiSum_def (q : ℂ) (n : ℕ) (x₁ x₂ y₁ y₂ z : ℂ) :
+    phiSum q n x₁ x₂ y₁ y₂ z =
+      ∑ k ∈ range (n + 1), qPochhammer (q⁻¹ ^ n) q k * qPochhammer x₁ q k * qPochhammer x₂ q k /
+          (qPochhammer y₁ q k * qPochhammer y₂ q k * qPochhammer q q k) * z ^ k := rfl
 
 namespace SearsTransformation
 

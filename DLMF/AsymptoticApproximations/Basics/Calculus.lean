@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Basics.OrderSymbols
-public import DLMFMathlib.Analysis.Asymptotics.IntegralPowerSeries
-public import Mathlib.Analysis.Calculus.Deriv.ZPow
+public import DLMF.AsymptoticApproximations.Basics.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMF.AsymptoticApproximations.Basics.OrderSymbols
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Termwise calculus of Poincaré expansions

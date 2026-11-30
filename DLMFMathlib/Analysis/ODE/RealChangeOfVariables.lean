@@ -6,37 +6,32 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import DLMFMathlib.Analysis.Calculus.SecondDerivative
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Real Liouville changes of variable and coordinate sensitivity
 
 Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 1.1,
-pp. 190–191, and Lemma 8.1, p. 214, synopsis O-6.01/O-6.11.
+pp. 190–191, and Lemma 8.1, p. 214.
 The Schwarzian is displayed in derivatives, avoiding a second definition of
 an already existing operator. Real coordinates require only `C³` regularity.
 Mathlib's second- and third-order
 composition formulas give the explicit Schwarzian chain rule.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set
 
 namespace Real
 
 /-- The real `C³` Schwarzian chain rule, with its complete explicit derivative formula.
-Olver, Chapter 6, Theorem 1.1, synopsis O-6.01. -/
+Olver, Chapter 6, Theorem 1.1. -/
 theorem schwarzian_quotient_comp {f g : ℝ → ℝ} {t : ℝ}
     (hf : ContDiffAt ℝ 3 f (g t)) (hg : ContDiffAt ℝ 3 g t)
     (hfg : deriv f (g t) ≠ 0) (hgt : deriv g t ≠ 0) :
@@ -56,7 +51,7 @@ theorem schwarzian_quotient_comp {f g : ℝ → ℝ} {t : ℝ}
 /-- The inverse-coordinate Liouville identity for a merely `C³` real coordinate.
 The positive amplitude `|x'|^(-1/2)` also handles orientation reversal; it differs
 from a fixed square-root choice only by a constant phase.
-Olver, Chapter 6, Theorem 1.1, pp. 190–191, synopsis O-6.01. -/
+Olver, Chapter 6, Theorem 1.1, pp. 190–191. -/
 theorem iteratedDeriv_liouville_inverse {x : ℝ → ℝ} {w f : ℝ → ℂ} {t : ℝ}
     (hx : ContDiffAt ℝ 3 x t) (hdx : deriv x t ≠ 0)
     (hw : ContDiffAt ℝ 2 w (x t)) (hode : iteratedDeriv 2 w (x t) = f (x t) * w (x t)) :
@@ -123,14 +118,11 @@ theorem iteratedDeriv_liouville_inverse {x : ℝ → ℝ} {w f : ℝ → ℂ} {t
     Complex.ofReal_pow, Complex.ofReal_ofNat, Complex.ofReal_one]
   ring
 
--- Keep the continuity premise in the public comparison API.
-set_option linter.unusedVariables false in
 /-- A bounded logarithmic derivative controls the multiplicative sensitivity of a
 positive coordinate, including the stronger exponential bounds and the source's
 rational bounds. Endpoints use within-interval derivatives.
-Olver, Chapter 6, Lemma 8.1, p. 214, synopsis O-6.11. -/
+Olver, Chapter 6, Lemma 8.1, p. 214. -/
 theorem exp_mul_le_of_abs_logDeriv_le {X X' : ℝ → ℝ} {a b K s t : ℝ}
-    (hX : ContinuousOn X (Icc a b))
     (hX' : ∀ x ∈ Icc a b, HasDerivWithinAt X (X' x) (Icc a b) x)
     (hpos : ∀ x ∈ Icc a b, 0 < X x) (hK : 0 ≤ K)
     (hbound : ∀ x ∈ Icc a b, |X' x / X x| ≤ K)

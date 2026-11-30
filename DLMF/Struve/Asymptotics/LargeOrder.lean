@@ -5,8 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Struve.Asymptotics.IntegratedExpansions
-public import DLMF.Struve.Asymptotics.ScaledPoisson
+public import DLMF.Struve.LargeOrderTools
+public import DLMF.Gamma.ComplexBinet
+public import DLMF.Struve.Basic.Functions
+public import DLMF.Core.Basic
+import DLMF.Struve.Representations.PoissonAndBarnesLoop
+import DLMF.Struve.Representations.Poisson
+import DLMF.Struve.SeriesAndEquations
+import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Large-order expansions of Struve functions (DLMF 11.6.5–11.6.9)
@@ -39,7 +46,7 @@ formula for the leading term of the Struve series.
 
 public noncomputable section
 
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
+open Complex Filter Set MeasureTheory Asymptotics DLMF
 
 open scoped Real Topology Nat
 
@@ -47,7 +54,7 @@ open DLMF.Core
 
 namespace DLMF.Struve
 
-open DLMF.Bessel DLMF.Airy
+open DLMF.Bessel
 
 section LargeOrder
 
@@ -468,8 +475,8 @@ end LargeOrder
 ~[sector (π-δ)] (fun ν => z/(π*ν*Real.sqrt 2)*exp (ν*(1+log z-log 2-log ν)))`. -/
 @[dlmf 11.6.E5]
 theorem struveH_large_order {z : ℂ} (hz : z ∈ slitPlane) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
-    (fun ν : ℂ => struveH ν z) ~[sector (π-δ)]
-        (fun ν => z/(π*ν*Real.sqrt 2)*exp (ν*(1+log z-log 2-log ν))) := by
+    (fun ν : ℂ => struveH ν z) ~[sector (π - δ)]
+        (fun ν => z / (π * ν * Real.sqrt 2) * exp (ν * (1 + log z - log 2 - log ν))) := by
   refine isEquivalent_of_struve_order_expansion (slitPlane_ne_zero hz) hδ hδπ ?_
   simpa [struveH] using struve_series_tail_isBigO (slitPlane_ne_zero hz) (by simp) hδ hδπ 1
     (fun ν => struveHCore ν z) (fun ν => hasSum_struveHCore ν z)
@@ -478,8 +485,8 @@ theorem struveH_large_order {z : ℂ} (hz : z ∈ slitPlane) {δ : ℝ} (hδ : 0
 ~[sector (π-δ)] (fun ν => z/(π*ν*Real.sqrt 2)*exp (ν*(1+log z-log 2-log ν)))`. -/
 @[dlmf 11.6.E5]
 theorem struveL_large_order {z : ℂ} (hz : z ∈ slitPlane) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
-    (fun ν : ℂ => struveL ν z) ~[sector (π-δ)]
-        (fun ν => z/(π*ν*Real.sqrt 2)*exp (ν*(1+log z-log 2-log ν))) := by
+    (fun ν : ℂ => struveL ν z) ~[sector (π - δ)]
+        (fun ν => z / (π * ν * Real.sqrt 2) * exp (ν * (1 + log z - log 2 - log ν))) := by
   refine isEquivalent_of_struve_order_expansion (slitPlane_ne_zero hz) hδ hδπ ?_
   have h := struve_series_tail_isBigO (slitPlane_ne_zero hz) (ε := 1) (by simp) hδ hδπ 1
     (fun ν => struveLCore ν z) (fun ν => by simpa using hasSum_struveLCore ν z)
@@ -488,10 +495,10 @@ theorem struveL_large_order {z : ℂ} (hz : z ∈ slitPlane) {δ : ℝ} (hδ : 0
 /-- Finite polynomial formula for the saddle-endpoint coefficients. -/
 @[expose]
 def struveScaledCoeff (lam : ℂ) (k : ℕ) : ℂ :=
-  (∑ j ∈ Finset.range (k+1), if k ≤ 2*j then
-    ((2*j).factorial:ℂ)/(j.factorial:ℂ) *
-      (∏ r ∈ Finset.range j, (Polynomial.X-Polynomial.C (1/2+r:ℂ))).coeff (2*j-k) /
-      lam^(2*j) else 0) / (k.factorial:ℂ)
+  (∑ j ∈ Finset.range (k + 1), if k ≤ 2 * j then
+    ((2 * j).factorial:ℂ) / (j.factorial:ℂ) *
+      (∏ r ∈ Finset.range j, (Polynomial.X - Polynomial.C (1 / 2 + r:ℂ))).coeff (2 * j - k) /
+      lam ^ (2 * j) else 0) / (k.factorial:ℂ)
 
 section StruveLOScaled
 
@@ -500,7 +507,7 @@ open Polynomial Metric
 /-- The polynomial `∏_{r<j} (X - (1/2 + r))` of `struveScaledCoeff`. -/
 @[expose]
 noncomputable def LargeOrder.halfShiftProduct (j : ℕ) : ℂ[X] :=
-  ∏ r ∈ Finset.range j, (Polynomial.X - Polynomial.C (1/2 + r : ℂ))
+  ∏ r ∈ Finset.range j, (Polynomial.X - Polynomial.C (1 / 2 + r : ℂ))
 
 /-- `deg P_j ≤ j`. -/
 theorem LargeOrder.natDegree_halfShiftProduct (j : ℕ) :
@@ -510,7 +517,7 @@ theorem LargeOrder.natDegree_halfShiftProduct (j : ℕ) :
 
 /-- `(ν - 1/2 choose j) = P_j(ν)/j!`. -/
 theorem LargeOrder.binomialCoeff_eq_eval (ν : ℂ) (j : ℕ) :
-    LargeOrder.binomialCoeff (ν - 1/2) j = (LargeOrder.halfShiftProduct j).eval ν /
+    LargeOrder.binomialCoeff (ν - 1 / 2) j = (LargeOrder.halfShiftProduct j).eval ν /
         (j.factorial : ℂ) := by
   unfold LargeOrder.binomialCoeff LargeOrder.halfShiftProduct
   rw [eval_prod]
@@ -528,7 +535,7 @@ noncomputable def LargeOrder.binomialPoly (μ : ℂ) (N : ℕ) : ℂ[X] :=
 /-- At `w = 1/ν`, `Q` is the sum of the binomial terms `(ν-1/2 choose j) (2j)!/(μν)^{2j}`. -/
 theorem LargeOrder.eval_binomialPoly (μ : ℂ) (N : ℕ) {ν : ℂ} (hν : ν ≠ 0) :
     (LargeOrder.binomialPoly μ N).eval ν⁻¹ = ∑ j ∈ Finset.range N,
-      LargeOrder.binomialCoeff (ν - 1/2) j * ((2 * j).factorial : ℂ) / (μ * ν) ^ (2 * j) := by
+      LargeOrder.binomialCoeff (ν - 1 / 2) j * ((2 * j).factorial : ℂ) / (μ * ν) ^ (2 * j) := by
   unfold LargeOrder.binomialPoly
   rw [eval_finsetSum]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -559,7 +566,7 @@ theorem LargeOrder.coeff_binomialPoly (μ : ℂ) {N k : ℕ} (hk : k < N) :
     rw [coeff_eq_zero_of_natDegree_lt
         ((LargeOrder.natDegree_halfShiftProduct j).trans_lt (by omega)), mul_zero]
   have hfe : ∀ j, f j = if k ≤ 2 * j then ((2 * j).factorial : ℂ) / (j.factorial : ℂ) *
-      (∏ r ∈ Finset.range j, (Polynomial.X - Polynomial.C (1/2 + r : ℂ))).coeff (2 * j - k) /
+      (∏ r ∈ Finset.range j, (Polynomial.X - Polynomial.C (1 / 2 + r : ℂ))).coeff (2 * j - k) /
       μ ^ (2 * j) else 0 := by
     intro j
     simp only [hf, coeff_C_mul, coeff_reflect]
@@ -579,7 +586,7 @@ theorem LargeOrder.coeff_binomialPoly (μ : ℂ) {N k : ℕ} (hk : k < N) :
 
 /-- The binomial terms reproduce the coefficients of DLMF 11.6.6–11.6.7 up to `O(ν^{-N})`. -/
 theorem LargeOrder.poly_bound (μ : ℂ) (N : ℕ) : ∃ B : ℝ, ∀ ν : ℂ, 1 ≤ ‖ν‖ →
-    ‖∑ j ∈ Finset.range N, LargeOrder.binomialCoeff (ν - 1/2) j * ((2 * j).factorial : ℂ) /
+    ‖∑ j ∈ Finset.range N, LargeOrder.binomialCoeff (ν - 1 / 2) j * ((2 * j).factorial : ℂ) /
         (μ * ν) ^ (2 * j) -
       ∑ k ∈ Finset.range N, (k.factorial : ℂ) * struveScaledCoeff μ k / ν ^ k‖ ≤
       B * ‖ν‖⁻¹ ^ N := by
@@ -689,10 +696,10 @@ end StruveLOScaled
 (k.factorial:ℂ)*struveScaledCoeff (lam) k/ν^k) =O[sector (π/2-δ)] (fun ν : ℂ => ν^(-(N:ℤ)))`. -/
 @[dlmf 11.6.E6]
 theorem struveK_scaled_asymptotic {lam : ℝ} (hlam : 1 < lam) {δ : ℝ} (hδ : 0 < δ)
-    (hδπ : δ < π/2) (N : ℕ) :
+    (hδπ : δ < π / 2) (N : ℕ) :
     (fun ν : ℂ => Real.sqrt π*Gamma (ν+1/2)*exp ((1-ν)*(log (lam*ν)-log 2))*struveK ν (lam*ν)-∑ k ∈
-        Finset.range N, (k.factorial:ℂ)*struveScaledCoeff (lam) k/ν^k) =O[sector (π/2-δ)]
-        (fun ν : ℂ => ν^(-(N:ℤ))) := by
+        Finset.range N, (k.factorial:ℂ) * struveScaledCoeff (lam) k / ν ^ k) =O[sector (π / 2 - δ)]
+        (fun ν : ℂ => ν ^ (-(N:ℤ))) := by
   obtain ⟨B, hB⟩ := LargeOrder.poly_bound (lam : ℂ) N
   set s := Real.sin δ with hs_def
   have hs : 0 < s := Real.sin_pos_of_pos_of_lt_pi hδ (by linarith [Real.pi_pos])
@@ -719,7 +726,7 @@ theorem struveK_scaled_asymptotic {lam : ℝ} (hlam : 1 < lam) {δ : ℝ} (hδ :
   have hνre : 0 < ν.re := by linarith
   have hza : a.re < z.re := by rw [hare, hzre]; nlinarith
   have hz0 : z ≠ 0 := mul_ne_zero (ofReal_ne_zero.2 hl0.ne') hν0
-  have hK := LargeOrder.K_integral_bound N ha hza
+  have hK := LargeOrder.norm_integral_exp_mul_one_add_sq_cpow_sub_sum_le N ha hza
   have hrep := DLMF.Bessel.struveK_eq_integral ν (z := z) (by rw [hzre]; positivity)
   set J := ∫ t in Ioi (0 : ℝ), exp (-z * t) * (1 + (t : ℂ) ^ 2) ^ (ν - 1 / 2) with hJ
   have hG : Gamma (ν + 1 / 2) ≠ 0 := Gamma_ne_zero_of_re_pos (by simp; linarith)
@@ -733,7 +740,7 @@ theorem struveK_scaled_asymptotic {lam : ℝ} (hlam : 1 < lam) {δ : ℝ} (hδ :
       _ = z * J := by rw [div_self hc, one_mul, LargeOrder.normalize hz0 ν]
   have hsum : z * ∑ j ∈ Finset.range N, LargeOrder.binomialCoeff a j * ((2 * j).factorial : ℂ) /
       z ^ (2 * j + 1) =
-      ∑ j ∈ Finset.range N, LargeOrder.binomialCoeff (ν - 1/2) j * ((2 * j).factorial : ℂ) /
+      ∑ j ∈ Finset.range N, LargeOrder.binomialCoeff (ν - 1 / 2) j * ((2 * j).factorial : ℂ) /
           ((lam : ℂ) * ν) ^ (2 * j) := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -772,7 +779,7 @@ theorem struveK_scaled_asymptotic {lam : ℝ} (hlam : 1 < lam) {δ : ℝ} (hδ :
           field_simp
   rw [hid]
   have hsplit : z * J - ∑ k ∈ Finset.range N, (k.factorial : ℂ) * struveScaledCoeff lam k / ν ^ k =
-      (∑ j ∈ Finset.range N, LargeOrder.binomialCoeff (ν - 1/2) j * ((2 * j).factorial : ℂ) /
+      (∑ j ∈ Finset.range N, LargeOrder.binomialCoeff (ν - 1 / 2) j * ((2 * j).factorial : ℂ) /
           ((lam : ℂ) * ν) ^ (2 * j) -
         ∑ k ∈ Finset.range N, (k.factorial : ℂ) * struveScaledCoeff lam k / ν ^ k) +
       z * (J - ∑ j ∈ Finset.range N, LargeOrder.binomialCoeff a j * ((2 * j).factorial : ℂ) /
@@ -794,10 +801,10 @@ theorem struveK_scaled_asymptotic {lam : ℝ} (hlam : 1 < lam) {δ : ℝ} (hδ :
 ν^(-(N:ℤ)))`. -/
 @[dlmf 11.6.E7]
 theorem struveM_scaled_asymptotic {lam : ℝ} (hlam : 0 < lam) {δ : ℝ} (hδ : 0 < δ)
-    (hδπ : δ < π/2) (N : ℕ) :
+    (hδπ : δ < π / 2) (N : ℕ) :
     (fun ν : ℂ => -Real.sqrt π*Gamma (ν+1/2)*exp ((1-ν)*(log (lam*ν)-log 2))*struveM ν (lam*ν)-∑ k ∈
         Finset.range N, (k.factorial:ℂ)*struveScaledCoeff (I*lam) k/ν^k) =O[sector (π/2-δ)]
-        (fun ν : ℂ => ν^(-(N:ℤ))) := by
+        (fun ν : ℂ => ν ^ (-(N:ℤ))) := by
   obtain ⟨B, hB⟩ := LargeOrder.poly_bound (I * lam : ℂ) N
   set s := Real.sin δ with hs_def
   have hs : 0 < s := Real.sin_pos_of_pos_of_lt_pi hδ (by linarith [Real.pi_pos])
@@ -826,7 +833,7 @@ theorem struveM_scaled_asymptotic {lam : ℝ} (hlam : 0 < lam) {δ : ℝ} (hδ :
   have hνre : 0 < ν.re := by linarith
   have hzpos : 0 < z.re := by rw [hzre]; positivity
   have hz0 : z ≠ 0 := mul_ne_zero (ofReal_ne_zero.2 hlam.ne') hν0
-  have hK := LargeOrder.M_integral_bound N ha hzpos
+  have hK := LargeOrder.norm_integral_exp_mul_one_sub_sq_cpow_sub_sum_le N ha hzpos
   have hrep := struveM_integral (ν := ν) (by linarith) (z := z) (by
     rw [mem_slitPlane_iff]; left; exact hzpos)
   set J := ∫ t : ℝ in (0 : ℝ)..1, exp (-z * t) * (1 - (t : ℂ) ^ 2) ^ (ν - 1 / 2) with hJ
@@ -841,7 +848,7 @@ theorem struveM_scaled_asymptotic {lam : ℝ} (hlam : 0 < lam) {δ : ℝ} (hδ :
       _ = z * J := by rw [div_self hc, one_mul, LargeOrder.normalize hz0 ν]
   have hsum : z * ∑ j ∈ Finset.range N,
         LargeOrder.binomialCoeff a j * (-1) ^ j * ((2 * j).factorial : ℂ) / z ^ (2 * j + 1) =
-      ∑ j ∈ Finset.range N, LargeOrder.binomialCoeff (ν - 1/2) j * ((2 * j).factorial : ℂ) /
+      ∑ j ∈ Finset.range N, LargeOrder.binomialCoeff (ν - 1 / 2) j * ((2 * j).factorial : ℂ) /
         ((I * lam : ℂ) * ν) ^ (2 * j) := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -902,7 +909,7 @@ theorem struveM_scaled_asymptotic {lam : ℝ} (hlam : 0 < lam) {δ : ℝ} (hδ :
   rw [hid]
   have hsplit : z * J - ∑ k ∈ Finset.range N, (k.factorial : ℂ) *
       struveScaledCoeff (I * lam) k / ν ^ k =
-      (∑ j ∈ Finset.range N, LargeOrder.binomialCoeff (ν - 1/2) j * ((2 * j).factorial : ℂ) /
+      (∑ j ∈ Finset.range N, LargeOrder.binomialCoeff (ν - 1 / 2) j * ((2 * j).factorial : ℂ) /
           ((I * lam : ℂ) * ν) ^ (2 * j) -
         ∑ k ∈ Finset.range N, (k.factorial : ℂ) * struveScaledCoeff (I * lam) k / ν ^ k) +
       z * (J - ∑ j ∈ Finset.range N,
@@ -919,9 +926,9 @@ struveScaledCoeff lam 3=20/(lam:ℂ)^6-4/(lam:ℂ)^4 ∧ struveScaledCoeff lam
 4=70/(lam:ℂ)^8-45/(2*(lam:ℂ)^6)+3/(8*(lam:ℂ)^4)`. -/
 @[dlmf 11.6.E8]
 theorem struveScaledCoeff_initial (lam : ℂ) (hlam : lam ≠ 0) :
-    struveScaledCoeff lam 0=1 ∧ struveScaledCoeff lam 1=2/(lam:ℂ)^2 ∧
-        struveScaledCoeff lam 2=6/(lam:ℂ)^4-1/(2*(lam:ℂ)^2) ∧
-        struveScaledCoeff lam 3=20/(lam:ℂ)^6-4/(lam:ℂ)^4 ∧
+    struveScaledCoeff lam 0=1 ∧ struveScaledCoeff lam 1=2 / (lam:ℂ) ^ 2 ∧
+        struveScaledCoeff lam 2=6 / (lam:ℂ) ^ 4 - 1 / (2 * (lam:ℂ) ^ 2) ∧
+        struveScaledCoeff lam 3=20 / (lam:ℂ) ^ 6 - 4 / (lam:ℂ) ^ 4 ∧
         struveScaledCoeff lam 4=70/(lam:ℂ)^8-45/(2*(lam:ℂ)^6)+3/(8*(lam:ℂ)^4) := by
   simp only [struveScaledCoeff, Finset.sum_range_succ, Finset.prod_range_succ,
     Finset.sum_range_zero, Finset.prod_range_zero, one_mul]

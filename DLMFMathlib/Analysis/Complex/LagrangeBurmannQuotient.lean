@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.LagrangeBurmann
-public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import DLMFMathlib.Analysis.Complex.LagrangeBurmann
+import Mathlib.Analysis.Complex.RemovableSingularity
 
 /-!
 # Local Lagrange–Bürmann quotient expansions
@@ -20,7 +23,7 @@ The local factorization and bounds follow the proof of
 `Complex.hasSum_lagrangeInversion`; the quotient form keeps the numerator arbitrary.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Metric Set Filter MeasureTheory
 open scoped Real Topology Nat NNReal ENNReal

@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Basic.ShiftedFactorials
-public import DLMF.QSeries.QBinomial
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Finite kernels for the q-Clausen identity
@@ -41,11 +42,21 @@ lemma quadraticPochhammer_eq_mul (a b q : ℂ) (k : ℕ) :
 def weightedKernel (q B N : ℂ) (w : ℕ → ℂ) (k : ℕ) : ℂ :=
   qPochhammer N⁻¹ q k * qPochhammer (B * N) q k * w k
 
+/-- The defining formula of `weightedKernel`. -/
+theorem weightedKernel_def (q B N : ℂ) (w : ℕ → ℂ) (k : ℕ) :
+    weightedKernel q B N w k = qPochhammer N⁻¹ q k * qPochhammer (B * N) q k * w k := rfl
+
 /-- The weight of the terminating four-phi-three sum. -/
 @[expose]
 def firstWeight (S β q : ℂ) (k : ℕ) : ℂ :=
   quadraticPochhammer S β q k /
     (qPochhammer (β ^ 2 * q) (q ^ 2) k * qPochhammer (-β) q k * qPochhammer q q k) * q ^ k
+
+/-- The defining formula of `firstWeight`. -/
+theorem firstWeight_def (S β q : ℂ) (k : ℕ) :
+    firstWeight S β q k = quadraticPochhammer S β q k /
+        (qPochhammer (β ^ 2 * q) (q ^ 2) k * qPochhammer (-β) q k * qPochhammer q q k) * q ^ k :=
+  rfl
 
 /-- The weight of the terminating five-phi-four sum. -/
 @[expose]
@@ -54,13 +65,27 @@ def secondWeight (S β q : ℂ) (k : ℕ) : ℂ :=
     (qPochhammer (β ^ 2) q k * qPochhammer (β ^ 2 * q) (q ^ 2) k *
       qPochhammer (-β) q k * qPochhammer q q k) * q ^ k
 
+/-- The defining formula of `secondWeight`. -/
+theorem secondWeight_def (S β q : ℂ) (k : ℕ) :
+    secondWeight S β q k = quadraticPochhammer (S ^ 2 - 2 * β) (β ^ 2) q k * qPochhammer β q k /
+        (qPochhammer (β ^ 2) q k * qPochhammer (β ^ 2 * q) (q ^ 2) k *
+          qPochhammer (-β) q k * qPochhammer q q k) * q ^ k := rfl
+
 /-- The first finite kernel, expressed in its symmetric parameters. -/
 @[expose]
 def firstKernel (S β q N : ℂ) (k : ℕ) : ℂ := weightedKernel q (β ^ 2) N (firstWeight S β q) k
 
+/-- The defining formula of `firstKernel`. -/
+theorem firstKernel_def (S β q N : ℂ) (k : ℕ) :
+    firstKernel S β q N k = weightedKernel q (β ^ 2) N (firstWeight S β q) k := rfl
+
 /-- The second finite kernel, expressed in its symmetric parameters. -/
 @[expose]
 def secondKernel (S β q N : ℂ) (k : ℕ) : ℂ := weightedKernel q (β ^ 2) N (secondWeight S β q) k
+
+/-- The defining formula of `secondKernel`. -/
+theorem secondKernel_def (S β q N : ℂ) (k : ℕ) :
+    secondKernel S β q N k = weightedKernel q (β ^ 2) N (secondWeight S β q) k := rfl
 
 /-- Interchanging the initial factor and a block of arbitrary length. -/
 lemma pochhammer_one_shift (a q : ℂ) (k : ℕ) :
@@ -94,6 +119,11 @@ lemma weightedKernel_mul_shift {q N : ℂ} (hq : q ≠ 0) (hN : N ≠ 0)
 def shiftProduct (q B N : ℂ) (r : ℕ) (t : ℂ) : ℂ :=
   ∏ j ∈ range r, ((N * q ^ (j + 1) - t) * (1 - B * N * q ^ j)) /
     ((N * q ^ (j + 1) - 1) * (1 - B * N * q ^ j * t))
+
+/-- The defining formula of `shiftProduct`. -/
+theorem shiftProduct_def (q B N : ℂ) (r : ℕ) (t : ℂ) :
+    shiftProduct q B N r t = ∏ j ∈ range r, ((N * q ^ (j + 1) - t) * (1 - B * N * q ^ j)) /
+        ((N * q ^ (j + 1) - 1) * (1 - B * N * q ^ j * t)) := rfl
 
 /-- Iterating the upper-parameter shift is valid at every regular positive power of the base. -/
 lemma weightedKernel_eq_shiftProduct {q B : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)

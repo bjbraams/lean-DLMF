@@ -5,13 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import DLMFMathlib.Analysis.Integral.SquareRootKernel
-import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 /-!
 # Reciprocal cubic and quartic square-root kernels

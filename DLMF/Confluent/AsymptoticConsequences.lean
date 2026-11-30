@@ -6,6 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.TricomiRotated
+public import DLMF.Confluent.Basic.Whittaker
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.BasicProperties.Wronskians
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # Consequences of the asymptotic expansions (DLMF 13.2.6, 13.2.23, 13.7.2, 13.14.20–21)
@@ -54,7 +58,7 @@ theorem tendsto_ofReal_recip_atTop : Tendsto (fun x : ℝ => ((x : ℂ))⁻¹) a
 @[dlmf 13.2.E6]
 theorem tendsto_kummerU_mul_cpow_atTop (a b : ℂ) :
     Tendsto (fun x : ℝ => kummerU a b x * (x : ℂ) ^ a) atTop (𝓝 1) := by
-  have h := ((hasAsymptoticExpansion_kummerU a b).mul_left
+  have h := ((hasAsymptoticExpansion_kummerU a b).smul_left
     (fun x : ℝ => (x : ℂ) ^ a)).congr_scale
     (ψ := fun (n : ℕ) (x : ℝ) => ((x : ℂ) ^ n)⁻¹) fun n => by
       filter_upwards [eventually_gt_atTop 0] with x hx

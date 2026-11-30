@@ -6,12 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Integral.LaplaceDomain
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Normed.Group.Bounded
 
 /-!
 # Conditional convergence of Laplace integrals

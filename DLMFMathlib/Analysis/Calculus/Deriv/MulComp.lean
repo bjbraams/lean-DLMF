@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
-public import Mathlib.Analysis.Calculus.Deriv.Add
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-!
 # Second derivative of a product with composed analytic factors
@@ -23,7 +24,7 @@ analytic at `u z`, `v z`, the first and second derivatives of `x ↦ P x * F (u 
   `x ↦ P x * F (u x) * G (v x)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Topology

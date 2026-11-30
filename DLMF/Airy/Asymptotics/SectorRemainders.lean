@@ -5,7 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Asymptotics.RealRemainders
+public import DLMF.Airy.Asymptotics.LaplaceSectors
+public import DLMF.Airy.Bessel
+public import DLMF.Airy.Basic.ModulusPhase
+import DLMF.Airy.Asymptotics.RealRemainders
+import DLMF.Airy.Asymptotics.BinomialRemainders
+import DLMF.Airy.Asymptotics.OscillatoryForms
+import DLMFMathlib.Analysis.Asymptotics.StieltjesRemainder
+import DLMF.Airy.Relations.InverseBesselRelations
+import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
+import TauCeti.Analysis.SpecialFunctions.Beta.Basic
+import Mathlib.Analysis.Real.Pi.Bounds
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Sector bounds for Airy remainders
@@ -16,7 +27,7 @@ remainders 9.7.18–9.7.19 and their re-expansion in terminants (9.7.20–9.7.23
 
 ## Main definitions
 
-* `airyOscComponent`: the exact even/odd coefficients obtained by inverting the real
+* `airyOscillatoryComponent`: the exact even/odd coefficients obtained by inverting the real
   sine/cosine system.
 
 ## Main results
@@ -30,8 +41,10 @@ remainders 9.7.18–9.7.19 and their re-expansion in terminants (9.7.20–9.7.23
 * `airyAi_complex_error`: DLMF 9.7.17 for `Ai`; the `Ai'` case `airyAiDeriv_complex_error` is in
   `DLMF.Airy.Asymptotics.DerivativeErrorBounds`.
 * `airyAi_exact_remainder`, `airyAiDeriv_exact_remainder`: DLMF 9.7.18, 9.7.19.
-* `airyHyperR_reexpansion`, `airyHyperS_reexpansion`: DLMF 9.7.20, 9.7.21.
-* `airyHyperR_error`, `airyHyperS_error`: DLMF 9.7.23.
+* `airyRemainder_ai_eq_hyperasymptotic`, `airyRemainder_aiDeriv_eq_hyperasymptotic`:
+  DLMF 9.7.20, 9.7.21.
+* `isBigO_airyHyperasymptoticRemainder_ai`, `isBigO_airyHyperasymptoticRemainder_aiDeriv`:
+  DLMF 9.7.23.
 -/
 
 public noncomputable section
@@ -913,48 +926,50 @@ theorem airyAiDeriv_exact_remainder {z : ℂ} (hz : z ≠ 0) (N : ℕ) :
   ring
 
 /-- Re-expansion of the `Ai` remainder in terminants `F_{n-k}(2ζ)` with second-level
-remainder `airyHyperRemainder` (DLMF 9.7.20). -/
+remainder `airyHyperasymptoticRemainder` (DLMF 9.7.20). -/
 @[dlmf 9.7.E20]
-theorem airyHyperR_reexpansion (m n : ℕ) (z : ℂ) :
+theorem airyRemainder_ai_eq_hyperasymptotic (m n : ℕ) (z : ℂ) :
     airyRemainder .ai n z =
       (-1 : ℂ) ^ (n) *
         (∑ k ∈ Finset.range m, (-1 : ℂ) ^ k * (airyU k : ℂ) *
           airyTerminator ((n : ℂ) - k) (log 2 + airyLogZeta z) / airyZetaComplex z ^ k) +
-      airyHyperRemainder false m n z := by
-  norm_num [airyHyperRemainder]
+      airyHyperasymptoticRemainder false m n z := by
+  norm_num [airyHyperasymptoticRemainder]
 
 /-- Re-expansion of the `Ai'` remainder in terminants `F_{n-k}(2ζ)` with second-level
-remainder `airyHyperRemainder` (DLMF 9.7.21). -/
+remainder `airyHyperasymptoticRemainder` (DLMF 9.7.21). -/
 @[dlmf 9.7.E21]
-theorem airyHyperS_reexpansion (m n : ℕ) (z : ℂ) :
+theorem airyRemainder_aiDeriv_eq_hyperasymptotic (m n : ℕ) (z : ℂ) :
     airyRemainder .aiDeriv n z =
       (-1 : ℂ) ^ (n - 1) *
         (∑ k ∈ Finset.range m, (-1 : ℂ) ^ k * (airyV k : ℂ) *
           airyTerminator ((n : ℂ) - k) (log 2 + airyLogZeta z) / airyZetaComplex z ^ k) +
-      airyHyperRemainder true m n z := by
-  norm_num [airyHyperRemainder]
+      airyHyperasymptoticRemainder true m n z := by
+  norm_num [airyHyperasymptoticRemainder]
 
 /-- At the optimal index `n ≈ 2|ζ|` the second-level `Ai` remainder is
 `O(e^{-2|ζ|} |ζ|^{-m})` in `|arg z| ≤ 2π/3` (DLMF 9.7.23). -/
 @[dlmf 9.7.E23]
-theorem airyHyperR_error (m : ℕ) :
-    IsBigO (airySector (2 * π / 3)) (fun z => airyHyperRemainder false m (airyOptimalIndex z) z)
+theorem isBigO_airyHyperasymptoticRemainder_ai (m : ℕ) :
+    IsBigO (airySector (2 * π / 3))
+        (fun z => airyHyperasymptoticRemainder false m (airyOptimalIndex z) z)
       (fun z => Real.exp (-2 * ‖airyZetaComplex z‖) * ‖airyZetaComplex z‖ ^ (-(m : ℤ))) := by
   sorry
 
 /-- At the optimal index `n ≈ 2|ζ|` the second-level `Ai'` remainder is
 `O(e^{-2|ζ|} |ζ|^{-m})` in `|arg z| ≤ 2π/3` (DLMF 9.7.23). -/
 @[dlmf 9.7.E23]
-theorem airyHyperS_error (m : ℕ) :
-    IsBigO (airySector (2 * π / 3)) (fun z => airyHyperRemainder true m (airyOptimalIndex z) z)
+theorem isBigO_airyHyperasymptoticRemainder_aiDeriv (m : ℕ) :
+    IsBigO (airySector (2 * π / 3))
+        (fun z => airyHyperasymptoticRemainder true m (airyOptimalIndex z) z)
       (fun z => Real.exp (-2 * ‖airyZetaComplex z‖) * ‖airyZetaComplex z‖ ^ (-(m : ℤ))) := by
   sorry
 
 /-- The exact even/odd coefficients obtained by inverting the real sine/cosine system. -/
 @[expose]
-def airyOscComponent (derivative : Bool) (parity : Fin 2) (x : ℝ) : ℂ :=
+def airyOscillatoryComponent (derivative : Bool) (parity : Fin 2) (x : ℝ) : ℂ :=
   let θ : ℂ := airyZeta x - π / 4
-  let pref := airyOscPrefactor (if derivative then .aiDeriv else .ai) x
+  let pref := airyOscillatoryPrefactor (if derivative then .aiDeriv else .ai) x
   if derivative then
     if parity.val = 0 then (sin θ * airyAiDeriv (-x) + cos θ * airyBiDeriv (-x)) / pref
     else (-cos θ * airyAiDeriv (-x) + sin θ * airyBiDeriv (-x)) / pref

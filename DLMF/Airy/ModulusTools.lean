@@ -5,8 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Asymptotics
+public import DLMF.Airy.Asymptotics.LaplaceSectors
+public import DLMF.Airy.Bessel
 import DLMF.Core.SectorLimits
+import DLMF.Airy.Asymptotics.RealRemainders
+import DLMF.Airy.Asymptotics.BinomialRemainders
+import DLMF.Airy.Asymptotics.OscillatoryForms
+import Mathlib.MeasureTheory.Integral.Gamma
+import Mathlib.Analysis.Complex.TaylorSeries
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Tools for the Airy modulus: Nicholson's integral
@@ -122,12 +129,13 @@ theorem ModulusPhase.twelve_rpow (m : ℕ) :
   norm_num
 
 /-- Powers of `3^{1/6}`. -/
-theorem ModulusPhase.three_rpow (m : ℕ) : (3 : ℝ) ^ ((m : ℝ) / 6) =
+private theorem ModulusPhase.three_rpow (m : ℕ) : (3 : ℝ) ^ ((m : ℝ) / 6) =
     ((3 : ℝ) ^ (1 / 6 : ℝ)) ^ m := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; congr 1; ring
 
 /-- Powers of `2^{1/3}`. -/
-theorem ModulusPhase.two_rpow (m : ℕ) : (2 : ℝ) ^ ((m : ℝ) / 3) = ((2 : ℝ) ^ (1 / 3 : ℝ)) ^ m := by
+private theorem ModulusPhase.two_rpow (m : ℕ) :
+    (2 : ℝ) ^ ((m : ℝ) / 3) = ((2 : ℝ) ^ (1 / 3 : ℝ)) ^ m := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; congr 1; ring
 
 /-- `Γ(1/3) Γ(2/3) = 2π/√3`. -/
@@ -544,36 +552,39 @@ theorem IntegralRepresentation.norm_cpow_quarter {s : ℝ} (hs : 0 < s) :
 
 /-- The oscillatory error envelope on the positive real axis. -/
 theorem IntegralRepresentation.oscError_ofReal (kind : AiryKind) (N M : ℕ) {s : ℝ} (hs : 0 < s) :
-    airyOscError kind N M s = ‖airyOscPrefactor kind s‖ *
+    airyOscillatoryError kind N M s = ‖airyOscillatoryPrefactor kind s‖ *
       (airyZeta s ^ (-(2 * N : ℤ)) + airyZeta s ^ (-(2 * M + 1 : ℤ))) := by
-  rw [airyOscError, RealRemainders.zeta_ofReal hs, ofReal_im, abs_zero, Real.exp_zero, mul_one,
+  rw [airyOscillatoryError, RealRemainders.zeta_ofReal hs, ofReal_im, abs_zero, Real.exp_zero,
+      mul_one,
     Complex.norm_real, Real.norm_of_nonneg (airyZeta_pos hs).le]
 
 /-- Norm of the oscillatory prefactor of `Ai(-s)`. -/
 theorem IntegralRepresentation.norm_oscPrefactor_ai {s : ℝ} (hs : 0 < s) :
-    ‖airyOscPrefactor .ai s‖ = (Real.sqrt π)⁻¹ * s ^ (-(1 / 4) : ℝ) := by
-  rw [airyOscPrefactor, norm_div, norm_one, norm_mul, IntegralRepresentation.norm_cpow_quarter hs,
+    ‖airyOscillatoryPrefactor .ai s‖ = (Real.sqrt π)⁻¹ * s ^ (-(1 / 4) : ℝ) := by
+  rw [airyOscillatoryPrefactor, norm_div, norm_one, norm_mul,
+      IntegralRepresentation.norm_cpow_quarter hs,
     Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.rpow_neg hs.le]
   field_simp
 
 /-- Norm of the oscillatory prefactor of `Bi(-s)`. -/
 theorem IntegralRepresentation.norm_oscPrefactor_bi {s : ℝ} (hs : 0 < s) :
-    ‖airyOscPrefactor .bi s‖ = (Real.sqrt π)⁻¹ * s ^ (-(1 / 4) : ℝ) := by
-  rw [airyOscPrefactor, norm_div, norm_one, norm_mul, IntegralRepresentation.norm_cpow_quarter hs,
+    ‖airyOscillatoryPrefactor .bi s‖ = (Real.sqrt π)⁻¹ * s ^ (-(1 / 4) : ℝ) := by
+  rw [airyOscillatoryPrefactor, norm_div, norm_one, norm_mul,
+      IntegralRepresentation.norm_cpow_quarter hs,
     Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.rpow_neg hs.le]
   field_simp
 
 /-- Norm of the oscillatory prefactor of `Ai'(-s)`. -/
 theorem IntegralRepresentation.norm_oscPrefactor_aiDeriv {s : ℝ} (hs : 0 < s) :
-    ‖airyOscPrefactor .aiDeriv s‖ = (Real.sqrt π)⁻¹ * s ^ (1 / 4 : ℝ) := by
-  rw [airyOscPrefactor, norm_div, IntegralRepresentation.norm_cpow_quarter hs,
+    ‖airyOscillatoryPrefactor .aiDeriv s‖ = (Real.sqrt π)⁻¹ * s ^ (1 / 4 : ℝ) := by
+  rw [airyOscillatoryPrefactor, norm_div, IntegralRepresentation.norm_cpow_quarter hs,
     Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
   ring
 
 /-- Norm of the oscillatory prefactor of `Bi'(-s)`. -/
 theorem IntegralRepresentation.norm_oscPrefactor_biDeriv {s : ℝ} (hs : 0 < s) :
-    ‖airyOscPrefactor .biDeriv s‖ = (Real.sqrt π)⁻¹ * s ^ (1 / 4 : ℝ) := by
-  rw [airyOscPrefactor, norm_div, IntegralRepresentation.norm_cpow_quarter hs,
+    ‖airyOscillatoryPrefactor .biDeriv s‖ = (Real.sqrt π)⁻¹ * s ^ (1 / 4 : ℝ) := by
+  rw [airyOscillatoryPrefactor, norm_div, IntegralRepresentation.norm_cpow_quarter hs,
     Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
   ring
 
@@ -591,7 +602,7 @@ theorem IntegralRepresentation.two_thirds_le_airyZeta {s : ℝ} (hs : 1 ≤ s) :
 
 /-- The envelope with `N = M = 0` is at most `(5/2)|pref|` for `s ≥ 1`. -/
 theorem IntegralRepresentation.oscError_zero_le (kind : AiryKind) {s : ℝ} (hs : 1 ≤ s) :
-    airyOscError kind 0 0 s ≤ 5 / 2 * ‖airyOscPrefactor kind s‖ := by
+    airyOscillatoryError kind 0 0 s ≤ 5 / 2 * ‖airyOscillatoryPrefactor kind s‖ := by
   have hs0 : 0 < s := by linarith
   rw [IntegralRepresentation.oscError_ofReal kind 0 0 hs0]
   have hz := IntegralRepresentation.two_thirds_le_airyZeta hs
@@ -599,12 +610,13 @@ theorem IntegralRepresentation.oscError_zero_le (kind : AiryKind) {s : ℝ} (hs 
   norm_num only [Nat.cast_zero, mul_zero, neg_zero, zpow_zero, zero_add, zpow_neg_one]
   have : (airyZeta s)⁻¹ ≤ 3 / 2 := by
     rw [inv_le_comm₀ hz0 (by norm_num)]; linarith
-  have hp := norm_nonneg (airyOscPrefactor kind s)
+  have hp := norm_nonneg (airyOscillatoryPrefactor kind s)
   nlinarith
 
 /-- The envelope with `N = 1, M = 0` is at most `(15/4)|pref| s^{-3/2}` for `s ≥ 1`. -/
 theorem IntegralRepresentation.oscError_one_zero_le (kind : AiryKind) {s : ℝ} (hs : 1 ≤ s) :
-    airyOscError kind 1 0 s ≤ 15 / 4 * ‖airyOscPrefactor kind s‖ * s ^ (-(3 / 2) : ℝ) := by
+    airyOscillatoryError kind 1 0 s ≤
+        15 / 4 * ‖airyOscillatoryPrefactor kind s‖ * s ^ (-(3 / 2) : ℝ) := by
   have hs0 : 0 < s := by linarith
   rw [IntegralRepresentation.oscError_ofReal kind 1 0 hs0]
   have hz := IntegralRepresentation.two_thirds_le_airyZeta hs
@@ -614,7 +626,7 @@ theorem IntegralRepresentation.oscError_one_zero_le (kind : AiryKind) {s : ℝ} 
   rw [show (-(2 : ℤ)) = (-1) * 2 by norm_num, zpow_mul, zpow_neg_one, hi]
   have hsr : s ^ (-(3 / 2) : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hs (by norm_num)
   have hsr0 : 0 < s ^ (-(3 / 2) : ℝ) := Real.rpow_pos_of_pos hs0 _
-  have hp := norm_nonneg (airyOscPrefactor kind s)
+  have hp := norm_nonneg (airyOscillatoryPrefactor kind s)
   have : (3 / 2 * s ^ (-(3 / 2) : ℝ)) ^ (2 : ℤ) ≤ 9 / 4 * s ^ (-(3 / 2) : ℝ) := by
     rw [zpow_two]; nlinarith
   nlinarith
@@ -622,8 +634,8 @@ theorem IntegralRepresentation.oscError_one_zero_le (kind : AiryKind) {s : ℝ} 
 
 /-- The four oscillatory expansions 9.7.9–9.7.12 restricted to the positive real axis. -/
 theorem IntegralRepresentation.oscillatory_real (kind : AiryKind) (N M : ℕ) :
-    (fun s : ℝ => airyFunction kind (-(s : ℂ)) - airyOscApprox kind N M s) =O[atTop]
-      (fun s : ℝ => airyOscError kind N M s) := by
+    (fun s : ℝ => airyFunction kind (-(s : ℂ)) - airyOscillatoryApproximation kind N M s) =O[atTop]
+      (fun s : ℝ => airyOscillatoryError kind N M s) := by
   have hπ := Real.pi_pos
   have hδ : (0 : ℝ) < π / 3 := by positivity
   have hδ' : π / 3 < 2 * π / 3 := by linarith
@@ -636,16 +648,16 @@ theorem IntegralRepresentation.oscillatory_real (kind : AiryKind) (N M : ℕ) :
 
 /-- The oscillatory error bound is nonnegative. -/
 theorem IntegralRepresentation.oscError_nonneg (kind : AiryKind) (N M : ℕ) (z : ℂ) :
-    0 ≤ airyOscError kind N M z := by
-  unfold airyOscError; positivity
+    0 ≤ airyOscillatoryError kind N M z := by
+  unfold airyOscillatoryError; positivity
 
 /-- Crude growth on the negative axis: `w(-s) = O(|prefactor|)`. -/
 theorem IntegralRepresentation.neg_isBigO_prefactor (kind : AiryKind) :
     (fun s : ℝ => airyFunction kind (-(s : ℂ))) =O[atTop]
-      (fun s : ℝ => ‖airyOscPrefactor kind s‖) := by
+      (fun s : ℝ => ‖airyOscillatoryPrefactor kind s‖) := by
   have h := IntegralRepresentation.oscillatory_real kind 0 0
-  have h0 : ∀ s : ℝ, airyOscApprox kind 0 0 s = 0 := fun s => by
-    cases kind <;> simp [airyOscApprox, airyOscSum]
+  have h0 : ∀ s : ℝ, airyOscillatoryApproximation kind 0 0 s = 0 := fun s => by
+    cases kind <;> simp [airyOscillatoryApproximation, airyOscillatorySum]
   simp only [h0, sub_zero] at h
   refine h.trans (IsBigO.of_bound (5 / 2) ?_)
   filter_upwards [eventually_ge_atTop 1] with s hs
@@ -700,11 +712,11 @@ theorem IntegralRepresentation.theta_ofReal {s : ℝ} (hs : 0 < s) :
 /-- Envelope `N = 1, M = 0` for the derivative kinds is `O(s^{-5/4})`. -/
 theorem IntegralRepresentation.oscError_deriv_isBigO {kind : AiryKind}
     (hk : kind = .aiDeriv ∨ kind = .biDeriv) :
-    (fun s : ℝ => airyOscError kind 1 0 s) =O[atTop] (fun s : ℝ => s ^ (-(5 / 4) : ℝ)) := by
+    (fun s : ℝ => airyOscillatoryError kind 1 0 s) =O[atTop] (fun s : ℝ => s ^ (-(5 / 4) : ℝ)) := by
   refine IsBigO.of_bound (15 / 4 * (Real.sqrt π)⁻¹) ?_
   filter_upwards [eventually_ge_atTop 1] with s hs
   have hs0 : 0 < s := by linarith
-  have hn : ‖airyOscPrefactor kind s‖ = (Real.sqrt π)⁻¹ * s ^ (1 / 4 : ℝ) := by
+  have hn : ‖airyOscillatoryPrefactor kind s‖ = (Real.sqrt π)⁻¹ * s ^ (1 / 4 : ℝ) := by
     rcases hk with rfl | rfl
     · exact IntegralRepresentation.norm_oscPrefactor_aiDeriv hs0
     · exact IntegralRepresentation.norm_oscPrefactor_biDeriv hs0
@@ -724,7 +736,8 @@ theorem IntegralRepresentation.aiDeriv_neg_sub :
   refine ((IntegralRepresentation.oscillatory_real .aiDeriv 1 0).trans
     (IntegralRepresentation.oscError_deriv_isBigO (Or.inl rfl))).congr' ?_ EventuallyEq.rfl
   filter_upwards [eventually_gt_atTop 0] with s hs
-  simp only [airyOscApprox, airyOscPrefactor, airyOscSum, airyFunction]
+  simp only [airyOscillatoryApproximation, airyOscillatoryPrefactor, airyOscillatorySum,
+      airyFunction]
   rw [IntegralRepresentation.theta_ofReal hs, IntegralRepresentation.cpow_quarter_ofReal hs]
   simp [RealRemainders.airyV_zero, ofReal_sin]
 
@@ -736,17 +749,18 @@ theorem IntegralRepresentation.biDeriv_neg_sub :
   refine ((IntegralRepresentation.oscillatory_real .biDeriv 1 0).trans
     (IntegralRepresentation.oscError_deriv_isBigO (Or.inr rfl))).congr' ?_ EventuallyEq.rfl
   filter_upwards [eventually_gt_atTop 0] with s hs
-  simp only [airyOscApprox, airyOscPrefactor, airyOscSum, airyFunction]
+  simp only [airyOscillatoryApproximation, airyOscillatoryPrefactor, airyOscillatorySum,
+      airyFunction]
   rw [IntegralRepresentation.theta_ofReal hs, IntegralRepresentation.cpow_quarter_ofReal hs]
   simp [RealRemainders.airyV_zero, ofReal_cos]
 
 /-- Envelope `N = 1, M = 0` for `Ai`, `Bi` is `O(s^{-7/4})`. -/
 theorem ModulusPhase.oscError_isBigO {kind : AiryKind} (hk : kind = .ai ∨ kind = .bi) :
-    (fun s : ℝ => airyOscError kind 1 0 s) =O[atTop] (fun s : ℝ => s ^ (-(7 / 4) : ℝ)) := by
+    (fun s : ℝ => airyOscillatoryError kind 1 0 s) =O[atTop] (fun s : ℝ => s ^ (-(7 / 4) : ℝ)) := by
   refine IsBigO.of_bound (15 / 4 * (Real.sqrt π)⁻¹) ?_
   filter_upwards [eventually_ge_atTop 1] with s hs
   have hs0 : 0 < s := by linarith
-  have hn : ‖airyOscPrefactor kind s‖ = (Real.sqrt π)⁻¹ * s ^ (-(1 / 4) : ℝ) := by
+  have hn : ‖airyOscillatoryPrefactor kind s‖ = (Real.sqrt π)⁻¹ * s ^ (-(1 / 4) : ℝ) := by
     rcases hk with rfl | rfl
     · exact IntegralRepresentation.norm_oscPrefactor_ai hs0
     · exact IntegralRepresentation.norm_oscPrefactor_bi hs0
@@ -766,7 +780,8 @@ theorem ModulusPhase.ai_neg_sub :
   refine ((IntegralRepresentation.oscillatory_real .ai 1 0).trans
     (ModulusPhase.oscError_isBigO (Or.inl rfl))).congr' ?_ EventuallyEq.rfl
   filter_upwards [eventually_gt_atTop 0] with s hs
-  simp only [airyOscApprox, airyOscPrefactor, airyOscSum, airyFunction]
+  simp only [airyOscillatoryApproximation, airyOscillatoryPrefactor, airyOscillatorySum,
+      airyFunction]
   rw [IntegralRepresentation.theta_ofReal hs, IntegralRepresentation.cpow_quarter_ofReal hs,
       Real.rpow_neg hs.le]
   simp [RealRemainders.airyU_zero, ofReal_cos]
@@ -781,7 +796,8 @@ theorem ModulusPhase.bi_neg_sub :
   refine ((IntegralRepresentation.oscillatory_real .bi 1 0).trans
     (ModulusPhase.oscError_isBigO (Or.inr rfl))).congr' ?_ EventuallyEq.rfl
   filter_upwards [eventually_gt_atTop 0] with s hs
-  simp only [airyOscApprox, airyOscPrefactor, airyOscSum, airyFunction]
+  simp only [airyOscillatoryApproximation, airyOscillatoryPrefactor, airyOscillatorySum,
+      airyFunction]
   rw [IntegralRepresentation.theta_ofReal hs, IntegralRepresentation.cpow_quarter_ofReal hs,
       Real.rpow_neg hs.le]
   simp [RealRemainders.airyU_zero, ofReal_sin]

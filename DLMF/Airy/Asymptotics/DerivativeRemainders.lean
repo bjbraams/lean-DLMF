@@ -5,7 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Asymptotics.OscillatoryRemainders
+public import DLMF.Airy.Asymptotics.LaplaceSectors
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+import DLMF.Airy.Asymptotics.OscillatoryRemainders.DerivativeRemainders
+import DLMF.Airy.Asymptotics.RealRemainders
+import DLMF.Airy.Relations.InverseBesselRelations
+import DLMF.Confluent.Integrals.Stieltjes
+import DLMF.Confluent.Integrals.Laplace
+import DLMF.Confluent.TricomiLaplace
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Confluent.Recurrence.Contiguous
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMFMathlib.Analysis.Complex.StieltjesTransform
 
 /-!
 # Stieltjes representations for Airy derivative remainders
@@ -100,7 +114,7 @@ def DerivativeRemainders.normalizedU (z : ℂ) : ℂ := z^(-(1/6):ℂ)*kummerU (
 /-- Integrable Cauchy transforms of the kernels used below. -/
 theorem DerivativeRemainders.integrable_cauchy {f : ℝ → ℂ} (hf : IntegrableOn f (Ioi 0)) {z : ℂ}
     (hz : z ∈ slitPlane) : IntegrableOn (fun t : ℝ => f t/((t:ℂ)+z)) (Ioi 0) := by
-  obtain ⟨δ, hδ, hδb⟩ := exists_forall_le_norm_add_of_mem_slitPlane hz
+  obtain ⟨δ, hδ, hδb⟩ := Complex.exists_forall_le_norm_add_of_mem_slitPlane hz
   have hm : AEStronglyMeasurable (fun t : ℝ => f t/((t:ℂ)+z)) (volume.restrict (Ioi 0)) :=
     hf.aestronglyMeasurable.mul
         (by fun_prop : Measurable fun t : ℝ => ((t:ℂ)+z)⁻¹).aestronglyMeasurable
@@ -195,7 +209,7 @@ theorem DerivativeRemainders.stieltjes {z : ℂ} (hz : z ∈ slitPlane) :
     intro t ht
     have ht0 : (t:ℂ) ≠ 0 := ofReal_ne_zero.mpr (ne_of_gt ht)
     have hd : (t:ℂ)+z ≠ 0 := by
-      obtain ⟨δ,hδ,hδb⟩ := exists_forall_le_norm_add_of_mem_slitPlane hz
+      obtain ⟨δ,hδ,hδb⟩ := Complex.exists_forall_le_norm_add_of_mem_slitPlane hz
       exact norm_pos_iff.mp (hδ.trans_le (hδb t (le_of_lt ht) z (Metric.mem_ball_self hδ)))
     dsimp only [f,g,p,DerivativeRemainders.normalizedU]
     rw [DerivativeRemainders.U_kernel ht0]

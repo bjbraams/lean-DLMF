@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Differential
 public import DLMF.OrthogonalPolynomials.BinomialSeries
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Explicit
+import Carlson.RPolynomial.GeneratingIdentities
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Gegenbauer polynomials and the formal series `G_λ(wX) G_λ(X/w)`
@@ -58,6 +66,10 @@ namespace DLMF.OrthogonalPolynomials
 /-- The Gegenbauer generating series `G_λ(wX) G_λ(X/w)`. -/
 @[expose]
 def gegenbauerSeries (lam w : ℂ) : PowerSeries ℂ := binomProductSeries lam lam w
+
+/-- `gegenbauerSeries` unfolds to its defining formula. -/
+theorem gegenbauerSeries_def (lam w : ℂ) :
+    gegenbauerSeries lam w = binomProductSeries lam lam w := rfl
 
 open PowerSeries in
 /-- The Gegenbauer generating-function differential equation. -/
@@ -115,7 +127,7 @@ open PowerSeries in
 theorem gegenbauerSeries_mul (lam μ w : ℂ) :
     gegenbauerSeries lam w * gegenbauerSeries μ w = gegenbauerSeries (lam + μ) w := by
   unfold gegenbauerSeries binomProductSeries
-  rw [← binomSeries_mul, map_mul, map_mul]
+  rw [← binomialPowerSeries_mul, map_mul, map_mul]
   ring
 
 open PowerSeries in
@@ -180,14 +192,14 @@ theorem gegenbauerSeries_add_one (lam : ℂ) {w : ℂ} (hw : w ≠ 0) :
     (1 - C (w + w⁻¹) * X + X ^ 2) * gegenbauerSeries (lam + 1) w = gegenbauerSeries lam w := by
   have this : C w * C w⁻¹ = (1 : PowerSeries ℂ) := by rw [← map_mul, mul_inv_cancel₀ hw, map_one]
   rw [← gegenbauerSeries_mul]
-  have h1 := one_sub_mul_rescale_binomSeries_one w
-  have h2 := one_sub_mul_rescale_binomSeries_one w⁻¹
+  have h1 := one_sub_mul_rescale_binomialPowerSeries_one w
+  have h2 := one_sub_mul_rescale_binomialPowerSeries_one w⁻¹
   unfold gegenbauerSeries binomProductSeries at *
   simp only [map_add] at *
-  linear_combination (rescale w (binomSeries lam) * rescale w⁻¹ (binomSeries lam)) *
-    (((1 - C w⁻¹ * X) * rescale w⁻¹ (binomSeries 1)) * h1 + h2 -
-      (X ^ 2 * rescale w (binomSeries 1) *
-      rescale w⁻¹ (binomSeries 1)) * this)
+  linear_combination (rescale w (binomialPowerSeries lam) * rescale w⁻¹ (binomialPowerSeries lam)) *
+    (((1 - C w⁻¹ * X) * rescale w⁻¹ (binomialPowerSeries 1)) * h1 + h2 -
+      (X ^ 2 * rescale w (binomialPowerSeries 1) *
+      rescale w⁻¹ (binomialPowerSeries 1)) * this)
 
 
 open PowerSeries in
@@ -203,6 +215,12 @@ open PowerSeries in
 @[expose]
 def weightedGegenbauerSeries (lam w : ℂ) : PowerSeries ℂ :=
   gegenbauerSeries lam w + C (1 / (2 * lam)) * (X * d⁄dX (gegenbauerSeries lam w))
+
+open PowerSeries in
+/-- `weightedGegenbauerSeries` unfolds to its defining formula. -/
+theorem weightedGegenbauerSeries_def (lam w : ℂ) :
+    weightedGegenbauerSeries lam w =
+      gegenbauerSeries lam w + C (1 / (2 * lam)) * (X * d⁄dX (gegenbauerSeries lam w)) := rfl
 
 open PowerSeries in
 /-- Coefficients of the weighted Gegenbauer series. -/
@@ -250,10 +268,10 @@ theorem sum_weighted_coeff_gegenbauerSeries {lam : ℂ} (hlam0 : lam ≠ 0) {w :
       ((w + w⁻¹) / 2) ^ (n - k) = coeff n (gegenbauerSeries (lam + 1) w) := by
   set y := (w + w⁻¹) / 2
   have hgeo : (1 - C y * X) * mk (fun m => y ^ m) = 1 := by
-    have := one_sub_mul_rescale_binomSeries_one y
+    have := one_sub_mul_rescale_binomialPowerSeries_one y
     convert this using 2
     ext m
-    rw [coeff_mk, coeff_rescale, coeff_binomSeries, pochhammer_nat_one,
+    rw [coeff_mk, coeff_rescale, coeff_binomialPowerSeries, pochhammer_nat_one,
       div_self (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)), mul_one]
   have hsum : coeff n (weightedGegenbauerSeries lam w * mk fun m => y ^ m) =
       coeff n (gegenbauerSeries (lam + 1) w) := by
@@ -271,6 +289,13 @@ def gegenbauerCoeff (lam : ℂ) (n k : ℕ) : ℂ :=
   if 2 * k ≤ n then (-1 : ℂ) ^ k * pochhammer lam (n - k) /
       ((k.factorial : ℂ) * (n - 2 * k).factorial)
   else 0
+
+/-- `gegenbauerCoeff` unfolds to its defining formula. -/
+theorem gegenbauerCoeff_def (lam : ℂ) (n k : ℕ) :
+    gegenbauerCoeff lam n k =
+      if 2 * k ≤ n then (-1 : ℂ) ^ k * pochhammer lam (n - k) /
+            ((k.factorial : ℂ) * (n - 2 * k).factorial)
+        else 0 := rfl
 
 /-- The explicit sum of DLMF 18.5.10 over any range containing `0, …, n/2`. -/
 theorem ultrasphericalPolynomial_sum_eq_sum_coeff (lam y : ℂ) (n M : ℕ) (hM : n / 2 + 1 ≤ M) :
@@ -402,9 +427,9 @@ theorem ultrasphericalPolynomial_finite_sum {lam : ℂ} (hlam : -1 / 2 < lam.re)
 
 /-! ### Quadratic transformations DLMF 18.7.13–18.7.16 -/
 
-/-- Identity under the stated parameter and domain assumptions:
-`ultrasphericalPolynomial lam (2 * n) x = pochhammer lam n / pochhammer (1 / 2) n *
-jacobiPolynomialP (lam - 1 / 2) (-1 / 2) n (2 * x ^ 2 - 1)`. -/
+/-- Quadratic transformation of even-degree ultraspherical polynomials into Jacobi polynomials, for
+`-1 / 2 < lam.re` (DLMF 18.7.15): `ultrasphericalPolynomial lam (2 * n) x = pochhammer lam n /
+pochhammer (1 / 2) n * jacobiPolynomialP (lam - 1 / 2) (-1 / 2) n (2 * x ^ 2 - 1)`. -/
 @[dlmf 18.7.E15]
 theorem ultrasphericalPolynomial_quadratic_even {lam : ℂ} (hlam : -1 / 2 < lam.re) (n : ℕ) (x : ℂ) :
     ultrasphericalPolynomial lam (2 * n) x = pochhammer lam n / pochhammer (1 / 2) n
@@ -441,9 +466,10 @@ theorem ultrasphericalPolynomial_quadratic_even {lam : ℂ} (hlam : -1 / 2 < lam
   rw [← pow_mul, show (-1 : ℂ) ^ (k * 2) = 1 from Even.neg_one_pow ⟨k, by ring⟩]
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`ultrasphericalPolynomial lam (2 * n + 1) x = pochhammer lam (n + 1) / pochhammer (1 / 2) (n + 1) *
-x * jacobiPolynomialP (lam - 1 / 2) (1 / 2) n (2 * x ^ 2 - 1)`. -/
+/-- Quadratic transformation of odd-degree ultraspherical polynomials into Jacobi polynomials, for
+`-1 / 2 < lam.re` (DLMF 18.7.16): `ultrasphericalPolynomial lam (2 * n + 1) x = pochhammer lam
+(n + 1) / pochhammer (1 / 2) (n + 1) * x * jacobiPolynomialP (lam - 1 / 2) (1 / 2) n (2 * x ^ 2
+- 1)`. -/
 @[dlmf 18.7.E16]
 theorem ultrasphericalPolynomial_quadratic_odd {lam : ℂ} (hlam : -1 / 2 < lam.re) (n : ℕ) (x : ℂ) :
     ultrasphericalPolynomial lam (2 * n + 1) x = pochhammer lam (n + 1) /
@@ -522,9 +548,9 @@ theorem eq_at_neg_half {F G : ℂ → ℂ} (hF : ContinuousAt F (-1 / 2)) (hG : 
   exact tendsto_nhds_unique (hF.tendsto.mono_left nhdsWithin_le_nhds)
     ((hG.tendsto.mono_left nhdsWithin_le_nhds).congr' hev.symm)
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiPolynomialP α α (2 * n) x /
-jacobiPolynomialP α α (2 * n) 1 = jacobiPolynomialP α (-1 / 2) n (2 * x ^ 2 - 1) / jacobiPolynomialP
-α (-1 / 2) n 1`. -/
+/-- Quadratic transformation of even-degree symmetric Jacobi polynomials, for `-1 < α.re` (DLMF
+18.7.13): `jacobiPolynomialP α α (2 * n) x / jacobiPolynomialP α α (2 * n) 1 = jacobiPolynomialP
+α (-1 / 2) n (2 * x ^ 2 - 1) / jacobiPolynomialP α (-1 / 2) n 1`. -/
 @[dlmf 18.7.E13]
 theorem jacobi_quadratic_even {α : ℂ} (hα : -1 < α.re) (n : ℕ) (x : ℂ) :
     jacobiPolynomialP α α (2 * n) x / jacobiPolynomialP α α (2 * n) 1 =
@@ -573,9 +599,9 @@ theorem jacobi_quadratic_even {α : ℂ} (hα : -1 < α.re) (n : ℕ) (x : ℂ) 
         (jacobiPolynomialP_one_ne_zero (by norm_num) _)
   · exact generic α hα hα2
 
-/-- Identity under the stated parameter and domain assumptions:
-`jacobiPolynomialP α α (2 * n + 1) x / jacobiPolynomialP α α (2 * n + 1) 1 = x * jacobiPolynomialP α
-(1 / 2) n (2 * x ^ 2 - 1) / jacobiPolynomialP α (1 / 2) n 1`. -/
+/-- Quadratic transformation of odd-degree symmetric Jacobi polynomials, for `-1 < α.re` (DLMF
+18.7.14): `jacobiPolynomialP α α (2 * n + 1) x / jacobiPolynomialP α α (2 * n + 1) 1 = x *
+jacobiPolynomialP α (1 / 2) n (2 * x ^ 2 - 1) / jacobiPolynomialP α (1 / 2) n 1`. -/
 @[dlmf 18.7.E14]
 theorem jacobi_quadratic_odd {α : ℂ} (hα : -1 < α.re) (n : ℕ) (x : ℂ) :
     jacobiPolynomialP α α (2 * n + 1) x / jacobiPolynomialP α α (2 * n + 1) 1 =

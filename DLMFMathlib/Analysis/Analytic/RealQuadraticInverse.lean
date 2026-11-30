@@ -5,15 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Topology.OpenPartialHomeomorph.Defs
-import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import DLMFMathlib.Analysis.Analytic.QuadraticInverse
 import TauCeti.Analysis.Normed.Algebra.SquareRoot
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
 # Real analytic coordinates at quadratic critical points

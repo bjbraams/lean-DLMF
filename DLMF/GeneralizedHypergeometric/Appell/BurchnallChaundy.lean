@@ -5,8 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Appell.ComposedF4
-import DLMF.Hypergeometric.FiniteConvolution
+public import DLMF.GeneralizedHypergeometric.Appell.Basic.Series
+public import DLMF.Hypergeometric.Basic.AppellF4
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+import DLMF.GeneralizedHypergeometric.Appell.ComposedF4
+import DLMF.GeneralizedHypergeometric.GHATools
+import DLMF.Hypergeometric.AppellF4
+import DLMF.Hypergeometric.Saalschutz
+import DLMFMathlib.Analysis.Complex.ScalarSeries
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.EulerIntegral
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Burchnall–Chaundy expansion of Appell F4
@@ -27,6 +38,13 @@ summation and power-series convolution APIs.
 * `BurchnallChaundy.coefficient_sum`: the finite composed-F4 coefficient identity.
 * `BurchnallChaundy.exists_summable_term`: absolute convergence of the expanded series.
 * `BurchnallChaundy.hasSum_expansion`: the Gauss-product expansion.
+
+## Main results
+
+* `regularized_euler_binomial_convolution`: Euler's transformation after convolution with an
+  arbitrary binomial series
+* `coefficient_sum`: The coefficient identity for the general Burchnall–Chaundy expansion
+* `hasSum_expansion`: The Burchnall–Chaundy Gauss-product expansion of the composed F4 series
 -/
 
 public noncomputable section

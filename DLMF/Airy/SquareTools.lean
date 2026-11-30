@@ -5,9 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Integrals
-public import DLMFMathlib.Analysis.ODE.SymmetricSquare
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.ComplexReal
+public import DLMF.Airy.Bessel
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Airy.Basic.ModulusPhase
+import DLMFMathlib.Analysis.ODE.SymmetricSquare
+import DLMF.Airy.Integrals.HalfLineLaplace.MellinStieltjesAndTails
+import DLMF.Airy.Zeros.RealAndAi
+import DLMF.Airy.ModulusTools
+import DLMF.Airy.Asymptotics.SectorRemainders
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import Mathlib.Analysis.Real.Pi.Bounds
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Ai² as a Gaussian average of Ai
@@ -108,6 +116,10 @@ theorem aiDeriv_le {u : ℝ} (hu : 1 ≤ u) :
 /-- The exponential decay class used for the Ai² representation. -/
 @[expose]
 def ExpDecay (h : ℝ → ℝ) : Prop := ∃ K, ∀ u, 1 ≤ u → |h u| ≤ K * Real.exp (-u / 2)
+
+/-- The defining property of `ExpDecay`. -/
+theorem expDecay_iff (h : ℝ → ℝ) :
+    ExpDecay h ↔ ∃ K, ∀ u, 1 ≤ u → |h u| ≤ K * Real.exp (-u / 2) := Iff.rfl
 
 /-- Extension of the decay bound to every half-line `[a, ∞)`, by compactness. -/
 theorem ExpDecay.ext {h : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous h) (a : ℝ) :
@@ -239,13 +251,29 @@ theorem scale_cube : scale ^ 3 = 4 := by
 /-- `F(x) = ∫₀^∞ Ai(c(x+t²)) dt`. -/
 @[expose]
 def tailIntegral (x : ℝ) : ℝ := ∫ t in Ioi 0, DLMF.Airy.Real.airyAi (scale * (x + t ^ 2))
+
+/-- The defining equation of `tailIntegral`. -/
+theorem tailIntegral_def (x : ℝ) :
+    tailIntegral x = ∫ t in Ioi 0, DLMF.Airy.Real.airyAi (scale * (x + t ^ 2)) := rfl
+
 /-- `∫₀^∞ Ai'(c(x+t²)) dt`. -/
 @[expose]
 def tailIntegralDeriv (x : ℝ) : ℝ := ∫ t in Ioi 0, DLMF.Airy.Real.airyAiDeriv (scale * (x + t ^ 2))
+
+/-- The defining equation of `tailIntegralDeriv`. -/
+theorem tailIntegralDeriv_def (x : ℝ) :
+    tailIntegralDeriv x = ∫ t in Ioi 0, DLMF.Airy.Real.airyAiDeriv (scale * (x + t ^ 2)) := rfl
+
 /-- `∫₀^∞ u Ai(u) dt` with `u = c(x+t²)`. -/
 @[expose]
 def tailIntegralMul (x : ℝ) : ℝ := ∫ t in Ioi 0,
     (fun u => u * DLMF.Airy.Real.airyAi u) (scale * (x + t ^ 2))
+
+/-- The defining equation of `tailIntegralMul`. -/
+theorem tailIntegralMul_def (x : ℝ) :
+    tailIntegralMul x =
+      ∫ t in Ioi 0, (fun u => u * DLMF.Airy.Real.airyAi u) (scale * (x + t ^ 2)) := rfl
+
 /-- `∫₀^∞ (Ai(u) + u Ai'(u)) dt` with `u = c(x+t²)`. -/
 @[expose]
 def tailIntegralMulDeriv (x : ℝ) : ℝ :=
@@ -365,10 +393,23 @@ theorem hasDerivAt_F2' (x : ℝ) :
   rw [e, ibp, ← mul_assoc, ← pow_succ, scale_cube]
   ring
 
+end DLMF.Airy.AiSquare
+
+namespace DLMF.Airy
+
 /-- A solution triple `(y, y', y'')` of the product equation `y''' = 4x y' + 2y` (DLMF 9.11.1). -/
 @[expose]
-def _root_.DLMF.Airy.IsAiryProductSolution (y y1 y2 : ℝ → ℝ) : Prop :=
+def IsAiryProductSolution (y y1 y2 : ℝ → ℝ) : Prop :=
   ∀ x, HasDerivAt y (y1 x) x ∧ HasDerivAt y1 (y2 x) x ∧ HasDerivAt y2 (4 * x * y1 x + 2 * y x) x
+
+/-- `IsAiryProductSolution y y1 y2` holds iff `y' = y1`, `y1' = y2` and `y2' = 4x y1 + 2y`. -/
+theorem isAiryProductSolution_iff (y y1 y2 : ℝ → ℝ) :
+    IsAiryProductSolution y y1 y2 ↔ ∀ x, HasDerivAt y (y1 x) x ∧ HasDerivAt y1 (y2 x) x ∧
+      HasDerivAt y2 (4 * x * y1 x + 2 * y x) x := Iff.rfl
+
+end DLMF.Airy
+
+namespace DLMF.Airy.AiSquare
 
 /-- The Wronskian determinant of three triples. -/
 @[expose]
@@ -677,9 +718,14 @@ theorem scale_mul_tailIntegral (x : ℝ) : scale * tailIntegral x = π *
     · exact absurd (pow_eq_zero_iff two_ne_zero |>.mp h) hA0
   linear_combination DLMF.Airy.Real.airyAi x ^ 2 * ha
 
+end DLMF.Airy.AiSquare
+
+namespace DLMF.Airy
+
+open AiSquare in
 /-- **Ai² as a Gaussian average of Ai**, complex form:
 `Ai(x)² = (2^{2/3}/π) ∫₀^∞ Ai(2^{2/3}(x + t²)) dt` for real `x`, with the integral convergent. -/
-theorem _root_.DLMF.Airy.airyAi_sq_eq_integral (x : ℝ) :
+theorem airyAi_sq_eq_integral (x : ℝ) :
     IntegrableOn (fun t : ℝ => airyAi (((2 : ℝ) ^ (2 / 3 : ℝ) * (x + t ^ 2) : ℝ))) (Ioi 0) ∧
       airyAi x ^ 2 = (((2 : ℝ) ^ (2 / 3 : ℝ) / π : ℝ) : ℂ) *
         ∫ t in Ioi 0, airyAi (((2 : ℝ) ^ (2 / 3 : ℝ) * (x + t ^ 2) : ℝ)) := by
@@ -695,6 +741,10 @@ theorem _root_.DLMF.Airy.airyAi_sq_eq_integral (x : ℝ) :
   rw [show (2 : ℝ) ^ (2 / 3 : ℝ) = scale from rfl]
   field_simp
   linarith
+
+end DLMF.Airy
+
+namespace DLMF.Airy.AiSquare
 
 /-- The substitution `s = t²`: `F(x) = ½ ∫₀^∞ s^{-1/2} Ai(c(x+s)) ds`. -/
 theorem tailIntegral_eq_half (x : ℝ) :

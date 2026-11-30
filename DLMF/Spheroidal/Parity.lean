@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Spheroidal.Spectrum
+public import DLMF.Spheroidal.Spectrum.ParameterDependence
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import DLMFMathlib.Analysis.ODE.SturmCount
+import DLMFMathlib.Analysis.ODE.SturmComparison
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Parity and simplicity of the spheroidal eigenvalues (DLMF §30.3(i), §30.4(i))
@@ -47,10 +52,21 @@ namespace DLMF.Spheroidal
 def frobeniusValueAtZero (m : ℕ) (γr : ℝ) (w : ℂ) : ℂ :=
     frobeniusSeries m (γr : ℂ) (w - (m : ℂ) * ((m : ℂ) + 1)) (-1)
 
+/-- The defining equation of `frobeniusValueAtZero`. -/
+theorem frobeniusValueAtZero_def (m : ℕ) (γr : ℝ) (w : ℂ) :
+    frobeniusValueAtZero m γr w = frobeniusSeries m (γr : ℂ) (w - (m : ℂ) * ((m : ℂ) + 1)) (-1) :=
+  rfl
+
 /-- The derivative `Y'(0)` as an entire function of `λ`. -/
 @[expose]
 def frobeniusDerivAtZero (m : ℕ) (γr : ℝ) (w : ℂ) : ℂ :=
     frobeniusSeriesDeriv m (γr : ℂ) (w - (m : ℂ) * ((m : ℂ) + 1)) (-1)
+
+/-- The defining equation of `frobeniusDerivAtZero`. -/
+theorem frobeniusDerivAtZero_def (m : ℕ) (γr : ℝ) (w : ℂ) :
+    frobeniusDerivAtZero m γr w = frobeniusSeriesDeriv m (γr : ℂ) (w - (m : ℂ) * ((m : ℂ) + 1))
+      (-1) :=
+  rfl
 
 /-- `λ ↦ Y(0)` is entire. -/
 private lemma differentiable_frobeniusValueAtZero (m : ℕ) (γr : ℝ) : Differentiable ℂ
@@ -136,6 +152,10 @@ private lemma frobeniusReal_green_identity (m : ℕ) (γr l₁ l₂ : ℝ) :
 /-- Clamping to `[0, 1]`. -/
 @[expose]
 def unitIntervalClamp (x : ℝ) : ℝ := max 0 (min x 1)
+
+/-- The defining equation of `unitIntervalClamp`. -/
+theorem unitIntervalClamp_def (x : ℝ) :
+    unitIntervalClamp x = max 0 (min x 1) := rfl
 
 /-- The clamp is continuous. -/
 private lemma continuous_unitIntervalClamp : Continuous unitIntervalClamp :=

@@ -5,11 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Harmonics
-public import DLMF.Legendre.QAdditionTools
-public import DLMF.Legendre.ExteriorAddition
-public import DLMF.Legendre.ZonalSeries
-public import DLMF.Legendre.ZonalSeries.Fractional
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.Harmonics
+import DLMF.Legendre.QAdditionTools
+import DLMF.Legendre.ExteriorAddition
+import DLMF.Legendre.ZonalSeries.Fractional
+import DLMF.OrthogonalPolynomials.Legendre
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Neumann
+import DLMF.Legendre.Recurrences
+import DLMF.Legendre.FirstKindProperties
+import DLMF.OrthogonalPolynomials.Integrals.ConvolutionsAndFourier
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Legendre.Basic.Properties
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 
 /-!
 # Legendre addition theorems and zonal harmonic series
@@ -278,6 +289,10 @@ theorem ferrersP_dougall_series {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) {μ : �
 @[expose]
 def legendreEllipseRadius (z : ℂ) : ℝ :=
   ‖z-1‖+‖z+1‖
+
+/-- The defining equation of `legendreEllipseRadius`. -/
+theorem legendreEllipseRadius_def (z : ℂ) :
+    legendreEllipseRadius z = ‖z-1‖+‖z+1‖ := rfl
 
 /-! ### Heine's expansion (14.28.2): helper lemmas -/
 

@@ -7,13 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.Convex.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import TauCeti.Analysis.Calculus.DSlope.Integral
-import Mathlib.Analysis.Normed.Module.Completion
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.Tactic.FunProp
 
 /-!
 # Central derivatives of analytic divided differences

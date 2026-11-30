@@ -5,8 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreen
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.ODE.LiouvilleGreen
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Liouville–Green approximation: the exponential and oscillatory cases
@@ -218,6 +225,13 @@ theorem exists_solution_osc {a u : ℝ} (hu : u ≠ 0) {A A' A'' ξ g : ℝ → 
 noncomputable def errorDensity (f f' f'' g : ℝ → ℝ) (x : ℝ) : ℝ :=
   5 / 16 * f' x ^ 2 * f x ^ (-(5 / 2) : ℝ) - 1 / 4 * f'' x * f x ^ (-(3 / 2) : ℝ) -
     g x * f x ^ (-(1 / 2) : ℝ)
+
+/-- The defining formula of `errorDensity`. -/
+theorem errorDensity_def (f f' f'' g : ℝ → ℝ) (x : ℝ) :
+    errorDensity f f' f'' g x =
+      5 / 16 * f' x ^ 2 * f x ^ (-(5 / 2) : ℝ) - 1 / 4 * f'' x * f x ^ (-(3 / 2) : ℝ) -
+      g x * f x ^ (-(1 / 2) : ℝ) := by
+  unfold errorDensity; rfl
 
 /-- The amplitude `A = f^{-1/4}`: its first two derivatives, `A⁻² = f^{1/2}`, `A⁻⁴ = f`, and
 `A A'' - g A² = errorDensity f f' f'' g`. -/

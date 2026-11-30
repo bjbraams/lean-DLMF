@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Basic.WhittakerLogarithmic
-public import DLMF.Confluent.Asymptotics.LogarithmicSector
+public import DLMF.Confluent.Asymptotics.LargeArgument
+import DLMF.Confluent.Asymptotics.LogarithmicSector
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Whittaker W on full logarithmic sectors

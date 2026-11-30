@@ -9,17 +9,7 @@ public import DLMFMathlib.Analysis.ODE.WeightedVolterra.Kernel
 
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Topology.MetricSpace.Lipschitz
-import Mathlib.Topology.Order.Basic
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.Order.DenselyOrdered
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Differentiation of weighted triangular Volterra integrals
@@ -34,7 +24,7 @@ diagonal clamping, then subtracts the diagonal tail using the fundamental theore
 calculus. The clamped Lipschitz bound comes from Mathlib's mean value theorem.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology
@@ -78,9 +68,9 @@ theorem lipschitzOnWith_clamped_kernel_mul {a b : EReal} (D : Data a b) (j : Fin
   -- Mathlib's mean value theorem gives the clamped Lipschitz majorant.
   have hLip : LipschitzOnWith
       (Real.nnabs (M * (D.inputWeight s * ‖z‖ * ‖deriv D.path s‖))) f J := by
-    apply (convex_Icc _ _).lipschitzOnWith_of_nnnorm_hasDerivWithin_le hd
+    apply (convex_Icc _ _).lipschitzOnWith_of_nnNorm_hasDerivWithin_le hd
     intro x hx
-    rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_nnabs]
+    rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_nnabs]
     exact (hbound x hx).trans (le_abs_self _)
   have hmap : MapsTo (fun x => max x s) (Icc c U) J := by
     intro x hx

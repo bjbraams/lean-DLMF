@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.RiemannTheta.Basic.Convergence
+public import DLMF.RiemannTheta.Basic.Definitions
+public import DLMF.Elliptic.Basic.Theta
+import DLMF.RiemannTheta.Basic.Convergence
 
 /-!
 # Riemann theta functions with characteristics and the genus-one case (DLMF §21.2(ii))
@@ -39,7 +41,7 @@ namespace DLMF.RiemannTheta
 
 /-! ## Characteristics (DLMF §21.2(ii)) -/
 
-/-- Identity under the stated parameter and domain assumptions: `a ⬝ᵥ (Ω *ᵥ b) = b ⬝ᵥ (Ω *ᵥ a)`. -/
+/-- For a symmetric matrix `Ω`, the bilinear form `a ⬝ (Ω b)` is symmetric in `a` and `b`. -/
 theorem dotProduct_mulVec_comm {Ω : Matrix ι ι ℂ} (hΩ : Ωᵀ = Ω) (a b : ι → ℂ) :
     a ⬝ᵥ (Ω *ᵥ b) = b ⬝ᵥ (Ω *ᵥ a) := by
   rw [dotProduct_mulVec, ← mulVec_transpose, hΩ, dotProduct_comm]
@@ -130,8 +132,7 @@ theorem ncard_halfPeriodCharacteristics [DecidableEq ι] :
 
 open DLMF.Elliptic
 
-/-- Identity under the stated parameter and domain assumptions: `∑' n, f n = ∑' k : ℤ, f fun _ =>
-k`. -/
+/-- A sum over `Fin 1 → ℤ` is the sum over `ℤ` of the constant vectors. -/
 private lemma tsum_fin_one_int (f : (Fin 1 → ℤ) → ℂ) : ∑' n, f n = ∑' k : ℤ, f fun _ => k := by
   rw [← (Equiv.funUnique (Fin 1) ℤ).symm.tsum_eq]
   rfl

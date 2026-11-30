@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import DLMF.OrthogonalPolynomials.BoundsZeros.PointwiseAndZeroBounds
+import DLMF.OrthogonalPolynomials.BoundsZeros.PointwiseBounds
 import DLMF.OrthogonalPolynomials.PolynomialContinuation
 import DLMFMathlib.Algebra.Polynomial.StieltjesRoots
 
@@ -35,13 +35,13 @@ theorem mem_Ioo_and_stieltjes_equations_of_jacobiExtended_shifted_zeros
     (∀ i, x i ∈ Ioo (0 : ℝ) 1) ∧
     ∀ i, 2 * (∑ j ∈ univ.erase i, (x i - x j)⁻¹) +
       (α + 1) / (x i - 0) + (β + 1) / (x i - 1) = 0 := by
-  let p := jacobiPolyPR α β n
+  let p := jacobiRealPolynomial α β n
   let r (i : Fin n) : ℝ := 1 - 2 * x i
   have hrootP (i : Fin n) : jacobiPolynomialP α β n (1 - 2 * (x i : ℂ)) = 0 := by
     rw [← jacobiExtended_eq_jacobiPolynomialP (by simpa using hα)]
     exact hroot i
   have hpr (i : Fin n) : p.eval (r i) = 0 := by
-    have h := eval_jacobiPolyPR hα β n (r i)
+    have h := eval_jacobiRealPolynomial hα β n (r i)
     have h' : ((p.eval (r i) : ℝ) : ℂ) = 0 := by
       rw [h]
       simpa only [r, ofReal_sub, ofReal_one, ofReal_mul, ofReal_ofNat] using hrootP i
@@ -62,15 +62,15 @@ theorem mem_Ioo_and_stieltjes_equations_of_jacobiExtended_shifted_zeros
     apply hx.injective
     dsimp only [r] at hij
     linarith
-  have hp : p ≠ 0 := jacobiPolyPR_ne_zero hα hβ n
+  have hp : p ≠ 0 := jacobiRealPolynomial_ne_zero hα hβ n
   have hdeg : p.natDegree = Fintype.card (Fin n) := by
-    simpa only [Fintype.card_fin] using jacobiPolyPR_natDegree hα hβ n
+    simpa only [Fintype.card_fin] using jacobiRealPolynomial_natDegree hα hβ n
   have hfact := Polynomial.eq_C_leadingCoeff_mul_prod_X_sub_C_of_eval_eq_zero
     hrinj hdeg.le hpr
   obtain ⟨hdne, hdd⟩ :=
     Polynomial.eval_derivative_ne_zero_and_eval_derivative_derivative_eq_sum_inv_sub
     (leadingCoeff_ne_zero.mpr hp) hrinj hfact i
-  have hode := jacobiPolyPR_ode hα β n (r i)
+  have hode := jacobiRealPolynomial_ode hα β n (r i)
   rw [hpr i, mul_zero, add_zero, hdd] at hode
   have heq : (1 - (r i) ^ 2) * 2 * (∑ j ∈ univ.erase i, (r i - r j)⁻¹)+
       (β - α - (α + β + 2) * r i) = 0 := by
@@ -95,8 +95,7 @@ theorem mem_Ioo_and_stieltjes_equations_of_jacobiExtended_shifted_zeros
   exact hforce
 
 /-- Increasing the first Jacobi parameter moves each shifted zero to the right.
-Andrews–Askey–Roy, *Special Functions*, §8.5, p. 416
-(synopsis AAR-8.5.1–8.5.5). -/
+Andrews–Askey–Roy, *Special Functions*, §8.5, p. 416. -/
 theorem jacobiExtended_shifted_zero_lt_of_first_parameter_lt
     {n : ℕ} {α₁ α₂ β : ℝ} (hα₁ : -1 < α₁) (hα : α₁ < α₂) (hβ : -1 < β)
     {x y : Fin n → ℝ} (hx : StrictMono x) (hy : StrictMono y)
@@ -112,8 +111,7 @@ theorem jacobiExtended_shifted_zero_lt_of_first_parameter_lt
     (by linarith [hα₁]) (by linarith [hα]) (by linarith [hβ]) hFx hFy i
 
 /-- Increasing the second Jacobi parameter moves each shifted zero to the left.
-Andrews–Askey–Roy, *Special Functions*, §8.5, p. 416
-(synopsis AAR-8.5.1–8.5.5). -/
+Andrews–Askey–Roy, *Special Functions*, §8.5, p. 416. -/
 theorem jacobiExtended_shifted_zero_lt_of_second_parameter_lt
     {n : ℕ} {α β₁ β₂ : ℝ} (hα : -1 < α) (hβ₁ : -1 < β₁) (hβ : β₁ < β₂)
     {x y : Fin n → ℝ} (hx : StrictMono x) (hy : StrictMono y)

@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.GeneralizedContours
+public import DLMF.Airy.GeneralizedContours.ReidIntegrals
+import DLMF.Airy.GeneralizedContours
+import Mathlib.Analysis.Complex.HasPrimitives
+import Mathlib.Analysis.Calculus.SmoothSeries
 
 /-!
 # The finite-part Reid functions for positive `p`

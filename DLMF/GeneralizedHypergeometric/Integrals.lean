@@ -5,27 +5,28 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
-public import DLMF.GeneralizedHypergeometric.Basic
-public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
-public import Mathlib.RingTheory.PowerSeries.Basic
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMF.Hypergeometric.Solutions
 public import DLMFMathlib.Analysis.Complex.SeparatingContour
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+public import DLMF.GeneralizedHypergeometric.Basic.BilateralAndBarnes
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+import Mathlib.Analysis.Complex.TaylorSeries
+import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 import DLMF.Hypergeometric.Basic.GeneralizedIntegral
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
-import Mathlib.Analysis.Complex.TaylorSeries
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Integral representations of `ₚF_q` (DLMF §16.5)
 
 ## Main definitions
 
-* `GenBarnesSeparates`: separation of the upper-parameter poles from the nonnegative integers.
-* `GenVerticalBarnesContour`, `GenRightBarnesContour`: vertical and right-loop Barnes contours.
-* `genZeroLogSector`: approach to zero on a closed sector of the logarithmic cover.
+* `GeneralizedBarnesSeparates`: separation of the upper-parameter poles from the nonnegative
+  integers.
+* `GeneralizedVerticalBarnesContour`, `GeneralizedRightBarnesContour`: vertical and right-loop
+  Barnes contours.
+* `generalizedZeroLogSector`: approach to zero on a closed sector of the logarithmic cover.
 
 ## Main results
 
@@ -34,7 +35,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 * `hasSum_regularized0F1_add`: Taylor expansion of regularized `₀F₁` at any center.
 * `intervalIntegrable_and_integral_regularized0F1_product_beta`: beta convolution of
   two regularized `₀F₁` kernels.
-* `genBarnesContours_exist`: separating Barnes contours exist for nonsingular upper parameters.
+* `generalizedBarnesContours_exist`: separating Barnes contours exist for nonsingular upper
+  parameters.
 * `generalizedHypergeometric_barnes_right`, `generalizedHypergeometric_barnes_vertical`,
   `generalizedHypergeometric_barnes_formal_asymptotic`: Barnes integrals, DLMF 16.5.1.
 * `generalizedHypergeometric_euler_integral`: the Euler integral, DLMF 16.5.2 (stronger form
@@ -238,38 +240,38 @@ theorem intervalIntegrable_and_integral_regularized0F1_product_beta {c d u v : �
 
 /-- Topological separation of the upper-parameter poles from the nonnegative integers. -/
 @[expose]
-def GenBarnesSeparates (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
+def GeneralizedBarnesSeparates (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
   Complex.SeparatesPoleSets L {s | ∃ x ∈ a, ∃ n : ℕ, s = -x - n}
     {s | ∃ n : ℕ, s = n}
 
 /-- An upward Barnes contour with finite indentations and two vertical tails. -/
 @[expose]
-def GenVerticalBarnesContour (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
+def GeneralizedVerticalBarnesContour (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
   (∀ T : ℝ, 0 < T → AbsolutelyContinuousOnInterval L (-T) T) ∧
-  GenBarnesSeparates a L ∧ Complex.HasVerticalTails L
+  GeneralizedBarnesSeparates a L ∧ Complex.HasVerticalTails L
 
 /-- A negatively oriented right-infinite Barnes loop, with horizontal tails. -/
 @[expose]
-def GenRightBarnesContour (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
+def GeneralizedRightBarnesContour (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
   (∀ T : ℝ, 0 < T → AbsolutelyContinuousOnInterval L (-T) T) ∧
-  GenBarnesSeparates a L ∧ Complex.HasHorizontalRightTails L
+  GeneralizedBarnesSeparates a L ∧ Complex.HasHorizontalRightTails L
 
 /-- Approach to zero on a closed sector of the logarithmic cover. -/
 @[expose]
-def genZeroLogSector (θ : ℝ) : Filter ℂ :=
+def generalizedZeroLogSector (θ : ℝ) : Filter ℂ :=
   comap Complex.re atBot ⊓ 𝓟 {w : ℂ | |w.im| ≤ θ}
 
 /-- Separating Barnes contours exist for every nonsingular upper parameter family. -/
-theorem genBarnesContours_exist (a : Multiset ℂ) (ha : LowerParametersRegular a) :
-    (∃ L : ℝ → ℂ, GenVerticalBarnesContour a L) ∧
-    (∃ L : ℝ → ℂ, GenRightBarnesContour a L) := by
+theorem generalizedBarnesContours_exist (a : Multiset ℂ) (ha : LowerParametersRegular a) :
+    (∃ L : ℝ → ℂ, GeneralizedVerticalBarnesContour a L) ∧
+    (∃ L : ℝ → ℂ, GeneralizedRightBarnesContour a L) := by
   sorry
 
 /-- The right-loop integral in the entire case and the full open disk in the balanced case. -/
 @[dlmf 16.5.E1]
 theorem generalizedHypergeometric_barnes_right (a b : Multiset ℂ) (ha : LowerParametersRegular a)
     (hb : LowerParametersRegular b)
-    (L : ℝ → ℂ) (hL : GenRightBarnesContour a L) (w : ℂ)
+    (L : ℝ → ℂ) (hL : GeneralizedRightBarnesContour a L) (w : ℂ)
     (h : a.card ≤ b.card ∨ (a.card = b.card + 1 ∧ w.re < 0)) :
     HasBarnesValueLog a b L w (generalizedHypergeometric a b (-Complex.exp w)) := by
   sorry
@@ -279,7 +281,7 @@ function. -/
 @[dlmf 16.5.E1]
 theorem generalizedHypergeometric_barnes_vertical (a b : Multiset ℂ) (ha : LowerParametersRegular a)
     (hb : LowerParametersRegular b)
-    (L : ℝ → ℂ) (hL : GenVerticalBarnesContour a L) (w : ℂ)
+    (L : ℝ → ℂ) (hL : GeneralizedVerticalBarnesContour a L) (w : ℂ)
     (hpq : b.card < a.card + 1)
     (harg : |w.im| < (a.card + 1 - b.card : ℝ) * Real.pi / 2) :
     HasBarnesValueLog a b L w (barnesHypergeometricLog a b L w) ∧
@@ -293,9 +295,9 @@ logarithmic sector. -/
 theorem generalizedHypergeometric_barnes_formal_asymptotic (a b : Multiset ℂ)
     (ha : LowerParametersRegular a)
     (hb : LowerParametersRegular b)
-    (hpq : b.card + 1 < a.card) (L : ℝ → ℂ) (hL : GenVerticalBarnesContour a L)
+    (hpq : b.card + 1 < a.card) (L : ℝ → ℂ) (hL : GeneralizedVerticalBarnesContour a L)
     (N : ℕ) {δ : ℝ} (hδ : 0 < δ) (hδpq : δ < a.card + 1 - b.card) :
-    Asymptotics.IsBigO (genZeroLogSector ((a.card + 1 - b.card - δ) * Real.pi / 2))
+    Asymptotics.IsBigO (generalizedZeroLogSector ((a.card + 1 - b.card - δ) * Real.pi / 2))
       (fun w => barnesHypergeometricLog a b L w -
         ∑ n ∈ range N, generalizedHypergeometricCoeff a b n * (-Complex.exp w) ^ n)
       (fun w : ℂ => Real.exp (N * w.re)) := by

@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Derivatives
+public import DLMF.EllipticIntegrals.Basic.Legendre
+import DLMF.EllipticIntegrals.LegendreIdentities
+import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.Elliptic.Complete
+import Carlson.TwoVariable.R.ElementaryValues
+import ComplexAnalysis.HalfPlane
 
 /-!
 # Connections among complete elliptic integrals (DLMF §19.7(i)–(ii))
@@ -22,11 +27,11 @@ among the complete elliptic integrals `K`, `E`, with `k' = jacobiComodulus k` (p
 
 * `legendre_relation_ofReal`, `legendre_relation_complex`: Legendre's relation
   `E K' + E' K - K K' = π/2` for real `0 < k < 1` and for complex `k` (DLMF 19.7.1).
-* `compEllInt_imaginary_modulus`: `K(ik/k') = k'K(k)` and `E(ik/k') = (1/k')E(k)`
+* `completeElliptic_imaginary_modulus`: `K(ik/k') = k'K(k)` and `E(ik/k') = (1/k')E(k)`
   (DLMF 19.7.2, first and third formulas).
-* `compEllInt_imaginary_comodulus`: `K(-ik'/k) = kK(k')` and `E(-ik'/k) = (1/k)E(k')` for
+* `completeElliptic_imaginary_comodulus`: `K(-ik'/k) = kK(k')` and `E(-ik'/k) = (1/k)E(k')` for
   `Re k > 0` (DLMF 19.7.2, second and fourth formulas).
-* `compEllInt_reciprocal_modulus`: Fettis's reciprocal-modulus formulas (DLMF 19.7.3).
+* `completeElliptic_reciprocal_modulus`: Fettis's reciprocal-modulus formulas (DLMF 19.7.3).
 
 ## Implementation notes
 
@@ -74,9 +79,9 @@ theorem legendre_relation_ofReal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
 
 /-! ### Helpers for 19.7.1 and 19.7.2 -/
 
-/-- Identity under the stated parameter and domain assumptions: `∫ θ in (0 : ℝ)..(π / 2), (1 - (I
-* x / c) ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ r = (((c ^ 2)⁻¹ : ℝ) : ℂ) ^ r * ∫ θ in (0 : ℝ)..(π /
-2), (1 - (x : ℂ) ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ r`. -/
+/-- Imaginary-modulus scaling of the complete integrands: for `c > 0` with `c² = 1 - x²`,
+`∫₀^{π/2} (1 + (x/c)² sin²θ)^r dθ = (c⁻²)^r ∫₀^{π/2} (1 - x² sin²θ)^r dθ` after the substitution
+`θ ↦ π/2 - θ` (the computation behind DLMF 19.7.2). -/
 private lemma integral_cpow_imag_modulus {x c : ℝ} (hc : 0 < c) (hxc : c ^ 2 = 1 - x ^ 2) (r : ℂ) :
     ∫ θ in (0 : ℝ)..(π / 2), (1 - (I * x / c) ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ r =
       (((c ^ 2)⁻¹ : ℝ) : ℂ) ^ r *
@@ -101,8 +106,7 @@ private lemma integral_cpow_imag_modulus {x c : ℝ} (hc : 0 < c) (hxc : c ^ 2 =
   rw [e, Complex.mul_cpow_ofReal_nonneg (by positivity) hA]
   push_cast; ring_nf
 
-/-- Identity under the stated parameter and domain assumptions: `(((c ^ 2)⁻¹ : ℝ) : ℂ) ^ (-(1 / 2
-: ℂ)) = c ∧ (((c ^ 2)⁻¹ : ℝ) : ℂ) ^ (1 / 2 : ℂ) = (c : ℂ)⁻¹`. -/
+/-- For `c > 0`, the principal powers of `c⁻²` are `(c⁻²)^{-1/2} = c` and `(c⁻²)^{1/2} = c⁻¹`. -/
 lemma ofReal_inv_sq_cpow_half {c : ℝ} (hc : 0 < c) :
     (((c ^ 2)⁻¹ : ℝ) : ℂ) ^ (-(1 / 2 : ℂ)) = c ∧ (((c ^ 2)⁻¹ : ℝ) : ℂ) ^ (1 / 2 : ℂ) =
         (c : ℂ)⁻¹ := by
@@ -113,7 +117,7 @@ lemma ofReal_inv_sq_cpow_half {c : ℝ} (hc : 0 < c) :
   refine ⟨?_, h1⟩
   rw [cpow_neg, h1, inv_inv]
 
-/-- Formula under the stated hypotheses: `w⁻¹ ∈ slitPlane`. -/
+/-- The slit plane `ℂ \ (-∞, 0]` is closed under inversion. -/
 private lemma inv_mem_slitPlane_of_mem {w : ℂ} (hw : w ∈ slitPlane) : w⁻¹ ∈ slitPlane := by
   rw [mem_slitPlane_iff] at hw ⊢
   have hw0 : w ≠ 0 := slitPlane_ne_zero (mem_slitPlane_iff.2 hw)
@@ -123,11 +127,12 @@ private lemma inv_mem_slitPlane_of_mem {w : ℂ} (hw : w ∈ slitPlane) : w⁻¹
   · left; exact div_pos h hn
   · right; exact div_ne_zero (neg_ne_zero.2 h) hn.ne'
 
-/-- The indicated domain is open: `IsOpen {k : ℂ | 1 - k ^ 2 ∈ slitPlane}`. -/
+/-- The principal domain `{k | 1 - k² ∈ ℂ \ (-∞, 0]}` of the complete integrals is open. -/
 theorem isOpen_setOf_one_sub_sq_mem_slitPlane : IsOpen {k : ℂ | 1 - k ^ 2 ∈ slitPlane} :=
   isOpen_slitPlane.preimage (by fun_prop)
 
-/-- Formula under the stated hypotheses: `IsPreconnected {k : ℂ | 1 - k ^ 2 ∈ slitPlane}`. -/
+/-- The principal domain `{k | 1 - k² ∈ ℂ \ (-∞, 0]}` of the complete integrals is
+preconnected. -/
 private lemma isPreconnected_setOf_one_sub_sq_mem_slitPlane : IsPreconnected
     {k : ℂ | 1 - k ^ 2 ∈ slitPlane} := by
   refine (StarConvex.isPathConnected (a := (0 : ℂ)) ?_ (by simp)).isConnected.isPreconnected
@@ -142,7 +147,7 @@ theorem differentiableAt_jacobiComodulus {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane
   unfold jacobiComodulus
   exact (by fun_prop : DifferentiableAt ℂ (fun k : ℂ => 1 - k ^ 2) k).cpow_const hk
 
-/-- Nonvanishing under the stated hypotheses: `jacobiComodulus k ≠ 0`. -/
+/-- On the principal domain, the complementary modulus `k' = (1 - k²)^{1/2}` is nonzero. -/
 private lemma jacobiComodulus_ne_zero_of_mem_slitPlane {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) :
     jacobiComodulus k ≠ 0 := by
   intro h
@@ -150,14 +155,13 @@ private lemma jacobiComodulus_ne_zero_of_mem_slitPlane {k : ℂ} (hk : 1 - k ^ 2
   rw [h] at this
   exact slitPlane_ne_zero hk (by rw [← this]; ring)
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiComodulus x = (Real.sqrt
-(1 - x ^ 2) : ℂ)`. -/
+/-- For real `x` with `x² ≤ 1`, the complementary modulus is the real square root `√(1 - x²)`. -/
 private lemma jacobiComodulus_ofReal_eq_sqrt {x : ℝ} (hx : x ^ 2 ≤ 1) :
     jacobiComodulus x = (Real.sqrt (1 - x ^ 2) : ℂ) := by
   rw [jacobiComodulus, Real.sqrt_eq_rpow, ofReal_cpow (by linarith)]
   push_cast; rfl
 
-/-- Formula under the stated hypotheses: `1 - (I * k / jacobiComodulus k) ^ 2 ∈ slitPlane`. -/
+/-- If `k` lies in the principal domain, so does the imaginary modulus `ik/k'` of DLMF 19.7.2. -/
 private lemma one_sub_sq_imag_modulus_mem_slitPlane {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) :
     1 - (I * k / jacobiComodulus k) ^ 2 ∈ slitPlane := by
   have hne := jacobiComodulus_ne_zero_of_mem_slitPlane hk
@@ -167,7 +171,8 @@ private lemma one_sub_sq_imag_modulus_mem_slitPlane {k : ℂ} (hk : 1 - k ^ 2 �
     field_simp; ring
   rw [this]; exact inv_mem_slitPlane_of_mem hk
 
-/-- Identity under the stated parameter and domain assumptions: `f k = g k`. -/
+/-- Identity principle on the principal domain: two functions holomorphic on
+`{k | 1 - k² ∈ ℂ \ (-∞, 0]}` that agree on the real interval `(0, 1)` agree on the whole domain. -/
 theorem eq_of_differentiableOn_of_eq_on_Ioo {f g : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f {k : ℂ | 1 - k ^ 2 ∈ slitPlane})
     (hg : DifferentiableOn ℂ g {k : ℂ | 1 - k ^ 2 ∈ slitPlane})
@@ -182,9 +187,8 @@ theorem eq_of_differentiableOn_of_eq_on_Ioo {f g : ℂ → ℂ}
     (fun x h1 h2 => h x h1 (by linarith))
   simpa using this
 
-/-- Identity under the stated parameter and domain assumptions: `completeEllipticK (I * k /
-jacobiComodulus k) = jacobiComodulus k * completeEllipticK k ∧ completeEllipticE (I * k /
-jacobiComodulus k) = completeEllipticE k / jacobiComodulus k`. -/
+/-- DLMF 19.7.2 (first and third formulas) on the principal domain:
+`K(ik/k') = k' K(k)` and `E(ik/k') = E(k)/k'`. -/
 private lemma completeEllipticK_completeEllipticE_imag_modulus {k : ℂ}
     (hk : 1 - k ^ 2 ∈ slitPlane) :
     completeEllipticK (I * k / jacobiComodulus k) = jacobiComodulus k * completeEllipticK k ∧
@@ -221,8 +225,7 @@ private lemma completeEllipticK_completeEllipticE_imag_modulus {k : ℂ}
       (ofReal_inv_sq_cpow_half hc0).2]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiComodulus
-(jacobiComodulus k) = k`. -/
+/-- For `ℜk > 0`, the complementary modulus is an involution: `(k')' = k`. -/
 private lemma jacobiComodulus_jacobiComodulus {k : ℂ} (hk : 0 < k.re) :
     jacobiComodulus (jacobiComodulus k) = k := by
   rw [jacobiComodulus, jacobiComodulus_sq_eq_one_sub_sq, sub_sub_cancel, one_div]
@@ -230,9 +233,8 @@ private lemma jacobiComodulus_jacobiComodulus {k : ℂ} (hk : 0 < k.re) :
   rw [abs_lt] at h
   exact Complex.pow_cpow_nat_inv (by push_cast; linarith) (by push_cast; linarith)
 
-/-- Identity under the stated parameter and domain assumptions: `completeEllipticK (-I *
-jacobiComodulus k / k) = k * completeEllipticK (jacobiComodulus k) ∧ completeEllipticE (-I *
-jacobiComodulus k / k) = completeEllipticE (jacobiComodulus k) / k`. -/
+/-- DLMF 19.7.2 (second and fourth formulas) for `ℜk > 0` and `k² ∈ ℂ \ (-∞, 0]`:
+`K(-ik'/k) = k K(k')` and `E(-ik'/k) = E(k')/k`. -/
 private lemma completeEllipticK_completeEllipticE_imag_comodulus {k : ℂ} (hk : 0 < k.re)
     (hk2 : k ^ 2 ∈ slitPlane) :
     completeEllipticK (-I * jacobiComodulus k / k) = k * completeEllipticK (jacobiComodulus k) ∧
@@ -253,30 +255,16 @@ noncomputable def legendreCombination (k : ℂ) : ℂ :=
     completeEllipticE (jacobiComodulus k) * completeEllipticK k -
       completeEllipticK k * completeEllipticK (jacobiComodulus k)
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiComodulus (-k) =
-jacobiComodulus k`. -/
+/-- The complementary modulus is even in `k`. -/
 private lemma jacobiComodulus_neg (k : ℂ) : jacobiComodulus (-k) = jacobiComodulus k := by
   simp [jacobiComodulus]
 
-/-- Identity under the stated parameter and domain assumptions:
-`legendreCombination (-k) = legendreCombination k`. -/
+/-- The Legendre combination `E K' + E' K - K K'` is even in `k`. -/
 private lemma legendreCombination_neg (k : ℂ) : legendreCombination (-k) =
     legendreCombination k := by
   simp only [legendreCombination, jacobiComodulus_neg, completeEllipticK_neg, completeEllipticE_neg]
 
-/-- Formula under the stated hypotheses: `k ^ 2 ∈ slitPlane`. -/
-private lemma pow_two_mem_slitPlane_of_re_pos {k : ℂ} (hk : 0 < k.re) : k ^ 2 ∈ slitPlane := by
-  rw [mem_slitPlane_iff]
-  rcases eq_or_ne k.im 0 with h | h
-  · left; simp [sq, h]; nlinarith
-  · right; simp only [sq, mul_im]; intro h'
-    have : k.re * k.im = 0 := by linarith
-    rcases mul_eq_zero.1 this with h3 | h3
-    · exact hk.ne' h3
-    · exact h h3
-
-/-- Estimate under the stated parameter and domain assumptions: `1 - z ^ 2 ∈ slitPlane ↔ z.im ≠ 0
-∨ z.re ^ 2 < 1`. -/
+/-- `1 - z²` lies in the slit plane exactly when `z` is not real or `(ℜz)² < 1`. -/
 private lemma one_sub_sq_mem_slitPlane_iff {z : ℂ} : 1 - z ^ 2 ∈ slitPlane ↔ z.im ≠ 0 ∨
     z.re ^ 2 < 1 := by
   rw [mem_slitPlane_iff]
@@ -297,13 +285,12 @@ private lemma one_sub_sq_mem_slitPlane_iff {z : ℂ} : 1 - z ^ 2 ∈ slitPlane �
         · norm_num at h''
     · left; nlinarith [sq_nonneg z.im]
 
-/-- The indicated domain is open: `IsOpen {k : ℂ | 0 < k.re ∧ 1 - k ^ 2 ∈ slitPlane}`. -/
+/-- The domain `{k | ℜk > 0, 1 - k² ∈ ℂ \ (-∞, 0]}` is open. -/
 private lemma isOpen_setOf_re_pos_one_sub_sq_mem_slitPlane : IsOpen
     {k : ℂ | 0 < k.re ∧ 1 - k ^ 2 ∈ slitPlane} :=
   (isOpen_lt continuous_const continuous_re).inter isOpen_setOf_one_sub_sq_mem_slitPlane
 
-/-- Estimate under the stated parameter and domain assumptions: `IsPreconnected {k : ℂ | 0 < k.re
-∧ 1 - k ^ 2 ∈ slitPlane}`. -/
+/-- The domain `{k | ℜk > 0, 1 - k² ∈ ℂ \ (-∞, 0]}` is preconnected. -/
 private lemma isPreconnected_setOf_re_pos_one_sub_sq_mem_slitPlane : IsPreconnected
     {k : ℂ | 0 < k.re ∧ 1 - k ^ 2 ∈ slitPlane} := by
   refine (StarConvex.isPathConnected (a := ((1 / 2 : ℝ) : ℂ)) ?_ ?_).isConnected.isPreconnected
@@ -327,7 +314,8 @@ private lemma isPreconnected_setOf_re_pos_one_sub_sq_mem_slitPlane : IsPreconnec
         nlinarith
   · simp only [Set.mem_ofPred_eq, one_sub_sq_mem_slitPlane_iff, ofReal_re, ofReal_im]; norm_num
 
-/-- Identity under the stated parameter and domain assumptions: `legendreCombination k = π / 2`. -/
+/-- Legendre's relation (19.7.1) for `ℜk > 0` in the principal domain:
+`E K' + E' K - K K' = π/2`. -/
 private lemma legendreCombination_of_re_pos {k : ℂ} (hk : 0 < k.re) (hk1 : 1 - k ^ 2 ∈ slitPlane) :
     legendreCombination k = π / 2 := by
   have hD := differentiableOn_completeEllipticK_completeEllipticE
@@ -339,7 +327,7 @@ private lemma legendreCombination_of_re_pos {k : ℂ} (hk : 0 < k.re) (hk1 : 1 -
       {k : ℂ | 1 - k ^ 2 ∈ slitPlane} := fun k hk => by
     show 1 - jacobiComodulus k ^ 2 ∈ slitPlane
     rw [jacobiComodulus_sq_eq_one_sub_sq, sub_sub_cancel];
-        exact pow_two_mem_slitPlane_of_re_pos hk.1
+        exact Complex.sq_mem_slitPlane_of_re_pos hk.1
   have hW : DifferentiableOn ℂ legendreCombination {k : ℂ | 0 < k.re ∧ 1 - k ^ 2 ∈ slitPlane} := by
     have h1 := hD.1.mono hV
     have h2 := hD.2.mono hV
@@ -363,7 +351,7 @@ private lemma legendreCombination_of_re_pos {k : ℂ} (hk : 0 < k.re) (hk1 : 1 -
 
 /-- The Legendre combination with DLMF's continued `K'`, `E'` equals `legendreCombination`
 everywhere. -/
-private lemma compEllInt_legendre_sum_eq_legendreCombination (k : ℂ) :
+private lemma completeElliptic_legendre_sum_eq_legendreCombination (k : ℂ) :
     completeEllipticE k * complementaryEllipticK k + complementaryEllipticE k *
         completeEllipticK k -
       completeEllipticK k * complementaryEllipticK k = legendreCombination k := by
@@ -387,7 +375,7 @@ private lemma continuousWithinAt_cpow_im_nonneg {w : ℝ} (hw : w ≠ 0) (r : �
     exact cpow_def_of_ne_zero hz r
   · exact (continuousAt_cpow_const (ofReal_mem_slitPlane.2 h)).continuousWithinAt
 
-/-- Estimate under the stated parameter and domain assumptions: `2 / π * |d| ≤ |Real.sin d|`. -/
+/-- Jordan's inequality: `(2/π)|d| ≤ |sin d|` for `|d| ≤ π/2`. -/
 private lemma two_div_pi_mul_abs_le_abs_sin {d : ℝ} (h1 : -(π / 2) ≤ d) (h2 : d ≤ π / 2) :
     2 / π * |d| ≤ |Real.sin d| := by
   rcases le_or_gt 0 d with h | h
@@ -399,8 +387,8 @@ private lemma two_div_pi_mul_abs_le_abs_sin {d : ℝ} (h1 : -(π / 2) ≤ d) (h2
     rw [abs_of_neg h, abs_of_neg (by linarith)]
     exact h3
 
-/-- Estimate under the stated parameter and domain assumptions: `∃ C > 0, ∀ θ ∈ Icc 0 (π / 2), C *
-|θ - θ₀| ≤ |Real.sin θ₀ ^ 2 - Real.sin θ ^ 2|`. -/
+/-- For `0 < θ₀ < π/2`, `sin²θ₀ - sin²θ` vanishes to first order at `θ₀` only: there is `C > 0`
+with `C|θ - θ₀| ≤ |sin²θ₀ - sin²θ|` on `[0, π/2]`. -/
 private lemma exists_mul_abs_sub_le_abs_sin_sq_sub {θ₀ : ℝ} (h0 : 0 < θ₀) (h1 : θ₀ < π / 2) :
     ∃ C > 0, ∀ θ ∈ Icc 0 (π / 2), C * |θ - θ₀| ≤ |Real.sin θ₀ ^ 2 - Real.sin θ ^ 2| := by
   set m := 2 / π * min θ₀ (π / 2 - θ₀) with hm
@@ -488,8 +476,7 @@ private lemma intervalIntegrable_abs_one_sub_mul_sin_sq_rpow {a : ℝ} (ha : 1 <
         _ = (a * C) ^ (-(1 / 2) : ℝ) * |θ - θ₀| ^ (-(1 / 2) : ℝ) :=
             Real.mul_rpow (by positivity) (abs_nonneg _)
 
-/-- Formula under the stated hypotheses: `∀ᵐ θ : ℝ, θ ∈ uIoc (0 : ℝ) (π / 2) → 1 - a * Real.sin θ
-^ 2 ≠ 0`. -/
+/-- For `a > 1`, `1 - a sin²θ ≠ 0` for almost every `θ ∈ (0, π/2]`. -/
 private lemma ae_one_sub_mul_sin_sq_ne_zero {a : ℝ} (ha : 1 < a) :
     ∀ᵐ θ : ℝ, θ ∈ uIoc (0 : ℝ) (π / 2) → 1 - a * Real.sin θ ^ 2 ≠ 0 := by
   filter_upwards [Measure.ae_ne volume (Real.arcsin (1 / Real.sqrt a))] with θ hne hθ h
@@ -564,12 +551,8 @@ private lemma tendsto_integral_cpow_cut {a : ℝ} (ha : 1 < a) {ρ : ℝ}
         one_mul, zero_add]
       exact mul_nonneg (le_of_lt hη) (sq_nonneg _)
 
-/-- Identity under the stated parameter and domain assumptions:
-`legendreCombination k = completeEllipticE k * (∫ θ in (0 : ℝ)..(π / 2), (1 - (1 - k ^ 2) *
-(Real.sin θ : ℂ) ^ 2) ^ ((-(1 / 2) : ℝ) : ℂ)) + (∫ θ in (0 : ℝ)..(π / 2), (1 - (1 - k ^ 2) *
-(Real.sin θ : ℂ) ^ 2) ^ ((1 / 2 : ℝ) : ℂ)) * completeEllipticK k - completeEllipticK k * (∫ θ in (0
-: ℝ)..(π / 2), (1 - (1 - k ^ 2)
-* (Real.sin θ : ℂ) ^ 2) ^ ((-(1 / 2) : ℝ) : ℂ))`. -/
+/-- The Legendre combination written with the complementary integrals as integrals in the
+parameter `1 - k²`. -/
 private lemma legendreCombination_eq_integral (k : ℂ) : legendreCombination k =
     completeEllipticE k * (∫ θ in (0 : ℝ)..(π / 2),
       (1 - (1 - k ^ 2) * (Real.sin θ : ℂ) ^ 2) ^ ((-(1 / 2) : ℝ) : ℂ)) +
@@ -585,8 +568,8 @@ private lemma legendreCombination_eq_integral (k : ℂ) : legendreCombination k 
     rw [completeEllipticE_eq_integral, jacobiComodulus_sq_eq_one_sub_sq]; push_cast; rfl
   rw [legendreCombination, hK, hE]
 
-/-- Identity under the stated parameter and domain assumptions:
-`legendreCombination (I * y) = π / 2`. -/
+/-- Legendre's relation (19.7.1) on the positive imaginary axis: `E K' + E' K - K K' = π/2` at
+`k = iy`, `y > 0`. -/
 private lemma legendreCombination_I_mul {y : ℝ} (hy : 0 < y) : legendreCombination
     (I * y) = π / 2 := by
   set kε : ℝ → ℂ := fun ε => (ε : ℂ) + I * (Real.sqrt (y ^ 2 + ε ^ 2) : ℂ) with hkε
@@ -646,7 +629,7 @@ theorem legendre_relation_complex {k : ℂ} (hk : k ∈ slitPlane) (hk1 : 1 - k 
     completeEllipticE k * complementaryEllipticK k + complementaryEllipticE k *
         completeEllipticK k -
       completeEllipticK k * complementaryEllipticK k = π / 2 := by
-  rw [compEllInt_legendre_sum_eq_legendreCombination]
+  rw [completeElliptic_legendre_sum_eq_legendreCombination]
   rcases lt_trichotomy k.re 0 with h | h | h
   · rw [← legendreCombination_neg]
     exact legendreCombination_of_re_pos (by simpa using h) (by simpa using hk1)
@@ -665,7 +648,7 @@ theorem legendre_relation_complex {k : ℂ} (hk : k ∈ slitPlane) (hk1 : 1 - k 
 /-- DLMF 19.7.2 (first and third formulas): `K(ik/k') = k'K(k)` and
 `E(ik/k') = (1/k')E(k)` in the principal domain `1 - k² ∈ ℂ \ (-∞, 0]`. -/
 @[dlmf 19.7.E2]
-theorem compEllInt_imaginary_modulus {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) :
+theorem completeElliptic_imaginary_modulus {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) :
     completeEllipticK (I * k / jacobiComodulus k) = jacobiComodulus k * completeEllipticK k ∧
       completeEllipticE (I * k / jacobiComodulus k) = completeEllipticE k / jacobiComodulus k :=
   completeEllipticK_completeEllipticE_imag_modulus hk
@@ -674,18 +657,18 @@ theorem compEllInt_imaginary_modulus {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) :
 (see the module docstring): `K(-ik'/k) = kK(k')` and `E(-ik'/k) = (1/k)E(k')`, for
 `k² ∉ (-∞, 0]`. -/
 @[dlmf 19.7.E2]
-theorem compEllInt_imaginary_comodulus {k : ℂ} (hk : 0 < k.re) (hk2 : k ^ 2 ∈ slitPlane) :
+theorem completeElliptic_imaginary_comodulus {k : ℂ} (hk : 0 < k.re) (hk2 : k ^ 2 ∈ slitPlane) :
     completeEllipticK (-I * jacobiComodulus k / k) = k * completeEllipticK (jacobiComodulus k) ∧
       completeEllipticE (-I * jacobiComodulus k / k) = completeEllipticE (jacobiComodulus k) / k :=
   completeEllipticK_completeEllipticE_imag_comodulus hk hk2
 
-/-- **Admitted.** DLMF 19.7.3 (Fettis): for `Re k > 0` and `Im k² ≠ 0`, with `s = 1` if
+/-- DLMF 19.7.3 (Fettis): for `Re k > 0` and `Im k² ≠ 0`, with `s = 1` if
 `Im k² > 0` and `s = -1` if `Im k² < 0` (DLMF's upper/lower signs),
 `K(1/k) = k(K(k) - s i K(k'))`, `K(1/k') = k'(K(k') + s i K(k))`,
 `E(1/k) = (1/k)(E(k) + s i E(k') - k'²K(k) - s i k² K(k'))`,
 `E(1/k') = (1/k')(E(k') - s i E(k) - k²K(k') + s i k'² K(k))`. -/
 @[dlmf 19.7.E3]
-theorem compEllInt_reciprocal_modulus {k : ℂ} (hk : 0 < k.re) {s : ℂ}
+theorem completeElliptic_reciprocal_modulus {k : ℂ} (hk : 0 < k.re) {s : ℂ}
     (hs : (0 < (k ^ 2).im ∧ s = 1) ∨ ((k ^ 2).im < 0 ∧ s = -1)) :
     completeEllipticK (1 / k) = k *
         (completeEllipticK k - s * I * completeEllipticK (jacobiComodulus k)) ∧

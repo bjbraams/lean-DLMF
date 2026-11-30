@@ -5,20 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic
+public import DLMF.Hypergeometric.Basic.GaussEquation
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Abel's Wronskian form for arbitrary Gauss solutions
 
-Andrews, Askey and Roy, *Special Functions*, Lemma 3.2.6, p. 135
-(synopsis AAR-3.2.3–3.2.11). The branch domain is connected and excludes both
+Andrews, Askey and Roy, *Special Functions*, Lemma 3.2.6, p. 135. The branch domain is connected and
+excludes both
 principal logarithmic cuts. No condition on exponent differences is needed.
 The quotient of the Wronskian by its explicit power factor has zero derivative.
 Mathlib's constancy theorem on open preconnected sets determines the quotient.
+
+## Main results
+
+* `exists_solutionWronskian_eq_cpow`: The Wronskian of any two Gauss solutions is a constant
+  multiple of the explicit power factor
 -/
 
 public section
@@ -28,8 +30,8 @@ open Complex
 namespace DLMF.Hypergeometric
 
 /-- The Wronskian of any two Gauss solutions is a constant multiple of the explicit
-power factor. Andrews–Askey–Roy, *Special Functions*, Lemma 3.2.6, p. 135
-(synopsis AAR-3.2.3–3.2.11). Both functions may be dependent, giving constant zero. -/
+power factor. Andrews–Askey–Roy, *Special Functions*, Lemma 3.2.6, p. 135. Both functions may be
+dependent, giving constant zero. -/
 theorem exists_solutionWronskian_eq_cpow (a b c : ℂ) {U : Set ℂ}
     (hU : IsOpen U) (hconnected : IsPreconnected U)
     (hbranch : ∀ z ∈ U, z ∈ slitPlane ∧ 1 - z ∈ slitPlane)

@@ -5,12 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.SpecialFunctions.Gamma.BetaHalfLine
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import TauCeti.Analysis.SpecialFunctions.Beta.Basic
-public import Mathlib.Analysis.Analytic.Binomial
-public import Mathlib.Analysis.Fourier.Inversion
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.BetaHalfLine
+import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 
 /-!
 # Euler's Beta integral and its variants (DLMF 5.12.2–5.12.4)
@@ -320,12 +318,7 @@ theorem beta_shifted {a b z : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
       (differentiableAt_id.cpow (differentiableAt_const _) hw)).differentiableWithinAt
   have hfreq : ∃ᶠ w in 𝓝[≠] (1 : ℂ), I w = betaIntegral a b * (1 + w) ^ (-a) * w ^ (-b) := by
     have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (1 : ℝ)) (𝓝[≠] (1 : ℂ)) := by
-      apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-      · have := (continuous_ofReal.tendsto (1 : ℝ)).mono_left
-          (nhdsWithin_le_nhds (s := ({1}ᶜ : Set ℝ)))
-        rwa [ofReal_one] at this
-      · filter_upwards [self_mem_nhdsWithin] with r hr
-        simpa using hr
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     apply ht.frequently
     apply Eventually.frequently
     filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one' ℝ))] with r hr

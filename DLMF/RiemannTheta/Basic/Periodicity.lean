@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.RiemannTheta.Basic.Characteristics
+public import DLMF.RiemannTheta.Basic.Definitions
+import DLMF.RiemannTheta.Basic.Characteristics
 
 /-!
 # Symmetry and automorphy laws of Riemann theta functions
@@ -29,26 +30,23 @@ namespace DLMF.RiemannTheta
 variable {ι : Type*} [Fintype ι]
 
 omit [Fintype ι] in
-/-- Identity under the stated parameter and domain assumptions: `(fun i => (((-n) i : ℤ) : ℂ)) =
--fun i => (n i : ℂ)`. -/
+/-- The complex cast of an integer vector commutes with negation. -/
 private lemma intCast_neg_vec (n : ι → ℤ) :
     (fun i => (((-n) i : ℤ) : ℂ)) = -fun i => (n i : ℂ) := by
   funext i; simp
 
 omit [Fintype ι] in
-/-- Identity under the stated parameter and domain assumptions: `(fun i => (((n - m) i : ℤ) : ℂ))
-= (fun i => (n i : ℂ)) - fun i => (m i : ℂ)`. -/
+/-- The complex cast of integer vectors commutes with subtraction. -/
 private lemma intCast_sub_vec (n m : ι → ℤ) :
     (fun i => (((n - m) i : ℤ) : ℂ)) = (fun i => (n i : ℂ)) - fun i => (m i : ℂ) := by
   funext i; simp
 
-/-- Identity under the stated parameter and domain assumptions: `(fun i => (n i : ℂ)) ⬝ᵥ (fun i =>
-(m i : ℂ)) = ((n ⬝ᵥ m : ℤ) : ℂ)`. -/
+/-- The dot product of the complex casts of integer vectors is the cast of their dot product. -/
 private lemma intCast_dotProduct (n m : ι → ℤ) :
     (fun i => (n i : ℂ)) ⬝ᵥ (fun i => (m i : ℂ)) = ((n ⬝ᵥ m : ℤ) : ℂ) := by
   simp [dotProduct]
 
-/-- Identity under the stated parameter and domain assumptions: `cexp (2 * π * I * k) = 1`. -/
+/-- `exp(2πik) = 1` for every integer `k`. -/
 theorem exp_two_pi_I_intCast (k : ℤ) : cexp (2 * π * I * k) = 1 := by
   rw [show 2 * π * I * (k : ℂ) = k * (2 * π * I) by ring]
   exact Complex.exp_int_mul_two_pi_mul_I k
@@ -107,6 +105,11 @@ theorem riemannTheta_add_lattice (z : ι → ℂ) {Ω : Matrix ι ι ℂ} (hΩ :
 @[expose, dlmf 21.3.i "the period lattice of the Riemann theta function"]
 def riemannThetaPeriodLattice (Ω : Matrix ι ι ℂ) : Set (ι → ℂ) :=
   {w | ∃ m₁ m₂ : ι → ℤ, w = (fun i => (m₁ i : ℂ)) + Ω *ᵥ fun i => (m₂ i : ℂ)}
+
+/-- The defining formula of `riemannThetaPeriodLattice`. -/
+theorem riemannThetaPeriodLattice_def (Ω : Matrix ι ι ℂ) :
+    riemannThetaPeriodLattice Ω =
+      {w | ∃ m₁ m₂ : ι → ℤ, w = (fun i => (m₁ i : ℂ)) + Ω *ᵥ fun i => (m₂ i : ℂ)} := rfl
 
 /-- Shifting the characteristics by integer vectors:
 `θ[α + m₁; β + m₂](z|Ω) = exp(2πi α·m₂) θ[α; β](z|Ω)` (DLMF 21.3.4). -/

@@ -6,13 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Painleve.Basic.Solutions
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-public import DLMF.Painleve.Basic
-import Mathlib.Tactic.Basify
-import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import DLMF.Painleve.Basic.Equations
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Other elementary solutions of the Painlevé equations (DLMF §32.9)

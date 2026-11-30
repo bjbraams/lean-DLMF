@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Analytic.RealQuadraticInverse
-import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import DLMFMathlib.Analysis.Analytic.RealQuadraticInverse
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!

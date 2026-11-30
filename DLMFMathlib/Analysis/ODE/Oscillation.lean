@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import DLMFMathlib.Analysis.ODE.SturmComparison
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import DLMFMathlib.Analysis.ODE.SturmComparison
 
 /-!
 # Oscillation of solutions with a coefficient tending to `+∞`
@@ -22,7 +23,7 @@ positive zeros. Beyond the point where `P > 1`, the Sturm comparison theorem aga
   zeros.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology Real
 

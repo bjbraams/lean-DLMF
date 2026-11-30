@@ -7,9 +7,9 @@ module
 
 public import DLMF.SphericalHarmonics.Basic.SymmetricPowerMatrix
 public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
-public import TauCeti.RepresentationTheory.SU2.Exhaustion
 public import TauCeti.RepresentationTheory.SU2.Adjoint
-public import TauCeti.RingTheory.MvPolynomial.Harmonic.Orthogonal
+public import TauCeti.RepresentationTheory.SU2.SymmetricPower
+public import TauCeti.RingTheory.MvPolynomial.Harmonic
 
 /-!
 # Binary-polynomial realization of the irreducible representations of SU(2)
@@ -28,18 +28,18 @@ open scoped Matrix TensorProduct
 namespace DLMF.SphericalHarmonics
 
 /-- The explicit binary-polynomial matrix is a representation of the matrix monoid.
-Andrews–Askey–Roy, *Special Functions*, §9.15 (synopsis AAR-9.11–9.16). -/
+Andrews–Askey–Roy, *Special Functions*, §9.15. -/
 theorem suTwoPolynomialMatrix_mul (N : ℕ) (g h : Matrix (Fin 2) (Fin 2) ℂ) :
     suTwoPolynomialMatrix N (g * h) = suTwoPolynomialMatrix N g * suTwoPolynomialMatrix N h :=
   by sorry
 
 /-- The identity acts trivially on normalized binary polynomials.
-Andrews–Askey–Roy, *Special Functions*, §9.14 (synopsis AAR-9.11–9.16). -/
+Andrews–Askey–Roy, *Special Functions*, §9.14. -/
 theorem suTwoPolynomialMatrix_one (N : ℕ) : suTwoPolynomialMatrix N 1 = 1 := by
   sorry
 
 /-- The binary-polynomial representation is equivalent to the canonical symmetric power.
-Andrews–Askey–Roy, *Special Functions*, §§9.13–9.14 (synopsis AAR-9.11–9.16).
+Andrews–Askey–Roy, *Special Functions*, §§9.13–9.14.
 The target basis is the normalized monomial basis; no equivalence of unnormalized
 weight-basis coordinates is asserted. -/
 theorem exists_equiv_suTwoPolynomialMatrix (N : ℕ) :
@@ -50,15 +50,15 @@ theorem exists_equiv_suTwoPolynomialMatrix (N : ℕ) :
   sorry
 
 /-- Normalized monomials give a unitary matrix on SU(2).
-Andrews–Askey–Roy, *Special Functions*, Lemma 9.13.1 and §9.15
-(synopsis AAR-9.11–9.16). -/
+Andrews–Askey–Roy, *Special Functions*, Lemma 9.13.1 and §9.15.
+-/
 theorem suTwoPolynomialMatrix_conjTranspose_mul (N : ℕ) (g : TauCeti.SU2) :
     (suTwoPolynomialMatrix N (g : Matrix (Fin 2) (Fin 2) ℂ)).conjTranspose *
         suTwoPolynomialMatrix N (g : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by
   sorry
 
 /-- Jacobi-polynomial entries for the real rotation convention.
-Andrews–Askey–Roy, *Special Functions*, §9.14 (synopsis AAR-9.11–9.16).
+Andrews–Askey–Roy, *Special Functions*, §9.14.
 Integer powers may be negative, so endpoints are excluded; `jacobiExtended` retains
 the polynomial continuation at negative integer parameters. -/
 theorem suTwoPolynomialMatrix_rotation (N : ℕ) (j k : Fin (N + 1))
@@ -76,15 +76,15 @@ theorem suTwoPolynomialMatrix_rotation (N : ℕ) (j k : Fin (N + 1))
   sorry
 
 /-- The central sign is the parity of the homogeneous degree; this is the criterion
-for descent through SU(2) → SO(3). Andrews–Askey–Roy, *Special Functions*, §9.16
-(synopsis AAR-9.11–9.16). -/
+for descent through SU(2) → SO(3). Andrews–Askey–Roy, *Special Functions*, §9.16.
+-/
 theorem suTwoPolynomialMatrix_neg_one (N : ℕ) :
     suTwoPolynomialMatrix N (-1) = (-1 : ℂ) ^ N • (1 : Matrix _ _ ℂ) := by
   sorry
 
 /-- A symmetric-power representation descends to SO(3) precisely in even degree.
-Andrews–Askey–Roy, *Special Functions*, §9.16, pp. 476–478
-(synopsis AAR-9.11–9.16). The quotient map is TauCeti's canonical adjoint cover. -/
+Andrews–Askey–Roy, *Special Functions*, §9.16, pp. 476–478.
+The quotient map is TauCeti's canonical adjoint cover. -/
 theorem exists_representation_soThree_comp_toSO3_iff_even (N : ℕ) :
     (∃ ρ : Representation ℂ (Matrix.specialOrthogonalGroup (Fin 3) ℝ)
       (Sym[ℂ]^N(Fin 2 → ℂ)),
@@ -92,8 +92,8 @@ theorem exists_representation_soThree_comp_toSO3_iff_even (N : ℕ) :
   sorry
 
 /-- The even binary representation is the degree-k complex spherical-harmonic model.
-Andrews–Askey–Roy, *Special Functions*, §9.16, pp. 476–478
-(synopsis AAR-9.11–9.16). The action on a harmonic polynomial is pullback by the
+Andrews–Askey–Roy, *Special Functions*, §9.16, pp. 476–478.
+The action on a harmonic polynomial is pullback by the
 inverse real rotation; the identity is given by evaluation at every real point. -/
 theorem exists_equiv_symPower_harmonicSubmodule (k : ℕ) :
     ∃ e : Sym[ℂ]^(2 * k)(Fin 2 → ℂ) ≃ₗ[ℂ]

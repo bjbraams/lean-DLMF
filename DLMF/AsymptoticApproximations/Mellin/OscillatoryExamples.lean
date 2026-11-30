@@ -29,7 +29,7 @@ theorem oscillatoryMellinContinuationAtTop_single (κ p : ℝ) (β : ℕ → ℂ
       (fun t => (exp (I * κ * (t ^ p : ℝ)) * (t : ℂ) ^ (-β 0)) • d)
       κ p (fun k => if k = 0 then d else 0) β N z =
         (d * (p : ℂ)⁻¹) * oscillatoryMellinTail κ ((z - β 0) / p) := by
-  simp [oscillatoryMellinContinuationAtTop, smul_ite, Finset.sum_ite_eq', hN,
+  simp [oscillatoryMellinContinuationAtTop, Finset.sum_ite_eq', hN,
     mellinTruncHigh, mellinTruncLow, mellin, mul_comm, mul_left_comm, mul_assoc]
 
 /-- The linear pure phase continues to the entire oscillatory tail model. -/

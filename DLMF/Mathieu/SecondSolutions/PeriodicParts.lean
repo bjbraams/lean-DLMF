@@ -5,7 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.SecondSolutions.Ince
+public import DLMF.Mathieu.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Mathieu.Properties.Spectra
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.Floquet
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
 # Periodic parts of the second Mathieu solutions

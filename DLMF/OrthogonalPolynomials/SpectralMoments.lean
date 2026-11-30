@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.NormsAndKernels
-public import Mathlib.RingTheory.PowerSeries.Inverse
-public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.RingTheory.MvPowerSeries.Inverse
+public import Mathlib.RingTheory.PowerSeries.Basic
 
 /-!
 # Jacobi matrices and moment generating fractions
@@ -26,8 +26,7 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials
 
 /-- The finite Jacobi matrix, with diagonal `α` and off-diagonal `√β`.
-Andrews–Askey–Roy, *Special Functions*, §5.8, Lemma 5.8.1
-(synopsis AAR-5.8.1–5.8.2). -/
+Andrews–Askey–Roy, *Special Functions*, §5.8, Lemma 5.8.1. -/
 @[expose]
 def jacobiTruncation (α β : ℕ → ℝ) (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   fun i j => if i = j then α i else if i.val + 1 = j.val then Real.sqrt (β j)
@@ -40,12 +39,13 @@ theorem jacobiTruncation_apply (α β : ℕ → ℝ) (N : ℕ) (i j : Fin (N + 1
       else if j.val + 1 = i.val then Real.sqrt (β i) else 0 := rfl
 
 /-- A moment of a probability measure is the `(0,0)` entry of a Jacobi-matrix power.
-Andrews–Askey–Roy, *Special Functions*, Lemma 5.8.1, p. 267
-(synopsis AAR-5.8.1–5.8.2). Truncation at `k` retains every length-`k` walk from zero. -/
+Andrews–Askey–Roy, *Special Functions*, Lemma 5.8.1, p. 267. Truncation at `k` retains every
+length-`k` walk from zero.
+The positivity `β (n + 1) > 0` of the recurrence coefficients is not assumed: it follows from
+orthogonality, since `β (n + 1)` is the ratio of consecutive squared norms. -/
 theorem moment_eq_jacobiTruncation_pow {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
     (hmonic : ∀ n, (p n).Monic) {α β : ℕ → ℝ}
-    (hβ : ∀ n, 0 < β (n + 1))
     (hfirst : p 1 = X - C (α 0))
     (hrec : ∀ n, p (n + 2) = (X - C (α (n + 1))) * p (n + 1) -
       C (β (n + 1)) * p n) (k : ℕ) :
@@ -53,8 +53,7 @@ theorem moment_eq_jacobiTruncation_pow {μ : Measure ℝ} [IsProbabilityMeasure 
   sorry
 
 /-- Finite Jacobi continued fractions as formal power series. The last tail is one.
-Andrews–Askey–Roy, *Special Functions*, §5.8, Theorem 5.8.2
-(synopsis AAR-5.8.1–5.8.2). -/
+Andrews–Askey–Roy, *Special Functions*, §5.8, Theorem 5.8.2. -/
 @[expose]
 def jacobiMomentFraction (α β : ℕ → ℝ) : ℕ → ℕ → PowerSeries ℝ
   | 0, _ => 1
@@ -74,12 +73,12 @@ theorem jacobiMomentFraction_succ (α β : ℕ → ℝ) (depth n : ℕ) :
           jacobiMomentFraction α β depth (n + 1))⁻¹ := rfl
 
 /-- Each coefficient of the formal moment fraction stabilizes to the corresponding moment.
-Andrews–Askey–Roy, *Special Functions*, Theorem 5.8.2, p. 269
-(synopsis AAR-5.8.1–5.8.2). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 5.8.2, p. 269. As in
+`moment_eq_jacobiTruncation_pow`, positivity of the
+coefficients `β (n + 1)` follows from orthogonality and is not assumed. -/
 theorem coeff_jacobiMomentFraction_eq_moment {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
     (hmonic : ∀ n, (p n).Monic) {α β : ℕ → ℝ}
-    (hβ : ∀ n, 0 < β (n + 1))
     (hfirst : p 1 = X - C (α 0))
     (hrec : ∀ n, p (n + 2) = (X - C (α (n + 1))) * p (n + 1) -
       C (β (n + 1)) * p n) (k depth : ℕ) (hdepth : k ≤ depth) :

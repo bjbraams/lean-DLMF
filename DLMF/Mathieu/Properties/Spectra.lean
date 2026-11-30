@@ -5,8 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Properties.Floquet
-public import DLMF.Mathieu.Hill.Floquet
+public import DLMF.Mathieu.Basic.Spectral
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Hill.Floquet
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import TauCeti.Analysis.Complex.Sqrt
+import DLMFMathlib.Analysis.ODE.PerturbedOscillator
+import DLMFMathlib.Analysis.ODE.SturmGrowth
+import DLMF.Mathieu.Properties.BasicSolutions
+import DLMF.Mathieu.Basic.SpectralExistence
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Mathieu characteristic spectra
@@ -230,11 +243,7 @@ private lemma finite_real_zeros_Icc {g : ℂ → ℂ} (hg : Differentiable ℂ g
   obtain ⟨x, -, hx⟩ := Set.Infinite.exists_accPt_of_subset_isCompact hinf isCompact_Icc
     (fun x hx => hx.1)
   rw [accPt_iff_frequently_nhdsNE] at hx
-  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] x) (𝓝[≠] (x : ℂ)) := by
-    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-    · exact (Complex.continuous_ofReal.tendsto x).mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with z hz
-      exact fun h => hz (Complex.ofReal_injective h)
+  have ht := Complex.tendsto_ofReal_nhdsNE x
   have hfr : ∃ᶠ z in 𝓝[≠] (x : ℂ), g z = 0 :=
     ht.frequently (hx.mono fun z hz => hz.2)
   have := AnalyticOnNhd.eqOn_zero_of_preconnected_of_frequently_eq_zero
@@ -645,7 +654,7 @@ private lemma mathieuSpecA_even_q_zero (k : ℕ) :
   constructor
   · intro h
     set s := Complex.sqrt a
-    have hs : s ^ 2 = a := DLMF.Elementary.Trigonometric.complexSqrt_sq _
+    have hs : s ^ 2 = a := Complex.sq_sqrt _
     rw [deriv_mathieuWI_q_zero hs] at h
     obtain ⟨m, hm⟩ : ∃ m : ℤ, s = 2 * m := by
       rcases mul_eq_zero.mp h with h | h
@@ -671,7 +680,7 @@ private lemma mathieuSpecA_odd_q_zero (k : ℕ) :
   constructor
   · intro h
     set s := Complex.sqrt a
-    have hs : s ^ 2 = a := DLMF.Elementary.Trigonometric.complexSqrt_sq _
+    have hs : s ^ 2 = a := Complex.sq_sqrt _
     rw [mathieuWI_q_zero hs] at h
     obtain ⟨m, hm⟩ := exists_eq_two_mul_add_one_of_cos_mul_pi_div_two_eq_zero h
     obtain ⟨j, hj⟩ := exists_two_mul_add_one_sq_eq_natCast m
@@ -694,7 +703,7 @@ private lemma mathieuSpecB_odd_q_zero (k : ℕ) :
   constructor
   · intro h
     set s := Complex.sqrt a
-    have hs : s ^ 2 = a := DLMF.Elementary.Trigonometric.complexSqrt_sq _
+    have hs : s ^ 2 = a := Complex.sq_sqrt _
     rcases eq_or_ne s 0 with hs0 | hs0
     · exfalso
       have ha : (a : ℂ) = 0 := by rw [← hs, hs0]; ring
@@ -723,7 +732,7 @@ private lemma mathieuSpecB_even_q_zero (k : ℕ) :
   constructor
   · intro h
     set s := Complex.sqrt a
-    have hs : s ^ 2 = a := DLMF.Elementary.Trigonometric.complexSqrt_sq _
+    have hs : s ^ 2 = a := Complex.sq_sqrt _
     rcases eq_or_ne s 0 with hs0 | hs0
     · exfalso
       have ha : (a : ℂ) = 0 := by rw [← hs, hs0]; ring

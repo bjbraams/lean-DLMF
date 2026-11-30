@@ -5,11 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
-public import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Topology.ContinuousMap.Compact
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Holomorphic dependence on a parameter for linear second-order ODEs
@@ -20,11 +20,11 @@ independent of `λ`, then `λ ↦ F(t, λ)` and `λ ↦ F'(t, λ)` are entire fo
 
 ## Main definitions
 
-* `discRetract`: the radial retraction of `ℂ` onto the closed disc of radius `R`, as a
+* `discRetraction`: the radial retraction of `ℂ` onto the closed disc of radius `R`, as a
   bounded continuous function.
 * `boundedHolomorphicOnBall`: the closed subspace `H_R` of bounded continuous functions
   `ℂ → ℂ` that are holomorphic on the open disc of radius `R`.
-* `affineParamCoeff`, `paramVectorField`: the coefficient `c₀ + c₁ λ` in `H_R` and the
+* `affineParameterCoefficient`, `parameterVectorField`: the coefficient `c₀ + c₁ λ` in `H_R` and the
   first-order vector field on `H_R × H_R`.
 
 ## Main results
@@ -54,7 +54,7 @@ namespace ODE
 
 /-- The radial retraction `z ↦ z / max 1 (‖z‖ / R)` of `ℂ` onto the closed disc of radius
 `R`, as a bounded continuous function. -/
-def discRetract (R : ℝ) (hR : 0 < R) : ℂ →ᵇ ℂ :=
+def discRetraction (R : ℝ) (hR : 0 < R) : ℂ →ᵇ ℂ :=
   ofNormedAddCommGroup (fun z => z / ((max 1 (‖z‖ / R) : ℝ) : ℂ))
     (continuous_id.div (Complex.continuous_ofReal.comp
       (continuous_const.max (continuous_norm.div_const R)))
@@ -66,52 +66,51 @@ def discRetract (R : ℝ) (hR : 0 < R) : ℂ →ᵇ ℂ :=
       calc ‖z‖ = R * (‖z‖ / R) := by field_simp
         _ ≤ R * max 1 (‖z‖ / R) := by gcongr)
 
-/-- Identity under the stated parameter and domain assumptions: `discRetract R hR z = z`. -/
-private lemma discRetract_apply_of_mem_closedBall {R : ℝ} (hR : 0 < R) {z : ℂ}
+/-- The disc retraction is the identity on the closed disc of radius `R`. -/
+private lemma discRetraction_apply_of_mem_closedBall {R : ℝ} (hR : 0 < R) {z : ℂ}
     (hz : z ∈ closedBall (0 : ℂ) R) :
-    discRetract R hR z = z := by
+    discRetraction R hR z = z := by
   have : ‖z‖ / R ≤ 1 := by
     rw [div_le_one hR]; simpa using hz
-  simp [discRetract, max_eq_left this]
+  simp [discRetraction, max_eq_left this]
 
 /-- The bounded continuous functions `ℂ → ℂ` holomorphic on the open disc of radius `R`. -/
 def boundedHolomorphicOnBall (R : ℝ) : Submodule ℂ (ℂ →ᵇ ℂ) where
   carrier := {f | DifferentiableOn ℂ f (ball 0 R)}
   add_mem' := by
     intro f g hf hg
-    simp only [mem_ofPred_eq, coe_add] at *
+    simp only [mem_ofPred_eq, FunLike.coe_add] at *
     exact hf.add hg
   zero_mem' := by
-    simp only [mem_ofPred_eq, coe_zero]
+    simp only [mem_ofPred_eq, FunLike.coe_zero]
     exact differentiableOn_const 0
   smul_mem' := by
     intro c f hf
-    simp only [mem_ofPred_eq, coe_smul] at *
+    simp only [mem_ofPred_eq, FunLike.coe_smul] at *
     exact hf.const_smul c
 
-/-- Formula under the stated hypotheses: `f * g ∈ boundedHolomorphicOnBall R`. -/
+/-- The space `H_R` of bounded functions holomorphic on the ball is closed under products. -/
 lemma mul_mem_boundedHolomorphicOnBall {R : ℝ} {f g : ℂ →ᵇ ℂ} (hf : f ∈ boundedHolomorphicOnBall R)
     (hg : g ∈ boundedHolomorphicOnBall R) :
     f * g ∈ boundedHolomorphicOnBall R := by
   change DifferentiableOn ℂ (⇑(f * g)) _
-  rw [coe_mul]
+  rw [FunLike.coe_mul]
   exact DifferentiableOn.mul hf hg
 
-/-- Formula under the stated hypotheses: `(1 : ℂ →ᵇ ℂ) ∈ boundedHolomorphicOnBall R`. -/
+/-- The constant function one lies in `H_R`. -/
 lemma one_mem_boundedHolomorphicOnBall (R : ℝ) : (1 : ℂ →ᵇ ℂ) ∈ boundedHolomorphicOnBall R := by
   change DifferentiableOn ℂ (⇑(1 : ℂ →ᵇ ℂ)) _
-  rw [coe_one]
+  rw [FunLike.coe_one]
   exact differentiableOn_const 1
 
-/-- Formula under the stated hypotheses: `discRetract R hR ∈ boundedHolomorphicOnBall R`. -/
-lemma discRetract_mem_boundedHolomorphicOnBall {R : ℝ} (hR : 0 < R) : discRetract R hR ∈
+/-- The disc retraction lies in `H_R`: it is the identity, hence holomorphic, on the open ball. -/
+lemma discRetraction_mem_boundedHolomorphicOnBall {R : ℝ} (hR : 0 < R) : discRetraction R hR ∈
     boundedHolomorphicOnBall R := by
-  change DifferentiableOn ℂ (⇑(discRetract R hR)) _
+  change DifferentiableOn ℂ (⇑(discRetraction R hR)) _
   exact differentiableOn_id.congr fun z hz =>
-    discRetract_apply_of_mem_closedBall hR (ball_subset_closedBall hz)
+    discRetraction_apply_of_mem_closedBall hR (ball_subset_closedBall hz)
 
-/-- The stated relation follows from the given hypotheses:
-`IsClosed (boundedHolomorphicOnBall R : Set (ℂ →ᵇ ℂ))`. -/
+/-- The space `H_R` is closed in the bounded continuous functions. -/
 private lemma isClosed_boundedHolomorphicOnBall (R : ℝ) : IsClosed
     (boundedHolomorphicOnBall R : Set (ℂ →ᵇ ℂ)) := by
   refine isClosed_of_closure_subset fun f hf => ?_
@@ -133,29 +132,29 @@ instance (R : ℝ) : CompleteSpace (boundedHolomorphicOnBall R) :=
   IsClosed.completeSpace_coe (s := (boundedHolomorphicOnBall R : Set (ℂ →ᵇ ℂ)))
 
 /-- The coefficient `c₀ + c₁ λ` (with `λ` retracted onto the closed disc) in `H_R`. -/
-def affineParamCoeff (R : ℝ) (hR : 0 < R) (c₀ c₁ : ℂ) : boundedHolomorphicOnBall R :=
-  ⟨c₀ • 1 + c₁ • discRetract R hR,
+def affineParameterCoefficient (R : ℝ) (hR : 0 < R) (c₀ c₁ : ℂ) : boundedHolomorphicOnBall R :=
+  ⟨c₀ • 1 + c₁ • discRetraction R hR,
       add_mem (Submodule.smul_mem _ _ (one_mem_boundedHolomorphicOnBall R))
-    (Submodule.smul_mem _ _ (discRetract_mem_boundedHolomorphicOnBall hR))⟩
+    (Submodule.smul_mem _ _ (discRetraction_mem_boundedHolomorphicOnBall hR))⟩
 
 /-- The first-order field `(U, V) ↦ (V, (p₀ + λ p₁) V + (q₀ + λ q₁) U)` on `H_R × H_R`. -/
-def paramVectorField (R : ℝ) (hR : 0 < R) (p₀ p₁ q₀ q₁ : ℝ → ℂ) (t : ℝ)
+def parameterVectorField (R : ℝ) (hR : 0 < R) (p₀ p₁ q₀ q₁ : ℝ → ℂ) (t : ℝ)
     (y : boundedHolomorphicOnBall R × boundedHolomorphicOnBall R) : boundedHolomorphicOnBall R ×
         boundedHolomorphicOnBall R :=
-  (y.2, ⟨(affineParamCoeff R hR (p₀ t) (p₁ t) : ℂ →ᵇ ℂ) * y.2 +
-      (affineParamCoeff R hR (q₀ t) (q₁ t) : ℂ →ᵇ ℂ) * y.1,
-    add_mem (mul_mem_boundedHolomorphicOnBall (affineParamCoeff R hR _ _).2 y.2.2)
-      (mul_mem_boundedHolomorphicOnBall (affineParamCoeff R hR _ _).2 y.1.2)⟩)
+  (y.2, ⟨(affineParameterCoefficient R hR (p₀ t) (p₁ t) : ℂ →ᵇ ℂ) * y.2 +
+      (affineParameterCoefficient R hR (q₀ t) (q₁ t) : ℂ →ᵇ ℂ) * y.1,
+    add_mem (mul_mem_boundedHolomorphicOnBall (affineParameterCoefficient R hR _ _).2 y.2.2)
+      (mul_mem_boundedHolomorphicOnBall (affineParameterCoefficient R hR _ _).2 y.1.2)⟩)
 
-/-- The stated relation follows from the given hypotheses:
-`LipschitzWith ⟨1 + ‖(affineParamCoeff R hR (p₀ t) (p₁ t) : ℂ →ᵇ ℂ)‖ + ‖(affineParamCoeff R hR (q₀
-t) (q₁ t) : ℂ →ᵇ ℂ)‖, by positivity⟩ (paramVectorField R hR p₀ p₁ q₀ q₁ t)`. -/
-private lemma lipschitzWith_paramVectorField (R : ℝ) (hR : 0 < R) (p₀ p₁ q₀ q₁ : ℝ → ℂ) (t : ℝ) :
-    LipschitzWith ⟨1 + ‖(affineParamCoeff R hR (p₀ t) (p₁ t) : ℂ →ᵇ ℂ)‖ +
-        ‖(affineParamCoeff R hR (q₀ t) (q₁ t) : ℂ →ᵇ ℂ)‖, by positivity⟩
-      (paramVectorField R hR p₀ p₁ q₀ q₁ t) := by
-  set P : ℂ →ᵇ ℂ := ↑(affineParamCoeff R hR (p₀ t) (p₁ t))
-  set Qc : ℂ →ᵇ ℂ := ↑(affineParamCoeff R hR (q₀ t) (q₁ t))
+/-- The parameter vector field is Lipschitz in the state, with constant
+`1 + ‖P‖ + ‖Q‖` for the two affine coefficients `P`, `Q` at time `t`. -/
+private lemma lipschitzWith_parameterVectorField (R : ℝ) (hR : 0 < R) (p₀ p₁ q₀ q₁ : ℝ → ℂ)
+    (t : ℝ) :
+    LipschitzWith ⟨1 + ‖(affineParameterCoefficient R hR (p₀ t) (p₁ t) : ℂ →ᵇ ℂ)‖ +
+        ‖(affineParameterCoefficient R hR (q₀ t) (q₁ t) : ℂ →ᵇ ℂ)‖, by positivity⟩
+      (parameterVectorField R hR p₀ p₁ q₀ q₁ t) := by
+  set P : ℂ →ᵇ ℂ := ↑(affineParameterCoefficient R hR (p₀ t) (p₁ t))
+  set Qc : ℂ →ᵇ ℂ := ↑(affineParameterCoefficient R hR (q₀ t) (q₁ t))
   refine LipschitzWith.of_dist_le_mul fun y z => ?_
   have h1 : dist y.1 z.1 ≤ dist y z := by rw [Prod.dist_eq]; exact le_max_left _ _
   have h2 : dist y.2 z.2 ≤ dist y z := by rw [Prod.dist_eq]; exact le_max_right _ _
@@ -179,11 +178,13 @@ private lemma lipschitzWith_paramVectorField (R : ℝ) (hR : 0 < R) (p₀ p₁ q
 
 variable {p₀ p₁ q₀ q₁ : ℝ → ℂ}
 
-/-- The function `(fun t => (affineParamCoeff R hR (c₀ t) (c₁ t) : ℂ →ᵇ ℂ))` is continuous on `s`.
+/-- The function `(fun t => (affineParameterCoefficient R hR (c₀ t) (c₁ t) : ℂ →ᵇ ℂ))` is
+continuous on `s`.
 -/
-private lemma continuousOn_affineParamCoeff {R : ℝ} (hR : 0 < R) {s : Set ℝ} {c₀ c₁ : ℝ → ℂ}
+private lemma continuousOn_affineParameterCoefficient {R : ℝ} (hR : 0 < R) {s : Set ℝ} {c₀ c₁ : ℝ
+    → ℂ}
     (h₀ : ContinuousOn c₀ s) (h₁ : ContinuousOn c₁ s) :
-    ContinuousOn (fun t => (affineParamCoeff R hR (c₀ t) (c₁ t) : ℂ →ᵇ ℂ)) s :=
+    ContinuousOn (fun t => (affineParameterCoefficient R hR (c₀ t) (c₁ t) : ℂ →ᵇ ℂ)) s :=
   (h₀.smul continuousOn_const).add (h₁.smul continuousOn_const)
 
 /-- **Holomorphic parameter dependence on a compact interval**: for `R > 0` there are
@@ -200,27 +201,29 @@ private lemma exists_holomorphic_param_solution_Icc {a b R : ℝ} (hab : a ≤ b
         HasDerivWithinAt (fun t => f' t μ)
           ((p₀ t + μ * p₁ t) * f' t μ + (q₀ t + μ * q₁ t) * f t μ) (Icc a b) t := by
   obtain ⟨Bp, hBp⟩ := isCompact_Icc.exists_bound_of_continuousOn
-      (continuousOn_affineParamCoeff hR hp₀ hp₁)
+      (continuousOn_affineParameterCoefficient hR hp₀ hp₁)
   obtain ⟨Bq, hBq⟩ := isCompact_Icc.exists_bound_of_continuousOn
-      (continuousOn_affineParamCoeff hR hq₀ hq₁)
+      (continuousOn_affineParameterCoefficient hR hq₀ hq₁)
   have ha : a ∈ Icc a b := ⟨le_rfl, hab⟩
   have hBp0 : 0 ≤ Bp := (norm_nonneg _).trans (hBp a ha)
   have hBq0 : 0 ≤ Bq := (norm_nonneg _).trans (hBq a ha)
   set M : NNReal := ⟨1 + Bp + Bq, by positivity⟩
-  have hlip : ∀ t ∈ Icc a b, LipschitzWith M (paramVectorField R hR p₀ p₁ q₀ q₁ t) := fun t ht =>
-    (lipschitzWith_paramVectorField R hR p₀ p₁ q₀ q₁ t).weaken (by
+  have hlip : ∀ t ∈ Icc a b, LipschitzWith M (parameterVectorField R hR p₀ p₁ q₀ q₁ t) := fun t ht
+      =>
+    (lipschitzWith_parameterVectorField R hR p₀ p₁ q₀ q₁ t).weaken (by
       change 1 + _ + _ ≤ 1 + Bp + Bq
       linarith [hBp t ht, hBq t ht])
-  have h0 : ∀ t ∈ Icc a b, paramVectorField R hR p₀ p₁ q₀ q₁ t 0 = 0 := fun t _ => by
-    simp only [paramVectorField, Prod.fst_zero, Prod.snd_zero, ZeroMemClass.coe_zero,
+  have h0 : ∀ t ∈ Icc a b, parameterVectorField R hR p₀ p₁ q₀ q₁ t 0 = 0 := fun t _ => by
+    simp only [parameterVectorField, Prod.fst_zero, Prod.snd_zero, ZeroMemClass.coe_zero,
         mul_zero, add_zero]
     rfl
-  have hcont : ∀ y, ContinuousOn (fun t => paramVectorField R hR p₀ p₁ q₀ q₁ t y) (Icc a b) := by
+  have hcont : ∀ y, ContinuousOn (fun t => parameterVectorField R hR p₀ p₁ q₀ q₁ t y) (Icc a b) :=
+      by
     intro y
     refine continuousOn_const.prodMk ?_
     refine (Topology.IsInducing.subtypeVal).continuousOn_iff.mpr ?_
-    exact ((continuousOn_affineParamCoeff hR hp₀ hp₁).mul continuousOn_const).add
-      ((continuousOn_affineParamCoeff hR hq₀ hq₁).mul continuousOn_const)
+    exact ((continuousOn_affineParameterCoefficient hR hp₀ hp₁).mul continuousOn_const).add
+      ((continuousOn_affineParameterCoefficient hR hq₀ hq₁).mul continuousOn_const)
   set x₀ : boundedHolomorphicOnBall R × boundedHolomorphicOnBall R :=
     (⟨y₀ • 1, Submodule.smul_mem _ _ (one_mem_boundedHolomorphicOnBall R)⟩,
       ⟨y₁ • 1, Submodule.smul_mem _ _ (one_mem_boundedHolomorphicOnBall R)⟩)
@@ -235,10 +238,12 @@ private lemma exists_holomorphic_param_solution_Icc {a b R : ℝ} (hab : a ≤ b
   refine ⟨k1, ?_⟩
   convert k2 using 1
   · rfl
-  · simp only [L, paramVectorField, affineParamCoeff, ContinuousLinearMap.coe_restrictScalars',
+  · simp only [L, parameterVectorField, affineParameterCoefficient,
+      ContinuousLinearMap.coe_restrictScalars',
       ContinuousLinearMap.coe_comp, Submodule.coe_subtypeL, Submodule.coe_subtype, evalCLM_apply,
-      coe_add, coe_mul, coe_smul, coe_one, Pi.add_apply, Pi.mul_apply, Pi.smul_apply, Pi.one_apply,
-      smul_eq_mul, mul_one, discRetract_apply_of_mem_closedBall hR hμ, Function.comp_apply]
+      FunLike.coe_add, FunLike.coe_mul, FunLike.coe_smul, FunLike.coe_one, Pi.add_apply,
+      Pi.mul_apply, Pi.smul_apply, Pi.one_apply,
+      smul_eq_mul, mul_one, discRetraction_apply_of_mem_closedBall hR hμ, Function.comp_apply]
     ring
 
 /-- The forward case of `ODE.differentiable_param_of_linear_ode`. -/
@@ -310,15 +315,15 @@ end ODE
 namespace ODE
 
 /-- The radial retraction has norm at most its prescribed positive radius. -/
-theorem norm_discRetract_le {R : ℝ} (hR : 0 < R) (z : ℂ) : ‖discRetract R hR z‖ ≤ R := by
+theorem norm_discRetraction_le {R : ℝ} (hR : 0 < R) (z : ℂ) : ‖discRetraction R hR z‖ ≤ R := by
   refine (BoundedContinuousFunction.norm_coe_le_norm _ z).trans ?_
-  unfold discRetract
+  unfold discRetraction
   exact BoundedContinuousFunction.norm_ofNormedAddCommGroup_le _ hR.le _
 
 /-- The radial retraction fixes every point in its closed disc. -/
-theorem discRetract_apply_of_norm_le {R : ℝ} (hR : 0 < R) {z : ℂ} (hz : ‖z‖ ≤ R) :
-    discRetract R hR z = z :=
-  discRetract_apply_of_mem_closedBall hR (mem_closedBall_zero_iff.mpr hz)
+theorem discRetraction_apply_of_norm_le {R : ℝ} (hR : 0 < R) {z : ℂ} (hz : ‖z‖ ≤ R) :
+    discRetraction R hR z = z :=
+  discRetraction_apply_of_mem_closedBall hR (mem_closedBall_zero_iff.mpr hz)
 
 /-- The canonical bounded holomorphic subspace with its inherited multiplication and constants. -/
 def boundedHolomorphicOnBallAlgebra (R : ℝ) : Subalgebra ℂ (ℂ →ᵇ ℂ) where
@@ -348,9 +353,9 @@ theorem exists_continuous_boundedHolomorphicOnBallAlgebra
     ∃ F : T → boundedHolomorphicOnBallAlgebra R, Continuous F ∧
       ∀ t z, ‖z‖ ≤ R → (F t : ℂ →ᵇ ℂ) z = f t z := by
   let X := closedBall (0 : ℂ) R
-  let retract : C(ℂ, X) := ⟨fun z => ⟨discRetract R hR z,
-      mem_closedBall_zero_iff.mpr (norm_discRetract_le hR z)⟩,
-    (discRetract R hR).continuous.subtype_mk _⟩
+  let retract : C(ℂ, X) := ⟨fun z => ⟨discRetraction R hR z,
+      mem_closedBall_zero_iff.mpr (norm_discRetraction_le hR z)⟩,
+    (discRetraction R hR).continuous.subtype_mk _⟩
   have hf : Continuous (fun x : T × X => f x.1 x.2) := by
     have hm : Continuous (fun x : T × X => (x.1, (x.2 : ℂ))) :=
       continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)
@@ -363,8 +368,8 @@ theorem exists_continuous_boundedHolomorphicOnBallAlgebra
     (BoundedContinuousFunction.continuous_compContinuous retract).comp
       ((ContinuousMap.linearIsometryBoundedOfCompact X ℂ ℂ).continuous.comp g.curry.continuous)
   have heq (t : T) (z : ℂ) (hz : ‖z‖ ≤ R) : B t z = f t z := by
-    change f t (discRetract R hR z) = f t z
-    rw [discRetract_apply_of_norm_le hR hz]
+    change f t (discRetraction R hR z) = f t z
+    rw [discRetraction_apply_of_norm_le hR hz]
   have hhol (t : T) : B t ∈ boundedHolomorphicOnBallAlgebra R := by
     refine (hd t).congr fun z hz => ?_
     exact heq t z (mem_ball_zero_iff.mp hz).le

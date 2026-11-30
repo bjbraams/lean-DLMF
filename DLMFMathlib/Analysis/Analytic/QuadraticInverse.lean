@@ -5,11 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Inverse
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
@@ -27,7 +26,7 @@ The quadratic-factor and square-root uniqueness lemmas hold over any complete
 nontrivially normed field of characteristic zero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter
 open scoped Topology
@@ -49,7 +48,7 @@ theorem AnalyticAt.exists_quadratic_factor_of_deriv_eq_zero
 
 /-- Two analytic square roots with the same nonzero derivative have the same germ. -/
 theorem AnalyticAt.eventuallyEq_of_sq_eventuallyEq_sq
-    {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [CharZero 𝕜]
+    {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CharZero 𝕜]
     {f g : 𝕜 → 𝕜} {x : 𝕜} (hf : AnalyticAt 𝕜 f x) (hg : AnalyticAt 𝕜 g x)
     (hd : deriv f x = deriv g x) (hne : deriv f x ≠ 0)
     (he : (fun z => f z ^ 2) =ᶠ[𝓝 x] (fun z => g z ^ 2)) :
@@ -129,7 +128,7 @@ theorem isAnalyticSaddleMap_iff (F G : ℂ → ℂ) (s₀ t₀ d : ℂ) (g : ℂ
     exact ⟨h₁, h₂, h₃, h₄⟩
 
 /-- The analytic Morse coordinate with its prescribed branch exists.
-Temme Chapter 11, (11.45)–(11.58), synopsis TEM-11-14 and TEM-11-15. -/
+Temme Chapter 11, (11.45)–(11.58). -/
 theorem exists_isAnalyticSaddleMap {F G : ℂ → ℂ} {s₀ t₀ d : ℂ}
     (hF : AnalyticAt ℂ F t₀) (hG : AnalyticAt ℂ G s₀)
     (hF' : deriv F t₀ = 0) (hG' : deriv G s₀ = 0)
@@ -170,7 +169,7 @@ theorem exists_isAnalyticSaddleMap {F G : ℂ → ℂ} {s₀ t₀ d : ℂ}
 
 /-- A canonical representative of the analytic saddle-map germ. Values outside its
 neighborhood of analyticity are unspecified; all uses are through its defining germ. -/
-def analyticSaddleMap (F G : ℂ → ℂ) (s₀ t₀ d : ℂ) : ℂ → ℂ :=
+@[expose] def analyticSaddleMap (F G : ℂ → ℂ) (s₀ t₀ d : ℂ) : ℂ → ℂ :=
   Classical.epsilon (IsAnalyticSaddleMap F G s₀ t₀ d)
 
 /-- The defining choice of the normalized analytic saddle-map representative. -/
@@ -179,7 +178,7 @@ theorem analyticSaddleMap_def (F G : ℂ → ℂ) (s₀ t₀ d : ℂ) :
       Classical.epsilon (IsAnalyticSaddleMap F G s₀ t₀ d) := rfl
 
 /-- The canonical saddle germ has the stated phase and branch normalization.
-Temme (11.45)–(11.58), synopsis TEM-11-14 and TEM-11-15. -/
+Temme (11.45)–(11.58). -/
 theorem analyticSaddleMap_spec {F G : ℂ → ℂ} {s₀ t₀ d : ℂ}
     (hF : AnalyticAt ℂ F t₀) (hG : AnalyticAt ℂ G s₀)
     (hF' : deriv F t₀ = 0) (hG' : deriv G s₀ = 0)
@@ -189,7 +188,7 @@ theorem analyticSaddleMap_spec {F G : ℂ → ℂ} {s₀ t₀ d : ℂ}
   exact Classical.epsilon_spec (exists_isAnalyticSaddleMap hF hG hF' hG' hF'' hd hsecond)
 
 /-- A prescribed first derivative fixes the analytic saddle-map germ uniquely.
-Temme Chapter 11 saddle substitutions, synopsis TEM-11-14, TEM-11-15 and TEM-11-19. -/
+Temme Chapter 11 saddle substitutions. -/
 theorem IsAnalyticSaddleMap.eventuallyEq {F G : ℂ → ℂ} {s₀ t₀ d : ℂ}
     {g h : ℂ → ℂ} (hg : IsAnalyticSaddleMap F G s₀ t₀ d g)
     (hh : IsAnalyticSaddleMap F G s₀ t₀ d h)
@@ -221,7 +220,7 @@ theorem IsAnalyticSaddleMap.eventuallyEq {F G : ℂ → ℂ} {s₀ t₀ d : ℂ}
 
 /-- The normalized inverse quadratic germ `F(t(u))=F(t₀)-u²/2`.
 The specified nonzero derivative selects one of the two branches. -/
-def quadraticInverse (F : ℂ → ℂ) (t₀ d : ℂ) : ℂ → ℂ :=
+@[expose] def quadraticInverse (F : ℂ → ℂ) (t₀ d : ℂ) : ℂ → ℂ :=
   analyticSaddleMap F (fun u => -u ^ 2 / 2) 0 t₀ d
 
 /-- The quadratic inverse is the corresponding analytic saddle map. -/

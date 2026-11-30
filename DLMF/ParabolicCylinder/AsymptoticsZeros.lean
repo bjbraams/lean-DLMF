@@ -5,8 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.Hermite
+import DLMF.ParabolicCylinder.Hermite
 public import DLMF.ParabolicCylinder.SectorAsymptotics
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.ParabolicCylinder.Relations
+import DLMF.ParabolicCylinder.ElementaryProperties
+import DLMF.ParabolicCylinder.WronskiansAndConnections
+import DLMF.ParabolicCylinder.EquationAndIntegrals
+import DLMFMathlib.Analysis.ODE.SturmDeformation
+import DLMF.OrthogonalPolynomials.ClassicalInstances
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.ParabolicCylinder.Basic.Wronskians
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Asymptotic expansions in sectors and zeros of parabolic cylinder functions
@@ -56,18 +72,16 @@ function V. -/
 def pcfVTerm (a z : ℂ) (s : ℕ) : ℂ :=
   pochhammer (1/2-a) (2*s)/((s.factorial:ℂ)*(2*z^2)^s)
 
-/-- Asymptotic bound with the indicated comparison function: `(fun z : ℂ => exp
-(z^2/4)*z^(a+1/2)*parabolicCylinderU a z-∑ s ∈ Finset.range N, pcfUTerm a z s) =O[sector (3*π/4-δ)]
-(fun z : ℂ => z^(-(2*N:ℤ)))`. -/
+/-- DLMF 12.9.1: for `δ > 0`, `U(a, z) ~ e^{-z²/4} z^{-a-1/2} ∑ₛ (-1)ˢ (1/2 + a)_{2s}/(s! (2z²)ˢ)`
+as `z → ∞` in `|ph z| ≤ 3π/4 - δ`, with remainder `O(z^{-2N})` after `N` terms. -/
 @[dlmf 12.9.E1]
 theorem parabolicCylinderU_sector_asymptotic (a : ℂ) {δ : ℝ} (hδ : 0 < δ) (N : ℕ) :
     (fun z : ℂ => exp (z^2/4)*z^(a+1/2)*parabolicCylinderU a z-∑ s ∈ Finset.range N, pcfUTerm a z s)
         =O[sector (3*π/4-δ)] (fun z : ℂ => z^(-(2*N:ℤ))) := by
   exact CylinderSectorAsymptotics.U_sector a hδ N
 
-/-- Asymptotic bound with the indicated comparison function: `(fun z : ℂ => (Real.sqrt
-(π/2):ℂ)*exp (-z^2/4)*z^(-a+1/2)*parabolicCylinderV a z-∑ s ∈ Finset.range N, pcfVTerm a z s)
-=O[sector (π/4-δ)] (fun z : ℂ => z^(-(2*N:ℤ)))`. -/
+/-- DLMF 12.9.2: for `0 < δ < π/4`, `V(a, z) ~ √(2/π) e^{z²/4} z^{a-1/2} ∑ₛ (1/2 - a)_{2s}/(s!
+(2z²)ˢ)` as `z → ∞` in `|ph z| ≤ π/4 - δ`, with remainder `O(z^{-2N})` after `N` terms. -/
 @[dlmf 12.9.E2]
 theorem parabolicCylinderV_sector_asymptotic (a : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π/4) (N : ℕ) :
     (fun z : ℂ => (Real.sqrt (π/2):ℂ)*exp (-z^2/4)*z^(-a+1/2)*parabolicCylinderV a z-∑ s ∈
@@ -228,7 +242,7 @@ theorem parabolicCylinderU_adjacent_asymptotic_neg (a : ℂ) {δ : ℝ} (hδ : 0
       nlinarith [norm_nonneg (exp (-exp (2*w)/4-(a+1/2)*w)), he w])
   refine (g1.add g2).congr' (Eventually.of_forall fun w => ?_) EventuallyEq.rfl
   have z1 : exp (w + ((π:ℝ):ℂ)*I) = -exp w := by
-    rw [Complex.exp_add, show ((π:ℝ):ℂ)*I = π*I by push_cast; ring,
+    rw [Complex.exp_add, show ((π:ℝ):ℂ)*I = π*I by ring,
       Complex.exp_pi_mul_I]; ring
   have z2 : exp (w + ((π/2:ℝ):ℂ)*I) = (1:ℂ)*I*exp w := by
     rw [Complex.exp_add, show ((π/2:ℝ):ℂ)*I = π/2*I by push_cast; ring,
@@ -876,12 +890,17 @@ theorem parabolicCylinderV_integer_zero (n : ℤ) :
                                                                 Complex.Gamma_neg_nat_eq_zero]
     simp
 
-/-- The leading complex phase coordinate for the `s`th large cylinder zero, including the
-logarithm of its Gamma connection coefficient. -/
+/-- The phase coordinate of the `s`-th complex zero of `U(a, z)` near the ray `ph z = 3π/4`
+(DLMF 12.11.2, corrected):
+`τ_s = (2s - 1/2 + a)π + i log(π^{-1/2} 2^{-a-1/2} Γ(1/2 + a))`, with the principal logarithm.
+DLMF prints the real part as `(2s + 1/2 - a)π`. That form places the predicted zero midway
+between two consecutive zeros unless `a ∈ 1/2 + ℤ` (where the two phases agree modulo `2π` up to
+a shift of `s`): at `a = 0, s = 10` the expansion 12.11.1 with the printed phase misses the nearest
+zero by a relative `2.5 · 10⁻²`, and with the corrected phase by `3 · 10⁻⁸`. -/
 @[expose,
-  dlmf 12.11.E2]
+  dlmf 12.11.E2 "corrected: real part (2s - 1/2 + a)π (printed (2s + 1/2 - a)π)"]
 def pcfZeroTau (a : ℝ) (s : ℕ) : ℂ :=
-  (2*s+1/2-a:ℂ)*π+I*log ((π:ℂ)^(-1/2:ℂ)*2^(-a-1/2:ℂ)*Gamma (1/2+a))
+  (2*s-1/2+a:ℂ)*π+I*log ((π:ℂ)^(-1/2:ℂ)*2^(-a-1/2:ℂ)*Gamma (1/2+a))
 
 /-- The logarithmic correction `log (pcfZeroTau a s) - πi/2` in the expansion of the large
 cylinder zeros. -/
@@ -890,11 +909,13 @@ cylinder zeros. -/
 def pcfZeroLambda (a : ℝ) (s : ℕ) : ℂ :=
   log (pcfZeroTau a s)-π*I/2
 
-/-- Asymptotic bound with the indicated comparison function:
-`∃ Z : ℕ → ℂ, (∀ᶠ s in atTop, parabolicCylinderU a (Z s)=0 ∧ parabolicCylinderU a (star (Z s))=0 ∧ 0
-< (Z s).im) ∧ (fun s => Z s/(exp (3*π*I/4)*(2*pcfZeroTau a s)^(1/2:ℂ))-1+I*a*pcfZeroLambda a
-s/(2*pcfZeroTau a s)-(2*a^2*(pcfZeroLambda a s)^2-8*a^2*pcfZeroLambda a s+4*a^2+3)/(16*(pcfZeroTau a
-s)^2)) =O[atTop] (fun s => (pcfZeroLambda a s)^3/(pcfZeroTau a s)^3)`. -/
+/-- The complex zeros of `U(a, z)` for `a > -1/2` (DLMF 12.11.1): there is a sequence `Z s` of
+zeros in the upper half-plane, whose conjugates are zeros as well, with
+`Z s = e^{3πi/4} √(2τ_s) (1 - i a λ_s/(2τ_s) + (2a²λ_s² - 8a²λ_s + 4a² + 3)/(16τ_s²)
+  + O(λ_s³/τ_s³))` as `s → ∞`, where `τ_s = pcfZeroTau a s` (12.11.2, with the corrected real
+part) and `λ_s = pcfZeroLambda a s` (12.11.3). This is weaker than DLMF, whose `z_{a,s}` is the
+`s`-th zero of the string: the statement asserts only that some sequence of zeros has the
+expansion, and does not identify `Z s` with the `s`-th zero. -/
 @[dlmf 12.11.E1]
 theorem parabolicCylinderU_complex_zero_strings {a : ℝ} (ha : -1/2 < a) :
     ∃ Z : ℕ → ℂ, (∀ᶠ s in atTop, parabolicCylinderU a (Z s)=0 ∧

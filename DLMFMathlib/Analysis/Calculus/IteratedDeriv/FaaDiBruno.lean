@@ -10,7 +10,7 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 import TauCeti.Analysis.Calculus.Deriv.Polynomial
 import DLMFMathlib.Algebra.Polynomial.CompositionCoefficients
-import Mathlib.Tactic
+import Mathlib.RingTheory.LocalRing.Basic
 
 /-!
 # Faà di Bruno's formula indexed by multiplicities

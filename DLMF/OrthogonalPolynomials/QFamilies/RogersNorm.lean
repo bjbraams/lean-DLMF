@@ -5,16 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.RogersEquation
+import DLMF.OrthogonalPolynomials.Basic.RogersEquation
 public import DLMF.QHypergeometric.Basic.PairedShiftedFactorial
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.QSeries.Basic.Series
 import DLMF.OrthogonalPolynomials.QFamilies.RogersOrthogonality
-import DLMF.QHypergeometric.ContinuousBetaIntegrals
+import DLMF.OrthogonalPolynomials.QFamilies.ContinuousBetaIntegrals
 import DLMF.QSeries.Basic.ProductAnalyticity
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 import Mathlib.Analysis.RCLike.Sqrt
-import Mathlib.Analysis.Analytic.Uniqueness
-import Mathlib.Tactic
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Tactic.Polynomial.Basic
 
 /-!
 # The full Rogers orthogonality norm

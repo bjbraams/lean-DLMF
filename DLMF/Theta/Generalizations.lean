@@ -6,7 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Theta.Relations
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 import DLMF.Theta.GaussReciprocity
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Theta.SeriesAndZeros
+import DLMF.Elliptic.Complete
+import DLMF.Theta.Basic.Series
 
 /-!
 # Theta functions: generalizations and analogs (DLMF §20.11)
@@ -58,6 +63,10 @@ open DLMF.Elliptic
 def thetaGaussSum (m : ℤ) (n : ℕ) : ℂ :=
   ∑ k ∈ Finset.range n, cexp (-(π * I * k ^ 2 * m / n))
 
+/-- The defining formula of `thetaGaussSum`. -/
+theorem thetaGaussSum_def (m : ℤ) (n : ℕ) :
+    thetaGaussSum m n = ∑ k ∈ Finset.range n, cexp (-(π * I * k ^ 2 * m / n)) := rfl
+
 /-- Gauss reciprocity for positive `m,n` with even product, stronger than DLMF,
 which assumes `m,n` are coprime. The square roots and `exp(-πi/4)` use their principal values. -/
 @[dlmf 20.11.E2 "stronger than DLMF: no coprimality assumption"]
@@ -77,10 +86,11 @@ theorem thetaGaussSum_reciprocity' {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     push_cast
     ring_nf
 
+-- `_hmn` is a hypothesis of the source statement; the proof does not use it.
 /-- DLMF 20.11.2: for coprime positive `m, n` with `mn` even,
 `n^{-1/2} G(m,n) = e^{-πi/4} m^{-1/2} ∑_{j=0}^{m-1} e^{πij²n/m} = e^{-πi/4} m^{-1/2} G(-n,m)`. -/
 @[dlmf 20.11.E2]
-theorem thetaGaussSum_reciprocity {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hmn : Nat.Coprime m n)
+theorem thetaGaussSum_reciprocity {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (_hmn : Nat.Coprime m n)
     (heven : Even (m * n)) :
     1 / Real.sqrt n * thetaGaussSum m n =
         cexp (-(π * I / 4)) / Real.sqrt m *
@@ -96,6 +106,10 @@ theorem thetaGaussSum_reciprocity {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hmn : N
 @[expose,
   dlmf 20.11.E3]
 def ramanujanThetaF (a b : ℂ) : ℂ := ∑' n : ℤ, a ^ (n * (n + 1) / 2) * b ^ (n * (n - 1) / 2)
+
+/-- The defining formula of `ramanujanThetaF`. -/
+theorem ramanujanThetaF_def (a b : ℂ) :
+    ramanujanThetaF a b = ∑' n : ℤ, a ^ (n * (n + 1) / 2) * b ^ (n * (n - 1) / 2) := rfl
 
 /-- DLMF 20.11.4: `f(q e^{2iz}, q e^{-2iz}) = θ₃(z|τ)`, `q = e^{iπτ}` (for every `τ`). -/
 @[dlmf 20.11.E4]
@@ -204,6 +218,11 @@ theorem ordinaryHypergeometric_half_half_one_thetaModulusK {t : ℝ} (ht : 0 < t
 def combinedThetaConst (j : ℕ) (τ : ℂ) : ℂ :=
   if j = 1 then jacobiThetaOneDerivNullTau τ else jacobiThetaTau j 0 τ
 
+/-- The defining formula of `combinedThetaConst`. -/
+theorem combinedThetaConst_def (j : ℕ) (τ : ℂ) :
+    combinedThetaConst j τ = if j = 1 then jacobiThetaOneDerivNullTau τ else jacobiThetaTau j 0 τ :=
+  rfl
+
 /-- DLMF 20.11.6–20.11.8: the twelve combined theta functions
 `φ_{m,n}(z,q) = c_n θ_m(z|τ)/(c_m θ_n(z|τ))` for `m ≠ n` in `{1,2,3,4}`, where `c₁ = θ₁'(0|τ)` and
 `cⱼ = θⱼ(0|τ)` for `j = 2,3,4`; this single formula is 20.11.6 (`n = 1`), 20.11.7 (`m = 1`) and
@@ -212,6 +231,12 @@ def combinedThetaConst (j : ℕ) (τ : ℂ) : ℂ :=
   dlmf 20.11.E6]
 def combinedTheta (m n : ℕ) (z τ : ℂ) : ℂ :=
   combinedThetaConst n τ * jacobiThetaTau m z τ / (combinedThetaConst m τ * jacobiThetaTau n z τ)
+
+/-- The defining formula of `combinedTheta`. -/
+theorem combinedTheta_def (m n : ℕ) (z τ : ℂ) :
+    combinedTheta m n z τ =
+      combinedThetaConst n τ * jacobiThetaTau m z τ /
+        (combinedThetaConst m τ * jacobiThetaTau n z τ) := rfl
 
 /-- DLMF 20.11.6: `φ_{m,1} = θ₁'(0) θ_m(z)/(θ_m(0) θ₁(z))`, `m = 2,3,4`. -/
 @[dlmf 20.11.E6]

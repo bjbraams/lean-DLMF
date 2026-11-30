@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.Stirling
 public import Mathlib.Combinatorics.Enumerative.Bell
+public import Mathlib.Order.Partition.Finpartition
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import DLMF.Combinatorics.Stirling.AsymptoticsAndCycles
+import DLMF.Combinatorics.Stirling.RecurrencesAndIdentities
+import DLMF.Combinatorics.Stirling.DefinitionsAndSeries
+import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Bell numbers

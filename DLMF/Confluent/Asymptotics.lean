@@ -8,6 +8,7 @@ module -- shake: keep-all
 public import DLMF.Confluent.Asymptotics.LogarithmicSector
 
 public import DLMF.Confluent.Asymptotics.LargeArgument
+public import DLMF.Confluent.Asymptotics.LargeArgumentU
 public import DLMF.Confluent.Asymptotics.LargeParameter
 public import DLMF.Confluent.Asymptotics.RightHalfPlane
 

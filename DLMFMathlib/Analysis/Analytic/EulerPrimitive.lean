@@ -5,20 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
 import DLMFMathlib.Analysis.Calculus.WeightedRayPrimitive
-import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Analytic Euler primitives with removable resonances
@@ -30,7 +23,7 @@ an arbitrary integration constant. Finite Taylor subtraction leaves an integrabl
 weighted-ray primitive for the remainder.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology BigOperators

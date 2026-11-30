@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.AGM
-public import DLMF.Elliptic.Theta
+public import Mathlib.Analysis.SpecialFunctions.ArithmeticGeometricMean
+public import DLMF.Elliptic.Basic.Integrals
+public import DLMF.Elliptic.Basic.Theta
+import DLMF.Elliptic.AGM
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta functions and the AGM: `K = (π/2) θ₃²`

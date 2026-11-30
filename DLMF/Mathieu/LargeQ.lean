@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.SpectralExistence
 public import Mathlib.RingTheory.Polynomial.Hermite.Basic
+public import DLMF.Mathieu.Basic.Functions
 
 /-!
 # Asymptotic expansions for large `q` (DLMF §28.8)

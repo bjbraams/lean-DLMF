@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Basics.OrderSymbols
+public import DLMF.AsymptoticApproximations.Basics.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import DLMF.AsymptoticApproximations.Basics.OrderSymbols
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Borel–Ritt existence on closed sectors and the positive axis
@@ -46,7 +50,6 @@ theorem exists_hasPoincareExpansion_closed_sector' (a : ℕ → ℂ) {θ : ℝ}
     exact ⟨hz, hs.trans_lt hθω⟩
   exact fun N => (hf N).mono hfilter
 
-set_option linter.unusedVariables false in
 /-- Borel–Ritt existence with remainder estimates on a closed sector of half-opening
 strictly below `π`, and holomorphy on its open part outside the unit disc. -/
 @[dlmf 2.1.iii]

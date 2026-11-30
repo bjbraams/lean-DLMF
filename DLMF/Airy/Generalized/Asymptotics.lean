@@ -5,20 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Generalized.Properties
 public import DLMF.Airy.Generalized.BesselNormalization
-public import DLMF.Bessel.Asymptotics.RightHalfPlane
-public import DLMF.Bessel.Basic.LogarithmicCalculus
+public import DLMF.Airy.Framework
+public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMF.Bessel.Asymptotics.RightHalfPlane
 
 import DLMF.Bessel.LogarithmicAsymptotics
 import DLMF.Core.SectorLimits
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 # Asymptotics of generalized Airy functions (DLMF §9.13(i))
@@ -377,7 +370,7 @@ theorem generalizedAiryA_asymptotic {n : ℕ} (hn : 1 ≤ n)  {δ : ℝ} (hδ : 
   have hK1 : (fun w : ℂ => (Real.sqrt (2 / π) : ℂ) * exp (w / 2 + exp w) *
       DLMF.Bessel.besselKOnLog (p : ℂ) w - 1) =O[DLMF.Core.logSector (3 * π / 2 - q * δ)]
       (fun w => exp (-w)) := by
-    simpa [Finset.sum_range_succ, smul_eq_mul] using hK 1
+    simpa [Finset.sum_range_succ, smul_eq_mul] using hK.isBigO 1
   have hO := (isBigO_refl P (airySector α)).mul (hK1.comp_tendsto hL)
   have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
     mem_inf_of_right (mem_principal_self _)

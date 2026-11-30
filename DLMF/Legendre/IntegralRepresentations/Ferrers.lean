@@ -5,7 +5,28 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.IntegralRepresentations.Exterior
+public import DLMF.Legendre.IntegralTools.FractionalAndLaplace.FractionalAndInfiniteMoments
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Legendre.IntegralRepresentations.Exterior
+import DLMF.Legendre.Singularities
+import DLMF.Legendre.Hypergeometric
+import DLMF.Legendre.GaussRepresentations
+import DLMF.Legendre.IntegralTools.FractionalAndLaplace.FiniteMoments
+import DLMF.Legendre.IntegralTools.Orthogonality
+import DLMF.Legendre.Laplace
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.Associated.BoundaryAndConnections
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Neumann
+import DLMF.Legendre.FirstKindProperties
+import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.IntegralRepresentations
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Ferrers integral representations
@@ -53,6 +74,10 @@ namespace DLMF.Legendre
 @[expose]
 noncomputable def MehlerDirichlet.substitution (θ s : ℝ) : ℝ := (1 - Real.cos s) / (1 - Real.cos θ)
 
+/-- The defining equation of `substitution`. -/
+theorem MehlerDirichlet.substitution_def (θ s : ℝ) :
+    substitution θ s = (1 - Real.cos s) / (1 - Real.cos θ) := rfl
+
 /-- Change of variables `u = (1 - cos s)/(1 - cos θ)` from `(0, 1)` to `(0, θ)`. -/
 theorem MehlerDirichlet.substitution_changeOfVariables {θ : ℝ} (h0 : 0 < θ)
     (hπ : θ < π) (g : ℝ → ℂ) :
@@ -70,7 +95,7 @@ theorem MehlerDirichlet.substitution_changeOfVariables {θ : ℝ} (h0 : 0 < θ)
   have hinj : InjOn (MehlerDirichlet.substitution θ) (Ioo 0 θ) := by
     intro a ha b hb he
     simp only [MehlerDirichlet.substitution] at he
-    rw [div_left_inj' hD.ne'] at he
+    rw [div_left_inj₀ hD.ne'] at he
     exact Real.injOn_cos ⟨ha.1.le, by linarith [ha.2]⟩ ⟨hb.1.le, by linarith [hb.2]⟩ (by linarith)
   have him : MehlerDirichlet.substitution θ '' Ioo 0 θ = Ioo 0 1 := by
     ext u; constructor
@@ -448,6 +473,10 @@ uniform expansions of 14.15(ii). -/
 def legendreUCoordinate (x : ℝ) : ℝ :=
   1/2*Real.log ((x+1)/(x-1))
 
+/-- The defining equation of `legendreUCoordinate`. -/
+theorem legendreUCoordinate_def (x : ℝ) :
+    legendreUCoordinate x = 1/2*Real.log ((x+1)/(x-1)) := rfl
+
 /-- DLMF 14.12.9: for `m, n ∈ ℕ` and `x > 1`, `𝑸^m_n(x) = (1/n!) ∫_0^u (x − (x²−1)^{1/2} cosh t)^n
 cosh(mt) dt`, where `u = ½ ln((x+1)/(x−1))` (`legendreUCoordinate`). -/
 @[dlmf 14.12.E9]
@@ -587,10 +616,10 @@ theorem olverQ_nat_interval_integral (n m : ℕ) {x : ℝ} (hx : 1 < x) :
             ((n:ℂ)+k+2)*C*(s:ℂ)^(k+1)*(LaplaceIntegrals.intervalMoment x n (n+k+1+2):ℂ)*hss
   rw [(key m).1, hC]; ring
 
-/-! ### Helpers for DLMF 14.12.12 (prefix `legIR_`) -/
+/-! ### Helpers for DLMF 14.12.12 -/
 
 /-- A terminating `₂F₁(-N,-n;c+1;w)` sum with `w ≥ 0` has real part at least `1`. -/
-theorem legIR_sum_re_ge (N n c : ℕ) {w : ℝ} (hw : 0 ≤ w) :
+theorem MehlerIntegralBounds.one_le_re_terminatingSum (N n c : ℕ) {w : ℝ} (hw : 0 ≤ w) :
     1 ≤ (∑ k ∈ Finset.range (N+1), gaussHypergeometricCoeff (-(N:ℂ)) (-(n:ℂ)) ((c:ℂ)+1) k *
         (w:ℂ)^k).re := by
   have hterm : ∀ k, gaussHypergeometricCoeff (-(N:ℂ)) (-(n:ℂ)) ((c:ℂ)+1) k * (w:ℂ)^k =
@@ -614,7 +643,7 @@ theorem legIR_sum_re_ge (N n c : ℕ) {w : ℝ} (hw : 0 ≤ w) :
   simp
 
 /-- Norm of the branch power `(t²-1)^{m/2}` for real `t > 1`. -/
-theorem legIR_norm_bp (m : ℕ) {t : ℝ} (ht : 1 < t) :
+theorem MehlerIntegralBounds.norm_legendreBranchPower (m : ℕ) {t : ℝ} (ht : 1 < t) :
     ‖legendreBranchPower m t‖ = Real.exp (m/2*(Real.log (t-1) + Real.log (t+1))) := by
   rw [legendreBranchPower, norm_exp, show (t:ℂ)-1 = ((t-1:ℝ):ℂ) by push_cast; ring,
     show (t:ℂ)+1 = ((t+1:ℝ):ℂ) by push_cast; ring, ← ofReal_log (by linarith),
@@ -623,8 +652,9 @@ theorem legIR_norm_bp (m : ℕ) {t : ℝ} (ht : 1 < t) :
 
 /-- For integers `0 ≤ m ≤ n`, `|P^m_n(t)| ≥ C (t²-1)^{m/2}` on `t > 1`, via Pfaff to a
 terminating series with nonnegative terms. -/
-theorem legIR_norm_associatedP_ge (n m : ℕ) (hmn : m ≤ n) : ∃ C > 0, ∀ t : ℝ, 1 < t →
-    C * ‖legendreBranchPower m t‖ ≤ ‖associatedP n m t‖ := by
+theorem MehlerIntegralBounds.exists_le_norm_associatedP (n m : ℕ) (hmn : m ≤ n) :
+    ∃ C > 0, ∀ t : ℝ, 1 < t →
+      C * ‖legendreBranchPower m t‖ ≤ ‖associatedP n m t‖ := by
   obtain ⟨N, rfl⟩ := Nat.exists_eq_add_of_le hmn
   set K := pochhammer (((m+N:ℕ):ℂ) - m + 1) (2*m) / 2^m with hKdef
   have hK : K ≠ 0 := by
@@ -659,7 +689,7 @@ theorem legIR_norm_associatedP_ge (n m : ℕ) (hmn : m ≤ n) : ∃ C > 0, ∀ t
     show (m:ℂ) - ((m+N:ℕ):ℂ) = -(N:ℂ) by push_cast; ring,
     show (m:ℂ) + 1 - (((m+N:ℕ):ℂ) + m + 1) = -((m+N:ℕ):ℂ) by push_cast; ring,
     ordinaryHypergeometric_eq_sum_neg_nat, hw, h1z]
-  have hsum := le_trans (legIR_sum_re_ge N (m+N) m (w := (t-1)/(t+1))
+  have hsum := le_trans (MehlerIntegralBounds.one_le_re_terminatingSum N (m+N) m (w := (t-1)/(t+1))
     (div_nonneg (by linarith) (by linarith))) (re_le_norm _)
   have hpow : 1 ≤ ‖((((1+t)/2 : ℝ)) : ℂ)^(-(-(N:ℂ)))‖ := by
     rw [norm_cpow_eq_rpow_re_of_pos (by linarith)]
@@ -672,7 +702,7 @@ theorem legIR_norm_associatedP_ge (n m : ℕ) (hmn : m ≤ n) : ∃ C > 0, ∀ t
     _ ≤ _ := by gcongr
 
 /-- `𝑸^m_n(x) → 0` as `x → ∞` (from DLMF 14.8.15). -/
-theorem legIR_olverQ_tendsto_zero (n m : ℕ) :
+theorem MehlerIntegralBounds.tendsto_olverQ_atTop (n m : ℕ) :
     Tendsto (fun x : ℝ => olverQ n m x) atTop (𝓝 0) := by
   have hν : ∀ k : ℕ, (n:ℂ) ≠ -k-3/2 := fun k h => by
     have := congrArg re h; simp at this; linarith
@@ -695,10 +725,10 @@ theorem olverQ_nat_reduction_integral (n m : ℕ) (hmn : m ≤ n) {x : ℝ} (hx 
     HasIntegralAtTop (fun t : ℝ =>
         associatedP n m x/((n-m).factorial:ℂ)/((t^2-1:ℂ)*(associatedP n m t)^2)) x
         (olverQ n m x) := by
-  obtain ⟨C, hC, hPC⟩ := legIR_norm_associatedP_ge n m hmn
+  obtain ⟨C, hC, hPC⟩ := MehlerIntegralBounds.exists_le_norm_associatedP n m hmn
   have hPne : ∀ t : ℝ, 1 < t → associatedP n m t ≠ 0 := fun t ht h => by
     have h1 := hPC t ht
-    rw [h, norm_zero, legIR_norm_bp m ht] at h1
+    rw [h, norm_zero, MehlerIntegralBounds.norm_legendreBranchPower m ht] at h1
     have : 0 < C * Real.exp (m/2*(Real.log (t-1) + Real.log (t+1))) := by positivity
     linarith
   have hfac : Gamma ((n:ℂ)-m+1) = ((n-m).factorial:ℂ) := by
@@ -745,10 +775,11 @@ theorem olverQ_nat_reduction_integral (n m : ℕ) (hmn : m ≤ n) {x : ℝ} (hx 
   have hFx : F x = -olverQ n m x := by
     simp only [hF]; field_simp [hPne x hx]
   have hQP : Tendsto (fun R : ℝ => olverQ n m R / associatedP n m R) atTop (𝓝 0) := by
-    refine squeeze_zero_norm' ?_ (by simpa using ((legIR_olverQ_tendsto_zero n m).norm.div_const C))
+    refine squeeze_zero_norm' ?_
+      (by simpa using ((MehlerIntegralBounds.tendsto_olverQ_atTop n m).norm.div_const C))
     filter_upwards [eventually_ge_atTop (2:ℝ)] with R hR
     have h1 := hPC R (by linarith)
-    rw [legIR_norm_bp m (by linarith)] at h1
+    rw [MehlerIntegralBounds.norm_legendreBranchPower m (by linarith)] at h1
     have he : 1 ≤ Real.exp (m/2*(Real.log (R-1) + Real.log (R+1))) :=
       Real.one_le_exp (by
         have := Real.log_nonneg (show (1:ℝ) ≤ R-1 by linarith)
@@ -851,7 +882,7 @@ theorem associatedQ_negative_order_integral (ν : ℂ) (m : ℕ) (hν : (m:ℝ)-
     {x : ℝ} (hx : 1 < x) :
     associatedQ ν (-m) x=(-1)^m*(x^2-1:ℂ)^(-(m:ℂ)/2)*((fun f : ℝ → ℂ => fun x =>
         improperAtTop f x)^[m]) (fun x : ℝ => associatedQ ν 0 x) x := by
-  rw [LaplaceIntegrals.iterate_Q ν m hν hx, LaplaceIntegrals.primitive,
+  rw [LaplaceIntegrals.iterate_improperAtTop_associatedQ ν m hν hx, LaplaceIntegrals.primitive,
       OrthogonalityIntegrals.legendreBranchPower_real _ hx]
   have hne : ((x:ℂ)^2-1) ≠ 0 := by
     rw [show (x:ℂ)^2-1 = ((x^2-1:ℝ):ℂ) by push_cast; ring]

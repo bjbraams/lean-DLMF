@@ -5,10 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Painleve.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.Tactic.Polynomial.Basic
+public import DLMF.Painleve.Basic.BealsWong
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # The compatible linear system for Painlevé II
@@ -50,17 +54,33 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 @[expose]
 def laxJ : Matrix (Fin 2) (Fin 2) 𝕜 := !![1, 0; 0, -1]
 
+/-- The defining equation of `laxJ`. -/
+theorem laxJ_def :
+    (laxJ : Matrix (Fin 2) (Fin 2) 𝕜) = !![1, 0; 0, -1] := rfl
+
 /-- The exchange matrix `J₂`, Beals–Wong (15.4.13). -/
 @[expose]
 def laxS : Matrix (Fin 2) (Fin 2) 𝕜 := !![0, 1; 1, 0]
+
+/-- The defining equation of `laxS`. -/
+theorem laxS_def :
+    (laxS : Matrix (Fin 2) (Fin 2) 𝕜) = !![0, 1; 1, 0] := rfl
 
 /-- The skew exchange matrix `J₃`, Beals–Wong (15.4.13). -/
 @[expose]
 def laxK : Matrix (Fin 2) (Fin 2) 𝕜 := !![0, 1; -1, 0]
 
+/-- The defining equation of `laxK`. -/
+theorem laxK_def :
+    (laxK : Matrix (Fin 2) (Fin 2) 𝕜) = !![0, 1; -1, 0] := rfl
+
 /-- The coefficient of `Ψ_x = B Ψ` in the Painlevé II linear system. -/
 @[expose]
 def laxB (u l : 𝕜) : Matrix (Fin 2) (Fin 2) 𝕜 := !![l, u; u, -l]
+
+/-- The defining equation of `laxB`. -/
+theorem laxB_def (u l : 𝕜) :
+    laxB u l = !![l, u; u, -l] := rfl
 
 /-- The polynomial coefficient of `λ Ψ_λ = A Ψ`, where `v` stands for `u'`. -/
 @[expose]
@@ -68,11 +88,21 @@ def laxA (c x u v l : 𝕜) : Matrix (Fin 2) (Fin 2) 𝕜 :=
   !![-4 * l ^ 3 + l * (x + 2 * u ^ 2), -4 * l ^ 2 * u - 2 * l * v + c;
      -4 * l ^ 2 * u + 2 * l * v + c, 4 * l ^ 3 - l * (x + 2 * u ^ 2)]
 
+/-- The defining equation of `laxA`. -/
+theorem laxA_def (c x u v l : 𝕜) :
+    laxA c x u v l = !![-4 * l ^ 3 + l * (x + 2 * u ^ 2), -4 * l ^ 2 * u - 2 * l * v + c; -4 * l ^
+        2 * u + 2 * l * v + c, 4 * l ^ 3 - l * (x + 2 * u ^ 2)] := rfl
+
 /-- The `x` derivative of `A`, where `u'=v` and `v'=w`. -/
 @[expose]
 def laxAx (u v w l : 𝕜) : Matrix (Fin 2) (Fin 2) 𝕜 :=
   !![l * (1 + 4 * u * v), -4 * l ^ 2 * v - 2 * l * w;
      -4 * l ^ 2 * v + 2 * l * w, -l * (1 + 4 * u * v)]
+
+/-- The defining equation of `laxAx`. -/
+theorem laxAx_def (u v w l : 𝕜) :
+    laxAx u v w l = !![l * (1 + 4 * u * v), -4 * l ^ 2 * v - 2 * l * w; -4 * l ^ 2 * v + 2 * l * w,
+        -l * (1 + 4 * u * v)] := rfl
 
 /-- The curvature of the linear system is exactly the Painlevé II residual. -/
 theorem lax_curvature (c x u v w l : 𝕜) :

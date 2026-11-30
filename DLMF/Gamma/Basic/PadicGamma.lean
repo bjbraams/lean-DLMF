@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.NumberTheory.Padics.RingHoms
-public import Mathlib.Topology.Defs.Filter
 
 /-!
 # Morita's p-adic gamma function
@@ -24,7 +23,7 @@ open Filter Finset
 namespace DLMF.Gamma
 
 /-- Integer values of Morita's gamma function. Andrews–Askey–Roy, *Special Functions*,
-§1.12, pp. 45–46 (synopsis AAR-1.11–1.12). The value at zero is one. -/
+§1.12, pp. 45–46. The value at zero is one. -/
 @[expose]
 def padicGammaInteger (p n : ℕ) : ℤ :=
   (-1) ^ n * ∏ j ∈ Ico 1 n, if p ∣ j then 1 else (j : ℤ)
@@ -35,8 +34,8 @@ theorem padicGammaInteger_def (p n : ℕ) :
       ∏ j ∈ Ico 1 n, if p ∣ j then 1 else (j : ℤ) := rfl
 
 /-- Morita's gamma function on p-adic integers, with the integer-product normalization.
-Andrews–Askey–Roy, *Special Functions*, §1.12, pp. 45–46
-(synopsis AAR-1.11–1.12). `PadicInt.appr` gives representatives in `[0,p^n)`. -/
+Andrews–Askey–Roy, *Special Functions*, §1.12, pp. 45–46. `PadicInt.appr` gives representatives in
+`[0,p^n)`. -/
 @[expose]
 noncomputable def padicGamma (p : ℕ) [Fact p.Prime] (x : ℤ_[p]) : ℤ_[p] :=
   limUnder atTop fun n : ℕ => (padicGammaInteger p (x.appr n) : ℤ_[p])

@@ -5,12 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.LogConnectionsRecipGamma
-public import DLMF.Hypergeometric.CubicTools
-public import DLMFMathlib.Analysis.Complex.SegmentPrimitive
+import DLMF.Hypergeometric.LogConnectionsRecipGamma
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 import Mathlib.Tactic.Basify
 import Mathlib.Tactic.ENatToNat
+import DLMF.Hypergeometric.LogConnectionTools
+import DLMF.Hypergeometric.CubicTools
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Logarithmic and cubic connection formulas (DLMF §15.8)
@@ -45,12 +51,11 @@ open scoped Real Topology
 noncomputable section
 
 namespace DLMF.Hypergeometric
-/-- Formula under the stated hypotheses: `regularizedGaussHGFun a b (a + b + m) z = (1 / (Gamma (a
-+ m) * Gamma (b + m))) * (∑ k ∈ Finset.range m, pochhammer a k * pochhammer b k * ((m - k -
-1).factorial : ℂ)/ (k.factorial : ℂ) * (z - 1) ^ k) - (z - 1) ^ m / (Gamma a * Gamma b) * ∑' k : ℕ,
-pochhammer (a + m) k * pochhammer (b + m) k / ((k.factorial : ℂ) * ((k + m).factorial : ℂ)) * (1 -
-z) ^ k * (log (1
-- z) - digamma (k + 1) - digamma (k + m + 1)+ digamma (a + k + m) + digamma (b + k + m))`. -/
+/-- Logarithmic connection at `c = a + b + m`, DLMF 15.8.10: for a non-negative integer `m`, `a` and
+`b` not non-positive integers, `‖z‖ < 1` and `‖1 - z‖ < 1`, `𝐅(a, b; a + b + m; z)` is the finite
+sum `∑_{k<m} (a)ₖ (b)ₖ (m - k - 1)!/k! (z - 1)^k / (Γ(a + m) Γ(b + m))` minus
+`(z - 1)^m/(Γ(a) Γ(b))` times a series in `1 - z` with the logarithmic factors
+`log(1 - z) - ψ(k + 1) - ψ(k + m + 1) + ψ(a + k + m) + ψ(b + k + m)`. -/
 @[dlmf 15.8.E10]
 theorem logarithmic_connection_one_sub {a b z : ℂ} (m : ℕ)
     (ha : ∀ k : ℕ, a ≠ -(k : ℂ)) (hb : ∀ k : ℕ, b ≠ -(k : ℂ))
@@ -83,12 +88,10 @@ theorem logarithmic_connection_one_sub {a b z : ℂ} (m : ℕ)
       ((k.factorial : ℂ) * ((k + m).factorial : ℂ)) * (1 - z) ^ k * (Gamma a)⁻¹) * hB
 
 
-/-- Formula under the stated hypotheses: `regularizedGaussHGFun a (a + m) c z = (1 - z) ^ (-a) /
-(Gamma (a + m) * Gamma (c - a)) * (∑ k ∈ Finset.range m, pochhammer a k * pochhammer (c - a - m) k *
-((m - k - 1).factorial : ℂ)/ (k.factorial : ℂ) * ((z - 1)⁻¹) ^ k) + (-1 : ℂ) ^ m * (1 - z) ^ (-a -
-m) / (Gamma a * Gamma (c - a - m)) * ∑' k : ℕ, pochhammer (a + m) k * pochhammer (c - a) k /
-((k.factorial : ℂ) * ((k + m).factorial : ℂ)) * ((1 - z)⁻¹) ^ k * (log (1 - z) + digamma (k + 1) +
-digamma (k + m + 1) - digamma (a + k + m) - digamma (c - a + k))`. -/
+/-- Logarithmic connection at `b = a + m`, DLMF 15.8.9: for a non-negative integer `m`, `a` and
+`c - a` not integers, `‖z‖ < 1` and `‖1 - z‖ > 1`, `𝐅(a, a + m; c; z)` is a finite sum in
+`1/(z - 1)` with prefactor `(1 - z)^(-a)` plus a logarithmic series in `1/(1 - z)` with
+prefactor `(-1)^m (1 - z)^(-a-m)/(Γ(a) Γ(c - a - m))`. -/
 @[dlmf 15.8.E9]
 theorem logarithmic_connection_one_div_one_sub {a c z : ℂ} (m : ℕ)
     (ha : ∀ k : ℤ, a ≠ (k : ℂ)) (hca : ∀ k : ℤ, c - a ≠ (k : ℂ))
@@ -151,12 +154,11 @@ theorem logarithmic_connection_one_div_one_sub {a c z : ℂ} (m : ℕ)
     rw [← tsum_neg]; exact tsum_congr fun k => by ring]
   ring
 
-/-- Formula under the stated hypotheses: `regularizedGaussHGFun a b (a + b + m) z = z ^ (-a) /
-Gamma (a + m) * (∑ k ∈ Finset.range m, pochhammer a k * ((m - k - 1).factorial : ℂ)/ ((k.factorial :
-ℂ) * Gamma (b + m - k)) * (1 - 1 / z) ^ k) - z ^ (-a) / Gamma a * ∑' k : ℕ, pochhammer (a + m) k /
-((k.factorial : ℂ) * ((k + m).factorial : ℂ) * Gamma (b - k)) * (-1 : ℂ) ^ k * (1 - 1 / z) ^
-(k + m) * (log ((1 - z) / z) - digamma (k + 1) - digamma (k + m + 1)+ digamma (a + k + m) +
-digamma (b - k))`. -/
+/-- Logarithmic connection at `c = a + b + m` in the variable `1 - 1/z`, DLMF 15.8.11: for a
+non-negative integer `m`, `a` not a non-positive integer, `b` not an integer, `‖z‖ < 1` and
+`‖1 - 1/z‖ < 1`, `𝐅(a, b; a + b + m; z)` is `z^(-a)` times a finite sum in `1 - 1/z` minus
+`z^(-a)/Γ(a)` times a logarithmic series in `1 - 1/z` with the factors
+`log((1 - z)/z) - ψ(k + 1) - ψ(k + m + 1) + ψ(a + k + m) + ψ(b - k)`. -/
 @[dlmf 15.8.E11]
 theorem logarithmic_connection_one_sub_recip {a b z : ℂ} (m : ℕ)
     (ha : ∀ k : ℕ, a ≠ -(k : ℂ)) (hb : ∀ k : ℤ, b ≠ (k : ℂ))

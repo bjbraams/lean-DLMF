@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Binomial
+public import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.Analytic.Binomial
 
 /-!
 # Real generating functions of Catalan-type transforms
@@ -19,7 +20,7 @@ public import Mathlib.Analysis.Analytic.Binomial
   `∑ C(2k, k) yᵏ = 1/√(1 - 4y)` for `|y| < 1/4`.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 

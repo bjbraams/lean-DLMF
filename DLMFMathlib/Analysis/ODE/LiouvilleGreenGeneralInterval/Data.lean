@@ -6,21 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.WeightedVolterra.Kernel
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Data.EReal.Inv
-import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Real Liouville–Green data on extended intervals
@@ -33,7 +25,7 @@ Interval restriction preserves the amplitude and density; the phase error system
 the exact second-order equation at arbitrary complex frequency.
 
 The normalizations follow Olver, *Asymptotics and Special Functions*, Chapter 6,
-§2.1, pp. 193–196, synopsis O-6.02.
+§2.1, pp. 193–196.
 -/
 
 @[expose] public noncomputable section
@@ -44,7 +36,7 @@ open scoped Topology ContDiff
 namespace LiouvilleGreen.RealInterval
 
 /-- Positive real phase data and a continuous complex perturbation on an arbitrary
-finite or improper interval. Olver, Chapter 6, §2.1, synopsis O-6.02. -/
+finite or improper interval. Olver, Chapter 6, §2.1. -/
 structure Data (a b : EReal) where
   lower_lt_upper : a < b
   coefficient : ℝ → ℝ
@@ -68,7 +60,7 @@ theorem amplitude_def (D : Data a b) (x : ℝ) :
     D.amplitude x = D.coefficient x ^ (-(1 : ℝ) / 4) := rfl
 
 /-- The derivative of the source's error-control primitive, with the complex perturbation.
-Olver, (2.01), synopsis O-6.02. -/
+Olver, (2.01). -/
 def density (D : Data a b) (x : ℝ) : ℂ :=
   (D.amplitude x * iteratedDeriv 2 D.amplitude x : ℝ) -
     D.perturbation x / Real.sqrt (D.coefficient x)
@@ -117,6 +109,31 @@ theorem contDiffOn_amplitude {a b : EReal} (D : Data a b) :
     funext fun x => D.amplitude_def x
   rw [heq]
   exact D.contDiffOn_coefficient.rpow_const_of_ne fun x hx => (D.coefficient_pos x hx).ne'
+
+/-- The derivative of the amplitude is continuously differentiable on the parameter interval. -/
+theorem contDiffOn_deriv_amplitude {a b : EReal} (D : Data a b) :
+    ContDiffOn ℝ 1 (deriv D.amplitude) (ODE.WeightedVolterra.interval a b) := by
+  have ha := D.contDiffOn_amplitude
+  rw [show (2 : ℕ∞ω) = 1 + 1 from rfl,
+    contDiffOn_succ_iff_deriv_of_isOpen (ODE.WeightedVolterra.isOpen_interval a b)] at ha
+  exact ha.2.2
+
+/-- The complexified amplitude has derivative the complexified `deriv D.amplitude`. -/
+theorem hasDerivAt_ofReal_amplitude {a b : EReal} (D : Data a b) {x : ℝ}
+    (hx : x ∈ ODE.WeightedVolterra.interval a b) :
+    HasDerivAt (fun x => (D.amplitude x : ℂ)) ((deriv D.amplitude x : ℝ) : ℂ) x :=
+  ((D.contDiffOn_amplitude.contDiffAt
+    ((ODE.WeightedVolterra.isOpen_interval a b).mem_nhds hx)).differentiableAt
+      (by norm_num)).hasDerivAt.ofReal_comp
+
+/-- The complexified `deriv D.amplitude` has derivative the complexified second derivative. -/
+theorem hasDerivAt_ofReal_deriv_amplitude {a b : EReal} (D : Data a b) {x : ℝ}
+    (hx : x ∈ ODE.WeightedVolterra.interval a b) :
+    HasDerivAt (fun x => ((deriv D.amplitude x : ℝ) : ℂ))
+      ((deriv (deriv D.amplitude) x : ℝ) : ℂ) x :=
+  ((D.contDiffOn_deriv_amplitude.contDiffAt
+    ((ODE.WeightedVolterra.isOpen_interval a b).mem_nhds hx)).differentiableAt
+      (by norm_num)).hasDerivAt.ofReal_comp
 
 /-- The Liouville phase is twice continuously differentiable on the parameter interval. -/
 theorem contDiffOn_phase {a b : EReal} (D : Data a b) :
@@ -434,16 +451,9 @@ theorem iteratedDeriv_two_approximation {a b : EReal} (D : Data a b) {κ : ℂ}
   let w := fun x => A x * E x * (1 + ε x)
   let w' := fun x => E x * ((A' x + κ * (A x)⁻¹) * (1 + ε x) + (A x)⁻¹ * η x)
   have hopen : IsOpen S := ODE.WeightedVolterra.isOpen_interval a b
-  have hA₁ : ContDiffOn ℝ 1 (deriv D.amplitude) S := by
-    have ha := D.contDiffOn_amplitude
-    rw [show (2 : ℕ∞ω) = 1 + 1 from rfl, contDiffOn_succ_iff_deriv_of_isOpen hopen] at ha
-    exact ha.2.2
-  have hAd (x : ℝ) (hx : x ∈ S) : HasDerivAt A (A' x) x :=
-    ((D.contDiffOn_amplitude.contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by norm_num)).hasDerivAt.ofReal_comp
+  have hAd (x : ℝ) (hx : x ∈ S) : HasDerivAt A (A' x) x := D.hasDerivAt_ofReal_amplitude hx
   have hAdd (x : ℝ) (hx : x ∈ S) : HasDerivAt A' (A'' x) x :=
-    ((hA₁.contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by norm_num)).hasDerivAt.ofReal_comp
+    D.hasDerivAt_ofReal_deriv_amplitude hx
   have hAn (x : ℝ) (hx : x ∈ S) : A x ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (D.amplitude_pos hx).ne'
   have hEd (x : ℝ) (hx : x ∈ S) :

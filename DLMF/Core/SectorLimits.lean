@@ -6,11 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Core.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-
-import Mathlib.Topology.Bornology.BoundedOperation
-import Mathlib.Analysis.Normed.Group.Bounded
 
 /-!
 # Limits, translations and logarithms in principal sectors

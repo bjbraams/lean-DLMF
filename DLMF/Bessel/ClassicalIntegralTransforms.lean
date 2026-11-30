@@ -5,12 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.LaplaceTransform
-public import DLMF.Bessel.YIntegralRep
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Bessel.LaplaceTransform
+import DLMF.Bessel.YIntegralRep
 import DLMF.Bessel.HankelRepresentation
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 import DLMF.Hypergeometric.Elementary.ContinuedQuadraticValues
+import DLMF.Struve.Poisson
+import DLMF.Bessel.KIntegralRep
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Bessel.Basic.AnalyticFamilies
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.Equation
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
 
 /-!
 # Classical closed forms for Bessel transforms
@@ -117,8 +129,7 @@ theorem integrableOn_and_integral_exp_mul_besselJ_mul {ν : ℂ} (hν : -1 < ν.
           (((s + r) / (2 * s) : ℝ) : ℂ) ^ (-ν) := by field_simp [hΓ]
       _ = _ := hphase
 
-/-- The elementary Laplace transform of `J_ν`, Temme (9.11), p. 226,
-synopsis TEM-09-17. -/
+/-- The elementary Laplace transform of `J_ν`, Temme (9.11), p. 226. -/
 theorem integral_exp_mul_besselJ_eq_cpow {ν : ℂ} (hν : -1 < ν.re)
     {s : ℝ} (hs : 0 < s) :
     (∫ t : ℝ in Ioi 0, exp (-(s : ℂ) * t) * besselJ ν t) =
@@ -184,7 +195,7 @@ theorem regularized0F1_eq_poisson_cos {ν : ℂ} (hν : -1 / 2 < ν.re) (z : ℂ
   ring
 
 /-- Poisson's integral on the full principal slit plane, Temme Chapter 9,
-(9.2)–(9.4), synopsis TEM-09-04. The symmetric integration interval encodes
+(9.2)–(9.4). The symmetric integration interval encodes
 the parity cancellation of the sine part. -/
 theorem besselJ_eq_poisson_exponential {ν z : ℂ} (hν : -1 / 2 < ν.re)
     (hz : z ∈ slitPlane) :
@@ -261,8 +272,272 @@ theorem besselJ_eq_poisson_exponential {ν z : ℂ} (hν : -1 / 2 < ν.re)
   dsimp only [g]
   ring
 
+/-- The Hankel-ray kernel of `I_ν(x)` on the two sides of the cut, after `t = (x/2) eᵘ`, is
+`-(sin(πν)/π) e^{-νu}` times the Jacobian. -/
+private theorem angularRay_bankKernel_eq (ν : ℂ) {x : ℝ} (hx : 0 < x) (u : ℝ) :
+    let ρ := x / 2
+    exp (ν * Real.log ρ) / (2 * π * I) * ((ρ * Real.exp u : ℝ) : ℂ) *
+      (exp (-(ν + 1) * ((Real.log (ρ * Real.exp u) : ℂ) - π * I)) -
+        exp (-(ν + 1) * ((Real.log (ρ * Real.exp u) : ℂ) + π * I))) =
+      -(sin (π * ν) / π) * exp (-ν * u) := by
+  dsimp only
+  have hρ : 0 < x / 2 := by positivity
+  rw [Real.log_mul hρ.ne' (Real.exp_pos u).ne', Real.log_exp]
+  have hterm (s : ℂ) : exp (ν * Real.log (x / 2)) *
+      (((x / 2) * Real.exp u : ℝ) : ℂ) *
+      exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + u + s * π * I)) =
+      exp (-ν * u - s * (ν + 1) * π * I) := by
+    have hρexp : ((x / 2 : ℝ) : ℂ) = exp (Real.log (x / 2)) := by
+      rw [← Complex.ofReal_exp, Real.exp_log hρ]
+    rw [Complex.ofReal_mul, hρexp, Complex.ofReal_exp, ← mul_assoc,
+      ← exp_add, ← exp_add, ← exp_add]
+    congr 1
+    ring
+  have hm := hterm (-1)
+  have hp := hterm 1
+  have hm' : exp (ν * Real.log (x / 2)) * (((x / 2) * Real.exp u : ℝ) : ℂ) *
+      exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + u - π * I)) =
+      -exp (-ν * u) * exp (ν * π * I) := by
+    convert hm using 1
+    · congr 2; ring
+    · rw [show -ν * u - (-1) * (ν + 1) * π * I =
+        -ν * u + ν * π * I + π * I by ring, exp_add, exp_pi_mul_I, exp_add]
+      ring
+  have hp' : exp (ν * Real.log (x / 2)) * (((x / 2) * Real.exp u : ℝ) : ℂ) *
+      exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + u + π * I)) =
+      -exp (-ν * u) * exp (-(ν * π * I)) := by
+    calc
+      _ = exp (-ν * u - (ν + 1) * π * I) := by simpa only [one_mul] using hp
+      _ = _ := by
+        rw [show -ν * u - (ν + 1) * π * I =
+          -ν * u + -(ν * π * I) + -(π * I) by ring, exp_add, exp_add,
+          exp_neg (π * I), exp_pi_mul_I]
+        norm_num
+  rw [Complex.ofReal_add]
+  calc
+    _ = (exp (ν * Real.log (x / 2)) * (((x / 2) * Real.exp u : ℝ) : ℂ) *
+        exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + u - π * I)) -
+        exp (ν * Real.log (x / 2)) * (((x / 2) * Real.exp u : ℝ) : ℂ) *
+        exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + u + π * I))) / (2 * π * I) := by ring
+    _ = _ := by
+      rw [hm', hp', Complex.sin]
+      field_simp
+      ring_nf
+      rw [I_sq]
+      ring
+
+/-- The two banks of the Hankel contour for `I_ν(x)`, `x > 0`, combine into
+`-(sin(πν)/π) ∫₀^∞ e^{-x cosh u - νu} du`. -/
+private theorem angularRay_bank_eq (ν : ℂ) {x : ℝ} (hx : 0 < x) :
+    let ρ := x / 2
+    exp (ν * Real.log ρ) / (2 * π * I) *
+      (∫ t : ℝ in Ioi ρ, exp (-t - (x : ℂ) ^ 2 / (4 * t)) *
+        (exp (-(ν + 1) * ((Real.log t : ℂ) - π * I)) -
+          exp (-(ν + 1) * ((Real.log t : ℂ) + π * I)))) =
+      -(sin (π * ν) / π) * ∫ u : ℝ in Ioi 0, exp (-(x : ℂ) * Real.cosh u - ν * u) := by
+  dsimp only
+  let ρ := x / 2
+  have hρ : 0 < ρ := by dsimp only [ρ]; positivity
+  let f : ℝ → ℂ := fun t => exp (-t - (x : ℂ) ^ 2 / (4 * t)) *
+    (exp (-(ν + 1) * ((Real.log t : ℂ) - π * I)) -
+      exp (-(ν + 1) * ((Real.log t : ℂ) + π * I)))
+  have hchange : (∫ u : ℝ in Ioi 0, (ρ * Real.exp u) • f (ρ * Real.exp u)) =
+      ∫ t : ℝ in Ioi ρ, f t := by
+    calc
+      _ = ∫ u : ℝ in Ioi 0, Real.exp u • (ρ • f (ρ * Real.exp u)) := by
+        congr 1
+        ext u
+        rw [smul_smul, mul_comm ρ]
+      _ = ∫ v : ℝ in Ioi 1, ρ • f (ρ * v) := by
+        simpa only [Real.exp_zero] using integral_comp_exp_Ioi (fun v => ρ • f (ρ * v)) 0
+      _ = _ := by rw [integral_smul, integral_comp_mul_left_Ioi' f 1 hρ, mul_one]
+  rw [← hchange, ← integral_const_mul, ← integral_const_mul]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro u _
+  have hphase : -((ρ * Real.exp u : ℝ) : ℂ) -
+      (x : ℂ) ^ 2 / (4 * ((ρ * Real.exp u : ℝ) : ℂ)) = -(x : ℂ) * Real.cosh u := by
+    rw [Real.cosh_eq, Real.exp_neg]
+    dsimp only [ρ]
+    push_cast
+    field_simp
+    ring
+  have hk := angularRay_bankKernel_eq ν hx u
+  dsimp only at hk
+  dsimp only [f]
+  rw [Complex.real_smul, hphase]
+  calc
+    _ = exp (-(x : ℂ) * Real.cosh u) *
+        (exp (ν * Real.log (x / 2)) / (2 * π * I) *
+          (((x / 2) * Real.exp u : ℝ) : ℂ) *
+          (exp (-(ν + 1) * ((Real.log ((x / 2) * Real.exp u) : ℂ) - π * I)) -
+            exp (-(ν + 1) * ((Real.log ((x / 2) * Real.exp u) : ℂ) + π * I)))) := by
+      dsimp only [ρ]
+      ring
+    _ = _ := by rw [hk, exp_sub]; simp only [neg_mul, exp_neg]; ring
+
+/-- On the circle `|t| = x/2` the Hankel kernel of `I_ν(x)` is `(2π)⁻¹ e^{x cos θ} e^{-iνθ}`. -/
+private theorem angularRay_circleKernel_eq (ν : ℂ) {x : ℝ} (hx : 0 < x) (θ : ℝ) :
+    let ρ := x / 2
+    exp (ν * Real.log ρ) / (2 * π * I) *
+      (exp (ρ * exp (θ * I) + (x : ℂ) ^ 2 / (4 * ρ * exp (θ * I))) *
+        exp (-(ν + 1) * ((Real.log ρ : ℂ) + θ * I)) * (I * ρ * exp (θ * I))) =
+      (1 / (2 * π)) * exp ((x : ℂ) * Real.cos θ) * exp (-ν * θ * I) := by
+  dsimp only
+  have hx0 : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
+  have hphase : ((x / 2 : ℝ) : ℂ) * exp (θ * I) +
+      (x : ℂ) ^ 2 / (4 * ((x / 2 : ℝ) : ℂ) * exp (θ * I)) =
+      (x : ℂ) * Real.cos θ := by
+    rw [Complex.ofReal_cos, Complex.cos, neg_mul, exp_neg]
+    push_cast
+    field_simp [hx0]
+    ring
+  have hρexp : ((x / 2 : ℝ) : ℂ) = exp (Real.log (x / 2)) := by
+    rw [← Complex.ofReal_exp, Real.exp_log (by positivity : 0 < x / 2)]
+  have hweight : exp (ν * Real.log (x / 2)) *
+      exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + θ * I)) *
+      (((x / 2 : ℝ) : ℂ) * exp (θ * I)) = exp (-ν * θ * I) := by
+    rw [hρexp, ← mul_assoc, ← exp_add, ← exp_add, ← exp_add]
+    congr 1
+    ring
+  rw [hphase]
+  calc
+    _ = (1 / (2 * π)) * exp ((x : ℂ) * Real.cos θ) *
+        (exp (ν * Real.log (x / 2)) *
+          exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + θ * I)) *
+            (((x / 2 : ℝ) : ℂ) * exp (θ * I))) := by field_simp
+    _ = _ := by rw [hweight]
+
+/-- Folding `[-π, π]` onto `[0, π]`:
+`(2π)⁻¹ ∫_{-π}^{π} e^{z cos θ} e^{-iνθ} dθ = π⁻¹ ∫_0^π e^{z cos θ} cos(νθ) dθ`. -/
+theorem integral_exp_mul_cos_mul_exp_neg_pi_pi (ν z : ℂ) :
+    1 / (2 * π) * (∫ θ : ℝ in -π..π, exp (z * Real.cos θ) * exp (-ν * θ * I)) =
+      1 / π * ∫ θ : ℝ in (0 : ℝ)..π, exp (z * Real.cos θ) * cos (ν * θ) := by
+  let f : ℝ → ℂ := fun θ => exp (z * Real.cos θ) * exp (-ν * θ * I)
+  let g : ℝ → ℂ := fun θ => exp (z * Real.cos θ) * exp (ν * θ * I)
+  have hf : Continuous f := by fun_prop
+  have hg : Continuous g := by fun_prop
+  have hneg : ∫ θ : ℝ in -π..0, f θ = ∫ θ : ℝ in (0 : ℝ)..π, g θ := by
+    rw [← neg_zero, ← intervalIntegral.integral_comp_neg, neg_zero]
+    apply intervalIntegral.integral_congr
+    intro θ _
+    simp only [f, g, Real.cos_neg, Complex.ofReal_neg, mul_neg, neg_mul, neg_neg]
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals
+    (hf.intervalIntegrable (μ := volume) (-π) 0) (hf.intervalIntegrable (μ := volume) 0 π)
+  rw [← hsplit, hneg, ← intervalIntegral.integral_add
+    (hg.intervalIntegrable (μ := volume) 0 π) (hf.intervalIntegrable (μ := volume) 0 π)]
+  have he (θ : ℝ) : g θ + f θ = 2 * (exp (z * Real.cos θ) * cos (ν * θ)) := by
+    dsimp only [f, g]
+    rw [Complex.cos]
+    ring_nf
+  simp only [he, intervalIntegral.integral_const_mul]
+  ring_nf
+
+/-- The circle part of the Hankel contour for `I_ν(x)`, `x > 0`, is
+`π⁻¹ ∫_0^π e^{x cos θ} cos(νθ) dθ`. -/
+private theorem angularRay_circle_eq (ν : ℂ) {x : ℝ} (hx : 0 < x) :
+    let ρ := x / 2
+    exp (ν * Real.log ρ) / (2 * π * I) *
+      (∫ θ : ℝ in -π..π,
+        exp (ρ * exp (θ * I) + (x : ℂ) ^ 2 / (4 * ρ * exp (θ * I))) *
+          exp (-(ν + 1) * ((Real.log ρ : ℂ) + θ * I)) * (I * ρ * exp (θ * I))) =
+      1 / π * ∫ θ : ℝ in (0 : ℝ)..π, exp ((x : ℂ) * Real.cos θ) * cos (ν * θ) := by
+  dsimp only
+  rw [← intervalIntegral.integral_const_mul]
+  calc
+    _ = ∫ θ : ℝ in -π..π,
+        (1 / (2 * π)) * exp ((x : ℂ) * Real.cos θ) * exp (-ν * θ * I) := by
+      apply intervalIntegral.integral_congr
+      intro θ _
+      exact angularRay_circleKernel_eq ν hx θ
+    _ = _ := by
+      rw [show (fun θ : ℝ => (1 / (2 * π)) * exp ((x : ℂ) * Real.cos θ) *
+        exp (-ν * θ * I)) = fun θ => (1 / (2 * π)) *
+          (exp ((x : ℂ) * Real.cos θ) * exp (-ν * θ * I)) by funext θ; ring,
+        intervalIntegral.integral_const_mul, integral_exp_mul_cos_mul_exp_neg_pi_pi]
+
+/-- For `x > 0`, `I_ν(x)` is the Hankel contour integral split at radius `x/2` into the two
+banks of the cut and the circle. -/
+private theorem besselI_ofReal_eq_hankel_split (ν : ℂ) {x : ℝ} (hx : 0 < x) :
+    let ρ := x / 2
+    besselI ν x = exp (ν * Real.log ρ) / (2 * π * I) *
+      ((∫ t : ℝ in Ioi ρ, exp (-t - (x : ℂ) ^ 2 / (4 * t)) *
+        (exp (-(ν + 1) * ((Real.log t : ℂ) - π * I)) -
+          exp (-(ν + 1) * ((Real.log t : ℂ) + π * I)))) +
+        ∫ θ : ℝ in -π..π,
+          exp (ρ * exp (θ * I) + (x : ℂ) ^ 2 / (4 * ρ * exp (θ * I))) *
+            exp (-(ν + 1) * ((Real.log ρ : ℂ) + θ * I)) * (I * ρ * exp (θ * I))) := by
+  dsimp only
+  have hρ : 0 < x / 2 := by positivity
+  have hl : log (x : ℂ) = (Real.log x : ℂ) := (Complex.ofReal_log hx.le).symm
+  rw [← besselIOnLog_log ν (Or.inl hx), hl, besselIOnLog_eq_hankel ν (Real.log x) hρ]
+  have hw : exp (2 * (Real.log x : ℂ)) = (x : ℂ) ^ 2 := by
+    rw [show 2 * (Real.log x : ℂ) = (Real.log x : ℂ) + (Real.log x : ℂ) by ring, exp_add]
+    simp only [← Complex.ofReal_exp, Real.exp_log hx]
+    ring
+  have hp : (Real.log x : ℂ) - Real.log 2 = (Real.log (x / 2) : ℂ) := by
+    rw [Real.log_div hx.ne' (by norm_num), Complex.ofReal_sub]
+  rw [hw, hp]
+
+/-- The ray integral `∫₀^∞ e^{-z cosh t - νt} dt` is holomorphic on `Re z > 0`. -/
+private theorem differentiableOn_integral_exp_cosh_ray (ν : ℂ) :
+    DifferentiableOn ℂ (fun z => ∫ t : ℝ in Ioi 0, exp (-z * Real.cosh t - ν * t))
+      {z : ℂ | 0 < z.re} := by
+  have hU : IsOpen {z : ℂ | 0 < z.re} := isOpen_lt continuous_const continuous_re
+  apply Complex.differentiableOn_integral_Ioi_of_locally_dominated hU 0
+  · intro z _
+    exact (by fun_prop : Continuous fun t : ℝ => exp (-z * Real.cosh t - ν * t))
+      |>.aestronglyMeasurable
+  · exact Eventually.of_forall fun t => (by fun_prop : Differentiable ℂ fun z : ℂ =>
+      exp (-z * Real.cosh t - ν * t)).differentiableOn
+  · intro z hz
+    have hzpos : 0 < z.re := hz
+    refine ⟨Metric.ball z (z.re / 2), Metric.ball_mem_nhds _ (by linarith [hzpos]),
+      fun t : ℝ => Real.exp (-(z.re / 2 * Real.cosh t) + |ν.re| * |t|),
+      (BesselKIntegral.integrable_exp_neg_mul_cosh_add
+        (by linarith [hzpos] : 0 < z.re / 2)).integrableOn,
+      Eventually.of_forall fun t w hw => ?_⟩
+    have hball := abs_re_le_norm (w - z)
+    rw [Metric.mem_ball, dist_eq_norm] at hw
+    have hreal : z.re / 2 ≤ w.re := by
+      rw [sub_re] at hball
+      linarith [(abs_le.mp hball).1]
+    rw [Complex.norm_exp]
+    simp only [sub_re, mul_re, neg_re, Complex.ofReal_re, Complex.ofReal_im,
+      mul_zero, sub_zero]
+    apply Real.exp_le_exp.mpr
+    have hp := mul_le_mul_of_nonneg_right hreal (Real.cosh_pos t).le
+    have hν := neg_le_abs (ν.re * t)
+    rw [abs_mul] at hν
+    linarith
+
+/-- The angular integral `∫_0^π e^{z cos θ} cos(νθ) dθ` is entire in `z`. -/
+private theorem analyticAt_integral_exp_cos_mul_cos (ν z : ℂ) :
+    AnalyticAt ℂ (fun z => ∫ θ : ℝ in (0 : ℝ)..π,
+      exp (z * Real.cos θ) * cos (ν * θ)) z := by
+  let φ : ℝ → ℂ := fun θ => (Real.cos θ : ℂ)
+  let K : Set ℂ := Complex.ofReal '' Set.Icc (-1 : ℝ) 1
+  have hφ : Continuous φ := by fun_prop
+  have hφK (θ : ℝ) : φ θ ∈ K := ⟨Real.cos θ,
+    ⟨Real.neg_one_le_cos θ, Real.cos_le_one θ⟩, rfl⟩
+  have hk : ∀ y ∈ K, AnalyticAt ℂ (fun p : ℂ × ℂ => exp (p.1 * p.2)) (z, y) := by
+    intro y _
+    fun_prop
+  have hw : Integrable (fun θ : ℝ => cos (ν * θ)) (volume.restrict (Ioc 0 π)) :=
+    by
+      simpa only [uIoc_of_le Real.pi_pos.le] using
+        (by fun_prop : Continuous fun θ : ℝ => cos (ν * θ)).intervalIntegrable
+          (μ := volume) 0 π |>.def'.integrable
+  -- TauCeti integrates the analytic family over the compact cosine range.
+  have h := TauCeti.analyticAt_integral_smul (μ := volume.restrict (Ioc (0 : ℝ) π))
+    (g := fun θ : ℝ => cos (ν * θ)) (isCompact_Icc.image continuous_ofReal)
+    hφ hφK hk hw
+  convert h using 1
+  ext w
+  rw [intervalIntegral.integral_of_le Real.pi_pos.le]
+  apply integral_congr_ae
+  exact Eventually.of_forall fun θ => by simp only [φ, smul_eq_mul, mul_comm]
 /-- The corrected angular-minus-ray integral for arbitrary complex order,
-Temme (9.35)–(9.47), pp. 235–238, synopsis TEM-09-08. The ray is absolutely
+Temme (9.35)–(9.47), pp. 235–238. The ray is absolutely
 integrable throughout the right half-plane. -/
 theorem integrableOn_and_besselI_eq_angular_sub_ray (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
     IntegrableOn (fun t : ℝ => exp (-z * Real.cosh t - ν * t)) (Ioi 0) ∧
@@ -270,250 +545,6 @@ theorem integrableOn_and_besselI_eq_angular_sub_ray (ν : ℂ) {z : ℂ} (hz : 0
         (∫ θ : ℝ in (0 : ℝ)..Real.pi, exp (z * Real.cos θ) * cos (ν * θ)) -
           sin (Real.pi * ν) / Real.pi *
             ∫ t : ℝ in Ioi 0, exp (-z * Real.cosh t - ν * t) := by
-  have hBankKernel (ν : ℂ) {x : ℝ} (hx : 0 < x) (u : ℝ) :
-      let ρ := x / 2
-      exp (ν * Real.log ρ) / (2 * π * I) * ((ρ * Real.exp u : ℝ) : ℂ) *
-        (exp (-(ν + 1) * ((Real.log (ρ * Real.exp u) : ℂ) - π * I)) -
-          exp (-(ν + 1) * ((Real.log (ρ * Real.exp u) : ℂ) + π * I))) =
-        -(sin (π * ν) / π) * exp (-ν * u) := by
-    dsimp only
-    have hρ : 0 < x / 2 := by positivity
-    rw [Real.log_mul hρ.ne' (Real.exp_pos u).ne', Real.log_exp]
-    have hterm (s : ℂ) : exp (ν * Real.log (x / 2)) *
-        (((x / 2) * Real.exp u : ℝ) : ℂ) *
-        exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + u + s * π * I)) =
-        exp (-ν * u - s * (ν + 1) * π * I) := by
-      have hρexp : ((x / 2 : ℝ) : ℂ) = exp (Real.log (x / 2)) := by
-        rw [← Complex.ofReal_exp, Real.exp_log hρ]
-      rw [Complex.ofReal_mul, hρexp, Complex.ofReal_exp, ← mul_assoc,
-        ← exp_add, ← exp_add, ← exp_add]
-      congr 1
-      ring
-    have hm := hterm (-1)
-    have hp := hterm 1
-    have hm' : exp (ν * Real.log (x / 2)) * (((x / 2) * Real.exp u : ℝ) : ℂ) *
-        exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + u - π * I)) =
-        -exp (-ν * u) * exp (ν * π * I) := by
-      convert hm using 1
-      · congr 2; ring
-      · rw [show -ν * u - (-1) * (ν + 1) * π * I =
-          -ν * u + ν * π * I + π * I by ring, exp_add, exp_pi_mul_I, exp_add]
-        ring
-    have hp' : exp (ν * Real.log (x / 2)) * (((x / 2) * Real.exp u : ℝ) : ℂ) *
-        exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + u + π * I)) =
-        -exp (-ν * u) * exp (-(ν * π * I)) := by
-      calc
-        _ = exp (-ν * u - (ν + 1) * π * I) := by simpa only [one_mul] using hp
-        _ = _ := by
-          rw [show -ν * u - (ν + 1) * π * I =
-            -ν * u + -(ν * π * I) + -(π * I) by ring, exp_add, exp_add,
-            exp_neg (π * I), exp_pi_mul_I]
-          norm_num
-    rw [Complex.ofReal_add]
-    calc
-      _ = (exp (ν * Real.log (x / 2)) * (((x / 2) * Real.exp u : ℝ) : ℂ) *
-          exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + u - π * I)) -
-          exp (ν * Real.log (x / 2)) * (((x / 2) * Real.exp u : ℝ) : ℂ) *
-          exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + u + π * I))) / (2 * π * I) := by ring
-      _ = _ := by
-        rw [hm', hp', Complex.sin]
-        field_simp
-        ring_nf
-        rw [I_sq]
-        ring
-  have hBank (ν : ℂ) {x : ℝ} (hx : 0 < x) :
-      let ρ := x / 2
-      exp (ν * Real.log ρ) / (2 * π * I) *
-        (∫ t : ℝ in Ioi ρ, exp (-t - (x : ℂ) ^ 2 / (4 * t)) *
-          (exp (-(ν + 1) * ((Real.log t : ℂ) - π * I)) -
-            exp (-(ν + 1) * ((Real.log t : ℂ) + π * I)))) =
-        -(sin (π * ν) / π) * ∫ u : ℝ in Ioi 0, exp (-(x : ℂ) * Real.cosh u - ν * u) := by
-    dsimp only
-    let ρ := x / 2
-    have hρ : 0 < ρ := by dsimp only [ρ]; positivity
-    let f : ℝ → ℂ := fun t => exp (-t - (x : ℂ) ^ 2 / (4 * t)) *
-      (exp (-(ν + 1) * ((Real.log t : ℂ) - π * I)) -
-        exp (-(ν + 1) * ((Real.log t : ℂ) + π * I)))
-    have hchange : (∫ u : ℝ in Ioi 0, (ρ * Real.exp u) • f (ρ * Real.exp u)) =
-        ∫ t : ℝ in Ioi ρ, f t := by
-      calc
-        _ = ∫ u : ℝ in Ioi 0, Real.exp u • (ρ • f (ρ * Real.exp u)) := by
-          congr 1
-          ext u
-          rw [smul_smul, mul_comm ρ]
-        _ = ∫ v : ℝ in Ioi 1, ρ • f (ρ * v) := by
-          simpa only [Real.exp_zero] using integral_comp_exp_Ioi (fun v => ρ • f (ρ * v)) 0
-        _ = _ := by rw [integral_smul, integral_comp_mul_left_Ioi' f 1 hρ, mul_one]
-    rw [← hchange, ← integral_const_mul, ← integral_const_mul]
-    apply setIntegral_congr_fun measurableSet_Ioi
-    intro u _
-    have hphase : -((ρ * Real.exp u : ℝ) : ℂ) -
-        (x : ℂ) ^ 2 / (4 * ((ρ * Real.exp u : ℝ) : ℂ)) = -(x : ℂ) * Real.cosh u := by
-      rw [Real.cosh_eq, Real.exp_neg]
-      dsimp only [ρ]
-      push_cast
-      field_simp
-      ring
-    have hk := hBankKernel ν hx u
-    dsimp only at hk
-    dsimp only [f]
-    rw [Complex.real_smul, hphase]
-    calc
-      _ = exp (-(x : ℂ) * Real.cosh u) *
-          (exp (ν * Real.log (x / 2)) / (2 * π * I) *
-            (((x / 2) * Real.exp u : ℝ) : ℂ) *
-            (exp (-(ν + 1) * ((Real.log ((x / 2) * Real.exp u) : ℂ) - π * I)) -
-              exp (-(ν + 1) * ((Real.log ((x / 2) * Real.exp u) : ℂ) + π * I)))) := by
-        dsimp only [ρ]
-        ring
-      _ = _ := by rw [hk, exp_sub]; simp only [neg_mul, exp_neg]; ring
-  have hCircleKernel (ν : ℂ) {x : ℝ} (hx : 0 < x) (θ : ℝ) :
-      let ρ := x / 2
-      exp (ν * Real.log ρ) / (2 * π * I) *
-        (exp (ρ * exp (θ * I) + (x : ℂ) ^ 2 / (4 * ρ * exp (θ * I))) *
-          exp (-(ν + 1) * ((Real.log ρ : ℂ) + θ * I)) * (I * ρ * exp (θ * I))) =
-        (1 / (2 * π)) * exp ((x : ℂ) * Real.cos θ) * exp (-ν * θ * I) := by
-    dsimp only
-    have hx0 : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
-    have hphase : ((x / 2 : ℝ) : ℂ) * exp (θ * I) +
-        (x : ℂ) ^ 2 / (4 * ((x / 2 : ℝ) : ℂ) * exp (θ * I)) =
-        (x : ℂ) * Real.cos θ := by
-      rw [Complex.ofReal_cos, Complex.cos, neg_mul, exp_neg]
-      push_cast
-      field_simp [hx0]
-      ring
-    have hρexp : ((x / 2 : ℝ) : ℂ) = exp (Real.log (x / 2)) := by
-      rw [← Complex.ofReal_exp, Real.exp_log (by positivity : 0 < x / 2)]
-    have hweight : exp (ν * Real.log (x / 2)) *
-        exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + θ * I)) *
-        (((x / 2 : ℝ) : ℂ) * exp (θ * I)) = exp (-ν * θ * I) := by
-      rw [hρexp, ← mul_assoc, ← exp_add, ← exp_add, ← exp_add]
-      congr 1
-      ring
-    rw [hphase]
-    calc
-      _ = (1 / (2 * π)) * exp ((x : ℂ) * Real.cos θ) *
-          (exp (ν * Real.log (x / 2)) *
-            exp (-(ν + 1) * ((Real.log (x / 2) : ℂ) + θ * I)) *
-              (((x / 2 : ℝ) : ℂ) * exp (θ * I))) := by field_simp
-      _ = _ := by rw [hweight]
-  have hFold (ν z : ℂ) :
-      1 / (2 * π) * (∫ θ : ℝ in -π..π, exp (z * Real.cos θ) * exp (-ν * θ * I)) =
-        1 / π * ∫ θ : ℝ in (0 : ℝ)..π, exp (z * Real.cos θ) * cos (ν * θ) := by
-    let f : ℝ → ℂ := fun θ => exp (z * Real.cos θ) * exp (-ν * θ * I)
-    let g : ℝ → ℂ := fun θ => exp (z * Real.cos θ) * exp (ν * θ * I)
-    have hf : Continuous f := by fun_prop
-    have hg : Continuous g := by fun_prop
-    have hneg : ∫ θ : ℝ in -π..0, f θ = ∫ θ : ℝ in (0 : ℝ)..π, g θ := by
-      rw [← neg_zero, ← intervalIntegral.integral_comp_neg, neg_zero]
-      apply intervalIntegral.integral_congr
-      intro θ _
-      simp only [f, g, Real.cos_neg, Complex.ofReal_neg, mul_neg, neg_mul, neg_neg]
-    have hsplit := intervalIntegral.integral_add_adjacent_intervals
-      (hf.intervalIntegrable (μ := volume) (-π) 0) (hf.intervalIntegrable (μ := volume) 0 π)
-    rw [← hsplit, hneg, ← intervalIntegral.integral_add
-      (hg.intervalIntegrable (μ := volume) 0 π) (hf.intervalIntegrable (μ := volume) 0 π)]
-    have he (θ : ℝ) : g θ + f θ = 2 * (exp (z * Real.cos θ) * cos (ν * θ)) := by
-      dsimp only [f, g]
-      rw [Complex.cos]
-      ring_nf
-    simp only [he, intervalIntegral.integral_const_mul]
-    ring_nf
-  have hCircle (ν : ℂ) {x : ℝ} (hx : 0 < x) :
-      let ρ := x / 2
-      exp (ν * Real.log ρ) / (2 * π * I) *
-        (∫ θ : ℝ in -π..π,
-          exp (ρ * exp (θ * I) + (x : ℂ) ^ 2 / (4 * ρ * exp (θ * I))) *
-            exp (-(ν + 1) * ((Real.log ρ : ℂ) + θ * I)) * (I * ρ * exp (θ * I))) =
-        1 / π * ∫ θ : ℝ in (0 : ℝ)..π, exp ((x : ℂ) * Real.cos θ) * cos (ν * θ) := by
-    dsimp only
-    rw [← intervalIntegral.integral_const_mul]
-    calc
-      _ = ∫ θ : ℝ in -π..π,
-          (1 / (2 * π)) * exp ((x : ℂ) * Real.cos θ) * exp (-ν * θ * I) := by
-        apply intervalIntegral.integral_congr
-        intro θ _
-        exact hCircleKernel ν hx θ
-      _ = _ := by
-        rw [show (fun θ : ℝ => (1 / (2 * π)) * exp ((x : ℂ) * Real.cos θ) *
-          exp (-ν * θ * I)) = fun θ => (1 / (2 * π)) *
-            (exp ((x : ℂ) * Real.cos θ) * exp (-ν * θ * I)) by funext θ; ring,
-          intervalIntegral.integral_const_mul, hFold]
-  have hHankelPositive (ν : ℂ) {x : ℝ} (hx : 0 < x) :
-      let ρ := x / 2
-      besselI ν x = exp (ν * Real.log ρ) / (2 * π * I) *
-        ((∫ t : ℝ in Ioi ρ, exp (-t - (x : ℂ) ^ 2 / (4 * t)) *
-          (exp (-(ν + 1) * ((Real.log t : ℂ) - π * I)) -
-            exp (-(ν + 1) * ((Real.log t : ℂ) + π * I)))) +
-          ∫ θ : ℝ in -π..π,
-            exp (ρ * exp (θ * I) + (x : ℂ) ^ 2 / (4 * ρ * exp (θ * I))) *
-              exp (-(ν + 1) * ((Real.log ρ : ℂ) + θ * I)) * (I * ρ * exp (θ * I))) := by
-    dsimp only
-    have hρ : 0 < x / 2 := by positivity
-    have hl : log (x : ℂ) = (Real.log x : ℂ) := (Complex.ofReal_log hx.le).symm
-    rw [← besselIOnLog_log ν (Or.inl hx), hl, besselIOnLog_eq_hankel ν (Real.log x) hρ]
-    have hw : exp (2 * (Real.log x : ℂ)) = (x : ℂ) ^ 2 := by
-      rw [show 2 * (Real.log x : ℂ) = (Real.log x : ℂ) + (Real.log x : ℂ) by ring, exp_add]
-      simp only [← Complex.ofReal_exp, Real.exp_log hx]
-      ring
-    have hp : (Real.log x : ℂ) - Real.log 2 = (Real.log (x / 2) : ℂ) := by
-      rw [Real.log_div hx.ne' (by norm_num), Complex.ofReal_sub]
-    rw [hw, hp]
-  have hRay (ν : ℂ) :
-      DifferentiableOn ℂ (fun z => ∫ t : ℝ in Ioi 0, exp (-z * Real.cosh t - ν * t))
-        {z : ℂ | 0 < z.re} := by
-    have hU : IsOpen {z : ℂ | 0 < z.re} := isOpen_lt continuous_const continuous_re
-    apply Complex.differentiableOn_integral_Ioi_of_locally_dominated hU 0
-    · intro z _
-      exact (by fun_prop : Continuous fun t : ℝ => exp (-z * Real.cosh t - ν * t))
-        |>.aestronglyMeasurable
-    · exact Eventually.of_forall fun t => (by fun_prop : Differentiable ℂ fun z : ℂ =>
-        exp (-z * Real.cosh t - ν * t)).differentiableOn
-    · intro z hz
-      have hzpos : 0 < z.re := hz
-      refine ⟨Metric.ball z (z.re / 2), Metric.ball_mem_nhds _ (by linarith [hzpos]),
-        fun t : ℝ => Real.exp (-(z.re / 2 * Real.cosh t) + |ν.re| * |t|),
-        (BesselKIntegral.integrable_exp_neg_mul_cosh_add
-          (by linarith [hzpos] : 0 < z.re / 2)).integrableOn,
-        Eventually.of_forall fun t w hw => ?_⟩
-      have hball := abs_re_le_norm (w - z)
-      rw [Metric.mem_ball, dist_eq_norm] at hw
-      have hreal : z.re / 2 ≤ w.re := by
-        rw [sub_re] at hball
-        linarith [(abs_le.mp hball).1]
-      rw [Complex.norm_exp]
-      simp only [sub_re, mul_re, neg_re, Complex.ofReal_re, Complex.ofReal_im,
-        mul_zero, sub_zero]
-      apply Real.exp_le_exp.mpr
-      have hp := mul_le_mul_of_nonneg_right hreal (Real.cosh_pos t).le
-      have hν := neg_le_abs (ν.re * t)
-      rw [abs_mul] at hν
-      linarith
-  have hAngle (ν z : ℂ) :
-      AnalyticAt ℂ (fun z => ∫ θ : ℝ in (0 : ℝ)..π,
-        exp (z * Real.cos θ) * cos (ν * θ)) z := by
-    let φ : ℝ → ℂ := fun θ => (Real.cos θ : ℂ)
-    let K : Set ℂ := Complex.ofReal '' Set.Icc (-1 : ℝ) 1
-    have hφ : Continuous φ := by fun_prop
-    have hφK (θ : ℝ) : φ θ ∈ K := ⟨Real.cos θ,
-      ⟨Real.neg_one_le_cos θ, Real.cos_le_one θ⟩, rfl⟩
-    have hk : ∀ y ∈ K, AnalyticAt ℂ (fun p : ℂ × ℂ => exp (p.1 * p.2)) (z, y) := by
-      intro y _
-      fun_prop
-    have hw : Integrable (fun θ : ℝ => cos (ν * θ)) (volume.restrict (Ioc 0 π)) :=
-      by
-        simpa only [uIoc_of_le Real.pi_pos.le] using
-          (by fun_prop : Continuous fun θ : ℝ => cos (ν * θ)).intervalIntegrable
-            (μ := volume) 0 π |>.def'.integrable
-    -- TauCeti integrates the analytic family over the compact cosine range.
-    have h := TauCeti.analyticAt_integral_smul (μ := volume.restrict (Ioc (0 : ℝ) π))
-      (g := fun θ : ℝ => cos (ν * θ)) (isCompact_Icc.image continuous_ofReal)
-      hφ hφK hk hw
-    convert h using 1
-    ext w
-    rw [intervalIntegral.integral_of_le Real.pi_pos.le]
-    apply integral_congr_ae
-    exact Eventually.of_forall fun θ => by simp only [φ, smul_eq_mul, mul_comm]
 
   constructor
   · have hi := (integrable_besselKKernel (ν := -ν) hz).integrableOn (s := Ioi (0 : ℝ))
@@ -526,8 +557,8 @@ theorem integrableOn_and_besselI_eq_angular_sub_ray (ν : ℂ) {z : ℂ} (hz : 0
       besselI ν x = 1 / π *
         (∫ θ : ℝ in (0 : ℝ)..π, exp ((x : ℂ) * Real.cos θ) * cos (ν * θ)) -
           sin (π * ν) / π * ∫ t : ℝ in Ioi 0, exp (-(x : ℂ) * Real.cosh t - ν * t) := by
-    rw [hHankelPositive ν hx, mul_add, hBank ν hx,
-      hCircle ν hx]
+    rw [besselI_ofReal_eq_hankel_split ν hx, mul_add, angularRay_bank_eq ν hx,
+      angularRay_circle_eq ν hx]
     ring
   have hU : IsOpen {z : ℂ | 0 < z.re} := isOpen_lt continuous_const continuous_re
   have hf : AnalyticOnNhd ℂ (besselI ν) {z : ℂ | 0 < z.re} := by
@@ -539,25 +570,21 @@ theorem integrableOn_and_besselI_eq_angular_sub_ray (ν : ℂ) {z : ℂ} (hz : 0
       (∫ θ : ℝ in (0 : ℝ)..π, exp (w * Real.cos θ) * cos (ν * θ)) -
         sin (π * ν) / π * ∫ t : ℝ in Ioi 0, exp (-w * Real.cosh t - ν * t))
       {z : ℂ | 0 < z.re} := by
-    have hr := (hRay ν).analyticOnNhd hU
+    have hr := (differentiableOn_integral_exp_cosh_ray ν).analyticOnNhd hU
     intro w hw
-    exact (analyticAt_const.fun_mul (hAngle ν w)).sub
+    exact (analyticAt_const.fun_mul (analyticAt_integral_exp_cos_mul_cos ν w)).sub
       (analyticAt_const.fun_mul (hr w hw))
   have h1 : (1 : ℂ) ∈ {z : ℂ | 0 < z.re} := by norm_num
   have hfreq : ∃ᶠ w in 𝓝[≠] (1 : ℂ), besselI ν w = 1 / π *
       (∫ θ : ℝ in (0 : ℝ)..π, exp (w * Real.cos θ) * cos (ν * θ)) -
         sin (π * ν) / π * ∫ t : ℝ in Ioi 0, exp (-w * Real.cosh t - ν * t) := by
     have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] 1) (𝓝[≠] (1 : ℂ)) := by
-      apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-      · exact ((continuous_ofReal.tendsto 1).mono_left nhdsWithin_le_nhds).trans (by simp)
-      · filter_upwards [self_mem_nhdsWithin] with r hr
-        simpa only [Set.mem_compl_iff, Set.mem_singleton_iff, ofReal_eq_one] using hr
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     apply ht.frequently
     apply Eventually.frequently
     filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one' ℝ))] with r hr
     exact hpositive r hr
   exact hf.eqOn_of_preconnected_of_frequently_eq hg (convex_halfSpace_re_gt 0).isPreconnected
     h1 hfreq hz
-
 
 end DLMF.Bessel

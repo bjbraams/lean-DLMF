@@ -5,11 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Painleve.Basic
 public import Mathlib.Analysis.Meromorphic.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Tactic.Polynomial.Basic
+public import DLMF.Painleve.Basic.Equations
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # The Painlevé equations: elliptic form and Painlevé property (DLMF §32.2)

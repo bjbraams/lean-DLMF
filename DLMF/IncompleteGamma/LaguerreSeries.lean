@@ -5,13 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.RealAxisBounds
-public import DLMF.Bessel.IntegralTransforms
-public import DLMF.OrthogonalPolynomials.Classical
-public import DLMF.Confluent.IncompleteGamma
-public import DLMFMathlib.Analysis.SpecialFunctions.ExponentialSeries
-public import DLMFMathlib.MeasureTheory.Integral.FractionalSubstitution
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import DLMF.Confluent.Basic.IncompleteGamma
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+
+import DLMF.Bessel.IntegralTransforms
+import DLMF.Bessel.RealAxisBounds
+import DLMF.Confluent.IncompleteGamma
+import DLMFMathlib.MeasureTheory.Integral.FractionalSubstitution
+import DLMF.Bessel.Lommel
+import DLMF.OrthogonalPolynomials.Classical
+import DLMFMathlib.Analysis.SpecialFunctions.ExponentialSeries
+import DLMF.Confluent.Continuation
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # The Laguerre expansion of the upper incomplete Gamma function

@@ -5,10 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.Analysis.PSeriesComplex
+import Mathlib.Analysis.PSeriesComplex
 
 /-!
 # Two facts about the Riemann zeta function
@@ -20,7 +19,7 @@ public import Mathlib.Analysis.PSeriesComplex
   `∑ (-1)ⁿ (n+1)^{-s}` converges to `(1 - 2^{1-s}) ζ(s)` for `Re s > 1`.
 -/
 
-@[expose] public section
+public section
 open Complex
 open scoped Real
 

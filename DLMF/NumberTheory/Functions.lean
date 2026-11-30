@@ -6,9 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.NumberTheory.Basic.Functions
-public import Mathlib.Algebra.Order.Antidiag.Nat
-public import Mathlib.Data.Finset.NatDivisors
-public import Mathlib.NumberTheory.ArithmeticFunction.Liouville
+import Mathlib.Data.Finset.NatDivisors
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.NormNum.GCD
 
 /-!
 # Multiplicative properties of number-theoretic functions (DLMF §27.3)

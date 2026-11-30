@@ -6,6 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.BaileySixShift
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Finite product cancellation in Bailey's six-psi-six sum

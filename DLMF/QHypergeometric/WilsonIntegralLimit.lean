@@ -5,15 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.ContinuousBetaIntegrals
-public import DLMF.Gamma.Basic.Definitions
-public import Mathlib.Topology.Defs.Filter
+public import DLMF.QHypergeometric.Basic.PairedShiftedFactorial
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # The Wilson limit of the Askey–Wilson integral
 
-Andrews, Askey and Roy, *Special Functions*, §10.8, pp. 513–520
-(synopsis AAR-10.8.1–10.8.2), and §3.6. The normalization is explicit and the
+Andrews, Askey and Roy, *Special Functions*, §10.8, pp. 513–520, and §3.6. The normalization is
+explicit and the
 limit is the actual Wilson half-line Gamma integral, rather than only a formal
 replacement of shifted factorials by Gamma factors.
 -/
@@ -26,8 +25,8 @@ open scoped Topology
 namespace DLMF.QHypergeometric
 
 /-- The normalized Askey–Wilson angle integral tends to Wilson's Gamma integral.
-Andrews–Askey–Roy, *Special Functions*, §10.8, pp. 513–520
-(synopsis AAR-10.8.1–10.8.2). The four positive shape parameters are fixed and
+Andrews–Askey–Roy, *Special Functions*, §10.8, pp. 513–520. The four positive shape parameters are
+fixed and
 `q` approaches one from within the real open unit interval. -/
 theorem tendsto_askeyWilson_integral_wilson (a : Fin 4 → ℝ) (ha : ∀ j, 0 < a j) :
     Tendsto

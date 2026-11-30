@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.Basic
 public import Mathlib.Basic.Real.Sign
-public import DLMF.CoalescingSaddles.BifurcationSets
+public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
+import DLMF.CoalescingSaddles.BifurcationSets
 
 /-!
 # Stokes sets
@@ -17,6 +17,16 @@ The Stokes sets of DLMF §36.5 are defined in `DLMF.CoalescingSaddles.Basic`
 dominance condition 36.5.1 together with a connecting path of constant `Re Φ`. This file treats
 the fold case and the parametrizations 36.5.2–36.5.21 of the cusp, swallowtail, elliptic umbilic
 and hyperbolic umbilic Stokes sets.
+
+## Main definitions
+
+* `swallowtailStokesQuintic`, `swallowtailStokesB`: the quintic 36.5.4 and the coefficient of
+  36.5.3 of the swallowtail Stokes set at `z = 0`.
+* `swallowtailStokesT`, `swallowtailStokesX`, `swallowtailStokesEq`: the parametrization
+  36.5.7–36.5.9 of the swallowtail Stokes set for `z ≠ 0`.
+* `ellipticStokesW`: the auxiliary quantity 36.5.13 of the elliptic umbilic Stokes set.
+* `hyperbolicStokesY`, `hyperbolicStokesF`, `hyperbolicStokesW`: the functions 36.5.16 and
+  36.5.21 of the hyperbolic umbilic Stokes set.
 
 ## Main results
 
@@ -48,6 +58,133 @@ open Complex Set
 open scoped Real
 
 namespace DLMF.CoalescingSaddles
+
+/-! ### Parametrizations of Stokes sets (§36.5) -/
+
+/-- The quintic `80ξ⁵ - 40ξ⁴ - 55ξ³ + 5ξ² + 20ξ - 1` whose two smallest positive roots `x_±`
+determine the swallowtail Stokes set at `z = 0` (DLMF 36.5.4). -/
+@[expose,
+  dlmf 36.5.E4]
+def swallowtailStokesQuintic (ξ : ℝ) : ℝ :=
+  80 * ξ ^ 5 - 40 * ξ ^ 4 - 55 * ξ ^ 3 + 5 * ξ ^ 2 + 20 * ξ - 1
+
+/-- Defining equation of `swallowtailStokesQuintic`. -/
+theorem swallowtailStokesQuintic_def (ξ : ℝ) :
+    swallowtailStokesQuintic ξ =
+      80 * ξ ^ 5 - 40 * ξ ^ 4 - 55 * ξ ^ 3 + 5 * ξ ^ 2 + 20 * ξ - 1 :=
+  rfl
+
+/-- The coefficient `B = 10^{-1/3}(2ξ^{4/3} - ξ^{-2/3}/2)` of the swallowtail Stokes curves
+`x = B|y|^{4/3}` at `z = 0`, evaluated at a root `ξ = x_±` of 36.5.4 (DLMF 36.5.3). -/
+@[expose,
+  dlmf 36.5.E3]
+def swallowtailStokesB (ξ : ℝ) : ℝ :=
+  (10 : ℝ) ^ (-(1 : ℝ) / 3) * (2 * ξ ^ ((4 : ℝ) / 3) - 1 / 2 * ξ ^ (-(2 : ℝ) / 3))
+
+/-- Defining equation of `swallowtailStokesB`. -/
+theorem swallowtailStokesB_def (ξ : ℝ) :
+    swallowtailStokesB ξ =
+      (10 : ℝ) ^ (-(1 : ℝ) / 3) * (2 * ξ ^ ((4 : ℝ) / 3) - 1 / 2 * ξ ^ (-(2 : ℝ) / 3)) :=
+  rfl
+
+/-- The auxiliary quantity `t = -u + (|Y|/(10u) - u² - (3/10) σ)^{1/2}` of the swallowtail Stokes
+set for `z ≠ 0`, with `σ = sign z` (DLMF 36.5.9). -/
+@[expose,
+  dlmf 36.5.E9]
+def swallowtailStokesT (u Y σ : ℝ) : ℝ :=
+  -u + Real.sqrt (|Y| / (10 * u) - u ^ 2 - 3 / 10 * σ)
+
+/-- Defining equation of `swallowtailStokesT`. -/
+theorem swallowtailStokesT_def (u Y σ : ℝ) :
+    swallowtailStokesT u Y σ =
+      -u + Real.sqrt (|Y| / (10 * u) - u ^ 2 - 3 / 10 * σ) :=
+  rfl
+
+/-- The scaled coordinate `X = 9/20 + 20u⁴ - Y²/(20u²) + 6u² σ` of the swallowtail Stokes set,
+with `σ = sign z` (DLMF 36.5.7). -/
+@[expose,
+  dlmf 36.5.E7]
+def swallowtailStokesX (u Y σ : ℝ) : ℝ :=
+  9 / 20 + 20 * u ^ 4 - Y ^ 2 / (20 * u ^ 2) + 6 * u ^ 2 * σ
+
+/-- Defining equation of `swallowtailStokesX`. -/
+theorem swallowtailStokesX_def (u Y σ : ℝ) :
+    swallowtailStokesX u Y σ =
+      9 / 20 + 20 * u ^ 4 - Y ^ 2 / (20 * u ^ 2) + 6 * u ^ 2 * σ :=
+  rfl
+
+/-- The left side of the swallowtail Stokes equation (DLMF 36.5.8), with `σ = sign z` and
+`t = swallowtailStokesT u Y σ`:
+`16u⁵ - Y²/(10u) + 4u³σ - (3/10)|Y|σ + 4t⁵ + 2t³σ + |Y|t²`. -/
+@[expose,
+  dlmf 36.5.E8]
+def swallowtailStokesEq (u Y σ : ℝ) : ℝ :=
+  let t := swallowtailStokesT u Y σ
+  16 * u ^ 5 - Y ^ 2 / (10 * u) + 4 * u ^ 3 * σ - 3 / 10 * |Y| * σ + 4 * t ^ 5 +
+    2 * t ^ 3 * σ + |Y| * t ^ 2
+
+/-- Defining equation of `swallowtailStokesEq`. -/
+theorem swallowtailStokesEq_def (u Y σ : ℝ) :
+    swallowtailStokesEq u Y σ =
+      let t := swallowtailStokesT u Y σ
+      16 * u ^ 5 - Y ^ 2 / (10 * u) + 4 * u ^ 3 * σ - 3 / 10 * |Y| * σ + 4 * t ^ 5 +
+        2 * t ^ 3 * σ + |Y| * t ^ 2 :=
+  rfl
+
+/-- The auxiliary quantity of the elliptic umbilic Stokes set (DLMF 36.5.13), with
+`η = y/z²`: `w = u - 2/3 + ((2/3 - u)² + |η/6| ((2/3 - u)/u)^{1/2})^{1/2}`. -/
+@[expose,
+  dlmf 36.5.E13]
+def ellipticStokesW (u η : ℝ) : ℝ :=
+  u - 2 / 3 + Real.sqrt ((2 / 3 - u) ^ 2 + |η / 6| * Real.sqrt ((2 / 3 - u) / u))
+
+/-- Defining equation of `ellipticStokesW`. -/
+theorem ellipticStokesW_def (u η : ℝ) :
+    ellipticStokesW u η =
+      u - 2 / 3 + Real.sqrt ((2 / 3 - u) ^ 2 + |η / 6| * Real.sqrt ((2 / 3 - u) / u)) :=
+  rfl
+
+/-- The function `Y(u, X) = 8u - 24u² + X(u - 1/6)/(u(u - 1/3))^{1/2}` of the hyperbolic umbilic
+Stokes set (DLMF 36.5.16). -/
+@[expose,
+  dlmf 36.5.E16]
+def hyperbolicStokesY (u X : ℝ) : ℝ :=
+  8 * u - 24 * u ^ 2 + X * (u - 1 / 6) / Real.sqrt (u * (u - 1 / 3))
+
+/-- Defining equation of `hyperbolicStokesY`. -/
+theorem hyperbolicStokesY_def (u X : ℝ) :
+    hyperbolicStokesY u X =
+      8 * u - 24 * u ^ 2 + X * (u - 1 / 6) / Real.sqrt (u * (u - 1 / 3)) :=
+  rfl
+
+/-- The function `f(u, X) = 16u³ - 4u² - |X|(u/(u - 1/3))^{1/2}/6` of the hyperbolic umbilic
+Stokes set (DLMF 36.5.16). -/
+@[expose,
+  dlmf 36.5.E16]
+def hyperbolicStokesF (u X : ℝ) : ℝ :=
+  16 * u ^ 3 - 4 * u ^ 2 - 1 / 6 * |X| * Real.sqrt (u / (u - 1 / 3))
+
+/-- Defining equation of `hyperbolicStokesF`. -/
+theorem hyperbolicStokesF_def (u X : ℝ) :
+    hyperbolicStokesF u X =
+      16 * u ^ 3 - 4 * u ^ 2 - 1 / 6 * |X| * Real.sqrt (u / (u - 1 / 3)) :=
+  rfl
+
+/-- The auxiliary quantity
+`w = (1/3 + u)(1 - (1 - |X|/(12u^{1/2}(1/3 + u)^{3/2}))^{1/2})` of the hyperbolic umbilic Stokes
+set (DLMF 36.5.21). -/
+@[expose,
+  dlmf 36.5.E21]
+def hyperbolicStokesW (u X : ℝ) : ℝ :=
+  (1 / 3 + u) *
+    (1 - Real.sqrt (1 - |X| / (12 * Real.sqrt u * (1 / 3 + u) ^ ((3 : ℝ) / 2))))
+
+/-- Defining equation of `hyperbolicStokesW`. -/
+theorem hyperbolicStokesW_def (u X : ℝ) :
+    hyperbolicStokesW u X =
+      (1 / 3 + u) *
+        (1 - Real.sqrt (1 - |X| / (12 * Real.sqrt u * (1 / 3 + u) ^ ((3 : ℝ) / 2)))) :=
+  rfl
 
 /-! ### Fold (`K = 1`) -/
 

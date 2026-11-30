@@ -5,7 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Asymptotics
+public import DLMF.Airy.Asymptotics.LaplaceSectors
+public import DLMF.Airy.Bessel
+import DLMF.Airy.Asymptotics.RealRemainders
+import DLMF.Airy.Asymptotics.BinomialRemainders
+import DLMF.Airy.Asymptotics.RotatedBi
+import DLMF.Airy.Asymptotics.OscillatoryForms
+import DLMF.Airy.Relations.InverseBesselRelations
+import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Uniform Airy bounds and numerically satisfactory pairs
@@ -97,23 +105,23 @@ theorem UniformBounds.prefactor_aiDeriv_mul_bi {z : ℂ} (hz : z ≠ 0) :
 
 /-- The oscillatory `Ai` and `Bi'` prefactors multiply to `1/π`. -/
 theorem UniformBounds.oscPrefactor_ai_mul_biDeriv {z : ℂ} (hz : z ≠ 0) :
-    airyOscPrefactor .ai z * airyOscPrefactor .biDeriv z = 1 / π := by
+    airyOscillatoryPrefactor .ai z * airyOscillatoryPrefactor .biDeriv z = 1 / π := by
   have hπs : (Real.sqrt π : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hq : z ^ (1 / 4 : ℂ) ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl hz)
   have hs : (Real.sqrt π : ℂ) ^ 2 = π := by
     rw [← ofReal_pow, Real.sq_sqrt Real.pi_pos.le]
-  simp only [airyOscPrefactor]
+  simp only [airyOscillatoryPrefactor]
   field_simp
   linear_combination -hs
 
 /-- The oscillatory `Ai'` and `Bi` prefactors multiply to `1/π`. -/
 theorem UniformBounds.oscPrefactor_aiDeriv_mul_bi {z : ℂ} (hz : z ≠ 0) :
-    airyOscPrefactor .aiDeriv z * airyOscPrefactor .bi z = 1 / π := by
+    airyOscillatoryPrefactor .aiDeriv z * airyOscillatoryPrefactor .bi z = 1 / π := by
   have hπs : (Real.sqrt π : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hq : z ^ (1 / 4 : ℂ) ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl hz)
   have hs : (Real.sqrt π : ℂ) ^ 2 = π := by
     rw [← ofReal_pow, Real.sq_sqrt Real.pi_pos.le]
-  simp only [airyOscPrefactor]
+  simp only [airyOscillatoryPrefactor]
   field_simp
   linear_combination -hs
 
@@ -127,10 +135,10 @@ theorem UniformBounds.one_le_zeta {x : ℝ} (hx : 2 ≤ x) : 1 ≤ airyZeta x :=
 
 /-- On the positive axis the zeroth oscillatory envelope is at most twice the prefactor. -/
 theorem UniformBounds.oscError_le (kind : AiryKind) {x : ℝ} (hx : 2 ≤ x) :
-    ‖airyOscError kind 0 0 x‖ ≤ 2 * ‖airyOscPrefactor kind x‖ := by
+    ‖airyOscillatoryError kind 0 0 x‖ ≤ 2 * ‖airyOscillatoryPrefactor kind x‖ := by
   have hx0 : 0 < x := by linarith
   have hz := UniformBounds.one_le_zeta hx
-  unfold airyOscError
+  unfold airyOscillatoryError
   have hzn : ‖((airyZeta x : ℝ) : ℂ)‖ = airyZeta x := by
     rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]
   rw [RealRemainders.zeta_ofReal hx0, ofReal_im, abs_zero, Real.exp_zero, mul_one, hzn]
@@ -142,7 +150,7 @@ theorem UniformBounds.oscError_le (kind : AiryKind) {x : ℝ} (hx : 2 ≤ x) :
     have : 0 < airyZeta x := by linarith
     positivity
   rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) hp)]
-  nlinarith [norm_nonneg (airyOscPrefactor kind x)]
+  nlinarith [norm_nonneg (airyOscillatoryPrefactor kind x)]
 
 /-- Elementary data of a positive real point. -/
 theorem UniformBounds.ofReal_data {x : ℝ} (hx : 0 < x) :
@@ -206,7 +214,8 @@ theorem UniformBounds.far_neg : ∃ R B : ℝ, ∀ x : ℝ, R ≤ x →
   have h2 := airyAiDeriv_oscillatory_expansion (δ := π / 3) (by positivity) (by linarith) 0 0
   have h3 := airyBi_oscillatory_expansion (δ := π / 3) (by positivity) (by linarith) 0 0
   have h4 := airyBiDeriv_oscillatory_expansion (δ := π / 3) (by positivity) (by linarith) 0 0
-  simp only [airyOscApprox, airyOscSum, Finset.range_zero, Finset.sum_empty, mul_zero,
+  simp only [airyOscillatoryApproximation, airyOscillatorySum, Finset.range_zero, Finset.sum_empty,
+      mul_zero,
     add_zero, sub_zero, airyFunction] at h1 h2 h3 h4
   obtain ⟨C1, R1, hC1, hb1⟩ := UniformBounds.bound_of_isBigO h1
   obtain ⟨C2, R2, hC2, hb2⟩ := UniformBounds.bound_of_isBigO h2
@@ -234,21 +243,24 @@ theorem UniformBounds.far_neg : ∃ R B : ℝ, ∀ x : ℝ, R ≤ x →
     (mul_le_mul_of_nonneg_left (UniformBounds.oscError_le .bi hx2) hC3)
   have e4 := (hb4 x (hR _ (by tauto)) hz0 ha).trans
     (mul_le_mul_of_nonneg_left (UniformBounds.oscError_le .biDeriv hx2) hC4)
-  have p1 : ‖airyOscPrefactor .ai x‖ * ‖airyOscPrefactor .biDeriv x‖ = 1 / π := by
+  have p1 : ‖airyOscillatoryPrefactor .ai x‖ * ‖airyOscillatoryPrefactor .biDeriv x‖ = 1 / π := by
     rw [← norm_mul, UniformBounds.oscPrefactor_ai_mul_biDeriv hz0, norm_div, norm_one,
       Complex.norm_real, Real.norm_of_nonneg hπ.le]
-  have p2 : ‖airyOscPrefactor .aiDeriv x‖ * ‖airyOscPrefactor .bi x‖ = 1 / π := by
+  have p2 : ‖airyOscillatoryPrefactor .aiDeriv x‖ * ‖airyOscillatoryPrefactor .bi x‖ = 1 / π := by
     rw [← norm_mul, UniformBounds.oscPrefactor_aiDeriv_mul_bi hz0, norm_div, norm_one,
       Complex.norm_real, Real.norm_of_nonneg hπ.le]
   have hneg : -((x : ℝ) : ℂ) = ((-x : ℝ) : ℂ) := by push_cast; ring
   rw [hneg] at e1 e2 e3 e4 ⊢
   calc ‖airyAi ((-x : ℝ) : ℂ)‖ * ‖airyBiDeriv ((-x : ℝ) : ℂ)‖ +
         ‖airyAiDeriv ((-x : ℝ) : ℂ)‖ * ‖airyBi ((-x : ℝ) : ℂ)‖
-      ≤ (C1 * (2 * ‖airyOscPrefactor .ai x‖)) * (C4 * (2 * ‖airyOscPrefactor .biDeriv x‖)) +
-        (C2 * (2 * ‖airyOscPrefactor .aiDeriv x‖)) * (C3 * (2 * ‖airyOscPrefactor .bi x‖)) := by
+      ≤ (C1 * (2 * ‖airyOscillatoryPrefactor .ai x‖)) *
+          (C4 * (2 * ‖airyOscillatoryPrefactor .biDeriv x‖)) +
+        (C2 * (2 * ‖airyOscillatoryPrefactor .aiDeriv x‖)) *
+            (C3 * (2 * ‖airyOscillatoryPrefactor .bi x‖)) := by
         gcongr
-    _ = 4 * (C1 * C4 * (‖airyOscPrefactor .ai x‖ * ‖airyOscPrefactor .biDeriv x‖) +
-        C2 * C3 * (‖airyOscPrefactor .aiDeriv x‖ * ‖airyOscPrefactor .bi x‖)) := by ring
+    _ = 4 * (C1 * C4 * (‖airyOscillatoryPrefactor .ai x‖ * ‖airyOscillatoryPrefactor .biDeriv x‖) +
+        C2 * C3 *
+            (‖airyOscillatoryPrefactor .aiDeriv x‖ * ‖airyOscillatoryPrefactor .bi x‖)) := by ring
     _ = _ := by rw [p1, p2]
 
 /-- The products `|Ai Bi'| + |Ai' Bi|` are bounded on the real line, away from a ball. -/
@@ -451,10 +463,10 @@ theorem UniformBounds.one_le_norm_zeta {z : ℂ} (hz : 2 ≤ ‖z‖) : 1 ≤ �
 
 /-- For `|u| ≥ 2` the zeroth oscillatory envelope is at most `2 |prefactor| e^{|im ζ|}`. -/
 theorem UniformBounds.oscError_le' (kind : AiryKind) {u : ℂ} (hu : 2 ≤ ‖u‖) :
-    ‖airyOscError kind 0 0 u‖ ≤
-      2 * ‖airyOscPrefactor kind u‖ * Real.exp |(airyZetaComplex u).im| := by
+    ‖airyOscillatoryError kind 0 0 u‖ ≤
+      2 * ‖airyOscillatoryPrefactor kind u‖ * Real.exp |(airyZetaComplex u).im| := by
   have hz := UniformBounds.one_le_norm_zeta hu
-  unfold airyOscError
+  unfold airyOscillatoryError
   have he : ‖airyZetaComplex u‖ ^ (-(2 * ((0 : ℕ) : ℤ))) +
       ‖airyZetaComplex u‖ ^ (-(2 * ((0 : ℕ) : ℤ) + 1)) ≤ 2 := by
     simp only [Nat.cast_zero, mul_zero, neg_zero, zpow_zero, zero_add, zpow_neg_one]
@@ -465,20 +477,21 @@ theorem UniformBounds.oscError_le' (kind : AiryKind) {u : ℂ} (hu : 2 ≤ ‖u�
     have : 0 < ‖airyZetaComplex u‖ := by linarith
     positivity
   rw [Real.norm_of_nonneg (mul_nonneg (by positivity) hp)]
-  have h0 := norm_nonneg (airyOscPrefactor kind u)
+  have h0 := norm_nonneg (airyOscillatoryPrefactor kind u)
   have h1 := Real.exp_pos |(airyZetaComplex u).im|
   nlinarith [mul_nonneg h0 h1.le]
 
 /-- The norm of the oscillatory `Ai` prefactor. -/
 theorem UniformBounds.norm_oscPrefactor_ai (u : ℂ) :
-    ‖airyOscPrefactor .ai u‖ = 1 / (Real.sqrt π * ‖u‖ ^ (1 / 4 : ℝ)) := by
-  rw [airyOscPrefactor, norm_div, norm_one, norm_mul, UniformBounds.norm_quarter, Complex.norm_real,
+    ‖airyOscillatoryPrefactor .ai u‖ = 1 / (Real.sqrt π * ‖u‖ ^ (1 / 4 : ℝ)) := by
+  rw [airyOscillatoryPrefactor, norm_div, norm_one, norm_mul, UniformBounds.norm_quarter,
+      Complex.norm_real,
     Real.norm_of_nonneg (Real.sqrt_nonneg _)]
 
 /-- The norm of the oscillatory `Ai'` prefactor. -/
 theorem UniformBounds.norm_oscPrefactor_aiDeriv (u : ℂ) :
-    ‖airyOscPrefactor .aiDeriv u‖ = ‖u‖ ^ (1 / 4 : ℝ) / Real.sqrt π := by
-  rw [airyOscPrefactor, norm_div, UniformBounds.norm_quarter, Complex.norm_real,
+    ‖airyOscillatoryPrefactor .aiDeriv u‖ = ‖u‖ ^ (1 / 4 : ℝ) / Real.sqrt π := by
+  rw [airyOscillatoryPrefactor, norm_div, UniformBounds.norm_quarter, Complex.norm_real,
     Real.norm_of_nonneg (Real.sqrt_nonneg _)]
 
 /-- Helper for `UniformBounds.negative_axis`: if `-w = w e^{iα}` with `α = ±π` and
@@ -565,7 +578,8 @@ theorem UniformBounds.ai_uniform : ∃ C R : ℝ, 0 ≤ C ∧ ∀ w : ℂ, R ≤
     pow_zero, div_one, airyFunction] at h1 h2
   have h3 := airyAi_oscillatory_expansion (δ := π / 2) (by positivity) (by linarith) 0 0
   have h4 := airyAiDeriv_oscillatory_expansion (δ := π / 2) (by positivity) (by linarith) 0 0
-  simp only [airyOscApprox, airyOscSum, Finset.range_zero, Finset.sum_empty, mul_zero,
+  simp only [airyOscillatoryApproximation, airyOscillatorySum, Finset.range_zero, Finset.sum_empty,
+      mul_zero,
     add_zero, sub_zero, airyFunction] at h3 h4
   obtain ⟨C1, R1, hC1, hb1⟩ := UniformBounds.bound_of_isBigO h1
   obtain ⟨C2, R2, hC2, hb2⟩ := UniformBounds.bound_of_isBigO h2

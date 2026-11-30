@@ -5,16 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ExpIntegrals.Basic
+public import DLMF.Confluent.Basic.ExponentialIntegrals
 import DLMF.ExpIntegrals.ZerosIntegrals
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import DLMF.ExpIntegrals.RealZeros
 import DLMFMathlib.Analysis.Fourier.SineKernelBounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 /-!
 # The exact Gibbs limit for the square-wave Fourier sums
 
-Temme, *Special Functions* (1996), §7.4, pp. 181–183, synopsis TEM-07-10.
+Temme, *Special Functions* (1996), §7.4, pp. 181–183.
 The overshoot is described by an exact sine integral and a strict inequality,
 without a decimal approximation.
 The uniform sine-integral approximation follows by removing the kernel pole with
@@ -30,7 +29,7 @@ open scoped Real Topology Nat
 namespace DLMF.Confluent
 
 /-- The odd-frequency square-wave Fourier partial sum,
-Temme pp. 181–183, synopsis TEM-07-10. -/
+Temme pp. 181–183. -/
 @[expose]
 def Real.squareWaveFourierSum (n : ℕ) (x : ℝ) : ℝ :=
   4 / Real.pi * ∑ k ∈ range n, Real.sin ((2 * k + 1) * x) / (2 * k + 1)
@@ -108,15 +107,15 @@ end Real
 
 open DLMF.Confluent.Real
 
-/-- Uniform sine-integral approximation away from the second discontinuity,
-Temme pp. 181–183, synopsis TEM-07-10. -/
-theorem Real.squareWaveFourierSum_sinIntegral_uniform {δ : ℝ}
-    (hδ : 0 < δ) (hδπ : δ < Real.pi) :
+/-- Uniform sine-integral approximation of the square-wave Fourier partial sums away from the
+discontinuity at `π`: for `δ > 0` there are `C > 0` and `A ≥ 1` such that
+`|S_n(x) - (2/π) Si(2nx)| ≤ C/n` for all `n ≥ A` and `0 ≤ x ≤ π - δ` (Temme, pp. 181–183). For
+`δ ≥ π` the interval is empty or `{0}`. -/
+theorem Real.squareWaveFourierSum_sinIntegral_uniform {δ : ℝ} (hδ : 0 < δ) :
     ∃ C : ℝ, 0 < C ∧ ∃ A : ℕ, 1 ≤ A ∧ ∀ n ≥ A,
       ∀ x ∈ Set.Icc (0 : ℝ) (Real.pi - δ),
         |Real.squareWaveFourierSum n x -
           2 / Real.pi * Real.sinIntegral (2 * n * x)| ≤ C / n := by
-  clear hδπ
   obtain ⟨C, hC, hbound⟩ := _root_.Real.exists_pos_bound_mul_integral_sin_div_sin_sub_div
     (show _root_.Real.pi - δ < _root_.Real.pi by linarith)
   refine ⟨C / _root_.Real.pi + 1, by positivity, 1, le_rfl, ?_⟩
@@ -138,12 +137,12 @@ theorem Real.squareWaveFourierSum_sinIntegral_uniform {δ : ℝ}
     _ ≤ (C / _root_.Real.pi + 1) / n :=
       div_le_div_of_nonneg_right (by linarith) hn0.le
 
-/-- The scaled Gibbs profile, Temme pp. 181–183, synopsis TEM-07-10. -/
+/-- The scaled Gibbs profile, Temme pp. 181–183. -/
 theorem Real.tendsto_squareWaveFourierSum_scaled {c : ℝ} (hc : 0 ≤ c) :
     Tendsto (fun n : ℕ => Real.squareWaveFourierSum n (c / (2 * n)))
       atTop (𝓝 (2 / Real.pi * Real.sinIntegral c)) := by
   obtain ⟨C, -, A, hA, hb⟩ := squareWaveFourierSum_sinIntegral_uniform
-    (show 0 < _root_.Real.pi / 2 by positivity) (by linarith [_root_.Real.pi_pos])
+    (show 0 < _root_.Real.pi / 2 by positivity)
   have hzero : Tendsto (fun n : ℕ => c / (2 * n)) atTop (𝓝 (0 : ℝ)) := by
     convert (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop :
       Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop) :
@@ -168,7 +167,7 @@ theorem Real.tendsto_squareWaveFourierSum_scaled {c : ℝ} (hc : 0 ≤ c) :
   exact squeeze_zero' (Eventually.of_forall fun n => abs_nonneg _) hbound hc0
 
 /-- The first positive Fourier peak occurs at `π/(2n)`, Temme's Gibbs discussion,
-pp. 181–183, synopsis TEM-07-10. -/
+pp. 181–183. -/
 theorem Real.squareWaveFourierSum_le_first_peak {n : ℕ} (hn : 1 ≤ n)
     {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) (Real.pi / n)) :
     Real.squareWaveFourierSum n x ≤ Real.squareWaveFourierSum n (Real.pi / (2 * n)) := by
@@ -246,7 +245,7 @@ theorem Real.squareWaveFourierSum_le_first_peak {n : ℕ} (hn : 1 ≤ n)
   · exact ha ⟨le_rfl, hpp⟩ ⟨le_of_not_ge hxp, hx.2⟩ (le_of_not_ge hxp)
 
 /-- The exact first-peak limiting value is larger than the limiting plateau,
-Temme pp. 181–183, synopsis TEM-07-10. -/
+Temme pp. 181–183. -/
 theorem Real.one_lt_gibbs_peak : 1 < 2 / Real.pi * Real.sinIntegral Real.pi := by
   have hs := ExpIntegralZeros.si_nat_mul_pi (n := 1) (by omega)
   norm_num only [Nat.cast_one, one_mul, pow_one, neg_mul, one_mul] at hs

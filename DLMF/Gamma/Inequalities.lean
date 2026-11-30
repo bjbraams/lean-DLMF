@@ -8,12 +8,14 @@ module
 public import DLMF.Gamma.Digamma
 import DLMF.Gamma.IntegralRepresentations.BetaLaplace
 import DLMFMathlib.Analysis.Complex.ExponentialBounds
-public import DLMF.Gamma.ComplexBinet
-public import DLMF.Gamma.Products
-public import DLMF.Gamma.SpecialValues
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import DLMF.Gamma.ComplexBinet
+import DLMF.Gamma.Products
+import DLMF.Gamma.SpecialValues
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.Real.Pi.Bounds
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import Mathlib.NumberTheory.ZetaValues
+import Mathlib.Analysis.Convex.Deriv
 
 /-!
 # Inequalities for the Gamma function (DLMF §5.6)

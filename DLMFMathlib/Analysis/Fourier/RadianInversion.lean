@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Fourier.FourierTransform
 import Mathlib.Analysis.Fourier.Inversion
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Fourier inversion with radian frequencies

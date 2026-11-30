@@ -6,11 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Mathieu.Hill.Floquet.Solutions
-public import DLMFMathlib.Analysis.ODE.SturmGrowth
-public import DLMFMathlib.Analysis.ODE.SturmSpectrum
-public import DLMFMathlib.Analysis.Complex.EntireFiniteZeros
-public import DLMFMathlib.Analysis.ODE.PerturbedOscillator
-public import Mathlib.Topology.Algebra.Polynomial
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import DLMFMathlib.Analysis.ODE.SturmGrowth
+import DLMFMathlib.Analysis.ODE.SturmSpectrum
+import DLMFMathlib.Analysis.Complex.EntireFiniteZeros
+import DLMFMathlib.Analysis.ODE.PerturbedOscillator
+import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Hill's equation: discriminant and eigenvalues (DLMF §28.29(iii))

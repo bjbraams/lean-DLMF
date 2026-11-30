@@ -7,9 +7,12 @@ module
 
 public import DLMF.Confluent.Basic.ErrorFunctions
 
-public import DLMF.Confluent.ErrorFunctions
+import DLMF.Confluent.ErrorFunctions
 public import DLMF.Confluent.TricomiRotated
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.Relations
 
+import DLMF.Confluent.RelationsBessel
 /-!
 # Auxiliary Fresnel functions and their asymptotics (Temme §7.3; DLMF 7.2.10, 7.5.10, 7.12.2)
 
@@ -123,7 +126,7 @@ theorem hasAsymptoticExpansion_fresnelAuxiliaryG_add_I_mul_fresnelAuxiliaryF :
     tendsto_fresnelZeta_sq
   have hU2 := (hU.smul_scale (ψ := fun (m : ℕ) (x : ℝ) => (((x : ℂ) ^ (2 * m + 1))⁻¹))
     (κ := fun m => (c ^ (2 * m + 1))⁻¹) fun m => ?_).const_smul ((1 + I) / (2 * Real.sqrt π))
-  · refine (hU2.congr' ?_).congr_coeff ?_
+  · refine (hU2.congr' ?_).congr_coeff (congrFun ?_)
     · filter_upwards [eventually_gt_atTop 0] with x hx
       have hre : 0 < (fresnelZeta x).re := by rw [re_fresnelZeta]; positivity
       simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul]

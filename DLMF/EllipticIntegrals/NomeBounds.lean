@@ -4,10 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.EllipticIntegrals.LegendreIdentities
+
+public import DLMF.EllipticIntegrals.Basic.Legendre
+import DLMF.EllipticIntegrals.LegendreIdentities
+import DLMF.EllipticIntegrals.LegendreDefinitions
 import DLMF.JacobiElliptic.NomeBounds
-import DLMF.Theta.Identities
-import Mathlib.Tactic
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.Identities.AdditionAndLanden
+import Carlson.Elliptic.Addition
 
 /-!
 # Logarithmic bounds for the complementary elliptic ratio

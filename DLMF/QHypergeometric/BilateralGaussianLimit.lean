@@ -7,6 +7,12 @@ module
 
 public import DLMF.QHypergeometric.BilateralWatson
 public import DLMF.QHypergeometric.BilateralGaussianTransformation
+import DLMFMathlib.Topology.Algebra.InfiniteSum.Int
+import DLMFMathlib.Analysis.SpecificLimits.PowMulPowChoose
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.EuclideanDomain.Basic
 
 /-!
 # The bilateral Gaussian limit of Watson's transformation
@@ -40,10 +46,9 @@ lemma pow_ne_one {q : ℂ} (hq : ‖q‖ < 1) {j : ℕ} (hj : j ≠ 0) : q ^ j �
   exact lt_irrefl _ H
 
 /-- The forced terminating parameters and the well-poised root pair are bilaterally regular when
-the two central q-lattices are excluded.
-No separate assumptions `a ≠ 0` are required. -/
-lemma qBilateralRegular_eight' {a r c d e f q : ℂ} (hr : r ^ 2 = a)
-     (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
+the two central q-lattices are excluded. -/
+lemma qBilateralRegular_eight {a r c d e f q : ℂ} (hr : r ^ 2 = a)
+    (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
     (hA : ∀ j : ℕ, a * q ^ j ≠ 1) (hAi : ∀ j : ℕ, (1 / a) * q ^ j ≠ 1)
     (hB : QBilateralRegular [c, d, e, f]
       [a * q / c, a * q / d, a * q / e, a * q / f] q) (N : ℕ) :
@@ -108,20 +113,6 @@ lemma qBilateralRegular_eight' {a r c d e f q : ℂ} (hr : r ^ 2 = a)
         simpa only [pow_add, pow_one, mul_assoc, mul_left_comm, mul_comm] using he
       rw [ha]
       field_simp
-
-set_option linter.unusedVariables false in
-/-- The forced terminating parameters and the well-poised root pair are bilaterally regular
-when the two central q-lattices are excluded. -/
-lemma qBilateralRegular_eight {a r c d e f q : ℂ} (hr : r ^ 2 = a)
-    (_ha0 : a ≠ 0) (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
-    (hA : ∀ j : ℕ, a * q ^ j ≠ 1) (hAi : ∀ j : ℕ, (1 / a) * q ^ j ≠ 1)
-    (hB : QBilateralRegular [c, d, e, f]
-      [a * q / c, a * q / d, a * q / e, a * q / f] q) (N : ℕ) :
-    QBilateralRegular [q ^ (-(N : ℤ)), q * r, -q * r, c, d, e, f, a / q ^ N]
-      [q ^ (N + 1), r, -r, a * q / c, a * q / d, a * q / e, a * q / f,
-        a * q * q ^ N] q := by
-  exact qBilateralRegular_eight' (a := a) (r := r) (c := c) (d := d) (e := e) (f := f) (q := q) (hr
-    := hr) (hq0 := hq0) (hq := hq) (hA := hA) (hAi := hAi) (hB := hB) (N := N)
 
 /-- Reciprocal parameter lists exchange the two regularity conditions of a bilateral series.
 -/
@@ -313,8 +304,8 @@ lemma qPsi_two_eq_gaussian {a r c d e f q : ℂ} (hr : r ^ 2 = a)
       simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true]
       and_intros <;> field_simp
     rwa [hU, hL] at H
-  have hB8 (N : ℕ) := qBilateralRegular_eight hr ha0 hq0 hq hA hAi hBfour N
-  have hB8i (N : ℕ) := qBilateralRegular_eight hri hai0 hq0 hq hAi
+  have hB8 (N : ℕ) := qBilateralRegular_eight hr hq0 hq hA hAi hBfour N
+  have hB8i (N : ℕ) := qBilateralRegular_eight hri hq0 hq hAi
     (by simpa only [one_div_one_div] using hA) hBi N
   have hroot (N : ℕ) : qPochhammer r q N * qPochhammer (-r) q N ≠ 0 := by
     exact mul_ne_zero

@@ -8,10 +8,12 @@ module
 public import DLMF.AsymptoticApproximations.Basics.Basic
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
 public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import DLMFMathlib.Analysis.Asymptotics.IntegralComparison
-public import DLMFMathlib.Analysis.Complex.Sector
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import DLMFMathlib.Analysis.Asymptotics.IntegralComparison
+import DLMFMathlib.Analysis.Complex.Sector
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Order symbols and asymptotic expansions (DLMF §2.1)
@@ -303,8 +305,7 @@ private lemma eventually_ne_zero_cobounded_inf_principal (X : Set 𝕜) :
     ∀ᶠ x in cobounded 𝕜 ⊓ 𝓟 X, x ≠ 0 :=
   (eventually_ne_cobounded (0 : 𝕜)).filter_mono inf_le_left
 
-/-- Identity under the stated parameter and domain assumptions: `PowerSeries.mk (fun n =>
-PowerSeries.coeff n P) = P`. -/
+/-- A formal power series is the series of its coefficients. -/
 private lemma powerSeries_mk_coeff (P : PowerSeries 𝕜) :
     PowerSeries.mk (fun n => PowerSeries.coeff n P) = P :=
   PowerSeries.ext fun n => by simp
@@ -419,7 +420,7 @@ theorem HasPoincareExpansion.inv {X : Set 𝕜} {a : ℕ → 𝕜} {f : 𝕜 →
       (fun x => (f x)⁻¹) := by
   rw [hasPoincareExpansion_iff_hasAsymptoticPowerSeries] at hf ⊢
   rw [powerSeries_mk_coeff];
-      exact hf.recip (tendsto_inv_cobounded_inf_principal X) (by simpa using ha)
+      exact hf.inv (tendsto_inv_cobounded_inf_principal X) (by simpa using ha)
 
 /-- DLMF §2.1(iii): natural powers of a Poincaré expansion. -/
 @[dlmf 2.1.iii]

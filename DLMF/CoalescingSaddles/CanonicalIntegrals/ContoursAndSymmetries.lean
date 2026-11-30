@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.Basic
-public import DLMF.Core.Basic
-public import DLMF.Airy.IntegralRepresentations
-public import Mathlib.Analysis.SpecialFunctions.PolarCoord
+public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Airy.IntegralRepresentations.Oscillatory
+import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
 
 /-!
 # The fold canonical integral and the Airy function

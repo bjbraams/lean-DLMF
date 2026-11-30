@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.Basic.Periodicity
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import DLMF.Theta.Basic.Definitions
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMF.Theta.Basic.Series
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta functions: analyticity (DLMF §20.2(i)–(ii))
@@ -104,6 +106,11 @@ theorem differentiableAt_jacobiThetaOneTau_tau (z : ℂ) {τ : ℂ} (hτ : 0 < �
 def thetaDirichletKernel (n : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (2 * n + 1), cexp (2 * I * ((k : ℂ) - n) * z)
 
+/-- The defining formula of `thetaDirichletKernel`. -/
+theorem thetaDirichletKernel_def (n : ℕ) (z : ℂ) :
+    thetaDirichletKernel n z = ∑ k ∈ Finset.range (2 * n + 1), cexp (2 * I * ((k : ℂ) - n) * z) :=
+  rfl
+
 /-- `sin z · Uₙ(z) = sin((2n+1)z)`. -/
 private lemma sin_mul_thetaDirichletKernel (n : ℕ) (z : ℂ) :
     sin z * thetaDirichletKernel n z = sin ((2 * n + 1) * z) := by
@@ -159,6 +166,11 @@ private lemma differentiable_thetaDirichletKernel (n : ℕ) :
 @[expose]
 def jacobiThetaOneDivSinTerm (n : ℕ) (z τ : ℂ) : ℂ :=
   2 * (-1 : ℂ) ^ n * cexp (π * I * τ * ((n : ℂ) + 1 / 2) ^ 2) * thetaDirichletKernel n z
+
+/-- The defining formula of `jacobiThetaOneDivSinTerm`. -/
+theorem jacobiThetaOneDivSinTerm_def (n : ℕ) (z τ : ℂ) :
+    jacobiThetaOneDivSinTerm n z τ =
+      2 * (-1 : ℂ) ^ n * cexp (π * I * τ * ((n : ℂ) + 1 / 2) ^ 2) * thetaDirichletKernel n z := rfl
 
 /-- Termwise bound. -/
 private lemma norm_jacobiThetaOneDivSinTerm_le (n : ℕ) {z τ : ℂ} {R T : ℝ} (hT : 0 ≤ T)

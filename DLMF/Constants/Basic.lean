@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.PSeries
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Analysis.PSeries
 
 /-!
 # Catalan's constant
@@ -37,6 +39,9 @@ namespace DLMF.Constants
 @[expose,
   dlmf 25.11.E40]
 def catalanConstant : ℝ := ∑' k : ℕ, (-1 : ℝ) ^ k / (2 * k + 1) ^ 2
+
+/-- Catalan's constant is the alternating sum `∑ (-1)^k/(2k+1)²`. -/
+theorem catalanConstant_def : catalanConstant = ∑' k : ℕ, (-1 : ℝ) ^ k / (2 * k + 1) ^ 2 := rfl
 
 /-- `∑ 1/(2k+1)²` converges. -/
 theorem summable_one_div_odd_sq : Summable fun k : ℕ => 1 / (2 * (k : ℝ) + 1) ^ 2 := by

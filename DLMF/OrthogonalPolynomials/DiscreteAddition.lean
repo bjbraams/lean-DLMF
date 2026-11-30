@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Hahn
+public import DLMF.OrthogonalPolynomials.BinomialSeries
+public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
+public import Mathlib.RingTheory.PowerSeries.Exp
+import DLMF.OrthogonalPolynomials.Hahn.Orthogonality
+import Mathlib.Data.Nat.Choose.Cast
 
 /-!
 # Addition formulas for discrete classical polynomials
@@ -29,7 +33,7 @@ Addition and convolution formulas for the Charlier, Meixner and Krawtchouk polyn
 
 Formal generating series give the identities for complex polynomial arguments without
 analytic convergence restrictions. The product of binomial series is the Chu–Vandermonde
-identity `binomSeries_mul`; no summability assumptions enter.
+identity `binomialPowerSeries_mul`; no summability assumptions enter.
 -/
 
 public noncomputable section
@@ -59,7 +63,11 @@ theorem coeff_mul_factorial (f g : PowerSeries ℂ) (n : ℕ) :
 /-- Formal exponential generating series of the Charlier polynomials. -/
 @[expose]
 def charlierSeries (a x : ℂ) : PowerSeries ℂ :=
-  rescale a⁻¹ (binomSeries (-x)) * PowerSeries.exp ℂ
+  rescale a⁻¹ (binomialPowerSeries (-x)) * PowerSeries.exp ℂ
+
+/-- `charlierSeries` unfolds to its defining formula. -/
+theorem charlierSeries_def (a x : ℂ) :
+    charlierSeries a x = rescale a⁻¹ (binomialPowerSeries (-x)) * PowerSeries.exp ℂ := rfl
 
 /-- The Charlier coefficients, including the totalized value at `a = 0`. -/
 theorem coeff_charlierSeries (a x : ℂ) (n : ℕ) :
@@ -68,7 +76,7 @@ theorem coeff_charlierSeries (a x : ℂ) (n : ℕ) :
   unfold charlier terminatingHypergeometric
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  rw [coeff_rescale, coeff_binomSeries, coeff_exp]
+  rw [coeff_rescale, coeff_binomialPowerSeries, coeff_exp]
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
     map_div₀, map_one, map_natCast]
   rw [pochhammer_neg_coe_nat, Nat.descFactorial_eq_factorial_mul_choose, neg_pow]
@@ -83,8 +91,8 @@ theorem coeff_charlierSeries (a x : ℂ) (n : ℕ) :
 /-- Translation of the Charlier generating series. -/
 theorem charlierSeries_add (a x y : ℂ) :
     charlierSeries a (x + y) =
-      rescale a⁻¹ (binomSeries (-y)) * charlierSeries a x := by
-  simp only [charlierSeries, ← mul_assoc, ← map_mul, binomSeries_mul]
+      rescale a⁻¹ (binomialPowerSeries (-y)) * charlierSeries a x := by
+  simp only [charlierSeries, ← mul_assoc, ← map_mul, binomialPowerSeries_mul]
   congr 2
   congr 1
   ring
@@ -95,18 +103,23 @@ theorem charlierSeries_add_fixed (a x y : ℂ) :
       PowerSeries.evalNegHom (PowerSeries.exp ℂ) *
         (charlierSeries a x * charlierSeries a y) := by
   unfold charlierSeries
-  have hb : rescale a⁻¹ (binomSeries (-(x + y))) =
-      rescale a⁻¹ (binomSeries (-x)) * rescale a⁻¹ (binomSeries (-y)) := by
-    rw [← map_mul, binomSeries_mul, neg_add]
+  have hb : rescale a⁻¹ (binomialPowerSeries (-(x + y))) =
+      rescale a⁻¹ (binomialPowerSeries (-x)) * rescale a⁻¹ (binomialPowerSeries (-y)) := by
+    rw [← map_mul, binomialPowerSeries_mul, neg_add]
   rw [hb]
-  linear_combination -(rescale a⁻¹ (binomSeries (-x)) *
-    rescale a⁻¹ (binomSeries (-y)) * PowerSeries.exp ℂ) *
+  linear_combination -(rescale a⁻¹ (binomialPowerSeries (-x)) *
+    rescale a⁻¹ (binomialPowerSeries (-y)) * PowerSeries.exp ℂ) *
       (PowerSeries.exp_mul_exp_neg_eq_one (A := ℂ))
 
 /-- Formal exponential generating series of `(β)_n M_n(x;β,c)`. -/
 @[expose]
 def meixnerSeries (β c x : ℂ) : PowerSeries ℂ :=
-  rescale c⁻¹ (binomSeries (-x)) * binomSeries (x + β)
+  rescale c⁻¹ (binomialPowerSeries (-x)) * binomialPowerSeries (x + β)
+
+/-- `meixnerSeries` unfolds to its defining formula. -/
+theorem meixnerSeries_def (β c x : ℂ) :
+    meixnerSeries β c x =
+      rescale c⁻¹ (binomialPowerSeries (-x)) * binomialPowerSeries (x + β) := rfl
 
 /-- Meixner coefficients with only the finite denominator restrictions needed at degree `n`. -/
 theorem coeff_meixnerSeries {β c : ℂ} (n : ℕ)
@@ -114,7 +127,7 @@ theorem coeff_meixnerSeries {β c : ℂ} (n : ℕ)
     coeff n (meixnerSeries β c x) * n ! = pochhammer β n * meixner β c n x := by
   rw [meixnerSeries, coeff_mul_factorial, pochhammer_mul_meixner_eq_sum_of_ne_zero n hβ]
   refine Finset.sum_congr rfl fun k _ => ?_
-  simp only [coeff_rescale, coeff_binomSeries]
+  simp only [coeff_rescale, coeff_binomialPowerSeries]
   have hf : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
   have hg : ((n - k) ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (n - k).factorial_ne_zero
   field_simp
@@ -123,23 +136,27 @@ theorem coeff_meixnerSeries {β c : ℂ} (n : ℕ)
 theorem meixnerSeries_add (β γ c x y : ℂ) :
     meixnerSeries (β + γ) c (x + y) = meixnerSeries β c x * meixnerSeries γ c y := by
   unfold meixnerSeries
-  conv_rhs => rw [mul_mul_mul_comm, ← map_mul, binomSeries_mul, binomSeries_mul]
+  conv_rhs => rw [mul_mul_mul_comm, ← map_mul, binomialPowerSeries_mul, binomialPowerSeries_mul]
   rw [show -x + -y = -(x + y) by ring,
     show x + β + (y + γ) = x + y + (β + γ) by ring]
 
 /-- The correction factor for addition at fixed Meixner parameter. -/
 theorem meixnerSeries_add_fixed (β c x y : ℂ) :
     meixnerSeries β c (x + y) =
-      binomSeries (-β) * (meixnerSeries β c x * meixnerSeries β c y) := by
+      binomialPowerSeries (-β) * (meixnerSeries β c x * meixnerSeries β c y) := by
   rw [← meixnerSeries_add]
   unfold meixnerSeries
-  rw [mul_left_comm, binomSeries_mul]
+  rw [mul_left_comm, binomialPowerSeries_mul]
   rw [show -β + (x + y + (β + β)) = x + y + β by ring]
 
 /-- Formal generating series in Beals–Wong's Krawtchouk normalization. -/
 @[expose]
 def krawtchoukSeries (p : ℂ) (N : ℕ) (x : ℂ) : PowerSeries ℂ :=
   rescale p (meixnerSeries (-(N : ℂ)) (1 - p⁻¹)⁻¹ x)
+
+/-- `krawtchoukSeries` unfolds to its defining formula. -/
+theorem krawtchoukSeries_def (p : ℂ) (N : ℕ) (x : ℂ) :
+    krawtchoukSeries p N x = rescale p (meixnerSeries (-(N : ℂ)) (1 - p⁻¹)⁻¹ x) := rfl
 
 /-- Krawtchouk coefficients up to degree `N`; the finite denominator factors are nonzero. -/
 theorem coeff_krawtchoukSeries (p : ℂ) (N n : ℕ) (hn : n ≤ N) (x : ℂ) :
@@ -157,7 +174,7 @@ theorem coeff_krawtchoukSeries (p : ℂ) (N n : ℕ) (hn : n ≤ N) (x : ℂ) :
 /-- The Krawtchouk convolution correction is `(1-pX)^{-N}`. -/
 theorem krawtchoukSeries_add (p : ℂ) (N : ℕ) (x y : ℂ) :
     krawtchoukSeries p N (x + y) =
-      rescale p (binomSeries (N : ℂ)) *
+      rescale p (binomialPowerSeries (N : ℂ)) *
         (krawtchoukSeries p N x * krawtchoukSeries p N y) := by
   simpa only [krawtchoukSeries, map_mul, neg_neg] using
     congrArg (rescale p) (meixnerSeries_add_fixed (-(N : ℂ)) (1 - p⁻¹)⁻¹ x y)
@@ -173,7 +190,7 @@ theorem charlier_addition (a x y : ℂ) (n : ℕ) :
         charlier a (n - k) x * pochhammer (-y) k / a ^ k := by
   rw [← coeff_charlierSeries, charlierSeries_add, coeff_mul_factorial]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [coeff_charlierSeries, coeff_rescale, coeff_binomSeries]
+  rw [coeff_charlierSeries, coeff_rescale, coeff_binomialPowerSeries]
   have hf : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
   simp only [div_eq_mul_inv, inv_pow]
   simp only [mul_assoc, inv_mul_cancel₀ hf, mul_one]
@@ -208,7 +225,7 @@ theorem meixner_addition {β : ℂ} (hβ : 0 < β.re) (c x y : ℂ) (n : ℕ) :
     fun k _ => pochhammer_ne_zero_of_re_pos hβ k
   rw [← coeff_meixnerSeries n (hb n), meixnerSeries_add_fixed, coeff_mul_factorial]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [coeff_binomSeries, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr j.factorial_ne_zero),
+  rw [coeff_binomialPowerSeries, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr j.factorial_ne_zero),
     coeff_mul_factorial, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [coeff_meixnerSeries k (hb k), coeff_meixnerSeries (n - j - k) (hb (n - j - k))]
@@ -226,8 +243,9 @@ theorem krawtchouk_addition (p x y : ℂ) {N n : ℕ} (hn : n ≤ N) :
   rw [← coeff_krawtchoukSeries p N n hn, krawtchoukSeries_add, coeff_mul_factorial]
   refine Finset.sum_congr rfl fun j hj => ?_
   have hj' : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-  have he : coeff j (rescale p (binomSeries (N : ℂ))) * j ! = p ^ j * pochhammer (N : ℂ) j := by
-    rw [coeff_rescale, coeff_binomSeries]
+  have he : coeff j (rescale p (binomialPowerSeries (N : ℂ))) * j ! = p ^ j *
+      pochhammer (N : ℂ) j := by
+    rw [coeff_rescale, coeff_binomialPowerSeries]
     field_simp [Nat.cast_ne_zero.mpr j.factorial_ne_zero]
   rw [he, coeff_mul_factorial, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k hk => ?_

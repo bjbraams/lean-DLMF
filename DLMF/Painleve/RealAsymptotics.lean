@@ -6,9 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Painleve.Basic.Solutions
-public import DLMF.Airy.Framework
-public import DLMF.Confluent.ParabolicCylinder
 public import Mathlib.Basic.Real.Sign
+public import DLMF.ParabolicCylinder.Basic.Functions
+public import DLMF.Airy.Basic.ModulusPhase
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Asymptotic approximations for real variables (DLMF §32.11)

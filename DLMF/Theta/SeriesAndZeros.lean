@@ -5,10 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.Basic.Analytic
-public import DLMF.Elliptic.Theta
-public import DLMF.QSeries.Identities
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import DLMF.QSeries.Basic.Pochhammer
+public import DLMF.Theta.Basic.Definitions
+import DLMF.QSeries.Identities
+import DLMF.Theta.Basic.Periodicity
+import DLMF.Theta.Basic.Series
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta functions: natural boundary and zeros (DLMF §20.2(ii), §20.2(iv))

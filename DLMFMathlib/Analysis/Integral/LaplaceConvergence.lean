@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
-public import Mathlib.Analysis.MellinTransform
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+import Mathlib.Analysis.MellinTransform
 
 /-!
 # Absolute convergence and boundary continuity of Laplace transforms
@@ -16,7 +18,7 @@ integrability and convergence of the weighted tail. Absolute convergence on a bo
 line gives continuity on the closed half-plane and holomorphy in its interior.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics Complex
 open scoped Topology

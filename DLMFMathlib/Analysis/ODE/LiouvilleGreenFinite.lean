@@ -6,6 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenExpansion
+import DLMFMathlib.Analysis.ODE.LiouvilleGreen
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # Liouville–Green approximation with errors controlled from a finite endpoint
@@ -23,7 +30,7 @@ recessive solutions of `DLMFMathlib.Analysis.ODE.LiouvilleGreen` and
 
 ## Main definitions
 
-* `leftVolterraOp`: the Volterra operator `h ↦ ∫_{(a₁,x]} K x t ψ t h t dt` with a rank-two
+* `leftVolterraOperator`: the Volterra operator `h ↦ ∫_{(a₁,x]} K x t ψ t h t dt` with a rank-two
   kernel `K x t = p₁ x q₁ t + p₂ x q₂ t`.
 
 ## Main results
@@ -59,21 +66,10 @@ section Primitive
 variable {E : Type*} [NormedAddCommGroup E]
 variable {S : Set ℝ} {a₁ : ℝ}
 
-/-- In an order-connected set containing `a₁`, the interval `[a₁, x]` lies in the set. -/
-private lemma Icc_subset_of_ordConnected (hSc : S.OrdConnected) (ha : a₁ ∈ S) {x : ℝ} (hx : x ∈ S) :
-    Icc a₁ x ⊆ S :=
-  hSc.out ha hx
-
-/-- `uIcc a₁ x ⊆ S` in an order-connected set. -/
-private lemma uIcc_subset_of_ordConnected (hSc : S.OrdConnected) (ha : a₁ ∈ S)
-    {x : ℝ} (hx : x ∈ S) :
-    uIcc a₁ x ⊆ S :=
-  hSc.uIcc_subset ha hx
-
 /-- A function continuous on an order-connected `S ∋ a₁` is integrable on `(a₁, x]`. -/
 private lemma integrableOn_Ioc_of_continuousOn {f : ℝ → E} (hSc : S.OrdConnected) (ha : a₁ ∈ S)
     (hf : ContinuousOn f S) {x : ℝ} (hx : x ∈ S) : IntegrableOn f (Ioc a₁ x) :=
-  ((hf.mono (Icc_subset_of_ordConnected hSc ha hx)).integrableOn_compact isCompact_Icc).mono_set
+  ((hf.mono (hSc.out ha hx)).integrableOn_compact isCompact_Icc).mono_set
     Ioc_subset_Icc_self
 
 /-- The derivative of a primitive `y ↦ ∫_{a₁}^y f` at a point of an open order-connected set on
@@ -83,7 +79,7 @@ private lemma hasDerivAt_intervalIntegral_of_continuousOn [NormedSpace ℝ E] [C
     (hSc : S.OrdConnected) (ha : a₁ ∈ S) (hf : ContinuousOn f S) {x : ℝ} (hx : x ∈ S) :
     HasDerivAt (fun y => ∫ t in a₁..y, f t) (f x) x :=
   intervalIntegral.integral_hasDerivAt_right
-    ((hf.mono (uIcc_subset_of_ordConnected hSc ha hx)).intervalIntegrable)
+    ((hf.mono (hSc.uIcc_subset ha hx)).intervalIntegrable)
     (hf.stronglyMeasurableAtFilter hS x hx) (hf.continuousAt (hS.mem_nhds hx))
 
 /-- A primitive `y ↦ ∫_{(a₁, y]} f` of a function integrable on every `(a₁, x]`, `x ∈ S`, is
@@ -111,6 +107,22 @@ private lemma continuousOn_setIntegral_Ioc [NormedSpace ℝ E] {f : ℝ → E} (
   refine hcw.mono_of_mem_nhdsWithin ?_
   exact mem_nhdsWithin.2 ⟨Iio b, isOpen_Iio, hyb, fun z hz => ⟨hz.2.2, hz.1.le⟩⟩
 
+/-- At a point `x ∈ S` to the right of `a₁`, the primitive `y ↦ ∫_{(a₁, y]} f` of a function
+continuous on `S ∩ (a₁, ∞)` and integrable on every `(a₁, x]`, `x ∈ S`, has derivative `f x`. -/
+private lemma hasDerivAt_setIntegral_Ioc [NormedSpace ℝ E] [CompleteSpace E] {f : ℝ → E}
+    (hS : IsOpen S) (hfc : ContinuousOn f (S ∩ Ioi a₁)) (hfi : ∀ x ∈ S, IntegrableOn f (Ioc a₁ x))
+    {x : ℝ} (hx : x ∈ S) (hax : a₁ < x) :
+    HasDerivAt (fun y => ∫ t in Ioc a₁ y, f t) (f x) x := by
+  have hopen : IsOpen (S ∩ Ioi a₁) := hS.inter isOpen_Ioi
+  have hd : HasDerivAt (fun y => ∫ t in a₁..y, f t) (f x) x :=
+    intervalIntegral.integral_hasDerivAt_right
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hax.le).2 (hfi x hx))
+      (hfc.stronglyMeasurableAtFilter hopen x ⟨hx, hax⟩)
+      (hfc.continuousAt (hopen.mem_nhds ⟨hx, hax⟩))
+  refine hd.congr_of_eventuallyEq ?_
+  filter_upwards [Ioi_mem_nhds hax] with y hy
+  exact (intervalIntegral.integral_of_le hy.le).symm
+
 end Primitive
 
 section Head
@@ -124,21 +136,21 @@ private lemma intervalIntegral_nonneg_of_nonneg_on (hρ0 : ∀ t ∈ S, a₁ < t
   by
   rw [intervalIntegral.integral_of_le hax]
   exact setIntegral_nonneg measurableSet_Ioc fun t ht =>
-    hρ0 t (Icc_subset_of_ordConnected hSc ha hx (Ioc_subset_Icc_self ht)) ht.1
+    hρ0 t (hSc.out ha hx (Ioc_subset_Icc_self ht)) ht.1
 
 /-- The head integral `∫_{a₁}^x ρ` of a nonnegative function is monotone in `x`. -/
 private lemma intervalIntegral_mono_upper_of_nonneg (hρ0 : ∀ t ∈ S, a₁ < t → 0 ≤ ρ t)
     (hSc : S.OrdConnected) (ha : a₁ ∈ S)
     (hρc : ContinuousOn ρ S) {x y : ℝ} (hy : y ∈ S) (hax : a₁ ≤ x) (hxy : x ≤ y) :
     ∫ t in a₁..x, ρ t ≤ ∫ t in a₁..y, ρ t := by
-  have hxS : x ∈ S := Icc_subset_of_ordConnected hSc ha hy ⟨hax, hxy⟩
+  have hxS : x ∈ S := hSc.out ha hy ⟨hax, hxy⟩
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := x)
-    ((hρc.mono (uIcc_subset_of_ordConnected hSc ha hxS)).intervalIntegrable)
+    ((hρc.mono (hSc.uIcc_subset ha hxS)).intervalIntegrable)
     ((hρc.mono (hSc.uIcc_subset hxS hy)).intervalIntegrable)]
   have : 0 ≤ ∫ t in x..y, ρ t := by
     rw [intervalIntegral.integral_of_le hxy]
     exact setIntegral_nonneg measurableSet_Ioc fun t ht =>
-      hρ0 t (Icc_subset_of_ordConnected hSc ha hy ⟨hax.trans ht.1.le, ht.2⟩)
+      hρ0 t (hSc.out ha hy ⟨hax.trans ht.1.le, ht.2⟩)
           (lt_of_le_of_lt hax ht.1)
   linarith
 
@@ -153,7 +165,7 @@ private lemma setIntegral_Ioc_mul_comp_primitive (hS : IsOpen S)
   set R : ℝ → ℝ := fun t => ∫ s in a₁..t, ρ s with hR
   have hRd : ∀ t ∈ S, HasDerivAt R (ρ t) t := fun t ht =>
     hasDerivAt_intervalIntegral_of_continuousOn hS hSc ha hρc ht
-  have hsub := uIcc_subset_of_ordConnected hSc ha hx
+  have hsub := hSc.uIcc_subset ha hx
   have hcont : ContinuousOn (fun t => ρ t * φ (R t)) (uIcc a₁ x) :=
     (hρc.mono hsub).mul (hφ.comp_continuousOn fun t ht =>
       (hRd t (hsub ht)).continuousAt.continuousWithinAt)
@@ -201,8 +213,14 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- The Volterra operator controlled from the left endpoint `a₁`, with the rank-two kernel
 `K x t = p₁ x q₁ t + p₂ x q₂ t` and weight `ψ`: `(L φ) x = ∫_{(a₁,x]} K x t ψ t φ t dt`. -/
-noncomputable def leftVolterraOp (a₁ : ℝ) (p₁ p₂ q₁ q₂ ψ : ℝ → 𝕜) (φ : ℝ → 𝕜) (x : ℝ) : 𝕜 :=
+noncomputable def leftVolterraOperator (a₁ : ℝ) (p₁ p₂ q₁ q₂ ψ : ℝ → 𝕜) (φ : ℝ → 𝕜) (x : ℝ) : 𝕜 :=
   p₁ x * (∫ t in Ioc a₁ x, q₁ t * ψ t * φ t) + p₂ x * ∫ t in Ioc a₁ x, q₂ t * ψ t * φ t
+
+/-- The defining formula of `leftVolterraOperator`. -/
+theorem leftVolterraOperator_def (a₁ : ℝ) (p₁ p₂ q₁ q₂ ψ : ℝ → 𝕜) (φ : ℝ → 𝕜) (x : ℝ) :
+    leftVolterraOperator a₁ p₁ p₂ q₁ q₂ ψ φ x =
+      p₁ x * (∫ t in Ioc a₁ x, q₁ t * ψ t * φ t) + p₂ x * ∫ t in Ioc a₁ x, q₂ t * ψ t * φ t := by
+  unfold leftVolterraOperator; rfl
 
 variable {p₁ p₂ q₁ q₂ ψ : ℝ → 𝕜} {ρ : ℝ → ℝ} {S : Set ℝ} {a₁ : ℝ}
 
@@ -211,12 +229,12 @@ private lemma Ioc_subset_inter_Ioi_of_ordConnected (hSc : S.OrdConnected) (ha : 
     {x : ℝ} (hx : x ∈ S) :
     Ioc a₁ x ⊆ S ∩ Ioi a₁ := by
   intro t ht
-  exact ⟨Icc_subset_of_ordConnected hSc ha hx ⟨ht.1.le, ht.2⟩, ht.1⟩
+  exact ⟨hSc.out ha hx ⟨ht.1.le, ht.2⟩, ht.1⟩
 
 /-- One Picard step for the Volterra operator controlled from `a₁`: if
 `‖φ t‖ ≤ B t R(t)ⁿ / n!` with `R t = ∫_{a₁}^t ρ` and `B ≥ 0` nondecreasing, then
 `‖(L φ) x‖ ≤ B x R(x)ⁿ⁺¹ / (n + 1)!`. -/
-private lemma norm_leftVolterraOp_le_picard_step (hS : IsOpen S)
+private lemma norm_leftVolterraOperator_le_picard_step (hS : IsOpen S)
     (hSc : S.OrdConnected) (ha : a₁ ∈ S)
     (hp₁ : ContinuousOn p₁ S) (hp₂ : ContinuousOn p₂ S)
     (hq₁ : ContinuousOn (fun t => q₁ t * ψ t) S) (hq₂ : ContinuousOn (fun t => q₂ t * ψ t) S)
@@ -228,8 +246,8 @@ private lemma norm_leftVolterraOp_le_picard_step (hS : IsOpen S)
     (hφ : ∀ t ∈ S, a₁ < t → ‖φ t‖ ≤ B t * ((∫ s in a₁..t, ρ s) ^ n / n.factorial)) :
     (∀ x ∈ S, IntegrableOn (fun t => q₁ t * ψ t * φ t) (Ioc a₁ x)) ∧
     (∀ x ∈ S, IntegrableOn (fun t => q₂ t * ψ t * φ t) (Ioc a₁ x)) ∧
-    AEStronglyMeasurable (leftVolterraOp a₁ p₁ p₂ q₁ q₂ ψ φ) (volume.restrict (S ∩ Ioi a₁)) ∧
-    ∀ x ∈ S, a₁ < x → ‖leftVolterraOp a₁ p₁ p₂ q₁ q₂ ψ φ x‖ ≤
+    AEStronglyMeasurable (leftVolterraOperator a₁ p₁ p₂ q₁ q₂ ψ φ) (volume.restrict (S ∩ Ioi a₁)) ∧
+    ∀ x ∈ S, a₁ < x → ‖leftVolterraOperator a₁ p₁ p₂ q₁ q₂ ψ φ x‖ ≤
       B x * ((∫ s in a₁..x, ρ s) ^ (n + 1) / (n + 1).factorial) := by
   have hρ0 : ∀ t ∈ S, a₁ < t → 0 ≤ ρ t := fun t ht hat =>
     (norm_nonneg _).trans (hK t ht t hat le_rfl)
@@ -252,15 +270,15 @@ private lemma norm_leftVolterraOp_le_picard_step (hS : IsOpen S)
   have hi₁ := hint hq₁
   have hi₂ := hint hq₂
   refine ⟨hi₁, hi₂, ?_, ?_⟩
-  · have hc : ContinuousOn (leftVolterraOp a₁ p₁ p₂ q₁ q₂ ψ φ) (S ∩ Ici a₁) :=
+  · have hc : ContinuousOn (leftVolterraOperator a₁ p₁ p₂ q₁ q₂ ψ φ) (S ∩ Ici a₁) :=
       ((hp₁.mono inter_subset_left).mul (continuousOn_setIntegral_Ioc hS hi₁)).add
         ((hp₂.mono inter_subset_left).mul (continuousOn_setIntegral_Ioc hS hi₂))
     exact (hc.mono (inter_subset_inter_right _ Ioi_subset_Ici_self)).aestronglyMeasurable
       (hS.measurableSet.inter measurableSet_Ioi)
   · intro x hx hax
-    have heq : leftVolterraOp a₁ p₁ p₂ q₁ q₂ ψ φ x =
+    have heq : leftVolterraOperator a₁ p₁ p₂ q₁ q₂ ψ φ x =
         ∫ t in Ioc a₁ x, (p₁ x * q₁ t + p₂ x * q₂ t) * ψ t * φ t := by
-      rw [leftVolterraOp, ← integral_const_mul, ← integral_const_mul, ← integral_add
+      rw [leftVolterraOperator, ← integral_const_mul, ← integral_const_mul, ← integral_add
         ((hi₁ x hx).const_mul _) ((hi₂ x hx).const_mul _)]
       congr 1
       ext t
@@ -297,9 +315,9 @@ private lemma exists_leftVolterra_solution_of_finite_endpoint (hS : IsOpen S)
     (hK : ∀ x ∈ S, ∀ t, a₁ < t → t ≤ x → ‖(p₁ x * q₁ t + p₂ x * q₂ t) * ψ t‖ ≤ ρ t) :
     ∃ h : ℝ → 𝕜, AEStronglyMeasurable h (volume.restrict (S ∩ Ioi a₁)) ∧
       (∀ x ∈ S, a₁ < x → ‖h x - σ x‖ ≤ B x * (Real.exp (∫ s in a₁..x, ρ s) - 1)) ∧
-      ∀ x ∈ S, a₁ < x → h x = σ x + leftVolterraOp a₁ p₁ p₂ q₁ q₂ ψ h x := by
+      ∀ x ∈ S, a₁ < x → h x = σ x + leftVolterraOperator a₁ p₁ p₂ q₁ q₂ ψ h x := by
   have hB0 : ∀ t ∈ S, a₁ < t → 0 ≤ B t := fun t ht hat => (norm_nonneg _).trans (hσ t ht hat)
-  set L := leftVolterraOp a₁ p₁ p₂ q₁ q₂ ψ with hL
+  set L := leftVolterraOperator a₁ p₁ p₂ q₁ q₂ ψ with hL
   set φ : ℕ → ℝ → 𝕜 := fun n => L^[n] σ with hφdef
   set R : ℝ → ℝ := fun t => ∫ s in a₁..t, ρ s with hR
   have hφ : ∀ n, AEStronglyMeasurable (φ n) (volume.restrict (S ∩ Ioi a₁)) ∧
@@ -308,13 +326,13 @@ private lemma exists_leftVolterra_solution_of_finite_endpoint (hS : IsOpen S)
     induction n with
     | zero => exact ⟨hσm, fun t ht hat => by simpa [φ] using hσ t ht hat⟩
     | succ n ih =>
-      have hs := norm_leftVolterraOp_le_picard_step hS hSc ha hp₁ hp₂ hq₁ hq₂ hρc hK hB0
+      have hs := norm_leftVolterraOperator_le_picard_step hS hSc ha hp₁ hp₂ hq₁ hq₂ hρc hK hB0
           hBm ih.1 n ih.2
       have hφs : φ (n + 1) = L (φ n) := Function.iterate_succ_apply' L n σ
       rw [hφs]
       exact ⟨hs.2.2.1, hs.2.2.2⟩
   have hstep : ∀ n, _ := fun n =>
-      norm_leftVolterraOp_le_picard_step hS hSc ha hp₁ hp₂ hq₁ hq₂ hρc hK hB0 hBm
+      norm_leftVolterraOperator_le_picard_step hS hSc ha hp₁ hp₂ hq₁ hq₂ hρc hK hB0 hBm
     (hφ n).1 n (hφ n).2
   have hρ0 : ∀ t ∈ S, a₁ < t → 0 ≤ ρ t := fun t ht hat =>
     (norm_nonneg _).trans (hK t ht t hat le_rfl)
@@ -381,7 +399,7 @@ private lemma exists_leftVolterra_solution_of_finite_endpoint (hS : IsOpen S)
       rw [tsum_mul_left]
     have h₁ := hswap hq₁ fun n => (hstep n).1 x hx
     have h₂ := hswap hq₂ fun n => (hstep n).2.1 x hx
-    rw [← sub_eq_iff_eq_add', hHσ x hx hax, hL, leftVolterraOp, h₁.2, h₂.2, ← tsum_mul_left,
+    rw [← sub_eq_iff_eq_add', hHσ x hx hax, hL, leftVolterraOperator, h₁.2, h₂.2, ← tsum_mul_left,
       ← tsum_mul_left, ← (h₁.1.mul_left _).tsum_add (h₂.1.mul_left _)]
     congr 1
     ext n
@@ -394,6 +412,111 @@ end Volterra
 section Approx
 
 variable {𝕜 : Type*} [RCLike 𝕜]
+
+/-- The Volterra step of `exists_solution_of_approx_finite_endpoint`. If `F'` and `r` are
+continuous on the open order-connected set `S ∋ a₁` and the kernel is bounded by `κ` for
+`a₁ < t ≤ x`, then
+`h x = (2k)⁻¹ ∫_{(a₁,x]} (F' h + r) - (2k)⁻¹ E(x)⁻² ∫_{(a₁,x]} E² (F' h + r)` has a solution with
+`‖h t‖ ≤ (∫_{a₁}^t κ ‖r‖) exp (∫_{a₁}^t κ ‖F'‖)` whose integrands are integrable on every
+`(a₁, x]`. -/
+private lemma exists_forced_leftKernel_solution {S : Set ℝ} {a₁ κ : ℝ} {k : 𝕜} {E F' r : ℝ → 𝕜}
+    (hS : IsOpen S) (hSc : S.OrdConnected) (ha : a₁ ∈ S) (hκ : 0 < κ)
+    (hEc : ContinuousOn E S) (hE0 : ∀ x ∈ S, E x ≠ 0)
+    (hK : ∀ x ∈ S, ∀ t, a₁ < t → t ≤ x → ‖(1 - E t ^ 2 / E x ^ 2) / (2 * k)‖ ≤ κ)
+    (hF'c : ContinuousOn F' S) (hrc : ContinuousOn r S) :
+    ∃ h : ℝ → 𝕜, (∀ t ∈ S, a₁ < t → ‖h t‖ ≤
+        (∫ s in a₁..t, κ * ‖r s‖) * Real.exp (∫ s in a₁..t, κ * ‖F' s‖)) ∧
+      (∀ x ∈ S, IntegrableOn (fun t => F' t * h t + r t) (Ioc a₁ x)) ∧
+      (∀ x ∈ S, IntegrableOn (fun t => E t ^ 2 * (F' t * h t + r t)) (Ioc a₁ x)) ∧
+      ∀ x ∈ S, a₁ < x → h x = (2 * k)⁻¹ * (∫ t in Ioc a₁ x, (F' t * h t + r t)) +
+        -(2 * k)⁻¹ * (E x ^ 2)⁻¹ * ∫ t in Ioc a₁ x, E t ^ 2 * (F' t * h t + r t) := by
+  have hp₂c : ContinuousOn (fun x => -(2 * k)⁻¹ * (E x ^ 2)⁻¹) S :=
+    continuousOn_const.mul ((hEc.pow 2).inv₀ fun x hx => pow_ne_zero 2 (hE0 x hx))
+  have hKψ : ∀ {ψ : ℝ → 𝕜}, ∀ x ∈ S, ∀ t, a₁ < t → t ≤ x →
+      ‖((2 * k)⁻¹ * 1 + -(2 * k)⁻¹ * (E x ^ 2)⁻¹ * E t ^ 2) * ψ t‖ ≤ κ * ‖ψ t‖ := by
+    intro ψ x hx t hat htx
+    have heq : ((2 * k)⁻¹ * 1 + -(2 * k)⁻¹ * (E x ^ 2)⁻¹ * E t ^ 2) =
+        (1 - E t ^ 2 / E x ^ 2) / (2 * k) := by ring
+    rw [heq, norm_mul]
+    exact mul_le_mul_of_nonneg_right (hK x hx t hat htx) (norm_nonneg _)
+  -- the forcing term
+  have hσ := norm_leftVolterraOperator_le_picard_step (𝕜 := 𝕜) hS hSc ha
+    (p₁ := fun _ => (2 * k)⁻¹) (q₁ := fun _ => 1)
+    (p₂ := fun x => -(2 * k)⁻¹ * (E x ^ 2)⁻¹) (q₂ := fun t => E t ^ 2) (ψ := r)
+    (ρ := fun t => κ * ‖r t‖) (B := fun _ => 1)
+    continuousOn_const hp₂c (by simpa using hrc) ((hEc.pow 2).mul hrc)
+    (continuousOn_const.mul hrc.norm)
+    (fun x hx t hat htx => hKψ x hx t hat htx) (fun _ _ _ => zero_le_one)
+    (fun _ _ _ _ _ => le_rfl) (φ := fun _ => 1) aestronglyMeasurable_const 0 (fun _ _ _ => by simp)
+  simp only [one_mul, zero_add, pow_one, Nat.factorial_one, Nat.cast_one, div_one] at hσ
+  set σ : ℝ → 𝕜 := leftVolterraOperator a₁ (fun _ => (2 * k)⁻¹) (fun x => -(2 * k)⁻¹ * (E x ^ 2)⁻¹)
+    (fun _ => 1) (fun t => E t ^ 2) r (fun _ => 1) with hσdef
+  set ρ : ℝ → ℝ := fun t => κ * ‖F' t‖
+  have hρc : ContinuousOn ρ S := continuousOn_const.mul hF'c.norm
+  have hρ0 : ∀ t, 0 ≤ ρ t := fun t => mul_nonneg hκ.le (norm_nonneg _)
+  set B : ℝ → ℝ := fun x => ∫ t in a₁..x, κ * ‖r t‖
+  have hBm : ∀ x ∈ S, ∀ t, a₁ < t → t ≤ x → B t ≤ B x := fun x hx t hat htx =>
+    intervalIntegral_mono_upper_of_nonneg (fun _ _ _ => mul_nonneg hκ.le (norm_nonneg _)) hSc ha
+      (continuousOn_const.mul hrc.norm) hx
+      hat.le htx
+  obtain ⟨h, hhm, hhb, hheq⟩ := exists_leftVolterra_solution_of_finite_endpoint (𝕜 := 𝕜) hS hSc ha
+    (p₁ := fun _ => (2 * k)⁻¹) (q₁ := fun _ => 1)
+    (p₂ := fun x => -(2 * k)⁻¹ * (E x ^ 2)⁻¹) (q₂ := fun t => E t ^ 2) (ψ := F')
+    (ρ := ρ) (σ := σ) (B := B)
+    continuousOn_const hp₂c (by simpa using hF'c) ((hEc.pow 2).mul hF'c) hσ.2.2.1
+    (fun t ht hat => hσ.2.2.2 t ht hat) hBm hρc (fun x hx t hat htx => hKψ x hx t hat htx)
+  set R : ℝ → ℝ := fun t => ∫ s in a₁..t, ρ s
+  have hB0 : ∀ x ∈ S, a₁ ≤ x → 0 ≤ B x := fun x hx hax =>
+    intervalIntegral_nonneg_of_nonneg_on
+        (fun _ _ _ => mul_nonneg hκ.le (norm_nonneg _)) hSc ha hx hax
+  have hhb' : ∀ t ∈ S, a₁ < t → ‖h t‖ ≤ B t * Real.exp (R t) := fun t ht hat => by
+    have h1 := hhb t ht hat
+    have h2 := hσ.2.2.2 t ht hat
+    calc ‖h t‖ ≤ ‖σ t‖ + ‖h t - σ t‖ := norm_le_norm_add_norm_sub' _ _
+      _ ≤ B t + B t * (Real.exp (R t) - 1) := add_le_add h2 h1
+      _ = B t * Real.exp (R t) := by ring
+  have hhbx : ∀ x ∈ S, ∀ t ∈ Ioc a₁ x, ‖h t‖ ≤ B x * Real.exp (R x) := fun x hx t ht => by
+    have htS : t ∈ S := (Ioc_subset_inter_Ioi_of_ordConnected hSc ha hx ht).1
+    exact (hhb' t htS ht.1).trans (mul_le_mul (hBm x hx t ht.1 ht.2)
+      (Real.exp_le_exp.2 (intervalIntegral_mono_upper_of_nonneg (fun _ _ _ => hρ0 _) hSc ha hρc
+          hx ht.1.le ht.2))
+      (Real.exp_pos _).le (hB0 x hx (ht.1.le.trans ht.2)))
+  have hmulb : ∀ {q : ℝ → 𝕜}, ContinuousOn (fun t => q t * F' t) S →
+      ∀ x ∈ S, IntegrableOn (fun t => q t * F' t * h t) (Ioc a₁ x) := by
+    intro q hq x hx
+    exact (integrableOn_Ioc_of_continuousOn hSc ha hq hx).mul_bdd
+      (hhm.mono_measure (Measure.restrict_mono
+          (Ioc_subset_inter_Ioi_of_ordConnected hSc ha hx) le_rfl))
+      (ae_restrict_of_forall_mem measurableSet_Ioc (hhbx x hx))
+  have hJ₁i := hmulb (q := fun _ => 1) (by simpa using hF'c)
+  have hJ₂i := hmulb (q := fun t => E t ^ 2) ((hEc.pow 2).mul hF'c)
+  have hri' : ∀ x ∈ S, IntegrableOn r (Ioc a₁ x) := fun x hx =>
+      integrableOn_Ioc_of_continuousOn hSc ha hrc hx
+  have hEri : ∀ x ∈ S, IntegrableOn (fun t => E t ^ 2 * r t) (Ioc a₁ x) := fun x hx =>
+    integrableOn_Ioc_of_continuousOn hSc ha ((hEc.pow 2).mul hrc) hx
+  have hI₁i : ∀ x ∈ S, IntegrableOn (fun t => F' t * h t + r t) (Ioc a₁ x) := fun x hx =>
+    ((hJ₁i x hx).add (hri' x hx)).congr_fun (fun t _ => by simp only [Pi.add_apply]; ring)
+      measurableSet_Ioc
+  have hI₂i : ∀ x ∈ S, IntegrableOn (fun t => E t ^ 2 * (F' t * h t + r t)) (Ioc a₁ x) :=
+    fun x hx => ((hJ₂i x hx).add (hEri x hx)).congr_fun
+      (fun t _ => by simp only [Pi.add_apply]; ring) measurableSet_Ioc
+  set I₁ : ℝ → 𝕜 := fun x => ∫ t in Ioc a₁ x, (F' t * h t + r t)
+  set I₂ : ℝ → 𝕜 := fun x => ∫ t in Ioc a₁ x, E t ^ 2 * (F' t * h t + r t)
+  have hheq' : ∀ x ∈ S, a₁ < x →
+      h x = (2 * k)⁻¹ * I₁ x + -(2 * k)⁻¹ * (E x ^ 2)⁻¹ * I₂ x := by
+    intro x hx hax
+    have e1 : I₁ x = (∫ t in Ioc a₁ x, 1 * F' t * h t) + ∫ t in Ioc a₁ x, 1 * r t * 1 := by
+      rw [← integral_add (hJ₁i x hx)
+        ((hri' x hx).congr_fun (fun t _ => by simp) measurableSet_Ioc)]
+      exact setIntegral_congr_fun measurableSet_Ioc (fun t _ => by ring)
+    have e2 : I₂ x = (∫ t in Ioc a₁ x, E t ^ 2 * F' t * h t) +
+        ∫ t in Ioc a₁ x, E t ^ 2 * r t * 1 := by
+      rw [← integral_add (hJ₂i x hx)
+        ((hEri x hx).congr_fun (fun t _ => by simp) measurableSet_Ioc)]
+      exact setIntegral_congr_fun measurableSet_Ioc (fun t _ => by ring)
+    rw [hheq x hx hax, hσdef, leftVolterraOperator, leftVolterraOperator, e1, e2]
+    ring
+  exact ⟨h, hhb', hI₁i, hI₂i, hheq'⟩
 
 /-- **Liouville–Green approximation with an arbitrary approximant, errors controlled from a
 finite endpoint** (Olver, *Asymptotics and Special Functions*, Ch. 6, §2 and Ch. 10, §3, the
@@ -439,210 +562,55 @@ private lemma exists_solution_of_approx_finite_endpoint {S : Set ℝ} {a₁ κ :
   have hF'c : ContinuousOn F' S := (hAc.mul hA''c).sub (hgc.mul (hAc.pow 2))
   have hrc : ContinuousOn r S :=
     continuousOn_approxResidual hAc hA'c hA''c hgc hPc hP'c hP''c
-
-  have hp₂c : ContinuousOn (fun x => -(2 * k)⁻¹ * (E x ^ 2)⁻¹) S :=
-    continuousOn_const.mul ((hEc.pow 2).inv₀ fun x hx => pow_ne_zero 2 (hE0 x hx))
-  have hKψ : ∀ {ψ : ℝ → 𝕜}, ∀ x ∈ S, ∀ t, a₁ < t → t ≤ x →
-      ‖((2 * k)⁻¹ * 1 + -(2 * k)⁻¹ * (E x ^ 2)⁻¹ * E t ^ 2) * ψ t‖ ≤ κ * ‖ψ t‖ := by
-    intro ψ x hx t hat htx
-    have heq : ((2 * k)⁻¹ * 1 + -(2 * k)⁻¹ * (E x ^ 2)⁻¹ * E t ^ 2) =
-        (1 - E t ^ 2 / E x ^ 2) / (2 * k) := by ring
-    rw [heq, norm_mul]
-    exact mul_le_mul_of_nonneg_right (hK x hx t hat htx) (norm_nonneg _)
-  have hmeas : MeasurableSet (S ∩ Ioi a₁) := hS.measurableSet.inter measurableSet_Ioi
-  -- the forcing term
-  have hσ := norm_leftVolterraOp_le_picard_step (𝕜 := 𝕜) hS hSc ha
-    (p₁ := fun _ => (2 * k)⁻¹) (q₁ := fun _ => 1)
-    (p₂ := fun x => -(2 * k)⁻¹ * (E x ^ 2)⁻¹) (q₂ := fun t => E t ^ 2) (ψ := r)
-    (ρ := fun t => κ * ‖r t‖) (B := fun _ => 1)
-    continuousOn_const hp₂c (by simpa using hrc) ((hEc.pow 2).mul hrc)
-    (continuousOn_const.mul hrc.norm)
-    (fun x hx t hat htx => hKψ x hx t hat htx) (fun _ _ _ => zero_le_one)
-    (fun _ _ _ _ _ => le_rfl) (φ := fun _ => 1) aestronglyMeasurable_const 0 (fun _ _ _ => by simp)
-  simp only [one_mul, zero_add, pow_one, Nat.factorial_one, Nat.cast_one, div_one] at hσ
-  set σ : ℝ → 𝕜 := leftVolterraOp a₁ (fun _ => (2 * k)⁻¹) (fun x => -(2 * k)⁻¹ * (E x ^ 2)⁻¹)
-    (fun _ => 1) (fun t => E t ^ 2) r (fun _ => 1) with hσdef
-  set ρ : ℝ → ℝ := fun t => κ * ‖F' t‖ with hρ
+  obtain ⟨h, hhb', hI₁i, hI₂i, hheq'⟩ :=
+    exists_forced_leftKernel_solution (k := k) hS hSc ha hκ hEc hE0 hK hF'c hrc
+  set ρ : ℝ → ℝ := fun t => κ * ‖F' t‖
   have hρc : ContinuousOn ρ S := continuousOn_const.mul hF'c.norm
-  have hρ0 : ∀ t, 0 ≤ ρ t := fun t => mul_nonneg hκ.le (norm_nonneg _)
-  set B : ℝ → ℝ := fun x => ∫ t in a₁..x, κ * ‖r t‖ with hB
+  set B : ℝ → ℝ := fun x => ∫ t in a₁..x, κ * ‖r t‖
   have hBm : ∀ x ∈ S, ∀ t, a₁ < t → t ≤ x → B t ≤ B x := fun x hx t hat htx =>
     intervalIntegral_mono_upper_of_nonneg (fun _ _ _ => mul_nonneg hκ.le (norm_nonneg _)) hSc ha
-      (continuousOn_const.mul hrc.norm) hx
-      hat.le htx
-  obtain ⟨h, hhm, hhb, hheq⟩ := exists_leftVolterra_solution_of_finite_endpoint (𝕜 := 𝕜) hS hSc ha
-    (p₁ := fun _ => (2 * k)⁻¹) (q₁ := fun _ => 1)
-    (p₂ := fun x => -(2 * k)⁻¹ * (E x ^ 2)⁻¹) (q₂ := fun t => E t ^ 2) (ψ := F')
-    (ρ := ρ) (σ := σ) (B := B)
-    continuousOn_const hp₂c (by simpa using hF'c) ((hEc.pow 2).mul hF'c) hσ.2.2.1
-    (fun t ht hat => hσ.2.2.2 t ht hat) hBm hρc (fun x hx t hat htx => hKψ x hx t hat htx)
-  set R : ℝ → ℝ := fun t => ∫ s in a₁..t, ρ s with hR
+      (continuousOn_const.mul hrc.norm) hx hat.le htx
+  set R : ℝ → ℝ := fun t => ∫ s in a₁..t, ρ s
   have hRx : ∀ x, R x = κ * ∫ t in a₁..x, ‖F' t‖ := fun x =>
     intervalIntegral.integral_const_mul _ _
   have hBx : ∀ x, B x = κ * ∫ t in a₁..x, ‖r t‖ := fun x =>
     intervalIntegral.integral_const_mul _ _
-  have hB0 : ∀ x ∈ S, a₁ ≤ x → 0 ≤ B x := fun x hx hax =>
-    intervalIntegral_nonneg_of_nonneg_on
-        (fun _ _ _ => mul_nonneg hκ.le (norm_nonneg _)) hSc ha hx hax
-  have hhb' : ∀ t ∈ S, a₁ < t → ‖h t‖ ≤ B t * Real.exp (R t) := fun t ht hat => by
-    have h1 := hhb t ht hat
-    have h2 := hσ.2.2.2 t ht hat
-    calc ‖h t‖ ≤ ‖σ t‖ + ‖h t - σ t‖ := norm_le_norm_add_norm_sub' _ _
-      _ ≤ B t + B t * (Real.exp (R t) - 1) := add_le_add h2 h1
-      _ = B t * Real.exp (R t) := by ring
-  have hhbx : ∀ x ∈ S, ∀ t ∈ Ioc a₁ x, ‖h t‖ ≤ B x * Real.exp (R x) := fun x hx t ht => by
-    have htS : t ∈ S := (Ioc_subset_inter_Ioi_of_ordConnected hSc ha hx ht).1
-    exact (hhb' t htS ht.1).trans (mul_le_mul (hBm x hx t ht.1 ht.2)
-      (Real.exp_le_exp.2 (intervalIntegral_mono_upper_of_nonneg (fun _ _ _ => hρ0 _) hSc ha hρc
-          hx ht.1.le ht.2))
-      (Real.exp_pos _).le (hB0 x hx (ht.1.le.trans ht.2)))
-  have hmulb : ∀ {q : ℝ → 𝕜}, ContinuousOn (fun t => q t * F' t) S →
-      ∀ x ∈ S, IntegrableOn (fun t => q t * F' t * h t) (Ioc a₁ x) := by
-    intro q hq x hx
-    exact (integrableOn_Ioc_of_continuousOn hSc ha hq hx).mul_bdd
-      (hhm.mono_measure (Measure.restrict_mono
-          (Ioc_subset_inter_Ioi_of_ordConnected hSc ha hx) le_rfl))
-      (ae_restrict_of_forall_mem measurableSet_Ioc (hhbx x hx))
-  have hJ₁i := hmulb (q := fun _ => 1) (by simpa using hF'c)
-  have hJ₂i := hmulb (q := fun t => E t ^ 2) ((hEc.pow 2).mul hF'c)
+  have hp₂c : ContinuousOn (fun x => -(2 * k)⁻¹ * (E x ^ 2)⁻¹) S :=
+    continuousOn_const.mul ((hEc.pow 2).inv₀ fun x hx => pow_ne_zero 2 (hE0 x hx))
   have hri' : ∀ x ∈ S, IntegrableOn r (Ioc a₁ x) := fun x hx =>
-      integrableOn_Ioc_of_continuousOn hSc ha hrc hx
-  have hEri : ∀ x ∈ S, IntegrableOn (fun t => E t ^ 2 * r t) (Ioc a₁ x) := fun x hx =>
-    integrableOn_Ioc_of_continuousOn hSc ha ((hEc.pow 2).mul hrc) hx
-  have hI₁i : ∀ x ∈ S, IntegrableOn (fun t => F' t * h t + r t) (Ioc a₁ x) := fun x hx =>
-    ((hJ₁i x hx).add (hri' x hx)).congr_fun (fun t _ => by simp only [Pi.add_apply]; ring)
-      measurableSet_Ioc
-  have hI₂i : ∀ x ∈ S, IntegrableOn (fun t => E t ^ 2 * (F' t * h t + r t)) (Ioc a₁ x) :=
-    fun x hx => ((hJ₂i x hx).add (hEri x hx)).congr_fun
-      (fun t _ => by simp only [Pi.add_apply]; ring) measurableSet_Ioc
-  set I₁ : ℝ → 𝕜 := fun x => ∫ t in Ioc a₁ x, (F' t * h t + r t) with hI₁
-  set I₂ : ℝ → 𝕜 := fun x => ∫ t in Ioc a₁ x, E t ^ 2 * (F' t * h t + r t) with hI₂
-  have hheq' : ∀ x ∈ S, a₁ < x →
-      h x = (2 * k)⁻¹ * I₁ x + -(2 * k)⁻¹ * (E x ^ 2)⁻¹ * I₂ x := by
-    intro x hx hax
-    have e1 : I₁ x = (∫ t in Ioc a₁ x, 1 * F' t * h t) + ∫ t in Ioc a₁ x, 1 * r t * 1 := by
-      rw [← integral_add (hJ₁i x hx)
-        ((hri' x hx).congr_fun (fun t _ => by simp) measurableSet_Ioc)]
-      exact setIntegral_congr_fun measurableSet_Ioc (fun t _ => by ring)
-    have e2 : I₂ x = (∫ t in Ioc a₁ x, E t ^ 2 * F' t * h t) +
-        ∫ t in Ioc a₁ x, E t ^ 2 * r t * 1 := by
-      rw [← integral_add (hJ₂i x hx)
-        ((hEri x hx).congr_fun (fun t _ => by simp) measurableSet_Ioc)]
-      exact setIntegral_congr_fun measurableSet_Ioc (fun t _ => by ring)
-    rw [hheq x hx hax, hσdef, leftVolterraOp, leftVolterraOp, e1, e2]
-    ring
+    integrableOn_Ioc_of_continuousOn hSc ha hrc hx
+  set I₁ : ℝ → 𝕜 := fun x => ∫ t in Ioc a₁ x, (F' t * h t + r t)
+  set I₂ : ℝ → 𝕜 := fun x => ∫ t in Ioc a₁ x, E t ^ 2 * (F' t * h t + r t)
   have hhc : ContinuousOn h (S ∩ Ioi a₁) :=
     (((continuousOn_const.mul (continuousOn_setIntegral_Ioc hS hI₁i)).add
       ((hp₂c.mono inter_subset_left).mul (continuousOn_setIntegral_Ioc hS hI₂i))).mono
       (inter_subset_inter_right _ Ioi_subset_Ici_self)).congr fun x hx => hheq' x hx.1 hx.2
   have hopen : IsOpen (S ∩ Ioi a₁) := hS.inter isOpen_Ioi
-  -- derivatives of the primitives at interior points
-  have hprimd : ∀ {f : ℝ → 𝕜}, ContinuousOn f (S ∩ Ioi a₁) →
-      (∀ x ∈ S, IntegrableOn f (Ioc a₁ x)) → ∀ x ∈ S, a₁ < x →
-      HasDerivAt (fun y => ∫ t in Ioc a₁ y, f t) (f x) x := by
-    intro f hfc hfi x hx hax
-    have hd : HasDerivAt (fun y => ∫ t in a₁..y, f t) (f x) x :=
-      intervalIntegral.integral_hasDerivAt_right
-        ((intervalIntegrable_iff_integrableOn_Ioc_of_le hax.le).2 (hfi x hx))
-        (hfc.stronglyMeasurableAtFilter hopen x ⟨hx, hax⟩)
-        (hfc.continuousAt (hopen.mem_nhds ⟨hx, hax⟩))
-    refine hd.congr_of_eventuallyEq ?_
-    filter_upwards [Ioi_mem_nhds hax] with y hy
-    exact (intervalIntegral.integral_of_le hy.le).symm
   have hI₁d : ∀ x ∈ S, a₁ < x → HasDerivAt I₁ (F' x * h x + r x) x := fun x hx hax =>
-    hprimd (((hF'c.mono inter_subset_left).mul hhc).add (hrc.mono inter_subset_left)) hI₁i x hx
-      hax
+    hasDerivAt_setIntegral_Ioc hS (((hF'c.mono inter_subset_left).mul hhc).add
+      (hrc.mono inter_subset_left)) hI₁i hx hax
   have hI₂d : ∀ x ∈ S, a₁ < x → HasDerivAt I₂ (E x ^ 2 * (F' x * h x + r x)) x :=
-    fun x hx hax => hprimd (((hEc.pow 2).mono inter_subset_left).mul
-      (((hF'c.mono inter_subset_left).mul hhc).add (hrc.mono inter_subset_left))) hI₂i x hx hax
-  have hEinv : ∀ x ∈ S, HasDerivAt (fun y => (E y ^ 2)⁻¹)
-      (-((2 : ℕ) * E x ^ (2 - 1) * -(k * (A x ^ 2)⁻¹ * E x)) / (E x ^ 2) ^ 2) x :=
-    fun x hx => ((hE x hx).pow 2).inv (pow_ne_zero 2 (hE0 x hx))
-  obtain ⟨ε', hε'def⟩ : ∃ ε' : ℝ → 𝕜, ε' = fun x => -((A x ^ 2)⁻¹ * (E x ^ 2)⁻¹ * I₂ x) :=
-    ⟨_, rfl⟩
-  have hεd : ∀ x ∈ S, a₁ < x → HasDerivAt h (ε' x) x := by
-    intro x hx hax
-    have := ((hasDerivAt_const x (2 * k)⁻¹).mul (hI₁d x hx hax)).add
-      (((hasDerivAt_const x (-(2 * k)⁻¹)).mul (hEinv x hx)).mul (hI₂d x hx hax))
-    refine (this.congr_deriv ?_).congr_of_eventuallyEq ?_
-    · have := hA x hx
-      have := hE0 x hx
-      rw [hε'def]
-      simp only [Pi.mul_apply]
-      field_simp
-      ring
-    · filter_upwards [hopen.mem_nhds ⟨hx, hax⟩] with y hy using hheq' y hy.1 hy.2
-  have hε'd : ∀ x ∈ S, a₁ < x → HasDerivAt ε'
-      (-(2 * (A x * A' x - k)) * ε' x / A x ^ 2 - (F' x * h x + r x) / A x ^ 2) x := by
-    intro x hx hax
-    have := (((((hA' x hx).pow 2).inv (pow_ne_zero 2 (hA x hx))).mul (hEinv x hx)).mul
-      (hI₂d x hx hax)).neg
-    rw [hε'def]
-    refine this.congr_deriv ?_
-    have := hA x hx
-    have := hE0 x hx
-    simp only [Pi.mul_apply, Pi.inv_apply, Pi.pow_apply]
-    field_simp
-    ring
-  refine ⟨h, ε', fun y => E y * ((A' y - k * (A y)⁻¹) * (P y + h y) + A y * (P' y + ε' y)),
-    fun x hx hax => ⟨hεd x hx hax, ?_, ?_, ?_, ?_⟩⟩
-  · refine (((hA' x hx).mul (hE x hx)).mul ((hP x hx).add (hεd x hx hax))).congr_deriv ?_
-    have := hA x hx
-    simp only [Pi.mul_apply, Pi.add_apply]
-    field_simp
-    ring
-  · refine ((hE x hx).mul ((((hA'' x hx).sub (((hA' x hx).inv (hA x hx)).const_mul k)).mul
-      ((hP x hx).add (hεd x hx hax))).add ((hA' x hx).mul ((hP' x hx).add
-        (hε'd x hx hax))))).congr_deriv ?_
-    have := hA x hx
-    rw [hr, approxResidual, hF']
-    simp only [Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.inv_apply]
-    field_simp
-    ring
+    fun x hx hax => hasDerivAt_setIntegral_Ioc hS (((hEc.pow 2).mono inter_subset_left).mul
+      (((hF'c.mono inter_subset_left).mul hhc).add (hrc.mono inter_subset_left))) hI₂i hx hax
+  refine ⟨h, fun y => (A y ^ 2)⁻¹ * (E y ^ 2)⁻¹ * -I₂ y, fun y => E y * ((A' y - k * (A y)⁻¹) *
+    (P y + h y) + A y * (P' y + (A y ^ 2)⁻¹ * (E y ^ 2)⁻¹ * -I₂ y)), fun x hx hax => ?_⟩
+  obtain ⟨h₁, h₂, h₃⟩ := hasDerivAt_of_kernelCombination (u := F' x * h x + r x) (h := h)
+    (g := g) (I₁ := fun y => -I₁ y) (I₂ := fun y => -I₂ y) hk (hA x hx) (hE0 x hx) (hA' x hx)
+    (hA'' x hx) (hE x hx) (hP x hx) (hP' x hx) (hI₁d x hx hax).neg (hI₂d x hx hax).neg
+    (by simp only [hF', hr, approxResidual_def])
+    (by filter_upwards [hopen.mem_nhds ⟨hx, hax⟩] with y hy; rw [hheq' y hy.1 hy.2]; ring)
+  have hexpt := setIntegral_Ioc_mul_exp_primitive hS hSc ha hρc hx hax.le
+  refine ⟨h₁, h₂, h₃, ?_, ?_⟩
   · calc ‖h x‖ ≤ B x * Real.exp (R x) := hhb' x hx hax
       _ = _ := by rw [hBx, hRx]
-  · rw [← hRx]
-    have hεx : A x ^ 2 * ε' x =
-        -∫ t in Ioc a₁ x, (E x ^ 2)⁻¹ * (E t ^ 2 * (F' t * h t + r t)) := by
-      have := hA x hx
-      rw [integral_const_mul, hε'def]
-      field_simp
-      rfl
-    have hexpt := setIntegral_Ioc_mul_exp_primitive hS hSc ha hρc hx hax.le
-    have hEx : 0 < ‖E x‖ ^ 2 := by have := hE0 x hx; positivity
-    have hWx' : ∫ t in a₁..x, ‖r t‖ = κ⁻¹ * B x := by rw [hBx]; field_simp
-    have hWx : ∫ t in Ioc a₁ x, ‖r t‖ = κ⁻¹ * B x := by
-      rw [← intervalIntegral.integral_of_le hax.le, hWx']
-    have hbint : IntegrableOn (fun t => κ⁻¹ * B x * (ρ t * Real.exp (R t)) + ‖r t‖)
-        (Ioc a₁ x) := (hexpt.1.const_mul _).add (hri' x hx).norm
-    calc ‖A x ^ 2 * ε' x‖
-        = ‖∫ t in Ioc a₁ x, (E x ^ 2)⁻¹ * (E t ^ 2 * (F' t * h t + r t))‖ := by
-          rw [hεx, norm_neg]
-      _ ≤ ∫ t in Ioc a₁ x, (κ⁻¹ * B x * (ρ t * Real.exp (R t)) + ‖r t‖) := by
-          refine norm_integral_le_of_norm_le hbint
-            (ae_restrict_of_forall_mem measurableSet_Ioc fun t ht => ?_)
-          have htS : t ∈ S := (Ioc_subset_inter_Ioi_of_ordConnected hSc ha hx ht).1
-          have hle : ‖E t‖ ^ 2 ≤ ‖E x‖ ^ 2 := by
-            have := hEle x hx t ht.1 ht.2
-            gcongr
-          have hht : ‖h t‖ ≤ B x * Real.exp (R t) :=
-            (hhb' t htS ht.1).trans (mul_le_mul_of_nonneg_right
-              (hBm x hx t ht.1 ht.2) (Real.exp_pos _).le)
-          rw [norm_mul, norm_inv, norm_mul, norm_pow, norm_pow]
-          calc (‖E x‖ ^ 2)⁻¹ * (‖E t‖ ^ 2 * ‖F' t * h t + r t‖)
-              ≤ (‖E x‖ ^ 2)⁻¹ * (‖E x‖ ^ 2 * (‖F' t‖ * (B x * Real.exp (R t)) + ‖r t‖)) := by
-                gcongr
-                refine (norm_add_le _ _).trans (add_le_add ?_ le_rfl)
-                rw [norm_mul]
-                gcongr
-            _ = κ⁻¹ * B x * (ρ t * Real.exp (R t)) + ‖r t‖ := by
-                have : ‖E x‖ ≠ 0 := norm_ne_zero_iff.2 (hE0 x hx)
-                simp only [hρ]
-                field_simp
-      _ = (∫ t in a₁..x, ‖r t‖) * Real.exp (R x) := by
-          rw [integral_add (hexpt.1.const_mul _) (hri' x hx).norm, integral_const_mul, hexpt.2,
-            hWx, hWx']
-          ring
+  · rw [← hRx, intervalIntegral.integral_of_le hax.le]
+    exact norm_sq_mul_approxTail_le (I := fun y => -I₂ y) measurableSet_Ioc hκ (hA x hx)
+      (hE0 x hx) (norm_neg (I₂ x))
+      (fun t ht => hEle x hx t ht.1 ht.2) (fun t ht => (hhb' t
+        (Ioc_subset_inter_Ioi_of_ordConnected hSc ha hx ht).1 ht.1).trans
+          (mul_le_mul_of_nonneg_right (hBm x hx t ht.1 ht.2) (Real.exp_pos _).le))
+      (hri' x hx).norm hexpt.1 hexpt.2
+      (by rw [← intervalIntegral.integral_of_le hax.le, hBx]; field_simp)
 
 /-- **Liouville–Green expansions with errors controlled from a finite endpoint** (Olver,
 *Asymptotics and Special Functions*, Ch. 10, §3, with the error bounds referred to `a₁`). Under the
@@ -703,7 +671,7 @@ private lemma exists_solution_expansion_finite_endpoint {S : Set ℝ} {a₁ κ :
     rw [← intervalIntegral.integral_const_mul, intervalIntegral.integral_of_le hax.le,
       intervalIntegral.integral_of_le hax.le]
     exact setIntegral_congr_fun measurableSet_Ioc fun t ht =>
-      hres t (Icc_subset_of_ordConnected hSc ha hx (Ioc_subset_Icc_self ht))
+      hres t (hSc.out ha hx (Ioc_subset_Icc_self ht))
   rw [hW] at h4 h5
   exact ⟨h1, h2, h3, h4, h5⟩
 
@@ -799,8 +767,8 @@ theorem exists_solution_expansion_dominant_exp_finite_endpoint {S : Set ℝ} {a�
     (κ := 1 / (2 * u)) (k := -u) (A := A) (A' := A') (A'' := A'')
     (E := fun y => Real.exp (u * ξ y)) (g := g)
     (neg_ne_zero.2 hu.ne') (by positivity) hA hA' hA'' hA''c hgc hE0 hE
-    (fun x hx t hat htx => hEle x hx t (Icc_subset_of_ordConnected hSc ha hx ⟨hat.le, htx⟩) htx)
-    (fun x hx t hat htx => hK x hx t (Icc_subset_of_ordConnected hSc ha hx ⟨hat.le, htx⟩) htx)
+    (fun x hx t hat htx => hEle x hx t (hSc.out ha hx ⟨hat.le, htx⟩) htx)
+    (fun x hx t hat htx => hK x hx t (hSc.out ha hx ⟨hat.le, htx⟩) htx)
     hAs hAd hAd2c h0 hrec
   refine ⟨ε, ε', w', fun x hx hax => ?_⟩
   obtain ⟨h1, h2, h3, h4, h5⟩ := H x hx hax

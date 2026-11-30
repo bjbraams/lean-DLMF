@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Properties.DifferenceAndMultiplication
+public import DLMF.BernoulliEuler.Basic.Polynomials
+import DLMF.BernoulliEuler.Properties.DifferenceAndMultiplication
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Bernoulli and Euler special values and umbral identities
@@ -81,7 +84,8 @@ theorem bernoulliPolyB_half (n : ℕ) :
 
 /-- **DLMF 24.4.28**: `Eₙ(1/2) = 2⁻ⁿ Eₙ`. -/
 @[dlmf 24.4.E28]
-theorem eulerPolyE_half' (n : ℕ) : eulerPolyE n (1 / 2) = (2 : ℂ)⁻¹ ^ n * eulerNumber n := by
+theorem eulerPolyE_half_eq_inv_two_pow_mul (n : ℕ) :
+    eulerPolyE n (1 / 2) = (2 : ℂ)⁻¹ ^ n * eulerNumber n := by
   rw [eulerPolyE_half, inv_pow]; ring
 
 /-- **DLMF 24.4.29**: `B₂ₙ(1/3) = B₂ₙ(2/3) = -(1/2)(1 - 3^{1-2n}) B₂ₙ`. -/
@@ -119,7 +123,7 @@ theorem bernoulliPolyB_quarter {n : ℕ} (hn : 1 ≤ n) :
   refine ⟨hsym, ?_⟩
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   rw [← hsym, Nat.add_sub_cancel]
-  have h := eulerPolyE_eq_bernoulliPolyB_sub' k (1 / 2)
+  have h := eulerPolyE_eq_two_div_mul_bernoulliPolyB_sub k (1 / 2)
   rw [eulerPolyE_half, show (1 : ℂ) / 2 / 2 = 1 / 4 by norm_num, bernoulliPolyB_half] at h
   have hz : (2 : ℂ) ^ (1 - ((k + 1 : ℕ) : ℤ)) = 2 / 2 ^ (k + 1) := by
     rw [zpow_sub₀ (by norm_num), zpow_one, zpow_natCast]
@@ -192,7 +196,7 @@ theorem eulerPolyE_third {n : ℕ} (hn : 1 ≤ n) :
     rw [this]; norm_num
   refine ⟨hsym, ?_⟩
   rw [← hsym]
-  have h := eulerPolyE_eq_bernoulliPolyB_sub' (2 * k + 1) (1 / 3)
+  have h := eulerPolyE_eq_two_div_mul_bernoulliPolyB_sub (2 * k + 1) (1 / 3)
   rw [show (1 : ℂ) / 3 / 2 = 1 / 6 by norm_num, show 2 * k + 1 + 1 = 2 * (k + 1) by ring] at h
   obtain ⟨h13, h3v⟩ := bernoulliPolyB_third (k + 1)
   obtain ⟨h16, h6v⟩ := bernoulliPolyB_sixth (k + 1)
@@ -433,14 +437,12 @@ theorem eulerNumber_two_mul_eq_one_sub_sum_bernoulli (n : ℕ) :
 @[expose]
 def umbralFunctional (F : ℕ → ℂ) (P : ℂ[X]) : ℂ := P.sum fun i a => a * F i
 
-/-- Identity under the stated parameter and domain assumptions: `umbralFunctional F (p + q) =
-umbralFunctional F p + umbralFunctional F q`. -/
+/-- The umbral functional is additive. -/
 private lemma umbralFunctional_add (F : ℕ → ℂ) (p q : ℂ[X]) :
     umbralFunctional F (p + q) = umbralFunctional F p + umbralFunctional F q :=
   Polynomial.sum_add_index p q _ (fun i => by simp) (fun i a b => by ring)
 
-/-- Identity under the stated parameter and domain assumptions: `umbralFunctional F
-(Polynomial.monomial n a) = a * F n`. -/
+/-- The umbral functional sends the monomial `a Xⁿ` to `a Fₙ`. -/
 private lemma umbralFunctional_monomial (F : ℕ → ℂ) (n : ℕ) (a : ℂ) :
     umbralFunctional F (Polynomial.monomial n a) = a * F n :=
   Polynomial.sum_monomial_index _ _ (by simp)

@@ -1,0 +1,723 @@
+/-
+Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bastiaan J Braams
+-/
+module
+
+public import DLMF.OrthogonalPolynomials.Basic.QFamilies
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import DLMF.OrthogonalPolynomials.QOrthogonalityTools
+import TauCeti.Probability.Distributions.LogNormal.Basic
+import DLMF.OrthogonalPolynomials.QFamilies.RogersOrthogonality
+import DLMF.OrthogonalPolynomials.QFamilies.AskeyWilsonOrthogonality
+import DLMF.QHypergeometric.BasicSummations.QGauss
+import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.QBinomial
+import DLMF.OrthogonalPolynomials.Hahn.Orthogonality
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+
+/-!
+# `q`-Hahn and little `q`-Jacobi polynomials
+
+Orthogonality of the `q`-Hahn, little `q`-Jacobi and `q`-Laguerre polynomials (DLMF §18.27).
+
+## Main results
+
+* `qHahn_orthogonal`: DLMF 18.27.4.
+* `littleQJacobi_eq_sum`: the finite monomial expansion of the little `q`-Jacobi polynomial.
+* `littleQJacobi_orthogonal`: DLMF 18.27.14.
+* `qLaguerre_orthogonal`: orthogonality on `(0, ∞)`, DLMF 18.27.16.
+
+## Implementation notes
+
+The `q`-Hahn orthogonality uses the finite summation-by-parts operator of
+`DLMF.OrthogonalPolynomials.Hahn.DiscreteSums` (`DiscreteOrthogonality.sum_range_orthogonal`).
+Little `q`-Jacobi orthogonality uses the moment cancellations of
+`DLMF.OrthogonalPolynomials.QOrthogonalityTools`.
+-/
+
+public section
+
+open Complex Polynomial MeasureTheory Filter DLMF.QSeries
+
+open scoped Real Nat Topology NNReal ENNReal
+
+open DLMF.Hypergeometric
+
+noncomputable section
+
+set_option autoImplicit false
+
+namespace DLMF.OrthogonalPolynomials
+
+/-- The q-Hahn difference operator is triangular on the q-Pochhammer basis. -/
+private lemma qHahn_basis_step {q x : ℂ} (hq : q ≠ 0) (hx : x ≠ 0) (a b Q : ℂ) (k : ℕ) :
+    (1 - a * q / x) * (1 - Q / x) *
+        (qPochhammer (x / q) q (k + 1) - qPochhammer x q (k + 1)) +
+      a * q * (1 - 1 / x) * (b - Q / (q * x)) *
+        (qPochhammer (q * x) q (k + 1) - qPochhammer x q (k + 1)) =
+      (q⁻¹ ^ (k + 1) - 1) * (1 - a * b * q ^ (k + 2)) * qPochhammer x q (k + 1) -
+        (1 - q ^ (k + 1)) / q ^ (k + 1) * (1 - a * q ^ (k + 1)) *
+          (1 - Q * q ^ k) * qPochhammer x q k := by
+  have hp : (1 - x) * qPochhammer (q * x) q (k + 1) =
+      (1 - x * q ^ (k + 1)) * qPochhammer x q (k + 1) := by
+    rw [mul_comm q x, ← qPochhammer_succ', qPochhammer_succ]
+    ring
+  have hm : qPochhammer (x / q) q (k + 1) = (1 - x / q) * qPochhammer x q k := by
+    rw [qPochhammer_succ', div_mul_cancel₀ _ hq]
+  rw [hm]
+  rw [qPochhammer_succ x q k] at ⊢ hp
+  simp only [pow_succ, inv_pow] at ⊢ hp
+  field_simp
+  linear_combination -a * (b * q * x - Q) * q ^ (k + 1) * hp
+
+/-- The terminating q-Hahn series is an eigenfunction of its q-difference operator. -/
+private lemma qHahn_difference_equation_aux {a b q : ℂ} (hq : q ≠ 0) (hqn : ‖q‖ < 1)
+    (N n : ℕ) (hA : ∀ k ≤ n, qPochhammer (a * q) q k ≠ 0)
+    (hN : ∀ k ≤ n, qPochhammer (q⁻¹ ^ N) q k ≠ 0)
+    {x : ℂ} (hx : x ≠ 0) :
+    (1 - a * q / x) * (1 - q⁻¹ ^ N / x) *
+        (qHahn a b q N n (x / q) - qHahn a b q N n x) +
+      a * q * (1 - 1 / x) * (b - q⁻¹ ^ N / (q * x)) *
+        (qHahn a b q N n (q * x) - qHahn a b q N n x) =
+      (q⁻¹ ^ n - 1) * (1 - a * b * q ^ (n + 1)) * qHahn a b q N n x := by
+  let c (k : ℕ) := qPochhammer (q⁻¹ ^ n) q k * qPochhammer (a * b * q ^ (n + 1)) q k * q ^ k /
+    (qPochhammer (a * q) q k * qPochhammer (q⁻¹ ^ N) q k * qPochhammer q q k)
+  let e (k : ℕ) := (q⁻¹ ^ k - 1) * (1 - a * b * q ^ (k + 1))
+  let L (k : ℕ) := (1 - q ^ (k + 1)) / q ^ (k + 1) * (1 - a * q ^ (k + 1)) *
+    (1 - q⁻¹ ^ N * q ^ k)
+  have hc (k : ℕ) (hk : k < n) : c (k + 1) * L k = (e k - e n) * c k := by
+    have hAk := hA k (by omega)
+    have hNk := hN k (by omega)
+    have hqk := qPochhammer_self_ne_zero hqn k
+    have hA1 : 1 - a * q * q ^ k ≠ 0 := by
+      have h := hA (k + 1) (by omega)
+      rw [qPochhammer_succ] at h
+      exact (mul_ne_zero_iff.mp h).2
+    have hN1 : 1 - q⁻¹ ^ N * q ^ k ≠ 0 := by
+      have h := hN (k + 1) (by omega)
+      rw [qPochhammer_succ] at h
+      exact (mul_ne_zero_iff.mp h).2
+    have hq1 : 1 - q * q ^ k ≠ 0 := by
+      have h := qPochhammer_self_ne_zero hqn (k + 1)
+      rw [qPochhammer_succ] at h
+      exact (mul_ne_zero_iff.mp h).2
+    have hraw : c (k + 1) * ((1 - a * q * q ^ k) * (1 - q⁻¹ ^ N * q ^ k) * (1 - q * q ^ k)) =
+        c k * q * (1 - q⁻¹ ^ n * q ^ k) * (1 - a * b * q ^ (n + 1) * q ^ k) := by
+      dsimp only [c]
+      simp only [qPochhammer_succ]
+      generalize qPochhammer (a * q) q k = A at hAk ⊢
+      generalize qPochhammer (q⁻¹ ^ N) q k = M at hNk ⊢
+      generalize qPochhammer q q k = F at hqk ⊢
+      generalize 1 - a * q * q ^ k = U at hA1 ⊢
+      generalize 1 - q⁻¹ ^ N * q ^ k = V at hN1 ⊢
+      generalize 1 - q * q ^ k = W at hq1 ⊢
+      field_simp
+      ring
+    have hL : L k = ((1 - a * q * q ^ k) * (1 - q⁻¹ ^ N * q ^ k) * (1 - q * q ^ k)) /
+        q ^ (k + 1) := by
+      dsimp only [L]
+      ring
+    rw [hL, ← mul_div_assoc, hraw]
+    dsimp only [e]
+    simp only [inv_pow]
+    field_simp
+    ring
+  let R (k : ℕ) := (1 - a * q / x) * (1 - q⁻¹ ^ N / x) *
+      (qPochhammer (x / q) q k - qPochhammer x q k) +
+      a * q * (1 - 1 / x) * (b - q⁻¹ ^ N / (q * x)) *
+      (qPochhammer (q * x) q k - qPochhammer x q k) - e n * qPochhammer x q k
+  let G (k : ℕ) := c k * (e k - e n) * qPochhammer x q k
+  have ht (k : ℕ) (hk : k < n) : c (k + 1) * R (k + 1) = G (k + 1) - G k := by
+    dsimp only [R, G]
+    rw [qHahn_basis_step hq hx a b (q⁻¹ ^ N)]
+    change c (k + 1) * (e (k + 1) * qPochhammer x q (k + 1) -
+      L k * qPochhammer x q k - e n * qPochhammer x q (k + 1)) = _
+    linear_combination -(qPochhammer x q k) * hc k hk
+  have hkey : ∑ k ∈ Finset.range (n + 1), c k * R k = 0 := by
+    rw [Finset.sum_range_succ']
+    rw [Finset.sum_congr rfl fun k hk => ht k (Finset.mem_range.mp hk), Finset.sum_range_sub]
+    simp only [G, R, c, e, qPochhammer_zero, pow_zero, one_mul, sub_self, zero_mul,
+      mul_zero, zero_sub, div_one]
+    ring
+  have hpoly (z : ℂ) : qHahn a b q N n z =
+      ∑ k ∈ Finset.range (n + 1), c k * qPochhammer z q k := by
+    unfold qHahn terminatingBasicHypergeometric
+    simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, List.length_cons,
+      List.length_nil, mul_one]
+    norm_num only [Nat.cast_add, Nat.cast_one, Nat.cast_zero,
+      show (1 + (2 : ℤ) - 3) = 0 by norm_num, zpow_zero, mul_one]
+    apply Finset.sum_congr rfl
+    intro k _
+    dsimp only [c]
+    ring
+  rw [hpoly, hpoly, hpoly]
+  have he : ∑ k ∈ Finset.range (n + 1), c k * R k =
+      (1 - a * q / x) * (1 - q⁻¹ ^ N / x) *
+        ((∑ k ∈ Finset.range (n + 1), c k * qPochhammer (x / q) q k) -
+          ∑ k ∈ Finset.range (n + 1), c k * qPochhammer x q k) +
+      a * q * (1 - 1 / x) * (b - q⁻¹ ^ N / (q * x)) *
+        ((∑ k ∈ Finset.range (n + 1), c k * qPochhammer (q * x) q k) -
+          ∑ k ∈ Finset.range (n + 1), c k * qPochhammer x q k) -
+      e n * ∑ k ∈ Finset.range (n + 1), c k * qPochhammer x q k := by
+    simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro k _
+    dsimp only [R]
+    ring
+  rw [hkey] at he
+  exact sub_eq_zero.mp he.symm
+
+/-- The finite q-Hahn weight satisfies the Pearson balance identity. -/
+private lemma qHahn_weight_balance {a b q : ℂ} (ha : a ≠ 0) (hq : q ≠ 0) (hqn : ‖q‖ < 1)
+    {N y : ℕ} (hy : y < N) :
+    (qPochhammer q q N / (qPochhammer q q (y + 1) * qPochhammer q q (N - (y + 1))) *
+        qPochhammer (a * q) q (y + 1) * qPochhammer (b * q) q (N - (y + 1)) / (a * q) ^ (y + 1)) *
+      (a * q * (1 - 1 / (q⁻¹ ^ (y + 1))) * (b - q⁻¹ ^ N / (q * q⁻¹ ^ (y + 1)))) =
+    (qPochhammer q q N / (qPochhammer q q y * qPochhammer q q (N - y)) *
+        qPochhammer (a * q) q y * qPochhammer (b * q) q (N - y) / (a * q) ^ y) *
+      ((1 - a * q / (q⁻¹ ^ y)) * (1 - q⁻¹ ^ N / (q⁻¹ ^ y))) := by
+  obtain ⟨d, rfl⟩ : ∃ d, N = y + 1 + d := ⟨N - (y + 1), by omega⟩
+  rw [show y + 1 + d - (y + 1) = d by omega, show y + 1 + d - y = d + 1 by omega]
+  have hqy := qPochhammer_self_ne_zero hqn y
+  have hqd := qPochhammer_self_ne_zero hqn d
+  have hqy1 : 1 - q * q ^ y ≠ 0 := by
+    have h := qPochhammer_self_ne_zero hqn (y + 1)
+    rw [qPochhammer_succ] at h
+    exact (mul_ne_zero_iff.mp h).2
+  have hqd1 : 1 - q * q ^ d ≠ 0 := by
+    have h := qPochhammer_self_ne_zero hqn (d + 1)
+    rw [qPochhammer_succ] at h
+    exact (mul_ne_zero_iff.mp h).2
+  rw [qPochhammer_succ q q y, qPochhammer_succ q q d,
+    qPochhammer_succ (a * q) q y, qPochhammer_succ (b * q) q d]
+  simp only [inv_pow, pow_add, pow_succ]
+  field_simp [ha, hq, hqy, hqd, hqy1, hqd1]
+  ring
+
+/-- The terminating denominator has no zero factors up to the lattice size. -/
+private lemma qHahn_denominator_ne_zero {q : ℝ} (hq : 0 < q) (hq1 : q < 1) {N k : ℕ} (hk : k ≤ N) :
+    qPochhammer ((q : ℂ)⁻¹ ^ N) q k ≠ 0 := by
+  apply QOrthogonality.qPochhammer_ne_zero
+  intro j hj h
+  have hr : (q⁻¹ ^ N) * q ^ j = 1 := by exact_mod_cast h
+  have hp := congrArg (fun z : ℝ => q ^ N * z) hr
+  simp only [inv_pow] at hp
+  have hp' : q ^ j = q ^ N := by
+    simpa [← mul_assoc, hq.ne'] using hp
+  have he := (pow_right_injective₀ hq hq1.ne) hp'
+  omega
+
+/-- The q-Hahn eigenvalues are distinct throughout the positive orthogonality regime. -/
+private lemma qHahn_eigenvalue_ne {a b q : ℝ} (hq : 0 < q) (hq1 : q < 1) (ha : 0 < a)
+    (haq : a * q < 1) (hb : 0 < b) (hbq : b * q < 1) {m n : ℕ} (hmn : m ≠ n) :
+    ((q : ℂ)⁻¹ ^ m - 1) * (1 - a * b * (q : ℂ) ^ (m + 1)) ≠
+      ((q : ℂ)⁻¹ ^ n - 1) * (1 - a * b * (q : ℂ) ^ (n + 1)) := by
+  have hq0 : (q : ℂ) ≠ 0 := by exact_mod_cast hq.ne'
+  have hfac : ((q : ℂ)⁻¹ ^ m - 1) * (1 - a * b * (q : ℂ) ^ (m + 1)) -
+      ((q : ℂ)⁻¹ ^ n - 1) * (1 - a * b * (q : ℂ) ^ (n + 1)) =
+      (((q : ℂ) ^ n - q ^ m) * (1 - a * b * (q : ℂ) ^ (m + n + 1))) /
+        ((q : ℂ) ^ m * q ^ n) := by
+    simp only [inv_pow]
+    field_simp
+    ring
+  intro h
+  have hzero : ((q : ℂ) ^ n - q ^ m) * (1 - a * b * (q : ℂ) ^ (m + n + 1)) = 0 := by
+    rw [h, sub_self, eq_comm, div_eq_zero_iff] at hfac
+    exact hfac.resolve_right (mul_ne_zero (pow_ne_zero _ hq0) (pow_ne_zero _ hq0))
+  have hzero' : (q ^ n - q ^ m) * (1 - a * b * q ^ (m + n + 1)) = 0 := by
+    exact_mod_cast hzero
+  rcases mul_eq_zero.mp hzero' with hp | hp
+  · exact hmn ((pow_right_injective₀ hq hq1.ne) (sub_eq_zero.mp hp)).symm
+  · have habq : a * q * (b * q) < 1 := by
+      calc _ < a * q * 1 := mul_lt_mul_of_pos_left hbq (mul_pos ha hq)
+           _ < 1 := by simpa using haq
+    have he : m + n + 1 = (m + n - 1) + 2 := by omega
+    have hle : q ^ (m + n - 1) ≤ 1 := pow_le_one₀ hq.le hq1.le
+    have hlt : a * b * q ^ (m + n + 1) < 1 := by
+      calc _ = (a * q * (b * q)) * q ^ (m + n - 1) := by rw [he]; ring
+           _ ≤ a * q * (b * q) * 1 := mul_le_mul_of_nonneg_left hle (by positivity)
+           _ < 1 := by simpa using habq
+    linarith
+
+/-- Orthogonality of the `q`-Hahn polynomials, for `0 < q`, `q < 1`, `0 < a`, `a * q < 1`, `0 < b`,
+`b * q < 1`, `m ≤ N`, `n ≤ N` and `m ≠ n` (DLMF 18.27.4): `∑ y ∈ Finset.range (N + 1), qHahn a b
+q N m ((q : ℂ)⁻¹ ^ y) * qHahn a b q N n ((q : ℂ)⁻¹ ^ y) * qPochhammer q q N / (qPochhammer q q y
+* qPochhammer q q (N - y)) * qPochhammer (a * q) q y * qPochhammer (b * q) q (N - y) / ((a * q :
+ℂ) ^ y) = 0`. -/
+@[dlmf 18.27.E4]
+theorem qHahn_orthogonal {a b q : ℝ} (hq : 0 < q) (hq1 : q < 1) (ha : 0 < a)
+    (haq : a * q < 1) (hb : 0 < b) (hbq : b * q < 1) {N m n : ℕ}
+    (hm : m ≤ N) (hn : n ≤ N) (hmn : m ≠ n) :
+    ∑ y ∈ Finset.range (N + 1), qHahn a b q N m ((q : ℂ)⁻¹ ^ y) *
+      qHahn a b q N n ((q : ℂ)⁻¹ ^ y) * qPochhammer q q N /
+        (qPochhammer q q y * qPochhammer q q (N - y)) *
+      qPochhammer (a * q) q y * qPochhammer (b * q) q (N - y) / ((a * q : ℂ) ^ y) = 0 := by
+  have hq0 : (q : ℂ) ≠ 0 := by exact_mod_cast hq.ne'
+  have ha0 : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
+  have hqc : ‖(q : ℂ)‖ < 1 := by simpa [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hq]
+  have haqc : ‖(a : ℂ) * q‖ < 1 := by
+    rw [← ofReal_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (mul_pos ha hq)]
+    exact haq
+  let t (x : ℂ) := Complex.exp (-x * Complex.log q)
+  have ht0 : t 0 = 1 := by simp [t]
+  have ht (x : ℂ) : t x ≠ 0 := Complex.exp_ne_zero _
+  have htplus (x : ℂ) : t (x + 1) = t x / q := by
+    simp only [t, show -(x + 1) * Complex.log q = -x * Complex.log q - Complex.log q by ring]
+    rw [Complex.exp_sub, Complex.exp_log hq0]
+  have htminus (x : ℂ) : t (x - 1) = q * t x := by
+    simp only [t, show -(x - 1) * Complex.log q = Complex.log q + -x * Complex.log q by ring]
+    rw [Complex.exp_add, Complex.exp_log hq0]
+  have htnat (y : ℕ) : t y = (q : ℂ)⁻¹ ^ y := by
+    induction y with
+    | zero => simpa using ht0
+    | succ y ih => rw [Nat.cast_succ, htplus, ih, pow_succ]; ring
+  let w (y : ℕ) : ℂ := qPochhammer q q N / (qPochhammer q q y * qPochhammer q q (N - y)) *
+      qPochhammer (a * q) q y * qPochhammer (b * q) q (N - y) / ((a * q : ℂ) ^ y)
+  let B (x : ℂ) := (1 - a * q / t x) * (1 - (q : ℂ)⁻¹ ^ N / t x)
+  let D (x : ℂ) := (a * q : ℂ) * (1 - 1 / t x) * (b - (q : ℂ)⁻¹ ^ N / (q * t x))
+  let f (k : ℕ) (x : ℂ) := qHahn a b q N k (t x)
+  have hD0 : D 0 = 0 := by simp [D, ht0]
+  have hBN : B N = 0 := by simp [B, htnat, hq0]
+  have hP (y : ℕ) (hy : y < N) : w (y + 1) * D ((y : ℂ) + 1) = w y * B y := by
+    dsimp only [w, D, B]
+    rw [← Nat.cast_succ, htnat, htnat]
+    exact qHahn_weight_balance ha0 hq0 hqc hy
+  have hE (k : ℕ) (hk : k ≤ N) (x : ℕ) (_hx : x ≤ N) :
+      DiscreteOrthogonality.differenceOperator B D (f k) x =
+        ((q : ℂ)⁻¹ ^ k - 1) * (1 - a * b * (q : ℂ) ^ (k + 1)) * f k x := by
+    dsimp only [DiscreteOrthogonality.differenceOperator, B, D, f]
+    rw [htplus, htminus]
+    exact qHahn_difference_equation_aux hq0 hqc N k
+      (fun j _ => qPochhammer_ne_zero_of_factors hqc
+        (one_sub_mul_pow_ne_zero_of_norm haqc hqc) j)
+      (fun j hj => qHahn_denominator_ne_zero hq hq1 (hj.trans hk)) (ht x)
+  have h := DiscreteOrthogonality.sum_range_orthogonal N w B D (f m) (f n) hD0 hBN hP
+    (hE m hm) (hE n hn) (qHahn_eigenvalue_ne hq hq1 ha haq hb hbq hmn)
+  rw [← h]
+  apply Finset.sum_congr rfl
+  intro y _
+  dsimp only [f, w]
+  rw [htnat]
+  ring
+
+/-- The finite monomial expansion of the little q-Jacobi polynomial. -/
+theorem littleQJacobi_eq_sum (a b q x : ℂ) (n : ℕ) :
+    littleQJacobi a b q n x = ∑ j ∈ Finset.range (n + 1),
+      (qPochhammer (q⁻¹ ^ n) q j * qPochhammer (a * b * q ^ (n + 1)) q j /
+        (qPochhammer (a * q) q j * qPochhammer q q j) * q ^ j) * x ^ j := by
+  unfold littleQJacobi terminatingBasicHypergeometric
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, List.length_cons,
+    List.length_nil, mul_one]
+  norm_num only [Nat.cast_add, Nat.cast_one, Nat.cast_zero,
+    show (1 + (1 : ℤ) - 2) = 0 by norm_num, zpow_zero, mul_one]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [mul_pow]
+  ring
+
+/-- A little q-Jacobi polynomial has zero weighted moments below its degree. -/
+theorem littleQJacobi_moment_hasSum {a b q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
+    (ha0 : a ≠ 0) (haq : ‖a * q‖ < 1)
+    (hab : ∀ p : ℕ, a * b * q ^ (p + 2) ≠ 1)
+    (ha1 : ∀ p : ℕ, a * q ^ (p + 1) ≠ 1) {i n : ℕ} (hin : i < n) :
+    HasSum (fun y : ℕ => (q ^ y) ^ i * littleQJacobi a b q n (q ^ y) *
+      (qPochhammer (b * q) q y * (a * q) ^ y / qPochhammer q q y)) 0 := by
+  let c (j : ℕ) := qPochhammer (q⁻¹ ^ n) q j *
+    qPochhammer (a * b * q ^ (n + 1)) q j /
+      (qPochhammer (a * q) q j * qPochhammer q q j) * q ^ j
+  have hs := hasSum_sum (s := Finset.range (n + 1)) (fun j _ =>
+    (QOrthogonality.littleQJacobi_moment (b := b) hq haq (i + j)).mul_left (c j))
+  have hz := QOrthogonality.littleQJacobi_sum_zero hq hq0 ha0 haq hab ha1 hin
+  change ∑ j ∈ Finset.range (n + 1), c j * _ = 0 at hz
+  rw [hz] at hs
+  convert hs using 1
+  funext y
+  rw [littleQJacobi_eq_sum, Finset.mul_sum, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro j _
+  dsimp only [c]
+  rw [pow_add, mul_pow]
+  simp only [← pow_mul]
+  ring
+
+/-- Orthogonality of little q-Jacobi polynomials of strictly ordered degrees. -/
+theorem littleQJacobi_orthogonal_lt {a b q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
+    (ha0 : a ≠ 0) (haq : ‖a * q‖ < 1)
+    (hab : ∀ p : ℕ, a * b * q ^ (p + 2) ≠ 1)
+    (ha1 : ∀ p : ℕ, a * q ^ (p + 1) ≠ 1) {m n : ℕ} (hmn : m < n) :
+    HasSum (fun y : ℕ => littleQJacobi a b q m (q ^ y) * littleQJacobi a b q n (q ^ y) *
+      qPochhammer (b * q) q y * (a * q) ^ y / qPochhammer q q y) 0 := by
+  let c (j : ℕ) := qPochhammer (q⁻¹ ^ m) q j *
+    qPochhammer (a * b * q ^ (m + 1)) q j /
+      (qPochhammer (a * q) q j * qPochhammer q q j) * q ^ j
+  have hs := hasSum_sum (s := Finset.range (m + 1)) (fun j hj =>
+    (littleQJacobi_moment_hasSum hq hq0 ha0 haq hab ha1
+      (show j < n by have := Finset.mem_range.mp hj; omega)).mul_left (c j))
+  simp only [mul_zero, Finset.sum_const_zero] at hs
+  convert hs using 1
+  funext y
+  rw [littleQJacobi_eq_sum, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro j _
+  dsimp only [c]
+  ring
+
+/-- The series with terms `(fun y : ℕ => littleQJacobi a b q m ((q : ℂ) ^ y) * littleQJacobi a b q
+n ((q : ℂ) ^ y) * qPochhammer (b * q) q y * ((a * q : ℂ) ^ y) / qPochhammer q q y)` converges
+to `0`. -/
+@[dlmf 18.27.E14]
+theorem littleQJacobi_orthogonal {a b q : ℝ} (hq : 0 < q) (hq1 : q < 1)
+    (ha : 0 < a) (haq : a * q < 1) (hb : b * q < 1) {m n : ℕ} (hmn : m ≠ n) :
+    HasSum (fun y : ℕ => littleQJacobi a b q m ((q : ℂ) ^ y) *
+      littleQJacobi a b q n ((q : ℂ) ^ y) * qPochhammer (b * q) q y *
+      ((a * q : ℂ) ^ y) / qPochhammer q q y) 0 := by
+  have hqc : ‖(q : ℂ)‖ < 1 := by simpa [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hq]
+  have hq0 : (q : ℂ) ≠ 0 := by exact_mod_cast hq.ne'
+  have ha0 : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
+  have haqc : ‖(a : ℂ) * q‖ < 1 := by
+    rw [← ofReal_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (mul_pos ha hq)]
+    exact haq
+  have ha1 : ∀ p : ℕ, (a : ℂ) * q ^ (p + 1) ≠ 1 := by
+    intro p hp
+    have h := norm_mul_pow_lt_one haqc hqc p
+    have e : (a : ℂ) * q ^ (p + 1) = (a * q) * q ^ p := by ring
+    rw [← e, hp, norm_one] at h
+    exact lt_irrefl _ h
+  have hab : ∀ p : ℕ, (a : ℂ) * b * q ^ (p + 2) ≠ 1 := by
+    intro p hp
+    have he : a * b * q ^ (p + 2) = 1 := by exact_mod_cast hp
+    have hpow : 0 < q ^ p := pow_pos hq p
+    have hle : q ^ p ≤ 1 := pow_le_one₀ hq.le hq1.le
+    have he' : (a * q) * (b * q) * q ^ p = 1 := by
+      calc _ = a * b * q ^ (p + 2) := by ring
+           _ = 1 := he
+    have habq : a * q * (b * q) < 1 := by
+      calc a * q * (b * q) < a * q * 1 := mul_lt_mul_of_pos_left hb (mul_pos ha hq)
+           _ < 1 := by simpa using haq
+    have : a * q * (b * q) * q ^ p < 1 := by
+      calc a * q * (b * q) * q ^ p < 1 * q ^ p := mul_lt_mul_of_pos_right habq hpow
+           _ ≤ 1 := by simpa using hle
+    linarith
+  rcases lt_or_gt_of_ne hmn with h | h
+  · exact littleQJacobi_orthogonal_lt hqc hq0 ha0 haqc hab ha1 h
+  · have hs := littleQJacobi_orthogonal_lt hqc hq0 ha0 haqc hab ha1 h
+    convert hs using 1
+    funext y
+    ring
+
+/-- Every factor in a finite shifted factorial with negative real parameter is at least one. -/
+private lemma qLaguerre_norm_pochhammer_ge_one {q x : ℝ} (hq : 0 < q) (hx : 0 ≤ x) (n : ℕ) :
+    1 ≤ ‖qPochhammer (-(x : ℂ)) q n‖ := by
+  rw [qPochhammer_eq_prod, norm_prod]
+  apply Finset.one_le_prod₀
+  intro j _
+  have hj : 0 ≤ 1 + x * q ^ j := by positivity
+  rw [show 1 - (-(x : ℂ)) * (q : ℂ) ^ j = ((1 + x * q ^ j : ℝ) : ℂ) by push_cast; ring,
+    Complex.norm_of_nonneg hj]
+  nlinarith [pow_nonneg hq.le j]
+
+/-- The reciprocal q-exponential weight is bounded by every inverse polynomial at infinity. -/
+private lemma qLaguerre_norm_inf_ge_pow {q x : ℝ} (hq : 0 < q) (hq1 : q < 1)
+    (hx : 0 ≤ x) (N : ℕ) : x ^ N * q ^ N.choose 2 ≤ ‖qPochhammerInf (-(x : ℂ)) q‖ := by
+  have hqc : ‖(q : ℂ)‖ < 1 := by simpa [Complex.norm_real, abs_of_pos hq]
+  have hbase (y : ℝ) (hy : 0 ≤ y) : 1 ≤ ‖qPochhammerInf (-(y : ℂ)) q‖ :=
+    ge_of_tendsto (tendsto_qPochhammer (w := -(y : ℂ)) hqc).norm
+      (Filter.Eventually.of_forall fun n => qLaguerre_norm_pochhammer_ge_one hq hy n)
+  have hfinite (n : ℕ) : x ^ n * q ^ n.choose 2 ≤ ‖qPochhammer (-(x : ℂ)) q n‖ := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have hf : x * q ^ n ≤ ‖1 - (-(x : ℂ)) * (q : ℂ) ^ n‖ := by
+        rw [show 1 - (-(x : ℂ)) * (q : ℂ) ^ n = ((1 + x * q ^ n : ℝ) : ℂ) by push_cast; ring,
+          Complex.norm_of_nonneg (by positivity : 0 ≤ 1 + x * q ^ n)]
+        linarith
+      rw [qPochhammer_succ, norm_mul]
+      calc x ^ (n + 1) * q ^ (n + 1).choose 2 = (x ^ n * q ^ n.choose 2) * (x * q ^ n) := by
+             rw [Nat.choose_succ_succ, Nat.choose_one_right, pow_add, pow_succ]; ring
+           _ ≤ _ := mul_le_mul ih hf (by positivity) (norm_nonneg _)
+  rw [qPochhammerInf_mul_qPochhammer hqc N, norm_mul]
+  refine (hfinite N).trans (le_mul_of_one_le_right (norm_nonneg _) ?_)
+  convert hbase (x * q ^ N) (by positivity) using 1
+  congr 2
+  push_cast
+  ring
+
+/-- All positive-half-line power moments of the q-Laguerre weight converge. -/
+private lemma qLaguerre_integrable_weight {q r : ℝ} (hq : 0 < q) (hq1 : q < 1) (hr : -1 < r) :
+    IntegrableOn (fun x : ℝ => ((x ^ r : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q) (Set.Ioi 0) := by
+  have hqc : ‖(q : ℂ)‖ < 1 := by simpa [Complex.norm_real, abs_of_pos hq]
+  have hP : Continuous (fun x : ℝ => qPochhammerInf (-(x : ℂ)) q) :=
+    (continuousOn_univ.mp (DLMF.QHypergeometric.qPochhammerInf_analytic hqc).continuousOn).comp
+      Complex.continuous_ofReal.neg
+  have hm : Measurable (fun x : ℝ => ((x ^ r : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q) :=
+    (Complex.continuous_ofReal.measurable.comp (measurable_id.pow_const r)).div hP.measurable
+  obtain ⟨N, hN⟩ := exists_nat_gt (r + 1)
+  have h0 : IntegrableOn (fun x : ℝ => ((x ^ r : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q)
+      (Set.Ioc 0 1) := by
+    refine Integrable.mono' (g := fun x : ℝ => x ^ r) ?_ hm.aestronglyMeasurable ?_
+    · change IntegrableOn (fun x : ℝ => x ^ r) (Set.Ioc 0 1)
+      rw [integrableOn_Ioc_iff_integrableOn_Ioo]
+      exact (intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).mpr hr
+    · filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
+      rw [norm_div, Complex.norm_of_nonneg (Real.rpow_nonneg hx.1.le _)]
+      exact div_le_self (Real.rpow_nonneg hx.1.le _) (by
+        simpa using qLaguerre_norm_inf_ge_pow hq hq1 hx.1.le 0)
+  have h1 : IntegrableOn (fun x : ℝ => ((x ^ r : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q)
+      (Set.Ioi 1) := by
+    refine ((integrableOn_Ioi_rpow_of_lt (by exact_mod_cast (by linarith : r - (N : ℝ) < -1))
+      zero_lt_one).const_mul (q ^ N.choose 2)⁻¹).mono' hm.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
+    have hx0 : 0 < x := lt_trans zero_lt_one hx
+    have hden := qLaguerre_norm_inf_ge_pow hq hq1 hx0.le N
+    have hpos : 0 < x ^ N * q ^ N.choose 2 := by positivity
+    rw [norm_div, Complex.norm_of_nonneg (Real.rpow_nonneg hx0.le _)]
+    calc x ^ r / ‖qPochhammerInf (-(x : ℂ)) q‖ ≤ x ^ r / (x ^ N * q ^ N.choose 2) :=
+           div_le_div_of_nonneg_left (Real.rpow_nonneg hx0.le _) hpos hden
+         _ = _ := by rw [Real.rpow_sub hx0, Real.rpow_natCast]; ring
+  have h := h0.union h1
+  rwa [Set.Ioc_union_Ioi_eq_Ioi (by norm_num : (0 : ℝ) ≤ 1)] at h
+
+/-- The power moments used only in the q-Laguerre orthogonality argument. -/
+private def qLaguerreMoment (q r : ℝ) : ℂ :=
+  ∫ x : ℝ in Set.Ioi 0, ((x ^ r : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q
+
+/-- Scaling the positive variable by q gives the q-Laguerre moment recurrence. -/
+private lemma qLaguerre_moment_step {q r : ℝ} (hq : 0 < q) (hq1 : q < 1) (hr : -1 < r) :
+    ((q ^ (r + 1) : ℝ) : ℂ) * (qLaguerreMoment q (r + 1) + qLaguerreMoment q r) =
+      qLaguerreMoment q r := by
+  have hqc : ‖(q : ℂ)‖ < 1 := by simpa [Complex.norm_real, abs_of_pos hq]
+  have he : ∀ x : ℝ, 0 < x →
+      (((q * x) ^ r : ℝ) : ℂ) / qPochhammerInf (-((q * x : ℝ) : ℂ)) q =
+        ((q ^ r : ℝ) : ℂ) * (((x ^ r : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q +
+          ((x ^ (r + 1) : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q) := by
+    intro x hx
+    have htail : qPochhammerInf (-((q * x : ℝ) : ℂ)) q ≠ 0 := by
+      apply norm_ne_zero_iff.mp
+      have h := qLaguerre_norm_inf_ge_pow hq hq1 (le_of_lt (mul_pos hq hx)) 0
+      norm_num at h
+      push_cast
+      linarith
+    have h1x : 1 + (x : ℂ) ≠ 0 := by exact_mod_cast (by positivity : (1 : ℝ) + x ≠ 0)
+    have hp := qPochhammerInf_shift (a := -(x : ℂ)) hqc
+    rw [show (-(x : ℂ)) * (q : ℂ) = -((q * x : ℝ) : ℂ) by push_cast; ring,
+      show 1 - (-(x : ℂ)) = 1 + (x : ℂ) by ring] at hp
+    rw [Real.mul_rpow hq.le hx.le, Real.rpow_add hx, Real.rpow_one, hp]
+    push_cast
+    field_simp
+  have hs := integral_comp_mul_left_Ioi
+    (fun x : ℝ => ((x ^ r : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q) 0 hq
+  simp only [mul_zero, Complex.real_smul] at hs
+  have hv : (∫ x : ℝ in Set.Ioi 0,
+      (((q * x) ^ r : ℝ) : ℂ) / qPochhammerInf (-((q * x : ℝ) : ℂ)) q) =
+      ((q ^ r : ℝ) : ℂ) * (qLaguerreMoment q r + qLaguerreMoment q (r + 1)) := by
+    rw [setIntegral_congr_fun measurableSet_Ioi (fun x hx => he x hx), integral_const_mul,
+      integral_add (qLaguerre_integrable_weight hq hq1 hr)
+        (qLaguerre_integrable_weight hq hq1 (by linarith : -1 < r + 1))]
+    rfl
+  rw [hv] at hs
+  change ((q ^ r : ℝ) : ℂ) * (qLaguerreMoment q r + qLaguerreMoment q (r + 1)) =
+    ((q⁻¹ : ℝ) : ℂ) * qLaguerreMoment q r at hs
+  have hqpow : (q : ℂ) * ((q ^ r : ℝ) : ℂ) = ((q ^ (r + 1) : ℝ) : ℂ) := by
+    rw [Real.rpow_add hq, Real.rpow_one, Complex.ofReal_mul]; ring
+  calc _ = (q : ℂ) * (((q ^ r : ℝ) : ℂ) * (qLaguerreMoment q r + qLaguerreMoment q (r + 1))) :=
+         by rw [← hqpow]; ring
+       _ = (q : ℂ) * ((q⁻¹ : ℝ) : ℂ) * qLaguerreMoment q r := by rw [hs]; ring
+       _ = _ := by rw [← Complex.ofReal_mul, mul_inv_cancel₀ hq.ne', Complex.ofReal_one, one_mul]
+
+/-- Iterating the moment recurrence produces a finite q-shifted factorial. -/
+private lemma qLaguerre_moment_nat {q r : ℝ} (hq : 0 < q) (hq1 : q < 1) (hr : -1 < r) (k : ℕ) :
+    qLaguerreMoment q (r + k) = qLaguerreMoment q r *
+      qPochhammer ((q ^ (r + 1) : ℝ) : ℂ) q k /
+        (((q ^ (r + 1) : ℝ) : ℂ) ^ k * (q : ℂ) ^ k.choose 2) := by
+  have hq0 : (q : ℂ) ≠ 0 := by exact_mod_cast hq.ne'
+  have hv0 : ((q ^ (r + 1) : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (Real.rpow_pos_of_pos hq (r + 1)).ne'
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hs := qLaguerre_moment_step hq hq1 (r := r + k)
+        (by have := Nat.cast_nonneg (α := ℝ) k; linarith)
+    have he : ((q ^ (r + (k : ℝ) + 1) : ℝ) : ℂ) = ((q ^ (r + 1) : ℝ) : ℂ) * (q : ℂ) ^ k := by
+      rw [show r + (k : ℝ) + 1 = (r + 1) + k by ring, Real.rpow_add hq,
+        Real.rpow_natCast, Complex.ofReal_mul, Complex.ofReal_pow]
+    rw [he, show r + (k : ℝ) + 1 = r + (k + 1 : ℕ) by push_cast; ring] at hs
+    have hstep : qLaguerreMoment q (r + (k + 1 : ℕ)) =
+        (1 - ((q ^ (r + 1) : ℝ) : ℂ) * (q : ℂ) ^ k) * qLaguerreMoment q (r + k) /
+          (((q ^ (r + 1) : ℝ) : ℂ) * (q : ℂ) ^ k) := by
+      apply (eq_div_iff (mul_ne_zero hv0 (pow_ne_zero _ hq0))).mpr
+      linear_combination hs
+    rw [hstep, ih, qPochhammer_succ, Nat.choose_succ_succ, Nat.choose_one_right,
+      pow_add, pow_succ]
+    field_simp
+    ring
+
+/-- A terminating q-Laguerre sum has a finite expansion in monomials, for arbitrary complex
+parameters. -/
+private lemma qLaguerre_finite_monomial_expansion (α q : ℂ) (n : ℕ) :
+    ∃ c : ℕ → ℂ, ∀ x : ℂ, qLaguerre α q n x = ∑ k ∈ Finset.range (n + 1), c k * x ^ k := by
+  refine ⟨fun k => qPochhammer (q ^ (α + 1)) q n / qPochhammer q q n *
+    (qPochhammer (q⁻¹ ^ n) q k / (qPochhammer (q ^ (α + 1)) q k * qPochhammer q q k)) *
+      ((-1 : ℂ) ^ k * q ^ (k * (k - 1) / 2)) * (-q ^ (n + α + 1)) ^ k, ?_⟩
+  intro x
+  unfold qLaguerre terminatingBasicHypergeometric
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    List.length_cons, List.length_nil, mul_one]
+  norm_num
+  rw [show -(x * q ^ (n + α + 1)) = x * (-q ^ (n + α + 1)) by ring, mul_pow]
+  ring
+
+/-- Every monomial times a q-Laguerre polynomial is integrable against its weight;
+the moment vanishes when the monomial degree is below the polynomial degree. -/
+private lemma qLaguerre_monomial_orthogonality {α q : ℝ} (hα : -1 < α)
+    (hq : 0 < q) (hq1 : q < 1) (i d : ℕ) :
+    IntegrableOn (fun x : ℝ => (x : ℂ) ^ i * qLaguerre α q d x *
+      (((x ^ α : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q)) (Set.Ioi 0) ∧
+    (i < d → (∫ x : ℝ in Set.Ioi 0, (x : ℂ) ^ i * qLaguerre α q d x *
+      (((x ^ α : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q)) = 0) := by
+  have hqc : ‖(q : ℂ)‖ < 1 := by simpa [Complex.norm_real, abs_of_pos hq]
+  have hq0 : (q : ℂ) ≠ 0 := by exact_mod_cast hq.ne'
+  let v : ℂ := (q ^ (α + 1) : ℝ)
+  let w (x : ℝ) : ℂ := ((x ^ α : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q
+  let c (n k : ℕ) : ℂ := qPochhammer v q n / qPochhammer q q n *
+    (qPochhammer ((q : ℂ)⁻¹ ^ n) q k / (qPochhammer v q k * qPochhammer q q k)) *
+      (q : ℂ) ^ k.choose 2 * (v * (q : ℂ) ^ n) ^ k
+  have hv0 : v ≠ 0 := by dsimp [v]; exact_mod_cast (Real.rpow_pos_of_pos hq (α + 1)).ne'
+  have hvnorm : ‖v‖ < 1 := by
+    dsimp [v]
+    rw [Complex.norm_of_nonneg (Real.rpow_nonneg hq.le _)]
+    exact Real.rpow_lt_one hq.le hq1 (by linarith)
+  have hreg : DLMF.QHypergeometric.QDenominatorRegular [v] q := by
+    intro a ha j
+    simp only [List.mem_singleton] at ha; subst a
+    intro he
+    have h := norm_mul_pow_lt_one hvnorm hqc j
+    simp [he] at h
+  have hvk (k : ℕ) : qPochhammer v q k ≠ 0 :=
+    DLMF.QHypergeometric.qPochhammer_ne_zero_of_qDenominatorRegular hqc hreg k
+  have hpow (i : ℕ) : ((q ^ (α + (i : ℝ) + 1) : ℝ) : ℂ) = v * (q : ℂ) ^ i := by
+    rw [show α + (i : ℝ) + 1 = (α + 1) + i by ring, Real.rpow_add hq,
+      Real.rpow_natCast, Complex.ofReal_mul, Complex.ofReal_pow]
+  have hpoly (d : ℕ) (x : ℂ) : qLaguerre α q d x =
+      ∑ k ∈ Finset.range (d + 1), c d k * x ^ k := by
+    have he : (q : ℂ) ^ ((d : ℂ) + (α : ℂ) + 1) = v * (q : ℂ) ^ d := by
+      rw [show (d : ℂ) + (α : ℂ) + 1 = ((α + 1 : ℝ) : ℂ) + (d : ℂ) by push_cast; ring,
+        Complex.cpow_add _ _ hq0, Complex.cpow_natCast, ← Complex.ofReal_cpow hq.le]
+    unfold qLaguerre terminatingBasicHypergeometric
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+      List.length_cons, List.length_nil, mul_one]
+    norm_num
+    have hv : (q : ℂ) ^ ((α : ℂ) + 1) = v := by
+      dsimp [v]
+      simpa only [Complex.ofReal_add, Complex.ofReal_one] using
+        (Complex.ofReal_cpow hq.le (α + 1)).symm
+    rw [he, neg_pow (x * (v * (q : ℂ) ^ d)) k, mul_pow x (v * (q : ℂ) ^ d) k,
+      ← Nat.choose_two_right, hv]
+    dsimp [c]
+    simp only [inv_pow]
+    have hsign : (-1 : ℂ) ^ k * (-1) ^ k = 1 := by rw [← mul_pow]; norm_num
+    linear_combination (qPochhammer v q d / qPochhammer q q d *
+      (qPochhammer ((q : ℂ) ^ d)⁻¹ q k / (qPochhammer v q k * qPochhammer q q k)) *
+        (q : ℂ) ^ k.choose 2 * (v * (q : ℂ) ^ d) ^ k * x ^ k) * hsign
+  have hfun (k : ℕ) : Set.EqOn (fun x : ℝ => (x : ℂ) ^ k * w x)
+      (fun x => ((x ^ (α + k) : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q) (Set.Ioi 0) := by
+    intro x hx
+    dsimp [w]
+    rw [Real.rpow_add hx, Real.rpow_natCast]
+    push_cast
+    ring
+  have hi (k : ℕ) : IntegrableOn (fun x : ℝ => (x : ℂ) ^ k * w x) (Set.Ioi 0) :=
+    (qLaguerre_integrable_weight hq hq1 (r := α + k)
+      (by have := Nat.cast_nonneg (α := ℝ) k; linarith)).congr_fun (hfun k).symm measurableSet_Ioi
+  have hI (i k : ℕ) : (∫ x : ℝ in Set.Ioi 0, (x : ℂ) ^ (i + k) * w x) =
+      qLaguerreMoment q (α + i) * qPochhammer (v * (q : ℂ) ^ i) q k /
+        ((v * (q : ℂ) ^ i) ^ k * (q : ℂ) ^ k.choose 2) := by
+    rw [setIntegral_congr_fun measurableSet_Ioi (hfun (i + k))]
+    change qLaguerreMoment q (α + ((i + k : ℕ) : ℝ)) = _
+    rw [show α + ((i + k : ℕ) : ℝ) = (α + i) + k by push_cast; ring,
+      qLaguerre_moment_nat hq hq1 (by have := Nat.cast_nonneg (α := ℝ) i; linarith), hpow]
+  have hterm (i d k : ℕ) : IntegrableOn
+      (fun x : ℝ => c d k * ((x : ℂ) ^ (i + k) * w x)) (Set.Ioi 0) :=
+    (hi (i + k)).const_mul _
+  have hsum (i d : ℕ) : (fun x : ℝ => (x : ℂ) ^ i * qLaguerre α q d x * w x) =
+      fun x : ℝ => ∑ k ∈ Finset.range (d + 1), c d k * ((x : ℂ) ^ (i + k) * w x) := by
+    funext x
+    rw [hpoly, Finset.mul_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [pow_add]; ring
+  have hiP (i d : ℕ) : IntegrableOn (fun x : ℝ => (x : ℂ) ^ i * qLaguerre α q d x * w x)
+      (Set.Ioi 0) := by
+    rw [hsum]; exact integrable_finsetSum _ (fun k _ => hterm i d k)
+  have hIP {i d : ℕ} (hid : i < d) :
+      (∫ x : ℝ in Set.Ioi 0, (x : ℂ) ^ i * qLaguerre α q d x * w x) = 0 := by
+    have hA : v * (q : ℂ) ^ i ≠ 0 := mul_ne_zero hv0 (pow_ne_zero _ hq0)
+    have harg : v * (q : ℂ) ^ d / (v * (q : ℂ) ^ i) = (q : ℂ) ^ (d - i) := by
+      rw [show (q : ℂ) ^ d = (q : ℂ) ^ i * (q : ℂ) ^ (d - i) by rw [← pow_add]; congr 1; omega]
+      field_simp
+    have hchu := DLMF.QHypergeometric.q_chu_vandermonde_first hA hq0 hqc d
+      (show DLMF.QHypergeometric.QDenominatorRegularThrough [v] q d by
+        simpa [DLMF.QHypergeometric.QDenominatorRegularThrough,
+          DLMF.QHypergeometric.qPochhammerList] using hvk d)
+    have hzero : qPochhammer (v / (v * (q : ℂ) ^ i)) q d = 0 := by
+      rw [show v / (v * (q : ℂ) ^ i) = ((q : ℂ) ^ i)⁻¹ by field_simp]
+      exact DLMF.QSeries.qPochhammer_recip_pow_eq_zero hq0 hid
+    rw [hzero, zero_div, harg, DLMF.QHypergeometric.qPhi_two_one_comm,
+      DLMF.QHypergeometric.qPhi_terminates (a := [v * (q : ℂ) ^ i]) (b := [v]) hq0 d] at hchu
+    simp only [DLMF.QHypergeometric.qPhiPartial, DLMF.QHypergeometric.qPhiTerm_two_one,
+      zpow_neg, zpow_natCast] at hchu
+    rw [hsum, integral_finsetSum _ (fun k _ => hterm i d k)]
+    simp_rw [integral_const_mul, hI]
+    rw [← mul_zero (qPochhammer v q d / qPochhammer q q d * qLaguerreMoment q (α + i)), ← hchu,
+      Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    have he : (v * (q : ℂ) ^ d) ^ k = (v * (q : ℂ) ^ i) ^ k * ((q : ℂ) ^ (d - i)) ^ k := by
+      rw [← mul_pow, mul_assoc, ← pow_add, show i + (d - i) = d by omega]
+    dsimp [c]
+    rw [he]
+    field_simp
+    ring_nf
+  refine ⟨hiP i d, fun hid => hIP hid⟩
+
+/-- Orthogonality of the `q`-Laguerre polynomials on `(0, ∞)`, for `-1 < α`, `0 < q`, `q < 1` and `m
+≠ n` (DLMF 18.27.16): `∫ x : ℝ in Set.Ioi 0, qLaguerre α q m x * qLaguerre α q n x * (Real.rpow
+x α : ℂ) / qPochhammerInf (-x) q = 0`. -/
+@[dlmf 18.27.E16]
+theorem qLaguerre_orthogonal {α q : ℝ} (hα : -1 < α) (hq : 0 < q) (hq1 : q < 1) {m n : ℕ}
+    (hmn : m ≠ n) :
+    ∫ x : ℝ in Set.Ioi 0, qLaguerre α q m x * qLaguerre α q n x *
+      (Real.rpow x α : ℂ) / qPochhammerInf (-x) q = 0 := by
+  let w (x : ℝ) : ℂ := ((x ^ α : ℝ) : ℂ) / qPochhammerInf (-(x : ℂ)) q
+  have hlt {a b : ℕ} (hab : a < b) :
+      (∫ x : ℝ in Set.Ioi 0, qLaguerre α q a x * qLaguerre α q b x * w x) = 0 := by
+    obtain ⟨c, hc⟩ := qLaguerre_finite_monomial_expansion (α : ℂ) q a
+    have he : (fun x : ℝ => qLaguerre α q a x * qLaguerre α q b x * w x) =
+        fun x : ℝ => ∑ k ∈ Finset.range (a + 1), c k * ((x : ℂ) ^ k * qLaguerre α q b x * w x) := by
+      funext x
+      rw [hc, Finset.sum_mul, Finset.sum_mul]
+      exact Finset.sum_congr rfl fun k _ => by ring
+    rw [he, integral_finsetSum _ (fun k _ =>
+      (qLaguerre_monomial_orthogonality hα hq hq1 k b).1.const_mul (c k))]
+    refine Finset.sum_eq_zero fun k hk => ?_
+    rw [integral_const_mul, (qLaguerre_monomial_orthogonality hα hq hq1 k b).2
+      (by have := Finset.mem_range.mp hk; omega), mul_zero]
+  have hsym : (∫ x : ℝ in Set.Ioi 0, qLaguerre α q m x * qLaguerre α q n x * w x) = 0 := by
+    rcases lt_or_gt_of_ne hmn with h | h
+    · exact hlt h
+    · rw [← hlt h]; exact integral_congr_ae (Filter.Eventually.of_forall fun x => by ring)
+  convert hsym using 1
+  congr 1
+  funext x
+  dsimp [w]
+  ring
+
+end DLMF.OrthogonalPolynomials
+end
+end

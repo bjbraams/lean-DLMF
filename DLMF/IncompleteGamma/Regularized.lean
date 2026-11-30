@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.Basic
-public import DLMF.Confluent.Continuation
-public import DLMF.Statistical.IncompleteGamma
+public import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
+public import DLMF.IncompleteGamma.Basic.Definitions
+import DLMF.Confluent.Continuation
+import DLMF.Statistical.IncompleteGamma
+import DLMF.Confluent.IncompleteGamma
 
 /-!
 # The normalized incomplete Gamma functions `P` and `Q` (DLMF §§8.2, 8.4, 8.8)
@@ -24,8 +26,6 @@ sides vanish.
   (DLMF 8.2.4).
 * `regularizedIncompleteGammaQ_eq`, `regularizedIncompleteGammaQ_eq'`:
   `Q(a,z) = Γ(a,z)/Γ(a)` for `z ≠ 0` (DLMF 8.2.4).
-* `regularizedGamma_add_regularizedIncompleteGammaQ`,
-  `regularizedGamma_add_regularizedIncompleteGammaQ'`: `P + Q = 1` (DLMF 8.2.5).
 * `tricomiIncompleteGamma_eq_regularizedGamma`: `γ*(a,z) = z^{-a} P(a,z)` (DLMF 8.2.7).
 * `regularizedGamma_add_one`, `regularizedIncompleteGammaQ_add_one`: the recurrences DLMF
   8.8.5–8.8.6.
@@ -50,22 +50,9 @@ theorem regularizedGamma_eq {a : ℂ} (ha : ∀ n : ℕ, a ≠ -n) (z : ℂ) :
     regularizedGamma a z = lowerIncompleteGamma a z / Gamma a := by
   have h := regularizedConfluent_kummer_transform a (a+1) (-z)
   rw [show a+1-a=1 by ring] at h
-  rw [regularizedGamma, lowerIncompleteGamma_eq_regularized ha, h, tricomiIncompleteGamma]
+  rw [regularizedGamma, lowerIncompleteGamma_eq_regularized ha, h,
+      Statistical.tricomiIncompleteGamma]
   field_simp [Gamma_ne_zero ha]
-
-/-- `P(a,z) + Q(a,z) = 1` for all complex `a` and `z`; stronger than DLMF 8.2.5 as formalized
-in `regularizedGamma_add_regularizedIncompleteGammaQ`, which assumes `z ≠ 0` and `a` not a
-nonpositive integer. -/
-@[dlmf 8.2.E5 "stronger than DLMF: no conditions on a, z"]
-theorem regularizedGamma_add_regularizedIncompleteGammaQ' (a z : ℂ) :
-    regularizedGamma a z + regularizedIncompleteGammaQ a z = 1 := by
-  simp [regularizedIncompleteGammaQ]
-
-/-- `P(a,z) + Q(a,z) = 1` (DLMF 8.2.5) for `z ≠ 0` and `a` not a nonpositive integer. -/
-@[dlmf 8.2.E5]
-theorem regularizedGamma_add_regularizedIncompleteGammaQ {a : ℂ} (_ha : ∀ k : ℕ, a ≠ -k)
-    {z : ℂ} (_hz : z ≠ 0) : regularizedGamma a z + regularizedIncompleteGammaQ a z = 1 :=
-  regularizedGamma_add_regularizedIncompleteGammaQ' a z
 
 /-- At nonzero arguments the continued upper regularization is the totalized quotient
 `Γ(a,z)/Γ(a)` for every complex `a`; stronger than `regularizedIncompleteGammaQ_eq`, which
@@ -97,14 +84,14 @@ formalized in `tricomiIncompleteGamma_eq_regularizedGamma`, which assumes `a` no
 integer. -/
 @[dlmf 8.2.E7 "stronger than DLMF: also at nonpositive integral a"]
 theorem tricomiIncompleteGamma_eq_regularizedGamma' (a : ℂ) {z : ℂ} (hz : z ≠ 0) :
-    tricomiIncompleteGamma a z = z ^ (-a) * regularizedGamma a z := by
+    Statistical.tricomiIncompleteGamma a z = z ^ (-a) * regularizedGamma a z := by
   rw [regularizedGamma, ← mul_assoc, cpow_neg, inv_mul_cancel₀ (cpow_ne_zero_iff.mpr (Or.inl hz)),
     one_mul]
 
 /-- `γ*(a,z) = z^{-a} P(a,z)` (DLMF 8.2.7). -/
 @[dlmf 8.2.E7]
 theorem tricomiIncompleteGamma_eq_regularizedGamma {a : ℂ} (_ha : ∀ k : ℕ, a ≠ -k) {z : ℂ}
-    (hz : z ≠ 0) : tricomiIncompleteGamma a z = z ^ (-a) * regularizedGamma a z :=
+    (hz : z ≠ 0) : Statistical.tricomiIncompleteGamma a z = z ^ (-a) * regularizedGamma a z :=
   tricomiIncompleteGamma_eq_regularizedGamma' a hz
 
 /-- `Q(a+1,z) = Q(a,z) + z^a e^{-z}/Γ(a+1)` (DLMF 8.8.6). -/

@@ -6,14 +6,19 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
-public import DLMF.OrthogonalPolynomials.Explicit
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.OrthogonalPolynomials.Explicit
 import DLMF.OrthogonalPolynomials.LaguerreSeries
 import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevIdentities
 import DLMF.OrthogonalPolynomials.Limits
-import Mathlib.Analysis.Calculus.DSlope
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Hahn.CharlierAndConnections
+import DLMF.Gamma.Asymptotics.Stirling
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # The Jacobi continuation bridge
@@ -37,14 +42,14 @@ open scoped Real Nat Topology
 
 /-- The polynomially continued Jacobi polynomial agrees with its hypergeometric quotient
 when the first parameter has real part greater than `-1`.
-Andrews–Askey–Roy, *Special Functions*, §6.3 (synopsis AAR-6.3.1–6.4.3). -/
+Andrews–Askey–Roy, *Special Functions*, §6.3. -/
 theorem jacobiExtended_eq_jacobiPolynomialP {α β : ℂ} (hα : -1 < α.re)
     (n : ℕ) (x : ℂ) : jacobiExtended α β n x = jacobiPolynomialP α β n x :=
   (jacobi_binomial_sum hα n x).symm
 
 /-- The endpoint value of the continued Jacobi polynomial, including negative integer
-parameters. Andrews–Askey–Roy, *Special Functions*, §6.3
-(synopsis AAR-6.3.1–6.4.3); Kristensson, *Second Order Differential Equations*, §5.8. -/
+parameters. Andrews–Askey–Roy, *Special Functions*, §6.3; Kristensson, *Second Order Differential
+Equations*, §5.8. -/
 theorem jacobiExtended_one (α β : ℂ) (n : ℕ) :
     jacobiExtended α β n 1 = DLMF.Hypergeometric.pochhammer (α + 1) n / n.factorial := by
   rw [jacobiExtended, Finset.sum_eq_single n]
@@ -60,7 +65,7 @@ theorem jacobiExtended_one (α β : ℂ) (n : ℕ) :
     exact False.elim (h (Finset.mem_range.mpr (Nat.lt_succ_self n)))
 
 /-- The negative endpoint value of the polynomial continuation. Andrews–Askey–Roy,
-*Special Functions*, §6.3 (synopsis AAR-6.3.1–6.4.3); Kristensson, §5.8. -/
+*Special Functions*, §6.3; Kristensson, §5.8. -/
 theorem jacobiExtended_neg_one (α β : ℂ) (n : ℕ) :
     jacobiExtended α β n (-1) =
       (-1) ^ n * DLMF.Hypergeometric.pochhammer (β + 1) n / n.factorial := by
@@ -75,7 +80,7 @@ theorem jacobiExtended_neg_one (α β : ℂ) (n : ℕ) :
     exact False.elim (h (Finset.mem_range.mpr (Nat.zero_lt_succ n)))
 
 /-- Reflection interchanges the Jacobi parameters throughout their polynomial continuation.
-Andrews–Askey–Roy, *Special Functions*, §6.3 (synopsis AAR-6.3.1–6.4.3);
+Andrews–Askey–Roy, *Special Functions*, §6.3;
 Kristensson, §5.8. -/
 theorem jacobiExtended_neg (α β : ℂ) (n : ℕ) (z : ℂ) :
     jacobiExtended α β n (-z) = (-1) ^ n * jacobiExtended β α n z := by
@@ -177,7 +182,7 @@ theorem jacobiExtended_eq_finite_sum (α β : ℂ) (n : ℕ) (x : ℂ) :
 
 /-- The highest derivative records `n!` times the leading coefficient of the polynomial
 continuation, including its degree-degenerate parameters. Andrews–Askey–Roy,
-*Special Functions*, §6.3 (synopsis AAR-6.3.1–6.4.3); Kristensson, §5.8. -/
+*Special Functions*, §6.3; Kristensson, §5.8. -/
 theorem iteratedDeriv_jacobiExtended_self (α β : ℂ) (n : ℕ) (z : ℂ) :
     iteratedDeriv n (jacobiExtended α β n) z =
       DLMF.Hypergeometric.pochhammer ((n : ℂ) + α + β + 1) n / (2 : ℂ) ^ n := by
@@ -199,7 +204,7 @@ theorem iteratedDeriv_jacobiExtended_self (α β : ℂ) (n : ℕ) (z : ℂ) :
     ring
 
 /-- The denominator-cleared Jacobi recurrence holds at every complex parameter pair.
-Andrews–Askey–Roy, *Special Functions*, §6.3 (synopsis AAR-6.3.1–6.4.3);
+Andrews–Askey–Roy, *Special Functions*, §6.3;
 Kristensson, §5.8. Consecutive indices start at one in the central term. -/
 theorem jacobiExtended_recurrence (α β : ℂ) (n : ℕ) (z : ℂ) :
     2 * (n + 2 : ℂ) * (n + α + β + 2) * (2 * n + α + β + 2) *
@@ -336,7 +341,7 @@ end JacobiBesselLimit
 set_option maxHeartbeats 800000 in
 /-- Mehler–Heine uniformly on every compact complex set, including exceptional Jacobi
 parameters and the zero Bessel argument. Andrews–Askey–Roy, *Special Functions*,
-Theorem 4.11.6, p. 220 (synopsis AAR-4.11.1–4.11.8). The regularized `₀F₁` is the
+Theorem 4.11.6, p. 220. The regularized `₀F₁` is the
 entire normalized Bessel function, so no quotient at zero or pole parameter is totalized. -/
 theorem jacobiExtended_mehler_heine_uniform_cos (α β : ℝ) :
     TendstoLocallyUniformly
@@ -424,8 +429,7 @@ theorem jacobiExtended_mehler_heine_uniform_cos (α β : ℝ) :
 
 set_option maxHeartbeats 800000 in
 /-- The polynomial endpoint scaling has the same locally uniform Mehler–Heine limit.
-Andrews–Askey–Roy, *Special Functions*, Theorem 4.11.6, p. 220
-(synopsis AAR-4.11.1–4.11.8). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 4.11.6, p. 220. -/
 theorem jacobiExtended_mehler_heine_uniform_quadratic (α β : ℝ) :
     TendstoLocallyUniformly
       (fun (n : ℕ) (z : ℂ) => (Real.rpow (n : ℝ) (-α) : ℂ) *

@@ -6,10 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
-public import Mathlib.Analysis.SpecialFunctions.PolarCoord
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.MeasureTheory.Integral.Gamma
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.PolarCoord
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.MeasureTheory.Integral.Gamma
 
 /-!
 # Canonical saddle contours and symmetries

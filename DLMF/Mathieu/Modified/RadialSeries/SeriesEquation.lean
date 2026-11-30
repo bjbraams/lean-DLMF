@@ -6,7 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Mathieu.Modified.CrossSeries
-public import ToMathlib.Analysis.SpecialFunctions.Bessel
+import ToMathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Mathieu.Noninteger.Fourier
+import DLMF.Mathieu.Noninteger.Eigenfunctions
+import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMFMathlib.Analysis.Complex.ParameterContinuity
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.Order.Interval.Finset.Box
+import DLMF.Bessel.Basic.RegularizedSeries
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Convergent Bessel series for the modified Mathieu equation
@@ -554,9 +565,17 @@ theorem norm_le_factorial_of_besselRec {u : ℤ → ℂ} {ν w : ℂ} {C U : ℝ
 @[expose]
 def besselJExpNegSeq (h z : ℂ) : ℤ → ℂ := fun k => besselJExp k h (-z)
 
+/-- The terms of `besselJExpNegSeq`. -/
+theorem besselJExpNegSeq_apply (h z : ℂ) (k : ℤ) :
+    besselJExpNegSeq h z k = besselJExp k h (-z) := rfl
+
 /-- `k ↦ 𝒞^{(j)}_{ν+k}(h e^z)`. -/
 @[expose]
 def mathieuCylExpSeq (j : ℕ) (ν h z : ℂ) : ℤ → ℂ := fun k => mathieuCylExp j (ν + k) h z
+
+/-- The terms of `mathieuCylExpSeq`. -/
+theorem mathieuCylExpSeq_apply (j : ℕ) (ν h z : ℂ) (k : ℤ) :
+    mathieuCylExpSeq j ν h z k = mathieuCylExp j (ν + k) h z := rfl
 
 /-- For `1 ≤ j ≤ 4` and `h ≠ 0`, `z ↦ 𝒞^{(j)}_μ(h e^z)` is continuous. -/
 private lemma continuous_mathieuCylExp (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4) (μ : ℂ) {h : ℂ}
@@ -686,6 +705,11 @@ private lemma hasDerivAt_crossTerm (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4)
 @[expose]
 def crossSeries (j : ℕ) (ν h : ℂ) (c : ℤ → ℂ) (α β : ℤ) (z : ℂ) : ℂ :=
   ∑' ℓ, crossTerm c (besselJExpNegSeq h z) (mathieuCylExpSeq j ν h z) α β ℓ
+
+/-- The defining formula of `crossSeries`. -/
+theorem crossSeries_def (j : ℕ) (ν h : ℂ) (c : ℤ → ℂ) (α β : ℤ) (z : ℂ) :
+    crossSeries j ν h c α β z =
+      ∑' ℓ, crossTerm c (besselJExpNegSeq h z) (mathieuCylExpSeq j ν h z) α β ℓ := rfl
 
 /-- Under factorial decay of the coefficients `c`, the cross-product series `F_{α,β}(z)`
 converges (to its `tsum`). -/

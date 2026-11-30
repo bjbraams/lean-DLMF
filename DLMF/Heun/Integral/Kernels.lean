@@ -5,9 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Hypergeometric.Riemann
+public import DLMF.Heun.Basic.Definitions
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.CosSqChainRule
-
-public import DLMF.Heun.Integral.Quadratures
+import DLMF.Heun.KernelExamples
+import DLMF.Heun.IntegralPath
+import DLMFMathlib.Analysis.Calculus.Deriv.CompCurve
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Separable Heun kernels and type-II integral equations
@@ -199,7 +203,7 @@ all `z` near `ζ` (branches continued along `C`, principal at the start). -/
 @[dlmf 31.10.E10, dlmf 31.10.E1]
 theorem heun_integralEquation_example₁ (hF : α + β + 1 = γ + δ + ε) (ha : 1 < ‖a‖)
     (hγ : 0 < γ.re) (hδ : 0 < δ.re) (σ : ℂ) {ζ : ℝ} (hζ : ζ ∈ Ioo (0 : ℝ) 1)
-    (ha1 : 1 - ζ < ‖a - 1‖) (hε : ε = heunEpsilon α β γ δ) {qm : ℂ}
+    (ha1 : 1 - ζ < ‖a - 1‖) {qm : ℂ}
     (hm : IsHeunEigenvalue01 a qm α β γ δ) :
     ∃ κ : ℂ, ∀ᶠ z in 𝓝 (ζ : ℂ),
       continuedPathIntegral (pochhammerLoop 0 1 ζ)
@@ -288,7 +292,6 @@ theorem heun_kernel_example₂_pde' (hF : α + β + 1 = γ + δ + ε)  (ha1 : a 
   field_simp
   ring
 
-set_option linter.unusedVariables false in
 /-- DLMF 31.10.11 (Example 2): the kernel
 `𝒦(z, t) = (zt - a)^{1/2-δ-σ} (zt/a)^{-1/2+δ+σ-α}
 ₂F₁(1/2-δ-σ+α, 3/2-δ-σ+α-γ; α-β+1; a/(zt)) · g((z-a)(t-a)/((1-a)(zt-a)))` with `g` the

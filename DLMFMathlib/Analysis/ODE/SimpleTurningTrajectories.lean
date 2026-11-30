@@ -5,19 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.TurningPointCoordinates
+import DLMFMathlib.Analysis.ODE.TurningPointCoordinates
 public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreen
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Principal trajectories from a simple analytic turning point
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §11.1,
-pp. 503–504, synopsis O-13.08. A principal trajectory is an actual regular
+pp. 503–504. A principal trajectory is an actual regular
 curve along which `f(z) dz²` is negative real. The local analytic Liouville
 coordinate gives all three outgoing arcs, and maximal trajectories have no
 crossings or regular interior endpoints.
@@ -138,7 +136,7 @@ theorem cube_im_eq_zero_and_re_nonpos_iff (v : ℂ) :
 /-- All three outgoing principal arcs in an actual analytic inverse coordinate. Their
 initial directions differ by `2π/3`, and their quadratic-differential tangent values
 are exactly `-t`, so no unspecified level curves are hidden in the conclusion.
-Olver, Chapter 13, (11.05), synopsis O-13.08. -/
+Olver, Chapter 13, (11.05). -/
 theorem exists_three_principal_arcs {f : ℂ → ℂ} {z₀ d : ℂ}
     (hf : AnalyticAt ℂ f z₀) (hzero : f z₀ = 0) (hne : deriv f z₀ ≠ 0)
     (hd : d ^ 3 = deriv f z₀) :
@@ -238,7 +236,7 @@ theorem exists_three_principal_arcs {f : ℂ → ℂ} {z₀ d : ℂ}
 
 /-- Principal trajectories cannot cross themselves, and two maximal trajectories which
 meet at an ordinary point coincide. Their only new interior accumulation endpoint is the
-turning point. Olver, Chapter 13, §11.1, synopsis O-13.08. -/
+turning point. Olver, Chapter 13, §11.1. -/
 theorem principal_trajectories_no_crossing {D : Set ℂ} (hD : IsOpen D)
     (hsc : IsSimplyConnected D) {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f D)
     {z₀ : ℂ} (hz₀ : z₀ ∈ D) (hzero : f z₀ = 0) (hsimple : deriv f z₀ ≠ 0)
@@ -254,7 +252,7 @@ theorem principal_trajectories_no_crossing {D : Set ℂ} (hD : IsOpen D)
 adjacent principal domains, and the normalized analytic branch amplitudes, phases and
 control primitives. Other principal components away from the turning point may exist;
 only the three incident domains are locally asserted to cover the cut complement.
-Olver, Chapter 13, §11.1–11.2, pp. 503–505, synopsis O-13.08. -/
+Olver, Chapter 13, §11.1–11.2, pp. 503–505. -/
 theorem exists_three_principal_branch_domains {D : Set ℂ} (hD : IsOpen D)
     (hsc : IsSimplyConnected D) {f g : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f D) (hg : AnalyticOnNhd ℂ g D)

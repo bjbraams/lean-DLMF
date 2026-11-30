@@ -6,9 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.NormsAndKernels
-public import Mathlib.MeasureTheory.Measure.Sum
-public import Mathlib.Topology.Order.LiminfLimsup
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Summable perturbations of constant Jacobi coefficients
@@ -29,9 +26,9 @@ namespace DLMF.OrthogonalPolynomials
 
 /-- Summable Jacobi recurrence perturbations give the absolutely continuous interior
 measure and the almost-everywhere Szegő limsup. Andrews–Askey–Roy,
-*Special Functions*, Theorem 6.6.2 (synopsis AAR-6.5.1–6.6.2). -/
+*Special Functions*, Theorem 6.6.2. -/
 theorem exists_density_of_summable_recurrence_perturbation
-    (μ : Measure ℝ) [IsFiniteMeasure μ] (p : ℕ → ℝ[X])
+    (μ : Measure ℝ) (p : ℕ → ℝ[X])
     (hp : IsOrthogonalPolynomials μ p) (A B C : ℕ → ℝ)
     (hA : ∀ n : ℕ, 0 < A n) (hC : ∀ n : ℕ, 0 < C (n + 1))
     (hzero : p 1 = (Polynomial.C (A 0) * X + Polynomial.C (B 0)) * p 0)

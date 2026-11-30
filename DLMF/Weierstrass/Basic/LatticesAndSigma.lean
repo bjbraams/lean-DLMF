@@ -6,13 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Weierstrass.Basic.Functions
-public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-public import Mathlib.Analysis.Meromorphic.NormalForm
-public import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
-public import Mathlib.Analysis.Normed.Module.Connected
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
-public import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
-public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
+public import TauCeti.Analysis.SpecialFunctions.Elliptic.WeierstrassZeta
 
 /-!
 # Weierstrass lattices, zeta and sigma functions
@@ -41,16 +38,19 @@ parity, analyticity, zeros and poles, and the relations with `℘`.
   with residue `1`, those of `℘` double with residue `0`.
 * `exists_weierstrassSigma_add_mem`: quasi-periodicity of `σ` along lattice vectors with an
   unspecified constant.
+* `deriv_weierstrassSigma_eq_mul`: `σ' = ζ σ` off the lattice.
+* `weierstrassZeta_eq_periodPair_weierstrassZeta`: `weierstrassZeta L` is TauCeti's
+  `PeriodPair.weierstrassZeta`.
 
 ## Implementation notes
 
-At lattice points the summands of the `ζ` series take Lean's totalized values.
+At lattice points the summands of the `ζ` series take Lean's totalized values. The convergence,
+parity and derivative of `ζ` are derived from TauCeti's `PeriodPair.weierstrassZeta` API through
+the bridge `weierstrassZeta_eq_periodPair_weierstrassZeta`; `σ` has no TauCeti counterpart.
 
 ## References
 
 Source references are collected in `DLMF.Weierstrass.Basic`.
-
-* `deriv_weierstrassSigma_eq_mul`: `σ' = ζ σ` off the lattice.
 -/
 
 public section
@@ -75,11 +75,11 @@ theorem mem_lattice_iff {z : ℂ} : z ∈ H.lattice ↔ ∃ m n : ℤ, z = 2 * m
   · rintro ⟨m, n, rfl⟩; exact ⟨m, n, by simp; ring⟩
   · rintro ⟨m, n, rfl⟩; exact ⟨m, n, by simp; ring⟩
 
-/-- Formula under the stated hypotheses: `2 * H.ω₁ ∈ H.lattice`. -/
+/-- The full period `2ω_1` lies in the lattice `𝕃` (DLMF §23.2(i)). -/
 theorem two_mul_ω₁_mem : 2 * H.ω₁ ∈ H.lattice := H.periodPair.ω₁_mem_lattice
-/-- Formula under the stated hypotheses: `2 * H.ω₃ ∈ H.lattice`. -/
+/-- The full period `2ω_3` lies in the lattice `𝕃` (DLMF §23.2(i)). -/
 theorem two_mul_ω₃_mem : 2 * H.ω₃ ∈ H.lattice := H.periodPair.ω₂_mem_lattice
-/-- Formula under the stated hypotheses: `2 * H.ω₂ ∈ H.lattice`. -/
+/-- The full period `2ω_2 = -2ω_1 - 2ω_3` lies in the lattice `𝕃` (DLMF §23.2(i)). -/
 theorem two_mul_ω₂_mem : 2 * H.ω₂ ∈ H.lattice := by
   have : 2 * H.ω₂ = -(2 * H.ω₁) - 2 * H.ω₃ := by simp [ω₂]; ring
   rw [this]
@@ -217,33 +217,19 @@ theorem weierstrassZeta_summand_eq (z w : ℂ) (hw : w ≠ 0) (hz : z ≠ w) :
   field_simp
   ring
 
-/-- Locally uniform bound for the zeta summand: `‖z²/(w²(z-w))‖ ≤ 2r²‖w‖⁻³`. -/
-private lemma norm_weierstrassZeta_summand_le (r : ℝ) (hr : 0 < r) (s : ℂ) (hs : ‖s‖ < r) (l : ℂ)
-    (h : 2 * r ≤ ‖l‖) :
-    ‖1 / (s - l) + 1 / l + s / l ^ 2‖ ≤ 2 * r ^ 2 * ‖l‖ ^ (-3 : ℝ) := by
-  have hl : 0 < ‖l‖ := by linarith
-  have hl0 : l ≠ 0 := norm_pos_iff.mp hl
-  have hsl : s ≠ l := by rintro rfl; linarith
-  have hsl' : ‖l‖ / 2 ≤ ‖s - l‖ := by
-    rw [norm_sub_rev]; exact .trans (by linarith) (norm_sub_norm_le l s)
-  rw [weierstrassZeta_summand_eq s l hl0 hsl, norm_div, norm_mul, norm_pow, norm_pow,
-    Real.rpow_neg hl.le]
-  have h1 : ‖s‖ ^ 2 ≤ r ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hs.le 2
-  calc ‖s‖ ^ 2 / (‖l‖ ^ 2 * ‖s - l‖) ≤ r ^ 2 / (‖l‖ ^ 2 * (‖l‖ / 2)) := by
-        gcongr
-    _ = 2 * r ^ 2 * (‖l‖ ^ 3)⁻¹ := by field_simp
-    _ = _ := by norm_cast
+/-- The DLMF zeta series agrees with TauCeti's `PeriodPair.weierstrassZeta`, with the same
+totalization at lattice points. -/
+theorem weierstrassZeta_eq_periodPair_weierstrassZeta (L : PeriodPair) :
+    weierstrassZeta L = L.weierstrassZeta := by
+  funext z
+  exact (L.hasSum_weierstrassZeta z).tsum_eq
 
 /-- `ζ` is odd (DLMF §23.2(ii)). -/
 @[dlmf 23.2.ii]
 theorem weierstrassZeta_neg (L : PeriodPair) (z : ℂ) :
     weierstrassZeta L (-z) = -weierstrassZeta L z := by
-  simp only [weierstrassZeta]
-  rw [← (Equiv.neg L.lattice).tsum_eq, ← tsum_neg]
-  refine tsum_congr fun l => ?_
-  simp only [Equiv.neg_apply, NegMemClass.coe_neg]
-  rw [show -z - -(l : ℂ) = -(z - l) by ring, div_neg, div_neg, neg_sq]
-  ring
+  rw [weierstrassZeta_eq_periodPair_weierstrassZeta]
+  exact L.weierstrassZeta_neg z
 
 /-- `σ` is odd (DLMF §23.2(ii)). -/
 @[dlmf 23.2.ii]
@@ -270,11 +256,8 @@ totalized summands at lattice points), DLMF §23.2(ii). -/
 theorem hasSumLocallyUniformly_weierstrassZeta (L : PeriodPair) :
     HasSumLocallyUniformly (fun (l : L.lattice) (z : ℂ) ↦ 1 / (z - l) + 1 / l + z / l ^ 2)
       (weierstrassZeta L) := by
-  refine L.hasSumLocallyUniformly_aux (u := (2 * · ^ 2 * ‖·‖ ^ (-3 : ℝ))) _
-    (fun _ _ ↦ (ZLattice.summable_norm_rpow _ _ (by simp; norm_num)).mul_left _) fun r hr ↦
-    Filter.eventually_atTop.mpr ⟨2 * r, ?_⟩
-  rintro _ h s hs l rfl
-  exact norm_weierstrassZeta_summand_le r hr s hs l h
+  rw [weierstrassZeta_eq_periodPair_weierstrassZeta]
+  exact L.hasSumLocallyUniformly_weierstrassZeta
 
 section Sigma
 open Filter Topology
@@ -318,6 +301,10 @@ private lemma norm_elementary_factor_sub_one_le {u : ℂ} (hu : ‖u‖ ≤ 1 / 
 @[expose]
 noncomputable def weierstrassSigmaFactor (l z : ℂ) : ℂ :=
     (1 - z / l) * cexp (z / l + z ^ 2 / (2 * l ^ 2))
+
+/-- The defining equation of `weierstrassSigmaFactor`. -/
+theorem weierstrassSigmaFactor_def (l z : ℂ) :
+    weierstrassSigmaFactor l z = (1 - z / l) * cexp (z / l + z ^ 2 / (2 * l ^ 2)) := rfl
 
 /-- Bound for the Weierstrass factor of `σ` on `‖z‖ < r` when `‖l‖ ≥ 2r`. -/
 private lemma norm_weierstrassSigmaFactor_sub_one_le {r : ℝ} {l z : ℂ} (hz : ‖z‖ < r)
@@ -426,57 +413,19 @@ theorem multipliable_weierstrassSigma (L : PeriodPair) (z : ℂ) :
   ((hasProdLocallyUniformlyOn_weierstrassSigmaFactor L (r := ‖z‖ + 1)).hasProd
     (by simp)).multipliable
 
-/-- Differentiability throughout the specified domain: `DifferentiableOn ℂ (fun z : ℂ ↦ 1 / (z -
-l) + 1 / l + z / l ^ 2) L.latticeᶜ`. -/
-private lemma differentiableOn_weierstrassZeta_summand (L : PeriodPair) (l : L.lattice) :
-    DifferentiableOn ℂ (fun z : ℂ ↦ 1 / (z - l) + 1 / l + z / l ^ 2) L.latticeᶜ := by
-  intro z hz
-  have : z - l ≠ 0 := sub_ne_zero.mpr fun h => hz (h ▸ l.2)
-  have h : DifferentiableAt ℂ (fun w : ℂ ↦ 1 / (w - l) + 1 / l + w / l ^ 2) z := by
-    fun_prop (disch := exact this)
-  exact h.differentiableWithinAt
-
 /-- `ζ` is differentiable off the lattice (DLMF §23.2(ii)). -/
 @[dlmf 23.2.ii]
 theorem differentiableOn_weierstrassZeta (L : PeriodPair) :
-    DifferentiableOn ℂ (weierstrassZeta L) L.latticeᶜ :=
-  TendstoLocallyUniformlyOn.differentiableOn
-    (hasSumLocallyUniformly_weierstrassZeta L).hasSumLocallyUniformlyOn
-    (.of_forall fun _ ↦ .fun_sum fun l _ ↦ differentiableOn_weierstrassZeta_summand L l)
-    L.isClosed_lattice.isOpen_compl
+    DifferentiableOn ℂ (weierstrassZeta L) L.latticeᶜ := by
+  rw [weierstrassZeta_eq_periodPair_weierstrassZeta]
+  exact L.differentiableOn_weierstrassZeta
 
 /-- DLMF 23.2.7: `℘(z) = -ζ'(z)` for `z ∉ 𝕃`. -/
 @[dlmf 23.2.E7]
 theorem hasDerivAt_weierstrassZeta (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
     HasDerivAt (weierstrassZeta L) (-℘[L] z) z := by
-  have hU : IsOpen (L.latticeᶜ : Set ℂ) := L.isClosed_lattice.isOpen_compl
-  have hd := (differentiableOn_weierstrassZeta L).differentiableAt (hU.mem_nhds hz)
-  convert hd.hasDerivAt using 1
-  have hT : TendstoLocallyUniformlyOn
-      (fun (s : Finset L.lattice) (w : ℂ) ↦ ∑ l ∈ s, (1 / (w - l) + 1 / l + w / l ^ 2))
-      (weierstrassZeta L) Filter.atTop L.latticeᶜ :=
-    (hasSumLocallyUniformly_weierstrassZeta L).hasSumLocallyUniformlyOn
-  have hD := (TendstoLocallyUniformlyOn.deriv hT (.of_forall fun s ↦ .fun_sum fun l _ ↦
-    differentiableOn_weierstrassZeta_summand L l) hU).tendsto_at hz
-  have hS : HasSum (fun l : L.lattice ↦ -(1 / (z - l) ^ 2 - 1 / l ^ 2)) (-℘[L] z) :=
-    (L.hasSum_weierstrassP z).neg
-  refine (tendsto_nhds_unique hD ?_).symm
-  have hS' : Filter.Tendsto (fun s : Finset L.lattice ↦ ∑ l ∈ s, -(1 / (z - l) ^ 2 - 1 / l ^ 2))
-      Filter.atTop (nhds (-℘[L] z)) := hS
-  · refine hS'.congr' (Filter.Eventually.of_forall fun s => ?_)
-    simp only [Function.comp_apply]
-    rw [deriv_fun_sum fun l _ =>
-      (differentiableOn_weierstrassZeta_summand L l).differentiableAt (hU.mem_nhds hz)]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    have hzl : z - l ≠ 0 := sub_ne_zero.mpr fun h => hz (h ▸ l.2)
-    have : HasDerivAt (fun w : ℂ ↦ 1 / (w - l) + 1 / l + w / l ^ 2)
-        (-(1 / (z - l) ^ 2 - 1 / l ^ 2)) z := by
-      have h1 := ((hasDerivAt_id z).sub_const (l : ℂ)).inv hzl
-      have h2 := (hasDerivAt_id z).div_const ((l : ℂ) ^ 2)
-      convert (h1.add_const (1 / (l : ℂ))).add h2 using 1
-      · ext w; simp [one_div]
-      · simp only [id, one_div]; ring
-    exact this.deriv.symm
+  rw [weierstrassZeta_eq_periodPair_weierstrassZeta]
+  exact L.hasDerivAt_weierstrassZeta hz
 
 /-- `σ` is entire (DLMF §23.2(ii)). -/
 @[dlmf 23.2.ii]
@@ -582,7 +531,7 @@ theorem analyticAt_weierstrassZeta_sub (L : PeriodPair) {w : ℂ} (hw : w ∈ L.
     have hlw : (l : ℂ) ≠ w := by
       rintro hl; rw [hl] at h; linarith [le_max_right (2 * r) (‖w‖ + 1)]
     simp only [hg, hlw, ite_false]
-    exact norm_weierstrassZeta_summand_le r hr s hs l ((le_max_left _ _).trans h)
+    exact PeriodPair.weierstrassZeta_bound hs ((le_max_left _ _).trans h)
   have hdiff : DifferentiableOn ℂ (∑' l, g l ·) ((L.lattice : Set ℂ) \ {w})ᶜ := by
     refine TendstoLocallyUniformlyOn.differentiableOn hloc.hasSumLocallyUniformlyOn
       (.of_forall fun _ ↦ .fun_sum fun l _ ↦ ?_) hU

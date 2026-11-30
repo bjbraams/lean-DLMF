@@ -5,8 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.Identities.AdditionAndLanden
+public import Mathlib.NumberTheory.ModularForms.DedekindEta
+public import DLMF.Theta.Basic.Definitions
+import DLMF.Theta.Identities.AdditionAndLanden
 import DLMFMathlib.Analysis.Calculus.Deriv.Parity
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Theta.Products.InfiniteProducts
+import DLMF.Theta.SeriesAndZeros
+import DLMF.Theta.Basic.Analytic
+import DLMF.Theta.Basic.Periodicity
+import DLMF.Theta.Basic.Series
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta derivatives and transformations of the lattice parameter
@@ -156,11 +165,6 @@ theorem jacobiThetaTwoTau_add_mul_jacobiThetaFourTau_sub (u v τ : ℂ) (hτ : 0
   have hε : cexp (π * I / 4) ^ 2 ≠ 0 := pow_ne_zero _ (exp_ne_zero _)
   apply mul_left_cancel₀ hε
   linear_combination h
-
-/-- The derivative at zero of an even complex function vanishes. -/
-theorem deriv_zero_of_even {f : ℂ → ℂ} (_hf : Differentiable ℂ f) (he : ∀ z, f (-z) = f z) :
-    deriv f 0 = 0 :=
-  deriv_zero_of_eventually_even (Eventually.of_forall he)
 
 /-! ### §20.7(vii) Derivatives of ratios of theta functions -/
 

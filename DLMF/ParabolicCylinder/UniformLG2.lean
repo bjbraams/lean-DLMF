@@ -7,9 +7,10 @@ module -- shake: keep-all
 
 public import DLMF.ParabolicCylinder.UniformLG2.NegativeParameterEstimates
 public import DLMF.ParabolicCylinder.UniformLG2.PositiveParameterEstimates
+public import DLMF.ParabolicCylinder.UniformLG2.BarPolynomials
 public import DLMF.ParabolicCylinder.UniformLG2.ExpansionAlgebra
 public import DLMF.ParabolicCylinder.UniformLG2.UniformExpansions
-
+public import DLMF.ParabolicCylinder.UniformLG2.PositiveAmplitudes
 /-!
 # Uniform expansions of parabolic cylinder functions: second stage
 

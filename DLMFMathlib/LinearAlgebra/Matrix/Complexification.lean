@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Data.Complex.BigOperators
-import Mathlib.Tactic.Ring
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Basic.Complex.BigOperators
 
 /-!
 # Trace identities for complexified real matrices

@@ -5,13 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.Classical
-public import Mathlib.Topology.UniformSpace.UniformConvergence
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.Basic.Classical
 import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
+import DLMF.OrthogonalPolynomials.Series.HermiteGenerating
 import DLMF.OrthogonalPolynomials.BoundsZeros.PointwiseAndZeroBounds
-import Mathlib.Analysis.Normed.Group.FunctionSeries
-import Mathlib.Tactic
+import DLMF.OrthogonalPolynomials.BoundsZeros.PointwiseBounds
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Gegenbauer Poisson generating functions and uniform convergence

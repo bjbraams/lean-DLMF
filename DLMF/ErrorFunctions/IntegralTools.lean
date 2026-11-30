@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.BoundsAsymptotics
+public import DLMF.ErrorFunctions.Basic.Functions
+import TauCeti.Analysis.SpecialFunctions.Beta.Basic
+import DLMF.ErrorFunctions.BoundsAsymptotics.FresnelRemainders
+import DLMF.ErrorFunctions.AnalyticProperties
+import DLMF.ErrorFunctions.Basic.Properties
 
 /-!
 # Tools for the integral representations of DLMF §§7.7 and 7.14
@@ -67,51 +71,16 @@ theorem ErrorFunctionIntegrals.shift_mem_open {z : ℂ} (hz : |arg z| ≤ π/4) 
     rw [this]; positivity
   exact ⟨fun h => by rw [h] at hr; simp at hr, ErrorFunctionIntegrals.abs_arg_lt_of_re_sq hr hr2⟩
 
-/-- Integrability of `t^{k-1/2}/(t²+1)` on `(0, ∞)` for `k ∈ {0, 1}`. -/
+/-- Integrability of `t^{k-1/2}/(t²+1)` on `(0, ∞)` for `k ∈ {0, 1}`, a case of TauCeti's
+`TauCeti.integrableOn_rpow_div_sq_add_sq`. -/
 theorem ErrorFunctionIntegrals.integrableOn_rpow_div (k : ℕ) (hk : k ≤ 1) :
     IntegrableOn (fun t : ℝ => t ^ ((k:ℝ) - 1/2) / (t^2+1)) (Ioi 0) := by
-  have hs : Ioi (0:ℝ) = Ioc 0 1 ∪ Ioi 1 := (Ioc_union_Ioi_eq_Ioi zero_le_one).symm
-  rw [hs]
   have hk' : (k:ℝ) ≤ 1 := by exact_mod_cast hk
   have hk0 : (0:ℝ) ≤ k := Nat.cast_nonneg k
-  refine IntegrableOn.union ?_ ?_
-  · have hi : IntegrableOn (fun t : ℝ => t ^ (-(1/2):ℝ)) (Ioc 0 1) := by
-      have := (intervalIntegral.integrableOn_Ioo_rpow_iff (s := -(1/2)) zero_lt_one).2
-        (by norm_num)
-      exact this.congr_set_ae Ioo_ae_eq_Ioc.symm
-    refine hi.mono' ?_ ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall
-      fun t ht => ?_))
-    · refine ContinuousOn.aestronglyMeasurable (fun t ht => ?_) measurableSet_Ioc
-      exact ((Real.continuousAt_rpow_const _ _ (Or.inl ht.1.ne')).div (by fun_prop)
-        (by positivity)).continuousWithinAt
-    · have ht0 : 0 < t := ht.1
-      rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-      calc t ^ ((k:ℝ) - 1/2) / (t^2+1) ≤ t ^ ((k:ℝ) - 1/2) / 1 := by
-            gcongr; nlinarith
-        _ ≤ t ^ (-(1/2):ℝ) := by
-            rw [div_one]
-            exact Real.rpow_le_rpow_of_exponent_ge ht0 ht.2 (by linarith)
-  · have hi : IntegrableOn (fun t : ℝ => t ^ (-(3/2):ℝ)) (Ioi 1) :=
-      (integrableOn_Ioi_rpow_iff zero_lt_one).2 (by norm_num)
-    refine hi.mono' ?_ ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall
-      fun t ht => ?_))
-    · refine ContinuousOn.aestronglyMeasurable (fun t ht => ?_) measurableSet_Ioi
-      have ht0 : (0:ℝ) < t := lt_trans zero_lt_one ht
-      exact ((Real.continuousAt_rpow_const _ _ (Or.inl ht0.ne')).div (by fun_prop)
-        (by positivity)).continuousWithinAt
-    · have ht1 : (1:ℝ) < t := ht
-      have ht0 : (0:ℝ) < t := by linarith
-      rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-      have e : t ^ (-(3/2):ℝ) = t ^ ((k:ℝ) - 1/2) * (t ^ ((1:ℝ) - k) / t^2) := by
-        rw [mul_div_assoc', ← Real.rpow_add ht0, ← Real.rpow_natCast t 2, ← Real.rpow_sub ht0]
-        congr 1; push_cast; ring
-      rw [e, div_eq_mul_inv]
-      gcongr
-      have h1 : 1 ≤ t ^ ((1:ℝ) - k) := Real.one_le_rpow ht1.le (by linarith)
-      rw [le_div_iff₀ (by positivity)]
-      calc (t^2+1)⁻¹ * t^2 ≤ 1 := by
-            rw [inv_mul_le_iff₀ (by positivity)]; linarith
-        _ ≤ _ := h1
+  have h := TauCeti.integrableOn_rpow_div_sq_add_sq (s := (k:ℝ) + 1/2) (by linarith)
+    (by linarith) one_ne_zero
+  rw [show (k:ℝ) + 1/2 - 1 = (k:ℝ) - 1/2 by ring, one_pow] at h
+  exact h
 
 /-- **DLMF 7.7.10–7.7.11 on the closed sector** `|arg z| ≤ π/4` (including `z = 0`): the open-sector
 Laplace forms `FresnelAuxiliary.laplace_open` extend by continuity along `z + ε`, `ε → 0⁺`. -/

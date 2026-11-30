@@ -5,10 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.Analytic.Binomial
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Pochhammer symbols and elementary finite-product identities
@@ -20,6 +17,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 ## Main results
 
 * `pochhammer_zero`, `pochhammer_succ`: `(a)_0 = 1` and `(a)_{n+1} = (a)_n (a + n)`, DLMF 5.2.4.
+* `conj_pochhammer`: `conj((a)_n) = (conj a)_n`.
 * `pochhammer_neg_nat_eq_zero`: vanishing at negative integers, DLMF 5.2.7.
 * `pochhammer_add`, `pochhammer_add_eq_sum`: concatenation and the binomial theorem for rising
   factorials.
@@ -39,18 +37,28 @@ namespace DLMF.Hypergeometric
 abbrev pochhammer (a : ℂ) (n : ℕ) : ℂ :=
   (ascPochhammer ℂ n).eval a
 
-/-- Identity under the stated parameter and domain assumptions: `pochhammer a 0 = 1`. -/
+/-- The defining equation of `pochhammer`. -/
+theorem pochhammer_def (a : ℂ) (n : ℕ) :
+    pochhammer a n = ((ascPochhammer ℂ n).eval a : ℂ) := rfl
+
+/-- `(a)₀ = 1`, DLMF 5.2.4. -/
 @[dlmf 5.2.E4]
 theorem pochhammer_zero (a : ℂ) : pochhammer a 0 = 1 := by simp [pochhammer]
 
 /-- `(a)₁ = a`. -/
 theorem pochhammer_one (a : ℂ) : pochhammer a 1 = a := by simp [pochhammer]
 
-/-- Identity under the stated parameter and domain assumptions:
-`pochhammer a (n + 1) = pochhammer a n * (a + n)`. -/
+/-- The recurrence `(a)ₙ₊₁ = (a)ₙ (a + n)`, DLMF 5.2.4. -/
 @[dlmf 5.2.E4]
 theorem pochhammer_succ (a : ℂ) (n : ℕ) : pochhammer a (n + 1) = pochhammer a n * (a + n) :=
   ascPochhammer_succ_eval n a
+
+open scoped ComplexConjugate in
+/-- Complex conjugation commutes with the Pochhammer symbol: `conj((a)_n) = (conj a)_n`. -/
+theorem conj_pochhammer (a : ℂ) (n : ℕ) : conj (pochhammer a n) = pochhammer (conj a) n := by
+  induction n with
+  | zero => simp [pochhammer_zero]
+  | succ n ih => rw [pochhammer_succ, pochhammer_succ, map_mul, ih, map_add, map_natCast]
 
 /-- `(1)ₙ = n!`. -/
 theorem pochhammer_nat_one (n : ℕ) : pochhammer (1 : ℂ) n = n ! := by
@@ -137,7 +145,7 @@ theorem pochhammer_mul_pow (c t : ℂ) (k : ℕ) :
   | zero => simp [pochhammer_zero]
   | succ k ih => rw [pochhammer_succ, Finset.prod_range_succ, ← ih]; ring
 
-/-- Helper lemma for terminating hypergeometric sums: `(-n)_k = (-1)^k n^{\underline{k}}`. -/
+/-- `(-n)ₖ = (-1)^k n (n - 1) ⋯ (n - k + 1)`, the descending factorial with sign. -/
 theorem pochhammer_neg_coe_nat (n k : ℕ) :
     pochhammer (-(n : ℂ)) k = (-1 : ℂ) ^ k * n.descFactorial k := by
   rw [pochhammer, ascPochhammer_eval_neg_eq_descPochhammer ℂ (n : ℂ) k,
@@ -153,13 +161,13 @@ theorem sum_pochhammer_neg_nat_div_factorial_mul_pow (n : ℕ) (y : ℂ) :
   push_cast
   field_simp
 
-/-- Helper lemma for terminating hypergeometric sums. -/
+/-- `(-n)ₖ = 0` for `k > n`, DLMF 5.2.7. -/
 @[dlmf 5.2.E7]
 theorem pochhammer_neg_nat_eq_zero {n k : ℕ} (h : n < k) : pochhammer (-(n : ℂ)) k = 0 := by
   rw [pochhammer, ascPochhammer_eval_eq_zero_iff]
   exact ⟨n, h, by simp⟩
 
-/-- Helper lemma for `arctan_eq_ordinaryHypergeometric`. -/
+/-- `(3/2)ₙ = (2n + 1) (1/2)ₙ`. -/
 theorem pochhammer_three_halves_eq (n : ℕ) :
     pochhammer (3 / 2 : ℂ) n = (2 * n + 1 : ℂ) * pochhammer (1 / 2) n := by
   induction n with

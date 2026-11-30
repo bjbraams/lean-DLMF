@@ -6,13 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-public import Mathlib.Analysis.Analytic.Constructions
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 
 /-!
 # Inhomogeneous large-parameter coefficient expansions
@@ -118,15 +114,12 @@ theorem inhomogeneousExpansionPartialSum_residual {ψ ω : ℂ → ℂ} {U : Set
       simp only [A, inhomogeneousExpansionCoefficient_zero, Nat.mul_zero, pow_zero, div_one]
       ring
 
--- Keep the original regularity and nonzero-parameter assumptions of this public API.
-set_option linter.unusedVariables false in
 /-- Exact two-reference error construction from complementary homogeneous
 solutions and separately chosen primitives. Their constants may come from
 opposite finite or convergent infinite endpoints. The displayed sign is the one
 needed to cancel the truncation residual. Olver, Chapter 10, §10, pp. 386–388. -/
 theorem inhomogeneousExpansionError_equation {ψ ω W₁ W₂ F₁ F₂ : ℂ → ℂ}
-    {U : Set ℂ} (hU : IsOpen U) {u W : ℂ} (hu : u ≠ 0) (hW : W ≠ 0)
-    (hψ : AnalyticOnNhd ℂ ψ U) (hω : AnalyticOnNhd ℂ ω U)
+    {U : Set ℂ} (hU : IsOpen U) {u W : ℂ} (hW : W ≠ 0)
     (hW₁ : AnalyticOnNhd ℂ W₁ U) (hW₂ : AnalyticOnNhd ℂ W₂ U)
     (hF₁ : AnalyticOnNhd ℂ F₁ U) (hF₂ : AnalyticOnNhd ℂ F₂ U) (N : ℕ)
     (hode₁ : ∀ z ∈ U, deriv (deriv W₁) z = (u ^ 2 + ψ z) * W₁ z)

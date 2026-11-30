@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.Basic.Jacobi
+import DLMF.Elliptic.Basic.Jacobi
 public import DLMF.Elementary.Basic.Gudermannian
-public import DLMF.Elementary.Trigonometric.ValuesAndIntegrals
+public import DLMF.Elliptic.Basic.Amplitude
+import DLMF.Elementary.Trigonometric.ValuesAndIntegrals
 
 /-!
 # Expansions of the Jacobi amplitude near `k = 0` and `k = 1`

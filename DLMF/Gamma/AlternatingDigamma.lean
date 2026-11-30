@@ -5,15 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.SeriesExpansions
-public import DLMFMathlib.Algebra.BigOperators
-public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Gamma.SeriesExpansions
+import DLMFMathlib.Algebra.BigOperators
+import DLMF.Gamma.Polygamma
 
 /-!
 # Ordered alternating digamma sums
 
-Temme, *Special Functions* (1996), Chapter 3, (3.10)–(3.14), pp. 53–56,
-synopsis TEM-03-06. Adjacent pairs are absolutely summable, while the original
+Temme, *Special Functions* (1996), Chapter 3, (3.10)–(3.14), pp. 53–56. Adjacent pairs are
+absolutely summable, while the original
 alternating series is expressed by natural finite partial sums.
 -/
 
@@ -25,7 +27,7 @@ open scoped Topology
 namespace DLMF.Gamma
 
 /-- The natural ordered alternating reciprocal series is half a digamma difference.
-Temme, Chapter 3, (3.10)–(3.14), pp. 53–56, synopsis TEM-03-06. -/
+Temme, Chapter 3, (3.10)–(3.14), pp. 53–56. -/
 theorem tendsto_sum_alternating_reciprocal {z : ℂ} (hz : 0 < z.re) :
     Tendsto (fun N : ℕ => ∑ n ∈ range N, (-1 : ℂ) ^ n / ((n : ℂ) + z))
       atTop (𝓝 ((digamma ((z + 1) / 2) - digamma (z / 2)) / 2)) := by

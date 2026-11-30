@@ -6,13 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.NormsAndKernels
-import Mathlib.Tactic.FieldSimp
 
 /-!
 # Positive diagonal kernels and products of squared-norm ratios
 
-Andrews, Askey and Roy, *Special Functions*, Theorem 5.2.5 and Corollary 5.2.3
-(synopsis AAR-5.2.2–5.2.6). Both statements follow directly from positive norms.
+Andrews, Askey and Roy, *Special Functions*, Theorem 5.2.5 and Corollary 5.2.3. Both statements
+follow directly from positive norms.
 -/
 
 public noncomputable section

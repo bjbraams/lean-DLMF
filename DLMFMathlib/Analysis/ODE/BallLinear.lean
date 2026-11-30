@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import DLMFMathlib.Analysis.ODE.EntireLinear
-public import Mathlib.Algebra.Order.Field.GeomSum
+import Mathlib.Algebra.Order.Field.GeomSum
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Solutions of linear second-order ODEs on a disc
@@ -30,30 +35,30 @@ convergence of the Taylor series of the solution is not halved: Cauchy estimates
 radius is at least `R`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology Nat Metric
 open scoped NNReal ENNReal
 
 namespace ODE
 
-/-- The recurrence of `linearOdeTaylorCoeff` as a sum over `Finset.range`. -/
-private lemma linearOdeTaylorCoeff_add_two (P Q : ℕ → ℂ) (a b : ℂ) (n : ℕ) :
-    linearOdeTaylorCoeff P Q a b (n + 2) = ∑ i ∈ Finset.range (n + 1), (n.choose i : ℂ) *
-      (P i * linearOdeTaylorCoeff P Q a b (n - i + 1) +
-        Q i * linearOdeTaylorCoeff P Q a b (n - i)) := by
-  rw [linearOdeTaylorCoeff]
+/-- The recurrence of `linearODETaylorCoefficient` as a sum over `Finset.range`. -/
+private lemma linearODETaylorCoefficient_add_two (P Q : ℕ → ℂ) (a b : ℂ) (n : ℕ) :
+    linearODETaylorCoefficient P Q a b (n + 2) = ∑ i ∈ Finset.range (n + 1), (n.choose i : ℂ) *
+      (P i * linearODETaylorCoefficient P Q a b (n - i + 1) +
+        Q i * linearODETaylorCoefficient P Q a b (n - i)) := by
+  rw [linearODETaylorCoefficient]
   exact Fin.sum_univ_eq_sum_range (fun i => (n.choose i : ℂ) *
-      (P i * linearOdeTaylorCoeff P Q a b (n - i + 1) +
-        Q i * linearOdeTaylorCoeff P Q a b (n - i))) (n + 1)
+      (P i * linearODETaylorCoefficient P Q a b (n - i + 1) +
+        Q i * linearODETaylorCoefficient P Q a b (n - i))) (n + 1)
 
 /-- The majorant estimate with ratio `ρ < 1`: if `‖P i‖, ‖Q i‖ ≤ A i! (ρ s)ⁱ`, then
-`‖d n‖ ≤ K n! sⁿ` for the Taylor coefficients `d = linearOdeTaylorCoeff P Q a b`. -/
-private lemma exists_norm_linearOdeTaylorCoeff_le_of_ratio {P Q : ℕ → ℂ} (a b : ℂ)
+`‖d n‖ ≤ K n! sⁿ` for the Taylor coefficients `d = linearODETaylorCoefficient P Q a b`. -/
+private lemma exists_norm_linearODETaylorCoefficient_le_of_ratio {P Q : ℕ → ℂ} (a b : ℂ)
     {s ρ A : ℝ} (hs : 0 < s) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hA : 0 ≤ A)
     (hP : ∀ i, ‖P i‖ ≤ A * i ! * (ρ * s) ^ i) (hQ : ∀ i, ‖Q i‖ ≤ A * i ! * (ρ * s) ^ i) :
-    ∃ K, ∀ n, ‖linearOdeTaylorCoeff P Q a b n‖ ≤ K * n ! * s ^ n := by
-  set d := linearOdeTaylorCoeff P Q a b
+    ∃ K, ∀ n, ‖linearODETaylorCoefficient P Q a b n‖ ≤ K * n ! * s ^ n := by
+  set d := linearODETaylorCoefficient P Q a b
   have h1ρ : 0 < 1 - ρ := by linarith
   have hB : 0 ≤ A * (1 - ρ)⁻¹ := by positivity
   obtain ⟨N, hN⟩ := exists_nat_ge (A * (1 - ρ)⁻¹ * (s + 1) / s ^ 2)
@@ -121,7 +126,7 @@ private lemma exists_norm_linearOdeTaylorCoeff_le_of_ratio {P Q : ℕ → ℂ} (
     exact this
   have hBm : 0 ≤ A * K * m ! * ((m + 1) * s ^ (m + 1) + s ^ m) := by positivity
   have h3 : ‖d (m + 2)‖ ≤ A * K * m ! * ((m + 1) * s ^ (m + 1) + s ^ m) * (1 - ρ)⁻¹ := by
-    rw [show d (m + 2) = _ from linearOdeTaylorCoeff_add_two P Q a b m]
+    rw [show d (m + 2) = _ from linearODETaylorCoefficient_add_two P Q a b m]
     exact hsum.trans (mul_le_mul_of_nonneg_left hgeo hBm)
   refine h3.trans ?_
   have hfac : ((m + 2)! : ℝ) = (m + 2) * (m + 1) * m ! := by
@@ -189,7 +194,7 @@ theorem exists_ball_solution_linear_ode {p q : ℂ → ℂ} {z₀ : ℂ} {R : �
   have hz₀ : ball z₀ R ∈ 𝓝 z₀ := ball_mem_nhds z₀ hR
   set P : ℕ → ℂ := fun i => iteratedDeriv i p z₀
   set Q : ℕ → ℂ := fun i => iteratedDeriv i q z₀
-  set d := linearOdeTaylorCoeff P Q w₀ w₁
+  set d := linearODETaylorCoefficient P Q w₀ w₁
   set c : ℕ → ℂ := fun n => d n / (n !)
   set S := FormalMultilinearSeries.ofScalars ℂ c
   have hrad : ENNReal.ofReal R ≤ S.radius := by
@@ -206,7 +211,7 @@ theorem exists_ball_solution_linear_ode {p q : ℂ → ℂ} {z₀ : ℂ} {R : �
     obtain ⟨A₁, hA₁, hP⟩ := exists_norm_iteratedDeriv_le_of_ball hp ht htR
     obtain ⟨A₂, hA₂, hQ⟩ := exists_norm_iteratedDeriv_le_of_ball hq ht htR
     have hρs : r₂ / t * r₂⁻¹ = t⁻¹ := by field_simp
-    obtain ⟨K, hK⟩ := exists_norm_linearOdeTaylorCoeff_le_of_ratio (P := P) (Q := Q) w₀ w₁
+    obtain ⟨K, hK⟩ := exists_norm_linearODETaylorCoefficient_le_of_ratio (P := P) (Q := Q) w₀ w₁
       (s := r₂⁻¹) (ρ := r₂ / t) (by positivity) (by positivity)
       ((div_lt_one ht).mpr hr₂t) (le_max_left 0 (max A₁ A₂))
       (fun i => by
@@ -251,7 +256,7 @@ theorem exists_ball_solution_linear_ode {p q : ℂ → ℂ} {z₀ : ℂ} {R : �
   have hloc := eventually_ode_of_iteratedDeriv (han z₀ hz₀m) (hpa z₀ hz₀m) (hqa z₀ hz₀m)
     (fun n => by
       simp only [hD]
-      exact linearOdeTaylorCoeff_add_two P Q w₀ w₁ n)
+      exact linearODETaylorCoefficient_add_two P Q w₀ w₁ n)
   have hg : AnalyticOnNhd ℂ (fun z => deriv (deriv w) z - (p z * deriv w z + q z * w z))
       (ball z₀ R) := fun z hz =>
     ((han z hz).deriv.deriv).sub (((hpa z hz).mul (han z hz).deriv).add
@@ -264,7 +269,7 @@ theorem exists_ball_solution_linear_ode {p q : ℂ → ℂ} {z₀ : ℂ} {R : �
     simp only [Pi.zero_apply, sub_eq_zero] at h
     rw [← h]
     exact (han z hz).deriv.differentiableAt.hasDerivAt
-  · have := hD 0; simpa [d, linearOdeTaylorCoeff] using this
-  · have := hD 1; simpa [d, linearOdeTaylorCoeff] using this
+  · have := hD 0; simpa [d, linearODETaylorCoefficient] using this
+  · have := hD 1; simpa [d, linearODETaylorCoefficient] using this
 
 end ODE

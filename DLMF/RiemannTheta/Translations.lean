@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.RiemannTheta.Basic.Sections
-import Mathlib.Tactic
+import DLMF.RiemannTheta.Basic.Periodicity
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Rational theta translations and the Heisenberg commutation relation

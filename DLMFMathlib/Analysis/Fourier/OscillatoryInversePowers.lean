@@ -5,12 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Fourier.ImproperConvergence
-public import DLMFMathlib.Analysis.MellinOscillation
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
-public import Mathlib.Topology.Algebra.IsUniformGroup.Basic
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import DLMFMathlib.Analysis.Fourier.ImproperConvergence
+import DLMFMathlib.Analysis.MellinOscillation
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Uniform improper Fourier limits for oscillatory inverse powers
@@ -20,7 +20,7 @@ amplitude's derivative is not absolutely integrable. Modulated inverse powers pr
 a class closed under differentiation on the positive axis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Complex Polynomial
 open scoped Topology
@@ -28,9 +28,14 @@ open scoped Topology
 namespace Complex
 
 /-- Existence of an improper Fourier integral, uniformly on the indicated frequency set. -/
-def HasUniformFourierLimit (q : ℝ → ℂ) (a : ℝ) (S : Set ℝ) : Prop :=
+@[expose] def HasUniformFourierLimit (q : ℝ → ℂ) (a : ℝ) (S : Set ℝ) : Prop :=
   ∃ L : ℝ → ℂ, TendstoUniformlyOn
     (fun (T x : ℝ) => ∫ t in a..T, exp (I * x * t) * q t) L atTop S
+
+/-- The defining property of `HasUniformFourierLimit`. -/
+theorem hasUniformFourierLimit_iff {q : ℝ → ℂ} {a : ℝ} {S : Set ℝ} :
+    HasUniformFourierLimit q a S ↔ ∃ L : ℝ → ℂ, TendstoUniformlyOn
+      (fun (T x : ℝ) => ∫ t in a..T, exp (I * x * t) * q t) L atTop S := Iff.rfl
 
 /-- Equality of amplitudes on the integration half-line preserves uniform Fourier limits. -/
 theorem HasUniformFourierLimit.congr {q r : ℝ → ℂ} {a : ℝ} {S : Set ℝ}
@@ -119,7 +124,7 @@ theorem hasUniformFourierLimit_exp_mul_cpow_neg {s κ : ℝ} (hs : 0 < s) (hκ :
   filter_upwards [] with T x _
   apply intervalIntegral.integral_congr
   intro t _
-  simp only [Function.comp_def, ofReal_add]
+  simp only [ofReal_add]
   rw [show I * ((x : ℂ) + κ) * t = I * x * t + I * κ * t by ring, exp_add]
   ring
 
@@ -127,18 +132,35 @@ namespace FourierInversePowers
 
 /-- An exponential of real frequency times an inverse power polynomial on `t > 0`.
 Its leading inverse factor is `t⁻¹`; polynomial coefficients have no normalization factors. -/
-def amplitude (κ : ℝ) (P : Polynomial ℂ) (t : ℝ) : ℂ :=
+@[expose] def amplitude (κ : ℝ) (P : Polynomial ℂ) (t : ℝ) : ℂ :=
   exp (I * κ * t) * (t : ℂ)⁻¹ * P.eval ((t : ℂ)⁻¹)
 
 /-- Differentiating an inverse power polynomial amplitude acts by
 `P ↦ (iκ-X)P-X²P'` on its polynomial. -/
-def derivativePolynomial (κ : ℝ) (P : Polynomial ℂ) : Polynomial ℂ :=
+@[expose] def derivativePolynomial (κ : ℝ) (P : Polynomial ℂ) : Polynomial ℂ :=
   (C (I * κ) - X) * P - X ^ 2 * derivative P
 
 /-- The polynomial for the `n`th derivative of `exp(iκt)/t` on the positive half-line. -/
-def iteratedDerivativePolynomial (κ : ℝ) : ℕ → Polynomial ℂ
+@[expose] def iteratedDerivativePolynomial (κ : ℝ) : ℕ → Polynomial ℂ
   | 0 => 1
   | n + 1 => derivativePolynomial κ (iteratedDerivativePolynomial κ n)
+
+/-- The value of the amplitude at `t`. -/
+theorem amplitude_apply (κ : ℝ) (P : Polynomial ℂ) (t : ℝ) :
+    amplitude κ P t = exp (I * κ * t) * (t : ℂ)⁻¹ * P.eval ((t : ℂ)⁻¹) := rfl
+
+/-- The defining formula of `derivativePolynomial`. -/
+theorem derivativePolynomial_def (κ : ℝ) (P : Polynomial ℂ) :
+    derivativePolynomial κ P = (C (I * κ) - X) * P - X ^ 2 * derivative P := rfl
+
+/-- The zeroth derivative polynomial is `1`. -/
+@[simp]
+theorem iteratedDerivativePolynomial_zero (κ : ℝ) : iteratedDerivativePolynomial κ 0 = 1 := rfl
+
+/-- The recursion of the iterated derivative polynomials. -/
+theorem iteratedDerivativePolynomial_succ (κ : ℝ) (n : ℕ) :
+    iteratedDerivativePolynomial κ (n + 1) =
+      derivativePolynomial κ (iteratedDerivativePolynomial κ n) := rfl
 
 /-- The derivative of an oscillatory inverse power amplitude is given by its polynomial
 recurrence at every nonzero real argument. -/
@@ -151,9 +173,9 @@ theorem hasDerivAt_amplitude (κ : ℝ) (P : Polynomial ℂ) {t : ℝ} (ht : t �
   convert ((he.mul hi).mul hp).comp_ofReal using 1
   · rfl
   · simp only [amplitude, derivativePolynomial, eval_sub, eval_mul, eval_C, eval_X, eval_pow,
-      id_eq, mul_one, one_mul, Pi.inv_apply, Pi.mul_apply, Function.comp_def]
+      id_eq, mul_one, Pi.inv_apply, Pi.mul_apply, Function.comp_def]
     field_simp [ht']
-    <;> ring
+    ring
 
 /-- Oscillatory inverse power amplitudes are continuous on the integration half-line. -/
 theorem continuousOn_amplitude (κ : ℝ) (P : Polynomial ℂ) :
@@ -175,8 +197,8 @@ theorem hasUniformFourierLimit_amplitude {κ : ℝ} (hκ : |κ| ≤ 1) (P : Poly
         (s := (n : ℝ) + 1) (by positivity) hκ).const_mul c
       apply h.congr
       intro t ht
-      simp only [amplitude, eval_monomial, ofReal_add, ofReal_natCast, ofReal_one,
-        ← Nat.cast_add_one, cpow_neg, cpow_natCast, pow_succ, mul_assoc, ← inv_pow]
+      simp only [amplitude, eval_monomial, ofReal_natCast,
+        ← Nat.cast_add_one, cpow_neg, cpow_natCast, pow_succ, mul_assoc]
       ring
 
 /-- Iterated derivatives on the half-line obey the same inverse power polynomial

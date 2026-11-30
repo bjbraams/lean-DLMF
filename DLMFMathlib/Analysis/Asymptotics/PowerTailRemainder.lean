@@ -5,25 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.NumberTheory.Bernoulli
-public import Mathlib.RingTheory.Polynomial.Pochhammer
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Topology.Algebra.InfiniteSum.Defs
-
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder
+public import DLMFMathlib.Analysis.EulerMaclaurin
+import DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder
 import DLMFMathlib.Analysis.EulerMaclaurin.AbsolutelyContinuous
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.Tactic
 
 /-!
 # The signed first-omitted-term remainder for power tails
 
 Temme, *Special Functions*, Chapter 1, §1.3, pp. 10–14, applying
-Theorem 1.3 to power functions (synopsis TEM-01-09–TEM-01-10).
+Theorem 1.3 to power functions.
 The tail is the actual absolutely convergent scalar series.
 
 The shifted-power derivative chain gives the rising-factorial coefficients.
@@ -235,8 +227,8 @@ theorem shifted_powerTail_eq_integral_remainder {x s : ℝ} (hx : 0 < x) (hs : 1
 
 set_option maxHeartbeats 2000000 in
 /-- A positive power tail is strictly enveloped by its Bernoulli expansion.
-Temme, Chapter 1, §1.3, Theorem 1.3 and its power-tail application,
-synopsis TEM-01-09–TEM-01-10. The positive shift need not be an integer. -/
+Temme, Chapter 1, §1.3, Theorem 1.3 and its power-tail application.
+-01-10. The positive shift need not be an integer. -/
 theorem exists_powerTail_remainder_factor {x s : ℝ} (hx : 0 < x) (hs : 1 < s)
     {m : ℕ} (hm : 1 ≤ m) :
     Summable (fun k : ℕ => (x + k) ^ (-s)) ∧

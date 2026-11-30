@@ -5,14 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-import Mathlib.Analysis.Complex.Trigonometric
-
 public import DLMF.AsymptoticApproximations.Sums.Basic
-public import DLMF.Gamma.Asymptotics.ShiftedStirling
-public import DLMF.OrthogonalPolynomials.Series
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import TauCeti.Analysis.SpecialFunctions.Pow.Complex
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.Gamma.Asymptotics.ShiftedStirling
+import TauCeti.Analysis.SpecialFunctions.Pow.Complex
+import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
 
 /-!
 # The two algebraic singularities of the Legendre generating function
@@ -21,12 +18,6 @@ The generating function for `P_n(cos alpha)` factors into two principal inverse 
 roots on the unit disk. Subtracting the leading term at each boundary singularity gives
 Darboux's comparison function. The local derivative estimates follow the construction
 in Olver, *Asymptotics and Special Functions*, Chapter 8, sections 9–10, pp.310–313.
-
-
-## Upstream results
-
-The proof of `DLMF.AsymptoticApproximations.LegendreDarboux.norm_phase` uses
-`Complex.norm_exp_I_mul_ofReal` from `Mathlib.Analysis.Complex.Trigonometric`.
 
 -/
 
@@ -42,15 +33,14 @@ namespace DLMF.AsymptoticApproximations.LegendreDarboux
 def squareRootFactor (alpha : ℝ) (z : ℂ) : ℂ :=
   (1 - z * exp (I * alpha)) ^ (-1 / 2 : ℂ)
 
+/-- The defining formula of `squareRootFactor`. -/
+theorem squareRootFactor_def (alpha : ℝ) (z : ℂ) :
+    squareRootFactor alpha z = (1 - z * exp (I * alpha)) ^ (-1 / 2 : ℂ) := rfl
+
 /-- The product of the two normalized square-root factors of the Legendre generator. -/
 @[expose]
 def generatingFunction (alpha : ℝ) (z : ℂ) : ℂ :=
   squareRootFactor alpha z * squareRootFactor (-alpha) z
-
-/-- The phase defining either algebraic singularity has unit norm. -/
-@[deprecated "Use Complex.norm_exp_I_mul_ofReal." (since := "2026-11-21")]
-theorem norm_phase (alpha : ℝ) : ‖exp (I * alpha)‖ = 1 :=
-  Complex.norm_exp_I_mul_ofReal alpha
 
 
 /-- The linear factor lies in the right half-plane in the open unit disk. -/
@@ -115,10 +105,10 @@ theorem generatingFunction_eq (alpha : ℝ) {z : ℂ} (hz : ‖z‖ < 1) :
   have he : exp (I * alpha) + exp (I * (-alpha : ℝ)) = 2 * (Real.cos alpha : ℂ) := by
     have H := (Complex.two_cos (alpha : ℂ)).symm
     rw [← Complex.ofReal_cos] at H
-    convert H using 1 <;> push_cast <;> ring
+    convert H using 1; push_cast; ring
   have hi : exp (I * alpha) * exp (I * (-alpha : ℝ)) = 1 := by
     rw [← exp_add]
-    convert exp_zero using 1 <;> push_cast <;> ring
+    convert exp_zero using 1; push_cast; ring
   have hp : A * B = 1 - 2 * (Real.cos alpha : ℂ) * z + z ^ 2 := by
     calc A * B = 1 - z * (exp (I * alpha) + exp (I * (-alpha : ℝ))) +
         z ^ 2 * (exp (I * alpha) * exp (I * (-alpha : ℝ))) := by dsimp [A, B]; ring
@@ -177,7 +167,7 @@ theorem squareRootFactor_neg_root {alpha : ℝ} (ha : alpha ∈ Ioo 0 π) :
     have hei : exp (I * (π / 2 - alpha)) = I * exp (-(I * alpha)) := by
       rw [mul_sub, exp_sub, exp_neg]
       have hi : exp (I * ((π : ℂ) / 2)) = I := by
-        convert exp_pi_div_two_mul_I using 1 <;> push_cast <;> ring
+        convert exp_pi_div_two_mul_I using 1; ring
       rw [hi, div_eq_mul_inv]
     rw [hei]
     have hp : exp (I * alpha) * exp (-(I * alpha)) = 1 := by
@@ -196,8 +186,8 @@ theorem squareRootFactor_neg_root {alpha : ℝ} (ha : alpha ∈ Ioo 0 π) :
     ring
   have hc : (((2 * Real.sin alpha) ^ (-1 / 2 : ℝ) : ℝ) : ℂ) =
       ((2 * Real.sin alpha : ℝ) : ℂ) ^ (-1 / 2 : ℂ) := by
-    convert ofReal_cpow (by positivity : 0 ≤ 2 * Real.sin alpha) (-1 / 2 : ℝ) using 1 <;>
-      norm_num
+    convert ofReal_cpow (by positivity : 0 ≤ 2 * Real.sin alpha) (-1 / 2 : ℝ) using 1
+    norm_num
   unfold squareRootFactor
   rw [he, TauCeti.ofReal_mul_cpow (by positivity), ← hc,
     cpow_def_of_ne_zero (exp_ne_zero _)]
@@ -205,7 +195,6 @@ theorem squareRootFactor_neg_root {alpha : ℝ} (ha : alpha ∈ Ioo 0 π) :
     apply log_exp <;> norm_num [mul_im, mul_re] <;> linarith [Real.pi_pos, ha.1, ha.2]
   rw [hlog]
   congr 2
-  push_cast
   ring
 
 /-- The conjugate root gives the conjugate leading phase. -/
@@ -227,8 +216,8 @@ theorem squareRootFactor_pos_root {alpha : ℝ} (ha : alpha ∈ Ioo 0 π) :
       squareRootFactor alpha (exp (I * alpha)) := by
     unfold squareRootFactor
     convert H.symm using 1 <;>
-      simp only [map_sub, map_one, map_mul, he, ← exp_conj, map_neg, conj_I, conj_ofReal,
-        ofReal_neg, neg_mul, mul_neg, neg_neg, map_div₀, map_ofNat]
+      simp only [map_sub, map_one, map_mul, he, map_neg,
+        ofReal_neg, mul_neg, map_div₀, map_ofNat]
   rw [← hc, squareRootFactor_neg_root ha, map_mul, conj_ofReal, ← exp_conj]
   congr 2
   simp only [map_add, map_neg, map_div₀, map_mul, conj_ofReal, conj_I, map_ofNat]
@@ -250,6 +239,12 @@ without choosing polar phases. -/
 def rootComparison (alpha : ℝ) (z : ℂ) : ℂ :=
   squareRootFactor (-alpha) (exp (-(I * alpha))) * squareRootFactor alpha z +
     squareRootFactor alpha (exp (I * alpha)) * squareRootFactor (-alpha) z
+
+/-- The defining formula of `rootComparison`. -/
+theorem rootComparison_def (alpha : ℝ) (z : ℂ) :
+    rootComparison alpha z =
+      squareRootFactor (-alpha) (exp (-(I * alpha))) * squareRootFactor alpha z +
+      squareRootFactor alpha (exp (I * alpha)) * squareRootFactor (-alpha) z := rfl
 
 /-- The phase-normalized and root-evaluation forms of the comparison agree. -/
 theorem legendreComparison_eq_rootComparison {alpha : ℝ} (ha : alpha ∈ Ioo 0 π) :
@@ -276,7 +271,7 @@ theorem norm_squareRootFactor (alpha : ℝ) (z : ℂ) :
   calc
     ‖squareRootFactor alpha z‖ = ‖1 - z * exp (I * alpha)‖ ^ (-(1 / 2) : ℝ) := by
       unfold squareRootFactor
-      convert norm_cpow_real (1 - z * exp (I * alpha)) (-(1 / 2) : ℝ) using 1 <;> norm_num
+      convert norm_cpow_real (1 - z * exp (I * alpha)) (-(1 / 2) : ℝ) using 1; norm_num
     _ = _ := by rw [norm_linearFactor]
 
 /-- The derivative of either inverse square root has a distance power of order `-3/2`. -/
@@ -290,7 +285,7 @@ theorem norm_deriv_squareRootFactor (alpha : ℝ) {z : ℂ} (hz : ‖z‖ ≤ 1)
   calc
     ‖(1 - z * exp (I * alpha)) ^ (-3 / 2 : ℂ)‖ =
         ‖1 - z * exp (I * alpha)‖ ^ (-(3 / 2) : ℝ) := by
-      convert norm_cpow_real (1 - z * exp (I * alpha)) (-(3 / 2) : ℝ) using 1 <;> norm_num
+      convert norm_cpow_real (1 - z * exp (I * alpha)) (-(3 / 2) : ℝ) using 1; norm_num
     _ = _ := by rw [norm_linearFactor]
 
 /-- Removing the leading term at a square-root singularity leaves an integrable derivative.

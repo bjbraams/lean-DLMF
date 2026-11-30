@@ -5,7 +5,6 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!

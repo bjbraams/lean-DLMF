@@ -4,13 +4,16 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.GeneralizedHypergeometric.AnalyticProperties
-import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+import DLMF.GeneralizedHypergeometric.AnalyticProperties
+import DLMF.GeneralizedHypergeometric.Convergence
 import DLMFMathlib.Analysis.Complex.ShiftedNorm
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.Deriv.Pi
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+
 /-!
 # Joint parameter analyticity of convergent `₃F₂(1)`
 
@@ -25,6 +28,11 @@ convergence includes terminating upper parameters.
 Several-variable analyticity uses the pinned TauCeti Osgood theorem
 `ContinuousOn.analyticOnNhd_of_differentiableAt_update`, from
 `TauCeti.Analysis.Complex.CauchyIntegralPolydisc`.
+
+## Main definitions
+
+* `coefficient`: The coefficient of `₃F₂(P₀,P₁,P₂;P₃,P₄;1)` as a function of its five parameters
+* `convergenceRegion`: Regular lower parameters and strictly positive real parameter excess
 -/
 
 public noncomputable section

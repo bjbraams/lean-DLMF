@@ -5,29 +5,27 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ExpIntegrals.Basic
 public import DLMF.ExpIntegrals.Continuation
 public import DLMF.Gamma.SaddleCoordinates
-public import Mathlib.RingTheory.PowerSeries.Exp
-public import Mathlib.Analysis.Asymptotics.Defs
+public import DLMF.IncompleteGamma.Representations.LowerBarnes
+public import Mathlib.NumberTheory.Bernoulli
 import DLMFMathlib.Analysis.Calculus.DSlope
 import DLMFMathlib.Analysis.Complex.ExponentialParameter
 import DLMF.ExpIntegrals.Representations
+import DLMF.ExpIntegrals.LaplaceAndAngular
 import DLMFMathlib.Analysis.Integral.CauchyBoundary
-import DLMFMathlib.Analysis.Integral.HilbertKernel
 import DLMFMathlib.Analysis.Integral.PrincipalValue
 import DLMFMathlib.Analysis.Integral.PrincipalValueExcision
 import DLMFMathlib.Analysis.Integral.GaussianPrincipalValue
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 import TauCeti.MeasureTheory.Integral.Exp.Decay
-public import DLMF.IncompleteGamma.PrincipalValueMoments
+import DLMF.IncompleteGamma.PrincipalValueMoments
+import DLMF.IncompleteGamma.SeriesRecurrences
 
 /-!
 # Ei converging factors and the pole-subtracted saddle algorithm
 
 Olver, *Asymptotics and Special Functions*, Chapter 14, §4,
-pp. 527–530, synopsis O-14.03. The actual inverse Gamma saddle coordinate
+pp. 527–530. The actual inverse Gamma saddle coordinate
 is reused. Its simple pole is subtracted before forming the even Gaussian moments,
 and the complete normalization is expanded by a formal exponential.
 The exact adjacent-index relation gives the differential equation. Analytic divided

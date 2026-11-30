@@ -3,13 +3,14 @@ Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
-module
+module -- shake: keep-all
 
 public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Bessel.Basic.Equation
 public import DLMF.Bessel.Basic.RealModified
 public import DLMF.Bessel.Basic.RegularizedSeries
 public import DLMF.Bessel.Basic.SecondKind
+public import DLMF.Bessel.Basic.WeberAndHankel
 public import DLMF.Bessel.Basic.AnalyticFamilies
 public import DLMF.Bessel.Basic.LogarithmicCalculus
 public import DLMF.Bessel.Basic.RealCylinder

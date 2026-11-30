@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.ModularFunctions
+public import DLMF.Weierstrass.Basic.Modular
+public import DLMFMathlib.NumberTheory.ModularForms.KleinJSurjective
+import DLMF.Weierstrass.ModularFunctions
+import DLMF.Weierstrass.ModularFunctionsBasic
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
 
 /-!
 # `q`-expansions of the modular functions `λ` and `J`

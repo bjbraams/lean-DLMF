@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Theorems
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Bessel.RegularizedSeries
+import DLMF.Bessel.Basic.Equation
 
 /-!
 # The elementary zero equation for `J₃/₂`

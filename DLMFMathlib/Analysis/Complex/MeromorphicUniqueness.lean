@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Meromorphic.Order
+import Mathlib.Analysis.Meromorphic.Order
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Meromorphic.Basic
 
 /-!
 # Uniqueness of meromorphic continuation
@@ -16,7 +17,7 @@ punctured neighbourhoods. At points where both functions are continuous, their v
 also agree. Exceptional totalized values at poles need not agree.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology
@@ -33,7 +34,7 @@ theorem eventuallyEq_nhdsNE_of_isConnected_of_eventuallyEq {f g : ℂ → ℂ} {
   have htop : meromorphicOrderAt (f - g) w = ⊤ := by
     apply meromorphicOrderAt_eq_top_iff.mpr
     filter_upwards [he.filter_mono nhdsWithin_le_nhds] with v hv
-    simp only [Pi.sub_apply, Pi.zero_apply, hv, sub_self]
+    simp only [Pi.sub_apply, hv, sub_self]
   have hzTop : meromorphicOrderAt (f - g) z = ⊤ := by
     by_contra hne
     have hall := (hd.exists_meromorphicOrderAt_ne_top_iff_forall_mem hU).mp ⟨z, hz, hne⟩

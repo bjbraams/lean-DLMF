@@ -5,7 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Series.JacobiParameterSeries
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.Hypergeometric.Basic.AppellF4
+import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
+import DLMF.OrthogonalPolynomials.Series.HermiteGenerating
+import DLMF.Hypergeometric.AppellF4
+import DLMFMathlib.Analysis.Complex.LagrangeBurmann
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Explicit
+import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.Elementary.ElementaryValueTools
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Brafman and weighted Jacobi generating functions
@@ -15,7 +31,7 @@ generating function DLMF 18.12.3, on the unit disc with principal branches.
 
 ## Main definitions
 
-* `jacWTerm`: the double-series term behind DLMF 18.12.3.
+* `jacobiWeightedTerm`: the double-series term behind DLMF 18.12.3.
 
 ## Main results
 
@@ -52,7 +68,6 @@ open DLMF.Hypergeometric
 
 open DLMF.Confluent
 
-open DLMF.Bessel
 
 noncomputable section
 
@@ -207,9 +222,9 @@ theorem JacobiBrafman.coeff {α β : ℂ} (hα : -1 < α.re) (hβ : -1 < β.re) 
           (pochhammer (α + 1) N * pochhammer (β + 1) N) *
         jacobiPolynomialP α β N x := by
   have hpa : ∀ j, pochhammer (α + 1) j ≠ 0 := pochhammer_ne_zero_of_not_neg_nat
-    (not_neg_nat_of_re_pos (by simp only [add_re, one_re]; linarith))
+    (Complex.ne_neg_natCast_of_re_pos (by simp only [add_re, one_re]; linarith))
   have hpb : ∀ j, pochhammer (β + 1) j ≠ 0 := pochhammer_ne_zero_of_not_neg_nat
-    (not_neg_nat_of_re_pos (by simp only [add_re, one_re]; linarith))
+    (Complex.ne_neg_natCast_of_re_pos (by simp only [add_re, one_re]; linarith))
   rw [jacobi_binomial_sum hα N x, ← mul_assoc, Finset.mul_sum,
     ← Finset.Nat.sum_antidiagonal_swap]
   simp only [Prod.fst_swap, Prod.snd_swap]
@@ -384,13 +399,19 @@ theorem JacobiWeightedGenerating.factorial_two_mul_add_le (k m : ℕ) :
 /-- The double-series term behind 18.12.3:
 `(λ)_{2k+m} (-1)^m y^k z^{k+m} / ((β+1)_k k! m!)`. -/
 @[expose]
-noncomputable def jacWTerm (l β y z : ℂ) (p : ℕ × ℕ) : ℂ :=
+noncomputable def jacobiWeightedTerm (l β y z : ℂ) (p : ℕ × ℕ) : ℂ :=
   pochhammer l (2 * p.1 + p.2) * (-1) ^ p.2 * y ^ p.1 * z ^ (p.1 + p.2) /
     (pochhammer (β + 1) p.1 * p.1 ! * p.2 !)
 
-/-- A geometric bound for `jacWTerm`. -/
-theorem jacWTerm_norm_le (l : ℂ) {β : ℂ} (hβ : -1 < β.re) {y : ℂ} (hy : ‖y‖ ≤ 1) (z : ℂ)
-    (p : ℕ × ℕ) : ‖jacWTerm l β y z p‖ ≤
+/-- `jacobiWeightedTerm` unfolds to its defining formula. -/
+theorem jacobiWeightedTerm_def (l β y z : ℂ) (p : ℕ × ℕ) :
+    jacobiWeightedTerm l β y z p =
+      pochhammer l (2 * p.1 + p.2) * (-1) ^ p.2 * y ^ p.1 * z ^ (p.1 + p.2) /
+          (pochhammer (β + 1) p.1 * p.1 ! * p.2 !) := rfl
+
+/-- A geometric bound for `jacobiWeightedTerm`. -/
+theorem jacobiWeightedTerm_norm_le (l : ℂ) {β : ℂ} (hβ : -1 < β.re) {y : ℂ} (hy : ‖y‖ ≤ 1) (z : ℂ)
+    (p : ℕ × ℕ) : ‖jacobiWeightedTerm l β y z p‖ ≤
       (16 * (1 + ‖l‖) ^ 2 * (1 + 1 / (β.re + 1)) * ‖z‖) ^ p.1 * (2 * (1 + ‖l‖) * ‖z‖) ^ p.2 := by
   obtain ⟨k, m⟩ := p
   simp only
@@ -406,7 +427,7 @@ theorem jacWTerm_norm_le (l : ℂ) {β : ℂ} (hβ : -1 < β.re) {y : ℂ} (hy :
   have hF := JacobiWeightedGenerating.factorial_two_mul_add_le k m
   have hk : (0 : ℝ) < k ! := by exact_mod_cast k.factorial_pos
   have hm : (0 : ℝ) < m ! := by exact_mod_cast m.factorial_pos
-  unfold jacWTerm
+  unfold jacobiWeightedTerm
   rw [norm_div, norm_mul, norm_mul, norm_mul, norm_mul, norm_mul, norm_pow, norm_pow, norm_pow,
     norm_neg, norm_one, one_pow, mul_one, Complex.norm_natCast, Complex.norm_natCast,
     div_le_iff₀ (by positivity)]
@@ -430,9 +451,9 @@ theorem JacobiWeightedGenerating.pochhammer_two_mul (a : ℂ) (m : ℕ) :
     pochhammer (2 * a) (2 * m) = 4 ^ m * pochhammer a m * pochhammer (a + 1 / 2) m := by
   exact pochhammer_two_mul_two_mul a m
 
-/-- The `m`-sums of `jacWTerm` are binomial series. -/
-theorem jacWTerm_hasSum_fiber (l β y : ℂ) {z : ℂ} (hz : ‖z‖ < 1) (k : ℕ) :
-    HasSum (fun m => jacWTerm l β y z (k, m))
+/-- The `m`-sums of `jacobiWeightedTerm` are binomial series. -/
+theorem jacobiWeightedTerm_hasSum_fiber (l β y : ℂ) {z : ℂ} (hz : ‖z‖ < 1) (k : ℕ) :
+    HasSum (fun m => jacobiWeightedTerm l β y z (k, m))
       (pochhammer l (2 * k) / (pochhammer (β + 1) k * k !) * (y * z) ^ k *
           (1 + z) ^ (-(l + 2 * k))) := by
   have hz' : ‖-z‖ < 1 := by rwa [norm_neg]
@@ -440,7 +461,7 @@ theorem jacWTerm_hasSum_fiber (l β y : ℂ) {z : ℂ} (hz : ‖z‖ < 1) (k : �
     (pochhammer l (2 * k) / (pochhammer (β + 1) k * k !) * (y * z) ^ k)
   rw [sub_neg_eq_add] at h
   refine h.congr_fun fun m => ?_
-  unfold jacWTerm
+  unfold jacobiWeightedTerm
   simp only
   rw [pochhammer_add, show l + ((2 * k : ℕ) : ℂ) = l + 2 * k by push_cast; ring]
   have h1 : (m ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr m.factorial_ne_zero
@@ -451,7 +472,7 @@ theorem jacWTerm_hasSum_fiber (l β y : ℂ) {z : ℂ} (hz : ‖z‖ < 1) (k : �
   field_simp
 
 /-- The `k`-sum of the fibre sums is `(1+z)^{-λ} ₂F₁(λ/2, λ/2 + 1/2; β+1; 4yz/(1+z)²)`. -/
-theorem jacWTerm_hasSum_outer (l β y : ℂ) {z : ℂ} (hz : ‖z‖ < 1)
+theorem jacobiWeightedTerm_hasSum_outer (l β y : ℂ) {z : ℂ} (hz : ‖z‖ < 1)
     (hv : ‖4 * y * z / (1 + z) ^ 2‖ < 1) :
     HasSum (fun k : ℕ => pochhammer l (2 * k) / (pochhammer (β + 1) k * k !) * (y * z) ^ k *
       (1 + z) ^ (-(l + 2 * k)))
@@ -477,31 +498,31 @@ theorem jacWTerm_hasSum_outer (l β y : ℂ) {z : ℂ} (hz : ‖z‖ < 1)
   have h3 : ((1 + z) ^ 2) ^ k ≠ 0 := pow_ne_zero _ (pow_ne_zero _ hz0)
   field_simp
 
-/-- The Jacobi coefficient of 18.12.3 as an antidiagonal sum of `jacWTerm`. -/
+/-- The Jacobi coefficient of 18.12.3 as an antidiagonal sum of `jacobiWeightedTerm`. -/
 theorem JacobiWeightedGenerating.coeff_eq_sum_antidiagonal {α β : ℂ} (hα : -1 < α.re)
     (hβ : -1 < β.re) (x z : ℂ)
     (n : ℕ) :
     pochhammer (α + β + 1) n / pochhammer (β + 1) n * jacobiPolynomialP α β n x * z ^ n =
-      ∑ p ∈ Finset.antidiagonal n, jacWTerm (α + β + 1) β ((x + 1) / 2) z p := by
-  have hβ' : ∀ k : ℕ, β + 1 ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by
+      ∑ p ∈ Finset.antidiagonal n, jacobiWeightedTerm (α + β + 1) β ((x + 1) / 2) z p := by
+  have hβ' : ∀ k : ℕ, β + 1 ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by
     simp only [Complex.add_re, Complex.one_re]
     linarith)
   have hrefl := jacobi_reflection hα hβ n (-x)
   rw [neg_neg] at hrefl
   rw [hrefl, jacobi_finite_sum hβ n (-x),
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => jacWTerm (α + β + 1) β
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => jacobiWeightedTerm (α + β + 1) β
       ((x + 1) / 2) z (i, j)), Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
   obtain ⟨m, rfl⟩ : ∃ m, n = k + m := ⟨n - k, by omega⟩
   rw [Nat.add_sub_cancel_left]
-  unfold jacWTerm
+  unfold jacobiWeightedTerm
   simp only
   rw [show 2 * k + m = (k + m) + k by ring, pochhammer_add (α + β + 1) (k + m) k,
     pochhammer_add (β + 1) k m]
   have hpk := pochhammer_ne_zero_of_not_neg_nat hβ' k
   have hpm : pochhammer (β + 1 + k) m ≠ 0 := by
-    have : ∀ j : ℕ, β + 1 + k ≠ -(j : ℂ) := not_neg_nat_of_re_pos (by
+    have : ∀ j : ℕ, β + 1 + k ≠ -(j : ℂ) := Complex.ne_neg_natCast_of_re_pos (by
       simp only [Complex.add_re, Complex.one_re, Complex.natCast_re]
       linarith [(Nat.cast_nonneg (α := ℝ) k)])
     exact pochhammer_ne_zero_of_not_neg_nat this m
@@ -564,11 +585,11 @@ theorem JacobiWeightedGenerating.hasSum_small {α β : ℂ} (hα : -1 < α.re) (
       linarith
     have : Q ≤ 2 * (K * ‖z‖) := by rw [hQ]; nlinarith
     linarith
-  have hsum : Summable (jacWTerm l β y z) := by
+  have hsum : Summable (jacobiWeightedTerm l β y z) := by
     refine Summable.of_norm_bounded ((summable_geometric_of_lt_one hP0 hP1).mul_of_nonneg
       (summable_geometric_of_lt_one hQ0 hQ1) (fun _ => by positivity) (fun _ => by positivity))
       (fun p => ?_)
-    exact jacWTerm_norm_le l hβ hy1 z p
+    exact jacobiWeightedTerm_norm_le l hβ hy1 z p
   -- the argument of `₂F₁`
   have hz1' : 31 / 32 ≤ ‖1 + z‖ := by
     have := norm_sub_norm_le (1 : ℂ) (-z)
@@ -580,8 +601,8 @@ theorem JacobiWeightedGenerating.hasSum_small {α β : ℂ} (hα : -1 < α.re) (
     have : (31 / 32 : ℝ) ^ 2 ≤ ‖1 + z‖ ^ 2 := by gcongr
     nlinarith [norm_nonneg y]
   -- sum by fibres and by antidiagonals
-  have hfib := hsum.hasSum.prod_fiberwise (fun k => jacWTerm_hasSum_fiber l β y hz1 k)
-  have hval := (jacWTerm_hasSum_outer l β y hz1 hv).unique hfib
+  have hfib := hsum.hasSum.prod_fiberwise (fun k => jacobiWeightedTerm_hasSum_fiber l β y hz1 k)
+  have hval := (jacobiWeightedTerm_hasSum_outer l β y hz1 hv).unique hfib
   have hanti := JacobiBrafman.hasSum_antidiagonal hsum.hasSum
   rw [← hval] at hanti
   convert hanti using 1

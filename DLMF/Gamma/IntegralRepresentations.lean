@@ -11,6 +11,7 @@ public import DLMF.Gamma.IntegralRepresentations.BetaLaplace
 public import DLMF.Gamma.IntegralRepresentations.HankelAndGaussian
 public import DLMF.Gamma.IntegralRepresentations.PrymAndOscillatory
 public import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
+public import DLMF.Gamma.IntegralRepresentations.DigammaIntegrals
 public import DLMF.Gamma.IntegralRepresentations.FrullaniAndMoments
 
 /-!

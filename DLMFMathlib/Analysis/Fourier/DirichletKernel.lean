@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
 
 /-!
 # Pointwise convergence of Fourier integrals (Dirichlet's theorem)
@@ -27,7 +28,7 @@ Riemann–Lebesgue lemma (`Real.tendsto_integral_exp_smul_cocompact`) to the rem
 * `Real.tendsto_integral_mul_sin_div_of_differentiableAt`: Dirichlet's theorem.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Filter Set Asymptotics
 open scoped Topology Real

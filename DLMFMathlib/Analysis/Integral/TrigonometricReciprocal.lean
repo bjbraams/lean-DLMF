@@ -5,24 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # A full-period affine trigonometric reciprocal integral
 
 Olver, *Asymptotics and Special Functions*, Chapter 5, Lemma 14.1,
-p. 184, synopsis O-5.25. The positive square root and the case `b=c=0`
+p. 184. The positive square root and the case `b=c=0`
 are included; any starting angle gives the same full-period integral.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace Real
 
 /-- The affine cosine/sine denominator stays positive and has the exact full-period
-reciprocal integral. Olver, Chapter 5, Lemma 14.1, p. 184, synopsis O-5.25. -/
+reciprocal integral. Olver, Chapter 5, Lemma 14.1, p. 184. -/
 theorem integral_inv_affine_cos_sin {a b c : ℝ} (ha : sqrt (b ^ 2 + c ^ 2) < a)
     (θ₀ : ℝ) :
     (∀ θ : ℝ, 0 < a + b * cos θ + c * sin θ) ∧

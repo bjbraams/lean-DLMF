@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Normalized binary-polynomial matrix coefficients
@@ -25,7 +25,7 @@ namespace DLMF.SphericalHarmonics
 
 /-- Matrix of substitution by `gᵀ` on homogeneous binary polynomials of degree `N`,
 in the monomial basis normalized by `√((N-j)!j!)`. Andrews–Askey–Roy,
-*Special Functions*, §9.14, pp. 472–475 (synopsis AAR-9.11–9.16). -/
+*Special Functions*, §9.14, pp. 472–475. -/
 @[expose]
 def suTwoPolynomialMatrix (N : ℕ) (g : Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ := fun j k =>

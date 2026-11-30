@@ -6,7 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Selberg.Basic.Integrands
-public import DLMF.Selberg.DimensionAndParameters
+public import DLMF.Selberg.Basic.Parameters
+import DLMF.Selberg.DimensionAndParameters
+import DLMF.Gamma.BetaFunction.Vertical
+import Mathlib.Analysis.Normed.Group.Tannery
+import DLMF.Selberg.AomotoRecurrence
+import DLMF.Selberg.IntegrationByParts
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Continuation of Selberg's integral and Aomoto's integral (AAR §§8.1–8.3)
@@ -193,7 +200,7 @@ private lemma hasSum_taylor_ofReal_sub {R : ℂ → ℂ} {σ₁ ρ : ℝ}
   refine (Complex.hasSum_taylorSeries_on_ball hR hmem).congr_fun fun k => ?_
   simp only [smul_eq_mul, ← Complex.ofReal_sub, show σ₁ - v - σ₁ = -v by ring]
   push_cast
-  try ring
+  ring
 
 /-- **Landau's theorem** in the form needed here: if `σ ↦ ∫ W Y^σ` (with `0 < Y ≤ 1`) agrees
 for `0 < σ ≤ σ₁` with a function holomorphic on the disc of radius `ρ > σ₁` about `σ₁`, then
@@ -236,7 +243,7 @@ theorem integrable_mul_rpow_of_analytic {α : Type*} [MeasurableSpace α] {μ : 
     intro k
     have h1 := hlt (σ₁ / 2) (by positivity) (by linarith)
     rw [hlin _ (by positivity)] at h1
-    have h2 := ENNReal.le_tsum (f := fun k => ENNReal.ofReal ((σ₁ / 2) ^ k / k.factorial) * M k) k
+    have h2 := le_tsum (f := fun k => ENNReal.ofReal ((σ₁ / 2) ^ k / k.factorial) * M k) k
     have h3 : ENNReal.ofReal ((σ₁ / 2) ^ k / k.factorial) * M k ≠ ⊤ :=
       ne_top_of_le_ne_top h1 h2
     have hpos' : ENNReal.ofReal ((σ₁ / 2) ^ k / k.factorial) ≠ 0 := by
@@ -320,7 +327,7 @@ theorem integrable_mul_rpow_of_analytic {α : Type*} [MeasurableSpace α] {μ : 
     calc ∑' k, ENNReal.ofReal (w ^ k / k.factorial) * M k
         = ∑' k, ENNReal.ofReal (w ^ k / k.factorial * m k) := tsum_congr (hterm w hw0)
       _ ≤ ∑' k, ENNReal.ofReal (‖d k‖ * w ^ k) := by
-          refine ENNReal.tsum_le_tsum fun k => ENNReal.ofReal_le_ofReal ?_
+          refine tsum_le_tsum fun k => ENNReal.ofReal_le_ofReal ?_
           calc w ^ k / k.factorial * m k = m k / k.factorial * w ^ k := by ring
             _ ≤ ‖d k‖ * w ^ k := by gcongr; exact hmle k
       _ = ENNReal.ofReal (∑' k, ‖d k‖ * w ^ k) :=
@@ -334,7 +341,7 @@ theorem integrable_mul_rpow_of_analytic {α : Type*} [MeasurableSpace α] {μ : 
 theorem measurable_vandermondeSq (N : ℕ) : Measurable (vandermondeSq N) := by
   unfold vandermondeSq; fun_prop
 
-/-- The real Selberg selbergWeight is measurable. -/
+/-- The real Selberg weight is measurable. -/
 theorem measurable_selbergWeightReal (N : ℕ) (α β : ℝ) : Measurable (selbergWeightReal N α β) := by
   unfold selbergWeightReal; fun_prop
 
@@ -347,7 +354,7 @@ theorem vandermondeSq_pos {N : ℕ} {t : Fin N → ℝ} (ht : ∀ i j, i ≠ j �
   · have := sub_ne_zero.mpr (ht i j (Fin.ne_of_lt hij)); positivity
   · exact one_pos
 
-/-- On the unitCube, the squared Vandermonde product is at most `1`. -/
+/-- On the unit cube, the squared Vandermonde product is at most `1`. -/
 theorem vandermondeSq_le_one {N : ℕ} {t : Fin N → ℝ} (ht : t ∈ unitCube N) :
     vandermondeSq N t ≤ 1 := by
   unfold vandermondeSq
@@ -377,7 +384,7 @@ theorem norm_vandermondeAbsPow_eq {N : ℕ} (c : ℂ) {t : Fin N → ℝ} (ht : 
     simp
   · simp
 
-/-- On `(0,1)ᴺ`, the norm of the complex selbergWeight is the real selbergWeight at `Re a`, `Re b`.
+/-- On `(0,1)ᴺ`, the norm of the complex weight is the real product weight at `Re a`, `Re b`.
 -/
 theorem norm_prod_selbergWeight_eq {N : ℕ} (a b : ℂ) {t : Fin N → ℝ}
     (ht : ∀ i, t i ∈ Ioo (0 : ℝ) 1) :
@@ -399,7 +406,7 @@ theorem norm_selbergIntegrand_eq {N : ℕ} (a b c : ℂ) {t : Fin N → ℝ}
   rw [selbergIntegrand_eq, norm_mul, norm_prod_selbergWeight_eq a b ht,
       norm_vandermondeAbsPow_eq c ht']
 
-/-- The real selbergWeight is nonnegative on `(0,1)ᴺ`. -/
+/-- The real product weight is nonnegative on `(0,1)ᴺ`. -/
 theorem selbergWeightReal_nonneg {N : ℕ} (α β : ℝ) {t : Fin N → ℝ} (ht : ∀ i, t i ∈ Ioo (0 : ℝ) 1) :
     0 ≤ selbergWeightReal N α β t :=
   Finset.prod_nonneg fun i _ => mul_nonneg (Real.rpow_nonneg (ht i).1.le _)
@@ -432,7 +439,7 @@ theorem selbergIntegrand_ofReal {N : ℕ} (α β σ : ℝ) {t : Fin N → ℝ}
     (Real.rpow_nonneg (by linarith [(ht i).2]) _)) (Finset.prod_nonneg fun i _ =>
     Finset.prod_nonneg fun j _ => by split_ifs <;> positivity)
 
-/-- For `α, β > 0`, the real selbergWeight is integrable on the unitCube. -/
+/-- For `α, β > 0`, the real product weight is integrable on the unit cube. -/
 theorem integrableOn_selbergWeightReal {N : ℕ} {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
     IntegrableOn (selbergWeightReal N α β) (unitCube N) := by
   have h := (integrableOn_prod_unitCube (n := N)
@@ -444,7 +451,7 @@ theorem integrableOn_selbergWeightReal {N : ℕ} {α β : ℝ} (hα : 0 < α) (h
   rw [norm_prod_selbergWeight_eq _ _ ht]
   simp
 
-/-- Almost every point of the unitCube has coordinates in `(0,1)` that are pairwise distinct. -/
+/-- Almost every point of the unit cube has coordinates in `(0,1)` that are pairwise distinct. -/
 theorem ae_unitCube_good (N : ℕ) : ∀ᵐ t ∂(volume.restrict (unitCube N)),
     (∀ i, t i ∈ Ioo (0 : ℝ) 1) ∧ (∀ i j, i ≠ j → t i ≠ t j) ∧ t ∈ unitCube N := by
   filter_upwards [(ae_restrict_iff' (measurableSet_unitCube N)).2 (ae_unitCube_coords_Ioo N),

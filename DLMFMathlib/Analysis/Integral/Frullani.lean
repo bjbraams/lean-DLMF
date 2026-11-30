@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Complex exponential Frullani integrals
@@ -15,7 +15,9 @@ public import Mathlib.MeasureTheory.Integral.Prod
 For parameters `a`, `b` in the open right half-plane,
 `∫₀^∞ (exp (-b t) - exp (-a t)) / t dt = log (a / b)` with the principal logarithm.
 The proof integrates the exponential along the segment between the parameters and applies
-Fubini, which gives absolute convergence as well as the evaluation.
+Fubini, which gives absolute convergence as well as the evaluation. Mathlib's real-valued
+Frullani theorem is in `Mathlib/Analysis/SpecialFunctions/FrullaniIntegral.lean`; the
+statements here are for complex parameters and complex exponentials.
 
 ## Main results
 
@@ -28,7 +30,7 @@ Fubini, which gives absolute convergence as well as the evaluation.
   the branch cut.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex MeasureTheory Set
 

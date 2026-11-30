@@ -5,11 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.AnalyticFamilies
+import DLMF.Bessel.Basic.AnalyticFamilies
 public import DLMFMathlib.Analysis.ODE.Wronskian
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import DLMF.Bessel.Basic.Definitions
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 import DLMFMathlib.Analysis.Complex.BivariateCalculus
 import Mathlib.Topology.Algebra.Polynomial
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMF.Bessel.Basic.Equation
 
 /-!
 # Cylinder calculus and continuation on logarithmic branches
@@ -96,7 +102,7 @@ theorem besselIOnLog_neg_int (n : ℤ) :
 
 /-- Joint analyticity of the four lifted cylinder functions in order and logarithmic
 argument, including the removable integer orders. Olver, Chapter 7, §§5–8,
-pp. 238–253, synopsis O-7.06/O-7.13. -/
+pp. 238–253. -/
 theorem analyticOnNhd_cylinderOnLog :
     AnalyticOnNhd ℂ (fun p : ℂ × ℂ => besselJOnLog p.1 p.2) Set.univ ∧
     AnalyticOnNhd ℂ (fun p : ℂ × ℂ => besselYOnLog p.1 p.2) Set.univ ∧
@@ -136,7 +142,7 @@ theorem analyticOnNhd_cylinderOnLog :
 
 
 /-- The two order recurrences and the logarithmic derivative for all four ordinary
-cylinder families, on every lift. Olver, Chapter 7, §§5–6, synopsis O-7.06. -/
+cylinder families, on every lift. Olver, Chapter 7, §§5–6. -/
 theorem cylinderOnLog_recurrences (ν w : ℂ) :
     ∀ C ∈ ({besselJOnLog, besselYOnLog, hankelH1OnLog, hankelH2OnLog} :
       Set (ℂ → ℂ → ℂ)),
@@ -240,7 +246,7 @@ theorem cylinderOnLog_recurrences (ν w : ℂ) :
       (fun μ z hz => hasDerivAt_hankelH2 μ hz)
 
 /-- Modified cylinder recurrences and logarithmic derivatives on every branch.
-Olver, Chapter 7, §8, pp. 250–253, synopsis O-7.13. -/
+Olver, Chapter 7, §8, pp. 250–253. -/
 theorem modifiedCylinderOnLog_recurrences (ν w : ℂ) :
     besselIOnLog (ν - 1) w - besselIOnLog (ν + 1) w =
       2 * ν * exp (-w) * besselIOnLog ν w ∧
@@ -340,7 +346,7 @@ theorem modifiedCylinderOnLog_recurrences (ν w : ℂ) :
     linear_combination -hr
 
 /-- The lifted Bessel equations use `D_w² = z²D_z²+zD_z`.
-Olver, Chapter 7, §§5–8, synopsis O-7.06/O-7.13. -/
+Olver, Chapter 7, §§5–8. -/
 theorem cylinderOnLog_ode (ν w : ℂ) :
     (∀ C ∈ ({besselJOnLog, besselYOnLog, hankelH1OnLog, hankelH2OnLog} :
       Set (ℂ → ℂ → ℂ)),
@@ -409,7 +415,7 @@ theorem cylinderOnLog_ode (ν w : ℂ) :
     simpa only [one_mul] using h
 
 /-- The exact I/J rotation with a correlated logarithmic half-turn.
-Olver, Chapter 7, §8, synopsis O-7.13. -/
+Olver, Chapter 7, §8. -/
 theorem besselIOnLog_eq_besselJOnLog (ν w : ℂ) :
     besselIOnLog ν w = exp (-I * π * ν / 2) * besselJOnLog ν (w + I * π / 2) := by
   have he : exp (w + I * π / 2) = exp w * I := by
@@ -423,7 +429,7 @@ theorem besselIOnLog_eq_besselJOnLog (ν w : ℂ) :
   ring_nf
 
 /-- First-kind cylinder monodromy for every integer half-turn and complex order.
-Olver, Chapter 7, §§5–8 and Chapter 10, §3, synopsis O-7.06/O-7.13/O-10.08. -/
+Olver, Chapter 7, §§5–8 and Chapter 10, §3. -/
 theorem besselFirstKindOnLog_add_int_mul_pi (ν w : ℂ) (m : ℤ) :
     besselJOnLog ν (w + m * π * I) = exp (m * π * I * ν) * besselJOnLog ν w ∧
     besselIOnLog ν (w + m * π * I) = exp (m * π * I * ν) * besselIOnLog ν w := by
@@ -443,8 +449,7 @@ theorem besselFirstKindOnLog_add_int_mul_pi (ν w : ℂ) (m : ℤ) :
     ring_nf
 
 /-- Second-kind cylinder monodromy, cleared at every integer order by the Chebyshev
-sine polynomial. Olver, Chapter 7, §§5–6 and Chapter 10, §3,
-synopsis O-7.06/O-10.08. -/
+sine polynomial. Olver, Chapter 7, §§5–6 and Chapter 10, §3. -/
 theorem besselYOnLog_add_int_mul_pi (ν w : ℂ) (m : ℤ) :
     besselYOnLog ν (w + m * π * I) =
       exp (-m * π * I * ν) * besselYOnLog ν w +
@@ -489,7 +494,7 @@ theorem besselYOnLog_add_int_mul_pi (ν w : ℂ) (m : ℤ) :
 
 /-- Modified second-kind monodromy with the removable sine quotient cleared.
 This includes all integer orders and positive or negative integer half-turns.
-Olver, Chapter 7, §8 and Chapter 10, §3, synopsis O-7.13/O-10.08. -/
+Olver, Chapter 7, §8 and Chapter 10, §3. -/
 theorem besselKOnLog_add_int_mul_pi (ν w : ℂ) (m : ℤ) :
     besselKOnLog ν (w + m * π * I) =
       exp (-m * π * I * ν) * besselKOnLog ν w -
@@ -532,7 +537,7 @@ theorem besselKOnLog_add_int_mul_pi (ν w : ℂ) (m : ℤ) :
   linear_combination -besselIOnLog μ w * hsin
 
 /-- The exact connection producing both I exponentials in the upper or lower continued
-sector. Olver, Chapter 7, §8, synopsis O-7.13. -/
+sector. Olver, Chapter 7, §8. -/
 theorem besselIOnLog_eq_besselKOnLog_connection (ν w : ℂ) (upper : Bool) :
     besselIOnLog ν w =
       if upper then

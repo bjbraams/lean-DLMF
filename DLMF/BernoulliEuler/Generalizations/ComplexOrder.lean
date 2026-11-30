@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.BernoulliEuler.Basic.ComplexOrder
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.Basic
 
 import DLMF.BernoulliEuler.Generalizations.DegenerateAndCharacter
 import DLMFMathlib.Analysis.Analytic.ScalarSeries
@@ -16,8 +18,10 @@ import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
 import DLMFMathlib.Analysis.Complex.ExponentialParameter
 import TauCeti.Analysis.Complex.SlitPlane
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Complex.TaylorSeries
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 /-!
 # Generating functions for complex-order Bernoulli and Euler polynomials
@@ -31,6 +35,20 @@ Mathlib’s Taylor-series API, polynomial dependence of exponential derivatives 
 and the prescribed-radius scalar-series API identify every complex-order coefficient.
 Reflection about the half-order follows from TauCeti’s uniqueness of normalized holomorphic
 logarithms and Mathlib’s uniqueness of scalar power-series coefficients.
+
+## Main results
+
+* `bernoulliPolynomial_natCast`: natural orders agree with the existing Bernoulli polynomials of
+  higher order, Temme §1.1.
+* `eulerPolynomial_natCast`: natural orders agree with the existing Euler polynomials of higher
+  order, Temme §1.3.
+* `exists_bernoulli_generating_log`: the full-disk complex-order Bernoulli generating function with
+  its normalized analytic logarithm, Temme (1.1)–(1.3).
+* `exists_euler_generating_log`: the principal logarithm of Euler’s generating kernel, analytic on
+  `|Im z| < π` and normalized to vanish at zero.
+* `bernoulliPolynomial_eval_sub`: reflection of the normalized Bernoulli generating kernel.
+* `bernoulliPolynomial_eval_half_eq_zero`: odd complex-order Bernoulli polynomials vanish at the
+  half-order.
 -/
 
 public noncomputable section
@@ -39,19 +57,19 @@ open scoped Nat Real Topology
 namespace DLMF.BernoulliEuler.ComplexOrder
 
 /-- Natural orders agree with the existing Bernoulli polynomials of higher order,
-Temme §1.1, synopsis TEM-01-01. -/
+Temme §1.1. -/
 theorem bernoulliPolynomial_natCast (ell n : ℕ) :
     bernoulliPolynomial ell n = (bernoulliOrder ell n).map (algebraMap ℚ ℂ) := by
   simp [bernoulliPolynomial, bernoulliOrder, bernoulliNumberOrder, Polynomial.map_sum]
 
 /-- Natural orders agree with the existing Euler polynomials of higher order,
-Temme §1.3, synopsis TEM-01-11. -/
+Temme §1.3. -/
 theorem eulerPolynomial_natCast (ell n : ℕ) :
     eulerPolynomial ell n = (eulerOrder ell n).map (algebraMap ℚ ℂ) := by
   simp [eulerPolynomial, eulerOrder, eulerNumberOrder, Polynomial.map_sum, mul_assoc]
 
 /-- The full-disk complex-order Bernoulli generating function with its normalized
-analytic logarithm, Temme (1.1)–(1.3), synopsis TEM-01-01. -/
+analytic logarithm, Temme (1.1)–(1.3). -/
 theorem exists_bernoulli_generating_log :
     ∃ L : ℂ → ℂ, AnalyticOnNhd ℂ L (Metric.ball 0 (2 * Real.pi)) ∧ L 0 = 0 ∧
       (∀ t ∈ Metric.ball 0 (2 * Real.pi),
@@ -189,7 +207,7 @@ private theorem hasSum_exp_mul_eulerGeneratingLog (σ : ℂ) {t : ℂ}
   exact hs.congr_fun fun n => by ring
 
 /-- The full-disk complex-order Euler generating function with its normalized
-analytic logarithm, Temme (1.24), synopsis TEM-01-11. -/
+analytic logarithm, Temme (1.24). -/
 theorem exists_euler_generating_log :
     ∃ L : ℂ → ℂ, AnalyticOnNhd ℂ L (Metric.ball 0 Real.pi) ∧ L 0 = 0 ∧
       (∀ t ∈ Metric.ball 0 Real.pi, exp (L t) = 2 / (exp t + 1)) ∧
@@ -276,7 +294,7 @@ theorem bernoulliPolynomial_eval_sub (σ x : ℂ) (n : ℕ) :
         ring
   have h := congr_fun hcd n
   dsimp only [c, d] at h
-  exact (div_left_inj' (by exact_mod_cast Nat.factorial_ne_zero n)).mp h
+  exact (div_left_inj₀ (by exact_mod_cast Nat.factorial_ne_zero n)).mp h
 
 /-- Odd complex-order Bernoulli polynomials vanish at the half-order. -/
 theorem bernoulliPolynomial_eval_half_eq_zero (σ : ℂ) {n : ℕ} (hn : Odd n) :

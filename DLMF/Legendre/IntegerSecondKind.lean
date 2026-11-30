@@ -5,12 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Neumann
+import DLMF.Legendre.Neumann
 public import DLMF.Legendre.Basic.Associated
+public import DLMF.Legendre.Integer
 import DLMF.Legendre.Series
 import DLMFMathlib.Analysis.Integral.PrincipalValue
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Tactic
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Legendre.Basic.Properties
 
 /-!
 # Integer-degree second-kind Legendre functions and their polynomial part
@@ -34,7 +37,7 @@ open scoped Real Topology
 namespace DLMF.Legendre
 
 /-- The convolution expression for Temme's `W_{n-1}`, using the canonical polynomial part.
-Temme (8.25)–(8.28), synopsis TEM-08-04. -/
+Temme (8.25)–(8.28). -/
 theorem legendreQPoly_eval_eq_convolution (n : ℕ) (z : ℂ) :
     (legendreQPoly n).eval z = ∑ k ∈ Icc 1 n,
       DLMF.OrthogonalPolynomials.legendrePolynomialP (k - 1) z *
@@ -59,7 +62,7 @@ theorem legendreQPoly_eval_eq_convolution (n : ℕ) (z : ℂ) :
       Nat.cast_add, Nat.cast_one]
 
 /-- The expansion of the polynomial part in lower Legendre polynomials.
-Temme (8.29)–(8.32), synopsis TEM-08-04. -/
+Temme (8.29)–(8.32). -/
 theorem legendreQPoly_eval_eq_legendre_sum (n : ℕ) (z : ℂ) :
     (legendreQPoly n).eval z = ∑ k ∈ range n,
       ((2 * k + 1 : ℕ) : ℂ) * (1 - (-1 : ℂ) ^ (n + k)) /
@@ -68,7 +71,7 @@ theorem legendreQPoly_eval_eq_legendre_sum (n : ℕ) (z : ℂ) :
   sorry
 
 /-- Neumann's kernel is integrable throughout the complement of the closed real interval.
-Temme (8.33), synopsis TEM-08-04. -/
+Temme (8.33). -/
 theorem intervalIntegrable_neumann_kernel (n : ℕ) {z : ℂ}
     (hz : z ∉ ofReal '' Icc (-1 : ℝ) 1) :
     IntervalIntegrable (fun t : ℝ =>
@@ -99,7 +102,7 @@ theorem legendreQ_nat_neg (n : ℕ) (z : ℂ) :
   ring
 
 /-- Neumann's representation on the full natural integer-degree domain.
-Temme (8.33), synopsis TEM-08-04. -/
+Temme (8.33). -/
 theorem legendreQ_nat_eq_neumann_integral (n : ℕ) {z : ℂ}
     (hz : z ∉ ofReal '' Icc (-1 : ℝ) 1) :
     legendreQ n z = (1 / 2 : ℂ) *
@@ -228,7 +231,7 @@ theorem legendreQPoly_eval_ofReal_eq_integral (n : ℕ) (x : ℝ) :
       ring
 
 /-- The symmetric principal value of Neumann's integral is Ferrers Q on the cut.
-Temme (8.33) and its cut interpretation, synopsis TEM-08-04. -/
+Temme (8.33) and its cut interpretation. -/
 theorem tendsto_neumann_principalValue_ferrersQ (n : ℕ) {x : ℝ}
     (hx : x ∈ Ioo (-1 : ℝ) 1) :
     Tendsto (fun ε : ℝ => (1 / 2 : ℂ) *

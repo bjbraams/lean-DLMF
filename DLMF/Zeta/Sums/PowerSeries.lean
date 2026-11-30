@@ -5,12 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.SeriesExpansions
-public import DLMFMathlib.NumberTheory.BernoulliTaylor
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Log
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
-public import DLMF.Zeta.CotangentMoments
-public import DLMF.Zeta.Riemann
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Gamma.SeriesExpansions
+import DLMFMathlib.NumberTheory.BernoulliTaylor
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
+import Mathlib.FieldTheory.KummerExtension
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.NumberTheory.ZetaValues
 
 /-!
 # Power series with zeta-value coefficients (DLMF 25.8.4–25.8.8)

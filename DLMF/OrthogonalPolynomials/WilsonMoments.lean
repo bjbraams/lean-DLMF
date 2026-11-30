@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import DLMF.Gamma.Integrals.WilsonContour
 import DLMF.Gamma.Integrals.FourierAndTrigamma
 import DLMF.Gamma.SpecialValues
@@ -14,8 +13,8 @@ import DLMF.Gamma.Pochhammer
 import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.EulerIntegral
 import DLMF.Hypergeometric.Saalschutz
-import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
+import DLMF.Hypergeometric.Basic.GaussSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Wilson polynomial moments and orthogonality
@@ -84,7 +83,7 @@ private theorem eval_shiftPolynomial (a : ℂ) (y : ℝ) (k : ℕ) :
 private theorem Gamma_add_nat_eq_mul {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
     Gamma (z + n) = pochhammer z n * Gamma z := by
   apply (div_eq_iff (Gamma_ne_zero_of_re_pos hz)).mp
-  exact Gamma_add_nat_div_Gamma_eq z (not_neg_nat_of_re_pos hz)
+  exact Gamma_add_nat_div_Gamma_eq z (Complex.ne_neg_natCast_of_re_pos hz)
 
 /-- Shifting the first two Gamma parameters accounts for the two Newton factors. -/
 private theorem verticalWeight_shift_eq {r : ℕ} (tail : Fin r → ℂ) {a b : ℂ}
@@ -205,7 +204,7 @@ private theorem coeff_wilsonPolynomial_self {a b c d : ℂ}
   have h₂ : 0 < (a + c).re := by simp only [add_re]; linarith
   have h₃ : 0 < (a + d).re := by simp only [add_re]; linarith
   have hP (z : ℂ) (hz : 0 < z.re) :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos hz) n
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos hz) n
   unfold wilsonPolynomial
   rw [coeff_sum_shiftPolynomial_self, pochhammer_neg_coe_nat, Nat.descFactorial_self]
   field_simp [hP _ h₁, hP _ h₂, hP _ h₃, Nat.cast_ne_zero.mpr n.factorial_ne_zero]
@@ -310,7 +309,7 @@ private theorem integral_wilson_mul_shiftPolynomial_eq {a b c d : ℂ}
     dsimp [A, C₀, P]
     ring
   have hP (z : ℂ) (hz : 0 < z.re) (k : ℕ) : pochhammer z k ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos hz) k
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos hz) k
   have h₁ : 0 < (a + c).re := by simp only [add_re]; linarith
   have h₂ : 0 < (a + d).re := by simp only [add_re]; linarith
   have h₃ : 0 < (a + b).re := by simp only [add_re]; linarith
@@ -320,7 +319,7 @@ private theorem integral_wilson_mul_shiftPolynomial_eq {a b c d : ℂ}
   have hSQ : S - Q = c + d := by dsimp [S, Q]; ring
   have hSPQ : S - P - Q = 1 - a - b - n := by dsimp [S, P, Q]; ring
   have hsa := pfaff_saalschutz n (a := P) (b := Q) (c := S)
-    (not_neg_nat_of_re_pos hS) (by rw [hD]; exact hP _ h₃ n)
+    (Complex.ne_neg_natCast_of_re_pos hS) (by rw [hD]; exact hP _ h₃ n)
   rw [hD, hSPQ, hSP, hSQ] at hsa
   simp_rw [hpoint, integral_finsetSum _ (fun k _ => (hW k).const_mul _), integral_const_mul]
   have hmass (k : ℕ) : (∫ y : ℝ, verticalWeight ![a + k, b + m, c, d] y) =
@@ -371,7 +370,7 @@ private theorem integral_wilson_mul_shiftPolynomial_self {a b c d : ℂ}
   have h₄ : 0 < (c + d).re := by simp only [add_re]; linarith
   have h₅ : 0 < (a + b + c + d + n).re := by simp only [add_re, natCast_re]; positivity
   have hP (z : ℂ) (hz : 0 < z.re) : pochhammer z n ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos hz) n
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos hz) n
   have hneg : pochhammer (1 - a - b - n) n = (-1 : ℂ) ^ n * pochhammer (a + b) n := by
     rw [show 1 - a - b - (n : ℂ) = -(a + b + n - 1) by ring, DLMF.Gamma.pochhammer_neg_eq,
       show a + b + (n : ℂ) - 1 - n + 1 = a + b by ring]
@@ -562,7 +561,7 @@ private theorem coeff_continuousDualHahnPolynomial_self {a b c : ℂ}
   have h₁ : 0 < (a + b).re := by simp only [add_re]; linarith
   have h₂ : 0 < (a + c).re := by simp only [add_re]; linarith
   have hP (z : ℂ) (hz : 0 < z.re) :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos hz) n
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos hz) n
   unfold continuousDualHahnPolynomial
   rw [coeff_sum_shiftPolynomial_self, pochhammer_neg_coe_nat, Nat.descFactorial_self]
   field_simp [hP _ h₁, hP _ h₂, Nat.cast_ne_zero.mpr n.factorial_ne_zero]
@@ -606,8 +605,8 @@ private theorem integral_continuousDualHahn_mul_shiftPolynomial_eq {a b c : ℂ}
     rw [add_re]
     exact add_pos ha hbm
   have hP (z : ℂ) (hz : 0 < z.re) (k : ℕ) : pochhammer z k ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos hz) k
-  have hchu := chu_vandermonde n (b := Q) (c := a + b) (not_neg_nat_of_re_pos h₁)
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos hz) k
+  have hchu := chu_vandermonde n (b := Q) (c := a + b) (Complex.ne_neg_natCast_of_re_pos h₁)
   rw [ordinaryHypergeometric_eq_sum_neg_nat] at hchu
   simp only [gaussHypergeometricCoeff, one_pow, mul_one, show a + b - Q = -(m : ℂ) by
     dsimp [Q]; ring] at hchu

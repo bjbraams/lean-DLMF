@@ -5,10 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.OrthogonalPolynomials.LegendreAddition
 import TauCeti.Analysis.Calculus.Deriv.Polynomial
 
-public import DLMF.Legendre.IntegralTools
-public import DLMF.Legendre.IntegerTheory
+import DLMF.Legendre.IntegerTheory
+import DLMF.Legendre.IntegralTools.Orthogonality
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.HypergeometricRecurrences
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import Mathlib.Topology.ContinuousMap.Weierstrass
 
 /-!
 # Tools for the Ferrers expansion of spheroidal functions (DLMF §30.8)

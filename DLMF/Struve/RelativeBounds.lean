@@ -4,7 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.Struve.SeriesAndEquations
+
+public import DLMF.Struve.Basic.Functions
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Struve.SeriesAndEquations
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+
 /-!
 # Relative-error bound for the Struve function
 

@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.AssociatedRecurrences
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.HypergeometricRecurrences
+import DLMF.Legendre.Associated.Wronskians
 
 /-!
 # Indefinite Ferrers integrals as derivative identities
@@ -43,6 +46,10 @@ namespace DLMF.Legendre
 @[expose]
 def ferrersSolution (second : Bool) (ν μ : ℂ) (x : ℝ) : ℂ :=
   if second then ferrersQ ν μ x else ferrersP ν μ x
+
+/-- The defining equation of `ferrersSolution`. -/
+theorem ferrersSolution_def (second : Bool) (ν μ : ℂ) (x : ℝ) :
+    ferrersSolution second ν μ x = if second then ferrersQ ν μ x else ferrersP ν μ x := rfl
 
 /-- `𝖯^μ_ν` is differentiable on `(-1,1)`. -/
 theorem differentiableAt_ferrersP (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
@@ -170,6 +177,17 @@ def ferrersProductPrimitive (singular : Bool) (F G : ℂ → ℂ → ℝ → ℂ
       ((μ^2-(ν+1)*(ν+x^2))*F ν μ x*G ν μ
       x+(ν+1)*(ν-μ+1)*x*(F ν μ x*G (ν+1) μ x+F (ν+1) μ x*G ν μ x)-(ν-μ+1)^2*F (ν+1) μ x*G (ν+1)
       μ x)/(2*ν*(ν+1))
+
+/-- The defining equation of `ferrersProductPrimitive`. -/
+theorem ferrersProductPrimitive_def (singular : Bool) (F G : ℂ → ℂ → ℝ → ℂ) (ν μ : ℂ) (x : ℝ) :
+    ferrersProductPrimitive singular F G ν μ x =
+      if singular then ((1-2*μ^2+2*ν*(ν+1))*F ν μ x*G ν μ
+          x+(2*ν+1)*(μ-ν-1)*x*(F ν μ x*G (ν+1) μ x+F (ν+1) μ x*G ν μ x)+2*(μ-ν-1)^2*F (ν+1) μ x*G
+            (ν+1)
+          μ x)/((1-4*μ^2)*(1-x^2:ℂ)^(1/2:ℂ)) else
+          ((μ^2-(ν+1)*(ν+x^2))*F ν μ x*G ν μ
+          x+(ν+1)*(ν-μ+1)*x*(F ν μ x*G (ν+1) μ x+F (ν+1) μ x*G ν μ x)-(ν-μ+1)^2*F (ν+1) μ x*G (ν+1)
+          μ x)/(2*ν*(ν+1)) := rfl
 
 /-- Degree-raising derivative relation for either Ferrers solution. -/
 theorem ferrersSolution_deriv_degree (second : Bool) (ν μ : ℂ)

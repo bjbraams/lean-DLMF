@@ -4,7 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.Confluent.ParameterDerivatives
+
+public import DLMF.Gamma.RecipGammaDeriv
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.ParameterDerivatives
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # The analytic part of the integer-parameter Tricomi expansion

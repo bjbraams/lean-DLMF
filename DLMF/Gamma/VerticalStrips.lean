@@ -5,11 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.MellinTransform
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
 
-public import DLMF.Gamma.VerticalBounds
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
-public import DLMFMathlib.Analysis.Complex.BarnesResidue
+import DLMF.Gamma.VerticalBounds
+import DLMFMathlib.Analysis.Complex.BarnesResidue
+import DLMFMathlib.Analysis.Fourier.HorizontalStrip
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Uniform Gamma bounds on vertical strips
@@ -22,8 +25,8 @@ so no asymptotic Stirling formula is needed. These bounds support DLMF §2.5 con
 
 ## Upstream results
 
-The proof of `DLMF.Gamma.verticalIntegrable_Gamma_of_ne_neg_nat` uses
-`Complex.verticalIntegrable_Gamma` from `TauCeti.Analysis.SpecialFunctions.Gamma.Vertical`.
+The vertical integrability of `Γ` off its poles is `Complex.verticalIntegrable_Gamma` from
+`TauCeti.Analysis.SpecialFunctions.Gamma.Vertical`.
 
 -/
 
@@ -34,9 +37,10 @@ open scoped Real Topology
 
 namespace DLMF.Gamma
 
-/-- Gamma has uniform exponential decay on each closed vertical strip in the right half-plane.
-No separate assumptions `u ≤ v` are required. -/
-theorem exists_norm_Gamma_le_positive_strip' {u v : ℝ} (hu : 0 < u)  :
+/-- `Γ` decays uniformly on each closed vertical strip `u ≤ Re z ≤ v` with `u > 0`:
+`|Γ(x + iy)| ≤ C (1 + |y|)^K e^{-π|y|/2}` for `x ∈ [u, v]` and all real `y`. The strip may be
+empty (`v < u`). -/
+theorem exists_norm_Gamma_le_positive_strip {u v : ℝ} (hu : 0 < u) :
     ∃ C > 0, ∃ K : ℕ, ∀ x ∈ Icc u v, ∀ y : ℝ,
       ‖Complex.Gamma (x + I * y)‖ ≤
         C * (1 + |y|) ^ K * Real.exp (-(π * |y|) / 2) := by
@@ -77,23 +81,15 @@ theorem exists_norm_Gamma_le_positive_strip' {u v : ℝ} (hu : 0 < u)  :
       mul_le_mul_of_nonneg_left (hb y) (by positivity)
     _ = _ := by ring
 
-set_option linter.unusedVariables false in
-/-- Gamma has uniform exponential decay on each closed vertical strip in the right half-plane. -/
-theorem exists_norm_Gamma_le_positive_strip {u v : ℝ} (hu : 0 < u) (_huv : u ≤ v) :
-    ∃ C > 0, ∃ K : ℕ, ∀ x ∈ Icc u v, ∀ y : ℝ,
-      ‖Complex.Gamma (x + I * y)‖ ≤
-        C * (1 + |y|) ^ K * Real.exp (-(π * |y|) / 2) := by
-  exact exists_norm_Gamma_le_positive_strip' (u := u) (v := v) (hu := hu)
-
 /-- Uniform Gamma decay on a bounded strip whose points stay a fixed distance from every pole. -/
-theorem exists_norm_Gamma_le_strip_of_separated {u v η : ℝ} (huv : u ≤ v) (hη : 0 < η) :
+theorem exists_norm_Gamma_le_strip_of_separated {u v η : ℝ} (hη : 0 < η) :
     ∃ C > 0, ∃ K : ℕ, ∀ x ∈ Icc u v, ∀ y : ℝ,
       (∀ n : ℕ, η ≤ ‖(x : ℂ) + I * y + n‖) →
       ‖Complex.Gamma (x + I * y)‖ ≤
         C * (1 + |y|) ^ K * Real.exp (-(π * |y|) / 2) := by
   obtain ⟨N, hN⟩ := exists_nat_gt (-u)
   have huN : 0 < u + N := by linarith
-  obtain ⟨C, hC, K, hb⟩ := exists_norm_Gamma_le_positive_strip huN (by linarith : u + N ≤ v + N)
+  obtain ⟨C, hC, K, hb⟩ := exists_norm_Gamma_le_positive_strip (v := v + N) huN
   refine ⟨C / η ^ N, by positivity, K, fun x hx y hsep => ?_⟩
   let z : ℂ := x + I * y
   have hpoles : ∀ n : ℕ, z ≠ -n := by
@@ -122,11 +118,11 @@ theorem exists_norm_Gamma_le_strip_of_separated {u v η : ℝ} (huv : u ≤ v) (
     _ = _ := by ring
 
 /-- Above height one, a bounded vertical strip is automatically separated from the Gamma poles. -/
-theorem exists_norm_Gamma_le_strip_of_one_le_abs_im {u v : ℝ} (huv : u ≤ v) :
+theorem exists_norm_Gamma_le_strip_of_one_le_abs_im {u v : ℝ} :
     ∃ C > 0, ∃ K : ℕ, ∀ x ∈ Icc u v, ∀ y : ℝ, 1 ≤ |y| →
       ‖Complex.Gamma (x + I * y)‖ ≤
         C * (1 + |y|) ^ K * Real.exp (-(π * |y|) / 2) := by
-  obtain ⟨C, hC, K, hb⟩ := exists_norm_Gamma_le_strip_of_separated huv zero_lt_one
+  obtain ⟨C, hC, K, hb⟩ := exists_norm_Gamma_le_strip_of_separated (u := u) (v := v) zero_lt_one
   refine ⟨C, hC, K, fun x hx y hy => hb x hx y fun n => ?_⟩
   exact hy.trans (by simpa using (abs_im_le_norm ((x : ℂ) + I * y + n)))
 
@@ -151,7 +147,7 @@ theorem exists_norm_Gamma_le_line {x : ℝ} (hx : ∀ n : ℕ, x ≠ -n) :
         norm_neg, Complex.norm_real, Real.norm_eq_abs]
       exact hn
     exact hball hmem n (by simp)
-  obtain ⟨C, hC, K, hb⟩ := exists_norm_Gamma_le_strip_of_separated (u := x) (v := x) le_rfl hη
+  obtain ⟨C, hC, K, hb⟩ := exists_norm_Gamma_le_strip_of_separated (u := x) (v := x) hη
   refine ⟨C, hC, K, fun y => hb x ⟨le_rfl, le_rfl⟩ y fun n => ?_⟩
   exact (hsep n).trans (by simpa using (abs_re_le_norm ((x : ℂ) + I * y + n)))
 
@@ -184,23 +180,20 @@ theorem integrable_Gamma_vertical_mul_exp {x θ : ℝ} (hx : ∀ n : ℕ, x ≠ 
           (Real.exp (-(π * |y|) / 2) * Real.exp (θ * |y|)) := by ring
         _ = _ := by rw [he]; ring
 
-/-- Gamma is vertically integrable on every line that does not contain one of its poles. -/
-theorem verticalIntegrable_Gamma_of_ne_neg_nat {x : ℝ} (hx : ∀ n : ℕ, x ≠ -n) :
-    VerticalIntegrable Complex.Gamma x := by
-  apply_rules [Complex.verticalIntegrable_Gamma]
+@[deprecated Complex.verticalIntegrable_Gamma (since := "2026-11-29")]
+alias verticalIntegrable_Gamma_of_ne_neg_nat := Complex.verticalIntegrable_Gamma
 
 
 /-- Multiplication by a function uniformly bounded at large height preserves uniform vertical
-decay of `Γ(1-z)` on a bounded strip.
-No separate assumptions `0 ≤ B` are required. -/
-theorem tendsto_iSup_norm_Gamma_one_sub_mul' {F : ℂ → ℂ} {a b B Y : ℝ}
+decay of `Γ(1-z)` on a bounded strip; the bound `B` may have any sign. -/
+theorem tendsto_iSup_norm_Gamma_one_sub_mul {F : ℂ → ℂ} {a b B Y : ℝ}
     (hab : a ≤ b)
     (hb : ∀ z : ℂ, z.re ∈ Icc a b → Y ≤ |z.im| → ‖F z‖ ≤ B) :
     Tendsto (fun y : ℝ => ⨆ σ : Icc a b,
       ‖Complex.Gamma (1 - (σ + y * I)) * F (σ + y * I)‖) (cocompact ℝ) (𝓝 0) := by
   obtain ⟨C, hC, K, hΓ⟩ := exists_norm_Gamma_le_strip_of_one_le_abs_im
-    (u := 1 - b) (v := 1 - a) (by linarith)
-  letI : Nonempty (Icc a b) := ⟨⟨a, le_rfl, hab⟩⟩
+    (u := 1 - b) (v := 1 - a)
+  let : Nonempty (Icc a b) := ⟨⟨a, le_rfl, hab⟩⟩
   have ht : Tendsto (fun y : ℝ => 1 + |y|) (cocompact ℝ) atTop := by
     have hn : Tendsto (fun y : ℝ => ‖y‖) (cocompact ℝ) atTop :=
       tendsto_norm_cocompact_atTop
@@ -238,24 +231,13 @@ theorem tendsto_iSup_norm_Gamma_one_sub_mul' {F : ℂ → ℂ} {a b B Y : ℝ}
     have hσ : (1 - (σ : ℝ)) ∈ Icc (1 - b) (1 - a) := by
       constructor <;> linarith [σ.property.1, σ.property.2]
     have hG := hΓ _ hσ (-y) (by simpa using hy1)
-    have hF := hb ((σ : ℂ) + y * I) (by simpa using σ.property) (by simpa using hY)
+    have hF := hb ((σ : ℂ) + y * I) (by simp) (by simpa using hY)
     calc ‖Complex.Gamma (((1 - (σ : ℝ) : ℝ) : ℂ) + I * (-y : ℝ))‖ *
           ‖F ((σ : ℂ) + y * I)‖ ≤
         (C * (1 + |y|) ^ K * Real.exp (-(π * |y|) / 2)) * B := by
           apply mul_le_mul (by simpa only [abs_neg] using hG) hF
             (norm_nonneg _) (by positivity)
       _ = _ := by ring
-
-set_option linter.unusedVariables false in
-/-- Multiplication by a function uniformly bounded at large height preserves uniform
-vertical decay of `Γ(1-z)` on a bounded strip. -/
-theorem tendsto_iSup_norm_Gamma_one_sub_mul {F : ℂ → ℂ} {a b B Y : ℝ}
-    (hab : a ≤ b) (hB : 0 ≤ B)
-    (hb : ∀ z : ℂ, z.re ∈ Icc a b → Y ≤ |z.im| → ‖F z‖ ≤ B) :
-    Tendsto (fun y : ℝ => ⨆ σ : Icc a b,
-      ‖Complex.Gamma (1 - (σ + y * I)) * F (σ + y * I)‖) (cocompact ℝ) (𝓝 0) := by
-  exact tendsto_iSup_norm_Gamma_one_sub_mul' (F := F) (a := a) (b := b) (B := B) (Y := Y) (hab :=
-    hab) (hb := hb)
 
 /-- A continuous factor bounded at large height preserves vertical integrability of
 `Γ(1-z)` on every line avoiding the positive integers. -/
@@ -273,7 +255,7 @@ theorem verticalIntegrable_Gamma_one_sub_mul {F : ℂ → ℂ} {σ B Y : ℝ}
     · have hyR : |y| ≤ R := (not_le.mp hy).le.trans (le_max_left _ _)
       exact (hM y (abs_le.mp hyR)).trans (le_max_right _ _)
   have hi : Integrable (fun y : ℝ => Complex.Gamma (1 - (σ + y * I))) := by
-    have h := (verticalIntegrable_Gamma_of_ne_neg_nat hσ).comp_neg
+    have h := (Complex.verticalIntegrable_Gamma hσ).comp_neg
     convert h using 1
     funext y
     congr 1

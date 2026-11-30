@@ -5,13 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.GaussEquation
-public import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.CutPlane
 public import DLMFMathlib.Analysis.ODE.Wronskian
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
 import DLMF.Hypergeometric.Basic.SpecialValues
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Tactic
 
 /-!
 # The regularized Gauss local-pair Wronskian for every lower parameter
@@ -20,6 +18,11 @@ Olver, *Asymptotics and Special Functions*, Chapter 5, §10, pp. 163–168.
 Factoring out the singular power leaves an analytic function at zero.
 The Gauss equation gives a first-order equation for this factor, and the
 regularized values at zero determine its constant by Mathlib's Gamma reflection formula.
+
+## Main results
+
+* `wronskian_regularizedGauss_zero_pair`: The regularized zero-basis Wronskian on its full common
+  principal branch domain
 -/
 
 public noncomputable section
@@ -32,7 +35,7 @@ namespace DLMF.Hypergeometric
 
 /-- The regularized zero-basis Wronskian on its full common principal branch domain.
 All parameters are retained, including the vanishing Wronskian at integer `c`.
-Olver, Chapter 5, §10, pp. 163–168, synopsis O-5.15. -/
+Olver, Chapter 5, §10, pp. 163–168. -/
 theorem wronskian_regularizedGauss_zero_pair (a b c : ℂ) {z : ℂ}
     (hz : z ∈ slitPlane) (h₁z : 1 - z ∈ slitPlane) :
     ODE.wronskian (regularizedGaussHypergeometric a b c)

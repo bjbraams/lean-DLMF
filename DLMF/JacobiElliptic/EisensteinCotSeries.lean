@@ -8,7 +8,12 @@ module
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.Cotangent
 
 public import DLMF.JacobiElliptic.EisensteinSeries
-public import Mathlib.Order.Filter.AtTopBot.Interval
+import Mathlib.Order.Filter.AtTopBot.Interval
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.JacobiElliptic.Basic.Properties
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Eisenstein-type cotangent series for `cs`
@@ -28,7 +33,7 @@ cosecant-square series of the Weierstrass functions (DLMF 23.8.3–23.8.4).
 
 * `eisensteinCotSeries_add_one`, `eisensteinCotSeries_add`, `eisensteinCotSeries_neg`: the
   period `1`, the quasi-period `τ` and the oddness.
-* `tendsto_sum_Icc_neg_one_zpow_pi_mul_cot`: the symmetric partial sums of
+* `tendsto_sum_Icc_zpow_pi_mul_cot`: the symmetric partial sums of
   `∑ₙ εⁿ π cot(π(t - nτ))` tend to `eisensteinCotSeries ε τ t`.
 * `eq_eisensteinCotSeries_of_quasiPeriodic`,
   `eq_eisensteinCotSeries_of_quasiPeriodic_off_lattice`: the Liouville identification of a
@@ -46,10 +51,9 @@ cancel in symmetric partial sums. The regularized terms are bounded by the cosec
 `eisensteinSinTerm`, because `cot w ∓ i = e^{∓iw}/sin w`. The identification with `cs` is the
 same Liouville argument as for `ns` and `ds`, on the lattice `⟨2, 2τ⟩`.
 
-
 ## Upstream results
 
-The proof of `DLMF.JacobiElliptic.cot_neg'` uses `Complex.cot_neg` from
+The oddness of `cot` used in the proofs is `Complex.cot_neg` from
 `TauCeti.Analysis.SpecialFunctions.Trigonometric.Cotangent`.
 
 -/
@@ -70,14 +74,27 @@ open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 def eisensteinCotTerm (ε τ : ℂ) (n : ℤ) (t : ℂ) : ℂ :=
   ε ^ n * (π * cot (π * (t - n * τ)) - I * π * (Int.sign n : ℂ))
 
+/-- The defining equation of `eisensteinCotTerm`. -/
+theorem eisensteinCotTerm_def (ε τ : ℂ) (n : ℤ) (t : ℂ) :
+    eisensteinCotTerm ε τ n t = ε ^ n * (π * cot (π * (t - n * τ)) - I * π * (Int.sign n : ℂ)) :=
+        rfl
+
 /-- The regularized cotangent series `∑ₙ εⁿ (π cot(π(t - nτ)) - iπ sgn n)`. -/
 @[expose]
 def eisensteinCotSeries (ε τ t : ℂ) : ℂ := ∑' n : ℤ, eisensteinCotTerm ε τ n t
+
+/-- The defining equation of `eisensteinCotSeries`. -/
+theorem eisensteinCotSeries_def (ε τ t : ℂ) :
+    eisensteinCotSeries ε τ t = ∑' n : ℤ, eisensteinCotTerm ε τ n t := rfl
 
 /-- The cotangent series without its `n = 0` term. -/
 @[expose]
 def eisensteinCotRegularPart (ε τ t : ℂ) : ℂ := ∑' n : ℤ, if n = 0 then 0 else
     eisensteinCotTerm ε τ n t
+
+/-- The defining equation of `eisensteinCotRegularPart`. -/
+theorem eisensteinCotRegularPart_def (ε τ t : ℂ) :
+    eisensteinCotRegularPart ε τ t = ∑' n : ℤ, if n = 0 then 0 else eisensteinCotTerm ε τ n t := rfl
 
 /-- `cot w - i = e^{-iw}/sin w`. -/
 private lemma cot_sub_I {w : ℂ} (hw : sin w ≠ 0) : cot w - I = cexp (-(I * w)) / sin w := by
@@ -253,11 +270,6 @@ private lemma cot_add_pi (w : ℂ) : cot (w + π) = cot w := by
   rw [Complex.cot_eq_cos_div_sin, Complex.cot_eq_cos_div_sin, Complex.cos_add_pi,
     Complex.sin_add_pi, neg_div_neg_eq]
 
-/-- `cot` is odd. -/
-private lemma cot_neg' (w : ℂ) : cot (-w) = -cot w := by
-  apply_rules [Complex.cot_neg]
-
-
 /-- `C(t + 1) = C(t)`. -/
 theorem eisensteinCotSeries_add_one (ε τ t : ℂ) :
     eisensteinCotSeries ε τ (t + 1) = eisensteinCotSeries ε τ t := by
@@ -272,7 +284,7 @@ theorem eisensteinCotSeries_neg {ε : ℂ} (hε : ε = 1 ∨ ε = -1) (τ t : �
     intro n
     simp only [eisensteinCotTerm, sign_zpow_neg hε, Int.sign_neg]
     rw [show (π : ℂ) * (-t - n * τ) = -(π * (t - ((-n : ℤ) : ℂ) * τ)) by push_cast; ring,
-      cot_neg']
+      Complex.cot_neg]
     push_cast; ring
   simp only [eisensteinCotSeries, e, tsum_neg]
   congr 1
@@ -395,17 +407,7 @@ theorem eq_eisensteinCotSeries_of_quasiPeriodic {ε τ : ℂ} (hε : ε = 1 ∨ 
     simp
   -- the lattice `⟨2, 2τ⟩`
   have hind : LinearIndependent ℝ ![(2 : ℂ), 2 * τ] := by
-    refine LinearIndependent.pair_iff.mpr fun s u h => ?_
-    have him := congrArg Complex.im h
-    have hre := congrArg Complex.re h
-    simp at him hre
-    have hu : u = 0 := by
-      rcases him with h | h
-      · exact h
-      · exact absurd h hτ.ne'
-    subst hu
-    simp at hre
-    exact ⟨hre, rfl⟩
+    simpa using linearIndependent_ofReal_pair_mul_of_im_pos hτ (a := 2) two_ne_zero
   let L : PeriodPair := ⟨2, 2 * τ, hind⟩
   have hper : ∀ z, ∀ l ∈ L.lattice, H (z + l) = H z := by
     intro z l hl
@@ -479,17 +481,7 @@ theorem eq_eisensteinCotSeries_of_quasiPeriodic {ε τ : ℂ} (hε : ε = 1 ∨ 
 private lemma exists_periodPair_lattice_eq {τ : ℂ} (hτ : 0 < τ.im) :
     ∃ L : PeriodPair, ∀ t, t ∈ L.lattice ↔ t ∈ eisensteinSinLattice τ := by
   have hind : LinearIndependent ℝ ![(1 : ℂ), τ] := by
-    refine LinearIndependent.pair_iff.mpr fun s u h => ?_
-    have him := congrArg Complex.im h
-    have hre := congrArg Complex.re h
-    simp at him hre
-    have hu : u = 0 := by
-      rcases him with h | h
-      · exact h
-      · exact absurd h hτ.ne'
-    subst hu
-    simp at hre
-    exact ⟨hre, rfl⟩
+    simpa using linearIndependent_ofReal_pair_mul_of_im_pos hτ (a := 1) one_ne_zero
   refine ⟨⟨1, τ, hind⟩, fun t => ?_⟩
   rw [PeriodPair.mem_lattice]
   constructor
@@ -812,7 +804,7 @@ private lemma exists_hasSum_cot_fourier_one_side {ε τ t : ℂ} {c : ℝ} (hε 
       have : cexp (-(2 * π * I * (j + 1) * (t - (n + c) * τ))) =
           cexp (-(2 * π * I * (j + 1) * t)) * cexp (2 * π * I * τ * (j + 1) * c) *
             cexp (2 * π * I * τ * (j + 1)) ^ n := by
-        rw [← Complex.exp_nat_mul, ← Complex.exp_add, ← Complex.exp_add]; push_cast; ring_nf
+        rw [← Complex.exp_nat_mul, ← Complex.exp_add, ← Complex.exp_add]; ring_nf
       rw [this, mul_pow]; ring
     · rw [div_eq_mul_inv]; ring
   have h1 := hfs.hasSum.prod_fiberwise hfn
@@ -851,7 +843,7 @@ theorem hasSum_fourier_eisensteinCotSeries {ε τ t : ℂ} (hε : ε = 1 ∨ ε 
     have hz2 : ε ^ (-((n : ℤ) + 1)) = ε ^ (n + 1) := by rw [sign_zpow_neg hε, hz1]
     simp only [eisensteinCotTerm, hs1, hs2, hz1, hz2]
     rw [show (π : ℂ) * (-t - ((n : ℂ) + 1) * τ) = -(π * (t - ((-((n : ℤ) + 1) : ℤ) : ℂ) * τ)) by
-      push_cast; ring, cot_neg']
+      push_cast; ring, Complex.cot_neg]
     push_cast; ring
   rw [hval]
   refine (hj₁.sub hj₂).congr_fun fun j => ?_
@@ -884,7 +876,7 @@ theorem hasSum_fourier_eisensteinCotSeries_sub_half {ε τ t : ℂ} (hε : ε = 
         -(ε * (ε ^ n * (π * cot (π * (-t - (n + ((1 / 2 : ℝ) : ℂ)) * τ)) - I * π))) := by
       simp only [eisensteinCotTerm, hs2, hz2]
       rw [show (π : ℂ) * (-t - (n + ((1 / 2 : ℝ) : ℂ)) * τ) =
-        -(π * (t - τ / 2 - ((-((n : ℤ) + 1) : ℤ) : ℂ) * τ)) by push_cast; ring, cot_neg']
+        -(π * (t - τ / 2 - ((-((n : ℤ) + 1) : ℤ) : ℂ) * τ)) by push_cast; ring, Complex.cot_neg]
       push_cast; ring
     have e1 : eisensteinCotTerm ε τ (n : ℤ) (t - τ / 2) =
         ε ^ n * (π * cot (π * (t - (n + ((1 / 2 : ℝ) : ℂ)) * τ)) - I * π) +

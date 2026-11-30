@@ -6,14 +6,20 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.DifferentialEquations
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # The ordinary terminating hypergeometric differential equation
 
-Temme, *Special Functions* (1996), Chapter 5, (5.29)–(5.30), pp. 124–125,
-synopsis TEM-05-11. Lower poles beyond the retained polynomial degree are
+Temme, *Special Functions* (1996), Chapter 5, (5.29)–(5.30), pp. 124–125. Lower poles beyond the
+retained polynomial degree are
 allowed. At such parameters the finite ordinary polynomial differs from the
 Gamma-product totalization of the principal continued function.
+
+## Main results
+
+* `generalizedHypergeometricTruncated_theta_ode`: A terminating ordinary polynomial solves the theta
+  equation whenever every retained denominator is nonzero, Temme (5.29)–(5.30)
 -/
 
 public noncomputable section
@@ -24,12 +30,12 @@ open scoped Topology ENNReal
 namespace DLMF.Hypergeometric
 
 /-- A terminating ordinary polynomial solves the theta equation whenever every
-retained denominator is nonzero, Temme (5.29)–(5.30), synopsis TEM-05-11.
+retained denominator is nonzero, Temme (5.29)–(5.30).
 No global lower-parameter exclusion or bound on the numbers of parameters is needed. -/
 theorem generalizedHypergeometricTruncated_theta_ode (N : ℕ) (a b : Multiset ℂ)
     (hupper : -(N : ℂ) ∈ a)
     (hreg : ∀ k ≤ N, pochhammerProduct b k ≠ 0) (z : ℂ) :
-    GenODESolution a b (generalizedHypergeometricTruncated N a b) z := by
+    GeneralizedODESolution a b (generalizedHypergeometricTruncated N a b) z := by
   have hzero (k : ℕ) (hk : N < k) : generalizedHypergeometricCoeff a b k = 0 := by
     have hP : pochhammerProduct a k = 0 := by
       unfold pochhammerProduct
@@ -59,10 +65,10 @@ theorem generalizedHypergeometricTruncated_theta_ode (N : ℕ) (a b : Multiset �
     unfold pochhammerProduct
     rw [← Multiset.prod_map_mul]
     exact congrArg Multiset.prod (Multiset.map_congr rfl fun x _ => pochhammer_succ x k)
-  have hcoef (k : ℕ) : (genThetaB b).eval ((k + 1 : ℕ) : ℂ) *
+  have hcoef (k : ℕ) : (generalizedThetaB b).eval ((k + 1 : ℕ) : ℂ) *
       generalizedHypergeometricCoeff a b (k + 1) =
-      (genThetaA a).eval (k : ℂ) * generalizedHypergeometricCoeff a b k := by
-    simp only [genThetaB, genThetaA, eval_mul, eval_X, eval_multiset_prod,
+      (generalizedThetaA a).eval (k : ℂ) * generalizedHypergeometricCoeff a b k := by
+    simp only [generalizedThetaB, generalizedThetaA, eval_mul, eval_X, eval_multiset_prod,
       Multiset.map_map, Function.comp_def, eval_add, eval_C]
     push_cast
     simp_rw [show ∀ x : ℂ, (k : ℂ) + 1 + (x - 1) = x + k by intro x; ring,
@@ -84,12 +90,12 @@ theorem generalizedHypergeometricTruncated_theta_ode (N : ℕ) (a b : Multiset �
           exact Multiset.mem_map.mpr ⟨-(N : ℂ), hupper, neg_add_cancel _⟩
         simp [hzero (N + 1) (by omega), hA]
       · simp [hzero k (by omega), hzero (k + 1) (by omega)]
-  have hL := hasSum_thetaPoly hp (genThetaB b) (z := z) (by simp)
-  have hR := hasSum_thetaPoly hp (genThetaA a) (z := z) (by simp)
-  have hshift : HasSum (fun k : ℕ => (genThetaB b).eval ((k + 1 : ℕ) : ℂ) *
+  have hL := hasSum_thetaPoly hp (generalizedThetaB b) (z := z) (by simp)
+  have hR := hasSum_thetaPoly hp (generalizedThetaA a) (z := z) (by simp)
+  have hshift : HasSum (fun k : ℕ => (generalizedThetaB b).eval ((k + 1 : ℕ) : ℂ) *
       generalizedHypergeometricCoeff a b (k + 1) * z ^ k)
-      (thetaPoly (genThetaA a) (generalizedHypergeometricTruncated N a b) z) := by
+      (thetaPoly (generalizedThetaA a) (generalizedHypergeometricTruncated N a b) z) := by
     simpa only [hcoef] using hR
-  exact hL.unique (HasSum.mul_pow_shift hshift (by simp [genThetaB]))
+  exact hL.unique (HasSum.mul_pow_shift hshift (by simp [generalizedThetaB]))
 
 end DLMF.Hypergeometric

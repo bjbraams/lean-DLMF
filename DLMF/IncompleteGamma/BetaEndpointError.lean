@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.BetaEndpointBounds
+public import DLMF.IncompleteGamma.BetaEndpointData
+import DLMF.IncompleteGamma.BetaEndpointBounds
 import DLMF.Gamma.Asymptotics.Stirling
+import Mathlib.Analysis.Calculus.Taylor
 
 /-!
 # Exact endpoint bounds in the fixed-second-parameter beta expansion
@@ -43,7 +45,7 @@ open scoped Real Topology
 namespace DLMF.Statistical
 
 /-- The actual finite endpoint expansion, with the limiting value at zero.
-Temme (11.43)–(11.44), synopsis TEM-11-13. -/
+Temme (11.43)–(11.44). -/
 @[expose]
 def betaEndpointApproximation (a b : ℝ) (N : ℕ) (x : ℝ) : ℂ :=
   if x = 0 then 0 else Gamma (a + b) / Gamma a *
@@ -63,7 +65,7 @@ theorem betaEndpointApproximation_def (a b : ℝ) (N : ℕ) (x : ℝ) :
   simp [betaEndpointApproximation]
 
 /-- The exact source moment bound, with the full rising-factorial constant.
-Temme (11.43)–(11.44), synopsis TEM-11-13. -/
+Temme (11.43)–(11.44). -/
 theorem norm_betaAuxF_le_pochhammer {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hξ : 0 ≤ ξ) (N : ℕ) :
     ‖betaAuxF N a b ξ‖ ≤
@@ -160,13 +162,14 @@ theorem Real.abs_betaGeneratingKernel_sub_sum_le {b ξ t M : ℝ} {N : ℕ} (hξ
     _ ≤ (M * (n + 1).factorial) * (t - ξ) ^ (n + 1) / (n + 1).factorial := by gcongr
     _ = _ := by field_simp
 
+-- `_hM` is a hypothesis of the source statement; the proof does not use it.
 /-- Every bound on the normalized `N`th derivative gives the precise finite beta error.
 Taking the supremum of that derivative gives the source constant `M_N`, whose finiteness
 is the existing bounded-derivative theorem for positive orders.
-Temme (11.43)–(11.44), synopsis TEM-11-13. -/
+Temme (11.43)–(11.44). -/
 theorem norm_regularizedIncompleteBeta_sub_endpointApproximation_le
     {a b x M : ℝ} {N : ℕ} (ha : 0 < a) (hb : 0 < b)
-    (hx : 0 < x) (hx1 : x ≤ 1) (hN : 1 ≤ N) (hM : 0 ≤ M)
+    (hx : 0 < x) (hx1 : x ≤ 1) (hN : 1 ≤ N) (_hM : 0 ≤ M)
     (hderiv : ∀ u : ℝ, 0 ≤ u →
       ‖iteratedDeriv N (Real.betaGeneratingKernel b) u‖ ≤ M * N.factorial) :
     ‖regularizedIncompleteBeta a b x - betaEndpointApproximation a b N x‖ ≤
@@ -175,7 +178,7 @@ theorem norm_regularizedIncompleteBeta_sub_endpointApproximation_le
   have hξ : 0 ≤ Real.betaXi x := neg_nonneg.mpr (Real.log_nonpos hx.le hx1)
   have hTaylor := fun (t : ℝ) (ht : Real.betaXi x ≤ t) =>
     Real.abs_betaGeneratingKernel_sub_sum_le (t := t) hξ ht hN hderiv
-  have h := norm_integral_generatingKernel_sub_sum_le ha hb hξ hM hTaylor
+  have h := norm_integral_generatingKernel_sub_sum_le ha hb hξ hTaylor
   have hnorm : ‖Gamma ((a : ℂ) + b) / Gamma a‖ = Real.Gamma (a + b) / Real.Gamma a := by
     rw [← Complex.ofReal_add, Complex.Gamma_ofReal, Complex.Gamma_ofReal, norm_div,
       Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
@@ -201,7 +204,7 @@ theorem norm_regularizedIncompleteBeta_sub_endpointApproximation_le
     _ = _ := by rw [hnorm]; ring
 
 /-- The absolute beta error is `O(a⁻ᴺ)` uniformly on the entire closed argument interval.
-Temme (11.43)–(11.44), synopsis TEM-11-13. -/
+Temme (11.43)–(11.44). -/
 theorem exists_betaEndpointApproximation_uniform_remainder {b : ℝ} (hb : 0 < b)
     {N : ℕ} (hN : 1 ≤ N) :
     ∃ C R : ℝ, 0 < C ∧ 0 < R ∧ ∀ a x : ℝ, R ≤ a → 0 ≤ x → x ≤ 1 →

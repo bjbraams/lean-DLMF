@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.ZeroTools
+public import DLMF.Legendre.Basic.Associated
+public import DLMFMathlib.Analysis.ODE.Wronskian
+import DLMF.Legendre.ZeroTools
+import DLMF.Legendre.SturmComparison
+import DLMF.Legendre.Associated.Wronskians
+import DLMFMathlib.Analysis.ODE.SturmCount
 
 /-!
 # Zero counts of real solutions of the Ferrers equation
@@ -24,7 +29,8 @@ Tools for the zero counts of DLMF §14.16(ii) beyond `𝖯^{-m}_ν`
 * `ZeroCount.parity`, `ZeroCount.parity_ends`, `ZeroCount.ferrers_parity`: the signs of the
   Wronskians `c₁ = W{u, f}` and `c₂ = W{v, f}` (times `1-x²`) fix the signs of `f` near `±1` and
   hence the parity of the number `n` of zeros: `-(c₁ c₂)(-1)^n > 0`.
-* `ZeroCount.wronskian_reflect_P`, `ZeroCount.wronskian_reflect_Q`: the Wronskians
+* `ZeroCount.wronskian_ferrersP_reflect_ferrersP`, `ZeroCount.wronskian_ferrersP_reflect_ferrersQ`:
+  the Wronskians
   `W{𝖯^{-μ}_ν(-x), 𝖯^μ_ν(x)} = 2 sin(νπ)/(π(1-x²))` and
   `W{𝖯^{-μ}_ν(-x), 𝖰^μ_ν(x)} = cos(νπ)/(1-x²)`, companions of DLMF 14.2.6–14.2.7.
 
@@ -545,7 +551,7 @@ open scoped Real
 
 /-- The Wronskian of `𝖯^{-μ}_ν(-x)` and `𝖯^μ_ν(x)` is `2 sin(νπ)/(π(1-x²))` (from the even and odd
 solutions, as in DLMF 14.2.7). -/
-theorem ZeroCount.wronskian_reflect_P (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ZeroCount.wronskian_ferrersP_reflect_ferrersP (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     ODE.wronskian (fun x => ferrersP ν (-μ) (-x)) (ferrersP ν μ) x =
       2*sin (ν*π)/(π*(1-x^2:ℂ)) := by
   rw [ferrersWronskian_of_even_odd (ferrersP_neg_reflect_eqOn_even_odd ν μ)
@@ -573,7 +579,7 @@ theorem ZeroCount.wronskian_reflect_P (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-
   linear_combination (sb*ca+cb*sa)*kT + T*Ti*(-(P*A2*r1)*o1 + sb*e2 - (P*B2*r2)*e1 - cb*o2)
 
 /-- The Wronskian of `𝖯^{-μ}_ν(-x)` and `𝖰^μ_ν(x)` is `cos(νπ)/(1-x²)` (compare DLMF 14.2.6). -/
-theorem ZeroCount.wronskian_reflect_Q (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ}
+theorem ZeroCount.wronskian_ferrersP_reflect_ferrersQ (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ}
     (hx : x ∈ Ioo (-1:ℝ) 1) :
     ODE.wronskian (fun x => ferrersP ν (-μ) (-x)) (ferrersQ ν μ) x = cos (ν*π)/(1-x^2:ℂ) := by
   have hne : 1-(x:ℂ)^2≠0 := slitPlane_ne_zero (ferrers_one_sub_sq_mem_slitPlane hx)

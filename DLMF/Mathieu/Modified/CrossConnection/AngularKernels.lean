@@ -5,9 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Modified.Properties
-public import DLMF.Mathieu.IntegralEquations
-public import DLMF.Mathieu.SecondSolutions
+public import DLMF.Mathieu.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Mathieu.IntegralEquations
+import DLMF.Mathieu.Modified.CrossSeries
+import DLMF.Mathieu.FourierSeries
+import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Bessel.ProductIntegral
+import DLMF.Bessel.BesselIntegral
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMF.Bessel.Basic.Equation
+import DLMF.Mathieu.IntegralEquationKernels
 
 /-!
 # Angular Bessel kernels for modified Mathieu connections
@@ -318,6 +328,84 @@ private lemma integral_sin_mul_mathieuCe_odd_pi_div_two_sub (n : ℕ) (q : ℝ) 
   rw [integral_cos_mul_mathieuCe_odd_quarter]
   ring
 
+/-- `(-1)^ℓ J_ℓ(z) J_{ℓ+1}(z) = (2/π) ∫₀^{π/2} J₁(2z cos θ) cos((2ℓ+1)θ) dθ` (from 10.9.26 and
+`J_{-ℓ} = (-1)^ℓ J_ℓ`). -/
+lemma neg_one_pow_mul_besselJ_mul_besselJ_succ_eq_integral {z : ℂ} (hz : z ∈ slitPlane) (ℓ : ℕ) :
+    (-1 : ℂ) ^ ℓ * (besselJ (ℓ : ℂ) z * besselJ ((ℓ + 1 : ℕ) : ℂ) z) =
+      2 / π * ∫ θ in (0 : ℝ)..π / 2,
+        besselJ 1 (2 * z * (Real.cos θ : ℂ)) * Complex.cos ((2 * ℓ + 1) * θ) := by
+  have h1 := DLMF.Bessel.besselJ_mul_besselJ_eq_integral ((ℓ + 1 : ℕ) : ℂ) (-(ℓ : ℂ))
+    (by simp) hz
+  have h2 := Complex.besselJ_neg_int (ℓ : ℤ) z
+  push_cast at h2
+  simp only [Nat.cast_add, Nat.cast_one] at h1
+  rw [zpow_natCast] at h2
+  rw [h2, show (ℓ : ℂ) + 1 + -ℓ = 1 by ring] at h1
+  rw [show (-1 : ℂ) ^ ℓ * (besselJ (ℓ : ℂ) z * besselJ ((ℓ + 1 : ℕ) : ℂ) z) =
+    besselJ ((ℓ : ℂ) + 1) z * ((-1) ^ ℓ * besselJ (ℓ : ℂ) z) by push_cast; ring, h1]
+  congr 2; funext θ; congr 2; ring
+
+/-- Bessel's integral 10.9.2 and Fubini: `∫₀^{π/2} J₁(2z s(u)) ψ(u) du` equals
+`(1/π) ∫₀^π sin t ∫₀^{π/2} sin(2z s(u) sin t) ψ(u) du dt`, the cosine part vanishing by the
+symmetry `t ↦ π - t`. -/
+private lemma integral_besselJ_one_mul_eq_integral_sin (z : ℂ) {s : ℝ → ℝ} (hs : Continuous s)
+    {ψ : ℝ → ℂ} (hψ : Continuous ψ) :
+    ∫ u in (0 : ℝ)..π / 2, besselJ 1 (2 * z * (s u : ℂ)) * ψ u =
+      1 / π * ∫ t in (0 : ℝ)..π, (Real.sin t : ℂ) *
+        ∫ u in (0 : ℝ)..π / 2, Complex.sin (2 * z * (s u : ℂ) * (Real.sin t : ℂ)) * ψ u := by
+  set Fc : ℝ → ℝ → ℂ := fun u t => Complex.cos (2 * z * (s u : ℂ) * (Real.sin t : ℂ)) * ψ u
+  set Fs : ℝ → ℝ → ℂ := fun u t => Complex.sin (2 * z * (s u : ℂ) * (Real.sin t : ℂ)) * ψ u
+  set F : ℝ → ℝ → ℂ := fun u t => (Real.cos t : ℂ) * Fc u t + (Real.sin t : ℂ) * Fs u t
+  have hc2 : ∀ f : ℂ → ℂ, Continuous f → Continuous fun p : ℝ × ℝ =>
+      f (2 * z * (s p.1 : ℂ) * (Real.sin p.2 : ℂ)) * ψ p.1 := fun f hf => by fun_prop
+  have hFc : Continuous (Function.uncurry Fc) := hc2 _ Complex.continuous_cos
+  have hFs : Continuous (Function.uncurry Fs) := hc2 _ Complex.continuous_sin
+  have hF : Continuous (Function.uncurry F) := by
+    simp only [F]
+    exact ((by fun_prop : Continuous fun p : ℝ × ℝ => (Real.cos p.2 : ℂ)).mul hFc).add
+      ((by fun_prop : Continuous fun p : ℝ × ℝ => (Real.sin p.2 : ℂ)).mul hFs)
+  have hpar : ∀ G : ℝ → ℝ → ℂ, Continuous (Function.uncurry G) →
+      Continuous fun t => ∫ u in (0 : ℝ)..π / 2, G u t := fun G hG =>
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun t u => G u t) (hG.comp continuous_swap) _ _
+  have hI1 : ∫ u in (0 : ℝ)..π / 2, besselJ 1 (2 * z * (s u : ℂ)) * ψ u =
+      1 / π * ∫ u in (0 : ℝ)..π / 2, ∫ t in (0 : ℝ)..π, F u t := by
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun u _ => ?_
+    have hJ : ∀ w : ℂ, besselJ 1 w = 1 / π * ∫ t in (0 : ℝ)..π,
+        Complex.cos (w * Complex.sin t - t) := by
+      intro w; simpa using DLMF.Bessel.besselJ_int_eq_integral_cos 1 w
+    show besselJ 1 (2 * z * (s u : ℂ)) * ψ u = 1 / π * ∫ t in (0 : ℝ)..π, F u t
+    rw [hJ, mul_assoc, ← intervalIntegral.integral_mul_const]
+    congr 2; funext t
+    simp only [F, Fc, Fs, Complex.cos_sub, Complex.ofReal_sin, Complex.ofReal_cos]
+    ring
+  have hswap : ∫ u in (0 : ℝ)..π / 2, ∫ t in (0 : ℝ)..π, F u t =
+      ∫ t in (0 : ℝ)..π, ∫ u in (0 : ℝ)..π / 2, F u t := by
+    refine intervalIntegral_intervalIntegral_swap ?_
+    exact (hF.continuousOn.integrableOn_compact ((isCompact_uIcc (a := (0 : ℝ)) (b := π / 2)).prod
+      (isCompact_uIcc (a := (0 : ℝ)) (b := π)))).mono_set
+      (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc)
+  have hP : ∀ t, ∫ u in (0 : ℝ)..π / 2, Fc u (π - t) = ∫ u in (0 : ℝ)..π / 2, Fc u t := by
+    intro t; simp only [Fc, Real.sin_pi_sub]
+  have hinner : ∀ t : ℝ, ∫ u in (0 : ℝ)..π / 2, F u t =
+      (Real.cos t : ℂ) * (∫ u in (0 : ℝ)..π / 2, Fc u t) +
+        (Real.sin t : ℂ) * ∫ u in (0 : ℝ)..π / 2, Fs u t := by
+    intro t
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+      ← intervalIntegral.integral_add]
+    · exact (continuous_const.mul (by simp only [Fc]; fun_prop)).intervalIntegrable _ _
+    · exact (continuous_const.mul (by simp only [Fs]; fun_prop)).intervalIntegrable _ _
+  rw [hI1, hswap]
+  simp_rw [hinner]
+  have hi1 : IntervalIntegrable (fun t : ℝ => (Real.cos t : ℂ) *
+      ∫ u in (0 : ℝ)..π / 2, Fc u t) volume 0 π :=
+    ((continuous_ofReal.comp Real.continuous_cos).mul (hpar Fc hFc)).intervalIntegrable _ _
+  have hi2 : IntervalIntegrable (fun t : ℝ => (Real.sin t : ℂ) *
+      ∫ u in (0 : ℝ)..π / 2, Fs u t) volume 0 π :=
+    ((continuous_ofReal.comp Real.continuous_sin).mul (hpar Fs hFs)).intervalIntegrable _ _
+  rw [intervalIntegral.integral_add hi1 hi2, integral_cos_mul_eq_zero_of_symm hP, zero_add]
+
 /-- `∑ (-1)^ℓ A^{2n+1}_{2ℓ+1} J_ℓ(h) J_{ℓ+1}(h) = -h (A^{2n+1}_1)² / (2 ce'_{2n+1}(π/2))`
 (from 10.9.26, 10.9.2, 28.10.3). -/
 lemma hasSum_mathieuFourierA_odd_mul_besselJ_mul (n : ℕ) {h : ℝ} (hh : 0 < h) :
@@ -332,18 +420,8 @@ lemma hasSum_mathieuFourierA_odd_mul_besselJ_mul (n : ℕ) {h : ℝ} (hh : 0 < h
     rw [mem_slitPlane_iff]; left; simpa using hh
   have hprod : ∀ ℓ : ℕ, (-1 : ℂ) ^ ℓ * (besselJ (ℓ : ℂ) (h : ℂ) *
       besselJ ((ℓ + 1 : ℕ) : ℂ) (h : ℂ)) =
-      2 / π * ∫ θ in (0 : ℝ)..π / 2, g θ * Complex.cos ((2 * ℓ + 1) * θ) := by
-    intro ℓ
-    have h1 := DLMF.Bessel.besselJ_mul_besselJ_eq_integral ((ℓ + 1 : ℕ) : ℂ) (-(ℓ : ℂ))
-      (by simp) hslit
-    have h2 := Complex.besselJ_neg_int (ℓ : ℤ) (h : ℂ)
-    push_cast at h2
-    simp only [Nat.cast_add, Nat.cast_one] at h1
-    rw [zpow_natCast] at h2
-    rw [h2, show (ℓ : ℂ) + 1 + -ℓ = 1 by ring] at h1
-    rw [show (-1 : ℂ) ^ ℓ * (besselJ (ℓ : ℂ) (h : ℂ) * besselJ ((ℓ + 1 : ℕ) : ℂ) (h : ℂ)) =
-      besselJ ((ℓ : ℂ) + 1) h * ((-1) ^ ℓ * besselJ (ℓ : ℂ) h) by push_cast; ring, h1]
-    congr 2; funext θ; congr 2; ring
+      2 / π * ∫ θ in (0 : ℝ)..π / 2, g θ * Complex.cos ((2 * ℓ + 1) * θ) :=
+    neg_one_pow_mul_besselJ_mul_besselJ_succ_eq_integral hslit
   have hsA : Summable fun ℓ => ‖A ℓ‖ := by
     have := (mathieu_fourier_locallyUniform (2 * n + 1) (h ^ 2)).1 0
     simp only [mul_zero, Complex.cos_zero, mul_one] at this
@@ -362,47 +440,14 @@ lemma hasSum_mathieuFourierA_odd_mul_besselJ_mul (n : ℕ) {h : ℝ} (hh : 0 < h
   set ce : ℝ → ℂ := fun θ => mathieuCe (2 * n + 1) (θ : ℂ) (h ^ 2)
   have hce : Continuous ce :=
     (isMathieuSolution_mathieuCe _ _).differentiable.continuous.comp continuous_ofReal
-  set Fc : ℝ → ℝ → ℂ := fun θ t =>
-    Complex.cos (2 * (h : ℂ) * (Real.cos θ : ℂ) * (Real.sin t : ℂ)) * ce θ
-  set Fs : ℝ → ℝ → ℂ := fun θ t =>
-    Complex.sin (2 * (h : ℂ) * (Real.cos θ : ℂ) * (Real.sin t : ℂ)) * ce θ
-  set F : ℝ → ℝ → ℂ := fun θ t => (Real.cos t : ℂ) * Fc θ t + (Real.sin t : ℂ) * Fs θ t
-  have hFc : Continuous (Function.uncurry Fc) := by
-    simp only [Fc]
-    exact (by fun_prop : Continuous fun p : ℝ × ℝ =>
-      Complex.cos (2 * (h : ℂ) * (Real.cos p.1 : ℂ) * (Real.sin p.2 : ℂ))).mul
-      (hce.comp continuous_fst)
-  have hFs : Continuous (Function.uncurry Fs) := by
-    simp only [Fs]
-    exact (by fun_prop : Continuous fun p : ℝ × ℝ =>
-      Complex.sin (2 * (h : ℂ) * (Real.cos p.1 : ℂ) * (Real.sin p.2 : ℂ))).mul
-      (hce.comp continuous_fst)
-  have hF : Continuous (Function.uncurry F) := by
-    simp only [F]
-    exact ((by fun_prop : Continuous fun p : ℝ × ℝ => (Real.cos p.2 : ℂ)).mul hFc).add
-      ((by fun_prop : Continuous fun p : ℝ × ℝ => (Real.sin p.2 : ℂ)).mul hFs)
-  have hI1 : ∫ θ in (0 : ℝ)..π / 2, g θ * ce θ =
-      1 / π * ∫ θ in (0 : ℝ)..π / 2, ∫ t in (0 : ℝ)..π, F θ t := by
-    rw [← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun θ _ => ?_
-    have hJ : ∀ z : ℂ, besselJ 1 z = 1 / π * ∫ t in (0 : ℝ)..π,
-        Complex.cos (z * Complex.sin t - t) := by
-      intro z; simpa using DLMF.Bessel.besselJ_int_eq_integral_cos 1 z
-    simp only [g]
-    rw [hJ, mul_assoc, ← intervalIntegral.integral_mul_const]
-    congr 2; funext t
-    simp only [F, Fc, Fs, Complex.cos_sub, Complex.ofReal_sin,
-      Complex.ofReal_cos]
-    ring
-  have hswap : ∫ θ in (0 : ℝ)..π / 2, ∫ t in (0 : ℝ)..π, F θ t =
-      ∫ t in (0 : ℝ)..π, ∫ θ in (0 : ℝ)..π / 2, F θ t := by
-    refine intervalIntegral_intervalIntegral_swap ?_
-    exact (hF.continuousOn.integrableOn_compact ((isCompact_uIcc (a := (0 : ℝ)) (b := π / 2)).prod
-      (isCompact_uIcc (a := (0 : ℝ)) (b := π)))).mono_set
-      (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc)
+  have hI : ∫ θ in (0 : ℝ)..π / 2, g θ * ce θ = 1 / π * ∫ t in (0 : ℝ)..π, (Real.sin t : ℂ) *
+      ∫ θ in (0 : ℝ)..π / 2,
+        Complex.sin (2 * (h : ℂ) * (Real.cos θ : ℂ) * (Real.sin t : ℂ)) * ce θ :=
+    integral_besselJ_one_mul_eq_integral_sin _ Real.continuous_cos hce
   set K := -(h * mathieuFourierA (2 * n + 1) 1 (h ^ 2) /
         deriv (fun w => mathieuCe (2 * n + 1) w (h ^ 2)) (π / 2))
-  have hQ : ∀ t : ℝ, ∫ θ in (0 : ℝ)..π / 2, Fs θ t = π / 2 *
+  have hQ : ∀ t : ℝ, ∫ θ in (0 : ℝ)..π / 2,
+      Complex.sin (2 * (h : ℂ) * (Real.cos θ : ℂ) * (Real.sin t : ℂ)) * ce θ = π / 2 *
       (K * mathieuCe (2 * n + 1) ((π / 2 - t : ℝ) : ℂ) (h ^ 2)) := by
     intro t
     have h1 := integral_sin_mathieuCe_odd n h ((π / 2 - t : ℝ) : ℂ)
@@ -410,46 +455,18 @@ lemma hasSum_mathieuFourierA_odd_mul_besselJ_mul (n : ℕ) {h : ℝ} (hh : 0 < h
     rw [← h1]
     field_simp
     refine intervalIntegral.integral_congr fun θ _ => ?_
-    simp only [Fs, ce]
+    simp only [ce]
     congr 2; ring
-  have hP : ∀ t, ∫ θ in (0 : ℝ)..π / 2, Fc θ (π - t) = ∫ θ in (0 : ℝ)..π / 2, Fc θ t := by
-    intro t; simp only [Fc, Real.sin_pi_sub]
-  have hcP : Continuous fun t => ∫ θ in (0 : ℝ)..π / 2, Fc θ t := by
-    have : Continuous (Function.uncurry fun t θ => Fc θ t) := by
-      show Continuous fun p : ℝ × ℝ => Fc p.2 p.1
-      simp only [Fc]
-      exact (by fun_prop : Continuous fun p : ℝ × ℝ =>
-        Complex.cos (2 * (h : ℂ) * (Real.cos p.2 : ℂ) * (Real.sin p.1 : ℂ))).mul
-        (hce.comp continuous_snd)
-    exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' this _ _
-  have hinner : ∀ t : ℝ, ∫ θ in (0 : ℝ)..π / 2, F θ t =
-      (Real.cos t : ℂ) * (∫ θ in (0 : ℝ)..π / 2, Fc θ t) +
-        (Real.sin t : ℂ) * (π / 2 * (K * mathieuCe (2 * n + 1) ((π / 2 - t : ℝ) : ℂ) (h ^ 2))) := by
-    intro t
-    rw [← hQ, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_add]
-    · exact (continuous_const.mul (by simp only [Fc]; fun_prop)).intervalIntegrable _ _
-    · exact (continuous_const.mul (by simp only [Fs]; fun_prop)).intervalIntegrable _ _
-  have hce1 : Continuous fun t : ℝ => (Real.sin t : ℂ) *
-      (π / 2 * (K * mathieuCe (2 * n + 1) ((π / 2 - t : ℝ) : ℂ) (h ^ 2))) := by
-    have := (isMathieuSolution_mathieuCe (2 * n + 1) (h ^ 2)).differentiable.continuous
-    fun_prop
   have hval : 2 / π * ∫ θ in (0 : ℝ)..π / 2, g θ * ce θ =
       -(h * mathieuFourierA (2 * n + 1) 1 (h ^ 2) ^ 2) /
         (2 * deriv (fun w => mathieuCe (2 * n + 1) w (h ^ 2)) (π / 2)) := by
-    rw [hI1, hswap]
-    simp_rw [hinner]
-    have hi1 : IntervalIntegrable (fun t : ℝ => (Real.cos t : ℂ) *
-        ∫ θ in (0 : ℝ)..π / 2, Fc θ t) volume 0 π :=
-      ((continuous_ofReal.comp Real.continuous_cos).mul hcP).intervalIntegrable _ _
-    rw [intervalIntegral.integral_add hi1 (hce1.intervalIntegrable _ _),
-      integral_cos_mul_eq_zero_of_symm hP]
+    rw [hI]
+    simp_rw [hQ]
     simp_rw [mul_left_comm _ (π / 2 : ℂ), mul_left_comm _ K]
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
       integral_sin_mul_mathieuCe_odd_pi_div_two_sub]
     simp only [K]
     field_simp
-    ring
   rw [← hval]
   convert hsum.mul_left (2 / (π : ℂ)) using 1
   funext ℓ
@@ -511,18 +528,8 @@ lemma hasSum_mathieuFourierB_odd_mul_besselJ_I_mul (n : ℕ) {h : ℝ} (hh : 0 <
     rw [mem_slitPlane_iff]; right; simpa using hh.ne'
   have hprod : ∀ ℓ : ℕ, (-1 : ℂ) ^ ℓ * (besselJ (ℓ : ℂ) (I * h) *
       besselJ ((ℓ + 1 : ℕ) : ℂ) (I * h)) =
-      2 / π * ∫ θ in (0 : ℝ)..π / 2, G θ * Complex.cos ((2 * ℓ + 1) * θ) := by
-    intro ℓ
-    have h1 := DLMF.Bessel.besselJ_mul_besselJ_eq_integral ((ℓ + 1 : ℕ) : ℂ) (-(ℓ : ℂ))
-      (by simp) hslit
-    have h2 := Complex.besselJ_neg_int (ℓ : ℤ) (I * h)
-    push_cast at h2
-    simp only [Nat.cast_add, Nat.cast_one] at h1
-    rw [zpow_natCast] at h2
-    rw [h2, show (ℓ : ℂ) + 1 + -ℓ = 1 by ring] at h1
-    rw [show (-1 : ℂ) ^ ℓ * (besselJ (ℓ : ℂ) (I * h) * besselJ ((ℓ + 1 : ℕ) : ℂ) (I * h)) =
-      besselJ ((ℓ : ℂ) + 1) (I * h) * ((-1) ^ ℓ * besselJ (ℓ : ℂ) (I * h)) by push_cast; ring, h1]
-    congr 2; funext θ; congr 2; ring
+      2 / π * ∫ θ in (0 : ℝ)..π / 2, G θ * Complex.cos ((2 * ℓ + 1) * θ) :=
+    neg_one_pow_mul_besselJ_mul_besselJ_succ_eq_integral hslit
   have hsB : Summable fun ℓ => ‖c ℓ‖ := by
     simpa only [c, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul] using
       summable_norm_mathieuFourierB (n := 2 * n + 1) (by omega) (h ^ 2) 1
@@ -554,45 +561,14 @@ lemma hasSum_mathieuFourierB_odd_mul_besselJ_I_mul (n : ℕ) {h : ℝ} (hh : 0 <
     rw [← this]
     refine intervalIntegral.integral_congr fun θ _ => ?_
     simp only [G, se, Real.sin_pi_div_two_sub]
-  set Fc : ℝ → ℝ → ℂ := fun u t =>
-    Complex.cos (2 * (I * h) * (Real.sin u : ℂ) * (Real.sin t : ℂ)) * se u
-  set Fs : ℝ → ℝ → ℂ := fun u t =>
-    Complex.sin (2 * (I * h) * (Real.sin u : ℂ) * (Real.sin t : ℂ)) * se u
-  set F : ℝ → ℝ → ℂ := fun u t => (Real.cos t : ℂ) * Fc u t + (Real.sin t : ℂ) * Fs u t
-  have hFc : Continuous (Function.uncurry Fc) := by
-    simp only [Fc]
-    exact (by fun_prop : Continuous fun p : ℝ × ℝ =>
-      Complex.cos (2 * (I * h) * (Real.sin p.1 : ℂ) * (Real.sin p.2 : ℂ))).mul
-      (hse.comp continuous_fst)
-  have hFs : Continuous (Function.uncurry Fs) := by
-    simp only [Fs]
-    exact (by fun_prop : Continuous fun p : ℝ × ℝ =>
-      Complex.sin (2 * (I * h) * (Real.sin p.1 : ℂ) * (Real.sin p.2 : ℂ))).mul
-      (hse.comp continuous_fst)
-  have hF : Continuous (Function.uncurry F) := by
-    simp only [F]
-    exact ((by fun_prop : Continuous fun p : ℝ × ℝ => (Real.cos p.2 : ℂ)).mul hFc).add
-      ((by fun_prop : Continuous fun p : ℝ × ℝ => (Real.sin p.2 : ℂ)).mul hFs)
-  have hI1 : ∫ u in (0 : ℝ)..π / 2, besselJ 1 (2 * (I * h) * (Real.sin u : ℂ)) * se u =
-      1 / π * ∫ u in (0 : ℝ)..π / 2, ∫ t in (0 : ℝ)..π, F u t := by
-    rw [← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun u _ => ?_
-    have hJ : ∀ z : ℂ, besselJ 1 z = 1 / π * ∫ t in (0 : ℝ)..π,
-        Complex.cos (z * Complex.sin t - t) := by
-      intro z; simpa using DLMF.Bessel.besselJ_int_eq_integral_cos 1 z
-    rw [hJ, mul_assoc, ← intervalIntegral.integral_mul_const]
-    congr 2; funext t
-    simp only [F, Fc, Fs, Complex.cos_sub, Complex.ofReal_sin, Complex.ofReal_cos]
-    ring
-  have hswap : ∫ u in (0 : ℝ)..π / 2, ∫ t in (0 : ℝ)..π, F u t =
-      ∫ t in (0 : ℝ)..π, ∫ u in (0 : ℝ)..π / 2, F u t := by
-    refine intervalIntegral_intervalIntegral_swap ?_
-    exact (hF.continuousOn.integrableOn_compact ((isCompact_uIcc (a := (0 : ℝ)) (b := π / 2)).prod
-      (isCompact_uIcc (a := (0 : ℝ)) (b := π)))).mono_set
-      (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc)
+  have hI : ∫ u in (0 : ℝ)..π / 2, besselJ 1 (2 * (I * h) * (Real.sin u : ℂ)) * se u =
+      1 / π * ∫ t in (0 : ℝ)..π, (Real.sin t : ℂ) * ∫ u in (0 : ℝ)..π / 2,
+        Complex.sin (2 * (I * h) * (Real.sin u : ℂ) * (Real.sin t : ℂ)) * se u :=
+    integral_besselJ_one_mul_eq_integral_sin _ Real.continuous_sin hse
   set K := h * mathieuFourierB (2 * n + 1) 1 (h ^ 2) /
         deriv (fun w => mathieuSe (2 * n + 1) w (h ^ 2)) 0
-  have hQ : ∀ t : ℝ, ∫ u in (0 : ℝ)..π / 2, Fs u t = I * (π / 2 *
+  have hQ : ∀ t : ℝ, ∫ u in (0 : ℝ)..π / 2,
+      Complex.sin (2 * (I * h) * (Real.sin u : ℂ) * (Real.sin t : ℂ)) * se u = I * (π / 2 *
       (K * mathieuSe (2 * n + 1) (t : ℂ) (h ^ 2))) := by
     intro t
     have h1 := integral_sinh_mathieuSe_odd n h (t : ℂ)
@@ -600,49 +576,21 @@ lemma hasSum_mathieuFourierB_odd_mul_besselJ_I_mul (n : ℕ) {h : ℝ} (hh : 0 <
     field_simp
     rw [← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr fun u _ => ?_
-    simp only [Fs, se]
-    rw [show 2 * (I * (h : ℂ)) * (Real.sin u : ℂ) * (Real.sin t : ℂ) =
+    simp only [se]
+    rw [show 2 * I * (h : ℂ) * (Real.sin u : ℂ) * (Real.sin t : ℂ) =
       (2 * h * Complex.sin t * Real.sin u) * I by push_cast; ring, Complex.sin_mul_I]
     ring
-  have hP : ∀ t, ∫ u in (0 : ℝ)..π / 2, Fc u (π - t) = ∫ u in (0 : ℝ)..π / 2, Fc u t := by
-    intro t; simp only [Fc, Real.sin_pi_sub]
-  have hcP : Continuous fun t => ∫ u in (0 : ℝ)..π / 2, Fc u t := by
-    have : Continuous (Function.uncurry fun t u => Fc u t) := by
-      show Continuous fun p : ℝ × ℝ => Fc p.2 p.1
-      simp only [Fc]
-      exact (by fun_prop : Continuous fun p : ℝ × ℝ =>
-        Complex.cos (2 * (I * h) * (Real.sin p.2 : ℂ) * (Real.sin p.1 : ℂ))).mul
-        (hse.comp continuous_snd)
-    exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' this _ _
-  have hinner : ∀ t : ℝ, ∫ u in (0 : ℝ)..π / 2, F u t =
-      (Real.cos t : ℂ) * (∫ u in (0 : ℝ)..π / 2, Fc u t) +
-        (Real.sin t : ℂ) * (I * (π / 2 * (K * mathieuSe (2 * n + 1) (t : ℂ) (h ^ 2)))) := by
-    intro t
-    rw [← hQ, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_add]
-    · exact (continuous_const.mul (by simp only [Fc]; fun_prop)).intervalIntegrable _ _
-    · exact (continuous_const.mul (by simp only [Fs]; fun_prop)).intervalIntegrable _ _
-  have hse1 : Continuous fun t : ℝ => (Real.sin t : ℂ) *
-      (I * (π / 2 * (K * mathieuSe (2 * n + 1) (t : ℂ) (h ^ 2)))) := by
-    have := (isMathieuSolution_mathieuSe (2 * n + 1) (h ^ 2)).differentiable.continuous
-    fun_prop
   have hval : 2 / π * ∫ θ in (0 : ℝ)..π / 2,
       G θ * mathieuSe (2 * n + 1) ((π / 2 - θ : ℝ) : ℂ) (h ^ 2) =
       I * h * mathieuFourierB (2 * n + 1) 1 (h ^ 2) ^ 2 /
         (2 * deriv (fun w => mathieuSe (2 * n + 1) w (h ^ 2)) 0) := by
-    rw [hrefl, hI1, hswap]
-    simp_rw [hinner]
-    have hi1 : IntervalIntegrable (fun t : ℝ => (Real.cos t : ℂ) *
-        ∫ u in (0 : ℝ)..π / 2, Fc u t) volume 0 π :=
-      ((continuous_ofReal.comp Real.continuous_cos).mul hcP).intervalIntegrable _ _
-    rw [intervalIntegral.integral_add hi1 (hse1.intervalIntegrable _ _),
-      integral_cos_mul_eq_zero_of_symm hP]
+    rw [hrefl, hI]
+    simp_rw [hQ]
     simp_rw [mul_left_comm _ I, mul_left_comm _ (π / 2 : ℂ), mul_left_comm _ K]
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
       intervalIntegral.integral_const_mul, integral_sin_mul_mathieuSe_odd]
     simp only [K]
     field_simp
-    ring
   rw [← hval]
   convert hsum.mul_left (2 / (π : ℂ)) using 1
   funext ℓ
@@ -823,6 +771,83 @@ private lemma besselJ_one_add_besselJ_three_eq_integral (y : ℂ) :
   linear_combination (-2 * Complex.cos (y * Complex.sin t) * Complex.cos t) *
     Complex.sin_sq_add_cos_sq (t : ℂ)
 
+/-- Bessel's integral 10.9.2 for `J₁ + J₃` and Fubini: `∫₀^{π/2} (J₁ + J₃)(2z cos u) ψ(u) du`
+equals `(1/π) ∫₀^π 4 sin t cos t ∫₀^{π/2} cos t sin(2z cos u sin t) ψ(u) du dt`, the other part
+vanishing by the symmetry `t ↦ π - t`. -/
+private lemma integral_besselJ_one_add_three_mul_eq_integral_sin (z : ℂ) {ψ : ℝ → ℂ}
+    (hψ : Continuous ψ) :
+    ∫ u in (0 : ℝ)..π / 2,
+        (besselJ 1 (2 * z * (Real.cos u : ℂ)) + besselJ 3 (2 * z * (Real.cos u : ℂ))) * ψ u =
+      1 / π * ∫ t in (0 : ℝ)..π, (4 * (Real.sin t : ℂ) * (Real.cos t : ℂ)) *
+        ∫ u in (0 : ℝ)..π / 2, (Real.cos t : ℂ) *
+          (Complex.sin (2 * z * (Real.cos u : ℂ) * (Real.sin t : ℂ)) * ψ u) := by
+  set Fc : ℝ → ℝ → ℂ := fun u t =>
+    Complex.cos (2 * z * (Real.cos u : ℂ) * (Real.sin t : ℂ)) * ψ u
+  set Fs : ℝ → ℝ → ℂ := fun u t =>
+    Complex.sin (2 * z * (Real.cos u : ℂ) * (Real.sin t : ℂ)) * ψ u
+  set F : ℝ → ℝ → ℂ := fun u t => (2 * (Real.cos t : ℂ) * (Real.cos (2 * t) : ℂ)) * Fc u t +
+    (4 * (Real.sin t : ℂ) * (Real.cos t : ℂ)) * ((Real.cos t : ℂ) * Fs u t)
+  have hc2 : ∀ f : ℂ → ℂ, Continuous f → Continuous fun p : ℝ × ℝ =>
+      f (2 * z * (Real.cos p.1 : ℂ) * (Real.sin p.2 : ℂ)) * ψ p.1 := fun f hf => by fun_prop
+  have hFc : Continuous (Function.uncurry Fc) := hc2 _ Complex.continuous_cos
+  have hFs : Continuous (Function.uncurry Fs) := hc2 _ Complex.continuous_sin
+  have hcFs : Continuous (Function.uncurry fun u t => (Real.cos t : ℂ) * Fs u t) :=
+    (by fun_prop : Continuous fun p : ℝ × ℝ => (Real.cos p.2 : ℂ)).mul hFs
+  have hF : Continuous (Function.uncurry F) := by
+    simp only [F]
+    exact ((by fun_prop : Continuous fun p : ℝ × ℝ =>
+      (2 * (Real.cos p.2 : ℂ) * (Real.cos (2 * p.2) : ℂ))).mul hFc).add
+      ((by fun_prop : Continuous fun p : ℝ × ℝ => (4 * (Real.sin p.2 : ℂ) * (Real.cos p.2 : ℂ))).mul
+        hcFs)
+  have hpar : ∀ G : ℝ → ℝ → ℂ, Continuous (Function.uncurry G) →
+      Continuous fun t => ∫ u in (0 : ℝ)..π / 2, G u t := fun G hG =>
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun t u => G u t) (hG.comp continuous_swap) _ _
+  have hI1 : ∫ u in (0 : ℝ)..π / 2,
+      (besselJ 1 (2 * z * (Real.cos u : ℂ)) + besselJ 3 (2 * z * (Real.cos u : ℂ))) * ψ u =
+      1 / π * ∫ u in (0 : ℝ)..π / 2, ∫ t in (0 : ℝ)..π, F u t := by
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun u _ => ?_
+    show (besselJ 1 (2 * z * (Real.cos u : ℂ)) + besselJ 3 (2 * z * (Real.cos u : ℂ))) * ψ u =
+      1 / π * ∫ t in (0 : ℝ)..π, F u t
+    rw [besselJ_one_add_besselJ_three_eq_integral, mul_assoc,
+      ← intervalIntegral.integral_mul_const]
+    congr 2; funext t
+    simp only [F, Fc, Fs]
+    ring
+  have hswap : ∫ u in (0 : ℝ)..π / 2, ∫ t in (0 : ℝ)..π, F u t =
+      ∫ t in (0 : ℝ)..π, ∫ u in (0 : ℝ)..π / 2, F u t := by
+    refine intervalIntegral_intervalIntegral_swap ?_
+    exact (hF.continuousOn.integrableOn_compact ((isCompact_uIcc (a := (0 : ℝ)) (b := π / 2)).prod
+      (isCompact_uIcc (a := (0 : ℝ)) (b := π)))).mono_set
+      (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc)
+  have hP : ∀ t, ∫ u in (0 : ℝ)..π / 2, Fc u (π - t) = ∫ u in (0 : ℝ)..π / 2, Fc u t := by
+    intro t; simp only [Fc, Real.sin_pi_sub]
+  have hinner : ∀ t : ℝ, ∫ u in (0 : ℝ)..π / 2, F u t =
+      (2 * (Real.cos t : ℂ) * (Real.cos (2 * t) : ℂ)) * (∫ u in (0 : ℝ)..π / 2, Fc u t) +
+        (4 * (Real.sin t : ℂ) * (Real.cos t : ℂ)) *
+          ∫ u in (0 : ℝ)..π / 2, (Real.cos t : ℂ) * Fs u t := by
+    intro t
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+      ← intervalIntegral.integral_add]
+    · exact (continuous_const.mul (by simp only [Fc]; fun_prop)).intervalIntegrable _ _
+    · exact (continuous_const.mul (continuous_const.mul
+        (by simp only [Fs]; fun_prop))).intervalIntegrable _ _
+  have hi1 : IntervalIntegrable (fun t : ℝ => (2 * (Real.cos t : ℂ) * (Real.cos (2 * t) : ℂ)) *
+      ∫ u in (0 : ℝ)..π / 2, Fc u t) volume 0 π :=
+    ((by fun_prop : Continuous fun t : ℝ => (2 * (Real.cos t : ℂ) *
+      (Real.cos (2 * t) : ℂ))).mul (hpar Fc hFc)).intervalIntegrable _ _
+  have hi2 : IntervalIntegrable (fun t : ℝ => (4 * (Real.sin t : ℂ) * (Real.cos t : ℂ)) *
+      ∫ u in (0 : ℝ)..π / 2, (Real.cos t : ℂ) * Fs u t) volume 0 π :=
+    ((by fun_prop : Continuous fun t : ℝ => (4 * (Real.sin t : ℂ) * (Real.cos t : ℂ))).mul
+      (hpar _ hcFs)).intervalIntegrable _ _
+  rw [hI1, hswap]
+  simp_rw [hinner]
+  rw [intervalIntegral.integral_add hi1 hi2,
+    integral_mul_eq_zero_of_antisymm_symm (fun t => by
+      simp only [Real.cos_pi_sub, show 2 * (π - t) = -(2 * t) + 2 * π by ring,
+        Real.cos_add_two_pi, Real.cos_neg]; push_cast; ring) hP, zero_add]
+
 /-- The Bessel-product sum for `se_{2n+2}`, equal to `-h² (B^{2n+2}_2)² / se'_{2n+2}(π/2)`
 (from 10.9.26, 10.9.2, 28.10.7). -/
 lemma hasSum_mathieuFourierB_even_mul_besselJ_comb (n : ℕ) {h : ℝ} (hh : 0 < h) :
@@ -861,56 +886,25 @@ lemma hasSum_mathieuFourierB_even_mul_besselJ_comb (n : ℕ) {h : ℝ} (hh : 0 <
   set se : ℝ → ℂ := fun θ => mathieuSe (2 * n + 2) (θ : ℂ) (h ^ 2)
   have hse : Continuous se :=
     (isMathieuSolution_mathieuSe _ _).differentiable.continuous.comp continuous_ofReal
-  set Fc : ℝ → ℝ → ℂ := fun θ t =>
-    Complex.cos (2 * (h : ℂ) * (Real.cos θ : ℂ) * (Real.sin t : ℂ)) * (Real.sin θ : ℂ) * se θ
-  set Fs : ℝ → ℝ → ℂ := fun θ t =>
-    Complex.sin (2 * (h : ℂ) * (Real.cos θ : ℂ) * (Real.sin t : ℂ)) * (Real.sin θ : ℂ) * se θ
-  set F : ℝ → ℝ → ℂ := fun θ t => (2 * (Real.cos t : ℂ) * (Real.cos (2 * t) : ℂ)) * Fc θ t +
-    (4 * (Real.sin t : ℂ) * (Real.cos t : ℂ)) * ((Real.cos t : ℂ) * Fs θ t)
-  have hFc : Continuous (Function.uncurry Fc) := by
-    simp only [Fc]
-    exact ((by fun_prop : Continuous fun p : ℝ × ℝ =>
-      Complex.cos (2 * (h : ℂ) * (Real.cos p.1 : ℂ) * (Real.sin p.2 : ℂ))).mul
-      (by fun_prop : Continuous fun p : ℝ × ℝ => (Real.sin p.1 : ℂ))).mul
-      (hse.comp continuous_fst)
-  have hFs : Continuous (Function.uncurry Fs) := by
-    simp only [Fs]
-    exact ((by fun_prop : Continuous fun p : ℝ × ℝ =>
-      Complex.sin (2 * (h : ℂ) * (Real.cos p.1 : ℂ) * (Real.sin p.2 : ℂ))).mul
-      (by fun_prop : Continuous fun p : ℝ × ℝ => (Real.sin p.1 : ℂ))).mul
-      (hse.comp continuous_fst)
-  have hF : Continuous (Function.uncurry F) := by
-    simp only [F]
-    exact ((by fun_prop : Continuous fun p : ℝ × ℝ =>
-      (2 * (Real.cos p.2 : ℂ) * (Real.cos (2 * p.2) : ℂ))).mul hFc).add
-      ((by fun_prop : Continuous fun p : ℝ × ℝ => (4 * (Real.sin p.2 : ℂ) * (Real.cos p.2 : ℂ))).mul
-        ((by fun_prop : Continuous fun p : ℝ × ℝ => (Real.cos p.2 : ℂ)).mul hFs))
-  have hJ13 := besselJ_one_add_besselJ_three_eq_integral
-  have hI1 : ∫ θ in (0 : ℝ)..π / 2, g θ * se θ =
-      2 * h * (1 / π * ∫ θ in (0 : ℝ)..π / 2, ∫ t in (0 : ℝ)..π, F θ t) := by
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+  have hL : ∫ θ in (0 : ℝ)..π / 2,
+      (besselJ 1 (Y θ) + besselJ 3 (Y θ)) * ((Real.sin θ : ℂ) * se θ) =
+      1 / π * ∫ t in (0 : ℝ)..π, (4 * (Real.sin t : ℂ) * (Real.cos t : ℂ)) *
+        ∫ θ in (0 : ℝ)..π / 2, (Real.cos t : ℂ) *
+          (Complex.sin (2 * (h : ℂ) * (Real.cos θ : ℂ) * (Real.sin t : ℂ)) *
+            ((Real.sin θ : ℂ) * se θ)) :=
+    integral_besselJ_one_add_three_mul_eq_integral_sin (h : ℂ)
+      (ψ := fun θ => (Real.sin θ : ℂ) * se θ) ((continuous_ofReal.comp Real.continuous_sin).mul hse)
+  have hI1 : ∫ θ in (0 : ℝ)..π / 2, g θ * se θ = 2 * h * ∫ θ in (0 : ℝ)..π / 2,
+      (besselJ 1 (Y θ) + besselJ 3 (Y θ)) * ((Real.sin θ : ℂ) * se θ) := by
+    rw [← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr fun θ _ => ?_
     simp only [g]
-    rw [hJ13]
-    have e : ∫ t in (0 : ℝ)..π, F θ t = (∫ t in (0 : ℝ)..π,
-        (2 * (Real.cos t : ℂ) * (Real.cos (2 * t) : ℂ) * Complex.cos (Y θ * (Real.sin t : ℂ)) +
-          4 * (Real.sin t : ℂ) * (Real.cos t : ℂ) * ((Real.cos t : ℂ) *
-            Complex.sin (Y θ * (Real.sin t : ℂ))))) * ((Real.sin θ : ℂ) * se θ) := by
-      rw [← intervalIntegral.integral_mul_const]
-      congr 1; funext t
-      simp only [F, Fc, Fs, Y]
-      ring
-    rw [e]
     ring
-  have hswap : ∫ θ in (0 : ℝ)..π / 2, ∫ t in (0 : ℝ)..π, F θ t =
-      ∫ t in (0 : ℝ)..π, ∫ θ in (0 : ℝ)..π / 2, F θ t := by
-    refine intervalIntegral_intervalIntegral_swap ?_
-    exact (hF.continuousOn.integrableOn_compact ((isCompact_uIcc (a := (0 : ℝ)) (b := π / 2)).prod
-      (isCompact_uIcc (a := (0 : ℝ)) (b := π)))).mono_set
-      (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc)
   set K := -(h * mathieuFourierB (2 * n + 2) 2 (h ^ 2) /
         (2 * deriv (fun w => mathieuSe (2 * n + 2) w (h ^ 2)) (π / 2)))
-  have hQ : ∀ t : ℝ, ∫ θ in (0 : ℝ)..π / 2, (Real.cos t : ℂ) * Fs θ t = π / 2 *
+  have hQ : ∀ t : ℝ, ∫ θ in (0 : ℝ)..π / 2, (Real.cos t : ℂ) *
+      (Complex.sin (2 * (h : ℂ) * (Real.cos θ : ℂ) * (Real.sin t : ℂ)) *
+        ((Real.sin θ : ℂ) * se θ)) = π / 2 *
       (K * mathieuSe (2 * n + 2) ((π / 2 - t : ℝ) : ℂ) (h ^ 2)) := by
     intro t
     have h1 := integral_sin_sin_mathieuSe_even n h ((π / 2 - t : ℝ) : ℂ)
@@ -919,46 +913,13 @@ lemma hasSum_mathieuFourierB_even_mul_besselJ_comb (n : ℕ) {h : ℝ} (hh : 0 <
     rw [← h1]
     field_simp
     refine intervalIntegral.integral_congr fun θ _ => ?_
-    simp only [Fs, se]
+    simp only [se]
     ring_nf
-  have hP : ∀ t, ∫ θ in (0 : ℝ)..π / 2, Fc θ (π - t) = ∫ θ in (0 : ℝ)..π / 2, Fc θ t := by
-    intro t; simp only [Fc, Real.sin_pi_sub]
-  have hcP : Continuous fun t => ∫ θ in (0 : ℝ)..π / 2, Fc θ t := by
-    have : Continuous (Function.uncurry fun t θ => Fc θ t) := by
-      show Continuous fun p : ℝ × ℝ => Fc p.2 p.1
-      simp only [Fc]
-      exact ((by fun_prop : Continuous fun p : ℝ × ℝ =>
-        Complex.cos (2 * (h : ℂ) * (Real.cos p.2 : ℂ) * (Real.sin p.1 : ℂ))).mul
-        (by fun_prop : Continuous fun p : ℝ × ℝ => (Real.sin p.2 : ℂ))).mul
-        (hse.comp continuous_snd)
-    exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' this _ _
-  have hinner : ∀ t : ℝ, ∫ θ in (0 : ℝ)..π / 2, F θ t =
-      (2 * (Real.cos t : ℂ) * (Real.cos (2 * t) : ℂ)) * (∫ θ in (0 : ℝ)..π / 2, Fc θ t) +
-        (4 * (Real.sin t : ℂ) * (Real.cos t : ℂ)) *
-          (π / 2 * (K * mathieuSe (2 * n + 2) ((π / 2 - t : ℝ) : ℂ) (h ^ 2))) := by
-    intro t
-    rw [← hQ, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_add]
-    · exact (continuous_const.mul (by simp only [Fc]; fun_prop)).intervalIntegrable _ _
-    · exact (continuous_const.mul (continuous_const.mul
-        (by simp only [Fs]; fun_prop))).intervalIntegrable _ _
-  have hse1 : Continuous fun t : ℝ => (4 * (Real.sin t : ℂ) * (Real.cos t : ℂ)) *
-      (π / 2 * (K * mathieuSe (2 * n + 2) ((π / 2 - t : ℝ) : ℂ) (h ^ 2))) := by
-    have := (isMathieuSolution_mathieuSe (2 * n + 2) (h ^ 2)).differentiable.continuous
-    fun_prop
   have hval : 2 / π * ∫ θ in (0 : ℝ)..π / 2, g θ * se θ =
       -(h ^ 2 * mathieuFourierB (2 * n + 2) 2 (h ^ 2) ^ 2) /
         deriv (fun w => mathieuSe (2 * n + 2) w (h ^ 2)) (π / 2) := by
-    rw [hI1, hswap]
-    simp_rw [hinner]
-    have hi1 : IntervalIntegrable (fun t : ℝ => (2 * (Real.cos t : ℂ) * (Real.cos (2 * t) : ℂ)) *
-        ∫ θ in (0 : ℝ)..π / 2, Fc θ t) volume 0 π :=
-      ((by fun_prop : Continuous fun t : ℝ => (2 * (Real.cos t : ℂ) *
-        (Real.cos (2 * t) : ℂ))).mul hcP).intervalIntegrable _ _
-    rw [intervalIntegral.integral_add hi1 (hse1.intervalIntegrable _ _),
-      integral_mul_eq_zero_of_antisymm_symm (fun t => by
-        simp only [Real.cos_pi_sub, show 2 * (π - t) = -(2 * t) + 2 * π by ring,
-          Real.cos_add_two_pi, Real.cos_neg]; push_cast; ring) hP]
+    rw [hI1, hL]
+    simp_rw [hQ]
     have e : ∀ t : ℝ, (4 * (Real.sin t : ℂ) * (Real.cos t : ℂ)) *
         (π / 2 * (K * mathieuSe (2 * n + 2) ((π / 2 - t : ℝ) : ℂ) (h ^ 2))) =
         (2 * π * K) * ((Real.sin t : ℂ) * (Real.cos t : ℂ) *

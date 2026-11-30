@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Hahn
 public import Mathlib.Algebra.Group.ForwardDiff
+public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
+import DLMF.OrthogonalPolynomials.Hahn.HahnAndMeixner
 
 /-!
 # The finite Hahn Rodrigues formula
@@ -44,6 +45,14 @@ def hahnWeightInt (α β : ℂ) (N : ℕ) (x : ℤ) : ℂ :=
     pochhammer (α + 1) x.toNat * pochhammer (β + 1) (N - x.toNat) /
       ((x.toNat.factorial : ℂ) * (N - x.toNat).factorial)
   else 0
+
+/-- `hahnWeightInt` unfolds to its defining formula. -/
+theorem hahnWeightInt_def (α β : ℂ) (N : ℕ) (x : ℤ) :
+    hahnWeightInt α β N x =
+      if 0 ≤ x ∧ x ≤ N then
+          pochhammer (α + 1) x.toNat * pochhammer (β + 1) (N - x.toNat) /
+            ((x.toNat.factorial : ℂ) * (N - x.toNat).factorial)
+        else 0 := rfl
 
 /-- The Hahn weight at a point of its natural support. -/
 theorem hahnWeightInt_nat (α β : ℂ) {N x : ℕ} (hx : x ≤ N) :
@@ -189,6 +198,11 @@ of the `n` shifted forward coefficients. -/
 @[expose]
 def hahnRodriguesWeight (α β : ℂ) (N n : ℕ) (x : ℤ) : ℂ :=
   pochhammer (α + 1) n * pochhammer (β + 1) n * hahnWeightInt (α + n) (β + n) (N - n) x
+
+/-- `hahnRodriguesWeight` unfolds to its defining formula. -/
+theorem hahnRodriguesWeight_def (α β : ℂ) (N n : ℕ) (x : ℤ) :
+    hahnRodriguesWeight α β N n x =
+      pochhammer (α + 1) n * pochhammer (β + 1) n * hahnWeightInt (α + n) (β + n) (N - n) x := rfl
 
 /-- Consecutive shifted Hahn weights, retaining the finite support exactly. -/
 private lemma hahnRodriguesWeight_succ (α β : ℂ) (N n : ℕ) :

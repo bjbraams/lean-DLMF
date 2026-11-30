@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Basic.Tricomi
-public import DLMF.Hypergeometric.Basic.GaussSeries
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Kummer's function: series, equation and transformation

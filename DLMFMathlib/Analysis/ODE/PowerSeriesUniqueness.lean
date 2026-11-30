@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.Analytic.Order
-public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Analytic.Order
+import Mathlib.Analysis.ODE.ExistUnique
 
 /-!
 # Power-series uniqueness for second-order linear ODEs
@@ -46,7 +47,7 @@ uniqueness and existence on real intervals.
   `IsPicardLindelof` on short subintervals and gluing), in particular for linear `2 × 2` systems.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 open scoped ContDiff

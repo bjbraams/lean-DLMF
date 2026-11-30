@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Analytic.Uniqueness
+public import Mathlib.MeasureTheory.Integral.CircleIntegral
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Natural Laurent moments of a scalar power series
@@ -15,7 +15,7 @@ The Cauchy integral on a circle inside the domain of holomorphy recovers the coe
 of any scalar power series representing the function near the center.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Metric
 open scoped Real Topology NNReal ENNReal

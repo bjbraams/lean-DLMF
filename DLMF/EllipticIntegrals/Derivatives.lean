@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.LegendreIdentities
-public import DLMF.EllipticIntegrals.SpecialCases
+public import DLMF.EllipticIntegrals.Basic.Legendre
+import DLMF.EllipticIntegrals.LegendreIdentities
+import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.SpecialCases.CompleteAndFirstKinds
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 
 /-!
 # Derivatives and differential equations of Legendre's integrals (DLMF §19.4)
@@ -19,8 +23,8 @@ a complex amplitude `φ` whose path `[0, φ]` keeps `1 - k² sin²θ` in `ℂ \ 
 ## Main definitions
 
 * `LegendrePathInSlitPlane`: the path condition on the amplitude.
-* `compEllIntDomain`: the principal domain of `K` and `E` as differentiable functions.
-* `ellDeltaComplex`: `Δ(z) = (1 - k² sin²z)^{1/2}` for complex `z`.
+* `completeEllipticDomain`: the principal domain of `K` and `E` as differentiable functions.
+* `ellipticDeltaComplex`: `Δ(z) = (1 - k² sin²z)^{1/2}` for complex `z`.
 
 ## Main results
 
@@ -43,7 +47,8 @@ a complex amplitude `φ` whose path `[0, φ]` keeps `1 - k² sin²θ` in `ℂ \ 
 The first relations of 19.4.1, 19.4.2 and 19.4.4–19.4.7 are obtained by differentiation under
 the integral sign (`hasDerivAt_integral_mul_cpow` for real paths,
 `hasDerivAt_integral_unit_mul_cpow` along the segment `[0, φ]`) together with the closed form of
-`∫ Δ⁻³` (`integral_inv_ellDelta_cube`, `pathIntegral_inv_ellDeltaComplex_cube`); the second
+`∫ Δ⁻³` (`integral_inv_ellipticDelta_cube`, `pathIntegral_inv_ellipticDeltaComplex_cube`); the
+second
 relations, 19.4.3 and the differential equations follow. The real-parameter forms (in `m = k²`)
 are `DLMF.Elliptic.Real.hasDerivAt_completeEllipticKOfParameter`,
 `Real.hasDerivAt_completeEllipticEOfParameter`, `Real.hasDerivAt_completeEllipticKOfParameter_sq`
@@ -101,10 +106,10 @@ theorem legendrePathInSlitPlane_ofReal_of_endpoint {φ : ℝ} {k : ℂ} (hφ : 0
 
 /-- The principal domain of `K` and `E` as a differentiable function: `k ≠ 0`, `k² ∉ [1, ∞)`. -/
 @[expose]
-def compEllIntDomain : Set ℂ := {k | k ≠ 0 ∧ 1 - k ^ 2 ∈ slitPlane}
+def completeEllipticDomain : Set ℂ := {k | k ≠ 0 ∧ 1 - k ^ 2 ∈ slitPlane}
 
-/-- The indicated domain is open: `IsOpen compEllIntDomain`. -/
-theorem isOpen_compEllIntDomain : IsOpen compEllIntDomain := by
+/-- The domain `{k ≠ 0, 1 - k² ∈ ℂ \ (-∞, 0]}` of the derivative formulas is open. -/
+theorem isOpen_completeEllipticDomain : IsOpen completeEllipticDomain := by
   exact (isOpen_ne (x := (0 : ℂ))).inter
     (Complex.isOpen_slitPlane.preimage (by fun_prop : Continuous fun k : ℂ => 1 - k ^ 2))
 
@@ -196,7 +201,7 @@ theorem exists_le_norm_one_sub_mul_sin_sq {a : ℂ} (ha : 1 - a ∈ slitPlane) :
 /-- DLMF 19.4.1 (first relation): `dK/dk = (E - k'²K)/(k k'²)` on the principal
 domain. -/
 @[dlmf 19.4.E1]
-theorem hasDerivAt_completeEllipticK {k : ℂ} (hk : k ∈ compEllIntDomain) :
+theorem hasDerivAt_completeEllipticK {k : ℂ} (hk : k ∈ completeEllipticDomain) :
     HasDerivAt completeEllipticK
       ((completeEllipticE k - (1 - k ^ 2) * completeEllipticK k) / (k * (1 - k ^ 2))) k := by
   have h := hasDerivAt_integral_cpow (-(1 / 2) : ℂ) (π / 2) hk.2
@@ -223,7 +228,7 @@ theorem hasDerivAt_completeEllipticK {k : ℂ} (hk : k ∈ compEllIntDomain) :
     ((by fun_prop : Continuous fun θ : ℝ => 1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2).inv₀ hb0).mul hc1
   simp only [hpt, intervalIntegral.integral_const_mul]
   rw [intervalIntegral.integral_sub (hc2.intervalIntegrable _ _) (hc1.intervalIntegrable _ _),
-    integral_inv_ellDelta_cube hk.2, ← completeEllipticK]
+    integral_inv_ellipticDelta_cube hk.2, ← completeEllipticK]
   simp only [Real.sin_pi_div_two, Real.cos_pi_div_two, ofReal_zero, mul_zero, zero_div,
     sub_zero, completeEllipticE]
   push_cast
@@ -231,7 +236,7 @@ theorem hasDerivAt_completeEllipticK {k : ℂ} (hk : k ∈ compEllIntDomain) :
 
 /-- DLMF 19.4.2 (first relation): `dE/dk = (E - K)/k` on the principal domain. -/
 @[dlmf 19.4.E2]
-theorem hasDerivAt_completeEllipticE {k : ℂ} (hk : k ∈ compEllIntDomain) :
+theorem hasDerivAt_completeEllipticE {k : ℂ} (hk : k ∈ completeEllipticDomain) :
     HasDerivAt completeEllipticE ((completeEllipticE k - completeEllipticK k) / k) k := by
   have hE : completeEllipticE = fun k : ℂ => ∫ θ in (0 : ℝ)..(π / 2),
       (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (1 / 2 : ℂ) := funext completeEllipticE_eq_integral
@@ -248,45 +253,47 @@ theorem hasDerivAt_completeEllipticE {k : ℂ} (hk : k ∈ compEllIntDomain) :
   field_simp
   ring
 
-/-- Nonvanishing under the stated hypotheses: `1 - k ^ 2 ≠ 0`. -/
-private lemma one_sub_sq_ne_zero_of_mem_compEllIntDomain {k : ℂ} (hk : k ∈ compEllIntDomain) :
+/-- On the derivative domain, `1 - k² ≠ 0`. -/
+private lemma one_sub_sq_ne_zero_of_mem_completeEllipticDomain {k : ℂ}
+    (hk : k ∈ completeEllipticDomain) :
     1 - k ^ 2 ≠ 0 :=
   slitPlane_ne_zero hk.2
 
 /-- DLMF 19.4.1 (second relation): `d(E - k'²K)/dk = kK`. -/
 @[dlmf 19.4.E1]
-theorem hasDerivAt_completeEllipticE_sub {k : ℂ} (hk : k ∈ compEllIntDomain) :
+theorem hasDerivAt_completeEllipticE_sub {k : ℂ} (hk : k ∈ completeEllipticDomain) :
     HasDerivAt (fun k => completeEllipticE k - (1 - k ^ 2) * completeEllipticK k)
         (k * completeEllipticK k) k := by
   have h := (hasDerivAt_completeEllipticE hk).sub
     (((hasDerivAt_pow 2 k).const_sub 1).mul (hasDerivAt_completeEllipticK hk))
   convert h using 1
   have h0 := hk.1
-  have h1 := one_sub_sq_ne_zero_of_mem_compEllIntDomain hk
+  have h1 := one_sub_sq_ne_zero_of_mem_completeEllipticDomain hk
   field_simp
   ring
 
 /-- DLMF 19.4.2 (second relation): `d(E - K)/dk = -kE/k'²`. -/
 @[dlmf 19.4.E2]
-theorem hasDerivAt_completeEllipticE_sub_completeEllipticK {k : ℂ} (hk : k ∈ compEllIntDomain) :
+theorem hasDerivAt_completeEllipticE_sub_completeEllipticK {k : ℂ}
+    (hk : k ∈ completeEllipticDomain) :
     HasDerivAt (fun k => completeEllipticE k - completeEllipticK k)
       (-(k * completeEllipticE k) / (1 - k ^ 2)) k := by
   have h := (hasDerivAt_completeEllipticE hk).sub (hasDerivAt_completeEllipticK hk)
   convert h using 1
   have h0 := hk.1
-  have h1 := one_sub_sq_ne_zero_of_mem_compEllIntDomain hk
+  have h1 := one_sub_sq_ne_zero_of_mem_completeEllipticDomain hk
   field_simp
   ring
 
 /-- DLMF 19.4.3: `d²E/dk² = -(1/k) dK/dk = (k'²K - E)/(k²k'²)` on the principal domain. -/
 @[dlmf 19.4.E3]
-theorem deriv_deriv_completeEllipticE {k : ℂ} (hk : k ∈ compEllIntDomain) :
+theorem deriv_deriv_completeEllipticE {k : ℂ} (hk : k ∈ completeEllipticDomain) :
     deriv (deriv completeEllipticE) k = -(1 / k) * deriv completeEllipticK k ∧
       deriv (deriv completeEllipticE) k =
         ((1 - k ^ 2) * completeEllipticK k - completeEllipticE k) / (k ^ 2 * (1 - k ^ 2)) := by
   have hev : deriv completeEllipticE =ᶠ[𝓝 k] fun k =>
       (completeEllipticE k - completeEllipticK k) / k :=
-    Filter.eventually_of_mem (isOpen_compEllIntDomain.mem_nhds hk) fun z hz =>
+    Filter.eventually_of_mem (isOpen_completeEllipticDomain.mem_nhds hk) fun z hz =>
       (hasDerivAt_completeEllipticE hz).deriv
   have hd : HasDerivAt (fun k => (completeEllipticE k - completeEllipticK k) / k)
       ((-(k * completeEllipticE k) / (1 - k ^ 2) * k -
@@ -295,14 +302,14 @@ theorem deriv_deriv_completeEllipticE {k : ℂ} (hk : k ∈ compEllIntDomain) :
     (hasDerivAt_completeEllipticE_sub_completeEllipticK hk).div (hasDerivAt_id k) hk.1
   rw [hev.deriv_eq, hd.deriv, (hasDerivAt_completeEllipticK hk).deriv]
   have h0 := hk.1
-  have h1 := one_sub_sq_ne_zero_of_mem_compEllIntDomain hk
+  have h1 := one_sub_sq_ne_zero_of_mem_completeEllipticDomain hk
   constructor <;> (field_simp; ring)
 
 /-- DLMF 19.4.4:
 `∂Π(α², k)/∂k = k/(k'²(k² - α²)) (E(k) - k'²Π(α², k))` on the principal domain, for `α² ≠ k²`
 with `1 - α² ∈ ℂ \ (-∞, 0]` (no principal value). -/
 @[dlmf 19.4.E4]
-theorem hasDerivAt_completeEllipticPi {α2 k : ℂ} (hk : k ∈ compEllIntDomain)
+theorem hasDerivAt_completeEllipticPi {α2 k : ℂ} (hk : k ∈ completeEllipticDomain)
     (hα : 1 - α2 ∈ slitPlane) (hαk : k ^ 2 ≠ α2) :
     HasDerivAt (fun k => completeEllipticPi α2 k) (k / ((1 - k ^ 2) * (k ^ 2 - α2)) *
       (completeEllipticE k - (1 - k ^ 2) * completeEllipticPi α2 k)) k := by
@@ -350,7 +357,7 @@ theorem hasDerivAt_completeEllipticPi {α2 k : ℂ} (hk : k ∈ compEllIntDomain
   rw [intervalIntegral.integral_sub (hc2.intervalIntegrable _ _)
     ((show Continuous fun θ : ℝ => (1 - α2 * (Real.sin θ : ℂ) ^ 2)⁻¹ *
       (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) from hw.mul hc1).intervalIntegrable _ _),
-    integral_inv_ellDelta_cube hk.2, ← hPi]
+    integral_inv_ellipticDelta_cube hk.2, ← hPi]
   simp only [Real.sin_pi_div_two, Real.cos_pi_div_two, ofReal_zero, mul_zero, zero_div,
     sub_zero, completeEllipticE]
   push_cast
@@ -428,13 +435,14 @@ lemma hasDerivAt_integral_unit_mul_cpow {g w : ℝ → ℂ} (hg : Continuous g)
     exact (hb.cpow_const (hball k hk t ht')).const_mul (w t)
 
 /-- `Δ(z) = (1 - k² sin²z)^{1/2}` for complex `z`. -/
-noncomputable abbrev ellDeltaComplex (k z : ℂ) : ℂ := (1 - k ^ 2 * Complex.sin z ^ 2) ^ (1 / 2 : ℂ)
+noncomputable abbrev ellipticDeltaComplex (k z : ℂ) : ℂ :=
+  (1 - k ^ 2 * Complex.sin z ^ 2) ^ (1 / 2 : ℂ)
 
 /-- `Δ′(z) = -k² sin z cos z/Δ(z)` where `1 - k² sin²z ∈ ℂ \ (-∞, 0]`. -/
-private lemma hasDerivAt_ellDeltaComplex {k z : ℂ}
+private lemma hasDerivAt_ellipticDeltaComplex {k z : ℂ}
     (hz : 1 - k ^ 2 * Complex.sin z ^ 2 ∈ slitPlane) :
-    HasDerivAt (ellDeltaComplex k)
-      (-(k ^ 2 * Complex.sin z * Complex.cos z) * (ellDeltaComplex k z)⁻¹) z := by
+    HasDerivAt (ellipticDeltaComplex k)
+      (-(k ^ 2 * Complex.sin z * Complex.cos z) * (ellipticDeltaComplex k z)⁻¹) z := by
   have hb : HasDerivAt (fun z : ℂ => 1 - k ^ 2 * Complex.sin z ^ 2)
       (-(k ^ 2 * (2 * Complex.sin z * Complex.cos z))) z := by
     have := (((Complex.hasDerivAt_sin z).pow 2).const_mul (k ^ 2)).const_sub 1
@@ -444,28 +452,29 @@ private lemma hasDerivAt_ellDeltaComplex {k z : ℂ}
   ring
 
 /-- `Δ(z) ≠ 0` where `1 - k² sin²z ∈ ℂ \ (-∞, 0]`. -/
-private lemma ellDeltaComplex_ne_zero {k z : ℂ} (hz : 1 - k ^ 2 * Complex.sin z ^ 2 ∈ slitPlane) :
-    ellDeltaComplex k z ≠ 0 := by
-  rw [ellDeltaComplex, Ne, cpow_eq_zero_iff]; exact fun h' => slitPlane_ne_zero hz h'.1
+private lemma ellipticDeltaComplex_ne_zero {k z : ℂ}
+    (hz : 1 - k ^ 2 * Complex.sin z ^ 2 ∈ slitPlane) :
+    ellipticDeltaComplex k z ≠ 0 := by
+  rw [ellipticDeltaComplex, Ne, cpow_eq_zero_iff]; exact fun h' => slitPlane_ne_zero hz h'.1
 
 /-- The complex-path form of `∫ Δ⁻³`: along the segment `[0, φ]`,
 `∫₀¹ φ Δ(tφ)⁻³ dt = (E(φ, k) - k² sin φ cos φ/Δ(φ))/k′²`. -/
-private lemma pathIntegral_inv_ellDeltaComplex_cube {φ k : ℂ} (hk1 : k ^ 2 ≠ 1)
+private lemma pathIntegral_inv_ellipticDeltaComplex_cube {φ k : ℂ} (hk1 : k ^ 2 ≠ 1)
     (hφ : LegendrePathInSlitPlane φ k) :
     ∫ t in (0 : ℝ)..1, φ * ((1 - k ^ 2 * Complex.sin (t * φ) ^ 2)⁻¹ *
         (1 - k ^ 2 * Complex.sin (t * φ) ^ 2) ^ (-(1 / 2 : ℂ))) =
-      (incompleteEllipticE φ k - k ^ 2 * Complex.sin φ * Complex.cos φ / ellDeltaComplex k φ) /
+      (incompleteEllipticE φ k - k ^ 2 * Complex.sin φ * Complex.cos φ / ellipticDeltaComplex k φ) /
           (1 - k ^ 2) := by
   have hk1' : 1 - k ^ 2 ≠ 0 := sub_ne_zero.2 (Ne.symm hk1)
-  set G : ℂ → ℂ := fun z => Complex.sin z * Complex.cos z / ellDeltaComplex k z with hG
+  set G : ℂ → ℂ := fun z => Complex.sin z * Complex.cos z / ellipticDeltaComplex k z with hG
   set G' : ℂ → ℂ := fun z => ((Complex.cos z * Complex.cos z + Complex.sin z * -Complex.sin z) *
-      ellDeltaComplex k z - Complex.sin z * Complex.cos z *
-        (-(k ^ 2 * Complex.sin z * Complex.cos z) * (ellDeltaComplex k z)⁻¹)) /
-            ellDeltaComplex k z ^ 2
+      ellipticDeltaComplex k z - Complex.sin z * Complex.cos z *
+        (-(k ^ 2 * Complex.sin z * Complex.cos z) * (ellipticDeltaComplex k z)⁻¹)) /
+            ellipticDeltaComplex k z ^ 2
     with hG'
   have hGd : ∀ z : ℂ, 1 - k ^ 2 * Complex.sin z ^ 2 ∈ slitPlane → HasDerivAt G (G' z) z :=
     fun z hz => ((Complex.hasDerivAt_sin z).mul (Complex.hasDerivAt_cos z)).div
-      (hasDerivAt_ellDeltaComplex hz) (ellDeltaComplex_ne_zero hz)
+      (hasDerivAt_ellipticDeltaComplex hz) (ellipticDeltaComplex_ne_zero hz)
   -- the path-composed version
   have hGt : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt (fun t : ℝ => G (t * φ)) (G' (t * φ) * φ) t := by
     intro t ht
@@ -474,17 +483,17 @@ private lemma pathIntegral_inv_ellDeltaComplex_cube {φ k : ℂ} (hk1 : k ^ 2 �
     exact ((hGd _ (hφ t ht)).comp (t : ℂ) h1).comp_ofReal
   have hpt : ∀ t ∈ Icc (0 : ℝ) 1, φ * ((1 - k ^ 2 * Complex.sin (t * φ) ^ 2)⁻¹ *
       (1 - k ^ 2 * Complex.sin (t * φ) ^ 2) ^ (-(1 / 2 : ℂ))) =
-        (φ * ellDeltaComplex k (t * φ) - k ^ 2 * (G' (t * φ) * φ)) / (1 - k ^ 2) := by
+        (φ * ellipticDeltaComplex k (t * φ) - k ^ 2 * (G' (t * φ) * φ)) / (1 - k ^ 2) := by
     intro t ht
     have hz := hφ t ht
     simp only [hG']
     generalize (t : ℂ) * φ = z at hz ⊢
-    have hD0 := ellDeltaComplex_ne_zero hz
-    have h2 : ellDeltaComplex k z ^ 2 = 1 - k ^ 2 * Complex.sin z ^ 2 := by
-      rw [ellDeltaComplex, sq, cpow_half_mul_cpow_half]
+    have hD0 := ellipticDeltaComplex_ne_zero hz
+    have h2 : ellipticDeltaComplex k z ^ 2 = 1 - k ^ 2 * Complex.sin z ^ 2 := by
+      rw [ellipticDeltaComplex, sq, cpow_half_mul_cpow_half]
     have hsc := Complex.sin_sq_add_cos_sq z
-    rw [cpow_neg, ← ellDeltaComplex, ← h2]
-    generalize ellDeltaComplex k z = D at hD0 h2 ⊢
+    rw [cpow_neg, ← ellipticDeltaComplex, ← h2]
+    generalize ellipticDeltaComplex k z = D at hD0 h2 ⊢
     field_simp
     linear_combination (-φ * (D ^ 2 + (1 - k ^ 2 * Complex.sin z ^ 2) +
       k ^ 2 * (Complex.sin z ^ 2 - Complex.cos z ^ 2))) * h2 + φ * k ^ 2 * hsc
@@ -492,9 +501,9 @@ private lemma pathIntegral_inv_ellDeltaComplex_cube {φ k : ℂ} (hk1 : k ^ 2 �
     rw [uIcc_of_le zero_le_one]
     intro t ht
     have hz := hφ t ht
-    have hDc : ContinuousAt (ellDeltaComplex k) ((t : ℂ) * φ) :=
-        (hasDerivAt_ellDeltaComplex hz).continuousAt
-    have hD0 := ellDeltaComplex_ne_zero hz
+    have hDc : ContinuousAt (ellipticDeltaComplex k) ((t : ℂ) * φ) :=
+        (hasDerivAt_ellipticDeltaComplex hz).continuousAt
+    have hD0 := ellipticDeltaComplex_ne_zero hz
     have hc : ContinuousAt G' ((t : ℂ) * φ) := by
       simp only [hG']
       exact (((by fun_prop : ContinuousAt (fun z : ℂ => Complex.cos z * Complex.cos z +
@@ -505,7 +514,7 @@ private lemma pathIntegral_inv_ellDeltaComplex_cube {φ k : ℂ} (hk1 : k ^ 2 �
             (hDc.inv₀ hD0)))).div (hDc.pow 2) (pow_ne_zero 2 hD0)
     exact ((hc.comp (f := fun t : ℝ => (t : ℂ) * φ) (by fun_prop)).mul
       continuousAt_const).continuousWithinAt
-  have hΔc : ContinuousOn (fun t : ℝ => φ * ellDeltaComplex k (t * φ)) (uIcc 0 1) := by
+  have hΔc : ContinuousOn (fun t : ℝ => φ * ellipticDeltaComplex k (t * φ)) (uIcc 0 1) := by
     rw [uIcc_of_le zero_le_one]
     exact continuousOn_const.mul (ContinuousOn.cpow (by fun_prop) continuousOn_const hφ)
   rw [intervalIntegral.integral_congr (fun t ht => hpt t (by rwa [uIcc_of_le zero_le_one] at ht)),
@@ -564,7 +573,7 @@ theorem hasDerivAt_incompleteEllipticF {φ k : ℂ} (hk0 : k ≠ 0) (hk1 : k ^ 2
         slitPlane_ne_zero (hφ t ht)).mul (ContinuousOn.cpow (by fun_prop) continuousOn_const hφ))
   rw [intervalIntegral.integral_congr hpt, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_sub hc2.intervalIntegrable hc1.intervalIntegrable,
-    pathIntegral_inv_ellDeltaComplex_cube hk1 hφ]
+    pathIntegral_inv_ellipticDeltaComplex_cube hk1 hφ]
   have hF : incompleteEllipticF φ k = ∫ t in (0 : ℝ)..1,
       φ * (1 - k ^ 2 * Complex.sin (t * φ) ^ 2) ^ (-(1 / 2 : ℂ)) := by
     simp only [incompleteEllipticF, primitive_eq_integral]
@@ -664,7 +673,7 @@ theorem hasDerivAt_incompleteEllipticPi {φ α2 k : ℂ} (hk0 : k ≠ 0) (hk1 : 
         slitPlane_ne_zero (hφ t ht)).mul (ContinuousOn.cpow (by fun_prop) continuousOn_const hφ))
   rw [intervalIntegral.integral_congr hpt, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_sub hc2.intervalIntegrable hc1.intervalIntegrable,
-    pathIntegral_inv_ellDeltaComplex_cube hk1 hφ, ← hPi]
+    pathIntegral_inv_ellipticDeltaComplex_cube hk1 hφ, ← hPi]
   field_simp
   ring
 
@@ -764,14 +773,15 @@ theorem incompleteEllipticE_ode {φ k : ℂ} (hk0 : k ≠ 0) (hk1 : k ^ 2 ≠ 1)
 `k k'² K'' + (1 - 3k²) K' - kK = 0` and `k k'² E'' + k'² E' + kE = 0` on the principal domain
 (from 19.4.8–19.4.9). -/
 @[dlmf 19.4.ii]
-theorem completeEllipticK_completeEllipticE_ode {k : ℂ} (hk : k ∈ compEllIntDomain) :
+theorem completeEllipticK_completeEllipticE_ode {k : ℂ} (hk : k ∈ completeEllipticDomain) :
     k * (1 - k ^ 2) * deriv (deriv completeEllipticK) k + (1 - 3 * k ^ 2) *
         deriv completeEllipticK k -
         k * completeEllipticK k = 0 ∧
       k * (1 - k ^ 2) * deriv (deriv completeEllipticE) k + (1 - k ^ 2) *
           deriv completeEllipticE k +
         k * completeEllipticE k = 0 := by
-  have hk1 : k ^ 2 ≠ 1 := fun h => one_sub_sq_ne_zero_of_mem_compEllIntDomain hk (by rw [h]; ring)
+  have hk1 : k ^ 2 ≠ 1 := fun h =>
+    one_sub_sq_ne_zero_of_mem_completeEllipticDomain hk (by rw [h]; ring)
   have hp : LegendrePathInSlitPlane (π / 2) k := by
     have := legendrePathInSlitPlane_ofReal hk.2 (π / 2)
     simpa using this

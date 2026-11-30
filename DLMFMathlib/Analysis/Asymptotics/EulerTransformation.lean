@@ -5,16 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 public import Mathlib.Algebra.Group.ForwardDiff
-public import Mathlib.Analysis.Complex.Basic
-import Mathlib.Data.Nat.Choose.Sum
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Topology.Algebra.InfiniteSum.Real
-import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.BigOperators.Field
 import DLMFMathlib.Analysis.Asymptotics.ConvergentInversePowerSeries
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Euler transformation and Aitken acceleration
@@ -32,7 +28,7 @@ asymptotic expansions and fixed-index Aitken acceleration are the statements of 
 *Asymptotics and Special Functions*, Chapter 14, §§6–7, pp. 537–543.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset
 open scoped Topology Asymptotics
@@ -41,7 +37,7 @@ namespace Asymptotics
 
 /-- The Euler transform with parameter `k` of a coefficient sequence `a`, normalized for
 inverse powers `a n / z ^ (n + 1)`. Olver, Chapter 14, §6, p. 537. -/
-def eulerCoefficientTransform {R : Type*} [CommRing R] (k : R) (a : ℕ → R) (n : ℕ) : R :=
+@[expose] def eulerCoefficientTransform {R : Type*} [CommRing R] (k : R) (a : ℕ → R) (n : ℕ) : R :=
   ∑ j ∈ range (n + 1), (n.choose j : R) * (-k) ^ (n - j) * a j
 
 /-- The defining finite binomial sum for the Euler coefficient transform. -/
@@ -348,7 +344,7 @@ theorem HasAsymptoticExpansion.eulerCoefficientTransform {α : Type*} {l : Filte
 /-- Aitken's delta-squared transform of three successive partial sums, totalized when
 its denominator vanishes. The acceleration theorems assert eventual nonvanishing.
 Olver, Chapter 14, Exercise 7.3, p. 543. -/
-def aitkenTransform {K : Type*} [Field K] (s : ℕ → K) (n : ℕ) : K :=
+@[expose] def aitkenTransform {K : Type*} [Field K] (s : ℕ → K) (n : ℕ) : K :=
   (s (n + 2) * s n - s (n + 1) ^ 2) / (s (n + 2) - 2 * s (n + 1) + s n)
 
 /-- The defining quotient of the Aitken transform. -/

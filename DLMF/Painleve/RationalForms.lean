@@ -9,8 +9,6 @@ public import DLMF.Painleve.Basic.Equations
 public import DLMF.Painleve.Basic.Solutions
 
 import DLMFMathlib.Analysis.Calculus.PolynomialQuotient
-import Mathlib.Algebra.Polynomial.FieldDivision
-import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Forms of rational Painlevé solutions (DLMF §32.8)

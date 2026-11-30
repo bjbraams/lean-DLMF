@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.SmallQVector
-public import DLMF.Mathieu.SmallQGeneral
+public import DLMF.Mathieu.Basic.Functions
+import DLMF.Mathieu.SmallQVector
+import DLMF.Mathieu.SmallQGeneral
+import DLMF.Mathieu.SmallQSpectrum
 
 /-!
 # The expansion DLMF 28.6.26 of `ce_m`, `se_m` for `m ≥ 6`

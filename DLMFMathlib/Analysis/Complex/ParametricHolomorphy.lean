@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.Analysis.Calculus.SmoothSeries
-public import Mathlib.Analysis.Complex.Liouville
-public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Complex.Liouville
 
 /-!
 # Holomorphy in parameters of series and integrals
@@ -48,7 +48,7 @@ complex normed space (several complex parameters at once).
   above, not Hartogs' theorem.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric MeasureTheory Set
 open scoped Topology

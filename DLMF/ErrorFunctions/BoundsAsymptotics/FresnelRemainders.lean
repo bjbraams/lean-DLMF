@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.BoundsAsymptotics.GaussianRemainders
+public import DLMF.ErrorFunctions.Relations
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.ErrorFunctions.BoundsAsymptotics.GaussianRemainders
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
 
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
 /-!
 # Asymptotic expansions and remainders for the Fresnel auxiliary functions (DLMF §7.12(ii))
 
@@ -59,7 +67,7 @@ def fresnelAsymptoticRemainder (aux : Bool) (N : ℕ) (z : ℂ) : ℂ :=
 theorem exp_sq_mul_erfc_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) :
     HasAsymptoticExpansion (sector (3*π/4-δ)) (fun (n : ℕ) (z : ℂ) => z^(-(2*(n : ℂ)+1)))
       (fun n => (-1 : ℂ)^n*pochhammer (1/2) n/Real.sqrt π) (fun z => exp (z^2) * erfc z) := by
-  have h := (erfc_sector_asymptotic hδ).1.mul_left (fun z => exp (z^2))
+  have h := (erfc_sector_asymptotic hδ).1.smul_left (fun z => exp (z^2))
   have hφ : (fun (n : ℕ) (z : ℂ) => exp (z^2) * (exp (-z^2) * z^(-(2*(n : ℂ)+1)))) =
       fun (n : ℕ) (z : ℂ) => z^(-(2*(n : ℂ)+1)) := by
     funext n z; rw [← mul_assoc, ← Complex.exp_add]; simp
@@ -200,9 +208,8 @@ lemma FresnelAuxiliary.signed_sector_asymptotic {ε : ℝ} (hε : ε = 1 ∨ ε 
   rw [hcoef, hfun] at h3
   exact h3
 
-/-- Identity under the stated parameter and domain assumptions: `HasAsymptoticExpansion (sector
-(π/2-δ)) (fun n z => z^(-(4*(n : ℂ)+1))) (fun n => (-1 : ℂ)^n*pochhammer (1/2)
-(2*n+0)*(2/π)^(2*n+0)/π) fresnelAuxiliaryFComplex`. -/
+/-- The asymptotic expansion `f(z) ~ (1/π) ∑ₙ (-1)ⁿ (1/2)_{2n} (2/π)^{2n} z^{-4n-1}` as `z → ∞` in
+`|ph z| ≤ π/2 - δ` (DLMF 7.12.2). -/
 @[dlmf 7.12.E2]
 theorem fresnelAuxiliaryFComplex_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < π/2) :
     HasAsymptoticExpansion (sector (π/2-δ)) (fun n z => z^(-(4*(n : ℂ)+1)))
@@ -226,7 +233,7 @@ theorem fresnelAuxiliaryFComplex_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) (h�
     push_cast
     rw [show 2 * n + 1 + 1 = 2 * (n + 1) by ring, pow_mul, pow_mul, mul_pow, mul_pow]
     simp [I_sq])
-  refine (he.congr_scale fun n => Eventually.of_forall fun z => ?_).congr_coeff ?_
+  refine (he.congr_scale fun n => Eventually.of_forall fun z => ?_).congr_coeff (congrFun ?_)
   · simp only
     congr 1; push_cast; ring
   · funext n
@@ -388,10 +395,10 @@ theorem fresnel_moment {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/4) (M : ℕ)
     · rw [show (2:ℂ) * -((M:ℂ) + 1/2) = -(((2*M+1 : ℕ) : ℂ)) by push_cast; ring,
         cpow_neg, cpow_natCast]
     · have him : (log y * 2).im = 2 * arg z := by
-        rw [← hyarg]; norm_num [mul_im, log_im]; try ring
+        rw [← hyarg]; norm_num [mul_im, log_im]; ring
       rw [him]; have := abs_lt.mp hz; nlinarith [Real.pi_pos]
     · have him : (log y * 2).im = 2 * arg z := by
-        rw [← hyarg]; norm_num [mul_im, log_im]; try ring
+        rw [← hyarg]; norm_num [mul_im, log_im]; ring
       rw [him]; have := abs_lt.mp hz; nlinarith [Real.pi_pos]
   rw [hcp] at h
   have hG : Gamma ((M:ℂ) + 1/2) = Real.sqrt π * pochhammer (1/2) M := by
@@ -586,9 +593,8 @@ theorem fresnel_remainder_eq (aux : Bool) {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z
     rw [hsplit, hterm, pow_succ]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelAsymptoticRemainder false
-N z=(-1 : ℂ)^N/(π*Real.sqrt 2)*(∫ t : ℝ in Ioi 0, exp (-π*z^2*t/2)*(t : ℂ)^(2*N+0-1/2 : ℂ)/((t
-: ℂ)^2+1))`. -/
+/-- The remainder of the expansion of `f` after `N` terms, for `z ≠ 0` and `|ph z| < π/4`
+(DLMF 7.12.6): `((-1)^N/(π√2)) ∫₀^∞ e^{-πz²t/2} t^{2N-1/2}/(t² + 1) dt`. -/
 @[dlmf 7.12.E6]
 theorem fresnelAuxiliaryFComplex_remainder_integral {z : ℂ} (hz0 : z ≠ 0)
     (hz : |arg z| < π/4) (N : ℕ) :
@@ -598,9 +604,8 @@ theorem fresnelAuxiliaryFComplex_remainder_integral {z : ℂ} (hz0 : z ≠ 0)
   rw [fresnel_remainder_eq false hz0 hz N]
   simp
 
-/-- Identity under the stated parameter and domain assumptions: `HasAsymptoticExpansion (sector
-(π/2-δ)) (fun n z => z^(-(4*(n : ℂ)+3))) (fun n => (-1 : ℂ)^n*pochhammer (1/2)
-(2*n+1)*(2/π)^(2*n+1)/π) fresnelAuxiliaryGComplex`. -/
+/-- The asymptotic expansion `g(z) ~ (1/π) ∑ₙ (-1)ⁿ (1/2)_{2n+1} (2/π)^{2n+1} z^{-4n-3}` as `z → ∞`
+in `|ph z| ≤ π/2 - δ` (DLMF 7.12.3). -/
 @[dlmf 7.12.E3]
 theorem fresnelAuxiliaryGComplex_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < π/2) :
     HasAsymptoticExpansion (sector (π/2-δ)) (fun n z => z^(-(4*(n : ℂ)+3)))
@@ -624,7 +629,7 @@ theorem fresnelAuxiliaryGComplex_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) (h�
     have h2 : ((((-1:ℝ):ℂ) * I))^(2*n+1) = -((-1)^n * I) := by rw [pow_succ, pow_mul]; simp
     rw [h1, h2]
     ring)
-  refine (ho.congr_scale fun n => Eventually.of_forall fun z => ?_).congr_coeff ?_
+  refine (ho.congr_scale fun n => Eventually.of_forall fun z => ?_).congr_coeff (congrFun ?_)
   · simp only
     congr 1; push_cast; ring
   · funext n
@@ -636,9 +641,8 @@ theorem fresnelAuxiliaryGComplex_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) (h�
     rw [h1, h2, pow_succ (-1:ℂ) (2*n), pow_mul (-1:ℂ) 2 n, pow_succ (-1:ℂ) n]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelAsymptoticRemainder true N
-z=(-1 : ℂ)^N/(π*Real.sqrt 2)*(∫ t : ℝ in Ioi 0, exp (-π*z^2*t/2)*(t : ℂ)^(2*N+1-1/2 : ℂ)/((t :
-ℂ)^2+1))`. -/
+/-- The remainder of the expansion of `g` after `N` terms, for `z ≠ 0` and `|ph z| < π/4`
+(DLMF 7.12.7): `((-1)^N/(π√2)) ∫₀^∞ e^{-πz²t/2} t^{2N+1/2}/(t² + 1) dt`. -/
 @[dlmf 7.12.E7]
 theorem fresnelAuxiliaryGComplex_remainder_integral {z : ℂ} (hz0 : z ≠ 0)
     (hz : |arg z| < π/4) (N : ℕ) :

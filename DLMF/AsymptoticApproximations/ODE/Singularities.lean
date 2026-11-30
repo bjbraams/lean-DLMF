@@ -13,11 +13,12 @@ import DLMFMathlib.Analysis.Analytic.ScalarSeries
 import DLMFMathlib.Analysis.ODE.FrobeniusMajorants
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import DLMFMathlib.Analysis.ODE.Singularities
-public import DLMFMathlib.Analysis.ODE.BallLinear
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.ODE.BallLinear
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Singularities of linear second-order equations (DLMF §2.7(i), (ii), (iv))
@@ -435,8 +436,8 @@ theorem frobenius_log_solution {f g : ℂ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 
     rw [hb₀, ite_eq_right (by omega)]
   · intro z hz
     have hball : z - z₀ ∈ Metric.eball (0 : ℂ) (ENNReal.ofReal R) := by
-      simpa only [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm,
-        ENNReal.coe_lt_ofReal, coe_nnnorm] using hz
+      simpa only [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm,
+        ENNReal.coe_lt_ofReal, coe_nnNorm] using hz
     exact (hB.hasSum_mul_pow hball).summable
   · simpa only [hcut] using hsecond
   · have hi := Complex.not_exists_cpow_log_pair_eq_const_mul
@@ -485,15 +486,15 @@ theorem rankOne_exists_unique_solutions {f g : ℂ → ℂ} {fs gs : ℕ → ℂ
     ∃ W₁ W₂ : ℂ → ℂ,
       IsLogPlaneSolutionOn f g W₁ (logExterior a) ∧ IsLogPlaneSolutionOn f g W₂ (logExterior a) ∧
       (∀ δ : ℝ, 0 < δ → δ < π →
-        HasAsymptoticExpansion (logSectorFilter (-(3 * π / 2) + δ) (3 * π / 2 - δ) c)
+        HasAsymptoticExpansion (Core.logSectorFilter (-(3 * π / 2) + δ) (3 * π / 2 - δ) c)
           (rankOneScale l₁ μ₁ c) (rankOneCoeff fs gs l₁) W₁ ∧
-        HasAsymptoticExpansion (logSectorFilter (-(π / 2) + δ) (5 * π / 2 - δ) c)
+        HasAsymptoticExpansion (Core.logSectorFilter (-(π / 2) + δ) (5 * π / 2 - δ) c)
           (rankOneScale l₂ μ₂ c) (rankOneCoeff fs gs l₂) W₂) ∧
       (∀ δ : ℝ, 0 < δ → δ < π → ∀ V : ℂ → ℂ, IsLogPlaneSolutionOn f g V (logExterior a) →
-        HasAsymptoticExpansion (logSectorFilter (-(3 * π / 2) + δ) (3 * π / 2 - δ) c)
+        HasAsymptoticExpansion (Core.logSectorFilter (-(3 * π / 2) + δ) (3 * π / 2 - δ) c)
           (rankOneScale l₁ μ₁ c) (rankOneCoeff fs gs l₁) V → EqOn V W₁ (logExterior a)) ∧
       (∀ δ : ℝ, 0 < δ → δ < π → ∀ V : ℂ → ℂ, IsLogPlaneSolutionOn f g V (logExterior a) →
-        HasAsymptoticExpansion (logSectorFilter (-(π / 2) + δ) (5 * π / 2 - δ) c)
+        HasAsymptoticExpansion (Core.logSectorFilter (-(π / 2) + δ) (5 * π / 2 - δ) c)
           (rankOneScale l₂ μ₂ c) (rankOneCoeff fs gs l₂) V → EqOn V W₂ (logExterior a)) := by
   sorry
 
@@ -506,10 +507,10 @@ theorem rankOne_stokes_multipliers {f g : ℂ → ℂ} {fs gs : ℕ → ℂ} {a 
     (h : IsRankOneAtInfinity f g fs gs a l₁ l₂) {W₁ W₂ : ℂ → ℂ}
     (hW₁ : IsLogPlaneSolutionOn f g W₁ (logExterior a))
     (hW₂ : IsLogPlaneSolutionOn f g W₂ (logExterior a))
-    (hE₁ : HasAsymptoticExpansion (logSectorFilter (-π) π (Complex.log (l₂ - l₁)))
+    (hE₁ : HasAsymptoticExpansion (Core.logSectorFilter (-π) π (Complex.log (l₂ - l₁)))
       (rankOneScale l₁ (rankOneExponent fs gs l₁) (Complex.log (l₂ - l₁)))
       (rankOneCoeff fs gs l₁) W₁)
-    (hE₂ : HasAsymptoticExpansion (logSectorFilter 0 (2 * π) (Complex.log (l₂ - l₁)))
+    (hE₂ : HasAsymptoticExpansion (Core.logSectorFilter 0 (2 * π) (Complex.log (l₂ - l₁)))
       (rankOneScale l₂ (rankOneExponent fs gs l₂) (Complex.log (l₂ - l₁)))
       (rankOneCoeff fs gs l₂) W₂) :
     ∃ C₁ C₂ : ℂ, ∀ ζ ∈ logExterior a,
@@ -527,10 +528,10 @@ theorem rankOne_late_coefficients {f g : ℂ → ℂ} {fs gs : ℕ → ℂ} {a :
     (h : IsRankOneAtInfinity f g fs gs a l₁ l₂) {W₁ W₂ : ℂ → ℂ}
     (hW₁ : IsLogPlaneSolutionOn f g W₁ (logExterior a))
     (hW₂ : IsLogPlaneSolutionOn f g W₂ (logExterior a))
-    (hE₁ : HasAsymptoticExpansion (logSectorFilter (-π) π (Complex.log (l₂ - l₁)))
+    (hE₁ : HasAsymptoticExpansion (Core.logSectorFilter (-π) π (Complex.log (l₂ - l₁)))
       (rankOneScale l₁ (rankOneExponent fs gs l₁) (Complex.log (l₂ - l₁)))
       (rankOneCoeff fs gs l₁) W₁)
-    (hE₂ : HasAsymptoticExpansion (logSectorFilter 0 (2 * π) (Complex.log (l₂ - l₁)))
+    (hE₂ : HasAsymptoticExpansion (Core.logSectorFilter 0 (2 * π) (Complex.log (l₂ - l₁)))
       (rankOneScale l₂ (rankOneExponent fs gs l₂) (Complex.log (l₂ - l₁)))
       (rankOneCoeff fs gs l₂) W₂)
     {C₁ C₂ : ℂ}
@@ -564,10 +565,10 @@ theorem fabry_transformation {f g w : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     isOpen_ne_fun continuous_id continuous_const |>.inter
       (hU.preimage (by fun_prop))
   have hs (t : ℂ) : HasDerivAt (fun t : ℂ => t ^ 2) (2 * t) t := by
-    convert! (hasDerivAt_id t).pow 2 using 1 <;> simp
+    convert! (hasDerivAt_id t).pow 2 using 1; simp
   have he (t : ℂ) : HasDerivAt (fun t : ℂ => exp (f₀ * t ^ 2 / 2))
       (exp (f₀ * t ^ 2 / 2) * (f₀ * t)) t := by
-    convert (((hs t).const_mul f₀).div_const 2).cexp using 1 <;> ring
+    convert (((hs t).const_mul f₀).div_const 2).cexp using 1; ring
   rw [isLinearODE2SolutionOn_iff_isODE2SolutionOn] at hw ⊢
   refine DLMF.Painleve.isODE2SolutionOn_of_hasDerivAt hT
     (v := fun t => exp (f₀ * t ^ 2 / 2) *
@@ -626,7 +627,7 @@ theorem fabry_coefficients {f g : ℂ → ℂ} {fs gs : ℕ → ℂ} {a : ℝ}
   · have hs := (hfs.mul_left 2).sub (hasSum_ite_eq (0 : ℕ) (1 : ℂ))
     convert! hs using 1
     · ext s
-      by_cases hs0 : s = 0 <;> simp [hs0] <;> ring
+      by_cases hs0 : s = 0 <;> simp [hs0]; ring
     · field_simp
   · have hs := (hgs.sub (hfs.mul_left (fs 0 / 2))).mul_left 4
     convert! hs using 1

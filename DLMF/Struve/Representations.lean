@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Struve.Representations.PoissonAndBarnesLoop
+public import DLMF.Struve.Representations.Poisson
 public import DLMF.Struve.Representations.BarnesAndSonine
 public import DLMF.Struve.Representations.Mellin
 public import DLMF.Struve.Representations.IntegralRelations

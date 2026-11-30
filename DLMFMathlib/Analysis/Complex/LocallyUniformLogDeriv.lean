@@ -6,12 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Meromorphic.Order
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import TauCeti.Analysis.Contour.Argument.Principle
-import Mathlib.Analysis.Normed.Field.Lemmas
 
 /-!
 # Local uniform convergence of logarithmic derivatives

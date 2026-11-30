@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+public import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
 public import DLMF.Confluent.IntegralRepresentations.BarnesAndConnections
-
+public import DLMF.Confluent.IntegralRepresentations.Barnes
 /-!
 # Integral representations of confluent hypergeometric functions
 

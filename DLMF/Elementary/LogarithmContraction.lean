@@ -5,10 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elementary.LogarithmContinuedFraction
-public import DLMFMathlib.Analysis.ContinuedFraction.PositiveConvergence
+import DLMF.Elementary.LogarithmContinuedFraction
+import DLMFMathlib.Analysis.ContinuedFraction.PositiveConvergence
 public import Mathlib.Analysis.RCLike.Sqrt
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import DLMFMathlib.Analysis.Complex.RealSegmentComplement
+public import TauCeti.Analysis.Normed.Group.LocallyBounded
+public import DLMF.Core.Basic
+public import DLMFMathlib.Analysis.ContinuedFraction.Convergence
+public import DLMFMathlib.Analysis.ContinuedFraction.ConvergenceCriteria
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMFMathlib.Analysis.ContinuedFraction.JacobiValueRegion
+import DLMF.IncompleteGamma.FractionTools
+import TauCeti.Analysis.Complex.Conformal.Vitali
+import Mathlib.Algebra.ContinuedFractions.Translations
 
 /-!
 # Contraction of the logarithm continued fraction
@@ -34,9 +43,17 @@ def numerator (z : ℂ) (k : ℕ) : ℂ :=
 def jacobiNumerator (z : ℂ) (k : ℕ) : ℂ :=
   if k = 0 then z else -(k : ℂ) ^ 2 * z ^ 2
 
+/-- The defining equation of `jacobiNumerator`. -/
+theorem jacobiNumerator_def (z : ℂ) (k : ℕ) :
+    jacobiNumerator z k = if k = 0 then z else -(k : ℂ) ^ 2 * z ^ 2 := rfl
+
 /-- The denominator sequence of the contracted logarithmic Jacobi fraction. -/
 @[expose]
 def jacobiDenominator (z : ℂ) (k : ℕ) : ℂ := (2 * k + 1) * (z + 2)
+
+/-- The defining equation of `jacobiDenominator`. -/
+theorem jacobiDenominator_def (z : ℂ) (k : ℕ) :
+    jacobiDenominator z k = (2 * k + 1) * (z + 2) := rfl
 
 /-- Pairing the recurrence of the logarithm continuants gives the contracted recurrence. -/
 theorem even_recurrence (z : ℂ) {u : ℕ → ℂ}

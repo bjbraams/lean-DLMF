@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Basic
+public import Mathlib.NumberTheory.Bernoulli
+public import DLMFMathlib.NumberTheory.EulerPolynomials
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import DLMF.BernoulliEuler.Inequalities
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Tactic
 
 /-!
 # Elementary Bernoulli and Euler bounds
@@ -18,6 +19,12 @@ The Euler bound retains the absolute value required by the alternating signs
 of the Euler numbers and includes the entire closed interval. The Bernoulli comparison
 uses Mathlib's even zeta values and `ζ(2) < 2`. The Euler comparison extends the strict
 interior bound continuously to the endpoints and midpoint, then uses reflection.
+
+## Main results
+
+* `bernoulli_two_mul_elementary_bounds`: elementary strict upper and lower bounds for the even
+  Bernoulli numbers.
+* `abs_eulerFun_two_mul_le`: the absolute Euler-polynomial bound on the full closed unit interval.
 -/
 
 public noncomputable section
@@ -27,7 +34,7 @@ open scoped Nat Real Topology
 namespace DLMF.BernoulliEuler
 
 /-- Elementary strict upper and lower bounds for the even Bernoulli numbers.
-Temme, *Special Functions*, Chapter 1, (1.15), p. 6, synopsis TEM-01-04. -/
+Temme, *Special Functions*, Chapter 1, (1.15), p. 6. -/
 theorem bernoulli_two_mul_elementary_bounds {n : ℕ} (hn : 1 ≤ n) :
     2 / (2 * Real.pi) ^ (2 * n) < |(bernoulli (2 * n) : ℝ)| / (2 * n).factorial ∧
       |(bernoulli (2 * n) : ℝ)| / (2 * n).factorial < 4 / (2 * Real.pi) ^ (2 * n) := by
@@ -63,7 +70,7 @@ theorem bernoulli_two_mul_elementary_bounds {n : ℕ} (hn : 1 ≤ n) :
   constructor <;> apply (div_lt_div_iff_of_pos_right (by positivity)).mpr <;> linarith
 
 /-- The absolute Euler-polynomial bound on the full closed unit interval.
-Temme, *Special Functions*, Chapter 1, p. 16, synopsis TEM-01-12.
+Temme, *Special Functions*, Chapter 1, p. 16.
 The absolute value of the Euler number corrects the printed sign error. -/
 theorem abs_eulerFun_two_mul_le (n : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
     |eulerFun (2 * n) x| ≤ (4 : ℝ)⁻¹ ^ n * |(eulerNumber (2 * n) : ℝ)| := by

@@ -9,7 +9,8 @@ public import DLMFMathlib.Analysis.Complex.BarnesContour
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 import DLMF.Gamma.VerticalStrips
-import Mathlib.Tactic
+import DLMFMathlib.Analysis.Fourier.HorizontalStrip
+import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 
 /-!
 # Absolute convergence of Barnes Gamma products
@@ -45,7 +46,7 @@ theorem exists_norm_Gamma_shift_le_of_height (x β : ℝ) {T : ℝ} (hT : |β| <
         C * (1 + |y|) ^ K * Real.exp (-(Real.pi * |y|) / 2) := by
   have hη : 0 < T - |β| := sub_pos.mpr hT
   obtain ⟨C, hC, K, hb⟩ := exists_norm_Gamma_le_strip_of_separated
-    (u := x) (v := x) le_rfl hη
+    (u := x) (v := x) hη
   refine ⟨C * (1 + |β|) ^ K * Real.exp (Real.pi * |β| / 2), by positivity, K, ?_⟩
   intro y hy
   have htri : |y| ≤ |β + y| + |β| := by

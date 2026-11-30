@@ -7,12 +7,19 @@ module
 
 public import DLMF.Airy.Bessel
 public import DLMF.Airy.Framework
+public import DLMF.Airy.Basic.Scorer
 import DLMF.Airy.Scorer.MellinBarnes
 import DLMF.Bessel.KMellin
-import DLMF.Gamma.Multiplication
+import TauCeti.Analysis.SpecialFunctions.Gamma.Multiplication
 import DLMFMathlib.Analysis.MellinQuadraticKernel
 import DLMFMathlib.Analysis.Integral.CauchyBoundary
 import DLMF.Airy.IntegralRepresentations
+import DLMFMathlib.Analysis.MellinParseval
+import DLMFMathlib.Analysis.MellinCubicLaplace
+import DLMF.Airy.Scorer.Representations
+import DLMF.Gamma.Integrals.ExponentialMellin
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Stieltjes representations of Scorer functions
@@ -68,7 +75,7 @@ lemma mellin_factor_identity {x a : ℝ} (hx : 0 < x) (ha : 0 < a)
   have htrip : Gamma ((s - 1 / 3) / 2) * Gamma ((s + 1 / 3) / 2) *
       Gamma ((1 + s) / 2) = (2 * Real.pi) * (3 : ℂ) ^ (1 - 3 * s / 2) *
         Gamma ((3 * s - 1) / 2) := by
-    have h := DLMF.Gamma.Gamma_prod_add_div (m := 3) (by norm_num) (s / 2 - 1 / 6)
+    have h := Complex.prod_Gamma_add_div (m := 3) (by norm_num) (s / 2 - 1 / 6)
     norm_num only [Finset.prod_range_succ, Finset.prod_range_zero, Nat.cast_ofNat,
       Nat.cast_zero, zero_div, add_zero, one_mul] at h
     have he0 : s / 2 - 1 / 6 = (s - 1 / 3) / 2 := by ring

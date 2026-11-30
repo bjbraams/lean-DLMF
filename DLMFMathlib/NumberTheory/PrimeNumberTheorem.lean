@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.NumberTheory.Chebyshev
-public import TauCeti.NumberTheory.ArithmeticDirichletSeries.Prime.PrimeIdealTheorem
-public import TauCeti.NumberTheory.Chebotarev.PrimeCounting.PrimesCongruent
+import TauCeti.NumberTheory.ArithmeticDirichletSeries.Prime.PrimeIdealTheorem
+import TauCeti.NumberTheory.Chebotarev.PrimeCounting.PrimesCongruent
+import TauCeti.NumberTheory.PrimeCounting
 
 /-!
 # The prime number theorem for `Nat.primeCounting`
@@ -36,7 +37,7 @@ Credit: the analytic content is TauCeti's (`TauCeti.primeCount_univ_isEquivalent
 `Rat.HeightOneSpectrum.absNorm_asIdeal`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Asymptotics IsDedekindDomain
 open scoped NumberField
@@ -129,12 +130,6 @@ private lemma primeCounting_isEquivalent :
   refine h.congr_left (Eventually.of_forall fun n ↦ ?_)
   simp
 
-/-- `π(p_k) = k + 1` for the `k`th prime `p_k = nth Nat.Prime k` (indexed from `0`). -/
-private lemma primeCounting_nth_prime (k : ℕ) : Nat.primeCounting (nth Nat.Prime k) = k + 1 := by
-  rw [Nat.primeCounting, Nat.primeCounting', Nat.count_succ, ← Nat.primeCounting',
-    Nat.primeCounting'_nth_eq]
-  simp
-
 /-- `n + 1 ~ n` along `ℕ`, as real numbers. -/
 theorem natCast_add_one_isEquivalent :
     (fun n : ℕ ↦ (n : ℝ) + 1) ~[atTop] fun n ↦ (n : ℝ) := by
@@ -157,7 +152,7 @@ theorem nth_prime_isEquivalent :
     have h := primeCounting_isEquivalent.comp_tendsto hq
     refine natCast_add_one_isEquivalent.symm.trans (h.congr_left ?_)
     refine Eventually.of_forall fun n ↦ ?_
-    simp [primeCounting_nth_prime]
+    simp [Nat.primeCounting_nth_prime]
   have hg : Tendsto (fun n ↦ f n / Real.log (f n)) atTop atTop :=
     h1.tendsto_atTop tendsto_natCast_atTop_atTop
   -- `log n ~ log (p_n / log p_n) ~ log p_n`

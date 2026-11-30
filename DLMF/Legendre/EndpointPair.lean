@@ -5,13 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.LocalTheory
 public import DLMFMathlib.Analysis.ODE.EndpointBasis
+public import DLMF.Legendre.Basic.Associated
 import DLMF.Hypergeometric.Basic.SpecialValues
 import DLMF.Hypergeometric.LogarithmicEndpoint
 import DLMFMathlib.Analysis.Complex.LogLimits
 import DLMF.Legendre.AssociatedRecurrences
-import Mathlib.Tactic
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # The satisfactory principal Legendre pair and full complex endpoint limits
@@ -21,7 +22,7 @@ degree recurrence. Backward recurrence propagates the positive-real-part limit t
 every complex degree and retains the zeros of reciprocal Gamma.
 
 Olver, *Asymptotics and Special Functions*, Chapter 5, Theorem 12.1,
-pp. 171–174, synopsis O-5.19. Scaled limits retain reciprocal-Gamma zeros
+pp. 171–174. Scaled limits retain reciprocal-Gamma zeros
 at exceptional leading coefficients; an equivalent with a zero leading term
 is not asserted. The approach at infinity retains the principal cut.
 -/
@@ -34,7 +35,7 @@ open scoped Real Topology
 namespace DLMF.Legendre
 
 /-- The principal P endpoint normalization as a full complex cut-plane limit, including
-zero reciprocal-Gamma coefficients. Olver, Theorem 12.1, synopsis O-5.19. -/
+zero reciprocal-Gamma coefficients (Olver, Chapter 5, Theorem 12.1). -/
 theorem tendsto_associatedP_neg_order_scaled_one (ν μ : ℂ) :
     Tendsto (fun z : ℂ => associatedP ν (-μ) z /
       exp (μ / 2 * log ((z - 1) / 2)))
@@ -76,7 +77,7 @@ theorem tendsto_associatedP_neg_order_scaled_one (ν μ : ℂ) :
   ring
 
 /-- The normalized Q coefficient at infinity on the full principal cut, with its possible
-reciprocal-Gamma zero. Olver, Theorem 12.1, synopsis O-5.19. -/
+reciprocal-Gamma zero (Olver, Chapter 5, Theorem 12.1). -/
 theorem tendsto_olverQ_scaled_cobounded (ν μ : ℂ) :
     Tendsto (fun z : ℂ => olverQ ν μ z / z ^ (-ν - 1))
       (cobounded ℂ ⊓ 𝓟 {z : ℂ | z - 1 ∈ slitPlane})
@@ -157,8 +158,8 @@ theorem tendsto_olverQ_scaled_cobounded (ν μ : ℂ) :
   have hm : z ^ μ ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hz)
   field_simp
 
-/-- The repeated-order endpoint logarithm, including vanishing leading coefficients.
-Olver, Theorem 12.1, pp. 171–174, synopsis O-5.19. -/
+/-- The repeated-order endpoint logarithm, including vanishing leading coefficients
+(Olver, Chapter 5, Theorem 12.1, pp. 171–174). -/
 theorem tendsto_olverQ_zero_order_div_log_one (ν : ℂ) :
     Tendsto (fun z : ℂ => olverQ ν 0 z / log (z - 1))
       (𝓝[{z : ℂ | z - 1 ∈ slitPlane}] 1) (𝓝 (-(2 * Gamma (ν + 1))⁻¹)) := by
@@ -281,16 +282,22 @@ theorem tendsto_olverQ_zero_order_div_log_one (ν : ℂ) :
   simp only [add_re, natCast_re]
   linarith
 
-/-- The principal P/Q pair is satisfactory for both endpoints throughout the source's
-right-half-plane parameter range. The span is the full solution space by its nonzero
-Wronskian and the ordinary connected-domain uniqueness theorem.
-Olver, Chapter 5, Theorem 12.1, pp. 171–174, synopsis O-5.19. -/
+/-- The principal pair `P^{-μ}_ν`, `𝑸^μ_ν` is numerically satisfactory at both endpoints `1` and
+`∞` of `U = {z ∈ ℂ ∖ (-∞, 1] : 0 < re z}` for `re ν ≥ -1/2` and `re μ ≥ 0` (Olver, *Asymptotics
+and Special Functions*, Chapter 5, Theorem 12.1, pp. 171–174). Here `V` is the solution space on
+`U` of the associated Legendre equation (DLMF 14.2.2)
+`(1 - z²) w'' - 2z w' + (ν(ν + 1) - μ²/(1 - z²)) w = 0`, written as the span of the restrictions
+to `U` of the functions that are complex differentiable on `U` and solve the equation there. The
+statement says that `P^{-μ}_ν` and `𝑸^μ_ν` are linearly independent, span `V`, and that one of
+them is recessive at each endpoint at which `V` has a recessive solution. -/
 theorem isNumericallySatisfactoryPair_associatedP_olverQ {ν μ : ℂ}
     (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     let U := {z : ℂ | z - 1 ∈ slitPlane ∧ 0 < z.re}
     let f : U → ℂ := fun z => associatedP ν (-μ) z
     let g : U → ℂ := fun z => olverQ ν μ z
-    let V := Submodule.span ℂ ({f, g} : Set (U → ℂ))
+    let V := Submodule.span ℂ {w : U → ℂ | ∃ F : ℂ → ℂ, DifferentiableOn ℂ F U ∧
+      (∀ z ∈ U, (1 - z ^ 2) * iteratedDeriv 2 F z - 2 * z * deriv F z +
+        (ν * (ν + 1) - μ ^ 2 / (1 - z ^ 2)) * F z = 0) ∧ ∀ z : U, w z = F z}
     let approach : Fin 2 → Filter U :=
       ![comap (fun z : U => (z : ℂ)) (𝓝 (1 : ℂ)),
         comap (fun z : U => (z : ℂ)) (cobounded ℂ)]

@@ -5,7 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.Repeated
+public import DLMF.ParabolicCylinder.Basic.Functions
+public import DLMF.ErrorFunctions.Basic.Functions
+public import DLMF.Confluent.Basic.Whittaker
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.RingTheory.Polynomial.Hermite.Basic
+import DLMF.ErrorFunctions.Repeated
+import DLMF.ParabolicCylinder.ElementaryProperties
+import DLMF.ParabolicCylinder.WronskiansAndConnections
+import DLMF.ParabolicCylinder.EquationAndIntegrals
+import DLMF.ErrorFunctions.AnalyticProperties
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import DLMF.Bessel.Basic.SecondKind
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.Order.Interval.Finset.Box
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Special cases, relations to other functions and addition theorems
@@ -24,12 +41,14 @@ parameters, their relations to Dawson's integral, Bessel, Kummer and Whittaker f
 * `parabolicCylinderV_nat_add_half`, `parabolicCylinderV_neg_half`,
   `parabolicCylinderU_nat_add_half_deriv`: the special cases DLMF 12.7.3, 12.7.4 and 12.7.6.
 * `parabolicCylinderU_hh`: `U(n + 1/2, z)` in terms of `Hh_n` (DLMF 12.7.7).
-* `parabolicCylinderU_bessel_8`, `parabolicCylinderU_bessel_9`, `parabolicCylinderU_bessel_10`,
-  `parabolicCylinderU_bessel_11`: the Bessel-function cases DLMF 12.7.8–12.7.11.
+* `parabolicCylinderU_neg_two_eq_besselK`, `parabolicCylinderU_neg_one_eq_besselK`,
+  `parabolicCylinderU_zero_eq_sqrt_mul_besselK`,
+  `parabolicCylinderU_one_eq_besselK`: the Bessel-function cases DLMF 12.7.8–12.7.11.
 * `parabolicCylinderU_kummerU_odd`, `parabolicCylinderU_whittaker`: `U(a,z)` in terms of Kummer's
   `U` and Whittaker's `W` (DLMF 12.7.14).
-* `parabolicCylinderU_addition_1`, `parabolicCylinderU_addition_2`, `parabolicCylinderV_addition_3`,
-  `parabolicCylinderV_addition_4`: the addition theorems DLMF 12.13.1–12.13.4.
+* `hasSum_parabolicCylinderU_add_sub`, `hasSum_parabolicCylinderU_add_add`,
+  `hasSum_parabolicCylinderV_add_sub`,
+  `hasSum_parabolicCylinderV_add_add`: the addition theorems DLMF 12.13.1–12.13.4.
 * `parabolicCylinderU_rotational_addition`: the rotational addition theorem DLMF 12.13.5, with
   the factor `(cos t)^{-a-1/2}` that the DLMF display omits.
 
@@ -46,9 +65,8 @@ namespace DLMF.Confluent
 
 open DLMF.Bessel
 
-/-- Identity under the stated parameter and domain assumptions:
-`parabolicCylinderV (n+1/2) z=(Real.sqrt (2/π):ℂ)*exp (z^2/4)*(-I)^n*Polynomial.aeval (I*z)
-(Polynomial.hermite n)`. -/
+/-- DLMF 12.7.3: `V(n + 1/2, z) = √(2/π) e^{z²/4} (-i)ⁿ Hₙ(iz)`, with the physicists' Hermite
+polynomial. -/
 @[dlmf 12.7.E3]
 theorem parabolicCylinderV_nat_add_half (n : ℕ) (z : ℂ) :
     parabolicCylinderV (n+1/2) z=(Real.sqrt (2/π):ℂ)*exp (z^2/4)*(-I)^n*Polynomial.aeval (I*z)
@@ -67,8 +85,7 @@ theorem parabolicCylinderV_nat_add_half (n : ℕ) (z : ℂ) :
   rw [hz]
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`parabolicCylinderV (-1/2) z=2/Real.sqrt π*exp (z^2/4)*dawsonF (z/Real.sqrt 2)`. -/
+/-- DLMF 12.7.4: `V(-1/2, z) = (2/√π) e^{z²/4} F(z/√2)`, with Dawson's integral `F`. -/
 @[dlmf 12.7.E4]
 theorem parabolicCylinderV_neg_half (z : ℂ) :
     parabolicCylinderV (-1/2) z=2/Real.sqrt π*exp (z^2/4)*dawsonF (z/Real.sqrt 2) := by
@@ -88,15 +105,13 @@ theorem parabolicCylinderV_neg_half (z : ℂ) :
   field_simp
   rw [hs]; ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`parabolicCylinderU (n+1/2) z=(Real.sqrt (π/2):ℂ)*(-1)^n/(n.factorial:ℂ)*exp (-z^2/4)*iteratedDeriv
-n (fun z : ℂ => exp (z^2/2)*erfc (z/Real.sqrt 2)) z`. -/
+/-- DLMF 12.7.6: `U(n + 1/2, z) = √(π/2) ((-1)ⁿ/n!) e^{-z²/4} dⁿ/dzⁿ (e^{z²/2} erfc(z/√2))`. -/
 @[dlmf 12.7.E6]
 theorem parabolicCylinderU_nat_add_half_deriv (n : ℕ) (z : ℂ) :
     parabolicCylinderU (n+1/2) z=(Real.sqrt (π/2):ℂ)*(-1)^n/(n.factorial:ℂ)*exp
         (-z^2/4)*iteratedDeriv n
         (fun z : ℂ => exp (z^2/2)*erfc (z/Real.sqrt 2)) z := by
-  have h := parabolicCylinderU_iterated_deriv_9 (1/2) z n
+  have h := iteratedDeriv_exp_mul_parabolicCylinderU (1/2) z n
   have hf : (fun w : ℂ => exp (1*w^2/4)*parabolicCylinderU (1/2) w)=
       (fun w => (Real.sqrt (π/2):ℂ)*(exp (w^2/2)*erfc (w/Real.sqrt 2))) := by
     funext w
@@ -130,9 +145,8 @@ def hhFunction (n : ℤ) (z : ℂ) : ℂ :=
   if n = -1 then exp (-z^2/2) else
       (∫ t : ℝ in Ioi 0, (t:ℂ)^n.toNat/(n.toNat.factorial:ℂ)*exp (-(z+t)^2/2))
 
-/-- Identity under the stated parameter and domain assumptions: `parabolicCylinderU (n+1/2) z=exp
-(z^2/4)*hhFunction n z ∧ parabolicCylinderU (n+1/2) z=Real.sqrt π*2^(((n:ℂ)-1)/2)*exp
-(z^2/4)*iteratedErfc n (z/Real.sqrt 2)`. -/
+/-- DLMF 12.7.7: for integers `n ≥ -1`, `U(n + 1/2, z) = e^{z²/4} Hhₙ(z) = √π 2^{(n-1)/2} e^{z²/4}
+iⁿerfc(z/√2)`. -/
 @[dlmf 12.7.E7]
 theorem parabolicCylinderU_hh (n : ℤ) (hn : -1 ≤ n) (z : ℂ) :
     parabolicCylinderU (n+1/2) z=exp (z^2/4)*hhFunction n z ∧
@@ -145,13 +159,13 @@ theorem parabolicCylinderU_hh (n : ℤ) (hn : -1 ≤ n) (z : ℂ) :
   · by_cases h : n= -1
     · subst n
       norm_num only [Int.cast_neg,Int.cast_one]
-      rw [show -(1/2:ℂ)= -1/2 by ring, parabolicCylinderU_neg_half, hhFunction, if_pos rfl,
+      rw [show -(1/2:ℂ)= -1/2 by ring, parabolicCylinderU_neg_half, hhFunction, ite_eq_left rfl,
                                    ← Complex.exp_add]
       congr 1
       ring
     · have hn0 : 0≤n := by omega
       lift n to ℕ using hn0 with m
-      rw [hhFunction,if_neg (by omega)]
+      rw [hhFunction,ite_eq_right (by omega)]
       simp only [Int.toNat_natCast,Int.cast_natCast]
       change parabolicCylinderU (m+1/2) z=exp (z^2/4)*gaussianProbabilityHh m z
       rw [gaussianProbabilityHh_eq_parabolicCylinderU, ←mul_assoc, ←Complex.exp_add, show z^2/4 +
@@ -166,7 +180,7 @@ theorem parabolicCylinderU_hh (n : ℤ) (hn : -1 ≤ n) (z : ℂ) :
       field_simp
     have he : exp (z^2/4)*exp (-(z/(Real.sqrt 2:ℂ))^2/2)=1 := by
       rw [←Complex.exp_add,div_pow,hs]
-      convert Complex.exp_zero using 1 <;> ring
+      convert Complex.exp_zero using 1; ring
     symm
     calc
       _ = ((Real.sqrt π:ℂ)*(Real.sqrt 2:ℂ)^(n-1)*(2/((Real.sqrt π:ℂ)*(Real.sqrt 2:ℂ)^(n+1))))*
@@ -273,7 +287,7 @@ theorem deriv_parabolicCylinderU_zero_eq_besselK {z : ℂ} (hz : 0 < z.re) :
 /-- Principal branches in the right half-plane; continuation elsewhere inherits the logarithm of z
 squared. -/
 @[dlmf 12.7.E8]
-theorem parabolicCylinderU_bessel_8 {z : ℂ} (hz : 0 < z.re) :
+theorem parabolicCylinderU_neg_two_eq_besselK {z : ℂ} (hz : 0 < z.re) :
     parabolicCylinderU (-2) z=z^(5/2:ℂ)/(4*Real.sqrt (2*π))*(2*besselK (1/4) (z^2/4)+3*besselK (3/4)
         (z^2/4)-besselK (5/4) (z^2/4)) := by
   have hz0 : z ≠ 0 := fun h => by simp [h] at hz
@@ -295,7 +309,7 @@ theorem parabolicCylinderU_bessel_8 {z : ℂ} (hz : 0 < z.re) :
 /-- Principal branches in the right half-plane; continuation elsewhere inherits the logarithm of z
 squared. -/
 @[dlmf 12.7.E9]
-theorem parabolicCylinderU_bessel_9 {z : ℂ} (hz : 0 < z.re) :
+theorem parabolicCylinderU_neg_one_eq_besselK {z : ℂ} (hz : 0 < z.re) :
     parabolicCylinderU (-1)
         z=z^(3/2:ℂ)/(2*Real.sqrt (2*π))*(besselK (1/4) (z^2/4)+besselK (3/4) (z^2/4)) := by
   have hz0 : z ≠ 0 := fun h => by simp [h] at hz
@@ -311,7 +325,7 @@ theorem parabolicCylinderU_bessel_9 {z : ℂ} (hz : 0 < z.re) :
 /-- Principal branches in the right half-plane; continuation elsewhere inherits the logarithm of z
 squared. -/
 @[dlmf 12.7.E10]
-theorem parabolicCylinderU_bessel_10 {z : ℂ} (hz : 0 < z.re) :
+theorem parabolicCylinderU_zero_eq_sqrt_mul_besselK {z : ℂ} (hz : 0 < z.re) :
     parabolicCylinderU (0) z=(z/(2*π))^(1/2:ℂ)*besselK (1/4) (z^2/4) := by
   have hz0 : z ≠ 0 := fun h => by simp [h] at hz
   rw [parabolicCylinderU_zero_eq_besselK hz, div_two_pi_cpow_half hz0]
@@ -319,7 +333,7 @@ theorem parabolicCylinderU_bessel_10 {z : ℂ} (hz : 0 < z.re) :
 /-- Principal branches in the right half-plane; continuation elsewhere inherits the logarithm of z
 squared. -/
 @[dlmf 12.7.E11]
-theorem parabolicCylinderU_bessel_11 {z : ℂ} (hz : 0 < z.re) :
+theorem parabolicCylinderU_one_eq_besselK {z : ℂ} (hz : 0 < z.re) :
     parabolicCylinderU (1) z=z^(3/2:ℂ)/Real.sqrt
         (2*π)*(besselK (3/4) (z^2/4)-besselK (1/4) (z^2/4)) := by
   have hz0 : z ≠ 0 := fun h => by simp [h] at hz
@@ -332,8 +346,8 @@ theorem parabolicCylinderU_bessel_11 {z : ℂ} (hz : 0 < z.re) :
   field_simp at h ⊢
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions:
-`parabolicCylinderU a z=2^(-3/4-a/2)*z*exp (-z^2/4)*kummerU (a/2+3/4) (3/2) (z^2/2)`. -/
+/-- DLMF 12.7.14: for `ℜz > 0`, `U(a, z) = 2^{-3/4-a/2} z e^{-z²/4} U(a/2 + 3/4, 3/2, z²/2)`, with
+Kummer's function `U`. -/
 @[dlmf 12.7.E14]
 theorem parabolicCylinderU_kummerU_odd (a : ℂ) {z : ℂ} (hz : 0 < z.re) :
     parabolicCylinderU a z=2^(-3/4-a/2)*z*exp (-z^2/4)*kummerU (a/2+3/4) (3/2) (z^2/2) := by
@@ -347,9 +361,8 @@ theorem parabolicCylinderU_kummerU_odd (a : ℂ) {z : ℂ} (hz : 0 < z.re) :
     show a/2+1/4-1/2+1 = a/2+3/4 by ring, show (2:ℂ)-1/2 = 3/2 by norm_num]
   linear_combination (exp (-z^2/4) * kummerU (a/2+3/4) (3/2) (z^2/2)) * key
 
-/-- Identity under the stated parameter and domain assumptions: `parabolicCylinderU a
-z=2^(-a/2)*z^(-1/2:ℂ)*whittakerW (-a/2) (1/4) (z^2/2) ∧ parabolicCylinderU a
-z=2^(-a/2)*z^(-1/2:ℂ)*whittakerW (-a/2) (-1/4) (z^2/2)`. -/
+/-- DLMF 12.7.14: for `ℜz > 0`, `U(a, z) = 2^{-a/2} z^{-1/2} W_{-a/2, ±1/4}(z²/2)`, with the
+Whittaker function `W` and the principal square root. -/
 @[dlmf 12.7.E14]
 theorem parabolicCylinderU_whittaker (a : ℂ) {z : ℂ} (hz : 0 < z.re) :
     parabolicCylinderU a z=2^(-a/2)*z^(-1/2:ℂ)*whittakerW (-a/2) (1/4) (z^2/2) ∧
@@ -376,13 +389,13 @@ theorem parabolicCylinderU_whittaker (a : ℂ) {z : ℂ} (hz : 0 < z.re) :
 `(fun m : ℕ => exp (1*(x*y/2+y^2/4))*((-y)^m/(m.factorial:ℂ))*parabolicCylinderU (a-m) x)` converges
 to `(parabolicCylinderU a (x+y))`. -/
 @[dlmf 12.13.E1]
-theorem parabolicCylinderU_addition_1 (a x y : ℂ) :
+theorem hasSum_parabolicCylinderU_add_sub (a x y : ℂ) :
     HasSum (fun m : ℕ => exp (1*(x*y/2+y^2/4))*((-y)^m/(m.factorial:ℂ))*parabolicCylinderU (a-m) x)
         (parabolicCylinderU a (x+y)) := by
   have hf : Differentiable ℂ (fun w => exp (-1*w^2/4) * parabolicCylinderU a w) :=
     (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (-1*w^2/4))).mul (parabolicCylinderU_entire a)
   have h := (Complex.hasSum_taylorSeries_of_entire hf x (x+y)).mul_left (exp ((x+y)^2/4))
-  simp only [smul_eq_mul, add_sub_cancel_left, parabolicCylinderU_iterated_deriv_10] at h
+  simp only [smul_eq_mul, add_sub_cancel_left, iteratedDeriv_exp_neg_mul_parabolicCylinderU] at h
   have he : exp ((x+y)^2/4) * exp (-1*(x+y)^2/4) = 1 := by rw [← Complex.exp_add]; ring_nf; simp
   have he2 : exp (1*(x*y/2+y^2/4)) = exp ((x+y)^2/4) * exp (-1*x^2/4) := by
     rw [← Complex.exp_add]; ring_nf
@@ -393,7 +406,7 @@ theorem parabolicCylinderU_addition_1 (a x y : ℂ) :
 /-- The series with terms `(fun m : ℕ => exp (-1*(x*y/2+y^2/4))*((-1)^m*pochhammer (a+1/2)
 m*y^m/(m.factorial:ℂ))*parabolicCylinderU (a+m) x)` converges to `(parabolicCylinderU a (x+y))`. -/
 @[dlmf 12.13.E2]
-theorem parabolicCylinderU_addition_2 (a x y : ℂ) :
+theorem hasSum_parabolicCylinderU_add_add (a x y : ℂ) :
     HasSum (fun m : ℕ =>
         exp (-1*(x*y/2+y^2/4))*((-1)^m*pochhammer (a+1/2)
             m*y^m/(m.factorial:ℂ))*parabolicCylinderU (a+m) x)
@@ -401,7 +414,7 @@ theorem parabolicCylinderU_addition_2 (a x y : ℂ) :
   have hf : Differentiable ℂ (fun w => exp (1*w^2/4) * parabolicCylinderU a w) :=
     (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (1*w^2/4))).mul (parabolicCylinderU_entire a)
   have h := (Complex.hasSum_taylorSeries_of_entire hf x (x+y)).mul_left (exp (-1*(x+y)^2/4))
-  simp only [smul_eq_mul, add_sub_cancel_left, parabolicCylinderU_iterated_deriv_9] at h
+  simp only [smul_eq_mul, add_sub_cancel_left, iteratedDeriv_exp_mul_parabolicCylinderU] at h
   have he : exp (-1*(x+y)^2/4) * exp (1*(x+y)^2/4) = 1 := by rw [← Complex.exp_add]; ring_nf; simp
   have he2 : exp (-1*(x*y/2+y^2/4)) = exp (-1*(x+y)^2/4) * exp (1*x^2/4) := by
     rw [← Complex.exp_add]; ring_nf
@@ -412,7 +425,7 @@ theorem parabolicCylinderU_addition_2 (a x y : ℂ) :
 /-- The series with terms `(fun m : ℕ => exp (1*(x*y/2+y^2/4))*((-1)^m*pochhammer (1/2-a)
 m*y^m/(m.factorial:ℂ))*parabolicCylinderV (a-m) x)` converges to `(parabolicCylinderV a (x+y))`. -/
 @[dlmf 12.13.E3]
-theorem parabolicCylinderV_addition_3 (a x y : ℂ) :
+theorem hasSum_parabolicCylinderV_add_sub (a x y : ℂ) :
     HasSum (fun m : ℕ =>
         exp (1*(x*y/2+y^2/4))*((-1)^m*pochhammer (1/2-a)
             m*y^m/(m.factorial:ℂ))*parabolicCylinderV (a-m) x)
@@ -420,7 +433,7 @@ theorem parabolicCylinderV_addition_3 (a x y : ℂ) :
   have hf : Differentiable ℂ (fun w => exp (-1*w^2/4) * parabolicCylinderV a w) :=
     (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (-1*w^2/4))).mul (parabolicCylinderV_entire a)
   have h := (Complex.hasSum_taylorSeries_of_entire hf x (x+y)).mul_left (exp ((x+y)^2/4))
-  simp only [smul_eq_mul, add_sub_cancel_left, parabolicCylinderV_iterated_deriv_12] at h
+  simp only [smul_eq_mul, add_sub_cancel_left, iteratedDeriv_exp_neg_mul_parabolicCylinderV] at h
   have he : exp ((x+y)^2/4) * exp (-1*(x+y)^2/4) = 1 := by rw [← Complex.exp_add]; ring_nf; simp
   have he2 : exp (1*(x*y/2+y^2/4)) = exp ((x+y)^2/4) * exp (-1*x^2/4) := by
     rw [← Complex.exp_add]; ring_nf
@@ -432,13 +445,13 @@ theorem parabolicCylinderV_addition_3 (a x y : ℂ) :
 `(fun m : ℕ => exp (-1*(x*y/2+y^2/4))*(y^m/(m.factorial:ℂ))*parabolicCylinderV (a+m) x)` converges
 to `(parabolicCylinderV a (x+y))`. -/
 @[dlmf 12.13.E4]
-theorem parabolicCylinderV_addition_4 (a x y : ℂ) :
+theorem hasSum_parabolicCylinderV_add_add (a x y : ℂ) :
     HasSum (fun m : ℕ => exp (-1*(x*y/2+y^2/4))*(y^m/(m.factorial:ℂ))*parabolicCylinderV (a+m) x)
         (parabolicCylinderV a (x+y)) := by
   have hf : Differentiable ℂ (fun w => exp (1*w^2/4) * parabolicCylinderV a w) :=
     (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (1*w^2/4))).mul (parabolicCylinderV_entire a)
   have h := (Complex.hasSum_taylorSeries_of_entire hf x (x+y)).mul_left (exp (-1*(x+y)^2/4))
-  simp only [smul_eq_mul, add_sub_cancel_left, parabolicCylinderV_iterated_deriv_11] at h
+  simp only [smul_eq_mul, add_sub_cancel_left, iteratedDeriv_exp_mul_parabolicCylinderV] at h
   have he : exp (-1*(x+y)^2/4) * exp (1*(x+y)^2/4) = 1 := by rw [← Complex.exp_add]; ring_nf; simp
   have he2 : exp (-1*(x*y/2+y^2/4)) = exp (-1*(x+y)^2/4) * exp (1*x^2/4) := by
     rw [← Complex.exp_add]; ring_nf

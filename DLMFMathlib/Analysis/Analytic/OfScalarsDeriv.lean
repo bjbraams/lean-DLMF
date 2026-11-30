@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Analytic.OfScalars
 public import Mathlib.Analysis.Complex.Basic
-public import TauCeti.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Termwise calculus of scalar power series
@@ -30,7 +31,7 @@ equations.
 The proofs use TauCeti's termwise differentiation theorem `HasFPowerSeriesOnBall.deriv_ofScalars`.
 -/
 
-@[expose] public section
+public section
 
 open FormalMultilinearSeries
 open scoped ENNReal

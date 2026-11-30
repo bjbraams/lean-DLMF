@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.LocalSolutions
-public import DLMFMathlib.Analysis.SpecificLimits.SecondOrderRecurrence
+public import DLMF.Heun.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMFMathlib.Analysis.SpecificLimits.RecurrenceRatios
+import DLMFMathlib.Analysis.SpecificLimits.PoincarePerron
 
 /-!
 # Boundary convergence and minimal Heun coefficient sequences
@@ -97,7 +98,6 @@ limits. The denominators are eventually nonzero; no headed continued-fraction
 convergence is used as a substitute for minimality. Kristensson, Chapter 8,
 (8.6)–(8.7), pp. 144–146. -/
 theorem exists_heunLocalCoeff_ratio_limit {A q α β c d : ℂ} (hA : 1 < ‖A‖)
-    (hc : ∀ n : ℕ, c ≠ -(n : ℂ))
     (hnonterminating : ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ heunLocalCoeff A q α β c d n ≠ 0) :
     ∃ ρ : ℂ, (ρ = 1 ∨ ρ = A⁻¹) ∧
       (∀ᶠ n : ℕ in atTop, heunLocalCoeff A q α β c d n ≠ 0) ∧
@@ -105,7 +105,6 @@ theorem exists_heunLocalCoeff_ratio_limit {A q α β c d : ℂ} (hA : 1 < ‖A�
         heunLocalCoeff A q α β c d (n + 1) / heunLocalCoeff A q α β c d n)
         atTop (𝓝 ρ) := by
   -- The normalized recurrence remains valid with totalized division.
-  clear hc
   have hA₀ : A ≠ 0 := norm_pos_iff.mp (zero_lt_one.trans hA)
   let x := heunLocalCoeff A q α β c d
   let a : ℕ → ℂ := fun n =>
@@ -247,7 +246,7 @@ theorem summable_heunLocalCoeff_of_norm_le_one {A q α β c d z : ℂ}
   let w := heunLocalCoeff A q α β c d
   have hs : Summable w := by
     by_cases hnon : ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ w n ≠ 0
-    · obtain ⟨ρ, hρ, hne, hlim⟩ := exists_heunLocalCoeff_ratio_limit hA hc hnon
+    · obtain ⟨ρ, hρ, hne, hlim⟩ := exists_heunLocalCoeff_ratio_limit hA hnon
       rcases hρ with rfl | rfl
       · have hB : ‖-A⁻¹ / (1 : ℂ) ^ 2‖ ≠ 1 := by
           simpa only [one_pow, div_one, norm_neg, norm_inv] using
@@ -281,20 +280,19 @@ set_option linter.unusedVariables.analyzeTactics true in
 The ratio hypothesis is part of the assertion and is not inferred from arbitrary
 continued-fraction convergence. -/
 theorem radius_heunLocalCoeff_of_minimal {A q α β c d : ℂ}
-    (hA : 1 < ‖A‖) (hc : ∀ n : ℕ, c ≠ -(n : ℂ))
+    (hA : 1 < ‖A‖)
     (hminimal : Tendsto (fun n : ℕ =>
       heunLocalCoeff A q α β c d (n + 1) / heunLocalCoeff A q α β c d n)
       atTop (𝓝 A⁻¹)) :
     (FormalMultilinearSeries.ofScalars ℂ (heunLocalCoeff A q α β c d)).radius =
       ENNReal.ofReal ‖A‖ := by
   -- The ratio limit gives the radius independently of the recurrence parameters.
-  clear hc
   have hA' : A ≠ 0 := norm_pos_iff.mp (zero_lt_one.trans hA)
   rw [ENNReal.ofReal_eq_coe_nnreal (norm_nonneg A)]
   apply FormalMultilinearSeries.ofScalars_radius_eq_of_tendsto ℂ _
-    (show ‖A‖₊ ≠ 0 from nnnorm_ne_zero_iff.mpr hA')
+    (show ‖A‖₊ ≠ 0 from nnNorm_ne_zero_iff.mpr hA')
   have hlim := hminimal.norm.inv₀ (norm_ne_zero_iff.mpr (inv_ne_zero hA'))
-  simpa only [norm_div, norm_inv, inv_inv, inv_div, Nat.succ_eq_add_one, coe_nnnorm] using hlim
+  simpa only [norm_div, norm_inv, inv_inv, inv_div, Nat.succ_eq_add_one, coe_nnNorm] using hlim
 
 /-- The minimal Heun series converges absolutely on its larger boundary circle
 when the exponent at `A` has real part below one. Kristensson, Chapter 8,

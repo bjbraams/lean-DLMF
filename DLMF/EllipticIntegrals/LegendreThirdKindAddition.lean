@@ -5,12 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.Basic.Jacobi
+import DLMF.Elliptic.Basic.Jacobi
 public import DLMF.EllipticIntegrals.Basic.Symmetric
+public import DLMF.Elliptic.Basic.Amplitude
 import DLMF.Elliptic.ThirdKind
 import DLMF.Elliptic.JacobiIdentities
 import DLMF.EllipticIntegrals.SymmetricPrincipalValue
 import DLMF.EllipticIntegrals.SymmetricAddition.ThirdKindAddition
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import TauCeti.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Addition of Legendre's third-kind integral in Jacobi arguments (DLMF §19.11)
@@ -41,7 +44,7 @@ private def characteristicWeight (m n u : ℝ) : ℝ := 1 - n * Real.jacobiSnOfP
 /-- The factor in the third-kind integrand is positive when the characteristic is below one. -/
 private lemma characteristicWeight_pos {m n : ℝ} (hn : n < 1) (u : ℝ) :
     0 < characteristicWeight m n u :=
-  DLMF.Elliptic.one_sub_mul_sin_sq_pos hn (Real.jacobiAmOfParameter u m)
+  TauCeti.one_sub_mul_sin_sq_pos hn (Real.jacobiAmOfParameter u m)
 
 /-- The reciprocal characteristic factors combine with the three powers of cosecant. -/
 private lemma one_div_sn_sq_sub_eq_div_weight {m n u : ℝ}
@@ -299,7 +302,7 @@ private lemma hasDerivAt_incompleteEllipticPiOfParameter_comp_am {m n : ℝ} (hm
     (Real.jacobiAmOfParameter u m)).comp u (Real.hasDerivAt_jacobiAmOfParameter hm u)
   refine h.congr_deriv ?_
   simp only [piIntegrand, characteristicWeight, Real.jacobiSnOfParameter]
-  have hpos := one_sub_mul_sin_sq_pos hm (Real.jacobiAmOfParameter u m)
+  have hpos := TauCeti.one_sub_mul_sin_sq_pos hm (Real.jacobiAmOfParameter u m)
   rw [Real.rpow_neg hpos.le, mul_assoc,
     inv_mul_cancel₀ (Real.rpow_pos_of_pos hpos _).ne', mul_one]
 

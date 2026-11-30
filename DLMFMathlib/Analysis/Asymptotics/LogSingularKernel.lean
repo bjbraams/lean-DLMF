@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonComplexKernel
+public import Mathlib.Analysis.MellinTransform
 
 /-!
 # Watson kernels with a logarithmic singularity at zero
@@ -15,7 +15,7 @@ and §6, pp. 337–339, synopses O-9.07–O-9.08. The logarithmic weight
 admits the Macdonald kernel K_0, unlike a globally bounded-kernel hypothesis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set Filter Asymptotics
 open scoped Topology
 namespace Complex

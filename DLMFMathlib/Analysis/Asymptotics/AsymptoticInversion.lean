@@ -5,12 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 public import Mathlib.RingTheory.PowerSeries.Substitution
-public import Mathlib.RingTheory.PowerSeries.Inverse
-public import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.Topology.Algebra.Polynomial
 public import Mathlib.Analysis.Analytic.Basic
-public import DLMFMathlib.RingTheory.PowerSeries.LagrangeBurmann
+public import Mathlib.RingTheory.MvPowerSeries.Inverse
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.RingTheory.PowerSeries.LagrangeBurmann
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Asymptotic power series: composition and inversion
@@ -40,14 +42,14 @@ An equation `F(x) = T` with `F(x) ~ x (1 + ∑_{n≥1} cₙ x⁻ⁿ)` is the cas
 
 ## Main results
 
-* `HasAsymptoticPowerSeries.add`, `.mul`, `.pow`, `.aeval`, `.recip`, `.mul_var`, `.div_var`:
+* `HasAsymptoticPowerSeries.add`, `.mul`, `.pow`, `.aeval`, `.inv`, `.mul_var`, `.div_var`:
   algebra of asymptotic power series; `.unique`: uniqueness.
 * `HasAsymptoticPowerSeries.comp`: composition `H ∘ y ~ P.subst Q`.
 * `HasAsymptoticPowerSeries.analytic_comp`: composition with an analytic function.
 * `HasAsymptoticPowerSeries.inversion`: asymptotic inversion.
 * `HasAsymptoticPowerSeries.mcMahon_inversion`, `hasAsymptoticPowerSeries_mcMahon_atTop`:
   McMahon-type inversion `x = T + ∑ dₙ T⁻ⁿ`; `mcMahonSeries_spec`: the formal fixed-point identity.
-* `hasAsymptoticPowerSeries_recip_iff`: translation to the scale `ξ^{-n}` of
+* `hasAsymptoticPowerSeries_inv_iff`: translation to the scale `ξ^{-n}` of
   `HasAsymptoticExpansion`.
 * `mcMahonSeries_coeff_le_two`: `d₀ = -c₀`, `d₁ = -c₁`, `d₂ = -(c₂ + c₀c₁)`.
 
@@ -55,7 +57,7 @@ Expansions whose coefficients are polynomials in a slowly varying parameter (log
 terms, as in DLMF 7.13.1) are not covered.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -67,8 +69,14 @@ namespace Asymptotics
 variable {α β 𝕜 : Type*} [NormedField 𝕜] {l : Filter α} {w : α → 𝕜}
 
 /-- `f` has the asymptotic power series `P` in the small variable `w` along `l`. -/
-def HasAsymptoticPowerSeries (l : Filter α) (w : α → 𝕜) (P : 𝕜⟦X⟧) (f : α → 𝕜) : Prop :=
+@[expose] def HasAsymptoticPowerSeries (l : Filter α) (w : α → 𝕜) (P : 𝕜⟦X⟧) (f : α → 𝕜) : Prop :=
   HasAsymptoticExpansion l (fun n x => w x ^ n) (fun n => coeff n P) f
+
+/-- `HasAsymptoticPowerSeries l w P f` is the asymptotic expansion of `f` in the powers
+`w ^ n` with the coefficients of `P`. -/
+theorem hasAsymptoticPowerSeries_def {P : 𝕜⟦X⟧} {f : α → 𝕜} :
+    HasAsymptoticPowerSeries l w P f ↔
+      HasAsymptoticExpansion l (fun n x => w x ^ n) (fun n => coeff n P) f := Iff.rfl
 
 /-- Asymptotic power series via truncations: `f - (trunc N P)(w) = O(wᴺ)` for all `N`. -/
 theorem hasAsymptoticPowerSeries_iff {P : 𝕜⟦X⟧} {f : α → 𝕜} :
@@ -159,17 +167,17 @@ theorem _root_.Asymptotics.hasAsymptoticPowerSeries_var (hw : Tendsto w l (𝓝 
 /-- Sums. -/
 theorem add (hf : HasAsymptoticPowerSeries l w P f) (hg : HasAsymptoticPowerSeries l w Q g) :
     HasAsymptoticPowerSeries l w (P + Q) (fun x => f x + g x) :=
-  (HasAsymptoticExpansion.add hf hg).congr_coeff (funext fun _ => (map_add _ _ _).symm)
+  (HasAsymptoticExpansion.add hf hg).congr_coeff (fun _ => (map_add _ _ _).symm)
 
 /-- Negation. -/
 theorem neg (hf : HasAsymptoticPowerSeries l w P f) :
     HasAsymptoticPowerSeries l w (-P) (fun x => -f x) :=
-  (HasAsymptoticExpansion.neg hf).congr_coeff (funext fun _ => (map_neg _ _).symm)
+  (HasAsymptoticExpansion.neg hf).congr_coeff (fun _ => (map_neg _ _).symm)
 
 /-- Differences. -/
 theorem sub (hf : HasAsymptoticPowerSeries l w P f) (hg : HasAsymptoticPowerSeries l w Q g) :
     HasAsymptoticPowerSeries l w (P - Q) (fun x => f x - g x) :=
-  (HasAsymptoticExpansion.sub hf hg).congr_coeff (funext fun _ => (map_sub _ _ _).symm)
+  (HasAsymptoticExpansion.sub hf hg).congr_coeff (fun _ => (map_sub _ _ _).symm)
 
 /-- Products: the series multiply as formal power series. -/
 theorem mul (hw : Tendsto w l (𝓝 0)) (hf : HasAsymptoticPowerSeries l w P f)
@@ -288,7 +296,7 @@ theorem inversion {m : Filter β} {σ H : β → 𝕜} (hσ : Tendsto σ m (𝓝
     exact h'.congr_left fun x => by simp
 
 /-- Reciprocal of an asymptotic power series with nonzero constant term. -/
-theorem recip (hw : Tendsto w l (𝓝 0)) (hf : HasAsymptoticPowerSeries l w P f)
+theorem inv (hw : Tendsto w l (𝓝 0)) (hf : HasAsymptoticPowerSeries l w P f)
     (hP : constantCoeff P ≠ 0) :
     HasAsymptoticPowerSeries l w P⁻¹ (fun x => (f x)⁻¹) := by
   have hlim : Tendsto (fun x => (f x)⁻¹) l (𝓝 (constantCoeff P)⁻¹) :=
@@ -307,6 +315,9 @@ theorem recip (hw : Tendsto w l (𝓝 0)) (hf : HasAsymptoticPowerSeries l w P f
     simp only [Polynomial.eval_one]
     field_simp
     ring
+
+@[deprecated inv (since := "2026-11-28")]
+alias recip := inv
 
 /-- Multiplying by the variable shifts the series. -/
 theorem mul_var (hw : Tendsto w l (𝓝 0)) (hf : HasAsymptoticPowerSeries l w P f) :
@@ -348,7 +359,11 @@ end HasAsymptoticPowerSeries
 
 /-- The phase series `X (1 + X C)⁻¹`: if `G(x) ~ C(1/x)`, then `1/(x + G(x)) ~ P(1/x)` for
 this `P`. -/
-def AsymptoticInversion.mcMahonPhase (C : 𝕜⟦X⟧) : 𝕜⟦X⟧ := X * (1 + X * C)⁻¹
+@[expose] def AsymptoticInversion.mcMahonPhase (C : 𝕜⟦X⟧) : 𝕜⟦X⟧ := X * (1 + X * C)⁻¹
+
+/-- The phase series is `X (1 + X C)⁻¹`. -/
+theorem AsymptoticInversion.mcMahonPhase_def (C : 𝕜⟦X⟧) :
+    AsymptoticInversion.mcMahonPhase C = X * (1 + X * C)⁻¹ := rfl
 
 /-- The phase series has no constant term. -/
 theorem AsymptoticInversion.constantCoeff_mcMahonPhase (C : 𝕜⟦X⟧) :
@@ -366,7 +381,7 @@ theorem AsymptoticInversion.coeff_one_mcMahonPhase (C : 𝕜⟦X⟧) :
 `x = T + ∑ dₙ T⁻ⁿ` of the solution of `x + G(x) = T`, where `G(x) ~ ∑ cₙ x⁻ⁿ`.
 It is built from the compositional inverse `Q` of `X (1 + X C)⁻¹` (the expansion of `1/x` in
 powers of `1/T`) as the shifted coefficients of `(Q/X)⁻¹`. -/
-def mcMahonSeries (C : 𝕜⟦X⟧) : 𝕜⟦X⟧ :=
+@[expose] def mcMahonSeries (C : 𝕜⟦X⟧) : 𝕜⟦X⟧ :=
   mk fun n => coeff (n + 1)
       (mk fun k => coeff (k + 1) ((AsymptoticInversion.mcMahonPhase C).substInvOfIsUnit
     (by rw [AsymptoticInversion.coeff_one_mcMahonPhase]; exact isUnit_one)))⁻¹
@@ -391,7 +406,7 @@ theorem mcMahon_inversion {m : Filter β} {ξ G : β → 𝕜} {C : 𝕜⟦X⟧}
   have hP1' : coeff 1 P ≠ 0 := by rw [hP1]; exact one_ne_zero
   -- `1/(ξ + G) ~ P(1/ξ)`
   have hH : HasAsymptoticPowerSeries m σ P (fun b => (ξ b + G b)⁻¹) := by
-    have h1 := (((one hξ).add (hG.mul_var hξ)).recip hξ (by simp)).mul_var hξ
+    have h1 := (((one hξ).add (hG.mul_var hξ)).inv hξ (by simp)).mul_var hξ
     refine h1.congr' (hξ0.mono fun b hb => ?_)
     simp only [σ]
     rw [← mul_inv, mul_add, mul_one, mul_inv_cancel_left₀ hb]
@@ -416,7 +431,7 @@ theorem mcMahon_inversion {m : Filter β} {ξ G : β → 𝕜} {C : 𝕜⟦X⟧}
     rw [h0, norm_zero, mul_zero] at ha
     exact hsa (norm_le_zero_iff.mp ha)
   have hq := hs.div_var hQ0 hw0
-  have hq' := (hq.recip hw (by simp [hQ1])).sub (one hw)
+  have hq' := (hq.inv hw (by simp [hQ1])).sub (one hw)
   have hq'0 : constantCoeff ((mk fun k => coeff (k + 1) Q)⁻¹ - 1) = 0 := by
     simp [hQ1]
   have hfin := hq'.div_var hq'0 hw0
@@ -561,12 +576,15 @@ theorem mcMahonSeries_coeff_le_two (G : 𝕜⟦X⟧) :
     ring
 
 /-- Asymptotic power series in `ξ⁻¹` are expansions in the scale `ξ^{-n}`. -/
-theorem hasAsymptoticPowerSeries_recip_iff {ξ : α → 𝕜} {P : 𝕜⟦X⟧} {f : α → 𝕜} :
+theorem hasAsymptoticPowerSeries_inv_iff {ξ : α → 𝕜} {P : 𝕜⟦X⟧} {f : α → 𝕜} :
     HasAsymptoticPowerSeries l (fun x => (ξ x)⁻¹) P f ↔
       HasAsymptoticExpansion l (fun n x => ξ x ^ (-(n : ℤ))) (fun n => coeff n P) f := by
   have : (fun (n : ℕ) x => (ξ x)⁻¹ ^ n) = fun (n : ℕ) x => ξ x ^ (-(n : ℤ)) := by
     funext n x; simp [zpow_neg, inv_pow]
   rw [HasAsymptoticPowerSeries, this]
+
+@[deprecated hasAsymptoticPowerSeries_inv_iff (since := "2026-11-28")]
+alias hasAsymptoticPowerSeries_recip_iff := hasAsymptoticPowerSeries_inv_iff
 
 /-- **McMahon-type inversion on the real line**, for sequences or any other index filter:
 if `G(x) ~ ∑ cₙ x⁻ⁿ` as `x → +∞`, `y → +∞` along `l` and `y + G(y) = T` eventually, then

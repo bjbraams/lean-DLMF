@@ -7,33 +7,11 @@ module
 
 public import DLMFMathlib.Analysis.ODE.WeightedVolterra.Kernel
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Data.EReal.Basic
-import Mathlib.Topology.UniformSpace.UniformConvergence
-
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Tactic.Ring
-
-import DLMFMathlib.Analysis.Integral.CumulativeMoments
-import DLMFMathlib.Analysis.Integral.VolterraKernel
-import Mathlib.Topology.Instances.EReal.Lemmas
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
 
 import DLMFMathlib.Topology.Order.ExtendedIntervalBounds
-import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Topology.Algebra.Order.Floor
-import Mathlib.Tactic.FieldSimp
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
-import Mathlib.Analysis.Normed.Group.FunctionSeries
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.UniformSpace.UniformApproximation
 /-!
 # Neumann iteration for weighted coupled Volterra equations
 
@@ -44,11 +22,12 @@ point, obeys the exponential majorant, and has normalized endpoint value zero. E
 normalized solutions agree with this limit and hence are unique.
 
 The estimates follow Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 10.1,
-pp. 219–220, synopsis O-6.15. Absolute and uniform convergence use Mathlib's function-series
-majorant theorem and the previously established cumulative-density moments.
+pp. 219–220. Absolute and uniform convergence use Mathlib's function-series
+majorant theorem and the moment identity
+`ODE.WeightedVolterra.Data.integral_couplingDensity_mul_pow_couplingVariation`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology
@@ -56,6 +35,201 @@ open scoped Topology
 namespace ODE.WeightedVolterra.Data
 
 variable {a b : EReal}
+
+/-- The forcing majorant `t ↦ forcingBound · variation forcingCoefficient t` is monotone. -/
+private lemma monotoneOn_forcingVariation (D : Data a b) :
+    MonotoneOn (fun t => D.forcingBound * D.variation D.forcingCoefficient t) (interval a b) := by
+  intro s hs t ht hst
+  exact mul_le_mul_of_nonneg_left
+    (D.monotoneOn_variation (D.integrableOn_coefficients D.forcingCoefficient (by simp))
+      hs ht hst) D.forcingBound_nonneg
+
+/-- The partial exponential sums of the coupling variation are nonnegative. -/
+private lemma expPartialSum_nonneg (D : Data a b) (N : ℕ) (t : ℝ) : 0 ≤
+    ∑ k ∈ Finset.range N, D.couplingVariation t ^ k / (k.factorial : ℝ) :=
+  Finset.sum_nonneg fun _ _ =>
+    div_nonneg (pow_nonneg (D.couplingVariation_nonneg t) _) (Nat.cast_nonneg _)
+
+/-- The partial exponential sums of the coupling variation are monotone. -/
+private lemma monotoneOn_expPartialSum (D : Data a b) (N : ℕ) :
+    MonotoneOn (fun t =>
+        ∑ k ∈ Finset.range N, D.couplingVariation t ^ k / (k.factorial : ℝ)) (interval a b) := by
+  intro s hs t ht hst
+  apply Finset.sum_le_sum
+  intro k _
+  exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (D.couplingVariation_nonneg s)
+    (D.monotoneOn_couplingVariation hs ht hst) k) (Nat.cast_nonneg _)
+
+/-- A normalized partial exponential bound gives a weighted bound on every initial segment. -/
+private lemma exists_initial_bound_of_partial_bound (D : Data a b) (H : ℝ → ℂ × ℂ) (N : ℕ)
+    (hHb : ∀ t ∈ interval a b,
+        ‖(H t).1‖ / D.weight 0 t ≤
+            D.forcingBound * D.variation D.forcingCoefficient t *
+            ∑ k ∈ Finset.range N, D.couplingVariation t ^ k / (k.factorial : ℝ) ∧
+          ‖(H t).2‖ / D.weight 1 t ≤
+              D.forcingBound * D.variation D.forcingCoefficient t *
+              ∑ k ∈ Finset.range N, D.couplingVariation t ^ k / (k.factorial : ℝ)) :
+    ∀ t ∈ interval a b, ∃ C, 0 ≤ C ∧ ∀ s ∈ initialSegment a t,
+      ‖(H s).1‖ ≤ C * D.weight 0 s ∧ ‖(H s).2‖ ≤ C * D.weight 1 s := by
+  intro t ht
+  have hA₀ (t : ℝ) : 0 ≤
+      D.forcingBound * D.variation D.forcingCoefficient t :=
+      mul_nonneg D.forcingBound_nonneg (D.variation_nonneg _ _)
+  refine ⟨_, mul_nonneg (hA₀ t) (D.expPartialSum_nonneg N t), fun s hs => ?_⟩
+  have hsD := initialSegment_subset_interval ht hs
+  have hle := mul_le_mul (D.monotoneOn_forcingVariation hsD ht hs.2)
+    (D.monotoneOn_expPartialSum N hsD ht hs.2) (D.expPartialSum_nonneg N s) (hA₀ t)
+  exact ⟨(div_le_iff₀ (D.weight_pos 0 s hsD)).mp ((hHb s hsD).1.trans hle),
+    (div_le_iff₀ (D.weight_pos 1 s hsD)).mp ((hHb s hsD).2.trans hle)⟩
+
+/-- A continuous input with a normalized partial exponential bound has an integrable weighted
+forcing on every initial segment. -/
+private lemma integrableOn_input_of_partial_bound (D : Data a b) (H : ℝ → ℂ × ℂ) (N : ℕ)
+    (hHc : ContinuousOn H (interval a b))
+    (hHb : ∀ t ∈ interval a b,
+        ‖(H t).1‖ / D.weight 0 t ≤
+            D.forcingBound * D.variation D.forcingCoefficient t *
+            ∑ k ∈ Finset.range N, D.couplingVariation t ^ k / (k.factorial : ℝ) ∧
+          ‖(H t).2‖ / D.weight 1 t ≤
+              D.forcingBound * D.variation D.forcingCoefficient t *
+              ∑ k ∈ Finset.range N, D.couplingVariation t ^ k / (k.factorial : ℝ)) :
+    ∀ t ∈ interval a b, IntegrableOn
+      (fun s => D.inputWeight s * ‖D.forcingCoefficient s * D.forcingFunction s +
+        D.valueCoefficient s * (H s).1 + D.derivativeCoefficient s * (H s).2‖ *
+          ‖deriv D.path s‖) (initialSegment a t) := by
+  intro t ht
+  obtain ⟨C, hC, hCb⟩ := D.exists_initial_bound_of_partial_bound H N hHb t ht
+  exact D.integrableOn_weighted_forcing_of_initial_bound
+    (hHc.aestronglyMeasurable (isOpen_interval a b).measurableSet) ht hC hCb
+
+/-- The first Neumann difference is bounded by the forcing majorant. -/
+private lemma norm_iterate_one_sub_zero_div_le (D : Data a b) {t : ℝ} (ht : t ∈ interval a b) :
+    ‖(D.iterate 1 t).1 - (D.iterate 0 t).1‖ / D.weight 0 t ≤
+        D.forcingBound * D.variation D.forcingCoefficient t ∧
+      ‖(D.iterate 1 t).2 - (D.iterate 0 t).2‖ / D.weight 1 t ≤
+          D.forcingBound * D.variation D.forcingCoefficient t := by
+  let A := fun t => D.forcingBound * D.variation D.forcingCoefficient t
+  let F := fun (H : ℝ → ℂ × ℂ) (s : ℝ) =>
+    D.forcingCoefficient s * D.forcingFunction s +
+      D.valueCoefficient s * (H s).1 + D.derivativeCoefficient s * (H s).2
+  have hinput₀ := D.integrableOn_input_of_partial_bound (D.iterate 0) 0
+    (by rw [iterate_zero]; exact continuousOn_const) (fun t _ => by simp [iterate_zero])
+  have hF₀ (s : ℝ) : D.forcingCoefficient s * D.forcingFunction s +
+      D.valueCoefficient s * (D.iterate 0 s).1 + D.derivativeCoefficient s * (D.iterate 0 s).2 =
+      D.forcingCoefficient s * D.forcingFunction s := by
+    rw [iterate_zero]
+    simp
+  have hL : (∫ s in initialSegment a t,
+      D.inputWeight s * ‖F (D.iterate 0) s‖ * ‖deriv D.path s‖) ≤ A t := by
+    have heq : A t = ∫ s in initialSegment a t,
+        D.forcingBound * (‖D.forcingCoefficient s‖ * ‖deriv D.path s‖) := by
+      dsimp only [A]
+      rw [variation_def, integral_const_mul]
+    rw [heq]
+    apply setIntegral_mono_on (hinput₀ t ht)
+      ((D.integrableOn_coefficients D.forcingCoefficient (by simp) t ht).const_mul _)
+      (measurableSet_initialSegment a t)
+    intro s hs
+    rw [hF₀ s, norm_mul]
+    calc
+      _ = (‖D.forcingCoefficient s‖ * ‖deriv D.path s‖) *
+          (D.inputWeight s * ‖D.forcingFunction s‖) := by ring
+      _ ≤ (‖D.forcingCoefficient s‖ * ‖deriv D.path s‖) * D.forcingBound :=
+        mul_le_mul_of_nonneg_left
+          (D.forcing_bound s (initialSegment_subset_interval ht hs))
+          (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+      _ = _ := by ring
+  have hnorm (j : Fin 3) :=
+    (D.norm_integral_kernel_mul_div_le j ht (hinput₀ t ht)).trans hL
+  constructor
+  · simpa only [iterate_succ, transform_def, iterate_zero, F, sub_zero,
+      Prod.fst_zero, Prod.snd_zero] using hnorm 0
+  · simpa only [iterate_succ, transform_def, iterate_zero, F, sub_zero,
+      Prod.fst_zero, Prod.snd_zero] using hnorm 1
+
+/-- The inductive step of the Neumann factorial estimate: the `N`-th difference bound and the
+partial bounds at `N` and `N + 1` give the `(N + 1)`-st difference bound. -/
+private lemma norm_iterate_succ_succ_sub_div_le (D : Data a b) (N : ℕ)
+    (hNc : ContinuousOn (D.iterate N) (interval a b)) (hNb : ∀ t ∈ interval a b,
+        ‖(D.iterate N t).1‖ / D.weight 0 t ≤
+            D.forcingBound * D.variation D.forcingCoefficient t *
+            ∑ k ∈ Finset.range N, D.couplingVariation t ^ k / (k.factorial : ℝ) ∧
+          ‖(D.iterate N t).2‖ / D.weight 1 t ≤
+              D.forcingBound * D.variation D.forcingCoefficient t *
+              ∑ k ∈ Finset.range N, D.couplingVariation t ^ k / (k.factorial : ℝ))
+    (hNδ : ∀ t ∈ interval a b,
+      ‖(D.iterate (N + 1) t).1 - (D.iterate N t).1‖ / D.weight 0 t ≤
+
+              D.forcingBound * D.variation D.forcingCoefficient t *
+              D.couplingVariation t ^ N / (N.factorial : ℝ) ∧
+        ‖(D.iterate (N + 1) t).2 - (D.iterate N t).2‖ / D.weight 1 t ≤
+
+              D.forcingBound * D.variation D.forcingCoefficient t *
+              D.couplingVariation t ^ N / (N.factorial : ℝ))
+    (hNextc : ContinuousOn (D.iterate (N + 1)) (interval a b))
+    (hNextb : ∀ t ∈ interval a b,
+        ‖(D.iterate (N + 1) t).1‖ / D.weight 0 t ≤
+            D.forcingBound * D.variation D.forcingCoefficient t *
+            ∑ k ∈ Finset.range (N + 1), D.couplingVariation t ^ k / (k.factorial : ℝ) ∧
+          ‖(D.iterate (N + 1) t).2‖ / D.weight 1 t ≤
+              D.forcingBound * D.variation D.forcingCoefficient t *
+              ∑ k ∈ Finset.range (N + 1), D.couplingVariation t ^ k / (k.factorial : ℝ))
+    {t : ℝ} (ht : t ∈ interval a b) :
+    ‖(D.iterate (N + 1 + 1) t).1 - (D.iterate (N + 1) t).1‖ / D.weight 0 t ≤
+
+            D.forcingBound * D.variation D.forcingCoefficient t *
+            D.couplingVariation t ^ (N + 1) / ((N + 1).factorial : ℝ) ∧
+      ‖(D.iterate (N + 1 + 1) t).2 - (D.iterate (N + 1) t).2‖ / D.weight 1 t ≤
+
+            D.forcingBound * D.variation D.forcingCoefficient t *
+            D.couplingVariation t ^ (N + 1) / ((N + 1).factorial : ℝ) := by
+  let A := fun t => D.forcingBound * D.variation D.forcingCoefficient t
+  let B := D.couplingVariation
+  have hNa := hNc.aestronglyMeasurable (μ := volume) (isOpen_interval a b).measurableSet
+  let E := fun s => A t * B s ^ N / (N.factorial : ℝ)
+  have hEi : IntegrableOn (fun s => D.couplingDensity s * E s) (initialSegment a t) := by
+    refine IntegrableOn.congr_fun
+      ((D.integrableOn_couplingDensity_mul_pow_couplingVariation N ht).const_mul
+        (A t / (N.factorial : ℝ))) ?_ (measurableSet_initialSegment a t)
+    intro s _
+    dsimp only [E, B]
+    ring
+  have hE (s : ℝ) (hs : s ∈ initialSegment a t) :
+      ‖(D.iterate (N + 1) s).1 - (D.iterate N s).1‖ ≤ D.weight 0 s * E s ∧
+        ‖(D.iterate (N + 1) s).2 - (D.iterate N s).2‖ ≤ D.weight 1 s * E s := by
+    have hsD := initialSegment_subset_interval ht hs
+    have hAt : A s * B s ^ N / (N.factorial : ℝ) ≤ E s := by
+      dsimp only [E]
+      exact div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (D.monotoneOn_forcingVariation hsD ht hs.2)
+          (pow_nonneg (D.couplingVariation_nonneg s) _))
+        (Nat.cast_nonneg _)
+    constructor
+    · rw [mul_comm]
+      exact (div_le_iff₀ (D.weight_pos 0 s hsD)).mp ((hNδ s hsD).1.trans hAt)
+    · rw [mul_comm]
+      exact (div_le_iff₀ (D.weight_pos 1 s hsD)).mp ((hNδ s hsD).2.trans hAt)
+  have H := D.norm_transform_sub_div_le_integral
+    (hNextc.aestronglyMeasurable (isOpen_interval a b).measurableSet) hNa ht
+    (D.integrableOn_input_of_partial_bound _ (N + 1) hNextc hNextb t ht)
+    (D.integrableOn_input_of_partial_bound _ N hNc hNb t ht) hEi hE
+  have hint : (∫ s in initialSegment a t, D.couplingDensity s * E s) =
+      A t * B t ^ (N + 1) / ((N + 1).factorial : ℝ) := by
+    calc
+      _ = A t / (N.factorial : ℝ) *
+          ∫ s in initialSegment a t, D.couplingDensity s * B s ^ N := by
+        rw [← integral_const_mul]
+        apply integral_congr_ae
+        filter_upwards with s
+        dsimp only [E]
+        ring
+      _ = _ := by
+        rw [D.integral_couplingDensity_mul_pow_couplingVariation N ht,
+          Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+        simp only [B, div_eq_mul_inv, mul_inv_rev]
+        ring
+  rw [hint] at H
+  simpa only [iterate_succ] using H
 
 /-- The actual Volterra iterates are continuous and satisfy both the partial exponential
 bound and the factorial bound for their successive differences. -/
@@ -75,184 +249,47 @@ theorem continuousOn_iterate_and_norm_le {a b : EReal} (D : Data a b) (n : ℕ) 
           ‖(D.iterate (n + 1) t).2 - (D.iterate n t).2‖ / D.weight 1 t ≤
             D.forcingBound * D.variation D.forcingCoefficient t *
               D.couplingVariation t ^ n / (n.factorial : ℝ) := by
-  let A := fun t => D.forcingBound * D.variation D.forcingCoefficient t
-  let B := D.couplingVariation
-  let S := fun (N : ℕ) (t : ℝ) => ∑ k ∈ Finset.range N, B t ^ k / (k.factorial : ℝ)
-  let F := fun (H : ℝ → ℂ × ℂ) (s : ℝ) =>
-    D.forcingCoefficient s * D.forcingFunction s +
-      D.valueCoefficient s * (H s).1 + D.derivativeCoefficient s * (H s).2
-  have hA₀ (t : ℝ) : 0 ≤ A t :=
-    mul_nonneg D.forcingBound_nonneg (D.variation_nonneg _ _)
-  have hAm : MonotoneOn A (interval a b) := by
-    intro s hs t ht hst
-    exact mul_le_mul_of_nonneg_left
-      (D.monotoneOn_variation (D.integrableOn_coefficients D.forcingCoefficient (by simp))
-        hs ht hst) D.forcingBound_nonneg
-  have hB₀ (t : ℝ) : 0 ≤ B t := D.couplingVariation_nonneg t
-  have hBm : MonotoneOn B (interval a b) := D.monotoneOn_couplingVariation
-  have hS₀ (N : ℕ) (t : ℝ) : 0 ≤ S N t := by
-    apply Finset.sum_nonneg
-    intro k _
-    exact div_nonneg (pow_nonneg (hB₀ t) _) (Nat.cast_nonneg _)
-  have hSm (N : ℕ) : MonotoneOn (S N) (interval a b) := by
-    intro s hs t ht hst
-    apply Finset.sum_le_sum
-    intro k _
-    exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (hB₀ s) (hBm hs ht hst) k)
-      (Nat.cast_nonneg _)
-  have hpref (H : ℝ → ℂ × ℂ) (N : ℕ)
-      (hHb : ∀ t ∈ interval a b,
-        ‖(H t).1‖ / D.weight 0 t ≤ A t * S N t ∧
-          ‖(H t).2‖ / D.weight 1 t ≤ A t * S N t) :
-      ∀ t ∈ interval a b, ∃ C, 0 ≤ C ∧ ∀ s ∈ initialSegment a t,
-        ‖(H s).1‖ ≤ C * D.weight 0 s ∧ ‖(H s).2‖ ≤ C * D.weight 1 s := by
-    intro t ht
-    refine ⟨A t * S N t, mul_nonneg (hA₀ t) (hS₀ N t), fun s hs => ?_⟩
-    have hsD := initialSegment_subset_interval ht hs
-    have hle : A s * S N s ≤ A t * S N t :=
-      mul_le_mul (hAm hsD ht hs.2) (hSm N hsD ht hs.2) (hS₀ N s) (hA₀ t)
-    exact ⟨(div_le_iff₀ (D.weight_pos 0 s hsD)).mp ((hHb s hsD).1.trans hle),
-      (div_le_iff₀ (D.weight_pos 1 s hsD)).mp ((hHb s hsD).2.trans hle)⟩
-  have hinput (H : ℝ → ℂ × ℂ) (N : ℕ)
-      (hHc : ContinuousOn H (interval a b))
-      (hHb : ∀ t ∈ interval a b,
-        ‖(H t).1‖ / D.weight 0 t ≤ A t * S N t ∧
-          ‖(H t).2‖ / D.weight 1 t ≤ A t * S N t) :
-      ∀ t ∈ interval a b, IntegrableOn
-        (fun s => D.inputWeight s * ‖F H s‖ * ‖deriv D.path s‖) (initialSegment a t) := by
-    intro t ht
-    obtain ⟨C, hC, hCb⟩ := hpref H N hHb t ht
-    exact D.integrableOn_weighted_forcing_of_initial_bound
-      (hHc.aestronglyMeasurable (isOpen_interval a b).measurableSet) ht hC hCb
-  have hbasec : ContinuousOn (D.iterate 0) (interval a b) := by
-    rw [iterate_zero]
-    exact continuousOn_const
-  have hbaseb : ∀ t ∈ interval a b,
-      ‖(D.iterate 0 t).1‖ / D.weight 0 t ≤ A t * S 0 t ∧
-        ‖(D.iterate 0 t).2‖ / D.weight 1 t ≤ A t * S 0 t := by
-    intro t _
-    simp [iterate_zero, S]
-  have hinput₀ := hinput (D.iterate 0) 0 hbasec hbaseb
-  have hbaseδ (t : ℝ) (ht : t ∈ interval a b) :
-      ‖(D.iterate 1 t).1 - (D.iterate 0 t).1‖ / D.weight 0 t ≤ A t ∧
-        ‖(D.iterate 1 t).2 - (D.iterate 0 t).2‖ / D.weight 1 t ≤ A t := by
-    have hF₀ (s : ℝ) : F (D.iterate 0) s =
-        D.forcingCoefficient s * D.forcingFunction s := by
-      dsimp only [F]
-      rw [iterate_zero]
-      simp
-    have hL : (∫ s in initialSegment a t,
-        D.inputWeight s * ‖F (D.iterate 0) s‖ * ‖deriv D.path s‖) ≤ A t := by
-      have heq : A t = ∫ s in initialSegment a t,
-          D.forcingBound * (‖D.forcingCoefficient s‖ * ‖deriv D.path s‖) := by
-        dsimp only [A]
-        rw [variation_def, integral_const_mul]
-      rw [heq]
-      apply setIntegral_mono_on (hinput₀ t ht)
-        ((D.integrableOn_coefficients D.forcingCoefficient (by simp) t ht).const_mul _)
-        (measurableSet_initialSegment a t)
-      intro s hs
-      rw [hF₀ s, norm_mul]
+  induction n with
+  | zero =>
+    refine ⟨by rw [iterate_zero]; exact continuousOn_const, fun t _ => by simp [iterate_zero],
+      fun t ht => ?_⟩
+    simpa only [pow_zero, mul_one, Nat.factorial_zero, Nat.cast_one, div_one] using
+      D.norm_iterate_one_sub_zero_div_le ht
+  | succ N ih =>
+    obtain ⟨hNc, hNb, hNδ⟩ := ih
+    have hNextc : ContinuousOn (D.iterate (N + 1)) (interval a b) := by
+      rw [iterate_succ]
+      exact D.continuousOn_transform_of_initial_bound
+        (hNc.aestronglyMeasurable (isOpen_interval a b).measurableSet)
+        (D.exists_initial_bound_of_partial_bound _ N hNb)
+    have hcalc (t : ℝ) (x y : ℂ) (w : ℝ) (hw : 0 < w)
+        (hx : ‖x‖ / w ≤ D.forcingBound * D.variation D.forcingCoefficient t *
+          ∑ k ∈ Finset.range N, D.couplingVariation t ^ k / (k.factorial : ℝ))
+        (hy : ‖y - x‖ / w ≤ D.forcingBound * D.variation D.forcingCoefficient t *
+          D.couplingVariation t ^ N / (N.factorial : ℝ)) :
+        ‖y‖ / w ≤ D.forcingBound * D.variation D.forcingCoefficient t *
+          ∑ k ∈ Finset.range (N + 1), D.couplingVariation t ^ k / (k.factorial : ℝ) := by
+      have hn : ‖y‖ ≤ ‖x‖ + ‖y - x‖ := by
+        simpa only [add_sub_cancel] using norm_add_le x (y - x)
       calc
-        _ = (‖D.forcingCoefficient s‖ * ‖deriv D.path s‖) *
-            (D.inputWeight s * ‖D.forcingFunction s‖) := by ring
-        _ ≤ (‖D.forcingCoefficient s‖ * ‖deriv D.path s‖) * D.forcingBound :=
-          mul_le_mul_of_nonneg_left
-            (D.forcing_bound s (initialSegment_subset_interval ht hs))
-            (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-        _ = _ := by ring
-    have hnorm (j : Fin 3) :=
-      (D.norm_integral_kernel_mul_div_le j ht (hinput₀ t ht)).trans hL
-    constructor
-    · simpa only [iterate_succ, transform_def, iterate_zero, F, sub_zero,
-        Prod.fst_zero, Prod.snd_zero] using hnorm 0
-    · simpa only [iterate_succ, transform_def, iterate_zero, F, sub_zero,
-        Prod.fst_zero, Prod.snd_zero] using hnorm 1
-  have hQ : ∀ N : ℕ, ContinuousOn (D.iterate N) (interval a b) ∧
-      (∀ t ∈ interval a b,
-        ‖(D.iterate N t).1‖ / D.weight 0 t ≤ A t * S N t ∧
-          ‖(D.iterate N t).2‖ / D.weight 1 t ≤ A t * S N t) ∧
-      ∀ t ∈ interval a b,
-        ‖(D.iterate (N + 1) t).1 - (D.iterate N t).1‖ / D.weight 0 t ≤
-            A t * B t ^ N / (N.factorial : ℝ) ∧
-          ‖(D.iterate (N + 1) t).2 - (D.iterate N t).2‖ / D.weight 1 t ≤
-            A t * B t ^ N / (N.factorial : ℝ) := by
-    intro N
-    induction N with
-    | zero =>
-      refine ⟨hbasec, hbaseb, fun t ht => ?_⟩
-      simpa only [pow_zero, mul_one, Nat.factorial_zero, Nat.cast_one, div_one] using hbaseδ t ht
-    | succ N ih =>
-      obtain ⟨hNc, hNb, hNδ⟩ := ih
-      have hNa := hNc.aestronglyMeasurable (μ := volume)
-        (isOpen_interval a b).measurableSet
-      have hNextc : ContinuousOn (D.iterate (N + 1)) (interval a b) := by
-        rw [iterate_succ]
-        exact D.continuousOn_transform_of_initial_bound hNa (hpref _ N hNb)
-      have hNextb : ∀ t ∈ interval a b,
-          ‖(D.iterate (N + 1) t).1‖ / D.weight 0 t ≤ A t * S (N + 1) t ∧
-            ‖(D.iterate (N + 1) t).2‖ / D.weight 1 t ≤ A t * S (N + 1) t := by
-        intro t ht
-        have hcalc (x y : ℂ) (w : ℝ) (hw : 0 < w)
-            (hx : ‖x‖ / w ≤ A t * S N t)
-            (hy : ‖y - x‖ / w ≤ A t * B t ^ N / (N.factorial : ℝ)) :
-            ‖y‖ / w ≤ A t * S (N + 1) t := by
-          have hn : ‖y‖ ≤ ‖x‖ + ‖y - x‖ := by
-            simpa only [add_sub_cancel] using norm_add_le x (y - x)
-          calc
-            _ ≤ (‖x‖ + ‖y - x‖) / w := div_le_div_of_nonneg_right hn hw.le
-            _ = ‖x‖ / w + ‖y - x‖ / w := add_div _ _ _
-            _ ≤ A t * S N t + A t * B t ^ N / (N.factorial : ℝ) := add_le_add hx hy
-            _ = _ := by dsimp only [S]; rw [Finset.sum_range_succ]; ring
-        exact ⟨hcalc _ _ _ (D.weight_pos 0 t ht) (hNb t ht).1 (hNδ t ht).1,
-          hcalc _ _ _ (D.weight_pos 1 t ht) (hNb t ht).2 (hNδ t ht).2⟩
-      refine ⟨hNextc, hNextb, fun t ht => ?_⟩
-      let E := fun s => A t * B s ^ N / (N.factorial : ℝ)
-      have hEi : IntegrableOn (fun s => D.couplingDensity s * E s) (initialSegment a t) := by
-        refine IntegrableOn.congr_fun
-          ((D.integrableOn_couplingDensity_mul_pow_couplingVariation N ht).const_mul
-            (A t / (N.factorial : ℝ))) ?_ (measurableSet_initialSegment a t)
-        intro s _
-        dsimp only [E, B]
-        ring
-      have hE (s : ℝ) (hs : s ∈ initialSegment a t) :
-          ‖(D.iterate (N + 1) s).1 - (D.iterate N s).1‖ ≤ D.weight 0 s * E s ∧
-            ‖(D.iterate (N + 1) s).2 - (D.iterate N s).2‖ ≤ D.weight 1 s * E s := by
-        have hsD := initialSegment_subset_interval ht hs
-        have hAt : A s * B s ^ N / (N.factorial : ℝ) ≤ E s := by
-          dsimp only [E]
-          exact div_le_div_of_nonneg_right
-            (mul_le_mul_of_nonneg_right (hAm hsD ht hs.2) (pow_nonneg (hB₀ s) _))
-            (Nat.cast_nonneg _)
-        constructor
-        · rw [mul_comm]
-          exact (div_le_iff₀ (D.weight_pos 0 s hsD)).mp ((hNδ s hsD).1.trans hAt)
-        · rw [mul_comm]
-          exact (div_le_iff₀ (D.weight_pos 1 s hsD)).mp ((hNδ s hsD).2.trans hAt)
-      have H := D.norm_transform_sub_div_le_integral
-        (hNextc.aestronglyMeasurable (isOpen_interval a b).measurableSet) hNa ht
-        (hinput _ (N + 1) hNextc hNextb t ht) (hinput _ N hNc hNb t ht) hEi hE
-      have hint : (∫ s in initialSegment a t, D.couplingDensity s * E s) =
-          A t * B t ^ (N + 1) / ((N + 1).factorial : ℝ) := by
-        calc
-          _ = A t / (N.factorial : ℝ) *
-              ∫ s in initialSegment a t, D.couplingDensity s * B s ^ N := by
-            rw [← integral_const_mul]
-            apply integral_congr_ae
-            filter_upwards with s
-            dsimp only [E]
-            ring
-          _ = _ := by
-            rw [D.integral_couplingDensity_mul_pow_couplingVariation N ht,
-              Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-            simp only [B, div_eq_mul_inv, mul_inv_rev]
-            ring
-      rw [hint] at H
-      simpa only [iterate_succ] using H
-  exact hQ n
+        _ ≤ (‖x‖ + ‖y - x‖) / w := div_le_div_of_nonneg_right hn hw.le
+        _ = ‖x‖ / w + ‖y - x‖ / w := add_div _ _ _
+        _ ≤ _ := add_le_add hx hy
+        _ = _ := by rw [Finset.sum_range_succ]; ring
+    have hNextb : ∀ t ∈ interval a b,
+        ‖(D.iterate (N + 1) t).1‖ / D.weight 0 t ≤ D.forcingBound *
+            D.variation D.forcingCoefficient t * ∑ k ∈ Finset.range (N + 1),
+              D.couplingVariation t ^ k / (k.factorial : ℝ) ∧
+          ‖(D.iterate (N + 1) t).2‖ / D.weight 1 t ≤ D.forcingBound *
+            D.variation D.forcingCoefficient t * ∑ k ∈ Finset.range (N + 1),
+              D.couplingVariation t ^ k / (k.factorial : ℝ) := fun t ht =>
+      ⟨hcalc t _ _ _ (D.weight_pos 0 t ht) (hNb t ht).1 (hNδ t ht).1,
+        hcalc t _ _ _ (D.weight_pos 1 t ht) (hNb t ht).2 (hNδ t ht).2⟩
+    exact ⟨hNextc, hNextb, fun t ht =>
+      D.norm_iterate_succ_succ_sub_div_le N hNc hNb hNδ hNextc hNextb ht⟩
 
 /-- The exact Neumann factorial estimate for both value and path-derivative iterates.
-Olver, Chapter 6, Theorem 10.1, (10.06), pp. 219–220, synopsis O-6.15. -/
+Olver, Chapter 6, Theorem 10.1, (10.06), pp. 219–220. -/
 theorem norm_iterate_succ_sub_le (D : Data a b) (n : ℕ) {t : ℝ}
     (ht : t ∈ interval a b) :
     let B := D.zeroWeightBound * D.variation D.valueCoefficient t +

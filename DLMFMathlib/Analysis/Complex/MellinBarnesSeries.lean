@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.BarnesResidue
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Complex.BarnesResidue
 
 /-!
 # Closing a Mellin–Barnes contour: vertical-line integrals as residue series

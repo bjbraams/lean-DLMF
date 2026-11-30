@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.AsymptoticsZeros
+public import DLMF.ParabolicCylinder.Basic.EquationAndPhaseData
+import DLMF.ParabolicCylinder.AsymptoticsZeros
+import DLMF.ParabolicCylinder.ElementaryProperties
+import DLMF.ParabolicCylinder.Basic.Wronskians
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # The crossing point of the parabolic-cylinder envelopes
@@ -291,6 +296,125 @@ private theorem sin_sub_cos_pos {θ : ℝ} (h1 : π / 4 < θ) (h2 : θ < π + π
   have h2 : (0:ℝ) < Real.sqrt 2 := by positivity
   nlinarith
 
+/-- The real Wronskian `𝒲{U, V} = √(2/π)` of DLMF 12.2.20 at `a = -c`. -/
+private theorem re_wronskian_neg (c x : ℝ) :
+    (parabolicCylinderU ((-c:ℝ):ℂ) x).re * (parabolicCylinderVDeriv ((-c:ℝ):ℂ) x).re -
+      (parabolicCylinderUDeriv ((-c:ℝ):ℂ) x).re * (parabolicCylinderV ((-c:ℝ):ℂ) x).re =
+        Real.sqrt (2 / π) := by
+  have h := congrArg Complex.re (parabolicCylinderV_wronskian ((-c:ℝ):ℂ) x)
+  rw [deriv_parabolicCylinderV, deriv_parabolicCylinderU] at h
+  have hi1 : (parabolicCylinderU ((-c:ℝ):ℂ) x).im = 0 := parabolicCylinderU_real (-c) x
+  have hi2 : (parabolicCylinderUDeriv ((-c:ℝ):ℂ) x).im = 0 := by
+    rw [CylinderRealZeros.deriv_eq_re (-c) x]; simp
+  rw [Complex.ofReal_re, Complex.sub_re, Complex.mul_re, Complex.mul_re, hi1, hi2, zero_mul,
+    zero_mul, sub_zero, sub_zero] at h
+  exact h
+
+/-- `Ū(-c, x) = Γ(1/2 + c) V(-c, x)` is real on the real axis (DLMF 12.2.21). -/
+private theorem parabolicCylinderUBar_neg_eq (c x : ℝ) :
+    parabolicCylinderUBar ((-c:ℝ):ℂ) x =
+      ((Real.Gamma (1/2 + c) * (parabolicCylinderV ((-c:ℝ):ℂ) x).re : ℝ) : ℂ) := by
+  rw [parabolicCylinderUBar, show (1/2 : ℂ) - ((-c:ℝ):ℂ) = ((1/2 + c : ℝ) : ℂ) by push_cast; ring,
+    Complex.Gamma_ofReal, Complex.ofReal_mul]
+  congr 1
+  exact Complex.ext (by simp) (by exact parabolicCylinderV_real (-c) x)
+
+/-- For `c ≥ 3/2` with `U(-c, 0) ≠ 0`, `U(-c, ·)` has a positive zero (DLMF §12.11(i)). -/
+private theorem exists_pos_zero_of_three_halves_le {c K s : ℝ} (hc32 : 3/2 ≤ c)
+    (hs : s = 1/4 + c/2)
+    (hu0 : (parabolicCylinderU ((-c:ℝ):ℂ) ((0:ℝ):ℂ)).re = K * Real.sin (π * s))
+    (h0 : (parabolicCylinderU ((-c:ℝ):ℂ) ((0:ℝ):ℂ)).re ≠ 0) :
+    ∃ x : ℝ, 0 < x ∧ (parabolicCylinderU ((-c:ℝ):ℂ) x).re = 0 := by
+  set n := ⌊(c + 1/2) / 2⌋₊
+  have hn1 : (n:ℝ) ≤ (c + 1/2) / 2 := Nat.floor_le (by linarith)
+  have hn2 : (c + 1/2) / 2 < n + 1 := Nat.lt_floor_add_one _
+  rcases hn1.eq_or_lt with he | hlt
+  · exact (h0 (by rw [hu0, show π * s = (n:ℝ) * π by rw [hs, he]; ring, Real.sin_nat_mul_pi,
+      mul_zero])).elim
+  · have hn0 : 0 < n := by
+      have : (0:ℝ) < n := by linarith
+      exact_mod_cast this
+    obtain ⟨-, hcard⟩ :=
+        parabolicCylinderU_positive_zero_count (a := -c) n hn0 (by linarith)
+      (by linarith)
+    have hnon : ({x : ℝ | 0 < x ∧ parabolicCylinderU ((-c:ℝ):ℂ) x = 0} : Set ℝ).Nonempty :=
+      Set.nonempty_of_ncard_ne_zero (by omega)
+    obtain ⟨x, hx, hx0⟩ := hnon
+    exact ⟨x, hx, by rw [hx0, Complex.zero_re]⟩
+
+/-- For `c > 0` a Wronskian pair with decaying `u`, no zero of `u` beyond `2√c`, and origin
+values `u(0) = K sin πs`, `G v(0) = K cos πs` (`s = 1/4 + c/2`) has a positive root of
+`u = G v`; `hcount` supplies a positive zero of `u` when `c ≥ 3/2`. -/
+private theorem exists_pos_root_of_pos {u v u' v' : ℝ → ℝ} {w G c K s : ℝ} (hc0 : 0 < c)
+    (hw : 0 < w) (hG : 0 < G)
+    (hu : ∀ x, HasDerivAt u (u' x) x) (hv : ∀ x, HasDerivAt v (v' x) x)
+    (hW : ∀ x, u x * v' x - u' x * v x = w) (hlim : Tendsto u atTop (𝓝 0))
+    (hfar : ∀ x, 2 * Real.sqrt c ≤ x → u x ≠ 0) (hK0 : 0 < K) (hs : s = 1/4 + c/2)
+    (hu0 : u 0 = K * Real.sin (π * s)) (hv0 : G * v 0 = K * Real.cos (π * s))
+    (hcount : 3/2 ≤ c → u 0 ≠ 0 → ∃ x, 0 < x ∧ u x = 0) :
+    ∃ r, 0 < r ∧ u r = G * v r := by
+  by_cases hne : {x : ℝ | 0 < x ∧ u x = 0}.Nonempty
+  · have hbu : BddAbove {x : ℝ | 0 < x ∧ u x = 0} := ⟨2 * Real.sqrt c, fun x hx => by
+      by_contra h; exact hfar x (not_le.mp h).le hx.2⟩
+    set x₁ := sSup {x : ℝ | 0 < x ∧ u x = 0}
+    obtain ⟨z, hz⟩ := hne
+    have hz1 : z ≤ x₁ := le_csSup hbu hz
+    have hcl : IsClosed {x : ℝ | u x = 0} :=
+      isClosed_eq (continuous_iff_continuousAt.mpr fun x => (hu x).continuousAt)
+        continuous_const
+    have hx₁ : u x₁ = 0 :=
+      (closure_minimal (s := {x : ℝ | 0 < x ∧ u x = 0}) (fun x hx => hx.2) hcl)
+        (csSup_mem_closure ⟨z, hz⟩ hbu)
+    obtain ⟨r, hr, hr0⟩ := exists_root_of_zero hw hG hu hv hW hlim hx₁ fun x hx h0 =>
+      absurd (le_csSup hbu ⟨hz.1.trans (hz1.trans_lt hx), h0⟩) (not_le.mpr hx)
+    exact ⟨r, hz.1.trans (hz1.trans_lt hr), hr0⟩
+  · have hpos : ∀ x, 0 < x → u x ≠ 0 := fun x hx h0 => hne ⟨x, hx, h0⟩
+    by_cases h0 : u 0 = 0
+    · obtain ⟨r, hr, hr0⟩ := exists_root_of_zero hw hG hu hv hW hlim h0 hpos
+      exact ⟨r, hr, hr0⟩
+    · have hne0 : ∀ x, 0 ≤ x → u x ≠ 0 := fun x hx => by
+        rcases hx.eq_or_lt with h | h
+        · rw [← h]; exact h0
+        · exact hpos x h
+      have hc32 : c < 3/2 := by
+        by_contra hc32
+        push Not at hc32
+        obtain ⟨x, hx, hx0⟩ := hcount hc32 h0
+        exact hpos x hx hx0
+      have hs1 : π / 4 < π * s := by rw [hs]; nlinarith [Real.pi_pos]
+      have hs2 : π * s < π := by rw [hs]; nlinarith [Real.pi_pos]
+      have hsin := Real.sin_pos_of_pos_of_lt_pi (by linarith) hs2
+      have hsc := sin_sub_cos_pos hs1 (by linarith [Real.pi_pos])
+      obtain ⟨r, hr, hr0⟩ := exists_root_of_mul_pos hw hG hu hv hW hlim hne0 (by
+        rw [hu0, hv0, ← mul_sub]; positivity)
+      exact ⟨r, hr, hr0⟩
+
+/-- The values at the origin (DLMF 12.2.6–12.2.7 at `a = -c`): with `s = 1/4 + c/2` and
+`K = 2^{s-1/2} Γ(s)/√π > 0`, `U(-c, 0) = K sin πs` and `Γ(1/2 + c) V(-c, 0) = K cos πs`. -/
+private theorem origin_values {c : ℝ} (hc : 0 ≤ c) :
+    0 < (2:ℝ) ^ ((1/4 + c/2) - 1/2) * Real.Gamma (1/4 + c/2) / Real.sqrt π ∧
+    (parabolicCylinderU ((-c:ℝ):ℂ) ((0:ℝ):ℂ)).re =
+      (2:ℝ) ^ ((1/4 + c/2) - 1/2) * Real.Gamma (1/4 + c/2) / Real.sqrt π *
+        Real.sin (π * (1/4 + c/2)) ∧
+    Real.Gamma (1/2 + c) * (parabolicCylinderV ((-c:ℝ):ℂ) ((0:ℝ):ℂ)).re =
+      (2:ℝ) ^ ((1/4 + c/2) - 1/2) * Real.Gamma (1/4 + c/2) / Real.sqrt π *
+        Real.cos (π * (1/4 + c/2)) := by
+  set s : ℝ := 1/4 + c/2 with hs
+  set K : ℝ := (2:ℝ) ^ (s - 1/2) * Real.Gamma s / Real.sqrt π with hK
+  refine ⟨?_, ?_, ?_⟩
+  · have : 0 < s := by rw [hs]; linarith
+    have := Real.Gamma_pos_of_pos this
+    have : (0:ℝ) < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
+    positivity
+  · have h := congrArg Complex.re (parabolicCylinderU_neg_zero hc)
+    simp only [Complex.ofReal_re] at h
+    change (parabolicCylinderU ((-c:ℝ):ℂ) ((0:ℝ):ℂ)).re = _
+    rw [Complex.ofReal_zero, h, hK]; ring
+  · have h := congrArg Complex.re (parabolicCylinderUBar_neg_zero hc)
+    rw [← Complex.ofReal_zero, parabolicCylinderUBar_neg_eq c 0, Complex.ofReal_re,
+      Complex.ofReal_re] at h
+    rw [h, hK]; ring
+
 /-- DLMF 14.15(v): for `c ≥ 0`, the supremum `X` of the positive roots of `U(-c,x) = Ū(-c,x)` is
 positive when `c > 0`, is itself a root, and no root exceeds it. -/
 theorem sSup_spec {c : ℝ} (hc : 0 ≤ c) :
@@ -308,40 +432,26 @@ theorem sSup_spec {c : ℝ} (hc : 0 ≤ c) :
         parabolicCylinderU (-(c:ℂ)) y ≠ parabolicCylinderUBar (-(c:ℂ)) y := by
   have ha : -(c:ℂ) = ((-c:ℝ):ℂ) := by push_cast; ring
   rw [ha]
-  set a : ℂ := ((-c:ℝ):ℂ) with ha'
-  set u : ℝ → ℝ := fun x => (parabolicCylinderU a x).re with hudef
+  set a : ℂ := ((-c:ℝ):ℂ)
+  set u : ℝ → ℝ := fun x => (parabolicCylinderU a x).re
   set u' : ℝ → ℝ := fun x => (parabolicCylinderUDeriv a x).re
-  set v : ℝ → ℝ := fun x => (parabolicCylinderV a x).re with hvdef
+  set v : ℝ → ℝ := fun x => (parabolicCylinderV a x).re
   set v' : ℝ → ℝ := fun x => (parabolicCylinderVDeriv a x).re
-  set G : ℝ := Real.Gamma (1/2 + c) with hGdef
+  set G : ℝ := Real.Gamma (1/2 + c)
   have hG : 0 < G := Real.Gamma_pos_of_pos (by linarith)
   set w : ℝ := Real.sqrt (2 / π)
   have hw : 0 < w := Real.sqrt_pos.mpr (by positivity)
   have hu : ∀ x, HasDerivAt u (u' x) x := fun x => CylinderRealZeros.hasDerivAt_re (-c) x
   have hv : ∀ x, HasDerivAt v (v' x) x := fun x =>
       (hasDerivAt_parabolicCylinderV a x).real_of_complex
-  have hW : ∀ x, u x * v' x - u' x * v x = w := by
-    intro x
-    have h := congrArg Complex.re (parabolicCylinderV_wronskian a x)
-    rw [deriv_parabolicCylinderV, deriv_parabolicCylinderU] at h
-    have hi1 : (parabolicCylinderU a x).im = 0 := parabolicCylinderU_real (-c) x
-    have hi2 : (parabolicCylinderUDeriv a x).im = 0 := by
-      rw [CylinderRealZeros.deriv_eq_re (-c) x]; simp
-    rw [Complex.ofReal_re, Complex.sub_re, Complex.mul_re, Complex.mul_re, hi1, hi2, zero_mul,
-      zero_mul, sub_zero, sub_zero] at h
-    exact h
+  have hW : ∀ x, u x * v' x - u' x * v x = w := fun x => re_wronskian_neg c x
   have hlim : Tendsto u atTop (𝓝 0) := by
     have h := (Complex.continuous_re.tendsto 0).comp
         (CylinderRealZeros.tendsto_parabolicCylinderU (-c))
     rw [Complex.zero_re] at h; exact h
   have hU : ∀ x : ℝ, parabolicCylinderU a x = (u x : ℂ) := fun x => CylinderRealZeros.eq_re (-c) x
-  have hUb : ∀ x : ℝ, parabolicCylinderUBar a x = ((G * v x : ℝ) : ℂ) := by
-    intro x
-    rw [parabolicCylinderUBar, show (1/2 : ℂ) - a = ((1/2 + c : ℝ) : ℂ) by rw [ha'];
-                                                                           push_cast; ring,
-      Complex.Gamma_ofReal, Complex.ofReal_mul]
-    congr 1
-    exact Complex.ext (by simp [hvdef]) (by exact parabolicCylinderV_real (-c) x)
+  have hUb : ∀ x : ℝ, parabolicCylinderUBar a x = ((G * v x : ℝ) : ℂ) := fun x =>
+    parabolicCylinderUBar_neg_eq c x
   have heq : ∀ x : ℝ, parabolicCylinderU a x = parabolicCylinderUBar a x ↔ u x = G *
       v x := fun x => by
     rw [hU, hUb, Complex.ofReal_inj]
@@ -366,78 +476,15 @@ theorem sSup_spec {c : ℝ} (hc : 0 ≤ c) :
     rw [hx.2, sub_self, mul_zero] at this
     exact lt_irrefl _ this
   -- values at the origin
+  obtain ⟨hK0, hu0', hv0'⟩ := origin_values hc
   set s : ℝ := 1/4 + c/2 with hs
-  set K : ℝ := (2:ℝ) ^ (s - 1/2) * Real.Gamma s / Real.sqrt π with hK
-  have hK0 : 0 < K := by
-    have : 0 < s := by rw [hs]; linarith
-    have := Real.Gamma_pos_of_pos this
-    have : (0:ℝ) < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
-    positivity
-  have hu0 : u 0 = K * Real.sin (π * s) := by
-    have h := congrArg Complex.re (parabolicCylinderU_neg_zero hc)
-    simp only [Complex.ofReal_re] at h
-    change (parabolicCylinderU ((-c:ℝ):ℂ) ((0:ℝ):ℂ)).re = _
-    rw [Complex.ofReal_zero, h, hK]; ring
-  have hv0 : G * v 0 = K * Real.cos (π * s) := by
-    have h := congrArg Complex.re (parabolicCylinderUBar_neg_zero hc)
-    rw [← Complex.ofReal_zero, hUb, Complex.ofReal_re, Complex.ofReal_re] at h
-    rw [h, hK]; ring
+  set K : ℝ := (2:ℝ) ^ (s - 1/2) * Real.Gamma s / Real.sqrt π
+  have hu0 : u 0 = K * Real.sin (π * s) := hu0'
+  have hv0 : G * v 0 = K * Real.cos (π * s) := hv0'
   -- existence of a positive root for `c > 0`
-  have hex : 0 < c → ∃ r, 0 < r ∧ u r = G * v r := by
-    intro hc0
-    by_cases hne : {x : ℝ | 0 < x ∧ u x = 0}.Nonempty
-    · have hbu : BddAbove {x : ℝ | 0 < x ∧ u x = 0} := ⟨2 * Real.sqrt c, fun x hx => by
-        by_contra h; exact hfar x (not_le.mp h).le hx.2⟩
-      set x₁ := sSup {x : ℝ | 0 < x ∧ u x = 0}
-      obtain ⟨z, hz⟩ := hne
-      have hz1 : z ≤ x₁ := le_csSup hbu hz
-      have hcl : IsClosed {x : ℝ | u x = 0} :=
-        isClosed_eq (continuous_iff_continuousAt.mpr fun x => (hu x).continuousAt)
-          continuous_const
-      have hx₁ : u x₁ = 0 :=
-        (closure_minimal (s := {x : ℝ | 0 < x ∧ u x = 0}) (fun x hx => hx.2) hcl)
-          (csSup_mem_closure ⟨z, hz⟩ hbu)
-      obtain ⟨r, hr, hr0⟩ := exists_root_of_zero hw hG hu hv hW hlim hx₁ fun x hx h0 =>
-        absurd (le_csSup hbu ⟨hz.1.trans (hz1.trans_lt hx), h0⟩) (not_le.mpr hx)
-      exact ⟨r, hz.1.trans (hz1.trans_lt hr), hr0⟩
-    · have hpos : ∀ x, 0 < x → u x ≠ 0 := fun x hx h0 => hne ⟨x, hx, h0⟩
-      by_cases h0 : u 0 = 0
-      · obtain ⟨r, hr, hr0⟩ := exists_root_of_zero hw hG hu hv hW hlim h0 hpos
-        exact ⟨r, hr, hr0⟩
-      · have hne0 : ∀ x, 0 ≤ x → u x ≠ 0 := fun x hx => by
-          rcases hx.eq_or_lt with h | h
-          · rw [← h]; exact h0
-          · exact hpos x h
-        have hc32 : c < 3/2 := by
-          by_contra hc32
-          push Not at hc32
-          set n := ⌊(c + 1/2) / 2⌋₊ with hn
-          have hn1 : (n:ℝ) ≤ (c + 1/2) / 2 := Nat.floor_le (by linarith)
-          have hn2 : (c + 1/2) / 2 < n + 1 := Nat.lt_floor_add_one _
-          rcases hn1.eq_or_lt with he | hlt
-          · apply h0
-            rw [hu0, show π * s = (n:ℝ) * π by rw [hs, he]; ring, Real.sin_nat_mul_pi,
-              mul_zero]
-          · have hn0 : 0 < n := by
-              have : (0:ℝ) < n := by linarith
-              exact_mod_cast this
-            obtain ⟨-, hcard⟩ :=
-                parabolicCylinderU_positive_zero_count (a := -c) n hn0 (by linarith)
-              (by linarith)
-            have hnon : ({x : ℝ | 0 < x ∧ parabolicCylinderU ((-c:ℝ):ℂ) x = 0} : Set ℝ).Nonempty :=
-              Set.nonempty_of_ncard_ne_zero (by omega)
-            obtain ⟨x, hx, hx0⟩ := hnon
-            exact hpos x hx (by
-              rw [hudef]; simp only
-              rw [show ((-c:ℝ):ℂ) = a from rfl] at hx0
-              rw [hx0, Complex.zero_re])
-        have hs1 : π / 4 < π * s := by rw [hs]; nlinarith [Real.pi_pos]
-        have hs2 : π * s < π := by rw [hs]; nlinarith [Real.pi_pos]
-        have hsin := Real.sin_pos_of_pos_of_lt_pi (by linarith) hs2
-        have hsc := sin_sub_cos_pos hs1 (by linarith [Real.pi_pos])
-        obtain ⟨r, hr, hr0⟩ := exists_root_of_mul_pos hw hG hu hv hW hlim hne0 (by
-          rw [hu0, hv0, ← mul_sub]; positivity)
-        exact ⟨r, hr, hr0⟩
+  have hex : 0 < c → ∃ r, 0 < r ∧ u r = G * v r := fun hc0 =>
+    exists_pos_root_of_pos hc0 hw hG hu hv hW hlim hfar hK0 hs hu0 hv0
+      fun hc32 h0 => exists_pos_zero_of_three_halves_le hc32 hs hu0 h0
   by_cases hZn : Z.Nonempty
   · obtain ⟨z, hz⟩ := hZn
     have hz1 : z ≤ sSup Z := le_csSup hbdd hz

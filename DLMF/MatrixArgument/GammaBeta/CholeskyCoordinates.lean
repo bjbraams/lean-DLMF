@@ -6,15 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.MatrixArgument.Basic
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import TauCeti.Analysis.Matrix.Sqrt
-public import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-public import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Basic
-public import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Cholesky
-public import TauCeti.LinearAlgebra.Matrix.Triangular
-public import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Congruence
-public import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Integral
-public import ToMathlib.Analysis.SpecialFunctions.Pow
+public import TauCeti.LinearAlgebra.Matrix.Cholesky.Coordinates
+import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Cholesky
+import TauCeti.LinearAlgebra.Matrix.Triangular
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
 # Cholesky coordinates for integrals over positive definite matrices
@@ -43,6 +39,11 @@ namespace DLMF.MatrixArgument
 def choleskyJacobian {m : ℕ} (x : TauCeti.lowerTriangle m → ℝ) : ℝ :=
   2 ^ m * ∏ i : Fin m, x ⟨(i, i), le_rfl⟩ ^ (m - i.1)
 
+/-- The defining formula of `choleskyJacobian`. -/
+theorem choleskyJacobian_def {m : ℕ} (x : TauCeti.lowerTriangle m → ℝ) :
+    choleskyJacobian x =
+      2 ^ m * ∏ i : Fin m, x ⟨(i, i), le_rfl⟩ ^ (m - i.1) := rfl
+
 /-- Transfer of an integral over `Ω` to Cholesky coordinates. -/
 private lemma hasIntegralOn_of_cholesky {m : ℕ} {F : Matrix (Fin m) (Fin m) ℝ → ℂ}
     (hF : Measurable (fun X : SymMatrix m => F X)) {I : ℂ}
@@ -53,7 +54,7 @@ private lemma hasIntegralOn_of_cholesky {m : ℕ} {F : Matrix (Fin m) (Fin m) �
       F (TauCeti.lowerTriangleMatrix m x * (TauCeti.lowerTriangleMatrix m x)ᵀ) = I) :
     HasIntegralOn (posDefCone m) F I := by
   refine ⟨⟨hF.aestronglyMeasurable, ?_⟩, ?_⟩
-  · rw [hasFiniteIntegral_iff_enorm]
+  · rw [hasFiniteIntegral_iff_eNorm]
     have h := TauCeti.setLIntegral_posDef_symmetricLebesgue m
       (fun X : SymMatrix m => ‖F X‖ₑ)
     change ∫⁻ X in {A : SymMatrix m | (A : Matrix (Fin m) (Fin m) ℝ).PosDef}, ‖F X‖ₑ
@@ -66,9 +67,9 @@ private lemma hasIntegralOn_of_cholesky {m : ℕ} {F : Matrix (Fin m) (Fin m) �
       exact mul_nonneg (by positivity)
         (Finset.prod_nonneg fun i _ =>
           pow_nonneg ((TauCeti.mem_posDiagLowerRegion m).mp hx i).le _)
-    rw [enorm_mul, TauCeti.choleskyJacobianDensity_def,
-        ← enorm_norm (((choleskyJacobian x : ℝ) : ℂ)),
-      Complex.norm_real, enorm_norm, Real.enorm_of_nonneg hj, TauCeti.coe_lowerTriangleGram,
+    rw [eNorm_mul, TauCeti.choleskyJacobianDensity_def,
+        ← eNorm_norm (((choleskyJacobian x : ℝ) : ℂ)),
+      Complex.norm_real, eNorm_norm, Real.eNorm_of_nonneg hj, TauCeti.coe_lowerTriangleGram,
       choleskyJacobian]
   · rw [← hI]
     change ∫ X in {A : SymMatrix m | (A : Matrix (Fin m) (Fin m) ℝ).PosDef}, F X
@@ -112,8 +113,14 @@ def choleskyDiagFactor (c : ℂ) (t : ℝ) : ℂ :=
   (Ioi (0 : ℝ)).indicator
     (fun t : ℝ => ((2 * t : ℝ) : ℂ) * ((Real.exp (-t ^ 2) : ℂ) * ((t ^ 2 : ℝ) : ℂ) ^ (c - 1))) t
 
-/-- Integrability of the indicated kernel:
-`Integrable (choleskyDiagFactor c) ∧ ∫ t, choleskyDiagFactor c t = Complex.Gamma c`. -/
+/-- The defining formula of `choleskyDiagFactor`. -/
+theorem choleskyDiagFactor_def (c : ℂ) (t : ℝ) :
+    choleskyDiagFactor c t =
+      (Ioi (0 : ℝ)).indicator
+        (fun t : ℝ => ((2 * t : ℝ) : ℂ) * ((Real.exp (-t ^ 2) : ℂ) * ((t ^ 2 : ℝ) : ℂ) ^ (c - 1))) t
+    := rfl
+
+/-- For `ℜc > 0` the diagonal Cholesky factor is integrable with integral `Γ(c)`. -/
 private lemma integrable_and_integral_choleskyDiagFactor {c : ℂ} (hc : 0 < c.re) :
     Integrable (choleskyDiagFactor c) ∧ ∫ t, choleskyDiagFactor c t = Complex.Gamma c := by
   have hcongr : EqOn (fun t : ℝ => ((2 * t : ℝ) : ℂ) * ((Real.exp (-t ^ 2) : ℂ) *
@@ -145,8 +152,7 @@ private lemma integrable_and_integral_exp_neg_sq :
   simp only [neg_mul, one_mul, div_one] at h1 h2
   exact ⟨h1.ofReal, by rw [integral_complex_ofReal, h2]⟩
 
-/-- Estimate under the stated parameter and domain assumptions: `∑ j : Fin m, (if i ≤ j then s j -
-(if h : j.1 + 1 < m then s ⟨j.1 + 1, h⟩ else p) else 0) = s i - p`. -/
+/-- Telescoping: `∑_{j ≥ i} (s_j - s_{j+1}) = s_i - p` with `s_{m+1} = p`. -/
 private lemma sum_ite_sub_succ_eq_sub {m : ℕ} (s : Fin m → ℂ) (p : ℂ) (i : Fin m) :
     ∑ j : Fin m, (if i ≤ j then s j - (if h : j.1 + 1 < m then s ⟨j.1 + 1, h⟩ else p) else 0)
       = s i - p := by
@@ -175,11 +181,22 @@ private lemma sum_ite_sub_succ_eq_sub {m : ℕ} (s : Fin m → ℂ) (p : ℂ) (i
 def multivariateGammaVecExponent {m : ℕ} (s : Fin m → ℂ) (j : Fin m) : ℂ :=
   s j - if h : j.1 + 1 < m then s ⟨j.1 + 1, h⟩ else ((m : ℂ) + 1) / 2
 
+/-- The defining formula of `multivariateGammaVecExponent`. -/
+theorem multivariateGammaVecExponent_def {m : ℕ} (s : Fin m → ℂ) (j : Fin m) :
+    multivariateGammaVecExponent s j =
+      s j - if h : j.1 + 1 < m then s ⟨j.1 + 1, h⟩ else ((m : ℂ) + 1) / 2 := rfl
+
 /-- The integrand of 35.3.2. -/
 @[expose]
 def multivariateGammaVecIntegrand {m : ℕ} (s : Fin m → ℂ) (X : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
   (expTrace (-X) : ℂ) * ∏ j : Fin m,
       ((leadingMinor X (j.1 + 1) : ℝ) : ℂ) ^ (multivariateGammaVecExponent s j)
+
+/-- The defining formula of `multivariateGammaVecIntegrand`. -/
+theorem multivariateGammaVecIntegrand_def {m : ℕ} (s : Fin m → ℂ) (X : Matrix (Fin m) (Fin m) ℝ) :
+    multivariateGammaVecIntegrand s X =
+      (expTrace (-X) : ℂ) * ∏ j : Fin m,
+        ((leadingMinor X (j.1 + 1) : ℝ) : ℂ) ^ (multivariateGammaVecExponent s j) := rfl
 
 /-- The one-dimensional factors of 35.3.2 in Cholesky coordinates. -/
 @[expose]
@@ -188,10 +205,15 @@ def multivariateGammaVecCholeskyFactor {m : ℕ} (s : Fin m → ℂ)
   if ij.1.1 = ij.1.2 then choleskyDiagFactor (s ij.1.1 - (ij.1.1 : ℂ) / 2) t
   else ((Real.exp (-t ^ 2) : ℝ) : ℂ)
 
-/-- Identity under the stated parameter and domain assumptions: `(TauCeti.posDiagLowerRegion
-m).indicator (fun x => ((choleskyJacobian x : ℝ) : ℂ) * multivariateGammaVecIntegrand s
-(TauCeti.lowerTriangleMatrix m x * (TauCeti.lowerTriangleMatrix m x)ᵀ)) x = ∏ ij,
-multivariateGammaVecCholeskyFactor s ij (x ij)`. -/
+/-- The defining formula of `multivariateGammaVecCholeskyFactor`. -/
+theorem multivariateGammaVecCholeskyFactor_def {m : ℕ} (s : Fin m → ℂ)
+    (ij : TauCeti.lowerTriangle m) (t : ℝ) :
+    multivariateGammaVecCholeskyFactor s ij t =
+      if ij.1.1 = ij.1.2 then choleskyDiagFactor (s ij.1.1 - (ij.1.1 : ℂ) / 2) t
+        else ((Real.exp (-t ^ 2) : ℝ) : ℂ) := rfl
+
+/-- In Cholesky coordinates the Jacobian times the integrand of 35.3.2 factors into the
+one-dimensional factors `multivariateGammaVecCholeskyFactor`. -/
 private lemma indicator_choleskyJacobian_mul_integrand_eq_prod {m : ℕ} (s : Fin m → ℂ)
     (x : TauCeti.lowerTriangle m → ℝ) :
     (TauCeti.posDiagLowerRegion m).indicator (fun x => ((choleskyJacobian x : ℝ) : ℂ) *
@@ -286,8 +308,7 @@ private lemma indicator_choleskyJacobian_mul_integrand_eq_prod {m : ℕ} (s : Fi
     exact Set.indicator_of_notMem (show
       x (⟨(i, i), le_rfl⟩ : TauCeti.lowerTriangle m) ∉ Set.Ioi 0 by simpa using hi) _
 
-/-- Identity under the stated parameter and domain assumptions: `∏ i : Fin m, ((Real.sqrt Real.pi
-: ℝ) : ℂ) ^ (i : ℕ) = (Real.pi : ℂ) ^ (((m : ℂ) * ((m : ℂ) - 1)) / 4)`. -/
+/-- `∏_{i<m} (√π)^i = π^{m(m-1)/4}`. -/
 private lemma prod_sqrt_pi_pow (m : ℕ) :
     ∏ i : Fin m, ((Real.sqrt Real.pi : ℝ) : ℂ) ^ (i : ℕ) =
       (Real.pi : ℂ) ^ (((m : ℂ) * ((m : ℂ) - 1)) / 4) := by

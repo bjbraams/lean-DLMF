@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.Addition
-public import DLMFMathlib.Analysis.Calculus.Deriv.InjOn
-public import DLMFMathlib.MeasureTheory.Function.JacobianSqrt
+public import DLMF.Weierstrass.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
+import DLMF.Weierstrass.Addition.AdditionAndDuplication
+import DLMF.Weierstrass.DifferentialEquations
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # `℘` along real paths
@@ -51,7 +54,7 @@ theorem hasDerivAt_re_weierstrassP_comp {γ : ℝ → ℂ} {v : ℂ} (hv : ‖v�
           (H.weierstrassP (γ t) - H.e 3)‖ := by
   obtain ⟨h1, h2⟩ := hL t ht
   have hF : HasDerivAt (fun s => H.weierstrassP (γ s)) (H.derivWeierstrassP (γ t) * v) t :=
-    (hasDerivAt_weierstrassP H.periodPair h1).comp t (hγ t)
+    (H.periodPair.hasDerivAt_weierstrassP h1).comp t (hγ t)
   set D := H.derivWeierstrassP (γ t) * v with hD
   have hre : HasDerivAt (fun s => (H.weierstrassP (γ s)).re) D.re t := by
     exact (Complex.reCLM.hasFDerivAt).comp_hasDerivAt t hF
@@ -82,7 +85,7 @@ theorem hasDerivAt_re_weierstrassP_comp {γ : ℝ → ℂ} {v : ℂ} (hv : ‖v�
 theorem continuousAt_re_weierstrassP_comp {γ : ℝ → ℂ} {v : ℂ} (hγ : ∀ t, HasDerivAt γ v t)
     {t : ℝ} (ht : γ t ∉ H.lattice) : ContinuousAt (fun s => (H.weierstrassP (γ s)).re) t :=
   Complex.continuous_re.continuousAt.comp
-    ((hasDerivAt_weierstrassP H.periodPair ht).comp t (hγ t)).continuousAt
+    ((H.periodPair.hasDerivAt_weierstrassP ht).comp t (hγ t)).continuousAt
 
 end HalfPeriods
 

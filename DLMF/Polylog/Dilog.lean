@@ -7,6 +7,7 @@ module
 
 public import DLMF.Polylog.Basic.Dilog
 public import Mathlib.NumberTheory.Real.GoldenRatio
+import DLMF.Polylog.Basic.Series
 
 /-!
 # Functional equations of the real dilogarithm (Duverney §8.1.2; DLMF §25.12(i))

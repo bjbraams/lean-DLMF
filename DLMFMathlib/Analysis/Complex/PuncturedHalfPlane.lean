@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.Convex
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Complex.Convex
 
 /-!
 # Connected punctured half-planes
@@ -13,7 +14,7 @@ public import Mathlib.Analysis.Complex.Convex
 A right half-plane with the interior point `1` removed is preconnected.
 -/
 
-@[expose] public section
+public section
 
 open Set
 

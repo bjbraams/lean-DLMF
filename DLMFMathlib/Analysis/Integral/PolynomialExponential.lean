@@ -5,10 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
 import TauCeti.MeasureTheory.Integral.Exp.Decay
 
 /-!

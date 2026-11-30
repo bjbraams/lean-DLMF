@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Basic.GeneratingFunctions
-public import DLMF.Elementary.Hyperbolic
+public import DLMF.BernoulliEuler.Basic.Polynomials
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
+import DLMF.Elementary.Hyperbolic.IdentitiesAndSeries
 
 /-!
 # Euler numbers and polynomials: generating functions on the full disc
@@ -17,8 +19,8 @@ on DLMF's full discs. The other results of §24.2 are in
 
 ## Main results
 
-* `hasSum_eulerNumber_mul_pow_div'`: `sech t = ∑ Eₙ tⁿ/n!` on the full disc `|t| < π/2`
-  (DLMF 24.2.6).
+* `hasSum_eulerNumber_mul_pow_div_of_norm_lt_pi_div_two`: `sech t = ∑ Eₙ tⁿ/n!` on the full
+  disc `|t| < π/2` (DLMF 24.2.6).
 * `hasSum_eulerPolyE_mul_pow_div`: the generating function of the Euler polynomials on the full
   disc `|t| < π` (DLMF 24.2.8).
 
@@ -38,10 +40,10 @@ open scoped Nat Real Topology
 namespace DLMF.BernoulliEuler
 
 /-- **DLMF 24.2.6** on DLMF's full disc: `2eᵗ/(e^{2t} + 1) = sech t = ∑ₙ Eₙ tⁿ/n!` for
-`|t| < π/2`. (The project's `hasSum_eulerNumber_mul_pow_div`, also tagged 24.2.E6, has radius
-`1/2`.) -/
+`|t| < π/2`. This is the DLMF statement; `Polynomial.hasSum_eulerNumber_mul_pow_div` in
+`DLMFMathlib.NumberTheory.EulerNumbers`, also tagged 24.2.E6, is the weaker form on `|t| < 1/2`. -/
 @[dlmf 24.2.E6]
-theorem hasSum_eulerNumber_mul_pow_div' {t : ℂ} (ht : ‖t‖ < π / 2) :
+theorem hasSum_eulerNumber_mul_pow_div_of_norm_lt_pi_div_two {t : ℂ} (ht : ‖t‖ < π / 2) :
     HasSum (fun n : ℕ => (eulerNumber n : ℂ) * t ^ n / n !)
       (2 * Complex.exp t / (Complex.exp (2 * t) + 1)) := by
   have hval : 2 * Complex.exp t / (Complex.exp (2 * t) + 1) = DLMF.Elementary.sech t := by
@@ -81,9 +83,9 @@ theorem hasSum_eulerPolyE_mul_pow_div (x : ℂ) {t : ℂ} (ht : ‖t‖ < π) :
       Summable (fun n => ((eulerNumber n : ℂ) / 2 ^ n / n !) * z ^ n) := by
     intro z hz
     have hz2 : ‖z / 2‖ < π / 2 := by rw [norm_div, Complex.norm_two]; linarith
-    exact ((hasSum_eulerNumber_mul_pow_div' hz2).congr_fun fun n => by
+    exact ((hasSum_eulerNumber_mul_pow_div_of_norm_lt_pi_div_two hz2).congr_fun fun n => by
       rw [div_pow]; ring).summable
-  have hE := hasSum_eulerNumber_mul_pow_div' ht2
+  have hE := hasSum_eulerNumber_mul_pow_div_of_norm_lt_pi_div_two ht2
   have hE' : HasSum (fun n : ℕ => ((eulerNumber n : ℂ) / 2 ^ n) * t ^ n / n !)
       (2 * Complex.exp (t / 2) / (Complex.exp (2 * (t / 2)) + 1)) :=
     hE.congr_fun fun n => by rw [div_pow]; ring

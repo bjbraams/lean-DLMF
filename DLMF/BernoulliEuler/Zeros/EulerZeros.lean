@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Zeros.ZeroLimits
+public import DLMF.BernoulliEuler.Zeros.RealZeros
+import DLMF.BernoulliEuler.Zeros.ZeroLimits
+import DLMF.BernoulliEuler.Series
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Real zeros of Euler polynomials
@@ -21,8 +24,8 @@ statements of DLMF §24.12(iv).
 * `eulerRealZero_two_bounds_three`, `eulerRealZero_two_bounds_one`: bounds for `y_2^{(n)}`
   (DLMF 24.12.9, 24.12.10).
 * `tendsto_eulerRealZero_odd`: `y_m^{(n)} → m - 1/2` through odd `n` (DLMF 24.12.11, corrected).
-* `bernoulli_separable`: `Bₙ(x)` has no multiple zeros, for every `n ≥ 0` (stronger than DLMF's
-  `n = 1, 2, …`; `B₀ = 1` is a unit).
+* `bernoulli_separable`, `bernoulli_separable'`: `Bₙ(x)` has no multiple zeros, for `n ≥ 1`
+  (DLMF) and for every `n ≥ 0` (`B₀ = 1` is a unit).
 * `euler_five`, `euler_separable_iff`: `E₅(x) = (x - 1/2)(x² - x - 1)²` is the only Euler
   polynomial with multiple zeros.
 
@@ -477,11 +480,19 @@ theorem tendsto_eulerRealZero_odd {m : ℕ} (hm : 1 ≤ m) :
 
 /-! ### §24.12(iv) Multiple zeros -/
 
-/-- DLMF §24.12(iv): `Bₙ(x)` has no multiple zeros (Brillhart 1969). Stated for all `n ≥ 0`
-(stronger than DLMF's `n = 1, 2, …`; `B₀ = 1`). -/
+/-- DLMF §24.12(iv): for `n = 1, 2, …` the Bernoulli polynomial `Bₙ(x)` has no multiple zeros
+(Brillhart 1969). -/
 @[dlmf 24.12.iv]
-theorem bernoulli_separable (n : ℕ) : (Polynomial.bernoulli n).Separable := by
+theorem bernoulli_separable {n : ℕ} (hn : 1 ≤ n) : (Polynomial.bernoulli n).Separable := by
   sorry
+
+/-- DLMF §24.12(iv) for every `n ≥ 0`: `Bₙ(x)` has no multiple zeros. This is stronger than
+DLMF, which assumes `n ≥ 1`; at `n = 0`, `B₀ = 1` is a unit. -/
+@[dlmf 24.12.iv "stronger than DLMF: n = 0 included"]
+theorem bernoulli_separable' (n : ℕ) : (Polynomial.bernoulli n).Separable := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  · exact bernoulli_separable hn
 
 /-- DLMF §24.12(iv): `E₅(x) = (x - 1/2)(x² - x - 1)²`. -/
 @[dlmf 24.12.iv]

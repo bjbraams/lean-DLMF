@@ -6,9 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Airy.SquareTools
-public import DLMF.Gamma.MellinBarnes
-public import DLMFMathlib.Analysis.MellinParseval
-public import DLMFMathlib.Analysis.Fourier.HyperbolicSecantLog
+public import DLMF.Airy.Scorer.Representations
+import DLMF.Gamma.MellinBarnes
+import DLMFMathlib.Analysis.MellinParseval
+import DLMFMathlib.Analysis.Fourier.HyperbolicSecantLog
+import DLMF.Airy.Zeros.RealAndAi
+import DLMF.Airy.ModulusTools
+import DLMFMathlib.Analysis.ODE.SymmetricSquare
+import DLMF.Gamma.VerticalBounds
+import DLMFMathlib.Analysis.Fourier.HorizontalStrip
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Airy.Basic.Properties
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Products of Airy functions (DLMF §9.11)
@@ -615,11 +624,6 @@ theorem tendsto_airyAiDeriv_div_airyBiDeriv :
   field_simp at hW
   linear_combination hW
 
-/-- `arctan(1/√3) = π/6`. -/
-theorem arctan_recip_sqrt_three : Real.arctan (1 / Real.sqrt 3) = π / 6 := by
-  rw [← Real.tan_pi_div_six,
-      Real.arctan_tan (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])]
-
 /-- `Ai(0)/Bi(0) = 1/√3`. -/
 theorem RealRemainders.zero_ratio : DLMF.Airy.Real.airyAi 0 / DLMF.Airy.Real.airyBi 0 = 1 /
     Real.sqrt 3 := by
@@ -719,8 +723,8 @@ theorem airy_modulus_reciprocal_integrals  :
     (fun x hx => div_nonneg (le_of_lt hx) (airyDerivModulusSq_pos x).le)
     (by simpa [Real.arctan_zero] using
       ((Real.continuous_arctan.tendsto 0).comp tendsto_airyAiDeriv_div_airyBiDeriv).const_mul π)
-  rw [i1, i2, RealRemainders.zero_ratio, airyDerivReal_zero_ratio, Real.arctan_neg,
-    arctan_recip_sqrt_three]
+  rw [i1, i2, RealRemainders.zero_ratio, airyDerivReal_zero_ratio, Real.arctan_neg, one_div,
+    Real.arctan_inv_sqrt_three]
   constructor <;> push_cast <;> ring
 
 end DLMF.Airy

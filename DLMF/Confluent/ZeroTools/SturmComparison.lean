@@ -5,12 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.AsymptoticConsequences
-public import DLMF.Confluent.CoulombIrregular
-public import DLMF.OrthogonalPolynomials.ClassicalInstances
 public import DLMFMathlib.Analysis.ODE.SturmComparison
-public import DLMFMathlib.Analysis.ODE.SturmCount
-public import DLMFMathlib.Analysis.ODE.SturmDeformation
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import DLMFMathlib.Analysis.ODE.SturmCount
+import DLMFMathlib.Analysis.ODE.SturmDeformation
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.InnerProductSpace.Basic
+import DLMFMathlib.Analysis.Calculus.Deriv.Sign
 
 /-!
 # Sturm comparisons for Tricomi zero counts
@@ -118,19 +120,8 @@ theorem KummerUZeroCount.nonneg_right {f : ℝ → ℝ} {a b : ℝ} (hc : Contin
 /-- A continuous function without zeros on an order-connected set has constant sign there. -/
 theorem KummerUZeroCount.constant_sign {f : ℝ → ℝ} {s : Set ℝ} (hs : s.OrdConnected)
     (hc : ContinuousOn f s)
-    (hne : ∀ x ∈ s, f x ≠ 0) : (∀ x ∈ s, 0 < f x) ∨ (∀ x ∈ s, f x < 0) := by
-  by_contra h
-  push Not at h
-  obtain ⟨⟨x₁, hx₁, h₁⟩, ⟨x₂, hx₂, h₂⟩⟩ := h
-  have h₁' : f x₁ < 0 := lt_of_le_of_ne h₁ (hne x₁ hx₁)
-  have h₂' : 0 < f x₂ := lt_of_le_of_ne h₂ (hne x₂ hx₂).symm
-  rcases le_total x₁ x₂ with hle | hle
-  · obtain ⟨c, hc', hc0⟩ := intermediate_value_Icc hle (hc.mono (hs.out hx₁ hx₂))
-      ⟨h₁'.le, h₂'.le⟩
-    exact hne c (hs.out hx₁ hx₂ hc') hc0
-  · obtain ⟨c, hc', hc0⟩ := intermediate_value_Icc' hle (hc.mono (hs.out hx₂ hx₁))
-      ⟨h₁'.le, h₂'.le⟩
-    exact hne c (hs.out hx₂ hx₁ hc') hc0
+    (hne : ∀ x ∈ s, f x ≠ 0) : (∀ x ∈ s, 0 < f x) ∨ (∀ x ∈ s, f x < 0) :=
+  ContinuousOn.pos_or_neg_of_ne_zero hs hc hne
 
 /-- **Divergence of a ratio at `∞`.** If `u > 0`, `p u² ≤ K` and the weighted Wronskian
 satisfies `W ≤ -c₀ < 0` on `[s, ∞)`, then `y/u` is unbounded above there. -/
@@ -267,9 +258,9 @@ theorem KummerUZeroCount.between (hy : IsSturmTypeSolutionIoi p qy y y')
   by_contra hcon
   push Not at hcon
   have hsub : Ioo a b ⊆ Ioi (0:ℝ) := fun x hx => ha.trans hx.1
-  rcases KummerUZeroCount.constant_sign ordConnected_Ioo (hy.continuousOn hsub) hyne
+  rcases (hy.continuousOn hsub).pos_or_neg_of_ne_zero ordConnected_Ioo hyne
       with hy1 | hy1 <;>
-  rcases KummerUZeroCount.constant_sign ordConnected_Ioo (hu.continuousOn hsub) hcon with hu1 | hu1
+  rcases (hu.continuousOn hsub).pos_or_neg_of_ne_zero ordConnected_Ioo hcon with hu1 | hu1
   · exact KummerUZeroCount.between_core hp hy hu hq ha hab ya yb hy1 hu1
   · exact KummerUZeroCount.between_core hp hy hu.neg hq ha hab ya yb hy1 fun x hx =>
         neg_pos.mpr (hu1 x hx)
@@ -350,9 +341,9 @@ theorem KummerUZeroCount.upper_right (hy : IsSturmTypeSolutionIoi p qy y y')
     rw [abs_neg]; exact hC x hx
   have hCn3 : ∀ x ∈ Ioi s₀, |-y x| ≤ C * |-u x| := fun x hx => by
     rw [abs_neg, abs_neg]; exact hC x hx
-  rcases KummerUZeroCount.constant_sign ordConnected_Ioi (hy.continuousOn hsub) hyne
+  rcases (hy.continuousOn hsub).pos_or_neg_of_ne_zero ordConnected_Ioi hyne
       with hy1 | hy1 <;>
-  rcases KummerUZeroCount.constant_sign ordConnected_Ioi (hu.continuousOn hsub) hcon with hu1 | hu1
+  rcases (hu.continuousOn hsub).pos_or_neg_of_ne_zero ordConnected_Ioi hcon with hu1 | hu1
   · exact key _ _ _ _ hy hu yz hy1 hu1 hC hb
   · exact key _ _ _ _ hy hu.neg yz hy1 (fun x hx => neg_pos.mpr (hu1 x hx)) hCn2 hb'
   · exact key _ _ _ _ hy.neg hu (by simp [yz]) (fun x hx => neg_pos.mpr (hy1 x hx)) hu1 hCn1 hb
@@ -502,9 +493,9 @@ theorem KummerUZeroCount.lower_right (hy : IsSturmTypeSolutionIoi p qy y y')
   push Not at hcon
   have hsub : Ioi z ⊆ Ioi (0:ℝ) := fun x hx => hz.trans hx
   have wz' : (fun x => -w x) z = 0 := by simp [wz]
-  rcases KummerUZeroCount.constant_sign ordConnected_Ioi (hy.continuousOn hsub) hcon
+  rcases (hy.continuousOn hsub).pos_or_neg_of_ne_zero ordConnected_Ioi hcon
       with hy1 | hy1 <;>
-  rcases KummerUZeroCount.constant_sign ordConnected_Ioi (hw.continuousOn hsub) hwne with hu1 | hu1
+  rcases (hw.continuousOn hsub).pos_or_neg_of_ne_zero ordConnected_Ioi hwne with hu1 | hu1
   · exact KummerUZeroCount.lower_right_core hp hy hw hq hz hK wz hy1 hu1 hb
   · exact KummerUZeroCount.lower_right_core hp hy hw.neg hq hz hK wz' hy1
         (fun x hx => neg_pos.mpr (hu1 x hx))
@@ -528,9 +519,9 @@ theorem KummerUZeroCount.lower_left (hy : IsSturmTypeSolutionIoi p qy y y')
   push Not at hcon
   have hsub : Ioo 0 z ⊆ Ioi (0:ℝ) := fun x hx => hx.1
   have wz' : (fun x => -w x) z = 0 := by simp [wz]
-  rcases KummerUZeroCount.constant_sign ordConnected_Ioo (hy.continuousOn hsub) hcon
+  rcases (hy.continuousOn hsub).pos_or_neg_of_ne_zero ordConnected_Ioo hcon
       with hy1 | hy1 <;>
-  rcases KummerUZeroCount.constant_sign ordConnected_Ioo (hw.continuousOn hsub) hwne with hu1 | hu1
+  rcases (hw.continuousOn hsub).pos_or_neg_of_ne_zero ordConnected_Ioo hwne with hu1 | hu1
   · exact KummerUZeroCount.lower_left_core hp hy hw hq hz hs₀ hK wz hy1 hu1 hb
   · exact KummerUZeroCount.lower_left_core hp hy hw.neg hq hz hs₀ hK wz' hy1
       (fun x hx => neg_pos.mpr (hu1 x hx)) (KummerUZeroCount.neg_sq_bound hb)
@@ -552,9 +543,9 @@ theorem KummerUZeroCount.lower_whole (hy : IsSturmTypeSolutionIoi p qy y y')
     ∃ c ∈ Ioi 0, y c = 0 := by
   by_contra hcon
   push Not at hcon
-  rcases KummerUZeroCount.constant_sign ordConnected_Ioi (hy.continuousOn subset_rfl) hcon
+  rcases (hy.continuousOn subset_rfl).pos_or_neg_of_ne_zero ordConnected_Ioi hcon
       with hy1 | hy1 <;>
-  rcases KummerUZeroCount.constant_sign ordConnected_Ioi (hw.continuousOn subset_rfl)
+  rcases (hw.continuousOn subset_rfl).pos_or_neg_of_ne_zero ordConnected_Ioi
       hwne with hu1 | hu1
   · exact KummerUZeroCount.lower_whole_core hp hy hw hq hs₀' hK hy1 hu1 hb hb'
   · exact KummerUZeroCount.lower_whole_core hp hy hw.neg hq hs₀' hK hy1

@@ -41,6 +41,11 @@ when `g₂³ = 27g₃²`). Used to define the invariants form of the Weierstrass
 def periodPairOfInvariants (g₂ g₃ : ℂ) : PeriodPair :=
   Classical.epsilon fun L : PeriodPair ↦ L.g₂ = g₂ ∧ L.g₃ = g₃
 
+/-- The defining equation of `periodPairOfInvariants`. -/
+theorem periodPairOfInvariants_def (g₂ g₃ : ℂ) :
+    periodPairOfInvariants g₂ g₃ =
+      Classical.epsilon fun L : PeriodPair ↦ L.g₂ = g₂ ∧ L.g₃ = g₃ := rfl
+
 /-- `℘(z; g₂, g₃)` (DLMF 23.3.8): `℘(z|𝕃)` for the lattice with invariants `g₂, g₃`; DLMF
 assumes `g₂³ ≠ 27g₃²`. -/
 @[expose,
@@ -52,10 +57,18 @@ def weierstrassPInvariants (g₂ g₃ z : ℂ) : ℂ := ℘[periodPairOfInvarian
   dlmf 23.3.i]
 def weierstrassZetaInvariants (g₂ g₃ z : ℂ) : ℂ := weierstrassZeta (periodPairOfInvariants g₂ g₃) z
 
+/-- The defining equation of `weierstrassZetaInvariants`. -/
+theorem weierstrassZetaInvariants_def (g₂ g₃ z : ℂ) :
+    weierstrassZetaInvariants g₂ g₃ z = weierstrassZeta (periodPairOfInvariants g₂ g₃) z := rfl
+
 /-- `σ(z; g₂, g₃)` (DLMF §23.3(i)). -/
 @[expose,
   dlmf 23.3.i]
 def weierstrassSigmaInvariants (g₂ g₃ z : ℂ) : ℂ :=
   weierstrassSigma (periodPairOfInvariants g₂ g₃) z
+
+/-- The defining equation of `weierstrassSigmaInvariants`. -/
+theorem weierstrassSigmaInvariants_def (g₂ g₃ z : ℂ) :
+    weierstrassSigmaInvariants g₂ g₃ z = weierstrassSigma (periodPairOfInvariants g₂ g₃) z := rfl
 
 end DLMF.Weierstrass

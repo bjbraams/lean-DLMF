@@ -5,11 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.VerticalBounds
-public import DLMF.Gamma.BetaFunction
-public import Mathlib.Analysis.MellinInversion
-public import DLMFMathlib.Analysis.Complex.BarnesResidue
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.MellinTransform
+import DLMF.Gamma.VerticalBounds
+import Mathlib.Analysis.MellinInversion
+import DLMFMathlib.Analysis.Complex.BarnesResidue
 import DLMF.Gamma.RecipGammaDeriv
+import DLMF.Gamma.BetaFunction.ParameterIntegrals
+import Mathlib.Analysis.Complex.Liouville
 
 /-!
 # The basic Mellin–Barnes integral
@@ -300,7 +303,7 @@ theorem differentiable_integral_mul_recip_Gamma {A : ℝ → ℂ} (hA : Continuo
   intro c₀
   obtain ⟨D, L, hD⟩ := exists_norm_recip_Gamma_disc_le c₀ σ
   set g : ℂ → ℂ := fun s => (Gamma s)⁻¹
-  have hg : Differentiable ℂ g := differentiable_recip_Gamma
+  have hg : Differentiable ℂ g := Complex.differentiable_one_div_Gamma
   set F : ℂ → ℝ → ℂ := fun c y => A y * g (c + σ + I * y) with hF
   set F' : ℂ → ℝ → ℂ := fun c y => A y * deriv g (c + σ + I * y) with hF'
   set bound : ℝ → ℝ := fun y => C * D * ((1 + |y|) ^ (K + L) * Real.exp (-(π / 2 * |y|)))

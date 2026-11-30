@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Asymptotics
+public import DLMF.Confluent.Asymptotics.LargeArgument
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.Continuation
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Gamma.MellinBarnes
+import DLMF.Confluent.Regularized
 
 /-!
 # Decay of Kummer's function on the negative real axis
@@ -60,7 +66,7 @@ the exponential series is exponentially small): for all complex `a, b`, as `t �
 theorem hasAsymptoticExpansion_regularizedHGFun_neg (a b : ℂ) :
     HasAsymptoticExpansion atTop (fun (n : ℕ) (t : ℝ) => (t : ℂ) ^ (-a - n))
       (kummerCoeff (b - a) b) (fun t : ℝ => regularizedHGFun {a} {b} (-(t : ℂ))) := by
-  have h := (hasAsymptoticExpansion_regularizedConfluent (b - a) b).mul_left
+  have h := (hasAsymptoticExpansion_regularizedConfluent (b - a) b).smul_left
     (fun t : ℝ => exp (-(t : ℂ)))
   refine (h.congr_scale fun n => Eventually.of_forall fun t => ?_).congr'
     (Eventually.of_forall fun t => ?_)
@@ -113,7 +119,7 @@ theorem isBigO_regularizedHGFun_neg (a b : ℂ) :
 theorem tendsto_cpow_mul_regularizedHGFun_neg (a b : ℂ) :
     Tendsto (fun t : ℝ => (t : ℂ) ^ a * regularizedHGFun {a} {b} (-(t : ℂ))) atTop
       (𝓝 (Gamma (b - a))⁻¹) := by
-  have h := ((hasAsymptoticExpansion_regularizedHGFun_neg a b).mul_left
+  have h := ((hasAsymptoticExpansion_regularizedHGFun_neg a b).smul_left
     (fun t : ℝ => (t : ℂ) ^ a)) 1
   simp only [Finset.range_one, Finset.sum_singleton, Nat.cast_zero, sub_zero, kummerCoeff_zero,
     smul_eq_mul, Nat.cast_one] at h

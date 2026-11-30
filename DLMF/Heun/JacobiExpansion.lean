@@ -7,10 +7,6 @@ module
 
 public import DLMF.Heun.Basic.Definitions
 public import DLMFMathlib.Analysis.Complex.Joukowski
-public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Jacobi-polynomial expansions for Heun's equation
@@ -39,6 +35,13 @@ def upperCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
     -((n : ℂ) + c + d - 1) * (n + c) /
       ((2 * n + c + d - 1) * (2 * n + c + d))
 
+/-- The defining formula of `upperCoefficient`. -/
+theorem upperCoefficient_def (c d : ℂ) (n : ℕ) :
+    upperCoefficient c d n =
+      if n = 0 then -c / (c + d) else
+        -((n : ℂ) + c + d - 1) * (n + c) /
+          ((2 * n + c + d - 1) * (2 * n + c + d)) := rfl
+
 /-- Kristensson, (8.10): the diagonal multiplication coefficient. -/
 @[expose]
 def diagonalCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
@@ -46,16 +49,33 @@ def diagonalCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
     1 / 2 + (c + d - 2) * (c - d) /
       (2 * (2 * n + c + d - 2) * (2 * n + c + d))
 
+/-- The defining formula of `diagonalCoefficient`. -/
+theorem diagonalCoefficient_def (c d : ℂ) (n : ℕ) :
+    diagonalCoefficient c d n =
+      if n = 0 then c / (c + d) else
+        1 / 2 + (c + d - 2) * (c - d) /
+          (2 * (2 * n + c + d - 2) * (2 * n + c + d)) := rfl
+
 /-- Kristensson, (8.10): the coefficient of the previous basis polynomial. -/
 @[expose]
 def lowerCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
   if n = 0 then 0 else -((n : ℂ) * (n + d - 1)) /
     ((2 * n + c + d - 1) * (2 * n + c + d - 2))
 
+/-- The defining formula of `lowerCoefficient`. -/
+theorem lowerCoefficient_def (c d : ℂ) (n : ℕ) :
+    lowerCoefficient c d n =
+      if n = 0 then 0 else -((n : ℂ) * (n + d - 1)) /
+        ((2 * n + c + d - 1) * (2 * n + c + d - 2)) := rfl
+
 /-- Kristensson, (8.11): the upper coefficient for `z(z-1) d/dz`. -/
 @[expose]
 def derivativeUpperCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
   (n : ℂ) * upperCoefficient c d n
+
+/-- The defining formula of `derivativeUpperCoefficient`. -/
+theorem derivativeUpperCoefficient_def (c d : ℂ) (n : ℕ) :
+    derivativeUpperCoefficient c d n = (n : ℂ) * upperCoefficient c d n := rfl
 
 /-- Kristensson, (8.11): the diagonal coefficient for `z(z-1) d/dz`. -/
 @[expose]
@@ -63,10 +83,20 @@ def derivativeDiagonalCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
   if n = 0 then 0 else (n : ℂ) * (n + c + d - 1) * (c - d) /
     ((2 * n + c + d - 2) * (2 * n + c + d))
 
+/-- The defining formula of `derivativeDiagonalCoefficient`. -/
+theorem derivativeDiagonalCoefficient_def (c d : ℂ) (n : ℕ) :
+    derivativeDiagonalCoefficient c d n =
+      if n = 0 then 0 else (n : ℂ) * (n + c + d - 1) * (c - d) /
+        ((2 * n + c + d - 2) * (2 * n + c + d)) := rfl
+
 /-- Kristensson, (8.11): the lower coefficient for `z(z-1) d/dz`. -/
 @[expose]
 def derivativeLowerCoefficient (c d : ℂ) (n : ℕ) : ℂ :=
   -((n : ℂ) + c + d - 1) * lowerCoefficient c d n
+
+/-- The defining formula of `derivativeLowerCoefficient`. -/
+theorem derivativeLowerCoefficient_def (c d : ℂ) (n : ℕ) :
+    derivativeLowerCoefficient c d n = -((n : ℂ) + c + d - 1) * lowerCoefficient c d n := rfl
 
 /-- The explicit multiplication coefficients, Kristensson, (8.10). -/
 theorem multiplication_coefficients_def (c d : ℂ) (n : ℕ) :

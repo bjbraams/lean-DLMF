@@ -6,14 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.EulerMaclaurin
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
 # Euler–Maclaurin on arbitrary integer intervals
 
-Andrews, Askey and Roy, *Special Functions*, Theorem D.2.1, pp. 617–620
-(synopsis AAR-D.2.1–D.3.2). Differentiability is required only on the closed
+Andrews, Askey and Roy, *Special Functions*, Theorem D.2.1, pp. 617–620.
+Differentiability is required only on the closed
 integration interval. Within derivatives give the appropriate one-sided values
 at its endpoints, without assumptions on the function outside the interval.
 
@@ -245,7 +243,7 @@ theorem sum_bernoulli_boundary_odd_eq {𝕜 V : Type*} [Field 𝕜] [CharZero �
 
 /-- Euler–Maclaurin summation over the integer interval `(m,n]`, with the exact
 periodic-Bernoulli remainder. Andrews–Askey–Roy, *Special Functions*,
-Theorem D.2.1, pp. 617–620 (synopsis AAR-D.2.1–D.3.2). The convention is `B₁=-1/2`. -/
+Theorem D.2.1, pp. 617–620. The convention is `B₁=-1/2`. -/
 theorem sum_Ioc_eq_integral_add_bernoulli {m n : ℤ} (hmn : m < n)
     {s : ℕ} (hs : 1 ≤ s) {f : ℝ → E}
     (hf : ContDiffOn ℝ s f (Set.Icc (m : ℝ) (n : ℝ))) :
@@ -293,8 +291,8 @@ theorem sum_Ioc_eq_integral_add_bernoulli {m n : ℤ} (hmn : m < n)
 
 /-- The Euler–Maclaurin remainder is bounded by the periodic Bernoulli supremum times
 the `L¹` norm of the highest derivative, divided by `s!`. Andrews–Askey–Roy,
-*Special Functions*, Theorem D.2.1, pp. 617–620
-(synopsis AAR-D.2.1–D.3.2). The periodic function is bounded, so its real supremum
+*Special Functions*, Theorem D.2.1, pp. 617–620.
+The periodic function is bounded, so its real supremum
 is the ordinary finite supremum. -/
 theorem norm_sum_Ioc_sub_integral_sub_bernoulli_le {m n : ℤ} (hmn : m < n)
     {s : ℕ} (hs : 1 ≤ s) {f : ℝ → E}

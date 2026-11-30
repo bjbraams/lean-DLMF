@@ -6,18 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Basic.Riemann
-public import Mathlib.Analysis.Analytic.Order
-public import Mathlib.Analysis.Complex.TaylorSeries
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.Analysis.SpecialFunctions.Log.Monotone
-public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
-public import Mathlib.NumberTheory.Harmonic.Bounds
-public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
-public import Mathlib.NumberTheory.LSeries.Deriv
-public import Mathlib.NumberTheory.LSeries.Dirichlet
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.SpecialFunctions.Log.Monotone
+import Mathlib.NumberTheory.Harmonic.Bounds
 public import Mathlib.NumberTheory.LSeries.HardyZ
 
 /-!
@@ -234,10 +226,22 @@ theorem hasSum_deriv_riemannZeta {s : ℂ} (hs : 1 < s.re) :
 @[expose]
 noncomputable def logPowMulRpowNeg (n : ℕ) (σ x : ℝ) : ℝ := Real.log x ^ n * x ^ (-σ)
 
+/-- The defining formula of `logPowMulRpowNeg`. -/
+theorem logPowMulRpowNeg_def (n : ℕ) (σ x : ℝ) :
+    logPowMulRpowNeg n σ x =
+      Real.log x ^ n * x ^ (-σ) :=
+  rfl
+
 /-- `c_k(σ) = g_σ(k+1) - ∫_{k+1}^{k+2} g_σ`. -/
 @[expose]
 noncomputable def stieltjesIncrement (n : ℕ) (σ : ℝ) (k : ℕ) : ℝ :=
   logPowMulRpowNeg n σ (k + 1) - ∫ x in ((k : ℝ) + 1)..((k : ℝ) + 2), logPowMulRpowNeg n σ x
+
+/-- The defining formula of `stieltjesIncrement`. -/
+theorem stieltjesIncrement_def (n : ℕ) (σ : ℝ) (k : ℕ) :
+    stieltjesIncrement n σ k =
+      logPowMulRpowNeg n σ (k + 1) - ∫ x in ((k : ℝ) + 1)..((k : ℝ) + 2), logPowMulRpowNeg n σ x :=
+  rfl
 
 /-- `(ln x)^m ≤ 4ⁿ n! x^{1/4}` for `x ≥ 1`, `m ≤ n`. -/
 private lemma log_pow_le_mul_rpow {x : ℝ} (hx : 1 ≤ x) {m n : ℕ} (hmn : m ≤ n) :
@@ -465,6 +469,13 @@ private lemma hasSum_stieltjesIncrement (n : ℕ) {σ : ℝ} (hσ1 : 1 < σ) (h�
 @[expose]
 noncomputable def riemannZetaRegular : ℂ → ℂ :=
   Function.update (fun s : ℂ => riemannZeta s - 1 / (s - 1)) 1 (Real.eulerMascheroniConstant : ℂ)
+
+/-- The defining formula of `riemannZetaRegular`. -/
+theorem riemannZetaRegular_def :
+    riemannZetaRegular =
+      Function.update (fun s : ℂ => riemannZeta s - 1 / (s - 1)) 1
+        (Real.eulerMascheroniConstant : ℂ) :=
+  rfl
 
 /-- The regular part of `ζ` at `1` is entire. -/
 lemma differentiable_riemannZetaRegular : Differentiable ℂ riemannZetaRegular := by

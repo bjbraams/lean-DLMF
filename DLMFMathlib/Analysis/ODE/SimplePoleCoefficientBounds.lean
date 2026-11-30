@@ -7,7 +7,6 @@ module
 
 public import DLMFMathlib.Analysis.ODE.SimplePoleCoefficients
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
-public import Mathlib.Analysis.BoundedVariation
 
 /-!
 # Global bounds for analytic simple-pole coefficients
@@ -20,7 +19,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
 Theorem 11.1, pp. 462–463.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 open scoped Real

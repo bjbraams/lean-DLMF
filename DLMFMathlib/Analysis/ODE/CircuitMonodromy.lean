@@ -5,27 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.LinearODEContinuation
 import DLMFMathlib.Analysis.ODE.BallInitialValue
 import DLMFMathlib.Analysis.ODE.FrobeniusExistence
 import DLMFMathlib.Analysis.ODE.FrobeniusMajorants
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import DLMFMathlib.Analysis.ODE.FundamentalPair
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Circuit monodromy of a scalar second-order differential equation
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §2,
-pp. 480–482, synopsis O-13.01. The logarithmic universal cover makes an
+pp. 480–482. The logarithmic universal cover makes an
 actual positive circuit the translation w -> w+2*pi*i. Single-valued analytic
 coefficients on the punctured disc are essential hypotheses.
 

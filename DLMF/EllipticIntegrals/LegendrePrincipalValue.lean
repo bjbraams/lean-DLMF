@@ -5,9 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.LegendreSymmetricForms
-public import DLMF.EllipticIntegrals.SymmetricPrincipalValue
-public import DLMFMathlib.Analysis.Integral.PrincipalValueLevelSets
+public import DLMF.EllipticIntegrals.Symmetric
+public import DLMF.EllipticIntegrals.Basic.Legendre
+import DLMF.EllipticIntegrals.LegendreSymmetricForms
+import DLMF.EllipticIntegrals.SymmetricPrincipalValue
+import DLMFMathlib.Analysis.Integral.PrincipalValueLevelSets
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import DLMFMathlib.Analysis.Integral.PrincipalValueExcision
+import DLMF.EllipticIntegrals.LegendreIdentities
+import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.SymmetricBounds
+import DLMF.Elliptic.ThirdKind
+import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Principal values of Legendre's integral of the third kind
@@ -517,7 +527,7 @@ theorem tendsto_integral_cutoff_completeEllipticPi {k : ℂ} (hk : 1 - k ^ 2 ∈
       refine (show ContinuousAt (fun θ : ℝ => 1 - (α : ℂ) * (Real.sin θ : ℂ) ^ 2) θ
         by fun_prop).inv₀ ?_
       rw [← ofReal_pow, ← ofReal_mul, ← ofReal_one, ← ofReal_sub]
-      exact ofReal_ne_zero.mpr (DLMF.Elliptic.one_sub_mul_sin_sq_pos hα θ).ne'
+      exact ofReal_ne_zero.mpr (TauCeti.one_sub_mul_sin_sq_pos hα θ).ne'
     have hks : 1 - k ^ 2 * (Real.sin (π / 2) : ℂ) ^ 2 ∈ slitPlane := by simpa using hk
     have hroot := continuousOn_one_sub_mul_sin_sq_cpow hpi.le le_rfl hks (-(1 / 2 : ℂ))
     have hi := (intervalIntegrable_iff_integrableOn_Ioc_of_le (μ := volume) hpi.le).mp
@@ -601,8 +611,8 @@ theorem completeEllipticPiOfParameter_ge_add {m α : ℝ} (hm0 : 0 ≤ m) (hm : 
   apply intervalIntegral.integral_mono_on (by positivity)
     (hK.add ((hK.sub hE).const_mul (1 / α)))
     ((DLMF.Elliptic.continuous_piIntegrand hn hm).intervalIntegrable _ _) fun θ _ => ?_
-  have hU := DLMF.Elliptic.one_sub_mul_sin_sq_pos hm θ
-  have hV := DLMF.Elliptic.one_sub_mul_sin_sq_pos hn θ
+  have hU := TauCeti.one_sub_mul_sin_sq_pos hm θ
+  have hV := TauCeti.one_sub_mul_sin_sq_pos hn θ
   have hp : (1 - m * Real.sin θ ^ 2) ^ (1 / 2 : ℝ) =
       (1 - m * Real.sin θ ^ 2) * (1 - m * Real.sin θ ^ 2) ^ (-(1 / 2) : ℝ) := by
     rw [show (1 / 2 : ℝ) = 1 + (-(1 / 2)) by norm_num, Real.rpow_add hU, Real.rpow_one]
@@ -626,7 +636,7 @@ theorem completeEllipticEOfParameter_le_pi_div_two {m : ℝ} (hm0 : 0 ≤ m) (hm
       ∫ θ in (0 : ℝ)..(π / 2), (1 : ℝ) := by
         apply intervalIntegral.integral_mono_on (by positivity) hE intervalIntegrable_const
         intro θ _
-        exact Real.rpow_le_one (DLMF.Elliptic.one_sub_mul_sin_sq_pos hm θ).le
+        exact Real.rpow_le_one (TauCeti.one_sub_mul_sin_sq_pos hm θ).le
           (by nlinarith [sq_nonneg (Real.sin θ)]) (by norm_num)
     _ = π / 2 := by simp
 

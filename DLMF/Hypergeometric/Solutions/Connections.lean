@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Solutions.Logarithmic
+public import DLMF.Hypergeometric.Basic.GaussEquation
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Hypergeometric.Solutions.Logarithmic
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.EulerIntegral
+import Mathlib.Analysis.Complex.AbelLimit
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Connection formulas on intersecting Gauss disks (DLMF 15.10.17–15.10.22)
@@ -584,9 +591,11 @@ theorem zero_first_connection_one_of_not_neg_nat {a b c z : ℂ} (hc : ∀ k : �
   rw [hF, hG1, hG2, oneFirst, oneSecond]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ a b c z = Gamma c * Gamma (c
-- a - b) / (Gamma (c - a) * Gamma (c - b)) * oneFirst a b c z + Gamma c * Gamma (a + b - c) /
-(Gamma a * Gamma b) * oneSecond a b c z`. -/
+/-- Connection of the first solution at `0` to the solutions at `1`, DLMF 15.10.21: for `c` and
+`c - a - b` not integers, `‖z‖ < 1` and `‖1 - z‖ < 1`,
+`₂F₁(a, b; c; z) = Γ(c) Γ(c - a - b)/(Γ(c - a) Γ(c - b)) w₃(z)
++ Γ(c) Γ(a + b - c)/(Γ(a) Γ(b)) w₄(z)`,
+with `w₃ = oneFirst a b c`, `w₄ = oneSecond a b c`. -/
 @[dlmf 15.10.E21]
 theorem zero_first_connection_one {a b c z : ℂ} (hc : ∀ k : ℤ, c ≠ (k : ℂ))
     (he : ∀ k : ℤ, c - a - b ≠ (k : ℂ)) (hz : ‖z‖ < 1) (hw : ‖1 - z‖ < 1) :
@@ -596,9 +605,10 @@ theorem zero_first_connection_one {a b c z : ℂ} (hc : ∀ k : ℤ, c ≠ (k : 
         + b - c) / (Gamma a * Gamma b) * oneSecond a b c z := by
   exact zero_first_connection_one_of_not_neg_nat (not_neg_nat_of_not_int hc) he hz hw
 
-/-- Identity under the stated parameter and domain assumptions: `zeroSecond a b c z = Gamma (2 -
-c) * Gamma (c - a - b) / (Gamma (1 - a) * Gamma (1 - b)) * oneFirst a b c z + Gamma (2 - c) *
-Gamma (a + b - c) / (Gamma (a - c + 1) * Gamma (b - c + 1)) * oneSecond a b c z`. -/
+/-- Connection of the second solution at `0` to the solutions at `1`, DLMF 15.10.22: for `c` and
+`c - a - b` not integers, `‖z‖ < 1` and `‖1 - z‖ < 1`, `zeroSecond a b c z` is
+`Γ(2 - c) Γ(c - a - b)/(Γ(1 - a) Γ(1 - b)) w₃(z)
++ Γ(2 - c) Γ(a + b - c)/(Γ(a - c + 1) Γ(b - c + 1)) w₄(z)`. -/
 @[dlmf 15.10.E22]
 theorem zero_second_connection_one {a b c z : ℂ} (hc : ∀ k : ℤ, c ≠ (k : ℂ))
     (he : ∀ k : ℤ, c - a - b ≠ (k : ℂ)) (hz : ‖z‖ < 1) (hw : ‖1 - z‖ < 1) :
@@ -641,9 +651,11 @@ theorem zero_second_connection_one {a b c z : ℂ} (hc : ∀ k : ℤ, c ≠ (k :
   rw [zeroSecond, key, ← h1, ← h2]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `oneFirst a b c z = Gamma (1 - c)
-* Gamma (a + b - c + 1) / (Gamma (a - c + 1) * Gamma (b - c + 1)) * ₂F₁ a b c z + Gamma (c -
-1) * Gamma (a + b - c + 1) / (Gamma a * Gamma b) * zeroSecond a b c z`. -/
+/-- Connection of the first solution at `1` to the solutions at `0`, DLMF 15.10.17: for `c` and
+`c - a - b` not integers, `‖z‖ < 1` and `‖1 - z‖ < 1`, `oneFirst a b c z` is
+`Γ(1 - c) Γ(a + b - c + 1)/(Γ(a - c + 1) Γ(b - c + 1)) w₁(z)
++ Γ(c - 1) Γ(a + b - c + 1)/(Γ(a) Γ(b)) w₂(z)`, with `w₁ = ₂F₁(a, b; c; ·)` and
+`w₂ = zeroSecond a b c`. -/
 @[dlmf 15.10.E17]
 theorem one_first_connection_zero {a b c z : ℂ} (hc : ∀ k : ℤ, c ≠ (k : ℂ))
     (he : ∀ k : ℤ, c - a - b ≠ (k : ℂ)) (hz : ‖z‖ < 1) (hw : ‖1 - z‖ < 1) :
@@ -668,9 +680,10 @@ theorem one_first_connection_zero {a b c z : ℂ} (hc : ∀ k : ℤ, c ≠ (k : 
   rw [oneFirst, key, h1, h2]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `oneSecond a b c z = Gamma (1 - c)
-* Gamma (c - a - b + 1) / (Gamma (1 - a) * Gamma (1 - b)) * ₂F₁ a b c z + Gamma (c - 1) *
-Gamma (c - a - b + 1) / (Gamma (c - a) * Gamma (c - b)) * zeroSecond a b c z`. -/
+/-- Connection of the second solution at `1` to the solutions at `0`, DLMF 15.10.18: for `c` and
+`c - a - b` not integers, `‖z‖ < 1` and `‖1 - z‖ < 1`, `oneSecond a b c z` is
+`Γ(1 - c) Γ(c - a - b + 1)/(Γ(1 - a) Γ(1 - b)) w₁(z)
++ Γ(c - 1) Γ(c - a - b + 1)/(Γ(c - a) Γ(c - b)) w₂(z)`. -/
 @[dlmf 15.10.E18]
 theorem one_second_connection_zero {a b c z : ℂ} (hc : ∀ k : ℤ, c ≠ (k : ℂ))
     (he : ∀ k : ℤ, c - a - b ≠ (k : ℂ)) (hz : ‖z‖ < 1) (hw : ‖1 - z‖ < 1) :

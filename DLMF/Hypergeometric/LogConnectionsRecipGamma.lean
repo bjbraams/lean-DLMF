@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.LogConnectionTools
+import DLMF.Hypergeometric.LogConnectionTools
 public import DLMF.Gamma.RecipGammaDeriv
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Logarithmic connection formulas without pole restrictions (DLMF 15.8.9–15.8.11)

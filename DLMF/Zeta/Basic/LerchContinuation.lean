@@ -8,12 +8,11 @@ module
 import TauCeti.MeasureTheory.Integral.RpowLaplace
 
 public import DLMF.Zeta.Basic.Polylog
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Analytic continuation of Lerch's series
@@ -47,7 +46,7 @@ The cut plane `slitOne` is defined in `DLMF.Zeta.Basic.Polylog`.
 
 ## Upstream results
 
-The proof of `DLMF.Zeta.integrableOn_rpow_mul_exp_neg` uses
+The integrability of the Gamma kernel `x ^ (σ - 1) e^{-βx}` on `(0, ∞)` is
 `TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi` from `TauCeti.MeasureTheory.Integral.RpowLaplace`.
 
 -/
@@ -61,18 +60,9 @@ noncomputable section
 
 namespace DLMF.Zeta
 
-/-- The indicated domain is open: `IsOpen slitOne`. -/
-private lemma isOpen_slitOne' : IsOpen slitOne :=
-  (isOpen_ne_fun continuous_im continuous_const).union
-    (isOpen_lt continuous_re continuous_const)
-
-/-- Formula under the stated hypotheses: `z ∈ slitOne`. -/
-private lemma mem_slitOne_of_norm_lt_one' {z : ℂ} (hz : ‖z‖ < 1) : z ∈ slitOne :=
-  Or.inr (lt_of_le_of_lt (re_le_norm z) hz)
-
-/-- The stated relation follows from the given hypotheses: `ball (0 : ℂ) 1 ⊆ slitOne`. -/
+/-- The open unit disk lies in the cut plane `ℂ \ [1, ∞)`. -/
 private lemma ball_subset_slitOne : ball (0 : ℂ) 1 ⊆ slitOne := fun z hz =>
-  mem_slitOne_of_norm_lt_one' (by simpa using hz)
+  mem_slitOne_of_norm_lt_one (by simpa using hz)
 
 /-- The cut plane is star-shaped about `0`. -/
 theorem starConvex_slitOne : StarConvex ℝ 0 slitOne := by
@@ -91,7 +81,7 @@ theorem starConvex_slitOne : StarConvex ℝ 0 slitOne := by
     · nlinarith
     · nlinarith
 
-/-- The stated relation follows from the given hypotheses: `IsPreconnected slitOne`. -/
+/-- The cut plane `ℂ \ [1, ∞)` is preconnected (it is star-shaped about `0`). -/
 theorem isPreconnected_slitOne : IsPreconnected slitOne :=
   (starConvex_slitOne.isPathConnected (Or.inr (by simp))).isConnected.isPreconnected
 
@@ -101,7 +91,7 @@ theorem eqOn_slitOne_of_eq_on_ball {F G : ℂ → ℂ} (hF : AnalyticOnNhd ℂ F
     (hG : AnalyticOnNhd ℂ G slitOne) (h : ∀ z, ‖z‖ < 1 → F z = G z) :
     EqOn F G slitOne := by
   refine hF.eqOn_of_preconnected_of_eventuallyEq hG isPreconnected_slitOne
-    (mem_slitOne_of_norm_lt_one' (z := 0) (by simp)) ?_
+    (mem_slitOne_of_norm_lt_one (z := 0) (by simp)) ?_
   filter_upwards [ball_mem_nhds (0 : ℂ) one_pos] with z hz
   exact h z (by simpa using hz)
 
@@ -125,7 +115,7 @@ private lemma one_sub_mul_ofReal_ne_zero {z : ℂ} (hz : z ∈ slitOne) {t : ℝ
 private lemma exists_le_norm_one_sub_mul_ofReal {z₀ : ℂ} (hz₀ : z₀ ∈ slitOne) :
     ∃ ε > 0, closedBall z₀ ε ⊆ slitOne ∧ ∃ c > 0, ∀ z ∈ closedBall z₀ ε,
       ∀ t ∈ Icc (0 : ℝ) 1, c ≤ ‖1 - z * t‖ := by
-  obtain ⟨ε, hε, hεs⟩ := Metric.isOpen_iff.mp isOpen_slitOne' z₀ hz₀
+  obtain ⟨ε, hε, hεs⟩ := Metric.isOpen_iff.mp isOpen_slitOne z₀ hz₀
   have hsub : closedBall z₀ (ε / 2) ⊆ slitOne :=
     (closedBall_subset_ball (by linarith)).trans hεs
   refine ⟨ε / 2, by positivity, hsub, ?_⟩
@@ -147,26 +137,23 @@ private lemma exists_le_norm_one_sub_mul_ofReal {z₀ : ℂ} (hz₀ : z₀ ∈ s
 def lerchIntegral (s a z : ℂ) : ℂ :=
   ∫ x in Ioi (0 : ℝ), (x : ℂ) ^ (s - 1) * cexp (-(a * x)) / (1 - z * cexp (-(x : ℂ)))
 
-/-- Identity under the stated parameter and domain assumptions: `cexp (-(x : ℂ)) = ((Real.exp (-x)
-: ℝ) : ℂ)`. -/
+/-- The defining formula of `lerchIntegral`. -/
+theorem lerchIntegral_def (s a z : ℂ) :
+    lerchIntegral s a z =
+      ∫ x in Ioi (0 : ℝ), (x : ℂ) ^ (s - 1) * cexp (-(a * x)) / (1 - z * cexp (-(x : ℂ))) :=
+  rfl
+
+/-- The complex exponential of a negative real number is the real exponential. -/
 private lemma exp_neg_ofReal_eq_ofReal (x : ℝ) : cexp (-(x : ℂ)) = ((Real.exp (-x) : ℝ) : ℂ) := by
   rw [ofReal_exp, ofReal_neg]
 
-/-- Identity under the stated parameter and domain assumptions: `‖(x : ℂ) ^ (s - 1) * cexp (-(b *
-x))‖ = x ^ (s.re - 1) * Real.exp (-(b.re * x))`. -/
+/-- For `x > 0`, `‖x^{s-1} e^{-bx}‖ = x^{Re s - 1} e^{-(Re b) x}`. -/
 theorem norm_cpow_mul_exp_neg {s b : ℂ} {x : ℝ} (hx : 0 < x) :
     ‖(x : ℂ) ^ (s - 1) * cexp (-(b * x))‖ = x ^ (s.re - 1) * Real.exp (-(b.re * x)) := by
   rw [norm_mul, norm_cpow_eq_rpow_re_of_pos hx, norm_exp]
   simp
 
-/-- The kernel `(fun x : ℝ => x ^ (σ - 1) * Real.exp (-(β * x)))` is integrable on `(Ioi 0)`. -/
-theorem integrableOn_rpow_mul_exp_neg {σ β : ℝ} (hσ : 0 < σ) (hβ : 0 < β) :
-    IntegrableOn (fun x : ℝ => x ^ (σ - 1) * Real.exp (-(β * x))) (Ioi 0) := by
-  apply_rules [TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi]
-
-
-/-- Identity under the stated parameter and domain assumptions: `AEStronglyMeasurable (fun x : ℝ
-=> (x : ℂ) ^ (s - 1) * cexp (-(b * x))) (volume.restrict (Ioi 0))`. -/
+/-- The Gamma kernel `x^{s-1} e^{-bx}` is a.e. strongly measurable on `(0, ∞)`. -/
 theorem aestronglyMeasurable_cpow_mul_exp_neg (s b : ℂ) :
     AEStronglyMeasurable (fun x : ℝ => (x : ℂ) ^ (s - 1) * cexp (-(b * x)))
       (volume.restrict (Ioi 0)) := by
@@ -179,7 +166,7 @@ theorem aestronglyMeasurable_cpow_mul_exp_neg (s b : ℂ) :
 /-- The kernel `(fun x : ℝ => (x : ℂ) ^ (s - 1) * cexp (-(b * x)))` is integrable on `(Ioi 0)`. -/
 theorem integrableOn_cpow_mul_exp_neg {s b : ℂ} (hs : 0 < s.re) (hb : 0 < b.re) :
     IntegrableOn (fun x : ℝ => (x : ℂ) ^ (s - 1) * cexp (-(b * x))) (Ioi 0) := by
-  refine (integrableOn_rpow_mul_exp_neg hs hb).mono'
+  refine (TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi hs hb).mono'
     (aestronglyMeasurable_cpow_mul_exp_neg s b) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
   rw [norm_cpow_mul_exp_neg hx]
@@ -187,10 +174,10 @@ theorem integrableOn_cpow_mul_exp_neg {s b : ℂ} (hs : 0 < s.re) (hb : 0 < b.re
 /-- The integral 25.14.5 is analytic in `z` on the cut plane, for `Re s > 0`, `Re a > 0`. -/
 private lemma analyticOnNhd_lerchIntegral {s a : ℂ} (hs : 0 < s.re) (ha : 0 < a.re) :
     AnalyticOnNhd ℂ (lerchIntegral s a) slitOne := by
-  refine DifferentiableOn.analyticOnNhd ?_ isOpen_slitOne'
+  refine DifferentiableOn.analyticOnNhd ?_ isOpen_slitOne
   have hx01 : ∀ x : ℝ, 0 < x → Real.exp (-x) ∈ Icc (0 : ℝ) 1 := fun x hx =>
     ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.mpr (by linarith)⟩
-  refine Complex.differentiableOn_integral_Ioi_of_locally_dominated isOpen_slitOne' 0
+  refine Complex.differentiableOn_integral_Ioi_of_locally_dominated isOpen_slitOne 0
     (fun z hz => ?_) ?_ fun z₀ hz₀ => ?_
   · refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
     intro x hx
@@ -206,7 +193,7 @@ private lemma analyticOnNhd_lerchIntegral {s a : ℂ} (hs : 0 < s.re) (ha : 0 < 
   · obtain ⟨ε, hε, -, c, hc, hcb⟩ := exists_le_norm_one_sub_mul_ofReal hz₀
     refine ⟨closedBall z₀ ε, closedBall_mem_nhds z₀ hε,
       fun x => x ^ (s.re - 1) * Real.exp (-(a.re * x)) / c,
-      (integrableOn_rpow_mul_exp_neg hs ha).div_const c, ?_⟩
+      (TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi hs ha).div_const c, ?_⟩
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
     intro z hz
     have hb := hcb z hz _ (hx01 x hx)
@@ -305,6 +292,12 @@ open unit disk. -/
 @[expose]
 def IsLerchContinuation (s a : ℂ) (F : ℂ → ℂ) : Prop :=
   AnalyticOnNhd ℂ F slitOne ∧ ∀ z, ‖z‖ < 1 → HasSum (fun n : ℕ => z ^ n / (a + n) ^ s) (F z)
+
+/-- The defining condition of `IsLerchContinuation`. -/
+theorem isLerchContinuation_iff (s a : ℂ) (F : ℂ → ℂ) :
+    IsLerchContinuation s a F ↔
+      AnalyticOnNhd ℂ F slitOne ∧ ∀ z, ‖z‖ < 1 → HasSum (fun n : ℕ => z ^ n / (a + n) ^ s) (F z) :=
+  Iff.rfl
 
 /-- **Lowering the order**: `Φ(z, s-1, a) = z ∂_z Φ(z, s, a) + a Φ(z, s, a)`, for
 `a ≠ 0, -1, -2, …`. -/

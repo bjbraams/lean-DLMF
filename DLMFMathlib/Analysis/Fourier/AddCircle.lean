@@ -23,7 +23,7 @@ Mathlib's `hasSum_sq_fourierCoeffOn`.
   interval length.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Complex AddCircle
 open scoped ComplexConjugate

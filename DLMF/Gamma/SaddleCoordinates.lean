@@ -7,22 +7,15 @@ module
 
 public import DLMF.IncompleteGamma.UniformAsymptotics
 public import DLMF.IncompleteGamma.Asymptotics.PartialSums
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Topology.Order.MonotoneContinuity
-import Mathlib.Topology.Piecewise
-import Mathlib.Topology.Instances.Sign
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Tactic
+import DLMFMathlib.Analysis.Calculus.DoubleZeroSqrt
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Gamma integrals in real and Hankel saddle coordinates
 
-Temme, *Special Functions* (1996), §3.7, (3.34)–(3.38), pp. 69–71,
-synopsis TEM-03-11. The signed real coordinate is an increasing bijection from `(0,∞)`
+Temme, *Special Functions* (1996), §3.7, (3.34)–(3.38), pp. 69–71. The signed real coordinate is an
+increasing bijection from `(0,∞)`
 onto `ℝ`; its selected inverse is positive and real analytic throughout `ℝ`. Its square is twice the
 Gamma phase `t - log t - 1`, and its exponential form agrees with the normalized
 analytic incomplete-Gamma coordinate on the real logarithmic axis. The inverse derivative
@@ -69,7 +62,7 @@ theorem Real.gammaSaddleCoordinate_exp (u : ℝ) :
   simp [Real.gammaSaddleCoordinate_def]
 
 /-- The saddle coordinate is an increasing bijection onto the real line,
-Temme (3.34)–(3.38), synopsis TEM-03-11. -/
+Temme (3.34)–(3.38). -/
 theorem Real.gammaSaddleCoordinate_strictMonoOn_bijOn :
     StrictMonoOn Real.gammaSaddleCoordinate (Ioi 0) ∧
       BijOn Real.gammaSaddleCoordinate (Ioi 0) univ := by
@@ -249,7 +242,7 @@ theorem Real.gammaSaddleCoordinate_eq_gammaUniformEtaOnLog {t : ℝ} (ht : 0 < t
   simpa only [Real.exp_log ht] using congrArg (fun r : ℝ => (r : ℂ)) hc
 
 /-- The inverse is positive, has the specified coordinate, and takes zero to one,
-Temme (3.34)–(3.38), synopsis TEM-03-11. -/
+Temme (3.34)–(3.38). -/
 theorem Real.gammaSaddleInverse_spec (u : ℝ) :
     0 < Real.gammaSaddleInverse u ∧
       Real.gammaSaddleCoordinate (Real.gammaSaddleInverse u) = u ∧
@@ -477,7 +470,7 @@ theorem Real.analyticAt_gammaSaddleInverse_zero : AnalyticAt ℝ Real.gammaSaddl
   exact Real.analyticAt_gammaSaddleInverse 0
 
 /-- The inverse-coordinate derivative, including the removable value one,
-Temme (3.34)–(3.38), synopsis TEM-03-11. -/
+Temme (3.34)–(3.38). -/
 theorem Real.hasDerivAt_gammaSaddleInverse (u : ℝ) :
     HasDerivAt Real.gammaSaddleInverse
       (if u = 0 then 1 else u * Real.gammaSaddleInverse u / (Real.gammaSaddleInverse u - 1)) u := by
@@ -523,7 +516,7 @@ theorem Real.iteratedDeriv_two_gammaSaddleInverse_zero :
   linear_combination (1 / 3 : ℝ) * h
 
 /-- The Gamma integral after its Gaussian saddle substitution,
-Temme (3.34)–(3.38), synopsis TEM-03-11. -/
+Temme (3.34)–(3.38). -/
 theorem Real.Gamma_eq_gaussian_saddle_integral {x : ℝ} (hx : 0 < x) :
     Integrable (fun u : ℝ => Real.exp (-x * u ^ 2 / 2) * deriv Real.gammaSaddleInverse u) ∧
       Real.Gamma (x + 1) = x ^ (x + 1) * Real.exp (-x) *

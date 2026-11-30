@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.BoundTools
-public import DLMF.IncompleteGamma.FractionTools
-public import DLMF.IncompleteGamma.RealIntegrals
+public import DLMF.IncompleteGamma.Basic.Definitions
+import DLMF.IncompleteGamma.BoundTools
+import DLMF.IncompleteGamma.FractionTools
+import DLMF.IncompleteGamma.RealIntegrals
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.IncompleteGamma.ContinuedProperties
+import DLMF.Statistical.IncompleteGamma
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # Continued fractions and inequalities, DLMF §§8.9–8.10
@@ -48,7 +54,8 @@ form of 8.10.11 excludes the automatic equality at `x = 0`.
 -/
 
 public noncomputable section
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
+open Complex
+open Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
 
@@ -56,9 +63,9 @@ namespace DLMF.Confluent
 
 open DLMF.Statistical
 
-/-- Continued-fraction representation: `HasContinuedFraction (fun k => if k=0 then 1 else if Odd k
-then -(if k=1 then 1 else ((k-1 : ℕ)/2 : ℂ)+a)*z else ((k : ℕ)/2 : ℂ)*z) (fun k => if k=0 then
-1 else a+k) (Gamma (a+1)*exp z*tricomiIncompleteGamma a z)`. -/
+/-- DLMF 8.9.1: for `a ∉ {-1, -2, …}` and every complex `z`,
+`Γ(a+1) e^z γ*(a, z) = 1/(1 - z/(a+1 + z/(a+2 - (a+1)z/(a+3 + 2z/(a+4 - ⋯)))))`, with partial
+numerators `1, -z, z, -(a+1)z, 2z, -(a+2)z, …` and partial denominators `1, a+1, a+2, …`. -/
 @[dlmf 8.9.E1]
 theorem tricomiIncompleteGamma_continuedFraction {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(n+1)) (z : ℂ) :
     HasContinuedFraction
@@ -100,9 +107,10 @@ theorem tricomiIncompleteGamma_continuedFraction {a : ℂ} (ha : ∀ n : ℕ, a 
     exact IncompleteGammaFractions.gammaStar_tendsto ha hz hA0 hA1 hAo hAe (by simp)
       (fun k hk => by simp [show k ≠ 0 by omega])
 
-/-- Continued-fraction representation: `HasContinuedFraction (fun k => if k=0 then z⁻¹ else (if
-Odd k then ((k+1)/2 : ℕ)-a else ((k/2 : ℕ) : ℂ))/z) (fun _ => 1) (z^(-a)*exp z*upperIncompleteGamma
-a z)`. -/
+/-- DLMF 8.9.2: for every complex `a` and `z` in the slit plane,
+`z^{-a} e^z Γ(a, z)` is the continued fraction with partial numerators
+`z⁻¹, (1-a)/z, 1/z, (2-a)/z, 2/z, …` and all partial denominators `1`, with the principal
+power. -/
 @[dlmf 8.9.E2]
 theorem upperIncompleteGamma_continuedFraction_complex (a : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     HasContinuedFraction
@@ -110,8 +118,7 @@ theorem upperIncompleteGamma_continuedFraction_complex (a : ℂ) {z : ℂ} (hz :
         (fun _ => 1) (z^(-a)*exp z*upperIncompleteGamma a z) := by
   sorry
 
-/-- Estimate under the stated parameter and domain assumptions:
-`x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re ≤ 1`. -/
+/-- DLMF 8.10.1: for `a ≤ 1` and `x > 0`, `x^{1-a} e^x Γ(a, x) ≤ 1`. -/
 @[dlmf 8.10.E1]
 theorem upperIncompleteGamma_bound_le_one {a x : ℝ} (ha1 : a ≤ 1) (hx : 0 < x) :
     x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re ≤ 1 := by
@@ -123,8 +130,7 @@ theorem upperIncompleteGamma_bound_le_one {a x : ℝ} (ha1 : a ≤ 1) (hx : 0 < 
   calc _ ≤ x^(1-a)*Real.exp x*(x^(a-1)*Real.exp (-x)) := by gcongr
     _ = 1 := e
 
-/-- Estimate under the stated parameter and domain assumptions: `1 ≤ x^(1-a)*Real.exp
-x*(upperIncompleteGamma a x).re`. -/
+/-- DLMF 8.10.1: for `a ≥ 1` and `x > 0`, `x^{1-a} e^x Γ(a, x) ≥ 1`. -/
 @[dlmf 8.10.E1]
 theorem upperIncompleteGamma_bound_ge_one {a x : ℝ} (ha : 1 ≤ a) (hx : 0 < x) :
     1 ≤ x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re := by
@@ -142,8 +148,8 @@ theorem upperIncompleteGamma_bound_ge_one {a x : ℝ} (ha : 1 ≤ a) (hx : 0 < x
 def Real.upperGammaTheta (a x : ℝ) : ℝ :=
   if a=1 then 1 else (x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re-1)*x/(a-1)
 
-/-- Identity under the stated parameter and domain assumptions:
-`x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re=1+(a-1)/x*Real.upperGammaTheta a x`. -/
+/-- DLMF 8.10.3: for `x > 0`, `x^{1-a} e^x Γ(a, x) = 1 + (a-1) x⁻¹ θ(a, x)`, with
+`θ = Real.upperGammaTheta`. -/
 @[dlmf 8.10.E3]
 theorem Real.upperGammaTheta_identity {a x : ℝ} (hx : 0 < x) :
     x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re=1+(a-1)/x*Real.upperGammaTheta a x := by
@@ -217,8 +223,7 @@ theorem Real.upperGammaTheta_limit (a : ℝ) :
     linear_combination (-(x-(1-a))) * hee
   · simp
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < Real.upperGammaTheta a x ∧
-Real.upperGammaTheta a x ≤ 1`. -/
+/-- DLMF 8.10.4: for `a ≤ 2` and `x > 0`, `0 < θ(a, x) ≤ 1`. -/
 @[dlmf 8.10.E4]
 theorem Real.upperGammaTheta_bounds {a x : ℝ} (ha : a ≤ 2) (hx : 0 < x) :
     0 < Real.upperGammaTheta a x ∧ Real.upperGammaTheta a x ≤ 1 := by
@@ -265,24 +270,26 @@ def Real.upperGammaPade (upper : Bool) (n : ℕ) (a x : ℝ) : ℝ :=
       (fun k => if k=0 then x else if Odd k then ((k+1)/2 : ℕ)-a else ((k/2 : ℕ) : ℝ))
       (fun k => if Even k then (x : ℂ) else 1) 0 (2*n+if upper then 1 else 0)).re
 
-/-- Estimate under the stated parameter and domain assumptions: `Real.upperGammaPade false n a x <
-x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re ∧ x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re
-< Real.upperGammaPade true n a x`. -/
+/-- DLMF 8.10.5: for `a < 1`, `x > 0` and `n ≥ 1`, the scaled upper incomplete Gamma function
+`x^{1-a} e^x Γ(a, x)` lies strictly between the lower and upper Padé-type bounds
+`upperGammaPade false n a x` and `upperGammaPade true n a x`. -/
 @[dlmf 8.10.E5]
 theorem Real.upperGammaPade_bounds {a x : ℝ} (ha : a < 1) (hx : 0 < x) {n : ℕ} (hn : 1 ≤ n) :
     Real.upperGammaPade false n a x < x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re ∧
         x^(1-a)*Real.exp x*(upperIncompleteGamma a x).re < Real.upperGammaPade true n a x := by
   have key : ∀ (u : Bool), Real.upperGammaPade u n a x =
       (GenContFract.ofFun 0 (IncompleteGammaFractions.padeNumerator a x)
-          (DLMF.Statistical.gammaIncCFDen x)).convs
+          (DLMF.Statistical.LegendreGammaContinuedFraction.denominator x)).convs
         (2*n+if u then 1 else 0) := by
     intro u
     rw [Real.upperGammaPade,
         IncompleteGammaFractions.continuedFractionTail_ofReal
             (a := IncompleteGammaFractions.padeNumerator a x)
-      (b := DLMF.Statistical.gammaIncCFDen x) (fun k => ?_) (fun k => ?_)
+      (b := DLMF.Statistical.LegendreGammaContinuedFraction.denominator x)
+      (fun k => ?_) (fun k => ?_)
       (fun k _ => (IncompleteGammaFractions.padeNumerator_pos ha hx k).ne'), ofReal_re]
-    · simp only [IncompleteGammaFractions.padeNumerator, DLMF.Statistical.gammaIncCFNum]
+    · simp only [IncompleteGammaFractions.padeNumerator,
+        DLMF.Statistical.LegendreGammaContinuedFraction.numerator]
       rcases Nat.even_or_odd k with hk | hk
       · have h2 : k % 2 = 0 := Nat.even_iff.mp hk
         have : ¬ Odd k := Nat.not_odd_iff_even.mpr hk
@@ -292,7 +299,7 @@ theorem Real.upperGammaPade_bounds {a x : ℝ} (ha : a < 1) (hx : 0 < x) {n : �
         · simp_all
         · have : (k + 1) / 2 = k / 2 + 1 := by omega
           rw [this]; push_cast; ring
-    · simp only [DLMF.Statistical.gammaIncCFDen]
+    · simp only [DLMF.Statistical.LegendreGammaContinuedFraction.denominator]
       rcases Nat.even_or_odd k with hk | hk
       · simp [hk, Nat.even_iff.mp hk]
       · have h1 : ¬ Even k := Nat.not_even_iff_odd.mpr hk
@@ -302,10 +309,9 @@ theorem Real.upperGammaPade_bounds {a x : ℝ} (ha : a < 1) (hx : 0 < x) {n : �
   exact ⟨IncompleteGammaFractions.pade_lt ha hx hn, by
       simpa using IncompleteGammaFractions.lt_pade ha hx n⟩
 
-/-- Identity under the stated parameter and domain assumptions: `Real.upperGammaPade false 1 a
-x=x/(x+1-a) ∧ Real.upperGammaPade true 1 a x=(x+1)/(x+2-a) ∧ Real.upperGammaPade false 2 a
-x=x*(x+3-a)/(x^2+2*(2-a)*x+(1-a)*(2-a)) ∧ Real.upperGammaPade true 2 a
-x=(x^2+(5-a)*x+2)/(x^2+2*(3-a)*x+(2-a)*(3-a))`. -/
+/-- DLMF 8.10.6: the first two pairs of bounds of 8.10.5, for `a < 1` and `x > 0`:
+`x/(x+1-a)`, `(x+1)/(x+2-a)`, `x(x+3-a)/(x² + 2(2-a)x + (1-a)(2-a))` and
+`(x² + (5-a)x + 2)/(x² + 2(3-a)x + (2-a)(3-a))`. -/
 @[dlmf 8.10.E6]
 theorem Real.upperGammaPade_first {a x : ℝ} (ha : a < 1) (hx : 0 < x) :
     Real.upperGammaPade false 1 a x=x/(x+1-a) ∧ Real.upperGammaPade true 1 a x=(x+1)/(x+2-a) ∧
@@ -344,8 +350,7 @@ theorem Real.upperGammaPade_first {a x : ℝ} (ha : a < 1) (hx : 0 < x) :
                             x*(x^2+2*(3-a)*x+(2-a)*(3-a)) by ring]; exact mul_ne_zero hx0 d4) d4]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `(∫ t in (0 : ℝ)..x, (t :
-ℂ)^(a-1)*exp t)=Gamma a*(x : ℂ)^a*tricomiIncompleteGamma a (-x)`. -/
+/-- DLMF 8.10.7: for `Re a > 0` and `x > 0`, `∫₀^x t^{a-1} e^t dt = Γ(a) x^a γ*(a, -x)`. -/
 @[dlmf 8.10.E7]
 theorem incompleteGamma_positive_exponential_integral {a : ℂ} (ha : 0 < a.re) {x : ℝ} (hx : 0 < x) :
     (∫ t in (0 : ℝ)..x, (t : ℂ)^(a-1)*exp t)=Gamma a*(x : ℂ)^a*tricomiIncompleteGamma a (-x) := by
@@ -418,9 +423,9 @@ theorem IncompleteGammaBounds.hasDerivAt_primitive_rpow_mul_exp {a x : ℝ}
     (hcont.stronglyMeasurableAtFilter isOpen_Ioi x hx)
     (hcont.continuousAt (isOpen_Ioi.mem_nhds hx))
 
-/-- Estimate under the stated parameter and domain assumptions: `(a+1)*(a+2)-x <
-((a+1)*(a+2+x))*(a*x^(-a)*Real.exp (-x)*(∫ t in (0 : ℝ)..x, t^(a-1)*Real.exp t)) ∧
-a*x^(-a)*Real.exp (-x)*(∫ t in (0 : ℝ)..x, t^(a-1)*Real.exp t) < (a+1)/(a+1+x)`. -/
+/-- The bounds behind DLMF 8.10.8–8.10.9: for `a, x > 0`, with
+`S = a x^{-a} e^{-x} ∫₀^x t^{a-1} e^t dt`, one has `(a+1)(a+2) - x < (a+1)(a+2+x) S` and
+`S < (a+1)/(a+1+x)`. -/
 theorem IncompleteGammaBounds.positive_exponential_bounds {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     (a+1)*(a+2)-x < ((a+1)*(a+2+x))*(a*x^(-a)*Real.exp (-x)*(∫ t in (0 : ℝ)..x, t^(a-1)*Real.exp t))
         ∧ a*x^(-a)*Real.exp (-x)*(∫ t in (0 : ℝ)..x, t^(a-1)*Real.exp t) < (a+1)/(a+1+x) := by
@@ -633,9 +638,8 @@ theorem IncompleteGammaBounds.exponential_bounds_strict {a x : ℝ} (ha : 0 < a)
     simpa using IncompleteGammaBounds.regGamma_lt_pow ha one_pos
         (IncompleteGammaBounds.leftPropagation_one_gt_one h) hx
 
-/-- Estimate under the stated parameter and domain assumptions: `(1-Real.exp (-Real.gammaPAlpha
-a*x))^a ≤ (regularizedGamma a x).re ∧ (regularizedGamma a x).re ≤ (1-Real.exp
-(-Real.gammaPBeta a*x))^a`. -/
+/-- DLMF 8.10.11: for `a > 0` and `x ≥ 0`, `(1 - e^{-α x})^a ≤ P(a, x) ≤ (1 - e^{-β x})^a`, with
+`α = Real.gammaPAlpha a` and `β = Real.gammaPBeta a`. -/
 @[dlmf 8.10.E11]
 theorem regularizedGamma_exponential_bounds {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
     (1-Real.exp (-Real.gammaPAlpha a*x))^a ≤ (regularizedGamma a x).re ∧
@@ -660,9 +664,7 @@ theorem regularizedGamma_exponential_bounds_strict {a x : ℝ} (ha : 0 < a)
         (regularizedGamma a x).re < (1-Real.exp (-Real.gammaPBeta a*x))^a :=
   IncompleteGammaBounds.exponential_bounds_strict ha ha1 hx
 
-/-- Estimate under the stated parameter and domain assumptions:
-`(regularizedIncompleteGammaQ n n).re < 1/2 ∧ 1/2 < (regularizedIncompleteGammaQ n (n-1 : ℕ)).re`.
--/
+/-- DLMF 8.10.13: for `n ≥ 1`, `Q(n, n) < 1/2 < Q(n, n - 1)`. -/
 @[dlmf 8.10.E13]
 theorem regularizedIncompleteGammaQ_diagonal_bounds {n : ℕ} (hn : 1 ≤ n) :
     (regularizedIncompleteGammaQ n n).re < 1/2 ∧ 1/2 <

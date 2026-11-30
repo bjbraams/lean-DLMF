@@ -5,24 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonLog
 public import Mathlib.RingTheory.Binomial
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Fractional logarithmic Watson scales
 
 Olver, *Asymptotics and Special Functions*, Chapter 9, Theorem 1.2,
-p. 324, synopsis O-9.02. Positive real logarithmic powers define a separate
+p. 324. Positive real logarithmic powers define a separate
 scale; the inverse-log expansion does not replace its sharper finite remainder.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Filter Set Asymptotics
 open scoped Topology
 namespace Real.FractionalLogWatson
 
 /-- The fractional logarithmic moment of Olver, Chapter 9, Theorem 1.2, p. 324. -/
-def moment (a β x : ℝ) : ℝ :=
+@[expose] def moment (a β x : ℝ) : ℝ :=
   ∫ v in (0 : ℝ)..1, Real.exp (-x * v) * v ^ (a - 1) * (Real.log (1 / v)) ^ β
 
 /-- The defining fractional logarithmic moment integral. -/

@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import Mathlib.Analysis.Complex.Convex
-public import Mathlib.Analysis.Analytic.IsolatedZeros
-public import TauCeti.MeasureTheory.Integral.Exp.Decay
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import TauCeti.MeasureTheory.Integral.Exp.Decay
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Holomorphic Fourier–Laplace integrals in a horizontal strip
@@ -19,7 +22,7 @@ bounds on each smaller rectangle provide local domination. Polynomial times two-
 exponential decay is integrable on the real line.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology
@@ -156,9 +159,7 @@ theorem eqOn_horizontalStrip_of_eq_ofReal_neg {f g : ℂ → ℂ} {c : ℝ} (hc 
   have hev : ∀ᶠ x : ℝ in 𝓝[≠] (-1), f x = g x := by
     filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (-1 : ℝ) < 0))] with x hx
     exact h x hx
-  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] (-1)) (𝓝[≠] ((-1 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin
-      (fun x hx => Complex.ofReal_injective.ne hx)
+  have ht := Complex.tendsto_ofReal_nhdsNE (-1)
   simpa only [Complex.ofReal_neg, Complex.ofReal_one] using
     (ht.frequently (p := fun z : ℂ => f z = g z) hev.frequently)
 

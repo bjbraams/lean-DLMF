@@ -5,7 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.BoundsAsymptotics.ContinuedFractions
+public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+public import DLMF.ErrorFunctions.Basic.Functions
+public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
+import DLMF.ErrorFunctions.BoundsAsymptotics.ContinuedFractions
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.ErrorFunctions.Relations
+import DLMF.IncompleteGamma.FractionTools
+import DLMF.Confluent.IncompleteGamma
+import DLMF.ErrorFunctions.AnalyticProperties
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import DLMF.ErrorFunctions.Basic.Properties
+import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # Asymptotic expansion and remainders for the complementary error function
@@ -236,12 +250,7 @@ theorem erfc_eq_integral_rotate {θ : ℝ} (hθ : |θ| < π / 4) (z : ℂ) :
       (exp (θ * I) * ∫ r in Ioi (0 : ℝ), cexp (-(w * exp (θ * I) * r)) *
         cexp (-(((r : ℂ) * exp (θ * I)) ^ 2 / 4))) := by
     have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (1 : ℝ)) (𝓝[≠] (1 : ℂ)) := by
-      apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-      · have := (continuous_ofReal.tendsto (1 : ℝ)).mono_left
-          (nhdsWithin_le_nhds (s := ({1}ᶜ : Set ℝ)))
-        rwa [ofReal_one] at this
-      · filter_upwards [self_mem_nhdsWithin] with r hr
-        simpa using hr
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     apply ht.frequently
     apply Eventually.frequently
     filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one' ℝ))] with r hr
@@ -344,9 +353,9 @@ theorem erfc_rotSector_asymptotic {θ δ : ℝ} (hθ : |θ| < π / 4) (hδ : 0 <
   have hE := hW.even (fun n => by
     have : ¬ Even (2 * n + 1) := by simp
     simp [gaussQuarterCoeff, this])
-  have h3 := (hE.const_smul (1 / Real.sqrt π : ℂ)).mul_left (fun z : ℂ => cexp (-z ^ 2))
+  have h3 := (hE.const_smul (1 / Real.sqrt π : ℂ)).smul_left (fun z : ℂ => cexp (-z ^ 2))
   refine ((h3.congr' (Eventually.of_forall fun z => ?_)).congr_scale fun n =>
-    Eventually.of_forall fun z => ?_).congr_coeff ?_
+    Eventually.of_forall fun z => ?_).congr_coeff (congrFun ?_)
   · simp only [Pi.smul_apply, smul_eq_mul]
     rw [erfc_eq_integral_rotate hθ z]
     ring
@@ -365,11 +374,8 @@ theorem erfc_rotSector_asymptotic {θ δ : ℝ} (hθ : |θ| < π / 4) (hδ : 0 <
     rw [mul_assoc, ← mul_pow]
     norm_num
 
-/-- Identity under the stated parameter and domain assumptions: `HasAsymptoticExpansion (sector
-(3*π/4-δ)) (fun n z => exp (-z^2)*z^(-(2*(n : ℂ)+1))) (fun n => (-1 : ℂ)^n*pochhammer (1/2)
-n/Real.sqrt π) erfc ∧ HasAsymptoticExpansion (sector (3*π/4-δ)) (fun n z => exp
-(-z^2)*z^(-(2*(n : ℂ)+1))) (fun n => -(-1 : ℂ)^n*pochhammer (1/2) n/Real.sqrt π) (fun z => erfc
-(-z)-2)`. -/
+/-- The asymptotic expansion `erfc z ~ (e^{-z²}/√π) ∑ₙ (-1)ⁿ (1/2)ₙ z^{-2n-1}` as `z → ∞` in
+`|ph z| ≤ 3π/4 - δ`, and the companion expansion of `erfc(-z) - 2` (DLMF 7.12.1). -/
 @[dlmf 7.12.E1]
 theorem erfc_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) :
     HasAsymptoticExpansion (sector (3*π/4-δ)) (fun n z => exp (-z^2)*z^(-(2*(n : ℂ)+1)))
@@ -393,9 +399,9 @@ theorem erfc_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) :
       (fun n => (-1 : ℂ) ^ n * pochhammer (1 / 2) n / Real.sqrt π) erfc :=
     (h1.sup h2).mono hcov
   refine ⟨hA, ?_⟩
-  refine (hA.neg.congr' (Eventually.of_forall fun z => ?_)).congr_coeff ?_
+  refine (hA.neg.congr' (Eventually.of_forall fun z => ?_)).congr_coeff (congrFun ?_)
   · simp only [Pi.neg_apply]
-    rw [erfc_negative]
+    rw [erfc_neg]
     ring
   · funext n
     simp only [Pi.neg_apply]

@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.JacobiElliptic.ElementaryIdentities
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Elliptic.Complete
+import Mathlib.Analysis.Real.Pi.Bounds
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Limits of Jacobian elliptic functions as the modulus degenerates
@@ -44,11 +54,6 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
-macro "jacobi_value_tac " hk:term:max : tactic => `(tactic|
-  (simp only [jacobiSn_zero $hk, jacobiCn_zero $hk, jacobiDn_zero $hk, jacobiCd_zero $hk,
-    jacobiSd_zero $hk, jacobiNd_zero $hk, jacobiDc_zero $hk, jacobiNc_zero $hk,
-    jacobiSc_zero $hk, mul_one, mul_zero, neg_zero] <;> try ring))
-
 section ModulusLimits
 variable {α : Type*} {l : Filter α} {w τ : α → ℂ} {w0 : ℂ}
 
@@ -64,8 +69,7 @@ private lemma tendsto_exp_theta_term_bound_zero (hw : Tendsto w l (𝓝 w0))
     ((continuous_im.tendsto w0).comp hw).const_mul _
   exact h1.atBot_add (h2.neg) |>.congr fun i => by ring
 
-/-- Estimate under the stated parameter and domain assumptions: `∀ᶠ i in l, |(w i).im| ≤ |w0.im| +
-1 ∧ 1 ≤ (τ i).im`. -/
+/-- If `w → w₀` and `Im τ → ∞` along `l`, then eventually `|Im w| ≤ |Im w₀| + 1` and `Im τ ≥ 1`. -/
 private lemma eventually_abs_im_le_and_one_le_im (hw : Tendsto w l (𝓝 w0))
     (hτ : Tendsto (fun i => (τ i).im) l atTop) :
     ∀ᶠ i in l, |(w i).im| ≤ |w0.im| + 1 ∧ 1 ≤ (τ i).im := by
@@ -100,8 +104,7 @@ private lemma tendsto_jacobiTheta₂_one (hw : Tendsto w l (𝓝 w0))
   rw [tsum_ite_eq] at key
   exact key
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiTheta₂_term n (z + τ / 2) τ
-= cexp (2 * π * I * n * z + π * I * (n ^ 2 + n) * τ)`. -/
+/-- Shifting `z` by `τ/2` in the `n`-th term of `θ(z | τ)` gives `exp (2πinz + πi(n² + n)τ)`. -/
 private lemma jacobiTheta₂_term_add_half (n : ℤ) (z τ : ℂ) :
     jacobiTheta₂_term n (z + τ / 2) τ = cexp (2 * π * I * n * z + π * I * (n ^ 2 + n) * τ) := by
   rw [jacobiTheta₂_term]; congr 1; ring
@@ -123,7 +126,7 @@ private lemma tendsto_jacobiTheta₂_add_half (hw : Tendsto w l (𝓝 w0))
       by_cases h0 : n = 0
       · subst h0; simpa using tendsto_const_nhds
       by_cases h1 : n = -1
-      · subst h1; simp only [Int.reduceNeg, ↓reduceIte, zero_add, Int.cast_neg, Int.cast_one]
+      · subst h1; simp only [Int.reduceNeg, ↓reduceIte, Int.cast_neg, Int.cast_one]
         have : ∀ i, cexp (2 * π * I * -1 * w i + π * I * ((-1) ^ 2 + -1) * τ i) =
             cexp (-(2 * π * I * w i)) := fun i => by congr 1; ring
         simp_rw [this]
@@ -286,7 +289,7 @@ private lemma tendsto_im_jacobiTau_atTop :
   have hKp : 0 ≤ Real.completeEllipticKOfParameter (1 - k ^ 2) := by
     rw [Real.completeEllipticKOfParameter]
     exact intervalIntegral.integral_nonneg (by positivity) fun θ _ =>
-      Real.rpow_nonneg (one_sub_mul_sin_sq_pos (by nlinarith [hk.1]) θ).le _
+      Real.rpow_nonneg (TauCeti.one_sub_mul_sin_sq_pos (by nlinarith [hk.1]) θ).le _
   rw [le_div_iff₀ hKpos]
   calc Real.log (π / 2 / k) / √2 / 2 * Real.completeEllipticKOfParameter (k ^ 2)
       ≤ Real.completeEllipticKOfParameter (1 - k ^ 2) / 2 *
@@ -432,8 +435,7 @@ theorem tendsto_jacobiCs_zero (z : ℂ) (hz : Complex.sin z ≠ 0) :
     tendsto_jacobiPQ_modulus_zero (p := .c) (q := .s) (by decide) z
         (by simpa [jacobiLetterThetaLimit] using hz)
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiComodulus (x : ℂ) = ((√(1
-- x ^ 2) : ℝ) : ℂ)`. -/
+/-- For real `0 < x < 1`, the complementary modulus of `x` is the real number `√(1 - x²)`. -/
 lemma jacobiComodulus_ofReal {x : ℝ} (h0 : 0 < x) (h1 : x < 1) :
     jacobiComodulus (x : ℂ) = ((√(1 - x ^ 2) : ℝ) : ℂ) := by
   rw [jacobiComodulus, Real.sqrt_eq_rpow, ofReal_cpow (by nlinarith)]
@@ -472,24 +474,20 @@ private lemma tendsto_jacobiPQ_modulus_one {p q : JacobiLetter} (hpq : p ≠ q) 
   rw [← jacobiComodulus_ofReal hk.1 hk.2, ← jacobiPQ_I_mul hk' p q hpq,
     show I * (-I * z) = z by ring_nf; rw [I_sq]; ring]
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sin (I * z) =
-Complex.sinh z * I`. -/
+/-- `sin (iz) = i sinh z`. -/
 private lemma sin_I_mul_eq_sinh_mul_I (z : ℂ) : Complex.sin (I * z) = Complex.sinh z * I := by
   rw [mul_comm, Complex.sin_mul_I]
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cos (I * z) =
-Complex.cosh z`. -/
+/-- `cos (iz) = cosh z`. -/
 private lemma cos_I_mul_eq_cosh (z : ℂ) : Complex.cos (I * z) = Complex.cosh z := by
   rw [mul_comm, Complex.cos_mul_I]
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sin (-I * z) =
--(Complex.sinh z * I)`. -/
+/-- `sin (-iz) = -i sinh z`. -/
 private lemma sin_neg_I_mul_eq_neg_sinh_mul_I (z : ℂ) : Complex.sin (-I * z) =
     -(Complex.sinh z * I) := by
   rw [show -I * z = (-z) * I by ring, Complex.sin_mul_I, Complex.sinh_neg]; ring
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cos (-I * z) =
-Complex.cosh z`. -/
+/-- `cos (-iz) = cosh z`. -/
 private lemma cos_neg_I_mul_eq_cosh (z : ℂ) : Complex.cos (-I * z) = Complex.cosh z := by
   rw [show -I * z = (-z) * I by ring, Complex.cos_mul_I, Complex.cosh_neg]
 
@@ -516,7 +514,7 @@ private lemma thetaLimit_modularSwap_neg_I (p : JacobiLetter) (z : ℂ) :
       (if p = .s then -I else 1) * jacobiLetterHyperbolicLimit p z := by
   cases p <;> simp [jacobiLetterThetaLimit, jacobiLetterModularSwap,
     jacobiLetterHyperbolicLimit, sin_I_mul_eq_sinh_mul_I,
-    cos_I_mul_eq_cosh] <;> ring
+    cos_I_mul_eq_cosh]; ring
 
 /-- Table 22.5.4 in letter-indexed form: the limit at real modulus one is the
 quotient of hyperbolic factors, provided its denominator is nonzero. -/
@@ -588,11 +586,10 @@ theorem tendsto_jacobiSd_one (z : ℂ) :
     tendsto_jacobiPQ_one (p := .s) (q := .d) (by decide) z
       (by simp [jacobiLetterHyperbolicLimit])
 
-set_option linter.unusedVariables false in
-/-- Table T4: `nc(z, k) → Complex.cosh z` as real `k → 1-`, away from the poles of the
-limit. -/
+/-- Table T4: `nc(z, k) → Complex.cosh z` as real `k → 1-`, for every `z`; DLMF excludes
+the zeros of `cosh z`, but the limit holds there as well. -/
 @[dlmf 22.5.T4]
-theorem tendsto_jacobiNc_one (z : ℂ) (hz : Complex.cosh z ≠ 0) :
+theorem tendsto_jacobiNc_one (z : ℂ) :
     Tendsto (fun k : ℝ => jacobiNc z k) (𝓝[<] 1) (𝓝 (Complex.cosh z)) := by
   simpa [jacobiNc, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
     tendsto_jacobiPQ_one (p := .n) (q := .c) (by decide) z
@@ -616,11 +613,10 @@ theorem tendsto_jacobiDn_one (z : ℂ) (hz : Complex.cosh z ≠ 0) :
     tendsto_jacobiPQ_one (p := .d) (q := .n) (by decide) z
       (by simpa [jacobiLetterHyperbolicLimit] using hz)
 
-set_option linter.unusedVariables false in
-/-- Table T4: `nd(z, k) → Complex.cosh z` as real `k → 1-`, away from the poles of the
-limit. -/
+/-- Table T4: `nd(z, k) → Complex.cosh z` as real `k → 1-`, for every `z`; DLMF excludes
+the zeros of `cosh z`, but the limit holds there as well. -/
 @[dlmf 22.5.T4]
-theorem tendsto_jacobiNd_one (z : ℂ) (hz : Complex.cosh z ≠ 0) :
+theorem tendsto_jacobiNd_one (z : ℂ) :
     Tendsto (fun k : ℝ => jacobiNd z k) (𝓝[<] 1) (𝓝 (Complex.cosh z)) := by
   simpa [jacobiNd, jacobiLetterHyperbolicLimit, Complex.tanh_eq_sinh_div_cosh] using
     tendsto_jacobiPQ_one (p := .n) (q := .d) (by decide) z

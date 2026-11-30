@@ -5,30 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Data.Nat.Choose.Multinomial
-import Mathlib.Tactic.Basify
-import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.Inclusion.Extension.Core.Core
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Generalized logarithms and exponentials
@@ -189,11 +170,19 @@ theorem exists_iterate_log_mem_Ico {x : ℝ} (hx : 1 < x) :
 def logIterationCount (x : ℝ) : ℕ :=
   if hx : 1 < x then Nat.find (exists_iterate_log_mem_Ico hx) else 0
 
+/-- The defining equation of `logIterationCount`. -/
+theorem logIterationCount_def (x : ℝ) :
+    logIterationCount x = if hx : 1 < x then Nat.find (exists_iterate_log_mem_Ico hx) else 0 := rfl
+
 /-- The simplest generalized exponential (4.12.5–4.12.7). -/
 @[expose]
 def generalizedExp (x : ℝ) : ℝ :=
   if x < 0 then Real.log (x + 1)
   else (Real.exp^[⌊x⌋₊]) (x - ⌊x⌋₊)
+
+/-- The defining equation of `generalizedExp`. -/
+theorem generalizedExp_def (x : ℝ) :
+    generalizedExp x = if x < 0 then Real.log (x + 1) else (Real.exp^[⌊x⌋₊]) (x - ⌊x⌋₊) := rfl
 
 /-- Its inverse generalized logarithm (4.12.5, 4.12.8–4.12.10). -/
 @[expose]
@@ -201,6 +190,11 @@ def generalizedLog (x : ℝ) : ℝ :=
   if x < 0 then Real.exp x - 1
   else if x ≤ 1 then x
   else logIterationCount x + (Real.log^[logIterationCount x]) x
+
+/-- The defining equation of `generalizedLog`. -/
+theorem generalizedLog_def (x : ℝ) :
+    generalizedLog x = if x < 0 then Real.exp x - 1 else if x ≤ 1 then x else logIterationCount x +
+        (Real.log^[logIterationCount x]) x := rfl
 
 /-- Identity normalization on the closed fundamental interval (4.12.5). -/
 @[dlmf 4.12.E5]
@@ -544,9 +538,17 @@ theorem generalizedLog_contDiff : ContDiff ℝ 1 generalizedLog := by
 @[expose]
 def floorFractSqReparam (x : ℝ) : ℝ := ⌊x⌋ + (Int.fract x)^2
 
+/-- The defining equation of `floorFractSqReparam`. -/
+theorem floorFractSqReparam_def (x : ℝ) :
+    floorFractSqReparam x = ⌊x⌋ + (Int.fract x)^2 := rfl
+
 /-- The inverse of `floorFractSqReparam`. -/
 @[expose]
 def floorFractSqrtReparam (x : ℝ) : ℝ := ⌊x⌋ + Real.sqrt (Int.fract x)
+
+/-- The defining equation of `floorFractSqrtReparam`. -/
+theorem floorFractSqrtReparam_def (x : ℝ) :
+    floorFractSqrtReparam x = ⌊x⌋ + Real.sqrt (Int.fract x) := rfl
 
 /-- The reparametrization commutes with unit shifts. -/
 private lemma floorFractSqReparam_add_one (x : ℝ) : floorFractSqReparam (x + 1) =

@@ -42,8 +42,7 @@ theorem wilson_normalized_recurrence (a b c d x : ℂ) (n : ℕ)
   sorry
 
 /-- The continuous dual Hahn three-term recurrence in normalized form.
-Andrews–Askey–Roy, *Special Functions*, §6.10, pp. 330–338
-(synopsis AAR-6.10–6.11). -/
+Andrews–Askey–Roy, *Special Functions*, §6.10, pp. 330–338. -/
 theorem continuousDualHahn_normalized_recurrence (a b c x : ℂ) (n : ℕ)
     (hregular : ∀ k ≤ n + 2, pochhammer (a + b) k ≠ 0 ∧ pochhammer (a + c) k ≠ 0) :
     let R := fun m : ℕ => continuousDualHahn a b c m (x ^ 2) /
@@ -55,8 +54,8 @@ theorem continuousDualHahn_normalized_recurrence (a b c x : ℂ) (n : ℕ)
   sorry
 
 /-- The continuous Hahn recurrence with all coefficient denominators cleared.
-Andrews–Askey–Roy, *Special Functions*, §6.10, pp. 330–338
-(synopsis AAR-6.10–6.11). The negative sign in the forward coefficient matches
+Andrews–Askey–Roy, *Special Functions*, §6.10, pp. 330–338. The negative sign in the forward
+coefficient matches
 the source's `i^n/n!` normalization. -/
 theorem continuousHahn_normalized_recurrence (a b c d x : ℂ) (n : ℕ)
     (hregular : ∀ k ≤ n + 2, pochhammer (a + c) k ≠ 0 ∧ pochhammer (a + d) k ≠ 0) :
@@ -72,8 +71,8 @@ theorem continuousHahn_normalized_recurrence (a b c d x : ℂ) (n : ℕ)
   sorry
 
 /-- The Wilson imaginary-step eigen-equation, cleared at `x = 0, ±i/2`.
-Andrews–Askey–Roy, *Special Functions*, §6.10, pp. 330–338
-(synopsis AAR-6.10–6.11). These exceptional arguments require no arbitrary square root. -/
+Andrews–Askey–Roy, *Special Functions*, §6.10, pp. 330–338. These exceptional arguments require no
+arbitrary square root. -/
 theorem wilson_imaginary_step_equation (a b c d : ℂ) (n : ℕ)
     (hregular : ∀ k ≤ n,
       pochhammer (a + b) k ≠ 0 ∧ pochhammer (a + c) k ≠ 0 ∧ pochhammer (a + d) k ≠ 0)
@@ -91,7 +90,7 @@ theorem wilson_imaginary_step_equation (a b c d : ℂ) (n : ℕ)
 
 /-- The continuous dual Hahn imaginary-step eigen-equation, with its rational
 coefficient poles cleared. Andrews–Askey–Roy, *Special Functions*, §6.10,
-pp. 330–338 (synopsis AAR-6.10–6.11). -/
+pp. 330–338. -/
 theorem continuousDualHahn_imaginary_step_equation (a b c : ℂ) (n : ℕ)
     (hregular : ∀ k ≤ n, pochhammer (a + b) k ≠ 0 ∧ pochhammer (a + c) k ≠ 0) (x : ℂ) :
     let y := fun z : ℂ => continuousDualHahn a b c n (z ^ 2)

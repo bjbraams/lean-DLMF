@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.Definitions
-public import DLMF.Hypergeometric.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import Mathlib.Analysis.SpecialFunctions.Bessel
 import DLMF.Bessel.ClassicalIntegralTransforms
 import DLMF.Bessel.ProductIntegral
 import DLMF.Bessel.JMellin
@@ -15,12 +14,13 @@ import DLMF.Bessel.Asymptotics
 import DLMFMathlib.Analysis.Asymptotics.HalfLineBoundedness
 import DLMFMathlib.Analysis.Asymptotics.IntegralMajorants
 import DLMFMathlib.Analysis.Integral.Improper
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import DLMFMathlib.Analysis.Integral.TrigonometricBeta
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 import DLMF.GeneralizedHypergeometric.Integrals
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+import DLMF.Bessel.LaplaceTransform
+import DLMF.Gamma.BetaFunction.Cosine
+import DLMF.Bessel.Basic.Equation
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Sonine, Laplace and Mellin product integrals
@@ -46,7 +46,7 @@ open scoped Topology
 namespace DLMF.Bessel
 
 /-- Sonine's first angular integral. Andrews–Askey–Roy, *Special Functions*,
-Theorem 4.11.1, pp. 216–217 (synopsis AAR-4.11.1–4.11.8).
+Theorem 4.11.1, pp. 216–217.
 Positive real arguments are included in the full principal slit branch. -/
 theorem besselJ_sonine_angular {μ ν z : ℂ} (hμ : -1 < μ.re) (hν : -1 < ν.re)
     (hz : z ∈ slitPlane) :
@@ -130,10 +130,12 @@ theorem besselJ_sonine_angular {μ ν z : ℂ} (hμ : -1 < μ.re) (hν : -1 < ν
             regularizedHGFun (∅ : Multiset ℂ) {μ + ν + 2} (-(z ^ 2 / 4)) := by ring
         _ = _ := by rw [htwo, hbase]; ring
 
-/-- Sonine’s two-Bessel angular integral holds for arbitrary complex arguments. The
-interior positive dilations preserve the principal powers, and the order
-conditions ensure integrability at both endpoints. -/
-theorem besselJ_mul_besselJ_sonine_angular' {μ ν x y : ℂ}
+/-- **Sonine's two-Bessel angular integral** (Andrews–Askey–Roy, *Special Functions*,
+Theorem 4.11.1, pp. 216–217): for `Re μ, Re ν > -1` and all complex `x`, `y`,
+`∫_0^{π/2} J_μ(x sin t) J_ν(y cos t) sin^{μ+1} t cos^{ν+1} t dt =
+x^μ y^ν / 2^{μ+ν+1} ₀F̃₁(; μ+ν+2; -(x²+y²)/4)`, the right side being the entire normalized form
+of `x^μ y^ν J_{μ+ν+1}(√(x²+y²)) / (x²+y²)^{(μ+ν+1)/2}`; the integrand is integrable. -/
+theorem besselJ_mul_besselJ_sonine_angular {μ ν x y : ℂ}
     (hμ : -1 < μ.re) (hν : -1 < ν.re) :
     IntervalIntegrable (fun t : ℝ => besselJ μ (x * Real.sin t) *
       besselJ ν (y * Real.cos t) * (Real.sin t : ℂ) ^ (μ + 1) *
@@ -219,25 +221,9 @@ theorem besselJ_mul_besselJ_sonine_angular' {μ ν x y : ℂ}
       rw [intervalIntegral.integral_const_mul, htrig.2]
     _ = _ := by rw [hβ.2, ← mul_assoc, hphase]
 
-/-- Sonine's two-Bessel angular integral with its normalized entire endpoint value.
-Andrews–Askey–Roy, *Special Functions*, Theorem 4.11.1, pp. 216–217
-(synopsis AAR-4.11.1–4.11.8). The normalized Bessel function on the right is
-`J_(μ+ν+1)(sqrt(x²+y²))/(sqrt(x²+y²))^(μ+ν+1)`. -/
-theorem besselJ_mul_besselJ_sonine_angular {μ ν x y : ℂ}
-    (hμ : -1 < μ.re) (hν : -1 < ν.re) (hx : x ∈ slitPlane) (hy : y ∈ slitPlane) :
-    IntervalIntegrable (fun t : ℝ => besselJ μ (x * Real.sin t) *
-      besselJ ν (y * Real.cos t) * (Real.sin t : ℂ) ^ (μ + 1) *
-        (Real.cos t : ℂ) ^ (ν + 1)) volume 0 (Real.pi / 2) ∧
-    (∫ t : ℝ in 0..Real.pi / 2, besselJ μ (x * Real.sin t) *
-      besselJ ν (y * Real.cos t) * (Real.sin t : ℂ) ^ (μ + 1) *
-        (Real.cos t : ℂ) ^ (ν + 1)) =
-      x ^ μ * y ^ ν / (2 : ℂ) ^ (μ + ν + 1) *
-        regularizedHGFun ∅ {μ + ν + 2} (-(x ^ 2 + y ^ 2) / 4) :=
-  besselJ_mul_besselJ_sonine_angular' hμ hν
-
 /-- The Laplace–Bessel transform for complex frequency with its two growth inequalities.
-Andrews–Askey–Roy, *Special Functions*, Theorem 4.11.3, pp. 217–219
-(synopsis AAR-4.11.1–4.11.8). The regularized Gauss function includes exceptional
+Andrews–Askey–Roy, *Special Functions*, Theorem 4.11.3, pp. 217–219. The regularized Gauss function
+includes exceptional
 orders without evaluating a singular gamma quotient separately. -/
 theorem besselJ_complex_laplace_integral {μ ν s w : ℂ}
     (hμν : 0 < (μ + ν).re) (hplus : 0 < (s + I * w).re)
@@ -287,8 +273,7 @@ theorem besselJ_complex_laplace_integral {μ ν s w : ℂ}
 
 
 /-- The elementary reciprocal-variable Laplace transform.
-Andrews–Askey–Roy, *Special Functions*, Corollary 4.11.5, pp. 218–219
-(synopsis AAR-4.11.1–4.11.8). -/
+Andrews–Askey–Roy, *Special Functions*, Corollary 4.11.5, pp. 218–219. -/
 theorem integral_exp_mul_besselJ_div {ν : ℂ} (hν : 0 < ν.re)
     {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     IntegrableOn (fun t : ℝ => exp (-(x : ℂ) * t) * besselJ ν (y * t) / t) (Set.Ioi 0) ∧
@@ -373,7 +358,7 @@ private theorem exists_pos_norm_primitive_le {ν s : ℂ}
     (hzero : 0 < (ν + s).re) (hinfty : s.re < 3 / 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ R : ℝ, 0 ≤ R →
       ‖∫ t in (0 : ℝ)..R, (t : ℂ) ^ (s - 1) * besselJ ν t‖ ≤ C := by
-  have hi := intervalIntegrable_besselJ_mellin' hzero
+  have hi := intervalIntegrable_besselJ_mellin hzero
   have hc := intervalIntegral.continuous_primitive (fun a b => (hi a).symm.trans (hi b)) 0
   have hl := tendsto_integral_besselJ_mellin hzero hinfty
   obtain ⟨C, hC, hbound⟩ := hc.continuousOn.exists_pos_norm_le_of_tendsto_nhdsGT_of_isBoundedUnder
@@ -566,8 +551,8 @@ private theorem integrable_rectangle {σ lam b : ℂ}
 end MellinProduct
 
 /-- The Mellin product of two Bessel functions at the same positive argument.
-Andrews–Askey–Roy, *Special Functions*, §4.11, pp. 220–222
-(synopsis AAR-4.11.1–4.11.8). Positive real part of `λ` ensures absolute
+Andrews–Askey–Roy, *Special Functions*, §4.11, pp. 220–222. Positive real part of `λ` ensures
+absolute
 convergence at infinity; the other inequality ensures convergence at zero. -/
 theorem integral_besselJ_mul_besselJ_cpow {μ ν lam : ℂ}
     (hlam : 0 < lam.re) (hzero : lam.re < (μ + ν + 1).re) :

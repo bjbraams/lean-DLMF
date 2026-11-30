@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.QBinomial
-public import DLMF.QSeries.Heine
+public import DLMF.QSeries.Basic.Calculus
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Heine
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Euler's second `q`-exponential (Duverney §10.1.3)

@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 public import Mathlib.RingTheory.Binomial
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
 # Positivity criteria for Laguerre, Jacobi and Gegenbauer polynomials
@@ -24,11 +23,10 @@ open scoped Real Topology
 
 noncomputable section
 
-namespace DLMF.OrthogonalPolynomials.Real
+namespace DLMF.OrthogonalPolynomials.PositivityCriteria
 
 /-- The triple Laguerre integral with an exponential decay parameter.
-Andrews–Askey–Roy, *Special Functions*, §7.2, pp. 363–371
-(synopsis AAR-7.2.1–7.2.7). -/
+Andrews–Askey–Roy, *Special Functions*, §7.2, pp. 363–371. -/
 @[expose]
 def laguerreTripleIntegral (α decay : ℝ) (k m n : ℕ) : ℝ :=
   ∫ x : ℝ in Set.Ioi 0,
@@ -44,8 +42,7 @@ theorem laguerreTripleIntegral_def (α decay : ℝ) (k m n : ℕ) :
         (laguerrePolynomialL α n x).re := rfl
 
 /-- The polynomial-binomial coefficient inequality underlying Laguerre positivity.
-Andrews–Askey–Roy, *Special Functions*, Theorem 7.2.1, p. 363
-(synopsis AAR-7.2.1–7.2.7). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 7.2.1, p. 363. -/
 theorem sum_binomial_triple_nonneg {α β γ : ℝ}
     (hα : 0 ≤ α) (hαβ : α ≤ β) (hαγ : α ≤ γ) (m n : ℕ) :
     0 ≤ ∑ k ∈ range (min m n + 1),
@@ -54,22 +51,19 @@ theorem sum_binomial_triple_nonneg {α β γ : ℝ}
   sorry
 
 /-- Nonnegativity of the Laguerre triple product with decay three.
-Andrews–Askey–Roy, *Special Functions*, Theorem 7.2.2, p. 364
-(synopsis AAR-7.2.1–7.2.7). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 7.2.2, p. 364. -/
 theorem laguerreTripleIntegral_three_nonneg {α : ℝ} (hα : -1 / 2 ≤ α)
     (k m n : ℕ) : 0 ≤ laguerreTripleIntegral α 3 k m n := by
   sorry
 
 /-- Strict positivity of the Laguerre triple product with decay three for nonnegative
-parameter. Andrews–Askey–Roy, *Special Functions*, Theorem 7.2.2, p. 364
-(synopsis AAR-7.2.1–7.2.7). -/
+parameter. Andrews–Askey–Roy, *Special Functions*, Theorem 7.2.2, p. 364. -/
 theorem laguerreTripleIntegral_three_pos {α : ℝ} (hα : 0 ≤ α)
     (k m n : ℕ) : 0 < laguerreTripleIntegral α 3 k m n := by
   sorry
 
 /-- Every Laguerre coefficient of an exponentially damped Laguerre polynomial is positive.
-Andrews–Askey–Roy, *Special Functions*, Lemma 7.2.3, p. 365
-(synopsis AAR-7.2.1–7.2.7). -/
+Andrews–Askey–Roy, *Special Functions*, Lemma 7.2.3, p. 365. -/
 theorem integral_damped_laguerre_mul_pos {α ε : ℝ} (hα : -1 < α) (hε : 0 < ε)
     (m n : ℕ) :
     0 < ∫ x : ℝ in Set.Ioi 0, x ^ α * Real.exp (-(1 + ε) * x) *
@@ -78,7 +72,7 @@ theorem integral_damped_laguerre_mul_pos {α ε : ℝ} (hα : -1 < α) (hε : 0 
 
 /-- Sarmanov's characterization: coefficients of a nonnegative Laguerre product kernel
 are moments of a finite measure on `[0,1]`. Andrews–Askey–Roy, *Special Functions*,
-Theorem 7.2.5, pp. 366–367 (synopsis AAR-7.2.1–7.2.7). Absolute local uniform
+Theorem 7.2.5, pp. 366–367. Absolute local uniform
 convergence specifies an ordinary function kernel, rather than a distribution. -/
 theorem exists_measure_moments_of_laguerre_kernel_nonneg {α : ℝ} (hα : -1 < α)
     (a : ℕ → ℝ)
@@ -100,8 +94,7 @@ theorem exists_measure_moments_of_laguerre_kernel_nonneg {α : ℝ} (hα : -1 < 
   sorry
 
 /-- The sharp lower-parameter threshold for triple Laguerre positivity with decay two.
-Andrews–Askey–Roy, *Special Functions*, Theorem 7.2.6, p. 368
-(synopsis AAR-7.2.1–7.2.7). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 7.2.6, p. 368. -/
 theorem laguerreTripleIntegral_two_nonneg {α : ℝ}
     (hα : (-5 + Real.sqrt 17) / 2 ≤ α) (k m n : ℕ) :
     0 ≤ laguerreTripleIntegral α 2 k m n ∧
@@ -110,8 +103,7 @@ theorem laguerreTripleIntegral_two_nonneg {α : ℝ}
   sorry
 
 /-- Koornwinder's scaled Laguerre positivity integral.
-Andrews–Askey–Roy, *Special Functions*, Theorem 7.2.7, p. 370
-(synopsis AAR-7.2.1–7.2.7). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 7.2.7, p. 370. -/
 theorem integral_laguerre_scaled_triple_nonneg {α a b : ℝ}
     (hα : 0 ≤ α) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) (k m n : ℕ) :
     0 ≤ ∫ x : ℝ in Set.Ioi 0, x ^ α * Real.exp (-x) *
@@ -120,8 +112,7 @@ theorem integral_laguerre_scaled_triple_nonneg {α a b : ℝ}
   sorry
 
 /-- Positive normalized Gegenbauer partial sums.
-Andrews–Askey–Roy, *Special Functions*, Theorem 7.4.1, p. 381
-(synopsis AAR-7.4.1–7.6.4). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 7.4.1, p. 381. -/
 theorem sum_normalized_gegenbauer_pos {ν θ : ℝ} (hν : 1 / 2 ≤ ν)
     (hθ : 0 ≤ θ) (hθπ : θ < Real.pi) (n : ℕ) :
     0 < ∑ k ∈ range (n + 1),
@@ -130,8 +121,7 @@ theorem sum_normalized_gegenbauer_pos {ν θ : ℝ} (hν : 1 / 2 ≤ ν)
   sorry
 
 /-- Askey–Gasper positivity in the Jacobi form used by the de Branges application.
-Andrews–Askey–Roy, *Special Functions*, Theorem 7.4.2, p. 382
-(synopsis AAR-7.4.1–7.6.4). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 7.4.2, p. 382. -/
 theorem sum_jacobi_zero_second_parameter_pos {α x : ℝ} (hα : -1 < α)
     (hx : -1 < x) (hx1 : x ≤ 1) (n : ℕ) :
     0 < ∑ k ∈ range (n + 1), (jacobiPolynomialP α 0 k x).re := by
@@ -139,8 +129,7 @@ theorem sum_jacobi_zero_second_parameter_pos {α x : ℝ} (hα : -1 < α)
 
 /-- Increasing equal Jacobi parameters converts a nonzero nonnegative polynomial sum
 to a strictly positive sum in the open interval.
-Andrews–Askey–Roy, *Special Functions*, Theorem 7.5.2, p. 385
-(synopsis AAR-7.4.1–7.6.4). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 7.5.2, p. 385. -/
 theorem sum_normalized_jacobi_pos_of_parameter_lt {α β : ℝ}
     (hα : -1 < α) (hαβ : α < β) (n : ℕ) (a : ℕ → ℝ)
     (hne : ∃ k ≤ n, a k ≠ 0)
@@ -153,8 +142,7 @@ theorem sum_normalized_jacobi_pos_of_parameter_lt {α β : ℝ}
   sorry
 
 /-- Positivity of the Cesàro mean of order `2ν+1` of the Gegenbauer reproducing kernel.
-Andrews–Askey–Roy, *Special Functions*, Theorem 7.6.1, p. 387
-(synopsis AAR-7.4.1–7.6.4). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 7.6.1, p. 387. -/
 theorem gegenbauer_cesaro_kernel_nonneg {ν x : ℝ} (hν : 0 < ν)
     (hx : x ∈ Set.Icc (-1) 1) (n : ℕ) :
     0 ≤ ∑ k ∈ range (n + 1),
@@ -164,7 +152,7 @@ theorem gegenbauer_cesaro_kernel_nonneg {ν x : ℝ} (hν : 0 < ν)
 
 /-- Exponential damping turns nonnegative Laguerre coefficients of a nonzero weighted
 `L²` function into strictly positive coefficients. Andrews–Askey–Roy,
-*Special Functions*, Corollary 7.2.4, p. 366 (synopsis AAR-7.2.1–7.2.7).
+*Special Functions*, Corollary 7.2.4, p. 366.
 The weighted `L²` setting gives the convergent orthogonal expansion. -/
 theorem integral_damped_laguerre_mul_function_pos {α ε : ℝ}
     (hα : -1 < α) (hε : 0 < ε) (f : ℝ → ℝ)
@@ -179,4 +167,4 @@ theorem integral_damped_laguerre_mul_function_pos {α ε : ℝ}
       Real.exp (-ε * x) * f x * (laguerrePolynomialL α n x).re * x ^ α * Real.exp (-x) := by
   sorry
 
-end DLMF.OrthogonalPolynomials.Real
+end DLMF.OrthogonalPolynomials.PositivityCriteria

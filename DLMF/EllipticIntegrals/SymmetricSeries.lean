@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Carlson.R.BinomialSeries
+import Carlson.R.BinomialSeries
 public import DLMF.EllipticIntegrals.Symmetric
 import DLMFMathlib.RingTheory.Binomial
 import DLMFMathlib.RingTheory.PowerSeries.BinomialSubstitution
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Symmetric elliptic integrals: Taylor and related series (DLMF §19.19)

@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Bessel
-public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
-public import Mathlib.Tactic.CrossRefAttribute
 
 /-!
 # Bessel functions: definitions
@@ -46,11 +44,23 @@ def besselY (ν z : ℂ) : ℂ := by
       (besselJ μ z * cos (μ * π) - besselJ (-μ) z) / sin (μ * π))
   else (besselJ ν z * cos (ν * π) - besselJ (-ν) z) / sin (ν * π)
 
+/-- At integer order `n`, `Y_n(z)` is the limit of `(J_μ(z) cos μπ - J_{-μ}(z))/sin μπ` as
+`μ → n`, `μ ≠ n` (DLMF 10.2.4); off the integers see `besselY_eq_of_not_int`. -/
+theorem besselY_intCast (n : ℤ) (z : ℂ) :
+    besselY n z = Filter.limUnder (𝓝[≠] (n : ℂ)) (fun μ =>
+      (besselJ μ z * cos (μ * π) - besselJ (-μ) z) / sin (μ * π)) := by
+  have h : ∃ k : ℤ, (n : ℂ) = k := ⟨n, rfl⟩
+  simp only [besselY, h, ↓reduceIte]
+
 /-- Modified Bessel function of the first kind. -/
 @[expose,
   dlmf 10.25.E2]
 def besselI (ν z : ℂ) : ℂ :=
   (z / 2) ^ ν * regularizedHGFun (∅ : Multiset ℂ) {ν + 1} (z ^ 2 / 4)
+
+/-- The defining formula of `besselI`. -/
+theorem besselI_def (ν z : ℂ) :
+    besselI ν z = (z / 2) ^ ν * regularizedHGFun (∅ : Multiset ℂ) {ν + 1} (z ^ 2 / 4) := rfl
 
 /-- Modified Bessel function of the second kind (Macdonald's `K_ν`), with integer
 orders defined by their limits in the order parameter (AAR (4.12.3)). -/
@@ -63,36 +73,62 @@ def besselK (ν z : ℂ) : ℂ := by
       π / 2 * (besselI (-μ) z - besselI μ z) / sin (μ * π))
   else π / 2 * (besselI (-ν) z - besselI ν z) / sin (ν * π)
 
+/-- At integer order `n`, `K_n(z)` is the limit of `π/2 (I_{-μ}(z) - I_μ(z))/sin μπ` as
+`μ → n`, `μ ≠ n` (DLMF 10.27.5); off the integers see `besselK_eq_of_not_int`. -/
+theorem besselK_intCast (n : ℤ) (z : ℂ) :
+    besselK n z = Filter.limUnder (𝓝[≠] (n : ℂ)) (fun μ =>
+      π / 2 * (besselI (-μ) z - besselI μ z) / sin (μ * π)) := by
+  have h : ∃ k : ℤ, (n : ℂ) = k := ⟨n, rfl⟩
+  simp only [besselK, h, ↓reduceIte]
+
 /-- Hankel's function of the first kind, `H_ν^{(1)} = J_ν + i Y_ν` (DLMF 10.4.3). -/
 @[expose,
   dlmf 10.4.E3]
 def hankelH1 (ν z : ℂ) : ℂ := besselJ ν z + I * besselY ν z
+
+/-- The defining formula of `hankelH1`. -/
+theorem hankelH1_def (ν z : ℂ) :
+    hankelH1 ν z = besselJ ν z + I * besselY ν z := rfl
 
 /-- Hankel's function of the second kind, `H_ν^{(2)} = J_ν - i Y_ν` (DLMF 10.4.3). -/
 @[expose,
   dlmf 10.4.E3]
 def hankelH2 (ν z : ℂ) : ℂ := besselJ ν z - I * besselY ν z
 
+/-- The defining formula of `hankelH2`. -/
+theorem hankelH2_def (ν z : ℂ) :
+    hankelH2 ν z = besselJ ν z - I * besselY ν z := rfl
+
 /-- Spherical j_n, with the removable value at zero supplied explicitly. -/
 @[expose]
 def sphericalJ (n : ℕ) (z : ℂ) : ℂ :=
-  Real.sqrt π * z ^ n / (2 : ℂ) ^ (n+1) *
-    regularizedHGFun ∅ {(n : ℂ)+3/2} (-z^2/4)
+  Real.sqrt π * z ^ n / (2 : ℂ) ^ (n + 1) *
+    regularizedHGFun ∅ {(n : ℂ) + 3 / 2} (-z ^ 2 / 4)
+
+/-- The defining formula of `sphericalJ`. -/
+theorem sphericalJ_def (n : ℕ) (z : ℂ) :
+    sphericalJ n z = Real.sqrt π * z ^ n / (2 : ℂ) ^ (n + 1) *
+      regularizedHGFun ∅ {(n : ℂ) + 3 / 2} (-z ^ 2 / 4) := rfl
 /-- Modified spherical i_n, including its removable value at zero. -/
 @[expose]
 def sphericalI (n : ℕ) (z : ℂ) : ℂ :=
-  Real.sqrt π * z ^ n / (2 : ℂ) ^ (n+1) *
-    regularizedHGFun ∅ {(n : ℂ)+3/2} (z^2/4)
+  Real.sqrt π * z ^ n / (2 : ℂ) ^ (n + 1) *
+    regularizedHGFun ∅ {(n : ℂ) + 3 / 2} (z ^ 2 / 4)
+
+/-- The defining formula of `sphericalI`. -/
+theorem sphericalI_def (n : ℕ) (z : ℂ) :
+    sphericalI n z = Real.sqrt π * z ^ n / (2 : ℂ) ^ (n + 1) *
+      regularizedHGFun ∅ {(n : ℂ) + 3 / 2} (z ^ 2 / 4) := rfl
 
 
 /-- First-kind Bessel function on the logarithmic plane `z=exp w`, with power
-`exp(ν(w-log 2))`, Temme §9.7, (9.49)–(9.55), synopsis TEM-09-09. -/
+`exp(ν(w-log 2))`, Temme §9.7, (9.49)–(9.55). -/
 @[expose]
 def besselJOnLog (ν w : ℂ) : ℂ :=
   exp (ν * (w - Real.log 2)) * regularizedHGFun ∅ {ν + 1} (-((exp w / 2) ^ 2))
 
 /-- Modified first-kind Bessel function on the logarithmic plane,
-Temme §9.7, (9.49)–(9.55), synopsis TEM-09-09. -/
+Temme §9.7, (9.49)–(9.55). -/
 @[expose]
 def besselIOnLog (ν w : ℂ) : ℂ :=
   exp (ν * (w - Real.log 2)) * regularizedHGFun ∅ {ν + 1} ((exp w) ^ 2 / 4)
@@ -135,7 +171,7 @@ theorem besselIOnLog_def (ν w : ℂ) : besselIOnLog ν w =
     exp (ν * (w - Real.log 2)) * regularizedHGFun ∅ {ν + 1} ((exp w) ^ 2 / 4) := rfl
 
 /-- The two order cases defining the lifted Bessel function of the second kind,
-Temme §§9.3 and 9.7, synopsis TEM-09-02/09. -/
+Temme §§9.3 and 9.7. -/
 theorem besselYOnLog_def (ν w : ℂ) :
     ((∃ k : ℤ, ν = k) → besselYOnLog ν w =
       Filter.limUnder (𝓝[≠] ν) (fun μ =>
@@ -150,7 +186,7 @@ theorem besselYOnLog_def (ν w : ℂ) :
     simp only [besselYOnLog, not_exists.mpr h, ↓reduceIte]
 
 /-- The two order cases defining the lifted modified Bessel function of the second kind,
-Temme §§9.5 and 9.7, synopsis TEM-09-06/09. -/
+Temme §§9.5 and 9.7. -/
 theorem besselKOnLog_def (ν w : ℂ) :
     ((∃ k : ℤ, ν = k) → besselKOnLog ν w =
       Filter.limUnder (𝓝[≠] ν) (fun μ =>

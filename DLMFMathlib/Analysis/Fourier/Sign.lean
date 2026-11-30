@@ -7,12 +7,11 @@ module
 
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Basic.Real.Sign
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 import TauCeti.Analysis.Fourier.ExpNegAbs
 import TauCeti.Analysis.SpecialFunctions.Exp.Oscillation
 import DLMFMathlib.Analysis.Fourier.Pairing
 import DLMFMathlib.Analysis.Integral.HilbertRegularization
-import Mathlib.Tactic
 
 /-!
 # The sign function and Fourier principal values

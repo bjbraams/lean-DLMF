@@ -5,18 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Zeros
-public import DLMF.Bessel.Basic.RegularizedSeries
-public import DLMF.Bessel.Basic.SecondKind
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import DLMF.Bessel.Zeros
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
 public import DLMFMathlib.Analysis.ODE.Wronskian
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bessel
 import DLMF.Bessel.Basic.RealCylinder
 import DLMF.Bessel.Basic.AnalyticFamilies
 import DLMFMathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Topology.Order.IntermediateValue
 import DLMF.Bessel.SturmZeros
 import DLMFMathlib.Analysis.ODE.WronskianZeros
+import DLMF.Bessel.Lommel
+import DLMF.Bessel.Basic.Equation
 
 /-!
 # Reality, simplicity and orthogonality of Dini zeros
@@ -36,7 +38,7 @@ open scoped Real Topology Nat ComplexConjugate ContDiff
 namespace DLMF.Bessel
 
 /-- The normalized Dini function `(z/2)^(-ν)(A J_ν(z)+z J_ν'(z))`,
-Temme Exercise 9.5(3), synopsis TEM-09-20. The explicit series extends to zero. -/
+Temme Exercise 9.5(3). The explicit series extends to zero. -/
 @[expose]
 def diniNormalized (ν A : ℝ) (z : ℂ) : ℂ :=
   (A + ν : ℂ) * regularizedHGFun ∅ {(ν : ℂ) + 1} (-((z / 2) ^ 2)) -
@@ -86,7 +88,7 @@ theorem diniNormalized_zero_eq_zero_iff_deriv_besselJ_eq_zero (ν : ℝ) {x : �
 
 
 /-- Nonzero zeros of the entire normalized `J` series are real,
-Temme Theorem 9.2, pp. 241–242, synopsis TEM-09-11. -/
+Temme Theorem 9.2, pp. 241–242. -/
 theorem im_eq_zero_of_normalized_besselJ_eq_zero {ν : ℝ} (hν : -1 < ν)
     {z : ℂ} (hz : z ≠ 0)
     (hJ : regularizedHGFun ∅ {(ν : ℂ) + 1} (-((z / 2) ^ 2)) = 0) : z.im = 0 := by
@@ -97,7 +99,7 @@ theorem im_eq_zero_of_normalized_besselJ_eq_zero {ν : ℝ} (hν : -1 < ν)
   exact (mul_eq_zero_iff_left hp).mpr hJ
 
 /-- Reality of nonzero `J_ν` zeros on every power branch,
-Temme Theorem 9.2, synopsis TEM-09-11. -/
+Temme Theorem 9.2. -/
 theorem im_eq_zero_of_besselJ_eq_zero {ν : ℝ} (hν : -1 < ν)
     {z : ℂ} (hz : z ≠ 0) (hJ : besselJ ν z = 0) : z.im = 0 := by
   apply im_eq_zero_of_normalized_besselJ_eq_zero hν hz
@@ -143,7 +145,7 @@ theorem re_eq_zero_or_im_eq_zero_of_diniNormalized_eq_zero {ν A : ℝ} (hν : -
   exact mul_eq_zero.mp hprod
 
 /-- Nonzero normalized Dini zeros are real under the sharp sign condition,
-Temme Exercise 9.5(3), synopsis TEM-09-20. -/
+Temme Exercise 9.5(3). -/
 theorem im_eq_zero_of_diniNormalized_eq_zero {ν A : ℝ} (hν : -1 < ν)
     (hA : 0 ≤ A + ν) {z : ℂ} (hz : z ≠ 0) (hD : diniNormalized ν A z = 0) : z.im = 0 := by
   let c : ℝ := ν + 1
@@ -185,7 +187,7 @@ theorem im_eq_zero_of_diniNormalized_eq_zero {ν A : ℝ} (hν : -1 < ν)
 
 /-- The exact weighted squared norm of a positive Dini mode is strictly positive
 for real `ν > -1` and every real Robin coefficient. -/
-theorem integral_norm_besselJ_sq_of_diniZero' {ν A a : ℝ}
+theorem integral_norm_besselJ_sq_of_diniZero {ν A a : ℝ}
     (hν : -1 < ν) (ha : 0 < a) (hDa : diniNormalized ν A a = 0) :
     (∫ t : ℝ in (0 : ℝ)..1, t * ‖besselJ ν (a * t)‖ ^ 2) =
       (1 + (A ^ 2 - ν ^ 2) / a ^ 2) * ‖besselJ ν a‖ ^ 2 / 2 ∧
@@ -256,7 +258,7 @@ real Robin coefficient. -/
 theorem deriv_diniNormalized_ne_zero_of_pos {ν A a : ℝ}
     (hν : -1 < ν) (ha : 0 < a) (hDa : diniNormalized ν A a = 0) :
     deriv (diniNormalized ν A) a ≠ 0 := by
-  obtain ⟨hnorm, hpos⟩ := integral_norm_besselJ_sq_of_diniZero' hν ha hDa
+  obtain ⟨hnorm, hpos⟩ := integral_norm_besselJ_sq_of_diniZero hν ha hDa
   have hturn : ν ^ 2 - A ^ 2 - a ^ 2 ≠ 0 := by
     intro ht
     have hcoefficient : 1 + (A ^ 2 - ν ^ 2) / a ^ 2 = 0 := by
@@ -276,7 +278,7 @@ theorem deriv_diniNormalized_ne_zero_of_pos {ν A a : ℝ}
   linarith
 
 /-- Nonzero normalized Dini zeros are simple,
-Temme Exercise 9.5(3), synopsis TEM-09-20. -/
+Temme Exercise 9.5(3). -/
 theorem deriv_diniNormalized_ne_zero {ν A : ℝ} (hν : -1 < ν)
     (hA : 0 ≤ A + ν) {z : ℂ} (hz : z ≠ 0) (hD : diniNormalized ν A z = 0) :
     deriv (diniNormalized ν A) z ≠ 0 := by
@@ -358,7 +360,7 @@ theorem diniNormalized_eq_zero_iff_real_combination (ν A : ℝ) {x : ℝ} (hx :
 
 /-- Consecutive positive Dini zeros enclose exactly one `J_ν` zero for real
 `ν > -1` and every real Robin coefficient. -/
-theorem existsUnique_besselJ_zero_between_diniZeros' {ν A a b : ℝ}
+theorem existsUnique_besselJ_zero_between_diniZeros {ν A a b : ℝ}
     (hν : -1 < ν) (ha : 0 < a) (hab : a < b)
     (hDa : diniNormalized ν A a = 0) (hDb : diniNormalized ν A b = 0)
     (hnext : ∀ x ∈ Set.Ioo a b, diniNormalized ν A x ≠ 0) :
@@ -387,20 +389,9 @@ theorem existsUnique_besselJ_zero_between_diniZeros' {ν A a b : ℝ}
   intro y hy
   exact huniq y ⟨hy.1, (besselJ_eq_zero_iff_re (ha.trans hy.1.1)).mp hy.2⟩
 
--- The sign condition is retained as part of the Dini-zero API.
-set_option linter.unusedVariables false in
-/-- Between consecutive positive Dini zeros lies exactly one `J` zero,
-Temme Exercise 9.5(3), synopsis TEM-09-20. -/
-theorem existsUnique_besselJ_zero_between_diniZeros {ν A a b : ℝ}
-    (hν : -1 < ν) (hA : 0 ≤ A + ν) (ha : 0 < a) (hab : a < b)
-    (hDa : diniNormalized ν A a = 0) (hDb : diniNormalized ν A b = 0)
-    (hnext : ∀ x ∈ Set.Ioo a b, diniNormalized ν A x ≠ 0) :
-    ∃! x : ℝ, x ∈ Set.Ioo a b ∧ besselJ ν x = 0 := by
-  exact existsUnique_besselJ_zero_between_diniZeros' hν ha hab hDa hDb hnext
-
 /-- Consecutive positive `J_ν` zeros enclose exactly one Dini zero for real
 `ν > -1` and every real Robin coefficient. -/
-theorem existsUnique_diniZero_between_besselJ_zeros' {ν A a b : ℝ}
+theorem existsUnique_diniZero_between_besselJ_zeros {ν A a b : ℝ}
     (hν : -1 < ν) (ha : 0 < a) (hab : a < b)
     (hJa : besselJ ν a = 0) (hJb : besselJ ν b = 0)
     (hnext : ∀ x ∈ Set.Ioo a b, besselJ ν x ≠ 0) :
@@ -423,24 +414,10 @@ theorem existsUnique_diniZero_between_besselJ_zeros' {ν A a b : ℝ}
   exact huniq y ⟨hy.1,
     (diniNormalized_eq_zero_iff_real_combination ν A (ha.trans hy.1.1)).mp hy.2⟩
 
--- The sign condition is retained as part of the Dini-zero API.
-set_option linter.unusedVariables false in
-/-- Between consecutive positive `J` zeros lies exactly one Dini zero,
-Temme Exercise 9.5(3), synopsis TEM-09-20. -/
-theorem existsUnique_diniZero_between_besselJ_zeros {ν A a b : ℝ}
-    (hν : -1 < ν) (hA : 0 ≤ A + ν) (ha : 0 < a) (hab : a < b)
-    (hJa : besselJ ν a = 0) (hJb : besselJ ν b = 0)
-    (hnext : ∀ x ∈ Set.Ioo a b, besselJ ν x ≠ 0) :
-    ∃! x : ℝ, x ∈ Set.Ioo a b ∧ diniNormalized ν A x = 0 := by
-  exact existsUnique_diniZero_between_besselJ_zeros' hν ha hab hJa hJb hnext
-
--- The sign condition belongs to the Dini-zero API; orthogonality uses the Robin condition.
-set_option linter.unusedVariables false in
-/-- Robin modes belonging to different Dini zeros are orthogonal, Temme Exercise 9.5(3), synopsis
-TEM-09-20.
+/-- Robin modes belonging to different Dini zeros are orthogonal, Temme Exercise 9.5(3).
 No separate assumptions `0 ≤ A + ν` are required. -/
-theorem integral_besselJ_mul_eq_zero_of_diniZeros' {ν A a b : ℝ}
-    (hν : -1 < ν)  (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b)
+theorem integral_besselJ_mul_eq_zero_of_diniZeros {ν A a b : ℝ}
+    (hν : -1 < ν) (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b)
     (hDa : diniNormalized ν A a = 0) (hDb : diniNormalized ν A b = 0) :
     (∫ t : ℝ in (0 : ℝ)..1, (t : ℂ) * besselJ ν (a * t) * besselJ ν (b * t)) = 0 := by
   have hboundary (x : ℝ) (hx : 0 < x) (hD : diniNormalized ν A x = 0) :
@@ -457,27 +434,6 @@ theorem integral_besselJ_mul_eq_zero_of_diniZeros' {ν A a b : ℝ}
   left
   linear_combination besselJ (ν : ℂ) a * hboundary b hb hDb -
     besselJ (ν : ℂ) b * hboundary a ha hDa
-
-set_option linter.unusedVariables false in
-/-- Robin modes belonging to different Dini zeros are orthogonal,
-Temme Exercise 9.5(3), synopsis TEM-09-20. -/
-theorem integral_besselJ_mul_eq_zero_of_diniZeros {ν A a b : ℝ}
-    (hν : -1 < ν) (hA : 0 ≤ A + ν) (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b)
-    (hDa : diniNormalized ν A a = 0) (hDb : diniNormalized ν A b = 0) :
-    (∫ t : ℝ in (0 : ℝ)..1, (t : ℂ) * besselJ ν (a * t) * besselJ ν (b * t)) = 0 := by
-  exact integral_besselJ_mul_eq_zero_of_diniZeros' (ν := ν) (A := A) (a := a) (b := b) (hν := hν)
-    (ha := ha) (hb := hb) (hab := hab) (hDa := hDa) (hDb := hDb)
-
--- The sign condition is retained as part of the Dini-zero API.
-set_option linter.unusedVariables false in
-/-- The positive squared norm of a Dini mode,
-Temme Exercise 9.5(3), synopsis TEM-09-20. -/
-theorem integral_norm_besselJ_sq_of_diniZero {ν A a : ℝ}
-    (hν : -1 < ν) (hA : 0 ≤ A + ν) (ha : 0 < a) (hDa : diniNormalized ν A a = 0) :
-    (∫ t : ℝ in (0 : ℝ)..1, t * ‖besselJ ν (a * t)‖ ^ 2) =
-      (1 + (A ^ 2 - ν ^ 2) / a ^ 2) * ‖besselJ ν a‖ ^ 2 / 2 ∧
-      0 < ∫ t : ℝ in (0 : ℝ)..1, t * ‖besselJ ν (a * t)‖ ^ 2 := by
-  exact integral_norm_besselJ_sq_of_diniZero' hν ha hDa
 
 /-- The normalized Dini function is entire in its complex argument, for every real
 order and Robin coefficient. -/

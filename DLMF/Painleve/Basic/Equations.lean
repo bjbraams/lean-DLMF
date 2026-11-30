@@ -6,23 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.Inclusion.Extension.Core.Core
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Painlevé equations and elementary Bäcklund maps in the DLMF normalization
@@ -116,10 +101,18 @@ theorem isODE2SolutionOn_of_hasDerivAt {F : ℂ → ℂ → ℂ → ℂ} {w v : 
   dlmf 32.2.E1]
 def painleveIRhs (z w _v : ℂ) : ℂ := 6 * w ^ 2 + z
 
+/-- The defining equation of `painleveIRhs`. -/
+theorem painleveIRhs_def (z w _v : ℂ) :
+    painleveIRhs z w _v = 6 * w ^ 2 + z := rfl
+
 /-- The right-hand side `2w³ + zw + α` of DLMF 32.2.2 (`PII`). -/
 @[expose,
   dlmf 32.2.E2]
 def painleveIIRhs (α : ℂ) (z w _v : ℂ) : ℂ := 2 * w ^ 3 + z * w + α
+
+/-- The defining equation of `painleveIIRhs`. -/
+theorem painleveIIRhs_def (α : ℂ) (z w _v : ℂ) :
+    painleveIIRhs α z w _v = 2 * w ^ 3 + z * w + α := rfl
 
 /-- The right-hand side of DLMF 32.2.3 (`PIII`):
 `w'²/w - w'/z + (αw² + β)/z + γw³ + δ/w`. Junk values at `z = 0` or `w = 0`. -/
@@ -128,12 +121,22 @@ def painleveIIRhs (α : ℂ) (z w _v : ℂ) : ℂ := 2 * w ^ 3 + z * w + α
 def painleveIIIRhs (α β γ δ : ℂ) (z w v : ℂ) : ℂ :=
   v ^ 2 / w - v / z + (α * w ^ 2 + β) / z + γ * w ^ 3 + δ / w
 
+/-- The defining equation of `painleveIIIRhs`. -/
+theorem painleveIIIRhs_def (α β γ δ : ℂ) (z w v : ℂ) :
+    painleveIIIRhs α β γ δ z w v = v ^ 2 / w - v / z + (α * w ^ 2 + β) / z + γ * w ^ 3 + δ / w :=
+        rfl
+
 /-- The right-hand side of DLMF 32.2.4 (`PIV`):
 `w'²/(2w) + (3/2)w³ + 4zw² + 2(z² - α)w + β/w`. Junk values at `w = 0`. -/
 @[expose,
   dlmf 32.2.E4]
 def painleveIVRhs (α β : ℂ) (z w v : ℂ) : ℂ :=
   v ^ 2 / (2 * w) + 3 / 2 * w ^ 3 + 4 * z * w ^ 2 + 2 * (z ^ 2 - α) * w + β / w
+
+/-- The defining equation of `painleveIVRhs`. -/
+theorem painleveIVRhs_def (α β : ℂ) (z w v : ℂ) :
+    painleveIVRhs α β z w v = v ^ 2 / (2 * w) + 3 / 2 * w ^ 3 + 4 * z * w ^ 2 + 2 * (z ^ 2 - α) * w
+        + β / w := rfl
 
 /-- The right-hand side of DLMF 32.2.5 (`PV`):
 `(1/(2w) + 1/(w-1))w'² - w'/z + (w-1)²(αw + β/w)/z² + γw/z + δw(w+1)/(w-1)`.
@@ -143,6 +146,11 @@ Junk values at `z = 0`, `w = 0`, `w = 1`. -/
 def painleveVRhs (α β γ δ : ℂ) (z w v : ℂ) : ℂ :=
   (1 / (2 * w) + 1 / (w - 1)) * v ^ 2 - v / z + (w - 1) ^ 2 / z ^ 2 * (α * w + β / w) +
     γ * w / z + δ * w * (w + 1) / (w - 1)
+
+/-- The defining equation of `painleveVRhs`. -/
+theorem painleveVRhs_def (α β γ δ : ℂ) (z w v : ℂ) :
+    painleveVRhs α β γ δ z w v = (1 / (2 * w) + 1 / (w - 1)) * v ^ 2 - v / z + (w - 1) ^ 2 / z ^ 2
+        * (α * w + β / w) + γ * w / z + δ * w * (w + 1) / (w - 1) := rfl
 
 /-- The right-hand side of DLMF 32.2.6 (`PVI`). Junk values at `z ∈ {0, 1}` or
 `w ∈ {0, 1, z}`. -/
@@ -154,11 +162,21 @@ def painleveVIRhs (α β γ δ : ℂ) (z w v : ℂ) : ℂ :=
     w * (w - 1) * (w - z) / (z ^ 2 * (z - 1) ^ 2) *
       (α + β * z / w ^ 2 + γ * (z - 1) / (w - 1) ^ 2 + δ * z * (z - 1) / (w - z) ^ 2)
 
+/-- The defining equation of `painleveVIRhs`. -/
+theorem painleveVIRhs_def (α β γ δ : ℂ) (z w v : ℂ) :
+    painleveVIRhs α β γ δ z w v = 1 / 2 * (1 / w + 1 / (w - 1) + 1 / (w - z)) * v ^ 2 - (1 / z + 1
+        / (z - 1) + 1 / (w - z)) * v + w * (w - 1) * (w - z) / (z ^ 2 * (z - 1) ^ 2) * (α + β * z /
+            w ^ 2 + γ * (z - 1) / (w - 1) ^ 2 + δ * z * (z - 1) / (w - z) ^ 2) := rfl
+
 /-- DLMF 32.2.1: `w` is a solution of `PI`, `w'' = 6w² + z`, on `U` (where it is
 holomorphic). -/
 @[expose,
   dlmf 32.2.E1]
 def IsPainleveIOn (w : ℂ → ℂ) (U : Set ℂ) : Prop := IsODE2SolutionOn painleveIRhs w U
+
+/-- The defining condition of `IsPainleveIOn`. -/
+theorem isPainleveIOn_iff (w : ℂ → ℂ) (U : Set ℂ) :
+    IsPainleveIOn w U ↔ IsODE2SolutionOn painleveIRhs w U := Iff.rfl
 
 /-- DLMF 32.2.2: `w` is a solution of `PII`, `w'' = 2w³ + zw + α`, on `U`. This is
 Beals–Wong's `PII(-α)` (`IsPIIOn (-α)`). -/
@@ -166,6 +184,10 @@ Beals–Wong's `PII(-α)` (`IsPIIOn (-α)`). -/
   dlmf 32.2.E2]
 def IsPainleveIIOn (α : ℂ) (w : ℂ → ℂ) (U : Set ℂ) : Prop :=
   IsODE2SolutionOn (painleveIIRhs α) w U
+
+/-- The defining condition of `IsPainleveIIOn`. -/
+theorem isPainleveIIOn_iff (α : ℂ) (w : ℂ → ℂ) (U : Set ℂ) :
+    IsPainleveIIOn α w U ↔ IsODE2SolutionOn (painleveIIRhs α) w U := Iff.rfl
 
 /-- DLMF 32.2.3: `w` is a solution of `PIII` on `U`, which avoids `z = 0` and the zeros
 of `w`. -/
@@ -223,6 +245,11 @@ structure IsPainleveVIOn (α β γ δ : ℂ) (w : ℂ → ℂ) (U : Set ℂ) : P
 def painleveIIIPrimeRhs (α β γ δ : ℂ) (ζ u v : ℂ) : ℂ :=
   v ^ 2 / u - v / ζ + u ^ 2 * (α + γ * u) / (4 * ζ ^ 2) + β / (4 * ζ) + δ / (4 * u)
 
+/-- The defining equation of `painleveIIIPrimeRhs`. -/
+theorem painleveIIIPrimeRhs_def (α β γ δ : ℂ) (ζ u v : ℂ) :
+    painleveIIIPrimeRhs α β γ δ ζ u v = v ^ 2 / u - v / ζ + u ^ 2 * (α + γ * u) / (4 * ζ ^ 2) + β /
+        (4 * ζ) + δ / (4 * u) := rfl
+
 /-- DLMF 32.2.9: `u` is a solution of `P'III` on `U`, which avoids `ζ = 0` and the zeros
 of `u`. -/
 @[dlmf 32.2.E9]
@@ -243,10 +270,18 @@ denominator vanishes). -/
 def painleveIITPlus (α : ℂ) (w : ℂ → ℂ) (z : ℂ) : ℂ :=
   -w z - (2 * α + 1) / (2 * w z ^ 2 + 2 * deriv w z + z)
 
+/-- The defining equation of `painleveIITPlus`. -/
+theorem painleveIITPlus_def (α : ℂ) (w : ℂ → ℂ) (z : ℂ) :
+    painleveIITPlus α w z = -w z - (2 * α + 1) / (2 * w z ^ 2 + 2 * deriv w z + z) := rfl
+
 /-- DLMF 32.7.2, `T⁻`: `w(z; α-1) = -w - (2α-1)/(2w² - 2w' + z)`. -/
 @[expose,
   dlmf 32.7.E2]
 def painleveIITMinus (α : ℂ) (w : ℂ → ℂ) (z : ℂ) : ℂ :=
   -w z - (2 * α - 1) / (2 * w z ^ 2 - 2 * deriv w z + z)
+
+/-- The defining equation of `painleveIITMinus`. -/
+theorem painleveIITMinus_def (α : ℂ) (w : ℂ → ℂ) (z : ℂ) :
+    painleveIITMinus α w z = -w z - (2 * α - 1) / (2 * w z ^ 2 - 2 * deriv w z + z) := rfl
 
 end DLMF.Painleve

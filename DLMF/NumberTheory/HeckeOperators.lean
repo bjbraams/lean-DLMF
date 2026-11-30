@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.NumberTheory.Functions
+public import DLMF.NumberTheory.Basic.Functions
+import DLMF.NumberTheory.Functions
+import Mathlib.Data.Finset.NatDivisors
 
 /-!
 # Hecke multiplication formulas (helpers for DLMF 27.14.19)

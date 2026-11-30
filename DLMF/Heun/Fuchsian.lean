@@ -6,8 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Heun.Basic.Definitions
-public import DLMF.Heun.Basic.Equation
-public import Mathlib.Algebra.Polynomial.FieldDivision
+import DLMF.Heun.Basic.Equation
+import Mathlib.Algebra.Polynomial.FieldDivision
+import Mathlib.Analysis.Calculus.LogDeriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # The general Fuchsian equation and Stieltjes polynomials (DLMF §§31.14–31.15)
@@ -696,8 +698,9 @@ theorem stieltjes_card {N : ℕ} {a γ : Fin (N + 1) → ℝ} (hN : 1 ≤ N) (ha
 /-- DLMF 31.15.7: if `S = c ∏_k (X - z_k)` is a Stieltjes polynomial with Van Vleck polynomial
 `V`, the `a_j` are distinct and `S(a_j) ≠ 0`, then the accessory parameter of 31.14.1
 (`V/∏(X - a_k) = ∑_j q_j/(X - a_j)`), `q_j = V(a_j)/∏_{k≠j}(a_j - a_k)`, equals
-`γ_j ∑_k 1/(z_k - a_j)`. DLMF states this under 31.15.5–31.15.6, where `S(a_j) ≠ 0` always
-holds; the form here is stronger than DLMF. -/
+`γ_j ∑_k 1/(z_k - a_j)`. DLMF states this under the hypotheses 31.15.5–31.15.6 (real
+`a_0 < ⋯ < a_N`, `γ_j > 0`), which imply `S(a_j) ≠ 0`; here `S(a_j) ≠ 0` is assumed directly and
+the `a_j`, `γ_j` are arbitrary complex numbers. -/
 @[dlmf 31.15.E7]
 theorem stieltjes_accessory {N n : ℕ} {a γ : Fin N → ℂ} (ha : Function.Injective a)
     {V S : ℂ[X]} (hS : IsVanVleckStieltjes a γ n V S) {c : ℂ} {z : Fin n → ℂ}

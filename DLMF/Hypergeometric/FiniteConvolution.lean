@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Saalschutz
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Hypergeometric.Saalschutz
+import DLMFMathlib.Analysis.Complex.ScalarSeries
+import DLMF.Hypergeometric.EulerIntegral
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Finite hypergeometric convolutions
@@ -156,9 +163,9 @@ theorem wilson_inner_sum {P Q E F : ℂ}
     pochhammer (E-P) (n-j) * pochhammer (P-F-n+1+j) (n-j) /
       (pochhammer (E+j) (n-j) * pochhammer (1-F-n) (n-j)) := by
   have he : ∀ k : ℕ, E+j ≠ -(k : ℂ) :=
-    not_neg_nat_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) j])
+    Complex.ne_neg_natCast_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) j])
   have hf : ∀ k : ℕ, F+j ≠ -(k : ℂ) :=
-    not_neg_nat_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) j])
+    Complex.ne_neg_natCast_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) j])
   have hh : 1 + (P+j) + Q - (E+j) - (n-j : ℕ) = F+j := by
     rw [hbal]; push_cast [Nat.cast_sub hj]; ring
   have hs := pfaff_saalschutz (n-j) (a := P+j) (b := Q) (c := E+j) he
@@ -232,7 +239,7 @@ theorem balanced_4F3_double_sum (P Q N E F R : ℂ)
       push_cast [Nat.cast_sub hj']; ring,
     pochhammer_add E, pochhammer_add F]
   have hp (Z : ℂ) (hZ : 0 < Z.re) (k : ℕ) : pochhammer Z k ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos hZ) k
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos hZ) k
   have he : 0 < (E+j).re := by simp; linarith [Nat.cast_nonneg (α := ℝ) j]
   have hf : 0 < (F+j).re := by simp; linarith [Nat.cast_nonneg (α := ℝ) j]
   have hjf : (j ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr j.factorial_ne_zero
@@ -255,7 +262,7 @@ theorem balanced_4F3_convolution (P Q N E F R : ℂ)
         (pochhammer R j * pochhammer E j * pochhammer F j * j !)) *
       (pochhammer (E-P) (n-j) * pochhammer (F-P) (n-j) /
         (pochhammer (E+j) (n-j) * pochhammer (F+j) (n-j))) := by
-  have hr := not_neg_nat_of_re_pos hR
+  have hr := Complex.ne_neg_natCast_of_re_pos hR
   have he (k : ℕ) : pochhammer Q k * pochhammer N k / pochhammer R k =
       ∑ j ∈ Finset.range (k+1), (k.choose j : ℂ) * pochhammer (R-Q) j * pochhammer (R-N) j /
         pochhammer R j * pochhammer (Q+N-R) (k-j) := by

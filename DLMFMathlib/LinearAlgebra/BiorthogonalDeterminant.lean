@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # The biorthogonal determinant construction
@@ -17,7 +16,7 @@ pp. 293–294. Distinct row and column families are permitted, and positivity
 and linear independence are unnecessary for the orthogonality identity itself.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory
 
@@ -26,9 +25,9 @@ namespace MeasureTheory
 variable {X : Type*} [MeasurableSpace X]
 
 /-- The moment determinant whose last row consists of the column functions evaluated at `x`.
-Andrews–Askey–Roy, *Special Functions*, Lemma 6.3.1 and Corollary 6.3.2
-(synopsis AAR-6.3.1–6.4.3). -/
-def biorthogonalDeterminant (μ : Measure X) {n : ℕ}
+Andrews–Askey–Roy, *Special Functions*, Lemma 6.3.1 and Corollary 6.3.2.
+-/
+@[expose] def biorthogonalDeterminant (μ : Measure X) {n : ℕ}
     (φ : Fin n → X → ℂ) (ψ : Fin (n + 1) → X → ℂ) (x : X) : ℂ :=
   Matrix.det (fun i j : Fin (n + 1) =>
     if h : i.val < n then ∫ t : X, φ ⟨i.val, h⟩ t * ψ j t ∂μ else ψ j x)
@@ -42,7 +41,7 @@ theorem biorthogonalDeterminant_def (μ : Measure X) {n : ℕ}
 
 /-- The bordered moment determinant is orthogonal to every row function.
 Andrews–Askey–Roy, *Special Functions*, Lemma 6.3.1 and Corollary 6.3.2,
-pp. 293–294 (synopsis AAR-6.3.1–6.4.3). Taking the same functions in both
+pp. 293–294. Taking the same functions in both
 slots is the Gram determinant construction; no positivity assumption is needed. -/
 theorem integral_mul_biorthogonalDeterminant_eq_zero (μ : Measure X) {n : ℕ}
     (φ : Fin n → X → ℂ) (ψ : Fin (n + 1) → X → ℂ)

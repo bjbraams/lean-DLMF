@@ -5,15 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonGaussianSector
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMFMathlib.Analysis.Asymptotics.WatsonGaussianSector
 import DLMFMathlib.Analysis.Analytic.RealQuadraticInverse
 import DLMFMathlib.Analysis.Asymptotics.LaplaceMinimum
 import DLMFMathlib.Analysis.Asymptotics.LaplaceAbsoluteMajorants
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Full Laplace expansions at analytic minima
@@ -190,7 +187,7 @@ theorem hasAsymptoticExpansion_integral_cexp_of_analytic_quadratic_chart
     hginj hsub (fun x hx => (hsmall x hx).2.2.1) hH
     (fun x hx => (hsmall x hx).2.1.continuousWithinAt)
     (fun x hx => by rw [abs_of_pos (hsmall x hx).2.2.2.1]) hη htail hi hδ
-  have hnormalized := h.mul_left (fun z : ℂ => z ^ (1 / 2 : ℂ))
+  have hnormalized := h.smul_left (fun z : ℂ => z ^ (1 / 2 : ℂ))
   simp only [Pi.sub_apply, Complex.ofReal_sub] at hnormalized
   apply hnormalized.congr_scale
   intro n

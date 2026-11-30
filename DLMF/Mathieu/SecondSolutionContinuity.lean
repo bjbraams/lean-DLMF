@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.FourierSeries
-public import DLMF.Mathieu.SpectralContinuity
+public import DLMF.Mathieu.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.SpectralContinuity
+import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Mathieu.Properties.Spectra
+import DLMF.Mathieu.Properties.BasicSolutions
+import DLMF.Mathieu.Basic.Eigenfunctions
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Continuity of Mathieu second-solution normalizations

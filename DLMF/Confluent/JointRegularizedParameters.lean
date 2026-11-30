@@ -9,13 +9,12 @@ public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 import DLMF.Confluent.Regularized
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # Joint entire dependence of regularized Kummer functions
 
-Olver, *Asymptotics and Special Functions*, Chapter 7, §9, pp. 254–258,
-synopsis O-7.15. The function is Mathlib's canonical reciprocal-Gamma series;
+Olver, *Asymptotics and Special Functions*, Chapter 7, §9, pp. 254–258. The function is Mathlib's
+canonical reciprocal-Gamma series;
 there is no ordinary-function evaluation at a singular lower parameter. Joint
 continuity and holomorphy in each coordinate give joint holomorphy by TauCeti's
 Osgood theorem on polydiscs.
@@ -26,7 +25,7 @@ public section
 namespace DLMF.Confluent
 
 /-- The regularized Kummer series is jointly entire in both parameters and its argument.
-Olver, Chapter 7, §9, pp. 254–258, synopsis O-7.15. -/
+Olver, Chapter 7, §9, pp. 254–258. -/
 theorem differentiable_regularizedKummer_parameters_argument :
     Differentiable ℂ (fun p : ℂ × ℂ × ℂ =>
       Complex.regularizedHGFun {p.1} {p.2.1} p.2.2) := by

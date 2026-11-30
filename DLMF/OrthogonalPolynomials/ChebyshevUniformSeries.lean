@@ -7,10 +7,9 @@ module
 
 public import DLMF.OrthogonalPolynomials.ChebyshevExpansion
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
-public import Mathlib.Topology.UniformSpace.UniformConvergence
-import Mathlib.Analysis.Normed.Group.FunctionSeries
 import DLMFMathlib.Analysis.Fourier.CosineKernelConvergence
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 
 /-!
 # Uniform reciprocal Chebyshev expansion
@@ -31,8 +30,7 @@ open scoped Topology
 namespace DLMF.OrthogonalPolynomials
 
 /-- The reciprocal Chebyshev expansion converges uniformly on the closed interval.
-Temme, *Special Functions*, Example 6.3, (6.66), pp. 163–164
-(synopsis TEM-06-16). -/
+Temme, *Special Functions*, Example 6.3, (6.66), pp. 163–164. -/
 theorem tendstoUniformlyOn_chebyshevT_recip_add {a : ℝ} (ha : 1 < a) :
     TendstoUniformlyOn (fun N : ℕ => fun x : ℝ =>
       (1 + 2 * ∑ n ∈ Finset.range N,
@@ -92,7 +90,7 @@ theorem tendstoUniformlyOn_chebyshevT_recip_add {a : ℝ} (ha : 1 < a) :
 
 /-- The Chebyshev series of a function of bounded variation converges at an interior point
 to its two-sided average. Temme, *Special Functions*, §6.9.2, equations (6.65)–(6.66),
-pp. 163–164 (synopsis TEM-06-16). This is the Dirichlet–Jordan Fourier convergence
+pp. 163–164. This is the Dirichlet–Jordan Fourier convergence
 criterion transferred by `x = cos θ`; one-sided values are specified by their limits. -/
 theorem tendsto_sum_chebyshevCoeff_of_boundedVariationOn
     {f : ℝ → ℝ} (hf : BoundedVariationOn f (Set.Icc (-1) 1))

@@ -5,15 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Integrals.Coalescing
-public import Mathlib.Logic.Function.OfArity
-public import Mathlib.Analysis.Analytic.Constructions
+public import DLMF.AsymptoticApproximations.Integrals.Basic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
 /-!
 # The cosine-phase endpoint coalescence example
 
 Olver, *Asymptotics and Special Functions*, Chapter 9, §10,
-pp. 346–351, synopsis O-9.12. The monotone inverse is defined on both sides
+pp. 346–351. The monotone inverse is defined on both sides
 of its saddle. All endpoint derivatives are taken within the physical interval,
 so the coalesced case a=0 is included.
 -/
@@ -36,7 +35,7 @@ def saddle (a : ℝ) : ℝ := Real.sqrt (2 * (phase a a - 1))
 def upperEndpoint (a : ℝ) : ℝ :=
   saddle a + Real.sqrt (2 * (phase a a - phase a (Real.pi / 2)))
 
-/-- The two monotone branches of the actual cosine-phase inverse.
+/-- The two monotone branches of the cosine-phase inverse.
 Olver, Chapter 9, §10, pp. 346–351. -/
 @[expose]
 def inverse (a w : ℝ) : ℝ :=
@@ -45,7 +44,7 @@ def inverse (a w : ℝ) : ℝ :=
   else Function.invFunOn (phase a) (Icc a (Real.pi / 2))
     (1 + saddle a * w - w ^ 2 / 2)
 
-/-- The actual inverse-Jacobian Taylor coefficient, including the one-sided
+/-- The inverse-Jacobian Taylor coefficient, including the one-sided
 coalesced endpoint. Olver, Chapter 9, §10. -/
 @[expose]
 def coefficient (s : ℕ) (a : ℝ) : ℝ :=

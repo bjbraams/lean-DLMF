@@ -8,7 +8,9 @@ module
 public import DLMF.OrthogonalPolynomials.Basic.QFamilies
 import DLMF.OrthogonalPolynomials.QFamilies.BasicIdentities
 import DLMF.QHypergeometric.SearsTransformation
-import Mathlib.Tactic
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Topology.Algebra.Module.PerfectSpace
 
 /-!
 # Askey–Wilson generating coefficients as a finite convolution

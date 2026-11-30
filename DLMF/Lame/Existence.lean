@@ -1,0 +1,538 @@
+/-
+Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bastiaan J Braams
+-/
+module
+
+import DLMF.Elliptic.JacobiIdentities
+public import DLMFMathlib.Analysis.ODE.SturmLiouville
+public import DLMF.Lame.Basic.RecurrenceData
+public import DLMF.Lame.Basic.SpectralData
+import DLMFMathlib.Analysis.ODE.SturmOscillation
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import DLMF.Elliptic.Basic.Jacobi
+
+/-!
+# Existence and basic properties of Lamé eigenfunctions
+
+The Lamé potential, the Sturm–Liouville form, the existence of the eigenvalues and
+eigenfunctions of DLMF §29.3, their normalization and their parity.
+
+## Main definitions
+
+* `lamePotential`: the Lamé potential `ν(ν+1) k² sn²(x, k)`.
+
+## Main results
+
+* `Real.lameEigenvalue_spec`: existence and ordering of the four spectra of Table 29.3.2.
+* `Real.lameEigenfunction_spec`: existence and uniqueness of the normalized eigenfunctions.
+* `Real.lameEc_isLameEigenfunction`, `Real.lameEs_isLameEigenfunction`,
+  `Real.lameEc_normalization`, `Real.lameEs_normalization`, `Real.lameEc_K_pos`,
+  `Real.lameEs_deriv_K_neg`: the eigenfunction property, the normalization 29.3.18 and the
+  sign rule of §29.3(v).
+* `Real.lameEc_parity`, `Real.lameEs_parity`: the parities and periods of Tables 29.3.1–29.3.2.
+
+-/
+
+public section
+
+open Complex DLMF.JacobiElliptic DLMF.Elliptic Filter Set
+open scoped Real Topology
+
+noncomputable section
+
+namespace DLMF.Lame
+
+variable {h ν k : ℝ} {w : ℝ → ℝ}
+
+/-! ### Existence theorems -/
+
+/-- The Lamé potential `ν(ν+1) k² sn²(x, k)`. -/
+@[expose]
+def lamePotential (ν k : ℝ) (x : ℝ) : ℝ := ν * (ν + 1) * k ^ 2 *
+    Real.jacobiSnOfParameter x (k ^ 2) ^ 2
+
+/-- The defining formula of `lamePotential`. -/
+theorem lamePotential_def (ν k : ℝ) (x : ℝ) :
+    lamePotential ν k x =
+      ν * (ν + 1) * k ^ 2 *
+        Real.jacobiSnOfParameter x (k ^ 2) ^ 2 := rfl
+
+/-- For `k² < 1` the Lamé potential `ν(ν+1) k² sn²(x, k)` is continuous in `x`. -/
+theorem continuous_lamePotential (hk : k ^ 2 < 1) : Continuous (lamePotential ν k) :=
+  continuous_const.mul
+    ((continuous_iff_continuousAt.2 fun x =>
+        (Real.hasDerivAt_jacobiSnOfParameter hk x).continuousAt).pow 2)
+
+/-- The Lamé potential is bounded: `|ν(ν+1) k² sn²(x, k)| ≤ |ν(ν+1)| k²`. -/
+theorem abs_lamePotential_le (x : ℝ) : |lamePotential ν k x| ≤ |ν * (ν + 1)| * k ^ 2 := by
+  have h1 : Real.jacobiSnOfParameter x (k ^ 2) ^ 2 ≤ 1 := by
+    have := Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq x (k ^ 2)
+    nlinarith [sq_nonneg (Real.jacobiCnOfParameter x (k ^ 2))]
+  rw [lamePotential, abs_mul, abs_mul,
+      abs_of_nonneg (sq_nonneg (Real.jacobiSnOfParameter x (k ^ 2))),
+    abs_of_nonneg (sq_nonneg k)]
+  have := abs_nonneg (ν * (ν + 1))
+  have := sq_nonneg k
+  calc |ν * (ν + 1)| * k ^ 2 * Real.jacobiSnOfParameter x (k ^ 2) ^ 2 ≤ |ν * (ν + 1)| *
+         k ^ 2 * 1 := by
+        gcongr
+    _ = _ := mul_one _
+
+/-- For `k² < 1` the Lamé potential is even in `x`. -/
+private lemma lamePotential_neg (hk : k ^ 2 < 1) (x : ℝ) : lamePotential ν k (-x) =
+    lamePotential ν k x := by
+  simp only [lamePotential, (jacobi_neg hk x).1, neg_sq]
+
+/-- `w` solves the real Lamé equation 29.2.1 iff it solves the Hill-type equation
+`w'' + (h - V(x)) w = 0` with the Lamé potential `V = lamePotential ν k`. -/
+theorem isLameSolution_iff_isSturmLiouvilleSolution {h : ℝ} {w : ℝ → ℝ} :
+    Real.IsLameSolution h ν k w ↔ ODE.IsSturmLiouvilleSolution (lamePotential ν k) h w := by
+  constructor
+  · intro hw
+    exact ⟨hw.differentiable, fun x => (hw.hasDerivAt_deriv x).congr_deriv (by
+      simp only [lamePotential]; ring)⟩
+  · intro hw
+    exact ⟨hw.1, fun x => (hw.2 x).congr_deriv (by simp only [lamePotential]; ring)⟩
+
+/-- The Lamé spectrum of boundary type `(odd0, oddK)` equals the Sturm–Liouville spectrum on
+`[0, K]` of the Lamé potential with the same boundary conditions. -/
+theorem lameSpectrum_eq_separatedSpectrum (odd0 oddK : Bool) :
+    Real.lameSpectrum ν k odd0 oddK =
+      ODE.separatedSpectrum (lamePotential ν k) (Real.completeEllipticKOfParameter (k ^ 2))
+          odd0 oddK := by
+  ext h
+  simp only [Real.lameSpectrum, Real.IsLameEigenfunction, ODE.separatedSpectrum, mem_ofPred_eq,
+    isLameSolution_iff_isSturmLiouvilleSolution]
+  rfl
+
+/-- **Existence and ordering of the Lamé spectra** (DLMF §29.3(i)): for each pair `ν, k` and
+each boundary type of Table 29.3.2, the eigenvalues form an infinite, unbounded, strictly
+increasing sequence `h₀ < h₁ < ⋯` exhausting the spectrum, and the `j`th one is
+characterized by `IsNthLameEigenvalue`. Proved by regular Sturm–Liouville theory on `[0, K]`
+(`ODE.separatedSpectrum_inter_Iio_finite`, `ODE.not_bddAbove_separatedSpectrum`,
+`ODE.discrete_spectrum_enumeration`). -/
+@[dlmf 29.3.i]
+theorem Real.lameEigenvalue_spec (hk0 : 0 < k) (hk1 : k < 1)
+    (odd0 oddK : Bool) :
+    (∀ j, ∃! h, Real.IsNthLameEigenvalue ν k odd0 oddK j h) ∧
+      StrictMono (Real.lameEigenvalue ν k odd0 oddK) ∧
+      Real.lameSpectrum ν k odd0 oddK = Set.range (Real.lameEigenvalue ν k odd0 oddK) ∧
+      Tendsto (Real.lameEigenvalue ν k odd0 oddK) atTop atTop := by
+  have hk : k ^ 2 < 1 := by nlinarith
+  have hK := Real.completeEllipticKOfParameter_pos hk
+  have hS := lameSpectrum_eq_separatedSpectrum (ν := ν) (k := k) odd0 oddK
+  have hinf : ¬BddAbove (Real.lameSpectrum ν k odd0 oddK) := hS ▸
+    ODE.not_bddAbove_separatedSpectrum (continuous_lamePotential hk) abs_lamePotential_le
+        (lamePotential_neg hk) hK odd0 oddK
+  have hfin : ∀ c, (Real.lameSpectrum ν k odd0 oddK ∩ Iio c).Finite := fun c => hS ▸
+    ODE.separatedSpectrum_inter_Iio_finite (continuous_lamePotential hk)
+        abs_lamePotential_le hK odd0 oddK c
+  obtain ⟨h1, h2⟩ := ODE.discrete_spectrum_enumeration hinf hfin
+  have hj : ∀ j, ∃! h, Real.IsNthLameEigenvalue ν k odd0 oddK j h := h1
+  have he : ∀ j, Real.IsNthLameEigenvalue ν k odd0 oddK j (Real.lameEigenvalue ν k odd0 oddK j) :=
+    fun j => by
+      rw [Real.lameEigenvalue, dite_eq_left (hj j)]
+      exact (hj j).exists.choose_spec
+  exact ⟨hj, h2 _ fun j => ⟨(he j).1, (he j).2.2⟩⟩
+
+/-- The `j`th eigenvalue is the `j`th element of the spectrum. -/
+theorem Real.isNthLameEigenvalue_lameEigenvalue (hk0 : 0 < k) (hk1 : k < 1)
+    (odd0 oddK : Bool) (j : ℕ) :
+    Real.IsNthLameEigenvalue ν k odd0 oddK j (Real.lameEigenvalue ν k odd0 oddK j) := by
+  have hs := (Real.lameEigenvalue_spec (ν := ν) hk0 hk1 odd0 oddK).1 j
+  rw [Real.lameEigenvalue, dite_eq_left hs]
+  exact hs.exists.choose_spec
+
+/-- Positivity of `∫₀^K dn · w²` for a nonzero solution `w`. -/
+private lemma integral_jacobiDnOfParameter_mul_sq_pos (hk : k ^ 2 < 1) {h : ℝ} {w : ℝ → ℝ}
+    (hw : ODE.IsSturmLiouvilleSolution (lamePotential ν k) h w) (hne : w ≠ 0) :
+    0 < ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2 := by
+  have hK := Real.completeEllipticKOfParameter_pos hk
+  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set f : ℝ → ℝ := fun x => Real.jacobiDnOfParameter x (k ^ 2) * w x ^ 2
+  have hdn : Continuous fun x => Real.jacobiDnOfParameter x (k ^ 2) :=
+    continuous_iff_continuousAt.2 fun x => (Real.hasDerivAt_jacobiDnOfParameter hk x).continuousAt
+  have hf : Continuous f := hdn.mul (hw.continuous.pow 2)
+  have hf0 : ∀ x, 0 ≤ f x := fun x =>
+      mul_nonneg (Real.jacobiDnOfParameter_pos hk x).le (sq_nonneg _)
+  obtain ⟨x₀, hx₀, hwx₀⟩ : ∃ x ∈ Ioo 0 K, w x ≠ 0 := by
+    by_contra hno
+    push Not at hno
+    have hm : K / 2 ∈ Ioo 0 K := ⟨by linarith, by linarith⟩
+    have hev : w =ᶠ[𝓝 (K / 2)] fun _ => 0 := by
+      filter_upwards [Ioo_mem_nhds hm.1 hm.2] with x hx using hno x hx
+    have hd := (hw.hasDerivAt (K / 2)).unique
+      ((hasDerivAt_const (K / 2) (0 : ℝ)).congr_of_eventuallyEq hev)
+    exact hne (ODE.isSturmLiouvilleSolution_eq_zero_of_eq_zero_of_deriv_eq_zero
+        (continuous_lamePotential hk) hw (hno _ hm) hd)
+  rw [intervalIntegral.integral_pos_iff_support_of_nonneg_ae'
+    (Filter.Eventually.of_forall hf0) (hf.intervalIntegrable 0 K)]
+  refine ⟨hK, ?_⟩
+  have hU : IsOpen ({x | f x ≠ 0} ∩ Ioo 0 K) := (isOpen_ne_fun hf continuous_const).inter isOpen_Ioo
+  have hpos := hU.measure_pos MeasureTheory.volume
+    ⟨x₀, mul_ne_zero (Real.jacobiDnOfParameter_pos hk x₀).ne' (pow_ne_zero 2 hwx₀), hx₀⟩
+  exact hpos.trans_le (MeasureTheory.measure_mono fun x hx => ⟨hx.1, Ioo_subset_Ioc_self hx.2⟩)
+
+/-- **Existence and uniqueness of the normalized Lamé eigenfunctions** (DLMF §§29.3(iv)–(v)):
+the eigenvalue `lameEigenvalue ν k odd0 oddK j` is simple, so there is exactly one
+eigenfunction with the normalization 29.3.18 and the sign rule of §29.3(v). Every eigenfunction
+is a multiple of the basic solution `ODE.basicSolution`
+(`ODE.isSturmLiouvilleSolution_eq_mul_basicSolution`). -/
+@[dlmf 29.3.v]
+theorem Real.lameEigenfunction_spec (hk0 : 0 < k) (hk1 : k < 1)
+    (odd0 oddK : Bool) (j : ℕ) :
+    ∃! w, Real.IsNormalizedLameEigenfunction ν k odd0 oddK j w := by
+  have hk : k ^ 2 < 1 := by nlinarith
+  have hV := continuous_lamePotential (ν := ν) hk
+  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  set h := Real.lameEigenvalue ν k odd0 oddK j
+  have hmem : h ∈ ODE.separatedSpectrum (lamePotential ν k) K odd0 oddK :=
+    lameSpectrum_eq_separatedSpectrum (ν := ν) (k := k) odd0 oddK ▸
+      (Real.isNthLameEigenvalue_lameEigenvalue (ν := ν) hk0 hk1 odd0 oddK j).1
+  obtain ⟨y0, y1, hy⟩ := ODE.basicSolution_initial_and_isSol hV odd0 h
+  set Y := ODE.basicSolution (lamePotential ν k) odd0 h
+  have hYne := ODE.basicSolution_ne_zero hV odd0 h
+  have hG := (ODE.mem_separatedSpectrum_iff hV odd0 oddK).1 hmem
+  set I := ∫ x in (0 : ℝ)..K, Real.jacobiDnOfParameter x (k ^ 2) * Y x ^ 2
+  have hI : 0 < I := integral_jacobiDnOfParameter_mul_sq_pos hk hy hYne
+  -- the sign datum `a`: the normalized eigenfunction `c Y` satisfies the sign rule iff `0 < c a`
+  set a := if oddK then -deriv Y K else Y K
+  have ha : a ≠ 0 := by
+    intro ha0
+    simp only [ODE.sturmCharacteristic, a] at hG ha0
+    cases oddK
+    · simp only [Bool.false_eq_true, ↓reduceIte] at hG ha0
+      exact hYne (ODE.isSturmLiouvilleSolution_eq_zero_of_eq_zero_of_deriv_eq_zero hV hy ha0 hG)
+    · simp only [↓reduceIte, neg_eq_zero] at hG ha0
+      exact hYne (ODE.isSturmLiouvilleSolution_eq_zero_of_eq_zero_of_deriv_eq_zero hV hy hG ha0)
+  have hderiv : ∀ c : ℝ, deriv (fun x => c * Y x) = fun x => c * deriv Y x := fun c =>
+    funext fun x => ((hy.hasDerivAt x).const_mul c).deriv
+  have hint : ∀ c : ℝ, ∫ x in (0 : ℝ)..K, Real.jacobiDnOfParameter x (k ^ 2) *
+      (c * Y x) ^ 2 = c ^ 2 * I :=
+    fun c => by
+      rw [← intervalIntegral.integral_const_mul]
+      congr 1; funext x; ring
+  have hsign : ∀ c : ℝ, (if oddK then deriv (fun x => c * Y x) K < 0 else 0 < c * Y K) ↔
+      0 < c * a := fun c => by
+    rw [hderiv]; simp only [a]; cases oddK
+    · simp
+    · simp only [↓reduceIte, mul_neg, neg_pos]
+  -- every normalized eigenfunction is `c Y` with `c² I = π/4` and `0 < c a`
+  have hform : ∀ w, Real.IsNormalizedLameEigenfunction ν k odd0 oddK j w →
+      ∃ c : ℝ, w = (fun x => c * Y x) ∧ c ^ 2 * I = π / 4 ∧ 0 < c * a := by
+    rintro w ⟨⟨hw, hb, -⟩, hn, hs⟩
+    rw [isLameSolution_iff_isSturmLiouvilleSolution] at hw
+    have he := ODE.isSturmLiouvilleSolution_eq_mul_basicSolution hV hw hb.1
+    set c := if odd0 then deriv w 0 else w 0
+    refine ⟨c, he, ?_, ?_⟩
+    · rw [← hint c, ← hn, he]
+    · rw [he] at hs; exact (hsign c).1 hs
+  set c₀ := Real.sqrt (π / (4 * I)) * a / |a|
+  have hsq : Real.sqrt (π / (4 * I)) ^ 2 = π / (4 * I) := Real.sq_sqrt (by positivity)
+  have hsqpos : 0 < Real.sqrt (π / (4 * I)) := Real.sqrt_pos.2 (by positivity)
+  have haa : 0 < |a| := abs_pos.2 ha
+  have hc₀ : c₀ ^ 2 * I = π / 4 := by
+    simp only [c₀, div_pow, mul_pow, sq_abs, hsq]
+    field_simp
+  have hc₀a : 0 < c₀ * a := by
+    simp only [c₀]
+    rw [div_mul_eq_mul_div, mul_assoc, ← sq, ← sq_abs, sq, ← mul_assoc, mul_div_assoc,
+      div_self haa.ne']
+    positivity
+  refine ⟨fun x => c₀ * Y x, ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩, fun w hw => ?_⟩
+  · rw [isLameSolution_iff_isSturmLiouvilleSolution]; exact hy.const_mul c₀
+  · have hb := (ODE.mem_separatedSpectrum_iff hV odd0 oddK).2 hG
+    refine ⟨?_, ?_⟩
+    · rw [hderiv]; cases odd0 <;> simp_all [ODE.basicInitValue, ODE.basicInitSlope]
+    · rw [hderiv]; simp only [ODE.sturmCharacteristic] at hG
+      cases oddK
+      · exact mul_eq_zero_of_right c₀ hG
+      · exact mul_eq_zero_of_right c₀ hG
+  · intro h0
+    have hc0 : c₀ ≠ 0 := fun hc => by simp [hc] at hc₀a
+    exact hYne (funext fun x => by
+      have := congrFun h0 x; simp only [Pi.zero_apply, mul_eq_zero] at this
+      exact this.resolve_left hc0)
+  · exact (hint c₀).trans hc₀
+  · exact (hsign c₀).2 hc₀a
+  · obtain ⟨c, rfl, hc, hca⟩ := hform w hw
+    have hcc : c ^ 2 = c₀ ^ 2 := by
+      have := hc.trans hc₀.symm
+      exact mul_right_cancel₀ hI.ne' this
+    have : c = c₀ := by
+      rcases sq_eq_sq_iff_eq_or_eq_neg.1 hcc with h' | h'
+      · exact h'
+      · rw [h', neg_mul] at hca; linarith
+    rw [this]
+
+/-- The normalized eigenfunction satisfies its defining properties. -/
+theorem Real.isNormalizedLameEigenfunction_lameEigenfunction (hk0 : 0 < k)
+    (hk1 : k < 1) (odd0 oddK : Bool) (j : ℕ) :
+    Real.IsNormalizedLameEigenfunction ν k odd0 oddK j
+      (Real.lameEigenfunction ν k odd0 oddK j) := by
+  have hs := Real.lameEigenfunction_spec (ν := ν) hk0 hk1 odd0 oddK j
+  rw [Real.lameEigenfunction, dite_eq_left hs]
+  exact hs.exists.choose_spec
+
+/-! ### Helper lemmas: continuity, reflection, Green's identity -/
+
+/-- For `0 < k < 1`, `k² < 1`. -/
+theorem modulus_sq_lt_one (hk0 : 0 < k) (hk1 : k < 1) : k ^ 2 < 1 := by nlinarith
+
+/-- For `0 < k < 1`, the complementary modulus `k' = √(1 - k²)` again lies in `(0, 1)`, and
+`k'² = 1 - k²`. -/
+theorem comodulus_mem_Ioo (hk0 : 0 < k) (hk1 : k < 1) :
+    0 < Real.sqrt (1 - k ^ 2) ∧ Real.sqrt (1 - k ^ 2) < 1 ∧
+      Real.sqrt (1 - k ^ 2) ^ 2 = 1 - k ^ 2 := by
+  have h1 : 0 < 1 - k ^ 2 := by nlinarith
+  refine ⟨Real.sqrt_pos.2 h1, ?_, Real.sq_sqrt h1.le⟩
+  rw [Real.sqrt_lt' one_pos]; nlinarith
+
+/-- `sn²` is even. -/
+private lemma jacobiSnOfParameter_neg_sq (hk : k ^ 2 < 1) (x : ℝ) :
+    Real.jacobiSnOfParameter (2 * 0 - x) (k ^ 2) ^ 2 = Real.jacobiSnOfParameter x (k ^ 2) ^ 2 := by
+  rw [show 2 * (0 : ℝ) - x = -x by ring, (jacobi_neg hk x).1, neg_sq]
+
+/-- `sn²(2K - x) = sn²(x)`. -/
+private lemma jacobiSnOfParameter_two_K_sub_sq (hk : k ^ 2 < 1) (x : ℝ) :
+    Real.jacobiSnOfParameter (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) (k ^ 2) ^ 2 =
+      Real.jacobiSnOfParameter x (k ^ 2) ^ 2 := by
+  rw [show 2 * Real.completeEllipticKOfParameter (k ^ 2) - x = -x + 2 *
+      Real.completeEllipticKOfParameter (k ^ 2) by ring,
+    (Real.jacobi_add_two_completeEllipticKOfParameter hk (-x)).1, (jacobi_neg hk x).1, neg_neg]
+
+/-- **Reflection principle** for Lamé's equation: if `sn²` is symmetric about `c`, a solution
+with `w'(c) = 0` is even about `c` and one with `w(c) = 0` is odd about `c`. -/
+private lemma isLameSolution_reflect {c : ℝ} (hk : k ^ 2 < 1) (hw : Real.IsLameSolution h ν k w)
+    (hsym : ∀ x, Real.jacobiSnOfParameter (2 * c - x) (k ^ 2) ^ 2 =
+        Real.jacobiSnOfParameter x (k ^ 2) ^ 2) :
+    (deriv w c = 0 → ∀ x, w (2 * c - x) = w x) ∧ (w c = 0 → ∀ x, w (2 * c - x) = -w x) := by
+  set q : ℝ → ℝ := fun x =>
+      -(h - ν * (ν + 1) * k ^ 2 * Real.jacobiSnOfParameter x (k ^ 2) ^ 2) with hq_def
+  have hq : Continuous q :=
+    (continuous_const.sub
+        (continuous_const.mul ((Real.continuous_jacobiSnOfParameter hk).pow 2))).neg
+  have hw' : ∀ x, HasDerivAt w (deriv w x) x ∧
+      HasDerivAt (deriv w) ((0 : ℝ) • deriv w x + q x • w x) x := fun x =>
+    ⟨(hw.differentiable x).hasDerivAt, by simpa [q, smul_eq_mul] using hw.hasDerivAt_deriv x⟩
+  have href : ∀ s x : ℝ,
+      HasDerivAt (fun y => s * w (2 * c - y)) (-(s * deriv w (2 * c - x))) x ∧
+      HasDerivAt (fun y => -(s * deriv w (2 * c - y)))
+        ((0 : ℝ) • (-(s * deriv w (2 * c - x))) + q x • (s * w (2 * c - x))) x := by
+    intro s x
+    have h1 : HasDerivAt (fun y => 2 * c - y) (-1) x := by
+      simpa using (hasDerivAt_id x).const_sub (2 * c)
+    constructor
+    · exact (((hw' (2 * c - x)).1.comp x h1).const_mul s).congr_deriv (by ring)
+    · have hqx : q (2 * c - x) = q x := by simp only [hq_def, hsym]
+      exact ((((hw' (2 * c - x)).2.comp x h1).const_mul s).neg).congr_deriv
+        (by rw [hqx]; simp only [smul_eq_mul]; ring)
+  have hc : 2 * c - c = c := by ring
+  constructor
+  · intro h0 x
+    have := ODE.eq_of_linear_ode (t₀ := c) (p := fun _ => (0 : ℝ)) (q := q) continuous_const hq
+      (f := fun y => 1 * w (2 * c - y)) (f' := fun y => -(1 * deriv w (2 * c - y)))
+      (g := w) (g' := deriv w) (href 1) hw' (by simp [hc]) (by simp [hc, h0])
+    simpa using congrFun this.1 x
+  · intro h0 x
+    have := ODE.eq_of_linear_ode (t₀ := c) (p := fun _ => (0 : ℝ)) (q := q) continuous_const hq
+      (f := fun y => -1 * w (2 * c - y)) (f' := fun y => -(-1 * deriv w (2 * c - y)))
+      (g := w) (g' := deriv w) (href (-1)) hw' (by simp [hc, h0]) (by simp [hc])
+    have hx : -1 * w (2 * c - x) = w x := congrFun this.1 x
+    linarith
+
+/-- **Green's identity** for Lamé's equation: solutions `w₁, w₂` for distinct eigenvalues
+whose Wronskians vanish at `a` and `b` are orthogonal on `[a, b]` with weight `1`. -/
+lemma integral_mul_eq_zero_of_isLameSolution {h₁ h₂ : ℝ} {w₁ w₂ : ℝ → ℝ}
+    (hne : h₁ ≠ h₂) (hw₁ : Real.IsLameSolution h₁ ν k w₁) (hw₂ : Real.IsLameSolution h₂ ν k w₂)
+    {a b : ℝ} (ha : deriv w₁ a * w₂ a - w₁ a * deriv w₂ a = 0)
+    (hb : deriv w₁ b * w₂ b - w₁ b * deriv w₂ b = 0) :
+    ∫ x in a..b, w₁ x * w₂ x = 0 := by
+  have hd : ∀ x, HasDerivAt (fun y => deriv w₁ y * w₂ y - w₁ y * deriv w₂ y)
+      ((h₂ - h₁) * (w₁ x * w₂ x)) x := by
+    intro x
+    have := ((hw₁.hasDerivAt_deriv x).mul (hw₂.differentiable x).hasDerivAt).sub
+      ((hw₁.differentiable x).hasDerivAt.mul (hw₂.hasDerivAt_deriv x))
+    convert this using 1; ring
+  have hcont : Continuous fun x => (h₂ - h₁) * (w₁ x * w₂ x) :=
+    continuous_const.mul (hw₁.differentiable.continuous.mul hw₂.differentiable.continuous)
+  have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x)
+    (hcont.intervalIntegrable a b)
+  rw [intervalIntegral.integral_const_mul, ha, hb, sub_zero] at hint
+  exact (mul_eq_zero.1 hint).resolve_left (sub_ne_zero.2 hne.symm)
+
+/-- Two functions with the same boundary types have vanishing Wronskian at `0` and `K`. -/
+lemma wronskian_eq_zero_of_lameBoundary {odd0 oddK : Bool} {w₁ w₂ : ℝ → ℝ}
+    (h₁ : Real.LameBoundary k odd0 oddK w₁) (h₂ : Real.LameBoundary k odd0 oddK w₂) :
+    deriv w₁ 0 * w₂ 0 - w₁ 0 * deriv w₂ 0 = 0 ∧
+      deriv w₁ (Real.completeEllipticKOfParameter (k ^ 2)) *
+          w₂ (Real.completeEllipticKOfParameter (k ^ 2)) -
+        w₁ (Real.completeEllipticKOfParameter (k ^ 2)) *
+            deriv w₂ (Real.completeEllipticKOfParameter (k ^ 2)) = 0 := by
+  obtain ⟨a₁, b₁⟩ := h₁
+  obtain ⟨a₂, b₂⟩ := h₂
+  constructor
+  · cases odd0 <;> simp_all
+  · cases oddK <;> simp_all
+
+/-! ### Basic properties of `Ec` and `Es` -/
+
+/-- `Ec^m_ν(x, k²)` is an eigenfunction for `a^m_ν(k²)` (Table 29.3.2): it solves 29.2.1 with
+`h = a^m_ν(k²)`, satisfies the boundary conditions of its type and is not identically zero. -/
+@[dlmf 29.3.iv]
+theorem Real.lameEc_isLameEigenfunction (hk0 : 0 < k) (hk1 : k < 1)
+    (m : ℕ) :
+    Real.IsLameEigenfunction (Real.lameA ν m k) ν k m.bodd false
+      (fun x => Real.lameEc ν m x k) :=
+  (Real.isNormalizedLameEigenfunction_lameEigenfunction hk0 hk1 _ _ _).1
+
+/-- `Es^m_ν(x, k²)` is an eigenfunction for `b^m_ν(k²)` (Table 29.3.2). -/
+@[dlmf 29.3.iv]
+theorem Real.lameEs_isLameEigenfunction (hk0 : 0 < k) (hk1 : k < 1)
+    (m : ℕ) :
+    Real.IsLameEigenfunction (Real.lameB ν m k) ν k (!m.bodd) true
+      (fun x => Real.lameEs ν m x k) :=
+  (Real.isNormalizedLameEigenfunction_lameEigenfunction hk0 hk1 _ _ _).1
+
+/-- Normalization 29.3.18 for `Ec^{2m}_ν` and `Ec^{2m+1}_ν`:
+`∫₀^K dn(x, k) (Ec^m_ν(x, k²))² dx = π/4`. -/
+@[dlmf 29.3.E18]
+theorem Real.lameEc_normalization (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
+    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.jacobiDnOfParameter x (k ^ 2) *
+        Real.lameEc ν m x k ^ 2
+      = π / 4 :=
+  (Real.isNormalizedLameEigenfunction_lameEigenfunction hk0 hk1 _ _ _).2.1
+
+/-- Normalization 29.3.18 for `Es^{2m+1}_ν` and `Es^{2m+2}_ν`:
+`∫₀^K dn(x, k) (Es^m_ν(x, k²))² dx = π/4` (`m ≥ 1`). -/
+@[dlmf 29.3.E18]
+theorem Real.lameEs_normalization (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
+    ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2), Real.jacobiDnOfParameter x (k ^ 2) *
+        Real.lameEs ν m x k ^ 2
+      = π / 4 :=
+  (Real.isNormalizedLameEigenfunction_lameEigenfunction hk0 hk1 _ _ _).2.1
+
+/-- The sign rule of §29.3(v): `Ec^m_ν(K, k²) > 0`. -/
+@[dlmf 29.3.v]
+theorem Real.lameEc_K_pos (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
+    0 < Real.lameEc ν m (Real.completeEllipticKOfParameter (k ^ 2)) k := by
+  have := (Real.isNormalizedLameEigenfunction_lameEigenfunction (ν := ν) hk0 hk1 m.bodd false
+    (m / 2)).2.2
+  simpa [Real.lameEc] using this
+
+/-- The sign rule of §29.3(v): `dEs^m_ν(z, k²)/dz < 0` at `z = K`. -/
+@[dlmf 29.3.v]
+theorem Real.lameEs_deriv_K_neg (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
+    deriv (fun x => Real.lameEs ν m x k) (Real.completeEllipticKOfParameter (k ^ 2)) < 0 := by
+  have := (Real.isNormalizedLameEigenfunction_lameEigenfunction (ν := ν) hk0 hk1 (!m.bodd) true
+    ((m - 1) / 2)).2.2
+  simpa [Real.lameEs] using this
+
+/-! ### Parity and periodicity (Tables 29.3.1, 29.3.2) -/
+
+/-- Parities of a Lamé eigenfunction: with `δ = ±1` according to `w(0) = 0` or `w'(0) = 0`
+and `ε = ±1` according to `w(K) = 0` or `w'(K) = 0`, `w(-x) = δ w(x)`,
+`w(2K - x) = ε w(x)`, `w(-x - K) = ε w(x - K)` and `w(x + 2K) = δε w(x)`. -/
+theorem Real.IsLameEigenfunction.parity {odd0 oddK : Bool} (hk0 : 0 < k) (hk1 : k < 1)
+    (hw : Real.IsLameEigenfunction h ν k odd0 oddK w) (x : ℝ) :
+    w (-x) = (if odd0 then -1 else 1) * w x ∧
+      w (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) = (if oddK then -1 else 1) * w x ∧
+      w (-x - Real.completeEllipticKOfParameter (k ^ 2)) =
+        (if oddK then -1 else 1) * w (x - Real.completeEllipticKOfParameter (k ^ 2)) ∧
+      w (x + 2 * Real.completeEllipticKOfParameter (k ^ 2)) =
+        (if odd0 then -1 else 1) * (if oddK then -1 else 1) * w x := by
+  have hk := modulus_sq_lt_one hk0 hk1
+  obtain ⟨hsol, ⟨h0, hK⟩, -⟩ := hw
+  set K := Real.completeEllipticKOfParameter (k ^ 2)
+  have r0 := isLameSolution_reflect (c := 0) hk hsol (jacobiSnOfParameter_neg_sq hk)
+  have rK := isLameSolution_reflect (c := K) hk hsol (jacobiSnOfParameter_two_K_sub_sq hk)
+  have P0 : ∀ y, w (-y) = (if odd0 then -1 else 1) * w y := by
+    intro y
+    cases odd0
+    · simpa using r0.1 (by simpa using h0) y
+    · simpa using r0.2 (by simpa using h0) y
+  have PK : ∀ y, w (2 * K - y) = (if oddK then -1 else 1) * w y := by
+    intro y
+    cases oddK
+    · simpa using rK.1 (by simpa using hK) y
+    · simpa using rK.2 (by simpa using hK) y
+  refine ⟨P0 x, PK x, ?_, ?_⟩
+  · have e1 := P0 (x + K)
+    have e2 := PK (K - x)
+    have e3 := P0 (K - x)
+    rw [show -(x + K) = -x - K by ring] at e1
+    rw [show 2 * K - (K - x) = x + K by ring] at e2
+    rw [show -(K - x) = x - K by ring] at e3
+    rw [e1, e2, e3]
+    ring
+  · have e1 := PK (-x)
+    rw [show 2 * K - -x = x + 2 * K by ring, P0 x] at e1
+    rw [e1]; ring
+
+/-- `(if m is odd then -1 else 1) = (-1)^m`. -/
+private lemma ite_bodd_eq_neg_one_pow (m : ℕ) : (if m.bodd then (-1 : ℝ) else 1) = (-1) ^ m := by
+  obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' m <;>
+    simp [Nat.bodd_mul, pow_succ, pow_mul]
+
+/-- `(if m is even then -1 else 1) = (-1)^(m+1)`. -/
+private lemma ite_not_bodd_eq_neg_one_pow (m : ℕ) : (if (!m.bodd) then (-1 : ℝ) else 1) =
+    (-1) ^ (m + 1) := by
+  rw [← ite_bodd_eq_neg_one_pow (m + 1), Nat.bodd_succ]
+
+/-- Table 29.3.2, `Ec^m_ν`: `Ec^m_ν(-x) = (-1)^m Ec^m_ν(x)`, `Ec^m_ν(2K - x) = Ec^m_ν(x)`,
+`z ↦ Ec^m_ν(z - K)` is even, and `Ec^m_ν(x + 2K) = (-1)^m Ec^m_ν(x)`, so that `Ec^{2m}_ν` has
+period `2K` and `Ec^{2m+1}_ν` period `4K`. -/
+@[dlmf 29.3.T1, dlmf 29.3.T2]
+theorem Real.lameEc_parity (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) (x : ℝ) :
+    Real.lameEc ν m (-x) k = (-1) ^ m * Real.lameEc ν m x k ∧
+      Real.lameEc ν m (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) k = Real.lameEc ν m x k ∧
+      Real.lameEc ν m (-x - Real.completeEllipticKOfParameter (k ^ 2)) k =
+        Real.lameEc ν m (x - Real.completeEllipticKOfParameter (k ^ 2)) k ∧
+      Real.lameEc ν m (x + 2 * Real.completeEllipticKOfParameter (k ^ 2)) k = (-1) ^ m *
+          Real.lameEc ν m x k ∧
+      Real.lameEc ν m (x + 4 * Real.completeEllipticKOfParameter (k ^ 2)) k =
+          Real.lameEc ν m x k := by
+  have hw := Real.lameEc_isLameEigenfunction (ν := ν) hk0 hk1 m
+  have P := fun y => Real.IsLameEigenfunction.parity hk0 hk1 hw y
+  obtain ⟨p1, p2, p3, p4⟩ := P x
+  have p5 := (P (x + 2 * Real.completeEllipticKOfParameter (k ^ 2))).2.2.2
+  simp only [ite_bodd_eq_neg_one_pow, Bool.false_eq_true, ↓reduceIte, mul_one, one_mul]
+      at p1 p2 p3 p4 p5
+  refine ⟨p1, p2, p3, p4, ?_⟩
+  rw [show x + 4 * Real.completeEllipticKOfParameter (k ^ 2) =
+    x + 2 * Real.completeEllipticKOfParameter (k ^ 2) + 2 *
+        Real.completeEllipticKOfParameter (k ^ 2) by ring, p5, p4,
+    ← mul_assoc, ← pow_add, ← two_mul, pow_mul]
+  simp
+
+/-- Table 29.3.2, `Es^m_ν` (`m ≥ 1`): `Es^m_ν(-x) = (-1)^{m+1} Es^m_ν(x)`,
+`Es^m_ν(2K - x) = -Es^m_ν(x)`, `z ↦ Es^m_ν(z - K)` is odd, and
+`Es^m_ν(x + 2K) = (-1)^m Es^m_ν(x)`, so that `Es^{2m+2}_ν` has period `2K` and `Es^{2m+1}_ν`
+period `4K`. -/
+@[dlmf 29.3.T1, dlmf 29.3.T2]
+theorem Real.lameEs_parity (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) (x : ℝ) :
+    Real.lameEs ν m (-x) k = (-1) ^ (m + 1) * Real.lameEs ν m x k ∧
+      Real.lameEs ν m (2 * Real.completeEllipticKOfParameter (k ^ 2) - x) k = -Real.lameEs ν m x k ∧
+      Real.lameEs ν m (-x - Real.completeEllipticKOfParameter (k ^ 2)) k =
+        -Real.lameEs ν m (x - Real.completeEllipticKOfParameter (k ^ 2)) k ∧
+      Real.lameEs ν m (x + 2 * Real.completeEllipticKOfParameter (k ^ 2)) k = (-1) ^ m *
+          Real.lameEs ν m x k ∧
+      Real.lameEs ν m (x + 4 * Real.completeEllipticKOfParameter (k ^ 2)) k =
+          Real.lameEs ν m x k := by
+  have hw := Real.lameEs_isLameEigenfunction (ν := ν) hk0 hk1 m
+  have P := fun y => Real.IsLameEigenfunction.parity hk0 hk1 hw y
+  obtain ⟨p1, p2, p3, p4⟩ := P x
+  have p5 := (P (x + 2 * Real.completeEllipticKOfParameter (k ^ 2))).2.2.2
+  have hs : (-1 : ℝ) ^ (m + 1) * -1 = (-1) ^ m := by rw [pow_succ]; ring
+  simp only [ite_not_bodd_eq_neg_one_pow, ↓reduceIte, neg_one_mul, hs] at p1 p2 p3 p4 p5
+  refine ⟨p1, p2, p3, p4, ?_⟩
+  rw [show x + 4 * Real.completeEllipticKOfParameter (k ^ 2) =
+    x + 2 * Real.completeEllipticKOfParameter (k ^ 2) + 2 *
+        Real.completeEllipticKOfParameter (k ^ 2) by ring, p5, p4,
+    ← mul_assoc, ← pow_add, ← two_mul, pow_mul]
+  simp
+
+end DLMF.Lame

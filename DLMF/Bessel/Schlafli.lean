@@ -5,9 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.RegularizedSeries
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Convex.Contractible
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Schläfli's integral for `J_ν` (DLMF 10.9.6)
@@ -419,9 +423,9 @@ theorem schlafli_gamma_ofReal (a : ℂ) {r : ℝ} (hr : 0 < r) :
     exact (differentiableAt_id).const_cpow (Or.inl (ofReal_ne_zero.2 hr.ne'))
   have hS : IsOpen {a : ℂ | a.re < 0 ∧ -1 < a.re} :=
     (isOpen_lt continuous_re continuous_const).inter (isOpen_lt continuous_const continuous_re)
-  refine hf.eqOn_of_preconnected_of_eventuallyEq hg isPreconnected_univ (mem_univ (-1/2 : ℂ)) ?_
+  refine hf.eqOn_of_preconnected_of_eventuallyEq hg isPreconnected_univ (mem_univ (-1 / 2 : ℂ)) ?_
     (mem_univ a)
-  filter_upwards [hS.mem_nhds (by norm_num : (-1/2 : ℂ) ∈ {a : ℂ | a.re < 0 ∧ -1 < a.re})]
+  filter_upwards [hS.mem_nhds (by norm_num : (-1 / 2 : ℂ) ∈ {a : ℂ | a.re < 0 ∧ -1 < a.re})]
     with b hb
   exact schlafli_gamma_strip hb.1 hb.2 hr
 

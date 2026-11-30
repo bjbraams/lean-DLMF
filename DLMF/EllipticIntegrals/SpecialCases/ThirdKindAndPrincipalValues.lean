@@ -5,10 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.EllipticIntegrals.Basic.Legendre
+public import DLMF.EllipticIntegrals.Basic.Symmetric
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexKernels
 import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
 
-public import DLMF.EllipticIntegrals.SpecialCases.CompleteAndFirstKinds
+import DLMF.EllipticIntegrals.SpecialCases.CompleteAndFirstKinds
+import DLMF.EllipticIntegrals.LegendrePrincipalValue
+import DLMF.EllipticIntegrals.SymmetricLegendreConnection
+import DLMF.EllipticIntegrals.LegendreIdentities
+import Carlson.TwoVariable.Reduction
+import DLMF.EllipticIntegrals.LegendreSymmetricForms
+import DLMF.EllipticIntegrals.SymmetricBounds
+import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Third-kind elliptic integrals and Cauchy principal values
@@ -91,7 +101,7 @@ theorem incompleteEllipticPi_one_zero {φ : ℝ} (hφ : |φ| < π / 2) :
     have := hcθ _ hθ
     nlinarith
 
-/-- **Admitted.** DLMF 19.6.12: with `c = csc²φ ≠ α²`, for real `0 < φ < π/2` and real `α²`
+/-- DLMF 19.6.12: with `c = csc²φ ≠ α²`, for real `0 < φ < π/2` and real `α²`
 (Cauchy principal values when `α² > c`),
 `Π(φ, α², 0) = R_C(c - 1, c - α²)`,
 `Π(φ, α², 1) = (R_C(c, c - 1) - α² R_C(c, c - α²))/(1 - α²)` (`α² ≠ 1`), and
@@ -190,7 +200,7 @@ theorem incompleteEllipticPi_special_k {φ : ℝ} (hφ : |φ| < π / 2) {k : ℂ
         (1 - k ^ 2 * (Real.sin φ : ℂ) ^ 2) ^ (1 / 2 : ℂ) * Real.tan φ) / (1 - k ^ 2) := by
   obtain ⟨δ, hδ, h⟩ := Complex.exists_pos_le_norm_one_sub_mul_sin_sq hk
   refine ⟨by rw [incompleteEllipticPi_ofReal_eq_integral_of_norm_ge hδ (fun t _ => h _),
-               integral_inv_ellDelta_cube hk], ?_⟩
+               integral_inv_ellipticDelta_cube hk], ?_⟩
   have hc : 0 < Real.cos φ :=
     Real.cos_pos_of_mem_Ioo ⟨by linarith [neg_abs_le φ], by linarith [le_abs_self φ]⟩
   have hcθ : ∀ t ∈ Icc (0 : ℝ) 1, Real.cos φ ≤ Real.cos (t * φ) := by
@@ -199,7 +209,7 @@ theorem incompleteEllipticPi_special_k {φ : ℝ} (hφ : |φ| < π / 2) {k : ℂ
     refine Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) (by linarith [Real.pi_pos]) ?_
     rw [abs_mul, abs_of_nonneg ht.1]; exact mul_le_of_le_one_left (abs_nonneg _) ht.2
   rw [incompleteEllipticPi_ofReal_eq_integral_of_norm_ge (δ := Real.cos φ ^ 2) (by positivity),
-      SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellDelta hk hφ]
+      SpecialCaseIntegrals.integral_sec_sq_mul_inv_ellipticDelta hk hφ]
   intro t ht
   have : (1 - 1 * (Real.sin (t * φ) : ℂ) ^ 2) = ((Real.cos (t * φ) ^ 2 : ℝ) : ℂ) := by
     have h1 : (Real.sin (t * φ) : ℂ) ^ 2 + (Real.cos (t * φ) : ℂ) ^ 2 = 1 := by
@@ -474,12 +484,6 @@ private lemma exists_tendsto_integral_rc_truncated' {x : ℂ} (hx : IsCarlsonArg
     simp only [neg_neg, ofReal_zero, ofReal_neg, ← sub_eq_add_neg] at hlh
     exact ⟨_, hlh⟩
 
-/-- `l x ∈ ℂ \ (-∞, 0]` for real `l > 0` and `x ∈ ℂ \ (-∞, 0]`. -/
-private lemma ofReal_mul_mem_slitPlane {l : ℝ} (hl : 0 < l) {x : ℂ} (hx : x ∈ slitPlane) :
-    (l : ℂ) * x ∈ slitPlane := by
-  apply_rules [TauCeti.ofReal_mul_mem_slitPlane]
-
-
 /-- DLMF 19.6.15, homogeneity of `R_C` (including the principal-value case). -/
 private lemma symmetricEllipticRC_ofReal_mul {l : ℝ} (hl : 0 < l) {x y : ℂ}
     (hx : IsCarlsonArgument x)
@@ -487,20 +491,21 @@ private lemma symmetricEllipticRC_ofReal_mul {l : ℝ} (hl : 0 < l) {x y : ℂ}
     symmetricEllipticRC (l * x) (l * y) = (l : ℂ) ^ (-(1 / 2 : ℂ)) * symmetricEllipticRC x y := by
   by_cases hys : y ∈ slitPlane
   · rcases hx with hx | rfl
-    · rw [symmetricEllipticRC_eq_carlsonRC (ofReal_mul_mem_slitPlane hl hx)
-        (ofReal_mul_mem_slitPlane hl hys), symmetricEllipticRC_eq_carlsonRC hx hys,
+    · rw [symmetricEllipticRC_eq_carlsonRC (TauCeti.ofReal_mul_mem_slitPlane hl hx)
+        (TauCeti.ofReal_mul_mem_slitPlane hl hys), symmetricEllipticRC_eq_carlsonRC hx hys,
         Carlson.TwoVariable.carlsonRC_mul_of_pos hl hx hys]
       norm_num
     · rw [mul_zero, symmetricEllipticRC_eq_symmetricEllipticRF 0
-          (not_isNegReal_of_mem_slitPlane (ofReal_mul_mem_slitPlane hl hys)),
-        symmetricEllipticRF_zero_left (ofReal_mul_mem_slitPlane hl hys)
-          (ofReal_mul_mem_slitPlane hl hys),
+          (not_isNegReal_of_mem_slitPlane (TauCeti.ofReal_mul_mem_slitPlane hl hys)),
+        symmetricEllipticRF_zero_left (TauCeti.ofReal_mul_mem_slitPlane hl hys)
+          (TauCeti.ofReal_mul_mem_slitPlane hl hys),
         symmetricEllipticRC_eq_symmetricEllipticRF 0 (not_isNegReal_of_mem_slitPlane hys),
         symmetricEllipticRF_zero_left hys hys]
       have h1 : (![(l : ℂ) * y, (l : ℂ) * y] : Fin 2 → ℂ) = fun _ => (l : ℂ) * y := by
         funext i; fin_cases i <;> rfl
       have h2 : (![y, y] : Fin 2 → ℂ) = fun _ => y := by funext i; fin_cases i <;> rfl
-      rw [h1, h2, symmetricEllipticR_const _ _ (ofReal_mul_mem_slitPlane hl hys) (by norm_num),
+      rw [h1, h2,
+        symmetricEllipticR_const _ _ (TauCeti.ofReal_mul_mem_slitPlane hl hys) (by norm_num),
         symmetricEllipticR_const _ _ hys (by norm_num), TauCeti.ofReal_mul_cpow hl.le]
       ring
   · have hneg : IsNegReal y := by

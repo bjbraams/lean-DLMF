@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-!
 # Global existence for linear ODEs with continuous coefficients on `ℝ`
@@ -25,7 +30,7 @@ solutions on a compact interval or on all of `ℝ`, with data prescribed at any 
   form used by `ODE.eq_of_linear_ode`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 

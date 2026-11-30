@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.General
-public import Mathlib.Topology.Instances.EReal.Lemmas
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
 
 /-!
 # Rodrigues' criterion on finite or infinite intervals
@@ -27,7 +27,7 @@ open scoped Topology ContDiff
 namespace DLMF.OrthogonalPolynomials
 
 /-- The Rodrigues orthogonality criterion with the norm formula and explicit endpoint
-limits. Duverney Theorem 9.6, equations (9.19)–(9.21), synopsis DU-9.04. -/
+limits. Duverney Theorem 9.6, equations (9.19)–(9.21). -/
 theorem orthogonal_and_norm_of_rodrigues {a b : EReal} (hab : a < b)
     {w : ℝ → ℝ} {g : ℕ → ℝ → ℝ} {c : ℕ → ℝ} {p : ℕ → ℝ[X]}
     (hw : ContDiffOn ℝ ∞ w {x : ℝ | a < (x : EReal) ∧ (x : EReal) < b})

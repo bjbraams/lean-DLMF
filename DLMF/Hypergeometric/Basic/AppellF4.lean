@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.GaussCoefficients
-public import Mathlib.Data.Nat.Choose.Cast
+public import DLMF.Hypergeometric.Basic.Pochhammer
 
 /-!
 # Defining coefficients and series for Appell's `F₄`

@@ -6,13 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import DLMF.Gamma.Integrals.BarnesAndRamanujan
 import DLMF.Gamma.VerticalStrips
 import DLMF.Gamma.SpecialValues
 import TauCeti.MeasureTheory.Integral.Cosh
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import DLMFMathlib.Analysis.Complex.VerticalLineShift
+import DLMFMathlib.Analysis.Fourier.HorizontalStrip
 
 /-!
 # Contour shift and moments for the Wilson integral
@@ -40,7 +39,7 @@ private theorem exists_norm_Gamma_le_shifted_strip {u v : ℝ} (hu : 0 < u) (β 
     ∃ C > 0, ∃ K : ℕ, ∀ x ∈ Icc u v, ∀ y : ℝ,
       ‖Gamma (x + I * (((β + y : ℝ) : ℂ)))‖ ≤
         C * (1 + |y|) ^ K * Real.exp (-(π * |y|) / 2) := by
-  obtain ⟨C, hC, K, hΓ⟩ := exists_norm_Gamma_le_positive_strip' (v := v) hu
+  obtain ⟨C, hC, K, hΓ⟩ := exists_norm_Gamma_le_positive_strip (v := v) hu
   refine ⟨C * (1 + |β|) ^ K * Real.exp (π * |β| / 2), by positivity, K, ?_⟩
   intro x hx y
   have hpow : (1 + |β + y|) ^ K ≤ (1 + |β|) ^ K * (1 + |y|) ^ K := by

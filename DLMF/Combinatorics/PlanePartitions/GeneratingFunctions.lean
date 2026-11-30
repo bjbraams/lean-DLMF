@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.PlanePartitions.BoxFormula
+public import DLMF.Combinatorics.Basic.PlanePartitions
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+import DLMF.Combinatorics.PlanePartitions.BoxFormula
 
+import DLMF.Combinatorics.PlanePartitions.Tableaux
 /-!
 # Generating functions for plane partitions (DLMF §26.12(iii)–(iv))
 

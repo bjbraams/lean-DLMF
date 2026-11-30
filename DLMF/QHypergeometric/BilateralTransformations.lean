@@ -6,14 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.Transformations
-public import DLMF.QHypergeometric.BilateralWatson
-public import DLMF.QHypergeometric.BilateralGaussianTransformation
-public import DLMF.QHypergeometric.BilateralGaussianLimit
-public import DLMF.QHypergeometric.BilateralContinuity
-public import DLMF.QHypergeometric.BilateralGaussianSymmetry
-public import DLMF.QHypergeometric.BilateralGaussianTransposition
-public import DLMF.QHypergeometric.BilateralZeroLowerContinuity
-public import DLMF.QHypergeometric.BilateralFirstTransformation
+import DLMF.QHypergeometric.BilateralGaussianLimit
+import DLMF.QHypergeometric.BilateralGaussianSymmetry
+import DLMF.QHypergeometric.BilateralFirstTransformation
 
 /-!
 # Bilateral basic hypergeometric transformations (DLMF §17.10)
@@ -23,11 +18,13 @@ basic hypergeometric series.
 
 ## Main results
 
-* `qPsi2_transformation_one`, `qPsi2_transformation_two`: the `₂ψ₂` transformations
-  DLMF 17.10.1–17.10.2.
-* `qPsi8_terminating_to_qPsi4`: a terminating `₈ψ₈` reduced to a `₄ψ₄` (DLMF 17.10.3).
-* `qPsi2_gaussian_bilateral`: DLMF 17.10.4.
-* `qPsi8_connection`, `qPsi10_connection`: the connection formulas DLMF 17.10.5–17.10.6.
+* `two_psi_two_transformation_first`, `two_psi_two_transformation_second`: the `₂ψ₂`
+  transformations DLMF 17.10.1–17.10.2.
+* `terminating_eight_psi_eight_eq_four_psi_four`: a terminating `₈ψ₈` reduced to a `₄ψ₄`
+  (DLMF 17.10.3).
+* `two_psi_two_eq_gaussian_bilateral`: DLMF 17.10.4.
+* `eight_psi_eight_connection`, `ten_psi_ten_connection`: the connection formulas
+  DLMF 17.10.5–17.10.6.
 
 ## Implementation notes
 
@@ -41,9 +38,14 @@ public noncomputable section
 open Complex
 namespace DLMF.QHypergeometric
 
-/-- DLMF 17.10.1: qPsi2 transformation one. -/
+/-- First `₂ψ₂` transformation (DLMF 17.10.1):
+`₂ψ₂(a, b; c, d; q, z) = (az, d/a, c/b, dq/(abz); q)_∞/(z, d, q/b, cd/(abz); q)_∞ ·
+  ₂ψ₂(a, abz/d; az, c; q, d/a)`,
+for `0 < |q| < 1`, nonzero `a`, `b`, `d`, `z`, both series in their annuli of convergence
+(`|cd/(ab)| < |z| < 1` and `|cd/(ab)| < |d/a| < 1`), both bilaterally regular, and the product
+denominators off the lattices `q^{-n}`. -/
 @[dlmf 17.10.E1]
-theorem qPsi2_transformation_one (a b c d q z : ℂ)
+theorem two_psi_two_transformation_first (a b c d q z : ℂ)
     (hq : ‖q‖<1) (hq0 : q≠0)
     (hpar : ∀ x∈[a,b,d,z], x≠0)
     (hden : QDenominatorRegular [z,d,q/b,c*d/(a*b*z)] q)
@@ -55,9 +57,13 @@ theorem qPsi2_transformation_one (a b c d q z : ℂ)
           qPsi [a, a*b*z/d] [a*z, c] q (d/a) := by
   exact BilateralFirstTransformation.transformation_one a b c d q z hq hq0 hpar hden hB hz hd
 
-/-- DLMF 17.10.2: qPsi2 transformation two. -/
+/-- Second `₂ψ₂` transformation (DLMF 17.10.2):
+`₂ψ₂(a, b; c, d; q, z) = (az, bz, cq/(abz), dq/(abz); q)_∞/(q/a, q/b, c, d; q)_∞ ·
+  ₂ψ₂(abz/c, abz/d; az, bz; q, cd/(abz))`,
+for `0 < |q| < 1`, nonzero parameters, `|cd/(ab)| < |z| < 1`, both series bilaterally regular,
+and the product denominators off the lattices `q^{-n}`. -/
 @[dlmf 17.10.E2]
-theorem qPsi2_transformation_two (a b c d q z : ℂ)
+theorem two_psi_two_transformation_second (a b c d q z : ℂ)
     (hq : ‖q‖<1) (hq0 : q≠0)
     (hpar : ∀ x∈[a,b,c,d,z], x≠0)
     (hden : QDenominatorRegular [q/a,q/b,c,d] q)
@@ -68,9 +74,14 @@ theorem qPsi2_transformation_two (a b c d q z : ℂ)
           qPsi [a*b*z/c, a*b*z/d] [a*z, b*z] q (c*d/(a*b*z)) := by
   exact BilateralGaussianSymmetry.transformation_two a b c d q z hq hq0 hpar hden hB hz
 
-/-- DLMF 17.10.3: qPsi8 terminating to qPsi4. -/
+/-- A terminating very-well-poised `₈ψ₈` with the extra parameters `aq^{-n}` and `q^{-n}`
+reduces to a balanced `₄ψ₄` (DLMF 17.10.3): the `₈ψ₈` at argument `a²q^{2n+2}/(cdef)` equals
+`(aq, q/a, aq/(cd), aq/(ef); q)_n/(q/c, q/d, aq/e, aq/f; q)_n ·
+  ₄ψ₄(e, f, aq^{n+1}/(cd), q^{-n}; aq/c, aq/d, q^{n+1}, ef/(aqⁿ); q, q)`,
+for `0 < |q| < 1`, nonzero parameters, both series bilaterally regular, and `q/c`, `q/d`,
+`aq/e`, `aq/f` off the lattices `q^{-m}`. Here `a^{1/2}` is the principal power. -/
 @[dlmf 17.10.E3]
-theorem qPsi8_terminating_to_qPsi4 (n : ℕ) (a c d e f q : ℂ)
+theorem terminating_eight_psi_eight_eq_four_psi_four (n : ℕ) (a c d e f q : ℂ)
     (hq : ‖q‖<1) (hq0 : q≠0)
     (hpar : ∀ x∈[a,c,d,e,f], x≠0)
     (hden : QDenominatorRegular [q/c,q/d,a*q/e,a*q/f] q)
@@ -147,9 +158,14 @@ theorem qPsi8_terminating_to_qPsi4 (n : ℕ) (a c d e f q : ℂ)
       [q / c, q / d, a * q / e, a * q / f] q * BilateralWatson.fourSeries a c d e f q n
   simpa only [hs] using H
 
-/-- DLMF 17.10.4: qPsi2 gaussian bilateral. -/
+/-- A `₂ψ₂` as a bilateral very-well-poised series with a Gaussian factor (DLMF 17.10.4):
+`₂ψ₂(e, f; aq/c, aq/d; q, aq/(ef)) = (q/c, q/d, aq/e, aq/f; q)_∞/(aq, q/a, aq/(cd), aq/(ef); q)_∞ ·
+  ∑_{n ∈ ℤ} (1 - aq^{2n})/(1 - a) (c, d, e, f; q)_n/(aq/c, aq/d, aq/e, aq/f; q)_n
+  (qa³/(cdef))ⁿ q^{n²}`,
+for `0 < |q| < 1`, nonzero parameters, `a ≠ 1`, `|aq/(cd)| < 1`, `|aq/(ef)| < 1`, both
+bilateral series regular, and the product denominators off the lattices `q^{-n}`. -/
 @[dlmf 17.10.E4]
-theorem qPsi2_gaussian_bilateral (a c d e f q : ℂ)
+theorem two_psi_two_eq_gaussian_bilateral (a c d e f q : ℂ)
     (hq : ‖q‖<1) (hq0 : q≠0)
     (hpar : ∀ x∈[a,c,d,e,f], x≠0)
     (hden : QDenominatorRegular [a*q,q/a,a*q/(c*d),a*q/(e*f)] q)
@@ -169,9 +185,15 @@ theorem qPsi2_gaussian_bilateral (a c d e f q : ℂ)
     BilateralGaussian.qPsi_two_eq_gaussian hr (hpar a (by simp)) ha (hpar c (by simp))
       (hpar d (by simp)) (hpar e (by simp)) (hpar f (by simp)) hq0 hq hden hB.1 hB.2 hcd hef
 
-/-- DLMF 17.10.5: qPsi8 connection. -/
+/-- Bailey's connection formula for the very-well-poised `₈ψ₈` (DLMF 17.10.5): the product
+`(aq/b, aq/c, aq/d, aq/e, q/(ab), q/(ac), q/(ad), q/(ae); q)_∞/(fa, ga, f/a, g/a, qa², q/a²; q)_∞`
+times `₈ψ₈(qa, -qa, ba, …, ga; a, -a, aq/b, …, aq/g; q, q²/(bcdefg))` equals the sum, over
+`(f, g)` and `(g, f)`, of the corresponding product times the very-well-poised
+`₈φ₇(f², qf, -qf, fb, fc, fd, fe, fg; f, -f, fq/b, …, fq/g; q, q²/(bcdefg))`, for
+`0 < |q| < 1`, nonzero parameters, `|q²/(bcdefg)| < 1`, the `₈ψ₈` bilaterally regular, and the
+listed products and lower parameters off the lattices `q^{-n}`. -/
 @[dlmf 17.10.E5]
-theorem qPsi8_connection (a b c d e f g q : ℂ)
+theorem eight_psi_eight_connection (a b c d e f g q : ℂ)
     (hq : ‖q‖<1) (hq0 : q≠0)
     (hpar : ∀ x∈[a,b,c,d,e,f,g], x≠0)
     (hden : QDenominatorRegular
@@ -195,9 +217,15 @@ theorem qPsi8_connection (a b c d e f g q : ℂ)
           q (q^2/(b*c*d*e*f*g)) := by
   sorry
 
-/-- DLMF 17.10.6: qPsi10 connection. -/
+/-- Bailey's connection formula for the very-well-poised `₁₀ψ₁₀` (DLMF 17.10.6): the product
+`(aq/b, …, aq/f, q/(ab), …, q/(af); q)_∞/(ag, ah, ak, g/a, h/a, k/a, qa², q/a²; q)_∞` times
+`₁₀ψ₁₀(qa, -qa, ba, …, ka; a, -a, aq/b, …, aq/k; q, q³/(bcdefghk))` equals the sum, over the
+three cyclic choices of `g, h, k`, of the corresponding product times the very-well-poised
+`₁₀φ₉(g², qg, -qg, gb, …, gk; g, -g, qg/b, …, qg/k; q, q³/(bcdefghk))`, for `0 < |q| < 1`,
+nonzero parameters, `|q³/(bcdefghk)| < 1`, the `₁₀ψ₁₀` bilaterally regular, and the listed
+products and lower parameters off the lattices `q^{-n}`. -/
 @[dlmf 17.10.E6]
-theorem qPsi10_connection (a b c d e f g h k q : ℂ)
+theorem ten_psi_ten_connection (a b c d e f g h k q : ℂ)
     (hq : ‖q‖<1) (hq0 : q≠0)
     (hpar : ∀ x∈[a,b,c,d,e,f,g,h,k], x≠0)
     (hden : QDenominatorRegular

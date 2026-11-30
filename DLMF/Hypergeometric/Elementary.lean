@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Hypergeometric.Elementary.AlgebraicValues
+public import DLMF.Hypergeometric.Elementary.ElementaryValueTools
 public import DLMF.Hypergeometric.Elementary.ContinuedQuadraticValues
 public import DLMF.Hypergeometric.Elementary.CubicValues
 

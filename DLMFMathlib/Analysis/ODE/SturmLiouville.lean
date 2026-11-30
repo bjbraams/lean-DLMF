@@ -5,10 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.LinearGlobal
-public import DLMFMathlib.Analysis.ODE.ParamHolomorphic
-public import DLMFMathlib.Analysis.ODE.SturmComparison
-public import DLMFMathlib.Analysis.ODE.SturmDeformation
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.ODE.LinearGlobal
+import DLMFMathlib.Analysis.ODE.ParamHolomorphic
+import DLMFMathlib.Analysis.ODE.SturmComparison
+import DLMFMathlib.Analysis.ODE.SturmDeformation
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Spectra of separated Sturm–Liouville problems with an even potential
@@ -49,9 +54,21 @@ variable {V : ℝ → ℝ} {L B h : ℝ}
 def IsSturmLiouvilleSolution (V : ℝ → ℝ) (h : ℝ) (w : ℝ → ℝ) : Prop :=
   Differentiable ℝ w ∧ ∀ x, HasDerivAt (deriv w) ((V x - h) * w x) x
 
+/-- The defining characterization of `IsSturmLiouvilleSolution`. -/
+theorem isSturmLiouvilleSolution_iff (V : ℝ → ℝ) (h : ℝ) (w : ℝ → ℝ) :
+    IsSturmLiouvilleSolution V h w ↔
+      Differentiable ℝ w ∧ ∀ x, HasDerivAt (deriv w) ((V x - h) * w x) x := by
+  unfold IsSturmLiouvilleSolution; exact Iff.rfl
+
 /-- The separated boundary conditions at `0` and `L`. -/
 def SatisfiesSeparatedBC (L : ℝ) (odd0 oddK : Bool) (w : ℝ → ℝ) : Prop :=
   (if odd0 then w 0 = 0 else deriv w 0 = 0) ∧ (if oddK then w L = 0 else deriv w L = 0)
+
+/-- The defining characterization of `SatisfiesSeparatedBC`. -/
+theorem satisfiesSeparatedBC_iff (L : ℝ) (odd0 oddK : Bool) (w : ℝ → ℝ) :
+    SatisfiesSeparatedBC L odd0 oddK w ↔
+      (if odd0 then w 0 = 0 else deriv w 0 = 0) ∧ (if oddK then w L = 0 else deriv w L = 0) := by
+  unfold SatisfiesSeparatedBC; exact Iff.rfl
 
 /-- The spectrum of the separated problem. -/
 def separatedSpectrum (V : ℝ → ℝ) (L : ℝ) (odd0 oddK : Bool) : Set ℝ :=
@@ -60,12 +77,21 @@ def separatedSpectrum (V : ℝ → ℝ) (L : ℝ) (odd0 oddK : Bool) : Set ℝ :
 /-- Initial value at `0` of the basic solution. -/
 def basicInitValue (odd0 : Bool) : ℝ := if odd0 then 0 else 1
 
+/-- The defining formula of `basicInitValue`. -/
+theorem basicInitValue_def (odd0 : Bool) :
+    basicInitValue odd0 = if odd0 then 0 else 1 := by
+  unfold basicInitValue; rfl
+
 /-- Initial slope at `0` of the basic solution. -/
 def basicInitSlope (odd0 : Bool) : ℝ := if odd0 then 1 else 0
 
-/-- Identity under the stated parameter and domain assumptions:
-`∃ f : ℝ → ℝ, f 0 = basicInitValue odd0 ∧ deriv f 0 = basicInitSlope odd0 ∧ IsSturmLiouvilleSolution
-V h f`. -/
+/-- The defining formula of `basicInitSlope`. -/
+theorem basicInitSlope_def (odd0 : Bool) :
+    basicInitSlope odd0 = if odd0 then 1 else 0 := by
+  unfold basicInitSlope; rfl
+
+/-- For continuous `V`, the equation `w'' = (V - h) w` has a solution with the basic initial data
+of parity `odd0` at `0`. -/
 lemma exists_isSturmLiouvilleSolution_initial (hV : Continuous V) (h : ℝ) (odd0 : Bool) :
     ∃ f : ℝ → ℝ, f 0 = basicInitValue odd0 ∧ deriv f 0 = basicInitSlope odd0 ∧
         IsSturmLiouvilleSolution V h f := by
@@ -81,9 +107,7 @@ def basicSolution (V : ℝ → ℝ) (odd0 : Bool) (h : ℝ) : ℝ → ℝ :=
   open Classical in
   if hV : Continuous V then (exists_isSturmLiouvilleSolution_initial hV h odd0).choose else 0
 
-/-- Identity under the stated parameter and domain assumptions:
-`basicSolution V odd0 h 0 = basicInitValue odd0 ∧ deriv (basicSolution V odd0 h) 0 = basicInitSlope
-odd0 ∧ IsSturmLiouvilleSolution V h (basicSolution V odd0 h)`. -/
+/-- The basic solution has the basic initial data at `0` and solves `w'' = (V - h) w`. -/
 theorem basicSolution_initial_and_isSol (hV : Continuous V) (odd0 : Bool) (h : ℝ) :
     basicSolution V odd0 h 0 = basicInitValue odd0 ∧ deriv (basicSolution V odd0 h) 0 =
         basicInitSlope odd0 ∧
@@ -119,8 +143,7 @@ theorem isSturmLiouvilleSolution_eq_of_eq_of_deriv_eq (hV : Continuous V) {w₁ 
     (fun t => ⟨h₂.hasDerivAt t, (h₂.2 t).congr_deriv (by simp)⟩) e₀ e₁
   exact this.1
 
-/-- Identity under the stated parameter and domain assumptions:
-`IsSturmLiouvilleSolution V h (fun x => c * w x)`. -/
+/-- A constant multiple of a solution of `w'' = (V - h) w` is a solution. -/
 theorem IsSturmLiouvilleSolution.const_mul {w : ℝ → ℝ}
     (hw : IsSturmLiouvilleSolution V h w) (c : ℝ) :
     IsSturmLiouvilleSolution V h (fun x => c * w x) := by
@@ -153,7 +176,7 @@ theorem isSturmLiouvilleSolution_eq_mul_basicSolution (hV : Continuous V) {odd0 
   · cases odd0 <;> simp_all [basicInitValue]
   · rw [hd]; cases odd0 <;> simp_all [basicInitSlope]
 
-/-- Nonvanishing under the stated hypotheses: `basicSolution V odd0 h ≠ 0`. -/
+/-- A basic solution is not identically zero. -/
 theorem basicSolution_ne_zero (hV : Continuous V) (odd0 : Bool) (h : ℝ) : basicSolution V
     odd0 h ≠ 0 := by
   intro h0
@@ -164,6 +187,12 @@ theorem basicSolution_ne_zero (hV : Continuous V) (odd0 : Bool) (h : ℝ) : basi
 /-- The characteristic function: `basicSolution(L)` or `p2lY'(L)`. -/
 def sturmCharacteristic (V : ℝ → ℝ) (L : ℝ) (odd0 oddK : Bool) (h : ℝ) : ℝ :=
   if oddK then basicSolution V odd0 h L else deriv (basicSolution V odd0 h) L
+
+/-- The defining formula of `sturmCharacteristic`. -/
+theorem sturmCharacteristic_def (V : ℝ → ℝ) (L : ℝ) (odd0 oddK : Bool) (h : ℝ) :
+    sturmCharacteristic V L odd0 oddK h =
+      if oddK then basicSolution V odd0 h L else deriv (basicSolution V odd0 h) L := by
+  unfold sturmCharacteristic; rfl
 
 /-- `h` is an eigenvalue iff the characteristic function vanishes. -/
 theorem mem_separatedSpectrum_iff (hV : Continuous V) (odd0 oddK : Bool) :
@@ -227,10 +256,8 @@ private lemma neg_le_of_mem_separatedSpectrum (hV : Continuous V) (hB : ∀ x, |
 
 /-! ### The complex family and discreteness of the spectrum -/
 
-/-- Identity under the stated parameter and domain assumptions:
-`∃ F F' : ℝ → ℂ, F 0 = (basicInitValue odd0 : ℂ) ∧ F' 0 = (basicInitSlope odd0 : ℂ) ∧ ∀ t,
-HasDerivAt F (F' t) t ∧ HasDerivAt F' (((fun _ => (0 : ℂ)) t + μ * (fun _ => (0 : ℂ)) t) * F' t +
-((V t : ℂ) + μ * (fun _ => (-1 : ℂ)) t) * F t) t`. -/
+/-- For continuous `V` and complex `μ`, the equation `F'' = (V - μ) F` has a solution with the
+basic initial data of parity `odd0` at `0`, written as a first-order system. -/
 lemma exists_complex_param_solution (hV : Continuous V) (odd0 : Bool) (μ : ℂ) :
     ∃ F F' : ℝ → ℂ, F 0 = (basicInitValue odd0 : ℂ) ∧ F' 0 = (basicInitSlope odd0 : ℂ) ∧ ∀ t,
       HasDerivAt F (F' t) t ∧
@@ -247,17 +274,20 @@ def basicSolutionComplex (V : ℝ → ℝ) (odd0 : Bool) (t : ℝ) (μ : ℂ) : 
   open Classical in
   if hV : Continuous V then (exists_complex_param_solution hV odd0 μ).choose t else 0
 
+/-- The defining formula of `basicSolutionComplex`. -/
+theorem basicSolutionComplex_def (V : ℝ → ℝ) (odd0 : Bool) (t : ℝ) (μ : ℂ) :
+    basicSolutionComplex V odd0 t μ =
+      open Classical in
+      if hV : Continuous V then (exists_complex_param_solution hV odd0 μ).choose t else 0 := by
+  unfold basicSolutionComplex; rfl
+
 /-- The derivative of the complexified basic solution. -/
 def basicSolutionComplexDeriv (V : ℝ → ℝ) (odd0 : Bool) (t : ℝ) (μ : ℂ) : ℂ :=
   open Classical in
   if hV : Continuous V then (exists_complex_param_solution hV odd0 μ).choose_spec.choose t else 0
 
-/-- Identity under the stated parameter and domain assumptions:
-`basicSolutionComplex V odd0 0 μ = (basicInitValue odd0 : ℂ) ∧ basicSolutionComplexDeriv V odd0 0 μ
-= (basicInitSlope odd0 : ℂ) ∧ ∀ t, HasDerivAt (fun t => basicSolutionComplex V odd0 t μ)
-(basicSolutionComplexDeriv V odd0 t μ) t ∧ HasDerivAt (fun t => basicSolutionComplexDeriv V odd0 t
-μ) (((fun _ => (0 : ℂ)) t + μ * (fun _ => (0 : ℂ)) t) * basicSolutionComplexDeriv V odd0 t μ + ((V t
-: ℂ) + μ * (fun _ => (-1 : ℂ)) t) * basicSolutionComplex V odd0 t μ) t`. -/
+/-- The complex basic solution has the basic initial data at `0` and solves the first-order
+system for `F'' = (V - μ) F`. -/
 private lemma basicSolutionComplex_initial_and_hasDerivAt (hV : Continuous V)
     (odd0 : Bool) (μ : ℂ) :
     basicSolutionComplex V odd0 0 μ = (basicInitValue odd0 : ℂ) ∧
@@ -365,6 +395,11 @@ theorem separatedSpectrum_inter_Iio_finite (hV : Continuous V) (hB : ∀ x, |V x
 /-- The sign `±1` of the parity of the basic solution. -/
 def paritySign (odd0 : Bool) : ℝ := if odd0 then -1 else 1
 
+/-- The defining formula of `paritySign`. -/
+theorem paritySign_def (odd0 : Bool) :
+    paritySign odd0 = if odd0 then -1 else 1 := by
+  unfold paritySign; rfl
+
 /-- For an even potential the basic solution is even (`odd0 = false`) or odd (`odd0 = true`). -/
 private lemma basicSolution_neg_of_even (hV : Continuous V) (hVe : ∀ x, V (-x) = V x)
     (odd0 : Bool) (h x : ℝ) :
@@ -464,7 +499,7 @@ private lemma basicSolution_sq_add_deriv_sq_le_exp (hV : Continuous V) (hB : ∀
       _ ≤ 1 * Real.exp (C * -x) := by gcongr
       _ = _ := one_mul _
 
-/-- Estimate under the stated parameter and domain assumptions: `|a| ≤ 1 + a ^ 2`. -/
+/-- The elementary bound `|a| ≤ 1 + a²`. -/
 private lemma abs_le_one_add_sq (a : ℝ) : |a| ≤ 1 + a ^ 2 := by
   rcases le_total 0 a with h | h
   · rw [abs_of_nonneg h]; nlinarith [sq_nonneg (a - 1)]
@@ -624,7 +659,8 @@ theorem isSturmLiouvilleSolution_zeros_Icc_finite (hV : Continuous V) {w : ℝ �
   SturmDeformation.finite (fun x _ => hw.hasDerivAt x) fun _ _ h0 h1 =>
       hne (isSturmLiouvilleSolution_eq_zero_of_eq_zero_of_deriv_eq_zero hV hw h0 h1)
 
-/-- Estimate under the stated parameter and domain assumptions: `n ≤ {x | P x}.ncard`. -/
+/-- A strictly increasing family of `n` points satisfying `P` shows that the finite set
+`{x | P x}` has at least `n` elements. -/
 theorem le_ncard_of_strictMono {P : ℝ → Prop} {n : ℕ} {z : Fin n → ℝ} (hz : StrictMono z)
     (hP : ∀ j, P (z j)) (hfin : {x | P x}.Finite) : n ≤ {x | P x}.ncard := by
   have := Set.ncard_le_ncard (s := range z) (t := {x | P x}) (by
@@ -732,15 +768,14 @@ section Enum
 
 variable {S : Set ℝ}
 
-/-- Estimate under the stated parameter and domain assumptions: `(S ∩ Iio s).ncard < (S ∩ Iio
-t).ncard`. -/
+/-- For `s ∈ S` and `s < t`, fewer points of `S` lie below `s` than below `t`. -/
 private lemma ncard_inter_Iio_lt_of_mem (hfin : ∀ c, (S ∩ Iio c).Finite) {s t : ℝ} (hs : s ∈ S)
     (hst : s < t) :
     (S ∩ Iio s).ncard < (S ∩ Iio t).ncard :=
   Set.ncard_lt_ncard ⟨fun _ hx => ⟨hx.1, hx.2.trans hst⟩,
     fun h => (lt_irrefl s) (h ⟨hs, hst⟩).2⟩ (hfin t)
 
-/-- Identity under the stated parameter and domain assumptions: `s = t`. -/
+/-- Two points of `S` with the same number of points of `S` below them are equal. -/
 private lemma eq_of_ncard_inter_Iio_eq (hfin : ∀ c, (S ∩ Iio c).Finite) {s t : ℝ}
     (hs : s ∈ S) (ht : t ∈ S)
     (he : (S ∩ Iio s).ncard = (S ∩ Iio t).ncard) : s = t := by

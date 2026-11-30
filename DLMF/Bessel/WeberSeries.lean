@@ -5,8 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.BesselIntegral
-public import DLMF.Bessel.SecondKind
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Bessel.BesselIntegral
+import DLMF.Hypergeometric.LogConnectionTools
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMF.Bessel.Basic.Equation
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMF.Bessel.Basic.RegularizedSeries
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Weber's function at integer order, products and Jacobi–Anger series

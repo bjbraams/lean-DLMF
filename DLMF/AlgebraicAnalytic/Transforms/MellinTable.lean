@@ -5,17 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.Transforms.LaplaceTable
-public import DLMF.AlgebraicAnalytic.Transforms.StieltjesPower
-public import DLMF.Gamma.MellinBarnes
-public import DLMFMathlib.Analysis.MellinConvolution
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.ComplexReal
+import DLMF.AlgebraicAnalytic.Transforms.LaplaceTable
+import DLMF.AlgebraicAnalytic.Transforms.StieltjesPower
+import DLMF.Gamma.MellinBarnes
+import DLMFMathlib.Analysis.MellinConvolution
 public import Mathlib.Analysis.MellinTransform
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-public import TauCeti.MeasureTheory.Integral.Bochner.Basic
 import DLMFMathlib.Analysis.Integral.CauchyBoundary
 import DLMFMathlib.Analysis.MellinLogarithmicKernel
+import TauCeti.Analysis.Complex.SlitPlane
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Table of Mellin transforms (DLMF §1.14(vii), Table 1.14.5)
@@ -818,15 +817,6 @@ theorem mellin_arccot {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re < 1) :
   push_cast
   ring
 
-/-- A cut-plane point shifted by a nonnegative real stays in the cut plane. -/
-private lemma add_ofReal_mem_slitPlane {z : ℂ} (hz : z ∈ slitPlane) {t : ℝ} (ht : 0 ≤ t) :
-    z + t ∈ slitPlane := by
-  rw [mem_slitPlane_iff] at hz ⊢
-  simp only [add_re, ofReal_re, add_im, ofReal_im, add_zero]
-  rcases hz with h | h
-  · exact Or.inl (by linarith)
-  · exact Or.inr h
-
 /-- `e^{iθ}` lies in the cut plane for `-π < θ < π`. -/
 private lemma exp_mul_I_mem_slitPlane {θ : ℝ} (hθ1 : -Real.pi < θ) (hθ2 : θ < Real.pi) :
     cexp (θ * I) ∈ slitPlane := by
@@ -860,8 +850,10 @@ theorem mellin_poisson_cos {θ : ℝ} (hθ1 : -Real.pi < θ) (hθ2 : θ < Real.p
         (1 / 2 : ℂ) * ((x : ℂ) ^ (s - 1) * (v / (v + x))) := by
     intro x hx
     have hx0 : (0 : ℝ) < x := hx
-    have hu0 : u + x ≠ 0 := slitPlane_ne_zero (add_ofReal_mem_slitPlane hu hx0.le)
-    have hv0 : v + x ≠ 0 := slitPlane_ne_zero (add_ofReal_mem_slitPlane hv hx0.le)
+    have hu0 : u + x ≠ 0 := add_comm (x : ℂ) u ▸
+      slitPlane_ne_zero (TauCeti.ofReal_add_mem_slitPlane hu hx0.le)
+    have hv0 : v + x ≠ 0 := add_comm (x : ℂ) v ▸
+      slitPlane_ne_zero (TauCeti.ofReal_add_mem_slitPlane hv hx0.le)
     have huv : u * v = 1 := by
       rw [← Complex.exp_add]; push_cast; ring_nf; exact Complex.exp_zero
     have hc : Complex.cos (θ : ℂ) = (u + v) / 2 := by
@@ -900,8 +892,10 @@ theorem mellin_poisson_sin {θ : ℝ} (hθ1 : -Real.pi < θ) (hθ2 : θ < Real.p
         (I / 2) * ((x : ℂ) ^ (s - 1) * (u / (u + x))) := by
     intro x hx
     have hx0 : (0 : ℝ) < x := hx
-    have hu0 : u + x ≠ 0 := slitPlane_ne_zero (add_ofReal_mem_slitPlane hu hx0.le)
-    have hv0 : v + x ≠ 0 := slitPlane_ne_zero (add_ofReal_mem_slitPlane hv hx0.le)
+    have hu0 : u + x ≠ 0 := add_comm (x : ℂ) u ▸
+      slitPlane_ne_zero (TauCeti.ofReal_add_mem_slitPlane hu hx0.le)
+    have hv0 : v + x ≠ 0 := add_comm (x : ℂ) v ▸
+      slitPlane_ne_zero (TauCeti.ofReal_add_mem_slitPlane hv hx0.le)
     have huv : u * v = 1 := by
       rw [← Complex.exp_add]; push_cast; ring_nf; exact Complex.exp_zero
     have hc : Complex.cos (θ : ℂ) = (u + v) / 2 := by

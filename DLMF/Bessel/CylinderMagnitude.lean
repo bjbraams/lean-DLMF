@@ -6,12 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bessel.CylinderMagnitude.Bounds
-public import DLMF.Bessel.NicholsonIntegral
+import DLMF.Bessel.NicholsonIntegral
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.HyperbolicRatio
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import DLMF.Bessel.Elementary
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+import DLMF.Bessel.RegularizedSeries
 
 /-!
 # Ordinary-cylinder magnitudes

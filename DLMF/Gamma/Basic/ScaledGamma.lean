@@ -31,10 +31,17 @@ noncomputable section
 
 namespace DLMF.Gamma
 
-/-- Scaled Gamma `Γ*(z)` in DLMF 5.11.3. -/
+/-- The scaled Gamma function `Γ*(z) = Γ(z) / (e^{-z} z^z (2π/z)^{1/2})` of DLMF 5.11.3, with
+principal powers; `Γ*(z) → 1` as `z → ∞` in `|ph z| ≤ π - δ`. At `z = 0` and at the poles of
+`Γ` it takes the junk value `0`. -/
 @[expose,
   dlmf 5.11.E3]
 def scaledGamma (z : ℂ) : ℂ :=
   Complex.Gamma z / (Complex.exp (-z) * z ^ z * (2 * π / z) ^ (1 / 2 : ℂ))
+
+/-- Unfolding lemma for `scaledGamma`. -/
+theorem scaledGamma_def (z : ℂ) :
+    scaledGamma z = Complex.Gamma z / (Complex.exp (-z) * z ^ z * (2 * π / z) ^ (1 / 2 : ℂ)) :=
+  rfl
 
 end DLMF.Gamma

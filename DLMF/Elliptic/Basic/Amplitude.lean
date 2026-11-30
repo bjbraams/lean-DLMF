@@ -6,8 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Elliptic.Basic.Integrals
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Jacobi's amplitude and elliptic functions
@@ -136,7 +138,7 @@ theorem Real.strictMono_incompleteEllipticFOfParameter {m : ℝ} (hm : m < 1) : 
     Real.incompleteEllipticFOfParameter φ m :=
   strictMono_of_deriv_pos fun φ => by
     rw [(Real.hasDerivAt_incompleteEllipticFOfParameter hm φ).deriv]
-    exact rpow_pos_of_pos (one_sub_mul_sin_sq_pos hm φ) _
+    exact rpow_pos_of_pos (TauCeti.one_sub_mul_sin_sq_pos hm φ) _
 
 /-- `φ ↦ F(φ|m)` maps `ℝ` onto `ℝ` for `m < 1`. -/
 theorem Real.surjective_incompleteEllipticFOfParameter {m : ℝ} (hm : m < 1) :
@@ -148,7 +150,7 @@ theorem Real.surjective_incompleteEllipticFOfParameter {m : ℝ} (hm : m < 1) :
     rw [Real.completeEllipticKOfParameter]
     exact intervalIntegral.intervalIntegral_pos_of_pos_on
       ((continuous_one_sub_mul_sin_sq_rpow hm _).intervalIntegrable _ _)
-      (fun θ _ => rpow_pos_of_pos (one_sub_mul_sin_sq_pos hm θ) _) (by positivity)
+      (fun θ _ => rpow_pos_of_pos (TauCeti.one_sub_mul_sin_sq_pos hm θ) _) (by positivity)
   -- `F(nπ) = 2nK`
   have hnat : ∀ n : ℕ, Real.incompleteEllipticFOfParameter (n * π) m = 2 * n *
       Real.completeEllipticKOfParameter m := by
@@ -186,17 +188,34 @@ DLMF §22.16(i)); it is set to `u` for `m ≥ 1`. -/
 def Real.jacobiAmOfParameter (u m : ℝ) : ℝ := if h : m < 1 then
     (Real.incompleteEllipticFOfParameterOrderIso h).symm u else u
 
+/-- The defining equation of `jacobiAmOfParameter`. -/
+theorem Real.jacobiAmOfParameter_def (u m : ℝ) :
+    jacobiAmOfParameter u m =
+      if h : m < 1 then (Real.incompleteEllipticFOfParameterOrderIso h).symm u else u := rfl
+
 /-- Jacobi's elliptic function `sn(u|m) = sin am(u|m)`. -/
 @[expose]
 def Real.jacobiSnOfParameter (u m : ℝ) : ℝ := sin (Real.jacobiAmOfParameter u m)
+
+/-- The defining equation of `jacobiSnOfParameter`. -/
+theorem Real.jacobiSnOfParameter_def (u m : ℝ) :
+    jacobiSnOfParameter u m = sin (Real.jacobiAmOfParameter u m) := rfl
 
 /-- Jacobi's elliptic function `cn(u|m) = cos am(u|m)`. -/
 @[expose]
 def Real.jacobiCnOfParameter (u m : ℝ) : ℝ := cos (Real.jacobiAmOfParameter u m)
 
+/-- The defining equation of `jacobiCnOfParameter`. -/
+theorem Real.jacobiCnOfParameter_def (u m : ℝ) :
+    jacobiCnOfParameter u m = cos (Real.jacobiAmOfParameter u m) := rfl
+
 /-- Jacobi's elliptic function `dn(u|m) = (1 - m sn²(u|m))^{1/2}` (DLMF 22.6.1). -/
 @[expose]
 def Real.jacobiDnOfParameter (u m : ℝ) : ℝ :=
     (1 - m * Real.jacobiSnOfParameter u m ^ 2) ^ (1 / 2 : ℝ)
+
+/-- The defining equation of `jacobiDnOfParameter`. -/
+theorem Real.jacobiDnOfParameter_def (u m : ℝ) :
+    jacobiDnOfParameter u m = (1 - m * Real.jacobiSnOfParameter u m ^ 2) ^ (1 / 2 : ℝ) := rfl
 
 end DLMF.Elliptic

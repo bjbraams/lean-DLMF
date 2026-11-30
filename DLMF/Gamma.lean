@@ -30,8 +30,6 @@ public import DLMF.Gamma.Dirichlet
 public import DLMF.Gamma.GaussDigamma
 public import DLMF.Gamma.IntegralRep
 public import DLMF.Gamma.Kummer
-public import DLMF.Gamma.KummerFourier
-public import DLMF.Gamma.Multiplication
 public import DLMF.Gamma.Stirling
 public import DLMF.Gamma.Pochhammer
 public import DLMF.Gamma.SpecialValues
@@ -59,7 +57,7 @@ public import DLMF.Gamma.VerticalStrips
 public import DLMF.Gamma.MellinBarnes
 public import DLMF.Gamma.RecipGammaDeriv
 public import DLMF.Gamma.ShiftedLineBounds
-public import DLMF.Gamma.Simplex.PochhammerIdentities
+public import ToMathlib.Algebra.Polynomial.PochhammerIdentities
 
 public import DLMF.Gamma.VerticalStripAsymptotics
 

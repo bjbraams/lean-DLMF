@@ -5,15 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.Basic
-public import DLMF.Hypergeometric.Basic.GaussCoefficients
 public import DLMF.Confluent.Basic.KummerM
-public import Mathlib.Analysis.Complex.TaylorSeries
-public import Mathlib.RingTheory.Polynomial.Chebyshev
-public import Mathlib.RingTheory.Polynomial.Hermite.Basic
-public import Mathlib.RingTheory.Polynomial.ShiftedLegendre
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 
 /-!
 # Canonical classical orthogonal polynomial families
@@ -66,6 +60,10 @@ for `α + 1` not a nonpositive integer:
 def laguerrePolynomialL (α : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   pochhammer (α + 1) n / n ! * kummerM (-n : ℂ) (α + 1) x
 
+/-- `laguerrePolynomialL` unfolds to its defining formula. -/
+theorem laguerrePolynomialL_def (α : ℂ) (n : ℕ) (x : ℂ) :
+    laguerrePolynomialL α n x = pochhammer (α + 1) n / n ! * kummerM (-n : ℂ) (α + 1) x := rfl
+
 /-- Hypergeometric realization of Jacobi polynomials, AAR §6.3,
 for `α + 1` not a nonpositive integer:
 `P_n^{(α,β)}(x) = (α+1)_n / n! · ₂F₁(-n, n+α+β+1; α+1; (1-x)/2)`. -/
@@ -74,11 +72,20 @@ for `α + 1` not a nonpositive integer:
 def jacobiPolynomialP (α β : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   pochhammer (α + 1) n / n ! * ₂F₁ (-n : ℂ) (n + α + β + 1) (α + 1) ((1 - x) / 2)
 
+/-- `jacobiPolynomialP` unfolds to its defining formula. -/
+theorem jacobiPolynomialP_def (α β : ℂ) (n : ℕ) (x : ℂ) :
+    jacobiPolynomialP α β n x =
+      pochhammer (α + 1) n / n ! * ₂F₁ (-n : ℂ) (n + α + β + 1) (α + 1) ((1 - x) / 2) := rfl
+
 /-- Legendre polynomials as Jacobi polynomials with `α = β = 0`. -/
 @[expose,
   dlmf 18.7.E9]
 def legendrePolynomialP (n : ℕ) (x : ℂ) : ℂ :=
   jacobiPolynomialP 0 0 n x
+
+/-- `legendrePolynomialP` unfolds to its defining formula. -/
+theorem legendrePolynomialP_def (n : ℕ) (x : ℂ) :
+    legendrePolynomialP n x = jacobiPolynomialP 0 0 n x := rfl
 
 /-- Hypergeometric realization of Gegenbauer polynomials, AAR §6.11,
 for `λ + 1/2` not a nonpositive integer:
@@ -87,6 +94,11 @@ for `λ + 1/2` not a nonpositive integer:
   dlmf 18.5.E9]
 def ultrasphericalPolynomial (lam : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   pochhammer (2 * lam) n / n ! * ₂F₁ (-n : ℂ) (n + 2 * lam) (lam + 1 / 2) ((1 - x) / 2)
+
+/-- `ultrasphericalPolynomial` unfolds to its defining formula. -/
+theorem ultrasphericalPolynomial_def (lam : ℂ) (n : ℕ) (x : ℂ) :
+    ultrasphericalPolynomial lam n x =
+      pochhammer (2 * lam) n / n ! * ₂F₁ (-n : ℂ) (n + 2 * lam) (lam + 1 / 2) ((1 - x) / 2) := rfl
 
 /-- Helper lemma for `eval_U_eq_ultrasphericalPolynomial`. Closed form of the coefficients of
 `C_n^{(1)}`. -/
@@ -97,11 +109,25 @@ def gegenbauerB (n k : ℕ) : ℂ :=
       ((n - k).factorial * (2 * k + 1).factorial : ℂ)
   else 0
 
+/-- `gegenbauerB` unfolds to its defining formula. -/
+theorem gegenbauerB_def (n k : ℕ) :
+    gegenbauerB n k =
+      if k ≤ n then
+          (-1 : ℂ) ^ k * (4 : ℂ) ^ k * (n + k + 1).factorial /
+            ((n - k).factorial * (2 * k + 1).factorial : ℂ)
+        else 0 := rfl
+
 /-- The Jacobi weight measure on `(-1,1)`. -/
 @[expose]
 def jacobiMeasure (α β : ℝ) : Measure ℝ :=
   (volume.restrict (Set.Ioo (-1 : ℝ) 1)).withDensity
     (fun x => ENNReal.ofReal ((1 - x) ^ α * (1 + x) ^ β))
+
+/-- `jacobiMeasure` unfolds to its defining formula. -/
+theorem jacobiMeasure_def (α β : ℝ) :
+    jacobiMeasure α β =
+      (volume.restrict (Set.Ioo (-1 : ℝ) 1)).withDensity
+          (fun x => ENNReal.ofReal ((1 - x) ^ α * (1 + x) ^ β)) := rfl
 
 /-- Polynomial continuation of Laguerre in its parameter, including negative
 integers. The existing `laguerrePolynomialL` uses a totalized hypergeometric quotient and
@@ -112,17 +138,35 @@ def laguerreExtended (α : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), pochhammer (α + k + 1) (n - k) /
     ((k.factorial : ℂ) * (n - k).factorial) * (-x) ^ k
 
+/-- `laguerreExtended` unfolds to its defining formula. -/
+theorem laguerreExtended_def (α : ℂ) (n : ℕ) (x : ℂ) :
+    laguerreExtended α n x =
+      ∑ k ∈ Finset.range (n + 1), pochhammer (α + k + 1) (n - k) /
+          ((k.factorial : ℂ) * (n - k).factorial) * (-x) ^ k := rfl
+
 /-- Chebyshev polynomials of the third kind, in the DLMF normalization. -/
 @[expose,
   dlmf 18.7.E5]
 def chebyshevV (n : ℕ) (x : ℂ) : ℂ :=
   jacobiPolynomialP (-1 / 2) (1 / 2) n x / jacobiPolynomialP (-1 / 2) (1 / 2) n 1
 
+/-- `chebyshevV` unfolds to its defining formula. -/
+theorem chebyshevV_def (n : ℕ) (x : ℂ) :
+    chebyshevV n x =
+      jacobiPolynomialP (-1 / 2) (1 / 2) n x / jacobiPolynomialP (-1 / 2) (1 / 2) n 1 := rfl
+
 /-- Chebyshev polynomials of the fourth kind, in the DLMF normalization. -/
 @[expose,
   dlmf 18.7.E6]
 def chebyshevW (n : ℕ) (x : ℂ) : ℂ :=
   (2 * n + 1) * jacobiPolynomialP (1 / 2) (-1 / 2) n x / jacobiPolynomialP (1 / 2) (-1 / 2) n 1
+
+/-- `chebyshevW` unfolds to its defining formula. -/
+theorem chebyshevW_def (n : ℕ) (x : ℂ) :
+    chebyshevW n x =
+      (2 * n + 1) * jacobiPolynomialP (1 / 2) (-1 / 2) n x /
+          jacobiPolynomialP (1 / 2) (-1 / 2) n 1 :=
+  rfl
 
 end DLMF.OrthogonalPolynomials
 
@@ -134,5 +178,9 @@ open DLMF.OrthogonalPolynomials
 @[expose]
 def hermitePolynomialHEval (n : ℕ) (z : ℂ) : ℂ :=
   eval z ((hermitePolynomialH n).map (Int.castRingHom ℂ))
+
+/-- `hermitePolynomialHEval` unfolds to its defining formula. -/
+theorem hermitePolynomialHEval_def (n : ℕ) (z : ℂ) :
+    hermitePolynomialHEval n z = eval z ((hermitePolynomialH n).map (Int.castRingHom ℂ)) := rfl
 
 end DLMF.Confluent

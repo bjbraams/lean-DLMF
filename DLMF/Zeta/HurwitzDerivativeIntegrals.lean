@@ -5,9 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Hurwitz
-public import DLMFMathlib.Analysis.SpecialFunctions.Log.Ray
-public import DLMFMathlib.Analysis.Calculus.Deriv.Appell
+public import DLMF.Zeta.Basic.Hurwitz
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import DLMFMathlib.Analysis.SpecialFunctions.Log.Ray
+import DLMFMathlib.Analysis.Calculus.Deriv.Appell
+import DLMF.Zeta.Hurwitz.ValuesAndDerivatives
+import DLMF.Zeta.Hurwitz.SpecialValues
+import DLMF.Zeta.Hurwitz.SeriesAndContinuation
+import DLMF.Zeta.Basic.HurwitzProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Integrals of order derivatives of the Hurwitz zeta function
@@ -17,6 +27,13 @@ the Bernoulli polynomial values at negative integers and a harmonic-number corre
 that makes the order derivatives into an Appell family. The recurrence at `a = 0` isolates
 an integrable logarithmic monomial and identifies the endpoint with the derivative
 of the Riemann zeta function.
+
+## Main results
+
+* `integral_deriv_hurwitzZetaComplex`: DLMF 25.11.34, the integral of `ζ'(1-n, x)` over
+  `[0, a]`.
+* `harmonicCorrection`: `ζ'(-n, a) + Hₙ ζ(-n, a)`, an Appell family in `a`.
+* `integral_pow_mul_digamma`: DLMF 25.11.32, the moments of the digamma function.
 -/
 
 public section
@@ -260,8 +277,8 @@ lemma hasDerivAt_deriv_hurwitzZetaComplex_zero_param {a : ℂ} (ha : 0 < a.re) :
       filter_upwards [nhdsWithin_le_nhds (lt_mem_nhds (by norm_num : (0 : ℝ) < 1))]
         with x hx
       exact hreal hx
-    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) :=
-      continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx => by simpa using hx
+    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) := by
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     simpa using ht.frequently hev.frequently
   exact heq ▸ (hF ha).differentiableAt.hasDerivAt
 
@@ -271,6 +288,12 @@ namespace HurwitzOrderDerivatives
 @[expose]
 def harmonicCorrection (n : ℕ) (a : ℂ) : ℂ :=
   deriv (fun s => hurwitzZetaComplex s a) (-n) + (harmonic n : ℂ) * hurwitzZetaComplex (-n) a
+
+/-- The defining formula of `harmonicCorrection`. -/
+theorem harmonicCorrection_def (n : ℕ) (a : ℂ) :
+    harmonicCorrection n a =
+      deriv (fun s => hurwitzZetaComplex s a) (-n) + (harmonic n : ℂ) * hurwitzZetaComplex (-n) a :=
+  rfl
 
 /-- The degree-zero corrected order derivative has argument derivative `ψ(a)`. -/
 lemma hasDerivAt_harmonicCorrection_zero {a : ℂ} (ha : 0 < a.re) :

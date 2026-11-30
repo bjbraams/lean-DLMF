@@ -6,11 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.RingTheory.PowerSeries.Substitution
-public import Mathlib.RingTheory.PowerSeries.WellKnown
-public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+import Mathlib.RingTheory.PowerSeries.WellKnown
+import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Combinatorics.Enumerative.Schroder
-public import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Quadratic generating series built on the Catalan series
@@ -40,17 +40,16 @@ are `∑_k C(k) C(n, 2k) a^{n-2k}` for `e = 2` and `∑_k C(k) C(n+k, 2k) a^{n-k
 * `Int.binomial_inversion`: binomial inversion.
 -/
 
-@[expose] public section
+public section
 
 open Finset PowerSeries
 
 noncomputable section
 
 /-- The Catalan generating series `∑ C(n) Xⁿ` over `ℚ`. -/
-noncomputable def PowerSeries.catalanSeriesRat : ℚ⟦X⟧ := mk fun n => (catalan n : ℚ)
+@[expose] noncomputable def PowerSeries.catalanSeriesRat : ℚ⟦X⟧ := mk fun n => (catalan n : ℚ)
 
-/-- Identity under the stated parameter and domain assumptions:
-`PowerSeries.catalanSeriesRat = 1 + X * PowerSeries.catalanSeriesRat ^ 2`. -/
+/-- The rational Catalan series satisfies `C = 1 + X C²`. -/
 private lemma PowerSeries.catalanSeriesRat_eq : PowerSeries.catalanSeriesRat = 1 + X *
     PowerSeries.catalanSeriesRat ^ 2 := by
   ext n
@@ -60,30 +59,31 @@ private lemma PowerSeries.catalanSeriesRat_eq : PowerSeries.catalanSeriesRat = 1
     simp [PowerSeries.catalanSeriesRat, catalan_succ']
 
 /-- The geometric series `∑ aⁿ Xⁿ = 1/(1 - aX)`. -/
-noncomputable def PowerSeries.geometricSeries (a : ℚ) : ℚ⟦X⟧ := rescale a (mk 1)
+@[expose] noncomputable def PowerSeries.geometricSeries (a : ℚ) : ℚ⟦X⟧ := rescale a (mk 1)
 
-/-- Identity under the stated parameter and domain assumptions:
-`PowerSeries.geometricSeries a * (1 - C a * X) = 1`. -/
+/-- The geometric series in `a X` is the inverse of `1 - a X`. -/
 private lemma PowerSeries.geometricSeries_mul_one_sub_C_mul_X (a : ℚ) : PowerSeries.geometricSeries
     a * (1 - C a * X) = 1 := by
   have := congrArg (rescale a) (mk_one_mul_one_sub_eq_one (S := ℚ))
   rwa [map_mul, map_sub, map_one, rescale_X] at this
 
-/-- Identity under the stated parameter and domain assumptions:
-`coeff n (PowerSeries.geometricSeries a ^ (d + 1)) = a ^ n * (d + n).choose d`. -/
+/-- `[Xⁿ] (1 - a X)^{-(d+1)} = aⁿ C(d + n, d)`. -/
 private lemma PowerSeries.coeff_geometricSeries_pow_succ (a : ℚ) (d n : ℕ) :
     coeff n (PowerSeries.geometricSeries a ^ (d + 1)) = a ^ n * (d + n).choose d := by
   rw [PowerSeries.geometricSeries, ← map_pow, mk_one_pow_eq_mk_choose_add, rescale_mk, coeff_mk]
 
-/-- Identity under the stated parameter and domain assumptions:
-`constantCoeff (PowerSeries.geometricSeries a) = 1`. -/
+/-- The geometric series in `a X` has constant coefficient `1`. -/
 private lemma PowerSeries.constantCoeff_geometricSeries (a : ℚ) : constantCoeff
     (PowerSeries.geometricSeries a) = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply, PowerSeries.geometricSeries, rescale_mk, coeff_mk]; simp
 
 /-- The substituted argument `q = X^e (1 - aX)^{-2}`. -/
-noncomputable def PowerSeries.quadraticSubstArg (a : ℚ) (e : ℕ) : ℚ⟦X⟧ := X ^ e *
+@[expose] noncomputable def PowerSeries.quadraticSubstArg (a : ℚ) (e : ℕ) : ℚ⟦X⟧ := X ^ e *
     PowerSeries.geometricSeries a ^ 2
+
+/-- The defining formula of `quadraticSubstArg`. -/
+theorem PowerSeries.quadraticSubstArg_def (a : ℚ) (e : ℕ) :
+    PowerSeries.quadraticSubstArg a e = X ^ e * PowerSeries.geometricSeries a ^ 2 := rfl
 
 /-- The stated relation follows from the given hypotheses:
 `HasSubst (PowerSeries.quadraticSubstArg a e)`. -/
@@ -93,13 +93,12 @@ private lemma PowerSeries.hasSubst_quadraticSubstArg (a : ℚ) {e : ℕ} (he : 1
     simp [PowerSeries.quadraticSubstArg, zero_pow (by omega : e ≠ 0)])
 
 /-- `F = (1 - aX)⁻¹ C(X^e (1 - aX)^{-2})`. -/
-noncomputable def PowerSeries.catalanQuadraticSeries (a : ℚ) (e : ℕ) : ℚ⟦X⟧ :=
+@[expose] noncomputable def PowerSeries.catalanQuadraticSeries (a : ℚ) (e : ℕ) : ℚ⟦X⟧ :=
   PowerSeries.geometricSeries a *
       subst (PowerSeries.quadraticSubstArg a e) PowerSeries.catalanSeriesRat
 
-/-- Identity under the stated parameter and domain assumptions:
-`PowerSeries.catalanQuadraticSeries a e = 1 + C a * X
-* PowerSeries.catalanQuadraticSeries a e + X ^ e * PowerSeries.catalanQuadraticSeries a e ^ 2`. -/
+/-- For `e ≥ 1`, the series `F = catalanQuadraticSeries a e` satisfies the quadratic equation
+`F = 1 + a X F + Xᵉ F²`. -/
 theorem PowerSeries.catalanQuadraticSeries_eq (a : ℚ) {e : ℕ} (he : 1 ≤ e) :
     PowerSeries.catalanQuadraticSeries a e =
       1 + C a * X * PowerSeries.catalanQuadraticSeries a e + X ^ e *
@@ -127,8 +126,8 @@ theorem PowerSeries.eq_of_quadratic_eq (a : ℚ) {e : ℕ} (he : 1 ≤ e) {F G :
     have := congrArg constantCoeff h
     simp [zero_pow (by omega : e ≠ 0)] at this
 
-/-- Formula under the stated hypotheses: `coeff n (subst q f) = ∑ k ∈ range N, coeff k f * coeff n
-(q ^ k)`. -/
+/-- If `q` has zero constant term and `n < N`, the `n`-th coefficient of `f ∘ q` is the
+finite sum `∑_{k<N} [Xᵏ] f · [Xⁿ] qᵏ`. -/
 private lemma PowerSeries.coeff_subst_eq_sum_range (q : ℚ⟦X⟧) (hq : constantCoeff q = 0)
     (f : ℚ⟦X⟧) {n N : ℕ}
     (hN : n < N) : coeff n (subst q f) = ∑ k ∈ range N, coeff k f * coeff n (q ^ k) := by
@@ -159,9 +158,8 @@ private lemma PowerSeries.coeff_mul_subst_eq_sum_range (g q : ℚ⟦X⟧) (hq : 
   refine sum_congr rfl fun k _ => ?_
   rw [mul_left_comm, coeff_C_mul]
 
-/-- Estimate under the stated parameter and domain assumptions:
-`coeff n (PowerSeries.catalanQuadraticSeries a e) = ∑ k ∈ range (n + 1), (catalan k : ℚ) * if e * k
-≤ n then a ^ (n - e * k) * (2 * k + (n - e * k)).choose (2 * k) else 0`. -/
+/-- For `e ≥ 1`, the coefficients of `catalanQuadraticSeries a e` are
+`∑_k C_k a^{n-ek} C(2k + n - ek, 2k)`, the sum over `k` with `ek ≤ n`. -/
 private lemma PowerSeries.coeff_catalanQuadraticSeries (a : ℚ) {e : ℕ} (he : 1 ≤ e) (n : ℕ) :
     coeff n (PowerSeries.catalanQuadraticSeries a e) = ∑ k ∈ range (n + 1), (catalan k : ℚ) *
       if e * k ≤ n then a ^ (n - e * k) * (2 * k + (n - e * k)).choose (2 * k) else 0 := by

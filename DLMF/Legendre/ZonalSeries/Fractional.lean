@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.ZonalSeries.Endpoint
-public import DLMF.Legendre.IntegralRepresentations.Ferrers
+public import DLMF.Legendre.ZonalSeries
+import DLMF.Legendre.ZonalSeries.Endpoint
+import DLMF.Legendre.IntegralRepresentations.Ferrers
+import DLMF.Legendre.IntegerTheory
+import DLMF.Legendre.IntegralTools.Orthogonality
+import DLMF.OrthogonalPolynomials.Legendre
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # Fractional integration of the Legendre expansion

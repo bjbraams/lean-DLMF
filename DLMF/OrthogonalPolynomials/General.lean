@@ -6,10 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.General
-public import Mathlib.LinearAlgebra.Lagrange
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
-public import TauCeti.Analysis.InnerProductSpace.PolynomialCompleteness
+public import TauCeti.Analysis.InnerProductSpace.WeightedOrthogonalBasis
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
+import TauCeti.Analysis.InnerProductSpace.PolynomialCompleteness
 
 /-!
 # General orthogonal polynomials (AAR Chapter 5)
@@ -260,26 +263,12 @@ theorem eval_nonneg_or_nonpos {p : ℝ[X]} (hp : p ≠ 0)
           exact mul_nonpos_of_nonneg_of_nonpos (hpow x) (hq x)
   exact go p.natDegree p rfl hp heven
 
-/-- Each point of `s` is a simple root of `∏_{a ∈ s} (X - a)`. -/
-theorem rootMultiplicity_prod_X_sub_C {s : Finset ℝ} {x : ℝ} (hx : x ∈ s) :
-    (∏ a ∈ s, (X - C a : ℝ[X])).rootMultiplicity x = 1 := by
-  have hsplit :
-      (∏ a ∈ s, (X - C a : ℝ[X])) =
-        (X - C x) * ∏ a ∈ s.erase x, (X - C a) := by
-    rw [← Finset.mul_prod_erase s (fun a => X - C a) hx]
-  have hne : (∏ a ∈ s.erase x, (X - C a : ℝ[X])) ≠ 0 :=
-    (monic_prod_of_monic _ _ (fun a _ => monic_X_sub_C a)).ne_zero
-  have hnd : ¬ IsRoot (∏ a ∈ s.erase x, (X - C a : ℝ[X])) x := by
-    intro hx'
-    have : (∏ a ∈ s.erase x, (x - a : ℝ)) = 0 := by
-      simpa [eval_prod, eval_sub, eval_X, eval_C] using hx'
-    obtain ⟨a, ha, ha0⟩ := Finset.prod_eq_zero_iff.mp this
-    have : a ≠ x := (Finset.mem_erase.mp ha).1
-    exact this (sub_eq_zero.mp ha0).symm
-  have hmul := rootMultiplicity_mul (x := x)
-    (mul_ne_zero (X_sub_C_ne_zero x) hne)
-  rw [hsplit, hmul, rootMultiplicity_X_sub_C_self,
-    rootMultiplicity_eq_zero hnd, add_zero]
+/-- Each point of `s` is a simple root of `∏_{a ∈ s} (X - a)`, over any integral domain. -/
+theorem rootMultiplicity_prod_X_sub_C {R : Type*} [CommRing R] [IsDomain R]
+    {s : Finset R} {x : R} (hx : x ∈ s) :
+    (∏ a ∈ s, (X - C a : R[X])).rootMultiplicity x = 1 := by
+  classical
+  rw [← count_roots, roots_prod_X_sub_C, Multiset.count_eq_one_of_mem s.nodup hx]
 
 /-- If `P = q r` where `q = ∏_{a ∈ s} (X - a)` runs over the roots of `P` of odd multiplicity,
 then every root of `r` has even multiplicity. -/
@@ -562,8 +551,9 @@ theorem integral_eval_U_mul_of_ne {n m : ℕ} (h : n ≠ m) :
   · exact Continuous.intervalIntegrable (by fun_prop) _ _
   · exact Continuous.intervalIntegrable (by fun_prop) _ _
 
-/-- Identity under the stated parameter and domain assumptions: `∫ x : ℝ in (-1 : ℝ)..1,
-(Polynomial.Chebyshev.U ℝ n).eval x ^ 2 * Real.sqrt (1 - x ^ 2) = π / 2`. -/
+/-- The squared norm of the Chebyshev polynomial `U_n` with the weight `√(1 - x²)` (DLMF Table
+18.3.1): `∫ x : ℝ in (-1 : ℝ)..1, (Polynomial.Chebyshev.U ℝ n).eval x ^ 2 * Real.sqrt (1 - x ^
+2) = π / 2`. -/
 @[dlmf 18.3.T1]
 theorem integral_eval_U_mul_self {n : ℕ} :
     ∫ x : ℝ in (-1 : ℝ)..1,
@@ -576,7 +566,8 @@ theorem integral_eval_U_mul_self {n : ℕ} :
     have h1 := Polynomial.Chebyshev.U_real_cos (θ := θ) (n := n)
     have : ((Polynomial.Chebyshev.U ℝ n).eval (Real.cos θ) * Real.sin θ) ^ 2 =
         Real.sin (((n : ℤ) + 1) * θ) ^ 2 := by rw [h1]
-    convert this using 1 <;> ring
+    convert this using 1
+    ring
   rw [intervalIntegral.integral_congr fun θ _ => heq θ]
   have hn1 : (n + 1 : ℝ) ≠ 0 := by
     exact_mod_cast Nat.succ_ne_zero n

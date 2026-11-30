@@ -5,8 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Connection.ModulusChanges
-public import DLMF.EllipticIntegrals.LegendrePrincipalValue
+public import DLMF.EllipticIntegrals.Basic.Legendre
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+import DLMF.EllipticIntegrals.LegendrePrincipalValue
+import DLMF.EllipticIntegrals.Connection.CompleteIntegrals
+import DLMF.EllipticIntegrals.Derivatives
+import DLMF.EllipticIntegrals.SpecialCases.CompleteAndFirstKinds
+import DLMF.EllipticIntegrals.SymmetricPrincipalValue
+import DLMF.EllipticIntegrals.LegendreIdentities
+import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreSymmetricForms
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Imaginary argument and changes of parameter (DLMF §19.7(ii)–(iii))
@@ -17,7 +26,7 @@ with Cauchy principal values. Here `c = csc²φ` and `R_C = symmetricEllipticRC`
 
 ## Main results
 
-* `incEllInt_imaginary_argument`: the imaginary-argument transformation with
+* `incompleteElliptic_imaginary_argument`: the imaginary-argument transformation with
   `tan ψ = sinh φ`, for complex `k` (DLMF 19.7.7).
 * `incompleteEllipticPi_add_first`, `incompleteEllipticPi_add_second`,
   `incompleteEllipticPi_add_third`: the parameter changes of `Π(φ, α², k)` (DLMF 19.7.8, 19.7.9,
@@ -44,8 +53,7 @@ open DLMF.JacobiElliptic
 
 /-! ### Helpers for 19.7.7 (substitution `θ = arctan (sinh u)`) -/
 
-/-- Identity under the stated parameter and domain assumptions: `((r : ℂ) * z) ^ w = (r : ℂ) ^ w *
-z ^ w`. -/
+/-- For `r > 0`, the principal power splits off a positive real factor: `(rz)^w = r^w z^w`. -/
 private lemma ofReal_mul_cpow_eq_of_pos {r : ℝ} (hr : 0 < r) (z w : ℂ) :
     ((r : ℂ) * z) ^ w = (r : ℂ) ^ w * z ^ w := by
   have hr' : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
@@ -65,8 +73,7 @@ private lemma primitive_I_mul (f : ℂ → ℂ) (φ : ℝ) :
   rw [← h, primitive_eq_integral, primitive_eq_integral]
   congr 1; funext t; ring_nf
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sin (I * u) ^ 2 =
--((Real.sinh u : ℝ) : ℂ) ^ 2`. -/
+/-- `sin²(iu) = -sinh²u`. -/
 private lemma sin_I_mul_sq (u : ℝ) : Complex.sin (I * u) ^ 2 = -((Real.sinh u : ℝ) : ℂ) ^ 2 := by
   rw [mul_comm, Complex.sin_mul_I, ofReal_sinh, mul_pow, I_sq]; ring
 
@@ -91,8 +98,7 @@ private lemma integral_arctan_sinh_subst {G : ℝ → ℂ} (hG : ContinuousOn G 
       exact ⟨Real.neg_pi_div_two_lt_arctan _, Real.arctan_lt_pi_div_two _⟩))
   simpa [Real.sinh_zero, Real.arctan_zero] using h
 
-/-- Identity under the stated parameter and domain assumptions: `Real.sin (Real.arctan (Real.sinh
-u)) = Real.sinh u / Real.cosh u ∧ Real.cos (Real.arctan (Real.sinh u)) = (Real.cosh u)⁻¹`. -/
+/-- `sin(arctan(sinh u)) = tanh u` and `cos(arctan(sinh u)) = 1/cosh u` (the Gudermannian). -/
 private lemma sin_cos_arctan_sinh (u : ℝ) :
     Real.sin (Real.arctan (Real.sinh u)) = Real.sinh u / Real.cosh u ∧
       Real.cos (Real.arctan (Real.sinh u)) = (Real.cosh u)⁻¹ := by
@@ -113,18 +119,16 @@ private lemma one_sub_mul_sin_arctan_sinh_sq (b : ℂ) (u : ℝ) :
   field_simp
   linear_combination h2
 
-/-- Formula under the stated hypotheses: `1 - (1 - b) * (Real.sin θ : ℂ) ^ 2 ∈ slitPlane`. -/
+/-- If `b ∈ ℂ \ (-∞, 0]`, then `1 - (1 - b) sin²θ = cos²θ + b sin²θ` lies there too, for real
+`θ`. -/
 private lemma one_sub_one_sub_mul_sin_sq_mem_slitPlane {b : ℂ} (hb : b ∈ slitPlane) (θ : ℝ) :
     1 - (1 - b) * (Real.sin θ : ℂ) ^ 2 ∈ slitPlane := by
   have := one_sub_mul_ofReal_mem_slitPlane (z := 1 - b) (by rw [sub_sub_cancel]; exact hb)
     (sq_nonneg (Real.sin θ)) (Real.sin_sq_le_one θ)
   convert this using 2; push_cast; ring
 
-/-- Identity under the stated parameter and domain assumptions: `(1 - (1 - b) * (Real.sin
-(Real.arctan (Real.sinh u)) : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) = (Real.cosh u : ℂ) * (1 + b *
-((Real.sinh u : ℝ) : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) ∧ (1 - (1 - b) * (Real.sin (Real.arctan
-(Real.sinh u)) : ℂ) ^ 2) ^ (1 / 2 : ℂ) = (Real.cosh u : ℂ)⁻¹ * (1 + b * ((Real.sinh u : ℝ) :
-ℂ) ^ 2) ^ (1 / 2 : ℂ)`. -/
+/-- At the Gudermannian amplitude `ψ = arctan(sinh u)`, `(1 - (1 - b) sin²ψ)^{∓1/2}` equals
+`cosh^{±1} u · (1 + b sinh²u)^{∓1/2}`. -/
 private lemma cpow_one_sub_mul_sin_arctan_sinh_sq (b : ℂ) (u : ℝ) :
     (1 - (1 - b) * (Real.sin (Real.arctan (Real.sinh u)) : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) =
       (Real.cosh u : ℂ) * (1 + b * ((Real.sinh u : ℝ) : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) ∧
@@ -136,8 +140,8 @@ private lemma cpow_one_sub_mul_sin_arctan_sinh_sq (b : ℂ) (u : ℝ) :
         (ofReal_inv_sq_cpow_half hc).2]
   exact ⟨rfl, rfl⟩
 
-/-- Identity under the stated parameter and domain assumptions: `incompleteEllipticF (I * φ) k = I *
-incompleteEllipticF (Real.arctan (Real.sinh φ)) (jacobiComodulus k)`. -/
+/-- Jacobi's imaginary transformation of the first kind (DLMF 19.7.7):
+`F(iφ, k) = i F(ψ, k')` with `ψ = arctan(sinh φ)`, for `k² ∈ ℂ \ (-∞, 0]`. -/
 private lemma incompleteEllipticF_I_mul (φ : ℝ) {k : ℂ} (hk : k ^ 2 ∈ slitPlane) :
     incompleteEllipticF (I * φ) k = I *
         incompleteEllipticF (Real.arctan (Real.sinh φ)) (jacobiComodulus k) := by
@@ -154,7 +158,7 @@ private lemma incompleteEllipticF_I_mul (φ : ℝ) {k : ℂ} (hk : k ^ 2 ∈ sli
       (continuousAt_cpow_const (one_sub_one_sub_mul_sin_sq_mem_slitPlane hk θ)).comp
         (f := fun θ : ℝ => 1 - (1 - k ^ 2) * (Real.sin θ : ℂ) ^ 2) (by fun_prop)).continuousOn
 
-/-- Nonvanishing under the stated hypotheses: `Real.cos θ ≠ 0`. -/
+/-- `cos θ ≠ 0` on `(-π/2, π/2)`. -/
 private lemma cos_ne_zero_of_mem_Ioo {θ : ℝ} (h : θ ∈ Ioo (-(π / 2)) (π / 2)) : Real.cos θ ≠ 0 :=
   (Real.cos_pos_of_mem_Ioo h).ne'
 
@@ -166,11 +170,8 @@ private lemma uIcc_zero_subset_Ioo {ψ : ℝ} (h : ψ ∈ Ioo (-(π / 2)) (π / 
   · rw [uIcc_of_le h0] at hx; exact ⟨by linarith [hx.1, Real.pi_pos], by linarith [hx.2, h.2]⟩
   · rw [uIcc_of_ge h0] at hx; exact ⟨by linarith [hx.1, h.1], by linarith [hx.2, Real.pi_pos]⟩
 
-/-- Identity under the stated parameter and domain assumptions: `incompleteEllipticE (I * φ) k = I *
-(incompleteEllipticF (Real.arctan (Real.sinh φ)) (jacobiComodulus k) - incompleteEllipticE
-(Real.arctan (Real.sinh φ)) (jacobiComodulus k) + Real.tan (Real.arctan (Real.sinh φ)) * (1 - (1 - k
-^ 2)
-* (Real.sin (Real.arctan (Real.sinh φ)) : ℂ) ^ 2) ^ (1 / 2 : ℂ))`. -/
+/-- Jacobi's imaginary transformation of the second kind (DLMF 19.7.7):
+`E(iφ, k) = i(F(ψ, k') - E(ψ, k') + tan ψ (1 - k'² sin²ψ)^{1/2})` with `ψ = arctan(sinh φ)`. -/
 private lemma incompleteEllipticE_I_mul (φ : ℝ) {k : ℂ} (hk : k ^ 2 ∈ slitPlane) :
     incompleteEllipticE (I * φ) k = I *
         (incompleteEllipticF (Real.arctan (Real.sinh φ)) (jacobiComodulus k) -
@@ -184,8 +185,8 @@ private lemma incompleteEllipticE_I_mul (φ : ℝ) {k : ℂ} (hk : k ^ 2 ∈ sli
   have hψI : ψ ∈ Ioo (-(π / 2)) (π / 2) :=
     ⟨Real.neg_pi_div_two_lt_arctan _, Real.arctan_lt_pi_div_two _⟩
   have hsub := uIcc_zero_subset_Ioo hψI
-  set G : ℝ → ℂ := fun θ => ellDelta k' θ / (Real.cos θ : ℂ) ^ 2 with hG
-  have hΔc := continuous_ellDelta hk's
+  set G : ℝ → ℂ := fun θ => ellipticDelta k' θ / (Real.cos θ : ℂ) ^ 2 with hG
+  have hΔc := continuous_ellipticDelta hk's
   have hGc : ContinuousOn G (Ioo (-(π / 2)) (π / 2)) := by
     refine hΔc.continuousOn.div (by fun_prop) fun θ hθ => ?_
     exact pow_ne_zero _ (by exact_mod_cast cos_ne_zero_of_mem_Ioo hθ)
@@ -194,7 +195,7 @@ private lemma incompleteEllipticE_I_mul (φ : ℝ) {k : ℂ} (hk : k ^ 2 ∈ sli
     rw [incompleteEllipticE, primitive_I_mul, ← integral_arctan_sinh_subst hGc]
     congr 1
     refine intervalIntegral.integral_congr fun u _ => ?_
-    simp only [hG, ellDelta, hk'2, (cpow_one_sub_mul_sin_arctan_sinh_sq _ u).2,
+    simp only [hG, ellipticDelta, hk'2, (cpow_one_sub_mul_sin_arctan_sinh_sq _ u).2,
         sin_I_mul_sq, real_smul,
       (sin_cos_arctan_sinh u).2]
     have hc0 : (Real.cosh u : ℂ) ≠ 0 := by exact_mod_cast (Real.cosh_pos u).ne'
@@ -204,20 +205,20 @@ private lemma incompleteEllipticE_I_mul (φ : ℝ) {k : ℂ} (hk : k ^ 2 ∈ sli
     rw [e, ofReal_inv]
     field_simp
   -- the integration by parts identity
-  set D : ℝ → ℂ := fun θ => G θ - (ellDelta k' θ)⁻¹ + ellDelta k' θ with hD
+  set D : ℝ → ℂ := fun θ => G θ - (ellipticDelta k' θ)⁻¹ + ellipticDelta k' θ with hD
   have hDc : ContinuousOn D (uIcc 0 ψ) := by
     refine ((hGc.mono hsub).sub ?_).add hΔc.continuousOn
     exact (continuous_iff_continuousAt.2 fun θ =>
-      (hΔc.continuousAt).inv₀ (ellDelta_ne_zero hk's θ)).continuousOn
-  have hFTC : ∫ θ in (0 : ℝ)..ψ, D θ = Real.tan ψ * ellDelta k' ψ := by
+      (hΔc.continuousAt).inv₀ (ellipticDelta_ne_zero hk's θ)).continuousOn
+  have hFTC : ∫ θ in (0 : ℝ)..ψ, D θ = Real.tan ψ * ellipticDelta k' ψ := by
     have := intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (f := fun θ : ℝ => (Real.tan θ : ℂ) * ellDelta k' θ) (f' := D) (a := 0) (b := ψ)
+      (f := fun θ : ℝ => (Real.tan θ : ℂ) * ellipticDelta k' θ) (f' := D) (a := 0) (b := ψ)
       (fun θ hθ => by
         have hcos := cos_ne_zero_of_mem_Ioo (hsub hθ)
-        have h := ((Real.hasDerivAt_tan hcos).ofReal_comp).mul (hasDerivAt_ellDelta hk's θ)
+        have h := ((Real.hasDerivAt_tan hcos).ofReal_comp).mul (hasDerivAt_ellipticDelta hk's θ)
         refine h.congr_deriv ?_
-        have hΔ := ellDelta_ne_zero hk's θ
-        have hΔ2 := ellDelta_sq k' θ
+        have hΔ := ellipticDelta_ne_zero hk's θ
+        have hΔ2 := ellipticDelta_sq k' θ
         have hc : (Real.cos θ : ℂ) ≠ 0 := by exact_mod_cast hcos
         simp only [hD, hG, Real.tan_eq_sin_div_cos, ofReal_div, ofReal_one, ofReal_pow]
         field_simp
@@ -225,22 +226,22 @@ private lemma incompleteEllipticE_I_mul (φ : ℝ) {k : ℂ} (hk : k ^ 2 ∈ sli
       (hDc.intervalIntegrable)
     rw [this]; simp [Real.tan_zero]
   have hGint : IntervalIntegrable G volume 0 ψ := (hGc.mono hsub).intervalIntegrable
-  have hΔint : IntervalIntegrable (ellDelta k') volume 0 ψ := hΔc.intervalIntegrable _ _
-  have hΔiint : IntervalIntegrable (fun θ => (ellDelta k' θ)⁻¹) volume 0 ψ :=
+  have hΔint : IntervalIntegrable (ellipticDelta k') volume 0 ψ := hΔc.intervalIntegrable _ _
+  have hΔiint : IntervalIntegrable (fun θ => (ellipticDelta k' θ)⁻¹) volume 0 ψ :=
     (continuous_iff_continuousAt.2 fun θ =>
-      (hΔc.continuousAt).inv₀ (ellDelta_ne_zero hk's θ)).intervalIntegrable _ _
+      (hΔc.continuousAt).inv₀ (ellipticDelta_ne_zero hk's θ)).intervalIntegrable _ _
   have hsplit : ∫ θ in (0 : ℝ)..ψ, G θ = (∫ θ in (0 : ℝ)..ψ, D θ) +
-      (∫ θ in (0 : ℝ)..ψ, (ellDelta k' θ)⁻¹) - ∫ θ in (0 : ℝ)..ψ, ellDelta k' θ := by
+      (∫ θ in (0 : ℝ)..ψ, (ellipticDelta k' θ)⁻¹) - ∫ θ in (0 : ℝ)..ψ, ellipticDelta k' θ := by
     rw [← intervalIntegral.integral_add ((hGint.sub hΔiint).add hΔint) hΔiint,
       ← intervalIntegral.integral_sub (((hGint.sub hΔiint).add hΔint).add hΔiint) hΔint]
     refine intervalIntegral.integral_congr fun θ _ => ?_
     ring
   rw [h1, hsplit, hFTC, incompleteEllipticF_ofReal_eq_integral,
       incompleteEllipticE_ofReal_eq_integral]
-  simp only [ellDelta, ← cpow_neg, hk'2]
+  simp only [ellipticDelta, ← cpow_neg, hk'2]
   ring
 
-/-- Formula under the stated hypotheses: `1 + b * x ∈ slitPlane`. -/
+/-- If `b ∈ ℂ \ (-∞, 0]` and `x ≥ 0`, then `1 + bx ∈ ℂ \ (-∞, 0]`. -/
 private lemma one_add_mul_ofReal_mem_slitPlane {b : ℂ} (hb : b ∈ slitPlane) {x : ℝ} (hx : 0 ≤ x) :
     1 + b * x ∈ slitPlane := by
   rw [mem_slitPlane_iff] at hb ⊢
@@ -252,8 +253,7 @@ private lemma one_add_mul_ofReal_mem_slitPlane {b : ℂ} (hb : b ∈ slitPlane) 
     · right; exact mul_ne_zero h hx.ne'
   · left; simp
 
-/-- Estimate under the stated parameter and domain assumptions: `∃ δ > 0, ∀ t ∈ Icc (0 : ℝ) 1, δ ≤
-‖g (t * w)‖`. -/
+/-- A continuous `g` without zeros on the segment `[0, w]` is bounded away from `0` there. -/
 private lemma exists_norm_lower_on_segment {g : ℂ → ℂ} (hg : Continuous g) (w : ℂ)
     (hne : ∀ t ∈ Icc (0 : ℝ) 1, g (t * w) ≠ 0) :
     ∃ δ > 0, ∀ t ∈ Icc (0 : ℝ) 1, δ ≤ ‖g (t * w)‖ := by
@@ -261,9 +261,8 @@ private lemma exists_norm_lower_on_segment {g : ℂ → ℂ} (hg : Continuous g)
     (nonempty_Icc.2 zero_le_one) (by fun_prop : Continuous fun t : ℝ => ‖g (t * w)‖).continuousOn
   exact ⟨‖g (t0 * w)‖, norm_pos_iff.2 (hne t0 ht0), fun t ht => hmin ht⟩
 
-/-- Identity under the stated parameter and domain assumptions:
-`incompleteEllipticPi ψ β k = ∫ θ in (0 : ℝ)..ψ, ((1 - β * (Real.sin θ : ℂ) ^ 2)⁻¹ * (1 - k ^ 2 *
-(Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)))`. -/
+/-- For real amplitude `ψ` and `1 - β ∈ ℂ \ (-∞, 0]`, `Π(ψ, β, k)` is the integral over `[0, ψ]`
+of `(1 - β sin²θ)⁻¹ (1 - k² sin²θ)^{-1/2}`. -/
 private lemma incompleteEllipticPi_ofReal_eq_integral_of_slit (ψ : ℝ) {β : ℂ}
     (hβ : 1 - β ∈ slitPlane) (k : ℂ) :
     incompleteEllipticPi ψ β k = ∫ θ in (0 : ℝ)..ψ, ((1 - β * (Real.sin θ : ℂ) ^ 2)⁻¹ *
@@ -275,10 +274,8 @@ private lemma incompleteEllipticPi_ofReal_eq_integral_of_slit (ψ : ℝ) {β : �
     have := hb (t * ψ)
     push_cast at this; exact this
 
-/-- Identity under the stated parameter and domain assumptions:
-`incompleteEllipticPi (I * φ) α2 k = I * (incompleteEllipticF (Real.arctan (Real.sinh φ))
-(jacobiComodulus k) - α2 * incompleteEllipticPi (Real.arctan (Real.sinh φ)) (1 - α2)
-(jacobiComodulus k)) / (1 - α2)`. -/
+/-- Jacobi's imaginary transformation of the third kind (DLMF 19.7.7):
+`Π(iφ, α², k) = i(F(ψ, k') - α² Π(ψ, 1 - α², k'))/(1 - α²)` with `ψ = arctan(sinh φ)`. -/
 private lemma incompleteEllipticPi_I_mul (φ : ℝ) {k α2 : ℂ} (hk : k ^ 2 ∈ slitPlane)
     (hα : α2 ∈ slitPlane)
     (hα1 : α2 ≠ 1) :
@@ -365,7 +362,7 @@ private lemma incompleteEllipticPi_I_mul (φ : ℝ) {k α2 : ℂ} (hk : k ^ 2 �
 `E(iφ, k) = i(F(ψ, k') - E(ψ, k') + tan ψ √(1 - k'² sin²ψ))`,
 `Π(iφ, α², k) = i(F(ψ, k') - α²Π(ψ, 1 - α², k'))/(1 - α²)`. -/
 @[dlmf 19.7.E7]
-theorem incEllInt_imaginary_argument (φ : ℝ) {k α2 : ℂ} (hk : k ^ 2 ∈ slitPlane)
+theorem incompleteElliptic_imaginary_argument (φ : ℝ) {k α2 : ℂ} (hk : k ^ 2 ∈ slitPlane)
     (hα : α2 ∈ slitPlane) (hα1 : α2 ≠ 1) :
     let ψ := Real.arctan (Real.sinh φ)
     incompleteEllipticF (I * φ) k = I * incompleteEllipticF ψ (jacobiComodulus k) ∧

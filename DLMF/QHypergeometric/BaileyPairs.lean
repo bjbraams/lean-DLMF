@@ -6,6 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bailey
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.RCLike.Lemmas
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Bailey transforms and pairs (DLMF §17.12)
@@ -44,11 +49,19 @@ namespace DLMF.QHypergeometric
 def generalBaileyBeta (u v α : ℕ → ℂ) (n : ℕ) : ℂ :=
   ∑ j ∈ range (n + 1), α j * u (n - j) * v (n + j)
 
+/-- The defining formula of `generalBaileyBeta`. -/
+theorem generalBaileyBeta_def (u v α : ℕ → ℂ) (n : ℕ) :
+    generalBaileyBeta u v α n = ∑ j ∈ range (n + 1), α j * u (n - j) * v (n + j) := rfl
+
 /-- The infinite column of a general Bailey transform. -/
 @[expose,
   dlmf 17.12.E2]
 def generalBaileyGamma (u v δ : ℕ → ℂ) (j : ℕ) : ℂ :=
   ∑' n : ℕ, if j ≤ n then δ n * u (n - j) * v (n + j) else 0
+
+/-- The defining formula of `generalBaileyGamma`. -/
+theorem generalBaileyGamma_def (u v δ : ℕ → ℂ) (j : ℕ) :
+    generalBaileyGamma u v δ j = ∑' n : ℕ, if j ≤ n then δ n * u (n - j) * v (n + j) else 0 := rfl
 
 /-- General Bailey transform, with the double-sum convergence needed by Fubini. -/
 @[dlmf 17.12.E1]
@@ -110,6 +123,31 @@ def IsBaileyChain (a q : ℂ) (α β : ℕ → ℕ → ℂ) : Prop :=
           DLMF.QSeries.qPochhammer (a*q/(ρ1 k*ρ2 k)) q (n-j) *
           (a*q/(ρ1 k*ρ2 k))^j * β k j /
             DLMF.QSeries.qPochhammer q q (n-j))
+
+/-- The defining condition of `IsBaileyChain`. -/
+theorem isBaileyChain_iff (a q : ℂ) (α β : ℕ → ℕ → ℂ) :
+    IsBaileyChain a q α β ↔ (∀ k : ℕ, DLMF.Bailey.IsBaileyPair a q (α k) (β k)) ∧
+      (∀ n : ℕ, DLMF.QSeries.qPochhammer q q n ≠ 0) ∧
+      (∀ n : ℕ, DLMF.QSeries.qPochhammer (a*q) q n ≠ 0) ∧
+      ∃ ρ1 ρ2 : ℕ → ℂ, ∀ k : ℕ,
+        ρ1 k ≠ 0 ∧ ρ2 k ≠ 0 ∧
+        (∀ n : ℕ, DLMF.QSeries.qPochhammer (a*q/ρ1 k) q n ≠ 0) ∧
+        (∀ n : ℕ, DLMF.QSeries.qPochhammer (a*q/ρ2 k) q n ≠ 0) ∧
+        (∀ n : ℕ,
+          DLMF.QSeries.qPochhammer (a*q/ρ1 k) q n *
+            DLMF.QSeries.qPochhammer (a*q/ρ2 k) q n * α (k+1) n =
+          DLMF.QSeries.qPochhammer (ρ1 k) q n *
+            DLMF.QSeries.qPochhammer (ρ2 k) q n *
+            (a*q/(ρ1 k*ρ2 k))^n * α k n) ∧
+        (∀ n : ℕ,
+          DLMF.QSeries.qPochhammer (a*q/ρ1 k) q n *
+            DLMF.QSeries.qPochhammer (a*q/ρ2 k) q n * β (k+1) n =
+          ∑ j ∈ Finset.range (n+1),
+            DLMF.QSeries.qPochhammer (ρ1 k) q j *
+              DLMF.QSeries.qPochhammer (ρ2 k) q j *
+              DLMF.QSeries.qPochhammer (a*q/(ρ1 k*ρ2 k)) q (n-j) *
+              (a*q/(ρ1 k*ρ2 k))^j * β k j /
+                DLMF.QSeries.qPochhammer q q (n-j)) := Iff.rfl
 
 /-- A convergent sequence of complex numbers is bounded in norm. -/
 private lemma exists_norm_le_of_tendsto {u : ℕ → ℂ} {L : ℂ} (hu : Tendsto u atTop (𝓝 L)) :
@@ -196,11 +234,21 @@ def rogersBaileyAlpha (a q : ℂ) (n : ℕ) : ℂ :=
     q ^ (n * n + n.choose 2) * a ^ n /
       (DLMF.QSeries.qPochhammer q q n * (1 - a))
 
+/-- The defining formula of `rogersBaileyAlpha`. -/
+theorem rogersBaileyAlpha_def (a q : ℂ) (n : ℕ) :
+    rogersBaileyAlpha a q n = DLMF.QSeries.qPochhammer a q n * (1 - a * q ^ (2 * n)) * (-1) ^ n *
+        q ^ (n * n + n.choose 2) * a ^ n /
+          (DLMF.QSeries.qPochhammer q q n * (1 - a)) := rfl
+
 /-- The explicit denominator sequence of the Rogers–Ramanujan Bailey pair. -/
 @[expose,
   dlmf 17.12.E6]
 def rogersBaileyBeta (q : ℂ) (n : ℕ) : ℂ :=
   (DLMF.QSeries.qPochhammer q q n)⁻¹
+
+/-- The defining formula of `rogersBaileyBeta`. -/
+theorem rogersBaileyBeta_def (q : ℂ) (n : ℕ) :
+    rogersBaileyBeta q n = (DLMF.QSeries.qPochhammer q q n)⁻¹ := rfl
 
 /-- The displayed sequences form a Bailey pair wherever their quotients are finite.
 The removable specialization `a=1` is deliberately not identified with `0/0`. -/

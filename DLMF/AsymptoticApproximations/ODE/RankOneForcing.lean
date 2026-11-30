@@ -5,15 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.ODE.Singularities
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.LinearCombination
+public import DLMF.AsymptoticApproximations.ODE.Basic
 
 /-!
 # Inhomogeneous rank-one Laurent coefficients and finite sectorial expansions
 
 Olver, *Asymptotics and Special Functions*, Chapter 7, Theorem 14.1,
-pp. 274–276, synopsis O-7.19. The coefficient operator is actual finite
+pp. 274–276. The coefficient operator is finite
 Laurent coefficient arithmetic. The particular solution may depend on the
 sector and the prescribed truncation; no global all-orders solution is asserted.
 -/
@@ -43,7 +41,7 @@ def coefficient (pc qc rc : ℕ → ℂ) (α : ℂ) : ℕ → ℂ
     coefficient pc qc rc α 0 = rc 0 / qc 0 := by
   rw [coefficient]
 
-/-- The actual finite coefficient recursion. Olver, Chapter 7,
+/-- The finite coefficient recursion. Olver, Chapter 7,
 Theorem 14.1, pp. 274–276. -/
 theorem coefficient_succ (pc qc rc : ℕ → ℂ) (α : ℂ) (n : ℕ) :
     coefficient pc qc rc α (n + 1) =
@@ -116,7 +114,7 @@ theorem operatorCoefficient_add_two {P Q : ℕ → ℂ} {μ : ℂ}
   ring
 
 /-- The recursion is the unique formal solution of the inhomogeneous coefficient
-system. Olver, Chapter 7, §14.1, synopsis O-7.19. -/
+system. Olver, Chapter 7, §14.1 -/
 theorem coefficient_operator_eq_and_unique (pc qc rc : ℕ → ℂ) (α : ℂ) (hq : qc 0 ≠ 0) :
     (∀ n, operatorCoefficient pc qc α (coefficient pc qc rc α) n = rc n) ∧
       (∀ a : ℕ → ℂ, (∀ n, operatorCoefficient pc qc α a n = rc n) →
@@ -160,7 +158,7 @@ theorem coefficient_operator_eq_and_unique (pc qc rc : ℕ → ℂ) (α : ℂ) (
 /-- A forced logarithmic-plane solution with any prescribed finite Laurent truncation
 exists on closed annular sectors simultaneously progressive for both homogeneous roots
 and their differences. The four unwrapped phase conditions give a concrete sufficient
-domain. Olver, Chapter 7, Theorem 14.1, synopsis O-7.19. -/
+domain. Olver, Chapter 7, Theorem 14.1 -/
 theorem exists_finite_sectorial_expansion {p q r : ℂ → ℂ} {pc qc rc : ℕ → ℂ}
     {R : ℝ} {lam₁ lam₂ α : ℂ} (h : IsRankOneAtInfinity p q pc qc R lam₁ lam₂)
     (hq : qc 0 ≠ 0)
@@ -179,7 +177,7 @@ theorem exists_finite_sectorial_expansion {p q r : ℂ → ℂ} {pc qc rc : ℕ 
           exp (2 * w) * q (exp w) * W w = exp ((α + 2) * w) * r (exp w)) ∧
       (fun w => W w - exp (α * w) * ∑ n ∈ Finset.range N,
         coefficient pc qc rc α n * exp (-(n : ℂ) * w))
-        =O[logSectorFilter A B 0] (fun w => exp ((α - N) * w)) := by
+        =O[Core.logSectorFilter A B 0] (fun w => exp ((α - N) * w)) := by
   sorry
 
 end DLMF.AsymptoticApproximations.RankOneForcing

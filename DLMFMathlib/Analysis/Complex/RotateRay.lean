@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
-public import Mathlib.MeasureTheory.Integral.ExpDecay
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+import Mathlib.MeasureTheory.Integral.ExpDecay
 
 /-!
 # Rotating the ray of integration
@@ -29,7 +30,7 @@ This is the contour rotation used with Watson's lemma (Temme, *Special Functions
 * `integral_Ioi_eq_exp_mul_integral_Ioi_rotate`: the rotation formula.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,8 +64,7 @@ theorem integrableOn_ray_of_bounds (hσ : 0 < σ) (hκ : 0 < κ) {y : ℝ}
     exact (ae_restrict_iff' measurableSet_Ioi).mpr
       (Eventually.of_forall fun r hr => hinf r (le_of_lt hr))
 
-/-- Identity under the stated parameter and domain assumptions: `exp ((x : ℂ) + y * I) = (Real.exp
-x : ℂ) * exp (y * I)`. -/
+/-- The polar form `exp (x + i y) = eˣ exp (i y)` for real `x`, `y`. -/
 theorem exp_ofReal_add_mul_I (x y : ℝ) : exp ((x : ℂ) + y * I) = (Real.exp x : ℂ) *
     exp (y * I) := by
   rw [exp_add, ofReal_exp]

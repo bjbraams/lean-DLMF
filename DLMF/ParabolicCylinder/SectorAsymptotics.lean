@@ -6,8 +6,19 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Core.Basic
-public import DLMF.ParabolicCylinder.ElementaryProperties
-public import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+public import DLMF.ParabolicCylinder.Basic.Functions
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.ParabolicCylinder.ElementaryProperties
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.ParabolicCylinder.WronskiansAndConnections
+import DLMF.ParabolicCylinder.EquationAndIntegrals
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Sector asymptotics of `U(a,z)` past `|ph z| = π/2` (DLMF §12.9)
@@ -322,12 +333,7 @@ theorem CylinderSectorAsymptotics.integral_rotate {a : ℂ} (ha : -1 / 2 < a.re)
       exp (θ * I) * ∫ r in Ioi (0 : ℝ), cexp (-(w * exp (θ * I) * r)) *
         CylinderSectorAsymptotics.kernel μ ((r : ℂ) * exp (θ * I)) := by
     have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (1 : ℝ)) (𝓝[≠] (1 : ℂ)) := by
-      apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-      · have := (continuous_ofReal.tendsto (1 : ℝ)).mono_left
-          (nhdsWithin_le_nhds (s := ({1}ᶜ : Set ℝ)))
-        rwa [ofReal_one] at this
-      · filter_upwards [self_mem_nhdsWithin] with r hr
-        simpa using hr
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     apply ht.frequently
     apply Eventually.frequently
     filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one' ℝ))] with r hr
@@ -830,8 +836,8 @@ theorem CylinderSectorAsymptotics.arg_I_mul {z : ℂ} (hz : z ≠ 0) (h : |arg z
   rw [this, CylinderSectorAsymptotics.arg_exp, him] <;> rw [him] <;>
     linarith [(abs_le.mp h).1, (abs_le.mp h).2, Real.pi_pos]
 
-/-- The map `(fun z : ℂ => I * z)` tends to `(sector (3 * π / 4 - δ))` along `(sector (π / 4 -
-δ))`. -/
+/-- Multiplication by `i` maps the sector filter of `|ph z| ≤ π/4 - δ` into that of `|ph z| ≤ 3π/4 -
+δ`. -/
 theorem CylinderSectorAsymptotics.tendsto_I_mul {δ : ℝ} (hδ : 0 < δ) :
     Tendsto (fun z : ℂ => I * z) (sector (π / 4 - δ)) (sector (3 * π / 4 - δ)) := by
   refine tendsto_inf.mpr ⟨tendsto_comap_iff.mpr ?_, tendsto_principal.mpr ?_⟩

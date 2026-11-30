@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Zeros
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.Associated.BoundaryAndConnections
+import DLMF.Legendre.Associated.Wronskians
+import DLMF.Legendre.Associated.ConjugationAndValues
 
 /-!
 # Singular exponents and independence of Legendre solutions
@@ -41,10 +44,18 @@ namespace DLMF.Legendre
 def legendreEquationP (z : ℂ) : ℂ :=
   -2*z/(1-z^2)
 
+/-- The defining equation of `legendreEquationP`. -/
+theorem legendreEquationP_def (z : ℂ) :
+    legendreEquationP z = -2*z/(1-z^2) := rfl
+
 /-- Normalized zeroth-derivative coefficient. -/
 @[expose]
 def legendreEquationQ (ν μ z : ℂ) : ℂ :=
   (ν*(ν+1)-μ^2/(1-z^2))/(1-z^2)
+
+/-- The defining equation of `legendreEquationQ`. -/
+theorem legendreEquationQ_def (ν μ z : ℂ) :
+    legendreEquationQ ν μ z = (ν*(ν+1)-μ^2/(1-z^2))/(1-z^2) := rfl
 
 /-- Regular singularity and the exponent pair minus/plus order over two, DLMF 14.2(iii). -/
 theorem legendre_finite_singular_exponents_1 (ν μ : ℂ) :

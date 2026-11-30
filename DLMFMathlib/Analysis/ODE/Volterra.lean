@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Volterra integral equations for perturbed oscillators
@@ -108,12 +110,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def oscFree (ω a : ℝ) (c d : E) (x : ℝ) : E :=
   Real.cos (ω * (x - a)) • c + (Real.sin (ω * (x - a)) / ω) • d
 
-/-- Identity under the stated parameter and domain assumptions: `oscFree ω a c d a = c`. -/
+/-- The defining formula of `oscFree`. -/
+theorem oscFree_def (ω a : ℝ) (c d : E) (x : ℝ) :
+    oscFree ω a c d x = Real.cos (ω * (x - a)) • c + (Real.sin (ω * (x - a)) / ω) • d := by
+  unfold oscFree; rfl
+
+/-- The free oscillation takes the value `c` at the initial point. -/
 theorem oscFree_self (ω a : ℝ) (c d : E) : oscFree ω a c d a = c := by
   simp [oscFree]
 
-/-- Estimate under the stated parameter and domain assumptions: `‖oscFree ω a c d x‖ ≤ ‖c‖ + ‖d‖ /
-|ω|`. -/
+/-- The free oscillation is bounded by `‖c‖ + ‖d‖ / |ω|`. -/
 theorem norm_oscFree_le (ω a : ℝ) (c d : E) (x : ℝ) :
     ‖oscFree ω a c d x‖ ≤ ‖c‖ + ‖d‖ / |ω| := by
   unfold oscFree

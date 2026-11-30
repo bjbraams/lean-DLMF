@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.ContinuedFractionTails
-public import DLMF.Mathieu.FourierSeries
-public import DLMF.Mathieu.Properties.Spectra
+public import DLMF.Mathieu.Basic.ContinuedFractions
+public import DLMF.Mathieu.Basic.Spectral
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.ContinuedFractionTails
+import DLMF.Mathieu.FourierSeries
+import DLMF.Mathieu.Properties.Spectra
 
 /-!
 # The continued-fraction equations of Mathieu's eigenvalues
@@ -138,7 +141,7 @@ theorem mathieuA_zero_contFrac (q : ℝ) :
       simp only [show k + 1 + 1 = k + 2 by ring, add_eq_zero, one_ne_zero, and_false,
         ite_false, one_mul]
       push_cast at this ⊢
-      simp only [and_false, ite_false, mul_one]
+      simp only [and_false, ite_false]
       linear_combination -this
   · intro h0
     have hs := hasSum_mathieuFourierA_even_sq 0 q

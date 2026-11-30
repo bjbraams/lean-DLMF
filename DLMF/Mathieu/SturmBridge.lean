@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.SpectralExistence
-public import DLMFMathlib.Analysis.ODE.SturmOscillation
+public import DLMFMathlib.Analysis.ODE.SturmLiouville
+public import DLMF.Mathieu.Basic.Spectral
+import DLMF.Mathieu.Basic.SpectralExistence
+import DLMFMathlib.Analysis.ODE.SturmOscillation
+import DLMF.Mathieu.Basic.FundamentalSolutions
 
 /-!
 # Mathieu's equation as a separated Sturm–Liouville problem

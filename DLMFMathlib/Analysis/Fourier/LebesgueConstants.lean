@@ -4,15 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMFMathlib.Analysis.Asymptotics.PeriodicLogAverage
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
-import Mathlib.Analysis.Asymptotics.Arith
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Calculus.DSlope
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import DLMFMathlib.Analysis.Asymptotics.PeriodicLogAverage
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic
+
 /-!
 # The asymptotic growth of Lebesgue constants
 

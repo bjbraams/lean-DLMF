@@ -5,13 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Basic.KummerM
 public import DLMFMathlib.Analysis.Complex.BarnesContour
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
-public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 import DLMF.Gamma.VerticalBounds
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Vertical
 
 /-!
@@ -116,12 +114,12 @@ private theorem exists_abs_log_norm_Gamma_shifted_vertical_sub_le (q : ℂ) (σ 
     _ = _ := by rw [add_assoc]
 
 -- The sector-width constraints ensure decay in applications of the bound.
-set_option linter.unusedVariables false in
+-- `_hδ`, `_hδπ` are hypotheses of the source statement; the proof does not use them.
 /-- The exact polynomial and exponential factors controlling the Kummer vertical
 tails, uniformly on proper closed subsectors. Kristensson, Chapter 7,
 Theorem 7.2, p. 127, using the Barnes convergence estimates of Chapter 5. -/
 theorem exists_norm_kummerBarnesIntegrand_vertical_le (a c : ℂ) (σ : ℝ)
-    {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi / 2) :
+    {δ : ℝ} (_hδ : 0 < δ) (_hδπ : δ < Real.pi / 2) :
     ∃ M Y : ℝ, 0 < M ∧ 1 ≤ Y ∧ ∀ z : ℂ, z.re < 0 →
       |arg (-z)| ≤ Real.pi / 2 - δ → ∀ y : ℝ, Y ≤ |y| →
         ‖kummerBarnesIntegrand a c z ((σ : ℂ) + I * y)‖ ≤

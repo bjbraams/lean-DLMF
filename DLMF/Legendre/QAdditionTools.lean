@@ -6,6 +6,20 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Legendre.AdditionTools
+public import DLMF.Legendre.AdditionBounds
+import DLMF.Legendre.Integrals.ExteriorGreen
+import DLMF.Legendre.Connections
+import DLMF.Legendre.IntegralTools.FractionalAndLaplace.FractionalAndInfiniteMoments
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.HypergeometricRecurrences
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Tools for the addition theorems of the second kind
@@ -129,7 +143,7 @@ theorem SecondKindAddition.ferrersQ_zero_eq (ν : ℂ) (x : ℝ) :
   simp only [ferrersEven, ferrersOdd, add_zero, sub_zero, neg_zero, zero_div, cpow_zero, one_mul]
 
 /-- Real `C²` regularity of `t ↦ 𝐅(a, b; c; y(t)²)` along a smooth path in `(-1, 1)`. -/
-theorem SecondKindAddition.contDiff_gaussHG_sq (a b c : ℂ) {y : ℝ → ℝ} (hy : ContDiff ℝ 2 y)
+theorem SecondKindAddition.contDiff_hypergeometric_sq (a b c : ℂ) {y : ℝ → ℝ} (hy : ContDiff ℝ 2 y)
     (hy1 : ∀ t, y t ^ 2 < 1) :
     ContDiff ℝ 2 (fun t => regularizedGaussHypergeometric a b c ((y t : ℂ) ^ 2)) := by
   have hG : DifferentiableOn ℂ (fun z => regularizedGaussHypergeometric a b c z) cutPlane :=
@@ -152,11 +166,11 @@ theorem SecondKindAddition.contDiff_ferrersQ (ν : ℂ) {y : ℝ → ℝ} (hy : 
   simp only [SecondKindAddition.ferrersQ_zero_eq]
   have hY : ContDiff ℝ 2 (fun t => (y t : ℂ)) := ofRealCLM.contDiff.comp hy
   exact contDiff_const.mul
-      ((contDiff_const.mul (SecondKindAddition.contDiff_gaussHG_sq _ _ _ hy hy1)).add
-    (contDiff_const.mul (hY.mul (SecondKindAddition.contDiff_gaussHG_sq _ _ _ hy hy1))))
+      ((contDiff_const.mul (SecondKindAddition.contDiff_hypergeometric_sq _ _ _ hy hy1)).add
+    (contDiff_const.mul (hY.mul (SecondKindAddition.contDiff_hypergeometric_sq _ _ _ hy hy1))))
 
 /-- Quadratic Gauss functions are bounded on `closedBall ν₀ 1 × [a, b]`, `-1 < a`, `b < 1`. -/
-theorem SecondKindAddition.gaussHG_sq_bound {A B : ℂ → ℂ} (hA : Continuous A)
+theorem SecondKindAddition.exists_bound_hypergeometric_sq {A B : ℂ → ℂ} (hA : Continuous A)
     (hB : Continuous B) (c ν₀ : ℂ)
     {a b : ℝ} (ha : -1 < a) (hb : b < 1) :
     ∃ C, ∀ ν ∈ Metric.closedBall ν₀ 1, ∀ x ∈ Icc a b,
@@ -189,10 +203,10 @@ theorem SecondKindAddition.ferrersQ_bound {ν₀ : ℂ} (hr : LegendreQRegular �
     (((by fun_prop : Continuous fun ν : ℂ => cos (ν * π / 2)).continuousAt.mul c2).mul
       (continuous_recip_Gamma.comp
           (by fun_prop : Continuous fun ν : ℂ => (ν + 1) / 2)).continuousAt)
-  obtain ⟨E, hE⟩ := SecondKindAddition.gaussHG_sq_bound (A := fun ν => -ν / 2)
+  obtain ⟨E, hE⟩ := SecondKindAddition.exists_bound_hypergeometric_sq (A := fun ν => -ν / 2)
       (B := fun ν => (ν + 1) / 2)
     (by fun_prop) (by fun_prop) (1 / 2) ν₀ ha hb
-  obtain ⟨O, hO⟩ := SecondKindAddition.gaussHG_sq_bound (A := fun ν => (1 - ν) / 2)
+  obtain ⟨O, hO⟩ := SecondKindAddition.exists_bound_hypergeometric_sq (A := fun ν => (1 - ν) / 2)
       (B := fun ν => (ν + 2) / 2)
     (by fun_prop) (by fun_prop) (3 / 2) ν₀ ha hb
   have e1 : ∀ᶠ ν in 𝓝 ν₀, ‖g1 ν‖ < ‖g1 ν₀‖ + 1 :=
@@ -498,7 +512,7 @@ theorem SecondKindAddition.sqrtSqSubOne_sq {z : ℂ} (h1 : z - 1 ≠ 0) (h2 : z 
 def SecondKindAddition.domain : Set ℂ := {z | 0 < z.re ∧ z - 1 ∈ slitPlane}
 
 /-- The domain `SecondKindAddition.domain = {z : Re z > 0, z ∉ (0, 1]}` of DLMF 14.28.1 is open. -/
-theorem isOpen_legQAdd_D : IsOpen SecondKindAddition.domain :=
+theorem SecondKindAddition.isOpen_domain : IsOpen SecondKindAddition.domain :=
   (isOpen_lt continuous_const continuous_re).inter
     (isOpen_slitPlane.preimage (by fun_prop : Continuous fun z : ℂ => z - 1))
 
@@ -521,6 +535,12 @@ theorem SecondKindAddition.differentiableAt_sqrtSqSubOne {z : ℂ}
 @[expose]
 def SecondKindAddition.combinedArg (z₁ z₂ : ℂ) (t : ℝ) : ℂ := z₁ * z₂ -
     SecondKindAddition.sqrtSqSubOne z₁ * SecondKindAddition.sqrtSqSubOne z₂ * Real.cos t
+
+/-- The defining equation of `combinedArg`. -/
+theorem SecondKindAddition.combinedArg_def (z₁ z₂ : ℂ) (t : ℝ) :
+    combinedArg z₁ z₂ t =
+      z₁ * z₂ -
+        SecondKindAddition.sqrtSqSubOne z₁ * SecondKindAddition.sqrtSqSubOne z₂ * Real.cos t := rfl
 
 /-- The addition-theorem argument is symmetric:
 `SecondKindAddition.combinedArg z₁ z₂ t = SecondKindAddition.combinedArg z₂ z₁ t`. -/
@@ -625,7 +645,8 @@ theorem SecondKindAddition.coeff_differentiableOn (ν : ℂ) {z₂ : ℂ}
       exact h3
   have key : DifferentiableOn ℂ (fun z => ∫ t in (-π)..π, exp (-((m:ℂ) * t * I)) *
       associatedP ν 0 (SecondKindAddition.combinedArg z z₂ t)) SecondKindAddition.domain := by
-    apply Complex.differentiableOn_intervalIntegral_of_locally_dominated isOpen_legQAdd_D
+    apply Complex.differentiableOn_intervalIntegral_of_locally_dominated
+      SecondKindAddition.isOpen_domain
     · intro z hz
       exact ((by fun_prop : Continuous fun t : ℝ => exp (-((m:ℂ) * t * I))).mul
         (hct z hz)).aestronglyMeasurable
@@ -642,7 +663,7 @@ theorem SecondKindAddition.coeff_differentiableOn (ν : ℂ) {z₂ : ℂ}
           ((differentiableOn_id.mul (differentiableOn_const _)).sub
         ((hsd.mul (differentiableOn_const _)).mul (differentiableOn_const _)))).div_const 2
     · intro z₀ hz₀
-      obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 isOpen_legQAdd_D z₀ hz₀
+      obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 SecondKindAddition.isOpen_domain z₀ hz₀
       have hK : IsCompact (Metric.closedBall z₀ (r / 2) ×ˢ Icc (-π) π) :=
         (isCompact_closedBall _ _).prod isCompact_Icc
       obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn (hj.mono (prod_mono

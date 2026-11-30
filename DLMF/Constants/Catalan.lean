@@ -8,7 +8,9 @@ module
 public import DLMF.Constants.Basic
 public import DLMF.Constants.Dirichlet
 public import DLMF.Gamma.Polygamma
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Catalan's constant
@@ -82,16 +84,10 @@ theorem hasSum_quarter_sq :
   · convert hA' using 1; linear_combination -(hsum + hdiff) / 2
   · convert hB' using 1; linear_combination -(hsum - hdiff) / 2
 
-/-- Points with positive real part are not poles of `Γ`. -/
-theorem mem_notNegNat_of_re_pos {z : ℂ} (hz : 0 < z.re) : z ∈ DLMF.Gamma.notNegNat := fun m h => by
-  have := congrArg re h
-  simp at this
-  linarith [(m.cast_nonneg : (0 : ℝ) ≤ m)]
-
 /-- `ψ'(1/4) = π² + 8G` (Duverney Remark 2.9, Exercise 2.12). -/
 theorem trigamma_one_quarter :
     DLMF.Gamma.polygamma 1 (1 / 4) = (π : ℂ) ^ 2 + 8 * catalanConstant := by
-  rw [DLMF.Gamma.polygamma_eq_tsum one_pos (mem_notNegNat_of_re_pos (by norm_num))]
+  rw [DLMF.Gamma.polygamma_eq_tsum one_pos (Complex.ne_neg_natCast_of_re_pos (by norm_num))]
   have h := hasSum_quarter_sq.1.mul_left 16
   have he : (fun k : ℕ => (1 / 4 + (k : ℂ)) ^ (-1 - (1 : ℕ) : ℤ)) =
       fun k : ℕ => 16 * (1 / (4 * (k : ℂ) + 1) ^ 2) := by
@@ -110,7 +106,7 @@ theorem trigamma_one_quarter :
 /-- `ψ'(3/4) = π² - 8G` (Duverney Remark 2.9, Exercise 2.12). -/
 theorem trigamma_three_quarters :
     DLMF.Gamma.polygamma 1 (3 / 4) = (π : ℂ) ^ 2 - 8 * catalanConstant := by
-  rw [DLMF.Gamma.polygamma_eq_tsum one_pos (mem_notNegNat_of_re_pos (by norm_num))]
+  rw [DLMF.Gamma.polygamma_eq_tsum one_pos (Complex.ne_neg_natCast_of_re_pos (by norm_num))]
   have h := hasSum_quarter_sq.2.mul_left 16
   have he : (fun k : ℕ => (3 / 4 + (k : ℂ)) ^ (-1 - (1 : ℕ) : ℤ)) =
       fun k : ℕ => 16 * (1 / (4 * (k : ℂ) + 3) ^ 2) := by

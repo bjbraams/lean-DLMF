@@ -7,8 +7,6 @@ module
 
 public import DLMF.QSeries.Basic.Pochhammer
 public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
-public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
-public import Mathlib.NumberTheory.ModularForms.DedekindEta
 public import Mathlib.NumberTheory.ModularForms.Discriminant
 public import Mathlib.NumberTheory.ModularForms.JacobiTheta.OneVariable
 
@@ -61,6 +59,11 @@ statements below assert convergence). -/
   dlmf 27.7.E1]
 def lambertSeries (f : ℕ → ℂ) (x : ℂ) : ℂ :=
   ∑' n : ℕ, f (n + 1) * x ^ (n + 1) / (1 - x ^ (n + 1))
+
+/-- The defining formula of `lambertSeries`. -/
+theorem lambertSeries_def (f : ℕ → ℂ) (x : ℂ) :
+    lambertSeries f x =
+      ∑' n : ℕ, f (n + 1) * x ^ (n + 1) / (1 - x ^ (n + 1)) := rfl
 
 /-! ### §27.13(iv) Representation by squares -/
 

@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.Complex.Basic
-import Mathlib.Tactic
 
 /-!
 # Real embeddings and shrinking-segment interval integrals

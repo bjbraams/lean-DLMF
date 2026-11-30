@@ -5,11 +5,28 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic.Definitions
-public import DLMF.Lame.Basic.EquationForms
-public import DLMF.Lame.Eigenvalues
-public import DLMF.Lame.WeierstrassForm
+import DLMF.Lame.Eigenvalues
+import DLMF.Lame.Existence
+import DLMF.Lame.WeierstrassForm
 public import DLMFMathlib.Analysis.ODE.Singularities
+public import DLMF.Lame.Basic.RecurrenceData
+public import DLMF.Lame.Basic.SpectralData
+import DLMF.Lame.Polynomials.DifferentialEquation.GreenIdentities
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
+import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+import DLMF.JacobiElliptic.SpecialValues.RealBridges
+import DLMF.JacobiElliptic.SpecialValues.ThetaValues
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.JacobiElliptic.Derivatives.ThetaWronskians
+import DLMF.JacobiElliptic.ElementaryIdentities
+import DLMF.JacobiElliptic.PeriodsPolesZeros
+import DLMF.JacobiElliptic.QuarterPeriodShifts
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.SeriesAndZeros
+import DLMF.JacobiElliptic.Basic.Properties
+import DLMF.Elliptic.Basic.Jacobi
 
 /-!
 # Lamé's equation: singularities and other forms (DLMF §§29.2, 29.10)
@@ -389,7 +406,7 @@ theorem isLameWeierstrassSolutionOn_comp_wp {e₁ e₂ e₃ : ℝ} (h12 : e₂ <
   rw [PeriodPair.deriv_weierstrassP] at h1
   have h2 : HasDerivAt ℘'[L] (6 * ℘[L] η ^ 2 - L.g₂ / 2) η := by
     have := (L.analyticOnNhd_derivWeierstrassP η (hnot η hη)).differentiableAt.hasDerivAt
-    rwa [DLMF.Weierstrass.deriv_derivWeierstrassP L (hnot η hη)] at this
+    rwa [PeriodPair.deriv_derivWeierstrassP L (hnot η hη)] at this
   have hG := ((hv.hasDerivAt_deriv _ (hwp η hη).2).comp η h1).mul h2
   refine (hG.congr_of_eventuallyEq hderiv).congr_deriv ?_
   have hsq := L.derivWeierstrassP_sq η (hnot η hη)

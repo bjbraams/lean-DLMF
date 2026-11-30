@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Painleve.Basic
+public import DLMF.Painleve.Basic.BealsWong
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Bäcklund transformations for Painlevé II
@@ -52,19 +58,36 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 @[expose]
 def backlundDenom (u : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 := x + 2 * u x ^ 2 + 2 * deriv u x
 
+/-- The defining equation of `backlundDenom`. -/
+theorem backlundDenom_def (u : 𝕜 → 𝕜) (x : 𝕜) :
+    backlundDenom u x = x + 2 * u x ^ 2 + 2 * deriv u x := rfl
+
 /-- The correction term in the parameter reflection. -/
 @[expose]
 def backlundCorrection (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 :=
   (1 - 2 * c) / backlundDenom u x
 
+/-- The defining equation of `backlundCorrection`. -/
+theorem backlundCorrection_def (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) :
+    backlundCorrection c u x = (1 - 2 * c) / backlundDenom u x := rfl
+
 /-- The Bäcklund reflection taking `PII(c)` to `PII(1-c)`. -/
 @[expose]
 def backlundReflect (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 := u x + backlundCorrection c u x
+
+/-- The defining equation of `backlundReflect`. -/
+theorem backlundReflect_def (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) :
+    backlundReflect c u x = u x + backlundCorrection c u x := rfl
 
 /-- The explicit derivative of the Bäcklund reflection along a solution. -/
 @[expose]
 def backlundReflectDeriv (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 :=
   deriv u x - 2 * u x * backlundCorrection c u x - backlundCorrection c u x ^ 2
+
+/-- The defining equation of `backlundReflectDeriv`. -/
+theorem backlundReflectDeriv_def (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) :
+    backlundReflectDeriv c u x = deriv u x - 2 * u x * backlundCorrection c u x -
+        backlundCorrection c u x ^ 2 := rfl
 
 /-- The denominator satisfies a first-order equation with constant inhomogeneous term. -/
 theorem IsPIIOn.hasDerivAt_backlundDenom {c : 𝕜} {u : 𝕜 → 𝕜} {s : Set 𝕜}
@@ -150,6 +173,10 @@ theorem IsPIIOn.exists_backlundDenom_ne_zero {c : 𝕜} {u : 𝕜 → 𝕜} {s :
 /-- The Bäcklund shift from `c` to `c-1`, Beals–Wong (15.4.23). -/
 @[expose]
 def backlundDown (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 := -backlundReflect c u x
+
+/-- The defining equation of `backlundDown`. -/
+theorem backlundDown_def (c : 𝕜) (u : 𝕜 → 𝕜) (x : 𝕜) :
+    backlundDown c u x = -backlundReflect c u x := rfl
 
 /-- The Bäcklund shift from `c` to `c+1`, Beals–Wong (15.4.24). -/
 @[expose]

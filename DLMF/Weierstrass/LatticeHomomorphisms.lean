@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import TauCeti.Analysis.SpecialFunctions.Elliptic.Torsion
+public import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
+import TauCeti.Analysis.SpecialFunctions.Elliptic.Torsion
 
 /-!
 # Lattice homomorphisms and division points

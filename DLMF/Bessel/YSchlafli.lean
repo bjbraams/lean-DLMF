@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Schlafli
-public import DLMF.Bessel.SecondKind
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Bessel.Schlafli
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMFMathlib.Analysis.Complex.NonInteger
 
 /-!
 # Schläfli's integral for `Y_ν` (DLMF 10.9.7)

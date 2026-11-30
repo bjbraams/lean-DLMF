@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Basic.Properties
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Rotated solutions, Wronskians and connection formulas for Airy functions (DLMF §9.2)

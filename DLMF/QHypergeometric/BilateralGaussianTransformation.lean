@@ -6,9 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.SearsLimit
-public import DLMF.QHypergeometric.FiniteBilateralTransformations
-public import DLMFMathlib.Analysis.SpecificLimits.PowMulPowChoose
-public import DLMFMathlib.Topology.Algebra.InfiniteSum.Int
+import DLMF.QHypergeometric.FiniteBilateralTransformations
+import DLMFMathlib.Analysis.SpecificLimits.PowMulPowChoose
+import DLMFMathlib.Topology.Algebra.InfiniteSum.Int
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.Saalschutz
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Gaussian bilateral transformations
@@ -44,6 +51,12 @@ namespace DLMF.QHypergeometric.BilateralGaussian
 def fourPositiveTerm (a b c d w z q : ℂ) (N k : ℕ) : ℂ :=
   SearsLimit.coefficient a b q c d q k * SearsLimit.ratio z q N k *
     qPochhammer (w * q ^ N) q k / qPochhammer (q * q ^ N) q k
+
+/-- The defining formula of `fourPositiveTerm`. -/
+theorem fourPositiveTerm_def (a b c d w z q : ℂ) (N k : ℕ) :
+    fourPositiveTerm a b c d w z q N k =
+      SearsLimit.coefficient a b q c d q k * SearsLimit.ratio z q N k *
+          qPochhammer (w * q ^ N) q k / qPochhammer (q * q ^ N) q k := rfl
 
 /-- For fixed index the moving finite four-psi-four term approaches its bilateral-series term.
 -/
@@ -137,6 +150,12 @@ def gaussianCoefficient (a c d e f q : ℂ) (k : ℕ) : ℂ :=
   (1 - a * q ^ (2 * k)) / (1 - a) * qPochhammerList [c, d, e, f] q k /
     qPochhammerList [a * q / c, a * q / d, a * q / e, a * q / f] q k
 
+/-- The defining formula of `gaussianCoefficient`. -/
+theorem gaussianCoefficient_def (a c d e f q : ℂ) (k : ℕ) :
+    gaussianCoefficient a c d e f q k =
+      (1 - a * q ^ (2 * k)) / (1 - a) * qPochhammerList [c, d, e, f] q k /
+          qPochhammerList [a * q / c, a * q / d, a * q / e, a * q / f] q k := rfl
+
 /-- The natural-index half of the finite eight-psi-eight after reversing its two moving uppers.
 -/
 @[expose]
@@ -146,6 +165,14 @@ def eightPositiveTerm (a c d e f q : ℂ) (N k : ℕ) : ℂ :=
       (qPochhammer (q ^ (N + 1 - k) / a) q k * qPochhammer (q ^ (N + 1 - k)) q k) /
       (qPochhammer (q ^ (N + 1)) q k * qPochhammer (a * q ^ (N + 1)) q k)
   else 0
+
+/-- The defining formula of `eightPositiveTerm`. -/
+theorem eightPositiveTerm_def (a c d e f q : ℂ) (N k : ℕ) :
+    eightPositiveTerm a c d e f q N k = if k ≤ N then
+        gaussianCoefficient a c d e f q k * (q * a ^ 3 / (c * d * e * f)) ^ k * q ^ (k * k) *
+          (qPochhammer (q ^ (N + 1 - k) / a) q k * qPochhammer (q ^ (N + 1 - k)) q k) /
+          (qPochhammer (q ^ (N + 1)) q k * qPochhammer (a * q ^ (N + 1)) q k)
+      else 0 := rfl
 
 /-- Each natural-index eight-psi-eight term approaches its Gaussian limit. -/
 lemma tendsto_eightPositiveTerm {q : ℂ} (hq : ‖q‖ < 1) (a c d e f : ℂ) (k : ℕ) :
@@ -567,6 +594,13 @@ def gaussianTerm (a c d e f q : ℂ) (k : ℤ) : ℂ :=
   (1 - a * q ^ (2 * k)) / (1 - a) * qPochhammerListInt [c, d, e, f] q k /
     qPochhammerListInt [a * q / c, a * q / d, a * q / e, a * q / f] q k *
     (q * a ^ 3 / (c * d * e * f)) ^ k * q ^ (k * k)
+
+/-- The defining formula of `gaussianTerm`. -/
+theorem gaussianTerm_def (a c d e f q : ℂ) (k : ℤ) :
+    gaussianTerm a c d e f q k =
+      (1 - a * q ^ (2 * k)) / (1 - a) * qPochhammerListInt [c, d, e, f] q k /
+          qPochhammerListInt [a * q / c, a * q / d, a * q / e, a * q / f] q k *
+          (q * a ^ 3 / (c * d * e * f)) ^ k * q ^ (k * k) := rfl
 
 /-- The natural-index Gaussian summand has the fixed-product coefficient used in its bounds.
 -/

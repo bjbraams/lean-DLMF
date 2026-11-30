@@ -5,10 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.CutPlane
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
 import DLMF.Hypergeometric.Basic.ParameterContinuity
 import DLMFMathlib.Analysis.Complex.IntegerLattice
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Hypergeometric.Solutions.Connections
+import DLMFMathlib.Analysis.Complex.NonInteger
 
 /-!
 # Principal Gauss connection formulas and resonant limits
@@ -23,6 +28,22 @@ Theorem 5.5, pp. 84–86, and §5.6.1, pp. 89–90; DLMF 15.8.2, 15.8.4.
 The proofs combine Mathlib's analytic identity principle with the local Gauss
 and Pfaff formulas. Negative-real arguments fix the principal power factors
 by positive-real multiplication before analytic continuation.
+
+## Main results
+
+* `atInfinity_def`: The explicit two terms of the infinity connection expression
+* `atOne_def`: The explicit two terms of the connection expression at one
+* `regularizedGaussHypergeometric_connection_inv`: The full principal infinity connection formula
+  with its sine factor cleared
+* `regularizedGaussHypergeometric_eq_connection_inv`
+* `tendsto_connection_inv`: The whole infinity connection expression has the correct removable
+  parameter limit, including all integer upper-parameter differences and denominator Gamma poles
+* `regularizedGaussHypergeometric_connection_one_sub`: The full principal zero-to-one connection
+  formula with its sine factor cleared
+* `regularizedGaussHypergeometric_eq_connection_one_sub`: The nonresonant connection quotient at one
+  on the complete common principal cut domain
+* `tendsto_connection_one_sub`: The complete connection expression at one has the prescribed
+  removable limit at every parameter, including integer exponent differences
 -/
 
 public noncomputable section

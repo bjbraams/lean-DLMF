@@ -6,14 +6,17 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Airy.Asymptotics.LaplaceSectors
+public import DLMF.Airy.Asymptotics.RotatedLaplaceIntegrals
 public import DLMF.Airy.Asymptotics.OscillatoryForms
+public import DLMF.Airy.Asymptotics.Rotations
 public import DLMF.Airy.Asymptotics.RotatedBi
 public import DLMF.Airy.Asymptotics.RealRemainders
+public import DLMF.Airy.Asymptotics.BinomialRemainders
 public import DLMF.Airy.Asymptotics.SectorRemainders
 public import DLMF.Airy.Asymptotics.OscillatoryRemainders
 public import DLMF.Airy.Asymptotics.DerivativeRemainders
 public import DLMF.Airy.Asymptotics.DerivativeErrorBounds
-
+public import DLMF.Airy.Asymptotics.DerivativeRealErrorBounds
 /-!
 # Airy asymptotic expansions and error bounds (DLMF §9.7)
 

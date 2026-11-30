@@ -35,10 +35,21 @@ def qAppell1Term (a b bp c q x y : ℂ) (p : ℕ × ℕ) : ℂ :=
     x^p.1 * y^p.2 /
     (qPochhammer q q p.1 * qPochhammer q q p.2 * qPochhammer c q (p.1+p.2))
 
+/-- The defining formula of `qAppell1Term`. -/
+theorem qAppell1Term_def (a b bp c q x y : ℂ) (p : ℕ × ℕ) :
+    qAppell1Term a b bp c q x y p =
+      qPochhammer a q (p.1+p.2) * qPochhammer b q p.1 * qPochhammer bp q p.2 *
+          x^p.1 * y^p.2 /
+          (qPochhammer q q p.1 * qPochhammer q q p.2 * qPochhammer c q (p.1+p.2)) := rfl
+
 /-- The first q-Appell function, totalized outside its double-series convergence set. -/
 @[expose,
   dlmf 17.4.E5]
 def qAppell1 (a b bp c q x y : ℂ) : ℂ := ∑' p : ℕ × ℕ, qAppell1Term a b bp c q x y p
+
+/-- The defining formula of `qAppell1`. -/
+theorem qAppell1_def (a b bp c q x y : ℂ) :
+    qAppell1 a b bp c q x y = ∑' p : ℕ × ℕ, qAppell1Term a b bp c q x y p := rfl
 
 /-- One double-series term of the second q-Appell function. -/
 @[expose]
@@ -47,11 +58,22 @@ def qAppell2Term (a b bp c cp q x y : ℂ) (p : ℕ × ℕ) : ℂ :=
     x^p.1 * y^p.2 /
     (qPochhammerList [q,c] q p.1 * qPochhammerList [q,cp] q p.2)
 
+/-- The defining formula of `qAppell2Term`. -/
+theorem qAppell2Term_def (a b bp c cp q x y : ℂ) (p : ℕ × ℕ) :
+    qAppell2Term a b bp c cp q x y p =
+      qPochhammer a q (p.1+p.2) * qPochhammer b q p.1 * qPochhammer bp q p.2 *
+          x^p.1 * y^p.2 /
+          (qPochhammerList [q,c] q p.1 * qPochhammerList [q,cp] q p.2) := rfl
+
 /-- The second q-Appell function. -/
 @[expose,
   dlmf 17.4.E6]
 def qAppell2 (a b bp c cp q x y : ℂ) : ℂ :=
   ∑' p : ℕ × ℕ, qAppell2Term a b bp c cp q x y p
+
+/-- The defining formula of `qAppell2`. -/
+theorem qAppell2_def (a b bp c cp q x y : ℂ) :
+    qAppell2 a b bp c cp q x y = ∑' p : ℕ × ℕ, qAppell2Term a b bp c cp q x y p := rfl
 
 /-- One double-series term of the third q-Appell function. -/
 @[expose]
@@ -59,11 +81,21 @@ def qAppell3Term (a ap b bp c q x y : ℂ) (p : ℕ × ℕ) : ℂ :=
   qPochhammerList [a,b] q p.1 * qPochhammerList [ap,bp] q p.2 * x^p.1 * y^p.2 /
     (qPochhammer q q p.1 * qPochhammer q q p.2 * qPochhammer c q (p.1+p.2))
 
+/-- The defining formula of `qAppell3Term`. -/
+theorem qAppell3Term_def (a ap b bp c q x y : ℂ) (p : ℕ × ℕ) :
+    qAppell3Term a ap b bp c q x y p =
+      qPochhammerList [a,b] q p.1 * qPochhammerList [ap,bp] q p.2 * x^p.1 * y^p.2 /
+          (qPochhammer q q p.1 * qPochhammer q q p.2 * qPochhammer c q (p.1+p.2)) := rfl
+
 /-- The third q-Appell function. -/
 @[expose,
   dlmf 17.4.E7]
 def qAppell3 (a ap b bp c q x y : ℂ) : ℂ :=
   ∑' p : ℕ × ℕ, qAppell3Term a ap b bp c q x y p
+
+/-- The defining formula of `qAppell3`. -/
+theorem qAppell3_def (a ap b bp c q x y : ℂ) :
+    qAppell3 a ap b bp c q x y = ∑' p : ℕ × ℕ, qAppell3Term a ap b bp c q x y p := rfl
 
 /-- One double-series term of the fourth q-Appell function. -/
 @[expose]
@@ -71,10 +103,19 @@ def qAppell4Term (a b c cp q x y : ℂ) (p : ℕ × ℕ) : ℂ :=
   qPochhammerList [a,b] q (p.1+p.2) * x^p.1 * y^p.2 /
     (qPochhammerList [q,c] q p.1 * qPochhammerList [q,cp] q p.2)
 
+/-- The defining formula of `qAppell4Term`. -/
+theorem qAppell4Term_def (a b c cp q x y : ℂ) (p : ℕ × ℕ) :
+    qAppell4Term a b c cp q x y p = qPochhammerList [a,b] q (p.1+p.2) * x^p.1 * y^p.2 /
+        (qPochhammerList [q,c] q p.1 * qPochhammerList [q,cp] q p.2) := rfl
+
 /-- The fourth q-Appell function. -/
 @[expose,
   dlmf 17.4.E8]
 def qAppell4 (a b c cp q x y : ℂ) : ℂ :=
   ∑' p : ℕ × ℕ, qAppell4Term a b c cp q x y p
+
+/-- The defining formula of `qAppell4`. -/
+theorem qAppell4_def (a b c cp q x y : ℂ) :
+    qAppell4 a b c cp q x y = ∑' p : ℕ × ℕ, qAppell4Term a b c cp q x y p := rfl
 
 end DLMF.QHypergeometric

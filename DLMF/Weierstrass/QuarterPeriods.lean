@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.SpecialLattices
+public import DLMF.Weierstrass.SpecialLattices.Geometry
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.Theta.SeriesAndZeros
+import DLMF.Theta.Basic.Periodicity
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Quarter periods of the Weierstrass function

@@ -12,9 +12,15 @@ public import DLMF.Hypergeometric.KummerPermutations
 # The full parameter content of the six-coordinate cube action
 
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), Chapter 3,
-(3.8)–(3.11), pp. 3-5–3-6, synopsis RL-3.02. Opposite-face differences are
+(3.8)–(3.11), pp. 3-5–3-6. Opposite-face differences are
 the three exponent differences. The full transformed parameter triple, not only
 its argument, lies in the explicit twenty-four-form Kummer algorithm.
+
+## Main results
+
+* `kummerCubeParameters_exponent_differences`: The opposite-face coordinate differences are exactly
+  `c-1,a+b-c,a-b`
+* `kummerCubeParameters_mem_kummer_orbit`
 -/
 
 public noncomputable section
@@ -24,7 +30,7 @@ open Complex Finset
 namespace DLMF.Hypergeometric.TransformationGroups
 
 /-- The opposite-face coordinate differences are exactly `c-1,a+b-c,a-b`.
-Rao–Lakshminarayanan (3.8)–(3.11), synopsis RL-3.02. -/
+Rao–Lakshminarayanan (3.8)–(3.11). -/
 theorem kummerCubeParameters_exponent_differences (x : Fin 6 → ℂ)
     (hx : ∑ i, x i = 0) :
     let p := kummerCubeParameters x
@@ -44,7 +50,7 @@ theorem kummerCubeParameters_exponent_differences (x : Fin 6 → ℂ)
 /-- Every cube-rotated triple and its actual argument belong to the explicit Kummer
 parameter algorithm, up to the harmless interchange of the two upper parameters.
 Both six-coordinate denominators are retained explicitly.
-Rao–Lakshminarayanan (3.8)–(3.11), synopsis RL-3.02. -/
+Rao–Lakshminarayanan (3.8)–(3.11). -/
 theorem kummerCubeParameters_mem_kummer_orbit (x : Fin 6 → ℂ)
     (hx : ∑ i, x i = 0) (hden : x 2 + x 3 ≠ 0) (g : cubeRotations)
     (hgden : x (g.val.symm 2) + x (g.val.symm 3) ≠ 0) :

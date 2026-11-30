@@ -5,7 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Modified.Connection
+public import DLMF.Mathieu.Modified.Basic.IntegralKernels
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Modified.Connection
+import DLMF.Mathieu.Modified.CrossConnection.RadialAndMonodromy
+import DLMF.Mathieu.Modified.CrossConnection.AngularKernels
+import DLMF.Mathieu.IntegralEquations
+import DLMF.Mathieu.IntegralEquationKernels
+import DLMF.Mathieu.Modified.Properties
+import DLMF.Mathieu.Modified.Equation
+import DLMF.Mathieu.Modified.BesselSeries
+import DLMF.Mathieu.Modified.RadialSeries.IntegerCrossProducts
+import DLMF.Mathieu.Modified.CrossSeries
+import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMF.Bessel.Basic.Equation
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Integral equations with the kernel `e^{2ihw}` (DLMF 28.28.2–28.28.3)

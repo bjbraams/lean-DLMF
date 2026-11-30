@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Digamma
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Log
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Log
+import DLMF.Gamma.Basic.Digamma
 
 /-!
 # Kummer's Fourier expansion of `log Γ` (AAR §1.7)

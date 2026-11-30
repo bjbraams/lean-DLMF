@@ -6,13 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.SaddleCoordinates
+public import Mathlib.RingTheory.PowerSeries.Basic
 import DLMF.Core.AsymptoticCoefficients
 import DLMF.Gamma.SectorExpansions
 import DLMF.Core.SectorLimits
 import DLMF.Gamma.Asymptotics.ScaledGammaSeries
 import DLMFMathlib.Analysis.Asymptotics.LaplaceAnalyticMinimum
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Gaussian coefficients of the Gamma saddle inverse

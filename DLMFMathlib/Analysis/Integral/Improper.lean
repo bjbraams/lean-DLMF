@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Conditionally convergent improper integrals
@@ -28,7 +30,7 @@ occur for oscillatory integrands such as `t^{μ-1} sin t` or Hankel-type kernels
   sine, `∫₀^∞ u^{μ-1} sin u du = Γ(μ) sin(πμ/2)` for `-1 < re μ < 1`, `μ ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

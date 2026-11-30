@@ -10,7 +10,13 @@ import DLMF.QSeries.ProductApproximation
 import DLMF.QHypergeometric.BasicSummations.Heine.Transformations
 import DLMF.QHypergeometric.BilateralContinuity
 import Mathlib.Analysis.Normed.Group.FunctionSeries
-import Mathlib.Tactic
+import DLMF.QSeries.Heine
+import DLMF.QSeries.Pochhammer
+import DLMF.QHypergeometric.Basic.SeriesProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 /-!
 # Boundary values of the q-Gauss generating series

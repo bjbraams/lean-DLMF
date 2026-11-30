@@ -6,8 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Selberg.Applications
-public import DLMF.OrthogonalPolynomials.Basic
-public import Mathlib.RingTheory.Polynomial.Basic
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 
 /-!
 # Electrostatic extrema and traces of totally positive algebraic integers
@@ -15,6 +14,26 @@ public import Mathlib.RingTheory.Polynomial.Basic
 Andrews, Askey and Roy, *Special Functions*, §§8.5–8.7. Root discriminants here
 are products of squared root differences, without a leading-coefficient factor.
 The trace statements retain squarefreeness or irreducibility explicitly.
+
+## Main definitions
+
+* `jacobiElectrostaticProduct`: `∏ᵢ xᵢ^p (1-xᵢ)^q ∏_{i<j} |xᵢ - xⱼ|` on the unit cube.
+
+## Main results
+
+* `jacobiElectrostaticProduct_maximizes_iff`, `jacobiElectrostaticProduct_sq_maximum`: the
+  maximizers are the zero sets of Jacobi polynomials, and the value of the maximum (AAR
+  Theorems 8.5.1–8.5.2).
+* `laguerreElectrostaticProduct_maximizes_iff`, `hermiteElectrostaticProduct_maximizes_iff`:
+  the Laguerre and Hermite equilibria (AAR Theorems 8.5.4–8.5.5).
+* `existsUnique_siegelParameter`, `discriminant_le_mean_pow`: Siegel's parameter and Schur's
+  trace–discriminant inequality (AAR Theorem 8.6.2, Corollary 8.6.4).
+* `eventually_trace_gt_siegelConstant`, `trace_gt_three_halves`: Siegel's lower bounds for traces
+  of totally positive algebraic integers (AAR Theorems 8.6.5 and 8.6.7).
+* `prod_unitCircle_dist_le`, `prod_unitCircle_dist_eq_iff`: equally spaced points maximize the
+  product of distances on the unit circle (AAR Theorem 8.7.1).
+
+All results of this file are admitted.
 -/
 
 public section
@@ -27,7 +46,7 @@ noncomputable section
 namespace DLMF.Selberg
 
 /-- The Jacobi electrostatic product on the unit cube. Andrews–Askey–Roy,
-*Special Functions*, Theorem 8.5.1, p. 415 (synopsis AAR-8.5.1–8.5.5). -/
+*Special Functions*, Theorem 8.5.1, p. 415. -/
 @[expose]
 def jacobiElectrostaticProduct {n : ℕ} (p q : ℝ) (x : Fin n → ℝ) : ℝ :=
   (∏ i, x i ^ p * (1 - x i) ^ q) *
@@ -39,8 +58,7 @@ theorem jacobiElectrostaticProduct_def {n : ℕ} (p q : ℝ) (x : Fin n → ℝ)
       ∏ i, ∏ j, if i < j then |x i - x j| else 1 := rfl
 
 /-- The maximizing configurations are exactly the Jacobi zero sets, including permutations.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.1, p. 415
-(synopsis AAR-8.5.1–8.5.5). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.1, p. 415. -/
 theorem jacobiElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
     {p q : ℝ} (hp : 0 < p) (hq : 0 < q) {x : Fin n → ℝ}
     (hx : ∀ i, x i ∈ Set.Icc (0 : ℝ) 1) :
@@ -52,8 +70,7 @@ theorem jacobiElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
   sorry
 
 /-- Exact maximum of the squared Jacobi electrostatic product.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.2, p. 417
-(synopsis AAR-8.5.1–8.5.5). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.2, p. 417. -/
 theorem jacobiElectrostaticProduct_sq_maximum {n : ℕ} (hn : 0 < n)
     {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
     ∃ x : Fin n → ℝ, (∀ i, x i ∈ Set.Icc (0 : ℝ) 1) ∧
@@ -67,8 +84,7 @@ theorem jacobiElectrostaticProduct_sq_maximum {n : ℕ} (hn : 0 < n)
   sorry
 
 /-- Laguerre electrostatic equilibrium on the positive half-line.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.4, p. 418
-(synopsis AAR-8.5.1–8.5.5). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.4, p. 418. -/
 theorem laguerreElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
     {p : ℝ} (hp : 0 < p) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i) :
     (∀ y : Fin n → ℝ, (∀ i, 0 ≤ y i) →
@@ -82,8 +98,7 @@ theorem laguerreElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
   sorry
 
 /-- Hermite electrostatic equilibrium on the real line.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.5, p. 419
-(synopsis AAR-8.5.1–8.5.5). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.5, p. 419. -/
 theorem hermiteElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
     (x : Fin n → ℝ) :
     (∀ y : Fin n → ℝ,
@@ -97,16 +112,14 @@ theorem hermiteElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
   sorry
 
 /-- The positive Siegel parameter exists uniquely for every distinct positive configuration.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.6.2, p. 420
-(synopsis AAR-8.6.1–8.6.7). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.6.2, p. 420. -/
 theorem existsUnique_siegelParameter {n : ℕ} (hn : 2 ≤ n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (hinj : Function.Injective x) :
     ∃! t : ℝ, 0 < t ∧ siegelP n t = (∏ i, x i) ^ (n - 1) / siegelDiscriminant x := by
   sorry
 
 /-- Schur's trace–discriminant inequality.
-Andrews–Askey–Roy, *Special Functions*, Corollary 8.6.4, p. 422
-(synopsis AAR-8.6.1–8.6.7). -/
+Andrews–Askey–Roy, *Special Functions*, Corollary 8.6.4, p. 422. -/
 theorem discriminant_le_mean_pow {n : ℕ} (hn : 2 ≤ n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) :
     ((n - 1 : ℕ) : ℝ) ^ (n * (n - 1)) * siegelDiscriminant x /
@@ -116,7 +129,7 @@ theorem discriminant_le_mean_pow {n : ℕ} (hn : 2 ≤ n) {x : Fin n → ℝ}
 
 /-- The Siegel constant gives an eventual lower bound for traces of squarefree monic
 integer polynomials with positive roots. Andrews–Askey–Roy, *Special Functions*,
-Theorem 8.6.5, p. 423 (synopsis AAR-8.6.1–8.6.7). Squarefreeness excludes repeated-root
+Theorem 8.6.5, p. 423. Squarefreeness excludes repeated-root
 counterexamples to the standalone printed statement. -/
 theorem eventually_trace_gt_siegelConstant {θ : ℝ} (hθ : 0 < θ)
     (heq : (1 + θ) ^ 2 * Real.log (1 + 1 / θ) + Real.log θ - θ - 1 = 0)
@@ -129,8 +142,8 @@ theorem eventually_trace_gt_siegelConstant {θ : ℝ} (hθ : 0 < θ)
 
 /-- The trace of a totally positive algebraic integer exceeds three halves of its degree,
 apart from the three explicitly listed conjugate values.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.6.7, p. 425
-(synopsis AAR-8.6.1–8.6.7). Irreducible polynomials encode conjugates without repetition. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.6.7, p. 425. Irreducible polynomials encode
+conjugates without repetition. -/
 theorem trace_gt_three_halves {n : ℕ} (hn : 0 < n) {P : ℤ[X]}
     (hmonic : P.Monic) (hirred : Irreducible P)
     (hlinear : P ≠ X - 1) (hquadratic : P ≠ X ^ 2 - C 3 * X + 1)
@@ -140,16 +153,15 @@ theorem trace_gt_three_halves {n : ℕ} (hn : 0 < n) {P : ℤ[X]}
   sorry
 
 /-- Equally spaced unit-circle points maximize the product of pairwise distances.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.7.1, p. 425
-(synopsis AAR-8.7.1–8.9.1). The product formulation also covers collisions. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.7.1, p. 425. The product formulation also covers
+collisions. -/
 theorem prod_unitCircle_dist_le {n : ℕ} (hn : 0 < n) (z : Fin n → ℂ)
     (hz : ∀ i, ‖z i‖ = 1) :
     (∏ i, ∏ j, if i < j then ‖z i - z j‖ ^ 2 else 1) ≤ (n : ℝ) ^ n := by
   sorry
 
 /-- Equality in the circle energy bound characterizes rotated regular polygons.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.7.1, p. 425
-(synopsis AAR-8.7.1–8.9.1). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.7.1, p. 425. -/
 theorem prod_unitCircle_dist_eq_iff {n : ℕ} (hn : 0 < n) (z : Fin n → ℂ)
     (hz : ∀ i, ‖z i‖ = 1) :
     (∏ i, ∏ j, if i < j then ‖z i - z j‖ ^ 2 else 1) = (n : ℝ) ^ n ↔

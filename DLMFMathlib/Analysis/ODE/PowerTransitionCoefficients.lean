@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.TransitionCoordinates
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Formal coefficients for power comparison equations

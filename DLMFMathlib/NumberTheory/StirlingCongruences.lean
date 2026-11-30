@@ -6,12 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Combinatorics.Enumerative.Stirling
-public import Mathlib.NumberTheory.Padics.PadicNorm
 public import Mathlib.NumberTheory.Bernoulli
 import DLMFMathlib.NumberTheory.BernoulliCongruences
 import DLMFMathlib.Combinatorics.StirlingPowerSums
 import DLMFMathlib.NumberTheory.PowerSums
-import Mathlib.Tactic
+import Mathlib.Algebra.Order.Field.Power
 
 /-!
 # Prime congruences for Stirling numbers

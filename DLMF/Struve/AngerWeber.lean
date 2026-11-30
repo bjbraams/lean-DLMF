@@ -7,7 +7,7 @@ module -- shake: keep-all
 
 public import DLMF.Struve.AngerWeber.IntegralAndSeries
 public import DLMF.Struve.AngerWeber.LommelConnections
-
+public import DLMF.Struve.AngerWeber.LommelSpecialValues
 /-!
 # Anger and Weber functions
 

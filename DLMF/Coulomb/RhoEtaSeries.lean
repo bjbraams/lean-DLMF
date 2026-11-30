@@ -5,13 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.RegularizedSeries
-public import DLMF.Core.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Analytic
-public import DLMF.Confluent.CoulombIrregular
-public import DLMF.Confluent.BasicProperties.IntegerParametersAndLimits
+import Mathlib.Analysis.Calculus.IteratedDeriv.Analytic
+import DLMF.Coulomb.Irregular
+import DLMF.Confluent.BasicProperties.IntegerParametersAndLimits
 public import DLMF.Coulomb.Basic.AuxiliaryData
+public import DLMF.Gamma.RecipGammaDeriv
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Coulomb.KummerRepresentation
+import DLMF.Confluent.Recurrence.Contiguous
+import DLMF.Confluent.ParameterDerivatives
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.Analysis.Complex.TaylorSeries
 
 /-!
 # Coulomb functions: series expansions

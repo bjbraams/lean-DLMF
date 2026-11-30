@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.Contiguous
-import Mathlib.Topology.Order.ProjIcc
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+import DLMF.Hypergeometric.Basic.Contiguous
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # Parameter continuity of the principal Gauss function

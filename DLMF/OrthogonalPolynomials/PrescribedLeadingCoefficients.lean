@@ -5,15 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.MeasureConstruction
+public import DLMF.OrthogonalPolynomials.Basic.General
+import DLMF.OrthogonalPolynomials.MeasureConstruction
 import DLMF.OrthogonalPolynomials.Basic.Normalization
-import Mathlib.Tactic
 
 /-!
 # Orthogonal polynomials with prescribed leading coefficients
 
-Olver, *Asymptotics and Special Functions*, Chapter 2, Theorem 6.1, p. 46,
-synopsis O-2.12. Finite moments and infinite essential support are the intrinsic
+Olver, *Asymptotics and Special Functions*, Chapter 2, Theorem 6.1, p. 46. Finite moments and
+infinite essential support are the intrinsic
 measure hypotheses, including positive weights on nonempty intervals.
 -/
 
@@ -24,8 +24,7 @@ open MeasureTheory Polynomial
 namespace DLMF.OrthogonalPolynomials
 
 /-- Prescribing every nonzero leading coefficient determines a unique orthogonal family.
-Olver, Chapter 2, Theorem 6.1, synopsis O-2.12; Andrews–Askey–Roy, §5.2,
-synopsis AAR-5.2.2–5.2.6. -/
+Olver, Chapter 2, Theorem 6.1; Andrews–Askey–Roy, §5.2. -/
 theorem existsUnique_orthogonal_polynomials_leadingCoeff (μ : Measure ℝ)
     (hmoments : ∀ k : ℕ, Integrable (fun x : ℝ => x ^ k) μ)
     (hinfinite : ∀ s : Finset ℝ, μ (s : Set ℝ)ᶜ ≠ 0)

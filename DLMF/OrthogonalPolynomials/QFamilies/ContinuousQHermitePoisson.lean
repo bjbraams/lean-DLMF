@@ -4,14 +4,20 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.OrthogonalPolynomials.Basic.RogersEquation
+
+public import DLMF.OrthogonalPolynomials.Basic.QFamilies
+import DLMF.OrthogonalPolynomials.Basic.RogersEquation
 import DLMF.QSeries.QExponential
 import DLMF.QSeries.Basic.ProductAnalyticity
 import DLMFMathlib.RingTheory.PowerSeriesEvaluation
-import Mathlib.Analysis.SpecificLimits.Normed
 import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
 import Mathlib.Analysis.Normed.Group.FunctionSeries
-import Mathlib.Tactic
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.Calculus.FDeriv.Basic
+
 /-!
 # The continuous q-Hermite Poisson kernel
 

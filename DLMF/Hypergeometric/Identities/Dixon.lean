@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Identities.Dougall
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Hypergeometric.Identities.CarlsonTools
+import DLMF.Gamma.Inequalities
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Dixon's summation (DLMF 16.4.4, AAR Theorem 3.4.1)

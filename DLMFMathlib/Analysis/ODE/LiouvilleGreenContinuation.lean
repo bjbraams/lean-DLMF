@@ -6,13 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.LinearODEContinuation
-public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreen
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
+public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
 
 /-!
 # Progressive Liouville–Green estimates on continued branches
 
 Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 11.1,
-p. 222, synopsis O-6.17. A branch on a covering surface is represented
+p. 222. A branch on a covering surface is represented
 by actual compatible analytic germs along its path, using TauCeti's canonical
 continuation predicate. No single-valued phase or fourth root on the original
 domain is assumed. Finite and prescribed improper initial arcs are both retained.
@@ -27,7 +28,7 @@ namespace Complex
 
 /-- Actual continued fourth-root, phase and control germs along a path. The algebraic
 and differential branch relations hold in neighborhoods of its points.
-Olver, Chapter 6, §11, synopsis O-6.17. -/
+Olver, Chapter 6, §11. -/
 def IsLiouvilleGreenContinuation (f g : ℂ → ℂ) (path : ℝ → ℂ) (s : Set ℝ)
     (amplitude phase control : ℝ → ℂ → ℂ) : Prop :=
   TauCeti.IsAnalyticContinuationAlong amplitude path s ∧
@@ -52,7 +53,7 @@ theorem isLiouvilleGreenContinuation_iff (f g : ℂ → ℂ) (path : ℝ → ℂ
 
 /-- Every path in an analytic zero-free coefficient domain carries its specified
 fourth-root germ and the two normalized primitives. The domain may be multiply connected.
-Olver, Chapter 6, §11, synopsis O-6.17. -/
+Olver, Chapter 6, §11. -/
 theorem exists_liouvilleGreenContinuation {D : Set ℂ} (hD : IsOpen D)
     {f g : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f D) (hg : AnalyticOnNhd ℂ g D)
     (hne : ∀ z ∈ D, f z ≠ 0) {path : ℝ → ℂ}
@@ -66,7 +67,7 @@ theorem exists_liouvilleGreenContinuation {D : Set ℂ} (hD : IsOpen D)
 
 /-- The finite-reference progressive estimate survives arbitrary continuation along
 the actual path, including nontrivial monodromy of its coefficient roots and primitives.
-Olver, Chapter 6, Theorem 11.1, synopsis O-6.17. -/
+Olver, Chapter 6, Theorem 11.1. -/
 theorem exists_liouvilleGreenContinuation_error {D : Set ℂ} (hD : IsOpen D)
     {f g : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f D) (hg : AnalyticOnNhd ℂ g D)
     {path : ℝ → ℂ} (hpath : TauCeti.IsPiecewiseC1On path 0 1)
@@ -90,7 +91,7 @@ theorem exists_liouvilleGreenContinuation_error {D : Set ℂ} (hD : IsOpen D)
 
 /-- A prescribed improper progressive initial arc gives continued solution/error germs,
 zero endpoint errors, and every initial-tail variation bound on its covering branch.
-Olver, Chapter 6, Theorem 11.1, synopsis O-6.17. -/
+Olver, Chapter 6, Theorem 11.1. -/
 theorem exists_liouvilleGreenContinuation_endpoint_error {D : Set ℂ} (hD : IsOpen D)
     {f g : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f D) (hg : AnalyticOnNhd ℂ g D)
     {path : ℝ → ℂ} (hpath : ContinuousOn path (Ioc (0 : ℝ) 1))

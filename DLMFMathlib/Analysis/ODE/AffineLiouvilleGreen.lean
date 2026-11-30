@@ -5,20 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreenExpansion
-
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
 import TauCeti.Analysis.Complex.Conformal.SimplyConnected
 import TauCeti.Analysis.Contour.Primitive
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Liouville–Green expansions with an affine parameter term
@@ -74,12 +65,10 @@ theorem IsAffineLiouvilleGreenCoefficientSequence.mk
           (deriv φ z / 2 + φ z ^ 2 / 4) * A s z) :
     IsAffineLiouvilleGreenCoefficientSequence φ ψ A D := ⟨hφ, hψ, hA, hzero, hrec⟩
 
--- Retain the original public base-point membership hypothesis.
-set_option linter.unusedVariables false in
 /-- Every prescribed sequence of integration constants produces analytic affine
 LG coefficients on a simply connected domain. Olver, Chapter 10, §9, p. 383. -/
 theorem exists_affineLiouvilleGreenCoefficientSequence {D : Set ℂ}
-    (hD : IsOpen D) (hsc : IsSimplyConnected D) {b : ℂ} (hb : b ∈ D)
+    (hD : IsOpen D) (hsc : IsSimplyConnected D) {b : ℂ}
     {φ : ℂ → ℂ} {ψ : ℕ → ℂ → ℂ} (hφ : AnalyticOnNhd ℂ φ D)
     (hψ : ∀ n, AnalyticOnNhd ℂ (ψ n) D) (initial : ℕ → ℂ) :
     ∃ A : ℕ → ℂ → ℂ, IsAffineLiouvilleGreenCoefficientSequence φ ψ A D ∧
@@ -272,15 +261,13 @@ theorem liouvilleGreen_comparison_pair {D : Set ℂ} (hD : IsOpen D)
   · simpa only [one_mul, one_pow] using hsecond 1 z hz
   · simpa only [neg_one_mul, neg_one_sq, one_mul] using hsecond (-1) z hz
 
--- Preserve the original analyticity hypotheses on the residual and its primitive.
-set_option linter.unusedVariables false in
 set_option maxHeartbeats 800000 in
 /-- The exact residual involves both `A_N'` and the distinct primitive `T_N'`.
 Olver, Chapter 10, Theorem 9.1, pp. 383–384. -/
 theorem affineLiouvilleGreenPartialSum_residual {D : Set ℂ} (hD : IsOpen D)
     {φ ψ F T : ℂ → ℂ} {coeff A : ℕ → ℂ → ℂ}
     (hcoeff : IsAffineLiouvilleGreenCoefficientSequence φ coeff A D)
-    (hψ : AnalyticOnNhd ℂ ψ D) (hF : AnalyticOnNhd ℂ F D) (hT : AnalyticOnNhd ℂ T D)
+    (hF : AnalyticOnNhd ℂ F D)
     (hFderiv : ∀ z ∈ D, deriv F z = φ z / 2) {u : ℂ} (hu : u ≠ 0)
     {N : ℕ} (hN : 1 ≤ N)
     (hTderiv : ∀ z ∈ D, deriv T z =

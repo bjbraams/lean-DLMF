@@ -5,11 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Basic
-public import DLMF.Legendre.Basic.Properties
-
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMF.OrthogonalPolynomials.Classical
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.Legendre.Basic.Functions
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Legendre functions of the first kind at integer degree (Temme §§8.1–8.2, DLMF §14.7)

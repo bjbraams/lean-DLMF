@@ -9,7 +9,9 @@ public import DLMF.WignerSymbols.Basic.Definitions
 import DLMF.WignerSymbols.ThreeJ
 public import DLMF.OrthogonalPolynomials.Series.JacobiParameterSeries
 import DLMF.OrthogonalPolynomials.Legendre
-import Mathlib.MeasureTheory.Function.JacobianOneDim
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.Basic.Classical
 
 /-!
 # Legendre products and zero-projection Wigner symbols

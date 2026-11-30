@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.NumberTheory.PrimeNumberTheorem
-public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.NumberTheory.Chebyshev
+import DLMFMathlib.NumberTheory.PrimeNumberTheorem
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Growth of the least common multiple of an initial interval
@@ -16,7 +17,7 @@ It follows from the pinned prime number theorem through the existing adapter
 `Chebyshev.psi_isEquivalent` and Mathlib's logarithmic lcm identity.
 -/
 
-@[expose] public section
+public section
 
 open Filter Asymptotics
 open scoped Topology
@@ -24,8 +25,8 @@ open scoped Topology
 namespace Nat
 
 /-- The least common multiple of `1,...,n` is eventually smaller than `b^n`
-for every `b > exp 1`. Andrews–Askey–Roy, *Special Functions*, proof of Lemma 7.7.1
-(synopsis AAR-7.7.1–7.7.5), where the base is three. -/
+for every `b > exp 1`. Andrews–Askey–Roy, *Special Functions*, proof of Lemma 7.7.1.
+, where the base is three. -/
 theorem eventually_lcmUpto_lt_pow {b : ℝ} (hb : Real.exp 1 < b) :
     ∀ᶠ n : ℕ in atTop, (lcmUpto n : ℝ) < b ^ n := by
   have hlog : (1 : ℝ) < Real.log b := by
@@ -46,8 +47,8 @@ theorem eventually_lcmUpto_lt_pow {b : ℝ} (hb : Real.exp 1 < b) :
   simpa only [Chebyshev.psi_eq_log_lcmUpto] using hn
 
 /-- The eventual base-three bound sufficient for Beukers's linear forms.
-Andrews–Askey–Roy, *Special Functions*, proof of Lemma 7.7.1
-(synopsis AAR-7.7.1–7.7.5). -/
+Andrews–Askey–Roy, *Special Functions*, proof of Lemma 7.7.1.
+-/
 theorem eventually_lcmUpto_lt_three_pow :
     ∀ᶠ n : ℕ in atTop, (lcmUpto n : ℝ) < (3 : ℝ) ^ n :=
   eventually_lcmUpto_lt_pow Real.exp_one_lt_three

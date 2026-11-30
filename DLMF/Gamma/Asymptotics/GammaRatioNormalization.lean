@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Asymptotics.ShiftedStirling
-public import DLMFMathlib.Analysis.Asymptotics.WatsonGaussian
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Gamma.Asymptotics.ShiftedStirling
+import DLMFMathlib.Analysis.Asymptotics.WatsonGaussian
 
 /-!
 # Gamma-ratio normalization of quadratic-saddle expansions

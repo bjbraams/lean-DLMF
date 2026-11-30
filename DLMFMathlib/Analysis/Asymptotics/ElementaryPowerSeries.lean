@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-public import DLMFMathlib.Analysis.Integral.LaplaceMoments
-public import Mathlib.Algebra.Ring.GeomSum
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import DLMFMathlib.Analysis.Integral.LaplaceMoments
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Elementary asymptotic power series
@@ -17,7 +18,7 @@ infinity. The negative-axis exponential Taylor bound gives its complete asymptot
 power series at zero, including the order-zero bound.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Finset Asymptotics Complex
 open scoped Topology

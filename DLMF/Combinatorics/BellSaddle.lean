@@ -7,12 +7,13 @@ module
 
 public import DLMF.Combinatorics.Bell
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Combinatorics.Enumerative.Bell
 
 /-!
 # The exact saddle and sharp relative Bell-coefficient error
 
 Olver, *Asymptotics and Special Functions*, Chapter 9, §3,
-pp. 329–331, synopsis O-9.04. The exact saddle is used rather than a finite
+pp. 329–331. The exact saddle is used rather than a finite
 inverse-logarithmic substitute. Bell numbers themselves are Mathlib's Nat.bell.
 -/
 

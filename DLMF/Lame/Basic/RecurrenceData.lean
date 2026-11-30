@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Lame.Basic.SpectralData
+public import DLMF.Lame.Basic.Equations
 
 /-!
 # Lamé recurrences, Fourier coefficients, stability and asymptotic data
@@ -110,6 +110,13 @@ def Satisfies (r : LameRecurrence) (ν k H : ℝ) (c : ℕ → ℝ) : Prop :=
     ∀ p : ℕ, r.gamma ν k (p + 1) * c p + (r.beta ν k (p + 1) - H) * c (p + 1) +
       r.alpha ν k (p + 1) * c (p + 2) = 0
 
+/-- `Satisfies` holds exactly when its defining condition holds. -/
+theorem satisfies_iff (r : LameRecurrence) (ν k H : ℝ) (c : ℕ → ℝ) :
+    Satisfies r ν k H c ↔
+      (r.beta ν k 0 - H) * c 0 + r.alpha ν k 0 * c 1 = 0 ∧
+        ∀ p : ℕ, r.gamma ν k (p + 1) * c p + (r.beta ν k (p + 1) - H) * c (p + 1) +
+          r.alpha ν k (p + 1) * c (p + 2) = 0 := Iff.rfl
+
 end LameRecurrence
 
 /-- The left side of the continued-fraction equation 29.3.10 (finite):
@@ -142,6 +149,13 @@ def Real.lameCosCoeff (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) : 
     w x * Real.cos (j * Real.lamePhi x k) *
         (if weighted then Real.jacobiDnOfParameter x (k ^ 2) else 1)
 
+/-- The defining formula of `Real.lameCosCoeff`. -/
+theorem Real.lameCosCoeff_def (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) :
+    Real.lameCosCoeff w k weighted j =
+      4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        w x * Real.cos (j * Real.lamePhi x k) *
+            (if weighted then Real.jacobiDnOfParameter x (k ^ 2) else 1) := rfl
+
 /-- The sine Fourier coefficient `(4/π) ∫₀^K w(x) sin(jφ(x)) ρ(x) dx` (`ρ = dn` if `weighted`,
 giving `B_j` in 29.6.31 and 29.6.46; `ρ = 1` giving `D_j` in 29.6.38 and 29.6.53). -/
 @[expose]
@@ -149,6 +163,13 @@ def Real.lameSinCoeff (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) : 
   4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
     w x * Real.sin (j * Real.lamePhi x k) *
         (if weighted then Real.jacobiDnOfParameter x (k ^ 2) else 1)
+
+/-- The defining formula of `Real.lameSinCoeff`. -/
+theorem Real.lameSinCoeff_def (w : ℝ → ℝ) (k : ℝ) (weighted : Bool) (j : ℕ) :
+    Real.lameSinCoeff w k weighted j =
+      4 / π * ∫ x in (0 : ℝ)..Real.completeEllipticKOfParameter (k ^ 2),
+        w x * Real.sin (j * Real.lamePhi x k) *
+            (if weighted then Real.jacobiDnOfParameter x (k ^ 2) else 1) := rfl
 
 /-! ### Stability (§29.9) -/
 
@@ -159,6 +180,11 @@ bounded on `ℝ` (DLMF §29.9). -/
 def Real.IsLameStable (h ν k : ℝ) : Prop :=
   ∀ w : ℝ → ℝ, Real.IsLameSolution h ν k w → ∃ C, ∀ x, |w x| ≤ C
 
+/-- `Real.IsLameStable` holds exactly when its defining condition holds. -/
+theorem Real.isLameStable_iff (h ν k : ℝ) :
+    Real.IsLameStable h ν k ↔
+      ∀ w : ℝ → ℝ, Real.IsLameSolution h ν k w → ∃ C, ∀ x, |w x| ≤ C := Iff.rfl
+
 /-! ### Asymptotic coefficients (§29.7(i)) -/
 
 /-- `κ = k(ν(ν+1))^{1/2}` (DLMF 29.7.2). -/
@@ -166,20 +192,36 @@ def Real.IsLameStable (h ν k : ℝ) : Prop :=
   dlmf 29.7.E2]
 def lameKappa (ν k : ℝ) : ℝ := k * Real.sqrt (ν * (ν + 1))
 
+/-- The defining formula of `lameKappa`. -/
+theorem lameKappa_def (ν k : ℝ) :
+    lameKappa ν k = k * Real.sqrt (ν * (ν + 1)) := rfl
+
 /-- The coefficient `τ₀ = (1 + k²)(1 + p²)/2³` (DLMF 29.7.3). -/
 @[expose,
   dlmf 29.7.E3]
 def lameTau0 (p k : ℝ) : ℝ := (1 + k ^ 2) * (1 + p ^ 2) / 2 ^ 3
+
+/-- The defining formula of `lameTau0`. -/
+theorem lameTau0_def (p k : ℝ) :
+    lameTau0 p k = (1 + k ^ 2) * (1 + p ^ 2) / 2 ^ 3 := rfl
 
 /-- The coefficient `τ₁ = p((1 + k²)²(p² + 3) - 4k²(p² + 5))/2⁶` (DLMF 29.7.4). -/
 @[expose,
   dlmf 29.7.E4]
 def lameTau1 (p k : ℝ) : ℝ := p / 2 ^ 6 * ((1 + k ^ 2) ^ 2 * (p ^ 2 + 3) - 4 * k ^ 2 * (p ^ 2 + 5))
 
+/-- The defining formula of `lameTau1`. -/
+theorem lameTau1_def (p k : ℝ) :
+    lameTau1 p k = p / 2 ^ 6 * ((1 + k ^ 2) ^ 2 * (p ^ 2 + 3) - 4 * k ^ 2 * (p ^ 2 + 5)) := rfl
+
 /-- The coefficient `τ₂ = (1 + k²)(1 - k²)²(5p⁴ + 34p² + 9)/2¹⁰` (DLMF 29.7.6). -/
 @[expose,
   dlmf 29.7.E6]
 def lameTau2 (p k : ℝ) : ℝ := (1 + k ^ 2) * (1 - k ^ 2) ^ 2 * (5 * p ^ 4 + 34 * p ^ 2 + 9) / 2 ^ 10
+
+/-- The defining formula of `lameTau2`. -/
+theorem lameTau2_def (p k : ℝ) :
+    lameTau2 p k = (1 + k ^ 2) * (1 - k ^ 2) ^ 2 * (5 * p ^ 4 + 34 * p ^ 2 + 9) / 2 ^ 10 := rfl
 
 /-- The coefficient `τ₃` of DLMF 29.7.7. -/
 @[expose,
@@ -189,6 +231,13 @@ def lameTau3 (p k : ℝ) : ℝ :=
     24 * k ^ 2 * (1 + k ^ 2) ^ 2 * (7 * p ^ 4 + 90 * p ^ 2 + 95) +
     16 * k ^ 4 * (9 * p ^ 4 + 130 * p ^ 2 + 173))
 
+/-- The defining formula of `lameTau3`. -/
+theorem lameTau3_def (p k : ℝ) :
+    lameTau3 p k =
+      p / 2 ^ 14 * ((1 + k ^ 2) ^ 4 * (33 * p ^ 4 + 410 * p ^ 2 + 405) -
+        24 * k ^ 2 * (1 + k ^ 2) ^ 2 * (7 * p ^ 4 + 90 * p ^ 2 + 95) +
+        16 * k ^ 4 * (9 * p ^ 4 + 130 * p ^ 2 + 173)) := rfl
+
 /-- The coefficient `τ₄` of DLMF 29.7.8. -/
 @[expose,
   dlmf 29.7.E8]
@@ -197,10 +246,21 @@ def lameTau4 (p k : ℝ) : ℝ :=
     8 * k ^ 2 * (1 + k ^ 2) ^ 3 * (49 * p ^ 6 + 1010 * p ^ 4 + 2493 * p ^ 2 + 432) +
     16 * k ^ 4 * (1 + k ^ 2) * (35 * p ^ 6 + 760 * p ^ 4 + 2043 * p ^ 2 + 378))
 
+/-- The defining formula of `lameTau4`. -/
+theorem lameTau4_def (p k : ℝ) :
+    lameTau4 p k =
+      1 / 2 ^ 16 * ((1 + k ^ 2) ^ 5 * (63 * p ^ 6 + 1260 * p ^ 4 + 2943 * p ^ 2 + 486) -
+        8 * k ^ 2 * (1 + k ^ 2) ^ 3 * (49 * p ^ 6 + 1010 * p ^ 4 + 2493 * p ^ 2 + 432) +
+        16 * k ^ 4 * (1 + k ^ 2) * (35 * p ^ 6 + 760 * p ^ 4 + 2043 * p ^ 2 + 378)) := rfl
+
 /-- The coefficients of Lamé's equation 29.2.1 in the form of `Complex.linearODEValue`
 (index `0`: coefficient of `w`, index `1`: coefficient of `w'`). -/
 @[expose]
 def lameODECoeff (h ν k : ℂ) : Fin 2 → ℂ → ℂ :=
   ![fun z => h - ν * (ν + 1) * k ^ 2 * jacobiSn z k ^ 2, fun _ => 0]
+
+/-- The defining formula of `lameODECoeff`. -/
+theorem lameODECoeff_def (h ν k : ℂ) :
+    lameODECoeff h ν k = ![fun z => h - ν * (ν + 1) * k ^ 2 * jacobiSn z k ^ 2, fun _ => 0] := rfl
 
 end DLMF.Lame

@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.Quadratic
+public import DLMF.EllipticIntegrals.AGMSequences
 import TauCeti.Analysis.SpecialFunctions.EllipticIntegral.BrentSalamin
+import DLMF.Elliptic.AGM
 
 /-!
 # Monotone arithmetic-geometric-mean approximants to pi
@@ -93,8 +95,7 @@ private lemma agm_squareRoot_integral_step_of_pos {a b : ℝ} (ha : 0 < a) (hb :
 
 /-- The one-step relation between the complete elliptic square-root and inverse-square-root
 integrals along the arithmetic-geometric-mean sequence. Andrews–Askey–Roy,
-*Special Functions*, Lemmas 3.2.9–3.2.10, pp. 136–138
-(synopsis AAR-3.2.3–3.2.11). -/
+*Special Functions*, Lemmas 3.2.9–3.2.10, pp. 136–138. -/
 theorem agm_squareRoot_integral_step (a₀ b₀ : ℝ≥0) (ha₀ : 0 < a₀) (hb₀ : 0 < b₀) (n : ℕ) :
     let a := fun j : ℕ => (agmSeqA a₀ b₀ j : ℝ)
     let b := fun j : ℕ => (agmSeqG a₀ b₀ j : ℝ)
@@ -134,8 +135,7 @@ private lemma agm_sqrt_two_one_sq :
   norm_num
 
 /-- The exact AGM evaluation of the circle constant with its convergent correction series.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.2.11, p. 139
-(synopsis AAR-3.2.3–3.2.11). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.2.11, p. 139. -/
 theorem pi_eq_agm_correction_series :
     let b₀ : ℝ≥0 := NNReal.sqrt (1 / 2)
     let c := fun n : ℕ => (agmSeqA 1 b₀ n : ℝ) ^ 2 - (agmSeqG 1 b₀ n : ℝ) ^ 2
@@ -189,8 +189,8 @@ theorem pi_eq_agm_correction_series :
   ring
 
 /-- The finite AGM correction quotients increase strictly to pi.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.2.11, p. 139
-(synopsis AAR-3.2.3–3.2.11). Their denominators remain strictly positive. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.2.11, p. 139. Their denominators remain strictly
+positive. -/
 theorem strictMono_tendsto_agm_pi_approximants :
     let b₀ : ℝ≥0 := NNReal.sqrt (1 / 2)
     let a := fun n : ℕ => (agmSeqA 1 b₀ n : ℝ)

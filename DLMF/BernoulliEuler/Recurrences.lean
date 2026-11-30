@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Properties
+public import DLMF.BernoulliEuler.Basic.Polynomials
+import DLMF.BernoulliEuler.Properties.SpecialValuesAndUmbral
+import DLMF.BernoulliEuler.Properties.DifferenceAndMultiplication
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Bernoulli and Euler numbers and polynomials: recurrence relations
@@ -178,7 +182,7 @@ private lemma binomialConv_iff_egfComplex_eq_mul (x y z : ℕ → ℂ) :
   have : (n ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   constructor
   · intro h; rw [h]
-  · intro h; exact (div_left_inj' this).mp h
+  · intro h; exact (div_left_inj₀ this).mp h
 
 /-- `(t/(eᵗ - 1)) · ((eᵗ - 1)/t) = 1` as formal power series. -/
 private lemma egfComplex_bernoulli_mul_inv_succ :

@@ -6,9 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Weierstrass.Basic.Functions
-import DLMF.Weierstrass.Basic.LatticesAndSigma
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
-import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # A logarithmic expansion of the Weierstrass sigma function

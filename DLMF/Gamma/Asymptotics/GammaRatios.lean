@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Asymptotics.ShiftedStirling
+import DLMF.Gamma.Asymptotics.ShiftedStirling
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Gamma.MellinBarnes
+import DLMF.Gamma.BetaFunction.Cosine
 
 /-!
 # Reciprocal-factorial expansion of Gamma ratios (DLMF 5.11.19)

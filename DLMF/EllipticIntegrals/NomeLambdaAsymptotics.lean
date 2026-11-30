@@ -4,11 +4,18 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.EllipticIntegrals.NomeAsymptotics
-import DLMF.Theta.Identities
+
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.EllipticIntegrals.NomeAsymptotics
 import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Tactic
+import DLMFMathlib.Analysis.Asymptotics.SparsePowerSeries
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.Identities.AdditionAndLanden
+import Carlson.Elliptic.Addition
+import DLMF.Theta.Basic.Series
+import DLMF.JacobiElliptic.Basic.ThetaShifts
 
 /-!
 # The fourth-root modulus expansion of the elliptic nome

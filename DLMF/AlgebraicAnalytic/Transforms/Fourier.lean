@@ -6,13 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Transforms.Basic
-public import Mathlib.Analysis.Fourier.Convolution
-public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+import Mathlib.Analysis.Fourier.Convolution
+import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
-public import DLMFMathlib.Analysis.Fourier.L2Compatibility
-public import DLMFMathlib.MeasureTheory.Integral.HalfLine
-public import DLMFMathlib.Analysis.Fourier.DirichletJordan
-public import DLMFMathlib.Analysis.Fourier.L1Inversion
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import DLMFMathlib.Analysis.Fourier.L2Compatibility
+import DLMFMathlib.MeasureTheory.Integral.HalfLine
+import DLMFMathlib.Analysis.Fourier.DirichletJordan
+import DLMFMathlib.Analysis.Fourier.L1Inversion
+import DLMFMathlib.Analysis.Fourier.DirichletKernel
 
 /-!
 # Fourier, Fourier cosine and Fourier sine transforms (DLMF §1.14(i)–(ii))

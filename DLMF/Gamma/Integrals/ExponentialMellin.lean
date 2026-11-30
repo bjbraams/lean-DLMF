@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.VerticalBounds
-public import Mathlib.Analysis.MellinInversion
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.MellinTransform
+import DLMF.Gamma.VerticalBounds
+import Mathlib.Analysis.MellinInversion
+import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+import DLMFMathlib.Analysis.Fourier.HorizontalStrip
 
 /-!
 # The exponential Mellin inversion integral

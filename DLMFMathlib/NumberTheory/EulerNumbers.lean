@@ -7,7 +7,8 @@ module
 
 public import DLMFMathlib.NumberTheory.EulerPolynomials
 public import Mathlib.NumberTheory.BernoulliPolynomials
-public import Mathlib.NumberTheory.ZetaValues
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.NumberTheory.ZetaValues
 
 /-!
 # Euler numbers: Bernoulli relation, generating functions and `β(2k+1)`
@@ -35,7 +36,7 @@ series of Bernoulli polynomials at `x = 1/4`. The bound on `|Eₙ|` follows by i
 the recurrence, and the `sech` series from a Cauchy product with the series of `cosh`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Symmetric
-public import DLMF.JacobiElliptic.Inverse
+public import DLMF.JacobiElliptic.Basic.Inverse
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+import DLMF.JacobiElliptic.Inverse
+import DLMF.Elliptic.SpecialValues
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+import Carlson.Elliptic.Addition
 
 /-!
 # Inverse Jacobian functions as symmetric integrals (DLMF 19.25.32–19.25.34)
@@ -44,12 +48,6 @@ open scoped Real
 namespace DLMF.EllipticIntegrals
 
 open DLMF.JacobiElliptic
-
-/-- `r^{1/2} = √r` for real `r ≥ 0`. -/
-private lemma ofReal_cpow_half_eq_sqrt {r : ℝ} (hr : 0 ≤ r) :
-    (r : ℂ) ^ (1 / 2 : ℂ) = ((√r : ℝ) : ℂ) := by
-  rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring, ← ofReal_cpow hr,
-    ← Real.sqrt_eq_rpow]
 
 /-- The substitution `s = x²/t² - 1`: for `x > 0`,
 `x R_F(1, 1 + a x², 1 + b x²) = ∫₀ˣ dt/√((1 + a t²)(1 + b t²))`. -/
@@ -115,8 +113,8 @@ private lemma mul_symmetricEllipticRF_one_eq_integral_of_pos {x a b : ℝ} (hx :
       (((x / t) ^ 2 * (1 + b * t ^ 2) : ℝ) : ℂ) := by
     simp only [hf]; push_cast; field_simp; ring
   simp only [carlsonRootProduct]
-  rw [e0, e1, e2, ofReal_cpow_half_eq_sqrt (sq_nonneg _),
-    ofReal_cpow_half_eq_sqrt (by positivity), ofReal_cpow_half_eq_sqrt (by positivity),
+  rw [e0, e1, e2, Carlson.ofReal_cpow_half (sq_nonneg _),
+    Carlson.ofReal_cpow_half (by positivity), Carlson.ofReal_cpow_half (by positivity),
     Real.sqrt_mul (sq_nonneg _), Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity),
     abs_neg, abs_of_pos (by positivity), real_smul, Real.sqrt_mul hA.le]
   have h1 : 0 < √(1 + a * t ^ 2) := Real.sqrt_pos.mpr hA
@@ -150,7 +148,7 @@ private lemma mul_symmetricEllipticRF_one_eq_integral {x a b : ℝ}
 
 /-- `(y²)^{1/2} = y` for real `y ≥ 0`. -/
 private lemma ofReal_sq_cpow_half' {y : ℝ} (hy : 0 ≤ y) : ((y ^ 2 : ℝ) : ℂ) ^ (1 / 2 : ℂ) = y := by
-  rw [ofReal_cpow_half_eq_sqrt (sq_nonneg y), Real.sqrt_sq hy]
+  rw [Carlson.ofReal_cpow_half (sq_nonneg y), Real.sqrt_sq hy]
 
 /-- The substitution `s = (t² - x²)/(1 - t²)` on `(x, 1)`: for `0 ≤ x < 1` and `1 + C ≥ 0`,
 `R_F(x², 1, 1 + C) = ∫ₓ¹ dt/√((1 - t²)(1 - x² + C(1 - t²)))`. -/
@@ -386,8 +384,8 @@ private lemma symmetricEllipticRF_sq_add_eq_integral_Ioi {x a b : ℝ} (hx : 0 �
   have e2 : ((f t : ℝ) : ℂ) + ((x ^ 2 + b : ℝ) : ℂ) = ((t ^ 2 + b : ℝ) : ℂ) := by
     simp only [hf]; push_cast; ring
   simp only [carlsonRootProduct]
-  rw [e0, e1, e2, ofReal_cpow_half_eq_sqrt (sq_nonneg t), ofReal_cpow_half_eq_sqrt hA.le,
-    ofReal_cpow_half_eq_sqrt hB.le, Real.sqrt_sq ht0.le, abs_of_pos (by positivity), real_smul,
+  rw [e0, e1, e2, Carlson.ofReal_cpow_half (sq_nonneg t), Carlson.ofReal_cpow_half hA.le,
+    Carlson.ofReal_cpow_half hB.le, Real.sqrt_sq ht0.le, abs_of_pos (by positivity), real_smul,
     Real.sqrt_mul hA.le]
   have h1 : 0 < √(t ^ 2 + a) := Real.sqrt_pos.mpr hA
   have h2 : 0 < √(t ^ 2 + b) := Real.sqrt_pos.mpr hB

@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Lerch.LogarithmicExpansion
+public import DLMF.Zeta.Basic.Hurwitz
+public import DLMF.Zeta.Basic.Polylog
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.Lerch.LogarithmicExpansion
+import DLMF.Zeta.Hurwitz.SeriesAndContinuation
 
 /-!
 # Parameter shifts of Lerch's integer logarithmic expansion
@@ -13,6 +18,11 @@ public import DLMF.Zeta.Lerch.LogarithmicExpansion
 The finite shift in the Lerch parameter extends the integer-order logarithmic expansion
 from the right half-plane. Omitting its exceptional Taylor coefficient in each exponential
 correction produces the reciprocal sum in the finite digamma shift.
+
+## Main results
+
+* `hasSum_lerchPhi_log_nat_of_right`: the integer-order logarithmic expansion for every
+  admissible parameter, obtained by finite shifts.
 -/
 
 public noncomputable section
@@ -100,7 +110,6 @@ theorem hasSum_lerchPhi_log_nat_of_right' {m : ℕ} (hm : 2 ≤ m) {z a : ℂ}
     simp only [cpow_add _ _ hz0, cpow_natCast, C]
     ring
 
-set_option linter.unusedVariables false in
 /-- A right-half-plane integer logarithmic expansion extends to every admissible Lerch
 parameter by finite shifts. The coefficient at the Hurwitz pole is omitted throughout. -/
 theorem hasSum_lerchPhi_log_nat_of_right {m : ℕ} (hm : 2 ≤ m) {z a : ℂ}

@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
 public import Mathlib.Analysis.MellinTransform
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Cubic Laplace moments and Mellin transforms
@@ -17,7 +19,7 @@ when `Re a > 0`. These formulas give absolute Mellin convergence and a uniform b
 vertical lines, as well as the corresponding formulas for the ordinary exponential kernel.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology

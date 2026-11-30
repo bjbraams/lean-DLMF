@@ -6,35 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
-import Mathlib.Tactic.Basify
-import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.Inclusion.Extension.Core.Core
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
 /-!
 # Logarithms, exponentials and powers: definitions and basic properties
@@ -95,15 +70,27 @@ namespace DLMF.Elementary
   dlmf 4.2.E25]
 def generalLogValues (z : ℂ) : Set ℂ := {w | Complex.exp w = z}
 
+/-- Membership in `generalLogValues`. -/
+theorem mem_generalLogValues (z : ℂ) {w} :
+    w ∈ generalLogValues z ↔ Complex.exp w = z := Iff.rfl
+
 /-- The closed principal logarithm, retaining both sides of the negative-axis cut. -/
 @[expose]
 def closedLogValues (z : ℂ) : Set ℂ :=
   {w | Complex.exp w = z ∧ |w.im| ≤ Real.pi}
 
+/-- Membership in `closedLogValues`. -/
+theorem mem_closedLogValues (z : ℂ) {w} :
+    w ∈ closedLogValues z ↔ Complex.exp w = z ∧ |w.im| ≤ Real.pi := Iff.rfl
+
 /-- A specified sheet of the general logarithm (4.2.6). -/
 @[expose,
   dlmf 4.2.E6]
 def logSheet (k : ℤ) (z : ℂ) : ℂ := Complex.log z + k * (2 * Real.pi * I)
+
+/-- The defining equation of `logSheet`. -/
+theorem logSheet_def (k : ℤ) (z : ℂ) :
+    logSheet k z = Complex.log z + k * (2 * Real.pi * I) := rfl
 
 /-- All general logarithms are the integer translates of the principal logarithm. -/
 @[dlmf 4.2.E6]
@@ -116,6 +103,10 @@ theorem mem_generalLogValues_iff {z w : ℂ} (hz : z ≠ 0) :
 @[expose,
   dlmf 4.2.E4]
 def logBranchCut : Set ℂ := {z | z.im = 0 ∧ z.re < 0}
+
+/-- Membership in `logBranchCut`. -/
+theorem mem_logBranchCut {z} :
+    z ∈ logBranchCut ↔ z.im = 0 ∧ z.re < 0 := Iff.rfl
 
 /-- The two closed logarithm values on the cut (4.2.7). -/
 @[dlmf 4.2.E7]
@@ -381,6 +372,10 @@ theorem log_eq_zero_iff {z : ℂ} (hz : z ≠ 0) : Complex.log z = 0 ↔ z = 1 :
   dlmf 4.2.E8]
 def complexLogb (a z : ℂ) : ℂ := Complex.log z / Complex.log a
 
+/-- The defining equation of `complexLogb`. -/
+theorem complexLogb_def (a z : ℂ) :
+    complexLogb a z = Complex.log z / Complex.log a := rfl
+
 /-- Complex change of logarithm base; both bases are nonzero and different from one. -/
 @[dlmf 4.2.E9]
 theorem complexLogb_change_base {a b z : ℂ}
@@ -394,7 +389,7 @@ theorem complexLogb_change_base {a b z : ℂ}
 @[dlmf 4.2.E10]
 theorem complexLogb_reciprocal (a b : ℂ) :
     complexLogb a b = 1 / complexLogb b a := by
-  simp [complexLogb, div_div]
+  simp [complexLogb]
 
 /-- Natural logarithms have base `exp 1` (4.2.14). -/
 @[dlmf 4.2.E14]
@@ -426,10 +421,18 @@ theorem log_eq_log_ten_mul_logb (z : ℂ) :
 def generalPowerValues (z a : ℂ) : Set ℂ :=
   {w | ∃ l ∈ generalLogValues z, w = Complex.exp (a * l)}
 
+/-- Membership in `generalPowerValues`. -/
+theorem mem_generalPowerValues (z a : ℂ) {w} :
+    w ∈ generalPowerValues z a ↔ ∃ l ∈ generalLogValues z, w = Complex.exp (a * l) := Iff.rfl
+
 /-- Closed principal powers, retaining the two cut values. -/
 @[expose]
 def closedPowerValues (z a : ℂ) : Set ℂ :=
   {w | ∃ l ∈ closedLogValues z, w = Complex.exp (a * l)}
+
+/-- Membership in `closedPowerValues`. -/
+theorem mem_closedPowerValues (z a : ℂ) {w} :
+    w ∈ closedPowerValues z a ↔ ∃ l ∈ closedLogValues z, w = Complex.exp (a * l) := Iff.rfl
 
 /-- Magnitude of a power on any logarithm sheet; this includes both closed cut values. -/
 @[dlmf 4.2.E29]

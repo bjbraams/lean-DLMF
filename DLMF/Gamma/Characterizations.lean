@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Tactic
 
 /-!
 # Gamma characterization by an asymptotic ratio
@@ -24,7 +23,7 @@ namespace DLMF.Gamma.Real
 
 /-- The gamma functional equation and its normalized translation asymptotic characterize
 Euler's gamma function without a convexity assumption. Andrews–Askey–Roy,
-*Special Functions*, Theorem 1.9.4, p. 36 (synopsis AAR-1.9.3–1.9.4). -/
+*Special Functions*, Theorem 1.9.4, p. 36. -/
 theorem eq_Gamma_of_tendsto_ratio {f : ℝ → ℝ}
     (hpos : ∀ x : ℝ, 0 < x → 0 < f x) (hone : f 1 = 1)
     (hrec : ∀ x : ℝ, 0 < x → f (x + 1) = x * f x)

@@ -8,8 +8,8 @@ module
 public import DLMF.Theta.Basic.PowerSeries
 public import DLMF.Weierstrass.Basic.Functions
 import DLMF.Weierstrass.Series
-import DLMF.Theta.Identities
 import TauCeti.Analysis.Complex.UpperHalfPlane.PeriodPair
+import DLMF.Theta.SeriesAndZeros
 
 /-!
 # Theta lattice coefficients and Weierstrass lattice sums
@@ -117,8 +117,9 @@ lemma thetaDelta_two_eq_two_eta_one {τ : ℂ} (hτ : 0 < τ.im) (H : HalfPeriod
   simp only [Int.cast_zero, zero_mul, hzero]
   ring_nf
 
-/-- The absolutely convergent lattice sums are the coefficients `δ_k` for `k > 2`. -/
-lemma G_eq_thetaDelta {τ : ℂ} (H : HalfPeriods) (h1 : H.ω₁ = 1 / 2)
+/-- For the lattice `ℤ + ℤτ` (half-periods `1/2` and `τ/2`), the absolutely convergent
+Eisenstein lattice sums `G_k = ∑_{ω ≠ 0} ω^{-k}`, `k > 2`, are the coefficients `δ_k`. -/
+lemma periodPair_G_eq_thetaDelta {τ : ℂ} (H : HalfPeriods) (h1 : H.ω₁ = 1 / 2)
     (h3 : H.ω₃ = τ / 2) {k : ℕ} (hk : 2 < k) : H.periodPair.G k = thetaDelta k τ := by
   let L := H.periodPair
   let e : ℤ × ℤ ≃ L.lattice :=
@@ -146,6 +147,8 @@ lemma G_eq_thetaDelta {τ : ℂ} (H : HalfPeriods) (h1 : H.ω₁ = 1 / 2)
   · rcases h0 with ⟨rfl, rfl⟩
     simp [show k ≠ 0 by omega]
   · simp only [h0, ite_false, zpow_neg, zpow_natCast]
+
+@[deprecated (since := "2026-11-28")] alias G_eq_thetaDelta := periodPair_G_eq_thetaDelta
 
 /-- Shifted absolutely convergent lattice sums give the Weierstrass Taylor coefficients. -/
 lemma sumInvPow_eq_shifted_lattice {τ : ℂ} (H : HalfPeriods) (h1 : H.ω₁ = 1 / 2)

@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.Basic.Definitions
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Tactic.NormNum.BigOperators
 
 /-!
 # Polynomial identities for Jacobi four-point determinants

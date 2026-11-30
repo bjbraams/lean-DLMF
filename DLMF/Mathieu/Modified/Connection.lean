@@ -5,8 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Modified.CrossConnection
+public import DLMF.Mathieu.Modified.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMFMathlib.Analysis.Calculus.Deriv.Parity
+import DLMF.Mathieu.Modified.CrossConnection.RadialAndMonodromy
+import DLMF.Mathieu.Modified.Properties
+import DLMF.Mathieu.Modified.Equation
+import DLMF.Mathieu.Modified.Wronskians
+import DLMF.Mathieu.Modified.BesselSeries
+import DLMF.Mathieu.Noninteger.Fourier
+import DLMF.Mathieu.Noninteger.Eigenfunctions
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
 
 /-!
 # Modified Mathieu functions: connection formulas (DLMF §28.22)
@@ -113,7 +124,7 @@ theorem radialMathieu_two_zero (m : ℕ) {h : ℝ} (hh : 0 < h) :
     have v1 := congrFun e1 0
     simp only [mul_zero] at v1
     rw [ODE.wronskian, e1, d1.deriv, v1] at hW
-    simp only [mul_zero, zero_mul, sub_zero] at hW
+    simp only [mul_zero, sub_zero] at hW
     change deriv (fun z => modMathieuM 2 (m : ℂ) z h) 0 = _
     have hc : mathieuCe m 0 (h ^ 2) ≠ 0 := by
       rintro hc; rw [hc] at hW; simp at hW; exact div_ne_zero two_ne_zero hπ hW.symm
@@ -217,7 +228,7 @@ theorem mathieuFe_ge_zero_eq_joinG (m : ℕ) {h : ℝ} (hh : 0 < h) :
     have v1 := congrFun e1 0
     simp only [mul_zero] at v1
     rw [ODE.wronskian, e1, e2, d1.deriv, d2.deriv, v1] at hW
-    simp only [mul_zero, zero_mul, sub_zero, zero_add] at hW
+    simp only [mul_zero, sub_zero, zero_add] at hW
     have hA : A ≠ 0 := by
       rintro hA; rw [hA] at hW; simp at hW; exact div_ne_zero two_ne_zero hπ hW.symm
     have hK : K ≠ 0 := by

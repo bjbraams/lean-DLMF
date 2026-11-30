@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Calculus.OrthogonalCoordinates
 public import TauCeti.Analysis.Calculus.CoordinateDeriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
 
 /-!
 # Explicit cylindrical and spheroidal coordinate Laplacians
@@ -17,14 +16,14 @@ The coordinate derivatives use TauCeti's canonical Euclidean-coordinate API,
 and the Cartesian Laplacian is Mathlib's `Laplacian.laplacian`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Set TauCeti Laplacian
 open scoped Real
 namespace EuclideanSpace
 
 /-- Elliptic cylinder coordinates, with positive focal distance `c` on the regular chart,
-Temme §10.2.3, synopsis TEM-10-04. -/
-def ellipticCylinderCoordinates (c : ℝ) (q : EuclideanSpace ℝ (Fin 3)) :
+Temme §10.2.3. -/
+@[expose] def ellipticCylinderCoordinates (c : ℝ) (q : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![c * Real.cosh (q 0) * Real.cos (q 1),
     c * Real.sinh (q 0) * Real.sin (q 1), q 2]
@@ -36,8 +35,8 @@ theorem ellipticCylinderCoordinates_def (c : ℝ) (q : EuclideanSpace ℝ (Fin 3
         c * Real.sinh (q 0) * Real.sin (q 1), q 2] := rfl
 
 /-- Parabolic cylinder coordinates, regular away from the focal axis,
-Temme §10.2.4, synopsis TEM-10-04. -/
-def parabolicCylinderCoordinates (q : EuclideanSpace ℝ (Fin 3)) :
+Temme §10.2.4. -/
+@[expose] def parabolicCylinderCoordinates (q : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![((q 0) ^ 2 - (q 1) ^ 2) / 2, q 0 * q 1, q 2]
 
@@ -47,8 +46,8 @@ theorem parabolicCylinderCoordinates_def (q : EuclideanSpace ℝ (Fin 3)) :
       WithLp.toLp 2 ![((q 0) ^ 2 - (q 1) ^ 2) / 2, q 0 * q 1, q 2] := rfl
 
 /-- Oblate spheroidal coordinates with focal radius `c`, regular for `ξ>0`, `|η|<1`,
-Temme §10.2.5, synopsis TEM-10-05. -/
-def oblateSpheroidalCoordinates (c : ℝ) (q : EuclideanSpace ℝ (Fin 3)) :
+Temme §10.2.5. -/
+@[expose] def oblateSpheroidalCoordinates (c : ℝ) (q : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![c * Real.sqrt ((1 + (q 0) ^ 2) * (1 - (q 1) ^ 2)) * Real.cos (q 2),
     c * Real.sqrt ((1 + (q 0) ^ 2) * (1 - (q 1) ^ 2)) * Real.sin (q 2), c * q 0 * q 1]
@@ -59,8 +58,8 @@ theorem oblateSpheroidalCoordinates_def (c : ℝ) (q : EuclideanSpace ℝ (Fin 3
       WithLp.toLp 2 ![c * Real.sqrt ((1 + (q 0) ^ 2) * (1 - (q 1) ^ 2)) * Real.cos (q 2),
         c * Real.sqrt ((1 + (q 0) ^ 2) * (1 - (q 1) ^ 2)) * Real.sin (q 2), c * q 0 * q 1] := rfl
 
-/-- The cylindrical-coordinate Laplacian off the axis, Temme §10.2.1,
-synopsis TEM-10-02. -/
+/-- The cylindrical-coordinate Laplacian off the axis, Temme §10.2.1.
+-/
 theorem laplacian_cylindricalCoordinates
     (u : EuclideanSpace ℝ (Fin 3) → ℂ) (q : EuclideanSpace ℝ (Fin 3))
     (hq : 0 < q 0)
@@ -75,7 +74,7 @@ theorem laplacian_cylindricalCoordinates
   sorry
 
 /-- The spherical-coordinate Laplacian away from the polar axes,
-Temme §10.2.2, synopsis TEM-10-03. -/
+Temme §10.2.2. -/
 theorem laplacian_sphericalCoordinates
     (u : EuclideanSpace ℝ (Fin 3) → ℂ) (q : EuclideanSpace ℝ (Fin 3))
     (hr : 0 < q 0) (hθ : q 1 ∈ Ioo (0 : ℝ) Real.pi)
@@ -93,7 +92,7 @@ theorem laplacian_sphericalCoordinates
           coordinateDeriv [2, 2] U q / (Real.sin (q 1) : ℂ) ^ 2) / (q 0 : ℂ) ^ 2 := by
   sorry
 
-/-- The elliptic-cylinder Laplacian, Temme §10.2.3, synopsis TEM-10-04. -/
+/-- The elliptic-cylinder Laplacian, Temme §10.2.3. -/
 theorem laplacian_ellipticCylinderCoordinates {c : ℝ} (hc : 0 < c)
     (u : EuclideanSpace ℝ (Fin 3) → ℂ) (q : EuclideanSpace ℝ (Fin 3))
     (hq : 0 < Real.sinh (q 0) ^ 2 + Real.sin (q 1) ^ 2)
@@ -105,7 +104,7 @@ theorem laplacian_ellipticCylinderCoordinates {c : ℝ} (hc : 0 < c)
           coordinateDeriv [2, 2] U q := by
   sorry
 
-/-- The parabolic-cylinder Laplacian, Temme §10.2.4, synopsis TEM-10-04. -/
+/-- The parabolic-cylinder Laplacian, Temme §10.2.4. -/
 theorem laplacian_parabolicCylinderCoordinates
     (u : EuclideanSpace ℝ (Fin 3) → ℂ) (q : EuclideanSpace ℝ (Fin 3))
     (hq : 0 < (q 0) ^ 2 + (q 1) ^ 2)
@@ -117,7 +116,7 @@ theorem laplacian_parabolicCylinderCoordinates
   sorry
 
 /-- The oblate-spheroidal Laplacian on its regular chart,
-Temme §10.2.5, synopsis TEM-10-05. -/
+Temme §10.2.5. -/
 theorem laplacian_oblateSpheroidalCoordinates {c : ℝ} (hc : 0 < c)
     (u : EuclideanSpace ℝ (Fin 3) → ℂ) (q : EuclideanSpace ℝ (Fin 3))
     (hξ : 0 < q 0) (hη : q 1 ∈ Ioo (-1 : ℝ) 1)

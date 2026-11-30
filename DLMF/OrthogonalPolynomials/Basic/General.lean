@@ -6,8 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Algebra.Polynomial.Sequence
-public import Mathlib.MeasureTheory.Function.L2Space
-public import Mathlib.Topology.Algebra.Polynomial
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Orthogonal polynomials with respect to a measure
@@ -24,6 +26,7 @@ square integrable, the three-term recurrence and the Christoffel–Darboux formu
 
 ## Main results
 
+* `IsOrthogonalPolynomials.isFiniteMeasure`: an orthogonality measure is finite.
 * `IsOrthogonalPolynomials.expansion`: the finite orthogonal expansion of a polynomial.
 * `IsOrthogonalPolynomials.memLp_eval`,
   `IsOrthogonalPolynomials.integral_mul_eq_zero_of_degree_lt`: polynomials are square
@@ -57,6 +60,16 @@ def IsOrthogonalPolynomials (μ : Measure ℝ) (p : ℕ → ℝ[X]) : Prop :=
     (∀ n, 0 < ∫ x, (p n).eval x ^ 2 ∂μ) ∧
     ∀ m n, m ≠ n → ∫ x, (p m).eval x * (p n).eval x ∂μ = 0
 
+/-- The defining conditions of `IsOrthogonalPolynomials`: exact degrees, square integrability,
+positive squared norms and pairwise orthogonality. -/
+theorem isOrthogonalPolynomials_iff {μ : Measure ℝ} {p : ℕ → ℝ[X]} :
+    IsOrthogonalPolynomials μ p ↔
+      (∀ n, (p n).natDegree = n) ∧
+        (∀ n, Integrable (fun x => (p n).eval x ^ 2) μ) ∧
+        (∀ n, 0 < ∫ x, (p n).eval x ^ 2 ∂μ) ∧
+        ∀ m n, m ≠ n → ∫ x, (p m).eval x * (p n).eval x ∂μ = 0 :=
+  Iff.rfl
+
 namespace IsOrthogonalPolynomials
 
 variable {μ : Measure ℝ} {p : ℕ → ℝ[X]} (h : IsOrthogonalPolynomials μ p)
@@ -68,6 +81,17 @@ theorem ne_zero (n : ℕ) : p n ≠ 0 := by
   intro hz
   have := h.2.2.1 n
   simp [hz] at this
+
+/-- A measure with a sequence of orthogonal polynomials is finite: `p 0` is a nonzero constant
+whose square is integrable. -/
+theorem isFiniteMeasure : IsFiniteMeasure μ := by
+  have h0 := h.2.1 0
+  obtain ⟨c, hc⟩ : ∃ c, p 0 = C c := ⟨(p 0).coeff 0, eq_C_of_natDegree_eq_zero (h.1 0)⟩
+  have hc0 : c ≠ 0 := by
+    rintro rfl
+    exact h.ne_zero 0 (by simp [hc])
+  simp only [hc, eval_C] at h0
+  exact (integrable_const_iff_isFiniteMeasure (pow_ne_zero 2 hc0)).mp h0
 
 /-- The polynomial basis supplied by the exact degrees and positive squared norms. -/
 @[expose]

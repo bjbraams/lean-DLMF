@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.ModulusPhase.ReciprocalExpansions
+public import DLMF.Airy.ModulusPhase.Representations
+public import DLMF.Airy.ModulusPhase.ModulusPhaseCoefficients
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Airy.ModulusPhase.ReciprocalExpansions
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Airy.ModulusPhase.Nicholson
+import DLMF.Airy.ModulusTools
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Asymptotic expansions of Airy phases

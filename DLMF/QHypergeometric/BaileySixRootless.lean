@@ -6,7 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.BaileySixKernel
-public import DLMF.QHypergeometric.FiniteBilateralTransformations
+import DLMF.QHypergeometric.FiniteBilateralTransformations
+import DLMF.QHypergeometric.SearsTransformation
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Reflection and clearing of the root-free six-psi-six kernel
@@ -28,11 +32,20 @@ namespace DLMF.QHypergeometric.BaileySixSummation
 @[expose]
 def integerFactor (a q : ℂ) (n : ℤ) : ℂ := (1 - a * q ^ (2 * n)) / (1 - a)
 
+/-- The defining formula of `integerFactor`. -/
+theorem integerFactor_def (a q : ℂ) (n : ℤ) :
+    integerFactor a q n = (1 - a * q ^ (2 * n)) / (1 - a) := rfl
+
 /-- The root-free bilateral term, before clearing its four lower products. -/
 @[expose]
 def rootlessTerm (a b c d q x : ℂ) (n : ℤ) : ℂ :=
   integerFactor a q n * qPsiTerm [b, c, d, 1 / x]
     [a * q / b, a * q / c, a * q / d, a * q * x] q (scale a b c d q * x) n
+
+/-- The defining formula of `rootlessTerm`. -/
+theorem rootlessTerm_def (a b c d q x : ℂ) (n : ℤ) :
+    rootlessTerm a b c d q x n = integerFactor a q n * qPsiTerm [b, c, d, 1 / x]
+        [a * q / b, a * q / c, a * q / d, a * q * x] q (scale a b c d q * x) n := rfl
 
 /-- The integer and natural central factors agree at nonnegative indices. -/
 lemma integerFactor_natCast (a q : ℂ) (n : ℕ) :
@@ -211,6 +224,14 @@ def ramanujanTerm (a b c d q x : ℂ) (n : ℤ) : ℂ :=
     RamanujanPsi.term (1 / x) q (scale a b c d q * x) (a * q * x) n *
     qPochhammerInf (q / b) q * qPochhammerInf (q / c) q * qPochhammerInf (q / d) q *
     qPochhammerInf (q * x) q * qPochhammerInf (scale a b c d q * x) q
+
+/-- The defining formula of `ramanujanTerm`. -/
+theorem ramanujanTerm_def (a b c d q x : ℂ) (n : ℤ) :
+    ramanujanTerm a b c d q x n = integerFactor a q n * RamanujanPsi.term b q 1 (a * q / b) n *
+        RamanujanPsi.term c q 1 (a * q / c) n * RamanujanPsi.term d q 1 (a * q / d) n *
+        RamanujanPsi.term (1 / x) q (scale a b c d q * x) (a * q * x) n *
+        qPochhammerInf (q / b) q * qPochhammerInf (q / c) q * qPochhammerInf (q / d) q *
+        qPochhammerInf (q * x) q * qPochhammerInf (scale a b c d q * x) q := rfl
 
 /-- The lower products clear the root-free integer term without losing shifted zeros. -/
 lemma denominator_mul_rootlessTerm_eq_ramanujanTerm {a b c d q x : ℂ}

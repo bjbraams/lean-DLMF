@@ -12,6 +12,16 @@ public import DLMF.Selberg.Applications
 
 Andrews, Askey and Roy, *Special Functions*, Theorem 8.11.2 and its induction,
 pp. 435–439. Character powers use `MulChar`'s zero-extension convention.
+
+## Main definitions
+
+* `finiteFieldSelbergSum`: the sum over monic polynomials of degree `n` over `F` of
+  `χ((-1)^{na} f(0)^a f(1)^b D(f)^c) χ^{(q-1)/2}(D(f))`, `D(f)` the discriminant (AAR (8.11.7)).
+
+## Main results
+
+* `finiteFieldSelbergSum_succ`: the recurrence lowering `n + 1` to `n` (AAR Theorem 8.11.2),
+  admitted.
 -/
 
 public noncomputable section
@@ -19,8 +29,7 @@ public noncomputable section
 namespace DLMF.Selberg
 
 /-- The monic-polynomial finite-field Selberg sum. Andrews–Askey–Roy,
-*Special Functions*, equation (8.11.7), pp. 435–439
-(synopsis AAR-8.10.4–8.11.2). -/
+*Special Functions*, equation (8.11.7), pp. 435–439. -/
 @[expose]
 def finiteFieldSelbergSum {F : Type*} [Field F] [Fintype F]
     (χ : MulChar F ℂ) (n a b c : ℕ) : ℂ :=
@@ -39,8 +48,8 @@ theorem finiteFieldSelbergSum_def {F : Type*} [Field F] [Fintype F]
           (χ ^ ((Fintype.card F - 1) / 2)) f.discr := rfl
 
 /-- The dimension-lowering recurrence for the finite-field Selberg sum.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.11.2, pp. 435–439
-(synopsis AAR-8.10.4–8.11.2). All exponent regularity conditions are retained. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.11.2, pp. 435–439. All exponent regularity
+conditions are retained. -/
 theorem finiteFieldSelbergSum_succ {F : Type*} [Field F] [Fintype F]
     (χ : MulChar F ℂ) (ψ : AddChar F ℂ)
     (hχ : orderOf χ = Fintype.card F - 1) (hψ : ψ.IsPrimitive)

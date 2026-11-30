@@ -5,9 +5,14 @@ Authors: Bastiaan J Braams
   -/
 module
 
-public import Mathlib.Algebra.Field.Basic
 public import Mathlib.Algebra.CharZero.Defs
-import Mathlib.Tactic
+public import Mathlib.Algebra.Field.Defs
+public import Mathlib.Algebra.Group.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.FieldSimp
+public import Mathlib.Algebra.Field.Basic
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Module
 
 /-!
 # Algebraic certificates for mixed three-point Jacobi identities
@@ -19,8 +24,8 @@ zero with the stated nonzero denominators.
 
 ## Main results
 
-* `MixedCyclicAlgebra.scdd_three`: the `sn cn dn dn` identity.
-* `MixedCyclicAlgebra.sdcc_three`: the `sn dn cn cn` identity.
+* `MixedCyclicAlgebra.sum_s_mul_c_mul_d_mul_d`: the `sn cn dn dn` identity.
+* `MixedCyclicAlgebra.sum_s_mul_d_mul_c_mul_c`: the `sn dn cn cn` identity.
 -/
 
 public noncomputable section
@@ -44,7 +49,7 @@ private theorem division_cosine_mul {K : Type*} [Field K] [CharZero K] {k sa ca 
   linear_combination hbase - hsq
 
 /-- The two shift sums and products reduce to polynomials in `sn(u)²` and the division point. -/
-private theorem shifted_polynomials {K : Type*} [Field K] [CharZero K]
+private theorem shifted_polynomials {K : Type*} [Field K]
     {x b r A m C F D : K} (hb : b * (1 + r) = r) (hr : 1 + r ≠ 0)
     (hA : A = 1 - b ^ 2) (hA0 : A ≠ 0) (hm : m * A = 1 - r ^ 2)
     (hC : C = 1 - x) (hF : F = 1 - m * x) (hD : D = 1 - (1 - r ^ 2) * x) :
@@ -72,7 +77,7 @@ private theorem shifted_polynomials {K : Type*} [Field K] [CharZero K]
 
 /-- The rank-four mixed cyclic identity follows algebraically from the Jacobi
 quadratic relations and the three-division relations, over any characteristic-zero field. -/
-theorem scdd_three {K : Type*} [Field K] [CharZero K]
+theorem sum_s_mul_c_mul_d_mul_d {K : Type*} [Field K] [CharZero K]
     (k s c d sa ca κ : K)
     (h1 : s ^ 2 + c ^ 2 = 1) (h2 : k ^ 2 * s ^ 2 + d ^ 2 = 1)
     (ha1 : sa ^ 2 + ca ^ 2 = 1) (ha2 : k ^ 2 * sa ^ 2 + κ ^ 2 = 1)
@@ -114,7 +119,7 @@ theorem scdd_three {K : Type*} [Field K] [CharZero K]
 
 /-- The rank-four mixed cyclic identity follows algebraically from the Jacobi
 quadratic relations and the three-division relations, over any characteristic-zero field. -/
-theorem sdcc_three {K : Type*} [Field K] [CharZero K]
+theorem sum_s_mul_d_mul_c_mul_c {K : Type*} [Field K] [CharZero K]
     (k s c d sa ca κ : K)
     (h1 : s ^ 2 + c ^ 2 = 1) (h2 : k ^ 2 * s ^ 2 + d ^ 2 = 1)
     (ha1 : sa ^ 2 + ca ^ 2 = 1) (ha2 : k ^ 2 * sa ^ 2 + κ ^ 2 = 1)

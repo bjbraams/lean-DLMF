@@ -5,15 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Constructions
+import Mathlib.Analysis.Analytic.Constructions
 public import Mathlib.RingTheory.PowerSeries.Log
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Analytic.Basic
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
 import TauCeti.RingTheory.PowerSeries.Log
-import Mathlib.Tactic.LinearCombination
-import TauCeti.RingTheory.PowerSeries.Substitution
 
 /-!
 # Analytic families of formal power-series coefficients

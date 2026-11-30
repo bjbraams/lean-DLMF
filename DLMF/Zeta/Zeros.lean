@@ -6,9 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Analytic.Order
-public import DLMF.Zeta.Basic.RiemannProperties
-public import Mathlib.NumberTheory.LSeries.HardyZ
-public import Mathlib.NumberTheory.LSeries.ZetaZeros
+public import DLMF.Zeta.Basic.Riemann
+import DLMF.Zeta.Basic.RiemannProperties
+import Mathlib.NumberTheory.LSeries.ZetaZeros
 
 /-!
 # Zeros of the Riemann zeta function (DLMF §25.10)
@@ -158,6 +158,11 @@ theorem riemannZeta_one_sub_eq_zero_iff {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re <
 def criticalStripZeros : Set ℂ :=
   {ρ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1}
 
+/-- Membership in the set of zeros of `ζ` in the open critical strip. -/
+theorem mem_criticalStripZeros_iff {ρ : ℂ} :
+    ρ ∈ criticalStripZeros ↔ riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 :=
+  Iff.rfl
+
 /-- DLMF §25.10(i) (Hardy's theorem): `Z(t)` changes sign infinitely often as `t → ∞`. -/
 @[dlmf 25.10.i]
 theorem riemannSiegelZ_sign_changes (T : ℝ) :
@@ -198,6 +203,11 @@ theorem criticalStripZeros_infinite : criticalStripZeros.Infinite := by
 def criticalStripZerosBelow (T : ℝ) : Set ℂ :=
   {ρ | ρ ∈ criticalStripZeros ∧ 0 < ρ.im ∧ ρ.im < T}
 
+/-- Membership in the set of critical-strip zeros with `0 < Im ρ < T`. -/
+theorem mem_criticalStripZerosBelow_iff {T : ℝ} {ρ : ℂ} :
+    ρ ∈ criticalStripZerosBelow T ↔ ρ ∈ criticalStripZeros ∧ 0 < ρ.im ∧ ρ.im < T :=
+  Iff.rfl
+
 /-- DLMF §25.10(ii): there are only finitely many zeros in the critical strip with `0 < t < T`. -/
 theorem finite_criticalStripZerosBelow (T : ℝ) : (criticalStripZerosBelow T).Finite := by
   have hK : IsCompact (Metric.closedBall (0 : ℂ) (1 + |T|)) := isCompact_closedBall _ _
@@ -215,12 +225,24 @@ counted with multiplicity. -/
 def riemannZeroCount (T : ℝ) : ℕ :=
   ∑ᶠ ρ ∈ criticalStripZerosBelow T, analyticOrderNatAt riemannZeta ρ
 
+/-- The defining formula of `riemannZeroCount`. -/
+theorem riemannZeroCount_def (T : ℝ) :
+    riemannZeroCount T =
+      ∑ᶠ ρ ∈ criticalStripZerosBelow T, analyticOrderNatAt riemannZeta ρ :=
+  rfl
+
 /-- The number of zeros of `ζ` on the critical line with `0 < t < T`, counted with
 multiplicity. -/
 @[expose,
   dlmf 25.10.ii]
 def criticalLineZeroCount (T : ℝ) : ℕ :=
   ∑ᶠ ρ ∈ {ρ | ρ ∈ criticalStripZerosBelow T ∧ ρ.re = 1 / 2}, analyticOrderNatAt riemannZeta ρ
+
+/-- The defining formula of `criticalLineZeroCount`. -/
+theorem criticalLineZeroCount_def (T : ℝ) :
+    criticalLineZeroCount T =
+      ∑ᶠ ρ ∈ {ρ | ρ ∈ criticalStripZerosBelow T ∧ ρ.re = 1 / 2}, analyticOrderNatAt riemannZeta ρ :=
+  rfl
 
 /-- DLMF 25.10.3: the remainder `R(t) = Z(t) - 2 ∑_{n=1}^{m} cos(θ(t) - t ln n)/√n`,
 `m = ⌊√(t/(2π))⌋`, of the Riemann–Siegel formula (`Z` is real, so its real part is taken). -/
@@ -229,6 +251,13 @@ def criticalLineZeroCount (T : ℝ) : ℕ :=
 def riemannSiegelRemainder (t : ℝ) : ℝ :=
   (riemannSiegelZ t).re - 2 * ∑ n ∈ Icc 1 ⌊√(t / (2 * π))⌋₊,
     Real.cos (riemannSiegelTheta t - t * Real.log n) / √n
+
+/-- The defining formula of `riemannSiegelRemainder`. -/
+theorem riemannSiegelRemainder_def (t : ℝ) :
+    riemannSiegelRemainder t =
+    (riemannSiegelZ t).re - 2 * ∑ n ∈ Icc 1 ⌊√(t / (2 * π))⌋₊,
+        Real.cos (riemannSiegelTheta t - t * Real.log n) / √n :=
+  rfl
 
 /-- DLMF 25.10.3 (Riemann–Siegel formula): `R(t) = O(t^{-1/4})` as `t → ∞`. -/
 @[dlmf 25.10.E3]

@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # Jordan alternatives for an invertible matrix of order two
@@ -19,7 +17,7 @@ nilpotent Jordan-chain bases; the statement below records the explicit
 order-two matrix alternatives.
 -/
 
-@[expose] public section
+public section
 namespace Matrix
 
 /-- An invertible matrix of order two over an algebraically closed field is similar

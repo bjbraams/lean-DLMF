@@ -5,7 +5,6 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 /-!
@@ -18,12 +17,14 @@ public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 * `pi_mul_inv_Gamma_mul_inv_Gamma_one_sub`: `π / (Γ(s) Γ(1-s)) = sin (π s)`
   for every `s`, including the poles.
 * `div_Gamma_add_one`: `s / Γ(s+1) = Γ(s)⁻¹` for every `s`, including the poles.
-* `analyticAt_Gamma`: `Γ` is analytic off the nonpositive integers.
 * `hasSum_regularizedHGFun_empty_singleton`: the everywhere convergent series of the
   regularized `₀F₁`.
+
+Analyticity of `Γ` off the nonpositive integers, `Complex.analyticAt_Gamma`, comes from TauCeti
+(`TauCeti.Analysis.SpecialFunctions.Gamma.Order`) and is re-exported here.
 -/
 
-@[expose] public section
+public section
 open scoped Real Nat
 
 namespace Complex
@@ -66,24 +67,6 @@ theorem div_Gamma_add_one (s : ℂ) : s / Gamma (s + 1) = (Gamma s)⁻¹ := by
   rcases eq_or_ne s 0 with rfl | hs
   · simp
   · rw [Gamma_add_one s hs, div_mul_cancel_left₀ hs]
-
-/-- `Γ` is complex analytic at every point that is not a nonpositive integer. -/
-theorem analyticAt_Gamma {s : ℂ} (hs : ∀ m : ℕ, s ≠ -(m : ℂ)) : AnalyticAt ℂ Gamma s := by
-  have hU : IsOpen {s : ℂ | ∀ m : ℕ, s ≠ -m} := by
-    have hc : IsClosed (Set.range fun m : ℕ => -(m : ℂ)) := by
-      have h1 : IsClosed (Set.range ((↑) : ℕ → ℝ)) := Nat.isClosedEmbedding_coe_real.isClosed_range
-      have h2 : IsClosed (((↑) : ℝ → ℂ) '' Set.range ((↑) : ℕ → ℝ)) :=
-        Complex.isometry_ofReal.isClosedEmbedding.isClosedMap _ h1
-      convert h2.preimage (continuous_neg (G := ℂ)) using 1
-      ext a
-      simp only [Set.mem_range, Set.mem_preimage, Set.mem_image, exists_exists_eq_and]
-      exact ⟨fun ⟨m, hm⟩ => ⟨m, by rw [← hm]; push_cast; ring⟩,
-        fun ⟨m, hm⟩ => ⟨m, by push_cast at hm; linear_combination -hm⟩⟩
-    convert hc.isOpen_compl using 1
-    ext a
-    simp [eq_comm]
-  exact DifferentiableOn.analyticAt
-    (fun w hw => (differentiableAt_Gamma w hw).differentiableWithinAt) (hU.mem_nhds hs)
 
 /-- The regularized `₀F₁(;c;w)` is the everywhere convergent series
 `∑ wᵏ / (k! Γ(c + k))`. -/

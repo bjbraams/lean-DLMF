@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic.SeriesProperties
-public import DLMF.QSeries.QBinomial
-public import DLMF.QSeries.RamanujanPsi
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.RamanujanPsi
 public import Mathlib.NumberTheory.ModularForms.JacobiTheta.OneVariable
+public import DLMF.QSeries.Basic.Series
+public import DLMF.QSeries.Basic.Calculus
+import DLMF.QSeries.Pochhammer
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Triple product, Ramanujan's `₁ψ₁`, basic hypergeometric series and `q`-beta (AAR §§10.4–10.12)

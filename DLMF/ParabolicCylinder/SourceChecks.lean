@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.ParabolicCylinder
-public import Mathlib.Analysis.PSeries
+public import DLMF.ParabolicCylinder.Basic.Functions
+public import DLMF.Confluent.Basic.ErrorFunctions
+import Mathlib.Analysis.PSeries
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import DLMF.ErrorFunctions.Basic.Properties
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Source discrepancies in the parabolic cylinder addition formulas

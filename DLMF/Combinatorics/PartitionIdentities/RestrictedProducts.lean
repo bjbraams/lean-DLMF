@@ -6,14 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.Basic.Partitions
-public import DLMF.Combinatorics.RestrictedPartitions
-public import DLMF.Bessel.RegularizedSeries
-public import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
-public import DLMF.QSeries.QExponential
-public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
-public import Mathlib.RingTheory.PowerSeries.Expand
-public import DLMF.Combinatorics.Staircase
-public import DLMF.Bailey
+public import DLMF.QSeries.Basic.Calculus
+public import DLMF.QSeries.Basic.Pochhammer
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
 # Generating products for restricted partitions (DLMF §26.10(i)–(ii))
@@ -51,7 +52,7 @@ noncomputable section
 
 open Finset Filter Asymptotics
 
-open DLMF.QSeries DLMF.Partitions
+open DLMF.QSeries
 
 namespace DLMF.Combinatorics
 

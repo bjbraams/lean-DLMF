@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Painleve.Backlund
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Rational solutions of Painlevé II
@@ -50,9 +51,17 @@ namespace DLMF.Painleve
 @[expose]
 def rationalFn (p q : ℂ[X]) (x : ℂ) : ℂ := p.eval x / q.eval x
 
+/-- The defining equation of `rationalFn`. -/
+theorem rationalFn_def (p q : ℂ[X]) (x : ℂ) :
+    rationalFn p q x = p.eval x / q.eval x := rfl
+
 /-- The regular set of a polynomial quotient. -/
 @[expose]
 def polynomialDomain (q : ℂ[X]) : Set ℂ := {x | q.eval x ≠ 0}
+
+/-- Membership in `polynomialDomain`. -/
+theorem mem_polynomialDomain (q : ℂ[X]) {x} :
+    x ∈ polynomialDomain q ↔ q.eval x ≠ 0 := Iff.rfl
 
 /-- A polynomial quotient is regular on an open set. -/
 theorem isOpen_polynomialDomain (q : ℂ[X]) : IsOpen (polynomialDomain q) :=
@@ -77,6 +86,11 @@ theorem hasDerivAt_rationalFn (p q : ℂ[X]) {x : ℂ} (hx : q.eval x ≠ 0) :
 @[expose]
 def rationalStepDenom (p q : ℂ[X]) : ℂ[X] :=
   X * q ^ 2 + C 2 * p ^ 2 - C 2 * p.derivative * q + C 2 * p * q.derivative
+
+/-- The defining equation of `rationalStepDenom`. -/
+theorem rationalStepDenom_def (p q : ℂ[X]) :
+    rationalStepDenom p q = X * q ^ 2 + C 2 * p ^ 2 - C 2 * p.derivative * q + C 2 * p *
+        q.derivative := rfl
 
 /-- Clearing the denominator in the upward Bäcklund transformation. -/
 theorem backlundDenom_neg_rationalFn (p q : ℂ[X]) {x : ℂ} (hx : q.eval x ≠ 0) :

@@ -5,9 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Noninteger.Fourier
-public import DLMF.Mathieu.ContinuedFractionTails
-public import DLMF.Mathieu.SecondSolutions
+public import DLMF.Mathieu.Noninteger.Basic
+public import DLMF.Mathieu.Basic.ContinuedFractions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Noninteger.Fourier
+import DLMF.Mathieu.ContinuedFractionTails
+import DLMF.Mathieu.Noninteger.Properties
+import DLMF.Mathieu.Noninteger.Eigenfunctions
+import DLMF.Mathieu.Noninteger.ExpSeries
+import DLMF.Mathieu.SecondSolutions.Ince
+import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Mathieu.Properties.Spectra
+import DLMF.Mathieu.Properties.BasicSolutions
+import DLMF.Elementary.Trigonometric.InverseBranches
+import DLMF.Mathieu.Basic.Floquet
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
 
 /-!
 # Mathieu functions of noninteger order: expansions, asymptotics, stability

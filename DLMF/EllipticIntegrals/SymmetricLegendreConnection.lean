@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Symmetric
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import DLMF.EllipticIntegrals.SymmetricBounds
+import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Integral identities among `R_F`, `R_D`, `R_G` (DLMF §19.21(ii)), at the integral level
@@ -155,9 +159,8 @@ abbrev linearDivSqrtProductDeriv (t u v w x y z α β : ℂ) : ℂ :=
       (-((u / (2 * (t + x)) * v + u * (v / (2 * (t + y)))) * w + u * v * (w / (2 * (t + z)))) /
         (u * v * w) ^ 2)
 
-/-- Identity under the stated parameter and domain assumptions: `(3 / 2) * (x * (u * v * w * (t +
-x))⁻¹ + y * (u * v * w * (t + y))⁻¹ + z * (u * v * w * (t + z))⁻¹ - (u * v * w)⁻¹) =
-linearDivSqrtProductDeriv t u v w x y z 3 0`. -/
+/-- With `u² = t + x`, `v² = t + y`, `w² = t + z` and `s = uvw`, the derivative in `t` of `3t/s`
+is `(3/2)(x/(s(t + x)) + y/(s(t + y)) + z/(s(t + z)) - 1/s)`. -/
 private lemma linearDivSqrtProductDeriv_three_zero (t u v w x y z : ℂ) (hu : u ^ 2 = t + x)
     (hv : v ^ 2 = t + y)
     (hw : w ^ 2 = t + z) (hu0 : u ≠ 0) (hv0 : v ≠ 0) (hw0 : w ≠ 0) :
@@ -171,9 +174,8 @@ private lemma linearDivSqrtProductDeriv_three_zero (t u v w x y z : ℂ) (hu : u
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `(3 / 2) * ((u * v * w * (t +
-x))⁻¹ + (u * v * w * (t + y))⁻¹ + (u * v * w * (t + z))⁻¹) = linearDivSqrtProductDeriv t u v w x y z
-0 (-3)`. -/
+/-- With `u² = t + x`, `v² = t + y`, `w² = t + z` and `s = uvw`, the derivative in `t` of `-3/s`
+is `(3/2)(1/(s(t + x)) + 1/(s(t + y)) + 1/(s(t + z)))`. -/
 private lemma linearDivSqrtProductDeriv_zero_neg_three (t u v w x y z : ℂ) (hu : u ^ 2 = t + x)
     (hv : v ^ 2 = t + y)
     (hw : w ^ 2 = t + z) (hu0 : u ≠ 0) (hv0 : v ≠ 0) (hw0 : w ≠ 0) :
@@ -186,9 +188,8 @@ private lemma linearDivSqrtProductDeriv_zero_neg_three (t u v w x y z : ℂ) (hu
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `(3 / 2) * ((x - y) * (u * v * w *
-(t + x))⁻¹ + (z - y) * (u * v * w * (t + z))⁻¹ - (u * v * w)⁻¹) = linearDivSqrtProductDeriv t u v w
-x y z 3 (3 * y)`. -/
+/-- With `u² = t + x`, `v² = t + y`, `w² = t + z` and `s = uvw`, the derivative in `t` of
+`(3t + 3y)/s` is `(3/2)((x - y)/(s(t + x)) + (z - y)/(s(t + z)) - 1/s)`. -/
 private lemma linearDivSqrtProductDeriv_three_three_mul (t u v w x y z : ℂ) (hu : u ^ 2 = t + x)
     (hv : v ^ 2 = t + y)
     (hw : w ^ 2 = t + z) (hu0 : u ≠ 0) (hv0 : v ≠ 0) (hw0 : w ≠ 0) :

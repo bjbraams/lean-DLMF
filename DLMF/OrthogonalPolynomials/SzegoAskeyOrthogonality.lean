@@ -7,10 +7,9 @@ module
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
-public import DLMF.QSeries.Pochhammer
-public import DLMF.Hypergeometric.Basic.SpecialValues
-public import DLMF.Gamma.Integrals.BarnesAndRamanujan
-public import Mathlib.Algebra.Group.ForwardDiff
+public import DLMF.OrthogonalPolynomials.Basic.UnitCircle
+import DLMF.Gamma.Integrals.BarnesAndRamanujan
+import Mathlib.Algebra.Group.ForwardDiff
 
 /-!
 # Orthogonality of the Szegő–Askey polynomials
@@ -26,17 +25,14 @@ of degree `n - 1` in the summation index, which vanishes.
 
 ## Main results
 
-* `szegoAskey`: the Szegő–Askey polynomials (DLMF 18.33.13).
 * `SzegoAskeyOrthogonality.integral_szegoAskey_mul_star_szegoAskey`: the orthogonality relation;
   it gives `szegoAskey_orthogonal` (DLMF 18.33.14) in `DLMF.OrthogonalPolynomials.UnitCircle`.
 
-
 ## Upstream results
 
-The proof of `DLMF.OrthogonalPolynomials.SzegoAskeyOrthogonality.inv_Gamma_eq_mul` uses
-`Complex.one_div_Gamma_eq_self_mul_one_div_Gamma_add_one` from
-`Mathlib.Analysis.SpecialFunctions.Gamma.Beta`.
-
+The Pochhammer form of `1/Γ` is derived from Mathlib's
+`Complex.one_div_Gamma_eq_self_mul_one_div_Gamma_add_one`
+(`Mathlib.Analysis.SpecialFunctions.Gamma.Beta`).
 -/
 
 public section
@@ -49,20 +45,7 @@ noncomputable section
 
 namespace DLMF.OrthogonalPolynomials
 
-/-- The Szegő–Askey polynomials `∑_k (λ+1)_k (λ)_{n-k} / (k! (n-k)!) zᵏ` (DLMF 18.33.13). -/
-@[expose,
-  dlmf 18.33.E13]
-def szegoAskey (lam : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
-  ∑ k ∈ Finset.range (n + 1), pochhammer (lam + 1) k * pochhammer lam (n - k) /
-    ((k.factorial : ℂ) * (n - k).factorial) * z ^ k
-
 namespace SzegoAskeyOrthogonality
-
-
-/-- `1/Γ(s) = s/Γ(s+1)` for every `s` (both sides vanish at the poles). -/
-private theorem inv_Gamma_eq_mul (s : ℂ) : (Gamma s)⁻¹ = s * (Gamma (s + 1))⁻¹ := by
-  apply_rules [Complex.one_div_Gamma_eq_self_mul_one_div_Gamma_add_one]
-
 
 /-- `1/Γ(s) = (s)_p/Γ(s+p)` for every `s`. -/
 private theorem inv_Gamma_eq_pochhammer_mul (s : ℂ) (p : ℕ) :
@@ -70,7 +53,7 @@ private theorem inv_Gamma_eq_pochhammer_mul (s : ℂ) (p : ℕ) :
   induction p with
   | zero => simp [pochhammer_zero]
   | succ p ih =>
-    rw [ih, inv_Gamma_eq_mul (s + p), pochhammer_succ]
+    rw [ih, Complex.one_div_Gamma_eq_self_mul_one_div_Gamma_add_one (s + p), pochhammer_succ]
     push_cast; ring_nf
 
 /-- The `n`-th finite difference of a polynomial of degree `< n` vanishes. -/
@@ -90,14 +73,14 @@ private theorem sum_neg_one_pow_choose_mul_eval {P : ℂ[X]} {n : ℕ} (hP : P.n
   rw [Finset.sum_congr rfl e, ← Finset.mul_sum, h, mul_zero]
 
 /-- The polynomial `(λ+1+k-j)_j (λ+1+j-k)_{n-1-j}` in `k`. -/
-private def keyPoly (lam : ℂ) (n j : ℕ) : ℂ[X] :=
+private def pochhammerProductPolynomial (lam : ℂ) (n j : ℕ) : ℂ[X] :=
   (ascPochhammer ℂ j).comp (X + C (lam + 1 - j)) *
     (ascPochhammer ℂ (n - 1 - j)).comp (C (lam + 1 + j) - X)
 
-/-- `keyPoly` has degree `< n`. -/
-private theorem natDegree_keyPoly (lam : ℂ) {n j : ℕ} (hj : j < n) :
-    (keyPoly lam n j).natDegree < n := by
-  unfold keyPoly
+/-- `pochhammerProductPolynomial` has degree `< n`. -/
+private theorem natDegree_pochhammerProductPolynomial (lam : ℂ) {n j : ℕ} (hj : j < n) :
+    (pochhammerProductPolynomial lam n j).natDegree < n := by
+  unfold pochhammerProductPolynomial
   refine lt_of_le_of_lt (natDegree_mul_le) ?_
   have h1 : ((ascPochhammer ℂ j).comp (X + C (lam + 1 - j))).natDegree ≤ j := by
     refine natDegree_comp_le.trans ?_
@@ -124,7 +107,7 @@ private theorem key_sum (lam : ℂ) {n j : ℕ} (hj : j < n) :
       ((k.factorial : ℂ) * (n - k).factorial) *
         ((-1) ^ k * ((Gamma (lam + 1 + k - j))⁻¹ * (Gamma (lam + 1 + j - k))⁻¹)) =
       ((Gamma (lam + 1))⁻¹ * (Gamma lam)⁻¹ / n.factorial) *
-        ((-1 : ℂ) ^ k * (n.choose k : ℂ) * (keyPoly lam n j).eval (k : ℂ)) := by
+        ((-1 : ℂ) ^ k * (n.choose k : ℂ) * (pochhammerProductPolynomial lam n j).eval (k : ℂ)) := by
     intro k hk
     have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     have a1 := inv_Gamma_eq_pochhammer_mul (lam + 1 + k - j) j
@@ -139,14 +122,14 @@ private theorem key_sum (lam : ℂ) {n j : ℕ} (hj : j < n) :
       rw [eq_div_iff (by exact_mod_cast (mul_pos (Nat.factorial_pos k)
         (Nat.factorial_pos _)).ne'), ← mul_assoc]
       exact_mod_cast Nat.choose_mul_factorial_mul_factorial hkn
-    simp only [keyPoly, eval_mul, eval_comp, eval_add, eval_sub, eval_X, eval_C]
+    simp only [pochhammerProductPolynomial, eval_mul, eval_comp, eval_add, eval_sub, eval_X, eval_C]
     rw [show (k : ℂ) + (lam + 1 - j) = lam + 1 + k - j by ring,
       show lam + 1 + j - (k : ℂ) = lam + 1 + j - k from rfl, hch, a1, a3, a2, a4]
     simp only [pochhammer]
     have hn : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos n).ne'
     field_simp
   rw [Finset.sum_congr rfl e, ← Finset.mul_sum,
-    sum_neg_one_pow_choose_mul_eval (natDegree_keyPoly lam hj), mul_zero]
+    sum_neg_one_pow_choose_mul_eval (natDegree_pochhammerProductPolynomial lam hj), mul_zero]
 
 /-- The weight `(1 - cos θ)^λ` as a complex function. -/
 private def weight (lam : ℝ) (θ : ℝ) : ℂ := ((Real.rpow (1 - Real.cos θ) lam : ℝ) : ℂ)

@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Coulomb.Energy.Basic
-public import DLMF.Confluent.AsymptoticConsequences
-public import DLMF.Confluent.BasicProperties.Wronskians
+import DLMF.Confluent.AsymptoticConsequences
+import DLMF.Confluent.BasicProperties.Wronskians
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # Coulomb functions `f`, `h`, `s`, `c`: large `|r|`

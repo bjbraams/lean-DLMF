@@ -5,14 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.BasicProperties.Continuity
-public import DLMF.OrthogonalPolynomials.Basic.Classical
-public import Mathlib.Data.Nat.Choose.Cast
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.Confluent.Basic.Tricomi
+import DLMF.Confluent.BasicProperties.Continuity
+import Mathlib.Data.Nat.Choose.Cast
 
 /-!
 # Tricomi's Laguerre specialization at all parameters
 
-Temme, *Special Functions* (1996), Chapter 7, pages 185–186, synopsis TEM-07-12.
+Temme, *Special Functions* (1996), Chapter 7, pages 185–186.
 The polynomial continuation `laguerreExtended` retains exceptional negative integral
 parameters, where a totalized ordinary hypergeometric quotient need not agree.
 -/
@@ -25,7 +26,7 @@ namespace DLMF.Confluent
 
 /-- The negative-integral first-parameter Tricomi function is the complete Laguerre
 polynomial, including every exceptional second parameter. Temme, Chapter 7, pages
-185–186, synopsis TEM-07-12. -/
+185–186. -/
 theorem kummerU_eq_laguerreExtended (n : ℕ) (α z : ℂ) :
     kummerU (-(n : ℂ)) (α + 1) z =
       (-1 : ℂ) ^ n * n.factorial * laguerreExtended α n z := by

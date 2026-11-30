@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Basic
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
 
 /-!
 # The two-term three-over-two connection at unity
@@ -13,6 +13,13 @@ public import DLMF.GeneralizedHypergeometric.Basic
 Andrews, Askey and Roy, *Special Functions*, Theorem 2.4.4 and Corollary 2.4.5,
 pp. 91–93. The hypotheses make all three unit series ordinarily convergent.
 The displayed nonresonant form excludes gamma-factor poles; resonant values are limits.
+
+## Main results
+
+* `generalizedHypergeometric_threeFTwo_two_term`: The two-term three-over-two connection formula,
+  with both transformed sums convergent
+* `generalizedHypergeometric_threeFTwo_balanced_two_term`: The balanced specialization of the
+  two-term connection, after Gauss summation of its first transformed series
 -/
 
 public section
@@ -22,8 +29,8 @@ open Complex
 namespace DLMF.Hypergeometric
 
 /-- The two-term three-over-two connection formula, with both transformed sums convergent.
-Andrews–Askey–Roy, *Special Functions*, Theorem 2.4.4, pp. 91–92
-(synopsis AAR-2.4.1–2.4.6). The noninteger difference excludes the two resonant
+Andrews–Askey–Roy, *Special Functions*, Theorem 2.4.4, pp. 91–92. The noninteger difference excludes
+the two resonant
 connection gamma factors without restricting individual upper parameters. -/
 theorem generalizedHypergeometric_threeFTwo_two_term (a b c d e : ℂ)
     (hregular : LowerParametersRegular
@@ -41,7 +48,7 @@ theorem generalizedHypergeometric_threeFTwo_two_term (a b c d e : ℂ)
 
 /-- The balanced specialization of the two-term connection, after Gauss summation of
 its first transformed series. Andrews–Askey–Roy, *Special Functions*,
-Corollary 2.4.5, pp. 92–93 (synopsis AAR-2.4.1–2.4.6). -/
+Corollary 2.4.5, pp. 92–93. -/
 theorem generalizedHypergeometric_threeFTwo_balanced_two_term (a b c d e : ℂ)
     (hbalance : d + e = a + b + c + 1)
     (hregular : LowerParametersRegular {d, e, c + 1, d + 1 - a - b})

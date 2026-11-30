@@ -5,9 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Recurrence
-public import Mathlib.Analysis.Complex.TaylorSeries
-public import ToMathlib.Analysis.SpecialFunctions.Pow
+public import DLMF.Confluent.Basic.Tricomi
+import Mathlib.Analysis.Complex.TaylorSeries
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Confluent.Recurrence.Derivatives
+import DLMF.Confluent.Recurrence.TricomiDerivatives
+import DLMF.Confluent.Recurrence.Contiguous
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # Taylor expansions after a fractional linear change of variable

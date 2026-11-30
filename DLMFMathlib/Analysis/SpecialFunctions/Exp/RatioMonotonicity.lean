@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Complex.Exponential
 
 /-!
 # Monotonicity of an exponential difference quotient
@@ -14,13 +14,13 @@ The corrected exponent sign in Andrews, Askey and Roy, *Special Functions*,
 Lemma 10.2.3. The parameter in the denominator is allowed to be real.
 -/
 
-@[expose] public section
+public section
 
 namespace Real
 
 /-- The exponential ratio is nonincreasing on the positive ray.
-Andrews–Askey–Roy, *Special Functions*, Lemma 10.2.3
-(synopsis AAR-10.1–10.2.4). -/
+Andrews–Askey–Roy, *Special Functions*, Lemma 10.2.3.
+-/
 theorem antitoneOn_exp_sub_div_one_sub_exp {lam mu k : ℝ}
     (h₀ : 0 < mu - lam) (h₁ : mu - lam < k) (hsum : 1 ≤ mu + lam) :
     AntitoneOn (fun t : ℝ =>

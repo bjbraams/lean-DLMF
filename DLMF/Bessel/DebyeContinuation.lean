@@ -6,12 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bessel.Debye
-public import DLMF.Bessel.LogarithmicMonodromy
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
-public import Mathlib.Analysis.BoundedVariation
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 import DLMF.Bessel.Asymptotics.RightHalfPlane
 import DLMFMathlib.Analysis.SpecificLimits.Sqrt
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
+import DLMF.Bessel.Basic.AnalyticFamilies
+import Mathlib.Analysis.Complex.SqrtDeriv
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Debye errors on the logarithmic cover
@@ -117,7 +119,7 @@ theorem normalizedFunction_I_cleared (ν w : ℂ) (n : ℕ) (hν : originFactor 
     coefficientSum 0 ν n 1 * normalizedFunction 0 ν w =
       originFactor ν * (coefficientSum 0 ν n ((sqrt (1 + exp (2 * w)))⁻¹) +
         remainder 0 ν n w) := by
-  rw [remainder_def, if_pos rfl]
+  rw [remainder_def, ite_eq_left rfl]
   field_simp [hν]
   ring
 

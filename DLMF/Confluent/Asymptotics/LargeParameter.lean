@@ -6,9 +6,19 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Asymptotics.LargeArgument
-public import DLMF.Confluent.Asymptotics.JointParameters
-public import DLMF.Confluent.Asymptotics.Transition
-public import DLMF.Confluent.Asymptotics.EulerTransition
+public import DLMF.Confluent.Basic.Whittaker
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Gamma.Asymptotics.ShiftedStirling
+import DLMF.Gamma.RecipGammaDeriv
+import DLMF.Confluent.KummerProperties
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import DLMF.Hypergeometric.Basic.CutPlane
+import TauCeti.Analysis.SpecialFunctions.Pow.Complex
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Large-parameter expansions of confluent hypergeometric functions (DLMF §13.8, §13.19)
@@ -194,13 +204,14 @@ theorem KummerLargeParameter.isBigO_base (a z : ℂ) (ha : 0 < a.re) (n : ℕ) :
   have hW := hasAsymptoticExpansion_integral_exp_smul_cpow (μ := a) (c := a.re + 1) ha
     (KummerLargeParameter.integrableOn a z ha (by linarith)) hF n
   have hm := (isBigO_refl (fun b : ℝ => (b : ℂ) ^ a / Gamma a) atTop).mul hW
-  have hGa : Gamma a ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos ha)
+  have hGa : Gamma a ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos ha)
   refine (hm.congr' ?_ ?_).trans (isBigO_const_mul_self (Gamma a)⁻¹ _ atTop)
   · filter_upwards [eventually_gt_atTop (a.re + 1)] with b hb
     have hb0 : 0 < b := by linarith
     have hba : 0 < ((b : ℂ) - a).re := by simp; linarith
-    have hGb : Gamma (b : ℂ) ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos (by simpa using hb0))
-    have hGba : Gamma ((b : ℂ) - a) ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos hba)
+    have hGb : Gamma (b : ℂ) ≠ 0 := Gamma_ne_zero
+        (Complex.ne_neg_natCast_of_re_pos (by simpa using hb0))
+    have hGba : Gamma ((b : ℂ) - a) ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hba)
     rw [kummerM_eq_euler_integral ha hba, KummerLargeParameter.euler_eq_laplace]
     simp only [smul_eq_mul, mul_sub, Finset.mul_sum]
     congr 1
@@ -208,7 +219,8 @@ theorem KummerLargeParameter.isBigO_base (a z : ℂ) (ha : 0 < a.re) (n : ℕ) :
     · refine Finset.sum_congr rfl fun s _ => ?_
       have hp : Gamma ((s : ℂ) + a) = Gamma a * pochhammer a s := by
         have h1 := DLMF.Gamma.pochhammer_mul_recip_Gamma_add_nat a s
-        have h2 : Gamma (a + s) ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos (by simp; positivity))
+        have h2 : Gamma (a + s) ≠ 0 := Gamma_ne_zero
+            (Complex.ne_neg_natCast_of_re_pos (by simp; positivity))
         rw [add_comm]
         field_simp at h1
         linear_combination -h1
@@ -270,7 +282,7 @@ theorem KummerLargeParameter.isBigO_mixed (a z : ℂ) (n : ℕ) :
       (Finset.mem_range.mp hs).le).const_mul_left _
   refine (h2.add h3).congr' ?_ EventuallyEq.rfl
   filter_upwards [eventually_gt_atTop 0] with b hb
-  have hb' : ∀ k : ℕ, (b : ℂ) ≠ -k := not_neg_nat_of_re_pos (by simpa using hb)
+  have hb' : ∀ k : ℕ, (b : ℂ) ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simpa using hb)
   have hGb : Gamma (b : ℂ) ≠ 0 := Gamma_ne_zero hb'
   have hflip := Finset.sum_range_diag_flip n fun s k =>
     pochhammer a s * z ^ s / s ! * (DLMF.Gamma.stirlingRatioG (-a) s k * ((b : ℂ)⁻¹) ^ (s + k))
@@ -291,7 +303,7 @@ theorem KummerLargeParameter.isBigO_mixed (a z : ℂ) (n : ℕ) :
     have h := DLMF.Gamma.pochhammer_mul_recip_Gamma_add_nat (b : ℂ) s
     have hp : pochhammer (b : ℂ) s ≠ 0 := pochhammer_ne_zero_of_not_neg_nat hb' s
     have hGs : Gamma ((b : ℂ) + s) ≠ 0 :=
-        Gamma_ne_zero (not_neg_nat_of_re_pos (by simp; positivity))
+        Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos (by simp; positivity))
     have hf : (s ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
     field_simp at h
     rw [← h]
@@ -395,9 +407,9 @@ theorem KummerLargeParameter.ratio_isBigO_one' (a : ℂ) :
 end LargeBPoincare
 
 /- The Gamma ratio grows like b^a, so the absolute remainder is O(b^(-n)). -/
-/-- Formula under the stated hypotheses: `Asymptotics.IsBigO atTop (fun b : ℝ => kummerM a b z -
-Gamma (b : ℂ) / Gamma ((b : ℂ) - a) * ∑ s ∈ Finset.range n, pochhammer a s * largeBCoeff a z s * (b
-: ℂ) ^ (-(s : ℂ) - a)) (fun b : ℝ => (b : ℂ) ^ (-(n : ℂ)))`. -/
+/-- The Poincaré expansion of `M(a,b,z)` for large real `b` (DLMF 13.8.2): for each `n`,
+`M(a,b,z) = (Γ(b)/Γ(b-a)) ∑_{s<n} (a)ₛ qₛ(z,a) b^{-s-a} + O(b^{-n})` as `b → +∞`, with the
+coefficients `qₛ` of `largeBCoeff`. -/
 @[dlmf 13.8.E2]
 theorem kummerM_large_b_poincare (a z : ℂ) (n : ℕ) :
     Asymptotics.IsBigO atTop
@@ -412,8 +424,9 @@ theorem kummerM_large_b_poincare (a z : ℂ) (n : ℕ) :
     have hb0' : 0 < b := lt_of_le_of_lt (le_max_left _ _) hb
     have hb0 : (b : ℂ) ≠ 0 := by exact_mod_cast hb0'.ne'
     have hba : 0 < ((b : ℂ) - a).re := by simp; linarith [le_max_right 0 a.re]
-    have hGb : Gamma (b : ℂ) ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos (by simpa using hb0'))
-    have hGba : Gamma ((b : ℂ) - a) ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos hba)
+    have hGb : Gamma (b : ℂ) ≠ 0 := Gamma_ne_zero
+        (Complex.ne_neg_natCast_of_re_pos (by simpa using hb0'))
+    have hGba : Gamma ((b : ℂ) - a) ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hba)
     have hpa : (b : ℂ) ^ (-a) * (b : ℂ) ^ a = 1 := by
       rw [← cpow_add _ _ hb0]; simp
     have hs : ∀ s : ℕ, (b : ℂ) ^ (-(s : ℂ) - a) = (b : ℂ) ^ (-a) * ((b : ℂ)⁻¹) ^ s := by
@@ -430,10 +443,11 @@ theorem kummerM_large_b_poincare (a z : ℂ) (n : ℕ) :
 
 /- DLMF uses scaled Gamma in M, ordinary Gamma in U, and a relative error in U.
 The parameter ray is real and positive, as in the source statement. -/
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO atTop (fun a :
-ℝ => kummerU a (a / ν + 1) z - z ^ (-(a / ν : ℂ)) * exp ((1 - ν) * z) * Gamma (a / ν : ℂ) /
-Gamma (a : ℂ) * (1 + ν * z * (1 - ν) * (2 - ν * z) / (2 * a))) (fun a : ℝ => z ^ (-(a / ν :
-ℂ)) * exp ((1 - ν) * z) * Gamma (a / ν : ℂ) / Gamma (a : ℂ) * (a : ℂ)⁻¹ ^ 2)`. -/
+/-- The large-`a` asymptotics of `U(a, a/ν + 1, z)` for fixed `0 < ν < 1` and `Re z > 0`
+(DLMF 13.8.18):
+the ratio to `z^{-a/ν} e^{(1-ν)z} Γ(a/ν)/Γ(a)` is `1 + νz(1-ν)(2-νz)/(2a) + O(a⁻²)` as `a → +∞`.
+This is weaker than DLMF, which lets `a, b → +∞` with `ν = a/b` bounded (any `ν > 0`) and
+requires only `Re z > 0`; the hypothesis `ν < 1` is an extra restriction. -/
 @[dlmf 13.8.E18]
 theorem kummerU_large_a_b (ν : ℝ) (z : ℂ) (hν : 0 < ν) (hν1 : ν < 1)
     (hz : 0 < z.re) :
@@ -445,10 +459,10 @@ theorem kummerU_large_a_b (ν : ℝ) (z : ℂ) (hν : 0 < ν) (hν1 : ν < 1)
         Gamma (a / ν : ℂ) / Gamma (a : ℂ) * (a : ℂ)⁻¹ ^ 2) := by
   sorry
 
-/-- Formula under the stated hypotheses: `Asymptotics.IsBigO atTop (fun x : ℝ => whittakerM κ μ x
-- Gamma (1 + 2 * μ) / Gamma (1 / 2 + μ - κ) * exp (x / 2) * (x : ℂ) ^ (-κ) * ∑ s ∈
-Finset.range n, pochhammer (1 / 2 - μ + κ) s * pochhammer (1 / 2 + μ + κ) s / s.factorial * (x : ℂ)
-^ (-(s : ℂ))) (fun x : ℝ => exp (x / 2) * (x : ℂ) ^ (-κ - n))`. -/
+/-- The Poincaré expansion of `M_{κ,μ}(x)` as `x → +∞` (DLMF 13.19.1), for `1 + 2μ ∉ -ℕ`: the
+leading term
+`(Γ(1+2μ)/Γ(1/2+μ-κ)) e^{x/2} x^{-κ} ∑_{s<n} ((1/2-μ+κ)ₛ (1/2+μ+κ)ₛ/s!) x^{-s}`,
+with an error `O(e^{x/2} x^{-κ-n})`. -/
 @[dlmf 13.19.E1]
 theorem whittakerM_poincare_real (κ μ : ℂ) (n : ℕ)
     (hμ : ∀ k : ℕ, 1 + 2 * μ ≠ -k) :
@@ -489,11 +503,8 @@ theorem whittakerM_poincare_real (κ μ : ℂ) (n : ℕ)
       ← Complex.exp_add, ← Complex.cpow_add _ _ hx0]
     ring_nf
 
-/-- Formula under the stated hypotheses: `Asymptotics.IsBigO atTop (fun x : ℝ => whittakerW κ μ x
-- exp (-x / 2) * (x : ℂ) ^ κ * ∑ s ∈ Finset.range n, pochhammer (1 / 2 + μ - κ) s * pochhammer (1 /
-  2 - μ
-- κ) s / s.factorial * (-(x : ℂ)) ^ (-(s : ℂ))) (fun x : ℝ => exp (-x / 2) * (x : ℂ) ^ (κ -
-n))`. -/
+/-- The Poincaré expansion of `W_{κ,μ}(x)` as `x → +∞` (DLMF 13.19.3): for each `n`,
+`W_{κ,μ}(x) = e^{-x/2} x^κ ∑_{s<n} ((1/2+μ-κ)ₛ (1/2-μ-κ)ₛ/s!) (-x)^{-s} + O(e^{-x/2} x^{κ-n})`. -/
 @[dlmf 13.19.E3]
 theorem whittakerW_poincare (κ μ : ℂ) (n : ℕ) :
     Asymptotics.IsBigO atTop

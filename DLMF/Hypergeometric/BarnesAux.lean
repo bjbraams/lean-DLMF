@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Continuation
-public import DLMF.Gamma.MellinBarnes
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Gamma.MellinBarnes
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # Barnes's integral for `₂F₁` (DLMF 15.6.6)

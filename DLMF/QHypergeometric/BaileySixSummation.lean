@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BaileySixSeries
-public import DLMF.QHypergeometric.BaileySixProducts
+public import DLMF.QHypergeometric.BaileySixKernel
+import DLMF.QHypergeometric.BaileySixSeries
+import DLMF.QHypergeometric.BaileySixProducts
 
 /-!
 # Bailey's six-psi-six sum in cleared form

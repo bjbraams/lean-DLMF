@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.Integrals
+public import DLMF.ErrorFunctions.Basic.Functions
+import DLMF.ErrorFunctions.Integrals.GaussianAndCauchy
+import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
 # Voigt functions (DLMF §7.19)
@@ -285,9 +288,8 @@ theorem hasDerivAt_voigt (x : ℝ) {t : ℝ} (ht : 0 < t) :
   · rw [hV]
     exact (Complex.imCLM.hasFDerivAt.comp_hasDerivAt x hd).congr_deriv (by simp)
 
-/-- Identity under the stated parameter and domain assumptions: `(Real.voigtU x t :
-ℂ)+I*Real.voigtV x t=(π/(4*t : ℂ))^(1/2 : ℂ)*exp (((1-I*x)/(2*Real.sqrt t))^2)*erfc
-((1-I*x)/(2*Real.sqrt t))`. -/
+/-- For `t > 0`: `U(x,t) + i V(x,t) = (π/(4t))^{1/2} e^{ζ²} erfc ζ` with `ζ = (1 - ix)/(2√t)`
+(DLMF 7.19.3). -/
 @[dlmf 7.19.E3]
 theorem voigt_erfc (x : ℝ) {t : ℝ} (ht : 0 < t) :
     (Real.voigtU x t : ℂ)+I*Real.voigtV x t=(π/(4*t : ℂ))^(1/2 : ℂ)*exp
@@ -317,8 +319,7 @@ theorem voigt_erfc (x : ℝ) {t : ℝ} (ht : 0 < t) :
         rw [div_pow (1-I*(x:ℂ)) (2*_), mul_pow, hss]; field_simp
   · rw [ofReal_zero, mul_zero, zero_add, div_div]
 
-/-- Identity under the stated parameter and domain assumptions: `Real.voigtH a u=Real.voigtU (u/a)
-(1/(4*a^2))/(a*Real.sqrt π)`. -/
+/-- `H(a,u) = U(u/a, 1/(4a²))/(a√π)` for `a > 0` (DLMF 7.19.4). -/
 @[dlmf 7.19.E4]
 theorem Real.voigtH_eq_voigtU {a : ℝ} (ha : 0 < a) (u : ℝ) :
     Real.voigtH a u=Real.voigtU (u/a) (1/(4*a^2))/(a*Real.sqrt π) := by
@@ -345,8 +346,7 @@ theorem Real.voigtH_eq_voigtU {a : ℝ} (ha : 0 < a) (u : ℝ) :
   rw [Real.sq_sqrt Real.pi_pos.le]
   ring
 
-/-- Limit formula in the specified filter: `Tendsto (Real.voigtU x) (𝓝[>] 0) (𝓝 (1/(1+x^2))) ∧
-Tendsto (Real.voigtV x) (𝓝[>] 0) (𝓝 (x/(1+x^2)))`. -/
+/-- The limits `U(x,t) → 1/(1 + x²)` and `V(x,t) → x/(1 + x²)` as `t → 0+` (DLMF 7.19.5). -/
 @[dlmf 7.19.E5]
 theorem Real.voigt_limits (x : ℝ) :
     Tendsto (Real.voigtU x) (𝓝[>] 0) (𝓝 (1/(1+x^2))) ∧
@@ -390,8 +390,7 @@ theorem Real.voigt_limits (x : ℝ) :
       one_mul, mul_zero, zero_add] at this
     exact this
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < Real.voigtU x t ∧ Real.voigtU
-x t ≤ 1 ∧ -1 ≤ Real.voigtV x t ∧ Real.voigtV x t ≤ 1`. -/
+/-- For `t > 0`: `0 < U(x,t) ≤ 1` and `-1 ≤ V(x,t) ≤ 1` (DLMF 7.19.7). -/
 @[dlmf 7.19.E7]
 theorem Real.voigt_bounds (x : ℝ) {t : ℝ} (ht : 0 < t) :
     0 < Real.voigtU x t ∧ Real.voigtU x t ≤ 1 ∧ -1 ≤ Real.voigtV x t ∧ Real.voigtV x t ≤ 1 := by
@@ -432,8 +431,7 @@ theorem Real.voigt_bounds (x : ℝ) {t : ℝ} (ht : 0 < t) :
     rw [div_le_iff₀ (hy1 y)]
     nlinarith [Real.exp_pos (-(x-y)^2/(4*t)), sq_nonneg (y-1)]
 
-/-- Identity under the stated parameter and domain assumptions: `Real.voigtV x t=x*Real.voigtU x
-t+2*t*deriv (fun u => Real.voigtU u t) x`. -/
+/-- For `t > 0`: `V = xU + 2t ∂U/∂x` (DLMF 7.19.8). -/
 @[dlmf 7.19.E8]
 theorem Real.voigtV_derivative_relation (x : ℝ) {t : ℝ} (ht : 0 < t) :
     Real.voigtV x t=x*Real.voigtU x t+2*t*deriv (fun u => Real.voigtU u t) x := by
@@ -444,8 +442,7 @@ theorem Real.voigtV_derivative_relation (x : ℝ) {t : ℝ} (ht : 0 < t) :
   simp at h
   linarith
 
-/-- Identity under the stated parameter and domain assumptions: `Real.voigtU x t=1-x*Real.voigtV x
-t-2*t*deriv (fun u => Real.voigtV u t) x`. -/
+/-- For `t > 0`: `U = 1 - xV - 2t ∂V/∂x` (DLMF 7.19.9). -/
 @[dlmf 7.19.E9]
 theorem Real.voigtU_derivative_relation (x : ℝ) {t : ℝ} (ht : 0 < t) :
     Real.voigtU x t=1-x*Real.voigtV x t-2*t*deriv (fun u => Real.voigtV u t) x := by
@@ -456,8 +453,7 @@ theorem Real.voigtU_derivative_relation (x : ℝ) {t : ℝ} (ht : 0 < t) :
   simp at h
   linarith
 
-/-- Identity under the stated parameter and domain assumptions: `Real.voigtU (u/a)
-(1/(4*a^2))=a*(∫ t : ℝ in Ioi 0, Real.exp (-a*t-t^2/4)*Real.cos (u*t))`. -/
+/-- For `a > 0`: `U(u/a, 1/(4a²)) = a ∫₀^∞ e^{-at - t²/4} cos(ut) dt` (DLMF 7.19.10). -/
 @[dlmf 7.19.E10]
 theorem Real.voigtU_fourier_laplace {a : ℝ} (ha : 0 < a) (u : ℝ) :
     Real.voigtU (u/a) (1/(4*a^2))=a*(∫ t : ℝ in Ioi 0, Real.exp (-a*t-t^2/4)*Real.cos (u*t)) := by
@@ -470,8 +466,7 @@ theorem Real.voigtU_fourier_laplace {a : ℝ} (ha : 0 < a) (u : ℝ) :
   rw [RCLike.re_to_complex, Complex.exp_re]
   simp [-ofReal_pow]
 
-/-- Identity under the stated parameter and domain assumptions: `Real.voigtV (u/a)
-(1/(4*a^2))=a*(∫ t : ℝ in Ioi 0, Real.exp (-a*t-t^2/4)*Real.sin (u*t))`. -/
+/-- For `a > 0`: `V(u/a, 1/(4a²)) = a ∫₀^∞ e^{-at - t²/4} sin(ut) dt` (DLMF 7.19.11). -/
 @[dlmf 7.19.E11]
 theorem Real.voigtV_fourier_laplace {a : ℝ} (ha : 0 < a) (u : ℝ) :
     Real.voigtV (u/a) (1/(4*a^2))=a*(∫ t : ℝ in Ioi 0, Real.exp (-a*t-t^2/4)*Real.sin (u*t)) := by

@@ -5,13 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.OrderAndZeroProperties
-public import Mathlib.Topology.Order.Basic
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Adaptive complex Bessel weights
 
-The supremum ranges over the actual intersection of a vertical strip and a disc.
+The supremum ranges over the intersection of a vertical strip and a disc.
 It is not a real-axis modulus envelope. The nonzero closed right half-plane is
 the domain of the modulus statements; the order-zero modulus is unbounded at
 the origin, so no finite continuous extension there is claimed.
@@ -43,7 +43,7 @@ def weightSquared (ν : ℝ) (z : ℂ) : ℝ :=
   sSup ((fun t : ℂ => if t = 0 then 0 else
     ‖DLMF.Bessel.besselI ν t / DLMF.Bessel.besselK ν t‖) '' comparisonRegion z)
 
-/-- The actual supremum defining the squared adaptive weight. -/
+/-- The supremum defining the squared adaptive weight. -/
 theorem weightSquared_def (ν : ℝ) (z : ℂ) : weightSquared ν z =
     sSup ((fun t : ℂ => if t = 0 then 0 else
       ‖DLMF.Bessel.besselI ν t / DLMF.Bessel.besselK ν t‖) '' comparisonRegion z) := rfl

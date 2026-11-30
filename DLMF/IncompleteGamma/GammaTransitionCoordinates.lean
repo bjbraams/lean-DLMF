@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.UniformAsymptotics
-public import DLMF.Gamma.SaddleCoefficients
+public import DLMF.Gamma.SaddleCoordinates
+import DLMF.Gamma.SaddleCoefficients
 import DLMFMathlib.Analysis.Analytic.GaussianTransport
 import DLMFMathlib.Analysis.Complex.IteratedDeriv
+import DLMFMathlib.Analysis.Calculus.DSlope
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Gamma transition coordinates and analytic uniform coefficients
@@ -47,13 +50,13 @@ open scoped Real Topology ContDiff
 namespace DLMF.Confluent
 
 /-- The real signed saddle coordinate on the positive gamma argument ratio.
-Temme (11.21)–(11.22), synopsis TEM-11-07. -/
+Temme (11.21)–(11.22). -/
 @[expose]
 def Real.gammaTransitionEta (lam : ℝ) : ℝ :=
   (if lam < 1 then -1 else 1) * _root_.Real.sqrt (2 * (lam - 1 - _root_.Real.log lam))
 
 /-- The inverse of the increasing real gamma transition coordinate.
-Temme Exercise 11.4, synopsis TEM-11-07. -/
+Temme Exercise 11.4. -/
 @[expose]
 def Real.gammaTransitionInverse (η : ℝ) : ℝ :=
   Classical.epsilon (fun lam : ℝ => 0 < lam ∧ Real.gammaTransitionEta lam = η)
@@ -85,7 +88,7 @@ theorem Real.gammaTransitionInverse_eq_gammaSaddleInverse :
     Real.gammaTransitionEta_eq_gammaSaddleCoordinate]
 
 /-- The coordinate increases bijectively from the positive ray onto the real line.
-Temme (11.21)–(11.22), Exercise 11.4, synopsis TEM-11-07. -/
+Temme (11.21)–(11.22), Exercise 11.4. -/
 theorem Real.gammaTransitionEta_strictMonoOn_bijOn :
     StrictMonoOn Real.gammaTransitionEta (Ioi 0) ∧
       BijOn Real.gammaTransitionEta (Ioi 0) univ := by
@@ -93,7 +96,7 @@ theorem Real.gammaTransitionEta_strictMonoOn_bijOn :
   exact DLMF.Gamma.Real.gammaSaddleCoordinate_strictMonoOn_bijOn
 
 /-- The inverse has its genuine positive real coordinate value.
-Temme Exercise 11.4, synopsis TEM-11-07. -/
+Temme Exercise 11.4. -/
 theorem Real.gammaTransitionInverse_spec (η : ℝ) :
     0 < Real.gammaTransitionInverse η ∧
       Real.gammaTransitionEta (Real.gammaTransitionInverse η) = η := by
@@ -101,7 +104,7 @@ theorem Real.gammaTransitionInverse_spec (η : ℝ) :
     (Real.gammaTransitionEta_strictMonoOn_bijOn.2.surjOn (mem_univ η))
 
 /-- The canonical logarithmic branch agrees with the signed real coordinate.
-Temme (11.21)–(11.22), synopsis TEM-11-07. -/
+Temme (11.21)–(11.22). -/
 theorem gammaUniformEtaOnLog_ofReal {lam : ℝ} (hlam : 0 < lam) :
     gammaUniformEtaOnLog (_root_.Real.log lam) = (Real.gammaTransitionEta lam : ℂ) := by
   rw [Real.gammaTransitionEta_eq_gammaSaddleCoordinate]
@@ -109,14 +112,14 @@ theorem gammaUniformEtaOnLog_ofReal {lam : ℝ} (hlam : 0 < lam) :
     (DLMF.Gamma.Real.gammaSaddleCoordinate_eq_gammaUniformEtaOnLog hlam).symm
 
 /-- The inverse is analytic at the central transition.
-Temme Exercise 11.4, synopsis TEM-11-07. -/
+Temme Exercise 11.4. -/
 theorem Real.analyticAt_gammaTransitionInverse_zero :
     AnalyticAt ℝ Real.gammaTransitionInverse 0 := by
   rw [Real.gammaTransitionInverse_eq_gammaSaddleInverse]
   exact DLMF.Gamma.Real.analyticAt_gammaSaddleInverse_zero
 
 /-- The inverse central value and first derivative.
-Temme Exercise 11.4, synopsis TEM-11-07. -/
+Temme Exercise 11.4. -/
 theorem Real.gammaTransitionInverse_zero_hasDerivAt :
     Real.gammaTransitionInverse 0 = 1 ∧ HasDerivAt Real.gammaTransitionInverse 1 0 := by
   rw [Real.gammaTransitionInverse_eq_gammaSaddleInverse]
@@ -148,7 +151,7 @@ theorem IncompleteGammaUniform.analyticAt_gammaUniformC_of_ne_zero (n : ℕ) {w 
     simp only [gammaUniformC, hv, ↓reduceIte]
 
 /-- The full coefficient recursion in the actual real transition variable.
-Temme (11.23)–(11.24), synopsis TEM-11-07. -/
+Temme (11.23)–(11.24). -/
 theorem gammaUniformC_real_coordinate_succ (n : ℕ) {η : ℝ} (hη : η ≠ 0) :
     gammaUniformC (n + 1) (_root_.Real.log (Real.gammaTransitionInverse η)) =
       (-1 : ℂ) ^ (n + 1) * gammaStirlingCoeff (n + 1) /
@@ -374,7 +377,7 @@ theorem IncompleteGammaUniform.analyticAt_gammaUniformC_zero (n : ℕ) :
     (IncompleteGammaUniform.eventuallyEq_gammaUniformC_transport F hF hF0 hFs n).symm
 
 /-- Every apparent central coefficient singularity is removable and analytic.
-Temme (11.23)–(11.24), synopsis TEM-11-07. -/
+Temme (11.23)–(11.24). -/
 theorem analyticAt_gammaUniformC_real_coordinate_zero (n : ℕ) :
     AnalyticAt ℝ (fun η : ℝ => gammaUniformC n
       (_root_.Real.log (Real.gammaTransitionInverse η))) 0 := by

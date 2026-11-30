@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Integral.SquareRootKernel
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.Integral.SquareRootKernel
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Logarithmic comparisons for a pair of square roots
@@ -16,7 +22,7 @@ simple pole. Placing that pole at `(√x+√y)²/4` gives a difference with zero
 on the positive half-line. This cancellation is useful for weighted logarithmic asymptotics.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set Filter
 open scoped Real Topology
 

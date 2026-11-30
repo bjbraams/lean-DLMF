@@ -6,14 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreen
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-!
 # Exact vanishing of adjacent complex Liouville–Green endpoint errors
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, Theorem 13.1,
-pp. 508–510, synopsis O-13.10. Analytic complex-power asymptotics yield
+pp. 508–510. Analytic complex-power asymptotics yield
 error-density decay on interior sectors. The joining progressive paths are actual
 curves which escape every compact set, with variations tending to zero. The result
 is exact vanishing, not only a small nonzero endpoint constant.
@@ -95,7 +93,7 @@ namespace Data
 
 /-- Cauchy differentiation of the analytic power equivalent gives the actual source
 control-density decay on every closed interior subsector.
-Olver, Theorem 13.1 proof, (13.02), synopsis O-13.10. -/
+Olver, Theorem 13.1 proof, (13.02). -/
 theorem control_deriv_isBigO (D : Data) {A B : ℝ}
     (hA : D.lowerAngle < A) (hAB : A < B) (hB : B < D.upperAngle) :
     (fun w : ℂ => deriv D.control (exp w))
@@ -106,7 +104,7 @@ theorem control_deriv_isBigO (D : Data) {A B : ℝ}
 /-- Adjacent rays are eventually progressive with opposite orientations and admit
 actual progressive two-tail joins escaping every fixed circle with variation tending
 to zero. The original straight tails are retained exactly.
-Olver, Theorem 13.1, construction (13.06), synopsis O-13.10. -/
+Olver, Theorem 13.1, construction (13.06). -/
 theorem exists_escaping_progressive_joins (D : Data) {θ₁ θ₂ : ℝ}
     (hθ₁ : θ₁ ∈ Ioo D.lowerAngle D.upperAngle)
     (hθ₂ : θ₂ ∈ Ioo D.lowerAngle D.upperAngle)
@@ -127,7 +125,7 @@ theorem exists_escaping_progressive_joins (D : Data) {θ₁ θ₂ : ℝ}
 
 /-- The canonical relative error, not only its bound, vanishes at the adjacent reference
 infinity. Both endpoint normalizations and the actual differential equation are retained.
-Olver, Chapter 13, Theorem 13.1, synopsis O-13.10. -/
+Olver, Chapter 13, Theorem 13.1. -/
 theorem tendsto_error_adjacent_zero (D : Data) {θ₁ θ₂ σ : ℝ}
     (hθ₁ : θ₁ ∈ Ioo D.lowerAngle D.upperAngle)
     (hθ₂ : θ₂ ∈ Ioo D.lowerAngle D.upperAngle)

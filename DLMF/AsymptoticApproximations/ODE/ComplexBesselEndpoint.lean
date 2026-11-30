@@ -11,8 +11,8 @@ public import DLMF.AsymptoticApproximations.ODE.ComplexBesselExpansion
 # Infinity-selected simple-pole solutions on progressive Bessel branches
 
 Olver, *Asymptotics and Special Functions*, Chapter 12, Theorem 9.1 and
-§10, pp. 458–462, and Chapter 13, §§5–6, pp. 487–491,
-synopsis O-13.03. The solution is selected by its actual K normalization
+§10, pp. 458–462, and Chapter 13, §§5–6, pp. 487–491. The solution is selected by its K
+normalization
 at a prescribed progressive infinity, rather than by a finite initial jet.
 Every later error bound retains that prescribed initial tail.
 -/
@@ -27,8 +27,8 @@ namespace DLMF.AsymptoticApproximations.ComplexBesselComparison
 /-- A prescribed progressive infinity selects an exact K-recessive solution. Its
 relative error and normalized derivative vanish there, and its adaptive-envelope bound
 holds on every path retaining that initial tail. The source radius-ratio constant and
-actual variation of `sqrt(zeta)*B0` are displayed.
-Olver, Chapter 12, Theorem 9.1 and §10; Chapter 13, §§5–6, synopsis O-13.03. -/
+variation of `sqrt(zeta)*B0` are displayed.
+Olver, Chapter 12, Theorem 9.1 and §10; Chapter 13, §§5–6 -/
 theorem exists_complex_simplePole_K_recessive
     {D : Set ℂ} (hD : IsOpen D) (hstar : StarConvex ℝ 0 D) (hzero : 0 ∈ D)
     {ψ : ℂ → ℂ} {A B : ℕ → ℂ → ℂ} {ν : ℝ} (hν : 0 ≤ ν)

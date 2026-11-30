@@ -5,25 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 /-!
 # Noether's first integral for a configuration symmetry
 
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), Chapter 2,
-pp. 2-3–2-5, synopsis RL-2.14. Invariance and the Euler–Lagrange equation
+pp. 2-3–2-5. Invariance and the Euler–Lagrange equation
 are explicit analytic hypotheses. The theorem also applies to normed configuration
 spaces, since only Fréchet derivatives and scalar conservation are used.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Set
 namespace Lagrangian
 
 /-- Conservation of the momentum paired with the infinitesimal configuration
-symmetry, Rao–Lakshminarayanan Chapter 2, pp. 2-3–2-5, synopsis RL-2.14. -/
+symmetry, Rao–Lakshminarayanan Chapter 2, pp. 2-3–2-5. -/
 theorem momentum_generator_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (L : ℝ → E → E → ℝ) (Φ : ℝ → E → E) (q : ℝ → E) {I : Set ℝ}
     (hI : IsOpen I) (hIc : IsPreconnected I)

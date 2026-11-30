@@ -6,9 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Mathieu.Hill.Basic
-public import DLMFMathlib.Analysis.ODE.LinearGlobal
-public import DLMFMathlib.Analysis.ODE.ParamHolomorphic
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import DLMFMathlib.Analysis.ODE.LinearGlobal
+import DLMFMathlib.Analysis.ODE.ParamHolomorphic
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Hill's equation: fundamental and Floquet solutions (DLMF §28.29(i)–(ii))

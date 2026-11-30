@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.Basic
+public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
 import DLMF.CoalescingSaddles.CanonicalIntegrals.PearceyBessel
 import DLMF.Bessel.Asymptotics
 
@@ -30,7 +30,114 @@ open scoped Real Topology
 
 namespace DLMF.CoalescingSaddles
 
-set_option maxHeartbeats 1000000 in
+namespace PearceyNegativeAxis
+
+/-- The phase identity `e^{iπ/8} cos(t - π/8) + e^{-iπ/8} cos(t - 3π/8) =
+e^{-iπ/4} e^{it}/√2 + i e^{-iπ/4} e^{-it}`. -/
+private lemma phase_combination (t : ℂ) :
+    exp (I * π / 8) * cos (t - π / 8) +
+      exp (-I * π / 8) * cos (t - 3 * π / 8) =
+        exp (-(I * π / 4)) / (Real.sqrt 2 : ℂ) * exp (I * t) +
+          I * exp (-(I * π / 4)) * exp (-(I * t)) := by
+  have hphase : exp (-(I * π / 4)) =
+      ((Real.sqrt 2 / 2 : ℝ) : ℂ) * (1 - I) := by
+    rw [show -(I * (π : ℂ) / 4) = ((-(π / 4) : ℝ) : ℂ) * I by push_cast; ring,
+      exp_mul_I, ← ofReal_cos, ← ofReal_sin]
+    simp only [Real.cos_neg, Real.sin_neg, Real.cos_pi_div_four, Real.sin_pi_div_four,
+      ofReal_div, ofReal_ofNat, ofReal_neg]
+    ring
+  have hp : exp (I * π / 4) = I * exp (-(I * π / 4)) := by
+    calc
+      _ = exp (π / 2 * I) * exp (-(I * π / 4)) := by
+        rw [← exp_add]; congr 1; ring
+      _ = _ := by rw [exp_pi_div_two_mul_I]
+  have hm : exp (-I * π / 2) = -I := by
+    convert exp_neg_pi_div_two_mul_I using 1; congr 1; ring
+  have h1 : exp (I * π / 8) * exp ((t - π / 8) * I) = exp (I * t) := by
+    rw [← exp_add]; congr 1; ring
+  have h2 : exp (I * π / 8) * exp (-(t - π / 8) * I) =
+      exp (I * π / 4) * exp (-(I * t)) := by
+    rw [← exp_add, ← exp_add]; congr 1; ring
+  have h3 : exp (-I * π / 8) * exp ((t - 3 * π / 8) * I) =
+      -I * exp (I * t) := by
+    calc
+      _ = exp (-I * π / 2) * exp (I * t) := by
+        rw [← exp_add, ← exp_add]; congr 1; ring
+      _ = _ := by rw [hm]
+  have h4 : exp (-I * π / 8) * exp (-(t - 3 * π / 8) * I) =
+      exp (I * π / 4) * exp (-(I * t)) := by
+    rw [← exp_add, ← exp_add]; congr 1; ring
+  simp only [cos]
+  rw [← mul_div_assoc, ← mul_div_assoc, mul_add, mul_add, h1, h2, h3, h4, hp]
+  rw [hphase]
+  have hs : (Real.sqrt 2 : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
+  push_cast
+  field_simp [hs]
+  ring_nf
+
+/-- The prefactor identity `(π/2)√(|y|/2) √(2/(π y²/8)) = √(π/|y|) √2` for `y ≠ 0`. -/
+private lemma prefactor {y : ℝ} (hy : y ≠ 0) :
+    π / 2 * Real.sqrt (|y| / 2) * Real.sqrt (2 / (π * (y ^ 2 / 8))) =
+      Real.sqrt (π / |y|) * Real.sqrt 2 := by
+  apply (sq_eq_sq₀ (by positivity) (by positivity)).mp
+  rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
+    Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity), Real.sq_sqrt (by norm_num)]
+  have habs : |y| ^ 2 = y ^ 2 := sq_abs y
+  have hy0 : |y| ≠ 0 := abs_ne_zero.mpr hy
+  field_simp
+  nlinarith [habs]
+
+/-- The normalization `(π/2)√(|y|/2) = √(π/|y|) √π √(y²/8)` for `y ≠ 0`. -/
+private lemma normalization {y : ℝ} (hy : y ≠ 0) :
+    π / 2 * Real.sqrt (|y| / 2) =
+      Real.sqrt (π / |y|) * Real.sqrt π * Real.sqrt (y ^ 2 / 8) := by
+  apply (sq_eq_sq₀ (by positivity) (by positivity)).mp
+  rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
+    Real.sq_sqrt (by positivity), Real.sq_sqrt Real.pi_pos.le, Real.sq_sqrt (by positivity)]
+  have hy0 : |y| ≠ 0 := abs_ne_zero.mpr hy
+  field_simp
+  nlinarith [sq_abs y]
+
+/-- The leading Bessel terms of `Ψ₂(0, y)` combine to `√(π/|y|) e^{-iπ/4}(1 + i√2 e^{-iy²/4})`. -/
+private lemma leading_term {y : ℝ} (hy : y ≠ 0) :
+    (π / 2 * (Real.sqrt (|y| / 2) : ℂ)) * exp (-I * (y : ℂ) ^ 2 / 8) *
+      ((exp (I * π / 8) * (Real.sqrt (2 / (π * (y ^ 2 / 8))) : ℂ) *
+          cos ((y : ℂ) ^ 2 / 8 - π / 8)) +
+       (exp (-I * π / 8) * (Real.sqrt (2 / (π * (y ^ 2 / 8))) : ℂ) *
+          cos ((y : ℂ) ^ 2 / 8 - 3 * π / 8))) =
+      (Real.sqrt (π / |y|) : ℂ) * exp (-(I * π / 4)) *
+        (1 + I * Real.sqrt 2 * exp (-(I * (y : ℂ) ^ 2 / 4))) := by
+  have hp : (π / 2 * (Real.sqrt (|y| / 2) : ℂ)) *
+      (Real.sqrt (2 / (π * (y ^ 2 / 8))) : ℂ) =
+        (Real.sqrt (π / |y|) : ℂ) * Real.sqrt 2 := by
+    exact_mod_cast prefactor hy
+  calc
+    _ = ((π / 2 * (Real.sqrt (|y| / 2) : ℂ)) *
+        (Real.sqrt (2 / (π * (y ^ 2 / 8))) : ℂ)) * exp (-I * (y : ℂ) ^ 2 / 8) *
+          (exp (I * π / 8) * cos ((y : ℂ) ^ 2 / 8 - π / 8) +
+            exp (-I * π / 8) * cos ((y : ℂ) ^ 2 / 8 - 3 * π / 8)) := by ring
+    _ = _ := by
+      rw [hp, phase_combination]
+      have he1 : exp (-I * (y : ℂ) ^ 2 / 8) * exp (I * ((y : ℂ) ^ 2 / 8)) = 1 := by
+        rw [← exp_add]; ring_nf; exact exp_zero
+      have he2 : exp (-I * (y : ℂ) ^ 2 / 8) * exp (-(I * ((y : ℂ) ^ 2 / 8))) =
+          exp (-(I * (y : ℂ) ^ 2 / 4)) := by
+        rw [← exp_add]; congr 1; ring
+      have hs : (Real.sqrt 2 : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
+      have hc : (Real.sqrt 2 : ℂ) * (exp (-(I * π / 4)) / Real.sqrt 2) =
+          exp (-(I * π / 4)) := by field_simp
+      have harg : -I * (y : ℂ) ^ 2 / 8 = -(I * ((y : ℂ) ^ 2 / 8)) := by ring
+      rw [harg] at he1 he2 ⊢
+      calc
+        _ = (Real.sqrt (π / |y|) : ℂ) *
+            ((Real.sqrt 2 : ℂ) * (exp (-(I * π / 4)) / Real.sqrt 2)) *
+              (exp (-(I * ((y : ℂ) ^ 2 / 8))) * exp (I * ((y : ℂ) ^ 2 / 8))) +
+            (Real.sqrt (π / |y|) : ℂ) * Real.sqrt 2 * I * exp (-(I * π / 4)) *
+              (exp (-(I * ((y : ℂ) ^ 2 / 8))) * exp (-(I * ((y : ℂ) ^ 2 / 8)))) := by ring
+        _ = _ := by rw [hc, he1, he2]; ring
+end PearceyNegativeAxis
+
+open PearceyNegativeAxis in
 /-- The Pearcey integral on the symmetry line `x = 0`, `y → -∞` (DLMF 36.11.3):
 `Ψ₂(0, y) = √(π/|y|) exp(-iπ/4)(1 + i√2 exp(-iy²/4) + o(1))`. -/
 @[dlmf 36.11.E3]
@@ -50,101 +157,6 @@ theorem cuspoidIntegral_two_zero_atBot :
           exp (-I * π / 8) * ((Complex.besselJ (1 / 4) ((y : ℂ) ^ 2 / 8) -
             (Real.sqrt (2 / (π * (y ^ 2 / 8))) : ℂ) * cos ((y : ℂ) ^ 2 / 8 - 3 * π / 8)) *
               (Real.sqrt (y ^ 2 / 8) : ℂ))) := by
-    have phase_combination (t : ℂ) :
-        exp (I * π / 8) * cos (t - π / 8) +
-          exp (-I * π / 8) * cos (t - 3 * π / 8) =
-            exp (-(I * π / 4)) / (Real.sqrt 2 : ℂ) * exp (I * t) +
-              I * exp (-(I * π / 4)) * exp (-(I * t)) := by
-      have hphase : exp (-(I * π / 4)) =
-          ((Real.sqrt 2 / 2 : ℝ) : ℂ) * (1 - I) := by
-        rw [show -(I * (π : ℂ) / 4) = ((-(π / 4) : ℝ) : ℂ) * I by push_cast; ring,
-          exp_mul_I, ← ofReal_cos, ← ofReal_sin]
-        simp only [Real.cos_neg, Real.sin_neg, Real.cos_pi_div_four, Real.sin_pi_div_four,
-          ofReal_div, ofReal_ofNat, ofReal_neg]
-        ring
-      have hp : exp (I * π / 4) = I * exp (-(I * π / 4)) := by
-        calc
-          _ = exp (π / 2 * I) * exp (-(I * π / 4)) := by
-            rw [← exp_add]; congr 1; ring
-          _ = _ := by rw [exp_pi_div_two_mul_I]
-      have hm : exp (-I * π / 2) = -I := by
-        convert exp_neg_pi_div_two_mul_I using 1; congr 1; ring
-      have h1 : exp (I * π / 8) * exp ((t - π / 8) * I) = exp (I * t) := by
-        rw [← exp_add]; congr 1; ring
-      have h2 : exp (I * π / 8) * exp (-(t - π / 8) * I) =
-          exp (I * π / 4) * exp (-(I * t)) := by
-        rw [← exp_add, ← exp_add]; congr 1; ring
-      have h3 : exp (-I * π / 8) * exp ((t - 3 * π / 8) * I) =
-          -I * exp (I * t) := by
-        calc
-          _ = exp (-I * π / 2) * exp (I * t) := by
-            rw [← exp_add, ← exp_add]; congr 1; ring
-          _ = _ := by rw [hm]
-      have h4 : exp (-I * π / 8) * exp (-(t - 3 * π / 8) * I) =
-          exp (I * π / 4) * exp (-(I * t)) := by
-        rw [← exp_add, ← exp_add]; congr 1; ring
-      simp only [cos]
-      rw [← mul_div_assoc, ← mul_div_assoc, mul_add, mul_add, h1, h2, h3, h4, hp]
-      rw [hphase]
-      have hs : (Real.sqrt 2 : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
-      push_cast
-      field_simp [hs]
-      ring_nf
-    have prefactor {y : ℝ} (hy : y ≠ 0) :
-        π / 2 * Real.sqrt (|y| / 2) * Real.sqrt (2 / (π * (y ^ 2 / 8))) =
-          Real.sqrt (π / |y|) * Real.sqrt 2 := by
-      apply (sq_eq_sq₀ (by positivity) (by positivity)).mp
-      rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
-        Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity), Real.sq_sqrt (by norm_num)]
-      have habs : |y| ^ 2 = y ^ 2 := sq_abs y
-      have hy0 : |y| ≠ 0 := abs_ne_zero.mpr hy
-      field_simp
-      nlinarith [habs]
-    have normalization {y : ℝ} (hy : y ≠ 0) :
-        π / 2 * Real.sqrt (|y| / 2) =
-          Real.sqrt (π / |y|) * Real.sqrt π * Real.sqrt (y ^ 2 / 8) := by
-      apply (sq_eq_sq₀ (by positivity) (by positivity)).mp
-      rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
-        Real.sq_sqrt (by positivity), Real.sq_sqrt Real.pi_pos.le, Real.sq_sqrt (by positivity)]
-      have hy0 : |y| ≠ 0 := abs_ne_zero.mpr hy
-      field_simp
-      nlinarith [sq_abs y]
-    have leading_term {y : ℝ} (hy : y ≠ 0) :
-        (π / 2 * (Real.sqrt (|y| / 2) : ℂ)) * exp (-I * (y : ℂ) ^ 2 / 8) *
-          ((exp (I * π / 8) * (Real.sqrt (2 / (π * (y ^ 2 / 8))) : ℂ) *
-              cos ((y : ℂ) ^ 2 / 8 - π / 8)) +
-           (exp (-I * π / 8) * (Real.sqrt (2 / (π * (y ^ 2 / 8))) : ℂ) *
-              cos ((y : ℂ) ^ 2 / 8 - 3 * π / 8))) =
-          (Real.sqrt (π / |y|) : ℂ) * exp (-(I * π / 4)) *
-            (1 + I * Real.sqrt 2 * exp (-(I * (y : ℂ) ^ 2 / 4))) := by
-      have hp : (π / 2 * (Real.sqrt (|y| / 2) : ℂ)) *
-          (Real.sqrt (2 / (π * (y ^ 2 / 8))) : ℂ) =
-            (Real.sqrt (π / |y|) : ℂ) * Real.sqrt 2 := by
-        exact_mod_cast prefactor hy
-      calc
-        _ = ((π / 2 * (Real.sqrt (|y| / 2) : ℂ)) *
-            (Real.sqrt (2 / (π * (y ^ 2 / 8))) : ℂ)) * exp (-I * (y : ℂ) ^ 2 / 8) *
-              (exp (I * π / 8) * cos ((y : ℂ) ^ 2 / 8 - π / 8) +
-                exp (-I * π / 8) * cos ((y : ℂ) ^ 2 / 8 - 3 * π / 8)) := by ring
-        _ = _ := by
-          rw [hp, phase_combination]
-          have he1 : exp (-I * (y : ℂ) ^ 2 / 8) * exp (I * ((y : ℂ) ^ 2 / 8)) = 1 := by
-            rw [← exp_add]; ring_nf; exact exp_zero
-          have he2 : exp (-I * (y : ℂ) ^ 2 / 8) * exp (-(I * ((y : ℂ) ^ 2 / 8))) =
-              exp (-(I * (y : ℂ) ^ 2 / 4)) := by
-            rw [← exp_add]; congr 1; ring
-          have hs : (Real.sqrt 2 : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
-          have hc : (Real.sqrt 2 : ℂ) * (exp (-(I * π / 4)) / Real.sqrt 2) =
-              exp (-(I * π / 4)) := by field_simp
-          have harg : -I * (y : ℂ) ^ 2 / 8 = -(I * ((y : ℂ) ^ 2 / 8)) := by ring
-          rw [harg] at he1 he2 ⊢
-          calc
-            _ = (Real.sqrt (π / |y|) : ℂ) *
-                ((Real.sqrt 2 : ℂ) * (exp (-(I * π / 4)) / Real.sqrt 2)) *
-                  (exp (-(I * ((y : ℂ) ^ 2 / 8))) * exp (I * ((y : ℂ) ^ 2 / 8))) +
-                (Real.sqrt (π / |y|) : ℂ) * Real.sqrt 2 * I * exp (-(I * π / 4)) *
-                  (exp (-(I * ((y : ℂ) ^ 2 / 8))) * exp (-(I * ((y : ℂ) ^ 2 / 8)))) := by ring
-            _ = _ := by rw [hc, he1, he2]; ring
     have remainder_eq {y : ℝ} (hy : y < 0) :
         cuspoidIntegral 2 ![0, y] -
           (Real.sqrt (π / |y|) : ℂ) * exp (-(I * π / 4)) *

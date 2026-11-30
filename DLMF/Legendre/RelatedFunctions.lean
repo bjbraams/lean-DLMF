@@ -5,8 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Hypergeometric
+import DLMF.Legendre.Hypergeometric
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
+public import DLMF.Legendre.Basic.Associated
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+import DLMF.Legendre.Associated.QuadraticFerrers
+import DLMF.Legendre.Integer
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Hypergeometric.Solutions.Connections
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # Gegenbauer and Jacobi representations and degree derivatives
@@ -45,10 +54,24 @@ def gegenbauerFunction (α β z : ℂ) : ℂ :=
   Gamma (α+2*β)*Gamma (β+1/2)/(Gamma (2*β)*Gamma (α+1))*regularizedGaussHypergeometric (-α) (α+2*β)
       (β+1/2) ((1-z)/2)
 
+/-- The defining equation of `gegenbauerFunction`. -/
+theorem gegenbauerFunction_def (α β z : ℂ) :
+    gegenbauerFunction α β z =
+      Gamma (α+2*β)*Gamma (β+1/2)/(Gamma (2*β)*Gamma (α+1))*regularizedGaussHypergeometric (-α)
+        (α+2*β)
+          (β+1/2) ((1-z)/2) := rfl
+
 /-- Jacobi function at regular alpha, with Gauss continuation. -/
 @[expose]
 def jacobiFunction (α β lam t : ℂ) : ℂ :=
   Gamma (α+1)*regularizedGaussHypergeometric ((α+β+1+I*lam)/2) ((α+β+1-I*lam)/2) (α+1) (-(sinh t)^2)
+
+/-- The defining equation of `jacobiFunction`. -/
+theorem jacobiFunction_def (α β lam t : ℂ) :
+    jacobiFunction α β lam t =
+      Gamma (α+1)*regularizedGaussHypergeometric ((α+β+1+I*lam)/2) ((α+β+1-I*lam)/2) (α+1)
+        (-(sinh t)^2) :=
+  rfl
 
 /-- Removable exceptional parameters use the limit of the whole representation. -/
 @[dlmf 14.3.E21]
@@ -209,6 +232,13 @@ def associatedDegreeA (ν μ z : ℂ) : ℂ :=
   sin (ν*π)*exp (μ/2*(log (z+1)-log (z-1)))*∑' k : ℕ,
       ((1-z)/2)^k*Gamma (k-ν)*Gamma
       (k+ν+1)/((k.factorial:ℂ)*Gamma (k-μ+1))*(digamma (k+ν+1)-digamma (k-ν))
+
+/-- The defining equation of `associatedDegreeA`. -/
+theorem associatedDegreeA_def (ν μ z : ℂ) :
+    associatedDegreeA ν μ z =
+      sin (ν*π)*exp (μ/2*(log (z+1)-log (z-1)))*∑' k : ℕ,
+          ((1-z)/2)^k*Gamma (k-ν)*Gamma
+          (k+ν+1)/((k.factorial:ℂ)*Gamma (k-μ+1))*(digamma (k+ν+1)-digamma (k-ν)) := rfl
 
 /-- DLMF 14.11.1 (associated case): for non-integer `ν`, `z ∉ (-∞, 1]` and `|1-z| < 2`,
 `∂P^μ_ν(z)/∂ν = π cot(νπ) P^μ_ν(z) - (1/π) A^μ_ν(z)`, with `A^μ_ν` the series 14.11.3 continued to

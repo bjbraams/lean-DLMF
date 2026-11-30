@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Complex.IntegerCompl
-import Mathlib.Topology.DiscreteSubset
 
 /-!
 # Punctured neighborhoods of the complex integer lattice

@@ -62,7 +62,7 @@ dlmf_upstream 1.2.E1 Nat.choose_eq_factorial_div_factorial
 dlmf_upstream 1.2.E1 Nat.choose_symm
   "exact: C(n,n-k) = C(n,k) for k ≤ n"
 dlmf_upstream 1.2.E2 add_pow
-  "stronger: (x+y)^n = ∑ x^m y^(n-m) C(n,m) in a commutative semiring, also for n = 0"
+  "stronger: (x + y)^n = ∑ x^m y^(n - m) C(n, m) in a commutative semiring, also for n = 0"
 dlmf_upstream 1.2.E2 Commute.add_pow
   "stronger: the binomial theorem for commuting elements of a semiring"
 dlmf_upstream 1.2.E3 Nat.sum_range_choose
@@ -70,11 +70,11 @@ dlmf_upstream 1.2.E3 Nat.sum_range_choose
 dlmf_upstream 1.2.E4 Int.alternating_sum_range_choose_of_ne
   "exact: ∑_{k ≤ n} (-1)^k C(n,k) = 0 for n ≠ 0"
 dlmf_upstream 1.2.E6 Ring.descPochhammer_eq_factorial_smul_choose
-  "exact: k! C(z,k) = z(z-1)⋯(z-k+1) in a binomial ring"
+  "exact: k! C(z, k) = z(z - 1)⋯(z - k + 1) in a binomial ring"
 dlmf_upstream 1.2.E6 Ring.choose_neg
-  "exact: C(-r,k) = (-1)^k C(r+k-1,k), the last form of 1.2.6 with r = -z"
+  "exact: C(-r, k) = (-1)^k C(r + k - 1, k), the last form of 1.2.6 with r = -z"
 dlmf_upstream 1.2.E7 Ring.choose_succ_succ
-  "exact: C(z+1,k+1) = C(z,k) + C(z,k+1) (1.2.7 for k ≥ 1; k = 0 is C(z,-1) = 0)"
+  "exact: C(z + 1, k + 1) = C(z, k) + C(z, k + 1) (1.2.7 for k ≥ 1; k = 0 is C(z, -1) = 0)"
 dlmf_upstream 1.2.E7 Nat.choose_succ_succ
   "exact: Pascal's rule for natural numbers"
 
@@ -241,7 +241,7 @@ dlmf_upstream 1.3.E2 Matrix.det_fin_three
 dlmf_upstream 1.3.E2 Matrix.det_succ_row_zero
   "exact: expansion by the first row"
 dlmf_upstream 1.3.E3 Matrix.adjugate_fin_succ_eq_det_submatrix
-  "different convention: adjugate A i j = (-1)^(j+i) det(A without row j, column i) = A_{ji}"
+  "different convention: adjugate A i j = (-1)^(j + i) det(A without row j, column i) = A_{ji}"
 dlmf_upstream 1.3.E4 Matrix.det_succ_row
   "exact: expansion by the jth row"
 dlmf_upstream 1.3.E4 Matrix.det_succ_column

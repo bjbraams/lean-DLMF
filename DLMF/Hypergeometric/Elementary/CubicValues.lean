@@ -5,7 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Elementary.AlgebraicValues
+public import DLMF.Gamma.Basic.Digamma
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Hypergeometric.SpecialValueTools
+import DLMF.Gamma.SpecialValues
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.Solutions.Equation
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.EulerIntegral
+import Mathlib.Analysis.Complex.AbelLimit
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Values of `₂F₁` at sixth-root arguments and digamma values (DLMF §15.4)
@@ -31,9 +48,10 @@ noncomputable section
 
 namespace DLMF.Hypergeometric
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ (3 * a) (1 / 3 + a) (2 / 3 +
-2 * a) (exp (I * Real.pi / 3)) = (Real.sqrt Real.pi : ℂ) * exp (I * Real.pi * a / 2) * (16 /
-27 : ℂ) ^ ((3 * a + 1) / 6) * Gamma (5 / 6 + a) / (Gamma (2 / 3 + a) * Gamma (2 / 3))`. -/
+/-- DLMF 15.4.33 at the sixth root of unity `e^(πi/3)`: for `2/3 + 2a` and `5/6 + a` not
+non-positive integers and `re a < 1/6` (convergence on the unit circle),
+`₂F₁(3a, 1/3 + a; 2/3 + 2a; e^(πi/3))
+= √π e^(πia/2) (16/27)^((3a+1)/6) Γ(5/6 + a)/(Γ(2/3 + a) Γ(2/3))`. -/
 @[dlmf 15.4.E33]
 theorem value_sixth_root
     {a : ℂ}
@@ -268,10 +286,9 @@ private lemma value_sixth_root_contiguous_pow₂ (A : ℂ) :
   push_cast
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ (3 * a) a (2 * a) (exp (I *
-Real.pi / 3)) = (Real.sqrt Real.pi : ℂ) * exp (I * Real.pi * a / 2) * (2 : ℂ) ^ (2 * a) *
-Gamma (1 / 2 + a) / (3 : ℂ) ^ ((3 * a + 1) / 2) * (1 / (Gamma (1 / 3 + a) * Gamma (2 / 3)) + 1
-/ (Gamma (2 / 3 + a) * Gamma (1 / 3)))`. -/
+/-- DLMF 15.4.34 at `e^(πi/3)`: for `2a` and `1/2 + a` not non-positive integers and `re a < 0`,
+`₂F₁(3a, a; 2a; e^(πi/3)) = √π e^(πia/2) 2^(2a) Γ(1/2 + a) 3^(-(3a+1)/2)
+(1/(Γ(1/3 + a) Γ(2/3)) + 1/(Γ(2/3 + a) Γ(1/3)))`. -/
 @[dlmf 15.4.E34]
 theorem value_sixth_root_contiguous
     {a : ℂ}
@@ -633,9 +650,9 @@ theorem hasSum_altPair {a : ℂ} (ha : 0 < a.re) :
     have h2 : 0 < (b / 2).re := by simp; linarith
     have hA1 : AnalyticAt ℂ (fun b : ℂ => (b + 1) / 2) b := by fun_prop
     have hA2 : AnalyticAt ℂ (fun b : ℂ => b / 2) b := by fun_prop
-    have hD1 := (analyticAt_digamma_of_not_neg_nat (not_neg_nat_of_re_pos h1)).comp
+    have hD1 := (analyticAt_digamma_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos h1)).comp
       (f := fun b : ℂ => (b + 1) / 2) hA1
-    have hD2 := (analyticAt_digamma_of_not_neg_nat (not_neg_nat_of_re_pos h2)).comp
+    have hD2 := (analyticAt_digamma_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos h2)).comp
       (f := fun b : ℂ => b / 2) hA2
     exact hA2.mul (hD1.sub hD2)
   have hUc : IsPreconnected U := (convex_halfSpace_re_gt 0).isPreconnected
@@ -671,7 +688,7 @@ theorem hasSum_altPair {a : ℂ} (ha : 0 < a.re) :
 theorem gaussHypergeometricCoeff_one_self_add_one {a : ℂ} (ha : 0 < a.re) (k : ℕ) :
     gaussHypergeometricCoeff 1 a (a + 1) k = a / (a + k) := by
   have hp : pochhammer (a + 1) k ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; linarith)) k
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; linarith)) k
   have hak : a + k ≠ 0 := by
     intro h; have := congrArg re h; simp at this; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   have hf : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
@@ -737,14 +754,13 @@ theorem alternating_digamma {a : ℂ} (ha : 0 < a.re) :
     gcongr
   · simp; positivity
 
-/-- Identity under the stated parameter and domain assumptions: `(2 : ℂ) ^ (-a) * ₂F₁ a a (a + 1)
-(1 / 2) = a / 2 * (digamma ((a + 1) / 2) - digamma (a / 2))`. -/
+/-- DLMF 15.4.27: for `re a > 0`, `2^(-a) ₂F₁(a, a; a + 1; 1/2) = (a/2)(ψ((a + 1)/2) - ψ(a/2))`. -/
 @[dlmf 15.4.E27]
 theorem half_argument_digamma {a : ℂ} (ha : 0 < a.re) :
     (2 : ℂ) ^ (-a) * ₂F₁ a a (a + 1) (1 / 2) =
       a / 2 * (digamma ((a + 1) / 2) - digamma (a / 2)) := by
   set L := a / 2 * (digamma ((a + 1) / 2) - digamma (a / 2)) with hL
-  have hc : ∀ k : ℕ, a + 1 ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by simp; linarith)
+  have hc : ∀ k : ℕ, a + 1 ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   -- Abel's theorem for `∑ (-1)^k a/(a+k) x^k`
   have habel := Complex.tendsto_tsum_powerSeries_nhdsWithin_lt (alternating_digamma ha)
   rw [tendsto_map'_iff] at habel

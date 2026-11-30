@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.ODE.RealBesselExpansion
 public import DLMF.Bessel.FourierBessel
 public import DLMF.Confluent.Basic.Whittaker
-public import Mathlib.Analysis.Asymptotics.Defs
+public import DLMFMathlib.Analysis.ODE.SimplePoleCoefficients
+public import DLMF.Bessel.Basic.Definitions
 
 /-!
 # Zeros of real simple-pole perturbations

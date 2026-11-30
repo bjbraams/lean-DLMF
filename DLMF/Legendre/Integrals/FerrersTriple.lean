@@ -5,7 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Integrals.FerrersDiagonal
+public import DLMF.Legendre.IntegerTheory
+import DLMF.Legendre.Integrals.FerrersDiagonal
+import DLMF.OrthogonalPolynomials.Legendre
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.HypergeometricRecurrences
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.OrthogonalPolynomials.Basic.Classical
 
 /-!
 # A triple product integral of Ferrers functions
@@ -38,7 +46,7 @@ lemma legendreQRegular_nat (n : ℕ) : LegendreQRegular (n : ℂ) 0 := by
 /-- The Ferrers function Q of natural degree and zero order is integrable on `[-1, 1]`. -/
 lemma intervalIntegrable_ferrersQ (n : ℕ) :
     IntervalIntegrable (fun x : ℝ => ferrersQ n 0 x) volume (-1) 1 := by
-  have h := FerrersGreen.intervalIntegrable_PQ 0 (legendreQRegular_nat n)
+  have h := FerrersGreen.intervalIntegrable_ferrersP_mul_ferrersQ 0 (legendreQRegular_nat n)
   rw [intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num)] at h ⊢
   refine h.congr_fun (fun x hx => ?_) measurableSet_Ioo
   have hz := ferrersP_nat_polynomial 0 hx
@@ -455,10 +463,12 @@ theorem ferrers_triple_integral' (l m n : ℕ)
   · exact FerrersTriple.integral_zero_even l m n he
 
 
+-- `_hl`, `_hm`, `_hn` are hypotheses of the source statement (DLMF 14.17.E17); the proof does not
+-- use them.
 /-- DLMF 14.17.17: for positive integers `l, m, n` such that either `|m-n| < l < m+n` or `l+m+n` is
 even, `∫₀^π 𝖰_l(cos θ) 𝖯_m(cos θ) 𝖯_n(cos θ) sin θ dθ = 0`. -/
 @[dlmf 14.17.E17]
-theorem ferrers_triple_integral (l m n : ℕ) (hl : 0 < l) (hm : 0 < m) (hn : 0 < n)
+theorem ferrers_triple_integral (l m n : ℕ) (_hl : 0 < l) (_hm : 0 < m) (_hn : 0 < n)
     (htri : (|((m:ℤ)-n)| < l ∧ l < m+n) ∨ Even (l+m+n)) :
     (∫ θ : ℝ in 0..π, ferrersQ l 0 (Real.cos θ)*ferrersP m 0 (Real.cos θ)*ferrersP n 0
         (Real.cos θ)*Real.sin θ)=0 := by

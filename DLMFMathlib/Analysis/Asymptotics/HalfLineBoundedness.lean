@@ -5,13 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Normed.Group.Basic
-public import Mathlib.Topology.Instances.Real.Lemmas
-public import Mathlib.Order.Filter.IsBounded
-import Mathlib.Topology.Order.Compact
-import Mathlib.Analysis.Normed.Group.Continuity
+public import Mathlib.Analysis.Normed.Group.Defs
 import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Topology.Order.LeftRightNhds
 
 /-!
 # Bounds on an open half-line

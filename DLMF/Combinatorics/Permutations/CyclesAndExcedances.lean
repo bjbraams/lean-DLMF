@@ -6,12 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.Basic.Permutations
-public import DLMF.Combinatorics.Stirling
-public import DLMF.BernoulliEuler.Explicit
 public import Mathlib.Combinatorics.Derangements.Finite
 public import Mathlib.GroupTheory.Perm.Cycle.Concrete
-public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import TauCeti.GroupTheory.Perm.SwapFactors
+public import DLMF.Combinatorics.Basic.Stirling
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.GroupTheory.Perm.Fin
+import TauCeti.GroupTheory.Perm.SwapFactors
+import DLMF.Combinatorics.Stirling.AsymptoticsAndCycles
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Permutations: cycles, transpositions and order statistics (DLMF §§26.13–26.14)
@@ -64,7 +66,7 @@ noncomputable section
 
 open Finset Equiv
 
-open Polynomial hiding bernoulli
+open Polynomial
 
 namespace DLMF.Combinatorics
 

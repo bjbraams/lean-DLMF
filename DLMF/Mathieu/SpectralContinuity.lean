@@ -5,13 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Mathieu.Basic.Spectral
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration
 
 import DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration
 
-public import DLMF.Mathieu.Properties.BasicSolutions
-public import DLMF.Mathieu.SturmBridge
-public import DLMFMathlib.Analysis.ODE.SturmDeformationContinuity
+import DLMF.Mathieu.Properties.BasicSolutions
+import DLMF.Mathieu.SturmBridge
+import DLMFMathlib.Analysis.ODE.SturmDeformationContinuity
+import DLMF.Mathieu.Basic.SpectralExistence
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMFMathlib.Analysis.ODE.SturmSpectrum
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Inverse
 
 /-!
 # Continuity of the Mathieu eigenvalues and of the zeros of `ce_n`, `se_n` in `q`

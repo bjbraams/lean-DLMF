@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonComplexKernel
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.MellinTransform
+import DLMFMathlib.Analysis.Asymptotics.WatsonComplexKernel
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Gaussian Watson expansions with a complex endpoint exponent
@@ -18,7 +21,7 @@ Gaussian integral with analytic amplitude and a factor `t^(a-1)` for `Re a > 0`.
 The proofs use the general-kernel Watson lemma and Mathlib's positive-power substitution.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics Finset
 open scoped Real Topology
@@ -161,7 +164,7 @@ theorem hasAsymptoticExpansion_gaussian_cpow {H : ℝ → ℂ} {p : FormalMultil
       have ht0 : (t:ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'
       simp only [q,indicator_of_mem (show t ∈ Ioc (0:ℝ) δ from ⟨ht,htδ.le⟩),
         zero_add,FormalMultilinearSeries.partialSum,
-        FormalMultilinearSeries.apply_eq_pow_smul_coeff,smul_eq_mul,mul_sub,Finset.mul_sum]
+        FormalMultilinearSeries.apply_eq_pow_smul_coeff,mul_sub,Finset.mul_sum]
       congr 1
       apply Finset.sum_congr rfl
       intro n hn

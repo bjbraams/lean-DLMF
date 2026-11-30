@@ -5,9 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.Stirling.DefinitionsAndSeries
+public import Mathlib.Algebra.Group.ForwardDiff
+public import DLMF.Combinatorics.Basic.Stirling
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import DLMF.Combinatorics.Stirling.DefinitionsAndSeries
 import DLMFMathlib.Algebra.Polynomial.FiniteDifference
 import DLMFMathlib.Algebra.BigOperators
+import DLMFMathlib.Combinatorics.Surjections
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.RingTheory.Binomial
 
 /-!
 # Stirling numbers: recurrences and identities (DLMF §26.8(iv))
@@ -829,8 +838,8 @@ def signedStirlingFirstMatrix (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ
 def stirlingSecondMatrix (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ :=
   fun i j => Nat.stirlingSecond i j
 
-/-- Identity under the stated parameter and domain assumptions:
-`stirlingSecondMatrix n * signedStirlingFirstMatrix n = 1`. -/
+/-- The `n × n` matrices of Stirling numbers of the second kind and of signed Stirling numbers of
+the first kind are mutually inverse: `S₂ s₁ = 1`. -/
 private lemma stirlingSecondMatrix_mul_signedStirlingFirstMatrix (n : ℕ) : stirlingSecondMatrix n *
     signedStirlingFirstMatrix n = 1 := by
   ext a b

@@ -5,10 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.CutPlane
 public import DLMFMathlib.Analysis.Complex.BarnesContour
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.LinearAlgebra.Matrix.Notation
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
 
 /-!
 # Gauss Barnes integrals with finite pole-separating deformations
@@ -19,6 +17,21 @@ Chapter 8, §6, pp. 299–302. These statements retain the full cut, arbitrary
 admissible parameter real parts, absolute tail estimates, local uniform convergence
 and the separately specified residue series. The regularized normalization permits
 all lower parameters, including zeros of reciprocal Gamma.
+
+## Main results
+
+* `barnesIntegrand_def`: The defining Gamma quotient of the Gauss Barnes kernel
+* `exists_norm_barnesIntegrand_vertical_le`: The explicit vertical-tail bound is uniform on every
+  proper closed argument subsector
+* `isIntegrable_barnesIntegrand`: Absolute convergence on every finite-deformation pole-separating
+  Barnes contour
+* `regularizedGaussHypergeometric_eq_barnesContour`: Barnes's complete representation for the
+  principal regularized Gauss function, with arbitrary finite contour deformations and vertical
+  tails
+* `tendstoLocallyUniformlyOn_barnesContour`: Truncated deformed Barnes integrals converge locally
+  uniformly on the complete cut, rather than only at one negative real argument
+* `hasSum_barnesContour_right_residues`: Closing to the right produces the explicit Gamma residue
+  series in the unit disc
 -/
 
 public noncomputable section

@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.Transforms.Fourier
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import DLMF.Gamma.IntegralRepresentations.PrymAndOscillatory
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Fourier limits of oscillatory Gaussians

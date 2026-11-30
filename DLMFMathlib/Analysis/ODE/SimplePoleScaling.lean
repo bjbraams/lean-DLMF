@@ -5,13 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.TurningPointCoordinates
+import DLMFMathlib.Analysis.ODE.TurningPointCoordinates
 public import Mathlib.Analysis.RCLike.Sqrt
-
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Calculus.Deriv.Slope
 
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 # Parameter scaling and the intrinsic cut at a simple pole
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §§5–6,
-pp. 487–491, synopsis O-13.03. The normalized coordinate is the square
+pp. 487–491. The normalized coordinate is the square
 of the action, so its derivative at the pole is four times the residue.
 The scaled perturbation retains the double-pole exponent coefficient.
 -/

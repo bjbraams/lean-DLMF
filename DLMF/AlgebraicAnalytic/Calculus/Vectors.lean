@@ -5,14 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.Calculus.SeveralVariables
+import DLMF.AlgebraicAnalytic.Calculus.SeveralVariables
+import DLMF.AlgebraicAnalytic.Calculus.PartialDerivatives
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
-public import Mathlib.MeasureTheory.Measure.Hausdorff
 public import Mathlib.Geometry.Euclidean.Volume.Measure
+public import DLMF.AlgebraicAnalytic.Calculus.Basic
 import Mathlib.Analysis.InnerProductSpace.NormDet
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import TauCeti.Geometry.Euclidean.Volume.Measure
-public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.Analysis.Calculus.Deriv.Pi
+import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-!
 # Vectors and vector-valued functions (DLMF §1.6(i)–(iii))
@@ -265,22 +266,22 @@ private lemma hasDerivAt_update_partialDeriv (i : Fin n) (hf : DifferentiableAt 
   rw [partialDeriv_eq_fderiv i hf]
   exact hasDerivAt_partialDeriv i hf
 
-/-- Identity under the stated parameter and domain assumptions: `partialDeriv i (fun y => f y + g
-y) x = partialDeriv i f x + partialDeriv i g x`. -/
+/-- The partial derivative `∂ᵢ(f + g) = ∂ᵢf + ∂ᵢg` at a point where `f` and `g` are
+differentiable. -/
 private lemma partialDeriv_add (i : Fin n) (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) :
     partialDeriv i (fun y => f y + g y) x = partialDeriv i f x + partialDeriv i g x :=
   ((hasDerivAt_update_partialDeriv i hf).add (hasDerivAt_update_partialDeriv i hg)).deriv
 
-/-- Identity under the stated parameter and domain assumptions: `partialDeriv i (fun y => f y - g
-y) x = partialDeriv i f x - partialDeriv i g x`. -/
+/-- The partial derivative `∂ᵢ(f - g) = ∂ᵢf - ∂ᵢg` at a point where `f` and `g` are
+differentiable. -/
 private lemma partialDeriv_sub (i : Fin n) (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) :
     partialDeriv i (fun y => f y - g y) x = partialDeriv i f x - partialDeriv i g x :=
   ((hasDerivAt_update_partialDeriv i hf).sub (hasDerivAt_update_partialDeriv i hg)).deriv
 
-/-- Identity under the stated parameter and domain assumptions: `partialDeriv i (fun y => f y * g
-y) x = partialDeriv i f x * g x + f x * partialDeriv i g x`. -/
+/-- The product rule `∂ᵢ(fg) = (∂ᵢf) g + f (∂ᵢg)` at a point where `f` and `g` are
+differentiable. -/
 private lemma partialDeriv_mul (i : Fin n) (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) :
     partialDeriv i (fun y => f y * g y) x =
@@ -289,8 +290,8 @@ private lemma partialDeriv_mul (i : Fin n) (hf : DifferentiableAt ℝ f x)
   rw [Function.update_eq_self] at h
   exact h.deriv
 
-/-- Identity under the stated parameter and domain assumptions: `partialDeriv i (fun y => f y / g
-y) x = (partialDeriv i f x * g x - f x * partialDeriv i g x) / g x ^ 2`. -/
+/-- The quotient rule `∂ᵢ(f/g) = ((∂ᵢf) g - f (∂ᵢg))/g²` at a point where `f` and `g` are
+differentiable and `g ≠ 0`. -/
 private lemma partialDeriv_div (i : Fin n) (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) (hx : g x ≠ 0) :
     partialDeriv i (fun y => f y / g y) x =

@@ -5,9 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Basic
 public import DLMF.Bailey
+public import DLMF.QHypergeometric.Basic.Series
 import DLMF.QHypergeometric.SixPhiFiveCleared
+import DLMF.QHypergeometric.HigherSummations
+import DLMF.QHypergeometric.SearsTransformation
+import DLMF.QHypergeometric.PfaffSaalschutz
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.Saalschutz
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Topology.Algebra.Module.PerfectSpace
 
 /-!
 # Root-free very-well-poised basic series
@@ -31,7 +40,7 @@ namespace DLMF.QHypergeometric.VeryWellPoised
 
 /-- The root-free very-well-poised coefficient. Five extra upper parameters give `8W7`,
 and three give `6W5`. Andrews–Askey–Roy, *Special Functions*, §12.3,
-pp. 586–589 (synopsis AAR-12.3–12.4). The apparent `1-a` denominator is canceled. -/
+pp. 586–589. The apparent `1-a` denominator is canceled. -/
 @[expose]
 def coefficient (a : ℂ) (b : List ℂ) (q : ℂ) (n : ℕ) : ℂ :=
   DLMF.Bailey.unitD a q n * DLMF.QHypergeometric.qPochhammerList b q n /
@@ -53,7 +62,7 @@ theorem coefficient_def (a : ℂ) (b : List ℂ) (q : ℂ) (n : ℕ) :
     simpa [coefficient, DLMF.Bailey.unitD, qPochhammerList] using ih
 
 /-- The very-well-poised series, with its canonical canceled coefficient convention.
-Andrews–Askey–Roy, *Special Functions*, §12.3, synopsis AAR-12.3–12.4.
+Andrews–Askey–Roy, *Special Functions*, §12.3.
 This totalized sum is used as an analytic value only when the series converges. -/
 @[expose]
 def value (a : ℂ) (b : List ℂ) (q z : ℂ) : ℂ :=
@@ -71,7 +80,7 @@ theorem value_def (a : ℂ) (b : List ℂ) (q z : ℂ) :
     simp [zero_pow hn]
 
 /-- The central parameter one has the canceled factor `1+q^n` at positive degree.
-Andrews–Askey–Roy, *Special Functions*, §12.3, synopsis AAR-12.3–12.4. -/
+Andrews–Askey–Roy, *Special Functions*, §12.3. -/
 theorem coefficient_one {q : ℂ} (hq : ‖q‖ < 1) (b : List ℂ) (n : ℕ) :
     coefficient 1 b q n = if n = 0 then 1 else
       (1 + q ^ n) * DLMF.QHypergeometric.qPochhammerList b q n /
@@ -91,8 +100,8 @@ theorem coefficient_one {q : ℂ} (hq : ‖q‖ < 1) (b : List ℂ) (n : ℕ) :
     field_simp [hQ0, hQ1]
 
 /-- The root-free coefficient is exactly the paired-square-root basic-series coefficient
-where the latter is regular. Andrews–Askey–Roy, *Special Functions*, §12.3,
-synopsis AAR-12.3–12.4. Changing the square-root sign just interchanges paired entries. -/
+where the latter is regular. Andrews–Askey–Roy, *Special Functions*, §12.3. Changing the square-root
+sign just interchanges paired entries. -/
 theorem qPhiTerm_eq_coefficient {a q : ℂ} (b : List ℂ) (z : ℂ) (n : ℕ)
     (hregular : n = 0 ∨ (a ≠ 1 ∧
       DLMF.QSeries.qPochhammer (sqrt a) q n *
@@ -112,8 +121,8 @@ theorem qPhiTerm_eq_coefficient {a q : ℂ} (b : List ℂ) (z : ℂ) (n : ℕ)
   ring
 
 /-- Rogers's nonterminating very-well-poised summation in the canceled convention.
-Andrews–Askey–Roy, *Special Functions*, equation (12.3.6), pp. 588–589
-(synopsis AAR-12.3–12.4). This includes `a=0,1`; no regularity of either
+Andrews–Askey–Roy, *Special Functions*, equation (12.3.6), pp. 588–589. This includes `a=0,1`; no
+regularity of either
 square-root parameter is required. -/
 theorem hasSum_six_phi_five {a b c d q : ℂ} (hqzero : q ≠ 0) (hq : ‖q‖ < 1)
     (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0)
@@ -254,8 +263,8 @@ attribute [local fun_prop] DLMF.Bailey.continuous_unitD continuous_qPochhammer
 
 
 /-- Jackson's finite summation with the central removable value retained.
-Andrews–Askey–Roy, *Special Functions*, equation (12.3.5), pp. 588–589
-(synopsis AAR-12.3–12.4). Only denominators through the terminating index
+Andrews–Askey–Roy, *Special Functions*, equation (12.3.5), pp. 588–589. Only denominators through
+the terminating index
 are excluded. Clearing the final quotient retains its removable specializations. -/
 theorem sum_eight_phi_seven_mul_denominator {a b c d e q : ℂ}
     (hqzero : q ≠ 0) (hq : ‖q‖ < 1) (hb : b ≠ 0) (hc : c ≠ 0)

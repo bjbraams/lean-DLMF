@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.BoundaryIntegrals
-public import DLMF.Legendre.Connections
-public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import DLMF.Legendre.Basic.Functions
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Hypergeometric.BoundaryIntegrals
+import DLMF.Legendre.Associated.QuadraticFerrers
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Hypergeometric.Basic.CutPlane
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Barnes's integral for Ferrers functions
@@ -38,7 +44,7 @@ lemma ferrersP_quadratic {μ ν : ℂ} (hμ : -1 < μ.re) {x : ℝ}
     rw [show 1-(x : ℂ)^2 = ((1-x^2:ℝ):ℂ) by push_cast; ring,
       Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by nlinarith [hx.1,hx.2])]
     nlinarith [hx.1]
-  have hc : ∀ k : ℕ, μ+1 ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
+  have hc : ∀ k : ℕ, μ+1 ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hden : (μ-ν)/2 + (ν+μ+1)/2 + 1/2 = μ+1 := by ring
   have harg : 4*((1-(x : ℂ))/2)*(1-((1-(x : ℂ))/2)) = 1-(x : ℂ)^2 := by ring
   have hq := gauss_quadratic (a := (μ-ν)/2) (b := (ν+μ+1)/2)

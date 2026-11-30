@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.MatrixArgument.Generalized
-public import DLMF.MatrixArgument.MatrixIntegrals
+public import DLMF.MatrixArgument.Basic
+public import Mathlib.Analysis.Matrix.Order
+import DLMF.MatrixArgument.Generalized
+import DLMF.MatrixArgument.MatrixIntegrals
+import DLMF.MatrixArgument.GammaBeta.BetaIntegrals
+import DLMF.MatrixArgument.GammaBeta.GammaIntegrals
+import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Integral
 
 /-!
 # Confluent hypergeometric functions of matrix argument (DLMF §35.6)
@@ -217,8 +222,7 @@ theorem matrixHypergeometric1F1_kummer {m : ℕ} (a : ℂ) {b : ℂ} (hb : multi
     matrixHypergeometric1F1 a b T = (expTrace T : ℂ) * matrixHypergeometric1F1 (b - a) b (-T) := by
   sorry
 
-/-- Identity under the stated parameter and domain assumptions: `(((‖(x : ℂ) ^ q‖ : ℝ)) : ℂ) = (x
-: ℂ) ^ ((q.re : ℝ) : ℂ)`. -/
+/-- For `x > 0`, the modulus of `x^q` is `x^{ℜq}`, as a complex number. -/
 private lemma ofReal_norm_cpow_eq_cpow_re {x : ℝ} (hx : 0 < x) (q : ℂ) :
     (((‖(x : ℂ) ^ q‖ : ℝ)) : ℂ) = (x : ℂ) ^ ((q.re : ℝ) : ℂ) := by
   rw [Complex.norm_cpow_eq_rpow_re_of_pos hx, Complex.ofReal_cpow hx.le]

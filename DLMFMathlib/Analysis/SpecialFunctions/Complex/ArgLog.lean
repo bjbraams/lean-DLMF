@@ -5,9 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.Analysis.RCLike.Sqrt
 
@@ -24,13 +22,12 @@ Elementary facts on the principal argument and logarithm.
   in `(-π, π]`.
 * `arg_eq_arctan_of_re_pos`: `arg w = arctan (Im w / Re w)` in the right half-plane.
 * `log_sq_of_re_pos`: `log (a²) = 2 log a` in the right half-plane.
-* `ofReal_mul_mem_slitPlane`, `inv_mem_slitPlane`: the slit plane is invariant under positive
-  real scaling and inversion.
-* `re_sqrt_nonneg`: `Re (√z) ≥ 0`.
+* `inv_mem_slitPlane`: the slit plane is invariant under inversion (invariance under positive
+  real scaling is TauCeti's `TauCeti.ofReal_mul_mem_slitPlane`).
 * `im_mul_arg_sub_arg_neg`: the imaginary-part-weighted argument jump under negation.
 -/
 
-@[expose] public section
+public section
 open scoped Real
 
 namespace Complex
@@ -67,15 +64,6 @@ theorem log_sq_of_re_pos {a : ℂ} (ha : 0 < a.re) : log (a ^ 2) = 2 * log a := 
   · simp [log_im]; linarith
   · simp [log_im]; linarith
 
-/-- The slit plane is invariant under multiplication by a positive real. -/
-theorem ofReal_mul_mem_slitPlane {l : ℝ} (hl : 0 < l) {x : ℂ} (hx : x ∈ slitPlane) :
-    (l : ℂ) * x ∈ slitPlane := by
-  rw [mem_slitPlane_iff] at hx ⊢
-  rw [re_ofReal_mul, im_ofReal_mul]
-  rcases hx with h | h
-  · exact Or.inl (mul_pos hl h)
-  · exact Or.inr (mul_ne_zero hl.ne' h)
-
 /-- The slit plane is invariant under inversion. -/
 theorem inv_mem_slitPlane {w : ℂ} (hw : w ∈ slitPlane) : w⁻¹ ∈ slitPlane := by
   have hn : 0 < normSq w := normSq_pos.mpr (slitPlane_ne_zero hw)
@@ -83,10 +71,6 @@ theorem inv_mem_slitPlane {w : ℂ} (hw : w ∈ slitPlane) : w⁻¹ ∈ slitPlan
   rcases hw with h | h
   · left; rw [inv_re]; positivity
   · right; rw [inv_im]; exact div_ne_zero (neg_ne_zero.mpr h) hn.ne'
-
-/-- The principal square root has nonnegative real part. -/
-theorem re_sqrt_nonneg (z : ℂ) : 0 ≤ z.sqrt.re := by
-  rw [Complex.sqrt, cpow_inv_two_re]; exact Real.sqrt_nonneg _
 
 /-- The argument jump under negation, weighted by the imaginary part, is independent
 of the bank of the principal cut. -/

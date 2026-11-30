@@ -4,8 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
+
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Tactic.Linarith
+
 /-!
 # Norm comparisons for real translates of complex numbers
 

@@ -6,22 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Calculus.WeightedRayPrimitive
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
-public import Mathlib.Analysis.Analytic.Constructions
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 
-
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Linear
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Topology.Algebra.Algebra
-import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Turning-point compound expansion coefficients
@@ -83,7 +74,7 @@ theorem IsTurningPointCoefficientSequence.mk {ψ : 𝕜 → ℂ} {A B : ℕ → 
 
 /-- The removable weighted-primitive value at zero. Olver, Chapter 11,
 Lemma 7.1 and the coefficient construction of §7, p. 410. -/
-theorem IsTurningPointCoefficientSequence.B_zero {ψ : 𝕜 → ℂ} {A B : ℕ → 𝕜 → ℂ}
+theorem IsTurningPointCoefficientSequence.coeffB_zero {ψ : 𝕜 → ℂ} {A B : ℕ → 𝕜 → ℂ}
     {D : Set 𝕜} (h : IsTurningPointCoefficientSequence ψ A B D) (hzero : 0 ∈ D) (s : ℕ) :
     B s 0 = ψ 0 * A s 0 - deriv (deriv (A s)) 0 := by
   simpa only [map_zero, mul_zero, zero_mul, zero_add] using h.2.2.2.1 s 0 hzero
@@ -91,7 +82,7 @@ theorem IsTurningPointCoefficientSequence.B_zero {ψ : 𝕜 → ℂ} {A B : ℕ 
 /-- On a star-shaped coefficient domain, the smooth differential relation is
 exactly the weighted-integral recursion, including its removable value at zero.
 Olver, Chapter 11, Lemma 7.1 and §7, pp. 409–410. -/
-theorem IsTurningPointCoefficientSequence.B_eq_weightedRayPrimitive
+theorem IsTurningPointCoefficientSequence.coeffB_eq_weightedRayPrimitive
     [IsScalarTower ℝ 𝕜 ℂ] {ψ : 𝕜 → ℂ} {A B : ℕ → 𝕜 → ℂ} {D : Set 𝕜}
     (hD : IsOpen D) (hstar : StarConvex ℝ 0 D) (hzero : 0 ∈ D)
     (h : IsTurningPointCoefficientSequence ψ A B D) (s : ℕ) {z : 𝕜} (hz : z ∈ D) :
@@ -150,13 +141,11 @@ theorem IsTurningPointCoefficientSequence.B_eq_weightedRayPrimitive
   simpa only [P, Real.sqrt_one, Real.sqrt_zero, one_smul, zero_smul, zero_smul,
     sub_zero, weightedRayPrimitive] using hFTC.symm
 
--- Retain the stated base-point membership hypothesis in the public API.
-set_option linter.unusedVariables false in
 /-- Smooth complex-valued real data admit the full coefficient recursion through
 zero, with every integration constant prescribed. Olver, Chapter 11,
 §7 and Theorem 7.1, pp. 409–412. -/
 theorem exists_turningPointCoefficientSequence_real {D : Set ℝ} (hD : IsOpen D)
-    (hstar : StarConvex ℝ 0 D) (hzero : 0 ∈ D) {ψ : ℝ → ℂ}
+    (hstar : StarConvex ℝ 0 D) {ψ : ℝ → ℂ}
     (hψ : ContDiffOn ℝ (⊤ : ℕ∞) ψ D) (initial : ℕ → ℂ) :
     ∃ A B : ℕ → ℝ → ℂ, IsTurningPointCoefficientSequence ψ A B D ∧
       ∀ s, A (s + 1) 0 = initial s := by
@@ -257,12 +246,10 @@ theorem exists_turningPointCoefficientSequence_real {D : Set ℝ} (hD : IsOpen D
     rw [hAsucc]
     simp only [T, ofReal_zero, mul_zero, zero_mul, add_zero]
 
--- Retain the stated base-point membership hypothesis in the public API.
-set_option linter.unusedVariables false in
 /-- Analytic data admit analytic turning-point coefficients on an open star-shaped
 domain, with prescribed constants at zero. Olver, Chapter 11, §9, pp. 417–419. -/
 theorem exists_turningPointCoefficientSequence_complex {D : Set ℂ} (hD : IsOpen D)
-    (hstar : StarConvex ℝ 0 D) (hzero : 0 ∈ D) {ψ : ℂ → ℂ}
+    (hstar : StarConvex ℝ 0 D) {ψ : ℂ → ℂ}
     (hψ : AnalyticOnNhd ℂ ψ D) (initial : ℕ → ℂ) :
     ∃ A B : ℕ → ℂ → ℂ, IsTurningPointCoefficientSequence ψ A B D ∧
       (∀ s, AnalyticOnNhd ℂ (A s) D ∧ AnalyticOnNhd ℂ (B s) D) ∧
@@ -359,6 +346,96 @@ theorem exists_turningPointCoefficientSequence_complex_on_simplyConnected
       ∀ s, A (s + 1) 0 = initial s := by
   sorry
 
+/-! ### Finite scaled sums and second-order Leibniz jets -/
+
+section ScaledSums
+
+variable {z : 𝕜}
+
+/-- The Leibniz rule for the second derivative of `F * a + G * b` at a point where all four
+functions are twice continuously differentiable. -/
+theorem deriv_deriv_mul_add_mul {F G a b : 𝕜 → ℂ} (hF : ContDiffAt 𝕜 2 F z)
+    (hG : ContDiffAt 𝕜 2 G z) (ha : ContDiffAt 𝕜 2 a z) (hb : ContDiffAt 𝕜 2 b z) :
+    deriv (deriv (fun t => F t * a t + G t * b t)) z =
+      deriv (deriv F) z * a z + 2 * deriv F z * deriv a z + F z * deriv (deriv a) z +
+        (deriv (deriv G) z * b z + 2 * deriv G z * deriv b z + G z * deriv (deriv b) z) := by
+  have hsum := iteratedDeriv_fun_add (n := 2) (hF.mul ha) (hG.mul hb)
+  have hFA := iteratedDeriv_fun_mul (n := 2) hF ha
+  have hGB := iteratedDeriv_fun_mul (n := 2) hG hb
+  norm_num [Finset.sum_range_succ, iteratedDeriv_zero, iteratedDeriv_one,
+    iteratedDeriv_succ] at hsum hFA hGB
+  rw [hsum, hFA, hGB]
+  ring
+
+/-- The derivative of a finite sum `∑ Y s w / c s` is the sum of the scaled derivatives. -/
+theorem deriv_sum_div {Y : ℕ → 𝕜 → ℂ} (t : Finset ℕ) (c : ℕ → ℂ)
+    (hY : ∀ s, DifferentiableAt 𝕜 (Y s) z) :
+    deriv (fun w => ∑ s ∈ t, Y s w / c s) z = ∑ s ∈ t, deriv (Y s) z / c s := by
+  simpa only [deriv_div_const] using
+    deriv_fun_sum (u := t) (fun s _ => (hY s).div_const (c s))
+
+/-- The second derivative of a finite sum `∑ Y s w / c s` of functions twice continuously
+differentiable at `z` is the sum of the scaled second derivatives. -/
+theorem deriv_deriv_sum_div {Y : ℕ → 𝕜 → ℂ} (t : Finset ℕ) (c : ℕ → ℂ)
+    (hY : ∀ s, ContDiffAt 𝕜 2 (Y s) z) :
+    deriv (deriv (fun w => ∑ s ∈ t, Y s w / c s)) z =
+      ∑ s ∈ t, deriv (deriv (Y s)) z / c s := by
+  have hd := iteratedDeriv_fun_sum (n := 2) (I := t) (f := fun s w => Y s w / c s) (x := z)
+    (fun s _ => (hY s).div_const _)
+  simpa only [iteratedDeriv_div_const, iteratedDeriv_succ, iteratedDeriv_zero] using hd
+
+/-- Multiplying a finite sum `∑_{s ≤ n} f s / u^(2s)` with `f 0 = 0` by `u²` shifts its
+index down by one. -/
+theorem sq_mul_sum_range_succ_div_pow (f : ℕ → ℂ) (h0 : f 0 = 0) {u : ℂ} (hu : u ≠ 0)
+    (n : ℕ) :
+    u ^ 2 * ∑ s ∈ Finset.range (n + 1), f s / u ^ (2 * s) =
+      ∑ s ∈ Finset.range n, f (s + 1) / u ^ (2 * s) := by
+  rw [Finset.sum_range_succ', h0, zero_div, add_zero, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  rw [show 2 * (s + 1) = 2 * s + 2 by omega, pow_add]
+  field_simp [hu]
+
+/-- At a point where the turning-point coefficient recursion holds, the two finite
+coefficient sums `a = ∑_{s ≤ n} A_s / u^(2s)` and `b = ∑_{s < n} B_s / u^(2s)` satisfy the
+residual relations of Olver, Chapter 11, Theorem 7.1, pp. 410–412: the `A` relation leaves
+only the top-order term, and the `B` relation telescopes to zero. -/
+theorem turningPointCoefficientSums_residual {ψ : 𝕜 → ℂ} {A B : ℕ → 𝕜 → ℂ} {u : ℂ}
+    (hu : u ≠ 0) (n : ℕ) (hA : ∀ s, ContDiffAt 𝕜 2 (A s) z)
+    (hB : ∀ s, ContDiffAt 𝕜 2 (B s) z) (hA0 : deriv (A 0) z = 0)
+    (hAeq : ∀ s, 2 * algebraMap 𝕜 ℂ z * deriv (B s) z + B s z =
+      ψ z * A s z - deriv (deriv (A s)) z)
+    (hBeq : ∀ s, 2 * deriv (A (s + 1)) z = ψ z * B s z - deriv (deriv (B s)) z) :
+    let a := fun z => ∑ s ∈ Finset.range (n + 1), A s z / u ^ (2 * s)
+    let b := fun z => ∑ s ∈ Finset.range n, B s z / u ^ (2 * s)
+    (deriv (deriv a) z + 2 * algebraMap 𝕜 ℂ z * deriv b z + b z - ψ z * a z =
+        -(B n z + 2 * algebraMap 𝕜 ℂ z * deriv (B n) z) / u ^ (2 * n)) ∧
+      deriv (deriv b) z + 2 * u ^ 2 * deriv a z - ψ z * b z = 0 := by
+  intro a b
+  have ha1 := deriv_sum_div (Finset.range (n + 1)) (fun s => u ^ (2 * s))
+    fun s => (hA s).differentiableAt (by norm_num)
+  have hb1 := deriv_sum_div (Finset.range n) (fun s => u ^ (2 * s))
+    fun s => (hB s).differentiableAt (by norm_num)
+  have ha2 := deriv_deriv_sum_div (Finset.range (n + 1)) (fun s => u ^ (2 * s)) hA
+  have hb2 := deriv_deriv_sum_div (Finset.range n) (fun s => u ^ (2 * s)) hB
+  have hAs := sq_mul_sum_range_succ_div_pow (fun s => deriv (A s) z) hA0 hu n
+  beta_reduce at ha1 ha2 hb1 hb2 hAs
+  dsimp only [a, b]
+  constructor
+  · rw [ha2, hb1, Finset.sum_range_succ, Finset.sum_range_succ]
+    have key : ∑ s ∈ Finset.range n, deriv (deriv (A s)) z / u ^ (2 * s) +
+        2 * algebraMap 𝕜 ℂ z * ∑ s ∈ Finset.range n, deriv (B s) z / u ^ (2 * s) +
+        ∑ s ∈ Finset.range n, B s z / u ^ (2 * s) -
+        ψ z * ∑ s ∈ Finset.range n, A s z / u ^ (2 * s) = 0 := by
+      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
+        ← Finset.sum_sub_distrib]
+      exact Finset.sum_eq_zero fun s _ => by linear_combination hAeq s / u ^ (2 * s)
+    linear_combination key + hAeq n / u ^ (2 * n)
+  · rw [hb2, ha1, mul_assoc, hAs, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
+      ← Finset.sum_sub_distrib]
+    exact Finset.sum_eq_zero fun s _ => by linear_combination hBeq s / u ^ (2 * s)
+
+end ScaledSums
+
 /-- The actual compound sum through `A_n,B_(n-1)`. The scale relation `v^3=u^2`
 is asserted in its residual theorem; for positive real `u`, take `v=u^(2/3)`.
 Olver, Chapter 11, Theorem 7.1, pp. 410–412. -/
@@ -381,6 +458,85 @@ theorem turningPointPartialSum_def (A B : ℕ → 𝕜 → ℂ) (C : ℂ → ℂ
     turningPointPartialSum A B C u v 0 z = C (v * algebraMap 𝕜 ℂ z) * A 0 z := by
   simp [turningPointPartialSum]
 
+/-- The scaled Airy pair `F(t) = C(v t)`, `G(t) = (v/u²) C'(v t)` of an entire solution of
+`C'' = w C` with `v³ = u²` satisfies `F' = u² G` and `G' = t F`. -/
+private theorem airyPair_hasDerivAt [IsScalarTower ℝ 𝕜 ℂ] {C : ℂ → ℂ}
+    (hC : AnalyticOnNhd ℂ C univ) (hCode : ∀ w : ℂ, deriv (deriv C) w = w * C w)
+    {u v : ℂ} (hu : u ≠ 0) (hscale : v ^ 3 = u ^ 2) (t : 𝕜) :
+    HasDerivAt (fun t : 𝕜 => C (v * algebraMap 𝕜 ℂ t))
+        (u ^ 2 * (v / u ^ 2 * deriv C (v * algebraMap 𝕜 ℂ t))) t ∧
+      HasDerivAt (fun t : 𝕜 => v / u ^ 2 * deriv C (v * algebraMap 𝕜 ℂ t))
+        (algebraMap 𝕜 ℂ t * C (v * algebraMap 𝕜 ℂ t)) t := by
+  have hιd : HasDerivAt (algebraMap 𝕜 ℂ) (1 : ℂ) t := by
+    apply ((algebraMapCLM 𝕜 ℂ).hasDerivAt (x := t)).congr_deriv
+    exact map_one (algebraMap 𝕜 ℂ)
+  have hξd : HasDerivAt (fun t : 𝕜 => v * algebraMap 𝕜 ℂ t) v t := by
+    simpa only [mul_one] using hιd.const_mul v
+  constructor
+  · have hdC :=
+      (hC (v * algebraMap 𝕜 ℂ t) (mem_univ _)).differentiableAt.hasDerivAt.hasFDerivAt
+    have hd := (hdC.restrictScalars 𝕜).comp_hasDerivAt t hξd
+    have hFC : HasDerivAt (fun t : 𝕜 => C (v * algebraMap 𝕜 ℂ t))
+        (v * deriv C (v * algebraMap 𝕜 ℂ t)) t := by
+      simpa only [Function.comp_def, ContinuousLinearMap.coe_restrictScalars',
+        ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] using hd
+    apply hFC.congr_deriv
+    field_simp [hu]
+  · have hdC :=
+      (hC.deriv (v * algebraMap 𝕜 ℂ t) (mem_univ _)).differentiableAt.hasDerivAt.hasFDerivAt
+    have hd := (hdC.restrictScalars 𝕜).comp_hasDerivAt t hξd
+    have hd' : HasDerivAt (fun t : 𝕜 => deriv C (v * algebraMap 𝕜 ℂ t))
+        (v * deriv (deriv C) (v * algebraMap 𝕜 ℂ t)) t := by
+      simpa only [Function.comp_def, ContinuousLinearMap.coe_restrictScalars',
+        ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] using hd
+    apply (hd'.const_mul (v / u ^ 2)).congr_deriv
+    rw [hCode]
+    calc
+      v / u ^ 2 * (v * (v * algebraMap 𝕜 ℂ t * C (v * algebraMap 𝕜 ℂ t))) =
+          (v ^ 3 / u ^ 2) * (algebraMap 𝕜 ℂ t * C (v * algebraMap 𝕜 ℂ t)) := by ring
+      _ = algebraMap 𝕜 ℂ t * C (v * algebraMap 𝕜 ℂ t) := by
+        rw [hscale, div_self (pow_ne_zero 2 hu), one_mul]
+
+/-- The second-order jet of `F a + G b` for the scaled Airy pair `F, G` of
+`airyPair_hasDerivAt`: the residual of `y'' = (u² z + ψ) y` splits into an `F` part and a
+`G` part, each linear in the jets of `a` and `b`. -/
+private theorem airyPair_jets [IsScalarTower ℝ 𝕜 ℂ] {C : ℂ → ℂ}
+    (hC : AnalyticOnNhd ℂ C univ) (hCode : ∀ w : ℂ, deriv (deriv C) w = w * C w)
+    {u v : ℂ} (hu : u ≠ 0) (hscale : v ^ 3 = u ^ 2) {z : 𝕜} {a b : 𝕜 → ℂ}
+    (ha : ContDiffAt 𝕜 2 a z) (hb : ContDiffAt 𝕜 2 b z) (p : ℂ) :
+    let F := fun t : 𝕜 => C (v * algebraMap 𝕜 ℂ t)
+    let G := fun t : 𝕜 => v / u ^ 2 * deriv C (v * algebraMap 𝕜 ℂ t)
+    deriv (deriv (fun t => F t * a t + G t * b t)) z -
+        (u ^ 2 * algebraMap 𝕜 ℂ z + p) * (F z * a z + G z * b z) =
+      F z * (deriv (deriv a) z + 2 * algebraMap 𝕜 ℂ z * deriv b z + b z - p * a z) +
+        G z * (deriv (deriv b) z + 2 * u ^ 2 * deriv a z - p * b z) := by
+  intro F G
+  have hι : ContDiff 𝕜 (⊤ : ℕ∞) (algebraMap 𝕜 ℂ) := (algebraMapCLM 𝕜 ℂ).contDiff
+  have hCtop : ContDiff ℂ (⊤ : ℕ∞) C := contDiffOn_univ.mp
+    (fun t _ => (hC t (mem_univ t)).contDiffAt.contDiffWithinAt)
+  have hCdtop : ContDiff ℂ (⊤ : ℕ∞) (deriv C) := contDiffOn_univ.mp
+    (fun t _ => (hC.deriv t (mem_univ t)).contDiffAt.contDiffWithinAt)
+  have hF2 : ContDiffAt 𝕜 2 F z :=
+    ((hCtop.restrict_scalars 𝕜).comp (contDiff_const.mul hι)).contDiffAt.of_le (by simp)
+  have hG2 : ContDiffAt 𝕜 2 G z := (contDiff_const.mul
+    ((hCdtop.restrict_scalars 𝕜).comp (contDiff_const.mul hι))).contDiffAt.of_le (by simp)
+  have hFd (t : 𝕜) := (airyPair_hasDerivAt hC hCode hu hscale t).1
+  have hGd (t : 𝕜) := (airyPair_hasDerivAt hC hCode hu hscale t).2
+  have hιd : HasDerivAt (algebraMap 𝕜 ℂ) (1 : ℂ) z := by
+    apply ((algebraMapCLM 𝕜 ℂ).hasDerivAt (x := z)).congr_deriv
+    exact map_one (algebraMap 𝕜 ℂ)
+  have hFderiv : deriv F = fun t => u ^ 2 * G t := funext fun t => (hFd t).deriv
+  have hGderiv : deriv G = fun t => algebraMap 𝕜 ℂ t * F t := funext fun t => (hGd t).deriv
+  have hFsecond : deriv (deriv F) z = u ^ 2 * algebraMap 𝕜 ℂ z * F z := by
+    rw [hFderiv]
+    simpa only [mul_assoc] using ((hGd z).const_mul (u ^ 2)).deriv
+  have hGsecond : deriv (deriv G) z = F z + u ^ 2 * algebraMap 𝕜 ℂ z * G z := by
+    rw [hGderiv]
+    exact (hιd.mul (hFd z)).deriv.trans (by simp only [F, G]; ring)
+  rw [deriv_deriv_mul_add_mul hF2 hG2 ha hb, hFsecond, hGsecond]
+  simp only [hFderiv, hGderiv]
+  ring
+
 /-- The exact compound residual is a single Airy factor times `B_n+2zB_n'`.
 This is the derivative of the weighted coefficient `sqrt(z)*B_n`, and is the
 quantity controlling the error variation. Olver, Chapter 11, Theorem 7.1,
@@ -395,174 +551,21 @@ theorem turningPointPartialSum_residual [IsScalarTower ℝ 𝕜 ℂ]
       (u ^ 2 * algebraMap 𝕜 ℂ z + ψ z) * turningPointPartialSum A B C u v n z =
         -C (v * algebraMap 𝕜 ℂ z) *
           (B n z + 2 * algebraMap 𝕜 ℂ z * deriv (B n) z) / u ^ (2 * n) := by
-  have hjets : let F := fun t : 𝕜 => C (v * algebraMap 𝕜 ℂ t)
-    let G := fun t : 𝕜 => v / u ^ 2 * deriv C (v * algebraMap 𝕜 ℂ t)
-    ∀ a b : 𝕜 → ℂ, ContDiffAt 𝕜 2 a z → ContDiffAt 𝕜 2 b z → ∀ ψ : ℂ,
-      deriv (deriv (fun t => F t * a t + G t * b t)) z -
-        (u ^ 2 * algebraMap 𝕜 ℂ z + ψ) * (F z * a z + G z * b z) =
-      F z * (deriv (deriv a) z + 2 * algebraMap 𝕜 ℂ z * deriv b z + b z - ψ * a z) +
-        G z * (deriv (deriv b) z + 2 * u ^ 2 * deriv a z - ψ * b z) := by
-    intro F G
-    have hι : ContDiff 𝕜 (⊤ : ℕ∞) (algebraMap 𝕜 ℂ) :=
-      (algebraMapCLM 𝕜 ℂ).contDiff
-    have hιd (t : 𝕜) : HasDerivAt (algebraMap 𝕜 ℂ) (1 : ℂ) t := by
-      apply ((algebraMapCLM 𝕜 ℂ).hasDerivAt (x := t)).congr_deriv
-      exact map_one (algebraMap 𝕜 ℂ)
-    have hξd (t : 𝕜) : HasDerivAt (fun t : 𝕜 => v * algebraMap 𝕜 ℂ t) v t := by
-      simpa only [mul_one] using (hιd t).const_mul v
-    have hCtop : ContDiff ℂ (⊤ : ℕ∞) C := contDiffOn_univ.mp
-      (fun t _ => (hC t (mem_univ t)).contDiffAt.contDiffWithinAt)
-    have hCdtop : ContDiff ℂ (⊤ : ℕ∞) (deriv C) := contDiffOn_univ.mp
-      (fun t _ => (hC.deriv t (mem_univ t)).contDiffAt.contDiffWithinAt)
-    have hFtop : ContDiff 𝕜 (⊤ : ℕ∞) F :=
-      (hCtop.restrict_scalars 𝕜).comp (contDiff_const.mul hι)
-    have hGtop : ContDiff 𝕜 (⊤ : ℕ∞) G :=
-      contDiff_const.mul ((hCdtop.restrict_scalars 𝕜).comp (contDiff_const.mul hι))
-    have hFC (t : 𝕜) : HasDerivAt F (v * deriv C (v * algebraMap 𝕜 ℂ t)) t := by
-      have hdC :=
-        (hC (v * algebraMap 𝕜 ℂ t) (mem_univ _)).differentiableAt.hasDerivAt.hasFDerivAt
-      have hd := (hdC.restrictScalars 𝕜).comp_hasDerivAt t (hξd t)
-      simpa only [Function.comp_def, ContinuousLinearMap.coe_restrictScalars',
-        ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] using hd
-    have hFd (t : 𝕜) : HasDerivAt F (u ^ 2 * G t) t := by
-      apply (hFC t).congr_deriv
-      dsimp only [G]
-      field_simp [hu]
-    have hGd (t : 𝕜) : HasDerivAt G (algebraMap 𝕜 ℂ t * F t) t := by
-      have hdC :=
-        (hC.deriv (v * algebraMap 𝕜 ℂ t) (mem_univ _)).differentiableAt.hasDerivAt.hasFDerivAt
-      have hd := (hdC.restrictScalars 𝕜).comp_hasDerivAt t (hξd t)
-      have hd' : HasDerivAt (fun t : 𝕜 => deriv C (v * algebraMap 𝕜 ℂ t))
-          (v * deriv (deriv C) (v * algebraMap 𝕜 ℂ t)) t := by
-        simpa only [Function.comp_def, ContinuousLinearMap.coe_restrictScalars',
-          ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] using hd
-      apply (hd'.const_mul (v / u ^ 2)).congr_deriv
-      dsimp only [F]
-      rw [hCode]
-      calc
-        v / u ^ 2 * (v * (v * algebraMap 𝕜 ℂ t * C (v * algebraMap 𝕜 ℂ t))) =
-            (v ^ 3 / u ^ 2) * (algebraMap 𝕜 ℂ t * C (v * algebraMap 𝕜 ℂ t)) := by ring
-        _ = algebraMap 𝕜 ℂ t * C (v * algebraMap 𝕜 ℂ t) := by
-          rw [hscale, div_self (pow_ne_zero 2 hu), one_mul]
-    have hFderiv : deriv F = fun t => u ^ 2 * G t := funext fun t => (hFd t).deriv
-    have hGderiv : deriv G = fun t => algebraMap 𝕜 ℂ t * F t := funext fun t => (hGd t).deriv
-    have hFsecond (t : 𝕜) : deriv (deriv F) t = u ^ 2 * algebraMap 𝕜 ℂ t * F t := by
-      rw [hFderiv]
-      simpa only [mul_assoc] using ((hGd t).const_mul (u ^ 2)).deriv
-    have hGsecond (t : 𝕜) : deriv (deriv G) t = F t +
-        u ^ 2 * algebraMap 𝕜 ℂ t * G t := by
-      rw [hGderiv]
-      simpa only [Pi.mul_def, one_mul, mul_assoc, mul_left_comm] using ((hιd t).mul (hFd t)).deriv
-    intro a b ha hb ψ
-    have hF2 : ContDiffAt 𝕜 2 F z := hFtop.contDiffAt.of_le (by simp)
-    have hG2 : ContDiffAt 𝕜 2 G z := hGtop.contDiffAt.of_le (by simp)
-    have hsum := iteratedDeriv_fun_add (n := 2) (hF2.mul ha) (hG2.mul hb)
-    have hFA := iteratedDeriv_fun_mul (n := 2) hF2 ha
-    have hGB := iteratedDeriv_fun_mul (n := 2) hG2 hb
-    norm_num [Finset.sum_range_succ, iteratedDeriv_zero, iteratedDeriv_one,
-      iteratedDeriv_succ] at hsum hFA hGB
-    rw [hsum, hFA, hGB, hFsecond, hGsecond, hFderiv, hGderiv]
-    ring
-
-  have hsums : let a := fun z => ∑ s ∈ Finset.range (n + 1), A s z / u ^ (2 * s)
-    let b := fun z => ∑ s ∈ Finset.range n, B s z / u ^ (2 * s)
-    ContDiffAt 𝕜 2 a z ∧ ContDiffAt 𝕜 2 b z ∧
-      (deriv (deriv a) z + 2 * algebraMap 𝕜 ℂ z * deriv b z + b z - ψ z * a z =
-        -(B n z + 2 * algebraMap 𝕜 ℂ z * deriv (B n) z) / u ^ (2 * n)) ∧
-      deriv (deriv b) z + 2 * u ^ 2 * deriv a z - ψ z * b z = 0 := by
-    intro a b
-    have hA (s : ℕ) : ContDiffAt 𝕜 2 (A s) z :=
-      (((hcoeff.2.1 s).1 z hz).contDiffAt (hD.mem_nhds hz)).of_le (by simp)
-    have hB (s : ℕ) : ContDiffAt 𝕜 2 (B s) z :=
-      (((hcoeff.2.1 s).2 z hz).contDiffAt (hD.mem_nhds hz)).of_le (by simp)
-    have ha : ContDiffAt 𝕜 2 a z := ContDiffAt.sum fun s _ => (hA s).div_const _
-    have hb : ContDiffAt 𝕜 2 b z := ContDiffAt.sum fun s _ => (hB s).div_const _
-    have hsum (Y : ℕ → 𝕜 → ℂ) (hY : ∀ s, ContDiffAt 𝕜 2 (Y s) z)
-        (r k : ℕ) (hk : k ≤ 2) :
-        iteratedDeriv k (fun z => ∑ s ∈ Finset.range r, Y s z / u ^ (2 * s)) z =
-          ∑ s ∈ Finset.range r, iteratedDeriv k (Y s) z / u ^ (2 * s) := by
-      rw [iteratedDeriv_fun_sum (fun s _ => ((hY s).of_le (by exact_mod_cast hk)).div_const _)]
-      simp only [iteratedDeriv_div_const]
-    have ha1 : deriv a z = ∑ s ∈ Finset.range (n + 1), deriv (A s) z / u ^ (2 * s) := by
-      simpa only [iteratedDeriv_one] using hsum A hA (n + 1) 1 (by omega)
-    have ha2 : deriv (deriv a) z =
-        ∑ s ∈ Finset.range (n + 1), deriv (deriv (A s)) z / u ^ (2 * s) := by
-      simpa only [iteratedDeriv_succ, iteratedDeriv_zero] using hsum A hA (n + 1) 2 le_rfl
-    have hb1 : deriv b z = ∑ s ∈ Finset.range n, deriv (B s) z / u ^ (2 * s) := by
-      simpa only [iteratedDeriv_one] using hsum B hB n 1 (by omega)
-    have hb2 : deriv (deriv b) z =
-        ∑ s ∈ Finset.range n, deriv (deriv (B s)) z / u ^ (2 * s) := by
-      simpa only [iteratedDeriv_succ, iteratedDeriv_zero] using hsum B hB n 2 le_rfl
-    let H := fun s => B s z + 2 * algebraMap 𝕜 ℂ z * deriv (B s) z
-    let K := fun s => 2 * deriv (A (s + 1)) z
-    have hAc (s : ℕ) : deriv (deriv (A s)) z - ψ z * A s z = -H s := by
-      dsimp only [H]
-      linear_combination hcoeff.2.2.2.1 s z hz
-    have hBc (s : ℕ) : deriv (deriv (B s)) z - ψ z * B s z = -K s := by
-      dsimp only [K]
-      linear_combination hcoeff.2.2.2.2 s z hz
-    have hAr : deriv (deriv a) z - ψ z * a z =
-        -(∑ s ∈ Finset.range (n + 1), H s / u ^ (2 * s)) := by
-      rw [ha2]
-      dsimp only [a]
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro s _
-      calc
-        deriv (deriv (A s)) z / u ^ (2 * s) - ψ z * (A s z / u ^ (2 * s)) =
-            (deriv (deriv (A s)) z - ψ z * A s z) / u ^ (2 * s) := by ring
-        _ = -(H s / u ^ (2 * s)) := by rw [hAc]; ring
-    have hBr : 2 * algebraMap 𝕜 ℂ z * deriv b z + b z =
-        ∑ s ∈ Finset.range n, H s / u ^ (2 * s) := by
-      rw [hb1]
-      dsimp only [b]
-      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro s _
-      dsimp only [H]
-      ring
-    have hBs : deriv (deriv b) z - ψ z * b z =
-        -(∑ s ∈ Finset.range n, K s / u ^ (2 * s)) := by
-      rw [hb2]
-      dsimp only [b]
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro s _
-      calc
-        deriv (deriv (B s)) z / u ^ (2 * s) - ψ z * (B s z / u ^ (2 * s)) =
-            (deriv (deriv (B s)) z - ψ z * B s z) / u ^ (2 * s) := by ring
-        _ = -(K s / u ^ (2 * s)) := by rw [hBc]; ring
-    have ha0 : deriv (A 0) z = 0 := by
-      have he : A 0 =ᶠ[𝓝 z] fun _ => 1 :=
-        eventually_of_mem (hD.mem_nhds hz) fun w hw => hcoeff.2.2.1 w hw
-      rw [he.deriv_eq, deriv_const]
-    have hAs : 2 * u ^ 2 * deriv a z = ∑ s ∈ Finset.range n, K s / u ^ (2 * s) := by
-      rw [ha1, Finset.sum_range_succ']
-      norm_num only [ha0, zero_div, add_zero]
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro s _
-      dsimp only [K]
-      rw [show 2 * (s + 1) = 2 * s + 2 by omega, pow_add]
-      field_simp [hu]
-    refine ⟨ha, hb, ?_, ?_⟩
-    · calc
-        deriv (deriv a) z + 2 * algebraMap 𝕜 ℂ z * deriv b z + b z - ψ z * a z =
-            (deriv (deriv a) z - ψ z * a z) + (2 * algebraMap 𝕜 ℂ z * deriv b z + b z) := by
-          ring
-        _ = -(H n / u ^ (2 * n)) := by rw [hAr, hBr, Finset.sum_range_succ]; ring
-        _ = -(B n z + 2 * algebraMap 𝕜 ℂ z * deriv (B n) z) / u ^ (2 * n) := by
-          dsimp only [H]
-          ring
-    · calc
-        deriv (deriv b) z + 2 * u ^ 2 * deriv a z - ψ z * b z =
-            (deriv (deriv b) z - ψ z * b z) + 2 * u ^ 2 * deriv a z := by ring
-        _ = 0 := by rw [hBs, hAs]; ring
-
+  have hA (s : ℕ) : ContDiffAt 𝕜 2 (A s) z :=
+    (((hcoeff.2.1 s).1 z hz).contDiffAt (hD.mem_nhds hz)).of_le (by simp)
+  have hB (s : ℕ) : ContDiffAt 𝕜 2 (B s) z :=
+    (((hcoeff.2.1 s).2 z hz).contDiffAt (hD.mem_nhds hz)).of_le (by simp)
+  have hA0 : deriv (A 0) z = 0 := by
+    have he : A 0 =ᶠ[𝓝 z] fun _ => 1 :=
+      eventually_of_mem (hD.mem_nhds hz) fun w hw => hcoeff.2.2.1 w hw
+    rw [he.deriv_eq, deriv_const]
+  obtain ⟨hRa, hRb⟩ := turningPointCoefficientSums_residual (ψ := ψ) hu n hA hB hA0
+    (fun s => hcoeff.2.2.2.1 s z hz) (fun s => hcoeff.2.2.2.2 s z hz)
   let a := fun z => ∑ s ∈ Finset.range (n + 1), A s z / u ^ (2 * s)
   let b := fun z => ∑ s ∈ Finset.range n, B s z / u ^ (2 * s)
-  obtain ⟨ha, hb, hRa, hRb⟩ := hsums
-  have hp := hjets a b ha hb (ψ z)
+  have hp := airyPair_jets hC hCode hu hscale (a := a) (b := b)
+    (ContDiffAt.sum fun s _ => (hA s).div_const _)
+    (ContDiffAt.sum fun s _ => (hB s).div_const _) (ψ z)
   calc
     _ = C (v * algebraMap 𝕜 ℂ z) *
         (deriv (deriv a) z + 2 * algebraMap 𝕜 ℂ z * deriv b z + b z - ψ z * a z) +

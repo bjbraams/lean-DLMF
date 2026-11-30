@@ -6,6 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.ParabolicCylinder.UniformLG
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenReal
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenVolterra
+import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Uniform estimates for parabolic cylinder functions with negative parameter
@@ -94,6 +98,262 @@ lemma CylinderUniformExpansion.hasDerivAt_truncSeries {b : ℝ} {a ad : ℕ → 
   unfold CylinderUniformExpansion.truncSeries
   exact HasDerivAt.fun_sum fun s hs => (ha s (Finset.mem_range.1 hs) t ht).div_const _
 
+/-- Error bounds of the Liouville–Green expansion from the bounds of its error-control
+integrals: `|ε| ≤ J e^{V₀/2}/u^N ≤ C/u^N` and `|A² ε'| ≤ 2C/u^{N-1}`. -/
+private lemma CylinderUniformExpansion.abs_le_of_lg_bound {u V0 Vt J I C e e2 : ℝ} {N : ℕ}
+    (h4 : |e| ≤ J / u ^ N * Real.exp (Vt / (2 * u)))
+    (h5 : |e2| ≤ 2 * u * (J / u ^ N) * Real.exp (Vt / (2 * u))) (hN : 1 ≤ N) (hu1 : 1 ≤ u)
+    (hVt0 : 0 ≤ Vt) (hVt : Vt ≤ V0) (hJ0 : 0 ≤ J) (hJ : J ≤ I) (hC : I * Real.exp (V0/2) ≤ C) :
+    |e| ≤ J * Real.exp (V0/2) / u ^ N ∧ |e| ≤ C / u ^ N ∧ |e2| ≤ 2 * C / u ^ (N-1) := by
+  have e1 : Real.exp (Vt / (2*u)) ≤ Real.exp (V0/2) := by
+    refine Real.exp_le_exp.2 ?_
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith
+  have h1 : J * Real.exp (V0/2) ≤ C :=
+    (mul_le_mul_of_nonneg_right hJ (Real.exp_pos _).le).trans hC
+  have hp : 0 < u ^ N := by positivity
+  have hpow : u ^ N = u ^ (N-1) * u := by rw [← pow_succ, Nat.sub_add_cancel hN]
+  have e4 : |e| ≤ J * Real.exp (V0/2) / u ^ N := by
+    calc |e| ≤ J / u ^ N * Real.exp (Vt / (2 * u)) := h4
+      _ ≤ J / u ^ N * Real.exp (V0/2) := by gcongr
+      _ = _ := by ring
+  refine ⟨e4, e4.trans (div_le_div_of_nonneg_right h1 hp.le), ?_⟩
+  calc |e2| ≤ 2 * u * (J / u ^ N) * Real.exp (Vt / (2 * u)) := h5
+    _ ≤ 2 * u * (J / u ^ N) * Real.exp (V0/2) := by gcongr
+    _ = 2 * u * (J * Real.exp (V0/2) / u ^ N) := by ring
+    _ ≤ 2 * u * (C / u ^ N) := by gcongr
+    _ = 2 * C / u ^ (N-1) := by rw [hpow]; field_simp
+
+/-- The Liouville–Green solution with `N` terms of the expansion in the setting of
+`CylinderUniformExpansion.core`: `W = A e^{-uξ} (∑_{s<N} a_s/u^s + ε)` solves
+`W'' = (u²/A⁴) W` on `(b, ∞)`, with the error bounds of `ε` and `ε → 0`. -/
+private lemma CylinderUniformExpansion.core_solution {b : ℝ} {A A1 A2 ξ : ℝ → ℝ}
+    (hA : ∀ t, b < t → 0 < A t) (hA1 : ∀ t, b < t → HasDerivAt A (A1 t) t)
+    (hA2 : ∀ t, b < t → HasDerivAt A1 (A2 t) t) (hA2c : ContinuousOn A2 (Ioi b))
+    (hξ : ∀ t, b < t → HasDerivAt ξ ((A t ^ 2)⁻¹) t)
+    (hVi : ∀ c, b < c → IntegrableOn (fun t => |A t * A2 t - (fun _ => (0:ℝ)) t * A t ^ 2|)
+      (Ioi c))
+    {V0 : ℝ} (hV : ∀ t, b < t → ∫ x in Ioi t, |A x * A2 x - (fun _ => (0:ℝ)) x * A x ^ 2| ≤ V0)
+    {N : ℕ} (hN : 1 ≤ N) {a ad ad2 : ℕ → ℝ → ℝ}
+    (ha : ∀ s < N, ∀ t, b < t → HasDerivAt (a s) (ad s t) t)
+    (had : ∀ s < N, ∀ t, b < t → HasDerivAt (ad s) (ad2 s t) t)
+    (had2 : ∀ s < N, ContinuousOn (ad2 s) (Ioi b)) (h0 : ∀ t, b < t → ad 0 t = 0)
+    (hrec : ∀ s < N, ∀ t, b < t → A t ^ 2 * ad2 s t + 2 * A t * A1 t * ad s t +
+      A t * A2 t * a s t = 2 * ad (s+1) t)
+    (hNi : ∀ c, b < c → IntegrableOn (fun t => |ad N t|) (Ioi c))
+    {I : ℝ} (hI : ∀ t, b < t → ∫ x in Ioi t, |ad N x| ≤ I)
+    {C : ℝ} (hC : I * Real.exp (V0/2) ≤ C) {u : ℝ} (hu1 : 1 ≤ u) :
+    ∃ ε ε' w' : ℝ → ℝ, (∀ t, b < t → HasDerivAt ε (ε' t) t ∧
+      HasDerivAt (fun y => A y * Real.exp (-(u * ξ y)) *
+        (CylinderUniformExpansion.truncSeries a N u y + ε y)) (w' t) t ∧
+      HasDerivAt w' (u ^ 2 * (A t ^ 4)⁻¹ * (A t * Real.exp (-(u * ξ t)) *
+        (CylinderUniformExpansion.truncSeries a N u t + ε t))) t) ∧
+      (∀ t, b < t → |ε t| ≤ C / u ^ N ∧ |A t ^ 2 * ε' t| ≤ 2 * C / u ^ (N-1)) ∧
+      Tendsto ε atTop (𝓝 0) := by
+  have hu0 : 0 < u := by linarith
+  obtain ⟨ε, ε', w', HLG⟩ := LiouvilleGreen.exists_solution_expansion_exp (a := b) hu0
+    (A := A) (A' := A1) (A'' := A2) (ξ := ξ) (g := fun _ => 0)
+    (fun x hx => (hA x hx).ne') hA1 hA2 hA2c continuousOn_const hξ hVi (n := N)
+    (As := fun s t => (-1)^s * a s t) (Ad := fun s t => (-1)^s * ad s t)
+    (Ad2 := fun s t => (-1)^s * ad2 s t)
+    (fun s hs x hx => (ha s hs x hx).const_mul _)
+    (fun s hs x hx => (had s hs x hx).const_mul _)
+    (fun s hs => continuousOn_const.mul (had2 s hs))
+    (fun x hx => by simp [h0 x hx])
+    (fun s hs x hx => by
+      have := hrec s hs x hx
+      simp only [zero_mul, sub_zero]
+      rw [pow_succ]
+      linear_combination (-1:ℝ)^s * this)
+    (fun c' hc' => by simpa [abs_mul] using hNi c' hc')
+  simp only [CylinderUniformExpansion.lgSeries_eq] at HLG
+  have hεb : ∀ t, b < t → |ε t| ≤ (∫ x in Ioi t, |ad N x|) * Real.exp (V0/2) / u ^ N ∧
+      |ε t| ≤ C / u ^ N ∧ |A t ^ 2 * ε' t| ≤ 2 * C / u ^ (N-1) := by
+    intro t ht
+    have h4 := (HLG t ht).2.2.2.1
+    have h5 := (HLG t ht).2.2.2.2
+    have hab : (fun x => |(fun s t => (-1:ℝ)^s * ad s t) N x|) = fun x => |ad N x| := by
+      funext x; simp [abs_mul]
+    simp only [hab] at h4 h5
+    exact CylinderUniformExpansion.abs_le_of_lg_bound h4 h5 hN hu1
+      (setIntegral_nonneg measurableSet_Ioi fun _ _ => abs_nonneg _) (hV t ht)
+      (setIntegral_nonneg measurableSet_Ioi fun _ _ => abs_nonneg _) (hI t ht) hC
+  have hb1 : b < b + 1 := by linarith
+  have hεl : Tendsto ε atTop (𝓝 0) := by
+    have hb : Tendsto (fun t => (∫ x in Ioi t, |ad N x|) * Real.exp (V0/2) / u^N) atTop (𝓝 0) := by
+      simpa using ((LiouvilleGreen.tendsto_integral_Ioi (hNi (b+1) hb1)).mul_const
+        (Real.exp (V0/2))).div_const (u^N)
+    refine squeeze_zero_norm' ?_ hb
+    filter_upwards [eventually_gt_atTop b] with t ht
+    rw [Real.norm_eq_abs]; exact (hεb t ht).1
+  exact ⟨ε, ε', w', fun t ht => ⟨(HLG t ht).1, (HLG t ht).2.1,
+    by simpa only [add_zero] using (HLG t ht).2.2.1⟩, fun t ht => (hεb t ht).2, hεl⟩
+
+/-- Bounds of the truncated series in `CylinderUniformExpansion.core`: with
+`L = ∑_{s<N} l_s/u^s`, `|L - 1| ≤ 1/2` (so `L ≠ 0`) and `|∑_{s<N} a_s/u^s + ε - 1| ≤ 1/2` on
+`(b, ∞)` when `|ε| ≤ C/u^N` and `2(∑ K_s + C) ≤ u`. -/
+private lemma CylinderUniformExpansion.core_series_bounds {b : ℝ} {N : ℕ} (hN : 1 ≤ N)
+    {a : ℕ → ℝ → ℝ} {l : ℕ → ℝ} (ha0 : ∀ t, a 0 t = 1) {K : ℕ → ℝ}
+    (hK : ∀ s < N, ∀ t, b < t → |a s t| ≤ K s) (hl : ∀ s < N, Tendsto (a s) atTop (𝓝 (l s)))
+    {C u : ℝ} (hC0 : 0 ≤ C) (hu1 : 1 ≤ u) (huK : 2 * ((∑ s ∈ Finset.range N, K s) + C) ≤ u)
+    {ε : ℝ → ℝ} (hε : ∀ t, b < t → |ε t| ≤ C / u ^ N) :
+    |CylinderUniformExpansion.truncSeries (fun s _ => l s) N u 0 - 1| ≤ 1/2 ∧
+      (∀ t, b < t → |CylinderUniformExpansion.truncSeries a N u t + ε t - 1| ≤ 1/2) := by
+  have hu0 : 0 < u := by linarith
+  set KS := ∑ s ∈ Finset.range N, K s
+  have hsmall : (KS + C)/u ≤ 1/2 := by rw [div_le_iff₀ hu0]; linarith
+  have hKSu : KS/u ≤ 1/2 := le_trans (div_le_div_of_nonneg_right (by linarith) hu0.le) hsmall
+  have hser : ∀ t, b < t → |CylinderUniformExpansion.truncSeries a N u t - 1| ≤ KS/u :=
+    fun t ht =>
+    CylinderUniformExpansion.abs_sum_sub_one_le hN (ha0 t) (fun s hs => hK s hs t ht) hu1
+  have hlK : ∀ s < N, |l s| ≤ K s := fun s hs =>
+    le_of_tendsto ((hl s hs).abs) ((eventually_gt_atTop b).mono fun t ht => hK s hs t ht)
+  have hl0 : l 0 = 1 := by
+    have h := hl 0 hN
+    rw [show a 0 = fun _ => 1 from funext ha0] at h
+    exact tendsto_nhds_unique h tendsto_const_nhds
+  set L := CylinderUniformExpansion.truncSeries (fun s _ => l s) N u 0
+  have hS : |L - 1| ≤ KS/u := CylinderUniformExpansion.abs_sum_sub_one_le hN hl0 hlK hu1
+  refine ⟨hS.trans hKSu, fun t ht => ?_⟩
+  have hεC1 : |ε t| ≤ C / u := by
+    refine (hε t ht).trans (div_le_div_of_nonneg_left hC0 hu0 ?_)
+    calc u = u^1 := (pow_one u).symm
+      _ ≤ u^N := pow_le_pow_right₀ hu1 hN
+  have := hser t ht
+  have : |CylinderUniformExpansion.truncSeries a N u t + ε t - 1| ≤
+      |CylinderUniformExpansion.truncSeries a N u t - 1| + |ε t| := by
+    rw [show CylinderUniformExpansion.truncSeries a N u t + ε t - 1 =
+      (CylinderUniformExpansion.truncSeries a N u t - 1) + ε t by ring]
+    exact abs_add_le _ _
+  have : KS/u + C/u ≤ 1/2 := by rw [← add_div]; exact hsmall
+  linarith
+
+/-- `A e^{-uξ} f → 0` at `+∞` when `A → 0`, `ξ` is nondecreasing and `|f - 1| ≤ 1/2` on
+`(b, ∞)`. -/
+private lemma CylinderUniformExpansion.tendsto_mul_of_abs_sub_one_le {b u : ℝ} {A ξ f : ℝ → ℝ}
+    (hA : ∀ t, b < t → 0 < A t) (hξ : ∀ t, b < t → HasDerivAt ξ ((A t ^ 2)⁻¹) t)
+    (hAl : Tendsto A atTop (𝓝 0)) (hu0 : 0 < u) (hf : ∀ t, b < t → |f t - 1| ≤ 1/2) :
+    Tendsto (fun t => A t * Real.exp (-(u * ξ t)) * f t) atTop (𝓝 0) := by
+  have hb1 : b < b + 1 := by linarith
+  have hξm : ∀ x t, b < x → x ≤ t → ξ x ≤ ξ t := fun x t hx hxt =>
+    LiouvilleGreen.le_of_hasDerivAt_nonneg hξ (fun y _ => inv_nonneg.2 (sq_nonneg _)) hx hxt
+  have hb : Tendsto (fun t => (3/2 * Real.exp (-(u * ξ (b+1)))) * A t) atTop (𝓝 0) := by
+    simpa using hAl.const_mul (3/2 * Real.exp (-(u * ξ (b+1))))
+  refine squeeze_zero' ?_ ?_ hb
+  · filter_upwards [eventually_gt_atTop b] with t ht
+    have h12 := abs_le.1 (hf t ht)
+    exact (mul_pos (mul_pos (hA t ht) (Real.exp_pos _)) (by linarith [h12.1])).le
+  · filter_upwards [eventually_ge_atTop (b+1)] with t ht
+    have htb : b < t := by linarith
+    have h1 : Real.exp (-(u * ξ t)) ≤ Real.exp (-(u * ξ (b+1))) :=
+      Real.exp_le_exp.2 (by nlinarith [hξm (b+1) t hb1 ht])
+    have h12 := abs_le.1 (hf t htb)
+    have h2 : f t ≤ 3/2 := by linarith [h12.2]
+    have hA' := (hA t htb).le
+    calc A t * Real.exp (-(u * ξ t)) * f t
+        ≤ A t * Real.exp (-(u * ξ (b+1))) * (3/2) := by
+          gcongr
+          linarith [h12.1]
+      _ = 3/2 * Real.exp (-(u * ξ (b+1))) * A t := by ring
+
+/-- Identification of `U` with the Liouville–Green solution
+`W = A e^{-uξ} (∑_{s<N} a_s/u^s + ε)`, `u = μ²`, by recessive uniqueness: `U = κ W` on
+`(b, ∞)` with `κ ∑_{s<N} l_s/u^s = H`. -/
+private lemma CylinderUniformExpansion.core_identification {b μ u : ℝ} (hu : u = μ ^ 2)
+    (hu0 : 0 < u) {A ξ : ℝ → ℝ} (hA : ∀ t, b < t → 0 < A t)
+    (hξ : ∀ t, b < t → HasDerivAt ξ ((A t ^ 2)⁻¹) t) (hAl : Tendsto A atTop (𝓝 0))
+    {N : ℕ} {a : ℕ → ℝ → ℝ} {l : ℕ → ℝ} (hl : ∀ s < N, Tendsto (a s) atTop (𝓝 (l s)))
+    {U U' : ℝ → ℂ} {Hμ : ℂ} (hU : ∀ t, b < t → HasDerivAt U (U' t) t)
+    (hU' : ∀ t, b < t → HasDerivAt U' (((μ^4 * (A t ^ 4)⁻¹ : ℝ) : ℂ) * U t) t)
+    (hUl : Tendsto (fun t => U t / ((A t * Real.exp (-(u * ξ t)) : ℝ) : ℂ)) atTop (𝓝 Hμ))
+    {ε w' : ℝ → ℝ}
+    (HLG : ∀ t, b < t → HasDerivAt (fun y => A y * Real.exp (-(u * ξ y)) *
+        (CylinderUniformExpansion.truncSeries a N u y + ε y)) (w' t) t ∧
+      HasDerivAt w' (u ^ 2 * (A t ^ 4)⁻¹ * (A t * Real.exp (-(u * ξ t)) *
+        (CylinderUniformExpansion.truncSeries a N u t + ε t))) t)
+    (hsum : ∀ t, b < t → |CylinderUniformExpansion.truncSeries a N u t + ε t - 1| ≤ 1/2)
+    (hεl : Tendsto ε atTop (𝓝 0))
+    (hL0 : CylinderUniformExpansion.truncSeries (fun s _ => l s) N u 0 ≠ 0) :
+    ∃ κ : ℂ, (∀ t, b < t → U t = κ * ((A t * Real.exp (-(u * ξ t)) *
+      (CylinderUniformExpansion.truncSeries a N u t + ε t) : ℝ) : ℂ)) ∧
+      κ * CylinderUniformExpansion.truncSeries (fun s _ => l s) N u 0 = Hμ := by
+  have hpos : ∀ t, b < t → 1/2 ≤ CylinderUniformExpansion.truncSeries a N u t + ε t :=
+    fun t ht => by
+    have := abs_le.1 (hsum t ht); linarith [this.1]
+  set L := CylinderUniformExpansion.truncSeries (fun s _ => l s) N u 0 with hLdef
+  have hL0' : (L : ℂ) ≠ 0 := by exact_mod_cast hL0
+  set W : ℝ → ℝ := fun t => A t * Real.exp (-(u * ξ t)) *
+    (CylinderUniformExpansion.truncSeries a N u t + ε t) with hWdef
+  set q : ℝ → ℝ := fun t => u^2 * (A t ^ 4)⁻¹ with hq
+  have hAe : ∀ t, b < t → 0 < A t * Real.exp (-(u * ξ t)) := fun t ht =>
+    mul_pos (hA t ht) (Real.exp_pos _)
+  have hWl : Tendsto W atTop (𝓝 0) := CylinderUniformExpansion.tendsto_mul_of_abs_sub_one_le
+    (f := fun t => CylinderUniformExpansion.truncSeries a N u t + ε t) hA hξ hAl hu0 hsum
+  have hserl : Tendsto (fun t => CylinderUniformExpansion.truncSeries a N u t) atTop (𝓝 L) :=
+    tendsto_finsetSum _ fun s hs => (hl s (Finset.mem_range.1 hs)).div_const _
+  have hsl : Tendsto (fun t => ((CylinderUniformExpansion.truncSeries a N u t + ε t : ℝ) : ℂ)) atTop
+      (𝓝 (L : ℂ)) := by
+    have := (hserl.add hεl); rw [add_zero] at this
+    exact (Complex.continuous_ofReal.tendsto _).comp this
+  have hlim : Tendsto (fun t : ℝ => U t / (W t : ℂ)) atTop (𝓝 (Hμ / L)) := by
+    refine (hUl.div hsl hL0').congr' ?_
+    filter_upwards [eventually_gt_atTop b] with t ht
+    simp only [Pi.div_apply, hWdef]
+    push_cast
+    rw [div_div]
+  obtain ⟨κ, hκ⟩ := CylinderLiouvilleGreen.eq_mul_of_tendsto (b := b) (q := q)
+      (U := U) (U' := U')
+    (W := W) (W' := w') (fun t ht => hU t ht)
+    (fun t ht => (hU' t ht).congr_deriv (by simp only [hq, hu]; push_cast; ring))
+    (fun t ht => (HLG t ht).1) (fun t ht => (HLG t ht).2)
+    (fun t ht => (mul_pos (hAe t ht) (by linarith [hpos t ht])).ne') hWl hlim
+  have hκL : κ * L = Hμ := by
+    refine tendsto_nhds_unique ((hsl.const_mul κ).congr' ?_) hUl
+    filter_upwards [eventually_gt_atTop b] with t ht
+    have hne : ((A t * Real.exp (-(u * ξ t)) : ℝ) : ℂ) ≠ 0 := by
+      exact_mod_cast (hAe t ht).ne'
+    rw [hκ t ht]
+    simp only [hWdef]
+    push_cast
+    have hA0 : (A t : ℂ) ≠ 0 := by exact_mod_cast (hA t ht).ne'
+    field_simp
+  exact ⟨κ, hκ, hκL⟩
+
+/-- The derivative formula of `CylinderUniformExpansion.core`: if `U = κ W` on `(b, ∞)` for the
+Liouville–Green solution `W = A e^{-uξ} (∑_{s<N} a_s/u^s + ε)`, then `U' = κ W'` with `W'`
+written out. -/
+private lemma CylinderUniformExpansion.core_deriv {b u : ℝ} {A A1 ξ : ℝ → ℝ}
+    (hA : ∀ t, b < t → 0 < A t) (hA1 : ∀ t, b < t → HasDerivAt A (A1 t) t)
+    (hξ : ∀ t, b < t → HasDerivAt ξ ((A t ^ 2)⁻¹) t) {N : ℕ} {a ad : ℕ → ℝ → ℝ}
+    (ha : ∀ s < N, ∀ t, b < t → HasDerivAt (a s) (ad s t) t) {U U' : ℝ → ℂ}
+    (hU : ∀ t, b < t → HasDerivAt U (U' t) t) {ε ε' w' : ℝ → ℝ}
+    (HLG : ∀ t, b < t → HasDerivAt ε (ε' t) t ∧ HasDerivAt (fun y => A y * Real.exp (-(u * ξ y)) *
+        (CylinderUniformExpansion.truncSeries a N u y + ε y)) (w' t) t)
+    {κ : ℂ} (hκ : ∀ t, b < t → U t = κ * ((A t * Real.exp (-(u * ξ t)) *
+      (CylinderUniformExpansion.truncSeries a N u t + ε t) : ℝ) : ℂ)) {t : ℝ} (ht : b < t) :
+    U' t = κ * ((Real.exp (-(u * ξ t)) * ((A1 t - u * (A t)⁻¹) *
+      (CylinderUniformExpansion.truncSeries a N u t + ε t) + A t *
+        (CylinderUniformExpansion.truncSeries ad N u t + ε' t)) : ℝ) : ℂ) := by
+  have hWd : HasDerivAt (fun y => A y * Real.exp (-(u * ξ y)) *
+      (CylinderUniformExpansion.truncSeries a N u y + ε y))
+      (Real.exp (-(u * ξ t)) * ((A1 t - u * (A t)⁻¹) *
+        (CylinderUniformExpansion.truncSeries a N u t + ε t) +
+        A t * (CylinderUniformExpansion.truncSeries ad N u t + ε' t))) t := by
+    have he := ((hξ t ht).const_mul u).neg.exp
+    have hs := (CylinderUniformExpansion.hasDerivAt_truncSeries ha u ht).add (HLG t ht).1
+    have := ((hA1 t ht).mul he).mul hs
+    convert this using 1
+    have hA0 : A t ≠ 0 := (hA t ht).ne'
+    simp only [Pi.add_apply, Pi.neg_apply, Pi.mul_apply]
+    field_simp
+    ring
+  have hw := (HLG t ht).2.unique hWd
+  have hUd : HasDerivAt U (κ * ((w' t : ℝ) : ℂ)) t := by
+    refine (((HLG t ht).2.ofReal_comp).const_mul κ).congr_of_eventuallyEq ?_
+    filter_upwards [Ioi_mem_nhds ht] with y hy
+    exact hκ y hy
+  rw [(hU t ht).unique hUd, hw]
+
 /-- **General recessive core.** Let `A > 0` on `(b, ∞)` with `ξ' = A⁻²`, `A → 0`, and let
 coefficients `a_s` satisfy the Liouville–Green recursion
 `A² a_s'' + 2AA' a_s' + AA'' a_s = 2 a_{s+1}'` with `a_0 = 1`, uniform bounds on `(b, ∞)` and limits
@@ -146,190 +406,25 @@ lemma CylinderUniformExpansion.core {b : ℝ} {A A1 A2 ξ : ℝ → ℝ}
   have hu1 : 1 ≤ u := by nlinarith
   have hu0 : 0 < u := by linarith
   have hb1 : b < b + 1 := by linarith
-  have hK0 : ∀ s < N, 0 ≤ K s := fun s hs => (abs_nonneg _).trans (hK s hs (b+1) hb1)
-  set KS := ∑ s ∈ Finset.range N, K s with hKSdef
-  have hKS : 0 ≤ KS := Finset.sum_nonneg fun s hs => hK0 s (Finset.mem_range.1 hs)
   have hI0 : 0 ≤ I :=
     (setIntegral_nonneg measurableSet_Ioi fun _ _ => abs_nonneg _).trans (hI _ hb1)
-  have hV00 : 0 ≤ V0 :=
-    (setIntegral_nonneg measurableSet_Ioi fun _ _ => abs_nonneg _).trans (hV _ hb1)
   have hC0 : 0 ≤ C := (by positivity : 0 ≤ I * Real.exp (V0/2)).trans hC
-  have huK : 2*(KS+C) ≤ u := hμ₀C.trans hμμ
-  have hsmall : (KS + C)/u ≤ 1/2 := by rw [div_le_iff₀ hu0]; linarith
-  have hKSu : KS/u ≤ 1/2 := le_trans (div_le_div_of_nonneg_right (by linarith) hu0.le) hsmall
-  have hser : ∀ t, b < t → |CylinderUniformExpansion.truncSeries a N u t - 1| ≤ KS/u := fun t ht =>
-    CylinderUniformExpansion.abs_sum_sub_one_le hN (ha0 t) (fun s hs => hK s hs t ht) hu1
-  have hlK : ∀ s < N, |l s| ≤ K s := fun s hs =>
-    le_of_tendsto ((hl s hs).abs) ((eventually_gt_atTop b).mono fun t ht => hK s hs t ht)
-  have hl0 : l 0 = 1 := by
-    have h := hl 0 hN
-    rw [show a 0 = fun _ => 1 from funext ha0] at h
-    exact tendsto_nhds_unique h tendsto_const_nhds
-  set L := CylinderUniformExpansion.truncSeries (fun s _ => l s) N u 0 with hLdef
-  have hS : |L - 1| ≤ KS/u := CylinderUniformExpansion.abs_sum_sub_one_le hN hl0 hlK hu1
-  have hL0 : L ≠ 0 := by
-    have := abs_le.1 (hS.trans hKSu); intro h; rw [h] at this; linarith [this.1]
-  have hL0' : (L : ℂ) ≠ 0 := by exact_mod_cast hL0
-  -- the Liouville–Green solution
-  obtain ⟨ε, ε', w', HLG⟩ := LiouvilleGreen.exists_solution_expansion_exp (a := b) hu0
-    (A := A) (A' := A1) (A'' := A2) (ξ := ξ) (g := fun _ => 0)
-    (fun x hx => (hA x hx).ne') hA1 hA2 hA2c continuousOn_const hξ hVi (n := N)
-    (As := fun s t => (-1)^s * a s t) (Ad := fun s t => (-1)^s * ad s t)
-    (Ad2 := fun s t => (-1)^s * ad2 s t)
-    (fun s hs x hx => (ha s hs x hx).const_mul _)
-    (fun s hs x hx => (had s hs x hx).const_mul _)
-    (fun s hs => continuousOn_const.mul (had2 s hs))
-    (fun x hx => by simp [h0 x hx])
-    (fun s hs x hx => by
-      have := hrec s hs x hx
-      simp only [zero_mul, sub_zero]
-      rw [pow_succ]
-      linear_combination (-1:ℝ)^s * this)
-    (fun c' hc' => by simpa [abs_mul] using hNi c' hc')
-  simp only [CylinderUniformExpansion.lgSeries_eq] at HLG
-  -- error bounds
-  have hεb : ∀ t, b < t → |ε t| ≤ (∫ x in Ioi t, |ad N x|) * Real.exp (V0/2) / u^N ∧
-      |A t ^ 2 * ε' t| ≤ 2 * u * ((∫ x in Ioi t, |ad N x|) * Real.exp (V0/2) / u^N) := by
-    intro t ht
-    have h4 := (HLG t ht).2.2.2.1
-    have h5 := (HLG t ht).2.2.2.2
-    set Vt := ∫ x in Ioi t, |A x * A2 x - 0 * A x ^ 2| with hVt
-    have e1 : Real.exp (Vt / (2*u)) ≤ Real.exp (V0/2) := by
-      refine Real.exp_le_exp.2 ?_
-      rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-      have : 0 ≤ Vt := setIntegral_nonneg measurableSet_Ioi fun _ _ => abs_nonneg _
-      have := hV t ht
-      nlinarith
-    have hab : (fun x => |(fun s t => (-1:ℝ)^s * ad s t) N x|) = fun x => |ad N x| := by
-      funext x; simp [abs_mul]
-    simp only [hab] at h4 h5
-    have hnn : 0 ≤ ∫ x in Ioi t, |ad N x| :=
-      setIntegral_nonneg measurableSet_Ioi fun _ _ => abs_nonneg _
-    constructor
-    · calc |ε t| ≤ (∫ x in Ioi t, |ad N x|) / u^N * Real.exp (Vt/(2*u)) := h4
-        _ ≤ (∫ x in Ioi t, |ad N x|) / u^N * Real.exp (V0/2) := by gcongr
-        _ = _ := by ring
-    · calc |A t ^ 2 * ε' t| ≤ 2 * u * ((∫ x in Ioi t, |ad N x|) / u^N) *
-            Real.exp (Vt/(2*u)) := h5
-        _ ≤ 2 * u * ((∫ x in Ioi t, |ad N x|) / u^N) * Real.exp (V0/2) := by gcongr
-        _ = _ := by ring
-  have hpow : u^N = u^(N-1) * u := by rw [← pow_succ, Nat.sub_add_cancel hN]
-  have hεC : ∀ t, b < t → |ε t| ≤ C / u^N ∧ |A t ^ 2 * ε' t| ≤ 2 * C / u^(N-1) := by
-    intro t ht
-    have h1 : (∫ x in Ioi t, |ad N x|) * Real.exp (V0/2) ≤ C :=
-      (mul_le_mul_of_nonneg_right (hI t ht) (Real.exp_pos _).le).trans hC
-    have hp : 0 < u^N := by positivity
-    obtain ⟨e1, e2⟩ := hεb t ht
-    refine ⟨e1.trans (div_le_div_of_nonneg_right h1 hp.le), e2.trans ?_⟩
-    have : 2 * u * ((∫ x in Ioi t, |ad N x|) * Real.exp (V0/2) / u^N) ≤ 2 * u * (C / u^N) := by
-      gcongr
-    refine this.trans (le_of_eq ?_)
-    rw [hpow]; field_simp
-  have hεC1 : ∀ t, b < t → |ε t| ≤ C / u := fun t ht => by
-    refine (hεC t ht).1.trans (div_le_div_of_nonneg_left hC0 hu0 ?_)
-    calc u = u^1 := (pow_one u).symm
-      _ ≤ u^N := pow_le_pow_right₀ hu1 hN
-  have hsum : ∀ t, b < t → |CylinderUniformExpansion.truncSeries a N u t + ε t - 1| ≤ 1/2 := by
-    intro t ht
-    have := hser t ht; have := hεC1 t ht
-    have : |CylinderUniformExpansion.truncSeries a N u t + ε t -
-        1| ≤ |CylinderUniformExpansion.truncSeries a N u t - 1| + |ε t| := by
-      rw [show CylinderUniformExpansion.truncSeries a N u t + ε t - 1 =
-          (CylinderUniformExpansion.truncSeries a N u t - 1) + ε t by ring]
-      exact abs_add_le _ _
-    have : KS/u + C/u ≤ 1/2 := by rw [← add_div]; exact hsmall
-    linarith
-  have hpos : ∀ t, b < t → 1/2 ≤ CylinderUniformExpansion.truncSeries a N u t +
-      ε t := fun t ht => by
-    have := abs_le.1 (hsum t ht); linarith [this.1]
-  set W : ℝ → ℝ := fun t => A t * Real.exp (-(u * ξ t)) *
-      (CylinderUniformExpansion.truncSeries a N u t + ε t)
-    with hWdef
-  set q : ℝ → ℝ := fun t => u^2 * (A t ^ 4)⁻¹ + (fun _ => (0:ℝ)) t with hq
-  have hAe : ∀ t, b < t → 0 < A t * Real.exp (-(u * ξ t)) := fun t ht =>
-    mul_pos (hA t ht) (Real.exp_pos _)
-  have hξm : ∀ x t, b < x → x ≤ t → ξ x ≤ ξ t := fun x t hx hxt =>
-    LiouvilleGreen.le_of_hasDerivAt_nonneg hξ (fun y _ => inv_nonneg.2 (sq_nonneg _)) hx hxt
-  -- `W → 0`
-  have hWl : Tendsto W atTop (𝓝 0) := by
-    have hb : Tendsto (fun t => (3/2 * Real.exp (-(u * ξ (b+1)))) * A t) atTop (𝓝 0) := by
-      simpa using hAl.const_mul (3/2 * Real.exp (-(u * ξ (b+1))))
-    refine squeeze_zero' ?_ ?_ hb
-    · filter_upwards [eventually_gt_atTop b] with t ht
-      exact (mul_pos (hAe t ht) (by linarith [hpos t ht])).le
-    · filter_upwards [eventually_ge_atTop (b+1)] with t ht
-      have htb : b < t := by linarith
-      have h1 : Real.exp (-(u * ξ t)) ≤ Real.exp (-(u * ξ (b+1))) :=
-        Real.exp_le_exp.2 (by nlinarith [hξm (b+1) t hb1 ht])
-      have h2 : CylinderUniformExpansion.truncSeries a N u t + ε t ≤ 3/2 := by
-        have := abs_le.1 (hsum t htb); linarith [this.2]
-      have hA' := (hA t htb).le
-      simp only [hWdef]
-      calc A t * Real.exp (-(u * ξ t)) * (CylinderUniformExpansion.truncSeries a N u t + ε t)
-          ≤ A t * Real.exp (-(u * ξ (b+1))) * (3/2) := by
-            gcongr
-            linarith [hpos t htb]
-        _ = 3/2 * Real.exp (-(u * ξ (b+1))) * A t := by ring
-  -- `ε → 0` and the limit of the series
-  have hεl : Tendsto ε atTop (𝓝 0) := by
-    have hb : Tendsto (fun t => (∫ x in Ioi t, |ad N x|) * Real.exp (V0/2) / u^N) atTop (𝓝 0) := by
-      simpa using ((LiouvilleGreen.tendsto_integral_Ioi (hNi (b+1) hb1)).mul_const
-        (Real.exp (V0/2))).div_const (u^N)
-    refine squeeze_zero_norm' ?_ hb
-    filter_upwards [eventually_gt_atTop b] with t ht
-    rw [Real.norm_eq_abs]; exact (hεb t ht).1
-  have hserl : Tendsto (fun t => CylinderUniformExpansion.truncSeries a N u t) atTop (𝓝 L) :=
-    tendsto_finsetSum _ fun s hs => (hl s (Finset.mem_range.1 hs)).div_const _
-  have hsl : Tendsto (fun t => ((CylinderUniformExpansion.truncSeries a N u t + ε t : ℝ) : ℂ)) atTop
-      (𝓝 (L : ℂ)) := by
-    have := (hserl.add hεl); rw [add_zero] at this
-    exact (Complex.continuous_ofReal.tendsto _).comp this
-  have hUl' : Tendsto (fun t => U μ t / ((A t * Real.exp (-(u * ξ t)) : ℝ) : ℂ)) atTop
-      (𝓝 (H μ)) := hUl μ hμ1
-  have hlim : Tendsto (fun t : ℝ => U μ t / (W t : ℂ)) atTop (𝓝 (H μ / L)) := by
-    refine (hUl'.div hsl hL0').congr' ?_
-    filter_upwards [eventually_gt_atTop b] with t ht
-    simp only [Pi.div_apply, hWdef]
-    push_cast
-    rw [div_div]
-  -- identification with `U`
-  obtain ⟨κ, hκ⟩ := CylinderLiouvilleGreen.eq_mul_of_tendsto (b := b) (q := q)
-      (U := U μ) (U' := U' μ)
-    (W := W) (W' := w') (fun t ht => hU μ t ht)
-    (fun t ht => (hU' μ t ht).congr_deriv (by simp only [hq, hu]; push_cast; ring))
-    (fun t ht => (HLG t ht).2.1) (fun t ht => (HLG t ht).2.2.1)
-    (fun t ht => (mul_pos (hAe t ht) (by linarith [hpos t ht])).ne') hWl hlim
-  have hκL : κ * L = H μ := by
-    refine tendsto_nhds_unique ((hsl.const_mul κ).congr' ?_) hUl'
-    filter_upwards [eventually_gt_atTop b] with t ht
-    have hne : ((A t * Real.exp (-(u * ξ t)) : ℝ) : ℂ) ≠ 0 := by
-      exact_mod_cast (hAe t ht).ne'
-    rw [hκ t ht]
-    simp only [hWdef]
-    push_cast
-    have hA0 : (A t : ℂ) ≠ 0 := by exact_mod_cast (hA t ht).ne'
-    field_simp
-  have hκ' : κ = H μ / L := by rw [← hκL]; field_simp
-  refine ⟨hS.trans hKSu, ε, ε', fun t ht => ⟨(hεC t ht).1, (hεC t ht).2, ?_, ?_⟩⟩
+  obtain ⟨ε, ε', w', HLG, hεC, hεl⟩ := CylinderUniformExpansion.core_solution hA hA1 hA2 hA2c
+    hξ hVi hV hN ha had had2 h0 hrec hNi hI hC hu1
+  obtain ⟨hS, hsum⟩ := CylinderUniformExpansion.core_series_bounds hN ha0 hK hl hC0 hu1
+    (hμ₀C.trans hμμ) fun t ht => (hεC t ht).1
+  have hL0 : CylinderUniformExpansion.truncSeries (fun s _ => l s) N u 0 ≠ 0 := by
+    have := abs_le.1 hS; intro h; rw [h] at this; linarith [this.1]
+  have hL0' : (CylinderUniformExpansion.truncSeries (fun s _ => l s) N u 0 : ℂ) ≠ 0 := by
+    exact_mod_cast hL0
+  obtain ⟨κ, hκ, hκL⟩ := CylinderUniformExpansion.core_identification hu hu0 hA hξ hAl hl
+    (hU μ) (hU' μ) (hUl μ hμ1) (fun t ht => (HLG t ht).2) hsum hεl hL0
+  have hκ' : κ = H μ / CylinderUniformExpansion.truncSeries (fun s _ => l s) N u 0 := by
+    rw [← hκL]; field_simp
+  refine ⟨hS, ε, ε', fun t ht => ⟨(hεC t ht).1, (hεC t ht).2, ?_, ?_⟩⟩
   · rw [hκ t ht, hκ']
-  · -- the derivative
-    have hWd : HasDerivAt W (Real.exp (-(u * ξ t)) * ((A1 t - u * (A t)⁻¹) *
-        (CylinderUniformExpansion.truncSeries a N u t + ε t) + A t *
-            (CylinderUniformExpansion.truncSeries ad N u t + ε' t))) t := by
-      have he := ((hξ t ht).const_mul u).neg.exp
-      have hs := (CylinderUniformExpansion.hasDerivAt_truncSeries ha u ht).add (HLG t ht).1
-      have := ((hA1 t ht).mul he).mul hs
-      convert this using 1
-      have hA0 : A t ≠ 0 := (hA t ht).ne'
-      simp only [Pi.add_apply, Pi.neg_apply, Pi.mul_apply]
-      field_simp
-      ring
-    have hw := (HLG t ht).2.1.unique hWd
-    have hUd : HasDerivAt (U μ) (κ * ((w' t : ℝ) : ℂ)) t := by
-      refine (((HLG t ht).2.1.ofReal_comp).const_mul κ).congr_of_eventuallyEq ?_
-      filter_upwards [Ioi_mem_nhds ht] with y hy
-      exact hκ y hy
-    rw [(hU μ t ht).unique hUd, hκ', hw]
+  · rw [CylinderUniformExpansion.core_deriv hA hA1 hξ ha (hU μ)
+    (fun t ht => ⟨(HLG t ht).1, (HLG t ht).2.1⟩) hκ ht, hκ']
 
 /-! ### Temme's form of the expansion (DLMF 12.10.31) -/
 

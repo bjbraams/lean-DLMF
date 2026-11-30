@@ -6,11 +6,19 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Elementary.Basic.Hyperbolic
-public import DLMF.IncompleteGamma.FractionTools
-public import DLMF.Legendre.Series
-public import DLMFMathlib.Analysis.ContinuedFraction.JacobiValueRegion
+import DLMF.IncompleteGamma.FractionTools
+import DLMF.Legendre.Series
+import DLMFMathlib.Analysis.ContinuedFraction.JacobiValueRegion
 public import DLMFMathlib.Analysis.Complex.RealSegmentComplement
-public import TauCeti.Analysis.Complex.Conformal.Vitali
+public import TauCeti.Analysis.Normed.Group.LocallyBounded
+public import DLMF.Core.Basic
+public import DLMFMathlib.Analysis.ContinuedFraction.Convergence
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+import TauCeti.Analysis.Complex.Conformal.Vitali
+import DLMFMathlib.Analysis.SpecificLimits.Pincherle
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.SecondKind
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Continued fractions for the logarithm and inverse tangent
@@ -43,6 +51,10 @@ def convergent (n : ℕ) (z : ℂ) : ℂ := (ofFun 0 numerator (denominator z)).
 /-- The principal logarithmic Cauchy transform on the complement of the unit segment. -/
 @[expose]
 def logarithm (z : ℂ) : ℂ := 1 / 2 * Complex.log ((z + 1) / (z - 1))
+
+/-- The defining equation of `logarithm`. -/
+theorem logarithm_def (z : ℂ) :
+    logarithm z = 1 / 2 * Complex.log ((z + 1) / (z - 1)) := rfl
 
 /-- Every finite convergent is pole-free and uniformly bounded off the real unit segment. -/
 theorem convergent_bound {z : ℂ} (hz : z ∈ realSegmentComplement (-1) 1) (n : ℕ) :

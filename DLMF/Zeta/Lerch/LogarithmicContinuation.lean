@@ -6,6 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Lerch.LogarithmicKernel
+public import DLMF.Zeta.Basic.Polylog
+public import DLMF.Confluent.Basic.IncompleteGamma
+import DLMF.Zeta.Hurwitz.SpecialValues
+import DLMF.Zeta.Lerch.Hermite
+import DLMF.Zeta.Lerch.HermiteBounds
+import DLMF.IncompleteGamma.ContinuedProperties
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Zeta.Basic.LerchProperties
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 
 /-!
 # Continuation of the regularized Lerch expansion
@@ -13,11 +22,19 @@ public import DLMF.Zeta.Lerch.LogarithmicKernel
 The horizontal incomplete-Gamma integral identifies the regularized Hermite expression
 on negative real logarithmic arguments. Analytic continuation then identifies it throughout
 the logarithmic disk away from its principal branch cut.
+
+## Main results
+
+* `regularized_eq`: the holomorphic regularization equals the principal Lerch function on the
+  logarithmic slit strip.
+* `hasSum_lerchPhi_log_of_re_pos`: the logarithmic series of Lerch's transcendent for
+  `Re a > 0`.
 -/
 
 public noncomputable section
 
-open Complex Set Filter MeasureTheory DLMF.Confluent DLMF.Core
+open Complex
+open Set Filter MeasureTheory DLMF.Confluent DLMF.Core
 open scoped Real Topology Nat Pointwise
 
 namespace DLMF.Zeta.LerchLogarithmic
@@ -140,11 +157,12 @@ theorem exp_mem_slitOne {w : ℂ} (hw : |w.im| < 2 * π) (hw' : -w ∈ slitPlane
     linarith
   · simp at hI
 
-/-- The regularization agrees with the principal Lerch function on the logarithmic slit strip. -/
-theorem regularized_eq {a s w : ℂ} (ha : 0 < a.re)
-    (hs : ∀ n : ℕ, s ≠ (n : ℂ) + 1) (hw : |w.im| < 2 * π) (hw' : -w ∈ slitPlane) :
-    regularized s a w = exp (a * w) * lerchPhi (exp w) s a -
-      Gamma (1 - s) * (-w) ^ (s - 1) := by
+/-- The logarithmic slit strip `{v | |Im v| < 2π} ∩ (-slitPlane)` is open, contains `-1` and is
+preconnected (it is star-convex about `-1`). -/
+theorem logSlitStrip_isOpen_mem_isPreconnected :
+    IsOpen ({v : ℂ | -(2 * π) < v.im ∧ v.im < 2 * π} ∩ (-slitPlane)) ∧
+      (-1 : ℂ) ∈ {v : ℂ | -(2 * π) < v.im ∧ v.im < 2 * π} ∩ (-slitPlane) ∧
+      IsPreconnected ({v : ℂ | -(2 * π) < v.im ∧ v.im < 2 * π} ∩ (-slitPlane)) := by
   let S : Set ℂ := {v : ℂ | -(2 * π) < v.im ∧ v.im < 2 * π}
   let U : Set ℂ := S ∩ (-slitPlane)
   have hS : IsOpen S :=
@@ -159,6 +177,16 @@ theorem regularized_eq {a s w : ℂ} (ha : 0 < a.re)
   have hmU : (-1 : ℂ) ∈ U := ⟨hm, by simp⟩
   have hstar : StarConvex ℝ (-1 : ℂ) U :=
     (hSc.starConvex hm).inter starConvex_one_slitPlane.neg
+  exact ⟨hU, hmU, (hstar.isPathConnected hmU).isConnected.isPreconnected⟩
+
+/-- The regularization agrees with the principal Lerch function on the logarithmic slit strip. -/
+theorem regularized_eq {a s w : ℂ} (ha : 0 < a.re)
+    (hs : ∀ n : ℕ, s ≠ (n : ℂ) + 1) (hw : |w.im| < 2 * π) (hw' : -w ∈ slitPlane) :
+    regularized s a w = exp (a * w) * lerchPhi (exp w) s a -
+      Gamma (1 - s) * (-w) ^ (s - 1) := by
+  let U : Set ℂ := {v : ℂ | -(2 * π) < v.im ∧ v.im < 2 * π} ∩ (-slitPlane)
+  obtain ⟨hU, hmU, hpre⟩ : IsOpen U ∧ (-1 : ℂ) ∈ U ∧ IsPreconnected U :=
+    logSlitStrip_isOpen_mem_isPreconnected
   have hf : DifferentiableOn ℂ (regularized s a) U := by
     intro v hv
     exact (hasDerivAt_regularized ha (by simpa using hs 0)
@@ -174,15 +202,13 @@ theorem regularized_eq {a s w : ℂ} (ha : 0 < a.re)
       (hPhi.comp v differentiableAt_id.cexp)).sub
         (hP.const_mul _)).differentiableWithinAt
   refine (hf.analyticOnNhd hU).eqOn_of_preconnected_of_frequently_eq (hg.analyticOnNhd hU)
-    (hstar.isPathConnected hmU).isConnected.isPreconnected hmU ?_ ⟨abs_lt.mp hw, by simpa⟩
+    hpre hmU ?_ ⟨abs_lt.mp hw, by simpa⟩
   have hev : ∀ᶠ r : ℝ in 𝓝[≠] (-1),
       regularized s a r = exp (a * r) * lerchPhi (exp (r : ℂ)) s a -
         Gamma (1 - s) * (-(r : ℂ)) ^ (s - 1) := by
     filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (-1 : ℝ) < 0))] with r hr
     exact regularized_eq_of_real ha hs hr
-  have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (-1)) (𝓝[≠] ((-1 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin
-      (fun r hr => Complex.ofReal_injective.ne hr)
+  have ht := Complex.tendsto_ofReal_nhdsNE (-1)
   simpa only [ofReal_neg, ofReal_one] using
     (ht.frequently (p := fun v : ℂ => regularized s a v =
       exp (a * v) * lerchPhi (exp v) s a - Gamma (1 - s) * (-v) ^ (s - 1)) hev.frequently)

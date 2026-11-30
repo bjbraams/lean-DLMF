@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Asymptotics.OscillatoryForms
+public import DLMF.Airy.Asymptotics.LaplaceSectors
+import DLMF.Airy.Asymptotics.OscillatoryForms
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Rotated expansions of the Airy function Bi
@@ -139,11 +141,11 @@ private lemma RotatedExpansions.bi_approximation_eq (ε : ℝ) (N M : ℕ) (z : 
         (((exp (π * I / 4) * exp (-((ε : ℂ) * Real.log 2 / 2)) / 2) *
               exp (-(airyZetaComplex z * I)) +
             (exp (-(π * I / 4)) * exp ((ε : ℂ) * Real.log 2 / 2) / 2) *
-              exp (airyZetaComplex z * I)) * airyOscSum false 0 N z +
+              exp (airyZetaComplex z * I)) * airyOscillatorySum false 0 N z +
           I * ((exp (π * I / 4) * exp (-((ε : ℂ) * Real.log 2 / 2)) / 2) *
               exp (-(airyZetaComplex z * I)) -
             (exp (-(π * I / 4)) * exp ((ε : ℂ) * Real.log 2 / 2) / 2) *
-              exp (airyZetaComplex z * I)) * airyOscSum false 1 M z) := by
+              exp (airyZetaComplex z * I)) * airyOscillatorySum false 1 M z) := by
   simp only [airyRotatedBiApprox, Bool.false_eq_true, ite_false, Complex.cos, Complex.sin]
   have e1 : exp ((airyZetaComplex z - π / 4 - ε * I * Real.log 2 / 2) * I) =
       exp (-(π * I / 4)) * exp ((ε : ℂ) * Real.log 2 / 2) * exp (airyZetaComplex z * I) := by
@@ -163,7 +165,7 @@ theorem airyBi_rotated_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π /
     (hε : ε = 1 ∨ ε = -1) (N M : ℕ) :
     IsBigO (airySector (2 * π / 3 - δ))
       (fun z => airyBi (z * exp (ε * (π * I / 3))) -
-        airyRotatedBiApprox false ε N M z) (airyOscError .bi N M) := by
+        airyRotatedBiApprox false ε N M z) (airyOscillatoryError .bi N M) := by
   obtain ⟨hE', hO'⟩ := RotatedExpansions.ai_parts hδ hδ' N M
   refine (RotatedExpansions.oscillatory_bound (X := fun z => airyBi (z * exp (ε * (π * I / 3))))
     (Y := airyRotatedBiApprox false ε N M)
@@ -337,11 +339,11 @@ private lemma RotatedExpansions.biDeriv_approximation_eq (ε : ℝ) (N M : ℕ) 
         (((exp (-(π * I / 4)) * exp (-((ε : ℂ) * Real.log 2 / 2)) / 2) *
               exp (-(airyZetaComplex z * I)) +
             (exp (π * I / 4) * exp ((ε : ℂ) * Real.log 2 / 2) / 2) *
-              exp (airyZetaComplex z * I)) * airyOscSum true 0 N z +
+              exp (airyZetaComplex z * I)) * airyOscillatorySum true 0 N z +
           I * ((exp (-(π * I / 4)) * exp (-((ε : ℂ) * Real.log 2 / 2)) / 2) *
               exp (-(airyZetaComplex z * I)) -
             (exp (π * I / 4) * exp ((ε : ℂ) * Real.log 2 / 2) / 2) *
-              exp (airyZetaComplex z * I)) * airyOscSum true 1 M z) := by
+              exp (airyZetaComplex z * I)) * airyOscillatorySum true 1 M z) := by
   simp only [airyRotatedBiApprox, ↓reduceIte]
   rw [show cos (airyZetaComplex z - π / 4 - ε * I * Real.log 2 / 2) =
         sin (airyZetaComplex z - π / 4 - ε * I * Real.log 2 / 2 + π / 2) from
@@ -369,7 +371,7 @@ theorem airyBiDeriv_rotated_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 *
     (hε : ε = 1 ∨ ε = -1) (N M : ℕ) :
     IsBigO (airySector (2 * π / 3 - δ))
       (fun z => airyBiDeriv (z * exp (ε * (π * I / 3))) -
-        airyRotatedBiApprox true ε N M z) (airyOscError .biDeriv N M) := by
+        airyRotatedBiApprox true ε N M z) (airyOscillatoryError .biDeriv N M) := by
   obtain ⟨hE', hO'⟩ := RotatedExpansions.aiDeriv_parts hδ hδ' N M
   refine (RotatedExpansions.oscillatory_bound
       (X := fun z => airyBiDeriv (z * exp (ε * (π * I / 3))))

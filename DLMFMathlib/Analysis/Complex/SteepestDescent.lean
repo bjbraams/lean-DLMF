@@ -5,19 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Analytic.QuadraticInverse
-public import DLMFMathlib.Analysis.Asymptotics.WatsonGaussian
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Regular level tangents, contour deformation and Gaussian saddle integrals
 
-Temme, *Special Functions* (1996), Chapter 2, pp. 34–38, synopsis TEM-02-08.
+Temme, *Special Functions* (1996), Chapter 2, pp. 34–38.
 The contour theorem retains an actual analytic homotopy and the two vanishing joining
 integrals; the local quadratic coordinate alone supplies no deformation theorem.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology
@@ -26,7 +27,7 @@ namespace Complex
 
 /-- A regular constant-imaginary-part level curve has tangent parallel to the gradient
 of the real part, represented by the conjugate complex derivative.
-Temme, Chapter 2, pp. 34–38, synopsis TEM-02-08. -/
+Temme, Chapter 2, pp. 34–38. -/
 theorem tangent_level_im_eq_real_mul_conj_deriv {φ : ℂ → ℂ} {γ : ℝ → ℂ}
     {t : ℝ} {v : ℂ} (hφ : DifferentiableAt ℂ φ (γ t))
     (hγ : HasDerivAt γ v t) (hlevel : ∀ᶠ s : ℝ in 𝓝 t, (φ (γ s)).im = (φ (γ t)).im)
@@ -37,7 +38,7 @@ theorem tangent_level_im_eq_real_mul_conj_deriv {φ : ℂ → ℂ} {γ : ℝ →
 /-- A holomorphic contour deformation with joining arcs tending to zero preserves
 an ordinary improper integral. The homotopy is given concretely by `H(s,t)`, with
 `s∈[0,1]` and `t∈ℝ`; both oriented joining integrals are explicitly retained.
-Temme, Chapter 2, pp. 34–38, synopsis TEM-02-08. -/
+Temme, Chapter 2, pp. 34–38. -/
 theorem tendsto_integral_homotopy_of_joining_arcs_zero {Ω : Set ℂ} (hΩ : IsOpen Ω)
     {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f Ω) {H : ℝ × ℝ → ℂ}
     (hH : ContDiff ℝ 1 H) (himage : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t : ℝ, H (s, t) ∈ Ω)
@@ -57,8 +58,7 @@ namespace Asymptotics
 
 /-- The full Gaussian saddle expansion for an analytic amplitude with an integrable
 Gaussian-weighted tail. This tail assumption implies exponentially negligible outer
-pieces after increasing the Laplace parameter. Temme, Chapter 2, pp. 34–38,
-synopsis TEM-02-08. -/
+pieces after increasing the Laplace parameter. Temme, Chapter 2, pp. 34–38. -/
 theorem hasAsymptoticExpansion_integral_gaussian_of_analyticAt {g : ℝ → ℂ}
     (hg : AnalyticAt ℝ g 0) {c : ℝ} (hc : 0 < c)
     (hi : Integrable (fun u : ℝ => (_root_.Real.exp (-c * u ^ 2) : ℂ) * g u)) :

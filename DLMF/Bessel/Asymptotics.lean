@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Relations
-public import DLMF.Bessel.Basic.RealCylinder
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
 public import DLMF.Confluent.TricomiRotated
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMF.Bessel.Basic.Equation
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Large-argument asymptotics of Bessel functions (DLMF 10.40, 10.17)
@@ -94,7 +100,7 @@ theorem hasAsymptoticExpansion_besselK (ν : ℂ) {δ α : ℝ} (hδ : 0 < δ) (
   have hU := (hasAsymptoticExpansion_kummerU_rotSector (ν + 1 / 2) (2 * ν + 1) hδ
     hα).comp_tendsto
     (tendsto_two_mul_rotSectorAtTop δ α)
-  have h1 := hU.mul_left (fun z => (Real.sqrt π : ℂ) * (2 * z) ^ ν)
+  have h1 := hU.smul_left (fun z => (Real.sqrt π : ℂ) * (2 * z) ^ ν)
   have hslit := eventually_mem_slitPlane_rotSectorAtTop hδ hα
   have h2 := h1.smul_scale (κ := fun _ => (Real.sqrt π : ℂ))
     (ψ := fun (n : ℕ) (z : ℂ) => (2 * z) ^ (-((n : ℂ) + 1 / 2))) fun n => by

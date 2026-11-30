@@ -5,9 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.Relations
-public import DLMF.IncompleteGamma.FractionTools
-public import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+public import DLMF.Confluent.Basic.ErrorFunctions
+public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
+public import DLMF.Core.Basic
+import DLMF.ErrorFunctions.Relations
+import DLMF.IncompleteGamma.FractionTools
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import DLMF.ErrorFunctions.Basic.Properties
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Algebra.ContinuedFractions.Translations
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Inequalities and continued fractions for error functions (DLMF §§7.8–7.9)
@@ -50,8 +60,7 @@ namespace DLMF.Confluent
 def Real.millsRatio (x : ℝ) : ℝ :=
   Real.sqrt π/2*Real.exp (x^2)*(erfc x).re
 
-/-- Identity under the stated parameter and domain assumptions: `Real.millsRatio x=Real.exp
-(x^2)*(∫ t : ℝ in Ioi x, Real.exp (-t^2))`. -/
+/-- Mills' ratio as an integral: `e^{x²} ∫_x^∞ e^{-t²} dt` (DLMF 7.8.1). -/
 @[dlmf 7.8.E1]
 theorem Real.millsRatio_integral (x : ℝ) :
     Real.millsRatio x=Real.exp (x^2)*(∫ t : ℝ in Ioi x, Real.exp (-t^2)) := by
@@ -70,7 +79,7 @@ theorem Real.millsRatio_integral (x : ℝ) :
   rw [Real.millsRatio, hre, hi]
   ring
 
-/-- Estimate under the stated parameter and domain assumptions: `0 ≤ E x`. -/
+/-- If `E → 0` at `+∞` and `E' ≤ 0` on `(x, ∞)`, then `E(x) ≥ 0`. -/
 theorem MillsRatioBounds.tail_nonneg {E E' : ℝ → ℝ} {x : ℝ}
     (hE : ∀ y, x ≤ y → HasDerivAt E (E' y) y)
     (hlim : Tendsto E atTop (𝓝 0)) (hneg : ∀ y, x < y → E' y ≤ 0) : 0 ≤ E x := by
@@ -84,7 +93,7 @@ theorem MillsRatioBounds.tail_nonneg {E E' : ℝ → ℝ} {x : ℝ}
   filter_upwards [eventually_ge_atTop x] with t ht
   exact hanti (mem_Ici.mpr le_rfl) (mem_Ici.mpr ht) ht
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < E x`. -/
+/-- If `E → 0` at `+∞` and `E' < 0` on `(x, ∞)`, then `E(x) > 0`. -/
 theorem MillsRatioBounds.tail_pos {E E' : ℝ → ℝ} {x : ℝ} (hE : ∀ y, x ≤ y → HasDerivAt E (E' y) y)
     (hlim : Tendsto E atTop (𝓝 0)) (hneg : ∀ y, x < y → E' y < 0) : 0 < E x := by
   have hanti : StrictAntiOn E (Ici x) :=
@@ -96,7 +105,7 @@ theorem MillsRatioBounds.tail_pos {E E' : ℝ → ℝ} {x : ℝ} (hE : ∀ y, x 
   have := hanti (mem_Ici.mpr le_rfl) (mem_Ici.mpr (by linarith : x ≤ x+1)) (by linarith)
   linarith
 
-/-- Estimate under the stated parameter and domain assumptions: `E 0 ≤ E x`. -/
+/-- If `E' ≥ 0` on `(0, x)` and `E` is differentiable on `[0, x]`, then `E(0) ≤ E(x)`. -/
 theorem MillsRatioBounds.head_le {E E' : ℝ → ℝ} {x : ℝ} (hx : 0 ≤ x)
     (hE : ∀ y, 0 ≤ y → y ≤ x → HasDerivAt E (E' y) y)
     (hpos : ∀ y, 0 < y → y < x → 0 ≤ E' y) : E 0 ≤ E x := by
@@ -157,7 +166,8 @@ theorem MillsRatioBounds.millsRatio_lt {g g' : ℝ → ℝ} {x : ℝ}
     linear_combination (g x) * h1
   nlinarith [mul_pos he h]
 
-/-- Estimate under the stated parameter and domain assumptions: `g x < Real.millsRatio x`. -/
+/-- A comparison principle for Mills' ratio `M(x)`: if `g → 0` at `+∞` and
+`g' - 2yg + 1 > 0` on `(x, ∞)`, then `g(x) < M(x)`. -/
 theorem MillsRatioBounds.lt_millsRatio {g g' : ℝ → ℝ} {x : ℝ}
     (hg : ∀ y, x ≤ y → HasDerivAt g (g' y) y)
     (hlim : Tendsto g atTop (𝓝 0)) (hP : ∀ y, x < y → 0 < g' y - 2*y*g y + 1) :
@@ -175,7 +185,7 @@ theorem MillsRatioBounds.lt_millsRatio {g g' : ℝ → ℝ} {x : ℝ}
     linear_combination (g x) * h1
   nlinarith [mul_pos he h]
 
-/-- Estimate under the stated parameter and domain assumptions: `Real.millsRatio x ≤ g x`. -/
+/-- If `e^{-x²} g(x) ≥ (√π/2) erfc x`, then Mills' ratio satisfies `M(x) ≤ g(x)`. -/
 theorem MillsRatioBounds.millsRatio_le_of {g : ℝ → ℝ} {x : ℝ}
     (h : 0 ≤ Real.exp (-x^2) * g x - Real.sqrt π/2 * TauCeti.Real.erfc x) :
     Real.millsRatio x ≤ g x := by
@@ -187,7 +197,7 @@ theorem MillsRatioBounds.millsRatio_le_of {g : ℝ → ℝ} {x : ℝ}
     linear_combination (g x) * h1
   nlinarith [mul_nonneg he.le h]
 
-/-- Estimate under the stated parameter and domain assumptions: `g x ≤ Real.millsRatio x`. -/
+/-- If `e^{-x²} g(x) ≤ (√π/2) erfc x`, then `g(x) ≤ M(x)`. -/
 theorem MillsRatioBounds.le_millsRatio_of {g : ℝ → ℝ} {x : ℝ}
     (h : Real.exp (-x^2) * g x - Real.sqrt π/2 * TauCeti.Real.erfc x ≤ 0) :
     g x ≤ Real.millsRatio x := by
@@ -231,8 +241,7 @@ theorem MillsRatioBounds.tendsto_sqrtFrac (α β c : ℝ) (hβ : 0 ≤ β) (hc :
   show y ≤ β*y + Real.sqrt (y^2+c)
   nlinarith [mul_nonneg hβ hy]
 
-/-- Estimate under the stated parameter and domain assumptions: `y₁*(Real.sqrt (y₁^2+c) - y₁) ≤
-y₂*(Real.sqrt (y₂^2+c) - y₂)`. -/
+/-- For `c > 0`, `y ↦ y(√(y² + c) - y)` is monotone on `[0, ∞)`. -/
 theorem MillsRatioBounds.sqrt_gap_mono {c y₁ y₂ : ℝ} (hc : 0 < c) (h0 : 0 ≤ y₁) (h12 : y₁ ≤ y₂) :
     y₁*(Real.sqrt (y₁^2+c) - y₁) ≤ y₂*(Real.sqrt (y₂^2+c) - y₂) := by
   have hs : ∀ y : ℝ, Real.sqrt (y^2+c)^2 = y^2+c := fun y => Real.sq_sqrt (by positivity)
@@ -252,7 +261,7 @@ theorem MillsRatioBounds.sqrt_gap_mono {c y₁ y₂ : ℝ} (hc : 0 < c) (h0 : 0 
     nlinarith [hs y₁, hs y₂, mul_le_mul h12 h12 h0 h2]
   nlinarith
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < f x`. -/
+/-- A differentiable `f` with `f(0) = 0` and `f' > 0` on `(0, ∞)` is positive on `(0, ∞)`. -/
 theorem MillsRatioBounds.pos_of_hasDerivAt {f f' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)
     (h0 : f 0 = 0) (hpos : ∀ x, 0 < x → 0 < f' x) {x : ℝ} (hx : 0 < x) : 0 < f x := by
   have hmono : StrictMonoOn f (Ici 0) :=
@@ -268,8 +277,7 @@ theorem MillsRatioBounds.hasDerivAt_integral_exp (a x : ℝ) :
   ((by fun_prop : Continuous fun t : ℝ => Real.exp (a*t^2)).integral_hasStrictDerivAt
       0 x).hasDerivAt
 
-/-- Estimate under the stated parameter and domain assumptions: `1/(x+Real.sqrt (x^2+2)) <
-Real.millsRatio x ∧ Real.millsRatio x ≤ 1/(x+Real.sqrt (x^2+4/π))`. -/
+/-- For `x ≥ 0`: `1/(x + √(x² + 2)) < M(x) ≤ 1/(x + √(x² + 4/π))` (DLMF 7.8.2). -/
 @[dlmf 7.8.E2]
 theorem Real.millsRatio_bound_2 {x : ℝ} (hx : 0 ≤ x) :
     1/(x+Real.sqrt (x^2+2)) < Real.millsRatio x ∧ Real.millsRatio x ≤
@@ -356,8 +364,7 @@ theorem Real.millsRatio_bound_2 {x : ℝ} (hx : 0 ≤ x) :
     have := MillsRatioBounds.millsRatio_le_of (g := fun y => 1/(1*y + Real.sqrt (y^2+c))) hE0
     simpa only [one_mul] using this
 
-/-- Estimate under the stated parameter and domain assumptions: `Real.sqrt π/(2*Real.sqrt π*x+2) ≤
-Real.millsRatio x ∧ Real.millsRatio x < 1/(x+1)`. -/
+/-- For `x ≥ 0`: `√π/(2√π x + 2) ≤ M(x) < 1/(x + 1)` (DLMF 7.8.3). -/
 @[dlmf 7.8.E3]
 theorem Real.millsRatio_bound_3 {x : ℝ} (hx : 0 ≤ x) :
     Real.sqrt π/(2*Real.sqrt π*x+2) ≤ Real.millsRatio x ∧ Real.millsRatio x < 1/(x+1) := by
@@ -424,8 +431,7 @@ theorem Real.millsRatio_bound_3 {x : ℝ} (hx : 0 ≤ x) :
       have : 0 < y^2/(y+1)^2 := by positivity
       linarith
 
-/-- Estimate under the stated parameter and domain assumptions: `Real.millsRatio x <
-2/(3*x+Real.sqrt (x^2+4))`. -/
+/-- For `x > -√2/2`: `M(x) < 2/(3x + √(x² + 4))` (DLMF 7.8.4). -/
 @[dlmf 7.8.E4]
 theorem Real.millsRatio_bound_four {x : ℝ} (hx : -Real.sqrt 2/2 < x) :
     Real.millsRatio x < 2/(3*x+Real.sqrt (x^2+4)) := by
@@ -460,10 +466,8 @@ theorem Real.millsRatio_bound_four {x : ℝ} (hx : -Real.sqrt 2/2 < x) :
     nlinarith [sq_nonneg (s*(1+y^2) - y*(3+y^2)), mul_pos h1 (by positivity : (0:ℝ) < 1+y^2),
       mul_pos hy0 (by positivity : (0:ℝ) < 3+y^2)]
 
-/-- Estimate under the stated parameter and domain assumptions: `x^2/(2*x^2+1) ≤
-x^2*(2*x^2+5)/(4*x^4+12*x^2+3) ∧ x^2*(2*x^2+5)/(4*x^4+12*x^2+3) ≤ x*Real.millsRatio x ∧
-x*Real.millsRatio x < (2*x^4+9*x^2+4)/(4*x^4+20*x^2+15) ∧ (2*x^4+9*x^2+4)/(4*x^4+20*x^2+15) <
-(x^2+1)/(2*x^2+3)`. -/
+/-- For `x ≥ 0`, the chain of rational bounds of DLMF 7.8.5:
+`x²/(2x²+1) ≤ x²(2x²+5)/(4x⁴+12x²+3) ≤ x M(x) < (2x⁴+9x²+4)/(4x⁴+20x²+15) < (x²+1)/(2x²+3)`. -/
 @[dlmf 7.8.E5]
 theorem Real.millsRatio_rational_bounds {x : ℝ} (hx : 0 ≤ x) :
     x^2/(2*x^2+1) ≤ x^2*(2*x^2+5)/(4*x^4+12*x^2+3) ∧ x^2*(2*x^2+5)/(4*x^4+12*x^2+3) ≤
@@ -544,8 +548,7 @@ theorem Real.millsRatio_rational_bounds {x : ℝ} (hx : 0 ≤ x) :
   · rw [div_lt_div_iff₀ (by positivity) (by positivity)];
         nlinarith [sq_nonneg x, pow_nonneg (sq_nonneg x) 2]
 
-/-- Estimate under the stated parameter and domain assumptions: `(∫ t in (0 : ℝ)..x, Real.exp
-(a*t^2)) < (2*Real.exp (a*x^2)+a*x^2-2)/(3*a*x)`. -/
+/-- For `a, x > 0`: `∫₀^x e^{at²} dt < (2e^{ax²} + ax² - 2)/(3ax)` (DLMF 7.8.6). -/
 @[dlmf 7.8.E6]
 theorem Real.exp_sq_integral_bound {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     (∫ t in (0 : ℝ)..x, Real.exp (a*t^2)) < (2*Real.exp (a*x^2)+a*x^2-2)/(3*a*x) := by
@@ -561,7 +564,7 @@ theorem Real.exp_sq_integral_bound {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
       exact this.congr_deriv (by norm_num)
     have := (((hasDerivAt_id y).mul h1).add ((hasDerivAt_id y).const_mul 2)).div_const
         3 |>.sub (hId y)
-    exact this.congr_deriv (by (try simp only [id_eq]); ring)
+    exact this.congr_deriv (by (simp only [id_eq]); ring)
   have hψpos : ∀ y, 0 < y → 0 < (2/3)*(1+(a*y^2-1)*Real.exp (a*y^2)) := by
     intro y hy
     have hu : 0 < a*y^2 := by positivity
@@ -581,7 +584,7 @@ theorem Real.exp_sq_integral_bound {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     have := ((((h1.const_mul 2).add ((hasDerivAt_pow 2 y).const_mul a)).sub_const
         2).div_const (3*a)).sub
       ((hasDerivAt_id y).mul (hId y))
-    exact this.congr_deriv (by (try simp only [id_eq]); field_simp; ring)
+    exact this.congr_deriv (by (simp only [id_eq]); field_simp; ring)
   have hpos := MillsRatioBounds.pos_of_hasDerivAt hφ (by simp [hI0])
     (fun y hy => MillsRatioBounds.pos_of_hasDerivAt hψ (by simp [hI0]) hψpos hy) hx
   rw [lt_div_iff₀ (by positivity)]
@@ -589,8 +592,7 @@ theorem Real.exp_sq_integral_bound {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     field_simp
   nlinarith
 
-/-- Estimate under the stated parameter and domain assumptions: `Real.sinh (x^2)/x < Real.exp
-(x^2)*Real.dawsonF x ∧ Real.exp (x^2)*Real.dawsonF x < (Real.exp (x^2)-1)/x`. -/
+/-- For `x > 0`: `sinh(x²)/x < e^{x²} F(x) < (e^{x²} - 1)/x` (DLMF 7.8.7). -/
 @[dlmf 7.8.E7]
 theorem Real.dawsonF_integral_bounds {x : ℝ} (hx : 0 < x) :
     Real.sinh (x^2)/x < Real.exp (x^2)*Real.dawsonF x ∧ Real.exp (x^2)*Real.dawsonF x <
@@ -614,7 +616,7 @@ theorem Real.dawsonF_integral_bounds {x : ℝ} (hx : 0 < x) :
         (Real.exp (1*y^2) - Real.exp (-(1*y^2)) + 2*y^2*Real.exp (-(1*y^2))) y := by
       intro y
       have := (hId y).sub ((hasDerivAt_id y).mul (hEn y))
-      exact this.congr_deriv (by (try simp only [id_eq]); ring)
+      exact this.congr_deriv (by (simp only [id_eq]); ring)
     have hK2pos : ∀ y, 0 < y → 0 < Real.exp (1*y^2) - Real.exp (-(1*y^2)) +
         2*y^2*Real.exp (-(1*y^2)) := by
       intro y hy
@@ -625,19 +627,19 @@ theorem Real.dawsonF_integral_bounds {x : ℝ} (hx : 0 < x) :
         (I y - y*Real.exp (-(1*y^2))) y := by
       intro y
       have := ((hasDerivAt_id y).mul (hId y)).sub ((hasDerivAt_pow 2 y).sinh)
-      exact this.congr_deriv (by (try simp only [id_eq]); rw [Real.cosh_eq]; ring_nf)
+      exact this.congr_deriv (by (simp only [id_eq]); rw [Real.cosh_eq]; ring_nf)
     have hp := MillsRatioBounds.pos_of_hasDerivAt hK (by simp [hI0])
       (fun y hy => MillsRatioBounds.pos_of_hasDerivAt hK2 (by simp [hI0]) hK2pos hy) hx
     rw [div_lt_iff₀ hx]; linarith
   · have hH : ∀ y, HasDerivAt (fun y => y*Real.exp (1*y^2) - I y) (2*y^2*Real.exp (1*y^2)) y := by
       intro y
       have := ((hasDerivAt_id y).mul (hE y)).sub (hId y)
-      exact this.congr_deriv (by (try simp only [id_eq]); ring)
+      exact this.congr_deriv (by (simp only [id_eq]); ring)
     have hG : ∀ y, HasDerivAt (fun y => Real.exp (1*y^2) - 1 - y * I y)
         (y*Real.exp (1*y^2) - I y) y := by
       intro y
       have := ((hE y).sub_const 1).sub ((hasDerivAt_id y).mul (hId y))
-      exact this.congr_deriv (by (try simp only [id_eq]); ring)
+      exact this.congr_deriv (by (simp only [id_eq]); ring)
     have hp := MillsRatioBounds.pos_of_hasDerivAt hG (by simp [hI0])
       (fun y hy => MillsRatioBounds.pos_of_hasDerivAt hH (by simp [hI0])
           (fun z hz => by positivity) hy) hx
@@ -661,8 +663,7 @@ theorem MillsRatioBounds.secant_lt {k m t s : ℝ} (hk : 0 < k) (ht : 0 < t) (ht
   rw [ht', show -(k*(θ*s)) = θ * -(k*s) by ring]
   nlinarith
 
-/-- Estimate under the stated parameter and domain assumptions: `(erf x).re < Real.sqrt
-(1-Real.exp (-4*x^2/π))`. -/
+/-- For `x > 0`: `erf x < √(1 - e^{-4x²/π})` (DLMF 7.8.8). -/
 @[dlmf 7.8.E8]
 theorem Real.erf_exponential_bound {x : ℝ} (hx : 0 < x) :
     (erf x).re < Real.sqrt (1-Real.exp (-4*x^2/π)) := by
@@ -960,10 +961,10 @@ theorem erfc_continuedFraction_two {z : ℂ} (hz : 0 < z.re) :
         GenContFract.ofFun_nums_one, GenContFract.ofFun_nums_zero]
       simp [a1, a2, b1, b2])
   have hDen := key _ _ hXd (GenContFract.ofFun_dens_add_two 0 a2 b2) (by
-      simp [g1, g2, GenContFract.ofFun_dens_zero]) (by
+      simp [g1]) (by
       rw [GenContFract.ofFun_dens_one, show g1.dens 2 = g1.dens (0 + 2) from rfl, hXd,
         GenContFract.ofFun_dens_one, GenContFract.ofFun_dens_zero]
-      simp [a1, a2, b1, b2]; ring)
+      simp [a1, b1, b2]; ring)
   have htail : ∀ N, DLMF.Core.continuedFractionTail a2 b2 0 N =
       DLMF.Core.continuedFractionTail a1 b1 0 (2 * N) := by
     intro N

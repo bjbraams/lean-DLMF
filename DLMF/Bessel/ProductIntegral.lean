@@ -5,10 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.WeberSeries
-public import DLMF.Bessel.LargeOrder
-public import DLMF.Gamma.BetaFunction
-public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Bessel.WeberSeries
+import DLMF.Bessel.LargeOrder
+import DLMF.Gamma.BetaFunction.Cosine
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMF.Bessel.Basic.Equation
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # The product integral `J_μ J_ν` (DLMF 10.9.26)
@@ -399,7 +406,7 @@ theorem hasSum_neg_one_pow_besselJ_odd (x : ℂ) :
 
 /-- `cos x = J₀(x) + 2 ∑_{k≥1} (-1)ᵏ J_{2k}(x)` (DLMF 10.12.2 at `θ = π/2`). -/
 theorem hasSum_neg_one_pow_besselJ_even (x : ℂ) :
-    HasSum (fun k : ℕ => (if k = 0 then 1/2 else 1) * (-1) ^ k * besselJ (2 * k : ℕ) x)
+    HasSum (fun k : ℕ => (if k = 0 then 1 / 2 else 1) * (-1) ^ k * besselJ (2 * k : ℕ) x)
       (cos x / 2) := by
   refine (hasSum_nat_add_iff' 1).mp ?_
   have h := (hasSum_besselJ_cos x (π / 2)).div_const 2
@@ -446,11 +453,11 @@ theorem hasSum_besselJ_products_integral (p q ν : ℂ) {z : ℂ} (hz : z ∈ sl
     congr 1
     refine intervalIntegral.integral_congr fun θ _ => ?_
     rw [hαβ, hβα, show 2 * (z / 2) = z by ring, neg_mul, cos_neg]
-  set ε : ℕ → ℂ := fun k => if k = 0 then 1/2 else 1 with hε
+  set ε : ℕ → ℂ := fun k => if k = 0 then 1 / 2 else 1 with hε
   set F : ℕ → ℝ → ℂ := fun k θ => (p * (-1) ^ k * besselJ (2 * k + 1 : ℕ) (z * Real.cos θ) +
       q * ε k * (-1) ^ k * besselJ (2 * k : ℕ) (z * Real.cos θ)) * cos (ν * θ) with hF
   have hterm (k : ℕ) : p*(-1)^k*besselJ (k-ν/2+1/2) (z/2)*besselJ (k+ν/2+1/2) (z/2) +
-      q*ε k*(-1)^k*besselJ (k-ν/2) (z/2)*besselJ (k+ν/2) (z/2) =
+      q * ε k * (-1) ^ k * besselJ (k - ν / 2) (z / 2) * besselJ (k + ν / 2) (z / 2) =
       2 / π * ∫ θ in (0:ℝ)..(π / 2), F k θ := by
     rw [mul_assoc (p * _), mul_assoc (q * _ * _),
       hprod k _ _ (2 * k + 1) (by push_cast; ring) (by ring),

@@ -7,18 +7,13 @@ module
 
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.LinearAlgebra.LinearIndependent.Defs
-public import Mathlib.LinearAlgebra.Span.Basic
-public import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.Asymptotics.Basic
 
 /-!
 # Filter-relative recessive solutions and satisfactory endpoint bases
 
-Olver, *Asymptotics and Special Functions*, Chapter 5, §§6–7, pp. 153–155,
-synopsis O-5.10. The solution space is explicit. Independent dominant denominators
+Olver, *Asymptotics and Special Functions*, Chapter 5, §§6–7, pp. 153–155. The solution space is
+explicit. Independent dominant denominators
 must be eventually nonzero; `IsLittleO` then agrees with the ordinary ratio limit
 without introducing artifacts from totalized division at zeros.
 -/
@@ -32,7 +27,7 @@ namespace ODE
 
 /-- A nonzero solution is recessive along a specified approach if it is negligible
 relative to every independent solution; those dominant denominators are eventually
-nonzero. Olver, Chapter 5, §§6–7, synopsis O-5.10. -/
+nonzero. Olver, Chapter 5, §§6–7. -/
 def IsRecessiveAt {α 𝕜 : Type*} [RCLike 𝕜] (V : Submodule 𝕜 (α → 𝕜))
     (l : Filter α) (f : α → 𝕜) : Prop :=
   f ∈ V ∧ f ≠ 0 ∧ ∀ g ∈ V, LinearIndependent 𝕜 ![f, g] →
@@ -45,7 +40,7 @@ theorem isRecessiveAt_iff {α 𝕜 : Type*} [RCLike 𝕜] (V : Submodule 𝕜 (�
       (∀ᶠ x in l, g x ≠ 0) ∧ IsLittleO l f g := Iff.rfl
 
 /-- Recessive solutions for the same approach differ only by a nonzero constant.
-Olver, Chapter 5, §7, pp. 154–155, synopsis O-5.10. -/
+Olver, Chapter 5, §7, pp. 154–155. -/
 theorem IsRecessiveAt.exists_smul_eq {α 𝕜 : Type*} [RCLike 𝕜]
     {V : Submodule 𝕜 (α → 𝕜)} {l : Filter α} [l.NeBot] {f g : α → 𝕜}
     (hf : IsRecessiveAt V l f) (hg : IsRecessiveAt V l g) :
@@ -68,7 +63,7 @@ theorem IsRecessiveAt.exists_smul_eq {α 𝕜 : Type*} [RCLike 𝕜]
 
 /-- A fundamental pair includes a recessive member at every specified endpoint where
 one exists. The approaches can describe distinct ends or different Stokes sectors.
-Olver, Chapter 5, §7, synopsis O-5.10. -/
+Olver, Chapter 5, §7. -/
 def IsNumericallySatisfactoryPair {α 𝕜 ι : Type*} [RCLike 𝕜]
     (V : Submodule 𝕜 (α → 𝕜)) (approach : ι → Filter α) (f g : α → 𝕜) : Prop :=
   LinearIndependent 𝕜 ![f, g] ∧ Submodule.span 𝕜 ({f, g} : Set (α → 𝕜)) = V ∧

@@ -3,7 +3,7 @@ Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
-module
+module -- shake: keep-all
 
 public import DLMF.EllipticIntegrals.SpecialCases.CompleteAndFirstKinds
 public import DLMF.EllipticIntegrals.SpecialCases.ThirdKindAndPrincipalValues
@@ -16,12 +16,13 @@ Legendre integrals and of `R_C = symmetricEllipticRC` (DLMF 19.2.17, a principal
 
 ## Main definitions
 
-* `ellDelta`: `Δ(θ) = (1 - k² sin²θ)^{1/2}` for real `θ`.
+* `ellipticDelta`: `Δ(θ) = (1 - k² sin²θ)^{1/2}` for real `θ`.
 
 ## Main results
 
-* `compEllInt_special_pi_div_two`, `compEllInt_special_one`, `tendsto_norm_completeEllipticK_one'`,
-  `tendsto_norm_complementaryEllipticK_zero`: the values and infinities of DLMF 19.6.1.
+* `completeElliptic_eq_pi_div_two`, `completeElliptic_eq_one`,
+  `tendsto_norm_completeEllipticK_one'`, `tendsto_norm_complementaryEllipticK_zero`: the values
+  and infinities of DLMF 19.6.1.
 * `completeEllipticPi_sq_self`, `completeEllipticPi_neg_self`: DLMF 19.6.2.
 * `completeEllipticPi_special`, `tendsto_completeEllipticPi`: DLMF 19.6.3, 19.6.4.
 * `completeEllipticPi_of_one_lt`, `completeEllipticPi_of_one_lt_special`: principal values for
@@ -39,7 +40,7 @@ Legendre integrals and of `R_C = symmetricEllipticRC` (DLMF 19.2.17, a principal
   homogeneity of the principal value `R_C(x, y)`, `y < 0`, for complex `x ∈ ℂ \ (-∞, 0]`.
 * `tendsto_setIntegral_diff_Icc_nhdsGT`: excising a shrinking interval from an integrable
   function does not change the limit of its integral.
-* `integral_inv_ellDelta_cube`: `∫₀^φ Δ⁻³ dθ` in terms of `E(φ, k)`.
+* `integral_inv_ellipticDelta_cube`: `∫₀^φ Δ⁻³ dθ` in terms of `E(φ, k)`.
 
 ## Implementation notes
 

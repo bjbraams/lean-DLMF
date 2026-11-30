@@ -5,10 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Properties
 public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Core.Basic
-public import DLMF.IncompleteGamma.Basic
 
 /-!
 # Conventions for the Airy functions
@@ -42,7 +40,7 @@ in `DLMF.Core.Basic`.
 -/
 
 public noncomputable section
-open Complex Filter Set MeasureTheory DLMF.Hypergeometric
+open Complex Filter Set MeasureTheory
 open scoped Real Topology
 open DLMF.Core
 
@@ -87,22 +85,31 @@ abbrev airySector (α : ℝ) : Filter ℂ := DLMF.Core.sector α
 
 /-- The modified Bessel I function on its logarithmic argument plane. -/
 abbrev airyBesselIOnLog (ν w : ℂ) : ℂ := DLMF.Bessel.besselIOnLog ν w
-/-- The Bessel J function on its logarithmic argument plane. -/
+/-- The Bessel function `J_ν(e^w) = e^{ν(w - log 2)} ₀F̃₁(;ν+1;-e^{2w}/4)` on its logarithmic
+argument plane; it equals `DLMF.Bessel.besselJOnLog` for all `ν, w`
+(`airyBesselJOnLog_eq_besselJOnLog`). -/
 @[expose]
 def airyBesselJOnLog (ν w : ℂ) : ℂ :=
   exp (ν * (w - log 2)) * regularizedHGFun ∅ {ν + 1} (-exp (2 * w) / 4)
-/-- Nonintegral-order K on the logarithmic plane; all orders in §9.6 are nonintegral. -/
+/-- `K_ν` on the logarithmic plane, `π (I_{-ν} - I_ν)/(2 sin νπ)`, for nonintegral `ν`; all
+orders used in §9.6 (`±1/3`, `±2/3`) are nonintegral. At integer `ν` the denominator is
+`sin 0 = 0` and the value is the junk `0`; the canonical `DLMF.Bessel.besselKOnLog` takes the
+order limit there and agrees with this function at every nonintegral order
+(`airyBesselKOnLog_eq_besselKOnLog`). -/
 @[expose]
 def airyBesselKOnLog (ν w : ℂ) : ℂ :=
   π / (2 * sin (π * ν)) * (airyBesselIOnLog (-ν) w - airyBesselIOnLog ν w)
-/-- Nonintegral-order Y on the logarithmic plane. -/
+/-- `Y_ν` on the logarithmic plane, `(cos νπ J_ν - J_{-ν})/sin νπ`, for nonintegral `ν`. At
+integer `ν` the value is the junk `0` (division by `sin 0`); the canonical
+`DLMF.Bessel.besselYOnLog` agrees at every nonintegral order
+(`airyBesselYOnLog_eq_besselYOnLog`). -/
 @[expose]
 def airyBesselYOnLog (ν w : ℂ) : ℂ :=
   (cos (π * ν) * airyBesselJOnLog ν w - airyBesselJOnLog (-ν) w) / sin (π * ν)
-/-- Hankel H1 on the logarithmic plane, at nonintegral order. -/
+/-- Hankel's `H^{(1)}_ν = J_ν + i Y_ν` on the logarithmic plane, at nonintegral order. -/
 @[expose]
 def airyHankel1OnLog (ν w : ℂ) : ℂ := airyBesselJOnLog ν w + I * airyBesselYOnLog ν w
-/-- Hankel H2 on the logarithmic plane, at nonintegral order. -/
+/-- Hankel's `H^{(2)}_ν = J_ν - i Y_ν` on the logarithmic plane, at nonintegral order. -/
 @[expose]
 def airyHankel2OnLog (ν w : ℂ) : ℂ := airyBesselJOnLog ν w - I * airyBesselYOnLog ν w
 
@@ -113,5 +120,100 @@ def IsWellConditionedPairOn (f g : ℂ → ℂ) (s : Set ℂ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ z ∈ s,
     ‖f z‖ * ‖deriv g z‖ + ‖deriv f z‖ * ‖g z‖ ≤
       C * ‖f z * deriv g z - deriv f z * g z‖
+
+/-! ### Defining lemmas and bridges to the canonical Bessel functions -/
+
+/-- The defining formula of `improperAtBot`. -/
+theorem improperAtBot_def (f : ℝ → ℂ) (b : ℝ) :
+    improperAtBot f b = limUnder atBot (fun R : ℝ => ∫ t in R..b, f t) := rfl
+
+/-- The defining formula of `rayIntegral`. -/
+theorem rayIntegral_def (f : ℂ → ℂ) (θ r : ℝ) :
+    rayIntegral f θ r = ∫ t : ℝ in Ioi r, exp (θ * I) * f ((t : ℂ) * exp (θ * I)) := rfl
+
+/-- The defining formula of `arcIntegral`. -/
+theorem arcIntegral_def (f : ℂ → ℂ) (α β : ℝ) :
+    arcIntegral f α β = ∫ θ : ℝ in α..β, I * exp (θ * I) * f (exp (θ * I)) := rfl
+
+/-- The defining formula of `contourIntegral`. -/
+theorem contourIntegral_def (f : ℂ → ℂ) (α β : ℝ) :
+    contourIntegral f α β = -rayIntegral f α 1 + arcIntegral f α β + rayIntegral f β 1 := rfl
+
+/-- The defining formula of `principalValueIoi`. -/
+theorem principalValueIoi_def (f : ℝ → ℂ) (a : ℝ) :
+    principalValueIoi f a = limUnder (𝓝[>] (0 : ℝ)) (fun ε =>
+      (∫ t in (0 : ℝ)..(a - ε), f t) + improperAtTop f (a + ε)) := rfl
+
+/-- `ζ = (2/3) z^{3/2}` with the principal power (DLMF 9.6.1, 9.7.1). -/
+theorem airyZetaComplex_def (z : ℂ) : airyZetaComplex z = 2 / 3 * z ^ (3 / 2 : ℂ) := rfl
+
+/-- `log ζ = log(2/3) + (3/2) log z`, before reduction modulo `2πi`. -/
+theorem airyLogZeta_def (z : ℂ) : airyLogZeta z = log (2 / 3 : ℂ) + 3 / 2 * log z := rfl
+
+/-- The defining series of `airyBesselJOnLog`. -/
+theorem airyBesselJOnLog_def (ν w : ℂ) :
+    airyBesselJOnLog ν w = exp (ν * (w - log 2)) * regularizedHGFun ∅ {ν + 1} (-exp (2 * w) / 4) :=
+  rfl
+
+/-- The defining connection formula of `airyBesselKOnLog`. -/
+theorem airyBesselKOnLog_def (ν w : ℂ) :
+    airyBesselKOnLog ν w =
+      π / (2 * sin (π * ν)) * (airyBesselIOnLog (-ν) w - airyBesselIOnLog ν w) := rfl
+
+/-- The defining connection formula of `airyBesselYOnLog`. -/
+theorem airyBesselYOnLog_def (ν w : ℂ) :
+    airyBesselYOnLog ν w =
+      (cos (π * ν) * airyBesselJOnLog ν w - airyBesselJOnLog (-ν) w) / sin (π * ν) := rfl
+
+/-- The defining formula of `airyHankel1OnLog`. -/
+theorem airyHankel1OnLog_def (ν w : ℂ) :
+    airyHankel1OnLog ν w = airyBesselJOnLog ν w + I * airyBesselYOnLog ν w := rfl
+
+/-- The defining formula of `airyHankel2OnLog`. -/
+theorem airyHankel2OnLog_def (ν w : ℂ) :
+    airyHankel2OnLog ν w = airyBesselJOnLog ν w - I * airyBesselYOnLog ν w := rfl
+
+/-- The defining property of `IsWellConditionedPairOn`. -/
+theorem isWellConditionedPairOn_iff (f g : ℂ → ℂ) (s : Set ℂ) :
+    IsWellConditionedPairOn f g s ↔ ∃ C : ℝ, 0 < C ∧ ∀ z ∈ s,
+      ‖f z‖ * ‖deriv g z‖ + ‖deriv f z‖ * ‖g z‖ ≤
+        C * ‖f z * deriv g z - deriv f z * g z‖ := Iff.rfl
+
+/-- `airyBesselJOnLog` is the canonical `DLMF.Bessel.besselJOnLog`, for all `ν, w`. -/
+theorem airyBesselJOnLog_eq_besselJOnLog (ν w : ℂ) :
+    airyBesselJOnLog ν w = DLMF.Bessel.besselJOnLog ν w := by
+  have h₂ : (Real.log 2 : ℂ) = log 2 := by
+    rw [Complex.ofReal_log (by norm_num)]
+    norm_num
+  have he : -cexp (2 * w) / 4 = -(cexp w / 2) ^ 2 := by
+    rw [div_pow, ← Complex.exp_nat_mul]
+    push_cast
+    ring
+  rw [airyBesselJOnLog_def, DLMF.Bessel.besselJOnLog_def, h₂, he]
+
+/-- At nonintegral order, `airyBesselYOnLog` is the canonical `DLMF.Bessel.besselYOnLog`. -/
+theorem airyBesselYOnLog_eq_besselYOnLog {ν : ℂ} (hν : ∀ k : ℤ, ν ≠ k) (w : ℂ) :
+    airyBesselYOnLog ν w = DLMF.Bessel.besselYOnLog ν w := by
+  rw [DLMF.Bessel.besselYOnLog_of_not_int hν, airyBesselYOnLog_def,
+    airyBesselJOnLog_eq_besselJOnLog, airyBesselJOnLog_eq_besselJOnLog, mul_comm (π : ℂ) ν,
+    mul_comm (cos _)]
+
+/-- At nonintegral order, `airyBesselKOnLog` is the canonical `DLMF.Bessel.besselKOnLog`. -/
+theorem airyBesselKOnLog_eq_besselKOnLog {ν : ℂ} (hν : ∀ k : ℤ, ν ≠ k) (w : ℂ) :
+    airyBesselKOnLog ν w = DLMF.Bessel.besselKOnLog ν w := by
+  rw [DLMF.Bessel.besselKOnLog_of_not_int hν, airyBesselKOnLog_def, mul_comm (π : ℂ) ν]
+  ring
+
+/-- At nonintegral order, `airyHankel1OnLog` is the canonical `DLMF.Bessel.hankelH1OnLog`. -/
+theorem airyHankel1OnLog_eq_hankelH1OnLog {ν : ℂ} (hν : ∀ k : ℤ, ν ≠ k) (w : ℂ) :
+    airyHankel1OnLog ν w = DLMF.Bessel.hankelH1OnLog ν w := by
+  rw [airyHankel1OnLog_def, DLMF.Bessel.hankelH1OnLog_def, airyBesselJOnLog_eq_besselJOnLog,
+    airyBesselYOnLog_eq_besselYOnLog hν]
+
+/-- At nonintegral order, `airyHankel2OnLog` is the canonical `DLMF.Bessel.hankelH2OnLog`. -/
+theorem airyHankel2OnLog_eq_hankelH2OnLog {ν : ℂ} (hν : ∀ k : ℤ, ν ≠ k) (w : ℂ) :
+    airyHankel2OnLog ν w = DLMF.Bessel.hankelH2OnLog ν w := by
+  rw [airyHankel2OnLog_def, DLMF.Bessel.hankelH2OnLog_def, airyBesselJOnLog_eq_besselJOnLog,
+    airyBesselYOnLog_eq_besselYOnLog hν]
 
 end DLMF.Airy

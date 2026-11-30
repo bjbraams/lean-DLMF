@@ -7,7 +7,9 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Substitution
 import DLMFMathlib.RingTheory.PowerSeries.LagrangeBurmann
-import Mathlib.Tactic
+import Mathlib.Tactic.NormNum.BigOperators
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # Initial coefficients of quadratic reversion

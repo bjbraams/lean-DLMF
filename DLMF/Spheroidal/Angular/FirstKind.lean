@@ -5,15 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Associated
-public import DLMF.Legendre.Integrals
-public import DLMF.Legendre.SeriesTools
-public import DLMF.Legendre.SpecialValues
-public import DLMF.Spheroidal.Equation
-public import DLMF.Spheroidal.Existence
-public import DLMF.Spheroidal.FerrersProperties
-public import DLMF.Spheroidal.FerrersTools
+public import DLMF.Spheroidal.Basic.EquationAndSpectralData
+public import DLMF.Legendre.Basic.Functions
+import DLMF.Legendre.SeriesTools
+import DLMF.Spheroidal.Equation
+import DLMF.Spheroidal.Existence
+import DLMF.Spheroidal.FerrersProperties
 import DLMFMathlib.Analysis.Calculus.IteratedDeriv.IdMul
+import DLMF.Legendre.Integrals.FerrersGreen
+import DLMF.Legendre.SpecialValues.IntegerDegrees
+import DLMF.Legendre.Ferrers
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.Hypergeometric.Continuation
+import DLMF.Spheroidal.Basic.Equation
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # First-kind angular spheroidal functions
@@ -593,8 +602,8 @@ private lemma isSpheroidalFactor_hasDerivAt_wronskian {m : ℕ} {γ2 l1 l2 : ℝ
       ((1 - x ^ 2) ^ m * (l1 - l2) * (g1 x).re * (g2 x).re) x := by
   have d1 := h1.differentiable
   have d2 := h2.differentiable
-  have d1' := differentiable_deriv_of_differentiable d1
-  have d2' := differentiable_deriv_of_differentiable d2
+  have d1' := d1.deriv
+  have d2' := d2.deriv
   have hq : HasDerivAt (fun t : ℝ => (1 - t ^ 2) ^ (m + 1))
       (((m + 1 : ℕ) : ℝ) * (1 - x ^ 2) ^ m * (-(2 * x))) x := by
     refine (((hasDerivAt_pow 2 x).const_sub 1).pow (m + 1)).congr_deriv ?_

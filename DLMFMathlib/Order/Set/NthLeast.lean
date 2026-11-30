@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Data.Set.Card
-public import Mathlib.Data.Finset.Sort
-public import Mathlib.Order.Interval.Finset.Fin
+import Mathlib.Data.Finset.Sort
+import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # Elements of finite rank in ordered sets

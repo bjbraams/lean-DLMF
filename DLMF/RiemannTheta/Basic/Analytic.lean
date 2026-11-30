@@ -5,9 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.RiemannTheta.Basic.Characteristics
+public import DLMF.RiemannTheta.Basic.Definitions
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import DLMF.RiemannTheta.Basic.Characteristics
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-import Mathlib.Tactic
+import DLMF.RiemannTheta.Basic.Convergence
 
 /-!
 # Entire Riemann theta functions in several variables

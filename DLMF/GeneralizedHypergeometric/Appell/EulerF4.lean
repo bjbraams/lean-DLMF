@@ -4,16 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
+
 public import DLMF.GeneralizedHypergeometric.Appell.Basic.EulerBranches
-public import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.GeneralizedHypergeometric.Appell.BurchnallChaundy
 import DLMFMathlib.Analysis.Integral.WeightedSeries
-import Mathlib.MeasureTheory.Integral.Prod
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
+public import DLMF.Hypergeometric.Basic.AppellF4
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+
 /-!
 # Euler moments and the separated Appell F4 kernel
 
@@ -30,6 +33,10 @@ proved Euler integral for the Gauss hypergeometric function.
 * `F4EulerSeries.norm_crossRatio_lt`: a uniform bound on the unit square.
 * `F4EulerSeries.kernel_split`: the branch-compatible kernel factorization.
 * `F4EulerSeries.euler_germ`: the Euler integral represents the composed F4 germ.
+
+## Main definitions
+
+* `crossRatio`: The cross ratio in the binomial expansion of the F4 Euler kernel
 -/
 
 public noncomputable section
@@ -78,11 +85,11 @@ lemma integral_eulerWeight_mul_div_pow {a b c X : ℂ} (ha : 0 < a.re)
   rw [show c + (k : ℂ) - (a + k) = c - a by ring] at hg
   rw [heq,hg,Gamma_add_nat_eq_pochhammer_mul_Gamma ha k,
     Gamma_add_nat_eq_pochhammer_mul_Gamma hc k]
-  have hGa := Gamma_ne_zero (not_neg_nat_of_re_pos ha)
-  have hGc := Gamma_ne_zero (not_neg_nat_of_re_pos hc)
-  have hGca := Gamma_ne_zero (not_neg_nat_of_re_pos hca)
-  have hpa := pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos ha) k
-  have hpc := pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos hc) k
+  have hGa := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos ha)
+  have hGc := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hc)
+  have hGca := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hca)
+  have hpa := pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos ha) k
+  have hpc := pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos hc) k
   field_simp [hGa, hGc, hGca, hpa, hpc]
   congr 1
   funext t
@@ -336,8 +343,8 @@ lemma euler_germ (a b c c' : ℂ) (ha : 0 < a.re) (hb : 0 < b.re)
     (hca : a.re < c.re) (hcb : b.re < c'.re) :
     (fun p : ℂ × ℂ => appellF4 a b c c' (p.1 * (1 - p.2)) (p.2 * (1 - p.1))) =ᶠ[𝓝 (0,0)]
       (fun p => appellF4Euler a b c c' p.1 p.2) := by
-  have hc : AppellRegular c := not_neg_nat_of_re_pos (by linarith)
-  have hc' : AppellRegular c' := not_neg_nat_of_re_pos (by linarith)
+  have hc : AppellRegular c := Complex.ne_neg_natCast_of_re_pos (by linarith)
+  have hc' : AppellRegular c' := Complex.ne_neg_natCast_of_re_pos (by linarith)
   obtain ⟨δ, hδ, hBC⟩ := BurchnallChaundy.hasSum_expansion a b c c' hc hc'
   have hδ' : 0 < min δ (1 / 8) := lt_min hδ (by norm_num)
   have hU : {p : ℂ × ℂ | ‖p.1‖ < min δ (1 / 8) ∧ ‖p.2‖ < min δ (1 / 8)} ∈ 𝓝 ((0 : ℂ),(0 : ℂ)) :=

@@ -7,7 +7,12 @@ module
 
 public import DLMF.JacobiElliptic.Basic.Definitions
 import DLMF.JacobiElliptic.Addition.FourPointAlgebra
-import DLMF.JacobiElliptic.Addition.ThetaAndQuotients
+import DLMF.JacobiElliptic.PeriodsPolesZeros
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Elliptic.Basic.ThetaPeriodicity
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Four-point sum-zero Jacobi identities

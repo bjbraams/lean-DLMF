@@ -6,26 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.TurningPointCoordinates
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 import DLMFMathlib.Analysis.ODE.SturmLiouvilleReality
 import DLMFMathlib.Analysis.ODE.Wronskian
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Normed.Ring.Lemmas
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 # Two-turning-point bound states and transmission
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §§8 and 10,
-pp. 494–497 and 501–503, synopsis O-13.05 and O-13.07.
+pp. 494–497 and 501–503.
 The hypotheses concern actual coefficients, action integrals and Airy control
 variations. Scattering coefficients are characterized by value and derivative
 limits, rather than assuming a connection formula. The imaginary Sturm–Liouville flux
@@ -86,6 +76,17 @@ def IsTwoEndRecessive (F : ℝ → ℝ) (g : ℝ → ℂ) (a b u : ℝ) : Prop :
     w =o[atBot] (fun x : ℝ =>
       ((potential F a b x ^ (-1 / 4 : ℝ)) * Real.exp (u * leftAction F a b x) : ℝ))
 
+/-- The defining characterization of `IsTwoEndRecessive`. -/
+theorem isTwoEndRecessive_iff (F : ℝ → ℝ) (g : ℝ → ℂ) (a b u : ℝ) :
+    IsTwoEndRecessive F g a b u ↔
+      ∃ w : ℝ → ℂ, ContDiff ℝ 2 w ∧ w ≠ 0 ∧
+      (∀ x : ℝ, deriv (deriv w) x = (u ^ 2 * potential F a b x + g x) * w x) ∧
+      w =o[atTop] (fun x : ℝ =>
+        ((potential F a b x ^ (-1 / 4 : ℝ)) * Real.exp (u * rightAction F a b x) : ℝ)) ∧
+      w =o[atBot] (fun x : ℝ =>
+        ((potential F a b x ^ (-1 / 4 : ℝ)) * Real.exp (u * leftAction F a b x) : ℝ)) := by
+  unfold IsTwoEndRecessive; exact Iff.rfl
+
 /-- The incoming, reflected and transmitted asymptotic data of an actual
 classical solution, with unit outgoing amplitude on the right. Derivatives are
 taken after removing the Liouville amplitude. Olver, Chapter 13, §10. -/
@@ -108,6 +109,28 @@ def IsScatteringState (F : ℝ → ℝ) (g : ℝ → ℂ) (a b u : ℝ)
         Real.sqrt (potential F a b x) - Complex.I * u *
           (A * Complex.exp (-Complex.I * u * leftAction F a b x) -
             B * Complex.exp (Complex.I * u * leftAction F a b x))) atBot (𝓝 0)
+
+/-- The defining characterization of `IsScatteringState`. -/
+theorem isScatteringState_iff (F : ℝ → ℝ) (g : ℝ → ℂ) (a b u : ℝ) (y : ℝ → ℂ) (A B : ℂ) :
+    IsScatteringState F g a b u y A B ↔
+      ContDiff ℝ 2 y ∧
+      (∀ x : ℝ, deriv (deriv y) x = (-u ^ 2 * potential F a b x + g x) * y x) ∧
+      Tendsto (fun x : ℝ => ((potential F a b x ^ (1 / 4 : ℝ) : ℝ) : ℂ) * y x -
+        Complex.exp (Complex.I * u * rightAction F a b x)) atTop (𝓝 0) ∧
+      Tendsto (fun x : ℝ =>
+        deriv (fun t => ((potential F a b t ^ (1 / 4 : ℝ) : ℝ) : ℂ) * y t) x /
+          Real.sqrt (potential F a b x) -
+            Complex.I * u * Complex.exp (Complex.I * u * rightAction F a b x))
+        atTop (𝓝 0) ∧
+      Tendsto (fun x : ℝ => ((potential F a b x ^ (1 / 4 : ℝ) : ℝ) : ℂ) * y x -
+        (A * Complex.exp (-Complex.I * u * leftAction F a b x) +
+          B * Complex.exp (Complex.I * u * leftAction F a b x))) atBot (𝓝 0) ∧
+      Tendsto (fun x : ℝ =>
+        deriv (fun t => ((potential F a b t ^ (1 / 4 : ℝ) : ℝ) : ℂ) * y t) x /
+          Real.sqrt (potential F a b x) - Complex.I * u *
+            (A * Complex.exp (-Complex.I * u * leftAction F a b x) -
+              B * Complex.exp (Complex.I * u * leftAction F a b x))) atBot (𝓝 0) := by
+  unfold IsScatteringState; exact Iff.rfl
 
 /-- The defining signed potential. -/
 theorem potential_def (F : ℝ → ℝ) (a b x : ℝ) :

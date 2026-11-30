@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Basic.Properties
+import DLMF.Airy.Basic.Properties
 public import DLMF.Hypergeometric.Basic.Pochhammer
-public import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+public import DLMF.Airy.Basic.Definitions
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Maclaurin series of the Airy functions (DLMF §9.4)

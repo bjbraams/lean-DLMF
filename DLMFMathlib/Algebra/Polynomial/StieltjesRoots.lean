@@ -5,13 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.Splits
-public import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Finset.Max
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
+public import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Algebra.Polynomial.Splits
 
 /-!
 # Simple polynomial roots and Stieltjes equilibrium comparison

@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Properties
-public import DLMF.Airy.SquareTools
-public import DLMF.CoalescingSaddles.CanonicalIntegrals.ContoursAndSymmetries
-public import DLMF.CoalescingSaddles.Basic
+public import DLMF.Airy.Basic.Definitions
+public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
+import DLMF.Airy.SquareTools
+import DLMF.CoalescingSaddles.CanonicalIntegrals.ContoursAndSymmetries
 
 /-!
 # Integral identities for the canonical integrals

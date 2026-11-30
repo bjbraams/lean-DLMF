@@ -6,12 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
-public import DLMF.OrthogonalPolynomials.Basic.Classical
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+import DLMF.OrthogonalPolynomials.Basic.Classical
 import DLMF.OrthogonalPolynomials.Limits
 import DLMF.OrthogonalPolynomials.PolynomialContinuation
 import DLMF.SphericalHarmonics.Theorems
 import DLMFMathlib.Analysis.Complex.SegmentPrimitive
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Continued Gegenbauer addition and the dimension-two limit
@@ -35,10 +39,16 @@ namespace DLMF.SphericalHarmonics
 open DLMF.OrthogonalPolynomials DLMF.Hypergeometric
 
 set_option maxHeartbeats 2000000 in
-/-- Gegenbauer addition with every removable coefficient canceled, valid also at `λ = 1/2`.
-Andrews–Askey–Roy, *Special Functions*, Theorem 9.8.1, pp. 459–463
-(synopsis AAR-9.6.1–9.8.1). The finite identity holds for arbitrary complex angles
-and argument, since each side is polynomial in the trigonometric coordinates. -/
+/-- Gegenbauer's addition theorem (DLMF 18.18.8; Andrews–Askey–Roy, *Special Functions*,
+Theorem 9.8.1, pp. 459–463) for every `λ > 0`, with complex angles `θ`, `φ` and complex
+argument `t` in place of `cos ψ`:
+`C^{(λ)}_m(cos θ cos φ + sin θ sin φ t) = m!/(2λ)_m C^{(λ)}_m(cos θ) C^{(λ)}_m(cos φ) +
+∑_{j=1}^m 4^j (m-j)! (λ)_j (2j+2λ-1)/(2λ+j-1)_{m+1} (sin θ sin φ)^j
+C^{(λ+j)}_{m-j}(cos θ) C^{(λ+j)}_{m-j}(cos φ) P^{(λ-1,λ-1)}_j(t)`.
+DLMF writes the angular factor as `C^{(λ-1/2)}_j(cos ψ)`, a multiple of `P^{(λ-1,λ-1)}_j`;
+the Jacobi form cancels the removable singularity of the coefficients at `λ = 1/2`. -/
+@[dlmf 18.18.E8 "different form: Jacobi `P^{(λ-1,λ-1)}_j(t)` for `C^{(λ-1/2)}_j(cos ψ)`, \
+  complex angles and argument"]
 theorem ultrasphericalPolynomial_addition_of_pos {lam : ℝ} (hlam : 0 < lam)
     (m : ℕ) (θ φ t : ℂ) :
     ultrasphericalPolynomial lam m (Complex.cos θ * Complex.cos φ +
@@ -279,7 +289,7 @@ theorem ultrasphericalPolynomial_addition_of_pos {lam : ℝ} (hlam : 0 < lam)
 
 /-- The normalized Gegenbauer polynomial tends to the Chebyshev polynomial as the
 parameter tends to zero from above. Andrews–Askey–Roy, *Special Functions*,
-§§6.7 and 9.8 (synopses AAR-6.7.1–6.7.4 and AAR-9.6.1–9.8.1).
+§§6.7 and 9.8.
 This is the dimension-two interpretation of the normalized zonal harmonic. -/
 theorem tendsto_ultrasphericalPolynomial_div_at_one_zero (n : ℕ) (x : ℂ) :
     Tendsto (fun lam : ℝ =>

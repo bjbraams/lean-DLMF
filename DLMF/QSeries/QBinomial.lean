@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic.CalculusProperties
-public import DLMF.QSeries.Pochhammer
+public import DLMF.QSeries.Basic.Calculus
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Gaussian `q`-binomial coefficients (Duverney §10.1.1)

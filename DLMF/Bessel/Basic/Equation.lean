@@ -6,9 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bessel.Basic.Definitions
-public import DLMF.Bessel.Basic.RegularizedSeries
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import DLMF.Bessel.Basic.RegularizedSeries
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Bessel's equation and the modified Bessel equation
@@ -45,7 +44,7 @@ noncomputable section
 
 namespace DLMF.Bessel
 
-/-- Formula under the stated hypotheses: `z / 2 ∈ slitPlane`. -/
+/-- If `z` lies in the slit plane, so does `z/2`. -/
 theorem div_two_mem_slitPlane {z : ℂ} (hz : z ∈ slitPlane) : z / 2 ∈ slitPlane := by
   simpa [mem_slitPlane_iff, div_re, div_im] using hz
 
@@ -152,8 +151,8 @@ theorem hasDerivAt_besselJ {ν z : ℂ} (hz : z ∈ slitPlane) :
   rw [cpow_add _ _ (div_ne_zero (slitPlane_ne_zero hz) (by norm_num)), cpow_one]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `z ^ 2 * iteratedDeriv 2 (besselY
-ν) z + z * deriv (besselY ν) z + (z ^ 2 - ν ^ 2) * besselY ν z = 0`. -/
+/-- For non-integer `ν` and `z` in the slit plane, `Y_ν` satisfies Bessel's equation
+`z² w'' + z w' + (z² - ν²) w = 0` (DLMF 10.2.1). -/
 @[dlmf 10.2.E1]
 theorem besselY_ode {ν z : ℂ} (hz : z ∈ slitPlane) (hν : ∀ k : ℤ, ν ≠ k) :
     z ^ 2 * iteratedDeriv 2 (besselY ν) z + z * deriv (besselY ν) z +
@@ -175,16 +174,13 @@ theorem besselY_ode {ν z : ℂ} (hz : z ∈ slitPlane) (hν : ∀ k : ℤ, ν �
     deriv_const_mul_field, deriv_const_mul_field]
   linear_combination a * besselJ_ode (ν := ν) hz + b * besselJ_ode (ν := -ν) hz
 
-/-- Recurrence `(2ν/z) J_ν(z) = J_{ν-1}(z) + J_{ν+1}(z)` (AAR (4.6.5), p. 202). -/
+/-- Recurrence `(2ν/z) J_ν(z) = J_{ν-1}(z) + J_{ν+1}(z)` for `z ≠ 0` (DLMF 10.6.1, AAR (4.6.5),
+p. 202): Mathlib's `Complex.two_mul_self_mul_besselJ`, which holds for all `z`, divided by `z`. -/
 @[dlmf 10.6.E1]
 theorem besselJ_add_sub {ν z : ℂ} (hz : z ≠ 0) :
     (2 * ν / z) * besselJ ν z = besselJ (ν - 1) z + besselJ (ν + 1) z := by
-  have he := regularized0F1_contiguous ν (-(z ^ 2 / 4))
-  simp only [besselJ_eq_regularized]
-  rw [cpow_sub _ _ (div_ne_zero hz (by norm_num)),
-    cpow_add _ _ (div_ne_zero hz (by norm_num)), cpow_one]
-  rw [show ν - 1 + 1 = ν by ring]
-  linear_combination (norm := (field_simp [hz]; ring)) (-2 * (z / 2) ^ ν / z) * he
+  rw [div_mul_eq_mul_div, div_eq_iff hz, Complex.two_mul_self_mul_besselJ]
+  ring
 
 /-- Derivative identity `2 J_ν'(z) = J_{ν-1}(z) - J_{ν+1}(z)` (AAR (4.6.6), p. 202). -/
 @[dlmf 10.6.E1]
@@ -193,12 +189,12 @@ theorem two_deriv_besselJ {ν z : ℂ} (hz : z ∈ slitPlane) :
   rw [(hasDerivAt_besselJ hz).deriv]
   linear_combination besselJ_add_sub (ν := ν) (slitPlane_ne_zero hz)
 
-/-- Identity under the stated parameter and domain assumptions: `besselI ν 0 = 0`. -/
+/-- `I_ν(0) = 0` for `ν ≠ 0`. -/
 theorem besselI_apply_zero {ν : ℂ} (hν : ν ≠ 0) : besselI ν 0 = 0 := by
   unfold besselI
   rw [zero_div, zero_cpow hν, zero_mul]
 
-/-- Identity under the stated parameter and domain assumptions: `besselI 0 0 = 1`. -/
+/-- `I_0(0) = 1`. -/
 theorem besselI_zero_zero : besselI 0 0 = 1 := by
   unfold besselI
   rw [zero_div, cpow_zero, one_mul]
@@ -249,8 +245,8 @@ theorem analyticAt_besselI (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
       besselI ν := by funext w; simp only [besselI, one_mul]
   rwa [hf] at he
 
-/-- Identity under the stated parameter and domain assumptions: `z ^ 2 * iteratedDeriv 2 (besselK
-ν) z + z * deriv (besselK ν) z - (z ^ 2 + ν ^ 2) * besselK ν z = 0`. -/
+/-- For non-integer `ν` and `z` in the slit plane, `K_ν` satisfies the modified Bessel equation
+`z² w'' + z w' - (z² + ν²) w = 0` (DLMF 10.25.1). -/
 @[dlmf 10.25.E1]
 theorem besselK_ode {ν z : ℂ} (hz : z ∈ slitPlane) (hν : ∀ k : ℤ, ν ≠ k) :
     z ^ 2 * iteratedDeriv 2 (besselK ν) z + z * deriv (besselK ν) z -

@@ -5,12 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Scorer
-public import DLMF.Struve.AsymptoticTools
-public import DLMF.Struve.TurningTools
-public import DLMF.Struve.LargeOrderTools
-public import ToMathlib.Analysis.Integral.Laplace
-public import DLMF.Struve.Representations
+public import DLMF.Confluent.TricomiRotated
+public import DLMF.Struve.Basic.Functions
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Bessel.YIntegralRep
+import DLMF.Struve.Properties
+import DLMF.Struve.Poisson
+import DLMFMathlib.Analysis.Complex.RotateRay
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.Equation
 
 /-!
 # Large-argument expansions of `𝐊_ν` and `𝐌_ν` by Watson's lemma (DLMF 11.6.1–11.6.2)
@@ -57,12 +60,12 @@ open DLMF.Core
 
 namespace DLMF.Struve
 
-open DLMF.Bessel DLMF.Airy
+open DLMF.Bessel
 
 /-- The `k`th large-argument Struve term `Γ(k+1/2) (z/2)^(ν-2k-1)/(π Γ(ν+1/2-k))`. -/
 @[expose]
 def struveAsymptoticTerm (ν z : ℂ) (k : ℕ) : ℂ :=
-  Gamma (k+1/2)/Gamma (ν+1/2-k)*(z/2)^(ν-2*k-1)/π
+  Gamma (k + 1 / 2) / Gamma (ν + 1 / 2 - k) * (z / 2) ^ (ν - 2 * k - 1) / π
 
 section WatsonExpansions
 
@@ -893,8 +896,8 @@ end WatsonExpansions
 Finset.range N, struveAsymptoticTerm ν z k) =O[sector (π-δ)] (fun z : ℂ => z^(ν-2*N-1))`. -/
 @[dlmf 11.6.E1]
 theorem struveK_asymptotic (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) (N : ℕ) :
-    (fun z : ℂ => struveK ν z-∑ k ∈ Finset.range N, struveAsymptoticTerm ν z k) =O[sector (π-δ)]
-        (fun z : ℂ => z^(ν-2*N-1)) := by
+    (fun z : ℂ => struveK ν z-∑ k ∈ Finset.range N, struveAsymptoticTerm ν z k) =O[sector (π - δ)]
+        (fun z : ℂ => z ^ (ν - 2 * N - 1)) := by
   have hs : 0 < Real.sin (δ / 2) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
   have hα : |(π - δ) / 2| < π / 2 := by rw [abs_lt]; constructor <;> linarith
   have hα' : |-((π - δ) / 2)| < π / 2 := by rwa [abs_neg]
@@ -905,9 +908,9 @@ theorem struveK_asymptotic (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π
 Finset.range N, (-1)^(k+1)*struveAsymptoticTerm ν z k) =O[sector (π/2-δ)] (fun z : ℂ =>
 z^(ν-2*N-1))`. -/
 @[dlmf 11.6.E2]
-theorem struveM_asymptotic (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π/2) (N : ℕ) :
-    (fun z : ℂ => struveM ν z-∑ k ∈ Finset.range N, (-1)^(k+1)*struveAsymptoticTerm ν z k)
-        =O[sector (π/2-δ)] (fun z : ℂ => z^(ν-2*N-1)) :=
+theorem struveM_asymptotic (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) (N : ℕ) :
+    (fun z : ℂ => struveM ν z-∑ k ∈ Finset.range N, (-1) ^ (k + 1) * struveAsymptoticTerm ν z k)
+        =O[sector (π / 2 - δ)] (fun z : ℂ => z ^ (ν - 2 * N - 1)) :=
   (struveM_asymptotic_sectorAtTop ν (Real.sin_pos_of_pos_of_lt_pi hδ (by linarith)) N).mono
     (sector_le_sectorAtTop hδ hδπ)
 

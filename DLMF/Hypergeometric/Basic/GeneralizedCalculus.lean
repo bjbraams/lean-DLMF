@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Basic.GeneralizedEquation
-public import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Calculus of the generalized hypergeometric function (Duverney §§3.4–3.6)
@@ -46,6 +48,10 @@ namespace DLMF.Hypergeometric
 
 /-- Raising every parameter by one. -/
 abbrev shiftParams (a : Multiset ℂ) : Multiset ℂ := a.map (· + 1)
+
+/-- The defining equation of `shiftParams`. -/
+theorem shiftParams_def (a : Multiset ℂ) :
+    shiftParams a = (a.map (· + 1) : Multiset ℂ) := rfl
 
 /-- `(n+1) c_{n+1}(a;b) = (∏ a) c_n(a+1; b+1)` for the regularized coefficients. -/
 theorem regularizedHGFunCoeff_succ_deriv (a b : Multiset ℂ) (n : ℕ) :
@@ -318,7 +324,7 @@ theorem scalarSeries_unique_ball {c d : ℕ → ℂ} {g : ℂ → ℂ} {ρ : ℝ
     · exact ENNReal.coe_pos.mpr (by rw [← NNReal.coe_pos]; show (0 : ℝ) < ρ / 2; positivity)
     · intro z hz
       have hzNN : ‖z‖₊ < ρ' := by
-        simpa only [Metric.mem_eball, edist_zero_right, enorm_lt_coe] using hz
+        simpa only [Metric.mem_eball, edist_zero_right, eNorm_lt_coe] using hz
       have hz' : ‖z‖ < ρ / 2 := by exact_mod_cast hzNN
       simpa [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using
         he z (by linarith)

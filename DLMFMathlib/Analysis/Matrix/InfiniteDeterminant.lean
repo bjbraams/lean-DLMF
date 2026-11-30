@@ -8,11 +8,9 @@ module
 
 public import TauCeti.LinearAlgebra.Matrix.Minor
 public import Mathlib.Analysis.Normed.Field.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 import TauCeti.Analysis.Matrix.FiniteCompression
 import TauCeti.LinearAlgebra.Matrix.AbsoluteValue
-import Mathlib.Topology.Algebra.InfiniteSum.Real
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Infinite determinants with absolutely summable entries

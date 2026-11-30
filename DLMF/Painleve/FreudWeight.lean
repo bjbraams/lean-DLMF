@@ -7,10 +7,11 @@ module
 
 import TauCeti.MeasureTheory.Function.PolynomialMemLp
 
-public import DLMF.OrthogonalPolynomials.GeneralIdentities
+import DLMF.OrthogonalPolynomials.GeneralIdentities
 public import DLMF.Painleve.Basic.Solutions
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import DLMF.OrthogonalPolynomials.Basic.NormsAndKernels
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Orthogonal polynomials for the Freud weight (DLMF §32.15)
@@ -36,7 +37,7 @@ three-term recurrence of the symmetric weight with the integration-by-parts iden
 
 ## Upstream results
 
-The proof of `DLMF.Painleve.FreudWeight.integrable_eval` uses
+Integrability of polynomials against a measure with finite moments is
 `TauCeti.integrable_eval_of_forall_integrable_pow` from
 `TauCeti.MeasureTheory.Function.PolynomialMemLp`.
 
@@ -46,16 +47,11 @@ public section
 
 open Polynomial MeasureTheory DLMF.OrthogonalPolynomials
 open scoped NNReal ENNReal
+open TauCeti (integrable_eval_of_forall_integrable_pow)
 
 namespace DLMF.Painleve.FreudWeight
 
 variable {μ : Measure ℝ}
-
-/-- Every polynomial is integrable when all monomials are. -/
-theorem integrable_eval (hint : ∀ k : ℕ, Integrable (fun x : ℝ => x ^ k) μ) (q : ℝ[X]) :
-    Integrable (fun x => q.eval x) μ := by
-  apply_rules [TauCeti.integrable_eval_of_forall_integrable_pow]
-
 
 /-- Integration against `μ` as a linear functional on polynomials. -/
 @[expose]
@@ -64,7 +60,8 @@ noncomputable def polyIntegral (μ : Measure ℝ) (hint : ∀ k : ℕ, Integrabl
   toFun q := ∫ x, q.eval x ∂μ
   map_add' q r := by
     simp only [eval_add]
-    exact integral_add (integrable_eval hint q) (integrable_eval hint r)
+    exact integral_add (integrable_eval_of_forall_integrable_pow hint q)
+      (integrable_eval_of_forall_integrable_pow hint r)
   map_smul' c q := by
     simp only [eval_smul, smul_eq_mul, RingHom.id_apply]
     exact integral_const_mul c _
@@ -142,7 +139,7 @@ theorem exists_monic_isOrthogonalPolynomials
   have hs := gramSchmidtPoly_spec hint hpos
   refine ⟨gramSchmidtPoly μ, ⟨fun n => (hs n).2.1, fun n => ?_,
     fun n => hpos _ (hs n).1.ne_zero, fun m n hmn => ?_⟩, fun n => (hs n).1⟩
-  · exact (integrable_eval hint (gramSchmidtPoly μ n ^ 2)).congr
+  · exact (integrable_eval_of_forall_integrable_pow hint (gramSchmidtPoly μ n ^ 2)).congr
       (Filter.Eventually.of_forall fun x => by simp [Polynomial.eval_pow])
   · rcases lt_or_gt_of_ne hmn with h | h
     · rw [← (hs n).2.2 m h]
@@ -165,6 +162,10 @@ private theorem measurable_density (z : ℝ) : Measurable (density z) :=
 @[expose]
 noncomputable def measure (z : ℝ) : Measure ℝ :=
   volume.withDensity fun x => (density z x : ℝ≥0∞)
+
+/-- The defining equation of `measure`. -/
+theorem measure_def (z : ℝ) :
+    measure z = volume.withDensity fun x => (density z x : ℝ≥0∞) := rfl
 
 /-- Integrals against the Freud measure are integrals against the weight. -/
 theorem integral_measure (z : ℝ) (g : ℝ → ℝ) :
@@ -208,7 +209,7 @@ theorem integral_sq_pos (z : ℝ) {q : ℝ[X]} (hq : q ≠ 0) :
   rw [integral_measure]
   have hint : Integrable fun x => Real.exp (-(x ^ 4 / 4) - z * x ^ 2) * q.eval x ^ 2 := by
     rw [← integrable_measure_iff]
-    exact (integrable_eval (integrable_pow z) (q ^ 2)).congr
+    exact (integrable_eval_of_forall_integrable_pow (integrable_pow z) (q ^ 2)).congr
       (Filter.Eventually.of_forall fun x => by simp [Polynomial.eval_pow])
   rw [integral_pos_iff_support_of_nonneg (fun x => by positivity) hint]
   have hopen : IsOpen {x : ℝ | q.eval x ≠ 0} :=
@@ -254,7 +255,7 @@ theorem functional_derivative (z : ℝ) (q : ℝ[X]) :
     functional z (derivative q) = functional z (q * (X ^ 3 + C (2 * z) * X)) := by
   set w : ℝ → ℝ := fun x => Real.exp (-(x ^ 4 / 4) - z * x ^ 2) with hw
   have hI : ∀ r : ℝ[X], Integrable fun x => w x * r.eval x := fun r =>
-    (integrable_measure_iff z _).1 (integrable_eval (integrable_pow z) r)
+    (integrable_measure_iff z _).1 (integrable_eval_of_forall_integrable_pow (integrable_pow z) r)
   rw [functional_apply, functional_apply, integral_measure, integral_measure]
   have hu : ∀ x ∈ tsupport w, HasDerivAt (fun x => q.eval x) ((derivative q).eval x) x :=
     fun x _ => q.hasDerivAt x

@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.AnalyticProperties
-public import DLMF.JacobiElliptic.ElementaryIdentities
-public import DLMF.Elliptic.Jacobi
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMFMathlib.Analysis.Calculus.Deriv.Parity
+import DLMF.JacobiElliptic.Addition.ThetaAndQuotients
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.Identities.AdditionAndLanden
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Theta.Basic.Analytic
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta Wronskians and Jacobi derivatives
@@ -55,8 +61,8 @@ local notation "θ₃" => jacobiThetaThreeTau
 
 local notation "θ₄" => jacobiThetaFourTau
 
-/-- Identity under the stated parameter and domain assumptions: `κ * (f' * g x - f x * g') = A x *
-b' + C x * e'`. -/
+/-- Differentiating a product formula `κ f(x + y) g(x - y) = A(x) B(y) + C(x) E(y)` at `y = 0` gives
+the Wronskian `κ (f' g - f g')(x) = A(x) B'(0) + C(x) E'(0)`. -/
 private lemma wronskian_eq_of_mul_sub_eq_add {f g A B C E : ℂ → ℂ} {f' g' b' e' : ℂ} (κ x : ℂ)
     (hfg : ∀ y, κ * (f (x + y) * g (x - y)) = A x * B y + C x * E y)
     (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) (hB : HasDerivAt B b' 0)
@@ -93,17 +99,19 @@ theorem hasDerivAt_jacobiThetaFourTau (z : ℂ) : HasDerivAt (fun w => θ₄ w �
     (deriv (fun w => θ₄ w τ) z) z :=
   ((DLMF.Theta.differentiable_jacobiThetaTau 4 hτ) z).hasDerivAt
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₂ w τ) 0 = 0`. -/
+omit hτ in
+/-- `θ₂(·, τ)` is even, so its derivative vanishes at `0`. -/
 private lemma deriv_jacobiThetaTwoTau_zero : deriv (fun w => θ₂ w τ) 0 = 0 :=
   deriv_zero_of_eventually_even (Filter.Eventually.of_forall fun z => jacobiThetaTwoTau_neg z τ)
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₃ w τ) 0 = 0`. -/
+omit hτ in
+/-- `θ₃(·, τ)` is even, so its derivative vanishes at `0`. -/
 private lemma deriv_jacobiThetaThreeTau_zero : deriv (fun w => θ₃ w τ) 0 = 0 :=
   deriv_zero_of_eventually_even (Filter.Eventually.of_forall fun z => jacobiThetaThreeTau_neg z τ)
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₄ w τ) 0 = 0`. -/
+omit hτ in
+/-- `θ₄(·, τ)` is even, so its derivative vanishes at `0`. -/
 private lemma deriv_jacobiThetaFourTau_zero : deriv (fun w => θ₄ w τ) 0 = 0 :=
   deriv_zero_of_eventually_even (Filter.Eventually.of_forall fun z => jacobiThetaFourTau_neg z τ)
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₁ w τ) 0 = θ₂ 0
-τ * θ₃ 0 τ * θ₄ 0 τ`. -/
+/-- Jacobi's derivative formula `θ₁'(0 | τ) = θ₂(0 | τ) θ₃(0 | τ) θ₄(0 | τ)` (DLMF 20.4.6). -/
 private lemma deriv_jacobiThetaOneTau_zero : deriv (fun w => θ₁ w τ) 0 = θ₂ 0 τ * θ₃ 0 τ * θ₄ 0 τ :=
   DLMF.Theta.jacobiThetaOneDerivNullTau_eq_mul hτ
 
@@ -118,15 +126,14 @@ private lemma jacobiThetaTau_wronskian_one_four (x : ℂ) :
         (hasDerivAt_jacobiThetaOneTau hτ x) (hasDerivAt_jacobiThetaFourTau hτ x)
     ((hasDerivAt_jacobiThetaTwoTau hτ 0).mul (hasDerivAt_jacobiThetaThreeTau hτ 0))
         ((hasDerivAt_jacobiThetaOneTau hτ 0).mul (hasDerivAt_jacobiThetaFourTau hτ 0))
-  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero hτ,
-      deriv_jacobiThetaThreeTau_zero hτ, deriv_jacobiThetaFourTau_zero hτ,
+  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero,
+      deriv_jacobiThetaThreeTau_zero, deriv_jacobiThetaFourTau_zero,
     jacobiThetaOneTau_zero] at h
   obtain ⟨h2, h3, -, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
   apply mul_left_cancel₀ (mul_ne_zero h2 h3)
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₂ w τ) x * θ₄ x
-τ - θ₂ x τ * deriv (fun w => θ₄ w τ) x = -(θ₃ 0 τ ^ 2 * (θ₁ x τ * θ₃ x τ))`. -/
+/-- The theta Wronskian `θ₂'θ₄ - θ₂θ₄' = -θ₃(0)² θ₁θ₃`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_two_four (x : ℂ) :
     deriv (fun w => θ₂ w τ) x * θ₄ x τ - θ₂ x τ * deriv (fun w => θ₄ w τ) x =
       -(θ₃ 0 τ ^ 2 * (θ₁ x τ * θ₃ x τ)) := by
@@ -138,15 +145,14 @@ private lemma jacobiThetaTau_wronskian_two_four (x : ℂ) :
     (hasDerivAt_jacobiThetaTwoTau hτ x) (hasDerivAt_jacobiThetaFourTau hτ x)
     ((hasDerivAt_jacobiThetaTwoTau hτ 0).mul (hasDerivAt_jacobiThetaFourTau hτ 0))
         ((hasDerivAt_jacobiThetaOneTau hτ 0).mul (hasDerivAt_jacobiThetaThreeTau hτ 0))
-  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero hτ,
-      deriv_jacobiThetaThreeTau_zero hτ, deriv_jacobiThetaFourTau_zero hτ,
+  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero,
+      deriv_jacobiThetaThreeTau_zero, deriv_jacobiThetaFourTau_zero,
     jacobiThetaOneTau_zero] at h
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
   apply mul_left_cancel₀ (mul_ne_zero h2 h4)
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₃ w τ) x * θ₄ x
-τ - θ₃ x τ * deriv (fun w => θ₄ w τ) x = -(θ₂ 0 τ ^ 2 * (θ₁ x τ * θ₂ x τ))`. -/
+/-- The theta Wronskian `θ₃'θ₄ - θ₃θ₄' = -θ₂(0)² θ₁θ₂`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_three_four (x : ℂ) :
     deriv (fun w => θ₃ w τ) x * θ₄ x τ - θ₃ x τ * deriv (fun w => θ₄ w τ) x =
       -(θ₂ 0 τ ^ 2 * (θ₁ x τ * θ₂ x τ)) := by
@@ -158,15 +164,14 @@ private lemma jacobiThetaTau_wronskian_three_four (x : ℂ) :
     (hasDerivAt_jacobiThetaThreeTau hτ x) (hasDerivAt_jacobiThetaFourTau hτ x)
     ((hasDerivAt_jacobiThetaThreeTau hτ 0).mul (hasDerivAt_jacobiThetaFourTau hτ 0))
         ((hasDerivAt_jacobiThetaOneTau hτ 0).mul (hasDerivAt_jacobiThetaTwoTau hτ 0))
-  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero hτ,
-      deriv_jacobiThetaThreeTau_zero hτ, deriv_jacobiThetaFourTau_zero hτ,
+  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero,
+      deriv_jacobiThetaThreeTau_zero, deriv_jacobiThetaFourTau_zero,
     jacobiThetaOneTau_zero] at h
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
   apply mul_left_cancel₀ (mul_ne_zero h3 h4)
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₂ w τ) x * θ₃ x
-τ - θ₂ x τ * deriv (fun w => θ₃ w τ) x = -(θ₄ 0 τ ^ 2 * (θ₁ x τ * θ₄ x τ))`. -/
+/-- The theta Wronskian `θ₂'θ₃ - θ₂θ₃' = -θ₄(0)² θ₁θ₄`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_two_three (x : ℂ) :
     deriv (fun w => θ₂ w τ) x * θ₃ x τ - θ₂ x τ * deriv (fun w => θ₃ w τ) x =
       -(θ₄ 0 τ ^ 2 * (θ₁ x τ * θ₄ x τ)) := by
@@ -178,15 +183,14 @@ private lemma jacobiThetaTau_wronskian_two_three (x : ℂ) :
     (hasDerivAt_jacobiThetaTwoTau hτ x) (hasDerivAt_jacobiThetaThreeTau hτ x)
     ((hasDerivAt_jacobiThetaTwoTau hτ 0).mul (hasDerivAt_jacobiThetaThreeTau hτ 0))
         ((hasDerivAt_jacobiThetaOneTau hτ 0).mul (hasDerivAt_jacobiThetaFourTau hτ 0))
-  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero hτ,
-      deriv_jacobiThetaThreeTau_zero hτ, deriv_jacobiThetaFourTau_zero hτ,
+  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero,
+      deriv_jacobiThetaThreeTau_zero, deriv_jacobiThetaFourTau_zero,
     jacobiThetaOneTau_zero] at h
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
   apply mul_left_cancel₀ (mul_ne_zero h2 h3)
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₁ w τ) x * θ₃ x
-τ - θ₁ x τ * deriv (fun w => θ₃ w τ) x = θ₃ 0 τ ^ 2 * (θ₂ x τ * θ₄ x τ)`. -/
+/-- The theta Wronskian `θ₁'θ₃ - θ₁θ₃' = θ₃(0)² θ₂θ₄`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_one_three (x : ℂ) :
     deriv (fun w => θ₁ w τ) x * θ₃ x τ - θ₁ x τ * deriv (fun w => θ₃ w τ) x =
       θ₃ 0 τ ^ 2 * (θ₂ x τ * θ₄ x τ) := by
@@ -198,15 +202,14 @@ private lemma jacobiThetaTau_wronskian_one_three (x : ℂ) :
     (hasDerivAt_jacobiThetaOneTau hτ x) (hasDerivAt_jacobiThetaThreeTau hτ x)
     ((hasDerivAt_jacobiThetaOneTau hτ 0).mul (hasDerivAt_jacobiThetaThreeTau hτ 0))
         ((hasDerivAt_jacobiThetaTwoTau hτ 0).mul (hasDerivAt_jacobiThetaFourTau hτ 0))
-  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero hτ,
-      deriv_jacobiThetaThreeTau_zero hτ, deriv_jacobiThetaFourTau_zero hτ,
+  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero,
+      deriv_jacobiThetaThreeTau_zero, deriv_jacobiThetaFourTau_zero,
     jacobiThetaOneTau_zero] at h
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
   apply mul_left_cancel₀ (mul_ne_zero h2 h4)
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₁ w τ) x * θ₂ x
-τ - θ₁ x τ * deriv (fun w => θ₂ w τ) x = θ₂ 0 τ ^ 2 * (θ₃ x τ * θ₄ x τ)`. -/
+/-- The theta Wronskian `θ₁'θ₂ - θ₁θ₂' = θ₂(0)² θ₃θ₄`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_one_two (x : ℂ) :
     deriv (fun w => θ₁ w τ) x * θ₂ x τ - θ₁ x τ * deriv (fun w => θ₂ w τ) x =
       θ₂ 0 τ ^ 2 * (θ₃ x τ * θ₄ x τ) := by
@@ -218,50 +221,44 @@ private lemma jacobiThetaTau_wronskian_one_two (x : ℂ) :
     (hasDerivAt_jacobiThetaOneTau hτ x) (hasDerivAt_jacobiThetaTwoTau hτ x)
     ((hasDerivAt_jacobiThetaThreeTau hτ 0).mul (hasDerivAt_jacobiThetaFourTau hτ 0))
         ((hasDerivAt_jacobiThetaOneTau hτ 0).mul (hasDerivAt_jacobiThetaTwoTau hτ 0))
-  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero hτ,
-      deriv_jacobiThetaThreeTau_zero hτ, deriv_jacobiThetaFourTau_zero hτ,
+  simp only [deriv_jacobiThetaOneTau_zero hτ, deriv_jacobiThetaTwoTau_zero,
+      deriv_jacobiThetaThreeTau_zero, deriv_jacobiThetaFourTau_zero,
     jacobiThetaOneTau_zero] at h
   obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
   apply mul_left_cancel₀ (mul_ne_zero h3 h4)
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₄ w τ) x * θ₁ x
-τ - θ₄ x τ * deriv (fun w => θ₁ w τ) x = -(θ₄ 0 τ ^ 2 * (θ₂ x τ * θ₃ x τ))`. -/
+/-- The theta Wronskian `θ₄'θ₁ - θ₄θ₁' = -θ₄(0)² θ₂θ₃`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_four_one (x : ℂ) :
     deriv (fun w => θ₄ w τ) x * θ₁ x τ - θ₄ x τ * deriv (fun w => θ₁ w τ) x =
       -(θ₄ 0 τ ^ 2 * (θ₂ x τ * θ₃ x τ)) := by
   linear_combination -(jacobiThetaTau_wronskian_one_four hτ x)
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₄ w τ) x * θ₂ x
-τ - θ₄ x τ * deriv (fun w => θ₂ w τ) x = -(-(θ₃ 0 τ ^ 2 * (θ₁ x τ * θ₃ x τ)))`. -/
+/-- The theta Wronskian `θ₄'θ₂ - θ₄θ₂' = θ₃(0)² θ₁θ₃`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_four_two (x : ℂ) :
     deriv (fun w => θ₄ w τ) x * θ₂ x τ - θ₄ x τ * deriv (fun w => θ₂ w τ) x =
       -(-(θ₃ 0 τ ^ 2 * (θ₁ x τ * θ₃ x τ))) := by
   linear_combination -(jacobiThetaTau_wronskian_two_four hτ x)
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₄ w τ) x * θ₃ x
-τ - θ₄ x τ * deriv (fun w => θ₃ w τ) x = -(-(θ₂ 0 τ ^ 2 * (θ₁ x τ * θ₂ x τ)))`. -/
+/-- The theta Wronskian `θ₄'θ₃ - θ₄θ₃' = θ₂(0)² θ₁θ₂`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_four_three (x : ℂ) :
     deriv (fun w => θ₄ w τ) x * θ₃ x τ - θ₄ x τ * deriv (fun w => θ₃ w τ) x =
       -(-(θ₂ 0 τ ^ 2 * (θ₁ x τ * θ₂ x τ))) := by
   linear_combination -(jacobiThetaTau_wronskian_three_four hτ x)
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₃ w τ) x * θ₂ x
-τ - θ₃ x τ * deriv (fun w => θ₂ w τ) x = -(-(θ₄ 0 τ ^ 2 * (θ₁ x τ * θ₄ x τ)))`. -/
+/-- The theta Wronskian `θ₃'θ₂ - θ₃θ₂' = θ₄(0)² θ₁θ₄`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_three_two (x : ℂ) :
     deriv (fun w => θ₃ w τ) x * θ₂ x τ - θ₃ x τ * deriv (fun w => θ₂ w τ) x =
       -(-(θ₄ 0 τ ^ 2 * (θ₁ x τ * θ₄ x τ))) := by
   linear_combination -(jacobiThetaTau_wronskian_two_three hτ x)
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₃ w τ) x * θ₁ x
-τ - θ₃ x τ * deriv (fun w => θ₁ w τ) x = -(θ₃ 0 τ ^ 2 * (θ₂ x τ * θ₄ x τ))`. -/
+/-- The theta Wronskian `θ₃'θ₁ - θ₃θ₁' = -θ₃(0)² θ₂θ₄`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_three_one (x : ℂ) :
     deriv (fun w => θ₃ w τ) x * θ₁ x τ - θ₃ x τ * deriv (fun w => θ₁ w τ) x =
       -(θ₃ 0 τ ^ 2 * (θ₂ x τ * θ₄ x τ)) := by
   linear_combination -(jacobiThetaTau_wronskian_one_three hτ x)
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (fun w => θ₂ w τ) x * θ₁ x
-τ - θ₂ x τ * deriv (fun w => θ₁ w τ) x = -(θ₂ 0 τ ^ 2 * (θ₃ x τ * θ₄ x τ))`. -/
+/-- The theta Wronskian `θ₂'θ₁ - θ₂θ₁' = -θ₂(0)² θ₃θ₄`, for `Im τ > 0`. -/
 private lemma jacobiThetaTau_wronskian_two_one (x : ℂ) :
     deriv (fun w => θ₂ w τ) x * θ₁ x τ - θ₂ x τ * deriv (fun w => θ₁ w τ) x =
       -(θ₂ 0 τ ^ 2 * (θ₃ x τ * θ₄ x τ)) := by
@@ -285,14 +282,13 @@ noncomputable def jacobiLetterThetaRaw : JacobiLetter → ℂ → ℂ → ℂ
   | .d => θ₃
   | .n => θ₄
 
-/-- Identity under the stated parameter and domain assumptions:
-`jacobiLetterTheta p ζ τ = jacobiLetterThetaConst p τ * jacobiLetterThetaRaw p ζ τ`. -/
+/-- The normalized theta function of a letter is its normalizing constant times its raw theta
+function. -/
 theorem jacobiLetterTheta_eq_const_mul_raw (p : JacobiLetter) (ζ τ : ℂ) :
     jacobiLetterTheta p ζ τ = jacobiLetterThetaConst p τ * jacobiLetterThetaRaw p ζ τ := by
   cases p <;> simp [jacobiLetterTheta, jacobiLetterThetaConst, jacobiLetterThetaRaw] <;> ring
 
-/-- Differentiability of the indicated parameterized function: `Differentiable ℂ (fun w =>
-jacobiLetterThetaRaw p w τ)`. -/
+/-- The raw theta function of a letter is entire in its argument, for `Im τ > 0`. -/
 theorem differentiable_jacobiLetterThetaRaw (p : JacobiLetter) {τ : ℂ} (hτ : 0 < τ.im) :
     Differentiable ℂ (fun w => jacobiLetterThetaRaw p w τ) := by
   cases p
@@ -349,8 +345,19 @@ section Complex
 
 variable {k : ℂ}
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiCd z k ^ 2 +
-jacobiComodulus k ^ 2 * jacobiSd z k ^ 2 = 1`. -/
+set_option hygiene false in
+/-- Rewrite `k` as `jacobiModulusOfTau τ` (from `hmod`), generalize the theta argument to `x` and
+the nome to `τ` in the goal and in the given hypothesis, and record `θ₂(0|τ), θ₃(0|τ),
+θ₄(0|τ) ≠ 0` as `h2, h3, h4`. -/
+local macro "jacobi_generalize_tau " hz:ident : tactic => `(tactic| (
+  rw [jacobiModulusOfTau] at hmod;
+  generalize jacobiThetaArgument z k = x at $hz:ident ⊢;
+  generalize jacobiTau k = τ at hτ $hz:ident hmod ⊢;
+  subst hmod;
+  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ))
+
+/-- Sum-of-squares identity `cd² + k'² sd² = 1`, for `k ∈ jacobiModulusDomain` and `z` off the poles
+of `cd` and `sd` (the zeros of the theta function of `d`). -/
 lemma jacobiCd_sq_add_jacobiComodulus_sq_mul_jacobiSd_sq (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hz : jacobiLetterTheta .d (jacobiThetaArgument z k) (jacobiTau k) ≠ 0) :
     jacobiCd z k ^ 2 + jacobiComodulus k ^ 2 * jacobiSd z k ^ 2 = 1 := by
@@ -361,19 +368,14 @@ lemma jacobiCd_sq_add_jacobiComodulus_sq_mul_jacobiSd_sq (hk : k ∈ jacobiModul
     intro h'; apply hz; simp [jacobiLetterTheta, h']
   simp only [jacobiSd, jacobiCd,
     jacobiPQ, jacobiGlaisher, jacobiLetterTheta, jacobiComodulusOfTau, reduceCtorEq, ↓reduceIte]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz' ⊢
-  generalize jacobiTau k = τ at hτ hz' hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz'
   have e := DLMF.Theta.jacobiTheta_sq_two_three x τ hτ
   simp only [DLMF.Theta.jacobiThetaTwoNullTau, DLMF.Theta.jacobiThetaThreeNullTau,
     DLMF.Theta.jacobiThetaFourNullTau] at e
   field_simp
   linear_combination -e
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiNd z k ^ 2 - k ^ 2 *
-jacobiSd z k ^ 2 = 1`. -/
+/-- `nd² - k² sd² = 1`, for `k ∈ jacobiModulusDomain` and `z` off the poles of `nd` and `sd`. -/
 lemma jacobiNd_sq_sub_sq_mul_jacobiSd_sq (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hz : jacobiLetterTheta .d (jacobiThetaArgument z k) (jacobiTau k) ≠ 0) :
     jacobiNd z k ^ 2 - k ^ 2 * jacobiSd z k ^ 2 = 1 := by
@@ -383,19 +385,14 @@ lemma jacobiNd_sq_sub_sq_mul_jacobiSd_sq (hk : k ∈ jacobiModulusDomain) {z : �
     intro h'; apply hz; simp [jacobiLetterTheta, h']
   simp only [jacobiSd, jacobiNd,
     jacobiPQ, jacobiGlaisher, jacobiLetterTheta, reduceCtorEq, ↓reduceIte]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz' ⊢
-  generalize jacobiTau k = τ at hτ hz' hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz'
   have e := DLMF.Theta.jacobiTheta_sq_three_four x τ hτ
   simp only [DLMF.Theta.jacobiThetaTwoNullTau, DLMF.Theta.jacobiThetaThreeNullTau,
     DLMF.Theta.jacobiThetaFourNullTau] at e
   field_simp
   linear_combination e
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiNc z k ^ 2 - jacobiSc z k
-^ 2 = 1`. -/
+/-- `nc² - sc² = 1`, for `k ∈ jacobiModulusDomain` and `z` off the poles of `nc` and `sc`. -/
 lemma jacobiNc_sq_sub_jacobiSc_sq (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hz : jacobiLetterTheta .c (jacobiThetaArgument z k) (jacobiTau k) ≠ 0) :
     jacobiNc z k ^ 2 - jacobiSc z k ^ 2 = 1 := by
@@ -405,19 +402,14 @@ lemma jacobiNc_sq_sub_jacobiSc_sq (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     intro h'; apply hz; simp [jacobiLetterTheta, h']
   simp only [jacobiSc, jacobiNc,
     jacobiPQ, jacobiGlaisher, jacobiLetterTheta, reduceCtorEq, ↓reduceIte]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz' ⊢
-  generalize jacobiTau k = τ at hτ hz' hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz'
   have e := DLMF.Theta.jacobiTheta_sq_two_four x τ hτ
   simp only [DLMF.Theta.jacobiThetaTwoNullTau, DLMF.Theta.jacobiThetaThreeNullTau,
     DLMF.Theta.jacobiThetaFourNullTau] at e
   field_simp
   linear_combination e
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiDc z k ^ 2 -
-jacobiComodulus k ^ 2 * jacobiSc z k ^ 2 = 1`. -/
+/-- `dc² - k'² sc² = 1`, for `k ∈ jacobiModulusDomain` and `z` off the poles of `dc` and `sc`. -/
 lemma jacobiDc_sq_sub_jacobiComodulus_sq_mul_jacobiSc_sq (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hz : jacobiLetterTheta .c (jacobiThetaArgument z k) (jacobiTau k) ≠ 0) :
     jacobiDc z k ^ 2 - jacobiComodulus k ^ 2 * jacobiSc z k ^ 2 = 1 := by
@@ -428,19 +420,14 @@ lemma jacobiDc_sq_sub_jacobiComodulus_sq_mul_jacobiSc_sq (hk : k ∈ jacobiModul
     intro h'; apply hz; simp [jacobiLetterTheta, h']
   simp only [jacobiSc, jacobiDc,
     jacobiPQ, jacobiGlaisher, jacobiLetterTheta, jacobiComodulusOfTau, reduceCtorEq, ↓reduceIte]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz' ⊢
-  generalize jacobiTau k = τ at hτ hz' hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz'
   have e := DLMF.Theta.jacobiTheta_sq_two_three x τ hτ
   simp only [DLMF.Theta.jacobiThetaTwoNullTau, DLMF.Theta.jacobiThetaThreeNullTau,
     DLMF.Theta.jacobiThetaFourNullTau] at e
   field_simp
   linear_combination e
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiNs z k ^ 2 - jacobiCs z k
-^ 2 = 1`. -/
+/-- `ns² - cs² = 1`, for `k ∈ jacobiModulusDomain` and `z` off the poles of `ns` and `cs`. -/
 lemma jacobiNs_sq_sub_jacobiCs_sq (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hz : jacobiLetterTheta .s (jacobiThetaArgument z k) (jacobiTau k) ≠ 0) :
     jacobiNs z k ^ 2 - jacobiCs z k ^ 2 = 1 := by
@@ -450,19 +437,14 @@ lemma jacobiNs_sq_sub_jacobiCs_sq (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     intro h'; apply hz; simp [jacobiLetterTheta, h']
   simp only [jacobiNs, jacobiCs,
     jacobiPQ, jacobiGlaisher, jacobiLetterTheta, reduceCtorEq, ↓reduceIte]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz' ⊢
-  generalize jacobiTau k = τ at hτ hz' hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz'
   have e := DLMF.Theta.jacobiTheta_sq_two_four x τ hτ
   simp only [DLMF.Theta.jacobiThetaTwoNullTau, DLMF.Theta.jacobiThetaThreeNullTau,
     DLMF.Theta.jacobiThetaFourNullTau] at e
   field_simp
   linear_combination e
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiDs z k ^ 2 - jacobiCs z k
-^ 2 = jacobiComodulus k ^ 2`. -/
+/-- `ds² - cs² = k'²`, for `k ∈ jacobiModulusDomain` and `z` off the poles of `ds` and `cs`. -/
 lemma jacobiDs_sq_sub_jacobiCs_sq (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hz : jacobiLetterTheta .s (jacobiThetaArgument z k) (jacobiTau k) ≠ 0) :
     jacobiDs z k ^ 2 - jacobiCs z k ^ 2 = jacobiComodulus k ^ 2 := by
@@ -474,19 +456,15 @@ lemma jacobiDs_sq_sub_jacobiCs_sq (hk : k ∈ jacobiModulusDomain) {z : ℂ}
   simp only [jacobiCs,
     jacobiDs, jacobiPQ, jacobiGlaisher, jacobiLetterTheta, jacobiComodulusOfTau, reduceCtorEq,
     ↓reduceIte]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz' ⊢
-  generalize jacobiTau k = τ at hτ hz' hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz'
   have e := DLMF.Theta.jacobiTheta_sq_two_three x τ hτ
   simp only [DLMF.Theta.jacobiThetaTwoNullTau, DLMF.Theta.jacobiThetaThreeNullTau,
     DLMF.Theta.jacobiThetaFourNullTau] at e
   field_simp
   linear_combination e
 
-/-- Nonvanishing under the stated hypotheses:
-`∀ᶠ w in 𝓝 z, jacobiLetterTheta p (jacobiThetaArgument w k) (jacobiTau k) ≠ 0`. -/
+/-- Regularity of a letter is an open condition: if its theta function is nonzero at the theta
+argument of `z`, it is nonzero near `z`, for `k ∈ jacobiModulusDomain`. -/
 theorem eventually_jacobiLetterTheta_ne_zero (hk : k ∈ jacobiModulusDomain)
     {p : JacobiLetter} {z : ℂ}
     (hz : jacobiLetterTheta p (jacobiThetaArgument z k) (jacobiTau k) ≠ 0) :
@@ -514,11 +492,7 @@ theorem hasDerivAt_jacobiSn (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_one_four hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -537,11 +511,7 @@ theorem hasDerivAt_jacobiCn (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_two_four hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -560,11 +530,7 @@ theorem hasDerivAt_jacobiDn (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_three_four hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -586,11 +552,7 @@ theorem hasDerivAt_jacobiCd (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       jacobiComodulusOfTau, reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_two_three hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -609,11 +571,7 @@ theorem hasDerivAt_jacobiSd (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_one_three hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -632,11 +590,7 @@ theorem hasDerivAt_jacobiNd (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_four_three hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -658,11 +612,7 @@ theorem hasDerivAt_jacobiDc (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       jacobiComodulusOfTau, reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_three_two hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -681,11 +631,7 @@ theorem hasDerivAt_jacobiNc (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_four_two hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -704,11 +650,7 @@ theorem hasDerivAt_jacobiSc (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_one_two hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -728,11 +670,7 @@ theorem hasDerivAt_jacobiNs (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_four_one hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -751,11 +689,7 @@ theorem hasDerivAt_jacobiDs (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_three_one hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 
@@ -774,11 +708,7 @@ theorem hasDerivAt_jacobiCs (hk : k ∈ jacobiModulusDomain) {z : ℂ}
       jacobiLetterThetaConst, jacobiLetterThetaRaw,
       reduceCtorEq, ↓reduceIte] at hz ⊢
   rw [jacobiThetaTau_wronskian_two_one hτ, completeEllipticKOfTau]
-  rw [jacobiModulusOfTau] at hmod
-  generalize jacobiThetaArgument z k = x at hz ⊢
-  generalize jacobiTau k = τ at hτ hz hmod ⊢
-  subst hmod
-  obtain ⟨h2, h3, h4, -⟩ := jacobiThetaTau_zero_ne_zero_and_pow_four τ hτ
+  jacobi_generalize_tau hz
   have hx := right_ne_zero_of_mul hz
   field_simp
 

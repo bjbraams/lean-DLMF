@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.RiemannTheta.Symmetry
+public import DLMF.RiemannTheta.Basic.Definitions
+import DLMF.RiemannTheta.Basic.Periodicity
+import DLMF.RiemannTheta.Basic.Characteristics
 
 /-!
 # Products of Riemann theta functions (DLMF §21.6)
@@ -58,8 +60,13 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 def IsIntegerMatrix {m n : Type*} (A : Matrix m n ℝ) : Prop := ∃ M : Matrix m n ℤ,
     A = M.map Int.cast
 
-/-- Identity under the stated parameter and domain assumptions: `Equivalence fun (A A' : Matrix m
-n ℝ) => IsIntegerMatrix (A - A')`. -/
+/-- The defining condition of `IsIntegerMatrix`. -/
+theorem isIntegerMatrix_iff {m n : Type*} (A : Matrix m n ℝ) :
+    IsIntegerMatrix A ↔ ∃ M : Matrix m n ℤ,
+      A = M.map Int.cast := Iff.rfl
+
+/-- Congruence modulo integer matrices, `A ~ A'` iff `A - A'` has integer entries, is an
+equivalence relation. -/
 lemma equivalence_isInt_sub {m n : Type*} :
     Equivalence fun (A A' : Matrix m n ℝ) => IsIntegerMatrix (A - A') where
   refl A := ⟨0, by ext; simp⟩
@@ -71,6 +78,10 @@ lemma equivalence_isInt_sub {m n : Type*} :
 @[expose]
 def riemannKSet (ι : Type*) (T : Matrix κ κ ℝ) : Set (Matrix ι κ ℝ) :=
   {A | ∃ N : Matrix ι κ ℤ, A = N.map Int.cast * T}
+
+/-- The defining formula of `riemannKSet`. -/
+theorem riemannKSet_def (ι : Type*) (T : Matrix κ κ ℝ) :
+    riemannKSet ι T = {A | ∃ N : Matrix ι κ ℤ, A = N.map Int.cast * T} := rfl
 
 /-- Equivalence modulo integer matrices on `ℤ^{g×h} T`. -/
 @[expose]
@@ -84,10 +95,18 @@ def riemannKSetoid (ι : Type*) (T : Matrix κ κ ℝ) : Setoid (riemannKSet ι 
   dlmf 21.6.E1]
 def riemannK (ι : Type*) (T : Matrix κ κ ℝ) : Type _ := Quotient (riemannKSetoid ι T)
 
+/-- The defining formula of `riemannK`. -/
+theorem riemannK_def (ι : Type*) (T : Matrix κ κ ℝ) :
+    riemannK ι T = Quotient (riemannKSetoid ι T) := rfl
+
 /-- The set `Tᵀ ℤ^h` of vectors `Tᵀ m`, `m ∈ ℤ^h`. -/
 @[expose]
 def riemannDSet (T : Matrix κ κ ℝ) : Set (κ → ℝ) :=
   {v | ∃ m : κ → ℤ, v = Tᵀ *ᵥ fun k => (m k : ℝ)}
+
+/-- The defining formula of `riemannDSet`. -/
+theorem riemannDSet_def (T : Matrix κ κ ℝ) :
+    riemannDSet T = {v | ∃ m : κ → ℤ, v = Tᵀ *ᵥ fun k => (m k : ℝ)} := rfl
 
 /-- Equivalence modulo integer vectors on `Tᵀ ℤ^h`. -/
 @[expose]
@@ -103,6 +122,10 @@ def riemannDSetoid (T : Matrix κ κ ℝ) : Setoid (riemannDSet T) where
   dlmf 21.6.E2]
 def riemannD (T : Matrix κ κ ℝ) : ℕ := Nat.card (Quotient (riemannDSetoid T))
 
+/-- The defining formula of `riemannD`. -/
+theorem riemannD_def (T : Matrix κ κ ℝ) :
+    riemannD T = Nat.card (Quotient (riemannDSetoid T)) := rfl
+
 /-- A finite set `R ⊆ ℤ^{g×h}T` of representatives of `𝒦`: the map `R → 𝒦` is bijective. -/
 @[expose]
 def IsRiemannKRepresentatives (T : Matrix κ κ ℝ) (R : Finset (Matrix ι κ ℝ)) : Prop :=
@@ -110,8 +133,19 @@ def IsRiemannKRepresentatives (T : Matrix κ κ ℝ) (R : Finset (Matrix ι κ �
     Function.Bijective fun A : R =>
       (Quotient.mk (riemannKSetoid ι T) ⟨A.1, hR A.1 A.2⟩ : riemannK ι T)
 
+omit [Fintype ι] in
+/-- The defining condition of `IsRiemannKRepresentatives`. -/
+theorem isRiemannKRepresentatives_iff (T : Matrix κ κ ℝ) (R : Finset (Matrix ι κ ℝ)) :
+    IsRiemannKRepresentatives T R ↔ ∃ hR : ∀ A ∈ R, A ∈ riemannKSet ι T,
+        Function.Bijective fun A : R =>
+          (Quotient.mk (riemannKSetoid ι T) ⟨A.1, hR A.1 A.2⟩ : riemannK ι T) := Iff.rfl
+
 /-- The complex matrix of a real matrix. -/
 abbrev realMatrixToComplex {m n : Type*} (A : Matrix m n ℝ) : Matrix m n ℂ := A.map Complex.ofReal
+
+/-- The defining formula of `realMatrixToComplex`. -/
+theorem realMatrixToComplex_def {m n : Type*} (A : Matrix m n ℝ) :
+    realMatrixToComplex A = A.map Complex.ofReal := rfl
 
 /-! ## The Riemann identity (DLMF 21.6.3–21.6.4) -/
 
@@ -164,13 +198,17 @@ def riemannTExample : Matrix (Fin 4) (Fin 4) ℝ :=
   !![1 / 2, 1 / 2, 1 / 2, 1 / 2; 1 / 2, 1 / 2, -1 / 2, -1 / 2;
      1 / 2, -1 / 2, 1 / 2, -1 / 2; 1 / 2, -1 / 2, -1 / 2, 1 / 2]
 
+/-- The defining formula of `riemannTExample`. -/
+theorem riemannTExample_def :
+    riemannTExample = !![1 / 2, 1 / 2, 1 / 2, 1 / 2; 1 / 2, 1 / 2, -1 / 2, -1 / 2;
+         1 / 2, -1 / 2, 1 / 2, -1 / 2; 1 / 2, -1 / 2, -1 / 2, 1 / 2] := rfl
+
 /-- The matrix of 21.6.5 is orthogonal. -/
 @[dlmf 21.6.E5 "T is orthogonal"]
 theorem riemannTExample_mul_transpose : riemannTExample * riemannTExampleᵀ = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [riemannTExample, Matrix.mul_apply, Fin.sum_univ_four,
-      Matrix.transpose_apply] <;> norm_num
+    simp [riemannTExample, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
 
 /-- The matrix of 21.6.5 has rational entries. -/
 @[dlmf 21.6.E5 "T has rational entries"]
@@ -182,6 +220,11 @@ theorem riemannTExample_rat (j k : Fin 4) : ∃ q : ℚ, riemannTExample j k = q
 
 /-- The half-integer vector `a/2` for `a ∈ {0,1}^g`, a representative of `½ℤ^g/ℤ^g`. -/
 abbrev halfBinaryVector (a : ι → Fin 2) : ι → ℝ := fun i => ((a i : ℕ) : ℝ) / 2
+
+omit [Fintype ι] in
+/-- The defining formula of `halfBinaryVector`. -/
+theorem halfBinaryVector_def (a : ι → Fin 2) :
+    halfBinaryVector a = fun i => ((a i : ℕ) : ℝ) / 2 := rfl
 
 /-! ## Addition formula (DLMF 21.6.8) -/
 
@@ -200,14 +243,16 @@ private lemma two_smul_mem_siegelUpperHalfSpace {Ω : Matrix ι ι ℂ}
 def intModTwo (t : ℤ) : Fin 2 :=
   ⟨(t % 2).toNat, by omega⟩
 
-/-- Identity under the stated parameter and domain assumptions: `(((intModTwo t : ℕ)) : ℤ) = t
-% 2`. -/
+/-- The defining formula of `intModTwo`. -/
+theorem intModTwo_def (t : ℤ) :
+    intModTwo t = ⟨(t % 2).toNat, by omega⟩ := rfl
+
+/-- The value of `intModTwo t` as an integer is `t % 2`. -/
 private lemma val_intModTwo (t : ℤ) : (((intModTwo t : ℕ)) : ℤ) = t % 2 := by
   simp only [intModTwo]
   omega
 
-/-- Identity under the stated parameter and domain assumptions: `intModTwo (2 * l + (ν : ℕ)) =
-ν`. -/
+/-- `intModTwo (2l + ν) = ν` for `ν ∈ {0, 1}`. -/
 private lemma intModTwo_two_mul_add (l : ℤ) (ν : Fin 2) : intModTwo (2 * l + (ν : ℕ)) = ν := by
   ext
   simp only [intModTwo]
@@ -241,11 +286,9 @@ def additionIndexEquiv (ι : Type*) :
       have := val_intModTwo (n i - m i)
       omega
 
-/-- Identity under the stated parameter and domain assumptions: `riemannThetaCharTerm ((1 / 2 : ℝ)
-• (α + β + fun i => ((ν i : ℕ) : ℝ))) (γ + δ) (z₁ + z₂) (2 • Ω) k * riemannThetaCharTerm ((1 /
-2 : ℝ) • (α - β + fun i => ((ν i : ℕ) : ℝ))) (γ - δ) (z₁ - z₂) (2 • Ω) l =
-riemannThetaCharTerm α γ z₁ Ω (additionIndexEquiv ι (ν, k, l)).1 * riemannThetaCharTerm β δ z₂ Ω
-(additionIndexEquiv ι (ν, k, l)).2`. -/
+/-- The product of two theta-with-characteristic terms with period matrix `2Ω`, half-sum and
+half-difference characteristics and arguments `z₁ ± z₂`, is the product of the corresponding
+terms with period matrix `Ω` under the index bijection `additionIndexEquiv`. -/
 private lemma riemannThetaCharTerm_two_smul_mul (α β γ δ : ι → ℝ) (z₁ z₂ : ι → ℂ) (Ω : Matrix ι ι ℂ)
     (ν : ι → Fin 2) (k l : ι → ℤ) :
     riemannThetaCharTerm ((1 / 2 : ℝ) • (α + β + fun i => ((ν i : ℕ) : ℝ))) (γ + δ)
@@ -312,9 +355,13 @@ theorem riemannThetaChar_mul_addition [DecidableEq ι] {Ω : Matrix ι ι ℂ}
 /-- The characteristic vector `(a + ν)/2`. -/
 abbrev halfBinarySum (a ν : ι → Fin 2) : ι → ℝ := fun i => (((a i : ℕ) + (ν i : ℕ) : ℕ) : ℝ) / 2
 
-/-- Identity under the stated parameter and domain assumptions: `riemannTheta w₁ Ω * riemannTheta
-w₂ Ω = ∑ ν : ι → Fin 2, riemannThetaChar (halfBinaryVector ν) 0 (w₁ + w₂) (2 • Ω) * riemannThetaChar
-(halfBinaryVector ν) 0 (w₁ - w₂) (2 • Ω)`. -/
+omit [Fintype ι] in
+/-- The defining formula of `halfBinarySum`. -/
+theorem halfBinarySum_def (a ν : ι → Fin 2) :
+    halfBinarySum a ν = fun i => (((a i : ℕ) + (ν i : ℕ) : ℕ) : ℝ) / 2 := rfl
+
+/-- The product `θ(w₁ | Ω) θ(w₂ | Ω)` is the sum over half-characteristics `ν/2`, `ν ∈ {0,1}^g`, of
+`θ[ν/2, 0](w₁ + w₂ | 2Ω) θ[ν/2, 0](w₁ - w₂ | 2Ω)`. -/
 private lemma riemannTheta_mul_riemannTheta_eq_sum [DecidableEq ι] {Ω : Matrix ι ι ℂ}
     (hΩ : Ω ∈ siegelUpperHalfSpace ι)
     (w₁ w₂ : ι → ℂ) :
@@ -330,8 +377,8 @@ private lemma riemannTheta_mul_riemannTheta_eq_sum [DecidableEq ι] {Ω : Matrix
     funext i; simp [halfBinaryVector]; ring
   rw [h1, h2, add_zero, sub_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `riemannThetaChar (c + fun i => (m
-i : ℝ)) 0 z Ω = riemannThetaChar c 0 z Ω`. -/
+/-- With second characteristic `0`, shifting the first characteristic by an integer vector
+does not change the theta function. -/
 private lemma riemannThetaChar_add_natCast_zero (c : ι → ℝ) (m : ι → ℕ) (z : ι → ℂ)
     (Ω : Matrix ι ι ℂ) :
     riemannThetaChar (c + fun i => (m i : ℝ)) 0 z Ω = riemannThetaChar c 0 z Ω := by
@@ -344,9 +391,8 @@ private lemma riemannThetaChar_add_natCast_zero (c : ι → ℝ) (m : ι → ℕ
   rw [h]
   simp [dotProduct]
 
-/-- Identity under the stated parameter and domain assumptions: `riemannThetaChar c (fun i => ((b
-i : ℕ) : ℝ)) z Ω = cexp (2 * π * I * ((fun i => (c i : ℂ)) ⬝ᵥ fun i => ((b i : ℕ) : ℂ))) *
-riemannThetaChar c 0 z Ω`. -/
+/-- An integer second characteristic `b` multiplies the theta function by the phase
+`exp(2πi c ⬝ b)`. -/
 private lemma riemannThetaChar_binary_eq_exp_mul (c : ι → ℝ) (b : ι → Fin 2) (z : ι → ℂ)
     (Ω : Matrix ι ι ℂ) :
     riemannThetaChar c (fun i => ((b i : ℕ) : ℝ)) z Ω =
@@ -360,12 +406,9 @@ private lemma riemannThetaChar_binary_eq_exp_mul (c : ι → ℝ) (b : ι → Fi
   rw [h]
   congr 3
 
-/-- Identity under the stated parameter and domain assumptions:
-`riemannThetaChar (halfBinaryVector a) (halfBinaryVector b) x Ω * riemannThetaChar (halfBinaryVector
-a) (halfBinaryVector b) y Ω = ∑ ν : ι → Fin 2, cexp (2 * π * I * ((fun i => (halfBinarySum a ν i :
-ℂ)) ⬝ᵥ fun i => ((b i : ℕ) : ℂ))) * (riemannThetaChar (halfBinarySum a ν) 0 (x + y) (2 • Ω) *
-riemannThetaChar (halfBinaryVector ν) 0 (x
-- y) (2 • Ω))`. -/
+/-- The product of two theta functions with half-integer characteristics `[a/2, b/2]` at `x`
+and `y` as a phase-weighted sum over `ν ∈ {0,1}^g` of products of theta functions with period
+matrix `2Ω` at `x + y` and `x - y`. -/
 private lemma riemannThetaChar_half_mul_eq_sum [DecidableEq ι] {Ω : Matrix ι ι ℂ}
     (hΩ : Ω ∈ siegelUpperHalfSpace ι)
     (a b : ι → Fin 2) (x y : ι → ℂ) :
@@ -387,10 +430,8 @@ private lemma riemannThetaChar_half_mul_eq_sum [DecidableEq ι] {Ω : Matrix ι 
     funext i; simp [halfBinaryVector]
   rw [h1, h2, h3, sub_self, riemannThetaChar_binary_eq_exp_mul, mul_assoc]
 
-/-- Identity under the stated parameter and domain assumptions: `∑ b : ι → Fin 2, cexp (2 * π * I
-* ((fun i => (halfBinarySum a ν i : ℂ)) ⬝ᵥ fun i => ((b i : ℕ) : ℂ))) * cexp (2 * π * I *
-((fun i => (halfBinarySum a μ i : ℂ)) ⬝ᵥ fun i => ((b i : ℕ) : ℂ))) = if ν = μ then (2 : ℂ) ^
-Fintype.card ι else 0`. -/
+/-- Orthogonality of the characters `b ↦ exp(2πi (a + ν)/2 ⬝ b)` on `{0,1}^g`: the sum of a
+product of two of them is `2^g` if `ν = μ` and `0` otherwise. -/
 private lemma sum_exp_halfBinarySum_mul_exp [DecidableEq ι] (a ν μ : ι → Fin 2) :
     ∑ b : ι → Fin 2,
       cexp (2 * π * I * ((fun i => (halfBinarySum a ν i : ℂ)) ⬝ᵥ fun i => ((b i : ℕ) : ℂ))) *
@@ -446,8 +487,8 @@ private lemma sum_exp_halfBinarySum_mul_exp [DecidableEq ι] (a ν μ : ι → F
       exact h (funext hc)
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])
 
-/-- Identity under the stated parameter and domain assumptions: `∑ a : ι → Fin 2, F (halfBinarySum
-a ν) = ∑ a : ι → Fin 2, F (halfBinaryVector a)`. -/
+/-- Shifting by `ν` permutes the half-integer vectors `a/2`, `a ∈ {0,1}^g`, modulo integers, so a
+sum of `F (halfBinarySum a ν)` over `a` equals the sum of `F (a/2)`. -/
 private lemma sum_halfBinarySum_eq_sum_halfBinaryVector [DecidableEq ι] (ν : ι → Fin 2)
     (F : (ι → ℝ) → ℂ)
     (hF : ∀ (c : ι → ℝ) (m : ι → ℕ), F (c + fun i => (m i : ℝ)) = F c) :
@@ -466,8 +507,8 @@ private lemma sum_halfBinarySum_eq_sum_halfBinaryVector [DecidableEq ι] (ν : �
     ring
   rw [hsplit, hF, Equiv.coe_addRight]
 
-/-- Identity under the stated parameter and domain assumptions: `∑ b : ι → Fin 2, (∑ ν, e ν b * U
-ν) * (∑ μ, e μ b * V μ) = ∑ ν, K * (U ν * V ν)`. -/
+/-- If the coefficients `e ν b` are orthogonal with constant `K`, then
+`∑_b (∑_ν e ν b U ν)(∑_μ e μ b V μ) = ∑_ν K U ν V ν`. -/
 private lemma sum_mul_sum_of_orthogonal [DecidableEq ι] {K : ℂ} (e : (ι → Fin 2) → (ι → Fin 2) → ℂ)
     (U V : (ι → Fin 2) → ℂ)
     (hchar : ∀ ν μ, ∑ b : ι → Fin 2, e ν b * e μ b = if ν = μ then K else 0) :
@@ -591,8 +632,8 @@ theorem riemannTheta_four_product [DecidableEq ι] {Ω : Matrix ι ι ℂ}
 
 /-! ## Proof of 21.6.7 from the addition formula -/
 
-/-- Identity under the stated parameter and domain assumptions: `riemannThetaChar (c + fun i => (m
-i : ℝ)) q z Ω = riemannThetaChar c q z Ω`. -/
+/-- Shifting the first characteristic by an integer vector does not change the theta function
+with characteristics. -/
 private lemma riemannThetaChar_add_natCast (c q : ι → ℝ) (m : ι → ℕ) (z : ι → ℂ)
     (Ω : Matrix ι ι ℂ) :
     riemannThetaChar (c + fun i => (m i : ℝ)) q z Ω = riemannThetaChar c q z Ω := by
@@ -605,9 +646,8 @@ private lemma riemannThetaChar_add_natCast (c q : ι → ℝ) (m : ι → ℕ) (
   rw [h]
   simp [dotProduct]
 
-/-- Identity under the stated parameter and domain assumptions: `riemannThetaChar c (q + fun i =>
-((b i : ℕ) : ℝ)) z Ω = cexp (2 * π * I * ((fun i => (c i : ℂ)) ⬝ᵥ fun i => ((b i : ℕ) : ℂ))) *
-riemannThetaChar c q z Ω`. -/
+/-- Shifting the second characteristic by an integer vector `b` multiplies the theta function by
+the phase `exp(2πi c ⬝ b)`. -/
 private lemma riemannThetaChar_add_binary_eq_exp_mul (c q : ι → ℝ) (b : ι → Fin 2) (z : ι → ℂ)
     (Ω : Matrix ι ι ℂ) :
     riemannThetaChar c (q + fun i => ((b i : ℕ) : ℝ)) z Ω =
@@ -652,8 +692,9 @@ private lemma riemannThetaChar_shift_half_mul_eq_sum [DecidableEq ι] {Ω : Matr
     funext i; simp
   rw [h1, h2, h3, h4, riemannThetaChar_add_binary_eq_exp_mul, mul_assoc]
 
-/-- Identity under the stated parameter and domain assumptions: `∑ b : ι → Fin 2, k b * ((∑ ν, e ν
-b * U ν) * (∑ μ, e' μ b * V μ)) = ∑ ν, K * (U ν * V ν)`. -/
+/-- Weighted form of `sum_mul_sum_of_orthogonal`: if `k b e ν b e' μ b` summed over `b` is
+`K` for `ν = μ` and `0` otherwise, then the weighted sum of products collapses to
+`∑_ν K U ν V ν`. -/
 private lemma sum_weighted_mul_sum_of_orthogonal [DecidableEq ι] {K : ℂ} (k : (ι → Fin 2) → ℂ)
     (e e' : (ι → Fin 2) → (ι → Fin 2) → ℂ) (U V : (ι → Fin 2) → ℂ)
     (hchar : ∀ ν μ, ∑ b : ι → Fin 2, k b * e ν b * e' μ b = if ν = μ then K else 0) :
@@ -670,11 +711,8 @@ private lemma sum_weighted_mul_sum_of_orthogonal [DecidableEq ι] {K : ℂ} (k :
     exact Finset.sum_congr rfl fun b _ => by ring
   simp_rw [this, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
-/-- Identity under the stated parameter and domain assumptions: `∑ b : ι → Fin 2, cexp (-2 * π * I
-* ((fun i => (halfBinaryVector b i : ℂ)) ⬝ᵥ fun i => ((s₁ + s₂) i : ℂ))) * cexp (2 * π * I * ((fun i
-=> (((1 / 2 : ℝ) • s₁ + halfBinarySum a ν) i : ℂ)) ⬝ᵥ fun i => ((b i : ℕ) : ℂ))) * cexp (2 * π
-* I * ((fun i => (((1 / 2 : ℝ) • s₂ + halfBinarySum a μ) i : ℂ)) ⬝ᵥ fun i => ((b i : ℕ) : ℂ)))
-= if ν = μ then (2 : ℂ) ^ Fintype.card ι else 0`. -/
+/-- Orthogonality of the shifted characters on `{0,1}^g` used in the theta addition formula:
+the phase sum is `2^g` if `ν = μ` and `0` otherwise. -/
 private lemma sum_exp_halfBinaryVector_mul_exp_mul_exp [DecidableEq ι] (a ν μ : ι → Fin 2)
     (s₁ s₂ : ι → ℝ) :
     ∑ b : ι → Fin 2,

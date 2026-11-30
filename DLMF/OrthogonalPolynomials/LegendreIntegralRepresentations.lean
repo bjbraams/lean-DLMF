@@ -5,11 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 import DLMF.OrthogonalPolynomials.LegendreComplexLaplace
 import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
 
 /-!
 # Complex Laplace and complementary Mehler integrals for Legendre polynomials
@@ -30,7 +29,7 @@ open scoped Real
 namespace DLMF.OrthogonalPolynomials
 
 /-- Laplace's integral for every complex argument and either root of z²−1.
-Temme, *Special Functions*, (6.49)–(6.50), pp. 156–157 (synopsis TEM-06-12). -/
+Temme, *Special Functions*, (6.49)–(6.50), pp. 156–157. -/
 theorem legendrePolynomialP_eq_integral_pow (n : ℕ) {z s : ℂ}
     (hs : s ^ 2 = z ^ 2 - 1) :
     legendrePolynomialP n z = (Real.pi : ℂ)⁻¹ *
@@ -38,8 +37,8 @@ theorem legendrePolynomialP_eq_integral_pow (n : ℕ) {z s : ℂ}
   exact legendrePolynomialP_eq_laplace_integral_complex n z s hs
 
 /-- The complementary Dirichlet–Mehler integral, integrated from θ to π.
-Temme, *Special Functions*, (6.51)–(6.53), pp. 157–158 (synopsis TEM-06-12);
-Andrews–Askey–Roy, Theorem 6.7.1 (synopsis AAR-6.7.1–6.7.4). -/
+Temme, *Special Functions*, (6.51)–(6.53), pp. 157–158;
+Andrews–Askey–Roy, Theorem 6.7.1. -/
 theorem legendrePolynomialP_eq_complementary_mehler (n : ℕ) {θ : ℝ}
     (hθ : 0 < θ) (hθπ : θ < Real.pi) :
     legendrePolynomialP n (Real.cos θ) =

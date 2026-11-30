@@ -9,7 +9,16 @@ public import DLMFMathlib.NumberTheory.EulerPolynomials
 public import Mathlib.NumberTheory.Padics.PadicNorm
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 import DLMFMathlib.NumberTheory.PadicNorm
-import Mathlib.Tactic
+import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Tactic.NormNum.NatFactorial
+import Mathlib.Algebra.Polynomial.Div
+import Mathlib.Tactic.Positivity.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
+import Mathlib.Algebra.Order.Field.Power
 
 /-!
 # Two-adic continuity of the Euler numbers
@@ -30,8 +39,6 @@ public noncomputable section
 
 open Finset Polynomial
 open scoped Nat
-
-local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 namespace Polynomial
 

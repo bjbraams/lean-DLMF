@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Saalschutz
-import DLMF.Hypergeometric.EulerIntegral
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Hypergeometric.Saalschutz
 import DLMFMathlib.Analysis.Complex.IntegerLattice
-import Mathlib.Tactic
+import DLMF.Gamma.Pochhammer
+import DLMF.Hypergeometric.EulerIntegral
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Terminating summations with finite denominator conditions
@@ -21,6 +23,12 @@ and Andrews–Askey–Roy, *Special Functions*, Chapter 2.
 Clearing the denominators reduces Chu–Vandermonde to its binomial sum.
 Pfaff–Saalschütz follows by continuity from noninteger lower parameters, using
 Mathlib's polynomial continuity and the discreteness of the complex integer lattice.
+
+## Main results
+
+* `sum_pochhammer_mul_neg_nat_div`: Chu–Vandermonde with exactly the finite denominator condition
+* `pfaff_saalschutz_of_finite_regular`: Pfaff–Saalschütz with finite denominator regularity,
+  including later lower poles
 -/
 
 public noncomputable section
@@ -31,7 +39,7 @@ open scoped Topology
 namespace DLMF.Hypergeometric
 
 /-- Chu–Vandermonde with exactly the finite denominator condition.
-Duverney (4.51), synopsis DU-4.11; Andrews–Askey–Roy (2.2.3). -/
+Duverney (4.51); Andrews–Askey–Roy (2.2.3). -/
 theorem sum_pochhammer_mul_neg_nat_div (N : ℕ) (a c : ℂ)
     (hc : ∀ k ≤ N, pochhammer c k ≠ 0) :
     (∑ k ∈ range (N + 1), pochhammer a k * pochhammer (-(N : ℂ)) k /
@@ -51,7 +59,7 @@ theorem sum_pochhammer_mul_neg_nat_div (N : ℕ) (a c : ℂ)
   linear_combination -pochhammer a k * pochhammer (c + k) (N - k) * hchoose
 
 /-- Pfaff–Saalschütz with finite denominator regularity, including later lower poles.
-Duverney (4.70), synopsis DU-4.19; Andrews–Askey–Roy (2.2.6). -/
+Duverney (4.70); Andrews–Askey–Roy (2.2.6). -/
 theorem pfaff_saalschutz_of_finite_regular (N : ℕ) (a b c : ℂ)
     (hc : ∀ k ≤ N, pochhammer c k ≠ 0)
     (hd : ∀ k ≤ N, pochhammer (1 + a + b - c - N) k ≠ 0) :

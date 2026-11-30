@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Lerch.Hermite
-public import DLMF.Zeta.HurwitzIntegrals
-public import DLMF.IncompleteGamma.ContinuedProperties
-public import Mathlib.Analysis.Complex.TaylorSeries
+public import DLMF.Zeta.Lerch.HermiteKernel
+public import DLMF.Zeta.Basic.Hurwitz
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import Mathlib.Analysis.Complex.TaylorSeries
+import DLMF.Zeta.HurwitzIntegrals.IntegralRepresentations
+import DLMF.Zeta.Lerch.HermiteBounds
+import DLMF.Confluent.Regularized
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # The holomorphic remainder in Lerch's logarithmic expansion
@@ -17,6 +23,14 @@ For `Re a > 0`, the Hermite correction is holomorphic in the strip `|Im w| < 2π
 Subtracting an entire Kummer endpoint term gives a holomorphic function whose derivative
 lowers the order and whose value at zero is the Hurwitz zeta function. Its Taylor series
 provides the regular part of DLMF 25.14.3_1.
+
+## Main results
+
+* `endpoint`, `regularized`: the endpoint term and the regular part of the weighted Hermite
+  representation.
+* `hasDerivAt_regularized`, `iteratedDeriv_regularized`: the adjacent-order derivative
+  recurrence.
+* `hasSum_regularized`: the Taylor coefficients are Hurwitz zeta values.
 -/
 
 public noncomputable section
@@ -30,6 +44,12 @@ namespace DLMF.Zeta.LerchLogarithmic
 @[expose]
 def endpoint (s a w : ℂ) : ℂ :=
   a ^ (1 - s) * Gamma (1 - s) * regularizedHGFun {1 - s} {2 - s} (a * w)
+
+/-- The defining formula of `endpoint`. -/
+theorem endpoint_def (s a w : ℂ) :
+    endpoint s a w =
+      a ^ (1 - s) * Gamma (1 - s) * regularizedHGFun {1 - s} {2 - s} (a * w) :=
+  rfl
 
 /-- The regular part of the exponentially weighted Hermite representation. -/
 @[expose]

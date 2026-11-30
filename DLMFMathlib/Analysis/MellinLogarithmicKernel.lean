@@ -6,11 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.MellinTransform
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import DLMFMathlib.Analysis.MellinConvolution
 import TauCeti.MeasureTheory.Integral.Exp.Decay
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.TanhSeries
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.PSeries
 
 /-!

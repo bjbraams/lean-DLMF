@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Asymptotics.RightHalfPlane
-public import DLMF.Bessel.Asymptotics
+public import DLMF.Confluent.TricomiRotated
+import DLMF.Confluent.Asymptotics.RightHalfPlane
+import DLMF.Bessel.Asymptotics
 import DLMFMathlib.Analysis.Asymptotics.CoefficientLimits
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # Modified Bessel asymptotics in the right half-plane

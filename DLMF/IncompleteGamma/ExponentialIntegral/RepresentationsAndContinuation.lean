@@ -5,9 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.SeriesRecurrences
-public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Mathlib.MeasureTheory.Integral.Gamma
+public import DLMF.IncompleteGamma.Basic.Definitions
+public import DLMF.Confluent.Basic.ExponentialIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+import DLMF.IncompleteGamma.SeriesRecurrences
+import DLMF.IncompleteGamma.IncrementSeries
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import DLMF.IncompleteGamma.SpecialValues
+import DLMF.IncompleteGamma.ContinuedProperties
+import DLMF.Statistical.IncompleteGamma
+import DLMF.ExpIntegrals.AnalyticProperties
+import DLMF.Confluent.ExpIntegral
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Core.ImproperIntegrals
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Confluent.BasicProperties.IntegerParametersAndLimits
+import DLMF.ExpIntegrals.Basic.Properties
 
 /-!
 # Generalized exponential integral: representations and continuation
@@ -35,12 +49,18 @@ namespace DLMF.Confluent
 
 open DLMF.Statistical
 
-/-- Generalized exponential integral on the logarithmic plane. -/
+/-- The generalized exponential integral `E_p(z) = z^{p-1} Γ(1-p, z)` (DLMF 8.19.1) on the
+logarithmic plane: at `z = e^w` with logarithm `w`, `E_p = e^{(p-1)w} Γ(1-p, e^w)`, where
+`Γ(1-p, ·)` is continued to the sheet of `w` (`upperIncompleteGammaOnLog`). It is defined for
+every complex `p`. -/
 @[expose]
 def genExpIntEOnLog (p w : ℂ) : ℂ :=
   exp ((p-1)*w)*upperIncompleteGammaOnLog (1-p) w
 
-/-- Extension at zero in Re p>1; the old plain function keeps its totalized value. -/
+/-- The generalized exponential integral `expIntegralE p z` extended to `z = 0` by its limit
+`E_p(0) = 1/(p - 1)`, valid for `Re p > 1` (DLMF 8.19.6). For `Re p ≤ 1` the value at `0` is the
+same formula, which is not a limit there; `expIntegralE` itself keeps its totalized value at
+`z = 0`. -/
 @[expose]
 def genExpIntEExtended (p z : ℂ) : ℂ :=
   if z=0 then 1/(p-1) else expIntegralE p z
@@ -63,7 +83,7 @@ theorem expIntegralE_laplace_complex (p : ℂ) {z : ℂ} (hz : 0 < z.re) :
     expIntegralE p z=∫ t : ℝ in Ioi 1, exp (-z*t)*(t : ℂ)^(-p) := by
   have hz0 : z ≠ 0 := slitPlane_ne_zero (Or.inl hz)
   have hU := kummerU_laplace (a:=1) (b:=2-p) (z:=z) (by norm_num) hz
-  simp only [Gamma_one, div_one, one_div_one, one_mul, sub_self, cpow_zero, mul_one,
+  simp only [Gamma_one, div_one, one_mul, sub_self, cpow_zero, mul_one,
     show (2-p:ℂ)-1-1 = -p by ring] at hU
   rw [expIntegralE_eq_exp_mul_kummerU p hz0, hU, ← integral_const_mul]
   have ht := setIntegral_Ioi_comp_add_right

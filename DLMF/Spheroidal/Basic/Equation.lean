@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Spheroidal.Basic.EquationAndSpectralData
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 
 /-!
 # The spheroidal differential equation: basic properties (DLMF §30.2, §30.3(i), §30.12)
@@ -80,10 +81,6 @@ theorem hasDerivAt_re_comp_ofReal {g : ℂ → ℂ} (hg : Differentiable ℂ g) 
     HasDerivAt (fun t : ℝ => (g t).re) (deriv g x).re x :=
   (hg x).hasDerivAt.real_of_complex
 
-/-- The derivative of an entire function is entire. -/
-theorem differentiable_deriv_of_differentiable {g : ℂ → ℂ} (hg : Differentiable ℂ g) :
-    Differentiable ℂ (deriv g) := fun z => ((hg.analyticAt z).deriv).differentiableAt
-
 /-- An entire function real on `ℝ` has real derivative on `ℝ`. -/
 private lemma im_deriv_ofReal_eq_zero {g : ℂ → ℂ} (hg : Differentiable ℂ g)
     (hreal : ∀ x : ℝ, (g x).im = 0) (x : ℝ) : (deriv g x).im = 0 := by
@@ -101,10 +98,7 @@ theorem eq_zero_of_eqOn_Ioo_neg_one_one {F : ℂ → ℂ} (hF : Differentiable �
   have hA : AnalyticOnNhd ℂ F univ := fun z _ => hF.analyticAt z
   have hfr : ∃ᶠ z in 𝓝[≠] (0 : ℂ), F z = 0 := by
     have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 0) (𝓝[≠] 0) := by
-      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-      · exact (Complex.continuous_ofReal.tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
-      · filter_upwards [self_mem_nhdsWithin] with x hx
-        simpa using hx
+      simpa using Complex.tendsto_ofReal_nhdsNE 0
     refine ht.frequently (Filter.Eventually.frequently ?_)
     filter_upwards [nhdsWithin_le_nhds (Ioo_mem_nhds (show (-1 : ℝ) < 0 by norm_num)
       (show (0 : ℝ) < 1 by norm_num))] with x hx
@@ -113,15 +107,16 @@ theorem eq_zero_of_eqOn_Ioo_neg_one_one {F : ℂ → ℂ} (hF : Differentiable �
   exact hA.eqOn_zero_of_preconnected_of_frequently_eq_zero isPreconnected_univ (mem_univ 0) hfr
     (mem_univ z)
 
-/-- Identity under the stated parameter and domain assumptions: `IsSpheroidalSolutionOn lam γ2 m U
-(fun z => h z * g z)`. -/
+/-- If `g` solves the transformed equation of DLMF §30.3(i) and `h` satisfies
+`h' = -m z h/(1 - z²)` on an open set `U` avoiding `±1` (so `h` is a multiple of `(1 - z²)^{m/2}`
+there), then `h g` solves the spheroidal equation 30.2.1 with `μ = m` on `U`. -/
 theorem isSpheroidalSolutionOn_mul_of_isSpheroidalFactor {m : ℕ} {γ2 lam : ℝ} {g : ℂ → ℂ}
     (hF : IsSpheroidalFactor m γ2 lam g) {U : Set ℂ} (hU : IsOpen U)
     (hU1 : ∀ z ∈ U, 1 - z ^ 2 ≠ 0) {h : ℂ → ℂ}
     (hh : ∀ z ∈ U, HasDerivAt h (-((m : ℂ) * z) / (1 - z ^ 2) * h z) z) :
     IsSpheroidalSolutionOn lam γ2 m U (fun z => h z * g z) := by
   have hd := hF.differentiable
-  have hd1 : Differentiable ℂ (deriv g) := fun z => ((hd.analyticAt z).deriv).differentiableAt
+  have hd1 : Differentiable ℂ (deriv g) := hd.deriv
   have hf : ∀ z ∈ U, HasDerivAt (fun z => h z * g z)
       (-((m : ℂ) * z) / (1 - z ^ 2) * h z * g z + h z * deriv g z) z :=
     fun z hz => (hh z hz).mul (hd z).hasDerivAt
@@ -274,7 +269,7 @@ theorem isSpheroidalZetaSolution_of_isSpheroidalSolutionOn {lam μ γ : ℂ} {U 
 
 /-- **`μ² = 1/4`: Mathieu's equation** (DLMF §30.2(iii), 28.2.1): for `μ² = 1/4` the coefficient
 of 30.2.2 is `λ + 1/4 + γ² sin²t = a - 2q cos 2t` with `a = λ + 1/4 + γ²/2`, `q = γ²/4`, so
-30.2.2 is Mathieu's equation `g'' + (a - 2q cos 2t) g = 0` (proved). -/
+30.2.2 is Mathieu's equation `g'' + (a - 2q cos 2t) g = 0`. -/
 @[dlmf 30.2.iii]
 theorem spheroidalLiouville_coeff_mathieu (lam γ2 μ t : ℂ) (hμ : μ ^ 2 = 1 / 4) :
     lam + 1 / 4 + γ2 * Complex.sin t ^ 2 - (μ ^ 2 - 1 / 4) / Complex.sin t ^ 2 =
@@ -283,8 +278,7 @@ theorem spheroidalLiouville_coeff_mathieu (lam γ2 μ t : ℂ) (hμ : μ ^ 2 = 1
   linear_combination γ2 * Complex.sin_sq_add_cos_sq t
 
 /-- **`μ² = 1/4`: Mathieu's equation** (DLMF §30.2(iii)): a solution of the Liouville form 30.2.2
-with `μ² = 1/4` on `T` satisfies `g'' = (2q cos 2t - a) g` with `a = λ + 1/4 + γ²/2`, `q = γ²/4`
-(proved). -/
+with `μ² = 1/4` on `T` satisfies `g'' = (2q cos 2t - a) g` with `a = λ + 1/4 + γ²/2`, `q = γ²/4`. -/
 @[dlmf 30.2.iii]
 theorem IsSpheroidalLiouvilleSolution.mathieu {lam γ2 μ : ℂ} {T : Set ℂ} {g : ℂ → ℂ}
     (hg : IsSpheroidalLiouvilleSolution lam γ2 μ T g) (hμ : μ ^ 2 = 1 / 4) :
@@ -306,7 +300,7 @@ theorem Real.isSpheroidalSolution_iff_isSpheroidalFactor {m : ℕ} {γ2 lam : �
     DLMF.Spheroidal.Real.IsSpheroidalSolution lam γ2 m
         (fun x => (1 - x ^ 2) ^ ((m : ℝ) / 2) * (g x).re) ↔
       IsSpheroidalFactor m γ2 lam g := by
-  have hg1 := differentiable_deriv_of_differentiable hg
+  have hg1 := hg.deriv
   set h : ℝ → ℝ := fun x => (1 - x ^ 2) ^ ((m : ℝ) / 2)
   set G : ℝ → ℝ := fun x => (g x).re
   set G1 : ℝ → ℝ := fun x => (deriv g x).re
@@ -391,8 +385,8 @@ theorem Real.isSpheroidalSolution_iff_isSpheroidalFactor {m : ℕ} {γ2 lam : �
 
 /-! ### §30.12 Generalized and Coulomb spheroidal functions -/
 
-/-- **Reduction of 30.12.1** (DLMF §30.12): for `α = 0` the generalized equation 30.12.1 is 30.2.1
-(proved). -/
+/-- **Reduction of 30.12.1** (DLMF §30.12): for `α = 0` the generalized equation 30.12.1 is
+30.2.1. -/
 @[dlmf 30.12.E1]
 theorem isGenSpheroidalSolutionOn_zero_iff {lam γ2 μ : ℂ} {U : Set ℂ} {w : ℂ → ℂ} :
     IsGenSpheroidalSolutionOn lam 0 γ2 μ U w ↔ IsSpheroidalSolutionOn lam γ2 μ U w := by
@@ -402,7 +396,7 @@ theorem isGenSpheroidalSolutionOn_zero_iff {lam γ2 μ : ℂ} {U : Set ℂ} {w :
   · intro h
     exact ⟨h.differentiableAt, fun z hz => by simpa using h.hasDerivAt z hz⟩
 
-/-- **Reduction of 30.12.2** (DLMF §30.12): for `α = 0` the equation 30.12.2 is 30.2.1 (proved). -/
+/-- **Reduction of 30.12.2** (DLMF §30.12): for `α = 0` the equation 30.12.2 is 30.2.1. -/
 @[dlmf 30.12.E2]
 theorem isSpheroidalSolutionOn₂_zero_iff {lam γ2 μ : ℂ} {U : Set ℂ} {w : ℂ → ℂ} :
     IsSpheroidalSolutionOn₂ lam 0 γ2 μ U w ↔ IsSpheroidalSolutionOn lam γ2 μ U w := by

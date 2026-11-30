@@ -5,10 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Calculus
-public import DLMFMathlib.Analysis.Complex.GeometricNewtonSeries
-public import DLMFMathlib.Analysis.Complex.SeparatingContour
-public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import DLMF.QHypergeometric.Basic.Calculus
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Analytic.Basic
+import DLMF.QHypergeometric.Calculus.QBinomial
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.Saalschutz
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Pochhammer
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QHypergeometric.Basic.SeriesProperties
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # The q-binomial theorem and the continuation of one-phi-zero (DLMF §17.5)
@@ -33,6 +43,10 @@ namespace DLMF.QHypergeometric
 /-- The product quotient giving the meromorphic continuation of one-phi-zero on its regular set. -/
 @[expose]
 def qOnePhiZeroContinuation (a q z : ℂ) : ℂ := qPochhammerInf (a*z) q/qPochhammerInf z q
+
+/-- The defining formula of `qOnePhiZeroContinuation`. -/
+theorem qOnePhiZeroContinuation_def (a q z : ℂ) :
+    qOnePhiZeroContinuation a q z = qPochhammerInf (a*z) q/qPochhammerInf z q := rfl
 
 /-- The shared integer triangular exponent agrees with n-choose-two on nonnegative indices. -/
 theorem qTri_nat (n : ℕ) : DLMF.QSeries.TripleProduct.tri n=(n.choose 2:ℤ) := by

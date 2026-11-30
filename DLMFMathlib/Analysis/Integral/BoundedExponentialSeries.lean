@@ -7,9 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Exponentials of bounded functions under an integral

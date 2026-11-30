@@ -7,7 +7,7 @@ module -- shake: keep-all
 
 public import DLMF.Confluent.Recurrence.Contiguous
 public import DLMF.Confluent.Recurrence.Derivatives
-
+public import DLMF.Confluent.Recurrence.TricomiDerivatives
 /-!
 # Recurrence relations and derivatives of confluent hypergeometric functions
 

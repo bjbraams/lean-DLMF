@@ -5,11 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.PeriodicBernoulliCalculus
+public import DLMFMathlib.Analysis.EulerMaclaurin
+import DLMFMathlib.Analysis.PeriodicBernoulliCalculus
 import DLMFMathlib.Analysis.Calculus.MonotoneDerivativeChain
 import DLMFMathlib.Analysis.EulerMaclaurin.IntegerInterval
 import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Tactic
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Strict signs of periodic Bernoulli remainders

@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Appell
+public import DLMF.GeneralizedHypergeometric.Appell.Basic.Series
+public import DLMF.Hypergeometric.Basic.AppellF4
 
 /-!
 # Coalescing Appell connection parameters (DLMF 16.16.10)
@@ -17,8 +18,8 @@ convergence region in place of a continued value.
 
 ## Main definitions
 
-* `appF4InfinityExpression`: the two-term connection expression of DLMF 16.16.10.
-* `appF4InfinityBranch`: the connection branch at every upper parameter.
+* `appellF4InfinityExpression`: the two-term connection expression of DLMF 16.16.10.
+* `appellF4InfinityBranch`: the connection branch at every upper parameter.
 * `appellInfinityDomain`: the domain of convergence of the two large-variable series.
 
 ## Main results
@@ -36,7 +37,7 @@ namespace DLMF.Hypergeometric
 
 /-- The full two-term F4 connection expression, meaningful before its combined parameter limit. -/
 @[expose]
-def appF4InfinityExpression (a b c c' : ℂ) (p : ℂ × ℂ) : ℂ :=
+def appellF4InfinityExpression (a b c c' : ℂ) (p : ℂ × ℂ) : ℂ :=
   Gamma c'*Gamma (b-a)/(Gamma (c'-a)*Gamma b)*(-p.2)^(-a)*
     appellF4 a (a-c'+1) c (a-b+1) (p.1/p.2) (1/p.2)+
   Gamma c'*Gamma (a-b)/(Gamma (c'-b)*Gamma a)*(-p.2)^(-b)*
@@ -44,8 +45,8 @@ def appF4InfinityExpression (a b c c' : ℂ) (p : ℂ × ℂ) : ℂ :=
 
 /-- The connection branch at every upper parameter, including coalescing integer exponents. -/
 @[expose]
-def appF4InfinityBranch (a b c c' : ℂ) (p : ℂ × ℂ) : ℂ :=
-  limUnder (𝓝[≠] a) (fun a' => appF4InfinityExpression a' b c c' p)
+def appellF4InfinityBranch (a b c c' : ℂ) (p : ℂ × ℂ) : ℂ :=
+  limUnder (𝓝[≠] a) (fun a' => appellF4InfinityExpression a' b c c' p)
 
 /-- The two large-variable series converge on this branch domain. -/
 @[expose]
@@ -56,8 +57,8 @@ def appellInfinityDomain : Set (ℂ × ℂ) :=
 @[dlmf 16.16.E10]
 theorem appellF4_infinity_parameter_limit (a b c c' : ℂ)
     (hc : AppellRegular c) (hc' : AppellRegular c') :
-    TendstoLocallyUniformlyOn (fun a' p => appF4InfinityExpression a' b c c' p)
-      (appF4InfinityBranch a b c c') (𝓝[≠] a) appellInfinityDomain := by
+    TendstoLocallyUniformlyOn (fun a' p => appellF4InfinityExpression a' b c c' p)
+      (appellF4InfinityBranch a b c c') (𝓝[≠] a) appellInfinityDomain := by
   sorry
 
 /-- The limiting connection expression is a genuine continued F4 branch, at all upper parameters. -/
@@ -66,7 +67,7 @@ theorem appellF4_infinity_all_parameters (a b c c' : ℂ)
     (hc : AppellRegular c) (hc' : AppellRegular c') {p : ℂ × ℂ}
     (hp : p∈appellInfinityDomain) :
     IsAppellBranchAt (fun q : ℂ × ℂ => appellF4 a b c c' q.1 q.2) p
-      (appF4InfinityBranch a b c c') := by
+      (appellF4InfinityBranch a b c c') := by
   sorry
 
 end DLMF.Hypergeometric

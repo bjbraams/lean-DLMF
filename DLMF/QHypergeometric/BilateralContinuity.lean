@@ -5,7 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BilateralGaussianTransformation
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QHypergeometric.BilateralGaussianTransformation
+import DLMF.QHypergeometric.FiniteBilateralTransformations
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.Saalschutz
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 /-!
 # Continuity of bilateral basic hypergeometric series
@@ -28,6 +41,11 @@ namespace DLMF.QHypergeometric.BilateralContinuity
 def clearedPositiveTerm (a b c d z q : ℂ) (k : ℕ) : ℂ :=
   qPochhammer a q k * qPochhammer b q k *
     qPochhammerInf (c * q ^ k) q * qPochhammerInf (d * q ^ k) q * z ^ k
+
+/-- The defining formula of `clearedPositiveTerm`. -/
+theorem clearedPositiveTerm_def (a b c d z q : ℂ) (k : ℕ) :
+    clearedPositiveTerm a b c d z q k = qPochhammer a q k * qPochhammer b q k *
+        qPochhammerInf (c * q ^ k) q * qPochhammerInf (d * q ^ k) q * z ^ k := rfl
 
 /-- Clearing the lower infinite products expresses a balanced three-phi-two as an everywhere
 regular coefficient series. -/

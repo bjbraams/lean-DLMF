@@ -5,16 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.SecondKind
-public import Mathlib.Analysis.Asymptotics.Defs
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import DLMF.Bessel.Basic.Definitions
 import DLMF.Bessel.Basic.AnalyticFamilies
-import DLMF.Bessel.CylinderMagnitude
 import DLMF.Bessel.Asymptotics
 import DLMFMathlib.Analysis.Complex.BivariateCalculus
-import Mathlib.NumberTheory.Harmonic.GammaDeriv
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import DLMF.Bessel.CylinderMagnitude.Bounds
+import DLMF.Bessel.Basic.Equation
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Leading and logarithmic Bessel expansions at zero
@@ -32,7 +32,7 @@ open scoped Topology
 namespace DLMF.Bessel
 
 /-- Leading second-kind singularity for positive real order, Temme Chapter 9,
-(9.5)–(9.9), synopsis TEM-09-02. -/
+(9.5)–(9.9). -/
 theorem tendsto_cpow_mul_besselY {ν : ℝ} (hν : 0 < ν) :
     Tendsto (fun x : ℝ => (x / 2 : ℂ) ^ (ν : ℂ) * besselY ν x)
       (𝓝[>] 0) (𝓝 (-Gamma ν / Real.pi)) := by
@@ -205,7 +205,7 @@ theorem besselY_zero_eq_log_mul_add_deriv {z : ℂ} (hz : z ∈ slitPlane) :
   rw [besselY_zero_eq_order_deriv hz,h.deriv,besselJ_eq_regularized,cpow_zero,zero_add,one_mul]
 
 /-- The order-zero logarithmic remainder, Temme Chapter 9,
-(9.5)–(9.9), synopsis TEM-09-02. -/
+(9.5)–(9.9). -/
 theorem besselY_zero_sub_log_isBigO :
     (fun x : ℝ => besselY 0 x - (2 / (Real.pi : ℂ)) *
       (log (x / 2 : ℂ) + Real.eulerMascheroniConstant))
@@ -220,7 +220,7 @@ theorem besselY_zero_sub_log_isBigO :
 
 
 /-- The order-zero modified second-kind logarithmic remainder, Temme Chapter 9,
-(9.26)–(9.29), synopsis TEM-09-06. -/
+(9.26)–(9.29). -/
 theorem besselK_zero_add_log_isBigO :
     (fun x : ℝ => besselK 0 x + log (x / 2 : ℂ) + Real.eulerMascheroniConstant)
       =O[𝓝[>] 0] (fun x : ℝ => x ^ 2 * |Real.log x|) := by

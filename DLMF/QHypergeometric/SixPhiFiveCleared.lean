@@ -5,8 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.VeryWellPoisedSums
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+public import DLMF.Bailey
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import DLMF.QHypergeometric.VeryWellPoisedSums
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMF.QHypergeometric.SearsTransformation
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # The fully cleared very-well-poised six-phi-five sum
@@ -30,6 +40,11 @@ namespace DLMF.QHypergeometric.SixPhiFiveCleared
 def coefficient (b c d q : ℂ) (n : ℕ) : ℂ :=
   qPochhammer b q n * qPochhammer c q n * qPochhammer d q n / qPochhammer q q n
 
+/-- The defining formula of `coefficient`. -/
+theorem coefficient_def (b c d q : ℂ) (n : ℕ) :
+    coefficient b c d q n =
+      qPochhammer b q n * qPochhammer c q n * qPochhammer d q n / qPochhammer q q n := rfl
+
 /-- A six-phi-five term after clearing every nontrivial lower shifted factorial. -/
 @[expose]
 def term (b c d q a : ℂ) (n : ℕ) : ℂ :=
@@ -38,11 +53,24 @@ def term (b c d q a : ℂ) (n : ℕ) : ℂ :=
     qPochhammerInf (a * q / c * q ^ n) q *
     qPochhammerInf (a * q / d * q ^ n) q * (a * q / (b * c * d)) ^ n
 
+/-- The defining formula of `term`. -/
+theorem term_def (b c d q a : ℂ) (n : ℕ) :
+    term b c d q a n = DLMF.Bailey.unitD a q n * coefficient b c d q n *
+        qPochhammerInf (a * q / b * q ^ n) q *
+        qPochhammerInf (a * q / c * q ^ n) q *
+        qPochhammerInf (a * q / d * q ^ n) q * (a * q / (b * c * d)) ^ n := rfl
+
 /-- The lower-product-cleared value of the six-phi-five sum. -/
 @[expose]
 def productSide (b c d q a : ℂ) : ℂ :=
   qPochhammerListInf [a * q, a * q / (b * c), a * q / (b * d), a * q / (c * d)] q /
     qPochhammerInf (a * q / (b * c * d)) q
+
+/-- The defining formula of `productSide`. -/
+theorem productSide_def (b c d q a : ℂ) :
+    productSide b c d q a =
+      qPochhammerListInf [a * q, a * q / (b * c), a * q / (b * d), a * q / (c * d)] q /
+          qPochhammerInf (a * q / (b * c * d)) q := rfl
 
 /-- The fixed finite coefficient is uniformly bounded in its index. -/
 lemma exists_norm_coefficient_le {q : ℂ} (hq : ‖q‖ < 1) (b c d : ℂ) :

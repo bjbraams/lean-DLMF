@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.Complete
+import DLMF.Elliptic.Complete
 public import Mathlib.Analysis.SpecialFunctions.ArithmeticGeometricMean
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import DLMF.Elliptic.Basic.Integrals
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # The arithmetic-geometric mean and Landen's transformations
@@ -199,7 +201,7 @@ theorem agmIntegral_eq_gaussLineIntegral {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
       field_simp)
     (fun s _ t _ h => by
       have := arctan_injective h
-      exact (div_left_inj' hb.ne').mp this)
+      exact (div_left_inj₀ hb.ne').mp this)
     (fun θ => (a ^ 2 * cos θ ^ 2 + b ^ 2 * sin θ ^ 2) ^ (-(1 / 2) : ℝ))
   rw [arctan_div_image hb] at hcv
   rw [agmIntegral, intervalIntegral.integral_of_le (by positivity), integral_Ioc_eq_integral_Ioo,

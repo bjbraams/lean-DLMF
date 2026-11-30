@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.Stirling.RecurrencesAndIdentities
-public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Combinatorics.Enumerative.Stirling
+import DLMF.Combinatorics.Stirling.RecurrencesAndIdentities
 import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 

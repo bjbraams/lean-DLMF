@@ -6,9 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Core.Basic
-public import DLMF.Elliptic.Basic.Amplitude
+import DLMF.Elliptic.Basic.Amplitude
 public import DLMF.JacobiElliptic.Basic.Definitions
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+public import DLMF.Elliptic.Basic.Integrals
 
 /-!
 # Legendre's elliptic integrals: definitions (DLMF §§19.1–19.2)
@@ -104,6 +105,12 @@ def principalValueSegmentIntegral (g f : ℂ → ℂ) (w : ℂ) : ℂ :=
   limUnder (𝓝[>] (0 : ℝ)) fun ε : ℝ =>
     ∫ t in (0 : ℝ)..1, if ε ≤ ‖g (t * w)‖ then w * f (t * w) else 0
 
+/-- The defining equation of `principalValueSegmentIntegral`. -/
+theorem principalValueSegmentIntegral_def (g f : ℂ → ℂ) (w : ℂ) :
+    principalValueSegmentIntegral g f w =
+      limUnder (𝓝[>] (0 : ℝ)) fun ε : ℝ => ∫ t in (0 : ℝ)..1, if ε ≤ ‖g (t * w)‖ then w * f (t * w)
+        else 0 := rfl
+
 /-- For real `φ` the segment integral is the interval integral `∫₀^φ f`. -/
 theorem primitive_ofReal (f : ℂ → ℂ) (φ : ℝ) :
     Core.primitive f φ = ∫ θ in (0 : ℝ)..φ, f θ := by
@@ -170,6 +177,11 @@ DLMF's domain: `1 - sin²φ, 1 - k² sin²φ ∈ ℂ \ (-∞, 0]`, one of them p
 def incompleteEllipticF (φ k : ℂ) : ℂ :=
   Core.primitive (fun θ => (1 - k ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ))) φ
 
+/-- The defining equation of `incompleteEllipticF`. -/
+theorem incompleteEllipticF_def (φ k : ℂ) :
+    incompleteEllipticF φ k =
+      Core.primitive (fun θ => (1 - k ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ))) φ := rfl
+
 /-- Legendre's incomplete elliptic integral of the second kind (DLMF 19.2.5),
 `E(φ, k) = ∫₀^φ (1 - k² sin²θ)^{1/2} dθ` along the segment `[0, φ]`, principal square root.
 It is well defined at `k² = sin²φ = 1`. -/
@@ -177,6 +189,11 @@ It is well defined at `k² = sin²φ = 1`. -/
   dlmf 19.2.E5, dlmf 19.1.E2]
 def incompleteEllipticE (φ k : ℂ) : ℂ :=
   Core.primitive (fun θ => (1 - k ^ 2 * Complex.sin θ ^ 2) ^ (1 / 2 : ℂ)) φ
+
+/-- The defining equation of `incompleteEllipticE`. -/
+theorem incompleteEllipticE_def (φ k : ℂ) :
+    incompleteEllipticE φ k =
+      Core.primitive (fun θ => (1 - k ^ 2 * Complex.sin θ ^ 2) ^ (1 / 2 : ℂ)) φ := rfl
 
 /-- Jahnke's integral (DLMF 19.2.6), `D(φ, k) = ∫₀^φ sin²θ (1 - k² sin²θ)^{-1/2} dθ` along the
 segment `[0, φ]`; `D = (F - E)/k²` is `incompleteEllipticD_eq`. -/
@@ -197,6 +214,12 @@ def incompleteEllipticPi (φ α2 k : ℂ) : ℂ :=
   principalValueSegmentIntegral (fun θ => 1 - α2 * Complex.sin θ ^ 2)
     (fun θ => (1 - α2 * Complex.sin θ ^ 2)⁻¹ * (1 - k ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ))) φ
 
+/-- The defining equation of `incompleteEllipticPi`. -/
+theorem incompleteEllipticPi_def (φ α2 k : ℂ) :
+    incompleteEllipticPi φ α2 k =
+      principalValueSegmentIntegral (fun θ => 1 - α2 * Complex.sin θ ^ 2) (fun θ => (1 - α2 *
+        Complex.sin θ ^ 2)⁻¹ * (1 - k ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ))) φ := rfl
+
 /-! ### Complete integrals (DLMF 19.2.8) -/
 
 /-- Legendre's complete integral of the second kind (DLMF 19.2.8), `E(k) = E(π/2, k)`, principal
@@ -205,6 +228,10 @@ branch `|ph(1 - k²)| ≤ π` (cuts `(-∞, -1] ∪ [1, ∞)` in `k`). The first
 @[expose,
   dlmf 19.2.E8, dlmf 19.1.E1]
 def completeEllipticE (k : ℂ) : ℂ := incompleteEllipticE (π / 2) k
+
+/-- The defining equation of `completeEllipticE`. -/
+theorem completeEllipticE_def (k : ℂ) :
+    completeEllipticE k = incompleteEllipticE (π / 2) k := rfl
 
 /-- The complete integral `D(k) = D(π/2, k) = (K(k) - E(k))/k²` (DLMF 19.2.8). -/
 @[expose,
@@ -216,6 +243,10 @@ def completeEllipticD (k : ℂ) : ℂ := incompleteEllipticD (π / 2) k
 @[expose,
   dlmf 19.2.E8, dlmf 19.1.E1]
 def completeEllipticPi (α2 k : ℂ) : ℂ := incompleteEllipticPi (π / 2) α2 k
+
+/-- The defining equation of `completeEllipticPi`. -/
+theorem completeEllipticPi_def (α2 k : ℂ) :
+    completeEllipticPi α2 k = incompleteEllipticPi (π / 2) α2 k := rfl
 
 /-! ### Complementary complete integrals (DLMF 19.2.8_1, 19.2.8_2, 19.2.9) -/
 
@@ -232,6 +263,13 @@ def complementaryEllipticK (k : ℂ) : ℂ :=
   else if 0 ≤ k.im then completeEllipticKPrime k - 2 * I * completeEllipticK (-k)
   else completeEllipticKPrime k + 2 * I * completeEllipticK (-k)
 
+/-- The defining equation of `complementaryEllipticK`. -/
+theorem complementaryEllipticK_def (k : ℂ) :
+    complementaryEllipticK k =
+      if 0 < k.re ∨ (k.re = 0 ∧ 0 ≤ k.im) then completeEllipticKPrime k else if 0 ≤ k.im then
+        completeEllipticKPrime k - 2 * I * completeEllipticK (-k) else completeEllipticKPrime k + 2
+        * I * completeEllipticK (-k) := rfl
+
 /-- Legendre's complementary complete integral of the second kind `E'(k)` (DLMF 19.2.8_2, 19.2.9):
 the continuation of `∫₀¹ √(1-(1-k²)t²)/√(1-t²) dt = E(k')` from `k > 0` to `ℂ \ (-∞, 0]`, given by
 `E'(k) = E(k')` for `|ph k| ≤ π/2` and `E'(k) = E(k') ∓ 2i (K(-k) - E(-k))` for
@@ -247,6 +285,14 @@ def complementaryEllipticE (k : ℂ) : ℂ :=
   else completeEllipticE (jacobiComodulus k) + 2 * I *
       (completeEllipticK (-k) - completeEllipticE (-k))
 
+/-- The defining equation of `complementaryEllipticE`. -/
+theorem complementaryEllipticE_def (k : ℂ) :
+    complementaryEllipticE k =
+      if 0 < k.re ∨ (k.re = 0 ∧ 0 ≤ k.im) then completeEllipticE (jacobiComodulus k) else if 0 ≤
+        k.im then completeEllipticE (jacobiComodulus k) - 2 * I * (completeEllipticK (-k) -
+        completeEllipticE (-k)) else completeEllipticE (jacobiComodulus k) + 2 * I *
+        (completeEllipticK (-k) - completeEllipticE (-k)) := rfl
+
 /-! ### Bulirsch's integrals (DLMF 19.2.11–19.2.16) -/
 
 /-- Bulirsch's complete integral (DLMF 19.2.11),
@@ -261,6 +307,13 @@ def bulirschCel (kc : ℂ) (p a b : ℝ) : ℂ :=
       (Complex.cos θ ^ 2 + p * Complex.sin θ ^ 2) *
         (Complex.cos θ ^ 2 + kc ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ))) (π / 2)
 
+/-- The defining equation of `bulirschCel`. -/
+theorem bulirschCel_def (kc : ℂ) (p a b : ℝ) :
+    bulirschCel kc p a b =
+      principalValueSegmentIntegral (fun θ => Complex.cos θ ^ 2 + p * Complex.sin θ ^ 2) (fun θ =>
+        (a * Complex.cos θ ^ 2 + b * Complex.sin θ ^ 2) / (Complex.cos θ ^ 2 + p * Complex.sin θ ^
+        2) * (Complex.cos θ ^ 2 + kc ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ))) (π / 2) := rfl
+
 /-- Bulirsch's incomplete integral of the first kind (DLMF 19.2.11_5),
 `el1(x, k_c) = ∫₀^{arctan x} (cos²θ + k_c² sin²θ)^{-1/2} dθ` along the segment, principal
 `arctan` and square root. -/
@@ -270,6 +323,12 @@ def bulirschEl1 (x kc : ℂ) : ℂ :=
   Core.primitive
       (fun θ => (Complex.cos θ ^ 2 + kc ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ)))
     (Complex.arctan x)
+
+/-- The defining equation of `bulirschEl1`. -/
+theorem bulirschEl1_def (x kc : ℂ) :
+    bulirschEl1 x kc =
+      Core.primitive (fun θ => (Complex.cos θ ^ 2 + kc ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ)))
+        (Complex.arctan x) := rfl
 
 /-- Bulirsch's incomplete integral of the second kind (DLMF 19.2.12),
 `el2(x, k_c, a, b) = ∫₀^{arctan x} (a + b tan²θ) ((1 + tan²θ)(1 + k_c² tan²θ))^{-1/2} dθ`, real
@@ -281,6 +340,12 @@ def bulirschEl2 (x kc : ℂ) (a b : ℝ) : ℂ :=
     ((1 + Complex.tan θ ^ 2) * (1 + kc ^ 2 * Complex.tan θ ^ 2)) ^ (-(1 / 2 : ℂ)))
     (Complex.arctan x)
 
+/-- The defining equation of `bulirschEl2`. -/
+theorem bulirschEl2_def (x kc : ℂ) (a b : ℝ) :
+    bulirschEl2 x kc a b =
+      Core.primitive (fun θ => (a + b * Complex.tan θ ^ 2) * ((1 + Complex.tan θ ^ 2) * (1 + kc ^ 2
+        * Complex.tan θ ^ 2)) ^ (-(1 / 2 : ℂ))) (Complex.arctan x) := rfl
+
 /-- Bulirsch's incomplete integral of the third kind (DLMF 19.2.16),
 `el3(x, k_c, p) = ∫₀^{arctan x} dθ / ((cos²θ + p sin²θ) √(cos²θ + k_c² sin²θ))`, real `p`,
 `x² ≠ -1/p`; a principal value at an interior zero of `cos²θ + p sin²θ` (as for `Π`). -/
@@ -290,6 +355,13 @@ def bulirschEl3 (x kc : ℂ) (p : ℝ) : ℂ :=
   principalValueSegmentIntegral (fun θ => Complex.cos θ ^ 2 + p * Complex.sin θ ^ 2)
     (fun θ => (Complex.cos θ ^ 2 + p * Complex.sin θ ^ 2)⁻¹ *
       (Complex.cos θ ^ 2 + kc ^ 2 * Complex.sin θ ^ 2) ^ (-(1 / 2 : ℂ))) (Complex.arctan x)
+
+/-- The defining equation of `bulirschEl3`. -/
+theorem bulirschEl3_def (x kc : ℂ) (p : ℝ) :
+    bulirschEl3 x kc p =
+      principalValueSegmentIntegral (fun θ => Complex.cos θ ^ 2 + p * Complex.sin θ ^ 2) (fun θ =>
+        (Complex.cos θ ^ 2 + p * Complex.sin θ ^ 2)⁻¹ * (Complex.cos θ ^ 2 + kc ^ 2 * Complex.sin θ
+        ^ 2) ^ (-(1 / 2 : ℂ))) (Complex.arctan x) := rfl
 
 /-! ### Real-amplitude forms and bridges -/
 

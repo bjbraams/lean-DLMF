@@ -5,10 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Coefficients of the Whittaker–Buchholz expansion
@@ -43,12 +42,23 @@ def whittakerBesselGenerating (μ z t : ℂ) : ℂ :=
   if t = 0 then 1
   else exp (-z / 2 * (cosh t / sinh t - t⁻¹)) * (t / sinh t) ^ (1 - 2 * μ)
 
+/-- The defining formula of `whittakerBesselGenerating`. -/
+theorem whittakerBesselGenerating_def (μ z t : ℂ) :
+    whittakerBesselGenerating μ z t =
+      if t = 0 then 1
+        else exp (-z / 2 * (cosh t / sinh t - t⁻¹)) * (t / sinh t) ^ (1 - 2 * μ) := rfl
+
 /-- The coefficient `p_s^{(μ)}(z) (-z)^s` of the Bessel expansion of Whittaker's `M` (DLMF 13.24.3),
 the `s`-th Taylor coefficient at `0` of the generating function times `(-z)^s`. -/
 @[expose,
   dlmf 13.24.E3]
 def whittakerBesselCoeff (μ z : ℂ) (s : ℕ) : ℂ :=
   iteratedDeriv s (whittakerBesselGenerating μ z) 0 / s.factorial * (-z) ^ s
+
+/-- The defining formula of `whittakerBesselCoeff`. -/
+theorem whittakerBesselCoeff_def (μ z : ℂ) (s : ℕ) :
+    whittakerBesselCoeff μ z s =
+      iteratedDeriv s (whittakerBesselGenerating μ z) 0 / s.factorial * (-z) ^ s := rfl
 
 
 end DLMF.Confluent

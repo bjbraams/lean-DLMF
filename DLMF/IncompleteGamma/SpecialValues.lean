@@ -5,9 +5,27 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.AnalyticProperties
-public import DLMF.IncompleteGamma.ContinuedProperties
+import DLMF.ErrorFunctions.AnalyticProperties
+import DLMF.IncompleteGamma.ContinuedProperties
 public import DLMF.Elementary.LogExpIntegrals
+public import DLMF.IncompleteGamma.Basic.Definitions
+public import DLMF.ErrorFunctions.Basic.Functions
+public import DLMF.Confluent.Basic.Whittaker
+public import DLMF.Confluent.Basic.ExponentialIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+import DLMF.IncompleteGamma.Regularized
+import DLMF.Statistical.IncompleteGamma
+import DLMF.ExpIntegrals.AnalyticProperties
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import DLMF.Confluent.Continuation
+import DLMF.Bessel.RegularizedSeries
+import DLMF.ExpIntegrals.Basic.Properties
+import DLMF.ErrorFunctions.Basic.Properties
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Special values and confluent representations, DLMF §§8.4–8.5
@@ -40,7 +58,8 @@ plane, so the relations are stated for the logarithmic-plane functions.
 -/
 
 public noncomputable section
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
+open Complex
+open Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
 
@@ -48,8 +67,8 @@ namespace DLMF.Confluent
 
 open DLMF.Statistical
 
-/-- Identity under the stated parameter and domain assumptions: `lowerIncompleteGamma (1/2)
-(z^2)=2*primitive (fun t => exp (-t^2)) z ∧ lowerIncompleteGamma (1/2) (z^2)=Real.sqrt π*erf z`. -/
+/-- DLMF 8.4.1: for `Re z > 0`, `γ(1/2, z²) = 2 ∫₀^z e^{-t²} dt = √π erf z`; the integral is
+the segment primitive from `0` to `z`. -/
 @[dlmf 8.4.E1]
 theorem lowerIncompleteGamma_half_square {z : ℂ} (hz : 0 < z.re) :
     lowerIncompleteGamma (1/2) (z^2)=2*primitive (fun t => exp (-t^2)) z ∧
@@ -65,15 +84,14 @@ theorem lowerIncompleteGamma_half_square {z : ℂ} (hz : 0 < z.re) :
   rw [he,erf_complex_segment_integral]
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions:
-`tricomiIncompleteGamma a 0=1/Gamma (a+1)`. -/
+/-- DLMF 8.4.2: `γ*(a, 0) = 1/Γ(a + 1)` for every complex `a` (`0` at `a = -1, -2, …`). -/
 @[dlmf 8.4.E2]
 theorem tricomiIncompleteGamma_zero (a : ℂ) :
     tricomiIncompleteGamma a 0=1/Gamma (a+1) := by
   simp [tricomiIncompleteGamma, Complex.regularizedHGFun_zero, regularizedHGFunCoeff]
 
-/-- Identity under the stated parameter and domain assumptions:
-`tricomiIncompleteGamma (1/2) (-z^2)=2*exp (z^2)/(z*Real.sqrt π)*dawsonF z`. -/
+/-- DLMF 8.4.3: for `z ≠ 0`, `γ*(1/2, -z²) = 2 e^{z²} F(z)/(z√π)` with Dawson's integral
+`F`. -/
 @[dlmf 8.4.E3]
 theorem tricomiIncompleteGamma_half_negative_square {z : ℂ} (hz : z ≠ 0) :
     tricomiIncompleteGamma (1/2) (-z^2)=2*exp (z^2)/(z*Real.sqrt π)*dawsonF z := by
@@ -83,15 +101,13 @@ theorem tricomiIncompleteGamma_half_negative_square {z : ℂ} (hz : z ≠ 0) :
   rw [DLMF.Bessel.Gamma_three_halves,Complex.Gamma_one_half_eq_sqrt]
   field_simp [hz]
 
-/-- Identity under the stated parameter and domain assumptions:
-`upperIncompleteGamma 0 z=expIntegralE 1 z`. -/
+/-- DLMF 8.4.4: `Γ(0, z) = E₁(z)` for every complex `z`, with the principal branches. -/
 @[dlmf 8.4.E4]
 theorem upperIncompleteGamma_zero_E1 {z : ℂ} :
     upperIncompleteGamma 0 z=expIntegralE 1 z := by
   simp [expIntegralE]
 
-/-- Identity under the stated parameter and domain assumptions: `upperIncompleteGamma (1/2)
-(z^2)=Real.sqrt π*erfc z`. -/
+/-- DLMF 8.4.6: for `Re z > 0`, `Γ(1/2, z²) = √π erfc z`. -/
 @[dlmf 8.4.E6]
 theorem upperIncompleteGamma_half_square {z : ℂ} (hz : 0 < z.re) :
     upperIncompleteGamma (1/2) (z^2)=Real.sqrt π*erfc z := by
@@ -100,8 +116,8 @@ theorem upperIncompleteGamma_half_square {z : ℂ} (hz : 0 < z.re) :
   have he : exp (-z^2)*exp (z^2)=1 := by rw [← Complex.exp_add]; simp
   linear_combination (Real.sqrt π:ℂ)*erfc z*he
 
-/-- Identity under the stated parameter and domain assumptions: `lowerIncompleteGamma (n+1)
-z=(n.factorial : ℂ)*(1-exp (-z)*Elementary.expPartialSum n z)`. -/
+/-- DLMF 8.4.7: for `z ≠ 0`, `γ(n+1, z) = n! (1 - e^{-z} e_n(z))`, where
+`e_n(z) = ∑_{k ≤ n} z^k/k!` is the exponential partial sum. -/
 @[dlmf 8.4.E7]
 theorem lowerIncompleteGamma_nat_succ_expPartialSum (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     lowerIncompleteGamma (n+1) z=(n.factorial : ℂ)*(1-exp (-z)*Elementary.expPartialSum n z) := by
@@ -112,8 +128,7 @@ theorem lowerIncompleteGamma_nat_succ_expPartialSum (n : ℕ) {z : ℂ} (hz : z 
   apply (div_eq_iff hn).mp at h
   simpa [Elementary.expPartialSum, mul_comm] using h
 
-/-- Identity under the stated parameter and domain assumptions: `upperIncompleteGamma (n+1)
-z=(n.factorial : ℂ)*exp (-z)*Elementary.expPartialSum n z`. -/
+/-- DLMF 8.4.8: for `z ≠ 0`, `Γ(n+1, z) = n! e^{-z} e_n(z)`, where `e_n(z) = ∑_{k ≤ n} z^k/k!`. -/
 @[dlmf 8.4.E8]
 theorem upperIncompleteGamma_nat_succ_expPartialSum (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     upperIncompleteGamma (n+1) z=(n.factorial : ℂ)*exp (-z)*Elementary.expPartialSum n z := by
@@ -123,24 +138,22 @@ theorem upperIncompleteGamma_nat_succ_expPartialSum (n : ℕ) {z : ℂ} (hz : z 
   apply (div_eq_iff hn).mp at h
   simpa [Elementary.expPartialSum, mul_assoc, mul_comm, mul_left_comm] using h
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedGamma (n+1)
-z=1-exp (-z)*Elementary.expPartialSum n z`. -/
+/-- DLMF 8.4.9: for `z ≠ 0`, `P(n+1, z) = 1 - e^{-z} e_n(z)`, where `e_n(z) = ∑_{k ≤ n} z^k/k!`. -/
 @[dlmf 8.4.E9]
 theorem regularizedGamma_nat_succ_expPartialSum (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     regularizedGamma (n+1) z=1-exp (-z)*Elementary.expPartialSum n z := by
   rw [regularizedGamma_nat_succ n hz]
   rfl
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedIncompleteGammaQ (n+1)
-z=exp (-z)*Elementary.expPartialSum n z`. -/
+/-- DLMF 8.4.10: for `z ≠ 0`, `Q(n+1, z) = e^{-z} e_n(z)`, where `e_n(z) = ∑_{k ≤ n} z^k/k!`. -/
 @[dlmf 8.4.E10]
 theorem regularizedIncompleteGammaQ_nat_succ_expPartialSum (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     regularizedIncompleteGammaQ (n+1) z=exp (-z)*Elementary.expPartialSum n z := by
   rw [regularizedIncompleteGammaQ_nat_succ n hz]
   rfl
 
-/-- Identity under the stated parameter and domain assumptions:
-`upperIncompleteGamma (1-n) z=z^(1-(n : ℂ))*expIntegralE n z`. -/
+/-- DLMF 8.4.13: for `z ≠ 0` and `n : ℕ`, `Γ(1 - n, z) = z^{1-n} E_n(z)`, with the principal
+power. -/
 @[dlmf 8.4.E13]
 theorem upperIncompleteGamma_one_minus_nat (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     upperIncompleteGamma (1-n) z=z^(1-(n : ℂ))*expIntegralE n z := by
@@ -263,8 +276,8 @@ theorem upperIncompleteGamma_neg_nat_hasSum (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
       field_simp
       ring
 
-/-- Identity under the stated parameter and domain assumptions: `lowerIncompleteGamma a z=z^a/a*exp
-(-z)*kummerM 1 (1+a) z ∧ lowerIncompleteGamma a z=z^a/a*kummerM a (1+a) (-z)`. -/
+/-- DLMF 8.5.1: for `a ∉ {0, -1, -2, …}`, `γ(a, z) = a⁻¹ z^a e^{-z} M(1, 1+a, z)
+= a⁻¹ z^a M(a, 1+a, -z)`, with the principal power. -/
 @[dlmf 8.5.E1]
 theorem lowerIncompleteGamma_kummerM_pair {a : ℂ} (ha : ∀ n : ℕ, a ≠ -n) (z : ℂ) :
     lowerIncompleteGamma a z=z^a/a*exp (-z)*kummerM 1 (1+a) z ∧
@@ -275,10 +288,10 @@ theorem lowerIncompleteGamma_kummerM_pair {a : ℂ} (ha : ∀ n : ℕ, a ≠ -n)
     simp only [show a+1-a=1 by ring, neg_neg]
     rw [show 1+a=a+1 by ring]
     ring
-  · simp [lowerIncompleteGamma, add_comm, mul_div_assoc]
+  · simp [lowerIncompleteGamma, add_comm]
 
-/-- Identity under the stated parameter and domain assumptions: `tricomiIncompleteGamma a z=exp
-(-z)*regularizedHGFun {1} {1+a} z ∧ tricomiIncompleteGamma a z=regularizedHGFun {a} {1+a} (-z)`. -/
+/-- DLMF 8.5.2: for all complex `a` and `z`, `γ*(a, z) = e^{-z} 𝐌(1, 1+a, z) = 𝐌(a, 1+a, -z)`,
+with Olver's regularized Kummer function `𝐌`. -/
 @[dlmf 8.5.E2]
 theorem tricomiIncompleteGamma_regularized_pair (a z : ℂ) :
     tricomiIncompleteGamma a z=exp (-z)*regularizedHGFun {1} {1+a} z ∧
@@ -288,8 +301,8 @@ theorem tricomiIncompleteGamma_regularized_pair (a z : ℂ) :
   · have h := regularizedConfluent_kummer_transform a (1+a) (-z)
     simpa [tricomiIncompleteGamma, show (1:ℂ)+a-a=1 by ring, add_comm] using h.symm
 
-/-- Identity under the stated parameter and domain assumptions: `upperIncompleteGamma a z=exp
-(-z)*kummerU (1-a) (1-a) z ∧ upperIncompleteGamma a z=z^a*exp (-z)*kummerU 1 (1+a) z`. -/
+/-- DLMF 8.5.3: for `z ≠ 0`, `Γ(a, z) = e^{-z} U(1-a, 1-a, z) = z^a e^{-z} U(1, 1+a, z)`, with
+the principal branches. -/
 @[dlmf 8.5.E3]
 theorem upperIncompleteGamma_kummerU_pair (a : ℂ) {z : ℂ} (hz : z ≠ 0) :
     upperIncompleteGamma a z=exp (-z)*kummerU (1-a) (1-a) z ∧
@@ -298,8 +311,8 @@ theorem upperIncompleteGamma_kummerU_pair (a : ℂ) {z : ℂ} (hz : z ≠ 0) :
   · rfl
   · simpa [add_comm] using upperIncompleteGamma_eq_cpow_mul_kummerU a hz
 
-/-- Identity under the stated parameter and domain assumptions:
-`lowerIncompleteGamma a z=z^(a/2-1/2)*exp (-z/2)/a*whittakerM (a/2-1/2) (a/2) z`. -/
+/-- DLMF 8.5.4: for `a ∉ {0, -1, -2, …}` and `z ≠ 0`,
+`γ(a, z) = a⁻¹ z^{a/2-1/2} e^{-z/2} M_{a/2-1/2, a/2}(z)`, with the principal branches. -/
 @[dlmf 8.5.E4]
 theorem lowerIncompleteGamma_whittakerM {a : ℂ} (ha : ∀ n : ℕ, a ≠ -n) {z : ℂ} (hz : z ≠ 0) :
     lowerIncompleteGamma a z=z^(a/2-1/2)*exp (-z/2)/a*whittakerM (a/2-1/2) (a/2) z := by
@@ -314,8 +327,8 @@ theorem lowerIncompleteGamma_whittakerM {a : ℂ} (ha : ∀ n : ℕ, a ≠ -n) {
         (exp (-z/2)*exp (-z/2))*(z^(a/2-1/2)*z^(a/2+1/2))/a*kummerM 1 (1+a) z := by rw [hp,he]; ring
     _ = _ := by ring
 
-/-- Identity under the stated parameter and domain assumptions: `upperIncompleteGamma a z=exp
-(-z/2)*z^(a/2-1/2)*whittakerW (a/2-1/2) (a/2) z`. -/
+/-- DLMF 8.5.5: for `z ≠ 0`, `Γ(a, z) = e^{-z/2} z^{a/2-1/2} W_{a/2-1/2, a/2}(z)`, with the
+principal branches. -/
 @[dlmf 8.5.E5]
 theorem upperIncompleteGamma_whittakerW (a : ℂ) {z : ℂ} (hz : z ≠ 0) :
     upperIncompleteGamma a z=exp (-z/2)*z^(a/2-1/2)*whittakerW (a/2-1/2) (a/2) z := by
@@ -383,8 +396,8 @@ theorem erf_lowerIncompleteGammaOnLog_square {z : ℂ} (hz : z ≠ 0) :
   have hp : (Real.sqrt π:ℂ)≠0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions:
-`erfc z=upperIncompleteGammaOnLog (1/2) (2*log z)/Real.sqrt π`. -/
+/-- DLMF 7.11.2 with 8.4.6: for `z ≠ 0`, `erfc z = Γ(1/2, z²)/√π`, where `Γ(1/2, ·)` is taken on
+the logarithmic plane at `log z² = 2 log z`, so that the identity holds for every nonzero `z`. -/
 @[dlmf 7.11.E2, dlmf 8.4.E6]
 theorem erfc_upperIncompleteGammaOnLog_square {z : ℂ} (hz : z ≠ 0) :
     erfc z=upperIncompleteGammaOnLog (1/2) (2*log z)/Real.sqrt π := by
@@ -392,9 +405,9 @@ theorem erfc_upperIncompleteGammaOnLog_square {z : ℂ} (hz : z ≠ 0) :
   have hp : (Real.sqrt π:ℂ)≠0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `erfc z=exp (-z^2)/Real.sqrt
-π*kummerUConnectionOnLog (1/2) (1/2) (2*log z) ∧
-erfc z=z/Real.sqrt π*exp (-z^2)*kummerUConnectionOnLog 1 (3/2) (2*log z)`. -/
+/-- DLMF 7.11.5: for `z ≠ 0`, `erfc z = π^{-1/2} e^{-z²} U(1/2, 1/2, z²)
+= π^{-1/2} z e^{-z²} U(1, 3/2, z²)`, with Kummer's `U` continued along the logarithmic plane at
+`log z² = 2 log z`. -/
 @[dlmf 7.11.E5]
 theorem erfc_kummerUConnectionOnLog_square {z : ℂ} (hz : z ≠ 0) :
     erfc z=exp (-z^2)/Real.sqrt π*kummerUConnectionOnLog (1/2) (1/2) (2*log z) ∧

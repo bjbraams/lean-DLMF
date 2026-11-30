@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Weierstrass.Relations.ThetaIdentities
+public import DLMF.Weierstrass.Relations.SigmaTheta
 public import DLMF.Weierstrass.Relations.JacobiIdentities
 
 /-!

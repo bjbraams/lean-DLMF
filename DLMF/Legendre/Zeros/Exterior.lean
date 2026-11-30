@@ -6,6 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Legendre.Zeros.FerrersAndReal
+import DLMF.Legendre.Connections
+import DLMF.Legendre.Laplace
+import DLMF.Legendre.Associated.BoundaryAndConnections
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMFMathlib.Analysis.ODE.SturmCount
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # Exterior zeros of associated Legendre functions

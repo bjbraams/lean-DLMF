@@ -8,9 +8,9 @@ public import DLMF.ErrorFunctions.Series
 public import DLMF.ErrorFunctions.InverseAsymptotics
 public import DLMF.ErrorFunctions.InverseGeneralized
 public import DLMF.ErrorFunctions.Repeated
+public import DLMF.ErrorFunctions.RepeatedPCF
 public import DLMF.ErrorFunctions.Voigt
 public import DLMF.ErrorFunctions.IntegralTools
-public import DLMF.ErrorFunctions.ZeroTools
 public import DLMF.ErrorFunctions.Zeros
 public import DLMF.ErrorFunctions.Integrals
 public import DLMF.ErrorFunctions.BoundsAsymptotics

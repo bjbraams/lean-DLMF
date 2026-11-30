@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.MeasureTheory.Function.JacobianOneDim
-public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # A quadratic substitution for a pair of square roots
@@ -27,8 +30,18 @@ namespace MeasureTheory.QuadraticSquareRoot
 /-- The increasing substitution determined by two nonnegative square-root shifts. -/
 def substitution (y z p t : ℝ) : ℝ := t + √((t + y) * (t + z)) + p
 
+/-- The defining formula of `substitution`. -/
+theorem substitution_def (y z p t : ℝ) :
+    substitution y z p t = t + √((t + y) * (t + z)) + p := by
+  unfold substitution; rfl
+
 /-- The Jacobian of the pair-root substitution in the positive half-line. -/
 def jacobian (y z t : ℝ) : ℝ := 1 + (2 * t + y + z) / (2 * √((t + y) * (t + z)))
+
+/-- The defining formula of `jacobian`. -/
+theorem jacobian_def (y z t : ℝ) :
+    jacobian y z t = 1 + (2 * t + y + z) / (2 * √((t + y) * (t + z))) := by
+  unfold jacobian; rfl
 
 /-- The pair-root substitution is continuous. -/
 theorem continuous_substitution (y z p : ℝ) : Continuous (substitution y z p) := by

@@ -5,14 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Integrals.LaguerreAndHermite
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 
 /-!
 # Mixed and dual Laguerre expansions
 
-Andrews, Askey and Roy, *Special Functions*, Theorems 6.2.1–6.2.2, pp. 292–293
-(synopsis AAR-6.1–6.2). The mixed expansion uses the corrected inner-series
+Andrews, Askey and Roy, *Special Functions*, Theorems 6.2.1–6.2.2, pp. 292–293. The mixed expansion
+uses the corrected inner-series
 coefficient. The dual-series theorem states explicit convergence and domination
 assumptions rather than assigning a value to a conditional termwise operation.
 -/

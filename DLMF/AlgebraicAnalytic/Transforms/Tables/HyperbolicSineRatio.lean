@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.Transforms.Fourier
-
+public import DLMF.AlgebraicAnalytic.Transforms.Basic
 import DLMF.Gamma.IntegralRepresentations.JointComplex
 import DLMFMathlib.MeasureTheory.Integral.HalfLine
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Fourier transform of the hyperbolic-sine ratio

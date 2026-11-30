@@ -5,13 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.RemovableSingularity
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.Normed.Module.Connected
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import ToMathlib.Analysis.Complex.Carlson
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import ToMathlib.Analysis.Complex.Carlson
 
 /-!
 # Shifting a vertical line of integration across a simple pole
@@ -48,7 +46,7 @@ kernel in TauCeti, `TauCeti.NumberTheory.ArithmeticDirichletSeries.Perron.Basic`
   complement of a half-lattice `b - ℕ` is a domain (for analytic continuation in parameters).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

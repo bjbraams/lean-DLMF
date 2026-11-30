@@ -5,10 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Modified.KernelIntegrals
+public import DLMF.Mathieu.Modified.Basic.IntegralKernels
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Modified.KernelIntegrals
 
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Asymptotics
+import DLMF.Mathieu.Modified.Properties
+import DLMF.Mathieu.Modified.Equation
+import DLMF.Mathieu.Modified.Wronskians
+import DLMF.Mathieu.Modified.BesselSeries
+import DLMF.Mathieu.Noninteger.Eigenfunctions
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Order.Interval.Finset.Box
 
 /-!
 # Modified Mathieu functions: integrals and integral equations (DLMF §28.28)
@@ -198,7 +207,8 @@ theorem pathIntegral_one_exp_mathieuMe {ν : ℂ} {h : ℝ} (hh : 0 < h)
 /-- **Laplace-type integral** (DLMF 28.28.11, **corrected**), `h > 0`, real `ν` with
 `ν ≠ -1, -2, …`, `z` with `0 < ph(h(cosh z ± 1)) < π` (28.28.10):
 `∫₀^∞ e^{2ih cosh z cosh t} Ce_ν(t, h²) dt = ½πi e^{iνπ/2} ce_ν(0, h²) M^{(3)}_ν(z, h)`.
-DLMF prints `e^{iνπ}`; see the module docstring. -/
+DLMF prints `e^{iνπ}`; see the module docstring. For real `h` the two conditions
+`hz₁`, `hz₂` of 28.28.10 coincide (both say `0 < h · Im cosh z`); both are kept as in DLMF. -/
 @[dlmf 28.28.E11, dlmf 28.28.E10]
 theorem integral_exp_cosh_modMathieuCe {ν : ℝ} (hν : ∀ k : ℕ, ν ≠ -(k + 1 : ℝ)) {h : ℝ}
     (hh : 0 < h) {z : ℂ} (hz₁ : 0 < ((h : ℂ) * (Complex.cosh z + 1)).im)
@@ -211,7 +221,9 @@ theorem integral_exp_cosh_modMathieuCe {ν : ℝ} (hν : ∀ k : ℕ, ν ≠ -(k
 
 /-- **Laplace-type integral** (DLMF 28.28.12), `h > 0`, real `ν ≠ 0, -1, -2, …`, 28.28.10:
 `∫₀^∞ e^{2ih cosh z cosh t} sinh z sinh t Se_ν(t, h²) dt =
--(π/(4h)) e^{iνπ/2} se'_ν(0, h²) M^{(3)}_ν(z, h)` (`se'_ν(0, h²) = Se'_ν(0, h²)`). -/
+-(π/(4h)) e^{iνπ/2} se'_ν(0, h²) M^{(3)}_ν(z, h)` (`se'_ν(0, h²) = Se'_ν(0, h²)`).
+For real `h` the two conditions `hz₁`, `hz₂` of 28.28.10 coincide (both say
+`0 < h · Im cosh z`); both are kept as in DLMF. -/
 @[dlmf 28.28.E12, dlmf 28.28.E10]
 theorem integral_exp_cosh_modMathieuSe {ν : ℝ} (hν : ∀ k : ℕ, ν ≠ -(k : ℝ)) {h : ℝ}
     (hh : 0 < h) {z : ℂ} (hz₁ : 0 < ((h : ℂ) * (Complex.cosh z + 1)).im)
@@ -224,7 +236,8 @@ theorem integral_exp_cosh_modMathieuSe {ν : ℝ} (hν : ∀ k : ℕ, ν ≠ -(k
 
 /-- **Laplace-type integral** (DLMF 28.28.13), `h > 0`, `m = 0, 1, …`, 28.28.10:
 `∫₀^∞ e^{2ih cosh z cosh t} sinh z sinh t Fe_m(t, h²) dt =
--(π/(4h)) i^m fe'_m(0, h²) Mc^{(3)}_m(z, h)`. -/
+-(π/(4h)) i^m fe'_m(0, h²) Mc^{(3)}_m(z, h)`. For real `h` the two conditions
+`hz₁`, `hz₂` of 28.28.10 coincide (both say `0 < h · Im cosh z`); both are kept as in DLMF. -/
 @[dlmf 28.28.E13, dlmf 28.28.E10]
 theorem integral_exp_cosh_modMathieuFe (m : ℕ) {h : ℝ} (hh : 0 < h) {z : ℂ}
     (hz₁ : 0 < ((h : ℂ) * (Complex.cosh z + 1)).im)
@@ -236,7 +249,9 @@ theorem integral_exp_cosh_modMathieuFe (m : ℕ) {h : ℝ} (hh : 0 < h) {z : ℂ
   sorry
 
 /-- **Laplace-type integral** (DLMF 28.28.14), `h > 0`, `m = 1, 2, …`, 28.28.10:
-`∫₀^∞ e^{2ih cosh z cosh t} Ge_m(t, h²) dt = ½π i^{m+1} ge_m(0, h²) Ms^{(3)}_m(z, h)`. -/
+`∫₀^∞ e^{2ih cosh z cosh t} Ge_m(t, h²) dt = ½π i^{m+1} ge_m(0, h²) Ms^{(3)}_m(z, h)`.
+For real `h` the two conditions `hz₁`, `hz₂` of 28.28.10 coincide (both say
+`0 < h · Im cosh z`); both are kept as in DLMF. -/
 @[dlmf 28.28.E14, dlmf 28.28.E10]
 theorem integral_exp_cosh_modMathieuGe {m : ℕ} (hm : m ≠ 0) {h : ℝ} (hh : 0 < h) {z : ℂ}
     (hz₁ : 0 < ((h : ℂ) * (Complex.cosh z + 1)).im)

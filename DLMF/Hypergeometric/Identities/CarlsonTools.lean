@@ -5,11 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.FurtherTransformations
-public import DLMF.Bailey
-public import DLMF.Gamma.Inequalities
-public import DLMF.Gamma.Asymptotics
-public import ToMathlib.Analysis.Complex.Carlson
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Gamma.Inequalities
+import ToMathlib.Analysis.Complex.Carlson
+import DLMF.Gamma.VerticalBounds
+import DLMF.Gamma.Asymptotics.Stirling
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.Solutions.Connections
+import DLMF.Hypergeometric.EulerIntegral
+import Mathlib.Analysis.Complex.AbelLimit
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Analysis.PSeries
 
 /-!
 # Carlson's theorem and Gamma bounds for hypergeometric summations

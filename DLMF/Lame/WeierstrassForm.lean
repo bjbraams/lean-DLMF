@@ -5,9 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.SpecialValues
-public import DLMF.Lame.Polynomials.DifferentialEquation
-public import DLMF.Weierstrass.Relations
+public import DLMF.Lame.Basic.Equations
+import DLMF.Lame.Polynomials.DifferentialEquation.GreenIdentities
+import DLMF.Lame.Polynomials.Basis
+import DLMF.Weierstrass.Relations.JacobiIdentities
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.JacobiElliptic.SpecialValues.ThetaValues
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.JacobiElliptic.Derivatives.ThetaWronskians
+import DLMF.JacobiElliptic.PeriodsPolesZeros
+import DLMF.JacobiElliptic.QuarterPeriodShifts
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.JacobiElliptic.Basic.Properties
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Lamé's equation in Weierstrass form (DLMF 29.2.6–29.2.9, 29.2.12)

@@ -6,6 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.BasicProperties.Continuity
+public import DLMF.Confluent.LogSeries
+import DLMF.Confluent.ParameterDerivatives
+import DLMF.Confluent.Regularized
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
 
 /-!
 # Tricomi's function at integer parameters and near the origin
@@ -163,11 +168,9 @@ theorem isBigO_one_log_zero :
   simp only [norm_one, one_mul]
   linarith
 
-/-- Formula under the stated hypotheses: `kummerU a (n + 1) z = (-1 : ℂ) ^ (n + 1) / ((n.factorial
-: ℂ) * Gamma (a - n)) * ∑' k : ℕ, pochhammer a k / (pochhammer (n + 1 : ℂ) k * k.factorial) * z ^ k
-* (log z + digamma (a + k) - digamma (1 + k) - digamma (n + k + 1)) + 1 / Gamma a * ∑ k ∈ Finset.Icc
-1 n, ((k - 1).factorial : ℂ) * pochhammer (1 - a + k) (n - k) / ((n - k).factorial : ℂ) * z ^ (-(k :
-ℂ))`. -/
+/-- The logarithmic series of `U(a, n+1, z)` (DLMF 13.2.9), for `z` in the slit plane and
+`a - n ∉ -ℕ`, with the factor `(-1)^{n+1}/(n! Γ(a-n))` and the digamma terms
+`ln z + ψ(a+k) - ψ(1+k) - ψ(n+k+1)`. -/
 @[dlmf 13.2.E9]
 theorem kummerU_nat_denom (a : ℂ) (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane)
     (ha : ∀ k : ℕ, a - n ≠ -k) :
@@ -272,8 +275,7 @@ theorem kummerU_neg_nat_nat_denom (m n : ℕ) (z : ℂ) :
   simp at this
   linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k), (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
 
-/-- Identity under the stated parameter and domain assumptions: `kummerU a (-(n : ℂ)) z = z ^ (n +
-1 : ℂ) * kummerU (a + n + 1) (n + 2) z`. -/
+/-- `U(a, -n, z) = z^{n+1} U(a+n+1, n+2, z)` for `z` in the slit plane (DLMF 13.2.11). -/
 @[dlmf 13.2.E11]
 theorem kummerU_neg_nat_shift (a : ℂ) (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
     kummerU a (-(n : ℂ)) z = z ^ (n + 1 : ℂ) * kummerU (a + n + 1) (n + 2) z := by
@@ -330,18 +332,6 @@ theorem kummerU_analytic_continuation (a b z : ℂ) (m : ℤ) {w : ℂ}
           Gamma (b - 1) / Gamma a * z ^ (1 - b) * kummerM (a - b + 1) (2 - b) z) := by ring
     _ = _ := by rw [hc, ht]; ring
 
-/-- For `c = -n`, the totalized Kummer series `M(a,-n,z)` reduces to its terms of index `≤ n`. -/
-theorem kummerM_eq_sum_neg_nat_denom (n : ℕ) (a z : ℂ) :
-    kummerM a (-(n : ℂ)) z =
-      ∑ k ∈ Finset.range (n + 1),
-        pochhammer a k / (pochhammer (-(n : ℂ)) k * k.factorial) * z ^ k := by
-  unfold kummerM
-  refine tsum_eq_sum fun k hk => ?_
-  have hkn : n < k := by
-    rw [Finset.mem_range, not_lt] at hk
-    exact Nat.lt_of_succ_le hk
-  rw [pochhammer_neg_nat_eq_zero hkn, zero_mul, div_zero, zero_mul]
-
 /-- The totalized Kummer function `M(a,b,·)` is complex differentiable at `0`. -/
 theorem differentiableAt_kummerM (a b : ℂ) :
     DifferentiableAt ℂ (kummerM a b) 0 := by
@@ -360,8 +350,8 @@ theorem differentiableAt_kummerM (a b : ℂ) :
     refine (Differentiable.fun_sum fun k _ => ?_).differentiableAt
     exact ((differentiable_id (𝕜 := ℂ)).pow k).const_mul _
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO (𝓝 (0 : ℂ))
-(fun z => kummerM a b z - 1) id`. -/
+/-- `M(a,b,z) = 1 + O(z)` as `z → 0`, for all `a`, `b` (DLMF 13.2.13); at `b ∈ -ℕ` this is the
+totalized polynomial value. -/
 @[dlmf 13.2.E13]
 theorem isBigO_kummerM_sub_one (a b : ℂ) :
     Asymptotics.IsBigO (𝓝 (0 : ℂ)) (fun z => kummerM a b z - 1) id := by
@@ -371,8 +361,7 @@ theorem isBigO_kummerM_sub_one (a b : ℂ) :
   · intro x
     simp [id]
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO (𝓝 (0 : ℂ))
-(fun z => kummerU (-(n : ℂ)) b z - (-1 : ℂ) ^ n * pochhammer b n) id`. -/
+/-- `U(-n,b,z) = (-1)ⁿ (b)ₙ + O(z)` as `z → 0` (DLMF 13.2.14). -/
 @[dlmf 13.2.E14]
 theorem isBigO_kummerU_neg_nat (n : ℕ) (b : ℂ) :
     Asymptotics.IsBigO (𝓝 (0 : ℂ))
@@ -391,9 +380,7 @@ theorem isBigO_kummerU_neg_nat (n : ℕ) (b : ℂ) :
   · rw [hU, hP0]
   · simp
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))
-(fun z => kummerU (-(n : ℂ) + b - 1) b z - (-1 : ℂ) ^ n * pochhammer (2 - b) n * z ^ (1 - b)) (fun z
-=> z ^ (2 - b))`. -/
+/-- `U(-n+b-1, b, z) = (-1)ⁿ (2-b)ₙ z^{1-b} + O(z^{2-b})` as `z → 0`, `z ≠ 0` (DLMF 13.2.15). -/
 @[dlmf 13.2.E15]
 theorem isBigO_kummerU_neg_nat_shift (n : ℕ) (b : ℂ) :
     Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))
@@ -624,8 +611,7 @@ theorem isBigO_kummerU_at_zero_re_ge_two (a b : ℂ) (hb : 2 ≤ b.re) (hb2 : b 
       show (2 : ℂ) - ((m : ℂ) + 1) = 1 - m by ring]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))
-(fun z => kummerU a 2 z - 1 / Gamma a * z⁻¹) (fun z => log z)`. -/
+/-- `U(a,2,z) = 1/(Γ(a) z) + O(ln z)` as `z → 0`, `z ≠ 0` (DLMF 13.2.17). -/
 @[dlmf 13.2.E17]
 theorem isBigO_kummerU_at_zero_b_two (a : ℂ) :
     Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))
@@ -706,12 +692,8 @@ theorem isBigO_kummerU_at_zero_re_one_to_two (a b : ℂ)
   rw [kummerU_eq_connection a b z hbZ, kummerUConnection]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))
-(fun z => kummerU a 1 z + 1 / Gamma a * (log z + digamma a + 2 * (Real.eulerMascheroniConstant
-: ℂ))) (fun z => z * log z)`. -/
-@[dlmf 13.2.E19]
-/- At nonpositive integer a the Gamma/digamma product must be continued jointly.
-The old statement at a = 0 asserted 1 = O(z log z). -/
+/-- `U(a,1,z) = -(1/Γ(a))(ln z + ψ(a) + 2γ) + O(z ln z)` as `z → 0`, `z ≠ 0`, for `a ∉ -ℕ`
+(DLMF 13.2.19). -/
 theorem isBigO_kummerU_at_zero_b_one (a : ℂ) (ha : ∀ k : ℕ, a ≠ -k) :
     Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))
       (fun z => kummerU a 1 z +
@@ -739,7 +721,7 @@ theorem isBigO_kummerU_at_zero_b_one (a : ℂ) (ha : ∀ k : ℕ, a ≠ -k) :
     rw [hUz]
     simp only [hM0, hT0]
     simp only [sub_zero, mul_zero, add_zero]
-    ring
+    ring_nf
   · filter_upwards with z
     simp
 
@@ -780,8 +762,8 @@ theorem isBigO_kummerU_at_zero_b_one_recipGamma (a : ℂ) :
   · filter_upwards with z
     simp
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))
-(fun z => kummerU a b z - Gamma (1 - b) / Gamma (a - b + 1)) (fun z => z ^ (1 - b.re : ℂ))`. -/
+/-- `U(a,b,z) = Γ(1-b)/Γ(a-b+1) + O(z^{1-Re b})` as `z → 0`, `z ≠ 0`, for `0 < Re b < 1`
+(DLMF 13.2.20). -/
 @[dlmf 13.2.E20]
 theorem isBigO_kummerU_at_zero_re_zero_to_one (a b : ℂ)
     (hb0 : 0 < b.re) (hb1 : b.re < 1) :
@@ -815,8 +797,7 @@ theorem isBigO_kummerU_at_zero_re_zero_to_one (a b : ℂ)
   rw [kummerU_eq_connection a b z hbZ, kummerUConnection]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))
-(fun z => kummerU a 0 z - 1 / Gamma (a + 1)) (fun z => z * log z)`. -/
+/-- `U(a,0,z) = 1/Γ(a+1) + O(z ln z)` as `z → 0`, `z ≠ 0` (DLMF 13.2.21). -/
 @[dlmf 13.2.E21]
 theorem isBigO_kummerU_at_zero_b_zero (a : ℂ) :
     Asymptotics.IsBigO (𝓝[≠] (0 : ℂ))

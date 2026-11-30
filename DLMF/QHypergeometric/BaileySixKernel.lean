@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.SixPhiFiveCleared
 public import DLMF.QHypergeometric.BaileyBilateral
+public import Mathlib.Analysis.Analytic.Basic
+import DLMF.QSeries.Heine
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Cleared kernels for Bailey's six-psi-six summation
@@ -28,9 +33,17 @@ namespace DLMF.QHypergeometric.BaileySixSummation
 @[expose]
 def naturalFactor (a q : ℂ) (n : ℕ) : ℂ := (1 - a * q ^ (2 * n)) / (1 - a)
 
+/-- The defining formula of `naturalFactor`. -/
+theorem naturalFactor_def (a q : ℂ) (n : ℕ) :
+    naturalFactor a q n = (1 - a * q ^ (2 * n)) / (1 - a) := rfl
+
 /-- The geometric scale in the reciprocal fourth upper parameter. -/
 @[expose]
 def scale (a b c d q : ℂ) : ℂ := q * a ^ 2 / (b * c * d)
+
+/-- The defining formula of `scale`. -/
+theorem scale_def (a b c d q : ℂ) :
+    scale a b c d q = q * a ^ 2 / (b * c * d) := rfl
 
 /-- The fixed-index coefficient after clearing the six fixed denominator products. -/
 @[expose]
@@ -41,12 +54,27 @@ def coefficient (a b c d q : ℂ) (n : ℕ) : ℂ :=
     qPochhammerInf (a * q / d * q ^ n) q *
     qPochhammerInf (q / b) q * qPochhammerInf (q / c) q * qPochhammerInf (q / d) q
 
+/-- The defining formula of `coefficient`. -/
+theorem coefficient_def (a b c d q : ℂ) (n : ℕ) :
+    coefficient a b c d q n =
+      naturalFactor a q n * qPochhammer b q n * qPochhammer c q n * qPochhammer d q n *
+          qPochhammerInf (a * q / b * q ^ n) q *
+          qPochhammerInf (a * q / c * q ^ n) q *
+          qPochhammerInf (a * q / d * q ^ n) q *
+          qPochhammerInf (q / b) q * qPochhammerInf (q / c) q * qPochhammerInf (q / d) q := rfl
+
 /-- The cleared nonnegative-index term, entire in `x`. -/
 @[expose]
 def positiveTerm (a b c d q x : ℂ) (n : ℕ) : ℂ :=
   coefficient a b c d q n * BaileyBilateral.reversedProduct 1 q x n *
     qPochhammerInf (a * q * x * q ^ n) q * qPochhammerInf (q * x) q *
     qPochhammerInf (scale a b c d q * x) q * scale a b c d q ^ n
+
+/-- The defining formula of `positiveTerm`. -/
+theorem positiveTerm_def (a b c d q x : ℂ) (n : ℕ) :
+    positiveTerm a b c d q x n = coefficient a b c d q n * BaileyBilateral.reversedProduct 1 q x n *
+        qPochhammerInf (a * q * x * q ^ n) q * qPochhammerInf (q * x) q *
+        qPochhammerInf (scale a b c d q * x) q * scale a b c d q ^ n := rfl
 
 /-- The cleared bilateral term, with its negative half written by reflection. -/
 @[expose]
@@ -60,11 +88,22 @@ def productSide (a b c d q x : ℂ) : ℂ :=
   qPochhammerListInf [a * q, a * q / (b * c), a * q / (b * d), a * q * x / b,
     a * q / (c * d), a * q * x / c, a * q * x / d, q, q / a] q
 
+/-- The defining formula of `productSide`. -/
+theorem productSide_def (a b c d q x : ℂ) :
+    productSide a b c d q x =
+      qPochhammerListInf [a * q, a * q / (b * c), a * q / (b * d), a * q * x / b,
+          a * q / (c * d), a * q * x / c, a * q * x / d, q, q / a] q := rfl
+
 /-- The common clearing product of the positive and reflected series. -/
 @[expose]
 def denominator (a b c d q x : ℂ) : ℂ :=
   qPochhammerListInf [a * q / b, a * q / c, a * q / d, a * q * x,
     q / b, q / c, q / d, q * x, scale a b c d q * x] q
+
+/-- The defining formula of `denominator`. -/
+theorem denominator_def (a b c d q x : ℂ) :
+    denominator a b c d q x = qPochhammerListInf [a * q / b, a * q / c, a * q / d, a * q * x,
+        q / b, q / c, q / d, q * x, scale a b c d q * x] q := rfl
 
 /-- The fixed coefficients form a bounded sequence, including vanishing product factors. -/
 lemma exists_norm_coefficient_le {q : ℂ} (hq : ‖q‖ < 1) (a b c d : ℂ) :

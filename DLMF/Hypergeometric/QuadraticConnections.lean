@@ -5,11 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.CubicTools
-public import DLMFMathlib.Analysis.Complex.SegmentPrimitive
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 import Mathlib.Tactic.Basify
 import Mathlib.Tactic.ENatToNat
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.Solutions.Connections
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Complex.SegmentPrimitive
 
 /-!
 # Quadratic connection formulas (DLMF §15.8(iv))
@@ -47,11 +53,11 @@ theorem half_not_int : ∀ k : ℤ, (1 / 2 : ℂ) ≠ (k : ℂ) := by
   have : (1 : ℤ) = 2 * k := by exact_mod_cast h2
   omega
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ a b (a - b + 1) z = (1 - z) ^
-(-a) * Gamma (a - b + 1) * Gamma (1 / 2) / (Gamma ((a + 1) / 2) * Gamma (a / 2 - b + 1)) * ₂F₁
-(a / 2) (a / 2 - b + 1 / 2) (1 / 2) (((z + 1) / (z - 1)) ^ 2) + (1 + z) * (1 - z) ^ (-a - 1) *
-Gamma (a - b + 1) * Gamma (-1 / 2) / (Gamma (a / 2) * Gamma (a / 2 - b + 1 / 2)) * ₂F₁ ((a +
-1) / 2) (a / 2 - b + 1) (3 / 2) (((z + 1) / (z - 1)) ^ 2)`. -/
+/-- Quadratic connection for the well-poised function, DLMF 15.8.24: for `a - b + 1` not a
+non-positive integer, `‖z‖ < 1` and `‖((z + 1)/(z - 1))²‖ < 1`, `₂F₁(a, b; a - b + 1; z)` is a
+combination, with Gamma-ratio coefficients and the factors `(1 - z)^(-a)` and
+`(1 + z)(1 - z)^(-a-1)`, of `₂F₁(a/2, a/2 - b + 1/2; 1/2; ζ)` and
+`₂F₁((a + 1)/2, a/2 - b + 1; 3/2; ζ)` at `ζ = ((z + 1)/(z - 1))²`. -/
 @[dlmf 15.8.E24]
 theorem quadratic_connection_well_poised
     {a b z : ℂ}
@@ -204,11 +210,10 @@ theorem quadratic_connection_well_poised
     exact hloc z hz
   exact hLan.eqOn_of_preconnected_of_eventuallyEq hRan hDc.isPreconnected h0 hev ⟨hz, hw⟩
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ a b ((a + b + 1) / 2) z =
-Gamma ((a + b + 1) / 2) * Gamma (1 / 2) / (Gamma ((a + 1) / 2) * Gamma ((b + 1) / 2)) * ₂F₁ (a
-/ 2) (b / 2) (1 / 2) ((1 - 2 * z) ^ 2) + (1 - 2 * z) * Gamma ((a + b + 1) / 2) * Gamma (-1 /
-2) / (Gamma (a / 2) * Gamma (b / 2)) * ₂F₁ ((a + 1) / 2) ((b + 1) / 2) (3 / 2) ((1 - 2 * z) ^
-2)`. -/
+/-- Quadratic connection DLMF 15.8.25: for `(a + b + 1)/2` not a non-positive integer, `‖z‖ < 1` and
+`‖(1 - 2z)²‖ < 1`, `₂F₁(a, b; (a + b + 1)/2; z)` is
+`Γ((a+b+1)/2) Γ(1/2)/(Γ((a+1)/2) Γ((b+1)/2)) ₂F₁(a/2, b/2; 1/2; (1 - 2z)²)
++ (1 - 2z) Γ((a+b+1)/2) Γ(-1/2)/(Γ(a/2) Γ(b/2)) ₂F₁((a+1)/2, (b+1)/2; 3/2; (1 - 2z)²)`. -/
 @[dlmf 15.8.E25]
 theorem quadratic_connection_half_sum
     {a b z : ℂ}
@@ -318,11 +323,10 @@ theorem quadratic_connection_half_sum
     exact hloc z hz
   exact hLan.eqOn_of_preconnected_of_eventuallyEq hRan hDc.isPreconnected h14 hev ⟨hz, hw⟩
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ a (1 - a) c z = (1 - z) ^ (c
-- 1) * Gamma c * Gamma (1 / 2) / (Gamma ((c - a + 1) / 2) * Gamma ((c + a) / 2)) * ₂F₁ ((c -
-a) / 2) ((c + a - 1) / 2) (1 / 2) ((1 - 2 * z) ^ 2) + (1 - 2 * z) * (1 - z) ^ (c - 1) * Gamma
-c * Gamma (-1 / 2) / (Gamma ((c - a) / 2) * Gamma ((c + a - 1) / 2)) * ₂F₁ ((c - a + 1) / 2)
-((c + a) / 2) (3 / 2) ((1 - 2 * z) ^ 2)`. -/
+/-- Quadratic connection DLMF 15.8.26 for `₂F₁(a, 1 - a; c; z)`: for `c` not a non-positive integer,
+`‖z‖ < 1` and `‖(1 - 2z)²‖ < 1`, it is `(1 - z)^(c-1)` times a combination, with Gamma-ratio
+coefficients, of `₂F₁((c - a)/2, (c + a - 1)/2; 1/2; (1 - 2z)²)` and
+`(1 - 2z) ₂F₁((c - a + 1)/2, (c + a)/2; 3/2; (1 - 2z)²)`. -/
 @[dlmf 15.8.E26]
 theorem quadratic_connection_complementary
     {a c z : ℂ}
@@ -420,10 +424,9 @@ theorem regularized_quadratic_connection_complementary (a c : ℂ) {z : ℂ}
     have hGt := Gamma_ne_zero hthree
     field_simp [hGc, hGh, hGt]
 
-/-- Identity under the stated parameter and domain assumptions: `2 * Gamma (1 / 2) * Gamma (a + b
-+ 1 / 2) / (Gamma (a + 1 / 2) * Gamma (b + 1 / 2)) * ₂F₁ a b (1 / 2) (x : ℂ) = ₂F₁ (2 * a) (2
-* b) (a + b + 1 / 2) ((1 - Real.sqrt x) / 2 : ℂ) + ₂F₁ (2 * a) (2 * b) (a + b + 1 / 2) ((1 +
-Real.sqrt x) / 2 : ℂ)`. -/
+/-- DLMF 15.8.27, for real `0 < x < 1` and `a + b + 1/2` not a non-positive integer:
+`2 Γ(1/2) Γ(a + b + 1/2)/(Γ(a + 1/2) Γ(b + 1/2)) ₂F₁(a, b; 1/2; x)
+= ₂F₁(2a, 2b; a + b + 1/2; (1 - √x)/2) + ₂F₁(2a, 2b; a + b + 1/2; (1 + √x)/2)`. -/
 @[dlmf 15.8.E27]
 theorem quadratic_even_connection
     {a b : ℂ}
@@ -468,10 +471,9 @@ theorem quadratic_even_connection
   rw [h1, h2]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `2 * (Real.sqrt x : ℂ) * Gamma (-1
-/ 2) * Gamma (a + b - 1 / 2) / (Gamma (a - 1 / 2) * Gamma (b - 1 / 2)) * ₂F₁ a b (3 / 2) (x :
-ℂ) = ₂F₁ (2 * a - 1) (2 * b - 1) (a + b - 1 / 2) ((1 - Real.sqrt x) / 2 : ℂ) - ₂F₁ (2 * a - 1)
-(2 * b - 1) (a + b - 1 / 2) ((1 + Real.sqrt x) / 2 : ℂ)`. -/
+/-- DLMF 15.8.28, for real `0 < x < 1` and `a + b - 1/2` not a non-positive integer:
+`2 √x Γ(-1/2) Γ(a + b - 1/2)/(Γ(a - 1/2) Γ(b - 1/2)) ₂F₁(a, b; 3/2; x)
+= ₂F₁(2a - 1, 2b - 1; a + b - 1/2; (1 - √x)/2) - ₂F₁(2a - 1, 2b - 1; a + b - 1/2; (1 + √x)/2)`. -/
 @[dlmf 15.8.E28]
 theorem quadratic_odd_connection
     {a b : ℂ}

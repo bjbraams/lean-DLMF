@@ -6,8 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.SimplePoleCoefficients
-public import Mathlib.Analysis.BoundedVariation
-public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
 # Real simple-pole coefficient dependence and convergent tails
@@ -16,13 +15,13 @@ Continuous order dependence gives local uniformity on compact order intervals.
 Differentiated decay at either real infinity gives the finite coefficient limits
 and weighted variations needed by the endpoint error theorem.
 Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
-§5, pp. 447–448, together with the differentiated-tail criterion of Chapter11 §7.
+§5, pp. 447–448, together with the differentiated-tail criterion of Chapter 11 §7.
 -/
 
 @[expose] public noncomputable section
 
 open Set Filter
-open scoped Topology Asymptotics
+open scoped Topology Asymptotics ContDiff
 
 namespace ODE
 
@@ -49,12 +48,13 @@ def simplePoleDerivativeCompanion (A B : ℕ → ℝ → ℂ) (n : ℕ) (x : ℝ
 theorem simplePoleDerivativeCompanion_def (A B : ℕ → ℝ → ℂ) (n : ℕ) (x : ℝ) :
     simplePoleDerivativeCompanion A B n x = 2 * deriv (A n) x + B n x := rfl
 
-/-- The coefficient construction is continuous in the real order, jointly with
-the variable and with each variable derivative. Its constants are fixed by
+/-- For a real-analytic `ψ` (`ContDiffOn ℝ ω`), the coefficient construction is
+continuous in the real order, jointly with the variable and with each variable
+derivative. Its constants are fixed by
 `A_0(0)=1,A_s(0)=0` for positive `s`. Olver, Chapter 12, §5.2, p. 448. -/
 theorem exists_jointly_continuous_simplePole_coefficients {D : Set ℝ}
     (hD : IsOpen D) (hstar : StarConvex ℝ 0 D) (hzero : 0 ∈ D)
-    {ψ : ℝ → ℂ} (hψ : ContDiffOn ℝ ⊤ ψ D) :
+    {ψ : ℝ → ℂ} (hψ : ContDiffOn ℝ ω ψ D) :
     ∃ A B : ℝ → ℕ → ℝ → ℂ,
       (∀ ν : ℝ, IsSimplePoleCoefficientSequence ψ ν (A ν) (B ν) D ∧
         ∀ n, A ν n 0 = if n = 0 then 1 else 0) ∧
@@ -66,7 +66,7 @@ theorem exists_jointly_continuous_simplePole_coefficients {D : Set ℝ}
 /-- The differentiated tail condition yields limits of both function and
 actual derivative-series coefficients, as well as finite weighted B variation.
 Both real infinities are covered by the sign. Olver, Chapter 12,
-§5, pp. 447–448, and Chapter11 §7, pp. 411–412. -/
+§5, pp. 447–448, and Chapter 11 §7, pp. 411–412. -/
 theorem exists_simplePole_coefficient_tail_limits
     {D : Set ℝ} (hD : IsOpen D) (hstar : StarConvex ℝ 0 D) (hzero : 0 ∈ D)
     {ψ : ℝ → ℂ} {A B : ℕ → ℝ → ℂ} {ν : ℂ}

@@ -5,7 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BilateralGaussianSymmetry
+public import DLMF.QHypergeometric.BilateralGaussianTransformation
+public import DLMF.QHypergeometric.Transformations
+import DLMF.QHypergeometric.BilateralContinuity
+import DLMF.QHypergeometric.BilateralGaussianLimit
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Topology.Algebra.Module.PerfectSpace
+import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 /-!
 # Transposing free parameters in the bilateral Gaussian series

@@ -5,23 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Algebra.Polynomial.FiniteDifference
+public import Mathlib.NumberTheory.BernoulliPolynomials
 
 /-!
 # All solutions of a polynomial antidifference equation
 
-Temme, *Special Functions*, Chapter 1, pp. 6–9, synopsis TEM-01-06.
+Temme, *Special Functions*, Chapter 1, pp. 6–9.
 The Bernoulli polynomial primitive is explicit; the remaining freedom is an
 arbitrary function of period one, with no continuity assumption.
 -/
 
-@[expose] public section
+public section
 
 namespace Polynomial
 
 /-- Every solution of a polynomial antidifference equation is its explicit Bernoulli
 primitive plus a function of period one. Temme, *Special Functions*, Chapter 1,
-pp. 6–9, synopsis TEM-01-06. -/
+pp. 6–9. -/
 theorem forall_eval_add_one_sub_eq_iff_exists_periodic
     {K : Type*} [Field K] [CharZero K] (P : K[X]) (F : K → K) :
     (∀ x : K, F (x + 1) - F x = P.eval x) ↔

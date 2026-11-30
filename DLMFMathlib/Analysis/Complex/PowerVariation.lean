@@ -5,17 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.BoundedVariation
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
 # Variation of complex powers on straight lines and progressive paths
 
 Olver, *Asymptotics and Special Functions*, Chapter 6, Lemma 13.1 and §13.2,
-pp. 225–226, synopsis O-6.19. The straight-line formula uses an actual continuous
+pp. 225–226. The straight-line formula uses an actual continuous
 logarithmic lift. The right-half-plane result is an infimum over finite paths
 completed with their positive-ray tail, not an assertion of finite attainment.
 -/
@@ -28,7 +25,7 @@ open scoped Real Topology ENNReal
 namespace Complex
 
 /-- The Gamma quotient controlling variation of `z^(-α)` on a complete straight line.
-Olver, Chapter 6, Lemma 13.1, (13.02), synopsis O-6.19. -/
+Olver, Chapter 6, Lemma 13.1, (13.02). -/
 def powerVariationConstant (α : ℝ) : ℝ :=
   Real.sqrt π * Real.Gamma (α / 2 + 1) / Real.Gamma ((α + 1) / 2)
 
@@ -39,7 +36,7 @@ theorem powerVariationConstant_def (α : ℝ) :
 
 /-- Exact total variation on any complete straight line at positive distance `d` from
 zero, with a continuous logarithm on the line. Olver, Chapter 6, Lemma 13.1,
-(13.01)–(13.02), p. 225, synopsis O-6.19. -/
+(13.01)–(13.02), p. 225. -/
 theorem eVariationOn_exp_neg_mul_lift_line {α d θ : ℝ} (hα : 0 < α) (hd : 0 < d)
     {L : ℝ → ℂ} (hL : Continuous L)
     (hexp : ∀ t : ℝ, exp (L t) = exp (I * θ) * ((d : ℂ) + I * t)) :
@@ -49,7 +46,7 @@ theorem eVariationOn_exp_neg_mul_lift_line {α d θ : ℝ} (hα : 0 < α) (hd : 
 
 /-- Costs of finite smooth progressive paths from `z` to a positive real `R`,
 completed by the exact positive-ray tail variation `R^(-α)`.
-Olver, Chapter 6, §13.2 and its footnote, p. 226, synopsis O-6.19. -/
+Olver, Chapter 6, §13.2 and its footnote, p. 226. -/
 def progressivePowerVariationCosts (α : ℝ) (z : ℂ) : Set ℝ :=
   {c | ∃ R : ℝ, ∃ γ : ℝ → ℂ, 0 < R ∧ γ 0 = z ∧ γ 1 = (R : ℂ) ∧
     ContDiffOn ℝ 2 γ (Icc 0 1) ∧
@@ -69,7 +66,7 @@ theorem mem_progressivePowerVariationCosts_iff (α : ℝ) (z : ℂ) (c : ℝ) :
 
 /-- The sharp right-half-plane progressive variation is an infimum of finite completed
 path costs; finite attainment is not asserted. Olver, Chapter 6, §13.2,
-(13.03), pp. 225–226, synopsis O-6.19. -/
+(13.03), pp. 225–226. -/
 theorem csInf_progressivePowerVariationCosts {α : ℝ} (hα : 0 < α) {z : ℂ}
     (hz : 0 < z.re) :
     (progressivePowerVariationCosts α z).Nonempty ∧

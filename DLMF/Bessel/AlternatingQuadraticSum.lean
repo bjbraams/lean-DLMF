@@ -5,10 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.SecondKind
 public import DLMF.Core.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
-public import Mathlib.Analysis.Asymptotics.Defs
+public import DLMF.Bessel.Basic.Definitions
 import DLMF.Bessel.RayIntegrals
 import DLMF.Bessel.KIntegralRep
 import DLMFMathlib.Analysis.Asymptotics.Watson
@@ -17,6 +16,7 @@ import DLMFMathlib.Analysis.Fourier.AlternatingGaussianPoisson
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Alternating quadratic sums and Macdonald functions

@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.RiemannTheta.Products
-import Mathlib.Tactic
+import DLMF.RiemannTheta.Basic.Periodicity
 
 /-!
 # Even and odd half-characteristics

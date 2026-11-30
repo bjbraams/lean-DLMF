@@ -6,10 +6,20 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.Definitions
-public import DLMF.Bessel.Basic.Definitions
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Analysis.SpecialFunctions.Bessel
 import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
 import DLMF.Bessel.IntegralTransforms
+import DLMF.OrthogonalPolynomials.LaguerreSeries
+import DLMF.OrthogonalPolynomials.Classical
+import DLMF.Confluent.Continuation
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Data.Nat.Choose.Cast
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Laguerre–Bessel transforms and Hankel eigenfunctions
@@ -37,7 +47,7 @@ theorem LaguerreHankel.sum_neg_two_pow_mul_laguerreExtended (α : ℂ) (n : ℕ)
       ∑ k ∈ Finset.range (n + 1), (-2 : ℂ) ^ k *
         pochhammer (a + k + 1) (n - k) / (n - k).factorial * laguerreExtended a k y =
           (-1 : ℂ) ^ n * laguerreExtended a n (2 * y) := by
-    have hc : ∀ k : ℕ, a + 1 ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by simp; linarith)
+    have hc : ∀ k : ℕ, a + 1 ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
     have hp (k : ℕ) : pochhammer (a + 1) k ≠ 0 :=
       pochhammer_ne_zero_of_not_neg_nat hc k
     have hf (k : ℕ) : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
@@ -81,7 +91,7 @@ theorem LaguerreHankel.sum_neg_two_pow_mul_laguerreExtended (α : ℂ) (n : ℕ)
     exact hregular ha
 
 /-- The Laguerre–Bessel integral on its full complex-parameter convergence domain,
-Temme Exercise 9.8, synopsis TEM-09-19. -/
+Temme Exercise 9.8. -/
 theorem integral_laguerreExtended_besselJ {α : ℂ} (n : ℕ) {x : ℝ}
     (hx : 0 < x) (hα : -1 < (n : ℝ) + α.re) :
     IntegrableOn (fun t : ℝ => (t : ℂ) ^ (n + α / 2) *
@@ -135,7 +145,7 @@ theorem integral_laguerreExtended_besselJ {α : ℂ} (n : ℕ) {x : ℝ}
       field_simp
 
 /-- Laguerre functions diagonalize the normalized Hankel transform,
-Temme Exercise 9.8, synopsis TEM-09-19. -/
+Temme Exercise 9.8. -/
 theorem integral_laguerreExtended_hankel {α : ℝ} (hα : -1 < α) (n : ℕ)
     {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun t : ℝ => (t : ℂ) ^ (α / 2 : ℂ) *

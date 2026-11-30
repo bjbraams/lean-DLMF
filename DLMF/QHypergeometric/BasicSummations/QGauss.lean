@@ -5,11 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Calculus
-public import DLMFMathlib.Analysis.Complex.GeometricNewtonSeries
-public import DLMFMathlib.Analysis.Complex.SeparatingContour
-public import Mathlib.Analysis.Analytic.IsolatedZeros
-public import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+public import DLMF.QHypergeometric.Basic.Series
+import DLMFMathlib.Analysis.Complex.GeometricNewtonSeries
+import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.Heine
+import DLMF.QSeries.Identities
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QHypergeometric.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # The q-Chu–Vandermonde and q-Gauss sums (DLMF 17.5.5, 17.6.1–17.6.3)

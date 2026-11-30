@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenIntervalVolterra
+import DLMFMathlib.Analysis.ODE.LiouvilleGreen
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenIntervalVolterra
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenReal
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # Liouville–Green solutions controlled from a singular finite endpoint
@@ -16,7 +20,7 @@ following Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 2.1 and
 No regularity at either endpoint is assumed; the error density is integrable up to `b`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology MeasureTheory
 
@@ -61,19 +65,13 @@ theorem exists_solution_of_kernel_bound {a b κ : ℝ} {k : 𝕜} {A A' A'' E g 
   have hF'i : ∀ c, c ∈ Ioo a b → IntegrableOn F' (Ioo c b) := fun c hc =>
     (integrable_norm_iff ((hF'c.mono (Ioo_subset_Ioo hc.1.le le_rfl)).aestronglyMeasurable
       measurableSet_Ioo)).1 (hFi c hc)
-  set ρ : ℝ → ℝ := fun t => κ * ‖F' t‖ with hρ
+  set ρ : ℝ → ℝ := fun t => κ * ‖F' t‖
   have hρc : ContinuousOn ρ (Ioo a b) := continuousOn_const.mul hF'c.norm
   have hρi : ∀ c, c ∈ Ioo a b → IntegrableOn ρ (Ioo c b) := fun c hc => (hFi c hc).const_mul κ
   have hρ0 : ∀ t, t ∈ Ioo a b → 0 ≤ ρ t := fun t _ => by positivity
-  have hq₂ : ∀ c, c ∈ Ioo a b → IntegrableOn (fun t => E t ^ 2 * F' t) (Ioo c b) := by
-    intro c hc
-    refine Integrable.mono' ((hFi c hc).const_mul (‖E c‖ ^ 2))
-      (((hEc.pow 2).mul hF'c).mono (Ioo_subset_Ioo hc.1.le le_rfl) |>.aestronglyMeasurable
-        measurableSet_Ioo)
-      (ae_restrict_of_forall_mem measurableSet_Ioo fun t ht => ?_)
-    rw [norm_mul, norm_pow]
-    gcongr
-    exact hEle c t hc ht
+  have hq₂ : ∀ c, c ∈ Ioo a b → IntegrableOn (fun t => E t ^ 2 * F' t) (Ioo c b) :=
+    fun c hc => integrableOn_sq_mul_of_norm_le measurableSet_Ioo (hFi c hc)
+      (((hEc.pow 2).mul hF'c).mono (Ioo_subset_Ioo hc.1.le le_rfl)) (fun t ht => hEle c t hc ht)
   have hp₂c : ContinuousOn (fun x => (2 * k)⁻¹ * (E x ^ 2)⁻¹) (Ioo a b) :=
     continuousOn_const.mul ((hEc.pow 2).inv₀ fun x hx => pow_ne_zero 2 (hE0 x hx))
   obtain ⟨h, hhm, hhb, hheq⟩ := IntervalVolterra.exists_volterra_solution (𝕜 := 𝕜)
@@ -82,12 +80,8 @@ theorem exists_solution_of_kernel_bound {a b κ : ℝ} {k : 𝕜} {A A' A'' E g 
     (J := fun _ => 1) (ρ := ρ) (a := a) (b := b)
     aestronglyMeasurable_const (hp₂c.aestronglyMeasurable measurableSet_Ioo)
     (fun c hc => by simpa using hF'i c hc) hq₂ aestronglyMeasurable_const
-    (fun _ _ => by simp) hρc hρi (fun x t hx hxt => by
-      have heq : (-(2 * k)⁻¹ * 1 + (2 * k)⁻¹ * (E x ^ 2)⁻¹ * E t ^ 2) =
-          -((1 - E t ^ 2 / E x ^ 2) / (2 * k)) := by ring
-      rw [heq, norm_mul, norm_neg]
-      exact mul_le_mul_of_nonneg_right (hK x t hx hxt) (norm_nonneg _))
-  set R : ℝ → ℝ := fun t => ∫ s in Ioo t b, ρ s with hR
+    (fun _ _ => by simp) hρc hρi (fun x t hx hxt => norm_kernel_mul_le (hK x t hx hxt))
+  set R : ℝ → ℝ := fun t => ∫ s in Ioo t b, ρ s
   have hRx : ∀ x, R x = κ * ∫ t in Ioo x b, ‖F' t‖ := fun x => integral_const_mul _ _
   have hub : ∀ t, t ∈ Ioo a b → ‖1 + h t‖ ≤ Real.exp (R t) := fun t ht =>
     (norm_add_le _ _).trans (by have := hhb t ht; simp only [norm_one]; linarith)
@@ -104,8 +98,8 @@ theorem exists_solution_of_kernel_bound {a b κ : ℝ} {k : 𝕜} {A A' A'' E g 
       (ae_restrict_of_forall_mem measurableSet_Ioo (hub' c hc))
   have hI₁i := hmulb (q := fun _ => 1) (fun c hc => by simpa using hF'i c hc)
   have hI₂i := hmulb hq₂
-  set I₁ : ℝ → 𝕜 := fun x => ∫ t in Ioo x b, 1 * F' t * (1 + h t) with hI₁
-  set I₂ : ℝ → 𝕜 := fun x => ∫ t in Ioo x b, E t ^ 2 * F' t * (1 + h t) with hI₂
+  set I₁ : ℝ → 𝕜 := fun x => ∫ t in Ioo x b, 1 * F' t * (1 + h t)
+  set I₂ : ℝ → 𝕜 := fun x => ∫ t in Ioo x b, E t ^ 2 * F' t * (1 + h t)
   have hheq' : ∀ x, x ∈ Ioo a b → h x = -(2 * k)⁻¹ * I₁ x + (2 * k)⁻¹ * (E x ^ 2)⁻¹ * I₂ x :=
     fun x hx => hheq x hx
   have hhc : ContinuousOn h (Ioo a b) :=
@@ -117,78 +111,19 @@ theorem exists_solution_of_kernel_bound {a b κ : ℝ} {k : 𝕜} {A A' A'' E g 
   have hI₂d : ∀ x, x ∈ Ioo a b → HasDerivAt I₂ (-(E x ^ 2 * F' x * (1 + h x))) x := fun x hx =>
     IntervalVolterra.hasDerivAt_integral_Ioo hI₂i hx (((hEc.pow 2).mul hF'c).mul
       (continuousOn_const.add hhc) |>.continuousAt (Ioo_mem_nhds hx.1 hx.2))
-  have hEinv : ∀ x, x ∈ Ioo a b → HasDerivAt (fun y => (E y ^ 2)⁻¹)
-      (-((2 : ℕ) * E x ^ (2 - 1) * -(k * (A x ^ 2)⁻¹ * E x)) / (E x ^ 2) ^ 2) x :=
-    fun x hx => ((hE x hx).pow 2).inv (pow_ne_zero 2 (hE0 x hx))
-  obtain ⟨ε', hε'def⟩ : ∃ ε' : ℝ → 𝕜, ε' = fun x => (A x ^ 2)⁻¹ * (E x ^ 2)⁻¹ * I₂ x :=
-    ⟨_, rfl⟩
-  have hεd : ∀ x, x ∈ Ioo a b → HasDerivAt h (ε' x) x := by
-    intro x hx
-    have := ((hasDerivAt_const x (-(2 * k)⁻¹)).mul (hI₁d x hx)).add
-      (((hasDerivAt_const x (2 * k)⁻¹).mul (hEinv x hx)).mul (hI₂d x hx))
-    refine (this.congr_deriv ?_).congr_of_eventuallyEq ?_
-    · have := hA x hx
-      have := hE0 x hx
-      rw [hε'def]
-      simp only [Pi.mul_apply]
-      field_simp
-      ring
-    · filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy using hheq' y hy
-  have hε'd : ∀ x, x ∈ Ioo a b → HasDerivAt ε'
-      (-(2 * (A x * A' x - k)) * ε' x / A x ^ 2 - F' x * (1 + h x) / A x ^ 2) x := by
-    intro x hx
-    have := ((((hA' x hx).pow 2).inv (pow_ne_zero 2 (hA x hx))).mul (hEinv x hx)).mul
-      (hI₂d x hx)
-    rw [hε'def]
-    refine this.congr_deriv ?_
-    have := hA x hx
-    have := hE0 x hx
-    simp only [Pi.mul_apply, Pi.inv_apply, Pi.pow_apply]
-    field_simp
-    ring
-  refine ⟨h, ε', fun y => E y * ((A' y - k * (A y)⁻¹) * (1 + h y) + A y * ε' y),
-    fun x hx => ⟨hεd x hx, ?_, ?_, ?_, ?_⟩⟩
-  · refine (((hA' x hx).mul (hE x hx)).mul ((hεd x hx).const_add 1)).congr_deriv ?_
-    have := hA x hx
-    simp only [Pi.mul_apply]
-    field_simp
-    ring
-  · refine ((hE x hx).mul ((((hA'' x hx).sub (((hA' x hx).inv (hA x hx)).const_mul k)).mul
-      ((hεd x hx).const_add 1)).add ((hA' x hx).mul (hε'd x hx)))).congr_deriv ?_
-    have := hA x hx
-    rw [hF']
-    simp only [Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.inv_apply]
-    field_simp
-    ring
-  · rw [← hRx]
-    exact hhb x hx
-  · rw [← hRx]
-    have hεx : A x ^ 2 * ε' x = ∫ t in Ioo x b, (E x ^ 2)⁻¹ * (E t ^ 2 * F' t * (1 + h t)) := by
-      have := hA x hx
-      rw [integral_const_mul, hε'def]
-      field_simp
-      rfl
-    have hexpt := IntervalVolterra.integral_Ioo_mul_exp_tail hρc hρ0 hρi hx
-    have hEx : 0 < ‖E x‖ ^ 2 := by have := hE0 x hx; positivity
-    calc ‖A x ^ 2 * ε' x‖
-        = ‖∫ t in Ioo x b, (E x ^ 2)⁻¹ * (E t ^ 2 * F' t * (1 + h t))‖ := by rw [hεx]
-      _ ≤ ∫ t in Ioo x b, κ⁻¹ * (ρ t * Real.exp (R t)) := by
-          refine norm_integral_le_of_norm_le (hexpt.1.const_mul κ⁻¹)
-            (ae_restrict_of_forall_mem measurableSet_Ioo fun t ht => ?_)
-          have hle : ‖E t‖ ^ 2 ≤ ‖E x‖ ^ 2 := by
-            have := hEle x t hx ht
-            gcongr
-          rw [norm_mul, norm_inv, norm_mul, norm_mul, norm_pow, norm_pow]
-          calc (‖E x‖ ^ 2)⁻¹ * (‖E t‖ ^ 2 * ‖F' t‖ * ‖1 + h t‖)
-              ≤ (‖E x‖ ^ 2)⁻¹ * (‖E x‖ ^ 2 * ‖F' t‖ * Real.exp (R t)) := by
-                gcongr
-                exact hub t ⟨hx.1.trans ht.1, ht.2⟩
-            _ = κ⁻¹ * (ρ t * Real.exp (R t)) := by
-                have : ‖E x‖ ≠ 0 := norm_ne_zero_iff.2 (hE0 x hx)
-                simp only [hρ]
-                field_simp
-      _ = (Real.exp (R x) - 1) / κ := by
-          rw [integral_const_mul, hexpt.2, div_eq_inv_mul]
+  refine ⟨h, fun y => (A y ^ 2)⁻¹ * (E y ^ 2)⁻¹ * I₂ y, fun y => E y * ((A' y - k * (A y)⁻¹) *
+    (1 + h y) + A y * (0 + (A y ^ 2)⁻¹ * (E y ^ 2)⁻¹ * I₂ y)), fun x hx => ?_⟩
+  obtain ⟨h₁, h₂, h₃⟩ := hasDerivAt_of_kernelCombination (P := fun _ => 1) (P' := fun _ => 0)
+    (u := F' x * (1 + h x)) (h := h) (g := g) hk (hA x hx) (hE0 x hx) (hA' x hx) (hA'' x hx)
+    (hE x hx) (hasDerivAt_const x 1) (hasDerivAt_const x 0)
+    ((hI₁d x hx).congr_deriv (by ring)) ((hI₂d x hx).congr_deriv (by ring))
+    (by simp only [hF']; ring)
+    (by filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy using hheq' y hy)
+  have hexpt := IntervalVolterra.integral_Ioo_mul_exp_tail hρc hρ0 hρi hx
+  refine ⟨h₁, h₂, h₃, by rw [← hRx]; exact hhb x hx, ?_⟩
+  rw [← hRx]
+  exact norm_sq_mul_kernelTail_le measurableSet_Ioo hκ (hA x hx) (hE0 x hx) rfl
+    (fun t ht => hEle x t hx ht) (fun t ht => hub t ⟨hx.1.trans ht.1, ht.2⟩) hexpt.1 hexpt.2
 
 /-- The exponential Liouville–Green kernel: for `ξ' = A⁻²` and `u > 0`, `E = exp (-u ξ)` solves
 `E' = -u A⁻² E`, `|E|` is nonincreasing and `|(1 - E(t)²/E(x)²)/(2u)| ≤ 1/(2u)` for `x < t`. -/

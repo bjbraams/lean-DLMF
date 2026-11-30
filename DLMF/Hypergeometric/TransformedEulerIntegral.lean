@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.CutPlane
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
 import DLMF.Hypergeometric.EulerHalfLine
 
 /-!
@@ -16,6 +16,13 @@ entire principal cut plane. Both endpoint conditions are retained, and absolute
 integrability is stated separately. Mathlib's Jacobian change of variables translates
 the proved half-line kernel. Source: Kristensson, *Second Order
 Differential Equations*, Chapter 5, Corollary 5.2, p. 79.
+
+## Main results
+
+* `integrableOn_transformedEulerKernel`: Absolute integrability of the Euler kernel after the
+  substitution `t=1/u`
+* `regularizedGaussHypergeometric_eq_integral_Ioi_one`: The transformed Euler integral for the
+  principal regularized Gauss function
 -/
 
 public noncomputable section

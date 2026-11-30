@@ -5,12 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Analytic.OfScalars
-public import Mathlib.Analysis.Analytic.Uniqueness
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.RCLike.Lemmas
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Tactic.Positivity.Finset
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Analytic.OfScalars
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.RCLike.Lemmas
 
 /-!
 # Uniqueness and multiplication of scalar power series
@@ -27,7 +26,7 @@ They do not depend on any special-function definitions.
   convolution.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter
 open scoped Nat Topology
 namespace Complex
@@ -46,7 +45,7 @@ theorem powerSeries_coefficients_unique {c d : ℕ → ℂ} {f : ℂ → ℂ}
         (he (1 / 2) (by norm_num)).summable.norm
     · intro z hz
       have hzNN : ‖z‖₊ < (1 / 2 : NNReal) := by
-        simpa only [Metric.mem_eball, edist_zero_right, enorm_lt_coe] using hz
+        simpa only [Metric.mem_eball, edist_zero_right, eNorm_lt_coe] using hz
       have hz' : ‖z‖ < (1 / 2 : ℝ) := by exact_mod_cast hzNN
       simpa [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using
         he z (by linarith)

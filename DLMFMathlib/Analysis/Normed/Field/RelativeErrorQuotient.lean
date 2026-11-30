@@ -6,18 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Normed.Field.Basic
-public import Mathlib.Tactic
+import Mathlib.Analysis.RCLike.Basic
 
 /-!
 # Relative errors in a quotient
 
 The normed-field estimate underlying the nonvanishing error denominator in
 Olver, *Asymptotics and Special Functions*, Chapter 13, §4,
-pp. 483–486, synopsis O-13.02. Both numerator and denominator errors
+pp. 483–486. Both numerator and denominator errors
 are retained in the resulting bound.
 -/
 
-@[expose] public section
+public section
 
 /-- A quotient of two relative errors has controlled error whenever the
 perturbed denominator stays in the open unit ball about one.

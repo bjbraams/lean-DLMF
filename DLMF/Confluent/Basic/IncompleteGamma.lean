@@ -26,14 +26,30 @@ open DLMF.Hypergeometric
 
 namespace DLMF.Confluent
 
-/-- Lower incomplete gamma via `₁F₁`, AAR §4.4:
-`γ(s,z) = z^s / s · M(s, s+1, -z)`. -/
+/-- The lower incomplete gamma function `γ(s,z) = ∫₀^z t^{s-1} e^{-t} dt`, defined through
+Kummer's function (DLMF 13.6.5, AAR §4.4): `γ(s,z) = z^s / s · M(s, s+1, -z)`, with the principal
+power `z^s`. At `s ∈ -ℕ` the factor `M(s, s+1, ·)` is the totalized value of
+`kummerM_eq_sum_neg_nat_denom`, and at `s = 0` the division gives the junk value `0`.
+TauCeti's `Complex.lowerIncompleteGamma` defines `γ(s,z) = Γ(s) z^s γ*(s,z)` through
+Tricomi's `γ*`. -/
 @[expose,
   dlmf 13.6.E5]
 def lowerIncompleteGamma (s z : ℂ) : ℂ :=
   z ^ s / s * kummerM s (s + 1) (-z)
-/-- Upper incomplete gamma via Tricomi's `U`, from DLMF 13.6.6. -/
+
+/-- The defining formula of `lowerIncompleteGamma`. -/
+theorem lowerIncompleteGamma_def (s z : ℂ) :
+    lowerIncompleteGamma s z = z ^ s / s * kummerM s (s + 1) (-z) := rfl
+
+/-- The upper incomplete gamma function `Γ(s,z) = ∫_z^∞ t^{s-1} e^{-t} dt`, defined through
+Tricomi's function (DLMF 13.6.6): `Γ(s,z) = e^{-z} U(1-s, 1-s, z)`, principal branch, for
+`|ph z| < π`. TauCeti's `Complex.upperIncompleteGamma` defines it by the integral
+`e^{-z} ∫₀^∞ (z + t)^{s-1} e^{-t} dt`. -/
 @[expose]
 def upperIncompleteGamma (s z : ℂ) : ℂ := exp (-z) * kummerU (1 - s) (1 - s) z
+
+/-- The defining formula of `upperIncompleteGamma`. -/
+theorem upperIncompleteGamma_def (s z : ℂ) :
+    upperIncompleteGamma s z = exp (-z) * kummerU (1 - s) (1 - s) z := rfl
 
 end DLMF.Confluent

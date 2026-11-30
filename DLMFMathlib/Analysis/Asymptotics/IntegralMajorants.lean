@@ -6,18 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.MeasureTheory.Integral.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Integral power majorants at infinity
 
-Olver, *Asymptotics and Special Functions*, Chapter 1, §4.1, pp. 8–9,
-synopsis O-1.04. Local Bochner integrability is retained independently of the tail bound.
+Olver, *Asymptotics and Special Functions*, Chapter 1, §4.1, pp. 8–9.
+Local Bochner integrability is retained independently of the tail bound.
 Primitive comparisons require only finite-interval integrability. They split off a fixed
 initial interval and integrate the uniform bound on the remaining tail; the continuity
 versions in `IntegralComparison` are corollaries. Power and logarithmic primitive growth
@@ -26,7 +22,7 @@ Integrability uses Mathlib's locally integrable comparison theorem. The tail est
 integrates the uniform little-oh bound using Mathlib's exact real-power tail integral.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory Asymptotics
 open scoped Topology
@@ -171,11 +167,9 @@ theorem intervalIntegral_inv_growth {a : ℝ} (ha : 0 < a) :
           have hlog : Real.log x ≤ |Real.log x| := le_abs_self _
           linarith)
 
--- Retain the complete-space assumption in the original primitive API.
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-set_option linter.unusedSectionVars false in
-/-- Integrating a growing power majorant. Olver, Chapter 1, §4.1, synopsis O-1.04. -/
+/-- Integrating a growing power majorant. Olver, Chapter 1, §4.1. -/
 theorem IsBigO.intervalIntegral_rpow {f : ℝ → E} {a r : ℝ} (ha : 0 < a)
     (hf : ∀ b, a ≤ b → IntervalIntegrable f volume a b)
     (h : f =O[atTop] fun t : ℝ => t ^ r) (hr : -1 < r) :
@@ -185,9 +179,8 @@ theorem IsBigO.intervalIntegral_rpow {f : ℝ → E} {a r : ℝ} (ha : 0 < a)
     (fun _ _ => intervalIntegral.intervalIntegrable_rpow' hr)
     (fun x hx => Real.rpow_nonneg (ha.trans_le hx).le _) hG).trans hO
 
-set_option linter.unusedSectionVars false in
-/-- Integrating a little-oh growing power majorant. Olver, Chapter 1, §4.1,
-synopsis O-1.04. -/
+/-- Integrating a little-oh growing power majorant. Olver, Chapter 1, §4.1.
+-/
 theorem IsLittleO.intervalIntegral_rpow {f : ℝ → E} {a r : ℝ} (ha : 0 < a)
     (hf : ∀ b, a ≤ b → IntervalIntegrable f volume a b)
     (h : f =o[atTop] fun t : ℝ => t ^ r) (hr : -1 < r) :
@@ -197,9 +190,8 @@ theorem IsLittleO.intervalIntegral_rpow {f : ℝ → E} {a r : ℝ} (ha : 0 < a)
     (fun _ _ => intervalIntegral.intervalIntegrable_rpow' hr)
     (fun x hx => Real.rpow_nonneg (ha.trans_le hx).le _) hG).trans_isBigO hO
 
-set_option linter.unusedSectionVars false in
 /-- The borderline inverse-linear majorant gives a logarithmic primitive bound.
-Olver, Chapter 1, §4.1, synopsis O-1.04. -/
+Olver, Chapter 1, §4.1. -/
 theorem IsBigO.intervalIntegral_log {f : ℝ → E} {a : ℝ} (ha : 0 < a)
     (hf : ∀ b, a ≤ b → IntervalIntegrable f volume a b)
     (h : f =O[atTop] fun t : ℝ => t⁻¹) :
@@ -214,9 +206,8 @@ theorem IsBigO.intervalIntegral_log {f : ℝ → E} {a : ℝ} (ha : 0 < a)
     (fun x hx => inv_nonneg.mpr (ha.trans_le hx).le)
     hG).trans hO
 
-set_option linter.unusedSectionVars false in
 /-- The little-oh borderline bound gives a little-oh logarithmic primitive.
-Olver, Chapter 1, §4.1, synopsis O-1.04. -/
+Olver, Chapter 1, §4.1. -/
 theorem IsLittleO.intervalIntegral_log {f : ℝ → E} {a : ℝ} (ha : 0 < a)
     (hf : ∀ b, a ≤ b → IntervalIntegrable f volume a b)
     (h : f =o[atTop] fun t : ℝ => t⁻¹) :
@@ -232,9 +223,9 @@ theorem IsLittleO.intervalIntegral_log {f : ℝ → E} {a : ℝ} (ha : 0 < a)
     hG).trans_isBigO hO
 
 -- Retain the complete normed-space assumptions shared by this API.
-set_option linter.unusedSectionVars false in
+omit [NormedSpace ℝ E] in
 /-- An integrable power bound makes every positive-half-line tail integrable.
-Olver, Chapter 1, §4.1, synopsis O-1.04. -/
+Olver, Chapter 1, §4.1. -/
 theorem IsBigO.integrableOn_Ioi_of_rpow {f : ℝ → E} {a r : ℝ} (ha : 0 < a)
     (hf : ∀ b, a ≤ b → IntervalIntegrable f volume a b)
     (h : f =O[atTop] fun t : ℝ => t ^ r) (hr : r < -1) :
@@ -251,7 +242,7 @@ theorem IsBigO.integrableOn_Ioi_of_rpow {f : ℝ → E} {a r : ℝ} (ha : 0 < a)
     (integrableAtFilter_rpow_atTop_iff.mpr hr)).mono Ioi_subset_Ici_self le_rfl
 
 /-- Little-oh integrable power bounds pass to little-oh tail bounds.
-Olver, Chapter 1, §4.1, synopsis O-1.04. -/
+Olver, Chapter 1, §4.1. -/
 theorem IsLittleO.integral_Ioi_rpow {f : ℝ → E} {a r : ℝ} (ha : 0 < a)
     (hf : ∀ b, a ≤ b → IntervalIntegrable f volume a b)
     (h : f =o[atTop] fun t : ℝ => t ^ r) (hr : r < -1) :

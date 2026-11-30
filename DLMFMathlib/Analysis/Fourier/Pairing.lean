@@ -6,8 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Fourier.FourierTransform
-public import Mathlib.MeasureTheory.Group.Integral
-public import Mathlib.MeasureTheory.Measure.Haar.Unique
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
 # Bilinear pairings of Fourier integrals
@@ -21,7 +20,7 @@ Fubini theorem `VectorFourier.integral_bilin_fourierIntegral_eq_flip`.
 * `integral_fourierInv_mul_eq_flip`: the same for the inverse Fourier transform.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory FourierTransform
 open scoped FourierTransform

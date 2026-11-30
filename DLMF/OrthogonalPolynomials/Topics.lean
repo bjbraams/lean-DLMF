@@ -5,10 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Pochhammer
-public import DLMF.OrthogonalPolynomials.Classical
+import DLMF.Gamma.Pochhammer
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.NumberTheory.Real.Irrational
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Topics in orthogonal polynomials (AAR Chapter 7)
@@ -91,7 +98,7 @@ theorem sum_choose_weighted_recip_pochhammer_tail {a : ℂ} (ha : -1 < a.re) (N 
     rw [Nat.choose_succ_succ, Nat.cast_add] at hc
     have hA : pochhammer (a + (k + 1 : ℕ)) (N + 2) ≠ 0 :=
       pochhammer_ne_zero_of_not_neg_nat
-          (not_neg_nat_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) k])) _
+          (Complex.ne_neg_natCast_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) k])) _
     simp only [Nat.cast_add, Nat.cast_one] at hA
     field_simp
     linear_combination -hc
@@ -177,10 +184,10 @@ theorem sum_choose_recip_pochhammer {a : ℂ} (ha : -1 < a.re) (r : ℕ) :
       rw [hd, show N + 1 - (k + 1) = N - k by omega]
       have hp1 : pochhammer (a + (k + 1)) (k + 1) ≠ 0 :=
         pochhammer_ne_zero_of_not_neg_nat
-            (not_neg_nat_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) k])) _
+            (Complex.ne_neg_natCast_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) k])) _
       have hp2 : pochhammer (a + 2 * (k + 1) + 1) (N - k) ≠ 0 :=
         pochhammer_ne_zero_of_not_neg_nat
-            (not_neg_nat_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) k])) _
+            (Complex.ne_neg_natCast_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) k])) _
       simp only [mul_comm] at hp1 hp2 hz ⊢
       field_simp [hp1, hp2, hz]
     rw [Finset.sum_congr rfl ht]
@@ -192,13 +199,19 @@ noncomputable def jacobiInverseCoeff (α β : ℂ) (n k : ℕ) : ℂ :=
   (-1) ^ k * (n.factorial : ℂ) / (n - k).factorial * pochhammer (α + k + 1) (n - k) /
     (pochhammer (α + β + k + 1) k * pochhammer (α + β + 2 * k + 2) (n - k))
 
+/-- `jacobiInverseCoeff` unfolds to its defining formula. -/
+theorem jacobiInverseCoeff_def (α β : ℂ) (n k : ℕ) :
+    jacobiInverseCoeff α β n k =
+      (-1) ^ k * (n.factorial : ℂ) / (n - k).factorial * pochhammer (α + k + 1) (n - k) /
+          (pochhammer (α + β + k + 1) k * pochhammer (α + β + 2 * k + 2) (n - k)) := rfl
+
 /-- Regularity of the triangular Jacobi leading factors on the classical parameter range. -/
 theorem jacobi_leading_pochhammer_ne_zero {α β : ℂ} (hα : -1 < α.re) (hβ : -1 < β.re) (k : ℕ) :
     pochhammer (α + β + k + 1) k ≠ 0 := by
   cases k with
   | zero => simp [pochhammer_zero]
   | succ k =>
-    apply pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos ?_)
+    apply pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos ?_)
     simp only [add_re, natCast_re, one_re, Nat.cast_add, Nat.cast_one]
     linarith [Nat.cast_nonneg (α := ℝ) k]
 
@@ -214,7 +227,7 @@ theorem jacobiInverseCoeff_mul_gaussCoeff {α β : ℂ} (hα : -1 < α.re) (hβ 
             pochhammer (α + β + 2 * j + 2 * t + 2) (n - j - t))) := by
   have hjn : j ≤ n := by omega
   have htn : t ≤ n - j := by omega
-  have hαnp : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by simp; linarith)
+  have hαnp : ∀ k : ℕ, α + 1 ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hp (k : ℕ) : pochhammer (α + 1) k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat hαnp k
   have hf (k : ℕ) : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
   have hsplit : pochhammer (α + β + (j + t : ℕ) + 1) (j + t) =
@@ -232,7 +245,7 @@ theorem jacobiInverseCoeff_mul_gaussCoeff {α β : ℂ} (hα : -1 < α.re) (hβ 
     rw [hsplit] at hh
     exact right_ne_zero_of_mul hh
   have hd : pochhammer (α + β + 2 * (j + t : ℕ) + 2) (n - (j + t)) ≠ 0 := by
-    apply pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos ?_)
+    apply pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos ?_)
     simp only [add_re, mul_re, natCast_re, natCast_im, re_ofNat, im_ofNat, mul_zero,
       sub_zero]
     linarith [Nat.cast_nonneg (α := ℝ) (j + t)]
@@ -337,15 +350,15 @@ theorem jacobi_connection_coeff_term {α β γ δ : ℂ} (hα : -1 < α.re) (hβ
           pochhammer (k + α + 1) j /
         (pochhammer (k + γ + 1) j * pochhammer (2 * k + α + β + 2) j * j.factorial)) := by
   have hkn : k ≤ n := by omega
-  have hγnp : ∀ r : ℕ, γ + 1 ≠ -(r : ℂ) := not_neg_nat_of_re_pos (by simp; linarith)
+  have hγnp : ∀ r : ℕ, γ + 1 ≠ -(r : ℂ) := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hp (r : ℕ) : pochhammer (γ + 1) r ≠ 0 := pochhammer_ne_zero_of_not_neg_nat hγnp r
   have hpk (r : ℕ) : pochhammer (γ + k + 1) r ≠ 0 :=
     pochhammer_ne_zero_of_not_neg_nat
-        (not_neg_nat_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) k])) r
+        (Complex.ne_neg_natCast_of_re_pos (by simp; linarith [Nat.cast_nonneg (α := ℝ) k])) r
   have hf (r : ℕ) : (r.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr r.factorial_ne_zero
   have hlead := jacobi_leading_pochhammer_ne_zero hα hβ k
   have hshift : pochhammer (α + β + 2 * k + 2) j ≠ 0 := by
-    apply pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos ?_)
+    apply pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos ?_)
     simp only [add_re, mul_re, re_ofNat, im_ofNat, natCast_re, natCast_im, mul_zero, sub_zero]
     linarith [Nat.cast_nonneg (α := ℝ) k]
   have hγn : pochhammer (γ + 1) n = pochhammer (γ + 1) k * pochhammer (γ + k + 1) (n - k) := by
@@ -418,7 +431,7 @@ private lemma ultrasphericalPolynomial_coeff_recurrence {lam : ℂ} (hlam : 0 < 
       (n + 1) * gaussHypergeometricCoeff (-(n : ℂ)) (n + 2 * lam) (lam + 1 / 2) (k + 1) =
       -4 * (n + 1 + lam) * gaussHypergeometricCoeff (-(n + 1 : ℂ)) (n + 1 + 2 * lam)
         (lam + 1 / 2) k := by
-  have hc : ∀ j : ℕ, lam + 1 / 2 ≠ -j := not_neg_nat_of_re_pos (by
+  have hc : ∀ j : ℕ, lam + 1 / 2 ≠ -j := Complex.ne_neg_natCast_of_re_pos (by
     simp only [add_re, div_ofNat_re, one_re]; linarith)
   have hpk := pochhammer_ne_zero_of_not_neg_nat hc k
   have hf : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
@@ -463,7 +476,7 @@ theorem ultrasphericalPolynomial_div_at_one {lam : ℂ} (hlam : 0 < lam.re) (n :
     ultrasphericalPolynomial lam n x / ultrasphericalPolynomial lam n 1 =
       ₂F₁ (-(n : ℂ)) (n + 2 * lam) (lam + 1 / 2) ((1 - x) / 2) := by
   have hp : pochhammer (2 * lam) n ≠ 0 := pochhammer_ne_zero_of_not_neg_nat
-    (not_neg_nat_of_re_pos (by simpa using mul_pos (by norm_num : (0 : ℝ) < 2) hlam)) n
+    (Complex.ne_neg_natCast_of_re_pos (by simpa using mul_pos (by norm_num : (0 : ℝ) < 2) hlam)) n
   have hf : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
   simp only [ultrasphericalPolynomial, sub_self, zero_div, ordinaryHypergeometric_zero, mul_one]
   field_simp

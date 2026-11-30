@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Riemann
-public import Mathlib.LinearAlgebra.Pi
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Linear equivalences of Riemann solution spaces
@@ -18,6 +18,15 @@ The Gauss equivalence uses the operator identity for the cross-ratio and exponen
 gauge, along with Mathlib's congruence of derivatives on a neighborhood.
 Source: Kristensson, *Second Order Differential Equations*, Chapter 4,
 §§4.1–4.4, pp. 45–60; Chapter 5, §5.1, pp. 63–69; DLMF §15.11.
+
+## Main results
+
+* `exists_linearMap_bijOn_riemannSolutions_mobius`: Möbius pullback gives a complex-linear bijection
+  of Riemann solution spaces on any open domain avoiding the marked points and the coordinate pole
+* `exists_linearMap_bijOn_riemannNormalSolutions_gauge`: The normalized exponent gauge is a
+  complex-linear bijection, with inverse obtained by negating both gauge exponents
+* `exists_linearMap_bijOn_riemannSolutions_gauss`: Every finite-three-singularity Riemann equation
+  is linearly equivalent to the Gauss equation after the explicit cross-ratio and exponent gauge
 -/
 
 public noncomputable section

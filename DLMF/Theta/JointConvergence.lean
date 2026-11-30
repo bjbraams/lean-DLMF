@@ -5,18 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.Basic.Analytic
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import DLMF.Theta.Basic.Definitions
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Order.Filter.AtTopBot.Interval
 import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMF.Theta.Basic.Series
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Joint theta convergence and the angular heat equation
 
-Temme, *Special Functions* (1996), Chapter 12, equation (12.29), pages 324–325,
-synopsis TEM-12-11. The joint domain is the amplitude plane times the upper half-plane.
+Temme, *Special Functions* (1996), Chapter 12, equation (12.29), pages 324–325. The joint domain is
+the amplitude plane times the upper half-plane.
 The angular normalization gives the heat coefficient `-i*pi/4`.
 Joint analyticity uses Mathlib's joint theta derivative and TauCeti's
 `DifferentiableOn.analyticOnNhd_of_finiteDimensional`.
@@ -82,7 +82,7 @@ private lemma norm_half_theta_terms_le (n : ℕ) {z τ : ℂ} {R T : ℝ}
 
 /-- All four Fourier series converge locally uniformly in the amplitude and lattice
 parameter together. Powers of the nome are represented by their specified tau exponential.
-Temme (12.29), synopsis TEM-12-11. -/
+Temme (12.29). -/
 theorem tendstoLocallyUniformlyOn_jacobiThetaTau_series :
     TendstoLocallyUniformlyOn (fun N : ℕ => fun p : ℂ × ℂ =>
       ∑ n ∈ Finset.range N, 2 * (-1 : ℂ) ^ n *
@@ -189,7 +189,7 @@ theorem tendstoLocallyUniformlyOn_jacobiThetaTau_series :
 
 
 /-- The theta functions are jointly analytic on the amplitude plane times the upper
-half-plane. Temme (12.29), synopsis TEM-12-11. -/
+half-plane. Temme (12.29). -/
 theorem analyticOnNhd_jacobiThetaTau_joint (j : ℕ) :
     AnalyticOnNhd ℂ (fun p : ℂ × ℂ => jacobiThetaTau j p.1 p.2) {p | 0 < p.2.im} := by
   have hU : IsOpen {p : ℂ × ℂ | 0 < p.2.im} :=
@@ -327,7 +327,7 @@ private lemma shifted_theta_series_heat (a : ℝ) (c : ℤ → ℂ) (hc : ∀ n,
   ring
 
 /-- The tau derivative and the second angular-amplitude derivative satisfy the theta
-heat equation. Temme (12.29), synopsis TEM-12-11. -/
+heat equation. Temme (12.29). -/
 theorem deriv_jacobiThetaTau_tau (j : ℕ) (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
     deriv (jacobiThetaTau j z) τ =
       -I * π / 4 * iteratedDeriv 2 (fun w => jacobiThetaTau j w τ) z := by

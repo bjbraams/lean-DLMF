@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.SturmComparison
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.ODE.SturmComparison
 import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.RCLike.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
 
 /-!
 # Strict comparison of consecutive Sturm zero gaps

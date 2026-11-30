@@ -5,22 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # All-order smooth stationary phase in a Morse coordinate
 
-Olver, *Asymptotics and Special Functions*, Chapter 3, §14, pp. 103–104,
-synopsis O-3.16. The coefficient amplitude is the actual pullback `q(h(u))h'(u)`;
+Olver, *Asymptotics and Special Functions*, Chapter 3, §14, pp. 103–104.
+The coefficient amplitude is the actual pullback `q(h(u))h'(u)`;
 the finite-interval form explicitly includes both nonstationary endpoint series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory Complex Asymptotics Finset
 open scoped Topology ContDiff
@@ -28,7 +26,7 @@ open scoped Topology ContDiff
 namespace Asymptotics
 
 /-- All-order stationary phase for a smooth compactly supported amplitude, in an actual
-orientation-preserving Morse coordinate. Olver, Chapter 3, §14, synopsis O-3.16. -/
+orientation-preserving Morse coordinate. Olver, Chapter 3, §14. -/
 theorem hasAsymptoticExpansion_stationaryPhase_morse
     {p : ℝ → ℝ} {q : ℝ → ℂ} (hp : ContDiff ℝ ∞ p) (hq : ContDiff ℝ ∞ q)
     (hcompact : HasCompactSupport q) {t₀ δ σ : ℝ} (hδ : 0 < δ)
@@ -46,7 +44,7 @@ theorem hasAsymptoticExpansion_stationaryPhase_morse
   sorry
 
 /-- The finite-endpoint all-order expansion combines the stationary contribution with the
-explicit endpoint series. Olver, Chapter 3, §14, synopsis O-3.16. The derivative operator
+explicit endpoint series. Olver, Chapter 3, §14. The derivative operator
 in the endpoint coefficients is iterated on the actual amplitude. -/
 theorem isBigO_stationaryPhase_morse_sub_sums
     {a b t₀ δ σ : ℝ} (ht₀ : t₀ ∈ Ioo a b) (hδ : 0 < δ)

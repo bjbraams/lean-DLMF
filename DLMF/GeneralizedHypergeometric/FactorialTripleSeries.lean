@@ -6,22 +6,43 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.Basic.MultipleSeries
-public import Mathlib.Data.Fintype.Pi
+import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 /-!
 # Factorial triple sums as explicit multiple hypergeometric series
 
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
-§7.3, (7.55)–(7.59), synopsis RL-7.09. This is a purely algebraic
+§7.3, (7.55)–(7.59). This is a purely algebraic
 coefficient identification; it asserts no unverified nine-j phase formula.
 The natural parameter arrays express the regular zero-index factorial case.
+
+## Main results
+
+* `inSupport_iff`: The support inequalities are precisely the factorial-domain conditions,
+  Rao–Lakshminarayanan (7.55)–(7.59), RL-7.09
+* `factorialTerm_of_inSupport`: The factorial formula on its genuine finite support,
+  Rao–Lakshminarayanan (7.55)–(7.59)
+* `upper_def`: The upper-list formula of RL-7.09
+* `pairLower_def`: The pairwise lower-list formula of RL-7.09
+* `lower_def`: The individual lower-list formula of RL-7.09
+* `factorialTerm_zero_ne_zero`: The zero-index factorial is nonzero in the regular factorial domain,
+  Rao–Lakshminarayanan (7.55)–(7.59)
+* `factorialTerm_eq_zero_of_not_inSupport`: A factorial term vanishes outside its precise finite
+  support, Rao–Lakshminarayanan (7.55)–(7.59)
+* `factorialTerm_eq_mul_coefficient`: The factorial summand divided by its zero-index value is
+  exactly the stated multiple hypergeometric coefficient, Rao–Lakshminarayanan (7.55)–(7.59),
+  RL-7.09
+* `finite_support_factorialTerm`: The triple factorial summation has finite support,
+  Rao–Lakshminarayanan RL-7.09
+* `tsum_factorialTerm_eq_tripleHypergeometric`: The regular triple factorial sum is the explicitly
+  parametrized finite `F^(3)` value, Rao–Lakshminarayanan (7.55)–(7.59)
 -/
 
 public noncomputable section
 namespace DLMF.Hypergeometric.FactorialTripleSeries
 
 /-- The exact nonnegative factorial domain for the regular triple-sum term,
-Rao–Lakshminarayanan (7.44)–(7.59), synopsis RL-7.09. -/
+Rao–Lakshminarayanan (7.44)–(7.59). -/
 @[expose]
 def InSupport (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ) (m : Fin 3 → ℕ) : Prop :=
   m 0 ≤ X 0 ∧ m 0 ≤ X 3 ∧ m 0 ≤ X 4 ∧ m 1 ≤ Y 3 ∧ m 1 ≤ Y 4 ∧
@@ -35,7 +56,7 @@ theorem inSupport_iff (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ) (m : Fin 3 →
         m 2 ≤ Z 0 ∧ m 2 ≤ Z 2 ∧ m 2 ≤ Z 3 ∧ m 2 ≤ Z 4 ∧ m 1 + m 2 ≤ P 0 := Iff.rfl
 
 /-- The finite factorial summand, with value zero outside the exact support,
-Rao–Lakshminarayanan (7.44)–(7.59), synopsis RL-7.09. All subtractions
+Rao–Lakshminarayanan (7.44)–(7.59). All subtractions
 inside a factorial are performed only after the support guard. -/
 @[expose]
 def factorialTerm (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ) (m : Fin 3 → ℕ) : ℂ := by
@@ -54,7 +75,7 @@ def factorialTerm (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ) (m : Fin 3 → ℕ
   else 0
 
 /-- The factorial formula on its genuine finite support,
-Rao–Lakshminarayanan (7.55)–(7.59), synopsis RL-7.09. -/
+Rao–Lakshminarayanan (7.55)–(7.59). -/
 theorem factorialTerm_of_inSupport (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ)
     (m : Fin 3 → ℕ) (hm : InSupport X Y Z P m) :
     factorialTerm X Y Z P m =
@@ -72,7 +93,7 @@ theorem factorialTerm_of_inSupport (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ)
   simp only [factorialTerm, hm, ↓reduceIte]
 
 /-- The four individual-index upper parameters in each direction,
-Rao–Lakshminarayanan (7.55)–(7.59), synopsis RL-7.09. -/
+Rao–Lakshminarayanan (7.55)–(7.59). -/
 @[expose]
 def upper (X Y Z : Fin 5 → ℕ) : Fin 3 → Multiset ℂ :=
   ![{1 + (X 1 : ℂ), 1 + (X 2 : ℂ), -(X 3 : ℂ), -(X 4 : ℂ)},
@@ -80,7 +101,7 @@ def upper (X Y Z : Fin 5 → ℕ) : Fin 3 → Multiset ℂ :=
     {1 + (Z 1 : ℂ), -(Z 2 : ℂ), -(Z 3 : ℂ), -(Z 4 : ℂ)}]
 
 /-- The pairwise-index lower parameters, ordered as `x+y,y+z,z+x`,
-Rao–Lakshminarayanan (7.55)–(7.59), synopsis RL-7.09. -/
+Rao–Lakshminarayanan (7.55)–(7.59). -/
 @[expose]
 def pairLower (P : Fin 3 → ℕ) : Fin 3 → Multiset ℂ :=
   ![{1 + (P 1 : ℂ)}, {-(P 0 : ℂ)}, {1 + (P 2 : ℂ)}]
@@ -105,14 +126,14 @@ theorem lower_def (X Y Z : Fin 5 → ℕ) : lower X Y Z =
     ![{-(X 0 : ℂ)}, {1 + (Y 2 : ℂ)}, {-(Z 0 : ℂ)}] := rfl
 
 /-- The zero-index factorial is nonzero in the regular factorial domain,
-Rao–Lakshminarayanan (7.55)–(7.59), synopsis RL-7.09. -/
+Rao–Lakshminarayanan (7.55)–(7.59). -/
 theorem factorialTerm_zero_ne_zero (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ) :
     factorialTerm X Y Z P (fun _ => 0) ≠ 0 := by
   classical
   simp [factorialTerm, InSupport, Nat.factorial_ne_zero]
 
 /-- A factorial term vanishes outside its precise finite support,
-Rao–Lakshminarayanan (7.55)–(7.59), synopsis RL-7.09. -/
+Rao–Lakshminarayanan (7.55)–(7.59). -/
 theorem factorialTerm_eq_zero_of_not_inSupport (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ)
     (m : Fin 3 → ℕ) (hm : ¬ InSupport X Y Z P m) : factorialTerm X Y Z P m = 0 := by
   classical
@@ -145,7 +166,7 @@ theorem finite_support_factorialTerm (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ)
   · exact hs.2.2.2.2.2.2.2.1
 
 /-- The regular triple factorial sum is the explicitly parametrized finite `F^(3)` value,
-Rao–Lakshminarayanan (7.55)–(7.59), synopsis RL-7.09. -/
+Rao–Lakshminarayanan (7.55)–(7.59). -/
 theorem tsum_factorialTerm_eq_tripleHypergeometric (X Y Z : Fin 5 → ℕ) (P : Fin 3 → ℕ) :
     (∑' m : Fin 3 → ℕ, factorialTerm X Y Z P m) =
       factorialTerm X Y Z P (fun _ => 0) *

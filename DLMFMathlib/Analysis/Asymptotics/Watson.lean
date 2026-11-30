@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Watson's lemma
@@ -34,7 +35,7 @@ any power of `z`.
   `re μ > 0`, and coefficients in a complex normed space.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

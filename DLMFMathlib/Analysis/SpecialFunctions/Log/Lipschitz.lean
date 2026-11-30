@@ -8,9 +8,8 @@ module
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
-import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Lipschitz and perturbation bounds for logarithms

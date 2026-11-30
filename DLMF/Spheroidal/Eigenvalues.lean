@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Spheroidal.FerrersProperties
-public import DLMF.Spheroidal.Angular
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
+public import DLMF.Spheroidal.Basic.Ferrers
+public import DLMF.Core.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Spheroidal.Angular.FirstKind
+import DLMF.Spheroidal.Existence
 
 /-!
 # Eigenvalues of the spheroidal equation (DLMF §30.3, §30.9)
@@ -184,7 +187,7 @@ theorem hasSum_spheroidalEigenvalueCoeff {n m : ℕ} (hmn : m ≤ n) :
   have hmem : t ∈ Metric.eball (0 : ℝ) r := by
     rw [Metric.mem_eball, edist_zero_right]
     refine lt_of_le_of_lt ?_ hρr
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal ht.le
   have h := hr.hasSum hmem
   simp only [zero_add, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul] at h
@@ -233,9 +236,10 @@ theorem spheroidalEigenvalueCoeff_three {n m : ℕ} (hmn : m ≤ n) :
 /-- **`ℓ_8 = 2(4m²-1)²A + B/16 + C/8 + D/2`** (DLMF 30.3.11, with `A, B, C, D` from 30.3.12). -/
 @[dlmf 30.3.E11, dlmf 30.3.E12]
 theorem spheroidalEigenvalueCoeff_four {n m : ℕ} (hmn : m ≤ n) :
-    spheroidalEigenvalueCoeff n m 4 = 2 * (4 * (m : ℝ) ^ 2 - 1) ^ 2 * spheroidalEigenvalueAuxA n m +
-      spheroidalEigenvalueAuxB n m / 16 + spheroidalEigenvalueAuxC n m / 8 +
-          spheroidalEigenvalueAuxD n m / 2 := by
+    spheroidalEigenvalueCoeff n m 4 =
+      2 * (4 * (m : ℝ) ^ 2 - 1) ^ 2 * spheroidalEigenvalueCoeffFourA n m +
+        spheroidalEigenvalueCoeffFourB n m / 16 + spheroidalEigenvalueCoeffFourC n m / 8 +
+          spheroidalEigenvalueCoeffFourD n m / 2 := by
   sorry
 
 /-! ### §30.9 Asymptotic expansions of the eigenvalues -/

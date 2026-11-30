@@ -5,13 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Polylog.LogarithmicExpansion
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import DLMF.Zeta.Basic.Polylog
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.Polylog.LogarithmicExpansion
 import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 import TauCeti.Analysis.SpecialFunctions.Polylogarithm.RadialIntegrand
+import TauCeti.MeasureTheory.Integral.RpowLaplace
+import DLMF.Zeta.Basic.PolylogProperties
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Polylogarithm order analyticity and the combined logarithmic limit
@@ -22,6 +26,17 @@ joint holomorphy to all complex orders. The combined Gamma and zeta expression
 has the polylogarithm value at positive integral order. The Mellin proof uses
 TauCeti's compact lower bound on the kernel denominator and finite-dimensional
 holomorphy theorem. See Olver, *Asymptotics and Special Functions*, Chapter 8, §7.
+
+## Main results
+
+* `differentiable_polylog_order`: `Li_s(z)` is entire in `s`.
+* `tendsto_polylog_logarithmic_expression_nat`: the removable value of the logarithmic
+  expression at positive integer orders.
+
+## Upstream results
+
+The integrability of the Gamma kernel `x^{σ-1} e^{-βx}` on `(0, ∞)` is
+`TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi` (`TauCeti.MeasureTheory.Integral.RpowLaplace`).
 -/
 
 public noncomputable section
@@ -96,8 +111,8 @@ private theorem differentiableOn_polylogMellinIntegral :
         exact Complex.continuous_re.continuousAt.preimage_mem_nhds
           (isOpen_Ioo.mem_nhds hpAB)
       · exact Metric.closedBall_mem_nhds _ (half_pos hr)
-    · have hA' := integrableOn_rpow_mul_exp_neg hA (show 0 < (1 : ℝ) from one_pos)
-      have hB' := integrableOn_rpow_mul_exp_neg hB (show 0 < (1 : ℝ) from one_pos)
+    · have hA' := TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi hA (show 0 < (1 : ℝ) from one_pos)
+      have hB' := TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi hB (show 0 < (1 : ℝ) from one_pos)
       simpa only [IntegrableOn, one_mul, Pi.add_apply] using (hA'.add hB').div_const c
     · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
       intro w hw

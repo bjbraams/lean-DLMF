@@ -5,9 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.ScalarSeries
-public import DLMF.Hypergeometric.Continuation
-public import DLMF.Gamma.Pochhammer
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMFMathlib.Analysis.Complex.ScalarSeries
+import DLMF.Hypergeometric.Continuation
+import DLMF.Gamma.Pochhammer
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # The Pfaff–Saalschütz summation (Duverney Ex. 4.9; DLMF 16.4.3)

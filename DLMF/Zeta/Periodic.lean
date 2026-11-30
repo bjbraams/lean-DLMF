@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Polylog
-public import DLMF.Zeta.DirichletTest
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.DirichletTest
 
 /-!
 # The periodic zeta function (DLMF §25.13)

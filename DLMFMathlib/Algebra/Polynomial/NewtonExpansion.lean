@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Algebra.Polynomial.FiniteDifference
-public import DLMFMathlib.RingTheory.Binomial
 public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.RingTheory.Binomial
 
 /-!
 # Newton's finite expansion in binomial polynomials
@@ -17,14 +16,14 @@ as in Duverney, *An Introduction to Hypergeometric Functions*, Exercise 3.18,
 equation (3.65). The coefficients are the iterated forward differences at zero.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 
 namespace Polynomial
 
 /-- Newton's binomial expansion for a polynomial over a field of characteristic zero.
-Duverney Chapter 3, Exercise 3.18, (3.65), synopsis DU-3.20. -/
+Duverney Chapter 3, Exercise 3.18, (3.65). -/
 theorem eval_eq_sum_fwdDiff_mul_choose {K : Type*} [Field K] [CharZero K]
     (P : K[X]) {N : ℕ} (hP : P.natDegree ≤ N) (x : K) :
     P.eval x = ∑ k ∈ range (N + 1),

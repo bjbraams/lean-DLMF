@@ -5,9 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.IntegralTools.Orthogonality
-public import ToMathlib.Analysis.SpecialFunctions.Pow
+public import DLMF.Legendre.Basic.Associated
+public import DLMF.Core.Basic
 import DLMF.Core.ImproperIntegrals
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.Associated.BoundaryAndConnections
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Integer
+import DLMF.Legendre.SecondKind
+import DLMF.Legendre.FirstKindProperties
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.Hypergeometric.IntegralRepresentations
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Fractional Legendre integrals and infinite Laplace moments
@@ -147,6 +157,10 @@ theorem LaplaceIntegrals.olverQ_order_deriv (ν μ : ℂ) {z : ℂ} (hz : z-1 �
 noncomputable def LaplaceIntegrals.primitive (ν : ℂ) (k : ℕ) (z : ℂ) : ℂ :=
   legendreBranchPower k z * associatedQ ν (-k) z
 
+/-- The defining equation of `primitive`. -/
+theorem LaplaceIntegrals.primitive_def (ν : ℂ) (k : ℕ) (z : ℂ) :
+    primitive ν k z = legendreBranchPower k z * associatedQ ν (-k) z := rfl
+
 /-- `g_0 = Q_ν`. -/
 theorem LaplaceIntegrals.primitive_zero (ν z : ℂ) : LaplaceIntegrals.primitive ν 0 z =
     associatedQ ν 0 z := by
@@ -274,7 +288,8 @@ theorem LaplaceIntegrals.hasIntegralAtTop_primitive (ν : ℂ) (j : ℕ) (hj : (
   exact (hFTC R hR).symm
 
 /-- Iterated tails of `Q_ν`. -/
-theorem LaplaceIntegrals.iterate_Q (ν : ℂ) (k : ℕ) (hk : (k:ℝ)-1 < ν.re) {x : ℝ} (hx : 1 < x) :
+theorem LaplaceIntegrals.iterate_improperAtTop_associatedQ (ν : ℂ) (k : ℕ) (hk : (k:ℝ)-1 < ν.re)
+    {x : ℝ} (hx : 1 < x) :
     ((fun f : ℝ → ℂ => fun x => improperAtTop f x)^[k]) (fun x : ℝ => associatedQ ν 0 x) x =
       (-1)^k * LaplaceIntegrals.primitive ν k x := by
   induction k generalizing x with
@@ -372,6 +387,12 @@ theorem LaplaceIntegrals.laplace_pos {x : ℝ} (hx : 1 < x) (θ : ℝ) :
 noncomputable def LaplaceIntegrals.fourierMoment (ν : ℂ) (x : ℝ) (m : ℕ) : ℂ :=
   ∫ θ : ℝ in (0:ℝ)..π, (((x + Real.sqrt (x^2-1) * Real.cos θ : ℝ)) : ℂ)^ν * Real.cos (m*θ)
 
+/-- The defining equation of `fourierMoment`. -/
+theorem LaplaceIntegrals.fourierMoment_def (ν : ℂ) (x : ℝ) (m : ℕ) :
+    fourierMoment ν x m =
+      ∫ θ : ℝ in (0:ℝ)..π, (((x + Real.sqrt (x^2-1) * Real.cos θ : ℝ)) : ℂ)^ν * Real.cos (m*θ) :=
+  rfl
+
 /-- Continuity of the integrand of `LaplaceIntegrals.fourierMoment`. -/
 theorem LaplaceIntegrals.continuous_fourierMoment (ν : ℂ) {x : ℝ} (hx : 1 < x) (c : ℝ) :
     Continuous fun θ : ℝ => (((x + Real.sqrt (x^2-1) * Real.cos θ : ℝ)) : ℂ)^ν *
@@ -449,6 +470,10 @@ theorem LaplaceIntegrals.fourierMoment_recurrence (ν : ℂ) {x : ℝ} (hx : 1 <
 /-- The Heine kernel `W(t) = x + √(x²-1) cosh t`. -/
 @[expose]
 noncomputable def LaplaceIntegrals.heineKernel (x t : ℝ) : ℝ := x + Real.sqrt (x^2-1) * Real.cosh t
+
+/-- The defining equation of `heineKernel`. -/
+theorem LaplaceIntegrals.heineKernel_def (x t : ℝ) :
+    heineKernel x t = x + Real.sqrt (x^2-1) * Real.cosh t := rfl
 
 /-- Positivity of the Heine kernel. -/
 theorem LaplaceIntegrals.heineKernel_pos {x : ℝ} (hx : 1 < x) (t : ℝ) : 0 <

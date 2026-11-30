@@ -25,6 +25,8 @@ public import Mathlib.NumberTheory.LSeries.Dirichlet
 public import Mathlib.NumberTheory.ZetaValues
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import DLMFMathlib.RingTheory.Binomial
+import Mathlib.Analysis.PSeriesComplex
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # The Riemann zeta function: definition and expansions (DLMF §§25.1–25.2)
@@ -474,8 +476,19 @@ noncomputable def eulerMaclaurinZetaRHS (N n : ℕ) (s : ℂ) : ℂ :=
     Ring.choose (s + 2 * n) (2 * n + 1) *
       ∫ x in Ioi (N : ℝ), (periodicBernoulli (2 * n + 1) x : ℂ) / (x : ℂ) ^ (s + 2 * n + 1)
 
-/-- Identity under the stated parameter and domain assumptions: `eulerMaclaurinZetaRHS N (n + 1) s =
-eulerMaclaurinZetaRHS N n s`. -/
+/-- The defining formula of `eulerMaclaurinZetaRHS`. -/
+theorem eulerMaclaurinZetaRHS_def (N n : ℕ) (s : ℂ) :
+    eulerMaclaurinZetaRHS N n s =
+    ∑ k ∈ Finset.Icc (1 : ℕ) N, 1 / (k : ℂ) ^ s + (N : ℂ) ^ (1 - s) / (s - 1) -
+        1 / 2 * (N : ℂ) ^ (-s) +
+        ∑ k ∈ Finset.Icc (1 : ℕ) n, Ring.choose (s + 2 * k - 2) (2 * k - 1) *
+          ((bernoulli (2 * k) : ℂ) / (2 * k)) * (N : ℂ) ^ (1 - s - 2 * k) -
+        Ring.choose (s + 2 * n) (2 * n + 1) *
+          ∫ x in Ioi (N : ℝ), (periodicBernoulli (2 * n + 1) x : ℂ) / (x : ℂ) ^ (s + 2 * n + 1) :=
+  rfl
+
+/-- Raising the order `n` of the Euler–Maclaurin right-hand side of 25.2.9 does not change its
+value, for `N ≥ 1` and `Re s > -2n`. -/
 private lemma eulerMaclaurinZetaRHS_succ {s : ℂ} {n N : ℕ} (hN : 1 ≤ N) (hs : -(2 * n : ℝ) < s.re) :
     eulerMaclaurinZetaRHS N (n + 1) s = eulerMaclaurinZetaRHS N n s := by
   have h := choose_mul_integral_periodicBernoulli_double_step hN hs
@@ -490,15 +503,15 @@ private lemma eulerMaclaurinZetaRHS_succ {s : ℂ} {n N : ℕ} (hN : 1 ≤ N) (h
   rw [e1, e3, e2, e4, e5]
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`riemannZeta s = eulerMaclaurinZetaRHS N n s`. -/
+/-- For `Re s > 1` and `N ≥ 1`, `ζ(s)` equals the Euler–Maclaurin right-hand side of 25.2.9 of
+every order `n`. -/
 private lemma riemannZeta_eq_eulerMaclaurinZetaRHS_of_one_lt_re {s : ℂ} (hs : 1 < s.re) {N : ℕ}
     (hN : 1 ≤ N) (n : ℕ) :
     riemannZeta s = eulerMaclaurinZetaRHS N n s := by
   induction n with
   | zero =>
     rw [riemannZeta_eq_sum_add_integral_periodicBernoulli_one hs hN, eulerMaclaurinZetaRHS]
-    simp [Ring.choose_one_right]
+    simp
   | succ n ih =>
     rw [eulerMaclaurinZetaRHS_succ hN (by have : (0 : ℝ) ≤ n := n.cast_nonneg; linarith), ih]
 

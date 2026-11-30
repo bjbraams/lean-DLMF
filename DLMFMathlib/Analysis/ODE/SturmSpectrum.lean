@@ -5,11 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.ODE.Gronwall
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Calculus.Deriv.Star
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
-public import DLMFMathlib.Analysis.ODE.SturmCount
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Calculus.Deriv.Star
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import DLMFMathlib.Analysis.ODE.SturmCount
 
 /-!
 # Eigenvalues of regular Sturm–Liouville boundary problems on `[0, L]`
@@ -40,7 +44,7 @@ separated boundary conditions, used for the Mathieu eigenvalues `a_n(q)`, `b_n(q
 * `conj_eq_of_linear_ode`: a solution of a real linear equation with real data is real.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology Real
 

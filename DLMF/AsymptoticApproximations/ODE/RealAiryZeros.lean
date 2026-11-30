@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.ODE.RealAiryPerturbation
 public import DLMF.Airy.Zeros.RealAndAi
+public import DLMF.AsymptoticApproximations.ODE.AiryEnvelopes
 
 /-!
 # Quantitative zeros of real Airy perturbations

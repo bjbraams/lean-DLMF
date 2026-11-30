@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BilateralContinuity
-public import DLMFMathlib.Analysis.Normed.Group.TanneryRatio
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QHypergeometric.BilateralContinuity
+import DLMFMathlib.Analysis.Normed.Group.TanneryRatio
+import DLMF.QHypergeometric.BilateralGaussianTransformation
+import DLMFMathlib.Topology.Algebra.InfiniteSum.Int
+import DLMF.QHypergeometric.FiniteBilateralTransformations
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Bilateral continuity at a zero lower parameter

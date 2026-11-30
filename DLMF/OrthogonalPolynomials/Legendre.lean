@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Integrals
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.OrthogonalPolynomials.Integrals.GegenbauerAndLegendre
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.Bessel.Theorems
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Legendre polynomials: bounds and expansions (Temme §§6.8–6.9.1)
@@ -202,6 +210,10 @@ theorem continuous_legendrePolynomialP_ofReal (n : ℕ) : Continuous fun x : ℝ
 def legendreCoeff (f : ℝ → ℂ) (n : ℕ) : ℂ :=
   (n + 1 / 2) * ∫ x : ℝ in (-1 : ℝ)..1, f x * legendrePolynomialP n x
 
+/-- `legendreCoeff` unfolds to its defining formula. -/
+theorem legendreCoeff_def (f : ℝ → ℂ) (n : ℕ) :
+    legendreCoeff f n = (n + 1 / 2) * ∫ x : ℝ in (-1 : ℝ)..1, f x * legendrePolynomialP n x := rfl
+
 /-- `∫_{-1}^1 f P_n = 2/(2n+1) · c_n(f)`, by definition of the Legendre coefficient. -/
 theorem integral_mul_legendrePolynomialP_eq (f : ℝ → ℂ) (n : ℕ) :
     ∫ x : ℝ in (-1 : ℝ)..1, f x * legendrePolynomialP n x = 2 / (2 * n + 1) *
@@ -382,6 +394,10 @@ theorem sum_legendreCoeff_sq_le {f : ℝ → ℂ} (hf : ContinuousOn f (Icc (-1)
 /-- The rotated Laplace integrand `u(ψ) = 1 - κ sin²(ψ/2)`, `κ = 2i sin θ e^{-iθ}`. -/
 @[expose]
 def laplaceKappa (θ : ℝ) : ℂ := 2 * Real.sin θ ^ 2 + 2 * I * Real.sin θ * Real.cos θ
+
+/-- `laplaceKappa` unfolds to its defining formula. -/
+theorem laplaceKappa_def (θ : ℝ) :
+    laplaceKappa θ = 2 * Real.sin θ ^ 2 + 2 * I * Real.sin θ * Real.cos θ := rfl
 
 /-- `cos θ + i sin θ cos ψ = e^{iθ} (1 - κ(θ) sin²(ψ/2))`. -/
 theorem laplace_integrand_eq (θ ψ : ℝ) :
@@ -867,7 +883,7 @@ theorem ultrasphericalPolynomial_bessel_generating_function {lam : ℝ} (hlam : 
   set A : ℂ := Gamma (lam + 1 / 2 : ℂ) / (Real.sqrt Real.pi * Gamma (lam : ℂ)) with hA
   set g : ℝ → ℂ := fun t => (Real.cos θ : ℂ) + I * Real.sin θ * Real.cos t with hg
   have hρi : IntervalIntegrable ρ volume 0 π := by
-    have h := (integral_sin_rpow_aux hlam).1
+    have h := (integral_sin_rpow_two_mul_sub_one hlam).1
     have h' : IntervalIntegrable (fun t => ((Real.sin t ^ (2 * lam - 1) : ℝ) : ℂ)) volume 0 π :=
       ⟨h.1.ofReal, h.2.ofReal⟩
     simpa [ρ, Real.rpow_eq_pow] using h'

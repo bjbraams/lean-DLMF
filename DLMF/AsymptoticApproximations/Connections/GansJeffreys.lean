@@ -5,14 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.ODE.RealAiryPerturbation
-public import DLMFMathlib.Analysis.Complex.AmplitudePhaseError
+public import DLMF.AsymptoticApproximations.ODE.AiryEnvelopes
 
 /-!
 # The real one-turning-point connection with explicit control
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §7,
-pp. 491–494, synopsis O-13.04. This is the canonical Airy-coordinate equation;
+pp. 491–494. This is the canonical Airy-coordinate equation;
 the original f,g form follows by the exact real turning-point substitution.
 The cosine boundary condition fixes its solution, while a growing equivalent
 at the other end does not determine an added recessive component.
@@ -35,9 +34,14 @@ theorem errorConstant_def : errorConstant =
     16 * (1 + Real.pi * AiryEnvelope.modulus 0 * AiryEnvelope.derivativeModulus 0) *
       (1 + AiryEnvelope.errorConstant + AiryEnvelope.errorConstant⁻¹) := rfl
 
-/-- The same right-recessive solution has the amplitude-two oscillatory
-connection, and the specified left cosine solution has the corresponding growing
-coefficient. All errors share the actual weighted L1 control and are O(1/u).
+/-- The Gans–Jeffreys connection formulas for `w'' = (u²x + ψ(x)) w` with continuous `ψ` and
+`∫ |ψ(x)| |x|^{-1/2} dx < ∞`: for every `u > 0` there are solutions `R_u` (recessive as
+`x → +∞`, `R_u(x) ~ x^{-1/4} e^{-2ux^{3/2}/3}`) and `C_u` (with
+`C_u(x) ~ |x|^{-1/4} cos(2u|x|^{3/2}/3 + π/4)` as `x → -∞`), such that as `x → -∞`,
+`|x|^{1/4} R_u(x) - 2(A_u sin(…) + B_u cos(…)) → 0` and as `x → +∞`
+`C_u(x) x^{1/4} e^{-2ux^{3/2}/3} → A_u`, with `|A_u - 1 + i B_u| ≤ c (e^{cV/u} - 1)`, where
+`c = errorConstant` and `V = ∫ |ψ(x)| |x|^{-1/2} dx`; hence `A_u - 1` and `B_u` are `O(1/u)` as
+`u → ∞`.
 Olver, Chapter 13, §7, pp. 491–494. -/
 theorem exists_recessive_cosine_connection {ψ : ℝ → ℝ} (hψ : Continuous ψ)
     (hi : Integrable (fun x : ℝ => |ψ x| / Real.sqrt |x|)) :

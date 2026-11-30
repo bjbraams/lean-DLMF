@@ -6,9 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Analytic.Order
-public import Mathlib.Topology.Connected.TotallyDisconnected
-public import TauCeti.Analysis.Complex.Conformal.Rouche
-public import TauCeti.Analysis.Normed.Module.FilledHull
+public import TauCeti.Topology.FilledHull
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import TauCeti.Analysis.Complex.Conformal.Rouche
+import TauCeti.Analysis.Normed.Module.FilledHull
 
 /-!
 # Rouché's theorem for the filled hull of a compact set
@@ -31,7 +32,7 @@ deformation `f + t g`, `0 ≤ t ≤ 1`, never vanishes on `C`.
 * `Complex.rouche_filledHull`: Rouché's theorem for `K \ C`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Metric TauCeti
 open scoped Topology

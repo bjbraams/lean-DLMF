@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.JacobiODE
+public import DLMF.JacobiElliptic.Basic.Definitions
+import DLMF.JacobiElliptic.JacobiODE
+import DLMF.JacobiElliptic.SpecialValues.DerivativesAndResidues
+import DLMF.JacobiElliptic.SpecialValues.SpecialDerivatives
+import DLMF.JacobiElliptic.SpecialValues.ThetaValues
+import DLMF.JacobiElliptic.Derivatives.ThetaWronskians
+import Carlson.Elliptic.Addition
 
 /-!
 # Moduli outside the interval `[0, 1]` (DLMF §22.17)
@@ -138,6 +144,10 @@ DLMF 22.17(i): either value of the square root can be chosen). -/
 @[expose,
   dlmf 22.17.E5]
 def jacobiImagModulusk (k : ℂ) : ℂ := k / (1 + k ^ 2) ^ (1 / 2 : ℂ)
+
+/-- The defining equation of `jacobiImagModulusk`. -/
+theorem jacobiImagModulusk_def (k : ℂ) :
+    jacobiImagModulusk k = k / (1 + k ^ 2) ^ (1 / 2 : ℂ) := rfl
 
 /-- DLMF 22.17.6–22.17.8 jointly (imaginary modulus). -/
 private lemma jacobiSnCnDnk_I_mul {k : ℂ} (hk : I * k ∈ jacobiModulusDomain)

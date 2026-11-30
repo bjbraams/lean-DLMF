@@ -8,8 +8,10 @@ module
 
 public import DLMF.Combinatorics.Basic
 public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import TauCeti.Combinatorics.NoncrossingPartition.Narayana
+public import TauCeti.Combinatorics.NoncrossingPartition.Basic
+import TauCeti.Combinatorics.NoncrossingPartition.Narayana
 import TauCeti.Algebra.BigOperators.Finset.Range
+import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
 # Lattice paths counted by their peaks

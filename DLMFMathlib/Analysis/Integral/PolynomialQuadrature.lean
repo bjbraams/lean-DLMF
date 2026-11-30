@@ -5,15 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.Topology.ContinuousMap.Polynomial
-public import Mathlib.Topology.UniformSpace.UniformConvergence
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Topology.UniformSpace.Ascoli
 import Mathlib.Topology.MetricSpace.UniformConvergence
-import Mathlib.Tactic
 
 /-!
 # Convergence of positive polynomial quadrature rules

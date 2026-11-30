@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.CutPlane
-public import Mathlib.GroupTheory.Perm.Fin
-public import Mathlib.LinearAlgebra.Matrix.Notation
+public import DLMF.Hypergeometric.Basic.GaussEquation
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
 
 /-!
 # The finite algorithm for Kummer's twenty-four expressions
@@ -18,6 +17,20 @@ resulting formulas use the canonical continued regularized Gauss function.
 The number twenty-four counts symbolic expressions, not distinct solutions.
 Source: Kristensson, *Second Order Differential Equations*, Chapter 5,
 Theorem 5.2, pp. 73–76; DLMF §15.10(ii).
+
+## Main results
+
+* `exponents_def`: The defining three exponent pairs
+* `coordinate_def`: The six defining coordinate cases
+* `selectedExponent_def`: The defining binary exponent choice
+* `parameters_def`: The explicit transformed-parameter algorithm
+* `gauge_def`: The defining two powers of the gauge
+* `solution_def`: The defining continued Gauss expression
+* `card_indices`: There are twenty-four symbolic indices: six permutations and four exponent choices
+* `gaussOperator_solution`: Every expression in the finite algorithm solves the original Gauss
+  equation on its common analytic branch domain
+* `solution_eq_ordinary`: Inside the transformed series disc and at an admissible lower parameter,
+  the regularized expression is exactly the ordinary expression divided by Gamma(C)
 -/
 
 public noncomputable section

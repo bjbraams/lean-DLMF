@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Painleve.Basic.Solutions
-public import DLMF.Airy.Framework
-public import DLMF.Painleve.FreudWeight
+public import DLMF.Airy.Basic.ModulusPhase
+import DLMF.Painleve.FreudWeight
 
 /-!
 # Combinatorics and orthogonal polynomials (DLMF §32.14, §32.15)

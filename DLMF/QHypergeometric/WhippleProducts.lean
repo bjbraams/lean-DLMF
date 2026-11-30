@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BasicSummations.Heine
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QHypergeometric.BasicSummations.Heine.Transformations
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Product recurrence for the terminating q-Whipple sum
@@ -27,11 +29,22 @@ def shiftedProduct (z q : ℂ) (n : ℕ) : ℂ :=
   qPochhammerInf (z * q ^ (-(n : ℤ))) (q ^ 2) *
     qPochhammerInf (z * q ^ (n + 1)) (q ^ 2)
 
+/-- The defining formula of `shiftedProduct`. -/
+theorem shiftedProduct_def (z q : ℂ) (n : ℕ) :
+    shiftedProduct z q n = qPochhammerInf (z * q ^ (-(n : ℤ))) (q ^ 2) *
+        qPochhammerInf (z * q ^ (n + 1)) (q ^ 2) := rfl
+
 /-- The q-Whipple product value, including all removable zeros of its upper products. -/
 @[expose]
 def productValue (e x q : ℂ) (n : ℕ) : ℂ :=
   q ^ ((n + 1).choose 2) * shiftedProduct e q n * shiftedProduct (x * q / e) q n /
     (qPochhammerInf e q * qPochhammerInf (x * q / e) q)
+
+/-- The defining formula of `productValue`. -/
+theorem productValue_def (e x q : ℂ) (n : ℕ) :
+    productValue e x q n =
+      q ^ ((n + 1).choose 2) * shiftedProduct e q n * shiftedProduct (x * q / e) q n /
+          (qPochhammerInf e q * qPochhammerInf (x * q / e) q) := rfl
 
 /-- The paired products shift by two in the truncation parameter. -/
 lemma shiftedProduct_contiguous {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) (z : ℂ) (n : ℕ) :

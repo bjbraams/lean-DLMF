@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Sturm comparison and separation theorems
@@ -42,6 +43,11 @@ variable {p q q₁ q₂ u u' v v' y y' : ℝ → ℝ} {a b : ℝ}
 /-- The Wronskian `p (u' v - u v')` of the equations `(p y')' + q y = 0`. -/
 def sturmWronskian (p u u' v v' : ℝ → ℝ) (x : ℝ) : ℝ :=
   p x * (u' x * v x - u x * v' x)
+
+/-- The defining formula of `sturmWronskian`. -/
+theorem sturmWronskian_def (p u u' v v' : ℝ → ℝ) (x : ℝ) :
+    sturmWronskian p u u' v v' x = p x * (u' x * v x - u x * v' x) := by
+  unfold sturmWronskian; rfl
 
 /-- At `x`, the function `(sturmWronskian p u u' v v')` has derivative `((q₂ x - q₁ x) * u x * v
 x)`. -/
@@ -105,16 +111,14 @@ theorem neg_solution (hu : ∀ x ∈ Icc a b, HasDerivAt u (u' x) x)
     ring
   · ring
 
-/-- Identity under the stated parameter and domain assumptions: `sturmWronskian p (fun t => -u t)
-(fun t => -u' t) v v' x = -sturmWronskian p u u' v v' x`. -/
+/-- Negating the first solution negates the Sturm Wronskian. -/
 theorem sturmWronskian_neg_left (x : ℝ) :
     sturmWronskian p (fun t => -u t) (fun t => -u' t) v v' x =
       -sturmWronskian p u u' v v' x := by
   simp only [sturmWronskian]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `sturmWronskian p u u' (fun t =>
--v t) (fun t => -v' t) x = -sturmWronskian p u u' v v' x`. -/
+/-- Negating the second solution negates the Sturm Wronskian. -/
 theorem sturmWronskian_neg_right (x : ℝ) :
     sturmWronskian p u u' (fun t => -v t) (fun t => -v' t) x =
       -sturmWronskian p u u' v v' x := by

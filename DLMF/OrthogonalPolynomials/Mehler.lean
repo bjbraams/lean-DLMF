@@ -5,32 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.ScalarSeries
-public import DLMF.OrthogonalPolynomials.Classical
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Data.Nat.Choose.Multinomial
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.ScalarSeries
 import Mathlib.Tactic.Basify
 import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.Inclusion.Extension.Core.Core
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
+import DLMFMathlib.Analysis.Complex.ScalarSeries
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import Mathlib.Analysis.Complex.TaylorSeries
 
 /-!
 # Mehler's Hermite kernel
@@ -71,6 +52,12 @@ namespace DLMF.OrthogonalPolynomials.Mehler
 def kernel (x y z : ℂ) : ℂ :=
   (1 - z ^ 2) ^ (-1 / 2 : ℂ) * exp ((2 * x * y * z - (x ^ 2 + y ^ 2) * z ^ 2) / (1 - z ^ 2))
 
+/-- `kernel` unfolds to its defining formula. -/
+theorem kernel_def (x y z : ℂ) :
+    kernel x y z =
+      (1 - z ^ 2) ^ (-1 / 2 : ℂ) * exp ((2 * x * y * z - (x ^ 2 + y ^ 2) * z ^ 2) / (1 - z ^ 2)) :=
+  rfl
+
 /-- The denominator stays in the right half-plane on the unit disk. -/
 theorem re_den_pos {z : ℂ} (hz : ‖z‖ < 1) : 0 < (1 - z ^ 2).re := by
   have h : ‖z ^ 2‖ < 1 := by rw [norm_pow]; nlinarith [norm_nonneg z]
@@ -106,15 +93,23 @@ theorem hasDerivAt_kernel (x y : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
 
 /-- The recurrence for Taylor coefficients of the Mehler equation. -/
 @[expose]
-def Rec (x y : ℂ) (c : ℕ → ℂ) (n : ℕ) : Prop :=
+def IsTaylorRecurrence (x y : ℂ) (c : ℕ → ℂ) (n : ℕ) : Prop :=
   (n + 1 : ℂ) * c (n + 1) = 2 * x * y * c n +
     (if 1 ≤ n then (2 * n - 1 - 2 * (x ^ 2 + y ^ 2)) * c (n - 1) else 0) +
     (if 2 ≤ n then 2 * x * y * c (n - 2) else 0) -
     (if 3 ≤ n then (n - 2 : ℂ) * c (n - 3) else 0)
 
+/-- The defining condition of `IsTaylorRecurrence`. -/
+theorem isTaylorRecurrence_iff (x y : ℂ) (c : ℕ → ℂ) (n : ℕ) :
+    IsTaylorRecurrence x y c n ↔
+      (n + 1 : ℂ) * c (n + 1) = 2 * x * y * c n +
+          (if 1 ≤ n then (2 * n - 1 - 2 * (x ^ 2 + y ^ 2)) * c (n - 1) else 0) +
+          (if 2 ≤ n then 2 * x * y * c (n - 2) else 0) -
+          (if 3 ≤ n then (n - 2 : ℂ) * c (n - 3) else 0) := Iff.rfl
+
 /-- The Mehler coefficient recurrence and the constant coefficient determine the sequence. -/
 theorem rec_unique {x y : ℂ} {c d : ℕ → ℂ} (h0 : c 0 = d 0)
-    (hc : ∀ n, Rec x y c n) (hd : ∀ n, Rec x y d n) : c = d := by
+    (hc : ∀ n, IsTaylorRecurrence x y c n) (hd : ∀ n, IsTaylorRecurrence x y d n) : c = d := by
   funext n
   induction n using Nat.strong_induction_on with
   | ind n ih =>
@@ -132,14 +127,14 @@ theorem rec_unique {x y : ℂ} {c d : ℕ → ℂ} (h0 : c 0 = d 0)
           (if 3 ≤ n then (n - 2 : ℂ) * d (n - 3) else 0) := by
         split_ifs <;> simp [hprev (n - 3) (by omega)]
       have he := hc n
-      dsimp only [Rec] at he
+      dsimp only [IsTaylorRecurrence] at he
       rw [hprev n le_rfl, h1, h2, h3] at he
       exact mul_left_cancel₀ (show (n + 1 : ℂ) ≠ 0 by exact_mod_cast Nat.succ_ne_zero n)
         (he.trans (hd n).symm)
 
 /-- Holomorphy of the kernel supplies a convergent sequence satisfying the recurrence. -/
 theorem exists_coefficients (x y : ℂ) :
-    ∃ c : ℕ → ℂ, c 0 = 1 ∧ (∀ n, Rec x y c n) ∧
+    ∃ c : ℕ → ℂ, c 0 = 1 ∧ (∀ n, IsTaylorRecurrence x y c n) ∧
       ∀ z : ℂ, ‖z‖ < 1 → HasSum (fun n => c n * z ^ n) (kernel x y z) := by
   let c : ℕ → ℂ := fun n => iteratedDeriv n (kernel x y) 0 / n.factorial
   have hf : DifferentiableOn ℂ (kernel x y) (Metric.ball 0 1) := fun z hz =>
@@ -189,11 +184,11 @@ theorem exists_coefficients (x y : ℂ) :
     have hh := congrFun heq n
     dsimp only [d] at hh
     rcases n with _ | _ | _ | _ | n
-    · simpa [Rec] using hh
-    · dsimp [Rec]; norm_num at hh ⊢; linear_combination hh
-    · dsimp [Rec]; norm_num at hh ⊢; linear_combination hh
-    · dsimp [Rec]; norm_num at hh ⊢; linear_combination hh
-    · simp only [Rec, show 1 ≤ n + 4 by omega, show 2 ≤ n + 4 by omega,
+    · simpa [IsTaylorRecurrence] using hh
+    · dsimp [IsTaylorRecurrence]; norm_num at hh ⊢; linear_combination hh
+    · dsimp [IsTaylorRecurrence]; norm_num at hh ⊢; linear_combination hh
+    · dsimp [IsTaylorRecurrence]; norm_num at hh ⊢; linear_combination hh
+    · simp only [IsTaylorRecurrence, show 1 ≤ n + 4 by omega, show 2 ≤ n + 4 by omega,
         show 3 ≤ n + 4 by omega, show 4 ≤ n + 4 by omega, ite_true,
         show n + 4 - 1 = n + 3 by omega, show n + 4 - 2 = n + 2 by omega,
         show n + 4 - 3 = n + 1 by omega, show n + 4 - 4 = n by omega] at hh ⊢
@@ -206,17 +201,26 @@ def coeff (x y : ℂ) (n : ℕ) : ℂ :=
   (aeval x (hermitePolynomialH n) : ℂ) * aeval y (hermitePolynomialH n) /
       (2 ^ n * (n.factorial : ℂ))
 
+/-- `coeff` unfolds to its defining formula. -/
+theorem coeff_def (x y : ℂ) (n : ℕ) :
+    coeff x y n =
+      (aeval x (hermitePolynomialH n) : ℂ) * aeval y (hermitePolynomialH n) /
+            (2 ^ n * (n.factorial : ℂ)) := rfl
+
 /-- The Hermite three-term recurrence implies the Mehler coefficient recurrence. -/
-theorem rec_coeff (x y : ℂ) (n : ℕ) : Rec x y (coeff x y) n := by
+theorem rec_coeff (x y : ℂ) (n : ℕ) : IsTaylorRecurrence x y (coeff x y) n := by
   rcases n with _ | _ | _ | n
-  · norm_num [Rec, coeff, hermitePolynomialH_zero, hermitePolynomialH_one, map_ofNat]; ring
-  · norm_num [Rec, coeff, aeval_hermitePolynomialH_succ_succ, hermitePolynomialH_zero,
+  · norm_num [IsTaylorRecurrence, coeff, hermitePolynomialH_zero, hermitePolynomialH_one,
+      map_ofNat]; ring
+  · norm_num [IsTaylorRecurrence, coeff, aeval_hermitePolynomialH_succ_succ,
+      hermitePolynomialH_zero,
         hermitePolynomialH_one,
         map_ofNat]; ring
-  · norm_num [Rec, coeff, aeval_hermitePolynomialH_succ_succ, hermitePolynomialH_zero,
+  · norm_num [IsTaylorRecurrence, coeff, aeval_hermitePolynomialH_succ_succ,
+      hermitePolynomialH_zero,
         hermitePolynomialH_one,
         map_ofNat]; ring
-  · simp only [Rec, show 1 ≤ n + 3 by omega, show 2 ≤ n + 3 by omega,
+  · simp only [IsTaylorRecurrence, show 1 ≤ n + 3 by omega, show 2 ≤ n + 3 by omega,
       show 3 ≤ n + 3 by omega, ite_true, show n + 3 - 1 = n + 2 by omega,
       show n + 3 - 2 = n + 1 by omega, show n + 3 - 3 = n by omega]
     have hfac (k : ℕ) : ((n + (k + 1)).factorial : ℂ) =

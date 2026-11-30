@@ -6,20 +6,19 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Sums.Basic
-public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
-public import DLMF.GeneralizedHypergeometric.Basic
-public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
-public import Mathlib.RingTheory.PowerSeries.Basic
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMF.Hypergeometric.Solutions
-public import DLMF.OrthogonalPolynomials.Series
-public import DLMF.AlgebraicAnalytic.Complex.Functions
-public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
-public import DLMF.Hypergeometric.Saalschutz
-public import DLMFMathlib.Analysis.Complex.BoundarySingularities
-public import DLMFMathlib.Analysis.Complex.LaurentPowerSeries
-public import DLMF.AsymptoticApproximations.Sums.LegendreDarboux
-public import DLMF.AsymptoticApproximations.Sums.DarbouxDerivatives
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.GeneralizedHypergeometric.Basic.ParametersAndSeries
+import DLMF.AlgebraicAnalytic.Complex.Functions
+import DLMF.AlgebraicAnalytic.Complex.LaurentAndResidues
+import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+import DLMF.Hypergeometric.Saalschutz
+import DLMFMathlib.Analysis.Complex.BoundarySingularities
+import DLMFMathlib.Analysis.Complex.LaurentPowerSeries
+import DLMF.AsymptoticApproximations.Sums.LegendreDarboux
+import DLMF.AsymptoticApproximations.Sums.DarbouxDerivatives
+import DLMFMathlib.Analysis.Complex.CircleLaurent
+import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 
 /-!
 # Entire functions and Darboux's method
@@ -738,8 +737,8 @@ theorem legendrePolynomialP_cos_asymptotic {α : ℝ} (hα : α ∈ Ioo 0 π) :
   let v := exp (I * α)
   let Z : Finset ℂ := {u, v}
   have hu : ‖u‖ = 1 := by
-    simpa only [u, ← mul_neg, ← ofReal_neg] using LegendreDarboux.norm_phase (-α)
-  have hv : ‖v‖ = 1 := LegendreDarboux.norm_phase α
+    simpa only [u, ← mul_neg, ← ofReal_neg] using Complex.norm_exp_I_mul_ofReal (-α)
+  have hv : ‖v‖ = 1 := Complex.norm_exp_I_mul_ofReal α
   have huv : u ≠ v := (LegendreDarboux.phase_ne_neg_phase hα).symm
   have hZ : ∀ w ∈ Z, ‖w‖ = 1 := by
     intro w hw

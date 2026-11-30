@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Fourier.AddCircle
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Fourier.AddCircle
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Fourier series of entire periodic functions
@@ -38,7 +39,7 @@ for rectangles, the vertical sides cancel by periodicity) shows that the Fourier
 These are used for the Fourier series of the Mathieu functions (DLMF §28.4).
 -/
 
-@[expose] public section
+public section
 
 open Complex Set Filter MeasureTheory
 open scoped Topology Real

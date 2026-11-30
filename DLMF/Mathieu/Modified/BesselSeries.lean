@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Modified.Basic
-public import DLMF.Mathieu.Modified.ImaginaryArgument
-public import DLMF.Bessel.SecondKind
+public import DLMF.Mathieu.Modified.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Modified.ImaginaryArgument
+import DLMF.Mathieu.Modified.RadialSeries.IntegerCrossProducts
+import DLMF.Mathieu.Modified.RadialSeries.SeriesEquation
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Modified Mathieu functions: expansions in Bessel functions (DLMF §§28.23–28.24)
@@ -58,7 +61,7 @@ noninteger `ν` carry the hypothesis `|cosh z| > 1` (resp. `|sinh z| > 1`) for a
 
 public noncomputable section
 
-open Complex hiding besselI
+open Complex
 open Set Filter
 open scoped Topology Real
 

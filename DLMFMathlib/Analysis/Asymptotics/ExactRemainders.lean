@@ -5,17 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-public import DLMFMathlib.Analysis.Asymptotics.ExponentialGrowth
-public import Mathlib.Analysis.Analytic.Constructions
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.Basic
 import DLMFMathlib.Analysis.Asymptotics.ConvergentInversePowerSeries
-import Mathlib.Analysis.SpecificLimits.Normed
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Exact converging factors and limits of finite-argument inference
 
 Olver, *Asymptotics and Special Functions*, Chapter 14, §§1–2,
-pp. 519–522, synopsis O-14.01. Least-term choice is a predicate about
+pp. 519–522. Least-term choice is a predicate about
 terms alone; it does not assert anything about the actual remainder.
 
 The counterexample adds a flat exponential to the convergent geometric expansion
@@ -23,14 +25,14 @@ of `1 / (x - 1)`. It uses Mathlib analytic functions and geometric summation, an
 `HasAsymptoticExpansion.of_hasSum_of_norm_le_geometric` for the rational term.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Set
 open scoped Topology
 namespace Asymptotics
 
 /-- The exact quotient of a remainder by its next term; applications require
 that next term to be nonzero. Olver, Chapter 14, §§1–2, pp. 519–522. -/
-def convergingFactor {α K : Type*} [Field K] (f : α → K) (u : ℕ → α → K)
+@[expose] def convergingFactor {α K : Type*} [Field K] (f : α → K) (u : ℕ → α → K)
     (n : ℕ) (x : α) : K := (f x - ∑ j ∈ Finset.range n, u j x) / u n x
 
 /-- The exact defining remainder quotient. -/
@@ -47,7 +49,7 @@ theorem convergingFactor_mul {α K : Type*} [Field K] (f : α → K)
 
 /-- An index minimizes term size, with no assertion about the error of its
 associated truncation. Olver, Chapter 14, §§1–2. -/
-def IsLeastTermIndex {E : Type*} [NormedAddCommGroup E] (u : ℕ → E) (n : ℕ) : Prop :=
+@[expose] def IsLeastTermIndex {E : Type*} [NormedAddCommGroup E] (u : ℕ → E) (n : ℕ) : Prop :=
   ∀ j : ℕ, ‖u n‖ ≤ ‖u j‖
 
 /-- The defining minimum-size property of a least-term index. -/
@@ -56,7 +58,7 @@ theorem isLeastTermIndex_iff {E : Type*} [NormedAddCommGroup E] (u : ℕ → E) 
 
 /-- An explicit flat function with any prescribed finite-point value.
 Olver, Chapter 14, §§1–2, pp. 519–522. -/
-def flatExample (x₀ M x : ℝ) : ℝ := M * Real.exp (x₀ - x)
+@[expose] def flatExample (x₀ M x : ℝ) : ℝ := M * Real.exp (x₀ - x)
 
 /-- The defining flat exponential. -/
 theorem flatExample_def (x₀ M x : ℝ) : flatExample x₀ M x = M * Real.exp (x₀ - x) := rfl

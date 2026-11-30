@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Spheroidal.Basic
-public import DLMF.Spheroidal.Parity
+public import DLMF.Spheroidal.Spectrum.ParameterDependence
+public import DLMF.Spheroidal.Basic.EquationAndSpectralData
+import DLMF.Spheroidal.Parity
+import DLMFMathlib.Analysis.ODE.SturmSpectrum
 
 /-!
 # Spheroidal eigenvalues and eigenfunctions: existence (DLMF §30.3(i), §30.4(i))
@@ -21,7 +23,7 @@ definitions so that the definitions files import only definitions; the proofs re
 
 * `isSpheroidalFactor_iff`, `spheroidalSpectrum_eq_factorSpectrum`: the bridge to the spectral
   theory of `DLMF.Spheroidal.Spectrum`.
-* `exists_spheroidalEigenvalue`, `exists_spheroidalEigenvalue'`, `spheroidalEigenvalue_spec`:
+* `exists_spheroidalEigenvalue`, `spheroidalEigenvalue_spec`:
   existence of the eigenvalues and their defining property (DLMF §30.3(i)).
 * `existsUnique_isSpheroidalPsFactor`, `spheroidalPsFactor_spec`: existence and uniqueness of
   the normalized eigenfunction factor and its defining property (DLMF §30.4(i)).
@@ -33,10 +35,6 @@ open Complex Set Filter
 open scoped Topology Real Classical
 
 namespace DLMF.Spheroidal
-
-/-- `dif_pos` without the deprecation. -/
-private lemma dite_eq_of_pos {c : Prop} [Decidable c] (h : c) {α : Sort*} {t : c → α}
-    {e : ¬c → α} : dite c t e = t h := by simp [h]
 
 /-- The factor equation in the form `DLMF.Spheroidal.IsFactorSolution` used in
 `DLMF.Spheroidal.Spectrum`. -/
@@ -67,26 +65,17 @@ theorem spheroidalSpectrum_eq_factorSpectrum (m : ℕ) (γ2 : ℝ) :
     exact ⟨g, isSpheroidalFactor_iff.2 ⟨hd, hs⟩, hne⟩
 
 /-- **Existence of the eigenvalues** (DLMF §30.3(i)): for `m ≤ n` the spectrum has an element with
-exactly `n - m` smaller elements. Flagged existence theorem, proved: the spectrum is infinite and
-meets every `(-∞, x)` in a finite set (`factorSpectrum_infinite`,
-`factorSpectrum_inter_Iio_finite`). This is stronger than DLMF, which assumes `m ≤ n`. -/
+exactly `n - m` smaller elements. The spectrum is infinite and meets every `(-∞, x)` in a finite
+set (`factorSpectrum_infinite`, `factorSpectrum_inter_Iio_finite`). The hypothesis `m ≤ n` is
+not used: for `n < m` the truncated difference `n - m` is `0` and the statement gives the
+lowest eigenvalue. -/
 @[dlmf 30.3.i]
-theorem exists_spheroidalEigenvalue' {n m : ℕ} (γ2 : ℝ) :
+theorem exists_spheroidalEigenvalue {n m : ℕ} (_hmn : m ≤ n) (γ2 : ℝ) :
     ∃ lam ∈ spheroidalSpectrum m γ2,
       (spheroidalSpectrum m γ2 ∩ Iio lam).encard = ((n - m : ℕ) : ℕ∞) := by
   rw [spheroidalSpectrum_eq_factorSpectrum]
   exact ODE.exists_encard_inter_Iio_eq (factorSpectrum_infinite m γ2)
       (factorSpectrum_inter_Iio_finite m γ2) (n - m)
-
-/-- **Existence of the eigenvalues** (DLMF §30.3(i)): for `m ≤ n` the spectrum has an element with
-exactly `n - m` smaller elements. Flagged existence theorem, proved: the spectrum is infinite and
-meets every `(-∞, x)` in a finite set (`factorSpectrum_infinite`,
-`factorSpectrum_inter_Iio_finite`). -/
-@[dlmf 30.3.i]
-theorem exists_spheroidalEigenvalue {n m : ℕ} (_hmn : m ≤ n) (γ2 : ℝ) :
-    ∃ lam ∈ spheroidalSpectrum m γ2,
-      (spheroidalSpectrum m γ2 ∩ Iio lam).encard = ((n - m : ℕ) : ℕ∞) :=
-  exists_spheroidalEigenvalue' γ2
 
 /-- The defining property of `λ^m_n(γ²)` (DLMF §30.3(i)), from `exists_spheroidalEigenvalue`. -/
 theorem spheroidalEigenvalue_spec {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
@@ -94,11 +83,11 @@ theorem spheroidalEigenvalue_spec {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
       (spheroidalSpectrum m γ2 ∩ Iio (spheroidalEigenvalue n m γ2)).encard =
         ((n - m : ℕ) : ℕ∞) := by
   have h := exists_spheroidalEigenvalue hmn γ2
-  simp only [spheroidalEigenvalue, dite_eq_of_pos h]
+  simp only [spheroidalEigenvalue, dite_eq_left h]
   exact h.choose_spec
 
-/-- **Existence and uniqueness of the normalized eigenfunction** (DLMF §30.4(i)). Flagged
-existence theorem, proved in `DLMF.Spheroidal.Parity`: the eigenvalues are simple, the
+/-- **Existence and uniqueness of the normalized eigenfunction** (DLMF §30.4(i)), from
+`DLMF.Spheroidal.Parity`: the eigenvalues are simple, the
 eigenfunction can be taken real, and the eigenfunction belonging to `λ^m_n(γ²)` is even (odd)
 with `g(0) ≠ 0` (`g'(0) ≠ 0`) for `n - m` even (odd) (`frobeniusRealDeriv_zero_eq_zero_iff_even`).
 -/
@@ -187,7 +176,7 @@ theorem existsUnique_isSpheroidalPsFactor {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ
 theorem spheroidalPsFactor_spec {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     IsSpheroidalPsFactor n m γ2 (spheroidalPsFactor n m γ2) := by
   have h := (existsUnique_isSpheroidalPsFactor hmn γ2).exists
-  simp only [spheroidalPsFactor, dite_eq_of_pos h]
+  simp only [spheroidalPsFactor, dite_eq_left h]
   exact h.choose_spec
 
 end DLMF.Spheroidal

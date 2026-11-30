@@ -59,6 +59,10 @@ the phase undefined. -/
 def IsPhase (z : ℂ) (θ : ℝ) : Prop :=
   z = (‖z‖ : ℂ) * exp (θ * I)
 
+/-- The defining condition of `IsPhase`. -/
+theorem isPhase_def (z : ℂ) (θ : ℝ) :
+    IsPhase z θ ↔ z = (‖z‖ : ℂ) * exp (θ * I) := Iff.rfl
+
 /-! ## §1.9(iv) The extended complex plane -/
 
 /-- DLMF 1.9.36: addition of a complex number to a point of the extended plane `ℂ ∪ {∞}`:
@@ -95,11 +99,19 @@ value at `∞`; it is the limit of `f` at infinity.) -/
 def AnalyticAtInfty (f : ℂ → ℂ) (L : ℂ) : Prop :=
   AnalyticAt ℂ (Function.update (fun z => f z⁻¹) 0 L) 0
 
+/-- The defining condition of `AnalyticAtInfty`. -/
+theorem analyticAtInfty_iff (f : ℂ → ℂ) (L : ℂ) :
+    AnalyticAtInfty f L ↔ AnalyticAt ℂ (Function.update (fun z => f z⁻¹) 0 L) 0 := Iff.rfl
+
 /-- DLMF §1.9(iv): `f'(∞) = g'(0)` for `g(z) = f(1/z)`, `g(0) = L`. -/
 @[expose,
   dlmf 1.9.iv]
 def derivAtInfty (f : ℂ → ℂ) (L : ℂ) : ℂ :=
   deriv (Function.update (fun z => f z⁻¹) 0 L) 0
+
+/-- The defining formula of `derivAtInfty`. -/
+theorem derivAtInfty_def (f : ℂ → ℂ) (L : ℂ) :
+    derivAtInfty f L = deriv (Function.update (fun z => f z⁻¹) 0 L) 0 := rfl
 
 /-- DLMF 1.9.40: the bilinear (Möbius) transformation `f(z) = (az + b)/(cz + d)` on `ℂ`
 (with `x/0 = 0` at `z = -d/c`; see `mobiusExt` for the extended plane). -/
@@ -107,6 +119,10 @@ def derivAtInfty (f : ℂ → ℂ) (L : ℂ) : ℂ :=
   dlmf 1.9.E40]
 def mobiusMap (a b c d : ℂ) (z : ℂ) : ℂ :=
   (a * z + b) / (c * z + d)
+
+/-- The defining formula of `mobiusMap`. -/
+theorem mobiusMap_def (a b c d : ℂ) (z : ℂ) :
+    mobiusMap a b c d z = (a * z + b) / (c * z + d) := rfl
 
 /-- DLMF 1.9.40–1.9.41: the bilinear transformation on the extended plane: `f(-d/c) = ∞`,
 `f(∞) = a/c` (for `c ≠ 0`; for `c = 0`, `f(∞) = ∞`). -/
@@ -123,6 +139,10 @@ numbers (the limiting forms with a point at `∞` are not defined here). -/
 def crossRatio (z₁ z₂ z₃ z₄ : ℂ) : ℂ :=
   (z₁ - z₂) * (z₃ - z₄) / ((z₁ - z₄) * (z₃ - z₂))
 
+/-- The defining formula of `crossRatio`. -/
+theorem crossRatio_def (z₁ z₂ z₃ z₄ : ℂ) :
+    crossRatio z₁ z₂ z₃ z₄ = (z₁ - z₂) * (z₃ - z₄) / ((z₁ - z₄) * (z₃ - z₂)) := rfl
+
 /-! ## §1.9(vi) Operations on power series -/
 
 /-- DLMF 1.9.55–1.9.56: the coefficients `b_n` of `1/f(z) = ∑ b_n zⁿ` for
@@ -135,6 +155,12 @@ def recipCoeff (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   else -(∑ k : Fin n, a (k + 1) * recipCoeff a (n - 1 - k)) / a 0
 decreasing_by omega
 
+/-- The defining formula of `recipCoeff`. -/
+theorem recipCoeff_def (a : ℕ → ℂ) (n : ℕ) :
+    recipCoeff a n = if _h : n = 0 then 1 / a 0
+      else -(∑ k : Fin n, a (k + 1) * recipCoeff a (n - 1 - k)) / a 0 := by
+  rw [recipCoeff]
+
 /-- DLMF 1.9.58–1.9.59: the coefficients `q_n` of `ln f(z) = ∑_{n ≥ 1} q_n zⁿ` for
 `f(z) = 1 + a_1 z + a_2 z² + ⋯`: `q_n = (n a_n - (n-1) a_1 q_{n-1} - ⋯ - a_{n-1} q_1)/n`
 (`q_0 = 0`; for `n = 1` the formula gives `q_1 = a_1`). -/
@@ -145,6 +171,13 @@ def logCoeff (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   else (n * a n - ∑ k : Fin (n - 1), ((n : ℂ) - (k + 1)) * a (k + 1) *
     logCoeff a (n - 1 - k)) / n
 decreasing_by omega
+
+/-- The defining formula of `logCoeff`. -/
+theorem logCoeff_def (a : ℕ → ℂ) (n : ℕ) :
+    logCoeff a n = if _h : n = 0 then 0
+      else (n * a n - ∑ k : Fin (n - 1), ((n : ℂ) - (k + 1)) * a (k + 1) *
+      logCoeff a (n - 1 - k)) / n := by
+  rw [logCoeff]
 
 /-- DLMF 1.9.61–1.9.62: the coefficients `p_n` of `(f(z))^ν = ∑ p_n zⁿ` for
 `f(z) = 1 + a_1 z + a_2 z² + ⋯`: `p_0 = 1` and
@@ -157,6 +190,12 @@ def powCoeff (ν : ℂ) (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   else (∑ k : Fin n, ((ν + 1) * (k + 1) - n) * a (k + 1) * powCoeff ν a (n - 1 - k)) / n
 decreasing_by omega
 
+/-- The defining formula of `powCoeff`. -/
+theorem powCoeff_def (ν : ℂ) (a : ℕ → ℂ) (n : ℕ) :
+    powCoeff ν a n = if _h : n = 0 then 1
+      else (∑ k : Fin n, ((ν + 1) * (k + 1) - n) * a (k + 1) * powCoeff ν a (n - 1 - k)) / n := by
+  rw [powCoeff]
+
 /-! ## §1.9(iii) Contours -/
 
 /-- DLMF §1.9(iii): `γ : [a, b] → ℂ` is a simple closed contour: piecewise `C¹`
@@ -167,6 +206,11 @@ the endpoints (`γ` injective on `[a, b)`), with `a < b`. -/
 def IsSimpleClosedContour (γ : ℝ → ℂ) (a b : ℝ) : Prop :=
   a < b ∧ TauCeti.IsPiecewiseC1On γ a b ∧ γ a = γ b ∧ InjOn γ (Ico a b)
 
+/-- The defining condition of `IsSimpleClosedContour`. -/
+theorem isSimpleClosedContour_iff (γ : ℝ → ℂ) (a b : ℝ) :
+    IsSimpleClosedContour γ a b ↔
+      a < b ∧ TauCeti.IsPiecewiseC1On γ a b ∧ γ a = γ b ∧ InjOn γ (Ico a b) := Iff.rfl
+
 /-- DLMF 1.9.28: the contour integral `∫_C f(z) dz = ∫_a^b f(z(t)) z'(t) dt` along
 `z = γ(t)`, `a ≤ t ≤ b` (Tau Ceti's convention `∫ t in a..b, deriv γ t • f (γ t)`; for a
 piecewise `C¹` contour the derivative is junk only at finitely many breakpoints). -/
@@ -175,6 +219,10 @@ piecewise `C¹` contour the derivative is junk only at finitely many breakpoints
 def contourIntegral (γ : ℝ → ℂ) (a b : ℝ) (f : ℂ → ℂ) : ℂ :=
   ∫ t in a..b, deriv γ t • f (γ t)
 
+/-- The defining formula of `contourIntegral`. -/
+theorem contourIntegral_def (γ : ℝ → ℂ) (a b : ℝ) (f : ℂ → ℂ) :
+    contourIntegral γ a b f = ∫ t in a..b, deriv γ t • f (γ t) := rfl
+
 /-- DLMF §1.9(iii) (Jordan curve theorem): the interior domain of a closed contour `C`, the
 points off `C` whose component of `ℂ \ C` is bounded (Tau Ceti's filled hull minus the curve). -/
 @[expose,
@@ -182,12 +230,20 @@ points off `C` whose component of `ℂ \ C` is bounded (Tau Ceti's filled hull m
 def contourInterior (γ : ℝ → ℂ) (a b : ℝ) : Set ℂ :=
   TauCeti.filledHull (γ '' Icc a b) \ γ '' Icc a b
 
+/-- The defining formula of `contourInterior`. -/
+theorem contourInterior_def (γ : ℝ → ℂ) (a b : ℝ) :
+    contourInterior γ a b = TauCeti.filledHull (γ '' Icc a b) \ γ '' Icc a b := rfl
+
 /-- DLMF §1.9(iii) (Jordan curve theorem): the exterior domain of a closed contour, the union of
 the unbounded components of its complement. -/
 @[expose,
   dlmf 1.9.iii]
 def contourExterior (γ : ℝ → ℂ) (a b : ℝ) : Set ℂ :=
   (TauCeti.filledHull (γ '' Icc a b))ᶜ
+
+/-- The defining formula of `contourExterior`. -/
+theorem contourExterior_def (γ : ℝ → ℂ) (a b : ℝ) :
+    contourExterior γ a b = (TauCeti.filledHull (γ '' Icc a b))ᶜ := rfl
 
 /-- DLMF §1.9(iii): a closed contour is described in the positive rotational (anticlockwise)
 sense when its winding number about every interior point is `1`. For a simple closed contour
@@ -199,6 +255,11 @@ reversal is positively oriented. -/
 def IsPositivelyOriented (γ : ℝ → ℂ) (a b : ℝ) : Prop :=
   ∀ z ∈ contourInterior γ a b, TauCeti.Contour.windingNumber γ a b z = 1
 
+/-- The defining condition of `IsPositivelyOriented`. -/
+theorem isPositivelyOriented_iff (γ : ℝ → ℂ) (a b : ℝ) :
+    IsPositivelyOriented γ a b ↔
+      ∀ z ∈ contourInterior γ a b, TauCeti.Contour.windingNumber γ a b z = 1 := Iff.rfl
+
 /-! ## §1.10(iii) Laurent series and residues -/
 
 /-- DLMF 1.10.7: the Laurent coefficient
@@ -209,6 +270,10 @@ the positive sense. -/
 def laurentCoeff (f : ℂ → ℂ) (z₀ : ℂ) (r : ℝ) (n : ℤ) : ℂ :=
   (2 * Real.pi * I)⁻¹ * ∮ z in C(z₀, r), f z * (z - z₀) ^ (-n - 1)
 
+/-- The defining formula of `laurentCoeff`. -/
+theorem laurentCoeff_def (f : ℂ → ℂ) (z₀ : ℂ) (r : ℝ) (n : ℤ) :
+    laurentCoeff f z₀ r n = (2 * Real.pi * I)⁻¹ * ∮ z in C(z₀, r), f z * (z - z₀) ^ (-n - 1) := rfl
+
 /-- DLMF §1.10(iii): the residue of `f` at an isolated singularity `z₀`, the coefficient `a_{-1}`
 of its Laurent series in a punctured disc, `(2πi)⁻¹ ∮_{|z - z₀| = r} f(z) dz` for small `r > 0`
 (the value is independent of `r` when `f` is holomorphic in a punctured disc; for other `f` the
@@ -218,6 +283,10 @@ limit is a junk value). This covers essential singularities; at poles it agrees 
   dlmf 1.10.iii]
 def residueAt (f : ℂ → ℂ) (z₀ : ℂ) : ℂ :=
   limUnder (𝓝[>] (0 : ℝ)) fun r => laurentCoeff f z₀ r (-1)
+
+/-- The defining formula of `residueAt`. -/
+theorem residueAt_def (f : ℂ → ℂ) (z₀ : ℂ) :
+    residueAt f z₀ = limUnder (𝓝[>] (0 : ℝ)) fun r => laurentCoeff f z₀ r (-1) := rfl
 
 /-! ## §1.10(ix) Infinite products -/
 
@@ -230,5 +299,10 @@ from Mathlib's `Multipliable`, which is unconditional and allows the limit `0`. 
 def InfiniteProductConverges (a : ℕ → ℂ) : Prop :=
   ∃ k ≥ 1, ∃ p : ℂ, p ≠ 0 ∧
     Tendsto (fun m : ℕ => ∏ n ∈ Finset.Icc k m, (1 + a n)) atTop (𝓝 p)
+
+/-- The defining condition of `InfiniteProductConverges`. -/
+theorem infiniteProductConverges_iff (a : ℕ → ℂ) :
+    InfiniteProductConverges a ↔ ∃ k ≥ 1, ∃ p : ℂ, p ≠ 0 ∧
+      Tendsto (fun m : ℕ => ∏ n ∈ Finset.Icc k m, (1 + a n)) atTop (𝓝 p) := Iff.rfl
 
 end DLMF.AlgebraicAnalytic

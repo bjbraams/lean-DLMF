@@ -5,14 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Convex.Deriv
 
-public import DLMF.QSeries.Pochhammer
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # q-gamma and q-beta functions (DLMF §5.18)

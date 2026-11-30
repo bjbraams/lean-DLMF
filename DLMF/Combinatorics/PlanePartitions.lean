@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Combinatorics.PlanePartitions.BoxFormula
+public import DLMF.Combinatorics.PlanePartitions.Tableaux
 public import DLMF.Combinatorics.PlanePartitions.GeneratingFunctions
 
 /-!

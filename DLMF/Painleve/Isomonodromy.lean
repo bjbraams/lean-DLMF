@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Properties
-public import DLMF.Painleve.Basic
+public import DLMF.Painleve.Basic.BealsWong
+public import DLMF.Painleve.Basic.HamiltonianAndLax
+public import DLMF.Painleve.Basic.Equations
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Airy.Basic.Definitions
 
 /-!
 # Isomonodromy problems and the integral equation: DLMF §§32.4–32.5
@@ -75,12 +78,11 @@ theorem painleveI_lax_curvature (z w v w₂ l : ℂ) (hl : l ≠ 0) :
       (2 * l * (6 * w ^ 2 + z - w₂)) • laxSigma1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-  · simp [painleveILaxA, painleveILaxB, laxSigma1, laxSigma2, laxSigma3, Matrix.mul_apply,
-      Fin.sum_univ_two]
-    try field_simp
-    try ring_nf
-    try simp only [Complex.I_sq]
-    try ring
+  · simp [painleveILaxA, painleveILaxB, laxSigma1, laxSigma2, laxSigma3]
+    field_simp
+    ring_nf
+    simp only [Complex.I_sq]
+    ring
 
 /-- DLMF 32.4.4–32.4.5: `PI` is the compatibility condition 32.4.3 of the linear system
 32.4.1 with the matrices 32.4.4–32.4.5 (at any `λ ≠ 0`; jet form, see
@@ -105,6 +107,9 @@ theorem painleveI_lax_compatibility_iff (z w v w₂ l : ℂ) (hl : l ≠ 0) :
 
 /-! ## `PII` (§32.4(iii)) -/
 
+-- The unused-tactic linter misreports tactics run by `<;>` on several goals here; following
+-- its hints breaks the proof.
+set_option linter.unusedTactic false in
 /-- The curvature of the `PII` Lax pair 32.4.6–32.4.7, along a function with `w' = v`,
 `w'' = w₂`: `∂A/∂z - ∂B/∂λ + AB - BA = 2(2w³ + zw + α - w₂)σ₂`. Here
 `∂A/∂z = -i(4wv + 1)σ₃ - 2w₂σ₂ + 4λvσ₁` and `∂B/∂λ = -iσ₃`. -/
@@ -116,12 +121,9 @@ theorem painleveII_lax_curvature (α z w v w₂ l : ℂ) (hl : l ≠ 0) :
       (2 * (2 * w ^ 3 + z * w + α - w₂)) • laxSigma2 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-  · simp [painleveIILaxA, painleveIILaxB, laxSigma1, laxSigma2, laxSigma3, Matrix.mul_apply,
-      Fin.sum_univ_two]
-    try field_simp
-    try ring_nf
-    try simp only [Complex.I_sq]
-    try ring
+  · simp [painleveIILaxA, painleveIILaxB, laxSigma1, laxSigma2, laxSigma3]
+    field_simp
+    ring_nf <;> simp only [Complex.I_sq] <;> ring
 
 /-- DLMF 32.4.6–32.4.7: `PII` is the compatibility condition of 32.4.1 with the matrices
 32.4.6–32.4.7 (at any `λ ≠ 0`; jet form). -/
@@ -161,9 +163,9 @@ theorem painleveIII_lax_compatibility (θinf z u₀ u₁ v₀ v₁ l : ℂ) (hl 
   ext i j
   fin_cases i <;> fin_cases j <;>
   · simp [d, painleveIIISystemRhs, painleveIIILaxMDeriv, painleveIIILaxA, painleveIIILaxB,
-      painleveIIILaxM, Matrix.mul_apply, Fin.sum_univ_two]
-    try field_simp
-    try ring
+      painleveIIILaxM]
+    field_simp
+    ring
 
 /-- DLMF 32.4.8–32.4.13 (compatibility implies the system): if the zero-curvature
 condition holds for all `λ ≠ 0` with some derivative values `(du₀, du₁, dv₀, dv₁)`, these are
@@ -218,9 +220,7 @@ theorem painleveIII_lax_riccati {θinf : ℂ} {u₀ u₁ v₀ v₁ : ℂ → ℂ
         (2 * θinf - 1) * (-u₀ z / (v₀ z * v₁ z)) + z) / z) z := by
   have hd := hu₀'.neg.div (hv₀'.mul hv₁') (mul_ne_zero hv₀ hv₁)
   convert hd using 1
-  try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-      Pi.div_apply, id,
-      Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+  simp only [Pi.mul_apply, Pi.neg_apply]
   simp only [painleveIIISystemRhs]
   field_simp
   ring
@@ -301,10 +301,12 @@ theorem painleveIII_lax_isPainleveIIIOn {θinf θ₀ : ℂ} {u₀ u₁ v₀ v₁
 /-- DLMF 32.5.1–32.5.3 (Ablowitz–Segur): let `K(z, ζ)` (real variables) be a continuous
 solution of `K(z, ζ) = k Ai((z+ζ)/2) + (k²/4) ∫_z^∞ ∫_z^∞ K(z, s) Ai((s+t)/2) Ai((t+ζ)/2) ds dt`.
 Then `w(z) = K(z, z)` solves `PII` with `α = 0` on `ℝ` (Beals–Wong form `IsPIIOn 0`, which is
-DLMF's `α = 0`) and `w(z) ~ k Ai(z)` as `z → +∞`. The hypothesis `|k| ≤ 1` is added: for
-`|k| > 1` the corresponding solution of `PII` has real poles and the integral equation is not
-uniquely solvable for every `z`. -/
-@[dlmf 32.5.E1, dlmf 32.5.E2, dlmf 32.5.E3]
+DLMF's `α = 0`) and `w(z) ~ k Ai(z)` as `z → +∞`. Weaker than DLMF, which states 32.5.1–32.5.3
+for all real `k`: the hypothesis `|k| ≤ 1` is added, because for `|k| > 1` the corresponding
+solution of `PII` has real poles and the integral equation is not uniquely solvable for every
+`z`. -/
+@[dlmf 32.5.E1 "weaker than DLMF: adds |k| ≤ 1", dlmf 32.5.E2 "weaker than DLMF: adds |k| ≤ 1",
+  dlmf 32.5.E3 "weaker than DLMF: adds |k| ≤ 1"]
 theorem painleveII_integralEquation {k : ℝ} (hk : |k| ≤ 1) {K : ℝ → ℝ → ℝ}
     (hKc : Continuous (Function.uncurry K))
     (hK : ∀ z ζ : ℝ, K z ζ = k * (DLMF.Airy.airyAi (((z + ζ) / 2 : ℝ) : ℂ)).re +

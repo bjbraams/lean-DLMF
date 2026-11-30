@@ -5,9 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Whittaker
 public import DLMFMathlib.Analysis.Calculus.DifferentialOperators
-public import DLMF.Confluent.Basic.KummerContiguous
+public import DLMF.Confluent.Basic.Tricomi
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Hypergeometric.Derivatives
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Complex.NonInteger
 
 /-!
 # Contiguous relations for Kummer and Tricomi functions
@@ -48,8 +53,7 @@ noncomputable section
 
 namespace DLMF.Confluent
 
-/-- Identity under the stated parameter and domain assumptions: `mulDerivMul^[n] f z = z ^ n *
-iteratedDeriv n (fun w => w ^ n * f w) z`. -/
+/-- For a smooth `f`, `(z (d/dz) z)ⁿ f(z) = zⁿ (d/dz)ⁿ (zⁿ f(z))` (DLMF 13.3.29). -/
 @[dlmf 13.3.E29]
 theorem mulDerivMul_eq_mul_iteratedDeriv (n : ℕ) (f : ℂ → ℂ) (hf : ContDiff ℂ ⊤ f) {z : ℂ} :
     mulDerivMul^[n] f z = z ^ n * iteratedDeriv n (fun w => w ^ n * f w) z := by
@@ -414,8 +418,8 @@ theorem kummerU_ode_contiguous_of_mem {a c z : ℂ} (hc : c ∈ integerComplemen
   linear_combination Gamma (-1 - c) * (Gamma (a - c + 1))⁻¹ * E13 +
     Gamma (c - 1) * (Gamma (a + 2))⁻¹ * z ^ (-1 - c) * z * (a + 1) * E2
 
-/-- Identity under the stated parameter and domain assumptions: `kummerU (a - 1) b z + (b - 2 * a
-- z) * kummerU a b z + a * (a - b + 1) * kummerU (a + 1) b z = 0`. -/
+/-- The contiguous relation for `U` in `a` (DLMF 13.3.7), for `z ≠ 0`:
+`U(a-1,b,z) + (b - 2a - z) U(a,b,z) + a(a - b + 1) U(a+1,b,z) = 0`. -/
 @[dlmf 13.3.E7]
 theorem kummerU_contiguous_a (a b z : ℂ) (hz : z ≠ 0) :
     kummerU (a - 1) b z + (b - 2 * a - z) * kummerU a b z +
@@ -428,8 +432,8 @@ theorem kummerU_contiguous_a (a b z : ℂ) (hz : z ≠ 0) :
     (tendsto_kummerU a b hz))).add ((tendsto_const_nhds.mul ((hc.const_sub _).add_const _)).mul
       (tendsto_kummerU (a + 1) b hz))
 
-/-- Identity under the stated parameter and domain assumptions: `(b - a - 1) * kummerU a (b - 1) z
-+ (1 - b - z) * kummerU a b z + z * kummerU a (b + 1) z = 0`. -/
+/-- The contiguous relation for `U` in `b` (DLMF 13.3.8), for `z ≠ 0`:
+`(b - a - 1) U(a,b-1,z) + (1 - b - z) U(a,b,z) + z U(a,b+1,z) = 0`. -/
 @[dlmf 13.3.E8]
 theorem kummerU_contiguous_b (a b z : ℂ) (hz : z ≠ 0) :
     (b - a - 1) * kummerU a (b - 1) z + (1 - b - z) * kummerU a b z +
@@ -443,8 +447,8 @@ theorem kummerU_contiguous_b (a b z : ℂ) (hz : z ≠ 0) :
     (((hc.const_sub _).sub_const _).mul (tendsto_kummerU a b hz))).add
       (tendsto_const_nhds.mul (tendsto_kummerU_add_one a b hz))
 
-/-- Identity under the stated parameter and domain assumptions: `kummerU a b z - a * kummerU (a +
-1) b z - kummerU a (b - 1) z = 0`. -/
+/-- The contiguous relation (DLMF 13.3.9), for `z ≠ 0`:
+`U(a,b,z) - a U(a+1,b,z) - U(a,b-1,z) = 0`. -/
 @[dlmf 13.3.E9]
 theorem kummerU_contiguous_a_b (a b z : ℂ) (hz : z ≠ 0) :
     kummerU a b z - a * kummerU (a + 1) b z - kummerU a (b - 1) z = 0 := by
@@ -454,8 +458,8 @@ theorem kummerU_contiguous_a_b (a b z : ℂ) (hz : z ≠ 0) :
   exact ((tendsto_kummerU a b hz).sub (tendsto_const_nhds.mul
     (tendsto_kummerU (a + 1) b hz))).sub (tendsto_kummerU_sub_one a b hz)
 
-/-- Identity under the stated parameter and domain assumptions: `(b - a) * kummerU a b z + kummerU
-(a - 1) b z - z * kummerU a (b + 1) z = 0`. -/
+/-- The contiguous relation (DLMF 13.3.10), for `z ≠ 0`:
+`(b - a) U(a,b,z) + U(a-1,b,z) - z U(a,b+1,z) = 0`. -/
 @[dlmf 13.3.E10]
 theorem kummerU_contiguous_shift_a (a b z : ℂ) (hz : z ≠ 0) :
     (b - a) * kummerU a b z + kummerU (a - 1) b z - z * kummerU a (b + 1) z = 0 := by
@@ -467,8 +471,8 @@ theorem kummerU_contiguous_shift_a (a b z : ℂ) (hz : z ≠ 0) :
     (tendsto_kummerU (a - 1) b hz)).sub (tendsto_const_nhds.mul
       (tendsto_kummerU_add_one a b hz))
 
-/-- Identity under the stated parameter and domain assumptions: `(a + z) * kummerU a b z - z *
-kummerU a (b + 1) z + a * (b - a - 1) * kummerU (a + 1) b z = 0`. -/
+/-- The contiguous relation (DLMF 13.3.11), for `z ≠ 0`:
+`(a + z) U(a,b,z) - z U(a,b+1,z) + a(b - a - 1) U(a+1,b,z) = 0`. -/
 @[dlmf 13.3.E11]
 theorem kummerU_contiguous_mixed (a b z : ℂ) (hz : z ≠ 0) :
     (a + z) * kummerU a b z - z * kummerU a (b + 1) z +
@@ -481,8 +485,8 @@ theorem kummerU_contiguous_mixed (a b z : ℂ) (hz : z ≠ 0) :
     (tendsto_kummerU_add_one a b hz))).add ((tendsto_const_nhds.mul
       ((hc.sub_const _).sub_const _)).mul (tendsto_kummerU (a + 1) b hz))
 
-/-- Identity under the stated parameter and domain assumptions: `(a - 1 + z) * kummerU a b z -
-kummerU (a - 1) b z + (a - b + 1) * kummerU a (b - 1) z = 0`. -/
+/-- The contiguous relation (DLMF 13.3.12), for `z ≠ 0`:
+`(a - 1 + z) U(a,b,z) - U(a-1,b,z) + (a - b + 1) U(a,b-1,z) = 0`. -/
 @[dlmf 13.3.E12]
 theorem kummerU_contiguous_down (a b z : ℂ) (hz : z ≠ 0) :
     (a - 1 + z) * kummerU a b z - kummerU (a - 1) b z +
@@ -495,8 +499,8 @@ theorem kummerU_contiguous_down (a b z : ℂ) (hz : z ≠ 0) :
     (tendsto_kummerU (a - 1) b hz)).add (((hc.const_sub _).add_const _).mul
       (tendsto_kummerU_sub_one a b hz))
 
-/-- Identity under the stated parameter and domain assumptions: `(a + 1) * z * kummerU (a + 2) (b
-+ 2) z + (z - b) * kummerU (a + 1) (b + 1) z - kummerU a b z = 0`. -/
+/-- The relation between `U` and its first two derivatives (DLMF 13.3.14), for `z ≠ 0`:
+`(a + 1) z U(a+2,b+2,z) + (z - b) U(a+1,b+1,z) - U(a,b,z) = 0`. -/
 @[dlmf 13.3.E14]
 theorem kummerU_ode_contiguous (a b z : ℂ) (hz : z ≠ 0) :
     (a + 1) * z * kummerU (a + 2) (b + 2) z + (z - b) * kummerU (a + 1) (b + 1) z -
@@ -509,8 +513,7 @@ theorem kummerU_ode_contiguous (a b z : ℂ) (hz : z ≠ 0) :
     ((hc.const_sub _).mul (tendsto_kummerU_add_one (a + 1) b hz))).sub
       (tendsto_kummerU a b hz)
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv n (kummerM a b) =
-fun z => pochhammer a n / pochhammer b n * kummerM (a + n) (b + n) z`. -/
+/-- `(d/dz)ⁿ M(a,b,z) = ((a)ₙ/(b)ₙ) M(a+n,b+n,z)` for `b ∉ -ℕ` (DLMF 13.3.16). -/
 @[dlmf 13.3.E16]
 theorem iteratedDeriv_kummerM {a b : ℂ} (n : ℕ) (hb : ∀ k : ℕ, b ≠ -k) :
     iteratedDeriv n (kummerM a b) =
@@ -525,7 +528,7 @@ theorem iteratedDeriv_kummerM {a b : ℂ} (n : ℕ) (hb : ∀ k : ℕ, b ≠ -k)
     funext z
     rw [iteratedDeriv_succ, ih, deriv_const_mul_field, deriv_kummerM hb' hb0]
     simp only [pochhammer_succ, Nat.cast_add, Nat.cast_one, div_eq_mul_inv, mul_inv_rev]
-    ring
+    ring_nf
 
 /-- `z z^{s-1} = z^s` for `z ≠ 0`. -/
 lemma mul_cpow_pred' {z : ℂ} (hz : z ≠ 0) (s : ℂ) : z * z ^ (s - 1) = z ^ s := by
@@ -576,8 +579,8 @@ private lemma deriv_cpow_mul_exp_neg_mul_kummerM {a b : ℂ} (s : ℂ) (hb : ∀
   rw [h]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `mulDerivMul^[n] (fun w => w ^ (a
-- 1) * kummerM a b w) z = pochhammer a n * z ^ (a + n - 1) * kummerM (a + n) b z`. -/
+/-- For `b ∉ -ℕ` and `z` in the slit plane,
+`(z (d/dz) z)ⁿ (z^{a-1} M(a,b,z)) = (a)ₙ z^{a+n-1} M(a+n,b,z)` (DLMF 13.3.17). -/
 @[dlmf 13.3.E17]
 theorem iterate_mulDerivMul_kummerM {a b : ℂ} (n : ℕ) {z : ℂ}
     (hb : ∀ k : ℕ, b ≠ -k) (hz : z ∈ slitPlane) :
@@ -601,8 +604,8 @@ theorem iterate_mulDerivMul_kummerM {a b : ℂ} (n : ℕ) {z : ℂ}
     rw [e1, e2, pochhammer_succ, e4]
     linear_combination (pochhammer a n * z * z ^ (a + n - 1)) * hA
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv n (fun w => w ^ (b
-- 1) * kummerM a b w) z = pochhammer (b - n) n * z ^ (b - n - 1) * kummerM a (b - n) z`. -/
+/-- For `b - n ∉ -ℕ` and `z` in the slit plane,
+`(d/dz)ⁿ (z^{b-1} M(a,b,z)) = (b-n)ₙ z^{b-n-1} M(a,b-n,z)` (DLMF 13.3.18). -/
 @[dlmf 13.3.E18]
 theorem iteratedDeriv_mul_cpow_kummerM {a b : ℂ} (n : ℕ) {z : ℂ}
     (hb : ∀ k : ℕ, b - n ≠ -k) (hz : z ∈ slitPlane) :
@@ -640,9 +643,8 @@ theorem iteratedDeriv_mul_cpow_kummerM {a b : ℂ} (n : ℕ) {z : ℂ}
       show b - ((n + 1 : ℕ) : ℂ) + (n : ℂ) = b - 1 by push_cast; ring]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `mulDerivMul^[n] (fun w => w ^ (b
-- a - 1) * exp (-w) * kummerM a b w) z = pochhammer (b - a) n * z ^ (b - a + n - 1) * exp (-z) *
-kummerM (a - n) b z`. -/
+/-- For `b ∉ -ℕ` and `z` in the slit plane, `(z (d/dz) z)ⁿ (z^{b-a-1} e^{-z} M(a,b,z))
+= (b-a)ₙ z^{b-a+n-1} e^{-z} M(a-n,b,z)` (DLMF 13.3.19). -/
 @[dlmf 13.3.E19]
 theorem iterate_mulDerivMul_exp_neg_kummerM {a b : ℂ} (n : ℕ) {z : ℂ}
     (hb : ∀ k : ℕ, b ≠ -k) (hz : z ∈ slitPlane) :
@@ -668,9 +670,8 @@ theorem iterate_mulDerivMul_exp_neg_kummerM {a b : ℂ} (n : ℕ) {z : ℂ}
     rw [e1, e2, pochhammer_succ, e4]
     linear_combination (pochhammer (b - a) n * z * z ^ (b - a + n - 1) * exp (-z)) * hC
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv n (fun w => exp
-(-w) * kummerM a b w) = fun z => (-1 : ℂ) ^ n * pochhammer (b - a) n / pochhammer b n * exp (-z) *
-kummerM a (b + n) z`. -/
+/-- `(d/dz)ⁿ (e^{-z} M(a,b,z)) = (-1)ⁿ ((b-a)ₙ/(b)ₙ) e^{-z} M(a,b+n,z)` for `b ∉ -ℕ`
+(DLMF 13.3.20). -/
 @[dlmf 13.3.E20]
 theorem iteratedDeriv_exp_neg_kummerM {a b : ℂ} (n : ℕ) (hb : ∀ k : ℕ, b ≠ -k) :
     iteratedDeriv n (fun w => exp (-w) * kummerM a b w) =
@@ -699,9 +700,8 @@ theorem iteratedDeriv_exp_neg_kummerM {a b : ℂ} (n : ℕ) (hb : ∀ k : ℕ, b
                                       pochhammer_succ_left b, pow_succ]
     field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv n (fun w => w ^ (b
-- 1) * exp (-w) * kummerM a b w) z = pochhammer (b - n) n * z ^ (b - n - 1) * exp (-z) * kummerM (a
-- n) (b - n) z`. -/
+/-- For `b - n ∉ -ℕ` and `z` in the slit plane,
+`(d/dz)ⁿ (z^{b-1} e^{-z} M(a,b,z)) = (b-n)ₙ z^{b-n-1} e^{-z} M(a-n,b-n,z)` (DLMF 13.3.21). -/
 @[dlmf 13.3.E21]
 theorem iteratedDeriv_mul_cpow_exp_neg_kummerM {a b : ℂ} (n : ℕ) {z : ℂ}
     (hb : ∀ k : ℕ, b - n ≠ -k) (hz : z ∈ slitPlane) :

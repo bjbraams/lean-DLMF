@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Analysis.Normed.Field.Lemmas
-public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Topology.MetricSpace.ProperSpace
+public import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -36,7 +36,7 @@ proper normed field, compactness of the unit sphere gives a solution in the smal
   solution `f` with `f_{q+1}/f_q → ρ ∈ (0, 1)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Topology
@@ -99,6 +99,152 @@ private theorem eventually_characteristic_component_bounds {𝕜 : Type*} [Norme
     rw [norm_mul] at h
     linarith
 
+/-- In the cone `u < v` of `norm_ratio_dichotomy_of_component_bounds`, the ratio `u / v`
+tends to zero. -/
+private theorem tendsto_div_of_component_bounds_of_lt {u v : ℕ → ℝ} {r s : ℝ}
+    (hu : ∀ n, 0 ≤ u n) (hv : ∀ n, 0 ≤ v n) (hr : 0 ≤ r) (hrs : r < s)
+    (hpert : ∀ δ > 0, ∀ᶠ n in atTop,
+      u (n + 1) ≤ r * u n + δ * (u n + v n) ∧
+      s * v n - δ * (u n + v n) ≤ v (n + 1))
+    (hcone' : ∀ᶠ k in atTop, u k < v k) : Tendsto (fun n => u n / v n) atTop (𝓝 0) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  let η := min (ε / 2) 1
+  have hη : 0 < η := lt_min (by positivity) one_pos
+  have hη₁ : η ≤ 1 := min_le_right _ _
+  have hηε : η < ε := (min_le_left _ _).trans_lt (by linarith)
+  let δ := (s - r) * η / 8
+  have hδ : 0 < δ := by dsimp only [δ]; positivity
+  have hδ' : δ = (s - r) / 8 * η := by dsimp only [δ]; ring
+  have hg : r + (s - r) / 4 < s - 2 * δ := by
+    rw [hδ']
+    nlinarith [mul_le_mul_of_nonneg_left hη₁ (show 0 ≤ (s - r) / 8 by positivity)]
+  have hsg : 0 < s - 2 * δ := by linarith
+  let q := (r + (s - r) / 4) / (s - 2 * δ)
+  have hq : 0 ≤ q := div_nonneg (by positivity) hsg.le
+  have hq₁ : q < 1 := (div_lt_one hsg).mpr hg
+  let w : ℕ → ℝ := fun k => u k / v k
+  have hw (k : ℕ) : 0 ≤ w k := div_nonneg (hu k) (hv k)
+  obtain ⟨P, hP⟩ := eventually_atTop.mp (hcone'.and (hpert δ hδ))
+  have hstep (k : ℕ) (hk : P ≤ k) : w (k + 1) ≤ q * max (w k) η := by
+    obtain ⟨hk', hu', hv'⟩ := hP k hk
+    have hvpos : 0 < v k := (hu k).trans_lt hk'
+    have hvnext : 0 < v (k + 1) := (hu _).trans_lt (hP _ (by omega)).1
+    let M := max (w k) η
+    have hM : 0 ≤ M := hη.le.trans (le_max_right _ _)
+    have huM : u k ≤ M * v k := (div_le_iff₀ hvpos).mp (le_max_left _ _)
+    have hδv : δ * v k ≤ (s - r) / 8 * (M * v k) := by
+      rw [hδ', mul_assoc]
+      exact mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_right (le_max_right _ _) (hv k)) (by positivity)
+    have hsmall : u (k + 1) ≤ (r + (s - r) / 4) * (M * v k) := by
+      have h₁ := mul_le_mul_of_nonneg_left huM hr
+      have h₂ := mul_le_mul_of_nonneg_left hk'.le hδ.le
+      nlinarith
+    have hlarge : (s - 2 * δ) * v k ≤ v (k + 1) := by
+      have h := mul_le_mul_of_nonneg_left hk'.le hδ.le
+      nlinarith
+    apply (div_le_iff₀ hvnext).mpr
+    calc
+      u (k + 1) ≤ (r + (s - r) / 4) * (M * v k) := hsmall
+      _ = q * M * ((s - 2 * δ) * v k) := by dsimp only [q]; field_simp
+      _ ≤ q * M * v (k + 1) := mul_le_mul_of_nonneg_left hlarge (mul_nonneg hq hM)
+  have hiterate (k : ℕ) : w (P + k) ≤ max (q ^ k * w P) η := by
+    induction k with
+    | zero => simpa only [Nat.add_zero, pow_zero, one_mul] using le_max_left (w P) η
+    | succ k ih =>
+      have hmax := max_le_max_right η ih
+      rw [max_assoc, max_self] at hmax
+      calc
+        w (P + (k + 1)) ≤ q * max (w (P + k)) η := hstep (P + k) (Nat.le_add_right P k)
+        _ ≤ q * max (q ^ k * w P) η := mul_le_mul_of_nonneg_left hmax hq
+        _ ≤ max (q ^ (k + 1) * w P) η := by
+          rw [mul_max_of_nonneg _ _ hq, pow_succ]
+          have hηq : q * η ≤ η := mul_le_of_le_one_left hη.le hq₁.le
+          have heq : q * (q ^ k * w P) = q ^ k * q * w P := by ring
+          rw [heq]
+          exact max_le_max_left _ hηq
+  have hlim : Tendsto (fun k : ℕ => q ^ k * w P) atTop (𝓝 0) := by
+    simpa only [zero_mul] using
+      (tendsto_pow_atTop_nhds_zero_of_lt_one hq hq₁).mul_const (w P)
+  obtain ⟨K, hK⟩ := eventually_atTop.mp (hlim.eventually_lt_const hε)
+  refine ⟨P + K, fun k hk => ?_⟩
+  obtain ⟨j, rfl⟩ : ∃ j, k = P + j := ⟨k - P, by omega⟩
+  change dist (w (P + j)) 0 < ε
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (hw _)]
+  exact (hiterate j).trans_lt (max_lt (hK j (by omega)) hηε)
+
+/-- In the cone `v < u` of `norm_ratio_dichotomy_of_component_bounds`, the ratio `v / u`
+tends to zero. -/
+private theorem tendsto_div_of_component_bounds_of_gt {u v : ℕ → ℝ} {r s : ℝ}
+    (hu : ∀ n, 0 ≤ u n) (hv : ∀ n, 0 ≤ v n) (hr : 0 ≤ r) (hrs : r < s)
+    (hpert : ∀ δ > 0, ∀ᶠ n in atTop,
+      u (n + 1) ≤ r * u n + δ * (u n + v n) ∧
+      s * v n - δ * (u n + v n) ≤ v (n + 1))
+    (hcone' : ∀ᶠ k in atTop, v k < u k) : Tendsto (fun n => v n / u n) atTop (𝓝 0) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  let η := min ε 1
+  have hη : 0 < η := lt_min hε one_pos
+  have hη₁ : η ≤ 1 := min_le_right _ _
+  let δ := (s - r) * η / 8
+  have hδ : 0 < δ := by dsimp only [δ]; positivity
+  have hδ' : δ = (s - r) / 8 * η := by dsimp only [δ]; ring
+  let G := s - (s - r) / 4
+  let H := r + 2 * δ
+  have hH : 0 < H := by dsimp only [H]; positivity
+  have hGH : H < G := by
+    dsimp only [G, H]
+    rw [hδ']
+    nlinarith [mul_le_mul_of_nonneg_left hη₁ (show 0 ≤ (s - r) / 8 by positivity)]
+  let q := G / H
+  have hq : 1 < q := (one_lt_div hH).mpr hGH
+  obtain ⟨P, hP⟩ := eventually_atTop.mp (hcone'.and (hpert δ hδ))
+  let w : ℕ → ℝ := fun k => v k / u k
+  have hw (k : ℕ) : 0 ≤ w k := div_nonneg (hv k) (hu k)
+  have hstep (k : ℕ) (hk : P ≤ k) (hηk : η ≤ w k) : q * w k ≤ w (k + 1) := by
+    obtain ⟨hk', hu', hv'⟩ := hP k hk
+    have hupos : 0 < u k := (hv k).trans_lt hk'
+    have hunext : 0 < u (k + 1) := (hv _).trans_lt (hP _ (by omega)).1
+    have hηu : η * u k ≤ v k := (le_div_iff₀ hupos).mp hηk
+    have hδu : δ * u k ≤ (s - r) / 8 * v k := by
+      rw [hδ', mul_assoc]
+      exact mul_le_mul_of_nonneg_left hηu (by positivity)
+    have hlarge : G * v k ≤ v (k + 1) := by
+      have h := mul_le_mul_of_nonneg_left hk'.le hδ.le
+      dsimp only [G]
+      nlinarith
+    have hsmall : u (k + 1) ≤ H * u k := by
+      have h := mul_le_mul_of_nonneg_left hk'.le hδ.le
+      dsimp only [H]
+      nlinarith
+    have hnonneg : 0 ≤ q * w k := mul_nonneg (zero_le_one.trans hq.le) (hw k)
+    apply (le_div_iff₀ hunext).mpr
+    calc
+      q * w k * u (k + 1) ≤ q * w k * (H * u k) :=
+        mul_le_mul_of_nonneg_left hsmall hnonneg
+      _ = G * v k := by dsimp only [q, w]; field_simp
+      _ ≤ v (k + 1) := hlarge
+  refine ⟨P, fun k hk => ?_⟩
+  change dist (w k) 0 < ε
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (hw _)]
+  by_contra! hh
+  have hw₀ : η ≤ w k := (min_le_left _ _).trans hh
+  have hiterate (j : ℕ) : q ^ j * η ≤ w (k + j) := by
+    induction j with
+    | zero => simpa only [Nat.add_zero, pow_zero, one_mul] using hw₀
+    | succ j ih =>
+      have hηj : η ≤ w (k + j) :=
+        (le_mul_of_one_le_left hη.le (one_le_pow₀ hq.le)).trans ih
+      rw [pow_succ, mul_comm (q ^ j) q, mul_assoc]
+      exact (mul_le_mul_of_nonneg_left ih (zero_le_one.trans hq.le)).trans
+        (hstep _ (by omega) hηj)
+  obtain ⟨j, hj⟩ := pow_unbounded_of_one_lt (1 / η) hq
+  have hηj : 1 < q ^ j * η := (div_lt_iff₀ hη).mp hj
+  have hwj : w (k + j) < 1 :=
+    (div_lt_one ((hv _).trans_lt (hP _ (by omega)).1)).mpr (hP _ (by omega)).1
+  exact (hηj.trans_le (hiterate j)).not_gt hwj
+
 /-- A solution with a gap in the component growth rates eventually has one component strictly
 dominating the other, with the ratio of the smaller component tending to zero. -/
 private theorem norm_ratio_dichotomy_of_component_bounds {u v : ℕ → ℝ} {r s : ℝ}
@@ -134,138 +280,10 @@ private theorem norm_ratio_dichotomy_of_component_bounds {u v : ℕ → ℝ} {r 
       induction k, hk using Nat.le_induction with
       | base => exact hclosed n hn hun
       | succ k hk ih => exact hclosed k (by omega) ih.le
-    refine Or.inl ⟨hcone', ?_⟩
-    rw [Metric.tendsto_atTop]
-    intro ε hε
-    let η := min (ε / 2) 1
-    have hη : 0 < η := lt_min (by positivity) one_pos
-    have hη₁ : η ≤ 1 := min_le_right _ _
-    have hηε : η < ε := (min_le_left _ _).trans_lt (by linarith)
-    let δ := (s - r) * η / 8
-    have hδ : 0 < δ := by dsimp only [δ]; positivity
-    have hδ' : δ = (s - r) / 8 * η := by dsimp only [δ]; ring
-    have hg : r + (s - r) / 4 < s - 2 * δ := by
-      rw [hδ']
-      nlinarith [mul_le_mul_of_nonneg_left hη₁ (show 0 ≤ (s - r) / 8 by positivity)]
-    have hsg : 0 < s - 2 * δ := by linarith
-    let q := (r + (s - r) / 4) / (s - 2 * δ)
-    have hq : 0 ≤ q := div_nonneg (by positivity) hsg.le
-    have hq₁ : q < 1 := (div_lt_one hsg).mpr hg
-    let w : ℕ → ℝ := fun k => u k / v k
-    have hw (k : ℕ) : 0 ≤ w k := div_nonneg (hu k) (hv k)
-    obtain ⟨P, hP⟩ := eventually_atTop.mp (hcone'.and (hpert δ hδ))
-    have hstep (k : ℕ) (hk : P ≤ k) : w (k + 1) ≤ q * max (w k) η := by
-      obtain ⟨hk', hu', hv'⟩ := hP k hk
-      have hvpos : 0 < v k := (hu k).trans_lt hk'
-      have hvnext : 0 < v (k + 1) := (hu _).trans_lt (hP _ (by omega)).1
-      let M := max (w k) η
-      have hM : 0 ≤ M := hη.le.trans (le_max_right _ _)
-      have huM : u k ≤ M * v k := (div_le_iff₀ hvpos).mp (le_max_left _ _)
-      have hδv : δ * v k ≤ (s - r) / 8 * (M * v k) := by
-        rw [hδ', mul_assoc]
-        exact mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_right (le_max_right _ _) (hv k)) (by positivity)
-      have hsmall : u (k + 1) ≤ (r + (s - r) / 4) * (M * v k) := by
-        have h₁ := mul_le_mul_of_nonneg_left huM hr
-        have h₂ := mul_le_mul_of_nonneg_left hk'.le hδ.le
-        nlinarith
-      have hlarge : (s - 2 * δ) * v k ≤ v (k + 1) := by
-        have h := mul_le_mul_of_nonneg_left hk'.le hδ.le
-        nlinarith
-      apply (div_le_iff₀ hvnext).mpr
-      calc
-        u (k + 1) ≤ (r + (s - r) / 4) * (M * v k) := hsmall
-        _ = q * M * ((s - 2 * δ) * v k) := by dsimp only [q]; field_simp
-        _ ≤ q * M * v (k + 1) := mul_le_mul_of_nonneg_left hlarge (mul_nonneg hq hM)
-    have hiterate (k : ℕ) : w (P + k) ≤ max (q ^ k * w P) η := by
-      induction k with
-      | zero => simpa only [Nat.add_zero, pow_zero, one_mul] using le_max_left (w P) η
-      | succ k ih =>
-        have hmax := max_le_max_right η ih
-        rw [max_assoc, max_self] at hmax
-        calc
-          w (P + (k + 1)) ≤ q * max (w (P + k)) η := hstep (P + k) (Nat.le_add_right P k)
-          _ ≤ q * max (q ^ k * w P) η := mul_le_mul_of_nonneg_left hmax hq
-          _ ≤ max (q ^ (k + 1) * w P) η := by
-            rw [mul_max_of_nonneg _ _ hq, pow_succ]
-            have hηq : q * η ≤ η := mul_le_of_le_one_left hη.le hq₁.le
-            have heq : q * (q ^ k * w P) = q ^ k * q * w P := by ring
-            rw [heq]
-            exact max_le_max_left _ hηq
-    have hlim : Tendsto (fun k : ℕ => q ^ k * w P) atTop (𝓝 0) := by
-      simpa only [zero_mul] using
-        (tendsto_pow_atTop_nhds_zero_of_lt_one hq hq₁).mul_const (w P)
-    obtain ⟨K, hK⟩ := eventually_atTop.mp (hlim.eventually_lt_const hε)
-    refine ⟨P + K, fun k hk => ?_⟩
-    obtain ⟨j, rfl⟩ : ∃ j, k = P + j := ⟨k - P, by omega⟩
-    change dist (w (P + j)) 0 < ε
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (hw _)]
-    exact (hiterate j).trans_lt (max_lt (hK j (by omega)) hηε)
+    exact Or.inl ⟨hcone', tendsto_div_of_component_bounds_of_lt hu hv hr hrs hpert hcone'⟩
   · have hcone' : ∀ᶠ k in atTop, v k < u k := eventually_atTop.mpr
       ⟨N, fun k hk => not_le.mp (fun h => hcone ⟨k, hk, h⟩)⟩
-    refine Or.inr ⟨hcone', ?_⟩
-    rw [Metric.tendsto_atTop]
-    intro ε hε
-    let η := min ε 1
-    have hη : 0 < η := lt_min hε one_pos
-    have hη₁ : η ≤ 1 := min_le_right _ _
-    let δ := (s - r) * η / 8
-    have hδ : 0 < δ := by dsimp only [δ]; positivity
-    have hδ' : δ = (s - r) / 8 * η := by dsimp only [δ]; ring
-    let G := s - (s - r) / 4
-    let H := r + 2 * δ
-    have hH : 0 < H := by dsimp only [H]; positivity
-    have hGH : H < G := by
-      dsimp only [G, H]
-      rw [hδ']
-      nlinarith [mul_le_mul_of_nonneg_left hη₁ (show 0 ≤ (s - r) / 8 by positivity)]
-    let q := G / H
-    have hq : 1 < q := (one_lt_div hH).mpr hGH
-    obtain ⟨P, hP⟩ := eventually_atTop.mp (hcone'.and (hpert δ hδ))
-    let w : ℕ → ℝ := fun k => v k / u k
-    have hw (k : ℕ) : 0 ≤ w k := div_nonneg (hv k) (hu k)
-    have hstep (k : ℕ) (hk : P ≤ k) (hηk : η ≤ w k) : q * w k ≤ w (k + 1) := by
-      obtain ⟨hk', hu', hv'⟩ := hP k hk
-      have hupos : 0 < u k := (hv k).trans_lt hk'
-      have hunext : 0 < u (k + 1) := (hv _).trans_lt (hP _ (by omega)).1
-      have hηu : η * u k ≤ v k := (le_div_iff₀ hupos).mp hηk
-      have hδu : δ * u k ≤ (s - r) / 8 * v k := by
-        rw [hδ', mul_assoc]
-        exact mul_le_mul_of_nonneg_left hηu (by positivity)
-      have hlarge : G * v k ≤ v (k + 1) := by
-        have h := mul_le_mul_of_nonneg_left hk'.le hδ.le
-        dsimp only [G]
-        nlinarith
-      have hsmall : u (k + 1) ≤ H * u k := by
-        have h := mul_le_mul_of_nonneg_left hk'.le hδ.le
-        dsimp only [H]
-        nlinarith
-      have hnonneg : 0 ≤ q * w k := mul_nonneg (zero_le_one.trans hq.le) (hw k)
-      apply (le_div_iff₀ hunext).mpr
-      calc
-        q * w k * u (k + 1) ≤ q * w k * (H * u k) :=
-          mul_le_mul_of_nonneg_left hsmall hnonneg
-        _ = G * v k := by dsimp only [q, w]; field_simp
-        _ ≤ v (k + 1) := hlarge
-    refine ⟨P, fun k hk => ?_⟩
-    change dist (w k) 0 < ε
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (hw _)]
-    by_contra! hh
-    have hw₀ : η ≤ w k := (min_le_left _ _).trans hh
-    have hiterate (j : ℕ) : q ^ j * η ≤ w (k + j) := by
-      induction j with
-      | zero => simpa only [Nat.add_zero, pow_zero, one_mul] using hw₀
-      | succ j ih =>
-        have hηj : η ≤ w (k + j) :=
-          (le_mul_of_one_le_left hη.le (one_le_pow₀ hq.le)).trans ih
-        rw [pow_succ, mul_comm (q ^ j) q, mul_assoc]
-        exact (mul_le_mul_of_nonneg_left ih (zero_le_one.trans hq.le)).trans
-          (hstep _ (by omega) hηj)
-    obtain ⟨j, hj⟩ := pow_unbounded_of_one_lt (1 / η) hq
-    have hηj : 1 < q ^ j * η := (div_lt_iff₀ hη).mp hj
-    have hwj : w (k + j) < 1 :=
-      (div_lt_one ((hv _).trans_lt (hP _ (by omega)).1)).mpr (hP _ (by omega)).1
-    exact (hηj.trans_le (hiterate j)).not_gt hwj
+    exact Or.inr ⟨hcone', tendsto_div_of_component_bounds_of_gt hu hv hr hrs hpert hcone'⟩
 
 /-- For distinct characteristic root moduli, the ratio of a solution that does not
 vanish eventually tends to one of the two roots. The terms are eventually nonzero. -/
@@ -749,52 +767,23 @@ private theorem nestedFraction_eq_of_solution {R : ℕ → ℕ → ℝ} (hR0 : �
       field_simp
 
 
-/-- **Pincherle's theorem** for a three-term recurrence
-`γ_{q+1} f_q + β_{q+1} f_{q+1} + α_{q+1} f_{q+2} = 0` with `α_q ≠ 0`, `γ_{q+1} ≠ 0` and
-`γ_{q+1}/α_{q+1} → 1`: if `f₀ ≠ 0` and `f_{q+1}/f_q → ρ ∈ (0, 1)`, then the truncations
-`R_p(d) = α_pγ_{p+1}/(β_{p+1} - α_{p+1}γ_{p+2}/(β_{p+2} - ⋯))` (zero tail) converge to
-`-α_p f_{p+1}/f_p` whenever `f_p ≠ 0`. The solution `f` is minimal: the second solution with
-`g₀ = 0`, `g₁ = 1` satisfies `f_N/g_N → 0`, because the Casoratian has ratio tending to `1`.
--/
-theorem tendsto_nestedFraction_of_minimal {R : ℕ → ℕ → ℝ} (hR0 : ∀ q, R q 0 = 0)
-    (hRs : ∀ q d, R q (d + 1) = α q * γ (q + 1) / (β (q + 1) - R (q + 1) d))
-    (hα : ∀ q, α q ≠ 0) (hγ : ∀ q, γ (q + 1) ≠ 0) {f : ℕ → ℝ}
-    (hf : ∀ q, γ (q + 1) * f q + β (q + 1) * f (q + 1) + α (q + 1) * f (q + 2) = 0)
-    (hf0 : f 0 ≠ 0) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
-    (hratio : Tendsto (fun q => f (q + 1) / f q) atTop (𝓝 ρ))
-    (hγα : Tendsto (fun q => γ (q + 1) / α (q + 1)) atTop (𝓝 1)) {p : ℕ} (hfp : f p ≠ 0) :
-    Tendsto (R p) atTop (𝓝 (-α p * f (p + 1) / f p)) := by
-  set g := threeTermSecondSolution α β γ with hgdef
-  have hg := threeTermSecondSolution_rec (β := β) (γ := γ) hα
-  -- the Casoratian
-  set W : ℕ → ℝ := fun q => f q * g (q + 1) - f (q + 1) * g q with hWdef
-  have hWs : ∀ q, W (q + 1) * α (q + 1) = γ (q + 1) * W q := fun q => by
-    simp only [W]
-    have e1 := hf q
-    have e2 := hg q
-    rw [show q + 1 + 1 = q + 2 by ring]
-    linear_combination (-(g (q + 1))) * e1 + f (q + 1) * e2
-  have hW : ∀ q, W q ≠ 0 := by
-    intro q
-    induction q with
-    | zero => simp [W, g, threeTermSecondSolution, hf0]
-    | succ q ih =>
-      intro h0
-      have := hWs q
-      rw [h0, zero_mul] at this
-      exact mul_ne_zero (hγ q) ih this.symm
+/-- Geometric growth of the normalized Casoratian in `tendsto_nestedFraction_of_minimal`: if
+`f_{q+1}/f_q → ρ ∈ (0, 1)` and `W_{q+1}/W_q → 1` with `W` nowhere zero, then on a tail
+`σ W_q/(f_q f_{q+1})` is positive (for a sign `σ`) and grows at least like `θ^i` with `θ > 1`. -/
+private theorem exists_casoratian_growth {f W : ℕ → ℝ} (hW : ∀ q, W q ≠ 0) {ρ : ℝ}
+    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hratio : Tendsto (fun q => f (q + 1) / f q) atTop (𝓝 ρ))
+    (hWratio : Tendsto (fun q => W (q + 1) / W q) atTop (𝓝 1)) :
+    ∃ Q : ℕ, ∃ σ θ : ℝ, 1 < θ ∧ σ * σ = 1 ∧ (∀ q ≥ Q, f q ≠ 0) ∧
+      (∀ q ≥ Q, 0 < σ * (W q / (f q * f (q + 1)))) ∧
+      ∀ i, θ ^ i * (σ * (W Q / (f Q * f (Q + 1)))) ≤
+        σ * (W (Q + i) / (f (Q + i) * f (Q + i + 1))) := by
   -- eventual properties of `f`
   have hfev : ∀ᶠ q in atTop, f q ≠ 0 := by
     have := hratio.eventually (lt_mem_nhds hρ0)
     filter_upwards [this] with q hq h0
     rw [h0, div_zero] at hq; exact lt_irrefl _ hq
-  have hratio_pos := hratio.eventually (lt_mem_nhds hρ0)
-  have hWratio : Tendsto (fun q => W (q + 1) / W q) atTop (𝓝 1) := by
-    refine hγα.congr fun q => ?_
-    rw [div_eq_div_iff (hα (q + 1)) (hW q)]
-    linear_combination (hWs q).symm
   -- `D q = W q/(f q f (q+1))`
-  set D : ℕ → ℝ := fun q => W q / (f q * f (q + 1)) with hDdef
+  set D : ℕ → ℝ := fun q => W q / (f q * f (q + 1))
   have hDratio : Tendsto (fun q => D (q + 1) / D q) atTop (𝓝 (1 * (ρ⁻¹ * ρ⁻¹))) := by
     have h1 := (hratio.inv₀ hρ0.ne')
     have h2 := (hratio.comp (tendsto_add_atTop_nat 1)).inv₀ hρ0.ne'
@@ -819,7 +808,7 @@ theorem tendsto_nestedFraction_of_minimal {R : ℕ → ℕ → ℝ} (hR0 : ∀ q
   have hDne : ∀ q ≥ Q, D q ≠ 0 := fun q hq => by
     simp only [D]
     exact div_ne_zero (hW q) (mul_ne_zero (hQ q hq).1 (hQ q hq).2.2)
-  set σ : ℝ := if 0 < D Q then 1 else -1 with hσ
+  set σ : ℝ := if 0 < D Q then 1 else -1
   have hσD : ∀ q ≥ Q, 0 < σ * D q := by
     intro q hq
     induction q, hq using Nat.le_induction with
@@ -836,23 +825,6 @@ theorem tendsto_nestedFraction_of_minimal {R : ℕ → ℕ → ℝ} (hR0 : ∀ q
       rw [this, mul_left_comm]
       exact mul_pos (by linarith) ih
   have hσ2 : σ * σ = 1 := by simp only [σ]; split_ifs <;> norm_num
-  -- `h q = g q / f q` increases (after the sign `σ`) strictly with increments `σ D q`
-  set h : ℕ → ℝ := fun q => g q / f q with hhdef
-  have hstep : ∀ q ≥ Q, h (q + 1) = h q + D q := by
-    intro q hq
-    have h0 := (hQ q hq).1
-    have h1 := (hQ q hq).2.2
-    simp only [h, D, W]
-    field_simp
-    ring
-  have hmono : ∀ j ≥ Q, ∀ N, j ≤ N → σ * h j < σ * h (N + 1) := by
-    intro j hj N hjN
-    induction N, hjN using Nat.le_induction with
-    | base =>
-      rw [hstep j hj, mul_add]; linarith [hσD j hj]
-    | succ N hN ih =>
-      rw [hstep (N + 1) (by omega), mul_add]; linarith [hσD (N + 1) (by omega)]
-  -- `σ D` grows geometrically, so `σ h → ∞`
   have hDgrow : ∀ i, θ ^ i * (σ * D Q) ≤ σ * D (Q + i) := by
     intro i
     induction i with
@@ -866,6 +838,38 @@ theorem tendsto_nestedFraction_of_minimal {R : ℕ → ℕ → ℝ} (hR0 : ∀ q
         field_simp
       rw [this, pow_succ]
       nlinarith
+  exact ⟨Q, σ, θ, hθ1, hσ2, fun q hq => (hQ q hq).1, hσD, hDgrow⟩
+
+/-- Minimality in `tendsto_nestedFraction_of_minimal`: if on a tail `f ≠ 0` and the increments
+`D_q = (f_q g_{q+1} - f_{q+1} g_q)/(f_q f_{q+1})` of `g/f` have sign `σ` and grow geometrically,
+then `σ g/f` increases strictly, `f_{N+1}/g_{N+1} → 0`, and `g` is eventually nonzero. -/
+private theorem minimal_of_casoratian_growth {f g : ℕ → ℝ} {Q : ℕ} {σ θ : ℝ} (hθ1 : 1 < θ)
+    (hσ2 : σ * σ = 1) (hfQ : ∀ q ≥ Q, f q ≠ 0)
+    (hσD : ∀ q ≥ Q, 0 < σ * ((f q * g (q + 1) - f (q + 1) * g q) / (f q * f (q + 1))))
+    (hDgrow : ∀ i, θ ^ i * (σ * ((f Q * g (Q + 1) - f (Q + 1) * g Q) / (f Q * f (Q + 1)))) ≤
+      σ * ((f (Q + i) * g (Q + i + 1) - f (Q + i + 1) * g (Q + i)) /
+        (f (Q + i) * f (Q + i + 1)))) :
+    (∀ j ≥ Q, ∀ N, j ≤ N → σ * (g j / f j) < σ * (g (N + 1) / f (N + 1))) ∧
+      Tendsto (fun N => f (N + 1) / g (N + 1)) atTop (𝓝 0) ∧
+      ∀ᶠ N in atTop, g (N + 1) ≠ 0 := by
+  set D : ℕ → ℝ := fun q => (f q * g (q + 1) - f (q + 1) * g q) / (f q * f (q + 1))
+  -- `h q = g q / f q` increases (after the sign `σ`) strictly with increments `σ D q`
+  set h : ℕ → ℝ := fun q => g q / f q
+  have hstep : ∀ q ≥ Q, h (q + 1) = h q + D q := by
+    intro q hq
+    have h0 := hfQ q hq
+    have h1 := hfQ (q + 1) (by omega)
+    simp only [h, D]
+    field_simp
+    ring
+  have hmono : ∀ j ≥ Q, ∀ N, j ≤ N → σ * h j < σ * h (N + 1) := by
+    intro j hj N hjN
+    induction N, hjN using Nat.le_induction with
+    | base =>
+      rw [hstep j hj, mul_add]; linarith [hσD j hj]
+    | succ N hN ih =>
+      rw [hstep (N + 1) (by omega), mul_add]; linarith [hσD (N + 1) (by omega)]
+  -- `σ D` grows geometrically, so `σ h → ∞`
   have hh : Tendsto (fun N => σ * h (N + 1)) atTop atTop := by
     have hpow : Tendsto (fun i : ℕ => θ ^ i * (σ * D Q) + σ * h Q) atTop atTop :=
       tendsto_atTop_add_const_right _ _
@@ -895,19 +899,92 @@ theorem tendsto_nestedFraction_of_minimal {R : ℕ → ℕ → ℝ} (hR0 : ∀ q
     filter_upwards [hh.eventually_gt_atTop 0] with N hN h0
     simp only [h, h0, zero_div, mul_zero] at hN
     exact lt_irrefl _ hN
+  exact ⟨hmono, hε, hgev⟩
+
+/-- The limit step of `tendsto_nestedFraction_of_minimal`: if `f_{N+1}/g_{N+1} → 0`, `g` is
+eventually nonzero and `R_p(N - p)` is eventually the backward quotient
+`-α_p u^N_{p+1}/u^N_p` with `u^N_j = f_j g_{N+1} - g_j f_{N+1}`, then
+`R_p → -α_p f_{p+1}/f_p`. -/
+private theorem tendsto_nestedFraction_of_backward {R : ℕ → ℕ → ℝ} {f g : ℕ → ℝ} {p : ℕ}
+    (hfp : f p ≠ 0) (hε : Tendsto (fun N => f (N + 1) / g (N + 1)) atTop (𝓝 0))
+    (hgev : ∀ᶠ N in atTop, g (N + 1) ≠ 0)
+    (hR : ∀ᶠ N in atTop, R p (N - p) = -α p * (f (p + 1) * g (N + 1) - g (p + 1) * f (N + 1)) /
+      (f p * g (N + 1) - g p * f (N + 1))) :
+    Tendsto (R p) atTop (𝓝 (-α p * f (p + 1) / f p)) := by
+  have hlim : Tendsto (fun N => -α p * (f (p + 1) - g (p + 1) * (f (N + 1) / g (N + 1))) /
+      (f p - g p * (f (N + 1) / g (N + 1)))) atTop (𝓝 (-α p * f (p + 1) / f p)) := by
+    have h1 : Tendsto (fun N => f (p + 1) - g (p + 1) * (f (N + 1) / g (N + 1))) atTop
+        (𝓝 (f (p + 1))) := by simpa using tendsto_const_nhds.sub (hε.const_mul (g (p + 1)))
+    have h2 : Tendsto (fun N => f p - g p * (f (N + 1) / g (N + 1))) atTop (𝓝 (f p)) := by
+      simpa using tendsto_const_nhds.sub (hε.const_mul (g p))
+    have := (h1.const_mul (-α p)).div h2 hfp
+    exact this
+  have hlim' : Tendsto (fun N => R p (N - p)) atTop (𝓝 (-α p * f (p + 1) / f p)) := by
+    refine hlim.congr' ?_
+    filter_upwards [hR, hgev] with N hN hg0
+    rw [hN]
+    rw [← mul_div_mul_right _ _ hg0]
+    congr 1
+    · field_simp
+    · field_simp
+  have := hlim'.comp (tendsto_add_atTop_nat p)
+  refine this.congr fun d => ?_
+  simp
+
+/-- **Pincherle's theorem** for a three-term recurrence
+`γ_{q+1} f_q + β_{q+1} f_{q+1} + α_{q+1} f_{q+2} = 0` with `α_q ≠ 0`, `γ_{q+1} ≠ 0` and
+`γ_{q+1}/α_{q+1} → 1`: if `f₀ ≠ 0` and `f_{q+1}/f_q → ρ ∈ (0, 1)`, then the truncations
+`R_p(d) = α_pγ_{p+1}/(β_{p+1} - α_{p+1}γ_{p+2}/(β_{p+2} - ⋯))` (zero tail) converge to
+`-α_p f_{p+1}/f_p` whenever `f_p ≠ 0`. The solution `f` is minimal: the second solution with
+`g₀ = 0`, `g₁ = 1` satisfies `f_N/g_N → 0`, because the Casoratian has ratio tending to `1`.
+-/
+theorem tendsto_nestedFraction_of_minimal {R : ℕ → ℕ → ℝ} (hR0 : ∀ q, R q 0 = 0)
+    (hRs : ∀ q d, R q (d + 1) = α q * γ (q + 1) / (β (q + 1) - R (q + 1) d))
+    (hα : ∀ q, α q ≠ 0) (hγ : ∀ q, γ (q + 1) ≠ 0) {f : ℕ → ℝ}
+    (hf : ∀ q, γ (q + 1) * f q + β (q + 1) * f (q + 1) + α (q + 1) * f (q + 2) = 0)
+    (hf0 : f 0 ≠ 0) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+    (hratio : Tendsto (fun q => f (q + 1) / f q) atTop (𝓝 ρ))
+    (hγα : Tendsto (fun q => γ (q + 1) / α (q + 1)) atTop (𝓝 1)) {p : ℕ} (hfp : f p ≠ 0) :
+    Tendsto (R p) atTop (𝓝 (-α p * f (p + 1) / f p)) := by
+  set g := threeTermSecondSolution α β γ
+  have hg := threeTermSecondSolution_rec (β := β) (γ := γ) hα
+  -- the Casoratian
+  set W : ℕ → ℝ := fun q => f q * g (q + 1) - f (q + 1) * g q
+  have hWs : ∀ q, W (q + 1) * α (q + 1) = γ (q + 1) * W q := fun q => by
+    simp only [W]
+    have e1 := hf q
+    have e2 := hg q
+    rw [show q + 1 + 1 = q + 2 by ring]
+    linear_combination (-(g (q + 1))) * e1 + f (q + 1) * e2
+  have hW : ∀ q, W q ≠ 0 := by
+    intro q
+    induction q with
+    | zero => simp [W, g, threeTermSecondSolution, hf0]
+    | succ q ih =>
+      intro h0
+      have := hWs q
+      rw [h0, zero_mul] at this
+      exact mul_ne_zero (hγ q) ih this.symm
+  have hWratio : Tendsto (fun q => W (q + 1) / W q) atTop (𝓝 1) := by
+    refine hγα.congr fun q => ?_
+    rw [div_eq_div_iff (hα (q + 1)) (hW q)]
+    linear_combination (hWs q).symm
+  obtain ⟨Q, σ, θ, hθ1, hσ2, hfQ, hσD, hDgrow⟩ :=
+    exists_casoratian_growth hW hρ0 hρ1 hratio hWratio
+  obtain ⟨hmono, hε, hgev⟩ := minimal_of_casoratian_growth hθ1 hσ2 hfQ hσD hDgrow
   -- the backward solutions `u^N`
-  set u : ℕ → ℕ → ℝ := fun N j => f j * g (N + 1) - g j * f (N + 1) with hudef
+  set u : ℕ → ℕ → ℝ := fun N j => f j * g (N + 1) - g j * f (N + 1)
   have hu : ∀ N q, γ (q + 1) * u N q + β (q + 1) * u N (q + 1) + α (q + 1) * u N (q + 2) = 0 :=
     fun N q => by simp only [u]; linear_combination g (N + 1) * hf q - f (N + 1) * hg q
   have huN : ∀ N, u N (N + 1) = 0 := fun N => by simp only [u]; ring
   -- `u^N` does not vanish on `(p, N]` for large `N`
   have hfar : ∀ N, ∀ j, Q ≤ j → j ≤ N → u N j ≠ 0 := by
     intro N j hj hjN
-    have hfj := (hQ j hj).1
-    have hfN := (hQ N (by omega)).2.2
+    have hfj := hfQ j hj
+    have hfN := hfQ (N + 1) (by omega)
     have hm := hmono j hj N hjN
-    have e : u N j = f j * f (N + 1) * (h (N + 1) - h j) := by
-      simp only [u, h]; field_simp
+    have e : u N j = f j * f (N + 1) * (g (N + 1) / f (N + 1) - g j / f j) := by
+      simp only [u]; field_simp
     rw [e]
     refine mul_ne_zero (mul_ne_zero hfj hfN) (sub_ne_zero.2 fun h0 => ?_)
     rw [h0] at hm; exact lt_irrefl _ hm
@@ -918,7 +995,7 @@ theorem tendsto_nestedFraction_of_minimal {R : ℕ → ℕ → ℝ} (hR0 : ∀ q
         intro h0; apply hW j; simp only [W, hfj, h0]; ring
       filter_upwards [eventually_ge_atTop Q] with N hN
       simp only [u, hfj, zero_mul, zero_sub, neg_ne_zero]
-      exact mul_ne_zero hgj (hQ N hN).2.2
+      exact mul_ne_zero hgj (hfQ (N + 1) (by omega))
     · have hlim : Tendsto (fun N => f j - g j * (f (N + 1) / g (N + 1))) atTop (𝓝 (f j)) := by
         simpa using tendsto_const_nhds.sub (hε.const_mul (g j))
       filter_upwards [hlim.eventually_ne hfj, hgev] with N hN hg0
@@ -936,25 +1013,6 @@ theorem tendsto_nestedFraction_of_minimal {R : ℕ → ℕ → ℝ} (hR0 : ∀ q
   have hR : ∀ᶠ N in atTop, R p (N - p) = -α p * u N (p + 1) / u N p := by
     filter_upwards [hall, eventually_ge_atTop p] with N hN hpN
     exact nestedFraction_eq_of_solution hR0 hRs hγ (hu N) (huN N) (N - p) p (by omega) hN
-  have hlim : Tendsto (fun N => -α p * (f (p + 1) - g (p + 1) * (f (N + 1) / g (N + 1))) /
-      (f p - g p * (f (N + 1) / g (N + 1)))) atTop (𝓝 (-α p * f (p + 1) / f p)) := by
-    have h1 : Tendsto (fun N => f (p + 1) - g (p + 1) * (f (N + 1) / g (N + 1))) atTop
-        (𝓝 (f (p + 1))) := by simpa using tendsto_const_nhds.sub (hε.const_mul (g (p + 1)))
-    have h2 : Tendsto (fun N => f p - g p * (f (N + 1) / g (N + 1))) atTop (𝓝 (f p)) := by
-      simpa using tendsto_const_nhds.sub (hε.const_mul (g p))
-    have := (h1.const_mul (-α p)).div h2 hfp
-    exact this
-  have hlim' : Tendsto (fun N => R p (N - p)) atTop (𝓝 (-α p * f (p + 1) / f p)) := by
-    refine hlim.congr' ?_
-    filter_upwards [hR, hgev] with N hN hg0
-    rw [hN]
-    simp only [u]
-    rw [← mul_div_mul_right _ _ hg0]
-    congr 1
-    · field_simp
-    · field_simp
-  have := hlim'.comp (tendsto_add_atTop_nat p)
-  refine this.congr fun d => ?_
-  simp
+  exact tendsto_nestedFraction_of_backward hfp hε hgev hR
 
 end NestedFraction

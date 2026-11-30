@@ -6,6 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Legendre.Continuation.Monodromy
+import DLMF.Legendre.Connections
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.Associated.BoundaryAndConnections
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Integer
+import DLMF.Hypergeometric.ParameterHolomorphy
+import Mathlib.Analysis.ODE.Gronwall
+import DLMF.Legendre.Basic.Properties
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Continuity of continued Legendre connection formulas

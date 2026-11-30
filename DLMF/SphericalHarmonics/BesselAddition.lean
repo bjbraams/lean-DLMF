@@ -5,8 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Series
-public import ToMathlib.Analysis.SpecialFunctions.GammaShiftBounds
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import ToMathlib.Analysis.SpecialFunctions.GammaShiftBounds
+import DLMF.OrthogonalPolynomials.Series.JacobiParameterSeries
+import DLMF.OrthogonalPolynomials.GegenbauerSeries
+import DLMF.Gamma.RecipGammaDeriv
+import Mathlib.Analysis.Complex.TaylorSeries
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Gegenbauer's addition theorem for Bessel functions (DLMF 10.23.8)
@@ -20,14 +27,14 @@ $$
 
 ## Main definitions
 
-* `GegenbauerAddition.reindexEquiv`: the reindexing `(k, l) ↦ (k - 2l, l)` from `{(k, l) : 2l ≤ k}`
-  onto `ℕ × ℕ`.
+* `BesselGegenbauerSeries.reindexEquiv`: the reindexing `(k, l) ↦ (k - 2l, l)` from
+  `{(k, l) : 2l ≤ k}` onto `ℕ × ℕ`.
 
 ## Main results
 
-* `GegenbauerAddition.hasSum_shift`: the Taylor shift `F_c(s + z) = ∑ zᵏ/k! F_{c+k}(s)` of
+* `BesselGegenbauerSeries.hasSum_shift`: the Taylor shift `F_c(s + z) = ∑ zᵏ/k! F_{c+k}(s)` of
   regularized `₀F₁`.
-* `GegenbauerAddition.hasSum_product`: the product formula
+* `BesselGegenbauerSeries.hasSum_product`: the product formula
   `F_c(x) F_c(y) = ∑ₗ (xy)ˡ/(l! Γ(c+l)) F_{c+2l}(x+y)`.
 * `besselJ_addition`: Gegenbauer's addition theorem (DLMF 10.23.8, AAR (4.10.5)).
 
@@ -38,10 +45,10 @@ that `J_ν(w)/w^ν = 2^{-ν} F_{ν+1}(x + y + z)` with `x = -r²/4`, `y = -ρ²/
 Taylor's theorem for the entire function `F_{ν+1}` gives the shift formula. Each `(2t)ᵏ` is
 expanded in Gegenbauer polynomials (`monomial_ultrasphericalPolynomial_expansion`, DLMF 18.18.17),
 and the absolutely convergent double series is regrouped by the Gegenbauer degree
-(`GegenbauerAddition.reindexEquiv`, `GegenbauerAddition.norm_gegenbauer_le`,
-`GegenbauerAddition.norm_regularizedHGFun_le`). The inner sums are identified by the product
+(`BesselGegenbauerSeries.reindexEquiv`, `BesselGegenbauerSeries.norm_gegenbauer_le`,
+`BesselGegenbauerSeries.norm_regularizedHGFun_le`). The inner sums are identified by the product
 formula, itself proved from the Taylor shift and a finite identity obtained from the contiguous
-relation of `₀F₁` (`GegenbauerAddition.sum_choose`, a Chu–Vandermonde sum in disguise).
+relation of `₀F₁` (`BesselGegenbauerSeries.sum_choose`, a Chu–Vandermonde sum in disguise).
 
 `besselJ_addition` lives here rather than in `DLMF.Bessel.Theorems` because the Gegenbauer
 polynomial API it needs is in modules that import that file.
@@ -60,7 +67,7 @@ noncomputable section
 namespace DLMF.Bessel
 
 /-- Iterated derivatives of regularized `₀F₁` raise the parameter. -/
-theorem GegenbauerAddition.iteratedDeriv_regularizedHGFun (c : ℂ) (k : ℕ) :
+theorem BesselGegenbauerSeries.iteratedDeriv_regularizedHGFun (c : ℂ) (k : ℕ) :
     iteratedDeriv k (regularizedHGFun (∅ : Multiset ℂ) {c}) =
       regularizedHGFun (∅ : Multiset ℂ) {c + k} := by
   induction k with
@@ -74,19 +81,19 @@ theorem GegenbauerAddition.iteratedDeriv_regularizedHGFun (c : ℂ) (k : ℕ) :
     ring
 
 /-- Taylor shift of regularized `₀F₁`: `F_c(s + z) = ∑ zᵏ/k! F_{c+k}(s)`. -/
-theorem GegenbauerAddition.hasSum_shift (c s z : ℂ) :
+theorem BesselGegenbauerSeries.hasSum_shift (c s z : ℂ) :
     HasSum (fun k : ℕ => z ^ k / k ! * regularizedHGFun (∅ : Multiset ℂ) {c + k} s)
       (regularizedHGFun (∅ : Multiset ℂ) {c} (s + z)) := by
   have hf : Differentiable ℂ (regularizedHGFun (∅ : Multiset ℂ) {c}) :=
     fun w => (analyticAt_regularized0F1 c w).differentiableAt
   have h := Complex.hasSum_taylorSeries_of_entire hf s (s + z)
-  simp only [add_sub_cancel_left, GegenbauerAddition.iteratedDeriv_regularizedHGFun,
+  simp only [add_sub_cancel_left, BesselGegenbauerSeries.iteratedDeriv_regularizedHGFun,
       smul_eq_mul] at h
   convert h using 2 with k
   ring
 
 /-- The power series of regularized `₀F₁`. -/
-theorem GegenbauerAddition.hasSum_series (c w : ℂ) :
+theorem BesselGegenbauerSeries.hasSum_series (c w : ℂ) :
     HasSum (fun m : ℕ => w ^ m / (m ! * Gamma (c + m)))
       (regularizedHGFun (∅ : Multiset ℂ) {c} w) := by
   have h := (hasFPowerSeriesOnBall_regularized0F1 c).hasSum_mul_pow (z := w) (by simp)
@@ -95,7 +102,7 @@ theorem GegenbauerAddition.hasSum_series (c w : ℂ) :
   ring
 
 /-- `N! ≤ ‖(c)_N‖` for `1 ≤ Re c`. -/
-theorem GegenbauerAddition.factorial_le_norm_pochhammer {c : ℂ} (hc : 1 ≤ c.re) (N : ℕ) :
+theorem BesselGegenbauerSeries.factorial_le_norm_pochhammer {c : ℂ} (hc : 1 ≤ c.re) (N : ℕ) :
     (N ! : ℝ) ≤ ‖pochhammer c N‖ := by
   induction N with
   | zero => simp [pochhammer_zero]
@@ -109,7 +116,7 @@ theorem GegenbauerAddition.factorial_le_norm_pochhammer {c : ℂ} (hc : 1 ≤ c.
     gcongr
 
 /-- `‖(ν)_k‖ ≤ k! (1 + ‖ν‖)^k`. -/
-theorem GegenbauerAddition.norm_pochhammer_le (ν : ℂ) (k : ℕ) :
+theorem BesselGegenbauerSeries.norm_pochhammer_le (ν : ℂ) (k : ℕ) :
     ‖pochhammer ν k‖ ≤ k ! * (1 + ‖ν‖) ^ k := by
   induction k with
   | zero => simp [pochhammer_zero]
@@ -125,10 +132,10 @@ theorem GegenbauerAddition.norm_pochhammer_le (ν : ℂ) (k : ℕ) :
       _ = _ := by push_cast; ring
 
 /-- Bound for shifted regularized `₀F₁`: `‖F_{c+k}(s)‖ ≤ ‖Γ(c)⁻¹‖ E(‖s‖) / k!`. -/
-theorem GegenbauerAddition.norm_regularizedHGFun_le {c : ℂ} (hc : 1 ≤ c.re) (k : ℕ) (s : ℂ) :
+theorem BesselGegenbauerSeries.norm_regularizedHGFun_le {c : ℂ} (hc : 1 ≤ c.re) (k : ℕ) (s : ℂ) :
     ‖regularizedHGFun (∅ : Multiset ℂ) {c + k} s‖ ≤
       ‖(Gamma c)⁻¹‖ * (∑' m : ℕ, ‖s‖ ^ m / m !) / k ! := by
-  have hs := GegenbauerAddition.hasSum_series (c + k) s
+  have hs := BesselGegenbauerSeries.hasSum_series (c + k) s
   have hE := (Real.summable_pow_div_factorial ‖s‖).hasSum.mul_left (‖(Gamma c)⁻¹‖ / k !)
   rw [show ‖(Gamma c)⁻¹‖ * (∑' m : ℕ, ‖s‖ ^ m / m !) / (k ! : ℝ) =
     ‖(Gamma c)⁻¹‖ / (k ! : ℝ) * ∑' m : ℕ, ‖s‖ ^ m / (m ! : ℝ) by ring]
@@ -153,7 +160,7 @@ theorem GegenbauerAddition.norm_regularizedHGFun_le {c : ℂ} (hc : 1 ≤ c.re) 
     _ = _ := by field_simp
 
 /-- The contiguous relation for the shifted family `m ↦ F_{c+m}(x)`. -/
-theorem GegenbauerAddition.contiguous (c x : ℂ) (m : ℕ) :
+theorem BesselGegenbauerSeries.contiguous (c x : ℂ) (m : ℕ) :
     regularizedHGFun (∅ : Multiset ℂ) {c + m} x =
       (c + m) * regularizedHGFun (∅ : Multiset ℂ) {c + ((m + 1 : ℕ) : ℂ)} x +
         x * regularizedHGFun (∅ : Multiset ℂ) {c + ((m + 2 : ℕ) : ℂ)} x := by
@@ -162,7 +169,7 @@ theorem GegenbauerAddition.contiguous (c x : ℂ) (m : ℕ) :
 
 /-- A finite identity behind the product formula for regularized `₀F₁`:
 `∑ₗ C(j,l) xˡ Γ(c+l)⁻¹ F_{c+l+j}(x) = Γ(c+j)⁻¹ F_c(x)`. -/
-theorem GegenbauerAddition.sum_choose {c : ℂ} (hc : 0 < c.re) (x : ℂ) (j : ℕ) :
+theorem BesselGegenbauerSeries.sum_choose {c : ℂ} (hc : 0 < c.re) (x : ℂ) (j : ℕ) :
     ∑ l ∈ Finset.range (j + 1), (j.choose l : ℂ) * x ^ l * (Gamma (c + l))⁻¹ *
         regularizedHGFun (∅ : Multiset ℂ) {c + ((l + j : ℕ) : ℂ)} x =
       regularizedHGFun (∅ : Multiset ℂ) {c} x * (Gamma (c + j))⁻¹ := by
@@ -186,7 +193,7 @@ theorem GegenbauerAddition.sum_choose {c : ℂ} (hc : 0 < c.re) (x : ℂ) (j : �
           ∑ l ∈ Finset.range (j + 1), (j.choose l : ℂ) * (c + l) * P (l + 1) := by
         rw [← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun l _ => ?_
-        have hc' := GegenbauerAddition.contiguous c x (l + j)
+        have hc' := BesselGegenbauerSeries.contiguous c x (l + j)
         simp only [P, F]
         rw [hc', hgrec l]
         push_cast
@@ -237,7 +244,7 @@ theorem GegenbauerAddition.sum_choose {c : ℂ} (hc : 0 < c.re) (x : ℂ) (j : �
 
 /-- Product formula for regularized `₀F₁`:
 `F_c(x) F_c(y) = ∑ₗ (xy)ˡ / (l! Γ(c+l)) F_{c+2l}(x+y)`. -/
-theorem GegenbauerAddition.hasSum_product {c : ℂ} (hc : 1 ≤ c.re) (x y : ℂ) :
+theorem BesselGegenbauerSeries.hasSum_product {c : ℂ} (hc : 1 ≤ c.re) (x y : ℂ) :
     HasSum (fun l : ℕ => (x * y) ^ l / l ! * (Gamma (c + l))⁻¹ *
         regularizedHGFun (∅ : Multiset ℂ) {c + ((2 * l : ℕ) : ℂ)} (x + y))
       (regularizedHGFun (∅ : Multiset ℂ) {c} x * regularizedHGFun (∅ : Multiset ℂ) {c} y) := by
@@ -245,7 +252,7 @@ theorem GegenbauerAddition.hasSum_product {c : ℂ} (hc : 1 ≤ c.re) (x y : ℂ
     (y ^ p.2 / p.2 ! * regularizedHGFun (∅ : Multiset ℂ) {c + ((2 * p.1 + p.2 : ℕ) : ℂ)} x) with hT
   have hrow (l : ℕ) : HasSum (fun b => T (l, b)) ((x * y) ^ l / l ! * (Gamma (c + l))⁻¹ *
       regularizedHGFun (∅ : Multiset ℂ) {c + ((2 * l : ℕ) : ℂ)} (x + y)) := by
-    have h := (GegenbauerAddition.hasSum_shift (c + ((2 * l : ℕ) : ℂ)) x y).mul_left
+    have h := (BesselGegenbauerSeries.hasSum_shift (c + ((2 * l : ℕ) : ℂ)) x y).mul_left
       ((x * y) ^ l / l ! * (Gamma (c + l))⁻¹)
     convert h using 2 with b
     simp only [hT]
@@ -260,7 +267,7 @@ theorem GegenbauerAddition.hasSum_product {c : ℂ} (hc : 1 ≤ c.re) (x y : ℂ
     have huv := (hu.mul_of_nonneg hv (fun _ => by positivity) (fun _ => by positivity)).mul_left K
     refine Summable.of_norm_bounded huv fun p => ?_
     have h1 := Complex.norm_inv_Gamma_add_nat_le hc p.1
-    have h2 := GegenbauerAddition.norm_regularizedHGFun_le hc (2 * p.1 + p.2) x
+    have h2 := BesselGegenbauerSeries.norm_regularizedHGFun_le hc (2 * p.1 + p.2) x
     have hf1 : (1 : ℝ) ≤ p.1 ! := by
       exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
     have hf2 : (1 : ℝ) ≤ (2 * p.1 + p.2) ! := by
@@ -287,7 +294,7 @@ theorem GegenbauerAddition.hasSum_product {c : ℂ} (hc : 1 ≤ c.re) (x y : ℂ
   have hdj (j : ℕ) : ∑ p ∈ Finset.antidiagonal j, T p =
       regularizedHGFun (∅ : Multiset ℂ) {c} x * (y ^ j / (j ! * Gamma (c + j))) := by
     rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    have hs := GegenbauerAddition.sum_choose (by linarith : 0 < c.re) x j
+    have hs := BesselGegenbauerSeries.sum_choose (by linarith : 0 < c.re) x j
     rw [show regularizedHGFun (∅ : Multiset ℂ) {c} x * (y ^ j / (j ! * Gamma (c + j))) =
       y ^ j / j ! * (regularizedHGFun (∅ : Multiset ℂ) {c} x * (Gamma (c + j))⁻¹) by ring,
       ← hs, Finset.mul_sum]
@@ -305,7 +312,7 @@ theorem GegenbauerAddition.hasSum_product {c : ℂ} (hc : 1 ≤ c.re) (x y : ℂ
     rw [show 2 * l + b = l + (l + b) by ring, ← hch']
     field_simp
     ring
-  have hcol := (GegenbauerAddition.hasSum_series c y).mul_left
+  have hcol := (BesselGegenbauerSeries.hasSum_series c y).mul_left
       (regularizedHGFun (∅ : Multiset ℂ) {c} x)
   simp_rw [← hdj] at hcol
   rw [hdiag.unique hcol] at hrows
@@ -313,7 +320,7 @@ theorem GegenbauerAddition.hasSum_product {c : ℂ} (hc : 1 ≤ c.re) (x y : ℂ
 
 /-- A crude bound for Gegenbauer polynomials on `[-1, 1]` with complex parameter:
 `‖(ν + n) C_n^ν(cos φ)‖ ≤ (‖ν‖ + 1) (4 (1 + ‖ν‖))ⁿ`. -/
-theorem GegenbauerAddition.norm_gegenbauer_le {ν : ℂ} (hν : 0 < ν.re) (n : ℕ) (θ : ℝ) :
+theorem BesselGegenbauerSeries.norm_gegenbauer_le {ν : ℂ} (hν : 0 < ν.re) (n : ℕ) (θ : ℝ) :
     ‖(ν + n) * ultrasphericalPolynomial ν n (Real.cos θ)‖ ≤ (‖ν‖ + 1) * (4 * (1 + ‖ν‖)) ^ n := by
   set B : ℝ := 1 + ‖ν‖
   have hB : 0 ≤ B := by positivity
@@ -325,8 +332,8 @@ theorem GegenbauerAddition.norm_gegenbauer_le {ν : ℂ} (hν : 0 < ν.re) (n : 
           cos (((n : ℂ) - 2 * k) * θ)‖ ≤ B ^ n := by
       intro k hk
       have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-      have h1 := GegenbauerAddition.norm_pochhammer_le ν k
-      have h2 := GegenbauerAddition.norm_pochhammer_le ν (n - k)
+      have h1 := BesselGegenbauerSeries.norm_pochhammer_le ν k
+      have h2 := BesselGegenbauerSeries.norm_pochhammer_le ν (n - k)
       have hcos : ‖cos (((n : ℂ) - 2 * k) * θ)‖ ≤ 1 := by
         rw [show ((n : ℂ) - 2 * k) * θ = (((n : ℝ) - 2 * k) * θ : ℝ) by push_cast; ring,
           ← ofReal_cos, Complex.norm_real, Real.norm_eq_abs]
@@ -359,7 +366,7 @@ theorem GegenbauerAddition.norm_gegenbauer_le {ν : ℂ} (hν : 0 < ν.re) (n : 
 
 /-- The reindexing `(k, l) ↦ (k - 2l, l)` from `{(k, l) : 2l ≤ k}` onto `ℕ × ℕ`. -/
 @[expose]
-def GegenbauerAddition.reindexEquiv : (Σ k : ℕ, Fin (k / 2 + 1)) ≃ ℕ × ℕ where
+def BesselGegenbauerSeries.reindexEquiv : (Σ k : ℕ, Fin (k / 2 + 1)) ≃ ℕ × ℕ where
   toFun p := (p.1 - 2 * p.2, p.2)
   invFun q := ⟨q.1 + 2 * q.2, ⟨q.2, by omega⟩⟩
   left_inv p := by
@@ -370,9 +377,17 @@ def GegenbauerAddition.reindexEquiv : (Σ k : ℕ, Fin (k / 2 + 1)) ≃ ℕ × �
     obtain ⟨n, l⟩ := q
     simp
 
+/-- `reindexEquiv` sends `(k, l)` to `(k - 2l, l)`. -/
+theorem BesselGegenbauerSeries.reindexEquiv_apply (p : Σ k : ℕ, Fin (k / 2 + 1)) :
+    reindexEquiv p = (p.1 - 2 * (p.2 : ℕ), (p.2 : ℕ)) := rfl
+
+/-- The inverse of `reindexEquiv` sends `(n, l)` to `(n + 2l, l)`. -/
+theorem BesselGegenbauerSeries.reindexEquiv_symm_apply (q : ℕ × ℕ) :
+    reindexEquiv.symm q = ⟨q.1 + 2 * q.2, ⟨q.2, by omega⟩⟩ := rfl
+
 /-- For `Re ν > 0`, the double family of the Bessel addition theorem,
 `(n, l) ↦ (ν+n) C^ν_n(cos φ) · aⁿ (a²)ˡ/l! · ν⁻¹/(ν+1)_{n+l} · F_{ν+1+n+2l}(s)`, is summable. -/
-private lemma GegenbauerAddition.summable_family {ν : ℂ} (hν : 0 < ν.re) (phi : ℝ) (a s : ℂ) :
+private lemma BesselGegenbauerSeries.summable_family {ν : ℂ} (hν : 0 < ν.re) (phi : ℝ) (a s : ℂ) :
     Summable fun p : ℕ × ℕ => (ν + p.1) * ultrasphericalPolynomial ν p.1 (Real.cos phi) *
       (a ^ p.1 * (a ^ 2) ^ p.2 / p.2 !) * (ν⁻¹ * (pochhammer (ν + 1) (p.1 + p.2))⁻¹) *
       regularizedHGFun (∅ : Multiset ℂ) {ν + 1 + ((p.1 + 2 * p.2 : ℕ) : ℂ)} s := by
@@ -394,13 +409,13 @@ private lemma GegenbauerAddition.summable_family {ν : ℂ} (hν : 0 < ν.re) (p
     ((‖ν‖ + 1) * ‖ν‖⁻¹ * M)
   refine Summable.of_norm_bounded huv fun p => ?_
   obtain ⟨n, l⟩ := p
-  have h1 : ‖Xf n‖ ≤ (‖ν‖ + 1) * (4 * B) ^ n := GegenbauerAddition.norm_gegenbauer_le hν n phi
+  have h1 : ‖Xf n‖ ≤ (‖ν‖ + 1) * (4 * B) ^ n := BesselGegenbauerSeries.norm_gegenbauer_le hν n phi
   have h2 : ‖Yf n l‖ = ‖a‖ ^ n * (‖a‖ ^ 2) ^ l / l ! := by
     simp only [hYf, norm_div, norm_mul, norm_pow, Complex.norm_natCast]
   have h3 : ‖Zf n l‖ ≤ ‖ν‖⁻¹ := by
     simp only [hZf]
     rw [norm_mul, norm_inv, norm_inv]
-    have hp := GegenbauerAddition.factorial_le_norm_pochhammer hre1 (n + l)
+    have hp := BesselGegenbauerSeries.factorial_le_norm_pochhammer hre1 (n + l)
     have hf : (1 : ℝ) ≤ (n + l) ! := by
       exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
     calc ‖ν‖⁻¹ * ‖pochhammer (ν + 1) (n + l)‖⁻¹ ≤ ‖ν‖⁻¹ * 1 := by
@@ -408,7 +423,7 @@ private lemma GegenbauerAddition.summable_family {ν : ℂ} (hν : 0 < ν.re) (p
           exact inv_le_one_of_one_le₀ (hf.trans hp)
       _ = _ := mul_one _
   have h4 : ‖Vf n l‖ ≤ M / n ! := by
-    refine (GegenbauerAddition.norm_regularizedHGFun_le hre1 (n + 2 * l) s).trans ?_
+    refine (BesselGegenbauerSeries.norm_regularizedHGFun_le hre1 (n + 2 * l) s).trans ?_
     gcongr
     omega
   simp only [hG]
@@ -488,25 +503,26 @@ theorem besselJ_addition {ν : ℂ} {r rho phi : ℝ} (hν : 0 < ν.re)
         rw [← pow_mul, ← pow_add, Nat.sub_add_cancel h2l], Nat.cast_sub h2l]
     push_cast
     ring
-  have hGs : Summable G := GegenbauerAddition.summable_family hν phi a s
+  have hGs : Summable G := BesselGegenbauerSeries.summable_family hν phi a s
   -- regrouping by total degree
   have hA := hGs.hasSum
   have hk : HasSum (fun k => ∑ l ∈ Finset.range (k / 2 + 1), G (k - 2 * l, l)) (∑' p, G p) := by
-    have h := (GegenbauerAddition.reindexEquiv.hasSum_iff).mpr hA
+    have h := (BesselGegenbauerSeries.reindexEquiv.hasSum_iff).mpr hA
     refine h.sigma fun k => ?_
-    have := hasSum_fintype (fun i : Fin (k / 2 + 1) => (G ∘ GegenbauerAddition.reindexEquiv) ⟨k, i⟩)
+    have := hasSum_fintype
+      (fun i : Fin (k / 2 + 1) => (G ∘ BesselGegenbauerSeries.reindexEquiv) ⟨k, i⟩)
     convert this using 1
     rw [← Fin.sum_univ_eq_sum_range (fun l => G (k - 2 * l, l))]
     rfl
   have hTG : ∑' p, G p = regularizedHGFun (∅ : Multiset ℂ) {ν + 1} (s + z) := by
     refine hk.unique ?_
-    simpa only [hterm] using GegenbauerAddition.hasSum_shift (ν + 1) s z
+    simpa only [hterm] using BesselGegenbauerSeries.hasSum_shift (ν + 1) s z
   -- regrouping by Gegenbauer degree, with the product formula
   have hrow (n : ℕ) : HasSum (fun l => G (n, l)) (a ^ n * Xf n * Gamma ν *
       (regularizedHGFun (∅ : Multiset ℂ) {ν + 1 + n} x *
         regularizedHGFun (∅ : Multiset ℂ) {ν + 1 + n} y)) := by
     have hc : 1 ≤ (ν + 1 + n).re := by simp; linarith
-    have h := (GegenbauerAddition.hasSum_product hc x y).mul_left (a ^ n * Xf n * Gamma ν)
+    have h := (BesselGegenbauerSeries.hasSum_product hc x y).mul_left (a ^ n * Xf n * Gamma ν)
     convert h using 1
     funext l
     have hxy : x * y = a ^ 2 := by rw [hx, hy, ha]; ring

@@ -6,9 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.MatrixArgument.Basic
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
-public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 /-!
 # Gaussian hypergeometric function of matrix argument (DLMF §35.7)
@@ -51,7 +49,7 @@ holds for `j = 1`, i.e. `a ∈ {0, -1, -2, …}` (the terminating case), and fai
 public noncomputable section
 
 open MeasureTheory Matrix Finset Filter
-open scoped Nat MatrixOrder Topology
+open scoped Nat Topology
 
 namespace DLMF.MatrixArgument
 
@@ -106,9 +104,13 @@ theorem matrixHypergeometric2F1_euler {m : ℕ} (a b : ℂ) {c : ℂ} (hc : mult
 
 /-- DLMF 35.7.6 (Pfaff transformations, second and third equalities):
 `₂F₁(a, b; c; T) = |I - T|^{-a} ₂F₁(a, c - b; c; -T(I - T)⁻¹)
-  = |I - T|^{-b} ₂F₁(c - a, b; c; -T(I - T)⁻¹)`, stated for `0 < T < I/2`, where
-`‖T(I - T)⁻¹‖ < 1`, and `Γ_m(c) ≠ 0`. -/
-@[dlmf 35.7.E6]
+  = |I - T|^{-b} ₂F₁(c - a, b; c; -T(I - T)⁻¹)` for `0 < T < I/2` and `Γ_m(c) ≠ 0`.
+
+Weaker than DLMF, which states the identities for `0 < T < I`. The restriction to `T < I/2` is
+the range where `‖T(I - T)⁻¹‖ < 1`, so that the series `matrixHypergeometric2F1` on the right
+converges; off `‖·‖ < 1` the series-defined `₂F₁` is the junk value `0`, and the analytic
+continuation that DLMF uses on `I/2 ≤ T < I` is not formalized. -/
+@[dlmf 35.7.E6 "weaker than DLMF: restricted to 0 < T < I/2"]
 theorem matrixHypergeometric2F1_pfaff {m : ℕ} (a b : ℂ) {c : ℂ} (hc : multivariateGamma m c ≠ 0)
     {T : Matrix (Fin m) (Fin m) ℝ} (hT : T.PosDef) (hT1 : (1 - (2 : ℝ) • T).PosDef) :
     matrixHypergeometric2F1 a b c T = (((1 - T).det : ℝ) : ℂ) ^ (-a) *

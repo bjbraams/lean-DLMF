@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Symmetric
-public import DLMF.Elementary.Trigonometric
-public import Carlson.TwoVariable.R.ElementaryValues
-public import Carlson.TwoVariable.Reduction
+public import Carlson.TwoVariable.QuadraticHybrid
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+public import DLMF.Elementary.Basic.Gudermannian
+import DLMF.EllipticIntegrals.Symmetric
+import Carlson.TwoVariable.R.ElementaryValues
+import Carlson.TwoVariable.Reduction
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Relations of elliptic integrals to other functions (DLMF §19.10)

@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import TauCeti.Analysis.SpecialFunctions.IncompleteBeta.Basic
-public import TauCeti.Probability.Distributions.Binomial.Tail
+import TauCeti.Probability.Distributions.Binomial.Tail
 
 /-!
 # Incomplete Beta functions with complex parameters (DLMF §8.17)
@@ -27,6 +26,7 @@ case; `Real.regularizedIncompleteBeta_ofReal` identifies the two.
 
 ## Main results
 
+* `Real.incompleteBeta_def`, `Real.regularizedIncompleteBeta_def`: the defining formulas.
 * `Real.incompleteBeta_zero`, `Real.incompleteBeta_one`, `Real.regularizedIncompleteBeta_one`:
   `B_0(a,b) = 0`, `B_1(a,b) = B(a,b)`, `I_1(a,b) = 1`.
 * `Real.incompleteBeta_add_incompleteBeta_one_sub`, `Real.regularizedIncompleteBeta_symm`:
@@ -54,36 +54,54 @@ noncomputable section
 
 namespace DLMF.Statistical
 
-/-- The incomplete Beta function `B_x(a,b) = ∫₀ˣ t^{a-1} (1-t)^{b-1} dt` (DLMF 8.17.1). -/
+/-- The incomplete Beta function `B_x(a,b) = ∫₀ˣ t^{a-1} (1-t)^{b-1} dt` (DLMF 8.17.1), with
+principal powers. It is the integral of DLMF for `Re a > 0`, `Re b > 0` and `0 ≤ x ≤ 1`;
+outside that range the Bochner integral may diverge, and then the value is `0`. -/
 @[expose,
   dlmf 8.17.E1]
 def Real.incompleteBeta (a b : ℂ) (x : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..x, (t : ℂ) ^ (a - 1) * (1 - (t : ℂ)) ^ (b - 1)
 
-/-- The regularized incomplete Beta function `I_x(a,b) = B_x(a,b)/B(a,b)` (DLMF 8.17.2). -/
+/-- The regularized incomplete Beta function `I_x(a,b) = B_x(a,b)/B(a,b)` (DLMF 8.17.2), with
+Mathlib's complete Beta integral `Complex.betaIntegral`. For `Re a > 0` and `Re b > 0` the
+denominator is nonzero (`betaIntegral_ne_zero`). The continued function
+`DLMF.Statistical.regularizedIncompleteBeta` of `DLMF.IncompleteGamma.Beta` carries the same
+DLMF tag and agrees with this one for `0 ≤ x ≤ 1` on that range
+(`DLMF.Statistical.regularizedIncompleteBeta_ofReal`). -/
 @[expose,
   dlmf 8.17.E2]
 def Real.regularizedIncompleteBeta (a b : ℂ) (x : ℝ) : ℂ := Real.incompleteBeta a b x /
     betaIntegral a b
 
-/-- The Beta integrand is integrable on every subinterval of `[0, 1]`. -/
+/-- The defining integral of the incomplete Beta function. -/
+theorem Real.incompleteBeta_def (a b : ℂ) (x : ℝ) :
+    Real.incompleteBeta a b x =
+      ∫ t in (0 : ℝ)..x, (t : ℂ) ^ (a - 1) * (1 - (t : ℂ)) ^ (b - 1) := rfl
+
+/-- The defining quotient of the regularized incomplete Beta function. -/
+theorem Real.regularizedIncompleteBeta_def (a b : ℂ) (x : ℝ) :
+    Real.regularizedIncompleteBeta a b x = Real.incompleteBeta a b x / betaIntegral a b := rfl
+
+/-- For `Re a > 0` and `Re b > 0` the Beta integrand `t^{a-1}(1-t)^{b-1}` is interval
+integrable between any two points of `[0, 1]`. -/
 theorem intervalIntegrable_beta {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) {u v : ℝ}
     (hu : u ∈ Icc (0 : ℝ) 1) (hv : v ∈ Icc (0 : ℝ) 1) :
     IntervalIntegrable (fun t : ℝ => (t : ℂ) ^ (a - 1) * (1 - (t : ℂ)) ^ (b - 1)) volume u v :=
   (betaIntegral_convergent ha hb).mono_set (uIcc_subset_uIcc (by simpa using hu)
     (by simpa using hv))
 
-/-- `B(a,b) ≠ 0` for positive real parts. -/
+/-- The complete Beta integral `B(a,b) = Γ(a)Γ(b)/Γ(a+b)` is nonzero for `Re a > 0` and
+`Re b > 0`. -/
 theorem betaIntegral_ne_zero {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) : betaIntegral a b ≠ 0 := by
   intro h
   have := Gamma_mul_Gamma_eq_betaIntegral ha hb
   rw [h, mul_zero] at this
   exact mul_ne_zero (Gamma_ne_zero_of_re_pos ha) (Gamma_ne_zero_of_re_pos hb) this
 
-/-- `B_1(a,b) = B(a,b)`. -/
+/-- `B_1(a,b) = B(a,b)`, the complete Beta integral. -/
 theorem Real.incompleteBeta_one (a b : ℂ) : Real.incompleteBeta a b 1 = betaIntegral a b := rfl
 
-/-- `I_1(a,b) = 1`. -/
+/-- `I_1(a,b) = 1` for `Re a > 0` and `Re b > 0`. -/
 theorem Real.regularizedIncompleteBeta_one {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) :
     Real.regularizedIncompleteBeta a b 1 = 1 := by
   rw [Real.regularizedIncompleteBeta, Real.incompleteBeta_one,
@@ -123,7 +141,7 @@ theorem Real.regularizedIncompleteBeta_symm {a b : ℂ} (ha : 0 < a.re) (hb : 0 
     Real.incompleteBeta_add_incompleteBeta_one_sub ha hb hx,
     div_self (betaIntegral_ne_zero ha hb)]
 
-/-- `B_x(a,1) = x^a / a`. -/
+/-- `B_x(a,1) = x^a / a` for `Re a > 0` and every real `x`. -/
 theorem Real.incompleteBeta_one_right {a : ℂ} (ha : 0 < a.re) (x : ℝ) :
     Real.incompleteBeta a 1 x = (x : ℂ) ^ a / a := by
   have ha0 : a ≠ 0 := fun h => by simp [h] at ha
@@ -132,7 +150,7 @@ theorem Real.incompleteBeta_one_right {a : ℂ} (ha : 0 < a.re) (x : ℝ) :
   rw [integral_cpow (Or.inl (by simp; linarith)), sub_add_cancel, ofReal_zero,
     zero_cpow ha0, sub_zero]
 
-/-- `I_x(a,1) = x^a`. -/
+/-- `I_x(a,1) = x^a` for `Re a > 0` and every real `x`. -/
 theorem Real.regularizedIncompleteBeta_one_right {a : ℂ} (ha : 0 < a.re) (x : ℝ) :
     Real.regularizedIncompleteBeta a 1 x = (x : ℂ) ^ a := by
   have ha0 : a ≠ 0 := fun h => by simp [h] at ha
@@ -149,7 +167,8 @@ theorem cpow_eq_cpow_sub_one_mul {a : ℂ} (ha : a ≠ 0) (t : ℂ) : t ^ a = t 
 /-- If `0 < Re a` then `0 < Re (a + 1)`. -/
 theorem re_add_one_pos {a : ℂ} (ha : 0 < a.re) : 0 < (a + 1).re := by simp; linarith
 
-/-- `B_x(a,b) = B_x(a+1,b) + B_x(a,b+1)`, from `t + (1 - t) = 1`. -/
+/-- `B_x(a,b) = B_x(a+1,b) + B_x(a,b+1)` for `Re a > 0`, `Re b > 0` and `0 ≤ x ≤ 1`, from
+`t + (1 - t) = 1`. -/
 theorem Real.incompleteBeta_eq_add {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) {x : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) :
     Real.incompleteBeta a b x = Real.incompleteBeta (a + 1) b x +
@@ -265,7 +284,8 @@ theorem Real.regularizedIncompleteBeta_add_one_right {a b : ℂ} (ha : 0 < a.re)
   field_simp
   linear_combination (b * V) * hB - (b * Q) * hS + Q * hR - V * hrec
 
-/-- For real positive parameters, `B(a,b)` is the real Beta function. -/
+/-- For real `a, b > 0`, Mathlib's complex Beta integral `B(a,b)` is the real Beta function
+`ProbabilityTheory.beta a b = Γ(a)Γ(b)/Γ(a+b)`. -/
 theorem betaIntegral_ofReal {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     betaIntegral a b = (ProbabilityTheory.beta a b : ℂ) := by
   have h := Gamma_mul_Gamma_eq_betaIntegral (s := (a : ℂ)) (t := b) (by simpa) (by simpa)

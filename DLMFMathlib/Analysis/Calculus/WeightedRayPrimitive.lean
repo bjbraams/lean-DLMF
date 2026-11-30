@@ -6,18 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Calculus.Deriv.Abs
 import DLMFMathlib.Analysis.Analytic.ScalarComplexification
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
@@ -47,7 +39,7 @@ The Euler identities for weights zero and one also differentiate the linear segm
 twice, recovering its negative analytic integrand including at the base point.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set MeasureTheory
 open scoped Real Topology
@@ -61,7 +53,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 zero is the normalized weighted constant integral; values outside convergence
 hypotheses use the totalized Bochner integral. Olver, Chapter 11, Lemma 7.1,
 p. 410, generalized from exponent `-1/2` to every `alpha>-1`. -/
-def weightedRayPrimitive (α : ℝ) (h : E → F) (x : E) : F :=
+@[expose] def weightedRayPrimitive (α : ℝ) (h : E → F) (x : E) : F :=
   ∫ t : ℝ in 0..1, t ^ α • h (t • x)
 
 /-- The defining weighted unit-segment integral. -/
@@ -99,7 +91,7 @@ theorem hasDerivAt_weightedRayPrimitive_of_contDiffOn
   have hg : Integrable (fun t : Icc (0 : ℝ) 1 => (t : ℝ) ^ α) μ := by
     have hi : IntegrableOn (fun t : ℝ => t ^ α) (Icc 0 1) volume :=
       (intervalIntegrable_iff_integrableOn_Icc_of_le
-      (by norm_num : (0 : ℝ) ≤ 1) enorm_ne_top).mp
+      (by norm_num : (0 : ℝ) ≤ 1) eNorm_ne_top).mp
       (intervalIntegral.intervalIntegrable_rpow' hα)
     simpa only [μ, Function.comp_def] using
       (integrableOn_iff_comap_subtypeVal measurableSet_Icc).mp hi
@@ -156,8 +148,7 @@ theorem hasDerivAt_weightedRayPrimitive_of_contDiffOn
 
 variable [CompleteSpace F]
 
--- Keep the original completeness assumption in the public API.
-set_option linter.unusedSectionVars false in
+omit [CompleteSpace F] in
 /-- Continuous data on a star-shaped domain give an integrable weighted kernel.
 Olver, Chapter 11, Lemma 7.1, p. 410. -/
 theorem intervalIntegrable_weightedRayPrimitive {α : ℝ} (hα : -1 < α)
@@ -180,8 +171,7 @@ theorem weightedRayPrimitive_zero {α : ℝ} (hα : -1 < α) (h : E → F) :
   rw [integral_rpow (Or.inl hα)]
   simp only [Real.one_rpow, Real.zero_rpow (by linarith : α + 1 ≠ 0), sub_zero, one_div]
 
--- Keep the completeness assumption in the public weighted-primitive API.
-set_option linter.unusedSectionVars false in
+omit [CompleteSpace F] in
 /-- The weighted primitive preserves all real differentiability orders available
 at the base point as well as away from it. Olver, Chapter 11, Lemma 7.1, p. 410. -/
 theorem contDiffOn_weightedRayPrimitive {α : ℝ} (hα : -1 < α)
@@ -192,7 +182,7 @@ theorem contDiffOn_weightedRayPrimitive {α : ℝ} (hα : -1 < α)
   have hg : Integrable (fun t : Icc (0 : ℝ) 1 => (t : ℝ) ^ α) μ := by
     have hi : IntegrableOn (fun t : ℝ => t ^ α) (Icc 0 1) volume :=
       (intervalIntegrable_iff_integrableOn_Icc_of_le
-      (by norm_num : (0 : ℝ) ≤ 1) enorm_ne_top).mp
+      (by norm_num : (0 : ℝ) ≤ 1) eNorm_ne_top).mp
       (intervalIntegral.intervalIntegrable_rpow' hα)
     simpa only [μ, Function.comp_def] using
       (integrableOn_iff_comap_subtypeVal measurableSet_Icc).mp hi
@@ -216,8 +206,7 @@ theorem contDiffOn_weightedRayPrimitive {α : ℝ} (hα : -1 < α)
     intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1)]
   simp only [smul_eq_mul]
 
--- Keep the completeness assumption in the public weighted-primitive API.
-set_option linter.unusedSectionVars false in
+omit [CompleteSpace F] in
 /-- Every available derivative is the weighted integral with exponent `alpha+k`.
 Olver, Chapter 11, Lemma 7.1, p. 410. -/
 theorem iteratedDeriv_weightedRayPrimitive {α : ℝ} (hα : -1 < α)

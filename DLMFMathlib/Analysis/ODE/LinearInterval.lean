@@ -5,14 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.LinearGlobal
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import DLMFMathlib.Analysis.ODE.LinearGlobal
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import DLMFMathlib.Analysis.Calculus.SecondDerivative
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+
 /-!
 # Linear initial-value problems on an open interval
 
@@ -22,7 +21,7 @@ uniqueness on their common intervals, so their pointwise gluing has ordinary der
 The resulting second-order solution is twice continuously differentiable.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter Topology
 

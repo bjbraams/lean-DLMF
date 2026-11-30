@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Function.JacobianOneDim
-public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-!
 # A fractional substitution between a half-line and a bounded interval
@@ -15,7 +17,7 @@ The map `u ↦ u/(1+u)` identifies `(0,∞)` with `(0,1)`. Its positive Jacobian
 `1/(1+u)^2`, giving a change-of-variables formula for real normed-space valued integrals.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set
 open scoped Topology
 namespace MeasureTheory

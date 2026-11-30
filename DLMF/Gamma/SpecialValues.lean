@@ -6,10 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.Digamma
-public import DLMF.Gamma.GaussDigamma
-public import Mathlib.Analysis.Complex.AbelLimit
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.NumberTheory.ZetaValues
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import DLMF.Gamma.GaussDigamma
+import Mathlib.Analysis.Complex.AbelLimit
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.NumberTheory.ZetaValues
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Special values (DLMF §5.4)

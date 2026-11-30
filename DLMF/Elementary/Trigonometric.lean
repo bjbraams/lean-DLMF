@@ -6,10 +6,12 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Elementary.Trigonometric.DirectIdentities
+public import DLMF.Elementary.Trigonometric.Inequalities
 public import DLMF.Elementary.Trigonometric.InverseBranches
 public import DLMF.Elementary.Trigonometric.InverseIdentities
+public import DLMF.Elementary.Trigonometric.InverseValues
 public import DLMF.Elementary.Trigonometric.ValuesAndIntegrals
-
+public import DLMF.Elementary.Trigonometric.ExactTables
 /-!
 # Trigonometric and inverse trigonometric functions
 

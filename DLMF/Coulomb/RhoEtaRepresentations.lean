@@ -5,9 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Coulomb.RhoEtaProperties
+import DLMF.Coulomb.RhoEtaProperties
 public import DLMF.Core.Basic
-public import DLMF.IncompleteGamma.FractionTools
+public import DLMF.Coulomb.Basic.AuxiliaryData
+import DLMF.IncompleteGamma.FractionTools
+import DLMF.Coulomb.Irregular
+import DLMF.Coulomb.KummerRepresentation
+import DLMF.Confluent.TricomiRotated
+import DLMFMathlib.Analysis.Complex.RotateRay
+import DLMF.Confluent.KummerProperties
+import DLMF.Coulomb.Basic.Properties
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Coulomb functions: integral representations and continued fractions
@@ -645,6 +653,11 @@ private lemma tendsto_kummerM_atTop_exp_div_two (η : ℝ) (z : ℂ) :
 def normalizedKummerFactor (η ρ : ℝ) (m : ℕ) : ℂ :=
   exp (-I * ρ) * kummerM ((m : ℂ) + 1 - I * η) (2 * m + 2) (2 * I * ρ)
 
+/-- The defining formula of `normalizedKummerFactor`. -/
+theorem normalizedKummerFactor_def (η ρ : ℝ) (m : ℕ) :
+    normalizedKummerFactor η ρ m =
+      exp (-I * ρ) * kummerM ((m : ℂ) + 1 - I * η) (2 * m + 2) (2 * I * ρ) := rfl
+
 /-- `|F_m(η,ρ)| = C_m ρ^{m+1} ‖u_m‖` for `ρ > 0`. -/
 private lemma abs_coulombF_eq_norm_normalizedKummerFactor (m : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     |coulombF m η ρ| = coulombC m η * ρ ^ (m + 1) * ‖normalizedKummerFactor η ρ m‖ := by
@@ -695,6 +708,11 @@ recurrence in continued-fraction form. -/
 def scaledBackwardSolution (ℓ : ℕ) (η ρ : ℝ) (k : ℕ) : ℝ :=
   coulombF (ℓ + k) η ρ / ∏ j ∈ Finset.range k, recurrenceR (ℓ + 1 + j) η
 
+/-- The defining formula of `scaledBackwardSolution`. -/
+theorem scaledBackwardSolution_def (ℓ : ℕ) (η ρ : ℝ) (k : ℕ) :
+    scaledBackwardSolution ℓ η ρ k =
+      coulombF (ℓ + k) η ρ / ∏ j ∈ Finset.range k, recurrenceR (ℓ + 1 + j) η := rfl
+
 /-- The products `∏_{j<k} R_{ℓ+1+j}` are positive. -/
 private lemma prod_range_recurrenceR_pos (ℓ : ℕ) (η : ℝ) (k : ℕ) :
     0 < ∏ j ∈ Finset.range k, recurrenceR (ℓ + 1 + j) η :=
@@ -734,7 +752,7 @@ private lemma tendsto_convs_deriv_coulombF_div_coulombF (ℓ : ℕ) (η : ℝ) {
       (𝓝 (deriv (coulombF ℓ η) ρ / coulombF ℓ η ρ - recurrenceS (ℓ + 1) η ρ)) := by
   obtain ⟨M0, hM0⟩ := eventually_atTop.mp
     ((tendsto_normalizedKummerFactor η ρ).eventually
-        (Metric.ball_mem_nhds (1 : ℂ) (by norm_num : (0:ℝ) < 1/2)))
+        (Metric.ball_mem_nhds (1 : ℂ) (by norm_num : (0:ℝ) < 1 / 2)))
   have hu_lo : ∀ m ≥ M0, 1 / 2 ≤ ‖normalizedKummerFactor η ρ m‖ := by
     intro m hm
     have h := hM0 m hm

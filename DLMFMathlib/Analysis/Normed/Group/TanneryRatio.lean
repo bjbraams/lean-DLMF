@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import Mathlib.Topology.UniformSpace.Cauchy
+public import Mathlib.Analysis.Normed.Group.Defs
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.Normed.Order.Lattice
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Tannery's theorem from a uniform ratio bound
@@ -16,7 +20,7 @@ index, supplies the summable majorant needed for Tannery's theorem. Pointwise co
 provides uniform bounds on the finitely many earlier terms.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset
 open scoped Topology

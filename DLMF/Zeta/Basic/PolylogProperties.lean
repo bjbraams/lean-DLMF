@@ -6,9 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Basic.LerchContinuation
-public import Mathlib.NumberTheory.LSeries.HurwitzZeta
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import TauCeti.Analysis.SpecialFunctions.Polylogarithm.Basic
 
 /-!
 # Basic analytic properties of the principal polylogarithm
@@ -18,6 +18,22 @@ cut plane `ℂ \ [1, ∞)`. Its derivative lowers the order by one. Orders zero 
 `z/(1-z)` and `-log(1-z)`, respectively. For `Re s > 1` the series converges on the unit
 circle, agrees there with Mathlib's periodic zeta function, and at `z = 1` gives `ζ(s)`.
 These are the basic properties used in DLMF §§25.12–25.14.
+
+## Main results
+
+* `exists_polylog_continuation`, `analyticOnNhd_polylog`: the continuation to `ℂ \ [1, ∞)`.
+* `hasSum_polylog`, `hasSum_polylog_of_norm_eq_one`: the series 25.12.10 in the closed disk.
+* `hasDerivAt_polylog`: `Li_s'(z) = Li_{s-1}(z)/z` on the cut plane, `z ≠ 0`.
+* `polylog_zero_order`, `polylog_one_eq_neg_log`: `Li_0(z) = z/(1-z)`, `Li_1(z) = -ln(1-z)`.
+* `polylog_one`: `Li_s(1) = ζ(s)` for `Re s > 1`.
+* `polylog_exp_eq_expZeta`: `F(x, s) = Li_s(e^{2πix})` (DLMF §25.13).
+* `polylog_intCast_eq_tauCetiPolylog`: the bridge to Tau Ceti's integer-weight polylogarithm
+  `TauCeti.Polylog.polylog` for orders `n ≤ 1`.
+
+## Upstream results
+
+The bridge uses `TauCeti.Polylog.polylog` and its Euler recursion
+`TauCeti.Polylog.polylog_neg_nat_succ` (`TauCeti.Analysis.SpecialFunctions.Polylogarithm.Basic`).
 -/
 
 public section
@@ -73,9 +89,8 @@ theorem exists_polylog_continuation (s : ℂ) :
   exact ⟨fun z => z * F z, analyticOnNhd_id.mul hF.1, fun z hz =>
     (hasSum_polylogSeries_of_hasSum_lerch (hF.2 z hz)).tsum_eq.symm⟩
 
-/-- Analyticity on a neighborhood of the specified domain: `AnalyticOnNhd ℂ (slitContinuation
-(polylogSeries s)) slitOne ∧ ∀ z, ‖z‖ < 1 → slitContinuation (polylogSeries s) z =
-polylogSeries s z`. -/
+/-- The slit-plane continuation of the series 25.12.10 is analytic on `ℂ \ [1, ∞)` and equals
+the series on the open unit disk. -/
 private lemma polylog_slitContinuation_spec (s : ℂ) :
     AnalyticOnNhd ℂ (slitContinuation (polylogSeries s)) slitOne ∧
       ∀ z, ‖z‖ < 1 → slitContinuation (polylogSeries s) z = polylogSeries s z := by
@@ -167,7 +182,7 @@ theorem polylog_zero_order {z : ℂ} (hz : z ∈ slitOne) :
   have hn : ∀ w ∈ slitOne, (1 : ℂ) - w ≠ 0 := by
     intro w hw he
     have he' : w = 1 := by linear_combination -he
-    simpa [he', slitOne] using hw
+    simp [he', slitOne] at hw
   refine eqOn_slitOne_of_eq_on_ball (analyticOnNhd_polylog 0)
     (analyticOnNhd_id.div (analyticOnNhd_const.sub analyticOnNhd_id) hn) ?_ hz
   intro w hw
@@ -260,6 +275,44 @@ theorem polylog_exp_eq_expZeta (x : ℝ) {s : ℂ} (hs : 1 < s.re) :
   rw [← Complex.exp_nat_mul]
   push_cast
   ring_nf
+
+/-! ### Bridge to Tau Ceti's integer-weight polylogarithm -/
+
+/-- Order one agrees with Tau Ceti's principal polylogarithm `TauCeti.Polylog.polylog 1`
+(`-log(1 - z)`) on the cut plane `ℂ \ [1, ∞)`. -/
+theorem polylog_one_eq_tauCetiPolylog {z : ℂ} (hz : z ∈ slitOne) :
+    polylog 1 z = TauCeti.Polylog.polylog 1 z := by
+  rw [polylog_one_eq_neg_log hz, TauCeti.Polylog.polylog_one]
+
+/-- Nonpositive integer orders agree with Tau Ceti's polylogarithm
+`TauCeti.Polylog.polylog (-r)` (iterated Euler derivatives of `z/(1 - z)`) on the cut plane
+`ℂ \ [1, ∞)`. -/
+theorem polylog_neg_natCast_eq_tauCetiPolylog (r : ℕ) {z : ℂ} (hz : z ∈ slitOne) :
+    polylog (-(r : ℂ)) z = TauCeti.Polylog.polylog (-(r : ℤ)) z := by
+  induction r generalizing z with
+  | zero =>
+    simp [polylog_zero_order hz]
+  | succ r ih =>
+    rcases eq_or_ne z 0 with rfl | hz0
+    · simp
+    have heq : polylog (-(r : ℂ)) =ᶠ[nhds z] TauCeti.Polylog.polylog (-(r : ℤ)) :=
+      Filter.eventually_of_mem (isOpen_slitOne.mem_nhds hz) fun w hw => ih hw
+    rw [TauCeti.Polylog.polylog_neg_nat_succ, ← heq.deriv_eq,
+      (hasDerivAt_polylog (-(r : ℂ)) hz hz0).deriv, mul_div_cancel₀ _ hz0]
+    push_cast
+    congr 1
+    ring
+
+/-- **Bridge to Tau Ceti** (DLMF §25.12(ii)): for integer order `n ≤ 1` the principal
+polylogarithm `Li_n` agrees with `TauCeti.Polylog.polylog n` on the cut plane `ℂ \ [1, ∞)`.
+Tau Ceti defines the orders `n ≥ 2` by a logarithmic radial integral; that case is not
+bridged here. -/
+theorem polylog_intCast_eq_tauCetiPolylog {n : ℤ} (hn : n ≤ 1) {z : ℂ} (hz : z ∈ slitOne) :
+    polylog n z = TauCeti.Polylog.polylog n z := by
+  rcases hn.lt_or_eq with h | rfl
+  · obtain ⟨r, rfl⟩ : ∃ r : ℕ, n = -(r : ℤ) := ⟨n.natAbs, by omega⟩
+    simpa using polylog_neg_natCast_eq_tauCetiPolylog r hz
+  · simpa using polylog_one_eq_tauCetiPolylog hz
 
 end DLMF.Zeta
 

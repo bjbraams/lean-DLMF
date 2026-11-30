@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Mellin.Transforms
+public import DLMF.AlgebraicAnalytic.Complex.Basic
+public import Mathlib.Analysis.MellinTransform
+import DLMF.AsymptoticApproximations.Mellin.Transforms
 
+import DLMF.AsymptoticApproximations.Mellin.Convolution
 /-!
 # Residue remainders in the Handelsman–Lew method
 

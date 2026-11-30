@@ -5,10 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreen
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
 import TauCeti.Analysis.Complex.Conformal.SimplyConnected
 import TauCeti.Analysis.Contour.Primitive
 
@@ -74,12 +73,10 @@ theorem IsComplexLiouvilleGreenCoefficientSequence.recurrence
     (hz : z ∈ D) :
     2 * deriv (A (n + 1)) z = ψ z * A n z - deriv (deriv (A n)) z := h.2.2.2 n z hz
 
--- Retain the original public base-point membership hypothesis.
-set_option linter.unusedVariables false in
 /-- Arbitrarily prescribed integration constants determine an analytic coefficient
 sequence on a simply connected branch domain. Olver, Chapter 10, §2, p. 365. -/
 theorem exists_isComplexLiouvilleGreenCoefficientSequence {D : Set ℂ}
-    (hD : IsOpen D) (hsc : IsSimplyConnected D) {b : ℂ} (hb : b ∈ D)
+    (hD : IsOpen D) (hsc : IsSimplyConnected D) {b : ℂ}
     {ψ : ℂ → ℂ} (hψ : AnalyticOnNhd ℂ ψ D) (c : ℕ → ℂ) (hc : c 0 = 1) :
     ∃ A : ℕ → ℂ → ℂ, IsComplexLiouvilleGreenCoefficientSequence ψ A D ∧
       ∀ n : ℕ, A n b = c n := by

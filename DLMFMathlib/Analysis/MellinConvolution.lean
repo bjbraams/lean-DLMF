@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.MellinInversion
-public import Mathlib.Analysis.Convolution
+public import Mathlib.Analysis.MellinTransform
+import Mathlib.Analysis.MellinInversion
+import Mathlib.Analysis.Convolution
 
 /-!
 # Mellin convolution via logarithmic coordinates
@@ -32,7 +33,7 @@ The convergence adapter follows the change-of-variables argument in Mathlib's
 `MeasureTheory.integral_convolution` and `MeasureTheory.Integrable.integrable_convolution`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Complex Set Filter
 open scoped Topology FourierTransform

@@ -5,10 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elementary.Basic.LogExp
-public import DLMF.IncompleteGamma.SpecialValues
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Exponential
+public import DLMF.IncompleteGamma.Basic.Definitions
+import DLMF.IncompleteGamma.SpecialValues
 
 /-!
 # Exponential tails and stability of subtraction recurrences
@@ -26,25 +24,22 @@ open scoped Topology
 namespace DLMF.Elementary.Real
 
 /-- The exponential series tail after degree `n`, for a real argument.
-Temme §13.1, synopsis TEM-13-01. -/
+Temme §13.1. -/
 @[expose]
 def exponentialTail (n : ℕ) (x : ℝ) : ℝ :=
   ∑' k : ℕ, x ^ (n + k + 1) / (n + k + 1).factorial
 
-/-- The defining absolutely convergent exponential tail, Temme §13.1,
-synopsis TEM-13-01. -/
+/-- The defining absolutely convergent exponential tail, Temme §13.1. -/
 theorem exponentialTail_def (n : ℕ) (x : ℝ) :
     exponentialTail n x = ∑' k : ℕ, x ^ (n + k + 1) / (n + k + 1).factorial := rfl
 
-/-- Exponential tails are summable at every real argument, Temme §13.1,
-synopsis TEM-13-01. -/
+/-- Exponential tails are summable at every real argument, Temme §13.1. -/
 theorem summable_exponentialTail (n : ℕ) (x : ℝ) :
     Summable (fun k : ℕ => x ^ (n + k + 1) / (n + k + 1).factorial) := by
   simpa only [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
     (summable_nat_add_iff (n + 1)).mpr (_root_.Real.summable_pow_div_factorial x)
 
-/-- The tail and finite partial sum partition the exponential, Temme §13.1,
-synopsis TEM-13-01. -/
+/-- The tail and finite partial sum partition the exponential, Temme §13.1. -/
 theorem exponentialTail_add_partialSum (n : ℕ) (x : ℝ) :
     exponentialTail n x + ∑ k ∈ range (n + 1), x ^ k / k.factorial = _root_.Real.exp x := by
   have hs : HasSum (fun k : ℕ => x ^ k / k.factorial) (_root_.Real.exp x) := by
@@ -53,7 +48,7 @@ theorem exponentialTail_add_partialSum (n : ℕ) (x : ℝ) :
   simpa only [exponentialTail, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm, add_comm] using
     ((_root_.Real.summable_pow_div_factorial x).sum_add_tsum_nat_add (n + 1)).trans hs.tsum_eq
 
-/-- Subtraction propagates the exponential tail, Temme §13.1, synopsis TEM-13-01. -/
+/-- Subtraction propagates the exponential tail, Temme §13.1. -/
 theorem exponentialTail_succ (n : ℕ) (x : ℝ) :
     exponentialTail (n + 1) x = exponentialTail n x - x ^ (n + 1) / (n + 1).factorial := by
   have h₁ := exponentialTail_add_partialSum n x
@@ -61,7 +56,7 @@ theorem exponentialTail_succ (n : ℕ) (x : ℝ) :
   rw [sum_range_succ] at h₂
   linarith
 
-/-- The homogeneous second-order stability model, Temme §13.1, synopsis TEM-13-01. -/
+/-- The homogeneous second-order stability model, Temme §13.1. -/
 theorem exponentialTail_recurrence (n : ℕ) (x : ℝ) :
     (n + 2) * exponentialTail (n + 2) x - (x + n + 2) * exponentialTail (n + 1) x +
       x * exponentialTail n x = 0 := by
@@ -74,7 +69,7 @@ theorem exponentialTail_recurrence (n : ℕ) (x : ℝ) :
   rw [exponentialTail_succ (n + 1), exponentialTail_succ n]
   linear_combination -ht
 
-/-- Exponential tails decay to zero, Temme §13.1, synopsis TEM-13-01. -/
+/-- Exponential tails decay to zero, Temme §13.1. -/
 theorem tendsto_exponentialTail (x : ℝ) :
     Tendsto (fun n => exponentialTail n x) atTop (𝓝 0) := by
   simpa only [exponentialTail, Function.comp_def, Nat.add_assoc, Nat.add_comm,
@@ -82,8 +77,7 @@ theorem tendsto_exponentialTail (x : ℝ) :
     (_root_.tendsto_sum_nat_add (fun k : ℕ => x ^ k / k.factorial)).comp
       (tendsto_add_atTop_nat 1)
 
-/-- The incomplete-gamma interpretation of the stability model, Temme §13.1,
-synopsis TEM-13-01. -/
+/-- The incomplete-gamma interpretation of the stability model, Temme §13.1. -/
 theorem exponentialTail_eq_regularizedGamma (n : ℕ) {x : ℝ} (hx : 0 < x) :
     (exponentialTail n x : ℂ) = Complex.exp x * DLMF.Confluent.regularizedGamma (n + 1) x := by
   rw [DLMF.Confluent.regularizedGamma_nat_succ_expPartialSum n
@@ -97,7 +91,7 @@ theorem exponentialTail_eq_regularizedGamma (n : ℕ) {x : ℝ} (hx : 0 < x) :
   linear_combination hc + DLMF.Elementary.expPartialSum n x * he
 
 /-- An initial error in subtraction remains constant in absolute size,
-Temme §13.1, synopsis TEM-13-01. -/
+Temme §13.1. -/
 theorem sub_exponentialTail_eq_initial_error {x ε : ℝ} (y : ℕ → ℝ)
     (hzero : y 0 = exponentialTail 0 x + ε)
     (hstep : ∀ n, y (n + 1) = y n - x ^ (n + 1) / (n + 1).factorial) :
@@ -108,7 +102,7 @@ theorem sub_exponentialTail_eq_initial_error {x ε : ℝ} (y : ℕ → ℝ)
   | succ n ih => rw [hstep, exponentialTail_succ]; linarith
 
 /-- A fixed nonzero absolute contamination has unbounded relative error,
-Temme §13.1, synopsis TEM-13-01. -/
+Temme §13.1. -/
 theorem tendsto_abs_error_div_exponentialTail {x ε : ℝ} (hx : 0 < x) (hε : ε ≠ 0) :
     Tendsto (fun n => |ε| / exponentialTail n x) atTop atTop := by
   have hpos : ∀ n, 0 < exponentialTail n x := by
@@ -121,7 +115,7 @@ theorem tendsto_abs_error_div_exponentialTail {x ε : ℝ} (hx : 0 < x) (hε : �
     (tendsto_inv_nhdsGT_zero.comp hz).const_mul_atTop (abs_pos.mpr hε)
 
 /-- A zero terminal value propagated backwards has exactly the omitted tail as error,
-Temme §13.1, synopsis TEM-13-01. -/
+Temme §13.1. -/
 theorem exponentialTail_sub_backward_sum {n M : ℕ} (h : n ≤ M) (x : ℝ) :
     exponentialTail n x - ∑ k ∈ Icc (n + 1) M, x ^ k / k.factorial =
       exponentialTail M x := by

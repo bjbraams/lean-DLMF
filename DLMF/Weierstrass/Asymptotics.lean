@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.EllipticFunctionsAndInvariants
-public import DLMF.Weierstrass.Series
+public import DLMF.Weierstrass.Basic.Functions
+public import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
+import DLMF.Weierstrass.Series
+import DLMF.Weierstrass.Relations.ThetaIdentities
+import DLMF.Theta.ZeroValues
+import DLMF.Elementary.Trigonometric.DirectIdentities
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Asymptotic approximations as `q → 0` (DLMF §23.12)

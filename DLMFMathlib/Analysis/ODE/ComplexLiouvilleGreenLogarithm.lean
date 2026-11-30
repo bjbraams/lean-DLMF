@@ -9,6 +9,7 @@ public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreenExpansion
 public import Mathlib.RingTheory.PowerSeries.Log
 import DLMFMathlib.Analysis.Analytic.PowerSeriesCoefficients
 import DLMFMathlib.Algebra.BigOperators
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Logarithmic and derivative Liouville–Green coefficients
@@ -22,7 +23,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 10,
 §2, pp. 364–366.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology
@@ -174,14 +175,12 @@ theorem liouvilleGreen_logarithmic_coefficient_recurrence
       F, G, PowerSeries.coeff_mk, zero_sub] at he
     linear_combination he / 2
 
--- Retain the original open-domain hypothesis of this public finite-sum identity.
-set_option linter.unusedVariables false in
 /-- The derivative coefficients are `B_0=1` and `B_s=A_s+A_(s-1)'`.
 The explicit final term makes this an exact finite-sum identity, rather than a
 formal claim with a dropped highest derivative. Olver, Chapter 10, §2,
 pp. 364–365. -/
 theorem deriv_liouvilleGreenPartialSum
-    {ψ : ℂ → ℂ} {A : ℕ → ℂ → ℂ} {D : Set ℂ} (hD : IsOpen D)
+    {ψ : ℂ → ℂ} {A : ℕ → ℂ → ℂ} {D : Set ℂ}
     (hA : IsComplexLiouvilleGreenCoefficientSequence ψ A D) {u : ℂ} (hu : u ≠ 0)
     {N : ℕ} (hN : 1 ≤ N) {z : ℂ} (hz : z ∈ D) :
     deriv (liouvilleGreenPartialSum A u N) z / u = exp (u * z) *

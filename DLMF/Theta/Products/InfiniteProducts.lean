@@ -5,11 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.SeriesAndZeros
-public import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
-public import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
-public import Mathlib.Analysis.PSeries
+public import DLMF.QSeries.Basic.Pochhammer
+public import DLMF.Theta.Basic.Definitions
+import DLMF.Theta.SeriesAndZeros
+import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
+import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
+import DLMF.Theta.Basic.Periodicity
+import DLMF.Theta.Basic.Series
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Infinite products of Jacobi theta functions
@@ -643,6 +646,11 @@ private lemma hasSum_four_mul_pow_mul_sin {a z : ℂ} (h1 : ‖a * cexp (2 * I *
 @[expose]
 def thetaCosProduct (b Q w : ℂ) : ℂ := ∏' k : ℕ,
     (1 - 2 * (b * Q ^ k) * cos (2 * w) + (b * Q ^ k) ^ 2)
+
+/-- The defining formula of `thetaCosProduct`. -/
+theorem thetaCosProduct_def (b Q w : ℂ) :
+    thetaCosProduct b Q w = ∏' k : ℕ,
+      (1 - 2 * (b * Q ^ k) * cos (2 * w) + (b * Q ^ k) ^ 2) := rfl
 
 /-- Logarithmic derivative of `thetaCosProduct` and its Fourier expansion (helper for
 20.5.10–20.5.13). -/

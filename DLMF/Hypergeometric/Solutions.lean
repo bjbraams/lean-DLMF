@@ -9,6 +9,7 @@ public import DLMF.Hypergeometric.Solutions.InfinityWronskian
 
 public import DLMF.Hypergeometric.Solutions.Equation
 public import DLMF.Hypergeometric.Solutions.Logarithmic
+public import DLMF.Hypergeometric.Solutions.LogarithmicOperator
 public import DLMF.Hypergeometric.Solutions.Connections
 
 /-!

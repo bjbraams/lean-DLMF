@@ -6,12 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.IncompleteGamma.BetaEndpointData
-public import DLMFMathlib.Analysis.Complex.IteratedDeriv
-public import DLMFMathlib.Analysis.Complex.Sector
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
-public import Mathlib.Analysis.Complex.Liouville
-public import Mathlib.Analysis.Calculus.Taylor
-public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import DLMFMathlib.Analysis.Complex.IteratedDeriv
+import DLMFMathlib.Analysis.Complex.Sector
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
+import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.Calculus.Taylor
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import DLMF.IncompleteGamma.Beta
 
 /-!
 # Uniform endpoint estimates for the incomplete Beta expansion
@@ -178,7 +179,8 @@ theorem norm_betaAuxF_le (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ
   have h := mul_le_mul_of_nonneg_left (shiftedMoment_le k ha hb hξ)
     (Real.exp_pos (-a*ξ)).le
   have hd := div_le_div_of_nonneg_right h (Real.Gamma_pos_of_pos hb).le
-  convert hd using 1 <;> ring
+  convert hd using 1
+  ring
 
 /-- A holomorphic extension of the generating kernel to the right half-plane. -/
 @[expose]
@@ -210,7 +212,7 @@ theorem complexGeneratingKernel_ofReal (b : ℝ) {x : ℝ} (hx : 0 < x) :
   rw [complexGeneratingKernel, ← ofReal_cpow hx.le, ← ofReal_neg, ← ofReal_exp,
     ← ofReal_one, ← ofReal_sub, ← ofReal_cpow he.le, ← ofReal_mul]
   congr 1
-  rw [Real.betaGeneratingKernel, if_neg hx.ne', Real.div_rpow he.le hx.le,
+  rw [Real.betaGeneratingKernel, ite_eq_right hx.ne', Real.div_rpow he.le hx.le,
     show 1-b = -(b-1) by ring, Real.rpow_neg hx.le]
   ring
 
@@ -416,9 +418,10 @@ theorem exists_betaGeneratingKernel_taylor_bound {b : ℝ} (hb : 0 < b)
   ring
 
 /-- Integrating a uniform Taylor remainder against the endpoint Gamma weight gives the
-corresponding auxiliary moment as an error bound.
-No separate assumptions `0 ≤ C` are required. -/
-theorem norm_integral_generatingKernel_sub_sum_le' {a b ξ C : ℝ} {N : ℕ}
+corresponding auxiliary moment as an error bound: if the Taylor remainder of the generating
+kernel at `ξ ≥ 0` is at most `C (t - ξ)^N` for `t ≥ ξ`, then the normalized Laplace integral
+differs from `∑_{k<N} c_k F_k(a, b, ξ)` by at most `C ‖F_N(a, b, ξ)‖` (`a, b > 0`). -/
+theorem norm_integral_generatingKernel_sub_sum_le {a b ξ C : ℝ} {N : ℕ}
     (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ)
     (hTaylor : ∀ t : ℝ, ξ ≤ t →
       |Real.betaGeneratingKernel b t - ∑ k ∈ Finset.range N,
@@ -437,7 +440,9 @@ theorem norm_integral_generatingKernel_sub_sum_le' {a b ξ C : ℝ} {N : ℕ}
     dsimp only [R]
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hw]
     have h := mul_le_mul_of_nonneg_left (hTaylor t ht.le) hw
-    convert h using 1 <;> dsimp [w, P] <;> ring
+    convert h using 1
+    dsimp [w, P]
+    ring
   have hR : IntegrableOn R (Ioi ξ) := by
     refine hdom.mono' (ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi) ?_
     · intro t ht
@@ -516,20 +521,6 @@ theorem norm_integral_generatingKernel_sub_sum_le' {a b ξ C : ℝ} {N : ℕ}
         div_le_div_of_nonneg_right hle (norm_nonneg _)
     _ = _ := by ring
 
-set_option linter.unusedVariables false in
-/-- Integrating a uniform Taylor remainder against the endpoint Gamma weight gives the
-corresponding auxiliary moment as an error bound. -/
-theorem norm_integral_generatingKernel_sub_sum_le {a b ξ C : ℝ} {N : ℕ}
-    (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) (_hC : 0 ≤ C)
-    (hTaylor : ∀ t : ℝ, ξ ≤ t →
-      |Real.betaGeneratingKernel b t - ∑ k ∈ Finset.range N,
-        Real.betaGeneratingCoeff b ξ k*(t-ξ)^k| ≤ C*(t-ξ)^N) :
-    ‖(((∫ t : ℝ in Ioi ξ, t^(b-1)*Real.exp (-a*t)*Real.betaGeneratingKernel b t : ℝ):ℂ) /
-        Gamma b - ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b ξ k * betaAuxF k a b ξ)‖ ≤
-      C*‖betaAuxF N a b ξ‖ := by
-  exact norm_integral_generatingKernel_sub_sum_le' (a := a) (b := b) (ξ := ξ) (C := C) (N := N) (ha
-    := ha) (hb := hb) (hξ := hξ) (hTaylor := hTaylor)
-
 end DLMF.Confluent.IncompleteBetaUniform
 
 namespace DLMF.Confluent
@@ -556,7 +547,7 @@ theorem incompleteBeta_large_a_uniform_of_pos_order {b : ℝ} (hb : 0 < b) {N : 
   filter_upwards [hs] with p hp
   obtain ⟨ha, hx, hx1⟩ := hp
   have hξ : 0 ≤ Real.betaXi p.2 := neg_nonneg.mpr (Real.log_nonpos hx.le hx1)
-  have h1 := norm_integral_generatingKernel_sub_sum_le ha hb hξ hC
+  have h1 := norm_integral_generatingKernel_sub_sum_le ha hb hξ
     (fun t ht => hTaylor (Real.betaXi p.2) t hξ ht)
   rw [← normalizedIncompleteBeta_eq_laplace_integral ha hb hx hx1] at h1
   have hm := norm_betaAuxF_le N ha hb hξ

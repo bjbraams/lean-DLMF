@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.Gamma
-public import DLMFMathlib.Analysis.Complex.RotateRay
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.MeasureTheory.Integral.Gamma
+import DLMFMathlib.Analysis.Complex.RotateRay
 
 /-!
 # Stationary phase at a cubic stationary point
@@ -36,7 +37,7 @@ point (Olver, *Asymptotics and Special Functions*, Ch. 3, §13; Temme, *Special 
 * `Complex.StationaryPhase.tendsto_cubic`: the stationary-phase limit above.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

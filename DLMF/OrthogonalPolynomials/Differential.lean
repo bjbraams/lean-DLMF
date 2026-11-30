@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+public import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
 public import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
-
+public import DLMF.OrthogonalPolynomials.Differential.ChebyshevIdentities
 /-!
 # Differential equations and recurrences (DLMF §§18.8–18.9)
 

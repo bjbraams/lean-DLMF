@@ -22,7 +22,7 @@ open Polynomial MeasureTheory
 namespace DLMF.OrthogonalPolynomials
 
 /-- The explicit three-term recurrence of an orthogonal polynomial sequence.
-Duverney Theorem 9.4, equations (9.10)–(9.12), synopsis DU-9.02. -/
+Duverney Theorem 9.4, equations (9.10)–(9.12). -/
 theorem three_term_recurrence_explicit {μ : Measure ℝ} {p : ℕ → ℝ[X]}
     (h : IsOrthogonalPolynomials μ p) (n : ℕ) :
     C ((p (n + 1)).leadingCoeff / (p (n + 2)).leadingCoeff) * p (n + 2) =

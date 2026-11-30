@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.Basic.Properties
-public import DLMF.JacobiElliptic.ModulusInversion
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Meromorphic.Basic
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Elliptic.Basic.ThetaPeriodicity
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Analytic properties of Jacobian elliptic quotients
@@ -86,8 +92,8 @@ private lemma differentiableAt_jacobiThetaThreeTau_comp {f : ℂ × ℂ → ℂ}
       differentiableAt_snd
   exact h1.comp (f := fun y : ℂ × ℂ => (f y / π, y.2)) x h2
 
-/-- Differentiability at the specified argument: `DifferentiableAt ℂ (fun y : ℂ × ℂ =>
-jacobiThetaTwoTau (f y) y.2) x`. -/
+/-- The map `y ↦ θ₂(f y | y.2)` on `ℂ × ℂ` is differentiable at `x` when `f` is differentiable at
+`x` and `Im x.2 > 0`. -/
 private lemma differentiableAt_jacobiThetaTwoTau_comp {f : ℂ × ℂ → ℂ} {x : ℂ × ℂ}
     (hf : DifferentiableAt ℂ f x)
     (hx : 0 < x.2.im) : DifferentiableAt ℂ (fun y : ℂ × ℂ => jacobiThetaTwoTau (f y) y.2) x := by

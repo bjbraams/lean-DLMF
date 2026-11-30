@@ -8,7 +8,7 @@ module -- shake: keep-all
 public import DLMF.CoalescingSaddles.DifferentialEquations.Cuspoid
 public import DLMF.CoalescingSaddles.DifferentialEquations.HyperbolicUmbilic
 public import DLMF.CoalescingSaddles.DifferentialEquations.EllipticUmbilic
-
+public import DLMF.CoalescingSaddles.DifferentialEquations.UmbilicWeightedIntegrals
 /-!
 # Differential equations for the canonical integrals
 

@@ -7,23 +7,31 @@ module
 
 public import DLMF.Hypergeometric.Basic.PrincipalBranch
 public import DLMF.Hypergeometric.Basic.GaussCoefficients
-public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 
 import DLMF.Hypergeometric.Boundary
-import DLMF.Hypergeometric.FurtherTransformations.Quadratic
-import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import DLMF.Hypergeometric.Identities.CarlsonTools
 import DLMF.Gamma.RationalSeries
 import DLMFMathlib.Algebra.BigOperators
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import Mathlib.Analysis.Complex.AbelLimit
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # Kummer's value at minus one with ordinary boundary convergence
 
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
-§9.2, pp. 9-5–9-6, synopsis RL-9.03. Duplication rewrites Kummer's Gamma quotient
+§9.2, pp. 9-5–9-6. Duplication rewrites Kummer's Gamma quotient
 as a product of reciprocal Gamma factors, removing the apparent singularity at
 even negative upper parameters. The principal continued function and the
 possibly conditional natural-order series are stated separately.
+
+## Main results
+
+* `regularizedGaussHypergeometric_neg_one_kummer`: Kummer's regularized principal value at minus
+  one, valid for all parameters, Rao–Lakshminarayanan §9.2
+* `tendsto_sum_gaussHypergeometricCoeff_neg_one_kummer`: Natural-order convergence of Kummer's
+  series on its full convergence half-plane, Rao–Lakshminarayanan §9.2
 -/
 
 public noncomputable section
@@ -32,7 +40,7 @@ open scoped Topology
 namespace DLMF.Hypergeometric
 
 /-- Kummer's regularized principal value at minus one, valid for all parameters,
-Rao–Lakshminarayanan §9.2, synopsis RL-9.03. The reciprocal Gamma formulation
+Rao–Lakshminarayanan §9.2. The reciprocal Gamma formulation
 retains the removable values of the literal Gamma quotient. -/
 theorem regularizedGaussHypergeometric_neg_one_kummer (a b : ℂ) :
     regularizedGaussHypergeometric a b (1 + a - b) (-1) =
@@ -120,7 +128,7 @@ theorem regularizedGaussHypergeometric_neg_one_kummer (a b : ℂ) :
   ring
 
 /-- Natural-order convergence of Kummer's series on its full convergence half-plane,
-Rao–Lakshminarayanan §9.2, synopsis RL-9.03. This includes `1/2 ≤ Re(b) < 1`,
+Rao–Lakshminarayanan §9.2. This includes `1/2 ≤ Re(b) < 1`,
 where absolute convergence need not hold. -/
 theorem tendsto_sum_gaussHypergeometricCoeff_neg_one_kummer {a b : ℂ}
     (hc : ∀ n : ℕ, 1 + a - b ≠ -(n : ℂ)) (hb : b.re < 1) :

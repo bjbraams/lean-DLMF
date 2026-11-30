@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.RiemannTheta.Basic.HigherOrder
-public import DLMF.RiemannTheta.Products
-import Mathlib.Tactic
+import DLMF.RiemannTheta.Products
+import DLMF.RiemannTheta.Basic.Characteristics
 
 /-!
 # Addition and evenness for second-order theta functions

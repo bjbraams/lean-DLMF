@@ -7,16 +7,12 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Analysis.Asymptotics.Defs
-import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Analytic.ChangeOrigin
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Group.FunctionSeries
 
 /-!
 # Sums of real powers of factorial-scaled monomials
@@ -29,7 +25,7 @@ proofs use Mathlib's ratio test and Weierstrass majorants; the entire function i
 by Mathlib's scalar formal multilinear series, with infinite radius of convergence.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter
 open scoped Topology Real Asymptotics NNReal ENNReal
@@ -114,7 +110,7 @@ theorem analyticOnNhd_tsum_factorial_rpow {p : ℝ} (hp : 0 < p) :
   have hpos : 0 < P.radius := lt_of_le_of_lt (by positivity : (0 : ℝ≥0∞) ≤ ‖z‖₊)
     (hzR.trans_le hR)
   have H := (P.hasFPowerSeriesOnBall hpos).analyticOnNhd z
-    (by simpa only [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm] using hzR.trans_le hR)
+    (by simpa only [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm] using hzR.trans_le hR)
   convert H using 1
   funext w
   simp only [P, FormalMultilinearSeries.sum, FormalMultilinearSeries.ofScalars_apply_eq,

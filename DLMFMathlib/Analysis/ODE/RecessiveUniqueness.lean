@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenComparison
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenComparison
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Uniqueness of a normalized recessive solution
@@ -18,7 +22,7 @@ the solutions, over any real or complex scalar field.
 
 open Set Filter
 open scoped Topology
-@[expose] public section
+public section
 
 namespace LiouvilleGreen
 variable {𝕜 : Type*} [RCLike 𝕜]

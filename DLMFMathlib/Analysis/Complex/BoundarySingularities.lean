@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.CircleSingularities
-public import DLMFMathlib.MeasureTheory.Integral.CompactParameterDomination
-public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import DLMFMathlib.Analysis.Complex.CircleSingularities
+import DLMFMathlib.MeasureTheory.Integral.CompactParameterDomination
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Radial limits with finitely many integrable boundary singularities
@@ -28,6 +29,11 @@ namespace Complex.CircleSingularities
 
 /-- The polar circle parametrization with real radius. -/
 def circle (s t : ℝ) : ℂ := (s : ℂ) * exp ((t : ℂ) * I)
+
+/-- The defining formula of `circle`. -/
+theorem circle_def (s t : ℝ) :
+    circle s t = (s : ℂ) * exp ((t : ℂ) * I) := by
+  unfold circle; rfl
 
 /-- The circle parametrization is jointly continuous. -/
 theorem continuous_circle : Continuous (fun p : ℝ × ℝ => circle p.1 p.2) := by
@@ -87,6 +93,11 @@ theorem ae_circle_notMem {r : ℝ} (hr : r ≠ 0) (Z : Finset ℂ) :
 /-- The fixed exceptional boundary angles are assigned zero at every radial parameter. -/
 def trace (h : ℂ → ℂ) (Z : Finset ℂ) (r s t : ℝ) : ℂ :=
   if circle r t ∈ Z then 0 else h (circle s t)
+
+/-- The defining formula of `trace`. -/
+theorem trace_def (h : ℂ → ℂ) (Z : Finset ℂ) (r s t : ℝ) :
+    trace h Z r s t = if circle r t ∈ Z then 0 else h (circle s t) := by
+  unfold trace; rfl
 
 /-- Replacing the exceptional angular values does not change the radial function almost
 anywhere. -/

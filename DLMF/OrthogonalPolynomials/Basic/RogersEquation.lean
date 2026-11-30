@@ -10,7 +10,6 @@ public import Mathlib.Analysis.Analytic.Basic
 import DLMF.QSeries.Basic.PochhammerProperties
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
-import Mathlib.Tactic
 
 /-!
 # Rogers and continuous q-Hermite recurrences and spectral equations
@@ -177,8 +176,7 @@ theorem qGegenbauer_one (β q z : ℂ) : qGegenbauer β q 1 z =
   ring
 
 /-- The shifted Rogers recurrence without a negative-index polynomial.
-Andrews–Askey–Roy, *Special Functions*, §6.11
-(synopsis AAR-6.10–6.11 and AAR-10.11.1). -/
+Andrews–Askey–Roy, *Special Functions*, §6.11. -/
 theorem qGegenbauer_recurrence {q : ℂ} (hq : ‖q‖ < 1) (β : ℂ)
     (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     (z + z⁻¹) * (1 - β * q ^ (n + 1)) * qGegenbauer β q (n + 1) z =
@@ -254,7 +252,7 @@ theorem qGegenbauer_recurrence {q : ℂ} (hq : ‖q‖ < 1) (β : ℂ)
   linear_combination -he
 
 /-- The continuous q-Hermite recurrence. Andrews–Askey–Roy,
-*Special Functions*, §10.11 (synopsis AAR-10.11.1). -/
+*Special Functions*, §10.11. -/
 theorem continuousQHermiteLaurent_recurrence {q : ℂ} (hq : ‖q‖ < 1)
     (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     (z + z⁻¹) * continuousQHermiteLaurent q (n + 1) z =

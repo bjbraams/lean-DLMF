@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.Properties
+public import DLMF.Mathieu.Basic.Functions
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import Mathlib.Analysis.Complex.RealDeriv
 
 /-!
 # Mathieu eigenfunctions: normalization and parity

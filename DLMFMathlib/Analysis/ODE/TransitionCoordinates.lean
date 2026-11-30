@@ -5,19 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.TurningPointCoordinates
+import DLMFMathlib.Analysis.ODE.TurningPointCoordinates
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
 import DLMFMathlib.Analysis.Calculus.SecondDerivative
 import DLMFMathlib.Analysis.Analytic.EulerPrimitive
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-
-
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 
 /-!
 # Power-normalized Liouville coordinates
@@ -30,7 +28,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
 §14, (14.08)–(14.15), pp. 476–477.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter
 open scoped Topology
@@ -179,8 +177,6 @@ theorem exists_analytic_power_liouville_coordinate {F : ℂ → ℂ} {z₀ d : �
     (by omega) hFzero hd hJ hJ0 hgsq
     (by simpa only [hc] using hEuler)
 
--- Retain the original analyticity hypothesis on the potential.
-set_option linter.unusedVariables false in
 set_option maxHeartbeats 800000 in
 /-- The same analytic coordinate exists at higher poles when every resonant
 square-root Laurent residue vanishes. For odd pole order the condition is empty;
@@ -190,7 +186,7 @@ can prevent analytic normalization. Olver, Chapter 12, §14, p. 476, with its
 higher-pole residue qualification made explicit. -/
 theorem exists_analytic_power_liouville_coordinate_of_zero_residue
     {F R : ℂ → ℂ} {z₀ d : ℂ} {m : ℤ}
-    (hm : m < -2) (hF : AnalyticAt ℂ F z₀) (hR : AnalyticAt ℂ R z₀)
+    (hm : m < -2) (hR : AnalyticAt ℂ R z₀)
     (hFzero : F z₀ ≠ 0) (hroot : (fun z => R z ^ 2) =ᶠ[𝓝 z₀] F)
     (hd : d ^ (m + 2) = F z₀)
     (hresidue : ∀ n : ℕ, (m : ℂ) + 2 + 2 * n = 0 → iteratedDeriv n R z₀ = 0) :

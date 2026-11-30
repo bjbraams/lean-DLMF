@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.HurwitzSectorRemainder
-public import DLMF.Zeta.HurwitzTailDerivatives
-public import Mathlib.Analysis.Asymptotics.Ring
-public import DLMF.Zeta.HurwitzIntegrals
+public import DLMF.Zeta.Basic.Hurwitz
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.HurwitzSectorRemainder
+import DLMF.Zeta.HurwitzTailDerivatives
+import DLMF.Zeta.Hurwitz.SeriesAndContinuation
+import DLMF.Zeta.Basic.HurwitzProperties
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.Complex.RemovableSingularity
 
 /-!
 # The Hurwitz zeta function: asymptotic behaviour in `a`
@@ -189,6 +195,10 @@ theorem tendstoUniformlyOn_hurwitzZetaComplex_im {s : ℂ} (hs : 1 < s.re) (A : 
 /-- The sector `|ph a| ≤ π - δ` of DLMF §25.11(xii). -/
 @[expose]
 def phaseSector (δ : ℝ) : Set ℂ := {a | |arg a| ≤ π - δ}
+
+/-- Membership in the closed phase sector `|ph a| ≤ π - δ`. -/
+theorem mem_phaseSector_iff {δ : ℝ} {a : ℂ} : a ∈ phaseSector δ ↔ |arg a| ≤ π - δ :=
+  Iff.rfl
 
 /-- **Large-`a` expansion** (DLMF 25.11.43): for `s ≠ 1` and `0 < δ < π`, as `a → ∞` in
 `|ph a| ≤ π - δ`, `ζ(s,a) - a^{1-s}/(s-1) - a^{-s}/2 ∼ ∑_{k≥1} (B_{2k}/(2k)!) (s)_{2k-1}

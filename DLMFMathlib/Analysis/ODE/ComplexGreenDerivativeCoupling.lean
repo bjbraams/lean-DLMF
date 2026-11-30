@@ -5,18 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.ComplexGreenEquation
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
 
 /-!
 # Complex Green errors with first-derivative coupling
 
 Olver, *Asymptotics and Special Functions*, Chapter 6, Theorems 10.1–10.2,
-and Chapter 7, Theorem 12.1, pp. 265–270, synopsis O-7.18. The comparison
+and Chapter 7, Theorem 12.1, pp. 265–270. The comparison
 pair may solve an equation with a first-derivative term. Both the value error
 and its derivative enter the computable absolute-arc-length majorant.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set MeasureTheory Filter
 open scoped Topology
@@ -25,7 +26,7 @@ namespace Complex
 
 /-- An actual integrable initial tail gives a derivative-coupled residual correction,
 the absolutely convergent Green equation, zero normalized endpoint errors, and explicit
-value/derivative majorants. Olver, Chapter 7, Theorem 12.1, synopsis O-7.18. -/
+value/derivative majorants. Olver, Chapter 7, Theorem 12.1. -/
 theorem exists_complexGreen_derivative_coupling_endpoint {D : Set ℂ}
     (hD : IsOpen D) (hsc : IsSimplyConnected D) {p q P Q R U V : ℂ → ℂ}
     (han : ∀ f ∈ ({p, q, P, Q, R, U, V} : Set (ℂ → ℂ)), AnalyticOnNhd ℂ f D)

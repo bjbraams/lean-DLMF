@@ -6,8 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.General
-import Mathlib.Algebra.Polynomial.RingDivision
-import Mathlib.Tactic
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Location of real zeros relative to an orthogonality measure

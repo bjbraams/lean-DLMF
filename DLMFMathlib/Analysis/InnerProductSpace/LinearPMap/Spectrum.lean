@@ -6,8 +6,8 @@ Authors: The Tau Ceti contributors, Bastiaan J Braams
 -/
 module
 
-public import TauCeti.Analysis.InnerProductSpace.LinearPMap.SelfAdjoint
-import Mathlib.Topology.MetricSpace.Isometry
+public import Mathlib.Analysis.InnerProductSpace.LinearPMap
+import TauCeti.Analysis.InnerProductSpace.LinearPMap.SelfAdjoint
 
 /-!
 # Scalar shifts and spectra of partial linear maps

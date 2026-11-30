@@ -5,14 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.PolynomialContinuation
-public import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.MeasureTheory.Integral.CircleIntegral
+import DLMF.OrthogonalPolynomials.PolynomialContinuation
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
 import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
+import DLMF.OrthogonalPolynomials.Series.HermiteGenerating
 import DLMFMathlib.Analysis.Complex.IteratedDeriv
 import DLMFMathlib.Analysis.Complex.LagrangeBurmannQuotient
 import TauCeti.Analysis.Calculus.Deriv.Second
+import DLMFMathlib.Analysis.Complex.LagrangeBurmann
+import DLMF.OrthogonalPolynomials.LaguerreSeries
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Jacobi identities with polynomial continuation in the parameters
@@ -241,13 +249,13 @@ theorem hasSum_jacobiExtended_generating (α β : ℂ) {x : ℝ} (hx : |x| ≤ 1
           (1 + t + (1 - 2 * x * t + t ^ 2) ^ (1 / 2 : ℂ)) ^ β)) := by
   obtain ⟨δ, hδ, H⟩ := exists_hasSum_jacobiExtended_generating α β (x : ℂ)
   have hsmall : ∀ z ∈ ball (0 : ℂ) δ,
-      HasSum (fun n => jacobiExtended α β n x * z ^ n) (jacGenRhs α β x z) := by
+      HasSum (fun n => jacobiExtended α β n x * z ^ n) (jacobiGeneratingFunction α β x z) := by
     intro z hz
-    simpa only [jacGenRhs, sub_add_eq_add_sub, add_right_comm] using
+    simpa only [jacobiGeneratingFunction, sub_add_eq_add_sub, add_right_comm] using
       H z (by simpa using hz)
   have h := Complex.lagB_hasSum_of_differentiableOn hδ
     (JacobiGenerating.differentiableOn α β hx) hsmall (by simpa using ht)
-  simpa only [jacGenRhs, sub_add_eq_add_sub, add_right_comm] using h
+  simpa only [jacobiGeneratingFunction, sub_add_eq_add_sub, add_right_comm] using h
 
 /-- Kristensson, (5.25), p. 98, and AAR, §6.3: Rodrigues's identity for all
 complex Jacobi parameters on the interior real interval. Positive real bases fix

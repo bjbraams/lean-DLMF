@@ -6,12 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.ODE.Basic
-public import DLMF.AsymptoticApproximations.ODE.LogarithmicExample
+import DLMF.AsymptoticApproximations.ODE.LogarithmicExample
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenReal
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenInterval
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenEndpoint
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenDominant
-public import DLMFMathlib.Topology.Order.MonotoneUnbounded
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenInterval
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenEndpoint
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenDominant
+import DLMFMathlib.Topology.Order.MonotoneUnbounded
+import DLMFMathlib.Analysis.ODE.LinearInterval
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenIntervalVolterra
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenVolterra
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 
 /-!
 # The Liouville–Green (WKBJ) approximation (DLMF §2.7(iii))
@@ -457,14 +461,14 @@ theorem liouvilleGreen_dominant' {a₁ a₂ : ℝ} (ha : a₁ < a₂) {f f' f'' 
     ext x
     simp [liouvilleGreenApproximant]
 
-set_option linter.unusedVariables false in
+-- `_hV` is a hypothesis of the source statement (DLMF 2.7.E28); the proof does not use it.
 /-- DLMF 2.7.28–2.7.30: if in addition `|ξ|` is unbounded as `x → a₁+` and as `x → a₂-`, there
 are solutions `w₃ ∼ f^{-1/4} e^{ξ}` as `x → a₂-` and `w₄ ∼ f^{-1/4} e^{-ξ}` as `x → a₁+`, and
 `w₁/w₄ → 0` as `x → a₁+` (`w₁` recessive, `w₄` dominant), `w₂/w₃ → 0` as `x → a₂-`. -/
 @[dlmf 2.7.E28, dlmf 2.7.E29, dlmf 2.7.E30, dlmf 2.7.iii]
 theorem liouvilleGreen_dominant {a₁ a₂ : ℝ} (ha : a₁ < a₂) {f f' f'' g ξ : ℝ → ℝ}
     (hd : IsLiouvilleGreenData f f' f'' g ξ (Ioo a₁ a₂))
-    (hV : IntegrableOn (fun t => |errorDensity f f' f'' g t|) (Ioo a₁ a₂))
+    (_hV : IntegrableOn (fun t => |errorDensity f f' f'' g t|) (Ioo a₁ a₂))
     (hξ₁ : ¬ IsBoundedUnder (· ≤ ·) (𝓝[>] a₁) (fun x => |ξ x|))
     (hξ₂ : ¬ IsBoundedUnder (· ≤ ·) (𝓝[<] a₂) (fun x => |ξ x|))
     {w₁ w₂ : ℝ → ℝ} (hw₁ : IsLiouvilleGreenSolutionOn f g w₁ (Ioo a₁ a₂))

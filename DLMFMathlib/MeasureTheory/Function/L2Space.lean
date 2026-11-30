@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Function.L2Space
-public import TauCeti.MeasureTheory.Function.Lp.Norm
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
 # Squared norms of square-integrable representatives

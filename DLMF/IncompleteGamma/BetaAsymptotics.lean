@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.BetaEndpointBounds
+public import DLMF.IncompleteGamma.BetaEndpointData
+public import DLMF.IncompleteGamma.UniformAsymptotics
+public import DLMF.Statistical.Basic.IncompleteBeta
+import DLMF.IncompleteGamma.BetaEndpointBounds
 
 /-!
 # Incomplete Beta asymptotic expansions and inverse (DLMF §8.18)

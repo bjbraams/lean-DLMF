@@ -5,13 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
-public import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
-public import DLMF.Hypergeometric.Basic.GeneralizedIntegral
 public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
-public import DLMF.Hypergeometric.Basic.CutPlane
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import Mathlib.Analysis.Complex.CauchyIntegral
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import DLMF.Hypergeometric.Basic.GeneralizedIntegral
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Construction of the principal continuation of `q+1Fq` (DLMF §16.2(iii))
@@ -104,6 +106,10 @@ theorem differentiableOn_intervalIntegral_mul_comp_mul {κ γ : ℝ → ℂ} {G 
 /-- The Euler weight `t^(α-1) (1-t)^(β-α-1)`, as a function of a complex variable. -/
 @[expose]
 def eulerWeight (α β t : ℂ) : ℂ := t ^ (α - 1) * (1 - t) ^ (β - α - 1)
+
+/-- The defining equation of `eulerWeight`. -/
+theorem eulerWeight_def (α β t : ℂ) :
+    eulerWeight α β t = (t ^ (α - 1) * (1 - t) ^ (β - α - 1) : ℂ) := rfl
 
 /-- The Euler transform `(Γ(α)Γ(β-α))⁻¹ ∫₀¹ t^(α-1) (1-t)^(β-α-1) G(zt) dt`. -/
 @[expose]

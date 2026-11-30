@@ -7,9 +7,11 @@ module
 
 public import Mathlib.Algebra.Polynomial.RuleOfSigns
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Analysis.Polynomial.Basic
 import Mathlib.Topology.Algebra.Polynomial
-import Mathlib.Algebra.Polynomial.Div
+import Mathlib.Topology.Algebra.Order.Polynomial
+import Mathlib.Analysis.Normed.Order.Lattice
+meta import Lean.Meta.Tactic.NormCast
+import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
 # The parity part of Descartes' rule of signs
@@ -37,7 +39,7 @@ namespace Polynomial
 /-- The parity of coefficient sign changes relates the signs of the leading and constant
 coefficients when the latter is nonzero. -/
 lemma sign_coeff_zero_eq_neg_one_pow_signVariations_mul_sign_leadingCoeff
-    {R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R] {p : R[X]} (hp : p.coeff 0 ≠ 0) :
+    {R : Type*} [Ring R] [LinearOrder R] {p : R[X]} (hp : p.coeff 0 ≠ 0) :
     SignType.sign (p.coeff 0) = (-1 : SignType) ^ p.signVariations *
       SignType.sign p.leadingCoeff := by
   have hp0 : p ≠ 0 := by rintro rfl; simp at hp

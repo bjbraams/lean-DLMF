@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.BaileySixShift
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Summation and analytic continuation of the six-psi-six kernel

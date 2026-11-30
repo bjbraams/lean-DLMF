@@ -5,28 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import DLMFMathlib.Analysis.ODE.EntireLinear
-public import DLMFMathlib.Analysis.ODE.ParamHolomorphic
-public import DLMFMathlib.Analysis.ODE.SturmSpectrum
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.Inclusion.Extension.Core.Core
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
-public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Mathieu's equation, basic solutions and Floquet data
@@ -78,12 +59,22 @@ structure IsMathieuSolution (a q : ℂ) (w : ℂ → ℂ) : Prop where
 def mathieuWI (a q : ℂ) : ℂ → ℂ :=
   if h : ∃ w, IsMathieuSolution a q w ∧ w 0 = 1 ∧ deriv w 0 = 0 then h.choose else 0
 
+/-- The defining formula of `mathieuWI`. -/
+theorem mathieuWI_def (a q : ℂ) :
+    mathieuWI a q =
+      if h : ∃ w, IsMathieuSolution a q w ∧ w 0 = 1 ∧ deriv w 0 = 0 then h.choose else 0 := rfl
+
 /-- The **basic solution** `w_II(z; a, q)` of Mathieu's equation (DLMF 28.2.5): the solution with
 `w_II(0) = 0`, `w_II'(0) = 1`; defined by choice. -/
 @[expose,
   dlmf 28.2.E5]
 def mathieuWII (a q : ℂ) : ℂ → ℂ :=
   if h : ∃ w, IsMathieuSolution a q w ∧ w 0 = 0 ∧ deriv w 0 = 1 then h.choose else 0
+
+/-- The defining formula of `mathieuWII`. -/
+theorem mathieuWII_def (a q : ℂ) :
+    mathieuWII a q =
+      if h : ∃ w, IsMathieuSolution a q w ∧ w 0 = 0 ∧ deriv w 0 = 1 then h.choose else 0 := rfl
 
 /-! ### Floquet theory (§28.2(iii)–(iv)) -/
 
@@ -93,6 +84,12 @@ def mathieuWII (a q : ℂ) : ℂ → ℂ :=
   dlmf 28.2.E15]
 def mathieuMonodromy (a q : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![mathieuWI a q π, mathieuWII a q π; deriv (mathieuWI a q) π, deriv (mathieuWII a q) π]
+
+/-- The defining formula of `mathieuMonodromy`. -/
+theorem mathieuMonodromy_def (a q : ℂ) :
+    mathieuMonodromy a q =
+      !![mathieuWI a q π, mathieuWII a q π; deriv (mathieuWI a q) π, deriv (mathieuWII a q) π] :=
+  rfl
 
 /-- `ν` is a **characteristic exponent** of Mathieu's equation with parameters `(a, q)`: it
 solves the characteristic equation `cos(πν) = w_I(π; a, q)` (DLMF 28.2.16). The principal
@@ -109,5 +106,10 @@ Mathieu's equation with `w(z + π) = e^{πiν} w(z)`. -/
   dlmf 28.2.E14]
 def IsFloquetSolution (a q ν : ℂ) (w : ℂ → ℂ) : Prop :=
   IsMathieuSolution a q w ∧ w ≠ 0 ∧ ∀ z, w (z + π) = Complex.exp (π * I * ν) * w z
+
+/-- `IsFloquetSolution` holds exactly when its defining condition holds. -/
+theorem isFloquetSolution_iff (a q ν : ℂ) (w : ℂ → ℂ) :
+    IsFloquetSolution a q ν w ↔
+      IsMathieuSolution a q w ∧ w ≠ 0 ∧ ∀ z, w (z + π) = Complex.exp (π * I * ν) * w z := Iff.rfl
 
 end DLMF.Mathieu

@@ -5,10 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.QCalculus
-public import DLMF.QSeries.Logarithm
-public import DLMF.QHypergeometric.Calculus.QDerivative
+import DLMF.QSeries.QCalculus
 public import Mathlib.NumberTheory.Real.Irrational
+public import DLMF.QSeries.Basic.Calculus
+public import DLMF.QSeries.Basic.Pochhammer
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # Additional q-calculus and Lambert identities
@@ -22,13 +32,13 @@ summation and regrouping absolutely convergent double series.
 
 public noncomputable section
 
-open Complex Filter MeasureTheory Set
+open Complex Filter Set
 open scoped Topology Real
 
 namespace DLMF.QSeries
 
 /-- Jackson derivative of a real power on the positive ray.
-Duverney (10.11), synopsis DU-10.03. -/
+Duverney (10.11). -/
 theorem qDeriv_cpow_real {q x : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     (hx : 0 < x) (a : ℝ) :
     qDeriv q (fun z : ℂ => z ^ (a : ℂ)) x =
@@ -42,7 +52,7 @@ theorem qDeriv_cpow_real {q x : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
   field_simp
 
 /-- The real-parameter Jackson difference quotient tends to a real derivative; complex
-analyticity of the extension is unnecessary. Duverney (10.12), synopsis DU-10.03. -/
+analyticity of the extension is unnecessary. Duverney (10.12). -/
 theorem tendsto_qDeriv_of_hasDerivAt_real {f : ℂ → ℂ} {x : ℝ} {f' : ℂ}
     (hf : HasDerivAt (fun t : ℝ => f t) f' x) (hx : x ≠ 0) :
     Tendsto (fun q : ℝ => qDeriv q f x) (𝓝[<] 1) (𝓝 f') := by
@@ -64,7 +74,7 @@ theorem tendsto_qDeriv_of_hasDerivAt_real {f : ℂ → ℂ} {x : ℝ} {f' : ℂ}
   ring
 
 /-- A logarithmically periodic sine has zero Jackson derivative on the positive ray.
-Duverney's counterexample following Theorem 10.2, synopsis DU-10.04. -/
+Duverney's counterexample following Theorem 10.2. -/
 theorem qDeriv_sin_log_eq_zero {q x : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hx : 0 < x) :
     qDeriv q (fun z : ℂ => (Real.sin (2 * Real.pi * Real.log z.re / Real.log q) : ℂ)) x =
       0 := by
@@ -78,7 +88,7 @@ theorem qDeriv_sin_log_eq_zero {q x : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hx : 0 <
 
 /-- The logarithmically periodic zero-Jackson-derivative example is nonconstant.
 Its value at one is zero, while this theorem supplies a positive point with nonzero value.
-Duverney following Theorem 10.2, synopsis DU-10.04. -/
+Duverney following Theorem 10.2. -/
 theorem exists_pos_sin_log_ne_zero {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     ∃ x : ℝ, 0 < x ∧ Real.sin (2 * Real.pi * Real.log x / Real.log q) ≠ 0 := by
   have hlog : Real.log q ≠ 0 := ne_of_lt (Real.log_neg hq0 hq1)
@@ -118,7 +128,7 @@ private theorem geometricGrid_mem_Ioo {q x r : ℝ} (hq₀ : 0 < q) (hq₁ : q <
     (mul_le_of_le_one_right hx₀.le (pow_le_one₀ hq₀.le hq₁.le)).trans_lt hxr⟩
 
 /-- Constants are characterized by their zero Jackson derivative if a finite right limit
-exists. Duverney Theorem 10.2, synopsis DU-10.04. -/
+exists. Duverney Theorem 10.2. -/
 theorem qDeriv_eq_zero_iff_eq_limit {q upper : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     (hupper : 0 < upper) {f : ℂ → ℂ} {L : ℂ}
     (hf : Tendsto (fun t : ℝ => f t) (𝓝[>] 0) (𝓝 L)) :
@@ -149,7 +159,7 @@ theorem qDeriv_eq_zero_iff_eq_limit {q upper : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     simp only [qDeriv, ← ofReal_mul, h x hx, h _ hqx, sub_self, zero_div]
 
 /-- Finite right limits suffice for absolute convergence of the Jackson series.
-Duverney Theorem 10.4, synopsis DU-10.05. -/
+Duverney Theorem 10.4. -/
 theorem summable_jackson_of_tendsto {q x : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     (hx : 0 < x) {f : ℂ → ℂ} {L : ℂ}
     (hf : Tendsto (fun t : ℝ => f t) (𝓝[>] 0) (𝓝 L)) :
@@ -164,7 +174,7 @@ theorem summable_jackson_of_tendsto {q x : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     (pow_nonneg hq0.le _)
 
 /-- The Jackson primitive tends to zero at its lower endpoint.
-Duverney Theorem 10.4, synopsis DU-10.05. -/
+Duverney Theorem 10.4. -/
 theorem tendsto_jacksonIntegral_zero {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     {f : ℂ → ℂ} {L : ℂ} (hf : Tendsto (fun t : ℝ => f t) (𝓝[>] 0) (𝓝 L)) :
     Tendsto (fun x : ℝ => jacksonIntegral q x f) (𝓝[>] 0) (𝓝 0) := by
@@ -189,7 +199,7 @@ theorem tendsto_jacksonIntegral_zero {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
   simpa only [jacksonIntegral, ofReal_mul, ofReal_pow, zero_mul] using hscale.mul hsum
 
 /-- Uniqueness of the Jackson primitive with zero right limit.
-Duverney Theorem 10.4, synopsis DU-10.05. -/
+Duverney Theorem 10.4. -/
 theorem eq_jacksonIntegral_of_qDeriv_eq {q upper : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     (hupper : 0 < upper) {f F : ℂ → ℂ} {L : ℂ}
     (hf : Tendsto (fun t : ℝ => f t) (𝓝[>] 0) (𝓝 L))
@@ -214,7 +224,7 @@ theorem eq_jacksonIntegral_of_qDeriv_eq {q upper : ℝ} (hq0 : 0 < q) (hq1 : q <
   exact sub_eq_zero.mp ((qDeriv_eq_zero_iff_eq_limit hq0 hq1 hupper hG).mp hzero x hx)
 
 /-- Termwise Jackson differentiation of a convergent power series away from zero.
-Duverney (10.21), synopsis DU-10.06. -/
+Duverney (10.21). -/
 theorem hasSum_qDeriv_powerSeries {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     {a : ℕ → ℂ} {f : ℂ → ℂ} {R : ℝ} (hR : 0 < R)
     (hf : ∀ z : ℂ, ‖z‖ < R → HasSum (fun k : ℕ => a k * z ^ k) (f z))
@@ -233,7 +243,7 @@ theorem hasSum_qDeriv_powerSeries {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
   field_simp [hq₁, hz0]
 
 /-- Termwise Jackson integration of a convergent power series.
-Duverney (10.22), synopsis DU-10.06. -/
+Duverney (10.22). -/
 theorem hasSum_jacksonIntegral_powerSeries {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     {a : ℕ → ℂ} {f : ℂ → ℂ} {R : ℝ} (hR : 0 < R)
     (hf : ∀ z : ℂ, ‖z‖ < R → HasSum (fun k : ℕ => a k * z ^ k) (f z))
@@ -276,7 +286,7 @@ theorem hasSum_jacksonIntegral_powerSeries {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
 
 /-- The Jackson differential equation for the unscaled little q-exponential, throughout
 its product-continuation domain away from the origin.
-Duverney (10.27), synopsis DU-10.07. -/
+Duverney (10.27). -/
 theorem qDeriv_inv_qPochhammerInf {q z : ℂ} (hq : ‖q‖ < 1) (hz0 : z ≠ 0)
     (hz : ∀ n : ℕ, 1 - z * q ^ n ≠ 0) :
     (1 - q) * qDeriv q (fun w => (qPochhammerInf w q)⁻¹) z =
@@ -296,25 +306,41 @@ theorem qDeriv_inv_qPochhammerInf {q z : ℂ} (hq : ‖q‖ < 1) (hz0 : z ≠ 0)
   field_simp [hq₀, hz0]
   ring
 
-/-- The divisor Lambert identity. Duverney Exercise 10.10, synopsis DU-10.18. -/
+/-- The divisor Lambert identity `∑_{k ≥ 1} q^k / (1 - q^k)² = ∑_{k ≥ 1} k q^k / (1 - q^k)` for
+`|q| < 1` (Duverney, Exercise 10.10). Both sides equal `∑_{n ≥ 1} σ₁(n) qⁿ`; the proof
+regroups the absolutely convergent double series `∑_{c, d ≥ 1} c q^{cd}` with Mathlib's
+`tsum_prod_pow_eq_tsum_sigma` and `tsum_pow_div_one_sub_eq_tsum_sigma`. -/
 theorem tsum_pow_div_one_sub_pow_sq {q : ℂ} (hq : ‖q‖ < 1) :
     (∑' k : ℕ, q ^ (k + 1) / (1 - q ^ (k + 1)) ^ 2) =
       ∑' k : ℕ, (k + 1) * q ^ (k + 1) / (1 - q ^ (k + 1)) := by
-  sorry
+  have hR := tsum_pow_div_one_sub_eq_tsum_sigma hq 1
+  rw [tsum_pnat_eq_tsum_succ (f := fun n : ℕ => (n : ℂ) ^ 1 * q ^ n / (1 - q ^ n))] at hR
+  have hL := tsum_prod_pow_eq_tsum_sigma 1 hq
+  rw [tsum_pnat_eq_tsum_succ (f := fun d : ℕ => ∑' c : ℕ+, (c : ℂ) ^ 1 * q ^ (d * c))] at hL
+  push_cast at hR hL
+  simp only [pow_one] at hR hL
+  rw [hR, ← hL]
+  refine tsum_congr fun d => ?_
+  have hd : ‖q ^ (d + 1)‖ < 1 := by
+    rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (Nat.succ_ne_zero d)
+  rw [← tsum_coe_mul_geometric_of_norm_lt_one hd,
+    ← tsum_zero_pnat_eq_tsum_nat (f := fun n : ℕ => (n : ℂ) * (q ^ (d + 1)) ^ n)]
+  · simp [pow_mul]
+  · exact (hasSum_coe_mul_geometric_of_norm_lt_one hd).summable
 
 namespace Real
 
 /-- The Erdős–Borwein constant, defined by its absolutely convergent dyadic Lambert series.
-Duverney Exercise 10.13, synopsis DU-10.18. -/
+Duverney Exercise 10.13. -/
 @[expose]
 def erdosBorweinConstant : ℝ := ∑' n : ℕ, ((2 : ℝ) ^ (n + 1) - 1)⁻¹
 
-/-- Defining series of the Erdős–Borwein constant. Duverney Exercise 10.13, DU-10.18. -/
+/-- Defining series of the Erdős–Borwein constant. Duverney Exercise 10.13. -/
 theorem erdosBorweinConstant_def :
     erdosBorweinConstant = ∑' n : ℕ, ((2 : ℝ) ^ (n + 1) - 1)⁻¹ := rfl
 
 /-- Absolute convergence of the Erdős–Borwein series.
-Duverney Exercise 10.13, synopsis DU-10.18. -/
+Duverney Exercise 10.13. -/
 theorem summable_erdosBorweinConstant :
     Summable (fun n : ℕ => ((2 : ℝ) ^ (n + 1) - 1)⁻¹) := by
   have hs : Summable (fun n : ℕ => ((2 : ℝ) ^ n)⁻¹) := by
@@ -328,7 +354,7 @@ theorem summable_erdosBorweinConstant :
   exact (inv_le_inv₀ (lt_of_lt_of_le (by positivity) hle) (by positivity)).2 hle
 
 /-- The quadratically convergent Erdős–Borwein series.
-Duverney Exercise 10.13, synopsis DU-10.18. -/
+Duverney Exercise 10.13. -/
 theorem hasSum_erdosBorweinConstant_accelerated :
     HasSum (fun n : ℕ => ((2 : ℝ) ^ (n + 1) + 1) /
       ((2 : ℝ) ^ ((n + 1) ^ 2) * ((2 : ℝ) ^ (n + 1) - 1)))
@@ -336,7 +362,7 @@ theorem hasSum_erdosBorweinConstant_accelerated :
   sorry
 
 /-- Irrationality of the Erdős–Borwein constant.
-Duverney Exercise 10.13, synopsis DU-10.18. -/
+Duverney Exercise 10.13. -/
 theorem irrational_erdosBorweinConstant : Irrational erdosBorweinConstant := by
   sorry
 

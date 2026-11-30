@@ -5,12 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.RiemannTheta.Basic
-
+public import DLMF.RiemannTheta.Basic.Definitions
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 import DLMFMathlib.Analysis.Fourier.PeriodicMean
 import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 import TauCeti.Analysis.Fourier.Monomial
-import Mathlib.Tactic
+import DLMF.RiemannTheta.Basic.Convergence
 
 /-!
 # Uniqueness from theta quasi-periodicity

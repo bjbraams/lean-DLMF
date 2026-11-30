@@ -5,9 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.Basic.AuxiliaryData
-public import DLMF.CoalescingSaddles.DifferentialEquations
-public import DLMFMathlib.Analysis.Analytic.OfScalarsUnique
+public import DLMF.CoalescingSaddles.AuxiliaryData
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMFMathlib.Analysis.Analytic.OfScalarsUnique
+import DLMF.CoalescingSaddles.DifferentialEquations.HyperbolicUmbilic
+import DLMF.CoalescingSaddles.DifferentialEquations.Cuspoid
+import DLMF.CoalescingSaddles.CanonicalIntegrals.ContoursAndSymmetries
+import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
+import Mathlib.MeasureTheory.Integral.Gamma
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Convergent series for the canonical integrals
@@ -98,10 +107,22 @@ open scoped Nat Topology
 def cuspoidPotentialLower (K : ℕ) (x : Fin K → ℝ) (t : ℂ) : ℂ :=
   ∑ m : Fin K, ((x m : ℝ) : ℂ) * t ^ ((m : ℕ) + 1)
 
+/-- Defining equation of `cuspoidPotentialLower`. -/
+theorem cuspoidPotentialLower_def (K : ℕ) (x : Fin K → ℝ) (t : ℂ) :
+    cuspoidPotentialLower K x t =
+      ∑ m : Fin K, ((x m : ℝ) : ℂ) * t ^ ((m : ℕ) + 1) :=
+  rfl
+
 /-- Its derivative `∑ₘ (m+1) xₘ tᵐ`. -/
 @[expose]
 def cuspoidPotentialLowerDeriv (K : ℕ) (x : Fin K → ℝ) (t : ℂ) : ℂ :=
   ∑ m : Fin K, (((m : ℕ) : ℂ) + 1) * ((x m : ℝ) : ℂ) * t ^ (m : ℕ)
+
+/-- Defining equation of `cuspoidPotentialLowerDeriv`. -/
+theorem cuspoidPotentialLowerDeriv_def (K : ℕ) (x : Fin K → ℝ) (t : ℂ) :
+    cuspoidPotentialLowerDeriv K x t =
+      ∑ m : Fin K, (((m : ℕ) : ℂ) + 1) * ((x m : ℝ) : ℂ) * t ^ (m : ℕ) :=
+  rfl
 
 /-- The lower-order part `∑ₘ xₘ t^{m+1}` has derivative `∑ₘ (m+1) xₘ tᵐ`. -/
 private lemma hasDerivAt_cuspoidPotentialLower (K : ℕ) (x : Fin K → ℝ) (t : ℂ) :
@@ -454,6 +475,12 @@ of products of fold moments (`hasSum_hyperbolicUmbilicIntegral_cuspoidMoment`). 
 def airyAiIteratedDeriv (n : ℕ) (w : ℂ) : ℂ :=
   (umbilicSeriesC n).eval w * Airy.airyAi w + (umbilicSeriesD n).eval w * Airy.airyAiDeriv w
 
+/-- Defining equation of `airyAiIteratedDeriv`. -/
+theorem airyAiIteratedDeriv_def (n : ℕ) (w : ℂ) :
+    airyAiIteratedDeriv n w =
+      (umbilicSeriesC n).eval w * Airy.airyAi w + (umbilicSeriesD n).eval w * Airy.airyAiDeriv w :=
+  rfl
+
 /-- `Ai^{(n)}` in the form `cₙ Ai + dₙ Ai'` has derivative `Ai^{(n+1)}`. -/
 private lemma hasDerivAt_airyAiIteratedDeriv (n : ℕ) (w : ℂ) :
     HasDerivAt (airyAiIteratedDeriv n) (airyAiIteratedDeriv (n + 1) w) w := by
@@ -502,6 +529,12 @@ private lemma cuspoidMoment_one_eq (X : ℝ) (n : ℕ) :
 /-- The fold factor `exp(i(s³ + Xs))` on the cubic V-contour. -/
 @[expose]
 def foldContourExp (X σ : ℝ) : ℂ := exp (I * cuspoidPotential 1 (cuspoidContour 1 σ) ![X])
+
+/-- Defining equation of `foldContourExp`. -/
+theorem foldContourExp_def (X σ : ℝ) :
+    foldContourExp X σ =
+      exp (I * cuspoidPotential 1 (cuspoidContour 1 σ) ![X]) :=
+  rfl
 
 /-- The fold factor on the cubic V-contour is measurable. -/
 private lemma measurable_foldContourExp (X : ℝ) : Measurable (foldContourExp X) :=

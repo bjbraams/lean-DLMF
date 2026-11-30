@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.AnalyticProperties
+public import DLMF.JacobiElliptic.Basic.Definitions
 
 /-!
 # Jacobian elliptic functions: Landen transformations (DLMF §22.7)
@@ -22,8 +22,8 @@ elliptic functions (DLMF §22.7).
 ## Main results
 
 * `jacobiLandenAscComodulus_sq`: `k₂'² = 1 - k₂²` for `k ≠ -1`.
-* `jacobi_landen_descending`: the descending transformation DLMF 22.7.2–22.7.4.
-* `jacobi_landen_ascending`: the ascending transformation DLMF 22.7.6–22.7.8.
+* `jacobiSnCnDn_landen_descending`: the descending transformation DLMF 22.7.2–22.7.4.
+* `jacobiSnCnDn_landen_ascending`: the ascending transformation DLMF 22.7.6–22.7.8.
 
 ## Implementation notes
 
@@ -47,15 +47,27 @@ namespace DLMF.JacobiElliptic
   dlmf 22.7.E1]
 def jacobiLandenDescModulus (k : ℂ) : ℂ := (1 - jacobiComodulus k) / (1 + jacobiComodulus k)
 
+/-- The defining equation of `jacobiLandenDescModulus`. -/
+theorem jacobiLandenDescModulus_def (k : ℂ) :
+    jacobiLandenDescModulus k = (1 - jacobiComodulus k) / (1 + jacobiComodulus k) := rfl
+
 /-- The ascending Landen modulus `k₂ = 2√k/(1 + k)` (DLMF 22.7.5, principal square root). -/
 @[expose,
   dlmf 22.7.E5]
 def jacobiLandenAscModulus (k : ℂ) : ℂ := 2 * k ^ (1 / 2 : ℂ) / (1 + k)
 
+/-- The defining equation of `jacobiLandenAscModulus`. -/
+theorem jacobiLandenAscModulus_def (k : ℂ) :
+    jacobiLandenAscModulus k = 2 * k ^ (1 / 2 : ℂ) / (1 + k) := rfl
+
 /-- The ascending complementary Landen modulus `k₂' = (1 - k)/(1 + k)` (DLMF 22.7.5). -/
 @[expose,
   dlmf 22.7.E5]
 def jacobiLandenAscComodulus (k : ℂ) : ℂ := (1 - k) / (1 + k)
+
+/-- The defining equation of `jacobiLandenAscComodulus`. -/
+theorem jacobiLandenAscComodulus_def (k : ℂ) :
+    jacobiLandenAscComodulus k = (1 - k) / (1 + k) := rfl
 
 /-- `k₂'² = 1 - k₂²` for `k ≠ -1` (DLMF 22.7.5). -/
 @[dlmf 22.7.E5]
@@ -74,7 +86,7 @@ theorem jacobiLandenAscComodulus_sq {k : ℂ} (hk : 1 + k ≠ 0) :
 `dn(z, k) = (dn²(w, k₁) - (1 - k₁))/(1 + k₁ - dn²(w, k₁))`, where the functions are finite and
 the denominators nonzero. -/
 @[dlmf 22.7.E2, dlmf 22.7.E3, dlmf 22.7.E4]
-theorem jacobi_landen_descending {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
+theorem jacobiSnCnDn_landen_descending {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hn : IsJacobiRegular .n z k)
     (hn₁ : IsJacobiRegular .n (z / (1 + jacobiLandenDescModulus k)) (jacobiLandenDescModulus k))
     (h₁ : 1 + jacobiLandenDescModulus k *
@@ -95,7 +107,7 @@ theorem jacobi_landen_descending {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z :
 `dn(z, k) = (1 - k₂')(dn²(w, k₂) + k₂')/(k₂² dn(w, k₂))`, where the functions are finite and
 `dn(w, k₂) ≠ 0`. -/
 @[dlmf 22.7.E6, dlmf 22.7.E7, dlmf 22.7.E8]
-theorem jacobi_landen_ascending {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
+theorem jacobiSnCnDn_landen_ascending {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (hn : IsJacobiRegular .n z k)
     (hn₂ : IsJacobiRegular .n (z / (1 + jacobiLandenAscComodulus k)) (jacobiLandenAscModulus k))
     (hd₂ : jacobiDn (z / (1 + jacobiLandenAscComodulus k)) (jacobiLandenAscModulus k) ≠ 0) :

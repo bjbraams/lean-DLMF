@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
-public import Mathlib.Topology.Separation.Hausdorff
 
 /-!
 # Locally uniform parameter limits from continuous extensions
@@ -23,7 +22,7 @@ near the parameter with such a continuous extension.
   identified pointwise limit to locally uniform convergence.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology

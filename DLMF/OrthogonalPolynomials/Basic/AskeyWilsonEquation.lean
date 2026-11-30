@@ -9,7 +9,7 @@ public import DLMF.OrthogonalPolynomials.Basic.QFamilies
 public import Mathlib.Analysis.Analytic.Basic
 import DLMF.QSeries.Basic.PochhammerProperties
 import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Tactic
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Askey–Wilson spectral equation and Laurent analyticity

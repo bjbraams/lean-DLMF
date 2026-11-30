@@ -5,29 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.FundamentalPair
-public import DLMFMathlib.Analysis.ODE.LinearInterval
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Analysis.Complex.Exponential
-public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+public import DLMFMathlib.Analysis.ODE.Wronskian
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import DLMFMathlib.Analysis.ODE.FundamentalPair
+import DLMFMathlib.Analysis.ODE.LinearInterval
 
 import DLMFMathlib.Analysis.ODE.PicardIteration
 import DLMFMathlib.Analysis.ODE.ScalarLinear
 import DLMFMathlib.Analysis.Calculus.SecondDerivative
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Continuous second-order equations on arbitrary open real intervals
 
 Olver, *Asymptotics and Special Functions*, Chapter 5, Theorems 1.1–1.2,
-pp. 139–142, synopsis O-5.01–O-5.02. Intervals can be unbounded. The forcing,
+pp. 139–142-5.02. Intervals can be unbounded. The forcing,
 coefficients and solutions may be complex; no analytic time regularity is imposed.
 -/
 
@@ -39,7 +33,7 @@ open scoped Topology NNReal
 namespace ODE
 
 /-- Picard iterates for `y''+p*y'+q*y=r`, including both components of the solution jet.
-Olver, Chapter 5, Theorem 1.1, pp. 139–141, synopsis O-5.01. -/
+Olver, Chapter 5, Theorem 1.1, pp. 139–141. -/
 def secondOrderPicardIterate (p q r : ℝ → ℂ) (t₀ : ℝ) (y₀ y₁ : ℂ) :
     ℕ → ℝ → ℂ × ℂ
   | 0, _ => (y₀, y₁)
@@ -60,48 +54,226 @@ theorem secondOrderPicardIterate_succ (p q r : ℝ → ℂ) (t₀ : ℝ) (y₀ y
         r s - p s * (secondOrderPicardIterate p q r t₀ y₀ y₁ n s).2 -
           q s * (secondOrderPicardIterate p q r t₀ y₀ y₁ n s).1) := rfl
 
--- Retain the original coefficient-continuity parameter in the public Abel formula.
-set_option linter.unusedVariables false in
+/-- A `C²` solution of `y'' + p y' + q y = 0` on an open set has the jet derivatives
+`y' = deriv y` and `(deriv y)' = -p deriv y - q y` at each point. -/
+private lemma hasDerivAt_jet_of_contDiffOn {U : Set ℝ} (hU : IsOpen U) {p q f : ℝ → ℂ}
+    (hf : ContDiffOn ℝ 2 f U)
+    (heq : ∀ t ∈ U, iteratedDeriv 2 f t + p t * deriv f t + q t * f t = 0)
+    {t : ℝ} (ht : t ∈ U) :
+    HasDerivAt f (deriv f t) t ∧
+      HasDerivAt (deriv f) (-p t * deriv f t - q t * f t) t := by
+  have hfa := hf.contDiffAt (hU.mem_nhds ht)
+  refine ⟨(hfa.differentiableAt (by norm_num)).hasDerivAt,
+    (((hfa.derivWithin (m := 1) (by norm_num)).differentiableAt
+      (by norm_num)).hasDerivAt).congr_deriv ?_⟩
+  have h := heq t ht
+  simp only [iteratedDeriv_succ, iteratedDeriv_zero] at h
+  linear_combination h
+
 /-- Abel's formula with minimal continuous real-time coefficients and complex solutions.
-Olver, Chapter 5, Theorem 1.2, pp. 141–142, synopsis O-5.02. -/
+Olver, Chapter 5, Theorem 1.2, pp. 141–142. -/
 theorem wronskian_eq_exp_integral_continuous {U : Set ℝ}
     (hU : IsOpen U) (hconnected : U.OrdConnected) {p q f g : ℝ → ℂ}
-    (hp : ContinuousOn p U) (hq : ContinuousOn q U)
+    (hp : ContinuousOn p U)
     (hf : ContDiffOn ℝ 2 f U) (hg : ContDiffOn ℝ 2 g U)
     (hfeq : ∀ t ∈ U, iteratedDeriv 2 f t + p t * deriv f t + q t * f t = 0)
     (hgeq : ∀ t ∈ U, iteratedDeriv 2 g t + p t * deriv g t + q t * g t = 0)
     {t₀ t : ℝ} (ht₀ : t₀ ∈ U) (ht : t ∈ U) :
     wronskian f g t = wronskian f g t₀ * Complex.exp (-(∫ s in t₀..t, p s)) := by
-  have hjets (v : ℝ → ℂ) (hv : ContDiffOn ℝ 2 v U)
-      (heq : ∀ x ∈ U, iteratedDeriv 2 v x + p x * deriv v x + q x * v x = 0)
-      {x : ℝ} (hx : x ∈ U) :
-      HasDerivAt v (deriv v x) x ∧
-        HasDerivAt (deriv v) (-p x * deriv v x - q x * v x) x := by
-    have hva := hv.contDiffAt (hU.mem_nhds hx)
-    have hdv := (hva.differentiableAt (by norm_num)).hasDerivAt
-    have hddv := ((hva.derivWithin (m := 1) (by norm_num)).differentiableAt
-      (by norm_num)).hasDerivAt
-    refine ⟨hdv, hddv.congr_deriv ?_⟩
-    have he := heq x hx
-    simp only [iteratedDeriv_succ, iteratedDeriv_zero] at he
-    linear_combination he
   have hW (x : ℝ) (hx : x ∈ U) :
       HasDerivAt (wronskian f g) ((-p x) * wronskian f g x) x := by
-    have hfj := hjets f hf hfeq hx
-    have hgj := hjets g hg hgeq hx
+    have hfj := hasDerivAt_jet_of_contDiffOn hU hf hfeq hx
+    have hgj := hasDerivAt_jet_of_contDiffOn hU hg hgeq hx
     apply (hasDerivAt_wronskian hfj.1 hgj.1 hfj.2 hgj.2).congr_deriv
     rw [wronskian]
     ring
-  have he := eq_exp_integral_smul_of_hasDerivWithinAt_smul (g := fun x => -p x)
+  have he := eq_exp_integral_smul_of_hasDerivWithinAt_smul_of_normedAlgebra (g := fun x => -p x)
     hconnected hp.neg
     (P := wronskian f g) (fun x hx => by
       simpa only [smul_eq_mul, Pi.neg_apply] using (hW x hx).hasDerivWithinAt (s := U)) ht₀ ht
   simpa only [← Complex.exp_eq_exp_ℂ, intervalIntegral.integral_neg, smul_eq_mul,
     mul_comm] using he
 
+/-- Existence part of `existsUnique_secondOrder_continuous_interval`, by variation of
+constants from the fundamental pair with initial jets `(1, 0)` and `(0, 1)`. -/
+private lemma exists_secondOrder_continuous_interval {U : Set ℝ}
+    (hU : IsOpen U) (hconnected : U.OrdConnected) {t₀ : ℝ} (ht₀ : t₀ ∈ U)
+    {p q r : ℝ → ℂ} (hp : ContinuousOn p U) (hq : ContinuousOn q U)
+    (hr : ContinuousOn r U) (y₀ y₁ : ℂ) :
+    ∃ y v : ℝ → ℂ, y t₀ = y₀ ∧ v t₀ = y₁ ∧ ContDiffOn ℝ 2 y U ∧
+      ∀ t ∈ U, HasDerivAt y (v t) t ∧
+        HasDerivAt v (r t - p t * v t - q t * y t) t := by
+  obtain ⟨u, hu, hu₀, hu₁, hue⟩ := exists_contDiffOn_linear_ode_ordConnected hU hconnected ht₀
+    hp.neg hq.neg (1 : ℂ) 0
+  obtain ⟨w, hw, hw₀, hw₁, hwe⟩ := exists_contDiffOn_linear_ode_ordConnected hU hconnected ht₀
+    hp.neg hq.neg (0 : ℂ) 1
+  have huode (t : ℝ) (ht : t ∈ U) :
+      iteratedDeriv 2 u t + p t * deriv u t + q t * u t = 0 := by
+    have h := hue t ht
+    simp only [Pi.neg_apply, smul_eq_mul] at h
+    linear_combination h
+  have hwode (t : ℝ) (ht : t ∈ U) :
+      iteratedDeriv 2 w t + p t * deriv w t + q t * w t = 0 := by
+    have h := hwe t ht
+    simp only [Pi.neg_apply, smul_eq_mul] at h
+    linear_combination h
+  have hW (t : ℝ) (ht : t ∈ U) : wronskian u w t ≠ 0 := by
+    rw [wronskian_eq_exp_integral_continuous hU hconnected hp hu hw huode hwode ht₀ ht]
+    simp only [wronskian, hu₀, hu₁, hw₀, hw₁, mul_one, zero_mul, sub_zero, one_mul]
+    exact Complex.exp_ne_zero _
+  have huc : ContinuousOn u U := hu.continuousOn
+  have hwc : ContinuousOn w U := hw.continuousOn
+  have hduc : ContinuousOn (deriv u) U := fun t ht =>
+    (hasDerivAt_jet_of_contDiffOn hU hu huode ht).2.continuousAt.continuousWithinAt
+  have hdwc : ContinuousOn (deriv w) U := fun t ht =>
+    (hasDerivAt_jet_of_contDiffOn hU hw hwode ht).2.continuousAt.continuousWithinAt
+  have hWc : ContinuousOn (wronskian u w) U :=
+    (huc.mul hdwc).sub (hwc.mul hduc)
+  let R := fun t => r t / wronskian u w t
+  have hRc : ContinuousOn R U := hr.div hWc hW
+  let A := fun t => y₀ - ∫ s in t₀..t, w s * R s
+  let B := fun t => y₁ + ∫ s in t₀..t, u s * R s
+  have hprimitive (f : ℝ → ℂ) (hf : ContinuousOn f U) {t : ℝ} (ht : t ∈ U) :
+      HasDerivAt (fun t => ∫ s in t₀..t, f s) (f t) t :=
+    intervalIntegral.integral_hasDerivAt_right
+      ((hf.mono (hconnected.uIcc_subset ht₀ ht)).intervalIntegrable)
+      (ContinuousOn.stronglyMeasurableAtFilter hU hf t ht)
+      (hf.continuousAt (hU.mem_nhds ht))
+  have hA (t : ℝ) (ht : t ∈ U) : HasDerivAt A (-w t * R t) t := by
+    simpa only [A, Pi.sub_def, Pi.mul_apply, zero_sub, neg_mul] using
+      (hasDerivAt_const t y₀).sub (hprimitive _ (hwc.mul hRc) ht)
+  have hB (t : ℝ) (ht : t ∈ U) : HasDerivAt B (u t * R t) t := by
+    simpa only [B, Pi.add_def, Pi.mul_apply, zero_add] using
+      (hasDerivAt_const t y₁).add (hprimitive _ (huc.mul hRc) ht)
+  let y := fun t => u t * A t + w t * B t
+  let v := fun t => deriv u t * A t + deriv w t * B t
+  have hy (t : ℝ) (ht : t ∈ U) : HasDerivAt y (v t) t := by
+    apply (((hasDerivAt_jet_of_contDiffOn hU hu huode ht).1.mul (hA t ht)).add
+      ((hasDerivAt_jet_of_contDiffOn hU hw hwode ht).1.mul (hB t ht))).congr_deriv
+    dsimp only [v]
+    ring
+  have hv (t : ℝ) (ht : t ∈ U) :
+      HasDerivAt v (r t - p t * v t - q t * y t) t := by
+    apply (((hasDerivAt_jet_of_contDiffOn hU hu huode ht).2.mul (hA t ht)).add
+      ((hasDerivAt_jet_of_contDiffOn hU hw hwode ht).2.mul (hB t ht))).congr_deriv
+    dsimp only [v, y, R]
+    have hW' := hW t ht
+    dsimp only [wronskian] at hW'
+    dsimp only [wronskian]
+    have hcancel : (u t * deriv w t - w t * deriv u t) *
+        (r t / (u t * deriv w t - w t * deriv u t)) = r t := by
+      field_simp
+    linear_combination hcancel
+  have hyc : ContinuousOn y U := fun t ht => (hy t ht).continuousAt.continuousWithinAt
+  have hvc : ContinuousOn v U := fun t ht => (hv t ht).continuousAt.continuousWithinAt
+  refine ⟨y, v, ?_, ?_, ?_, fun t ht => ⟨hy t ht, hv t ht⟩⟩
+  · simp only [y, A, B, intervalIntegral.integral_same, sub_zero, add_zero, hu₀, hw₀,
+      one_mul, zero_mul]
+  · simp only [v, A, B, intervalIntegral.integral_same, sub_zero, add_zero, hu₁, hw₁,
+      one_mul, zero_mul, zero_add]
+  · exact contDiffOn_two_of_hasDerivAt_of_hasDerivAt hU hy hv
+      ((hr.sub (hp.mul hvc)).sub (hq.mul hyc))
+
+/-- Convergence part of `existsUnique_secondOrder_continuous_interval`: on a compact interval
+`[a, b] ⊆ U` containing `t₀`, the Picard iterates converge uniformly to the solution jet. -/
+private lemma tendstoUniformlyOn_secondOrderPicardIterate {U : Set ℝ} {t₀ : ℝ}
+    {p q r : ℝ → ℂ} (hp : ContinuousOn p U) (hq : ContinuousOn q U)
+    (hr : ContinuousOn r U) {y₀ y₁ : ℂ} {y v : ℝ → ℂ} (hy₀ : y t₀ = y₀) (hv₀ : v t₀ = y₁)
+    (hj : ∀ t ∈ U, HasDerivAt y (v t) t ∧ HasDerivAt v (r t - p t * v t - q t * y t) t)
+    {a b : ℝ} (hJU : Icc a b ⊆ U) (ht₀J : t₀ ∈ Icc a b) :
+    TendstoUniformlyOn (secondOrderPicardIterate p q r t₀ y₀ y₁)
+      (fun t => (y t, v t)) atTop (Icc a b) := by
+  let J := Icc a b
+  let f := fun (t : ℝ) (z : ℂ × ℂ) => (z.2, r t - p t * z.2 - q t * z.1)
+  have hpJ := hp.mono hJU
+  have hqJ := hq.mono hJU
+  have hrJ := hr.mono hJU
+  have hf : ContinuousOn (Function.uncurry f) (J ×ˢ univ) := by
+    have hp₁ : ContinuousOn (fun X : ℝ × (ℂ × ℂ) => p X.1) (J ×ˢ univ) :=
+      hpJ.comp continuousOn_fst (fun X hX => hX.1)
+    have hq₁ : ContinuousOn (fun X : ℝ × (ℂ × ℂ) => q X.1) (J ×ˢ univ) :=
+      hqJ.comp continuousOn_fst (fun X hX => hX.1)
+    have hr₁ : ContinuousOn (fun X : ℝ × (ℂ × ℂ) => r X.1) (J ×ˢ univ) :=
+      hrJ.comp continuousOn_fst (fun X hX => hX.1)
+    exact continuousOn_snd.snd.prodMk
+      ((hr₁.sub (hp₁.mul continuousOn_snd.snd)).sub (hq₁.mul continuousOn_snd.fst))
+  obtain ⟨P, hP⟩ := isCompact_Icc.exists_bound_of_continuousOn hpJ
+  obtain ⟨Q, hQ⟩ := isCompact_Icc.exists_bound_of_continuousOn hqJ
+  let K : ℝ≥0 := ⟨1 + P + Q, by
+    linarith [hP t₀ ht₀J, hQ t₀ ht₀J, norm_nonneg (p t₀), norm_nonneg (q t₀)]⟩
+  have hK : ∀ t ∈ J, LipschitzWith K (f t) := by
+    intro t ht
+    have hL : LipschitzWith K
+        (fun z : ℂ × ℂ => (z.2, (-p t) * z.2 + (-q t) * z.1)) := by
+      simpa only [Pi.neg_apply, smul_eq_mul] using
+        (lipschitzWith_linear_ode_system (E := ℂ) (p := fun s => -p s)
+          (q := fun s => -q s) (by simpa only [norm_neg] using hP t ht)
+          (by simpa only [norm_neg] using hQ t ht))
+    have he (z : ℂ × ℂ) :
+        f t z = (0, r t) + (z.2, (-p t) * z.2 + (-q t) * z.1) := by
+      ext <;> dsimp only [f, Prod.fst_add, Prod.snd_add] <;> ring
+    apply LipschitzWith.of_dist_le_mul
+    intro z z'
+    rw [he z, he z', dist_add_left]
+    exact hL.dist_le_mul z z'
+  have hxc : ContinuousOn (fun t => (y t, v t)) J := by
+    have hyc : ContinuousOn y J := fun t ht =>
+      (hj t (hJU ht)).1.continuousAt.continuousWithinAt
+    have hvc : ContinuousOn v J := fun t ht =>
+      (hj t (hJU ht)).2.continuousAt.continuousWithinAt
+    exact hyc.prodMk hvc
+  have hfix : EqOn (fun t => (y t, v t))
+      (picard f t₀ (y₀, y₁) (fun t => (y t, v t))) J := by
+    intro t ht
+    have H := picard_eq_of_hasDerivAt (t₀ := t₀) (u := univ)
+      (hf.mono (prod_subset_prod_left (uIcc_subset_Icc ht₀J ht)))
+      (fun s hs => ((hj s (hJU (uIcc_subset_Icc ht₀J ht hs))).1.prodMk
+        (hj s (hJU (uIcc_subset_Icc ht₀J ht hs))).2).hasDerivWithinAt)
+      (fun _ _ => mem_univ _)
+    simpa only [hy₀, hv₀] using H.symm
+  have hlim := tendstoUniformlyOn_iterate_picard ht₀J hf hK hxc
+    (continuousOn_const (c := (y₀, y₁))) hfix
+  have hiter (n : ℕ) : EqOn (secondOrderPicardIterate p q r t₀ y₀ y₁ n)
+      ((picard f t₀ (y₀, y₁))^[n] (fun _ => (y₀, y₁))) J := by
+    induction n with
+    | zero => intro t _; rfl
+    | succ n ih =>
+      intro t ht
+      rw [secondOrderPicardIterate_succ, Function.iterate_succ_apply', picard_apply]
+      congr 1
+      apply intervalIntegral.integral_congr
+      intro s hs
+      dsimp only
+      rw [ih (uIcc_subset_Icc ht₀J ht hs)]
+  exact hlim.congr (Eventually.of_forall fun n t ht => (hiter n ht).symm)
+/-- Uniqueness part of `existsUnique_secondOrder_continuous_interval`. -/
+private lemma eqOn_secondOrder_continuous_interval {U : Set ℝ}
+    (hU : IsOpen U) (hconnected : U.OrdConnected) {t₀ : ℝ} (ht₀ : t₀ ∈ U)
+    {p q r : ℝ → ℂ} (hp : ContinuousOn p U) (hq : ContinuousOn q U) {y v z z' : ℝ → ℂ}
+    (hj : ∀ t ∈ U, HasDerivAt y (v t) t ∧ HasDerivAt v (r t - p t * v t - q t * y t) t)
+    (hz₀ : z t₀ = y t₀) (hz₁ : z' t₀ = v t₀)
+    (hz : ∀ t ∈ U, HasDerivAt z (z' t) t ∧ HasDerivAt z' (r t - p t * z' t - q t * z t) t) :
+    EqOn z y U ∧ EqOn z' v U := by
+  have hdiff : ∀ t ∈ U,
+      HasDerivAt (fun t => z t - y t) (z' t - v t) t ∧
+      HasDerivAt (fun t => z' t - v t)
+        ((-p t) * (z' t - v t) + (-q t) * (z t - y t)) t := by
+    intro t ht
+    refine ⟨((hz t ht).1.sub (hj t ht).1), ?_⟩
+    apply ((hz t ht).2.sub (hj t ht).2).congr_deriv
+    ring
+  have H := eqOn_of_linear_ode hU hconnected ht₀ hp.neg hq.neg
+    (f := fun t => z t - y t) (f' := fun t => z' t - v t)
+    (g := fun _ => 0) (g' := fun _ => 0)
+    (fun t ht => by simpa only [Pi.neg_apply, smul_eq_mul] using hdiff t ht)
+    (fun t _ => ⟨hasDerivAt_const t (0 : ℂ), by
+      simpa only [smul_zero, add_zero] using (hasDerivAt_const t (0 : ℂ))⟩)
+    (by rw [hz₀, sub_self]) (by rw [hz₁, sub_self])
+  exact ⟨fun t ht => sub_eq_zero.mp (H.1 ht), fun t ht => sub_eq_zero.mp (H.2 ht)⟩
+
 /-- Continuous coefficients and forcing give the unique complete-interval solution and
 compact-uniform convergence of its explicit Picard iterates.
-Olver, Chapter 5, Theorem 1.1, pp. 139–141, synopsis O-5.01. -/
+Olver, Chapter 5, Theorem 1.1, pp. 139–141. -/
 theorem existsUnique_secondOrder_continuous_interval {U : Set ℝ}
     (hU : IsOpen U) (hconnected : U.OrdConnected) {t₀ : ℝ} (ht₀ : t₀ ∈ U)
     {p q r : ℝ → ℂ} (hp : ContinuousOn p U) (hq : ContinuousOn q U)
@@ -116,178 +288,16 @@ theorem existsUnique_secondOrder_continuous_interval {U : Set ℝ}
         (∀ t ∈ U, HasDerivAt z (z' t) t ∧
           HasDerivAt z' (r t - p t * z' t - q t * z t) t) →
         EqOn z y U ∧ EqOn z' v U := by
-  have hexists :
-    ∃ y v : ℝ → ℂ, y t₀ = y₀ ∧ v t₀ = y₁ ∧ ContDiffOn ℝ 2 y U ∧
-      ∀ t ∈ U, HasDerivAt y (v t) t ∧
-        HasDerivAt v (r t - p t * v t - q t * y t) t  := by
-    obtain ⟨u, hu, hu₀, hu₁, hue⟩ := exists_contDiffOn_linear_ode_ordConnected hU hconnected ht₀
-      hp.neg hq.neg (1 : ℂ) 0
-    obtain ⟨w, hw, hw₀, hw₁, hwe⟩ := exists_contDiffOn_linear_ode_ordConnected hU hconnected ht₀
-      hp.neg hq.neg (0 : ℂ) 1
-    have huode (t : ℝ) (ht : t ∈ U) :
-        iteratedDeriv 2 u t + p t * deriv u t + q t * u t = 0 := by
-      have h := hue t ht
-      simp only [Pi.neg_apply, smul_eq_mul] at h
-      linear_combination h
-    have hwode (t : ℝ) (ht : t ∈ U) :
-        iteratedDeriv 2 w t + p t * deriv w t + q t * w t = 0 := by
-      have h := hwe t ht
-      simp only [Pi.neg_apply, smul_eq_mul] at h
-      linear_combination h
-    have hjets (f : ℝ → ℂ) (hf : ContDiffOn ℝ 2 f U)
-        (heq : ∀ t ∈ U, iteratedDeriv 2 f t + p t * deriv f t + q t * f t = 0)
-        {t : ℝ} (ht : t ∈ U) :
-        HasDerivAt f (deriv f t) t ∧
-          HasDerivAt (deriv f) (-p t * deriv f t - q t * f t) t := by
-      have hfa := hf.contDiffAt (hU.mem_nhds ht)
-      refine ⟨(hfa.differentiableAt (by norm_num)).hasDerivAt,
-        (((hfa.derivWithin (m := 1) (by norm_num)).differentiableAt
-          (by norm_num)).hasDerivAt).congr_deriv ?_⟩
-      have h := heq t ht
-      simp only [iteratedDeriv_succ, iteratedDeriv_zero] at h
-      linear_combination h
-    have hW (t : ℝ) (ht : t ∈ U) : wronskian u w t ≠ 0 := by
-      rw [wronskian_eq_exp_integral_continuous hU hconnected hp hq hu hw huode hwode ht₀ ht]
-      simp only [wronskian, hu₀, hu₁, hw₀, hw₁, mul_one, zero_mul, sub_zero, one_mul]
-      exact Complex.exp_ne_zero _
-    have huc : ContinuousOn u U := hu.continuousOn
-    have hwc : ContinuousOn w U := hw.continuousOn
-    have hduc : ContinuousOn (deriv u) U := fun t ht =>
-      (hjets u hu huode ht).2.continuousAt.continuousWithinAt
-    have hdwc : ContinuousOn (deriv w) U := fun t ht =>
-      (hjets w hw hwode ht).2.continuousAt.continuousWithinAt
-    have hWc : ContinuousOn (wronskian u w) U :=
-      (huc.mul hdwc).sub (hwc.mul hduc)
-    let R := fun t => r t / wronskian u w t
-    have hRc : ContinuousOn R U := hr.div hWc hW
-    let A := fun t => y₀ - ∫ s in t₀..t, w s * R s
-    let B := fun t => y₁ + ∫ s in t₀..t, u s * R s
-    have hprimitive (f : ℝ → ℂ) (hf : ContinuousOn f U) {t : ℝ} (ht : t ∈ U) :
-        HasDerivAt (fun t => ∫ s in t₀..t, f s) (f t) t :=
-      intervalIntegral.integral_hasDerivAt_right
-        ((hf.mono (hconnected.uIcc_subset ht₀ ht)).intervalIntegrable)
-        (ContinuousOn.stronglyMeasurableAtFilter hU hf t ht)
-        (hf.continuousAt (hU.mem_nhds ht))
-    have hA (t : ℝ) (ht : t ∈ U) : HasDerivAt A (-w t * R t) t := by
-      simpa only [A, Pi.sub_def, Pi.mul_apply, zero_sub, neg_mul] using
-        (hasDerivAt_const t y₀).sub (hprimitive _ (hwc.mul hRc) ht)
-    have hB (t : ℝ) (ht : t ∈ U) : HasDerivAt B (u t * R t) t := by
-      simpa only [B, Pi.add_def, Pi.mul_apply, zero_add] using
-        (hasDerivAt_const t y₁).add (hprimitive _ (huc.mul hRc) ht)
-    let y := fun t => u t * A t + w t * B t
-    let v := fun t => deriv u t * A t + deriv w t * B t
-    have hy (t : ℝ) (ht : t ∈ U) : HasDerivAt y (v t) t := by
-      apply (((hjets u hu huode ht).1.mul (hA t ht)).add
-        ((hjets w hw hwode ht).1.mul (hB t ht))).congr_deriv
-      dsimp only [v]
-      ring
-    have hv (t : ℝ) (ht : t ∈ U) :
-        HasDerivAt v (r t - p t * v t - q t * y t) t := by
-      apply (((hjets u hu huode ht).2.mul (hA t ht)).add
-        ((hjets w hw hwode ht).2.mul (hB t ht))).congr_deriv
-      dsimp only [v, y, R]
-      have hW' := hW t ht
-      dsimp only [wronskian] at hW'
-      dsimp only [wronskian]
-      have hcancel : (u t * deriv w t - w t * deriv u t) *
-          (r t / (u t * deriv w t - w t * deriv u t)) = r t := by
-        field_simp
-      linear_combination hcancel
-    have hyc : ContinuousOn y U := fun t ht => (hy t ht).continuousAt.continuousWithinAt
-    have hvc : ContinuousOn v U := fun t ht => (hv t ht).continuousAt.continuousWithinAt
-    refine ⟨y, v, ?_, ?_, ?_, fun t ht => ⟨hy t ht, hv t ht⟩⟩
-    · simp only [y, A, B, intervalIntegral.integral_same, sub_zero, add_zero, hu₀, hw₀,
-        one_mul, zero_mul]
-    · simp only [v, A, B, intervalIntegral.integral_same, sub_zero, add_zero, hu₁, hw₁,
-        one_mul, zero_mul, zero_add]
-    · exact contDiffOn_two_of_hasDerivAt_of_hasDerivAt hU hy hv
-        ((hr.sub (hp.mul hvc)).sub (hq.mul hyc))
-  obtain ⟨y, v, hy₀, hv₀, hy, hj⟩ := hexists
-  refine ⟨y, v, hy₀, hv₀, hy, hj, ?_, ?_⟩
-  · intro a b hJU ht₀J
-    let J := Icc a b
-    let f := fun (t : ℝ) (z : ℂ × ℂ) => (z.2, r t - p t * z.2 - q t * z.1)
-    have hpJ := hp.mono hJU
-    have hqJ := hq.mono hJU
-    have hrJ := hr.mono hJU
-    have hf : ContinuousOn (Function.uncurry f) (J ×ˢ univ) := by
-      have hp₁ : ContinuousOn (fun X : ℝ × (ℂ × ℂ) => p X.1) (J ×ˢ univ) :=
-        hpJ.comp continuousOn_fst (fun X hX => hX.1)
-      have hq₁ : ContinuousOn (fun X : ℝ × (ℂ × ℂ) => q X.1) (J ×ˢ univ) :=
-        hqJ.comp continuousOn_fst (fun X hX => hX.1)
-      have hr₁ : ContinuousOn (fun X : ℝ × (ℂ × ℂ) => r X.1) (J ×ˢ univ) :=
-        hrJ.comp continuousOn_fst (fun X hX => hX.1)
-      exact continuousOn_snd.snd.prodMk
-        ((hr₁.sub (hp₁.mul continuousOn_snd.snd)).sub (hq₁.mul continuousOn_snd.fst))
-    obtain ⟨P, hP⟩ := isCompact_Icc.exists_bound_of_continuousOn hpJ
-    obtain ⟨Q, hQ⟩ := isCompact_Icc.exists_bound_of_continuousOn hqJ
-    let K : ℝ≥0 := ⟨1 + P + Q, by
-      linarith [hP t₀ ht₀J, hQ t₀ ht₀J, norm_nonneg (p t₀), norm_nonneg (q t₀)]⟩
-    have hK : ∀ t ∈ J, LipschitzWith K (f t) := by
-      intro t ht
-      have hL : LipschitzWith K
-          (fun z : ℂ × ℂ => (z.2, (-p t) * z.2 + (-q t) * z.1)) := by
-        simpa only [Pi.neg_apply, smul_eq_mul] using
-          (lipschitzWith_linear_ode_system (E := ℂ) (p := fun s => -p s)
-            (q := fun s => -q s) (by simpa only [norm_neg] using hP t ht)
-            (by simpa only [norm_neg] using hQ t ht))
-      have he (z : ℂ × ℂ) :
-          f t z = (0, r t) + (z.2, (-p t) * z.2 + (-q t) * z.1) := by
-        ext <;> dsimp only [f, Prod.fst_add, Prod.snd_add] <;> ring
-      apply LipschitzWith.of_dist_le_mul
-      intro z z'
-      rw [he z, he z', dist_add_left]
-      exact hL.dist_le_mul z z'
-    have hxc : ContinuousOn (fun t => (y t, v t)) J := by
-      have hyc : ContinuousOn y J := fun t ht =>
-        (hj t (hJU ht)).1.continuousAt.continuousWithinAt
-      have hvc : ContinuousOn v J := fun t ht =>
-        (hj t (hJU ht)).2.continuousAt.continuousWithinAt
-      exact hyc.prodMk hvc
-    have hfix : EqOn (fun t => (y t, v t))
-        (picard f t₀ (y₀, y₁) (fun t => (y t, v t))) J := by
-      intro t ht
-      have H := picard_eq_of_hasDerivAt (t₀ := t₀) (u := univ)
-        (hf.mono (prod_subset_prod_left (uIcc_subset_Icc ht₀J ht)))
-        (fun s hs => ((hj s (hJU (uIcc_subset_Icc ht₀J ht hs))).1.prodMk
-          (hj s (hJU (uIcc_subset_Icc ht₀J ht hs))).2).hasDerivWithinAt)
-        (fun _ _ => mem_univ _)
-      simpa only [hy₀, hv₀] using H.symm
-    have hlim := tendstoUniformlyOn_iterate_picard ht₀J hf hK hxc
-      (continuousOn_const (c := (y₀, y₁))) hfix
-    have hiter (n : ℕ) : EqOn (secondOrderPicardIterate p q r t₀ y₀ y₁ n)
-        ((picard f t₀ (y₀, y₁))^[n] (fun _ => (y₀, y₁))) J := by
-      induction n with
-      | zero => intro t _; rfl
-      | succ n ih =>
-        intro t ht
-        rw [secondOrderPicardIterate_succ, Function.iterate_succ_apply', picard_apply]
-        congr 1
-        apply intervalIntegral.integral_congr
-        intro s hs
-        dsimp only
-        rw [ih (uIcc_subset_Icc ht₀J ht hs)]
-    exact hlim.congr (Eventually.of_forall fun n t ht => (hiter n ht).symm)
-  · intro z z' hz₀ hz₁ hz
-    have hdiff : ∀ t ∈ U,
-        HasDerivAt (fun t => z t - y t) (z' t - v t) t ∧
-        HasDerivAt (fun t => z' t - v t)
-          ((-p t) * (z' t - v t) + (-q t) * (z t - y t)) t := by
-      intro t ht
-      refine ⟨((hz t ht).1.sub (hj t ht).1), ?_⟩
-      apply ((hz t ht).2.sub (hj t ht).2).congr_deriv
-      ring
-    have H := eqOn_of_linear_ode hU hconnected ht₀ hp.neg hq.neg
-      (f := fun t => z t - y t) (f' := fun t => z' t - v t)
-      (g := fun _ => 0) (g' := fun _ => 0)
-      (fun t ht => by simpa only [Pi.neg_apply, smul_eq_mul] using hdiff t ht)
-      (fun t _ => ⟨hasDerivAt_const t (0 : ℂ), by
-        simpa only [smul_zero, add_zero] using (hasDerivAt_const t (0 : ℂ))⟩)
-      (by rw [hz₀, hy₀, sub_self]) (by rw [hz₁, hv₀, sub_self])
-    exact ⟨fun t ht => sub_eq_zero.mp (H.1 ht), fun t ht => sub_eq_zero.mp (H.2 ht)⟩
+  obtain ⟨y, v, hy₀, hv₀, hy, hj⟩ :=
+    exists_secondOrder_continuous_interval hU hconnected ht₀ hp hq hr y₀ y₁
+  refine ⟨y, v, hy₀, hv₀, hy, hj, fun a b hJU ht₀J =>
+    tendstoUniformlyOn_secondOrderPicardIterate hp hq hr hy₀ hv₀ hj hJU ht₀J, ?_⟩
+  intro z z' hz₀ hz₁ hz
+  exact eqOn_secondOrder_continuous_interval hU hconnected ht₀ hp hq hj (hz₀.trans hy₀.symm)
+    (hz₁.trans hv₀.symm) hz
 
 /-- The spanning, linear-independence and Wronskian tests are equivalent for continuous
-ordinary real-time equations. Olver, Chapter 5, Theorem 1.2, synopsis O-5.02. -/
+ordinary real-time equations. Olver, Chapter 5, Theorem 1.2. -/
 theorem fundamentalPair_iff_linearIndependent_iff_wronskian {U : Set ℝ}
     (hU : IsOpen U) (hconnected : U.OrdConnected) (hne : U.Nonempty)
     {p q f g : ℝ → ℂ} (hp : ContinuousOn p U) (hq : ContinuousOn q U)
@@ -378,7 +388,7 @@ theorem fundamentalPair_iff_linearIndependent_iff_wronskian {U : Set ℝ}
 /-- Reduction of order on a real ordinary interval requires only continuous complex
 coefficients. Both nested integrals are the actual normalized primitives, and the
 Wronskian is the nowhere-zero Abel factor.
-Olver, Chapter 5, Theorem 1.2, pp. 141–142, synopsis O-5.02. -/
+Olver, Chapter 5, Theorem 1.2, pp. 141–142. -/
 theorem reduction_of_order_continuous {U : Set ℝ} (hU : IsOpen U)
     (hconn : OrdConnected U) {p q w : ℝ → ℂ}
     (hp : ContinuousOn p U) (hq : ContinuousOn q U) (hw : ContDiffOn ℝ 2 w U)

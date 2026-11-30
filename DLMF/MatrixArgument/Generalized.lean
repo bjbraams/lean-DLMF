@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.MatrixArgument.Zonal
-public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+public import DLMF.MatrixArgument.Basic
+public import Mathlib.Analysis.Matrix.Order
+import DLMF.MatrixArgument.Zonal
+import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 
 /-!
 # Generalized hypergeometric functions of matrix argument (DLMF §35.8)
@@ -66,7 +68,7 @@ namespace DLMF.MatrixArgument
 
 /-! ## Partitions -/
 
-/-- Formula under the stated hypotheses: `κ ∈ partitions m k ↔ Antitone κ ∧ ∑ j, κ j = k`. -/
+/-- `κ` is a partition of weight `k` exactly when it is nonincreasing with parts summing to `k`. -/
 theorem mem_partitions {m k : ℕ} {κ : Fin m → ℕ} :
     κ ∈ partitions m k ↔ Antitone κ ∧ ∑ j, κ j = k := by
   unfold partitions
@@ -79,7 +81,7 @@ theorem mem_partitions {m k : ℕ} {κ : Fin m → ℕ} :
     have := Finset.single_le_sum (fun i _ => Nat.zero_le (κ i)) (Finset.mem_univ j)
     omega
 
-/-- Identity under the stated parameter and domain assumptions: `partitions m 0 = {0}`. -/
+/-- The only partition of weight `0` is the zero partition. -/
 theorem partitions_zero (m : ℕ) : partitions m 0 = {0} := by
   ext κ
   rw [mem_partitions, Finset.mem_singleton]
@@ -90,7 +92,7 @@ theorem partitions_zero (m : ℕ) : partitions m 0 = {0} := by
   · rintro rfl
     exact ⟨fun _ _ _ => le_rfl, by simp⟩
 
-/-- Identity under the stated parameter and domain assumptions: `partitions 1 k = {fun _ => k}`. -/
+/-- For `m = 1` the only partition of weight `k` is `(k)`. -/
 theorem partitions_fin_one (k : ℕ) : partitions 1 k = {fun _ => k} := by
   ext κ
   rw [mem_partitions, Finset.mem_singleton]
@@ -102,8 +104,7 @@ theorem partitions_fin_one (k : ℕ) : partitions 1 k = {fun _ => k} := by
   · rintro rfl
     exact ⟨fun _ _ _ => le_rfl, by simp⟩
 
-/-- Identity under the stated parameter and domain assumptions: `partitionalShiftedFactorial a (0
-: Fin m → ℕ) = 1`. -/
+/-- `[a]_0 = 1` for the zero partition. -/
 theorem partitionalShiftedFactorial_zero {𝕜 : Type*} [Field 𝕜] {m : ℕ} (a : 𝕜) :
     partitionalShiftedFactorial a (0 : Fin m → ℕ) = 1 := by
   simp [partitionalShiftedFactorial]
@@ -153,7 +154,7 @@ theorem matrixHypergeometricPFQ_eq_sum_of_neg_nat {m p q : ℕ} (a : Fin p → �
   have hz : partitionalShiftedFactorial (a i) κ = 0 := by
     refine Finset.prod_eq_zero (Finset.mem_univ ⟨0, hm⟩) ?_
     simp only [Nat.cast_zero, zero_div, sub_zero, hn]
-    exact ascPochhammer_eval_neg_coe_nat_of_lt h0
+    exact ascPochhammer_eval_neg_natCast_of_lt h0
   rw [Finset.prod_eq_zero (Finset.mem_univ i) hz, zero_div, zero_mul]
 
 /-- DLMF §35.8(i): for `p ≤ q` the series 35.8.1 converges absolutely for every `T ∈ 𝓢`
@@ -362,9 +363,10 @@ theorem tendsto_matrixHypergeometricPFQ_snoc_denom {m p q : ℕ} (a : Fin p → 
 
 /-- DLMF 35.8.12 (Laplace transform): for `T ∈ Ω` and `ℜγ > (m-1)/2`,
 `∫_Ω expTrace(-TX) |X|^{γ-(m+1)/2} pFq(a; b; -X) dX = Γ_m(γ) |T|^{-γ} p+1Fq(a, γ; b; -T⁻¹)`.
-Restricted to the parameters where both series converge (`p < q`, or `p = q` and `T > I`);
-regularity of `b` is added. -/
-@[dlmf 35.8.E12]
+The regularity hypothesis on `b` is added. Weaker than DLMF, which states the identity for
+every `T ∈ Ω` (with `p+1Fq` continued analytically): here `p < q`, or `p = q` and `T > I`, the
+parameters where both series converge. -/
+@[dlmf 35.8.E12 "weaker than DLMF: p < q, or p = q and T > I"]
 theorem hasIntegralOn_matrixHypergeometricPFQ_laplace {m p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     (hb : ∀ j, multivariateGamma m (b j) ≠ 0) {γ : ℂ} (hγ : ((m : ℝ) - 1) / 2 < γ.re)
     {T : Matrix (Fin m) (Fin m) ℝ} (hT : T.PosDef)
@@ -380,9 +382,10 @@ theorem hasIntegralOn_matrixHypergeometricPFQ_laplace {m p q : ℕ} (a : Fin p �
 `∫_{0<X<I} |X|^{a₁-(m+1)/2} |I - X|^{b₁-a₁-(m+1)/2} pFq(a₂, …; b₂, …; TX) dX
   = B_m(b₁ - a₁, a₁) p+1Fq+1(a₁, a₂, …; b₁, b₂, …; T)`;
 DLMF prints `1/B_m(b₁ - a₁, a₁)`. `pFq(TX)` is the function of the eigenvalues of `TX`, written
-`pFq(X^{1/2} T X^{1/2})`. Restricted to `T ∈ 𝓢` where the series converge (`p ≤ q`, or
-`p = q + 1` and `‖T‖ < 1`); regularity of the denominator parameters is added. -/
-@[dlmf 35.8.E13 "corrected: factor B_m(b₁ - a₁, a₁), not its reciprocal"]
+`pFq(X^{1/2} T X^{1/2})`. The regularity hypotheses on the denominator parameters are added.
+Weaker than DLMF, which allows every `T ∈ 𝓢`: here `p ≤ q`, or `p = q + 1` and `‖T‖ < 1`, where
+the series converge. -/
+@[dlmf 35.8.E13 "corrected: factor B_m(b₁ - a₁, a₁); weaker than DLMF: convergent series only"]
 theorem hasIntegralOn_matrixHypergeometricPFQ_euler {m p q : ℕ} (a₁ b₁ : ℂ) (a : Fin p → ℂ)
     (b : Fin q → ℂ) (hb₁ : multivariateGamma m b₁ ≠ 0) (hb : ∀ j, multivariateGamma m (b j) ≠ 0)
     (h₁ : ((m : ℝ) - 1) / 2 < (b₁ - a₁).re) (h₂ : ((m : ℝ) - 1) / 2 < a₁.re)

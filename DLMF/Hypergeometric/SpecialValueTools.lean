@@ -5,7 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.FurtherTransformations
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.Solutions.Connections
+import Mathlib.Analysis.Complex.AbelLimit
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Cubic transformations for special values (DLMF §15.4(iii))

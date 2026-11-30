@@ -5,15 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 public import Mathlib.Analysis.Analytic.Basic
-import DLMF.EllipticIntegrals.Symmetric
+public import DLMF.EllipticIntegrals.Basic.Symmetric
 import DLMF.EllipticIntegrals.LegendreSymmetricForms
-import Carlson.TwoVariable.QuadraticHybrid
 import Carlson.TwoVariable.R.ElementaryValues
 import Carlson.TwoVariable.Reduction
-import TauCeti.Analysis.Complex.SlitPlane
-import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 
 /-!
 # Complementary addition for the degenerate elliptic integral

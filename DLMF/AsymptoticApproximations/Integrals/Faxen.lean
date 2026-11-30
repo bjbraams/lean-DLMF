@@ -5,10 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.Basic
 public import DLMF.Airy.Basic.Scorer
-public import DLMFMathlib.Analysis.Asymptotics.PerturbedLaplace
-public import Mathlib.Analysis.Analytic.Basic
+public import DLMF.Confluent.Basic.ErrorFunctions
 
 /-!
 # Faxen's integral
@@ -67,10 +65,14 @@ theorem faxenIntegral_half_half (y : ℂ) :
       Real.sqrt Real.pi * exp (y ^ 2 / 4) * (1 + DLMF.Confluent.erf (y / 2)) := by
   sorry
 
-/-- At `a=b=1/3` Faxen's function is Scorer's `Hi`. Olver, Chapter 9, §4, p. 332. -/
+/-- At `a = b = 1/3` Faxen's function is Scorer's `Hi`:
+`Fi(1/3, 1/3; y) = 3^{2/3} π Hi(3^{-1/3} y)` for every complex `y`. The substitutions
+`t = u³` and `u = 3^{-1/3} s` turn the defining integral into `3 · 3^{-1/3}` times Scorer's
+integral `Hi(x) = π⁻¹ ∫₀^∞ exp(-s³/3 + x s) ds`; at `y = 0` both sides equal `Γ(1/3)`.
+Olver, Chapter 9, §4, p. 332. -/
 theorem faxenIntegral_third_third (y : ℂ) :
     faxenIntegral (1 / 3) (1 / 3) y =
-      (Real.rpow 3 (1 / 3) : ℝ) * Real.pi *
+      (Real.rpow 3 (2 / 3) : ℝ) * Real.pi *
         DLMF.Airy.scorerHi ((Real.rpow 3 (-(1 / 3)) : ℝ) * y) := by
   sorry
 

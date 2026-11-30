@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.MultisetPermutations.Inversions
-import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # The major-index enumerator for multiset permutations

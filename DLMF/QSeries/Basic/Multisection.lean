@@ -4,10 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.QSeries.Basic.PochhammerProperties
-import Mathlib.Topology.Algebra.InfiniteSum.Constructions
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Tactic
+
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Topology.GDelta.MetrizableSpace
+
 /-!
 # Residue-class splitting of infinite shifted factorials
 

@@ -5,10 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 /-!
 # Canonical position, momentum and orbital commutators
@@ -19,17 +17,17 @@ Compositions act on a common smooth domain, rather than asserting algebraic
 laws for totalized derivatives of arbitrary functions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Finset
 open scoped ContDiff
 namespace Complex.CanonicalOperators
 
 /-- Multiplication by the `j`th real coordinate, Rao–Lakshminarayanan (2.75)–(2.95). -/
-def position {n : ℕ} (j : Fin n) (f : (Fin n → ℝ) → ℂ) (x : Fin n → ℝ) : ℂ :=
+@[expose] def position {n : ℕ} (j : Fin n) (f : (Fin n → ℝ) → ℂ) (x : Fin n → ℝ) : ℂ :=
   (x j : ℂ) * f x
 
 /-- The momentum `-i∂_j`, Rao–Lakshminarayanan (2.75)–(2.95), on its smooth domain. -/
-def momentum {n : ℕ} (j : Fin n) (f : (Fin n → ℝ) → ℂ) (x : Fin n → ℝ) : ℂ :=
+@[expose] def momentum {n : ℕ} (j : Fin n) (f : (Fin n → ℝ) → ℂ) (x : Fin n → ℝ) : ℂ :=
   -I * fderiv ℝ f x (Pi.single j 1)
 
 /-- The defining position operator, Rao–Lakshminarayanan (2.75)–(2.95). -/
@@ -41,7 +39,7 @@ theorem momentum_def {n : ℕ} (j : Fin n) (f : (Fin n → ℝ) → ℂ) (x : Fi
     momentum j f x = -I * fderiv ℝ f x (Pi.single j 1) := rfl
 
 /-- The orientation tensor in three coordinates, Rao–Lakshminarayanan §5.1. -/
-def orientation (i j k : Fin 3) : ℝ :=
+@[expose] def orientation (i j k : Fin 3) : ℝ :=
   if (i, j, k) ∈ ({(0, 1, 2), (1, 2, 0), (2, 0, 1)} : Finset (Fin 3 × Fin 3 × Fin 3))
   then 1 else
     if (i, j, k) ∈ ({(0, 2, 1), (2, 1, 0), (1, 0, 2)} : Finset (Fin 3 × Fin 3 × Fin 3))
@@ -56,11 +54,11 @@ theorem orientation_def (i j k : Fin 3) : orientation i j k =
 
 /-- Orbital angular momentum `L_j=Σ ε_jkl X_k p_l`, Rao–Lakshminarayanan
 (2.75)–(2.95), (5.1)–(5.25), RL-2.06/5.01. -/
-def angularMomentum (j : Fin 3) (f : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : ℂ :=
+@[expose] def angularMomentum (j : Fin 3) (f : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : ℂ :=
   ∑ k : Fin 3, ∑ l : Fin 3, (orientation j k l : ℂ) * position k (momentum l f) x
 
 /-- The orbital Casimir, Rao–Lakshminarayanan (5.1)–(5.25). -/
-def casimir (f : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : ℂ :=
+@[expose] def casimir (f : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : ℂ :=
   ∑ j : Fin 3, angularMomentum j (angularMomentum j f) x
 
 /-- The defining orbital angular momentum, Rao–Lakshminarayanan §5.1. -/
@@ -73,7 +71,7 @@ theorem casimir_def (f : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) :
     casimir f x = ∑ j : Fin 3, angularMomentum j (angularMomentum j f) x := rfl
 
 /-- The canonical position–momentum commutator on smooth functions,
-Rao–Lakshminarayanan (2.75)–(2.95), synopsis RL-2.06. -/
+Rao–Lakshminarayanan (2.75)–(2.95). -/
 theorem position_momentum_sub_momentum_position {n : ℕ}
     (f : (Fin n → ℝ) → ℂ) (hf : ContDiff ℝ ∞ f) (j k : Fin n) (x : Fin n → ℝ) :
     position j (momentum k f) x - momentum k (position j f) x =

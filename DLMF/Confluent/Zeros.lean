@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMF.Confluent.Zeros.ExpModelZeros
 public import DLMF.Confluent.Zeros.RealZeros
+public import DLMF.Confluent.Zeros.PositiveZeroCounts
 public import DLMF.Confluent.Zeros.ComplexZeros
 
 /-!

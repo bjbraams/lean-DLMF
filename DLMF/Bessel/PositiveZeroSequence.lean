@@ -5,14 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.SturmZeros
-public import DLMF.Bessel.Asymptotics
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Bessel.Asymptotics
 import DLMF.Bessel.DiniZeros
 import DLMFMathlib.Analysis.ODE.AnalyticZeroUniqueness
 import DLMFMathlib.Analysis.ODE.WronskianZeros
-import Mathlib.Analysis.Complex.Convex
 import TauCeti.Analysis.Analytic.IsolatedZeros
 import TauCeti.Order.Northcott.Enumeration
+import DLMF.Bessel.Basic.RealCylinder
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMF.Bessel.Basic.Equation
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Positive Bessel zeros at arbitrary real orders
@@ -38,7 +45,7 @@ namespace DLMF.Bessel
 
 /-- Zeros of a nontrivial analytic Bessel solution away from the singular point are simple.
 Temme, *Special Functions*, Chapter 9, Theorem 9.1; Duverney Chapter 7,
-Theorem 7.7, synopsis DU-7.09. -/
+Theorem 7.7. -/
 theorem deriv_ne_zero_of_bessel_solution_eq_zero {ν : ℂ} {U : Set ℂ}
     (hU : IsOpen U) (hconnected : IsPreconnected U) (hU0 : ∀ z ∈ U, z ≠ 0)
     {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f U)
@@ -80,7 +87,7 @@ theorem iteratedDeriv_two_ne_zero_of_bessel_solution_deriv_eq_zero {ν : ℂ} {U
     hnontrivial hz hfzero) hzero
 
 /-- Every positive zero of `J_ν` is simple for arbitrary real order.
-Duverney Chapter 7, Theorem 7.7, synopsis DU-7.09. -/
+Duverney Chapter 7, Theorem 7.7. -/
 theorem deriv_re_besselJ_ne_zero_of_eq_zero (ν : ℝ) {x : ℝ} (hx : 0 < x)
     (hzero : Complex.besselJ ν x = 0) :
     deriv (fun t : ℝ => (Complex.besselJ ν t).re) x ≠ 0 := by
@@ -143,7 +150,7 @@ theorem finite_setOf_besselJ_eq_zero_of_pos_le (ν R : ℝ) :
 
 /-- The positive zeros of a Bessel function of arbitrary real order admit a complete,
 strictly increasing enumeration tending to infinity.
-Duverney Chapter 7, Theorem 7.7, synopsis DU-7.09. -/
+Duverney Chapter 7, Theorem 7.7. -/
 theorem exists_strictMono_besselJ_positive_zeros (ν : ℝ) :
     ∃ z : ℕ → ℝ, StrictMono z ∧ Tendsto z atTop atTop ∧
       (∀ n : ℕ, 0 < z n ∧ Complex.besselJ ν (z n) = 0) ∧
@@ -198,7 +205,7 @@ theorem infinite_setOf_deriv_besselJ_eq_zero_of_pos {ν : ℝ} (hν : 0 < ν) :
     have hnk : n < k := hj.lt_iff_lt.mp (by rw [hk]; exact hx.1)
     have hkn : k < n + 1 := hj.lt_iff_lt.mp (by rw [hk]; exact hx.2)
     omega
-  obtain ⟨x, hx, hzero⟩ := (existsUnique_diniZero_between_besselJ_zeros' (A := 0)
+  obtain ⟨x, hx, hzero⟩ := (existsUnique_diniZero_between_besselJ_zeros (A := 0)
     (by linarith : -1 < ν) (hjzero n).1 (hj (Nat.lt_succ_self n))
     (hjzero n).2 (hjzero (n + 1)).2 hgap).exists
   exact ⟨x, ⟨(hjzero n).1.trans hx.1,
@@ -215,7 +222,7 @@ theorem infinite_setOf_deriv_besselJ_eq_zero_of_pos_le {ν : ℝ} (hν : 0 < ν)
 theorem order_lt_of_deriv_besselJ_eq_zero {ν x : ℝ} (hν : 0 < ν) (hx : 0 < x)
     (hzero : deriv (besselJ ν) x = 0) : ν < x := by
   have hD := (diniNormalized_zero_eq_zero_iff_deriv_besselJ_eq_zero ν hx).mpr hzero
-  obtain ⟨heq, hpos⟩ := integral_norm_besselJ_sq_of_diniZero' (by linarith : -1 < ν) hx hD
+  obtain ⟨heq, hpos⟩ := integral_norm_besselJ_sq_of_diniZero (by linarith : -1 < ν) hx hD
   rw [heq] at hpos
   by_contra hnot
   have hle : x ≤ ν := le_of_not_gt hnot
@@ -351,7 +358,7 @@ theorem infinite_setOf_besselY_eq_zero_of_pos (ν : ℝ) :
   exact ⟨x,⟨(hjzero n).1.trans hx.1,hzero⟩,hn.trans hx.1⟩
 
 /-- The second-kind positive zeros also have a complete increasing enumeration,
-Temme Exercise 9.5, p. 250, synopsis TEM-09-14. -/
+Temme Exercise 9.5, p. 250. -/
 theorem Real.exists_strictMono_besselY_positive_zeros (ν : ℝ) :
     ∃ y : ℕ → ℝ, (∀ n, 0 < y n) ∧ StrictMono y ∧ Tendsto y atTop atTop ∧
       ∀ x : ℝ, 0 < x → (besselY ν x = 0 ↔ ∃ n, y n = x) := by

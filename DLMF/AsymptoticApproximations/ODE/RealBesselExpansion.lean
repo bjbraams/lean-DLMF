@@ -7,13 +7,13 @@ module
 
 public import DLMF.AsymptoticApproximations.ODE.BesselEnvelopes
 public import DLMFMathlib.Analysis.ODE.SimplePoleCoefficients
-public import Mathlib.Analysis.BoundedVariation
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
 # Real simple-pole compound expansions with explicit Bessel bounds
 
-The comparison functions have the Chapter12 scale `u*sqrt(abs(zeta))`.
-All constants are actual suprema of canonical Bessel functions; no numerical
+The comparison functions have the Chapter 12 scale `u*sqrt(abs(zeta))`.
+All constants are suprema of canonical Bessel functions; no numerical
 constant or undefined coefficient family occurs in the error bounds.
 Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
 Theorems 3.1 and 4.1, pp. 441–445, and §5, pp. 447–448.
@@ -22,7 +22,7 @@ Theorems 3.1 and 4.1, pp. 441–445, and §5, pp. 447–448.
 public noncomputable section
 
 open Complex ODE Set Filter
-open scoped Real Topology
+open scoped Real Topology ContDiff
 
 namespace DLMF.AsymptoticApproximations.Real.BesselComparison
 
@@ -151,7 +151,7 @@ theorem negativeErrorMajorant_def (B : ℕ → ℝ → ℂ) (α : EReal)
 
 /-- A completely explicit derivative majorant, using the differentiated known
 Green kernel and the already specified function bound. No unknown error occurs
-inside this integral. Olver, Chapter 12, §4 and Chapter6 §10. -/
+inside this integral. Olver, Chapter 12, §4 and Chapter 6 §10. -/
 @[expose]
 def negativeDerivativeMajorant (ψ : ℝ → ℂ) (B : ℕ → ℝ → ℂ)
     (α : EReal) (k : Fin 2) (ν u : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
@@ -189,7 +189,7 @@ theorem exists_positive_bessel_compound_expansion
       BoundedVariationOn (fun x : ℝ => (Real.sqrt x : ℂ) * B s x)
         {x : ℝ | 0 < x ∧ (x : EReal) < β}) :
     ∃ ε : Fin 2 → ℝ → ℂ,
-      (∀ k, ContDiffOn ℝ ⊤ (ε k) {x : ℝ | 0 < x ∧ (x : EReal) < β}) ∧
+      (∀ k, ContDiffOn ℝ ∞ (ε k) {x : ℝ | 0 < x ∧ (x : EReal) < β}) ∧
       (∀ (k : Fin 2) (x : ℝ), 0 < x → (x : EReal) < β →
         let P := fun t => (BesselComparison.positivePair k ν u t).1
         let Q := fun t => (BesselComparison.positivePair k ν u t).2
@@ -227,7 +227,7 @@ theorem exists_negative_bessel_compound_expansion
       BoundedVariationOn (fun x : ℝ => (Real.sqrt |x| : ℂ) * B s x)
         {x : ℝ | α < (x : EReal) ∧ x < 0}) :
     ∃ ε : Fin 2 → ℝ → ℂ,
-      (∀ k, ContDiffOn ℝ ⊤ (ε k) {x : ℝ | α < (x : EReal) ∧ x < 0}) ∧
+      (∀ k, ContDiffOn ℝ ∞ (ε k) {x : ℝ | α < (x : EReal) ∧ x < 0}) ∧
       (∀ (k : Fin 2) (x : ℝ), α < (x : EReal) → x < 0 →
         let P := fun t => (BesselComparison.negativePair k ν u t).1
         let Q := fun t => (BesselComparison.negativePair k ν u t).2

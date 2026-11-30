@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-public import Mathlib.Topology.MetricSpace.Thickening
-public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Complex.Liouville
 
 /-!
 # Uniform discs inside a complex sector
@@ -29,7 +29,7 @@ an interior sector.
   derivative bound with the next power in an interior closed sector.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Metric Complex
 open scoped Topology Real

@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Airy.ModulusPhase.Representations
+public import DLMF.Airy.ModulusPhase.ModulusPhaseCoefficients
 public import DLMF.Airy.ModulusPhase.Nicholson
+public import DLMF.Airy.ModulusPhase.NicholsonKernel
 public import DLMF.Airy.ModulusPhase.ReciprocalExpansions
 public import DLMF.Airy.ModulusPhase.PhaseExpansions
 

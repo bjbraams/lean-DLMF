@@ -6,6 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Spheroidal.Spectrum.EntireEigenfunctions
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import DLMFMathlib.Analysis.ODE.SturmLiouville
+import DLMFMathlib.Analysis.ODE.SturmDeformation
+import DLMFMathlib.Analysis.ODE.SturmSpectrum
+import DLMFMathlib.Analysis.ODE.SturmComparison
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Parameter dependence of spheroidal eigenfunctions and the spectrum (DLMF §30.3(i))
@@ -72,6 +80,12 @@ private lemma differentiable_frobeniusShiftedCoeff (m : ℕ) (γ2 : ℂ) (k : �
 @[expose]
 def frobeniusSeriesDeriv (m : ℕ) (γ2 c : ℂ) (u : ℂ) : ℂ := ∑' n : ℕ, ((n : ℂ) + 1) *
     frobeniusCoeff m γ2 c (n + 1) * u ^ n
+
+/-- The defining equation of `frobeniusSeriesDeriv`. -/
+theorem frobeniusSeriesDeriv_def (m : ℕ) (γ2 c : ℂ) (u : ℂ) :
+    frobeniusSeriesDeriv m γ2 c u =
+      ∑' n : ℕ, ((n : ℂ) + 1) *
+        frobeniusCoeff m γ2 c (n + 1) * u ^ n := rfl
 
 /-- The derivative of the Frobenius series is the derivative series. -/
 private lemma deriv_frobeniusSeries (m : ℕ) (γ2 c : ℂ) {u : ℂ} (hu : ‖u‖ < 5 / 3) :
@@ -203,15 +217,29 @@ theorem differentiable_frobeniusSeries_and_deriv_param (m : ℕ) (γ2 : ℂ) {u 
 @[expose]
 def shiftedEigenvalue (m : ℕ) (lam : ℝ) : ℂ := ((lam - (m : ℝ) * (m + 1) : ℝ) : ℂ)
 
+/-- The defining equation of `shiftedEigenvalue`. -/
+theorem shiftedEigenvalue_def (m : ℕ) (lam : ℝ) :
+    shiftedEigenvalue m lam = ((lam - (m : ℝ) * (m + 1) : ℝ) : ℂ) := rfl
+
 /-- The real Frobenius solution `x ↦ Y(x)` for real `λ`, `γ²`. -/
 @[expose]
 def frobeniusSolutionReal (m : ℕ) (γr lam x : ℝ) : ℝ :=
     (frobeniusSolution m (γr : ℂ) (shiftedEigenvalue m lam) (x : ℂ)).re
 
+/-- The defining equation of `frobeniusSolutionReal`. -/
+theorem frobeniusSolutionReal_def (m : ℕ) (γr lam x : ℝ) :
+    frobeniusSolutionReal m γr lam x =
+      (frobeniusSolution m (γr : ℂ) (shiftedEigenvalue m lam) (x : ℂ)).re := rfl
+
 /-- Its derivative. -/
 @[expose]
 def frobeniusSolutionRealDeriv (m : ℕ) (γr lam x : ℝ) : ℝ :=
     (deriv (frobeniusSolution m (γr : ℂ) (shiftedEigenvalue m lam)) (x : ℂ)).re
+
+/-- The defining equation of `frobeniusSolutionRealDeriv`. -/
+theorem frobeniusSolutionRealDeriv_def (m : ℕ) (γr lam x : ℝ) :
+    frobeniusSolutionRealDeriv m γr lam x =
+      (deriv (frobeniusSolution m (γr : ℂ) (shiftedEigenvalue m lam)) (x : ℂ)).re := rfl
 
 /-- The coefficients are real for real parameters. -/
 private lemma frobeniusCoeff_ofReal (m : ℕ) (γr cr : ℝ) (n : ℕ) :
@@ -429,6 +457,10 @@ theorem frobeniusReal_mul_deriv_zero_ne_zero (m : ℕ) (γr lam : ℝ)
 /-- The clamped reciprocal weight `1/(1-x²)^{m+1}`, continuous on `ℝ`. -/
 @[expose]
 def clampedWeight (m : ℕ) (t : ℝ) : ℝ := 1 / (1 - (max (-3 / 4) (min t (3 / 4))) ^ 2) ^ (m + 1)
+
+/-- The defining equation of `clampedWeight`. -/
+theorem clampedWeight_def (m : ℕ) (t : ℝ) :
+    clampedWeight m t = 1 / (1 - (max (-3 / 4) (min t (3 / 4))) ^ 2) ^ (m + 1) := rfl
 
 /-- The denominator of the clamped weight lies in `(0, 1]`. -/
 private lemma clampedWeight_denominator_mem (m : ℕ) (t : ℝ) :

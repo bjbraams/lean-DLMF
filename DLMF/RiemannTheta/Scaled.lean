@@ -5,7 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.RiemannTheta.Basic.Convergence
+public import DLMF.RiemannTheta.Basic.Definitions
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import DLMF.RiemannTheta.Basic.Convergence
+import Mathlib.Analysis.Complex.Liouville
+import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Boundedness and nonholomorphy of the scaled Riemann theta function (DLMF §21.2(i))
@@ -52,9 +60,8 @@ private lemma summable_prod_and_tsum_le_pow {f : ι → ℤ → ℝ} {M : ℝ} (
   have h0 : ∀ n : ι → ℤ, 0 ≤ ∏ i, f i (n i) := fun n => Finset.prod_nonneg fun i _ => hf0 _ _
   exact ⟨summable_of_sum_le h0 hbound, Real.tsum_le_of_sum_le h0 hbound⟩
 
-/-- Estimate under the stated parameter and domain assumptions: `∃ M : ℝ, ∀ t : ℝ, Summable (fun k
-: ℤ => Real.exp (-π * c * ((k : ℝ) + t) ^ 2)) ∧ ∑' k : ℤ, Real.exp (-π * c * ((k : ℝ) + t) ^
-2) ≤ M`. -/
+/-- For `c > 0` the shifted Gaussian sums `∑_k exp(-πc (k + t)²)` converge and are bounded
+uniformly in `t`. -/
 private lemma exists_bound_tsum_exp_neg_sq_shift {c : ℝ} (hc : 0 < c) :
     ∃ M : ℝ, ∀ t : ℝ, Summable (fun k : ℤ => Real.exp (-π * c * ((k : ℝ) + t) ^ 2)) ∧
       ∑' k : ℤ, Real.exp (-π * c * ((k : ℝ) + t) ^ 2) ≤ M := by
@@ -177,6 +184,10 @@ private lemma integral_Icc_exp_two_pi_I_int (k : ℤ) :
 /-- The unitCube measure on `[0,1]^ι`. -/
 noncomputable abbrev unitCubeMeasure (ι : Type*) [Fintype ι] : Measure (ι → ℝ) :=
   Measure.pi fun _ : ι => volume.restrict (Set.Icc (0 : ℝ) 1)
+
+/-- The defining formula of `unitCubeMeasure`. -/
+theorem unitCubeMeasure_def (ι : Type*) [Fintype ι] :
+    unitCubeMeasure ι = Measure.pi fun _ : ι => volume.restrict (Set.Icc (0 : ℝ) 1) := rfl
 
 /-- A theta term at a real vector as a constant times a product. -/
 private lemma riemannThetaTerm_ofReal (Ω : Matrix ι ι ℂ) (n : ι → ℤ) (x : ι → ℝ) :

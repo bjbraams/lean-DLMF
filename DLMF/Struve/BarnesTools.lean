@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.ComplexBinet
-public import DLMF.Gamma.ShiftedLineBounds
-public import Mathlib.MeasureTheory.Integral.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Gamma.ComplexBinet
+import DLMF.Gamma.ShiftedLineBounds
+import Mathlib.MeasureTheory.Integral.Asymptotics
+import DLMFMathlib.Analysis.Complex.BarnesResidue
 
 /-!
 # Estimates for the Mellin–Barnes integrand of the Struve function (DLMF 11.5.8)

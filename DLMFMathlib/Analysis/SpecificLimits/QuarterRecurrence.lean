@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # Decay of sequences dominated by a quarter of their neighbours
@@ -20,7 +21,7 @@ recurrences) halves at each step, hence decays geometrically.
 * `le_mul_half_pow_of_le_add_div_four`: the bound `f k ≤ M 2^J (1/2)^k`.
 -/
 
-@[expose] public section
+public section
 
 /-- A nonnegative bounded sequence with `f (k+1) ≤ (f k + f (k+2))/4` for `k ≥ J` satisfies
 `f (k+1) ≤ f k / 2` for `k ≥ J`. -/

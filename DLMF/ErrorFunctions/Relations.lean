@@ -5,9 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.ExpIntegral
-public import DLMF.ErrorFunctions.AnalyticProperties
-public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.ErrorFunctions.Basic.Functions
+public import DLMF.Confluent.Basic.ExponentialIntegrals
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Hypergeometric.Basic.GeneralizedCalculus
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import DLMF.OrthogonalPolynomials.Classical
+import DLMF.Bessel.RegularizedSeries
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.ErrorFunctions.Basic.Properties
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Symmetries, derivatives and interrelations of error functions (DLMF §§7.4–7.5, 7.10–7.11)
@@ -22,13 +34,13 @@ generalized hypergeometric functions (§7.11).
 
 ## Main results
 
-* `erf_negative`, `erfc_negative`, `faddeevaW_negative`, `dawsonF_negative`, `fresnel_negative`,
-  `fresnel_mul_I`, `FresnelAuxiliary.mul_I`, `FresnelAuxiliary.negative`: DLMF 7.4.1–7.4.8.
+* `erf_neg`, `erfc_neg`, `faddeevaW_neg`, `dawsonF_neg`, `fresnel_neg`,
+  `fresnel_mul_I`, `FresnelAuxiliary.mul_I`, `FresnelAuxiliary.neg`: DLMF 7.4.1–7.4.8.
 * `dawsonF_faddeeva`, `fresnel_sum_tail`, `fresnelC_aux`, `fresnelS_aux`,
   `fresnelTail_aux`, `fresnel_signed_tail`: DLMF 7.5.1–7.5.6.
 * `fresnel_signed_erf`, `fresnel_signed_faddeeva`, `FresnelAuxiliary.signed_erfc`: the Fresnel
   integrals through `erf`, `w` and `erfc` (DLMF 7.5.8–7.5.10).
-* `fresnelTail_norm_sq_nonneg`, `fresnelTail_norm_sq_nonpos`: DLMF 7.5.11, 7.5.12.
+* `fresnelTail_norm_sq`, `fresnelTail_norm_sq_neg_arg`: DLMF 7.5.11, 7.5.12.
 * `iteratedDeriv_erf_hermite`, `hasDerivAt_faddeevaW`, `iteratedDeriv_faddeevaW_recurrence`,
   `hasDerivAt_fresnelAux`: derivatives (DLMF 7.10.1–7.10.4).
 * `erf_lowerIncompleteGamma`, `erfc_upperIncompleteGamma`, `erfc_expIntegralE`: DLMF 7.11.1–7.11.3.
@@ -51,42 +63,39 @@ open DLMF.Core
 
 namespace DLMF.Confluent
 
-/-- Identity under the stated parameter and domain assumptions: `erf (-z)=-erf z`. -/
+/-- `erf` is odd: `erf(-z) = -erf z` (DLMF 7.4.1). -/
 @[dlmf 7.4.E1]
-theorem erf_negative (z : ℂ) :
+theorem erf_neg (z : ℂ) :
     erf (-z)=-erf z := by
   simp [erf]
 
-/-- Identity under the stated parameter and domain assumptions: `erfc (-z)=2-erfc z`. -/
+/-- `erfc(-z) = 2 - erfc z` (DLMF 7.4.2). -/
 @[dlmf 7.4.E2]
-theorem erfc_negative (z : ℂ) :
+theorem erfc_neg (z : ℂ) :
     erfc (-z)=2-erfc z := by
-  simp [erfc, erf_negative]
+  simp [erfc, erf_neg]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `faddeevaW (-z)=2*exp
-(-z^2)-faddeevaW z`. -/
+/-- `w(-z) = 2e^{-z²} - w(z)` (DLMF 7.4.3). -/
 @[dlmf 7.4.E3]
-theorem faddeevaW_negative (z : ℂ) :
+theorem faddeevaW_neg (z : ℂ) :
     faddeevaW (-z)=2*exp (-z^2)-faddeevaW z := by
-  simp only [faddeevaW, neg_sq, mul_neg, erfc_negative]
+  simp only [faddeevaW, neg_sq, mul_neg, erfc_neg]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `dawsonF (-z)=-dawsonF z`. -/
+/-- Dawson's integral is odd: `F(-z) = -F(z)` (DLMF 7.4.4). -/
 @[dlmf 7.4.E4]
-theorem dawsonF_negative (z : ℂ) :
+theorem dawsonF_neg (z : ℂ) :
     dawsonF (-z)=-dawsonF z := by
   simp [dawsonF, primitive, segmentIntegral, mul_pow]
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelC (-z) =
--fresnelC z ∧ fresnelS (-z) = -fresnelS z`. -/
+/-- The Fresnel integrals are odd: `C(-z) = -C(z)` and `S(-z) = -S(z)` (DLMF 7.4.5). -/
 @[dlmf 7.4.E5]
-theorem fresnel_negative (z : ℂ) :
+theorem fresnel_neg (z : ℂ) :
     fresnelC (-z) = -fresnelC z ∧ fresnelS (-z) = -fresnelS z := by
   constructor <;> simp [fresnelC, fresnelS, primitive, segmentIntegral, mul_pow]
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelC (I*z) =
-I*fresnelC z ∧ fresnelS (I*z) = -I*fresnelS z`. -/
+/-- `C(iz) = i C(z)` and `S(iz) = -i S(z)` (DLMF 7.4.6). -/
 @[dlmf 7.4.E6]
 theorem fresnel_mul_I (z : ℂ) :
     fresnelC (I*z) = I*fresnelC z ∧ fresnelS (I*z) = -I*fresnelS z := by
@@ -108,9 +117,8 @@ theorem fresnel_mul_I (z : ℂ) :
     rw [he, intervalIntegral.integral_neg]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelAuxiliaryFComplex (I*z)=exp
-(π*I/4-π*I*z^2/2)/Real.sqrt 2-I*fresnelAuxiliaryFComplex z ∧ fresnelAuxiliaryGComplex (I*z)=exp
-(-π*I/4-π*I*z^2/2)/Real.sqrt 2+I*fresnelAuxiliaryGComplex z`. -/
+/-- The auxiliary Fresnel functions at `iz` (DLMF 7.4.7):
+`f(iz) = e^{πi/4 - πiz²/2}/√2 - i f(z)` and `g(iz) = e^{-πi/4 - πiz²/2}/√2 + i g(z)`. -/
 @[dlmf 7.4.E7]
 theorem FresnelAuxiliary.mul_I (z : ℂ) :
     fresnelAuxiliaryFComplex (I*z)=exp (π*I/4-π*I*z^2/2)/Real.sqrt 2-I*fresnelAuxiliaryFComplex z ∧
@@ -144,17 +152,16 @@ theorem FresnelAuxiliary.mul_I (z : ℂ) :
     simp [I_sq]
     ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`fresnelAuxiliaryFComplex (-z)=Real.sqrt 2*cos (π/4+π*z^2/2)-fresnelAuxiliaryFComplex z ∧
-fresnelAuxiliaryGComplex (-z)=Real.sqrt 2*sin (π/4+π*z^2/2)-fresnelAuxiliaryGComplex z`. -/
+/-- The auxiliary Fresnel functions at `-z` (DLMF 7.4.8):
+`f(-z) = √2 cos(π/4 + πz²/2) - f(z)` and `g(-z) = √2 sin(π/4 + πz²/2) - g(z)`. -/
 @[dlmf 7.4.E8]
-theorem FresnelAuxiliary.negative (z : ℂ) :
+theorem FresnelAuxiliary.neg (z : ℂ) :
     fresnelAuxiliaryFComplex (-z)=Real.sqrt 2*cos (π/4+π*z^2/2)-fresnelAuxiliaryFComplex z ∧
         fresnelAuxiliaryGComplex (-z)=Real.sqrt 2*sin (π/4+π*z^2/2)-fresnelAuxiliaryGComplex z := by
   have hc : cos ((π:ℂ)/4)=(Real.sqrt 2:ℂ)/2 := by exact_mod_cast Real.cos_pi_div_four
   have hs : sin ((π:ℂ)/4)=(Real.sqrt 2:ℂ)/2 := by exact_mod_cast Real.sin_pi_div_four
   have hsq : (Real.sqrt 2:ℂ)^2=2 := by exact_mod_cast Real.sq_sqrt (by norm_num : (0:ℝ)≤2)
-  have hp := fresnel_negative z
+  have hp := fresnel_neg z
   constructor <;> simp only [fresnelAuxiliaryFComplex,fresnelAuxiliaryGComplex]
   · rw [hp.1,hp.2,neg_sq,Complex.cos_add,hc,hs]
     ring_nf
@@ -165,8 +172,8 @@ theorem FresnelAuxiliary.negative (z : ℂ) :
     simp [hsq]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `dawsonF z = I*Real.sqrt π/2*(exp
-(-z^2)-faddeevaW z) ∧ dawsonF z = -I*Real.sqrt π/2*exp (-z^2)*erf (I*z)`. -/
+/-- Dawson's integral through the Faddeeva and error functions (DLMF 7.5.1):
+`F(z) = (i√π/2)(e^{-z²} - w(z)) = -(i√π/2) e^{-z²} erf(iz)`. -/
 @[dlmf 7.5.E1]
 theorem dawsonF_faddeeva (z : ℂ) :
     dawsonF z = I*Real.sqrt π/2*(exp (-z^2)-faddeevaW z) ∧ dawsonF z =
@@ -185,19 +192,17 @@ theorem dawsonF_faddeeva (z : ℂ) :
   refine ⟨?_,hD⟩
   rw [hD, faddeevaW, erfc]
   have hn : -I*z=-(I*z) := by ring
-  rw [hn, erf_negative]
+  rw [hn, erf_neg]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelC z+I*fresnelS
-z=(1+I)/2-fresnelTail z`. -/
+/-- `C(z) + i S(z) = (1 + i)/2 - ℱ(z)` (DLMF 7.5.2). -/
 @[dlmf 7.5.E2]
 theorem fresnel_sum_tail (z : ℂ) :
     fresnelC z+I*fresnelS z=(1+I)/2-fresnelTail z := by
   unfold fresnelTail
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelC
-z=1/2+fresnelAuxiliaryFComplex z*sin (π*z^2/2)-fresnelAuxiliaryGComplex z*cos (π*z^2/2)`. -/
+/-- `C(z) = 1/2 + f(z) sin(πz²/2) - g(z) cos(πz²/2)` (DLMF 7.5.3). -/
 @[dlmf 7.5.E3]
 theorem fresnelC_aux (z : ℂ) :
     fresnelC z=1/2+fresnelAuxiliaryFComplex z*sin (π*z^2/2)-fresnelAuxiliaryGComplex z*cos
@@ -206,8 +211,7 @@ theorem fresnelC_aux (z : ℂ) :
   unfold fresnelAuxiliaryFComplex fresnelAuxiliaryGComplex
   linear_combination -(fresnelC z-1/2)*h
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelS
-z=1/2-fresnelAuxiliaryFComplex z*cos (π*z^2/2)-fresnelAuxiliaryGComplex z*sin (π*z^2/2)`. -/
+/-- `S(z) = 1/2 - f(z) cos(πz²/2) - g(z) sin(πz²/2)` (DLMF 7.5.4). -/
 @[dlmf 7.5.E4]
 theorem fresnelS_aux (z : ℂ) :
     fresnelS z=1/2-fresnelAuxiliaryFComplex z*cos (π*z^2/2)-fresnelAuxiliaryGComplex z*sin
@@ -216,9 +220,8 @@ theorem fresnelS_aux (z : ℂ) :
   unfold fresnelAuxiliaryFComplex fresnelAuxiliaryGComplex
   linear_combination -(fresnelS z-1/2)*h
 
-/-- Identity under the stated parameter and domain assumptions: `exp
-(ε*π*I*z^2/2)*(fresnelAuxiliaryGComplex z+ε*I*fresnelAuxiliaryFComplex z)=(1+ε*I)/2-(fresnelC
-z+ε*I*fresnelS z)`. -/
+/-- For `ε = ±1`: `e^{επiz²/2} (g(z) + εi f(z)) = (1 + εi)/2 - (C(z) + εi S(z))`
+(DLMF 7.5.6). -/
 @[dlmf 7.5.E6]
 theorem fresnel_signed_tail (z : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     exp (ε*π*I*z^2/2)*(fresnelAuxiliaryGComplex z+ε*I*fresnelAuxiliaryFComplex
@@ -232,12 +235,11 @@ theorem fresnel_signed_tail (z : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
   unfold fresnelAuxiliaryFComplex fresnelAuxiliaryGComplex
   rcases hε with rfl | rfl <;> norm_num
   · linear_combination (norm := ring_nf) (-(fresnelC z-1/2)-I*(fresnelS z-1/2))*ht
-        <;> simp [I_sq]
+    simp [I_sq]
   · linear_combination (norm := ring_nf) (-(fresnelC z-1/2)+I*(fresnelS z-1/2))*ht
-        <;> simp [I_sq]
+    simp [I_sq]
 
-/-- Identity under the stated parameter and domain assumptions: `exp (-π*I*z^2/2)*fresnelTail
-z=fresnelAuxiliaryGComplex z+I*fresnelAuxiliaryFComplex z`. -/
+/-- `e^{-πiz²/2} ℱ(z) = g(z) + i f(z)` (DLMF 7.5.5). -/
 @[dlmf 7.5.E5]
 theorem fresnelTail_aux (z : ℂ) :
     exp (-π*I*z^2/2)*fresnelTail z=fresnelAuxiliaryGComplex z+I*fresnelAuxiliaryFComplex z := by
@@ -255,8 +257,8 @@ theorem fresnelTail_aux (z : ℂ) :
 def fresnelZetaComplex (ε : ℝ) (z : ℂ) : ℂ :=
   Real.sqrt π/2*(1-ε*I)*z
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelC z+ε*I*fresnelS
-z=(1+ε*I)/2*erf (fresnelZetaComplex ε z)`. -/
+/-- For `ε = ±1`: `C(z) + εi S(z) = ((1 + εi)/2) erf ζ` with `ζ = (√π/2)(1 - εi) z`
+(DLMF 7.5.7–7.5.8). -/
 @[dlmf 7.5.E8]
 theorem fresnel_signed_erf (z : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     fresnelC z+ε*I*fresnelS z=(1+ε*I)/2*erf (fresnelZetaComplex ε z) := by
@@ -279,10 +281,10 @@ theorem fresnel_signed_erf (z : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     norm_num
   have hE (w : ℂ) : cos (π*w^2/2)+ε*I*sin (π*w^2/2)=exp (ε*π*I*w^2/2) := by
     rcases hε with rfl | rfl
-    · convert Complex.cos_add_sin_I (π*w^2/2) using 1 <;> push_cast <;> ring
+    · convert Complex.cos_add_sin_I (π*w^2/2) using 1 <;> push_cast <;> ring_nf
     · have h := Complex.cos_add_sin_I (-(π*w^2/2))
       simp only [Complex.cos_neg, Complex.sin_neg] at h
-      convert h using 1 <;> push_cast <;> ring
+      convert h using 1 <;> push_cast <;> ring_nf
   have hd (w : ℂ) : HasDerivAt
       (fun w => fresnelC w+ε*I*fresnelS w-β*erf (α*w)) 0 w := by
     have hf := (hasDerivAt_fresnelC_complex w).add
@@ -299,8 +301,8 @@ theorem fresnel_signed_erf (z : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
   change fresnelC z+ε*I*fresnelS z=β*erf (α*z)
   linear_combination he'
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelC z+ε*I*fresnelS
-z=(1+ε*I)/2*(1-exp (ε*π*I*z^2/2)*faddeevaW (I*fresnelZetaComplex ε z))`. -/
+/-- For `ε = ±1`: `C(z) + εi S(z) = ((1 + εi)/2)(1 - e^{επiz²/2} w(iζ))` with
+`ζ = (√π/2)(1 - εi) z` (DLMF 7.5.9). -/
 @[dlmf 7.5.E9]
 theorem fresnel_signed_faddeeva (z : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     fresnelC z+ε*I*fresnelS
@@ -316,14 +318,13 @@ theorem fresnel_signed_faddeeva (z : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
   rw [show -I*(I*fresnelZetaComplex ε z)=fresnelZetaComplex ε z by ring_nf; simp,
     mul_pow, I_sq, hz]
   have he : exp (ε*π*I*z^2/2)*exp (-(-1*(-ε*π*I*z^2/2)))=1 := by
-    rw [← Complex.exp_add]; convert Complex.exp_zero using 1 <;> ring
+    rw [← Complex.exp_add]; convert Complex.exp_zero using 1; ring_nf
   unfold erfc
   rw [← mul_assoc, he, one_mul]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelAuxiliaryGComplex
-z+ε*I*fresnelAuxiliaryFComplex z=(1+ε*I)/2*exp ((fresnelZetaComplex ε z)^2)*erfc (fresnelZetaComplex
-ε z)`. -/
+/-- For `ε = ±1`: `g(z) + εi f(z) = ((1 + εi)/2) e^{ζ²} erfc ζ` with
+`ζ = (√π/2)(1 - εi) z` (DLMF 7.5.10). -/
 @[dlmf 7.5.E10]
 theorem FresnelAuxiliary.signed_erfc (z : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     fresnelAuxiliaryGComplex z+ε*I*fresnelAuxiliaryFComplex z=(1+ε*I)/2*exp
@@ -355,23 +356,22 @@ theorem fresnelTail_norm_sq_real (x : ℝ) :
   have h := Real.sin_sq_add_cos_sq (π*x^2/2)
   linear_combination -((1/2-Real.fresnelS x)^2+(1/2-Real.fresnelC x)^2)*h
 
-/-- Identity under the stated parameter and domain assumptions:
-`‖fresnelTail x‖^2 = fresnelAuxiliaryF x^2+fresnelAuxiliaryG x^2`. -/
+/-- For real `x`, `|ℱ(x)|² = f(x)² + g(x)²` (DLMF 7.5.11). DLMF states it for `x ≥ 0`;
+it holds for every real `x`. -/
 @[dlmf 7.5.E11]
-theorem fresnelTail_norm_sq_nonneg {x : ℝ} :
+theorem fresnelTail_norm_sq {x : ℝ} :
     ‖fresnelTail x‖^2 = fresnelAuxiliaryF x^2+fresnelAuxiliaryG x^2 := by
   exact fresnelTail_norm_sq_real x
 
-/-- Identity under the stated parameter and domain assumptions:
-`‖fresnelTail x‖^2 = 2+fresnelAuxiliaryF (-x)^2+fresnelAuxiliaryG (-x)^2-2*Real.sqrt 2*Real.cos
-(π/4+π*x^2/2)*fresnelAuxiliaryF (-x)-2*Real.sqrt 2*Real.cos (π/4-π*x^2/2)*fresnelAuxiliaryG
-(-x)`. -/
+/-- For real `x`, `|ℱ(x)|² = 2 + f(-x)² + g(-x)² - 2√2 cos(π/4 + πx²/2) f(-x)
+- 2√2 cos(π/4 - πx²/2) g(-x)` (DLMF 7.5.12). DLMF states it for `x ≤ 0`; it holds for every
+real `x`. -/
 @[dlmf 7.5.E12]
-theorem fresnelTail_norm_sq_nonpos {x : ℝ} :
+theorem fresnelTail_norm_sq_neg_arg {x : ℝ} :
     ‖fresnelTail x‖^2 = 2+fresnelAuxiliaryF (-x)^2+fresnelAuxiliaryG (-x)^2-2*Real.sqrt 2*Real.cos
         (π/4+π*x^2/2)*fresnelAuxiliaryF (-x)-2*Real.sqrt 2*Real.cos
             (π/4-π*x^2/2)*fresnelAuxiliaryG (-x) := by
-  have h := FresnelAuxiliary.negative ((-x:ℝ):ℂ)
+  have h := FresnelAuxiliary.neg ((-x:ℝ):ℂ)
   rw [fresnelAuxiliaryFComplex_ofReal (-x), fresnelAuxiliaryGComplex_ofReal (-x)] at h
   have hF : fresnelAuxiliaryF x=Real.sqrt 2*Real.cos (π/4+π*x^2/2)-fresnelAuxiliaryF (-x) := by
     apply Complex.ofReal_injective
@@ -396,8 +396,8 @@ theorem fresnelTail_norm_sq_nonpos {x : ℝ} :
 /- The relation `goodwinStatonG_dawson` (DLMF 7.5.13) is proved in
 `DLMF.ErrorFunctions.Integrals`, alongside the Gaussian Cauchy integral it uses. -/
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv (n+1) erf z = (-1 :
-ℂ)^n*2/Real.sqrt π*hermitePolynomialHEval n z*exp (-z^2)`. -/
+/-- The derivatives of `erf` (DLMF 7.10.1):
+`erf^{(n+1)}(z) = (-1)ⁿ (2/√π) Hₙ(z) e^{-z²}`, with the physicists' Hermite polynomial `Hₙ`. -/
 @[dlmf 7.10.E1]
 theorem iteratedDeriv_erf_hermite (n : ℕ) (z : ℂ) :
     iteratedDeriv (n+1) erf z = (-1 : ℂ)^n*2/Real.sqrt π*hermitePolynomialHEval n z*exp (-z^2) := by
@@ -418,18 +418,17 @@ theorem hasDerivAt_faddeevaW (z : ℂ) :
   have h := (((hasDerivAt_pow 2 z).neg).cexp).mul hC
   change HasDerivAt (fun w => exp (-w^2)*erfc (-I*w)) _ z
   refine h.congr_deriv ?_
-  simp only [Pi.neg_apply, Function.comp_apply, id_eq, faddeevaW]
+  simp only [Pi.neg_apply, Function.comp_apply, faddeevaW]
   have he : exp (-z^2)*exp (-(-I*z)^2)=1 := by
     rw [← Complex.exp_add]
-    congr 1
     simp [mul_pow, I_sq]
   have harg : -(-I*z)^2=z^2 := by simp [mul_pow, I_sq]
   rw [harg] at he ⊢
   field_simp
   linear_combination 2*I*he
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv (n+2) faddeevaW
-z+2*z*iteratedDeriv (n+1) faddeevaW z+2*(n+1)*iteratedDeriv n faddeevaW z=0`. -/
+/-- The recurrence for the derivatives of the Faddeeva function (DLMF 7.10.3):
+`w^{(n+2)}(z) + 2z w^{(n+1)}(z) + 2(n + 1) w^{(n)}(z) = 0`. -/
 @[dlmf 7.10.E3]
 theorem iteratedDeriv_faddeevaW_recurrence (n : ℕ) (z : ℂ) :
     iteratedDeriv (n+2) faddeevaW z+2*z*iteratedDeriv (n+1) faddeevaW z+2*(n+1)*iteratedDeriv n
@@ -468,9 +467,8 @@ theorem iteratedDeriv_faddeevaW_recurrence (n : ℕ) (z : ℂ) :
     simp only [id_eq,mul_one] at hh
     linear_combination hh
 
-/-- Derivative formula at the specified argument: `HasDerivAt fresnelAuxiliaryFComplex
-(-π*z*fresnelAuxiliaryGComplex z) z ∧ HasDerivAt fresnelAuxiliaryGComplex
-(π*z*fresnelAuxiliaryFComplex z-1) z`. -/
+/-- The derivatives of the auxiliary Fresnel functions (DLMF 7.10.4): `f'(z) = -πz g(z)` and
+`g'(z) = πz f(z) - 1`. -/
 @[dlmf 7.10.E4]
 theorem hasDerivAt_fresnelAux (z : ℂ) :
     HasDerivAt fresnelAuxiliaryFComplex (-π*z*fresnelAuxiliaryGComplex z) z ∧
@@ -478,7 +476,7 @@ theorem hasDerivAt_fresnelAux (z : ℂ) :
   have hC := hasDerivAt_fresnelC_complex z
   have hS := hasDerivAt_fresnelS_complex z
   have ht : HasDerivAt (fun w : ℂ => π*w^2/2) (π*z) z := by
-    convert ((hasDerivAt_pow 2 z).const_mul (π:ℂ)).div_const 2 using 1 <;> ring
+    convert ((hasDerivAt_pow 2 z).const_mul (π:ℂ)).div_const 2 using 1; ring
   have hc := ht.ccos
   have hs := ht.csin
   have hid := Complex.sin_sq_add_cos_sq (π*z^2/2)
@@ -494,8 +492,8 @@ theorem hasDerivAt_fresnelAux (z : ℂ) :
     simp only [fresnelAuxiliaryFComplex]
     linear_combination hid
 
-/-- Identity under the stated parameter and domain assumptions: `erfc z=exp (-z^2)/Real.sqrt
-π*kummerU (1/2) (1/2) (z^2) ∧ erfc z=z/Real.sqrt π*exp (-z^2)*kummerU 1 (3/2) (z^2)`. -/
+/-- For `Re z > 0`: `erfc z = (e^{-z²}/√π) U(1/2, 1/2, z²) = (z/√π) e^{-z²} U(1, 3/2, z²)`
+(DLMF 7.11.5). -/
 @[dlmf 7.11.E5]
 theorem erfc_kummerU_pair {z : ℂ} (hz : 0 < z.re) :
     erfc z=exp (-z^2)/Real.sqrt π*kummerU (1/2) (1/2) (z^2) ∧
@@ -515,8 +513,7 @@ theorem erfc_kummerU_pair {z : ℂ} (hz : 0 < z.re) :
     field_simp
     linear_combination -erfc z*he
 
-/-- Identity under the stated parameter and domain assumptions: `erfc z=upperIncompleteGamma (1/2)
-(z^2)/Real.sqrt π`. -/
+/-- For `Re z > 0`: `erfc z = Γ(1/2, z²)/√π` (DLMF 7.11.2). -/
 @[dlmf 7.11.E2]
 theorem erfc_upperIncompleteGamma {z : ℂ} (hz : 0 < z.re) :
     erfc z=upperIncompleteGamma (1/2) (z^2)/Real.sqrt π := by
@@ -524,8 +521,7 @@ theorem erfc_upperIncompleteGamma {z : ℂ} (hz : 0 < z.re) :
   rw [upperIncompleteGamma,show (1:ℂ)-1/2=1/2 by norm_num]
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `erf z=lowerIncompleteGamma (1/2)
-(z^2)/Real.sqrt π`. -/
+/-- For `Re z > 0`: `erf z = γ(1/2, z²)/√π` (DLMF 7.11.1). -/
 @[dlmf 7.11.E1]
 theorem erf_lowerIncompleteGamma {z : ℂ} (hz : 0 < z.re) :
     erf z=lowerIncompleteGamma (1/2) (z^2)/Real.sqrt π := by
@@ -540,8 +536,7 @@ theorem erf_lowerIncompleteGamma {z : ℂ} (hz : 0 < z.re) :
   field_simp [hp0] at hu ⊢
   linear_combination -h-hu
 
-/-- Identity under the stated parameter and domain assumptions: `erfc z=z/Real.sqrt π*expIntegralE
-(1/2) (z^2)`. -/
+/-- For `Re z > 0`: `erfc z = (z/√π) E_{1/2}(z²)` (DLMF 7.11.3). -/
 @[dlmf 7.11.E3]
 theorem erfc_expIntegralE {z : ℂ} (hz : 0 < z.re) :
     erfc z=z/Real.sqrt π*expIntegralE (1/2) (z^2) := by
@@ -550,8 +545,7 @@ theorem erfc_expIntegralE {z : ℂ} (hz : 0 < z.re) :
   rw [sq_cpow_of_re_pos hz,show (2:ℂ)*(-(1/2))= -1 by ring,cpow_neg_one]
   field_simp [ne_zero_of_re_pos hz]
 
-/-- Identity under the stated parameter and domain assumptions: `erf z=2*z/Real.sqrt π*kummerM
-(1/2) (3/2) (-z^2) ∧ erf z=2*z/Real.sqrt π*exp (-z^2)*kummerM 1 (3/2) (z^2)`. -/
+/-- `erf z = (2z/√π) M(1/2, 3/2, -z²) = (2z/√π) e^{-z²} M(1, 3/2, z²)` (DLMF 7.11.4). -/
 @[dlmf 7.11.E4]
 theorem erf_kummerM_pair (z : ℂ) :
     erf z=2*z/Real.sqrt π*kummerM (1/2) (3/2) (-z^2) ∧
@@ -563,9 +557,7 @@ theorem erf_kummerM_pair (z : ℂ) :
     norm_num
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelC z+I*fresnelS
-z=z*kummerM (1/2) (3/2) (π*I*z^2/2) ∧ fresnelC z+I*fresnelS z=z*exp
-(π*I*z^2/2)*kummerM 1 (3/2) (-π*I*z^2/2)`. -/
+/-- `C(z) + i S(z) = z M(1/2, 3/2, πiz²/2) = z e^{πiz²/2} M(1, 3/2, -πiz²/2)` (DLMF 7.11.6). -/
 @[dlmf 7.11.E6]
 theorem fresnel_kummerM_pair (z : ℂ) :
     fresnelC z+I*fresnelS z=z*kummerM (1/2) (3/2) (π*I*z^2/2) ∧
@@ -589,7 +581,7 @@ theorem fresnel_kummerM_pair (z : ℂ) :
   refine ⟨h,?_⟩
   rw [h,kummerM_kummer_transform Complex.three_div_two_ne_neg_natCast]
   norm_num
-  ring
+  ring_nf
 
 /-- The adjacent upper/lower Gamma ratio in a 1F2 coefficient, on the positive parameter
 half-planes. -/
@@ -601,8 +593,8 @@ lemma regularized1F2_gamma_coeff {a c : ℂ} (ha : 0<a.re) (hc : 0<c.re) (n : �
     linarith [show (0:ℝ)≤k by positivity]
   have han : 0<(a+n).re := by simp; linarith [show (0:ℝ)≤n by positivity]
   have hcn : 0<(c+n).re := by simp; linarith [show (0:ℝ)≤n by positivity]
-  have han0 : a+n≠0 := by intro h; rw [h] at han; simpa using han
-  have ha0 : a≠0 := by intro h; rw [h] at ha; simpa using ha
+  have han0 : a+n≠0 := by intro h; rw [h] at han; simp at han
+  have ha0 : a≠0 := by intro h; rw [h] at ha; simp at ha
   simp only [regularizedHGFunCoeff,Multiset.map_singleton,Multiset.prod_singleton,
     Multiset.insert_eq_cons,Multiset.map_cons,Multiset.prod_cons]
   rw [← pochhammer,pochhammer,← Gamma_add_nat_div_Gamma_eq a hna,
@@ -630,8 +622,8 @@ theorem fresnel_gamma_coeff (n : ℕ) :
     field_simp [hG,hn,h2n1]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelC z=z*Gamma
-(5/4)*Gamma (1/2)*regularizedHGFun {1/4} {5/4,1/2} (-π^2*z^4/16)`. -/
+/-- `C(z) = z ₁F₂(1/4; 5/4, 1/2; -π²z⁴/16)` (DLMF 7.11.7), written with Mathlib's regularized
+`₁F₂` times `Γ(5/4) Γ(1/2)`. -/
 @[dlmf 7.11.E7]
 theorem fresnelC_hypergeometric (z : ℂ) :
     fresnelC z=z*Gamma (5/4)*Gamma (1/2)*regularizedHGFun {1/4} {5/4,1/2} (-π^2*z^4/16) := by
@@ -656,8 +648,8 @@ theorem fresnelC_hypergeometric (z : ℂ) :
       linear_combination (norm := (simp only [div_eq_mul_inv, mul_inv_rev]; ring))
           (z/((4*n+1)*(2*n).factorial))*hscale
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelS z=π*z^3/6*Gamma
-(7/4)*Gamma (3/2)*regularizedHGFun {3/4} {7/4,3/2} (-π^2*z^4/16)`. -/
+/-- `S(z) = (πz³/6) ₁F₂(3/4; 7/4, 3/2; -π²z⁴/16)` (DLMF 7.11.8), written with Mathlib's
+regularized `₁F₂` times `Γ(7/4) Γ(3/2)`. -/
 @[dlmf 7.11.E8]
 theorem fresnelS_hypergeometric (z : ℂ) :
     fresnelS z=π*z^3/6*Gamma (7/4)*Gamma (3/2)*regularizedHGFun {3/4} {7/4, 3/2}

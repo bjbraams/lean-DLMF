@@ -53,6 +53,10 @@ is `0`, so the value there is the regular part of `ζ` at its pole. -/
 def weierstrassZeta (L : PeriodPair) (z : ℂ) : ℂ :=
   ∑' l : L.lattice, (1 / (z - l) + 1 / l + z / l ^ 2)
 
+/-- The defining equation of `weierstrassZeta`. -/
+theorem weierstrassZeta_def (L : PeriodPair) (z : ℂ) :
+    weierstrassZeta L z = ∑' l : L.lattice, (1 / (z - l) + 1 / l + z / l ^ 2) := rfl
+
 /-- The Weierstrass sigma function (DLMF 23.2.6)
 `σ(z) = z ∏_{w ∈ 𝕃∖{0}} (1 - z/w) exp(z/w + z²/(2w²))`. The product runs over all of `𝕃`:
 by Lean's `z/0 = 0` the `w = 0` factor is `1`. -/
@@ -60,6 +64,11 @@ by Lean's `z/0 = 0` the `w = 0` factor is `1`. -/
   dlmf 23.2.E6]
 def weierstrassSigma (L : PeriodPair) (z : ℂ) : ℂ :=
   z * ∏' l : L.lattice, ((1 - z / l) * cexp (z / l + z ^ 2 / (2 * l ^ 2)))
+
+/-- The defining equation of `weierstrassSigma`. -/
+theorem weierstrassSigma_def (L : PeriodPair) (z : ℂ) :
+    weierstrassSigma L z =
+      z * ∏' l : L.lattice, ((1 - z / l) * cexp (z / l + z ^ 2 / (2 * l ^ 2))) := rfl
 
 namespace HalfPeriods
 
@@ -73,23 +82,39 @@ def halfPeriod : ℕ → ℂ
   | 3 => H.ω₃
   | _ => 0
 
-/-- Identity under the stated parameter and domain assumptions: `H.halfPeriod 1 = H.ω₁`. -/
+/-- The first half-period `ω_1` of DLMF lattice data. -/
 @[simp] theorem halfPeriod_one : H.halfPeriod 1 = H.ω₁ := rfl
-/-- Identity under the stated parameter and domain assumptions: `H.halfPeriod 2 = H.ω₂`. -/
+/-- The second half-period `ω_2 = -ω_1 - ω_3` of DLMF lattice data (DLMF 23.2.1). -/
 @[simp] theorem halfPeriod_two : H.halfPeriod 2 = H.ω₂ := rfl
-/-- Identity under the stated parameter and domain assumptions: `H.halfPeriod 3 = H.ω₃`. -/
+/-- The third half-period `ω_3` of DLMF lattice data. -/
 @[simp] theorem halfPeriod_three : H.halfPeriod 3 = H.ω₃ := rfl
 
 /-- `℘(z|𝕃)` for DLMF lattice data. -/
 abbrev weierstrassP (z : ℂ) : ℂ := ℘[H.periodPair] z
 /-- `℘'(z|𝕃)` for DLMF lattice data. -/
 abbrev derivWeierstrassP (z : ℂ) : ℂ := ℘'[H.periodPair] z
+
+/-- The defining equation of `derivWeierstrassP`. -/
+theorem derivWeierstrassP_def (z : ℂ) :
+    H.derivWeierstrassP z = ℘'[H.periodPair] z := rfl
 /-- `ζ(z|𝕃)` for DLMF lattice data. -/
 abbrev weierstrassZeta (z : ℂ) : ℂ := DLMF.Weierstrass.weierstrassZeta H.periodPair z
+
+/-- The defining equation of `weierstrassZeta`. -/
+theorem weierstrassZeta_def (z : ℂ) :
+    H.weierstrassZeta z = DLMF.Weierstrass.weierstrassZeta H.periodPair z := rfl
 /-- `σ(z|𝕃)` for DLMF lattice data. -/
 abbrev weierstrassSigma (z : ℂ) : ℂ := DLMF.Weierstrass.weierstrassSigma H.periodPair z
+
+/-- The defining equation of `weierstrassSigma`. -/
+theorem weierstrassSigma_def (z : ℂ) :
+    H.weierstrassSigma z = DLMF.Weierstrass.weierstrassSigma H.periodPair z := rfl
 /-- The invariant `g₂` (DLMF 23.3.1), Mathlib's `PeriodPair.g₂`. -/
 abbrev g₂ : ℂ := H.periodPair.g₂
+
+/-- The defining equation of `g₂`. -/
+theorem g₂_def :
+    H.g₂ = H.periodPair.g₂ := rfl
 /-- The invariant `g₃` (DLMF 23.3.2), Mathlib's `PeriodPair.g₃`. -/
 abbrev g₃ : ℂ := H.periodPair.g₃
 
@@ -102,6 +127,10 @@ def e (j : ℕ) : ℂ := H.weierstrassP (H.halfPeriod j)
 @[expose,
   dlmf 23.2.E12]
 def eta (j : ℕ) : ℂ := H.weierstrassZeta (H.halfPeriod j)
+
+/-- The defining equation of `eta`. -/
+theorem eta_def (j : ℕ) :
+    H.eta j = H.weierstrassZeta (H.halfPeriod j) := rfl
 
 end HalfPeriods
 

@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.ClausenCommonTermination
+import DLMF.QHypergeometric.ClausenCommonTermination
 public import DLMF.QHypergeometric.ClausenTerminatingLaurent
+import DLMF.QHypergeometric.ClausenLaurentPolynomial
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The terminating q-Clausen square identity
@@ -36,11 +38,21 @@ def firstSeries (a b q z : ℂ) : ℂ :=
   qPhi [a, b, a * b * z, a * b / z]
     [a * b * q ^ (1 / 2 : ℂ), -(a * b * q ^ (1 / 2 : ℂ)), -(a * b)] q q
 
+/-- The defining formula of `firstSeries`. -/
+theorem firstSeries_def (a b q z : ℂ) :
+    firstSeries a b q z = qPhi [a, b, a * b * z, a * b / z]
+        [a * b * q ^ (1 / 2 : ℂ), -(a * b * q ^ (1 / 2 : ℂ)), -(a * b)] q q := rfl
+
 /-- The second series, with the square product grouped symmetrically. -/
 @[expose]
 def secondSeries (a b q z : ℂ) : ℂ :=
   qPhi [a ^ 2, b ^ 2, a * b, a * b * z, a * b / z]
     [a * b * q ^ (1 / 2 : ℂ), -(a * b * q ^ (1 / 2 : ℂ)), -(a * b), (a * b) ^ 2] q q
+
+/-- The defining formula of `secondSeries`. -/
+theorem secondSeries_def (a b q z : ℂ) :
+    secondSeries a b q z = qPhi [a ^ 2, b ^ 2, a * b, a * b * z, a * b / z]
+        [a * b * q ^ (1 / 2 : ℂ), -(a * b * q ^ (1 / 2 : ℂ)), -(a * b), (a * b) ^ 2] q q := rfl
 
 /-- Interchanging the first two parameters leaves the first q-Clausen sum unchanged. -/
 lemma firstSeries_swap (a b q z : ℂ) : firstSeries a b q z = firstSeries b a q z := by

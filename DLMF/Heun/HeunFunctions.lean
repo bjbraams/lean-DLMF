@@ -5,9 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
-public import DLMF.Heun.LocalSolutions
+public import DLMF.Heun.Basic.Definitions
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import DLMF.Heun.LocalSolutions
+import DLMF.Heun.LocalSeries
+import DLMF.Heun.Basic.Equation
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Heun functions, Heun polynomials and orthogonality (DLMF §§31.4–31.6, 31.9)
@@ -421,7 +428,7 @@ theorem heunPoly_isHeunSolutionOn (ha : a ≠ 0) {n : ℕ} (hγ : ∀ k : ℕ, k
   set P := heunPoly a q β γ δ n with hPdef
   set c := heunLocalCoeff a q (-(n : ℂ)) β γ δ with hc
   have hcoeff : P.coeff n = c n := by
-    simp [P, heunPoly, finsetSum_coeff, c]
+    simp [P, heunPoly, c]
   refine ⟨natDegree_eq_of_le_of_coeff_ne_zero ?_
       (hcoeff ▸ heunLocalCoeff_top_ne_zero ha hγ hβ hq), ?_⟩
   · refine natDegree_sum_le_of_forall_le _ _ fun j hj => ?_

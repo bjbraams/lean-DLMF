@@ -5,8 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.PartitionIdentities.RestrictedProducts
-public import DLMF.Combinatorics.PartitionIdentities.GaussIdentity
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.Basic
+public import DLMF.QSeries.Basic.Pochhammer
+public import DLMF.Combinatorics.Basic.Partitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Combinatorics.PartitionIdentities.RestrictedProducts
+import DLMF.Combinatorics.PartitionIdentities.GaussIdentity
+import DLMF.Combinatorics.Staircase
+import DLMF.Combinatorics.RestrictedPartitions
+import DLMF.Combinatorics.BoxedPartitions
+import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.RingTheory.MvPowerSeries.NoZeroDivisors
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Staircase and pentagonal partition identities (DLMF §26.10(ii), §26.10(v))

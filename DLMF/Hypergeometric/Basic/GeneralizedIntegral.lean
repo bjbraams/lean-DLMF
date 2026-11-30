@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # The Euler–Pochhammer integral for `ₚF_q` (Duverney Thm 3.18; DLMF 16.5.2)
@@ -61,7 +65,7 @@ theorem regularizedHGFun_cons_eq_integral {a₀ b₀ : ℂ} (ha : 0 < a₀.re) (
     rw [uIoc_of_le zero_le_one] at ht
     rw [Metric.mem_eball, edist_zero_right]
     refine lt_of_le_of_lt ?_ hz
-    rw [enorm_eq_nnnorm, ENNReal.coe_le_coe, ← NNReal.coe_le_coe, coe_nnnorm, coe_nnnorm,
+    rw [eNorm_eq_nnNorm, ENNReal.coe_le_coe, ← NNReal.coe_le_coe, coe_nnNorm, coe_nnNorm,
       norm_mul, norm_real, Real.norm_of_nonneg ht.1.le]
     nlinarith [norm_nonneg z, ht.2]
   have hint := intervalIntegral.hasSum_integral_of_dominated_convergence

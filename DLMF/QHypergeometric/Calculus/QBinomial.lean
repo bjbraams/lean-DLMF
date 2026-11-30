@@ -5,14 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Convergence
-public import DLMF.QSeries.QCalculus
-public import DLMF.QSeries.Saalschutz
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import DLMF.QSeries.Basic.Calculus
+public import DLMF.QSeries.Basic.Pochhammer
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QSeries.Saalschutz
+import Mathlib.NumberTheory.ModularForms.Discriminant
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Pochhammer
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # Gaussian coefficients and the q-binomial series (DLMF 17.2.6–17.2.40)
@@ -43,6 +48,10 @@ open DLMF.QSeries
 @[expose]
 def qBinomialInt (q : ℂ) (n : ℤ) (m : ℕ) : ℂ :=
   qPochhammer (q^(n-(m:ℤ)+1)) q m/qPochhammer q q m
+
+/-- The defining formula of `qBinomialInt`. -/
+theorem qBinomialInt_def (q : ℂ) (n : ℤ) (m : ℕ) :
+    qBinomialInt q n m = qPochhammer (q^(n-(m:ℤ)+1)) q m/qPochhammer q q m := rfl
 
 /-- The principal complex square root on the positive imaginary axis separates its phase. -/
 private lemma qModular_sqrt_imag {y : ℝ} (hy : 0 < y) :
@@ -393,6 +402,10 @@ lemma jackson_finite_sum_split {q : ℂ} (hq0 : q≠0) (f : ℂ → ℂ) (n M : 
 @[expose]
 noncomputable def qFiniteDiffCoeff (q : ℂ) (n j : ℕ) : ℂ :=
   q^(-(n:ℤ)*j+((j+1).choose 2:ℤ))*(-1:ℂ)^j*qBinom q n j
+
+/-- The defining formula of `qFiniteDiffCoeff`. -/
+theorem qFiniteDiffCoeff_def (q : ℂ) (n j : ℕ) :
+    qFiniteDiffCoeff q n j = q^(-(n:ℤ)*j+((j+1).choose 2:ℤ))*(-1:ℂ)^j*qBinom q n j := rfl
 
 /-- The q-Pascal step for the finite-difference coefficients. -/
 private lemma qFiniteDiffCoeff_succ_succ {q : ℂ} (hq0 : q≠0) (n j : ℕ) :

@@ -6,10 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QSeries.Basic.Pochhammer
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import Mathlib.Analysis.SpecialFunctions.Log.Summable
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
 # Basic properties of the `q`-Pochhammer symbols and of `q`-gamma
@@ -185,6 +182,10 @@ theorem norm_mul_pow_lt_one {w q : ℂ} (hw : ‖w‖ < 1) (hq : ‖q‖ < 1) (n
   rw [norm_mul, norm_pow]
   exact (mul_le_of_le_one_right (norm_nonneg w)
     (pow_le_one₀ (norm_nonneg q) hq.le)).trans_lt hw
+
+/-- `|qᵏ| < 1` when `|q| < 1` and `k ≠ 0`. -/
+theorem norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {k : ℕ} (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
+  rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq hk
 
 /-- `1 - w ≠ 0` when `|w| < 1`. -/
 theorem one_sub_ne_zero_of_norm_lt_one {w : ℂ} (hw : ‖w‖ < 1) : 1 - w ≠ 0 := by

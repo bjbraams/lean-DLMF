@@ -6,15 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.Basic.Calculus
-public import DLMF.QHypergeometric.Convergence
-public import DLMF.QSeries.QCalculus
-public import DLMF.QSeries.Saalschutz
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.NumberTheory.ModularForms.Discriminant
-public import DLMF.QHypergeometric.Calculus.QBinomial
+public import DLMF.QSeries.Basic.Pochhammer
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMF.QHypergeometric.Calculus.QBinomial
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Jackson integrals (DLMF 17.2.45–17.2.48)
@@ -42,10 +39,22 @@ namespace DLMF.QHypergeometric
 @[expose]
 def jacksonBetween (q a b : ℂ) (f : ℂ → ℂ) : ℂ :=
   DLMF.QSeries.jacksonIntegral q b f-DLMF.QSeries.jacksonIntegral q a f
+
+/-- The defining formula of `jacksonBetween`. -/
+theorem jacksonBetween_def (q a b : ℂ) (f : ℂ → ℂ) :
+    jacksonBetween q a b f =
+      DLMF.QSeries.jacksonIntegral q b f-DLMF.QSeries.jacksonIntegral q a f := rfl
+
 /-- Natural-order convergence of the finite-interval Jackson series, permitting conditional sums. -/
 @[expose]
 def HasNaturalJacksonIntegral (q a : ℂ) (f : ℂ → ℂ) (v : ℂ) : Prop :=
   Tendsto (fun N : ℕ => a*(1-q)*∑ j∈range N, f (a*q^j)*q^j) atTop (𝓝 v)
+
+/-- The defining condition of `HasNaturalJacksonIntegral`. -/
+theorem hasNaturalJacksonIntegral_iff (q a : ℂ) (f : ℂ → ℂ) (v : ℂ) :
+    HasNaturalJacksonIntegral q a f v ↔
+      Tendsto (fun N : ℕ => a*(1-q)*∑ j∈range N, f (a*q^j)*q^j) atTop (𝓝 v) := Iff.rfl
+
 /-- Bilateral natural convergence means convergence of both tails separately. -/
 @[expose]
 def HasNaturalJacksonBilateral (q : ℂ) (f : ℂ → ℂ) (v : ℂ) : Prop :=
@@ -53,6 +62,13 @@ def HasNaturalJacksonBilateral (q : ℂ) (f : ℂ → ℂ) (v : ℂ) : Prop :=
     Tendsto (fun N : ℕ => ∑ j∈range N, q^j*f (q^j)) atTop (𝓝 vp) ∧
     Tendsto (fun N : ℕ => ∑ j∈range N, q^(-(j:ℤ)-1)*f (q^(-(j:ℤ)-1))) atTop (𝓝 vm) ∧
     v=(1-q)*(vp+vm)
+
+/-- The defining condition of `HasNaturalJacksonBilateral`. -/
+theorem hasNaturalJacksonBilateral_iff (q : ℂ) (f : ℂ → ℂ) (v : ℂ) :
+    HasNaturalJacksonBilateral q f v ↔ ∃ vp vm : ℂ,
+        Tendsto (fun N : ℕ => ∑ j∈range N, q^j*f (q^j)) atTop (𝓝 vp) ∧
+        Tendsto (fun N : ℕ => ∑ j∈range N, q^(-(j:ℤ)-1)*f (q^(-(j:ℤ)-1))) atTop (𝓝 vm) ∧
+        v=(1-q)*(vp+vm) := Iff.rfl
 
 /-- For `|q| < 1` and `f` continuous at `0`, the Jackson integral `∫_0^a f d_q t` is the sum of
 its defining series (DLMF 17.2.E45, E46). -/

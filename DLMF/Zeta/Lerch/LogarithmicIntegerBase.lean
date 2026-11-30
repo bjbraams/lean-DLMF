@@ -5,10 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Lerch.LogarithmicContinuation
-public import DLMF.Gamma.Polygamma
-public import DLMF.IncompleteGamma.SpecialValues
-public import DLMF.ExpIntegrals.AnalyticProperties
+public import DLMF.Zeta.Lerch.LogarithmicKernel
+public import DLMF.Zeta.Basic.Polylog
+public import DLMF.ExpIntegrals.Basic.Functions
+import DLMF.Zeta.Lerch.LogarithmicContinuation
+import DLMF.Gamma.Polygamma
+import DLMF.IncompleteGamma.SpecialValues
+import DLMF.ExpIntegrals.AnalyticProperties
+import DLMF.Zeta.HermiteIntegral
+import DLMF.Zeta.Lerch.Hermite
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Zeta.Basic.LerchProperties
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMF.ExpIntegrals.Basic.Properties
+import DLMFMathlib.Analysis.Complex.SegmentPrimitive
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 
 /-!
 # The integer base of Lerch's logarithmic expansion
@@ -17,6 +29,12 @@ At order one the ray integral is the complementary exponential integral `Ein` mi
 its principal logarithm and Euler constant. Removing the logarithmic singularity gives
 a holomorphic function on `|Im w| < 2π` that vanishes at zero. Its derivative is the
 order-zero regularization, providing the base of the positive integer recurrence.
+
+## Main results
+
+* `integerBase`: the holomorphic order-one logarithmic remainder.
+* `hasDerivAt_integerBase`, `analyticOnNhd_integerBase`: its derivative and holomorphy.
+* `integerBase_eq`: agreement with Lerch's function on the logarithmic slit strip.
 -/
 
 public noncomputable section
@@ -134,8 +152,8 @@ private lemma binetLaplace_eq {a : ℂ} (ha : 0 < a.re) :
     filter_upwards [nhdsWithin_le_nhds (lt_mem_nhds (by norm_num : (0 : ℝ) < 1))]
       with x hx
     exact binetLaplace_eq_of_real hx
-  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] (1 : ℂ)) :=
-    continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx => by simpa using hx
+  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] (1 : ℂ)) := by
+    simpa using Complex.tendsto_ofReal_nhdsNE 1
   exact ht.frequently hev.frequently
 
 /-- Binet's digamma formula is the zero-argument value of the order-one Hermite correction.
@@ -258,20 +276,9 @@ theorem integerBase_eq {a w : ℂ} (ha : 0 < a.re) (hw : |w.im| < 2 * π)
     (hw' : -w ∈ slitPlane) :
     integerBase a w = exp (a * w) * lerchPhi (exp w) 1 a -
       (digamma 1 - digamma a - log (-w)) := by
-  let S : Set ℂ := {v : ℂ | -(2 * π) < v.im ∧ v.im < 2 * π}
-  let U : Set ℂ := S ∩ (-slitPlane)
-  have hS : IsOpen S :=
-    (isOpen_lt continuous_const continuous_im).inter (isOpen_lt continuous_im continuous_const)
-  have hU : IsOpen U := hS.inter isOpen_slitPlane.neg
-  have hSc : Convex ℝ S :=
-    (convex_halfSpace_im_gt (-(2 * π))).inter (convex_halfSpace_im_lt (2 * π))
-  have hm : (-1 : ℂ) ∈ S := by
-    change -(2 * π) < (-1 : ℂ).im ∧ (-1 : ℂ).im < 2 * π
-    simp only [neg_im, one_im, neg_zero]
-    constructor <;> nlinarith [Real.pi_pos]
-  have hmU : (-1 : ℂ) ∈ U := ⟨hm, by simp⟩
-  have hstar : StarConvex ℝ (-1 : ℂ) U :=
-    (hSc.starConvex hm).inter starConvex_one_slitPlane.neg
+  let U : Set ℂ := {v : ℂ | -(2 * π) < v.im ∧ v.im < 2 * π} ∩ (-slitPlane)
+  obtain ⟨hU, hmU, hpre⟩ : IsOpen U ∧ (-1 : ℂ) ∈ U ∧ IsPreconnected U :=
+    logSlitStrip_isOpen_mem_isPreconnected
   have hf : AnalyticOnNhd ℂ (integerBase a) U :=
     (analyticOnNhd_integerBase ha).mono fun v hv => abs_lt.mpr hv.1
   have hg : DifferentiableOn ℂ (fun v => exp (a * v) * lerchPhi (exp v) 1 a -
@@ -285,16 +292,14 @@ theorem integerBase_eq {a w : ℂ} (ha : 0 < a.re) (hw : |w.im| < 2 * π)
       (hPhi.comp v differentiableAt_id.cexp)).sub
         ((differentiableAt_const (digamma 1 - digamma a)).sub hLog)).differentiableWithinAt
   refine hf.eqOn_of_preconnected_of_frequently_eq (hg.analyticOnNhd hU)
-    (hstar.isPathConnected hmU).isConnected.isPreconnected hmU ?_ ⟨abs_lt.mp hw, by simpa⟩
+    hpre hmU ?_ ⟨abs_lt.mp hw, by simpa⟩
   have hev : ∀ᶠ r : ℝ in 𝓝[≠] (-1),
       integerBase a r = exp (a * r) * lerchPhi (exp (r : ℂ)) 1 a -
         (digamma 1 - digamma a - log (-(r : ℂ))) := by
     filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (-1 : ℝ) < 0))]
       with r hr
     exact integerBase_eq_of_real ha hr
-  have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (-1)) (𝓝[≠] ((-1 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin
-      (fun r hr => Complex.ofReal_injective.ne hr)
+  have ht := Complex.tendsto_ofReal_nhdsNE (-1)
   simpa only [ofReal_neg, ofReal_one] using
     (ht.frequently (p := fun v : ℂ => integerBase a v =
       exp (a * v) * lerchPhi (exp v) 1 a -

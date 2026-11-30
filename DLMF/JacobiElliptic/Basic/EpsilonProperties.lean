@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.JacobiElliptic.Basic.Epsilon
-public import DLMF.Elliptic.Basic.Jacobi
+import DLMF.Elliptic.Basic.Jacobi
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Basic properties of Jacobi's Epsilon function

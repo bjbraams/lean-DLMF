@@ -5,8 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Continuation
-public import DLMFMathlib.Analysis.SpecificLimits.Pincherle
+public import DLMF.Legendre.IntegralRepresentations.Exterior
+public import DLMFMathlib.Analysis.ContinuedFraction.Convergence
+public import DLMFMathlib.Analysis.ContinuedFraction.ConvergenceCriteria
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMFMathlib.Analysis.SpecificLimits.Pincherle
+import DLMF.Legendre.Continuation.LogarithmicBranches
+import DLMF.OrthogonalPolynomials.BinomialSeries
+import DLMF.Hypergeometric.Saalschutz
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Algebra.ContinuedFractions.Translations
 
 /-!
 # Tools for the Ferrers Fourier series (DLMF §14.13)
@@ -22,7 +35,7 @@ fractions of DLMF §14.14, and the complex integral representation DLMF 14.12.3 
 
 ## Main results
 
-* `FourierHypergeometric.PQ_hypergeometric`:
+* `FourierHypergeometric.ferrersP_add_ferrersQ`:
   `s(πi/2) 𝖯^μ_ν(cos θ) + 𝖰^μ_ν(cos θ) = √π Γ(ν+μ+1) (2 sin θ)^μ e^{s(ν+μ+1)iθ} 𝐅(ν+μ+1, μ+1/2;
   ν+3/2; e^{2isθ})`, `s = ±1`, `0 < θ < π`, for all `ν, μ` with `ν + μ ≠ -1, -2, …`.
 * `FourierHypergeometric.invJoukowski_limit`: at `z = cos θ ∓ i0`, `ζ → e^{±iθ}`.
@@ -40,7 +53,8 @@ fractions of DLMF §14.14, and the complex integral representation DLMF 14.12.3 
 
 ## Implementation notes
 
-The proof of `FourierHypergeometric.PQ_hypergeometric`: the inverse Joukowski map on `ℂ ∖ (-∞, 1]`
+The proof of `FourierHypergeometric.ferrersP_add_ferrersQ`: the inverse Joukowski map on
+`ℂ ∖ (-∞, 1]`
 has `|ζ| < 1`, `ζ ∉ (-∞, 0]` (`ExteriorIntegral.norm_invJoukowski_lt_one`,
 `ExteriorIntegral.invJoukowski_mem_slitPlane`); the toroidal form DLMF 14.19.3
 (`toroidalQ_hypergeometric`, `z = cosh ξ`, `ζ = e^{-ξ}`) extends by the identity theorem to
@@ -196,7 +210,7 @@ theorem FourierHypergeometric.one_sub_exp_sq {s : ℝ} (hs : s = 1 ∨ s = -1) (
 /-- DLMF 14.13 (unnumbered) for real side `s = ±1`:
 `s(πi/2) 𝖯^μ_ν(cos θ) + 𝖰^μ_ν(cos θ) = √π Γ(ν+μ+1) (2 sin θ)^μ e^{s(ν+μ+1)iθ} 𝐅(ν+μ+1, μ+1/2; ν+3/2;
 e^{2isθ})`. -/
-theorem FourierHypergeometric.PQ_hypergeometric (ν μ : ℂ) (hr : LegendreQRegular ν μ) {θ : ℝ}
+theorem FourierHypergeometric.ferrersP_add_ferrersQ (ν μ : ℂ) (hr : LegendreQRegular ν μ) {θ : ℝ}
     (h0 : 0 < θ) (hπ : θ < π)
     {s : ℝ} (hs : s = 1 ∨ s = -1) :
     (s:ℂ)*π*I/2*ferrersP ν μ (Real.cos θ) + ferrersQ ν μ (Real.cos θ) =
@@ -231,7 +245,7 @@ theorem FourierHypergeometric.PQ_hypergeometric (ν μ : ℂ) (hr : LegendreQReg
     have := Real.cos_pos_of_mem_Ioo ⟨hφ.1, hφ.2⟩
     simp; positivity
   -- the boundary value of `𝑸^μ_ν` from the side `-s`
-  have hlimQ := olverQ_boundary_aux ν μ hr (-s) hσ hx
+  have hlimQ := olverQ_boundary_value ν μ hr (-s) hσ hx
   have hζ := FourierHypergeometric.invJoukowski_limit hσ h0 hπ
   rw [FourierHypergeometric.side_exp hs] at hζ
   have hG := (OlverQZetaForm.rhs_analyticAt ν μ hw0 hw2).continuousAt.tendsto.comp hζ
@@ -284,6 +298,12 @@ theorem FourierHypergeometric.PQ_hypergeometric (ν μ : ℂ) (hr : LegendreQReg
 @[expose]
 def TanneryLimit.pochGammaRatio (b c : ℂ) (k n : ℕ) : ℂ := pochhammer (b+k) n *
     Gamma (c+k) / Gamma (c+k+n)
+
+/-- The defining equation of `pochGammaRatio`. -/
+theorem TanneryLimit.pochGammaRatio_def (b c : ℂ) (k n : ℕ) :
+    pochGammaRatio b c k n =
+      pochhammer (b+k) n *
+        Gamma (c+k) / Gamma (c+k+n) := rfl
 
 /-- For `Re (c+k) > 0`, the recursion `q_{n+1} = q_n (b+k+n)/(c+k+n)`. -/
 theorem TanneryLimit.pochGammaRatio_succ (b c : ℂ) {k : ℕ} (hk : 0 < (c+k).re) (n : ℕ) :
@@ -538,7 +558,7 @@ theorem BoundaryIntegral.integrableOn_kernel {ν μ : ℂ} (h0 : -1/2 < μ.re)
       (2^(2*μ) * (ExteriorIntegral.invJoukowski z)^(ν+μ+1))) ?_
       measurableSet_Ioi
   intro t ht
-  exact (ExteriorIntegral.kernel_Q (ν := ν) (μ := μ) hz ht).symm
+  exact (ExteriorIntegral.associatedQ_kernel_eq (ν := ν) (μ := μ) hz ht).symm
 
 /-- `√(z²-1)` at `z = 3`. -/
 theorem BoundaryIntegral.root_three : ExteriorIntegral.sqrtSqSubOne 3 =
@@ -568,24 +588,29 @@ noncomputable def BoundaryIntegral.sideKernel (ν μ : ℂ) (σ θ t : ℝ) : �
     (2^μ*Gamma (μ+1/2)*Gamma (ν-μ+1))*((Real.sinh t:ℂ)^(2*μ)/
       ((Real.cos θ:ℂ)+(σ:ℂ)*I*(Real.sin θ:ℂ)*Real.cosh t)^(ν+μ+1))
 
-/-- DLMF 14.25.2 at `cos θ + σ i 0`, `σ = ±1`: the boundary integrand is integrable and its
-integral is the one-sided limit of `𝑸^μ_ν` (dominated convergence). -/
-theorem BoundaryIntegral.side {ν μ : ℂ} (hμ : -1/2 < μ.re) (ha : 0 < (ν+μ+1).re)
-    (h1 : μ.re < (ν+1).re)
-    {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) {θ : ℝ} (hθ : 0 < θ) (hπ : θ < π) :
-    IntegrableOn (BoundaryIntegral.sideKernel ν μ σ θ) (Ioi 0) ∧
-    Tendsto (fun ε : ℝ => olverQ ν μ ((Real.cos θ:ℂ)+(σ:ℂ)*I*ε)) (𝓝[>] (0:ℝ))
-      (𝓝 (∫ t in Ioi 0, BoundaryIntegral.sideKernel ν μ σ θ t)) := by
+/-- The defining equation of `sideKernel`. -/
+theorem BoundaryIntegral.sideKernel_def (ν μ : ℂ) (σ θ t : ℝ) :
+    sideKernel ν μ σ θ t =
+      Real.sqrt π*exp (μ/2*((Real.log (1-Real.cos θ):ℂ)+σ*π*I+(Real.log (1+Real.cos θ):ℂ)))/
+        (2^μ*Gamma (μ+1/2)*Gamma (ν-μ+1))*((Real.sinh t:ℂ)^(2*μ)/
+          ((Real.cos θ:ℂ)+(σ:ℂ)*I*(Real.sin θ:ℂ)*Real.cosh t)^(ν+μ+1)) := rfl
+
+/-- The limits of the branch power and of `√(z²-1)` as `z → cos θ + σ i 0`, `σ = ±1`. -/
+private theorem BoundaryIntegral.side_limits (μ : ℂ) {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) {θ : ℝ}
+    (hθ : 0 < θ) (hπ : θ < π) :
+    Tendsto (fun ε : ℝ => legendreBranchPower μ ((Real.cos θ:ℂ)+(σ:ℂ)*I*ε)) (𝓝[>] (0:ℝ))
+      (𝓝 (exp (μ/2*((Real.log (1-Real.cos θ):ℂ)+σ*π*I+(Real.log (1+Real.cos θ):ℂ))))) ∧
+    Tendsto (fun ε : ℝ => ExteriorIntegral.sqrtSqSubOne ((Real.cos θ:ℂ)+(σ:ℂ)*I*ε))
+      (𝓝[>] (0:ℝ)) (𝓝 ((σ:ℂ)*I*(Real.sin θ:ℂ))) := by
+
   set x := Real.cos θ with hxdef
-  have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ hπ
   have hx1 : x < 1 := by
     have := Real.cos_lt_cos_of_nonneg_of_le_pi (le_refl 0) hπ.le hθ; rw [Real.cos_zero] at this
     exact this
   have hx2 : -1 < x := by
     have := Real.cos_lt_cos_of_nonneg_of_le_pi hθ.le le_rfl hπ; rw [Real.cos_pi] at this
     exact this
-  have hσ2 : σ*σ = 1 := by rcases hσ with rfl | rfl <;> norm_num
-  set z : ℝ → ℂ := fun ε => (x:ℂ)+(σ:ℂ)*I*ε with hzdef
+  set z : ℝ → ℂ := fun ε => (x:ℂ)+(σ:ℂ)*I*ε
   have hpath : Tendsto z (𝓝[>] (0:ℝ)) (𝓝 (x : ℂ)) := by
     have : Continuous z := by fun_prop
     simpa [z] using (this.tendsto 0).mono_left nhdsWithin_le_nhds
@@ -596,15 +621,105 @@ theorem BoundaryIntegral.side {ν μ : ℂ} (hμ : -1/2 < μ.re) (ha : 0 < (ν+�
     have hc := (continuousAt_clog hm).tendsto.comp (hpath.add_const 1)
     rw [show ((x:ℂ) + 1) = ((1 + x : ℝ) : ℂ) by push_cast; ring, ← ofReal_log (by linarith)] at hc
     exact hc
+  refine ⟨((hL1.add hL2).const_mul (μ/2)).cexp, ?_⟩
+  have := hpath.sub (FourierHypergeometric.invJoukowski_limit hσ hθ hπ)
+  rw [← hxdef, sub_sub_cancel] at this
+  refine this.congr' (Eventually.of_forall fun ε => ?_)
+  simp only [z, ExteriorIntegral.invJoukowski]; ring
+
+/-- The dominating bound for the boundary integrand of DLMF 14.25.2 near `cos θ + σ i 0`. -/
+private theorem BoundaryIntegral.side_integrand_norm_le {μ a c b P z r : ℂ} {σ θ ε t ρ : ℝ}
+    (hσ : σ = 1 ∨ σ = -1) (hs : 0 < Real.sin θ) (hρ0 : 0 ≤ ρ) (ha : 0 < a.re) (hε : 0 < ε)
+    (hz : z.im = σ * ε) (e1 : ‖b‖ < ‖P‖ + 1) (e2 : Real.sin θ / 2 < σ * r.im) :
+    ‖c * b * ((Real.sinh t : ℂ) ^ (2 * μ) * (1 / (z + r * Real.cosh t) ^ a))‖ ≤
+      ‖c‖ * (‖P‖ + 1) * Real.exp (π * |a.im|) * ((Real.sin θ / 2) / (3 + ρ)) ^ (-a.re) *
+        (‖(Real.sinh t : ℂ) ^ (2 * μ)‖ * (3 + ρ * Real.cosh t) ^ (-a.re)) := by
+  have hσ2 : σ * σ = 1 := by rcases hσ with rfl | rfl <;> norm_num
+  have hc1 : 1 ≤ Real.cosh t := Real.one_le_cosh t
+  set κ : ℝ := (Real.sin θ / 2) / (3 + ρ)
+  have hκ0 : 0 < κ := by positivity
+  set W3 : ℝ := 3 + ρ * Real.cosh t
+  have hW3pos : 0 < W3 := by have := Real.cosh_pos t; positivity
+  set w := z + r * Real.cosh t
+  have hwim : w.im = σ * ε + r.im * Real.cosh t := by simp [w, hz]
+  have hIm : Real.sin θ / 2 * Real.cosh t ≤ σ * w.im := by
+    have e : σ * w.im = ε + (σ * r.im) * Real.cosh t := by
+      rw [hwim]; linear_combination ε * hσ2
+    rw [e]; nlinarith
+
+  have hwn : Real.sin θ/2 * Real.cosh t ≤ ‖w‖ := by
+    have h1' : σ * w.im ≤ |w.im| := by
+      rcases hσ with rfl | rfl
+      · simpa using le_abs_self w.im
+      · simpa using neg_le_abs w.im
+    linarith [abs_im_le_norm w]
+  have hW : κ * W3 ≤ ‖w‖ := by
+    refine le_trans ?_ hwn
+    simp only [κ, W3]
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    have : 3 + ρ*Real.cosh t ≤ (3+ρ)*Real.cosh t := by nlinarith
+    have hs2 : 0 ≤ Real.sin θ/2 := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left this hs2]
+  have hw0 : w ≠ 0 := by
+    intro h; rw [h, norm_zero] at hW; nlinarith
+  rw [norm_mul, norm_mul, norm_mul]
+  have hpow : ‖w‖^(-a.re) ≤ (κ * W3)^(-a.re) :=
+    Real.rpow_le_rpow_of_nonpos (mul_pos hκ0 hW3pos) hW (by linarith)
+  rw [Real.mul_rpow hκ0.le hW3pos.le] at hpow
+  have hinv := BoundaryIntegral.norm_recip_cpow_le (a := a) hw0
+  calc ‖c‖ * ‖b‖ * (‖(Real.sinh t:ℂ)^(2*μ)‖ * ‖1/w^a‖)
+      ≤ ‖c‖ * (‖P‖+1) * (‖(Real.sinh t:ℂ)^(2*μ)‖ *
+        (Real.exp (π*|a.im|) * (κ^(-a.re) * W3^(-a.re)))) := by
+        gcongr
+        exact hinv.trans (mul_le_mul_of_nonneg_left hpow (by positivity))
+    _ = _ := by ring
+
+/-- Pointwise limit of the boundary integrand of DLMF 14.25.2 along `z(ε) → x₀`. -/
+private theorem BoundaryIntegral.side_tendsto_pointwise {l : Filter ℝ} {z r b : ℝ → ℂ}
+    {x₀ r₀ P D K a : ℂ} (hz : Tendsto z l (𝓝 x₀)) (hr : Tendsto r l (𝓝 r₀))
+    (hb : Tendsto b l (𝓝 P)) (u : ℝ) (hmem : x₀ + r₀ * u ∈ slitPlane) :
+    Tendsto (fun ε => Real.sqrt π * b ε / D * (K / (z ε + r ε * u) ^ a)) l
+      (𝓝 (Real.sqrt π * P / D * (K / (x₀ + r₀ * u) ^ a))) := by
+  have hpw := (continuousAt_cpow_const (b := a) hmem).tendsto.comp (hz.add (hr.mul_const (u:ℂ)))
+  have hne : (x₀ + r₀ * u) ^ a ≠ 0 := by
+    rw [cpow_def_of_ne_zero (slitPlane_ne_zero hmem)]; exact exp_ne_zero _
+  exact ((hb.const_mul (Real.sqrt π : ℂ)).div_const D).mul
+    ((tendsto_const_nhds (x := K)).div hpw hne)
+
+/-- The dominating function of the boundary integrand of DLMF 14.25.2 is integrable: it is a
+multiple of the norm of the kernel at `z = 3`, where `√(z²-1) = √8`. -/
+private theorem BoundaryIntegral.integrableOn_side_bound {ν μ : ℂ} (hμ : -1/2 < μ.re)
+    (h1 : μ.re < (ν+1).re) (K : ℝ) :
+    IntegrableOn (fun t : ℝ => K * (‖(Real.sinh t:ℂ)^(2*μ)‖ *
+      (3 + Real.sqrt 8 * Real.cosh t) ^ (-(ν+μ+1).re))) (Ioi 0) := by
+  have hW3pos (t : ℝ) : 0 < 3 + Real.sqrt 8 * Real.cosh t := by
+    have := Real.cosh_pos t; positivity
+  have hK3 := BoundaryIntegral.integrableOn_kernel (ν:=ν) (μ:=μ) hμ h1 (z := 3)
+      (Or.inl (by norm_num))
+  refine IntegrableOn.congr_fun (Integrable.const_mul hK3.norm K) (fun t _ => ?_)
+    measurableSet_Ioi
+  congr 1
+  rw [BoundaryIntegral.root_three, norm_div, show (3:ℂ) + ((Real.sqrt 8:ℝ):ℂ)*(Real.cosh t:ℂ) =
+      ((3 + Real.sqrt 8 * Real.cosh t:ℝ):ℂ) by push_cast; ring,
+    norm_cpow_eq_rpow_re_of_pos (hW3pos t), Real.rpow_neg (hW3pos t).le, div_eq_mul_inv]
+
+/-- DLMF 14.25.2 at `cos θ + σ i 0`, `σ = ±1`: the boundary integrand is integrable and its
+integral is the one-sided limit of `𝑸^μ_ν` (dominated convergence). -/
+theorem BoundaryIntegral.side {ν μ : ℂ} (hμ : -1/2 < μ.re) (ha : 0 < (ν+μ+1).re)
+    (h1 : μ.re < (ν+1).re)
+    {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) {θ : ℝ} (hθ : 0 < θ) (hπ : θ < π) :
+    IntegrableOn (BoundaryIntegral.sideKernel ν μ σ θ) (Ioi 0) ∧
+    Tendsto (fun ε : ℝ => olverQ ν μ ((Real.cos θ:ℂ)+(σ:ℂ)*I*ε)) (𝓝[>] (0:ℝ))
+      (𝓝 (∫ t in Ioi 0, BoundaryIntegral.sideKernel ν μ σ θ t)) := by
+  obtain ⟨hbp, hroot⟩ := BoundaryIntegral.side_limits μ hσ hθ hπ
+  set x := Real.cos θ
+  have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ hπ
+  have hσ2 : σ*σ = 1 := by rcases hσ with rfl | rfl <;> norm_num
+  set z : ℝ → ℂ := fun ε => (x:ℂ)+(σ:ℂ)*I*ε with hzdef
+  have hpath : Tendsto z (𝓝[>] (0:ℝ)) (𝓝 (x : ℂ)) := by
+    have : Continuous z := by fun_prop
+    simpa [z] using (this.tendsto 0).mono_left nhdsWithin_le_nhds
   set P : ℂ := exp (μ/2*((Real.log (1-x):ℂ)+σ*π*I+(Real.log (1+x):ℂ))) with hP
-  have hbp : Tendsto (fun ε => legendreBranchPower μ (z ε)) (𝓝[>] (0:ℝ)) (𝓝 P) :=
-    ((hL1.add hL2).const_mul (μ/2)).cexp
-  have hroot : Tendsto (fun ε => ExteriorIntegral.sqrtSqSubOne (z ε)) (𝓝[>] (0:ℝ))
-      (𝓝 ((σ:ℂ)*I*(Real.sin θ:ℂ))) := by
-    have := hpath.sub (FourierHypergeometric.invJoukowski_limit hσ hθ hπ)
-    rw [← hxdef, sub_sub_cancel] at this
-    refine this.congr' (Eventually.of_forall fun ε => ?_)
-    simp only [z, ExteriorIntegral.invJoukowski]; ring
   have hE1 : ∀ᶠ ε in 𝓝[>] (0:ℝ), ‖legendreBranchPower μ (z ε)‖ < ‖P‖+1 :=
     hbp.norm.eventually (gt_mem_nhds (by linarith))
   have hE2 : ∀ᶠ ε in 𝓝[>] (0:ℝ), Real.sin θ/2 < σ*(ExteriorIntegral.sqrtSqSubOne (z ε)).im := by
@@ -613,90 +728,37 @@ theorem BoundaryIntegral.side {ν μ : ℂ} (hμ : -1/2 < μ.re) (ha : 0 < (ν+�
       simp [← mul_assoc, hσ2, sin_ofReal_re]
     rw [Function.comp_def, e] at h
     exact h.eventually (lt_mem_nhds (by linarith))
-  set a := ν+μ+1 with ha_def
-  set D : ℂ := 2^μ*Gamma (μ+1/2)*Gamma (ν-μ+1) with hD_def
-  set c : ℂ := Real.sqrt π/D with hc
+  set a := ν+μ+1
+  set D : ℂ := 2^μ*Gamma (μ+1/2)*Gamma (ν-μ+1)
+  set c : ℂ := Real.sqrt π/D
   set F : ℝ → ℝ → ℂ := fun ε t => Real.sqrt π*legendreBranchPower μ (z ε)/D*
     ((Real.sinh t:ℂ)^(2*μ)/(z ε+exp ((log (z ε-1)+log (z ε+1))/2)*Real.cosh t)^a) with hF
-  set ρ := Real.sqrt 8 with hρ
+  set ρ := Real.sqrt 8
   have hρ0 : 0 ≤ ρ := Real.sqrt_nonneg _
-  set κ : ℝ := (Real.sin θ/2)/(3+ρ) with hκ
-  have hκ0 : 0 < κ := by positivity
-  set W3 : ℝ → ℝ := fun t => 3 + ρ*Real.cosh t with hW3
-  have hW3pos : ∀ t, 0 < W3 t := fun t => by
-    have := Real.cosh_pos t; simp only [W3]; positivity
+  set κ : ℝ := (Real.sin θ/2)/(3+ρ)
+  set W3 : ℝ → ℝ := fun t => 3 + ρ*Real.cosh t
   set B : ℝ → ℝ := fun t => ‖c‖*(‖P‖+1)*Real.exp (π*|a.im|)*κ^(-a.re)*
     (‖(Real.sinh t:ℂ)^(2*μ)‖*(W3 t)^(-a.re)) with hB
-  have hK3 := BoundaryIntegral.integrableOn_kernel (ν:=ν) (μ:=μ) hμ h1 (z := 3)
-      (Or.inl (by norm_num))
-  have hBint : IntegrableOn B (Ioi 0) := by
-    refine IntegrableOn.congr_fun (Integrable.const_mul hK3.norm
-        (‖c‖*(‖P‖+1)*Real.exp (π*|a.im|)*κ^(-a.re)))
-      (fun t _ => ?_) measurableSet_Ioi
-    simp only [B]
-    congr 1
-    rw [BoundaryIntegral.root_three, norm_div, show (3:ℂ) + ((ρ:ℝ):ℂ)*(Real.cosh t:ℂ) =
-        ((W3 t:ℝ):ℂ) by
-      simp only [W3]; push_cast; ring, norm_cpow_eq_rpow_re_of_pos (hW3pos t),
-      Real.rpow_neg (hW3pos t).le, div_eq_mul_inv]
+  have hBint : IntegrableOn B (Ioi 0) := BoundaryIntegral.integrableOn_side_bound hμ h1
+    (‖c‖*(‖P‖+1)*Real.exp (π*|a.im|)*κ^(-a.re))
   have hbound_pt : ∀ᶠ ε in 𝓝[>] (0:ℝ), ∀ t ∈ Ioi (0:ℝ), ‖F ε t‖ ≤ B t := by
     filter_upwards [hE1, hE2, self_mem_nhdsWithin] with ε e1 e2 e3
     intro t _
-    have e3' : (0:ℝ) < ε := e3
-    have hc1 : 1 ≤ Real.cosh t := Real.one_le_cosh t
-    set w := z ε + ExteriorIntegral.sqrtSqSubOne (z ε) * Real.cosh t with hw
-    have hwim : w.im = σ*ε + (ExteriorIntegral.sqrtSqSubOne (z ε)).im *
-        Real.cosh t := by simp [w, z]
-    have hIm : Real.sin θ/2 * Real.cosh t ≤ σ * w.im := by
-      have e : σ * w.im = ε + (σ*(ExteriorIntegral.sqrtSqSubOne (z ε)).im) * Real.cosh t := by
-        rw [hwim]; linear_combination ε*hσ2
-      rw [e]; nlinarith
-    have hwn : Real.sin θ/2 * Real.cosh t ≤ ‖w‖ := by
-      have h1' : σ * w.im ≤ |w.im| := by
-        rcases hσ with rfl | rfl
-        · simpa using le_abs_self w.im
-        · simpa using neg_le_abs w.im
-      linarith [abs_im_le_norm w]
-    have hW : κ * W3 t ≤ ‖w‖ := by
-      refine le_trans ?_ hwn
-      simp only [κ, W3]
-      rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-      have : 3 + ρ*Real.cosh t ≤ (3+ρ)*Real.cosh t := by nlinarith
-      have hs2 : 0 ≤ Real.sin θ/2 := by positivity
-      nlinarith [mul_le_mul_of_nonneg_left this hs2]
-    have hw0 : w ≠ 0 := by
-      intro h; rw [h, norm_zero] at hW; have := hW3pos t; nlinarith
-    have e : F ε t = c*legendreBranchPower μ (z ε)*((Real.sinh t:ℂ)^(2*μ) * (1/w^a)) := by
-      simp only [F, c, w, ExteriorIntegral.sqrtSqSubOne]; ring
-    rw [e, norm_mul, norm_mul, norm_mul]
-    have hpow : ‖w‖^(-a.re) ≤ (κ * W3 t)^(-a.re) :=
-      Real.rpow_le_rpow_of_nonpos (by have := hW3pos t; positivity) hW (by linarith)
-    rw [Real.mul_rpow hκ0.le (hW3pos t).le] at hpow
-    have hinv := BoundaryIntegral.norm_recip_cpow_le (a := a) hw0
-    calc ‖c‖ * ‖legendreBranchPower μ (z ε)‖ * (‖(Real.sinh t:ℂ)^(2*μ)‖ * ‖1/w^a‖)
-        ≤ ‖c‖ * (‖P‖+1) * (‖(Real.sinh t:ℂ)^(2*μ)‖ *
-          (Real.exp (π*|a.im|) * (κ^(-a.re) * (W3 t)^(-a.re)))) := by
-          gcongr
-          exact hinv.trans (mul_le_mul_of_nonneg_left hpow (by positivity))
-      _ = B t := by simp only [B]; ring
+    have e : F ε t = c * legendreBranchPower μ (z ε) * ((Real.sinh t:ℂ)^(2*μ) *
+        (1 / (z ε + ExteriorIntegral.sqrtSqSubOne (z ε) * Real.cosh t)^a)) := by
+      simp only [F, c, ExteriorIntegral.sqrtSqSubOne]; ring
+    rw [e]
+    exact BoundaryIntegral.side_integrand_norm_le hσ hs hρ0 ha e3 (by simp [z]) e1 e2
   have hlim_pt : ∀ t : ℝ,
       Tendsto (fun ε => F ε t) (𝓝[>] (0:ℝ)) (𝓝 (BoundaryIntegral.sideKernel ν μ σ θ t)) := by
     intro t
-    have hw : Tendsto (fun ε => z ε + ExteriorIntegral.sqrtSqSubOne (z ε) *
-        Real.cosh t) (𝓝[>] (0:ℝ))
-        (𝓝 ((x:ℂ) + (σ:ℂ)*I*(Real.sin θ:ℂ)*Real.cosh t)) := hpath.add (hroot.mul_const _)
     have hσ0 : σ ≠ 0 := by rcases hσ with rfl | rfl <;> norm_num
     have hmem : (x:ℂ) + (σ:ℂ)*I*(Real.sin θ:ℂ)*Real.cosh t ∈ slitPlane := by
       refine mem_slitPlane_iff.mpr (Or.inr ?_)
       have : ((x:ℂ) + (σ:ℂ)*I*(Real.sin θ:ℂ)*Real.cosh t).im = σ*Real.sin θ*Real.cosh t := by
         simp [sin_ofReal_re, cosh_ofReal_re]
       rw [this]; have := Real.cosh_pos t; positivity
-    have hpw := (continuousAt_cpow_const (b := a) hmem).tendsto.comp hw
-    have hne : ((x:ℂ) + (σ:ℂ)*I*(Real.sin θ:ℂ)*Real.cosh t)^a ≠ 0 := by
-      rw [cpow_def_of_ne_zero (slitPlane_ne_zero hmem)]; exact exp_ne_zero _
-    have h := ((hbp.const_mul (Real.sqrt π:ℂ)).div_const D).mul
-      ((tendsto_const_nhds (x := ((Real.sinh t:ℂ)^(2*μ)))).div hpw hne)
-    exact h
+    exact BoundaryIntegral.side_tendsto_pointwise hpath hroot hbp (Real.cosh t) hmem
   have hmeas' : ∀ ε, AEStronglyMeasurable (F ε) (volume.restrict (Ioi 0)) :=
     fun ε => by
       have : Measurable (F ε) := by simp only [F]; fun_prop

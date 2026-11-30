@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.PartialFractions
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.Complex.IntegerCompl
+public import Mathlib.NumberTheory.Bernoulli
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.PartialFractions
+import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 
 /-!
 # Bernoulli numbers in the Taylor series of `cot`, `tan`, `z/sin z` and `z/(eᶻ-1)`
@@ -32,7 +35,7 @@ gives the convergent Taylor series of the cotangent and, from it, of `tan`, `z/s
   (DLMF 24.2.1, Duverney (2.46)), from the cotangent at `iz/(2π)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Real Topology Nat

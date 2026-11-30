@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Basic.ShiftedFactorials
-public import Mathlib.Algebra.Polynomial.Roots
+public import DLMF.QSeries.Basic.Pochhammer
+import Mathlib.Algebra.Polynomial.Roots
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Laurent-polynomial continuation for terminating q-Clausen sums
@@ -28,6 +29,10 @@ namespace DLMF.QHypergeometric.ClausenLaurentPolynomial
 def pairPolynomial (β q : ℂ) (k : ℕ) : Polynomial ℂ :=
   ∏ j ∈ range k, (X - C (β * q ^ j)) * (1 - C (β * q ^ j) * X)
 
+/-- The defining formula of `pairPolynomial`. -/
+theorem pairPolynomial_def (β q : ℂ) (k : ℕ) :
+    pairPolynomial β q k = ∏ j ∈ range k, (X - C (β * q ^ j)) * (1 - C (β * q ^ j) * X) := rfl
+
 /-- Evaluation of the paired polynomial recovers its two shifted factorials. -/
 lemma eval_pairPolynomial {z : ℂ} (hz : z ≠ 0) (β q : ℂ) (k : ℕ) :
     (pairPolynomial β q k).eval z =
@@ -43,6 +48,10 @@ lemma eval_pairPolynomial {z : ℂ} (hz : z ≠ 0) (β q : ℂ) (k : ℕ) :
 @[expose]
 def sumPolynomial (β q : ℂ) (n : ℕ) (w : ℕ → ℂ) : Polynomial ℂ :=
   ∑ k ∈ range (n + 1), C (w k) * X ^ (n - k) * pairPolynomial β q k
+
+/-- The defining formula of `sumPolynomial`. -/
+theorem sumPolynomial_def (β q : ℂ) (n : ℕ) (w : ℕ → ℂ) :
+    sumPolynomial β q n w = ∑ k ∈ range (n + 1), C (w k) * X ^ (n - k) * pairPolynomial β q k := rfl
 
 /-- Evaluation of the cleared finite Laurent sum. -/
 lemma eval_sumPolynomial {z : ℂ} (hz : z ≠ 0) (β q : ℂ) (n : ℕ) (w : ℕ → ℂ) :

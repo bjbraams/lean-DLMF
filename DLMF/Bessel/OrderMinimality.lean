@@ -5,13 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.LargeOrder
-public import DLMF.Bessel.SecondKind
+import DLMF.Bessel.LargeOrder
 public import DLMFMathlib.Analysis.SpecificLimits.SecondOrderRecurrence
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.Bessel.Elementary
-import DLMF.Bessel.CylinderMagnitude
 import DLMF.Bessel.Basic.AnalyticFamilies
 import DLMFMathlib.Analysis.SpecificLimits.AffineRecurrence
+import DLMF.Bessel.CylinderMagnitude.Bounds
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Minimal solutions and stable recurrence directions
@@ -98,8 +101,7 @@ theorem Real.tendsto_natCast_succ_mul_norm_besselI_nat_succ {x : ℝ} (hx : 0 < 
   field_simp [hn, Nat.cast_ne_zero.mpr n.factorial_ne_zero]
   ring
 
-/-- The consecutive-order `J` ratio, Temme §13.3, Example 1, pp. 338–339,
-synopsis TEM-13-04. -/
+/-- The consecutive-order `J` ratio, Temme §13.3, Example 1, pp. 338–339. -/
 theorem tendsto_order_mul_besselJ_ratio {z : ℂ} (hz : z ≠ 0) :
     Tendsto (fun n : ℕ => (n : ℂ) * besselJ (n + 1) z / besselJ n z)
       atTop (𝓝 (z / 2)) := by
@@ -196,7 +198,7 @@ theorem tendsto_besselJ_nat_mul_besselY_nat_succ {z : ℂ} (hz : z ≠ 0) :
       (𝓝 (-2 / ((Real.pi : ℂ) * z)))) hrec'
   simpa only [J, Y, Nat.cast_add, Nat.cast_one, smul_eq_mul] using h
 
-/-- The consecutive-order `Y` ratio, Temme §13.3, Example 1, synopsis TEM-13-04. -/
+/-- The consecutive-order `Y` ratio, Temme §13.3, Example 1. -/
 theorem tendsto_besselY_order_ratio_div {z : ℂ} (hz : z ≠ 0) :
     Tendsto (fun n : ℕ => besselY (n + 1) z / besselY n z / n)
       atTop (𝓝 (2 / z)) := by
@@ -246,7 +248,7 @@ theorem tendsto_besselY_order_ratio_div {z : ℂ} (hz : z ≠ 0) :
     show (2 : ℂ) = 1 + 1 by norm_num, add_assoc] using hlim'
 
 /-- First-kind Bessel functions are minimal in the order recurrence,
-Temme §13.3, Example 1, synopsis TEM-13-04. -/
+Temme §13.3, Example 1. -/
 theorem tendsto_besselJ_div_besselY_order {z : ℂ} (hz : z ≠ 0) :
     Tendsto (fun n : ℕ => besselJ n z / besselY n z) atTop (𝓝 0) := by
   have hJ := tendsto_besselJ_nat_order_zero z
@@ -264,7 +266,7 @@ theorem tendsto_besselJ_div_besselY_order {z : ℂ} (hz : z ≠ 0) :
   push_cast
   field_simp
 
-/-- The consecutive-order `I` ratio, Temme §13.3, Example 1, synopsis TEM-13-04. -/
+/-- The consecutive-order `I` ratio, Temme §13.3, Example 1. -/
 theorem tendsto_order_mul_besselI_ratio {x : ℝ} (hx : 0 < x) :
     Tendsto (fun n : ℕ => (n : ℂ) * besselI (n + 1) x / besselI n x)
       atTop (𝓝 (x / 2 : ℂ)) := by
@@ -290,7 +292,7 @@ theorem tendsto_order_mul_besselI_ratio {x : ℝ} (hx : 0 < x) :
         besselJ n (I * x) := mul_div_mul_left _ _ hp
     _ = _ := by simp only [Nat.cast_add, Nat.cast_one]; ring
 
-/-- The consecutive-order `K` ratio, Temme §13.3, Example 1, synopsis TEM-13-04. -/
+/-- The consecutive-order `K` ratio, Temme §13.3, Example 1. -/
 theorem tendsto_besselK_order_ratio_div {x : ℝ} (hx : 0 < x) :
     Tendsto (fun n : ℕ => besselK (n + 1) x / besselK n x / n)
       atTop (𝓝 (2 / x : ℂ)) := by
@@ -345,7 +347,7 @@ theorem tendsto_besselK_order_ratio_div {x : ℝ} (hx : 0 < x) :
   exact congrArg (fun t : ℝ => (t : ℂ)) heqR
 
 /-- The modified first kind is minimal against the signed modified second kind,
-Temme §13.3, Example 1, synopsis TEM-13-04. -/
+Temme §13.3, Example 1. -/
 theorem tendsto_besselI_div_signed_besselK_order {x : ℝ} (hx : 0 < x) :
     Tendsto (fun n : ℕ => besselI n x / ((-1 : ℂ) ^ n * besselK n x))
       atTop (𝓝 0) := by
@@ -370,7 +372,7 @@ theorem tendsto_besselI_div_signed_besselK_order {x : ℝ} (hx : 0 < x) :
   exact div_le_div_of_nonneg_left (norm_nonneg _) hpos (hk n)
 
 /-- The Bessel normalization makes Miller backward recursion converge,
-Temme (13.14), synopsis TEM-13-11. -/
+Temme (13.14). -/
 theorem tendsto_miller_besselI {x : ℝ} (hx : 0 < x) (n : ℕ) :
     Tendsto (fun N : ℕ => Complex.SecondOrderRecurrence.millerApproximation
       (fun k => besselI k x) (fun k => (-1 : ℂ) ^ k * besselK k x)

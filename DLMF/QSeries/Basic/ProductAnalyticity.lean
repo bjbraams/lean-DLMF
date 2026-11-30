@@ -5,16 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic.PochhammerProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import DLMF.QSeries.Basic.Pochhammer
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
-import Mathlib.Analysis.Analytic.Uniqueness
-import Mathlib.Analysis.Normed.Module.Connected
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Tactic
 
 /-!
 # Analyticity and conjugation of infinite shifted factorials
@@ -46,8 +44,7 @@ open Complex Finset Filter
 open scoped Topology
 namespace DLMF.QSeries
 /-- The shifted-factorial products converge locally uniformly in their parameter.
-Andrews–Askey–Roy, *Special Functions*, §10.1, pp. 481–485
-(synopsis AAR-10.1–10.2.4). -/
+Andrews–Askey–Roy, *Special Functions*, §10.1, pp. 481–485. -/
 theorem tendstoLocallyUniformly_qPochhammer {q : ℂ} (hq : ‖q‖ < 1) :
     TendstoLocallyUniformly (fun N : ℕ => fun a : ℂ => qPochhammer a q N)
       (fun a : ℂ => qPochhammerInf a q) Filter.atTop := by
@@ -87,8 +84,7 @@ theorem differentiable_qPochhammerInf_left {q : ℂ} (hq : ‖q‖ < 1) :
   exact this.differentiableAt (hopen.mem_nhds (by simp [R]))
 
 /-- The infinite shifted factorial is entire in its first parameter.
-Andrews–Askey–Roy, *Special Functions*, §10.1, pp. 481–485
-(synopsis AAR-10.1–10.2.4). -/
+Andrews–Askey–Roy, *Special Functions*, §10.1, pp. 481–485. -/
 theorem analyticOnNhd_qPochhammerInf {q : ℂ} (hq : ‖q‖ < 1) :
     AnalyticOnNhd ℂ (fun a : ℂ => qPochhammerInf a q) Set.univ := by
   intro a _

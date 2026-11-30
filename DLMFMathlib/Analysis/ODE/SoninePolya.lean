@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-!
 # The Sonine–Pólya theorem
@@ -42,6 +43,11 @@ variable {k φ y y' d : ℝ → ℝ} {a b : ℝ}
 /-- Sonine's function `y² + (k y')² / (k φ)` for the equation `(k y')' + φ y = 0`. -/
 noncomputable def sonineFunction (k φ y y' : ℝ → ℝ) (x : ℝ) : ℝ :=
   y x ^ 2 + (k x * y' x) ^ 2 / (k x * φ x)
+
+/-- The defining formula of `sonineFunction`. -/
+theorem sonineFunction_def (k φ y y' : ℝ → ℝ) (x : ℝ) :
+    sonineFunction k φ y y' x = y x ^ 2 + (k x * y' x) ^ 2 / (k x * φ x) := by
+  unfold sonineFunction; rfl
 
 /-- At `x`, the function `(sonineFunction k φ y y')` has derivative `(-((k x * y' x) ^ 2 * dx / (k
 x * φ x) ^ 2))`. -/
@@ -100,14 +106,12 @@ theorem monotoneOn_sonineFunction
     exact neg_nonpos.mpr
       (div_nonneg (mul_nonneg (sq_nonneg _) (neg_nonneg.mpr (hd x hx))) (sq_nonneg _))
 
-/-- Estimate under the stated parameter and domain assumptions: `y x ^ 2 ≤ sonineFunction k φ y y'
-x`. -/
+/-- Where `k` and `φ` are positive, the Sonine function dominates `y²`. -/
 theorem sq_le_sonineFunction {x : ℝ} (hk : 0 < k x) (hφ : 0 < φ x) :
     y x ^ 2 ≤ sonineFunction k φ y y' x :=
   le_add_of_nonneg_right (div_nonneg (sq_nonneg _) (mul_pos hk hφ).le)
 
-/-- Identity under the stated parameter and domain assumptions: `sonineFunction k φ y y' x = y x ^
-2`. -/
+/-- At a critical point of `y`, the Sonine function equals `y²`. -/
 theorem sonineFunction_of_deriv_eq_zero {x : ℝ} (h : y' x = 0) :
     sonineFunction k φ y y' x = y x ^ 2 := by
   simp [sonineFunction, h]

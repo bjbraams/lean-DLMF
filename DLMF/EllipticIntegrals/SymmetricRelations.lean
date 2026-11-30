@@ -3,7 +3,7 @@ Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
-module
+module -- shake: keep-all
 
 public import DLMF.EllipticIntegrals.SymmetricRelations.LegendreAndBulirsch
 public import DLMF.EllipticIntegrals.SymmetricRelations.SpecialFunctionConnections
@@ -19,7 +19,7 @@ elliptic functions (§19.25(vi)) and the Gauss hypergeometric function (§19.25(
 ## Main definitions
 
 * `jacobiLetterNumerator`: the Glaisher numerator `p(u, k)` for `p ∈ {s, c, d, n}`.
-* `jacobiDeltam`: `Δ(p, q) = ps²(u, k) - qs²(u, k)` (DLMF 19.25.28).
+* `jacobiSquareDifference`: `Δ(p, q) = ps²(u, k) - qs²(u, k)` (DLMF 19.25.28).
 * `weierstrassSigmaAtIndex`: the functions `σ_j(z)` (DLMF 19.25.41).
 
 ## Main results
@@ -44,10 +44,12 @@ elliptic functions (§19.25(vi)) and the Gauss hypergeometric function (§19.25(
   `bulirschEl2_eq_symmetricElliptic`, `bulirschEl3_eq_symmetricElliptic`: Bulirsch's integrals (DLMF
   19.25.19–19.25.22).
 * `sqrt_mul_symmetricEllipticRF_eq_incompleteEllipticF`,
-  `sqrt_mul_symmetricEllipticRF_eq_incompleteEllipticF'`, `symmetricEllipticRD_eq_incEllInt`,
-  `symmetricEllipticRJ_eq_incEllInt`, `symmetricEllipticRG_eq_incEllInt`: symmetric integrals as
-  Legendre integrals (DLMF 19.25.23–19.25.27).
-* `jacobiDeltam_swap`, `jacobiDeltam_values`, `jacobiAmOfParameter_eq_symmetricEllipticRC`,
+  `sqrt_mul_symmetricEllipticRF_eq_incompleteEllipticF'`,
+  `symmetricEllipticRD_eq_incompleteElliptic`, `symmetricEllipticRJ_eq_incompleteElliptic`,
+  `symmetricEllipticRG_eq_incompleteElliptic`: symmetric integrals as Legendre integrals
+  (DLMF 19.25.23–19.25.27).
+* `jacobiSquareDifference_swap`, `jacobiSquareDifference_values`,
+  `jacobiAmOfParameter_eq_symmetricEllipticRC`,
   `jacobiAmOfParameter_eq_symmetricEllipticRC'`, `eq_symmetricEllipticRF_jacobi`: Jacobian elliptic
   functions (DLMF 19.25.28–19.25.31); the inverse functions (DLMF 19.25.32–19.25.34) are in
   `DLMF.EllipticIntegrals.SymmetricInverseJacobi`.

@@ -5,14 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.ExponentialIntegral
-public import DLMF.IncompleteGamma.Representations.LowerBarnes
+public import DLMF.Confluent.Basic.ExponentialIntegrals
+import DLMF.IncompleteGamma.Representations.LowerBarnes
+import DLMF.Confluent.Integrals.Stieltjes
+import DLMFMathlib.Analysis.Complex.StieltjesTransform
 
 /-!
 # Stieltjes representation on the principal cut plane
 
 Olver, *Asymptotics and Special Functions*, Chapter 2, Exercises 3.5–3.6,
-p. 43, synopsis O-2.09. The order may be any complex number of positive real part.
+p. 43. The order may be any complex number of positive real part.
 -/
 
 public noncomputable section
@@ -22,7 +24,7 @@ open Complex MeasureTheory Set
 namespace DLMF.Confluent
 
 /-- The Stieltjes representation of `E_p` extends to the entire principal cut plane.
-Olver, Chapter 2, Exercises 3.5–3.6, synopsis O-2.09; integer orders give the
+Olver, Chapter 2, Exercises 3.5–3.6; integer orders give the
 factorial denominator in the source. -/
 theorem expIntegralE_eq_stieltjes_integral_slitPlane {p z : ℂ}
     (hp : 0 < p.re) (hz : z ∈ slitPlane) :
@@ -32,7 +34,7 @@ theorem expIntegralE_eq_stieltjes_integral_slitPlane {p z : ℂ}
   have hg : IntegrableOn (fun t : ℝ => exp (-t) * (t : ℂ) ^ (p - 1)) (Ioi 0) := by
     simpa only [Complex.ofReal_exp, Complex.ofReal_neg] using
       Complex.GammaIntegral_convergent hp
-  obtain ⟨δ, hδ, hδb⟩ := exists_forall_le_norm_add_of_mem_slitPlane hz
+  obtain ⟨δ, hδ, hδb⟩ := Complex.exists_forall_le_norm_add_of_mem_slitPlane hz
   have hi : IntegrableOn (fun t : ℝ => exp (-t) * (t : ℂ) ^ (p - 1) / (z + t))
       (Ioi 0) := by
     apply (hg.norm.div_const δ).mono'

@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.QFamilies.BasicIdentities
+public import DLMF.OrthogonalPolynomials.Basic.QFamilies
+public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 import DLMF.OrthogonalPolynomials.AskeyWilsonAsymptotics
+import DLMF.OrthogonalPolynomials.GegenbauerSeries
+import DLMF.OrthogonalPolynomials.Explicit
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Classical limits, difference equation and asymptotics of q-orthogonal polynomials
@@ -101,7 +109,7 @@ theorem tendsto_qPochhammer_rpow_div (t : ℝ) (k : ℕ) :
     field_simp
 
 /-- `q^a q^b = q^{a+b}` for real `q > 0`, after casting to `ℂ`. -/
-lemma ofReal_rpow_eq_cpow_aux {q : ℝ} (hq : 0 < q) (a b : ℝ) :
+lemma ofReal_rpow_mul_ofReal_rpow {q : ℝ} (hq : 0 < q) (a b : ℝ) :
     ((q ^ a : ℝ) : ℂ) * ((q ^ b : ℝ) : ℂ) = ((q ^ (a + b) : ℝ) : ℂ) := by
   rw [Real.rpow_add hq]; push_cast; ring
 
@@ -294,10 +302,10 @@ theorem qHahn_limit_hahn {α β : ℝ} (hα : -1 < α) {N n : ℕ} (hn : n ≤ N
     rw [ofReal_recip_pow_eq_rpow hq0, ofReal_recip_pow_eq_rpow hq0,
       show (Real.rpow q α : ℂ) * (Real.rpow q β : ℂ) * (q : ℂ) ^ (n + 1)
       = ((q ^ (α + β + (n + 1 : ℕ)) : ℝ) : ℂ) by
-        rw [ofReal_pow_eq_rpow, Real.rpow_eq_pow, Real.rpow_eq_pow, ofReal_rpow_eq_cpow_aux hq0,
-          ofReal_rpow_eq_cpow_aux hq0],
+        rw [ofReal_pow_eq_rpow, Real.rpow_eq_pow, Real.rpow_eq_pow, ofReal_rpow_mul_ofReal_rpow hq0,
+          ofReal_rpow_mul_ofReal_rpow hq0],
       show (Real.rpow q α : ℂ) * (q : ℂ) = ((q ^ (α + 1) : ℝ) : ℂ) by
-        rw [Real.rpow_eq_pow, ← ofReal_rpow_eq_cpow_aux hq0, Real.rpow_one],
+        rw [Real.rpow_eq_pow, ← ofReal_rpow_mul_ofReal_rpow hq0, Real.rpow_one],
       show qPochhammer (q : ℂ) (q : ℂ) k =
         qPochhammer ((q ^ (1 : ℝ) : ℝ) : ℂ) (q : ℂ) k by rw [Real.rpow_one]]
     simp only [Pi.div_apply, Real.rpow_eq_pow]
@@ -347,10 +355,10 @@ theorem littleQJacobi_limit_jacobi {α β : ℝ} (hα : -1 < α) (n : ℕ) (x : 
     rw [ofReal_recip_pow_eq_rpow hq, show (Real.rpow q α : ℂ) * (Real.rpow q β : ℂ) *
         (q : ℂ) ^ (n + 1)
       = ((q ^ (α + β + (n + 1 : ℕ)) : ℝ) : ℂ) by
-        rw [ofReal_pow_eq_rpow, Real.rpow_eq_pow, Real.rpow_eq_pow, ofReal_rpow_eq_cpow_aux hq,
-          ofReal_rpow_eq_cpow_aux hq],
+        rw [ofReal_pow_eq_rpow, Real.rpow_eq_pow, Real.rpow_eq_pow, ofReal_rpow_mul_ofReal_rpow hq,
+          ofReal_rpow_mul_ofReal_rpow hq],
       show (Real.rpow q α : ℂ) * (q : ℂ) = ((q ^ (α + 1) : ℝ) : ℂ) by
-        rw [Real.rpow_eq_pow, ← ofReal_rpow_eq_cpow_aux hq, Real.rpow_one]]
+        rw [Real.rpow_eq_pow, ← ofReal_rpow_mul_ofReal_rpow hq, Real.rpow_one]]
     conv_rhs => rw [show (q : ℂ) = ((q ^ (1 : ℝ) : ℝ) : ℂ) by rw [Real.rpow_one]]
     norm_num
 
@@ -391,7 +399,7 @@ theorem littleQLaguerre_limit_laguerrePolynomialL {α : ℝ} (hα : -1 < α) (n 
       List.length_cons, List.length_nil, mul_zero, zero_mul, qPochhammer_zero_param]
     rw [ofReal_recip_pow_eq_rpow hq,
       show (Real.rpow q α : ℂ) * (q : ℂ) = ((q ^ (α + 1) : ℝ) : ℂ) by
-        rw [Real.rpow_eq_pow, ← ofReal_rpow_eq_cpow_aux hq, Real.rpow_one]]
+        rw [Real.rpow_eq_pow, ← ofReal_rpow_mul_ofReal_rpow hq, Real.rpow_one]]
     conv_rhs => rw [show (q : ℂ) = ((q ^ (1 : ℝ) : ℝ) : ℂ) by rw [Real.rpow_one]]
     simp only [Pi.div_apply]
     norm_num
@@ -513,8 +521,8 @@ theorem askeyWilson_limit_wilson {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc :
       rw [← pow_mul, ← pow_mul, ← pow_add]; congr 1; omega
     have cv2 : ∀ u v : ℝ, ((Real.rpow q u : ℝ) : ℂ) * ((Real.rpow q v : ℝ) : ℂ) * (q : ℂ) ^ k =
         ((q ^ (u + v + k) : ℝ) : ℂ) := fun u v => by
-      rw [ofReal_pow_eq_rpow, Real.rpow_eq_pow, Real.rpow_eq_pow, ofReal_rpow_eq_cpow_aux hq0,
-        ofReal_rpow_eq_cpow_aux hq0]
+      rw [ofReal_pow_eq_rpow, Real.rpow_eq_pow, Real.rpow_eq_pow, ofReal_rpow_mul_ofReal_rpow hq0,
+        ofReal_rpow_mul_ofReal_rpow hq0]
     have cv4 : ((Real.rpow q a : ℝ) : ℂ) * ((Real.rpow q b : ℝ) : ℂ) * ((Real.rpow q c : ℝ) : ℂ) *
         ((Real.rpow q d : ℝ) : ℂ) * (q : ℂ) ^ ((n : ℤ) - 1) =
         ((q ^ (a + b + c + d + ((n : ℝ) - 1)) : ℝ) : ℂ) := by
@@ -522,8 +530,9 @@ theorem askeyWilson_limit_wilson {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc :
         rw [show ((n : ℝ) - 1) = (((n : ℤ) - 1 : ℤ) : ℝ) by push_cast; ring, Real.rpow_intCast]
         push_cast; ring
       rw [this, Real.rpow_eq_pow, Real.rpow_eq_pow, Real.rpow_eq_pow, Real.rpow_eq_pow,
-        ofReal_rpow_eq_cpow_aux hq0, ofReal_rpow_eq_cpow_aux hq0, ofReal_rpow_eq_cpow_aux hq0,
-        ofReal_rpow_eq_cpow_aux hq0]
+        ofReal_rpow_mul_ofReal_rpow hq0, ofReal_rpow_mul_ofReal_rpow hq0,
+            ofReal_rpow_mul_ofReal_rpow hq0,
+        ofReal_rpow_mul_ofReal_rpow hq0]
     rw [cv2 a b, cv2 a c, cv2 a d, cv4, ofReal_recip_pow_eq_rpow hq0,
       show qPochhammer (q : ℂ) (q : ℂ) k = qPochhammer ((q ^ (1 : ℝ) : ℝ) : ℂ) (q : ℂ) k by
         rw [Real.rpow_one], e3]
@@ -678,6 +687,11 @@ theorem discreteQHermiteII_limit_hermite (n : ℕ) (x : ℂ) :
 def askeyWilsonDifferenceCoefficient (a b c d q z : ℂ) : ℂ :=
   (1 - a * z) * (1 - b * z) * (1 - c * z) * (1 - d * z) / ((1 - z ^ 2) * (1 - q * z ^ 2))
 
+/-- `askeyWilsonDifferenceCoefficient` unfolds to its defining formula. -/
+theorem askeyWilsonDifferenceCoefficient_def (a b c d q z : ℂ) :
+    askeyWilsonDifferenceCoefficient a b c d q z =
+      (1 - a * z) * (1 - b * z) * (1 - c * z) * (1 - d * z) / ((1 - z ^ 2) * (1 - q * z ^ 2)) := rfl
+
 /-- The Askey–Wilson operator is triangular on the paired q-Pochhammer basis. -/
 private lemma askeyWilson_basis_step {a b c d q z : ℂ} (hq : q ≠ 0) (hz : z ≠ 0)
     (hz1 : z^2 ≠ 1) (hzq : q*z^2 ≠ 1) (hzqi : q*z⁻¹^2 ≠ 1) (k : ℕ) :
@@ -769,8 +783,10 @@ private lemma askeyWilson_basis_step {a b c d q z : ℂ} (hq : q ≠ 0) (hz : z 
   field_simp [hq,hz,hz2,hzInv]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `askeyWilsonDifferenceCoefficient
-a b c d q z * (askeyWilsonLaurent a b c d q n (q * z) - askeyWilsonLaurent a b c d q n z) +
+/-- The `q`-difference equation of the Askey–Wilson polynomials, for `q ≠ 0`, `‖q‖ < 1`, `‖a * b‖ <
+1`, `‖a * c‖ < 1`, `‖a * d‖ < 1`, `z ≠ 0`, `z ^ 2 ≠ 1`, `q * z ^ 2 ≠ 1` and `q * z⁻¹ ^ 2 ≠ 1`
+(DLMF §18.28, after (18.28.6)): `askeyWilsonDifferenceCoefficient a b c d q z *
+(askeyWilsonLaurent a b c d q n (q * z) - askeyWilsonLaurent a b c d q n z) +
 askeyWilsonDifferenceCoefficient a b c d q z⁻¹ * (askeyWilsonLaurent a b c d q n (z / q) -
 askeyWilsonLaurent a b c d q n z) = (q⁻¹ ^ n - 1) * (1 - a * b * c * d * q ^ ((n : ℤ) - 1)) *
 askeyWilsonLaurent a b c d q n z`. -/
@@ -878,6 +894,12 @@ theorem askeyWilson_difference_equation {a b c d q : ℂ} (hq0 : q ≠ 0) (hq : 
 def askeyWilsonAsymptoticCoefficient (a b c d q z : ℂ) : ℂ :=
   qPochhammerInf (a / z) q * qPochhammerInf (b / z) q *
     qPochhammerInf (c / z) q * qPochhammerInf (d / z) q / qPochhammerInf (z⁻¹ ^ 2) q
+
+/-- `askeyWilsonAsymptoticCoefficient` unfolds to its defining formula. -/
+theorem askeyWilsonAsymptoticCoefficient_def (a b c d q z : ℂ) :
+    askeyWilsonAsymptoticCoefficient a b c d q z =
+      qPochhammerInf (a / z) q * qPochhammerInf (b / z) q *
+          qPochhammerInf (c / z) q * qPochhammerInf (d / z) q / qPochhammerInf (z⁻¹ ^ 2) q := rfl
 
 /-- The map `(fun n : ℕ => askeyWilson a b c d q n (Real.cos θ) - (exp (I * n * θ) *
 askeyWilsonAsymptoticCoefficient a b c d q (exp (I * θ)) + exp (-I * n * θ) *

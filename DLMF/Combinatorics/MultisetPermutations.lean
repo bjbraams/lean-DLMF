@@ -6,11 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.Basic.Permutations
-public import DLMF.Combinatorics.Permutations
-public import DLMF.QSeries.QBinomial
-public import Mathlib.GroupTheory.Perm.DomMulAct
+public import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.GroupTheory.Perm.DomMulAct
 import DLMF.Combinatorics.MultisetPermutations.Inversions
 import DLMF.Combinatorics.MultisetPermutations.MajorIndex
+import DLMFMathlib.Combinatorics.Surjections
+import TauCeti.Data.Fintype.Fiber
 
 /-!
 # Multiset permutations
@@ -74,7 +75,7 @@ theorem card_multisetPermutations {m : ℕ} (a : Fin m → ℕ) :
       split_ifs <;> simp_all]
     rw [← Finset.sum_eq_multiset_sum, Finset.sum_ite_eq' univ j]
     simp
-  obtain ⟨w0, hw0⟩ := Multiset.exists_map_univ_eq (n := N) s hs
+  obtain ⟨w0, hw0⟩ := Multiset.exists_map_univ_eq s (hs.trans (Fintype.card_fin N).symm)
   have hw0c : ∀ j, #{i | w0 i = j} = a j := fun j => by rw [← Multiset.count_map_univ, hw0, hcs]
   have hmem : ∀ w : Fin N → Fin m, w ∈ multisetPermutations a ↔
       univ.val.map w0 = univ.val.map w := by

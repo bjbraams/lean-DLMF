@@ -6,9 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Basic.Hurwitz
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import DLMFMathlib.Analysis.Complex.BivariateCalculus
-public import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMFMathlib.Analysis.Complex.BivariateCalculus
+import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Joint holomorphy of the Hurwitz zeta function
@@ -17,6 +18,15 @@ The Euler–Maclaurin continuation `ζ(s, a)` is jointly holomorphic for `s ≠ 
 `Re a > 0`. Its derivative in the parameter is `-s ζ(s+1, a)` (DLMF 25.11.17).
 Joint holomorphy also gives analyticity and continuity of its order derivatives, using
 TauCeti’s finite-dimensional Cauchy integral theorem.
+
+## Main results
+
+* `differentiableAt_hurwitzZetaComplex_of_add_natCast_ne_zero'`: holomorphy in `s ≠ 1`.
+* `hasDerivAt_hurwitzZetaComplex_param'`: `∂ζ(s, a)/∂a = -s ζ(s+1, a)` (DLMF 25.11.17).
+* `continuousAt_hurwitzZetaComplex_joint`, `analyticAt_hurwitzZetaComplex_joint`: joint
+  continuity and analyticity for `s ≠ 1`, `Re a > 0`.
+* `analyticAt_deriv_hurwitzZetaComplex_joint`, `hasDerivAt_deriv_hurwitzZetaComplex_param`: the
+  order derivative and its derivative in `a`.
 -/
 
 public section
@@ -41,8 +51,7 @@ private lemma hasDerivAt_add_cpow {w c : ℂ} (n : ℂ) (h : w + n ∈ slitPlane
     HasDerivAt (fun x => (x + n) ^ c) (c * (w + n) ^ (c - 1)) w := by
   simpa using ((hasDerivAt_id w).add_const n).cpow_const (c := c) h
 
-/-- Identity under the stated parameter and domain assumptions:
-`eulerMaclaurinCoeff s k * (-s - (2 * k + 1)) = -s * eulerMaclaurinCoeff (s + 1) k`. -/
+/-- The Euler–Maclaurin coefficients satisfy `c_k(s) (-s - 2k - 1) = -s c_k(s + 1)`. -/
 private lemma eulerMaclaurinCoeff_mul_eq (s : ℂ) (k : ℕ) :
     eulerMaclaurinCoeff s k * (-s - (2 * k + 1)) = -s * eulerMaclaurinCoeff (s + 1) k := by
   have h : pochhammer s (2 * k + 1 + 1) = s * pochhammer (s + 1) (2 * k + 1) := by
@@ -129,7 +138,7 @@ private lemma tendstoUniformlyOn_eulerMaclaurinSeq_param {s : ℂ} (a₀ : ℂ) 
   rw [hpre] at hU
   exact hU
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < a.re`. -/
+/-- The ball about `a₀` of radius `Re a₀ / 2` lies in the right half-plane. -/
 private lemma re_pos_of_mem_ball_half_re {a₀ a : ℂ} (ha₀ : 0 < a₀.re)
     (ha : a ∈ Metric.ball a₀ (a₀.re / 2)) :
     0 < a.re := by

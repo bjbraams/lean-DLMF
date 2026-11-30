@@ -5,12 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.BooleSummation
 public import DLMFMathlib.Analysis.EulerMaclaurin
 public import DLMFMathlib.NumberTheory.EulerPolynomials
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.NumberTheory.ZetaValues
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Bernoulli and Euler polynomials at complex arguments
@@ -112,11 +109,11 @@ theorem eulerPolyE_half (n : ℕ) : eulerPolyE n (1 / 2) = (eulerNumber n : ℂ)
   push_cast
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `bernoulliPolyB 0 x = 1`. -/
+/-- `B₀(x) = 1`. -/
 @[simp]
 theorem bernoulliPolyB_zero (x : ℂ) : bernoulliPolyB 0 x = 1 := by simp [bernoulliPolyB]
 
-/-- Identity under the stated parameter and domain assumptions: `eulerPolyE 0 x = 1`. -/
+/-- `E₀(x) = 1`. -/
 @[simp]
 theorem eulerPolyE_zero (x : ℂ) : eulerPolyE 0 x = 1 := by simp [eulerPolyE]
 

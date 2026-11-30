@@ -6,9 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.Analysis.Normed.Field.Lemmas
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Tactic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!

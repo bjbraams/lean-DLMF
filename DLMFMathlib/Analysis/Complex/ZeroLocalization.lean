@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Topology.MetricSpace.Contracting
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Localizing zeros of holomorphic functions near approximate zeros
@@ -38,7 +39,7 @@ Mathlib has no argument principle or Rouché theorem; for zero counting with mul
 * `Complex.ZeroLocalization.norm_exp_sub_one_ge`: `‖ζ‖ / 2 ≤ ‖exp ζ - 1‖` for `‖ζ‖ ≤ 1/2`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Metric Filter Asymptotics
 open scoped Topology NNReal

@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Elementary exponential bounds for trigonometric and hyperbolic functions
@@ -26,7 +25,7 @@ exponential, the hyperbolic cosine and the cosine.
   `Real.abs_lt_pi_div_two_of_cos_pos` on `(-3π/2, 3π/2)`.
 -/
 
-@[expose] public section
+public section
 open scoped Real
 
 namespace Complex

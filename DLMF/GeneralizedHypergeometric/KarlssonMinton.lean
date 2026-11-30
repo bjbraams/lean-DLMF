@@ -5,22 +5,27 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Basic
+public import DLMF.GeneralizedHypergeometric.Basic.ParametersAndSeries
 
 /-!
 # The finite classical Karlsson–Minton sum
 
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
-(7.73)–(7.93), in particular (7.80), pp. 7-15–7-17, synopsis RL-7.11.
+(7.73)–(7.93), in particular (7.80), pp. 7-15–7-17.
 Integral shifts have total weight `M`; all retained lower factors, rather
 than every possible lower factor, are required nonzero.
+
+## Main results
+
+* `generalizedHypergeometricTruncated_karlsson_minton`: The terminating classical Karlsson–Minton
+  evaluation, Rao–Lakshminarayanan (7.80)
 -/
 
 public noncomputable section
 namespace DLMF.Hypergeometric
 
 /-- The terminating classical Karlsson–Minton evaluation,
-Rao–Lakshminarayanan (7.80), synopsis RL-7.11. Empty parameter lists are allowed. -/
+Rao–Lakshminarayanan (7.80). Empty parameter lists are allowed. -/
 theorem generalizedHypergeometricTruncated_karlsson_minton {p : ℕ}
     (b : Fin p → ℂ) (m : Fin p → ℕ)
     (hreg : ∀ k ≤ ∑ i, m i, pochhammerProduct (parametersOfFin b) k ≠ 0) :

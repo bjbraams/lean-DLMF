@@ -5,13 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.CutPlane
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Hypergeometric.Basic.Pochhammer
 import DLMF.Hypergeometric.ConnectionFormulas
 import DLMFMathlib.Analysis.Complex.SlitDisc
 import DLMFMathlib.Analysis.Complex.LogLimits
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Tactic
+import DLMF.Hypergeometric.Solutions.Logarithmic
+import DLMF.Hypergeometric.Solutions.LogarithmicOperator
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # The zero-balanced logarithmic connection on the full slit disk
@@ -28,6 +33,12 @@ radius criterion.
 The proof reuses the proved logarithmic connection formula, the Gauss-coefficient radius
 criterion and the linear digamma bound in `Solutions.Logarithmic`. Mathlib’s star-convexity
 of the slit plane and its analytic identity theorem give continuation on the slit disk.
+
+## Main results
+
+* `hasSum_regularizedGaussHypergeometric_zero_balanced_one_sub`: The zero-balanced logarithmic
+  connection series converges on the entire principal slit disk, including exceptional lower
+  parameters
 -/
 
 public noncomputable section

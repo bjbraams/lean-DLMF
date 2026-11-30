@@ -5,12 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Lerch.HermiteBounds
-public import DLMF.Zeta.Lerch.HermiteInitial
-public import Mathlib.Analysis.Complex.Convex
-public import Mathlib.Analysis.Analytic.IsolatedZeros
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import DLMF.Zeta.Lerch.HermiteKernel
+public import DLMF.Zeta.Basic.Polylog
+import DLMF.Zeta.Lerch.HermiteBounds
+import DLMF.Zeta.Lerch.HermiteInitial
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import Mathlib.Analysis.Normed.Group.Tannery
+import DLMF.Zeta.Basic.LerchProperties
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Hermite's representation of Lerch's transcendent
@@ -19,6 +21,13 @@ The Gamma–Laplace identity continues to every complex order and then throughou
 left half-strip of logarithmic arguments. Absolute convergence extends it to the unit
 circle for `Re s > 1`. The ray integral is the limit of its finite interval integrals,
 as in DLMF 25.14.6.
+
+## Main results
+
+* `lerchPhi_exp_eq_of_real`, `lerchPhi_exp_eq_of_re_neg`, `lerchPhi_exp_eq_of_re_eq_zero`:
+  the Hermite representation of Lerch's transcendent on the negative real axis, the open left
+  half-strip and its imaginary boundary.
+* `tendsto_integral_hermite`: the finite-interval limiting form.
 -/
 
 public noncomputable section
@@ -94,9 +103,7 @@ theorem lerchPhi_exp_eq_of_re_neg {a w : ℂ} (ha : 0 < a.re) (hw0 : w.re < 0)
         2 * ∫ y in Ioi (0 : ℝ), kernel s a r y := by
     filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (-1 : ℝ) < 0))] with r hr
     exact lerchPhi_exp_eq_of_real ha hr s
-  have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (-1)) (𝓝[≠] ((-1 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin
-      (fun r hr => Complex.ofReal_injective.ne hr)
+  have ht := Complex.tendsto_ofReal_nhdsNE (-1)
   simpa only [Complex.ofReal_neg, Complex.ofReal_one] using
     (ht.frequently (p := fun v : ℂ => lerchPhi (exp v) s a = a ^ (-s) / 2 +
       (∫ x in Ioi (0 : ℝ), rayKernel s a v x) +

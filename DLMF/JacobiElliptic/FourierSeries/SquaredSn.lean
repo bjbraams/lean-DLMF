@@ -10,8 +10,9 @@ public import DLMF.Elliptic.Basic.Integrals
 import DLMF.JacobiElliptic.Related.EpsilonTheta
 import DLMF.Theta.Products.LogDerivativeFourier
 import DLMF.JacobiElliptic.EisensteinSeries
-import DLMF.JacobiElliptic.Addition.ThetaAndQuotients
 import DLMF.Theta.SeriesAndZeros
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
 
 /-!
 # Fourier series for the square of Jacobi's sine

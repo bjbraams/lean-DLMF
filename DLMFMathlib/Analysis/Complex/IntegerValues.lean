@@ -6,24 +6,25 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Entire functions with integer interpolation data
 
 The Hardy–Pólya, Gelfond and Selberg exponential-type criteria recalled in Andrews,
-Askey and Roy, *Special Functions*, §8.3, p. 410 (synopsis AAR-8.4.1–8.4.4).
+Askey and Roy, *Special Functions*, §8.3, p. 410.
 The output is an actual polynomial representing the entire function.
 -/
 
-@[expose] public section
+public section
 
 namespace Complex
 
 /-- Hardy–Pólya: an entire function of exponential type less than `log 2` whose values
 at nonnegative integers are integers is a polynomial. Andrews–Askey–Roy,
-*Special Functions*, §8.3, p. 410 (synopsis AAR-8.4.1–8.4.4). -/
+*Special Functions*, §8.3, p. 410. -/
 theorem exists_polynomial_of_integer_values_of_type_lt_log_two {f : ℂ → ℂ}
     (hf : Differentiable ℂ f) {C τ : ℝ} (hC : 0 < C) (hτ : τ < Real.log 2)
     (hbound : ∀ z : ℂ, ‖f z‖ ≤ C * Real.exp (τ * ‖z‖))
@@ -32,8 +33,7 @@ theorem exists_polynomial_of_integer_values_of_type_lt_log_two {f : ℂ → ℂ}
   sorry
 
 /-- Gelfond's exponential-type criterion for integer values of successive derivatives.
-Andrews–Askey–Roy, *Special Functions*, §8.3, p. 410
-(synopsis AAR-8.4.1–8.4.4). -/
+Andrews–Askey–Roy, *Special Functions*, §8.3, p. 410. -/
 theorem exists_polynomial_of_integer_derivatives_of_type_lt_gelfond {f : ℂ → ℂ}
     (hf : Differentiable ℂ f) {p : ℕ} (hp : 0 < p) {C τ : ℝ} (hC : 0 < C)
     (hτ : τ < p * Real.log (1 + Real.exp ((1 - (p : ℝ)) / p)))
@@ -43,8 +43,8 @@ theorem exists_polynomial_of_integer_derivatives_of_type_lt_gelfond {f : ℂ →
   sorry
 
 /-- Selberg's constrained-minimum refinement of the integer-derivative type bound.
-Andrews–Askey–Roy, *Special Functions*, §8.3, p. 410
-(synopsis AAR-8.4.1–8.4.4). `y` is an actual minimizing positive configuration. -/
+Andrews–Askey–Roy, *Special Functions*, §8.3, p. 410. `y` is an actual minimizing positive
+configuration. -/
 theorem exists_polynomial_of_integer_derivatives_of_type_lt_selberg {f : ℂ → ℂ}
     (hf : Differentiable ℂ f) {p : ℕ} (hp : 0 < p) (y : Fin p → ℝ)
     (hy : ∀ i, 0 < y i) (hprod : (∏ i, y i) = Real.exp (1 - (p : ℝ)))

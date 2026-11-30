@@ -5,13 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.Basic.EpsilonProperties
+import DLMF.JacobiElliptic.Basic.EpsilonProperties
 public import DLMF.JacobiElliptic.Basic.Definitions
+public import DLMF.JacobiElliptic.Basic.Epsilon
 import DLMF.JacobiElliptic.Addition.ThetaAndQuotients
 import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+import DLMF.JacobiElliptic.SpecialValues.RealBridges
 import DLMF.Theta.ZeroValues
 import DLMFMathlib.Analysis.Calculus.Deriv.MulComp
-import Mathlib.Analysis.Complex.RealDeriv
+import DLMF.JacobiElliptic.SpecialValues.ThetaValues
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Theta.SeriesAndZeros
+import DLMF.Theta.Basic.Analytic
+import DLMF.Elliptic.Basic.Jacobi
+import DLMF.Elliptic.Basic.ThetaPeriodicity
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Jacobi's Epsilon as a theta logarithmic derivative

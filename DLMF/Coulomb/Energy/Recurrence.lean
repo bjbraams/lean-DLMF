@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Coulomb.Energy.Basic
-public import DLMF.Coulomb.Energy.RegularSolution
+import DLMF.Coulomb.Energy.RegularSolution
 
 /-!
 # Coulomb functions `f`, `h`: recurrences, derivatives and large `ℓ`

@@ -6,9 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.Asymptotics.Defs
 
 /-!
 # Laplace integrals with a parameter-dependent perturbation
@@ -19,7 +16,7 @@ critical scaling the leading coefficient is a convergent Faxen integral. The
 hypotheses and the explicit power of the error are retained.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory
 open scoped Topology Real Asymptotics

@@ -5,13 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.Basic.Theta
 public import DLMF.RiemannTheta.Basic.Definitions
-public import Mathlib.Algebra.Order.Chebyshev
-public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Analysis.Complex.Liouville
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
 
 /-!
 # Convergence and analytic properties of the Riemann theta series (DLMF §21.2(i))
@@ -51,22 +51,20 @@ namespace DLMF.RiemannTheta
 
 /-! ## The modulus of a term -/
 
-/-- Identity under the stated parameter and domain assumptions: `((fun i => (x i : ℂ)) ⬝ᵥ z).im =
-x ⬝ᵥ fun i => (z i).im`. -/
+/-- The imaginary part of `x ⬝ z` for a real vector `x` is `x ⬝ Im z`. -/
 private lemma im_ofReal_dotProduct (x : ι → ℝ) (z : ι → ℂ) :
     ((fun i => (x i : ℂ)) ⬝ᵥ z).im = x ⬝ᵥ fun i => (z i).im := by
   simp [dotProduct, Complex.im_sum]
 
-/-- Identity under the stated parameter and domain assumptions: `((fun i => (x i : ℂ)) ⬝ᵥ (Ω *ᵥ
-fun i => (x i : ℂ))).im = x ⬝ᵥ (Ω.map Complex.im *ᵥ x)`. -/
+/-- For a real vector `x`, the imaginary part of the quadratic form `x ⬝ (Ω x)` is the
+quadratic form `x ⬝ ((Im Ω) x)` of the imaginary part of `Ω`. -/
 theorem im_ofReal_dotProduct_mulVec_ofReal (x : ι → ℝ) (Ω : Matrix ι ι ℂ) :
     ((fun i => (x i : ℂ)) ⬝ᵥ (Ω *ᵥ fun i => (x i : ℂ))).im =
       x ⬝ᵥ (Ω.map Complex.im *ᵥ x) := by
   simp [dotProduct, mulVec, Complex.im_sum, Finset.mul_sum]
 
 omit [Fintype ι] in
-/-- Identity under the stated parameter and domain assumptions: `(fun i => (n i : ℂ)) = fun i =>
-(((n i : ℝ)) : ℂ)`. -/
+/-- The complex cast of an integer vector factors through the real cast. -/
 private lemma intCast_vec_eq_ofReal_intCast (n : ι → ℤ) :
     (fun i => (n i : ℂ)) = fun i => (((n i : ℝ)) : ℂ) := by
   simp
@@ -91,8 +89,8 @@ theorem posIm_of_mem_siegelUpperHalfSpace {Ω : Matrix ι ι ℂ} (h : Ω ∈ si
     IsPosDefIm Ω := fun x hx => by
   simpa using h.2.dotProduct_mulVec_pos hx
 
-/-- Estimate under the stated parameter and domain assumptions: `∃ c > 0, ∀ x : ι → ℝ, c * ∑ i, x
-i ^ 2 ≤ x ⬝ᵥ (Y *ᵥ x)`. -/
+/-- A real matrix `Y` with `x ⬝ (Y x) > 0` for all `x ≠ 0` is uniformly positive: there is
+`c > 0` with `c ∑ xᵢ² ≤ x ⬝ (Y x)` for every real vector `x`. -/
 lemma exists_pos_mul_sum_sq_le_dotProduct_mulVec {Y : Matrix ι ι ℝ}
     (hY : ∀ x : ι → ℝ, x ≠ 0 → 0 < x ⬝ᵥ (Y *ᵥ x)) :
     ∃ c > 0, ∀ x : ι → ℝ, c * ∑ i, x i ^ 2 ≤ x ⬝ᵥ (Y *ᵥ x) := by
@@ -135,8 +133,8 @@ lemma exists_pos_mul_sum_sq_le_dotProduct_mulVec {Y : Matrix ι ι ℝ}
     _ = u ⬝ᵥ (Y *ᵥ u) * ‖x‖ ^ 2 := by field_simp
     _ ≤ _ := h4
 
-/-- Estimate under the stated parameter and domain assumptions: `x ⬝ᵥ (Y *ᵥ x) - δ * Fintype.card
-ι * ∑ i, x i ^ 2 ≤ x ⬝ᵥ (Y' *ᵥ x)`. -/
+/-- If `|Y'ᵢⱼ - Yᵢⱼ| ≤ δ` entrywise, then the quadratic form of `Y'` is at least that of `Y`
+minus `δ · card ι · ∑ xᵢ²`. -/
 private lemma dotProduct_mulVec_perturb_le {Y Y' : Matrix ι ι ℝ} {δ : ℝ}
     (hδ : ∀ i j, |Y' i j - Y i j| ≤ δ)
     (x : ι → ℝ) :
@@ -206,7 +204,7 @@ private lemma summable_prod_comp_of_nonneg {f : ℤ → ℝ} (hf0 : ∀ k, 0 ≤
         Finset.prod_le_prod₀ (fun i _ => Finset.sum_nonneg fun k _ => hf0 k)
           (fun i _ => hf.sum_le_tsum _ (fun k _ => hf0 k))
 
-/-- Estimate under the stated parameter and domain assumptions: `∀ᶠ x in 𝓝 x0, |f x - f x0| < ε`. -/
+/-- A continuous real function stays within `ε` of its value at `x0` near `x0`. -/
 private lemma eventually_abs_sub_lt_of_continuous {X : Type*} [TopologicalSpace X] {f : X → ℝ}
     (hf : Continuous f)
     (x0 : X) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ x in 𝓝 x0, |f x - f x0| < ε := by

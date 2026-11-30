@@ -6,8 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Airy.Framework
-public import DLMF.Airy.ErrorBoundTools
-public import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Airy.ErrorBoundTools
+import DLMF.Airy.Basic.Connections
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Numerically satisfactory pairs of Airy solutions (DLMF §9.2(v))

@@ -6,7 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.Basic.Appell
-public import DLMF.QHypergeometric.Convergence
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QSeries.Identities
+import DLMF.QSeries.Pochhammer
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # `q`-Appell functions and their transformations (DLMF §17.4(iii), §17.11)
@@ -304,6 +307,12 @@ theorem qAppell3_transformation (a ap b bp c q x y : ℂ)
 def qLauricellaTerm (n : ℕ) (a c q : ℂ) (b x : Fin n → ℂ) (m : Fin n → ℕ) : ℂ :=
   qPochhammer a q (∑ i, m i) * (∏ i, qPochhammer (b i) q (m i) * x i ^ m i) /
     ((∏ i, qPochhammer q q (m i)) * qPochhammer c q (∑ i, m i))
+
+/-- The defining formula of `qLauricellaTerm`. -/
+theorem qLauricellaTerm_def (n : ℕ) (a c q : ℂ) (b x : Fin n → ℂ) (m : Fin n → ℕ) :
+    qLauricellaTerm n a c q b x m =
+      qPochhammer a q (∑ i, m i) * (∏ i, qPochhammer (b i) q (m i) * x i ^ m i) /
+          ((∏ i, qPochhammer q q (m i)) * qPochhammer c q (∑ i, m i)) := rfl
 
 /-- Multivariate geometric series are summable. -/
 private lemma summable_prod_pow_pi : ∀ (n : ℕ) (r : Fin n → ℝ), (∀ i, 0 ≤ r i) → (∀ i, r i < 1) →

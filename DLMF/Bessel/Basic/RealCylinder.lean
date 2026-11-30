@@ -5,9 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
 public import DLMFMathlib.Analysis.ODE.Wronskian
+public import DLMF.Bessel.Basic.Definitions
 import Mathlib.Topology.Instances.Irrational
+import DLMF.Bessel.Basic.Equation
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Real cylinder functions on the positive axis

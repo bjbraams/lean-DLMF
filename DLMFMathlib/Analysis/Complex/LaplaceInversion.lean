@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.VerticalLineShift
-public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.Complex.VerticalLineShift
 import Mathlib.Analysis.Fourier.Inversion
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Bounds and contour shifts for inverse Laplace integrals
@@ -19,7 +22,7 @@ continuous values from an integrable bilateral Laplace transform on any vertical
 line, for functions valued in any complete complex normed space.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics
 open scoped Topology Real FourierTransform

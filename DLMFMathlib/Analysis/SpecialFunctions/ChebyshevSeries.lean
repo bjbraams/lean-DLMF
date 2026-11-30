@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 public import Mathlib.Analysis.Fourier.AddCircle
-public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Complex Chebyshev series of entire functions
@@ -41,17 +41,21 @@ Cauchy theorem.
 * T. J. Rivlin, *Chebyshev Polynomials*.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Filter MeasureTheory Set Polynomial
 open scoped Real Topology Nat
 namespace Polynomial.Chebyshev
 
 /-- Complex Chebyshev coefficients with the customary doubled zeroth coefficient. -/
-def complexCoeff (f : ℝ → ℂ) (n : ℕ) : ℂ :=
+@[expose] def complexCoeff (f : ℝ → ℂ) (n : ℕ) : ℂ :=
   2 / π * ∫ θ in (0 : ℝ)..π, f (Real.cos θ) * Real.cos (n * θ)
 
+/-- The defining integral of the complex Chebyshev coefficients. -/
+theorem complexCoeff_def (f : ℝ → ℂ) (n : ℕ) :
+    complexCoeff f n = 2 / π * ∫ θ in (0 : ℝ)..π, f (Real.cos θ) * Real.cos (n * θ) := rfl
+
 /-- `θ ↦ f(cos θ)` as a continuous function on the circle `ℝ/2πℤ`. -/
-def complexCircleFun {f : ℝ → ℂ} (hf : ContinuousOn f (Icc (-1) 1)) :
+@[expose] def complexCircleFun {f : ℝ → ℂ} (hf : ContinuousOn f (Icc (-1) 1)) :
     C(AddCircle (2 * π), ℂ) where
   toFun := (show Function.Periodic (fun θ : ℝ => f (Real.cos θ)) (2 * π) from
     fun θ => by simp [Real.cos_add_two_pi]).lift
@@ -62,8 +66,7 @@ def complexCircleFun {f : ℝ → ℂ} (hf : ContinuousOn f (Icc (-1) 1)) :
         ⟨Real.neg_one_le_cos θ, Real.cos_le_one θ⟩
     exact hc
 
-/-- Identity under the stated parameter and domain assumptions: `complexCircleFun hf (θ :
-AddCircle (2 * π)) = f (Real.cos θ)`. -/
+/-- The lift of `f` to the circle takes the value `f (cos θ)` at the class of `θ`. -/
 theorem complexCircleFun_coe {f : ℝ → ℂ} (hf : ContinuousOn f (Icc (-1) 1)) (θ : ℝ) :
     complexCircleFun hf (θ : AddCircle (2 * π)) = f (Real.cos θ) := rfl
 

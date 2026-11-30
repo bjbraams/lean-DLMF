@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.Products.InfiniteProducts
-public import DLMF.QSeries.RamanujanPsi
-public import Mathlib.Analysis.Complex.JensenFormula
-public import Mathlib.Analysis.SpecialFunctions.Integrals.PosLog
+public import DLMF.Elliptic.Basic.Theta
+import DLMF.Theta.Products.InfiniteProducts
+import Mathlib.Analysis.Complex.JensenFormula
+import DLMF.Theta.SeriesAndZeros
+import DLMF.Theta.Basic.Series
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # The mean of `log |θ₁/θ₄|` over a real period

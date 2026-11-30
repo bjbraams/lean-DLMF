@@ -6,12 +6,9 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Hypergeometric.RegularizedLocalWronskian
-public import DLMF.Hypergeometric.QuadraticGerms
 public import DLMF.Hypergeometric.KummerSeedForms
 
 public import DLMF.Hypergeometric.RiemannLogarithmicSolutions
-
-public import DLMF.Hypergeometric.RiemannLabelAction
 
 public import DLMF.Hypergeometric.KummerBoundary
 
@@ -39,9 +36,6 @@ public import DLMF.Hypergeometric.Derivatives
 public import DLMF.Hypergeometric.DiffEq
 public import DLMF.Hypergeometric.Elementary
 public import DLMF.Hypergeometric.Elliott
-public import DLMF.Hypergeometric.FiniteReciprocity
-public import DLMF.Hypergeometric.FiniteBalancedTransformations
-public import DLMF.Hypergeometric.WellPoisedSummations
 public import DLMF.Hypergeometric.EulerIntegral
 public import DLMF.Hypergeometric.FurtherTransformations
 public import DLMF.Hypergeometric.Identities

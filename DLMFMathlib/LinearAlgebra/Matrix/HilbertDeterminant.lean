@@ -6,13 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.Algebra.Field.Basic
-public import Mathlib.Data.Nat.Factorial.Basic
 import DLMFMathlib.LinearAlgebra.Matrix.PolynomialMoments
 import Carlson.Jacobi.Norm
 import Carlson.Jacobi.Orthogonality
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic
 
 /-!
 # The Hilbert matrix determinant

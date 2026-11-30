@@ -6,15 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.MatrixArgument.Basic
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import TauCeti.Analysis.Matrix.Sqrt
-public import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-public import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Basic
-public import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Cholesky
-public import TauCeti.LinearAlgebra.Matrix.Triangular
-public import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Congruence
-public import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Integral
-public import DLMF.MatrixArgument.GammaBeta.GammaIntegrals
+import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Congruence
+import DLMF.MatrixArgument.GammaBeta.GammaIntegrals
 
 /-!
 # Integrals for the multivariate beta function (DLMF §35.3)
@@ -43,9 +36,7 @@ Congruence by a Cholesky factor of `T` scales the beta integrand on `0 < X < T` 
 `0 < X < I`; Fubini applied to `∫∫ expTrace(-X)|X|^{a-(m+1)/2} expTrace(-Y)|Y|^{b-(m+1)/2}` with the
 translation `T = X + Y` then gives `Γ_m(a) Γ_m(b) = Γ_m(a + b) B_m(a, b)`. -/
 
-/-- Integrability of the indicated kernel: `Integrable (fun A => f
-(Matrix.GeneralLinearGroup.symmetricCongruence C A)) (TauCeti.symmetricLebesgue m) ↔
-Integrable f (TauCeti.symmetricLebesgue m)`. -/
+/-- Integrability on `𝓢` is invariant under the congruence `A ↦ C A Cᵀ`. -/
 private lemma integrable_symmetricCongruence_iff {m : ℕ} (C : Matrix.GeneralLinearGroup (Fin m) ℝ)
     (f : SymMatrix m → ℂ) :
     Integrable (fun A => f (Matrix.GeneralLinearGroup.symmetricCongruence C A))
@@ -61,10 +52,7 @@ private lemma integrable_symmetricCongruence_iff {m : ℕ} (C : Matrix.GeneralLi
   · exact ENNReal.inv_ne_zero.mpr (ENNReal.pow_ne_top ENNReal.ofReal_ne_top)
   · exact ENNReal.inv_ne_top.mpr (pow_ne_zero _ (ENNReal.ofReal_pos.mpr hC).ne')
 
-/-- Identity under the stated parameter and domain assumptions: `∫ A, f
-(Matrix.GeneralLinearGroup.symmetricCongruence C A) ∂TauCeti.symmetricLebesgue m =
-(|Matrix.det (C : Matrix (Fin m) (Fin m) ℝ)| ^ (m + 1))⁻¹ • ∫ A, f A
-∂TauCeti.symmetricLebesgue m`. -/
+/-- Change of variables under the congruence `A ↦ C A Cᵀ`, whose Jacobian is `|det C|^{m+1}`. -/
 private lemma integral_symmetricCongruence {m : ℕ} (C : Matrix.GeneralLinearGroup (Fin m) ℝ)
     (f : SymMatrix m → ℂ) :
     ∫ A, f (Matrix.GeneralLinearGroup.symmetricCongruence C A) ∂TauCeti.symmetricLebesgue m =
@@ -196,8 +184,7 @@ private lemma posDef_fin_zero (M : Matrix (Fin 0) (Fin 0) ℝ) : M.PosDef :=
   Matrix.PosDef.of_dotProduct_mulVec_pos (by ext i; exact i.elim0)
     (fun x hx => absurd (Subsingleton.elim x 0) hx)
 
-/-- Formula under the stated hypotheses: `X ∈ matrixInterval 0 T ↔ X ∈ posDefCone m ∧ (T - (X :
-Matrix (Fin m) (Fin m) ℝ)).PosDef`. -/
+/-- `0 < X < T` exactly when `X ∈ Ω` and `T - X` is positive definite. -/
 private lemma mem_matrixInterval_zero_iff {m : ℕ} (T : Matrix (Fin m) (Fin m) ℝ) (X : SymMatrix m) :
     X ∈ matrixInterval 0 T ↔ X ∈ posDefCone m ∧ (T - (X : Matrix (Fin m) (Fin m) ℝ)).PosDef := by
   simp [matrixInterval, posDefCone]
@@ -213,8 +200,7 @@ private lemma measurableSet_matrixInterval_zero {m : ℕ} (T : SymMatrix m) :
   rw [this]
   exact hmc.inter (hmc.preimage (measurable_const.sub measurable_id))
 
-/-- Identity under the stated parameter and domain assumptions: `matrixInterval (m := m) 0 T = ∅`.
--/
+/-- The interval `0 < X < T` is empty when `T` is not positive definite. -/
 private lemma matrixInterval_zero_eq_empty_of_not_posDef {m : ℕ} {T : Matrix (Fin m) (Fin m) ℝ}
     (hT : ¬ T.PosDef) :
     matrixInterval (m := m) 0 T = ∅ := by

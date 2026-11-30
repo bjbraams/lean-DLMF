@@ -8,10 +8,23 @@ module
 public import TauCeti.Analysis.SpecialFunctions.BesselI
 
 /-!
-# The von Mises distribution function
+# The von Mises distribution function (Temme §11.5)
 
-Temme, *Special Functions* (1996), §11.5, (11.85)–(11.89), synopsis TEM-11-20.
-The angular density is normalized by the upstream real modified Bessel function.
+The von Mises angular distribution function
+`F(θ,κ) = (2π I₀(κ))⁻¹ ∫_{-π}^θ e^{κ cos t} dt` of Temme, *Special Functions* (1996), (11.86),
+normalized by TauCeti's real modified Bessel function `Real.besselI 0` through
+`2π I₀(κ) = ∫_{-π}^{π} e^{κ cos t} dt` (Temme (11.85)).
+
+## Main definitions
+
+* `Real.vonMisesCDF`: the distribution function `F(θ,κ)`, defined for all real `θ, κ`.
+
+## Main results
+
+* `Real.vonMisesCDF_def`: the defining integral.
+* `Real.vonMisesCDF_neg_pi`, `Real.vonMisesCDF_pi`: `F(-π,κ) = 0` and `F(π,κ) = 1`.
+
+The expansions (11.87)–(11.89) are in `DLMF.Statistical.VonMises`.
 -/
 
 public noncomputable section
@@ -19,25 +32,27 @@ open MeasureTheory
 open scoped Real
 namespace DLMF.Statistical
 
-/-- The von Mises angular distribution function, Temme (11.85), synopsis TEM-11-20.
-For `κ ≥ 0`, it is a cumulative distribution on `[-π,π]`; the integral formula
-also defines its extension to every real `θ,κ`. -/
+/-- The von Mises angular distribution function
+`F(θ,κ) = (2π I₀(κ))⁻¹ ∫_{-π}^θ e^{κ cos t} dt` (Temme (11.86)). For `κ ≥ 0` it is the
+cumulative distribution function on `[-π,π]` of the von Mises law with mean direction `0` and
+concentration `κ`; the same formula defines it for every real `θ` and `κ`. -/
 @[expose]
 def Real.vonMisesCDF (θ κ : ℝ) : ℝ :=
   (∫ t : ℝ in -Real.pi..θ, Real.exp (κ * Real.cos t)) /
     (2 * Real.pi * Real.besselI 0 κ)
 
-/-- The integral defining the von Mises distribution, Temme (11.85). -/
+/-- The defining integral of the von Mises distribution function, Temme (11.86). -/
 theorem Real.vonMisesCDF_def (θ κ : ℝ) :
     Real.vonMisesCDF θ κ =
       (∫ t : ℝ in -Real.pi..θ, Real.exp (κ * Real.cos t)) /
         (2 * Real.pi * Real.besselI 0 κ) := rfl
 
-/-- The left endpoint value of the angular distribution, Temme (11.85). -/
+/-- The von Mises distribution function vanishes at the left endpoint: `F(-π,κ) = 0`. -/
 @[simp] theorem Real.vonMisesCDF_neg_pi (κ : ℝ) : Real.vonMisesCDF (-Real.pi) κ = 0 := by
   simp [Real.vonMisesCDF]
 
-/-- The right endpoint value of the angular distribution, Temme (11.85). -/
+/-- The von Mises distribution function is `1` at the right endpoint: `F(π,κ) = 1`, by
+`∫_{-π}^{π} e^{κ cos t} dt = 2π I₀(κ)` (Temme (11.85)). -/
 @[simp] theorem Real.vonMisesCDF_pi (κ : ℝ) : Real.vonMisesCDF Real.pi κ = 1 := by
   have h := _root_.Real.integral_exp_mul_cos_mul_cos κ 0
   simp only [Nat.cast_zero, zero_mul, Real.cos_zero, mul_one] at h

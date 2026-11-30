@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Legendre.Basic.Functions
-public import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # Basic properties of `P_ν`, `Q_ν` and `𝖯^μ_ν` (DLMF §§14.2, 14.3)
@@ -131,7 +132,7 @@ theorem ferrersP_zero (ν : ℂ) {x : ℝ} (hx : -1 < x) : ferrersP ν 0 x = leg
     regularizedGaussHypergeometric_symm _ _ _ (mem_cutPlane_of_one_add hs)]
 
 /-- Chain rule for `x ↦ ((1+x)/(1-x))^p 𝐅(a,b;c;(1-x)/2)` on `(-1, 1)`. -/
-theorem hasDerivAt_ferrers_aux (a b c p : ℂ) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :
+theorem hasDerivAt_ferrersP_form (a b c p : ℂ) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :
     HasDerivAt (fun x : ℝ => (((1 + x) / (1 - x) : ℝ) : ℂ) ^ p *
         regularizedGaussHypergeometric a b c ((1 - (x : ℂ)) / 2))
       ((((1 + x) / (1 - x) : ℝ) : ℂ) ^ p *
@@ -191,11 +192,11 @@ theorem ferrersP_ode (ν μ : ℂ) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :
         a * b / 2 * ((((1 + y) / (1 - y) : ℝ) : ℂ) ^ s *
           regularizedGaussHypergeometric (a + 1) (b + 1) (c + 1) ((1 - (y : ℂ)) / 2)) := by
     filter_upwards [hO.mem_nhds hx] with y hy
-    have hy' : HasDerivAt (ferrersP ν μ) _ y := hasDerivAt_ferrers_aux a b c s hy
+    have hy' : HasDerivAt (ferrersP ν μ) _ y := hasDerivAt_ferrersP_form a b c s hy
     rw [hy'.deriv]
     ring
-  have h2 := ((hq x hx).mul (hasDerivAt_ferrers_aux a b c s hx)).sub
-    ((hasDerivAt_ferrers_aux (a + 1) (b + 1) (c + 1) s hx).const_mul (a * b / 2))
+  have h2 := ((hq x hx).mul (hasDerivAt_ferrersP_form a b c s hx)).sub
+    ((hasDerivAt_ferrersP_form (a + 1) (b + 1) (c + 1) s hx).const_mul (a * b / 2))
   have h2' : HasDerivAt (fun y : ℝ =>
       2 * s * (1 - (y : ℂ) ^ 2)⁻¹ *
           ((((1 + y) / (1 - y) : ℝ) : ℂ) ^ s *
@@ -204,7 +205,7 @@ theorem ferrersP_ode (ν μ : ℂ) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :
           regularizedGaussHypergeometric (a + 1) (b + 1) (c + 1) ((1 - (y : ℂ)) / 2))) _ x := h2
   have hf : ferrersP ν μ x = (((1 + x) / (1 - x) : ℝ) : ℂ) ^ s *
       regularizedGaussHypergeometric a b c ((1 - (x : ℂ)) / 2) := rfl
-  have hx' : HasDerivAt (ferrersP ν μ) _ x := hasDerivAt_ferrers_aux a b c s hx
+  have hx' : HasDerivAt (ferrersP ν μ) _ x := hasDerivAt_ferrersP_form a b c s hx
   rw [iteratedDeriv_succ, iteratedDeriv_one, hev.deriv_eq, h2'.deriv, hx'.deriv, hf]
   have hs : 1 + (x : ℂ) ∈ slitPlane := Or.inl (by simp; linarith [hx.1])
   have hode := regularizedGaussHypergeometric_ode a b c (mem_cutPlane_of_one_add hs)

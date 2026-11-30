@@ -10,9 +10,15 @@ public import DLMF.BernoulliEuler.Basic.HigherOrder
 /-!
 # Bernoulli and Euler polynomials of complex order
 
-Temme, *Special Functions* (1996), §§1.1 and 1.3, synopsis TEM-01-01 and
-TEM-01-11. Finite polynomial formulas extend the natural-order definitions
-without identifying an arbitrary principal logarithm with the normalized local branch.
+Temme, *Special Functions* (1996), §§1.1 and 1.3. Finite polynomial formulas extend the
+natural-order definitions without identifying an arbitrary principal logarithm with the
+normalized local branch.
+
+## Main definitions
+
+* `bernoulliPolynomial`: the Bernoulli polynomial `B_n^(σ)(x)` for complex order `σ`, Temme §1.1,
+  (1.1)–(1.3).
+* `eulerPolynomial`: the Euler polynomial `E_n^(σ)(x)` for complex order `σ`, Temme §1.3, (1.24).
 -/
 
 public noncomputable section
@@ -21,7 +27,7 @@ open scoped Nat
 namespace DLMF.BernoulliEuler.ComplexOrder
 
 /-- The Bernoulli polynomial `B_n^(σ)(x)` for complex order `σ`, Temme §1.1,
-(1.1)–(1.3), synopsis TEM-01-01. The order coefficients reuse the canonical
+(1.1)–(1.3). The order coefficients reuse the canonical
 Nörlund polynomials. -/
 @[expose]
 def bernoulliPolynomial (σ : ℂ) (n : ℕ) : Polynomial ℂ :=
@@ -29,7 +35,7 @@ def bernoulliPolynomial (σ : ℂ) (n : ℕ) : Polynomial ℂ :=
     (norlundPolynomial k).eval₂ (algebraMap ℚ ℂ) σ) * X ^ (n - k)
 
 /-- The Euler polynomial `E_n^(σ)(x)` for complex order `σ`, Temme §1.3,
-(1.24), synopsis TEM-01-11. The coefficients come from the finite binomial
+(1.24). The coefficients come from the finite binomial
 expansion of the formal series `2/(exp t+1)`. -/
 @[expose]
 def eulerPolynomial (σ : ℂ) (n : ℕ) : Polynomial ℂ :=

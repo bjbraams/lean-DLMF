@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.IncompleteGamma.Representations.LowerBarnes
+public import DLMF.IncompleteGamma.Representations.LowerTrigonometric
 public import DLMF.IncompleteGamma.Representations.UpperBarnes
-
+public import DLMF.IncompleteGamma.Representations.UpperBarnesTools
 /-!
 # Real, contour and Mellin–Barnes representations, DLMF §8.6
 

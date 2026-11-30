@@ -7,9 +7,11 @@ module
 
 public import DLMFMathlib.Analysis.ODE.Wronskian
 
-public import DLMF.Hypergeometric.Basic.GaussSeries
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMF.Hypergeometric.Basic.GaussSeries
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+import TauCeti.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # The Gauss differential equation and its standard solutions (DLMF §§15.5(i), 15.10(i))
@@ -110,27 +112,26 @@ theorem hasDerivAt_ordinaryHypergeometric {a b c z : ℂ}
   rw [← hd.unique hs]
   exact (hf.analyticAt_of_mem hz').differentiableAt.hasDerivAt
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (₂F₁ a b c) z = a * b / c *
-₂F₁ (a + 1) (b + 1) (c + 1) z`. -/
+/-- Differentiation of the Gauss series, DLMF 15.5.1: for `c` not a non-positive integer and
+`‖z‖ < 1`, `d/dz ₂F₁(a, b; c; z) = (a b / c) ₂F₁(a + 1, b + 1; c + 1; z)`. -/
 @[dlmf 15.5.E1]
 theorem deriv_ordinaryHypergeometric {a b c z : ℂ}
     (hc : ∀ k : ℕ, c ≠ -k) (hz : ‖z‖ < 1) :
     deriv (₂F₁ a b c) z = a * b / c * ₂F₁ (a + 1) (b + 1) (c + 1) z :=
   (hasDerivAt_ordinaryHypergeometric hc hz).deriv
 
-/-- The Gaussian hypergeometric equation, AAR §2.3. -/
+/-- The Gauss hypergeometric equation, DLMF 15.10.1 (AAR §2.3): for `c` not a non-positive integer
+and `‖z‖ < 1`, `w = ₂F₁(a, b; c; z)` satisfies `z(1 - z) w'' + (c - (a + b + 1) z) w' - a b w = 0`.
+It is TauCeti's `TauCeti.ordinaryHypergeometric_gaussEquation_of_norm_lt_one` over `ℂ`. -/
 @[dlmf 15.10.E1]
 theorem ordinaryHypergeometric_ode {a b c z : ℂ}
     (hc : ∀ k : ℕ, c ≠ -k) (hz : ‖z‖ < 1) :
     z * (1 - z) * iteratedDeriv 2 (₂F₁ a b c) z +
         (c - (a + b + 1) * z) * deriv (₂F₁ a b c) z -
         a * b * ₂F₁ a b c z = 0 := by
-  have h := (hasFPowerSeriesOnBall_ordinaryHypergeometric a b c).ode_of_recurrence
-    (A := 1) (B := a + b + 1) (C := a * b) (D := c) (fun n => ?_)
-    (mem_eball_one_of_norm_lt_one hz)
-  · simpa [iteratedDeriv_succ, iteratedDeriv_zero] using h
-  · rw [gaussHypergeometricCoeff_recurrence hc]
-    ring
+  rw [iteratedDeriv_succ, iteratedDeriv_one]
+  exact TauCeti.ordinaryHypergeometric_gaussEquation_of_norm_lt_one a b c
+    (fun k hk => hc k (by rw [hk, neg_neg])) hz
 
 /-- The Gauss differential operator, without division at its singular points. -/
 @[expose,
@@ -148,11 +149,19 @@ abbrev solutionWronskian (f g : ℂ → ℂ) (z : ℂ) : ℂ := ODE.wronskian f 
   dlmf 15.10.E2]
 def zeroSecond (a b c z : ℂ) : ℂ := z ^ (1 - c) * ₂F₁ (a - c + 1) (b - c + 1) (2 - c) z
 
+/-- The defining equation of `zeroSecond`. -/
+theorem zeroSecond_def (a b c z : ℂ) :
+    zeroSecond a b c z = (z ^ (1 - c) * ₂F₁ (a - c + 1) (b - c + 1) (2 - c) z : ℂ) := rfl
+
 /-- The first standard Gauss hypergeometric solution about one, given by the series in `1-z` with
 denominator parameter `a+b-c+1`. -/
 @[expose,
   dlmf 15.10.E4]
 def oneFirst (a b c z : ℂ) : ℂ := ₂F₁ a b (a + b - c + 1) (1 - z)
+
+/-- The defining equation of `oneFirst`. -/
+theorem oneFirst_def (a b c z : ℂ) :
+    oneFirst a b c z = (₂F₁ a b (a + b - c + 1) (1 - z) : ℂ) := rfl
 
 /-- The second standard Gauss solution about one, with principal power `(1-z)^(c-a-b)` multiplying
 the transformed series. -/
@@ -165,6 +174,10 @@ def oneSecond (a b c z : ℂ) : ℂ :=
 @[expose,
   dlmf 15.10.E6]
 def infinityFirst (a b c z : ℂ) : ℂ := z ^ (-a) * ₂F₁ a (a - c + 1) (a - b + 1) (1 / z)
+
+/-- The defining equation of `infinityFirst`. -/
+theorem infinityFirst_def (a b c z : ℂ) :
+    infinityFirst a b c z = (z ^ (-a) * ₂F₁ a (a - c + 1) (a - b + 1) (1 / z) : ℂ) := rfl
 
 /-- The first local solution at `1` is analytic on the disk `‖1 - z‖ < 1`. -/
 theorem analyticAt_oneFirst {a b c z : ℂ} (hz : ‖1 - z‖ < 1) : AnalyticAt ℂ (oneFirst a b c) z :=
@@ -229,8 +242,9 @@ theorem iteratedDeriv_two_cpow_mul {G : ℂ → ℂ} {s z : ℂ} {U : Set ℂ} (
   rw [show s - 1 - 1 = s - 2 by ring]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `gaussOperator a b c (zeroSecond a
-b c) z = 0`. -/
+/-- The second solution at `0`, `z^(1-c) ₂F₁(a - c + 1, b - c + 1; 2 - c; z)` (DLMF 15.10.2), solves
+the Gauss equation for `‖z‖ < 1` off the cut `(-∞, 0]`, when `2 - c` is not a non-positive
+integer. -/
 @[dlmf 15.10.E2]
 theorem zero_second_ode
     {a b c z : ℂ}
@@ -257,19 +271,14 @@ theorem zero_second_ode
   field_simp
   linear_combination (z * P) * hode
 
-/-- The Gauss operator annihilates `₂F₁` on the whole unit disk, including the origin; the
-coefficient recurrence also gives the equation at the regular point zero. -/
+/-- The Gauss operator annihilates `₂F₁(a, b; c; ·)` on the open unit disk, including the
+origin, for `c` not a non-positive integer (DLMF 15.10.1 in operator form). -/
 theorem gaussOperator_ordinaryHypergeometric {a b c w : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ))
-    (hw : ‖w‖ < 1) : gaussOperator a b c (₂F₁ a b c) w = 0 := by
-  have h := (hasFPowerSeriesOnBall_ordinaryHypergeometric a b c).ode_of_recurrence
-    (A := 1) (B := a + b + 1) (C := a * b) (D := c) (fun n => ?_)
-    (mem_eball_one_of_norm_lt_one hw)
-  · simpa [gaussOperator, iteratedDeriv_succ, iteratedDeriv_zero] using h
-  · rw [gaussHypergeometricCoeff_recurrence hc]
-    ring
+    (hw : ‖w‖ < 1) : gaussOperator a b c (₂F₁ a b c) w = 0 :=
+  ordinaryHypergeometric_ode hc hw
 
-/-- Identity under the stated parameter and domain assumptions: `gaussOperator a b c (oneFirst a b
-c) z = 0`. -/
+/-- The first solution at `1`, `₂F₁(a, b; a + b - c + 1; 1 - z)` (DLMF 15.10.4), solves the Gauss
+equation for `‖1 - z‖ < 1`, when `a + b - c + 1` is not a non-positive integer. -/
 @[dlmf 15.10.E4]
 theorem one_first_ode {a b c z : ℂ} (hc : ∀ k : ℕ, a + b - c + 1 ≠ -(k : ℂ)) (hz : ‖1 - z‖ < 1) :
     gaussOperator a b c (oneFirst a b c) z = 0 := by
@@ -303,8 +312,9 @@ theorem gaussOperator_comp_one_sub (a b c : ℂ) (g : ℂ → ℂ) (z : ℂ) :
   rw [gaussOperator, gaussOperator, hd, hdd]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `gaussOperator a b c (oneSecond a
-b c) z = 0`. -/
+/-- The second solution at `1`, `(1 - z)^(c-a-b) ₂F₁(c - a, c - b; c - a - b + 1; 1 - z)`
+(DLMF 15.10.4), solves the Gauss equation for `‖1 - z‖ < 1` off the cut `[1, ∞)`, when
+`c - a - b + 1` is not a non-positive integer. -/
 @[dlmf 15.10.E4]
 theorem one_second_ode
     {a b c z : ℂ}
@@ -361,8 +371,9 @@ theorem iteratedDeriv_two_cpow_mul_recip {H : ℂ → ℂ} {s z : ℂ} {U : Set 
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `gaussOperator a b c
-(infinityFirst a b c) z = 0`. -/
+/-- The first solution at `∞`, `z^(-a) ₂F₁(a, a - c + 1; a - b + 1; 1/z)` (DLMF 15.10.6), solves the
+Gauss equation for `‖z‖ > 1` off the cut `(-∞, 0]`, when `a - b + 1` is not a non-positive
+integer. -/
 @[dlmf 15.10.E6]
 theorem infinity_first_ode
     {a b c z : ℂ}
@@ -399,8 +410,9 @@ theorem infinity_first_ode
   field_simp
   linear_combination (-(P * u)) * hode
 
-/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (₂F₁ a b c)
-(zeroSecond a b c) z = (1 - c) * z ^ (-c) * (1 - z) ^ (c - a - b - 1)`. -/
+/-- Wronskian of the two solutions at `0`, DLMF 15.10.3:
+`𝒲{₂F₁(a, b; c; z), z^(1-c) ₂F₁(a - c + 1, b - c + 1; 2 - c; z)} = (1 - c) z^(-c) (1 - z)^(c-a-b-1)`
+for `‖z‖ < 1` off the cut `(-∞, 0]`, when neither `c` nor `2 - c` is a non-positive integer. -/
 @[dlmf 15.10.E3]
 theorem zero_wronskian
     {a b c z : ℂ}
@@ -496,8 +508,9 @@ theorem zero_wronskian
         rw [hBz, hk']
         ring
 
-/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (oneFirst a b
-c) (oneSecond a b c) z = (a + b - c) * z ^ (-c) * (1 - z) ^ (c - a - b - 1)`. -/
+/-- Wronskian of the two solutions at `1`, DLMF 15.10.5:
+`𝒲{oneFirst, oneSecond}(z) = (a + b - c) z^(-c) (1 - z)^(c-a-b-1)` for `‖1 - z‖ < 1` off the cut
+`[1, ∞)`, when neither `a + b - c + 1` nor `c - a - b + 1` is a non-positive integer. -/
 @[dlmf 15.10.E5]
 theorem one_wronskian
     {a b c z : ℂ}
@@ -563,8 +576,9 @@ theorem solutionWronskian_comp_recip {f g : ℂ → ℂ} {z : ℂ} (hz : z ≠ 0
   rw [h1.deriv, h2.deriv]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (infinityFirst
-a b c) (infinityFirst b a c) z = (a - b) * z ^ (-c) * (z - 1) ^ (c - a - b - 1)`. -/
+/-- Wronskian of the two solutions at `∞`, DLMF 15.10.7:
+`𝒲{infinityFirst a b c, infinityFirst b a c}(z) = (a - b) z^(-c) (z - 1)^(c-a-b-1)` for `re z > 1`,
+when neither `a - b + 1` nor `b - a + 1` is a non-positive integer. -/
 @[dlmf 15.10.E7]
 theorem infinity_wronskian
     {a b c z : ℂ}

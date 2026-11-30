@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.ClassicalLimits.ShiftedFactorials
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Uniform ratios for classical limits of basic hypergeometric series
@@ -29,6 +31,10 @@ open DLMF.QSeries
 def normalizedProduct (a : List ℂ) (q : ℝ) (n : ℕ) : ℂ :=
   (a.map fun x => normalizedFactor x q n).prod
 
+/-- The defining formula of `normalizedProduct`. -/
+theorem normalizedProduct_def (a : List ℂ) (q : ℝ) (n : ℕ) :
+    normalizedProduct a q n = (a.map fun x => normalizedFactor x q n).prod := rfl
+
 /-- Products of normalized factors tend uniformly to one beyond a large index. -/
 lemma tendsto_normalizedProduct (a : List ℂ) :
     Tendsto (fun p : ℝ × ℕ => normalizedProduct a p.1 p.2)
@@ -42,6 +48,10 @@ lemma tendsto_normalizedProduct (a : List ℂ) :
 @[expose]
 def factorialRatio (q : ℝ) (n : ℕ) : ℂ :=
   (q : ℂ) ^ n * (1 - (q : ℂ)) / (1 - (q : ℂ) ^ (n + 1))
+
+/-- The defining formula of `factorialRatio`. -/
+theorem factorialRatio_def (q : ℝ) (n : ℕ) :
+    factorialRatio q n = (q : ℂ) ^ n * (1 - (q : ℂ)) / (1 - (q : ℂ) ^ (n + 1)) := rfl
 
 /-- The remaining q-factorial ratio tends uniformly to zero beyond a large index. -/
 lemma tendsto_factorialRatio :
@@ -67,6 +77,11 @@ lemma tendsto_factorialRatio :
 def ratioMultiplier (a b : List ℂ) (q : ℝ) (z : ℂ) (n : ℕ) : ℂ :=
   normalizedProduct a q n / normalizedProduct b q n *
     factorialRatio q n ^ (b.length + 1 - a.length) * z
+
+/-- The defining formula of `ratioMultiplier`. -/
+theorem ratioMultiplier_def (a b : List ℂ) (q : ℝ) (z : ℂ) (n : ℕ) :
+    ratioMultiplier a b q z n = normalizedProduct a q n / normalizedProduct b q n *
+        factorialRatio q n ^ (b.length + 1 - a.length) * z := rfl
 
 /-- Successive normalized term ratios tend to the classical boundary ratio uniformly in the base.
 -/

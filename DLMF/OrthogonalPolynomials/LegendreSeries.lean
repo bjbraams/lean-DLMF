@@ -7,7 +7,6 @@ module
 
 public import DLMF.OrthogonalPolynomials.Legendre
 public import DLMF.Bessel.Basic.Definitions
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import DLMF.OrthogonalPolynomials.LegendreHilb
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import DLMF.OrthogonalPolynomials.JacobiDiscriminant
@@ -16,7 +15,11 @@ import TauCeti.Probability.Moments.VanishingMoments
 import DLMFMathlib.Analysis.SpecialFunctions.ExponentialSeries
 import DLMF.Bessel.SphericalSeriesTools
 import DLMF.Bessel.Basic.Equation
-public import DLMF.OrthogonalPolynomials.LegendreStieltjes
+import DLMF.OrthogonalPolynomials.Integrals.DoubleLaplaceAndGaussian
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Basic.Classical
 
 /-!
 # Hilb and Fourier–Legendre expansions
@@ -42,7 +45,7 @@ open DLMF.Bessel DLMF.Bessel.SphericalSeries
 open scoped Topology Real Nat
 namespace DLMF.OrthogonalPolynomials
 
-/-- The removable Hilb amplitude at the pole, Temme §6.8.4, synopsis TEM-06-13. -/
+/-- The removable Hilb amplitude at the pole, Temme §6.8.4. -/
 @[expose]
 def Real.legendreHilbAmplitude (θ : ℝ) : ℝ :=
   if θ = 0 then 1 else Real.sqrt (θ / Real.sin θ)
@@ -52,7 +55,7 @@ theorem Real.legendreHilbAmplitude_def (θ : ℝ) : Real.legendreHilbAmplitude �
     if θ = 0 then 1 else Real.sqrt (θ / Real.sin θ) := rfl
 
 /-- Uniform Hilb approximation including the removable endpoint,
-Temme §6.8.4, synopsis TEM-06-13. -/
+Temme §6.8.4. -/
 theorem legendrePolynomialP_hilb_uniform {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) :
     ∃ C : ℝ, 0 < C ∧ ∃ A : ℕ, 1 ≤ A ∧ ∀ n ≥ A,
       ∀ θ ∈ Set.Icc (0 : ℝ) (Real.pi - δ),
@@ -124,7 +127,7 @@ theorem legendrePolynomialP_hilb_uniform {δ : ℝ} (hδ : 0 < δ) (hδπ : δ <
     _ = _ := by rw [hpow]; ring
 
 /-- The exact least-squares error for any square-integrable function,
-Temme (6.58)–(6.62), synopsis TEM-06-14. -/
+Temme (6.58)–(6.62). -/
 theorem integral_norm_sub_sum_legendrePolynomialP_sq_of_memLp {f : ℝ → ℂ}
     (hf : MemLp f 2 (volume.restrict (Set.Icc (-1 : ℝ) 1))) (a : ℕ → ℂ) (N : ℕ) :
     (∫ x : ℝ in (-1 : ℝ)..1,
@@ -135,7 +138,7 @@ theorem integral_norm_sub_sum_legendrePolynomialP_sq_of_memLp {f : ℝ → ℂ}
   exact integral_norm_sub_sum_legendrePolynomialP_sq_finset hf a (Finset.range N)
 
 /-- Bessel's infinite inequality on the full `L²` domain,
-Temme (6.62), synopsis TEM-06-14. -/
+Temme (6.62). -/
 theorem summable_legendreCoeff_sq_of_memLp {f : ℝ → ℂ}
     (hf : MemLp f 2 (volume.restrict (Set.Icc (-1 : ℝ) 1))) :
     Summable (fun n : ℕ => 2 / (2 * (n : ℝ) + 1) * ‖legendreCoeff f n‖ ^ 2) ∧
@@ -155,12 +158,18 @@ theorem summable_legendreCoeff_sq_of_memLp {f : ℝ → ℂ}
     fun n => by positivity
   exact ⟨summable_of_sum_le hn hbound, Real.tsum_le_of_sum_le hn hbound⟩
 
-/-- Dirichlet convergence of Fourier–Legendre sums under local one-sided
-linear bounds. Finite one-sided derivatives in Temme Theorem 6.6 imply these
-bounds; global piecewise continuity implies the integral hypothesis.
-Temme p. 162, synopsis TEM-06-15. -/
+/-- Dirichlet convergence of Fourier–Legendre sums: if `f` is integrable on `[-1, 1]`, the
+weighted integral `∫_{-1}^1 |f(t)| (1 - t²)^{-1/4} dt` is finite, and near an interior point `x`
+the function `f` satisfies one-sided linear bounds `|f(x ∓ t) - f_∓| ≤ C t`, then the partial
+sums `∑_{n < N} a_n P_n(x)` of the Fourier–Legendre series tend to `(f_- + f_+) / 2`.
+Temme, *Special Functions*, Theorem 6.6, p. 162, assumes `f` piecewise continuous with finite
+one-sided derivatives, which implies both hypotheses. The weighted integrability is
+Szegő's condition for equiconvergence with the Fourier cosine series; integrability alone does
+not suffice (for `f(t) = (1 - t)^{-9/10}` the partial sums at `0` grow like `N^{3/10}`). -/
 theorem tendsto_sum_legendreCoeff_of_one_sided_bound {f : ℝ → ℂ}
-    (hf : IntervalIntegrable f volume (-1) 1) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1)
+    (hf : IntervalIntegrable f volume (-1) 1)
+    (hw : IntervalIntegrable (fun t : ℝ => ‖f t‖ * (1 - t ^ 2) ^ (-(1 / 4 : ℝ))) volume (-1) 1)
+    {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1)
     (fm fp : ℂ) (hlocal : ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧ δ < min (x + 1) (1 - x) ∧
       ∀ t ∈ Set.Ioo (0 : ℝ) δ, ‖f (x - t) - fm‖ ≤ C * t ∧ ‖f (x + t) - fp‖ ≤ C * t) :
     Tendsto (fun N : ℕ => ∑ n ∈ range N, legendreCoeff f n * legendrePolynomialP n x)
@@ -168,7 +177,7 @@ theorem tendsto_sum_legendreCoeff_of_one_sided_bound {f : ℝ → ℂ}
   sorry
 
 /-- The coefficient formula from repeated integration by parts, with actual
-one-sided endpoint derivatives, Temme §6.9.1, synopsis TEM-06-15. -/
+one-sided endpoint derivatives, Temme §6.9.1. -/
 theorem legendreCoeff_eq_integral_derivative (F : ℕ → ℝ → ℂ) (n : ℕ)
     (hcont : ∀ k ≤ n, ContinuousOn (F k) (Set.Icc (-1) 1))
     (hderiv : ∀ k < n, ∀ x ∈ Set.Icc (-1 : ℝ) 1,
@@ -254,12 +263,12 @@ theorem exists_eq_sum_legendrePolynomialP_of_natDegree_le
     ∃ a : ℕ → ℂ, ∀ z : ℂ, P.eval z =
       ∑ n ∈ Finset.range (N + 1), a n * legendrePolynomialP n z := by
   let S : Polynomial.Sequence ℂ :=
-    { elems' := JacobiDisc.jacPoly 0 0
+    { elems' := JacobiDiscriminant.jacobiPolynomial 0 0
       degree_eq' := fun n => by
-        have hc := JacobiDisc.coef_diag_ne_zero (by norm_num : -1 < (0 : ℝ))
+        have hc := JacobiDiscriminant.jacobiCoefficient_diag_ne_zero (by norm_num : -1 < (0 : ℝ))
           (by norm_num : -1 < (0 : ℝ)) n
-        have hd := JacobiDisc.jacPoly_natDegree_lc 0 0 n hc
-        have hl : (JacobiDisc.jacPoly 0 0 n).leadingCoeff ≠ 0 := by
+        have hd := JacobiDiscriminant.jacobiPolynomial_natDegree_lc 0 0 n hc
+        have hl : (JacobiDiscriminant.jacobiPolynomial 0 0 n).leadingCoeff ≠ 0 := by
           rw [hd.2]
           exact mul_ne_zero hc (pow_ne_zero _ (by norm_num))
         rw [degree_eq_natDegree (leadingCoeff_ne_zero.mp hl), hd.1] }
@@ -274,7 +283,7 @@ theorem exists_eq_sum_legendrePolynomialP_of_natDegree_le
   rw [← hset] at hspan
   obtain ⟨a, ha⟩ := (Submodule.mem_span_image_finset_iff_exists_fun' ℂ).mp hspan
   have hval (n : ℕ) (z : ℂ) : (S n).eval z = legendrePolynomialP n z := by
-    exact JacobiDisc.eval_jacPoly (by norm_num) 0 n z
+    exact JacobiDiscriminant.eval_jacobiPolynomial (by norm_num) 0 n z
   refine ⟨a, fun z => ?_⟩
   have he := congrArg (fun q : Polynomial ℂ => q.eval z) ha
   simpa only [eval_finsetSum, smul_eq_C_mul, eval_mul, eval_C, hval] using he.symm
@@ -526,7 +535,7 @@ theorem legendreCoeff_exp_eq_sphericalJ (a : ℝ) (n : ℕ) :
   · exact hpositive n hpos
 
 /-- Uniform plane-wave expansion on the full orthogonality interval,
-Temme (6.64), synopsis TEM-06-16; the spherical Bessel definition includes zero. -/
+Temme (6.64); the spherical Bessel definition includes zero. -/
 theorem tendstoUniformlyOn_legendre_plane_wave (a : ℝ) :
     TendstoUniformlyOn
       (fun N : ℕ => fun x : ℝ => ∑ n ∈ range N,
@@ -537,7 +546,7 @@ theorem tendstoUniformlyOn_legendre_plane_wave (a : ℝ) :
   simpa only [legendreCoeff_exp_eq_sphericalJ] using h
 
 /-- The Fourier–Legendre truncation is the unique least-squares polynomial of degree
-at most `N`, with a full `L²` datum, Temme (6.58)–(6.62), synopsis TEM-06-14. -/
+at most `N`, with a full `L²` datum, Temme (6.58)–(6.62). -/
 theorem legendre_partialSum_unique_leastSquares {f : ℝ → ℂ}
     (hf : MemLp f 2 (volume.restrict (Set.Icc (-1 : ℝ) 1))) (N : ℕ) :
     let S := fun x : ℝ => ∑ n ∈ range (N + 1), legendreCoeff f n * legendrePolynomialP n x

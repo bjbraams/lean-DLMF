@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.ClausenKernel
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # The three-term recurrence of the q-Clausen four-phi-three sum
@@ -28,6 +29,13 @@ def firstCertificateFactor (β q N t : ℂ) : ℂ :=
   (N * q ^ 2 * (N * β * q - 1) * (N * β ^ 2 * q - 1) / (N * q ^ 2 - 1)) *
     (1 - β ^ 2 * t ^ 2 / q) * (1 + β * t / q) * (1 - t) /
       (t * (1 - β ^ 2 * N * t) * (1 - β ^ 2 * N * q * t))
+
+/-- The defining formula of `firstCertificateFactor`. -/
+theorem firstCertificateFactor_def (β q N t : ℂ) :
+    firstCertificateFactor β q N t =
+      (N * q ^ 2 * (N * β * q - 1) * (N * β ^ 2 * q - 1) / (N * q ^ 2 - 1)) *
+          (1 - β ^ 2 * t ^ 2 / q) * (1 + β * t / q) * (1 - t) /
+            (t * (1 - β ^ 2 * N * t) * (1 - β ^ 2 * N * q * t)) := rfl
 
 /-- Rational verification of the first finite telescoping certificate. -/
 lemma first_certificate_algebra (S β q N t : ℂ)
@@ -69,10 +77,19 @@ lemma first_certificate_algebra (S β q N t : ℂ)
 def firstSum (S β q : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (n + 1), firstKernel S β q (q ^ n) k
 
+/-- The defining formula of `firstSum`. -/
+theorem firstSum_def (S β q : ℂ) (n : ℕ) :
+    firstSum S β q n = ∑ k ∈ range (n + 1), firstKernel S β q (q ^ n) k := rfl
+
 /-- The finite certificate at natural powers of the base. -/
 @[expose]
 def firstCertificate (S β q : ℂ) (n k : ℕ) : ℂ :=
   firstCertificateFactor β q (q ^ n) (q ^ k) * firstKernel S β q (q ^ (n + 2)) k
+
+/-- The defining formula of `firstCertificate`. -/
+theorem firstCertificate_def (S β q : ℂ) (n k : ℕ) :
+    firstCertificate S β q n k =
+      firstCertificateFactor β q (q ^ n) (q ^ k) * firstKernel S β q (q ^ (n + 2)) k := rfl
 
 /-- The certificate denominators avoid zero under the fixed square-parameter regularity. -/
 lemma first_certificate_regular {β q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)

@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Taylor
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.MellinTransform
-public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Moment expansions of Laplace integrals at zero
@@ -18,7 +19,7 @@ uniformly on the entire half-line. This permits integration against functions wi
 many absolutely integrable moments, without an exponential moment hypothesis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics Finset
 open scoped Topology

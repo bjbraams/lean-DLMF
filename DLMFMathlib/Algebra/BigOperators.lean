@@ -5,11 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.Int.Interval
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Tactic.Abel
-public import Mathlib.Algebra.Ring.Parity
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring.RingNF
+import Mathlib.Algebra.Order.Ring.Nat
 
 /-!
 # Pairing consecutive terms of finite sums
@@ -27,7 +29,7 @@ Small general facts about finite sums and signs used throughout the special-func
 * `neg_one_pow_mul_neg_one_pow_self`: `(-1)ⁿ (-1)ⁿ = 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Finset
 

@@ -8,15 +8,9 @@ module
 public import DLMF.MatrixArgument.Basic
 public import DLMFMathlib.Analysis.Fourier.RadianInversion
 import DLMFMathlib.LinearAlgebra.Matrix.Complexification
-import Mathlib.Data.Nat.Choose.Cast
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import TauCeti.Analysis.Matrix.Sqrt
-public import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-public import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Basic
-public import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Cholesky
-public import TauCeti.LinearAlgebra.Matrix.Triangular
-public import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Congruence
-public import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Integral
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Integral
 
 /-!
 # The matrix Laplace transform (DLMF §35.2)
@@ -48,18 +42,14 @@ namespace DLMF.MatrixArgument
 
 /-! ### Helpers: the Laplace kernel and absolute convergence -/
 
-/-- Identity under the stated parameter and domain assumptions: `(Z * X.map (fun x : ℝ => (x :
-ℂ))).trace.re = (Z.map Complex.re * X).trace`. -/
+/-- For complex `Z` and real `X`, `ℜ tr(ZX) = tr((ℜZ) X)`. -/
 private lemma re_trace_mul_map_ofReal {m : ℕ} (Z : Matrix (Fin m) (Fin m) ℂ)
     (X : Matrix (Fin m) (Fin m) ℝ) :
     (Z * X.map (fun x : ℝ => (x : ℂ))).trace.re = (Z.map Complex.re * X).trace := by
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.map_apply, Complex.re_sum,
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.exp (-(Z * ((X + Y :
-SymMatrix m) : Matrix (Fin m) (Fin m) ℝ).map (fun x : ℝ => (x : ℂ))).trace) = Complex.exp (-(Z
-* (X : Matrix (Fin m) (Fin m) ℝ).map (fun x : ℝ => (x : ℂ))).trace) * Complex.exp (-(Z * (Y :
-Matrix (Fin m) (Fin m) ℝ).map (fun x : ℝ => (x : ℂ))).trace)`. -/
+/-- The Laplace kernel is multiplicative: `exp(-tr(Z(X + Y))) = exp(-tr(ZX)) exp(-tr(ZY))`. -/
 private lemma exp_neg_trace_mul_add {m : ℕ} (Z : Matrix (Fin m) (Fin m) ℂ) (X Y : SymMatrix m) :
     Complex.exp (-(Z * ((X + Y : SymMatrix m) : Matrix (Fin m) (Fin m) ℝ).map
         (fun x : ℝ => (x : ℂ))).trace) =
@@ -69,17 +59,14 @@ private lemma exp_neg_trace_mul_add {m : ℕ} (Z : Matrix (Fin m) (Fin m) ℂ) (
     Matrix.map_add (fun x : ℝ => (x : ℂ)) Complex.ofReal_add, Matrix.mul_add, Matrix.trace_add,
     neg_add]
 
-/-- Identity under the stated parameter and domain assumptions: `‖Complex.exp (-(Z * (X : Matrix
-(Fin m) (Fin m) ℝ).map (fun x : ℝ => (x : ℂ))).trace)‖ = expTrace (-(Z.map Complex.re * (X : Matrix
-(Fin m) (Fin m) ℝ)))`. -/
+/-- The modulus of the Laplace kernel: `‖exp(-tr(ZX))‖ = expTrace(-(ℜZ) X)`. -/
 private lemma norm_exp_neg_trace_mul {m : ℕ} (Z : Matrix (Fin m) (Fin m) ℂ) (X : SymMatrix m) :
     ‖Complex.exp (-(Z * (X : Matrix (Fin m) (Fin m) ℝ).map (fun x : ℝ => (x : ℂ))).trace)‖ =
       expTrace (-(Z.map Complex.re * (X : Matrix (Fin m) (Fin m) ℝ))) := by
   unfold expTrace
   rw [Complex.norm_exp, Complex.neg_re, re_trace_mul_map_ofReal, Matrix.trace_neg]
 
-/-- Continuity of the indicated function: `Continuous fun X : SymMatrix m => Complex.exp (-(Z * (X
-: Matrix (Fin m) (Fin m) ℝ).map (fun x : ℝ => (x : ℂ))).trace)`. -/
+/-- The Laplace kernel `X ↦ exp(-tr(ZX))` is continuous on `𝓢`. -/
 private lemma continuous_exp_neg_trace_mul {m : ℕ} (Z : Matrix (Fin m) (Fin m) ℂ) :
     Continuous fun X : SymMatrix m =>
       Complex.exp (-(Z * (X : Matrix (Fin m) (Fin m) ℝ).map (fun x : ℝ => (x : ℂ))).trace) := by

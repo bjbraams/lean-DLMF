@@ -7,13 +7,12 @@ module
 
 public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreen
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenSingularCoefficients
-public import DLMFMathlib.Analysis.ODE.LinearODEContinuation
 
 /-!
 # The actual three-reference Liouville–Green connection network
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §§11.2–11.4
-and Exercise 11.1, pp. 504–506, synopsis O-13.08–O-13.09. Inputs are
+and Exercise 11.1, pp. 504–506-13.09. Inputs are
 analytic coefficient branches and actual progressive paths with common prescribed
 tails. Canonical solutions, endpoint error limits, symmetry and the three-solution
 identity are conclusions. No connection coefficient is postulated as input data.
@@ -28,7 +27,7 @@ namespace Complex.ThreeReferenceLiouvilleGreen
 
 /-- Analytic three-branch geometry, actual reference infinities and progressive joins.
 The quarter-root amplitudes are separately normalized by their explicit nonzero constants.
-Olver, Chapter 13, §§11.1–11.3, synopsis O-13.08. -/
+Olver, Chapter 13, §§11.1–11.3. -/
 structure Data (u : ℂ) where
   parameter_ne_zero : u ≠ 0
   domain : Set ℂ
@@ -132,7 +131,7 @@ theorem isCanonicalFamily_iff (D : Data u) (W : Fin 3 → ℂ → ℂ) :
 /-- The three global analytic solutions are selected at their actual reference infinities.
 All opposite endpoint limits, their symmetry, their sharp bounds and the cyclic exact
 connection identity are derived together from that normalization.
-Olver, Chapter 13, (11.07)–(11.15), synopsis O-13.08–O-13.09. -/
+Olver, Chapter 13, (11.07)–(11.15)-13.09. -/
 theorem exists_canonical_network (D : Data u) :
     ∃ (W ε : Fin 3 → ℂ → ℂ) (δ : Fin 3 → Fin 3 → ℂ),
       (∀ j, AnalyticOnNhd ℂ (W j) D.domain ∧
@@ -167,7 +166,7 @@ theorem exists_canonical_network (D : Data u) :
 /-- Endpoint-normalized original-variable coefficient sequences have symmetric actual
 opposite-end coefficients. These are the higher normalized connection coefficients,
 not unspecified constants inserted into an asymptotic formula.
-Olver, Chapter 13, Exercise 11.1, p. 506, synopsis O-13.09. -/
+Olver, Chapter 13, Exercise 11.1, p. 506. -/
 theorem normalized_coefficient_endpoint_symmetry (D : Data u)
     {A : Fin 3 → ℕ → ℂ → ℂ}
     (hA : ∀ j, IsOriginalVariableLiouvilleGreenCoefficientSequence
@@ -183,7 +182,7 @@ theorem normalized_coefficient_endpoint_symmetry (D : Data u)
 /-- Fixed progressive geometry gives uniform large-positive-parameter connection errors
 and the complete higher-order endpoint coefficient expansions. The endpoint coefficients
 are actual limits of the normalized original-variable recursion and inherit pair symmetry.
-Olver, Chapter 13, §11.4 and Exercise 11.1, p. 506, synopsis O-13.09. -/
+Olver, Chapter 13, §11.4 and Exercise 11.1, p. 506. -/
 theorem exists_positive_parameter_connection_expansions (D : Data 1)
     {A : Fin 3 → ℕ → ℂ → ℂ}
     (hA : ∀ j, IsOriginalVariableLiouvilleGreenCoefficientSequence
@@ -215,7 +214,7 @@ theorem exists_positive_parameter_connection_expansions (D : Data 1)
 /-- Any actual canonically normalized family has the same symmetric endpoint limits
 and cyclic connection coefficients. This interface takes only the differential equation
 and its boundary normalizations as hypotheses, never the desired delta outcomes.
-Olver, Chapter 13, §11, synopsis O-13.08–O-13.09. -/
+Olver, Chapter 13, §11-13.09. -/
 theorem IsCanonicalFamily.connection_limits {D : Data u} {W : Fin 3 → ℂ → ℂ}
     (hW : D.IsCanonicalFamily W) :
     ∃ δ : Fin 3 → Fin 3 → ℂ,

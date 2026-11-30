@@ -5,15 +5,25 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Carlson.Elliptic.Applications
-public import Carlson.Elliptic.CapacityBound
-public import Carlson.Elliptic.LegendreStandard
-public import Carlson.Mean.Capacity
-public import Carlson.Mean.StrictOrder
+import Carlson.Elliptic.Applications
+import Carlson.Elliptic.CapacityBound
+import Carlson.Mean.Capacity
+import Carlson.Mean.StrictOrder
 public import DLMF.EllipticIntegrals.Inequalities
-public import DLMF.EllipticIntegrals.IncompleteInequalities
+import DLMF.EllipticIntegrals.IncompleteInequalities
 public import DLMF.EllipticIntegrals.Symmetric
-public import DLMF.EllipticIntegrals.SymmetricQuadratic
+import DLMF.EllipticIntegrals.SymmetricQuadratic
+import DLMF.EllipticIntegrals.Quadratic
+import DLMF.EllipticIntegrals.AGMSequences
+import DLMF.EllipticIntegrals.SymmetricSpecialCases
+import DLMF.EllipticIntegrals.SymmetricSpecialValues
+import DLMF.EllipticIntegrals.CompleteSecondKindBounds
+import DLMF.EllipticIntegrals.SymmetricBounds
+import DLMF.EllipticIntegrals.Legendre
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Inequalities for the symmetric elliptic integrals (DLMF §19.24)
@@ -83,15 +93,14 @@ namespace DLMF.EllipticIntegrals
 
 /-! ### Reality on nonnegative arguments -/
 
-/-- Identity under the stated parameter and domain assumptions: `((t : ℂ) + (r : ℂ)) ^ (1 / 2 : ℂ)
-= ((√(t + r) : ℝ) : ℂ)`. -/
+/-- For `t + r ≥ 0`, the principal square root of the real number `t + r` is `√(t + r)`. -/
 private lemma ofReal_add_ofReal_cpow_half {t r : ℝ} (h : 0 ≤ t + r) :
     ((t : ℂ) + (r : ℂ)) ^ (1 / 2 : ℂ) = ((√(t + r) : ℝ) : ℂ) := by
   rw [← ofReal_add, show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring,
     ← ofReal_cpow h, Real.sqrt_eq_rpow]
 
-/-- Identity under the stated parameter and domain assumptions:
-`carlsonRootProduct (x : ℂ) (y : ℂ) (z : ℂ) t = ((√(t + x) * √(t + y) * √(t + z) : ℝ) : ℂ)`. -/
+/-- For real arguments with `t + x, t + y, t + z ≥ 0`, the root product `s(t)` of (19.16.4) is
+the real `√(t + x) √(t + y) √(t + z)`. -/
 private lemma carlsonRootProduct_ofReal {x y z t : ℝ} (hx : 0 ≤ t + x) (hy : 0 ≤ t + y)
     (hz : 0 ≤ t + z) :
     carlsonRootProduct (x : ℂ) (y : ℂ) (z : ℂ) t = ((√(t + x) * √(t + y) * √(t + z) : ℝ) : ℂ) := by

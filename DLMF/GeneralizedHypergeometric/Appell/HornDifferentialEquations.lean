@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Appell.SeriesAndDifferentialEquations
-public import DLMFMathlib.Analysis.Complex.BivariateCalculus
+public import DLMF.GeneralizedHypergeometric.Appell.Basic.Series
+import DLMF.GeneralizedHypergeometric.Appell.SeriesAndDifferentialEquations
+import DLMF.GeneralizedHypergeometric.Appell.Series
+import DLMFMathlib.Analysis.Complex.BivariateCalculus
+import DLMFMathlib.Analysis.Complex.BivariateDerivatives
+import DLMF.GeneralizedHypergeometric.GHATools
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Horn differential equations (DLMF §16.14(ii))

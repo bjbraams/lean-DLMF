@@ -5,9 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Integrals
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Confluent.Basic.KummerM
+public import Mathlib.Analysis.SpecialFunctions.Bessel
 import DLMF.Bessel.LaplaceTransform
 import DLMFMathlib.Analysis.Integral.SeriesIntegrability
+import DLMF.Confluent.Integrals.Laplace
+import DLMF.Gamma.BetaFunction.Vertical
+import DLMF.Gamma.IntegralRepresentations.HankelAndGaussian
+import DLMF.Bessel.RegularizedSeries
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Gaussian and Laplace integrals of Bessel functions
@@ -80,7 +93,7 @@ theorem integrableOn_and_integral_exp_cpow_regularized0F1_complex_scaled {a c w 
     dsimp only [d]
     have hp : pochhammer (a.re : ℂ) n = Gamma ((a.re : ℂ) + n) / Gamma (a.re : ℂ) :=
       (Gamma_add_nat_div_Gamma_eq (n := n) (a.re : ℂ)
-        (not_neg_nat_of_re_pos (by simpa using ha))).symm
+        (Complex.ne_neg_natCast_of_re_pos (by simpa using ha))).symm
     rw [regularizedHGFunCoeff_singleton, DLMF.Bessel.regularizedHGFunCoeff_empty, hp]
     field_simp [Gamma_ne_zero_of_re_pos (show 0 < (a.re : ℂ).re by simpa using ha)]
   have hnorm' (n : ℕ) : (∫ t : ℝ in Ioi 0, ‖F n t‖) =
@@ -101,8 +114,8 @@ theorem integrableOn_and_integral_exp_cpow_regularized0F1_complex_scaled {a c w 
   have hterm (n : ℕ) : (∫ t : ℝ in Ioi 0, F n t) =
       (b ^ (-a) * Gamma a) * (regularizedHGFunCoeff {a} {c} n * (w / b) ^ n) := by
     rw [integral_const_mul, DLMF.Gamma.integral_cpow_mul_exp_neg_mul_Ioi (han n) hb]
-    have hGa := (div_eq_iff (Gamma_ne_zero (not_neg_nat_of_re_pos ha))).mp
-      (Gamma_add_nat_div_Gamma_eq (n := n) a (not_neg_nat_of_re_pos ha))
+    have hGa := (div_eq_iff (Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos ha))).mp
+      (Gamma_add_nat_div_Gamma_eq (n := n) a (Complex.ne_neg_natCast_of_re_pos ha))
     rw [hGa, show -(a + (n : ℂ)) = -a + -(n : ℂ) by ring, cpow_add _ _ hb0]
     simp only [cpow_neg, cpow_natCast, d, regularizedHGFunCoeff_singleton,
       DLMF.Bessel.regularizedHGFunCoeff_empty, div_pow, pochhammer]

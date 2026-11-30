@@ -7,7 +7,9 @@ module -- shake: keep-all
 
 public import DLMF.JacobiElliptic.SpecialValues.ThetaValues
 public import DLMF.JacobiElliptic.SpecialValues.DerivativesAndResidues
+public import DLMF.JacobiElliptic.SpecialValues.SpecialDerivatives
 public import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+public import DLMF.JacobiElliptic.SpecialValues.RealBridges
 public import DLMF.JacobiElliptic.SpecialValues.ModulusLimits
 
 /-!

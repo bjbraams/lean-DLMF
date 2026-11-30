@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-public import Mathlib.Analysis.Complex.RemovableSingularity
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.MeasureTheory.Integral.CircleIntegral
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import DLMFMathlib.Analysis.Asymptotics.Watson
 
 /-!
 # Large-order tools for the Anger–Weber coefficients and the Struve integrals
@@ -41,7 +42,8 @@ of `𝐊_ν(λν)` and `𝐌_ν(λν)`.
   `θ = λ d/dλ`.
 * `LargeOrder.norm_binomialRemainder_le`:
   `|R_N(a,u)| ≤ ∏_{i<N} |a-i| |u|^N (1 + max u 0)^{re a - N}` for `N ≤ re a` and real `u > -1`.
-* `LargeOrder.K_integral_bound`, `LargeOrder.M_integral_bound`: explicit error bounds for
+* `LargeOrder.norm_integral_exp_mul_one_add_sq_cpow_sub_sum_le`,
+  `LargeOrder.norm_integral_exp_mul_one_sub_sq_cpow_sub_sum_le`: explicit error bounds for
   `∫₀^∞ e^{-zt} (1+t²)^a dt` (`re a < re z`) and `∫₀¹ e^{-zt} (1-t²)^a dt` (`re z > 0`), uniform
   in complex `a`, `z`.
 
@@ -415,7 +417,7 @@ theorem LargeOrder.one_add_sq_le_exp {t : ℝ} (ht : 0 ≤ t) : 1 + t ^ 2 ≤ Re
   have h := Real.sum_le_exp_of_nonneg ht 4
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial] at h
   norm_num at h
-  nlinarith [sq_nonneg (t - 3 / 2), sq_nonneg t, mul_nonneg ht (sq_nonneg (t - 3/2))]
+  nlinarith [sq_nonneg (t - 3 / 2), sq_nonneg t, mul_nonneg ht (sq_nonneg (t - 3 / 2))]
 
 /-- Laplace transform of an even power: `∫₀^∞ e^{-zt} t^{n} dt = n!/z^{n+1}` for `re z > 0`. -/
 theorem LargeOrder.integral_exp_mul_pow (n : ℕ) {z : ℂ} (hz : 0 < z.re) :
@@ -442,7 +444,8 @@ theorem LargeOrder.integrableOn_exp_mul_pow (n : ℕ) {z : ℂ} (hz : 0 < z.re) 
 /-- The `𝐊_ν` Laplace integral with its binomial expansion: for `N ≤ re a < re z`,
 `∫₀^∞ e^{-zt} (1+t²)^a dt = ∑_{j<N} (a choose j) (2j)!/z^{2j+1} + E` with
 `|E| ≤ ∏_{i<N} |a-i| · (2N)!/(re z - re a)^{2N+1}`. -/
-theorem LargeOrder.K_integral_bound (N : ℕ) {z a : ℂ} (ha : (N : ℝ) ≤ a.re) (hza : a.re < z.re) :
+theorem LargeOrder.norm_integral_exp_mul_one_add_sq_cpow_sub_sum_le (N : ℕ) {z a : ℂ}
+    (ha : (N : ℝ) ≤ a.re) (hza : a.re < z.re) :
     ‖(∫ t in Ioi (0 : ℝ), exp (-z * t) * (1 + (t : ℂ) ^ 2) ^ a) -
         ∑ j ∈ Finset.range N, LargeOrder.binomialCoeff a j * ((2 * j).factorial : ℂ) /
             z ^ (2 * j + 1)‖ ≤
@@ -569,7 +572,8 @@ theorem LargeOrder.norm_integral_Ioi_one_le (n : ℕ) {z : ℂ} (hz : 0 < z.re) 
 /-- The `𝐌_ν` integral with its binomial expansion: for `N ≤ re a` and `re z > 0`,
 `∫₀¹ e^{-zt} (1-t²)^a dt = ∑_{j<N} (a choose j) (-1)^j (2j)!/z^{2j+1} + E`, where `E` is bounded by
 `∏_{i<N} |a-i| (2N)!/(re z)^{2N+1}` plus exponentially small tails. -/
-theorem LargeOrder.M_integral_bound (N : ℕ) {z a : ℂ} (ha : (N : ℝ) ≤ a.re) (hz : 0 < z.re) :
+theorem LargeOrder.norm_integral_exp_mul_one_sub_sq_cpow_sub_sum_le (N : ℕ) {z a : ℂ}
+    (ha : (N : ℝ) ≤ a.re) (hz : 0 < z.re) :
     ‖(∫ t in (0 : ℝ)..1, exp (-z * t) * (1 - (t : ℂ) ^ 2) ^ a) -
         ∑ j ∈ Finset.range N, LargeOrder.binomialCoeff a j * (-1) ^ j * ((2 * j).factorial : ℂ) /
             z ^ (2 * j + 1)‖ ≤

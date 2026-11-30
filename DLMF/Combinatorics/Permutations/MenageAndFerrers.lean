@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.Permutations.RookPolynomials
+public import Mathlib.RingTheory.Polynomial.Pochhammer
+import DLMF.Combinatorics.Stirling.DefinitionsAndSeries
 
 /-!
 # The problème des ménages and Ferrers boards (DLMF §26.15)
@@ -37,7 +39,7 @@ noncomputable section
 
 open Finset Equiv
 
-open Polynomial hiding bernoulli
+open Polynomial
 
 namespace DLMF.Combinatorics
 
@@ -55,14 +57,12 @@ open Fin.NatCast
 @[expose]
 def linearNonConsecutiveCount (M k : ℕ) : ℕ := #{S ∈ (range M).powersetCard k | ∀ i ∈ S, i + 1 ∉ S}
 
-/-- Identity under the stated parameter and domain assumptions: `linearNonConsecutiveCount M 0 = 1`.
--/
+/-- There is exactly one way to choose no elements from a path. -/
 private lemma linearNonConsecutiveCount_zero_right (M : ℕ) : linearNonConsecutiveCount M 0 = 1 := by
   rw [linearNonConsecutiveCount, powersetCard_zero, filter_true_of_mem (by simp), card_singleton]
 
-/-- Identity under the stated parameter and domain assumptions:
-`linearNonConsecutiveCount (M + 2) (k + 1) = linearNonConsecutiveCount (M + 1) (k + 1) +
-linearNonConsecutiveCount M k`. -/
+/-- Recurrence for choosing `k + 1` pairwise non-consecutive elements of `{0, …, M + 1}`: the last
+element is either unused or used. -/
 private lemma linearNonConsecutiveCount_succ_succ (M k : ℕ) :
     linearNonConsecutiveCount (M + 2) (k + 1) = linearNonConsecutiveCount (M + 1) (k + 1) +
         linearNonConsecutiveCount M k := by
@@ -116,25 +116,22 @@ private lemma linearNonConsecutiveCount_succ_succ (M k : ℕ) :
       have hM : M + 1 ∉ S := fun h => by have := mem_range.mp (hS.1.1 h); omega
       exact erase_insert hM
 
-/-- Identity under the stated parameter and domain assumptions:
-`linearNonConsecutiveCount 0 (k + 1) = 0`. -/
+/-- No element can be chosen from an empty path. -/
 private lemma linearNonConsecutiveCount_zero_succ (k : ℕ) : linearNonConsecutiveCount 0
     (k + 1) = 0 := by
   simp [linearNonConsecutiveCount]
 
-/-- Identity under the stated parameter and domain assumptions:
-`linearNonConsecutiveCount 1 (k + 2) = 0`. -/
+/-- At most one element can be chosen from a path with one element. -/
 private lemma linearNonConsecutiveCount_one_succ_succ (k : ℕ) : linearNonConsecutiveCount 1
     (k + 2) = 0 := by
   rw [linearNonConsecutiveCount, powersetCard_eq_empty.mpr (by simp)]
   rfl
 
-/-- Identity under the stated parameter and domain assumptions: `linearNonConsecutiveCount 1 1 = 1`.
--/
+/-- There is exactly one way to choose one element from a path with one element. -/
 private lemma linearNonConsecutiveCount_one_one : linearNonConsecutiveCount 1 1 = 1 := by decide
 
-/-- Identity under the stated parameter and domain assumptions:
-`linearNonConsecutiveCount M k = (M + 1 - k).choose k`. -/
+/-- The number of `k`-subsets of `{0, …, M - 1}` with no two consecutive elements is
+`C(M + 1 - k, k)`. -/
 private lemma linearNonConsecutiveCount_eq_choose (M k : ℕ) : linearNonConsecutiveCount M k =
     (M + 1 - k).choose k := by
   induction M using Nat.strong_induction_on generalizing k with
@@ -154,8 +151,8 @@ private lemma linearNonConsecutiveCount_eq_choose (M k : ℕ) : linearNonConsecu
       · rw [show M + 1 + 1 - (k + 1) = M + 1 - k by omega,
           show M + 2 + 1 - (k + 1) = (M + 1 - k) + 1 by omega, Nat.choose_succ_succ', add_comm]
 
-/-- Formula under the stated hypotheses: `#{S ∈ (Ico a (a + M)).powersetCard k | ∀ i ∈ S, i + 1 ∉
-S} = linearNonConsecutiveCount M k`. -/
+/-- The `k`-subsets of `{a, …, a + M - 1}` with no two consecutive elements are counted by
+`linearNonConsecutiveCount M k`. -/
 private lemma card_nonConsecutive_Ico_eq_linearNonConsecutiveCount (a M k : ℕ) :
     #{S ∈ (Ico a (a + M)).powersetCard k | ∀ i ∈ S, i + 1 ∉ S} = linearNonConsecutiveCount M k := by
   rw [linearNonConsecutiveCount]
@@ -200,14 +197,12 @@ private lemma card_nonConsecutive_Ico_eq_linearNonConsecutiveCount (a M k : ℕ)
 def cyclicNonConsecutiveCount (N k : ℕ) : ℕ :=
     #{S ∈ (range N).powersetCard k | ∀ i ∈ S, (i + 1) % N ∉ S}
 
-/-- Identity under the stated parameter and domain assumptions: `cyclicNonConsecutiveCount N 0 = 1`.
--/
+/-- There is exactly one way to choose no elements from a cycle. -/
 private lemma cyclicNonConsecutiveCount_zero (N : ℕ) : cyclicNonConsecutiveCount N 0 = 1 := by
   rw [cyclicNonConsecutiveCount, powersetCard_zero, filter_true_of_mem (by simp), card_singleton]
 
-/-- Identity under the stated parameter and domain assumptions:
-`cyclicNonConsecutiveCount N (k + 1) = linearNonConsecutiveCount (N - 1) (k + 1) +
-linearNonConsecutiveCount (N - 3) k`. -/
+/-- For a cycle of length `N ≥ 3`, the non-consecutive `(k + 1)`-subsets split according to whether
+a fixed element is used. -/
 private lemma cyclicNonConsecutiveCount_succ {N : ℕ} (hN : 3 ≤ N) (k : ℕ) :
     cyclicNonConsecutiveCount N (k + 1) = linearNonConsecutiveCount (N - 1) (k + 1) +
         linearNonConsecutiveCount (N - 3) k := by
@@ -279,8 +274,8 @@ private lemma cyclicNonConsecutiveCount_succ {N : ℕ} (hN : 3 ≤ N) (k : ℕ) 
       have h0 : 0 ∉ S := fun h => by have := mem_Ico.mp (hS.1.1 h); omega
       exact erase_insert h0
 
-/-- Identity under the stated parameter and domain assumptions:
-`(cyclicNonConsecutiveCount (2 * n) k : ℚ) = 2 * n / (2 * n - k) * (2 * n - k).choose k`. -/
+/-- For `2 ≤ n` and `k ≤ n`, the number of `k`-subsets of a `2n`-cycle with no two adjacent
+elements is `2n/(2n - k) C(2n - k, k)`. -/
 private lemma cyclicNonConsecutiveCount_two_mul_eq {n : ℕ} (hn : 2 ≤ n) {k : ℕ} (hk : k ≤ n) :
     (cyclicNonConsecutiveCount (2 * n) k : ℚ) = 2 * n / (2 * n - k) * (2 * n - k).choose k := by
   rcases k with _ | k
@@ -308,8 +303,7 @@ private lemma cyclicNonConsecutiveCount_two_mul_eq {n : ℕ} (hn : 2 ≤ n) {k :
 def menageSquare (n : ℕ) [NeZero n] (m : ℕ) : Fin n × Fin n :=
   (((m / 2 : ℕ) : Fin n), (((m + 1) / 2 : ℕ) : Fin n))
 
-/-- Identity under the stated parameter and domain assumptions: `((x : Fin n) = (y : Fin n)) ↔ x =
-y ∨ (x = 0 ∧ y = n) ∨ (x = n ∧ y = 0)`. -/
+/-- For `x, y ≤ n`, the casts of `x` and `y` to `Fin n` agree iff `x = y` or `{x, y} = {0, n}`. -/
 private lemma finCast_eq_finCast_iff {n : ℕ} [NeZero n] {x y : ℕ} (hx : x ≤ n) (hy : y ≤ n) :
     ((x : Fin n) = (y : Fin n)) ↔ x = y ∨ (x = 0 ∧ y = n) ∨ (x = n ∧ y = 0) := by
   have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
@@ -320,8 +314,7 @@ private lemma finCast_eq_finCast_iff {n : ℕ} [NeZero n] {x y : ℕ} (hx : x �
   · rw [Nat.mod_eq_of_lt hy, Nat.mod_self]; omega
   · simp
 
-/-- Identity under the stated parameter and domain assumptions:
-`(range (2 * n)).image (menageSquare n) = menageBoard n`. -/
+/-- The squares `menageSquare n a` for `a < 2n` are exactly the squares of the ménage board. -/
 private lemma image_menageSquare_range {n : ℕ} [NeZero n] : (range (2 * n)).image (menageSquare n) =
     menageBoard n := by
   ext ⟨i, j⟩
@@ -350,8 +343,7 @@ private lemma image_menageSquare_range {n : ℕ} [NeZero n] : (range (2 * n)).im
         show (2 * a.val + 1 + 1) / 2 = a.val + 1 by omega, Nat.cast_succ, Fin.cast_val_eq_self]
       exact ⟨ha, hb⟩
 
-/-- The stated relation follows from the given hypotheses:
-`Set.InjOn (menageSquare n) (range (2 * n) : Set ℕ)`. -/
+/-- For `n ≥ 2` the map `menageSquare n` is injective on `{0, …, 2n - 1}`. -/
 private lemma injOn_menageSquare {n : ℕ} [NeZero n] (hn : 2 ≤ n) :
     Set.InjOn (menageSquare n) (range (2 * n) : Set ℕ) := by
   intro a ha b hb h
@@ -361,9 +353,8 @@ private lemma injOn_menageSquare {n : ℕ} [NeZero n] (hn : 2 ≤ n) :
       finCast_eq_finCast_iff (by omega) (by omega)] at h
   omega
 
-/-- Identity under the stated parameter and domain assumptions:
-`((menageSquare n a).1 = (menageSquare n b).1 ∨ (menageSquare n a).2 = (menageSquare n b).2) ↔ a = b
-∨ (a + 1) % (2 * n) = b ∨ (b + 1) % (2 * n) = a`. -/
+/-- For `n ≥ 2`, two squares of the ménage board share a row or column iff their indices are equal
+or adjacent modulo `2n`. -/
 private lemma menageSquare_attack_iff {n : ℕ} [NeZero n] (hn : 2 ≤ n) {a b : ℕ} (ha : a < 2 * n)
     (hb : b < 2 * n) :
     ((menageSquare n a).1 = (menageSquare n b).1 ∨ (menageSquare n a).2 = (menageSquare n b).2) ↔
@@ -377,8 +368,8 @@ private lemma menageSquare_attack_iff {n : ℕ} [NeZero n] (hn : 2 ≤ n) {a b :
   · rw [Nat.mod_eq_of_lt h2, show a + 1 = 2 * n by omega, Nat.mod_self]; omega
   · omega
 
-/-- Formula under the stated hypotheses:
-`IsNonattacking (S.image (menageSquare n)) ↔ ∀ i ∈ S, (i + 1) % (2 * n) ∉ S`. -/
+/-- For `n ≥ 2` and `S ⊆ {0, …, 2n - 1}`, the squares `menageSquare n i`, `i ∈ S`, are non-attacking
+iff `S` contains no two elements adjacent modulo `2n`. -/
 private lemma isNonattacking_image_menageSquare_iff {n : ℕ} [NeZero n] (hn : 2 ≤ n) {S : Finset ℕ}
     (hS : S ⊆ range (2 * n)) :
     IsNonattacking (S.image (menageSquare n)) ↔ ∀ i ∈ S, (i + 1) % (2 * n) ∉ S := by
@@ -409,8 +400,8 @@ private lemma isNonattacking_image_menageSquare_iff {n : ℕ} [NeZero n] (hn : 2
     · exact h a ha (e ▸ hb)
     · exact h b hb (e ▸ ha)
 
-/-- Formula under the stated hypotheses:
-`(range (2 * n)).filter (fun m => menageSquare n m ∈ S.image (menageSquare n)) = S`. -/
+/-- For `n ≥ 2` and `S ⊆ {0, …, 2n - 1}`, the indices `m < 2n` whose square lies in the image of `S`
+are exactly `S`. -/
 private lemma filter_menageSquare_mem_image {n : ℕ} [NeZero n] (hn : 2 ≤ n) {S : Finset ℕ}
     (hS : S ⊆ range (2 * n)) :
     (range (2 * n)).filter (fun m => menageSquare n m ∈ S.image (menageSquare n)) = S := by
@@ -421,8 +412,8 @@ private lemma filter_menageSquare_mem_image {n : ℕ} [NeZero n] (hn : 2 ≤ n) 
     rwa [← injOn_menageSquare hn (coe_subset.mpr hS ha) hm e]
   · intro hm; exact ⟨hS hm, m, hm, rfl⟩
 
-/-- Formula under the stated hypotheses:
-`((range (2 * n)).filter (fun m => menageSquare n m ∈ C)).image (menageSquare n) = C`. -/
+/-- Every subset `C` of the ménage board is the image of the indices `m < 2n` whose square lies in
+`C`. -/
 private lemma image_filter_menageSquare_mem {n : ℕ} [NeZero n] {C : Finset (Fin n × Fin n)}
     (hC : C ⊆ menageBoard n) :
     ((range (2 * n)).filter (fun m => menageSquare n m ∈ C)).image (menageSquare n) = C := by
@@ -436,8 +427,8 @@ private lemma image_filter_menageSquare_mem {n : ℕ} [NeZero n] {C : Finset (Fi
     obtain ⟨m, hm, e⟩ := mem_image.mp hx'
     exact ⟨m, ⟨hm, e ▸ hx⟩, e⟩
 
-/-- Identity under the stated parameter and domain assumptions: `rookNumber (menageBoard n) k =
-cyclicNonConsecutiveCount (2 * n) k`. -/
+/-- For `n ≥ 2` the rook numbers of the ménage board are the non-consecutive subset counts of a
+`2n`-cycle. -/
 private lemma rookNumber_menageBoard_eq_cyclicNonConsecutiveCount {n : ℕ} [NeZero n]
     (hn : 2 ≤ n) (k : ℕ) :
     rookNumber (menageBoard n) k = cyclicNonConsecutiveCount (2 * n) k := by

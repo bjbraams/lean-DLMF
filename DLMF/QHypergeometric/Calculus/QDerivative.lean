@@ -6,15 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.Basic.Calculus
-public import DLMF.QHypergeometric.Convergence
-public import DLMF.QSeries.QCalculus
-public import DLMF.QSeries.Saalschutz
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.NumberTheory.ModularForms.Discriminant
-public import DLMF.QHypergeometric.Calculus.QBinomial
+public import DLMF.QSeries.Basic.Pochhammer
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import DLMF.QHypergeometric.Calculus.QBinomial
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.DSlope
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The q-derivative (DLMF 17.2.41–17.2.44)
@@ -33,7 +36,7 @@ product rule `qDeriv_product_extended` and the limit `qDeriv_limit`.
 -/
 
 public noncomputable section
-open Complex Filter Finset Set MeasureTheory Asymptotics
+open Complex Filter Finset Set Asymptotics
 open scoped Real Topology
 open DLMF.QSeries
 namespace DLMF.QHypergeometric

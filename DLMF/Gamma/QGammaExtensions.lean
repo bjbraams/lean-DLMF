@@ -6,12 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.QGamma
-public import Mathlib.Analysis.Convex.Function
 
-import DLMF.QSeries.RamanujanPsi
 import DLMF.QSeries.Basic.Multisection
 import TauCeti.Analysis.Convex.Function.Topology
 import DLMFMathlib.Analysis.Convex.RecurrenceUniqueness
+import DLMF.QSeries.Pochhammer
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Characterization, multiplication and zero lattice of q-gamma
@@ -82,8 +83,7 @@ theorem prod_inv_qGamma_div_natCast {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
   rw [← exp_sum, ← mul_sum]
 
 /-- The q-gamma multiplication formula, including totalized pole parameters.
-Andrews–Askey–Roy, *Special Functions*, Theorem 10.3.5
-(synopsis AAR-10.3.1–10.3.5). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 10.3.5. -/
 theorem qGamma_multiplication {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1)
     {N : ℕ} (hN : 0 < N) (z : ℂ) :
     qGamma q ((N : ℂ) * z) *
@@ -176,8 +176,7 @@ theorem differentiable_inv_qGamma' {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) 
   simpa only [inv_qGamma_eq_product] using hfun
 
 /-- The reciprocal q-gamma function is entire.
-Andrews–Askey–Roy, *Special Functions*, §10.3
-(synopsis AAR-10.3.1–10.3.5). -/
+Andrews–Askey–Roy, *Special Functions*, §10.3. -/
 theorem differentiable_inv_qGamma {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) :
     Differentiable ℂ (fun z : ℂ => (qGamma q z)⁻¹) := by
   apply differentiable_inv_qGamma'
@@ -185,8 +184,7 @@ theorem differentiable_inv_qGamma {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) :
   · exact Complex.ofReal_ne_zero.mpr hq₀.ne'
 
 /-- The full complex zero lattice of reciprocal q-gamma.
-Andrews–Askey–Roy, *Special Functions*, §10.3
-(synopsis AAR-10.3.1–10.3.5). The imaginary period is `2πi/log q`. -/
+Andrews–Askey–Roy, *Special Functions*, §10.3. The imaginary period is `2πi/log q`. -/
 theorem inv_qGamma_eq_zero_iff {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) (z : ℂ) :
     (qGamma q z)⁻¹ = 0 ↔
       ∃ n : ℕ, ∃ k : ℤ,
@@ -279,8 +277,7 @@ theorem QGammaLimit.convexOn_log_r {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (N : �
   linarith
 
 /-- The q-gamma function is positive and logarithmically convex on the positive ray.
-Andrews–Askey–Roy, *Special Functions*, §10.3, pp. 493–494
-(synopsis AAR-10.3.1–10.3.5). -/
+Andrews–Askey–Roy, *Special Functions*, §10.3, pp. 493–494. -/
 theorem qGamma_pos_logConvex {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) :
     (∀ x : ℝ, 0 < x → 0 < (qGamma q x).re) ∧
       ConvexOn ℝ (Set.Ioi 0) (fun x : ℝ => Real.log (qGamma q x).re) := by
@@ -294,8 +291,7 @@ theorem qGamma_pos_logConvex {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1) :
   simpa only [Function.comp_def, QGammaLimit.log_r hq₀ hq₁ hx] using hl
 
 /-- The q-analogue of Bohr–Mollerup uniqueness.
-Andrews–Askey–Roy, *Special Functions*, §10.3, pp. 493–494
-(synopsis AAR-10.3.1–10.3.5). -/
+Andrews–Askey–Roy, *Special Functions*, §10.3, pp. 493–494. -/
 theorem eq_qGamma_of_logConvex {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1)
     (f : ℝ → ℝ) (hpos : ∀ x : ℝ, 0 < x → 0 < f x) (hone : f 1 = 1)
     (hrec : ∀ x : ℝ, 0 < x → f (x + 1) = (1 - q ^ x) / (1 - q) * f x)
@@ -454,8 +450,8 @@ theorem qGamma_mono_above_two {r q x : ℝ}
     (qGamma_re_pos (hr.trans hrq) hq (by linarith : 0 < x))).mp hlog
 
 /-- Base monotonicity and comparison with gamma above two. Andrews–Askey–Roy,
-*Special Functions*, Theorem 10.3.3, pp. 494–495
-(synopsis AAR-10.3.1–10.3.5). The endpoint `x = 2` has value one and is excluded. -/
+*Special Functions*, Theorem 10.3.3, pp. 494–495. The endpoint `x = 2` has value one and is
+excluded. -/
 theorem qGamma_mono_of_two_lt {r q x : ℝ}
     (hr : 0 < r) (hrq : r < q) (hq : q < 1) (hx : 2 < x) :
     (DLMF.QSeries.qGamma r x).re < (DLMF.QSeries.qGamma q x).re ∧

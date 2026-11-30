@@ -5,10 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic
 public import Mathlib.Analysis.Analytic.Order
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import DLMF.QSeries.Basic.Series
+public import Mathlib.Analysis.InnerProductSpace.Basic
 import DLMF.QSeries.Identities
+import DLMF.QSeries.Pochhammer
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Local uniform convergence and zeros of shifted-factorial products
@@ -29,7 +34,7 @@ namespace DLMF.QSeries
 
 /-- Exactly one factor vanishes at each zero of the infinite shifted factorial, so its
 analytic order is one there and zero elsewhere. Andrews–Askey–Roy,
-*Special Functions*, §10.1, pp. 481–485 (synopsis AAR-10.1–10.2.4).
+*Special Functions*, §10.1, pp. 481–485.
 For nonzero `q` these zeros are precisely `q^(-j)`; for `q = 0` only `a = 1` remains. -/
 theorem analyticOrderAt_qPochhammerInf {q : ℂ} (hq : ‖q‖ < 1) (a : ℂ) :
     analyticOrderAt (fun z : ℂ => qPochhammerInf z q) a =
@@ -84,8 +89,8 @@ theorem analyticOrderAt_qPochhammerInf {q : ℂ} (hq : ‖q‖ < 1) (a : ℂ) :
       ((qPochhammerInf_eq_zero_iff hq).mp h))
 
 /-- The triple-product series converges locally uniformly on the punctured plane.
-Andrews–Askey–Roy, *Special Functions*, Theorem 10.4.1, pp. 496–498
-(synopsis AAR-10.4.1–10.6.1). The integer triangular exponent avoids any
+Andrews–Askey–Roy, *Special Functions*, Theorem 10.4.1, pp. 496–498. The integer triangular exponent
+avoids any
 unnecessary branch choice in the base `q`. -/
 theorem tendstoLocallyUniformlyOn_jacobi_triple_product {q : ℂ} (hq : ‖q‖ < 1) :
     TendstoLocallyUniformlyOn

@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Airy.Relations.BesselRepresentations
+public import DLMF.Airy.Relations.BesselIJRepresentations
 public import DLMF.Airy.Relations.InverseBesselRelations
 
 /-!

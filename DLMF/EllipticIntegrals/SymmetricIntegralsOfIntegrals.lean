@@ -6,17 +6,20 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.Symmetric
-public import DLMF.EllipticIntegrals.SymmetricDerivatives
-public import Carlson.Elliptic.Asymptotic
-public import Carlson.Mean.Real
-public import Dirichlet.Average.Merge
-public import Dirichlet.Average.TwoNode
-public import Carlson.R.IntegralExercises
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Carlson.Elliptic.Asymptotic
+import Carlson.Mean.Real
+import Dirichlet.Average.Merge
+import Dirichlet.Average.TwoNode
+import Carlson.R.IntegralExercises
 import DLMFMathlib.Analysis.Integral.ReciprocalSquareRootProducts
 import DLMF.EllipticIntegrals.LegendreSymmetricForms
 import TauCeti.Analysis.SpecialFunctions.Beta.Basic
-import DLMF.EllipticIntegrals.SymmetricRelations
 import DLMF.Hypergeometric.BetaIntegrals
+import DLMF.EllipticIntegrals.SymmetricRelations.SpecialFunctionConnections
+import DLMF.EllipticIntegrals.SymmetricNodeDerivatives
+import Carlson.Elliptic.ReductionRelations
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Integrals of elliptic integrals (DLMF §19.28)

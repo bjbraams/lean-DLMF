@@ -6,10 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.ExpIntegrals.Basic.Functions
-public import DLMF.Confluent.Basic.ExponentialIntegralSeries
-public import DLMFMathlib.Analysis.Complex.FactorialSeries
-public import DLMFMathlib.Analysis.Complex.SegmentPrimitive
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import DLMF.Confluent.Basic.ExponentialIntegrals
+public import DLMF.Core.Basic
+import DLMF.Confluent.Basic.ExponentialIntegralSeries
+import DLMFMathlib.Analysis.Complex.FactorialSeries
+import DLMFMathlib.Analysis.Complex.SegmentPrimitive
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Exponential, sine and cosine integrals: basic properties (DLMF §6.2)
@@ -21,8 +23,8 @@ derivatives of the functions defined in `DLMF.ExpIntegrals.Basic.Functions`.
 
 * `hasSum_Ein_complex`, `hasSum_Si_complex`, `hasSum_Cin_complex`: the power series
   (DLMF 6.6.4, 6.6.5).
-* `expIntegralEin_entire`, `sinIntegral_entire`, `cosIntegralCin_entire`, `sinhIntegral_entire`:
-  these functions are entire.
+* `differentiable_expIntegralEin`, `differentiable_sinIntegral`, `differentiable_cosIntegralCin`,
+  `differentiable_sinhIntegral`: these functions are entire.
 * `expIntegralEin_ofReal`, `sinIntegral_ofReal`, `cosIntegralCin_ofReal`, `cosIntegral_ofReal`:
   agreement with the real-variable definitions.
 * `sinIntegral_odd`, `cosIntegralCin_even`, `expIntegralEin_mul_I`, `sinIntegral_mul_I`,
@@ -33,7 +35,7 @@ derivatives of the functions defined in `DLMF.ExpIntegrals.Basic.Functions`.
   6.2.16).
 * `hasDerivAt_expIntegralEin_complex`, `hasDerivAt_sinIntegral_complex`,
   `hasDerivAt_cosIntegralCin_complex`, `hasDerivAt_cosIntegral_complex`: the derivatives.
-* `sinIntegral_eq_aux`, `cosIntegral_eq_aux`, `hasDerivAt_sinIntegralAuxiliaryF`,
+* `sinIntegral_eq_auxiliary`, `cosIntegral_eq_auxiliary`, `hasDerivAt_sinIntegralAuxiliaryF`,
   `hasDerivAt_sinIntegralAuxiliaryG`: the auxiliary functions `f`, `g` (DLMF 6.2.19–6.2.21).
 
 ## Implementation notes
@@ -71,8 +73,8 @@ theorem hasSum_Si_complex (z : ℂ) :
     (d := fun k => 2*k+1) (by intro k; simp)
     (by intro i j hij; dsimp at hij; omega) (by intro k; omega) z).hasSum
 
-/-- Entire differentiability from the defining convergent series. -/
-theorem expIntegralEin_entire  :
+/-- The function `Ein` (DLMF 6.2.3) is entire: its defining power series converges on `ℂ`. -/
+theorem differentiable_expIntegralEin :
     Differentiable ℂ expIntegralEin := by
   unfold expIntegralEin
   simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat] using
@@ -80,8 +82,8 @@ theorem expIntegralEin_entire  :
     (d := fun k => k+1) (by intro k; simp)
     (by intro i j hij; dsimp at hij; omega) (by intro k; omega)
 
-/-- Entire differentiability from the defining convergent series. -/
-theorem sinIntegral_entire  :
+/-- The function `Si` (DLMF 6.2.9) is entire: its defining power series converges on `ℂ`. -/
+theorem differentiable_sinIntegral :
     Differentiable ℂ sinIntegral := by
   unfold sinIntegral
   simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat] using
@@ -89,8 +91,8 @@ theorem sinIntegral_entire  :
     (d := fun k => 2*k+1) (by intro k; simp)
     (by intro i j hij; dsimp at hij; omega) (by intro k; omega)
 
-/-- Entire differentiability from the defining convergent series. -/
-theorem cosIntegralCin_entire  :
+/-- The function `Cin` (DLMF 6.2.12) is entire: its defining power series converges on `ℂ`. -/
+theorem differentiable_cosIntegralCin :
     Differentiable ℂ cosIntegralCin := by
   unfold cosIntegralCin
   simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat] using
@@ -98,8 +100,8 @@ theorem cosIntegralCin_entire  :
     (d := fun k => 2*k+2) (by intro k; simp)
     (by intro i j hij; dsimp at hij; omega) (by intro k; omega)
 
-/-- Entire differentiability from the defining convergent series. -/
-theorem sinhIntegral_entire  :
+/-- The function `Shi` (DLMF 6.2.15) is entire: its defining power series converges on `ℂ`. -/
+theorem differentiable_sinhIntegral :
     Differentiable ℂ sinhIntegral := by
   unfold sinhIntegral
   simpa only [one_mul, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one] using
@@ -137,16 +139,15 @@ theorem cosIntegralCin_ofReal (x : ℝ) :
   push_cast
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`cosIntegral x = (Real.cosIntegral x : ℂ)`. -/
+/-- For real `x > 0` the complex cosine integral on the principal branch agrees with the real
+cosine integral: `Ci(x) = Real.cosIntegral x`. -/
 theorem cosIntegral_ofReal {x : ℝ} (hx : 0 < x) :
     cosIntegral x = (Real.cosIntegral x : ℂ) := by
   rw [cosIntegral, cosIntegralCin_ofReal, ← Complex.ofReal_log hx.le, Real.cosIntegral]
   push_cast
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `sinIntegral (-z) = -sinIntegral z`.
--/
+/-- The sine integral is odd: `Si(-z) = -Si(z)` for all complex `z`. -/
 theorem sinIntegral_odd (z : ℂ) :
     sinIntegral (-z) = -sinIntegral z := by
   unfold sinIntegral
@@ -156,8 +157,7 @@ theorem sinIntegral_odd (z : ℂ) :
   rw [neg_pow z, show (-1:ℂ)^(2*k+1) = -1 by simp [pow_add, pow_mul]]
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`cosIntegralCin (-z) = cosIntegralCin z`. -/
+/-- The entire function `Cin` is even: `Cin(-z) = Cin(z)` for all complex `z`. -/
 theorem cosIntegralCin_even (z : ℂ) :
     cosIntegralCin (-z) = cosIntegralCin z := by
   unfold cosIntegralCin
@@ -220,8 +220,8 @@ theorem cosIntegralCin_mul_I (z : ℂ) :
     _ = ((-1:ℂ)^k*(-1:ℂ)^k)*(-z^(2*k+2)/((2*k+2).factorial*(2*k+2:ℂ))) := by ring
     _ = _ := by rw [hs]; ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`expIntegralEin z = primitive (fun t => (1-exp (-t))/t) z`. -/
+/-- The integral representation of `Ein` (DLMF 6.2.3): `Ein(z) = ∫₀^z (1 - e^{-t})/t dt`, the
+integral taken along the segment from `0` to `z`, for all complex `z`. -/
 @[dlmf 6.2.E3]
 theorem expIntegralEin_segment_integral (z : ℂ) :
     expIntegralEin z = primitive (fun t => (1-exp (-t))/t) z := by
@@ -230,7 +230,8 @@ theorem expIntegralEin_segment_integral (z : ℂ) :
   have hF0 : F 0=0 := by simp [F]
   have hd := differentiable_dslope_entire hF 0
   have he : expIntegralEin=primitive (dslope F 0) := by
-    apply eq_of_differentiable_of_eqOn_pos_reals expIntegralEin_entire (differentiable_primitive hd)
+    apply eq_of_differentiable_of_eqOn_pos_reals differentiable_expIntegralEin
+      (differentiable_primitive hd)
     intro x hx
     rw [expIntegralEin_ofReal,primitive_dslope_zero hF0,primitive_ofReal,Real.expIntegralEin,
       ← intervalIntegral.integral_ofReal]
@@ -240,8 +241,8 @@ theorem expIntegralEin_segment_integral (z : ℂ) :
     simp
   rw [he,primitive_dslope_zero hF0]
 
-/-- Identity under the stated parameter and domain assumptions: `sinIntegral z = primitive (fun t =>
-sin t/t) z`. -/
+/-- The integral representation of the sine integral (DLMF 6.2.9): `Si(z) = ∫₀^z sin t / t dt`
+along the segment from `0` to `z`, for all complex `z`. -/
 @[dlmf 6.2.E9]
 theorem sinIntegral_segment_integral (z : ℂ) :
     sinIntegral z = primitive (fun t => sin t/t) z := by
@@ -250,7 +251,8 @@ theorem sinIntegral_segment_integral (z : ℂ) :
   have hF0 : F 0=0 := by simp [F]
   have hd := differentiable_dslope_entire hF 0
   have he : sinIntegral=primitive (dslope F 0) := by
-    apply eq_of_differentiable_of_eqOn_pos_reals sinIntegral_entire (differentiable_primitive hd)
+    apply eq_of_differentiable_of_eqOn_pos_reals differentiable_sinIntegral
+      (differentiable_primitive hd)
     intro x hx
     rw [sinIntegral_ofReal,primitive_dslope_zero hF0,primitive_ofReal,Real.sinIntegral,
       ← intervalIntegral.integral_ofReal]
@@ -260,8 +262,8 @@ theorem sinIntegral_segment_integral (z : ℂ) :
     rw [Real.sinc_of_ne_zero (ne_of_gt ht.1)]; push_cast; rfl
   rw [he,primitive_dslope_zero hF0]
 
-/-- Identity under the stated parameter and domain assumptions:
-`cosIntegralCin z = primitive (fun t => (1-cos t)/t) z`. -/
+/-- The integral representation of `Cin` (DLMF 6.2.12): `Cin(z) = ∫₀^z (1 - cos t)/t dt` along the
+segment from `0` to `z`, for all complex `z`. -/
 @[dlmf 6.2.E12]
 theorem cosIntegralCin_segment_integral (z : ℂ) :
     cosIntegralCin z = primitive (fun t => (1-cos t)/t) z := by
@@ -270,7 +272,8 @@ theorem cosIntegralCin_segment_integral (z : ℂ) :
   have hF0 : F 0=0 := by simp [F]
   have hd := differentiable_dslope_entire hF 0
   have he : cosIntegralCin=primitive (dslope F 0) := by
-    apply eq_of_differentiable_of_eqOn_pos_reals cosIntegralCin_entire (differentiable_primitive hd)
+    apply eq_of_differentiable_of_eqOn_pos_reals differentiable_cosIntegralCin
+      (differentiable_primitive hd)
     intro x hx
     rw [cosIntegralCin_ofReal,primitive_dslope_zero hF0,primitive_ofReal,Real.cosIntegralCin,
       ← intervalIntegral.integral_ofReal]
@@ -280,8 +283,8 @@ theorem cosIntegralCin_segment_integral (z : ℂ) :
     simp
   rw [he,primitive_dslope_zero hF0]
 
-/-- Identity under the stated parameter and domain assumptions:
-`sinhIntegral z = primitive (fun t => sinh t/t) z`. -/
+/-- The integral representation of the hyperbolic sine integral (DLMF 6.2.15):
+`Shi(z) = ∫₀^z sinh t / t dt` along the segment from `0` to `z`, for all complex `z`. -/
 @[dlmf 6.2.E15]
 theorem sinhIntegral_segment_integral (z : ℂ) :
     sinhIntegral z = primitive (fun t => sinh t/t) z := by
@@ -299,8 +302,8 @@ theorem sinhIntegral_segment_integral (z : ℂ) :
   rw [he] at h
   exact (mul_left_cancel₀ I_ne_zero h).symm
 
-/-- Identity under the stated parameter and domain assumptions: `coshIntegral z =
-Real.eulerMascheroniConstant + log z + primitive (fun t => (cosh t-1)/t) z`. -/
+/-- The hyperbolic cosine integral (DLMF 6.2.16): `Chi(z) = γ + log z + ∫₀^z (cosh t - 1)/t dt`,
+with the principal logarithm and the integral along the segment from `0` to `z`. -/
 @[dlmf 6.2.E16]
 theorem coshIntegral_segment_integral {z : ℂ} :
     coshIntegral z = Real.eulerMascheroniConstant + log z +
@@ -364,19 +367,19 @@ theorem hasDerivAt_expIntegralEin_complex {z : ℂ} (hz : z ≠ 0) :
   rw [funext expIntegralEin_segment_integral]
   exact hasDerivAt_primitive_div_self (F := fun t => 1-exp (-t)) (by fun_prop) (by simp) hz
 
-/-- Identity under the stated parameter and domain assumptions:
-`sinIntegral z = π/2 - sinIntegralAuxiliaryF z * cos z - sinIntegralAuxiliaryG z * sin z`. -/
+/-- The sine integral in terms of the auxiliary functions (DLMF 6.2.19):
+`Si(z) = π/2 - f(z) cos z - g(z) sin z` for all complex `z`. -/
 @[dlmf 6.2.E19]
-theorem sinIntegral_eq_aux (z : ℂ) :
+theorem sinIntegral_eq_auxiliary (z : ℂ) :
     sinIntegral z = π/2 - sinIntegralAuxiliaryF z * cos z - sinIntegralAuxiliaryG z * sin z := by
   have h := Complex.sin_sq_add_cos_sq z
   unfold sinIntegralAuxiliaryF sinIntegralAuxiliaryG sinIntegralTail
   linear_combination -(sinIntegral z-π/2)*h
 
-/-- Identity under the stated parameter and domain assumptions:
-`cosIntegral z = sinIntegralAuxiliaryF z * sin z - sinIntegralAuxiliaryG z * cos z`. -/
+/-- The cosine integral in terms of the auxiliary functions (DLMF 6.2.20):
+`Ci(z) = f(z) sin z - g(z) cos z` for all complex `z` (with the principal branch of `Ci`). -/
 @[dlmf 6.2.E20]
-theorem cosIntegral_eq_aux (z : ℂ) :
+theorem cosIntegral_eq_auxiliary (z : ℂ) :
     cosIntegral z = sinIntegralAuxiliaryF z * sin z - sinIntegralAuxiliaryG z * cos z := by
   have h := Complex.sin_sq_add_cos_sq z
   unfold sinIntegralAuxiliaryF sinIntegralAuxiliaryG
@@ -418,5 +421,6 @@ theorem hasDerivAt_sinIntegralAuxiliaryG {z : ℂ} (hz : z ∈ slitPlane) :
   simp only [Pi.neg_apply]
   field_simp
   linear_combination h1
+
 
 end DLMF.Confluent

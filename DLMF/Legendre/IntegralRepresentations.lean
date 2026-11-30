@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Legendre.IntegralRepresentations.Exterior
+public import DLMF.Legendre.IntegralRepresentations.HalfAngle
 public import DLMF.Legendre.IntegralRepresentations.Ferrers
 
 /-!

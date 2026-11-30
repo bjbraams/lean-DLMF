@@ -6,10 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Complex.Norm
-public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.PSeries
-import Mathlib.Tactic.Linarith
 
 /-!
 # First-order recurrence ratios and Raabe's test

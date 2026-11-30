@@ -6,10 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Basic.GaussCoefficients
-public import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 public import Mathlib.Analysis.Analytic.Binomial
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 /-!
@@ -62,10 +61,10 @@ theorem not_neg_nat_add_nat {a : ℂ} (ha : ∀ k : ℕ, a ≠ -k) (m : ℕ) :
   push_cast
   linear_combination h
 
-/-- Helper lemma for series identities inside the unit disk. -/
+/-- A point of the open unit disk lies in the open `ENNReal` ball of radius `1` about `0`. -/
 theorem mem_eball_one_of_norm_lt_one {z : ℂ} (hz : ‖z‖ < 1) :
     z ∈ Metric.eball (0 : ℂ) 1 := by
-  rw [Metric.mem_eball, edist_eq_enorm_sub, sub_zero, enorm_eq_nnnorm]
+  rw [Metric.mem_eball, eDist_eq_eNorm_sub, sub_zero, eNorm_eq_nnNorm]
   exact ENNReal.coe_lt_coe.mpr (mod_cast hz)
 
 /-- The Gauss series has radius at least one, including terminating numerator parameters. -/
@@ -106,13 +105,13 @@ theorem summable_norm_gaussHypergeometricCoeff_mul_pow (a b c : ℂ) {z : ℂ} (
   have h := hasFPowerSeriesOnBall_ordinaryHypergeometric a b c
   have hr : (‖z‖₊ : ENNReal) < (ofScalars ℂ (gaussHypergeometricCoeff a b c)).radius := by
     refine lt_of_lt_of_le ?_ h.r_le
-    rw [← ENNReal.coe_one, ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe, coe_nnnorm, NNReal.coe_one]
+    rw [← ENNReal.coe_one, ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe, coe_nnNorm, NNReal.coe_one]
     exact hz
   refine ((ofScalars ℂ (gaussHypergeometricCoeff a b c)).summable_norm_mul_pow hr).congr
     fun n => ?_
-  rw [ofScalars_norm, norm_mul, norm_pow, coe_nnnorm]
+  rw [ofScalars_norm, norm_mul, norm_pow, coe_nnNorm]
 
-/-- Helper lemma for generating-function estimates. -/
+/-- The real Pochhammer symbol `(x)ₙ` is non-negative for `x ≥ 0`. -/
 theorem pochhammer_eval_nonneg {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
     0 ≤ (ascPochhammer ℝ n).eval x := by
   induction n with
@@ -121,7 +120,7 @@ theorem pochhammer_eval_nonneg {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
     rw [ascPochhammer_succ_eval]
     exact mul_nonneg ih (add_nonneg hx (Nat.cast_nonneg n))
 
-/-- Helper lemma for generating-function estimates. -/
+/-- `‖(z)ₙ‖ ≤ (‖z‖)ₙ` for every complex `z`. -/
 theorem norm_pochhammer_le (z : ℂ) (n : ℕ) :
     ‖pochhammer z n‖ ≤ (ascPochhammer ℝ n).eval ‖z‖ := by
   induction n with
@@ -135,7 +134,7 @@ theorem norm_pochhammer_le (z : ℂ) (n : ℕ) :
     have hnn : 0 ≤ (ascPochhammer ℝ n).eval ‖z‖ := pochhammer_eval_nonneg (norm_nonneg z) n
     exact mul_le_mul ih hle (norm_nonneg _) hnn
 
-/-- Helper lemma for generating-function estimates. -/
+/-- The real Pochhammer symbol `(x)ₙ` is monotone in `x ≥ 0`. -/
 theorem pochhammer_eval_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (n : ℕ) :
     (ascPochhammer ℝ n).eval x ≤ (ascPochhammer ℝ n).eval y := by
   induction n with
@@ -168,7 +167,7 @@ theorem ordinaryHypergeometric_zero_left (b c z : ℂ) : ₂F₁ (0 : ℂ) b c z
   · intro n hn
     simp [hn]
 
-/-- Helper lemma for Chu–Vandermonde and the shifted Legendre evaluation. -/
+/-- The Gauss coefficients at `a = -n`: `(-n)ₖ (b)ₖ / ((c)ₖ k!) = (-1)^k C(n, k) (b)ₖ / (c)ₖ`. -/
 theorem gaussHypergeometricCoeff_neg_nat (n : ℕ) (b c : ℂ) (k : ℕ) :
     gaussHypergeometricCoeff (-(n : ℂ)) b c k =
       (-1 : ℂ) ^ k * n.choose k * pochhammer b k / pochhammer c k := by
@@ -309,7 +308,7 @@ theorem ordinaryHypergeometric_summable_of_mem_sphere {a b c z : ℂ}
     obtain ⟨k, hk⟩ := ha
     exact hfinite k (Or.inl hk)
 
-/-- Helper lemma for binomial expansions of `(1-z)^{-β}`. -/
+/-- The Gauss coefficients with `b = c = 1` are the binomial coefficients `(β)ₙ / n!`. -/
 theorem gaussHypergeometricCoeff_self_right (β : ℂ) (n : ℕ) :
     gaussHypergeometricCoeff β 1 1 n = pochhammer β n / n.factorial := by
   have h1 : pochhammer (1 : ℂ) n = n.factorial := pochhammer_nat_one n
@@ -317,7 +316,7 @@ theorem gaussHypergeometricCoeff_self_right (β : ℂ) (n : ℕ) :
   simp [gaussHypergeometricCoeff, h1]
   field [hf]
 
-/-- Helper lemma for binomial expansions of `(1-z)^{-β}`. -/
+/-- `1` is not a non-positive integer. -/
 theorem one_not_neg_nat : ∀ k : ℕ, (1 : ℂ) ≠ -k := by
   intro k h
   have : (1 : ℝ) = -k := by simpa using congrArg Complex.re h

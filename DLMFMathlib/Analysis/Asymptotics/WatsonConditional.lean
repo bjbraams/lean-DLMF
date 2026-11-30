@@ -6,9 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Integral.ConditionalLaplace
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Watson's lemma with conditionally convergent tails
@@ -19,7 +19,7 @@ improper integrals, including finitely many improper interior points. Absolute
 convergence of the original Laplace tail is not assumed.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Complex MeasureTheory
 open scoped Topology

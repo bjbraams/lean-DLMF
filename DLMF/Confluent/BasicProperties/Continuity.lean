@@ -5,11 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.LogSeries
-public import DLMFMathlib.Analysis.ODE.Wronskian
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
-public import DLMFMathlib.Analysis.Complex.NonInteger
-public import DLMFMathlib.Analysis.Complex.ParameterContinuity
+public import DLMF.Confluent.Basic.Tricomi
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMFMathlib.Analysis.Complex.ParameterContinuity
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Complex.RemovableSingularity
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Existence and continuity of Tricomi's function
@@ -50,8 +56,7 @@ noncomputable section
 
 namespace DLMF.Confluent
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedHGFun {a} {(-(n : ℂ))}
-z = pochhammer a (n + 1) / (n + 1).factorial * z ^ (n + 1) * kummerM (a + n + 1) (n + 2) z`. -/
+/-- At `b = -n`, `𝐌(a,-n,z) = ((a)_{n+1}/(n+1)!) z^{n+1} M(a+n+1, n+2, z)` (DLMF 13.2.5). -/
 @[dlmf 13.2.E5]
 theorem regularizedHGFun_of_neg_nat (a : ℂ) (n : ℕ) (z : ℂ) :
     regularizedHGFun {a} {(-(n : ℂ))} z =
@@ -206,6 +211,29 @@ theorem differentiable_tricomiD (a : ℂ) {z : ℂ} (hz : z ≠ 0) :
     ((differentiableAt_const (1 : ℂ)).sub differentiableAt_id).const_cpow (Or.inl hz)
   exact (h1.mul h3).sub ((h4.mul h2).mul_const _)
 
+/-- `c ↦ sin(πc)` has derivative `cos(πn) π` at an integer `n`. -/
+theorem hasDerivAt_sin_pi_mul_intCast (n : ℤ) :
+    HasDerivAt (fun c : ℂ => sin (π * c)) (cos (π * n) * π) n := by
+  simpa using ((hasDerivAt_id (n : ℂ)).const_mul (π : ℂ)).csin
+
+/-- `sin(πn) = 0` at an integer `n`. -/
+theorem sin_pi_mul_intCast (n : ℤ) : sin (π * (n : ℂ)) = 0 := by
+  rw [mul_comm]; exact Complex.sin_int_mul_pi n
+
+/-- `cos(πn) ≠ 0` at an integer `n`. -/
+theorem cos_pi_mul_intCast_ne_zero (n : ℤ) : cos (π * (n : ℂ)) ≠ 0 := by
+  intro h
+  have := Complex.cos_sq_add_sin_sq (π * (n : ℂ))
+  rw [h, sin_pi_mul_intCast] at this
+  norm_num at this
+
+/-- The difference quotient of `c ↦ sin(πc)` at an integer `n` does not vanish at `n`: it is
+the derivative `π cos(πn)`. -/
+theorem dslope_sin_pi_mul_intCast_self_ne_zero (n : ℤ) :
+    dslope (fun c : ℂ => sin (π * c)) n n ≠ 0 := by
+  rw [dslope_same, (hasDerivAt_sin_pi_mul_intCast n).deriv]
+  exact mul_ne_zero (cos_pi_mul_intCast_ne_zero n) (ofReal_ne_zero.mpr Real.pi_ne_zero)
+
 /-- **Existence of Tricomi's function at every second parameter**: for `z ≠ 0`, the
 connection formula converges along noninteger parameters to `U(a,b,z)`. -/
 theorem tendsto_kummerUConnection (a b : ℂ) {z : ℂ} (hz : z ≠ 0) :
@@ -227,25 +255,14 @@ theorem tendsto_kummerUConnection (a b : ℂ) {z : ℂ} (hz : z ≠ 0) :
   · obtain ⟨n, rfl⟩ : ∃ n : ℤ, (n : ℂ) = b := by
       by_contra h; exact hb fun ⟨k, hk⟩ => h ⟨k, hk⟩
     set S : ℂ → ℂ := fun c => sin (π * c) with hS
-    have hSd : HasDerivAt S (cos (π * n) * π) n := by
-      have := ((hasDerivAt_id (n : ℂ)).const_mul (π : ℂ)).csin
-      simpa [hS] using this
-    have hS0 : S n = 0 := by
-      simp only [hS]
-      rw [mul_comm]; exact Complex.sin_int_mul_pi n
-    have hcos : cos (π * n) ≠ 0 := by
-      intro h
-      have := Complex.cos_sq_add_sin_sq (π * (n : ℂ))
-      simp only [hS] at hS0
-      rw [h, hS0] at this
-      norm_num at this
+    have hSd : HasDerivAt S (cos (π * n) * π) n := hasDerivAt_sin_pi_mul_intCast n
+    have hS0 : S n = 0 := sin_pi_mul_intCast n
     have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
     have hD0 : tricomiD a n z = 0 := tricomiD_intCast a z hz n
     have hcD : ContinuousAt (dslope (fun c => tricomiD a c z) n) n :=
       continuousAt_dslope_same.mpr (hD n)
     have hcS : ContinuousAt (dslope S n) n := continuousAt_dslope_same.mpr hSd.differentiableAt
-    have hSn : dslope S n n ≠ 0 := by
-      rw [dslope_same, hSd.deriv]; exact mul_ne_zero hcos hπ
+    have hSn : dslope S n n ≠ 0 := dslope_sin_pi_mul_intCast_self_ne_zero n
     have hL : Tendsto (fun c => π / sin (π * c) * tricomiD a c z) (𝓝[integerComplement] (n : ℂ))
         (𝓝 (π * dslope (fun c => tricomiD a c z) n n / dslope S n n)) := by
       have ht := ((hcD.const_mul (π : ℂ)).div hcS hSn).tendsto
@@ -338,12 +355,8 @@ theorem kummerU_eq_dslope (a : ℂ) {z : ℂ} (hz : z ≠ 0) (n : ℤ) {b : ℂ}
       dslope (fun c => sin (π * c)) n b := by
   set S : ℂ → ℂ := fun c => sin (π * c) with hS
   set D : ℂ → ℂ := fun c => tricomiD a c z with hDdef
-  have hSd : HasDerivAt S (cos (π * n) * π) n := by
-    have := ((hasDerivAt_id (n : ℂ)).const_mul (π : ℂ)).csin
-    simpa [hS] using this
-  have hS0 : S n = 0 := by
-    simp only [hS]
-    rw [mul_comm]; exact Complex.sin_int_mul_pi n
+  have hSd : HasDerivAt S (cos (π * n) * π) n := hasDerivAt_sin_pi_mul_intCast n
+  have hS0 : S n = 0 := sin_pi_mul_intCast n
   have hD0 : D n = 0 := tricomiD_intCast a z hz n
   have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   -- the formula off `n`
@@ -365,17 +378,10 @@ theorem kummerU_eq_dslope (a : ℂ) {z : ℂ} (hz : z ≠ 0) (n : ℤ) {b : ℂ}
     field_simp
   by_cases hbn : b = n
   · subst hbn
-    have hcos : cos (π * n) ≠ 0 := by
-      intro h
-      have := Complex.cos_sq_add_sin_sq (π * (n : ℂ))
-      simp only [hS] at hS0
-      rw [h, hS0] at this
-      norm_num at this
     have hcD : ContinuousAt (dslope D n) n :=
       continuousAt_dslope_same.mpr (differentiable_tricomiD a hz n)
     have hcS : ContinuousAt (dslope S n) n := continuousAt_dslope_same.mpr hSd.differentiableAt
-    have hSn : dslope S n n ≠ 0 := by
-      rw [dslope_same, hSd.deriv]; exact mul_ne_zero hcos hπ
+    have hSn : dslope S n n ≠ 0 := dslope_sin_pi_mul_intCast_self_ne_zero n
     have := integerComplement_nhdsWithin_neBot (n : ℂ)
     have hL : Tendsto (fun c => kummerU a c z) (𝓝[integerComplement] (n : ℂ))
         (𝓝 (π * dslope D n n / dslope S n n)) :=
@@ -403,7 +409,7 @@ theorem continuousAt_kummerU (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
       (continuousAt_tricomiD hz)
   · obtain ⟨n, rfl⟩ : ∃ n : ℤ, (n : ℂ) = b := by
       by_contra h; exact hb fun ⟨k, hk⟩ => h ⟨k, hk⟩
-    set S : ℂ → ℂ := fun c => sin (π * c) with hS
+    set S : ℂ → ℂ := fun c => sin (π * c)
     have hW : IsOpen ({q : ℂ × ℂ × ℂ | ‖q.2.1 - n‖ < 1} ∩ {q | q.2.2 ∈ slitPlane}) :=
       (isOpen_lt (by fun_prop) continuous_const).inter (isOpen_slitPlane.preimage (by fun_prop))
     have hev : (fun q : ℂ × ℂ × ℂ => π * dslope (fun c => tricomiD q.1 c q.2.2) n q.2.1 /
@@ -427,21 +433,7 @@ theorem continuousAt_kummerU (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
       have hSd : Differentiable ℂ (dslope S n) := by
         rw [← differentiableOn_univ, differentiableOn_dslope univ_mem]
         exact (Complex.differentiable_sin.comp (differentiable_id.const_mul _)).differentiableOn
-      have hSn : dslope S n n ≠ 0 := by
-        have hSd' : HasDerivAt S (cos (π * n) * π) n := by
-          have := ((hasDerivAt_id (n : ℂ)).const_mul (π : ℂ)).csin
-          simpa [hS] using this
-        have hS0 : S n = 0 := by
-          simp only [hS]
-          rw [mul_comm]; exact Complex.sin_int_mul_pi n
-        have hcos : cos (π * n) ≠ 0 := by
-          intro h
-          have := Complex.cos_sq_add_sin_sq (π * (n : ℂ))
-          simp only [hS] at hS0
-          rw [h, hS0] at this
-          norm_num at this
-        rw [dslope_same, hSd'.deriv]
-        exact mul_ne_zero hcos (ofReal_ne_zero.mpr Real.pi_ne_zero)
+      have hSn : dslope S n n ≠ 0 := dslope_sin_pi_mul_intCast_self_ne_zero n
       exact (continuousAt_const.mul hnumA).div
         ((hSd.continuous.comp (f := fun q : ℂ × ℂ × ℂ => q.2.1) (by fun_prop)).continuousAt) hSn
     · rintro ⟨⟨a', z'⟩, c'⟩ ⟨⟨-, hz'⟩, -⟩
@@ -487,7 +479,7 @@ theorem continuousAt_kummerU_param (a b : ℂ) {z : ℂ} (hz : z ≠ 0) :
       (continuous_tricomiD_param hz).continuousAt
   · obtain ⟨n, rfl⟩ : ∃ n : ℤ, (n : ℂ) = b := by
       by_contra h; exact hb fun ⟨k, hk⟩ => h ⟨k, hk⟩
-    set S : ℂ → ℂ := fun c => sin (π * c) with hS
+    set S : ℂ → ℂ := fun c => sin (π * c)
     have hW : IsOpen {p : ℂ × ℂ | ‖p.2 - n‖ < 1} := isOpen_lt (by fun_prop) continuous_const
     have hev : (fun p : ℂ × ℂ => π * dslope (fun c => tricomiD p.1 c z) n p.2 /
         dslope S n p.2) =ᶠ[𝓝 ((a, n) : ℂ × ℂ)] fun p => kummerU p.1 p.2 z := by
@@ -504,21 +496,7 @@ theorem continuousAt_kummerU_param (a b : ℂ) {z : ℂ} (hz : z ≠ 0) :
     have hSd : Differentiable ℂ (dslope S n) := by
       rw [← differentiableOn_univ, differentiableOn_dslope univ_mem]
       exact (Complex.differentiable_sin.comp (differentiable_id.const_mul _)).differentiableOn
-    have hSn : dslope S n n ≠ 0 := by
-      have hSd' : HasDerivAt S (cos (π * n) * π) n := by
-        have := ((hasDerivAt_id (n : ℂ)).const_mul (π : ℂ)).csin
-        simpa [hS] using this
-      have hS0 : S n = 0 := by
-        simp only [hS]
-        rw [mul_comm]; exact Complex.sin_int_mul_pi n
-      have hcos : cos (π * n) ≠ 0 := by
-        intro h
-        have := Complex.cos_sq_add_sin_sq (π * (n : ℂ))
-        simp only [hS] at hS0
-        rw [h, hS0] at this
-        norm_num at this
-      rw [dslope_same, hSd'.deriv]
-      exact mul_ne_zero hcos (ofReal_ne_zero.mpr Real.pi_ne_zero)
+    have hSn : dslope S n n ≠ 0 := dslope_sin_pi_mul_intCast_self_ne_zero n
     exact (continuousAt_const.mul hnumA).div
       ((hSd.continuous.comp (f := fun p : ℂ × ℂ => p.2) (by fun_prop)).continuousAt) hSn
 
@@ -647,8 +625,7 @@ theorem kummerU_neg_nat_sum (m : ℕ) (b z : ℂ) :
     filter_upwards [self_mem_nhdsWithin] with c hc
     exact (kummerUConnection_neg_nat m hc z).symm
 
-/-- Identity under the stated parameter and domain assumptions: `kummerU (-(m : ℂ)) b z = (-1 : ℂ)
-^ m * pochhammer b m * kummerM (-(m : ℂ)) b z`. -/
+/-- `U(-m,b,z) = (-1)^m (b)_m M(-m,b,z)` for `b ∉ -ℕ` (DLMF 13.2.7). -/
 @[dlmf 13.2.E7]
 theorem kummerU_neg_nat (m : ℕ) (b z : ℂ) (hb : ∀ k : ℕ, b ≠ -k) :
     kummerU (-(m : ℂ)) b z =
@@ -672,8 +649,8 @@ theorem kummerU_shift_nat (a : ℂ) (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane)
     show -a - (n : ℂ) = -(a + n) by ring, cpow_neg]
   ring
 
-/-- Formula under the stated hypotheses: `kummerU a (a + n + 1) z = z ^ (-a) * ∑ s ∈ Finset.range
-(n + 1), (n.choose s : ℂ) * pochhammer a s * z ^ (-(s : ℂ))`. -/
+/-- `U(a, a+n+1, z) = z^{-a} ∑_{s=0}^{n} C(n,s) (a)ₛ z^{-s}` for `z` in the slit plane
+(DLMF 13.2.8). -/
 @[dlmf 13.2.E8]
 theorem kummerU_shift_nat_sum (a : ℂ) (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
     kummerU a (a + n + 1) z =

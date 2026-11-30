@@ -6,9 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.NumberTheory.Padics.PadicNorm
-public import Mathlib.Data.Nat.Factorial.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic
+import Mathlib.FieldTheory.Finite.Basic
 
 /-!
 # Rational p-adic norm bounds

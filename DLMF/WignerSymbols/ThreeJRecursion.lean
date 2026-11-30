@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.ThreeJ
+public import DLMF.WignerSymbols.Basic.Definitions
+import DLMF.WignerSymbols.ThreeJ
+import DLMF.WignerSymbols.ThreeJSymmetric
+import DLMF.WignerSymbols.FactorialHelpers
 
 /-!
 # Recursion relations of the `3j` symbol

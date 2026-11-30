@@ -6,9 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Basic.LerchContinuation
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import DLMF.Zeta.Basic.PolylogProperties
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
+import Mathlib.Analysis.Normed.Group.Tannery
+import DLMF.Zeta.Basic.PolylogProperties
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 
 /-!
 # Basic analytic properties of the principal Lerch transcendent
@@ -17,6 +18,16 @@ The principal continuation of Lerch's series is holomorphic on `ℂ \ [1, ∞)`.
 series converges in the open unit disk for every order, and on the unit circle when
 `Re s > 1`. The parameter predicate records the branch and exceptional-parameter conditions
 of DLMF §25.14(i).
+
+## Main results
+
+* `LerchParamAdmissible`: DLMF's conditions on `a` in 25.14.1.
+* `exists_lerchPhi_continuation`, `analyticOnNhd_lerchPhi`: continuation and analyticity in `z`
+  (DLMF §25.14(i)).
+* `hasSum_lerchPhi`, `hasSum_lerchPhi_of_norm_eq_one`: the series 25.14.1 in the closed disk.
+* `lerchPhi_eq_add_nat`: the recurrence in `a` (DLMF 25.14.4), and its continuation
+  `lerchPhi_eq_add_nat_of_mem_slitOne`.
+* `polylog_eq_mul_lerchPhi_of_mem_slitOne`: `Li_s(z) = z Φ(z, s, 1)`.
 -/
 
 public noncomputable section
@@ -32,7 +43,14 @@ namespace DLMF.Zeta
 def LerchParamAdmissible (s a : ℂ) : Prop :=
   ((∀ n : ℤ, s ≠ n) → a ∈ slitPlane) ∧ ((∃ n : ℕ, s = n + 1) → ∀ m : ℕ, a ≠ -m)
 
-/-- The stated relation follows from the given hypotheses: `LerchParamAdmissible s (a + m)`. -/
+/-- The defining condition of `LerchParamAdmissible`. -/
+theorem lerchParamAdmissible_iff (s a : ℂ) :
+    LerchParamAdmissible s a ↔
+      ((∀ n : ℤ, s ≠ n) → a ∈ slitPlane) ∧ ((∃ n : ℕ, s = n + 1) → ∀ m : ℕ, a ≠ -m) :=
+  Iff.rfl
+
+/-- The admissibility conditions of DLMF 25.14.1 are preserved by the shift `a ↦ a + m`,
+`m ∈ ℕ`. -/
 theorem lerchParamAdmissible_add_natCast {s a : ℂ} (h : LerchParamAdmissible s a) (m : ℕ) :
     LerchParamAdmissible s (a + m) := by
   refine ⟨fun hs => ?_, fun hs j hj => h.2 hs (j + m) (by push_cast; linear_combination hj)⟩
@@ -40,10 +58,11 @@ theorem lerchParamAdmissible_add_natCast {s a : ℂ} (h : LerchParamAdmissible s
   · left; simp only [add_re, natCast_re]; positivity
   · right; simpa using h1
 
-/-- **Convergence and continuation** (DLMF §25.14(i)): under the conditions of 25.14.1, the series
-converges in the unit disk and extends analytically in `z` to `ℂ \ [1, ∞)`. This is stronger than
-DLMF, which assumes the conditions of 25.14.1 on `s` and `a` (`LerchParamAdmissible s a`). -/
-@[dlmf 25.14.i]
+/-- **Convergence and continuation** (DLMF §25.14(i)): for all complex `s` and `a` (principal
+powers), the series `∑ zⁿ/(a+n)^s` converges in the unit disk and extends analytically in `z` to
+`ℂ \ [1, ∞)`. This is stronger than DLMF, which assumes the conditions of 25.14.1 on `s` and `a`
+(`LerchParamAdmissible s a`). -/
+@[dlmf 25.14.i "stronger than DLMF: no condition on s and a"]
 theorem exists_lerchPhi_continuation' {s a : ℂ} :
     ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F slitOne ∧
       ∀ z, ‖z‖ < 1 → HasSum (fun n : ℕ => z ^ n / (a + n) ^ s) (F z) := by
@@ -57,9 +76,8 @@ theorem exists_lerchPhi_continuation {s a : ℂ} (_h : LerchParamAdmissible s a)
       ∀ z, ‖z‖ < 1 → HasSum (fun n : ℕ => z ^ n / (a + n) ^ s) (F z) :=
   exists_lerchPhi_continuation'
 
-/-- Analyticity on a neighborhood of the specified domain: `AnalyticOnNhd ℂ (slitContinuation
-(fun w => lerchPhiSeries w s a)) slitOne ∧ ∀ z, ‖z‖ < 1 → HasSum (fun n : ℕ => z ^ n / (a
-+ n) ^ s) (slitContinuation (fun w => lerchPhiSeries w s a) z)`. -/
+/-- The slit-plane continuation of Lerch's series is analytic on `ℂ \ [1, ∞)` and sums the
+series `∑ zⁿ/(a+n)^s` on the open unit disk. -/
 private lemma lerchPhi_slitContinuation_spec {s a : ℂ} (h : LerchParamAdmissible s a) :
     AnalyticOnNhd ℂ (slitContinuation (fun w => lerchPhiSeries w s a)) slitOne ∧
       ∀ z, ‖z‖ < 1 → HasSum (fun n : ℕ => z ^ n / (a + n) ^ s)

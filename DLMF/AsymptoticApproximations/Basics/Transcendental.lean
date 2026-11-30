@@ -7,8 +7,11 @@ module
 
 public import DLMF.AsymptoticApproximations.Basics.Basic
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.EuclideanDomain.Basic
 
 /-!
 # Transcendental equations (DLMF §2.2)
@@ -289,7 +292,7 @@ theorem lagrange_reversion_of_isEquivalent {𝕜 : Type*} [NormedField 𝕜] [Ch
     ((Bornology.eventually_ne_cobounded (0 : 𝕜)).filter_mono inf_le_left)
     (by simpa [HasAsymptoticPowerSeries, HasPoincareExpansion] using hf) hxs
     (T := id) (hxy.mono fun _ h => by simpa using h.2)
-  exact hi.congr_coeff (funext fun n => by
+  exact hi.congr_coeff (fun n => by
     simp only [lagrangeReversionCoeff_eq_neg_coeff_mcMahonSeries, neg_neg])
 
 /-- DLMF 2.2.7–2.2.8 (Lagrange's formula for the reversion of series): if
@@ -319,7 +322,7 @@ theorem lagrange_reversion {f : ℝ → ℝ} {fc : ℕ → ℝ}
       (PowerSeries.mk fc) (fun y => f y - y) := by simpa [HasAsymptoticPowerSeries] using hf
   have hinv := hasAsymptoticPowerSeries_mcMahon_atTop hseries hx
     (T := id) (hxy.mono fun y hy => by simpa using hy)
-  exact hinv.congr_coeff (funext fun n => by
+  exact hinv.congr_coeff (fun n => by
     simp only [lagrangeReversionCoeff_eq_neg_coeff_mcMahonSeries, neg_neg])
 
 end DLMF.AsymptoticApproximations

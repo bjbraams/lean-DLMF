@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.DerivativeTest
-public import Mathlib.Topology.Instances.Sign
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.DerivativeTest
+import Mathlib.Topology.Instances.Sign
 
 /-!
 # Propagating the sign of a differentiable function

@@ -5,9 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Clausen
-public import DLMF.GeneralizedHypergeometric.Basic
+import DLMF.Hypergeometric.Clausen
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+import DLMF.Hypergeometric.DiffEq
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.Data.Nat.Choose.Cast
 
 /-!
 # Hypergeometric series for the inverse hyperbolic sine
@@ -77,7 +82,7 @@ private theorem hasSum_clausen_half_neg_sq {x : ℝ} (hx : |x| < 1) :
     clausen_formula hc hd hz
 
 /-- The principal real inverse hyperbolic sine as a Gauss hypergeometric function.
-Duverney Appendix C, (C.7), synopsis DU-C.02. -/
+Duverney Appendix C, (C.7). -/
 theorem arsinh_eq_ordinaryHypergeometric {x : ℝ} (hx : |x| < 1) :
     (Real.arsinh x : ℂ) = x * ordinaryHypergeometric (1 / 2 : ℂ) (1 / 2) (3 / 2)
       (-(x : ℂ) ^ 2) := by
@@ -109,7 +114,7 @@ theorem arsinh_eq_ordinaryHypergeometric {x : ℝ} (hx : |x| < 1) :
   simpa only [F, A, neg_mul, pow_two] using h.symm
 
 /-- The square of inverse hyperbolic sine as a generalized hypergeometric function.
-Duverney Appendix C, (C.8), synopsis DU-C.02. -/
+Duverney Appendix C, (C.8). -/
 theorem arsinh_sq_eq_generalizedHypergeometric {x : ℝ} (hx : |x| < 1) :
     ((Real.arsinh x : ℂ) ^ 2) = (x : ℂ) ^ 2 *
       DLMF.Hypergeometric.generalizedHypergeometric {1, 1, 1} {2, 3 / 2}
@@ -146,7 +151,7 @@ theorem arsinh_sq_eq_generalizedHypergeometric {x : ℝ} (hx : |x| < 1) :
   rw [arsinh_eq_ordinaryHypergeometric hx, mul_pow, he]
 
 /-- The alternating central-binomial series of inverse-hyperbolic-sine squared.
-Duverney Appendix C, (C.9)–(C.10), synopsis DU-C.02. -/
+Duverney Appendix C, (C.9)–(C.10). -/
 theorem hasSum_arsinh_sq {x : ℝ} (hx : |x| < 1) :
     HasSum (fun n : ℕ => (-1 : ℝ) ^ n * (2 * x) ^ (2 * (n + 1)) /
       (2 * (n + 1 : ℝ) ^ 2 * ((2 * (n + 1)).choose (n + 1) : ℝ)))

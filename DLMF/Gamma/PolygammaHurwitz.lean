@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.Polygamma
+import DLMF.Gamma.IntegralRepresentations.HankelAndGaussian
 
 /-!
 # Polygamma and the Hurwitz zeta function (Duverney §§2.1.5, 2.5.2)

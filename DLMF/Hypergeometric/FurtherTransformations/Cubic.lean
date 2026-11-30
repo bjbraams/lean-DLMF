@@ -5,9 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.FurtherTransformations.Quadratic
-public import Carlson.Elliptic.Addition
-public import ToMathlib.Analysis.SpecialFunctions.Pow
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import Carlson.Elliptic.Addition
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Hypergeometric.Solutions.Equation
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Quadratic and cubic transformations of `₂F₁` (DLMF §15.8(iii)–(v))
@@ -112,9 +120,9 @@ theorem isPreconnected_halfSum :
       nlinarith [mul_nonneg (mul_nonneg ht hu) (le_of_lt (sub_pos.mpr hx0))]
   exact (hstar.isPathConnected ⟨by simp, by simp, by simp⟩).isConnected.isPreconnected
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ a b ((a + b + 1) / 2) z = (1
-- 2 * z) ^ (-a) * ₂F₁ (a / 2) ((a + 1) / 2) ((a + b + 1) / 2) (4 * z * (z - 1) / (1 - 2 * z) ^
-2)`. -/
+/-- Quadratic transformation DLMF 15.8.17: for `(a + b + 1)/2` not a non-positive integer,
+`‖z‖ < 1`, `re z < 1/2` and `ζ = 4z(z - 1)/(1 - 2z)²` in the unit disk,
+`₂F₁(a, b; (a + b + 1)/2; z) = (1 - 2z)^(-a) ₂F₁(a/2, (a + 1)/2; (a + b + 1)/2; ζ)`. -/
 @[dlmf 15.8.E17]
 theorem quadratic_half_sum
     {a b z : ℂ}
@@ -194,9 +202,9 @@ theorem quadratic_half_sum
   exact hLan.eqOn_of_preconnected_of_eventuallyEq hRan isPreconnected_halfSum
     (by simp [hD]) hev ⟨hz, hr, hw⟩
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ a (1 - a) c z = (1 - 2 * z) ^
-(1 - a - c) * (1 - z) ^ (c - 1) * ₂F₁ ((a + c) / 2) ((a + c - 1) / 2) c (4 * z * (z - 1) / (1
-- 2 * z) ^ 2)`. -/
+/-- Quadratic transformation DLMF 15.8.19: for `c` not a non-positive integer, `‖z‖ < 1`,
+`re z < 1/2` and `ζ = 4z(z - 1)/(1 - 2z)²` in the unit disk,
+`₂F₁(a, 1 - a; c; z) = (1 - 2z)^(1-a-c) (1 - z)^(c-1) ₂F₁((a + c)/2, (a + c - 1)/2; c; ζ)`. -/
 @[dlmf 15.8.E19]
 theorem quadratic_complementary
     {a c z : ℂ}
@@ -221,8 +229,9 @@ theorem quadratic_complementary
     ordinaryHypergeometric_symm ((a + c - 1) / 2) ((a + c) / 2)]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ a (1 - a) c z = (1 - z) ^ (c
-- 1) * ₂F₁ ((c - a) / 2) ((a + c - 1) / 2) c (4 * z * (1 - z))`. -/
+/-- Quadratic transformation DLMF 15.8.20: for `c` not a non-positive integer, `‖z‖ < 1`,
+`re z < 1/2` and `‖4z(1 - z)‖ < 1`,
+`₂F₁(a, 1 - a; c; z) = (1 - z)^(c-1) ₂F₁((c - a)/2, (a + c - 1)/2; c; 4z(1 - z))`. -/
 @[dlmf 15.8.E20]
 theorem quadratic_complementary_four_mul
     {a c z : ℂ}
@@ -274,9 +283,9 @@ theorem phase_quadratic_sqrt {a z : ℂ} (hz : ‖z‖ < 1) (hs : z ∈ slitPlan
   congr 1
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ a b (a - b + 1) z = (1 + z ^
-(1 / 2 : ℂ)) ^ (-2 * a) * ₂F₁ a (a - b + 1 / 2) (2 * a - 2 * b + 1) (4 * z ^ (1 / 2 : ℂ) / (1
-+ z ^ (1 / 2 : ℂ)) ^ 2)`. -/
+/-- Quadratic transformation DLMF 15.8.21: for `a - b + 1` and `2a - 2b + 1` not non-positive
+integers, `‖z‖ < 1` off the cut `(-∞, 0]` and `ζ = 4√z/(1 + √z)²` in the unit disk,
+`₂F₁(a, b; a - b + 1; z) = (1 + √z)^(-2a) ₂F₁(a, a - b + 1/2; 2a - 2b + 1; ζ)`. -/
 @[dlmf 15.8.E21]
 theorem quadratic_sqrt
     {a b z : ℂ}
@@ -347,9 +356,10 @@ theorem reciprocal_sqrt_data {x : ℝ} (hx : -1 < x) (hx0 : x < 0) :
     have : x ≠ 0 := by linarith
     field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ a b ((a + b + 1) / 2) (x : ℂ)
-= ((((1 - 1 / x).sqrt - 1) / ((1 - 1 / x).sqrt + 1) : ℝ) : ℂ) ^ a * ₂F₁ a ((a + b) / 2) (a +
-b) ((4 * (1 - 1 / x).sqrt / ((1 - 1 / x).sqrt + 1) ^ 2 : ℝ) : ℂ)`. -/
+/-- Quadratic transformation DLMF 15.8.22, for real `-1 < x < 0` and `(a + b + 1)/2`, `a + b` not
+non-positive integers: with `s = √(1 - 1/x)`,
+`₂F₁(a, b; (a + b + 1)/2; x) = ((s - 1)/(s + 1))^a ₂F₁(a, (a + b)/2; a + b; 4s/(s + 1)²)`.
+The real range keeps every argument in the unit disk of Mathlib's series. -/
 @[dlmf 15.8.E22]
 theorem quadratic_reciprocal_sqrt
     {a b : ℂ}
@@ -419,10 +429,10 @@ theorem quadratic_reciprocal_sqrt
   push_cast
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ a (1 - a) c (x : ℂ) = (((1 -
-1 / x).sqrt - 1 : ℝ) : ℂ) ^ (1 - a) * (((1 - 1 / x).sqrt + 1 : ℝ) : ℂ) ^ (a - 2 * c + 1) * ((1
-- 1 / x : ℝ) : ℂ) ^ (c - 1) * ₂F₁ (c - a) (c - 1 / 2) (2 * c - 1) ((4 * (1 - 1 / x).sqrt / ((1
-- 1 / x).sqrt + 1) ^ 2 : ℝ) : ℂ)`. -/
+/-- Quadratic transformation DLMF 15.8.23, for real `-1 < x < 0` and `c`, `2c - 1` not non-positive
+integers: with `s = √(1 - 1/x)`, `₂F₁(a, 1 - a; c; x)
+= (s - 1)^(1-a) (s + 1)^(a-2c+1) (1 - 1/x)^(c-1) ₂F₁(c - a, c - 1/2; 2c - 1; 4s/(s + 1)²)`.
+The real range keeps every argument in the unit disk of Mathlib's series. -/
 @[dlmf 15.8.E23]
 theorem quadratic_reciprocal_sqrt_complementary
     {a c : ℂ}
@@ -557,9 +567,9 @@ theorem cubic_map_mem_cutPlane {z : ℂ} (hr : z.re < 8 / 9) :
   · left; simp; positivity
   · right; simp; exact h
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ (3 * a) (3 * a + 1 / 2) (4 *
-a + 2 / 3) z = (1 - 9 * z / 8) ^ (-2 * a) * ₂F₁ a (a + 1 / 2) (2 * a + 5 / 6) (27 * z ^ 2 * (z
-- 1) / (9 * z - 8) ^ 2)`. -/
+/-- Cubic transformation DLMF 15.8.31: for `4a + 2/3` and `2a + 5/6` not non-positive integers,
+`‖z‖ < 1`, `re z < 8/9` and `ζ = 27z²(z - 1)/(9z - 8)²` in the unit disk,
+`₂F₁(3a, 3a + 1/2; 4a + 2/3; z) = (1 - 9z/8)^(-2a) ₂F₁(a, a + 1/2; 2a + 5/6; ζ)`. -/
 @[dlmf 15.8.E31]
 theorem cubic_transformation
     {a z : ℂ}
@@ -932,9 +942,8 @@ theorem borwein_cubic {v : ℂ} (hv : ‖v‖ < 1) :
   · simp [hQ, hp, hψ, hS, hH, ordinaryHypergeometric_zero]
     norm_num
 
-/-- Identity under the stated parameter and domain assumptions: `₂F₁ (1 / 3 : ℂ) (2 / 3) 1 (1 -
-(((1 - x) / (1 + 2 * x) : ℝ) : ℂ) ^ 3) = (1 + 2 * (x : ℂ)) * ₂F₁ (1 / 3 : ℂ) (2 / 3) 1 ((x :
-ℂ) ^ 3)`. -/
+/-- Ramanujan's cubic transformation DLMF 15.8.33, for real `0 < x < 1`:
+`₂F₁(1/3, 2/3; 1; 1 - ((1 - x)/(1 + 2x))³) = (1 + 2x) ₂F₁(1/3, 2/3; 1; x³)`. -/
 @[dlmf 15.8.E33]
 theorem ramanujan_cubic {x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
     ₂F₁ (1 / 3 : ℂ) (2 / 3) 1 (1 - (((1 - x) / (1 + 2 * x) : ℝ) : ℂ) ^ 3) =

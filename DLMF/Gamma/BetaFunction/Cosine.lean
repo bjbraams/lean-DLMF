@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import Mathlib.RingTheory.Binomial
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
 
-public import DLMF.Gamma.BetaFunction.ParameterIntegrals
+import DLMF.Gamma.BetaFunction.ParameterIntegrals
+import Mathlib.Analysis.Analytic.Binomial
 
 /-!
 # Cosine and hyperbolic Beta integrals (DLMF 5.12.5–5.12.7)

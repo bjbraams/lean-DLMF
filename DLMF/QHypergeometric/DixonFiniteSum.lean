@@ -6,7 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.DixonPolynomial
-public import DLMF.QHypergeometric.Calculus.QBinomial
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QHypergeometric.Calculus.QBinomial
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.Saalschutz
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Finite-series normalization of the q-Dixon polynomial identity

@@ -5,30 +5,25 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.RingTheory.Binomial
-public import Mathlib.Topology.Order.LiminfLimsup
-public import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Complete asymptotic expansions of oscillatory power sums
 
 Olver, *Asymptotics and Special Functions*, Chapter 8, §5,
-pp. 295–299, synopsis O-8.07. The constant is a limit of explicitly
+pp. 295–299. The constant is a limit of explicitly
 renormalized partial sums, including when the original series diverges.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Asymptotics
 open scoped Topology
 namespace Complex.OscillatoryPowerSum
 
 /-- The triangular coefficient algorithm of Olver, Chapter 8, §5, pp. 295–299.
 Its formal identity is `q(1+h)^alpha C(h/(1+h))-C(h)=1`. -/
-def coefficient (α : ℝ) (q : ℂ) (n : ℕ) : ℂ :=
+@[expose] def coefficient (α : ℝ) (q : ℂ) (n : ℕ) : ℂ :=
   if n = 0 then (q - 1)⁻¹ else
     -q / (q - 1) * ∑ j : Fin n,
       coefficient α q j * (Ring.choose (α - j) (n - j) : ℝ)
@@ -64,7 +59,7 @@ theorem coefficient_functional_equation (α : ℝ) {q : ℂ} (hq : q ≠ 1) (n :
     norm_num; ring_nf; simp
 
 /-- The finite oscillatory sum, ending before `n`, used by Olver §5. -/
-def partialSum (α : ℝ) (q : ℂ) (n : ℕ) : ℂ :=
+@[expose] def partialSum (α : ℝ) (q : ℂ) (n : ℕ) : ℂ :=
   ∑ j ∈ Finset.Ico 1 n, q ^ j * (j : ℂ) ^ (α : ℂ)
 
 /-- The defining ordinary partial sum. -/
@@ -72,7 +67,7 @@ theorem partialSum_def (α : ℝ) (q : ℂ) (n : ℕ) :
     partialSum α q n = ∑ j ∈ Finset.Ico 1 n, q ^ j * (j : ℂ) ^ (α : ℂ) := rfl
 
 /-- The oscillatory tail polynomial of length `N`. Olver, Chapter 8, §5. -/
-def tail (α : ℝ) (q : ℂ) (N n : ℕ) : ℂ :=
+@[expose] def tail (α : ℝ) (q : ℂ) (N n : ℕ) : ℂ :=
   q ^ n * (n : ℂ) ^ (α : ℂ) *
     ∑ s ∈ Finset.range N, coefficient α q s / (n : ℂ) ^ s
 
@@ -83,7 +78,7 @@ theorem tail_def (α : ℝ) (q : ℂ) (N n : ℕ) :
 
 /-- The constant is the limit after subtracting enough oscillatory terms.
 Olver, Chapter 8, §5. It is not a totalized sum of a divergent series. -/
-def constant (α : ℝ) (q : ℂ) : ℂ :=
+@[expose] def constant (α : ℝ) (q : ℂ) : ℂ :=
   limUnder atTop (fun n : ℕ => partialSum α q n - tail α q (⌈max α 0⌉₊ + 2) n)
 
 /-- The defining regularization limit for the oscillatory constant. -/

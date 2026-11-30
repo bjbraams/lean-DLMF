@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Struve.Asymptotics.LargeOrder
+public import DLMF.Struve.Asymptotics.Watson
+public import DLMF.Struve.AsymptoticTools
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Bessel.YIntegralRep
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import Mathlib.Analysis.Analytic.Binomial
 
 /-!
 # Binomial remainders and the Anger–Weber expansions (DLMF 11.11.1–11.11.5)
@@ -45,7 +51,7 @@ open DLMF.Core
 
 namespace DLMF.Struve
 
-open DLMF.Bessel DLMF.Airy
+open DLMF.Bessel
 
 section BinomialRemainder
 
@@ -169,9 +175,9 @@ theorem struveBinomRem_bound (m : ℕ) : ∀ a : ℝ, a ≤ m → ∀ u : ℝ, 0
 end BinomialRemainder
 
 /-- First omitted term bounds the real positive-argument remainder. -/
-theorem struveK_remainder_sign {ν x : ℝ} (hx : 0 < x) (m : ℕ) (hm : ν ≤ m+1/2) :
+theorem struveK_remainder_sign {ν x : ℝ} (hx : 0 < x) (m : ℕ) (hm : ν ≤ m + 1 / 2) :
     let R := struveK ν x-∑ k ∈ Finset.range m, struveAsymptoticTerm ν x k; R.im=0 ∧
-        R.re*(struveAsymptoticTerm ν x m).re ≥ 0 ∧ ‖R‖ ≤ ‖struveAsymptoticTerm ν x m‖ := by
+        R.re * (struveAsymptoticTerm ν x m).re ≥ 0 ∧ ‖R‖ ≤ ‖struveAsymptoticTerm ν x m‖ := by
   intro R
   set a : ℝ := ν - 1 / 2 with ha
   have hxC : 0 < ((x : ℂ)).re := by simpa using hx
@@ -293,13 +299,13 @@ theorem struveK_remainder_sign {ν x : ℝ} (hx : 0 < x) (m : ℕ) (hm : ν ≤ 
 @[expose,
   dlmf 11.11.E1]
 def angerF (ν : ℂ) (k : ℕ) : ℂ :=
-  ∏ j ∈ Finset.range k, (ν^2-(2*j+1)^2)
+  ∏ j ∈ Finset.range k, (ν ^ 2 - (2 * j + 1) ^ 2)
 
 /-- The product of the first `k` factors `ν²-(2j+2)²` in the odd Anger asymptotic coefficients. -/
 @[expose,
   dlmf 11.11.E1]
 def angerG (ν : ℂ) (k : ℕ) : ℂ :=
-  ∏ j ∈ Finset.range k, (ν^2-(2*j+2)^2)
+  ∏ j ∈ Finset.range k, (ν ^ 2 - (2 * j + 2) ^ 2)
 
 /-- Identity under the stated parameter and domain assumptions: `angerF ν k = (-4)^k*pochhammer
 (1/2-ν/2) k*pochhammer (1/2+ν/2) k ∧ angerG ν k = (-4)^k*pochhammer (1-ν/2) k*pochhammer (1+ν/2)
@@ -307,17 +313,16 @@ k`. -/
 @[dlmf 11.11.E1]
 theorem angerFG_pochhammer (ν : ℂ) (k : ℕ) :
     angerF ν k = (-4)^k*pochhammer (1/2-ν/2) k*pochhammer (1/2+ν/2) k ∧ angerG ν k =
-        (-4)^k*pochhammer (1-ν/2) k*pochhammer (1+ν/2) k := by
+        (-4) ^ k * pochhammer (1 - ν / 2) k * pochhammer (1 + ν / 2) k := by
   induction k with
   | zero => simp [angerF, angerG, pochhammer_zero]
   | succ k ih =>
     rcases ih with ⟨ihF, ihG⟩
-    have hF : angerF ν (k+1)=angerF ν k*(ν^2-(2*k+1)^2) := by
+    have hF : angerF ν (k + 1)=angerF ν k * (ν ^ 2 - (2 * k + 1) ^ 2) := by
       simp [angerF, Finset.prod_range_succ]
-    have hG : angerG ν (k+1)=angerG ν k*(ν^2-(2*k+2)^2) := by
+    have hG : angerG ν (k + 1)=angerG ν k * (ν ^ 2 - (2 * k + 2) ^ 2) := by
       simp [angerG, Finset.prod_range_succ]
     rw [hF,hG,ihF,ihG,pochhammer_succ,pochhammer_succ,pochhammer_succ,pochhammer_succ,pow_succ]
-    push_cast
     constructor <;> ring
 
 /-- The Taylor data of the Anger kernel in terms of `F_k`, `G_k`. -/
@@ -369,7 +374,7 @@ theorem AngerAsymptotics.sum_range_two_mul (c : ℕ → ℂ) (N : ℕ) :
 theorem AngerAsymptotics.angerA_paired (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) (N : ℕ) :
     (fun z : ℂ => angerA ν
         z-(∑ k ∈ Finset.range N, 1/π*(angerF ν k/z^(2*k+1)-ν*angerG ν k/z^(2*k+2))))
-        =O[sector (π-δ)] (fun z : ℂ => z^(-(2*N+1:ℤ))) := by
+        =O[sector (π - δ)] (fun z : ℂ => z ^ (-(2 * N + 1:ℤ))) := by
   have h := AngerAsymptotics.angerA_sector ν hδ hδπ (2 * N)
   refine (h.congr' ?_ ?_)
   · filter_upwards [AngerAsymptotics.eventually_sector hδ] with z hz
@@ -396,9 +401,9 @@ z-(∑ k ∈ Finset.range N, sin (π*ν)/π*(angerF ν k/z^(2*k+1)-ν*angerG ν 
 (π-δ)] (fun z : ℂ => z^(-(2*N+1:ℤ)))`. -/
 @[dlmf 11.11.E2]
 theorem angerJ_large_argument (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) (N : ℕ) :
-    (fun z : ℂ => angerJ ν z-besselJ ν
+    (fun z : ℂ => angerJ ν z - besselJ ν
         z-(∑ k ∈ Finset.range N, sin (π*ν)/π*(angerF ν k/z^(2*k+1)-ν*angerG ν k/z^(2*k+2))))
-        =O[sector (π-δ)] (fun z : ℂ => z^(-(2*N+1:ℤ))) := by
+        =O[sector (π - δ)] (fun z : ℂ => z ^ (-(2 * N + 1:ℤ))) := by
   refine ((AngerAsymptotics.angerA_paired ν hδ hδπ N).const_mul_left (sin (π * ν))).congr' ?_
     EventuallyEq.rfl
   filter_upwards [AngerAsymptotics.eventually_sector hδ] with z hz
@@ -413,10 +418,10 @@ theorem angerJ_large_argument (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ <
 transcription bound only the `F_k` terms, leaving an auto-bound `k` in the `G_k` term. -/
 @[dlmf 11.11.E3]
 theorem weberE_large_argument (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) (N : ℕ) :
-    (fun z : ℂ => weberE ν z+besselY ν
-        z-(∑ k ∈ Finset.range N,
+    (fun z : ℂ => weberE ν z + besselY ν
+        z - (∑ k ∈ Finset.range N,
         (-(1+cos (π*ν))/π*angerF ν k/z^(2*k+1)-ν*(1-cos (π*ν))/π*angerG ν k/z^(2*k+2))))
-        =O[sector (π-δ)] (fun z : ℂ => z^(-(2*N+1:ℤ))) := by
+        =O[sector (π - δ)] (fun z : ℂ => z ^ (-(2 * N + 1:ℤ))) := by
   have h1 := (AngerAsymptotics.angerA_paired ν hδ hδπ N).const_mul_left (-cos (π * ν))
   have h2 := (AngerAsymptotics.angerA_paired (-ν) hδ hδπ N).neg_left
   refine (h1.add h2).congr' ?_ EventuallyEq.rfl
@@ -425,8 +430,8 @@ theorem weberE_large_argument (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ <
   have hG : ∀ k, angerG (-ν) k = angerG ν k := fun k => by simp [angerG]
   simp only [hF, hG]
   rw [weber_bessel ν hz.2]
-  have : ∑ k ∈ Finset.range N, (-(1+cos (π*ν))/π*angerF ν k/z^(2*k+1) -
-      ν*(1-cos (π*ν))/π*angerG ν k/z^(2*k+2)) =
+  have : ∑ k ∈ Finset.range N, (-(1 + cos (π * ν)) / π * angerF ν k / z ^ (2 * k + 1) -
+      ν * (1 - cos (π * ν)) / π * angerG ν k / z ^ (2 * k + 2)) =
       ∑ k ∈ Finset.range N, (-cos (π * ν) * (1 / π * (angerF ν k / z ^ (2 * k + 1) -
         ν * angerG ν k / z ^ (2 * k + 2))) - 1 / π * (angerF ν k / z ^ (2 * k + 1) -
         -ν * angerG ν k / z ^ (2 * k + 2))) :=
@@ -445,13 +450,13 @@ Finset.range N, 1/π*(angerF ν k/z^(2*k+1)-ν*angerG ν k/z^(2*k+2)))) =O[secto
 theorem angerA_large_argument (ν : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) (N : ℕ) :
     (fun z : ℂ => angerA ν
         z-(∑ k ∈ Finset.range N, 1/π*(angerF ν k/z^(2*k+1)-ν*angerG ν k/z^(2*k+2))))
-        =O[sector (π-δ)] (fun z : ℂ => z^(-(2*N+1:ℤ))) :=
+        =O[sector (π - δ)] (fun z : ℂ => z ^ (-(2 * N + 1:ℤ))) :=
   AngerAsymptotics.angerA_paired ν hδ hδπ N
 
 /-- Large orders separated from all integers. -/
 @[expose]
 def nonintegerOrderSector (ε : ℝ) : Filter ℂ :=
-  sector π ⊓ 𝓟 {ν : ℂ | ∀ n : ℤ, ε ≤ ‖ν-n‖}
+  sector π ⊓ 𝓟 {ν : ℂ | ∀ n : ℤ, ε ≤ ‖ν - n‖}
 
 /-- `Γ(a+k)⁻¹ Γ(b+k)⁻¹ ∏_{j<k} (a+j)(b+j) = Γ(a)⁻¹ Γ(b)⁻¹`, valid for all `a`, `b`. -/
 theorem AngerAsymptotics.recipGamma_mul_prod (a b : ℂ) (k : ℕ) :
@@ -795,7 +800,7 @@ z-1+ν*z/(ν^2-1)) =O[nonintegerOrderSector ε] (fun ν : ℂ => ν^(-2:ℤ))`. 
 @[dlmf 11.11.E5]
 theorem angerJ_large_order (z : ℂ) {ε : ℝ} (hε : 0 < ε) :
     (fun ν : ℂ => π*ν/sin (π*ν)*angerJ ν z-1+ν*z/(ν^2-1)) =O[nonintegerOrderSector ε]
-        (fun ν : ℂ => ν^(-2:ℤ)) := by
+        (fun ν : ℂ => ν ^ (-2:ℤ)) := by
   obtain ⟨K, hK⟩ := AngerAsymptotics.angerJ_large_order_bound z hε
   have hev : ∀ᶠ ν : ℂ in nonintegerOrderSector ε, 4 ≤ ‖ν‖ ∧ ∀ n : ℤ, ε ≤ ‖ν - n‖ := by
     rw [nonintegerOrderSector, sector, eventually_inf_principal, eventually_inf_principal]

@@ -5,13 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic.SeriesProperties
-public import DLMF.QSeries.Basic.ProductAnalyticity
-public import DLMF.QSeries.Pochhammer
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
-public import Mathlib.Analysis.Analytic.Uniqueness
-public import Mathlib.Analysis.Normed.Module.Connected
+public import DLMF.QSeries.Basic.Series
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Pochhammer
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Ramanujan's `₁ψ₁` summation
@@ -86,12 +87,22 @@ namespace RamanujanPsi
 def term (a q z b : ℂ) (n : ℤ) : ℂ :=
   qPochhammerInt a q n * qPochhammerInf (b * q ^ n) q * z ^ n
 
+/-- The defining formula of `term`. -/
+theorem term_def (a q z b : ℂ) (n : ℤ) :
+    term a q z b n = qPochhammerInt a q n * qPochhammerInf (b * q ^ n) q * z ^ n := rfl
+
 /-- The product side of the `₁ψ₁` summation multiplied by `(b;q)_∞`. -/
 @[expose]
 def prodSide (a q z b : ℂ) : ℂ :=
   qPochhammerInf q q * qPochhammerInf (b / a) q * qPochhammerInf (a * z) q *
       qPochhammerInf (q / (a * z)) q /
     (qPochhammerInf (q / a) q * qPochhammerInf z q * qPochhammerInf (b / (a * z)) q)
+
+/-- The defining formula of `prodSide`. -/
+theorem prodSide_def (a q z b : ℂ) :
+    prodSide a q z b = qPochhammerInf q q * qPochhammerInf (b / a) q * qPochhammerInf (a * z) q *
+          qPochhammerInf (q / (a * z)) q /
+        (qPochhammerInf (q / a) q * qPochhammerInf z q * qPochhammerInf (b / (a * z)) q) := rfl
 
 /-- `(q/a;q)_∞ ≠ 0` when `a ≠ q^{n+1}` for all `n`. -/
 theorem qPochhammerInf_q_div_ne_zero {a q : ℂ} (hq : ‖q‖ < 1) (ha0 : a ≠ 0)

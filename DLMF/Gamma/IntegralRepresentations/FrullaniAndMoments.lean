@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
+public import DLMF.Gamma.Basic.Digamma
+import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
 import DLMFMathlib.Analysis.Integral.ExponentialSubstitution
 
 /-!

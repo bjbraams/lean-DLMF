@@ -5,12 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.RiemannTheta.Symmetry
 public import Mathlib.LinearAlgebra.SymplecticGroup
-public import Mathlib.FieldTheory.Finite.Basic
-public import Mathlib.Analysis.Convex.Contractible
-public import Mathlib.Analysis.Complex.CoveringMap
-public import Mathlib.Topology.Homotopy.Lifting
+public import DLMF.RiemannTheta.Basic.Definitions
+public import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Complex.CoveringMap
+import Mathlib.Topology.Homotopy.Lifting
+import DLMF.RiemannTheta.Basic.Periodicity
+import DLMF.RiemannTheta.Basic.Characteristics
+import DLMF.RiemannTheta.Basic.Convergence
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Modular transformations of Riemann theta functions (DLMF §21.5)
@@ -81,11 +86,19 @@ def symplecticJ (ι : Type*) [DecidableEq ι] (R : Type*) [CommRing R] :
     Matrix (ι ⊕ ι) (ι ⊕ ι) R :=
   Matrix.fromBlocks 0 1 (-1) 0
 
+/-- The defining formula of `symplecticJ`. -/
+theorem symplecticJ_def (ι : Type*) [DecidableEq ι] (R : Type*) [CommRing R] :
+    symplecticJ ι R = Matrix.fromBlocks 0 1 (-1) 0 := rfl
+
 /-- The symplectic condition `Γ J_{2g} Γᵀ = J_{2g}` (DLMF 21.5.2). -/
 @[expose,
   dlmf 21.5.E2]
 def IsSymplectic {R : Type*} [CommRing R] (Γ : Matrix (ι ⊕ ι) (ι ⊕ ι) R) : Prop :=
   Γ * symplecticJ ι R * Γᵀ = symplecticJ ι R
+
+/-- The defining condition of `IsSymplectic`. -/
+theorem isSymplectic_iff {R : Type*} [CommRing R] (Γ : Matrix (ι ⊕ ι) (ι ⊕ ι) R) :
+    IsSymplectic Γ ↔ Γ * symplecticJ ι R * Γᵀ = symplecticJ ι R := Iff.rfl
 
 /-- The block matrix `Γ = [[A, B], [C, D]]` of integer `g × g` matrices is symplectic
 (DLMF 21.5.1–21.5.2). -/
@@ -94,9 +107,12 @@ def IsSymplectic {R : Type*} [CommRing R] (Γ : Matrix (ι ⊕ ι) (ι ⊕ ι) R
 def IsSymplecticBlocks (A B C D : Matrix ι ι ℤ) : Prop :=
   IsSymplectic (Matrix.fromBlocks A B C D)
 
+/-- The defining condition of `IsSymplecticBlocks`. -/
+theorem isSymplecticBlocks_iff (A B C D : Matrix ι ι ℤ) :
+    IsSymplecticBlocks A B C D ↔ IsSymplectic (Matrix.fromBlocks A B C D) := Iff.rfl
+
 omit [Fintype ι] in
-/-- Identity under the stated parameter and domain assumptions: `symplecticJ ι R = -Matrix.J ι R`.
--/
+/-- The symplectic form `symplecticJ` used here is the negative of Mathlib's `Matrix.J`. -/
 theorem symplecticJ_eq_neg {R : Type*} [CommRing R] : symplecticJ ι R = -Matrix.J ι R := by
   simp [symplecticJ, Matrix.J, Matrix.fromBlocks_neg]
 
@@ -117,8 +133,18 @@ theorem det_eq_one_of_isSymplectic {R : Type*} [CommRing R] {Γ : Matrix (ι ⊕
 /-- The integer matrix `A` viewed as a complex matrix. -/
 abbrev intMatrixToComplex (A : Matrix ι ι ℤ) : Matrix ι ι ℂ := A.map (Int.cast)
 
+omit [Fintype ι] [DecidableEq ι] in
+/-- The defining formula of `intMatrixToComplex`. -/
+theorem intMatrixToComplex_def (A : Matrix ι ι ℤ) :
+    intMatrixToComplex A = A.map (Int.cast) := rfl
+
 /-- The real matrix of an integer matrix. -/
 abbrev intMatrixToReal (A : Matrix ι ι ℤ) : Matrix ι ι ℝ := A.map (Int.cast)
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- The defining formula of `intMatrixToReal`. -/
+theorem intMatrixToReal_def (A : Matrix ι ι ℤ) :
+    intMatrixToReal A = A.map (Int.cast) := rfl
 
 omit [DecidableEq ι] in
 /-- For a real symmetric `Y`, `u* Y u = x·Yx + y·Yy` with `u = x + iy`. -/
@@ -421,8 +447,8 @@ theorem riemannTheta_unimodular {A : Matrix ι ι ℤ} (hA : IsUnit A) (z : ι �
   · rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose]
   · rw [dotProduct_mulVec, ← mulVec_transpose]
 
-/-- Identity under the stated parameter and domain assumptions: `((n ⬝ᵥ (B *ᵥ n) : ℤ) : ZMod 2) =
-((∑ i, B i i * n i : ℤ) : ZMod 2)`. -/
+/-- Modulo `2`, the quadratic form `n ⬝ (B n)` of a symmetric integer matrix `B` reduces to
+the diagonal sum `∑ Bᵢᵢ nᵢ`. -/
 private lemma intCast_dotProduct_mulVec_self_zmod_two (B : Matrix ι ι ℤ) (hB : Bᵀ = B) (n : ι → ℤ) :
     ((n ⬝ᵥ (B *ᵥ n) : ℤ) : ZMod 2) = ((∑ i, B i i * n i : ℤ) : ZMod 2) := by
   simp only [dotProduct, mulVec, Finset.mul_sum]
@@ -528,8 +554,7 @@ theorem riemannTheta_inversion_principal (hg : Fintype.card ι ≤ 2) {Ω : Matr
       (-I • Ω).det ^ (1 / 2 : ℂ) * cexp (π * I * (z ⬝ᵥ (Ω⁻¹ *ᵥ z))) * riemannTheta z Ω := by
   sorry
 
-/-- Identity under the stated parameter and domain assumptions: `(!![τ] : Matrix (Fin 1) (Fin 1)
-ℂ)⁻¹ = !![τ⁻¹]`. -/
+/-- The inverse of a nonzero `1 × 1` matrix `[τ]` is `[τ⁻¹]`. -/
 private lemma inv_matrix_fin_one {τ : ℂ} (hτ : τ ≠ 0) : (!![τ] : Matrix (Fin 1) (Fin 1) ℂ)⁻¹
     = !![τ⁻¹] := by
   refine Matrix.inv_eq_right_inv ?_
@@ -537,8 +562,7 @@ private lemma inv_matrix_fin_one {τ : ℂ} (hτ : τ ≠ 0) : (!![τ] : Matrix 
   fin_cases i; fin_cases j
   simp [hτ]
 
-/-- Identity under the stated parameter and domain assumptions: `riemannTheta ![w] !![σ] =
-jacobiTheta₂ w σ`. -/
+/-- In genus one, the Riemann theta function `θ([w] | [σ])` is Mathlib's `jacobiTheta₂ w σ`. -/
 lemma riemannTheta_fin_one_eq_jacobiTheta₂ (w σ : ℂ) : riemannTheta ![w] !![σ] =
     jacobiTheta₂ w σ := by
   rw [riemannTheta_fin_one, DLMF.Elliptic.jacobiThetaThreeTau,

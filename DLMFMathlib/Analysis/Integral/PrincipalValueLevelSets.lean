@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Integral.PrincipalValueExcision
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+
 /-!
 # Reciprocal level cutoffs and asymmetric principal-value excision
 
@@ -18,7 +21,7 @@ has measure zero. Trigonometric characteristics `1 - α sin²θ` satisfy this co
 quarter-period, and cutting away a positive level makes reciprocal kernels integrable.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter MeasureTheory
 open scoped Topology

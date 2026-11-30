@@ -10,9 +10,14 @@ public import DLMF.Confluent.Asymptotics.LargeArgument
 
 import DLMF.Confluent.Asymptotics.RightHalfPlane
 import DLMF.Confluent.JointRegularizedParameters
-import DLMF.Confluent.BasicProperties.Continuity
+public import DLMF.Confluent.BasicProperties.Continuity
 import DLMFMathlib.Analysis.Complex.BivariateCalculus
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+import Mathlib.RingTheory.Finiteness.Prod
+import Mathlib.Analysis.Complex.RemovableSingularity
 
 /-!
 # Complete Kummer expansions in sectors
@@ -38,7 +43,7 @@ namespace DLMF.Confluent
 right-half-plane sectors, without extra real-part restrictions on the fixed parameters.
 At nonpositive integral first parameters the exponential coefficient family may vanish;
 this still states an asymptotic expansion, not equivalence to a zero leading function.
-Temme (7.9), synopsis TEM-07-02. -/
+Temme (7.9). -/
 theorem hasAsymptoticExpansion_regularizedConfluent_sector (a b : ℂ)
     {δ : ℝ} (hδ : 0 < δ) :
     HasAsymptoticExpansion (sectorAtTop δ)
@@ -169,7 +174,7 @@ private lemma kummerUContinuedOnLog_eq_divided_difference (a w : ℂ) (n : ℤ)
     rw [kummerUContinuedOnLog_of_not_int _ _ _ (forall_of_mem_integerComplement hc), heq hc]
 
 /-- The logarithmic continuation restricts to the principal Tricomi function.
-Temme (7.12)–(7.15), synopsis TEM-07-03 and TEM-07-04. -/
+Temme (7.12)–(7.15). -/
 theorem kummerUContinuedOnLog_eq_principal (a b : ℂ) {w : ℂ}
     (hw : |w.im| < π) :
     kummerUContinuedOnLog a b w = kummerU a b (exp w) := by
@@ -186,7 +191,7 @@ theorem kummerUContinuedOnLog_eq_principal (a b : ℂ) {w : ℂ}
       (kummerUConnectionOnLog_eq_connection a c hleft hright).symm)).limUnder_eq
 
 /-- The continued function is analytic in the logarithmic argument and both parameters.
-Temme (7.12)–(7.15), synopsis TEM-07-03 and TEM-07-04. -/
+Temme (7.12)–(7.15). -/
 theorem analyticAt_kummerUContinuedOnLog (a b w : ℂ) :
     AnalyticAt ℂ (fun p : ℂ × ℂ × ℂ => kummerUContinuedOnLog p.1 p.2.1 p.2.2)
       (a, b, w) := by
@@ -233,7 +238,7 @@ theorem analyticAt_kummerUContinuedOnLog (a b w : ℂ) :
       (kummerUContinuedOnLog_eq_divided_difference p.1 p.2.2 n hp).1.symm
 
 /-- The whole noninteger-parameter connection formula converges at every second parameter.
-Temme (7.14)–(7.15), synopsis TEM-07-03 and TEM-07-04. -/
+Temme (7.14)–(7.15). -/
 theorem tendsto_kummerUContinuedOnLog (a b w : ℂ) :
     Tendsto (fun c : ℂ => kummerUConnectionOnLog a c w) (𝓝[integerComplement] b)
       (𝓝 (kummerUContinuedOnLog a b w)) := by
@@ -246,7 +251,7 @@ theorem tendsto_kummerUContinuedOnLog (a b w : ℂ) :
 
 /-- Tricomi's complete expansion on every closed subsector of the full lifted sector.
 All fixed complex first and second parameters, including integer second parameters, are
-included. Temme (7.13), pages 175–177, synopsis TEM-07-04. -/
+included. Temme (7.13), pages 175–177. -/
 theorem hasAsymptoticExpansion_kummerUContinuedOnLog (a b : ℂ)
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 3 * π / 2) :
     HasAsymptoticExpansion (logSector (3 * π / 2 - δ))

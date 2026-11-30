@@ -6,9 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Analytic.Order
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
-public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Zeros of locally absolutely convergent analytic products
@@ -18,7 +16,7 @@ These statements concern arbitrary analytic factors. TauCeti's canonical-product
 zero-order theorem covers only its particular Weierstrass factors.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 
@@ -26,8 +24,8 @@ namespace Complex
 
 /-- A locally uniformly convergent product of analytic factors is analytic, and under
 absolute convergence its zeros and their orders come exactly from the factors.
-Andrews–Askey–Roy, *Special Functions*, Corollary A.1.6, pp. 597–598
-(synopsis AAR-A.1.1–A.1.6). The order sum is finite except for a possible
+Andrews–Askey–Roy, *Special Functions*, Corollary A.1.6, pp. 597–598.
+The order sum is finite except for a possible
 identically zero factor, whose analytic order is infinity. -/
 theorem analyticOnNhd_product_zero_order {U : Set ℂ} (hU : IsOpen U)
     (f : ℕ → ℂ → ℂ) (hf : ∀ n, AnalyticOnNhd ℂ (f n) U) (F : ℂ → ℂ)

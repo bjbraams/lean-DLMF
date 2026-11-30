@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.Basic
-
 import DLMF.GeneralizedHypergeometric.AnalyticProperties
+import DLMF.GeneralizedHypergeometric.Convergence
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Confluence of generalized hypergeometric parameters
@@ -19,6 +20,13 @@ sectors away from the negative real axis with the angle-dependent argument
 restriction in the balanced case. Dominated convergence applies to the
 coefficient series, with a geometric estimate for the lower-parameter
 product in the balanced case.
+
+## Main results
+
+* `generalizedHypergeometric_upper_confluence`: Upper-parameter confluence along every complex
+  direction to infinity
+* `generalizedHypergeometric_lower_confluence`: Lower-parameter confluence with the full
+  angle-dependent z restriction from the source
 -/
 
 public noncomputable section
@@ -52,7 +60,7 @@ private lemma summable_norm_generalizedHypergeometricCoeff_mul_pow_of_norm_lt_on
     Summable (fun n : ℕ => ‖generalizedHypergeometricCoeff a b n * w ^ n‖) := by
   have hr : (1 : ENNReal) ≤
       (FormalMultilinearSeries.ofScalars ℂ (generalizedHypergeometricCoeff a b)).radius := by
-    rw [genScalarSeries_eq_gamma_smul hb,
+    rw [generalizedScalarSeries_eq_gamma_smul hb,
       FormalMultilinearSeries.radius_smul_eq _ (gammaProduct_ne_zero hb)]
     by_cases hc : a.card ≤ b.card
     · rw [Complex.radius_regularizedHGFunSeries_eq_top hc]; exact le_top
@@ -352,7 +360,7 @@ theorem generalizedHypergeometric_lower_confluence (a b : Multiset ℂ) (h : a.c
   · let w := z / (σ : ℂ)
     have hr : (FormalMultilinearSeries.ofScalars ℂ C).radius = ⊤ := by
       dsimp only [C]
-      rw [genScalarSeries_eq_gamma_smul hb,
+      rw [generalizedScalarSeries_eq_gamma_smul hb,
         FormalMultilinearSeries.radius_smul_eq _ (gammaProduct_ne_zero hb),
         Complex.radius_regularizedHGFunSeries_eq_top hpq]
     have hm : Summable (fun n : ℕ => ‖C n * w ^ n‖) := by

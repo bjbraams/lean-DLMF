@@ -5,14 +5,28 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.TaylorParameter
+import DLMFMathlib.Analysis.Complex.TaylorParameter
 
-public import DLMF.Bessel.RegularizedSeries
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
-public import Mathlib.Analysis.Complex.TaylorSeries
-public import DLMF.Gamma.Asymptotics
-public import DLMF.Gamma.RecipGammaDeriv
-public import DLMF.Hypergeometric.Continuation
+import Mathlib.Analysis.Complex.TaylorSeries
+import DLMF.Gamma.RecipGammaDeriv
+public import DLMF.Elementary.Basic.Hyperbolic
+public import DLMF.Gamma.Asymptotics.Stirling
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import DLMF.Core.Basic
+public import DLMF.Bessel.Basic.Definitions
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Gamma.Asymptotics.ShiftedStirling
+import DLMF.Hypergeometric.EulerIntegral
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import TauCeti.Analysis.SpecialFunctions.Pow.Complex
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Complex.RemovableSingularity
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Large-parameter asymptotics (DLMF §15.12)
@@ -29,7 +43,9 @@ public import DLMF.Hypergeometric.Continuation
 * `large_denominator_generating_hasSum`: convergence of the generating function, DLMF 15.12.4.
 * `LargeDenominator.large_denominator_shift`: the expansion 15.12.2 along a shifted ray `c + λ` with
   complex `c`.
-* `large_opposite_parameters_bessel`: the Bessel approximation, DLMF 15.12.5–15.12.6.
+* `regularizedGaussHypergeometric_large_opposite_parameters_bessel`: the Bessel approximation
+  for large opposite parameters, DLMF 15.12.5.
+* `large_opposite_parameters_bessel`: its real form for `1 < x < 3`, weaker than DLMF.
 
 ## Implementation notes
 
@@ -77,8 +93,8 @@ theorem pow_mul_factorial_le_pochhammer {c : ℝ} (hc : 1 ≤ c) {m k : ℕ} (hk
             positivity)
       _ = _ := by ring
 
-/-- Formula under the stated hypotheses: `Asymptotics.IsBigO atTop (fun c : ℝ => ₂F₁ a b (c : ℂ) z
-- ∑ k ∈ Finset.range m, gaussHypergeometricCoeff a b c k * z ^ k) (fun c : ℝ => (c : ℂ)⁻¹ ^ m)`. -/
+/-- Large-`c` expansion, DLMF 15.12.2: for `‖z‖ < 1` and every `m`, as real `c → ∞`,
+`₂F₁(a, b; c; z) = ∑_{k<m} (a)ₖ (b)ₖ / ((c)ₖ k!) zᵏ + O(c^(-m))`. -/
 @[dlmf 15.12.E2]
 theorem large_denominator_expansion (a b : ℂ) {z : ℂ} (hz : ‖z‖ < 1) (m : ℕ) :
     Asymptotics.IsBigO atTop
@@ -193,9 +209,9 @@ theorem analyticAt_largeDenominatorGenerating (a b c z : ℂ) :
     (((analyticAt_const.sub analyticAt_const).add
       (analyticAt_const.mul (analyticAt_id.neg.cexp))).cpow analyticAt_const h2)
 
-/-- Estimate under the stated parameter and domain assumptions: `∃ r : ℝ, 0 < r ∧ ∀ t : ℂ, ‖t‖ < r
-→ HasSum (fun n : ℕ => largeDenominatorCoeff a b c z n * t ^ n) (largeDenominatorGenerating a
-b c z t)`. -/
+/-- The generating function of DLMF 15.12.4: the coefficients `largeDenominatorCoeff a b c z n` are
+the Taylor coefficients at `t = 0` of `largeDenominatorGenerating a b c z t`, on a disk of
+positive radius. -/
 @[dlmf 15.12.E4]
 theorem large_denominator_generating_hasSum (a b c z : ℂ) :
     ∃ r : ℝ, 0 < r ∧ ∀ t : ℂ, ‖t‖ < r →
@@ -577,15 +593,15 @@ theorem LargeDenominator.isBigO_base (a b c : ℂ) {z : ℂ} (hz : ‖z‖ < 1) 
   have hW := hasAsymptoticExpansion_integral_exp_smul_cpow (μ := b) (c := (b - c).re + 1) hb
     (LargeDenominator.integrableOn a b c hz hb (by linarith)) hF m
   have hm := (isBigO_refl (fun l : ℝ => (l : ℂ) ^ b / Gamma b) atTop).mul hW
-  have hGb : Gamma b ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos hb)
+  have hGb : Gamma b ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hb)
   refine (hm.congr' ?_ ?_).trans (isBigO_const_mul_self (Gamma b)⁻¹ _ atTop)
   · filter_upwards [eventually_gt_atTop ((b - c).re + 1), eventually_gt_atTop 0] with l hl hl0
     have hcb : 0 < (c + l - b).re := by simp at hl ⊢; linarith
     have hcl : 0 < (c + l).re := by
       have : (c + l).re = (c + l - b).re + b.re := by simp
       linarith
-    have hG1 : Gamma (c + l) ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos hcl)
-    have hG2 : Gamma (c + l - b) ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos hcb)
+    have hG1 : Gamma (c + l) ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hcl)
+    have hG2 : Gamma (c + l - b) ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hcb)
     rw [ordinaryHypergeometric_eq_integral hb hcb hz, LargeDenominator.euler_eq_laplace,
       show c - b + (l : ℂ) = c + l - b by ring]
     simp only [smul_eq_mul, mul_sub, Finset.mul_sum]
@@ -594,7 +610,8 @@ theorem LargeDenominator.isBigO_base (a b c : ℂ) {z : ℂ} (hz : ‖z‖ < 1) 
     · refine Finset.sum_congr rfl fun s _ => ?_
       have hp : Gamma ((s : ℂ) + b) = Gamma b * pochhammer b s := by
         have h1 := DLMF.Gamma.pochhammer_mul_recip_Gamma_add_nat b s
-        have h2 : Gamma (b + s) ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos (by simp; positivity))
+        have h2 : Gamma (b + s) ≠ 0 := Gamma_ne_zero
+            (Complex.ne_neg_natCast_of_re_pos (by simp; positivity))
         rw [add_comm]
         field_simp at h1
         linear_combination -h1
@@ -633,7 +650,7 @@ theorem LargeDenominator.isBigO_mixed (a b c : ℂ) {z : ℂ} (hz : ‖z‖ < 1)
   filter_upwards [eventually_gt_atTop (|c.re| + 1)] with l hl
   have hca := neg_abs_le c.re
   have hcl : 0 < (c + l).re := by simp; linarith
-  have hcl' : ∀ k : ℕ, c + l ≠ -k := not_neg_nat_of_re_pos hcl
+  have hcl' : ∀ k : ℕ, c + l ≠ -k := Complex.ne_neg_natCast_of_re_pos hcl
   have hflip := Finset.sum_range_diag_flip m fun k j =>
     pochhammer a k * pochhammer b k * z ^ k / k ! *
       (DLMF.Gamma.stirlingRatioG (c - b) (c + k) j * ((l : ℂ)⁻¹) ^ (k + j))
@@ -656,7 +673,7 @@ theorem LargeDenominator.isBigO_mixed (a b c : ℂ) {z : ℂ} (hz : ‖z‖ < 1)
     intro k _
     have h := DLMF.Gamma.pochhammer_mul_recip_Gamma_add_nat (c + l) k
     have hp : pochhammer (c + l) k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat hcl' k
-    have hGs : Gamma (c + l + k) ≠ 0 := Gamma_ne_zero (not_neg_nat_of_re_pos (by
+    have hGs : Gamma (c + l + k) ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos (by
       simp at hcl ⊢; positivity))
     have hG0 : Gamma (c + l) ≠ 0 := Gamma_ne_zero hcl'
     have hf : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
@@ -779,9 +796,9 @@ theorem LargeDenominator.mixedCoeff_eq (a b c : ℂ) {z : ℂ} (hz : ‖z‖ < 1
 
 end ShiftExpansion
 
-/-- Formula under the stated hypotheses: `Asymptotics.IsBigO atTop (fun l : ℝ => Gamma (c - b + l)
-/ Gamma (c + l) * (l : ℂ) ^ b * ₂F₁ a b (c + l) z - ∑ k ∈ Finset.range m,
-largeDenominatorCoeff a b c z k * pochhammer b k / (l : ℂ) ^ k) (fun l : ℝ => (l : ℂ)⁻¹ ^ m)`. -/
+/-- Large-`λ` expansion along `c + λ`, DLMF 15.12.3: for `‖z‖ < 1` and every `m`, as real `λ → ∞`,
+`Γ(c - b + λ)/Γ(c + λ) λ^b ₂F₁(a, b; c + λ; z) = ∑_{k<m} q_k(z) (b)ₖ λ^(-k) + O(λ^(-m))`, with
+`q_k = largeDenominatorCoeff a b c z k` from the generating function 15.12.4. -/
 @[dlmf 15.12.E3]
 theorem large_denominator_shift_expansion (a b c : ℂ) {z : ℂ} (hz : ‖z‖ < 1) (m : ℕ) :
     Asymptotics.IsBigO atTop
@@ -795,7 +812,47 @@ theorem large_denominator_shift_expansion (a b c : ℂ) {z : ℂ} (hz : ‖z‖ 
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [inv_pow]; ring
 
-/-- The stated relation follows from the given hypotheses: `let ζ : ℂ`. -/
+/-- Large opposite parameters, DLMF 15.12.5: for complex `a, b, c`, `z` off the ray `(-∞, 1]`
+(that is `|ph(z - 1)| < π`), `ζ = arccosh z` and `β = λ + (a - b)/2`,
+`𝐅(a + λ, b - λ; c; (1 - z)/2)` equals
+`2^((a+b-1)/2) (z+1)^((c-a-b-1)/2) (z-1)^(-c/2) (ζ sinh ζ)^(1/2) β^(1-c)` times
+`I_{c-1}(βζ) (1 + O(λ⁻²)) + I_{c-2}(βζ)/(2β) ((c-1/2)(c-3/2)(1/ζ - coth ζ)
++ (2c-a-b-1)(a+b-1)/2 · tanh(ζ/2) + O(λ⁻²))` as `λ → ∞` in every closed sector
+`|ph λ| ≤ π - δ`.
+
+The Bessel functions are evaluated on the logarithmic plane at `log β + log ζ`
+(`besselIOnLog`), so that `I_ν(βζ)` is continued with `ph(βζ) = ph β + ph ζ`; the principal
+branch of `I_ν` at `βζ` gives a different, wrong value where `|ph β + ph ζ| > π`. The square root
+is written `ζ^(1/2) (sinh ζ)^(1/2)` with principal powers, the continuous branch that is positive
+for `z > 1`; the principal power `(ζ sinh ζ)^(1/2)` changes sign near the ray `(-∞, -1)`. -/
+@[dlmf 15.12.E5]
+theorem regularizedGaussHypergeometric_large_opposite_parameters_bessel (a b c : ℂ) {z : ℂ}
+    (hz : z ∈ DLMF.Elementary.arccoshDomain) (δ : ℝ) :
+    let ζ : ℂ := DLMF.Elementary.arccosh z
+    let β : ℂ → ℂ := fun l => l + (a - b) / 2
+    ∃ r₁ r₂ : ℂ → ℂ,
+      Asymptotics.IsBigO (DLMF.Core.sector (π - δ)) r₁ (fun l : ℂ => l⁻¹ ^ 2) ∧
+      Asymptotics.IsBigO (DLMF.Core.sector (π - δ)) r₂ (fun l : ℂ => l⁻¹ ^ 2) ∧
+      ∀ᶠ l : ℂ in DLMF.Core.sector (π - δ),
+        regularizedGaussHypergeometric (a + l) (b - l) c ((1 - z) / 2) =
+          (2 : ℂ) ^ ((a + b - 1) / 2) * (z + 1) ^ ((c - a - b - 1) / 2) / (z - 1) ^ (c / 2) *
+            (ζ ^ (1 / 2 : ℂ) * sinh ζ ^ (1 / 2 : ℂ)) * β l ^ (1 - c) *
+            (besselIOnLog (c - 1) (log (β l) + log ζ) * (1 + r₁ l) +
+              besselIOnLog (c - 2) (log (β l) + log ζ) / (2 * β l) *
+                ((c - 1 / 2) * (c - 3 / 2) * (1 / ζ - cosh ζ / sinh ζ) +
+                  (2 * c - a - b - 1) * (a + b - 1) / 2 * tanh (ζ / 2) + r₂ l)) := by
+  sorry
+
+/-- DLMF 15.12.5 for real parameters, real `x ∈ (1, 3)` and real `λ → ∞`, through the Gauss series
+`regularizedGaussHGFun`: with `ζ = arccosh x`,
+`𝐅(a + λ, b - λ; c; (1 - x)/2)` equals
+`2^((a+b-1)/2) (x+1)^((c-a-b-1)/2) (x-1)^(-c/2) (ζ sinh ζ)^(1/2) β^(1-c)` times
+`I_{c-1}(βζ) (1 + O(λ⁻²)) + I_{c-2}(βζ)/(2β) ((c-1/2)(c-3/2)(1/ζ - coth ζ)
++ (2c-a-b-1)(a+b-1)/2 · tanh(ζ/2) + O(λ⁻²))`, where `β = λ + (a - b)/2`.
+
+Weaker than DLMF, which has complex `a, b, c`, complex `z` with `|ph(z - 1)| < π` and `λ → ∞` in
+the sector `|ph λ| ≤ π - δ` (`regularizedGaussHypergeometric_large_opposite_parameters_bessel`);
+the bound `x < 3` keeps `(1 - x)/2` in the unit disk of the series. -/
 @[dlmf 15.12.E5]
 theorem large_opposite_parameters_bessel (a b c : ℝ) {x : ℝ} (hx : 1 < x) (hx3 : x < 3) :
     let ζ : ℂ := Real.arcosh x

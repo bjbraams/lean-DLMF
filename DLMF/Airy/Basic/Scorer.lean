@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Basic.Properties
-public import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Airy.Basic.Properties
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Scorer functions (DLMF §9.12)
@@ -47,12 +49,15 @@ namespace DLMF.Airy
 def scorerHiCoeff (k : ℕ) : ℂ :=
   (3 : ℂ) ^ (((k : ℂ) - 2) / 3) * Gamma (((k : ℂ) + 1) / 3) / (π * k.factorial)
 
-/-- The entire Scorer function Hi, specified by its Maclaurin series. -/
+/-- The Scorer function `Hi`, the entire function `Hi(z) = ∑ₖ c_k z^k` with the coefficients
+`scorerHiCoeff` of DLMF 9.12.17. It solves `w'' - z w = 1/π` (DLMF 9.12.1) and equals
+`π⁻¹ ∫₀^∞ exp(-t³/3 + z t) dt` (DLMF 9.12.20). -/
 @[expose,
   dlmf 9.12.E17]
 def scorerHi (z : ℂ) : ℂ := ∑' k : ℕ, scorerHiCoeff k * z ^ k
 
-/-- The complementary Scorer function Gi, with Gi+Hi=Bi. -/
+/-- The Scorer function `Gi = Bi - Hi` (DLMF 9.12.11). It solves
+`w'' - z w = -1/π`. -/
 @[expose]
 def scorerGi (z : ℂ) : ℂ := airyBi z - scorerHi z
 
@@ -68,6 +73,28 @@ def scorerGiDeriv : ℂ → ℂ := deriv scorerGi
 @[expose]
 def IsScorerSolution (w w' : ℂ → ℂ) : Prop :=
   ∀ z, HasDerivAt w (w' z) z ∧ HasDerivAt w' (z * w z + 1 / π) z
+
+/-- `c_k = 3^{(k-2)/3} Γ((k+1)/3)/(π k!)`, the Maclaurin coefficients of `Hi` (DLMF 9.12.17). -/
+theorem scorerHiCoeff_def (k : ℕ) :
+    scorerHiCoeff k =
+      (3 : ℂ) ^ (((k : ℂ) - 2) / 3) * Gamma (((k : ℂ) + 1) / 3) / (π * k.factorial) := rfl
+
+/-- `Hi(z) = ∑ₖ c_k z^k` (DLMF 9.12.17). -/
+theorem scorerHi_def (z : ℂ) : scorerHi z = ∑' k : ℕ, scorerHiCoeff k * z ^ k := rfl
+
+/-- `Gi(z) = Bi(z) - Hi(z)`. -/
+theorem scorerGi_def (z : ℂ) : scorerGi z = airyBi z - scorerHi z := rfl
+
+/-- `Hi'` is `deriv Hi`. -/
+theorem scorerHiDeriv_def : scorerHiDeriv = deriv scorerHi := rfl
+
+/-- `Gi'` is `deriv Gi`. -/
+theorem scorerGiDeriv_def : scorerGiDeriv = deriv scorerGi := rfl
+
+/-- `IsScorerSolution w w'` holds iff `w' = dw/dz` and `w'' = z w + 1/π` on all of `ℂ`. -/
+theorem isScorerSolution_iff (w w' : ℂ → ℂ) :
+    IsScorerSolution w w' ↔ ∀ z, HasDerivAt w (w' z) z ∧ HasDerivAt w' (z * w z + 1 / π) z :=
+  Iff.rfl
 
 /-- The three-step recurrence `c_{k+3}(k+3)(k+2) = c_k` of the Hi coefficients. -/
 theorem scorerHiCoeff_rec (k : ℕ) :

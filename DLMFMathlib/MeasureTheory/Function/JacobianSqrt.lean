@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 /-!
 # A change of variables for `∫ du/√Q(u)`
@@ -19,7 +22,7 @@ integrals `∫ du/√Q(u)` are inverted by a function satisfying `f'² = 4 Q(f)`
 * `MeasureTheory.integral_image_one_div_sqrt`: `∫_{f(s)} du/√Q(u) = 2 · vol(s)`.
 -/
 
-@[expose] public section
+public section
 
 open Set
 

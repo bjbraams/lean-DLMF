@@ -5,10 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 import TauCeti.MeasureTheory.Integral.Exp.Decay
 
-public import DLMF.BernoulliEuler.Series
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 
 /-!
 # Kernel integrals for the Bernoulli and Euler polynomials
@@ -36,11 +40,9 @@ This file provides the analytic tools for the integral representations DLMF 24.7
 
 ## Upstream results
 
-The proof of `DLMF.BernoulliEuler.integral_pow_mul_exp_neg_mul` uses
-`TauCeti.integral_pow_mul_exp_neg_mul_Ioi` from `TauCeti.MeasureTheory.Integral.Exp.Decay`.
-
-The proof of `DLMF.BernoulliEuler.integrableOn_pow_mul_exp_neg_mul` uses
-`TauCeti.integrableOn_pow_mul_exp_neg_mul_Ioi` from `TauCeti.MeasureTheory.Integral.Exp.Decay`.
+The moments `∫₀^∞ tᵐ e^{-λt} dt = m!/λ^{m+1}` and the integrability of `tᵐ e^{-λt}` are Tau
+Ceti's `TauCeti.integral_pow_mul_exp_neg_mul_Ioi` and `TauCeti.integrableOn_pow_mul_exp_neg_mul_Ioi`
+(`TauCeti.MeasureTheory.Integral.Exp.Decay`).
 
 -/
 
@@ -53,30 +55,18 @@ open scoped Nat Real
 
 namespace DLMF.BernoulliEuler
 
-/-- `∫₀^∞ tᵐ e^{-λt} dt = m!/λ^{m+1}`. -/
-private lemma integral_pow_mul_exp_neg_mul (m : ℕ) {l : ℝ} (hl : 0 < l) :
-    ∫ t in Ioi (0 : ℝ), t ^ m * Real.exp (-(l * t)) = m ! / l ^ (m + 1) := by
-  apply_rules [TauCeti.integral_pow_mul_exp_neg_mul_Ioi]
-
-
-/-- A natural power times a decaying exponential is integrable on the positive half-line. -/
-private lemma integrableOn_pow_mul_exp_neg_mul (m : ℕ) {l : ℝ} (hl : 0 < l) :
-    IntegrableOn (fun t : ℝ => t ^ m * Real.exp (-(l * t))) (Ioi 0) := by
-  apply_rules [TauCeti.integrableOn_pow_mul_exp_neg_mul_Ioi]
-
-
 /-- A function continuous on `(0, ∞)` and dominated by `C tᵐ e^{-λt}` is integrable there, with
 integral of norm at most `C m!/λ^{m+1}`. -/
 private lemma integrableOn_and_norm_integral_le {F : ℝ → ℂ} (m : ℕ) {l C : ℝ} (hl : 0 < l)
     (hF : ContinuousOn F (Ioi 0))
     (hb : ∀ t ∈ Ioi (0 : ℝ), ‖F t‖ ≤ C * (t ^ m * Real.exp (-(l * t)))) :
     IntegrableOn F (Ioi 0) ∧ ‖∫ t in Ioi (0 : ℝ), F t‖ ≤ C * (m ! / l ^ (m + 1)) := by
-  have hg := (integrableOn_pow_mul_exp_neg_mul m hl).const_mul C
+  have hg := (TauCeti.integrableOn_pow_mul_exp_neg_mul_Ioi m hl).const_mul C
   have hI : IntegrableOn F (Ioi 0) :=
     hg.mono' (hF.aestronglyMeasurable measurableSet_Ioi)
       ((ae_restrict_iff' measurableSet_Ioi).mpr (ae_of_all _ hb))
   refine ⟨hI, ?_⟩
-  rw [← integral_pow_mul_exp_neg_mul m hl, ← integral_const_mul]
+  rw [← TauCeti.integral_pow_mul_exp_neg_mul_Ioi m hl, ← integral_const_mul]
   exact norm_integral_le_of_norm_le hg ((ae_restrict_iff' measurableSet_Ioi).mpr (ae_of_all _ hb))
 
 
@@ -111,7 +101,7 @@ private lemma integral_pow_mul_kernel (m : ℕ) {a : ℝ} (ha : 0 < a) (b : ℝ)
       cexp (b * I) * ((t ^ m * Real.exp (-(a * t)) : ℝ) : ℂ) := fun t => by
     rw [Complex.exp_add]; push_cast; ring
   simp_rw [e]
-  rw [integral_const_mul, integral_complex_ofReal, integral_pow_mul_exp_neg_mul m ha]
+  rw [integral_const_mul, integral_complex_ofReal, TauCeti.integral_pow_mul_exp_neg_mul_Ioi m ha]
 
 /-- The oscillatory exponential moment is integrable on the positive half-line. -/
 private lemma integrableOn_pow_mul_kernel (m : ℕ) {a : ℝ} (ha : 0 < a) (b : ℝ) :
@@ -430,7 +420,7 @@ theorem differentiableOn_integral_div_cosh_sub_cos (m : ℕ) (N : ℂ → ℝ �
       ((Real.continuous_sin.comp (continuous_const.mul Complex.continuous_re)).tendsto x₀)
     have hev := hcont.eventually (lt_mem_nhds (by linarith : s₀ / 2 < s₀))
     refine ⟨_, hC.and hev, fun t => C * (8 / s₀ ^ 2) * (t ^ m * Real.exp (-(π * t))),
-      (integrableOn_pow_mul_exp_neg_mul m Real.pi_pos).const_mul _,
+      (TauCeti.integrableOn_pow_mul_exp_neg_mul_Ioi m Real.pi_pos).const_mul _,
       (ae_restrict_iff' measurableSet_Ioi).mpr (ae_of_all _ fun t ht y hy => ?_)⟩
     obtain ⟨hN, hsy⟩ := hy
     have ht0 : 0 < t := ht

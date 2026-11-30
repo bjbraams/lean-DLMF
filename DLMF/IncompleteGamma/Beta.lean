@@ -5,12 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.BetaBarnes
+import DLMF.IncompleteGamma.BetaBarnes
 public import DLMF.Core.Basic
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMF.Statistical.IncompleteBeta
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Statistical.IncompleteBeta
 public import DLMF.IncompleteGamma.Basic.IncompleteBeta
-public import DLMF.IncompleteGamma.BetaContinuedFraction
+public import DLMF.Statistical.Basic.IncompleteBeta
+import DLMF.IncompleteGamma.BetaContinuedFraction
+import DLMF.Hypergeometric.Basic.Contiguous
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Incomplete Beta function: continuation, recurrences and continued fraction (DLMF §8.17)
@@ -36,7 +42,8 @@ public import DLMF.IncompleteGamma.BetaContinuedFraction
 * `incompleteBeta_continuedFraction`, `incompleteBeta_continuedFraction_endpoint_limit`: the
   continued fraction, DLMF 8.17.22.
 * `regularizedIncompleteBeta_negative_binomial_sum`: DLMF 8.17.24.
-* `incompleteBeta_cf_upper_bound_counterexample`, `incompleteBeta_cf_third_bound_counterexample`:
+* `incompleteBeta_continuedFraction_upper_bound_counterexample`,
+  `incompleteBeta_continuedFraction_third_bound_counterexample`:
   counterexamples to the unqualified claim after 8.17.23 that the convergents are upper bounds.
 
 ## Implementation notes
@@ -54,18 +61,18 @@ open DLMF.Core
 
 namespace DLMF.Statistical
 
-/-- Identity under the stated parameter and domain assumptions:
-`incompleteBeta a b x=Real.incompleteBeta a b x`. -/
+/-- DLMF 8.17.1: for `Re a, Re b > 0` and `x ∈ [0, 1]`, the continued incomplete Beta function
+agrees with the real integral `B_x(a, b) = ∫₀^x t^{a-1} (1-t)^{b-1} dt` (`Real.incompleteBeta`). -/
 @[dlmf 8.17.E1]
 theorem incompleteBeta_ofReal {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) {x : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) :
     incompleteBeta a b x=Real.incompleteBeta a b x := by
   have ha0 : a ≠ 0 := ne_zero_of_re_pos ha
-  have ha1 : ∀ k : ℕ, a+1 ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
+  have ha1 : ∀ k : ℕ, a+1 ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hab : Gamma (a+b) ≠ 0 := Gamma_ne_zero_of_re_pos (by simp; linarith)
   by_cases hx1 : x=1
   · subst x
-    rw [incompleteBeta, Complex.ofReal_one, if_pos rfl, Real.incompleteBeta_one]
+    rw [incompleteBeta, Complex.ofReal_one, ite_eq_left rfl, Real.incompleteBeta_one]
     apply (div_eq_iff hab).mpr
     simpa [mul_comm] using Gamma_mul_Gamma_eq_betaIntegral ha hb
   by_cases hx0 : x=0
@@ -74,21 +81,21 @@ theorem incompleteBeta_ofReal {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) {x : �
   have hxpos : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm hx0)
   have hxlt : x < 1 := lt_of_le_of_ne hx.2 hx1
   have hxn : ‖(x:ℂ)‖ < 1 := by simpa [Complex.norm_real, Real.norm_of_nonneg hx.1] using hxlt
-  rw [incompleteBeta, if_neg (by exact_mod_cast hx1),
+  rw [incompleteBeta, ite_eq_right (by exact_mod_cast hx1),
       Real.incompleteBeta_eq_ordinaryHypergeometric ha b hxpos hxlt,
     regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hxn,
     regularizedGaussHypergeometricFun_eq_div_Gamma ha1, Gamma_add_one a ha0]
   field_simp [Gamma_ne_zero_of_re_pos ha]
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedIncompleteBeta a b
-x=Real.regularizedIncompleteBeta a b x`. -/
+/-- DLMF 8.17.2: for `Re a, Re b > 0` and `x ∈ [0, 1]`, the continued normalized incomplete Beta
+function agrees with `I_x(a, b) = B_x(a, b)/B(a, b)` (`Real.regularizedIncompleteBeta`). -/
 @[dlmf 8.17.E2]
 theorem regularizedIncompleteBeta_ofReal {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) {x : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) :
     regularizedIncompleteBeta a b x=Real.regularizedIncompleteBeta a b x := by
   by_cases hx1 : x=1
   · subst x
-    rw [regularizedIncompleteBeta, Complex.ofReal_one, if_pos rfl,
+    rw [regularizedIncompleteBeta, Complex.ofReal_one, ite_eq_left rfl,
         Real.regularizedIncompleteBeta_one ha hb]
   have hGa := Gamma_ne_zero_of_re_pos ha
   have hGb := Gamma_ne_zero_of_re_pos hb
@@ -98,7 +105,7 @@ theorem regularizedIncompleteBeta_ofReal {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b
     simpa [mul_comm] using (Gamma_mul_Gamma_eq_betaIntegral ha hb).symm
   rw [Real.regularizedIncompleteBeta, ← incompleteBeta_ofReal ha hb hx, incompleteBeta,
       regularizedIncompleteBeta,
-    if_neg (by exact_mod_cast hx1), if_neg (by exact_mod_cast hx1), hB]
+    ite_eq_right (by exact_mod_cast hx1), ite_eq_right (by exact_mod_cast hx1), hB]
   field_simp
 
 /-- The quadratic substitution `u = 4t(1-t)` in the symmetric Beta integral. -/
@@ -169,8 +176,7 @@ theorem integral_beta_quadratic_subst {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : 0 �
     rw [← uIcc_of_le hx] at h
     exact Integrable.congr h (by filter_upwards [hae] with t ht using ht.symm)
 
-/-- Identity under the stated parameter and domain assumptions:
-`regularizedIncompleteBeta a a x=regularizedIncompleteBeta a (1/2) (4*x*(1-x))/2`. -/
+/-- DLMF 8.17.6: for `a > 0` and `0 ≤ x ≤ 1/2`, `I_x(a, a) = I_{4x(1-x)}(a, 1/2)/2`. -/
 @[dlmf 8.17.E6]
 theorem regularizedIncompleteBeta_quadratic {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : 0 ≤ x)
     (hx1 : x ≤ 1/2) :
@@ -204,9 +210,9 @@ theorem regularizedIncompleteBeta_quadratic {a : ℝ} (ha : 0 < a) {x : ℝ} (hx
   push_cast
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `incompleteBeta a b x=(x : ℂ)^(a :
-ℂ)*(1-x : ℂ)^(b : ℂ)/a*Gamma (a+1)*DLMF.Hypergeometric.regularizedGaussHypergeometric (a+b) 1 (a+1)
-x`. -/
+/-- DLMF 8.17.8 after Euler's transformation: for `a > 0` and `x < 1`,
+`B_x(a, b) = a⁻¹ x^a (1-x)^b Γ(a+1) 𝐅(a+b, 1; a+1; x)`, with the regularized Gauss function `𝐅`
+and principal powers. -/
 @[dlmf 8.17.E8]
 theorem incompleteBeta_hypergeometric_euler {a b : ℝ} (ha : 0 < a) {x : ℝ} (hx1 : x < 1) :
     incompleteBeta a b x=(x : ℂ)^(a : ℂ)*(1-x : ℂ)^(b : ℂ)/a*Gamma
@@ -217,7 +223,8 @@ theorem incompleteBeta_hypergeometric_euler {a b : ℝ} (ha : 0 < a) {x : ℝ} (
     simp only [Complex.sub_re, Complex.one_re, Complex.ofReal_re]
     linarith
   have ha0 : (a:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
-  rw [incompleteBeta, if_neg (by intro h; have h' := congrArg Complex.re h; simp at h'; linarith),
+  rw [incompleteBeta,
+    ite_eq_right (by intro h; have h' := congrArg Complex.re h; simp at h'; linarith),
     regularizedGaussHypergeometric_euler _ _ _ hc,
     show ((a:ℂ)+1)-a-(1-b)=b by ring,
     show ((a:ℂ)+1)-a=1 by ring,
@@ -225,9 +232,9 @@ theorem incompleteBeta_hypergeometric_euler {a b : ℝ} (ha : 0 < a) {x : ℝ} (
     regularizedGaussHypergeometric_symm 1 (a+b) (a+1) hc, Gamma_add_one a ha0]
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `incompleteBeta a b x=(x : ℂ)^(a :
-ℂ)*(1-x : ℂ)^((b : ℂ)-1)/a*Gamma (a+1)*DLMF.Hypergeometric.regularizedGaussHypergeometric 1 (1-b)
-(a+1) (x/(x-1))`. -/
+/-- DLMF 8.17.9: for `a > 0` and `x < 1`,
+`B_x(a, b) = a⁻¹ x^a (1-x)^{b-1} Γ(a+1) 𝐅(1, 1-b; a+1; x/(x-1))`, with the regularized Gauss
+function `𝐅` and principal powers. -/
 @[dlmf 8.17.E9]
 theorem incompleteBeta_hypergeometric_pfaff {a b : ℝ} (ha : 0 < a) {x : ℝ} (hx1 : x < 1) :
     incompleteBeta a b x=(x : ℂ)^(a : ℂ)*(1-x : ℂ)^((b : ℂ)-1)/a*Gamma
@@ -238,7 +245,8 @@ theorem incompleteBeta_hypergeometric_pfaff {a b : ℝ} (ha : 0 < a) {x : ℝ} (
     simp only [Complex.sub_re, Complex.one_re, Complex.ofReal_re]
     linarith
   have ha0 : (a:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
-  rw [incompleteBeta, if_neg (by intro h; have h' := congrArg Complex.re h; simp at h'; linarith),
+  rw [incompleteBeta,
+    ite_eq_right (by intro h; have h' := congrArg Complex.re h; simp at h'; linarith),
     regularizedGaussHypergeometric_symm a (1-b) (a+1) hc,
     regularizedGaussHypergeometric_pfaff _ _ _ hc,
     show -(1-(b:ℂ))=b-1 by ring,
@@ -247,9 +255,9 @@ theorem incompleteBeta_hypergeometric_pfaff {a b : ℝ} (ha : 0 < a) {x : ℝ} (
         Gamma_add_one a ha0]
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `HasIntegralWholeLine (fun y : ℝ
-=> let s : ℂ := c+y*I; s^(-(a : ℂ))*(1-s)^(-(b : ℂ))/(s-x)) (2*π*regularizedIncompleteBeta a b x/((x
-: ℂ)^(a : ℂ)*(1-x : ℂ)^(b : ℂ)))`. -/
+/-- DLMF 8.17.10: for `a, b > 0` and `0 < x < c < 1`, the integral over the vertical line
+`Re s = c` of `s^{-a} (1-s)^{-b}/(s - x)` (in the variable `y`, `s = c + iy`) converges absolutely
+and equals `2π I_x(a, b)/(x^a (1-x)^b)`. -/
 @[dlmf 8.17.E10]
 theorem regularizedIncompleteBeta_mellinBarnes {a b x c : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hx : 0 < x) (hxc : x < c)
@@ -266,7 +274,7 @@ theorem regularizedIncompleteBeta_mellinBarnes {a b x c : ℝ} (ha : 0 < a) (hb 
   have hbeta : regularizedIncompleteBeta a b x = Gamma ((a:ℂ)+b)/Gamma b *
       (x:ℂ)^(a:ℂ)*(1-x:ℂ)^(b:ℂ) *
       regularizedGaussHypergeometric 1 ((a:ℂ)+b) ((a:ℂ)+1) x := by
-    rw [regularizedIncompleteBeta, if_neg (by exact_mod_cast hx1.ne),
+    rw [regularizedIncompleteBeta, ite_eq_right (by exact_mod_cast hx1.ne),
       regularizedGaussHypergeometric_euler _ _ _ hc,
       show (a:ℂ)+1-a-(1-b) = b by ring,
       show (a:ℂ)+1-a = 1 by ring,
@@ -319,7 +327,7 @@ theorem regularizedIncompleteBeta_shift_diagonal (a b : ℂ) (ha : ∀ k : ℕ, 
     show a+1+1=(a+1)+1 by ring] at h
   have hg := one_div_Gamma_eq_self_mul_one_div_Gamma_add_one (b-1)
   rw [sub_add_cancel] at hg
-  simp only [regularizedIncompleteBeta, if_neg hz1,
+  simp only [regularizedIncompleteBeta, ite_eq_right hz1,
     show a+1+(b-1)=a+b by ring, div_eq_mul_inv, hg]
   rw [cpow_add _ _ hz0, cpow_one]
   linear_combination Gamma (a+b)*(Gamma b)⁻¹*z^a*h
@@ -343,7 +351,7 @@ theorem regularizedIncompleteBeta_shift_right (a b : ℂ) (ha : ∀ k : ℕ, a+1
       _ = _ := by rw [← cpow_add _ _ hzcomp]; congr 1; ring
   have hga := one_div_Gamma_eq_self_mul_one_div_Gamma_add_one a
   have hgb := one_div_Gamma_eq_self_mul_one_div_Gamma_add_one b
-  simp only [regularizedIncompleteBeta, if_neg hz1,
+  simp only [regularizedIncompleteBeta, ite_eq_right hz1,
     show a+(b+1)=(a+b)+1 by ring, Gamma_add_one _ hab, div_eq_mul_inv, hga, hgb]
   have hp' : (1-z)^(b-1)*(1-z)=(1-z)^b := by simpa [mul_comm] using hp
   -- Keep the whole boundary factor together before scalar algebra.
@@ -378,7 +386,7 @@ theorem regularizedIncompleteBeta_neighbors {a b z : ℂ} (ha : 0<a.re) (hb : 0<
   have ha0 := ne_zero_of_re_pos ha
   have hb0 := ne_zero_of_re_pos hb
   have hab : a+b≠0 := ne_zero_of_re_pos (by simp; linarith)
-  have ha1 := not_neg_nat_of_re_pos (show 0<(a+1).re by simp; linarith)
+  have ha1 := Complex.ne_neg_natCast_of_re_pos (show 0<(a+1).re by simp; linarith)
   have hB : betaIntegral a b=Gamma a*Gamma b/Gamma (a+b) := by
     apply (eq_div_iff (Gamma_ne_zero_of_re_pos (by simp; linarith))).mpr
     simpa [mul_comm] using (Gamma_mul_Gamma_eq_betaIntegral ha hb).symm
@@ -392,7 +400,7 @@ theorem regularizedIncompleteBeta_neighbors {a b z : ℂ} (ha : 0<a.re) (hb : 0<
   have hright := regularizedIncompleteBeta_shift_right a b ha1 hab hz
   have hdiag := regularizedIncompleteBeta_shift_diagonal a b ha1 hz hz0
   have hdiag' := regularizedIncompleteBeta_shift_diagonal (a-1) (b+1)
-    (by simpa using not_neg_nat_of_re_pos ha) hz hz0
+    (by simpa using Complex.ne_neg_natCast_of_re_pos ha) hz hz0
   rw [sub_add_cancel, add_sub_cancel_right, show a-1+(b+1)=a+b by ring] at hdiag'
   have hz1 : 1-z≠0 := sub_ne_zero.mpr (by intro h; rw [←h] at hz; simp at hz)
   rw [cpow_sub _ _ hz1, cpow_one] at hdiag
@@ -418,10 +426,11 @@ theorem regularizedIncompleteBeta_neighbors_down {a b z : ℂ} (ha : 0<a.re) (hb
   dsimp only
   have hs0 : a+b-1≠0 := sub_ne_zero.mpr hab
   have hz1 : 1-z≠0 := sub_ne_zero.mpr (by intro h; rw [←h] at hz; simp at hz)
-  have ha1 := not_neg_nat_of_re_pos (show 0<(a+1).re by simp; linarith)
-  have hl := regularizedIncompleteBeta_shift_left (a-1) b (by simpa using not_neg_nat_of_re_pos ha)
-    (by convert hs0 using 1 <;> ring) hz hz0
-  have hr := regularizedIncompleteBeta_shift_right a (b-1) ha1 (by convert hs0 using 1 <;> ring) hz
+  have ha1 := Complex.ne_neg_natCast_of_re_pos (show 0<(a+1).re by simp; linarith)
+  have hl := regularizedIncompleteBeta_shift_left (a-1) b
+    (by simpa using Complex.ne_neg_natCast_of_re_pos ha)
+    (by convert hs0 using 1; ring) hz hz0
+  have hr := regularizedIncompleteBeta_shift_right a (b-1) ha1 (by convert hs0 using 1; ring) hz
   rw [sub_add_cancel, show a-1+b=a+b-1 by ring] at hl
   rw [sub_add_cancel, show a+(b-1)=a+b-1 by ring] at hr
   have hg := Gamma_add_one (a+b-1) hs0
@@ -461,9 +470,8 @@ theorem regularizedIncompleteBeta_contiguous_complex {a b z : ℂ} (ha : 0<a.re)
   · rw [hu.1,hd.1]; field_simp; ring
   · rw [hu.2.1,hd.2]; field_simp; ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`regularizedIncompleteBeta (a) (b) x=(x : ℂ)*regularizedIncompleteBeta (a-1) (b) x+(1-x :
-ℂ)*regularizedIncompleteBeta (a) (b-1) x`. -/
+/-- DLMF 8.17.12: for `a, b > 0`, `a + b ≠ 1` and `0 < x < 1`,
+`I_x(a, b) = x I_x(a-1, b) + (1-x) I_x(a, b-1)`. -/
 @[dlmf 8.17.E12]
 theorem regularizedIncompleteBeta_contiguous_12 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
@@ -473,12 +481,10 @@ theorem regularizedIncompleteBeta_contiguous_12 {a b : ℝ} (ha : 0 < a) (hb : 0
   have h := (regularizedIncompleteBeta_contiguous_complex (a:=(a:ℂ)) (b:=(b:ℂ)) ha hb
     (by exact_mod_cast hab) (by simpa [Complex.norm_real, Real.norm_of_nonneg hx.le] using hx1)
     (Complex.ofReal_ne_zero.mpr hx.ne')).1
-  push_cast at h ⊢
   exact h
 
-/-- Identity under the stated parameter and domain assumptions:
-`((a+b : ℝ) : ℂ)*regularizedIncompleteBeta (a) (b) x=(a : ℂ)*regularizedIncompleteBeta (a+1) (b)
-x+(b : ℂ)*regularizedIncompleteBeta (a) (b+1) x`. -/
+/-- DLMF 8.17.13: for `a, b > 0` and `0 < x < 1`,
+`(a+b) I_x(a, b) = a I_x(a+1, b) + b I_x(a, b+1)`. -/
 @[dlmf 8.17.E13]
 theorem regularizedIncompleteBeta_contiguous_13 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
@@ -500,9 +506,8 @@ theorem regularizedIncompleteBeta_contiguous_13 {a b : ℝ} (ha : 0 < a) (hb : 0
     betaIntegral_ne_zero ha' hb']
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`((a+b*x : ℝ) : ℂ)*regularizedIncompleteBeta (a) (b) x=(x : ℂ)*b*regularizedIncompleteBeta (a-1)
-(b+1) x+(a : ℂ)*regularizedIncompleteBeta (a+1) (b) x`. -/
+/-- DLMF 8.17.14: for `a, b > 0` and `0 < x < 1`,
+`(a + bx) I_x(a, b) = x b I_x(a-1, b+1) + a I_x(a+1, b)`. -/
 @[dlmf 8.17.E14]
 theorem regularizedIncompleteBeta_contiguous_14 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
@@ -520,9 +525,8 @@ theorem regularizedIncompleteBeta_contiguous_14 {a b : ℝ} (ha : 0 < a) (hb : 0
       Complex.ofReal_ne_zero.mpr hx.ne']
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `((b+a*(1-x) : ℝ) :
-ℂ)*regularizedIncompleteBeta (a) (b) x=(a : ℂ)*(1-x)*regularizedIncompleteBeta (a+1) (b-1) x+(b :
-ℂ)*regularizedIncompleteBeta (a) (b+1) x`. -/
+/-- DLMF 8.17.15: for `a, b > 0` and `0 < x < 1`,
+`(b + a(1-x)) I_x(a, b) = a(1-x) I_x(a+1, b-1) + b I_x(a, b+1)`. -/
 @[dlmf 8.17.E15]
 theorem regularizedIncompleteBeta_contiguous_15 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
@@ -540,9 +544,8 @@ theorem regularizedIncompleteBeta_contiguous_15 {a b : ℝ} (ha : 0 < a) (hb : 0
       show (1:ℂ)-x≠0 by exact_mod_cast (sub_pos.mpr hx1).ne']
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`(a : ℂ)*regularizedIncompleteBeta (a+1) (b) x=((a : ℂ)+(a+b-1)*x)*regularizedIncompleteBeta (a) (b)
-x-((a+b-1 : ℝ) : ℂ)*x*regularizedIncompleteBeta (a-1) (b) x`. -/
+/-- DLMF 8.17.16: for `a, b > 0`, `a + b ≠ 1` and `0 < x < 1`,
+`a I_x(a+1, b) = (a + (a+b-1)x) I_x(a, b) - (a+b-1) x I_x(a-1, b)`. -/
 @[dlmf 8.17.E16]
 theorem regularizedIncompleteBeta_contiguous_16 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
@@ -556,9 +559,8 @@ theorem regularizedIncompleteBeta_contiguous_16 {a b : ℝ} (ha : 0 < a) (hb : 0
   push_cast at h ⊢
   exact h
 
-/-- Identity under the stated parameter and domain assumptions:
-`(b : ℂ)*regularizedIncompleteBeta (a) (b+1) x=((b : ℂ)+(a+b-1)*(1-x))*regularizedIncompleteBeta (a)
-(b) x-((a+b-1 : ℝ) : ℂ)*(1-x)*regularizedIncompleteBeta (a) (b-1) x`. -/
+/-- DLMF 8.17.17: for `a, b > 0`, `a + b ≠ 1` and `0 < x < 1`,
+`b I_x(a, b+1) = (b + (a+b-1)(1-x)) I_x(a, b) - (a+b-1)(1-x) I_x(a, b-1)`. -/
 @[dlmf 8.17.E17]
 theorem regularizedIncompleteBeta_contiguous_17 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
@@ -572,9 +574,8 @@ theorem regularizedIncompleteBeta_contiguous_17 {a b : ℝ} (ha : 0 < a) (hb : 0
   push_cast at h ⊢
   exact h
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedIncompleteBeta (a) (b)
-x=regularizedIncompleteBeta (a+1) (b-1) x+(x : ℂ)^(a : ℂ)*(1-x : ℂ)^((b : ℂ)-1)/(a*betaIntegral a
-b)`. -/
+/-- DLMF 8.17.18: for `a, b > 0` and `0 < x < 1`,
+`I_x(a, b) = I_x(a+1, b-1) + x^a (1-x)^{b-1}/(a B(a, b))`. -/
 @[dlmf 8.17.E18]
 theorem regularizedIncompleteBeta_contiguous_18 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
@@ -589,9 +590,8 @@ theorem regularizedIncompleteBeta_contiguous_18 {a b : ℝ} (ha : 0 < a) (hb : 0
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedIncompleteBeta (a) (b)
-x=regularizedIncompleteBeta (a-1) (b+1) x-(x : ℂ)^((a : ℂ)-1)*(1-x : ℂ)^(b : ℂ)/(b*betaIntegral a
-b)`. -/
+/-- DLMF 8.17.19: for `a, b > 0` and `0 < x < 1`,
+`I_x(a, b) = I_x(a-1, b+1) - x^{a-1} (1-x)^b/(b B(a, b))`. -/
 @[dlmf 8.17.E19]
 theorem regularizedIncompleteBeta_contiguous_19 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
@@ -613,10 +613,11 @@ theorem continuousAt_regularizedIncompleteBeta_left {a b z : ℂ} (ha : 0<a.re) 
   have he : (fun w => regularizedIncompleteBeta w b z)=(fun w => Gamma (w+b)/Gamma b*z^w*
       regularizedGaussHGFun w (1-b) (w+1) z) := by
     funext w
-    rw [regularizedIncompleteBeta, if_neg hz1,
+    rw [regularizedIncompleteBeta, ite_eq_right hz1,
         regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hz]
   rw [he]
-  have hG := (continuousAt_Gamma (a+b) (not_neg_nat_of_re_pos (add_pos ha hb))).comp_of_eq
+  have hG := (continuousAt_Gamma (a+b)
+      (Complex.ne_neg_natCast_of_re_pos (add_pos ha hb))).comp_of_eq
     (continuousAt_id.add_const b : ContinuousAt (fun w : ℂ=>w+b) a) rfl
   have hP : ContinuousAt (fun w : ℂ => z^w) a := by
     simp_rw [cpow_def_of_ne_zero hz0]
@@ -674,7 +675,7 @@ theorem regularizedIncompleteBeta_contiguous_limit_12 {a b : ℝ} (ha : 0 < a) (
   have ht : Tendsto (fun ε:ℂ=>regularizedIncompleteBeta ((a:ℂ)+ε) b x) (𝓝[≠] 0)
       (𝓝 (regularizedIncompleteBeta a b x)) := by
     convert hc.tendsto.mono_left (nhdsWithin_le_nhds : (𝓝[≠] (0:ℂ))≤𝓝 0) using 1 <;>
-      first | (funext ε; rfl) | simp [Function.comp_apply,Pi.add_apply,Pi.mul_apply,id_eq]
+      first | (funext ε; rfl) | simp [Function.comp_apply,Pi.add_apply]
   apply ht.congr'
   filter_upwards [he] with ε hε
   exact hε.1
@@ -698,7 +699,7 @@ theorem regularizedIncompleteBeta_contiguous_limit_16 {a b : ℝ} (ha : 0 < a) (
   have ht : Tendsto (fun ε:ℂ=>((a:ℂ)+ε)*regularizedIncompleteBeta ((a:ℂ)+ε+1) b x) (𝓝[≠] 0)
       (𝓝 ((a:ℂ)*regularizedIncompleteBeta ((a:ℂ)+1) b x)) := by
     convert hv.tendsto.mono_left (nhdsWithin_le_nhds : (𝓝[≠] (0:ℂ))≤𝓝 0) using 1 <;>
-      first | (funext ε; rfl) | simp [Function.comp_apply,Pi.add_apply,Pi.mul_apply,id_eq]
+      first | (funext ε; rfl) | simp [Function.comp_apply,Pi.add_apply,Pi.mul_apply]
   apply ht.congr'
   filter_upwards [he] with ε hε
   exact hε.2.1
@@ -724,7 +725,7 @@ theorem regularizedIncompleteBeta_contiguous_limit_17 {a b : ℝ} (ha : 0 < a) (
   have ht : Tendsto (fun ε:ℂ=>(b:ℂ)*regularizedIncompleteBeta ((a:ℂ)+ε) ((b:ℂ)+1) x) (𝓝[≠] 0)
       (𝓝 ((b:ℂ)*regularizedIncompleteBeta a ((b:ℂ)+1) x)) := by
     convert hv.tendsto.mono_left (nhdsWithin_le_nhds : (𝓝[≠] (0:ℂ))≤𝓝 0) using 1 <;>
-      first | (funext ε; rfl) | simp [Function.comp_apply,Pi.add_apply,Pi.mul_apply,id_eq]
+      first | (funext ε; rfl) | simp [Function.comp_apply,Pi.add_apply]
   apply ht.congr'
   filter_upwards [he] with ε hε
   exact hε.2.2
@@ -822,7 +823,7 @@ theorem incompleteBeta_continuedFraction_endpoint_limit {a b : ℝ} (ha : 0 < a)
 
 /-- Counterexample to the unqualified upper-convergent claim following 8.17.23: the second
 convergent is sqrt(2)/5. -/
-theorem incompleteBeta_cf_upper_bound_counterexample  :
+theorem incompleteBeta_continuedFraction_upper_bound_counterexample :
     (Real.regularizedIncompleteBeta 1 (1/2) (1/2)).re > Real.sqrt 2/5 := by
   have h := Real.regularizedIncompleteBeta_symm (a := 1) (b := 1/2) (x := 1/2)
     (by norm_num) (by norm_num) (by norm_num)
@@ -858,7 +859,6 @@ theorem incompleteBeta_cf_second_counterexample_value  :
   norm_num [incBetaFractionConvergent, continuedFractionTail, continuedFractionContinuants,
       GenContFract.nextConts,
       GenContFract.nextNum, GenContFract.nextDen, incBetaFractionD, hb, hp]
-  push_cast
   ring
 
 /-- The series with terms `(fun j : ℕ => if m ≤ j then (1-x : ℂ)^n*((n+j-1).choose j : ℂ)*(x :
@@ -877,7 +877,8 @@ theorem regularizedIncompleteBeta_negative_binomial_sum {m n : ℕ} (hm : 1 ≤ 
   have hE : regularizedIncompleteBeta m n x=
       (Gamma ((m:ℂ)+n)/Gamma n*(x:ℂ)^m*(1-x:ℂ)^n)*
         regularizedGaussHGFun 1 ((m:ℂ)+n) ((m:ℂ)+1) x := by
-    rw [regularizedIncompleteBeta,if_neg hxne1,regularizedGaussHypergeometric_euler _ _ _ hcut]
+    rw [regularizedIncompleteBeta, ite_eq_right hxne1,
+      regularizedGaussHypergeometric_euler _ _ _ hcut]
     rw [show (m:ℂ)+1-m-(1-n)=n by ring,show (m:ℂ)+1-m=1 by ring,
       show (m:ℂ)+1-(1-n)=m+n by ring,
       regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hz,
@@ -892,7 +893,7 @@ theorem regularizedIncompleteBeta_negative_binomial_sum {m n : ℕ} (hm : 1 ≤ 
       ((n+(k+m)-1).choose (k+m):ℂ) := by
     have hGmn := Gamma_ne_zero_of_re_pos (show 0<((m:ℂ)+n).re by exact add_pos hmpos hnpos)
     have hp := Gamma_add_nat_div_Gamma_eq (n:=k) ((m:ℂ)+n)
-      (not_neg_nat_of_re_pos (add_pos hmpos hnpos))
+      (Complex.ne_neg_natCast_of_re_pos (add_pos hmpos hnpos))
     rw [← pochhammer] at hp
     have hgm : Gamma ((m:ℂ)+1+k)=((m+k).factorial:ℂ) := by
       rw [show (m:ℂ)+1+k=((m+k:ℕ):ℂ)+1 by push_cast; ring,Gamma_nat_eq_factorial]
@@ -915,7 +916,7 @@ theorem regularizedIncompleteBeta_negative_binomial_sum {m n : ℕ} (hm : 1 ≤ 
   have htail : HasSum (fun k => F (k+m)) (regularizedIncompleteBeta m n x) := by
     refine ht.congr_fun fun k => ?_
     dsimp [F]
-    rw [if_pos (by omega),pow_add]
+    rw [ite_eq_left (by omega),pow_add]
     change _ = Gamma ((m:ℂ)+n)/Gamma n*(x:ℂ)^m*(1-x:ℂ)^n*
       (pochhammer 1 k*pochhammer ((m:ℂ)+n) k*(x:ℂ)^k/(k.factorial:ℂ)*(Gamma ((m:ℂ)+1+k))⁻¹)
     rw [pochhammer_nat_one]
@@ -926,13 +927,13 @@ theorem regularizedIncompleteBeta_negative_binomial_sum {m n : ℕ} (hm : 1 ≤ 
           (Gamma ((m:ℂ)+n)/Gamma n*(pochhammer ((m:ℂ)+n) k/Gamma ((m:ℂ)+1+k))) := by field_simp [hf]
       _ = _ := by rw [hcoeff]; ring
   have hzero : ∑ j ∈ Finset.range m, F j=0 := Finset.sum_eq_zero fun j hj => by
-    simp only [F,if_neg (show ¬m≤j by have := Finset.mem_range.mp hj; omega)]
+    simp only [F,ite_eq_right (show ¬m≤j by have := Finset.mem_range.mp hj; omega)]
   apply (hasSum_nat_add_iff' (f:=F) m).mp
   rw [hzero,sub_zero]
   exact htail
 
 /-- The three-level convergent is also below I, independently of the indexing convention. -/
-theorem incompleteBeta_cf_third_bound_counterexample  :
+theorem incompleteBeta_continuedFraction_third_bound_counterexample :
     (Real.regularizedIncompleteBeta 1 (1/2) (1/2)).re > 23*Real.sqrt 2/112 := by
   have h := Real.regularizedIncompleteBeta_symm (a := 1) (b := 1/2) (x := 1/2)
     (by norm_num) (by norm_num) (by norm_num)
@@ -968,7 +969,6 @@ theorem incompleteBeta_cf_third_counterexample_value  :
   norm_num [incBetaFractionConvergent, continuedFractionTail, continuedFractionContinuants,
       GenContFract.nextConts,
       GenContFract.nextNum, GenContFract.nextDen, incBetaFractionD, hb, hp]
-  push_cast
   ring
 
 end DLMF.Statistical

@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.AbelLimit
+import Mathlib.Analysis.Complex.AbelLimit
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Mathlib.Analysis.PSeriesComplex
+import Mathlib.Analysis.PSeriesComplex
 
 /-!
 # The alternating harmonic series and Dirichlet's `η` and `λ`
@@ -74,13 +74,25 @@ theorem tendsto_sum_alternating_harmonic :
     rw [neg_pow, pow_succ]; ring
   exact tendsto_nhds_unique (abel'.congr' heq) hlog ▸ h
 
-/-- Dirichlet's eta function `η(s) = ∑_{n≥1} (-1)^{n-1} n^{-s}` (Duverney (2.69)). -/
+/-- Dirichlet's eta function `η(s) = ∑_{n≥1} (-1)^{n-1} n^{-s}` (Duverney (2.69)), as a `tsum`
+with the principal power. The series converges absolutely for `Re s > 1`; elsewhere the value is
+Lean's totalized `tsum` (`0` for a series that is not unconditionally summable), not the analytic
+continuation. -/
 @[expose]
 def dirichletEta (s : ℂ) : ℂ := ∑' n : ℕ, (-1 : ℂ) ^ n / (n + 1 : ℂ) ^ s
 
-/-- Dirichlet's lambda function `λ(s) = ∑_{n≥0} (2n+1)^{-s}` (Duverney (2.74)). -/
+/-- The eta function as the alternating series `∑ (-1)^n/(n+1)^s`. -/
+theorem dirichletEta_def (s : ℂ) :
+    dirichletEta s = ∑' n : ℕ, (-1 : ℂ) ^ n / (n + 1 : ℂ) ^ s := rfl
+
+/-- Dirichlet's lambda function `λ(s) = ∑_{n≥0} (2n+1)^{-s}` (Duverney (2.74)), as a `tsum`; it
+converges for `Re s > 1` and is Lean's totalized `tsum` (`0`) elsewhere. -/
 @[expose]
 def dirichletLambda (s : ℂ) : ℂ := ∑' n : ℕ, 1 / (2 * n + 1 : ℂ) ^ s
+
+/-- The lambda function as the series over odd integers. -/
+theorem dirichletLambda_def (s : ℂ) : dirichletLambda s = ∑' n : ℕ, 1 / (2 * n + 1 : ℂ) ^ s :=
+  rfl
 
 /-- `∑ 1/(n+1)^s` converges for `Re s > 1`. -/
 theorem summable_one_div_nat_add_one_cpow {s : ℂ} (hs : 1 < s.re) :

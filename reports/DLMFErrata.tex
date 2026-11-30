@@ -18,8 +18,8 @@
   leftmargin=1.5em, labelindent=0pt, itemsep=0.3ex, topsep=0.3ex, parsep=0.3ex]\setlength{\parindent}{0pt}\RaggedRight}{\end{description}}
 
 % entry counts
-\newcommand{\NumA}{152}
-\newcommand{\NumB}{29}
+\newcommand{\NumA}{156}
+\newcommand{\NumB}{31}
 
 \begin{document}
 
@@ -27,7 +27,7 @@
   NIST Digital Library of Mathematical Functions\\[0.4ex]
   \large found in the Lean~4 formalization \texttt{lean-DLMF}}
 \author{Bastiaan J. Braams}
-\date{2026-11-13}
+\date{2026-11-29}
 \maketitle
 
 \begin{abstract}
@@ -688,6 +688,31 @@ Found by the acquisition agents on 2026-10-27 and confirmed by the coordinator f
 
 \subsection{Chapter 12 (parabolic cylinder functions)}
 
+\entry{\deq{12.11.2}}
+\begin{fields}
+\item[Printed] $\tau_s=\left(2s+\tfrac12-a\right)\pi+\iu\ln\left(\pi^{-\frac12}2^{-a-\frac12}
+  \Gamma\left(\tfrac12+a\right)\right)$, for the large complex zeros \deq{12.11.1} of $U(a,z)$,
+  $a>-\tfrac12$.
+\item[Correct] the real part is $\left(2s-\tfrac12+a\right)\pi$:
+  \[
+    \tau_s=\left(2s-\tfrac12+a\right)\pi+\iu\ln\left(\pi^{-\frac12}2^{-a-\frac12}
+    \Gamma\left(\tfrac12+a\right)\right).
+  \]
+  The two forms differ by $(1-2a)\pi$, which is a multiple of $2\pi$ (a shift of $s$) only for
+  $a\in\tfrac12+\mathbb Z$.
+\item[Evidence] mpmath (\texttt{pcfu} is DLMF's $U$; checked at $z=0$ against \deq{12.2.6}): the
+  zeros of $U(a,z)$ near $\operatorname{ph}z=\tfrac34\pi$ were located by root-finding from a grid
+  along the ray, independently of either formula, and compared with \deq{12.11.1} for every
+  $s\le 39$. For $a=0.3,1.7,-0.2,0$ and the zeros with $6\lesssim|z|\lesssim10$, the nearest
+  value of \deq{12.11.1} with the printed $\tau_s$ is at distance $0.12$--$0.51$ (decreasing only
+  like $|z|^{-1}$), and with the corrected $\tau_s$ at distance $8\times10^{-7}$--$4\times10^{-3}$,
+  decreasing at the rate of the $O(\lambda_s^3\tau_s^{-3})$ remainder.
+\item[Lean] \lean{pcfZeroTau} (definition, corrected) and
+  \lean{parabolicCylinderU_complex_zero_strings}, admitted
+  (\file{DLMF/ParabolicCylinder/AsymptoticsZeros.lean}).
+\item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}.
+\end{fields}
+
 \entry{\deq{12.13.5}}
 \begin{fields}
 \item[Printed] for $\Re a\leq-\frac12$, $0\leq t\leq\frac14\pi$,
@@ -989,6 +1014,27 @@ Found by the acquisition agents on 2026-10-27 and confirmed by the coordinator f
 \item[Lean] \lean{qBinom_two_growing_indices}, \lean{qBinom_two_index_limit}
   (\file{DLMF/QHypergeometric/Calculus.lean}), proved.
 \item[Found] 2026-10-24.
+\end{fields}
+
+\entry{\deq{17.6.29}}
+\begin{fields}
+\item[Printed] the $q$-Mellin--Barnes integral for ${}_2\phi_1(a,b;c;q,z)$, for $|z|<1$ and
+  $|\operatorname{ph}(-z)|<\pi$, under the chapter's convention $|q|<1$ (\S17.1).
+\item[Correct] the formula needs a real base, $0<q<1$. For non-real $q$ the factor
+  $q^{\zeta}$ grows exponentially along the vertical contour, the integrand is not integrable,
+  and, when $ab\ne0$, the poles of $1/(aq^{\zeta},bq^{\zeta};q)_\infty$ lie on slanted lines
+  that a contour with vertical tails cannot separate from $\zeta=0,1,2,\dots$.
+\item[Evidence] $q=\iu/2$, $a=b=0$, $c=0.3$, $z=\tfrac12$, contour $\Re\zeta=-\tfrac12$ (no
+  poles of the denominator; the poles of $1/\sin(\pi\zeta)$ are separated). With
+  $\zeta=-\tfrac12+\iu t$, $|(q^{1+\zeta},cq^{\zeta};q)_\infty|$ is $2.2\times10^{5}$ at $t=-2$,
+  $1.5\times10^{36}$ at $t=-5$ and $5.2\times10^{149}$ at $t=-10$ (growth like
+  $\exp(\mathrm{const}\cdot t^2)$), while $|\pi(-z)^{\zeta}/\sin(\pi\zeta)|$ stays near $8.9$;
+  so the integral diverges. For $0<q<1$ the formula agrees with the series to 20 digits in three
+  test cases.
+\item[Lean] \lean{heine_mellin_barnes}
+  (\file{DLMF/QHypergeometric/BasicSummations/Heine/ContiguousAndIntegralRelations.lean}),
+  stated for real $0<q<1$, admitted.
+\item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}.
 \end{fields}
 
 \entry{\deq{17.7.19}}
@@ -1592,6 +1638,22 @@ $\approx0.552+0.183\iu$.
 \end{fields}
 
 \subsection{Chapter 23 (Weierstrass elliptic and modular functions)}
+
+\entry{\dlink{23.5.iv}{\S23.5(iv)} (rhombic lattice)}
+\begin{fields}
+\item[Printed] ``As a function of $\Im e_3$ the root $e_1$ is increasing.''
+\item[Correct] $e_1$ is an increasing function of $\Im\omega_3$ (for fixed $\omega_1$); it is
+  not a function of $\Im e_3$ at all, since $\Im e_3$ is not monotone along the rhombic family.
+\item[Evidence] $\omega_1=1$, $\omega_3=\tfrac12+\iu b$, roots from \deq{23.6.2}--\deq{23.6.4}
+  (checked against the lattice sums for $g_2$ and $g_3$ at $b=0.4$ and $1.5$): for
+  $b=0.1,0.4,1.5$ one gets $e_1=-41.123,-1.377,1.642$ and $\Im e_3=-0.192,-3.998,-0.177$. So
+  $\Im e_3$ first decreases and then increases while $e_1$ increases throughout; $b=0.1$ and
+  $b=1.5$ have nearly the same $\Im e_3$ and very different $e_1$. ($\Delta<0$ in all cases.)
+\item[Lean] \lean{rhombic_e_one_monotone}
+  (\file{DLMF/Weierstrass/SpecialLattices/Geometry.lean}), monotone in $b=\Im\omega_3$,
+  admitted.
+\item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}.
+\end{fields}
 
 \entry{\deq{23.6.17}}
 \begin{fields}
@@ -2601,6 +2663,26 @@ scripts built from DLMF's own definitions (mpmath at 30--40 digits, sympy in exa
 \item[Lean] \lean{matrixLaplaceTransform_inversion} (\file{DLMF/MatrixArgument/GammaBeta.lean}), admitted.
 \end{fields}
 
+\entry{\deq{35.5.7}}
+\begin{fields}
+\item[Printed] $\int_{\boldsymbol\Omega}A_{\nu_1}(\mathbf T\mathbf X)B_{-\nu_2}(\mathbf S\mathbf X)
+  |\mathbf X|^{\nu_1}\,\mathrm d\mathbf X=\dfrac{|\mathbf S|^{\nu_2}
+  |\mathbf T+\mathbf S|^{-(\nu_1+\nu_2+\frac12(m+1))}}{A_{\nu_1+\nu_2}(\mathbf 0)}$ for
+  $\Re(\nu_1+\nu_2)>-1$, $\mathbf S,\mathbf T\in\boldsymbol\Omega$.
+\item[Correct] the condition $\Re\nu_1>-1$ is also needed. Near $\mathbf X=\mathbf 0$ the
+  integrand behaves like $A_{\nu_1}(\mathbf 0)B_{-\nu_2}(\mathbf 0)|\mathbf X|^{\nu_1}$ when
+  $\Re\nu_2>0$, which is not integrable for $\Re\nu_1\le-1$.
+\item[Evidence] $m=1$ ($A_\nu(t)=\,{}_0F_1(;\nu+1;-t)/\Gamma(\nu+1)$, $B_\nu(t)=2t^{-\nu/2}
+  K_\nu(2\sqrt t)$ from \deq{35.5.1}--\deq{35.5.3}), $\nu_1=-\tfrac32$, $\nu_2=2$, $T=S=1$:
+  $\Re(\nu_1+\nu_2)=\tfrac12>-1$, but $\int_\varepsilon^\infty$ is $-5.27$, $-56.1$, $-564$ for
+  $\varepsilon=10^{-2},10^{-4},10^{-6}$ (divergence like $\varepsilon^{-1/2}$), against the finite
+  right side $0.3133$. With $\Re\nu_1>-1$ the two sides agree: $(\nu_1,\nu_2,T,S)=(0.5,0.3,1.2,0.7)$
+  gives $0.2635734107$ on both sides, $(-0.6,0.9,1,0.5)$ gives $0.28390605$.
+\item[Lean] \lean{hasIntegralOn_matrixBesselA_mul_matrixBesselB}
+  (\file{DLMF/MatrixArgument/Bessel.lean}), with $\Re\nu_1>-1$ added, admitted.
+\item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}.
+\end{fields}
+
 \entry{\deq{35.7.8}}
 \begin{fields}
 \item[Printed] the formula holds when $a\in\{0,-1,\ldots\}$ or more generally when some
@@ -2932,6 +3014,36 @@ as tacit, or a notation used outside its stated domain.
   $[-1,1]$; the analytic continuation $F\bigl(\nu+1,-\nu;1;\tfrac12-\tfrac12x\bigr)$, that is,
   the Legendre function $\LegendreP_\nu$, is meant. The Lean statements use
   \lean{DLMF.Legendre.legendreP}.
+\end{fields}
+
+\entry{\dlink{31.11.iii}{\S31.11(iii)}, \deq{31.11.12} (Type I)}
+\begin{fields}
+\item[Note] The statement that the Fuchs--Frobenius solution at $\infty$ with exponent $\alpha$
+  has the expansion \deq{31.11.1} with \deq{31.11.12} needs $M_j\ne0$ for all $j$
+  (\deq{31.11.8}). At $\alpha=0$ the factor $(\alpha)_j$ makes every $P_j^5$ with $j\ge1$ vanish,
+  so the series is $c_0P_0^5=1$, and $M_0=0$ makes \deq{31.11.4} read $L_0c_0=0$. The exponent-$0$
+  solution is not constant unless $q=0$: for $a=2$, $q=1$, $\beta=\tfrac12$, $\gamma=\tfrac13$,
+  $\delta=\tfrac14$ it equals $1.2364072703$ at $z=10$ (sixty terms of its series in $1/z$). The
+  condition also excludes the resonance $\alpha-\beta+1\in\{0,-1,\dots\}$ and the poles of
+  $P_j^5$.
+\item[Lean] \lean{hasSum_heunHyp_typeI}, \lean{hasSum_heunHyp_typeI'}
+  (\file{DLMF/Heun/Hypergeometric.lean}), with the hypothesis $M_j\ne0$, admitted.
+\item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}.
+\end{fields}
+
+\entry{\dlink{31.11.iv}{\S31.11(iv)}, \deq{31.11.14} (Type II)}
+\begin{fields}
+\item[Note] With the pair \deq{31.11.14} ($\lambda=\gamma+\delta-1$, $\mu=0$), the statement
+  that every Heun function has a Type~II series needs $M_j\ne0$ for all $j$, in particular
+  $\gamma+\delta\ne1,0,-1,\dots$. At $\gamma+\delta=1$ the factor $(\lambda-\mu)_{2j}=(0)_{2j}$ in
+  \dlink{31.11.E3_2}{(31.11.3\_2)} makes every $P_j^6$ with $j\ge1$ vanish, so the series is constant, while for
+  $a=2$, $\gamma=\delta=\tfrac12$, $\alpha=-1$, $\beta=1$, $q=-\tfrac12$ the function $1-\tfrac12z$
+  solves Heun's equation (checked by substitution). The resonances $\gamma+\delta-\alpha+j=0$ and
+  $\gamma+\delta-\beta+j=0$ break the recurrence in the same way. DLMF's claim may still hold
+  with one of the other pairs \deq{31.11.15}--\deq{31.11.17}.
+\item[Lean] \lean{hasSum_heunHyp_typeII} (\file{DLMF/Heun/Hypergeometric.lean}), with the
+  hypothesis $M_j\ne0$, admitted.
+\item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}.
 \end{fields}
 
 \entry{\deq{32.6.7}--\deq{32.6.8} and \deq{32.6.14}--\deq{32.6.15}}

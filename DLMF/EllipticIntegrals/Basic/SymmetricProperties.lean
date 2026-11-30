@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.Basic.Symmetric
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Symmetric elliptic integrals: elementary properties
@@ -33,13 +31,12 @@ open Complex Set Filter MeasureTheory
 open scoped Real Topology
 namespace DLMF.EllipticIntegrals
 
-/-- Identity under the stated parameter and domain assumptions: `(w ^ (1 / 2 : ℂ))⁻¹ = w ^ (-1 / 2
-: ℂ)`. -/
+/-- The reciprocal of the principal square root is the principal power `w^{-1/2}`, for every
+`w ∈ ℂ` (both sides are `0` at `w = 0`). -/
 theorem inv_cpow_half_eq_cpow_neg_half (w : ℂ) : (w ^ (1 / 2 : ℂ))⁻¹ = w ^ (-1 / 2 : ℂ) := by
   rw [show (-1 / 2 : ℂ) = -(1 / 2) by ring, cpow_neg]
 
-/-- Identity under the stated parameter and domain assumptions: `w ^ (1 / 2 : ℂ) * w ^ (1 / 2 : ℂ)
-= w`. -/
+/-- The square of the principal square root: `w^{1/2} w^{1/2} = w` for every `w ∈ ℂ`. -/
 theorem cpow_half_mul_cpow_half (w : ℂ) : w ^ (1 / 2 : ℂ) * w ^ (1 / 2 : ℂ) = w := by
   rw [← sq, show (1 / 2 : ℂ) = ((2 : ℕ) : ℂ)⁻¹ by norm_num, cpow_nat_inv_pow _ two_ne_zero]
 
@@ -50,7 +47,8 @@ theorem not_isNegReal_of_mem_slitPlane {p : ℂ} (hp : p ∈ slitPlane) : ¬ IsN
   · linarith
   · exact h h1
 
-/-- Formula under the stated hypotheses: `(t : ℂ) + z ∈ slitPlane`. -/
+/-- For `t > 0` and an admissible argument `z` (not a negative real), `t + z` lies in the slit
+plane `ℂ \ (-∞, 0]`. -/
 private lemma ofReal_add_mem_slitPlane_of_isCarlsonArgument {t : ℝ} (ht : 0 < t) {z : ℂ}
     (hz : IsCarlsonArgument z) :
     (t : ℂ) + z ∈ slitPlane := by
@@ -60,13 +58,12 @@ private lemma ofReal_add_mem_slitPlane_of_isCarlsonArgument {t : ℝ} (ht : 0 < 
     · exact mem_slitPlane_iff.mpr (Or.inr (by simpa using h))
   · simpa using ofReal_mem_slitPlane.mpr ht
 
-/-- Identity under the stated parameter and domain assumptions: `w ^ (-(3 / 2) : ℂ) = w ^ (-(1 /
-2) : ℂ) * w⁻¹`. -/
+/-- For `w ≠ 0`, the principal power `w^{-3/2}` equals `w^{-1/2} w⁻¹`. -/
 theorem cpow_neg_three_halves_eq {w : ℂ} (hw : w ≠ 0) :
     w ^ (-(3 / 2) : ℂ) = w ^ (-(1 / 2) : ℂ) * w⁻¹ := by
   rw [show -(3 / 2 : ℂ) = -(1 / 2) + -1 by norm_num, cpow_add _ _ hw, cpow_neg_one]
 
-/-- Nonvanishing under the stated hypotheses: `(t : ℂ) + z ≠ 0`. -/
+/-- For `t > 0` and an admissible argument `z` (not a negative real), `t + z ≠ 0`. -/
 theorem ofReal_add_ne_zero_of_isCarlsonArgument {t : ℝ} (ht : 0 < t) {z : ℂ}
     (hz : IsCarlsonArgument z) :
     (t : ℂ) + z ≠ 0 := slitPlane_ne_zero (ofReal_add_mem_slitPlane_of_isCarlsonArgument ht hz)

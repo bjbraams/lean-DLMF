@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Basic.Pochhammer
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 
 /-!
@@ -15,6 +15,12 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 The polynomial `(s)_m` has a simple zero at `s = -n` whenever `n < m`. Factoring out
 its unique vanishing linear factor evaluates the derivative without a gamma quotient.
 At regular parameters its logarithmic derivative is a difference of digamma values.
+
+## Main results
+
+* `hasDerivAt_pochhammer`: Logarithmic derivative of the Pochhammer symbol
+* `hasDerivAt_pochhammer_neg_nat_of_lt`: The derivative of the rising factorial at its simple
+  negative-integer zero
 -/
 
 public noncomputable section

@@ -6,8 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.Basic.Series
-public import Mathlib.FieldTheory.KummerExtension
-public import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.FieldTheory.KummerExtension
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Topology.Algebra.Module.PerfectSpace
 
 /-!
 # Identities for `q`-shifted factorials (DLMF §17.2(i)–(iii))

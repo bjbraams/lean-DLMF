@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Weierstrass.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMFMathlib.Analysis.SpecialFunctions.Elliptic.LatticeContinuity
-
-public import DLMF.Weierstrass.Addition.AdditionAndDuplication
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Weierstrass multiplication and homogeneity
@@ -19,8 +21,8 @@ rescaling of the period lattice.
 ## Main results
 
 * `HalfPeriods.divisionPoint`.
-* `HalfPeriods.nTupleConst`.
-* `HalfPeriods.nTupleG`.
+* `HalfPeriods.sigmaMultiplicationConstant`.
+* `HalfPeriods.nomeProductG`.
 -/
 
 public noncomputable section
@@ -416,7 +418,7 @@ Corrected from the printed DLMF formula: the printed index set `ℓ ≠ j` is wr
 0.71 at `n = 2`); the product runs over `(j, ℓ) ≠ (0, 0)`, excluding only the zero of `σ`. -/
 @[expose,
   dlmf 23.10.E14]
-def nTupleConst (n : ℕ) : ℂ :=
+def sigmaMultiplicationConstant (n : ℕ) : ℂ :=
   n * ∏ p ∈ (Finset.range n ×ˢ Finset.range n).erase (0, 0),
     1 / H.weierstrassSigma (H.divisionPoint n p.1 p.2)
 
@@ -434,11 +436,12 @@ private lemma prod_prod_eq_prod_product (n : ℕ) (f : ℕ → ℕ → ℂ) :
 which assumes `n ≥ 2`. -/
 @[dlmf 23.10.E13]
 theorem weierstrassSigma_nsmul' (n : ℕ) (z : ℂ) :
-    H.weierstrassSigma (n * z) = H.nTupleConst n * cexp (-(n * (n - 1)) * (H.eta 1 + H.eta 3) * z) *
+    H.weierstrassSigma (n * z) =
+      H.sigmaMultiplicationConstant n * cexp (-(n * (n - 1)) * (H.eta 1 + H.eta 3) * z) *
       ∏ j ∈ Finset.range n, ∏ l ∈ Finset.range n,
         H.weierstrassSigma (z + H.divisionPoint n j l) := by
   rcases Nat.eq_zero_or_pos n with rfl | hpos
-  · simp [nTupleConst, weierstrassSigma_eq_zero_of_mem _ (zero_mem _)]
+  · simp [sigmaMultiplicationConstant, weierstrassSigma_eq_zero_of_mem _ (zero_mem _)]
   have hn : n ≠ 0 := hpos.ne'
   have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn
   set κ : ℂ := n * (n - 1) * (H.eta 1 + H.eta 3)
@@ -550,8 +553,8 @@ theorem weierstrassSigma_nsmul' (n : ℕ) (z : ℂ) :
     have := divisionPoint_sub_mem H hn (Finset.mem_range.mp hp1) (Finset.mem_range.mp hp2)
       hpos hpos (by simpa [divisionPoint_zero_zero] using hmem)
     exact hp0 (Prod.ext this.1 this.2)
-  have hK : H.nTupleConst n = K := by
-    simp only [nTupleConst, Finset.prod_div_distrib, Finset.prod_const_one]
+  have hK : H.sigmaMultiplicationConstant n = K := by
+    simp only [sigmaMultiplicationConstant, Finset.prod_div_distrib, Finset.prod_const_one]
     rw [hKQ]
     simp only [Q, zero_add] at hQ0 ⊢
     rw [mul_one_div]; exact mul_div_cancel_right₀ K hQ0
@@ -563,7 +566,8 @@ theorem weierstrassSigma_nsmul' (n : ℕ) (z : ℂ) :
 `n ≥ 2`, `z ∈ ℂ`, with `A_n` as in the corrected 23.10.14. -/
 @[dlmf 23.10.E13]
 theorem weierstrassSigma_nsmul {n : ℕ} (_hn : 2 ≤ n) (z : ℂ) :
-    H.weierstrassSigma (n * z) = H.nTupleConst n * cexp (-(n * (n - 1)) * (H.eta 1 + H.eta 3) * z) *
+    H.weierstrassSigma (n * z) =
+      H.sigmaMultiplicationConstant n * cexp (-(n * (n - 1)) * (H.eta 1 + H.eta 3) * z) *
       ∏ j ∈ Finset.range n, ∏ l ∈ Finset.range n,
         H.weierstrassSigma (z + H.divisionPoint n j l) :=
   H.weierstrassSigma_nsmul' n z
@@ -571,7 +575,7 @@ theorem weierstrassSigma_nsmul {n : ℕ} (_hn : 2 ≤ n) (z : ℂ) :
 /-- `G = ∏_{n≥1} (1 - q^{2n})`, `q = e^{πiω₃/ω₁}` (DLMF 23.10.16). -/
 @[expose,
   dlmf 23.10.E16]
-def nTupleG : ℂ := ∏' n : ℕ, (1 - H.nome ^ (2 * (n + 1)))
+def nomeProductG : ℂ := ∏' n : ℕ, (1 - H.nome ^ (2 * (n + 1)))
 
 /-- DLMF 23.10.15, **corrected** (`π` in place of the printed `π²`):
 `A_n = (πG²/ω₁)^{n²-1} q^{n(n-1)/2} i^{-(n-1)}
@@ -579,8 +583,8 @@ exp(-((n-1)η₁/(3ω₁))((2n-1)(ω₁² + ω₃²) + 3(n-1)ω₁ω₃))`, `n �
 Corrected from the printed DLMF formula: the printed `π²` should be `π`; with `π` the ratio of
 the two sides is exactly 1, with `π²` it is `π^{-(n²-1)}` (n = 2, 3, 4, three lattices). -/
 @[dlmf 23.10.E15]
-theorem nTupleConst_eq {n : ℕ} (hn : 2 ≤ n) :
-    H.nTupleConst n = (π * H.nTupleG ^ 2 / H.ω₁) ^ (n ^ 2 - 1) *
+theorem sigmaMultiplicationConstant_eq {n : ℕ} (hn : 2 ≤ n) :
+    H.sigmaMultiplicationConstant n = (π * H.nomeProductG ^ 2 / H.ω₁) ^ (n ^ 2 - 1) *
       H.nome ^ (n * (n - 1) / 2) / I ^ (n - 1) *
       cexp (-((n - 1 : ℂ) * H.eta 1 / (3 * H.ω₁)) *
         ((2 * n - 1) * (H.ω₁ ^ 2 + H.ω₃ ^ 2) + 3 * (n - 1) * H.ω₁ * H.ω₃)) := by

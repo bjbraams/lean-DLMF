@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Modified.RadialSeries.SeriesEquation
+public import DLMF.Mathieu.Modified.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Modified.RadialSeries.SeriesEquation
+import DLMF.Mathieu.Noninteger.Eigenfunctions
+import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.Order.Interval.Finset.Box
 
 /-!
 # Integer-order Mathieu Bessel cross-product expansions

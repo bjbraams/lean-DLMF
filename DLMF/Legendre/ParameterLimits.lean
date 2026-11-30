@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Integrals
 public import DLMF.Gamma.RecipGammaDeriv
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.Integrals.FerrersDiagonal
+import DLMF.Legendre.Integrals.ParameterBounds
+import DLMF.Legendre.Connections
+import DLMF.Legendre.Integer
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Legendre.Basic.Properties
 
 /-!
 # Removable parameter values in source formulas
@@ -43,10 +49,18 @@ namespace DLMF.Legendre
 def legendreSinDigamma (ν : ℂ) : ℂ :=
   limUnder (𝓝[≠] ν) (fun v => sin (π*v)*digamma (v+1))
 
+/-- The defining equation of `legendreSinDigamma`. -/
+theorem legendreSinDigamma_def (ν : ℂ) :
+    legendreSinDigamma ν = limUnder (𝓝[≠] ν) (fun v => sin (π*v)*digamma (v+1)) := rfl
+
 /-- Sine-squared-weighted trigamma with removable values. -/
 @[expose]
 def legendreSinSqTrigamma (ν : ℂ) : ℂ :=
   limUnder (𝓝[≠] ν) (fun v => (sin (π*v))^2*deriv digamma (v+1))
+
+/-- The defining equation of `legendreSinSqTrigamma`. -/
+theorem legendreSinSqTrigamma_def (ν : ℂ) :
+    legendreSinSqTrigamma ν = limUnder (𝓝[≠] ν) (fun v => (sin (π*v))^2*deriv digamma (v+1)) := rfl
 
 /-- Reflection in the form `Γ(-v)⁻¹ = -sin(πv) Γ(v+1) / π`, valid when `Γ(-v)` is finite. -/
 theorem recip_Gamma_neg_eq_of_sin_ne_zero {v : ℂ} (hv : ∀ m : ℕ, v + 1 ≠ -(m : ℂ))
@@ -113,7 +127,7 @@ theorem tendsto_sin_mul_digamma_add_one (ν : ℂ) :
   have hc : Continuous fun v : ℂ => π * DLMF.Gamma.recipGammaDeriv 1 (v + 1) * (Gamma (-v))⁻¹ :=
     (continuous_const.mul ((DLMF.Gamma.continuous_recipGammaDeriv 1).comp
       (continuous_id.add continuous_const))).mul
-      (DLMF.Gamma.differentiable_recip_Gamma.continuous.comp continuous_neg)
+      (Complex.differentiable_one_div_Gamma.continuous.comp continuous_neg)
   refine ((hc.tendsto ν).mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [eventually_affine_ne_neg_nat one_ne_zero 1 ν] with v hv
   exact (sin_mul_digamma_add_one_eq fun m h => hv m (by rw [one_mul]; exact h)).symm
@@ -127,9 +141,9 @@ theorem tendsto_sin_sq_mul_deriv_digamma_add_one (ν : ℂ) :
   have hc : Continuous fun v : ℂ => π ^ 2 * (DLMF.Gamma.recipGammaDeriv 1 (v + 1) ^ 2 -
       (Gamma (v + 1))⁻¹ * DLMF.Gamma.recipGammaDeriv 2 (v + 1)) * ((Gamma (-v))⁻¹) ^ 2 :=
     (continuous_const.mul ((((DLMF.Gamma.continuous_recipGammaDeriv 1).comp hs).pow 2).sub
-      ((DLMF.Gamma.differentiable_recip_Gamma.continuous.comp hs).mul
+      ((Complex.differentiable_one_div_Gamma.continuous.comp hs).mul
         ((DLMF.Gamma.continuous_recipGammaDeriv 2).comp hs)))).mul
-      ((DLMF.Gamma.differentiable_recip_Gamma.continuous.comp continuous_neg).pow 2)
+      ((Complex.differentiable_one_div_Gamma.continuous.comp continuous_neg).pow 2)
   refine ((hc.tendsto ν).mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [eventually_affine_ne_neg_nat one_ne_zero 1 ν] with v hv
   exact (sin_sq_mul_deriv_digamma_add_one_eq fun m h => hv m (by rw [one_mul]; exact h)).symm

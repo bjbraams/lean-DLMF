@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Contiguous
-public import DLMF.Hypergeometric.Basic.GaussEquation
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
-public import DLMFMathlib.Analysis.Complex.NonInteger
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # The arcsine evaluation (AAR §2.3)
@@ -36,7 +42,8 @@ noncomputable section
 
 namespace DLMF.Hypergeometric
 
-/-- Helper lemma for `arcsin_eq_ordinaryHypergeometric`. -/
+/-- For real `|t| < 1`, `(1 - t²)^(-1/2)` (principal complex power) is the real number
+`1/√(1 - t²)`. -/
 theorem one_sub_sq_cpow_neg_half {t : ℝ} (ht : |t| < 1) :
     ((1 : ℂ) - (t : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) = (1 / Real.sqrt (1 - t ^ 2) : ℝ) := by
   have hnn : 0 < 1 - t ^ 2 := by nlinarith [abs_lt.mp ht]
@@ -49,15 +56,14 @@ theorem one_sub_sq_cpow_neg_half {t : ℝ} (ht : |t| < 1) :
     field [ne_of_gt (Real.sqrt_pos.2 hnn)]
   rw [hsqrt]
 
-/-- Helper lemma for `arcsin_eq_ordinaryHypergeometric`. -/
+/-- `1/2 + 1 = 3/2` in `ℂ`. -/
 theorem half_add_one_eq_three_halves : (1 / 2 : ℂ) + 1 = 3 / 2 := by ring
 
-/-- Helper lemma for `arcsin_eq_ordinaryHypergeometric`. -/
+/-- `3/2 + 1 = 5/2` in `ℂ`. -/
 theorem three_halves_add_one_eq_five_halves : (3 / 2 : ℂ) + 1 = 5 / 2 := by ring
 
-/-- Helper lemma for `arcsin_eq_ordinaryHypergeometric`: Gauss's contiguous relation
-specialised at `(a,b,c)=(1/2,1/2,3/2)`, together with the binomial series, identifies
-the derivative of `t · ₂F₁(1/2,1/2;3/2;t²)`. -/
+/-- For `‖z‖ < 1`, `₂F₁(1/2, 1/2; 3/2; z) + (z/3) ₂F₁(3/2, 3/2; 5/2; z) = (1 - z)^(-1/2)`; this is
+`d/du (u ₂F₁(1/2, 1/2; 3/2; u²)) = (1 - u²)^(-1/2)` at `z = u²`. -/
 theorem ordinaryHypergeometric_arcsin_ident {z : ℂ} (hz : ‖z‖ < 1) :
     ₂F₁ (1 / 2 : ℂ) (1 / 2) (3 / 2) z +
         z / 3 * ₂F₁ (3 / 2 : ℂ) (3 / 2) (5 / 2) z =
@@ -92,8 +98,9 @@ theorem ordinaryHypergeometric_arcsin_ident {z : ℂ} (hz : ‖z‖ < 1) :
     ring
   exact sub_eq_zero.mp (hcalc.trans hshift')
 
-/-- Helper lemma for `arcsin_eq_ordinaryHypergeometric`. Powers are written as
-products to avoid an `npowRec`/`mulAux` unfold barrier in `HasDerivAt.scomp`. -/
+/-- For real `|t| < 1`, the derivative of `u ↦ u ₂F₁(1/2, 1/2; 3/2; u²)` at `t` is
+`1/√(1 - t²)`, the
+derivative of `arcsin`. -/
 theorem hasDerivAt_mul_ordinaryHypergeometric_arcsin {t : ℝ} (ht : |t| < 1) :
     HasDerivAt (fun u : ℝ =>
         (u : ℂ) * ₂F₁ (1 / 2 : ℂ) (1 / 2) (3 / 2) ((u : ℂ) * (u : ℂ)))

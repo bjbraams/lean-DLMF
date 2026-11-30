@@ -5,14 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 import DLMF.Confluent.Basic.ExponentialIntegralSeries
-import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Tactic
 
 /-!
 # Fourier sine transform of a logarithmic ratio

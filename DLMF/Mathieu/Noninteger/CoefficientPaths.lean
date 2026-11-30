@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Mathieu.Noninteger.Basic
-public import DLMFMathlib.Analysis.SpecificLimits.QuarterRecurrence
+import DLMFMathlib.Analysis.SpecificLimits.QuarterRecurrence
 
 /-!
 # Continuation paths of the Fourier coefficients of `me_ν`

@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Series
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
+import DLMF.OrthogonalPolynomials.Series.HermiteGenerating
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
+import DLMF.OrthogonalPolynomials.Basic.Classical
 
 /-!
 # Generating functions: the ultraspherical example (DLMF §1.10(xi))

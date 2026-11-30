@@ -5,11 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Legendre
-public import DLMF.Hypergeometric.Basic.GaussSeries
+public import DLMF.EllipticIntegrals.Basic.Legendre
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMF.Elliptic.Complete
 import DLMF.Hypergeometric.FurtherTransformations.Cubic
 import Mathlib.Analysis.Real.Pi.Bounds
+import Carlson.Elliptic.Addition
+import DLMF.Hypergeometric.Basic.RealPochhammer
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Bounds for the complete elliptic integral of the second kind (DLMF §19.9)

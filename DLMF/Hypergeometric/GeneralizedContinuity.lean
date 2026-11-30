@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
-public import DLMF.Confluent.Regularized
-public import ToMathlib.Analysis.SpecialFunctions.GammaShiftBounds
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Hypergeometric.Basic.GeneralizedCalculus
+import ToMathlib.Analysis.SpecialFunctions.GammaShiftBounds
+import DLMFMathlib.Analysis.Complex.ParameterContinuity
 
 /-!
 # Joint continuity of the regularized `₁F₂(1;b,c;z)`

@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
-public import DLMFMathlib.Analysis.Asymptotics.WatsonGaussian
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMFMathlib.Analysis.Asymptotics.WatsonGaussian
 public import DLMFMathlib.Analysis.Calculus.DoubleZeroSqrt
-public import DLMFMathlib.Analysis.SpecialFunctions.Gamma.BetaHalfLine
+public import DLMF.Confluent.Basic.Tricomi
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.BetaHalfLine
 
 /-!
 # Quadratic saddle estimates for the diagonal Tricomi integral
@@ -220,7 +222,7 @@ lemma amplitude_data {T : ℝ → ℝ} (hT : AnalyticAt ℝ T 0)
     simpa using! hh
   have h := (hA.mul hB).mul hD2.ofReal_comp
   refine ⟨hAa.mul hBa |>.mul hCa,?_,?_⟩
-  · simp [amplitude,hP0,hT0,hD0]
+  · simp [amplitude,hT0,hD0]
   · apply h.congr_deriv
     simp only [Pi.mul_apply,hP0,hT0,hD0,add_zero,ofReal_one,one_cpow,mul_one,one_mul]
     push_cast
@@ -399,7 +401,7 @@ lemma isBigO_local {T : ℝ → ℝ} {δ : ℝ} (hδ : 0 < δ)
   obtain ⟨p,hp⟩ := hAa
   have hp0 : p.coeff 0 = 1 := (hp.coeff_zero _).trans hA0
   have hp1 : p.coeff 1 = -2*(a+1)/3 := hp.hasDerivAt.unique hAd
-  have hW := (Asymptotics.hasAsymptoticExpansion_gaussian_cpow hp hδ hAc ha) 2
+  have hW := (Asymptotics.hasAsymptoticExpansion_gaussian_cpow hp hδ hAc ha).isBigO 2
   have h := hW.comp_tendsto Real.tendsto_sqrt_atTop
   refine h.congr' ?_ ?_
   · filter_upwards [eventually_gt_atTop 0] with b hb

@@ -5,13 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.QFamilies
-public import DLMF.QHypergeometric.ContinuousBetaIntegrals
+public import DLMF.QHypergeometric.Basic.PairedShiftedFactorial
+public import DLMF.QSeries.Basic.Series
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import DLMF.OrthogonalPolynomials.Basic.RogersEquation
 import DLMF.QSeries.Basic.ProductAnalyticity
 import DLMFMathlib.Analysis.Complex.CircleIntegral
 import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Tactic
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Rogers orthogonality by a contour shift

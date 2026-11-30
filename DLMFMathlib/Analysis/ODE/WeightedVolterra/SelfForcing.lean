@@ -5,30 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.WeightedVolterra.Iteration
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import DLMFMathlib.Analysis.ODE.WeightedVolterra.Kernel
+import DLMFMathlib.Analysis.ODE.WeightedVolterra.Iteration
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Data.EReal.Basic
-import Mathlib.Topology.UniformSpace.UniformConvergence
 
 import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Tactic.Ring
-
-import DLMFMathlib.Analysis.Integral.CumulativeMoments
-import DLMFMathlib.Analysis.Integral.VolterraKernel
-import Mathlib.Topology.Instances.EReal.Lemmas
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
-
-import DLMFMathlib.Topology.Order.ExtendedIntervalBounds
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Topology.Algebra.Order.Floor
-import Mathlib.Tactic.FieldSimp
 
 /-!
 # Sharp derivative-free self-forcing Volterra bounds
@@ -37,8 +18,7 @@ A shifted factorial Neumann estimate gives the exact exponential-minus-one major
 including its removable zero-coefficient value. The result is valid for general weighted
 kernels, without a Green-function representation.
 
-Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 10.2, p. 220,
-synopsis O-6.16.
+Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 10.2, p. 220.
 -/
 
 @[expose] public noncomputable section
@@ -49,7 +29,7 @@ open scoped Topology
 namespace ODE.WeightedVolterra
 
 /-- The removable self-forcing majorant, including its zero coefficient value.
-Olver, Chapter 6, Theorem 10.2, p. 220, synopsis O-6.16. -/
+Olver, Chapter 6, Theorem 10.2, p. 220. -/
 def selfForcingBound (κ κ₀ Φ : ℝ) : ℝ :=
   if κ₀ = 0 then κ * Φ else κ / κ₀ * (Real.exp (κ₀ * Φ) - 1)
 
@@ -62,7 +42,7 @@ theorem selfForcingBound_def (κ κ₀ Φ : ℝ) : selfForcingBound κ κ₀ Φ 
   simp only [selfForcingBound, ↓reduceIte]
 
 /-- The zero-coefficient interpretation is the limit of the full quotient.
-Olver, Chapter 6, Theorem 10.2, synopsis O-6.16. -/
+Olver, Chapter 6, Theorem 10.2. -/
 theorem tendsto_selfForcingBound_zero (κ Φ : ℝ) :
     Tendsto (fun κ₀ => selfForcingBound κ κ₀ Φ) (𝓝 0) (𝓝 (κ * Φ)) := by
   let f := fun t : ℝ => Real.exp (t * Φ)
@@ -199,7 +179,7 @@ end Data
 
 /-- The sharper bound for arbitrary derivative-free self-forcing kernels, not only
 Green kernels arising from a fundamental solution pair.
-Olver, Chapter 6, Theorem 10.2, p. 220, synopsis O-6.16. -/
+Olver, Chapter 6, Theorem 10.2, p. 220. -/
 theorem Data.norm_isSolution_le_selfForcingBound {a b : EReal} (D : Data a b)
     (hself : D.forcingCoefficient = D.valueCoefficient)
     (hderiv : D.derivativeCoefficient = fun _ => 0) {H : ℝ → ℂ × ℂ}

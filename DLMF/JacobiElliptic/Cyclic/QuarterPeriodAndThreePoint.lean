@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
   -/
 module
 
-public import DLMF.JacobiElliptic.ElementaryIdentities
+public import DLMF.JacobiElliptic.Basic.Definitions
+import DLMF.JacobiElliptic.ElementaryIdentities
+import DLMF.JacobiElliptic.Addition.SymmetricAndThreePoint
 
 /-!
 # Quarter-period data and Jacobi three-point identities
@@ -23,10 +25,12 @@ cyclic points at multiples of `2K/3`, and the cyclic identities DLMF 22.9.8–22
 ## Main results
 
 * `jacobiSnCnDnk_add_completeEllipticK`: the values at `z + K` in terms of `sn, cn, dn` at `z`.
-* `jacobi_cyclic_s4_pairs`, `jacobi_cyclic_c4_pairs`, `jacobi_cyclic_d_pairs`:
+* `jacobiCyclicS_pairwise_sum_three_points`, `jacobiCyclicC_pairwise_sum_three_points`,
+  `jacobiCyclicD_pairwise_sum_three_points`:
   DLMF 22.9.8–22.9.10.
-* `jacobi_cyclic_d2_two`, `jacobi_cyclic_csd_two`: DLMF 22.9.11 and 22.9.12.
-* `jacobi_cyclic_s4_triple`: DLMF 22.9.13.
+* `jacobiCyclicD_sq_mul_two_points`, `jacobiCyclicC_mul_S_mul_D_two_points`: DLMF 22.9.11 and
+  22.9.12.
+* `jacobiCyclicS_triple_prod_three_points`: DLMF 22.9.13.
   -/
 
 public section
@@ -46,29 +50,50 @@ open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
   dlmf 22.9.E1, dlmf 22.9.E4]
 def jacobiCyclicArg (N m p : ℕ) (z k : ℂ) : ℂ := z + N * ((m : ℂ) - 1) / p * completeEllipticK k
 
+/-- The defining equation of `jacobiCyclicArg`. -/
+theorem jacobiCyclicArg_def (N m p : ℕ) (z k : ℂ) :
+    jacobiCyclicArg N m p z k = z + N * ((m : ℂ) - 1) / p * completeEllipticK k := rfl
+
 /-- `s_{m,p}^{(N)} = sn(z + N p⁻¹(m - 1)K, k)` (DLMF 22.9.1, 22.9.4). -/
 @[expose,
   dlmf 22.9.E1, dlmf 22.9.E4]
 def jacobiCyclicS (N m p : ℕ) (z k : ℂ) : ℂ := jacobiSn (jacobiCyclicArg N m p z k) k
+
+/-- The defining equation of `jacobiCyclicS`. -/
+theorem jacobiCyclicS_def (N m p : ℕ) (z k : ℂ) :
+    jacobiCyclicS N m p z k = jacobiSn (jacobiCyclicArg N m p z k) k := rfl
 
 /-- `c_{m,p}^{(N)} = cn(z + N p⁻¹(m - 1)K, k)` (DLMF 22.9.2, 22.9.5). -/
 @[expose,
   dlmf 22.9.E2, dlmf 22.9.E5]
 def jacobiCyclicC (N m p : ℕ) (z k : ℂ) : ℂ := jacobiCn (jacobiCyclicArg N m p z k) k
 
+/-- The defining equation of `jacobiCyclicC`. -/
+theorem jacobiCyclicC_def (N m p : ℕ) (z k : ℂ) :
+    jacobiCyclicC N m p z k = jacobiCn (jacobiCyclicArg N m p z k) k := rfl
+
 /-- `d_{m,p}^{(N)} = dn(z + N p⁻¹(m - 1)K, k)` (DLMF 22.9.3, 22.9.6). -/
 @[expose,
   dlmf 22.9.E3, dlmf 22.9.E6]
 def jacobiCyclicD (N m p : ℕ) (z k : ℂ) : ℂ := jacobiDn (jacobiCyclicArg N m p z k) k
+
+/-- The defining equation of `jacobiCyclicD`. -/
+theorem jacobiCyclicD_def (N m p : ℕ) (z k : ℂ) :
+    jacobiCyclicD N m p z k = jacobiDn (jacobiCyclicArg N m p z k) k := rfl
 
 /-- `κ = dn(2K/3, k)` (DLMF 22.9.7). -/
 @[expose,
   dlmf 22.9.E7]
 def jacobiCyclicKappa (k : ℂ) : ℂ := jacobiDn (2 * completeEllipticK k / 3) k
 
+/-- The defining equation of `jacobiCyclicKappa`. -/
+theorem jacobiCyclicKappa_def (k : ℂ) :
+    jacobiCyclicKappa k = jacobiDn (2 * completeEllipticK k / 3) k := rfl
+
 /-! ### Helpers (quarter-period shifts and the points `2K/3`, `4K/3`) -/
 
-/-- The stated relation follows from the given hypotheses: `IsJacobiRegular .d z k`. -/
+/-- If the letter `n` is regular at `z + K`, then the letter `d` is regular at `z`, for
+`k ∈ jacobiModulusDomain` (DLMF Table 22.4.3). -/
 lemma isJacobiRegular_d_of_n_add_completeEllipticK {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z : ℂ}
     (h : IsJacobiRegular .n (z + completeEllipticK k) k) : IsJacobiRegular .d z k :=
   (isJacobiRegular_add_completeEllipticK_iff hk .n z).1 h
@@ -86,16 +111,12 @@ lemma jacobiSnCnDnk_add_completeEllipticK {k : ℂ} (hk : k ∈ jacobiModulusDom
   · rw [(jacobiCn_shift hk z).1, e7]
   · rw [(jacobiDn_shift hk z).1, e9]
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiCyclicArg 2 1 2 z k = z ∧
-jacobiCyclicArg 2 2 2 z k = z + completeEllipticK k`. -/
+/-- The cyclic arguments for `m = 2` and step `2` are `z` and `z + K`. -/
 lemma jacobiCyclicArg_two_two (k z : ℂ) : jacobiCyclicArg 2 1 2 z k = z ∧
     jacobiCyclicArg 2 2 2 z k = z + completeEllipticK k := by
   constructor <;> (simp only [jacobiCyclicArg]; push_cast; ring)
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiCyclicArg 2 1 4 z k = z ∧
-jacobiCyclicArg 2 2 4 z k = z + completeEllipticK k / 2 ∧ jacobiCyclicArg 2 3 4 z k = z +
-completeEllipticK k ∧ jacobiCyclicArg 2 4 4 z k = (z + completeEllipticK k / 2) + completeEllipticK
-k`. -/
+/-- The cyclic arguments for `m = 2` and step `4` are `z`, `z + K/2`, `z + K` and `z + 3K/2`. -/
 lemma jacobiCyclicArg_two_four (k z : ℂ) : jacobiCyclicArg 2 1 4 z k = z ∧
     jacobiCyclicArg 2 2 4 z k = z + completeEllipticK k / 2 ∧
     jacobiCyclicArg 2 3 4 z k = z + completeEllipticK k ∧
@@ -190,7 +211,7 @@ lemma jacobiCyclicArg_two_three_values {k : ℂ} (hk : k ∈ jacobiModulusDomain
 /-- DLMF 22.9.8: cyclic identity (three points, rank 2), at points where the functions
 are finite. -/
 @[dlmf 22.9.E7, dlmf 22.9.E8]
-theorem jacobi_cyclic_s4_pairs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
+theorem jacobiCyclicS_pairwise_sum_three_points {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
     (hreg4 : ∀ m : ℕ, IsJacobiRegular .n (jacobiCyclicArg 4 m 3 z k) k) :
     jacobiCyclicS 4 1 3 z k * jacobiCyclicS 4 2 3 z k + jacobiCyclicS 4 2 3 z k *
       jacobiCyclicS 4 3 3 z k + jacobiCyclicS 4 3 3 z k * jacobiCyclicS 4 1 3 z k =
@@ -204,7 +225,7 @@ theorem jacobi_cyclic_s4_pairs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : �
   obtain ⟨ha1, ha2⟩ := jacobi_sq_sum hk hna
   have hκ := jacobiDn_two_mul_completeEllipticK_div_three_ne_zero hk
   have hk0 : k ≠ 0 := ne_zero_of_mem_jacobiModulusDomain hk
-  simp only [jacobiCyclicKappa, e1, e2, e3, e4, e5, e6, e7, e8, e9]
+  simp only [jacobiCyclicKappa, e1, e4, e7]
   generalize jacobiSn z k = s at *
   generalize jacobiCn z k = c at *
   generalize jacobiDn z k = d at *
@@ -274,7 +295,7 @@ theorem jacobi_cyclic_s4_pairs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : �
 /-- DLMF 22.9.9: cyclic identity (three points, rank 2), at points where the functions
 are finite. -/
 @[dlmf 22.9.E7, dlmf 22.9.E9]
-theorem jacobi_cyclic_c4_pairs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
+theorem jacobiCyclicC_pairwise_sum_three_points {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
     (hreg4 : ∀ m : ℕ, IsJacobiRegular .n (jacobiCyclicArg 4 m 3 z k) k) :
     jacobiCyclicC 4 1 3 z k * jacobiCyclicC 4 2 3 z k + jacobiCyclicC 4 2 3 z k *
       jacobiCyclicC 4 3 3 z k + jacobiCyclicC 4 3 3 z k * jacobiCyclicC 4 1 3 z k =
@@ -288,7 +309,7 @@ theorem jacobi_cyclic_c4_pairs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : �
   obtain ⟨ha1, ha2⟩ := jacobi_sq_sum hk hna
   have hκ := jacobiDn_two_mul_completeEllipticK_div_three_ne_zero hk
   have hk0 : k ≠ 0 := ne_zero_of_mem_jacobiModulusDomain hk
-  simp only [jacobiCyclicKappa, e1, e2, e3, e4, e5, e6, e7, e8, e9]
+  simp only [jacobiCyclicKappa, e2, e5, e8]
   generalize jacobiSn z k = s at *
   generalize jacobiCn z k = c at *
   generalize jacobiDn z k = d at *
@@ -438,7 +459,7 @@ theorem jacobi_cyclic_c4_pairs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : �
 /-- DLMF 22.9.10: cyclic identity (three points, rank 2), at points where the
 functions are finite. -/
 @[dlmf 22.9.E7, dlmf 22.9.E10]
-theorem jacobi_cyclic_d_pairs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
+theorem jacobiCyclicD_pairwise_sum_three_points {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
     (hreg2 : ∀ m : ℕ, IsJacobiRegular .n (jacobiCyclicArg 2 m 3 z k) k)
         (hreg4 : ∀ m : ℕ, IsJacobiRegular .n (jacobiCyclicArg 4 m 3 z k) k) :
     jacobiCyclicD 2 1 3 z k * jacobiCyclicD 2 2 3 z k + jacobiCyclicD 2 2 3 z k *
@@ -457,7 +478,7 @@ theorem jacobi_cyclic_d_pairs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : �
     obtain ⟨ha1, ha2⟩ := jacobi_sq_sum hk hna
     have hκ := jacobiDn_two_mul_completeEllipticK_div_three_ne_zero hk
     have hk0 : k ≠ 0 := ne_zero_of_mem_jacobiModulusDomain hk
-    simp only [jacobiCyclicKappa, e1, e2, e3, e4, e5, e6, e7, e8, e9]
+    simp only [jacobiCyclicKappa, e3, e6, e9]
     generalize jacobiSn z k = s at *
     generalize jacobiCn z k = c at *
     generalize jacobiDn z k = d at *
@@ -600,7 +621,7 @@ theorem jacobi_cyclic_d_pairs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : �
     obtain ⟨ha1, ha2⟩ := jacobi_sq_sum hk hna
     have hκ := jacobiDn_two_mul_completeEllipticK_div_three_ne_zero hk
     have hk0 : k ≠ 0 := ne_zero_of_mem_jacobiModulusDomain hk
-    simp only [jacobiCyclicKappa, e1, e2, e3, e4, e5, e6, e7, e8, e9]
+    simp only [jacobiCyclicKappa, e3, e6, e9]
     generalize jacobiSn z k = s at *
     generalize jacobiCn z k = c at *
     generalize jacobiDn z k = d at *
@@ -738,7 +759,7 @@ theorem jacobi_cyclic_d_pairs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : �
 /-- DLMF 22.9.11: cyclic identity (two points, rank 3 (both signs)), at points where
 the functions are finite. -/
 @[dlmf 22.9.E11]
-theorem jacobi_cyclic_d2_two {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
+theorem jacobiCyclicD_sq_mul_two_points {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
     (hreg2 : ∀ m : ℕ, IsJacobiRegular .n (jacobiCyclicArg 2 m 2 z k) k) :
     jacobiCyclicD 2 1 2 z k ^ 2 * jacobiCyclicD 2 2 2 z k + jacobiCyclicD 2 2 2 z k ^ 2 *
       jacobiCyclicD 2 1 2 z k = jacobiComodulus k * (jacobiCyclicD 2 1 2 z k +
@@ -754,14 +775,14 @@ theorem jacobi_cyclic_d2_two {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ
   obtain ⟨v1, v2, v3⟩ := jacobiSnCnDnk_add_completeEllipticK hk hn
   obtain ⟨h1, h2⟩ := jacobi_sq_sum hk hn
   have hkp := jacobiComodulus_sq k
-  simp only [jacobiCyclicS, jacobiCyclicC, jacobiCyclicD, a1, a2, v1, v2, v3]
+  simp only [jacobiCyclicD, a1, a2, v3]
   change jacobiDn z k ≠ 0 at hd
-  constructor <;> field_simp <;> ring
+  constructor <;> field_simp
 
 /-- DLMF 22.9.12: cyclic identity (two points, rank 3), at points where the functions
 are finite. -/
 @[dlmf 22.9.E12]
-theorem jacobi_cyclic_csd_two {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
+theorem jacobiCyclicC_mul_S_mul_D_two_points {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
     (hreg2 : ∀ m : ℕ, IsJacobiRegular .n (jacobiCyclicArg 2 m 2 z k) k) :
     jacobiCyclicC 2 1 2 z k * jacobiCyclicS 2 1 2 z k * jacobiCyclicD 2 2 2 z k +
       jacobiCyclicC 2 2 2 z k * jacobiCyclicS 2 2 2 z k * jacobiCyclicD 2 1 2 z k = 0 := by
@@ -778,7 +799,7 @@ theorem jacobi_cyclic_csd_two {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : �
 /-- DLMF 22.9.13: cyclic identity (three points, rank 3), at points where the
 functions are finite. -/
 @[dlmf 22.9.E7, dlmf 22.9.E13]
-theorem jacobi_cyclic_s4_triple {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
+theorem jacobiCyclicS_triple_prod_three_points {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : ℂ)
     (hreg4 : ∀ m : ℕ, IsJacobiRegular .n (jacobiCyclicArg 4 m 3 z k) k) :
     jacobiCyclicS 4 1 3 z k * jacobiCyclicS 4 2 3 z k * jacobiCyclicS 4 3 3 z k = -(1 /
       (1 - jacobiCyclicKappa k ^ 2)) * (jacobiCyclicS 4 1 3 z k + jacobiCyclicS 4 2 3 z k +
@@ -792,7 +813,7 @@ theorem jacobi_cyclic_s4_triple {k : ℂ} (hk : k ∈ jacobiModulusDomain) (z : 
   obtain ⟨ha1, ha2⟩ := jacobi_sq_sum hk hna
   have hκ := jacobiDn_two_mul_completeEllipticK_div_three_ne_zero hk
   have hk0 : k ≠ 0 := ne_zero_of_mem_jacobiModulusDomain hk
-  simp only [jacobiCyclicKappa, e1, e2, e3, e4, e5, e6, e7, e8, e9]
+  simp only [jacobiCyclicKappa, e1, e4, e7]
   generalize jacobiSn z k = s at *
   generalize jacobiCn z k = c at *
   generalize jacobiDn z k = d at *

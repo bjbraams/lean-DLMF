@@ -7,8 +7,6 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Exp
 
-import Mathlib.Algebra.Module.Rat
-
 /-!
 # Formal exponentials determined by their logarithmic derivative
 

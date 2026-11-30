@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.BarnesG.WeierstrassProduct
+public import DLMF.Gamma.Basic.BarnesG
+import DLMF.Gamma.BarnesG.WeierstrassProduct
+import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
+import Mathlib.Analysis.PSeriesComplex
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Asymptotics of the Barnes G-function (DLMF 5.17.5)

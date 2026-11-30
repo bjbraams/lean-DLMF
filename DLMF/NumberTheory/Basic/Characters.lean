@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
-public import Mathlib.NumberTheory.DirichletCharacter.GaussSum
-public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.NumberTheory.GaussSum
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
 
 /-!
 # Dirichlet characters, Ramanujan sums and Gauss sums (DLMF §§27.8, 27.10)
@@ -63,6 +63,12 @@ def IsDirichletCharacterFn (k : ℕ) (χ : ℕ → ℂ) : Prop :=
   χ 1 = 1 ∧ (∀ m n : ℕ, 0 < m → 0 < n → χ (m * n) = χ m * χ n) ∧
     (∀ n : ℕ, 0 < n → χ (n + k) = χ n) ∧ ∀ n : ℕ, 0 < n → n.gcd k ≠ 1 → χ n = 0
 
+/-- The defining property of `IsDirichletCharacterFn`. -/
+theorem isDirichletCharacterFn_iff (k : ℕ) (χ : ℕ → ℂ) :
+    IsDirichletCharacterFn k χ ↔
+      χ 1 = 1 ∧ (∀ m n : ℕ, 0 < m → 0 < n → χ (m * n) = χ m * χ n) ∧
+        (∀ n : ℕ, 0 < n → χ (n + k) = χ n) ∧ ∀ n : ℕ, 0 < n → n.gcd k ≠ 1 → χ n = 0 := Iff.rfl
+
 /-- Every Mathlib Dirichlet character `χ : DirichletCharacter ℂ k` satisfies 27.8.1–27.8.4. -/
 @[dlmf 27.8.E1, dlmf 27.8.E2, dlmf 27.8.E3, dlmf 27.8.E4]
 theorem _root_.DirichletCharacter.isDirichletCharacterFn {k : ℕ} (χ : DirichletCharacter ℂ k) :
@@ -88,12 +94,22 @@ theorem principalCharacter_apply (k n : ℕ) :
 def IsPrimitiveByDivisors {k : ℕ} (χ : DirichletCharacter ℂ k) : Prop :=
   ∀ d, d ∣ k → d < k → ∃ a : ℕ, a ≡ 1 [MOD d] ∧ a.Coprime k ∧ χ a ≠ 1
 
+/-- The defining property of `IsPrimitiveByDivisors`. -/
+theorem isPrimitiveByDivisors_def {k : ℕ} (χ : DirichletCharacter ℂ k) :
+    IsPrimitiveByDivisors χ ↔
+      ∀ d, d ∣ k → d < k → ∃ a : ℕ, a ≡ 1 [MOD d] ∧ a.Coprime k ∧ χ a ≠ 1 := Iff.rfl
+
 /-- DLMF 27.8.7: a divisor `d` of `k` is an induced modulus for `χ` if `χ(a) = 1` for all
 `a ≡ 1 (mod d)` with `(a, k) = 1`. -/
 @[expose,
   dlmf 27.8.E7]
 def IsInducedModulus {k : ℕ} (χ : DirichletCharacter ℂ k) (d : ℕ) : Prop :=
   d ∣ k ∧ ∀ a : ℕ, a.Coprime k → a ≡ 1 [MOD d] → χ a = 1
+
+/-- The defining property of `IsInducedModulus`. -/
+theorem isInducedModulus_iff {k : ℕ} (χ : DirichletCharacter ℂ k) (d : ℕ) :
+    IsInducedModulus χ d ↔
+      d ∣ k ∧ ∀ a : ℕ, a.Coprime k → a ≡ 1 [MOD d] → χ a = 1 := Iff.rfl
 
 /-! ### §27.10 Periodic number-theoretic functions -/
 
@@ -102,6 +118,11 @@ def IsInducedModulus {k : ℕ} (χ : DirichletCharacter ℂ k) (d : ℕ) : Prop 
   dlmf 27.10.E1]
 def IsPeriodicFn {α : Type*} (k : ℕ) (f : ℕ → α) : Prop :=
   ∀ n : ℕ, 0 < n → f (n + k) = f n
+
+/-- The defining property of `IsPeriodicFn`. -/
+theorem isPeriodicFn_iff {α : Type*} (k : ℕ) (f : ℕ → α) :
+    IsPeriodicFn k f ↔
+      ∀ n : ℕ, 0 < n → f (n + k) = f n := Iff.rfl
 
 /-- §27.10 after 27.10.1: the Dirichlet characters mod `k` and `n ↦ (n, k)` are periodic
 mod `k`. -/
@@ -113,6 +134,10 @@ theorem isPeriodicFn_examples {k : ℕ} (χ : DirichletCharacter ℂ k) :
 /-- The exponential `e^{2πi m n/k}` of §27.10. -/
 @[expose]
 def expFrac (m n k : ℕ) : ℂ := Complex.exp (2 * π * I * m * n / k)
+
+/-- The defining formula of `expFrac`. -/
+theorem expFrac_def (m n k : ℕ) :
+    expFrac m n k = Complex.exp (2 * π * I * m * n / k) := rfl
 
 /-- `∑_{m=1}^k g(m) = ∑_{a ∈ ℤ/k} g(a)`. -/
 private lemma sum_Icc_one_eq_sum_zmod {M : Type*} [AddCommMonoid M] {k : ℕ} [NeZero k]
@@ -188,5 +213,10 @@ theorem dirichletGaussSum_eq_gaussSum {k : ℕ} [NeZero k] (χ : DirichletCharac
   dlmf 27.10.E10]
 def GaussSumSeparable {k : ℕ} (χ : DirichletCharacter ℂ k) (n : ℕ) : Prop :=
   dirichletGaussSum χ n = starRingEnd ℂ (χ n) * dirichletGaussSum χ 1
+
+/-- The defining property of `GaussSumSeparable`. -/
+theorem gaussSumSeparable_def {k : ℕ} (χ : DirichletCharacter ℂ k) (n : ℕ) :
+    GaussSumSeparable χ n ↔
+      dirichletGaussSum χ n = starRingEnd ℂ (χ n) * dirichletGaussSum χ 1 := Iff.rfl
 
 end DLMF.NumberTheory

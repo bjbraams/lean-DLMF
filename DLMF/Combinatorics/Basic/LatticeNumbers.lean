@@ -5,13 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.GCD.Basic
-public import Mathlib.Algebra.Order.Field.Basic
-public import Mathlib.Data.Rat.Cast.Order
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import Mathlib.Data.Nat.GCD.Basic
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.Ring.RingNF
+import Mathlib.Algebra.Order.Group.Nat
 
 /-!
 # Delannoy, Motzkin and Narayana numbers (DLMF §26.6(i))
@@ -58,10 +57,10 @@ def delannoy : ℕ → ℕ → ℕ
   | _ + 1, 0 => 1
   | m + 1, n + 1 => delannoy m (n + 1) + delannoy (m + 1) n + delannoy m n
 
-/-- Identity under the stated parameter and domain assumptions: `delannoy 0 n = 1`. -/
+/-- `D(0, n) = 1`: the Delannoy number with first index zero. -/
 @[simp] theorem delannoy_zero_left (n : ℕ) : delannoy 0 n = 1 := by cases n <;> simp [delannoy]
 
-/-- Identity under the stated parameter and domain assumptions: `delannoy m 0 = 1`. -/
+/-- `D(m, 0) = 1`: the Delannoy number with second index zero. -/
 @[simp] theorem delannoy_zero_right (m : ℕ) : delannoy m 0 = 1 := by cases m <;> simp [delannoy]
 
 /-- DLMF 26.6.10: `D(m, n) = D(m, n-1) + D(m-1, n) + D(m-1, n-1)`, `m, n ≥ 1` (written with
@@ -108,7 +107,7 @@ def narayana : ℕ → ℕ → ℕ
   | n, k + 1 => n.choose (k + 1) * n.choose k / n
 
 /-- The divisibility behind `narayana`: `n ∣ C(n, k+1) C(n, k)`. -/
-private lemma combBasic_dvd_choose_succ_mul_choose (n k : ℕ) :
+private lemma dvd_choose_succ_mul_choose (n k : ℕ) :
     n ∣ n.choose (k + 1) * n.choose k := by
   rcases n with _ | a
   · simp
@@ -131,7 +130,7 @@ private lemma combBasic_dvd_choose_succ_mul_choose (n k : ℕ) :
 
 /-- DLMF 26.6.3: `n N(n, k) = C(n, k) C(n, k-1)` for `k ≥ 1`. -/
 theorem narayana_mul (n k : ℕ) : n * narayana n (k + 1) = n.choose (k + 1) * n.choose k := by
-  rw [narayana, Nat.mul_div_cancel' (combBasic_dvd_choose_succ_mul_choose n k)]
+  rw [narayana, Nat.mul_div_cancel' (dvd_choose_succ_mul_choose n k)]
 
 /-- DLMF 26.6.3: `N(n, k) = (1/n) C(n, k) C(n, k-1)`, `n, k ≥ 1`. -/
 @[dlmf 26.6.E3]

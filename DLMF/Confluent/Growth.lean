@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.IntegralRepresentations
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Confluent.Regularized
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Growth of the regularized Kummer function on a ray

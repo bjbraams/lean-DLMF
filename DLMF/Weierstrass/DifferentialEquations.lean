@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Weierstrass.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
 
-public import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Differential equations for `℘` (DLMF §23.3(ii))
@@ -19,7 +22,8 @@ for `z ∉ 𝕃`.
 
 * `derivWeierstrassP_sq_eq_prod`: `℘'(z)² = 4(℘(z) - e₁)(℘(z) - e₂)(℘(z) - e₃)`
   (DLMF 23.3.11).
-* `deriv_derivWeierstrassP`: `℘''(z) = 6℘(z)² - g₂/2` (DLMF 23.3.12).
+* DLMF 23.3.12, `℘''(z) = 6℘(z)² - g₂/2`, is TauCeti's `PeriodPair.deriv_derivWeierstrassP`
+  (a `dlmf_upstream` pointer in `DLMF.Weierstrass.MathlibCoverage`).
 * `deriv_deriv_derivWeierstrassP`: `℘'''(z) = 12℘(z)℘'(z)` (DLMF 23.3.13).
 
 ## Implementation notes
@@ -28,7 +32,6 @@ The first-order equation 23.3.10 is Mathlib's `PeriodPair.derivWeierstrassP_sq` 
 `DLMF.Weierstrass.MathlibCoverage`). Derivatives are Lean's `deriv`; Mathlib's
 `deriv_weierstrassP` identifies `deriv ℘` with `℘'` everywhere (with junk values on the
 lattice).
-
 
 ## Upstream results
 
@@ -83,20 +86,13 @@ private lemma not_forall_derivWeierstrassP_eq_zero (L : PeriodPair) :
   rw [meromorphicOrderAt_const] at h1
   split_ifs at h1 <;> revert h1 <;> decide
 
-/-- DLMF 23.3.12: `℘''(z) = 6℘(z)² - g₂/2` for `z ∉ 𝕃`. -/
-@[dlmf 23.3.E12]
-theorem deriv_derivWeierstrassP (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
-    deriv ℘'[L] z = 6 * ℘[L] z ^ 2 - L.g₂ / 2 := by
-  apply_rules [PeriodPair.deriv_derivWeierstrassP]
-
-
 /-- DLMF 23.3.13: `℘'''(z) = 12℘(z)℘'(z)` for `z ∉ 𝕃` (derived from 23.3.12). -/
 @[dlmf 23.3.E13]
 theorem deriv_deriv_derivWeierstrassP (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
     deriv (deriv ℘'[L]) z = 12 * ℘[L] z * ℘'[L] z := by
   have hU : IsOpen (L.latticeᶜ : Set ℂ) := L.isClosed_lattice.isOpen_compl
   have hev : deriv ℘'[L] =ᶠ[nhds z] fun w ↦ 6 * ℘[L] w ^ 2 - L.g₂ / 2 :=
-    Filter.eventually_of_mem (hU.mem_nhds hz) fun w hw ↦ deriv_derivWeierstrassP L hw
+    Filter.eventually_of_mem (hU.mem_nhds hz) fun w hw ↦ L.deriv_derivWeierstrassP hw
   rw [hev.deriv_eq]
   have hd : HasDerivAt ℘[L] (℘'[L] z) z := by
     have := (L.differentiableOn_weierstrassP z hz).differentiableAt (hU.mem_nhds hz)

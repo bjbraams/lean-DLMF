@@ -6,9 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.ParabolicCylinder.IntegralTools
-public import DLMF.ParabolicCylinder.ContourTools
-public import DLMF.ParabolicCylinder.ProductTools
-public import DLMFMathlib.Analysis.ODE.SymmetricSquare
+import DLMF.ParabolicCylinder.ContourTools
+import DLMF.ParabolicCylinder.ElementaryProperties
+import DLMF.ParabolicCylinder.WronskiansAndConnections
+import DLMF.ParabolicCylinder.EquationAndIntegrals
+import ComplexAnalysis.HalfPlane
 
 /-!
 # Real and contour representations of parabolic cylinder functions
@@ -37,7 +39,7 @@ namespace DLMF.Confluent
 /-- Horizontal-ray integral representation: `HasIntegralAtTop (fun t : ℝ => z*exp (-z^2/4)/Gamma
 (a/2+1/4)*((t:ℂ)^(a/2-3/4)*exp (-t)*(z^2+2*t)^(-a/2-3/4))) 0 (parabolicCylinderU a z)`. -/
 @[dlmf 12.5.E2]
-theorem parabolicCylinderU_integral_2 {a z : ℂ} (ha : -1/2 < a.re) (hz : 0 < z.re) :
+theorem hasIntegralAtTop_parabolicCylinderU_mul {a z : ℂ} (ha : -1/2 < a.re) (hz : 0 < z.re) :
     HasIntegralAtTop (fun t : ℝ => z*exp (-z^2/4)/Gamma
         (a/2+1/4)*((t:ℂ)^(a/2-3/4)*exp (-t)*(z^2+2*t)^(-a/2-3/4))) 0 (parabolicCylinderU a z) := by
   have hα : 0 < (a/2+1/4).re := by simp; linarith
@@ -48,12 +50,12 @@ theorem parabolicCylinderU_integral_2 {a z : ℂ} (ha : -1/2 < a.re) (hz : 0 < z
       (g := fun z => z * exp (-z^2/4) / Gamma (a/2+1/4) *
           CylinderIntegrals.laplaceIntegral (a/2+1/4) (-a/2-3/4) (z^2))
       (parabolicCylinderU_entire a).differentiableOn ?_
-          (fun x hx => CylinderIntegrals.U_real_2 ha hx) hz
+          (fun x hx => CylinderIntegrals.parabolicCylinderU_eq_mul_laplaceIntegral ha hx) hz
     exact ((differentiableOn_id.mul
         (differentiableOn_id.pow 2 |>.neg.div_const 4 |>.cexp)).div_const _).mul
       (CylinderIntegrals.differentiableOn_comp hα _)
   have hI := CylinderIntegrals.integrableOn_laplaceIntegrand hα (-a/2-3/4)
-      (CylinderIntegrals.sq_mem_slitPlane hz)
+      (Complex.sq_mem_slitPlane_of_re_pos hz)
   rw [show a/2+1/4-1 = a/2-3/4 by ring] at hI
   have T := hasIntegralAtTop_of_integrableOn (hI.const_mul (z * exp (-z^2/4) / Gamma (a/2+1/4)))
   rw [integral_const_mul] at T
@@ -65,7 +67,7 @@ theorem parabolicCylinderU_integral_2 {a z : ℂ} (ha : -1/2 < a.re) (hz : 0 < z
 /-- Horizontal-ray integral representation: `HasIntegralAtTop (fun t : ℝ => exp (-z^2/4)/Gamma
 (a/2+3/4)*((t:ℂ)^(a/2-1/4)*exp (-t)*(z^2+2*t)^(-a/2-1/4))) 0 (parabolicCylinderU a z)`. -/
 @[dlmf 12.5.E3]
-theorem parabolicCylinderU_integral_3 {a z : ℂ} (ha : -3/2 < a.re) (hz : 0 < z.re) :
+theorem hasIntegralAtTop_parabolicCylinderU {a z : ℂ} (ha : -3/2 < a.re) (hz : 0 < z.re) :
     HasIntegralAtTop (fun t : ℝ => exp (-z^2/4)/Gamma
         (a/2+3/4)*((t:ℂ)^(a/2-1/4)*exp (-t)*(z^2+2*t)^(-a/2-1/4))) 0 (parabolicCylinderU a z) := by
   have hα : 0 < (a/2+3/4).re := by simp; linarith
@@ -75,11 +77,11 @@ theorem parabolicCylinderU_integral_3 {a z : ℂ} (ha : -3/2 < a.re) (hz : 0 < z
       (g := fun z => exp (-z^2/4) / Gamma (a/2+3/4) *
           CylinderIntegrals.laplaceIntegral (a/2+3/4) (-a/2-1/4) (z^2))
       (parabolicCylinderU_entire a).differentiableOn ?_
-          (fun x hx => CylinderIntegrals.U_real_3 ha hx) hz
+          (fun x hx => CylinderIntegrals.parabolicCylinderU_eq_laplaceIntegral ha hx) hz
     exact ((differentiableOn_id.pow 2 |>.neg.div_const 4 |>.cexp).div_const _).mul
       (CylinderIntegrals.differentiableOn_comp hα _)
   have hI := CylinderIntegrals.integrableOn_laplaceIntegrand hα (-a/2-1/4)
-      (CylinderIntegrals.sq_mem_slitPlane hz)
+      (Complex.sq_mem_slitPlane_of_re_pos hz)
   rw [show a/2+3/4-1 = a/2-1/4 by ring] at hI
   have T := hasIntegralAtTop_of_integrableOn (hI.const_mul (exp (-z^2/4) / Gamma (a/2+3/4)))
   rw [integral_const_mul] at T
@@ -92,7 +94,7 @@ theorem parabolicCylinderU_integral_3 {a z : ℂ} (ha : -3/2 < a.re) (hz : 0 < z
 (2/π):ℂ)*exp (z^2/4)*((t:ℂ)^(-a-1/2)*exp (-t^2/2)*cos (z*t+(a/2+1/4)*π))) 0 (parabolicCylinderU a
 z)`. -/
 @[dlmf 12.5.E4]
-theorem parabolicCylinderU_integral_4 {a : ℂ} (ha : a.re < 1/2) (z : ℂ) :
+theorem hasIntegralAtTop_parabolicCylinderU_cos {a : ℂ} (ha : a.re < 1/2) (z : ℂ) :
     HasIntegralAtTop (fun t : ℝ => (Real.sqrt (2/π):ℂ)*exp
         (z^2/4)*((t:ℂ)^(-a-1/2)*exp (-t^2/2)*cos (z*t+(a/2+1/4)*π))) 0
             (parabolicCylinderU a z) := by
@@ -158,9 +160,9 @@ theorem parabolicCylinderU_integral_4 {a : ℂ} (ha : a.re < 1/2) (z : ℂ) :
           exp (-1*I*π*(a/2+1/4)) * parabolicCylinderU
       (-a) (I*z))) * he2 - (Real.sqrt (2/π):ℂ)/2 * hconn + parabolicCylinderU a z / 2 * hs
 
-/-- Identity under the stated parameter and domain assumptions: `HasIntegralWholeLine (fun y : ℝ
-=> let t : ℂ := c+y*I; exp (z^2/4)/Real.sqrt (2*π)*exp (-z*t+t^2/2)*t^(-a-1/2)) (parabolicCylinderU
-a z)`. -/
+/-- DLMF 12.5.6: for `c > 0`, `U(a, z) = (e^{z²/4}/(i√(2π))) ∫_{c-i∞}^{c+i∞} e^{-zt + t²/2}
+t^{-a-1/2} dt`, the integral as an absolutely convergent integral over the vertical line `ℜt = c`
+(in the variable `y`, `t = c + iy`). -/
 @[dlmf 12.5.E6]
 theorem parabolicCylinderU_vertical_integral (a z : ℂ) {c : ℝ} (hc : 0 < c) :
     HasIntegralWholeLine
@@ -185,10 +187,8 @@ theorem parabolicCylinderU_vertical_integral (a z : ℂ) {c : ℝ} (hc : 0 < c) 
     simp only [K]; ring, he, div_self hs]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `∃ u v : ℂ, HasIntegralWholeLine
-(fun x : ℝ => let t : ℂ := x-c*I; exp (-z^2/4)/(2*π)*exp (z*t-t^2/2)*t^(a-1/2)) u ∧
-HasIntegralWholeLine (fun x : ℝ => let t : ℂ := x+c*I; exp (-z^2/4)/(2*π)*exp
-(z*t-t^2/2)*t^(a-1/2)) v ∧ u+v=parabolicCylinderV a z`. -/
+/-- DLMF 12.5.7: for `c > 0`, `V(a, z)` is the sum of the integrals of `(e^{-z²/4}/(2π)) e^{zt -
+t²/2} t^{a-1/2}` over the horizontal lines `ℑt = -c` and `ℑt = c`, each absolutely convergent. -/
 @[dlmf 12.5.E7]
 theorem parabolicCylinderV_horizontal_integral (a z : ℂ) {c : ℝ} (hc : 0 < c) :
     ∃ u v : ℂ, HasIntegralWholeLine
@@ -242,8 +242,9 @@ def pcfNegativeLoop (a z : ℂ) (r R : ℝ) : ℂ :=
       (∫ θ : ℝ in -π..π, let t := r*exp (I*θ); exp (z*t-t^2/2)*exp ((a-1/2)*(Real.log r+I*θ))*I*t) -
       (∫ t : ℝ in r..R, exp (-z*t-t^2/2)*exp ((a-1/2)*(Real.log t+π*I)))
 
-/-- The map `(fun R => Gamma (1/2-a)/(2*π*I)*exp (-z^2/4)*pcfNegativeLoop a z r R)` tends to `(𝓝
-(parabolicCylinderU a z))` along `atTop`. -/
+/-- DLMF 12.5.5: for `a ∉ 1/2 + ℕ`, `U(a, z) = (Γ(1/2 - a)/(2πi)) e^{-z²/4} ∫ e^{zt - t²/2}
+t^{a-1/2} dt` over the negative Hankel loop around `(-∞, 0]` of radius `r > 0`, as the limit of the
+truncated loops of length `R → ∞`. -/
 @[dlmf 12.5.E5]
 theorem parabolicCylinderU_hankel_integral {a : ℂ} (ha : ∀ n : ℕ, a ≠ n+1/2) (z : ℂ)
     {r : ℝ} (hr : 0 < r) :
@@ -276,11 +277,13 @@ theorem parabolicCylinderU_hankel_integral {a : ℂ} (ha : ∀ n : ℕ, a ≠ n+
   rw [hv] at hT'
   simpa only [mul_assoc] using hT'
 
-/-- Straight separating Barnes contour; exceptional-parameter deformations need residue corrections.
-This is stronger than DLMF, which assumes `a + 1/2 ≠ 0, -1, -2, …` (implied here by `0 < c` and
-`2c < 1/2 + ℜ a`). -/
+/-- The Barnes integral for `U(a, z)` (DLMF 12.5.8): for `z ≠ 0`, `|ph z| < 3π/4` and a straight
+contour `ℜ t = c` with `0 < c` and `2c < 1/2 + ℜ a`, which separates the poles of `Γ(t)` from those
+of `Γ(1/2 + a - 2t)`,
+`∫_{c-i∞}^{c+i∞} Γ(t) Γ(1/2 + a - 2t) 2^t z^{2t} dt/i = 2π Γ(1/2 + a) e^{z²/4} z^{a+1/2} U(a, z)`.
+DLMF's condition `a + 1/2 ≠ 0, -1, -2, …` is implied by the contour conditions and is omitted. -/
 @[dlmf 12.5.E8]
-theorem parabolicCylinderU_barnes_integral' {a z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < 3*π/4) {c : ℝ}
+theorem parabolicCylinderU_barnes_integral {a z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < 3*π/4) {c : ℝ}
     (hc : 0 < c) (hca : 2*c < 1/2+1*a.re) :
     HasIntegralWholeLine
       (fun y : ℝ => let t : ℂ := c+y*I; Gamma t*Gamma (1/2+1*a-2*t)*2^t*z^(2*t)*1)
@@ -292,15 +295,6 @@ theorem parabolicCylinderU_barnes_integral' {a z : ℂ} (hz0 : z ≠ 0) (hz : |a
   exact CylinderIntegrals.hasIntegralWholeLine
       (CylinderIntegrals.barnesIntegrand_integrable a hz0 hz hc hca')
 
-/-- Straight separating Barnes contour; exceptional-parameter deformations need residue
-corrections. -/
-@[dlmf 12.5.E8]
-theorem parabolicCylinderU_barnes_integral {a z : ℂ} (_ha : ∀ n : ℕ, 1*a ≠ -n-1/2) (hz0 : z ≠ 0)
-    (hz : |arg z| < 3*π/4) {c : ℝ} (hc : 0 < c) (hca : 2*c < 1/2+1*a.re) :
-    HasIntegralWholeLine
-      (fun y : ℝ => let t : ℂ := c+y*I; Gamma t*Gamma (1/2+1*a-2*t)*2^t*z^(2*t)*1)
-      (2*π*Gamma (1/2+1*a)*(exp (z^2/4)*z^(a+1/2))*parabolicCylinderU a z) :=
-  parabolicCylinderU_barnes_integral' hz0 hz hc hca
 
 /-- `arg (±i z) = arg z ± π/2` for `|arg z| < π/2`. -/
 theorem CylinderIntegrals.arg_I_mul {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/2) :
@@ -311,29 +305,13 @@ theorem CylinderIntegrals.arg_I_mul {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π
   · rw [arg_mul (neg_ne_zero.mpr I_ne_zero) hz0 (by rw [arg_neg_I]; constructor <;> linarith),
       arg_neg_I]; ring
 
-/-- `(±i z)^w = z^w e^{±iπw/2}` for `|arg z| < π/2`. -/
-theorem CylinderIntegrals.I_mul_cpow {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/2) (w : ℂ) :
-    (I*z)^w = z^w * exp (π/2*I*w) ∧ (-I*z)^w = z^w * exp (-(π/2)*I*w) := by
-  obtain ⟨ha1, ha2⟩ := CylinderIntegrals.arg_I_mul hz0 hz
-  have hl1 : log (I*z) = log z + π/2*I := by
-    apply Complex.ext
-    · simp [log_re]
-    · rw [log_im, ha1, add_im, log_im]; simp
-  have hl2 : log (-I*z) = log z - π/2*I := by
-    apply Complex.ext
-    · simp [log_re]
-    · rw [log_im, ha2, sub_im, log_im]; simp
-  constructor
-  · rw [cpow_def_of_ne_zero (mul_ne_zero I_ne_zero hz0), cpow_def_of_ne_zero hz0, hl1,
-      ← Complex.exp_add]; congr 1; ring
-  · rw [cpow_def_of_ne_zero (mul_ne_zero (neg_ne_zero.mpr I_ne_zero) hz0),
-      cpow_def_of_ne_zero hz0, hl2, ← Complex.exp_add]; congr 1; ring
-
-/-- Straight separating Barnes contour; exceptional-parameter deformations need residue corrections.
-This is stronger than DLMF, which assumes `-a + 1/2 ≠ 0, -1, -2, …` (implied here by `0 < c` and
-`2c < 1/2 - ℜ a`). -/
+/-- The Barnes integral for `V(a, z)` (DLMF 12.5.9): for `z ≠ 0`, `|ph z| < π/4` and a straight
+contour `ℜ t = c` with `0 < c` and `2c < 1/2 - ℜ a`,
+`∫_{c-i∞}^{c+i∞} Γ(t) Γ(1/2 - a - 2t) 2^t z^{2t} cos(πt) dt/i
+  = 2π Γ(1/2 - a) √(π/2) e^{-z²/4} z^{1/2-a} V(a, z)`.
+DLMF's condition `1/2 - a ≠ 0, -1, -2, …` is implied by the contour conditions and is omitted. -/
 @[dlmf 12.5.E9]
-theorem parabolicCylinderV_barnes_integral' {a z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/4) {c : ℝ}
+theorem parabolicCylinderV_barnes_integral {a z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/4) {c : ℝ}
     (hc : 0 < c) (hca : 2*c < 1/2+-1*a.re) :
     HasIntegralWholeLine
       (fun y : ℝ => let t : ℂ := c+y*I; Gamma t*Gamma (1/2+-1*a-2*t)*2^t*z^(2*t)*cos (π*t))
@@ -354,7 +332,8 @@ theorem parabolicCylinderV_barnes_integral' {a z : ℂ} (hz0 : z ≠ 0) (hz : |a
           CylinderIntegrals.barnesIntegrand (-a) (-I*z) c y)/2 := by
     funext y
     simp only [CylinderIntegrals.barnesIntegrand]
-    obtain ⟨e1, e2⟩ := CylinderIntegrals.I_mul_cpow hz0 hz2 (2*((c:ℂ)+y*I))
+    obtain ⟨e1, e2⟩ := CylinderContour.I_mul_cpow
+        ((Complex.abs_arg_lt_pi_div_two_iff.mp hz2).resolve_right hz0) (2*((c:ℂ)+y*I))
     rw [e1, e2, show (1/2:ℂ)+1*(-a) = 1/2+-1*a by ring, Complex.cos]
     have q1 : exp (π/2*I*(2*((c:ℂ)+y*I))) = exp (π*((c:ℂ)+y*I)*I) := by congr 1; ring
     have q2 : exp (-(π/2)*I*(2*((c:ℂ)+y*I))) = exp (-(π*((c:ℂ)+y*I))*I) := by congr 1; ring
@@ -371,7 +350,8 @@ theorem parabolicCylinderV_barnes_integral' {a z : ℂ} (hz0 : z ≠ 0) (hz : |a
     CylinderIntegrals.barnesIntegrand_integral (-a) hm0 hma hc hca']
   have hV1 := parabolicCylinderV_eq_mul_I a z
   have hV2 := parabolicCylinderV_eq_mul_neg_I a z
-  obtain ⟨f1, f2⟩ := CylinderIntegrals.I_mul_cpow hz0 hz2 (-a+1/2)
+  obtain ⟨f1, f2⟩ := CylinderContour.I_mul_cpow
+      ((Complex.abs_arg_lt_pi_div_two_iff.mp hz2).resolve_right hz0) (-a+1/2)
   rw [f1, f2, show (I*z)^2 = -z^2 by rw [mul_pow, I_sq]; ring,
     show (-I*z)^2 = -z^2 by rw [mul_pow, neg_sq, I_sq]; ring, show (1/2:ℂ)+1*(-a) = 1/2+-1*a by
                               ring]
@@ -390,14 +370,5 @@ theorem parabolicCylinderV_barnes_integral' {a z : ℂ} (hz0 : z ≠ 0) (hz : |a
         (exp (-I*π*(a/2-1/4)) * parabolicCylinderU (-a) (I*z) +
       exp (I*π*(a/2-1/4)) * parabolicCylinderU (-a) (-I*z))) * hs
 
-/-- Straight separating Barnes contour; exceptional-parameter deformations need residue
-corrections. -/
-@[dlmf 12.5.E9]
-theorem parabolicCylinderV_barnes_integral {a z : ℂ} (_ha : ∀ n : ℕ, -1*a ≠ -n-1/2) (hz0 : z ≠ 0)
-    (hz : |arg z| < π/4) {c : ℝ} (hc : 0 < c) (hca : 2*c < 1/2+-1*a.re) :
-    HasIntegralWholeLine
-      (fun y : ℝ => let t : ℂ := c+y*I; Gamma t*Gamma (1/2+-1*a-2*t)*2^t*z^(2*t)*cos (π*t))
-      (2*π*Gamma (1/2+-1*a)*((Real.sqrt (π/2):ℂ)*exp (-z^2/4)*z^(-a+1/2))*parabolicCylinderV a z) :=
-  parabolicCylinderV_barnes_integral' hz0 hz hc hca
 
 end DLMF.Confluent

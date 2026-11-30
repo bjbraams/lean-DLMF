@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.VerticalResidues
-public import DLMFMathlib.Analysis.Complex.LaplaceInversion
+public import TauCeti.Analysis.Contour.Residue.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import DLMFMathlib.Analysis.Complex.VerticalResidues
+import DLMFMathlib.Analysis.Complex.LaplaceInversion
+import DLMFMathlib.Analysis.Complex.VerticalLineShift
 
 /-!
 # A rational vertical contour example
@@ -16,7 +20,7 @@ the line with real part one half and zero on the line with real part minus one h
 These values check the orientation and normalization of vertical contour shifts.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Complex
 open scoped Topology

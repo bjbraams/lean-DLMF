@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.General
-public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.MeasureTheory.Measure.Support
 import DLMF.OrthogonalPolynomials.RootLocation
 import DLMF.OrthogonalPolynomials.ZeroSeparation
@@ -15,7 +14,6 @@ import DLMF.OrthogonalPolynomials.Basic.Normalization
 import DLMFMathlib.MeasureTheory.Function.PolynomialMemLp
 import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 import Mathlib.Algebra.Polynomial.Basis
-import Mathlib.Tactic
 
 /-!
 # Construction of orthonormal polynomials from a measure
@@ -117,8 +115,7 @@ theorem exists_orthonormal_polynomials (μ : Measure ℝ)
 
 /-- All moments and infinite essential support determine one orthonormal polynomial
 sequence with positive leading coefficients. Temme, *Special Functions*, Chapter 6,
-(6.1)–(6.5), pp. 133–135 (synopsis TEM-06-01); Andrews–Askey–Roy, §5.2
-(synopsis AAR-5.2.2–5.2.6). -/
+(6.1)–(6.5), pp. 133–135; Andrews–Askey–Roy, §5.2. -/
 theorem existsUnique_orthonormal_polynomials (μ : Measure ℝ)
     (hmoments : ∀ k : ℕ, Integrable (fun x : ℝ => x ^ k) μ)
     (hinfinite : ∀ s : Finset ℝ, μ (s : Set ℝ)ᶜ ≠ 0) :
@@ -133,8 +130,8 @@ theorem existsUnique_orthonormal_polynomials (μ : Measure ℝ)
     (fun n => mul_pos (hlead n) (hq.2.2 n))).symm
 
 /-- Every zero of an orthogonal polynomial lies strictly inside the convex hull of the
-measure's support. Temme, *Special Functions*, Theorems 6.3–6.4, pp. 137–138
-(synopsis TEM-06-04); Andrews–Askey–Roy, §5.3 (synopsis AAR-5.3.2–5.4.4).
+measure's support. Temme, *Special Functions*, Theorems 6.3–6.4, pp. 137–138; Andrews–Askey–Roy,
+§5.3.
 The existence of polynomials of every degree excludes finite support. -/
 theorem eval_eq_zero_mem_interior_convexHull_support
     {μ : Measure ℝ} {p : ℕ → Polynomial ℝ} (hp : IsOrthogonalPolynomials μ p)
@@ -158,8 +155,8 @@ theorem eval_eq_zero_mem_interior_convexHull_support
   exact ⟨hax, hxb⟩
 
 /-- The explicit recurrence of a positively normalized orthonormal family, including the
-initial step. Temme, *Special Functions*, Theorem 6.1, equation (6.6), pp. 135–136
-(synopsis TEM-06-02). The coefficient of the previous polynomial is a positive ratio
+initial step. Temme, *Special Functions*, Theorem 6.1, equation (6.6), pp. 135–136. The coefficient
+of the previous polynomial is a positive ratio
 of consecutive leading-coefficient ratios. -/
 theorem orthonormal_polynomials_recurrence
     {μ : Measure ℝ} {p : ℕ → Polynomial ℝ} (hp : IsOrthogonalPolynomials μ p)
@@ -228,8 +225,8 @@ theorem orthonormal_polynomials_recurrence
       p (n + 2) * hinverse (n + 2) (n + 1) - p n * hcoef
 
 /-- Every higher-degree orthogonal polynomial has a zero between consecutive zeros of a
-lower-degree one. Andrews–Askey–Roy, *Special Functions*, Theorem 5.4.3, p. 253
-(synopsis AAR-5.3.2–5.4.4). The degrees need not be adjacent. -/
+lower-degree one. Andrews–Askey–Roy, *Special Functions*, Theorem 5.4.3, p. 253. The degrees need
+not be adjacent. -/
 theorem exists_zero_between_consecutive_orthogonal_polynomial_zeros
     {μ : Measure ℝ} {p : ℕ → Polynomial ℝ} (hp : IsOrthogonalPolynomials μ p)
     {m n : ℕ} (hmn : m < n) {a b : ℝ} (hab : a < b)

@@ -5,16 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic.Definitions
-public import Mathlib.Topology.UniformSpace.UniformConvergence
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import DLMF.Gamma.ComplexBinet
-import Mathlib.Tactic
 
 /-!
 # Stirling's magnitude formula uniformly on vertical strips
 
 Andrews, Askey and Roy, *Special Functions*, Corollaries 1.4.3–1.4.5,
-pp. 20–22 (synopsis AAR-1.4.1–1.4.5). Both signs of the imaginary part
+pp. 20–22. Both signs of the imaginary part
 are included. Uniformity is with respect to the real part on any compact interval.
 Binet's remainder and the bounded-real-part vertical limit in `ComplexBinet` give
 convergence along a product filter. Mathlib's product-filter criterion converts this
@@ -30,7 +28,7 @@ namespace DLMF.Gamma
 
 /-- Stirling's Gamma magnitude asymptotic is uniform when the real part stays in a
 compact interval. Andrews–Askey–Roy, *Special Functions*, Corollaries 1.4.3–1.4.5,
-pp. 20–22 (synopsis AAR-1.4.1–1.4.5); DLMF 5.11.9. The two-sided filter
+pp. 20–22; DLMF 5.11.9. The two-sided filter
 expresses `|t| → ∞`, retaining both conjugate vertical directions. -/
 theorem tendstoUniformlyOn_norm_Gamma_vertical_div (a b : ℝ) :
     TendstoUniformlyOn

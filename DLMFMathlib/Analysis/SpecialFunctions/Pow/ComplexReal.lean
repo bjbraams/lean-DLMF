@@ -5,11 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
-public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import ToMathlib.Analysis.SpecialFunctions.Pow
 
 /-!
 # Complex powers of positive reals
@@ -27,7 +23,7 @@ Small identities and bounds for complex powers `x ^ w` with a positive real base
 * `Real.abs_log_le_four_mul_rpow_neg_one_fourth`: `|log t| ≤ 4 t^{-1/4}` for `0 < t ≤ 1`.
 -/
 
-@[expose] public section
+public section
 open scoped Real ComplexConjugate
 
 namespace Complex

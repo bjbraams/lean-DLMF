@@ -4,7 +4,22 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.QHypergeometric.BilateralContinuity
+
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Analytic.Basic
+import DLMF.QHypergeometric.BilateralContinuity
+import DLMF.QHypergeometric.FiniteBilateralTransformations
+import DLMF.QHypergeometric.SearsTransformation
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+
 /-!
 # Parameter continuity of balanced bilateral basic series
 

@@ -4,13 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
 import Mathlib.Analysis.Complex.CoveringMap
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 import TauCeti.Analysis.Contour.Winding.AbsolutelyContinuous.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
-import Mathlib.Tactic
+
 /-!
 # The integral of a logarithmic derivative and a continuous phase
 

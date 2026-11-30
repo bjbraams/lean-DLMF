@@ -7,7 +7,9 @@ module -- shake: keep-all
 
 public import DLMF.Confluent.Integrals.Laplace
 public import DLMF.Confluent.Integrals.HankelKernels
+public import DLMF.Confluent.Integrals.HankelKernelBounds
 public import DLMF.Confluent.Integrals.BesselTransforms
+public import DLMF.Confluent.Integrals.BesselTransformKernels
 public import DLMF.Confluent.Integrals.WhittakerTransforms
 public import DLMF.Confluent.Integrals.Stieltjes
 public import DLMF.Confluent.Integrals.GaussTransforms

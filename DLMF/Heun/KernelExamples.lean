@@ -6,9 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Heun.Basic.Definitions
-public import DLMFMathlib.Analysis.Calculus.Deriv.MulComp
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import DLMFMathlib.Analysis.Calculus.Deriv.MulComp
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Heun's operator on the kernels of Examples 1 and 2 of DLMF §31.10
@@ -42,6 +42,15 @@ def heunOperatorProductValue (a α β γ δ ε z P P1 P2 u1 u2 v1 v2 F0 F1 F2 G0
       P * F0 * (v2 * G1 + v1 ^ 2 * G2)) +
     (γ * (z - 1) * (z - a) + δ * z * (z - a) + ε * z * (z - 1)) *
       (P1 * F0 * G0 + P * u1 * F1 * G0 + P * F0 * v1 * G1) + α * β * z * (P * F0 * G0)
+
+/-- The defining formula of `heunOperatorProductValue`. -/
+theorem heunOperatorProductValue_def (a α β γ δ ε z P P1 P2 u1 u2 v1 v2 F0 F1 F2 G0 G1 G2 : ℂ) :
+    heunOperatorProductValue a α β γ δ ε z P P1 P2 u1 u2 v1 v2 F0 F1 F2 G0 G1 G2 =
+      z * (z - 1) * (z - a) * (P2 * F0 * G0 + 2 * P1 * u1 * F1 * G0 + 2 * P1 * F0 * v1 * G1 +
+          P * (u2 * F1 + u1 ^ 2 * F2) * G0 + 2 * P * u1 * v1 * F1 * G1 +
+          P * F0 * (v2 * G1 + v1 ^ 2 * G2)) +
+        (γ * (z - 1) * (z - a) + δ * z * (z - a) + ε * z * (z - 1)) *
+          (P1 * F0 * G0 + P * u1 * F1 * G0 + P * F0 * v1 * G1) + α * β * z * (P * F0 * G0) := rfl
 
 /-- `heunOperator` applied to `x ↦ P x * F (u x) * G (v x)`, for `F` and `G` analytic. -/
 theorem heunOperator_mul_comp_mul_comp {a α β γ δ ε : ℂ} {P u v F G P1 u1 v1 : ℂ → ℂ}

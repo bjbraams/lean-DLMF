@@ -6,11 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.Basic.Digamma
-public import Mathlib.Analysis.Calculus.SmoothSeries
-public import Mathlib.Analysis.Convex.Deriv
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
-public import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.PSeries
 
 /-!
 # The real digamma series (AAR Theorem 1.2.5)

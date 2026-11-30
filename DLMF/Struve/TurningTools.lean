@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Struve.AngerWeber
-public import DLMFMathlib.Analysis.Asymptotics.StationaryPhase
+public import DLMF.Struve.Basic.AngerWeber
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Asymptotics.StationaryPhase
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Turning-point tools for the Anger–Weber functions

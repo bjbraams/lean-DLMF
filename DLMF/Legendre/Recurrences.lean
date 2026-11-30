@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.FirstKindProperties
-public import DLMF.Hypergeometric.Elementary
+public import DLMF.Legendre.Basic.Functions
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # Recurrences and special values of `P_ν` (Temme §8.4, Exercise 8.3; DLMF §§14.5, 14.10)

@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Asymptotics.EulerTransitionSaddle
-public import DLMF.Gamma.Asymptotics.GammaRatioNormalization
+public import DLMF.Confluent.Asymptotics.Transition
+import DLMF.Confluent.Asymptotics.EulerTransitionSaddle
+import DLMF.Gamma.Asymptotics.GammaRatioNormalization
+import DLMFMathlib.Analysis.Asymptotics.WatsonGaussian
+import DLMF.Confluent.KummerProperties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerContiguous
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # The diagonal transition expansion of Kummer's function
@@ -40,7 +46,7 @@ lemma isBigO_eulerApproximation (a : ℂ) :
 
 /-- The Kummer contiguous relation extends the two-term diagonal expansion
 down by one in the first parameter. -/
-lemma isBigO_kummerM_sub_one {a : ℂ}
+lemma isBigO_kummerM_diagonal_sub_one_param {a : ℂ}
     (h0 : (fun b : ℝ => kummerM a b b-eulerApproximation a b) =O[atTop]
       (fun b : ℝ => (b:ℂ)^(a/2-1)))
     (h1 : (fun b : ℝ => kummerM (a+1) b b-eulerApproximation (a+1) b) =O[atTop]
@@ -87,7 +93,7 @@ lemma isBigO_kummerM_sub_one {a : ℂ}
       linarith
     apply (mul_inv_eq_iff_eq_mul₀ hba).mpr
     have hU := kummerM_contiguous_a (a := a) (b := (b:ℂ)) (z := (b:ℂ))
-      (not_neg_nat_of_re_pos (by simpa using hb0))
+      (Complex.ne_neg_natCast_of_re_pos (by simpa using hb0))
     have hp (v : ℂ) : (b:ℂ)*(b:ℂ)^v=(b:ℂ)^(1+v) := by
       rw [cpow_add _ _ hbc,cpow_one]
     have hp0 := hp ((a-1)/2)
@@ -102,6 +108,9 @@ lemma isBigO_kummerM_sub_one {a : ℂ}
   · filter_upwards [eventually_gt_atTop 0] with b hb
     rw [←cpow_add _ _ (ofReal_ne_zero.mpr hb.ne')]
     congr 1
+
+@[deprecated (since := "2026-11-28")]
+alias isBigO_kummerM_sub_one := isBigO_kummerM_diagonal_sub_one_param
 
 /-- The reflected coefficient form equals the normalization in DLMF 13.8.6. -/
 lemma reflected_approximation_eq {b : ℝ} (hb : 0 < b) (a : ℂ) :
@@ -183,7 +192,7 @@ lemma isBigO_kummerM_all (a : ℂ) :
   | zero => intro a ha;exact isBigO_kummerM_of_re_pos (by simpa using ha)
   | succ m ih =>
     intro a ha
-    have h := isBigO_kummerM_sub_one
+    have h := isBigO_kummerM_diagonal_sub_one_param
       (ih (a+1) (by simp at ha ⊢;linarith))
       (ih (a+1+1) (by simp at ha ⊢;linarith))
     simpa using h
@@ -192,10 +201,8 @@ end DLMF.Confluent.KummerTransition
 
 namespace DLMF.Confluent
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO atTop (fun b :
-ℝ => kummerM a b b - (Real.sqrt π : ℂ) * (b / 2 : ℂ) ^ (a / 2) * (1 / Gamma ((a + 1) / 2) + (a
-+ 1) * (8 / b : ℂ) ^ (1 / 2 : ℂ) / (3 * Gamma (a / 2)))) (fun b : ℝ => (b : ℂ) ^ (a / 2 -
-1))`. -/
+/-- The transition asymptotics of `M(a,b,b)` as `b → +∞` (DLMF 13.8.6):
+`M(a,b,b) = √π (b/2)^{a/2} (1/Γ((a+1)/2) + (a+1)(8/b)^{1/2}/(3Γ(a/2))) + O(b^{a/2-1})`. -/
 @[dlmf 13.8.E6]
 theorem kummerM_transition (a : ℂ) :
     Asymptotics.IsBigO atTop

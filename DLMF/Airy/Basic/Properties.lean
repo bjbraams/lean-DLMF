@@ -8,7 +8,7 @@ module
 import Mathlib.Analysis.Calculus.Deriv.Star
 
 public import DLMF.Airy.Basic.Definitions
-public import DLMF.Bessel.Basic.RegularizedSeries
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Airy's equation, values at the origin and rotations (DLMF §§9.2, 9.4)
@@ -182,14 +182,16 @@ theorem airyBi_ode (z : ℂ) : deriv (deriv airyBi) z = z * airyBi z := by
 /-! ### Values at the origin -/
 
 /-- `3^a 3^b = 3^{a+b}` for real exponents. -/
-theorem three_rpow_add (a b : ℝ) : (3 : ℝ) ^ a * (3 : ℝ) ^ b = (3 : ℝ) ^ (a + b) :=
+private theorem three_rpow_add (a b : ℝ) :
+    (3 : ℝ) ^ a * (3 : ℝ) ^ b = (3 : ℝ) ^ (a + b) :=
   (Real.rpow_add (by norm_num) a b).symm
 
 /-- `√3 = 3^{1/2}`. -/
-theorem sqrt_three_eq_rpow : Real.sqrt 3 = (3 : ℝ) ^ (1 / 2 : ℝ) := Real.sqrt_eq_rpow 3
+private theorem sqrt_three_eq_rpow : Real.sqrt 3 = (3 : ℝ) ^ (1 / 2 : ℝ) :=
+  Real.sqrt_eq_rpow 3
 
 /-- `3^{-a} = (3^a)⁻¹` for real `a`. -/
-theorem three_rpow_neg (a : ℝ) : (3 : ℝ) ^ (-a) = ((3 : ℝ) ^ a)⁻¹ :=
+private theorem three_rpow_neg (a : ℝ) : (3 : ℝ) ^ (-a) = ((3 : ℝ) ^ a)⁻¹ :=
   Real.rpow_neg (by norm_num) a
 
 /-- `Ai(0) = 1/(3^{2/3} Γ(2/3))` (DLMF 9.2.3). -/

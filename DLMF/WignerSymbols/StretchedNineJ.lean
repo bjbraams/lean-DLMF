@@ -5,33 +5,43 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.NineJ
+public import DLMF.WignerSymbols.Basic.Definitions
 
 /-!
 # A doubly stretched nine-j evaluation
 
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
-§7.3, (7.63)–(7.72), synopsis RL-7.10. The closed value is stated
+§7.3, (7.63)–(7.72). The closed value is stated
 for the canonical nine-j function, independently of a proposed triple-sum phase.
+
+## Main definitions
+
+* `triangleFactor`: the factorial triangle factor in the stretched formulas, Rao–Lakshminarayanan
+  (7.44) and (7.72).
+
+## Main results
+
+* `wigner9j_type_three`: the type-III doubly stretched nine-j symbol has a single-term value,
+  Rao–Lakshminarayanan (7.63)–(7.72).
 -/
 
 public noncomputable section
 namespace DLMF.WignerSymbols.StretchedNineJ
 
 /-- The factorial triangle factor in the stretched formulas,
-Rao–Lakshminarayanan (7.44) and (7.72), synopsis RL-7.10. -/
+Rao–Lakshminarayanan (7.44) and (7.72). -/
 @[expose]
 def triangleFactor (u v w : ℚ) : ℝ :=
   Real.sqrt (ratFactorial (u - v + w) * ratFactorial (u + v - w) *
     ratFactorial (u + v + w + 1) / ratFactorial (-u + v + w))
 
-/-- The defining factorial formula for the triangle factor, RL-7.10. -/
+/-- The defining factorial formula for the triangle factor, Rao–Lakshminarayanan (7.63)–(7.72). -/
 theorem triangleFactor_def (u v w : ℚ) : triangleFactor u v w =
     Real.sqrt (ratFactorial (u - v + w) * ratFactorial (u + v - w) *
       ratFactorial (u + v + w + 1) / ratFactorial (-u + v + w)) := rfl
 
 /-- The type-III doubly stretched nine-j symbol has a single-term value,
-Rao–Lakshminarayanan (7.63)–(7.72), synopsis RL-7.10.
+Rao–Lakshminarayanan (7.63)–(7.72).
 All factorial arguments are nonnegative integers on these four triangle domains. -/
 theorem wigner9j_type_three (a b c d e f i : ℚ)
     (h₁ : IsTriad a b c) (h₂ : IsTriad d e f)

@@ -6,8 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.JacobiElliptic.Basic.Inverse
-public import DLMF.Elliptic.SpecialValues
-public import DLMF.JacobiElliptic.Related
+import DLMF.Elliptic.SpecialValues
+import DLMF.JacobiElliptic.Related
+import DLMF.JacobiElliptic.Amplitude
+import DLMF.JacobiElliptic.Integrals
+import DLMF.Elliptic.JacobiIdentities
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Inverse Jacobian elliptic functions (DLMF §22.15)
@@ -51,9 +56,8 @@ section Principal
 
 variable {m : ℝ}
 
-/-- Identity under the stated parameter and domain assumptions:
-`Real.incompleteEllipticFOfParameter (φ + n * π) m = Real.incompleteEllipticFOfParameter φ m + 2 * n
-* Real.completeEllipticKOfParameter m`. -/
+/-- Quasi-periodicity of the real incomplete integral of the first kind:
+`F(φ + nπ, m) = F(φ, m) + 2nK(m)` for `m < 1` and integer `n`. -/
 private lemma incompleteEllipticFOfParameter_add_intCast_mul_pi {m : ℝ} (hm : m < 1)
     (φ : ℝ) (n : ℤ) :
     Real.incompleteEllipticFOfParameter (φ + n * π) m = Real.incompleteEllipticFOfParameter φ m +
@@ -71,8 +75,8 @@ private lemma incompleteEllipticFOfParameter_add_intCast_mul_pi {m : ℝ} (hm : 
     rw [show φ + (-(n : ℝ) - 1) * π + π = φ + -(n : ℝ) * π by ring, ih] at h
     linarith
 
-/-- Identity under the stated parameter and domain assumptions:
-`ξ = Real.incompleteEllipticFOfParameter B m ↔ Real.jacobiAmOfParameter ξ m = B`. -/
+/-- For `m < 1`, `ξ = F(B, m)` if and only if `am(ξ, m) = B`: the real amplitude inverts the real
+incomplete integral of the first kind. -/
 private lemma eq_incompleteEllipticFOfParameter_iff_jacobiAmOfParameter_eq {m : ℝ}
     (hm : m < 1) (ξ B : ℝ) :
     ξ = Real.incompleteEllipticFOfParameter B m ↔ Real.jacobiAmOfParameter ξ m = B := by
@@ -80,9 +84,8 @@ private lemma eq_incompleteEllipticFOfParameter_iff_jacobiAmOfParameter_eq {m : 
   · rintro rfl; exact Real.jacobiAmOfParameter_incompleteEllipticFOfParameter hm B
   · rintro rfl; exact (Real.incompleteEllipticFOfParameter_jacobiAmOfParameter hm ξ).symm
 
-/-- Identity under the stated parameter and domain assumptions:
-`Real.incompleteEllipticFOfParameter ((-1) ^ n * a) m = (-1) ^ n *
-Real.incompleteEllipticFOfParameter a m`. -/
+/-- Oddness of the real incomplete integral of the first kind in the form
+`F((-1)^n a, m) = (-1)^n F(a, m)`. -/
 private lemma incompleteEllipticFOfParameter_neg_one_zpow_mul {m : ℝ} (n : ℤ) (a : ℝ) :
     Real.incompleteEllipticFOfParameter ((-1) ^ n * a) m = (-1) ^ n *
         Real.incompleteEllipticFOfParameter a m := by
@@ -90,8 +93,7 @@ private lemma incompleteEllipticFOfParameter_neg_one_zpow_mul {m : ℝ} (n : ℤ
   · simp [h.neg_one_zpow]
   · simp [h.neg_one_zpow, Real.incompleteEllipticFOfParameter_neg]
 
-/-- Identity under the stated parameter and domain assumptions: `sin A = sin a ↔ ∃ n : ℤ, A = (-1)
-^ n * a + n * π`. -/
+/-- For real `A`, `a`: `sin A = sin a` if and only if `A = (-1)^n a + nπ` for an integer `n`. -/
 private lemma sin_eq_sin_iff_neg_one_zpow (A a : ℝ) :
     sin A = sin a ↔ ∃ n : ℤ, A = (-1) ^ n * a + n * π := by
   rw [eq_comm, Real.sin_eq_sin_iff]
@@ -295,7 +297,7 @@ theorem Real.jacobiArccn_eq_integral (hm : m < 1) {x : ℝ} (hx0 : -1 ≤ x) (hx
   · rw [Real.cos_arccos hx0 hx1, Real.cos_zero] at h
     rw [h, Real.jacobiArccn, Real.incompleteEllipticFOfParameter]
   · have hs : 0 < sin θ := Real.sin_pos_of_pos_of_lt_pi hθ.1 (lt_of_lt_of_le hθ.2 hbπ)
-    have hp := one_sub_mul_sin_sq_pos hm θ
+    have hp := TauCeti.one_sub_mul_sin_sq_pos hm θ
     rw [abs_neg, abs_of_pos hs,
       show (1 - cos θ ^ 2) * ((1 - m) + m * cos θ ^ 2) = sin θ ^ 2 * (1 - m * sin θ ^ 2) by
         linear_combination (2 * m * sin θ ^ 2 - 1 - m * (sin θ ^ 2 + cos θ ^ 2 - 1)) *
@@ -323,7 +325,7 @@ theorem Real.jacobiArcdn_eq_integral (hm0 : 0 < m) (hm : m < 1) {x : ℝ} (hx0 :
   set b := arcsin s0 with hbdef
   have hb0 : 0 ≤ b := Real.arcsin_nonneg.mpr (Real.sqrt_nonneg _)
   have hb1 : b ≤ π / 2 := Real.arcsin_le_pi_div_two _
-  have hpos := fun θ => one_sub_mul_sin_sq_pos hm θ
+  have hpos := fun θ => TauCeti.one_sub_mul_sin_sq_pos hm θ
   have hanti : StrictAntiOn (fun θ => √(1 - m * sin θ ^ 2)) (Set.Icc 0 b) := by
     intro u hu v hv huv
     have hsu : 0 ≤ sin u :=
@@ -432,7 +434,7 @@ theorem Real.jacobiCdm_jacobiArccd (hm : m < 1) {x : ℝ} (hx0 : -1 ≤ x) (hx1 
 theorem Real.jacobiSdm_jacobiArcsd (hm : m < 1) {x : ℝ} (hx : |x| ≤ 1 / √(1 - m)) :
     Real.jacobiSnOfParameter (Real.jacobiArcsd x m) m /
         Real.jacobiDnOfParameter (Real.jacobiArcsd x m) m = x := by
-  have hp := fun θ => one_sub_mul_sin_sq_pos hm θ
+  have hp := fun θ => TauCeti.one_sub_mul_sin_sq_pos hm θ
   have hq := fun θ => Real.sqrt_pos.mpr (hp θ)
   have h1m : 0 < 1 - m := by linarith
   have hx2 : (1 - m) * x ^ 2 ≤ 1 := by
@@ -549,7 +551,7 @@ theorem Real.jacobiNdm_jacobiArcnd (hm : m < 1) {x : ℝ} (hx0 : 1 ≤ x) (hx1 :
     have ht0 : 0 < t := by linarith
     have e : (1 - (1 / t) ^ 2) * ((1 / t) ^ 2 - (1 - m)) =
         ((t ^ 2 - 1) * (1 - (1 - m) * t ^ 2)) / (t ^ 2) ^ 2 := by
-      field_simp; try ring
+      field_simp
     rw [e, Real.sqrt_div' _ (by positivity), Real.sqrt_sq (by positivity)]
     have := Real.sqrt_pos.mpr (mul_pos h1 h2)
     field_simp
@@ -574,7 +576,7 @@ theorem Real.jacobiDcm_jacobiArcdc (hm : m < 1) {x : ℝ} (hx : 1 ≤ x) :
     have ht0 : 0 < t := by linarith
     have e : (1 - (1 / t) ^ 2) * (1 - m * (1 / t) ^ 2) =
         ((t ^ 2 - 1) * (t ^ 2 - m)) / (t ^ 2) ^ 2 := by
-      field_simp; try ring
+      field_simp
     rw [e, Real.sqrt_div' _ (by positivity), Real.sqrt_sq (by positivity)]
     have := Real.sqrt_pos.mpr (mul_pos h1 h2)
     field_simp
@@ -599,7 +601,7 @@ theorem Real.jacobiNcm_jacobiArcnc (hm0 : 0 ≤ m) (hm : m < 1) {x : ℝ} (hx : 
     have ht0 : 0 < t := by linarith
     have e : (1 - (1 / t) ^ 2) * ((1 - m) + m * (1 / t) ^ 2) =
         ((t ^ 2 - 1) * (m + (1 - m) * t ^ 2)) / (t ^ 2) ^ 2 := by
-      field_simp; try ring
+      field_simp; ring
     rw [e, Real.sqrt_div' _ (by positivity), Real.sqrt_sq (by positivity)]
     have := Real.sqrt_pos.mpr (mul_pos h1 h2)
     field_simp
@@ -653,7 +655,7 @@ theorem Real.jacobiNsm_jacobiArcns (hm : m < 1) {x : ℝ} (hx : 1 ≤ x) :
     have h2 : 0 < 1 - m * s ^ 2 := by nlinarith
     have e : ((1 / s) ^ 2 - 1) * ((1 / s) ^ 2 - m) = ((1 - s ^ 2) * (1 - m * s ^ 2)) /
         (s ^ 2) ^ 2 := by
-      field_simp; try ring
+      field_simp
     rw [e, Real.sqrt_div' _ (by positivity), Real.sqrt_sq (by positivity)]
     have := Real.sqrt_pos.mpr (mul_pos h1 h2)
     field_simp
@@ -684,7 +686,7 @@ theorem Real.jacobiDsm_jacobiArcds (hm0 : 0 < m) (hm : m < 1) {x : ℝ} (hx : �
     have h2 : 0 < 1 + m * s ^ 2 := by positivity
     have e : ((1 / s) ^ 2 + m) * ((1 / s) ^ 2 - (1 - m)) =
         ((1 - (1 - m) * s ^ 2) * (1 + m * s ^ 2)) / (s ^ 2) ^ 2 := by
-      field_simp; try ring
+      field_simp
     rw [e, Real.sqrt_div' _ (by positivity), Real.sqrt_sq (by positivity)]
     have := Real.sqrt_pos.mpr (mul_pos h1 h2)
     field_simp
@@ -715,7 +717,7 @@ theorem Real.jacobiScm_jacobiArcsc (hm : m < 1) (x : ℝ) :
         Real.jacobiAmOfParameter_incompleteEllipticFOfParameter hm,
       ← Real.tan_eq_sin_div_cos, Real.tan_arctan]
   · have hc := hcos θ (Set.Ioo_subset_Icc_self hθ)
-    have hp := one_sub_mul_sin_sq_pos hm θ
+    have hp := TauCeti.one_sub_mul_sin_sq_pos hm θ
     have e : (1 + tan θ ^ 2) * (1 + (1 - m) * tan θ ^ 2) =
         (√(1 - m * sin θ ^ 2) / cos θ ^ 2) ^ 2 := by
       rw [div_pow, Real.sq_sqrt hp.le, Real.tan_eq_sin_div_cos]
@@ -785,7 +787,7 @@ theorem Real.jacobiCsm_jacobiArccs (hm : m < 1) (x : ℝ) :
       integral_Ioc_eq_integral_Ioo]
     refine setIntegral_congr_fun measurableSet_Ioo fun φ hφ => ?_
     have hs := hsinpos φ ⟨hφ.1, by linarith [hφ.2]⟩
-    have hp := one_sub_mul_sin_sq_pos hm φ
+    have hp := TauCeti.one_sub_mul_sin_sq_pos hm φ
     simp only [smul_eq_mul]
     rw [abs_neg, abs_of_pos (by positivity)]
     have e : (1 + (Real.cos φ / Real.sin φ) ^ 2) * ((Real.cos φ / Real.sin φ) ^ 2 + (1 - m)) =

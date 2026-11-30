@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.HeunFunctions
+public import DLMF.Heun.Basic.Definitions
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import DLMFMathlib.Analysis.SpecificLimits.SecondOrderRecurrence
-import Mathlib.Analysis.Analytic.CPolynomialDef
-import Mathlib.Analysis.Analytic.Uniqueness
+import DLMFMathlib.Analysis.SpecificLimits.RecurrenceContinuants
+import DLMF.Heun.LocalSolutions
+import DLMF.Heun.LocalSeries
+import DLMF.Heun.Basic.Equation
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Exact-degree criteria for Heun polynomials
@@ -23,7 +29,6 @@ The continuant recurrence computes the accessory determinant after row scaling.
 public noncomputable section
 
 open Set Polynomial Finset Complex Filter FormalMultilinearSeries
-open DLMF.Core
 open scoped BigOperators Topology
 
 namespace DLMF.Heun
@@ -75,14 +80,13 @@ set_option linter.unusedVariables.analyzeTactics true in
 polynomial solution of exact degree `N`. Kristensson, Chapter 8, §8.3, p. 146.
 The arbitrary accessory parameter is `q`; no product factorization is assumed. -/
 theorem exists_heunPolynomial_iff {A q α β c d : ℂ}
-    (hA : A ≠ 0) (hA₁ : A ≠ 1) (hc : ∀ n : ℕ, c ≠ -(n : ℂ)) (N : ℕ) :
+    (hA : A ≠ 0) (hc : ∀ n : ℕ, c ≠ -(n : ℂ)) (N : ℕ) :
     (∃ P : ℂ[X], P.natDegree = N ∧ P.coeff 0 = 1 ∧
       IsHeunSolutionOn A q α β c d (heunEpsilon α β c d)
         (fun z => P.eval z) {z : ℂ | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ A}) ↔
       heunLocalCoeff A q α β c d N ≠ 0 ∧
       heunLocalCoeff A q α β c d (N + 1) = 0 ∧ (N + α) * (N + β) = 0 := by
   -- The radius excludes both marked points even if they coincide.
-  clear hA₁
   rw [← heunLocalCoeff_terminates_iff hA hc N]
   let C := heunLocalCoeff A q α β c d
   let U := Metric.ball (0 : ℂ) (heunLocalRadius A)

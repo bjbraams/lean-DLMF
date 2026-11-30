@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Struve.Asymptotics.AngerWeberExpansions
+public import DLMF.Struve.AsymptoticTools
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import Carlson.Elliptic.Addition
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Turning-point bounds for the scaled Anger–Weber function (DLMF 11.11.14)
@@ -31,7 +34,7 @@ open scoped Real Topology Nat
 
 namespace DLMF.Struve
 
-open DLMF.Bessel DLMF.Airy
+open DLMF.Bessel
 
 section StruveScaled
 

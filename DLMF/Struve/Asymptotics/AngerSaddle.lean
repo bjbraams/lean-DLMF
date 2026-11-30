@@ -5,22 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Struve.Asymptotics.BinomialAndAnger
-public import DLMF.Core.Basic
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import Mathlib.Topology.OpenPartialHomeomorph.Defs
-import Mathlib.Analysis.Calculus.Deriv.Mul
 public import DLMF.Hypergeometric.Basic.Pochhammer
+public import DLMF.Struve.AngerWeber.IntegralAndSeries
+public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
 import DLMFMathlib.Analysis.Asymptotics.LaplaceAnalyticMinimum
-import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
 import DLMFMathlib.RingTheory.PowerSeries.QuadraticReversionCoefficients
-import Mathlib.Tactic
 import DLMFMathlib.Analysis.Analytic.RealQuadraticInverse
 import DLMF.Core.AsymptoticCoefficients
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Struve.AsymptoticTools
+import DLMF.Bessel.Schlafli
 
 /-!
 # The scaled Anger–Weber saddle expansion
@@ -50,49 +45,62 @@ expansion. -/
 @[expose,
   dlmf 11.11.E12]
 def angerMu (lam : ℂ) : ℂ :=
-  (1-lam^2)^(1/2:ℂ)-log ((1+(1-lam^2)^(1/2:ℂ))/lam)
+  (1 - lam ^ 2) ^ (1 / 2:ℂ) - log ((1 + (1 - lam ^ 2) ^ (1 / 2:ℂ)) / lam)
 
 /-- Coefficients of the saddle expansion, with existence provided by the expansion theorem. -/
 @[expose]
 def angerScaledB (lam : ℝ) (k : ℕ) : ℂ :=
   asymptoticCoeff (fun v : ℝ => ((π*v/2:ℂ)^(1/2:ℂ))*exp (v*angerMu lam)*angerA (-v) (lam*v))
-      k / pochhammer (1/2) k
+      k / pochhammer (1 / 2) k
 
-/-- The even Taylor coefficients of an analytic inverse quadratic saddle coordinate
-are the canonical scaled Anger coefficients. The same chart gives the full expansion
-on every closed proper right-half-plane sector. -/
-theorem exists_analytic_chart_angerScaledB {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
-    ∃ w : ℝ → ℝ, AnalyticAt ℝ w 0 ∧ w 0 = 0 ∧
-      HasDerivAt w (1 / Real.sqrt (Real.sqrt (1 - lam ^ 2) / 2)) 0 ∧
-      (∀ᶠ x in 𝓝 (0 : ℝ), Real.sqrt (1 - lam ^ 2) * (Real.cosh (w x) - 1) +
-        Real.sinh (w x) - w x = x ^ 2) ∧
-      (∀ n : ℕ, angerScaledB lam n =
-        ((iteratedDeriv (2 * n + 1) w 0 / ((2 * n)! : ℝ) : ℝ) : ℂ) / Real.sqrt 2) ∧
-      ∀ ε : ℝ, 0 < ε → HasAsymptoticExpansion (sectorAtTop ε)
-        (fun (n : ℕ) (z : ℂ) => z ^ (-(n : ℂ)))
-        (fun n => pochhammer (1 / 2) n * angerScaledB lam n)
-        (fun z : ℂ => (π * z / 2) ^ (1 / 2 : ℂ) *
-          Complex.exp (z * angerMu lam) * angerA (-z) (lam * z)) := by
-  let d := Real.sqrt (1 - lam ^ 2)
+/-- For `0 < λ < 1`, the saddle `t = log((1 + √(1 - λ²))/λ)` of `λ sinh x - x` satisfies
+`λ cosh t = 1` and `λ sinh t = √(1 - λ²)`. -/
+private theorem angerSaddle_cosh_sinh {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
+    lam * Real.cosh (Real.log ((1 + Real.sqrt (1 - lam ^ 2)) / lam)) = 1 ∧
+      lam * Real.sinh (Real.log ((1 + Real.sqrt (1 - lam ^ 2)) / lam)) =
+        Real.sqrt (1 - lam ^ 2) := by
+  set d := Real.sqrt (1 - lam ^ 2)
   have hd : 0 < d := Real.sqrt_pos.mpr (by nlinarith)
   have hd2 : d ^ 2 = 1 - lam ^ 2 := Real.sq_sqrt (by nlinarith)
-  let b := (1 + d) / lam
-  have hb : 1 < b := (one_lt_div h0).mpr (by linarith)
-  have hb0 : 0 < b := zero_lt_one.trans hb
-  let t := Real.log b
-  have ht : 0 < t := Real.log_pos hb
-  have hc : lam * Real.cosh t = 1 := by
-    dsimp only [t]
-    rw [Real.cosh_log hb0]
-    dsimp only [b]
+  have hb0 : 0 < (1 + d) / lam := div_pos (by linarith) h0
+  constructor
+  · rw [Real.cosh_log hb0]
     field_simp [h0.ne', (by linarith : 1 + d ≠ 0)]
     nlinarith [hd2]
-  have hs : lam * Real.sinh t = d := by
-    dsimp only [t]
-    rw [Real.sinh_log hb0]
-    dsimp only [b]
+  · rw [Real.sinh_log hb0]
     field_simp [h0.ne', (by linarith : 1 + d ≠ 0)]
     nlinarith [hd2]
+
+/-- At the saddle `t` of `λ sinh x - x`, the scaled Anger phase `angerMu λ` is the real saddle
+value `λ sinh t - t`. -/
+private theorem angerMu_ofReal {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
+    angerMu (lam : ℂ) =
+      ((lam * Real.sinh (Real.log ((1 + Real.sqrt (1 - lam ^ 2)) / lam)) -
+        Real.log ((1 + Real.sqrt (1 - lam ^ 2)) / lam) : ℝ) : ℂ) := by
+  have hs := (angerSaddle_cosh_sinh h0 h1).2
+  set d := Real.sqrt (1 - lam ^ 2) with hd_def
+  have hd : 0 < d := Real.sqrt_pos.mpr (by nlinarith)
+  set b := (1 + d) / lam with hb_def
+  have hb0 : 0 < b := div_pos (by linarith) h0
+  have hpow : (1 - (lam : ℂ) ^ 2) ^ (1 / 2 : ℂ) = (d : ℂ) := by
+    have h := (Complex.ofReal_cpow (by nlinarith : 0 ≤ 1 - lam ^ 2) (1 / 2 : ℝ)).symm
+    simpa only [Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_pow,
+      Complex.ofReal_div, Complex.ofReal_ofNat, ← Real.sqrt_eq_rpow, hd_def] using h
+  rw [angerMu, hpow]
+  have hbase : (1 + (d : ℂ)) / (lam : ℂ) = (b : ℂ) := by
+    rw [hb_def]
+    push_cast
+    rfl
+  rw [hbase, ← Complex.ofReal_log hb0.le, hs]
+  push_cast
+  rfl
+
+/-- Away from the saddle `t > 0`, where `λ cosh t = 1`, the phase `λ sinh x - x` on `x > 0`
+exceeds its saddle value by a positive amount. -/
+private theorem angerPhase_gap {lam t : ℝ} (h0 : 0 < lam) (ht : 0 < t)
+    (hc : lam * Real.cosh t = 1) :
+    ∀ ρ : ℝ, 0 < ρ → ∃ η : ℝ, 0 < η ∧ ∀ x ∈ Set.Ioi (0 : ℝ),
+      ρ ≤ |x - t| → η ≤ (lam * Real.sinh x - x) - (lam * Real.sinh t - t) := by
   let phase : ℝ → ℝ := fun x => lam * Real.sinh x - x
   have hD (x : ℝ) : HasDerivAt phase (lam * Real.cosh x - 1) x := by
     simpa only [phase, Pi.sub_def, id_eq] using
@@ -116,123 +124,199 @@ theorem exists_analytic_chart_angerScaledB {lam : ℝ} (h0 : 0 < lam) (h1 : lam 
       simpa only [abs_of_pos ht, abs_of_pos (ht.trans hx), Set.mem_Ioi] using hx)
     have hm := mul_lt_mul_of_pos_left hc' h0
     linarith
-  have hgap : ∀ ρ : ℝ, 0 < ρ → ∃ η : ℝ, 0 < η ∧ ∀ x ∈ Set.Ioi (0 : ℝ),
-      ρ ≤ |x - t| → η ≤ phase x - phase t := by
-    intro ρ hρ
-    let ε := min ρ (t / 2)
-    have hε : 0 < ε := lt_min hρ (by positivity)
-    have hερ : ε ≤ ρ := min_le_left _ _
-    have hεt : ε ≤ t / 2 := min_le_right _ _
-    have hl : t - ε ∈ Set.Icc 0 t := ⟨by linarith, by linarith⟩
-    have htl : phase t < phase (t - ε) := hanti hl ⟨ht.le, le_rfl⟩ (by linarith)
-    have htr : phase t < phase (t + ε) := hmono (by simp) (by simp; linarith) (by linarith)
-    refine ⟨min (phase (t - ε) - phase t) (phase (t + ε) - phase t),
-      lt_min (sub_pos.mpr htl) (sub_pos.mpr htr), ?_⟩
-    intro x hx hdist
-    have he : ε ≤ |x - t| := hερ.trans hdist
-    by_cases hxt : x ≤ t
-    · rw [abs_of_nonpos (sub_nonpos.mpr hxt)] at he
-      have hxl : x ≤ t - ε := by linarith
-      have hm := hanti.antitoneOn ⟨hx.le, hxt⟩ hl hxl
-      exact (min_le_left _ _).trans (by dsimp only [phase] at hm ⊢; linarith)
-    · have htx : t < x := lt_of_not_ge hxt
-      rw [abs_of_pos (sub_pos.mpr htx)] at he
-      have hxr : t + ε ≤ x := by linarith
-      have hm := hmono.monotoneOn (by simp; linarith : t + ε ∈ Set.Ici t)
-        htx.le hxr
-      exact (min_le_right _ _).trans (by dsimp only [phase] at hm ⊢; linarith)
-  have hpan : AnalyticAt ℝ phase t := by dsimp only [phase]; fun_prop
-  have hpfirst : deriv phase t = 0 := by rw [(hD t).deriv, hc, sub_self]
-  have hpsecond : 0 < iteratedDeriv 2 phase t := by
-    have he : deriv phase = fun x => lam * Real.cosh x - 1 := funext fun x => (hD x).deriv
-    rw [iteratedDeriv_succ, iteratedDeriv_one, he,
-      ((Real.hasDerivAt_cosh t).const_mul lam |>.sub_const 1).deriv, hs]
-    exact hd
-  have hi : IntegrableOn (fun x : ℝ => Real.exp (-1 * (phase x - phase t)) • (1 : ℂ))
+  intro ρ hρ
+  let ε := min ρ (t / 2)
+  have hε : 0 < ε := lt_min hρ (by positivity)
+  have hερ : ε ≤ ρ := min_le_left _ _
+  have hεt : ε ≤ t / 2 := min_le_right _ _
+  have hl : t - ε ∈ Set.Icc 0 t := ⟨by linarith, by linarith⟩
+  have htl : phase t < phase (t - ε) := hanti hl ⟨ht.le, le_rfl⟩ (by linarith)
+  have htr : phase t < phase (t + ε) := hmono (by simp) (by simp; linarith) (by linarith)
+  refine ⟨min (phase (t - ε) - phase t) (phase (t + ε) - phase t),
+    lt_min (sub_pos.mpr htl) (sub_pos.mpr htr), ?_⟩
+  intro x hx hdist
+  have he : ε ≤ |x - t| := hερ.trans hdist
+  by_cases hxt : x ≤ t
+  · rw [abs_of_nonpos (sub_nonpos.mpr hxt)] at he
+    have hxl : x ≤ t - ε := by linarith
+    have hm := hanti.antitoneOn ⟨hx.le, hxt⟩ hl hxl
+    exact (min_le_left _ _).trans (by dsimp only [phase] at hm ⊢; linarith)
+  · have htx : t < x := lt_of_not_ge hxt
+    rw [abs_of_pos (sub_pos.mpr htx)] at he
+    have hxr : t + ε ≤ x := by linarith
+    have hm := hmono.monotoneOn (by simp; linarith : t + ε ∈ Set.Ici t)
+      htx.le hxr
+    exact (min_le_right _ _).trans (by dsimp only [phase] at hm ⊢; linarith)
+
+/-- The phase `λ sinh y - y`, recentred at a saddle `t` with `λ cosh t = 1` and
+`λ sinh t = d`, is `d (cosh s - 1) + sinh s - s` in the shifted variable `s = y - t`. -/
+private theorem angerPhase_sub_saddle {lam t d y : ℝ} (hc : lam * Real.cosh t = 1)
+    (hs : lam * Real.sinh t = d) :
+    (lam * Real.sinh y - y) - (lam * Real.sinh t - t) =
+      d * (Real.cosh (y - t) - 1) + Real.sinh (y - t) - (y - t) := by
+  have hhyper : lam * Real.sinh y = d * Real.cosh (y - t) + Real.sinh (y - t) := by
+    rw [show y = t + (y - t) by ring, Real.sinh_add]
+    rw [show t + (y - t) - t = y - t by ring]
+    linear_combination Real.cosh (y - t) * hs + Real.sinh (y - t) * hc
+  linear_combination hhyper - hs
+
+/-- The Schläfli weight `exp(-(φ(x) - φ(t)))` of the phase `φ(x) = λ sinh x - x` is integrable
+on the positive half-line. -/
+private theorem integrableOn_exp_angerPhase {lam : ℝ} (h0 : 0 < lam) (phase : ℝ → ℝ)
+    (hphase : ∀ x, phase x = lam * Real.sinh x - x) (t : ℝ) :
+    IntegrableOn (fun x : ℝ => Real.exp (-1 * (phase x - phase t)) • (1 : ℂ))
       (Set.Ioi 0) := by
-    have hi₀ := DLMF.Bessel.integrableOn_schlafli (-1) (z := (lam : ℂ))
-      (by simpa only [Complex.ofReal_re] using h0)
-    refine IntegrableOn.congr_fun (hi₀.const_mul (Complex.exp (phase t : ℂ)))
-      (fun x _ => ?_) measurableSet_Ioi
-    rw [Complex.real_smul, mul_one, Complex.ofReal_exp, ← Complex.exp_add]
+  have hi₀ := DLMF.Bessel.integrableOn_schlafli (-1) (z := (lam : ℂ))
+    (by simpa only [Complex.ofReal_re] using h0)
+  refine IntegrableOn.congr_fun (hi₀.const_mul (Complex.exp (phase t : ℂ)))
+    (fun x _ => ?_) measurableSet_Ioi
+  rw [Complex.real_smul, mul_one, Complex.ofReal_exp, ← Complex.exp_add]
+  congr 1
+  rw [hphase x, hphase t]
+  push_cast
+  ring
+
+/-- In the right half-plane the scaled Anger function is a Laplace integral of the recentred
+Schläfli phase `φ(x) - φ(t)`, `φ(x) = λ sinh x - x`, when `angerMu λ = φ(t)`. -/
+private theorem angerScaled_eq_integral {lam : ℝ} (h0 : 0 < lam) (phase : ℝ → ℝ)
+    (hphase : ∀ x, phase x = lam * Real.sinh x - x) {t : ℝ}
+    (hmu : angerMu (lam : ℂ) = (phase t : ℂ)) {z : ℂ} (hz : 0 < z.re) :
+    (π * z / 2) ^ (1 / 2 : ℂ) * Complex.exp (z * angerMu lam) * angerA (-z) (lam * z) =
+      (π / 2 : ℂ) ^ (1 / 2 : ℂ) / π *
+        (z ^ (1 / 2 : ℂ) * ∫ x in Set.Ioi (0 : ℝ),
+          Complex.exp (-z * (phase x - phase t))) := by
+  have hzlam : 0 < ((lam : ℂ) * z).re := by
+    simpa only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      zero_mul, sub_zero] using mul_pos h0 hz
+  have hpower : (π * z / 2) ^ (1 / 2 : ℂ) =
+      (π / 2 : ℂ) ^ (1 / 2 : ℂ) * z ^ (1 / 2 : ℂ) := by
+    rw [show (π * z / 2 : ℂ) = ((π / 2 : ℝ) : ℂ) * z by push_cast; ring]
+    -- TauCeti separates a nonnegative real factor without changing the complex branch.
+    simpa only [Complex.ofReal_div, Complex.ofReal_ofNat] using
+      TauCeti.ofReal_mul_cpow (by positivity : 0 ≤ π / 2) z (1 / 2 : ℂ)
+  have hint : Complex.exp (z * angerMu lam) *
+      (∫ x in Set.Ioi (0 : ℝ), Complex.exp (-(-z) * x - (lam * z) * Real.sinh x)) =
+      ∫ x in Set.Ioi (0 : ℝ), Complex.exp (-z * (phase x - phase t)) := by
+    rw [← integral_const_mul]
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro x _
+    dsimp only
+    rw [hmu, ← Complex.exp_add]
     congr 1
-    dsimp only [phase]
+    rw [hphase x, hphase t]
     push_cast
     ring
-  have hpow : (1 - (lam : ℂ) ^ 2) ^ (1 / 2 : ℂ) = (d : ℂ) := by
-    have h := (Complex.ofReal_cpow (by nlinarith : 0 ≤ 1 - lam ^ 2) (1 / 2 : ℝ)).symm
-    simpa only [Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_pow,
-      Complex.ofReal_div, Complex.ofReal_ofNat, ← Real.sqrt_eq_rpow, d] using h
-  have hmu : angerMu (lam : ℂ) = (phase t : ℂ) := by
-    rw [angerMu, hpow]
-    have hbase : (1 + (d : ℂ)) / (lam : ℂ) = (b : ℂ) := by
-      dsimp only [b]
-      push_cast
-      rfl
-    rw [hbase, ← Complex.ofReal_log hb0.le]
-    have hvalue : phase t = d - t := by dsimp only [phase]; rw [hs]
-    rw [hvalue]
-    push_cast
-    rfl
-  have hpsecond_eq : iteratedDeriv 2 phase t = d := by
-    have he : deriv phase = fun x => lam * Real.cosh x - 1 := funext fun x => (hD x).deriv
-    rw [iteratedDeriv_succ, iteratedDeriv_one, he,
-      ((Real.hasDerivAt_cosh t).const_mul lam |>.sub_const 1).deriv, hs]
+  rw [AngerAsymptotics.angerA_eq_integral (-z) hzlam,
+    AngerAsymptotics.integral_sinh]
+  calc
+    _ = ((π * z / 2) ^ (1 / 2 : ℂ) / π) *
+        (Complex.exp (z * angerMu lam) *
+          ∫ x in Set.Ioi (0 : ℝ), Complex.exp (-(-z) * x - (lam * z) * Real.sinh x)) := by ring
+    _ = _ := by rw [hint, hpower]; ring
+
+/-- The normalizing constant `(π/2)^{1/2}/π` of the scaled Anger integral times `Γ(1/2)` is
+`1/√2`. -/
+private theorem angerConst_mul_Gamma_half :
+    (π / 2 : ℂ) ^ (1 / 2 : ℂ) / π * Complex.Gamma (1 / 2) = (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) := by
+  have hpow (x : ℝ) (hx : 0 ≤ x) : (x : ℂ) ^ (1 / 2 : ℂ) = (Real.sqrt x : ℂ) := by
+    simpa only [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat,
+      ← Real.sqrt_eq_rpow] using (Complex.ofReal_cpow hx (1 / 2 : ℝ)).symm
+  rw [Complex.Gamma_one_half_eq, hpow π Real.pi_pos.le]
+  rw [show (π / 2 : ℂ) = ((π / 2 : ℝ) : ℂ) by push_cast; rfl,
+    hpow (π / 2) (by positivity), Real.sqrt_div Real.pi_pos.le]
+  push_cast
+  field_simp
+  norm_cast
+  exact Real.sq_sqrt Real.pi_pos.le
+
+/-- The complexified derivative of a real function analytic at `0` has a power series at `0`
+whose coefficients are the normalized higher derivatives of the function. -/
+private theorem exists_hasFPowerSeriesAt_ofReal_deriv {g : ℝ → ℝ} (hg : AnalyticAt ℝ g 0) :
+    ∃ p : FormalMultilinearSeries ℝ ℝ ℂ,
+      HasFPowerSeriesAt (fun x => ((deriv g x : ℝ) : ℂ)) p 0 ∧
+      ∀ n : ℕ, p.coeff n = ((iteratedDeriv (n + 1) g 0 / (n ! : ℝ) : ℝ) : ℂ) := by
+  let pR := FormalMultilinearSeries.ofScalars ℝ
+    (fun n => iteratedDeriv n (deriv g) 0 / (n ! : ℝ))
+  refine ⟨Complex.ofRealCLM.compFormalMultilinearSeries pR, ?_, fun n => ?_⟩
+  · obtain ⟨r, hr⟩ : HasFPowerSeriesAt (deriv g) pR 0 := hg.deriv.hasFPowerSeriesAt
+    exact ⟨r, Complex.ofRealCLM.comp_hasFPowerSeriesOnBall hr⟩
+  · rw [iteratedDeriv_succ']
+    calc
+      (Complex.ofRealCLM.compFormalMultilinearSeries pR).coeff n = ((pR.coeff n : ℝ) : ℂ) := rfl
+      _ = _ := by rw [FormalMultilinearSeries.coeff_ofScalars]
+
+/-- The phase `λ sinh x - x` has a critical point at the saddle `t` (`λ cosh t = 1`), with second
+derivative `λ sinh t`. -/
+private theorem angerPhase_deriv_saddle {lam t d : ℝ} (hc : lam * Real.cosh t = 1)
+    (hs : lam * Real.sinh t = d) :
+    deriv (fun x => lam * Real.sinh x - x) t = 0 ∧
+      iteratedDeriv 2 (fun x => lam * Real.sinh x - x) t = d := by
+  have hD (x : ℝ) : HasDerivAt (fun x => lam * Real.sinh x - x) (lam * Real.cosh x - 1) x := by
+    simpa only [Pi.sub_def, id_eq] using
+      ((Real.hasDerivAt_sinh x).const_mul lam).sub (hasDerivAt_id x)
+  refine ⟨by rw [(hD t).deriv, hc, sub_self], ?_⟩
+  have he : deriv (fun x => lam * Real.sinh x - x) = fun x => lam * Real.cosh x - 1 :=
+    funext fun x => (hD x).deriv
+  rw [iteratedDeriv_succ, iteratedDeriv_one, he,
+    ((Real.hasDerivAt_cosh t).const_mul lam |>.sub_const 1).deriv, hs]
+
+/-- Cancelling the Pochhammer factor: if `(1/2)ₙ B = C Γ(n + 1/2) c` and `C Γ(1/2) = 1/√2`, then
+`B = c/√2`. -/
+private theorem eq_div_sqrt_two_of_pochhammer_mul_eq {B c C : ℂ} (n : ℕ)
+    (hC : C * Complex.Gamma (1 / 2) = (((Real.sqrt 2)⁻¹ : ℝ) : ℂ))
+    (hn : pochhammer (1 / 2) n * B = C * (Complex.Gamma ((n : ℂ) + 1 / 2) * c)) :
+    B = c / Real.sqrt 2 := by
+  rw [add_comm (n : ℂ) (1 / 2),
+    Gamma_add_nat_eq_pochhammer_mul_Gamma (by norm_num : 0 < (1 / 2 : ℂ).re)] at hn
+  have hne := pochhammer_ne_zero_of_re_pos (by norm_num : 0 < (1 / 2 : ℂ).re) n
+  apply mul_left_cancel₀ hne
+  calc
+    _ = C * (pochhammer (1 / 2) n * Complex.Gamma (1 / 2) * c) := hn
+    _ = pochhammer (1 / 2) n * (C * Complex.Gamma (1 / 2)) * c := by ring
+    _ = _ := by rw [hC]; push_cast; ring
+
+/-- The even Taylor coefficients of an analytic inverse quadratic saddle coordinate
+are the canonical scaled Anger coefficients. The same chart gives the full expansion
+on every closed proper right-half-plane sector. -/
+theorem exists_analytic_chart_angerScaledB {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
+    ∃ w : ℝ → ℝ, AnalyticAt ℝ w 0 ∧ w 0 = 0 ∧
+      HasDerivAt w (1 / Real.sqrt (Real.sqrt (1 - lam ^ 2) / 2)) 0 ∧
+      (∀ᶠ x in 𝓝 (0 : ℝ), Real.sqrt (1 - lam ^ 2) * (Real.cosh (w x) - 1) +
+        Real.sinh (w x) - w x = x ^ 2) ∧
+      (∀ n : ℕ, angerScaledB lam n =
+        ((iteratedDeriv (2 * n + 1) w 0 / ((2 * n)! : ℝ) : ℝ) : ℂ) / Real.sqrt 2) ∧
+      ∀ ε : ℝ, 0 < ε → HasAsymptoticExpansion (sectorAtTop ε)
+        (fun (n : ℕ) (z : ℂ) => z ^ (-(n : ℂ)))
+        (fun n => pochhammer (1 / 2) n * angerScaledB lam n)
+        (fun z : ℂ => (π * z / 2) ^ (1 / 2 : ℂ) *
+          Complex.exp (z * angerMu lam) * angerA (-z) (lam * z)) := by
+  let d := Real.sqrt (1 - lam ^ 2)
+  have hd : 0 < d := Real.sqrt_pos.mpr (by nlinarith)
+  let t := Real.log ((1 + d) / lam)
+  have ht : 0 < t := Real.log_pos ((one_lt_div h0).mpr (by linarith))
+  have hc : lam * Real.cosh t = 1 := (angerSaddle_cosh_sinh h0 h1).1
+  have hs : lam * Real.sinh t = d := (angerSaddle_cosh_sinh h0 h1).2
+  let phase : ℝ → ℝ := fun x => lam * Real.sinh x - x
+  have hcont : Continuous phase := by dsimp only [phase]; fun_prop
+  have hgap : ∀ ρ : ℝ, 0 < ρ → ∃ η : ℝ, 0 < η ∧ ∀ x ∈ Set.Ioi (0 : ℝ),
+      ρ ≤ |x - t| → η ≤ phase x - phase t := angerPhase_gap h0 ht hc
+  have hpan : AnalyticAt ℝ phase t := by dsimp only [phase]; fun_prop
+  have hpfirst : deriv phase t = 0 := (angerPhase_deriv_saddle hc hs).1
+  have hpsecond_eq : iteratedDeriv 2 phase t = d := (angerPhase_deriv_saddle hc hs).2
+  have hpsecond : 0 < iteratedDeriv 2 phase t := hpsecond_eq ▸ hd
+  have hmu : angerMu (lam : ℂ) = (phase t : ℂ) := angerMu_ofReal h0 h1
   obtain ⟨g, _, hg, hg0, hgd, hgphase⟩ := Real.exists_analytic_quadratic_chart
     hpan hpfirst hpsecond
-  let pR := FormalMultilinearSeries.ofScalars ℝ
-    (fun n => iteratedDeriv n (deriv (g : ℝ → ℝ)) 0 / (n ! : ℝ))
-  let p := Complex.ofRealCLM.compFormalMultilinearSeries pR
-  have hpR : HasFPowerSeriesAt (deriv (g : ℝ → ℝ)) pR 0 := hg.deriv.hasFPowerSeriesAt
-  have hp : HasFPowerSeriesAt (fun x => ((deriv (g : ℝ → ℝ) x : ℝ) : ℂ)) p 0 := by
-    obtain ⟨r, hr⟩ := hpR
-    exact ⟨r, Complex.ofRealCLM.comp_hasFPowerSeriesOnBall hr⟩
-  have hpc (n : ℕ) : p.coeff n =
-      ((iteratedDeriv (n + 1) (g : ℝ → ℝ) 0 / (n ! : ℝ) : ℝ) : ℂ) := by
-    rw [iteratedDeriv_succ']
-    calc
-      p.coeff n = ((pR.coeff n : ℝ) : ℂ) := rfl
-      _ = _ := by rw [FormalMultilinearSeries.coeff_ofScalars]
+  obtain ⟨p, hp, hpc⟩ := exists_hasFPowerSeriesAt_ofReal_deriv hg
   have ha := hasAsymptoticExpansion_integral_cexp_of_analytic_quadratic_chart
     measurableSet_Ioi hcont.aestronglyMeasurable hg hg0
     (by rw [hgd.deriv]; positivity) hgphase
-    (by simpa only [Complex.real_smul, mul_one] using hp) (Ioi_mem_nhds ht) hgap hi
+    (by simpa only [Complex.real_smul, mul_one] using hp) (Ioi_mem_nhds ht) hgap
+    (integrableOn_exp_angerPhase h0 phase (fun _ => rfl) t)
   let a : ℕ → ℂ := fun n => Complex.Gamma ((n : ℂ) + 1 / 2) * p.coeff (2 * n)
   let C : ℂ := (π / 2 : ℂ) ^ (1 / 2 : ℂ) / π
   let F : ℂ → ℂ := fun z => (π * z / 2) ^ (1 / 2 : ℂ) *
     Complex.exp (z * angerMu lam) * angerA (-z) (lam * z)
-  have hFvalue (z : ℂ) (hz : 0 < z.re) : F z = C *
-      (z ^ (1 / 2 : ℂ) * ∫ x in Set.Ioi (0 : ℝ),
-        Complex.exp (-z * (phase x - phase t))) := by
-    have hzlam : 0 < ((lam : ℂ) * z).re := by
-      simpa only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-        zero_mul, sub_zero] using mul_pos h0 hz
-    have hpower : (π * z / 2) ^ (1 / 2 : ℂ) =
-        (π / 2 : ℂ) ^ (1 / 2 : ℂ) * z ^ (1 / 2 : ℂ) := by
-      rw [show (π * z / 2 : ℂ) = ((π / 2 : ℝ) : ℂ) * z by push_cast; ring]
-      -- TauCeti separates a nonnegative real factor without changing the complex branch.
-      simpa only [Complex.ofReal_div, Complex.ofReal_ofNat] using
-        TauCeti.ofReal_mul_cpow (by positivity : 0 ≤ π / 2) z (1 / 2 : ℂ)
-    have hint : Complex.exp (z * angerMu lam) *
-        (∫ x in Set.Ioi (0 : ℝ), Complex.exp (-(-z) * x - (lam * z) * Real.sinh x)) =
-        ∫ x in Set.Ioi (0 : ℝ), Complex.exp (-z * (phase x - phase t)) := by
-      rw [← integral_const_mul]
-      apply setIntegral_congr_fun measurableSet_Ioi
-      intro x _
-      dsimp only
-      rw [hmu, ← Complex.exp_add]
-      congr 1
-      dsimp only [phase]
-      push_cast
-      ring
-    dsimp only [F]
-    rw [AngerAsymptotics.angerA_eq_integral (-z) hzlam,
-      AngerAsymptotics.integral_sinh]
-    calc
-      _ = ((π * z / 2) ^ (1 / 2 : ℂ) / π) *
-          (Complex.exp (z * angerMu lam) *
-            ∫ x in Set.Ioi (0 : ℝ), Complex.exp (-(-z) * x - (lam * z) * Real.sinh x)) := by ring
-      _ = _ := by rw [hint, hpower]; dsimp only [C]; ring
   have hFexp (ε : ℝ) (hε : 0 < ε) : HasAsymptoticExpansion (sectorAtTop ε)
       (fun (n : ℕ) (z : ℂ) => z ^ (-(n : ℂ))) (fun n => C * a n) F := by
     have h := (ha ε hε).const_smul C
@@ -241,23 +325,12 @@ theorem exists_analytic_chart_angerScaledB {lam : ℝ} (h0 : 0 < lam) (h1 : lam 
       refine h.congr' ?_
       refine eventually_sectorAtTop (R := 1) fun z hn hz => ?_
       have hzpos : 0 < z.re := by nlinarith
-      simpa only [Pi.smul_def, smul_eq_mul, mul_one] using (hFvalue z hzpos).symm
+      simpa only [Pi.smul_def, smul_eq_mul, mul_one] using
+        (angerScaled_eq_integral h0 phase (fun _ => rfl) hmu hzpos).symm
     simpa only [Pi.smul_def, smul_eq_mul] using h'
-  have hreal : Tendsto (fun v : ℝ => (v : ℂ)) atTop (sectorAtTop (1 / 2)) := by
-    apply tendsto_inf.mpr
-    constructor
-    · apply tendsto_comap_iff.mpr
-      have hn : Tendsto (fun v : ℝ => ‖(v : ℂ)‖) atTop atTop := by
-        refine tendsto_id.congr' ?_
-        filter_upwards [eventually_ge_atTop (0 : ℝ)] with v hv
-        simp only [Complex.norm_real, Real.norm_of_nonneg hv, id_eq]
-      simpa only [Function.comp_def] using hn
-    · apply tendsto_principal.mpr
-      filter_upwards [eventually_ge_atTop (0 : ℝ)] with v hv
-      simp only [Complex.norm_real, Real.norm_of_nonneg hv, Complex.ofReal_re]
-      linarith
   let fReal : ℝ → ℂ := fun v => F (v : ℂ)
-  have hrealExp := (hFexp (1 / 2) (by norm_num)).comp_tendsto hreal
+  have hrealExp := (hFexp (1 / 2) (by norm_num)).comp_tendsto
+    (Asymptotics.tendsto_ofReal_atTop_sectorAtTop (by norm_num))
   have hrealSeries : HasAsymptoticPowerSeries atTop (fun v : ℝ => (v : ℂ)⁻¹)
       (PowerSeries.mk (fun n => C * a n)) fReal := by
     simpa only [HasAsymptoticPowerSeries, PowerSeries.coeff_mk, Function.comp_def,
@@ -270,62 +343,34 @@ theorem exists_analytic_chart_angerScaledB {lam : ℝ} (h0 : 0 < lam) (h1 : lam 
     rw [he]
     have hne := pochhammer_ne_zero_of_re_pos (by norm_num : 0 < (1 / 2 : ℂ).re) k
     field_simp [hne]
-  have hC : C * Complex.Gamma (1 / 2) = (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) := by
-    have hpow (x : ℝ) (hx : 0 ≤ x) : (x : ℂ) ^ (1 / 2 : ℂ) = (Real.sqrt x : ℂ) := by
-      simpa only [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat,
-        ← Real.sqrt_eq_rpow] using (Complex.ofReal_cpow hx (1 / 2 : ℝ)).symm
-    dsimp only [C]
-    rw [Complex.Gamma_one_half_eq, hpow π Real.pi_pos.le]
-    rw [show (π / 2 : ℂ) = ((π / 2 : ℝ) : ℂ) by push_cast; rfl,
-      hpow (π / 2) (by positivity), Real.sqrt_div Real.pi_pos.le]
-    push_cast
-    field_simp
-    norm_cast
-    exact Real.sq_sqrt Real.pi_pos.le
+  have hC : C * Complex.Gamma (1 / 2) = (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) :=
+    angerConst_mul_Gamma_half
   let w : ℝ → ℝ := fun x => g x - t
-  have hw : AnalyticAt ℝ w 0 := hg.sub analyticAt_const
-  have hw0 : w 0 = 0 := by simp only [w, hg0, sub_self]
-  have hwd : deriv w = deriv (g : ℝ → ℝ) := deriv_sub_const_fun t
   have hwphase : ∀ᶠ x in 𝓝 (0 : ℝ), d * (Real.cosh (w x) - 1) +
       Real.sinh (w x) - w x = x ^ 2 := by
     filter_upwards [hgphase] with x hx
-    dsimp only [phase] at hx
-    dsimp only [w]
-    have hhyper : lam * Real.sinh (g x) =
-        d * Real.cosh (g x - t) + Real.sinh (g x - t) := by
-      rw [show g x = t + (g x - t) by ring, Real.sinh_add]
-      rw [show t + (g x - t) - t = g x - t by ring]
-      linear_combination Real.cosh (g x - t) * hs + Real.sinh (g x - t) * hc
-    linear_combination hx - hhyper + hs
-  refine ⟨w, hw, hw0, ?_, hwphase, ?_, ?_⟩
+    rw [← hx]
+    exact (angerPhase_sub_saddle (y := g x) hc hs).symm
+  refine ⟨w, hg.sub analyticAt_const, by simp only [w, hg0, sub_self], ?_, hwphase, ?_, ?_⟩
   · simpa only [w, hpsecond_eq, d] using hgd.sub_const t
   · intro n
-    have hn := hcoeff n
-    dsimp only [a] at hn
-    rw [add_comm (n : ℂ) (1 / 2),
-      Gamma_add_nat_eq_pochhammer_mul_Gamma (by norm_num : 0 < (1 / 2 : ℂ).re)] at hn
-    have hne := pochhammer_ne_zero_of_re_pos (by norm_num : 0 < (1 / 2 : ℂ).re) n
-    have hn' : angerScaledB lam n = p.coeff (2 * n) / Real.sqrt 2 := by
-      apply mul_left_cancel₀ hne
-      calc
-        _ = C * (pochhammer (1 / 2) n * Complex.Gamma (1 / 2) * p.coeff (2 * n)) := hn
-        _ = pochhammer (1 / 2) n * (C * Complex.Gamma (1 / 2)) * p.coeff (2 * n) := by ring
-        _ = _ := by rw [hC]; push_cast; ring
+    have hn' : angerScaledB lam n = p.coeff (2 * n) / Real.sqrt 2 :=
+      eq_div_sqrt_two_of_pochhammer_mul_eq n hC (hcoeff n)
+    have hwd : deriv w = deriv (g : ℝ → ℝ) := deriv_sub_const_fun t
     rw [hn', hpc]
     simp only [iteratedDeriv_succ', hwd]
   · intro ε hε
-    apply (hFexp ε hε).congr_coeff
-    exact funext fun n => (hcoeff n).symm
+    exact (hFexp ε hε).congr_coeff fun n => (hcoeff n).symm
 
 /-- Asymptotic bound with the indicated comparison function: `(fun ν : ℂ => (π*ν/2)^(1/2:ℂ)*exp
 (ν*angerMu lam)*angerA (-ν) (lam*ν)-∑ k ∈ Finset.range N, pochhammer (1/2) k*angerScaledB lam k/ν^k)
 =O[sector (π/2-δ)] (fun ν : ℂ => ν^(-(N:ℤ)))`. -/
 @[dlmf 11.11.E11]
 theorem angerA_scaled_saddle {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) {δ : ℝ} (hδ : 0 < δ)
-    (hδπ : δ < π/2) (N : ℕ) :
+    (hδπ : δ < π / 2) (N : ℕ) :
     (fun ν : ℂ => (π*ν/2)^(1/2:ℂ)*exp (ν*angerMu lam)*angerA (-ν) (lam*ν)-∑ k ∈ Finset.range N,
-        pochhammer (1/2) k*angerScaledB lam k/ν^k) =O[sector (π/2-δ)]
-            (fun ν : ℂ => ν^(-(N:ℤ))) := by
+        pochhammer (1 / 2) k * angerScaledB lam k / ν ^ k) =O[sector (π / 2 - δ)]
+            (fun ν : ℂ => ν ^ (-(N:ℤ))) := by
   obtain ⟨w, _, _, _, _, _, hFexp⟩ := exists_analytic_chart_angerScaledB h0 h1
   have hangle : sector (π / 2 - δ) ≤ sectorAtTop (Real.sin δ) := by
     apply inf_le_inf le_rfl
@@ -358,9 +403,9 @@ theorem angerA_scaled_saddle {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) {δ : ℝ
 angerScaledB lam 2 = (4+300*lam^2+81*lam^4:ℂ)/(864*(1-lam^2:ℂ)^(13/4:ℂ))`. -/
 @[dlmf 11.11.E13]
 theorem angerScaledB_initial {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
-    angerScaledB lam 0 = (1-lam^2:ℂ)^(-1/4:ℂ) ∧ angerScaledB lam 1 =
-        (2+3*lam^2:ℂ)/(12*(1-lam^2:ℂ)^(7/4:ℂ)) ∧ angerScaledB lam 2 =
-        (4+300*lam^2+81*lam^4:ℂ)/(864*(1-lam^2:ℂ)^(13/4:ℂ)) := by
+    angerScaledB lam 0 = (1 - lam ^ 2:ℂ) ^ (-1 / 4:ℂ) ∧ angerScaledB lam 1 =
+        (2 + 3 * lam ^ 2:ℂ) / (12 * (1 - lam ^ 2:ℂ) ^ (7 / 4:ℂ)) ∧ angerScaledB lam 2 =
+        (4 + 300 * lam ^ 2 + 81 * lam ^ 4:ℂ) / (864 * (1 - lam ^ 2:ℂ) ^ (13 / 4:ℂ)) := by
   obtain ⟨w, hwan, hw0, hwd, hwphase, hcoeff, _⟩ := exists_analytic_chart_angerScaledB h0 h1
   let d := Real.sqrt (1 - lam ^ 2)
   let h := 1 / Real.sqrt (d / 2)

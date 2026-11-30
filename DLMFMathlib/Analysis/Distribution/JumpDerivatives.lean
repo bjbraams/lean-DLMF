@@ -6,11 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Distribution.Distribution
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
 import DLMFMathlib.Analysis.Integral.ImproperDerivatives
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Distributional derivatives across a jump

@@ -7,18 +7,17 @@ module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Algebra.Group.ForwardDiff
 
 /-!
 # Alternating differences of oscillation arches and zeros
 
-Andrews, Askey and Roy, *Special Functions*, Theorem 4.15.1, pp. 229–230
-(synopsis AAR-4.14.1–4.16.4). The highest derivative need only exist;
+Andrews, Askey and Roy, *Special Functions*, Theorem 4.15.1, pp. 229–230. The highest derivative
+need only exist;
 no extra continuity of that derivative is imposed.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Set MeasureTheory
 namespace ODE
 
@@ -127,7 +126,7 @@ theorem finite_zero_offset_forwardDifferences_pos {U : Set ℝ}
   sorry
 
 /-- Sturm's strict comparison before the first zero for matching nonzero initial data.
-Andrews–Askey–Roy, Theorem 4.14.2 (synopsis AAR-4.14.1–4.16.4).
+Andrews–Askey–Roy, Theorem 4.14.2.
 A zero at the initial endpoint is permitted, but is not counted as the first later zero. -/
 theorem abs_solution_lt_of_potential_lt {a b : ℝ} (hab : a < b)
     {q₁ q₂ u₁ u₂ : ℝ → ℝ} (hq₁ : ContinuousOn q₁ (Ioo a b))

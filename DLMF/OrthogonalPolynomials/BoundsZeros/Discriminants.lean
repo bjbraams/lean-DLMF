@@ -6,6 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.BoundsZeros.PointwiseAndZeroBounds
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevIdentities
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Discriminants of classical orthogonal polynomials
@@ -15,7 +23,8 @@ in terms of the root lists of the polynomials (`rootDiscriminant`, DLMF 18.2.20)
 
 ## Main definitions
 
-* `lagPoly`, `hP`: the Laguerre and Hermite polynomials as elements of `ℂ[X]`.
+* `laguerrePolynomial`, `hermitePolynomial`: the Laguerre and Hermite polynomials as elements of
+`ℂ[X]`.
 * `laguerreRootProd`, `hermiteRootProd`: the products of `L_m^{(α)}` (resp. `H_m`) over the
   zeros of `L_{m+1}^{(α)}` (resp. `H_{m+1}`).
 
@@ -24,7 +33,8 @@ in terms of the root lists of the polynomials (`rootDiscriminant`, DLMF 18.2.20)
 * `jacobi_discriminant`: the Jacobi discriminant (DLMF 18.16.19), from the AAR form.
 * `laguerrePolynomialL_discriminant`: the Laguerre discriminant (DLMF 18.16.20).
 * `hermitePolynomialH_discriminant`: the Hermite discriminant (DLMF 18.16.21).
-* `lagPoly_eq_nodal`, `hP_eq_nodal`: `L_n^{(α)}` and `H_n` as leading coefficient times the
+* `laguerrePolynomial_eq_nodal`, `hermitePolynomial_eq_nodal`: `L_n^{(α)}` and `H_n` as leading
+coefficient times the
   product over their real zeros.
 
 ## Implementation notes
@@ -96,10 +106,10 @@ theorem jacobiDisc_factor {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) {m k : �
   push_cast
   field_simp
 
-/-- Formula under the stated hypotheses:
-`rootDiscriminant ((pochhammer (n + α + β + 1) n).re / (2 ^ n * n.factorial)) x = (2 : ℝ)⁻¹ ^ (n *
-(n - 1)) * ∏ j ∈ Finset.Icc 1 n, (j : ℝ) ^ ((j : ℤ) - 2 * n + 2) * (j + α) ^ (j - 1) * (j + β) ^ (j
-- 1) * (n + j + α + β) ^ (n - j)`. -/
+/-- The discriminant of the Jacobi polynomial, for `α, β > -1` and `n > 0`, in terms of a complete
+list of its distinct zeros (DLMF 18.16.19): `rootDiscriminant ((pochhammer (n + α + β + 1) n).re
+/ (2 ^ n * n.factorial)) x = (2 : ℝ)⁻¹ ^ (n * (n - 1)) * ∏ j ∈ Finset.Icc 1 n, (j : ℝ) ^ ((j :
+ℤ) - 2 * n + 2) * (j + α) ^ (j - 1) * (j + β) ^ (j - 1) * (n + j + α + β) ^ (n - j)`. -/
 @[dlmf 18.16.E19]
 theorem jacobi_discriminant {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) {n : ℕ} (hn : 0 < n)
     (x : Fin n → ℝ) (hinj : Function.Injective x) (hroot : ∀ i, jacobiPolynomialP α β n (x i) = 0) :
@@ -153,32 +163,47 @@ first-order recursion from the three-term recurrence, and `x L_{m+1}'(x) = -(m+�
 the zeros, with `L_{m+1}(0) = (α+1)_{m+1}/(m+1)!`, expresses the discriminant through
 `laguerreRootProd`. -/
 
-namespace LagDisc
+namespace LaguerreDiscriminant
 
-open Polynomial Finset JacobiDisc DLMF.Confluent
+open Polynomial Finset JacobiDiscriminant DLMF.Confluent
 
 /-- Coefficient of `x^j` in `L_n^{(a)}`. -/
 @[expose]
-def lcoef (a : ℂ) (n j : ℕ) : ℂ := pochhammer (a + 1) n / n ! * kummerMCoeff (-(n : ℂ)) (a + 1) j
+def laguerreCoefficient (a : ℂ) (n j : ℕ) : ℂ := pochhammer (a + 1) n / n ! *
+    kummerMCoeff (-(n : ℂ)) (a + 1) j
+
+/-- `laguerreCoefficient` unfolds to its defining formula. -/
+theorem laguerreCoefficient_def (a : ℂ) (n j : ℕ) :
+    laguerreCoefficient a n j =
+      pochhammer (a + 1) n / n ! * kummerMCoeff (-(n : ℂ)) (a + 1) j := rfl
 
 /-- The Laguerre polynomial as an element of `ℂ[X]`. -/
 @[expose]
-def lagPoly (a : ℂ) (n : ℕ) : ℂ[X] := ∑ j ∈ range (n + 1), C (lcoef a n j) * X ^ j
+def laguerrePolynomial (a : ℂ) (n : ℕ) : ℂ[X] := ∑ j ∈ range (n + 1),
+    C (laguerreCoefficient a n j) * X ^ j
+
+/-- `laguerrePolynomial` unfolds to its defining formula. -/
+theorem laguerrePolynomial_def (a : ℂ) (n : ℕ) :
+    laguerrePolynomial a n = ∑ j ∈ range (n + 1), C (laguerreCoefficient a n j) * X ^ j := rfl
 
 /-- The leading coefficient `(-1)^n / n!`. -/
 @[expose]
 def laguerreLeadingCoeff (n : ℕ) : ℂ := (-1) ^ n / n !
 
-/-- `lagPoly a n` evaluates to `L_n^{(a)}`. -/
-theorem eval_lagPoly (a : ℂ) (n : ℕ) (x : ℂ) : (lagPoly a n).eval x =
+/-- `laguerreLeadingCoeff` unfolds to its defining formula. -/
+theorem laguerreLeadingCoeff_def (n : ℕ) :
+    laguerreLeadingCoeff n = (-1) ^ n / n ! := rfl
+
+/-- `laguerrePolynomial a n` evaluates to `L_n^{(a)}`. -/
+theorem eval_laguerrePolynomial (a : ℂ) (n : ℕ) (x : ℂ) : (laguerrePolynomial a n).eval x =
     laguerrePolynomialL a n x := by
   rw [laguerrePolynomialL_eq_sum_coeff]
-  simp [lagPoly, eval_finsetSum, lcoef]
+  simp [laguerrePolynomial, eval_finsetSum, laguerreCoefficient]
 
-/-- The coefficients of `lagPoly a n`. -/
-theorem coeff_lagPoly (a : ℂ) (n k : ℕ) :
-    (lagPoly a n).coeff k = if k < n + 1 then lcoef a n k else 0 := by
-  simp only [lagPoly, finsetSum_coeff, coeff_C_mul_X_pow]
+/-- The coefficients of `laguerrePolynomial a n`. -/
+theorem coeff_laguerrePolynomial (a : ℂ) (n k : ℕ) :
+    (laguerrePolynomial a n).coeff k = if k < n + 1 then laguerreCoefficient a n k else 0 := by
+  simp only [laguerrePolynomial, finsetSum_coeff, coeff_C_mul_X_pow]
   rw [Finset.sum_ite_eq]
   simp
 
@@ -186,13 +211,15 @@ variable {α : ℝ}
 
 /-- For `α > -1`, `(α+1)_n ≠ 0`. -/
 theorem pochhammer_ne_zero' (hα : -1 < α) (n : ℕ) : pochhammer ((α : ℂ) + 1) n ≠ 0 :=
-  pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; linarith)) _
+  pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; linarith)) _
 
 /-- The leading coefficient of `L_n^{(α)}` is `(-1)ⁿ/n!`. -/
-theorem lcoef_self (hα : -1 < α) (n : ℕ) : lcoef α n n = laguerreLeadingCoeff n := by
+theorem laguerreCoefficient_self (hα : -1 < α) (n : ℕ) : laguerreCoefficient α n n =
+    laguerreLeadingCoeff n := by
   have hp := pochhammer_ne_zero' hα n
   have hf : (n ! : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
-  rw [lcoef, kummerMCoeff, pochhammer_neg_coe_nat, Nat.descFactorial_self, laguerreLeadingCoeff]
+  rw [laguerreCoefficient, kummerMCoeff, pochhammer_neg_coe_nat, Nat.descFactorial_self,
+      laguerreLeadingCoeff]
   field_simp
 
 /-- `(-1)ⁿ/n! ≠ 0`. -/
@@ -200,77 +227,88 @@ theorem laguerreLeadingCoeff_ne_zero (n : ℕ) : laguerreLeadingCoeff n ≠ 0 :=
   unfold laguerreLeadingCoeff
   exact div_ne_zero (pow_ne_zero _ (by norm_num)) (by exact_mod_cast n.factorial_ne_zero)
 
-/-- For `α > -1`, `lagPoly α n` has degree `n`. -/
-theorem natDegree_lagPoly (hα : -1 < α) (n : ℕ) : (lagPoly α n).natDegree = n := by
+/-- For `α > -1`, `laguerrePolynomial α n` has degree `n`. -/
+theorem natDegree_laguerrePolynomial (hα : -1 < α) (n : ℕ) : (laguerrePolynomial α n).natDegree =
+    n := by
   refine natDegree_eq_of_le_of_coeff_ne_zero ?_ ?_
   · rw [natDegree_le_iff_coeff_eq_zero]
     intro N hN
-    rw [coeff_lagPoly]
+    rw [coeff_laguerrePolynomial]
     split_ifs with h
     · omega
     · rfl
-  · rw [coeff_lagPoly]
+  · rw [coeff_laguerrePolynomial]
     split_ifs with h
-    · rw [lcoef_self hα]; exact laguerreLeadingCoeff_ne_zero n
+    · rw [laguerreCoefficient_self hα]; exact laguerreLeadingCoeff_ne_zero n
     · omega
 
-/-- For `α > -1`, the leading coefficient of `lagPoly α n` is `(-1)ⁿ/n!`. -/
-theorem leadingCoeff_lagPoly (hα : -1 < α) (n : ℕ) : (lagPoly α n).leadingCoeff =
+/-- For `α > -1`, the leading coefficient of `laguerrePolynomial α n` is `(-1)ⁿ/n!`. -/
+theorem leadingCoeff_laguerrePolynomial (hα : -1 <
+    α) (n : ℕ) : (laguerrePolynomial α n).leadingCoeff =
     laguerreLeadingCoeff n := by
-  rw [leadingCoeff, natDegree_lagPoly hα, coeff_lagPoly]
+  rw [leadingCoeff, natDegree_laguerrePolynomial hα, coeff_laguerrePolynomial]
   split_ifs with h
-  · exact lcoef_self hα n
+  · exact laguerreCoefficient_self hα n
   · omega
 
-/-- For `α > -1`, `lagPoly α n ≠ 0`. -/
-theorem lagPoly_ne_zero (hα : -1 < α) (n : ℕ) : lagPoly α n ≠ 0 := by
+/-- For `α > -1`, `laguerrePolynomial α n ≠ 0`. -/
+theorem laguerrePolynomial_ne_zero (hα : -1 < α) (n : ℕ) : laguerrePolynomial α n ≠ 0 := by
   intro h
-  have := leadingCoeff_lagPoly hα n
+  have := leadingCoeff_laguerrePolynomial hα n
   rw [h, leadingCoeff_zero] at this
   exact laguerreLeadingCoeff_ne_zero n this.symm
 
 /-- If `x` lists `n` distinct real zeros of `L_n^{(α)}`, they are all its complex roots. -/
-theorem roots_lagPoly_eq (hα : -1 < α) {n : ℕ} (x : Fin n → ℝ)
+theorem roots_laguerrePolynomial_eq (hα : -1 < α) {n : ℕ} (x : Fin n → ℝ)
     (hroot : ∀ i, laguerrePolynomialL α n (x i) = 0) (hinj : Function.Injective x) :
-    (lagPoly α n).roots = (univ.val.map fun i => (x i : ℂ)) := by
-  have hne := lagPoly_ne_zero hα n
+    (laguerrePolynomial α n).roots = (univ.val.map fun i => (x i : ℂ)) := by
+  have hne := laguerrePolynomial_ne_zero hα n
   have hnd : (univ.val.map fun i => (x i : ℂ)).Nodup :=
     Multiset.Nodup.map (fun i j h => hinj (by exact_mod_cast h)) univ.nodup
-  have hle : (univ.val.map fun i => (x i : ℂ)) ≤ (lagPoly α n).roots := by
+  have hle : (univ.val.map fun i => (x i : ℂ)) ≤ (laguerrePolynomial α n).roots := by
     rw [Multiset.le_iff_subset hnd]
     intro y hy
     obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp hy
-    rw [mem_roots hne, IsRoot, eval_lagPoly]
+    rw [mem_roots hne, IsRoot, eval_laguerrePolynomial]
     exact hroot i
   refine (Multiset.eq_of_le_of_card_le hle ?_).symm
-  rw [IsAlgClosed.card_roots_eq_natDegree, natDegree_lagPoly hα, Multiset.card_map,
+  rw [IsAlgClosed.card_roots_eq_natDegree, natDegree_laguerrePolynomial hα, Multiset.card_map,
     card_val, card_univ, Fintype.card_fin]
 
 /-- `L_n^{(α)} = (-1)ⁿ/n! ∏ (X - xᵢ)` over its `n` distinct real zeros. -/
-theorem lagPoly_eq_nodal (hα : -1 < α) {n : ℕ} (x : Fin n → ℝ)
+theorem laguerrePolynomial_eq_nodal (hα : -1 < α) {n : ℕ} (x : Fin n → ℝ)
     (hroot : ∀ i, laguerrePolynomialL α n (x i) = 0) (hinj : Function.Injective x) :
-    lagPoly α n = C (laguerreLeadingCoeff n) * Lagrange.nodal univ fun i => (x i : ℂ) := by
+    laguerrePolynomial α n = C (laguerreLeadingCoeff n) * Lagrange.nodal univ fun i => (x i : ℂ) :=
+        by
   conv_lhs => rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C
-    (IsAlgClosed.card_roots_eq_natDegree (k := ℂ) (p := lagPoly α n))]
-  rw [leadingCoeff_lagPoly hα, roots_lagPoly_eq hα x hroot hinj, Multiset.map_map]
+    (IsAlgClosed.card_roots_eq_natDegree (k := ℂ) (p := laguerrePolynomial α n))]
+  rw [leadingCoeff_laguerrePolynomial hα, roots_laguerrePolynomial_eq hα x hroot hinj,
+      Multiset.map_map]
   rfl
 /-- `∏ L_m(y)` over the zeros `y` of `L_{m+1}`. -/
 @[expose]
 def laguerreRootProd (a : ℂ) (m : ℕ) : ℂ :=
-    ((lagPoly a (m + 1)).roots.map fun y => (lagPoly a m).eval y).prod
+    ((laguerrePolynomial a (m + 1)).roots.map fun y => (laguerrePolynomial a m).eval y).prod
+
+/-- `laguerreRootProd` unfolds to its defining formula. -/
+theorem laguerreRootProd_def (a : ℂ) (m : ℕ) :
+    laguerreRootProd a m =
+      ((laguerrePolynomial a (m + 1)).roots.map fun y => (laguerrePolynomial a m).eval y).prod :=
+  rfl
 
 /-- `laguerreRootProd a 0 = 1`. -/
 theorem laguerreRootProd_zero (a : ℂ) : laguerreRootProd a 0 = 1 := by
-  simp [laguerreRootProd, lagPoly, lcoef, pochhammer_zero, kummerMCoeff]
+  simp [laguerreRootProd, laguerrePolynomial, laguerreCoefficient, pochhammer_zero, kummerMCoeff]
 
 /-- At a zero of `L_{m+1}^{(α)}` the three-term recurrence gives
 `L_{m+2}^{(α)} = -(m+α+1)/(m+2) L_m^{(α)}`. -/
-theorem eval_lagPoly_two_of_root (hα : -1 < α) (m : ℕ) {y : ℂ}
-    (hy : (lagPoly α (m + 1)).eval y = 0) :
-    (lagPoly α (m + 2)).eval y = -((m : ℂ) + α + 1) / (m + 2) * (lagPoly α m).eval y := by
+theorem eval_laguerrePolynomial_two_of_root (hα : -1 < α) (m : ℕ) {y : ℂ}
+    (hy : (laguerrePolynomial α (m + 1)).eval y = 0) :
+    (laguerrePolynomial α (m + 2)).eval y = -((m : ℂ) + α + 1) / (m + 2) *
+        (laguerrePolynomial α m).eval y := by
   have hα' : -1 < (α : ℂ).re := by simpa using hα
-  rw [eval_lagPoly] at hy ⊢
-  rw [eval_lagPoly]
+  rw [eval_laguerrePolynomial] at hy ⊢
+  rw [eval_laguerrePolynomial]
   have h := laguerrePolynomialL_recurrence hα' m y
   rw [hy] at h
   have h2 : (m + 2 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (m + 1)
@@ -281,16 +319,20 @@ theorem eval_lagPoly_two_of_root (hα : -1 < α) (m : ℕ) {y : ℂ}
 theorem laguerreRootProd_succ (hα : -1 < α) (m : ℕ) :
     laguerreRootProd α (m + 1) = (-1) ^ (m + 1) * ((m : ℂ) + 1 + α) ^ (m + 1) / ((m + 1) ! : ℂ) *
         laguerreRootProd α m := by
-  have key := lc_pow_mul_prod_roots_eval (lagPoly α (m + 2)) (lagPoly α (m + 1))
-  rw [natDegree_lagPoly hα, natDegree_lagPoly hα, leadingCoeff_lagPoly hα,
-    leadingCoeff_lagPoly hα] at key
-  have hne := lagPoly_ne_zero hα (m + 1)
-  have hmap : ((lagPoly α (m + 1)).roots.map fun y => (lagPoly α (m + 2)).eval y) =
-      ((lagPoly α (m + 1)).roots.map fun y =>
-        (-((m : ℂ) + α + 1) / (m + 2)) * (lagPoly α m).eval y) := by
+  have key := lc_pow_mul_prod_roots_eval (laguerrePolynomial α (m + 2)) (laguerrePolynomial α (m +
+      1))
+  rw [natDegree_laguerrePolynomial hα, natDegree_laguerrePolynomial hα,
+      leadingCoeff_laguerrePolynomial hα,
+    leadingCoeff_laguerrePolynomial hα] at key
+  have hne := laguerrePolynomial_ne_zero hα (m + 1)
+  have hmap : ((laguerrePolynomial α (m + 1)).roots.map fun y =>
+      (laguerrePolynomial α (m + 2)).eval y) =
+      ((laguerrePolynomial α (m + 1)).roots.map fun y =>
+        (-((m : ℂ) + α + 1) / (m + 2)) * (laguerrePolynomial α m).eval y) := by
     refine Multiset.map_congr rfl fun y hy => ?_
-    exact eval_lagPoly_two_of_root hα m ((mem_roots hne).mp hy)
-  rw [hmap, prod_map_const_mul, IsAlgClosed.card_roots_eq_natDegree, natDegree_lagPoly hα] at key
+    exact eval_laguerrePolynomial_two_of_root hα m ((mem_roots hne).mp hy)
+  rw [hmap, prod_map_const_mul, IsAlgClosed.card_roots_eq_natDegree,
+      natDegree_laguerrePolynomial hα] at key
   change laguerreLeadingCoeff (m + 2) ^ (m + 1) * laguerreRootProd α (m + 1) = _ *
       (_ * laguerreRootProd α m) at key
   have he : Even ((m + 2) * (m + 1)) := by
@@ -333,12 +375,12 @@ theorem disc_eq (hα : -1 < α) (m : ℕ) (x : Fin (m + 1) → ℝ)
   have hα' : -1 < (α : ℂ).re := by simpa using hα
   set xc : Fin (m + 1) → ℂ := fun i => (x i : ℂ) with hxc
   set K := laguerreLeadingCoeff (m + 1) with hK
-  have hnodal := lagPoly_eq_nodal hα x hroot hinj
+  have hnodal := laguerrePolynomial_eq_nodal hα x hroot hinj
   have hder : ∀ i, deriv (laguerrePolynomialL α (m + 1)) (xc i) =
       K * ∏ j ∈ univ.erase i, (xc i - xc j) := by
     intro i
-    have hfun : laguerrePolynomialL α (m + 1) = fun z => (lagPoly α (m + 1)).eval z :=
-      funext fun z => (eval_lagPoly _ _ z).symm
+    have hfun : laguerrePolynomialL α (m + 1) = fun z => (laguerrePolynomial α (m + 1)).eval z :=
+      funext fun z => (eval_laguerrePolynomial _ _ z).symm
     rw [hfun, Polynomial.deriv, hnodal, derivative_C_mul, eval_mul, eval_C,
       Lagrange.eval_nodal_derivative_eval_node_eq (mem_univ i), Lagrange.eval_nodal]
   have hrel : ∀ i, xc i * (K * ∏ j ∈ univ.erase i, (xc i - xc j)) =
@@ -352,12 +394,12 @@ theorem disc_eq (hα : -1 < α) (m : ℕ) (x : Fin (m + 1) → ℝ)
   simp only [prod_mul_distrib, prod_const, card_univ, Fintype.card_fin] at hprod
   have hSS : ∏ i, laguerrePolynomialL α m (xc i) = laguerreRootProd α m := by
     unfold laguerreRootProd
-    rw [roots_lagPoly_eq hα x hroot hinj, Multiset.map_map]
-    simp only [Function.comp_def, eval_lagPoly]
+    rw [roots_laguerrePolynomial_eq hα x hroot hinj, Multiset.map_map]
+    simp only [Function.comp_def, eval_laguerrePolynomial]
     rfl
   have h0 : K * ∏ i, (0 - xc i) = pochhammer ((α : ℂ) + 1) (m + 1) / (m + 1)! := by
     have := congrArg (fun p => p.eval 0) hnodal
-    simp only [eval_mul, eval_C, Lagrange.eval_nodal, eval_lagPoly] at this
+    simp only [eval_mul, eval_C, Lagrange.eval_nodal, eval_laguerrePolynomial] at this
     rw [← this, laguerrePolynomialL_at_zero]
   have hneg : ∏ i, (0 - xc i) = (-1) ^ (m + 1) * ∏ i, xc i := by
     have hc : ∏ _i : Fin (m + 1), (-1 : ℂ) = (-1) ^ (m + 1) := by simp
@@ -489,17 +531,18 @@ theorem disc_closed (hα : -1 < α) (m : ℕ) (x : Fin (m + 1) → ℝ)
   rw [h3]
   field_simp
 
-end LagDisc
+end LaguerreDiscriminant
 
-/-- Formula under the stated hypotheses: `rootDiscriminant ((-1 : ℝ) ^ n / n.factorial) x = ∏ j ∈
-Finset.Icc 1 n, (j : ℝ) ^ ((j : ℤ) - 2 * n + 2) * (j + α) ^ (j - 1)`. -/
+/-- The discriminant of the Laguerre polynomial, for `α > -1` and `n > 0`, in terms of a complete
+list of its distinct zeros (DLMF 18.16.20): `rootDiscriminant ((-1 : ℝ) ^ n / n.factorial) x = ∏
+j ∈ Finset.Icc 1 n, (j : ℝ) ^ ((j : ℤ) - 2 * n + 2) * (j + α) ^ (j - 1)`. -/
 @[dlmf 18.16.E20]
 theorem laguerrePolynomialL_discriminant {α : ℝ} (hα : -1 < α) {n : ℕ} (hn : 0 < n)
     (x : Fin n → ℝ) (hinj : Function.Injective x) (hroot : ∀ i, laguerrePolynomialL α n (x i) = 0) :
     rootDiscriminant ((-1 : ℝ) ^ n / n.factorial) x =
       ∏ j ∈ Finset.Icc 1 n, (j : ℝ) ^ ((j : ℤ) - 2 * n + 2) * (j + α) ^ (j - 1) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn.ne'
-  have hC := LagDisc.disc_closed hα m x hroot hinj
+  have hC := LaguerreDiscriminant.disc_closed hα m x hroot hinj
   have hL : (∏ i : Fin (m + 1), ∏ j : Fin (m + 1),
       if i.val < j.val then ((x i - x j : ℝ) : ℂ) ^ 2 else (1 : ℂ)) =
       ((∏ i : Fin (m + 1), ∏ j : Fin (m + 1),
@@ -507,7 +550,7 @@ theorem laguerrePolynomialL_discriminant {α : ℝ} (hα : -1 < α) {n : ℕ} (h
     push_cast
     refine Finset.prod_congr rfl fun i _ => Finset.prod_congr rfl fun j _ => ?_
     split_ifs <;> simp
-  rw [hL, LagDisc.laguerreLeadingCoeff] at hC
+  rw [hL, LaguerreDiscriminant.laguerreLeadingCoeff] at hC
   have hCR : ((-1 : ℝ) ^ (m + 1) / ((m + 1)! : ℝ)) ^ (2 * m) *
       (∏ i : Fin (m + 1), ∏ j : Fin (m + 1),
         if i.val < j.val then (x i - x j) ^ 2 else (1 : ℝ)) =
@@ -540,9 +583,9 @@ theorem laguerrePolynomialL_discriminant {α : ℝ} (hα : -1 < α) {n : ℕ} (h
 Schur's route again: `H_{m+2} = -2(m+1) H_m` at the zeros of `H_{m+1}` and
 `H_{m+1}' = 2(m+1) H_m`. -/
 
-namespace HerDisc
+namespace HermiteDiscriminant
 
-open Polynomial Finset JacobiDisc
+open Polynomial Finset JacobiDiscriminant
 
 /-- `H_n` has degree at most `n` and leading coefficient `2ⁿ`. -/
 theorem coeff_hermitePolynomialH_self (n : ℕ) :
@@ -569,95 +612,113 @@ theorem coeff_hermitePolynomialH_self (n : ℕ) :
 
 /-- The Hermite polynomial over `ℂ`. -/
 @[expose]
-def hP (n : ℕ) : ℂ[X] := (hermitePolynomialH n).map (Int.castRingHom ℂ)
+def hermitePolynomial (n : ℕ) : ℂ[X] := (hermitePolynomialH n).map (Int.castRingHom ℂ)
+
+/-- `hermitePolynomial` unfolds to its defining formula. -/
+theorem hermitePolynomial_def (n : ℕ) :
+    hermitePolynomial n = (hermitePolynomialH n).map (Int.castRingHom ℂ) := rfl
 
 /-- The complex Hermite polynomial `H_n` has degree `n`. -/
-theorem natDegree_hP (n : ℕ) : (hP n).natDegree = n := by
+theorem natDegree_hermitePolynomial (n : ℕ) : (hermitePolynomial n).natDegree = n := by
   obtain ⟨hd, hc⟩ := coeff_hermitePolynomialH_self n
   have hne : (hermitePolynomialH n).natDegree = n :=
     natDegree_eq_of_le_of_coeff_ne_zero hd (by rw [hc]; positivity)
-  rw [hP, natDegree_map_eq_of_injective (RingHom.injective_int _), hne]
+  rw [hermitePolynomial, natDegree_map_eq_of_injective (RingHom.injective_int _), hne]
 
 /-- The leading coefficient of `H_n` is `2ⁿ`. -/
-theorem leadingCoeff_hP (n : ℕ) : (hP n).leadingCoeff = 2 ^ n := by
-  rw [leadingCoeff, natDegree_hP, hP, coeff_map, (coeff_hermitePolynomialH_self n).2]
+theorem leadingCoeff_hermitePolynomial (n : ℕ) : (hermitePolynomial n).leadingCoeff = 2 ^ n := by
+  rw [leadingCoeff, natDegree_hermitePolynomial, hermitePolynomial, coeff_map,
+      (coeff_hermitePolynomialH_self n).2]
   simp
 
 /-- The complex Hermite polynomial is nonzero. -/
-theorem hP_ne_zero (n : ℕ) : hP n ≠ 0 := by
+theorem hermitePolynomial_ne_zero (n : ℕ) : hermitePolynomial n ≠ 0 := by
   intro h
-  have := leadingCoeff_hP n
+  have := leadingCoeff_hermitePolynomial n
   rw [h, leadingCoeff_zero] at this
   exact (pow_ne_zero n two_ne_zero) this.symm
 
 /-- At a real point the complex Hermite polynomial takes the real value of `H_n`. -/
-theorem eval_hP_ofReal (n : ℕ) (r : ℝ) :
-    (hP n).eval (r : ℂ) = ((aeval r (hermitePolynomialH n) : ℝ) : ℂ) := by
-  rw [hP, eval_map, aeval_def]
+theorem eval_hermitePolynomial_ofReal (n : ℕ) (r : ℝ) :
+    (hermitePolynomial n).eval (r : ℂ) = ((aeval r (hermitePolynomialH n) : ℝ) : ℂ) := by
+  rw [hermitePolynomial, eval_map, aeval_def]
   have h := Polynomial.hom_eval₂ (hermitePolynomialH n) (algebraMap ℤ ℝ) Complex.ofRealHom r
   rw [show Complex.ofRealHom.comp (algebraMap ℤ ℝ) = Int.castRingHom ℂ from
     RingHom.ext_int _ _] at h
   exact h.symm
 
 /-- The Hermite recurrence `H_{n+2} = 2X H_{n+1} - 2(n+1) H_n`. -/
-theorem hP_recurrence (n : ℕ) :
-    hP (n + 2) = 2 * X * hP (n + 1) - C (2 * (n + 1) : ℂ) * hP n := by
-  simp only [hP, hermitePolynomialH_recurrence, Polynomial.map_sub, Polynomial.map_mul,
+theorem hermitePolynomial_recurrence (n : ℕ) :
+    hermitePolynomial (n + 2) = 2 * X * hermitePolynomial (n + 1) - C (2 * (n + 1) : ℂ) *
+        hermitePolynomial n := by
+  simp only [hermitePolynomial, hermitePolynomialH_recurrence, Polynomial.map_sub,
+      Polynomial.map_mul,
     Polynomial.map_ofNat, map_X, map_C]
   simp
 
 /-- `H_{n+1}' = 2(n+1) H_n`. -/
-theorem derivative_hP (n : ℕ) : derivative (hP (n + 1)) = C (2 * (n + 1) : ℂ) * hP n := by
-  simp only [hP, derivative_map, hermitePolynomialH_derivative, Polynomial.map_mul, map_C]
+theorem derivative_hermitePolynomial (n : ℕ) : derivative (hermitePolynomial (n + 1)) =
+    C (2 * (n + 1) : ℂ) * hermitePolynomial n := by
+  simp only [hermitePolynomial, derivative_map, hermitePolynomialH_derivative, Polynomial.map_mul,
+      map_C]
   simp
 
 /-- If `x` lists `n` distinct real zeros of `H_n`, they are all its complex roots. -/
-theorem roots_hP_eq {n : ℕ} (x : Fin n → ℝ)
+theorem roots_hermitePolynomial_eq {n : ℕ} (x : Fin n → ℝ)
     (hroot : ∀ i, (aeval (x i) (hermitePolynomialH n) : ℝ) = 0) (hinj : Function.Injective x) :
-    (hP n).roots = (univ.val.map fun i => (x i : ℂ)) := by
-  have hne := hP_ne_zero n
+    (hermitePolynomial n).roots = (univ.val.map fun i => (x i : ℂ)) := by
+  have hne := hermitePolynomial_ne_zero n
   have hnd : (univ.val.map fun i => (x i : ℂ)).Nodup :=
     Multiset.Nodup.map (fun i j h => hinj (by exact_mod_cast h)) univ.nodup
-  have hle : (univ.val.map fun i => (x i : ℂ)) ≤ (hP n).roots := by
+  have hle : (univ.val.map fun i => (x i : ℂ)) ≤ (hermitePolynomial n).roots := by
     rw [Multiset.le_iff_subset hnd]
     intro y hy
     obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp hy
-    rw [mem_roots hne, IsRoot, eval_hP_ofReal, hroot i, Complex.ofReal_zero]
+    rw [mem_roots hne, IsRoot, eval_hermitePolynomial_ofReal, hroot i, Complex.ofReal_zero]
   refine (Multiset.eq_of_le_of_card_le hle ?_).symm
-  rw [IsAlgClosed.card_roots_eq_natDegree, natDegree_hP, Multiset.card_map,
+  rw [IsAlgClosed.card_roots_eq_natDegree, natDegree_hermitePolynomial, Multiset.card_map,
     card_val, card_univ, Fintype.card_fin]
 
 /-- `H_n = 2ⁿ ∏ (X - xᵢ)` over its `n` distinct real zeros. -/
-theorem hP_eq_nodal {n : ℕ} (x : Fin n → ℝ)
+theorem hermitePolynomial_eq_nodal {n : ℕ} (x : Fin n → ℝ)
     (hroot : ∀ i, (aeval (x i) (hermitePolynomialH n) : ℝ) = 0) (hinj : Function.Injective x) :
-    hP n = C (2 ^ n) * Lagrange.nodal univ fun i => (x i : ℂ) := by
+    hermitePolynomial n = C (2 ^ n) * Lagrange.nodal univ fun i => (x i : ℂ) := by
   conv_lhs => rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C
-    (IsAlgClosed.card_roots_eq_natDegree (k := ℂ) (p := hP n))]
-  rw [leadingCoeff_hP, roots_hP_eq x hroot hinj, Multiset.map_map]
+    (IsAlgClosed.card_roots_eq_natDegree (k := ℂ) (p := hermitePolynomial n))]
+  rw [leadingCoeff_hermitePolynomial, roots_hermitePolynomial_eq x hroot hinj, Multiset.map_map]
   rfl
 
 /-- `∏ H_m(y)` over the zeros `y` of `H_{m+1}`. -/
 @[expose]
-def hermiteRootProd (m : ℕ) : ℂ := ((hP (m + 1)).roots.map fun y => (hP m).eval y).prod
+def hermiteRootProd (m : ℕ) : ℂ :=
+    ((hermitePolynomial (m + 1)).roots.map fun y => (hermitePolynomial m).eval y).prod
+
+/-- `hermiteRootProd` unfolds to its defining formula. -/
+theorem hermiteRootProd_def (m : ℕ) :
+    hermiteRootProd m =
+      ((hermitePolynomial (m + 1)).roots.map fun y => (hermitePolynomial m).eval y).prod := rfl
 
 /-- `hermiteRootProd 0 = 1`. -/
 theorem hermiteRootProd_zero : hermiteRootProd 0 = 1 := by
-  simp [hermiteRootProd, hP, hermitePolynomialH_zero]
+  simp [hermiteRootProd, hermitePolynomial, hermitePolynomialH_zero]
 
 /-- The recursion for the product of `H_m` over the zeros of `H_{m+1}`. -/
 theorem hermiteRootProd_succ (m : ℕ) : hermiteRootProd (m + 1) = (-(2 * ((m : ℂ) + 1))) ^ (m + 1) *
     hermiteRootProd m := by
-  have key := lc_pow_mul_prod_roots_eval (hP (m + 2)) (hP (m + 1))
-  rw [natDegree_hP, natDegree_hP, leadingCoeff_hP, leadingCoeff_hP] at key
-  have hne := hP_ne_zero (m + 1)
-  have hmap : ((hP (m + 1)).roots.map fun y => (hP (m + 2)).eval y) =
-      ((hP (m + 1)).roots.map fun y => (-(2 * ((m : ℂ) + 1))) * (hP m).eval y) := by
+  have key := lc_pow_mul_prod_roots_eval (hermitePolynomial (m + 2)) (hermitePolynomial (m + 1))
+  rw [natDegree_hermitePolynomial, natDegree_hermitePolynomial, leadingCoeff_hermitePolynomial,
+      leadingCoeff_hermitePolynomial] at key
+  have hne := hermitePolynomial_ne_zero (m + 1)
+  have hmap : ((hermitePolynomial (m + 1)).roots.map fun y => (hermitePolynomial (m + 2)).eval y) =
+      ((hermitePolynomial (m + 1)).roots.map fun y => (-(2 * ((m : ℂ) + 1))) *
+          (hermitePolynomial m).eval y) := by
     refine Multiset.map_congr rfl fun y hy => ?_
     have h0 := (mem_roots hne).mp hy
     rw [IsRoot] at h0
-    rw [hP_recurrence, eval_sub, eval_mul, h0, mul_zero, zero_sub, eval_mul, eval_C]
+    rw [hermitePolynomial_recurrence, eval_sub, eval_mul, h0, mul_zero, zero_sub, eval_mul, eval_C]
     ring
-  rw [hmap, prod_map_const_mul, IsAlgClosed.card_roots_eq_natDegree, natDegree_hP] at key
+  rw [hmap, prod_map_const_mul, IsAlgClosed.card_roots_eq_natDegree,
+      natDegree_hermitePolynomial] at key
   change ((2 : ℂ) ^ (m + 2)) ^ (m + 1) * hermiteRootProd (m + 1) = _ *
       (_ * hermiteRootProd m) at key
   have he : Even ((m + 2) * (m + 1)) := by
@@ -680,19 +741,19 @@ theorem disc_eq (m : ℕ) (x : Fin (m + 1) → ℝ)
       if i.val < j.val then ((x i - x j : ℝ) : ℂ) ^ 2 else 1) * (2 ^ (m + 1)) ^ (m + 1) =
       (-1) ^ (m + 1).choose 2 * (2 * ((m : ℂ) + 1)) ^ (m + 1) * hermiteRootProd m := by
   set xc : Fin (m + 1) → ℂ := fun i => (x i : ℂ) with hxc
-  have hnodal := hP_eq_nodal x hroot hinj
+  have hnodal := hermitePolynomial_eq_nodal x hroot hinj
   have hder : ∀ i, (2 : ℂ) ^ (m + 1) * ∏ j ∈ univ.erase i, (xc i - xc j) =
-      2 * ((m : ℂ) + 1) * (hP m).eval (xc i) := by
+      2 * ((m : ℂ) + 1) * (hermitePolynomial m).eval (xc i) := by
     intro i
     have h := congrArg (fun p => (derivative p).eval (xc i)) hnodal
-    rw [derivative_hP, derivative_C_mul, eval_mul, eval_mul, eval_C, eval_C,
+    rw [derivative_hermitePolynomial, derivative_C_mul, eval_mul, eval_mul, eval_C, eval_C,
       Lagrange.eval_nodal_derivative_eval_node_eq (mem_univ i), Lagrange.eval_nodal] at h
     rw [h]
   have hprod := congrArg (fun f : Fin (m + 1) → ℂ => ∏ i, f i) (funext hder)
   simp only [prod_mul_distrib, prod_const, card_univ, Fintype.card_fin] at hprod
-  have hSS : ∏ i, (hP m).eval (xc i) = hermiteRootProd m := by
+  have hSS : ∏ i, (hermitePolynomial m).eval (xc i) = hermiteRootProd m := by
     unfold hermiteRootProd
-    rw [roots_hP_eq x hroot hinj, Multiset.map_map]
+    rw [roots_hermitePolynomial_eq x hroot hinj, Multiset.map_map]
     rfl
   have hpair := prod_prod_erase_sub xc
   have hLHS : (∏ i : Fin (m + 1), ∏ j : Fin (m + 1),
@@ -761,10 +822,11 @@ theorem disc_closed (m : ℕ) (x : Fin (m + 1) → ℝ)
         rw [h2]
     _ = _ := by ring
 
-end HerDisc
+end HermiteDiscriminant
 
-/-- Formula under the stated hypotheses: `rootDiscriminant (2 ^ n) x = (2 : ℝ) ^ (3 * n * (n - 1)
-/ 2) * ∏ j ∈ Finset.Icc 1 n, (j : ℝ) ^ j`. -/
+/-- The discriminant of the Hermite polynomial, for `n > 0`, in terms of a complete list of its
+distinct zeros (DLMF 18.16.21): `rootDiscriminant (2 ^ n) x = (2 : ℝ) ^ (3 * n * (n - 1) / 2) *
+∏ j ∈ Finset.Icc 1 n, (j : ℝ) ^ j`. -/
 @[dlmf 18.16.E21]
 theorem hermitePolynomialH_discriminant {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (hinj : Function.Injective x)
@@ -772,7 +834,7 @@ theorem hermitePolynomialH_discriminant {n : ℕ} (hn : 0 < n) (x : Fin n → �
     rootDiscriminant (2 ^ n) x = (2 : ℝ) ^ (3 * n * (n - 1) / 2) *
       ∏ j ∈ Finset.Icc 1 n, (j : ℝ) ^ j := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn.ne'
-  have hC := HerDisc.disc_closed m x hroot hinj
+  have hC := HermiteDiscriminant.disc_closed m x hroot hinj
   have hL : (∏ i : Fin (m + 1), ∏ j : Fin (m + 1),
       if i.val < j.val then ((x i - x j : ℝ) : ℂ) ^ 2 else (1 : ℂ)) =
       ((∏ i : Fin (m + 1), ∏ j : Fin (m + 1),

@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-public import Mathlib.Analysis.Complex.OpenMapping
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+import Mathlib.Analysis.Complex.OpenMapping
 
 /-!
 # Surjectivity of the modular invariant
@@ -27,7 +29,7 @@ the fundamental domain `𝒟`, whose part below any horizontal line is compact).
   some `τ ∈ ℍ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open UpperHalfPlane Filter Topology EisensteinSeries
 open scoped MatrixGroups Modular
@@ -35,9 +37,10 @@ open scoped MatrixGroups Modular
 namespace ModularForm
 
 /-- Klein's complete invariant `J = E₄³/(E₄³ - E₆²)`, which is `j/1728` (DLMF §23.15(ii)). -/
-def kleinJ (τ : ℍ) : ℂ := E₄ τ ^ 3 / (E₄ τ ^ 3 - E₆ τ ^ 2)
+@[expose] def kleinJ (τ : ℍ) : ℂ := E₄ τ ^ 3 / (E₄ τ ^ 3 - E₆ τ ^ 2)
 
-/-- Nonvanishing under the stated hypotheses: `E₄ τ ^ 3 - E₆ τ ^ 2 ≠ 0`. -/
+/-- `E₄(τ)³ - E₆(τ)²` never vanishes on the upper half-plane, since it is a nonzero
+multiple of the discriminant. -/
 theorem E₄_cube_sub_E₆_sq_ne_zero (τ : ℍ) : E₄ τ ^ 3 - E₆ τ ^ 2 ≠ 0 := by
   have h := discriminant_ne_zero τ
   rw [discriminant_eq_E₄_cube_sub_E₆_sq] at h

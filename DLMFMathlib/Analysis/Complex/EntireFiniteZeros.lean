@@ -5,12 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.BorelCaratheodory
-public import Mathlib.Analysis.Complex.CanonicalDecomposition
-public import Mathlib.Analysis.Complex.HasPrimitives
-public import Mathlib.Analysis.Complex.Liouville
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Complex.BorelCaratheodory
+import Mathlib.Analysis.Complex.HasPrimitives
+import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.Meromorphic.FactorizedRational
 
 /-!
 # Entire functions of order less than one with finitely many zeros
@@ -31,7 +31,7 @@ example the discriminant of Hill's equation, of order `1/2`).
 * `Complex.exists_eq_polynomial_eval_of_finite_zeros`: the main result.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Metric Topology MeromorphicOn
 

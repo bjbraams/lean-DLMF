@@ -5,7 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BasicSummations.Heine
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QHypergeometric.BasicSummations.Heine.ContiguousAndIntegralRelations
+import DLMF.QSeries.Heine
+import DLMF.QSeries.Identities
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QSeries.Pochhammer
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QHypergeometric.Basic.SeriesProperties
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # The even and odd base-`q²` sums of DLMF 17.6.4

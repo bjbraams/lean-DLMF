@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Mittag-Leffler series with simple poles
@@ -31,7 +33,7 @@ remaining terms satisfy `|aₙ (1 / (z - zₙ) + 1 / zₙ)| ≤ 2R |aₙ / zₙ�
 holomorphic on the disc by the Weierstrass M-test (`differentiableOn_tsum_of_summable_norm`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set Metric
 open scoped Topology

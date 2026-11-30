@@ -5,7 +5,25 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Integrals.Stieltjes
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Confluent.Basic.Tricomi
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.Integrals.Stieltjes
+import DLMF.Confluent.Integrals.BesselTransforms
+import DLMF.Confluent.Integrals.BesselTransformKernels
+import DLMF.Confluent.Integrals.HankelKernels
+import DLMF.Confluent.Integrals.HankelKernelBounds
+import DLMF.Confluent.Integrals.Laplace
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import DLMF.Confluent.Continuation
+import DLMF.Bessel.KIntegralRep
+import DLMF.Confluent.Whittaker
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 
 /-!
 # A Gaussian transform of Kummer's function
@@ -531,11 +549,7 @@ theorem gauss_regularizedHGFun {a b z : ℂ} (hb : (1 / 2 : ℝ) < b.re) (hz : 0
         regularizedHGFun {a} {b} ((t : ℂ) ^ 2)) w =
       (fun z : ℂ => (1 / 2) * (π : ℂ) ^ (-(1 / 2 : ℂ)) *
         Gamma (b - 1 / 2) * kummerU (b - 1 / 2) (a + 1 / 2) (z ^ 2 / 4)) w := by
-    have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (1:ℝ)) (𝓝[≠] ((1:ℝ) : ℂ)) := by
-      apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-      · exact (continuous_ofReal.tendsto 1).mono_left nhdsWithin_le_nhds
-      · filter_upwards [self_mem_nhdsWithin] with r hr
-        simpa only [Set.mem_compl_iff, Set.mem_singleton_iff, ofReal_inj] using hr
+    have ht := Complex.tendsto_ofReal_nhdsNE 1
     apply ht.frequently
     apply Eventually.frequently
     filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (zero_lt_one' ℝ))] with r hr

@@ -6,20 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Haar transfer from uniformly convergent improper Fourier tails
 
 Olver, *Asymptotics and Special Functions*, Chapter 8, §11,
-pp. 316–320, synopsis O-8.15. This boundary-function formulation needs no
+pp. 316–320. This boundary-function formulation needs no
 holomorphic extension across the contour. Positive and negative tails are kept
 separate, as in the source's uniform convergence hypothesis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter Asymptotics
 open scoped Topology
 namespace Complex

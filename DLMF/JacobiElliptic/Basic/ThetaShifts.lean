@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.JacobiElliptic.Basic.Definitions
-public import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta functions under quarter-period shifts; the nome (DLMF §§20.2, 22.2)
@@ -61,7 +61,11 @@ theorem jacobiThetaFourTau_add_pi_div_two (ζ τ : ℂ) :
 @[expose]
 def jacobiThetaShiftFactor (ζ τ : ℂ) : ℂ := cexp (-(π * I * τ / 4 + I * ζ))
 
-/-- Nonvanishing under the stated hypotheses: `jacobiThetaShiftFactor ζ τ ≠ 0`. -/
+/-- The defining equation of `jacobiThetaShiftFactor`. -/
+theorem jacobiThetaShiftFactor_def (ζ τ : ℂ) :
+    jacobiThetaShiftFactor ζ τ = cexp (-(π * I * τ / 4 + I * ζ)) := rfl
+
+/-- The exponential shift factor never vanishes. -/
 theorem jacobiThetaShiftFactor_ne_zero (ζ τ : ℂ) : jacobiThetaShiftFactor ζ τ ≠ 0 :=
     Complex.exp_ne_zero _
 
@@ -79,7 +83,7 @@ theorem jacobiThetaTwoTau_add_pi_mul_div_two (ζ τ : ℂ) :
   congr 2
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `cexp (-(π / 2 * I)) = -I`. -/
+/-- `e^{-πi/2} = -i`. -/
 private lemma exp_neg_pi_div_two_mul_I_eq_neg_I : cexp (-(π / 2 * I)) = -I := by
   rw [Complex.exp_neg, Complex.exp_pi_div_two_mul_I, inv_I]
 

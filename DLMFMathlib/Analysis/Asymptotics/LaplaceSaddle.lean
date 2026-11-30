@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.Watson
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # All-order Laplace expansions at a quadratic endpoint
@@ -27,7 +30,7 @@ produce the substitution.
   used to identify Taylor coefficients of implicitly defined substitutions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics
 open scoped Topology
@@ -156,7 +159,7 @@ theorem LaplaceSaddle.hasAsymptoticExpansion_gauss_odd {G : ℝ → ℝ} {v₀ :
       rw [mul_assoc, mul_inv_cancel₀ hsp.ne', mul_one, mul_pow, norm_mul, norm_pow,
         Real.norm_two]
   have H := hasAsymptoticExpansion_integral_exp_smul (E := ℝ) (μ := 1) (c := 0) one_pos hint hFexp
-  refine (H.congr' (Eventually.of_forall fun z => (hEq z).symm)).congr_coeff ?_
+  refine (H.congr' (Eventually.of_forall fun z => (hEq z).symm)).congr_coeff (congrFun ?_)
   funext j
   rw [smul_eq_mul]
 

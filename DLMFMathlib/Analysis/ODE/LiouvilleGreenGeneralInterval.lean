@@ -5,25 +5,26 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.GeneralWeightedVolterra
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenGeneralInterval.Data
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenGeneralInterval.Exponential
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenGeneralInterval.OscillatoryKernel
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenGeneralInterval.Oscillatory
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.Asymptotics.Lemmas
 
 /-!
 # Liouville–Green estimates with minimal real regularity
 
 Olver, *Asymptotics and Special Functions*, Chapter 6, Theorems 2.1–3.1
-and §5, pp. 193–206, synopsis O-6.02–O-6.07. Endpoints are extended real,
-the positive coefficient is only twice continuously differentiable, and the
-perturbation may be complex. The control primitive is fixed by its actual density.
+and §5, pp. 193–206. Endpoints are extended real, the positive coefficient is only twice
+continuously differentiable, and the perturbation may be complex. The control primitive is
+fixed by its density.
+
+## Main results
+
+* `LiouvilleGreen.RealInterval.Data.tendsto_exponential_error_opposite`: the error of a
+  dominant Liouville–Green solution has a limit at the opposite endpoint (Theorem 3.1).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory Complex Asymptotics ComplexConjugate
 open scoped Topology ContDiff
@@ -32,10 +33,13 @@ namespace LiouvilleGreen.RealInterval.Data
 
 variable {a b : EReal}
 
-/-- Finite total error variation gives the opposite-end dominant error limit and the
-vanishing normalized derivative. The solution need only satisfy the displayed exact
-normal form and its original endpoint normalization.
-Olver, Theorem 3.1, synopsis O-6.05. -/
+/-- Let `w` solve `w'' = (u² f + g) w` on the interval and write it in the dominant
+Liouville–Green form `w = f^{-1/4} exp(± u ξ) (1 + ε)`, where the sign is `+` when `left`
+holds. If the error density is integrable and the phase `± ξ` tends to `+∞` at the
+opposite endpoint, then `ε` has a finite limit there and `ε' / f^{1/2}` tends to zero.
+No normalization of `w` is assumed: the hypothesis `hnorm` only defines `ε`, and the
+recessive component of `w` is negligible at the dominant end.
+Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 3.1. -/
 theorem tendsto_exponential_error_opposite (D : Data a b) {u : ℝ} (hu : 0 < u)
     (left : Bool) (hF : IntegrableOn D.density (ODE.WeightedVolterra.interval a b))
     (hphase : Tendsto (fun x => if left then D.phase x else -D.phase x)

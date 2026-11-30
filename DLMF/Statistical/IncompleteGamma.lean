@@ -6,14 +6,21 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Statistical.Basic.IncompleteGamma
-public import DLMF.Confluent.IncompleteGamma
+public import DLMF.Confluent.Basic.IncompleteGamma
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # Incomplete Gamma functions: recurrences and series (Temme §11.2; DLMF §§8.2–8.8)
 
-The incomplete Gamma functions `γ(a,z)` and `Γ(a,z)` and Tricomi's entire function `γ*(a,z)`:
-recurrences, series and derivatives. The normalized functions `P` and `Q` are in
-`DLMF.IncompleteGamma.Regularized`.
+The incomplete Gamma functions `γ(a,z)` and `Γ(a,z)` of `DLMF.Confluent.Basic.IncompleteGamma`
+and Tricomi's entire function `γ*(a,z)` of `DLMF.Statistical.Basic.IncompleteGamma`:
+recurrences, series and derivatives. The normalized functions `P` and `Q` are
+`DLMF.Confluent.regularizedGamma` and `DLMF.Confluent.regularizedIncompleteGammaQ` of
+`DLMF.IncompleteGamma.Basic`; the complex-variable theory of DLMF Chapter 8 is in the
+`DLMF/IncompleteGamma/` files. In particular `DLMF.Confluent.hasDerivAt_incompleteGamma`
+(`DLMF.IncompleteGamma.ContinuedProperties`) gives 8.8.13 on the slit plane, and
+`DLMF.Confluent.tricomiIncompleteGamma_hasSum_exponential` gives the series 8.7.1 of `γ*`.
 
 ## Main results
 
@@ -74,7 +81,10 @@ theorem lowerIncompleteGamma_eq_tsum {a : ℂ} (ha : ∀ k : ℕ, a ≠ -k) (z :
   have ha0 : a ≠ 0 := by simpa using ha 0
   field_simp
 
-/-- `∂ₓ γ(a,x) = x^{a-1} e^{-x}` for `re a > 0` and `x > 0` (DLMF 8.8.13). -/
+/-- The real-variable derivative `∂ₓ γ(a,x) = x^{a-1} e^{-x}` for `re a > 0` and `x > 0`
+(DLMF 8.8.13). This is a special case of DLMF 8.8.13, which holds for every `a` that is not a
+nonpositive integer and every `z` in the slit plane; that form is
+`DLMF.Confluent.hasDerivAt_incompleteGamma`. -/
 @[dlmf 8.8.E13]
 theorem hasDerivAt_lowerIncompleteGamma_ofReal {a : ℂ} (ha : 0 < a.re) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun y : ℝ => lowerIncompleteGamma a y) ((x : ℂ) ^ (a - 1) * Real.exp (-x)) x := by
@@ -109,7 +119,8 @@ theorem tricomiIncompleteGamma_eq_tsum (a z : ℂ) :
   have hf : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
   field_simp
 
-/-- `γ*(a,z)` is entire in `z`. -/
+/-- For every complex `a`, `γ*(a,z)` is entire in `z`: the product of `e^{-z}` with the
+entire function `𝐌(1, a+1, z)`. -/
 theorem analyticAt_tricomiIncompleteGamma (a z : ℂ) : AnalyticAt ℂ (tricomiIncompleteGamma a) z :=
   ((analyticAt_id.neg).cexp).mul (analyticAt_regularizedHGFun_of_card_le (by simp) z)
 

@@ -7,16 +7,13 @@ module
 
 public import DLMFMathlib.Analysis.ODE.Singularities
 public import DLMFMathlib.Analysis.ODE.Wronskian
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 import DLMFMathlib.Analysis.ODE.FundamentalPair
 import DLMFMathlib.Analysis.ODE.FuchsianClassification
+import DLMFMathlib.Analysis.ODE.FuchsianSingularities
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
 # Euler equations and elementary confluence examples
@@ -34,7 +31,7 @@ Coalescing coefficients are handled by locally uniform rational limits; weighted
 obstructions classify the inverse-coordinate irregular examples.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set
 open scoped Topology ContDiff

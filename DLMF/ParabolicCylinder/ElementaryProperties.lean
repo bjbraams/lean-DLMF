@@ -5,10 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.Basic
-
-public import DLMF.Confluent.Coulomb
-public import DLMF.Confluent.ParabolicCylinder
+public import DLMF.ParabolicCylinder.Basic.EquationAndPhaseData
+public import DLMF.Confluent.Basic.ErrorFunctions
+import DLMF.ParabolicCylinder.WronskiansAndConnections
+import DLMF.ParabolicCylinder.EquationAndIntegrals
+import DLMF.Confluent.Regularized
+import DLMF.ParabolicCylinder.Basic.Wronskians
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Elementary properties of parabolic cylinder functions
@@ -35,12 +42,13 @@ formulas (DLMF §§12.2, 12.4, 12.7, 12.8).
   `parabolicCylinderU_rotated_connection_entire_neg`: DLMF 12.2.19.
 * `parabolicCylinderEven_kummer_alternative`, `parabolicCylinderOdd_kummer_alternative`: the
   Kummer-transformed forms of DLMF 12.7.12–12.7.13.
-* `parabolicCylinderEven_series_3`, `parabolicCylinderOdd_series_4`,
-  `parabolicCylinderEven_series_5`, `parabolicCylinderOdd_series_6`: the power series DLMF
+* `hasSum_parabolicCylinderEven_exp_neg`, `hasSum_parabolicCylinderOdd_exp_neg`,
+  `hasSum_parabolicCylinderEven_exp`, `hasSum_parabolicCylinderOdd_exp`: the power series DLMF
   12.4.3–12.4.6.
 * `parabolicCylinderU_half`: `U(1/2, z)` in terms of `erfc` (DLMF 12.7.5).
-* `parabolicCylinderU_iterated_deriv_9`, `parabolicCylinderU_iterated_deriv_10`,
-  `parabolicCylinderV_iterated_deriv_11`, `parabolicCylinderV_iterated_deriv_12`: the derivative
+* `iteratedDeriv_exp_mul_parabolicCylinderU`, `iteratedDeriv_exp_neg_mul_parabolicCylinderU`,
+  `iteratedDeriv_exp_mul_parabolicCylinderV`, `iteratedDeriv_exp_neg_mul_parabolicCylinderV`: the
+  derivative
   formulas DLMF 12.8.9–12.8.12.
 * `parabolicCylinderUBar_recurrences`: `Ū(a,z)` satisfies the recurrences of `U` on its parameter
   domain.
@@ -51,8 +59,8 @@ open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat ComplexConjugate
 namespace DLMF.Confluent
 
-/-- Identity under the stated parameter and domain assumptions: `IsQuadraticCylinderSolution a b c
-(fun z => f (s*(z+b/(2*a))))`. -/
+/-- DLMF 12.2.1: if `a ≠ 0`, `s⁴ = -4a` and `f` solves Weber's equation `f'' - (z²/4 + (b²/(4a) -
+c)/s²) f = 0`, then `z ↦ f(s(z + b/(2a)))` solves `w'' + (az² + bz + c) w = 0`. -/
 @[dlmf 12.2.E1]
 theorem quadraticCylinder_transform {a b c s : ℂ} (ha : a ≠ 0) (hs : s^4 = -4*a) (f : ℂ → ℂ)
     (hf : Differentiable ℂ f) (hf2 : Differentiable ℂ (deriv f))
@@ -87,8 +95,7 @@ theorem quadraticCylinder_transform {a b c s : ℂ} (ha : a ≠ 0) (hs : s^4 = -
   rw [hb]
   linear_combination (z+t)^2*F/4 * hs + F * hq'
 
-/-- Identity under the stated parameter and domain assumptions:
-`iteratedDeriv 2 (parabolicCylinderD ν) z+(ν+1/2-z^2/4)*parabolicCylinderD ν z=0`. -/
+/-- DLMF 12.2.4: `D_ν` satisfies `w'' + (ν + 1/2 - z²/4) w = 0`. -/
 @[dlmf 12.2.E4]
 theorem parabolicCylinderD_ode (ν z : ℂ) :
     iteratedDeriv 2 (parabolicCylinderD ν) z+(ν+1/2-z^2/4)*parabolicCylinderD ν z=0 := by
@@ -237,9 +244,8 @@ theorem add_I_mul_ne_zero_of_real {u v : ℂ} (hu : conj u = u) (hv : conj v = v
 theorem conj_Gamma_half_sub_ofReal (a : ℝ) : conj (Gamma (1/2 - a)) = Gamma (1/2 - a) := by
   rw [← Complex.Gamma_conj]; simp [map_ofNat]
 
-/-- Estimate under the stated parameter and domain assumptions:
-`0 < parabolicCylinderF a x ∧ parabolicCylinderU a x+I*parabolicCylinderUBar a x=(parabolicCylinderF
-a x*exp (I*parabolicCylinderTheta a x))`. -/
+/-- DLMF 12.2.22: for real `a` with `a ∉ 1/2 + ℕ` and real `x`, the modulus `F(a, x)` is positive
+and `U(a, x) + i Ū(a, x) = F(a, x) e^{iθ(a, x)}`. -/
 @[dlmf 12.2.E22]
 theorem parabolicCylinderF_phase {a : ℝ} (ha : ∀ n : ℕ, a ≠ n+1/2) (x : ℝ) :
     0 < parabolicCylinderF a x ∧
@@ -263,9 +269,8 @@ theorem parabolicCylinderF_phase {a : ℝ} (ha : ∀ n : ℕ, a ≠ n+1/2) (x : 
   rw [mul_comm ((arg _ : ℝ) : ℂ) I] at h
   exact h.symm
 
-/-- Estimate under the stated parameter and domain assumptions:
-`0 < parabolicCylinderG a x ∧ parabolicCylinderUDeriv a x+I*parabolicCylinderUBarDeriv a
-x=-(parabolicCylinderG a x*exp (I*parabolicCylinderPsi a x))`. -/
+/-- DLMF 12.2.23: for real `a` with `a ∉ 1/2 + ℕ` and real `x`, the modulus `G(a, x)` is positive
+and `U'(a, x) + i Ū'(a, x) = -G(a, x) e^{iψ(a, x)}`. -/
 @[dlmf 12.2.E23]
 theorem parabolicCylinderG_phase {a : ℝ} (ha : ∀ n : ℕ, a ≠ n+1/2) (x : ℝ) :
     0 < parabolicCylinderG a x ∧
@@ -290,10 +295,8 @@ theorem parabolicCylinderG_phase {a : ℝ} (ha : ∀ n : ℕ, a ≠ n+1/2) (x : 
   rw [mul_comm ((arg _ : ℝ) : ℂ) I, norm_neg] at h
   rw [parabolicCylinderG, parabolicCylinderPsi, h, neg_neg]
 
-/-- Identity under the stated parameter and domain assumptions:
-`(Real.sqrt (2*π):ℂ)*parabolicCylinderU a z=Gamma (1/2-a)*(exp
-(-(1:ℂ)*I*π*(a/2+1/4))*parabolicCylinderU (-a) ((1:ℂ)*I*z)+exp
-((1:ℂ)*I*π*(a/2+1/4))*parabolicCylinderU (-a) (-(1:ℂ)*I*z))`. -/
+/-- DLMF 12.2.18 (upper sign): for `a ∉ 1/2 + ℕ`, `√(2π) U(a, z) = Γ(1/2 - a) (e^{-iπ(a/2+1/4)}
+U(-a, iz) + e^{iπ(a/2+1/4)} U(-a, -iz))`. -/
 @[dlmf 12.2.E18]
 theorem parabolicCylinderU_rotated_connection_pos {a : ℂ} (ha : ∀ n : ℕ, a ≠ n+1/2) (z : ℂ) :
     (Real.sqrt (2*π):ℂ)*parabolicCylinderU a z=Gamma
@@ -309,9 +312,8 @@ theorem parabolicCylinderU_rotated_connection_pos {a : ℂ} (ha : ∀ n : ℕ, a
     show -(-I*z) = (1:ℂ)*I*z by ring, show -I*z = -(1:ℂ)*I*z by ring] at h
   rw [h, add_comm]
 
-/-- Identity under the stated parameter and domain assumptions: `parabolicCylinderU a z=(1:ℂ)*I*exp
-((1:ℂ)*I*π*a)*parabolicCylinderU a (-z)+(Real.sqrt (2*π):ℂ)/Gamma (1/2+a)*exp
-((1:ℂ)*I*π*(a/2-1/4))*parabolicCylinderU (-a) ((1:ℂ)*I*z)`. -/
+/-- DLMF 12.2.19 (upper sign): `U(a, z) = i e^{iπa} U(a, -z) + (√(2π)/Γ(1/2 + a)) e^{iπ(a/2-1/4)}
+U(-a, iz)`, with `1/Γ` entire. -/
 @[dlmf 12.2.E19]
 theorem parabolicCylinderU_rotated_connection_entire_pos (a z : ℂ) :
     parabolicCylinderU a z=(1:ℂ)*I*exp ((1:ℂ)*I*π*a)*parabolicCylinderU a
@@ -347,10 +349,8 @@ theorem parabolicCylinderU_rotated_connection_entire_pos (a z : ℂ) :
     rw [hk]
     linear_combination (-(parabolicCylinderU a (-z))) * h2 - parabolicCylinderU a z * h3
 
-/-- Identity under the stated parameter and domain assumptions:
-`(Real.sqrt (2*π):ℂ)*parabolicCylinderU a z=Gamma (1/2-a)*(exp
-(-(-1:ℂ)*I*π*(a/2+1/4))*parabolicCylinderU (-a) ((-1:ℂ)*I*z)+exp
-((-1:ℂ)*I*π*(a/2+1/4))*parabolicCylinderU (-a) (-(-1:ℂ)*I*z))`. -/
+/-- DLMF 12.2.18 (lower sign): for `a ∉ 1/2 + ℕ`, `√(2π) U(a, z) = Γ(1/2 - a) (e^{iπ(a/2+1/4)} U(-a,
+-iz) + e^{-iπ(a/2+1/4)} U(-a, iz))`. -/
 @[dlmf 12.2.E18]
 theorem parabolicCylinderU_rotated_connection_neg {a : ℂ} (ha : ∀ n : ℕ, a ≠ n+1/2) (z : ℂ) :
     (Real.sqrt (2*π):ℂ)*parabolicCylinderU a z=Gamma
@@ -366,9 +366,8 @@ theorem parabolicCylinderU_rotated_connection_neg {a : ℂ} (ha : ∀ n : ℕ, a
     show -(-I*z) = -(-1:ℂ)*I*z by ring, show -I*z = (-1:ℂ)*I*z by ring] at h
   exact h
 
-/-- Identity under the stated parameter and domain assumptions: `parabolicCylinderU a z=(-1:ℂ)*I*exp
-((-1:ℂ)*I*π*a)*parabolicCylinderU a (-z)+(Real.sqrt (2*π):ℂ)/Gamma (1/2+a)*exp
-((-1:ℂ)*I*π*(a/2-1/4))*parabolicCylinderU (-a) ((-1:ℂ)*I*z)`. -/
+/-- DLMF 12.2.19 (lower sign): `U(a, z) = -i e^{-iπa} U(a, -z) + (√(2π)/Γ(1/2 + a)) e^{-iπ(a/2-1/4)}
+U(-a, -iz)`. -/
 @[dlmf 12.2.E19]
 theorem parabolicCylinderU_rotated_connection_entire_neg (a z : ℂ) :
     parabolicCylinderU a z=(-1:ℂ)*I*exp ((-1:ℂ)*I*π*a)*parabolicCylinderU a
@@ -404,8 +403,8 @@ theorem parabolicCylinderU_rotated_connection_entire_neg (a z : ℂ) :
     rw [hk]
     linear_combination (-(parabolicCylinderU a (-z))) * h2 - parabolicCylinderU a z * h3
 
-/-- Identity under the stated parameter and domain assumptions:
-`parabolicCylinderEven a z = exp (z^2/4)*kummerM (-a/2+1/4) (1/2) (-z^2/2)`. -/
+/-- DLMF 12.7.12: `u₁(a, z) = e^{z²/4} M(-a/2 + 1/4, 1/2, -z²/2)` (Kummer's transformation of the
+even solution). -/
 @[dlmf 12.7.E12]
 theorem parabolicCylinderEven_kummer_alternative (a z : ℂ) :
     parabolicCylinderEven a z = exp (z^2/4)*kummerM (-a/2+1/4) (1/2) (-z^2/2) := by
@@ -417,8 +416,8 @@ theorem parabolicCylinderEven_kummer_alternative (a z : ℂ) :
   rw [parabolicCylinderEven, kummerM_kummer_transform hb, ← mul_assoc, ← Complex.exp_add]
   congr 2 <;> ring
 
-/-- Identity under the stated parameter and domain assumptions: `parabolicCylinderOdd a z = z*exp
-(z^2/4)*kummerM (-a/2+3/4) (3/2) (-z^2/2)`. -/
+/-- DLMF 12.7.13: `u₂(a, z) = z e^{z²/4} M(-a/2 + 3/4, 3/2, -z²/2)` (Kummer's transformation of the
+odd solution). -/
 @[dlmf 12.7.E13]
 theorem parabolicCylinderOdd_kummer_alternative (a z : ℂ) :
     parabolicCylinderOdd a z = z*exp (z^2/4)*kummerM (-a/2+3/4) (3/2) (-z^2/2) := by
@@ -458,7 +457,7 @@ theorem factorial_two_mul_add_one_eq_pochhammer (k : ℕ) :
 /-- The series with terms `(fun k : ℕ => exp (-1*z^2/4)*(∏ r ∈ Finset.range k,
 (a+1/2+2*r))*z^(2*k)/((2*k).factorial:ℂ))` converges to `(parabolicCylinderEven a z)`. -/
 @[dlmf 12.4.E3]
-theorem parabolicCylinderEven_series_3 (a z : ℂ) :
+theorem hasSum_parabolicCylinderEven_exp_neg (a z : ℂ) :
     HasSum (fun k : ℕ =>
         exp (-1*z^2/4)*(∏ r ∈ Finset.range k, (a+1/2+2*r))*z^(2*k)/((2*k).factorial:ℂ))
         (parabolicCylinderEven a z) := by
@@ -476,7 +475,7 @@ theorem parabolicCylinderEven_series_3 (a z : ℂ) :
 /-- The series with terms `(fun k : ℕ => exp (1*z^2/4)*(∏ r ∈ Finset.range k,
 (a-1/2-2*r))*z^(2*k)/((2*k).factorial:ℂ))` converges to `(parabolicCylinderEven a z)`. -/
 @[dlmf 12.4.E5]
-theorem parabolicCylinderEven_series_5 (a z : ℂ) :
+theorem hasSum_parabolicCylinderEven_exp (a z : ℂ) :
     HasSum (fun k : ℕ =>
         exp (1*z^2/4)*(∏ r ∈ Finset.range k, (a-1/2-2*r))*z^(2*k)/((2*k).factorial:ℂ))
         (parabolicCylinderEven a z) := by
@@ -494,7 +493,7 @@ theorem parabolicCylinderEven_series_5 (a z : ℂ) :
 /-- The series with terms `(fun k : ℕ => exp (-1*z^2/4)*(∏ r ∈ Finset.range k,
 (a+3/2+2*r))*z^(2*k+1)/((2*k+1).factorial:ℂ))` converges to `(parabolicCylinderOdd a z)`. -/
 @[dlmf 12.4.E4]
-theorem parabolicCylinderOdd_series_4 (a z : ℂ) :
+theorem hasSum_parabolicCylinderOdd_exp_neg (a z : ℂ) :
     HasSum (fun k : ℕ =>
         exp (-1*z^2/4)*(∏ r ∈ Finset.range k, (a+3/2+2*r))*z^(2*k+1)/((2*k+1).factorial:ℂ))
         (parabolicCylinderOdd a z) := by
@@ -513,7 +512,7 @@ theorem parabolicCylinderOdd_series_4 (a z : ℂ) :
 /-- The series with terms `(fun k : ℕ => exp (1*z^2/4)*(∏ r ∈ Finset.range k,
 (a-3/2-2*r))*z^(2*k+1)/((2*k+1).factorial:ℂ))` converges to `(parabolicCylinderOdd a z)`. -/
 @[dlmf 12.4.E6]
-theorem parabolicCylinderOdd_series_6 (a z : ℂ) :
+theorem hasSum_parabolicCylinderOdd_exp (a z : ℂ) :
     HasSum (fun k : ℕ =>
         exp (1*z^2/4)*(∏ r ∈ Finset.range k, (a-3/2-2*r))*z^(2*k+1)/((2*k+1).factorial:ℂ))
         (parabolicCylinderOdd a z) := by
@@ -529,8 +528,7 @@ theorem parabolicCylinderOdd_series_6 (a z : ℂ) :
     show (4:ℂ)^k = 2^k*2^k by rw [← mul_pow]; norm_num, neg_pow (2:ℂ)]
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions:
-`parabolicCylinderU (1/2) z=(Real.sqrt (π/2):ℂ)*exp (z^2/4)*erfc (z/Real.sqrt 2)`. -/
+/-- DLMF 12.7.5: `U(1/2, z) = √(π/2) e^{z²/4} erfc(z/√2)`. -/
 @[dlmf 12.7.E5]
 theorem parabolicCylinderU_half (z : ℂ) :
     parabolicCylinderU (1/2) z=(Real.sqrt (π/2):ℂ)*exp (z^2/4)*erfc (z/Real.sqrt 2) := by
@@ -564,11 +562,9 @@ theorem parabolicCylinderU_half (z : ℂ) :
   simp only [hs]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv m (fun z : ℂ => exp
-(1*z^2/4)*parabolicCylinderU a z) z = (-1)^m*pochhammer (1/2+a) m*exp (1*z^2/4)*parabolicCylinderU
-(a+m) z`. -/
+/-- DLMF 12.8.9: `dᵐ/dzᵐ (e^{z²/4} U(a, z)) = (-1)ᵐ (1/2 + a)ₘ e^{z²/4} U(a + m, z)`. -/
 @[dlmf 12.8.E9]
-theorem parabolicCylinderU_iterated_deriv_9 (a z : ℂ) (m : ℕ) :
+theorem iteratedDeriv_exp_mul_parabolicCylinderU (a z : ℂ) (m : ℕ) :
     iteratedDeriv m (fun z : ℂ => exp (1*z^2/4)*parabolicCylinderU a z) z =
         (-1)^m*pochhammer (1/2+a) m*exp (1*z^2/4)*parabolicCylinderU (a+m) z := by
   induction m generalizing a with
@@ -579,7 +575,7 @@ theorem parabolicCylinderU_iterated_deriv_9 (a z : ℂ) (m : ℕ) :
       funext w
       have he : HasDerivAt (fun w : ℂ => exp (1*w^2/4))
           ((1*w/2)*exp (1*w^2/4)) w := by
-        convert (((hasDerivAt_pow 2 w).const_mul (1:ℂ)).div_const 4).cexp using 1 <;> ring
+        convert (((hasDerivAt_pow 2 w).const_mul (1:ℂ)).div_const 4).cexp using 1; ring
       change deriv ((fun w : ℂ => exp (1*w^2/4))*parabolicCylinderU a) w = _
       rw [(he.mul (hasDerivAt_parabolicCylinderU a w)).deriv]
       have hr := parabolicCylinderU_recurrence_add a w
@@ -590,21 +586,20 @@ theorem parabolicCylinderU_iterated_deriv_9 (a z : ℂ) (m : ℕ) :
     rw [show (1/2:ℂ)+(a+1)=(1/2+a)+1 by ring, show a+1+m=a+(m+1) by ring]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv m (fun z : ℂ => exp
-(-1*z^2/4)*parabolicCylinderU a z) z = (-1)^m*exp (-1*z^2/4)*parabolicCylinderU (a-m) z`. -/
+/-- DLMF 12.8.10: `dᵐ/dzᵐ (e^{-z²/4} U(a, z)) = (-1)ᵐ e^{-z²/4} U(a - m, z)`. -/
 @[dlmf 12.8.E10]
-theorem parabolicCylinderU_iterated_deriv_10 (a z : ℂ) (m : ℕ) :
+theorem iteratedDeriv_exp_neg_mul_parabolicCylinderU (a z : ℂ) (m : ℕ) :
     iteratedDeriv m (fun z : ℂ => exp (-1*z^2/4)*parabolicCylinderU a z) z =
         (-1)^m*exp (-1*z^2/4)*parabolicCylinderU (a-m) z := by
   induction m generalizing a with
-  | zero => simp [pochhammer_zero]
+  | zero => simp
   | succ m ih =>
     have hd : deriv (fun w : ℂ => exp (-1*w^2/4)*parabolicCylinderU a w) =
         fun w => (-1:ℂ)*(exp (-1*w^2/4)*parabolicCylinderU (a+(-1)) w) := by
       funext w
       have he : HasDerivAt (fun w : ℂ => exp (-1*w^2/4))
           ((-1*w/2)*exp (-1*w^2/4)) w := by
-        convert (((hasDerivAt_pow 2 w).const_mul (-1:ℂ)).div_const 4).cexp using 1 <;> ring
+        convert (((hasDerivAt_pow 2 w).const_mul (-1:ℂ)).div_const 4).cexp using 1; ring
       change deriv ((fun w : ℂ => exp (-1*w^2/4))*parabolicCylinderU a) w = _
       rw [(he.mul (hasDerivAt_parabolicCylinderU a w)).deriv]
       have hr := parabolicCylinderU_recurrence_sub a w
@@ -615,21 +610,20 @@ theorem parabolicCylinderU_iterated_deriv_10 (a z : ℂ) (m : ℕ) :
     rw [show a + (-1:ℂ) - m = a - (m+1) by ring]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv m (fun z : ℂ => exp
-(1*z^2/4)*parabolicCylinderV a z) z = 1*exp (1*z^2/4)*parabolicCylinderV (a+m) z`. -/
+/-- DLMF 12.8.11: `dᵐ/dzᵐ (e^{z²/4} V(a, z)) = e^{z²/4} V(a + m, z)`. -/
 @[dlmf 12.8.E11]
-theorem parabolicCylinderV_iterated_deriv_11 (a z : ℂ) (m : ℕ) :
+theorem iteratedDeriv_exp_mul_parabolicCylinderV (a z : ℂ) (m : ℕ) :
     iteratedDeriv m (fun z : ℂ => exp (1*z^2/4)*parabolicCylinderV a z) z =
         1*exp (1*z^2/4)*parabolicCylinderV (a+m) z := by
   induction m generalizing a with
-  | zero => simp [pochhammer_zero]
+  | zero => simp
   | succ m ih =>
     have hd : deriv (fun w : ℂ => exp (1*w^2/4)*parabolicCylinderV a w) =
         fun w => (1:ℂ)*(exp (1*w^2/4)*parabolicCylinderV (a+(1)) w) := by
       funext w
       have he : HasDerivAt (fun w : ℂ => exp (1*w^2/4))
           ((1*w/2)*exp (1*w^2/4)) w := by
-        convert (((hasDerivAt_pow 2 w).const_mul (1:ℂ)).div_const 4).cexp using 1 <;> ring
+        convert (((hasDerivAt_pow 2 w).const_mul (1:ℂ)).div_const 4).cexp using 1; ring
       change deriv ((fun w : ℂ => exp (1*w^2/4))*parabolicCylinderV a) w = _
       rw [(he.mul (hasDerivAt_parabolicCylinderV a w)).deriv]
       have hr := parabolicCylinderV_recurrence_add a w
@@ -640,11 +634,9 @@ theorem parabolicCylinderV_iterated_deriv_11 (a z : ℂ) (m : ℕ) :
     rw [show a + (1:ℂ) + m = a + (m+1) by ring]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv m (fun z : ℂ => exp
-(-1*z^2/4)*parabolicCylinderV a z) z = (-1)^m*pochhammer (1/2-a) m*exp (-1*z^2/4)*parabolicCylinderV
-(a-m) z`. -/
+/-- DLMF 12.8.12: `dᵐ/dzᵐ (e^{-z²/4} V(a, z)) = (-1)ᵐ (1/2 - a)ₘ e^{-z²/4} V(a - m, z)`. -/
 @[dlmf 12.8.E12]
-theorem parabolicCylinderV_iterated_deriv_12 (a z : ℂ) (m : ℕ) :
+theorem iteratedDeriv_exp_neg_mul_parabolicCylinderV (a z : ℂ) (m : ℕ) :
     iteratedDeriv m (fun z : ℂ => exp (-1*z^2/4)*parabolicCylinderV a z) z =
         (-1)^m*pochhammer (1/2-a) m*exp (-1*z^2/4)*parabolicCylinderV (a-m) z := by
   induction m generalizing a with
@@ -655,7 +647,7 @@ theorem parabolicCylinderV_iterated_deriv_12 (a z : ℂ) (m : ℕ) :
       funext w
       have he : HasDerivAt (fun w : ℂ => exp (-1*w^2/4))
           ((-1*w/2)*exp (-1*w^2/4)) w := by
-        convert (((hasDerivAt_pow 2 w).const_mul (-1:ℂ)).div_const 4).cexp using 1 <;> ring
+        convert (((hasDerivAt_pow 2 w).const_mul (-1:ℂ)).div_const 4).cexp using 1; ring
       change deriv ((fun w : ℂ => exp (-1*w^2/4))*parabolicCylinderV a) w = _
       rw [(he.mul (hasDerivAt_parabolicCylinderV a w)).deriv]
       have hr := parabolicCylinderV_recurrence_sub a w

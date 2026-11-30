@@ -6,8 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Elliptic.Basic.Amplitude
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Jacobi's amplitude and elliptic functions: basic properties
@@ -87,7 +89,7 @@ theorem Real.continuous_jacobiAmOfParameter {m : ℝ} (hm : m < 1) :
 theorem Real.hasDerivAt_jacobiAmOfParameter {m : ℝ} (hm : m < 1) (u : ℝ) :
     HasDerivAt (fun u => Real.jacobiAmOfParameter u m)
       ((1 - m * sin (Real.jacobiAmOfParameter u m) ^ 2) ^ (1 / 2 : ℝ)) u := by
-  have hpos := one_sub_mul_sin_sq_pos hm (Real.jacobiAmOfParameter u m)
+  have hpos := TauCeti.one_sub_mul_sin_sq_pos hm (Real.jacobiAmOfParameter u m)
   have h := HasDerivAt.of_local_left_inverse (f := fun φ => Real.incompleteEllipticFOfParameter φ m)
     (Real.continuous_jacobiAmOfParameter hm).continuousAt
     (Real.hasDerivAt_incompleteEllipticFOfParameter hm (Real.jacobiAmOfParameter u m))
@@ -139,7 +141,7 @@ theorem Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq (u m : ℝ) :
 theorem Real.mul_jacobiSnOfParameter_sq_add_jacobiDnOfParameter_sq {m : ℝ} (hm : m < 1) (u : ℝ) :
     m * Real.jacobiSnOfParameter u m ^ 2 + Real.jacobiDnOfParameter u m ^ 2 = 1 := by
   have hx : 0 < 1 - m * Real.jacobiSnOfParameter u m ^ 2 :=
-      one_sub_mul_sin_sq_pos hm (Real.jacobiAmOfParameter u m)
+      TauCeti.one_sub_mul_sin_sq_pos hm (Real.jacobiAmOfParameter u m)
   rw [Real.jacobiDnOfParameter,
       ← rpow_natCast ((1 - m * Real.jacobiSnOfParameter u m ^ 2) ^ (1 / 2 : ℝ)) 2,
       ← rpow_mul hx.le]
@@ -148,7 +150,7 @@ theorem Real.mul_jacobiSnOfParameter_sq_add_jacobiDnOfParameter_sq {m : ℝ} (hm
 /-- `dn > 0` for `m < 1`. -/
 theorem Real.jacobiDnOfParameter_pos {m : ℝ} (hm : m < 1) (u : ℝ) : 0 <
     Real.jacobiDnOfParameter u m :=
-  rpow_pos_of_pos (one_sub_mul_sin_sq_pos hm _) _
+  rpow_pos_of_pos (TauCeti.one_sub_mul_sin_sq_pos hm _) _
 
 /-- `d sn/du = cn dn` (DLMF Table 22.13.1). -/
 @[dlmf 22.13.T1]
@@ -171,7 +173,7 @@ theorem Real.hasDerivAt_jacobiDnOfParameter {m : ℝ} (hm : m < 1) (u : ℝ) :
     HasDerivAt (fun u => Real.jacobiDnOfParameter u m)
       (-(m * Real.jacobiSnOfParameter u m * Real.jacobiCnOfParameter u m)) u := by
   have hx : 0 < 1 - m * Real.jacobiSnOfParameter u m ^ 2 :=
-      one_sub_mul_sin_sq_pos hm (Real.jacobiAmOfParameter u m)
+      TauCeti.one_sub_mul_sin_sq_pos hm (Real.jacobiAmOfParameter u m)
   have h1 := (((Real.hasDerivAt_jacobiSnOfParameter hm u).pow 2).const_mul m).const_sub 1
   have h := h1.rpow_const (p := 1 / 2) (Or.inl hx.ne')
   have hdpos := Real.jacobiDnOfParameter_pos hm u
@@ -272,6 +274,10 @@ theorem jacobi_zero_param (u : ℝ) :
   dlmf 22.15.E4]
 def Real.jacobiArcsnOfParameter (x m : ℝ) : ℝ := Real.incompleteEllipticFOfParameter (arcsin x) m
 
+/-- The defining equation of `jacobiArcsnOfParameter`. -/
+theorem Real.jacobiArcsnOfParameter_def (x m : ℝ) :
+    jacobiArcsnOfParameter x m = Real.incompleteEllipticFOfParameter (arcsin x) m := rfl
+
 /-- `sn(arcsn x) = x` for `|x| ≤ 1`. -/
 @[dlmf 22.15.E1]
 theorem Real.jacobiSnOfParameter_jacobiArcsnOfParameter {m : ℝ} (hm : m < 1) {x : ℝ} (hx : -1 ≤ x)
@@ -306,7 +312,7 @@ theorem Real.hasDerivAt_jacobiArcsnOfParameter {m : ℝ} (hm : m < 1) {x : ℝ} 
   have h := (Real.hasDerivAt_incompleteEllipticFOfParameter hm (arcsin x)).comp x ha
   refine h.congr_deriv ?_
   have hp : 0 < 1 - m * x ^ 2 := by
-    have := one_sub_mul_sin_sq_pos hm (arcsin x); rwa [sin_arcsin hx.le hx1.le] at this
+    have := TauCeti.one_sub_mul_sin_sq_pos hm (arcsin x); rwa [sin_arcsin hx.le hx1.le] at this
   have hq : 0 < 1 - x ^ 2 := by nlinarith
   rw [sin_arcsin hx.le hx1.le, rpow_neg hp.le, ← Real.sqrt_eq_rpow, Real.sqrt_mul hq.le]
   field_simp

@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Asymptotics.RealRemainders
-public import DLMF.Confluent.Integrals.Stieltjes
+public import DLMF.Airy.Bessel
+public import DLMF.Airy.Framework
+public import DLMF.Confluent.Basic.Tricomi
+import DLMF.Airy.Asymptotics.RealRemainders
+import DLMF.Airy.Asymptotics.BinomialRemainders
+import DLMF.Confluent.Integrals.Stieltjes
+import DLMF.Airy.Relations.InverseBesselRelations
+import DLMF.Confluent.BasicProperties.Continuity
 
 /-!
 # Tricomi kernels for the Airy Stieltjes representation

@@ -5,9 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Scorer
-import DLMF.Airy.Basic.ModulusPhase
+public import DLMF.Airy.Asymptotics.LaplaceSectors
+public import DLMF.Airy.Bessel
+public import DLMF.Airy.Basic.Scorer
 import Mathlib.Analysis.ODE.Gronwall
+import DLMF.Airy.Scorer.Expansions
+import DLMF.Airy.Scorer.Representations
+import DLMF.Airy.ModulusTools
+import DLMF.Airy.Asymptotics.SectorRemainders
+import DLMF.Airy.Asymptotics.RealRemainders
+import DLMF.Airy.Asymptotics.BinomialRemainders
+import DLMF.Airy.Asymptotics.RotatedBi
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Complex.HasPrimitives
+import DLMF.Airy.Basic.Properties
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Tools for the Airy integrals of DLMF §9.10

@@ -6,9 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import DLMF.Airy.Basic.Maclaurin
 import DLMFMathlib.Analysis.ODE.FundamentalPair
+import DLMF.Airy.Basic.Properties
 
 /-!
 # The hypergeometric basis for Airy's equation
@@ -26,7 +26,7 @@ namespace DLMF.Airy.Real
 
 /-- A twice continuously differentiable real function solves Airy's equation precisely
 when it has unique coordinates in Duverney's `₀F₁` basis.
-Duverney Chapter 3, Exercise 3.15, page 89, synopsis DU-3.18. -/
+Duverney Chapter 3, Exercise 3.15, page 89. -/
 theorem airy_equation_iff_existsUnique_hypergeometric_coordinates {y : ℝ → ℝ}
     (hy : ContDiff ℝ 2 y) :
     (∀ x : ℝ, iteratedDeriv 2 y x - x * y x = 0) ↔

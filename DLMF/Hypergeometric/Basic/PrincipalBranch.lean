@@ -5,10 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.Basic
-public import DLMF.Hypergeometric.Basic.GaussCoefficients
-public import Mathlib.Analysis.Analytic.IsolatedZeros
-public import Mathlib.Analysis.Complex.Order
+public import TauCeti.Analysis.SpecialFunctions.Hypergeometric.EulerIntegral
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Cut plane and Euler continuation of the Gauss function
@@ -141,17 +139,35 @@ def eulerKernelDeriv (a b c z : ℂ) (t : ℝ) : ℂ :=
 def regularizedGaussHypergeometricIntegral (a b c z : ℂ) : ℂ :=
   (Gamma b * Gamma (c - b))⁻¹ * ∫ t : ℝ in (0 : ℝ)..1, eulerKernel a b c z t
 
+/-- The regularized Euler integral is TauCeti's `Complex.eulerIntegral` (pattern 2 bridge): both
+are `(Γ(b) Γ(c - b))⁻¹ ∫₀¹ t^(b-1) (1 - t)^(c-b-1) (1 - z t)^(-a) dt` for all parameters. -/
+theorem regularizedGaussHypergeometricIntegral_eq_eulerIntegral (a b c z : ℂ) :
+    regularizedGaussHypergeometricIntegral a b c z = Complex.eulerIntegral a b c z := by
+  rw [Complex.eulerIntegral_def]; rfl
+
 /-- Number of `b`-shifts needed to reach `Re b ≥ 1`. -/
 @[expose]
 def shiftB (b : ℂ) : ℕ := ⌈1 - b.re⌉₊
+
+/-- The defining equation of `shiftB`. -/
+theorem shiftB_def (b : ℂ) :
+    shiftB b = (⌈1 - b.re⌉₊ : ℕ) := rfl
 
 /-- Number of `c`-shifts needed so that `Re (c - b) ≥ 1` still holds after the `b`-shifts. -/
 @[expose]
 def shiftC (b c : ℂ) : ℕ := ⌈1 + shiftB b - (c - b).re⌉₊
 
+/-- The defining equation of `shiftC`. -/
+theorem shiftC_def (b c : ℂ) :
+    shiftC b c = (⌈1 + shiftB b - (c - b).re⌉₊ : ℕ) := rfl
+
 /-- The recursion fuel. -/
 @[expose]
 def shiftMeasure (b c : ℂ) : ℕ := shiftB b + shiftC b c
+
+/-- The defining equation of `shiftMeasure`. -/
+theorem shiftMeasure_def (b c : ℂ) :
+    shiftMeasure b c = (shiftB b + shiftC b c : ℕ) := rfl
 
 /-- The recursion with fuel: shift `c` while `shiftC > 0`, then shift `b` while `shiftB > 0`,
 then use Euler's integral. -/

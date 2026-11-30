@@ -6,15 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.ODE.Basic
-public import Mathlib.Analysis.Analytic.Basic
 import DLMFMathlib.Analysis.ODE.FrobeniusMajorants
 import DLMFMathlib.Analysis.Calculus.SecondDerivative
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Analytic.OfScalars
-import Mathlib.Analysis.Analytic.ChangeOrigin
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # A single Frobenius root under the exact nonresonance condition
@@ -74,13 +71,14 @@ theorem frobeniusCoeff_recurrence {fs gs : ℕ → ℂ} {α : ℂ} {n : ℕ}
   intro j hj
   ring
 
--- Retain the original public radius hypothesis, implied here by the evaluation point.
-set_option linter.unusedVariables false in
-/-- The canonical recursion converges on the whole coefficient disc for a single
-root satisfying the exact shifted-indicial exclusion. Kristensson, Theorem 2.3,
-pp. 18–20; Olver, Chapter 5, Theorem 4.1, pp. 148–151; AAR Appendix F, §F.2. -/
-theorem summable_frobeniusCoeff_of_nonresonant {fs gs : ℕ → ℂ}
-    {α z₀ : ℂ} {R : ℝ} (hR : 0 < R)
+/-- Let `p(z) = Σ fₙ zⁿ` and `q(z) = Σ gₙ zⁿ` converge for `‖z‖ < R`, let `α` be a root of the
+indicial polynomial `α(α - 1) + f₀ α + g₀`, and suppose no `α + n` with `n ≥ 1` is a root. Then
+the Frobenius coefficients `aₙ` of the recursion converge in the series `Σ aₙ (z - z₀)ⁿ` for
+`‖z - z₀‖ < R`. Stronger than the sources, which also assume `R > 0` (that follows from the
+evaluation point). Kristensson, Theorem 2.3, pp. 18–20; Olver, Chapter 5, Theorem 4.1,
+pp. 148–151; AAR Appendix F, §F.2. -/
+theorem summable_frobeniusCoeff_of_nonresonant' {fs gs : ℕ → ℂ}
+    {α z₀ : ℂ} {R : ℝ}
     (hfs : ∀ z : ℂ, ‖z‖ < R → Summable (fun n => fs n * z ^ n))
     (hgs : ∀ z : ℂ, ‖z‖ < R → Summable (fun n => gs n * z ^ n))
     (hroot : indicialPoly (fs 0) (gs 0) α = 0)
@@ -131,6 +129,20 @@ theorem summable_frobeniusCoeff_of_nonresonant {fs gs : ℕ → ℂ}
       mul_le_mul_of_nonneg_right (hbound n) (by positivity)
     _ = C * (‖z - z₀‖ / r) ^ n := by rw [div_pow]; ring
 
+/-- Let `p(z) = Σ fₙ zⁿ` and `q(z) = Σ gₙ zⁿ` converge for `‖z‖ < R` with `R > 0`, let `α` be a
+root of the indicial polynomial, and suppose no `α + n` with `n ≥ 1` is a root. Then the
+Frobenius series `Σ aₙ (z - z₀)ⁿ` converges for `‖z - z₀‖ < R`. Kristensson, Theorem 2.3,
+pp. 18–20; Olver, Chapter 5, Theorem 4.1, pp. 148–151; AAR Appendix F, §F.2. -/
+theorem summable_frobeniusCoeff_of_nonresonant {fs gs : ℕ → ℂ}
+    {α z₀ : ℂ} {R : ℝ} (_hR : 0 < R)
+    (hfs : ∀ z : ℂ, ‖z‖ < R → Summable (fun n => fs n * z ^ n))
+    (hgs : ∀ z : ℂ, ‖z‖ < R → Summable (fun n => gs n * z ^ n))
+    (hroot : indicialPoly (fs 0) (gs 0) α = 0)
+    (hnonres : ∀ n : ℕ, 1 ≤ n → indicialPoly (fs 0) (gs 0) (α + n) ≠ 0)
+    {z : ℂ} (hz : ‖z - z₀‖ < R) :
+    Summable (fun n => frobeniusCoeff fs gs α n * (z - z₀) ^ n) :=
+  summable_frobeniusCoeff_of_nonresonant' hfs hgs hroot hnonres hz
+
 /-- The full coefficient disc carries the canonical Frobenius power series centered at
 its singular point. The branch-dependent power is excluded from this analytic factor. -/
 theorem hasFPowerSeriesOnBall_frobeniusAnalyticFactor {fs gs : ℕ → ℂ}
@@ -156,8 +168,8 @@ theorem hasFPowerSeriesOnBall_frobeniusAnalyticFactor {fs gs : ℕ → ℂ}
   refine ⟨hrad, ENNReal.ofReal_pos.mpr hR, fun {y} hy => ?_⟩
   have hyR : ‖(z₀ + y) - z₀‖ < R := by
     have ht : ‖y‖₊ < ENNReal.ofReal R := by
-      simpa only [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm] using hy
-    simpa only [add_sub_cancel_left, coe_nnnorm] using ENNReal.coe_lt_ofReal.mp ht
+      simpa only [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm] using hy
+    simpa only [add_sub_cancel_left, coe_nnNorm] using ENNReal.coe_lt_ofReal.mp ht
   have hs := (summable_frobeniusCoeff_of_nonresonant hR hfs hgs hroot hnonres hyR).hasSum
   simpa only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul,
     frobeniusAnalyticFactor, add_sub_cancel_left] using hs
@@ -196,8 +208,8 @@ theorem frobeniusAnalyticFactor_normalized_equation {fs gs : ℕ → ℂ}
       0 (ENNReal.ofReal R) :=
     hasFPowerSeriesOnBall_frobeniusAnalyticFactor hR hfs hgs hroot hnonres
   have hball : z ∈ Metric.eball (0 : ℂ) (ENNReal.ofReal R) := by
-    simpa only [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm,
-      ENNReal.coe_lt_ofReal, coe_nnnorm] using hz
+    simpa only [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm,
+      ENNReal.coe_lt_ofReal, coe_nnNorm] using hz
   have h0 := hY.hasSum_mul_pow hball
   have h1 := hY.hasSum_z_mul_deriv hball
   have hz2 := hY.deriv_ofScalars.hasSum_z_mul_deriv hball

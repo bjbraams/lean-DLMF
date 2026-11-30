@@ -3,7 +3,7 @@ Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
-module
+module -- shake: keep-all
 
 public import DLMF.Legendre.IntegralTools.FractionalAndLaplace.FractionalAndInfiniteMoments
 public import DLMF.Legendre.IntegralTools.FractionalAndLaplace.FiniteMoments
@@ -43,7 +43,8 @@ DLMF §14.12 and §14.6(ii):
 * `LaplaceIntegrals.analyticOnNhd_integral`, `LaplaceIntegrals.fractional_cutPlane`: analyticity of
   the parameter integral and DLMF 15.6.8 with `d = 1` on the cut plane.
 * `LaplaceIntegrals.olverQ_order_deriv`: an order-derivative relation for `𝑸^μ_ν`.
-* `LaplaceIntegrals.hasIntegralAtTop_primitive`, `LaplaceIntegrals.iterate_Q`,
+* `LaplaceIntegrals.hasIntegralAtTop_primitive`,
+  `LaplaceIntegrals.iterate_improperAtTop_associatedQ`,
   `LaplaceIntegrals.iterate_Q_segment`: iterated tail and segment-plus-tail integrals of `Q_ν`.
 * `LaplaceIntegrals.fourierMoment_recurrence`: the order recurrence of the Fourier moments.
 * `LaplaceIntegrals.heine`: Heine's integral for `Q_n` on `(1, ∞)`, unnormalized.

@@ -7,7 +7,7 @@ module
 
 public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
-public import Mathlib.Analysis.BoundedVariation
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
 # Global bounds for analytic turning-point coefficients
@@ -20,7 +20,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 11,
 Theorem 9.2 and its corollary, p. 419.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Set
 open scoped Real

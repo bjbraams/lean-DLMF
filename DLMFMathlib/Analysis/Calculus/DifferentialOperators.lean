@@ -29,16 +29,16 @@ The definitions use Mathlib's totalized derivative, so identities involving thei
 require the appropriate smoothness assumptions.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 variable {𝕜 F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
 /-- The weighted differential operator `f ↦ z (z f)'`. -/
-def mulDerivMul (f : 𝕜 → F) (z : 𝕜) : F :=
+@[expose] def mulDerivMul (f : 𝕜 → F) (z : 𝕜) : F :=
   z • deriv (fun w => w • f w) z
 
 /-- The weighted differential operator `f ↦ (1-z) ((1-z) f)'`. -/
-def oneSubMulDerivMul (f : 𝕜 → F) (z : 𝕜) : F :=
+@[expose] def oneSubMulDerivMul (f : 𝕜 → F) (z : 𝕜) : F :=
   (1 - z) • deriv (fun w => (1 - w) • f w) z
 
 /-- `mulDerivMul` on scalar-valued functions, written with multiplication. -/

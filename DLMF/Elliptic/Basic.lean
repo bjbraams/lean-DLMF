@@ -10,11 +10,13 @@ public import DLMF.Elliptic.Basic.Amplitude
 public import DLMF.Elliptic.Basic.Theta
 public import DLMF.Elliptic.Basic.ThetaPeriodicity
 public import DLMF.Elliptic.Basic.Jacobi
+public import DLMF.Elliptic.Basic.LegendreBridges
 
 /-!
 # Elliptic functions: foundational definitions
 
 Real Legendre elliptic integrals, Jacobi's amplitude and the real elliptic functions `sn`, `cn`,
 `dn` with their basic properties and the inverse `arcsn`, and the Jacobi theta functions in DLMF
-normalization with their series, periodicity and parity.
+normalization with their series, periodicity and parity, and the bridges from the real
+Legendre integrals to TauCeti's `TauCeti.Real.legendreF`, `legendreK`, ….
 -/

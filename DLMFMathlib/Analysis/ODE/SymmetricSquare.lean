@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.RCLike.Basic
 
 /-!
 # Products of solutions of a second-order equation
@@ -92,6 +93,13 @@ def IsThirdOrderSolution (p q y y1 y2 : 𝕝 → 𝕝) : Prop :=
   ∀ x, HasDerivAt y (y1 x) x ∧ HasDerivAt y1 (y2 x) x ∧
     HasDerivAt y2 (p x*y1 x+q x*y x) x
 
+/-- The defining characterization of `IsThirdOrderSolution`. -/
+theorem isThirdOrderSolution_iff (p q y y1 y2 : 𝕝 → 𝕝) :
+    IsThirdOrderSolution p q y y1 y2 ↔
+      ∀ x, HasDerivAt y (y1 x) x ∧ HasDerivAt y1 (y2 x) x ∧
+      HasDerivAt y2 (p x*y1 x+q x*y x) x := by
+  unfold IsThirdOrderSolution; exact Iff.rfl
+
 /-- Constant multiples preserve the homogeneous third-order equation. -/
 theorem IsThirdOrderSolution.const_mul {p q y y1 y2 : 𝕝 → 𝕝}
     (hy : IsThirdOrderSolution p q y y1 y2) (c : 𝕝) :
@@ -132,6 +140,13 @@ theorem product_isThirdOrderSolution {f f' g g' q q' : 𝕝 → 𝕝}
 def thirdOrderWronskian (y y1 y2 u u1 u2 v v1 v2 : 𝕝 → 𝕝) (x : 𝕝) : 𝕝 :=
   y x*(u1 x*v2 x-v1 x*u2 x)-u x*(y1 x*v2 x-v1 x*y2 x)+
     v x*(y1 x*u2 x-u1 x*y2 x)
+
+/-- The defining formula of `thirdOrderWronskian`. -/
+theorem thirdOrderWronskian_def (y y1 y2 u u1 u2 v v1 v2 : 𝕝 → 𝕝) (x : 𝕝) :
+    thirdOrderWronskian y y1 y2 u u1 u2 v v1 v2 x =
+      y x*(u1 x*v2 x-v1 x*u2 x)-u x*(y1 x*v2 x-v1 x*y2 x)+
+      v x*(y1 x*u2 x-u1 x*y2 x) := by
+  unfold thirdOrderWronskian; rfl
 
 /-- A third-order equation with no second-derivative term has constant Wronskians. -/
 theorem thirdOrderWronskian_const {p q y y1 y2 u u1 u2 v v1 v2 : 𝕝 → 𝕝}

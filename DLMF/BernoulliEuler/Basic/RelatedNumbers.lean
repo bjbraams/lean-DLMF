@@ -5,13 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Basic.Polynomials
-public import DLMFMathlib.NumberTheory.BernoulliTaylor
+import DLMFMathlib.NumberTheory.BernoulliTaylor
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import Mathlib.Analysis.Analytic.Uniqueness
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
-import Mathlib.Tactic
+public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Genocchi and tangent numbers
@@ -115,6 +113,13 @@ def tangentNumber (n : ℕ) : ℚ :=
   if Even n then 0
   else (-1) ^ ((n + 1) / 2 - 1) * (2 ^ (n + 1) * (2 ^ (n + 1) - 1) / (n + 1)) * bernoulli (n + 1)
 
+/-- The defining formula of `tangentNumber`. -/
+theorem tangentNumber_def (n : ℕ) :
+    tangentNumber n =
+      if Even n then 0
+      else (-1) ^ ((n + 1) / 2 - 1) * (2 ^ (n + 1) * (2 ^ (n + 1) - 1) / (n + 1)) *
+        bernoulli (n + 1) := rfl
+
 /-- DLMF 24.15.4: `T₂ₙ₋₁ = (-1)ⁿ⁻¹ 2²ⁿ(2²ⁿ - 1)/(2n) · B₂ₙ` for `n ≥ 1`. -/
 @[dlmf 24.15.E4]
 theorem tangentNumber_odd {n : ℕ} (hn : 1 ≤ n) :
@@ -186,10 +191,10 @@ theorem iteratedDeriv_tan_zero_eq_tangentNumber (n : ℕ) :
   have he := congrArg (fun p : FormalMultilinearSeries ℂ ℂ ℂ => p.coeff n)
     (hp.eq_formalMultilinearSeries hp.analyticAt.hasFPowerSeriesAt)
   simp only [FormalMultilinearSeries.coeff_ofScalars] at he
-  exact ((div_left_inj' (by exact_mod_cast Nat.factorial_ne_zero n)).mp he).symm
+  exact ((div_left_inj₀ (by exact_mod_cast Nat.factorial_ne_zero n)).mp he).symm
 
 /-- Differentiating `tan' = 1 + tan²` gives the tangent-number convolution,
-Temme (1.12), synopsis TEM-01-03. -/
+Temme (1.12). -/
 theorem tangentNumber_succ (n : ℕ) :
     tangentNumber (n + 1) = (if n = 0 then 1 else 0) +
       ∑ j ∈ range (n + 1), (n.choose j : ℚ) * tangentNumber j * tangentNumber (n - j) := by
@@ -214,9 +219,7 @@ theorem tangentNumber_succ (n : ℕ) :
     exact_mod_cast h
 /-! ### Table 24.15.1 -/
 
-/-- Identity under the stated parameter and domain assumptions: `bernoulli 0 = 1 ∧ bernoulli 1 =
--1 / 2 ∧ bernoulli 2 = 1 / 6 ∧ bernoulli 3 = 0 ∧ bernoulli 4 = -1 / 30 ∧ bernoulli 5 = 0 ∧
-bernoulli 6 = 1 / 42 ∧ bernoulli 7 = 0 ∧ bernoulli 8 = -1 / 30 ∧ bernoulli 9 = 0`. -/
+/-- The Bernoulli numbers `B₀, …, B₉`: `1, -1/2, 1/6, 0, -1/30, 0, 1/42, 0, -1/30, 0`. -/
 private lemma bernBasic_bernoulli_values_zero_to_nine :
     bernoulli 0 = 1 ∧ bernoulli 1 = -1 / 2 ∧ bernoulli 2 = 1 / 6 ∧ bernoulli 3 = 0 ∧
       bernoulli 4 = -1 / 30 ∧ bernoulli 5 = 0 ∧ bernoulli 6 = 1 / 42 ∧ bernoulli 7 = 0 ∧

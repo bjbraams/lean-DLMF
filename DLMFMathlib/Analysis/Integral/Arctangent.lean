@@ -5,12 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.SpecialFunctions.Complex.Arctan
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+import DLMFMathlib.Analysis.SpecialFunctions.Complex.Arctan
 import DLMFMathlib.Analysis.Integral.CauchyBoundary
 import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic
 
 /-!
 # Complex arctangent transforms

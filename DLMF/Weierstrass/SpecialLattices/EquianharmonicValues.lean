@@ -6,6 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Weierstrass.SpecialLattices.Geometry
+import DLMF.Weierstrass.RealPaths
+import DLMFMathlib.MeasureTheory.Function.JacobianSqrt
+import DLMFMathlib.Analysis.Calculus.Deriv.InjOn
+import DLMF.EllipticIntegrals.EquianharmonicModulus
+import DLMF.Weierstrass.Addition.AdditionAndDuplication
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.EllipticIntegrals.Connection.CompleteIntegrals
+import DLMF.Gamma.BetaFunction.ParameterIntegrals
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Equianharmonic roots, invariants and complete elliptic integrals
@@ -539,7 +548,7 @@ theorem completeEllipticK_equianharmonic :
     rw [jacobiComodulus, show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring,
       ← ofReal_pow, ← ofReal_one, ← ofReal_sub, hcs, ← ofReal_cpow (by positivity),
       ← Real.sqrt_eq_rpow, Real.sqrt_sq hc0.le]
-  obtain ⟨hI, -⟩ := EllipticIntegrals.compEllInt_imaginary_modulus hslit_s
+  obtain ⟨hI, -⟩ := EllipticIntegrals.completeElliptic_imaginary_modulus hslit_s
   rw [hkps, show I * (s : ℂ) / c = I * (2 - √3) by
     have : (c : ℂ) ≠ 0 := by exact_mod_cast hc0.ne'
     rw [hsc]; push_cast; field_simp] at hI

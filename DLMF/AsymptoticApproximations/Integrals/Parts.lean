@@ -6,13 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Basics.Basic
-public import DLMF.AsymptoticApproximations.Integrals.Watson
-public import DLMF.AlgebraicAnalytic.Transforms.Laplace
-public import DLMFMathlib.Analysis.Integral.RepeatedIntegrationByParts
-public import DLMFMathlib.Analysis.SpecificLimits.Oscillation
-public import DLMFMathlib.Analysis.Asymptotics.ExponentialGrowth
-public import Mathlib.Analysis.Calculus.Taylor
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import DLMF.AsymptoticApproximations.Integrals.Basic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import DLMF.AsymptoticApproximations.Integrals.Watson
+import DLMF.AlgebraicAnalytic.Transforms.Laplace
+import DLMFMathlib.Analysis.Integral.RepeatedIntegrationByParts
+import DLMFMathlib.Analysis.SpecificLimits.Oscillation
+import DLMFMathlib.Analysis.Asymptotics.ExponentialGrowth
+import Mathlib.Analysis.Calculus.Taylor
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.AlgebraicAnalytic.Transforms.Fourier
 
 /-!
 # Integration by parts (DLMF §2.3(i))
@@ -85,7 +88,7 @@ theorem laplace_hasAsymptoticExpansion_of_contDiffOn {q : ℝ → E} {c r : ℝ}
         _ = C / n ! * t ^ (n + 1) := by rw [sub_zero]; ring
   have h := hasAsymptoticExpansion_integral_exp_smul_rpow_seq (e := fun s => (s : ℝ) + 1)
     (a := fun s => ((s ! : ℝ)⁻¹) • d s) (fun n => by positivity) hint hT
-  refine h.congr_coeff (funext fun s => ?_)
+  refine h.congr_coeff (fun s => ?_)
   rw [smul_smul, Real.Gamma_nat_eq_factorial, mul_inv_cancel₀ (by positivity), one_smul]
 
 /-- An exponential bound on one derivative supplies a common, slightly larger

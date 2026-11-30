@@ -5,17 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.SecondKind
 public import Mathlib.Algebra.Group.ForwardDiff
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.Bessel.Basic.Definitions
 import DLMF.Bessel.SturmZeros
 import DLMFMathlib.Analysis.ODE.SturmZeroGaps
 
 /-!
 # Alternating forward differences of cylinder-function zeros
 
-Andrews, Askey and Roy, *Special Functions*, Corollary 4.15.2, pp. 230–231
-(synopsis AAR-4.14.1–4.16.4). Real coefficients specify a nontrivial cylinder
+Andrews, Askey and Roy, *Special Functions*, Corollary 4.15.2, pp. 230–231. Real coefficients
+specify a nontrivial cylinder
 solution. Index zero is the first zero in the selected consecutive sequence.
 -/
 
@@ -42,12 +41,9 @@ theorem cylinder_arch_and_zero_forwardDifferences_pos {nu A B : ℝ}
       0 < (-1 : ℝ) ^ (n - 1) * (fwdDiff (1 : ℕ))^[n] x k := by
   sorry
 
--- Nontrivial coefficients are retained in the complete consecutive-zero API.
-set_option linter.unusedVariables false in
 /-- Positive-zero gaps increase below the half-integer threshold and decrease above it.
 Andrews–Askey–Roy, §4.15, following Corollary 4.15.2. -/
-theorem cylinder_consecutive_zero_gaps_strictMono_or_strictAnti {nu A B : ℝ}
-    (hAB : A ≠ 0 ∨ B ≠ 0) {x : ℕ → ℝ}
+theorem cylinder_consecutive_zero_gaps_strictMono_or_strictAnti {nu A B : ℝ} {x : ℕ → ℝ}
     (hx : StrictMono x) (hxpositive : ∀ k, 0 < x k)
     (hzero : ∀ k, A * (Complex.besselJ nu (x k)).re + B * (besselY nu (x k)).re = 0)
     (hnext : ∀ k, ∀ t ∈ Ioo (x k) (x (k + 1)),

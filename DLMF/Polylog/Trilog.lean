@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Polylog.Dilog
+public import DLMF.Polylog.Basic.Dilog
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+import DLMF.Polylog.Dilog
+import DLMF.Polylog.Basic.Series
 
 /-!
 # The real trilogarithm (Duverney §8.1.3)
@@ -50,6 +53,10 @@ open DLMF.Zeta (polylogSeries polylogSeries_zero_arg)
 @[expose]
 def trilogKernel (t : ℝ) : ℝ := dslope Real.dilog 0 t
 
+/-- The defining equation of `trilogKernel`. -/
+theorem trilogKernel_def (t : ℝ) :
+    trilogKernel t = dslope Real.dilog 0 t := rfl
+
 /-- The kernel away from `0`. -/
 theorem trilogKernel_of_ne {t : ℝ} (ht : t ≠ 0) : trilogKernel t = Real.dilog t / t := by
   rw [trilogKernel, dslope_of_ne _ ht, slope_def_field, Real.dilog_zero]
@@ -76,6 +83,10 @@ theorem continuousOn_trilogKernel_Icc : ContinuousOn trilogKernel (Icc (-1) 1) :
 /-- The real trilogarithm `Li₃(x) = ∫₀ˣ Li₂(t)/t dt` for `x ≤ 1` (Duverney (8.28)). -/
 @[expose]
 def Real.trilog (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, trilogKernel t
+
+/-- The defining equation of `Real.trilog`. -/
+theorem Real.trilog_def (x : ℝ) :
+    Real.trilog x = ∫ t in (0 : ℝ)..x, trilogKernel t := rfl
 
 /-- `Li₃' = Li₂(x)/x` on `(-∞, 1)`. -/
 theorem Real.hasDerivAt_trilog {x : ℝ} (hx : x < 1) :

@@ -6,10 +6,19 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
-public import DLMF.Confluent.Recurrence
-public import DLMF.OrthogonalPolynomials.BinomialSeries
 public import DLMF.OrthogonalPolynomials.PollaczekMoments
+public import DLMF.OrthogonalPolynomials.HahnMoments
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 import DLMF.Gamma.SpecialValues
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.Contiguous
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Hahn and Meixner polynomial identities
@@ -131,8 +140,9 @@ theorem continuousHahn_eq_hahnSum (a b c d : ℂ) (n : ℕ) (x : ℝ) :
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, one_pow, mul_one]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `∫ x : ℝ, continuousHahn a b (star
-a) (star b) m x * continuousHahn a b (star a) (star b) n x * continuousHahnWeight a b x = 0`. -/
+/-- Orthogonality of the continuous Hahn polynomials on `ℝ`, for `0 < a.re`, `0 < b.re` and `m ≠ n`
+(DLMF 18.19.4): `∫ x : ℝ, continuousHahn a b (star a) (star b) m x * continuousHahn a b (star a)
+(star b) n x * continuousHahnWeight a b x = 0`. -/
 @[dlmf 18.19.E4]
 theorem continuousHahn_orthogonal {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) {m n : ℕ}
     (hmn : m ≠ n) :
@@ -205,10 +215,10 @@ theorem meixnerPollaczek_eq_poly (lam phi : ℝ) (n : ℕ) (x : ℝ) :
   have hf : (k.factorial:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `∫ x : ℝ, meixnerPollaczek lam phi
-m x * meixnerPollaczek lam phi n x * meixnerPollaczekWeight lam phi x = if m = n then 2 *
-Real.pi * Gamma (n + 2 * (lam : ℂ)) / ((2 * sin (phi : ℂ)) ^ (2 * (lam : ℂ)) * n.factorial)
-else 0`. -/
+/-- Orthogonality of the Meixner–Pollaczek polynomials on `ℝ`, for `0 < lam`, `0 < phi` and `phi <
+Real.pi` (DLMF 18.19.9): `∫ x : ℝ, meixnerPollaczek lam phi m x * meixnerPollaczek lam phi n x *
+meixnerPollaczekWeight lam phi x = if m = n then 2 * Real.pi * Gamma (n + 2 * (lam : ℂ)) / ((2 *
+sin (phi : ℂ)) ^ (2 * (lam : ℂ)) * n.factorial) else 0`. -/
 @[dlmf 18.19.E9]
 theorem meixnerPollaczek_orthogonality {lam phi : ℝ} (hlam : 0 < lam) (hphi : 0 < phi)
     (hphiπ : phi < Real.pi) (m n : ℕ) :
@@ -305,28 +315,28 @@ theorem terminatingHypergeometric_two_neg_nat_swap (n m : ℕ) (b : List ℂ) (z
   intro k _
   rw [mul_comm (pochhammer (-(n : ℂ)) k)]
 
-/-- Identity under the stated parameter and domain assumptions: `krawtchouk p N n x = krawtchouk p
-N x n`. -/
+/-- Self-duality of the Krawtchouk polynomials in degree and variable (DLMF 18.21.2): `krawtchouk p
+N n x = krawtchouk p N x n`. -/
 @[dlmf 18.21.E2]
 theorem krawtchouk_duality (p : ℂ) {N n x : ℕ} :
     krawtchouk p N n x = krawtchouk p N x n := by
   exact terminatingHypergeometric_two_neg_nat_swap n x _ _
 
-/-- Identity under the stated parameter and domain assumptions: `meixner β c n x = meixner β c x
-n`. -/
+/-- Self-duality of the Meixner polynomials in degree and variable (DLMF 18.21.2): `meixner β c n x
+= meixner β c x n`. -/
 @[dlmf 18.21.E2]
 theorem meixner_duality (β c : ℂ) (n x : ℕ) : meixner β c n x = meixner β c x n := by
   exact terminatingHypergeometric_two_neg_nat_swap n x _ _
 
-/-- Identity under the stated parameter and domain assumptions: `charlier a n x = charlier a x n`.
--/
+/-- Self-duality of the Charlier polynomials in degree and variable (DLMF 18.21.2): `charlier a n x
+= charlier a x n`. -/
 @[dlmf 18.21.E2]
 theorem charlier_duality (a : ℂ) (n x : ℕ) : charlier a n x = charlier a x n := by
   exact terminatingHypergeometric_two_neg_nat_swap n x _ _
 
-/-- Identity under the stated parameter and domain assumptions: `(x + α + 1) * (x - N) * (hahn α β
-N n (x + 1) - hahn α β N n x) + x * (x - β - N - 1) * (hahn α β N n (x - 1) - hahn α β N n x)
-= n * (n + α + β + 1) * hahn α β N n x`. -/
+/-- The difference equation of the Hahn polynomials, for `-1 < α.re` and `n ≤ N` (DLMF 18.22.10):
+`(x + α + 1) * (x - N) * (hahn α β N n (x + 1) - hahn α β N n x) + x * (x - β - N - 1) * (hahn α
+β N n (x - 1) - hahn α β N n x) = n * (n + α + β + 1) * hahn α β N n x`. -/
 @[dlmf 18.22.E10]
 theorem hahn_difference_equation {α β : ℂ} (hα : -1 < α.re) {N n : ℕ} (hn : n ≤ N) (x : ℂ) :
     (x + α + 1) * (x - N) * (hahn α β N n (x + 1) - hahn α β N n x) +
@@ -474,7 +484,7 @@ theorem contiguous_b_neg_nat' (n : ℕ) (b c z : ℂ) (hc : ∀ j : ℕ, j < n �
     (by
       filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
         (show (0 : ℝ) < (1 : ℂ).re by simp)] with c hcre
-      exact contiguous_b_neg_nat n b c z (not_neg_nat_of_re_pos hcre))
+      exact contiguous_b_neg_nat n b c z (Complex.ne_neg_natCast_of_re_pos hcre))
   exact key hc
 
 /-- The Krawtchouk polynomial as a terminating `₂F₁`. -/
@@ -486,9 +496,9 @@ theorem krawtchouk_eq_hypergeometric (p : ℂ) (N n : ℕ) (x : ℂ) :
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, gaussHypergeometricCoeff]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `p * (x - N) * (krawtchouk p N n
-(x + 1) - krawtchouk p N n x) + (p - 1) * x * (krawtchouk p N n (x - 1) - krawtchouk p N n x)
-= n * krawtchouk p N n x`. -/
+/-- The difference equation of the Krawtchouk polynomials, for `p ≠ 0` and `n ≤ N` (DLMF Table
+18.22.2): `p * (x - N) * (krawtchouk p N n (x + 1) - krawtchouk p N n x) + (p - 1) * x *
+(krawtchouk p N n (x - 1) - krawtchouk p N n x) = n * krawtchouk p N n x`. -/
 @[dlmf 18.22.T2]
 theorem krawtchouk_difference_equation {p : ℂ} (hp : p ≠ 0) {N n : ℕ} (hn : n ≤ N) (x : ℂ) :
     p * (x - N) * (krawtchouk p N n (x + 1) - krawtchouk p N n x) +
@@ -504,14 +514,14 @@ theorem krawtchouk_difference_equation {p : ℂ} (hp : p ≠ 0) {N n : ℕ} (hn 
   linear_combination p * R + (-(x - n) * ₂F₁ (-(n : ℂ)) (-x) (-(N : ℂ)) p⁻¹ +
     x * ₂F₁ (-(n : ℂ)) (-x + 1) (-(N : ℂ)) p⁻¹) * hinv
 
-/-- Identity under the stated parameter and domain assumptions: `c * (x + β) * (meixner β c n (x +
-1) - meixner β c n x) + x * (meixner β c n (x - 1) - meixner β c n x) + n * (1 - c) * meixner
-β c n x = 0`. -/
+/-- The difference equation of the Meixner polynomials, for `0 < β.re` and `c ≠ 0` (DLMF Table
+18.22.2): `c * (x + β) * (meixner β c n (x + 1) - meixner β c n x) + x * (meixner β c n (x - 1)
+- meixner β c n x) + n * (1 - c) * meixner β c n x = 0`. -/
 @[dlmf 18.22.T2]
 theorem meixner_difference_equation {β c : ℂ} (hβ : 0 < β.re) (hc : c ≠ 0) (n : ℕ) (x : ℂ) :
     c * (x + β) * (meixner β c n (x + 1) - meixner β c n x) +
       x * (meixner β c n (x - 1) - meixner β c n x) + n * (1 - c) * meixner β c n x = 0 := by
-  have hβ' : ∀ k : ℕ, β ≠ -(k : ℂ) := not_neg_nat_of_re_pos hβ
+  have hβ' : ∀ k : ℕ, β ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos hβ
   have R := contiguous_b_neg_nat n (-x) β (1 - c⁻¹) hβ'
   simp only [meixner_eq_hypergeometric, show -(x + 1) = -x - 1 by ring,
     show -(x - 1) = -x + 1 by ring]
@@ -627,9 +637,9 @@ theorem charlier_first_difference (a : ℂ) (n : ℕ) (x : ℂ) :
   rw [h]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `hahn α β (N + 1) (n + 1) (x + 1)
-- hahn α β (N + 1) (n + 1) x = -((n + 1) * (n + α + β + 2)) / ((α + 1) * (N + 1)) * hahn (α +
-1) (β + 1) N n x`. -/
+/-- The forward difference of a Hahn polynomial lowers the degree and raises the parameters, for `-1
+< α.re` (DLMF 18.22.19): `hahn α β (N + 1) (n + 1) (x + 1) - hahn α β (N + 1) (n + 1) x = -((n +
+1) * (n + α + β + 2)) / ((α + 1) * (N + 1)) * hahn (α + 1) (β + 1) N n x`. -/
 @[dlmf 18.22.E19]
 theorem hahn_forward_difference {α β : ℂ} (hα : -1 < α.re) {N n : ℕ} (x : ℂ) :
     hahn α β (N + 1) (n + 1) (x + 1) - hahn α β (N + 1) (n + 1) x =
@@ -652,8 +662,9 @@ theorem hahn_forward_difference {α β : ℂ} (hα : -1 < α.re) {N n : ℕ} (x 
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `krawtchouk p (N + 1) (n + 1) (x +
-1) - krawtchouk p (N + 1) (n + 1) x = -(n + 1) / (p * (N + 1)) * krawtchouk p N n x`. -/
+/-- The forward difference of a Krawtchouk polynomial lowers the degree, for `p ≠ 0` (DLMF
+18.22.21): `krawtchouk p (N + 1) (n + 1) (x + 1) - krawtchouk p (N + 1) (n + 1) x = -(n + 1) /
+(p * (N + 1)) * krawtchouk p N n x`. -/
 @[dlmf 18.22.E21]
 theorem krawtchouk_forward_difference {p : ℂ} (hp : p ≠ 0) {N n : ℕ} (x : ℂ) :
     krawtchouk p (N + 1) (n + 1) (x + 1) - krawtchouk p (N + 1) (n + 1) x =
@@ -667,8 +678,9 @@ theorem krawtchouk_forward_difference {p : ℂ} (hp : p ≠ 0) {N n : ℕ} (x : 
   push_cast
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `meixner β c (n + 1) (x + 1) -
-meixner β c (n + 1) x = -(n + 1) * (1 - c) / (β * c) * meixner (β + 1) c n x`. -/
+/-- The forward difference of a Meixner polynomial lowers the degree and raises `β`, for `0 < β.re`
+and `c ≠ 0` (DLMF 18.22.23): `meixner β c (n + 1) (x + 1) - meixner β c (n + 1) x = -(n + 1) *
+(1 - c) / (β * c) * meixner (β + 1) c n x`. -/
 @[dlmf 18.22.E23]
 theorem meixner_forward_difference {β c : ℂ} (hβ : 0 < β.re) (hc : c ≠ 0) (n : ℕ) (x : ℂ) :
     meixner β c (n + 1) (x + 1) - meixner β c (n + 1) x =
@@ -685,8 +697,8 @@ theorem meixner_forward_difference {β c : ℂ} (hβ : 0 < β.re) (hc : c ≠ 0)
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `charlier a (n + 1) (x + 1) -
-charlier a (n + 1) x = -(n + 1) / a * charlier a n x`. -/
+/-- The forward difference of a Charlier polynomial lowers the degree, for `a ≠ 0` (DLMF 18.22.25):
+`charlier a (n + 1) (x + 1) - charlier a (n + 1) x = -(n + 1) / a * charlier a n x`. -/
 @[dlmf 18.22.E25]
 theorem charlier_forward_difference {a : ℂ} (ha : a ≠ 0) (n : ℕ) (x : ℂ) :
     charlier a (n + 1) (x + 1) - charlier a (n + 1) x = -(n + 1) / a * charlier a n x := by
@@ -697,8 +709,9 @@ theorem charlier_forward_difference {a : ℂ} (ha : a ≠ 0) (n : ℕ) (x : ℂ)
   push_cast
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `a * (charlier a n (x + 1) -
-charlier a n x) + x * (charlier a n (x - 1) - charlier a n x) + n * charlier a n x = 0`. -/
+/-- The difference equation of the Charlier polynomials, for `a ≠ 0` (DLMF Table 18.22.2): `a *
+(charlier a n (x + 1) - charlier a n x) + x * (charlier a n (x - 1) - charlier a n x) + n *
+charlier a n x = 0`. -/
 @[dlmf 18.22.T2]
 theorem charlier_difference_equation {a : ℂ} (ha : a ≠ 0) (n : ℕ) (x : ℂ) :
     a * (charlier a n (x + 1) - charlier a n x) +
@@ -725,15 +738,15 @@ theorem charlier_difference_equation {a : ℂ} (ha : a ≠ 0) (n : ℕ) (x : ℂ
     apply mul_left_cancel₀ ha
     linear_combination a * h1' - x * h2' + ((m : ℂ) + 1) * h3'
 
-/-- Identity under the stated parameter and domain assumptions: `(n + 2 : ℂ) * meixnerPollaczek
-lam phi (n + 2) x = 2 * (x * sin phi + (n + lam + 1) * cos phi) * meixnerPollaczek lam phi (n
-+ 1) x - (n + 2 * lam) * meixnerPollaczek lam phi n x`. -/
+/-- The three-term recurrence of the Meixner–Pollaczek polynomials, for `0 < lam.re` (DLMF 18.22.8):
+`(n + 2 : ℂ) * meixnerPollaczek lam phi (n + 2) x = 2 * (x * sin phi + (n + lam + 1) * cos phi)
+* meixnerPollaczek lam phi (n + 1) x - (n + 2 * lam) * meixnerPollaczek lam phi n x`. -/
 @[dlmf 18.22.E8]
 theorem meixnerPollaczek_recurrence {lam : ℂ} (hlam : 0 < lam.re) (phi : ℂ) (n : ℕ) (x : ℂ) :
     (n + 2 : ℂ) * meixnerPollaczek lam phi (n + 2) x =
       2 * (x * sin phi + (n + lam + 1) * cos phi) * meixnerPollaczek lam phi (n + 1) x -
       (n + 2 * lam) * meixnerPollaczek lam phi n x := by
-  have hc : ∀ k : ℕ, 2 * lam ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
+  have hc : ∀ k : ℕ, 2 * lam ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hcont :=
     Hypergeometric.contiguous_a_neg_nat hc n (b := lam + I * x) (1 - cexp (-2 * I * phi))
   unfold meixnerPollaczek
@@ -774,9 +787,9 @@ theorem meixnerPollaczek_recurrence {lam : ℂ} (hlam : 0 < lam.re) (phi : ℂ) 
   field_simp at hcont ⊢
   linear_combination (pochhammer (2 * lam) n * (2 * lam + n) * E) * hcont
 
-/-- Identity under the stated parameter and domain assumptions: `(meixnerPollaczek lam phi (n + 1)
-(x + I / 2) - meixnerPollaczek lam phi (n + 1) (x - I / 2)) / I = 2 * sin phi *
-meixnerPollaczek (lam + 1 / 2) phi n x`. -/
+/-- The central difference of a Meixner–Pollaczek polynomial lowers the degree and raises `λ`, for
+`0 < lam.re` (DLMF 18.22.29): `(meixnerPollaczek lam phi (n + 1) (x + I / 2) - meixnerPollaczek
+lam phi (n + 1) (x - I / 2)) / I = 2 * sin phi * meixnerPollaczek (lam + 1 / 2) phi n x`. -/
 @[dlmf 18.22.E29]
 theorem meixnerPollaczek_central_difference {lam : ℂ} (hlam : 0 < lam.re) (phi : ℂ)
     (n : ℕ) (x : ℂ) :
@@ -844,8 +857,9 @@ theorem sum_choose_mul_pochhammer_neg_nat {N k : ℕ} (hk : k ≤ N) (z : ℂ) :
       pochhammer (-(N : ℂ)) k * z ^ k * (1 + z) ^ (N - k) := by
   simpa [add_comm z] using sum_choose_mul_pochhammer_neg_nat_mul_pow hk z 1
 
-/-- Formula under the stated hypotheses: `∑ n ∈ Finset.range (N + 1), (N.choose n : ℂ) *
-krawtchouk p N n x * z ^ n = (1 - (1 - p) / p * z) ^ x * (1 + z) ^ (N - x)`. -/
+/-- The finite generating function of the Krawtchouk polynomials, for `p ≠ 0` and `x ≤ N` (DLMF
+18.23.3): `∑ n ∈ Finset.range (N + 1), (N.choose n : ℂ) * krawtchouk p N n x * z ^ n = (1 - (1 -
+p) / p * z) ^ x * (1 + z) ^ (N - x)`. -/
 @[dlmf 18.23.E3]
 theorem krawtchouk_generating_function {p : ℂ} (hp : p ≠ 0) {N x : ℕ} (hx : x ≤ N) (z : ℂ) :
     ∑ n ∈ Finset.range (N + 1), (N.choose n : ℂ) * krawtchouk p N n x * z ^ n =
@@ -910,7 +924,8 @@ theorem meixner_generating_function {β c : ℂ} (hβ : 0 < β.re) (hc : c ≠ 0
     (hz : ‖z‖ < 1) :
     HasSum (fun n : ℕ => pochhammer β n / n.factorial * meixner β c n x * z ^ n)
       ((1 - z / c) ^ x * (1 - z) ^ (-(x : ℂ) - β)) := by
-  have hβk : ∀ k, pochhammer β k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos hβ)
+  have hβk : ∀ k, pochhammer β k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat
+      (Complex.ne_neg_natCast_of_re_pos hβ)
   have h1z : (1 : ℂ) - z ≠ 0 := by
     intro h
     have : z = 1 := by linear_combination -h

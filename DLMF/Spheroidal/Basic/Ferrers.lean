@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Basic
 public import DLMF.Spheroidal.Basic.EquationAndSpectralData
+public import DLMF.Legendre.Basic.Functions
 
 /-!
 # Spheroidal wave functions: definitions built on Ferrers functions (DLMF §§30.1, 30.5, 30.6,
@@ -70,6 +70,13 @@ def spheroidalCoeffMain (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
     ((((n : ℤ) - m + 2 * k).toNat.factorial : ℝ) / (((n : ℤ) + m + 2 * k).toNat.factorial)) *
     ∫ x in (-1 : ℝ)..1, spheroidalPs n m x γ2 * (ferrersP ((n : ℂ) + 2 * k) m x).re
 
+/-- The defining equation of `spheroidalCoeffMain`. -/
+theorem spheroidalCoeffMain_def (n m : ℕ) (γ2 : ℝ) (k : ℤ) :
+    spheroidalCoeffMain n m γ2 k =
+      (-1 : ℝ) ^ k * ((n : ℝ) + 2 * k + 1 / 2) *
+        ((((n : ℤ) - m + 2 * k).toNat.factorial : ℝ) / (((n : ℤ) + m + 2 * k).toNat.factorial)) *
+        ∫ x in (-1 : ℝ)..1, spheroidalPs n m x γ2 * (ferrersP ((n : ℂ) + 2 * k) m x).re := rfl
+
 /-- **The coefficients** `a^m_{n,k}(γ²)` (DLMF 30.8.2 and §30.8(ii)), `k ∈ ℤ`: the integral
 30.8.2 for `k ≥ -R`, the forward recursion of 30.8.4 from `a^m_{n,-N-1} = 0` matched at `k = -R`
 for `-N ≤ k < -R`, and `0` for `k < -N` (`R = ⌊(n-m)/2⌋`, `N = ⌊(n+m)/2⌋`). -/
@@ -83,6 +90,16 @@ def spheroidalCoeff (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
         spheroidalFwd n m γ2 ((n + m) / 2 - (n - m) / 2 + 1)
   else 0
 
+/-- The defining equation of `spheroidalCoeff`. -/
+theorem spheroidalCoeff_def (n m : ℕ) (γ2 : ℝ) (k : ℤ) :
+    spheroidalCoeff n m γ2 k =
+      if -(((n - m) / 2 : ℕ) : ℤ) ≤ k then spheroidalCoeffMain n m γ2 k
+      else if -(((n + m) / 2 : ℕ) : ℤ) ≤ k then
+        spheroidalCoeffMain n m γ2 (-(((n - m) / 2 : ℕ) : ℤ)) *
+          spheroidalFwd n m γ2 (k + ((n + m) / 2 : ℕ) + 1).toNat /
+            spheroidalFwd n m γ2 ((n + m) / 2 - (n - m) / 2 + 1)
+      else 0 := rfl
+
 /-- **The coefficients** `a^{-m}_{n,k}(γ²) = (n-m)!(n+m+2k)!/((n+m)!(n-m+2k)!) a^m_{n,k}(γ²)`
 (DLMF 30.8.6), for `k ≥ -R` (`0` for `k < -R`). -/
 @[expose,
@@ -94,15 +111,32 @@ def spheroidalCoeffNeg (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
         spheroidalCoeff n m γ2 k
   else 0
 
+/-- The defining equation of `spheroidalCoeffNeg`. -/
+theorem spheroidalCoeffNeg_def (n m : ℕ) (γ2 : ℝ) (k : ℤ) :
+    spheroidalCoeffNeg n m γ2 k =
+      if -(((n - m) / 2 : ℕ) : ℤ) ≤ k then
+        (((n - m).factorial : ℝ) * (((n : ℤ) + m + 2 * k).toNat.factorial : ℝ)) /
+          (((n + m).factorial : ℝ) * (((n : ℤ) - m + 2 * k).toNat.factorial : ℝ)) *
+            spheroidalCoeff n m γ2 k
+      else 0 := rfl
+
 /-- `A^m_n(γ²) = ∑_{2k ≥ -m-n} (-1)^k a^m_{n,k}(γ²)` (DLMF 30.11.4, upper sign). -/
 @[expose,
   dlmf 30.11.E4]
 def spheroidalA (n m : ℕ) (γ2 : ℝ) : ℝ := ∑' k : ℤ, (-1 : ℝ) ^ k * spheroidalCoeff n m γ2 k
 
+/-- The defining equation of `spheroidalA`. -/
+theorem spheroidalA_def (n m : ℕ) (γ2 : ℝ) :
+    spheroidalA n m γ2 = ∑' k : ℤ, (-1 : ℝ) ^ k * spheroidalCoeff n m γ2 k := rfl
+
 /-- `A^{-m}_n(γ²) = ∑_{2k ≥ m-n} (-1)^k a^{-m}_{n,k}(γ²)` (DLMF 30.11.4, lower sign). -/
 @[expose,
   dlmf 30.11.E4]
 def spheroidalANeg (n m : ℕ) (γ2 : ℝ) : ℝ := ∑' k : ℤ, (-1 : ℝ) ^ k * spheroidalCoeffNeg n m γ2 k
+
+/-- The defining equation of `spheroidalANeg`. -/
+theorem spheroidalANeg_def (n m : ℕ) (γ2 : ℝ) :
+    spheroidalANeg n m γ2 = ∑' k : ℤ, (-1 : ℝ) ^ k * spheroidalCoeffNeg n m γ2 k := rfl
 
 /-- **The recessive coefficients** `a'^m_{n,k}(γ²)`, `k ≤ -N - 1` (DLMF §30.8(ii)): a solution
 of 30.8.4 for `k ≤ -N - 2` that is recessive as `k → -∞` (negligible against every solution not
@@ -137,6 +171,12 @@ structure IsSpheroidalCoeffPrime (n m : ℕ) (γ2 : ℝ) (f : ℤ → ℝ) : Pro
 def spheroidalCoeffPrime (n m : ℕ) (γ2 : ℝ) : ℤ → ℝ :=
   if h : ∃ f, IsSpheroidalCoeffPrime n m γ2 f then h.choose else 0
 
+/-- The defining equation of `spheroidalCoeffPrime`. -/
+theorem spheroidalCoeffPrime_def (n m : ℕ) (γ2 : ℝ) :
+    spheroidalCoeffPrime n m γ2 = if h : ∃ f, IsSpheroidalCoeffPrime n m γ2 f then h.choose else 0
+      :=
+  rfl
+
 /-! ### Functions of the second kind (§§30.5, 30.6) -/
 
 /-- **Characterization of `𝖰s^m_n(x, γ²)`** (DLMF 30.5.1, 30.5.2, 30.5.4): a solution of 30.2.1
@@ -164,6 +204,10 @@ not exist). -/
 def spheroidalQs (n m : ℕ) (x γ2 : ℝ) : ℝ :=
   if h : ∃ f, IsSpheroidalQs n m γ2 f then h.choose x else 0
 
+/-- The defining equation of `spheroidalQs`. -/
+theorem spheroidalQs_def (n m : ℕ) (x γ2 : ℝ) :
+    spheroidalQs n m x γ2 = if h : ∃ f, IsSpheroidalQs n m γ2 f then h.choose x else 0 := rfl
+
 /-- The cut plane `ℂ ∖ (-∞, 1]` of DLMF §30.6. -/
 @[expose]
 def spheroidalCutPlane : Set ℂ := {z : ℂ | z - 1 ∈ slitPlane}
@@ -189,6 +233,10 @@ did not exist). -/
 def spheroidalQsC (n m : ℕ) (z : ℂ) (γ2 : ℝ) : ℂ :=
   if h : ∃ F, IsSpheroidalQsC n m γ2 F then h.choose z else 0
 
+/-- The defining equation of `spheroidalQsC`. -/
+theorem spheroidalQsC_def (n m : ℕ) (z : ℂ) (γ2 : ℝ) :
+    spheroidalQsC n m z γ2 = if h : ∃ F, IsSpheroidalQsC n m γ2 F then h.choose z else 0 := rfl
+
 /-! ### Radial spheroidal wave functions (§30.11) -/
 
 /-- **The radial spheroidal wave functions** `S^{m(j)}_n(z, γ)`, `j = 1, 2, 3, 4`
@@ -201,6 +249,13 @@ def spheroidalRadial (j n m : ℕ) (z γ : ℂ) : ℂ :=
   (1 - z ^ (-2 : ℤ)) ^ ((m : ℂ) / 2) / spheroidalANeg n m (γ ^ 2).re *
     ∑' k : ℤ, (spheroidalCoeffNeg n m (γ ^ 2).re k : ℂ) *
       spheroidalPsi j ((n : ℤ) + 2 * k).toNat (γ * z)
+
+/-- The defining equation of `spheroidalRadial`. -/
+theorem spheroidalRadial_def (j n m : ℕ) (z γ : ℂ) :
+    spheroidalRadial j n m z γ =
+      (1 - z ^ (-2 : ℤ)) ^ ((m : ℂ) / 2) / spheroidalANeg n m (γ ^ 2).re *
+        ∑' k : ℤ, (spheroidalCoeffNeg n m (γ ^ 2).re k : ℂ) *
+          spheroidalPsi j ((n : ℤ) + 2 * k).toNat (γ * z) := rfl
 
 /-- **The factor** `K^m_n(γ)` of 30.11.8 (DLMF 30.11.10 for `n - m` even, 30.11.11 for `n - m`
 odd), `γ²` real (evaluated at `(γ^2).re`). -/
@@ -218,6 +273,20 @@ def spheroidalK (n m : ℕ) (γ : ℂ) : ℂ :=
         (Complex.Gamma (5 / 2 + m) * spheroidalANeg n m (γ ^ 2).re *
           deriv (fun x => spheroidalPs n m x (γ ^ 2).re) 0)
 
+/-- The defining equation of `spheroidalK`. -/
+theorem spheroidalK_def (n m : ℕ) (γ : ℂ) :
+    spheroidalK n m γ =
+      if Even (n - m) then
+        Real.sqrt π / 2 * (γ / 2) ^ m *
+          ((-1) ^ m * spheroidalCoeffNeg n m (γ ^ 2).re (-(((n - m) / 2 : ℕ) : ℤ))) /
+            (Complex.Gamma (3 / 2 + m) * spheroidalANeg n m (γ ^ 2).re *
+              spheroidalPs n m 0 (γ ^ 2).re)
+      else
+        Real.sqrt π / 2 * (γ / 2) ^ (m + 1) *
+          ((-1) ^ m * spheroidalCoeffNeg n m (γ ^ 2).re (-(((n - m) / 2 : ℕ) : ℤ))) /
+            (Complex.Gamma (5 / 2 + m) * spheroidalANeg n m (γ ^ 2).re *
+              deriv (fun x => spheroidalPs n m x (γ ^ 2).re) 0) := rfl
+
 /-! ### Flammer's notation (§30.1) -/
 
 /-- **Flammer's normalization constant** `d_{mn}(γ)` (DLMF 30.1.2), a function of `γ²`: chosen so
@@ -230,16 +299,31 @@ def flammerD (n m : ℕ) (γ2 : ℝ) : ℝ :=
   else (-1) ^ m * deriv (fun x : ℝ => (ferrersP n m x).re) 0 /
     deriv (fun x => spheroidalPs n m x γ2) 0
 
+/-- The defining equation of `flammerD`. -/
+theorem flammerD_def (n m : ℕ) (γ2 : ℝ) :
+    flammerD n m γ2 =
+      if Even (n - m) then (-1) ^ m * (ferrersP n m 0).re / spheroidalPs n m 0 γ2
+      else (-1) ^ m * deriv (fun x : ℝ => (ferrersP n m x).re) 0 /
+        deriv (fun x => spheroidalPs n m x γ2) 0 := rfl
+
 /-- **Flammer's angular function of the first kind** `S^{(1)}_{mn}(γ, x) = d_{mn}(γ) 𝖯s^m_n(x, γ²)`
 (DLMF 30.1.1), as a function of `γ²`. -/
 @[expose,
   dlmf 30.1.E1]
 def flammerS1 (n m : ℕ) (γ2 x : ℝ) : ℝ := flammerD n m γ2 * spheroidalPs n m x γ2
 
+/-- The defining equation of `flammerS1`. -/
+theorem flammerS1_def (n m : ℕ) (γ2 x : ℝ) :
+    flammerS1 n m γ2 x = flammerD n m γ2 * spheroidalPs n m x γ2 := rfl
+
 /-- **Flammer's angular function of the second kind** `S^{(2)}_{mn}(γ, x) = d_{mn}(γ) 𝖰s^m_n(x, γ²)`
 (DLMF 30.1.1), as a function of `γ²`. -/
 @[expose,
   dlmf 30.1.E1]
 def flammerS2 (n m : ℕ) (γ2 x : ℝ) : ℝ := flammerD n m γ2 * spheroidalQs n m x γ2
+
+/-- The defining equation of `flammerS2`. -/
+theorem flammerS2_def (n m : ℕ) (γ2 x : ℝ) :
+    flammerS2 n m γ2 x = flammerD n m γ2 * spheroidalQs n m x γ2 := rfl
 
 end DLMF.Spheroidal

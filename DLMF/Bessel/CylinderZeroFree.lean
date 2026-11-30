@@ -5,14 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.SecondKind
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Bessel.Basic.SecondKind
 import DLMF.Bessel.Basic.RealCylinder
 import DLMF.Bessel.Elementary
 import DLMF.Bessel.Asymptotics
 import DLMF.Bessel.RayIntegrals
 import DLMFMathlib.Analysis.ODE.SturmLiouvilleReality
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # The Macdonald function has no zeros in the closed right half-plane

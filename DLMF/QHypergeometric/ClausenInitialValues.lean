@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.ClausenSecondRecurrence
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Initial values for the q-Clausen recurrences

@@ -7,7 +7,7 @@ module -- shake: keep-all
 
 public import DLMF.CoalescingSaddles.CanonicalIntegrals.ContoursAndSymmetries
 public import DLMF.CoalescingSaddles.CanonicalIntegrals.OscillatoryRepresentations
-
+public import DLMF.CoalescingSaddles.CanonicalIntegrals.ContourRotation
 /-!
 # Catastrophes and canonical integrals
 

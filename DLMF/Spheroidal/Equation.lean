@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Spheroidal.Basic
-public import DLMF.Legendre.ZeroTools
+public import DLMF.Spheroidal.Basic.EquationAndSpectralData
+public import DLMF.Legendre.Basic.Functions
+import DLMF.Legendre.ZeroTools
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # The spheroidal differential equation (DLMF §30.2, §30.3(i))
@@ -37,16 +39,15 @@ namespace DLMF.Spheroidal
 
 /-! ### Calculus helpers -/
 
-/-- Identity under the stated parameter and domain assumptions: `z * ((n : ℂ) * z ^ (n - 1)) = n *
-z ^ n`. -/
+/-- `z · (n z^{n-1}) = n zⁿ` for every natural `n` (with `z^{0-1} = z⁰` in `ℕ`). -/
 private lemma mul_natCast_mul_pow_sub_one (n : ℕ) (z : ℂ) :
     z * ((n : ℂ) * z ^ (n - 1)) = n * z ^ n := by
   rcases n with _ | n
   · simp
   · simp [pow_succ]; ring
 
-/-- Identity under the stated parameter and domain assumptions: `z ^ 2 * ((n : ℂ) * (((n - 1 : ℕ)
-: ℂ) * z ^ (n - 1 - 1))) = n * (n - 1) * z ^ n`. -/
+/-- `z² · (n (n - 1) z^{n-2}) = n (n - 1) zⁿ` for every natural `n`, with truncated subtraction in
+the exponent. -/
 private lemma sq_mul_natCast_mul_pow_sub_two (n : ℕ) (z : ℂ) :
     z ^ 2 * ((n : ℂ) * (((n - 1 : ℕ) : ℂ) * z ^ (n - 1 - 1))) = n * (n - 1) * z ^ n := by
   rcases n with _ | _ | n
@@ -59,7 +60,7 @@ private lemma sq_mul_natCast_mul_pow_sub_two (n : ℕ) (z : ℂ) :
 /-- **Irregular singularity at infinity** (DLMF §30.2(i)): for `γ ≠ 0`, 30.2.1 has an irregular
 singular point of rank 1 at `z = ∞`: every nonzero solution on a neighbourhood of `∞` grows or
 decays like `exp(±iγz) z^{ρ}` there, so `w(z) e^{∓iγz}` has at most polynomial behaviour along
-suitable rays. Stated (admitted) as the existence of the two formal exponents: there are
+suitable rays. The statement gives the existence of the two formal exponents: there are
 solutions on `{|z| > 1} ∖ (-∞, -1]` with `w(z) ∼ e^{±iγz}/z` as `z → +∞` along the reals. -/
 @[dlmf 30.2.i]
 theorem spheroidal_irregular_infinity (lam μ γ : ℂ) (hγ : γ ≠ 0) :

@@ -6,10 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
-public import Mathlib.Analysis.Normed.Group.InfiniteSum
+public import Mathlib.Analysis.Normed.Group.Defs
 import DLMFMathlib.Analysis.BoundedVariation.Sampling
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Tactic
 
 /-!
 # Variation of infinite sums
@@ -57,9 +55,9 @@ lemma tsum_le {α ι E : Type*} [LinearOrder α] [NormedAddCommGroup E]
     _ ≤ ∑ i ∈ Finset.range N, ∑' n, edist (F n (u (i + 1))) (F n (u i)) := by
       apply Finset.sum_le_sum
       intro i _
-      rw [edist_eq_enorm_sub, ← (hs (u (i + 1)) (hus _)).tsum_sub (hs (u i) (hus _))]
-      simpa only [edist_eq_enorm_sub] using
-        (enorm_tsum_le_tsum_enorm (f := fun n => F n (u (i + 1)) - F n (u i)))
+      rw [eDist_eq_eNorm_sub, ← (hs (u (i + 1)) (hus _)).tsum_sub (hs (u i) (hus _))]
+      simpa only [eDist_eq_eNorm_sub] using
+        (eNorm_tsum_le_tsum_eNorm (f := fun n => F n (u (i + 1)) - F n (u i)))
     _ = ∑' n, ∑ i ∈ Finset.range N, edist (F n (u (i + 1))) (F n (u i)) :=
       (Summable.tsum_finsetSum (fun _ _ => CompleteLattice.summable)).symm
     _ ≤ _ := tsum_le_tsum (fun _ => eVariationOn.sum_le hu hus)

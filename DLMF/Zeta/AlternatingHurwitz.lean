@@ -6,12 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Basic.AlternatingHurwitz
-public import DLMF.Zeta.Lerch
-public import DLMF.Gamma.Polygamma
+import DLMF.Zeta.Lerch
 public import DLMF.Constants.Dirichlet
-public import DLMF.Constants.Catalan
+public import DLMF.Constants.Basic
 import DLMF.Zeta.AlternatingIntegral
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.Complex.AbelLimit
 
 /-!
 # Alternating Hurwitz zeta and Dirichlet beta
@@ -23,6 +22,17 @@ function, including its value at one and its limit as the order tends to infinit
 At shift one-half, rescaling gives the odd-denominator series for Dirichlet beta.
 See Duverney, *An Introduction to Hypergeometric Functions*, Chapter 2, equations
 (2.80)–(2.90), and Appendix A.
+
+## Main results
+
+* `hasSum_alternatingHurwitzZeta`, `hasSum_dirichletBeta`: absolute convergence for `s > 1`.
+* `tendsto_sum_alternatingHurwitzZeta`, `tendsto_sum_dirichletBeta`: ordered convergence for
+  `s > 0`.
+* `alternatingHurwitzZeta_eq_lerchPhi`, `alternatingHurwitzZeta_eq_integral`: the Lerch value and
+  the Mellin integral.
+* `alternatingHurwitzZeta_one_bounds`, `alternatingHurwitzZeta_one_one`,
+  `tendsto_alternatingHurwitzZeta_one`: bounds and values of the eta function.
+* `dirichletBeta_two`: Catalan's constant is `β(2)`.
 -/
 
 public noncomputable section
@@ -98,7 +108,7 @@ private theorem tendsto_complex_sum_alternatingHurwitzZeta {s a : ℝ}
   simp only [Complex.ofReal_one] at heq
   rwa [← heq]
 
-/-- Absolute convergence above order one. Duverney (2.81), DU-2.20. -/
+/-- Absolute convergence above order one. Duverney (2.81). -/
 theorem hasSum_alternatingHurwitzZeta {s a : ℝ} (hs : 1 < s) (ha : 0 < a) :
     HasSum (fun n : ℕ => (-1 : ℝ) ^ n / ((n : ℝ) + a) ^ s)
       (alternatingHurwitzZeta s a) := by
@@ -108,7 +118,7 @@ theorem hasSum_alternatingHurwitzZeta {s a : ℝ} (hs : 1 < s) (ha : 0 < a) :
   rw [← ofReal_alternatingHurwitzZeta_term ha]
   rfl
 
-/-- Dirichlet beta converges absolutely above order one. Duverney (2.86), DU-2.21. -/
+/-- Dirichlet beta converges absolutely above order one. Duverney (2.86). -/
 theorem hasSum_dirichletBeta {s : ℝ} (hs : 1 < s) :
     HasSum (fun n : ℕ => (-1 : ℝ) ^ n / (2 * (n : ℝ) + 1) ^ s)
       (dirichletBeta s) := by
@@ -117,7 +127,7 @@ theorem hasSum_dirichletBeta {s : ℝ} (hs : 1 < s) :
     ((2 : ℝ) ^ (-s))).congr_fun (fun n => (dirichletBeta_term s n).symm)
 
 /-- Ordered convergence for every positive alternating Hurwitz order.
-Duverney (2.81), synopsis DU-2.20. -/
+Duverney (2.81). -/
 theorem tendsto_sum_alternatingHurwitzZeta {s a : ℝ} (hs : 0 < s) (ha : 0 < a) :
     Tendsto (fun N : ℕ => ∑ n ∈ range N, (-1 : ℝ) ^ n / ((n : ℝ) + a) ^ s)
       atTop (𝓝 (alternatingHurwitzZeta s a)) := by
@@ -128,7 +138,7 @@ theorem tendsto_sum_alternatingHurwitzZeta {s a : ℝ} (hs : 0 < s) (ha : 0 < a)
     ← Complex.ofReal_sum, Complex.ofReal_re]
 
 /-- Ordered convergence of Dirichlet beta for all positive orders.
-Duverney (2.86), synopsis DU-2.21. -/
+Duverney (2.86). -/
 theorem tendsto_sum_dirichletBeta {s : ℝ} (hs : 0 < s) :
     Tendsto (fun N : ℕ => ∑ n ∈ range N, (-1 : ℝ) ^ n / (2 * (n : ℝ) + 1) ^ s)
       atTop (𝓝 (dirichletBeta s)) := by
@@ -138,7 +148,7 @@ theorem tendsto_sum_dirichletBeta {s : ℝ} (hs : 0 < s) :
   simp only [mul_sum, dirichletBeta_term]
 
 /-- The real eta function agrees with the existing complex eta series.
-Duverney (2.69), DU-2.18 and DU-2.20. -/
+Duverney (2.69). -/
 theorem alternatingHurwitzZeta_one {s : ℝ} (hs : 1 < s) :
     (alternatingHurwitzZeta s 1 : ℂ) = DLMF.Constants.dirichletEta s := by
   have h := hasSum_lerchPhi_of_norm_eq_one' (a := 1) (s := (s : ℂ)) (z := -1)
@@ -152,7 +162,7 @@ theorem alternatingHurwitzZeta_one {s : ℝ} (hs : 1 < s) :
     ofReal_alternatingHurwitzZeta_term zero_lt_one] using h.tsum_eq
 
 /-- Alternating Hurwitz zeta is a boundary Lerch value.
-Duverney Appendix A, (A.1)–(A.2), synopsis DU-A.01. -/
+Duverney Appendix A, (A.1)–(A.2). -/
 theorem alternatingHurwitzZeta_eq_lerchPhi {s a : ℝ} (hs : 0 < s) (ha : 0 < a) :
     (alternatingHurwitzZeta s a : ℂ) = lerchPhi (-1) s a := by
   have h := (Complex.continuous_ofReal.tendsto _).comp (tendsto_sum_alternatingHurwitzZeta hs ha)
@@ -169,7 +179,7 @@ private theorem ofReal_alternatingHurwitzZeta_kernel (s a : ℝ) {t : ℝ} (ht :
   ring_nf
 
 /-- The Mellin integral of alternating Hurwitz zeta is absolutely convergent.
-Duverney (2.90), synopsis DU-2.22. -/
+Duverney (2.90). -/
 theorem integrableOn_alternatingHurwitzZeta_kernel {s a : ℝ}
     (hs : 0 < s) (ha : 0 < a) :
     IntegrableOn (fun t : ℝ => t ^ (s - 1) * Real.exp (-a * t) /
@@ -182,7 +192,7 @@ theorem integrableOn_alternatingHurwitzZeta_kernel {s a : ℝ}
   exact Complex.ofReal_re _
 
 /-- Mellin representation for alternating Hurwitz zeta.
-Duverney (2.90), synopsis DU-2.22. -/
+Duverney (2.90). -/
 theorem alternatingHurwitzZeta_eq_integral {s a : ℝ} (hs : 0 < s) (ha : 0 < a) :
     alternatingHurwitzZeta s a = (Real.Gamma s)⁻¹ *
       ∫ t in Ioi (0 : ℝ), t ^ (s - 1) * Real.exp (-a * t) / (1 + Real.exp (-t)) := by
@@ -197,7 +207,7 @@ theorem alternatingHurwitzZeta_eq_integral {s a : ℝ} (hs : 0 < s) (ha : 0 < a)
   rw [integral_congr_ae hk, integral_complex_ofReal, Complex.Gamma_ofReal,
     ← Complex.ofReal_one, ← Complex.ofReal_div, ← Complex.ofReal_mul, Complex.ofReal_re, one_div]
 
-/-- The strict alternating-series bounds for eta. Duverney (2.72), DU-2.18. -/
+/-- The strict alternating-series bounds for eta. Duverney (2.72). -/
 theorem alternatingHurwitzZeta_one_bounds {s : ℝ} (hs : 0 < s) :
     1 - (2 : ℝ) ^ (-s) < alternatingHurwitzZeta s 1 ∧
       alternatingHurwitzZeta s 1 < 1 := by
@@ -214,7 +224,7 @@ theorem alternatingHurwitzZeta_one_bounds {s : ℝ} (hs : 0 < s) :
     ← Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 4)] at hl hu
   constructor <;> linarith
 
-/-- The eta value at one. Duverney (2.73), synopsis DU-2.18. -/
+/-- The eta value at one. Duverney (2.73). -/
 theorem alternatingHurwitzZeta_one_one : alternatingHurwitzZeta 1 1 = Real.log 2 := by
   have h := (Complex.continuous_re.tendsto _).comp DLMF.Constants.tendsto_dirichletEta_one
   refine tendsto_nhds_unique (tendsto_sum_alternatingHurwitzZeta zero_lt_one zero_lt_one) ?_
@@ -229,7 +239,7 @@ theorem alternatingHurwitzZeta_one_one : alternatingHurwitzZeta 1 1 = Real.log 2
       (ofReal_alternatingHurwitzZeta_term zero_lt_one 1 i).symm]
   rfl
 
-/-- The eta function tends to one at positive infinity. Duverney (2.75), DU-2.18. -/
+/-- The eta function tends to one at positive infinity. Duverney (2.75). -/
 theorem tendsto_alternatingHurwitzZeta_one :
     Tendsto (fun s : ℝ => alternatingHurwitzZeta s 1) atTop (𝓝 1) := by
   have hbase := (tendsto_rpow_atTop_of_base_lt_one (1 / 2) (by norm_num) (by norm_num) :
@@ -244,7 +254,7 @@ theorem tendsto_alternatingHurwitzZeta_one :
   · filter_upwards [eventually_gt_atTop 0] with s hs
     exact (alternatingHurwitzZeta_one_bounds hs).2.le
 
-/-- Catalan's constant is Dirichlet beta at two. Duverney (2.88), DU-2.21. -/
+/-- Catalan's constant is Dirichlet beta at two. Duverney (2.88). -/
 theorem dirichletBeta_two : dirichletBeta 2 = DLMF.Constants.catalanConstant := by
   rw [← (hasSum_dirichletBeta (s := 2) (by norm_num)).tsum_eq]
   simp only [DLMF.Constants.catalanConstant, Real.rpow_two]

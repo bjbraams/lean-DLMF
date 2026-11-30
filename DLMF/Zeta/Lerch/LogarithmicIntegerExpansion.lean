@@ -8,6 +8,8 @@ module
 public import DLMF.Zeta.Lerch.LogarithmicIntegerBase
 public import DLMF.Zeta.Lerch.LogarithmicIntegerPrimitives
 public import DLMF.Zeta.Lerch.LogarithmicIntegerBoundary
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import DLMF.Zeta.Lerch.LogarithmicContinuation
 
 /-!
 # The integer logarithmic expansion in the right half-plane
@@ -16,6 +18,13 @@ Normalized holomorphic primitives agree with the logarithmically corrected Lerch
 on the negative real axis. The derivative recurrence determines their differences up to a
 constant, and the unit-circle limit fixes those constants. Continuation to the logarithmic
 slit and Taylor expansion then give DLMF 25.14.3_2 for `Re a > 0`.
+
+## Main results
+
+* `integerRegularized_succ_succ_eq`: the integer primitive identity on the logarithmic slit
+  strip.
+* `hasSum_lerchPhi_log_nat_of_re_pos`: the integer-order logarithmic expansion for
+  `Re a > 0`.
 -/
 
 public noncomputable section
@@ -78,20 +87,9 @@ theorem integerRegularized_eq_of_real {a : ℂ} (ha : 0 < a.re) (n : ℕ) {r : �
 theorem integerRegularized_succ_succ_eq {a w : ℂ} (ha : 0 < a.re) (n : ℕ)
     (hw : |w.im| < 2 * π) (hw' : -w ∈ slitPlane) :
     integerRegularized a (integerBase a) (n + 2) w = integerExpression a (n + 1) w := by
-  let S : Set ℂ := {v : ℂ | -(2 * π) < v.im ∧ v.im < 2 * π}
-  let U : Set ℂ := S ∩ (-slitPlane)
-  have hS : IsOpen S :=
-    (isOpen_lt continuous_const continuous_im).inter (isOpen_lt continuous_im continuous_const)
-  have hU : IsOpen U := hS.inter isOpen_slitPlane.neg
-  have hSc : Convex ℝ S :=
-    (convex_halfSpace_im_gt (-(2 * π))).inter (convex_halfSpace_im_lt (2 * π))
-  have hm : (-1 : ℂ) ∈ S := by
-    change -(2 * π) < (-1 : ℂ).im ∧ (-1 : ℂ).im < 2 * π
-    simp only [neg_im, one_im, neg_zero]
-    constructor <;> nlinarith [Real.pi_pos]
-  have hmU : (-1 : ℂ) ∈ U := ⟨hm, by simp⟩
-  have hstar : StarConvex ℝ (-1 : ℂ) U :=
-    (hSc.starConvex hm).inter starConvex_one_slitPlane.neg
+  let U : Set ℂ := {v : ℂ | -(2 * π) < v.im ∧ v.im < 2 * π} ∩ (-slitPlane)
+  obtain ⟨hU, hmU, hpre⟩ : IsOpen U ∧ (-1 : ℂ) ∈ U ∧ IsPreconnected U :=
+    logSlitStrip_isOpen_mem_isPreconnected
   have ha' : ∀ k : ℕ, a + k ≠ 0 := by
     intro k hk
     have hh := congrArg re hk
@@ -109,14 +107,12 @@ theorem integerRegularized_succ_succ_eq {a w : ℂ} (ha : 0 < a.re) (n : ℕ)
     exact (hasDerivAt_integerExpression_succ ha' (abs_lt.mpr hv.1)
       (by simpa using hv.2) n).differentiableAt.differentiableWithinAt
   refine (hf.analyticOnNhd hU).eqOn_of_preconnected_of_frequently_eq (hg.analyticOnNhd hU)
-    (hstar.isPathConnected hmU).isConnected.isPreconnected hmU ?_ ⟨abs_lt.mp hw, by simpa⟩
+    hpre hmU ?_ ⟨abs_lt.mp hw, by simpa⟩
   have hev : ∀ᶠ r : ℝ in 𝓝[≠] (-1), integerRegularized a (integerBase a) (n + 2) r =
       integerExpression a (n + 1) r := by
     filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (-1 : ℝ) < 0))] with r hr
     exact integerRegularized_eq_of_real ha (n + 1) hr
-  have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (-1)) (𝓝[≠] ((-1 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin
-      (fun r hr => Complex.ofReal_injective.ne hr)
+  have ht := Complex.tendsto_ofReal_nhdsNE (-1)
   simpa only [ofReal_neg, ofReal_one] using
     (ht.frequently (p := fun v : ℂ => integerRegularized a (integerBase a) (n + 2) v =
       integerExpression a (n + 1) v) hev.frequently)

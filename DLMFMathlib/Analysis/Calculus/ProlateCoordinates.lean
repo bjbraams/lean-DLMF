@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Calculus.OrthogonalCoordinates
 public import TauCeti.Analysis.Calculus.CoordinateDeriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
 
 /-!
 # Prolate spheroidal coordinates
@@ -18,7 +17,7 @@ Kristensson, *Second Order Differential Equations*, Chapter 8, §8.6,
 pp. 159–161, with `xi=cosh(u)` and `eta=cos(w)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set TauCeti Laplacian
 open scoped Real
@@ -28,7 +27,7 @@ namespace EuclideanSpace
 /-- Prolate spheroidal coordinates with focal half-distance `c`.
 On the regular real chart `xi>1`, `|eta|<1`, both square roots are positive.
 Kristensson, Chapter 8, §8.6, p. 160. -/
-def prolateSpheroidalCoordinates (c : ℝ) (q : EuclideanSpace ℝ (Fin 3)) :
+@[expose] def prolateSpheroidalCoordinates (c : ℝ) (q : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![c * Real.sqrt (((q 0) ^ 2 - 1) * (1 - (q 1) ^ 2)) * Real.cos (q 2),
     c * Real.sqrt (((q 0) ^ 2 - 1) * (1 - (q 1) ^ 2)) * Real.sin (q 2), c * q 0 * q 1]

@@ -6,12 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Airy.Basic.Scorer
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 import DLMF.Airy.Scorer.Representations
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Shifted Scorer moments

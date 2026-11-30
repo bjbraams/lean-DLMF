@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Complex.Convex
-public import Mathlib.Analysis.Analytic.Uniqueness
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Complex.Convex
 
 /-!
 # The identity theorem on the strip `0 < Re z < 1`
@@ -20,7 +22,7 @@ Two functions holomorphic on the vertical strip `0 < Re z < 1` that agree on the
 * `Complex.eqOn_strip_of_eq_ofReal`: the identity theorem on the strip from agreement on `(0, 1)`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 
@@ -45,9 +47,7 @@ theorem eqOn_strip_of_eq_ofReal {f g : ℂ → ℂ}
     filter_upwards [nhdsWithin_le_nhds (Ioo_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)
       (by norm_num : (1 / 2 : ℝ) < 1))] with x hx
     exact h x hx.1 hx.2
-  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] (1 / 2)) (𝓝[≠] ((1 / 2 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx =>
-      Complex.ofReal_injective.ne hx
+  have ht := Complex.tendsto_ofReal_nhdsNE (1 / 2)
   exact ht.frequently hev.frequently
 
 end Complex

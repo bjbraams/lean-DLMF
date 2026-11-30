@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Asymptotics.Stirling
+public import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
+public import DLMF.Gamma.Basic.ScaledGamma
+import DLMF.Gamma.Asymptotics.Stirling
+import DLMF.Gamma.ComplexBinet
 
 /-!
 # First correction for ratios of scaled Gamma functions
@@ -24,7 +27,7 @@ namespace DLMF.Gamma
 /-- Binet’s integral has leading term `1/(12x)` with error `O(x⁻²)`. -/
 lemma isBigO_binetIntegral_sub_inv :
     (fun x : ℝ => binetIntegral x - 1 / (12 * x)) =O[atTop] (fun x : ℝ => x⁻¹ ^ 2) := by
-  have h := hasAsymptoticExpansion_binetIntegral 1
+  have h := hasAsymptoticExpansion_binetIntegral.isBigO 1
   norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, smul_eq_mul,
     Nat.cast_zero, zero_add, zero_mul, zero_sub, bernoulli_two, Real.rpow_neg_one] at h
   have he : ∀ᶠ x : ℝ in atTop, x ^ (-2 : ℝ) = x⁻¹ ^ 2 := by
@@ -35,7 +38,7 @@ lemma isBigO_binetIntegral_sub_inv :
 
 /-- Binet’s integral is `O(1/x)` on the positive ray. -/
 lemma isBigO_binetIntegral_inv : binetIntegral =O[atTop] (fun x : ℝ => x⁻¹) := by
-  have h := hasAsymptoticExpansion_binetIntegral 0
+  have h := hasAsymptoticExpansion_binetIntegral.isBigO 0
   simpa only [Finset.sum_range_zero, sub_zero, Nat.cast_zero, zero_add, neg_one_mul,
     Real.rpow_neg_one] using h
 

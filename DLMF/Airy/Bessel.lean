@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Properties
+public import DLMF.Bessel.Basic.Definitions
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Bessel.SturmZeros
+import DLMF.Bessel.Elementary
+import DLMF.Bessel.Asymptotics
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Airy.Basic.Properties
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Airy functions and Bessel functions of order `±1/3` (DLMF §§9.6, 9.7)
@@ -148,15 +155,14 @@ theorem besselJ_airyZeta_neg_third {x : ℝ} (hx : 0 < x) :
 /-! ### Constants -/
 
 /-- `3^{1/3}/3 = 3^{-2/3}`. -/
-theorem three_rpow_third_div : (3 : ℝ) ^ (1 / 3 : ℝ) / 3 = (3 : ℝ) ^ (-(2 / 3 : ℝ)) := by
+private theorem three_rpow_third_div :
+    (3 : ℝ) ^ (1 / 3 : ℝ) / 3 = (3 : ℝ) ^ (-(2 / 3 : ℝ)) := by
   rw [← Real.rpow_sub_one (by norm_num)]; norm_num
 
 /-- `3^{-1/3}/3 = 3^{-4/3}`. -/
-theorem three_rpow_neg_third_div : (3 : ℝ) ^ (-(1 / 3 : ℝ)) / 3 = (3 : ℝ) ^ (-(4 / 3 : ℝ)) := by
+private theorem three_rpow_neg_third_div :
+    (3 : ℝ) ^ (-(1 / 3 : ℝ)) / 3 = (3 : ℝ) ^ (-(4 / 3 : ℝ)) := by
   rw [← Real.rpow_sub_one (by norm_num)]; norm_num
-
-/-- `√3 · √3 = 3`. -/
-theorem sqrt_three_mul_self : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
 
 /-- `(√x/3) · 3^{1/3} x^{-1/2} = 3^{-2/3}` for `x > 0`. -/
 theorem airy_const₁ {x : ℝ} (hx : 0 < x) :
@@ -177,7 +183,7 @@ theorem sqrt_div_three {x : ℝ} (hx : 0 ≤ x) :
     Real.sqrt (x / 3) = Real.sqrt 3 * (Real.sqrt x / 3) := by
   have h3 : Real.sqrt 3 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
   rw [Real.sqrt_div hx, div_eq_iff h3]
-  linear_combination (-(Real.sqrt x / 3)) * sqrt_three_mul_self
+  linear_combination (-(Real.sqrt x / 3)) * Real.mul_self_sqrt zero_le_three
 
 /-- `√(x/3) · 3^{1/3} x^{-1/2} = √3 · 3^{-2/3}` for `x > 0`. -/
 theorem airy_const₃ {x : ℝ} (hx : 0 < x) :
@@ -345,7 +351,7 @@ theorem sqrt_two_airyZeta {x : ℝ} (hx : 0 < x) :
   have hs : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx
   rw [Real.sqrt_eq_iff_mul_self_eq_of_pos (by positivity), airyZeta_eq hx.le]
   have hqq := sq_rpow_quarter hx.le
-  have h33 := sqrt_three_mul_self
+  have h33 := Real.mul_self_sqrt zero_le_three
   rw [div_mul_div_comm, div_eq_iff (by positivity)]
   linear_combination (4 * Real.sqrt x ^ 2) * hqq - (4 / 3 * Real.sqrt x ^ 3) * h33
 
@@ -380,7 +386,7 @@ theorem airyAi_isEquivalent :
     have hq : 0 < x ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos hx _
     have hp : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
     have hpp : Real.sqrt π * Real.sqrt π = π := Real.mul_self_sqrt Real.pi_pos.le
-    have h33 := sqrt_three_mul_self
+    have h33 := Real.mul_self_sqrt zero_le_three
     have key : π⁻¹ * Real.sqrt (x / 3) *
         (Real.exp (-airyZeta x) * (Real.sqrt 3 / (2 * Real.sqrt x * x ^ (1 / 4 : ℝ)) *
           Real.sqrt π)) =
@@ -439,7 +445,7 @@ theorem airyBi_isEquivalent :
     have hs : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx
     have hq : 0 < x ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos hx _
     have hp : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
-    have h33 := sqrt_three_mul_self
+    have h33 := Real.mul_self_sqrt zero_le_three
     have hz := airyZeta_pos hx
     have key : Real.sqrt (x / 3) * (2 * (Real.exp (airyZeta x) /
         Real.sqrt (2 * π * airyZeta x))) =

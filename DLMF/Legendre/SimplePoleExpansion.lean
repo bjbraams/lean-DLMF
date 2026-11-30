@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Basic
 public import DLMF.AsymptoticApproximations.ODE.RealBesselExpansion
-public import DLMF.AsymptoticApproximations.ODE.ComplexBesselExpansion
+public import DLMF.Legendre.Basic.Associated
+public import Mathlib.Analysis.RCLike.Sqrt
 
 /-!
 # Large-degree Legendre expansions with canonical simple-pole coefficients

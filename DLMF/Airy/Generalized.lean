@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Airy.Generalized.Properties
+public import DLMF.Airy.Generalized.OlverSmirnov
 public import DLMF.Airy.Generalized.Asymptotics
 
 /-!

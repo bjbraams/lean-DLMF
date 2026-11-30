@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Basic.Pochhammer
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # The Hahn and Wilson classes of orthogonal polynomials
@@ -28,7 +26,8 @@ the Hahn class (DLMF §18.19–§18.20) and the Wilson class (DLMF §18.25–§1
 * `terminatingHypergeometric_hasSum_neg_nat`: with a negative integral first upper parameter the
   finite sum is the full hypergeometric series.
 * `krawtchouk_zero`, `meixnerPollaczek_zero`, `meixnerPollaczek_one`,
-  `DiscreteOrtho.charlier_zero`, `DiscreteOrtho.charlier_one`, `DiscreteOrtho.meixner_zero`:
+  `DiscreteOrthogonality.charlier_zero`, `DiscreteOrthogonality.charlier_one`,
+  `DiscreteOrthogonality.meixner_zero`:
   the polynomials of degrees zero and one.
 
 ## Implementation notes
@@ -57,6 +56,13 @@ def terminatingHypergeometric (n : ℕ) (a b : List ℂ) (z : ℂ) : ℂ :=
     (a.map (fun t => pochhammer t k)).prod / (b.map (fun t => pochhammer t k)).prod *
       z ^ k / (k.factorial : ℂ)
 
+/-- `terminatingHypergeometric` unfolds to its defining formula. -/
+theorem terminatingHypergeometric_def (n : ℕ) (a b : List ℂ) (z : ℂ) :
+    terminatingHypergeometric n a b z =
+      ∑ k ∈ Finset.range (n + 1),
+          (a.map (fun t => pochhammer t k)).prod / (b.map (fun t => pochhammer t k)).prod *
+            z ^ k / (k.factorial : ℂ) := rfl
+
 /-- A negative integral first upper parameter makes the finite sum a genuine infinite sum. -/
 theorem terminatingHypergeometric_hasSum_neg_nat (n : ℕ) (a b : List ℂ) (z : ℂ) :
     HasSum (fun k : ℕ => (((-(n : ℂ) :: a).map (fun t => pochhammer t k)).prod /
@@ -75,11 +81,20 @@ theorem terminatingHypergeometric_hasSum_neg_nat (n : ℕ) (a b : List ℂ) (z :
 def hahn (α β : ℂ) (N n : ℕ) (x : ℂ) : ℂ :=
   terminatingHypergeometric n [-(n : ℂ), n + α + β + 1, -x] [α + 1, -(N : ℂ)] 1
 
+/-- `hahn` unfolds to its defining formula. -/
+theorem hahn_def (α β : ℂ) (N n : ℕ) (x : ℂ) :
+    hahn α β N n x =
+      terminatingHypergeometric n [-(n : ℂ), n + α + β + 1, -x] [α + 1, -(N : ℂ)] 1 := rfl
+
 /-- The Krawtchouk polynomial `K_n(x; p, N) = ₂F₁(-n, -x; -N; 1/p)` (DLMF 18.20.6). -/
 @[expose,
   dlmf 18.20.E6]
 def krawtchouk (p : ℂ) (N n : ℕ) (x : ℂ) : ℂ :=
   terminatingHypergeometric n [-(n : ℂ), -x] [-(N : ℂ)] p⁻¹
+
+/-- `krawtchouk` unfolds to its defining formula. -/
+theorem krawtchouk_def (p : ℂ) (N n : ℕ) (x : ℂ) :
+    krawtchouk p N n x = terminatingHypergeometric n [-(n : ℂ), -x] [-(N : ℂ)] p⁻¹ := rfl
 
 /-- The Meixner polynomial `M_n(x; β, c) = ₂F₁(-n, -x; β; 1 - 1/c)` (DLMF 18.20.7). -/
 @[expose,
@@ -87,11 +102,19 @@ def krawtchouk (p : ℂ) (N n : ℕ) (x : ℂ) : ℂ :=
 def meixner (β c : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   terminatingHypergeometric n [-(n : ℂ), -x] [β] (1 - c⁻¹)
 
+/-- `meixner` unfolds to its defining formula. -/
+theorem meixner_def (β c : ℂ) (n : ℕ) (x : ℂ) :
+    meixner β c n x = terminatingHypergeometric n [-(n : ℂ), -x] [β] (1 - c⁻¹) := rfl
+
 /-- The Charlier polynomial `C_n(x; a) = ₂F₀(-n, -x; ; -1/a)` (DLMF 18.20.8). -/
 @[expose,
   dlmf 18.20.E8]
 def charlier (a : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   terminatingHypergeometric n [-(n : ℂ), -x] [] (-a⁻¹)
+
+/-- `charlier` unfolds to its defining formula. -/
+theorem charlier_def (a : ℂ) (n : ℕ) (x : ℂ) :
+    charlier a n x = terminatingHypergeometric n [-(n : ℂ), -x] [] (-a⁻¹) := rfl
 
 /-- The four-parameter polynomial; the orthogonality regime has `c = conj a`,
 `d = conj b`. -/
@@ -101,6 +124,14 @@ def continuousHahn (a b c d : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   I ^ n * pochhammer (a + c) n * pochhammer (a + d) n / n.factorial *
     terminatingHypergeometric n [-(n : ℂ), n + a + b + c + d - 1, a + I * x] [a + c, a + d] 1
 
+/-- `continuousHahn` unfolds to its defining formula. -/
+theorem continuousHahn_def (a b c d : ℂ) (n : ℕ) (x : ℂ) :
+    continuousHahn a b c d n x =
+      I ^ n * pochhammer (a + c) n * pochhammer (a + d) n / n.factorial *
+          terminatingHypergeometric n [-(n : ℂ), n + a + b + c + d - 1, a + I * x] [a + c, a +
+              d] 1 :=
+  rfl
+
 /-- The Meixner–Pollaczek polynomial
 `P_n^{(λ)}(x; φ) = (2λ)_n/n! e^{inφ} ₂F₁(-n, λ+ix; 2λ; 1 - e^{-2iφ})` (DLMF 18.20.10). -/
 @[expose,
@@ -109,17 +140,34 @@ def meixnerPollaczek (lam phi : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
   pochhammer (2 * lam) n / n.factorial * exp (I * n * phi) *
     terminatingHypergeometric n [-(n : ℂ), lam + I * x] [2 * lam] (1 - exp (-2 * I * phi))
 
+/-- `meixnerPollaczek` unfolds to its defining formula. -/
+theorem meixnerPollaczek_def (lam phi : ℂ) (n : ℕ) (x : ℂ) :
+    meixnerPollaczek lam phi n x =
+      pochhammer (2 * lam) n / n.factorial * exp (I * n * phi) *
+          terminatingHypergeometric n [-(n : ℂ), lam + I * x] [2 * lam] (1 - exp (-2 * I * phi)) :=
+  rfl
+
 /-- The continuous Hahn weight `Γ(a+ix) Γ(b+ix) Γ(ā-ix) Γ(b̄-ix)` (DLMF 18.19.2). -/
 @[expose,
   dlmf 18.19.E2]
 def continuousHahnWeight (a b : ℂ) (x : ℂ) : ℂ :=
   Gamma (a + I * x) * Gamma (b + I * x) * Gamma (star a - I * x) * Gamma (star b - I * x)
 
+/-- `continuousHahnWeight` unfolds to its defining formula. -/
+theorem continuousHahnWeight_def (a b : ℂ) (x : ℂ) :
+    continuousHahnWeight a b x =
+      Gamma (a + I * x) * Gamma (b + I * x) * Gamma (star a - I * x) * Gamma (star b - I * x) := rfl
+
 /-- The Meixner–Pollaczek weight `Γ(λ+ix) Γ(λ-ix) e^{(2φ-π)x}` (DLMF 18.19.7). -/
 @[expose,
   dlmf 18.19.E7]
 def meixnerPollaczekWeight (lam phi : ℂ) (x : ℂ) : ℂ :=
   Gamma (lam + I * x) * Gamma (lam - I * x) * exp ((2 * phi - Real.pi) * x)
+
+/-- `meixnerPollaczekWeight` unfolds to its defining formula. -/
+theorem meixnerPollaczekWeight_def (lam phi : ℂ) (x : ℂ) :
+    meixnerPollaczekWeight lam phi x =
+      Gamma (lam + I * x) * Gamma (lam - I * x) * exp ((2 * phi - Real.pi) * x) := rfl
 
 /-- Wilson polynomials in the polynomial argument `x = y²`. The product form
 avoids choosing a square root. -/
@@ -132,6 +180,16 @@ def wilson (a b c d : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
         (∏ j ∈ Finset.range k, ((a + j) ^ 2 + x)) /
         (pochhammer (a + b) k * pochhammer (a + c) k * pochhammer (a + d) k * k.factorial)
 
+/-- `wilson` unfolds to its defining formula. -/
+theorem wilson_def (a b c d : ℂ) (n : ℕ) (x : ℂ) :
+    wilson a b c d n x =
+      pochhammer (a + b) n * pochhammer (a + c) n * pochhammer (a + d) n *
+          ∑ k ∈ Finset.range (n + 1),
+            pochhammer (-(n : ℂ)) k * pochhammer (n + a + b + c + d - 1) k *
+              (∏ j ∈ Finset.range k, ((a + j) ^ 2 + x)) /
+              (pochhammer (a + b) k * pochhammer (a + c) k * pochhammer (a + d) k * k.factorial) :=
+  rfl
+
 /-- The continuous dual Hahn polynomial `S_n(x; a, b, c)` with polynomial argument `x = y²`,
 as the finite `₃F₂` sum of DLMF 18.26.2. -/
 @[expose,
@@ -142,6 +200,14 @@ def continuousDualHahn (a b c : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
       (∏ j ∈ Finset.range k, ((a + j) ^ 2 + x)) /
       (pochhammer (a + b) k * pochhammer (a + c) k * k.factorial)
 
+/-- `continuousDualHahn` unfolds to its defining formula. -/
+theorem continuousDualHahn_def (a b c : ℂ) (n : ℕ) (x : ℂ) :
+    continuousDualHahn a b c n x =
+      pochhammer (a + b) n * pochhammer (a + c) n *
+          ∑ k ∈ Finset.range (n + 1), pochhammer (-(n : ℂ)) k *
+            (∏ j ∈ Finset.range k, ((a + j) ^ 2 + x)) /
+            (pochhammer (a + b) k * pochhammer (a + c) k * k.factorial) := rfl
+
 /-- The Racah polynomial `R_n(x; α, β, γ, δ)` in the variable `x = λ(y)`, as the finite `₄F₃`
 sum of DLMF 18.26.3. -/
 @[expose,
@@ -151,6 +217,14 @@ def racah (α β γ δ : ℂ) (n : ℕ) (x : ℂ) : ℂ :=
     (∏ j ∈ Finset.range k, ((j : ℂ) * (j + γ + δ + 1) - x)) /
     (pochhammer (α + 1) k * pochhammer (β + δ + 1) k * pochhammer (γ + 1) k * k.factorial)
 
+/-- `racah` unfolds to its defining formula. -/
+theorem racah_def (α β γ δ : ℂ) (n : ℕ) (x : ℂ) :
+    racah α β γ δ n x =
+      ∑ k ∈ Finset.range (n + 1), pochhammer (-(n : ℂ)) k * pochhammer (n + α + β + 1) k *
+          (∏ j ∈ Finset.range k, ((j : ℂ) * (j + γ + δ + 1) - x)) /
+          (pochhammer (α + 1) k * pochhammer (β + δ + 1) k * pochhammer (γ + 1) k * k.factorial) :=
+  rfl
+
 /-- The dual Hahn polynomial `R_n(x; γ, δ, N)` in the variable `x = λ(y)`, as the finite `₃F₂`
 sum of DLMF 18.26.4. -/
 @[expose,
@@ -159,6 +233,13 @@ def dualHahn (γ δ : ℂ) (N n : ℕ) (x : ℂ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), pochhammer (-(n : ℂ)) k *
     (∏ j ∈ Finset.range k, ((j : ℂ) * (j + γ + δ + 1) - x)) /
     (pochhammer (γ + 1) k * pochhammer (-(N : ℂ)) k * k.factorial)
+
+/-- `dualHahn` unfolds to its defining formula. -/
+theorem dualHahn_def (γ δ : ℂ) (N n : ℕ) (x : ℂ) :
+    dualHahn γ δ N n x =
+      ∑ k ∈ Finset.range (n + 1), pochhammer (-(n : ℂ)) k *
+          (∏ j ∈ Finset.range k, ((j : ℂ) * (j + γ + δ + 1) - x)) /
+          (pochhammer (γ + 1) k * pochhammer (-(N : ℂ)) k * k.factorial) := rfl
 /-! ### Degrees zero and one -/
 
 /-- `K_0(x; p, N) = 1`. -/
@@ -186,7 +267,7 @@ theorem meixnerPollaczek_one {lam : ℂ} (hlam : lam ≠ 0) (phi x : ℂ) :
   field_simp
   ring_nf
 
-namespace DiscreteOrtho
+namespace DiscreteOrthogonality
 
 /-- `C_0(x; a) = 1`. -/
 theorem charlier_zero (a x : ℂ) : charlier a 0 x = 1 := by
@@ -202,6 +283,6 @@ theorem charlier_one {a : ℂ} (ha : a ≠ 0) (x : ℂ) : charlier a 1 x = 1 - x
 theorem meixner_zero (β c x : ℂ) : meixner β c 0 x = 1 := by
   simp [meixner, terminatingHypergeometric, pochhammer_zero]
 
-end DiscreteOrtho
+end DiscreteOrthogonality
 
 end DLMF.OrthogonalPolynomials

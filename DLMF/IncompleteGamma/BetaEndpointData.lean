@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.Beta
-public import DLMF.IncompleteGamma.UniformAsymptotics
+public import DLMF.IncompleteGamma.Basic.IncompleteBeta
+public import DLMF.IncompleteGamma.Basic.Definitions
+import DLMF.IncompleteGamma.Beta
+import DLMF.IncompleteGamma.Regularized
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Endpoint data for incomplete Beta asymptotics
@@ -29,7 +35,8 @@ The endpoint moments satisfy the recurrence and initial-value identities in DLMF
 -/
 
 public noncomputable section
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
+open Complex
+open Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 open DLMF.Core
 
@@ -144,7 +151,7 @@ theorem incompleteBeta_large_a_fixed_x {b x : ℝ} (hb : 0 < b) (hx : 0 < x) (hx
   have hr : regularizedIncompleteBeta ((a:ℂ)+N) ((b:ℂ)-N) x /
       (Gamma ((a:ℂ)+b)*(x:ℂ)^(a:ℂ)*((1:ℂ)-x)^((b:ℂ)-1)) =
       K*regularizedGaussHypergeometric ((a:ℂ)+N) (1-((b:ℂ)-N)) ((a:ℂ)+N+1) x := by
-    rw [regularizedIncompleteBeta, if_neg hxne,
+    rw [regularizedIncompleteBeta, ite_eq_right hxne,
       show ((a:ℂ)+N)+((b:ℂ)-N) = (a:ℂ)+b by ring,
       cpow_add _ _ hx0, cpow_natCast]
     dsimp only [K]

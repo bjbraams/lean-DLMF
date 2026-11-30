@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ContinuedFraction.Convergence
-public import Mathlib.Analysis.SpecificLimits.Normed
+public import DLMFMathlib.Analysis.ContinuedFraction.ConvergenceCriteria
+import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Convergence of bounded positive continued fractions
@@ -15,7 +16,7 @@ A continued fraction with unit partial denominators and positive, bounded partia
 has summable consecutive differences. Its convergents therefore form a Cauchy sequence.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset
 open scoped Topology

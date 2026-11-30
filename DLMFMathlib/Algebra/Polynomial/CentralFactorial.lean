@@ -8,11 +8,9 @@ module
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import Mathlib.Algebra.Group.ForwardDiff
 public import Mathlib.Algebra.Polynomial.Derivative
-import Mathlib.Algebra.Polynomial.Sequence
+public import Mathlib.Algebra.Polynomial.Sequence
 import DLMFMathlib.Algebra.BigOperators
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
 
 /-!
 # Even central factorial polynomials
@@ -64,8 +62,8 @@ lemma eval_evenCentralFactorial_neg {R : Type*} [CommRing R] (k : ℕ) (x : R) :
     (evenCentralFactorial R k).eval (-x) = (evenCentralFactorial R k).eval x := by
   simp only [evenCentralFactorial_def, eval_prod, eval_sub, eval_pow, eval_X, eval_C, neg_sq]
 
-/-- Every even central factorial is monic over a nontrivial commutative ring. -/
-lemma monic_evenCentralFactorial (R : Type*) [CommRing R] [Nontrivial R] (k : ℕ) :
+/-- Every even central factorial is monic, over any commutative ring. -/
+lemma monic_evenCentralFactorial (R : Type*) [CommRing R] (k : ℕ) :
     (evenCentralFactorial R k).Monic := by
   induction k with
   | zero => simp

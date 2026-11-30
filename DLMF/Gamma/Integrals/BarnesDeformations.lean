@@ -6,8 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Complex.BarnesContour
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Barnes summations on deformed separating contours
@@ -25,8 +24,8 @@ open Complex
 namespace DLMF.Gamma
 
 /-- Barnes's second lemma on any separating deformation.
-Andrews–Askey–Roy, *Special Functions*, Theorem 2.4.3, pp. 88–90
-(synopsis AAR-2.4.1–2.4.6). The contour data exclude opposite pole coincidences. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 2.4.3, pp. 88–90. The contour data exclude opposite
+pole coincidences. -/
 theorem barnes_second_lemma_contour (a b c d e : ℂ)
     (C : BarnesContour ![a, b, c] ![d, e]) :
     let H := fun s : ℂ =>
@@ -39,8 +38,8 @@ theorem barnes_second_lemma_contour (a b c d e : ℂ)
   sorry
 
 /-- The seven-Gamma Barnes summation on any separating deformation.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.6.1, pp. 150–152
-(synopsis AAR-3.6.1–3.8.2). The canceled factor is `a/2+s`, so negative
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.6.1, pp. 150–152. The canceled factor is `a/2+s`,
+so negative
 integer values of that argument cause no artificial gamma-quotient value. -/
 theorem barnes_very_well_poised_seven_contour (a b c d : ℂ)
     (C : BarnesContour ![a, b, c, d] ![b - a, 0]) :
@@ -54,8 +53,8 @@ theorem barnes_very_well_poised_seven_contour (a b c d : ℂ)
   sorry
 
 /-- The balanced nine-Gamma Barnes summation on any separating deformation.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.6.3, pp. 152–154
-(synopsis AAR-3.6.1–3.8.2). All removable very-well-poised gamma factors
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.6.3, pp. 152–154. All removable very-well-poised
+gamma factors
 are canceled before the integral is evaluated. -/
 theorem barnes_balanced_nine_contour (a b c d e f : ℂ)
     (hbalance : 2 * a + 1 = b + c + d + e + f)

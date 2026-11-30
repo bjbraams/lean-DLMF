@@ -5,13 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Basic
-public import DLMFMathlib.NumberTheory.EulerNumbers
-public import Mathlib.Analysis.SpecialFunctions.Stirling
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
-public import Mathlib.NumberTheory.LSeries.Dirichlet
-public import Mathlib.NumberTheory.LSeries.Injectivity
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+public import DLMF.BernoulliEuler.Basic.Polynomials
+import DLMFMathlib.NumberTheory.EulerNumbers
+import Mathlib.Analysis.SpecialFunctions.Stirling
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.NumberTheory.LSeries.Dirichlet
+import Mathlib.NumberTheory.LSeries.Injectivity
+import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 
 /-!
 # Asymptotic approximations of Bernoulli and Euler numbers and polynomials

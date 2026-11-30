@@ -6,9 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.Wronskian
-public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Meromorphic.Basic
-public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Wronskian criterion for two meromorphic functions
@@ -19,7 +17,7 @@ about punctured germs, so arbitrary totalized values at isolated singular points
 do not create a false pointwise linear-dependence assertion.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set
 open scoped Topology

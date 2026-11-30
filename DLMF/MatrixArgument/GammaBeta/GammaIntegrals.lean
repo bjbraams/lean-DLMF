@@ -5,16 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.MatrixArgument.Basic
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import TauCeti.Analysis.Matrix.Sqrt
-public import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-public import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Basic
-public import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Cholesky
-public import TauCeti.LinearAlgebra.Matrix.Triangular
-public import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Congruence
-public import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Integral
+import TauCeti.LinearAlgebra.Matrix.Triangular
+import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Congruence
 public import DLMF.MatrixArgument.GammaBeta.CholeskyCoordinates
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Integrals for the multivariate gamma function (DLMF §35.3)
@@ -100,8 +94,7 @@ theorem hasIntegralOn_posDefCone_congr {m : ℕ} {f g : Matrix (Fin m) (Fin m) �
   rw [← h.2]
   exact (setIntegral_congr_fun hmc fun X hX => hfg X hX).symm
 
-/-- Identity under the stated parameter and domain assumptions: `HasIntegralOn (posDefCone m) (fun
-X => c * f X) (c * I)`. -/
+/-- `HasIntegralOn` on `Ω` is preserved by multiplying the integrand and the value by a constant. -/
 theorem hasIntegralOn_posDefCone_const_mul {m : ℕ} {f : Matrix (Fin m) (Fin m) ℝ → ℂ} {I : ℂ}
     (h : HasIntegralOn (posDefCone m) f I) (c : ℂ) :
     HasIntegralOn (posDefCone m) (fun X => c * f X) (c * I) :=
@@ -121,11 +114,11 @@ theorem hasIntegralOn_posDefCone_of_congruence {m : ℕ} (C : Matrix.GeneralLine
       F (Matrix.GeneralLinearGroup.symmetricCongruence C A) := fun A => by
     rw [Matrix.GeneralLinearGroup.coe_symmetricCongruence_apply]
   refine ⟨⟨hF.aestronglyMeasurable, ?_⟩, ?_⟩
-  · rw [hasFiniteIntegral_iff_enorm]
+  · rw [hasFiniteIntegral_iff_eNorm]
     have hl := Matrix.GeneralLinearGroup.lintegral_posDef_symmetricCongruence C
       (fun X : SymMatrix m => ‖F X‖ₑ)
     have hfin := h.1.2
-    rw [hasFiniteIntegral_iff_enorm] at hfin
+    rw [hasFiniteIntegral_iff_eNorm] at hfin
     simp_rw [hcomp] at hfin
     change ∫⁻ A in {A : SymMatrix m | (A : Matrix (Fin m) (Fin m) ℝ).PosDef},
       ‖F (Matrix.GeneralLinearGroup.symmetricCongruence C A)‖ₑ ∂_ < ∞ at hfin
@@ -151,7 +144,12 @@ theorem hasIntegralOn_posDefCone_of_congruence {m : ℕ} (C : Matrix.GeneralLine
 def leadingMinorPowProd {m : ℕ} (κ : Fin m → ℕ) (Y : Matrix (Fin m) (Fin m) ℝ) : ℝ :=
   ∏ j : Fin m, leadingMinor Y (j.1 + 1) ^ (κ j - nextPart κ j)
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < leadingMinor X (j.1 + 1)`. -/
+/-- The defining formula of `leadingMinorPowProd`. -/
+theorem leadingMinorPowProd_def {m : ℕ} (κ : Fin m → ℕ) (Y : Matrix (Fin m) (Fin m) ℝ) :
+    leadingMinorPowProd κ Y =
+      ∏ j : Fin m, leadingMinor Y (j.1 + 1) ^ (κ j - nextPart κ j) := rfl
+
+/-- Every leading principal minor of a positive definite matrix is positive. -/
 private lemma leadingMinor_pos_of_posDef {m : ℕ} {X : Matrix (Fin m) (Fin m) ℝ}
     (hX : X.PosDef) (j : Fin m) :
     0 < leadingMinor X (j.1 + 1) := by
@@ -159,7 +157,7 @@ private lemma leadingMinor_pos_of_posDef {m : ℕ} {X : Matrix (Fin m) (Fin m) �
   rw [leadingMinor, dite_eq_left hj]
   exact (hX.submatrix (Fin.castLE_injective hj)).det_pos
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < leadingMinorPowProd κ X`. -/
+/-- For `X` positive definite, the product `∏_j |(X)_j|^{k_j - k_{j+1}}` is positive. -/
 theorem leadingMinorPowProd_pos {m : ℕ} (κ : Fin m → ℕ) {X : Matrix (Fin m) (Fin m) ℝ}
     (hX : X.PosDef) :
     0 < leadingMinorPowProd κ X :=
@@ -226,8 +224,7 @@ private lemma hasIntegralOn_expTrace_neg_mul_leadingMinorPowProd {m : ℕ} (κ :
       · rintro rfl; simp; omega
     rw [hfilt, Finset.prod_singleton]
 
-/-- Estimate under the stated parameter and domain assumptions: `leadingMinor (L * Lᵀ) (j.1 + 1) =
-∏ i ∈ Finset.univ.filter (· ≤ j), L i i ^ 2`. -/
+/-- For lower triangular `L`, the `j`th leading minor of `L Lᵀ` is `∏_{i ≤ j} L_{ii}²`. -/
 private lemma leadingMinor_mul_transpose_of_isLowerTriangular {m : ℕ} {L : Matrix (Fin m) (Fin m) ℝ}
     (hL : L.IsLowerTriangular)
     (j : Fin m) : leadingMinor (L * Lᵀ) (j.1 + 1) =
@@ -260,8 +257,7 @@ private lemma leadingMinorPowProd_lower_conj {m : ℕ} (κ : Fin m → ℕ) {L :
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [Matrix.mul_apply_diag_of_isLowerTriangular hL hM, mul_pow]
 
-/-- Continuity of the indicated function:
-`Continuous fun Y : Matrix (Fin m) (Fin m) ℝ => leadingMinorPowProd κ Y`. -/
+/-- The product of powers of leading minors `Y ↦ ∏_j |(Y)_j|^{k_j - k_{j+1}}` is continuous. -/
 theorem continuous_leadingMinorPowProd {m : ℕ} (κ : Fin m → ℕ) :
     Continuous fun Y : Matrix (Fin m) (Fin m) ℝ => leadingMinorPowProd κ Y := by
   unfold leadingMinorPowProd
@@ -355,9 +351,8 @@ theorem hasIntegralOn_laplace_leadingMinorPowProd {m : ℕ} (κ : Fin m → ℕ)
   rw [← hpow]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `HasIntegralOn (posDefCone m) (fun
-Y => (expTrace (-(S * Y)) : ℂ) * ((Y.det : ℂ) ^ (a - ((m : ℂ) + 1) / 2))) (multivariateGamma m a *
-(S.det : ℂ) ^ (-a))`. -/
+/-- DLMF 35.3.1 in Laplace form: for `S ∈ Ω` and `ℜa > (m-1)/2`,
+`∫_Ω expTrace(-SY) |Y|^{a-(m+1)/2} dY = Γ_m(a) |S|^{-a}`, with integrability. -/
 theorem hasIntegralOn_laplace_det_cpow {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ} (hS : S.PosDef)
     {a : ℂ} (ha : ((m : ℝ) - 1) / 2 < a.re) :
     HasIntegralOn (posDefCone m) (fun Y => (expTrace (-(S * Y)) : ℂ) *
@@ -369,7 +364,8 @@ theorem hasIntegralOn_laplace_det_cpow {m : ℕ} {S : Matrix (Fin m) (Fin m) ℝ
   simp only [h1, Complex.ofReal_one, mul_one, Nat.cast_zero, add_zero] at h
   exact h
 
-/-- Nonvanishing under the stated hypotheses: `multivariateGamma m a ≠ 0`. -/
+/-- `Γ_m(a) ≠ 0` for `ℜa > (m-1)/2`, where every factor `Γ(a - (j-1)/2)` has positive real
+part in its argument. -/
 lemma multivariateGamma_ne_zero_of_re_gt {m : ℕ} {a : ℂ} (ha : ((m : ℝ) - 1) / 2 < a.re) :
     multivariateGamma m a ≠ 0 := by
   unfold multivariateGamma
@@ -382,8 +378,7 @@ lemma multivariateGamma_ne_zero_of_re_gt {m : ℕ} {a : ℂ} (ha : ((m : ℝ) - 
     norm_num
     linarith
 
-/-- Measurability of the indicated function: `Measurable fun X : SymMatrix m => (((X : Matrix (Fin
-m) (Fin m) ℝ).det : ℂ) ^ q)`. -/
+/-- The power of the determinant `X ↦ |X|^q` is measurable on `𝓢`. -/
 theorem measurable_det_cpow {m : ℕ} (q : ℂ) :
     Measurable fun X : SymMatrix m => (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ q) :=
   (Complex.measurable_ofReal.comp continuous_subtype_val.matrix_det.measurable).pow_const _

@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Lame.FourierSeries.CoefficientRecurrences
+public import DLMF.Lame.FourierSeries.Expansions
+public import DLMF.Lame.FourierSeries.EcSeries
 public import DLMF.Lame.FourierSeries.EigenfunctionSeries
 public import DLMF.Lame.FourierSeries.ContinuedFractions
 public import DLMF.Lame.FourierSeries.CoefficientRatios

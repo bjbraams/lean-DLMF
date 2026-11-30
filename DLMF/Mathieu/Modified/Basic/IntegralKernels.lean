@@ -46,6 +46,13 @@ namespace DLMF.Mathieu
 def mathieuKernelW (z t α : ℂ) : ℂ :=
   Complex.cosh z * Complex.cos t * Complex.cos α + Complex.sinh z * Complex.sin t * Complex.sin α
 
+/-- The defining formula of `mathieuKernelW`. -/
+theorem mathieuKernelW_def (z t α : ℂ) :
+    mathieuKernelW z t α =
+      Complex.cosh z * Complex.cos t * Complex.cos α +
+        Complex.sinh z * Complex.sin t * Complex.sin α :=
+  rfl
+
 /-- The integral along the path `𝓛_j` of DLMF 28.28.6, realized as a polygonal path with
 vertical rays: `𝓛_1` from `-η₁ + i∞` down to `-η₁`, along `[-η₁, 2π - η₁]` and up to
 `2π - η₁ + i∞`; `𝓛_3` from `-η₁ + i∞` down to `-η₁`, along `[-η₁, η₂]` and down to
@@ -70,12 +77,22 @@ def mathieuKernelLogR (z t : ℂ) : ℂ :=
   (Complex.log (1 + Complex.exp (-2 * (z - I * t))) +
     Complex.log (1 + Complex.exp (-2 * (z + I * t)))) / 2
 
+/-- The defining formula of `mathieuKernelLogR`. -/
+theorem mathieuKernelLogR_def (z t : ℂ) :
+    mathieuKernelLogR z t =
+      (Complex.log (1 + Complex.exp (-2 * (z - I * t))) +
+        Complex.log (1 + Complex.exp (-2 * (z + I * t)))) / 2 := rfl
+
 /-- `R(z, t)` of DLMF 28.28.18: the analytic function on `Re z > 0` (real `t`) with
 `R² = ½(cosh 2z + cos 2t)` and `R(z, 0) = cosh z`, written as `R = e^{z + log(2R e^{-z})} / 2`. -/
 @[expose,
   dlmf 28.28.E18]
 def mathieuKernelR (z t : ℂ) : ℂ :=
   Complex.exp (z + mathieuKernelLogR z t) / 2
+
+/-- The defining formula of `mathieuKernelR`. -/
+theorem mathieuKernelR_def (z t : ℂ) :
+    mathieuKernelR z t = Complex.exp (z + mathieuKernelLogR z t) / 2 := rfl
 
 /-- `φ(z, t)` of DLMF 28.28.19: the analytic function on `Re z > 0` (real `t`) with
 `e^{2iφ} = cosh(z + it) / cosh(z - it)` and `φ(z, 0) = 0`:
@@ -86,11 +103,21 @@ def mathieuKernelPhi (z t : ℂ) : ℂ :=
   t + (Complex.log (1 + Complex.exp (-2 * (z + I * t))) -
     Complex.log (1 + Complex.exp (-2 * (z - I * t)))) / (2 * I)
 
+/-- The defining formula of `mathieuKernelPhi`. -/
+theorem mathieuKernelPhi_def (z t : ℂ) :
+    mathieuKernelPhi z t =
+      t + (Complex.log (1 + Complex.exp (-2 * (z + I * t))) -
+        Complex.log (1 + Complex.exp (-2 * (z - I * t)))) / (2 * I) := rfl
+
 /-- `𝒞^{(j)}_μ(2hR(z, t))` continued analytically from real `z > 0` through `Re z > 0`
 (DLMF 28.28.17): `𝒞^{(j)}_μ(h e^{z'})` with `z' = z + log(2R e^{-z})`. -/
 @[expose]
 def mathieuCylR (j : ℕ) (μ h z t : ℂ) : ℂ :=
   mathieuCylExp j μ h (z + mathieuKernelLogR z t)
+
+/-- The defining formula of `mathieuCylR`. -/
+theorem mathieuCylR_def (j : ℕ) (μ h z t : ℂ) :
+    mathieuCylR j μ h z t = mathieuCylExp j μ h (z + mathieuKernelLogR z t) := rfl
 
 /-! ### Cross-products and integrals of §28.28(iii)–(iv) -/
 
@@ -100,12 +127,23 @@ def mathieuCylR (j : ℕ) (μ h z t : ℂ) : ℂ :=
 def modMathieuD0 (ν μ z h : ℂ) : ℂ :=
   modMathieuM 3 ν z h * modMathieuM 4 μ z h - modMathieuM 4 ν z h * modMathieuM 3 μ z h
 
+/-- The defining formula of `modMathieuD0`. -/
+theorem modMathieuD0_def (ν μ z h : ℂ) :
+    modMathieuD0 ν μ z h =
+      modMathieuM 3 ν z h * modMathieuM 4 μ z h - modMathieuM 4 ν z h * modMathieuM 3 μ z h := rfl
+
 /-- `D_1(ν, μ, z) = M^{(3)'}_ν(z) M^{(4)}_μ(z) - M^{(4)'}_ν(z) M^{(3)}_μ(z)` (DLMF 28.28.24). -/
 @[expose,
   dlmf 28.28.E24]
 def modMathieuD1 (ν μ z h : ℂ) : ℂ :=
   deriv (fun z => modMathieuM 3 ν z h) z * modMathieuM 4 μ z h -
     deriv (fun z => modMathieuM 4 ν z h) z * modMathieuM 3 μ z h
+
+/-- The defining formula of `modMathieuD1`. -/
+theorem modMathieuD1_def (ν μ z h : ℂ) :
+    modMathieuD1 ν μ z h =
+      deriv (fun z => modMathieuM 3 ν z h) z * modMathieuM 4 μ z h -
+        deriv (fun z => modMathieuM 4 ν z h) z * modMathieuM 3 μ z h := rfl
 
 /-- `α^{(0)}_{ν,m} = (2π)⁻¹ ∫₀^{2π} cos t me_ν(t, h²) me_{-ν-2m-1}(t, h²) dt`
 (DLMF 28.28.27, first equality). -/
@@ -138,12 +176,24 @@ def radialMathieuDs0 (n m : ℕ) (z h : ℂ) : ℂ :=
   radialMathieuMs 3 n z h * radialMathieuMs 4 m z h -
     radialMathieuMs 4 n z h * radialMathieuMs 3 m z h
 
+/-- The defining formula of `radialMathieuDs0`. -/
+theorem radialMathieuDs0_def (n m : ℕ) (z h : ℂ) :
+    radialMathieuDs0 n m z h =
+      radialMathieuMs 3 n z h * radialMathieuMs 4 m z h -
+        radialMathieuMs 4 n z h * radialMathieuMs 3 m z h := rfl
+
 /-- `Ds_1(n, m, z) = Ms^{(3)'}_n Ms^{(4)}_m - Ms^{(4)'}_n Ms^{(3)}_m` (DLMF 28.28.35). -/
 @[expose,
   dlmf 28.28.E35]
 def radialMathieuDs1 (n m : ℕ) (z h : ℂ) : ℂ :=
   deriv (fun z => radialMathieuMs 3 n z h) z * radialMathieuMs 4 m z h -
     deriv (fun z => radialMathieuMs 4 n z h) z * radialMathieuMs 3 m z h
+
+/-- The defining formula of `radialMathieuDs1`. -/
+theorem radialMathieuDs1_def (n m : ℕ) (z h : ℂ) :
+    radialMathieuDs1 n m z h =
+      deriv (fun z => radialMathieuMs 3 n z h) z * radialMathieuMs 4 m z h -
+        deriv (fun z => radialMathieuMs 4 n z h) z * radialMathieuMs 3 m z h := rfl
 
 /-- `Ds_2(n, m, z) = Ms^{(3)'}_n Ms^{(4)'}_m - Ms^{(4)'}_n Ms^{(3)'}_m` (DLMF 28.28.35). -/
 @[expose,
@@ -152,12 +202,25 @@ def radialMathieuDs2 (n m : ℕ) (z h : ℂ) : ℂ :=
   deriv (fun z => radialMathieuMs 3 n z h) z * deriv (fun z => radialMathieuMs 4 m z h) z -
     deriv (fun z => radialMathieuMs 4 n z h) z * deriv (fun z => radialMathieuMs 3 m z h) z
 
+/-- The defining formula of `radialMathieuDs2`. -/
+theorem radialMathieuDs2_def (n m : ℕ) (z h : ℂ) :
+    radialMathieuDs2 n m z h =
+      deriv (fun z => radialMathieuMs 3 n z h) z * deriv (fun z => radialMathieuMs 4 m z h) z -
+        deriv (fun z => radialMathieuMs 4 n z h) z * deriv (fun z => radialMathieuMs 3 m z h) z :=
+  rfl
+
 /-- `Dc_0(n, m, z) = Mc^{(3)}_n Mc^{(4)}_m - Mc^{(4)}_n Mc^{(3)}_m` (DLMF 28.28.39). -/
 @[expose,
   dlmf 28.28.E39]
 def radialMathieuDc0 (n m : ℕ) (z h : ℂ) : ℂ :=
   radialMathieuMc 3 n z h * radialMathieuMc 4 m z h -
     radialMathieuMc 4 n z h * radialMathieuMc 3 m z h
+
+/-- The defining formula of `radialMathieuDc0`. -/
+theorem radialMathieuDc0_def (n m : ℕ) (z h : ℂ) :
+    radialMathieuDc0 n m z h =
+      radialMathieuMc 3 n z h * radialMathieuMc 4 m z h -
+        radialMathieuMc 4 n z h * radialMathieuMc 3 m z h := rfl
 
 /-- `Dc_1(n, m, z) = Mc^{(3)'}_n Mc^{(4)}_m - Mc^{(4)'}_n Mc^{(3)}_m` (DLMF 28.28.39). -/
 @[expose,
@@ -166,6 +229,12 @@ def radialMathieuDc1 (n m : ℕ) (z h : ℂ) : ℂ :=
   deriv (fun z => radialMathieuMc 3 n z h) z * radialMathieuMc 4 m z h -
     deriv (fun z => radialMathieuMc 4 n z h) z * radialMathieuMc 3 m z h
 
+/-- The defining formula of `radialMathieuDc1`. -/
+theorem radialMathieuDc1_def (n m : ℕ) (z h : ℂ) :
+    radialMathieuDc1 n m z h =
+      deriv (fun z => radialMathieuMc 3 n z h) z * radialMathieuMc 4 m z h -
+        deriv (fun z => radialMathieuMc 4 n z h) z * radialMathieuMc 3 m z h := rfl
+
 /-- `Dsc_0(n, m, z) = Ms^{(3)}_n Mc^{(4)}_m - Ms^{(4)}_n Mc^{(3)}_m` (DLMF 28.28.40). -/
 @[expose,
   dlmf 28.28.E40]
@@ -173,12 +242,24 @@ def radialMathieuDsc0 (n m : ℕ) (z h : ℂ) : ℂ :=
   radialMathieuMs 3 n z h * radialMathieuMc 4 m z h -
     radialMathieuMs 4 n z h * radialMathieuMc 3 m z h
 
+/-- The defining formula of `radialMathieuDsc0`. -/
+theorem radialMathieuDsc0_def (n m : ℕ) (z h : ℂ) :
+    radialMathieuDsc0 n m z h =
+      radialMathieuMs 3 n z h * radialMathieuMc 4 m z h -
+        radialMathieuMs 4 n z h * radialMathieuMc 3 m z h := rfl
+
 /-- `Dsc_1(n, m, z) = Ms^{(3)'}_n Mc^{(4)}_m - Ms^{(4)'}_n Mc^{(3)}_m` (DLMF 28.28.40). -/
 @[expose,
   dlmf 28.28.E40]
 def radialMathieuDsc1 (n m : ℕ) (z h : ℂ) : ℂ :=
   deriv (fun z => radialMathieuMs 3 n z h) z * radialMathieuMc 4 m z h -
     deriv (fun z => radialMathieuMs 4 n z h) z * radialMathieuMc 3 m z h
+
+/-- The defining formula of `radialMathieuDsc1`. -/
+theorem radialMathieuDsc1_def (n m : ℕ) (z h : ℂ) :
+    radialMathieuDsc1 n m z h =
+      deriv (fun z => radialMathieuMs 3 n z h) z * radialMathieuMc 4 m z h -
+        deriv (fun z => radialMathieuMs 4 n z h) z * radialMathieuMc 3 m z h := rfl
 
 /-- `α̂^{(s)}_{n,m} = (2π)⁻¹ ∫₀^{2π} cos t se_n(t, h²) se_m(t, h²) dt` (DLMF 28.28.38, first
 equality), real `h`. -/
@@ -225,6 +306,14 @@ def MathieuPathValley (z α : ℂ) (η₁ η₂ : ℝ) : Prop :=
       -η₁ < Complex.arg (Complex.cosh (z + I * α) - I)) ∧
     (-Complex.arg (Complex.cosh (z - I * α) - I) < η₂ ∧
       η₂ < π - Complex.arg (Complex.cosh (z - I * α) + I))
+
+/-- `MathieuPathValley` holds exactly when its defining condition holds. -/
+theorem mathieuPathValley_iff (z α : ℂ) (η₁ η₂ : ℝ) :
+    MathieuPathValley z α η₁ η₂ ↔
+      (Complex.arg (Complex.cosh (z + I * α) + I) - π < -η₁ ∧
+          -η₁ < Complex.arg (Complex.cosh (z + I * α) - I)) ∧
+        (-Complex.arg (Complex.cosh (z - I * α) - I) < η₂ ∧
+          η₂ < π - Complex.arg (Complex.cosh (z - I * α) + I)) := Iff.rfl
 
 /-- The common denominator `sinh² z + sin² t` of §28.28(iii)–(iv). -/
 abbrev sinhSqAddSinSq (z : ℂ) (t : ℝ) : ℂ := Complex.sinh z ^ 2 + Complex.sin t ^ 2

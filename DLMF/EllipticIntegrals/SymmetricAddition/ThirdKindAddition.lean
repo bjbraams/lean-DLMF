@@ -7,6 +7,10 @@ module
 
 public import DLMF.EllipticIntegrals.SymmetricAddition.FirstAndSecondKinds
 import DLMF.EllipticIntegrals.SymmetricPrincipalValue
+import DLMF.EllipticIntegrals.SymmetricBounds
+import Carlson.Elliptic.Addition
+import TauCeti.MeasureTheory.Integral.IntegralEqImproper
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Symmetric elliptic addition of the third kind (DLMF §19.26(i))

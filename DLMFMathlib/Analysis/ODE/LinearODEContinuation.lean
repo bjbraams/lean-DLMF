@@ -5,17 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Topology.ContinuousOn
-public import Mathlib.Analysis.Complex.Basic
 public import TauCeti.Analysis.Complex.Conformal.Continuation.Basic
 
 /-!
 # Continuation of linear ODE solution germs along paths
 
 Olver, *Asymptotics and Special Functions*, Chapter 5, Theorems 3.1–3.2,
-pp. 145–147, synopsis O-5.05–O-5.06. A continuation is an actual compatible
+pp. 145–147-5.06. A continuation is an actual compatible
 family of local solution germs along the supplied path. This retains path choices
 on multiply connected domains instead of assuming single-valuedness there.
 -/
@@ -29,7 +26,7 @@ namespace Complex
 
 /-- Compatible analytic solution germs of `y''+py'+qy=0` along `γ`.
 The local representatives agree near neighboring path points.
-Olver, Chapter 5, Theorems 3.1–3.2, synopsis O-5.05/O-5.06. -/
+Olver, Chapter 5, Theorems 3.1–3.2. -/
 def IsLinearSecondOrderContinuation (p q : ℂ → ℂ) (D : Set ℂ)
     (path : ℝ → ℂ) (F : ℝ → ℂ → ℂ) : Prop :=
   (∀ t ∈ Icc (0 : ℝ) 1, path t ∈ D ∧ AnalyticAt ℂ (F t) (path t) ∧
@@ -49,7 +46,7 @@ theorem isLinearSecondOrderContinuation_iff (p q : ℂ → ℂ) (D : Set ℂ)
         F s =ᶠ[𝓝 (path s)] F t) := Iff.rfl
 
 /-- A carried ODE solution jet is the canonical TauCeti analytic continuation of its
-value germ. Olver, Chapter 5, Theorems 3.1–3.2, synopsis O-5.05/O-5.06. -/
+value germ. Olver, Chapter 5, Theorems 3.1–3.2. -/
 theorem IsLinearSecondOrderContinuation.isAnalyticContinuationAlong
     {p q : ℂ → ℂ} {D : Set ℂ} {path : ℝ → ℂ} {F : ℝ → ℂ → ℂ}
     (hF : IsLinearSecondOrderContinuation p q D path F)
@@ -61,7 +58,7 @@ theorem IsLinearSecondOrderContinuation.isAnalyticContinuationAlong
 
 /-- Every continuous path in the ordinary domain carries a unique continuation of the
 specified initial solution germ. No simply-connectedness assumption is made.
-Olver, Chapter 5, Theorem 3.1, pp. 145–146, synopsis O-5.05. -/
+Olver, Chapter 5, Theorem 3.1, pp. 145–146. -/
 theorem existsUnique_linearSecondOrderContinuation {D : Set ℂ} (hD : IsOpen D)
     {p q : ℂ → ℂ} (hp : AnalyticOnNhd ℂ p D) (hq : AnalyticOnNhd ℂ q D)
     {path : ℝ → ℂ} (hpath : ContinuousOn path (Icc (0 : ℝ) 1))
@@ -75,7 +72,7 @@ theorem existsUnique_linearSecondOrderContinuation {D : Set ℂ} (hD : IsOpen D)
 
 /-- Fixed-path continuation preserves holomorphic dependence of the value and its first
  two argument derivatives on a holomorphic parameter.
-Olver, Chapter 5, Theorem 3.2, pp. 146–147, synopsis O-5.06. -/
+Olver, Chapter 5, Theorem 3.2, pp. 146–147. -/
 theorem exists_linearSecondOrderContinuation_param_analytic {U D : Set ℂ}
     (hU : IsOpen U) (hD : IsOpen D) {p q : ℂ → ℂ → ℂ}
     (hp : ContinuousOn (Function.uncurry p) (U ×ˢ D))

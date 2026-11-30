@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Derivatives
-public import DLMF.Hypergeometric.EulerIntegral
 public import DLMF.Statistical.Basic.IncompleteBeta
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussEquation
 
 /-!
 # Incomplete Beta functions: hypergeometric form (Temme §11.3; DLMF §8.17)

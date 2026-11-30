@@ -5,10 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.RingTheory.Polynomial.ShiftedLegendre
+public import DLMF.Legendre.Basic.Associated
 import TauCeti.Analysis.Calculus.Deriv.Polynomial
 
-public import DLMF.Legendre.AssociatedRecurrences
-public import DLMF.OrthogonalPolynomials.Integrals
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Ferrers
+import DLMF.Legendre.Integer
+import DLMF.Legendre.Recurrences
+import DLMF.Legendre.FirstKindProperties
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # Integer degrees and orders and Rodrigues formulas
@@ -75,6 +86,12 @@ theorem iteratedDeriv_ofReal_eval_polynomial (p : Polynomial ℝ) (k : ℕ) :
 noncomputable def legendrePolyR (n : ℕ) : Polynomial ℝ :=
   ((Polynomial.shiftedLegendre n).map (Int.castRingHom ℝ)).comp
     (Polynomial.C (1/2) * (1 - Polynomial.X))
+
+/-- The defining equation of `legendrePolyR`. -/
+theorem legendrePolyR_def (n : ℕ) :
+    legendrePolyR n =
+      ((Polynomial.shiftedLegendre n).map (Int.castRingHom ℝ)).comp
+        (Polynomial.C (1/2) * (1 - Polynomial.X)) := rfl
 
 /-- `P_n(z)` is the evaluation of the complexified real polynomial `legendrePolyR n`. -/
 theorem legendrePolynomialP_eq_eval (n : ℕ) (z : ℂ) :

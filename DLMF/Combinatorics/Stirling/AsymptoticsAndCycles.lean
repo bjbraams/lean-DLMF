@@ -5,9 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.Stirling.RecurrencesAndIdentities
+public import DLMF.Combinatorics.Basic.Stirling
+public import Mathlib.Order.Partition.Finpartition
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.GroupTheory.Perm.Cycle.Type
 import DLMF.Combinatorics.Stirling.NearDiagonalBounds
 import DLMF.Combinatorics.Stirling.FirstKindEstimates
+import DLMF.Combinatorics.Stirling.DefinitionsAndSeries
+import DLMFMathlib.Combinatorics.Surjections
+import DLMFMathlib.Combinatorics.Finpartition
+import Mathlib.NumberTheory.Bernoulli
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Stirling numbers: asymptotics and combinatorial interpretations (DLMF §26.8(i), §26.8(v))

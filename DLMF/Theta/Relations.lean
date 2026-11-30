@@ -5,11 +5,28 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.AnalyticProperties
-public import DLMF.EllipticIntegrals.Symmetric
-public import DLMF.EllipticIntegrals.SymmetricRelations
+public import DLMF.JacobiElliptic.ModulusInversion
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+public import DLMF.Theta.Basic.Definitions
 import DLMF.Theta.JointConvergence
 import TauCeti.Analysis.SpecialFunctions.EllipticIntegral.Carlson.JointAnalytic
+import DLMF.EllipticIntegrals.SymmetricRelations.LegendreAndBulirsch
+import DLMF.EllipticIntegrals.SymmetricAddition.FirstAndSecondKinds
+import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+import DLMF.JacobiElliptic.SpecialValues.RealBridges
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.JacobiElliptic.Derivatives.RealEquations
+import DLMF.EllipticIntegrals.LegendreSymmetricForms
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.Identities.Transformations
+import DLMF.Theta.Identities.AdditionAndLanden
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Theta.SeriesAndZeros
+import Carlson.TwoVariable.R.ElementaryValues
+import DLMF.Theta.Basic.Analytic
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+import DLMF.Elliptic.Basic.Jacobi
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta functions: relations to other functions (DLMF §20.9)
@@ -78,9 +95,17 @@ open DLMF.EllipticIntegrals (symmetricEllipticRF)
   dlmf 20.9.E1]
 def thetaModulusK (τ : ℂ) : ℂ := jacobiThetaTwoNullTau τ ^ 2 / jacobiThetaThreeNullTau τ ^ 2
 
+/-- The defining formula of `thetaModulusK`. -/
+theorem thetaModulusK_def (τ : ℂ) :
+    thetaModulusK τ = jacobiThetaTwoNullTau τ ^ 2 / jacobiThetaThreeNullTau τ ^ 2 := rfl
+
 /-- The complementary modulus `k' = θ₄²(0|τ)/θ₃²(0|τ)` (DLMF 20.9.1 with 20.7.5). -/
 @[expose]
 def thetaComplModulusK (τ : ℂ) : ℂ := jacobiThetaFourNullTau τ ^ 2 / jacobiThetaThreeNullTau τ ^ 2
+
+/-- The defining formula of `thetaComplModulusK`. -/
+theorem thetaComplModulusK_def (τ : ℂ) :
+    thetaComplModulusK τ = jacobiThetaFourNullTau τ ^ 2 / jacobiThetaThreeNullTau τ ^ 2 := rfl
 
 /-- On the imaginary axis `k(it) = ρ(t)` is real (from
 `DLMF.JacobiElliptic.jacobiModulusImag_spec`). -/

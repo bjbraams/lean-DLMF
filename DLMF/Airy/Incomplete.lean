@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Airy.Framework
-public import DLMF.Airy.IntegralRepresentations
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Airy.IntegralRepresentations.Oscillatory
+import Mathlib.Analysis.Complex.HasPrimitives
 
 /-!
 # Incomplete Airy functions (DLMF §9.14)
@@ -30,7 +32,7 @@ derivatives with respect to the finite endpoint and the recovery of the complete
 -/
 
 public noncomputable section
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
+open Complex Filter Set MeasureTheory Asymptotics
 open scoped Real Topology
 open DLMF.Core
 

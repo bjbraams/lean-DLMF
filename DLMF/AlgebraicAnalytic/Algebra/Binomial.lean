@@ -6,13 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.RingTheory.Binomial
-public import Mathlib.Algebra.Field.GeomSum
-public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.LinearAlgebra.Lagrange
-public import Mathlib.Algebra.Polynomial.Taylor
-public import Mathlib.Algebra.Polynomial.PartialFractions
-public import Mathlib.Algebra.Order.BigOperators.Expect
-public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.Field.GeomSum
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Algebra.Polynomial.Taylor
+import Mathlib.Algebra.Polynomial.PartialFractions
 
 /-!
 # Binomial coefficients, finite series and partial fractions (DLMF §1.2(i)–(iii))

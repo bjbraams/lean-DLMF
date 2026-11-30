@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Mathlib.Analysis.Normed.Order.Lattice
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.Normed.Group.InfiniteSum
 
 /-!
 # Majorants for Frobenius coefficient sequences
@@ -20,7 +20,7 @@ The real convolution majorant and its normed-field form retain a general positiv
 quadratic lower bound for the indicial factors.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 

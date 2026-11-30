@@ -6,16 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.ODE.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Calculus.Deriv.Inv
-public import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-public import Mathlib.CategoryTheory.Category.Init
-public import Mathlib.MeasureTheory.Covering.Besicovitch
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Changes of variables and products of solutions (DLMF §§1.13(iv)–1.13(v))
@@ -33,7 +27,7 @@ Transformations of `w'' + f(z) w' + g(z) w = 0` on an open set `D ⊆ ℂ`
 * `liouville_transformation`: the Liouville transformation (DLMF 1.13.18–1.13.19).
 * `schwarzian_eq_sqrt`, `schwarzian_comp`, `schwarzian_inverse`: the square-root form of the
   Schwarzian derivative, Cayley's identity and the inversion formula (DLMF 1.13.20–1.13.22).
-* `product_solution_ode3`, `product_solution_IJ`: the third-order equation for products of
+* `product_solution_ode3`, `product_solution_ode3_of_ne`: the third-order equation for products of
   solutions and the mixed-potential identity (DLMF 1.13.23–1.13.25).
 
 ## Implementation notes
@@ -121,13 +115,13 @@ theorem isLinearODE2SolutionOn_elim_first' (hD : IsOpen D) {F : ℂ → ℂ}
   ring
 
 
-set_option linter.unusedVariables false in
+-- `_hf` is a hypothesis of the source statement (DLMF 1.13.E13); the proof does not use it.
 /-- DLMF 1.13.13–1.13.15: if `w` solves 1.13.1 on the open set `D` and `F` is a primitive of `f`
 on `D` (`∫ f dz`), then `W = w e^{F/2}` (so `w = W exp(-½∫ f dz)`) solves `W'' - H W = 0` with
 `H = ¼ f² + ½ f' - g`. -/
 @[dlmf 1.13.E13, dlmf 1.13.E14, dlmf 1.13.E15]
 theorem isLinearODE2SolutionOn_elim_first (hD : IsOpen D) {F : ℂ → ℂ}
-    (hF : ∀ z ∈ D, HasDerivAt F (f z) z) (hf : DifferentiableOn ℂ f D) {w : ℂ → ℂ}
+    (hF : ∀ z ∈ D, HasDerivAt F (f z) z) (_hf : DifferentiableOn ℂ f D) {w : ℂ → ℂ}
     (hw : IsLinearODE2SolutionOn f g 0 w D) :
     IsLinearODE2SolutionOn 0 (fun z => -(f z ^ 2 / 4 + deriv f z / 2 - g z)) 0
       (fun z => w z * Complex.exp (F z / 2)) D := by
@@ -490,7 +484,7 @@ private lemma product_ode_numerator {D : Set ℂ} (hD : IsOpen D) {I J U V : ℂ
 `J` analytic in `D` and `I ≠ J` there), then `W = U V` satisfies
 `d/dz ((W''' + 2(I + J) W' + (I' + J') W)/(I - J)) = -(I - J) W`. -/
 @[dlmf 1.13.E24, dlmf 1.13.E25]
-theorem product_solution_IJ (hD : IsOpen D) {I J U V : ℂ → ℂ} (hI : DifferentiableOn ℂ I D)
+theorem product_solution_ode3_of_ne (hD : IsOpen D) {I J U V : ℂ → ℂ} (hI : DifferentiableOn ℂ I D)
     (hJ : DifferentiableOn ℂ J D) (hIJ : ∀ z ∈ D, I z ≠ J z) (hU : IsLinearODE2SolutionOn 0 I 0 U D)
     (hV : IsLinearODE2SolutionOn 0 J 0 V D) {z : ℂ} (hz : z ∈ D) :
     deriv (fun y => (iteratedDeriv 3 (fun x => U x * V x) y +

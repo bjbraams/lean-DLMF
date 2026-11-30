@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic
+public import DLMF.Mathieu.Basic.Functions
 
 /-!
 # Mathieu functions of noninteger order: definitions
@@ -98,6 +98,12 @@ def IsMeCoeffSeq (ν q a : ℂ) (c : ℤ → ℂ) : Prop :=
   (∀ m : ℤ, q * c (m + 1) - (a - (ν + 2 * m) ^ 2) * c m + q * c (m - 1) = 0) ∧
     Summable (fun m => ‖c m‖) ∧ HasSum (fun m => c m ^ 2) 1
 
+/-- `IsMeCoeffSeq` holds exactly when its defining condition holds. -/
+theorem isMeCoeffSeq_iff (ν q a : ℂ) (c : ℤ → ℂ) :
+    IsMeCoeffSeq ν q a c ↔
+      (∀ m : ℤ, q * c (m + 1) - (a - (ν + 2 * m) ^ 2) * c m + q * c (m - 1) = 0) ∧
+        Summable (fun m => ‖c m‖) ∧ HasSum (fun m => c m ^ 2) 1 := Iff.rfl
+
 /-- A continuation path for `λ_ν` and the coefficients `c^ν_{2m}` along the segment
 `t ↦ t q`, `t ∈ [0, 1]` (DLMF §28.12(i): "determined by analytic continuation"; §28.14:
 signs "resolved by (28.14.9) when `q = 0`, and by continuity for other values of `q`"). -/
@@ -121,11 +127,20 @@ values). For real `ν ∉ ℤ` and real `q` this holds (`DLMF.Mathieu.mathieuNor
 def MathieuNormalSegment (ν q : ℂ) : Prop :=
   ∃! p : ℂ × (ℤ → ℂ), ∃ Λ c, IsMathieuLambdaPath ν q Λ c ∧ Λ 1 = p.1 ∧ c 1 = p.2
 
+/-- `MathieuNormalSegment` holds exactly when its defining condition holds. -/
+theorem mathieuNormalSegment_iff (ν q : ℂ) :
+    MathieuNormalSegment ν q ↔
+      ∃! p : ℂ × (ℤ → ℂ), ∃ Λ c, IsMathieuLambdaPath ν q Λ c ∧ Λ 1 = p.1 ∧ c 1 = p.2 := Iff.rfl
+
 /-- The endpoint `(λ_ν(q), (c^ν_{2m}(q))_m)` of the continuation along `[0, q]`, or `(0, 0)`
 if `q` is not normal along the segment. -/
 @[expose]
 def mathieuLambdaData (ν q : ℂ) : ℂ × (ℤ → ℂ) :=
   if h : MathieuNormalSegment ν q then h.choose else (0, 0)
+
+/-- The defining formula of `mathieuLambdaData`. -/
+theorem mathieuLambdaData_def (ν q : ℂ) :
+    mathieuLambdaData ν q = if h : MathieuNormalSegment ν q then h.choose else (0, 0) := rfl
 
 /-! ### Integer order (DLMF 28.12.3, 28.12.11) -/
 
@@ -135,12 +150,22 @@ def mathieuLambdaData (ν q : ℂ) : ℂ × (ℤ → ℂ) :=
 def mathieuLambdaInt (m : ℤ) (q : ℝ) : ℝ :=
   if 0 ≤ m then mathieuA m.toNat q else mathieuB m.natAbs q
 
+/-- The defining formula of `mathieuLambdaInt`. -/
+theorem mathieuLambdaInt_def (m : ℤ) (q : ℝ) :
+    mathieuLambdaInt m q = if 0 ≤ m then mathieuA m.toNat q else mathieuB m.natAbs q := rfl
+
 /-- `me_m(z, q)` for integer `m` and real `q` (DLMF 28.12.11): `√2 ce_m(z, q)` for `m ≥ 0`
 and `-√2 i se_{-m}(z, q)` for `m < 0`. -/
 @[expose]
 def mathieuMeInt (m : ℤ) (z : ℂ) (q : ℝ) : ℂ :=
   if 0 ≤ m then (Real.sqrt 2 : ℂ) * mathieuCe m.toNat z q
   else -((Real.sqrt 2 : ℂ) * I) * mathieuSe m.natAbs z q
+
+/-- The defining formula of `mathieuMeInt`. -/
+theorem mathieuMeInt_def (m : ℤ) (z : ℂ) (q : ℝ) :
+    mathieuMeInt m z q =
+      if 0 ≤ m then (Real.sqrt 2 : ℂ) * mathieuCe m.toNat z q
+      else -((Real.sqrt 2 : ℂ) * I) * mathieuSe m.natAbs z q := rfl
 
 /-! ### `λ_ν(q)`, `me_ν(z, q)`, `c^ν_{2m}(q)`, `ce_ν`, `se_ν` -/
 
@@ -156,6 +181,13 @@ def mathieuLambda (ν q : ℂ) : ℂ :=
     (if q.im = 0 then (mathieuLambdaInt h.choose q.re : ℂ) else 0)
   else (mathieuLambdaData ν q).1
 
+/-- The defining formula of `mathieuLambda`. -/
+theorem mathieuLambda_def (ν q : ℂ) :
+    mathieuLambda ν q =
+      if h : ∃ m : ℤ, (m : ℂ) = ν then
+        (if q.im = 0 then (mathieuLambdaInt h.choose q.re : ℂ) else 0)
+      else (mathieuLambdaData ν q).1 := rfl
+
 /-- The **Mathieu function** `me_ν(z, q)` (DLMF §28.12(ii)). For `ν ∉ ℤ`: the Floquet
 solution with respect to `ν` for `a = λ_ν(q)`, given by its Fourier series 28.14.1
 `∑_m c^ν_{2m}(q) e^{i(ν+2m)z}` with the continued coefficients, normalized by 28.12.5. For
@@ -166,6 +198,13 @@ def mathieuMe (ν z q : ℂ) : ℂ :=
   if h : ∃ m : ℤ, (m : ℂ) = ν then
     (if q.im = 0 then mathieuMeInt h.choose z q.re else 0)
   else ∑' m : ℤ, (mathieuLambdaData ν q).2 m * Complex.exp (I * (ν + 2 * m) * z)
+
+/-- The defining formula of `mathieuMe`. -/
+theorem mathieuMe_def (ν z q : ℂ) :
+    mathieuMe ν z q =
+      if h : ∃ m : ℤ, (m : ℂ) = ν then
+        (if q.im = 0 then mathieuMeInt h.choose z q.re else 0)
+      else ∑' m : ℤ, (mathieuLambdaData ν q).2 m * Complex.exp (I * (ν + 2 * m) * z) := rfl
 
 /-- The **Fourier coefficients** `c^ν_{2m}(q)` of `me_ν(z, q)` (DLMF 28.14.1), indexed by
 `m ∈ ℤ`. For `ν ∉ ℤ` the continued solution of 28.14.4–28.14.5 (with `c^ν_0(0) = 1`,
@@ -179,6 +218,14 @@ def mathieuMeCoeff (ν q : ℂ) (m : ℤ) : ℂ :=
       mathieuMe ν x q * Complex.exp (-(I * (ν + 2 * m) * x))
   else (mathieuLambdaData ν q).2 m
 
+/-- The defining formula of `mathieuMeCoeff`. -/
+theorem mathieuMeCoeff_def (ν q : ℂ) (m : ℤ) :
+    mathieuMeCoeff ν q m =
+      if ∃ k : ℤ, (k : ℂ) = ν then
+        (1 / π : ℂ) * ∫ x in (0 : ℝ)..π,
+          mathieuMe ν x q * Complex.exp (-(I * (ν + 2 * m) * x))
+      else (mathieuLambdaData ν q).2 m := rfl
+
 /-- The **Mathieu function** `ce_ν(z, q) = ½ (me_ν(z, q) + me_ν(-z, q))` (DLMF 28.12.12), used
 for `ν ∉ ℤ` (at integer `ν` this is not `ce_n`). -/
 @[expose,
@@ -186,12 +233,20 @@ for `ν ∉ ℤ` (at integer `ν` this is not `ce_n`). -/
 def mathieuCeNu (ν z q : ℂ) : ℂ :=
   (mathieuMe ν z q + mathieuMe ν (-z) q) / 2
 
+/-- The defining formula of `mathieuCeNu`. -/
+theorem mathieuCeNu_def (ν z q : ℂ) :
+    mathieuCeNu ν z q = (mathieuMe ν z q + mathieuMe ν (-z) q) / 2 := rfl
+
 /-- The **Mathieu function** `se_ν(z, q) = -½ i (me_ν(z, q) - me_ν(-z, q))` (DLMF 28.12.13),
 used for `ν ∉ ℤ` (at integer `ν` this is not `se_n`). -/
 @[expose,
   dlmf 28.12.E13]
 def mathieuSeNu (ν z q : ℂ) : ℂ :=
   -(I / 2) * (mathieuMe ν z q - mathieuMe ν (-z) q)
+
+/-- The defining formula of `mathieuSeNu`. -/
+theorem mathieuSeNu_def (ν z q : ℂ) :
+    mathieuSeNu ν z q = -(I / 2) * (mathieuMe ν z q - mathieuMe ν (-z) q) := rfl
 
 /-! ### Unfolding lemmas -/
 
@@ -242,5 +297,10 @@ are bounded on the real axis. Otherwise the pair is unstable. -/
   dlmf 28.17]
 def IsMathieuStable (a q : ℂ) : Prop :=
   ∀ w : ℂ → ℂ, IsMathieuSolution a q w → ∃ C : ℝ, ∀ x : ℝ, ‖w x‖ ≤ C
+
+/-- `IsMathieuStable` holds exactly when its defining condition holds. -/
+theorem isMathieuStable_iff (a q : ℂ) :
+    IsMathieuStable a q ↔
+      ∀ w : ℂ → ℂ, IsMathieuSolution a q w → ∃ C : ℝ, ∀ x : ℝ, ‖w x‖ ≤ C := Iff.rfl
 
 end DLMF.Mathieu

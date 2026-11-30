@@ -5,12 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic
-public import DLMF.Bessel.Basic.Definitions
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 public import Mathlib.Analysis.Fourier.FourierTransform
+public import Mathlib.Analysis.SpecialFunctions.Bessel
 public import Mathlib.MeasureTheory.Function.L2Space
-public import Mathlib.Analysis.InnerProductSpace.Orthonormal
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 /-!
 # Hardy's and Roosenraad's Hermite uncertainty theorems
@@ -30,8 +28,8 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials
 
 /-- Roosenraad's even and odd generalized Hermite functions, with the normalization
-of Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52, p. 354
-(synopsis AAR-6-exercises-51–52). The parameter range is `α > -1`. -/
+of Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52, p. 354. The parameter range is `α
+> -1`. -/
 @[expose]
 def generalizedHermiteFunction (α : ℝ) (j : ℕ) (x : ℝ) : ℝ :=
   if j % 2 = 0 then
@@ -64,6 +62,13 @@ def generalizedHermiteLp (α : ℝ) (j : ℕ) : Lp ℂ 2 (volume : Measure ℝ) 
     h.toLp (fun x : ℝ => (generalizedHermiteFunction α j x : ℂ))
   else 0
 
+/-- `generalizedHermiteLp` unfolds to its defining formula. -/
+theorem generalizedHermiteLp_def (α : ℝ) (j : ℕ) :
+    generalizedHermiteLp α j =
+      if h : MemLp (fun x : ℝ => (generalizedHermiteFunction α j x : ℂ)) 2 volume then
+          h.toLp (fun x : ℝ => (generalizedHermiteFunction α j x : ℂ))
+        else 0 := rfl
+
 /-- The `L²` lift agrees with `MemLp.toLp` whenever the function is square integrable. -/
 theorem generalizedHermiteLp_eq_toLp (α : ℝ) (j : ℕ)
     (h : MemLp (fun x : ℝ => (generalizedHermiteFunction α j x : ℂ)) 2 volume) :
@@ -72,15 +77,14 @@ theorem generalizedHermiteLp_eq_toLp (α : ℝ) (j : ℕ)
   simp [generalizedHermiteLp, h]
 
 /-- The generalized Hermite functions are square integrable.
-Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52
-(synopsis AAR-6-exercises-51–52). -/
+Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52. -/
 theorem memLp_generalizedHermiteFunction {α : ℝ} (hα : -1 < α) (j : ℕ) :
     MemLp (fun x : ℝ => (generalizedHermiteFunction α j x : ℂ)) 2 volume := by
   sorry
 
 /-- The generalized Hermite functions form an orthonormal basis of `L²(ℝ)`.
-Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52
-(synopsis AAR-6-exercises-51–52). Completeness is stated as dense linear span. -/
+Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52. Completeness is stated as dense
+linear span. -/
 theorem orthonormal_generalizedHermiteLp {α : ℝ} (hα : -1 < α) :
     Orthonormal ℂ (generalizedHermiteLp α) ∧
       Dense (Submodule.span ℂ (Set.range (generalizedHermiteLp α)) :
@@ -88,8 +92,7 @@ theorem orthonormal_generalizedHermiteLp {α : ℝ} (hα : -1 < α) :
   sorry
 
 /-- Roosenraad's generalized Fourier transform as the spectral series in `L²`.
-Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52
-(synopsis AAR-6-exercises-51–52). -/
+Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52. -/
 @[expose]
 def roosenraadTransform (α : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     Lp ℂ 2 (volume : Measure ℝ) :=
@@ -103,8 +106,7 @@ theorem roosenraadTransform_def (α : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ))
         generalizedHermiteLp α j := rfl
 
 /-- The spectral series converges and defines the unique unitary basis action.
-Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52
-(synopsis AAR-6-exercises-51–52). -/
+Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52. -/
 theorem exists_unitary_roosenraadTransform {α : ℝ} (hα : -1 < α) :
     ∃ R : Lp ℂ 2 (volume : Measure ℝ) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ),
       (∀ f, R f = roosenraadTransform α f ∧
@@ -116,8 +118,8 @@ theorem exists_unitary_roosenraadTransform {α : ℝ} (hα : -1 < α) :
   sorry
 
 /-- The Bessel-kernel representation of the generalized Fourier transform.
-Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52
-(synopsis AAR-6-exercises-51–52). Equality of `L²` representatives holds almost everywhere. -/
+Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52. Equality of `L²` representatives
+holds almost everywhere. -/
 theorem roosenraadTransform_eq_integral {α : ℝ} (hα : -1 < α) (f : ℝ → ℂ)
     (hf : ContDiff ℝ ∞ f) (hcompact : HasCompactSupport f)
     (hzero : (0 : ℝ) ∉ tsupport f) (hf₂ : MemLp f 2 volume) :
@@ -129,7 +131,7 @@ theorem roosenraadTransform_eq_integral {α : ℝ} (hα : -1 < α) (f : ℝ → 
   sorry
 
 /-- Hardy's polynomial-Gaussian uncertainty theorem. Andrews–Askey–Roy,
-*Special Functions*, Chapter 6, Exercise 51 (synopsis AAR-6-exercises-51–52).
+*Special Functions*, Chapter 6, Exercise 51.
 The transform uses `exp(ixt)/sqrt(2π)`. -/
 theorem exists_finite_hermite_expansion_of_gaussian_bounds (f : ℝ → ℂ)
     (hf₂ : MemLp f 2 volume) {m : ℝ} (hm : 0 ≤ m)
@@ -144,8 +146,7 @@ theorem exists_finite_hermite_expansion_of_gaussian_bounds (f : ℝ → ℂ)
   sorry
 
 /-- Roosenraad's polynomial-Gaussian uncertainty theorem. Andrews–Askey–Roy,
-*Special Functions*, Chapter 6, Exercise 52, p. 354
-(synopsis AAR-6-exercises-51–52). -/
+*Special Functions*, Chapter 6, Exercise 52, p. 354. -/
 theorem exists_finite_generalizedHermite_expansion_of_gaussian_bounds
     {α : ℝ} (hα : -1 < α) (f : Lp ℂ 2 (volume : Measure ℝ))
     {m : ℝ} (hm : 0 < m)

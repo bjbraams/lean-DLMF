@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.FourierTools
-public import DLMF.Legendre.SeriesTools
-public import DLMF.Legendre.SpecialValues
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Gamma.Asymptotics.Stirling
+import Mathlib.Analysis.PSeries
 
 /-!
 # Estimates for the Ferrers Fourier series
@@ -28,7 +29,6 @@ are used in `DLMF.Legendre.Series`.
 public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
-open DLMF.Core
 
 namespace DLMF.Legendre
 
@@ -51,7 +51,7 @@ theorem FerrersFourier.pochhammer_div_factorial_le (a : ℂ) : ∃ C : ℝ, 0 �
   · obtain ⟨m, rfl⟩ := ha
     refine ⟨0, le_rfl, ?_⟩
     filter_upwards [eventually_gt_atTop m] with k hk
-    simp [pochhammer, ascPochhammer_eval_neg_coe_nat_of_lt hk]
+    simp [pochhammer, ascPochhammer_eval_neg_natCast_of_lt hk]
   · push Not at ha
     refine ⟨2/‖Gamma a‖, by positivity, ?_⟩
     filter_upwards [FerrersFourier.gamma_ratio_le a 1] with k hk

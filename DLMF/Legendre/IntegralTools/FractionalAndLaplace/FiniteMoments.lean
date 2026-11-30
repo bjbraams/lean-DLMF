@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.IntegralTools.FractionalAndLaplace.FractionalAndInfiniteMoments
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.IntegralTools.FractionalAndLaplace.FractionalAndInfiniteMoments
+import DLMF.Legendre.IntegralTools.Orthogonality
+import DLMF.Legendre.Laplace
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Integer
+import DLMF.Legendre.SecondKind
+import DLMF.Legendre.FirstKindProperties
+import DLMF.OrthogonalPolynomials.Topics
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Finite Laplace moments for Legendre integral representations
@@ -34,6 +44,10 @@ namespace DLMF.Legendre
 /-- The endpoint `u = ½ log((x+1)/(x-1)) = arcoth x`. -/
 @[expose]
 noncomputable def LaplaceIntegrals.arcothEndpoint (x : ℝ) : ℝ := 1/2*Real.log ((x+1)/(x-1))
+
+/-- The defining equation of `arcothEndpoint`. -/
+theorem LaplaceIntegrals.arcothEndpoint_def (x : ℝ) :
+    arcothEndpoint x = 1/2*Real.log ((x+1)/(x-1)) := rfl
 
 /-- `√(x²-1) e^u = x+1` at `u = arcoth x`. -/
 theorem LaplaceIntegrals.sqrt_mul_exp_arcothEndpoint {x : ℝ} (hx : 1 < x) :
@@ -75,15 +89,29 @@ theorem LaplaceIntegrals.sqrt_mul_cosh_sinh_arcothEndpoint {x : ℝ} (hx : 1 < x
 @[expose]
 noncomputable def LaplaceIntegrals.finiteKernel (x t : ℝ) : ℝ := x - Real.sqrt (x^2-1) * Real.cosh t
 
+/-- The defining equation of `finiteKernel`. -/
+theorem LaplaceIntegrals.finiteKernel_def (x t : ℝ) :
+    finiteKernel x t = x - Real.sqrt (x^2-1) * Real.cosh t := rfl
+
 /-- The integrand `V^n cosh(m t)`. -/
 @[expose]
 noncomputable def LaplaceIntegrals.finiteIntegrand (x : ℝ) (n m : ℕ) (t : ℝ) : ℝ :=
     LaplaceIntegrals.finiteKernel x t ^ n * Real.cosh (m*t)
 
+/-- The defining equation of `finiteIntegrand`. -/
+theorem LaplaceIntegrals.finiteIntegrand_def (x : ℝ) (n m : ℕ) (t : ℝ) :
+    finiteIntegrand x n m t = LaplaceIntegrals.finiteKernel x t ^ n * Real.cosh (m*t) := rfl
+
 /-- The integrals `M(n,m) = ∫_0^u V^n cosh(m t)`. -/
 @[expose]
 noncomputable def LaplaceIntegrals.finiteMoment (x : ℝ) (n m : ℕ) : ℝ :=
     ∫ t in (0:ℝ)..LaplaceIntegrals.arcothEndpoint x, LaplaceIntegrals.finiteIntegrand x n m t
+
+/-- The defining equation of `finiteMoment`. -/
+theorem LaplaceIntegrals.finiteMoment_def (x : ℝ) (n m : ℕ) :
+    finiteMoment x n m =
+      ∫ t in (0:ℝ)..LaplaceIntegrals.arcothEndpoint x, LaplaceIntegrals.finiteIntegrand x n m t :=
+  rfl
 
 /-- Continuity of `V^n cosh(m t)`. -/
 theorem LaplaceIntegrals.continuous_finiteIntegrand (x : ℝ) (n m : ℕ) : Continuous
@@ -291,6 +319,12 @@ theorem LaplaceIntegrals.legendreQ_finiteMoment {x : ℝ} (hx : 1 < x) (n : ℕ)
 noncomputable def LaplaceIntegrals.intervalMoment (x : ℝ) (n p : ℕ) : ℝ := ∫ t in (-1:ℝ)..1,
     (1-t^2)^n / (x-t)^p
 
+/-- The defining equation of `intervalMoment`. -/
+theorem LaplaceIntegrals.intervalMoment_def (x : ℝ) (n p : ℕ) :
+    intervalMoment x n p =
+      ∫ t in (-1:ℝ)..1,
+        (1-t^2)^n / (x-t)^p := rfl
+
 /-- Continuity of the integrand of `LaplaceIntegrals.intervalMoment` on `[-1,1]`. -/
 theorem LaplaceIntegrals.continuousOn_intervalMoment {x : ℝ} (hx : 1 < x) (n p : ℕ) :
     ContinuousOn (fun t : ℝ => (1-t^2)^n / (x-t)^p) (uIcc (-1) 1) := by
@@ -460,10 +494,20 @@ theorem LaplaceIntegrals.legendreQ_intervalMoment {x : ℝ} (hx : 1 < x) (n : �
 @[expose]
 noncomputable def LaplaceIntegrals.laplaceKernel (x θ : ℝ) : ℝ := x + Real.sqrt (x^2-1) * Real.cos θ
 
+/-- The defining equation of `laplaceKernel`. -/
+theorem LaplaceIntegrals.laplaceKernel_def (x θ : ℝ) :
+    laplaceKernel x θ = x + Real.sqrt (x^2-1) * Real.cos θ := rfl
+
 /-- The moments `K(p,q) = ∫_0^π w^p sin^{2q}θ`. -/
 @[expose]
 noncomputable def LaplaceIntegrals.sineMoment (x : ℝ) (p q : ℕ) : ℝ :=
   ∫ θ in (0:ℝ)..π, LaplaceIntegrals.laplaceKernel x θ ^ p * Real.sin θ ^ (2*q)
+
+/-- The defining equation of `sineMoment`. -/
+theorem LaplaceIntegrals.sineMoment_def (x : ℝ) (p q : ℕ) :
+    sineMoment x p q = ∫ θ in (0:ℝ)..π, LaplaceIntegrals.laplaceKernel x θ ^ p * Real.sin θ ^ (2*q)
+      :=
+  rfl
 
 /-- Continuity of the integrand of `LaplaceIntegrals.sineMoment`. -/
 theorem LaplaceIntegrals.continuous_sineMoment (x : ℝ) (p q : ℕ) :
@@ -569,6 +613,12 @@ theorem LaplaceIntegrals.sineMoment_one (x : ℝ) (r : ℕ) :
 @[expose]
 noncomputable def LaplaceIntegrals.sineMomentConst (m p : ℕ) : ℂ :=
   2^m*(m.factorial:ℂ)*(2*m+p).factorial/(((2*m).factorial:ℂ)*p.factorial*π)
+
+/-- The defining equation of `sineMomentConst`. -/
+theorem LaplaceIntegrals.sineMomentConst_def (m p : ℕ) :
+    sineMomentConst m p = 2^m*(m.factorial:ℂ)*(2*m+p).factorial/(((2*m).factorial:ℂ)*p.factorial*π)
+      :=
+  rfl
 
 /-- Ratio of consecutive constants `LaplaceIntegrals.sineMomentConst`. -/
 theorem LaplaceIntegrals.sineMomentConst_succ (m p : ℕ) :

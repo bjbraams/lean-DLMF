@@ -5,21 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Order.Filter.Prod
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 
 /-!
 # The finite-strip Abel–Plana identity
 
 Olver, *Asymptotics and Special Functions*, Chapter 8, §§2–3,
-pp. 289–292, synopsis O-8.05. Boundary continuity and interior holomorphy
+pp. 289–292. Boundary continuity and interior holomorphy
 are separate, and convergence of the vertical integral is an explicit hypothesis.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set Filter
 namespace Complex
 

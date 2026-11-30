@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.FundamentalPair
+public import DLMFMathlib.Analysis.ODE.Wronskian
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.Basic
 import DLMFMathlib.Analysis.ODE.BallLinear
-import Mathlib.Tactic.Choose
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Initial values for holomorphic linear equations on discs

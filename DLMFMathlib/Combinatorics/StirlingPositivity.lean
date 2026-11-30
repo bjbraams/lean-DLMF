@@ -10,17 +10,17 @@ public import Mathlib.Combinatorics.Enumerative.Stirling
 /-!
 # Strict positivity of Stirling numbers
 
-Temme, *Special Functions*, Chapter 1, (1.26)–(1.29), pp. 18–20
-(synopsis TEM-01-15). Mathlib's numbers of the first kind are unsigned;
+Temme, *Special Functions*, Chapter 1, (1.26)–(1.29), pp. 18–20.
+Mathlib's numbers of the first kind are unsigned;
 the signed first-kind convention follows by multiplying by `(-1)^(n-k)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Nat
 
 /-- Unsigned Stirling numbers of the first kind are positive in their nonzero triangle.
-Temme, *Special Functions*, Chapter 1, (1.26)–(1.29), synopsis TEM-01-15. -/
+Temme, *Special Functions*, Chapter 1, (1.26)–(1.29). -/
 theorem stirlingFirst_pos {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) :
     0 < stirlingFirst n k := by
   induction n generalizing k with
@@ -35,7 +35,7 @@ theorem stirlingFirst_pos {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) :
       omega
 
 /-- Stirling numbers of the second kind are positive in their nonzero triangle.
-Temme, *Special Functions*, Chapter 1, (1.26)–(1.29), synopsis TEM-01-15. -/
+Temme, *Special Functions*, Chapter 1, (1.26)–(1.29). -/
 theorem stirlingSecond_pos {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) :
     0 < stirlingSecond n k := by
   induction n generalizing k with

@@ -43,6 +43,10 @@ with `k² < 1` (DLMF 22.16.17, valid for all real `x`; DLMF's 22.16.14 is the eq
   dlmf 22.16.E17]
 def Real.jacobiEpsilon (x k : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, Real.jacobiDnOfParameter t (k ^ 2) ^ 2
 
+/-- The defining equation of `Real.jacobiEpsilon`. -/
+theorem Real.jacobiEpsilon_def (x k : ℝ) :
+    Real.jacobiEpsilon x k = ∫ t in (0 : ℝ)..x, Real.jacobiDnOfParameter t (k ^ 2) ^ 2 := rfl
+
 /-- Jacobi's Zeta function `Z(x|k) = ℰ(x, k) - (E(k)/K(k)) x` for real `x` (DLMF 22.16.32);
 Miller's `JacobiZeta`. -/
 @[expose,
@@ -50,6 +54,11 @@ Miller's `JacobiZeta`. -/
 def Real.jacobiZeta (x k : ℝ) : ℝ :=
   Real.jacobiEpsilon x k - Real.completeEllipticEOfParameter (k ^ 2) /
       Real.completeEllipticKOfParameter (k ^ 2) * x
+
+/-- The defining equation of `Real.jacobiZeta`. -/
+theorem Real.jacobiZeta_def (x k : ℝ) :
+    Real.jacobiZeta x k = Real.jacobiEpsilon x k - Real.completeEllipticEOfParameter (k ^ 2) /
+        Real.completeEllipticKOfParameter (k ^ 2) * x := rfl
 
 /-- `ℰ(0, k) = 0`. -/
 @[simp]

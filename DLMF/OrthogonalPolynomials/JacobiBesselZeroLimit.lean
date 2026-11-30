@@ -5,25 +5,26 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.Classical
-public import DLMF.Bessel.Basic.RegularizedSeries
-public import Mathlib.Data.Set.Card
-public import Mathlib.Topology.Instances.Real.Lemmas
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Bessel.Basic.RegularizedSeries
 import DLMF.OrthogonalPolynomials.PolynomialContinuation
 import DLMF.OrthogonalPolynomials.ClassicalInstances
 import DLMF.Bessel.DiniZeros
 import DLMF.Bessel.SturmZeros
 import DLMFMathlib.Analysis.Complex.RealZeroCounting
 import DLMFMathlib.Analysis.ODE.AnalyticZeroUniqueness
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
-import Mathlib.Analysis.Calculus.Deriv.Inverse
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # Jacobi zero angles converge to Bessel zeros
 
-Andrews, Askey and Roy, *Special Functions*, Theorem 4.14.1, pp. 225–226
-(synopsis AAR-4.14.1–4.16.4). Counts below a zero encode its increasing index,
+Andrews, Askey and Roy, *Special Functions*, Theorem 4.14.1, pp. 225–226. Counts below a zero encode
+its increasing index,
 so no competing global choice of a zero sequence is introduced.
 The uniform Mehler–Heine limit and Hurwitz's theorem preserve finite positive-zero
 counts. A fixed-rank zero-count argument then gives convergence of the indexed angles.

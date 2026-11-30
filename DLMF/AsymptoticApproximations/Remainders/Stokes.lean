@@ -7,8 +7,16 @@ module
 
 public import DLMF.AsymptoticApproximations.Remainders.Basic
 public import DLMF.AsymptoticApproximations.ODE.Basic
-public import DLMF.ExpIntegrals.Asymptotics
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import DLMF.ExpIntegrals.Continuation
+public import DLMF.IncompleteGamma.ExponentialIntegral.RepresentationsAndContinuation
+public import DLMF.Confluent.Basic.Whittaker
+public import DLMF.Confluent.Basic.ErrorFunctions
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.ExpIntegrals.Asymptotics
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.IncompleteGamma.ExpIntegralAsymptotics
+import DLMF.Confluent.ExpIntegral
+import DLMF.Confluent.Asymptotics.LargeParameter
 
 /-!
 # Remainder terms; Stokes phenomenon
@@ -225,20 +233,20 @@ theorem cosRationalCoeff_explicit (t : ℝ) :
   have hden (x : ℝ) : x ^ 2 + 1 ≠ 0 := by positivity
   have h₁ (x : ℝ) : HasDerivAt (fun t : ℝ => (t ^ 2 + 1)⁻¹)
       (-(2 * x) / (x ^ 2 + 1) ^ 2) x := by
-    convert! (((hasDerivAt_id x).pow 2).add_const 1).inv (hden x) using 1 <;>
-      simp only [id_eq, Pi.pow_apply, Pi.inv_apply] <;> ring
+    convert! (((hasDerivAt_id x).pow 2).add_const 1).inv (hden x) using 1;
+      simp only [id_eq, Pi.pow_apply]; ring
   have h₂ (x : ℝ) : HasDerivAt (fun t : ℝ => -(2 * t) / (t ^ 2 + 1) ^ 2)
       ((6 * x ^ 2 - 2) / (x ^ 2 + 1) ^ 3) x := by
     convert! (((hasDerivAt_id x).const_mul 2).neg).div
       ((((hasDerivAt_id x).pow 2).add_const 1).pow 2) (pow_ne_zero 2 (hden x)) using 1
-    simp only [id_eq, Pi.pow_apply, Pi.neg_apply, Pi.sub_apply]
+    simp only [id_eq, Pi.pow_apply, Pi.neg_apply]
     field_simp [hden x]
     ring
   have h₃ (x : ℝ) : HasDerivAt (fun t : ℝ => (6 * t ^ 2 - 2) / (t ^ 2 + 1) ^ 3)
       (-(24 * (x ^ 3 - x)) / (x ^ 2 + 1) ^ 4) x := by
     convert! ((((hasDerivAt_id x).pow 2).const_mul 6).sub_const 2).div
       ((((hasDerivAt_id x).pow 2).add_const 1).pow 3) (pow_ne_zero 3 (hden x)) using 1
-    simp only [id_eq, Pi.pow_apply, Pi.neg_apply, Pi.sub_apply]
+    simp only [id_eq, Pi.pow_apply]
     field_simp [hden x]
     ring
   have h₄ (x : ℝ) : HasDerivAt (fun t : ℝ => -(24 * (t ^ 3 - t)) / (t ^ 2 + 1) ^ 4)
@@ -254,7 +262,7 @@ theorem cosRationalCoeff_explicit (t : ℝ) :
     convert! (((((hasDerivAt_id x).pow 4).const_mul 120).sub
       (((hasDerivAt_id x).pow 2).const_mul 240)).add_const 24).div
       ((((hasDerivAt_id x).pow 2).add_const 1).pow 5) (pow_ne_zero 5 (hden x)) using 1
-    simp only [id_eq, Pi.pow_apply, Pi.neg_apply, Pi.sub_apply]
+    simp only [id_eq, Pi.pow_apply, Pi.sub_apply]
     field_simp [hden x]
     ring
   have hd₁ : deriv (fun t : ℝ => (t ^ 2 + 1)⁻¹) =
@@ -599,9 +607,9 @@ theorem rankOne_terminant_reexpansion {f g : ℂ → ℂ} {fs gs : ℕ → ℂ} 
     (h : IsRankOneAtInfinity f g fs gs a l₁ l₂) (h12 : l₂ - l₁ = 1) {W₁ W₂ : ℂ → ℂ}
     (hW₁ : IsLogPlaneSolutionOn f g W₁ (logExterior a))
     (hW₂ : IsLogPlaneSolutionOn f g W₂ (logExterior a))
-    (hE₁ : HasAsymptoticExpansion (logSectorFilter (-π) π 0)
+    (hE₁ : HasAsymptoticExpansion (Core.logSectorFilter (-π) π 0)
       (rankOneScale l₁ (rankOneExponent fs gs l₁) 0) (rankOneCoeff fs gs l₁) W₁)
-    (hE₂ : HasAsymptoticExpansion (logSectorFilter 0 (2 * π) 0)
+    (hE₂ : HasAsymptoticExpansion (Core.logSectorFilter 0 (2 * π) 0)
       (rankOneScale l₂ (rankOneExponent fs gs l₂) 0) (rankOneCoeff fs gs l₂) W₂)
     {C₁ C₂ : ℂ} (hC : ∀ ζ ∈ logExterior a,
       W₁ ζ = exp (2 * π * I * rankOneExponent fs gs l₁) * W₁ (ζ - 2 * π * I) + C₁ * W₂ ζ ∧

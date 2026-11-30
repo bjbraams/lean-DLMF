@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.SmallQSpectrum
-public import DLMF.Mathieu.Modified.CrossConnection.AngularKernels
-public import DLMFMathlib.Analysis.SpecificLimits.QuarterRecurrence
+public import DLMF.Mathieu.Basic.Functions
+import DLMF.Mathieu.SmallQSpectrum
+import DLMF.Mathieu.Modified.CrossConnection.AngularKernels
+import DLMFMathlib.Analysis.SpecificLimits.QuarterRecurrence
+import DLMF.Mathieu.FourierSeries
 
 /-!
 # Fourier coefficients of the Mathieu functions for small `q` (DLMF §28.4(vi))
@@ -382,6 +384,11 @@ theorem eventually_one_le_norm_sub_diagonal {δ n m : ℕ} {d : ℝ → ℕ → 
 @[expose]
 def descendingCoefficient (m k : ℕ) : ℂ :=
   ((m - k - 1).factorial : ℂ) / ((k.factorial : ℂ) * ((m - 1).factorial : ℂ)) / 4 ^ k
+
+/-- The defining formula of `descendingCoefficient`. -/
+theorem descendingCoefficient_def (m k : ℕ) :
+    descendingCoefficient m k =
+      ((m - k - 1).factorial : ℂ) / ((k.factorial : ℂ) * ((m - 1).factorial : ℂ)) / 4 ^ k := rfl
 
 /-- The coefficient `(-1)^k m!/(k!(m+k)! 4^k)` of 28.4.22. -/
 private def ascendingCoefficient (m k : ℕ) : ℂ :=

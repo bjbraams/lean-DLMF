@@ -9,6 +9,8 @@ public import DLMF.Airy.Basic.Definitions
 import DLMF.Airy.Basic.Connections
 import DLMFMathlib.Analysis.Complex.Sqrt
 import DLMF.Airy.ErrorBoundTools
+import DLMF.Airy.Basic.Properties
+
 /-!
 # Complex Airy envelopes
 
@@ -90,6 +92,9 @@ theorem derivative_def (j : ℤ) (z : ℂ) :
 Olver, Chapter 11, §8.1, p. 413. -/
 @[expose]
 def sector (j : ℤ) : Set ℂ := {z | |arg (rotation j * z)| ≤ Real.pi / 3}
+
+/-- The defining equation of `sector`. -/
+theorem sector_def (j : ℤ) : sector j = {z | |arg (rotation j * z)| ≤ Real.pi / 3} := rfl
 
 /-- Membership in the closed canonical Airy sector. -/
 theorem mem_sector (j : ℤ) (z : ℂ) : z ∈ sector j ↔

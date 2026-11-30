@@ -6,17 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bessel.Basic.Definitions
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import DLMF.Bessel.LargeOrder
 import DLMF.Bessel.KIntegralRep
 import DLMF.Gamma.BetaFunction.Vertical
-import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import DLMFMathlib.Analysis.Calculus.PolynomialQuotient
 import DLMF.Bessel.RayIntegrals
 import TauCeti.Analysis.Calculus.Deriv.Second
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.Equation
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Forced modified Bessel equations at large order
@@ -397,7 +396,7 @@ retains growth when `m>1` and vanishing at the origin. Olver, Chapter 10,
 theorem exists_uniform_forcedModifiedBesselParticular_remainder (m N : ℕ)
     {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi / 2) :
     ∃ C ν₀ : ℝ, 0 < C ∧ (m : ℝ) + 2 ≤ ν₀ ∧ ∀ ν : ℝ, ν₀ ≤ ν → ∀ z : ℂ,
-      0 < z.re → |arg z| ≤ Real.pi / 2 - δ →
+      z ≠ 0 → |arg z| ≤ Real.pi / 2 - δ →
       ‖forcedModifiedBesselParticular m ν z -
         ∑ n ∈ Finset.range N, forcedModifiedBesselCoefficient m n z / (ν : ℂ) ^ (2 * n + 2)‖ ≤
           C * ‖z‖ ^ (m + 1) / ‖1 + z ^ 2‖ / ν ^ (2 * N + 2) := by

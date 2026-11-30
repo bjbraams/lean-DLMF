@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Tactic.CrossRefAttribute
-public import DLMF.JacobiElliptic.Basic
-public import DLMF.Weierstrass.Basic
 public import DLMF.Elliptic.Basic.Amplitude
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import DLMF.Weierstrass.Basic.Invariants
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Lamé equations and their alternative normalizations
@@ -131,5 +131,9 @@ structure Real.IsLameTrigSolution (h ν k : ℝ) (w : ℝ → ℝ) : Prop where
 @[expose,
   dlmf 29.2.E5]
 def Real.lamePhi (x k : ℝ) : ℝ := π / 2 - Real.jacobiAmOfParameter x (k ^ 2)
+
+/-- The defining formula of `Real.lamePhi`. -/
+theorem Real.lamePhi_def (x k : ℝ) :
+    Real.lamePhi x k = π / 2 - Real.jacobiAmOfParameter x (k ^ 2) := rfl
 
 end DLMF.Lame

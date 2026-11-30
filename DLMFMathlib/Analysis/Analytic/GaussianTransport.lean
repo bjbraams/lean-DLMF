@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Calculus.DSlope
+import DLMFMathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!

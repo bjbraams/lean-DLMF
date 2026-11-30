@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreenExpansion
-public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
 
 /-!
 # Uniform complex Liouville–Green coefficient bounds
@@ -19,7 +18,7 @@ Source: Olver, *Asymptotics and Special Functions*, Chapter 10,
 Theorem 5.1, pp. 370–371, and §6, pp. 371–373.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set
 open scoped Real Topology

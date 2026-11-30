@@ -5,15 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Analytic
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import DLMFMathlib.Analysis.Complex.ParameterContinuity
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import DLMFMathlib.Analysis.Complex.ParameterContinuity
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-import Mathlib.Topology.Algebra.Module.Equiv.Pi
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.Analysis.Complex.RemovableSingularity
 
 /-!
 # Coordinate derivatives of jointly analytic functions
@@ -39,7 +40,7 @@ integrals give joint analyticity of divided differences and removable sine quoti
 
 open Filter Set Metric
 open scoped Topology Real Classical
-@[expose] public noncomputable section
+public noncomputable section
 namespace Complex
 
 /-- A derivative along the first coordinate is evaluation of the Fréchet derivative at `(1, 0)`. -/

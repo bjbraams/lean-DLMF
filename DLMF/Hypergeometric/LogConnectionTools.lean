@@ -5,13 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.PochhammerDerivatives
-public import DLMF.Hypergeometric.QuadraticConnections
-public import DLMF.Hypergeometric.CubicTools
-public import DLMFMathlib.Analysis.Complex.SegmentPrimitive
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 import Mathlib.Tactic.Basify
 import Mathlib.Tactic.ENatToNat
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Bounds
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
 
 /-!
 # Parameter differentiation for logarithmic Gauss connections
@@ -95,57 +100,25 @@ theorem hasSum_deriv_regularizedGaussHypergeometricFun_comp {A B C : ℂ → ℂ
     funext w; rw [regularizedGaussHypergeometricFun_eq_tsum]
   rw [hfun]
   -- domination near `w₀`
-  obtain ⟨N, hN⟩ : ∃ N : ℕ, 3 - (C w₀).re ≤ N := exists_nat_ge _
-  have hre0 : 2 ≤ (C w₀ + N).re := by
-    simp only [Complex.add_re, Complex.natCast_re]
-    linarith
-  obtain ⟨V, hVopen, hc₀V, hV⟩ := exists_open_norm_Gamma_add_nat_gt hre0
-  have hevA : ∀ᶠ w in 𝓝 w₀, ‖A w‖ < ‖A w₀‖ + 1 :=
-    hA.continuous.continuousAt.norm.eventually (gt_mem_nhds (by linarith))
-  have hevB : ∀ᶠ w in 𝓝 w₀, ‖B w‖ < ‖B w₀‖ + 1 :=
-    hB.continuous.continuousAt.norm.eventually (gt_mem_nhds (by linarith))
-  have hevC : ∀ᶠ w in 𝓝 w₀, (C w₀).re - 1 < (C w).re :=
-    (Complex.continuous_re.comp hC.continuous).continuousAt.eventually
-      (lt_mem_nhds (by show (C w₀).re - 1 < (C w₀).re; linarith))
-  have hevV : ∀ᶠ w in 𝓝 w₀, C w ∈ V := hC.continuous.continuousAt (hVopen.mem_nhds hc₀V)
+  obtain ⟨N, v, hv, hev⟩ := eventually_norm_regularizedGaussHGFun_term_le hA.continuous
+    hB.continuous hC.continuous hz w₀
   have hevF : ∀ᶠ w in 𝓝 w₀, ∀ n ∈ Finset.range N, ‖T n w‖ < ‖T n w₀‖ + 1 := by
     rw [Finset.eventually_all]
     intro n _
     exact (hTd n).continuous.continuousAt.norm.eventually (gt_mem_nhds (by linarith))
-  obtain ⟨U, hU, hUopen, hw₀U⟩ :=
-    eventually_nhds_iff.mp (hevA.and (hevB.and (hevC.and (hevV.and hevF))))
-  set p := regularizedGaussHGFunSeries ((‖A w₀‖ + 1 : ℝ) : ℂ) ((‖B w₀‖ + 1 : ℝ) : ℂ) (1 - N)
-    with hp
-  have hz' : (‖z‖₊ : ENNReal) < p.radius := by
-    refine lt_of_lt_of_le ?_ (radius_regularizedGaussHGFunSeries_ge_one _ _ _)
-    rw [← ENNReal.coe_one, ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe, coe_nnnorm, NNReal.coe_one]
-    exact hz
-  have hm : 0 < ‖Gamma (C w₀ + N)‖ / 2 := by
-    have hpole : ∀ k : ℕ, C w₀ + N ≠ -k := fun k h => by
-      have := congrArg Complex.re h
-      simp only [Complex.neg_re, Complex.natCast_re] at this
-      linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-    have := norm_pos_iff.mpr (Gamma_ne_zero hpole)
-    positivity
-  set u : ℕ → ℝ := fun n => if n < N then ‖T n w₀‖ + 1 else
-    (‖Gamma (C w₀ + N)‖ / 2)⁻¹ * (‖p n‖ * (‖z‖₊ : ℝ) ^ n) with hu
+  obtain ⟨U, hU, hUopen, hw₀U⟩ := eventually_nhds_iff.mp (hev.and hevF)
+  set u : ℕ → ℝ := fun n => if n < N then ‖T n w₀‖ + 1 else v n with hu
   have hus : Summable u := by
-    refine (summable_nat_add_iff N).mp ?_
-    have := ((p.summable_norm_mul_pow hz').mul_left ((‖Gamma (C w₀ + N)‖ / 2)⁻¹))
-    refine ((summable_nat_add_iff N).mpr this).congr fun n => ?_
+    refine (summable_nat_add_iff N).mp (((summable_nat_add_iff N).mpr hv).congr fun n => ?_)
     simp only [hu, show ¬ n + N < N by omega, ite_false]
   refine hasSum_deriv_of_summable_norm hus (fun n => (hTd n).differentiableOn) hUopen
     (fun n w hw => ?_) hw₀U
-  obtain ⟨hAw, hBw, hCw, hVw, hFw⟩ := hU w hw
+  obtain ⟨hle, hFw⟩ := hU w hw
   by_cases hn : n < N
   · simp only [hu, hn, ite_true]
     exact (hFw n (Finset.mem_range.mpr hn)).le
   · simp only [hu, hn, ite_false]
-    have hre : 1 ≤ (C w + N).re := by
-      simp only [Complex.add_re, Complex.natCast_re] at hre0 ⊢
-      linarith
-    simpa only [coe_nnnorm] using
-      norm_term_le_majorant hAw.le hBw.le hre hm (hV _ hVw).le (not_lt.mp hn)
+    exact hle n (not_lt.mp hn)
 
 /-- Away from the poles, `(1/Γ)'(x) = -ψ(x)/Γ(x)`. -/
 theorem deriv_recip_Gamma_eq {x : ℂ} (hx : ∀ m : ℕ, x ≠ -(m : ℂ)) :

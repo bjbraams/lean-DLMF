@@ -9,17 +9,8 @@ public import DLMF.AsymptoticApproximations.ODE.Basic
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenReal
 
 import DLMFMathlib.Analysis.Asymptotics.IntegralMajorants
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic.Ext
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenVolterra
 
 /-!
 # The normalized phase for the logarithmic Liouville–Green example

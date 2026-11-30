@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.LaplaceCoefficients
-public import DLMFMathlib.Analysis.Asymptotics.RamifiedDensityWeights
+public import DLMFMathlib.Analysis.Asymptotics.BinomialPowerSeries
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import DLMFMathlib.Analysis.Asymptotics.LaplaceCoefficients
+import DLMFMathlib.Analysis.Asymptotics.RamifiedDensityWeights
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
 # Asymptotic reversion of ramified phase densities
@@ -17,7 +21,7 @@ and applying the formal Bürmann identity gives its coefficients as finite binom
 convolutions, without convergence assumptions on the original power series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset PowerSeries
 open scoped Topology
@@ -86,7 +90,7 @@ theorem hasAsymptoticExpansion_ramified_density {α : Type*} {l : Filter α}
     simpa only [Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_div] using HH
   have hG : HasAsymptoticPowerSeries l (fun x => (w x : ℂ)) G
       (fun x => q x / d x * ((g x ^ (1 - lam / mu) : ℝ) : ℂ)) := by
-    simpa only [G, div_eq_mul_inv] using (hq.mul huc (hd.recip huc hD0)).mul huc hweight
+    simpa only [G, div_eq_mul_inv] using (hq.mul huc (hd.inv huc hD0)).mul huc hweight
   have hH0 : constantCoeff H = 0 := by simp only [H, map_mul, constantCoeff_X, zero_mul]
   have hH1 : coeff 1 H ≠ 0 := by
     change coeff 1 (X * Phi⁻¹) ≠ 0
@@ -111,13 +115,13 @@ theorem hasAsymptoticExpansion_ramified_density {α : Type*} {l : Filter α}
   have hphasepos : ∀ᶠ x in l, 0 < phase x := by
     filter_upwards [hwpos, (hg.tendsto hw).eventually (eventually_gt_nhds hp0)] with x hx hgx
     exact mul_pos hx (Real.rpow_pos_of_pos hgx _)
-  have hscaled := (hreal.mul_left (fun x => phase x ^ (lam - mu))).congr_scale
+  have hscaled := (hreal.smul_left (fun x => phase x ^ (lam - mu))).congr_scale
     (ψ := fun n x => phase x ^ ((n : ℝ) + lam - mu)) (fun n => by
       filter_upwards [hphasepos] with x hx
       rw [← Real.rpow_natCast, ← Real.rpow_add hx]
       congr 1
       ring)
-  refine hscaled.congr_coeff ?_
+  refine hscaled.congr_coeff (congrFun ?_)
   funext n
   exact coeff_weightedDensity_subst_inverse hL (Complex.ofReal_ne_zero.mpr hmu) hT0 hTH n
 

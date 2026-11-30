@@ -5,9 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.ODE.Gronwall
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # Growth bounds for solutions of `y'' = P(x) y`
@@ -25,7 +29,7 @@ Energy estimates and exponential lower bounds for solutions of `y'' = P(x) y` on
   `y(L) ≥ e^{sL} / 2`, and the solution with data `(0, 1)` satisfies `y'(L) ≥ 1`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology Real
 

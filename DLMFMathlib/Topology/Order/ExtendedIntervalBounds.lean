@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Topology.Instances.EReal.Lemmas
-public import Mathlib.Topology.MetricSpace.Bounded
-import Mathlib.Topology.Order.LeftRightNhds
+public import Mathlib.Topology.Order.Real
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
 # Bounded images of initial extended-real intervals

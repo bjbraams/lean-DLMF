@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.Relations
+public import DLMF.ParabolicCylinder.Basic.Functions
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.RingTheory.Polynomial.Hermite.Basic
+import DLMF.ParabolicCylinder.Relations
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Parabolic cylinder functions and Hermite polynomials (DLMF 12.7.2–12.7.3)
@@ -53,9 +59,8 @@ theorem two_cpow_neg_half_mul_sqrt_two_pow (n : ℕ) :
   rw [← two_cpow_half, ← Complex.cpow_nat_mul, ← Complex.cpow_add _ _ two_ne_zero]
   ring_nf; simp
 
-/-- Identity under the stated parameter and domain assumptions:
-`parabolicCylinderU (-n-1/2) z=2^(-(n:ℂ)/2)*exp (-z^2/4)*Polynomial.aeval (z/Real.sqrt 2)
-(DLMF.OrthogonalPolynomials.hermitePolynomialH n)`. -/
+/-- DLMF 12.7.2: `U(-n - 1/2, z) = 2^{-n/2} e^{-z²/4} Hₙ(z/√2)`, with the physicists' Hermite
+polynomial `Hₙ`. -/
 @[dlmf 12.7.E2]
 theorem parabolicCylinderU_physicists_hermite (n : ℕ) (z : ℂ) :
     parabolicCylinderU (-n-1/2) z=2^(-(n:ℂ)/2)*exp (-z^2/4)*Polynomial.aeval (z/Real.sqrt 2)
@@ -67,9 +72,8 @@ theorem parabolicCylinderU_physicists_hermite (n : ℕ) (z : ℂ) :
   rw [h, aeval_hermitePolynomialH_eq_hermite_complex, mul_div_cancel₀ _ hs0]
   linear_combination (-(exp (-z^2/4) * aeval z (hermite n))) * two_cpow_neg_half_mul_sqrt_two_pow n
 
-/-- Identity under the stated parameter and domain assumptions:
-`parabolicCylinderV (n+1/2) z=(Real.sqrt (2/π):ℂ)*exp (z^2/4)*(-I)^n*2^(-(n:ℂ)/2)*Polynomial.aeval
-(I*z/Real.sqrt 2) (DLMF.OrthogonalPolynomials.hermitePolynomialH n)`. -/
+/-- DLMF 12.7.3: `V(n + 1/2, z) = √(2/π) e^{z²/4} (-i)ⁿ 2^{-n/2} Hₙ(iz/√2)`, with the physicists'
+Hermite polynomial `Hₙ`. -/
 @[dlmf 12.7.E3]
 theorem parabolicCylinderV_physicists_hermite (n : ℕ) (z : ℂ) :
     parabolicCylinderV (n+1/2) z=(Real.sqrt (2/π):ℂ)*exp

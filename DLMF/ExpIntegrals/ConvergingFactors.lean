@@ -5,19 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ExpIntegrals.Basic
 public import DLMFMathlib.Algebra.Polynomial.DerivativeResolvent
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.Confluent.Basic.ExponentialIntegrals
 import DLMF.IncompleteGamma.ExpIntegralAsymptotics
 import DLMF.IncompleteGamma.StieltjesExponentialIntegral
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import DLMF.Confluent.ExpIntegral
 
 /-!
 # Growing-index converging factors for E1
 
 Olver, *Asymptotics and Special Functions*, Chapter 14, §3,
-pp. 523–526, synopsis O-14.02. The value is the exact remainder divided
+pp. 523–526. The value is the exact remainder divided
 by its nonzero first omitted term; the index-growing uniform expansion is a
 separate theorem from the exact differential equation. The exact rotated remainder
 integral follows from the Stieltjes representation by positive real rescaling,

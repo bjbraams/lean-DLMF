@@ -6,12 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.QFamilies
-public import Mathlib.Topology.Defs.Filter
 import DLMF.OrthogonalPolynomials.AskeyWilsonGenerating
 import DLMF.QHypergeometric.BoundaryValues
 import DLMF.QSeries.ProductApproximation
 import DLMFMathlib.Analysis.Asymptotics.OscillatoryConvolution
-import Mathlib.Tactic
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Askey–Wilson two-wave asymptotics for complex parameters

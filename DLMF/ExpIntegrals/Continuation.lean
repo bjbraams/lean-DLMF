@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ExpIntegrals.AnalyticProperties
+public import DLMF.ExpIntegrals.Basic.Functions
+public import DLMF.Confluent.Basic.ExponentialIntegrals
+public import DLMF.Core.Basic
+import DLMF.ExpIntegrals.AnalyticProperties
+import DLMF.Confluent.ExpIntegral
+import DLMF.Core.ImproperIntegrals
+import DLMF.ExpIntegrals.Basic.Properties
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Analytic continuation and boundary values (DLMF §§6.4–6.5)
@@ -67,15 +74,15 @@ def expIntAuxFOnLog (w : ℂ) : ℂ :=
 def expIntAuxGOnLog (w : ℂ) : ℂ :=
   -cosIntOnLog w * cos (exp w) - sinIntegralTail (exp w) * sin (exp w)
 
-/-- Identity under the stated parameter and domain assumptions: `expIntE1OnLog (log z) =
-expIntegralE 1 z`. -/
+/-- DLMF 6.4.1 on the principal sheet: for `z ≠ 0`, the continuation of `E₁` in the variable
+`w = log z` agrees with the principal `E₁(z)` at `w = Log z`. -/
 @[dlmf 6.4.E1]
 theorem expIntE1OnLog_principal {z : ℂ} (hz : z ≠ 0) :
     expIntE1OnLog (log z) = expIntegralE 1 z := by
   rw [expIntE1OnLog, Complex.exp_log hz, expIntE1_eq_Ein_complex hz]
 
-/-- Identity under the stated parameter and domain assumptions: `expIntE1OnLog (w+2*m*π*I) =
-expIntE1OnLog w - 2*m*π*I`. -/
+/-- Monodromy of `E₁` (DLMF 6.4.2): `E₁(z e^{2mπi}) = E₁(z) - 2mπi` for every integer `m`, written
+in the variable `w = log z`. -/
 @[dlmf 6.4.E2]
 theorem expIntE1OnLog_monodromy (w : ℂ) (m : ℤ) :
     expIntE1OnLog (w+2*m*π*I) = expIntE1OnLog w - 2*m*π*I := by
@@ -85,36 +92,35 @@ theorem expIntE1OnLog_monodromy (w : ℂ) (m : ℤ) :
   simp only [expIntE1OnLog, he]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `expIntE1OnLog (w+ε*π*I) =
-expIntegralEin (-exp w)-w-Real.eulerMascheroniConstant-ε*π*I`. -/
+/-- DLMF 6.4.3: `E₁(z e^{±πi}) = Ein(-z) - ln z - γ ∓ πi`, written in the variable `w = log z`, with
+`ε = ±1`. -/
 @[dlmf 6.4.E3]
 theorem expIntE1OnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     expIntE1OnLog (w+ε*π*I) = expIntegralEin (-exp w)-w-Real.eulerMascheroniConstant-ε*π*I := by
   have he : exp (w+ε*π*I) = -exp w := by
     rcases hε with rfl | rfl <;> simp [Complex.exp_add, Complex.exp_pi_mul_I,
-      show (-1:ℂ)*π*I=-(π*I) by ring, Complex.exp_neg]
+      Complex.exp_neg]
   simp only [expIntE1OnLog, he]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `cosIntOnLog (w+ε*π*I) =
-cosIntOnLog w + ε*π*I`. -/
+/-- DLMF 6.4.4: `Ci(z e^{±πi}) = Ci(z) ± πi`, written in the variable `w = log z`, with `ε = ±1`. -/
 @[dlmf 6.4.E4]
 theorem cosIntOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     cosIntOnLog (w+ε*π*I) = cosIntOnLog w + ε*π*I := by
   have he : exp (w+ε*π*I) = -exp w := by
     rcases hε with rfl | rfl <;> simp [Complex.exp_add, Complex.exp_pi_mul_I,
-      show (-1:ℂ)*π*I=-(π*I) by ring, Complex.exp_neg]
+      Complex.exp_neg]
   simp only [cosIntOnLog, he, cosIntegralCin_even]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `coshIntOnLog (w+ε*π*I) =
-coshIntOnLog w + ε*π*I`. -/
+/-- DLMF 6.4.5: `Chi(z e^{±πi}) = Chi(z) ± πi`, written in the variable `w = log z`, with
+`ε = ±1`. -/
 @[dlmf 6.4.E5]
 theorem coshIntOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     coshIntOnLog (w+ε*π*I) = coshIntOnLog w + ε*π*I := by
   have he : exp (w+ε*π*I) = -exp w := by
     rcases hε with rfl | rfl <;> simp [Complex.exp_add, Complex.exp_pi_mul_I,
-      show (-1:ℂ)*π*I=-(π*I) by ring, Complex.exp_neg]
+      Complex.exp_neg]
   have hpar (z : ℂ) :
       (∑' k : ℕ, (-z)^(2*k+2)/((2*k+2).factorial*(2*k+2:ℂ))) =
         ∑' k : ℕ, z^(2*k+2)/((2*k+2).factorial*(2*k+2:ℂ)) := by
@@ -124,42 +130,41 @@ theorem coshIntOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
   simp only [coshIntOnLog, coshIntegral, he, hpar]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `expIntAuxFOnLog (w+ε*π*I) = π*exp
-(-ε*I*exp w) - expIntAuxFOnLog w`. -/
+/-- DLMF 6.4.6: `f(z e^{±πi}) = π e^{∓iz} - f(z)` for the auxiliary function `f`, written in the
+variable `w = log z`, with `ε = ±1`. -/
 @[dlmf 6.4.E6]
 theorem expIntAuxFOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     expIntAuxFOnLog (w+ε*π*I) = π*exp (-ε*I*exp w) - expIntAuxFOnLog w := by
   have he : exp (w+ε*π*I)=-exp w := by
     rcases hε with rfl | rfl <;> simp [Complex.exp_add, Complex.exp_pi_mul_I,
-      show (-1:ℂ)*π*I=-(π*I) by ring, Complex.exp_neg]
+      Complex.exp_neg]
   have hc := cosIntOnLog_halfTurn w hε
   have hexp : exp (-ε*I*exp w)=cos (exp w)-ε*I*sin (exp w) := by
     rw [show -(ε:ℂ)*I*exp w=(-ε*exp w)*I by ring, Complex.exp_mul_I]
     rcases hε with rfl | rfl <;> simp [mul_comm, sub_eq_add_neg]
-  simp only [expIntAuxFOnLog, expIntAuxGOnLog, he, hc, sinIntegral_odd,
+  simp only [expIntAuxFOnLog, he, hc, sinIntegral_odd,
     Complex.sin_neg, Complex.cos_neg, sinIntegralTail, sinIntegral_odd]
   rw [hexp]
-  rcases hε with rfl | rfl <;> norm_num <;> ring_nf <;> simp [I_sq] <;> ring
+  rcases hε with rfl | rfl <;> norm_num <;> ring_nf
 
-/-- Identity under the stated parameter and domain assumptions: `expIntAuxGOnLog (w+ε*π*I) =
--ε*π*I*exp (-ε*I*exp w)+expIntAuxGOnLog w`. -/
+/-- DLMF 6.4.7: `g(z e^{±πi}) = ∓πi e^{∓iz} + g(z)` for the auxiliary function `g`, written in the
+variable `w = log z`, with `ε = ±1`. -/
 @[dlmf 6.4.E7]
 theorem expIntAuxGOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     expIntAuxGOnLog (w+ε*π*I) = -ε*π*I*exp (-ε*I*exp w)+expIntAuxGOnLog w := by
   have he : exp (w+ε*π*I)=-exp w := by
     rcases hε with rfl | rfl <;> simp [Complex.exp_add, Complex.exp_pi_mul_I,
-      show (-1:ℂ)*π*I=-(π*I) by ring, Complex.exp_neg]
+      Complex.exp_neg]
   have hc := cosIntOnLog_halfTurn w hε
   have hexp : exp (-ε*I*exp w)=cos (exp w)-ε*I*sin (exp w) := by
     rw [show -(ε:ℂ)*I*exp w=(-ε*exp w)*I by ring, Complex.exp_mul_I]
     rcases hε with rfl | rfl <;> simp [mul_comm, sub_eq_add_neg]
-  simp only [expIntAuxFOnLog, expIntAuxGOnLog, he, hc, sinIntegral_odd,
+  simp only [expIntAuxGOnLog, he, hc, sinIntegral_odd,
     Complex.sin_neg, Complex.cos_neg, sinIntegralTail, sinIntegral_odd]
   rw [hexp]
   rcases hε with rfl | rfl <;> norm_num <;> ring_nf <;> simp [I_sq] <;> ring
 
-/-- The map `(fun y : ℝ => expIntegralE 1 (-x+ε*y*I))` tends to
-`(𝓝 (-(Real.expIntegralEi x : ℂ)-ε*π*I))` along `(𝓝[>] 0)`. -/
+/-- DLMF 6.5.1: for `x > 0` and `ε = ±1`, `E₁(-x + εiy) → -Ei(x) - επi` as `y → 0⁺`. -/
 @[dlmf 6.5.E1]
 theorem expIntE1_negative_boundary {x : ℝ} (hx : 0 < x) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     Tendsto (fun y : ℝ => expIntegralE 1 (-x+ε*y*I)) (𝓝[>] 0)
@@ -167,7 +172,7 @@ theorem expIntE1_negative_boundary {x : ℝ} (hx : 0 < x) {ε : ℝ} (hε : ε=1
   have hEin : expIntegralEin (-(x:ℂ))-(Real.log x:ℂ)-(Real.eulerMascheroniConstant:ℂ)=
       -(Real.expIntegralEi x:ℂ) := by
     rw [Real.expIntegralEi,show -(x:ℂ)=(-x:ℝ) by simp,expIntegralEin_ofReal]
-    simp only [abs_of_pos hx,Complex.ofReal_re,Complex.ofReal_neg]
+    simp only [abs_of_pos hx,Complex.ofReal_re]
     push_cast
     ring
   have hf : Tendsto (fun y : ℝ => -(x:ℂ)+(ε:ℂ)*y*I) (𝓝[>] 0) (𝓝 (-(x:ℂ))) := by
@@ -196,7 +201,7 @@ theorem expIntE1_negative_boundary {x : ℝ} (hx : 0 < x) {ε : ℝ} (hε : ε=1
       have hh := (tendsto_log_nhdsWithin_im_neg_of_re_neg_of_im_zero
         (by simpa using (neg_neg_of_pos hx)) (by simp) (z:= -(x:ℂ))).comp ht
       simpa [Function.comp_def,Complex.norm_real,Real.norm_of_nonneg hx.le,sub_eq_add_neg] using hh
-  have hlim := ((expIntegralEin_entire.continuous.tendsto (-(x:ℂ))).comp hf).sub hlog
+  have hlim := ((differentiable_expIntegralEin.continuous.tendsto (-(x:ℂ))).comp hf).sub hlog
     |>.sub_const (Real.eulerMascheroniConstant:ℂ)
   have hvalue : expIntegralEin (-(x:ℂ))-((Real.log x:ℂ)+ε*π*I)-Real.eulerMascheroniConstant=
       -(Real.expIntegralEi x:ℂ)-ε*π*I := by linear_combination hEin
@@ -211,8 +216,8 @@ theorem expIntE1_negative_boundary {x : ℝ} (hx : 0 < x) {ε : ℝ} (hε : ε=1
   simp [Complex.mul_re,Complex.mul_im] at hr
   linarith
 
-/-- Identity under the stated parameter and domain assumptions: `(Real.expIntegralEi x : ℂ) =
--(expIntE1OnLog (Real.log x+π*I)+expIntE1OnLog (Real.log x-π*I))/2`. -/
+/-- DLMF 6.5.2: for `x > 0`, `Ei(x) = -½ (E₁(x e^{πi}) + E₁(x e^{-πi}))`, with `E₁` continued in
+`w = log z`. -/
 @[dlmf 6.5.E2]
 theorem expIntegralEi_boundary_average {x : ℝ} (hx : 0 < x) :
     (Real.expIntegralEi x : ℂ) =
@@ -246,8 +251,8 @@ theorem expIntegralEin_hyperbolic (z : ℂ) :
   rw [show I*(-(I*z))=z by ring_nf; simp, cosIntegralCin_even, sinIntegral_odd,
                              sinIntegral_mul_I] at hp
   constructor
-  · linear_combination (norm := ring_nf) hp <;> simp [I_sq] <;> ring
-  · linear_combination (norm := ring_nf) hm <;> simp [I_sq] <;> ring
+  · linear_combination (norm := ring_nf) hp; simp [I_sq]
+  · linear_combination (norm := ring_nf) hm; simp [I_sq]
 
 /-- Real Ei in terms of the entire Ein normalization. -/
 theorem expIntegralEi_eq_Ein {x : ℝ} (hx : 0<x) :
@@ -258,9 +263,7 @@ theorem expIntegralEi_eq_Ein {x : ℝ} (hx : 0<x) :
   push_cast
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`((Real.expIntegralEi x : ℂ)+expIntegralE 1 x)/2 = sinhIntegral x ∧ sinhIntegral x = -I*sinIntegral
-(I*x)`. -/
+/-- DLMF 6.5.3: for `x > 0`, `Shi(x) = ½ (Ei(x) + E₁(x)) = -i Si(ix)`. -/
 @[dlmf 6.5.E3]
 theorem sinhIntegral_eq_Ei {x : ℝ} (hx : 0 < x) :
     ((Real.expIntegralEi x : ℂ)+expIntegralE 1 x)/2 = sinhIntegral x ∧ sinhIntegral x =
@@ -275,9 +278,7 @@ theorem sinhIntegral_eq_Ei {x : ℝ} (hx : 0 < x) :
     ring_nf
     simp [I_sq]
 
-/-- Identity under the stated parameter and domain assumptions:
-`((Real.expIntegralEi x : ℂ)-expIntegralE 1 x)/2 = coshIntegral x ∧ coshIntegral x = cosIntegral
-(I*x)-π*I/2`. -/
+/-- DLMF 6.5.4: for `x > 0`, `Chi(x) = ½ (Ei(x) - E₁(x)) = Ci(ix) - πi/2`. -/
 @[dlmf 6.5.E4]
 theorem coshIntegral_eq_Ei {x : ℝ} (hx : 0 < x) :
     ((Real.expIntegralEi x : ℂ)-expIntegralE 1 x)/2 = coshIntegral x ∧ coshIntegral x =

@@ -5,28 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenReal
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
 import DLMFMathlib.Analysis.Calculus.SecondDerivative
 import DLMFMathlib.Analysis.Asymptotics.IntegralMajorants
 import DLMFMathlib.Analysis.Asymptotics.IntegralPowerSeries
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.Complex.Asymptotics
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Differentiated power conditions for finite Liouville–Green error variation
 
 Olver, *Asymptotics and Special Functions*, Chapter 6, §4.1–4.2,
-(4.01)–(4.06), pp. 200–201, synopsis O-6.06. The source's statement that
+(4.01)–(4.06), pp. 200–201. The source's statement that
 an asymptotic relation can be differentiated twice means control of the first
 two derivatives, not merely twice differentiability of its left side. The inverse-square
 split cancels the singular density exactly and leaves a bounded local error density
@@ -36,7 +29,7 @@ at a finite endpoint or infinity. Mathlib’s `IsTheta.rpow` controls the negati
 powers; the integral bounds use the actual power majorants.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Set Filter MeasureTheory Asymptotics Complex
 open scoped Real Topology
@@ -153,7 +146,7 @@ theorem continuousOn_errorDensity_of_contDiffOn {U : Set ℝ} (hU : IsOpen U)
 
 /-- Sufficient differentiated-power conditions at a finite singular endpoint, with a
 quantitative local density and tail bound. Olver, Chapter 6, §4.1, (4.01)–(4.05),
-pp. 200–201, synopsis O-6.06. The coordinate is distance `t>0` from the endpoint. -/
+pp. 200–201. The coordinate is distance `t>0` from the endpoint. -/
 theorem integrable_errorDensity_of_power_at_zero {f : ℝ → ℝ} {g : ℝ → ℂ}
     {α β c b : ℝ} (hα : 0 < α) (hβ : 0 < β) (hc : 0 < c) (hb : 0 < b)
     (hf : ContDiffOn ℝ 2 f (Ioo 0 b)) (hpos : ∀ t ∈ Ioo 0 b, 0 < f t)
@@ -206,8 +199,7 @@ theorem integrable_errorDensity_of_power_at_zero {f : ℝ → ℝ} {g : ℝ → 
   simpa only [sub_add_cancel] using hI
 
 /-- Sufficient differentiated-power conditions at infinity, with an explicit integrable
-power majorant and tail order. Olver, Chapter 6, §4.2, (4.06), p. 201,
-synopsis O-6.06. -/
+power majorant and tail order. Olver, Chapter 6, §4.2, (4.06), p. 201. -/
 theorem integrable_errorDensity_of_power_atTop {f : ℝ → ℝ} {g : ℝ → ℂ}
     {α β c b : ℝ} (hα : 0 < α) (hβ : 0 < β) (hc : 0 < c)
     (hf : ContDiffOn ℝ 2 f (Ioi b)) (hpos : ∀ t ∈ Ioi b, 0 < f t)
@@ -326,7 +318,7 @@ theorem errorDensity_inverseSquare {c t : ℝ} (hc : 0 < c) (ht : 0 < t) (r : �
 /-- The inverse-square split cancels the nonintegrable error term exactly. This is the
 `-1/4` correction that reproduces the two distinct Frobenius exponents; either the
 exponential or oscillatory sign uses the same positive `c`.
-Olver, Chapter 6, §4.3, pp. 201–202, synopsis O-6.06. -/
+Olver, Chapter 6, §4.3, pp. 201–202. -/
 theorem integrable_errorDensity_inverseSquare_split {r : ℝ → ℂ} {c b : ℝ}
     (hc : 0 < c) (hb : 0 < b) (hr : ContinuousOn r (Ioo 0 b))
     (hrb : r =O[𝓝[>] (0 : ℝ)] fun t => t⁻¹) :

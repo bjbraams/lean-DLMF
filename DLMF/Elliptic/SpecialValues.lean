@@ -5,9 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.AGM
-public import DLMF.Hypergeometric.Elementary
-public import DLMF.Elliptic.Jacobi
+public import Mathlib.Analysis.SpecialFunctions.ArithmeticGeometricMean
+public import DLMF.Elliptic.Basic.Integrals
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Elliptic.AGM
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import DLMF.Elliptic.Complete
+import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Elliptic.Basic.Amplitude
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # The algebraic form of `F` and special values
@@ -90,7 +98,7 @@ theorem Real.integral_recip_sqrt_eq_incompleteEllipticFOfParameter {m : ℝ} (hm
     intervalIntegral.integral_of_le hb0, integral_Ioc_eq_integral_Ioo]
   refine setIntegral_congr_fun measurableSet_Ioo fun θ hθ => ?_
   have hc : 0 < cos θ := cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, pi_pos], by linarith [hθ.2]⟩
-  have hp := one_sub_mul_sin_sq_pos hm θ
+  have hp := TauCeti.one_sub_mul_sin_sq_pos hm θ
   simp only [smul_eq_mul]
   rw [abs_of_pos hc, show 1 - sin θ ^ 2 = cos θ ^ 2 by rw [← cos_sq_add_sin_sq θ]; ring,
     Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hc.le, rpow_neg hp.le, ← Real.sqrt_eq_rpow]

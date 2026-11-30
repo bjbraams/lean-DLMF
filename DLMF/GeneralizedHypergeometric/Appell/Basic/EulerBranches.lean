@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Appell.Basic.Series
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Euler domains, kernels and integral branches of Appell functions
@@ -38,6 +38,10 @@ def appellEulerDomain : Set (ℂ × ℂ) := {p | 1-p.1∈slitPlane ∧ 1-p.2∈s
 @[expose]
 def AppellSquareSlit (p : ℂ × ℂ) : Prop :=
   ∀ u∈Icc (0:ℝ) 1,∀ v∈Icc (0:ℝ) 1,1-(u:ℂ)*p.1-(v:ℂ)*p.2∈slitPlane
+
+/-- The defining property of `AppellSquareSlit`. -/
+theorem appellSquareSlit_iff (p : ℂ × ℂ) :
+    AppellSquareSlit p ↔ ∀ u∈Icc (0:ℝ) 1,∀ v∈Icc (0:ℝ) 1,1-(u:ℂ)*p.1-(v:ℂ)*p.2∈slitPlane := Iff.rfl
 
 /-- Euler's integration triangle, including its measure-zero boundary. -/
 @[expose]

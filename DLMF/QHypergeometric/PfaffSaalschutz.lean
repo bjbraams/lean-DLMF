@@ -5,9 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.QExponential
-public import DLMF.QSeries.Saalschutz
-public import DLMF.QHypergeometric.Basic.ShiftedFactorials
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.Saalschutz
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Topology.Algebra.Module.PerfectSpace
 
 /-!
 # The terminating q-Pfaff–Saalschütz sum
@@ -128,11 +132,21 @@ def saalTerm (a b c q : ℂ) (n k : ℕ) : ℂ :=
   qPochhammer a q k * qPochhammer b q k * qPochhammer (q^(-(n:ℤ))) q k /
       (qPochhammer c q k * qPochhammer (a*b*q^(1-(n:ℤ))/c) q k * qPochhammer q q k) * q^k
 
+/-- The defining formula of `saalTerm`. -/
+theorem saalTerm_def (a b c q : ℂ) (n k : ℕ) :
+    saalTerm a b c q n k = qPochhammer a q k * qPochhammer b q k * qPochhammer (q^(-(n:ℤ))) q k /
+          (qPochhammer c q k * qPochhammer (a*b*q^(1-(n:ℤ))/c) q k * qPochhammer q q k) * q^k := rfl
+
 /-- The cleared product side of the terminating q-Pfaff–Saalschütz sum. -/
 @[expose]
 def saalValue (a b c q : ℂ) (n : ℕ) : ℂ :=
   ((range n).prod (fun j => a-c*q^j))*((range n).prod (fun j => b-c*q^j))/
         (qPochhammer c q n*((range n).prod (fun j => a*b-c*q^j)))
+
+/-- The defining formula of `saalValue`. -/
+theorem saalValue_def (a b c q : ℂ) (n : ℕ) :
+    saalValue a b c q n = ((range n).prod (fun j => a-c*q^j))*((range n).prod (fun j => b-c*q^j))/
+            (qPochhammer c q n*((range n).prod (fun j => a*b-c*q^j))) := rfl
 
 /-- The cleared q-Pfaff–Saalschütz identity at nonzero `a,b`. -/
 private lemma sum_saalTerm_of_ne_zero {a b c q : ℂ} (ha : a≠0) (hb : b≠0) (hc : c≠0)

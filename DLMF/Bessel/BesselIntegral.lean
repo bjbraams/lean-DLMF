@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Generating
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Bessel.Generating
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Bessel's integral (DLMF 10.9.1–10.9.2)

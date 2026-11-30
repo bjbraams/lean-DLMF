@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Continuation
-public import ToMathlib.Analysis.SpecialFunctions.Pow
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # The loop integral for `₂F₁` (DLMF 15.6.2, Temme §5.2.2)

@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.Basic.Legendre
-public import DLMF.JacobiElliptic.AnalyticProperties
-public import DLMF.Elliptic.ThirdKind
 public import Carlson.Elliptic.Standard
 
 /-!

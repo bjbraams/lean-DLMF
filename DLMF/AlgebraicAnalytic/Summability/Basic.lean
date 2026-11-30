@@ -67,6 +67,10 @@ namespace DLMF.AlgebraicAnalytic
 def seriesPartialSum (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (n + 1), a k
 
+/-- The defining formula of `seriesPartialSum`. -/
+theorem seriesPartialSum_def (a : ℕ → ℂ) (n : ℕ) :
+    seriesPartialSum a n = ∑ k ∈ range (n + 1), a k := rfl
+
 /-- DLMF 1.15.2–1.15.3: `∑ a_n = s (A)`, Abel summability: `∑ a_n x^n` converges for
 `0 < x < 1` and tends to `s` as `x → 1⁻`. -/
 @[expose,
@@ -75,10 +79,19 @@ def HasAbelSum (a : ℕ → ℂ) (s : ℂ) : Prop :=
   (∀ x ∈ Ioo (0 : ℝ) 1, Summable fun n => a n * (x : ℂ) ^ n) ∧
     Tendsto (fun x : ℝ => ∑' n, a n * (x : ℂ) ^ n) (𝓝[<] 1) (𝓝 s)
 
+/-- The defining condition of `HasAbelSum`. -/
+theorem hasAbelSum_iff (a : ℕ → ℂ) (s : ℂ) :
+    HasAbelSum a s ↔ (∀ x ∈ Ioo (0 : ℝ) 1, Summable fun n => a n * (x : ℂ) ^ n) ∧
+      Tendsto (fun x : ℝ => ∑' n, a n * (x : ℂ) ^ n) (𝓝[<] 1) (𝓝 s) := Iff.rfl
+
 /-- The Cesàro (C,1) means `(s_0 + ⋯ + s_n)/(n + 1)` of 1.15.5. -/
 @[expose]
 def cesaroMean (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   (∑ m ∈ range (n + 1), seriesPartialSum a m) / (n + 1)
+
+/-- The defining formula of `cesaroMean`. -/
+theorem cesaroMean_def (a : ℕ → ℂ) (n : ℕ) :
+    cesaroMean a n = (∑ m ∈ range (n + 1), seriesPartialSum a m) / (n + 1) := rfl
 
 /-- DLMF 1.15.4–1.15.5: `∑ a_n = s (C,1)`, Cesàro summability. -/
 @[expose,
@@ -86,11 +99,20 @@ def cesaroMean (a : ℕ → ℂ) (n : ℕ) : ℂ :=
 def HasCesaroSum (a : ℕ → ℂ) (s : ℂ) : Prop :=
   Tendsto (cesaroMean a) atTop (𝓝 s)
 
+/-- The defining condition of `HasCesaroSum`. -/
+theorem hasCesaroSum_iff (a : ℕ → ℂ) (s : ℂ) :
+    HasCesaroSum a s ↔ Tendsto (cesaroMean a) atTop (𝓝 s) := Iff.rfl
+
 /-- The general Cesàro means `(n!/(α+1)_n) ∑_{k=0}^{n} ((α+1)_k/k!) a_{n-k}` of 1.15.7. -/
 @[expose]
 def cesaroMeanOfOrder (α : ℝ) (a : ℕ → ℂ) (n : ℕ) : ℂ :=
   (((n ! : ℝ) / (ascPochhammer ℝ n).eval (α + 1) : ℝ) : ℂ) *
     ∑ k ∈ range (n + 1), ((((ascPochhammer ℝ k).eval (α + 1) / k ! : ℝ)) : ℂ) * a (n - k)
+
+/-- The defining formula of `cesaroMeanOfOrder`. -/
+theorem cesaroMeanOfOrder_def (α : ℝ) (a : ℕ → ℂ) (n : ℕ) :
+    cesaroMeanOfOrder α a n = (((n ! : ℝ) / (ascPochhammer ℝ n).eval (α + 1) : ℝ) : ℂ) *
+      ∑ k ∈ range (n + 1), ((((ascPochhammer ℝ k).eval (α + 1) / k ! : ℝ)) : ℂ) * a (n - k) := rfl
 
 /-- The Cesàro mean of order zero is the ordinary partial sum. -/
 @[simp] theorem cesaroMeanOfOrder_zero (a : ℕ → ℂ) (n : ℕ) :
@@ -108,6 +130,10 @@ predicate is defined for every real `α`; regularity requires `0 ≤ α`). -/
 def HasCesaroSumOfOrder (α : ℝ) (a : ℕ → ℂ) (s : ℂ) : Prop :=
   Tendsto (cesaroMeanOfOrder α a) atTop (𝓝 s)
 
+/-- The defining condition of `HasCesaroSumOfOrder`. -/
+theorem hasCesaroSumOfOrder_iff (α : ℝ) (a : ℕ → ℂ) (s : ℂ) :
+    HasCesaroSumOfOrder α a s ↔ Tendsto (cesaroMeanOfOrder α a) atTop (𝓝 s) := Iff.rfl
+
 /-- DLMF 1.15.8–1.15.9: `∑ a_n = s (B)`, Borel summability: `∑ s_n tⁿ/n!` converges for
 `t ≥ 0` and `e^{-t} ∑ s_n tⁿ/n! → s` as `t → ∞`. -/
 @[expose,
@@ -117,6 +143,13 @@ def HasBorelSum (a : ℕ → ℂ) (s : ℂ) : Prop :=
     Tendsto (fun t : ℝ => (Real.exp (-t) : ℂ) * ∑' n, seriesPartialSum a n * (t : ℂ) ^ n /
       (n ! : ℂ)) atTop (𝓝 s)
 
+/-- The defining condition of `HasBorelSum`. -/
+theorem hasBorelSum_iff (a : ℕ → ℂ) (s : ℂ) :
+    HasBorelSum a s ↔
+      (∀ t : ℝ, 0 ≤ t → Summable fun n => seriesPartialSum a n * (t : ℂ) ^ n / (n ! : ℂ)) ∧
+      Tendsto (fun t : ℝ => (Real.exp (-t) : ℂ) * ∑' n, seriesPartialSum a n * (t : ℂ) ^ n /
+      (n ! : ℂ)) atTop (𝓝 s) := Iff.rfl
+
 /-! ### Summability of Fourier series (§1.15(iii)) -/
 
 /-- DLMF 1.15.12: the Poisson kernel `P(r, θ) = (1 - r²)/(1 - 2r cos θ + r²)`, `0 ≤ r < 1`. -/
@@ -125,12 +158,20 @@ def HasBorelSum (a : ℕ → ℂ) (s : ℂ) : Prop :=
 def abelPoissonKernel (r θ : ℝ) : ℝ :=
   (1 - r ^ 2) / (1 - 2 * r * Real.cos θ + r ^ 2)
 
+/-- The defining formula of `abelPoissonKernel`. -/
+theorem abelPoissonKernel_def (r θ : ℝ) :
+    abelPoissonKernel r θ = (1 - r ^ 2) / (1 - 2 * r * Real.cos θ + r ^ 2) := rfl
+
 /-- DLMF 1.15.15: the Fejér kernel `K_n(θ) = (1/(n+1)) (sin(½(n+1)θ)/sin(½θ))²`. At
 `θ ∈ 2πℤ` the Lean value is `0` (division by zero), not the limit `n + 1`. -/
 @[expose,
   dlmf 1.15.E15]
 def fejerKernel (n : ℕ) (θ : ℝ) : ℝ :=
   (1 / (n + 1 : ℝ)) * (Real.sin ((n + 1) * θ / 2) / Real.sin (θ / 2)) ^ 2
+
+/-- The defining formula of `fejerKernel`. -/
+theorem fejerKernel_def (n : ℕ) (θ : ℝ) :
+    fejerKernel n θ = (1 / (n + 1 : ℝ)) * (Real.sin ((n + 1) * θ / 2) / Real.sin (θ / 2)) ^ 2 := rfl
 
 /-- DLMF 1.15.19: the Fourier coefficients `F(n) = (1/2π) ∫₀^{2π} f(t) e^{-int} dt` are
 Mathlib's `fourierCoeffOn Real.two_pi_pos f n`. -/
@@ -158,17 +199,32 @@ of `f`, with `F(n)` the Fourier coefficients 1.15.19 on `[0, 2π]`. -/
 def abelMean (f : ℝ → ℂ) (r θ : ℝ) : ℂ :=
   ∑' n : ℤ, ((r ^ n.natAbs : ℝ) : ℂ) * fourierCoeffOn Real.two_pi_pos f n * cexp (n * θ * I)
 
+/-- The defining formula of `abelMean`. -/
+theorem abelMean_def (f : ℝ → ℂ) (r θ : ℝ) :
+    abelMean f r θ =
+      ∑' n : ℤ, ((r ^ n.natAbs : ℝ) : ℂ) * fourierCoeffOn Real.two_pi_pos f n * cexp (n * θ * I) :=
+  rfl
+
 /-- DLMF 1.15.22: the symmetric partial sums `s_n(θ) = ∑_{k=-n}^{n} F(k) e^{ikθ}`. -/
 @[expose,
   dlmf 1.15.E22]
 def fourierPartialSum (f : ℝ → ℂ) (n : ℕ) (θ : ℝ) : ℂ :=
   ∑ k ∈ Icc (-(n : ℤ)) n, fourierCoeffOn Real.two_pi_pos f k * cexp (k * θ * I)
 
+/-- The defining formula of `fourierPartialSum`. -/
+theorem fourierPartialSum_def (f : ℝ → ℂ) (n : ℕ) (θ : ℝ) :
+    fourierPartialSum f n θ =
+      ∑ k ∈ Icc (-(n : ℤ)) n, fourierCoeffOn Real.two_pi_pos f k * cexp (k * θ * I) := rfl
+
 /-- DLMF 1.15.21: the Cesàro (C,1) means `σ_n(θ) = (s_0(θ) + ⋯ + s_n(θ))/(n + 1)`. -/
 @[expose,
   dlmf 1.15.E21]
 def fourierCesaroMean (f : ℝ → ℂ) (n : ℕ) (θ : ℝ) : ℂ :=
   (∑ m ∈ range (n + 1), fourierPartialSum f m θ) / (n + 1)
+
+/-- The defining formula of `fourierCesaroMean`. -/
+theorem fourierCesaroMean_def (f : ℝ → ℂ) (n : ℕ) (θ : ℝ) :
+    fourierCesaroMean f n θ = (∑ m ∈ range (n + 1), fourierPartialSum f m θ) / (n + 1) := rfl
 
 /-- DLMF 1.15.27: `G(z) = F(0) + 2 ∑_{n ≥ 1} F(n) zⁿ`, the analytic function in the unit disc
 whose boundary series is 1.15.26. -/
@@ -177,6 +233,11 @@ whose boundary series is 1.15.26. -/
 def fourierAnalyticExtension (f : ℝ → ℂ) (z : ℂ) : ℂ :=
   fourierCoeffOn Real.two_pi_pos f 0 +
     2 * ∑' n : ℕ, fourierCoeffOn Real.two_pi_pos f (n + 1 : ℕ) * z ^ (n + 1)
+
+/-- The defining formula of `fourierAnalyticExtension`. -/
+theorem fourierAnalyticExtension_def (f : ℝ → ℂ) (z : ℂ) :
+    fourierAnalyticExtension f z = fourierCoeffOn Real.two_pi_pos f 0 +
+      2 * ∑' n : ℕ, fourierCoeffOn Real.two_pi_pos f (n + 1 : ℕ) * z ^ (n + 1) := rfl
 
 /-! ### Summability of integrals (§1.15(iv)) -/
 
@@ -188,11 +249,22 @@ def HasAbelIntegral (f : ℝ → ℂ) (L : ℂ) : Prop :=
   (∀ ε : ℝ, 0 < ε → Integrable fun t => (Real.exp (-ε * |t|) : ℂ) * f t) ∧
     Tendsto (fun ε : ℝ => ∫ t, (Real.exp (-ε * |t|) : ℂ) * f t) (𝓝[>] 0) (𝓝 L)
 
+/-- The defining condition of `HasAbelIntegral`. -/
+theorem hasAbelIntegral_iff (f : ℝ → ℂ) (L : ℂ) :
+    HasAbelIntegral f L ↔
+      (∀ ε : ℝ, 0 < ε → Integrable fun t => (Real.exp (-ε * |t|) : ℂ) * f t) ∧
+      Tendsto (fun ε : ℝ => ∫ t, (Real.exp (-ε * |t|) : ℂ) * f t) (𝓝[>] 0) (𝓝 L) := Iff.rfl
+
 /-- DLMF 1.15.31–1.15.32: `∫ f = L (C,1)`: `∫_{-R}^{R} (1 - |t|/R) f(t) dt → L` as `R → ∞`. -/
 @[expose,
   dlmf 1.15.E31, dlmf 1.15.E32]
 def HasCesaroIntegral (f : ℝ → ℂ) (L : ℂ) : Prop :=
   Tendsto (fun R : ℝ => ∫ t in -R..R, ((1 - |t| / R : ℝ) : ℂ) * f t) atTop (𝓝 L)
+
+/-- The defining condition of `HasCesaroIntegral`. -/
+theorem hasCesaroIntegral_iff (f : ℝ → ℂ) (L : ℂ) :
+    HasCesaroIntegral f L ↔
+      Tendsto (fun R : ℝ => ∫ t in -R..R, ((1 - |t| / R : ℝ) : ℂ) * f t) atTop (𝓝 L) := Iff.rfl
 
 /-! ### Summability of Fourier integrals (§1.15(v)) -/
 
@@ -202,6 +274,10 @@ def HasCesaroIntegral (f : ℝ → ℂ) (L : ℂ) : Prop :=
 def halfPlanePoissonKernel (x y : ℝ) : ℝ :=
   2 * y / (x ^ 2 + y ^ 2)
 
+/-- The defining formula of `halfPlanePoissonKernel`. -/
+theorem halfPlanePoissonKernel_def (x y : ℝ) :
+    halfPlanePoissonKernel x y = 2 * y / (x ^ 2 + y ^ 2) := rfl
+
 /-- DLMF 1.15.36: the Abel mean of the Fourier integral,
 `h(x, y) = (2π)^{-1/2} ∫ e^{-y|t|} e^{-ixt} F(t) dt` with `F = 𝓕(f)` (1.14.1). -/
 @[expose,
@@ -210,17 +286,30 @@ def fourierAbelMean (f : ℝ → ℂ) (x y : ℝ) : ℂ :=
   ((Real.sqrt (2 * Real.pi))⁻¹ : ℂ) *
     ∫ t : ℝ, (Real.exp (-y * |t|) : ℂ) * cexp (-(I * x * t)) * fourierTransform f t
 
+/-- The defining formula of `fourierAbelMean`. -/
+theorem fourierAbelMean_def (f : ℝ → ℂ) (x y : ℝ) :
+    fourierAbelMean f x y = ((Real.sqrt (2 * Real.pi))⁻¹ : ℂ) *
+      ∫ t : ℝ, (Real.exp (-y * |t|) : ℂ) * cexp (-(I * x * t)) * fourierTransform f t := rfl
+
 /-- DLMF 1.15.39: `Φ(x + iy) = (i/π) ∫ f(t)/((x - t) + iy) dt`, `y > 0`. -/
 @[expose,
   dlmf 1.15.E39]
 def poissonCauchyIntegral (f : ℝ → ℂ) (z : ℂ) : ℂ :=
   (I / Real.pi) * ∫ t : ℝ, f t / ((z.re - t) + I * z.im)
 
+/-- The defining formula of `poissonCauchyIntegral`. -/
+theorem poissonCauchyIntegral_def (f : ℝ → ℂ) (z : ℂ) :
+    poissonCauchyIntegral f z = (I / Real.pi) * ∫ t : ℝ, f t / ((z.re - t) + I * z.im) := rfl
+
 /-- DLMF 1.15.41: the Fejér kernel on the line `K_R(s) = (1/(πR)) (1 - cos(Rs))/s²`. -/
 @[expose,
   dlmf 1.15.E41]
 def fejerKernelLine (R s : ℝ) : ℝ :=
   1 / (Real.pi * R) * ((1 - Real.cos (R * s)) / s ^ 2)
+
+/-- The defining formula of `fejerKernelLine`. -/
+theorem fejerKernelLine_def (R s : ℝ) :
+    fejerKernelLine R s = 1 / (Real.pi * R) * ((1 - Real.cos (R * s)) / s ^ 2) := rfl
 
 /-- DLMF 1.15.44: the Cesàro mean of the Fourier integral,
 `σ_R(θ) = (2π)^{-1/2} ∫_{-R}^{R} (1 - |t|/R) e^{-iθt} F(t) dt` with `F = 𝓕(f)`. -/
@@ -229,6 +318,11 @@ def fejerKernelLine (R s : ℝ) : ℝ :=
 def fourierCesaroMeanIntegral (f : ℝ → ℂ) (R θ : ℝ) : ℂ :=
   ((Real.sqrt (2 * Real.pi))⁻¹ : ℂ) *
     ∫ t in -R..R, ((1 - |t| / R : ℝ) : ℂ) * cexp (-(I * θ * t)) * fourierTransform f t
+
+/-- The defining formula of `fourierCesaroMeanIntegral`. -/
+theorem fourierCesaroMeanIntegral_def (f : ℝ → ℂ) (R θ : ℝ) :
+    fourierCesaroMeanIntegral f R θ = ((Real.sqrt (2 * Real.pi))⁻¹ : ℂ) *
+      ∫ t in -R..R, ((1 - |t| / R : ℝ) : ℂ) * cexp (-(I * θ * t)) * fourierTransform f t := rfl
 
 /-! ### Fractional integrals and derivatives (§1.15(vi)–(vii)) -/
 
@@ -240,6 +334,11 @@ the nonnegative real `x - t`). -/
 def fractionalIntegral (α : ℂ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   (Complex.Gamma α)⁻¹ * ∫ t in (0 : ℝ)..x, ((x - t : ℝ) : ℂ) ^ (α - 1) * f t
 
+/-- The defining formula of `fractionalIntegral`. -/
+theorem fractionalIntegral_def (α : ℂ) (f : ℝ → ℂ) (x : ℝ) :
+    fractionalIntegral α f x =
+      (Complex.Gamma α)⁻¹ * ∫ t in (0 : ℝ)..x, ((x - t : ℝ) : ℂ) ^ (α - 1) * f t := rfl
+
 /-- DLMF §1.15(vi), after 1.15.50: the fractional integral with lower limit `a` in place of `0`,
 `(1/Γ(α)) ∫ₐ^x (x - t)^{α-1} f(t) dt` for `a ≤ x`. -/
 @[expose,
@@ -247,12 +346,22 @@ def fractionalIntegral (α : ℂ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
 def riemannLiouvilleIntegralFrom (a : ℝ) (α : ℂ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   (Complex.Gamma α)⁻¹ * ∫ t in a..x, ((x - t : ℝ) : ℂ) ^ (α - 1) * f t
 
+/-- The defining formula of `riemannLiouvilleIntegralFrom`. -/
+theorem riemannLiouvilleIntegralFrom_def (a : ℝ) (α : ℂ) (f : ℝ → ℂ) (x : ℝ) :
+    riemannLiouvilleIntegralFrom a α f x =
+      (Complex.Gamma α)⁻¹ * ∫ t in a..x, ((x - t : ℝ) : ℂ) ^ (α - 1) * f t := rfl
+
 /-- DLMF §1.15(vi), after 1.15.50: the right-sided fractional integral with limits `x` and `a`,
 `(1/Γ(α)) ∫ₓ^a (t - x)^{α-1} f(t) dt` for `x ≤ a`. -/
 @[expose,
   dlmf 1.15.vi]
 def riemannLiouvilleIntegralUpper (a : ℝ) (α : ℂ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   (Complex.Gamma α)⁻¹ * ∫ t in x..a, ((t - x : ℝ) : ℂ) ^ (α - 1) * f t
+
+/-- The defining formula of `riemannLiouvilleIntegralUpper`. -/
+theorem riemannLiouvilleIntegralUpper_def (a : ℝ) (α : ℂ) (f : ℝ → ℂ) (x : ℝ) :
+    riemannLiouvilleIntegralUpper a α f x =
+      (Complex.Gamma α)⁻¹ * ∫ t in x..a, ((t - x : ℝ) : ℂ) ^ (α - 1) * f t := rfl
 
 /-- DLMF §1.15(vi), after 1.15.50: the right-sided fractional integral with `a = ∞` (the Weyl
 fractional integral), `(1/Γ(α)) ∫ₓ^∞ (t - x)^{α-1} f(t) dt`, as a Lebesgue integral over
@@ -262,10 +371,19 @@ fractional integral), `(1/Γ(α)) ∫ₓ^∞ (t - x)^{α-1} f(t) dt`, as a Lebes
 def weylFractionalIntegral (α : ℂ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   (Complex.Gamma α)⁻¹ * ∫ t in Ioi x, ((t - x : ℝ) : ℂ) ^ (α - 1) * f t
 
+/-- The defining formula of `weylFractionalIntegral`. -/
+theorem weylFractionalIntegral_def (α : ℂ) (f : ℝ → ℂ) (x : ℝ) :
+    weylFractionalIntegral α f x =
+      (Complex.Gamma α)⁻¹ * ∫ t in Ioi x, ((t - x : ℝ) : ℂ) ^ (α - 1) * f t := rfl
+
 /-- The order `n = ⌊ℜα⌋ + 1` used in `fractionalDerivative`; it satisfies `ℜα < n`. -/
 @[expose]
 def fractionalDerivativeOrder (α : ℂ) : ℕ :=
   ⌊α.re⌋₊ + 1
+
+/-- The defining formula of `fractionalDerivativeOrder`. -/
+theorem fractionalDerivativeOrder_def (α : ℂ) :
+    fractionalDerivativeOrder α = ⌊α.re⌋₊ + 1 := rfl
 
 /-- DLMF 1.15.51: the fractional derivative `D^α f(x) = (dⁿ/dxⁿ) I^{n-α} f(x)` for
 `0 < ℜα < n`, with the choice `n = ⌊ℜα⌋ + 1`; independence of `n` is
@@ -275,5 +393,10 @@ def fractionalDerivativeOrder (α : ℂ) : ℕ :=
 def fractionalDerivative (α : ℂ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   iteratedDeriv (fractionalDerivativeOrder α)
     (fractionalIntegral ((fractionalDerivativeOrder α : ℂ) - α) f) x
+
+/-- The defining formula of `fractionalDerivative`. -/
+theorem fractionalDerivative_def (α : ℂ) (f : ℝ → ℂ) (x : ℝ) :
+    fractionalDerivative α f x = iteratedDeriv (fractionalDerivativeOrder α)
+      (fractionalIntegral ((fractionalDerivativeOrder α : ℂ) - α) f) x := rfl
 
 end DLMF.AlgebraicAnalytic

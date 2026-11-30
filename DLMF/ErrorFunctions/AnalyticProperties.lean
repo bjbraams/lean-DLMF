@@ -5,11 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.Basic
-public import DLMF.ErrorFunctions.Basic.Properties
-
-public import DLMF.Confluent.FresnelAsymptotics
-public import DLMF.Core.Basic
+public import DLMF.ErrorFunctions.Basic.Functions
+public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
+import DLMF.ErrorFunctions.Basic.Properties
+import DLMF.Confluent.ErrorFunctions
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.SegmentPrimitive
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Entire error, Dawson, Fresnel and Goodwin–Staton functions (DLMF §7.2)
@@ -159,8 +166,9 @@ theorem erfc_horizontal_integral (z : ℂ) :
   convert h using 2
   simp [erfc]; ring
 
-/-- Identity under the stated parameter and domain assumptions: `faddeevaW z = exp
-(-z^2)*(1+2*I/Real.sqrt π*primitive (fun t => exp (t^2)) z)`. -/
+/-- `w(z) = e^{-z²} (1 + (2i/√π) ∫₀^z e^{t²} dt)` for complex `z` (DLMF 7.2.3), the integral along
+the
+segment from `0` to `z`. -/
 @[dlmf 7.2.E3]
 theorem faddeevaW_integral (z : ℂ) :
     faddeevaW z = exp (-z^2)*(1+2*I/Real.sqrt π*primitive (fun t => exp (t^2)) z) := by
@@ -270,7 +278,7 @@ theorem norm_erfc_le_erfc_sqrt_re {z : ℂ} (hz : 0 < z.re) (hz2 : 0 < (z^2).re)
     simp only [k, x]
     congr 2
     · congr 1; simp [mul_comm]
-    all_goals norm_num
+    norm_num
   have hR : TauCeti.Real.erfc y = Real.exp (-x)/π * ∫ t : ℝ in Ioi 0, k t := by
     have := congrArg re hreal
     rw [ofReal_re] at this
@@ -318,14 +326,12 @@ theorem norm_sq_mul_cos_le_re_sq {z : ℂ} {α : ℝ} (hα : α ≤ π/2) (h : |
     exact Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) (by linarith) (by linarith)
   exact mul_le_mul_of_nonneg_left hc (by positivity)
 
-/-- In an open sector `|arg z| < π/2` the real part is positive. -/
-theorem re_pos_of_abs_arg_lt {z : ℂ} (hz : z ≠ 0) (h : |arg z| < π/2) : 0 < z.re := by
-  rw [← Complex.norm_mul_cos_arg z]
-  exact mul_pos (norm_pos_iff.mpr hz) (Real.cos_pos_of_mem_Ioo ⟨by linarith [neg_abs_le (arg z)],
-    by linarith [le_abs_self (arg z)]⟩)
+/-- In the open sector `|ph z| < π/2` a nonzero `z` has positive real part; one direction of
+Mathlib's `Complex.abs_arg_lt_pi_div_two_iff`. -/
+theorem re_pos_of_abs_arg_lt {z : ℂ} (hz : z ≠ 0) (h : |arg z| < π/2) : 0 < z.re :=
+  (Complex.abs_arg_lt_pi_div_two_iff.mp h).resolve_right hz
 
-/-- Limit formula in the specified filter: `Tendsto erf (sector (π/4-δ)) (𝓝 1) ∧ Tendsto erfc
-(sector (π/4-δ)) (𝓝 0)`. -/
+/-- `erf z → 1` and `erfc z → 0` as `z → ∞` in the sector `|ph z| ≤ π/4 - δ` (DLMF 7.2.4). -/
 @[dlmf 7.2.E4]
 theorem erf_sector_limit {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < π/4) :
     Tendsto erf (sector (π/4-δ)) (𝓝 1) ∧ Tendsto erfc (sector (π/4-δ)) (𝓝 0) := by

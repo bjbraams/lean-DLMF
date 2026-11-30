@@ -5,11 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMF.Hypergeometric.LogConnectionsRecipGamma
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
 import DLMF.Hypergeometric.LogarithmicEndpoint
 import DLMFMathlib.Analysis.Complex.LogLimits
-import Mathlib.Tactic
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # The zero-excess logarithmic limit at one
@@ -22,6 +21,11 @@ The full complex logarithmic connection supplies the nonexceptional case. At an 
 upper parameter, Mathlib gives infinite convergence radius for the terminating regularized
 series. The analytic identity theorem identifies that entire series with the continuation,
 and its continuity makes the logarithmic coefficient zero.
+
+## Main results
+
+* `tendsto_regularizedGaussHypergeometric_div_log_left_one`: The zero-excess regularized Gauss
+  function has logarithmic coefficient `-1/(Γ(a)Γ(b))` at one
 -/
 
 public noncomputable section
@@ -32,7 +36,7 @@ open scoped Topology
 namespace DLMF.Hypergeometric
 
 /-- The zero-excess regularized Gauss function has logarithmic coefficient
-`-1/(Γ(a)Γ(b))` at one. Duverney Theorem 4.11, (4.61), synopsis DU-4.15.
+`-1/(Γ(a)Γ(b))` at one. Duverney Theorem 4.11, (4.61).
 The reciprocal-gamma formulation includes exceptional upper parameters. -/
 theorem tendsto_regularizedGaussHypergeometric_div_log_left_one (a b : ℂ) :
     Tendsto (fun x : ℝ => regularizedGaussHypergeometric a b (a + b) x /

@@ -5,11 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.Derivatives
-public import DLMF.JacobiElliptic.ModulusInversion
-public import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
-public import DLMF.Elliptic.JacobiIdentities
-public import DLMF.Theta.Products.LogNormIntegral
+public import DLMF.Elliptic.Basic.Amplitude
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+import DLMF.JacobiElliptic.SpecialValues.RealBridges
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.Theta.Products.LogNormIntegral
+import DLMF.JacobiElliptic.Derivatives.RealEquations
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Elliptic.Basic.Jacobi
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 /-!
 # Integrals of the Jacobian elliptic functions (DLMF §22.14)
@@ -129,7 +134,7 @@ theorem Real.hasDerivAt_primitive_jacobiSn (hk0 : 0 < k) (hk1 : k < 1) (x : ℝ)
   refine ((((Real.hasDerivAt_jacobiDnOfParameter hm x).sub
       ((Real.hasDerivAt_jacobiCnOfParameter hm x).const_mul k)).log
     hpos.ne').const_mul k⁻¹).congr_deriv ?_
-  try simp only [Pi.sub_apply]
+  simp only [Pi.sub_apply]
   field_simp
   ring
 
@@ -200,7 +205,7 @@ theorem Real.hasDerivAt_primitive_jacobiCd (hk0 : 0 < k) (hk1 : k < 1) (x : ℝ)
     rw [mul_div_assoc', ← add_div]; positivity
   refine ((((Real.hasDerivAt_jacobiNdm hm x).add ((Real.hasDerivAt_jacobiSdm hm x).const_mul k)).log
     hpos'.ne').const_mul k⁻¹).congr_deriv ?_
-  try simp only [Pi.add_apply]
+  simp only [Pi.add_apply]
   field_simp
   linear_combination 0 * h1
 
@@ -305,7 +310,7 @@ theorem Real.hasDerivAt_primitive_jacobiDc (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
     rw [← add_div]; positivity
   refine (((Real.hasDerivAt_jacobiNcm hm hc.ne').add (Real.hasDerivAt_jacobiScm hm hc.ne')).log
     hpos.ne').congr_deriv ?_
-  try simp only [Pi.add_apply]
+  simp only [Pi.add_apply]
   field_simp
   linear_combination 0 * h1
 
@@ -340,7 +345,7 @@ theorem Real.hasDerivAt_primitive_jacobiNc (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
   refine ((((Real.hasDerivAt_jacobiDcm hm hc.ne').add
     ((Real.hasDerivAt_jacobiScm hm hc.ne').const_mul
     √(1 - k ^ 2))).log hpos.ne').const_mul (√(1 - k ^ 2))⁻¹).congr_deriv ?_
-  try simp only [Pi.add_apply]
+  simp only [Pi.add_apply]
   field_simp
   linear_combination (0) * h1 + (0) * h2 + (-(Real.jacobiSnOfParameter x (k ^ 2))) * hkp2
 
@@ -365,7 +370,7 @@ theorem Real.hasDerivAt_primitive_jacobiSc (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
     ((Real.hasDerivAt_jacobiNcm hm hc.ne').const_mul
     √(1 - k ^ 2))).log hpos.ne').const_mul (√(1 - k ^ 2))⁻¹).congr_deriv ?_
   have hn : Real.jacobiDnOfParameter x (k ^ 2) + √(1 - k ^ 2) ≠ 0 := by positivity
-  try simp only [Pi.add_apply]
+  simp only [Pi.add_apply]
   field_simp
   linear_combination (0) * h1 + (0) * h2 + (-(Real.jacobiSnOfParameter x (k ^ 2))) * hkp2
 
@@ -395,7 +400,7 @@ theorem Real.hasDerivAt_primitive_jacobiNs (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
   refine (((Real.hasDerivAt_jacobiDsm hm hs.ne').sub (Real.hasDerivAt_jacobiCsm hm hs.ne')).log
     hpos.ne').congr_deriv ?_
   have hdc' := hdc.ne'
-  try simp only [Pi.sub_apply]
+  simp only [Pi.sub_apply]
   field_simp
   linear_combination 0 * h1
 
@@ -416,7 +421,7 @@ theorem Real.hasDerivAt_primitive_jacobiDs (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
   refine (((Real.hasDerivAt_jacobiNsm hm hs.ne').sub (Real.hasDerivAt_jacobiCsm hm hs.ne')).log
     hpos.ne').congr_deriv ?_
   have hc1' := hc1.ne'
-  try simp only [Pi.sub_apply]
+  simp only [Pi.sub_apply]
   field_simp
   linear_combination 0 * h1
 
@@ -440,7 +445,7 @@ theorem Real.hasDerivAt_primitive_jacobiCs (hk0 : 0 < k) (hk1 : k < 1) {x : ℝ}
   refine (((Real.hasDerivAt_jacobiNsm hm hs.ne').sub (Real.hasDerivAt_jacobiDsm hm hs.ne')).log
     hpos.ne').congr_deriv ?_
   have hd1' := hd1.ne'
-  try simp only [Pi.sub_apply]
+  simp only [Pi.sub_apply]
   field_simp
   linear_combination 0 * h1
 
@@ -476,7 +481,7 @@ theorem Real.hasDerivAt_primitive_inv_jacobiSn (hk0 : 0 < k) (hk1 : k < 1) {x : 
   refine (((Real.hasDerivAt_jacobiSnOfParameter hm x).div
       ((Real.hasDerivAt_jacobiCnOfParameter hm x).add
     (Real.hasDerivAt_jacobiDnOfParameter hm x)) hcd.ne').log hpos.ne').congr_deriv ?_
-  try simp only [Pi.add_apply, Pi.div_apply]
+  simp only [Pi.add_apply, Pi.div_apply]
   field_simp
   linear_combination ((Real.jacobiDnOfParameter x (k ^ 2))) * h1 +
       ((Real.jacobiCnOfParameter x (k ^ 2))) * h2
@@ -504,7 +509,7 @@ theorem Real.hasDerivAt_primitive_jacobiCn_div_jacobiSn (hk0 : 0 < k) (hk1 : k <
         hpos.ne').const_mul
       (1 / 2)).congr_deriv ?_
   have hd1' := hd1.ne'
-  try simp only [Pi.div_apply]
+  simp only [Pi.div_apply]
   field_simp
   linear_combination (0) * h1 + (2*(Real.jacobiCnOfParameter x (k ^ 2))) * h2
 

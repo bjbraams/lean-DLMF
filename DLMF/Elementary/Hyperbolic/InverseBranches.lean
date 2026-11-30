@@ -3,7 +3,7 @@ Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
-module
+module -- shake: keep-all
 
 public import DLMF.Elementary.Hyperbolic.InverseBranches.PrincipalValues
 public import DLMF.Elementary.Hyperbolic.InverseBranches.InverseFamiliesAndSeries
@@ -17,7 +17,7 @@ functions, the full inverse families, and the power series of the inverse sine a
 
 ## Main definitions
 
-* `hyperbolicCentral`: the central binomial coefficient divided by `4^n`.
+* `centralBinomDivFourPow`: the central binomial coefficient divided by `4^n`.
 
 ## Main results
 

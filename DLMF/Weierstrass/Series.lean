@@ -5,15 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.EllipticFunctionsAndInvariants
-public import DLMF.Weierstrass.Basic.ZetaProperties
-public import DLMF.Weierstrass.DifferentialEquations
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.Weierstrass.Basic.ZetaProperties
 public import DLMF.Weierstrass.Series.LogarithmicSigma
-public import DLMF.Weierstrass.Relations.ThetaIdentities
-public import DLMF.Theta.Products.InfiniteProducts
-public import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
-public import DLMF.Elementary.Trigonometric.DirectIdentities
-public import DLMF.JacobiElliptic.EisensteinCotSeries
+public import DLMF.JacobiElliptic.EisensteinSeries
+import DLMF.Weierstrass.Relations.ThetaIdentities
+import DLMF.Theta.Products.InfiniteProducts
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.JacobiElliptic.EisensteinCotSeries
+import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
+import DLMF.Theta.ZeroValues
+import DLMF.Theta.SeriesAndZeros
+import DLMF.QSeries.Basic.PochhammerProperties
+import DLMF.Elementary.Basic.Trigonometric
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Fourier series, series of cosecants, products and Laurent series of Weierstrass functions
@@ -674,7 +679,7 @@ private lemma weierstrassPExcept_zero_ode (L : PeriodPair) :
   have hD : HasDerivAt (fun w => ℘'[L] w + 2 / w ^ 3)
       (6 * ℘[L] z ^ 2 - L.g₂ / 2 + (-(6 / z ^ 4))) z := by
     have a := (L.analyticOnNhd_derivWeierstrassP z hzL).differentiableAt.hasDerivAt
-    rw [deriv_derivWeierstrassP L hzL] at a
+    rw [L.deriv_derivWeierstrassP hzL] at a
     have b : HasDerivAt (fun w : ℂ => 2 / w ^ 3) (-(6 / z ^ 4)) z := by
       have := ((hasDerivAt_pow 3 z).inv (pow_ne_zero 3 hz0)).const_mul 2
       convert this using 1
@@ -826,7 +831,7 @@ private lemma iteratedDeriv_weierstrassP_add_two {x : ℂ} (hx : x ∉ H.lattice
       fun z => 6 * (H.weierstrassP * H.weierstrassP) z - H.g₂ / 2 := by
     filter_upwards [hU.mem_nhds hx] with z hz
     simp only [HalfPeriods.weierstrassP, PeriodPair.deriv_weierstrassP, Pi.mul_apply]
-    rw [deriv_derivWeierstrassP _ hz]; ring
+    rw [PeriodPair.deriv_derivWeierstrassP _ hz]; ring
   have hPa : AnalyticOnNhd ℂ H.weierstrassP (H.lattice : Set ℂ)ᶜ :=
     H.periodPair.analyticOnNhd_weierstrassP
   have ha : AnalyticAt ℂ H.weierstrassP x := hPa x hx

@@ -11,14 +11,20 @@ public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
 public import Mathlib.NumberTheory.ModularForms.DedekindEta
 public import Mathlib.NumberTheory.ModularForms.Discriminant
 public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
+public import TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification
+public import TauCeti.Analysis.SpecialFunctions.Elliptic.WeierstrassZeta
+public import TauCeti.NumberTheory.ModularForms.DedekindEta.DedekindSum
 
 /-!
-# DLMF Chapter 23 coverage already available in Mathlib
+# DLMF Chapter 23 coverage already available in Mathlib and TauCeti
 
 This file records `dlmf_upstream` pointers from DLMF Chapter 23 to the Mathlib declarations
 that already cover them: the Weierstrass `℘` function and its derivative, the invariants
 `g₂, g₃`, the differential equation 23.3.10, the modular group, Dedekind's `η` and the modular
-discriminant.
+discriminant; and to the TauCeti declarations for the zeta function, the derivative 23.3.12, the
+uniformization theorem of §23.3(i), the addition theorem 23.10.1, the Dedekind sum and the
+transformation law of `η`.
 
 ## Implementation notes
 
@@ -78,3 +84,25 @@ dlmf_upstream 23.19.E4 ModularForm.discriminant
 
 dlmf_upstream 23.19.E4 ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq
   "related: η²⁴ = (E₄³ - E₆²)/1728, the Eisenstein-series form of g₂³ - 27g₃²"
+
+dlmf_upstream 23.2.E5 PeriodPair.weierstrassZeta
+  "exact: the lattice series 23.2.5 summed over all of 𝕃 (the w = 0 summand is 1/z); equals \
+      DLMF.Weierstrass.weierstrassZeta"
+
+dlmf_upstream 23.2.E7 PeriodPair.hasDerivAt_weierstrassZeta "exact: ζ' = -℘ off the lattice"
+
+dlmf_upstream 23.3.E12 PeriodPair.deriv_derivWeierstrassP "exact: ℘'' = 6℘² - g₂/2 off the lattice"
+
+dlmf_upstream 23.3.i PeriodPair.exists_g₂_g₃_eq
+  "exact: every pair g₂, g₃ with g₂³ - 27g₃² ≠ 0 is the pair of invariants of a lattice"
+
+dlmf_upstream 23.10.E1 PeriodPair.weierstrassP_add
+  "stronger: assumes ℘(z) ≠ ℘(w) instead of z ± w ∉ 𝕃"
+
+dlmf_upstream 23.18.E7 TauCeti.dedekindSum
+  "different convention: ℚ-valued, sawtooth 0 at integers; equals DLMF.Weierstrass.dedekindSum \
+      for coprime arguments (DLMF.Weierstrass.dedekindSum_eq_tauCeti_dedekindSum)"
+
+dlmf_upstream 23.18.E5 TauCeti.ModularForm.eta_smul_of_c_pos
+  "different convention: written with the principal root √(cτ + d) and the exponent shifted by \
+      -1/4; DLMF.Weierstrass.eta_smul is derived from it"

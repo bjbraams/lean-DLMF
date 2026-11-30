@@ -9,6 +9,7 @@ public import DLMF.Core.Basic
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
 
 import DLMFMathlib.Analysis.Asymptotics.CoefficientLimits
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Successive-limit coefficients of inverse-power expansions
@@ -28,7 +29,7 @@ open scoped Topology
 
 namespace DLMF.Core
 
-/-- The successive-limit convention recovers every coefficient of an actual inverse-power
+/-- The successive-limit convention recovers every coefficient of an inverse-power
 asymptotic expansion on the positive real axis. -/
 theorem asymptoticCoeff_eq_coeff_of_hasAsymptoticPowerSeries {f : ℝ → ℂ} {P : ℂ⟦X⟧}
     (hf : HasAsymptoticPowerSeries atTop (fun t : ℝ => (t : ℂ)⁻¹) P f) (n : ℕ) :

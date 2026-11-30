@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-public import Mathlib.MeasureTheory.Covering.Besicovitch
-public import Mathlib.Tactic.Positivity.Finset
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
 # Elementary argument reductions
@@ -56,6 +56,10 @@ namespace DLMF.Elementary
   dlmf 4.45.E1]
 def logReductionArgument (x : ℝ) (m : ℕ) : ℝ := x ^ ((2 : ℝ) ^ (-(m : ℤ))) - 1
 
+/-- The defining equation of `logReductionArgument`. -/
+theorem logReductionArgument_def (x : ℝ) (m : ℕ) :
+    logReductionArgument x m = x ^ ((2 : ℝ) ^ (-(m : ℤ))) - 1 := rfl
+
 /-- Repeated square roots make the logarithm-series argument arbitrarily small. -/
 @[dlmf 4.45.i]
 theorem logReductionArgument_tendsto {x : ℝ} (hx : 0 < x) :
@@ -73,15 +77,27 @@ theorem logReductionArgument_tendsto {x : ℝ} (hx : 0 < x) :
   dlmf 4.45.E4]
 def expReductionIndex (x : ℝ) : ℤ := ⌊x / Real.log 10 + 1 / 2⌋
 
+/-- The defining equation of `expReductionIndex`. -/
+theorem expReductionIndex_def (x : ℝ) :
+    expReductionIndex x = ⌊x / Real.log 10 + 1 / 2⌋ := rfl
+
 /-- The reduced real exponential argument. -/
 @[expose,
   dlmf 4.45.E4]
 def expReductionArgument (x : ℝ) : ℝ := x - expReductionIndex x * Real.log 10
 
+/-- The defining equation of `expReductionArgument`. -/
+theorem expReductionArgument_def (x : ℝ) :
+    expReductionArgument x = x - expReductionIndex x * Real.log 10 := rfl
+
 /-- Nearest half-turn index for a real trigonometric argument. -/
 @[expose,
   dlmf 4.45.E6]
 def trigReductionIndex (x : ℝ) : ℤ := ⌊x / Real.pi + 1 / 2⌋
+
+/-- The defining equation of `trigReductionIndex`. -/
+theorem trigReductionIndex_def (x : ℝ) :
+    trigReductionIndex x = ⌊x / Real.pi + 1 / 2⌋ := rfl
 
 /-- The reduced trigonometric angle, algebraically `π (x/π - m)`. -/
 @[expose,
@@ -123,6 +139,10 @@ theorem trigReductionAngle_eq (x : ℝ) :
 @[expose,
   dlmf 4.45.E9]
 def arctanReductionStep (x : ℝ) : ℝ := x / (1 + Real.sqrt (1 + x ^ 2))
+
+/-- The defining equation of `arctanReductionStep`. -/
+theorem arctanReductionStep_def (x : ℝ) :
+    arctanReductionStep x = x / (1 + Real.sqrt (1 + x ^ 2)) := rfl
 
 /-- The arctangent half-angle iteration starts at the original argument. -/
 @[expose,

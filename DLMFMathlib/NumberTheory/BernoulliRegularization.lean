@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.NumberTheory.BernoulliCongruences
+public import Mathlib.NumberTheory.Bernoulli
+import DLMFMathlib.NumberTheory.BernoulliCongruences
 import DLMFMathlib.NumberTheory.PowerSums
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Tactic
 
 /-!
 # Finite approximations to regularized Bernoulli moments

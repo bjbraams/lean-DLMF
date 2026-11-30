@@ -6,10 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
-public import Mathlib.Analysis.Analytic.Binomial
-public import Mathlib.RingTheory.PowerSeries.Binomial
+import Mathlib.Analysis.Analytic.Binomial
+import Mathlib.RingTheory.PowerSeries.Binomial
 public import Mathlib.RingTheory.PowerSeries.Derivative
-public import DLMFMathlib.RingTheory.Binomial
+public import Mathlib.RingTheory.Binomial
+import DLMFMathlib.RingTheory.Binomial
 
 /-!
 # Binomial powers of asymptotic power series
@@ -19,7 +20,7 @@ binomial expansion at one. The resulting coefficients are finite sums of coeffic
 powers, even when the original asymptotic series does not converge.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset PowerSeries
 open scoped Topology
@@ -27,7 +28,7 @@ open scoped Topology
 namespace PowerSeries
 
 /-- The formal binomial power `(1+P)^β` when `P` has zero constant coefficient. -/
-def binomialSubstitution {𝕜 : Type*} [Field 𝕜] [CharZero 𝕜] (P : 𝕜⟦X⟧) (β : 𝕜) : 𝕜⟦X⟧ :=
+@[expose] def binomialSubstitution {𝕜 : Type*} [Field 𝕜] [CharZero 𝕜] (P : 𝕜⟦X⟧) (β : 𝕜) : 𝕜⟦X⟧ :=
   (mk fun n => Ring.choose β n).subst P
 
 /-- Coefficients above the degree of extraction cannot contribute to a binomial substitution. -/

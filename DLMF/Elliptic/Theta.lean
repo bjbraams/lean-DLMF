@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.Basic.ThetaPeriodicity
+public import DLMF.Elliptic.Basic.Theta
 
 /-!
 # Jacobi's imaginary transformation of `θ₃(0|τ)`

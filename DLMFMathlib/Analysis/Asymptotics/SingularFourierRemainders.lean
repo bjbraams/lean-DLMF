@@ -5,13 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.BoundedVariation
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.UniformSpace.UniformConvergence
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
 # Singular Fourier remainders and weak endpoint expansions
@@ -23,7 +18,7 @@ from zero frequency. Finite exceptional sets do not permit interior jumps in the
 weak endpoint theorem, whose amplitude is continuous.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory Complex Asymptotics
 open scoped Topology
@@ -31,7 +26,7 @@ open scoped Topology
 namespace Asymptotics
 
 /-- The oscillatory power tail has a uniform inverse-frequency bound even for negative alpha.
-Olver, Chapter 3, Lemma 12.2, synopsis O-3.12. -/
+Olver, Chapter 3, Lemma 12.2. -/
 theorem exists_power_fourier_tail_bound {α K : ℝ} (hα : α < 1) (hK : 0 < K) :
     ∃ F : ℝ → ℂ,
       (∀ x : ℝ, 0 < x → Tendsto (fun T : ℝ =>
@@ -42,7 +37,7 @@ theorem exists_power_fourier_tail_bound {α K : ℝ} (hα : α < 1) (hK : 0 < K)
   sorry
 
 /-- A differentiated little-oh singular amplitude gives a little-oh Fourier remainder.
-Olver, Chapter 3, Lemma 12.3, synopsis O-3.13. -/
+Olver, Chapter 3, Lemma 12.3. -/
 theorem exists_fourier_remainder_isLittleO {φ : ℝ → ℂ} {α : ℝ}
     (hα₀ : 0 < α) (hα₁ : α < 1) (singular : Finset ℝ)
     (hφ : ContDiffOn ℝ 1 φ (Ioi 0 \ (singular : Set ℝ)))
@@ -57,7 +52,7 @@ theorem exists_fourier_remainder_isLittleO {φ : ℝ → ℂ} {α : ℝ}
   sorry
 
 /-- The Big-O version of the singular Fourier remainder lemma.
-Olver, Chapter 3, Lemma 12.3, synopsis O-3.13. -/
+Olver, Chapter 3, Lemma 12.3. -/
 theorem exists_fourier_remainder_isBigO {φ : ℝ → ℂ} {α : ℝ}
     (hα₀ : 0 < α) (hα₁ : α < 1) (singular : Finset ℝ)
     (hφ : ContDiffOn ℝ 1 φ (Ioi 0 \ (singular : Set ℝ)))
@@ -73,7 +68,7 @@ theorem exists_fourier_remainder_isBigO {φ : ℝ → ℂ} {α : ℝ}
 
 /-- A continuous bounded-variation amplitude, piecewise smooth away from finitely many points,
 has the two endpoint terms and a little-oh inverse-frequency remainder.
-Olver, Chapter 3, Theorem 13.2 after phase substitution, synopsis O-3.15. -/
+Olver, Chapter 3, Theorem 13.2 after phase substitution. -/
 theorem isLittleO_fourier_sub_endpoint_terms {φ : ℝ → ℂ} {a b : ℝ} (hab : a < b)
     (hcont : ContinuousOn φ (Icc a b)) (hvar : BoundedVariationOn φ (Icc a b))
     (singular : Finset ℝ) (hsmooth : ContDiffOn ℝ 1 φ (Ioo a b \ (singular : Set ℝ))) :
@@ -83,7 +78,7 @@ theorem isLittleO_fourier_sub_endpoint_terms {φ : ℝ → ℂ} {a b : ℝ} (hab
   sorry
 
 /-- The weak endpoint formula on a half-line retains its ordinary improper limit.
-Olver, Chapter 3, Theorem 13.2 after phase substitution, synopsis O-3.15. -/
+Olver, Chapter 3, Theorem 13.2 after phase substitution. -/
 theorem exists_fourier_halfLine_sub_endpoint_isLittleO {φ : ℝ → ℂ} {a : ℝ}
     (hcont : ContinuousOn φ (Ici a)) (hvar : BoundedVariationOn φ (Ici a))
     (singular : Finset ℝ) (hsmooth : ContDiffOn ℝ 1 φ (Ioi a \ (singular : Set ℝ)))
@@ -96,7 +91,7 @@ theorem exists_fourier_halfLine_sub_endpoint_isLittleO {φ : ℝ → ℂ} {a : �
   sorry
 
 /-- The oscillatory Gamma moment, as an ordinary cutoff limit rather than a totalized
-Lebesgue integral. Olver, Chapter 3, Lemma 12.1, p. 98, synopsis O-3.11. -/
+Lebesgue integral. Olver, Chapter 3, Lemma 12.1, p. 98. -/
 theorem tendsto_integral_rpow_mul_exp_I {α x : ℝ}
     (hα₀ : 0 < α) (hα₁ : α < 1) (hx : 0 < x) :
     Tendsto (fun T : ℝ => ∫ t in (0 : ℝ)..T,

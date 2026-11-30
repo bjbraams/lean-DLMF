@@ -5,8 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Lerch.LogarithmicContinuation
-public import DLMFMathlib.Analysis.SpecialFunctions.Log.Ray
+public import DLMF.Zeta.Basic.Hurwitz
+public import DLMF.Zeta.Basic.Polylog
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.Lerch.LogarithmicContinuation
+import DLMFMathlib.Analysis.SpecialFunctions.Log.Ray
+import DLMF.Zeta.Hurwitz.SeriesAndContinuation
+import DLMF.Zeta.Basic.LerchProperties
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Boundary values for the integer logarithmic Lerch formula
@@ -15,6 +22,12 @@ Subtracting the logarithmic digamma term gives an expression whose derivative lo
 the positive integer order. At orders at least two, its limit along negative logarithmic
 arguments is the Hurwitz zeta value. The logarithmic term tends to zero and the defining
 Lerch series converges to its absolutely convergent value on the unit circle.
+
+## Main results
+
+* `integerExpression`: the weighted Lerch function with its logarithmic term removed.
+* `hasDerivAt_integerExpression_succ`, `tendsto_integerExpression_succ_zero`: its derivative
+  and its limit `ζ(n + 1, a)` at the origin.
 -/
 
 public noncomputable section
@@ -28,6 +41,13 @@ namespace DLMF.Zeta.LerchLogarithmic
 def integerExpression (a : ℂ) (n : ℕ) (w : ℂ) : ℂ :=
   exp (a * w) * lerchPhi (exp w) (n + 1) a -
     w ^ n / n ! * (digamma (n + 1) - digamma a - log (-w))
+
+/-- The defining formula of `integerExpression`. -/
+theorem integerExpression_def (a : ℂ) (n : ℕ) (w : ℂ) :
+    integerExpression a n w =
+    exp (a * w) * lerchPhi (exp w) (n + 1) a -
+        w ^ n / n ! * (digamma (n + 1) - digamma a - log (-w)) :=
+  rfl
 
 /-- The logarithmic correction makes differentiation lower the positive integer order. -/
 theorem hasDerivAt_integerExpression_succ {a w : ℂ} (ha : ∀ k : ℕ, a + k ≠ 0)

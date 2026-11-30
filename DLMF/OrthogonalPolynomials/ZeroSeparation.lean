@@ -7,7 +7,6 @@ module
 
 public import DLMF.OrthogonalPolynomials.Basic.General
 import DLMF.OrthogonalPolynomials.QuadratureAndKernels
-import Mathlib.Tactic
 
 /-!
 # Separation of zeros of arbitrary orthogonal degrees

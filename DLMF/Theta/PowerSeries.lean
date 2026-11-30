@@ -12,8 +12,8 @@ public import DLMF.Theta.PowerSeries.ThetaOne
 public import DLMF.Theta.PowerSeries.ThetaTwo
 public import DLMF.Theta.PowerSeries.ThetaThree
 public import DLMF.Theta.PowerSeries.ThetaFour
-public import DLMF.Theta.Identities
-public import DLMF.Theta.SeriesAndZeros
+import DLMF.Theta.Identities.AdditionAndLanden
+import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 /-!
 # Theta functions: power series (DLMF §20.6)

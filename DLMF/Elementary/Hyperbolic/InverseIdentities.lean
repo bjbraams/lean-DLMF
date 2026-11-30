@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elementary.Hyperbolic.InverseBranches
+public import DLMF.Elementary.Hyperbolic.IdentitiesAndSeries
+import TauCeti.Analysis.Complex.Sqrt
+import DLMF.Elementary.Hyperbolic.InverseBranches.InverseFamiliesAndSeries
+import DLMF.Elementary.Hyperbolic.InverseBranches.PrincipalValues
+import DLMF.Elementary.Hyperbolic.InverseCalculus
+import DLMF.Elementary.Hyperbolic.Products
+import DLMF.Elementary.Trigonometric.InverseIdentities
+import DLMF.Elementary.LogExpAnalysis
+import DLMF.Elementary.Basic.InverseHyperbolic
+import Mathlib.Analysis.Complex.SqrtDeriv
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Series, derivatives and addition identities for inverse hyperbolic functions
@@ -111,7 +121,7 @@ theorem errC_arctanh_large_eq {z : ℂ} (hz : z.im ≠ 0) :
         rw [Complex.exp_add, Complex.exp_log hu0, Complex.exp_pi_mul_I]; ring
       conv_lhs => rw [← he]
       rw [Complex.log_exp]
-      all_goals try simp only [Complex.add_im, Complex.log_im, Complex.mul_im, Complex.ofReal_re,
+      all_goals simp only [Complex.add_im, Complex.log_im, Complex.mul_im, Complex.ofReal_re,
           Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, add_zero]
       all_goals nlinarith [Complex.neg_pi_lt_arg (-v), Complex.arg_le_pi (-v), Real.pi_pos]
     rw [hl]; ring
@@ -127,7 +137,7 @@ theorem errC_arctanh_large_eq {z : ℂ} (hz : z.im ≠ 0) :
         rw [Complex.exp_sub, Complex.exp_log hu0, Complex.exp_pi_mul_I]; field_simp
       conv_lhs => rw [← he]
       rw [Complex.log_exp]
-      all_goals try simp only [Complex.sub_im, Complex.log_im, Complex.mul_im, Complex.ofReal_re,
+      all_goals simp only [Complex.sub_im, Complex.log_im, Complex.mul_im, Complex.ofReal_re,
           Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, add_zero]
       all_goals nlinarith [Complex.neg_pi_lt_arg (-v), Complex.arg_le_pi (-v), Real.pi_pos]
     rw [hl]; ring
@@ -240,7 +250,8 @@ theorem hasSum_arctanh_transformed {z : ℂ} (hz : (z^2).re<1/2) : HasSum
     rw [Complex.I_sq]
     ring
 
-/-- The stated relation follows from the given hypotheses: `(z^2).re<1/2 ↔ z.re^2-z.im^2<1/2`. -/
+/-- DLMF 4.38.8, the region of validity: `Re (z²) < 1/2` if and only if `(Re z)² - (Im z)² < 1/2`.
+-/
 @[dlmf 4.38.E8]
 theorem arctanh_transformed_region (z : ℂ) : (z^2).re<1/2 ↔ z.re^2-z.im^2<1/2 := by
   simp [Complex.mul_re,pow_two]
@@ -269,7 +280,7 @@ theorem hasDerivAt_arccsch {z : ℂ} (hz : z∈arccschDomain) : HasDerivAt arccs
   convert hd using 1
   · rfl
   · dsimp only [id]
-    field_simp <;> ring
+    field_simp
 
 /-- `1 + w²` lies in the principal slit plane on the open inverse-sinh domain. -/
 private lemma one_add_sq_mem_slitPlane {w : ℂ} (hw : w.re ≠ 0 ∨ |w.im| < 1) :
@@ -312,10 +323,10 @@ private lemma mul_sqrt_one_add_inv_sq_of_re_pos {z : ℂ} (hre : 0 < z.re) :
   refine eqOn_of_sq_eq_of_analyticOnNhd hVo hVc hr hs ?_ h1V ?_ ?_ z hre
   · intro w hw
     have hw0 : w ≠ 0 := fun h => by subst h; exact absurd (show (0:ℝ) < (0:ℂ).re from hw) (by simp)
-    rw [mul_pow, Trigonometric.complexSqrt_sq, Trigonometric.complexSqrt_sq]; field_simp; ring
+    rw [mul_pow, Complex.sq_sqrt, Complex.sq_sqrt]; field_simp; ring
   · norm_num
   · intro h
-    have := Trigonometric.complexSqrt_sq (1+(1:ℂ)^2)
+    have := Complex.sq_sqrt (1+(1:ℂ)^2)
     rw [h] at this; norm_num at this
 
 /-- `z √(1+z⁻²) = ±√(1+z²)` according to the sign of `Re z`. -/
@@ -407,7 +418,7 @@ theorem arcsinh_values_add (u v : ℂ) :
     · change Complex.sinh (a+b)=u*Complex.cosh b+v*Complex.cosh a
       rw [Complex.sinh_add,ha,hb]
       ring
-    · rw [Complex.cosh_add,ha,hb] <;> ring
+    · rw [Complex.cosh_add,ha,hb]
   · rintro ⟨r,s,hr,hs,hw,hc⟩
     have ha:=Hyperbolic.sinh_cosh_log_lift u s hs
     let a:=Complex.log (s+u)
@@ -417,8 +428,8 @@ theorem arcsinh_values_add (u v : ℂ) :
     rw [Complex.sinh_sub,ha.1,ha.2,hw,hc]
     linear_combination v*hs
 
-/-- Formula under the stated hypotheses: `Set.image2 (fun a b : ℂ => a+b) (arccoshValues u)
-(arccoshValues v)= {w | ∃ r : ℂ, r^2=(u^2-1)*(v^2-1) ∧ w ∈ arccoshValues (u*v+r)}`. -/
+/-- DLMF 4.38.16 with the sign `+`: the sums of values of `arccosh u` and `arccosh v` are exactly
+the values of `arccosh (uv + r)` over the two square roots `r` of `(u² - 1)(v² - 1)`. -/
 @[dlmf 4.38.E16]
 theorem arccosh_values_add (u v : ℂ) :
     Set.image2 (fun a b : ℂ => a+b) (arccoshValues u) (arccoshValues v)=
@@ -544,22 +555,22 @@ private lemma expSolutionSet_congr {c d c' d' : ℂ} (hc : c ≠ 0) (hc' : c' �
   · intro hw; apply mul_left_cancel₀ hc; linear_combination c'*hw - h
   · intro hw; apply mul_left_cancel₀ hc'; linear_combination c*hw + h
 
-/-- Identity under the stated parameter and domain assumptions: `Set.image2 (fun a b : ℂ => a+b)
-(arctanhValues u) (arctanhValues v)=arctanhValues ((u+v)/(1+u*v))`. -/
+/-- DLMF 4.38.17 with the sign `+`: for `u, v ≠ ±1` and `1 + uv ≠ 0`, the sums of values of
+`arctanh u` and `arctanh v` are exactly the values of `arctanh ((u + v)/(1 + uv))`. -/
 @[dlmf 4.38.E17]
 theorem arctanh_values_add {u v : ℂ} (hu : u≠1 ∧ u≠ -1) (hv : v≠1 ∧ v≠ -1) (hp : 1+u*v≠0) :
     Set.image2 (fun a b : ℂ => a+b) (arctanhValues u) (arctanhValues v)=arctanhValues
         ((u+v)/(1+u*v)) := by
   have hu1 : 1-u ≠ 0 := sub_ne_zero.mpr (Ne.symm hu.1)
-  have hu2 : 1+u ≠ 0 := fun h => hu.2 (by first | linear_combination h | linear_combination -h)
+  have hu2 : 1+u ≠ 0 := fun h => hu.2 (by linear_combination h)
   have hv1 : 1-v ≠ 0 := sub_ne_zero.mpr (Ne.symm hv.1)
-  have hv2 : 1+v ≠ 0 := fun h => hv.2 (by first | linear_combination h | linear_combination -h)
+  have hv2 : 1+v ≠ 0 := fun h => hv.2 (by linear_combination h)
   have ht1 : (u+v)/(1+u*v) ≠ 1 := by
     rw [Ne, div_eq_one_iff_eq hp]; intro h
     exact mul_ne_zero hu1 hv1 (by first | linear_combination h | linear_combination -h)
   have ht2 : (u+v)/(1+u*v) ≠ -1 := by
     rw [Ne, div_eq_iff hp]; intro h
-    exact mul_ne_zero hu2 hv2 (by first | linear_combination h | linear_combination -h)
+    exact mul_ne_zero hu2 hv2 (by linear_combination h)
   have ht3 : 1-(u+v)/(1+u*v) ≠ 0 := sub_ne_zero.mpr (Ne.symm ht1)
   have e0 : arctanhValues (u) = {w : ℂ | Complex.exp (2*w)*(1-(u)) = 1+(u)} :=
     Set.ext fun w => mem_arctanhValues_iff_exp
@@ -625,7 +636,7 @@ theorem arcsinh_arccosh_values_add (u v : ℂ) :
       Set.image2 (fun a b : ℂ => a + b) (arcsinhValues u) (arccoshValues v)=
         {w | ∃ r s : ℂ,r^2=1+u^2 ∧ s^2=v^2-1 ∧
           w∈arcsinhValues (u*v + r*s) ∧ Complex.cosh w=v*r + u*s} := by
-    simpa only [one_mul,neg_one_mul,sub_eq_add_neg,arcsinhValues,Set.mem_setOf_eq] using
+    simpa only [one_mul,neg_one_mul,sub_eq_add_neg,arcsinhValues,Set.mem_ofPred_eq] using
       Hyperbolic.mixed_inverse_fiber u v 1 (Or.inl rfl)
   refine ⟨hfirst,?_⟩
   rw [hfirst]
@@ -636,9 +647,9 @@ theorem arcsinh_arccosh_values_add (u v : ℂ) :
   · rintro ⟨r,s,hr,hs,hc,hw⟩
     exact ⟨r,s,hr,hs,hw,hc⟩
 
-/-- Identity under the stated parameter and domain assumptions: `Set.image2 (fun a b : ℂ => a+b)
-(arctanhValues u) (arccothValues v)=arctanhValues ((u*v+1)/(v+u)) ∧ Set.image2 (fun a b : ℂ =>
-a+b) (arctanhValues u) (arccothValues v)=arccothValues ((v+u)/(u*v+1))`. -/
+/-- DLMF 4.38.19 with the sign `+`: for `u, v ≠ ±1`, `u + v ≠ 0` and `uv + 1 ≠ 0`, the sums of
+values of `arctanh u` and `arccoth v` are the values of `arctanh ((uv + 1)/(u + v))`, and also those
+of `arccoth ((u + v)/(uv + 1))`. -/
 @[dlmf 4.38.E19]
 theorem arctanh_arccoth_values_add {u v : ℂ} (hu : u≠1 ∧ u≠ -1) (hv : v≠1 ∧ v≠ -1)
     (hp : v+u≠0) (hq : u*v+1≠0) :
@@ -647,21 +658,21 @@ theorem arctanh_arccoth_values_add {u v : ℂ} (hu : u≠1 ∧ u≠ -1) (hv : v�
     Set.image2 (fun a b : ℂ => a+b) (arctanhValues u) (arccothValues v)=arccothValues
         ((v+u)/(u*v+1)) := by
   have hu1 : 1-u ≠ 0 := sub_ne_zero.mpr (Ne.symm hu.1)
-  have hu2 : 1+u ≠ 0 := fun h => hu.2 (by first | linear_combination h | linear_combination -h)
+  have hu2 : 1+u ≠ 0 := fun h => hu.2 (by linear_combination h)
   have hv1 : v-1 ≠ 0 := sub_ne_zero.mpr hv.1
-  have hv2 : v+1 ≠ 0 := fun h => hv.2 (by first | linear_combination h | linear_combination -h)
+  have hv2 : v+1 ≠ 0 := fun h => hv.2 (by linear_combination h)
   have ht1 : (u*v+1)/(v+u) ≠ 1 := by
     rw [Ne, div_eq_one_iff_eq hp]; intro h
     exact mul_ne_zero hu1 hv1 (by first | linear_combination h | linear_combination -h)
   have ht2 : (u*v+1)/(v+u) ≠ -1 := by
     rw [Ne, div_eq_iff hp]; intro h
-    exact mul_ne_zero hu2 hv2 (by first | linear_combination h | linear_combination -h)
+    exact mul_ne_zero hu2 hv2 (by linear_combination h)
   have hs1 : (v+u)/(u*v+1) ≠ 1 := by
     rw [Ne, div_eq_one_iff_eq hq]; intro h
-    exact mul_ne_zero hu1 hv1 (by first | linear_combination h | linear_combination -h)
+    exact mul_ne_zero hu1 hv1 (by linear_combination h)
   have hs2 : (v+u)/(u*v+1) ≠ -1 := by
     rw [Ne, div_eq_iff hq]; intro h
-    exact mul_ne_zero hu2 hv2 (by first | linear_combination h | linear_combination -h)
+    exact mul_ne_zero hu2 hv2 (by linear_combination h)
   have ht3 : 1-(u*v+1)/(v+u) ≠ 0 := sub_ne_zero.mpr (Ne.symm ht1)
   have hs3 : (v+u)/(u*v+1)-1 ≠ 0 := sub_ne_zero.mpr hs1
   have e0 : arctanhValues (u) = {w : ℂ | Complex.exp (2*w)*(1-(u)) = 1+(u)} :=
@@ -717,7 +728,7 @@ theorem arcsinh_values_sub (u v : ℂ) :
     · change Complex.sinh (a-b)=u*Complex.cosh b-v*Complex.cosh a
       rw [Complex.sinh_sub,ha,hb]
       ring
-    · rw [Complex.cosh_sub,ha,hb] <;> ring
+    · rw [Complex.cosh_sub,ha,hb]
   · rintro ⟨r,s,hr,hs,hw,hc⟩
     have ha:=Hyperbolic.sinh_cosh_log_lift u s hs
     let a:=Complex.log (s+u)
@@ -727,8 +738,8 @@ theorem arcsinh_values_sub (u v : ℂ) :
     rw [Complex.sinh_sub,ha.1,ha.2,hw,hc]
     linear_combination v*hs
 
-/-- Formula under the stated hypotheses: `Set.image2 (fun a b : ℂ => a-b) (arccoshValues u)
-(arccoshValues v)= {w | ∃ r : ℂ, r^2=(u^2-1)*(v^2-1) ∧ w ∈ arccoshValues (u*v-r)}`. -/
+/-- DLMF 4.38.16 with the sign `-`: the differences of values of `arccosh u` and `arccosh v` are
+exactly the values of `arccosh (uv - r)` over the two square roots `r` of `(u² - 1)(v² - 1)`. -/
 @[dlmf 4.38.E16]
 theorem arccosh_values_sub (u v : ℂ) :
     Set.image2 (fun a b : ℂ => a-b) (arccoshValues u) (arccoshValues v)=
@@ -739,7 +750,7 @@ theorem arccosh_values_sub (u v : ℂ) :
     change Complex.cosh a=u at ha
     change Complex.cosh b=v at hb
     refine ⟨Complex.sinh a*Complex.sinh b,?_,?_⟩
-    · simp only [mul_pow,neg_sq,Complex.sinh_sq,ha,hb]
+    · simp only [mul_pow,Complex.sinh_sq,ha,hb]
     · change Complex.cosh (a-b)=u*v-Complex.sinh a*Complex.sinh b
       rw [Complex.cosh_sub,ha,hb]
   · rintro ⟨r,hr,hc⟩
@@ -760,22 +771,22 @@ theorem arccosh_values_sub (u v : ℂ) :
       rw [Complex.cosh_sub,Hyperbolic.cosh_arccosh]
       linear_combination -hs
 
-/-- Identity under the stated parameter and domain assumptions: `Set.image2 (fun a b : ℂ => a-b)
-(arctanhValues u) (arctanhValues v)=arctanhValues ((u-v)/(1-u*v))`. -/
+/-- DLMF 4.38.17 with the sign `-`: for `u, v ≠ ±1` and `1 - uv ≠ 0`, the differences of values of
+`arctanh u` and `arctanh v` are exactly the values of `arctanh ((u - v)/(1 - uv))`. -/
 @[dlmf 4.38.E17]
 theorem arctanh_values_sub {u v : ℂ} (hu : u≠1 ∧ u≠ -1) (hv : v≠1 ∧ v≠ -1) (hp : 1-u*v≠0) :
     Set.image2 (fun a b : ℂ => a-b) (arctanhValues u) (arctanhValues v)=arctanhValues
         ((u-v)/(1-u*v)) := by
   have hu1 : 1-u ≠ 0 := sub_ne_zero.mpr (Ne.symm hu.1)
-  have hu2 : 1+u ≠ 0 := fun h => hu.2 (by first | linear_combination h | linear_combination -h)
+  have hu2 : 1+u ≠ 0 := fun h => hu.2 (by linear_combination h)
   have hv1 : 1-v ≠ 0 := sub_ne_zero.mpr (Ne.symm hv.1)
-  have hv2 : 1+v ≠ 0 := fun h => hv.2 (by first | linear_combination h | linear_combination -h)
+  have hv2 : 1+v ≠ 0 := fun h => hv.2 (by linear_combination h)
   have ht1 : (u-v)/(1-u*v) ≠ 1 := by
     rw [Ne, div_eq_one_iff_eq hp]; intro h
     exact mul_ne_zero hu1 hv2 (by first | linear_combination h | linear_combination -h)
   have ht2 : (u-v)/(1-u*v) ≠ -1 := by
     rw [Ne, div_eq_iff hp]; intro h
-    exact mul_ne_zero hu2 hv1 (by first | linear_combination h | linear_combination -h)
+    exact mul_ne_zero hu2 hv1 (by linear_combination h)
   have ht3 : 1-(u-v)/(1-u*v) ≠ 0 := sub_ne_zero.mpr (Ne.symm ht1)
   have e0 : arctanhValues (u) = {w : ℂ | Complex.exp (2*w)*(1-(u)) = 1+(u)} :=
     Set.ext fun w => mem_arctanhValues_iff_exp
@@ -803,7 +814,7 @@ theorem arcsinh_arccosh_values_sub (u v : ℂ) :
       Set.image2 (fun a b : ℂ => a - b) (arcsinhValues u) (arccoshValues v)=
         {w | ∃ r s : ℂ,r^2=1+u^2 ∧ s^2=v^2-1 ∧
           w∈arcsinhValues (u*v - r*s) ∧ Complex.cosh w=v*r - u*s} := by
-    simpa only [one_mul,neg_one_mul,sub_eq_add_neg,arcsinhValues,Set.mem_setOf_eq] using
+    simpa only [one_mul,neg_one_mul,sub_eq_add_neg,arcsinhValues,Set.mem_ofPred_eq] using
       Hyperbolic.mixed_inverse_fiber u v (-1) (Or.inr rfl)
   refine ⟨hfirst,?_⟩
   rw [hfirst]
@@ -814,9 +825,9 @@ theorem arcsinh_arccosh_values_sub (u v : ℂ) :
   · rintro ⟨r,s,hr,hs,hc,hw⟩
     exact ⟨r,s,hr,hs,hw,hc⟩
 
-/-- Identity under the stated parameter and domain assumptions: `Set.image2 (fun a b : ℂ => a-b)
-(arctanhValues u) (arccothValues v)=arctanhValues ((u*v-1)/(v-u)) ∧ Set.image2 (fun a b : ℂ =>
-a-b) (arctanhValues u) (arccothValues v)=arccothValues ((v-u)/(u*v-1))`. -/
+/-- DLMF 4.38.19 with the sign `-`: for `u, v ≠ ±1`, `v - u ≠ 0` and `uv - 1 ≠ 0`, the differences
+of values of `arctanh u` and `arccoth v` are the values of `arctanh ((uv - 1)/(v - u))`, and also
+those of `arccoth ((v - u)/(uv - 1))`. -/
 @[dlmf 4.38.E19]
 theorem arctanh_arccoth_values_sub {u v : ℂ} (hu : u≠1 ∧ u≠ -1) (hv : v≠1 ∧ v≠ -1)
     (hp : v-u≠0) (hq : u*v-1≠0) :
@@ -825,21 +836,21 @@ theorem arctanh_arccoth_values_sub {u v : ℂ} (hu : u≠1 ∧ u≠ -1) (hv : v�
     Set.image2 (fun a b : ℂ => a-b) (arctanhValues u) (arccothValues v)=arccothValues
         ((v-u)/(u*v-1)) := by
   have hu1 : 1-u ≠ 0 := sub_ne_zero.mpr (Ne.symm hu.1)
-  have hu2 : 1+u ≠ 0 := fun h => hu.2 (by first | linear_combination h | linear_combination -h)
+  have hu2 : 1+u ≠ 0 := fun h => hu.2 (by linear_combination h)
   have hv1 : v-1 ≠ 0 := sub_ne_zero.mpr hv.1
-  have hv2 : v+1 ≠ 0 := fun h => hv.2 (by first | linear_combination h | linear_combination -h)
+  have hv2 : v+1 ≠ 0 := fun h => hv.2 (by linear_combination h)
   have ht1 : (u*v-1)/(v-u) ≠ 1 := by
     rw [Ne, div_eq_one_iff_eq hp]; intro h
     exact mul_ne_zero hu1 hv2 (by first | linear_combination h | linear_combination -h)
   have ht2 : (u*v-1)/(v-u) ≠ -1 := by
     rw [Ne, div_eq_iff hp]; intro h
-    exact mul_ne_zero hu2 hv1 (by first | linear_combination h | linear_combination -h)
+    exact mul_ne_zero hu2 hv1 (by linear_combination h)
   have hs1 : (v-u)/(u*v-1) ≠ 1 := by
     rw [Ne, div_eq_one_iff_eq hq]; intro h
-    exact mul_ne_zero hu1 hv2 (by first | linear_combination h | linear_combination -h)
+    exact mul_ne_zero hu1 hv2 (by linear_combination h)
   have hs2 : (v-u)/(u*v-1) ≠ -1 := by
     rw [Ne, div_eq_iff hq]; intro h
-    exact mul_ne_zero hu2 hv1 (by first | linear_combination h | linear_combination -h)
+    exact mul_ne_zero hu2 hv1 (by linear_combination h)
   have ht3 : 1-(u*v-1)/(v-u) ≠ 0 := sub_ne_zero.mpr (Ne.symm ht1)
   have hs3 : (v-u)/(u*v-1)-1 ≠ 0 := sub_ne_zero.mpr hs1
   have e0 : arctanhValues (u) = {w : ℂ | Complex.exp (2*w)*(1-(u)) = 1+(u)} :=

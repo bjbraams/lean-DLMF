@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Order.Filter.AtTopBot.Field
 
 /-!
 # Limits incompatible with a nonconstant oscillating phase
@@ -20,7 +19,7 @@ prevents convergence to a nonzero limit.
   `t → ∞`, then `A = 0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Complex
 open scoped Topology ComplexConjugate

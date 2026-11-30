@@ -5,9 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Mellin.SmallParameter
-public import DLMF.AsymptoticApproximations.Mellin.VerticalBounds
-public import DLMFMathlib.Analysis.Complex.VerticalResidues
+public import TauCeti.Analysis.Contour.Residue.Basic
+public import DLMF.AsymptoticApproximations.Mellin.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import DLMF.AlgebraicAnalytic.Transforms.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.MellinTransform
+import DLMF.AsymptoticApproximations.Mellin.SmallParameter
+import DLMF.AsymptoticApproximations.Mellin.VerticalBounds
+import DLMFMathlib.Analysis.Complex.VerticalResidues
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.MellinBounds
+import DLMF.AsymptoticApproximations.Mellin.Transforms
+import DLMF.AsymptoticApproximations.Mellin.Convolution
+import DLMFMathlib.Analysis.MellinConvolution
+import DLMF.Gamma.VerticalStrips
 
 /-!
 # Exact residue expansion of a Laplace transform at a small parameter
@@ -107,7 +119,7 @@ theorem laplace_expansion_residues_of_asymptoticExpansion
     hG.continuousOn.comp_continuous (by fun_prop) fun y => by
       refine ⟨by simpa using hρL.le, fun hq => ?_⟩
       have hqL := (hP _ hq).2
-      simpa using hqL
+      simp at hqL
   have hi₂p : VerticalIntegrable G₂ p :=
     DLMF.Gamma.verticalIntegrable_Gamma_one_sub_mul (F := H) (B := B) (Y := Y) hpolep
     (DLMF.Gamma.continuous_vertical_of_Gamma_one_sub_mul hpolep hcont₂p)
@@ -133,11 +145,11 @@ theorem laplace_expansion_residues_of_asymptoticExpansion
     simp only [G, G₁, G₂, Pi.add_apply]
     ring
   have hdec₂ : Tendsto (fun y : ℝ => ⨆ σ : Icc p ρ, ‖G₂ (σ + y * I)‖)
-      (cocompact ℝ) (𝓝 0) := DLMF.Gamma.tendsto_iSup_norm_Gamma_one_sub_mul hpρ.le hB
+      (cocompact ℝ) (𝓝 0) := DLMF.Gamma.tendsto_iSup_norm_Gamma_one_sub_mul hpρ.le
         (fun z hz hy => hbound z (hz.2.trans hρL.le) hy)
   have hdec : Tendsto (fun y : ℝ => ⨆ σ : Icc ρ L, ‖G (σ + y * I)‖)
       (cocompact ℝ) (𝓝 0) :=
-    DLMF.Gamma.tendsto_iSup_norm_Gamma_one_sub_mul hρL.le (add_nonneg hM hB) hboundG
+    DLMF.Gamma.tendsto_iSup_norm_Gamma_one_sub_mul hρL.le hboundG
   have hconvp : MellinConvergent (mellinTruncHigh h) p := by
     simpa only [Finset.range_zero, sum_empty, sub_zero] using
       mellinConvergent_truncHigh_sub_sum hhc hh 0 (by simpa using hpβ)
@@ -241,7 +253,7 @@ theorem laplace_expansion_residues_of_asymptoticExpansion
 
 /-- DLMF 2.5.43 at a pole-free line `L > 1`, with all poles at or below one in `P₂` and
 all poles between one and `L` in `P`. The intermediate line is chosen from the finite
-pole data. The actual asymptotic expansion supplies all vertical estimates. -/
+pole data. The asymptotic expansion supplies all vertical estimates. -/
 @[dlmf 2.5.E43]
 theorem laplace_expansion_residues_of_asymptoticExpansion_atLine
     {h : ℝ → ℂ} {b β : ℕ → ℂ} {H : ℂ → ℂ} {c p L ζ : ℝ}

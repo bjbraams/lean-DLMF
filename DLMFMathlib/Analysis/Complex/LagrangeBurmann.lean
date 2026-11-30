@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # The Lagrange–Bürmann formula at the coefficient level
@@ -34,7 +36,7 @@ use Mathlib's Cauchy integral formula (`DiffContOnCl.circleIntegral_sub_inv_smul
 integrals, and uniqueness of power series (`HasFPowerSeriesOnBall.exchange_radius`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Metric Set Filter MeasureTheory
 open scoped Real Topology Nat NNReal ENNReal

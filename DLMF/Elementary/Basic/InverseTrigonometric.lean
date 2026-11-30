@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elementary.Basic.Trigonometric
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import Mathlib.Analysis.RCLike.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import TauCeti.Analysis.Complex.Sqrt
+import Mathlib.Analysis.Complex.SqrtDeriv
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Principal inverse trigonometric functions
@@ -55,20 +58,36 @@ namespace DLMF.Elementary
   dlmf 4.23.E19]
 def arcsinPrincipal (z : ℂ) : ℂ := -I*Complex.log (Complex.sqrt (1-z^2)+I*z)
 
+/-- The defining equation of `arcsinPrincipal`. -/
+theorem arcsinPrincipal_def (z : ℂ) :
+    arcsinPrincipal z = -I*Complex.log (Complex.sqrt (1-z^2)+I*z) := rfl
+
 /-- Principal complex arccosine off its cuts. -/
 @[expose,
   dlmf 4.23.E16]
 def arccosPrincipal (z : ℂ) : ℂ := π/2-arcsinPrincipal z
+
+/-- The defining equation of `arccosPrincipal`. -/
+theorem arccosPrincipal_def (z : ℂ) :
+    arccosPrincipal z = π/2-arcsinPrincipal z := rfl
 
 /-- Principal inverse cosecant, used on its cut domain with z nonzero. -/
 @[expose,
   dlmf 4.23.E7]
 def arccscPrincipal (z : ℂ) : ℂ := arcsinPrincipal z⁻¹
 
+/-- The defining equation of `arccscPrincipal`. -/
+theorem arccscPrincipal_def (z : ℂ) :
+    arccscPrincipal z = arcsinPrincipal z⁻¹ := rfl
+
 /-- Principal inverse secant, used on its cut domain with z nonzero. -/
 @[expose,
   dlmf 4.23.E8]
 def arcsecPrincipal (z : ℂ) : ℂ := arccosPrincipal z⁻¹
+
+/-- The defining equation of `arcsecPrincipal`. -/
+theorem arcsecPrincipal_def (z : ℂ) :
+    arcsecPrincipal z = arccosPrincipal z⁻¹ := rfl
 
 /-- Principal inverse cotangent off its central imaginary cut; its totalized value at zero is not a
 bank value. -/
@@ -76,24 +95,45 @@ bank value. -/
   dlmf 4.23.E9]
 def arccotPrincipal (z : ℂ) : ℂ := Complex.arctan z⁻¹
 
+/-- The defining equation of `arccotPrincipal`. -/
+theorem arccotPrincipal_def (z : ℂ) :
+    arccotPrincipal z = Complex.arctan z⁻¹ := rfl
+
 /-- The open arcsine/arccosine cut plane, excluding the two branch points. -/
 @[expose]
 def arcsinCutPlane : Set ℂ := {z | z.im≠0 ∨ |z.re|<1}
+
+/-- Membership in `arcsinCutPlane`. -/
+theorem mem_arcsinCutPlane {z} :
+    z ∈ arcsinCutPlane ↔ z.im≠0 ∨ |z.re|<1 := Iff.rfl
 
 /-- The open arctangent cut plane, excluding ±i; it equals `arcsinhDomain`
 (`arcsinhDomain_eq_arctanCutPlane`). -/
 @[expose]
 def arctanCutPlane : Set ℂ := {z | z.re≠0 ∨ |z.im|<1}
 
+/-- Membership in `arctanCutPlane`. -/
+theorem mem_arctanCutPlane {z} :
+    z ∈ arctanCutPlane ↔ z.re≠0 ∨ |z.im|<1 := Iff.rfl
+
 /-- The reciprocal cut plane for inverse secant and cosecant. -/
 @[expose]
 def arccscCutPlane : Set ℂ := {z | z≠0 ∧ z⁻¹∈arcsinCutPlane}
+
+/-- Membership in `arccscCutPlane`. -/
+theorem mem_arccscCutPlane {z} :
+    z ∈ arccscCutPlane ↔ z≠0 ∧ z⁻¹∈arcsinCutPlane := Iff.rfl
 
 /-- The central imaginary cut is deleted for inverse cotangent. -/
 @[expose]
 def arccotCutPlane : Set ℂ := {z | z≠0 ∧ z⁻¹∈arctanCutPlane}
 
-/-- Formula under the stated hypotheses: `(1+z*I)/(1-z*I)∈Complex.slitPlane`. -/
+/-- Membership in `arccotCutPlane`. -/
+theorem mem_arccotCutPlane {z} :
+    z ∈ arccotCutPlane ↔ z≠0 ∧ z⁻¹∈arctanCutPlane := Iff.rfl
+
+/-- On the cut plane of `arctan`, the quotient `(1 + iz)/(1 - iz)` lies in the slit plane, so its
+principal logarithm is analytic there. -/
 lemma Trigonometric.arctan_quotient_slit {z:ℂ} (hz:z∈arctanCutPlane) :
     (1+z*I)/(1-z*I)∈Complex.slitPlane := by
   have hre : ((1+z*I)/(1-z*I)).re=(1-z.im^2-z.re^2)/((1+z.im)^2+z.re^2) := by
@@ -117,7 +157,7 @@ lemma Trigonometric.arctan_quotient_slit {z:ℂ} (hz:z∈arctanCutPlane) :
     · nlinarith [(abs_lt.mp hi).1,(abs_lt.mp hi).2]
     · positivity
 
-/-- Nonvanishing under the stated hypotheses: `1+z*I≠0 ∧ 1-z*I≠0`. -/
+/-- On the cut plane of `arctan`, neither `1 + iz` nor `1 - iz` vanishes. -/
 private lemma Trigonometric.arctan_linear_ne {z:ℂ} (hz:z∈arctanCutPlane) :
     1+z*I≠0 ∧ 1-z*I≠0 := by
   have hgood: ¬(z.re=0 ∧ (z.im=1 ∨ z.im= -1)) := by
@@ -153,7 +193,7 @@ lemma Trigonometric.hasDerivAt_arctan {z:ℂ} (hz:z∈arctanCutPlane) :
     field_simp [hp,hm]
     linear_combination 2*Complex.I_sq
 
-/-- Formula under the stated hypotheses: `1+z^2∈Complex.slitPlane`. -/
+/-- On the cut plane of `arctan`, `1 + z²` lies in the slit plane. -/
 lemma Trigonometric.one_add_sq_slit {z:ℂ} (hz:z∈arctanCutPlane) :
     1+z^2∈Complex.slitPlane := by
   rw [Complex.mem_slitPlane_iff]
@@ -168,22 +208,22 @@ lemma Trigonometric.one_add_sq_slit {z:ℂ} (hz:z∈arctanCutPlane) :
       nlinarith [sq_nonneg z.re]
     · right
       simp [Complex.add_im,pow_two,Complex.mul_im]
-      convert mul_ne_zero (mul_ne_zero two_ne_zero hr) hi using 1 <;> ring
+      convert mul_ne_zero (mul_ne_zero two_ne_zero hr) hi using 1; ring
 
-/-- Identity under the stated parameter and domain assumptions: `(Complex.sqrt
-(1-z^2)+I*z)*(Complex.sqrt (1-z^2)-I*z)=1`. -/
+/-- `(√(1 - z²) + iz)(√(1 - z²) - iz) = 1` for every complex `z`, with the principal square root. -/
 lemma Trigonometric.arcsin_product (z:ℂ) :
     (Complex.sqrt (1-z^2)+I*z)*(Complex.sqrt (1-z^2)-I*z)=1 := by
-  linear_combination Trigonometric.complexSqrt_sq (1-z^2) - z^2*Complex.I_sq
+  linear_combination Complex.sq_sqrt (1-z^2) - z^2*Complex.I_sq
 
-/-- Nonvanishing under the stated hypotheses: `Complex.sqrt (1-z^2)+I*z≠0`. -/
+/-- The argument `√(1 - z²) + iz` of the logarithm in `arcsin` never vanishes. -/
 lemma Trigonometric.arcsin_log_arg_ne (z:ℂ) : Complex.sqrt (1-z^2)+I*z≠0 := by
   intro h
   have hp:=Trigonometric.arcsin_product z
   rw [h,zero_mul] at hp
   exact zero_ne_one hp
 
-/-- Formula under the stated hypotheses: `Complex.sqrt (1-z^2)+I*z∈Complex.slitPlane`. -/
+/-- The argument `√(1 - z²) + iz` of the logarithm in `arcsin` lies in the slit plane for every
+complex `z`. -/
 private lemma Trigonometric.arcsin_log_slit (z:ℂ) : Complex.sqrt (1-z^2)+I*z∈Complex.slitPlane := by
   let r:=Complex.sqrt (1-z^2)
   change r+I*z∈Complex.slitPlane
@@ -202,12 +242,12 @@ private lemma Trigonometric.arcsin_log_slit (z:ℂ) : Complex.sqrt (1-z^2)+I*z�
     have hp:=congrArg Complex.re (Trigonometric.arcsin_product z)
     change ((r+I*z)*(r-I*z)).re=1 at hp
     simp only [Complex.mul_re,Complex.add_re,Complex.sub_re,Complex.add_im,Complex.sub_im,
-      Complex.I_mul_re,Complex.I_mul_im,him] at hp
+      Complex.I_mul_im,him] at hp
     norm_num only [Complex.I_re,Complex.I_im,zero_mul,one_mul,zero_sub] at hp
     simp only [Complex.add_re,Complex.I_mul_re]
     nlinarith
 
-/-- Formula under the stated hypotheses: `1-z^2∈Complex.slitPlane`. -/
+/-- On the cut plane of `arcsin`, `1 - z²` lies in the slit plane. -/
 lemma Trigonometric.one_sub_sq_slit {z:ℂ} (hz:z∈arcsinCutPlane) : 1-z^2∈Complex.slitPlane := by
   rw [Complex.mem_slitPlane_iff]
   by_cases hi:z.im=0
@@ -221,7 +261,7 @@ lemma Trigonometric.one_sub_sq_slit {z:ℂ} (hz:z∈arcsinCutPlane) : 1-z^2∈Co
       nlinarith [sq_nonneg z.im]
     · right
       simp [pow_two,Complex.mul_im]
-      convert neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero two_ne_zero hr) hi) using 1 <;> ring
+      convert neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero two_ne_zero hr) hi) using 1; ring
 
 /-- At `q`, the function `Complex.sqrt` has derivative `((Complex.sqrt q)⁻¹/2)`. -/
 lemma Trigonometric.hasDerivAt_complexSqrt {q:ℂ} (hq:q∈Complex.slitPlane) :
@@ -235,7 +275,7 @@ lemma Trigonometric.hasDerivAt_arcsin {z:ℂ} (hz:z∈arcsinCutPlane) :
   have hq:=Trigonometric.one_sub_sq_slit hz
   have hr:Complex.sqrt (1-z^2)≠0 := by
     intro h
-    have hs:=Trigonometric.complexSqrt_sq (1-z^2)
+    have hs:=Complex.sq_sqrt (1-z^2)
     rw [h,zero_pow two_ne_zero] at hs
     exact (Complex.mem_slitPlane_iff_arg.mp hq).2 hs.symm
   have hd0:=(Trigonometric.hasDerivAt_complexSqrt hq).comp z (((hasDerivAt_id z).pow 2).const_sub 1)
@@ -343,7 +383,7 @@ theorem arcsin_principal_neg {z : ℂ} : arcsinPrincipal (-z)= -arcsinPrincipal 
   have hn:Complex.sqrt (1-(-z)^2)+I*(-z)=(Complex.sqrt (1-z^2)+I*z)⁻¹ := by
     apply (mul_left_cancel₀ (Trigonometric.arcsin_log_arg_ne z))
     rw [mul_inv_cancel₀ (Trigonometric.arcsin_log_arg_ne z)]
-    convert Trigonometric.arcsin_product z using 1 <;> ring
+    convert Trigonometric.arcsin_product z using 1; ring
   unfold arcsinPrincipal
   rw [hn,Complex.log_inv _ (Complex.mem_slitPlane_iff_arg.mp (Trigonometric.arcsin_log_slit z)).1]
   ring
@@ -360,7 +400,7 @@ theorem arccos_principal_neg {z : ℂ} : arccosPrincipal (-z)=π-arccosPrincipal
 theorem arctan_principal_neg {z : ℂ} (hz : z∈arctanCutPlane) :
     Complex.arctan (-z)= -Complex.arctan z := by
   have hq: (1+(-z)*I)/(1-(-z)*I)=((1+z*I)/(1-z*I))⁻¹ := by
-    simp only [neg_mul,sub_neg_eq_add,sub_eq_add_neg,inv_div,neg_neg]
+    simp only [neg_mul,sub_eq_add_neg,inv_div,neg_neg]
   rw [Complex.arctan,Complex.arctan,hq,Complex.log_inv _
     (Complex.mem_slitPlane_iff_arg.mp (Trigonometric.arctan_quotient_slit hz)).1]
   ring
@@ -430,7 +470,7 @@ theorem arccot_principal_complement {z : ℂ} (hz : z.re≠0) :
     have ha : Complex.arg w ≠ π := by
       intro h; have := Complex.arg_eq_pi_iff.mp h; linarith [this.2]
     rw [hl π (by rw [Complex.arg_neg_eq_arg_add_pi_of_im_neg hwi', Complex.arg_inv,
-        ite_cond_eq_false _ _ (eq_false ha)])]
+        ite_eq_right_of_eq_false _ _ (eq_false ha)])]
     push_cast
     linear_combination (-(π:ℂ)/2)*Complex.I_sq
   · have hneg : z.re < 0 := lt_of_le_of_ne (not_lt.mp hpos) hz
@@ -441,7 +481,7 @@ theorem arccot_principal_complement {z : ℂ} (hz : z.re≠0) :
     have ha : Complex.arg w ≠ π := by
       intro h; have := Complex.arg_eq_pi_iff.mp h; linarith [this.2]
     rw [hl (-π) (by rw [Complex.arg_neg_eq_arg_sub_pi_of_im_pos hwi', Complex.arg_inv,
-        ite_cond_eq_false _ _ (eq_false ha)]; ring)]
+        ite_eq_right_of_eq_false _ _ (eq_false ha)]; ring)]
     push_cast
     linear_combination ((π:ℂ)/2)*Complex.I_sq
 

@@ -5,24 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Basic.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # A maximal-real-part indicial root has no positive integral resonance
 
-Temme, *Special Functions* (1996), Theorem 4.3, (4.15)–(4.24), pp. 90–97,
-synopsis TEM-04-05. Selecting the root with maximal real part permits the
+Temme, *Special Functions* (1996), Theorem 4.3, (4.15)–(4.24), pp. 90–97. Selecting the root with
+maximal real part permits the
 single-root Frobenius construction even when the two roots differ by an integer.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Complex
 
 /-- Every monic second-order indicial quadratic has a root of maximal real part,
-with no root at any positive integral translate. Temme Theorem 4.3,
-synopsis TEM-04-05. A repeated root causes no exception. -/
+with no root at any positive integral translate. Temme Theorem 4.3. A repeated root causes no
+exception. -/
 theorem exists_indicial_root_maximal_re_nonresonant (p q : ℂ) :
     ∃ r : ℂ, r * (r - 1) + p * r + q = 0 ∧
       (∀ u : ℂ, u * (u - 1) + p * u + q = 0 → u.re ≤ r.re) ∧

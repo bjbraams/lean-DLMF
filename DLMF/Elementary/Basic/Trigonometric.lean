@@ -5,13 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-import TauCeti.Analysis.Complex.Sqrt
-
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Complex.SqrtDeriv
+import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Meromorphic.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 /-!
 # Reciprocal trigonometric functions
@@ -34,7 +33,6 @@ Pythagorean identities.
 * `hasDerivAt_csc`, `hasDerivAt_sec`, `hasDerivAt_cot`: derivatives (DLMF 4.20.4–4.20.6).
 * `sec_sq_eq`, `csc_sq_eq`: DLMF 4.21.13–4.21.14.
 * `csc_neg`, `sec_neg`, `csc_zero`, `sec_zero`: parity and values at `0`.
-* `Trigonometric.complexSqrt_sq`: the square of the principal square root.
 
 ## Implementation notes
 
@@ -42,10 +40,9 @@ Reciprocal functions are totalized at poles; identities that need finite values 
 exclusions. The identities, inequalities, series and products of DLMF §§4.14–4.22 are in
 `DLMF.Elementary.Trigonometric.DirectIdentities`.
 
-
 ## Upstream results
 
-The proof of `DLMF.Elementary.Trigonometric.complexSqrt_sq` uses `Complex.sq_sqrt` from
+The square of the principal square root is `Complex.sq_sqrt` from
 `TauCeti.Analysis.Complex.Sqrt`.
 
 -/
@@ -63,10 +60,18 @@ namespace DLMF.Elementary
   dlmf 4.14.E5]
 def csc (z : ℂ) : ℂ := (Complex.sin z)⁻¹
 
+/-- The defining equation of `csc`. -/
+theorem csc_def (z : ℂ) :
+    csc z = (Complex.sin z)⁻¹ := rfl
+
 /-- Complex secant, totalized to zero at its poles. -/
 @[expose,
   dlmf 4.14.E6]
 def sec (z : ℂ) : ℂ := (Complex.cos z)⁻¹
+
+/-- The defining equation of `sec`. -/
+theorem sec_def (z : ℂ) :
+    sec z = (Complex.cos z)⁻¹ := rfl
 
 /-- DLMF 4.14.E7: cot eq inv tan. -/
 @[dlmf 4.14.E7]
@@ -196,11 +201,6 @@ theorem csc_sq_eq {z : ℂ} (hz : Complex.sin z≠0) : (csc z)^2=1+(Complex.cot 
   unfold csc Complex.cot
   field_simp
   linear_combination -(Complex.sin_sq_add_cos_sq z)
-
-/-- Squaring the principal complex square root returns its argument, including zero. -/
-theorem Trigonometric.complexSqrt_sq (z : ℂ) : (Complex.sqrt z)^2=z := by
-  apply_rules [Complex.sq_sqrt]
-
 
 /-- The cosecant is odd. -/
 theorem csc_neg (z : ℂ) : csc (-z) = -csc z := by

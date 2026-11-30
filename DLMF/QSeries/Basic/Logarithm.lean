@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 
 /-!
 # The unscaled q-logarithm
@@ -20,11 +19,11 @@ public noncomputable section
 namespace DLMF.QSeries
 
 /-- Duverney's q-logarithm `L_q(z)=∑ q^k z/(1-q^k z)`, defined when `|q|<1`
-and `z≠q⁻ᴺ`, and totalized by `tsum` elsewhere. Duverney (10.30), DU-10.08. -/
+and `z≠q⁻ᴺ`, and totalized by `tsum` elsewhere. Duverney (10.30). -/
 @[expose]
 def qLogarithm (q z : ℂ) : ℂ := ∑' k : ℕ, q ^ k * z / (1 - q ^ k * z)
 
-/-- Defining series for the unscaled q-logarithm. Duverney (10.30), DU-10.08. -/
+/-- Defining series for the unscaled q-logarithm. Duverney (10.30). -/
 theorem qLogarithm_def (q z : ℂ) :
     qLogarithm q z = ∑' k : ℕ, q ^ k * z / (1 - q ^ k * z) := rfl
 

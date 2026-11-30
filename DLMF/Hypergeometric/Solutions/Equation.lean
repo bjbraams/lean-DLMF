@@ -5,12 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.Pochhammer
-public import DLMF.Hypergeometric.Basic.GaussEquation
-
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-public import DLMF.Hypergeometric.Continuation
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import DLMF.Hypergeometric.Basic.GaussEquation
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Logarithmic solutions and uniqueness for the Gauss equation (DLMF §15.10)

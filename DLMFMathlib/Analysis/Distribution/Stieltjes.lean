@@ -8,10 +8,9 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Stieltjes
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import TauCeti.MeasureTheory.VectorMeasure.IntegrationByParts
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
 /-!
 # Integration by parts for Lebesgue–Stieltjes measures

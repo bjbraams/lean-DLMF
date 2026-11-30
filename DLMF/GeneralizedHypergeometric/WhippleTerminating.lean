@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.Basic.ParametersAndSeries
-public import DLMF.Hypergeometric.Basic.Pochhammer
 
 /-!
 # Whipple's terminating `₃F₂(1)` sum
@@ -51,9 +50,9 @@ private lemma whipple_wz_step (a d : ℂ) (m k : ℕ) (hd : ∀ j : ℕ, d ≠ -
         ((k - 1 - d - 2 * m) * (k - d - 2 * m)) := by
     intro k
     have h1 : (k : ℂ) - 1 - d - 2 * m ≠ 0 := by
-      have := hM k; contrapose! this; linear_combination this
+      have := hM k; contrapose this; linear_combination this
     have h2 : (k : ℂ) - d - 2 * m ≠ 0 := by
-      have := hM (k + 1); contrapose! this; push_cast; linear_combination this
+      have := hM (k + 1); contrapose this; push_cast; linear_combination this
     rw [eq_div_iff (mul_ne_zero h1 h2)]
     set x : ℂ := 1 - d - 2 * ((m : ℂ) + 1) with hx
     have A : pochhammer x (k + 2) = pochhammer x k * (x + k) * (x + (k + 1)) := by
@@ -85,21 +84,21 @@ private lemma whipple_wz_step (a d : ℂ) (m k : ℕ) (hd : ∀ j : ℕ, d ≠ -
       intro x; rw [pochhammer_succ]; push_cast; ring
     have hM1 := hMeq (j + 1)
     have hd1 : d + ((j : ℂ) + 1) ≠ 0 := by
-      have := hd (j + 1); contrapose! this; push_cast; linear_combination this
+      have := hd (j + 1); contrapose this; push_cast; linear_combination this
     have hL1 : 1 - d - 2 * (m : ℂ) + ((j : ℂ) + 1) ≠ 0 := by
-      have := hL (j + 1); contrapose! this; push_cast; linear_combination this
+      have := hL (j + 1); contrapose this; push_cast; linear_combination this
     have hA : ((j + 1 : ℕ) : ℂ) - 1 - d - 2 * m ≠ 0 := by
-      have := hM (j + 1); contrapose! this; push_cast at this ⊢; linear_combination this
+      have := hM (j + 1); contrapose this; push_cast at this ⊢; linear_combination this
     have hB : ((j + 1 : ℕ) : ℂ) - d - 2 * m ≠ 0 := by
-      have := hM (j + 2); contrapose! this; push_cast at this ⊢; linear_combination this
+      have := hM (j + 2); contrapose this; push_cast at this ⊢; linear_combination this
     have hdj := hdk (j + 1)
     have hLj := hLk (j + 1)
     rw [Nat.add_sub_cancel, Nat.add_sub_cancel, s2 a, s2 (1 - a), s2 (1 - d - 2 * (m : ℂ)),
       s2 d, e1, e2, hM1, Nat.factorial_succ (j + 1)]
     have hC : -1 - d - 2 * (m : ℂ) ≠ 0 := by
-      have := hM 0; contrapose! this; push_cast; linear_combination this
+      have := hM 0; contrapose this; push_cast; linear_combination this
     have hD : -d - 2 * (m : ℂ) ≠ 0 := by
-      have := hM 1; contrapose! this; push_cast; linear_combination this
+      have := hM 1; contrapose this; push_cast; linear_combination this
     push_cast at hA hB hd1 hL1 ⊢
     clear hMeq hM1 e1 e2 s2 hd hL hM hdk hLk
     have hf : ((j + 1).factorial : ℂ) ≠ 0 := by exact_mod_cast (j + 1).factorial_ne_zero
@@ -112,7 +111,7 @@ private lemma whipple_wz_step (a d : ℂ) (m k : ℕ) (hd : ∀ j : ℕ, d ≠ -
     generalize pochhammer (1 - d - 2 * (m : ℂ)) (j + 1) = PL at hLj ⊢
     generalize (m : ℂ) = M at *
     generalize (j : ℂ) = J at *
-    have hA' : J - d - 2 * M ≠ 0 := by contrapose! hA; linear_combination hA
+    have hA' : J - d - 2 * M ≠ 0 := by contrapose hA; linear_combination hA
     have hB' : J + 1 - d - 2 * M ≠ 0 := hB
     clear hA
     rw [show J + 1 - 1 - d - 2 * M = J - d - 2 * M by ring]
@@ -187,9 +186,9 @@ theorem generalizedHypergeometricTruncated_whipple_sum (n : ℕ) (a d : ℂ)
     have R := whipple_sum_recurrence a d m hd hL hM
     rw [ih (Nat.le_of_succ_le hm)] at R
     have h1 : d + 2 * (m : ℂ) ≠ 0 := by
-      have := hd (2 * m); contrapose! this; push_cast; linear_combination this
+      have := hd (2 * m); contrapose this; push_cast; linear_combination this
     have h2 : d + 2 * (m : ℂ) + 1 ≠ 0 := by
-      have := hd (2 * m + 1); contrapose! this; push_cast; linear_combination this
+      have := hd (2 * m + 1); contrapose this; push_cast; linear_combination this
     have p1 := pochhammer_ne_zero_of_not_neg_nat hd2 m
     have p2 := pochhammer_ne_zero_of_not_neg_nat hd3 m
     push_cast
@@ -201,9 +200,9 @@ theorem generalizedHypergeometricTruncated_whipple_sum (n : ℕ) (a d : ℂ)
           (pochhammer (d / 2) m * pochhammer ((d + 1) / 2) m)) / ((d + 2 * m) * (d + 2 * m + 1)) by
       rw [eq_div_iff (mul_ne_zero h1 h2), ← R]; ring]
     have h3 : d / 2 + (m : ℂ) ≠ 0 := by
-      contrapose! h1; linear_combination 2 * h1
+      contrapose h1; linear_combination 2 * h1
     have h4 : (d + 1) / 2 + (m : ℂ) ≠ 0 := by
-      contrapose! h2; linear_combination 2 * h2
+      contrapose h2; linear_combination 2 * h2
     generalize pochhammer ((a + d) / 2) m = P1
     generalize pochhammer ((d - a + 1) / 2) m = P2
     generalize pochhammer (d / 2) m = Q1 at p1 ⊢

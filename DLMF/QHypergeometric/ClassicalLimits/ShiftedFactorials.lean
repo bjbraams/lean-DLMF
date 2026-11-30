@@ -5,10 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Basic.SeriesProperties
 public import DLMF.Hypergeometric.Basic.Pochhammer
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Algebra.Order.Field.GeomSum
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Classical limits of finite q-shifted factorials
@@ -88,6 +87,10 @@ lemma scaling_phase (q z : ℂ) (n : ℕ) (e : ℤ) :
 @[expose]
 def normalizedFactor (a : ℂ) (q : ℝ) (n : ℕ) : ℂ :=
   (1 - (q : ℂ) ^ a * (q : ℂ) ^ n) / (1 - (q : ℂ) ^ (n + 1))
+
+/-- The defining formula of `normalizedFactor`. -/
+theorem normalizedFactor_def (a : ℂ) (q : ℝ) (n : ℕ) :
+    normalizedFactor a q n = (1 - (q : ℂ) ^ a * (q : ℂ) ^ n) / (1 - (q : ℂ) ^ (n + 1)) := rfl
 
 /-- The normalized factors differ from one by a uniformly bounded multiple of `1 / (n + 1)`.
 -/

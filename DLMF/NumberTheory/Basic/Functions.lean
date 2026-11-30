@@ -5,10 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.NumberTheory.PrimeNumberTheorem
+import DLMFMathlib.NumberTheory.PrimeNumberTheorem
 public import Mathlib.Algebra.Order.Antidiag.Nat
-public import Mathlib.Data.Finset.NatDivisors
 public import Mathlib.NumberTheory.ArithmeticFunction.Liouville
+public import Mathlib.NumberTheory.PrimeCounting
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Functions of multiplicative number theory (DLMF §27.2)
@@ -81,6 +85,10 @@ value at the meaningless index `n = 0` is `p₁`. -/
 @[expose]
 def nthPrime (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)
 
+/-- The defining formula of `nthPrime`. -/
+theorem nthPrime_def (n : ℕ) :
+    nthPrime n = Nat.nth Nat.Prime (n - 1) := rfl
+
 /-- The prime counting function `π(x)`, the number of primes not exceeding the real number `x`
 (DLMF 27.2.2). It is `Nat.primeCounting ⌊x⌋₊` (and `0` for `x < 2`). -/
 @[expose]
@@ -95,7 +103,8 @@ theorem prod_primeFactors_pow_factorization {n : ℕ} (hn : n ≠ 0) :
   refine ⟨?_, ?_⟩
   · conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn]
     rfl
-  · rw [cardDistinctFactors_apply, ← List.card_toFinset, Nat.toFinset_factors]
+  · rw [cardDistinctFactors_eq_length_dedup_primeFactorsList, ← List.card_toFinset,
+      Nat.toFinset_factors]
 
 /-- DLMF 27.2.1 (uniqueness): a representation of `n ≥ 1` as a product of powers of distinct
 primes is the prime factorization. -/
@@ -158,6 +167,11 @@ integers `m ≤ n` that are relatively prime to `n`. -/
 def totientPowerSum (k n : ℕ) : ℕ :=
   ∑ m ∈ (Finset.Icc 1 n).filter (fun m ↦ m.Coprime n), m ^ k
 
+/-- The defining formula of `totientPowerSum`. -/
+theorem totientPowerSum_def (k n : ℕ) :
+    totientPowerSum k n =
+      ∑ m ∈ (Finset.Icc 1 n).filter (fun m ↦ m.Coprime n), m ^ k := rfl
+
 /-- DLMF 27.2.7: Euler's totient is `φ(n) = φ₀(n)`, the number of positive integers `≤ n`
 relatively prime to `n`. -/
 @[dlmf 27.2.E7]
@@ -179,6 +193,11 @@ smallest positive exponent `f` with `a^f ≡ 1 (mod n)`, i.e. the order of `a` i
   dlmf 27.2.i]
 def IsPrimitiveRootMod (a n : ℕ) : Prop :=
   a.Coprime n ∧ orderOf (a : ZMod n) = n.totient
+
+/-- The defining property of `IsPrimitiveRootMod`. -/
+theorem isPrimitiveRootMod_iff (a n : ℕ) :
+    IsPrimitiveRootMod a n ↔
+      a.Coprime n ∧ orderOf (a : ZMod n) = n.totient := Iff.rfl
 
 /-- §27.2(i) after 27.2.8: for a primitive root `a` mod `n ≥ 1`, the `φ(n)` numbers
 `a, a², …, a^{φ(n)}` are relatively prime to `n` and pairwise incongruent mod `n` (a reduced
@@ -233,8 +252,7 @@ theorem divisorCountK_two (n : ℕ) : divisorCountK 2 n = σ 0 n := by
 def cpowArithmeticFunction (α : ℂ) : ArithmeticFunction ℂ :=
   ⟨fun n ↦ if n = 0 then 0 else (n : ℂ) ^ α, by simp⟩
 
-/-- Identity under the stated parameter and domain assumptions:
-`cpowArithmeticFunction α n = (n : ℂ) ^ α`. -/
+/-- For `n ≠ 0`, the arithmetic function `n ↦ n^α` takes the value `(n : ℂ)^α`. -/
 theorem cpowArithmeticFunction_apply {α : ℂ} {n : ℕ} (hn : n ≠ 0) : cpowArithmeticFunction α n =
     (n : ℂ) ^ α := by
   simp [cpowArithmeticFunction, hn]
@@ -364,6 +382,11 @@ theorem vonMangoldt_eq_cases :
 def IsMultiplicativeFn {R : Type*} [MonoidWithZero R] (f : ℕ → R) : Prop :=
   f 1 = 1 ∧ ∀ m n : ℕ, 0 < m → 0 < n → m.Coprime n → f (m * n) = f m * f n
 
+/-- The defining property of `IsMultiplicativeFn`. -/
+theorem isMultiplicativeFn_iff {R : Type*} [MonoidWithZero R] (f : ℕ → R) :
+    IsMultiplicativeFn f ↔
+      f 1 = 1 ∧ ∀ m n : ℕ, 0 < m → 0 < n → m.Coprime n → f (m * n) = f m * f n := Iff.rfl
+
 /-- Mathlib's `ArithmeticFunction.IsMultiplicative` is DLMF's notion (27.3.1). -/
 @[dlmf 27.3.E1]
 theorem isMultiplicative_iff_isMultiplicativeFn {R : Type*} [MonoidWithZero R]
@@ -381,6 +404,11 @@ all `m, n = 1, 2, …`. -/
   dlmf 27.3.E9]
 def IsCompletelyMultiplicativeFn {R : Type*} [MonoidWithZero R] (f : ℕ → R) : Prop :=
   f 1 = 1 ∧ ∀ m n : ℕ, 0 < m → 0 < n → f (m * n) = f m * f n
+
+/-- The defining property of `IsCompletelyMultiplicativeFn`. -/
+theorem isCompletelyMultiplicativeFn_iff {R : Type*} [MonoidWithZero R] (f : ℕ → R) :
+    IsCompletelyMultiplicativeFn f ↔
+      f 1 = 1 ∧ ∀ m n : ℕ, 0 < m → 0 < n → f (m * n) = f m * f n := Iff.rfl
 
 /-- Completely multiplicative functions are multiplicative. -/
 theorem IsCompletelyMultiplicativeFn.isMultiplicativeFn {R : Type*} [MonoidWithZero R]

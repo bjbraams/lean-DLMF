@@ -5,11 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Spheroidal.Basic.Equation
+import DLMF.Spheroidal.Basic.Equation
 public import DLMF.Spheroidal.Basic.Ferrers
-public import DLMF.Spheroidal.Existence
-public import DLMF.Spheroidal.CutPlaneSolutions
-public import Mathlib.Analysis.SpecialFunctions.Artanh
+import DLMF.Spheroidal.Existence
+import DLMF.Spheroidal.CutPlaneSolutions
+import Mathlib.Analysis.SpecialFunctions.Artanh
+import DLMFMathlib.Analysis.ODE.LinearGlobal
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 
 /-!
 # Existence and defining properties of spheroidal Ferrers functions
@@ -37,10 +39,6 @@ open Complex Set Filter DLMF.Legendre
 open scoped Topology Real Classical
 
 namespace DLMF.Spheroidal
-
-/-- `dif_pos` without the deprecation. -/
-private lemma dite_eq_of_pos {c : Prop} [Decidable c] (h : c) {α : Sort*} {t : c → α}
-    {e : ¬c → α} : dite c t e = t h := by simp [h]
 
 /-! ### Properties of `𝖯s` used below -/
 
@@ -128,7 +126,7 @@ theorem spheroidalPs_deriv_zero_sign {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) (h 
   exact (spheroidalPsFactor_spec hmn γ2).sign_odd h
 
 /-- `𝖯s^m_n(x, γ²)` solves 30.2.1 on `(-1, 1)` with `μ = m`, `λ = λ^m_n(γ²)` (DLMF §30.4(i)).
-Proved from the admitted 30.3(i) equivalence and the existence theorem. -/
+It follows from the characterization of `𝖯s^m_n` through its entire factor. -/
 @[dlmf 30.4.i]
 theorem Real.isSpheroidalSolution_spheroidalPs {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     DLMF.Spheroidal.Real.IsSpheroidalSolution (spheroidalEigenvalue n m γ2) γ2 m
@@ -274,11 +272,11 @@ private lemma Real.isSpheroidalSolution_wronskian_const {lam γ2 μ : ℝ} {f g 
     (fun t ht => (hD t ht).differentiableAt.differentiableWithinAt)
     (fun t ht => (hD t ht).deriv) hx hy
 
-/-! ### Existence theorems (flagged) -/
+/-! ### Existence theorems -/
 
 /-- **Existence of the recessive coefficients** `a'^m_{n,k}(γ²)` (DLMF §30.8(ii)), for
-`m ≤ n`. Flagged existence theorem (admitted): the recurrence 30.8.4 has, as `k → -∞`, a
-recessive solution, unique up to a factor fixed by 30.8.10. -/
+`m ≤ n`: the recurrence 30.8.4 has, as `k → -∞`, a recessive solution, unique up to a
+factor fixed by 30.8.10. -/
 @[dlmf 30.8.ii]
 theorem exists_isSpheroidalCoeffPrime {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     ∃ f, IsSpheroidalCoeffPrime n m γ2 f := by
@@ -343,23 +341,18 @@ theorem exists_isSpheroidalQs_of_le {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     · rw [hf0, hP0]; field_simp; ring
     · rw [hev rfl x hx, pow_succ, ho.neg_one_pow]; ring
 
-/-- **Existence of `𝖰s^m_n`** (DLMF §30.5, §30.8(ii)): for `m ≤ n`, when the forward recursion of
-§30.8(ii) does not vanish at `k = -R` (otherwise DLMF states that `𝖰s` does not exist).
-Flagged existence theorem, proved by `exists_isSpheroidalQs_of_le`, which does not need the
-hypothesis; uniqueness holds by the parity argument.
-Stronger than DLMF, which additionally assumes `DLMF.Spheroidal.spheroidalFwd n m γ2 ((n + m)
-/ 2 - (n - m) / 2 + 1) ≠ 0`. -/
+/-- **Existence of `𝖰s^m_n`** (DLMF §30.5, §30.8(ii)): for `m ≤ n` the characterization
+`IsSpheroidalQs` is satisfiable (`exists_isSpheroidalQs_of_le`). Stronger than DLMF, which
+additionally assumes that the forward recursion of §30.8(ii) does not vanish at `k = -R`, i.e.
+`spheroidalFwd n m γ2 ((n + m) / 2 - (n - m) / 2 + 1) ≠ 0`. -/
 @[dlmf 30.5.E1 "stronger than DLMF: redundant hypotheses omitted"]
-theorem exists_isSpheroidalQs' {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
-     :
+theorem exists_isSpheroidalQs' {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     ∃ f, IsSpheroidalQs n m γ2 f :=
   exists_isSpheroidalQs_of_le hmn γ2
 
-set_option linter.unusedVariables false in
 /-- **Existence of `𝖰s^m_n`** (DLMF §30.5, §30.8(ii)): for `m ≤ n`, when the forward recursion of
-§30.8(ii) does not vanish at `k = -R` (otherwise DLMF states that `𝖰s` does not exist). Flagged
-existence theorem, proved by `exists_isSpheroidalQs_of_le`, which does not need the hypothesis;
-uniqueness holds by the parity argument. -/
+§30.8(ii) does not vanish at `k = -R` (otherwise DLMF states that `𝖰s` does not exist). The
+hypothesis is not needed (`exists_isSpheroidalQs'`). -/
 @[dlmf 30.5.E1]
 theorem exists_isSpheroidalQs {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
     (_hf : spheroidalFwd n m γ2 ((n + m) / 2 - (n - m) / 2 + 1) ≠ 0) :
@@ -372,7 +365,7 @@ theorem spheroidalQs_spec' {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     IsSpheroidalQs n m γ2 (fun x => spheroidalQs n m x γ2) := by
   have h := exists_isSpheroidalQs_of_le hmn γ2
   have he : (fun x => spheroidalQs n m x γ2) = h.choose := by
-    funext x; simp only [spheroidalQs, dite_eq_of_pos h]
+    funext x; simp only [spheroidalQs, dite_eq_left h]
   rw [he]; exact h.choose_spec
 
 /-- The defining property of `𝖰s^m_n` (DLMF 30.5.1), from `exists_isSpheroidalQs`. -/
@@ -416,7 +409,7 @@ theorem spheroidalQsC_spec' {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     IsSpheroidalQsC n m γ2 (fun z => spheroidalQsC n m z γ2) := by
   have h := (existsUnique_isSpheroidalQsC' hmn γ2).exists
   have he : (fun z => spheroidalQsC n m z γ2) = h.choose := by
-    funext z; simp only [spheroidalQsC, dite_eq_of_pos h]
+    funext z; simp only [spheroidalQsC, dite_eq_left h]
   rw [he]; exact h.choose_spec
 
 /-- The defining property of `𝑄s^m_n` (DLMF 30.6.1), from `existsUnique_isSpheroidalQsC`. -/
@@ -430,7 +423,7 @@ theorem spheroidalQsC_spec {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
 theorem spheroidalCoeffPrime_spec {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     IsSpheroidalCoeffPrime n m γ2 (spheroidalCoeffPrime n m γ2) := by
   have h := exists_isSpheroidalCoeffPrime hmn γ2
-  simp only [spheroidalCoeffPrime, dite_eq_of_pos h]
+  simp only [spheroidalCoeffPrime, dite_eq_left h]
   exact h.choose_spec
 
 end DLMF.Spheroidal

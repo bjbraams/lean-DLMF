@@ -7,7 +7,6 @@ module
 
 import TauCeti.Analysis.Complex.UpperHalfPlane.PeriodPair
 
-public import Mathlib.Tactic.CrossRefAttribute
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 
@@ -45,8 +44,7 @@ always denote DLMF's half-periods, and the Mathlib periods of `H.periodPair` are
 
 ## Upstream results
 
-The proof of `DLMF.Weierstrass.periodPair_ω₁_ne_zero` uses `PeriodPair.ω₁_ne_zero` from
-`TauCeti.Analysis.Complex.UpperHalfPlane.PeriodPair`.
+`PeriodPair.ω₁_ne_zero` is from `TauCeti.Analysis.Complex.UpperHalfPlane.PeriodPair`.
 
 -/
 
@@ -78,6 +76,10 @@ variable (H : HalfPeriods)
   dlmf 23.2.E1]
 def ω₂ : ℂ := -H.ω₁ - H.ω₃
 
+/-- The defining equation of `ω₂`. -/
+theorem ω₂_def :
+    H.ω₂ = -H.ω₁ - H.ω₃ := rfl
+
 /-- DLMF 23.2.1: `ω₁ + ω₂ + ω₃ = 0`. -/
 @[dlmf 23.2.E1]
 theorem ω₁_add_ω₂_add_ω₃ : H.ω₁ + H.ω₂ + H.ω₃ = 0 := by
@@ -88,15 +90,23 @@ theorem ω₁_add_ω₂_add_ω₃ : H.ω₁ + H.ω₂ + H.ω₃ = 0 := by
   dlmf 23.6.E1]
 def tau : ℂ := H.ω₃ / H.ω₁
 
+/-- The defining equation of `tau`. -/
+theorem tau_def :
+    H.tau = H.ω₃ / H.ω₁ := rfl
+
 /-- The nome `q = e^{iπτ}` (DLMF 23.6.1, 23.8.i). -/
 @[expose,
   dlmf 23.6.E1]
 def nome : ℂ := cexp (π * I * H.tau)
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < H.tau.im`. -/
+/-- The defining equation of `nome`. -/
+theorem nome_def :
+    H.nome = cexp (π * I * H.tau) := rfl
+
+/-- The period ratio `τ = ω_3/ω_1` lies in the upper half-plane. -/
 theorem tau_im_pos : 0 < H.tau.im := H.im_div_pos
 
-/-- Nonvanishing under the stated hypotheses: `H.ω₃ ≠ 0`. -/
+/-- The half-period `ω_3` is nonzero. -/
 theorem ω₃_ne_zero : H.ω₃ ≠ 0 := by
   intro h
   have := H.im_div_pos
@@ -127,9 +137,9 @@ lattice generators are `1, τ` (as in DLMF 23.19.3). -/
 def ofTau (ω : ℂ) (hω : ω ≠ 0) (τ : UpperHalfPlane) : HalfPeriods :=
   ⟨ω, ω * τ, hω, by rw [mul_div_cancel_left₀ _ hω]; exact τ.im_pos⟩
 
-/-- Identity under the stated parameter and domain assumptions: `(ofTau ω hω τ).ω₁ = ω`. -/
+/-- The half-period data `ofTau ω hω τ` have first half-period `ω`. -/
 @[simp] theorem ofTau_ω₁ (ω : ℂ) (hω : ω ≠ 0) (τ : UpperHalfPlane) : (ofTau ω hω τ).ω₁ = ω := rfl
-/-- Identity under the stated parameter and domain assumptions: `(ofTau ω hω τ).ω₃ = ω * τ`. -/
+/-- The half-period data `ofTau ω hω τ` have third half-period `ωτ`. -/
 @[simp] theorem ofTau_ω₃ (ω : ℂ) (hω : ω ≠ 0) (τ : UpperHalfPlane) :
     (ofTau ω hω τ).ω₃ = ω * τ := rfl
 
@@ -137,9 +147,13 @@ def ofTau (ω : ℂ) (hω : ω ≠ 0) (τ : UpperHalfPlane) : HalfPeriods :=
 @[expose]
 def periodPair : PeriodPair := ⟨2 * H.ω₁, 2 * H.ω₃, H.linearIndependent_two_mul⟩
 
-/-- Identity under the stated parameter and domain assumptions: `H.periodPair.ω₁ = 2 * H.ω₁`. -/
+/-- The defining equation of `periodPair`. -/
+theorem periodPair_def :
+    H.periodPair = ⟨2 * H.ω₁, 2 * H.ω₃, H.linearIndependent_two_mul⟩ := rfl
+
+/-- Mathlib's first period of the lattice of `H` is the full period `2ω_1`. -/
 @[simp] theorem periodPair_ω₁ : H.periodPair.ω₁ = 2 * H.ω₁ := rfl
-/-- Identity under the stated parameter and domain assumptions: `H.periodPair.ω₂ = 2 * H.ω₃`. -/
+/-- Mathlib's second period of the lattice of `H` is the full period `2ω_3`. -/
 @[simp] theorem periodPair_ω₂ : H.periodPair.ω₂ = 2 * H.ω₃ := rfl
 
 /-- The lattice `𝕃` with generators `2ω₁, 2ω₃`. -/
@@ -147,15 +161,10 @@ abbrev lattice : Submodule ℤ ℂ := H.periodPair.lattice
 
 end HalfPeriods
 
-/-- Nonvanishing under the stated hypotheses: `L.ω₁ ≠ 0`. -/
-private lemma periodPair_ω₁_ne_zero (L : PeriodPair) : L.ω₁ ≠ 0 := by
-  apply_rules [PeriodPair.ω₁_ne_zero]
-
-
-/-- Nonvanishing under the stated hypotheses: `(L.ω₂ / L.ω₁).im ≠ 0`. -/
+/-- The ratio of the two periods of a Mathlib period pair is not real. -/
 private lemma periodPair_im_ω₂_div_ω₁_ne_zero (L : PeriodPair) : (L.ω₂ / L.ω₁).im ≠ 0 := by
   intro him
-  have h1 := periodPair_ω₁_ne_zero L
+  have h1 := L.ω₁_ne_zero
   have hq : L.ω₂ / L.ω₁ = ((L.ω₂ / L.ω₁).re : ℂ) := Complex.ext (by simp) (by simp [him])
   have h2 : L.ω₂ = ((L.ω₂ / L.ω₁).re : ℂ) * L.ω₁ := by
     rw [← hq]; field_simp
@@ -168,10 +177,10 @@ private lemma periodPair_im_ω₂_div_ω₁_ne_zero (L : PeriodPair) : (L.ω₂ 
 @[expose]
 def halfPeriodsOf (L : PeriodPair) : HalfPeriods :=
   if h : 0 < (L.ω₂ / L.ω₁).im then
-    ⟨L.ω₁ / 2, L.ω₂ / 2, by simpa using periodPair_ω₁_ne_zero L, by
+    ⟨L.ω₁ / 2, L.ω₂ / 2, by simpa using L.ω₁_ne_zero, by
       rwa [div_div_div_cancel_right₀ two_ne_zero]⟩
   else
-    ⟨L.ω₁ / 2, -L.ω₂ / 2, by simpa using periodPair_ω₁_ne_zero L, by
+    ⟨L.ω₁ / 2, -L.ω₂ / 2, by simpa using L.ω₁_ne_zero, by
       rw [div_div_div_cancel_right₀ two_ne_zero, neg_div, neg_im]
       have := periodPair_im_ω₂_div_ω₁_ne_zero L
       exact neg_pos.mpr (lt_of_le_of_ne (not_lt.mp h) this)⟩
@@ -186,8 +195,8 @@ def scalePeriodPair (c : ℂ) (hc : c ≠ 0) (L : PeriodPair) : PeriodPair :=
       rw [← h]; simp only [Complex.real_smul]; ring
     simpa [hc] using this⟩
 
-/-- Formula under the stated hypotheses: `z ∈ (scalePeriodPair c hc L).lattice ↔ z / c ∈
-L.lattice`. -/
+/-- A point lies in the lattice scaled by `c ≠ 0` exactly when its quotient by `c` lies in the
+original lattice. -/
 theorem mem_scalePeriodPair_lattice_iff (c : ℂ) (hc : c ≠ 0) (L : PeriodPair) {z : ℂ} :
     z ∈ (scalePeriodPair c hc L).lattice ↔ z / c ∈ L.lattice := by
   simp only [PeriodPair.mem_lattice, scalePeriodPair]
@@ -207,6 +216,10 @@ def scalePeriodPairLatticeEquiv (c : ℂ) (hc : c ≠ 0) (L : PeriodPair) :
 /-- The square lattice with half-periods `1, i`, used to see that `PeriodPair` is nonempty. -/
 @[expose]
 def squareHalfPeriods : HalfPeriods := ⟨1, I, one_ne_zero, by simp⟩
+
+/-- The defining equation of `squareHalfPeriods`. -/
+theorem squareHalfPeriods_def :
+    squareHalfPeriods = ⟨1, I, one_ne_zero, by simp⟩ := rfl
 
 /-- The square lattice supplies a complex period pair. -/
 instance instNonemptyPeriodPair : Nonempty PeriodPair := ⟨squareHalfPeriods.periodPair⟩

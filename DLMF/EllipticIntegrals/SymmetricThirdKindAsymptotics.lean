@@ -8,6 +8,13 @@ module
 public import DLMF.EllipticIntegrals.SymmetricConnection
 public import DLMF.EllipticIntegrals.SymmetricLogarithmicAsymptotics
 public import DLMFMathlib.Analysis.Integral.SquareRootPairRegularization
+import DLMF.EllipticIntegrals.SpecialCases.ThirdKindAndPrincipalValues
+import DLMF.EllipticIntegrals.LegendrePrincipalValue
+import DLMF.EllipticIntegrals.SymmetricPrincipalValue
+import DLMF.EllipticIntegrals.SymmetricLegendreConnection
+import DLMF.EllipticIntegrals.LegendreIdentities
+import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Logarithmic endpoint asymptotics of the third symmetric elliptic integral
@@ -47,11 +54,11 @@ def regularizedThirdKind (x y z p : ℝ) : ℂ :=
 
 /-- The logarithmic singularities cancel to give a regular real integral. -/
 theorem regularizedThirdKind_eq_integral {x y z p : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (hz : 0 < z) (hp : 0 < p) (ha : 0 < ellAsymA x y) :
+    (hz : 0 < z) (hp : 0 < p) (ha : 0 < meanXY x y) :
     regularizedThirdKind x y z p = (3 / 2 : ℂ) *
       ((∫ t in Ioi (0 : ℝ), SquareRootPairRegularization.kernel x y z p t : ℝ) : ℂ) := by
   have hFJ := integrableOn_carlsonRootProduct_inv_of_nonneg hz hx hy
-    (fun h => by dsimp only [ellAsymA] at ha; intro h'; rw [h, h'] at ha; norm_num at ha) hp
+    (fun h => by dsimp only [meanXY] at ha; intro h'; rw [h, h'] at ha; norm_num at ha) hp
   have hF : IntegrableOn (fun t => (carlsonRootProduct x y z t)⁻¹) (Ioi 0) := by
     simpa only [carlsonRootProduct, mul_comm, mul_left_comm, mul_assoc] using hFJ.1
   have hJ : IntegrableOn (fun t =>
@@ -91,26 +98,26 @@ theorem regularizedThirdKind_eq_integral {x y z p : ℝ} (hx : 0 ≤ x) (hy : 0 
 
 /-- A uniform logarithmic bound for the regularized third-kind integral. -/
 theorem norm_regularizedThirdKind_le_uniform {x y z p m P : ℝ}
-    (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 < z) (ha : 0 < ellAsymA x y)
-    (hm : 0 < m) (hmp : m ≤ p) (hpP : p ≤ P) (ham : ellAsymA x y ≤ m / 2) :
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 < z) (ha : 0 < meanXY x y)
+    (hm : 0 < m) (hmp : m ≤ p) (hpP : p ≤ P) (ham : meanXY x y ≤ m / 2) :
     ‖regularizedThirdKind x y z p‖ ≤
-      (3 / (m * √z)) * (ellAsymA x y * Real.log (P / ellAsymA x y)) := by
+      (3 / (m * √z)) * (meanXY x y * Real.log (P / meanXY x y)) := by
   have hp : 0 < p := hm.trans_le hmp
-  have hap : ellAsymA x y < p := by linarith
+  have hap : meanXY x y < p := by linarith
   have hI := SquareRootPairRegularization.integral_kernel_bounds hx hy hz ha hap
   have H := SquareRootPairRegularization.integral_kernel_le_uniform hx hy hz ha hm hmp hpP ham
   rw [regularizedThirdKind_eq_integral hx hy hz hp ha, norm_mul,
     show ‖(3 / 2 : ℂ)‖ = (3 / 2 : ℝ) by norm_num [norm_div],
     Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hI.1]
   calc _ ≤ (3 / 2 : ℝ) * ((2 / (m * √z)) *
-      (ellAsymA x y * Real.log (P / ellAsymA x y))) :=
+      (meanXY x y * Real.log (P / meanXY x y))) :=
         mul_le_mul_of_nonneg_left H (by norm_num)
     _ = _ := by ring
 
 
 /-- The arithmetic mean approaches zero through positive values on the endpoint domain. -/
 theorem tendsto_arithmeticMean_zero_pos :
-    Tendsto (fun q : ℝ × ℝ => ellAsymA q.1 q.2) (𝓝[ellAsymPair] 0) (𝓝[>] 0) := by
+    Tendsto (fun q : ℝ × ℝ => meanXY q.1 q.2) (𝓝[smallPair] 0) (𝓝[>] 0) := by
   apply tendsto_nhdsWithin_iff.mpr
   refine ⟨tendsto_arithmeticMean_zero, ?_⟩
   filter_upwards [self_mem_nhdsWithin] with q hq
@@ -119,16 +126,16 @@ theorem tendsto_arithmeticMean_zero_pos :
 /-- The first-kind remainder has arithmetic-mean logarithmic order. -/
 theorem symmetricEllipticRF_sub_logarithmicTerm_isBigO {z p : ℝ} (hz : 0 < z) (hp : 0 < p) :
     (fun q : ℝ × ℝ => symmetricEllipticRF q.1 q.2 z -
-      ((logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ((ellAsymA q.1 q.2 * Real.log (p / ellAsymA q.1 q.2) : ℝ) : ℂ)) := by
+      ((logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => ((meanXY q.1 q.2 * Real.log (p / meanXY q.1 q.2) : ℝ) : ℂ)) := by
   have hRF : (fun q : ℝ × ℝ => symmetricEllipticRF q.1 q.2 z -
-      ((logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ((ellAsymA q.1 q.2 / z *
+      ((logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => ((meanXY q.1 q.2 / z *
         logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) := by
     simpa only [logarithmicTerm_comparisonParameter] using symmetricEllipticRF_asymp_large_z hz
-  have hcompare : (fun q : ℝ × ℝ => ((ellAsymA q.1 q.2 / z *
-      logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ((ellAsymA q.1 q.2 * Real.log (8 * z / ellAsymA q.1 q.2) : ℝ) : ℂ)) := by
+  have hcompare : (fun q : ℝ × ℝ => ((meanXY q.1 q.2 / z *
+      logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => ((meanXY q.1 q.2 * Real.log (8 * z / meanXY q.1 q.2) : ℝ) : ℂ)) := by
     refine isBigO_iff.mpr ⟨1 / (2 * z * √z), ?_⟩
     filter_upwards [self_mem_nhdsWithin,
       tendsto_arithmeticMean_zero.eventually (eventually_lt_nhds hz)] with q hq hsmall
@@ -137,40 +144,40 @@ theorem symmetricEllipticRF_sub_logarithmicTerm_isBigO {z p : ℝ} (hz : 0 < z) 
     have hslo := (comparisonParameter_bounds hq.1 hq.2.1).1
     have hshi := (comparisonParameter_bounds hq.1 hq.2.1).2
     have hL := logarithmicTerm_nonneg hz hs (hshi.trans hsmall.le)
-    have hlog : 0 ≤ Real.log (8 * z / ellAsymA q.1 q.2) :=
+    have hlog : 0 ≤ Real.log (8 * z / meanXY q.1 q.2) :=
       Real.log_nonneg ((le_div_iff₀ ha).mpr (by linarith))
-    have hratio : 4 * z / comparisonParameter q.1 q.2 ≤ 8 * z / ellAsymA q.1 q.2 := by
+    have hratio : 4 * z / comparisonParameter q.1 q.2 ≤ 8 * z / meanXY q.1 q.2 := by
       apply (div_le_div_iff₀ hs ha).mpr
       nlinarith [mul_le_mul_of_nonneg_left hslo (show 0 ≤ 8 * z by positivity)]
     have hlogle := Real.log_le_log (div_pos (by positivity : 0 < 4 * z) hs) hratio
     rw [Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (mul_nonneg (div_nonneg ha.le hz.le) hL),
       Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg ha.le hlog)]
-    change ellAsymA q.1 q.2 / z * (Real.log (4 * z / comparisonParameter q.1 q.2) /
+    change meanXY q.1 q.2 / z * (Real.log (4 * z / comparisonParameter q.1 q.2) /
       (2 * √z)) ≤ _
-    calc _ ≤ ellAsymA q.1 q.2 / z * (Real.log (8 * z / ellAsymA q.1 q.2) /
+    calc _ ≤ meanXY q.1 q.2 / z * (Real.log (8 * z / meanXY q.1 q.2) /
         (2 * √z)) := mul_le_mul_of_nonneg_left
           (div_le_div_of_nonneg_right hlogle (by positivity)) (by positivity)
       _ = _ := by ring
   have hlog := (Real.isBigO_log_const_div_log_const_div_nhdsGT_zero
     (by positivity : 0 < 8 * z) hp).comp_tendsto tendsto_arithmeticMean_zero_pos
-  have hreal : (fun q : ℝ × ℝ => ellAsymA q.1 q.2 * Real.log (8 * z / ellAsymA q.1 q.2))
-      =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ellAsymA q.1 q.2 * Real.log (p / ellAsymA q.1 q.2)) := by
+  have hreal : (fun q : ℝ × ℝ => meanXY q.1 q.2 * Real.log (8 * z / meanXY q.1 q.2))
+      =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => meanXY q.1 q.2 * Real.log (p / meanXY q.1 q.2)) := by
     simpa only [Function.comp_def] using
-      (isBigO_refl (fun q : ℝ × ℝ => ellAsymA q.1 q.2) (𝓝[ellAsymPair] 0)).mul hlog
+      (isBigO_refl (fun q : ℝ × ℝ => meanXY q.1 q.2) (𝓝[smallPair] 0)).mul hlog
   exact (hRF.trans hcompare).trans
     (Complex.isBigO_ofReal_left.mpr (Complex.isBigO_ofReal_right.mpr hreal))
 
 /-- The regularized third-kind combination has arithmetic-mean logarithmic order. -/
 theorem regularizedThirdKind_isBigO {z p : ℝ} (hz : 0 < z) (hp : 0 < p) :
-    (fun q : ℝ × ℝ => regularizedThirdKind q.1 q.2 z p) =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ((ellAsymA q.1 q.2 * Real.log (p / ellAsymA q.1 q.2) : ℝ) : ℂ)) := by
+    (fun q : ℝ × ℝ => regularizedThirdKind q.1 q.2 z p) =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => ((meanXY q.1 q.2 * Real.log (p / meanXY q.1 q.2) : ℝ) : ℂ)) := by
   refine isBigO_iff.mpr ⟨3 / (p * √z), ?_⟩
   filter_upwards [self_mem_nhdsWithin,
     tendsto_arithmeticMean_zero.eventually (eventually_lt_nhds (half_pos hp))] with q hq hsmall
   have ha := arithmeticMean_pos_of_mem hq
-  have hlog : 0 ≤ Real.log (p / ellAsymA q.1 q.2) :=
+  have hlog : 0 ≤ Real.log (p / meanXY q.1 q.2) :=
     Real.log_nonneg ((le_div_iff₀ ha).mpr (by linarith))
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg ha.le hlog)]
   exact norm_regularizedThirdKind_le_uniform hq.1 hq.2.1 hz ha hp le_rfl le_rfl hsmall.le
@@ -178,7 +185,7 @@ theorem regularizedThirdKind_isBigO {z p : ℝ} (hz : 0 < z) (hp : 0 < p) :
 
 /-- The single-zero-node path lies in the two-node approach domain. -/
 theorem tendsto_zero_pair :
-    Tendsto (fun y : ℝ => ((0 : ℝ), y)) (𝓝[>] 0) (𝓝[ellAsymPair] 0) := by
+    Tendsto (fun y : ℝ => ((0 : ℝ), y)) (𝓝[>] 0) (𝓝[smallPair] 0) := by
   apply tendsto_nhdsWithin_iff.mpr
   constructor
   · have he : ((0 : ℝ), (0 : ℝ)) = (0 : ℝ × ℝ) := by ext <;> simp
@@ -190,7 +197,7 @@ theorem tendsto_zero_pair :
 
 /-- The arithmetic-mean logarithmic remainder along a single-zero-node path. -/
 theorem mean_log_zero_isBigO {p : ℝ} (hp : 0 < p) :
-    (fun y : ℝ => ((ellAsymA 0 y * Real.log (p / ellAsymA 0 y) : ℝ) : ℂ))
+    (fun y : ℝ => ((meanXY 0 y * Real.log (p / meanXY 0 y) : ℝ) : ℂ))
       =O[𝓝[>] 0] (fun y : ℝ => ((y * Real.log y : ℝ) : ℂ)) := by
   have H := ((isBigO_refl (fun y : ℝ => y) (𝓝[>] (0 : ℝ))).mul
     (Real.isBigO_log_const_div_log_nhdsGT_zero (by positivity : 0 < 2 * p))).const_mul_left
@@ -199,7 +206,7 @@ theorem mean_log_zero_isBigO {p : ℝ} (hp : 0 < p) :
   apply Complex.isBigO_ofReal_right.mpr
   apply H.congr_left
   intro y
-  simp only [ellAsymA, zero_add]
+  simp only [meanXY, zero_add]
   have he : p / (y / 2) = 2 * p / y := by rw [div_div_eq_mul_div]; ring
   rw [he]
   ring
@@ -208,7 +215,7 @@ theorem mean_log_zero_isBigO {p : ℝ} (hp : 0 < p) :
 theorem logarithmicTerm_zero (y z : ℝ) :
     logarithmicTerm z (comparisonParameter 0 y) = Real.log (16 * z / y) / (2 * √z) := by
   rw [logarithmicTerm_comparisonParameter]
-  simp only [ellAsymA, ellAsymG, zero_add, zero_mul, Real.sqrt_zero, add_zero]
+  simp only [meanXY, geometricMeanXY, zero_add, zero_mul, Real.sqrt_zero, add_zero]
   rw [div_div_eq_mul_div]
   congr 2
   ring
@@ -240,7 +247,7 @@ theorem regularizedThirdKind_zero_isBigO_of_tendsto {z p : ℝ} {P : ℝ → ℝ
     (fun y : ℝ => regularizedThirdKind 0 y z (P y)) =O[𝓝[>] 0]
       (fun y : ℝ => ((y * Real.log y : ℝ) : ℂ)) := by
   have H : (fun y : ℝ => regularizedThirdKind 0 y z (P y)) =O[𝓝[>] 0]
-      (fun y : ℝ => ((ellAsymA 0 y * Real.log (2 * p / ellAsymA 0 y) : ℝ) : ℂ)) := by
+      (fun y : ℝ => ((meanXY 0 y * Real.log (2 * p / meanXY 0 y) : ℝ) : ℂ)) := by
     refine isBigO_iff.mpr ⟨3 / ((p / 2) * √z), ?_⟩
     filter_upwards [self_mem_nhdsWithin,
       hP.eventually (eventually_gt_nhds (half_lt_self hp)),
@@ -248,9 +255,9 @@ theorem regularizedThirdKind_zero_isBigO_of_tendsto {z p : ℝ} {P : ℝ → ℝ
       Filter.Eventually.filter_mono nhdsWithin_le_nhds (eventually_lt_nhds (half_pos hp))]
       with y hy hlo hhi hsmall
     have hy0 : 0 < y := hy
-    have ha : 0 < ellAsymA 0 y := by simp only [ellAsymA, zero_add]; positivity
-    have ham : ellAsymA 0 y ≤ (p / 2) / 2 := by simp only [ellAsymA, zero_add]; linarith
-    have hlog : 0 ≤ Real.log (2 * p / ellAsymA 0 y) :=
+    have ha : 0 < meanXY 0 y := by simp only [meanXY, zero_add]; positivity
+    have ham : meanXY 0 y ≤ (p / 2) / 2 := by simp only [meanXY, zero_add]; linarith
+    have hlog : 0 ≤ Real.log (2 * p / meanXY 0 y) :=
       Real.log_nonneg ((le_div_iff₀ ha).mpr (by linarith))
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg ha.le hlog)]
     exact norm_regularizedThirdKind_le_uniform le_rfl hy.le hz ha (half_pos hp)
@@ -404,10 +411,10 @@ end SymmetricThirdKindEndpoint
 theorem symmetricEllipticRJ_asymp_small_xy {z p : ℝ} (hz : 0 < z) (hp : 0 < p) :
     (fun q : ℝ × ℝ => symmetricEllipticRJ q.1 q.2 z p -
         ((3 / (2 * √z * p) : ℝ) : ℂ) *
-          (((Real.log (8 * z / (ellAsymA q.1 q.2 + ellAsymG q.1 q.2)) : ℝ) : ℂ) -
-            2 * symmetricEllipticRC 1 (p / z : ℝ))) =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ((3 / (2 * √z * p) * ((ellAsymA q.1 q.2 / z + ellAsymA q.1 q.2 / p) *
-        Real.log (p / ellAsymA q.1 q.2)) : ℝ) : ℂ)) := by
+          (((Real.log (8 * z / (meanXY q.1 q.2 + geometricMeanXY q.1 q.2)) : ℝ) : ℂ) -
+            2 * symmetricEllipticRC 1 (p / z : ℝ))) =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => ((3 / (2 * √z * p) * ((meanXY q.1 q.2 / z + meanXY q.1 q.2 / p) *
+        Real.log (p / meanXY q.1 q.2)) : ℝ) : ℂ)) := by
   have hRF := SymmetricThirdKindEndpoint.symmetricEllipticRF_sub_logarithmicTerm_isBigO hz hp
   have hRJ := SymmetricThirdKindEndpoint.regularizedThirdKind_isBigO hz hp
   let D : ℝ := 3 / (2 * √z * p) * (1 / z + 1 / p)
@@ -456,50 +463,50 @@ theorem symmetricEllipticRJ_zero_asymptotic {z p : ℝ} (hz : 0 < z) (hp : p ≠
 @[dlmf 19.27.E7]
 theorem symmetricEllipticRD_asymp_large_z {z : ℝ} (hz : 0 < z) :
     (fun q : ℝ × ℝ => symmetricEllipticRD q.1 q.2 z - ((3 / (2 * z ^ (3 / 2 : ℝ)) *
-        (Real.log (8 * z / (ellAsymA q.1 q.2 + ellAsymG q.1 q.2)) - 2) : ℝ) : ℂ))
-      =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ((ellAsymA q.1 q.2 / z * (3 / (2 * z ^ (3 / 2 : ℝ)) *
-        (Real.log (8 * z / (ellAsymA q.1 q.2 + ellAsymG q.1 q.2)) - 2)) : ℝ) : ℂ)) := by
+        (Real.log (8 * z / (meanXY q.1 q.2 + geometricMeanXY q.1 q.2)) - 2) : ℝ) : ℂ))
+      =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => ((meanXY q.1 q.2 / z * (3 / (2 * z ^ (3 / 2 : ℝ)) *
+        (Real.log (8 * z / (meanXY q.1 q.2 + geometricMeanXY q.1 q.2)) - 2)) : ℝ) : ℂ)) := by
   have hpower : z ^ (3 / 2 : ℝ) = z * √z := by
     rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hz,
       Real.rpow_one, Real.sqrt_eq_rpow]
   have hRC : symmetricEllipticRC 1 1 = 1 := by
     simpa using symmetricEllipticRC_special.1 1 one_mem_slitPlane
-  have hloglim : Tendsto (fun q : ℝ × ℝ => Real.log (z / ellAsymA q.1 q.2))
-      (𝓝[ellAsymPair] 0) atTop := by
+  have hloglim : Tendsto (fun q : ℝ × ℝ => Real.log (z / meanXY q.1 q.2))
+      (𝓝[smallPair] 0) atTop := by
     have HI : Tendsto (fun a : ℝ => a⁻¹) (𝓝[>] 0) atTop := tendsto_inv_nhdsGT_zero
     simpa only [Function.comp_def, div_eq_mul_inv] using Real.tendsto_log_atTop.comp
       ((HI.const_mul_atTop hz).comp SymmetricThirdKindEndpoint.tendsto_arithmeticMean_zero_pos)
   have hcompare : (fun q : ℝ × ℝ => ((3 / (2 * √z * z) *
-      ((ellAsymA q.1 q.2 / z + ellAsymA q.1 q.2 / z) *
-        Real.log (z / ellAsymA q.1 q.2)) : ℝ) : ℂ)) =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ((ellAsymA q.1 q.2 / z * (3 / (2 * z ^ (3 / 2 : ℝ)) *
-        (Real.log (8 * z / (ellAsymA q.1 q.2 + ellAsymG q.1 q.2)) - 2)) : ℝ) : ℂ)) := by
+      ((meanXY q.1 q.2 / z + meanXY q.1 q.2 / z) *
+        Real.log (z / meanXY q.1 q.2)) : ℝ) : ℂ)) =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => ((meanXY q.1 q.2 / z * (3 / (2 * z ^ (3 / 2 : ℝ)) *
+        (Real.log (8 * z / (meanXY q.1 q.2 + geometricMeanXY q.1 q.2)) - 2)) : ℝ) : ℂ)) := by
     refine isBigO_iff.mpr ⟨4, ?_⟩
     filter_upwards [self_mem_nhdsWithin, hloglim.eventually (eventually_ge_atTop 4)] with q hq h4
     have ha := SymmetricLogarithmicEndpoint.arithmeticMean_pos_of_mem hq
-    have hg : 0 ≤ ellAsymG q.1 q.2 := Real.sqrt_nonneg _
-    have hga : ellAsymG q.1 q.2 ≤ ellAsymA q.1 q.2 := by
+    have hg : 0 ≤ geometricMeanXY q.1 q.2 := Real.sqrt_nonneg _
+    have hga : geometricMeanXY q.1 q.2 ≤ meanXY q.1 q.2 := by
       have H := (SymmetricLogarithmicEndpoint.comparisonParameter_bounds hq.1 hq.2.1).2
       dsimp only [SymmetricLogarithmicEndpoint.comparisonParameter] at H
       linarith
-    have has : 0 < ellAsymA q.1 q.2 + ellAsymG q.1 q.2 := by linarith
-    have hratio : z / ellAsymA q.1 q.2 ≤
-        8 * z / (ellAsymA q.1 q.2 + ellAsymG q.1 q.2) := by
+    have has : 0 < meanXY q.1 q.2 + geometricMeanXY q.1 q.2 := by linarith
+    have hratio : z / meanXY q.1 q.2 ≤
+        8 * z / (meanXY q.1 q.2 + geometricMeanXY q.1 q.2) := by
       apply (div_le_div_iff₀ ha has).mpr
       nlinarith [mul_le_mul_of_nonneg_left hga hz.le, mul_pos hz ha]
     have hL := Real.log_le_log (div_pos hz ha) hratio
-    have hrem : 0 ≤ Real.log (8 * z / (ellAsymA q.1 q.2 + ellAsymG q.1 q.2)) - 2 := by
+    have hrem : 0 ≤ Real.log (8 * z / (meanXY q.1 q.2 + geometricMeanXY q.1 q.2)) - 2 := by
       linarith
-    have hdom : Real.log (z / ellAsymA q.1 q.2) ≤
-        2 * (Real.log (8 * z / (ellAsymA q.1 q.2 + ellAsymG q.1 q.2)) - 2) := by linarith
+    have hdom : Real.log (z / meanXY q.1 q.2) ≤
+        2 * (Real.log (8 * z / (meanXY q.1 q.2 + geometricMeanXY q.1 q.2)) - 2) := by linarith
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity),
       Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     calc
-      _ = 2 * (ellAsymA q.1 q.2 / z * (3 / (2 * z ^ (3 / 2 : ℝ)))) *
-          Real.log (z / ellAsymA q.1 q.2) := by rw [hpower]; ring
-      _ ≤ 2 * (ellAsymA q.1 q.2 / z * (3 / (2 * z ^ (3 / 2 : ℝ)))) *
-          (2 * (Real.log (8 * z / (ellAsymA q.1 q.2 + ellAsymG q.1 q.2)) - 2)) :=
+      _ = 2 * (meanXY q.1 q.2 / z * (3 / (2 * z ^ (3 / 2 : ℝ)))) *
+          Real.log (z / meanXY q.1 q.2) := by rw [hpower]; ring
+      _ ≤ 2 * (meanXY q.1 q.2 / z * (3 / (2 * z ^ (3 / 2 : ℝ)))) *
+          (2 * (Real.log (8 * z / (meanXY q.1 q.2 + geometricMeanXY q.1 q.2)) - 2)) :=
         mul_le_mul_of_nonneg_left hdom (by positivity)
       _ = _ := by ring
   have H := (symmetricEllipticRJ_asymp_small_xy hz hz).trans hcompare

@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.Appell.Basic.EulerBranches
-public import Dirichlet.Beta.Complex.Integral
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Dirichlet.Beta.Complex.Integral
 
 /-!
 # Dirichlet's integral on Euler's triangle

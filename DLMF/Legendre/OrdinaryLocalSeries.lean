@@ -5,12 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Recurrences
-public import DLMF.Hypergeometric.ConnectionFormulas
+public import DLMF.Legendre.Basic.Functions
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 import DLMF.Legendre.Associated.QuadraticFerrers
 import DLMF.Hypergeometric.LogarithmicEndpoint
-import TauCeti.Analysis.Complex.SlitPlane
-import Mathlib.Tactic
+import DLMF.Hypergeometric.QuadraticConnections
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Ordinary Legendre series at zero and at the logarithmic endpoint
@@ -33,7 +37,7 @@ namespace DLMF.Legendre
 
 /-- The even/odd zero-centered expansion of the Legendre function for every complex degree.
 Gamma quotients are interpreted as products of entire reciprocal Gamma values.
-Temme (8.15)–(8.17), synopsis TEM-08-03. -/
+Temme (8.15)–(8.17). -/
 theorem legendreP_eq_even_add_odd_hypergeometric (ν : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
     legendreP ν z =
       (Real.sqrt π : ℂ) / (Gamma ((1 - ν) / 2) * Gamma (1 + ν / 2)) *
@@ -71,7 +75,7 @@ theorem legendreP_eq_even_add_odd_hypergeometric (ν : ℂ) {z : ℂ} (hz : ‖z
   ring
 
 /-- The ordinary complex derivative at zero, including all exceptional Gamma parameters.
-Temme (8.17), synopsis TEM-08-03. -/
+Temme (8.17). -/
 theorem deriv_legendreP_zero (ν : ℂ) :
     deriv (legendreP ν) 0 =
       -2 * (Real.sqrt π : ℂ) / (Gamma (-ν / 2) * Gamma ((ν + 1) / 2)) := by
@@ -98,7 +102,7 @@ theorem deriv_legendreP_zero (ν : ℂ) :
 
 /-- The full logarithmic endpoint expansion for every nonintegral complex degree.
 The whole slit disk `|1+z|<2`, `1+z∈slitPlane` is included.
-Temme (8.18)–(8.23), synopsis TEM-08-03. -/
+Temme (8.18)–(8.23). -/
 theorem hasSum_legendreP_logarithmic_endpoint {ν z : ℂ}
     (hν : ∀ k : ℤ, ν ≠ k) (hz : ‖1 + z‖ < 2) (hcut : 1 + z ∈ slitPlane) :
     HasSum (fun n : ℕ =>

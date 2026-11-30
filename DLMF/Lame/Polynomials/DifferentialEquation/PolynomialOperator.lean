@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.JacobiIdentities
-public import DLMF.JacobiElliptic.Derivatives
-public import DLMF.Lame.Polynomials.Basis
+public import DLMF.Lame.Polynomials.Basic
+import DLMF.Lame.Polynomials.Basis
+import DLMF.JacobiElliptic.Derivatives.ThetaWronskians
+import DLMF.JacobiElliptic.ElementaryIdentities
+import DLMF.JacobiElliptic.ModulusInversion
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Polynomial operators for Lamé solutions
@@ -39,6 +42,12 @@ open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 def lameSnOperator (k h lam M N : ℂ) (G : ℂ[X]) (s : ℂ) : ℂ :=
   (1 - s ^ 2) * (1 - k ^ 2 * s ^ 2) * (derivative (derivative G)).eval s -
     s * M * (derivative G).eval s + (N + h - lam * k ^ 2 * s ^ 2) * G.eval s
+
+/-- The defining formula of `lameSnOperator`. -/
+theorem lameSnOperator_def (k h lam M N : ℂ) (G : ℂ[X]) (s : ℂ) :
+    lameSnOperator k h lam M N G s =
+      (1 - s ^ 2) * (1 - k ^ 2 * s ^ 2) * (derivative (derivative G)).eval s -
+        s * M * (derivative G).eval s + (N + h - lam * k ^ 2 * s ^ 2) * G.eval s := rfl
 
 /-- Evaluated Chebyshev identities used for the operator. -/
 private lemma chebyshevT_eval_identities (j : ℤ) (s : ℂ) :

@@ -5,11 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Struve.Lommel
-public import DLMF.Bessel.Schlafli
-public import DLMF.ErrorFunctions.AnalyticProperties
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import DLMF.Struve.Poisson
+public import DLMF.Struve.Basic.AngerWeber
+public import DLMF.Core.Basic
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Bessel.Schlafli
+import DLMF.Struve.Poisson
+import DLMF.Bessel.BesselIntegral
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+import Mathlib.Topology.Algebra.Module.Cardinality
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Anger and Weber functions: integrals, equations and series (DLMF §11.10)
@@ -26,6 +35,7 @@ functions.
 
 ## Main results
 
+* `angerJ_int`: `𝐉_n(z) = J_n(z)` at integer order (DLMF 11.10.29).
 * `angerA_integral`: the integral representation DLMF 11.10.4.
 * `integral_sinPow_mul_cos`, `integral_sinPow_mul_sin`: the sine-power moments
   `∫₀^π sinⁿθ cos νθ dθ` and `∫₀^π sinⁿθ sin νθ dθ`.
@@ -43,7 +53,7 @@ The series `S₁`, `S₂` use reciprocal Gamma factors, so they are entire in `�
 
 public noncomputable section
 
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
+open Complex Filter Set MeasureTheory Asymptotics DLMF
 
 open scoped Real Topology Nat
 
@@ -51,11 +61,12 @@ open DLMF.Core
 
 namespace DLMF.Struve
 
-open DLMF.Bessel DLMF.Confluent
+open DLMF.Bessel
 
-/-- At integer order the Anger function is Bessel's `J_n` (DLMF 11.10.29). This is stronger than
-`angerJ_int_aux`, which also assumes `z ∈ ℂ \ (-∞, 0]`. -/
-lemma angerJ_int_aux' (n : ℤ) {z : ℂ} :
+/-- At integer order the Anger function is Bessel's function: `𝐉_n(z) = J_n(z)` for every
+`n ∈ ℤ` and every complex `z` (DLMF 11.10.29), from Bessel's integral for `J_n`. -/
+@[dlmf 11.10.E29]
+theorem angerJ_int (n : ℤ) (z : ℂ) :
     angerJ n z = besselJ n z := by
   rw [besselJ_int_eq_integral_cos, angerJ]
   congr 1
@@ -65,16 +76,11 @@ lemma angerJ_int_aux' (n : ℤ) {z : ℂ} :
   rw [← cos_neg, ofReal_sin]
   ring_nf
 
-/-- At integer order the Anger function is Bessel's `J_n` (DLMF 11.10.29). -/
-lemma angerJ_int_aux (n : ℤ) {z : ℂ} (_hz : z ∈ slitPlane) :
-    angerJ n z = besselJ n z :=
-  angerJ_int_aux' n
-
 /-- In a punctured neighbourhood of any complex number there are no integers. -/
 theorem eventually_nhdsNE_not_int (ν : ℂ) : ∀ᶠ μ : ℂ in 𝓝[≠] ν, ∀ k : ℤ, μ ≠ k := by
   by_cases h : ∃ k : ℤ, ν = k
   · obtain ⟨n, rfl⟩ := h
-    filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds (n:ℂ) (by norm_num : (0:ℝ) < 1/2)),
+    filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds (n:ℂ) (by norm_num : (0:ℝ) < 1 / 2)),
       self_mem_nhdsWithin] with μ h1 h2
     exact DLMF.Bessel.not_int_of_mem_ball h1 h2
   · have ho : IsOpen (Set.range ((↑) : ℤ → ℂ))ᶜ :=
@@ -84,13 +90,13 @@ theorem eventually_nhdsNE_not_int (ν : ℂ) : ∀ᶠ μ : ℂ in 𝓝[≠] ν, 
     exact hμ ⟨k, hk.symm⟩
 
 /-- `sin(πν) ≠ 0` at nonintegral `ν`. -/
-theorem sin_pi_mul_ne_zero_of_not_int {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) : sin (π*ν) ≠ 0 :=
+theorem sin_pi_mul_ne_zero_of_not_int {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) : sin (π * ν) ≠ 0 :=
   _root_.sin_pi_mul_ne_zero (Complex.mem_integerComplement_of_forall hν)
 
 /-- Associated Anger–Weber function at nonintegral order. -/
 @[expose]
 def angerARegular (ν z : ℂ) : ℂ :=
-  (angerJ ν z-besselJ ν z)/sin (π*ν)
+  (angerJ ν z - besselJ ν z) / sin (π * ν)
 
 /-- Continuation in order supplies removable values at integral orders. -/
 @[expose,
@@ -123,15 +129,15 @@ theorem angerA_order_limit (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     have hg : DifferentiableAt ℂ g n :=
       (angerJ_entire_order z n).sub
         (DLMF.Bessel.differentiable_besselJ_order (slitPlane_ne_zero hz) n)
-    have hs : HasDerivAt (fun μ : ℂ => sin (π*μ)) (cos (π*n)*π) n := by
+    have hs : HasDerivAt (fun μ : ℂ => sin (π * μ)) (cos (π * n) * π) n := by
       simpa using ((hasDerivAt_id (n:ℂ)).const_mul (π:ℂ)).csin
-    have hsn : sin (π*(n:ℂ)) = 0 := by rw [mul_comm]; exact sin_int_mul_pi n
-    have hgn : g n = 0 := by simp only [g, angerJ_int_aux n hz, sub_self]
-    have hcn : cos (π*(n:ℂ))*π ≠ 0 := by
+    have hsn : sin (π * (n:ℂ)) = 0 := by rw [mul_comm]; exact sin_int_mul_pi n
+    have hgn : g n = 0 := by simp only [g, angerJ_int n, sub_self]
+    have hcn : cos (π * (n:ℂ)) * π ≠ 0 := by
       refine mul_ne_zero (fun h0 => ?_) pi_complex_ne_zero
-      have := sin_sq_add_cos_sq (π*(n:ℂ))
+      have := sin_sq_add_cos_sq (π * (n:ℂ))
       rw [hsn, h0] at this; norm_num at this
-    refine ⟨deriv g n/(cos (π*n)*π), ?_⟩
+    refine ⟨deriv g n / (cos (π * n) * π), ?_⟩
     have h1 := hasDerivAt_iff_tendsto_slope.1 hg.hasDerivAt
     have h2 := hasDerivAt_iff_tendsto_slope.1 hs
     refine (h1.div h2 hcn).congr' ?_
@@ -182,7 +188,7 @@ theorem angerARegular_eq_integral {μ : ℂ} (hμ : ∀ n : ℤ, μ ≠ n) {w : 
 t)/π) 0 (angerA ν z)`. -/
 @[dlmf 11.10.E4]
 theorem angerA_integral (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
-    HasIntegralAtTop (fun t : ℝ => exp (-ν*t-z*Real.sinh t)/π) 0 (angerA ν z) := by
+    HasIntegralAtTop (fun t : ℝ => exp (-ν * t - z * Real.sinh t) / π) 0 (angerA ν z) := by
   have hzs : z ∈ slitPlane := Or.inl hz
   set R : ℂ → ℂ := fun μ => ∫ t in Ioi (0:ℝ), exp (-(z * Real.sinh t) - μ * t) with hR
   have hRc : Continuous R := (differentiable_schlafli_order hz).continuous
@@ -205,7 +211,7 @@ theorem angerA_integral (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
 
 /-- Boundary extension of the defining integral. -/
 theorem angerA_boundary_integral {ν z : ℂ} (hν : 0 < ν.re) (hz : z.re = 0) (hz0 : z ≠ 0) :
-    HasIntegralAtTop (fun t : ℝ => exp (-ν*t-z*Real.sinh t)/π) 0 (angerA ν z) := by
+    HasIntegralAtTop (fun t : ℝ => exp (-ν * t - z * Real.sinh t) / π) 0 (angerA ν z) := by
   have hzim : z.im ≠ 0 := fun h => hz0 (Complex.ext hz h)
   have hzs : z ∈ slitPlane := Or.inr hzim
   have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
@@ -244,7 +250,7 @@ theorem angerA_boundary_integral {ν z : ℂ} (hν : 0 < ν.re) (hz : z.re = 0) 
 
 /-- The coefficients of the regularized `₁F₂(1; a, b; ·)` series. -/
 lemma regularized1F2_one_coeff (a b : ℂ) (n : ℕ) :
-    regularizedHGFunCoeff {1} {a,b} n = 1/(Gamma (n+a)*Gamma (n+b)) := by
+    regularizedHGFunCoeff {1} {a,b} n = 1 / (Gamma (n + a) * Gamma (n + b)) := by
   simp only [regularizedHGFunCoeff, Multiset.map_singleton, Multiset.prod_singleton,
     Multiset.insert_eq_cons, Multiset.map_cons, Multiset.prod_cons]
   rw [show (ascPochhammer ℂ n).eval 1=(n.factorial:ℂ) by simp,
@@ -254,8 +260,8 @@ lemma regularized1F2_one_coeff (a b : ℂ) (n : ℕ) :
 /-- The series `∑ (-1)^k (z/2)^{2k} / (Γ(k+a) Γ(k+b))` sums to the regularized
 `₁F₂(1; a, b; -z²/4)`. -/
 theorem hasSum_regularized1F2_one (a b z : ℂ) :
-    HasSum (fun k : ℕ => (-1)^k*(z/2)^(2*k)/(Gamma (k+a)*Gamma (k+b)))
-      (regularizedHGFun {1} {a,b} (-z^2/4)) := by
+    HasSum (fun k : ℕ => (-1) ^ k * (z / 2) ^ (2 * k) / (Gamma (k + a) * Gamma (k + b)))
+      (regularizedHGFun {1} {a,b} (-z ^ 2 / 4)) := by
   have hr : (regularizedHGFunSeries {1} {a,b}).radius=⊤ :=
     radius_regularizedHGFunSeries_eq_top (by simp)
   have hp : HasFPowerSeriesOnBall (regularizedHGFun {1} {a,b})
@@ -264,24 +270,24 @@ theorem hasSum_regularized1F2_one (a b z : ℂ) :
       (regularizedHGFunSeries {1} {a,b}) 0 ⊤
     rw [← hr]
     exact (regularizedHGFunSeries {1} {a,b}).hasFPowerSeriesOnBall (by rw [hr]; simp)
-  have hs := hp.hasSum_mul_pow (by simp : (-z^2/4) ∈ Metric.eball (0:ℂ) ⊤)
+  have hs := hp.hasSum_mul_pow (by simp : (-z ^ 2 / 4) ∈ Metric.eball (0:ℂ) ⊤)
   refine hs.congr_fun fun n => ?_
-  rw [regularized1F2_one_coeff, show (-z^2/4)=-((z/2)^2) by ring]
-  rw [neg_pow ((z/2)^2), ← pow_mul]
+  rw [regularized1F2_one_coeff, show (-z ^ 2 / 4)=-((z / 2) ^ 2) by ring]
+  rw [neg_pow ((z / 2) ^ 2), ← pow_mul]
   ring
 
 /-- The even entire Anger series with reciprocal-Gamma factors `Γ(k+ν/2+1)⁻¹ Γ(k-ν/2+1)⁻¹`. -/
 @[expose,
   dlmf 11.10.E10]
 def angerS1 (ν z : ℂ) : ℂ :=
-  ∑' k : ℕ, (-1)^k*(z/2)^(2*k)/(Gamma (k+ν/2+1)*Gamma (k-ν/2+1))
+  ∑' k : ℕ, (-1) ^ k * (z / 2) ^ (2 * k) / (Gamma (k + ν / 2 + 1) * Gamma (k - ν / 2 + 1))
 
 /-- The series with terms `(fun k : ℕ => (-1)^k*(z/2)^(2*k)/(Gamma (k+ν/2+1)*Gamma (k-ν/2+1)))`
 converges to `(angerS1 ν z)`. -/
 @[dlmf 11.10.E10]
 theorem hasSum_angerS1 (ν z : ℂ) :
     HasSum (fun k : ℕ => (-1)^k*(z/2)^(2*k)/(Gamma (k+ν/2+1)*Gamma (k-ν/2+1))) (angerS1 ν z) := by
-  have h := hasSum_regularized1F2_one (ν/2+1) (-ν/2+1) z
+  have h := hasSum_regularized1F2_one (ν / 2 + 1) (-ν / 2 + 1) z
   simp only [← add_assoc, ← sub_eq_add_neg, neg_div] at h
   exact h.summable.hasSum
 
@@ -297,7 +303,7 @@ def angerS2 (ν z : ℂ) : ℂ :=
 theorem hasSum_angerS2 (ν z : ℂ) :
     HasSum (fun k : ℕ => (-1)^k*(z/2)^(2*k+1)/(Gamma (k+ν/2+3/2)*Gamma (k-ν/2+3/2)))
         (angerS2 ν z) := by
-  have h := (hasSum_regularized1F2_one (ν/2+3/2) (-ν/2+3/2) z).mul_left (z/2)
+  have h := (hasSum_regularized1F2_one (ν / 2 + 3 / 2) (-ν / 2 + 3 / 2) z).mul_left (z / 2)
   simp only [← add_assoc, ← sub_eq_add_neg, neg_div] at h
   refine (h.congr_fun fun k => ?_).summable.hasSum
   simp only [pow_succ]
@@ -306,26 +312,26 @@ theorem hasSum_angerS2 (ν z : ℂ) :
 /-- Two integrations by parts for the sine-power moments `∫₀^π sinⁿθ g(θ) dθ` of a solution of
 `g'' = -ν² g`. -/
 theorem sinPow_moment_recurrence (ν : ℂ) {g g1 : ℝ → ℂ} (hg : ∀ θ, HasDerivAt g (g1 θ) θ)
-    (hg1 : ∀ θ, HasDerivAt g1 (-ν^2 * g θ) θ) (m : ℕ) :
-    (((m:ℂ)+2)^2 - ν^2) * (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^(m+2) * g θ) =
-      ((m:ℂ)+2)*((m:ℂ)+1) * ∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^m * g θ := by
+    (hg1 : ∀ θ, HasDerivAt g1 (-ν ^ 2 * g θ) θ) (m : ℕ) :
+    (((m:ℂ) + 2) ^ 2 - ν ^ 2) * (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) ^ (m + 2) * g θ) =
+      ((m:ℂ) + 2) * ((m:ℂ) + 1) * ∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) ^ m * g θ := by
   have hgc : Continuous g := continuous_iff_continuousAt.2 fun θ => (hg θ).continuousAt
-  set Φ : ℝ → ℂ := fun θ => (Real.sin θ:ℂ)^(m+2) * g1 θ -
-    ((m:ℂ)+2) * (Real.sin θ:ℂ)^(m+1) * (Real.cos θ:ℂ) * g θ
-  set Φ' : ℝ → ℂ := fun θ => (((m:ℂ)+2)^2 - ν^2) * ((Real.sin θ:ℂ)^(m+2) * g θ) -
-    ((m:ℂ)+2)*((m:ℂ)+1) * ((Real.sin θ:ℂ)^m * g θ)
+  set Φ : ℝ → ℂ := fun θ => (Real.sin θ:ℂ) ^ (m + 2) * g1 θ -
+    ((m:ℂ) + 2) * (Real.sin θ:ℂ) ^ (m + 1) * (Real.cos θ:ℂ) * g θ
+  set Φ' : ℝ → ℂ := fun θ => (((m:ℂ) + 2) ^ 2 - ν ^ 2) * ((Real.sin θ:ℂ) ^ (m + 2) * g θ) -
+    ((m:ℂ) + 2) * ((m:ℂ) + 1) * ((Real.sin θ:ℂ) ^ m * g θ)
   have hd : ∀ θ, HasDerivAt Φ (Φ' θ) θ := by
     intro θ
     have hs := (Real.hasDerivAt_sin θ).ofReal_comp
     have hc := (Real.hasDerivAt_cos θ).ofReal_comp
-    have h := ((hs.pow (m+2)).mul (hg1 θ)).sub
-      ((((hs.pow (m+1)).const_mul ((m:ℂ)+2)).mul hc).mul (hg θ))
+    have h := ((hs.pow (m + 2)).mul (hg1 θ)).sub
+      ((((hs.pow (m + 1)).const_mul ((m:ℂ) + 2)).mul hc).mul (hg θ))
     convert h using 1
-    have hpy : (Real.sin θ:ℂ)^2 + (Real.cos θ:ℂ)^2 = 1 := by
+    have hpy : (Real.sin θ:ℂ) ^ 2 + (Real.cos θ:ℂ) ^ 2 = 1 := by
       exact_mod_cast Real.sin_sq_add_cos_sq θ
     simp only [Φ', Pi.mul_apply, Pi.pow_apply, ofReal_neg, Nat.cast_add,
-      Nat.cast_ofNat, Nat.cast_one, show m+2-1 = m+1 by omega, show m+1-1 = m by omega]
-    linear_combination (((m:ℂ)+2)*((m:ℂ)+1)) * (Real.sin θ:ℂ)^m * g θ * hpy
+      Nat.cast_ofNat, Nat.cast_one, show m + 2 - 1 = m + 1 by omega, show m + 1 - 1 = m by omega]
+    linear_combination (((m:ℂ) + 2) * ((m:ℂ) + 1)) * (Real.sin θ:ℂ) ^ m * g θ * hpy
   have hΦ' : Continuous Φ' := by
     have := hgc; simp only [Φ']; fun_prop
   have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hd θ)
@@ -334,11 +340,11 @@ theorem sinPow_moment_recurrence (ν : ℂ) {g g1 : ℝ → ℂ} (hg : ∀ θ, H
   have hΦ0 : Φ 0 = 0 := by simp [Φ]
   rw [hΦπ, hΦ0, sub_zero] at hint
   simp only [Φ'] at hint
-  have i1 : IntervalIntegrable (fun θ : ℝ => (((m:ℂ)+2)^2 - ν^2) *
-      ((Real.sin θ:ℂ)^(m+2) * g θ)) volume 0 π := by
+  have i1 : IntervalIntegrable (fun θ : ℝ => (((m:ℂ) + 2) ^ 2 - ν ^ 2) *
+      ((Real.sin θ:ℂ) ^ (m + 2) * g θ)) volume 0 π := by
     apply Continuous.intervalIntegrable; fun_prop
-  have i2 : IntervalIntegrable (fun θ : ℝ => ((m:ℂ)+2)*((m:ℂ)+1) *
-      ((Real.sin θ:ℂ)^m * g θ)) volume 0 π := by
+  have i2 : IntervalIntegrable (fun θ : ℝ => ((m:ℂ) + 2) * ((m:ℂ) + 1) *
+      ((Real.sin θ:ℂ) ^ m * g θ)) volume 0 π := by
     apply Continuous.intervalIntegrable; fun_prop
   rw [intervalIntegral.integral_sub i1 i2, intervalIntegral.integral_const_mul,
       intervalIntegral.integral_const_mul] at hint
@@ -346,11 +352,11 @@ theorem sinPow_moment_recurrence (ν : ℂ) {g g1 : ℝ → ℂ} (hg : ∀ θ, H
 
 /-- The first sine moment `(1-ν²) ∫₀^π sin θ g(θ) dθ = g(π) + g(0)` for `g'' = -ν² g`. -/
 theorem sinPow_moment_one (ν : ℂ) {g g1 : ℝ → ℂ} (hg : ∀ θ, HasDerivAt g (g1 θ) θ)
-    (hg1 : ∀ θ, HasDerivAt g1 (-ν^2 * g θ) θ) :
-    (1 - ν^2) * (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) * g θ) = g π + g 0 := by
+    (hg1 : ∀ θ, HasDerivAt g1 (-ν ^ 2 * g θ) θ) :
+    (1 - ν ^ 2) * (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) * g θ) = g π + g 0 := by
   have hgc : Continuous g := continuous_iff_continuousAt.2 fun θ => (hg θ).continuousAt
   set Φ : ℝ → ℂ := fun θ => (Real.sin θ:ℂ) * g1 θ - (Real.cos θ:ℂ) * g θ
-  have hd : ∀ θ, HasDerivAt Φ ((1 - ν^2) * ((Real.sin θ:ℂ) * g θ)) θ := by
+  have hd : ∀ θ, HasDerivAt Φ ((1 - ν ^ 2) * ((Real.sin θ:ℂ) * g θ)) θ := by
     intro θ
     have hs := (Real.hasDerivAt_sin θ).ofReal_comp
     have hc := (Real.hasDerivAt_cos θ).ofReal_comp
@@ -367,18 +373,18 @@ theorem sinPow_moment_one (ν : ℂ) {g g1 : ℝ → ℂ} (hg : ∀ θ, HasDeriv
 /-- The closed form of the sine-power moments, without the trigonometric factor. -/
 @[expose]
 noncomputable def sinPowR (ν : ℂ) (n : ℕ) : ℂ :=
-  π * n ! / 2^n * ((Gamma (1+((n:ℂ)+ν)/2))⁻¹ * (Gamma (1+((n:ℂ)-ν)/2))⁻¹)
+  π * n ! / 2 ^ n * ((Gamma (1 + ((n:ℂ) + ν) / 2))⁻¹ * (Gamma (1 + ((n:ℂ) - ν) / 2))⁻¹)
 
 /-- Identity under the stated parameter and domain assumptions: `(((m:ℂ)+2)^2 - ν^2) * sinPowR ν
 (m+2) = ((m:ℂ)+2)*((m:ℂ)+1) * sinPowR ν m`. -/
 theorem sinPowR_recurrence (ν : ℂ) (m : ℕ) :
-    (((m:ℂ)+2)^2 - ν^2) * sinPowR ν (m+2) = ((m:ℂ)+2)*((m:ℂ)+1) * sinPowR ν m := by
+    (((m:ℂ) + 2) ^ 2 - ν ^ 2) * sinPowR ν (m + 2) = ((m:ℂ) + 2) * ((m:ℂ) + 1) * sinPowR ν m := by
   simp only [sinPowR]
-  set A : ℂ := 1+((m:ℂ)+ν)/2
-  set B : ℂ := 1+((m:ℂ)-ν)/2
-  have hA : (1+(((m+2:ℕ):ℂ)+ν)/2) = A+1 := by simp only [A]; push_cast; ring
-  have hB : (1+(((m+2:ℕ):ℂ)-ν)/2) = B+1 := by simp only [B]; push_cast; ring
-  have hAB : ((m:ℂ)+2)^2 - ν^2 = 4*A*B := by simp only [A, B]; ring
+  set A : ℂ := 1 + ((m:ℂ) + ν) / 2
+  set B : ℂ := 1 + ((m:ℂ) - ν) / 2
+  have hA : (1 + (((m + 2:ℕ):ℂ) + ν) / 2) = A + 1 := by simp only [A]; push_cast; ring
+  have hB : (1 + (((m + 2:ℕ):ℂ) - ν) / 2) = B + 1 := by simp only [B]; push_cast; ring
+  have hAB : ((m:ℂ) + 2) ^ 2 - ν ^ 2 = 4 * A * B := by simp only [A, B]; ring
   rw [hA, hB, hAB]
   have e1 := Complex.div_Gamma_add_one A
   have e2 := Complex.div_Gamma_add_one B
@@ -390,57 +396,57 @@ theorem sinPowR_recurrence (ν : ℂ) (m : ℕ) :
 
 /-- Nonvanishing under the stated hypotheses: `((m:ℂ))^2 - ν^2 ≠ 0`. -/
 theorem sq_sub_ne_zero_of_not_int {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) (m : ℕ) :
-    ((m:ℂ))^2 - ν^2 ≠ 0 := by
+    ((m:ℂ)) ^ 2 - ν ^ 2 ≠ 0 := by
   intro h
-  have : ((m:ℂ) - ν) * ((m:ℂ)+ν) = 0 := by linear_combination h
+  have : ((m:ℂ) - ν) * ((m:ℂ) + ν) = 0 := by linear_combination h
   rcases mul_eq_zero.1 this with h1 | h1
   · exact hν m (by push_cast; linear_combination -h1)
   · exact hν (-m) (by push_cast; linear_combination h1)
 
 /-- Sine-power moments from the two base cases, for nonintegral `ν`. -/
 theorem sinPow_moment_eq_of_base {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) {g g1 : ℝ → ℂ}
-    (hg : ∀ θ, HasDerivAt g (g1 θ) θ) (hg1 : ∀ θ, HasDerivAt g1 (-ν^2 * g θ) θ) (T : ℂ)
+    (hg : ∀ θ, HasDerivAt g (g1 θ) θ) (hg1 : ∀ θ, HasDerivAt g1 (-ν ^ 2 * g θ) θ) (T : ℂ)
     (h0 : (∫ θ : ℝ in 0..π, g θ) = T * sinPowR ν 0)
     (h1 : (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) * g θ) = T * sinPowR ν 1) (n : ℕ) :
-    (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^n * g θ) = T * sinPowR ν n := by
-  suffices H : ∀ n, (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^n * g θ) = T * sinPowR ν n ∧
-      (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^(n+1) * g θ) = T * sinPowR ν (n+1) from (H n).1
+    (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) ^ n * g θ) = T * sinPowR ν n := by
+  suffices H : ∀ n, (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) ^ n * g θ) = T * sinPowR ν n ∧
+      (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) ^ (n + 1) * g θ) = T * sinPowR ν (n + 1) from (H n).1
   intro n
   induction n with
   | zero => exact ⟨by simpa using h0, by simpa using h1⟩
   | succ m ih =>
     refine ⟨ih.2, ?_⟩
-    have hne := sq_sub_ne_zero_of_not_int hν (m+2)
+    have hne := sq_sub_ne_zero_of_not_int hν (m + 2)
     have hr := sinPow_moment_recurrence ν hg hg1 m
     have hR := sinPowR_recurrence ν m
     push_cast at hne
     apply mul_left_cancel₀ hne
-    rw [show m+1+1 = m+2 by ring, hr, ih.1]
+    rw [show m + 1 + 1 = m + 2 by ring, hr, ih.1]
     linear_combination -T * hR
 
 /-- The zeroth moment `-ν² ∫₀^π g = g'(π) - g'(0)` for `g'' = -ν² g`. -/
 theorem sinPow_moment_zero (ν : ℂ) {g g1 : ℝ → ℂ} (hg : ∀ θ, HasDerivAt g (g1 θ) θ)
-    (hg1 : ∀ θ, HasDerivAt g1 (-ν^2 * g θ) θ) :
-    -ν^2 * (∫ θ : ℝ in 0..π, g θ) = g1 π - g1 0 := by
+    (hg1 : ∀ θ, HasDerivAt g1 (-ν ^ 2 * g θ) θ) :
+    -ν ^ 2 * (∫ θ : ℝ in 0..π, g θ) = g1 π - g1 0 := by
   have hgc : Continuous g := continuous_iff_continuousAt.2 fun θ => (hg θ).continuousAt
   have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hg1 θ)
-    ((by fun_prop : Continuous fun θ : ℝ => -ν^2 * g θ).intervalIntegrable 0 π)
+    ((by fun_prop : Continuous fun θ : ℝ => -ν ^ 2 * g θ).intervalIntegrable 0 π)
   rw [intervalIntegral.integral_const_mul] at hint
   exact hint
 
 /-- Nonvanishing under the stated hypotheses: `∀ n : ℤ, ν/2 ≠ n`. -/
-theorem not_int_half {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) : ∀ n : ℤ, ν/2 ≠ n := by
+theorem not_int_half {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) : ∀ n : ℤ, ν / 2 ≠ n := by
   intro n h
-  exact hν (2*n) (by push_cast; linear_combination 2*h)
+  exact hν (2 * n) (by push_cast; linear_combination 2 * h)
 
 /-- Nonvanishing under the stated hypotheses: `∀ n : ℤ, (1+ν)/2 ≠ n`. -/
-theorem not_int_half_add {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) : ∀ n : ℤ, (1+ν)/2 ≠ n := by
+theorem not_int_half_add {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) : ∀ n : ℤ, (1 + ν) / 2 ≠ n := by
   intro n h
-  exact hν (2*n-1) (by push_cast; linear_combination 2*h)
+  exact hν (2 * n - 1) (by push_cast; linear_combination 2 * h)
 
 /-- `1/(Γ(1+x)Γ(1-x)) = sin(πx)/(πx)` off the integers. -/
 theorem recip_Gamma_one_add_mul_recip_Gamma_one_sub {x : ℂ} (hx : ∀ n : ℤ, x ≠ n) :
-    (Gamma (1+x))⁻¹ * (Gamma (1-x))⁻¹ = sin (π*x)/(π*x) := by
+    (Gamma (1 + x))⁻¹ * (Gamma (1 - x))⁻¹ = sin (π * x) / (π * x) := by
   have hx0 : x ≠ 0 := by simpa using hx 0
   have hs := sin_pi_mul_ne_zero_of_not_int hx
   have hπ : (π:ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
@@ -449,21 +455,21 @@ theorem recip_Gamma_one_add_mul_recip_Gamma_one_sub {x : ℂ} (hx : ∀ n : ℤ,
   field_simp
 
 /-- Identity under the stated parameter and domain assumptions: `sinPowR ν 0 = 2*sin (π*ν/2)/ν`. -/
-theorem sinPowR_zero {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) : sinPowR ν 0 = 2*sin (π*ν/2)/ν := by
+theorem sinPowR_zero {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) : sinPowR ν 0 = 2 * sin (π * ν / 2) / ν := by
   have h := recip_Gamma_one_add_mul_recip_Gamma_one_sub (not_int_half hν)
   have hν0 : ν ≠ 0 := by simpa using hν 0
   simp only [sinPowR, Nat.cast_zero, zero_add, zero_sub, Nat.factorial_zero, pow_zero,
     Nat.cast_one, div_one, mul_one]
-  rw [show 1 + -ν/2 = 1 - ν/2 by ring, h, show π*(ν/2) = π*ν/2 by ring]
+  rw [show 1 + -ν / 2 = 1 - ν / 2 by ring, h, show π * (ν / 2) = π * ν / 2 by ring]
   have hπ : (π:ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
   field_simp
 
 /-- Identity under the stated parameter and domain assumptions: `sinPowR ν 1 = 2*cos
 (π*ν/2)/(1-ν^2)`. -/
 theorem sinPowR_one {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) :
-    sinPowR ν 1 = 2*cos (π*ν/2)/(1-ν^2) := by
+    sinPowR ν 1 = 2 * cos (π * ν / 2) / (1 - ν ^ 2) := by
   have hy := not_int_half_add hν
-  set y := (1+ν)/2 with hydef
+  set y := (1 + ν) / 2 with hydef
   have hy0 : y ≠ 0 := fun h => hy 0 (by rw [h]; simp)
   have hy1 : 1 - y ≠ 0 := by
     intro h; exact hy 1 (by push_cast; linear_combination -h)
@@ -471,22 +477,22 @@ theorem sinPowR_one {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) :
   have hπ : (π:ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
   have hne := sq_sub_ne_zero_of_not_int hν 1
   simp only [Nat.cast_one, one_pow] at hne
-  have hsy : sin (π*y) = cos (π*ν/2) := by
-    rw [show π*y = π*ν/2 + π/2 by simp only [y]; ring, Complex.sin_add_pi_div_two]
+  have hsy : sin (π * y) = cos (π * ν / 2) := by
+    rw [show π * y = π * ν / 2 + π / 2 by simp only [y]; ring, Complex.sin_add_pi_div_two]
   simp only [sinPowR, Nat.cast_one, Nat.factorial_one, pow_one]
   rw [show 1+(1+ν)/2 = y+1 by simp only [y]; ring, show 1+(1-ν)/2 = (1-y)+1 by simp only [y]; ring,
-    Complex.Gamma_add_one y hy0, Complex.Gamma_add_one (1-y) hy1]
+    Complex.Gamma_add_one y hy0, Complex.Gamma_add_one (1 - y) hy1]
   have hG := Complex.Gamma_mul_Gamma_one_sub y
   rw [← hsy]
-  have hΓ : Gamma y * Gamma (1-y) ≠ 0 := by rw [hG]; exact div_ne_zero hπ hs
+  have hΓ : Gamma y * Gamma (1 - y) ≠ 0 := by rw [hG]; exact div_ne_zero hπ hs
   have hΓ1 : Gamma y ≠ 0 := left_ne_zero_of_mul hΓ
-  have hΓ2 : Gamma (1-y) ≠ 0 := right_ne_zero_of_mul hΓ
-  have hyy : 1 - ν^2 = 4*y*(1-y) := by simp only [y]; ring
+  have hΓ2 : Gamma (1 - y) ≠ 0 := right_ne_zero_of_mul hΓ
+  have hyy : 1 - ν ^ 2 = 4 * y * (1 - y) := by simp only [y]; ring
   rw [hyy]
-  have : (Gamma y)⁻¹ * (Gamma (1-y))⁻¹ = sin (π*y)/π := by
+  have : (Gamma y)⁻¹ * (Gamma (1 - y))⁻¹ = sin (π * y) / π := by
     rw [← mul_inv, hG]; field_simp
   rw [mul_inv, mul_inv, show (π:ℂ)*1/2*((y)⁻¹*(Gamma y)⁻¹*((1-y)⁻¹*(Gamma (1-y))⁻¹)) =
-    π/2*(y⁻¹*(1-y)⁻¹)*((Gamma y)⁻¹*(Gamma (1-y))⁻¹) by ring, this]
+    π / 2 * (y⁻¹ * (1 - y)⁻¹) * ((Gamma y)⁻¹ * (Gamma (1 - y))⁻¹) by ring, this]
   field_simp
   norm_num
 
@@ -502,33 +508,33 @@ theorem continuous_sinPowR (n : ℕ) : Continuous fun ν => sinPowR ν n := by
   have hG := Complex.differentiable_one_div_Gamma.continuous
   simp only [sinPowR]
   exact continuous_const.mul ((hG.comp (by fun_prop : Continuous fun ν:ℂ => 1+((n:ℂ)+ν)/2)).mul
-    (hG.comp (by fun_prop : Continuous fun ν:ℂ => 1+((n:ℂ)-ν)/2)))
+    (hG.comp (by fun_prop : Continuous fun ν:ℂ => 1 + ((n:ℂ) - ν) / 2)))
 
 /-- At `θ`, the function `(fun t : ℝ => cos (ν*t))` has derivative `(-ν * sin (ν*θ))`. -/
 theorem hasDerivAt_cos_mul_ofReal (ν : ℂ) (θ : ℝ) :
-    HasDerivAt (fun t : ℝ => cos (ν*t)) (-ν * sin (ν*θ)) θ := by
-  have := ((Complex.hasDerivAt_cos (ν*θ)).comp (θ:ℂ)
+    HasDerivAt (fun t : ℝ => cos (ν * t)) (-ν * sin (ν * θ)) θ := by
+  have := ((Complex.hasDerivAt_cos (ν * θ)).comp (θ:ℂ)
       ((hasDerivAt_id (θ:ℂ)).const_mul ν)).comp_ofReal
   convert this using 1; simp; ring
 
 /-- At `θ`, the function `(fun t : ℝ => sin (ν*t))` has derivative `(ν * cos (ν*θ))`. -/
 theorem hasDerivAt_sin_mul_ofReal (ν : ℂ) (θ : ℝ) :
-    HasDerivAt (fun t : ℝ => sin (ν*t)) (ν * cos (ν*θ)) θ := by
-  have := ((Complex.hasDerivAt_sin (ν*θ)).comp (θ:ℂ)
+    HasDerivAt (fun t : ℝ => sin (ν * t)) (ν * cos (ν * θ)) θ := by
+  have := ((Complex.hasDerivAt_sin (ν * θ)).comp (θ:ℂ)
       ((hasDerivAt_id (θ:ℂ)).const_mul ν)).comp_ofReal
   convert this using 1; simp; ring
 
 /-- **Sine-power cosine moments**:
 `∫₀^π sinⁿθ cos νθ dθ = π cos(πν/2) n! / (2ⁿ Γ(1+(n+ν)/2) Γ(1+(n-ν)/2))` for every complex `ν`. -/
 theorem integral_sinPow_mul_cos (ν : ℂ) (n : ℕ) :
-    (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^n * cos (ν*θ)) = cos (π*ν/2) * sinPowR ν n := by
+    (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) ^ n * cos (ν * θ)) = cos (π * ν / 2) * sinPowR ν n := by
   refine eq_of_continuous_of_not_int (f := fun ν => ∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^n * cos (ν*θ))
-    (g := fun ν => cos (π*ν/2) * sinPowR ν n)
+    (g := fun ν => cos (π * ν / 2) * sinPowR ν n)
     (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (by fun_prop) _ _)
     ((by fun_prop : Continuous fun ν:ℂ => cos (π*ν/2)).mul (continuous_sinPowR n)) (fun ν hν => ?_)
         ν
   have hg := hasDerivAt_cos_mul_ofReal ν
-  have hg1 : ∀ θ:ℝ, HasDerivAt (fun t:ℝ => -ν * sin (ν*t)) (-ν^2 * cos (ν*θ)) θ := fun θ => by
+  have hg1 : ∀ θ:ℝ, HasDerivAt (fun t:ℝ => -ν * sin (ν * t)) (-ν ^ 2 * cos (ν * θ)) θ := fun θ => by
     convert (hasDerivAt_sin_mul_ofReal ν θ).const_mul (-ν) using 1; ring
   have hν0 : ν ≠ 0 := by simpa using hν 0
   have hne := sq_sub_ne_zero_of_not_int hν 1
@@ -537,29 +543,29 @@ theorem integral_sinPow_mul_cos (ν : ℂ) (n : ℕ) :
   · have h0 := sinPow_moment_zero ν hg hg1
     rw [sinPowR_zero hν]
     simp only [ofReal_zero, mul_zero, sin_zero, sub_zero] at h0
-    have : sin (ν*π) = 2*sin (π*ν/2)*cos (π*ν/2) := by
-      rw [show ν*(π:ℂ) = 2*(π*ν/2) by ring, Complex.sin_two_mul]
+    have : sin (ν * π) = 2 * sin (π * ν / 2) * cos (π * ν / 2) := by
+      rw [show ν * (π:ℂ) = 2 * (π * ν / 2) by ring, Complex.sin_two_mul]
     apply mul_left_cancel₀ (neg_ne_zero.2 (pow_ne_zero 2 hν0))
     rw [h0, this]; field_simp
   · have h1 := sinPow_moment_one ν hg hg1
     rw [sinPowR_one hν]
     simp only [ofReal_zero, mul_zero, cos_zero] at h1
-    have : cos (ν*π) = 2*cos (π*ν/2)^2 - 1 := by
-      rw [show ν*(π:ℂ) = 2*(π*ν/2) by ring, Complex.cos_two_mul]
+    have : cos (ν * π) = 2 * cos (π * ν / 2) ^ 2 - 1 := by
+      rw [show ν * (π:ℂ) = 2 * (π * ν / 2) by ring, Complex.cos_two_mul]
     apply mul_left_cancel₀ hne
     rw [h1, this]; field_simp; ring
 
 /-- **Sine-power sine moments**:
 `∫₀^π sinⁿθ sin νθ dθ = π sin(πν/2) n! / (2ⁿ Γ(1+(n+ν)/2) Γ(1+(n-ν)/2))` for every complex `ν`. -/
 theorem integral_sinPow_mul_sin (ν : ℂ) (n : ℕ) :
-    (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^n * sin (ν*θ)) = sin (π*ν/2) * sinPowR ν n := by
+    (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) ^ n * sin (ν * θ)) = sin (π * ν / 2) * sinPowR ν n := by
   refine eq_of_continuous_of_not_int (f := fun ν => ∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^n * sin (ν*θ))
-    (g := fun ν => sin (π*ν/2) * sinPowR ν n)
+    (g := fun ν => sin (π * ν / 2) * sinPowR ν n)
     (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (by fun_prop) _ _)
     ((by fun_prop : Continuous fun ν:ℂ => sin (π*ν/2)).mul (continuous_sinPowR n)) (fun ν hν => ?_)
         ν
   have hg := hasDerivAt_sin_mul_ofReal ν
-  have hg1 : ∀ θ:ℝ, HasDerivAt (fun t:ℝ => ν * cos (ν*t)) (-ν^2 * sin (ν*θ)) θ := fun θ => by
+  have hg1 : ∀ θ:ℝ, HasDerivAt (fun t:ℝ => ν * cos (ν * t)) (-ν ^ 2 * sin (ν * θ)) θ := fun θ => by
     convert (hasDerivAt_cos_mul_ofReal ν θ).const_mul ν using 1; ring
   have hν0 : ν ≠ 0 := by simpa using hν 0
   have hne := sq_sub_ne_zero_of_not_int hν 1
@@ -568,17 +574,17 @@ theorem integral_sinPow_mul_sin (ν : ℂ) (n : ℕ) :
   · have h0 := sinPow_moment_zero ν hg hg1
     rw [sinPowR_zero hν]
     simp only [ofReal_zero, mul_zero, cos_zero, mul_one] at h0
-    have : cos (ν*π) = 1 - 2*sin (π*ν/2)^2 := by
+    have : cos (ν * π) = 1 - 2 * sin (π * ν / 2) ^ 2 := by
       rw [show ν*(π:ℂ) = 2*(π*ν/2) by ring, Complex.cos_two_mul, ← Complex.sin_sq_add_cos_sq
-                                        (π*ν/2)]
+                                        (π * ν / 2)]
       ring
     apply mul_left_cancel₀ (neg_ne_zero.2 (pow_ne_zero 2 hν0))
     rw [h0, this]; field_simp; ring
   · have h1 := sinPow_moment_one ν hg hg1
     rw [sinPowR_one hν]
     simp only [ofReal_zero, mul_zero, sin_zero, add_zero] at h1
-    have : sin (ν*π) = 2*sin (π*ν/2)*cos (π*ν/2) := by
-      rw [show ν*(π:ℂ) = 2*(π*ν/2) by ring, Complex.sin_two_mul]
+    have : sin (ν * π) = 2 * sin (π * ν / 2) * cos (π * ν / 2) := by
+      rw [show ν * (π:ℂ) = 2 * (π * ν / 2) by ring, Complex.sin_two_mul]
     apply mul_left_cancel₀ hne
     rw [h1, this]; field_simp
 
@@ -586,15 +592,15 @@ theorem integral_sinPow_mul_sin (ν : ℂ) (n : ℕ) :
 function. -/
 theorem hasSum_integral_sinPow {g : ℝ → ℂ} (hg : Continuous g) (c : ℕ → ℂ)
     (hc : Summable fun k => ‖c k‖) (p : ℕ → ℕ) (f : ℝ → ℂ)
-    (hf : ∀ θ : ℝ, HasSum (fun k => c k * (Real.sin θ:ℂ)^(p k)) (f θ)) :
-    HasSum (fun k => c k * ∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^(p k) * g θ)
+    (hf : ∀ θ : ℝ, HasSum (fun k => c k * (Real.sin θ:ℂ) ^ (p k)) (f θ)) :
+    HasSum (fun k => c k * ∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) ^ (p k) * g θ)
       (∫ θ : ℝ in 0..π, g θ * f θ) := by
   obtain ⟨C, hC⟩ := (isCompact_uIcc (a := (0:ℝ)) (b := π)).exists_bound_of_continuousOn
     hg.continuousOn
   simp_rw [← intervalIntegral.integral_const_mul]
   refine intervalIntegral.hasSum_integral_of_dominated_convergence
     (fun k _ => ‖c k‖ * C) (fun k => ?_) (fun k => ?_) ?_ ?_ ?_
-  · exact (by fun_prop : Continuous fun θ : ℝ => c k * ((Real.sin θ:ℂ)^(p k) * g θ)
+  · exact (by fun_prop : Continuous fun θ : ℝ => c k * ((Real.sin θ:ℂ) ^ (p k) * g θ)
       ).aestronglyMeasurable
   · refine Eventually.of_forall fun θ hθ => ?_
     rw [norm_mul, norm_mul, norm_pow, Complex.norm_real]
@@ -615,63 +621,63 @@ theorem hasSum_integral_sinPow {g : ℝ → ℂ} (hg : Continuous g) (c : ℕ �
 
 /-- Summability of even exponential coefficients. -/
 theorem summable_norm_even_div_factorial (z : ℂ) :
-    Summable fun k : ℕ => ‖z‖^(2*k) / ((2*k)! : ℝ) := by
+    Summable fun k : ℕ => ‖z‖^(2 * k) / ((2 * k)! : ℝ) := by
   have h := Real.summable_pow_div_factorial ‖z‖
-  exact h.comp_injective (i := fun k : ℕ => 2*k) (fun a b h => by simp only at h; omega)
+  exact h.comp_injective (i := fun k : ℕ => 2 * k) (fun a b h => by simp only at h; omega)
 
 /-- `∫₀^π g(θ) cos(z sin θ) dθ` from sine-power moments of the form `T · sinPowR ν n`. -/
 theorem integral_mul_cos_mul_sin {ν T : ℂ} {g : ℝ → ℂ} (hg : Continuous g)
-    (hmom : ∀ n : ℕ, (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^n * g θ) = T * sinPowR ν n) (z : ℂ) :
-    (∫ θ : ℝ in 0..π, g θ * cos (z*Real.sin θ)) = π * T * angerS1 ν z := by
-  set c : ℕ → ℂ := fun k => (-1)^k * z^(2*k) / ((2*k)! : ℂ)
+    (hmom : ∀ n : ℕ, (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) ^ n * g θ) = T * sinPowR ν n) (z : ℂ) :
+    (∫ θ : ℝ in 0..π, g θ * cos (z * Real.sin θ)) = π * T * angerS1 ν z := by
+  set c : ℕ → ℂ := fun k => (-1) ^ k * z ^ (2 * k) / ((2 * k)! : ℂ)
   have hc : Summable fun k => ‖c k‖ := by
     refine (summable_norm_even_div_factorial z).congr fun k => ?_
     simp [c, norm_pow]
-  have hS := hasSum_integral_sinPow hg c hc (fun k => 2*k) (fun θ => cos (z*Real.sin θ))
+  have hS := hasSum_integral_sinPow hg c hc (fun k => 2 * k) (fun θ => cos (z * Real.sin θ))
     (fun θ => by
-      refine (Complex.hasSum_cos (z*Real.sin θ)).congr_fun fun k => ?_
+      refine (Complex.hasSum_cos (z * Real.sin θ)).congr_fun fun k => ?_
       simp only [c]; ring)
   simp_rw [hmom] at hS
   refine hS.unique ?_
-  refine ((hasSum_angerS1 ν z).mul_left (π*T)).congr_fun fun k => ?_
-  have hf : (((2*k)! : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+  refine ((hasSum_angerS1 ν z).mul_left (π * T)).congr_fun fun k => ?_
+  have hf : (((2 * k)! : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   simp only [c, sinPowR]
-  rw [show 1+(((2*k:ℕ):ℂ)+ν)/2 = (k:ℂ)+ν/2+1 by push_cast; ring,
-    show 1+(((2*k:ℕ):ℂ)-ν)/2 = (k:ℂ)-ν/2+1 by push_cast; ring, div_pow]
+  rw [show 1 + (((2 * k:ℕ):ℂ) + ν) / 2 = (k:ℂ) + ν / 2 + 1 by push_cast; ring,
+    show 1 + (((2 * k:ℕ):ℂ) - ν) / 2 = (k:ℂ) - ν / 2 + 1 by push_cast; ring, div_pow]
   field_simp
 
 /-- `∫₀^π g(θ) sin(z sin θ) dθ` from sine-power moments of the form `T · sinPowR ν n`. -/
 theorem integral_mul_sin_mul_sin {ν T : ℂ} {g : ℝ → ℂ} (hg : Continuous g)
-    (hmom : ∀ n : ℕ, (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ)^n * g θ) = T * sinPowR ν n) (z : ℂ) :
-    (∫ θ : ℝ in 0..π, g θ * sin (z*Real.sin θ)) = π * T * angerS2 ν z := by
-  set c : ℕ → ℂ := fun k => (-1)^k * z^(2*k+1) / ((2*k+1)! : ℂ)
+    (hmom : ∀ n : ℕ, (∫ θ : ℝ in 0..π, (Real.sin θ:ℂ) ^ n * g θ) = T * sinPowR ν n) (z : ℂ) :
+    (∫ θ : ℝ in 0..π, g θ * sin (z * Real.sin θ)) = π * T * angerS2 ν z := by
+  set c : ℕ → ℂ := fun k => (-1) ^ k * z ^ (2 * k + 1) / ((2 * k + 1)! : ℂ)
   have hc : Summable fun k => ‖c k‖ := by
     refine (summable_norm_odd_div_factorial z).congr fun k => ?_
     simp [c, norm_pow]
-  have hS := hasSum_integral_sinPow hg c hc (fun k => 2*k+1) (fun θ => sin (z*Real.sin θ))
+  have hS := hasSum_integral_sinPow hg c hc (fun k => 2 * k + 1) (fun θ => sin (z * Real.sin θ))
     (fun θ => by
-      refine (Complex.hasSum_sin (z*Real.sin θ)).congr_fun fun k => ?_
+      refine (Complex.hasSum_sin (z * Real.sin θ)).congr_fun fun k => ?_
       simp only [c]; ring)
   simp_rw [hmom] at hS
   refine hS.unique ?_
-  refine ((hasSum_angerS2 ν z).mul_left (π*T)).congr_fun fun k => ?_
-  have hf : (((2*k+1)! : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+  refine ((hasSum_angerS2 ν z).mul_left (π * T)).congr_fun fun k => ?_
+  have hf : (((2 * k + 1)! : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   simp only [c, sinPowR]
-  rw [show 1+(((2*k+1:ℕ):ℂ)+ν)/2 = (k:ℂ)+ν/2+3/2 by push_cast; ring,
-    show 1+(((2*k+1:ℕ):ℂ)-ν)/2 = (k:ℂ)-ν/2+3/2 by push_cast; ring, div_pow]
+  rw [show 1 + (((2 * k + 1:ℕ):ℂ) + ν) / 2 = (k:ℂ) + ν / 2 + 3 / 2 by push_cast; ring,
+    show 1 + (((2 * k + 1:ℕ):ℂ) - ν) / 2 = (k:ℂ) - ν / 2 + 3 / 2 by push_cast; ring, div_pow]
   field_simp
 
 /-- Identity under the stated parameter and domain assumptions: `angerJ ν z = cos (π*ν/2)*angerS1
 ν z+sin (π*ν/2)*angerS2 ν z`. -/
 @[dlmf 11.10.E8]
 theorem angerJ_series (ν z : ℂ) :
-    angerJ ν z = cos (π*ν/2)*angerS1 ν z+sin (π*ν/2)*angerS2 ν z := by
+    angerJ ν z = cos (π * ν / 2) * angerS1 ν z + sin (π * ν / 2) * angerS2 ν z := by
   have h1 := integral_mul_cos_mul_sin (by fun_prop) (integral_sinPow_mul_cos ν) z
   have h2 := integral_mul_sin_mul_sin (by fun_prop) (integral_sinPow_mul_sin ν) z
   have hπ : (π:ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
-  have hsplit : (∫ θ : ℝ in 0..π, cos (ν*θ-z*Real.sin θ)) =
-      (∫ θ : ℝ in 0..π, cos (ν*θ) * cos (z*Real.sin θ)) +
-        ∫ θ : ℝ in 0..π, sin (ν*θ) * sin (z*Real.sin θ) := by
+  have hsplit : (∫ θ : ℝ in 0..π, cos (ν * θ - z * Real.sin θ)) =
+      (∫ θ : ℝ in 0..π, cos (ν * θ) * cos (z * Real.sin θ)) +
+        ∫ θ : ℝ in 0..π, sin (ν * θ) * sin (z * Real.sin θ) := by
     rw [← intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _)
       (Continuous.intervalIntegrable (by fun_prop) _ _)]
     exact intervalIntegral.integral_congr fun θ _ => by simp only [Complex.cos_sub]
@@ -682,13 +688,13 @@ theorem angerJ_series (ν z : ℂ) :
 ν z-cos (π*ν/2)*angerS2 ν z`. -/
 @[dlmf 11.10.E9]
 theorem weberE_series (ν z : ℂ) :
-    weberE ν z = sin (π*ν/2)*angerS1 ν z-cos (π*ν/2)*angerS2 ν z := by
+    weberE ν z = sin (π * ν / 2) * angerS1 ν z - cos (π * ν / 2) * angerS2 ν z := by
   have h1 := integral_mul_cos_mul_sin (by fun_prop) (integral_sinPow_mul_sin ν) z
   have h2 := integral_mul_sin_mul_sin (by fun_prop) (integral_sinPow_mul_cos ν) z
   have hπ : (π:ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
-  have hsplit : (∫ θ : ℝ in 0..π, sin (ν*θ-z*Real.sin θ)) =
-      (∫ θ : ℝ in 0..π, sin (ν*θ) * cos (z*Real.sin θ)) -
-        ∫ θ : ℝ in 0..π, cos (ν*θ) * sin (z*Real.sin θ) := by
+  have hsplit : (∫ θ : ℝ in 0..π, sin (ν * θ - z * Real.sin θ)) =
+      (∫ θ : ℝ in 0..π, sin (ν * θ) * cos (z * Real.sin θ)) -
+        ∫ θ : ℝ in 0..π, cos (ν * θ) * sin (z * Real.sin θ) := by
     rw [← intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
       (Continuous.intervalIntegrable (by fun_prop) _ _)]
     exact intervalIntegral.integral_congr fun θ _ => by simp only [Complex.sin_sub]
@@ -699,10 +705,10 @@ theorem weberE_series (ν z : ℂ) :
 (π*ν)*angerA ν z`. -/
 @[dlmf 11.10.E15]
 theorem anger_bessel (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
-    angerJ ν z = besselJ ν z+sin (π*ν)*angerA ν z := by
+    angerJ ν z = besselJ ν z + sin (π * ν) * angerA ν z := by
   by_cases h : ∃ k : ℤ, ν = k
   · obtain ⟨n, rfl⟩ := h
-    rw [mul_comm (π:ℂ), sin_int_mul_pi, zero_mul, add_zero, angerJ_int_aux n hz]
+    rw [mul_comm (π:ℂ), sin_int_mul_pi, zero_mul, add_zero, angerJ_int n _]
   · push Not at h
     rw [angerA_regular (fun n => h n) hz, angerARegular]
     field_simp [sin_pi_mul_ne_zero_of_not_int (fun n => h n)]
@@ -712,13 +718,13 @@ theorem anger_bessel (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
 (π*ν)*angerA ν z-angerA (-ν) z`. -/
 @[dlmf 11.10.E16]
 theorem weber_bessel (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
-    weberE ν z = -besselY ν z-cos (π*ν)*angerA ν z-angerA (-ν) z := by
+    weberE ν z = -besselY ν z - cos (π * ν) * angerA ν z - angerA (-ν) z := by
   refine Complex.eq_of_continuousAt_of_integerComplement
     (f := fun μ => weberE μ z)
-    (g := fun μ => -besselY μ z-cos (π*μ)*angerA μ z-angerA (-μ) z)
+    (g := fun μ => -besselY μ z - cos (π * μ) * angerA μ z - angerA (-μ) z)
     ((weberE_entire_order z) ν).continuousAt ?_ ?_
   · refine ((DLMF.Bessel.continuousAt_besselY_order id continuous_id ν hz).neg.sub
-      ((by fun_prop : Continuous fun μ : ℂ => cos (π*μ)).continuousAt.mul
+      ((by fun_prop : Continuous fun μ : ℂ => cos (π * μ)).continuousAt.mul
         (continuousAt_angerA_order ν hz))).sub ?_
     exact (continuousAt_angerA_order (-ν) hz).comp (f := fun μ : ℂ => -μ) continuousAt_id.neg
   · intro c hc
@@ -733,15 +739,15 @@ theorem weber_bessel (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
 
 /-- `angerS1` as a regularized `₁F₂`. -/
 lemma angerS1_eq_regularized (ν z : ℂ) :
-    angerS1 ν z = regularizedHGFun {1} {ν/2+1, -ν/2+1} (-z^2/4) :=
+    angerS1 ν z = regularizedHGFun {1} {ν / 2 + 1, -ν / 2 + 1} (-z ^ 2 / 4) :=
   (hasSum_angerS1 ν z).unique (by
-    convert hasSum_regularized1F2_one (ν/2+1) (-ν/2+1) z using 3; ring_nf)
+    convert hasSum_regularized1F2_one (ν / 2 + 1) (-ν / 2 + 1) z using 3; ring_nf)
 
 /-- `angerS2` as a regularized `₁F₂`. -/
 lemma angerS2_eq_regularized (ν z : ℂ) :
-    angerS2 ν z = z/2 * regularizedHGFun {1} {ν/2+3/2, -ν/2+3/2} (-z^2/4) :=
+    angerS2 ν z = z / 2 * regularizedHGFun {1} {ν / 2 + 3 / 2, -ν / 2 + 3 / 2} (-z ^ 2 / 4) :=
   (hasSum_angerS2 ν z).unique (by
-    convert (hasSum_regularized1F2_one (ν/2+3/2) (-ν/2+3/2) z).mul_left (z/2) using 1
+    convert (hasSum_regularized1F2_one (ν / 2 + 3 / 2) (-ν / 2 + 3 / 2) z).mul_left (z / 2) using 1
     funext k; ring_nf)
 
 end DLMF.Struve

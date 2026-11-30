@@ -5,8 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.QuarterPeriods
-public import Carlson.Elliptic.Addition
+public import DLMF.Elliptic.ThetaAGM
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.JacobiElliptic.QuarterPeriods
+import Carlson.Elliptic.Addition
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMF.Theta.Identities.Transformations
+import DLMF.JacobiElliptic.Basic.ThetaShifts
 
 /-!
 # Inversion between the elliptic modulus and lattice parameter
@@ -65,7 +72,11 @@ open Set
 @[expose]
 noncomputable def jacobiThetaTwoReducedQ (q : ℝ) : ℝ := ∑' n : ℤ, q ^ (n ^ 2 + n)
 
-/-- Summability of the indicated series: `Summable fun n : ℤ => q ^ (n ^ 2 + n)`. -/
+/-- The defining equation of `jacobiThetaTwoReducedQ`. -/
+theorem jacobiThetaTwoReducedQ_def (q : ℝ) :
+    jacobiThetaTwoReducedQ q = ∑' n : ℤ, q ^ (n ^ 2 + n) := rfl
+
+/-- For `0 < q < 1`, the bilateral series `∑_{n ∈ ℤ} q^{n² + n}` converges. -/
 private lemma summable_pow_sq_add_self {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     Summable fun n : ℤ => q ^ (n ^ 2 + n) := by
   refine ((summable_zpow_abs hq0 hq1).mul_right q⁻¹).of_nonneg_of_le
@@ -231,8 +242,8 @@ private lemma jacobiThetaThreeNullQ_pow_four_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q
   linear_combination (Real.jacobiThetaThreeNullQ q ^ 2 - Real.jacobiThetaFourNullQ q ^ 2) * h1 +
     2 * Real.jacobiThetaThreeNullQ (q ^ 2) ^ 2 * h2
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiThetaTwoTau 0 (I * t) =
-((Real.exp (-(π * t) / 4) * jacobiThetaTwoReducedQ (Real.exp (-(π * t))) : ℝ) : ℂ)`. -/
+/-- On the imaginary axis, `θ₂(0 | it) = e^{-πt/4} R(e^{-πt})`, with `R` the reduced real series of
+`θ₂`. -/
 private lemma jacobiThetaTwoTau_zero_I_mul_eq_reducedQ (t : ℝ) :
     jacobiThetaTwoTau 0 (I * t) =
       ((Real.exp (-(π * t) / 4) * jacobiThetaTwoReducedQ (Real.exp (-(π * t))) : ℝ) : ℂ) := by
@@ -254,38 +265,42 @@ end
 @[expose]
 noncomputable def jacobiThetaThreeImag (t : ℝ) : ℝ :=
     Real.jacobiThetaThreeNullQ (Real.exp (-(π * t)))
+
+/-- The defining equation of `jacobiThetaThreeImag`. -/
+theorem jacobiThetaThreeImag_def (t : ℝ) :
+    jacobiThetaThreeImag t = Real.jacobiThetaThreeNullQ (Real.exp (-(π * t))) := rfl
 /-- `θ₄(0|it)` as a real function of `t`. -/
 @[expose]
 noncomputable def jacobiThetaFourImag (t : ℝ) : ℝ := Real.jacobiThetaFourNullQ (Real.exp (-(π * t)))
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < Real.exp (-(π * t)) ∧
-Real.exp (-(π * t)) < 1`. -/
+/-- The defining equation of `jacobiThetaFourImag`. -/
+theorem jacobiThetaFourImag_def (t : ℝ) :
+    jacobiThetaFourImag t = Real.jacobiThetaFourNullQ (Real.exp (-(π * t))) := rfl
+
+/-- For `t > 0`, the nome `e^{-πt}` lies in `(0, 1)`. -/
 private lemma exp_neg_pi_mul_mem_Ioo {t : ℝ} (ht : 0 < t) : 0 < Real.exp (-(π * t)) ∧
     Real.exp (-(π * t)) < 1 :=
   ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos])⟩
 
-/-- Estimate under the stated parameter and domain assumptions: `1 ≤ jacobiThetaThreeImag t`. -/
+/-- `θ₃(0 | it) ≥ 1` for `t > 0`. -/
 theorem one_le_jacobiThetaThreeImag {t : ℝ} (ht : 0 < t) : 1 ≤ jacobiThetaThreeImag t :=
   Real.one_le_jacobiThetaThreeNullQ (exp_neg_pi_mul_mem_Ioo ht).1 (exp_neg_pi_mul_mem_Ioo ht).2
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < jacobiThetaFourImag t`. -/
+/-- `θ₄(0 | it) > 0` for `t > 0`. -/
 theorem jacobiThetaFourImag_pos {t : ℝ} (ht : 0 < t) : 0 < jacobiThetaFourImag t :=
   Real.jacobiThetaFourNullQ_pos (exp_neg_pi_mul_mem_Ioo ht).1 (exp_neg_pi_mul_mem_Ioo ht).2
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiThetaThreeTau 0 (I * t) =
-jacobiThetaThreeImag t`. -/
+/-- `θ₃(0 | it)` is the real function `jacobiThetaThreeImag t`, for every real `t`. -/
 theorem jacobiThetaThreeTau_zero_I_mul_eq_imag (t : ℝ) : jacobiThetaThreeTau 0 (I * t) =
     jacobiThetaThreeImag t :=
   jacobiThetaThreeTau_zero_I_mul t
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiThetaFourTau 0 (I * t) =
-jacobiThetaFourImag t`. -/
+/-- `θ₄(0 | it)` is the real function `jacobiThetaFourImag t`, for every real `t`. -/
 theorem jacobiThetaFourTau_zero_I_mul_eq_imag (t : ℝ) : jacobiThetaFourTau 0 (I * t) =
     jacobiThetaFourImag t :=
   jacobiThetaFourTau_zero_I_mul t
 
-/-- Identity under the stated parameter and domain assumptions: `-1 / (I * t) = I * ((1 / t : ℝ) :
-ℂ)`. -/
+/-- `-1/(it) = i (1/t)` for real `t > 0`. -/
 private lemma neg_one_div_I_mul_ofReal {t : ℝ} (ht : 0 < t) : -1 / (I * t) = I *
     ((1 / t : ℝ) : ℂ) := by
   have : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'
@@ -293,11 +308,11 @@ private lemma neg_one_div_I_mul_ofReal {t : ℝ} (ht : 0 < t) : -1 / (I * t) = I
   field_simp
   rw [I_sq]
 
-/-- Identity under the stated parameter and domain assumptions: `-I * (I * t) = (t : ℂ)`. -/
+/-- `-i (it) = t` for real `t`. -/
 private lemma neg_I_mul_I_mul_ofReal {t : ℝ} : -I * (I * t) = (t : ℂ) := by
   rw [← mul_assoc, neg_mul, I_mul_I]; ring
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < (I * (t : ℂ)).im`. -/
+/-- `Im (it) > 0` for real `t > 0`. -/
 private lemma im_I_mul_ofReal_pos {t : ℝ} (ht : 0 < t) : 0 < (I * (t : ℂ)).im := by simpa using ht
 
 /-- `θ₃(0|i/t) = √t θ₃(0|it)`. -/
@@ -327,7 +342,11 @@ theorem jacobiThetaTwoTau_zero_I_mul_eq_div_sqrt {t : ℝ} (ht : 0 < t) :
 @[expose]
 noncomputable def jacobiThetaTwoImag (t : ℝ) : ℝ := jacobiThetaFourImag (1 / t) / Real.sqrt t
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < jacobiThetaTwoImag t`. -/
+/-- The defining equation of `jacobiThetaTwoImag`. -/
+theorem jacobiThetaTwoImag_def (t : ℝ) :
+    jacobiThetaTwoImag t = jacobiThetaFourImag (1 / t) / Real.sqrt t := rfl
+
+/-- `θ₂(0 | it) > 0` for `t > 0`. -/
 theorem jacobiThetaTwoImag_pos {t : ℝ} (ht : 0 < t) : 0 < jacobiThetaTwoImag t :=
   div_pos (jacobiThetaFourImag_pos (by positivity)) (Real.sqrt_pos.mpr ht)
 
@@ -350,15 +369,14 @@ theorem jacobiThetaThreeImag_pow_four {t : ℝ} (ht : 0 < t) :
   rw [jacobiThetaThreeImag, jacobiThetaFourImag, h, hA, mul_pow, he]
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`jacobiThetaTwoImag (1 / t) = jacobiThetaFourImag t * Real.sqrt t`. -/
+/-- Jacobi's imaginary transformation for `θ₂`: `θ₂(0 | i/t) = √t θ₄(0 | it)` for `t > 0`. -/
 private lemma jacobiThetaTwoImag_one_div {t : ℝ} (ht : 0 < t) : jacobiThetaTwoImag (1 / t) =
     jacobiThetaFourImag t * Real.sqrt t := by
   rw [jacobiThetaTwoImag, one_div_one_div, Real.sqrt_div' _ ht.le, Real.sqrt_one]
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions:
-`jacobiThetaThreeImag t = Real.sqrt (1 / t) * jacobiThetaThreeImag (1 / t)`. -/
+/-- Jacobi's imaginary transformation for `θ₃` in the form `θ₃(0 | it) = √(1/t) θ₃(0 | i/t)` for
+`t > 0`. -/
 private lemma jacobiThetaThreeImag_eq_sqrt_one_div_mul {t : ℝ} (ht : 0 < t) : jacobiThetaThreeImag t
     = Real.sqrt (1 / t) * jacobiThetaThreeImag (1 / t) := by
   have h := jacobiThetaThreeImag_one_div (t := 1 / t) (by positivity)
@@ -369,8 +387,12 @@ private lemma jacobiThetaThreeImag_eq_sqrt_one_div_mul {t : ℝ} (ht : 0 < t) : 
 noncomputable def jacobiModulusImag (t : ℝ) : ℝ :=
     (jacobiThetaTwoImag t / jacobiThetaThreeImag t) ^ 2
 
-/-- Identity under the stated parameter and domain assumptions:
-`jacobiModulusImag (1 / t) = (jacobiThetaFourImag t / jacobiThetaThreeImag t) ^ 2`. -/
+/-- The defining equation of `jacobiModulusImag`. -/
+theorem jacobiModulusImag_def (t : ℝ) :
+    jacobiModulusImag t = (jacobiThetaTwoImag t / jacobiThetaThreeImag t) ^ 2 := rfl
+
+/-- The modulus at `τ = i/t` is the complementary modulus at `τ = it`:
+`k(i/t) = (θ₄(0 | it)/θ₃(0 | it))²` for `t > 0`. -/
 private lemma jacobiModulusImag_one_div {t : ℝ} (ht : 0 < t) :
     jacobiModulusImag (1 / t) = (jacobiThetaFourImag t / jacobiThetaThreeImag t) ^ 2 := by
   rw [jacobiModulusImag, jacobiThetaTwoImag_one_div ht, jacobiThetaThreeImag_one_div ht]
@@ -647,8 +669,7 @@ theorem completeEllipticK_ne_zero_of_mem_jacobiModulusDomain {k : ℂ}
   have := jacobiTau_im_pos hk
   simp [jacobiTau, h] at this
 
-/-- Estimate under the stated parameter and domain assumptions: `jacobiModulusDomain = {k : ℂ | 0
-< k.re} ∩ {k : ℂ | 1 - k ^ 2 ∈ slitPlane}`. -/
+/-- The modulus domain is `{k : Re k > 0, 1 - k² ∉ (-∞, 0]}`. -/
 theorem jacobiModulusDomain_eq :
     jacobiModulusDomain = {k : ℂ | 0 < k.re} ∩ {k : ℂ | 1 - k ^ 2 ∈ slitPlane} := by
   ext k
@@ -669,22 +690,22 @@ theorem jacobiModulusDomain_eq :
     · simp [pow_two, him] at h1; nlinarith
     · simp [pow_two, him] at h1
 
-/-- The indicated domain is open: `IsOpen jacobiModulusDomain`. -/
+/-- The modulus domain is open. -/
 theorem isOpen_jacobiModulusDomain : IsOpen jacobiModulusDomain := by
   rw [jacobiModulusDomain_eq]
   exact (isOpen_lt continuous_const Complex.continuous_re).inter
     (isOpen_slitPlane.preimage (by fun_prop))
 
-/-- Formula under the stated hypotheses: `(1 / 2 : ℂ) ∈ jacobiModulusDomain`. -/
+/-- `1/2` lies in the modulus domain. -/
 private lemma one_half_mem_jacobiModulusDomain : (1 / 2 : ℂ) ∈ jacobiModulusDomain := by
   refine ⟨by norm_num, fun _ => by norm_num⟩
 
-/-- Formula under the stated hypotheses: `(x : ℂ) ∈ jacobiModulusDomain`. -/
+/-- Every real `x ∈ (0, 1)` lies in the modulus domain. -/
 theorem ofReal_mem_jacobiModulusDomain {x : ℝ} (h0 : 0 < x) (h1 : x < 1) : (x : ℂ) ∈
     jacobiModulusDomain :=
   ⟨by simpa using h0, fun _ => by simpa using h1⟩
 
-/-- The stated relation follows from the given hypotheses: `IsPreconnected jacobiModulusDomain`. -/
+/-- The modulus domain is preconnected (it is star-shaped about `1/2`). -/
 private lemma isPreconnected_jacobiModulusDomain : IsPreconnected jacobiModulusDomain := by
   refine (StarConvex.isPathConnected (a := (1 / 2 : ℂ)) ?_
       one_half_mem_jacobiModulusDomain).isConnected.isPreconnected
@@ -708,8 +729,7 @@ private lemma isPreconnected_jacobiModulusDomain : IsPreconnected jacobiModulusD
       have := hk1 this
       nlinarith
 
-/-- Differentiability throughout the specified domain: `DifferentiableOn ℂ completeEllipticK
-jacobiModulusDomain`. -/
+/-- `K(k)` is holomorphic on the modulus domain. -/
 lemma differentiableOn_completeEllipticK : DifferentiableOn ℂ completeEllipticK
     jacobiModulusDomain :=
   differentiableOn_integral_one_sub_mul_sin_sq_rpow (c := fun k => k ^ 2)
@@ -718,8 +738,7 @@ lemma differentiableOn_completeEllipticK : DifferentiableOn ℂ completeElliptic
         (one_sub_mul_mem_slitPlane
         (sq_im_ne_zero_or_mem_Ioo_of_mem_jacobiModulusDomain hk) hs0 hs1).2
 
-/-- Differentiability throughout the specified domain: `DifferentiableOn ℂ completeEllipticKPrime
-jacobiModulusDomain`. -/
+/-- `K'(k)` is holomorphic on the modulus domain. -/
 private lemma differentiableOn_completeEllipticKPrime : DifferentiableOn ℂ completeEllipticKPrime
     jacobiModulusDomain :=
   differentiableOn_integral_one_sub_mul_sin_sq_rpow (c := fun k => 1 - k ^ 2)
@@ -728,27 +747,23 @@ private lemma differentiableOn_completeEllipticKPrime : DifferentiableOn ℂ com
         (one_sub_mul_mem_slitPlane
         (sq_im_ne_zero_or_mem_Ioo_of_mem_jacobiModulusDomain hk) hs0 hs1).1
 
-/-- Differentiability throughout the specified domain: `DifferentiableOn ℂ jacobiTau
-jacobiModulusDomain`. -/
+/-- The period ratio `τ = iK'/K` is holomorphic on the modulus domain. -/
 lemma differentiableOn_jacobiTau : DifferentiableOn ℂ jacobiTau jacobiModulusDomain :=
   ((differentiableOn_const I).mul differentiableOn_completeEllipticKPrime).div
       differentiableOn_completeEllipticK
     fun _ hk => completeEllipticK_ne_zero_of_mem_jacobiModulusDomain hk
 
-/-- Differentiability at the specified argument: `DifferentiableAt ℂ (fun τ => jacobiThetaThreeTau
-0 τ) τ`. -/
+/-- The theta constant `θ₃(0 | τ)` is holomorphic in `τ` on the upper half-plane. -/
 theorem differentiableAt_jacobiThetaThreeTau_zero {τ : ℂ} (hτ : 0 < τ.im) :
     DifferentiableAt ℂ (fun τ => jacobiThetaThreeTau 0 τ) τ :=
   differentiableAt_jacobiTheta₂_snd _ hτ
 
-/-- Differentiability at the specified argument: `DifferentiableAt ℂ (fun τ => jacobiThetaFourTau
-0 τ) τ`. -/
+/-- The theta constant `θ₄(0 | τ)` is holomorphic in `τ` on the upper half-plane. -/
 private lemma differentiableAt_jacobiThetaFourTau_zero {τ : ℂ} (hτ : 0 < τ.im) :
     DifferentiableAt ℂ (fun τ => jacobiThetaFourTau 0 τ) τ :=
   differentiableAt_jacobiTheta₂_snd _ hτ
 
-/-- Differentiability at the specified argument: `DifferentiableAt ℂ (fun τ => jacobiThetaTwoTau 0
-τ) τ`. -/
+/-- The theta constant `θ₂(0 | τ)` is holomorphic in `τ` on the upper half-plane. -/
 theorem differentiableAt_jacobiThetaTwoTau_zero {τ : ℂ} (hτ : 0 < τ.im) :
     DifferentiableAt ℂ (fun τ => jacobiThetaTwoTau 0 τ) τ := by
   have h : DifferentiableAt ℂ (fun σ => jacobiTheta₂ ((0 + π * σ / 2) / π) σ) τ := by
@@ -774,12 +789,7 @@ theorem eqOn_jacobiModulusDomain_of_real {f g : ℂ → ℂ}
     (hg.analyticOnNhd isOpen_jacobiModulusDomain) isPreconnected_jacobiModulusDomain
         one_half_mem_jacobiModulusDomain ?_
   have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] (1 / 2 : ℝ)) (𝓝[≠] (1 / 2 : ℂ)) := by
-    refine tendsto_nhdsWithin_iff.mpr ⟨?_, eventually_nhdsWithin_of_forall fun x hx => ?_⟩
-    · have := (Complex.continuous_ofReal.tendsto (1 / 2 : ℝ)).mono_left
-        (nhdsWithin_le_nhds (s := {(1 / 2 : ℝ)}ᶜ))
-      simpa using this
-    · simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hx ⊢
-      intro h; apply hx; have := congrArg Complex.re h; simpa using this
+    simpa using Complex.tendsto_ofReal_nhdsNE (1 / 2)
   refine ht.frequently (Eventually.frequently ?_)
   filter_upwards [nhdsWithin_le_nhds (Ioo_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)
     (by norm_num : (1 / 2 : ℝ) < 1))] with x hx

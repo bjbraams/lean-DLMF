@@ -6,14 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Painleve.Basic.Solutions
-public import DLMF.Painleve.Basic
-import Mathlib.Tactic.Basify
-import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import DLMF.Painleve.Basic.Equations
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Reductions of partial differential equations (DLMF §32.13)

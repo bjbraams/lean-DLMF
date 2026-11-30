@@ -5,8 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Convergence
-public import DLMF.QSeries.Saalschutz
+public import DLMF.QHypergeometric.Basic.Series
+public import DLMF.QSeries.Basic.Calculus
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import DLMF.QSeries.Saalschutz
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.Heine
+import DLMF.QSeries.Identities
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Constant terms of `q`-products (DLMF §17.14)
@@ -66,6 +76,14 @@ def qDysonLaurent (n : ℕ) (a : Fin n → ℕ) (q : ℂ) :
     (∏ t ∈ range (a k), (1 - AddMonoidAlgebra.single
       (Pi.single k 1 - Pi.single j 1) (q^(t+1)))) else 1
 
+/-- The defining formula of `qDysonLaurent`. -/
+theorem qDysonLaurent_def (n : ℕ) (a : Fin n → ℕ) (q : ℂ) :
+    qDysonLaurent n a q = ∏ j : Fin n, ∏ k : Fin n, if j < k then
+        (∏ t ∈ range (a j), (1 - AddMonoidAlgebra.single
+          (Pi.single j 1 - Pi.single k 1) (q^t))) *
+        (∏ t ∈ range (a k), (1 - AddMonoidAlgebra.single
+          (Pi.single k 1 - Pi.single j 1) (q^(t+1)))) else 1 := rfl
+
 /-- Polynomial form of the q-Dyson identity, valid even at roots of unity. -/
 @[dlmf 17.14.E1]
 theorem qDyson_constantTerm_mul (n : ℕ) (a : Fin n → ℕ) (q : ℂ) :
@@ -87,11 +105,21 @@ theorem qDyson_constantTerm (n : ℕ) (a : Fin n → ℕ) (q : ℂ)
 def circleConstantTerm (f : ℂ → ℂ) (ρ : ℝ) : ℂ :=
   (2 * Real.pi : ℂ)⁻¹ * ∫ θ : ℝ in 0..(2 * Real.pi), f (ρ * exp (θ * I))
 
+/-- The defining formula of `circleConstantTerm`. -/
+theorem circleConstantTerm_def (f : ℂ → ℂ) (ρ : ℝ) :
+    circleConstantTerm f ρ =
+      (2 * Real.pi : ℂ)⁻¹ * ∫ θ : ℝ in 0..(2 * Real.pi), f (ρ * exp (θ * I)) := rfl
+
 /-- The Jacobi triple-product numerator used in the four constant-term identities. -/
 @[expose]
 def rogersThetaProduct (q z : ℂ) : ℂ :=
   qPochhammerInf (-z*q) (q^2) * qPochhammerInf (-q/z) (q^2) *
     qPochhammerInf (q^2) (q^2)
+
+/-- The defining formula of `rogersThetaProduct`. -/
+theorem rogersThetaProduct_def (q z : ℂ) :
+    rogersThetaProduct q z = qPochhammerInf (-z*q) (q^2) * qPochhammerInf (-q/z) (q^2) *
+        qPochhammerInf (q^2) (q^2) := rfl
 
 /-! ### Auxiliary lemmas for the Rogers constant terms -/
 

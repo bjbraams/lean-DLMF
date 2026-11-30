@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Hahn
 public import Mathlib.Algebra.Group.ForwardDiff
+public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
+import DLMF.OrthogonalPolynomials.Hahn.Orthogonality
+import DLMF.OrthogonalPolynomials.Hahn.HahnAndMeixner
 
 /-!
 # Discrete Rodrigues formulas for Charlier, Meixner, and Krawtchouk polynomials
@@ -45,6 +47,10 @@ namespace DLMF.OrthogonalPolynomials
 def charlierWeightInt (a : ℂ) (x : ℤ) : ℂ :=
   if 0 ≤ x then a ^ x.toNat / x.toNat.factorial else 0
 
+/-- `charlierWeightInt` unfolds to its defining formula. -/
+theorem charlierWeightInt_def (a : ℂ) (x : ℤ) :
+    charlierWeightInt a x = if 0 ≤ x then a ^ x.toNat / x.toNat.factorial else 0 := rfl
+
 /-- The adjacent Charlier weights, including the boundary at zero. -/
 theorem charlierWeightInt_sub_one {a : ℂ} (ha : a ≠ 0) (x : ℤ) (hx : 0 ≤ x) :
     charlierWeightInt a (x - 1) = (x : ℂ) / a * charlierWeightInt a x := by
@@ -66,7 +72,7 @@ theorem charlier_rodrigues {a : ℂ} (ha : a ≠ 0) (n : ℕ) (x : ℤ) :
     (fwdDiff (-1 : ℤ))^[n] (charlierWeightInt a) x =
       (-1 : ℂ) ^ n * charlierWeightInt a x * charlier a n (x : ℂ) := by
   induction n generalizing x with
-  | zero => simp [DiscreteOrtho.charlier_zero]
+  | zero => simp [DiscreteOrthogonality.charlier_zero]
   | succ n ih =>
     rw [Function.iterate_succ_apply']
     change ((fwdDiff (-1 : ℤ))^[n] (charlierWeightInt a)) (x - 1) -
@@ -88,6 +94,11 @@ this is `(β)_x c^x/x!`; at general `n` its multiplier is `(β+x)_n`. -/
 @[expose]
 def meixnerRodriguesWeight (β c : ℂ) (n : ℕ) (x : ℤ) : ℂ :=
   if 0 ≤ x then pochhammer β (x.toNat + n) * c ^ x.toNat / x.toNat.factorial else 0
+
+/-- `meixnerRodriguesWeight` unfolds to its defining formula. -/
+theorem meixnerRodriguesWeight_def (β c : ℂ) (n : ℕ) (x : ℤ) :
+    meixnerRodriguesWeight β c n x =
+      if 0 ≤ x then pochhammer β (x.toNat + n) * c ^ x.toNat / x.toNat.factorial else 0 := rfl
 
 /-- The shifted Meixner weight is its original weight times `(β+x)_n`, also at
 negative integer arguments because of the zero extension. -/
@@ -176,6 +187,11 @@ extends it by zero outside its finite support. -/
 @[expose]
 def krawtchoukRodriguesWeight (p : ℂ) (N n : ℕ) (x : ℤ) : ℂ :=
   (1 - p) ^ N * meixnerRodriguesWeight (-(N : ℂ)) (1 - p⁻¹)⁻¹ n x
+
+/-- `krawtchoukRodriguesWeight` unfolds to its defining formula. -/
+theorem krawtchoukRodriguesWeight_def (p : ℂ) (N n : ℕ) (x : ℤ) :
+    krawtchoukRodriguesWeight p N n x =
+      (1 - p) ^ N * meixnerRodriguesWeight (-(N : ℂ)) (1 - p⁻¹)⁻¹ n x := rfl
 
 /-- The shifted Krawtchouk weight is its binomial weight times `(x-N)_n`. -/
 theorem krawtchoukRodriguesWeight_eq (p : ℂ) (N n : ℕ) (x : ℤ) :

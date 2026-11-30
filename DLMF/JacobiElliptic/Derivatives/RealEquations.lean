@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.Derivatives.ComplexEquations
+public import DLMF.Elliptic.Basic.Amplitude
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import DLMF.Elliptic.Basic.Jacobi
+import DLMF.Elliptic.Basic.Theta
 
 /-!
 # Real derivatives and differential equations of Jacobi functions
@@ -56,7 +59,7 @@ local notation "θ₄" => jacobiThetaFourTau
 
 section RealArgument
 
-open Real
+open _root_.DLMF.Elliptic.Real
 
 variable {m : ℝ}
 

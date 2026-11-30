@@ -7,9 +7,6 @@ module
 
 public import Mathlib.MeasureTheory.Integral.CircleIntegral
 import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Ring
 
 /-!
 # Scaling, annular deformation and inversion symmetry of circle integrals

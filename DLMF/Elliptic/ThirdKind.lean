@@ -6,7 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Elliptic.Basic.Integrals
-public import DLMF.Elliptic.Jacobi
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # The elliptic integral of the third kind
@@ -48,7 +52,8 @@ namespace DLMF.Elliptic
 theorem continuous_piIntegrand {n m : ℝ} (hn : n < 1) (hm : m < 1) :
     Continuous (piIntegrand n m) :=
   ((by fun_prop : Continuous fun θ : ℝ => 1 - n * sin θ ^ 2).inv₀
-    fun θ => (one_sub_mul_sin_sq_pos hn θ).ne').mul (continuous_one_sub_mul_sin_sq_rpow hm _)
+    fun θ => (TauCeti.one_sub_mul_sin_sq_pos hn θ).ne').mul
+      (continuous_one_sub_mul_sin_sq_rpow hm _)
 
 /-- The integrand is symmetric about `π/2`. -/
 theorem piIntegrand_pi_sub (n m θ : ℝ) : piIntegrand n m (π - θ) = piIntegrand n m θ := by
@@ -167,11 +172,11 @@ theorem Real.completeEllipticPiOfParameter_param_zero_le {n m : ℝ} (hn : n < 1
     ((continuous_piIntegrand hn (by norm_num : (0 : ℝ) < 1)).intervalIntegrable _ _)
     ((continuous_piIntegrand hn hm).intervalIntegrable _ _)
   intro θ hθ
-  have hpos := one_sub_mul_sin_sq_pos hm θ
+  have hpos := TauCeti.one_sub_mul_sin_sq_pos hm θ
   have hle : 1 - m * Real.sin θ ^ 2 ≤ 1 := by nlinarith [sq_nonneg (Real.sin θ)]
   have hr := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hpos hle (by norm_num : (-(1 / 2) : ℝ) ≤ 0)
   simp only [piIntegrand, zero_mul, sub_zero, Real.one_rpow]
-  nlinarith [inv_nonneg.mpr (one_sub_mul_sin_sq_pos hn θ).le]
+  nlinarith [inv_nonneg.mpr (TauCeti.one_sub_mul_sin_sq_pos hn θ).le]
 
 /-- The complete third-kind integral dominates a positive multiple of the first-kind
 integral: the reciprocal characteristic factor is at least `min 1 (1-n)⁻¹`. -/
@@ -186,7 +191,7 @@ theorem Real.completeEllipticPiOfParameter_ge_min_mul_completeEllipticKOfParamet
     (((continuous_one_sub_mul_sin_sq_rpow hm _).const_mul _).intervalIntegrable _ _)
     ((continuous_piIntegrand hn hm).intervalIntegrable _ _)
   intro θ hθ
-  have hpos := one_sub_mul_sin_sq_pos hn θ
+  have hpos := TauCeti.one_sub_mul_sin_sq_pos hn θ
   have hc : min 1 ((1 - n)⁻¹) ≤ (1 - n * Real.sin θ ^ 2)⁻¹ := by
     by_cases hn0 : 0 ≤ n
     · refine (min_le_left _ _).trans ?_
@@ -194,7 +199,7 @@ theorem Real.completeEllipticPiOfParameter_ge_min_mul_completeEllipticKOfParamet
     · refine (min_le_right _ _).trans ?_
       apply inv_anti₀ hpos
       nlinarith [Real.sin_sq_le_one θ]
-  exact mul_le_mul_of_nonneg_right hc (Real.rpow_nonneg (one_sub_mul_sin_sq_pos hm θ).le _)
+  exact mul_le_mul_of_nonneg_right hc (Real.rpow_nonneg (TauCeti.one_sub_mul_sin_sq_pos hm θ).le _)
 
 end DLMF.Elliptic
 

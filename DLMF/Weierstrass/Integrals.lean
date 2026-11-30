@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Weierstrass.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
 
-public import DLMF.Weierstrass.DifferentialEquations
+import DLMF.Weierstrass.DifferentialEquations
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Integral representations and indefinite integrals of Weierstrass functions
@@ -42,8 +45,7 @@ together with `|ℑz| < ℑτ`.
 
 ## Upstream results
 
-The proof of `DLMF.Weierstrass.hasDerivAt_derivWeierstrassP_off_lattice` uses
-`PeriodPair.hasDerivAt_derivWeierstrassP` from
+The integrals of `℘²` and `℘³` use `PeriodPair.hasDerivAt_derivWeierstrassP` from
 `TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem`.
 
 -/
@@ -122,19 +124,12 @@ theorem hasDerivAt_neg_weierstrassZeta (L : PeriodPair) {z : ℂ} (hz : z ∉ L.
   rw [neg_neg] at h
   exact h
 
-/-- `℘'` has derivative `6℘² - g₂/2` off the lattice. -/
-private lemma hasDerivAt_derivWeierstrassP_off_lattice (L : PeriodPair) {z : ℂ}
-    (hz : z ∉ L.lattice) :
-    HasDerivAt ℘'[L] (6 * ℘[L] z ^ 2 - L.g₂ / 2) z := by
-  apply_rules [PeriodPair.hasDerivAt_derivWeierstrassP]
-
-
 /-- DLMF 23.14.2: `∫℘²(z) dz = ℘'(z)/6 + g₂z/12`, i.e. the derivative of the right side is
 `℘²` off the lattice. -/
 @[dlmf 23.14.E2]
 theorem hasDerivAt_weierstrassP_sq_primitive (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
     HasDerivAt (fun w ↦ ℘'[L] w / 6 + L.g₂ * w / 12) (℘[L] z ^ 2) z := by
-  have h1 := (hasDerivAt_derivWeierstrassP_off_lattice L hz).div_const 6
+  have h1 := (L.hasDerivAt_derivWeierstrassP hz).div_const 6
   have h2 := ((hasDerivAt_id z).const_mul L.g₂).div_const 12
   have h := h1.add h2
   have e : (fun w ↦ ℘'[L] w / 6 + L.g₂ * w / 12) =
@@ -156,7 +151,7 @@ theorem hasDerivAt_weierstrassP_cube_primitive (L : PeriodPair) {z : ℂ} (hz : 
   have hP : HasDerivAt ℘[L] (℘'[L] z) z := by
     have := (L.differentiableOn_weierstrassP z hz).differentiableAt (hU.mem_nhds hz)
     simpa using this.hasDerivAt
-  have hP' := hasDerivAt_derivWeierstrassP_off_lattice L hz
+  have hP' := L.hasDerivAt_derivWeierstrassP hz
   have h3 : HasDerivAt (deriv (deriv ℘'[L]))
       (12 * (℘'[L] z * ℘'[L] z + ℘[L] z * (6 * ℘[L] z ^ 2 - L.g₂ / 2))) z := by
     refine HasDerivAt.congr_of_eventuallyEq ?_ hev

@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Heun.Basic.Equation
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
-import Mathlib.Analysis.Real.Sqrt
+public import DLMF.Heun.Basic.Definitions
+import DLMF.Heun.Basic.Equation
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Square-root confluence of Heun's equation

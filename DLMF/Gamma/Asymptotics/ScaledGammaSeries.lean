@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.Asymptotics.Stirling
+public import DLMF.Gamma.Basic.ScaledGamma
+import DLMF.Gamma.ComplexBinet
 
 import DLMFMathlib.Analysis.Asymptotics.RamifiedPowerSeries
 import DLMFMathlib.Analysis.Asymptotics.ExponentialPowerSeries

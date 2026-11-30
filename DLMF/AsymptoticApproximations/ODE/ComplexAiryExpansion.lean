@@ -7,7 +7,8 @@ module
 
 public import DLMF.Airy.ComplexEnvelopes
 public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
-public import DLMFMathlib.Analysis.ODE.ComplexGreenEquation
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
+public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
 
 /-!
 # Complex turning-point expansions with certified variation errors
@@ -28,7 +29,7 @@ open scoped Real Topology
 namespace DLMF.AsymptoticApproximations
 
 /-- The complex compound Airy expansion normalized at a finite recessive reference
-point. Both the error and its derivative satisfy the exact source envelope bound
+point. Both the error and its derivative satisfy the source envelope bound
 on every admissible continued progressive path. Olver, Chapter 11,
 Theorem 9.1, pp. 417–418. -/
 theorem exists_complex_airy_expansion_finite_reference {D : Set ℂ}

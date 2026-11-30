@@ -7,11 +7,14 @@ module
 
 public import DLMF.EllipticIntegrals.SymmetricLanden
 
-import DLMF.EllipticIntegrals.Symmetric
 import DLMF.EllipticIntegrals.SymmetricConnection
 import DLMF.EllipticIntegrals.SymmetricRCAddition
 import DLMF.EllipticIntegrals.SymmetricSpecialCases
-import Mathlib.Analysis.Analytic.IsolatedZeros
+import DLMF.EllipticIntegrals.SymmetricSpecialValues
+import Carlson.Elliptic.Addition
+import Carlson.RPolynomial.GeneratingIdentities
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+import ComplexAnalysis.HalfPlane
 
 /-!
 # Complex continuation of the Carlson Landen formulas
@@ -72,10 +75,6 @@ structure IsBranchDomain (x y z : ℂ) : Prop where
   add_node : quadraticTransformationP 1 x y z ^ 2 ∈ slitPlane
   /-- The squared node obtained using the minus sign lies off the principal cut. -/
   sub_node : quadraticTransformationP (-1) x y z ^ 2 ∈ slitPlane
-
-/-- Squaring a root in the open right half-plane gives a slit-plane node. -/
-private lemma sq_mem_slitPlane {z : ℂ} (hz : 0 < z.re) : z ^ 2 ∈ slitPlane := by
-  simpa only [pow_two] using Carlson.mul_mem_slitPlane_of_re_pos hz hz
 
 /-- Either signed squared node is in the principal slit plane. -/
 private lemma signed_node {x y z s : ℂ} (h : IsBranchDomain x y z) (hs : s = 1 ∨ s = -1) :
@@ -187,7 +186,7 @@ private lemma affine_apply_ofReal (z : ℂ) (t : ℝ) :
 /-- The midpoint of the two right-half-plane roots also lies in that half-plane. -/
 private lemma mean_sq_mem_slitPlane {x y : ℂ} (hx : 0 < x.re) (hy : 0 < y.re) :
     ((x + y) / 2) ^ 2 ∈ slitPlane := by
-  apply sq_mem_slitPlane
+  apply Complex.sq_mem_slitPlane_of_re_pos
   rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, Complex.div_ofReal_re, add_re]
   positivity
 
@@ -227,8 +226,9 @@ theorem symmetricEllipticRF_RG_sq_landen_of_preconnected {x y z : ℂ} {U : Set 
     have h := hbranch w hw
     exact analyticAt_first_second_kind ((analyticAt_affine x w).pow 2)
       ((analyticAt_affine y w).pow 2) ((analyticAt_affine z w).pow 2)
-      (sq_mem_slitPlane h.re_pos_left) (sq_mem_slitPlane h.re_pos_right)
-      (sq_mem_slitPlane h.re_pos_third)
+      (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_left)
+          (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_right)
+      (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_third)
   have hnew (w : ℂ) (hw : w ∈ U) : AnalyticAt ℂ newF w ∧ AnalyticAt ℂ newG w := by
     have h := hbranch w hw
     have hx := analyticAt_affine x w
@@ -294,12 +294,13 @@ theorem symmetricEllipticRJ_sq_landen_of_preconnected {x y z p s : ℂ} (hs : s 
   have hf : AnalyticOnNhd ℂ f U := by
     intro w hw
     have h := hbranchZ w hw
-    have hp := sq_mem_slitPlane (hbranchP w hw).re_pos_third
+    have hp := Complex.sq_mem_slitPlane_of_re_pos (hbranchP w hw).re_pos_third
     exact ((hpole s w hw).sub (hpole (-s) w hw)).mul
       (analyticAt_third_kind ((analyticAt_affine x w).pow 2) ((analyticAt_affine y w).pow 2)
         ((analyticAt_affine z w).pow 2) ((analyticAt_affine p w).pow 2)
-        (sq_mem_slitPlane h.re_pos_left) (sq_mem_slitPlane h.re_pos_right)
-        (sq_mem_slitPlane h.re_pos_third) hp)
+        (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_left)
+            (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_right)
+        (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_third) hp)
   have hg : AnalyticOnNhd ℂ g U := by
     intro w hw
     have h := hbranchZ w hw
@@ -314,10 +315,12 @@ theorem symmetricEllipticRJ_sq_landen_of_preconnected {x y z p s : ℂ} (hs : s 
       (mean_sq_mem_slitPlane h.re_pos_left h.re_pos_right) h.sub_node h.add_node
       (signed_node hp hs)
     have hRF := (analyticAt_first_second_kind (hx.pow 2) (hy.pow 2) (hz.pow 2)
-      (sq_mem_slitPlane h.re_pos_left) (sq_mem_slitPlane h.re_pos_right)
-      (sq_mem_slitPlane h.re_pos_third)).1
+      (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_left)
+          (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_right)
+      (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_third)).1
     have hRC := analyticAt_symmetricEllipticRC_comp (hz.pow 2) ((analyticAt_affine p w).pow 2)
-      (sq_mem_slitPlane h.re_pos_third) (sq_mem_slitPlane hp.re_pos_third)
+      (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_third)
+          (Complex.sq_mem_slitPlane_of_re_pos hp.re_pos_third)
     exact (((analyticAt_const.mul ((hpole s w hw).sub ha)).mul hRJ).sub
       (analyticAt_const.mul hRF)).add (analyticAt_const.mul hRC)
   have hb := hbranchZ 0 h₀
@@ -348,7 +351,7 @@ theorem symmetricEllipticRD_sq_landen_of_preconnected {x y z s : ℂ} (hs : s = 
             (quadraticTransformationP s x y z ^ 2) -
         3 * symmetricEllipticRF (x ^ 2) (y ^ 2) (z ^ 2) + 3 / z := by
   have hz : 0 < z.re := by simpa only [affine_apply_I] using (hbranch I hI).re_pos_third
-  have hzSq := sq_mem_slitPlane hz
+  have hzSq := Complex.sq_mem_slitPlane_of_re_pos hz
   have hroot : (z ^ 2) ^ (1 / 2 : ℂ) = z := by
     rw [pow_two, Carlson.mul_cpow_of_re_pos hz hz, cpow_half_mul_cpow_half]
   have hRC : symmetricEllipticRC (z ^ 2) (z ^ 2) = z⁻¹ := by
@@ -419,8 +422,9 @@ theorem symmetricEllipticRJ_zero_sq_of_preconnected {x y p s : ℂ} (hs : s = 1 
     exact ((hpole s w hw).sub (hpole (-s) w hw)).mul
       (analyticAt_complete_third_kind ((analyticAt_affine x w).pow 2)
         ((analyticAt_affine y w).pow 2) ((analyticAt_affine p w).pow 2)
-        (sq_mem_slitPlane h.re_pos_left) (sq_mem_slitPlane h.re_pos_right)
-        (sq_mem_slitPlane h.re_pos_third))
+        (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_left)
+            (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_right)
+        (Complex.sq_mem_slitPlane_of_re_pos h.re_pos_third))
   have hg : AnalyticOnNhd ℂ g U := by
     intro w hw
     have h := hbranch w hw

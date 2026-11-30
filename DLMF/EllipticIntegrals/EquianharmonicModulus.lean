@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Reduction
-public import DLMF.EllipticIntegrals.Quadratic
+public import DLMF.EllipticIntegrals.Basic.Complete
+import DLMF.EllipticIntegrals.Reduction
+import DLMF.EllipticIntegrals.Quadratic
 
+import DLMF.EllipticIntegrals.AGMSequences
 /-!
 # The singular modulus `k₃` and the integral `∫₁^∞ dt/√(t³ - 1)`
 
@@ -179,7 +181,7 @@ theorem completeEllipticK_exp_pi_mul_I_div_six :
       intro h; have := congrArg re h; simp at this; nlinarith [Real.sqrt_nonneg 3]
     rw [hkp, div_eq_iff hne]
     linear_combination ((2 - √3) / 2) * I_sq + (I / 2) * hs3c
-  obtain ⟨hL, -⟩ := compEllInt_landen_descending hslit
+  obtain ⟨hL, -⟩ := completeElliptic_landen_descending hslit
   rw [hk1] at hL
   have hKp : completeEllipticKPrime (cexp (π * I / 6)) =
       conj (completeEllipticK (cexp (π * I / 6))) := by

@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonConditional
-public import Mathlib.Analysis.Analytic.Basic
+public import DLMFMathlib.Analysis.Integral.ConditionalLaplace
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Watson's lemma for Hankel loops
@@ -17,7 +19,7 @@ of the negative cut remain correlated. A fixed-radius circular arc and the
 ordinary improper integral of the cut jump define the Hankel transform.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Set MeasureTheory
 open scoped Topology
@@ -30,7 +32,7 @@ namespace Complex
 integrand `Q(w)=q(exp w)`, with circular radius `ρ`. The supplied `T` is the
 ordinary Laplace transform of the shifted lower-bank-minus-upper-bank jump.
 Olver, Chapter 4, §5.2 and Theorem 5.1. -/
-def hankelLaplaceTransform (Q : ℂ → ℂ) (ρ : ℝ) (T : ℂ → ℂ) (z : ℂ) : ℂ :=
+@[expose] def hankelLaplaceTransform (Q : ℂ → ℂ) (ρ : ℝ) (T : ℂ → ℂ) (z : ℂ) : ℂ :=
   (exp (-z * ρ) * T z + ∫ θ : ℝ in -Real.pi..Real.pi,
     exp (z * ρ * exp (θ * I)) * Q ((Real.log ρ : ℂ) + θ * I) *
       (I * ρ * exp (θ * I))) / (2 * Real.pi * I)

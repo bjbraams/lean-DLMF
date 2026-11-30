@@ -8,7 +8,7 @@ module -- shake: keep-all
 public import DLMF.BernoulliEuler.Generalizations.HigherOrder
 public import DLMF.BernoulliEuler.Generalizations.ComplexOrderProperties
 public import DLMF.BernoulliEuler.Generalizations.DegenerateAndCharacter
-
+public import DLMF.BernoulliEuler.Generalizations.Degenerate
 /-!
 # Generalizations of Bernoulli and Euler polynomials (DLMF §24.16)
 

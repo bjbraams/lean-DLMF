@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
 # The first two weighted moments of a finite coefficient family
@@ -17,14 +17,14 @@ Kristensson, *Second Order Differential Equations*, Chapter 3, §§3.1–3.3 and
 Chapter 4, §4.4, and Olver, *Asymptotics and Special Functions*, Chapter 5, §8.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open scoped BigOperators
 
 namespace LinearMap
 
 /-- The zeroth and first weighted moments of a finite family of coefficients. -/
-def weightedMomentPair {ι R : Type*} [Fintype ι] [CommSemiring R] (a : ι → R) :
+@[expose] def weightedMomentPair {ι R : Type*} [Fintype ι] [CommSemiring R] (a : ι → R) :
     (ι → R) →ₗ[R] R × R where
   toFun f := (∑ i, f i, ∑ i, a i * f i)
   map_add' f g := by

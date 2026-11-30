@@ -7,7 +7,7 @@ module -- shake: keep-all
 
 public import DLMF.Elementary.LambertW.Asymptotics
 public import DLMF.Elementary.LambertW.Series
-
+public import DLMF.Elementary.LambertW.MaclaurinSeries
 /-!
 # Lambert W and Wright omega
 

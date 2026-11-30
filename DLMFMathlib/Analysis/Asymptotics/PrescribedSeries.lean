@@ -5,20 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Prescribed asymptotic sums on arbitrary regions and logarithmic sectors
 
-Olver, *Asymptotics and Special Functions*, Chapter 1, §9, pp. 22–24,
-synopsis O-1.15. The arbitrary-region construction need not be continuous.
+Olver, *Asymptotics and Special Functions*, Chapter 1, §9, pp. 22–24.
+The arbitrary-region construction need not be continuous.
 The analytic construction lives in the logarithmic coordinate and keeps its sheet.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set Asymptotics
 open scoped Topology
@@ -26,7 +26,7 @@ open scoped Topology
 namespace Asymptotics
 
 /-- Every coefficient sequence has an asymptotic sum on an arbitrary unbounded region.
-Olver, Chapter 1, §9, synopsis O-1.15. No continuity is asserted. -/
+Olver, Chapter 1, §9. No continuity is asserted. -/
 theorem exists_hasAsymptoticExpansion_inv_pow_region (a : ℕ → ℂ) (S : Set ℂ) :
     ∃ f : ℂ → ℂ, HasAsymptoticExpansion (comap norm atTop ⊓ 𝓟 S)
       (fun n (z : ℂ) => z⁻¹ ^ n) a f := by
@@ -34,7 +34,7 @@ theorem exists_hasAsymptoticExpansion_inv_pow_region (a : ℕ → ℂ) (S : Set 
 
 /-- The analytic cutoff construction converges normally on any bounded logarithmic sector and
 has the prescribed expansion, even when the sector covers more than one full turn.
-Olver, Chapter 1, §9, synopsis O-1.15. Zero coefficients are omitted. -/
+Olver, Chapter 1, §9. Zero coefficients are omitted. -/
 theorem exists_analytic_cutoff_sum_log_sector (a : ℕ → ℂ) {α β R b p : ℝ}
     (hαβ : α < β) (hR : 0 < R) (hb : 0 < b) (hbR : b < R)
     (hp : 0 < p) (hpangle : p * (β - α) < Real.pi) :

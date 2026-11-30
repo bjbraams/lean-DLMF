@@ -5,7 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.Integrals.Products
+public import DLMFMathlib.Analysis.ODE.SymmetricSquare
+public import DLMF.ParabolicCylinder.Basic.EquationAndPhaseData
+public import DLMF.Core.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import DLMF.ParabolicCylinder.ProductTools
+import DLMF.ParabolicCylinder.WronskiansAndConnections
+import DLMF.Confluent.BasicProperties.Wronskians
+import DLMF.ParabolicCylinder.Basic.Wronskians
+import DLMF.ParabolicCylinder.Basic.WeberEquation
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # The square-product integral for parabolic cylinder functions
@@ -16,7 +27,8 @@ three initial values identify the integral with the normalized square product.
 
 ## Main result
 
-* `pcf_integral_4`: the square-product integral with its convergence hypotheses.
+* `hasIntegralAtTop_sq_parabolicCylinderU_add_sq_parabolicCylinderUBar`: the square-product integral
+  with its convergence hypotheses.
 -/
 
 public noncomputable section
@@ -265,7 +277,7 @@ lemma CylinderSquareIntegral.hasDerivAt_kernel_time (a z : ℂ) {t : ℝ} (ht : 
     exact_mod_cast (Real.sq_sqrt hs.le).symm
   have hr : HasDerivAt (fun u : ℝ => (Real.tanh u : ℂ))
       (1-(Real.tanh t : ℂ)^2) t := by
-    convert (CylinderSquareIntegral.tanh_hasDerivAt t).ofReal_comp using 1 <;> push_cast <;> rfl
+    convert (CylinderSquareIntegral.tanh_hasDerivAt t).ofReal_comp using 1; push_cast; rfl
   have hnum := (((hasDerivAt_id t).ofReal_comp.const_mul (2*a)).add
     (hr.const_mul (z^2/2))).cexp
   have hden := (((Real.hasDerivAt_sinh (2*t)).comp t
@@ -284,7 +296,7 @@ lemma CylinderSquareIntegral.hasDerivAt_tanh_kernel (a z : ℂ) {t : ℝ} (ht : 
         z^2/2*((Real.tanh t : ℂ) - (Real.tanh t : ℂ)^3)) * pcfIntegral4Kernel a z t) t := by
   have hr : HasDerivAt (fun u : ℝ => (Real.tanh u : ℂ))
       (1-(Real.tanh t : ℂ)^2) t := by
-    convert (CylinderSquareIntegral.tanh_hasDerivAt t).ofReal_comp using 1 <;> push_cast <;> rfl
+    convert (CylinderSquareIntegral.tanh_hasDerivAt t).ofReal_comp using 1; push_cast; rfl
   have hc : (Real.cosh t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.cosh_pos t).ne'
   have hs : (Real.sinh t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr
     (Real.sinh_pos_iff.mpr ht).ne'
@@ -466,7 +478,7 @@ theorem pcfProduct_zero_beta_v {v : ℂ} (hv : 0 < v.re) :
   rw [Complex.Gamma_one_half_eq_sqrt] at hbeta
   have hpow : (2 : ℂ)^(1-2*v)*((2 : ℂ)^(v-1/2))^2 = 1 := by
     rw [pow_two, ← cpow_add _ _ h2, ← cpow_add _ _ h2]
-    convert cpow_zero (2 : ℂ) using 1 <;> congr 1 <;> ring
+    convert cpow_zero (2 : ℂ) using 1; congr 1; ring
   have hsc := sin_sq_add_cos_sq (π*v)
   generalize (2 : ℂ)^(v-1/2) = F at hpow ⊢
   generalize (2 : ℂ)^(1-2*v) = E at hdup hpow ⊢
@@ -596,7 +608,7 @@ lemma CylinderSquareIntegral.exp_tanh (t : ℝ) :
     rw [Real.tanh_eq_sinh_div_cosh]
     field_simp
     rw [Real.sinh_eq, Real.cosh_eq]
-    simp only [show -2*t = -(t+t) by ring, show t*2 = t+t by ring, Real.exp_neg, Real.exp_add]
+    simp only [Real.exp_neg]
     have he := Real.exp_ne_zero t
     field_simp
     have he2 : Real.exp (2*t)=Real.exp t^2 := by rw [two_mul, Real.exp_add, pow_two]
@@ -616,8 +628,7 @@ lemma CylinderSquareIntegral.exp_coth {t : ℝ} (ht : 0 < t) :
     rw [Real.tanh_eq_sinh_div_cosh]
     field_simp
     rw [Real.sinh_eq, Real.cosh_eq, Real.cosh_eq, Real.sinh_eq]
-    simp only [show 2*t = t+t by ring, show -2*t = -(t+t) by ring, show t*2 = t+t
-                                                               by ring, Real.exp_neg, Real.exp_add]
+    simp only [show 2*t = t+t by ring, Real.exp_neg, Real.exp_add]
     have he := Real.exp_ne_zero t
     field_simp
     ring
@@ -651,7 +662,7 @@ lemma CylinderSquareIntegral.first_moment {a : ℂ} (ha : a.re < 1/2) :
   have hd (t : ℝ) (ht : t ∈ Ioi 0) : HasDerivAt F (g t) t := by
     have hExp : HasDerivAt (fun u : ℝ => exp (-2*(u : ℂ)))
         (-2*exp (-2*(t : ℂ))) t := by
-      convert (((hasDerivAt_id t).ofReal_comp.const_mul (-2 : ℂ)).cexp) using 1 <;> simp <;> ring
+      convert (((hasDerivAt_id t).ofReal_comp.const_mul (-2 : ℂ)).cexp) using 1 <;> simp; ring
     have h := ((hasDerivAt_const t (1 : ℂ)).sub hExp).mul
       (CylinderSquareIntegral.hasDerivAt_kernel_time a 0 ht)
     refine h.congr_deriv ?_
@@ -683,7 +694,7 @@ lemma CylinderSquareIntegral.first_moment {a : ℂ} (ha : a.re < 1/2) :
       simpa using CylinderSquareIntegral.moment_tendsto_zero ha 0 0
     simpa [F] using (tendsto_const_nhds.sub he).mul hk
   have hI := integral_Ioi_of_hasDerivAt_of_tendsto hcont hd hig ht
-  simp only [F, ofReal_zero, mul_zero, exp_zero, sub_self, zero_mul, sub_zero] at hI
+  simp only [F, ofReal_zero, mul_zero, exp_zero, sub_self, zero_mul] at hI
   simp only [g] at hI
   have hsub := integral_sub ((hi0.const_mul (2*a)).add (hi1.const_mul (1-2*a))) hit
   simp only [Pi.add_apply] at hsub
@@ -721,7 +732,8 @@ lemma CylinderSquareIntegral.initial_second {a : ℂ} (ha : a.re < 1/2) :
 
 /-- DLMF 12.12.4 from the product ODE and its three initial values. -/
 @[dlmf 12.12.E4]
-theorem pcf_integral_4 {a : ℂ} (ha : a.re < 1/2) (z : ℂ) :
+theorem hasIntegralAtTop_sq_parabolicCylinderU_add_sq_parabolicCylinderUBar {a : ℂ}
+    (ha : a.re < 1/2) (z : ℂ) :
     HasIntegralAtTop (fun t : ℝ => 2^(3/2:ℂ)/π*Gamma (1/2-a)*
       exp (2*a*t+z^2/2*Real.tanh t)/(Real.sqrt (Real.sinh (2*t)):ℂ)) 0
         ((parabolicCylinderU a z)^2+(parabolicCylinderUBar a z)^2) := by

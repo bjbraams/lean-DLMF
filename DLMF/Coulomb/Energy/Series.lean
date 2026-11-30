@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Coulomb.Energy.Basic
-public import DLMF.Coulomb.Energy.RegularSolution
-public import DLMF.Bessel.RegularizedSeries
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Coulomb.Energy.RegularSolution
 
 /-!
 # Coulomb functions `f`, `h`: power series in `r` and expansions in `ε`

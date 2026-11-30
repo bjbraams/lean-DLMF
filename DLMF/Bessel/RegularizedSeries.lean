@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.Equation
-public import DLMF.Confluent.KummerProperties
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 public import Mathlib.Analysis.SpecialFunctions.Bessel
+public import DLMF.Confluent.Basic.KummerM
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Half-integer orders and the Kummer connection of Bessel functions (AAR §§4.5–4.6)
@@ -45,8 +47,8 @@ theorem Gamma_three_halves : Gamma (3 / 2 : ℂ) = Gamma (1 / 2) / 2 := by
   rw [h]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Gamma ((3 / 2 : ℂ) + n) = ((2 * n
-+ 1).factorial : ℂ) / (4 ^ n * n.factorial * 2) * Gamma (1 / 2)`. -/
+/-- `Γ(n + 3/2) = (2n + 1)! / (4^n n! 2) Γ(1/2)` over `ℂ`, cast from
+`Real.Gamma_nat_add_one_add_half`. -/
 theorem Gamma_nat_add_three_halves (n : ℕ) :
     Gamma ((3 / 2 : ℂ) + n) =
       ((2 * n + 1).factorial : ℂ) / (4 ^ n * n.factorial * 2) * Gamma (1 / 2) := by
@@ -68,8 +70,7 @@ theorem Gamma_nat_add_three_halves (n : ℕ) :
   push_cast
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `Gamma ((1 / 2 : ℂ) + n) = ((2 *
-n).factorial : ℂ) / (4 ^ n * n.factorial) * Gamma (1 / 2)`. -/
+/-- `Γ(n + 1/2) = (2n)! / (4^n n!) Γ(1/2)` over `ℂ`, cast from `Real.Gamma_nat_add_half`. -/
 theorem Gamma_nat_add_half (n : ℕ) :
     Gamma ((1 / 2 : ℂ) + n) =
       ((2 * n).factorial : ℂ) / (4 ^ n * n.factorial) * Gamma (1 / 2) := by
@@ -92,20 +93,20 @@ theorem Gamma_nat_add_half (n : ℕ) :
   push_cast
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `log (2 : ℂ) = Real.log 2`. -/
+/-- The complex logarithm of `2` is the real one. -/
 theorem log_two : log (2 : ℂ) = Real.log 2 := by
   rw [← ofReal_ofNat 2, ofReal_log (by norm_num)]
 
-/-- Identity under the stated parameter and domain assumptions: `log (π : ℂ) = Real.log π`. -/
+/-- The complex logarithm of `π` is the real one. -/
 theorem log_pi : log (π : ℂ) = Real.log π :=
   (ofReal_log Real.pi_pos.le).symm
 
-/-- Nonvanishing under the stated hypotheses: `(π : ℂ).arg ≠ π`. -/
+/-- `arg π ≠ π`, since `π > 0`. -/
 theorem arg_pi_ne_pi : (π : ℂ).arg ≠ π := by
   rw [arg_ofReal_of_nonneg Real.pi_pos.le]
   exact ne_of_lt Real.pi_pos
 
-/-- Identity under the stated parameter and domain assumptions: `log (z / 2) = log z - log 2`. -/
+/-- `log(z/2) = log z - log 2` on the slit plane. -/
 theorem log_div_ofNat_two {z : ℂ} (hz : z ∈ slitPlane) :
     log (z / 2) = log z - log 2 := by
   have hz0 := slitPlane_ne_zero hz
@@ -115,8 +116,7 @@ theorem log_div_ofNat_two {z : ℂ} (hz : z ∈ slitPlane) :
     ofReal_neg, log_two]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `(z / 2) ^ (1 / 2 : ℂ) = z ^ (1 /
-2 : ℂ) / (2 : ℂ) ^ (1 / 2 : ℂ)`. -/
+/-- `(z/2)^{1/2} = z^{1/2} / 2^{1/2}` on the slit plane (principal branches). -/
 theorem cpow_half_div_two {z : ℂ} (hz : z ∈ slitPlane) :
     (z / 2) ^ (1 / 2 : ℂ) = z ^ (1 / 2 : ℂ) / (2 : ℂ) ^ (1 / 2 : ℂ) := by
   have hz0 := slitPlane_ne_zero hz
@@ -124,14 +124,12 @@ theorem cpow_half_div_two {z : ℂ} (hz : z ∈ slitPlane) :
   rw [cpow_def_of_ne_zero (div_ne_zero hz0 h2), log_div_ofNat_two hz, sub_mul, exp_sub,
     ← cpow_def_of_ne_zero hz0, ← cpow_def_of_ne_zero h2]
 
-/-- Identity under the stated parameter and domain assumptions: `(z / 2) ^ (-(1 / 2 : ℂ)) = (2 :
-ℂ) ^ (1 / 2 : ℂ) / z ^ (1 / 2 : ℂ)`. -/
+/-- `(z/2)^{-1/2} = 2^{1/2} / z^{1/2}` on the slit plane (principal branches). -/
 theorem cpow_half_recip_div_two {z : ℂ} (hz : z ∈ slitPlane) :
     (z / 2) ^ (-(1 / 2 : ℂ)) = (2 : ℂ) ^ (1 / 2 : ℂ) / z ^ (1 / 2 : ℂ) := by
   rw [cpow_neg, cpow_half_div_two hz, inv_div]
 
-/-- Identity under the stated parameter and domain assumptions: `((2 : ℂ) / π) ^ (1 / 2 : ℂ) = (2
-: ℂ) ^ (1 / 2 : ℂ) / (π : ℂ) ^ (1 / 2 : ℂ)`. -/
+/-- `(2/π)^{1/2} = 2^{1/2} / π^{1/2}` (principal branches). -/
 theorem cpow_half_div_pi :
     ((2 : ℂ) / π) ^ (1 / 2 : ℂ) =
       (2 : ℂ) ^ (1 / 2 : ℂ) / (π : ℂ) ^ (1 / 2 : ℂ) := by
@@ -145,8 +143,7 @@ theorem cpow_half_div_pi :
   rw [cpow_def_of_ne_zero (div_ne_zero h2 hπ), hlog, sub_mul, exp_sub,
     ← cpow_def_of_ne_zero h2, ← cpow_def_of_ne_zero hπ]
 
-/-- Identity under the stated parameter and domain assumptions: `(2 / (π * z)) ^ (1 / 2 : ℂ) = ((2
-: ℂ) / π) ^ (1 / 2 : ℂ) / z ^ (1 / 2 : ℂ)`. -/
+/-- `(2/(πz))^{1/2} = (2/π)^{1/2} / z^{1/2}` on the slit plane (principal branches). -/
 theorem cpow_half_two_div_pi_z {z : ℂ} (hz : z ∈ slitPlane) :
     (2 / (π * z)) ^ (1 / 2 : ℂ) =
       ((2 : ℂ) / π) ^ (1 / 2 : ℂ) / z ^ (1 / 2 : ℂ) := by
@@ -165,8 +162,7 @@ theorem cpow_half_two_div_pi_z {z : ℂ} (hz : z ∈ slitPlane) :
   rw [cpow_def_of_ne_zero (div_ne_zero h2 (mul_ne_zero hπ hz0)), hlog, sub_mul, exp_sub,
     ← cpow_def_of_ne_zero (div_ne_zero h2 hπ), ← cpow_def_of_ne_zero hz0]
 
-/-- Identity under the stated parameter and domain assumptions: `w = w ^ (1 / 2 : ℂ) * w ^ (1 / 2
-: ℂ)`. -/
+/-- `w = w^{1/2} w^{1/2}` for `w ≠ 0`. -/
 theorem cpow_half_sq {w : ℂ} (hw : w ≠ 0) :
     w = w ^ (1 / 2 : ℂ) * w ^ (1 / 2 : ℂ) := by
   have hadd := cpow_add (x := w) (1 / 2 : ℂ) (1 / 2 : ℂ) hw
@@ -204,8 +200,7 @@ theorem bessel_half_prefactor {z : ℂ} (hz : z ∈ slitPlane) :
     field [h2h, hzh, hπh]
   rw [hform, hsimp]
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedHGFun (∅ : Multiset ℂ)
-{3 / 2} (-(z ^ 2 / 4)) = 2 * sin z / (z * Gamma (1 / 2 : ℂ))`. -/
+/-- `₀F̃₁(; 3/2; -z²/4) = 2 sin z / (z Γ(1/2))` for `z ≠ 0`. -/
 theorem regularized0F1_three_halves_eq_sinc {z : ℂ} (hz : z ≠ 0) :
     regularizedHGFun (∅ : Multiset ℂ) {3 / 2} (-(z ^ 2 / 4)) =
       2 * sin z / (z * Gamma (1 / 2 : ℂ)) := by
@@ -243,8 +238,7 @@ theorem regularized0F1_three_halves_eq_sinc {z : ℂ} (hz : z ≠ 0) :
     field [hz, hg]
   exact hs.unique (hval ▸ hsin0.mul_left (2 / Gamma (1 / 2 : ℂ)))
 
-/-- Identity under the stated parameter and domain assumptions: `regularizedHGFun (∅ : Multiset ℂ)
-{1 / 2} (-(z ^ 2 / 4)) = cos z / Gamma (1 / 2 : ℂ)`. -/
+/-- `₀F̃₁(; 1/2; -z²/4) = cos z / Γ(1/2)`. -/
 theorem regularized0F1_half_eq_cos {z : ℂ} :
     regularizedHGFun (∅ : Multiset ℂ) {1 / 2} (-(z ^ 2 / 4)) =
       cos z / Gamma (1 / 2 : ℂ) := by

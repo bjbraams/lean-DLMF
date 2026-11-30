@@ -6,7 +6,19 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.Basic.Elementary
-public import DLMF.QHypergeometric.BasicSummations
+public import DLMF.QSeries.Basic.Series
+public import DLMF.QSeries.Basic.Calculus
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Algebra.Polynomial.Degree.Defs
+import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+import DLMF.QHypergeometric.Calculus.QBinomial
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.Identities
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Pochhammer
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # `q`-elementary functions and Carlitz polynomials (DLMF §17.3)
@@ -52,12 +64,26 @@ namespace DLMF.QHypergeometric
 def qBernoulli (n : ℕ) (x q : ℂ) : ℂ :=
   (1-q)^((1:ℤ)-n)*∑ j∈range (n+1), (-1:ℂ)^j*(n.choose j:ℂ)*
     (j+1:ℂ)/(1-q^(j+1))*q^((j:ℂ)*x)
+
+/-- The defining formula of `qBernoulli`. -/
+theorem qBernoulli_def (n : ℕ) (x q : ℂ) :
+    qBernoulli n x q = (1-q)^((1:ℤ)-n)*∑ j∈range (n+1), (-1:ℂ)^j*(n.choose j:ℂ)*
+        (j+1:ℂ)/(1-q^(j+1))*q^((j:ℂ)*x) := rfl
+
 /-- Carlitz's Eulerian polynomial, using the removable geometric-polynomial q-number. -/
 @[expose]
 def qEulerian (m s : ℕ) (q : ℂ) : ℂ :=
   q^((DLMF.QSeries.TripleProduct.tri ((s:ℤ)-m)+DLMF.QSeries.TripleProduct.tri s).toNat)*
     ∑ j∈range (s+1), (-1:ℂ)^j*q^(j.choose 2)*qBinom q (m+1) j*
       (∑ k∈range (s-j), q^k)^m
+
+/-- The defining formula of `qEulerian`. -/
+theorem qEulerian_def (m s : ℕ) (q : ℂ) :
+    qEulerian m s q =
+      q^((DLMF.QSeries.TripleProduct.tri ((s:ℤ)-m)+DLMF.QSeries.TripleProduct.tri s).toNat)*
+          ∑ j∈range (s+1), (-1:ℂ)^j*q^(j.choose 2)*qBinom q (m+1) j*
+            (∑ k∈range (s-j), q^k)^m := rfl
+
 /-- Carlitz's second-kind q-Stirling polynomial, including removable endpoint values. -/
 @[expose]
 def qStirlingSecond (q : ℂ) : ℕ → ℕ → ℂ
@@ -279,6 +305,10 @@ noncomputable def qStirlingPoly : ℕ → ℕ → Polynomial ℂ
 @[expose]
 noncomputable def carlitzSum (q : ℂ) (m s : ℕ) : ℂ :=
   ∑ j∈range (s+1), (-1:ℂ)^j*q^(j.choose 2)*qBinom q s j*(1-q^(s-j))^m
+
+/-- The defining formula of `carlitzSum`. -/
+theorem carlitzSum_def (q : ℂ) (m s : ℕ) :
+    carlitzSum q m s = ∑ j∈range (s+1), (-1:ℂ)^j*q^(j.choose 2)*qBinom q s j*(1-q^(s-j))^m := rfl
 
 /-- The recursion of the Carlitz sum. -/
 private lemma carlitzSum_succ_succ (q : ℂ) (m s : ℕ) :

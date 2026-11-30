@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Analytic.Linear
 import TauCeti.Analysis.Analytic.Complexification.Neighborhood
 
 /-!

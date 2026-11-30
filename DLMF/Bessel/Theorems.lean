@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Generating
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Bessel.Generating
+import DLMF.Bessel.RegularizedSeries
+import DLMF.Confluent.KummerProperties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Bessel.Basic.Equation
+import Mathlib.Analysis.Convex.Contractible
+import DLMF.Bessel.Basic.RegularizedSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Recurrences, integrals, generating function and zeros (AAR §§4.6–4.11, 4.14–4.15)
@@ -97,7 +105,8 @@ theorem besselJ_eq_poisson_integral {ν : ℂ} {x : ℝ}
     apply (eq_div_iff hP).mpr
     linear_combination -2 * Gamma (2 * ν + 1) * (Real.sqrt π : ℂ) * hpow -
       2 * (4 : ℂ) ^ (ν - 1 / 2) * hd
-  rw [besselJ_eq_kummerM (not_neg_nat_of_re_pos hb) (not_neg_nat_of_re_pos hc), hM]
+  rw [besselJ_eq_kummerM (Complex.ne_neg_natCast_of_re_pos hb)
+      (Complex.ne_neg_natCast_of_re_pos hc), hM]
   change _ = (x / 2) ^ ν / (Real.sqrt π * Gamma (ν + 1 / 2)) *
     ∫ t : ℝ in (-1 : ℝ)..1, f t
   rw [hi, hG]
@@ -168,7 +177,7 @@ theorem besselJ_zeros_simple {ν x : ℝ} (hν : -1 < ν) (hx : 0 < x)
   have hf : regularizedHGFun (∅ : Multiset ℂ) {(ν : ℂ) + 1} (-((x : ℂ) ^ 2 / 4)) = 0 := by
     rw [besselJ_eq_regularized] at hroot
     exact (mul_eq_zero.mp hroot).resolve_left (hp ν)
-  have hc : ∀ k : ℕ, (ν : ℂ) + 1 ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
+  have hc : ∀ k : ℕ, (ν : ℂ) + 1 ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hw : -((x : ℂ) ^ 2 / 4) ≠ 0 :=
       neg_ne_zero.mpr (div_ne_zero (pow_ne_zero _ hx0) (by norm_num))
   have hne := regularized0F1_deriv_ne_zero hc hw hf

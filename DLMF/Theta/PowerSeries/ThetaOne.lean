@@ -7,13 +7,12 @@ module
 
 public import DLMF.Theta.Basic.PowerSeries
 public import DLMF.Theta.Basic.Definitions
-public import DLMF.Elliptic.Basic.Theta
 import DLMF.Theta.PowerSeries.LatticeCoefficients
 import DLMF.Weierstrass.Series.LogarithmicSigma
 import DLMF.Weierstrass.Relations.ThetaIdentities
 import DLMF.Weierstrass.Basic.LatticesAndSigma
 import DLMF.JacobiElliptic.QuarterPeriods
-import DLMF.Theta.ZeroValues
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
 
 /-!
 # The logarithmic power series of the first Jacobi theta function
@@ -77,7 +76,7 @@ theorem jacobiThetaOneTau_powerSeries {τ z : ℂ} (hτ : 0 < τ.im)
     funext n
     dsimp only [f]
     rw [show n + 1 + 1 = n + 2 by omega,
-      G_eq_thetaDelta H h1 h3 (by omega : 2 < 2 * (n + 2))]
+      periodPair_G_eq_thetaDelta H h1 h3 (by omega : 2 < 2 * (n + 2))]
     push_cast
     ring_nf
   have hfull := htail.zero_add

@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Painleve.Basic
-public import Mathlib.Analysis.ODE.ExistUnique
+public import DLMF.Painleve.Basic.BealsWong
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.ODE.ExistUnique
 
 /-!
 # Local real solutions of Painlevé II
@@ -42,6 +44,10 @@ namespace DLMF.Painleve
 @[expose]
 def piiVectorField (c : ℝ) (y : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (1, y.2.2, 2 * y.2.1 ^ 3 + y.1 * y.2.1 - c)
+
+/-- The defining equation of `piiVectorField`. -/
+theorem piiVectorField_def (c : ℝ) (y : ℝ × ℝ × ℝ) :
+    piiVectorField c y = (1, y.2.2, 2 * y.2.1 ^ 3 + y.1 * y.2.1 - c) := rfl
 
 /-- Painlevé II has a continuously differentiable polynomial vector field. -/
 theorem contDiff_piiVectorField (c : ℝ) : ContDiff ℝ 1 (piiVectorField c) := by

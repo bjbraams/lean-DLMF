@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.PeriodsPolesZeros
+public import DLMF.JacobiElliptic.Basic.Definitions
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.Identities.Transformations
+import DLMF.Theta.Identities.AdditionAndLanden
+import DLMF.JacobiElliptic.Basic.ThetaShifts
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta products and Jacobi addition formulas
@@ -45,20 +51,17 @@ noncomputable section
 
 namespace DLMF.JacobiElliptic
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiThetaOneTau (x - π / 2) τ =
--jacobiThetaTwoTau x τ`. -/
+/-- The half-period shift `θ₁(x - π/2 | τ) = -θ₂(x | τ)` (DLMF 20.2.12). -/
 private lemma jacobiThetaOneTau_sub_pi_div_two (x τ : ℂ) :
     jacobiThetaOneTau (x - π / 2) τ = -jacobiThetaTwoTau x τ := by
   rw [jacobiThetaOneTau, sub_add_cancel]
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiThetaThreeTau (x - π / 2) τ
-= jacobiThetaFourTau x τ`. -/
+/-- The half-period shift `θ₃(x - π/2 | τ) = θ₄(x | τ)` (DLMF 20.2.13). -/
 private lemma jacobiThetaThreeTau_sub_pi_div_two (x τ : ℂ) :
     jacobiThetaThreeTau (x - π / 2) τ = jacobiThetaFourTau x τ := by
   rw [jacobiThetaFourTau, show x + π / 2 = (x - π / 2) + π by ring, jacobiThetaThreeTau_add_pi]
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiThetaTwoTau (x - π / 2) τ =
-jacobiThetaOneTau x τ`. -/
+/-- The half-period shift `θ₂(x - π/2 | τ) = θ₁(x | τ)` (DLMF 20.2.12). -/
 private lemma jacobiThetaTwoTau_sub_pi_div_two (x τ : ℂ) :
     jacobiThetaTwoTau (x - π / 2) τ = jacobiThetaOneTau x τ := by
   rw [jacobiThetaOneTau, show x + π / 2 = (x - π / 2) + π by ring, jacobiThetaTwoTau_add_pi,
@@ -77,9 +80,9 @@ theorem jacobiThetaOneTau_add_mul_jacobiThetaFourTau_sub (u v τ : ℂ) (hτ : 0
   simp only [DLMF.Theta.jacobiThetaTwoNullTau, DLMF.Theta.jacobiThetaThreeNullTau] at h
   exact h
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiThetaThreeTau z τ *
-jacobiThetaFourTau w τ = jacobiThetaFourTau (z + w) (2 * τ) * jacobiThetaFourTau (z - w) (2 *
-τ) - jacobiThetaOneTau (z + w) (2 * τ) * jacobiThetaOneTau (z - w) (2 * τ)`. -/
+/-- Product formula with doubled nome:
+`θ₃(z | τ) θ₄(w | τ) = θ₄(z + w | 2τ) θ₄(z - w | 2τ) - θ₁(z + w | 2τ) θ₁(z - w | 2τ)`, for
+`Im τ > 0`. -/
 private lemma jacobiThetaThreeTau_mul_jacobiThetaFourTau_eq_two_mul (z w τ : ℂ) (hτ : 0 < τ.im) :
     jacobiThetaThreeTau z τ * jacobiThetaFourTau w τ =
       jacobiThetaFourTau (z + w) (2 * τ) * jacobiThetaFourTau (z - w) (2 * τ) -
@@ -149,14 +152,12 @@ theorem jacobiThetaFourTau_add_mul_jacobiThetaFourTau_sub (u v τ : ℂ) (hτ : 
     + (jacobiThetaFourTau u τ ^ 2 * jacobiThetaFourTau v τ ^ 2 -
       jacobiThetaOneTau u τ ^ 2 * jacobiThetaOneTau v τ ^ 2) * j
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiThetaArgument (u + v) k =
-jacobiThetaArgument u k + jacobiThetaArgument v k`. -/
+/-- The theta argument `ζ = πz/(2K)` is additive in `z`. -/
 lemma jacobiThetaArgument_add (u v k : ℂ) : jacobiThetaArgument (u + v) k =
     jacobiThetaArgument u k + jacobiThetaArgument v k := by
   simp only [jacobiThetaArgument]; ring
 
-/-- Nonvanishing under the stated hypotheses:
-`jacobiThetaFourTau (jacobiThetaArgument z k) (jacobiTau k) ≠ 0`. -/
+/-- At a point where the letter `n` is regular, `θ₄` does not vanish at the theta argument. -/
 lemma jacobiThetaFourTau_jacobiThetaArgument_ne_zero {z k : ℂ} (h : IsJacobiRegular .n z k) :
     jacobiThetaFourTau (jacobiThetaArgument z k) (jacobiTau k) ≠ 0 := by
   intro h'; apply h; simp [jacobiLetterTheta, h']
@@ -166,12 +167,12 @@ local notation "θ₂" => jacobiThetaTwoTau
 local notation "θ₃" => jacobiThetaThreeTau
 local notation "θ₄" => jacobiThetaFourTau
 
-/-- Identity under the stated parameter and domain assumptions: `θ₄ (x - π / 2) τ = θ₃ x τ`. -/
+/-- The half-period shift `θ₄(x - π/2 | τ) = θ₃(x | τ)` (DLMF 20.2.13). -/
 private lemma jacobiThetaFourTau_sub_pi_div_two (x τ : ℂ) : θ₄ (x - π / 2) τ = θ₃ x τ := by
   rw [jacobiThetaFourTau, sub_add_cancel]
 
-/-- Identity under the stated parameter and domain assumptions: `θ₂ 0 τ * θ₃ 0 τ * (θ₂ (x + y) τ *
-θ₃ (x - y) τ) = θ₂ x τ * θ₃ x τ * (θ₂ y τ * θ₃ y τ) - θ₁ x τ * θ₄ x τ * (θ₁ y τ * θ₄ y τ)`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₂(0)θ₃(0) θ₂(x + y)θ₃(x - y) = θ₂θ₃(x) θ₂θ₃(y) - θ₁θ₄(x) θ₁θ₄(y)`, for `Im τ > 0`. -/
 theorem jacobiThetaTwoTau_add_mul_jacobiThetaThreeTau_sub (x y τ : ℂ) (hτ : 0 < τ.im) :
     θ₂ 0 τ * θ₃ 0 τ * (θ₂ (x + y) τ * θ₃ (x - y) τ) =
       θ₂ x τ * θ₃ x τ * (θ₂ y τ * θ₃ y τ) - θ₁ x τ * θ₄ x τ * (θ₁ y τ * θ₄ y τ) := by
@@ -184,8 +185,8 @@ theorem jacobiThetaTwoTau_add_mul_jacobiThetaThreeTau_sub (x y τ : ℂ) (hτ : 
         jacobiThetaFourTau_add_pi_div_two] at h
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `θ₂ 0 τ * θ₃ 0 τ * (θ₃ (x + y) τ *
-θ₂ (x - y) τ) = θ₂ x τ * θ₃ x τ * (θ₂ y τ * θ₃ y τ) + θ₁ x τ * θ₄ x τ * (θ₁ y τ * θ₄ y τ)`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₂(0)θ₃(0) θ₃(x + y)θ₂(x - y) = θ₂θ₃(x) θ₂θ₃(y) + θ₁θ₄(x) θ₁θ₄(y)`, for `Im τ > 0`. -/
 lemma jacobiThetaThreeTau_add_mul_jacobiThetaTwoTau_sub (x y τ : ℂ) (hτ : 0 < τ.im) :
     θ₂ 0 τ * θ₃ 0 τ * (θ₃ (x + y) τ * θ₂ (x - y) τ) =
       θ₂ x τ * θ₃ x τ * (θ₂ y τ * θ₃ y τ) + θ₁ x τ * θ₄ x τ * (θ₁ y τ * θ₄ y τ) := by
@@ -194,8 +195,8 @@ lemma jacobiThetaThreeTau_add_mul_jacobiThetaTwoTau_sub (x y τ : ℂ) (hτ : 0 
     jacobiThetaThreeTau_neg, jacobiThetaFourTau_neg] at h
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `θ₂ 0 τ * θ₃ 0 τ * (θ₄ (x + y) τ *
-θ₁ (x - y) τ) = θ₁ x τ * θ₄ x τ * (θ₂ y τ * θ₃ y τ) - θ₂ x τ * θ₃ x τ * (θ₁ y τ * θ₄ y τ)`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₂(0)θ₃(0) θ₄(x + y)θ₁(x - y) = θ₁θ₄(x) θ₂θ₃(y) - θ₂θ₃(x) θ₁θ₄(y)`, for `Im τ > 0`. -/
 lemma jacobiThetaFourTau_add_mul_jacobiThetaOneTau_sub (x y τ : ℂ) (hτ : 0 < τ.im) :
     θ₂ 0 τ * θ₃ 0 τ * (θ₄ (x + y) τ * θ₁ (x - y) τ) =
       θ₁ x τ * θ₄ x τ * (θ₂ y τ * θ₃ y τ) - θ₂ x τ * θ₃ x τ * (θ₁ y τ * θ₄ y τ) := by
@@ -204,8 +205,8 @@ lemma jacobiThetaFourTau_add_mul_jacobiThetaOneTau_sub (x y τ : ℂ) (hτ : 0 <
     jacobiThetaThreeTau_neg, jacobiThetaFourTau_neg] at h
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `θ₂ 0 τ * θ₄ 0 τ * (θ₄ (x + y) τ *
-θ₂ (x - y) τ) = θ₂ x τ * θ₄ x τ * (θ₂ y τ * θ₄ y τ) + θ₁ x τ * θ₃ x τ * (θ₁ y τ * θ₃ y τ)`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₂(0)θ₄(0) θ₄(x + y)θ₂(x - y) = θ₂θ₄(x) θ₂θ₄(y) + θ₁θ₃(x) θ₁θ₃(y)`, for `Im τ > 0`. -/
 lemma jacobiThetaFourTau_add_mul_jacobiThetaTwoTau_sub (x y τ : ℂ) (hτ : 0 < τ.im) :
     θ₂ 0 τ * θ₄ 0 τ * (θ₄ (x + y) τ * θ₂ (x - y) τ) =
       θ₂ x τ * θ₄ x τ * (θ₂ y τ * θ₄ y τ) + θ₁ x τ * θ₃ x τ * (θ₁ y τ * θ₃ y τ) := by
@@ -214,8 +215,8 @@ lemma jacobiThetaFourTau_add_mul_jacobiThetaTwoTau_sub (x y τ : ℂ) (hτ : 0 <
     jacobiThetaThreeTau_neg, jacobiThetaFourTau_neg] at h
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `θ₂ 0 τ * θ₄ 0 τ * (θ₁ (x + y) τ *
-θ₃ (x - y) τ) = θ₂ x τ * θ₄ x τ * (θ₁ y τ * θ₃ y τ) + θ₁ x τ * θ₃ x τ * (θ₂ y τ * θ₄ y τ)`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₂(0)θ₄(0) θ₁(x + y)θ₃(x - y) = θ₂θ₄(x) θ₁θ₃(y) + θ₁θ₃(x) θ₂θ₄(y)`, for `Im τ > 0`. -/
 theorem jacobiThetaOneTau_add_mul_jacobiThetaThreeTau_sub (x y τ : ℂ) (hτ : 0 < τ.im) :
     θ₂ 0 τ * θ₄ 0 τ * (θ₁ (x + y) τ * θ₃ (x - y) τ) =
       θ₂ x τ * θ₄ x τ * (θ₁ y τ * θ₃ y τ) + θ₁ x τ * θ₃ x τ * (θ₂ y τ * θ₄ y τ) := by
@@ -228,8 +229,8 @@ theorem jacobiThetaOneTau_add_mul_jacobiThetaThreeTau_sub (x y τ : ℂ) (hτ : 
         jacobiThetaFourTau_add_pi_div_two] at h
   linear_combination -h
 
-/-- Identity under the stated parameter and domain assumptions: `θ₂ 0 τ * θ₄ 0 τ * (θ₃ (x + y) τ *
-θ₁ (x - y) τ) = θ₁ x τ * θ₃ x τ * (θ₂ y τ * θ₄ y τ) - θ₂ x τ * θ₄ x τ * (θ₁ y τ * θ₃ y τ)`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₂(0)θ₄(0) θ₃(x + y)θ₁(x - y) = θ₁θ₃(x) θ₂θ₄(y) - θ₂θ₄(x) θ₁θ₃(y)`, for `Im τ > 0`. -/
 lemma jacobiThetaThreeTau_add_mul_jacobiThetaOneTau_sub (x y τ : ℂ) (hτ : 0 < τ.im) :
     θ₂ 0 τ * θ₄ 0 τ * (θ₃ (x + y) τ * θ₁ (x - y) τ) =
       θ₁ x τ * θ₃ x τ * (θ₂ y τ * θ₄ y τ) - θ₂ x τ * θ₄ x τ * (θ₁ y τ * θ₃ y τ) := by
@@ -238,8 +239,8 @@ lemma jacobiThetaThreeTau_add_mul_jacobiThetaOneTau_sub (x y τ : ℂ) (hτ : 0 
     jacobiThetaThreeTau_neg, jacobiThetaFourTau_neg] at h
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `θ₃ 0 τ * θ₄ 0 τ * (θ₄ (x + y) τ *
-θ₃ (x - y) τ) = θ₃ x τ * θ₄ x τ * (θ₃ y τ * θ₄ y τ) + θ₁ x τ * θ₂ x τ * (θ₁ y τ * θ₂ y τ)`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₃(0)θ₄(0) θ₄(x + y)θ₃(x - y) = θ₃θ₄(x) θ₃θ₄(y) + θ₁θ₂(x) θ₁θ₂(y)`, for `Im τ > 0`. -/
 private lemma jacobiThetaFourTau_add_mul_jacobiThetaThreeTau_sub (x y τ : ℂ) (hτ : 0 < τ.im) :
     θ₃ 0 τ * θ₄ 0 τ * (θ₄ (x + y) τ * θ₃ (x - y) τ) =
       θ₃ x τ * θ₄ x τ * (θ₃ y τ * θ₄ y τ) + θ₁ x τ * θ₂ x τ * (θ₁ y τ * θ₂ y τ) := by
@@ -248,15 +249,14 @@ private lemma jacobiThetaFourTau_add_mul_jacobiThetaThreeTau_sub (x y τ : ℂ) 
     jacobiThetaThreeTau_neg, jacobiThetaFourTau_neg] at h
   linear_combination h
 
-/-- Identity under the stated parameter and domain assumptions: `jacobiThetaShiftFactor (x + y) τ *
-jacobiThetaShiftFactor (x - y) τ = jacobiThetaShiftFactor x τ ^ 2`. -/
+/-- The exponential shift factor satisfies `e(x + y) e(x - y) = e(x)²`. -/
 private lemma jacobiThetaShiftFactor_add_mul_sub (x y τ : ℂ) :
     jacobiThetaShiftFactor (x + y) τ * jacobiThetaShiftFactor (x - y) τ =
         jacobiThetaShiftFactor x τ ^ 2 := by
   simp only [jacobiThetaShiftFactor, sq, ← exp_add]; congr 1; ring
 
-/-- Identity under the stated parameter and domain assumptions: `θ₃ 0 τ * θ₄ 0 τ * (θ₂ (x + y) τ *
-θ₁ (x - y) τ) = θ₁ x τ * θ₂ x τ * (θ₃ y τ * θ₄ y τ) - θ₃ x τ * θ₄ x τ * (θ₁ y τ * θ₂ y τ)`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₃(0)θ₄(0) θ₂(x + y)θ₁(x - y) = θ₁θ₂(x) θ₃θ₄(y) - θ₃θ₄(x) θ₁θ₂(y)`, for `Im τ > 0`. -/
 lemma jacobiThetaTwoTau_add_mul_jacobiThetaOneTau_sub (x y τ : ℂ) (hτ : 0 < τ.im) :
     θ₃ 0 τ * θ₄ 0 τ * (θ₂ (x + y) τ * θ₁ (x - y) τ) =
       θ₁ x τ * θ₂ x τ * (θ₃ y τ * θ₄ y τ) - θ₃ x τ * θ₄ x τ * (θ₁ y τ * θ₂ y τ) := by
@@ -272,8 +272,8 @@ lemma jacobiThetaTwoTau_add_mul_jacobiThetaOneTau_sub (x y τ : ℂ) (hτ : 0 < 
   apply mul_left_cancel₀ hS
   linear_combination h - I * θ₃ 0 τ * θ₄ 0 τ * (θ₂ (x + y) τ * θ₁ (x - y) τ) * hm
 
-/-- Identity under the stated parameter and domain assumptions: `θ₃ 0 τ * θ₄ 0 τ * (θ₁ (x + y) τ *
-θ₂ (x - y) τ) = θ₁ x τ * θ₂ x τ * (θ₃ y τ * θ₄ y τ) + θ₃ x τ * θ₄ x τ * (θ₁ y τ * θ₂ y τ)`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₃(0)θ₄(0) θ₁(x + y)θ₂(x - y) = θ₁θ₂(x) θ₃θ₄(y) + θ₃θ₄(x) θ₁θ₂(y)`, for `Im τ > 0`. -/
 theorem jacobiThetaOneTau_add_mul_jacobiThetaTwoTau_sub (x y τ : ℂ) (hτ : 0 < τ.im) :
     θ₃ 0 τ * θ₄ 0 τ * (θ₁ (x + y) τ * θ₂ (x - y) τ) =
       θ₁ x τ * θ₂ x τ * (θ₃ y τ * θ₄ y τ) + θ₃ x τ * θ₄ x τ * (θ₁ y τ * θ₂ y τ) := by
@@ -286,8 +286,8 @@ section
 variable (x y τ : ℂ) (hτ : 0 < τ.im)
 include hτ
 
-/-- Identity under the stated parameter and domain assumptions: `θ₂ 0 τ ≠ 0 ∧ θ₃ 0 τ ≠ 0 ∧ θ₄ 0 τ
-≠ 0 ∧ θ₃ 0 τ ^ 4 = θ₂ 0 τ ^ 4 + θ₄ 0 τ ^ 4`. -/
+/-- For `Im τ > 0` the theta constants `θ₂(0)`, `θ₃(0)`, `θ₄(0)` are nonzero and satisfy Jacobi's
+identity `θ₃(0)⁴ = θ₂(0)⁴ + θ₄(0)⁴` (DLMF 20.7.3). -/
 theorem jacobiThetaTau_zero_ne_zero_and_pow_four :
     θ₂ 0 τ ≠ 0 ∧ θ₃ 0 τ ≠ 0 ∧ θ₄ 0 τ ≠ 0 ∧ θ₃ 0 τ ^ 4 = θ₂ 0 τ ^ 4 + θ₄ 0 τ ^ 4 := by
   have j := DLMF.Theta.jacobiThetaNull_fourth_power τ hτ
@@ -296,8 +296,8 @@ theorem jacobiThetaTau_zero_ne_zero_and_pow_four :
   exact ⟨jacobiThetaTwoTau_zero_ne_zero hτ, jacobiThetaThreeTau_zero_ne_zero hτ,
     jacobiThetaFourTau_zero_ne_zero hτ, j⟩
 
-/-- Identity under the stated parameter and domain assumptions: `θ₃ 0 τ ^ 2 * (θ₃ (x + y) τ * θ₃
-(x - y) τ) = θ₃ x τ ^ 2 * θ₃ y τ ^ 2 + θ₁ x τ ^ 2 * θ₁ y τ ^ 2`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₃(0)² θ₃(x + y) θ₃(x - y) = θ₃(x)² θ₃(y)² + θ₁(x)² θ₁(y)²`, for `Im τ > 0`. -/
 theorem jacobiThetaThreeTau_add_mul_jacobiThetaThreeTau_sub : θ₃ 0 τ ^ 2 *
     (θ₃ (x + y) τ * θ₃ (x - y) τ) =
     θ₃ x τ ^ 2 * θ₃ y τ ^ 2 + θ₁ x τ ^ 2 * θ₁ y τ ^ 2 := by
@@ -310,8 +310,8 @@ theorem jacobiThetaThreeTau_add_mul_jacobiThetaThreeTau_sub : θ₃ 0 τ ^ 2 *
   apply mul_left_cancel₀ (pow_ne_zero 2 h4)
   linear_combination θ₃ 0 τ ^ 2 * h + θ₃ y τ ^ 2 * ex + θ₁ x τ ^ 2 * ey
 
-/-- Identity under the stated parameter and domain assumptions: `θ₂ 0 τ ^ 2 * (θ₂ (x + y) τ * θ₂
-(x - y) τ) = θ₂ x τ ^ 2 * θ₂ y τ ^ 2 - θ₁ x τ ^ 2 * θ₁ y τ ^ 2`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₂(0)² θ₂(x + y) θ₂(x - y) = θ₂(x)² θ₂(y)² - θ₁(x)² θ₁(y)²`, for `Im τ > 0`. -/
 theorem jacobiThetaTwoTau_add_mul_jacobiThetaTwoTau_sub : θ₂ 0 τ ^ 2 *
     (θ₂ (x + y) τ * θ₂ (x - y) τ) =
     θ₂ x τ ^ 2 * θ₂ y τ ^ 2 - θ₁ x τ ^ 2 * θ₁ y τ ^ 2 := by
@@ -324,8 +324,8 @@ theorem jacobiThetaTwoTau_add_mul_jacobiThetaTwoTau_sub : θ₂ 0 τ ^ 2 *
   apply mul_left_cancel₀ (pow_ne_zero 2 h4)
   linear_combination θ₂ 0 τ ^ 2 * h + θ₂ y τ ^ 2 * ex - θ₁ x τ ^ 2 * ey
 
-/-- Identity under the stated parameter and domain assumptions: `θ₂ 0 τ ^ 2 * (θ₁ (x + y) τ * θ₁
-(x - y) τ) = θ₁ x τ ^ 2 * θ₂ y τ ^ 2 - θ₂ x τ ^ 2 * θ₁ y τ ^ 2`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₂(0)² θ₁(x + y) θ₁(x - y) = θ₁(x)² θ₂(y)² - θ₂(x)² θ₁(y)²`, for `Im τ > 0`. -/
 private lemma jacobiThetaOneTau_add_mul_jacobiThetaOneTau_sub_two : θ₂ 0 τ ^ 2 *
     (θ₁ (x + y) τ * θ₁ (x - y) τ) =
     θ₁ x τ ^ 2 * θ₂ y τ ^ 2 - θ₂ x τ ^ 2 * θ₁ y τ ^ 2 := by
@@ -338,8 +338,8 @@ private lemma jacobiThetaOneTau_add_mul_jacobiThetaOneTau_sub_two : θ₂ 0 τ ^
   apply mul_left_cancel₀ (pow_ne_zero 2 h4)
   linear_combination θ₂ 0 τ ^ 2 * h + θ₂ y τ ^ 2 * ex - θ₂ x τ ^ 2 * ey
 
-/-- Identity under the stated parameter and domain assumptions: `θ₄ 0 τ ^ 2 * (θ₁ (x + y) τ * θ₁
-(x - y) τ) = θ₁ x τ ^ 2 * θ₄ y τ ^ 2 - θ₄ x τ ^ 2 * θ₁ y τ ^ 2`. -/
+/-- Theta addition formula (DLMF 20.7(v)):
+`θ₄(0)² θ₁(x + y) θ₁(x - y) = θ₁(x)² θ₄(y)² - θ₄(x)² θ₁(y)²`, for `Im τ > 0`. -/
 lemma jacobiThetaOneTau_add_mul_jacobiThetaOneTau_sub_four : θ₄ 0 τ ^ 2 *
     (θ₁ (x + y) τ * θ₁ (x - y) τ) =
     θ₁ x τ ^ 2 * θ₄ y τ ^ 2 - θ₄ x τ ^ 2 * θ₁ y τ ^ 2 := by
@@ -352,9 +352,9 @@ lemma jacobiThetaOneTau_add_mul_jacobiThetaOneTau_sub_four : θ₄ 0 τ ^ 2 *
   apply mul_left_cancel₀ (pow_ne_zero 2 h2)
   linear_combination θ₄ 0 τ ^ 2 * h - θ₁ x τ ^ 2 * ey + θ₁ y τ ^ 2 * ex
 
-/-- Identity under the stated parameter and domain assumptions: `θ₄ 0 τ ^ 4 * (θ₂ (x + y) τ * θ₂
-(x - y) τ) = θ₂ 0 τ ^ 2 * (θ₄ x τ ^ 2 * θ₄ y τ ^ 2) - θ₃ 0 τ ^ 2 * (θ₁ x τ ^ 2 * θ₄ y τ ^ 2 +
-θ₄ x τ ^ 2 * θ₁ y τ ^ 2) + θ₂ 0 τ ^ 2 * (θ₁ x τ ^ 2 * θ₁ y τ ^ 2)`. -/
+/-- The product `θ₂(x + y) θ₂(x - y)` in terms of `θ₁` and `θ₄` at `x` and `y`, for `Im τ > 0`:
+`θ₄(0)⁴ θ₂(x + y) θ₂(x - y)` equals `θ₂(0)² (θ₄(x)² θ₄(y)² + θ₁(x)² θ₁(y)²)` minus
+`θ₃(0)² (θ₁(x)² θ₄(y)² + θ₄(x)² θ₁(y)²)`. -/
 lemma jacobiThetaTwoTau_add_mul_jacobiThetaTwoTau_sub_four : θ₄ 0 τ ^ 4 *
     (θ₂ (x + y) τ * θ₂ (x - y) τ) =
     θ₂ 0 τ ^ 2 * (θ₄ x τ ^ 2 * θ₄ y τ ^ 2) -

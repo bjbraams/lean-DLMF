@@ -6,13 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Integrals.Basic
-public import DLMF.ParabolicCylinder.Basic
+public import DLMF.ParabolicCylinder.Basic.Functions
 
 /-!
 # Parabolic-cylinder evaluation of the Bleistein moments
 
 Olver, *Asymptotics and Special Functions*, Chapter 9, §9,
-pp. 344–346, synopsis O-9.11. This exact finite moment reduction is independent
+pp. 344–346. This exact finite moment reduction is independent
 of a remainder estimate for extending a finite endpoint integral to infinity.
 -/
 

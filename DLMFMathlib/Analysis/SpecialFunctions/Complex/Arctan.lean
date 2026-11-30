@@ -6,9 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import DLMFMathlib.Analysis.Integral.Frullani
-import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Analyticity of the principal complex arctangent

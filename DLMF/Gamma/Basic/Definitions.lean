@@ -5,13 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic.Digamma
-public import DLMF.Gamma.Basic.RealDigamma
-public import DLMF.Gamma.Basic.PadicGamma
 import TauCeti.Analysis.Complex.CanonicalProduct.ElementaryFactor
-public import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
 /-!
@@ -80,6 +77,11 @@ so the `n`-th term is `(1 + s/(n+1)) e^{-s/(n+1)}`. -/
 @[expose]
 def weierstrassGammaTerm (s : ℂ) (n : ℕ) : ℂ :=
   (1 + s / (n + 1)) * exp (-s / (n + 1))
+
+/-- Unfolding lemma for `weierstrassGammaTerm`. -/
+theorem weierstrassGammaTerm_def (s : ℂ) (n : ℕ) :
+    weierstrassGammaTerm s n = (1 + s / (n + 1)) * exp (-s / (n + 1)) :=
+  rfl
 
 /-- The complex cast of the harmonic number `H_n` is `∑_{i<n} 1/(i + 1)`. -/
 theorem harmonic_coe_eq_sum (n : ℕ) :
@@ -260,6 +262,11 @@ local notation "γ" => eulerMascheroniConstant
 @[expose]
 def weierstrassGammaTerm (s : ℝ) (n : ℕ) : ℝ :=
   (1 + s / (n + 1)) * exp (-s / (n + 1))
+
+/-- Unfolding lemma for the real `weierstrassGammaTerm`. -/
+theorem weierstrassGammaTerm_def (s : ℝ) (n : ℕ) :
+    weierstrassGammaTerm s n = (1 + s / (n + 1)) * exp (-s / (n + 1)) :=
+  rfl
 
 /-- The real Weierstrass factor agrees with the complex one at a real argument. -/
 theorem ofReal_weierstrassGammaTerm (s : ℝ) (n : ℕ) :

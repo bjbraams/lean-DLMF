@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Differential
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevIdentities
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # The finite Legendre addition kernel
@@ -45,6 +52,10 @@ namespace DLMF.OrthogonalPolynomials.LegendreAddition
 /-- Derivatives of the Legendre polynomial. -/
 @[expose]
 def jet (n k : ℕ) : ℂ → ℂ := iteratedDeriv k (legendrePolynomialP n)
+
+/-- `jet` unfolds to its defining formula. -/
+theorem jet_def (n k : ℕ) :
+    jet n k = iteratedDeriv k (legendrePolynomialP n) := rfl
 /-- The zeroth derivative. -/
 theorem jet_zero (n : ℕ) : jet n 0 = legendrePolynomialP n := rfl
 /-- The first derivative. -/
@@ -219,10 +230,18 @@ theorem jet_eq_zero {n k : ℕ} (hk : n < k) : jet n k = 0 := by
 /-- The elementary coefficient of the angular expansion. -/
 @[expose]
 def weight (n k : ℕ) : ℂ := (n-k)! / ((n+k)! : ℂ)
+
+/-- `weight` unfolds to its defining formula. -/
+theorem weight_def (n k : ℕ) :
+    weight n k = (n-k)! / ((n+k)! : ℂ) := rfl
 /-- The factorial-weighted product of associated Legendre derivatives. -/
 @[expose]
 def coeff (n k : ℕ) (x y s t : ℂ) : ℂ :=
   weight n k * (s*t)^k * jet n k x * jet n k y
+
+/-- `coeff` unfolds to its defining formula. -/
+theorem coeff_def (n k : ℕ) (x y s t : ℂ) :
+    coeff n k x y s t = weight n k * (s*t)^k * jet n k x * jet n k y := rfl
 /-- The coefficient `coeff n k` vanishes for `k > n`. -/
 theorem coeff_eq_zero {n k : ℕ} (hk : n < k) (x y s t : ℂ) : coeff n k x y s t = 0 := by
   simp [coeff, jet_eq_zero hk]
@@ -483,6 +502,11 @@ theorem cosine_neighbor_sum (f : ℕ → ℂ) (n : ℕ) (phi : ℂ)
 @[expose]
 def kernel (n : ℕ) (x y s t phi : ℂ) : ℂ :=
   coeff n 0 x y s t + 2*∑ k ∈ Finset.range n, coeff n (k+1) x y s t * cos ((k+1)*phi)
+
+/-- `kernel` unfolds to its defining formula. -/
+theorem kernel_def (n : ℕ) (x y s t phi : ℂ) :
+    kernel n x y s t phi =
+      coeff n 0 x y s t + 2*∑ k ∈ Finset.range n, coeff n (k+1) x y s t * cos ((k+1)*phi) := rfl
 /-- A larger finite cutoff gives the same kernel. -/
 theorem kernel_eq_sum (n N : ℕ) (hn : n ≤ N) (x y s t phi : ℂ) :
     kernel n x y s t phi = coeff n 0 x y s t +

@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.HasPrimitives
-public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Complex.HasPrimitives
+import Mathlib.Analysis.Complex.RemovableSingularity
 
 /-!
 # Straight-segment primitives of entire functions
@@ -27,7 +29,7 @@ and give its complex derivative.
   integrand.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Complex Set MeasureTheory
 open scoped Interval
 

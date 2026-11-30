@@ -5,7 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Lame.Polynomials.DifferentialEquation.PolynomialOperator
+public import DLMF.Lame.Polynomials.Basic
+import DLMF.Lame.Polynomials.DifferentialEquation.PolynomialOperator
+import DLMF.Lame.Polynomials.Basis
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.JacobiElliptic.Derivatives.ThetaWronskians
+import DLMF.JacobiElliptic.PeriodsPolesZeros
+import DLMF.JacobiElliptic.QuarterPeriodShifts
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.SeriesAndZeros
 
 /-!
 # Regularity, reflections and Green identities for Lamé polynomials
@@ -320,15 +329,33 @@ theorem lameInner_lameProduct_eq_zero_of_wronskian {k : ℝ} (hk0 : 0 < k) (hk1 
 def lamePolySignSn (t : LamePolynomialType) : ℂ := if t = .sE ∨ t = .scE ∨ t = .sdE ∨ t =
     .scdE then -1 else 1
 
+/-- The defining formula of `lamePolySignSn`. -/
+theorem lamePolySignSn_def (t : LamePolynomialType) :
+    lamePolySignSn t =
+      if t = .sE ∨ t = .scE ∨ t = .sdE ∨ t =
+        .scdE then -1 else 1 := rfl
+
 /-- The reflection signs of Table 29.12.1 about `K` (factor `cn`). -/
 @[expose]
 def lamePolySignCn (t : LamePolynomialType) : ℂ := if t = .cE ∨ t = .scE ∨ t = .cdE ∨ t =
     .scdE then -1 else 1
 
+/-- The defining formula of `lamePolySignCn`. -/
+theorem lamePolySignCn_def (t : LamePolynomialType) :
+    lamePolySignCn t =
+      if t = .cE ∨ t = .scE ∨ t = .cdE ∨ t =
+        .scdE then -1 else 1 := rfl
+
 /-- The reflection signs of Table 29.12.1 about `K + iK'` (factor `dn`). -/
 @[expose]
 def lamePolySignDn (t : LamePolynomialType) : ℂ := if t = .dE ∨ t = .sdE ∨ t = .cdE ∨ t =
     .scdE then -1 else 1
+
+/-- The defining formula of `lamePolySignDn`. -/
+theorem lamePolySignDn_def (t : LamePolynomialType) :
+    lamePolySignDn t =
+      if t = .dE ∨ t = .sdE ∨ t = .cdE ∨ t =
+        .scdE then -1 else 1 := rfl
 
 /-- The reflection signs are `±1`. -/
 theorem lamePolySign_eq_one_or_neg_one (t : LamePolynomialType) :

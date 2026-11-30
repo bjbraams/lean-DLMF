@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.ModulusPhase.Nicholson
+public import DLMF.Airy.ModulusPhase.Representations
+public import DLMF.Airy.ModulusPhase.ModulusPhaseCoefficients
+public import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
+import DLMF.Airy.ModulusPhase.Nicholson
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Airy.ModulusTools
+import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
 # Monotonicity and asymptotic expansions of Airy moduli
@@ -824,7 +830,7 @@ theorem ModulusPhase.integrand_expansion {F p g : ℝ → ℝ} {c : ℕ → ℝ}
     rw [zpow_neg, show (3 : ℤ) = ((3 : ℕ) : ℤ) by rfl, zpow_natCast, neg_pow]; ring_nf
   have h0 : PowerSeries.constantCoeff (PowerSeries.mk c) ≠ 0 := by
     simp [← PowerSeries.coeff_zero_eq_constantCoeff_apply, hc]
-  have hi := ((ModulusPhase.powerSeries_of_expansion hF hp).recip hw h0) N
+  have hi := ((ModulusPhase.powerSeries_of_expansion hF hp).inv hw h0) N
   have hz : ∀ (s : ℝ) (k : ℕ), (-s) ^ (-(3 * k : ℤ)) = ((-s) ^ (-(3 : ℤ))) ^ k := fun s k => by
     rw [← zpow_natCast, ← zpow_mul]; congr 1
   have h := (isBigO_refl (fun s : ℝ => s ^ (1 / 2 : ℝ)) atTop).mul hi
@@ -910,7 +916,7 @@ theorem airyModulus_error {x : ℝ} (hx : x < 0) {N : ℕ} :
 
 /-- For `x < 0`, the error of the `θ` expansion after `N + 1` terms is bounded by, and has
 the sign of, the first neglected term, DLMF §9.8(iv). -/
-theorem airyPhase_error {x : ℝ} (hx : x < 0) {N : ℕ} (hN : 0 ≤ N) :
+theorem airyPhase_error {x : ℝ} (hx : x < 0) {N : ℕ} :
     |(airyPhase x - (π / 4)) - (2 / 3 * (-x) ^ (3 / 2 : ℝ)) *
         airyPhaseSum false (N + 1) x| ≤ |(2 / 3 * (-x) ^ (3 / 2 : ℝ)) * airyPhaseCoeff (N + 1) *
         x ^ (-(3 * (N + 1) : ℤ))| ∧
@@ -967,7 +973,7 @@ theorem airyDerivModulus_error {x : ℝ} (hx : x < 0) {N : ℕ} (hN : 1 ≤ N) :
 
 /-- For `x < 0`, the error of the `φ` expansion after `N + 1` terms is bounded by, and has
 the sign of, the first neglected term, DLMF §9.8(iv). -/
-theorem airyDerivPhase_error {x : ℝ} (hx : x < 0) {N : ℕ} (hN : 0 ≤ N) :
+theorem airyDerivPhase_error {x : ℝ} (hx : x < 0) {N : ℕ} :
     |(airyDerivPhase x - (-π / 4)) - (2 / 3 * (-x) ^ (3 / 2 : ℝ)) *
         airyPhaseSum true (N + 1) x| ≤ |(2 / 3 * (-x) ^ (3 / 2 : ℝ)) * airyDerivPhaseCoeff (N + 1) *
         x ^ (-(3 * (N + 1) : ℤ))| ∧

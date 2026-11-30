@@ -39,7 +39,7 @@ import os
 import re
 import sys
 
-IMPORT_RE = re.compile(r'^(?:public\s+)?(?:meta\s+)?import\s+(\S+)', re.M)
+IMPORT_RE = re.compile(r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(\S+)', re.M)
 DEF_NAMES = {'Basic', 'Defs', 'Definitions'}
 # Libraries a foundational file may import besides other foundational files.
 EXTERNAL_ROOTS = {'Mathlib', 'TauCeti', 'DLMFMathlib'}

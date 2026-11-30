@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.PartitionIdentities.StaircaseAndPentagonal
+public import DLMF.Combinatorics.Basic.Partitions
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Combinatorics.PartitionIdentities.StaircaseAndPentagonal
+import DLMF.Combinatorics.PartitionIdentities.RestrictedProducts
+import DLMF.Combinatorics.Staircase
+import DLMF.Bailey
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Rogers–Ramanujan identities and Schur's theorem (DLMF §26.10(iii)–(vi))
@@ -56,7 +63,7 @@ noncomputable section
 
 open Finset Filter Asymptotics
 
-open DLMF.QSeries DLMF.Partitions
+open DLMF.QSeries
 
 namespace DLMF.Combinatorics
 
@@ -134,14 +141,14 @@ private lemma hasProd_two_residues_mod_five {q : ℂ} (hq : ‖q‖ < 1) {a b : 
     · exact hj ⟨Sum.inl ((j + 1) / 5), by simp only [hι, Sum.elim_inl]; omega⟩
     · exact hj ⟨Sum.inr ((j + 1) / 5), by simp only [hι, Sum.elim_inr]; omega⟩
 
-/-- Estimate under the stated parameter and domain assumptions: `n ∈ residueSetPM j 5 ↔ 1 ≤ n ∧ (n
-% 5 = j % 5 ∨ n % 5 = (5 - j) % 5)`. -/
+/-- For `j < 5`, `n ∈ A_{j,5}` iff `n ≥ 1` and `n ≡ ±j (mod 5)`, written with natural-number
+residues. -/
 private lemma mem_residueSetPM_five (j n : ℕ) (hj : j < 5) :
     n ∈ residueSetPM j 5 ↔ 1 ≤ n ∧ (n % 5 = j % 5 ∨ n % 5 = (5 - j) % 5) := by
   simp only [residueSetPM, Set.mem_ofPred_eq, Int.ModEq]
   omega
 
-/-- Identity under the stated parameter and domain assumptions: `2 * m.choose 2 + m = m * m`. -/
+/-- `2 C(m, 2) + m = m²`. -/
 private lemma two_mul_choose_two_add (m : ℕ) : 2 * m.choose 2 + m = m * m := by
   rcases m with _ | m
   · simp

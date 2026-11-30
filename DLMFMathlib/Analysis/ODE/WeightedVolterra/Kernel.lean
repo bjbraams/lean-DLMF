@@ -5,25 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Data.EReal.Operations
-public import Mathlib.Topology.UniformSpace.UniformConvergence
-
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Tactic.Ring
-
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import DLMFMathlib.Analysis.Integral.CumulativeMoments
 import DLMFMathlib.Analysis.Integral.VolterraKernel
-import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
-
 
 /-!
 # Weighted Volterra kernels and integrable input jets
@@ -34,7 +22,7 @@ the coupled integral transform, weighted input integrability, moving-cutoff cont
 feedback-density moments, and the operator difference bound.
 
 The mathematical setup follows Olver, *Asymptotics and Special Functions*, Chapter 6,
-§10.2 and Theorems 10.1–10.2, pp. 218–220, synopsis O-6.14–O-6.16.
+§10.2 and Theorems 10.1–10.2, pp. 218–220-6.16.
 -/
 
 @[expose] public noncomputable section
@@ -83,7 +71,7 @@ theorem initialSegment_eq_interval_inter_Iic {a b : EReal} {t : ℝ}
     fun hs => ⟨hs.1.1, hs.2⟩⟩
 
 /-- The actual source kernel, derivative weights and integrable forcing data.
-Olver, Chapter 6, §10.2, p. 218, synopsis O-6.14. -/
+Olver, Chapter 6, §10.2, p. 218. -/
 structure Data (a b : EReal) where
   lower_lt_upper : a < b
   path : ℝ → ℂ
@@ -161,7 +149,7 @@ theorem transform_def (D : Data a b) (H : ℝ → ℂ × ℂ) (t : ℝ) :
             deriv D.path s) := rfl
 
 /-- Successive Volterra approximations, starting with zero errors.
-Olver, Chapter 6, Theorem 10.1, synopsis O-6.15. -/
+Olver, Chapter 6, Theorem 10.1. -/
 def iterate (D : Data a b) : ℕ → ℝ → ℂ × ℂ
   | 0 => fun _ => 0
   | n + 1 => D.transform (D.iterate n)
@@ -174,7 +162,7 @@ theorem iterate_succ (D : Data a b) (n : ℕ) :
     D.iterate (n + 1) = D.transform (D.iterate n) := rfl
 
 /-- The exact normalized solution-jet conditions, including both endpoint limits.
-Olver, Chapter 6, Theorem 10.1, synopsis O-6.15. -/
+Olver, Chapter 6, Theorem 10.1. -/
 def IsSolution (D : Data a b) (H : ℝ → ℂ × ℂ) : Prop :=
   ContinuousOn H (interval a b) ∧
   (∀ t ∈ interval a b, H t = D.transform H t) ∧

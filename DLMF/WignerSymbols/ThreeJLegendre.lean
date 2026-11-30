@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.WignerSymbols.Basic.Definitions
+public import DLMF.Legendre.Basic.Harmonics
 import DLMF.WignerSymbols.LegendreProducts
-public import DLMF.Legendre.Harmonics
 
 /-!
 # `3j` symbols, Legendre polynomials and spherical harmonics

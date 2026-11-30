@@ -5,15 +5,29 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Selberg.ContinuationAndAomoto
-public import DLMF.Gamma.Multidimensional.SelbergLimits
+public import DLMF.Selberg.Basic.Parameters
+public import DLMF.Selberg.Basic.Integrands
 
 /-!
 # Mixed Selberg moments, simplex moments and the Dixon–Anderson integral
 
-Andrews, Askey and Roy, *Special Functions*, §§8.1–8.4. The Laguerre moment
-statement extends the existing positive-coupling theorem to its full convergence domain.
-All powers of positive real bases use the real logarithm.
+Andrews, Askey and Roy, *Special Functions*, §§8.1–8.4. Complex powers of positive real
+bases are principal powers (the real logarithm).
+
+## Main results
+
+* `laguerre_selberg_moment`: the Laguerre–Selberg moment integral on the whole convergence
+  domain (AAR Corollary 8.2.2 and Theorem 8.3.3).
+* `selberg_elementary_symmetric_moment`: inserting `e_k(t)` multiplies Aomoto's moment by
+  `n.choose k` (AAR Theorem 8.1.2).
+* `selberg_mixed_moment`, `selberg_mixed_moment_canceled`: the mixed Selberg moment with
+  overlapping inserted factors (AAR Theorem 8.3.1), at regular denominators and in canceled form.
+* `simplex_selberg_moment`: the Selberg moment over the simplex (AAR Theorem 8.3.3, with the
+  missing factor restored).
+* `dixon_anderson_integral`, `interlacing_partial_fractions`: the Dixon–Anderson integral and the
+  partial-fraction residues of interlacing roots (AAR Lemmas 8.4.1–8.4.2, Theorem 8.4.4).
+
+All results of this file are admitted.
 -/
 
 public section
@@ -26,7 +40,7 @@ namespace DLMF.Selberg
 
 /-- The Laguerre–Selberg moment integral on the full convergence domain.
 Andrews–Askey–Roy, *Special Functions*, Corollary 8.2.2 and Theorem 8.3.3,
-pp. 406–410 (synopsis AAR-8.1.1–8.3.3). For `n = 1`, coupling has no effect. -/
+pp. 406–410. For `n = 1`, coupling has no effect. -/
 theorem laguerre_selberg_moment {n k : ℕ} (hn : 0 < n) (hk : k ≤ n)
     {a c : ℂ} (ha : 0 < a.re)
     (hc : n = 1 ∨ (-1 / (n : ℝ) < c.re ∧
@@ -42,7 +56,7 @@ theorem laguerre_selberg_moment {n k : ℕ} (hn : 0 < n) (hk : k ≤ n)
 
 /-- Inserting an elementary symmetric polynomial in Selberg's integral multiplies the
 single-monomial Aomoto moment by `n.choose k`. Andrews–Askey–Roy, *Special Functions*,
-Theorem 8.1.2, pp. 404–405 (synopsis AAR-8.1.1–8.3.3). -/
+Theorem 8.1.2, pp. 404–405. -/
 theorem selberg_elementary_symmetric_moment {n k : ℕ} (hk : k ≤ n)
     {a b c : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
     (hc : c ∈ selbergConvergenceDomain n a b) :
@@ -53,8 +67,8 @@ theorem selberg_elementary_symmetric_moment {n k : ℕ} (hk : k ≤ n)
   sorry
 
 /-- The mixed Selberg moment with arbitrary overlapping sets of inserted factors.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.3.1, p. 408
-(synopsis AAR-8.1.1–8.3.3). The displayed rational expression is evaluated at regular
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.3.1, p. 408. The displayed rational expression is
+evaluated at regular
 denominators; removable parameter values require its canceled continuation. -/
 theorem selberg_mixed_moment {n : ℕ} {a b c : ℂ}
     (ha : 0 < a.re) (hb : 0 < b.re) (hc : c ∈ selbergConvergenceDomain n a b)
@@ -74,9 +88,13 @@ theorem selberg_mixed_moment {n : ℕ} {a b c : ℂ}
           (fun i => a + b + ((2 * n : ℂ) - i - 2) * c)) := by
   sorry
 
-/-- The simplex Selberg moment includes the factor omitted in the supplied printing.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.3.3, p. 410
-(synopsis AAR-8.1.1–8.3.3; see ERRATA-AAR.md). -/
+/-- The Selberg moment over the simplex `tᵢ > 0`, `∑ tᵢ < 1`:
+`∫ t₁ ⋯ t_k ∏ᵢ tᵢ^{a-1} (1 - ∑ᵢ tᵢ)^{b-1} ∏_{i<j} |tᵢ - tⱼ|^{2c} dt
+  = Γ(b) ∏_{i<k} (a + (n-1-i)c) / Γ(b + k + na + n(n-1)c)
+    ∏_{j<n} Γ(a + jc) Γ(1 + (j+1)c) / Γ(1 + c)`
+for `ℜa, ℜb > 0` and `c` in the convergence domain (Andrews–Askey–Roy, *Special Functions*,
+Theorem 8.3.3, p. 410). The product `∏_{i<k} (a + (n-1-i)c)` is missing from the printed right
+side (for `n = k = 1`, `a = 2`, `b = 1`, `c = 0` the integral is `1/3`). -/
 theorem simplex_selberg_moment {n k : ℕ} (hn : 0 < n) (hk : k ≤ n)
     {a b c : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
     (hc : n = 1 ∨ (-1 / (n : ℝ) < c.re ∧
@@ -92,8 +110,7 @@ theorem simplex_selberg_moment {n k : ℕ} (hn : 0 < n) (hk : k ≤ n)
   sorry
 
 /-- Dixon–Anderson's interlacing integral, with complex exponents of positive real bases.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.4.4, p. 414
-(synopsis AAR-8.4.1–8.4.4). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.4.4, p. 414. -/
 theorem dixon_anderson_integral (n : ℕ) (a : Fin (n + 1) → ℝ) (ha : StrictAnti a)
     (s : Fin (n + 1) → ℂ) (hs : ∀ j, 0 < (s j).re) :
     (∫ t : Fin n → ℝ in {t | ∀ i : Fin n, a i.succ < t i ∧ t i < a i.castSucc},
@@ -104,8 +121,7 @@ theorem dixon_anderson_integral (n : ℕ) (a : Fin (n + 1) → ℝ) (ha : Strict
   sorry
 
 /-- Interlacing roots determine positive partial-fraction residues with sum one.
-Andrews–Askey–Roy, *Special Functions*, Lemmas 8.4.1–8.4.2, pp. 411–413
-(synopsis AAR-8.4.1–8.4.4). -/
+Andrews–Askey–Roy, *Special Functions*, Lemmas 8.4.1–8.4.2, pp. 411–413. -/
 theorem interlacing_partial_fractions (n : ℕ) (a : Fin (n + 1) → ℝ)
     (ha : StrictAnti a) (t : Fin n → ℝ)
     (ht : ∀ i : Fin n, a i.succ < t i ∧ t i < a i.castSucc) :
@@ -117,8 +133,8 @@ theorem interlacing_partial_fractions (n : ℕ) (a : Fin (n + 1) → ℝ)
   sorry
 
 /-- The mixed Selberg moment with its overlapping denominator factors canceled first.
-Andrews–Askey–Roy, *Special Functions*, Theorem 8.3.1, p. 408
-(synopsis AAR-8.1.1–8.3.3). This includes every parameter in the convergence domain;
+Andrews–Askey–Roy, *Special Functions*, Theorem 8.3.1, p. 408. This includes every parameter in the
+convergence domain;
 no exclusion of a removable rational factor is imposed. -/
 theorem selberg_mixed_moment_canceled {n : ℕ} {a b c : ℂ}
     (ha : 0 < a.re) (hb : 0 < b.re) (hc : c ∈ selbergConvergenceDomain n a b)

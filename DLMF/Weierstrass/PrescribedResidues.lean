@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.Basic.ZetaProperties
-import Mathlib.Tactic
+public import DLMF.Weierstrass.Basic.Functions
+public import TauCeti.Analysis.SpecialFunctions.Elliptic.WeierstrassZeta
+import DLMF.Weierstrass.Basic.ZetaProperties
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Elliptic functions with prescribed simple principal parts

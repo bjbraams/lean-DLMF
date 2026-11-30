@@ -5,11 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Stieltjes
+import DLMF.Hypergeometric.Stieltjes
 public import DLMF.Legendre.Basic.Associated
 public import DLMF.Core.Basic
-public import Mathlib.MeasureTheory.Function.JacobianOneDim
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # The self-Stieltjes representation of a conical function

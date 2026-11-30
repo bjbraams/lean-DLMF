@@ -6,7 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.ParabolicCylinder.Basic.Functions
-public import DLMF.Confluent.Basic.KummerContiguous
+public import Mathlib.RingTheory.Polynomial.Hermite.Basic
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMFMathlib.Analysis.Complex.NonInteger
+import TauCeti.RingTheory.Polynomial.Hermite.Derivative
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Weber's equation, initial values and recurrences (DLMF §§12.2, 12.7, 12.8)
@@ -37,7 +41,7 @@ specializations.
 
 The Wronskians and the second solution `V` are in
 `DLMF.ParabolicCylinder.Basic.Wronskians`; the asymptotic expansion and integral
-representations are in `DLMF.Confluent.ParabolicCylinder.EquationAndIntegrals`.
+representations are in `DLMF.ParabolicCylinder.EquationAndIntegrals`.
 -/
 
 public section

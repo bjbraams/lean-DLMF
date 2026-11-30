@@ -6,12 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Gamma.Basic.Definitions
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 import TauCeti.Analysis.Complex.CanonicalProduct.Convergence
-import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
-import Mathlib.Topology.MetricSpace.Algebra
-import Mathlib.Topology.UniformSpace.UniformApproximation
-import Mathlib.Tactic
+import Mathlib.Analysis.PSeries
 
 /-!
 # Local uniform convergence of gamma products
@@ -57,7 +53,7 @@ private theorem tendstoLocallyUniformly_weierstrassGammaTerm_prod :
 
 /-- The reciprocal gamma Weierstrass products converge locally uniformly on the whole
 complex plane, including the simple zeros. Andrews–Askey–Roy, *Special Functions*,
-Theorem 1.1.2, p. 3 (synopsis AAR-1.1.1–1.1.5). -/
+Theorem 1.1.2, p. 3. -/
 theorem tendstoLocallyUniformly_weierstrassGamma_prod :
     TendstoLocallyUniformly
       (fun n z => z * Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z) *
@@ -80,8 +76,7 @@ theorem tendstoLocallyUniformly_weierstrassGamma_prod :
 
 
 /-- Euler's finite gamma quotients converge locally uniformly away from the poles.
-Andrews–Askey–Roy, *Special Functions*, Definition 1.1.1, pp. 1–2
-(synopsis AAR-1.1.1–1.1.5). -/
+Andrews–Askey–Roy, *Special Functions*, Definition 1.1.1, pp. 1–2. -/
 theorem tendstoLocallyUniformlyOn_GammaSeq :
     TendstoLocallyUniformlyOn (fun n z => Complex.GammaSeq z n) Complex.Gamma atTop
       {z : ℂ | ∀ n : ℕ, z ≠ -(n : ℂ)} := by

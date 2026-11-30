@@ -5,18 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elliptic.Basic.Integrals
-public import TauCeti.Analysis.SpecialFunctions.JacobiElliptic.Pendulum
-import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+public import TauCeti.Analysis.SpecialFunctions.EllipticIntegral.Legendre
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 
 /-!
 # The pendulum energy integral
 
-Temme, *Special Functions* (1996), Chapter 12, §12.1.1, pp. 316–318,
-synopsis TEM-12-02. The endpoint at the turning angle is integrable for every
+Temme, *Special Functions* (1996), Chapter 12, §12.1.1, pp. 316–318. The endpoint at the turning
+angle is integrable for every
 strictly subcritical nonzero amplitude. The sine half-angle change of variables
 gives TauCeti's complete first-kind integral using Mathlib's monotone substitution.
 At modulus one the endpoint is nonintegrable on either side by comparison with
@@ -132,7 +131,7 @@ private theorem pendulum_energy_kernel_substitution {α : ℝ}
     rw [show (-(1 / 2) : ℝ) = -1 / 2 by ring]
 
 /-- The inverse-square-root energy kernel is integrable through the ordinary turning
-point. Temme §12.1.1, synopsis TEM-12-02. -/
+point. Temme §12.1.1. -/
 theorem intervalIntegrable_pendulum_energy_kernel {α : ℝ}
     (hα0 : 0 < α) (hαπ : α < _root_.Real.pi) :
     IntervalIntegrable (fun θ : ℝ =>
@@ -140,7 +139,7 @@ theorem intervalIntegrable_pendulum_energy_kernel {α : ℝ}
   exact (pendulum_energy_kernel_substitution hα0 hαπ).1
 
 /-- The substitution `sin(θ/2)=sin(α/2)sin φ` evaluates the complete quarter-period
-energy integral. Temme §12.1.1, synopsis TEM-12-02. -/
+energy integral. Temme §12.1.1. -/
 theorem integral_pendulum_energy_eq_completeEllipticK {α : ℝ}
     (hα0 : 0 < α) (hαπ : α < _root_.Real.pi) :
     (∫ θ : ℝ in (0 : ℝ)..α,
@@ -150,7 +149,7 @@ theorem integral_pendulum_energy_eq_completeEllipticK {α : ℝ}
 
 /-- The modulus-one first-kind integral is not a finite interval integral when its
 path reaches either first singular endpoint. Its totalized integral value is not used
-as an infinite period. Temme (12.15)–(12.20), synopsis TEM-12-06. -/
+as an infinite period. Temme (12.15)–(12.20). -/
 theorem not_intervalIntegrable_ellipticF_one {φ : ℝ}
     (hφ : _root_.Real.pi / 2 ≤ |φ|) :
     ¬ IntervalIntegrable (fun θ : ℝ =>

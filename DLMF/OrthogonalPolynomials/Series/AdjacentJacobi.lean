@@ -5,7 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Series.BrafmanAndWeighted
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.OrthogonalPolynomials.Series.JacobiParameterSeries
+import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
+import DLMF.OrthogonalPolynomials.Series.HermiteGenerating
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Explicit
+import DLMF.OrthogonalPolynomials.Classical
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Generating functions for adjacent Jacobi families, Chebyshev, Laguerre and Hermite
@@ -60,7 +74,7 @@ theorem jacobi_adjacent_coefficient {b : ℂ} (hb : -1 < b.re) (n : ℕ) (x : �
           ultrasphericalPolynomial (b + 3 / 2) n x := by
   have ht : 0 < (b + 1).re := by simp; linarith
   have hp (k : ℕ) : pochhammer (b + 2) k ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; linarith)) k
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; linarith)) k
   have hb0 : b + 1 ≠ 0 := ne_zero_of_re_pos ht
   have hn0 : (n : ℂ) + b + 2 ≠ 0 := ne_zero_of_re_pos (by
     simp; linarith [Nat.cast_nonneg (α := ℝ) n])
@@ -153,7 +167,7 @@ theorem laguerrePolynomialL_bessel_generating_function {α : ℝ} (hα : -1 < α
     HasSum (fun n : ℕ => laguerrePolynomialL α n x / pochhammer (α + 1) n * (z : ℂ) ^ n)
       (Gamma (α + 1 : ℂ) * (x * z : ℂ) ^ (-α / 2 : ℂ) * exp z *
         besselJ α (2 * Real.sqrt (x * z))) := by
-  have hc : ∀ k : ℕ, (α : ℂ) + 1 ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by simp; linarith)
+  have hc : ∀ k : ℕ, (α : ℂ) + 1 ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   set w : ℂ := -((x : ℂ) * z)
   have hf := summable_norm_regularized0F1 (α + 1) w
   have hg := summable_norm_pow_div_factorial (z : ℂ)
@@ -246,9 +260,9 @@ theorem hermitePolynomialH_half_factorial_generating_function (x : ℂ) {z : ℂ
     have : -4 * z ^ 2 = 1 := by linear_combination -h0
     rw [this, norm_one] at ht; exact lt_irrefl _ ht
   have he := hasSum_laguerrePolynomialL_generating_function (α := -1 / 2) (x := x ^ 2)
-    (not_neg_nat_of_re_pos (by norm_num)) ht
+    (Complex.ne_neg_natCast_of_re_pos (by norm_num)) ht
   have ho := (hasSum_laguerrePolynomialL_generating_function (α := 1 / 2) (x := x ^ 2)
-    (not_neg_nat_of_re_pos (by norm_num)) ht).mul_left (2 * x * z)
+    (Complex.ne_neg_natCast_of_re_pos (by norm_num)) ht).mul_left (2 * x * z)
   set E := exp (4 * x ^ 2 * z ^ 2 / (1 + 4 * z ^ 2))
   have hE : exp (-x ^ 2 * (-4 * z ^ 2) / (1 + 4 * z ^ 2)) = E := by
     congr 1; ring_nf

@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.Eigenfunctions
-public import DLMF.Mathieu.Properties.Spectra
+public import DLMF.Mathieu.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Properties.Spectra
+import DLMF.Mathieu.SturmBridge
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Periodicity and normalization of Mathieu eigenfunctions

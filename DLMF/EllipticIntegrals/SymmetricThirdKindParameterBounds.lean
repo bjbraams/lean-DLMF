@@ -7,9 +7,11 @@ module
 
 public import DLMF.EllipticIntegrals.Basic.Symmetric
 import DLMF.EllipticIntegrals.SymmetricSpecialCases
+import DLMF.EllipticIntegrals.SymmetricSpecialValues
 import DLMF.EllipticIntegrals.SymmetricPrincipalValue
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import DLMF.EllipticIntegrals.LegendreIdentities
+import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Fourth-argument bounds for Carlson's third-kind integral (DLMF §19.27)
@@ -21,7 +23,7 @@ These diagonal integrals reduce to logarithms.
 
 ## Main definition and result
 
-* `ellAsymF`: the geometric mean from DLMF 19.27.1.
+* `geometricMeanXYZ`: the geometric mean from DLMF 19.27.1.
 * `symmetricEllipticRJ_small_p_bounds`: for `0 < p < f`, bounds for the remainder
   after subtracting the logarithmic leading term. The lower bound is
   `-log(f/H)`, which can remain nonzero for unequal nodes. The upper bound
@@ -488,7 +490,7 @@ end ThirdKindParameterBounds
 /-- DLMF 19.27.1: `f = (xyz)^{1/3}`. -/
 @[expose,
   dlmf 19.27.E1]
-def ellAsymF (x y z : ℝ) : ℝ := (x * y * z) ^ (1 / 3 : ℝ)
+def geometricMeanXYZ (x y z : ℝ) : ℝ := (x * y * z) ^ (1 / 3 : ℝ)
 
 open ThirdKindParameterBounds in
 /-- DLMF 19.27.12, corrected to Carlson–Gustafson (1994, (42)); see the module docstring.
@@ -499,17 +501,17 @@ Thus `R_J = (3/(2√(xyz)))(ln(4f/p) - 2 + O(1))` as `p/f → 0`.
 The printed relative error `O(p/f)` requires `x = y = z`. -/
 @[dlmf 19.27.E12]
 theorem symmetricEllipticRJ_small_p_bounds {x y z p : ℝ} (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
-    (hp : 0 < p) (hpf : p < ellAsymF x y z) :
+    (hp : 0 < p) (hpf : p < geometricMeanXYZ x y z) :
     ∃ r : ℝ, symmetricEllipticRJ x y z p =
-        ((3 / (2 * √(x * y * z)) * (Real.log (4 * ellAsymF x y z / p) - 2 + r) : ℝ) : ℂ) ∧
-      -Real.log (ellAsymF x y z / (3 / (x⁻¹ + y⁻¹ + z⁻¹))) ≤ r ∧
-      r ≤ 3 * p / (2 * (ellAsymF x y z - p)) * Real.log (ellAsymF x y z / p) := by
-  let F := ellAsymF x y z
+        ((3 / (2 * √(x * y * z)) * (Real.log (4 * geometricMeanXYZ x y z / p) - 2 + r) : ℝ) : ℂ) ∧
+      -Real.log (geometricMeanXYZ x y z / (3 / (x⁻¹ + y⁻¹ + z⁻¹))) ≤ r ∧
+      r ≤ 3 * p / (2 * (geometricMeanXYZ x y z - p)) * Real.log (geometricMeanXYZ x y z / p) := by
+  let F := geometricMeanXYZ x y z
   let H := 3 / (x⁻¹ + y⁻¹ + z⁻¹)
   let I := ∫ t in Ioi (0 : ℝ), normalizedKernel x y z p t
   let r := I - Real.log (4 * F / p) + 2
   have hH : 0 < H := by dsimp only [H]; positivity
-  have hF : 0 < F := by dsimp only [F, ellAsymF]; positivity
+  have hF : 0 < F := by dsimp only [F, geometricMeanXYZ]; positivity
   obtain ⟨hI, hmeasure⟩ := normalizedKernel_integrable_and_integral hx hy hz hp
   have hIh := (normalizedKernel_integrable_and_integral hH hH hH hp).1
   have hIf := (normalizedKernel_integrable_and_integral hF hF hF hp).1

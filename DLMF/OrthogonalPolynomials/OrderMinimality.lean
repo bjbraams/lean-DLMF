@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
-public import DLMF.OrthogonalPolynomials.JacobiContinuation
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 import DLMF.OrthogonalPolynomials.ClassicalInstances
 import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
@@ -25,7 +25,7 @@ namespace DLMF.OrthogonalPolynomials
 
 /-- The Jacobi second-kind Cauchy transform for real parameters greater than minus one,
 with principal powers and complex argument outside `[-1,1]`.
-Temme §13.3, Example 9, synopsis TEM-13-08. -/
+Temme §13.3, Example 9. -/
 @[expose]
 def jacobiSecondKind (α β : ℝ) (n : ℕ) (z : ℂ) : ℂ :=
   (z - 1) ^ (-(α : ℂ)) * (z + 1) ^ (-(β : ℂ)) / 2 *
@@ -33,7 +33,7 @@ def jacobiSecondKind (α β : ℝ) (n : ℕ) (z : ℂ) : ℂ :=
       jacobiExtended α β n t / (z - t)
 
 /-- The defining integral and normalization of the Jacobi second kind,
-Temme §13.3, Example 9, synopsis TEM-13-08. -/
+Temme §13.3, Example 9. -/
 theorem jacobiSecondKind_def (α β : ℝ) (n : ℕ) (z : ℂ) :
     jacobiSecondKind α β n z =
       (z - 1) ^ (-(α : ℂ)) * (z + 1) ^ (-(β : ℂ)) / 2 *
@@ -41,7 +41,7 @@ theorem jacobiSecondKind_def (α β : ℝ) (n : ℕ) (z : ℂ) :
           jacobiExtended α β n t / (z - t) := rfl
 
 /-- Integrability of the defining second-kind transform off the orthogonality interval,
-Temme §13.3, Example 9, synopsis TEM-13-08. -/
+Temme §13.3, Example 9. -/
 theorem intervalIntegrable_jacobiSecondKind_integrand {α β : ℝ}
     (hα : -1 < α) (hβ : -1 < β) (n : ℕ) {z : ℂ}
     (hz : ∀ t ∈ Icc (-1 : ℝ) 1, z ≠ t) :
@@ -61,7 +61,7 @@ theorem intervalIntegrable_jacobiSecondKind_integrand {α β : ℝ}
   simpa only [jacobiWeight, RCLike.ofReal_eq_complex_ofReal, div_eq_mul_inv, mul_assoc] using hw
 
 /-- The dominant Jacobi degree ratio on the exterior Joukowski sheet,
-Temme §13.3, Example 9, synopsis TEM-13-08. -/
+Temme §13.3, Example 9. -/
 theorem tendsto_jacobiExtended_degree_ratio {α β : ℝ}
     (hα : -1 < α) (hβ : -1 < β) {z w : ℂ}
     (hw : 1 < ‖w‖) (hzw : w + w⁻¹ = 2 * z) :
@@ -69,8 +69,7 @@ theorem tendsto_jacobiExtended_degree_ratio {α β : ℝ}
       atTop (𝓝 w) := by
   sorry
 
-/-- The minimal second-kind Jacobi degree ratio, Temme §13.3, Example 9,
-synopsis TEM-13-08. -/
+/-- The minimal second-kind Jacobi degree ratio, Temme §13.3, Example 9. -/
 theorem tendsto_jacobiSecondKind_degree_ratio {α β : ℝ}
     (hα : -1 < α) (hβ : -1 < β) {z w : ℂ}
     (hw : 1 < ‖w‖) (hzw : w + w⁻¹ = 2 * z) :
@@ -79,7 +78,7 @@ theorem tendsto_jacobiSecondKind_degree_ratio {α β : ℝ}
   sorry
 
 /-- The Jacobi second kind is minimal outside the orthogonality interval,
-Temme §13.3, Example 9, synopsis TEM-13-08. -/
+Temme §13.3, Example 9. -/
 theorem tendsto_jacobiSecondKind_div_jacobiExtended {α β : ℝ}
     (hα : -1 < α) (hβ : -1 < β) {z w : ℂ}
     (hw : 1 < ‖w‖) (hzw : w + w⁻¹ = 2 * z) :

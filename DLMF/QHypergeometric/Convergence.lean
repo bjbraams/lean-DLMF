@@ -5,23 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
-public import DLMF.GeneralizedHypergeometric.Basic
-public import DLMF.GeneralizedHypergeometric.AnalyticProperties
-public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
-public import Mathlib.RingTheory.PowerSeries.Basic
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMF.Hypergeometric.Solutions
-public import DLMF.QHypergeometric.Basic.SeriesProperties
-public import DLMF.QHypergeometric.ClassicalLimits.TermBounds
-public import DLMFMathlib.Analysis.Normed.Group.TanneryRatio
-public import DLMF.QHypergeometric.Basic.ShiftedFactorials
-public import DLMF.QSeries.Identities
-public import DLMF.QSeries.QExponential
-public import Mathlib.Analysis.RCLike.Sqrt
-public import Mathlib.FieldTheory.KummerExtension
-public import Mathlib.RingTheory.RootsOfUnity.Complex
+import DLMF.GeneralizedHypergeometric.AnalyticProperties
+import DLMF.GeneralizedHypergeometric.Convergence
+import DLMF.QHypergeometric.ClassicalLimits.TermBounds
+import DLMFMathlib.Analysis.Normed.Group.TanneryRatio
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Identities
+import DLMF.QSeries.QExponential
 public import TauCeti.Analysis.Complex.Conformal.Continuation.Basic
+public import DLMF.QHypergeometric.Basic.Series
+public import DLMF.GeneralizedHypergeometric.Basic.BilateralAndBarnes
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
 
 /-!
 # Convergence and analyticity of basic hypergeometric series

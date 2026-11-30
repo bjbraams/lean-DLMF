@@ -5,15 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
-import DLMFMathlib.Analysis.ODE.FrobeniusMajorants
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import DLMFMathlib.Analysis.Analytic.ScalarSeries
 import DLMFMathlib.Analysis.Complex.TrigSeriesExtension
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Resonant coefficient recursions with a logarithmic source
@@ -417,8 +418,8 @@ theorem summable_norm_coefficient_mul_pow {p q a : ℕ → ℂ} {Y : ℂ → ℂ
     simpa only [norm_mul, norm_pow, norm_real, Real.norm_eq_abs, abs_of_pos hs] using
       hQseries.norm
   have hball : (s : ℂ) ∈ Metric.eball (0 : ℂ) (ENNReal.ofReal R) := by
-    simpa only [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm,
-      ENNReal.coe_lt_ofReal, coe_nnnorm] using hsNorm
+    simpa only [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm,
+      ENNReal.coe_lt_ofReal, coe_nnNorm] using hsNorm
   have hS := hasSum_sourceCoefficient (α := α) hY hball (hp (s : ℂ) hsNorm).hasSum
   have hshift := (hS.mul_pow_shift_nat N).mul_left (-c)
   let f := fun n => -c * (if N ≤ n then S (n - N) else 0)
@@ -540,8 +541,8 @@ theorem HasFPowerSeriesOnBall.frobenius_coefficient_recurrence_of_equation
     (d := fun _ => 0) (g := fun _ => 0) (fun z hz => ?_) (fun _ _ => by simp)
   · exact congrFun hs
   · have hball : z ∈ Metric.eball (0 : ℂ) (ENNReal.ofReal R) := by
-      simpa only [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm,
-        ENNReal.coe_lt_ofReal, coe_nnnorm] using hz
+      simpa only [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm,
+        ENNReal.coe_lt_ofReal, coe_nnNorm] using hz
     simpa only [heq z hz] using hY.hasSum_frobenius_residual (α := α) hball (hp z hz) (hq z hz)
 
 
@@ -599,8 +600,8 @@ theorem normalized_equation {p q a : ℕ → ℂ} {Y : ℂ → ℂ}
     FormalMultilinearSeries.hasFPowerSeriesOnBall_tsum_mul_pow_of_summable_norm
       (ENNReal.ofReal_pos.mp hY.r_pos) hnorm
   have hball : z ∈ Metric.eball (0 : ℂ) (ENNReal.ofReal R) := by
-    simpa only [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm,
-      ENNReal.coe_lt_ofReal, coe_nnnorm] using hz
+    simpa only [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm,
+      ENNReal.coe_lt_ofReal, coe_nnNorm] using hz
   have hS := hasSum_sourceCoefficient (α := α) hY hball (hp z hz).hasSum
   have hshift := (hS.mul_pow_shift_nat N).mul_left (-c)
   have hf : HasSum (fun n => f n * z ^ n)

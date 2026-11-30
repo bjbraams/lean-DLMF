@@ -5,12 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.Pochhammer
-
-public import DLMF.Hypergeometric.Basic.RealPochhammer
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import Carlson.TwoVariable.GaussHypergeometric
-public import DLMF.Hypergeometric.Basic.CutPlane
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Carlson.TwoVariable.GaussHypergeometric
+import TauCeti.Analysis.SpecialFunctions.Hypergeometric.ChuVandermonde
 
 /-!
 # Euler's integral representation (AAR §2.2)
@@ -26,7 +24,12 @@ $$
 
 * `gauss_summation`: Gauss's summation theorem, DLMF 15.4.20; its proof is
   `Carlson.ordinaryHypergeometric_one` from lean-codes.
+* `chu_vandermonde_sum`: the Chu–Vandermonde identity in Pochhammer form.
 * `chu_vandermonde`: the Chu–Vandermonde sum, DLMF 15.4.24.
+
+Both Chu–Vandermonde statements are derived from TauCeti
+(`TauCeti.Analysis.SpecialFunctions.Hypergeometric.ChuVandermonde` and
+`TauCeti.RingTheory.Polynomial.Pochhammer`), whose proofs were adapted from this file.
 
 ## Implementation notes
 
@@ -82,119 +85,22 @@ theorem gauss_summation {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (h : 0 < (c -
 
 end GaussSummation
 
-/-- Helper lemma for `chu_vandermonde`: the Pochhammer form of the Chu–Vandermonde identity. -/
+/-- The Pochhammer form of the Chu–Vandermonde identity:
+`∑_{k=0}^{n} (-1)^k C(n, k) (b)_k (c + k)_{n-k} = (c - b)_n`. It is TauCeti's
+`TauCeti.sum_neg_one_pow_mul_choose_ascPochhammer` over `ℂ`. -/
 theorem chu_vandermonde_sum (n : ℕ) (b c : ℂ) :
     ∑ k ∈ Finset.range (n + 1),
       (-1 : ℂ) ^ k * n.choose k * pochhammer b k * pochhammer (c + k) (n - k) =
-          pochhammer (c - b) n := by
-  induction n generalizing b c with
-  | zero => simp [pochhammer_zero]
-  | succ n ih =>
-    let f : ℕ → ℂ := fun k => (-1 : ℂ) ^ k * pochhammer b k * pochhammer (c + k) (n + 1 - k)
-    have hf0 : f 0 = pochhammer c (n + 1) := by
-      simp [f, pochhammer_zero]
-    have hf_succ (k : ℕ) : f (k + 1) =
-        -b * ((-1 : ℂ) ^ k * pochhammer (b + 1) k * pochhammer (c + 1 + k) (n - k)) := by
-      have hk : n + 1 - (k + 1) = n - k := by omega
-      have harg : (c + (k + 1 : ℕ) : ℂ) = c + 1 + k := by push_cast; ring
-      simp only [f, pow_succ, hk, harg, pochhammer_succ_left b k]
-      ring
-    have hsplit :
-        ∑ k ∈ Finset.range (n + 2), (n + 1).choose k * f k =
-          ∑ k ∈ Finset.range (n + 1), n.choose k * f k +
-            ∑ k ∈ Finset.range (n + 1), n.choose k * f (k + 1) := by
-      rw [Finset.sum_range_succ']
-      simp only [Nat.choose_zero_right, Nat.cast_one, one_mul]
-      have hch : ∀ i ∈ Finset.range (n + 1),
-          ((n + 1).choose (i + 1) : ℂ) = n.choose i + n.choose (i + 1) := by
-        intro i _
-        rw [Nat.choose_succ_succ, Nat.succ_eq_add_one]
-        simp
-      have hsum := Finset.sum_congr (s₁ := Finset.range (n + 1)) rfl
-        (fun i hi => show ((n + 1).choose (i + 1) : ℂ) * f (i + 1) =
-            (n.choose i + n.choose (i + 1) : ℂ) * f (i + 1) by rw [hch i hi])
-      rw [hsum]
-      simp_rw [add_mul]
-      rw [Finset.sum_add_distrib]
-      have htail :
-          ∑ i ∈ Finset.range (n + 1), (n.choose (i + 1) : ℂ) * f (i + 1) =
-            ∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) * f k - f 0 := by
-        rw [Finset.sum_range_succ, Nat.choose_succ_self, Nat.cast_zero, zero_mul, add_zero]
-        -- ∑_{i=0}^{n-1} C(n,i+1) f(i+1) = ∑_{j=1}^{n} C(n,j) f j
-        have hreindex :=
-          Finset.sum_range_succ' (fun j => (n.choose j : ℂ) * f j) n
-        -- hreindex: ∑ range (n+1) C(n,j) f j = C(n,0) f 0 + ∑ range n C(n,j+1) f(j+1)
-        have : ∑ i ∈ Finset.range n, (n.choose (i + 1) : ℂ) * f (i + 1) =
-            ∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) * f k - f 0 := by
-          rw [hreindex]
-          simp [Nat.choose_zero_right]
-        simpa using this
-      rw [htail]
-      ring
-    have hfirst :
-        ∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) * f k =
-          (c + n) * pochhammer (c - b) n := by
-      have hterm : ∀ k ∈ Finset.range (n + 1),
-          (n.choose k : ℂ) * f k =
-            (c + n) * ((-1 : ℂ) ^ k * n.choose k * pochhammer b k *
-                pochhammer (c + k) (n - k)) := by
-        intro k hk
-        have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-        have hsub : n + 1 - k = (n - k) + 1 := by omega
-        simp only [f, hsub, pochhammer_succ (c + k) (n - k)]
-        have : (c + k + (n - k : ℕ) : ℂ) = c + n := by
-          rw [Nat.cast_sub hk']
-          ring
-        rw [this]
-        ring
-      rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, ih]
-    have hsecond :
-        ∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) * f (k + 1) =
-          -b * pochhammer (c - b) n := by
-      have hterm : ∀ k ∈ Finset.range (n + 1),
-          (n.choose k : ℂ) * f (k + 1) =
-            -b * ((-1 : ℂ) ^ k * n.choose k * pochhammer (b + 1) k *
-              pochhammer ((c + 1) + k) (n - k)) := by
-        intro k _
-        rw [hf_succ]
-        ring
-      rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, ih (b + 1) (c + 1)]
-      simp
-    -- Reassemble.
-    have hsum := hsplit
-    -- The left-hand side of `hsplit` is the `n.succ` instance of the claimed sum.
-    have hgoal :
-        ∑ k ∈ Finset.range (n + 2),
-          (-1 : ℂ) ^ k * (n + 1).choose k * pochhammer b k * pochhammer (c + k) (n + 1 - k) =
-          ∑ k ∈ Finset.range (n + 2), (n + 1).choose k * f k := by
-      refine Finset.sum_congr rfl fun k _ => ?_
-      simp [f]
-      ring
-    rw [hgoal, hsum, hfirst, hsecond, pochhammer_succ]
-    ring
+          pochhammer (c - b) n :=
+  TauCeti.sum_neg_one_pow_mul_choose_ascPochhammer n b c
 
-/-- Chu–Vandermonde: the terminating Gauss sum, AAR as the case `a = -n` of Gauss summation. -/
+/-- The Chu–Vandermonde sum, DLMF 15.4.24: for `c` not a non-positive integer,
+`₂F₁(-n, b; c; 1) = (c - b)_n / (c)_n`. It is TauCeti's
+`TauCeti.ordinaryHypergeometric_neg_nat_one` over `ℂ`. -/
 @[dlmf 15.4.E24]
 theorem chu_vandermonde (n : ℕ) {b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) :
-    ₂F₁ (-n : ℂ) b c (1 : ℂ) = pochhammer (c - b) n / pochhammer c n := by
-  have hcn := pochhammer_ne_zero_of_not_neg_nat hc n
-  rw [ordinaryHypergeometric_eq_sum_neg_nat, eq_div_iff hcn]
-  have hterm : ∀ k ∈ Finset.range (n + 1),
-      gaussHypergeometricCoeff (-(n : ℂ)) b c k * (1 : ℂ) ^ k * pochhammer c n =
-        (-1 : ℂ) ^ k * n.choose k * pochhammer b k * pochhammer (c + k) (n - k) := by
-    intro k hk
-    have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    have hck := pochhammer_ne_zero_of_not_neg_nat hc k
-    have hadd := pochhammer_add c k (n - k)
-    rw [Nat.add_sub_of_le hk'] at hadd
-    rw [one_pow, mul_one, gaussHypergeometricCoeff_neg_nat]
-    field_simp [hck]
-    rw [hadd]
-    ring
-  rw [mul_comm, Finset.mul_sum]
-  refine (Finset.sum_congr rfl fun k hk => ?_).trans (chu_vandermonde_sum n b c)
-  convert hterm k hk using 1
-  ring
+    ₂F₁ (-n : ℂ) b c (1 : ℂ) = pochhammer (c - b) n / pochhammer c n :=
+  TauCeti.ordinaryHypergeometric_neg_nat_one n b (pochhammer_ne_zero_of_not_neg_nat hc n)
 
 /-- The binomial theorem for rising factorials (Chu–Vandermonde). -/
 theorem pochhammer_add_binomial_sum (u v : ℂ) (n : ℕ) :

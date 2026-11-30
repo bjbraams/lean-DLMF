@@ -5,11 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Elementary
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Bessel.Elementary
 import DLMF.Bessel.HankelAndNormalConvergence
-import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Order.Filter.AtTopBot.Interval
+import DLMF.Bessel.Generating
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Uniform convergence of Bessel generating series
@@ -28,7 +30,7 @@ open scoped Topology
 namespace DLMF.Bessel
 
 /-- The J generating series converges locally uniformly on the punctured generating plane,
-Temme (9.20)–(9.24), synopsis TEM-09-05. -/
+Temme (9.20)–(9.24). -/
 theorem tendstoLocallyUniformlyOn_sum_besselJ_generating (z : ℂ) :
     TendstoLocallyUniformlyOn
       (fun N : ℕ => fun t : ℂ => ∑ m ∈ Icc (-(N : ℤ)) N, besselJ m z * t ^ m)
@@ -47,7 +49,7 @@ theorem tendstoLocallyUniformlyOn_sum_besselJ_generating (z : ℂ) :
   exact ⟨U, hU, (Finset.tendsto_Icc_neg (R := ℤ)).eventually hbound⟩
 
 /-- The I generating series converges locally uniformly on the punctured generating plane,
-Temme (9.33)–(9.34), synopsis TEM-09-07. -/
+Temme (9.33)–(9.34). -/
 theorem tendstoLocallyUniformlyOn_sum_besselI_generating (z : ℂ) :
     TendstoLocallyUniformlyOn
       (fun N : ℕ => fun t : ℂ => ∑ m ∈ Icc (-(N : ℤ)) N, besselI m z * t ^ m)
@@ -66,7 +68,7 @@ theorem tendstoLocallyUniformlyOn_sum_besselI_generating (z : ℂ) :
   exact ⟨U, hU, (Finset.tendsto_Icc_neg (R := ℤ)).eventually hbound⟩
 
 /-- The I cosine series converges uniformly in the whole real angle,
-Temme (9.33)–(9.34), synopsis TEM-09-07. -/
+Temme (9.33)–(9.34). -/
 theorem tendstoUniformly_sum_besselI_cos (z : ℂ) :
     TendstoUniformly
       (fun N : ℕ => fun θ : ℝ => besselI 0 z + 2 * ∑ n ∈ range N,

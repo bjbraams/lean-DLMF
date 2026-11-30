@@ -5,14 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.OrthogonalPolynomials.Basic.Classical
 public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 import DLMF.OrthogonalPolynomials.LaguerreSeries
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.Confluent.KummerProperties
+import ToMathlib.Analysis.SpecialFunctions.ComplexPowerDeriv
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Polynomial continuation of Laguerre identities
@@ -161,7 +166,7 @@ theorem laguerreExtended_differential_equation (α : ℂ) (n : ℕ) (z : ℂ) :
     fun_prop
   · intro a ha
     have hc : ∀ k : ℕ, a + 1 ≠ -(k : ℂ) :=
-      DLMF.Hypergeometric.not_neg_nat_of_re_pos (by
+      Complex.ne_neg_natCast_of_re_pos (by
         simp only [Complex.add_re, Complex.one_re]
         linarith)
     have he : laguerreExtended a n = laguerrePolynomialL a n :=
@@ -182,11 +187,11 @@ theorem deriv_laguerreExtended (α : ℂ) (n : ℕ) (z : ℂ) :
     fun_prop
   · intro a ha
     have hc : ∀ k : ℕ, a + 1 ≠ -(k : ℂ) :=
-      DLMF.Hypergeometric.not_neg_nat_of_re_pos (by
+      Complex.ne_neg_natCast_of_re_pos (by
         simp only [Complex.add_re, Complex.one_re]
         linarith)
     have hc' : ∀ k : ℕ, (a + 1) + 1 ≠ -(k : ℂ) :=
-      DLMF.Hypergeometric.not_neg_nat_of_re_pos (by
+      Complex.ne_neg_natCast_of_re_pos (by
         simp only [Complex.add_re, Complex.one_re]
         linarith)
     have he : laguerreExtended a (n + 1) = laguerrePolynomialL a (n + 1) :=
@@ -212,7 +217,7 @@ theorem laguerreExtended_recurrence (α : ℂ) (n : ℕ) (z : ℂ) :
     fun_prop
   · intro a ha
     have hc : ∀ k : ℕ, a + 1 ≠ -(k : ℂ) :=
-      DLMF.Hypergeometric.not_neg_nat_of_re_pos (by
+      Complex.ne_neg_natCast_of_re_pos (by
         simp only [Complex.add_re, Complex.one_re]
         linarith)
     simp only [laguerreExtended_eq hc]

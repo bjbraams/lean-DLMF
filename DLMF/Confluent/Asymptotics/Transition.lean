@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Asymptotics.TransitionSaddle
-public import DLMF.Confluent.Asymptotics.LargeArgument
+public import DLMF.Confluent.Basic.Tricomi
+import DLMF.Confluent.Asymptotics.TransitionSaddle
+import DLMFMathlib.Analysis.Asymptotics.WatsonGaussian
+import DLMF.Confluent.Recurrence.Contiguous
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # The diagonal transition expansion of Tricomi's function
@@ -64,7 +67,7 @@ lemma integralCoefficient_leading {a : ℂ} (ha : 0 < a.re) :
   rw [show a/2+1/2=(a+1)/2 by ring,show 2*(a/2)=a by ring] at hdup
   have hG : Gamma a ≠ 0 := Gamma_ne_zero_of_re_pos ha
   have hG1 : Gamma ((a+1)/2) ≠ 0 := Gamma_ne_zero_of_re_pos
-    (by simp only [sub_re,neg_re,div_ofNat_re,add_re,one_re,natCast_re];linarith)
+    (by simp only [div_ofNat_re,add_re,one_re];linarith)
   rw [Complex.one_div_two_cpow_neg]
   dsimp only [leadingCoefficient]
   field_simp
@@ -82,7 +85,7 @@ lemma integralCoefficient_correction {a : ℂ} (ha : 0 < a.re) :
   rw [show a/2+1/2=(a+1)/2 by ring,show 2*(a/2)=a by ring] at hdup
   have hG : Gamma a ≠ 0 := Gamma_ne_zero_of_re_pos ha
   have hG1 : Gamma (a/2) ≠ 0 := Gamma_ne_zero_of_re_pos
-    (by simp only [sub_re,neg_re,div_ofNat_re,add_re,one_re,natCast_re];linarith)
+    (by simp only [div_ofNat_re];linarith)
   rw [Complex.one_div_two_cpow_neg]
   dsimp only [firstCorrection]
   field_simp
@@ -104,7 +107,7 @@ lemma isBigO_sub_approximation_of_re_pos {a : ℂ} (ha : 0 < a.re) :
     dsimp only [approximation]
     linear_combination -(b:ℂ)^(-a/2)*integralCoefficient_leading ha-
       (b:ℂ)^(-(a+1)/2)*integralCoefficient_correction ha
-  · exact Eventually.of_forall fun b => by congr 1;ring
+  · exact Eventually.of_forall fun b => by ring_nf
 
 /-- The two-term Tricomi expansion gives its leading power bound. -/
 lemma isBigO_kummerU_of_expansion {a : ℂ}
@@ -113,10 +116,10 @@ lemma isBigO_kummerU_of_expansion {a : ℂ}
     (fun b : ℝ => kummerU a b b) =O[atTop] (fun b : ℝ => (b:ℂ)^(-a/2)) := by
   have h0 : (fun b : ℝ => (b:ℂ)^(-a/2-1)) =O[atTop]
       (fun b : ℝ => (b:ℂ)^(-a/2)) := Asymptotics.isBigO_ofReal_cpow_of_re_le
-        (by simp only [sub_re,neg_re,div_ofNat_re,add_re,one_re,natCast_re];linarith)
+        (by simp only [sub_re,neg_re,div_ofNat_re,one_re];linarith)
   have h1 : (fun b : ℝ => (b:ℂ)^(-(a+1)/2)) =O[atTop]
       (fun b : ℝ => (b:ℂ)^(-a/2)) := Asymptotics.isBigO_ofReal_cpow_of_re_le
-        (by simp only [sub_re,neg_re,div_ofNat_re,add_re,one_re,natCast_re];linarith)
+        (by simp only [neg_re,div_ofNat_re,add_re,one_re];linarith)
   have hm := ((isBigO_refl (fun b : ℝ => (b:ℂ)^(-a/2)) atTop).const_mul_left
     (leadingCoefficient a)).add (h1.const_mul_left (firstCorrection a))
   simpa only [approximation,sub_add_cancel] using (h.trans h0).add hm
@@ -131,7 +134,7 @@ lemma isBigO_sub_approximation_sub_one {a : ℂ}
       (fun b : ℝ => (b:ℂ)^(-(a-1)/2-1)) := by
   have hpow : (fun b : ℝ => (b:ℂ)^(-a/2-1)) =O[atTop]
       (fun b : ℝ => (b:ℂ)^(-(a-1)/2-1)) := Asymptotics.isBigO_ofReal_cpow_of_re_le
-        (by simp only [sub_re,neg_re,div_ofNat_re,add_re,one_re,natCast_re];linarith)
+        (by simp only [sub_re,neg_re,div_ofNat_re,one_re];linarith)
   have he0 := (h0.trans hpow).const_mul_left (2*a)
   have he1 := ((isBigO_refl (fun b : ℝ => (b:ℂ)) atTop).mul h1).const_mul_left a
   have he1' : (fun b : ℝ => a*((b:ℂ)*(kummerU (a+1) b b-approximation (a+1) b)))
@@ -177,7 +180,7 @@ lemma isBigO_sub_approximation (a : ℂ) :
       (fun b : ℝ => kummerU a b b-approximation a b) =O[atTop]
         (fun b : ℝ => (b:ℂ)^(-a/2-1)) by
     obtain ⟨m,hm⟩ := exists_nat_gt (-a.re)
-    exact h m a (by simp only [sub_re,neg_re,div_ofNat_re,add_re,one_re,natCast_re] <;> linarith)
+    exact h m a (by simp only [add_re,natCast_re]; linarith)
   intro m
   induction m with
   | zero => intro a ha;exact isBigO_sub_approximation_of_re_pos (by simpa using ha)
@@ -236,10 +239,8 @@ end DLMF.Confluent.KummerTransition
 
 namespace DLMF.Confluent
 
-/-- Identity under the stated parameter and domain assumptions: `Asymptotics.IsBigO atTop (fun b :
-ℝ => kummerU a b b - (Real.sqrt π : ℂ) * (2 * b : ℂ) ^ (-(a / 2)) * (1 / Gamma ((a + 1) / 2) -
-(a + 1) * (8 / b : ℂ) ^ (1 / 2 : ℂ) / (3 * Gamma (a / 2)))) (fun b : ℝ => (b : ℂ) ^ (-(a / 2)
-- 1))`. -/
+/-- The transition asymptotics of `U(a,b,b)` as `b → +∞` (DLMF 13.8.7):
+`U(a,b,b) = √π (2b)^{-a/2} (1/Γ((a+1)/2) - (a+1)(8/b)^{1/2}/(3Γ(a/2))) + O(b^{-a/2-1})`. -/
 @[dlmf 13.8.E7]
 theorem kummerU_transition (a : ℂ) :
     Asymptotics.IsBigO atTop
@@ -250,6 +251,6 @@ theorem kummerU_transition (a : ℂ) :
   refine (KummerTransition.isBigO_sub_approximation a).congr' ?_ ?_
   · filter_upwards [eventually_gt_atTop 0] with b hb
     rw [KummerTransition.approximation_eq hb]
-  · exact Eventually.of_forall fun b => by congr 1;ring
+  · exact Eventually.of_forall fun b => by ring_nf
 
 end DLMF.Confluent

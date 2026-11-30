@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Relations
-public import DLMF.Confluent.IntegralRepresentations
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
 
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
 /-!
 # Laplace-type integrals for `K_ν` (DLMF 10.32.8)
 

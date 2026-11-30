@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Hahn.CharlierAndConnections
-public import DLMFMathlib.RingTheory.Binomial
+public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.RingTheory.Binomial
+import DLMFMathlib.RingTheory.Binomial
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Charlier polynomials in coefficient normalization
@@ -26,7 +30,7 @@ open DLMF.Hypergeometric
 namespace DLMF.OrthogonalPolynomials
 
 /-- The finite coefficient formula is the scaled canonical Charlier polynomial.
-Duverney Exercise 9.14, synopsis DU-9.19. -/
+Duverney Exercise 9.14. -/
 theorem charlier_coefficient_eq_sum {μ : ℝ} (hμ : 0 < μ) (n : ℕ) (x : ℝ) :
     ((-μ : ℂ) ^ n / n.factorial) * charlier μ n x =
       ∑ k ∈ range (n + 1), (Ring.choose x k : ℂ) * (-μ : ℂ) ^ (n - k) /
@@ -69,7 +73,7 @@ theorem charlier_coefficient_eq_sum {μ : ℝ} (hμ : 0 < μ) (n : ℕ) (x : ℝ
       linear_combination (-μ : ℂ) ^ (n - k) * (Ring.choose x k : ℂ) * hd
 
 /-- The Charlier generating function for arbitrary real arguments in coefficient
-normalization. Duverney Exercise 9.14, synopsis DU-9.19. -/
+normalization. Duverney Exercise 9.14. -/
 theorem hasSum_charlier_coefficient {μ : ℝ} (hμ : 0 < μ) (x : ℝ) {t : ℝ}
     (ht : |t| < 1) :
     HasSum (fun n : ℕ => ((-μ : ℂ) ^ n / n.factorial) * charlier μ n x * (t : ℂ) ^ n)

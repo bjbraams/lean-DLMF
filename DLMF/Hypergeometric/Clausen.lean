@@ -5,11 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Data.Nat.Choose.Cast
 
-public import DLMF.Hypergeometric.Continuation
-public import DLMF.Bessel.RegularizedSeries
+import DLMF.Bessel.RegularizedSeries
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Hypergeometric.DiffEq
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Clausen's formula (Duverney §4.4.2; DLMF 16.12.2)

@@ -6,8 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Lerch.HermiteKernel
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinsteinWeighted
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.LinearBounds
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinsteinWeighted
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.LinearBounds
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.RightHalfPlane
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import DLMFMathlib.Analysis.Fourier.HorizontalStrip
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 
 /-!
 # Uniform bounds for Lerch's Hermite kernel
@@ -15,6 +20,16 @@ public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.LinearBounds
 The sine-power factor vanishes linearly at the origin. Together with the exponential growth
 bounds for sine and cosine, this gives a common integrable majorant for bounded orders and
 logarithmic arguments in any smaller strip `|Im w| ≤ θ < 2π`.
+
+## Main results
+
+* `integrableOn_kernel`, `differentiable_integral_kernel_order`,
+  `differentiableOn_integral_kernel_argument`: convergence and holomorphy of the Hermite
+  correction integral.
+* `integrableOn_rayKernel_of_re_neg`, `integrableOn_rayKernel_of_re_le_zero`: convergence of
+  the ray integral, including the unit-circle boundary.
+* `differentiable_integral_rayKernel_order`, `differentiableOn_integral_rayKernel_argument`:
+  holomorphy of the ray integral.
 -/
 
 public noncomputable section

@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.Products.InfiniteProducts
+public import DLMF.QSeries.Basic.Pochhammer
+public import DLMF.Theta.Basic.Definitions
+import DLMF.Theta.Products.InfiniteProducts
+import DLMF.Theta.Basic.Series
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
 
 /-!
 # Theta logarithmic derivatives and double products
@@ -378,6 +384,11 @@ theorem jacobiTheta_logDeriv_series_uniform {τ : ℂ} (hτ : 0 < τ.im) (K : Se
 @[expose]
 noncomputable def eulerSinePartialProd (w : ℂ) (M : ℕ) : ℂ :=
   w * ∏ k ∈ Finset.range M, (1 - w ^ 2 / (((k : ℂ) + 1) * π) ^ 2)
+
+/-- The defining formula of `eulerSinePartialProd`. -/
+theorem eulerSinePartialProd_def (w : ℂ) (M : ℕ) :
+    eulerSinePartialProd w M = w * ∏ k ∈ Finset.range M, (1 - w ^ 2 / (((k : ℂ) + 1) * π) ^ 2) :=
+  rfl
 
 /-- Euler's sine product: `eulerSinePartialProd w M → sin w`. -/
 private lemma tendsto_eulerSinePartialProd (w : ℂ) : Tendsto (eulerSinePartialProd w) atTop

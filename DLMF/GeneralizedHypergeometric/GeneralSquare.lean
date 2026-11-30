@@ -8,8 +8,10 @@ module
 public import DLMF.Hypergeometric.Clausen
 public import DLMF.GeneralizedHypergeometric.Basic.ParametersAndSeries
 import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.Elementary.ElementaryValueTools
 import DLMF.Hypergeometric.Saalschutz
-import Mathlib.Tactic.LinearCombination
+import DLMF.Gamma.Pochhammer
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # Coefficients of the square of the Gauss series

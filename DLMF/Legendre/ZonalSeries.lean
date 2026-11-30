@@ -5,11 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Integrals.FerrersDiagonal
-public import DLMF.OrthogonalPolynomials.Legendre
-public import DLMF.OrthogonalPolynomials.Topics
-public import DLMF.Legendre.IntegerTheory
-public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.Legendre.Basic.Functions
+import DLMF.Legendre.Integrals.FerrersDiagonal
+import DLMF.Legendre.Integrals.ParameterBounds
+import DLMF.OrthogonalPolynomials.Legendre
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.Legendre.IntegerTheory
+import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import DLMF.Legendre.IntegralTools.Orthogonality
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Basic.Classical
 
 /-!
 # The Legendre series of the Ferrers function `𝖯_ν`
@@ -176,6 +184,10 @@ private theorem norm_legendrePolynomialP_le_div_sqrt (n : ℕ) {x : ℝ} (hx : x
 @[expose]
 def legendreCoeff (ν : ℂ) (n : ℕ) : ℂ :=
   sin (ν * π) / π * (-1) ^ n * (2 * n + 1) / ((ν - n) * (ν + n + 1))
+
+/-- The defining equation of `legendreCoeff`. -/
+theorem legendreCoeff_def (ν : ℂ) (n : ℕ) :
+    legendreCoeff ν n = sin (ν * π) / π * (-1) ^ n * (2 * n + 1) / ((ν - n) * (ν + n + 1)) := rfl
 
 /-- The constant of Temme's bound. -/
 private def temmeMajorant (n : ℕ) : ℝ := if n = 0 then 1 else Real.sqrt (π / (2 * n))

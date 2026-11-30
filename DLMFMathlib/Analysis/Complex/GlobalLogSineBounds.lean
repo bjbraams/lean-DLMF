@@ -5,25 +5,26 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import DLMFMathlib.Analysis.SpecialFunctions.Log.Lipschitz
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
-import Mathlib.Topology.Order.Compact
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Algebra.Ring.Periodic
-import Mathlib.Tactic
 
 /-!
 # Global bounds for complex sine and logarithmic differences
 
 Kristensson, *Second Order Differential Equations*, Appendix A, Lemmas A.1–A.2
-and Corollary A.1. Principal logarithms use the upper-bank value on the negative
+and Corollary A.1. Principal logarithms use the upper-branch value on the negative
 real axis; real parts of their shifted difference stay bounded across the cuts.
 The sine comparisons hold for every positive separation radius. A positive minimum
 on a compact fundamental strip and an exponential lower bound outside that strip
 give the unshifted comparison; imaginary-part triangle inequalities give its translates.
+
+## Main results
+
+* `Complex.exists_norm_sin_pi_mul_bounds_of_dist_int'`: Lemma A.1 for every `ε > 0`.
+* `Complex.exists_norm_sin_pi_mul_add_bounds_of_dist_int'`: Corollary A.1 for every `ε > 0`.
+* `Complex.exists_abs_re_mul_log_sub_log_le`: Lemma A.2.
 -/
 
 public noncomputable section
@@ -107,8 +108,10 @@ private theorem exists_pos_le_norm_sin_pi_mul_mul_exp_neg_of_one_le_abs_im :
   have h := hcS.trans (mul_le_mul_of_nonneg_right hs (Real.exp_pos (-u)).le)
   simpa only [u, neg_mul] using h
 
-/-- Global sine magnitude bounds for every positive separation radius; stronger than
-Kristensson, which assumes `ε < 1/2`. -/
+/-- Away from the discs of radius `ε > 0` about the integers, `‖sin (π z)‖` is bounded
+above and below by constant multiples of `exp (π |Im z|)`. Kristensson, *Second Order
+Differential Equations*, Appendix A, Lemma A.1, pp. 166–168; stronger than Kristensson,
+which assumes `ε < 1/2`. -/
 theorem exists_norm_sin_pi_mul_bounds_of_dist_int' {ε : ℝ}
     (hε : 0 < ε) :
     ∃ c C : ℝ, 0 < c ∧ c ≤ C ∧ ∀ z : ℂ,
@@ -157,21 +160,10 @@ theorem exists_norm_sin_pi_mul_bounds_of_dist_int' {ε : ℝ}
   · simpa only [one_mul, mul_im, ofReal_re, ofReal_im, zero_mul, zero_add, add_zero, abs_mul,
       abs_of_pos Real.pi_pos] using norm_sin_le_exp_abs_im (π * z)
 
-
--- The source-radius hypothesis is retained in this interface; the primed result removes it.
-set_option linter.unusedVariables false in
-/-- Kristensson, Appendix A, Lemma A.1, pp. 166–168: away from fixed-radius
-discs about the integers, the magnitude of `sin (πz)` is comparable to `exp(π|Im z|)`. -/
-theorem exists_norm_sin_pi_mul_bounds_of_dist_int {ε : ℝ}
-    (hε : 0 < ε) (hεhalf : ε < 1 / 2) :
-    ∃ c C : ℝ, 0 < c ∧ c ≤ C ∧ ∀ z : ℂ,
-      (∀ n : ℤ, ε < ‖z - n‖) →
-      c * Real.exp (Real.pi * |z.im|) ≤ ‖sin (Real.pi * z)‖ ∧
-        ‖sin (Real.pi * z)‖ ≤ C * Real.exp (Real.pi * |z.im|) := by
-  exact exists_norm_sin_pi_mul_bounds_of_dist_int' hε
-
-/-- Translated global sine magnitude bounds for every positive separation radius; stronger
-than Kristensson, which assumes `ε < 1/2`. -/
+/-- If `z + α` stays at distance more than `ε > 0` from the integers, then
+`‖sin (π (z + α))‖` is bounded above and below by constant multiples of `exp (π |Im z|)`.
+Kristensson, Appendix A, Corollary A.1, p. 168; stronger than Kristensson, which assumes
+`ε < 1/2`. -/
 theorem exists_norm_sin_pi_mul_add_bounds_of_dist_int' (α : ℂ) {ε : ℝ}
     (hε : 0 < ε) :
     ∃ c C : ℝ, 0 < c ∧ c ≤ C ∧ ∀ z : ℂ,
@@ -216,18 +208,6 @@ theorem exists_norm_sin_pi_mul_add_bounds_of_dist_int' (α : ℂ) {ε : ℝ}
         congr 2
         ring
 
-
--- The source-radius hypothesis is retained in this interface; the primed result removes it.
-set_option linter.unusedVariables false in
-/-- Kristensson, Appendix A, Corollary A.1, p. 168: translating the sine estimate
-changes its constants, while retaining the exponential in the original imaginary part. -/
-theorem exists_norm_sin_pi_mul_add_bounds_of_dist_int (α : ℂ) {ε : ℝ}
-    (hε : 0 < ε) (hεhalf : ε < 1 / 2) :
-    ∃ c C : ℝ, 0 < c ∧ c ≤ C ∧ ∀ z : ℂ,
-      (∀ n : ℤ, ε < ‖z + α - n‖) →
-      c * Real.exp (Real.pi * |z.im|) ≤ ‖sin (Real.pi * (z + α))‖ ∧
-        ‖sin (Real.pi * (z + α))‖ ≤ C * Real.exp (Real.pi * |z.im|) := by
-  exact exists_norm_sin_pi_mul_add_bounds_of_dist_int' α hε
 
 /-- Kristensson, Appendix A, Lemma A.2, pp. 169–170: the real part of a shifted
 logarithm difference is globally bounded when both arguments stay away from zero.

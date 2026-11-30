@@ -17,6 +17,23 @@ use global regularity only in unbounded indices; terminating indices require
 nonvanishing denominators only through their final degree. Nonterminating identities
 carry absolute-summability conclusions or hypotheses. Upper parameter termination is retained
 in the two-index family, including triangular termination by `(-N)_(m+n)`.
+
+## Main results
+
+* `summable_term_one`: Absolute convergence at `(1,1)` on the excess domain of Rao–Lakshminarayanan
+  (7.110)
+* `euler_transformation`: The general Euler transformation, labelled Proposition,
+  Rao–Lakshminarayanan (7.111)–(7.112)
+* `terminating_to_coupled`: The K-to-H transformation, labelled Proposition, Rao–Lakshminarayanan
+  (7.127)
+* `coupled_reduction_complementary`: First labelled Corollary, Rao–Lakshminarayanan (7.131)
+* `coupled_reduction_shared_lower`: Second labelled Corollary, Rao–Lakshminarayanan (7.132)
+* `triangular_transformation`: Triangular terminating transformation, labelled Proposition,
+  Rao–Lakshminarayanan (7.134)
+* `carlitz_sum`: First Carlitz finite sum, Rao–Lakshminarayanan (7.139)–(7.142)
+* `carlitz_complementary_sum`: Second Carlitz finite sum, Rao–Lakshminarayanan (7.143)
+* `carlitz_triangular_sum`: Triangular Carlitz finite sum, Rao–Lakshminarayanan (7.146)
+* `unit_argument_reduction`: The labelled Corollary (7.123), Rao–Lakshminarayanan §7.8
 -/
 
 public noncomputable section
@@ -25,7 +42,7 @@ open scoped Nat
 namespace DLMF.Hypergeometric.KampeDeFeriet
 
 /-- Absolute convergence at `(1,1)` on the excess domain of
-Rao–Lakshminarayanan (7.110), synopsis RL-7.13. -/
+Rao–Lakshminarayanan (7.110). -/
 theorem summable_term_one {B B' D D' : Multiset ℂ} {d : ℂ}
     (hB : B.card = D.card + 2) (hB' : B'.card = D'.card + 2)
     (hd : LowerParametersRegular {d})
@@ -35,7 +52,7 @@ theorem summable_term_one {B B' D D' : Multiset ℂ} {d : ℂ}
   sorry
 
 /-- The general Euler transformation, labelled Proposition, Rao–Lakshminarayanan
-(7.111)–(7.112), synopsis RL-7.14. -/
+(7.111)–(7.112). -/
 theorem euler_transformation (a b c d e : ℂ) (F G : Multiset ℂ)
     (hF : F.card = G.card + 2)
     (hreg₁ : LowerParametersRegular {d, e, d + e - a - b - c})
@@ -53,7 +70,7 @@ theorem euler_transformation (a b c d e : ℂ) (F G : Multiset ℂ)
   sorry
 
 /-- The K-to-H transformation, labelled Proposition, Rao–Lakshminarayanan
-(7.127), synopsis RL-7.15. -/
+(7.127). -/
 theorem terminating_to_coupled (N : ℕ) (a b a' b' d e e' : ℂ)
     (hreg : LowerParametersRegular {d, e', d - b})
     (hfinite : ∀ k ≤ N, pochhammer e k * pochhammer (1 + a - e - N) k *
@@ -68,7 +85,7 @@ theorem terminating_to_coupled (N : ℕ) (a b a' b' d e e' : ℂ)
           {1 + a - e - N, 1 - b - N} {e', d - b} 1 1 := by
   sorry
 
-/-- First labelled Corollary, Rao–Lakshminarayanan (7.131), synopsis RL-7.16. -/
+/-- First labelled Corollary, Rao–Lakshminarayanan (7.131). -/
 theorem coupled_reduction_complementary (N : ℕ) (a a' b' c d e : ℂ)
     (hreg : LowerParametersRegular {e, 1 + e - c})
     (hfinite : ∀ k ≤ N, pochhammer c k * pochhammer d k *
@@ -84,7 +101,7 @@ theorem coupled_reduction_complementary (N : ℕ) (a a' b' c d e : ℂ)
           {c, 1 + a - d - N, c - e + a' + b'} 1 := by
   sorry
 
-/-- Second labelled Corollary, Rao–Lakshminarayanan (7.132), synopsis RL-7.16. -/
+/-- Second labelled Corollary, Rao–Lakshminarayanan (7.132). -/
 theorem coupled_reduction_shared_lower (N : ℕ) (a a' b' c c' e : ℂ)
     (hreg : LowerParametersRegular {c', e})
     (hfinite : ∀ k ≤ N, pochhammer c k * pochhammer (1 + a - c - N) k *
@@ -99,7 +116,7 @@ theorem coupled_reduction_shared_lower (N : ℕ) (a a' b' c c' e : ℂ)
   sorry
 
 /-- Triangular terminating transformation, labelled Proposition,
-Rao–Lakshminarayanan (7.134), synopsis RL-7.17. -/
+Rao–Lakshminarayanan (7.134). -/
 theorem triangular_transformation (N : ℕ) (a b a' c c' d : ℂ)
     (hreg : ∀ k ≤ N, pochhammer c k * pochhammer d k * pochhammer c' k *
       pochhammer (1 - d - N) k * pochhammer (c + d - a - b) k *
@@ -112,8 +129,7 @@ theorem triangular_transformation (N : ℕ) (a b a' c c' d : ℂ)
           {c, c + d - a - b, 1 + a' - c' - N} 1 := by
   sorry
 
-/-- First Carlitz finite sum, Rao–Lakshminarayanan (7.139)–(7.142),
-synopsis RL-7.18. -/
+/-- First Carlitz finite sum, Rao–Lakshminarayanan (7.139)–(7.142). -/
 theorem carlitz_sum (m n : ℕ) (a a' c c' e : ℂ)
     (ha' : a' = 1 + a - c - n) (ha : a = 1 + a' - c' - m)
     (hreg : pochhammer c n * pochhammer e n * pochhammer c' m * pochhammer e m ≠ 0) :
@@ -122,7 +138,7 @@ theorem carlitz_sum (m n : ℕ) (a a' c c' e : ℂ)
         (pochhammer c n * pochhammer e n * pochhammer c' m * pochhammer e m) := by
   sorry
 
-/-- Second Carlitz finite sum, Rao–Lakshminarayanan (7.143), synopsis RL-7.18. -/
+/-- Second Carlitz finite sum, Rao–Lakshminarayanan (7.143). -/
 theorem carlitz_complementary_sum (m n : ℕ) (a c e : ℂ)
     (hreg : pochhammer c n * pochhammer e n *
       pochhammer (1 + e - c) m * pochhammer e m ≠ 0) :
@@ -132,7 +148,7 @@ theorem carlitz_complementary_sum (m n : ℕ) (a c e : ℂ)
         (pochhammer c n * pochhammer e n * pochhammer (1 + e - c) m * pochhammer e m) := by
   sorry
 
-/-- Triangular Carlitz finite sum, Rao–Lakshminarayanan (7.146), synopsis RL-7.18. -/
+/-- Triangular Carlitz finite sum, Rao–Lakshminarayanan (7.146). -/
 theorem carlitz_triangular_sum (N : ℕ) (a b c d : ℂ)
     (hreg : ∀ k ≤ N, pochhammer c k * pochhammer d k *
       pochhammer (1 - c - N) k * pochhammer (1 - d - N) k ≠ 0) :
@@ -142,7 +158,7 @@ theorem carlitz_triangular_sum (N : ℕ) (a b c d : ℂ)
         (pochhammer c N * pochhammer d N) := by
   sorry
 
-/-- The labelled Corollary (7.123), Rao–Lakshminarayanan §7.8, synopsis RL-7.19. -/
+/-- The labelled Corollary (7.123), Rao–Lakshminarayanan §7.8. -/
 theorem unit_argument_reduction (a b c c' d' e f : ℂ)
     (hf : 0 < f.re) (hfc : 0 < (f - c).re)
     (hex : 0 < (e + f - a - b - c).re)

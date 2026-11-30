@@ -7,7 +7,7 @@ module -- shake: keep-all
 
 public import DLMF.ParabolicCylinder.Uniform.PhasesAndPolynomials
 public import DLMF.ParabolicCylinder.Uniform.ExpansionData
-
+public import DLMF.ParabolicCylinder.Uniform.OlverCoefficients
 /-!
 # Uniform expansions of parabolic cylinder functions
 

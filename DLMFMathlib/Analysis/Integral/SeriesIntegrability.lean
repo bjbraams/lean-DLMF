@@ -6,8 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Integrability of absolutely summable function series
@@ -32,17 +31,17 @@ theorem MeasureTheory.Integrable.of_ae_hasSum_of_summable_integral_norm
     (hsum : Summable (fun i => ∫ x, ‖F i x‖ ∂μ))
     (hpoint : ∀ᵐ x ∂μ, HasSum (fun i => F i x) (f x)) : Integrable f μ := by
   refine ⟨hf, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
+  rw [hasFiniteIntegral_iff_eNorm]
   have hbound : ∀ᵐ x ∂μ, ‖f x‖ₑ ≤ ∑' i, ‖F i x‖ₑ := by
     filter_upwards [hpoint] with x hx
     rw [← hx.tsum_eq]
-    exact enorm_tsum_le_tsum_enorm
+    exact eNorm_tsum_le_tsum_eNorm
   have hfinite : (∑' i, ∫⁻ x, ‖F i x‖ₑ ∂μ) < ∞ := by
     have heq (i : ι) : ∫⁻ x, ‖F i x‖ₑ ∂μ = ‖∫ x, ‖F i x‖ ∂μ‖ₑ :=
-      (enorm_integral_norm_eq_lintegral_enorm (hF i)).symm
+      (eNorm_integral_norm_eq_lintegral_eNorm (hF i)).symm
     simp_rw [heq]
-    exact (tsum_enorm_ne_top_iff_summable_norm.mpr hsum.abs).lt_top
+    exact (tsum_eNorm_ne_top_iff_summable_norm.mpr hsum.abs).lt_top
   calc
     ∫⁻ x, ‖f x‖ₑ ∂μ ≤ ∫⁻ x, ∑' i, ‖F i x‖ₑ ∂μ := lintegral_mono_ae hbound
-    _ = ∑' i, ∫⁻ x, ‖F i x‖ₑ ∂μ := lintegral_tsum (fun i => (hF i).aestronglyMeasurable.enorm)
+    _ = ∑' i, ∫⁻ x, ‖F i x‖ₑ ∂μ := lintegral_tsum (fun i => (hF i).aestronglyMeasurable.eNorm)
     _ < ∞ := hfinite

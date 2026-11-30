@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic.Definitions
-public import Mathlib.Analysis.PSeriesComplex
 public import Mathlib.Analysis.SpecialFunctions.Stirling
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
 # The Barnes G-function
@@ -49,13 +49,16 @@ noncomputable section
 
 namespace DLMF.Gamma
 
-/-- Weierstrass factors in DLMF 5.17.3. -/
+/-- The `k`-th Weierstrass factor `(1 + z/n)^n exp(-z + z²/(2n))`, `n = k + 1`, of the product
+for Barnes `G(z+1)` in DLMF 5.17.3. -/
 @[expose]
 def barnesGTerm (z : ℂ) (k : ℕ) : ℂ :=
   let n : ℂ := k + 1
   (1 + z / n) ^ n * Complex.exp (-z + z ^ 2 / (2 * n))
 
-/-- Barnes `G(z+1)` via the Weierstrass product. -/
+/-- Barnes `G(z+1)` by the Weierstrass product DLMF 5.17.3:
+`G(z+1) = (2π)^{z/2} exp(-(z(z+1) + γz²)/2) ∏_{k ≥ 1} (1 + z/k)^k exp(-z + z²/(2k))`, an entire
+function of `z`, with the principal power `(2π)^{z/2}`. -/
 @[expose,
   dlmf 5.17.E3]
 def barnesGSucc (z : ℂ) : ℂ :=
@@ -63,9 +66,27 @@ def barnesGSucc (z : ℂ) : ℂ :=
     Complex.exp (-(z * (z + 1) / 2) - (Real.eulerMascheroniConstant : ℂ) * z ^ 2 / 2) *
       ∏' k : ℕ, barnesGTerm z k
 
-/-- Barnes `G(z) = G((z-1)+1)`. -/
+/-- Barnes `G(z) = G((z-1)+1)`, the entire function with `G(1) = 1` and
+`G(z+1) = Γ(z) G(z)` (DLMF 5.17.1), defined through `barnesGSucc`. -/
 @[expose]
 def barnesG (z : ℂ) : ℂ := barnesGSucc (z - 1)
+
+/-- Unfolding lemma for `barnesGTerm`. -/
+theorem barnesGTerm_def (z : ℂ) (k : ℕ) :
+    barnesGTerm z k =
+      (1 + z / (k + 1)) ^ ((k : ℂ) + 1) * Complex.exp (-z + z ^ 2 / (2 * ((k : ℂ) + 1))) :=
+  rfl
+
+/-- Unfolding lemma for `barnesGSucc`. -/
+theorem barnesGSucc_def (z : ℂ) :
+    barnesGSucc z = (2 * π : ℂ) ^ (z / 2) *
+      Complex.exp (-(z * (z + 1) / 2) - (Real.eulerMascheroniConstant : ℂ) * z ^ 2 / 2) *
+        ∏' k : ℕ, barnesGTerm z k :=
+  rfl
+
+/-- Unfolding lemma for `barnesG`: `G(z) = barnesGSucc (z - 1)`. -/
+theorem barnesG_def (z : ℂ) : barnesG z = barnesGSucc (z - 1) :=
+  rfl
 
 /-- DLMF 5.17.1: `G(1) = 1`. -/
 @[dlmf 5.17.E1]
@@ -210,6 +231,14 @@ open Finset in
 def barnesShiftSeq (z : ℂ) (N : ℕ) : ℂ :=
   (z + N) ^ (N + 1) * (∏ k ∈ range N, Complex.exp (-1 + (z - 1 / 2) / (k + 1))) /
     ((N : ℂ) ^ z * N.factorial)
+
+open Finset in
+/-- Unfolding lemma for `barnesShiftSeq`. -/
+theorem barnesShiftSeq_def (z : ℂ) (N : ℕ) :
+    barnesShiftSeq z N =
+      (z + N) ^ (N + 1) * (∏ k ∈ range N, Complex.exp (-1 + (z - 1 / 2) / (k + 1))) /
+        ((N : ℂ) ^ z * N.factorial) :=
+  rfl
 
 open Finset in
 /-- Closed form of the correction factor `barnesShiftSeq z N` through the harmonic numbers and
@@ -402,5 +431,11 @@ theorem barnesG_nat (n : ℕ) (hn : 2 ≤ n) :
 def glaisherKinkelin : ℝ :=
   Real.exp ((Real.eulerMascheroniConstant + Real.log (2 * π)) / 12 -
     (deriv riemannZeta 2).re / (2 * π ^ 2))
+
+/-- Unfolding lemma for `glaisherKinkelin`: `A = exp((γ + ln 2π)/12 - ζ'(2)/(2π²))`. -/
+theorem glaisherKinkelin_def :
+    glaisherKinkelin = Real.exp ((Real.eulerMascheroniConstant + Real.log (2 * π)) / 12 -
+      (deriv riemannZeta 2).re / (2 * π ^ 2)) :=
+  rfl
 
 end DLMF.Gamma

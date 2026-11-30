@@ -5,8 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BasicSummations
-public import DLMF.QHypergeometric.Transformations
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QHypergeometric.Transformations
+import DLMF.QHypergeometric.BasicSummations.HeineParity
+import DLMF.QHypergeometric.BasicSummations.Heine.ContiguousAndIntegralRelations
+import DLMFMathlib.Analysis.SpecificLimits.PowMulPowChoose
+import DLMF.QSeries.Heine
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QSeries.Pochhammer
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QHypergeometric.Basic.SeriesProperties
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # The `₂φ₂` summations (DLMF 17.7.1–17.7.3)
@@ -156,7 +169,7 @@ theorem two_phi_two_sum {a b q : ℂ} (ha : a≠0) (hq : ‖q‖<1) (hd : QDenom
       · exact hd (-q) (by simp) n
       · exact hreg hx1 n
     rw [hFphi x hxr]
-    have hJ := qPhi2_to_qPhi2_2' a (-a) (-q) q (x/a) hq (by simpa using ha) (by
+    have hJ := two_phi_one_eq_two_phi_two' a (-a) (-q) q (x/a) hq (by simpa using ha) (by
       intro y hy n
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
       rcases hy with rfl | rfl | rfl
@@ -328,7 +341,7 @@ theorem two_phi_two_square_sum {a b q : ℂ} (hq : ‖q‖<1)
       rcases hw with rfl | rfl
       · exact hreg hxys n
       · exact hreg (by rw [show -x*y*s = -(x*y*s) by ring, norm_neg]; exact hxys) n
-    have hJ := qPhi2_to_qPhi2_2' (x^2) (x*s/y) (x*y*s) q (-y*s/x) hq
+    have hJ := two_phi_one_eq_two_phi_two' (x^2) (x*s/y) (x*y*s) q (-y*s/x) hq
       (by simp [hx, hy, hs0]) (by
         intro w hw n
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
@@ -357,7 +370,7 @@ theorem two_phi_two_square_sum {a b q : ℂ} (hq : ‖q‖<1)
     simp only [G]
     field_simp at hJ
     have hz1' : qPochhammerInf (-(y*s/x)) q ≠ 0 := by rwa [show -(y*s/x) = -y*s/x by ring]
-    have hJ' := (div_left_inj' hz1').mp hJ
+    have hJ' := (div_left_inj₀ hz1').mp hJ
     rw [show -x*y*s = -(x*y*s) by ring, show x^2*q = q*x^2 by ring,
       show y^2*q = q*y^2 by ring, ← hJ']
     ring
@@ -540,7 +553,7 @@ private lemma evenTwoTwo_cleared_of_small {b c q : ℂ} (hb : b≠0) (hq : ‖q�
     · exact hreg _ hc1 n
     · exact hreg _ (by rwa [show b^2*(c*q/b^2) = c*q by field_simp]) n
     · exact hreg _ hw n
-  have hJ := qPhi2_to_qPhi2_2' (b^2) (b^2/c) c (q^2) (c*q/b^2) hQ
+  have hJ := two_phi_one_eq_two_phi_two' (b^2) (b^2/c) c (q^2) (c*q/b^2) hQ
     (by simp [hb, hc0]) hden hw
   rw [q_even_heine hb hc0 hq hz (fun x hx n => hd x (by simp at hx ⊢; exact Or.inl hx) n),
     show c*q/b^2*b^2 = c*q by field_simp, show b^2*(c*q/b^2) = c*q by field_simp,

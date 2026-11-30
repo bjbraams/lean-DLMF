@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.SpectralExistence
+public import DLMF.Mathieu.Basic.Spectral
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.Basic
 
 /-!
 # Analytic continuation of the eigenvalues (DLMF §28.7)

@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.NumberTheory.RamanujanCongruences
+public import Mathlib.RingTheory.PowerSeries.Expand
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
+public import Mathlib.Analysis.Complex.Basic
+import DLMF.NumberTheory.RamanujanCongruences
+import DLMFMathlib.Analysis.Analytic.OfScalarsUnique
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Theta.Basic.Series
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Gauss's triangular-number identity

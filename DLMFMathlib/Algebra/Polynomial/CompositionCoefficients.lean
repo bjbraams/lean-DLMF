@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.BigOperators
 public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Algebra.Polynomial.Basic
 import DLMFMathlib.Algebra.Order.Antidiag.Pi
-import Mathlib.Tactic
+import Mathlib.Algebra.Polynomial.Coeff
 
 /-!
 # Multinomial coefficients of polynomial compositions

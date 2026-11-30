@@ -5,20 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Recurrences
 public import DLMF.Legendre.Basic.Associated
-public import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Hypergeometric.ParameterHolomorphy
 public import DLMF.Core.Basic
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.Meromorphic.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import DLMF.Hypergeometric.Basic.Pochhammer
 import DLMF.Legendre.Associated.ConjugationAndValues
-import Mathlib.Analysis.Meromorphic.Complex
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import TauCeti.Analysis.SpecialFunctions.Gamma.Order
 import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
 import DLMF.Core.SectorLimits
-import Mathlib.Tactic
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Degree dependence and the principal large-argument normalization
@@ -46,8 +48,12 @@ theorem differentiable_legendreP_degree {z : ℂ} (hz : 1 + z ∈ slitPlane) :
   exact differentiable_regularizedGaussHypergeometric_comp
     (by fun_prop) (by fun_prop) (by fun_prop) (mem_cutPlane_of_one_add hz)
 
-/-- The exterior series gives the Hobson expansion for every degree and sector margin.
-At degree poles the expansion uses the totalized Gamma factor. -/
+/-- Hobson's large-argument expansion `Q_ν(z) ∼ √π Γ(ν+1)/2^{ν+1} ∑ₙ ((ν+2)/2)ₙ ((ν+1)/2)ₙ /
+(n! Γ(ν+3/2+n)) z^{-ν-1-2n}` as `z → ∞` in the sector `|ph z| ≤ π - δ`, for every complex `ν`
+and every real `δ`. At a degree pole `ν ∈ {-1, -2, …}` the coefficients use Lean's value
+`Γ(ν+1) = 0`, and a vanishing reciprocal Gamma factor gives a zero coefficient. Stronger than
+the source form `hasAsymptoticExpansion_associatedQ_zero_order`, which assumes
+`ν ∉ {-1, -2, …}` and `0 < δ < π` (Kristensson, Chapter 6, (6.4), p. 108). -/
 theorem hasAsymptoticExpansion_associatedQ_zero_order' (ν : ℂ) {δ : ℝ} :
     HasAsymptoticExpansion (sector (Real.pi - δ))
       (fun n z => z ^ (-ν - 1 - 2 * n))
@@ -73,7 +79,7 @@ theorem hasAsymptoticExpansion_associatedQ_zero_order' (ν : ℂ) {δ : ℝ} :
     convert ha using 1
     simp [HasAsymptoticPowerSeries, sub_zero, PowerSeries.coeff_mk,
         coeff_regularizedGaussHGFunSeries, pochhammer, regularizedGaussHGFun]
-  have hmul := (hbase.const_smul K).mul_left (fun z : ℂ => z ^ (-ν - 1))
+  have hmul := (hbase.const_smul K).smul_left (fun z : ℂ => z ^ (-ν - 1))
   have hz : ∀ᶠ z in sector (Real.pi - δ), z ≠ 0 := by
     simp only [sector, eventually_inf_principal]
     exact Eventually.of_forall fun _ h => h.1
@@ -102,11 +108,11 @@ theorem hasAsymptoticExpansion_associatedQ_zero_order' (ν : ℂ) {δ : ℝ} :
   dsimp only [A, B, C, K]
   ring
 
-/-- The defining exterior Gauss series gives the complete uniform large-argument
-Hobson expansion. A zero initial reciprocal-Gamma coefficient causes no false
-nonzero-leading-term assertion. Kristensson, Chapter 6, (6.4), p. 108. -/
+/-- Hobson's large-argument expansion of `Q_ν(z)` in the sector `|ph z| ≤ π - δ`, for
+`ν ∉ {-1, -2, …}` and `0 < δ < π` (Kristensson, Chapter 6, (6.4), p. 108). A coefficient may
+vanish through a zero of the reciprocal Gamma factor. -/
 theorem hasAsymptoticExpansion_associatedQ_zero_order (ν : ℂ)
-    (hν : LegendreQRegular ν 0) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) :
+    (_hν : LegendreQRegular ν 0) {δ : ℝ} (_hδ : 0 < δ) (_hδπ : δ < Real.pi) :
     HasAsymptoticExpansion (sector (Real.pi - δ))
       (fun n z => z ^ (-ν - 1 - 2 * n))
       (fun n => (Real.sqrt Real.pi : ℂ) * Gamma (ν + 1) /
@@ -115,7 +121,9 @@ theorem hasAsymptoticExpansion_associatedQ_zero_order (ν : ℂ)
       (associatedQ ν 0) :=
   hasAsymptoticExpansion_associatedQ_zero_order' ν
 
-/-- The nonzero leading Hobson coefficient gives an equivalent for every sector margin. -/
+/-- `Q_ν(z) ∼ √π Γ(ν+1)/(2^{ν+1} Γ(ν+3/2)) z^{-ν-1}` as `z → ∞` in the sector
+`|ph z| ≤ π - δ`, for `ν ∉ {-1, -2, …}`, `ν + 3/2 ∉ {0, -1, …}` and every real `δ`. Stronger
+than `associatedQ_zero_order_isEquivalent`, which assumes `0 < δ < π`. -/
 theorem associatedQ_zero_order_isEquivalent' (ν : ℂ) (hν : LegendreQRegular ν 0)
     (hlower : ∀ n : ℕ, ν + 3 / 2 ≠ -(n : ℂ))
     {δ : ℝ} :
@@ -147,12 +155,12 @@ theorem associatedQ_zero_order_isEquivalent' (ν : ℂ) (hν : LegendreQRegular 
   rw [show -ν - 1 = -(ν + 1) by ring, Complex.cpow_neg]
   field_simp [hG, hC, htwo, hsqrt, hpow]
 
-/-- The leading exterior equivalent holds when neither its degree Gamma factor
-nor its reciprocal lower-parameter Gamma factor is singular. Kristensson,
-Chapter 6, (6.4), p. 108. At a vanishing leading coefficient use the full expansion. -/
+/-- `Q_ν(z) ∼ √π Γ(ν+1)/(2^{ν+1} Γ(ν+3/2)) z^{-ν-1}` as `z → ∞` in the sector
+`|ph z| ≤ π - δ`, for `ν ∉ {-1, -2, …}`, `ν + 3/2 ∉ {0, -1, …}` and `0 < δ < π` (Kristensson,
+Chapter 6, (6.4), p. 108). Where the leading coefficient vanishes, use the full expansion. -/
 theorem associatedQ_zero_order_isEquivalent (ν : ℂ) (hν : LegendreQRegular ν 0)
     (hlower : ∀ n : ℕ, ν + 3 / 2 ≠ -(n : ℂ))
-    {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) :
+    {δ : ℝ} (_hδ : 0 < δ) (_hδπ : δ < Real.pi) :
     associatedQ ν 0 ~[sector (Real.pi - δ)] fun z : ℂ =>
       (Real.sqrt Real.pi : ℂ) * Gamma (ν + 1) /
         ((2 : ℂ) ^ (ν + 1) * Gamma (ν + 3 / 2)) * z ^ (-ν - 1) :=

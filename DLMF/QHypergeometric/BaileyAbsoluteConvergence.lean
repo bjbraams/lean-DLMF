@@ -5,13 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BaileyPairs
+public import DLMF.Bailey
+import DLMF.QHypergeometric.BaileyPairs
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.RCLike.Lemmas
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # The weak Bailey transform under its double-series hypothesis
 
-Andrews, Askey and Roy, *Special Functions*, Lemma 12.2.1, pp. 582–583
-(synopsis AAR-12.2.1–12.2.3). Only the actual triangular absolute sum is
+Andrews, Askey and Roy, *Special Functions*, Lemma 12.2.1, pp. 582–583. Only the actual triangular
+absolute sum is
 assumed; separate summability of the transformed sequences is a conclusion.
 -/
 

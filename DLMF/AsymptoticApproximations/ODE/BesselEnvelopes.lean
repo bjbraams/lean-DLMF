@@ -6,25 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.ODE.Basic
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 import DLMFMathlib.Topology.Order.PositiveZero
 import DLMF.Bessel.OrderAndZeroProperties
 import DLMF.Bessel.OriginAsymptotics
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.Piecewise
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import DLMF.Bessel.Zeros
+import DLMF.Bessel.Basic.RealCylinder
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.Equation
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMF.Bessel.Basic.WeberAndHankel
 
 /-!
 # Weighted real Bessel envelopes
@@ -242,7 +234,8 @@ theorem transition_properties {ν : ℝ} (hν : 0 ≤ ν) :
     rw [hroot, zero_re] at hJx
     exact (lt_irrefl 0) hJx
 
-/-- The first crossing increases with order. Olver, Chapter 12, §1, p. 436. -/
+/-- The point `X_ν`, the least positive root of `J_ν(x) + Y_ν(x) = 0` used to define the Bessel
+envelopes, is strictly increasing in the order `ν ≥ 0`. Olver, Chapter 12, §1, p. 436. -/
 theorem strictMonoOn_transition : StrictMonoOn besselEnvCrit (Ici 0) := by
   sorry
 
@@ -456,6 +449,27 @@ theorem modulus_envelope {ν x : ℝ} (hν : 0 ≤ ν) (hx : 0 < x) :
         _ = _ := by rw [hbal]
   · simp [weight, hxX, modulus, envelopeJ, envelopeY]
 
+/-- The integral of the Wronskian phase density from the first crossing is differentiable on
+the positive axis, with the density as derivative. -/
+private lemma hasDerivAt_phaseIntegral {ν x : ℝ} (hν : 0 ≤ ν) (hx : 0 < x) :
+    HasDerivAt (fun x => ∫ t in besselEnvCrit ν..x, 2 / (Real.pi * t * modulus ν t ^ 2))
+      (2 / (Real.pi * x * modulus ν x ^ 2)) x := by
+  let k : ℝ → ℝ := fun x => 2 / (Real.pi * x * modulus ν x ^ 2)
+  have hX := (transition_properties hν).1
+  have hk : ContinuousOn k (Ioi 0) := by
+    exact continuousOn_const.div
+      ((continuousOn_const.mul continuousOn_id).mul ((continuousOn_modulus hν).pow 2))
+      (fun x hx => mul_ne_zero (mul_ne_zero Real.pi_ne_zero (ne_of_gt hx))
+        (pow_ne_zero 2 (modulus_pos hν hx).ne'))
+  have hi : IntervalIntegrable k MeasureTheory.volume (besselEnvCrit ν) x := by
+    apply ContinuousOn.intervalIntegrable
+    apply hk.mono
+    intro t ht
+    exact (lt_min hX hx).trans_le ht.1
+  exact intervalIntegral.integral_hasDerivAt_right hi
+    (hk.stronglyMeasurableAtFilter isOpen_Ioi x hx)
+    (hk.continuousAt (Ioi_mem_nhds hx))
+
 /-- The phase is continuous on the positive axis, and has the Wronskian derivative
 after the crossing. Olver, Chapter 12, §1, pp. 436–437. -/
 theorem phase_properties {ν : ℝ} (hν : 0 ≤ ν) :
@@ -464,20 +478,7 @@ theorem phase_properties {ν : ℝ} (hν : 0 ≤ ν) :
   let k : ℝ → ℝ := fun x => 2 / (Real.pi * x * modulus ν x ^ 2)
   let P : ℝ → ℝ := fun x => ∫ t in besselEnvCrit ν..x, k t
   have hX := (transition_properties hν).1
-  have hk : ContinuousOn k (Ioi 0) := by
-    exact continuousOn_const.div
-      ((continuousOn_const.mul continuousOn_id).mul ((continuousOn_modulus hν).pow 2))
-      (fun x hx => mul_ne_zero (mul_ne_zero Real.pi_ne_zero (ne_of_gt hx))
-        (pow_ne_zero 2 (modulus_pos hν hx).ne'))
-  have hPd (x : ℝ) (hx : 0 < x) : HasDerivAt P (k x) x := by
-    have hi : IntervalIntegrable k MeasureTheory.volume (besselEnvCrit ν) x := by
-      apply ContinuousOn.intervalIntegrable
-      apply hk.mono
-      intro t ht
-      exact (lt_min hX hx).trans_le ht.1
-    exact intervalIntegral.integral_hasDerivAt_right hi
-      (hk.stronglyMeasurableAtFilter isOpen_Ioi x hx)
-      (hk.continuousAt (Ioi_mem_nhds hx))
+  have hPd (x : ℝ) (hx : 0 < x) : HasDerivAt P (k x) x := hasDerivAt_phaseIntegral hν hx
   have hPc : ContinuousOn P (Ioi 0) :=
     fun x hx => (hPd x hx).continuousAt.continuousWithinAt
   have hdef : phase ν = (fun x => if x ≤ besselEnvCrit ν then -Real.pi / 4
@@ -508,20 +509,6 @@ theorem hasDerivAt_phase_of_gt {ν x : ℝ} (hν : 0 ≤ ν)
   let k : ℝ → ℝ := fun x => 2 / (Real.pi * x * modulus ν x ^ 2)
   let P : ℝ → ℝ := fun x => ∫ t in besselEnvCrit ν..x, k t
   have hX := (transition_properties hν).1
-  have hk : ContinuousOn k (Ioi 0) := by
-    exact continuousOn_const.div
-      ((continuousOn_const.mul continuousOn_id).mul ((continuousOn_modulus hν).pow 2))
-      (fun x hx => mul_ne_zero (mul_ne_zero Real.pi_ne_zero (ne_of_gt hx))
-        (pow_ne_zero 2 (modulus_pos hν hx).ne'))
-  have hPd (x : ℝ) (hx : 0 < x) : HasDerivAt P (k x) x := by
-    have hi : IntervalIntegrable k MeasureTheory.volume (besselEnvCrit ν) x := by
-      apply ContinuousOn.intervalIntegrable
-      apply hk.mono
-      intro t ht
-      exact (lt_min hX hx).trans_le ht.1
-    exact intervalIntegral.integral_hasDerivAt_right hi
-      (hk.stronglyMeasurableAtFilter isOpen_Ioi x hx)
-      (hk.continuousAt (Ioi_mem_nhds hx))
   have hdef : phase ν = (fun x => if x ≤ besselEnvCrit ν then -Real.pi / 4
       else -Real.pi / 4 + P x) := rfl
   have he : phase ν =ᶠ[𝓝 x] (fun x => -Real.pi / 4 + P x) := by
@@ -529,7 +516,169 @@ theorem hasDerivAt_phase_of_gt {ν x : ℝ} (hν : 0 ≤ ν)
     rw [hdef]
     dsimp only
     exact ite_eq_right (not_le.mpr (show besselEnvCrit ν < t from ht))
-  exact ((hPd x (hX.trans hx)).const_add (-Real.pi / 4)).congr_of_eventuallyEq he
+  exact ((hasDerivAt_phaseIntegral hν (hX.trans hx)).const_add
+    (-Real.pi / 4)).congr_of_eventuallyEq he
+
+/-- The rotated normalized Bessel pair `e^{-iθ} (J + iY) / M`; it is identically `1` after
+the first crossing. -/
+private def phaseRotation (ν t : ℝ) : ℂ :=
+  Complex.exp (-I * (phase ν t : ℂ)) *
+    (((Complex.besselJ ν t).re : ℂ) + I * ((besselY ν t).re : ℂ)) / (modulus ν t : ℂ)
+
+/-- The real parts of `J_ν` and `Y_ν` have the real parts of the complex derivatives as
+derivatives on the positive axis. -/
+private lemma hasDerivAt_re_besselJ_re_besselY {ν t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun t : ℝ => (Complex.besselJ ν t).re) (deriv (Complex.besselJ ν) t).re t ∧
+      HasDerivAt (fun t : ℝ => (besselY ν t).re) (deriv (besselY ν) t).re t :=
+  ⟨(hasDerivAt_besselJ (ν := (ν : ℂ)) (z := (t : ℂ))
+      (Or.inl ht)).differentiableAt.hasDerivAt.real_of_complex,
+    (hasDerivAt_besselY (ν : ℂ) (z := (t : ℂ))
+      (Or.inl ht)).differentiableAt.hasDerivAt.real_of_complex⟩
+
+/-- After the first crossing the modulus is `√(J² + Y²)` and has the corresponding
+derivative. -/
+private lemma hasDerivAt_modulus_of_gt {ν t : ℝ} (hν : 0 ≤ ν) (ht : besselEnvCrit ν < t) :
+    HasDerivAt (modulus ν)
+      (((Complex.besselJ ν t).re * (deriv (Complex.besselJ ν) t).re +
+        (besselY ν t).re * (deriv (besselY ν) t).re) / modulus ν t) t := by
+  let J := fun t : ℝ => (Complex.besselJ ν t).re
+  let Y := fun t : ℝ => (besselY ν t).re
+  have hX := (transition_properties hν).1
+  have hJd := (hasDerivAt_re_besselJ_re_besselY (ν := ν) (hX.trans ht)).1
+  have hYd := (hasDerivAt_re_besselJ_re_besselY (ν := ν) (hX.trans ht)).2
+  have hMt : modulus ν t = Real.sqrt (J t ^ 2 + Y t ^ 2) := by
+    simp only [modulus, weight_of_gt ν ht, one_mul, div_one, J, Y]
+  have hsum : 0 < J t ^ 2 + Y t ^ 2 := by
+    exact Real.sqrt_pos.mp (hMt ▸ modulus_pos hν (hX.trans ht))
+  have hd := ((hJd.fun_pow 2).add (hYd.fun_pow 2)).sqrt hsum.ne'
+  have he : modulus ν =ᶠ[𝓝 t] (fun t => Real.sqrt (J t ^ 2 + Y t ^ 2)) := by
+    filter_upwards [Ioi_mem_nhds ht] with s hs
+    simp only [modulus, weight_of_gt ν hs, one_mul, div_one, J, Y]
+  apply (hd.congr_of_eventuallyEq he).congr_deriv
+  simp only [Pi.add_apply, Nat.reduceSub, Nat.cast_ofNat, pow_one]
+  rw [← hMt]
+  ring
+
+/-- The phase rotation is continuous from the first crossing on. -/
+private lemma continuousOn_phaseRotation {ν : ℝ} (hν : 0 ≤ ν) :
+    ContinuousOn (phaseRotation ν) (Ici (besselEnvCrit ν)) := by
+  have hX := (transition_properties hν).1
+  have hsub : Ici (besselEnvCrit ν) ⊆ Ioi 0 := fun t ht => hX.trans_le ht
+  have hcJ : ContinuousOn (fun t : ℝ => (Complex.besselJ ν t).re) (Ioi 0) :=
+    fun t ht => (hasDerivAt_re_besselJ_re_besselY ht).1.continuousAt.continuousWithinAt
+  have hcY : ContinuousOn (fun t : ℝ => (besselY ν t).re) (Ioi 0) :=
+    fun t ht => (hasDerivAt_re_besselJ_re_besselY ht).2.continuousAt.continuousWithinAt
+  have hI : ContinuousOn (fun _ : ℝ => (I : ℂ)) (Ioi 0) := continuousOn_const
+  have hE := (hI.neg.mul
+    (continuous_ofReal.comp_continuousOn (phase_properties hν).1)).cexp
+  have hZ := (continuous_ofReal.comp_continuousOn hcJ).add
+    (hI.mul (continuous_ofReal.comp_continuousOn hcY))
+  exact ((hE.mul hZ).div
+    (continuous_ofReal.comp_continuousOn (continuousOn_modulus hν))
+    (fun t ht => ofReal_ne_zero.mpr (modulus_pos hν ht).ne')).mono hsub
+
+/-- The phase rotation has zero derivative after the first crossing: this is the Wronskian
+relation `J Y' - Y J' = 2 / (π t)`. -/
+private lemma hasDerivAt_phaseRotation {ν t : ℝ} (hν : 0 ≤ ν) (ht : besselEnvCrit ν < t) :
+    HasDerivAt (phaseRotation ν) 0 t := by
+  have hX := (transition_properties hν).1
+  have hJd := (hasDerivAt_re_besselJ_re_besselY (ν := ν) (hX.trans ht)).1
+  have hYd := (hasDerivAt_re_besselJ_re_besselY (ν := ν) (hX.trans ht)).2
+  let a := (Complex.besselJ ν t).re
+  let b := (besselY ν t).re
+  let da := (deriv (Complex.besselJ ν) t).re
+  let db := (deriv (besselY ν) t).re
+  let m := modulus ν t
+  let p := 2 / (Real.pi * t)
+  have hm : 0 < m := modulus_pos hν (hX.trans ht)
+  have hmsq : m ^ 2 = a ^ 2 + b ^ 2 := by
+    dsimp only [m, a, b]
+    rw [modulus, weight_of_gt ν ht]
+    simp only [one_mul, div_one]
+    exact Real.sq_sqrt (add_nonneg (sq_nonneg _) (sq_nonneg _))
+  have hW : a * db - b * da = p := by
+    have hw := DLMF.Bessel.Real.wronskian_cylinder_combination ν 1 0 0 1 (hX.trans ht)
+    simp only [one_mul, zero_mul, zero_add, add_zero, mul_one, sub_zero] at hw
+    rw [ODE.wronskian, hJd.deriv, hYd.deriv] at hw
+    exact hw
+  have hphi := (hasDerivAt_phase_of_gt hν ht).ofReal_comp
+  have hE := (hphi.const_mul (-I)).cexp
+  have hZ := (hJd.ofReal_comp).fun_add ((hYd.ofReal_comp).const_mul I)
+  have hd := (hE.fun_mul hZ).div (hasDerivAt_modulus_of_gt hν ht).ofReal_comp
+    (ofReal_ne_zero.mpr hm.ne')
+  have hin : ((da : ℂ) + I * db) * (m : ℂ) -
+      ((a : ℂ) + I * b) * (((a * da + b * db) / m : ℝ) : ℂ) -
+      I * (p / m ^ 2 : ℝ) * ((a : ℂ) + I * b) * (m : ℂ) = 0 := by
+    rw [← hW]
+    apply Complex.ext
+    · simp only [sub_re, mul_re, mul_im, ofReal_re, ofReal_im, add_re, add_im,
+        I_re, I_im, zero_re]
+      field_simp [hm.ne']
+      linear_combination (m * da) * hmsq
+    · simp only [sub_im, mul_re, mul_im, ofReal_re, ofReal_im, add_re, add_im,
+        I_re, I_im, zero_im]
+      field_simp [hm.ne']
+      linear_combination (m * db) * hmsq
+  apply hd.congr_deriv
+  have hp : 2 / (Real.pi * t * modulus ν t ^ 2) = p / m ^ 2 := by
+    dsimp only [p, m]
+    ring
+  rw [hp]
+  calc
+    _ = Complex.exp (-I * (phase ν t : ℂ)) *
+        (((da : ℂ) + I * db) * (m : ℂ) -
+          ((a : ℂ) + I * b) * (((a * da + b * db) / m : ℝ) : ℂ) -
+          I * (p / m ^ 2 : ℝ) * ((a : ℂ) + I * b) * (m : ℂ)) / (m : ℂ) ^ 2 := by
+      dsimp only [a, b, da, db, m]
+      ring
+    _ = 0 := by rw [hin, mul_zero, zero_div]
+
+/-- At the first crossing the phase rotation equals `1`. -/
+private lemma phaseRotation_besselEnvCrit {ν : ℝ} (hν : 0 ≤ ν) :
+    phaseRotation ν (besselEnvCrit ν) = 1 := by
+  let J := fun t : ℝ => (Complex.besselJ ν t).re
+  let Y := fun t : ℝ => (besselY ν t).re
+  have hX := (transition_properties hν).1
+  have hJpos : 0 < J (besselEnvCrit ν) := (transition_properties hν).2.2.1
+  have hYeq : Y (besselEnvCrit ν) = -J (besselEnvCrit ν) := by
+    have hc := congrArg Complex.re (transition_properties hν).2.1
+    simp only [add_re, zero_re] at hc
+    dsimp only [J, Y]
+    linarith
+  have hwX : weight ν (besselEnvCrit ν) = 1 := by
+    have hq : -(besselY ν (besselEnvCrit ν)).re /
+        (Complex.besselJ ν (besselEnvCrit ν)).re = 1 := by
+      apply (div_eq_one_iff_eq hJpos.ne').2
+      exact neg_eq_iff_eq_neg.mpr hYeq
+    rw [weight, ite_eq_left le_rfl, hq, Real.sqrt_one]
+  have hMbase : modulus ν (besselEnvCrit ν) = Real.sqrt 2 * J (besselEnvCrit ν) := by
+    have he := (modulus_envelope hν hX).1
+    simpa only [hwX, div_one, envelopeJ, ite_eq_left le_rfl, J] using he
+  have hE : Complex.exp (-I * ((-Real.pi / 4 : ℝ) : ℂ)) =
+      ((Real.sqrt 2 / 2 : ℝ) : ℂ) + ((Real.sqrt 2 / 2 : ℝ) : ℂ) * I := by
+    rw [show -I * ((-Real.pi / 4 : ℝ) : ℂ) = ((Real.pi / 4 : ℝ) : ℂ) * I by
+      push_cast; ring, exp_mul_I, ← ofReal_cos, ← ofReal_sin,
+      Real.cos_pi_div_four, Real.sin_pi_div_four]
+  have hYeq' : (besselY ν (besselEnvCrit ν)).re = -J (besselEnvCrit ν) := hYeq
+  rw [phaseRotation, phase_of_le ν le_rfl, hE, hYeq', hMbase]
+  push_cast
+  field_simp [ofReal_ne_zero.mpr hJpos.ne',
+    ofReal_ne_zero.mpr (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2)).ne']
+  ring_nf
+  rw [I_sq]
+  ring
+
+/-- The phase rotation is identically `1` from the first crossing on. -/
+private lemma phaseRotation_eq_one {ν t : ℝ} (hν : 0 ≤ ν) (ht : besselEnvCrit ν ≤ t) :
+    phaseRotation ν t = 1 := by
+  obtain ⟨C, hC⟩ := isOpen_Ioi.exists_is_const_of_deriv_eq_zero
+    (convex_Ioi (besselEnvCrit ν)).isPreconnected
+    (fun t ht => (hasDerivAt_phaseRotation hν ht).differentiableAt.differentiableWithinAt)
+    (fun t ht => (hasDerivAt_phaseRotation hν ht).deriv)
+  have hcl : EqOn (phaseRotation ν) (fun _ => C) (Ici (besselEnvCrit ν)) :=
+    Set.EqOn.of_subset_closure hC (continuousOn_phaseRotation hν) continuousOn_const
+      Ioi_subset_Ici_self (by rw [closure_Ioi])
+  exact ((hcl ht).trans (hcl le_rfl).symm).trans (phaseRotation_besselEnvCrit hν)
 
 /-- The sine/cosine representation fixes the phase without a hidden integer
 multiple of `2pi`. Olver, Chapter 12, §1, pp. 436–437. -/
@@ -538,133 +687,6 @@ theorem phase_representations {ν x : ℝ} (hν : 0 ≤ ν) (hx : 0 < x) :
       (DLMF.Bessel.besselY ν x).re = modulus ν x * weight ν x * Real.sin (phase ν x) := by
   let J := fun t : ℝ => (Complex.besselJ ν t).re
   let Y := fun t : ℝ => (besselY ν t).re
-  let R := fun t : ℝ => Complex.exp (-I * (phase ν t : ℂ)) *
-    ((J t : ℂ) + I * (Y t : ℂ)) / (modulus ν t : ℂ)
-  have hX := (transition_properties hν).1
-  have hJd (t : ℝ) (ht : 0 < t) : HasDerivAt J (deriv (Complex.besselJ ν) t).re t :=
-    (hasDerivAt_besselJ (ν := (ν : ℂ)) (z := (t : ℂ))
-      (Or.inl ht)).differentiableAt.hasDerivAt.real_of_complex
-  have hYd (t : ℝ) (ht : 0 < t) : HasDerivAt Y (deriv (besselY ν) t).re t :=
-    (hasDerivAt_besselY (ν : ℂ) (z := (t : ℂ))
-      (Or.inl ht)).differentiableAt.hasDerivAt.real_of_complex
-  have hMd (t : ℝ) (ht : besselEnvCrit ν < t) :
-      HasDerivAt (modulus ν)
-        ((J t * (deriv (Complex.besselJ ν) t).re + Y t * (deriv (besselY ν) t).re) /
-          modulus ν t) t := by
-    have hMt : modulus ν t = Real.sqrt (J t ^ 2 + Y t ^ 2) := by
-      simp only [modulus, weight_of_gt ν ht, one_mul, div_one, J, Y]
-    have hsum : 0 < J t ^ 2 + Y t ^ 2 := by
-      exact Real.sqrt_pos.mp (hMt ▸ modulus_pos hν (hX.trans ht))
-    have hd := (((hJd t (hX.trans ht)).fun_pow 2).add
-      ((hYd t (hX.trans ht)).fun_pow 2)).sqrt hsum.ne'
-    have he : modulus ν =ᶠ[𝓝 t] (fun t => Real.sqrt (J t ^ 2 + Y t ^ 2)) := by
-      filter_upwards [Ioi_mem_nhds ht] with s hs
-      simp only [modulus, weight_of_gt ν hs, one_mul, div_one, J, Y]
-    apply (hd.congr_of_eventuallyEq he).congr_deriv
-    simp only [Pi.add_apply, Nat.reduceSub, Nat.cast_ofNat, pow_one]
-    rw [← hMt]
-    ring
-  have hRc : ContinuousOn R (Ici (besselEnvCrit ν)) := by
-    have hsub : Ici (besselEnvCrit ν) ⊆ Ioi 0 := fun t ht => hX.trans_le ht
-    have hcJ : ContinuousOn J (Ioi 0) :=
-      fun t ht => (hJd t ht).continuousAt.continuousWithinAt
-    have hcY : ContinuousOn Y (Ioi 0) :=
-      fun t ht => (hYd t ht).continuousAt.continuousWithinAt
-    have hI : ContinuousOn (fun _ : ℝ => (I : ℂ)) (Ioi 0) := continuousOn_const
-    have hE := (hI.neg.mul
-      (continuous_ofReal.comp_continuousOn (phase_properties hν).1)).cexp
-    have hZ := (continuous_ofReal.comp_continuousOn hcJ).add
-      (hI.mul (continuous_ofReal.comp_continuousOn hcY))
-    exact ((hE.mul hZ).div
-      (continuous_ofReal.comp_continuousOn (continuousOn_modulus hν))
-      (fun t ht => ofReal_ne_zero.mpr (modulus_pos hν ht).ne')).mono hsub
-  have hRd (t : ℝ) (ht : besselEnvCrit ν < t) : HasDerivAt R 0 t := by
-    let a := J t
-    let b := Y t
-    let da := (deriv (Complex.besselJ ν) t).re
-    let db := (deriv (besselY ν) t).re
-    let m := modulus ν t
-    let p := 2 / (Real.pi * t)
-    have hm : 0 < m := modulus_pos hν (hX.trans ht)
-    have hmsq : m ^ 2 = a ^ 2 + b ^ 2 := by
-      dsimp only [m, a, b, J, Y]
-      rw [modulus, weight_of_gt ν ht]
-      simp only [one_mul, div_one]
-      exact Real.sq_sqrt (add_nonneg (sq_nonneg _) (sq_nonneg _))
-    have hW : a * db - b * da = p := by
-      have hw := DLMF.Bessel.Real.wronskian_cylinder_combination ν 1 0 0 1 (hX.trans ht)
-      simp only [one_mul, zero_mul, zero_add, add_zero, mul_one, sub_zero] at hw
-      rw [ODE.wronskian, (hJd t (hX.trans ht)).deriv, (hYd t (hX.trans ht)).deriv] at hw
-      exact hw
-    have hphi := (hasDerivAt_phase_of_gt hν ht).ofReal_comp
-    have hE := (hphi.const_mul (-I)).cexp
-    have hZ := ((hJd t (hX.trans ht)).ofReal_comp).fun_add
-      (((hYd t (hX.trans ht)).ofReal_comp).const_mul I)
-    have hd := (hE.fun_mul hZ).div (hMd t ht).ofReal_comp (ofReal_ne_zero.mpr hm.ne')
-    have hin : ((da : ℂ) + I * db) * (m : ℂ) -
-        ((a : ℂ) + I * b) * (((a * da + b * db) / m : ℝ) : ℂ) -
-        I * (p / m ^ 2 : ℝ) * ((a : ℂ) + I * b) * (m : ℂ) = 0 := by
-      rw [← hW]
-      apply Complex.ext
-      · simp only [sub_re, mul_re, mul_im, ofReal_re, ofReal_im, add_re, add_im,
-          I_re, I_im, zero_re]
-        field_simp [hm.ne']
-        linear_combination (m * da) * hmsq
-      · simp only [sub_im, mul_re, mul_im, ofReal_re, ofReal_im, add_re, add_im,
-          I_re, I_im, zero_im]
-        field_simp [hm.ne']
-        linear_combination (m * db) * hmsq
-    apply hd.congr_deriv
-    have hp : 2 / (Real.pi * t * modulus ν t ^ 2) = p / m ^ 2 := by
-      dsimp only [p, m]
-      ring
-    rw [hp]
-    calc
-      _ = Complex.exp (-I * (phase ν t : ℂ)) *
-          (((da : ℂ) + I * db) * (m : ℂ) -
-            ((a : ℂ) + I * b) * (((a * da + b * db) / m : ℝ) : ℂ) -
-            I * (p / m ^ 2 : ℝ) * ((a : ℂ) + I * b) * (m : ℂ)) / (m : ℂ) ^ 2 := by
-        dsimp only [a, b, da, db, m]
-        ring
-      _ = 0 := by rw [hin, mul_zero, zero_div]
-  obtain ⟨C, hC⟩ := isOpen_Ioi.exists_is_const_of_deriv_eq_zero
-    (convex_Ioi (besselEnvCrit ν)).isPreconnected
-    (fun t ht => (hRd t ht).differentiableAt.differentiableWithinAt)
-    (fun t ht => (hRd t ht).deriv)
-  have hcl : EqOn R (fun _ => C) (Ici (besselEnvCrit ν)) :=
-    Set.EqOn.of_subset_closure hC hRc continuousOn_const Ioi_subset_Ici_self
-      (by rw [closure_Ioi])
-  have hconst (t : ℝ) (ht : besselEnvCrit ν ≤ t) : R t = R (besselEnvCrit ν) :=
-    (hcl ht).trans (hcl le_rfl).symm
-  have hRbase : R (besselEnvCrit ν) = 1 := by
-    have hJpos : 0 < J (besselEnvCrit ν) := (transition_properties hν).2.2.1
-    have hYeq : Y (besselEnvCrit ν) = -J (besselEnvCrit ν) := by
-      have hc := congrArg Complex.re (transition_properties hν).2.1
-      simp only [add_re, zero_re] at hc
-      dsimp only [J, Y]
-      linarith
-    have hwX : weight ν (besselEnvCrit ν) = 1 := by
-      have hq : -(besselY ν (besselEnvCrit ν)).re /
-          (Complex.besselJ ν (besselEnvCrit ν)).re = 1 := by
-        apply (div_eq_one_iff_eq hJpos.ne').2
-        exact neg_eq_iff_eq_neg.mpr hYeq
-      rw [weight, ite_eq_left le_rfl, hq, Real.sqrt_one]
-    have hMbase : modulus ν (besselEnvCrit ν) = Real.sqrt 2 * J (besselEnvCrit ν) := by
-      have he := (modulus_envelope hν hX).1
-      simpa only [hwX, div_one, envelopeJ, ite_eq_left le_rfl, J] using he
-    have hE : Complex.exp (-I * ((-Real.pi / 4 : ℝ) : ℂ)) =
-        ((Real.sqrt 2 / 2 : ℝ) : ℂ) + ((Real.sqrt 2 / 2 : ℝ) : ℂ) * I := by
-      rw [show -I * ((-Real.pi / 4 : ℝ) : ℂ) = ((Real.pi / 4 : ℝ) : ℂ) * I by
-        push_cast; ring, exp_mul_I, ← ofReal_cos, ← ofReal_sin,
-        Real.cos_pi_div_four, Real.sin_pi_div_four]
-    dsimp only [R]
-    rw [phase_of_le ν le_rfl, hE, hYeq, hMbase]
-    push_cast
-    field_simp [ofReal_ne_zero.mpr hJpos.ne',
-      ofReal_ne_zero.mpr (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2)).ne']
-    ring_nf
-    rw [I_sq]
-    ring
   by_cases hxX : x ≤ besselEnvCrit ν
   · rw [(modulus_envelope hν hx).1, (modulus_envelope hν hx).2,
       envelopeJ, envelopeY, ite_eq_left hxX, ite_eq_left hxX,
@@ -678,7 +700,7 @@ theorem phase_representations {ν x : ℝ} (hν : 0 ≤ ν) (hx : 0 < x) :
   · have hxX' := lt_of_not_ge hxX
     have hRval : Complex.exp (-I * (phase ν x : ℂ)) * ((J x : ℂ) + I * Y x) =
         (modulus ν x : ℂ) := by
-      have he := (hconst x hxX'.le).trans hRbase
+      have he := phaseRotation_eq_one hν hxX'.le
       exact (div_eq_one_iff_eq (ofReal_ne_zero.mpr (modulus_pos hν hx).ne')).mp he
     have hE : Complex.exp ((phase ν x : ℂ) * I) *
         Complex.exp (-I * (phase ν x : ℂ)) = 1 := by

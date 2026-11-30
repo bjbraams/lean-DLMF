@@ -73,6 +73,10 @@ def mathieuSpecB (n : ℕ) (q : ℝ) : Set ℝ :=
 def mathieuA (n : ℕ) (q : ℝ) : ℝ :=
   Set.nthLeast (mathieuSpecA n q) (n / 2)
 
+/-- The defining formula of `mathieuA`. -/
+theorem mathieuA_def (n : ℕ) (q : ℝ) :
+    mathieuA n q = Set.nthLeast (mathieuSpecA n q) (n / 2) := rfl
+
 /-- The **eigenvalue** `b_n(q)` of Mathieu's equation for real `q`, `n = 1, 2, …` (DLMF
 §28.2(v), Table 28.2.1): `b_{2k+1}(q)` (resp. `b_{2k+2}(q)`) is the `k`-th smallest real root of
 `w_II'(π/2; a, q) = 0` (resp. `w_II(π/2; a, q) = 0`). `b_0` is junk (`0`). -/
@@ -80,5 +84,9 @@ def mathieuA (n : ℕ) (q : ℝ) : ℝ :=
   dlmf 28.2.T1]
 def mathieuB (n : ℕ) (q : ℝ) : ℝ :=
   if n = 0 then 0 else Set.nthLeast (mathieuSpecB n q) ((n - 1) / 2)
+
+/-- The defining formula of `mathieuB`. -/
+theorem mathieuB_def (n : ℕ) (q : ℝ) :
+    mathieuB n q = if n = 0 then 0 else Set.nthLeast (mathieuSpecB n q) ((n - 1) / 2) := rfl
 
 end DLMF.Mathieu

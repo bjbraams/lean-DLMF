@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Painleve.Basic
+public import DLMF.Painleve.Basic.BealsWong
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # The entire-quotient equations for Painlevé II
@@ -41,10 +46,20 @@ def TauEquationsAt (c : 𝕜) (v w : 𝕜 → 𝕜) (x : 𝕜) : Prop :=
     w x ^ 2 * deriv (deriv v) x + v x * deriv w x ^ 2 =
       2 * deriv v x * w x * deriv w x + v x ^ 3 + x * v x * w x ^ 2 - c * w x ^ 3
 
+/-- The defining condition of `TauEquationsAt`. -/
+theorem tauEquationsAt_iff (c : 𝕜) (v w : 𝕜 → 𝕜) (x : 𝕜) :
+    TauEquationsAt c v w x ↔ w x * deriv (deriv w) x = deriv w x ^ 2 - v x ^ 2 ∧ w x ^ 2 * deriv
+        (deriv v) x + v x * deriv w x ^ 2 = 2 * deriv v x * w x * deriv w x + v x ^ 3 + x * v x * w
+            x ^ 2 - c * w x ^ 3 := Iff.rfl
+
 /-- The first derivative of a quotient in the tau representation. -/
 @[expose]
 def tauQuotientDeriv (v w : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 :=
   (deriv v x * w x - v x * deriv w x) / w x ^ 2
+
+/-- The defining equation of `tauQuotientDeriv`. -/
+theorem tauQuotientDeriv_def (v w : 𝕜 → 𝕜) (x : 𝕜) :
+    tauQuotientDeriv v w x = (deriv v x * w x - v x * deriv w x) / w x ^ 2 := rfl
 
 /-- A twice differentiable solution of the two tau equations gives a Painlevé II
 solution on an open set avoiding the zeros of its denominator. -/

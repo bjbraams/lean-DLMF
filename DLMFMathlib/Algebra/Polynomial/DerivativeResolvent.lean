@@ -6,26 +6,27 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Algebra.Polynomial.Derivative
-public import Mathlib.Algebra.Polynomial.Degree.Defs
-import Mathlib.Tactic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Polynomial.Degree.Lemmas
+import Mathlib.Algebra.Polynomial.BigOperators
 
 /-!
 # The finite polynomial resolvent of differentiation
 
 Olver, *Asymptotics and Special Functions*, Chapter 14, §3,
-pp. 523–526, synopsis O-14.02. The inverse of c-D on polynomials is a finite
+pp. 523–526. The inverse of c-D on polynomials is a finite
 derivative sum; no convergence of an infinite operator series is needed.
 Mathlib `Polynomial.sumIDeriv` is the unweighted c=1 case; the weighted
 resolvent is needed for the general coefficient equations.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Polynomial
 variable {K : Type*} [Field K]
 
 /-- The finite inverse-differentiation sum for c-D, with c nonzero in applications.
 Olver, Chapter 14, §3, pp. 523–526. -/
-def derivativeResolvent (c : K) (p : K[X]) : K[X] :=
+@[expose] def derivativeResolvent (c : K) (p : K[X]) : K[X] :=
   ∑ j ∈ Finset.range (p.natDegree + 1), C ((c ^ (j + 1))⁻¹) * (derivative^[j]) p
 
 /-- The defining finite derivative sum. -/

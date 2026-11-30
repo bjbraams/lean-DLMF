@@ -5,15 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Painleve.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Add
-public import Mathlib.Analysis.Calculus.Deriv.Inv
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic.Basify
-import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
+public import DLMF.Painleve.Basic.HamiltonianAndLax
+public import DLMF.Painleve.Basic.Equations
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.EuclideanDomain.Basic
 
 /-!
 # Hamiltonian structure: DLMF §32.6
@@ -110,8 +110,8 @@ theorem isHamiltonianSystemOn_painleveHamiltonianI_iff {q p : ℂ → ℂ} {U : 
   · intro z _
     have := (((hasDerivAt_pow 3 (q z)).const_mul 2).add ((hasDerivAt_id (q z)).const_mul z))
     refine (this.const_sub (p z ^ 2 / 2)).congr_of_eventuallyEq ?_ |>.congr_deriv ?_
-    · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianI]; try ring
-    · simp; try ring
+    · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianI]; ring
+    · simp; ring
 
 /-- DLMF §32.6(ii): along a solution of the Hamiltonian system of `H_I`, `q = w` solves
 `PI`. -/
@@ -185,13 +185,13 @@ theorem isHamiltonianSystemOn_painleveHamiltonianII_iff {α : ℂ} {q p : ℂ �
       ((hasDerivAt_id (p z)).const_mul (q z ^ 2 + z / 2))).sub_const ((α + 1 / 2) * q z)
     refine this.congr_of_eventuallyEq ?_ |>.congr_deriv ?_
     · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianII]
-    · simp; try ring
+    · simp; ring
   · intro z _
     have := ((((hasDerivAt_pow 2 (q z)).add_const (z / 2)).mul_const (p z)).add
       ((hasDerivAt_id (q z)).const_mul (α + 1 / 2))).const_sub (p z ^ 2 / 2)
     refine this.congr_of_eventuallyEq ?_ |>.congr_deriv ?_
-    · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianII]; try ring
-    · simp; try ring
+    · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianII]; ring
+    · simp; ring
 
 /-- DLMF §32.6(iii): along a solution of the Hamiltonian system of `H_II`, `q = w` solves
 `PII`. -/
@@ -204,7 +204,7 @@ theorem IsHamiltonianSystemOn.isPainleveIIOn {α : ℂ} {q p : ℂ → ℂ} {U :
   have hq := (h z hz).1
   have hp := (h z hz).2
   refine ((hp.sub (hq.pow 2)).sub ((hasDerivAt_id z).div_const 2)).congr_deriv ?_
-  simp only [painleveIIRhs, id]
+  simp only [painleveIIRhs]
   ring
 
 /-- DLMF 32.6.12: the momentum `p` of the `PII` Hamiltonian system satisfies
@@ -308,15 +308,15 @@ theorem isHamiltonianSystemOn_painleveHamiltonianIII_iff {κ₀ κinf θ₀ θin
       (κinf * (θ₀ + θinf) * z * q z)).div_const z)
     refine this.congr_of_eventuallyEq ?_ |>.congr_deriv ?_
     · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianIII]
-    · simp; try ring
+    · simp; ring
   · intro z _
     have := (((((hasDerivAt_pow 2 (q z)).mul_const (p z ^ 2)).sub
       (((((hasDerivAt_pow 2 (q z)).const_mul (κinf * z)).add
         ((hasDerivAt_id (q z)).const_mul (2 * θ₀ + 1))).sub_const (κ₀ * z)).mul_const (p z))).add
       ((hasDerivAt_id (q z)).const_mul (κinf * (θ₀ + θinf) * z))).div_const z)
     refine this.congr_of_eventuallyEq ?_ |>.congr_deriv ?_
-    · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianIII]; try ring
-    · simp; try ring
+    · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianIII]
+    · simp; ring
 
 /-- DLMF 32.6.19: along a solution of the Hamiltonian system of `H_III` on an open set
 avoiding `z = 0` and the zeros of `q`, `q = w` solves `PIII` with
@@ -337,12 +337,11 @@ theorem IsHamiltonianSystemOn.isPainleveIIIOn {κ₀ κinf θ₀ θinf : ℂ} {q
     (hq'.const_mul (2 * θ₀ + 1)) |>.add (hid.const_mul κ₀)).div hid hz0
   convert hd using 1
   · funext x
-    try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id,
-          Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
-    try ring
-  · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-      Pi.div_apply, id,
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+        Pi.div_apply, id]
+    ring
+  · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+      id,
         Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
     simp only [painleveIIIRhs]
     field_simp
@@ -379,8 +378,8 @@ theorem IsHamiltonianSystemOn.sigma_painleveIII {κ₀ κinf θ₀ θinf : ℂ} 
     · funext x
       simp only [σ, painleveHamiltonianIII, Pi.add_apply, Pi.sub_apply, Pi.mul_apply,
         Pi.pow_apply, Pi.div_apply, id]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+      ring
+    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
         Pi.div_apply, id,
         Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
       field_simp
@@ -492,15 +491,15 @@ theorem isHamiltonianSystemOn_painleveHamiltonianIIIPrime_iff {η₀ ηinf θ₀
       (ηinf * (θ₀ + θinf) * q z / 2)).div_const z)
     refine this.congr_of_eventuallyEq ?_ |>.congr_deriv ?_
     · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianIIIPrime]
-    · simp; try ring
+    · simp; ring
   · intro z _
     have := (((((hasDerivAt_pow 2 (q z)).mul_const (p z ^ 2)).sub
       (((((hasDerivAt_pow 2 (q z)).const_mul ηinf).add
         ((hasDerivAt_id (q z)).const_mul θ₀)).sub_const (η₀ * z)).mul_const (p z))).add
       (((hasDerivAt_id (q z)).const_mul (ηinf * (θ₀ + θinf))).div_const 2)).div_const z)
     refine this.congr_of_eventuallyEq ?_ |>.congr_deriv ?_
-    · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianIIIPrime]; try ring
-    · simp; try ring
+    · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianIIIPrime]
+    · simp; ring
 
 /-- DLMF 32.6.27: along a solution of the `P'III` Hamiltonian system (on an open set
 avoiding `ζ = 0` and the zeros of `q`), `q = u` solves `P'III` with
@@ -522,12 +521,11 @@ theorem IsHamiltonianSystemOn.isPainleveIIIPrimeOn {η₀ ηinf θ₀ θinf : �
     (hq'.const_mul θ₀) |>.add (hid.const_mul η₀)).div hid hz0
   convert hd using 1
   · funext x
-    try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id,
-          Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
-    try ring
-  · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-      Pi.div_apply, id,
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+        Pi.div_apply, id]
+    ring
+  · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+      id,
         Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
     simp only [painleveIIIPrimeRhs]
     field_simp
@@ -562,8 +560,7 @@ theorem IsHamiltonianSystemOn.sigma_painleveIIIPrime {η₀ ηinf θ₀ θinf : 
     · funext x
       simp only [σ, painleveHamiltonianIIIPrime, Pi.add_apply, Pi.sub_apply, Pi.mul_apply,
         Pi.pow_apply, Pi.div_apply, id]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
         Pi.div_apply, id,
         Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
       field_simp
@@ -662,14 +659,14 @@ theorem isHamiltonianSystemOn_painleveHamiltonianIIIGammaZero_iff {κ₀ κinf �
       (κinf * z * q z)).div_const z)
     refine this.congr_of_eventuallyEq ?_ |>.congr_deriv ?_
     · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianIIIGammaZero]
-    · simp; try ring
+    · simp; ring
   · intro z _
     have := (((((hasDerivAt_pow 2 (q z)).mul_const (p z ^ 2)).add
       ((((hasDerivAt_id (q z)).const_mul θ).sub_const (κ₀ * z)).mul_const (p z))).sub
       ((hasDerivAt_id (q z)).const_mul (κinf * z))).div_const z)
     refine this.congr_of_eventuallyEq ?_ |>.congr_deriv ?_
-    · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianIIIGammaZero]; try ring
-    · simp; try ring
+    · exact Filter.Eventually.of_forall fun x => by simp [painleveHamiltonianIIIGammaZero]
+    · simp; ring
 
 /-- DLMF 32.6.35: along a solution of the Hamiltonian system with `γ = 0` (on an open set
 avoiding `z = 0` and the zeros of `q`), `q = w` solves `PIII` with
@@ -690,12 +687,11 @@ theorem IsHamiltonianSystemOn.isPainleveIIIOn_gammaZero {κ₀ κinf θ : ℂ} {
     (hid.const_mul κ₀)).div hid hz0
   convert hd using 1
   · funext x
-    try simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-        Pi.div_apply, id,
-          Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
-    try ring
-  · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
-      Pi.div_apply, id,
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+        Pi.div_apply, id]
+    ring
+  · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
+      id,
         Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
     simp only [painleveIIIRhs]
     field_simp
@@ -729,8 +725,8 @@ theorem IsHamiltonianSystemOn.sigma_painleveIII_gammaZero {κ₀ κinf θ : ℂ}
     · funext x
       simp only [σ, painleveHamiltonianIIIGammaZero, Pi.add_apply, Pi.sub_apply, Pi.mul_apply,
         Pi.pow_apply, Pi.div_apply, id]
-      try ring
-    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply,
+      ring
+    · simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply,
         Pi.div_apply, id,
         Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
       field_simp

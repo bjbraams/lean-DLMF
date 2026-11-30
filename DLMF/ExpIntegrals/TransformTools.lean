@@ -7,7 +7,7 @@ module -- shake: keep-all
 
 public import DLMF.ExpIntegrals.TransformTools.LaplaceAndFourier
 public import DLMF.ExpIntegrals.TransformTools.QuadraticMoments
-
+public import DLMF.ExpIntegrals.TransformTools.CosIntegralMoments
 /-!
 # Tools for Laplace transforms and integrals of exponential and trigonometric integrals
 

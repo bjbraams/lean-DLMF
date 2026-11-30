@@ -6,9 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.Definitions
-public import DLMF.Hypergeometric.Basic.GaussEquation
-public import DLMF.Confluent.Basic.KummerProperties
-public import DLMFMathlib.Analysis.Complex.NonInteger
+public import Mathlib.RingTheory.Polynomial.ShiftedLegendre
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import Mathlib.RingTheory.Polynomial.Hermite.Basic
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Algebra.Polynomial.Taylor
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Basic properties of the classical orthogonal polynomials
@@ -58,15 +66,6 @@ noncomputable section
 
 namespace DLMF.OrthogonalPolynomials
 
-/-- A point of positive real part is not a nonpositive integer. -/
-private lemma classicalBasic_not_neg_nat_of_re_pos {w : ℂ} (hw : 0 < w.re) :
-    ∀ k : ℕ, w ≠ -k := by
-  intro k h
-  have hre := congrArg Complex.re h
-  simp only [Complex.neg_re, Complex.natCast_re] at hre
-  have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  linarith
-
 /-- `H_0 = 1` (DLMF 18.5.18). -/
 @[simp, dlmf 18.5.E18]
 theorem hermitePolynomialH_zero : hermitePolynomialH 0 = 1 := rfl
@@ -77,20 +76,20 @@ theorem hermitePolynomialH_succ (n : ℕ) :
     hermitePolynomialH (n + 1) = 2 * X * hermitePolynomialH n - derivative (hermitePolynomialH n) :=
   rfl
 
-/-- Identity under the stated parameter and domain assumptions: `hermitePolynomialH 1 = 2 * X`. -/
+/-- The Hermite polynomial `H_1 = 2x` (DLMF 18.5.18): `hermitePolynomialH 1 = 2 * X`. -/
 @[dlmf 18.5.E18]
 theorem hermitePolynomialH_one : hermitePolynomialH 1 = 2 * X := by
   simp [hermitePolynomialH_succ, hermitePolynomialH_zero]
 
-/-- Identity under the stated parameter and domain assumptions:
+/-- The Hermite polynomial `H_2 = 4x² - 2` (DLMF 18.5.18):
 `hermitePolynomialH 2 = 4 * X ^ 2 - 2`. -/
 @[dlmf 18.5.E18]
 theorem hermitePolynomialH_two : hermitePolynomialH 2 = 4 * X ^ 2 - 2 := by
   simp [hermitePolynomialH_succ, pow_two]
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`derivative (hermitePolynomialH (n + 1)) = C (2 * (n + 1) : ℤ) * hermitePolynomialH n`. -/
+/-- The derivative of the Hermite polynomial, `H_{n+1}′ = 2(n + 1) H_n` (DLMF 18.9.25): `derivative
+(hermitePolynomialH (n + 1)) = C (2 * (n + 1) : ℤ) * hermitePolynomialH n`. -/
 @[dlmf 18.9.E25]
 theorem hermitePolynomialH_derivative (n : ℕ) :
     derivative (hermitePolynomialH (n + 1)) = C (2 * (n + 1) : ℤ) * hermitePolynomialH n := by
@@ -195,7 +194,7 @@ theorem laguerrePolynomialL_eq_sum {α : ℂ} (hα : ∀ k : ℕ, α + 1 ≠ -(k
 theorem jacobiPolynomialP_zero (α β x : ℂ) : jacobiPolynomialP α β 0 x = 1 := by
   simp [jacobiPolynomialP, pochhammer_zero, ordinaryHypergeometric_zero_left]
 
-/-- Identity under the stated parameter and domain assumptions: `legendrePolynomialP 0 x = 1`. -/
+/-- The Legendre polynomial `P_0 = 1` (DLMF 18.5.16): `legendrePolynomialP 0 x = 1`. -/
 @[dlmf 18.5.E16]
 theorem legendrePolynomialP_zero (x : ℂ) : legendrePolynomialP 0 x = 1 := by
     simp [legendrePolynomialP]
@@ -472,8 +471,9 @@ theorem ultrasphericalPolynomial_eq_jacobiPolynomialP {lam : ℂ} (n : ℕ) (x :
   simp_rw [hα, hb]
   field [h, Nat.cast_ne_zero.mpr n.factorial_ne_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `laguerreExtended α n x =
-laguerrePolynomialL α n x`. -/
+/-- The polynomial continuation of the Laguerre polynomials agrees with the hypergeometric form when
+`α + 1` is not a nonpositive integer, for `∀ k : ℕ, α + 1 ≠ -(k : ℂ)` (DLMF 18.5.12):
+`laguerreExtended α n x = laguerrePolynomialL α n x`. -/
 @[dlmf 18.5.E12]
 theorem laguerreExtended_eq {α : ℂ} (hα : ∀ k : ℕ, α + 1 ≠ -(k : ℂ)) (n : ℕ) (x : ℂ) :
     laguerreExtended α n x = laguerrePolynomialL α n x := by
@@ -483,7 +483,7 @@ theorem laguerreExtended_eq {α : ℂ} (hα : ∀ k : ℕ, α + 1 ≠ -(k : ℂ)
   intro k _
   congr 2 <;> ring
 
-/-- Identity under the stated parameter and domain assumptions:
+/-- The value of the Laguerre polynomial at `0`, `L_n^{(α)}(0) = (α + 1)_n / n!` (DLMF 18.6.1):
 `laguerrePolynomialL α n 0 = pochhammer (α + 1) n / n.factorial`. -/
 @[dlmf 18.6.E1]
 theorem laguerrePolynomialL_at_zero (α : ℂ) (n : ℕ) : laguerrePolynomialL α n 0 =
@@ -491,8 +491,8 @@ theorem laguerrePolynomialL_at_zero (α : ℂ) (n : ℕ) : laguerrePolynomialL �
     / n.factorial := by
   simp [laguerrePolynomialL]
 
-/-- Identity under the stated parameter and domain assumptions:
-`jacobiPolynomialP α β n 1 = pochhammer (α + 1) n / n.factorial`. -/
+/-- The value of the Jacobi polynomial at `1`, `P_n^{(α, β)}(1) = (α + 1)_n / n!` (DLMF Table
+18.6.1): `jacobiPolynomialP α β n 1 = pochhammer (α + 1) n / n.factorial`. -/
 @[dlmf 18.6.T1]
 theorem jacobiPolynomialP_one {α β : ℂ} (n : ℕ) :
     jacobiPolynomialP α β n 1 = pochhammer (α + 1) n / n.factorial := by
@@ -502,19 +502,19 @@ theorem jacobiPolynomialP_one {α β : ℂ} (n : ℕ) :
 theorem jacobiPolynomialP_one_ne_zero {α β : ℂ} (hα : -1 < α.re) (n : ℕ) : jacobiPolynomialP α
     β n 1 ≠ 0 := by
   rw [jacobiPolynomialP_one]
-  exact div_ne_zero (pochhammer_ne_zero_of_not_neg_nat (classicalBasic_not_neg_nat_of_re_pos (by
+  exact div_ne_zero (pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by
     simp only [Complex.add_re, Complex.one_re]
     linarith)) n) (Nat.cast_ne_zero.mpr n.factorial_ne_zero)
 
-/-- Identity under the stated parameter and domain assumptions:
-`ultrasphericalPolynomial lam n 1 = pochhammer (2 * lam) n / n.factorial`. -/
+/-- The value of the ultraspherical polynomial at `1`, `C_n^{(λ)}(1) = (2λ)_n / n!` (DLMF Table
+18.6.1): `ultrasphericalPolynomial lam n 1 = pochhammer (2 * lam) n / n.factorial`. -/
 @[dlmf 18.6.T1]
 theorem ultrasphericalPolynomial_at_one {lam : ℂ} (n : ℕ) :
     ultrasphericalPolynomial lam n 1 = pochhammer (2 * lam) n / n.factorial := by
   simp [ultrasphericalPolynomial]
 
-/-- Identity under the stated parameter and domain assumptions:
-`aeval (-x) (hermitePolynomialH n) = (-1 : ℂ) ^ n * aeval x (hermitePolynomialH n)`. -/
+/-- Parity of the Hermite polynomials (DLMF Table 18.6.1): `aeval (-x) (hermitePolynomialH n) = (-1
+: ℂ) ^ n * aeval x (hermitePolynomialH n)`. -/
 @[dlmf 18.6.T1]
 theorem hermitePolynomialH_reflection (n : ℕ) (x : ℂ) :
     aeval (-x) (hermitePolynomialH n) = (-1 : ℂ) ^ n * aeval x (hermitePolynomialH n) := by
@@ -533,8 +533,8 @@ theorem hermitePolynomialH_reflection (n : ℕ) (x : ℂ) :
   have he := congrArg (aeval x : ℤ[X] → ℂ) (hp n)
   simpa [aeval_comp] using he
 
-/-- Identity under the stated parameter and domain assumptions:
-`(hermitePolynomialH (2 * n)).eval 0 = (-1 : ℤ) ^ n * ((2 * n).factorial / n.factorial : ℕ)`. -/
+/-- The value of the even Hermite polynomial at `0` (DLMF Table 18.6.1): `(hermitePolynomialH (2 *
+n)).eval 0 = (-1 : ℤ) ^ n * ((2 * n).factorial / n.factorial : ℕ)`. -/
 @[dlmf 18.6.T1]
 theorem hermitePolynomialH_even_at_zero (n : ℕ) :
     (hermitePolynomialH (2 * n)).eval 0 = (-1 : ℤ) ^ n * ((2 * n).factorial / n.factorial : ℕ) := by
@@ -561,18 +561,20 @@ theorem hermitePolynomialH_even_at_zero (n : ℕ) :
     push_cast
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `chebyshevV n 1 = 1`. -/
+/-- The Chebyshev polynomial of the third kind takes the value `1` at `1` (DLMF Table 18.6.1):
+`chebyshevV n 1 = 1`. -/
 @[dlmf 18.6.T1]
 theorem chebyshevV_at_one (n : ℕ) : chebyshevV n 1 = 1 := by
   exact div_self (jacobiPolynomialP_one_ne_zero (by norm_num) n)
 
-/-- Identity under the stated parameter and domain assumptions: `chebyshevW n 1 = 2 * n + 1`. -/
+/-- The Chebyshev polynomial of the fourth kind takes the value `2n + 1` at `1` (DLMF Table 18.6.1):
+`chebyshevW n 1 = 2 * n + 1`. -/
 @[dlmf 18.6.T1]
 theorem chebyshevW_at_one (n : ℕ) : chebyshevW n 1 = 2 * n + 1 := by
   unfold chebyshevW
   exact mul_div_cancel_right₀ _ (jacobiPolynomialP_one_ne_zero (by norm_num) n)
 
-/-- Identity under the stated parameter and domain assumptions:
+/-- Legendre polynomials are the ultraspherical polynomials with `λ = 1/2` (DLMF 18.7.9):
 `legendrePolynomialP n x = ultrasphericalPolynomial (1 / 2) n x`. -/
 @[dlmf 18.7.E9]
 theorem legendre_eq_ultrasphericalPolynomial (n : ℕ) (x : ℂ) : legendrePolynomialP n x

@@ -5,10 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Asymptotics
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import DLMF.Hypergeometric.Continuation
-public import Mathlib.Analysis.Complex.SummableUniformlyOn
+public import DLMF.Gamma.Asymptotics.Stirling
+public import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import Mathlib.Analysis.Complex.SummableUniformlyOn
+import DLMF.Gamma.SpecialValues
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
+import Mathlib.Analysis.Normed.Module.Connected
 
 /-!
 # Polygamma functions (DLMF §5.15)
@@ -239,9 +244,8 @@ theorem digamma_eq_cDigammaSeries {z : ℂ} (hz : z ∈ notNegNat) :
   have hev : ∀ᶠ x : ℝ in 𝓝[≠] 1, Complex.digamma x = cDigammaSeries x := by
     filter_upwards [nhdsWithin_le_nhds (lt_mem_nhds one_pos)] with x hx
     rw [digamma_ofReal hx, cDigammaSeries_ofReal hx]
-  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) :=
-    Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx => by
-      simpa using hx
+  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) := by
+    simpa using Complex.tendsto_ofReal_nhdsNE 1
   simpa using ht.frequently hev.frequently
 
 

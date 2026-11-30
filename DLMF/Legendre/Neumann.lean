@@ -6,7 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Legendre.Integer
-public import DLMF.OrthogonalPolynomials.Integrals
+import DLMF.Legendre.SecondKind
+import DLMF.Legendre.FirstKindProperties
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Legendre.Basic.Properties
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Neumann's integral for `Q_n` (Temme §8.5)
@@ -60,11 +68,7 @@ theorem log_add_one_sub_log_sub_one {z : ℂ} (hz : z - 1 ∈ slitPlane) :
       (by fun_prop (disch := exact hw1)) rfl
   have h2 : ((2 : ℝ) : ℂ) ∈ D := by show ((2 : ℝ) : ℂ) - 1 ∈ slitPlane; norm_num
   refine hf.eqOn_of_preconnected_of_frequently_eq hg isPreconnected_sub_one_mem_slitPlane h2 ?_ hz
-  have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (2 : ℝ)) (𝓝[≠] ((2 : ℝ) : ℂ)) := by
-    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-    · exact (continuous_ofReal.tendsto _).mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with r hr
-      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff, ofReal_inj] using hr
+  have ht := Complex.tendsto_ofReal_nhdsNE 2
   apply ht.frequently
   apply Eventually.frequently
   filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (show (1 : ℝ) < 2 by norm_num))] with r hr

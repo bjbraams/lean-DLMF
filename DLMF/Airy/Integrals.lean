@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Airy.Integrals.PrimitivesAndLaplace
+public import DLMF.Airy.Integrals.Primitives
 public import DLMF.Airy.Integrals.HalfLineLaplace
 public import DLMF.Airy.Integrals.RepeatedTailTools
 public import DLMF.Airy.Integrals.OscillatoryKernels

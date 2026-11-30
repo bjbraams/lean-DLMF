@@ -6,9 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Heun.Basic.Definitions
-public import DLMF.Heun.LocalSolutions
+import DLMF.Heun.LocalSolutions
+import DLMF.Heun.LocalSeries
 public import DLMF.Hypergeometric.Riemann
-public import Carlson.TwoVariable.RPolynomial.Hypergeometric
+import Carlson.TwoVariable.RPolynomial.Hypergeometric
+import DLMF.Heun.Basic.Equation
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Heun functions and the Gauss hypergeometric function (DLMF §31.7(i), §31.11)
@@ -824,9 +827,16 @@ private lemma not_heunHypergeometricP5_P6_riemann_of_degenerate :
 31.3.10 at `∞` with exponent `α` is `∑_j c_j P_j^5(z)` with `λ = α`, `μ = β - ε`, `c₀ = 1` and
 the recurrence 31.11.4–31.11.5, for `z` outside the ellipse `𝓔` with foci `0, 1` through `a`
 (`|z| + |z - 1| > |a| + |a - 1|`), here also with `|z| > max(1, |a|)` so that 31.3.10 is given
-by its series. -/
+by its series.
+
+The hypothesis `hM` (no `M_j` vanishes), which DLMF leaves implicit, is needed: it makes the
+recurrence solvable and excludes `α = 0` (`M₀ = 0`), the resonance `α - β + 1 ∈ {0, -1, …}` of
+the local solution at `∞` (the factor `j - β + α + 1`) and the poles of `P_j^5`
+(`1 + λ - μ + k = 0`). At `α = 0` all `P_j^5` with `j ≥ 1` vanish, so the sum is `1` while the
+right side is not (`a = 2, q = 1, β = 1/2, γ = 1/3, δ = 1/4, z = 10` gives `1.2364…`). -/
 @[dlmf 31.11.E1, dlmf 31.11.E4, dlmf 31.11.E5, dlmf 31.11.E10, dlmf 31.11.E12, dlmf 31.11.iii]
-theorem hasSum_heunHyp_typeI (ha : a ≠ 0) (hF : α + β + 1 = γ + δ + ε) {z : ℂ}
+theorem hasSum_heunHyp_typeI (ha : a ≠ 0) (hF : α + β + 1 = γ + δ + ε)
+    (hM : ∀ j : ℕ, heunHypergeometricM α β γ α (β - ε) j ≠ 0) {z : ℂ}
     (hz : ‖1 / z‖ < heunLocalRadius (1 / a)) (hz' : z ∈ slitPlane)
     (hE : ‖a‖ + ‖a - 1‖ < ‖z‖ + ‖z - 1‖) :
     HasSum (fun j => heunHypergeometricCoeff a q α β γ α (β - ε) j *
@@ -836,9 +846,12 @@ theorem hasSum_heunHyp_typeI (ha : a ≠ 0) (hF : α + β + 1 = γ + δ + ε) {z
   sorry
 
 /-- DLMF 31.11.1 with 31.11.11 (Type I, second choice): the solution 31.3.11 with exponent `β`
-at `∞` is `∑_j c_j P_j^5(z)` with `λ = β`, `μ = α - ε`. -/
+at `∞` is `∑_j c_j P_j^5(z)` with `λ = β`, `μ = α - ε`, under the same conditions as
+`hasSum_heunHyp_typeI` with `α` and `β` exchanged; the hypothesis `hM` excludes `β = 0`, where
+the sum is `1`. -/
 @[dlmf 31.11.E1, dlmf 31.11.E11]
-theorem hasSum_heunHyp_typeI' (ha : a ≠ 0) (hF : α + β + 1 = γ + δ + ε) {z : ℂ}
+theorem hasSum_heunHyp_typeI' (ha : a ≠ 0) (hF : α + β + 1 = γ + δ + ε)
+    (hM : ∀ j : ℕ, heunHypergeometricM α β γ β (α - ε) j ≠ 0) {z : ℂ}
     (hz : ‖1 / z‖ < heunLocalRadius (1 / a)) (hz' : z ∈ slitPlane)
     (hE : ‖a‖ + ‖a - 1‖ < ‖z‖ + ‖z - 1‖) :
     HasSum (fun j => heunHypergeometricCoeff a q α β γ β (α - ε) j *
@@ -899,10 +912,18 @@ theorem heunHypergeometricP6_typeII_polynomial (j : ℕ) :
 `∑_j c_j P_j^6(z)` (`λ = γ + δ - 1`, `μ = 0`), convergent inside the ellipse `𝓔` with foci
 `0, 1` through `a`; the coefficients are the solution of 31.11.4–31.11.5 with `c₀ = 1`, and the
 sum is a constant multiple of the Heun function. Stated where `(0,1)Hf` is defined
-(`|z| < |a|`). -/
+(`|z| < |a|`).
+
+The hypothesis `hM` (no `M_j` vanishes), which DLMF leaves implicit, is needed: it excludes
+`λ = γ + δ - 1 ∈ {0, -1, -2, …}` (the factor `j + λ`), where `(λ)_{2j} = 0` makes every `P_j^6`
+with `j ≥ 1` vanish and also makes the third parameter `1 - λ - 2j` of some `₂F₁` a nonpositive
+integer, and the resonances `γ + δ - α + j = 0`, `γ + δ - β + j = 0` where the forward
+recurrence breaks down. At `γ + δ = 1` the sum is constant, while for `a = 2`, `γ = δ = 1/2`,
+`α = -1`, `β = 1`, `q = -1/2` the Heun function is `1 - z/2`. -/
 @[dlmf 31.11.iv, dlmf 31.11.E14]
 theorem hasSum_heunHyp_typeII (ha : 1 < ‖a‖) (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ))
-    (hδ : ∀ n : ℤ, δ ≠ n) (hq : IsHeunEigenvalue01 a q α β γ δ) :
+    (hδ : ∀ n : ℤ, δ ≠ n) (hM : ∀ j : ℕ, heunHypergeometricM α β γ (γ + δ - 1) 0 j ≠ 0)
+    (hq : IsHeunEigenvalue01 a q α β γ δ) :
     ∃ C : ℂ, ∀ z : ℂ, ‖z‖ + ‖z - 1‖ < ‖a‖ + ‖a - 1‖ → ‖z‖ < ‖a‖ →
       HasSum (fun j => heunHypergeometricCoeff a q α β γ (γ + δ - 1) 0 j *
           heunHypergeometricP6 γ (γ + δ - 1) 0 j z)

@@ -5,16 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.Basic.LatticesAndSigma
-public import TauCeti.Analysis.SpecialFunctions.Elliptic.WeierstrassZeta
+public import DLMF.Weierstrass.Basic.Functions
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
-# Meromorphy and upstream bridge for the Weierstrass zeta function
+# Meromorphy of the Weierstrass zeta function
 
-The DLMF and TauCeti lattice series for `ζ` agree, including their assigned regular
-parts at lattice points. The bridge permits direct use of TauCeti's additive
-quasi-period map in finite zeta sums. The analytic and singular-part APIs are those
-of `DLMF.Weierstrass.Basic.LatticesAndSigma`.
+The Weierstrass zeta function is meromorphic on `ℂ` (`meromorphic_weierstrassZeta`). The bridge
+`weierstrassZeta_eq_periodPair_weierstrassZeta` to TauCeti's `PeriodPair.weierstrassZeta` and the
+analytic and singular-part APIs are in `DLMF.Weierstrass.Basic.LatticesAndSigma`.
 
 See Lang, *Elliptic Functions*, Chapter 18, §1, and Chandrasekharan,
 *Elliptic Functions*, Chapter IV, §1.
@@ -23,13 +22,6 @@ See Lang, *Elliptic Functions*, Chapter 18, §1, and Chandrasekharan,
 public noncomputable section
 
 namespace DLMF.Weierstrass
-
-/-- The DLMF zeta series agrees with TauCeti's series, with the same totalization. -/
-theorem weierstrassZeta_eq_periodPair_weierstrassZeta (L : PeriodPair) :
-    weierstrassZeta L = L.weierstrassZeta := by
-  funext z
-  exact ((hasSumLocallyUniformly_weierstrassZeta L).hasSum (x := z)).unique
-    (L.hasSum_weierstrassZeta z)
 
 /-- The lattice zeta series is meromorphic on the whole complex plane. -/
 theorem meromorphic_weierstrassZeta (L : PeriodPair) : Meromorphic (weierstrassZeta L) := by

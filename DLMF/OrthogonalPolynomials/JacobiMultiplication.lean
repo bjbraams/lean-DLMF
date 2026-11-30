@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.PolynomialContinuation
-public import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
+import DLMF.OrthogonalPolynomials.PolynomialContinuation
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.Classical
 
 /-!
 # The Jacobi multiplication matrix

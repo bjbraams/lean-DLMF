@@ -5,15 +5,30 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Calculus.SeparationCoordinates
-public import DLMF.Legendre.Basic
-public import DLMF.Bessel.Basic.Definitions
+public import DLMF.Legendre.Basic.Functions
+public import DLMFMathlib.Analysis.Calculus.OrthogonalCoordinates
+
 /-!
 # Product modes in cylindrical and spheroidal coordinates
 
-Temme, *Special Functions* (1996), §§10.2.1–10.2.5, pp. 259–268.
-The equations are stated with their exact separation constants. The
-orthogonal-coordinate Laplacian is linked to Cartesian space by the chart theorem.
+Temme, *Special Functions* (1996), §§10.2.1–10.2.5, pp. 259–268. A product of one-variable
+factors solves the Helmholtz equation `Δu + k²u = 0` in an orthogonal coordinate system when
+the factors solve the separated ordinary differential equations, with explicit separation
+constants. The Laplacian is `orthogonalLaplacian` with the scale factors of the coordinate
+system (`DLMFMathlib.Analysis.Calculus.OrthogonalCoordinates`), which the chart theorems of
+`DLMFMathlib.Analysis.Calculus.SeparationCoordinates` link to the Cartesian Laplacian.
+
+## Main results
+
+* `helmholtz_cylindrical_product`: cylindrical coordinates, Bessel radial factor (§10.2.1).
+* `helmholtz_spherical_product`: spherical coordinates, associated Legendre angular factor
+  (§10.2.2).
+* `helmholtz_elliptic_product`: elliptic-cylinder coordinates, Mathieu and modified Mathieu
+  factors (§10.2.3).
+* `helmholtz_parabolic_product`: parabolic-cylinder coordinates, Weber factors (§10.2.4).
+* `helmholtz_oblate_product`: oblate spheroidal coordinates, spheroidal factors (§10.2.5).
+
+All results of this file are admitted.
 -/
 
 public noncomputable section
@@ -21,7 +36,7 @@ open Complex EuclideanSpace Set
 namespace DLMF.WaveEquation
 
 /-- Cylindrical product separation with an arbitrary integral azimuthal mode,
-Temme §10.2.1, synopsis TEM-10-02. -/
+Temme §10.2.1. -/
 theorem helmholtz_cylindrical_product (R Z : ℝ → ℂ) (m : ℤ) (k kz : ℝ)
     (q : EuclideanSpace ℝ (Fin 3)) (hr : 0 < q 0)
     (hR : ContDiffAt ℝ 2 R (q 0)) (hZ : ContDiffAt ℝ 2 Z (q 2))
@@ -33,7 +48,7 @@ theorem helmholtz_cylindrical_product (R Z : ℝ → ℂ) (m : ℤ) (k kz : ℝ)
   sorry
 
 /-- Spherical product separation with a general associated Legendre angular mode,
-Temme §10.2.2, synopsis TEM-10-03. -/
+Temme §10.2.2. -/
 theorem helmholtz_spherical_product (R : ℝ → ℂ) (l : ℕ) (m : ℤ)
     (hm : m.natAbs ≤ l) (k : ℝ) (q : EuclideanSpace ℝ (Fin 3))
     (hr : 0 < q 0) (hθ : q 1 ∈ Ioo (0 : ℝ) Real.pi)
@@ -48,7 +63,7 @@ theorem helmholtz_spherical_product (R : ℝ → ℂ) (l : ℕ) (m : ℤ)
   sorry
 
 /-- Elliptic-cylinder separation into the angular and modified Mathieu equations,
-Temme §10.2.3, synopsis TEM-10-04. -/
+Temme §10.2.3. -/
 theorem helmholtz_elliptic_product (X Θ Z : ℝ → ℂ) (a k kz c : ℝ)
     (hc : 0 < c) (q : EuclideanSpace ℝ (Fin 3))
     (hq : 0 < Real.sinh (q 0) ^ 2 + Real.sin (q 1) ^ 2)
@@ -65,7 +80,7 @@ theorem helmholtz_elliptic_product (X Θ Z : ℝ → ℂ) (a k kz c : ℝ)
   sorry
 
 /-- Parabolic-cylinder separation into Weber equations,
-Temme §10.2.4, synopsis TEM-10-04. -/
+Temme §10.2.4. -/
 theorem helmholtz_parabolic_product (U V Z : ℝ → ℂ) (a k kz : ℝ)
     (q : EuclideanSpace ℝ (Fin 3)) (hq : 0 < (q 0) ^ 2 + (q 1) ^ 2)
     (hU : ContDiffAt ℝ 2 U (q 0)) (hV : ContDiffAt ℝ 2 V (q 1))
@@ -81,7 +96,7 @@ theorem helmholtz_parabolic_product (U V Z : ℝ → ℂ) (a k kz : ℝ)
   sorry
 
 /-- Oblate separation with the radial and angular spheroidal equations,
-Temme §10.2.5, synopsis TEM-10-05. -/
+Temme §10.2.5. -/
 theorem helmholtz_oblate_product (R S : ℝ → ℂ) (m : ℤ) (separationConstant k c : ℝ)
     (hc : 0 < c) (q : EuclideanSpace ℝ (Fin 3))
     (hξ : 0 < q 0) (hη : q 1 ∈ Ioo (-1 : ℝ) 1)

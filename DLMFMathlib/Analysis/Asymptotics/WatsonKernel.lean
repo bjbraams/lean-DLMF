@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.Watson
+import DLMFMathlib.Analysis.Asymptotics.Watson
 public import Mathlib.Analysis.MellinTransform
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Watson estimates for rapidly decreasing kernels
@@ -33,7 +36,7 @@ exponential. The moment coefficients are Mellin transforms.
   dominated by a stretched exponential.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics
 open scoped Topology

@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.SpecialValues
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Hypergeometric.Basic.Pochhammer
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Gamma-ratio bounds for natural shifts

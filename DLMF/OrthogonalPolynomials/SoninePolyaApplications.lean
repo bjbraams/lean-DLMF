@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Sonine–Pólya bounds for the classical differential equations
@@ -80,6 +81,16 @@ private lemma hasDerivAt_sonine {w w' : ℝ → ℝ} {lam x : ℝ}
   convert h using 1
   simp
 
+/-- Sonine's function `y² + (1 - x²) y'² / λ` of the Jacobi equation has the derivative
+`2 y y' + (-2x y'² + (1 - x²) 2 y' y'') / λ`. -/
+private lemma hasDerivAt_sonine_jacobi {lam x : ℝ}
+    (hy : HasDerivAt y (y' x) x) (hy' : HasDerivAt y' (y'' x) x) :
+    HasDerivAt (fun t => y t ^ 2 + (1 - t ^ 2) * y' t ^ 2 / lam)
+      (2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam) x := by
+  have hw : HasDerivAt (fun t : ℝ => 1 - t ^ 2) (-(2 * x)) x := by
+    simpa using ((hasDerivAt_id x).pow 2).const_sub (1 : ℝ)
+  exact hasDerivAt_sonine (w := fun t => 1 - t ^ 2) (w' := fun t => -(2 * t)) hy hy' hw
+
 /-- **Sonine–Pólya for the Jacobi equation** (Szegő, Theorem 7.32.1). If `λ > 0` and
 `α + β + 1 > 0`, every solution of `(1 - x²) y'' + (β - α - (α + β + 2) x) y' + λ y = 0` on
 `[-1, 1]` takes its largest absolute value at an endpoint. -/
@@ -92,12 +103,8 @@ theorem jacobi_ode_abs_le_max {α β lam : ℝ} (hlam : 0 < lam) (hαβ : 0 < α
   set S : ℝ → ℝ := fun t => y t ^ 2 + (1 - t ^ 2) * y' t ^ 2 / lam with hSdef
   set x₀ := (β - α) / (α + β + 1)
   have hS : ∀ x ∈ Icc (-1 : ℝ) 1, HasDerivAt S
-      (2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam) x := by
-    intro x hx
-    have hw : HasDerivAt (fun t : ℝ => 1 - t ^ 2) (-(2 * x)) x := by
-      simpa using ((hasDerivAt_id x).pow 2).const_sub (1 : ℝ)
-    exact hasDerivAt_sonine (w := fun t => 1 - t ^ 2) (w' := fun t => -(2 * t)) (hy x hx)
-      (hy' x hx) hw
+      (2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam) x :=
+    fun x hx => hasDerivAt_sonine_jacobi (hy x hx) (hy' x hx)
   have hS' : ∀ x ∈ Ioo (-1 : ℝ) 1,
       2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam =
         2 * y' x ^ 2 * ((α + β + 1) * x - (β - α)) / lam := by
@@ -149,12 +156,8 @@ theorem jacobi_ode_abs_le_right {α β lam : ℝ} (hlam : 0 < lam)
     ∀ x ∈ Icc (-1 : ℝ) 1, |y x| ≤ |y 1| := by
   set S : ℝ → ℝ := fun t => y t ^ 2 + (1 - t ^ 2) * y' t ^ 2 / lam with hSdef
   have hS : ∀ x ∈ Icc (-1 : ℝ) 1, HasDerivAt S
-      (2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam) x := by
-    intro x hx
-    have hw : HasDerivAt (fun t : ℝ => 1 - t ^ 2) (-(2 * x)) x := by
-      simpa using ((hasDerivAt_id x).pow 2).const_sub (1 : ℝ)
-    exact hasDerivAt_sonine (w := fun t => 1 - t ^ 2) (w' := fun t => -(2 * t)) (hy x hx)
-      (hy' x hx) hw
+      (2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam) x :=
+    fun x hx => hasDerivAt_sonine_jacobi (hy x hx) (hy' x hx)
   have hmono : MonotoneOn S (Icc (-1) 1) := by
     refine monotoneOn_of_hasDerivAt_nonneg' hS fun t ht => ?_
     have h : 2 * y t * y' t + ((-(2 * t)) * y' t ^ 2 + (1 - t ^ 2) * (2 * y' t * y'' t)) / lam =
@@ -184,12 +187,8 @@ theorem jacobi_ode_sq_le_zero {a lam : ℝ} (hlam : 0 < lam) (ha : 2 * a + 1 ≤
     ∀ x ∈ Icc (-1 : ℝ) 1, y x ^ 2 ≤ y 0 ^ 2 + y' 0 ^ 2 / lam := by
   set S : ℝ → ℝ := fun t => y t ^ 2 + (1 - t ^ 2) * y' t ^ 2 / lam with hSdef
   have hS : ∀ x ∈ Icc (-1 : ℝ) 1, HasDerivAt S
-      (2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam) x := by
-    intro x hx
-    have hw : HasDerivAt (fun t : ℝ => 1 - t ^ 2) (-(2 * x)) x := by
-      simpa using ((hasDerivAt_id x).pow 2).const_sub (1 : ℝ)
-    exact hasDerivAt_sonine (w := fun t => 1 - t ^ 2) (w' := fun t => -(2 * t)) (hy x hx)
-      (hy' x hx) hw
+      (2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam) x :=
+    fun x hx => hasDerivAt_sonine_jacobi (hy x hx) (hy' x hx)
   have hS' : ∀ x ∈ Ioo (-1 : ℝ) 1,
       2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam =
         2 * y' x ^ 2 * ((2 * a + 1) * x) / lam := by
@@ -231,12 +230,8 @@ theorem jacobi_ode_sq_lt_zero {a lam : ℝ} (hlam : 0 < lam) (ha : 2 * a + 1 < 0
     ∀ x ∈ Ioc (0 : ℝ) 1, y x ^ 2 < y 0 ^ 2 + y' 0 ^ 2 / lam := by
   set S : ℝ → ℝ := fun t => y t ^ 2 + (1 - t ^ 2) * y' t ^ 2 / lam with hSdef
   have hS : ∀ x ∈ Icc (-1 : ℝ) 1, HasDerivAt S
-      (2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam) x := by
-    intro x hx
-    have hw : HasDerivAt (fun t : ℝ => 1 - t ^ 2) (-(2 * x)) x := by
-      simpa using ((hasDerivAt_id x).pow 2).const_sub (1 : ℝ)
-    exact hasDerivAt_sonine (w := fun t => 1 - t ^ 2) (w' := fun t => -(2 * t)) (hy x hx)
-      (hy' x hx) hw
+      (2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam) x :=
+    fun x hx => hasDerivAt_sonine_jacobi (hy x hx) (hy' x hx)
   have hS' : ∀ x ∈ Ioo (-1 : ℝ) 1,
       2 * y x * y' x + ((-(2 * x)) * y' x ^ 2 + (1 - x ^ 2) * (2 * y' x * y'' x)) / lam =
         2 * y' x ^ 2 * ((2 * a + 1) * x) / lam := by

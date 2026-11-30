@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Asymptotics.BinomialPowerSeries
-public import Mathlib.Analysis.Complex.Asymptotics
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Normalizing ramified asymptotic expansions
@@ -16,16 +17,24 @@ asymptotic power series. The real scale may then be regarded as a complex scale 
 complex-valued amplitudes.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset PowerSeries
 open scoped Topology
 
 namespace PowerSeries
 
-/-- The real power of a formal series normalized at its positive constant coefficient. -/
-def realPower (P : ℝ⟦X⟧) (β : ℝ) : ℝ⟦X⟧ :=
+/-- The real power `P ^ β` of a formal series with positive constant coefficient `c`:
+`c ^ β · (1 + (P / c - 1)) ^ β`, the second factor by the binomial series. If `c ≤ 0` the value
+is a junk value (`c ^ β` is the real power of a nonpositive number, and `0⁻¹ = 0`); the
+results below assume `0 < constantCoeff P`. -/
+@[expose] def realPower (P : ℝ⟦X⟧) (β : ℝ) : ℝ⟦X⟧ :=
   C (constantCoeff P ^ β) * binomialSubstitution (C (constantCoeff P)⁻¹ * P - 1) β
+
+/-- The defining formula of `realPower P β`. -/
+theorem realPower_def (P : ℝ⟦X⟧) (β : ℝ) :
+    realPower P β =
+      C (constantCoeff P ^ β) * binomialSubstitution (C (constantCoeff P)⁻¹ * P - 1) β := rfl
 
 /-- The constant coefficient of the real binomial power. -/
 theorem constantCoeff_realPower {P : ℝ⟦X⟧} (hP : 0 < constantCoeff P) (β : ℝ) :
@@ -49,7 +58,7 @@ theorem HasAsymptoticExpansion.smul_rpow_neg {α E : Type*} [NormedAddCommGroup 
     (hf : HasAsymptoticExpansion l (fun n x => w x ^ ((n : ℝ) + ν)) c f) :
     HasAsymptoticExpansion l (fun n x => w x ^ n) c
       (fun x => w x ^ (-ν) • f x) := by
-  apply (hf.mul_left (fun x => w x ^ (-ν))).congr_scale
+  apply (hf.smul_left (fun x => w x ^ (-ν))).congr_scale
   intro n
   filter_upwards [hw] with x hx
   rw [← Real.rpow_add hx, show -ν + ((n : ℝ) + ν) = n by ring, Real.rpow_natCast]

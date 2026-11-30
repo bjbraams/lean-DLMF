@@ -5,9 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Equation
-public import DLMF.Airy.Zeros
-public import DLMFMathlib.Analysis.ODE.SturmCount
+public import DLMF.Core.Basic
+public import DLMF.Airy.Basic.Scorer
+import DLMF.Airy.Relations.BesselRepresentations
+import DLMF.Airy.Relations.BesselIJRepresentations
+import DLMFMathlib.Analysis.Complex.SegmentPrimitive
+import Mathlib.MeasureTheory.Integral.Gamma
+import DLMF.Airy.Basic.Connections
+import DLMF.Airy.Basic.Properties
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Series and integral representations of Scorer functions
@@ -20,7 +27,7 @@ equations and the initial values (DLMF 9.12.1–9.12.3, 9.12.6–9.12.7, 9.12.17
 ## Main definitions
 
 * `scorerGiCoeff`: the Maclaurin coefficients of `Gi`.
-* `IsAiryInhomSol`: solutions of the inhomogeneous Airy equation with a given forcing.
+* `IsInhomogeneousAirySolution`: solutions of the inhomogeneous Airy equation with a given forcing.
 * `airyWronskian3`, `IsWellConditionedTripleOn`: third-order fundamental systems.
 
 ## Main results
@@ -40,7 +47,7 @@ The Stieltjes and principal-value formulas 9.12.22, 9.12.23 are proved in
 
 public noncomputable section
 
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
+open Complex Filter Set MeasureTheory Asymptotics
 
 open scoped Real Topology Nat
 
@@ -65,41 +72,54 @@ def IsWellConditionedTripleOn (f g h : ℂ → ℂ) (s : Set ℂ) : Prop :=
 
 /-- Solutions of the inhomogeneous Airy equation `w'' = z w + c`. -/
 @[expose]
-def IsAiryInhomSol (c : ℂ) (w w' : ℂ → ℂ) : Prop :=
+def IsInhomogeneousAirySolution (c : ℂ) (w w' : ℂ → ℂ) : Prop :=
   ∀ z, HasDerivAt w (w' z) z ∧ HasDerivAt w' (z * w z + c) z
 
+/-- The defining property of `IsInhomogeneousAirySolution`. -/
+theorem isInhomogeneousAirySolution_iff (c : ℂ) (w w' : ℂ → ℂ) :
+    IsInhomogeneousAirySolution c w w' ↔
+      ∀ z, HasDerivAt w (w' z) z ∧ HasDerivAt w' (z * w z + c) z := Iff.rfl
+
 /-- A solution of the Airy equation solves the inhomogeneous equation with forcing `0`. -/
-theorem IsAiryInhomSol.of_airy {w w' : ℂ → ℂ} (h : IsAirySolution w w') : IsAiryInhomSol 0 w w' :=
+theorem IsInhomogeneousAirySolution.of_airy {w w' : ℂ → ℂ}
+    (h : IsAirySolution w w') : IsInhomogeneousAirySolution 0 w w' :=
   fun z => ⟨(h z).1, (h z).2.congr_deriv (by ring)⟩
 
 /-- The sum of solutions with forcings `c` and `d` solves the equation with forcing `c + d`. -/
-theorem IsAiryInhomSol.add {c d : ℂ} {f f' g g' : ℂ → ℂ} (hf : IsAiryInhomSol c f f')
-    (hg : IsAiryInhomSol d g g') :
-    IsAiryInhomSol (c + d) (fun z => f z + g z) (fun z => f' z + g' z) := fun z =>
+theorem IsInhomogeneousAirySolution.add {c d : ℂ} {f f' g g' : ℂ → ℂ}
+    (hf : IsInhomogeneousAirySolution c f f')
+    (hg : IsInhomogeneousAirySolution d g g') :
+    IsInhomogeneousAirySolution (c + d) (fun z => f z + g z) (fun z => f' z + g' z) := fun z =>
   ⟨(hf z).1.add (hg z).1, ((hf z).2.add (hg z).2).congr_deriv (by ring)⟩
 
 /-- Multiplying a solution with forcing `c` by `a` gives a solution with forcing `a c`. -/
-theorem IsAiryInhomSol.const_mul {c : ℂ} (a : ℂ) {f f' : ℂ → ℂ} (hf : IsAiryInhomSol c f f') :
-    IsAiryInhomSol (a * c) (fun z => a * f z) (fun z => a * f' z) := fun z =>
+theorem IsInhomogeneousAirySolution.const_mul {c : ℂ} (a : ℂ) {f f' : ℂ → ℂ}
+    (hf : IsInhomogeneousAirySolution c f f') :
+    IsInhomogeneousAirySolution (a * c) (fun z => a * f z) (fun z => a * f' z) := fun z =>
   ⟨(hf z).1.const_mul a, ((hf z).2.const_mul a).congr_deriv (by ring)⟩
 
 /-- The forcing constant of an inhomogeneous Airy solution may be rewritten by an equality. -/
-theorem IsAiryInhomSol.congr_const {c d : ℂ} {f f' : ℂ → ℂ} (hf : IsAiryInhomSol c f f')
-    (h : c = d) : IsAiryInhomSol d f f' := h ▸ hf
+theorem IsInhomogeneousAirySolution.congr_const {c d : ℂ} {f f' : ℂ → ℂ}
+    (hf : IsInhomogeneousAirySolution c f f')
+    (h : c = d) : IsInhomogeneousAirySolution d f f' := h ▸ hf
 
 /-- Inhomogeneous Airy solutions with the same forcing are determined by their initial data. -/
-theorem IsAiryInhomSol.eq_of_initial {c : ℂ} {f f' g g' : ℂ → ℂ} (hf : IsAiryInhomSol c f f')
-    (hg : IsAiryInhomSol c g g') (h0 : f 0 = g 0) (h1 : f' 0 = g' 0) (z : ℂ) : f z = g z := by
+theorem IsInhomogeneousAirySolution.eq_of_initial {c : ℂ} {f f' g g' : ℂ → ℂ}
+    (hf : IsInhomogeneousAirySolution c f f')
+    (hg : IsInhomogeneousAirySolution c g g') (h0 : f 0 = g 0) (h1 : f' 0 = g' 0) (z : ℂ) : f z =
+        g z := by
   have hd : IsAirySolution (fun w => f w - g w) (fun w => f' w - g' w) := fun w =>
     ⟨(hf w).1.sub (hg w).1, ((hf w).2.sub (hg w).2).congr_deriv (by ring)⟩
   exact sub_eq_zero.mp (hd.eq_zero (by simp [h0]) (by simp [h1]) z)
 
 /-- `Hi` solves `w'' = z w + 1/π`. -/
-theorem isAiryInhomSol_scorerHi : IsAiryInhomSol (1 / π) scorerHi scorerHiDeriv := fun z =>
+theorem isInhomogeneousAirySolution_scorerHi : IsInhomogeneousAirySolution
+    (1 / π) scorerHi scorerHiDeriv := fun z =>
   ⟨hasDerivAt_scorerHi z, hasDerivAt_scorerHiDeriv z⟩
 
 /-- `Gi` solves `w'' = z w - 1/π`. -/
-theorem isAiryInhomSol_scorerGi : IsAiryInhomSol (-(1 / π)) scorerGi scorerGiDeriv := by
+theorem isInhomogeneousAirySolution_scorerGi : IsInhomogeneousAirySolution
+    (-(1 / π)) scorerGi scorerGiDeriv := by
   intro z
   have hG : scorerGiDeriv = fun z => airyBiDeriv z - scorerHiDeriv z := funext scorerGiDeriv_eq
   refine ⟨((hasDerivAt_airyBi z).sub (hasDerivAt_scorerHi z)).congr_deriv
@@ -109,9 +129,9 @@ theorem isAiryInhomSol_scorerGi : IsAiryInhomSol (-(1 / π)) scorerGi scorerGiDe
     (by simp only [scorerGi]; ring)
 
 /-- Rotating the argument of an inhomogeneous solution by a unitCube root of unity. -/
-theorem IsAiryInhomSol.rotate {c ν : ℂ} (hν : ν ^ 3 = 1) {f f' : ℂ → ℂ}
-    (hf : IsAiryInhomSol c f f') :
-    IsAiryInhomSol (ν ^ 2 * c) (fun z => f (z * ν)) (fun z => ν * f' (z * ν)) := by
+theorem IsInhomogeneousAirySolution.rotate {c ν : ℂ} (hν : ν ^ 3 = 1) {f f' : ℂ → ℂ}
+    (hf : IsInhomogeneousAirySolution c f f') :
+    IsInhomogeneousAirySolution (ν ^ 2 * c) (fun z => f (z * ν)) (fun z => ν * f' (z * ν)) := by
   intro z
   have hl : HasDerivAt (fun z : ℂ => z * ν) ν z := (hasDerivAt_id z).mul_const ν |>.congr_deriv
     (by simp)
@@ -123,7 +143,7 @@ theorem IsAiryInhomSol.rotate {c ν : ℂ} (hν : ν ^ 3 = 1) {f f' : ℂ → �
   linear_combination (z * f (z * ν)) * hν
 
 /-- The third-order Wronskian of an inhomogeneous solution and two Airy solutions. -/
-lemma airyWronskian3_eq {c : ℂ} {f f' g g' h h' : ℂ → ℂ} (hf : IsAiryInhomSol c f f')
+lemma airyWronskian3_eq {c : ℂ} {f f' g g' h h' : ℂ → ℂ} (hf : IsInhomogeneousAirySolution c f f')
     (hg : IsAirySolution g g') (hh : IsAirySolution h h') (z : ℂ) :
     airyWronskian3 f g h z = c * (g z * h' z - h z * g' z) := by
   have df : deriv f = f' := funext fun w => (hf w).1.deriv
@@ -211,7 +231,7 @@ theorem exp_eps_values {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
 @[dlmf 9.12.E4]
 theorem scorerGi_variation (z : ℂ) :
     scorerGi z = airyBi z * (1 / 3 - primitive airyAi z) + airyAi z * primitive airyBi z := by
-  have hR : IsAiryInhomSol (-(1 / π))
+  have hR : IsInhomogeneousAirySolution (-(1 / π))
       (fun z => airyBi z * (1 / 3 - primitive airyAi z) + airyAi z * primitive airyBi z)
       (fun z => airyBiDeriv z * (1 / 3 - primitive airyAi z) +
         airyAiDeriv z * primitive airyBi z) := by
@@ -224,7 +244,7 @@ theorem scorerGi_variation (z : ℂ) :
       ((hasDerivAt_airyAiDeriv z).mul pB)).congr_deriv ?_
     simp only [Pi.sub_apply]
     linear_combination -wronskian_airyAi_airyBi z
-  refine isAiryInhomSol_scorerGi.eq_of_initial hR ?_ ?_ z
+  refine isInhomogeneousAirySolution_scorerGi.eq_of_initial hR ?_ ?_ z
   · simp only [primitive_zero, sub_zero, mul_zero, add_zero]
     rw [scorer_zero.2.1]; ring
   · simp only [primitive_zero, sub_zero, mul_zero, add_zero]
@@ -242,7 +262,8 @@ theorem scorerHi_variation (z : ℂ) :
 @[dlmf 9.12.E8]
 theorem scorerGi_standard_system (z : ℂ) :
     airyWronskian3 (fun t => -scorerGi t) airyAi airyBi z ≠ 0 := by
-  have hf : IsAiryInhomSol (1 / π) (fun t => -scorerGi t) (fun t => -scorerGiDeriv t) :=
+  have hf : IsInhomogeneousAirySolution (1 / π) (fun t => -scorerGi t)
+      (fun t => -scorerGiDeriv t) :=
     scorerGi_ode
   rw [airyWronskian3_eq hf isAirySolution_airyAi isAirySolution_airyBi,
     show airyAi z * airyBiDeriv z - airyBi z * airyAiDeriv z = 1 / π by
@@ -257,7 +278,7 @@ theorem scorerHi_standard_system (z : ℂ) :
       (fun t => airyAi (t * exp (2 * π * I / 3))) z ≠ 0 := by
   have h1 : exp (-2 * π * I / 3) ^ 3 = 1 := by
     rw [show (-2 * π * I / 3 : ℂ) = -(2 * π * I / 3) by ring]; exact omega_recip_cube
-  rw [airyWronskian3_eq isAiryInhomSol_scorerHi (isAirySolution_airyAi_mul h1)
+  rw [airyWronskian3_eq isInhomogeneousAirySolution_scorerHi (isAirySolution_airyAi_mul h1)
     (isAirySolution_airyAi_mul omega_cube)]
   have hW := wronskian_airyAi_rotations z
   have hp : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
@@ -275,7 +296,7 @@ theorem scorerHi_rotated_standard_system (z : ℂ) {ε : ℝ} (hε : ε = 1 ∨ 
   have hε' : -ε = 1 ∨ -ε = -1 := by rcases hε with rfl | rfl <;> simp
   have h1 : exp (ε * (2 * π * I / 3)) ^ 3 = 1 := by
     have := exp_neg_eps_cube hε'; push_cast at this; simpa using this
-  have hf : IsAiryInhomSol (1 / π) _ _ := scorerHi_rotated_ode hε
+  have hf : IsInhomogeneousAirySolution (1 / π) _ _ := scorerHi_rotated_ode hε
   rw [airyWronskian3_eq hf isAirySolution_airyAi (isAirySolution_airyAi_mul h1)]
   have hW := wronskian_airyAi_rotated z hε'
   push_cast at hW
@@ -299,8 +320,8 @@ theorem scorerGi_rotations (z : ℂ) :
       exp (-π * I / 3) / 2 * scorerHi (z * exp (2 * π * I / 3)) := by
   have h1 : exp (-2 * π * I / 3) ^ 3 = 1 := by
     rw [show (-2 * π * I / 3 : ℂ) = -(2 * π * I / 3) by ring]; exact omega_recip_cube
-  have hR := ((isAiryInhomSol_scorerHi.rotate h1).const_mul (exp (π * I / 3) / 2)).add
-    ((isAiryInhomSol_scorerHi.rotate omega_cube).const_mul (exp (-π * I / 3) / 2))
+  have hR := ((isInhomogeneousAirySolution_scorerHi.rotate h1).const_mul (exp (π * I / 3) / 2)).add
+    ((isInhomogeneousAirySolution_scorerHi.rotate omega_cube).const_mul (exp (-π * I / 3) / 2))
   have hc : exp (π * I / 3) / 2 * (exp (-2 * π * I / 3) ^ 2 * (1 / π)) +
       exp (-π * I / 3) / 2 * (exp (2 * π * I / 3) ^ 2 * (1 / π)) = -(1 / π) := by
     rw [exp_pi_I_div_three, exp_neg_pi_I_div_three', exp_neg_two_pi_I_div_three',
@@ -309,7 +330,7 @@ theorem scorerGi_rotations (z : ℂ) :
     ring_nf
     simp only [sqrt_three_sq, I_sq]
     ring
-  refine isAiryInhomSol_scorerGi.eq_of_initial (hR.congr_const hc) ?_ ?_ z
+  refine isInhomogeneousAirySolution_scorerGi.eq_of_initial (hR.congr_const hc) ?_ ?_ z
   · simp only [zero_mul]
     rw [scorer_zero.1, exp_pi_I_div_three, exp_neg_pi_I_div_three']; ring
   · simp only [zero_mul]
@@ -332,18 +353,19 @@ theorem scorerGi_eq_rotated_scorerHi (z : ℂ) {ε : ℝ} (hε : ε = 1 ∨ ε =
   have hε2 : (ε : ℂ) ^ 2 = 1 := by rcases hε with rfl | rfl <;> norm_num
   have hε3 : (ε : ℂ) ^ 3 = ε := by rcases hε with rfl | rfl <;> norm_num
   obtain ⟨e1, -, e3, -⟩ := exp_eps_values hε
-  have hR := ((isAiryInhomSol_scorerHi.rotate h1).const_mul (exp (-ε * (π * I / 3)))).add
-    ((IsAiryInhomSol.of_airy isAirySolution_airyAi).const_mul (ε * I))
+  have hR := ((isInhomogeneousAirySolution_scorerHi.rotate h1).const_mul
+      (exp (-ε * (π * I / 3)))).add
+    ((IsInhomogeneousAirySolution.of_airy isAirySolution_airyAi).const_mul (ε * I))
   have hc : exp (-ε * (π * I / 3)) * (exp (ε * (2 * π * I / 3)) ^ 2 * (1 / π)) + ε * I * 0 =
       -(1 / π) := by
-    rw [e1, e3]; push_cast; sqrt3_ring; try (simp only [hε2, hε3]; ring_nf)
-  refine isAiryInhomSol_scorerGi.eq_of_initial (hR.congr_const hc) ?_ ?_ z
+    rw [e1, e3]; push_cast; sqrt3_ring; (simp only [hε2, hε3]; ring_nf)
+  refine isInhomogeneousAirySolution_scorerGi.eq_of_initial (hR.congr_const hc) ?_ ?_ z
   · simp only [zero_mul]
     rw [scorer_zero.2.1, airyBi_zero_eq, scorerHi_zero_eq, e3]
     push_cast; sqrt3_ring
   · simp only [zero_mul]
     rw [scorerDeriv_zero.2.1, airyBiDeriv_zero_eq, scorerHiDeriv_zero_eq, e3, e1]
-    push_cast; sqrt3_ring; try (simp only [hε2]; ring_nf)
+    push_cast; sqrt3_ring; (simp only [hε2]; ring_nf)
 
 /-- For `ε = ±1`, `Hi(z) = e^{2πiε/3} Hi(z e^{2πiε/3}) + 2 e^{-πiε/6} Ai(z e^{-2πiε/3})`
 (DLMF 9.12.14). -/
@@ -356,12 +378,14 @@ theorem scorerHi_connection (z : ℂ) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     have := exp_neg_eps_cube hε'; push_cast at this; simpa using this
   have h2 : exp (-ε * (2 * π * I / 3)) ^ 3 = 1 := exp_neg_eps_cube hε
   obtain ⟨e1, e2, -, e4⟩ := exp_eps_values hε
-  have hR := ((isAiryInhomSol_scorerHi.rotate h1).const_mul (exp (ε * (2 * π * I / 3)))).add
-    ((IsAiryInhomSol.of_airy (isAirySolution_airyAi_mul h2)).const_mul (2 * exp (-ε * (π * I / 6))))
+  have hR := ((isInhomogeneousAirySolution_scorerHi.rotate h1).const_mul
+      (exp (ε * (2 * π * I / 3)))).add
+    ((IsInhomogeneousAirySolution.of_airy (isAirySolution_airyAi_mul h2)).const_mul
+        (2 * exp (-ε * (π * I / 6))))
   have hc : exp (ε * (2 * π * I / 3)) * (exp (ε * (2 * π * I / 3)) ^ 2 * (1 / π)) +
       2 * exp (-ε * (π * I / 6)) * 0 = 1 / π := by
     rw [mul_zero, add_zero, ← mul_assoc, ← pow_succ', h1, one_mul]
-  refine isAiryInhomSol_scorerHi.eq_of_initial (hR.congr_const hc) ?_ ?_ z
+  refine isInhomogeneousAirySolution_scorerHi.eq_of_initial (hR.congr_const hc) ?_ ?_ z
   · simp only [zero_mul]
     rw [scorerHi_zero_eq, e1, e4]
     push_cast; sqrt3_ring
@@ -453,8 +477,8 @@ theorem hasFPowerSeriesOnBall_scorerGiSeries :
   rwa [he] at h
 
 /-- The Gi Maclaurin series solves `w'' = z w - 1/π`. -/
-theorem isAiryInhomSol_scorerGiSeries :
-    IsAiryInhomSol (-(1 / π)) (fun z => ∑' k : ℕ, scorerGiCoeff k * z ^ k)
+theorem isInhomogeneousAirySolution_scorerGiSeries :
+    IsInhomogeneousAirySolution (-(1 / π)) (fun z => ∑' k : ℕ, scorerGiCoeff k * z ^ k)
       (deriv fun z => ∑' k : ℕ, scorerGiCoeff k * z ^ k) := by
   set f := fun z => ∑' k : ℕ, scorerGiCoeff k * z ^ k
   have h0 := hasFPowerSeriesOnBall_scorerGiSeries
@@ -486,7 +510,8 @@ theorem isAiryInhomSol_scorerGiSeries :
 theorem scorerGiSeries_eq : (fun z => ∑' k : ℕ, scorerGiCoeff k * z ^ k) = scorerGi := by
   have h0 := hasFPowerSeriesOnBall_scorerGiSeries
   funext z
-  refine isAiryInhomSol_scorerGiSeries.eq_of_initial isAiryInhomSol_scorerGi ?_ ?_ z
+  refine isInhomogeneousAirySolution_scorerGiSeries.eq_of_initial
+    isInhomogeneousAirySolution_scorerGi ?_ ?_ z
   · rw [tsum_eq_single 0 (fun k hk => by simp [zero_pow hk])]
     simp only [pow_zero, mul_one]
     rw [scorerGiCoeff_zero, scorer_zero.1, scorerHi, tsum_eq_single 0

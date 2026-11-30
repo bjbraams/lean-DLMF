@@ -7,7 +7,7 @@ module
 
 public import DLMF.IncompleteGamma.UniformAsymptotics
 public import DLMF.Elementary.LambertW.Asymptotics
-public import DLMFMathlib.Analysis.Calculus.Deriv.SignPropagation
+import DLMFMathlib.Analysis.Calculus.Deriv.SignPropagation
 
 /-!
 # Lambert W branch-point coefficients and the incomplete-gamma saddle coordinate

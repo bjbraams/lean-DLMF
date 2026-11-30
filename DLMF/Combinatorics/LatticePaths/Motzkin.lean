@@ -7,6 +7,8 @@ module
 
 public import DLMF.Combinatorics.Basic
 public import TauCeti.Combinatorics.PlanarMatching.HalfDiagram
+import Mathlib.Order.SuccPred.Int
+import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
 # Motzkin paths and ballot counts

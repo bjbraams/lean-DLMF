@@ -6,10 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Mathieu.Hill.Basic
-public import DLMF.Mathieu.Basic.InceEquation
-public import DLMF.Mathieu.Hill.ParaboloidalOrthogonality
-public import DLMF.Mathieu.Basic.SpectralExistence
-public import DLMF.Mathieu.Noninteger.Properties
+public import DLMF.Mathieu.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Basic.InceEquation
+import DLMF.Mathieu.Hill.ParaboloidalOrthogonality
+import DLMF.Mathieu.Noninteger.ExpSeries
+import DLMF.Mathieu.Basic.InceParity
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
 # The equations of Whittaker–Hill and Ince (DLMF §28.31)
@@ -245,6 +250,10 @@ private lemma isInceSolution_exp_series_iff {ξ η p ν : ℂ} {c : ℤ → ℂ}
 /-- The two-sided sequence with `c_ℓ = a_ℓ` and `c_{-ℓ-1} = b_ℓ`. -/
 @[expose]
 def twoSidedSeq (a b : ℕ → ℂ) : ℤ → ℂ := Sum.elim a b ∘ Equiv.intEquivNatSumNat
+
+/-- The defining formula of `twoSidedSeq`. -/
+theorem twoSidedSeq_def (a b : ℕ → ℂ) :
+    twoSidedSeq a b = Sum.elim a b ∘ Equiv.intEquivNatSumNat := rfl
 
 /-- `c_ℓ = a_ℓ` for `ℓ ≥ 0`. -/
 private lemma twoSidedSeq_natCast (a b : ℕ → ℂ) (ℓ : ℕ) : twoSidedSeq a b ℓ = a ℓ := rfl
@@ -854,10 +863,11 @@ theorem paraboloidalHs_double_orthogonal {ξ : ℝ} (hξ : ξ ≠ 0) {p₁ m₁ 
   sorry
 
 /-- **Double orthogonality of `hc` against `hs`** (DLMF 28.31.24), for all admissible
-`p₁, m₁` (for `hc`) and `p₂, m₂` (for `hs`). -/
+`p₁, m₁` (for `hc`) and `p₂, m₂` (for `hs`). DLMF's hypotheses on `ξ` and the indices are
+not needed: this is the DLMF form of `paraboloidalHc_Hs_double_orthogonal'`. -/
 @[dlmf 28.31.E24]
-theorem paraboloidalHc_Hs_double_orthogonal {ξ : ℝ} (hξ : ξ ≠ 0) {p₁ m₁ p₂ m₂ : ℕ}
-    (h₁ : m₁ ≤ p₁ ∧ m₁ % 2 = p₁ % 2) (h₂ : 1 ≤ m₂ ∧ m₂ ≤ p₂ ∧ m₂ % 2 = p₂ % 2) :
+theorem paraboloidalHc_Hs_double_orthogonal {ξ : ℝ} (_hξ : ξ ≠ 0) {p₁ m₁ p₂ m₂ : ℕ}
+    (_h₁ : m₁ ≤ p₁ ∧ m₁ % 2 = p₁ % 2) (_h₂ : 1 ≤ m₂ ∧ m₂ ≤ p₂ ∧ m₂ % 2 = p₂ % 2) :
     let u₀ : ℂ := if 0 < ξ then 0 else (Real.pi / 2 : ℝ)
     ∫ t in Ioi (0 : ℝ), ∫ v in (0 : ℝ)..2 * Real.pi,
       paraboloidalHc p₁ m₁ (u₀ + I * t) ξ * paraboloidalHc p₁ m₁ v ξ *

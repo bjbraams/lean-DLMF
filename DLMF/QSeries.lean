@@ -20,8 +20,6 @@ public import DLMF.QSeries.QExponential
 public import DLMF.QSeries.RamanujanPsi
 public import DLMF.QSeries.Saalschutz
 
-public import DLMF.QSeries.RogersBilateral
-
 /-!
 # `q`-series (AAR Chapter 10; Duverney Chapter 10)
 

@@ -5,21 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Watson's lemma on a full lifted sector
 
-Temme, *Special Functions* (1996), Theorem 2.5, pp. 33–34, synopsis TEM-02-07.
+Temme, *Special Functions* (1996), Theorem 2.5, pp. 33–34.
 The kernel is given on a logarithmic strip, so sectors wider than a single argument
 branch are retained. The transform is an actual rotated-ray integral with a specified
 ray. Exponential growth is allowed separately on each closed kernel subsector.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter MeasureTheory Set
 open scoped Real Topology
@@ -28,7 +27,7 @@ namespace Asymptotics.LiftedWatson
 
 /-- The source assumptions for a logarithmic kernel with endpoint exponent `lam`.
 The argument of the original variable is the imaginary part of its logarithm.
-Temme, Theorem 2.5, synopsis TEM-02-07. -/
+Temme, Theorem 2.5. -/
 structure IsKernel (f : ℂ → ℂ) (a : ℕ → ℂ) (lam : ℂ) (α₁ α₂ : ℝ) : Prop where
   analytic : AnalyticOnNhd ℂ f {v | α₁ < v.im ∧ v.im < α₂}
   expansion : ∀ β₁ β₂ : ℝ, α₁ < β₁ → β₁ ≤ β₂ → β₂ < α₂ →
@@ -42,15 +41,15 @@ structure IsKernel (f : ℂ → ℂ) (a : ℕ → ℂ) (lam : ℂ) (α₁ α₂ 
 
 /-- The midpoint of the permissible ray-angle interval. This interval is nonempty
 exactly on the full continued Laplace sector in the logarithmic argument.
-Temme, Theorem 2.5, synopsis TEM-02-07. -/
-def rayAngle (α₁ α₂ : ℝ) (w : ℂ) : ℝ :=
+Temme, Theorem 2.5. -/
+@[expose] def rayAngle (α₁ α₂ : ℝ) (w : ℂ) : ℝ :=
   (max α₁ (-_root_.Real.pi / 2 - w.im) +
     min α₂ (_root_.Real.pi / 2 - w.im)) / 2
 
 /-- The actual rotated-ray transform, on the logarithmic argument plane. The ray tangent
 is included; outside the convergence domain the Bochner integral is totalized.
-Temme, Theorem 2.5, synopsis TEM-02-07. -/
-def transform (f : ℂ → ℂ) (α₁ α₂ : ℝ) (w : ℂ) : ℂ :=
+Temme, Theorem 2.5. -/
+@[expose] def transform (f : ℂ → ℂ) (α₁ α₂ : ℝ) (w : ℂ) : ℂ :=
   let θ := rayAngle α₁ α₂ w
   exp (I * θ) * ∫ r : ℝ in Ioi 0,
     exp (-exp w * exp (I * θ) * r) * f (log (r : ℂ) + I * θ)
@@ -69,7 +68,7 @@ theorem transform_def (f : ℂ → ℂ) (α₁ α₂ : ℝ) (w : ℂ) :
           f (log (r : ℂ) + I * rayAngle α₁ α₂ w) := rfl
 
 /-- The selected ray genuinely lies inside both the kernel sector and the decaying
-Laplace half-plane. Temme, Theorem 2.5, synopsis TEM-02-07. -/
+Laplace half-plane. Temme, Theorem 2.5. -/
 theorem rayAngle_mem {α₁ α₂ : ℝ} (hα : α₁ < α₂) {w : ℂ}
     (h₁ : -α₂ - _root_.Real.pi / 2 < w.im)
     (h₂ : w.im < -α₁ + _root_.Real.pi / 2) :
@@ -98,7 +97,7 @@ theorem rayAngle_mem {α₁ α₂ : ℝ} (hα : α₁ < α₂) {w : ℂ}
 
 /-- On each closed continued subsector the chosen ray integrals are absolutely
 convergent and define an analytic continuation sufficiently far from the origin.
-Temme, Theorem 2.5, synopsis TEM-02-07. -/
+Temme, Theorem 2.5. -/
 theorem exists_analyticOnNhd_transform {f : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
     {α₁ α₂ β₁ β₂ : ℝ} (hα₁ : α₁ < 0) (hα₂ : 0 < α₂)
     (hlam : 0 < lam.re) (hf : IsKernel f a lam α₁ α₂)
@@ -114,7 +113,7 @@ theorem exists_analyticOnNhd_transform {f : ℂ → ℂ} {a : ℕ → ℂ} {lam 
 
 /-- The continuation agrees with the original positive-ray Laplace integral when
 its positive real argument is sufficiently large.
-Temme, Theorem 2.5, synopsis TEM-02-07. -/
+Temme, Theorem 2.5. -/
 theorem exists_transform_ofReal {f : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
     {α₁ α₂ : ℝ} (hα₁ : α₁ < 0) (hα₂ : 0 < α₂)
     (hlam : 0 < lam.re) (hf : IsKernel f a lam α₁ α₂) :
@@ -125,7 +124,7 @@ theorem exists_transform_ofReal {f : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
 
 /-- The full lifted-sector Watson expansion under analytic-sector and exponential-growth
 hypotheses. The expansion uses the same powers continued from the positive ray.
-Temme, Theorem 2.5, synopsis TEM-02-07. -/
+Temme, Theorem 2.5. -/
 theorem hasAsymptoticExpansion_transform {f : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
     {α₁ α₂ β₁ β₂ : ℝ} (hα₁ : α₁ < 0) (hα₂ : 0 < α₂)
     (hlam : 0 < lam.re) (hf : IsKernel f a lam α₁ α₂)

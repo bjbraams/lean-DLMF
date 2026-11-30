@@ -7,6 +7,7 @@ module -- shake: keep-all
 
 public import DLMF.Mathieu.Properties.BasicSolutions
 public import DLMF.Mathieu.Properties.Floquet
+public import DLMF.Mathieu.Properties.FloquetExponents
 public import DLMF.Mathieu.Properties.Spectra
 public import DLMF.Mathieu.Properties.Eigenfunctions
 

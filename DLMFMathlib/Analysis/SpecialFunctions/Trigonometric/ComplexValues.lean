@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 /-!
 # Special values and identities of the complex trigonometric functions
@@ -24,7 +24,7 @@ Complex-argument companions of real facts in Mathlib.
   the constants `π ≠ 0`, `√π √π = π` and `2 i ≠ 0` in `ℂ`.
 -/
 
-@[expose] public section
+public section
 open scoped Real
 
 namespace Complex

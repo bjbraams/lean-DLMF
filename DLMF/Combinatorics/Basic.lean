@@ -11,6 +11,7 @@ public import DLMF.Combinatorics.Basic.Permutations
 public import DLMF.Combinatorics.Basic.PlanePartitions
 public import DLMF.Combinatorics.Basic.Stirling
 public import Mathlib.RingTheory.Polynomial.Pochhammer
+import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
 # Notation and basic definitions for combinatorial analysis
@@ -85,8 +86,7 @@ def stepLists (steps : Finset (ℕ × ℕ)) : ℕ → Finset (List (ℕ × ℕ))
   | 0 => {[]}
   | L + 1 => (steps ×ˢ stepLists steps L).image fun p => p.1 :: p.2
 
-/-- Formula under the stated hypotheses: `l ∈ stepLists steps L ↔ l.length = L ∧ ∀ s ∈ l, s ∈
-steps`. -/
+/-- Membership in `stepLists steps L`: the lists of length `L` with every step in `steps`. -/
 theorem mem_stepLists {steps : Finset (ℕ × ℕ)} {L : ℕ} {l : List (ℕ × ℕ)} :
     l ∈ stepLists steps L ↔ l.length = L ∧ ∀ s ∈ l, s ∈ steps := by
   induction L generalizing l with
@@ -143,6 +143,11 @@ theorem mem_latticePaths {steps : Finset (ℕ × ℕ)} (h0 : (0, 0) ∉ steps) {
 def StaysWeaklyAboveDiagonal (l : List (ℕ × ℕ)) : Prop :=
   ∀ i ∈ range (l.length + 1), ((l.take i).sum).1 ≤ ((l.take i).sum).2
 
+/-- Unfolds `StaysWeaklyAboveDiagonal` to its defining condition. -/
+theorem staysWeaklyAboveDiagonal_iff (l : List (ℕ × ℕ)) :
+    StaysWeaklyAboveDiagonal l ↔
+      ∀ i ∈ range (l.length + 1), ((l.take i).sum).1 ≤ ((l.take i).sum).2 := Iff.rfl
+
 /-- The weak diagonal condition on a finite lattice path is decidable. -/
 instance (l : List (ℕ × ℕ)) : Decidable (StaysWeaklyAboveDiagonal l) := by
   unfold StaysWeaklyAboveDiagonal; infer_instance
@@ -152,6 +157,11 @@ instance (l : List (ℕ × ℕ)) : Decidable (StaysWeaklyAboveDiagonal l) := by
 @[expose]
 def unitSteps : Finset (ℕ × ℕ) := {(1, 0), (0, 1)}
 
+/-- Unfolds `unitSteps` to its defining expression. -/
+theorem unitSteps_def :
+    unitSteps =
+      {(1, 0), (0, 1)} := rfl
+
 /-- DLMF §26.2: the `k`-dimensional lattice paths with unit steps from the origin to
 `(n₀, …, n_{k-1})`, each recorded as the word of its step directions (a list over `Fin k`
 containing `i` exactly `nᵢ` times). -/
@@ -160,6 +170,12 @@ containing `i` exactly `nᵢ` times). -/
 def latticePathsFin {k : ℕ} (n : Fin k → ℕ) : Finset (List (Fin k)) :=
   ((univ : Finset (Fin (∑ i, n i) → Fin k)).image List.ofFn).filter fun l =>
     ∀ i, l.count i = n i
+
+/-- Unfolds `latticePathsFin` to its defining expression. -/
+theorem latticePathsFin_def {k : ℕ} (n : Fin k → ℕ) :
+    latticePathsFin n =
+      ((univ : Finset (Fin (∑ i, n i) → Fin k)).image List.ofFn).filter fun l =>
+          ∀ i, l.count i = n i := rfl
 
 /-! ### Lattice path counting by the first step -/
 
@@ -222,6 +238,11 @@ theorem latticePaths_zero_zero {steps : Finset (ℕ × ℕ)} (h0 : (0, 0) ∉ st
 def StaysAbove (d : ℤ) (l : List (ℕ × ℕ)) : Prop :=
   ∀ i ∈ range (l.length + 1), (((l.take i).sum).1 : ℤ) ≤ ((l.take i).sum).2 + d
 
+/-- Unfolds `StaysAbove` to its defining condition. -/
+theorem staysAbove_iff (d : ℤ) (l : List (ℕ × ℕ)) :
+    StaysAbove d l ↔
+      ∀ i ∈ range (l.length + 1), (((l.take i).sum).1 : ℤ) ≤ ((l.take i).sum).2 + d := Iff.rfl
+
 /-- Decidability of `StaysAbove`. -/
 instance (d : ℤ) (l : List (ℕ × ℕ)) : Decidable (StaysAbove d l) := by
   unfold StaysAbove; infer_instance
@@ -258,6 +279,11 @@ lemma staysAbove_cons (d : ℤ) (s : ℕ × ℕ) (l : List (ℕ × ℕ)) :
 /-- The count of unit-step paths to `(m, n)` staying in `x ≤ y + d`. -/
 @[expose]
 def ballotCount (d : ℤ) (m n : ℕ) : ℕ := #{l ∈ latticePaths unitSteps m n | StaysAbove d l}
+
+/-- Unfolds `ballotCount` to its defining expression. -/
+theorem ballotCount_def (d : ℤ) (m n : ℕ) :
+    ballotCount d m n =
+      #{l ∈ latticePaths unitSteps m n | StaysAbove d l} := rfl
 
 /-- No path stays in `x ≤ y + d` for `d < 0` (the origin fails). -/
 private lemma ballotCount_of_neg {d : ℤ} (hd : d < 0) (m n : ℕ) : ballotCount d m n = 0 := by

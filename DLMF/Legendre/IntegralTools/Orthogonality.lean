@@ -6,9 +6,19 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Core.Basic
-public import DLMF.Legendre.AssociatedRecurrences
-public import DLMF.Legendre.Laplace
-public import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
+public import DLMF.OrthogonalPolynomials.LegendreAddition
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.Ferrers
+import DLMF.Legendre.FirstKindProperties
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.LegendreSingular
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.Contiguous
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 /-!
 # Orthogonality tools for Legendre integrals
@@ -245,6 +255,12 @@ theorem OrthogonalityIntegrals.hasDerivAt_pow_mul_regularizedGaussHypergeometric
 def OrthogonalityIntegrals.ferrersPrimitive (a b : ℂ) (k : ℕ) (x : ℝ) : ℂ :=
   (1-(x:ℂ))^k * regularizedGaussHypergeometric a b ((k:ℂ)+1) ((1-x)/2)
 
+/-- The defining equation of `ferrersPrimitive`. -/
+theorem OrthogonalityIntegrals.ferrersPrimitive_def (a b : ℂ) (k : ℕ) (x : ℝ) :
+    ferrersPrimitive a b k x = (1-(x:ℂ))^k * regularizedGaussHypergeometric a b ((k:ℂ)+1) ((1-x)/2)
+      :=
+  rfl
+
 /-- `(1-x)/2` lies in the cut plane for `x > -1`. -/
 theorem OrthogonalityIntegrals.half_mem_cutPlane {x : ℝ} (hx : -1 < x) : (1-(x:ℂ))/2
     ∈ cutPlane := by
@@ -323,6 +339,12 @@ theorem OrthogonalityIntegrals.iterate_ferrers (ν : ℂ) (k : ℕ) {x : ℝ} (h
 @[expose]
 def OrthogonalityIntegrals.associatedPrimitive (a b : ℂ) (k : ℕ) (w : ℂ) : ℂ :=
   (w-1)^k * regularizedGaussHypergeometric a b ((k:ℂ)+1) ((1-w)/2)
+
+/-- The defining equation of `associatedPrimitive`. -/
+theorem OrthogonalityIntegrals.associatedPrimitive_def (a b : ℂ) (k : ℕ) (w : ℂ) :
+    associatedPrimitive a b k w = (w-1)^k * regularizedGaussHypergeometric a b ((k:ℂ)+1) ((1-w)/2)
+      :=
+  rfl
 
 /-- `K_{k+1}' = K_k` where `1+w` lies in the slit plane. -/
 theorem OrthogonalityIntegrals.hasDerivAt_associatedPrimitive (a b : ℂ) (k : ℕ) {w : ℂ}
@@ -446,7 +468,7 @@ theorem OrthogonalityIntegrals.segment_mem {w : ℂ} (hw : w = 1 ∨ w-1 ∈ sli
   · left; rw [← h0]; simp
   right
   rw [add_sub_cancel_left]
-  exact Complex.ofReal_mul_mem_slitPlane h0 hw
+  exact TauCeti.ofReal_mul_mem_slitPlane h0 hw
 
 /-- For `p` on the segment `[1,w]`, `1+p` lies in the slit plane. -/
 theorem OrthogonalityIntegrals.two_add_mem {w : ℂ} (hw : w = 1 ∨ w-1 ∈ slitPlane) {t : ℝ}
@@ -543,7 +565,7 @@ theorem OrthogonalityIntegrals.squareMoment_zero (n : ℕ) : OrthogonalityIntegr
   rw [intervalIntegral.integral_const_mul] at h
   have hsq : ((-1:ℂ)^n)^2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
   rw [hsq] at h
-  simp only [OrthogonalityIntegrals.squareMoment, LegendreAddition.jet, iteratedDeriv_zero,
+  simp only [OrthogonalityIntegrals.squareMoment, LegendreAddition.jet,
       pow_zero, one_mul]
   linear_combination h/2
 

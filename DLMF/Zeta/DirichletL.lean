@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Hurwitz
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
-public import Mathlib.NumberTheory.LSeries.Nonvanishing
+import Mathlib.NumberTheory.LSeries.Nonvanishing
 public import Mathlib.NumberTheory.MulChar.Lemmas
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.Hurwitz.SpecialValues
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Dirichlet `L`-functions
@@ -63,7 +65,7 @@ namespace DLMF.Zeta
 variable {N : ℕ} [NeZero N]
 
 omit [NeZero N] in
-/-- Identity under the stated parameter and domain assumptions: `χ 0 = 0`. -/
+/-- A Dirichlet character of modulus `N ≠ 1` vanishes at `0`. -/
 private lemma dirichletCharacter_map_zero_of_ne_one {χ : DirichletCharacter ℂ N} (hN : N ≠ 1) : χ 0
     = 0 := by
   have := ZMod.nontrivial_iff.mpr hN

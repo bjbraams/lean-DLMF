@@ -3,73 +3,25 @@ Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
-module
+module -- shake: keep-all
 
-public import DLMF.Statistical.Basic.IncompleteGamma
-public import DLMF.Core.Basic
+public import DLMF.IncompleteGamma.Basic.Definitions
 public import DLMF.IncompleteGamma.Basic.IncompleteBeta
+public import DLMF.IncompleteGamma.Basic.TauCetiBridge
 
 /-!
-# Continued incomplete Gamma functions: definitions
+# Foundational layer of the incomplete Gamma chapter (DLMF Chapter 8)
 
-The incomplete Gamma functions on the logarithmic plane and the continued normalized functions
-`P` and `Q`. Their analytic and differential properties are in
-`DLMF.IncompleteGamma.ContinuedProperties`.
+* `DLMF.IncompleteGamma.Basic.Definitions`: the incomplete Gamma functions on the logarithmic
+  plane and the continued normalized functions `P` and `Q` (DLMF 8.2.4), with unfolding lemmas.
+* `DLMF.IncompleteGamma.Basic.IncompleteBeta`: the continued incomplete Beta functions
+  `incompleteBeta` and `regularizedIncompleteBeta` (DLMF §8.17).
+* `DLMF.IncompleteGamma.Basic.TauCetiBridge`: agreement of Tricomi's `γ*`, `P` and `Q` with
+  TauCeti's `Complex.tricomiIncompleteGamma`, `Complex.regularizedGamma` and
+  `Complex.regularizedGammaQ`.
 
-## Main definitions
-
-* `upperIncompleteGammaOnLog`, `lowerIncompleteGammaOnLog`: the incomplete Gamma functions on the
-  logarithmic plane.
-* `regularizedGammaOnLog`, `regularizedIncompleteGammaQOnLog`: the continued `P` and `Q` on the
-  logarithmic plane.
-* `regularizedGamma`, `regularizedIncompleteGammaQ`: the analytically continued `P` and `Q`,
-  DLMF 8.2.4.
-
-The continued incomplete Beta functions `incompleteBeta` and `regularizedIncompleteBeta` (DLMF
-§8.17) are defined in `DLMF.IncompleteGamma.Basic.IncompleteBeta`.
+The lower and upper incomplete Gamma functions on the principal branch are
+`DLMF.Confluent.lowerIncompleteGamma` and `DLMF.Confluent.upperIncompleteGamma`
+(`DLMF.Confluent.Basic.IncompleteGamma`), and Tricomi's `γ*` is
+`DLMF.Statistical.tricomiIncompleteGamma` (`DLMF.Statistical.Basic.IncompleteGamma`).
 -/
-
-public noncomputable section
-
-open Complex DLMF.Statistical DLMF
-open scoped Real Topology Nat
-
-open DLMF.Core
-
-namespace DLMF.Confluent
-
-/-- Upper incomplete Gamma on the logarithmic plane, also at integral a. -/
-@[expose]
-def upperIncompleteGammaOnLog (a w : ℂ) : ℂ :=
-  upperIncompleteGamma a (exp w) - segmentIntegral (fun u => exp (a*u-exp u)) (log (exp w)) w
-
-/-- Lower incomplete Gamma on the logarithmic plane away from its parameter poles. -/
-@[expose]
-def lowerIncompleteGammaOnLog (a w : ℂ) : ℂ :=
-  Gamma a*exp (a*w)*tricomiIncompleteGamma a (exp w)
-
-/-- The analytically continued `P(a, z) = z^a γ*(a, z)` (DLMF 8.2.4, 8.2.7), entire in `a`.
-Away from nonpositive integral `a` it is the quotient `γ(a,z)/Γ(a)`; at `a = -n` and `z ≠ 0` it
-takes the limiting value `1`. -/
-@[expose,
-  dlmf 8.2.E4]
-def regularizedGamma (a z : ℂ) : ℂ :=
-  z^a*tricomiIncompleteGamma a z
-
-/-- Analytically continued Q. -/
-@[expose,
-  dlmf 8.2.E4]
-def regularizedIncompleteGammaQ (a z : ℂ) : ℂ :=
-  1-regularizedGamma a z
-
-/-- Continued P on the logarithmic plane. -/
-@[expose]
-def regularizedGammaOnLog (a w : ℂ) : ℂ :=
-  exp (a*w)*tricomiIncompleteGamma a (exp w)
-
-/-- Continued Q on the logarithmic plane. -/
-@[expose]
-def regularizedIncompleteGammaQOnLog (a w : ℂ) : ℂ :=
-  1-regularizedGammaOnLog a w
-
-end DLMF.Confluent

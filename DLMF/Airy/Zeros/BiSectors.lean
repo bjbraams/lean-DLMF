@@ -5,11 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Basic.Properties
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-public import Mathlib.Analysis.Calculus.Deriv.Star
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Airy.Basic.Properties
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Sectors containing the nonreal zeros of Bi and its derivative

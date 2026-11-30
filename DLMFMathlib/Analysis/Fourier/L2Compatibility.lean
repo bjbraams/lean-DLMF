@@ -6,8 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Fourier.LpSpace
-public import DLMFMathlib.Analysis.Fourier.Pairing
-public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import DLMFMathlib.Analysis.Fourier.Pairing
 
 /-!
 # Compatibility of the integral and Hilbert-space Fourier transforms
@@ -27,7 +26,7 @@ Mathlib's `ae_eq_of_integral_contDiff_smul_eq`. The pairing then specializes
 * `integral_fourier_mul_conj_eq`: Parseval's pairing for Fourier integrals on `L¹ ∩ L²`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory FourierTransform
 open scoped FourierTransform SchwartzMap ComplexConjugate ContDiff

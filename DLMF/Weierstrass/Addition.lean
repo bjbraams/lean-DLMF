@@ -3,7 +3,7 @@ Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
-module
+module -- shake: keep-all
 
 public import DLMF.Weierstrass.Addition.AdditionAndDuplication
 public import DLMF.Weierstrass.Addition.MultiplicationAndHomogeneity
@@ -17,8 +17,9 @@ functions `℘`, `ζ` and `σ`.
 ## Main definitions
 
 * `divisionPoint`: the `n²` shifts `2jω₁/n + 2ℓω₃/n`, `0 ≤ j, ℓ < n`.
-* `nTupleConst`: the constant `A_n` of DLMF 23.10.13, by the corrected DLMF 23.10.14.
-* `nTupleG`: `G = ∏_{n≥1} (1 - q^{2n})` (DLMF 23.10.16).
+* `sigmaMultiplicationConstant`: the constant `A_n` of DLMF 23.10.13, by the corrected
+  DLMF 23.10.14.
+* `nomeProductG`: `G = ∏_{n≥1} (1 - q^{2n})` (DLMF 23.10.16).
 
 ## Main results
 
@@ -30,7 +31,7 @@ functions `℘`, `ζ` and `σ`.
 * `weierstrassP_nsmul`, `weierstrassZeta_nsmul`, `weierstrassSigma_nsmul`: `n`-tuple
   formulas, DLMF 23.10.11–23.10.13, with the stronger primed forms for all `n ≥ 1` (and, for
   `ζ` and `σ`, all `n` and `z`).
-* `nTupleConst_eq`: the corrected DLMF 23.10.15.
+* `sigmaMultiplicationConstant_eq`: the corrected DLMF 23.10.15.
 * `weierstrassP_scale`, `weierstrassZeta_scale`, `weierstrassSigma_scale`: homogeneity,
   DLMF 23.10.17–23.10.19.
 

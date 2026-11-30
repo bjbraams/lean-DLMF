@@ -5,25 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-public import Mathlib.Analysis.Asymptotics.Defs
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
 import DLMFMathlib.Analysis.Asymptotics.LaplaceAbsoluteMajorants
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import DLMFMathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Topology.Separation.Hausdorff
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 
 /-!
 # Laplace asymptotics at finitely many separated quadratic minima
 
-Olver, *Asymptotics and Special Functions*, Chapter 3, §7.1, p. 80,
-synopsis O-3.06. Only local quadratic equivalents and amplitude continuity are
+Olver, *Asymptotics and Special Functions*, Chapter 3, §7.1, p. 80.
+Only local quadratic equivalents and amplitude continuity are
 required near the minima; the remaining domain may be unbounded and improper.
 A complex-sector phase-gap estimate makes every outer contribution smaller than every
 real power of the argument norm, for arbitrary measures and complex normed targets.
@@ -34,7 +26,7 @@ The finite-minima sector theorem permits an empty index type and arbitrary compl
 amplitudes; its positive-real restriction gives the square-root-normalized real theorem.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory Asymptotics
 open scoped Topology
@@ -584,10 +576,10 @@ theorem tendsto_cpow_half_smul_integral_cexp_of_finite_minima {ι E : Type*} [Fi
 
 open Complex in
 /-- Each isolated quadratic global minimum contributes its own Gaussian leading term.
-Olver, Chapter 3, §7.1, synopsis O-3.06. A single absolutely convergent Laplace
+Olver, Chapter 3, §7.1. A single absolutely convergent Laplace
 integral controls all distant tails. The domain can have finite or infinite endpoints. -/
 theorem tendsto_sqrt_mul_integral_exp_of_finite_minima {ι : Type*} [Fintype ι]
-    [Nonempty ι] {S : Set ℝ} (hS : MeasurableSet S) {p : ℝ → ℝ} {q : ℝ → ℂ}
+    {S : Set ℝ} (hS : MeasurableSet S) {p : ℝ → ℝ} {q : ℝ → ℂ}
     (hp : AEStronglyMeasurable p (volume.restrict S))
     (t : ι → ℝ) (ht : Function.Injective t) (hinterior : ∀ i, S ∈ 𝓝 (t i))
     (c : ι → ℝ) (hc : ∀ i, 0 < c i) (level x₀ : ℝ)

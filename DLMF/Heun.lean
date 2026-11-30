@@ -8,6 +8,7 @@ module -- shake: keep-all
 public import DLMF.Heun.Basic
 public import DLMF.Heun.Basic.Equation
 public import DLMF.Heun.LocalSolutions
+public import DLMF.Heun.LocalSeries
 public import DLMF.Heun.SeriesBoundary
 public import DLMF.Heun.HeunFunctions
 public import DLMF.Heun.PolynomialCriterion

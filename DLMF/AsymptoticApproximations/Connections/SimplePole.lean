@@ -7,15 +7,14 @@ module
 
 public import DLMF.Bessel.Basic.Definitions
 public import DLMFMathlib.Analysis.ODE.CircuitMonodromy
-public import Mathlib.Analysis.Asymptotics.Defs
-public import DLMFMathlib.Analysis.Normed.Field.RelativeErrorQuotient
+import DLMFMathlib.Analysis.Normed.Field.RelativeErrorQuotient
 
 /-!
 # Simple-pole circuit coefficients and their quantitative denominator
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §§4–6,
-pp. 483–491, synopses O-13.02–O-13.03. The recessive solution is the
-actual Frobenius series with Bessel-I normalization. The second solution's
+pp. 483–491. The recessive solution is the
+Frobenius series with Bessel-I normalization. The second solution's
 coefficient is computed from its continued solution matrix.
 -/
 
@@ -30,7 +29,7 @@ Olver, Chapter 13, §4, pp. 483–486. -/
 def potential (ν : ℝ) (ψ : ℂ → ℂ) (z : ℂ) : ℂ :=
   1 / (4 * z) + ((ν : ℂ) ^ 2 - 1) / (4 * z ^ 2) + ψ z / z
 
-/-- The actual normalized recessive Frobenius coefficients.
+/-- The normalized recessive Frobenius coefficients.
 Olver, Chapter 13, §4. For ν≥0 every recurrence denominator is nonzero. -/
 @[expose]
 def coefficient (ν : ℝ) (ψ : ℂ → ℂ) : ℕ → ℂ
@@ -55,17 +54,17 @@ def comparisonRecessive (ν : ℝ) (w : ℂ) : ℂ :=
 def comparisonDominant (ν : ℝ) (w : ℂ) : ℂ :=
   exp (w / 2) * DLMF.Bessel.besselKOnLog ν (w / 2)
 
-/-- The actual relative recessive error. -/
+/-- The relative recessive error. -/
 @[expose]
 def recessiveError (ν : ℝ) (ψ : ℂ → ℂ) (w : ℂ) : ℂ :=
   recessive ν ψ w / comparisonRecessive ν w - 1
 
-/-- The actual relative dominant error of a reference-selected solution. -/
+/-- The relative dominant error of a reference-selected solution. -/
 @[expose]
 def dominantError (ν : ℝ) (S : ℂ → ℂ) (w : ℂ) : ℂ :=
   S w / comparisonDominant ν w - 1
 
-/-- The upper-right entry of the actual continued fundamental matrix is A.
+/-- The upper-right entry of the continued fundamental matrix is A.
 Olver, Chapter 13, §4. Nonzero Wronskian hypotheses are retained by theorems. -/
 @[expose]
 def monodromyCoefficient (ν : ℝ) (ψ S : ℂ → ℂ) (w₀ : ℂ) : ℂ :=

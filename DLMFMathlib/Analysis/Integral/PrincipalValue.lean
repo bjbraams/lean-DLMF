@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Cauchy principal values by symmetric excision
@@ -37,7 +39,7 @@ the asymmetry limit does not require a countably generated parameter filter.
   asymmetric excision with an integrable infinite upper tail.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

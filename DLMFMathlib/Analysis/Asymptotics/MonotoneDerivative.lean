@@ -5,7 +5,6 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -17,7 +16,7 @@ Chapter 1, Theorem 4.1, p. 9. Real asymptotic equivalents require a regularity
 condition on the derivative before differentiation is valid.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology Asymptotics Real

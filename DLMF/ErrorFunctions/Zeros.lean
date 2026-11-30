@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.ZeroClassification
+public import DLMF.ErrorFunctions.Basic.Functions
+import DLMF.ErrorFunctions.ZeroClassification
+import DLMF.Core.ZeroCounting
+import DLMF.ErrorFunctions.Relations
+import DLMF.ErrorFunctions.Basic.Properties
 
 /-!
 # Zeros of the error functions and Fresnel integrals (DLMF §7.13)
@@ -63,8 +67,7 @@ def errorFunctionZero (complement : Bool) (k : ℕ) : ℂ :=
 def fresnelFunctionZero (sine : Bool) (k : ℕ) : ℂ :=
   orderedZero (if sine then fresnelS else fresnelC) {z : ℂ | 0 < arg z ∧ arg z < π/4} k
 
-/-- Identity under the stated parameter and domain assumptions: `erf 0=0 ∧ deriv erf 0=2/Real.sqrt
-π`. -/
+/-- `erf 0 = 0` and `erf'(0) = 2/√π`, so `0` is a simple zero of `erf`. -/
 theorem erf_zero_simple  :
     erf 0=0 ∧ deriv erf 0=2/Real.sqrt π := by
   refine ⟨erf_zero, ?_⟩
@@ -97,7 +100,11 @@ theorem fresnel_zero_orders  :
   · rw [hS2]; simp
   · rw [iteratedDeriv_succ, hS2, hd3.deriv]; simp
 
-/-- The stated relation follows from the given hypotheses: `let f`. -/
+/-- The `k`-th zero (`k ≥ 1`) of `erf` in the open first quadrant, or for `complement = true` of
+`erfc` in `π/2 < ph z < 3π/4`, lies in that region, is a zero, and exactly `k - 1` zeros of the
+function in that region have smaller modulus (DLMF §7.13(ii)). This asserts in particular that
+those zeros have distinct moduli, which DLMF does not state; `errorFunctionZero_spec_iff` makes
+the equivalence explicit. -/
 theorem errorFunctionZero_spec (complement : Bool) {k : ℕ} (hk : 1 ≤ k) :
     let f := if complement then erfc else erf
     let S := if complement then {z : ℂ | π/2 < arg z ∧ arg z < 3*π/4}
@@ -125,8 +132,8 @@ theorem errorFunctionZero_spec_iff (complement : Bool) :
       (Core.finite_zeros_lt ZeroClassification.differentiable_erfc (x := 0)
           (by simp [erfc, erf_zero]) _)
 
-/-- Identity under the stated parameter and domain assumptions: `StrictMonoOn (fun k =>
-‖errorFunctionZero complement k‖) (Ici 1)`. -/
+/-- The moduli `|zₖ|` of the enumerated zeros of `erf` (resp. `erfc`) increase strictly in `k ≥ 1`.
+-/
 theorem errorFunctionZero_ordered (complement : Bool) :
     StrictMonoOn (fun k => ‖errorFunctionZero complement k‖) (Ici 1) := by
   cases complement
@@ -139,8 +146,9 @@ theorem errorFunctionZero_ordered (complement : Bool) :
           (by simp [erfc, erf_zero]) _)
       (fun k hk => errorFunctionZero_spec true hk)
 
-/-- Estimate under the stated parameter and domain assumptions: `erf z=0 ↔ z=0 ∨ ∃ k : ℕ, 1 ≤ k ∧
-let u`. -/
+/-- The zeros of `erf` are `0` and the points `±zₖ`, `±z̄ₖ` (`k ≥ 1`), where `zₖ` are the zeros in
+the
+first quadrant (DLMF §7.13(ii)). -/
 theorem erf_zero_classification (z : ℂ) :
     erf z=0 ↔ z=0 ∨ ∃ k : ℕ, 1 ≤ k ∧ let u := errorFunctionZero false k; z=u ∨ z = -u ∨ z=star u ∨
         z = -star u := by
@@ -170,10 +178,10 @@ theorem erf_zero_classification (z : ℂ) :
       exact ZeroClassification.erf_ofReal_ne_zero hre (hz' ▸ h0)
     rcases hre.lt_or_gt with hr | hr <;> rcases him.lt_or_gt with hi | hi
     · obtain ⟨k, hk, hkz⟩ := henum (-z) ⟨by simp; linarith, by simp; linarith⟩
-        (by rw [erf_negative, h0, neg_zero])
+        (by rw [erf_neg, h0, neg_zero])
       exact ⟨k, hk, Or.inr (Or.inl (by rw [← hkz, neg_neg]))⟩
     · obtain ⟨k, hk, hkz⟩ := henum (-star z) ⟨by simp; linarith, by simp; linarith⟩
-        (by rw [erf_negative, hconj, h0, star_zero, neg_zero])
+        (by rw [erf_neg, hconj, h0, star_zero, neg_zero])
       exact ⟨k, hk, Or.inr (Or.inr (Or.inr (by rw [← hkz, star_neg, star_star, neg_neg])))⟩
     · obtain ⟨k, hk, hkz⟩ := henum (star z) ⟨by simp; linarith, by simp; linarith⟩
         (by rw [hconj, h0, star_zero])
@@ -185,12 +193,12 @@ theorem erf_zero_classification (z : ℂ) :
     have hu0 : erf (errorFunctionZero false k) = 0 := (hspec k hk).2.1
     rcases h with rfl | rfl | rfl | rfl
     · exact hu0
-    · rw [erf_negative, hu0, neg_zero]
+    · rw [erf_neg, hu0, neg_zero]
     · rw [hconj, hu0, star_zero]
-    · rw [erf_negative, hconj, hu0, star_zero, neg_zero]
+    · rw [erf_neg, hconj, hu0, star_zero, neg_zero]
 
-/-- Estimate under the stated parameter and domain assumptions: `erfc z=0 ↔ ∃ k : ℕ, 1 ≤ k ∧
-(z=errorFunctionZero true k ∨ z=star (errorFunctionZero true k))`. -/
+/-- The zeros of `erfc` are the points `zₖ` and `z̄ₖ` (`k ≥ 1`), with `zₖ` the zeros in
+`π/2 < ph z < 3π/4` (DLMF §7.13(ii)). -/
 theorem erfc_zero_classification (z : ℂ) :
     erfc z=0 ↔ ∃ k : ℕ, 1 ≤ k ∧
         (z=errorFunctionZero true k ∨ z=star (errorFunctionZero true k)) := by
@@ -214,8 +222,8 @@ theorem erfc_zero_classification (z : ℂ) :
     · rw [h, hconj]
       exact (congrArg star (hspec k hk).2.1).trans (star_zero _)
 
-/-- Estimate under the stated parameter and domain assumptions: `faddeevaW z=0 ↔ ∃ k : ℕ, 1 ≤ k ∧
-(z=I*errorFunctionZero true k ∨ z=I*star (errorFunctionZero true k))`. -/
+/-- The zeros of the Faddeeva function `w` are `i zₖ` and `i z̄ₖ` (`k ≥ 1`), with `zₖ` the zeros of
+`erfc` in `π/2 < ph z < 3π/4`, since `w(z) = e^{-z²} erfc(-iz)` (DLMF §7.13(ii)). -/
 theorem faddeevaW_zero_classification (z : ℂ) :
     faddeevaW z=0 ↔ ∃ k : ℕ, 1 ≤ k ∧
         (z=I*errorFunctionZero true k ∨ z=I*star (errorFunctionZero true k)) := by
@@ -227,7 +235,10 @@ theorem faddeevaW_zero_classification (z : ℂ) :
     erfc_zero_classification]
   simp only [hI]
 
-/-- The stated relation follows from the given hypotheses: `let f`. -/
+/-- The `k`-th zero (`k ≥ 1`) of `C` (or of `S` for `sine = true`) in the sector `0 < ph z < π/4`
+lies in that sector, is a zero, and exactly `k - 1` zeros there have smaller modulus
+(DLMF §7.13(iii)). Like `errorFunctionZero_spec` this asserts distinct moduli, which DLMF does
+not state. -/
 theorem fresnelFunctionZero_spec (sine : Bool) {k : ℕ} (hk : 1 ≤ k) :
     let f := if sine then fresnelS else fresnelC; 0 < arg (fresnelFunctionZero sine k) ∧
         arg (fresnelFunctionZero sine k) < π/4 ∧ f (fresnelFunctionZero sine k)=0 ∧
@@ -235,8 +246,8 @@ theorem fresnelFunctionZero_spec (sine : Bool) {k : ℕ} (hk : 1 ≤ k) :
         ℂ).ncard=k-1 := by
   sorry
 
-/-- Identity under the stated parameter and domain assumptions: `StrictMonoOn (fun k =>
-‖fresnelFunctionZero sine k‖) (Ici 1)`. -/
+/-- The moduli of the enumerated zeros of `C` (resp. `S`) in `0 < ph z < π/4` increase strictly in
+`k ≥ 1`. -/
 theorem fresnelFunctionZero_ordered (sine : Bool) :
     StrictMonoOn (fun k => ‖fresnelFunctionZero sine k‖) (Ici 1) := by
   obtain ⟨-, hC1, -, -, -, hS3⟩ := fresnel_zero_orders
@@ -273,8 +284,8 @@ theorem fresnelFunctionZero_ordered (sine : Bool) :
       (Core.finite_zeros_lt (fun z => (hasDerivAt_fresnelS_complex z).differentiableAt) hx _)
       (fun k hk => hconv true k hk)
 
-/-- Estimate under the stated parameter and domain assumptions: `(if sine then fresnelS z
-else fresnelC z)=0 ↔ z=0 ∨ ∃ k : ℕ, 1 ≤ k ∧ let u`. -/
+/-- The zeros of `C` (resp. `S`) are `0` and the eight images `±u, ±ū, ±iu, ±iū` of each zero `u` in
+the sector `0 < ph z < π/4` (DLMF §7.13(iii)). -/
 theorem fresnel_zero_classification (sine : Bool) (z : ℂ) :
     (if sine then fresnelS z else fresnelC z)=0 ↔ z=0 ∨ ∃ k : ℕ, 1 ≤ k ∧
         let u := fresnelFunctionZero sine k; z=u ∨ z = -u ∨ z=star u ∨ z = -star u ∨ z=I*u ∨ z =

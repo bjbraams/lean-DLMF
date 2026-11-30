@@ -5,14 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
-public import DLMF.Theta.Basic.Series
-public import DLMFMathlib.Analysis.Analytic.OfScalarsUnique
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Theta.Basic.Series
+import DLMFMathlib.Analysis.Analytic.OfScalarsUnique
 public import DLMFMathlib.RingTheory.PowerSeriesEvaluation
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
-public import Mathlib.RingTheory.PowerSeries.Expand
+public import DLMF.Theta.Basic.Definitions
+import Mathlib.RingTheory.PowerSeries.Expand
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Jacobi's identity and Ramanujan's congruences modulo 5 and 7 (DLMF §27.14(v))
@@ -27,8 +29,8 @@ congruences `p(5m + 4) ≡ 0 (mod 5)` and `p(7m + 5) ≡ 0 (mod 7)`, the classic
 
 ## Main results
 
-* `DLMF.Theta.hasSum_jacobiThetaOneDerivNullTau`: `θ₁'(0|τ) = 2∑ (-1)ⁿ (2n+1) q^{(n+1/2)²}`.
-* `DLMF.Theta.hasSum_eulerFunction_pow_three`: Jacobi's identity in the unit disc.
+* `DLMF.NumberTheory.hasSum_jacobiThetaOneDerivNullTau`: `θ₁'(0|τ) = 2∑ (-1)ⁿ (2n+1) q^{(n+1/2)²}`.
+* `DLMF.NumberTheory.hasSum_eulerFunction_pow_three`: Jacobi's identity in the unit disc.
 * `DLMF.NumberTheory.RamanujanCongruences.hasSumAt_pentagonalSeries`: the series
   `∏ (1 - Xᵐ) ∈ ℤ⟦X⟧` converges to Euler's function in the unit disc.
 * `DLMF.NumberTheory.RamanujanCongruences.pentagonalSeries_pow_three`: Jacobi's identity in
@@ -37,8 +39,8 @@ congruences `p(5m + 4) ≡ 0 (mod 5)` and `p(7m + 5) ≡ 0 (mod 7)`, the classic
   of a congruence `ℓ ∣ p(ℓm + r)` to the coefficients of `∏ (1 - Xᵐ)^{ℓ-1}`.
 * `DLMF.NumberTheory.RamanujanCongruences.five_dvd_card_partition`,
   `DLMF.NumberTheory.RamanujanCongruences.seven_dvd_card_partition`: Ramanujan's congruences
-  modulo 5 and 7, used for `DLMF.Partitions.ramanujan_mod_five` and
-  `DLMF.Partitions.ramanujan_mod_seven`.
+  modulo 5 and 7, used for `DLMF.NumberTheory.ramanujan_mod_five` and
+  `DLMF.NumberTheory.ramanujan_mod_seven`.
 -/
 
 public section
@@ -46,7 +48,9 @@ public section
 open Complex Filter Topology DLMF.Elliptic
 open scoped Real
 
-namespace DLMF.Theta
+namespace DLMF.NumberTheory
+
+open DLMF.Theta
 
 /-- The complex sine is bounded in norm by the exponential norm majorant. -/
 private lemma norm_sin_le_exp_norm (w : ℂ) : ‖sin w‖ ≤ Real.exp ‖w‖ := by
@@ -190,7 +194,7 @@ theorem hasSum_eulerFunction_pow_three {x : ℂ} (hx : ‖x‖ < 1) :
       simp [this]
   · exact hasSum_eulerFunction_pow_three_of_ne_zero hx0 hx
 
-end DLMF.Theta
+end DLMF.NumberTheory
 
 namespace DLMF.NumberTheory.RamanujanCongruences
 
@@ -258,7 +262,7 @@ theorem pentagonalSeries_pow_three : pentagonalSeries ℤ ^ 3 = jacobiCubeSeries
     (fun x hx ↦ by
       simpa [PowerSeries.hasSumAt_int_iff] using (hasSumAt_pentagonalSeries hx).pow 3)
     (fun x hx ↦ by
-      have h := DLMF.Theta.hasSum_eulerFunction_pow_three hx
+      have h := DLMF.NumberTheory.hasSum_eulerFunction_pow_three hx
       rw [← tri_strictMono.injective.hasSum_iff]
       · convert h using 1
         funext n

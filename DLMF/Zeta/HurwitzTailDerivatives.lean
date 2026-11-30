@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Basic.Hurwitz
-public import DLMF.Hypergeometric.Basic.PochhammerDerivatives
+import DLMF.Hypergeometric.Basic.PochhammerDerivatives
 
 /-!
 # Order derivatives of the Hurwitz Euler–Maclaurin tail
@@ -14,6 +14,12 @@ public import DLMF.Hypergeometric.Basic.PochhammerDerivatives
 At the orders `-1` and `-2`, every correction term beyond the first has a vanishing
 Pochhammer factor. Its order derivative is given by the surviving simple-root factor.
 These finite identities provide the explicit terms in DLMF 25.11.44 and 25.11.45.
+
+## Main results
+
+* `hasDerivAt_tail_neg_one`, `hasDerivAt_tail_neg_two`: the order derivative of the finite
+  Euler–Maclaurin tail at `s = -1` and `s = -2`.
+* `deriv_neg_one`, `deriv_neg_two`: the explicit derivatives.
 -/
 
 public noncomputable section

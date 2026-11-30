@@ -5,9 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Asymptotics
-public import DLMF.Confluent.Relations
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
 public import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
+public import DLMF.Confluent.Basic.ErrorFunctions
+public import DLMF.Confluent.Basic.IncompleteGamma
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.Asymptotics.LargeArgument
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Confluent.Recurrence.Contiguous
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Confluent.Regularized
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
 
 /-!
 # Incomplete Gamma functions (Temme §7.3.7; DLMF §§8.2–8.11)
@@ -223,9 +236,9 @@ theorem upperIncompleteGamma_one_half_sq {x : ℝ} (hx : 0 < x) :
 theorem hasAsymptoticExpansion_upperIncompleteGamma (a : ℂ) :
     HasAsymptoticExpansion atTop (fun (k : ℕ) (x : ℝ) => exp (-(x : ℂ)) * (x : ℂ) ^ (a - 1 - k))
       (fun k => (-1) ^ k * pochhammer (1 - a) k) (fun x : ℝ => upperIncompleteGamma a x) := by
-  refine (((hasAsymptoticExpansion_kummerU (1 - a) (1 - a)).mul_left
+  refine (((hasAsymptoticExpansion_kummerU (1 - a) (1 - a)).smul_left
     (fun x : ℝ => exp (-(x : ℂ)))).congr_scale fun k => Eventually.of_forall fun x => ?_
-    ).congr_coeff ?_ |>.congr' (Eventually.of_forall fun x => ?_)
+    ).congr_coeff (congrFun ?_) |>.congr' (Eventually.of_forall fun x => ?_)
   · simp only
     ring_nf
   · funext k
@@ -246,7 +259,7 @@ theorem hasAsymptoticExpansion_erfc :
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have h := ((hasAsymptoticExpansion_upperIncompleteGamma (1 / 2)).comp_tendsto hsq).const_smul
     (1 / (Real.sqrt π : ℂ))
-  refine ((h.congr' ?_).congr_scale fun k => ?_).congr_coeff ?_
+  refine ((h.congr' ?_).congr_scale fun k => ?_).congr_coeff (congrFun ?_)
   · filter_upwards [eventually_gt_atTop 0] with x hx
     simp only [Pi.smul_apply, Function.comp_apply, smul_eq_mul]
     push_cast

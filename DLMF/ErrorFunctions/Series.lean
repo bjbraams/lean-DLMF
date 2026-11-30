@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.SphericalSeriesTools
-public import DLMF.ErrorFunctions.Relations
+public import DLMF.ErrorFunctions.Basic.Functions
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Bessel.SphericalSeriesTools
+import DLMF.ErrorFunctions.Relations
+import DLMF.ErrorFunctions.Basic.Properties
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Power series and series of spherical Bessel functions (DLMF §7.6)
@@ -39,8 +47,7 @@ open DLMF.Core
 
 namespace DLMF.Confluent
 
-/-- The series with terms `(fun n : ℕ => 2/Real.sqrt π*(-1 : ℂ)^n*z^(2*n+1)/((n.factorial :
-ℂ)*(2*n+1)))` converges to `(erf z)`. -/
+/-- The Maclaurin series `erf z = (2/√π) ∑ₙ (-1)ⁿ z^{2n+1}/(n! (2n+1))` (DLMF 7.6.1). -/
 @[dlmf 7.6.E1]
 theorem hasSum_erf_complex (z : ℂ) :
     HasSum (fun n : ℕ =>
@@ -68,8 +75,7 @@ theorem pochhammer_three_half_mul_two_pow (n : ℕ) : pochhammer (3/2) n*(2:ℂ)
     push_cast
     ring
 
-/-- The series with terms `(fun n : ℕ => 2/Real.sqrt π*exp (-z^2)*(2 : ℂ)^n*z^(2*n+1)/oddProduct
-n)` converges to `(erf z)`. -/
+/-- The series `erf z = (2/√π) e^{-z²} ∑ₙ 2ⁿ z^{2n+1}/(1·3···(2n+1))` (DLMF 7.6.2). -/
 @[dlmf 7.6.E2]
 theorem hasSum_erf_scaled (z : ℂ) :
     HasSum (fun n : ℕ => 2/Real.sqrt π*exp (-z^2)*(2 : ℂ)^n*z^(2*n+1)/oddProduct n) (erf z) := by
@@ -112,8 +118,7 @@ theorem Gamma_nat_add_three_half_mul_two_pow (m : ℕ) :
     push_cast
     ring
 
-/-- The series with terms `(fun n : ℕ => (I*z)^n/Gamma ((n : ℂ)/2+1))` converges to `(faddeevaW
-z)`. -/
+/-- The series `w(z) = ∑ₙ (iz)ⁿ/Γ(n/2 + 1)` (DLMF 7.6.3). -/
 @[dlmf 7.6.E3]
 theorem hasSum_faddeevaW (z : ℂ) :
     HasSum (fun n : ℕ => (I*z)^n/Gamma ((n : ℂ)/2+1)) (faddeevaW z) := by
@@ -165,8 +170,7 @@ theorem factorial_le_norm_oddProduct (k : ℕ) : (k ! : ℝ) ≤ ‖oddProduct k
       _ ≤ _ := Nat.le_mul_of_pos_right _ (by omega)
   exact_mod_cast h
 
-/-- The series with terms `(fun n : ℕ => (-1 : ℂ)^n*π^(2*n+if odd then 1 else 0)*z^(4*n+if odd
-then 3 else 1)/oddProduct (2*n+if odd then 1 else 0))` is summable. -/
+/-- The series defining `fresnelAlternateSeries` (DLMF 7.6.5, 7.6.7) converge for every `z`. -/
 theorem fresnelAlternateSeries_summable (odd : Bool) (z : ℂ) :
     Summable (fun n : ℕ =>
         (-1 : ℂ)^n*π^(2*n+if odd then 1 else 0)*z^(4*n+if odd then 3 else 1)/oddProduct
@@ -248,8 +252,8 @@ theorem fresnel_signed_alternate (z : ℂ) {ε : ℝ} (hε : ε = 1 ∨ ε = -1)
   simp only [hK]
   linear_combination (-((1+ε*I)/2*erf ζ))*hK0
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelC z=cos
-(π*z^2/2)*fresnelAlternateSeries false z+sin (π*z^2/2)*fresnelAlternateSeries true z`. -/
+/-- `C(z) = cos(πz²/2) A(z) + sin(πz²/2) B(z)` (DLMF 7.6.5), with the two series of DLMF 7.6.5
+represented by `fresnelAlternateSeries`. -/
 @[dlmf 7.6.E5]
 theorem fresnelC_alternate_series (z : ℂ) :
     fresnelC z=cos (π*z^2/2)*fresnelAlternateSeries false z+sin
@@ -262,8 +266,8 @@ theorem fresnelC_alternate_series (z : ℂ) :
   rw [show (1:ℂ)*I*(π*z^2/2) = (π:ℂ)*z^2/2*I by ring] at h1
   linear_combination h1/2 + h2/2
 
-/-- Identity under the stated parameter and domain assumptions: `fresnelS z = -cos
-(π*z^2/2)*fresnelAlternateSeries true z+sin (π*z^2/2)*fresnelAlternateSeries false z`. -/
+/-- `S(z) = -cos(πz²/2) B(z) + sin(πz²/2) A(z)` (DLMF 7.6.7), with the series `A`, `B` of
+`fresnelAlternateSeries` as in `fresnelC_alternate_series`. -/
 @[dlmf 7.6.E7]
 theorem fresnelS_alternate_series (z : ℂ) :
     fresnelS z = -cos (π*z^2/2)*fresnelAlternateSeries true z+sin
@@ -277,8 +281,8 @@ theorem fresnelS_alternate_series (z : ℂ) :
   linear_combination (-I/2)*h1 + (I/2)*h2 + (fresnelS z + (exp ((π:ℂ)*z^2/2*I) +
     exp (-((π:ℂ)*z^2/2)*I))*fresnelAlternateSeries true z/2)*I_sq
 
-/-- The series with terms `(fun n : ℕ => 2*z/Real.sqrt π*(-1 : ℂ)^n*(Bessel.sphericalI (2*n)
-(z^2)-Bessel.sphericalI (2*n+1) (z^2)))` converges to `(erf z)`. -/
+/-- The expansion `erf z = (2z/√π) ∑ₙ (-1)ⁿ (i⁽¹⁾_{2n}(z²) - i⁽¹⁾_{2n+1}(z²))` in modified spherical
+Bessel functions (DLMF 7.6.8). -/
 @[dlmf 7.6.E8]
 theorem erf_spherical_series (z : ℂ) :
     HasSum (fun n : ℕ =>
@@ -583,9 +587,8 @@ theorem ErfChebyshev.hasSum (z b : ℂ) :
     simp only [h0, mul_zero, zero_mul, erf_zero]
     exact hasSum_zero
 
-/-- The series with terms `(fun n : ℕ => 2*z/Real.sqrt π*exp ((1/2-(a :
-ℂ)^2)*z^2)*(Polynomial.Chebyshev.T ℝ (2*n+1 : ℤ)).eval a*Bessel.sphericalI n (z^2/2))` converges to
-`(erf (a*z))`. -/
+/-- The expansion `erf(az) = (2z/√π) e^{(1/2 - a²)z²} ∑ₙ T_{2n+1}(a) i⁽¹⁾ₙ(z²/2)` with Chebyshev
+polynomials `T` and modified spherical Bessel functions, for real `a` (DLMF 7.6.9). -/
 @[dlmf 7.6.E9]
 theorem erf_chebyshev_spherical_series {a : ℝ} (z : ℂ) :
     HasSum (fun n : ℕ =>
@@ -599,8 +602,7 @@ theorem erf_chebyshev_spherical_series {a : ℝ} (z : ℂ) :
     rfl
   simpa only [hT] using ErfChebyshev.hasSum z a
 
-/-- The series with terms `(fun n : ℕ => z*Bessel.sphericalJ (2*n+0) (π*z^2/2))` converges to
-`(fresnelC z)`. -/
+/-- The expansion `C(z) = z ∑ₙ j_{2n}(πz²/2)` in spherical Bessel functions (DLMF 7.6.10). -/
 @[dlmf 7.6.E10]
 theorem fresnelC_spherical_series (z : ℂ) :
     HasSum (fun n : ℕ => z*Bessel.sphericalJ (2*n+0) (π*z^2/2)) (fresnelC z) := by
@@ -634,8 +636,7 @@ theorem fresnelC_spherical_series (z : ℂ) :
   convert key using 3 with n
   · rw [hp]; congr 1; ring
 
-/-- The series with terms `(fun n : ℕ => z*Bessel.sphericalJ (2*n+1) (π*z^2/2))` converges to
-`(fresnelS z)`. -/
+/-- The expansion `S(z) = z ∑ₙ j_{2n+1}(πz²/2)` in spherical Bessel functions (DLMF 7.6.11). -/
 @[dlmf 7.6.E11]
 theorem fresnelS_spherical_series (z : ℂ) :
     HasSum (fun n : ℕ => z*Bessel.sphericalJ (2*n+1) (π*z^2/2)) (fresnelS z) := by

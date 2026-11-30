@@ -5,9 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.BasicProperties.IntegerParametersAndLimits
-public import Carlson.TwoVariable.R.ElementaryValues
-public import DLMFMathlib.Analysis.Complex.ParameterContinuity
+public import DLMF.Confluent.Basic.Tricomi
+public import DLMFMathlib.Analysis.ODE.Wronskian
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import Carlson.TwoVariable.R.ElementaryValues
+import DLMFMathlib.Analysis.Complex.ParameterContinuity
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Confluent.Regularized
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 
 /-!
 # Wronskians and connection formulas for Kummer and Tricomi functions
@@ -197,10 +204,6 @@ theorem tendsto_deriv_kummerU (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     eventually_nhdsWithin_of_forall fun c hc => differentiableOn_kummerU_of_mem a hc
   exact ((tendstoLocallyUniformlyOn_kummerU a b).deriv hd isOpen_slitPlane).tendsto_at hz
 
-/-- A nonzero base has nonzero complex powers. -/
-private lemma cpow_ne_zero_of_ne_zero' {z : ℂ} (hz : z ≠ 0) (s : ℂ) : z ^ s ≠ 0 := by
-  rw [cpow_def_of_ne_zero hz]; exact exp_ne_zero _
-
 /-- `Γ(b) Γ(2-b) = (1-b) π / sin(πb)`. -/
 theorem Gamma_mul_Gamma_two_sub (b : ℂ) (hb1 : (1 : ℂ) - b ≠ 0) :
     Gamma b * Gamma (2 - b) = (1 - b) * (π / sin (π * b)) := by
@@ -318,8 +321,9 @@ theorem tendsto_regularizedConfluent_param (A B : ℂ → ℂ) (hA : Continuous 
     (f := fun c => (A c, B c, z)) (by fun_prop)
   exact (h.continuousAt.tendsto).mono_left hl
 
-/-- Identity under the stated parameter and domain assumptions:
-`ODE.wronskian (kummerM a b) (fun w => w ^ (1 - b) * kummerM (a - b + 1) (2 - b) w) z ≠ 0`. -/
+/-- For noninteger `b` and `z` in the slit plane, the Wronskian of `M(a,b,·)` and
+`z^{1-b} M(a-b+1, 2-b, ·)` does not vanish, so they are independent solutions of Kummer's
+equation (DLMF 13.2.26). The value of this Wronskian is `wronskian_regularizedHGFun`. -/
 @[dlmf 13.2.E26]
 theorem wronskian_kummerM_pair {a b z : ℂ} (hb : ∀ n : ℤ, b ≠ n)
     (hz : z ∈ slitPlane) :
@@ -327,12 +331,11 @@ theorem wronskian_kummerM_pair {a b z : ℂ} (hb : ∀ n : ℤ, b ≠ n)
       (fun w => w ^ (1 - b) * kummerM (a - b + 1) (2 - b) w) z ≠ 0 := by
   rw [wronskian_kummer_pair a b hb hz]
   have hb1 : (1 : ℂ) - b ≠ 0 := fun h => hb 1 (by push_cast; linear_combination -h)
-  exact mul_ne_zero (mul_ne_zero hb1 (cpow_ne_zero_of_ne_zero' (slitPlane_ne_zero hz) _))
+  exact mul_ne_zero (mul_ne_zero hb1 (cpow_ne_zero_iff.mpr (Or.inl (slitPlane_ne_zero hz))))
     (exp_ne_zero _)
 
-/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (regularizedHGFun {a}
-{b}) (fun w => w ^ (1 - b) * regularizedHGFun {a - b + 1} {2 - b} w) z = sin (π * b) * z ^
-(-b) * exp z / π`. -/
+/-- `𝒲{𝐌(a,b,z), z^{1-b} 𝐌(a-b+1,2-b,z)} = sin(πb) z^{-b} e^z/π` for noninteger `b` and `z` in the
+slit plane (DLMF 13.2.33). -/
 @[dlmf 13.2.E33]
 theorem wronskian_regularizedHGFun (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane)
     (hb : ∀ n : ℤ, b ≠ n) :
@@ -406,8 +409,7 @@ theorem wronskian_regularizedHGFun_kummerU_all (a b : ℂ) {z : ℂ} (hz : z ∈
   rw [← key]
   exact (wronskian_regularized_kummerU_of_mem a hc hz).symm
 
-/-- Identity under the stated parameter and domain assumptions: `ODE.wronskian (regularizedHGFun {a}
-{b}) (kummerU a b) z = -(z ^ (-b) * exp z) / Gamma a`. -/
+/-- `𝒲{𝐌(a,b,z), U(a,b,z)} = -z^{-b} e^z/Γ(a)` for `z` in the slit plane (DLMF 13.2.34). -/
 @[dlmf 13.2.E34]
 theorem wronskian_regularizedHGFun_kummerU (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane)
     :
@@ -572,9 +574,8 @@ theorem wronskian_shifted_regularized_kummerU_all (a b : ℂ) {z : ℂ} (hz : z 
   rw [← key]
   exact (wronskian_shifted_kummerU_of_mem a hc hz).symm
 
-/-- Identity under the stated parameter and domain assumptions:
-`ODE.wronskian (fun w => w ^ (1 - b) * regularizedHGFun {a - b + 1} {2 - b} w) (kummerU a b) z = -(z
-^ (-b) * exp z) / Gamma (a - b + 1)`. -/
+/-- `𝒲{z^{1-b} 𝐌(a-b+1,2-b,z), U(a,b,z)} = -z^{-b} e^z/Γ(a-b+1)` for `z` in the slit plane
+(DLMF 13.2.36). -/
 @[dlmf 13.2.E36]
 theorem wronskian_shifted_regularized_kummerU (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     ODE.wronskian (fun w => w ^ (1 - b) * regularizedHGFun {a - b + 1} {2 - b} w)
@@ -694,7 +695,7 @@ theorem kummerM_eq_kummerU_jump (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane)
     linear_combination (eq_div_iff hsin).mp h
   have hp := kummerUConnectionOnLog_half_turn a b hz0 true
   have hm := kummerUConnectionOnLog_half_turn a b hz0 false
-  simp only [Bool.false_eq_true, ↓reduceIte, one_mul, neg_one_mul, neg_neg, neg_mul,
+  simp only [Bool.false_eq_true, ↓reduceIte, one_mul, neg_neg, neg_mul,
     ← sub_eq_add_neg] at hp hm
   rw [hp, hm]
   have ht := Carlson.TwoVariable.exp_mul_I_sub_exp_neg_mul_I (π * b)
@@ -720,7 +721,7 @@ theorem kummerU_jump_all (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane) (hbi : ∀
     hbi (2 + k) (by push_cast; linear_combination -hk)
   have hp := kummerUConnectionOnLog_half_turn a b hz0 true
   have hm := kummerUConnectionOnLog_half_turn a b hz0 false
-  simp only [Bool.false_eq_true, ↓reduceIte, one_mul, neg_one_mul, neg_neg, neg_mul,
+  simp only [Bool.false_eq_true, ↓reduceIte, one_mul, neg_neg, neg_mul,
     ← sub_eq_add_neg] at hp hm
   have hphase := exp_weighted_jump (a * π) (b * π)
     (Gamma (1 - b) / Gamma (a - b + 1) * kummerM a b (-z))

@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Asymptotics of Gauss partial sums at one
@@ -15,6 +15,13 @@ Andrews, Askey and Roy, *Special Functions*, Theorem 2.1.4, pp. 63–65.
 These are ordered finite partial sums of the canonical Gauss coefficients.
 The normalized-limit formulation includes vanishing leading coefficients at
 terminating upper parameters. No divergent infinite series is totalized as a limit.
+
+## Main results
+
+* `tendsto_sum_gaussHypergeometricCoeff_div_cpow`: Power growth of the Gauss coefficient partial
+  sums at argument one
+* `tendsto_sum_gaussHypergeometricCoeff_div_log`: Logarithmic growth of the zero-excess Gauss
+  coefficient partial sums
 -/
 
 public section
@@ -25,8 +32,8 @@ open scoped Topology
 namespace DLMF.Hypergeometric
 
 /-- Power growth of the Gauss coefficient partial sums at argument one.
-Andrews–Askey–Roy, *Special Functions*, Theorem 2.1.4, pp. 63–65
-(synopsis AAR-2.1.1–2.1.5). The reciprocal-gamma convention includes terminating
+Andrews–Askey–Roy, *Special Functions*, Theorem 2.1.4, pp. 63–65. The reciprocal-gamma convention
+includes terminating
 upper parameters, where the normalized limit is zero. -/
 theorem tendsto_sum_gaussHypergeometricCoeff_div_cpow {a b c : ℂ}
     (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (hexcess : 0 < (a + b - c).re) :
@@ -37,8 +44,8 @@ theorem tendsto_sum_gaussHypergeometricCoeff_div_cpow {a b c : ℂ}
   sorry
 
 /-- Logarithmic growth of the zero-excess Gauss coefficient partial sums.
-Andrews–Askey–Roy, *Special Functions*, Theorem 2.1.4, pp. 63–65
-(synopsis AAR-2.1.1–2.1.5). The lower parameter is regular, while every upper
+Andrews–Askey–Roy, *Special Functions*, Theorem 2.1.4, pp. 63–65. The lower parameter is regular,
+while every upper
 parameter is permitted through the reciprocal-gamma normalization. -/
 theorem tendsto_sum_gaussHypergeometricCoeff_div_log {a b : ℂ}
     (hc : ∀ k : ℕ, a + b ≠ -(k : ℂ)) :

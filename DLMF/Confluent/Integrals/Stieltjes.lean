@@ -5,7 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Integrals.WhittakerTransforms
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMFMathlib.Analysis.Complex.StieltjesTransform
+public import DLMF.Confluent.Basic.Whittaker
+import DLMF.Confluent.Integrals.Laplace
+import DLMF.Confluent.TricomiLaplace
+import DLMF.Confluent.KummerDecay
+import DLMF.Confluent.Growth
+import DLMF.Confluent.Continuation
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Confluent.Recurrence.Contiguous
+import DLMF.Confluent.BasicProperties.Wronskians
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.Contiguous
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # Gauss and Stieltjes representations of Tricomi's function
@@ -26,8 +43,6 @@ Whittaker's `W` (DLMF §§13.4(ii), 13.16(ii)).
 * `kummerU_stieltjes_regularized`: the Stieltjes representation DLMF 13.4.6 for every
   admissible `n`.
 * `whittakerW_stieltjes`: the Stieltjes representation of `W_{κ,μ}` (DLMF 13.16.6).
-* `differentiableOn_stieltjes_integral`: the Stieltjes transform of an integrable function on
-  the positive half-line is holomorphic on the slit plane.
 
 ## Implementation notes
 
@@ -35,7 +50,8 @@ The Gauss representation is proved for `Re a > 0` from the Laplace integrals, th
 first parameter by Tricomi's contiguous relation in `a` and the matching regularized Gauss
 recurrence. The Stieltjes representations are proved in the right half-plane by Fubini against
 `1/(t+z) = ∫ e^{-(t+z)s} ds` and extended to the slit plane by holomorphy; the general `n`
-case of 13.4.6 follows by the recurrence `KummerIntegrals.kummerU_rel`.
+case of 13.4.6 follows by the recurrence `KummerIntegrals.kummerU_rel`. Holomorphy of the
+Stieltjes transform is `Complex.differentiableOn_stieltjes_integral` (DLMFMathlib).
 -/
 
 public section
@@ -239,9 +255,8 @@ lemma kummerU_gauss_aux {a b c z : ℂ} (hc : 0 < c.re) (hz : 0 < z.re) :
   obtain ⟨N, hN⟩ := exists_nat_gt (-a.re)
   exact hshift N a b c (by linarith) hc
 
-/-- Identity under the stated parameter and domain assumptions: `kummerU a b z = z ^ (c - a) * ∫ t
-: ℝ in Set.Ioi 0, exp (-z * t) * (t : ℂ) ^ (c - 1) *
-DLMF.Hypergeometric.regularizedGaussHypergeometric a (a - b + 1) c (-(t : ℂ))`. -/
+/-- The integral of `U` against Gauss's function (DLMF 13.4.8), for `Re c > 0` and `Re z > 0`:
+`U(a,b,z) = z^{c-a} ∫₀^∞ e^{-zt} t^{c-1} 𝐅(a, a-b+1; c; -t) dt`, with the regularized `₂F₁`. -/
 @[dlmf 13.4.E8]
 theorem kummerU_gauss {a b c z : ℂ} (ha : 0 < c.re) (hz : 0 < z.re) :
     kummerU a b z =
@@ -251,9 +266,8 @@ theorem kummerU_gauss {a b c z : ℂ} (ha : 0 < c.re) (hz : 0 < z.re) :
             DLMF.Hypergeometric.regularizedGaussHypergeometric a (a - b + 1) c (-(t : ℂ)) :=
   (kummerU_gauss_aux ha hz).2
 
-/-- Identity under the stated parameter and domain assumptions: `whittakerW κ μ z = exp (-z / 2) *
-z ^ (κ + c) * ∫ t : ℝ in Set.Ioi 0, exp (-z * t) * (t : ℂ) ^ (c - 1) *
-DLMF.Hypergeometric.regularizedGaussHypergeometric (1 / 2 + μ - κ) (1 / 2 - μ - κ) c (-(t : ℂ))`. -/
+/-- The integral of `W` against Gauss's function (DLMF 13.16.9), for `Re c > 0` and `Re z > 0`:
+`W_{κ,μ}(z) = e^{-z/2} z^{κ+c} ∫₀^∞ e^{-zt} t^{c-1} 𝐅(1/2+μ-κ, 1/2-μ-κ; c; -t) dt`. -/
 @[dlmf 13.16.E9]
 theorem whittakerW_gauss {κ μ c z : ℂ} (hc : 0 < c.re) (hz : 0 < z.re) :
     whittakerW κ μ z =
@@ -268,71 +282,6 @@ theorem whittakerW_gauss {κ μ c z : ℂ} (hc : 0 < c.re) (hz : 0 < z.re) :
   have hp : z ^ (1 / 2 + μ) * z ^ (c - (1 / 2 + μ - κ)) = z ^ (κ + c) := by
     rw [← cpow_add _ _ hz0]; ring_nf
   rw [← hp]; ring
-
-/-- Points of the slit plane stay uniformly away from the closed negative ray. -/
-theorem exists_forall_le_norm_add_of_mem_slitPlane {z₀ : ℂ} (hz₀ : z₀ ∈ slitPlane) :
-    ∃ δ > 0, ∀ t : ℝ, 0 ≤ t → ∀ z ∈ Metric.ball z₀ δ, δ ≤ ‖(t : ℂ) + z‖ := by
-  have hd : ∃ d > 0, ∀ t : ℝ, 0 ≤ t → d ≤ ‖(t : ℂ) + z₀‖ := by
-    by_cases hre : 0 < z₀.re
-    · refine ⟨z₀.re, hre, fun t ht => ?_⟩
-      calc z₀.re ≤ ((t : ℂ) + z₀).re := by simp; linarith
-        _ ≤ _ := re_le_norm _
-    · have him : z₀.im ≠ 0 := by
-        rcases mem_slitPlane_iff.mp hz₀ with h | h
-        · exact absurd h hre
-        · exact h
-      refine ⟨|z₀.im|, abs_pos.mpr him, fun t _ => ?_⟩
-      calc |z₀.im| = |((t : ℂ) + z₀).im| := by simp
-        _ ≤ _ := abs_im_le_norm _
-  obtain ⟨d, hd0, hd⟩ := hd
-  refine ⟨d / 2, by linarith, fun t ht z hz => ?_⟩
-  rw [Metric.mem_ball, dist_eq_norm] at hz
-  have h1 := hd t ht
-  have h2 : ‖(t : ℂ) + z₀‖ ≤ ‖(t : ℂ) + z‖ + ‖z - z₀‖ := by
-    calc ‖(t : ℂ) + z₀‖ = ‖((t : ℂ) + z) - (z - z₀)‖ := by ring_nf
-      _ ≤ _ := norm_sub_le _ _
-  linarith
-
-/-- The Stieltjes transform of an integrable function on the positive half-line is
-holomorphic on the slit plane. -/
-theorem differentiableOn_stieltjes_integral {g : ℝ → ℂ} (hg : IntegrableOn g (Ioi 0)) :
-    DifferentiableOn ℂ (fun z => ∫ t : ℝ in Ioi 0, g t / ((t : ℂ) + z)) slitPlane := by
-  intro z₀ hz₀
-  obtain ⟨δ, hδ, hδb⟩ := exists_forall_le_norm_add_of_mem_slitPlane hz₀
-  have hpos : ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))), 0 ≤ t := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht using le_of_lt ht
-  have hne : ∀ t : ℝ, 0 ≤ t → ∀ z ∈ Metric.ball z₀ δ, (t : ℂ) + z ≠ 0 := fun t ht z hz h => by
-    have := hδb t ht z hz; rw [h, norm_zero] at this; linarith
-  have hmeas : ∀ z : ℂ, AEStronglyMeasurable (fun t : ℝ => g t / ((t : ℂ) + z))
-      (volume.restrict (Ioi 0)) := fun z =>
-    hg.aestronglyMeasurable.mul (Measurable.aestronglyMeasurable (by fun_prop))
-  have hint : Integrable (fun t : ℝ => g t / ((t : ℂ) + z₀)) (volume.restrict (Ioi 0)) := by
-    refine (hg.norm.const_mul δ⁻¹).mono' (hmeas z₀) ?_
-    filter_upwards [hpos] with t ht
-    rw [norm_div, div_eq_mul_inv, mul_comm]
-    gcongr
-    exact hδb t ht z₀ (Metric.mem_ball_self hδ)
-  have hd := hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (μ := volume.restrict (Ioi 0))
-    (F := fun z (t : ℝ) => g t / ((t : ℂ) + z))
-    (F' := fun z (t : ℝ) => -(g t / ((t : ℂ) + z) ^ 2))
-    (bound := fun t => (δ ^ 2)⁻¹ * ‖g t‖)
-    (Metric.ball_mem_nhds _ hδ) (Eventually.of_forall hmeas) hint
-    ((hg.aestronglyMeasurable.mul (Measurable.aestronglyMeasurable (by fun_prop))).neg)
-    ?_ (hg.norm.const_mul _) ?_
-  · exact hd.2.differentiableAt.differentiableWithinAt
-  · filter_upwards [hpos] with t ht z hz
-    rw [norm_neg, norm_div, norm_pow, div_eq_mul_inv, mul_comm]
-    gcongr
-    exact hδb t ht z hz
-  · filter_upwards [hpos] with t ht z hz
-    have h0 := hne t ht z hz
-    have h := ((hasDerivAt_id z).const_add (t : ℂ)).inv h0
-    have h' := h.const_mul (g t)
-    simp only [id_eq] at h'
-    convert h' using 1
-    · ext w; simp [div_eq_mul_inv]
-    · field_simp
 
 /-- Tricomi's Stieltjes representation 13.4.5 in the right half-plane, by Fubini against
 `1/(t+z) = ∫ e^{-(t+z)s} ds`, the Tricomi Laplace transform and Pfaff's transformation. -/
@@ -426,9 +375,8 @@ theorem kummerU_stieltjes_of_re_pos {a b z : ℂ} (hz : 0 < z.re)
   rw [hU]
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `kummerU a b z = z ^ (1 - a) /
-(Gamma a * Gamma (1 + a - b)) * ∫ t : ℝ in Set.Ioi 0, kummerU (b - a) b t * exp (-(t : ℂ)) *
-(t : ℂ) ^ (a - 1) / ((t : ℂ) + z)`. -/
+/-- The Stieltjes-type integral (DLMF 13.4.5), for `z` in the slit plane and `Re b - 1 < Re a`,
+`Re a > 0`: `U(a,b,z) = (z^{1-a}/(Γ(a)Γ(1+a-b))) ∫₀^∞ U(b-a,b,t) e^{-t} t^{a-1}/(t+z) dt`. -/
 @[dlmf 13.4.E5]
 theorem kummerU_stieltjes {a b z : ℂ} (hz : z ∈ slitPlane)
     (ha : (b - 1).re < a.re) (ha0 : 0 < a.re) :
@@ -441,7 +389,7 @@ theorem kummerU_stieltjes {a b z : ℂ} (hz : z ∈ slitPlane)
   have hg : IntegrableOn (fun t : ℝ => kummerU (b - a) b t * exp (-(t : ℂ)) * (t : ℂ) ^ (a - 1))
       (Ioi 0) := hK.congr (Eventually.of_forall fun t => by
         simp only [tricomiLaplaceKernel, neg_mul, one_mul]; ring)
-  have hS := differentiableOn_stieltjes_integral hg
+  have hS := Complex.differentiableOn_stieltjes_integral hg
   set h : ℂ → ℂ := fun z => z ^ (1 - a) / (Gamma a * Gamma (1 + a - b)) *
     ∫ t : ℝ in Set.Ioi 0, kummerU (b - a) b t * exp (-(t : ℂ)) * (t : ℂ) ^ (a - 1) /
       ((t : ℂ) + z) with hh
@@ -464,7 +412,7 @@ theorem kummerU_stieltjes {a b z : ℂ} (hz : z ∈ slitPlane)
 /-- `1/(t+z)` is `O((1+t)^{-1})` on the positive half-line, for `z` in the slit plane. -/
 theorem KummerIntegrals.norm_recip_add_le {z : ℂ} (hz : z ∈ slitPlane) :
     ∃ K, ∀ t : ℝ, 0 < t → ‖((t : ℂ) + z)⁻¹‖ ≤ K * (1 + t) ^ (-1 : ℝ) := by
-  obtain ⟨δ, hδ, hδb⟩ := exists_forall_le_norm_add_of_mem_slitPlane hz
+  obtain ⟨δ, hδ, hδb⟩ := Complex.exists_forall_le_norm_add_of_mem_slitPlane hz
   refine ⟨1 / δ + 1 + ‖z‖ / δ, fun t ht => ?_⟩
   have h1 := hδb t ht.le z (Metric.mem_ball_self hδ)
   have hpos : 0 < ‖(t : ℂ) + z‖ := hδ.trans_le h1
@@ -492,7 +440,7 @@ theorem KummerIntegrals.integrableOn_stieltjes {a b z : ℂ} {n : ℕ} (hz : z �
       ((t : ℂ) + z)) (Ioi 0) := by
   obtain ⟨K, hK⟩ := KummerIntegrals.norm_recip_add_le hz
   have hne : ∀ t : ℝ, 0 < t → (t : ℂ) + z ≠ 0 := fun t ht h => by
-    obtain ⟨δ, hδ, hδb⟩ := exists_forall_le_norm_add_of_mem_slitPlane hz
+    obtain ⟨δ, hδ, hδb⟩ := Complex.exists_forall_le_norm_add_of_mem_slitPlane hz
     have := hδb t ht.le z (Metric.mem_ball_self hδ)
     rw [h, norm_zero] at this; linarith
   have hh : ContinuousOn (fun t : ℝ => ((t : ℂ) + z)⁻¹) (Ioi 0) :=
@@ -619,40 +567,6 @@ theorem KummerIntegrals.stieltjes_zero_of_re_pos {a b z : ℂ} (hz : 0 < z.re) (
         rw [hK, show 1 + a - b = a - b + 1 by ring]
         linear_combination (-(Gamma (a - b + 1) * kummerU (a - b + 1) (2 - b) z)) * hzz
 
-/-- For `z` in the slit plane and real `t ≥ 0`, `t + z ≠ 0`. -/
-theorem KummerIntegrals.add_ne_zero {z : ℂ} (hz : z ∈ slitPlane) {t : ℝ} (ht : 0 ≤ t) :
-    (t : ℂ) + z ≠ 0 := by
-  obtain ⟨δ, hδ, hδb⟩ := exists_forall_le_norm_add_of_mem_slitPlane hz
-  intro h
-  have := hδb t ht z (Metric.mem_ball_self hδ)
-  rw [h, norm_zero] at this; linarith
-
-/-- A Stieltjes transform is holomorphic on the slit plane as soon as `g(t)/(t+1)` is integrable. -/
-theorem KummerIntegrals.differentiableOn_stieltjes {g : ℝ → ℂ}
-    (hg : IntegrableOn (fun t : ℝ => g t / ((t : ℂ) + 1)) (Ioi 0)) :
-    DifferentiableOn ℂ (fun z => ∫ t : ℝ in Ioi 0, g t / ((t : ℂ) + z)) slitPlane := by
-  set h : ℝ → ℂ := fun t => g t / ((t : ℂ) + 1) with hh
-  have hS := differentiableOn_stieltjes_integral hg
-  have hD : DifferentiableOn ℂ (fun z => (∫ t : ℝ in Ioi 0, h t) +
-      (1 - z) * ∫ t : ℝ in Ioi 0, h t / ((t : ℂ) + z)) slitPlane :=
-    (differentiableOn_const _).add ((differentiableOn_const _ |>.sub differentiableOn_id).mul hS)
-  refine hD.congr fun z hz => ?_
-  obtain ⟨δ, hδ, hδb⟩ := exists_forall_le_norm_add_of_mem_slitPlane hz
-  have hint : IntegrableOn (fun t : ℝ => h t / ((t : ℂ) + z)) (Ioi 0) := by
-    refine (hg.norm.const_mul δ⁻¹).mono' (hg.aestronglyMeasurable.mul
-      (Measurable.aestronglyMeasurable (by fun_prop))) ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    rw [norm_div, div_eq_mul_inv, mul_comm]
-    gcongr
-    exact hδb t (le_of_lt ht) z (Metric.mem_ball_self hδ)
-  rw [← integral_const_mul, ← integral_add hg (hint.const_mul _)]
-  refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
-  have h1 : (t : ℂ) + 1 ≠ 0 := KummerIntegrals.add_ne_zero one_mem_slitPlane (le_of_lt ht)
-  have h2 : (t : ℂ) + z ≠ 0 := KummerIntegrals.add_ne_zero hz (le_of_lt ht)
-  simp only [hh]
-  field_simp
-  ring
-
 /-- The case `n = 0` of 13.4.6 on the slit plane. -/
 theorem KummerIntegrals.stieltjes_zero {a b z : ℂ} (hz : z ∈ slitPlane) (hb : 0 < b.re)
     (hab : b.re < 1 + a.re) :
@@ -661,7 +575,7 @@ theorem KummerIntegrals.stieltjes_zero {a b z : ℂ} (hz : z ∈ slitPlane) (hb 
   have hS := KummerIntegrals.integrableOn_stieltjes (a := a) (b := b) (n := 0) one_mem_slitPlane
     (by simpa using hb) (by simp; linarith)
   simp only [CharP.cast_eq_zero, add_zero] at hS
-  have hL := KummerIntegrals.differentiableOn_stieltjes hS
+  have hL := Complex.differentiableOn_stieltjes hS
   have hLa : AnalyticOnNhd ℂ (fun z => ∫ t : ℝ in Ioi 0,
       regularizedHGFun {a} {b} (-(t : ℂ)) * (t : ℂ) ^ (b - 1) / ((t : ℂ) + z)) slitPlane :=
     hL.analyticOnNhd isOpen_slitPlane
@@ -728,7 +642,7 @@ theorem KummerIntegrals.stieltjes_nat : ∀ n : ℕ, ∀ a b z : ℂ, z ∈ slit
       have hp : (t : ℂ) ^ (b + 2 + n - 1) = (t : ℂ) * (t : ℂ) ^ (b + 1 + n - 1) := by
         rw [show b + 2 + n - 1 = 1 + (b + 1 + n - 1) by ring, cpow_add _ _ ht0, cpow_one]
       rw [hp, show b + ((n + 1 : ℕ) : ℂ) - 1 = b + 1 + n - 1 by push_cast; ring]
-      have h2 : (t : ℂ) + z ≠ 0 := KummerIntegrals.add_ne_zero hz (le_of_lt ht)
+      have h2 : (t : ℂ) + z ≠ 0 := Complex.ofReal_add_ne_zero_of_mem_slitPlane hz (le_of_lt ht)
       field_simp
       linear_combination (-(t : ℂ) ^ (b + 1 + n - 1)) * hrel
     rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_sub (I1.const_mul _)
@@ -776,9 +690,9 @@ theorem kummerU_stieltjes_regularized {a b z : ℂ} (n : ℕ) (hz : z ∈ slitPl
         rw [hpm, hzz, div_self hG]; ring
     _ = _ := by ring
 
-/-- Identity under the stated parameter and domain assumptions: `whittakerW κ μ z = exp (-z / 2) *
-z ^ (κ + 1) / (Gamma (1 / 2 + μ - κ) * Gamma (1 / 2 - μ - κ)) * ∫ t : ℝ in Set.Ioi 0,
-whittakerW (-κ) μ t * exp (-(t : ℂ) / 2) * (t : ℂ) ^ (-κ - 1) / ((t : ℂ) + z)`. -/
+/-- The Stieltjes-type integral for `W` (DLMF 13.16.6), for `z` in the slit plane and
+`2 Re μ < Re(1/2+μ-κ)`, `Re(1/2+μ-κ) > 0`, with the prefactor
+`e^{-z/2} z^{κ+1}/(Γ(1/2+μ-κ)Γ(1/2-μ-κ))` and integrand `W_{-κ,μ}(t) e^{-t/2} t^{-κ-1}/(t+z)`. -/
 @[dlmf 13.16.E6]
 theorem whittakerW_stieltjes {κ μ z : ℂ} (hz : z ∈ slitPlane)
     (hκ : (2 * μ.re) < (1 / 2 + μ - κ).re) (hκ0 : 0 < (1 / 2 + μ - κ).re) :

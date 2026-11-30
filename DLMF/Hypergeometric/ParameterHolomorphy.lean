@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Bounds
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Joint holomorphy of the Gauss function in its parameters (DLMF §15.2(ii))
@@ -80,42 +85,9 @@ theorem differentiable_regularizedGaussHypergeometricFun_of_differentiable {E : 
         differentiable_one_div_Gamma.comp (hC.add_const (n : ℂ))
     exact (h3.mul h4).differentiableOn
   · intro w₀ _
-    obtain ⟨N, hN⟩ : ∃ N : ℕ, 3 - (C w₀).re ≤ N := exists_nat_ge _
-    have hre0 : 2 ≤ (C w₀ + N).re := by
-      simp only [Complex.add_re, Complex.natCast_re]
-      linarith
-    obtain ⟨V, hVopen, hc₀V, hV⟩ := exists_open_norm_Gamma_add_nat_gt hre0
-    have hevA : ∀ᶠ w in 𝓝 w₀, ‖A w‖ < ‖A w₀‖ + 1 :=
-      hA.continuous.continuousAt.norm.eventually (gt_mem_nhds (by linarith))
-    have hevB : ∀ᶠ w in 𝓝 w₀, ‖B w‖ < ‖B w₀‖ + 1 :=
-      hB.continuous.continuousAt.norm.eventually (gt_mem_nhds (by linarith))
-    have hevC : ∀ᶠ w in 𝓝 w₀, (C w₀).re - 1 < (C w).re :=
-      (Complex.continuous_re.comp hC.continuous).continuousAt.eventually
-        (lt_mem_nhds (by show (C w₀).re - 1 < (C w₀).re; linarith))
-    have hevV : ∀ᶠ w in 𝓝 w₀, C w ∈ V := hC.continuous.continuousAt (hVopen.mem_nhds hc₀V)
-    refine ⟨_, hevA.and (hevB.and (hevC.and hevV)), N, ?_⟩
-    set p := regularizedGaussHGFunSeries ((‖A w₀‖ + 1 : ℝ) : ℂ) ((‖B w₀‖ + 1 : ℝ) : ℂ) (1 - N)
-      with hp
-    have hz' : (‖z‖₊ : ENNReal) < p.radius := by
-      refine lt_of_lt_of_le ?_ (radius_regularizedGaussHGFunSeries_ge_one _ _ _)
-      rw [← ENNReal.coe_one, ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe, coe_nnnorm, NNReal.coe_one]
-      exact hz
-    have hm : 0 < ‖Gamma (C w₀ + N)‖ / 2 := by
-      have hpole : ∀ k : ℕ, C w₀ + N ≠ -k := fun k h => by
-        have := congrArg Complex.re h
-        simp only [Complex.neg_re, Complex.natCast_re] at this
-        linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-      have := norm_pos_iff.mpr (Gamma_ne_zero hpole)
-      positivity
-    refine ⟨fun n => (‖Gamma (C w₀ + N)‖ / 2)⁻¹ * (‖p n‖ * (‖z‖₊ : ℝ) ^ n),
-      (p.summable_norm_mul_pow hz').mul_left _, ?_⟩
-    intro n hn w hw
-    obtain ⟨hAw, hBw, hCw, hVw⟩ := hw
-    have hre : 1 ≤ (C w + N).re := by
-      simp only [Complex.add_re, Complex.natCast_re] at hre0 ⊢
-      linarith
-    simpa only [coe_nnnorm] using
-      norm_term_le_majorant hAw.le hBw.le hre hm (hV _ hVw).le hn
+    obtain ⟨N, u, hu, hev⟩ := eventually_norm_regularizedGaussHGFun_term_le hA.continuous
+      hB.continuous hC.continuous hz w₀
+    exact ⟨_, hev, N, u, hu, fun n hn w hw => hw n hn⟩
 
 /-! ### Euler's integral and the fixed-shift recursion -/
 

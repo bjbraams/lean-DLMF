@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Algebra.ContinuedFractions.ContinuantsRecurrence
-public import DLMF.OrthogonalPolynomials.Differential
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import Mathlib.Algebra.ContinuedFractions.Basic
+import Mathlib.Algebra.ContinuedFractions.ContinuantsRecurrence
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Confluent.Basic.KummerProperties
+
 /-!
 # Classical continued fractions (DLMF §18.13)
 
@@ -59,8 +67,9 @@ theorem polynomialFraction_dens_step (a b : ℕ → ℂ) (n : ℕ) :
   GenContFract.dens_recurrence (g := polynomialFraction a b) (n := n)
     (gp := ⟨a (n + 1), b (n + 1)⟩) (by rfl) rfl rfl
 
-/-- Identity under the stated parameter and domain assumptions: `(polynomialFraction (fun _ => -1)
-(fun k => if k = 0 then x else 2 * x)).dens n = (Chebyshev.T ℂ n).eval x`. -/
+/-- The Chebyshev polynomials `T_n` as denominators of a continued fraction (DLMF 18.13.1):
+`(polynomialFraction (fun _ => -1) (fun k => if k = 0 then x else 2 * x)).dens n = (Chebyshev.T
+ℂ n).eval x`. -/
 @[dlmf 18.13.E1]
 theorem chebyshevT_continued_fraction (n : ℕ) (x : ℂ) :
     (polynomialFraction (fun _ => -1) (fun k => if k = 0 then x else 2 * x)).dens n =
@@ -76,8 +85,8 @@ theorem chebyshevT_continued_fraction (n : ℕ) (x : ℂ) :
     simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `(polynomialFraction (fun _ => -1)
-(fun _ => 2 * x)).dens n = (Chebyshev.U ℂ n).eval x`. -/
+/-- The Chebyshev polynomials `U_n` as denominators of a continued fraction (DLMF 18.13.2):
+`(polynomialFraction (fun _ => -1) (fun _ => 2 * x)).dens n = (Chebyshev.U ℂ n).eval x`. -/
 @[dlmf 18.13.E2]
 theorem chebyshevU_continued_fraction (n : ℕ) (x : ℂ) :
     (polynomialFraction (fun _ => -1) (fun _ => 2 * x)).dens n = (Chebyshev.U ℂ n).eval x := by
@@ -91,9 +100,9 @@ theorem chebyshevU_continued_fraction (n : ℕ) (x : ℂ) :
     simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `(polynomialFraction (fun k => if
-k = 0 then a else -(k : ℂ) / (k + 1)) (fun k => (2 * k + 1 : ℂ) / (k + 1) * x)).dens n =
-legendrePolynomialP n x`. -/
+/-- The Legendre polynomials as denominators of a continued fraction (DLMF 18.13.3):
+`(polynomialFraction (fun k => if k = 0 then a else -(k : ℂ) / (k + 1)) (fun k => (2 * k + 1 :
+ℂ) / (k + 1) * x)).dens n = legendrePolynomialP n x`. -/
 @[dlmf 18.13.E3]
 theorem legendre_continued_fraction (a : ℂ) (n : ℕ) (x : ℂ) :
     (polynomialFraction (fun k => if k = 0 then a else -(k : ℂ) / (k + 1))
@@ -112,9 +121,9 @@ theorem legendre_continued_fraction (a : ℂ) (n : ℕ) (x : ℂ) :
           := by ring
       _ = _ := (div_eq_iff hn).mpr (by linear_combination -(legendrePolynomialP_recurrence n x))
 
-/-- Identity under the stated parameter and domain assumptions: `(polynomialFraction (fun k => if
-k = 0 then a else -(k : ℂ) / (k + 1)) (fun k => (2 * k + 1 - x) / (k + 1))).dens n =
-laguerrePolynomialL 0 n x`. -/
+/-- The Laguerre polynomials `L_n^{(0)}` as denominators of a continued fraction (DLMF 18.13.4):
+`(polynomialFraction (fun k => if k = 0 then a else -(k : ℂ) / (k + 1)) (fun k => (2 * k + 1 -
+x) / (k + 1))).dens n = laguerrePolynomialL 0 n x`. -/
 @[dlmf 18.13.E4]
 theorem laguerrePolynomialL_continued_fraction (a : ℂ) (n : ℕ) (x : ℂ) :
     (polynomialFraction (fun k => if k = 0 then a else -(k : ℂ) / (k + 1))
@@ -141,8 +150,9 @@ theorem laguerrePolynomialL_continued_fraction (a : ℂ) (n : ℕ) (x : ℂ) :
           := by ring
       _ = _ := (div_eq_iff hn).mpr (by linear_combination -hrec)
 
-/-- Identity under the stated parameter and domain assumptions: `(polynomialFraction (fun k => if
-k = 0 then 1 else -2 * (k : ℂ)) (fun _ => 2 * x)).dens n = aeval x (hermitePolynomialH n)`. -/
+/-- The Hermite polynomials as denominators of a continued fraction (DLMF 18.13.5):
+`(polynomialFraction (fun k => if k = 0 then 1 else -2 * (k : ℂ)) (fun _ => 2 * x)).dens n =
+aeval x (hermitePolynomialH n)`. -/
 @[dlmf 18.13.E5]
 theorem hermitePolynomialH_continued_fraction (n : ℕ) (x : ℂ) :
     (polynomialFraction (fun k => if k = 0 then 1 else -2 * (k : ℂ))

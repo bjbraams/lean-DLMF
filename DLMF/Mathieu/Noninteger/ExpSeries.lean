@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Noninteger.Basic
-public import DLMF.Mathieu.Properties
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import DLMF.Mathieu.Basic.EquationAndSolutions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Exponential series of solutions of the recurrence 28.14.4

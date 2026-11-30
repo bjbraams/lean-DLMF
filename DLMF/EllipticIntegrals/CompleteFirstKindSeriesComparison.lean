@@ -10,7 +10,7 @@ import DLMF.EllipticIntegrals.Expansions
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Real.Pi.Wallis
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 /-!
 # Series comparisons for the first complete elliptic integral

@@ -6,18 +6,21 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Fourier.Basic
-public import DLMFMathlib.Analysis.Fourier.AddCircle
-public import DLMFMathlib.Analysis.Fourier.DirichletKernel
-public import DLMFMathlib.Analysis.Fourier.GaussianSeries
+import DLMFMathlib.Analysis.Fourier.AddCircle
+import DLMFMathlib.Analysis.Fourier.DirichletKernel
+import DLMFMathlib.Analysis.Fourier.GaussianSeries
 import DLMFMathlib.Analysis.Fourier.PoissonSummation
 import DLMFMathlib.Analysis.Fourier.CosinePartialSumKernel
 import DLMFMathlib.Analysis.Fourier.IntegratedSeries
 import DLMFMathlib.Analysis.Fourier.LebesgueConstants
-public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
-public import TauCeti.Analysis.Calculus.PeriodicDeriv
+public import Mathlib.Analysis.Fourier.FourierTransform
+public import Mathlib.Analysis.Fourier.AddCircle
+import TauCeti.Analysis.Calculus.PeriodicDeriv
 
 import DLMFMathlib.Analysis.Fourier.EvenPoisson
+import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 
 /-!
 # Fourier series (DLMF §1.8)
@@ -91,8 +94,7 @@ theorem fourierExpCoeff_eq_fourierCoeffOn (f : ℝ → ℂ) (n : ℤ) :
     push_cast
     field_simp [pi_ne_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.exp (-(Complex.I * n *
-x)) = (Real.cos (n * x) : ℂ) - Complex.I * (Real.sin (n * x) : ℂ)`. -/
+/-- Euler's formula `e^{-inx} = cos(nx) - i sin(nx)` for integer `n` and real `x`. -/
 private lemma cexp_neg_I_mul_eq_cos_sub_sin (n : ℤ) (x : ℝ) :
     Complex.exp (-(Complex.I * n * x)) =
       (Real.cos (n * x) : ℂ) - Complex.I * (Real.sin (n * x) : ℂ) := by
@@ -102,9 +104,8 @@ private lemma cexp_neg_I_mul_eq_cos_sub_sin (n : ℤ) (x : ℝ) :
   rw [Complex.cos_neg, Complex.sin_neg]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `∫ x in (-π)..π, f x * Complex.exp
-(-(Complex.I * n * x)) = (∫ x in (-π)..π, f x * (Real.cos (n * x) : ℂ)) - Complex.I * ∫ x in
-(-π)..π, f x * (Real.sin (n * x) : ℂ)`. -/
+/-- For `f` integrable on `[-π, π]`, `∫ f(x) e^{-inx} dx = ∫ f(x) cos(nx) dx - i ∫ f(x) sin(nx) dx`
+over `[-π, π]`. -/
 private lemma integral_mul_cexp_neg_eq_cos_sub_sin {f : ℝ → ℂ}
     (hf : IntervalIntegrable f volume (-π) π)
     (n : ℤ) :
@@ -155,7 +156,7 @@ theorem fourierExpCoeff_zero {f : ℝ → ℂ} (hf : IntervalIntegrable f volume
   rw [h, fourierSinCoeff]
   simp
 
-/-- Identity under the stated parameter and domain assumptions: `∫ x in (-π)..π, g x = 0`. -/
+/-- An odd function has integral `0` over `[-π, π]`. -/
 private lemma integral_neg_pi_pi_eq_zero_of_odd {g : ℝ → ℂ} (hg : ∀ x, g (-x) = -g x) :
     ∫ x in (-π)..π, g x = 0 := by
   have h := intervalIntegral.integral_comp_neg (a := -π) (b := π) g
@@ -905,7 +906,7 @@ theorem poissonSummation_cos' {f : ℝ → ℂ} (hc : ContinuousOn f (Ici 0))
   exact Real.exists_limit_poisson_cos_of_boundedVariationOn hc hbv hi
 
 -- Keep the decay hypothesis in the DLMF interface, although the stronger theorem derives it.
-set_option linter.unusedVariables false in
+-- `_hlim` is a hypothesis of the source statement (DLMF 1.8.E15); the proof does not use it.
 /-- DLMF 1.8.15 (Poisson's summation formula, alternative form): if `f` is continuous and of
 bounded variation on `[0, ∞)`, integrable on `[0, ∞)`, and `f(x) → 0` as `x → ∞`, then
 `½f(0) + ∑_{n ≥ 1} f(n) = ∫_0^∞ f(x) dx + 2 ∑_{n ≥ 1} ∫_0^∞ f(x) cos(2πnx) dx`; both series
@@ -913,7 +914,7 @@ converge (as limits of partial sums) to a common value. -/
 @[dlmf 1.8.E15]
 theorem poissonSummation_cos {f : ℝ → ℂ} (hc : ContinuousOn f (Ici 0))
     (hbv : BoundedVariationOn f (Ici 0)) (hi : IntegrableOn f (Ioi 0))
-    (hlim : Tendsto f atTop (𝓝 0)) :
+    (_hlim : Tendsto f atTop (𝓝 0)) :
     ∃ s : ℂ, Tendsto (fun N : ℕ => f 0 / 2 + ∑ n ∈ Finset.range N, f (n + 1)) atTop (𝓝 s) ∧
       Tendsto (fun N : ℕ => (∫ x in Ioi (0 : ℝ), f x) + 2 * ∑ n ∈ Finset.range N,
         ∫ x in Ioi (0 : ℝ), f x * (Real.cos (2 * π * (n + 1 : ℕ) * x) : ℂ)) atTop (𝓝 s) := by

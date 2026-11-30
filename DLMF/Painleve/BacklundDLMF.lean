@@ -8,7 +8,7 @@ module -- shake: keep-all
 public import DLMF.Painleve.BacklundDLMF.SecondAndThird
 public import DLMF.Painleve.BacklundDLMF.FourthAndFifth
 public import DLMF.Painleve.BacklundDLMF.Sixth
-
+public import DLMF.Painleve.BacklundDLMF.SixthGenerators
 /-!
 # Bäcklund transformations: DLMF §32.7
 

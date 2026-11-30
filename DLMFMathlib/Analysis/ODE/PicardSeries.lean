@@ -7,16 +7,9 @@ module
 
 import DLMFMathlib.Analysis.Calculus.WeightedRayPrimitive
 import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Normed.Group.FunctionSeries
-import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Calculus.Deriv.Comp
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
@@ -63,13 +56,10 @@ Kristensson, Lemmas 2.3–2.4. -/
 @[simp] theorem term_add_one_initial (q : ℂ → ℂ) (b a₀ a₁ : ℂ) (n : ℕ) :
     term q b a₀ a₁ (n + 1) b = 0 := by simp [term]
 
--- Retain the original analytic-disc and positive-radius hypotheses of this public API.
-set_option linter.unusedVariables false in
 /-- Kristensson, Lemmas 2.3–2.4, pp. 7–8: the factorial Picard majorant on
 a closed disc. Both majorant constants are nonnegative. -/
 theorem norm_term_le {q : ℂ → ℂ} {b a₀ a₁ : ℂ} {r M μ : ℝ}
-    (hr : 0 < r) (hM : 0 ≤ M) (hμ : 0 ≤ μ)
-    (hq : AnalyticOnNhd ℂ q (Metric.closedBall b r))
+    (hM : 0 ≤ M) (hμ : 0 ≤ μ)
     (hbound : ∀ z ∈ Metric.closedBall b r, ‖q z‖ ≤ M)
     (hinit : ∀ z ∈ Metric.closedBall b r, ‖a₀ + a₁ * (z - b)‖ ≤ μ)
     (n : ℕ) {z : ℂ} (hz : z ∈ Metric.closedBall b r) :
@@ -243,7 +233,7 @@ theorem tendstoUniformlyOn_sum_range_term {q : ℂ → ℂ} {b : ℂ} {r : ℝ}
   intro n z hz
   calc
     _ ≤ μ * M ^ n * ‖z - b‖ ^ (2 * n) / n.factorial :=
-      norm_term_le hr hM hμ hq hMb hinit n hz
+      norm_term_le hM hμ hMb hinit n hz
     _ ≤ μ * M ^ n * r ^ (2 * n) / n.factorial := by
       apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
       apply mul_le_mul_of_nonneg_left _ (by positivity)

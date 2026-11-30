@@ -5,18 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.RecipGammaDeriv
-public import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Gamma.RecipGammaDeriv
+import DLMF.OrthogonalPolynomials.Basic.Classical
 public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
-public import DLMF.Confluent.KummerProperties
-public import DLMF.Hypergeometric.DiffEq
-public import Mathlib.Analysis.Complex.TaylorSeries
-public import Mathlib.RingTheory.Polynomial.Chebyshev
-public import Mathlib.RingTheory.Polynomial.Hermite.Basic
-public import Mathlib.RingTheory.Polynomial.ShiftedLegendre
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import DLMF.Hypergeometric.EulerIntegral
+import DLMF.Hypergeometric.Basic.RealPochhammer
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Classical orthogonal polynomials (AAR Chapter 6)
@@ -186,9 +188,9 @@ theorem integral_laguerrePolynomialL_mul_monomial {α : ℝ} (hα : -1 < α) (n 
     (∫ x : ℝ in Set.Ioi 0, laguerrePolynomialL α n x * (x : ℂ) ^ k *
       (x : ℂ) ^ (α : ℂ) * exp (-(x : ℂ))) =
       Gamma ((α : ℂ) + k + 1) * pochhammer (-(k : ℂ)) n / n.factorial := by
-  have hc : ∀ j : ℕ, (α : ℂ) + 1 ≠ -j := not_neg_nat_of_re_pos (by
+  have hc : ∀ j : ℕ, (α : ℂ) + 1 ≠ -j := Complex.ne_neg_natCast_of_re_pos (by
     simp only [add_re, ofReal_re, one_re]; linarith)
-  have hs : ∀ j : ℕ, (α : ℂ) + k + 1 ≠ -j := not_neg_nat_of_re_pos (by
+  have hs : ∀ j : ℕ, (α : ℂ) + k + 1 ≠ -j := Complex.ne_neg_natCast_of_re_pos (by
     simp only [add_re, ofReal_re, natCast_re, one_re]
     have := Nat.cast_nonneg (α := ℝ) k
     linarith)
@@ -400,7 +402,7 @@ theorem jacobi_shifted_orthogonal {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     (deriv (F n) t * F m t - F n t * deriv (F m) t)
   have hα' : 0 < ((α : ℂ) + 1).re := by simp; linarith
   have hβ' : 0 < ((β : ℂ) + 1).re := by simp; linarith
-  have hc := not_neg_nat_of_re_pos hα'
+  have hc := Complex.ne_neg_natCast_of_re_pos hα'
   have hF (k : ℕ) (z : ℂ) : AnalyticAt ℂ (F k) z := analyticAt_gauss_neg_nat k _ _ z
   have hFc (k : ℕ) : Continuous (fun t : ℝ => F k t) :=
     (continuous_iff_continuousAt.mpr fun z => (hF k z).continuousAt).comp continuous_ofReal

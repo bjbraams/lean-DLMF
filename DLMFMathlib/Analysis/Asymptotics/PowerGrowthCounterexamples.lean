@@ -5,21 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 
 /-!
 # Complex-power growth and an exponential counterexample
 
-Olver, *Asymptotics and Special Functions*, Chapter 1, §§2–3, pp. 4–8,
-synopsis O-1.02. The complex-power comparisons are norm consequences of
+Olver, *Asymptotics and Special Functions*, Chapter 1, §§2–3, pp. 4–8.
+The complex-power comparisons are norm consequences of
 Mathlib's real-power/exponential and logarithm/real-power comparisons. The exponential
 counterexample uses Mathlib's equivalent-quotient criterion and the exact exponential
 addition law; its quotient is the constant `exp 1`, rather than a limit of one.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter
 open scoped Topology
@@ -27,7 +27,7 @@ open scoped Topology
 namespace Complex
 
 /-- Any fixed complex power grows more slowly than the real exponential on the positive
-axis. Olver, Chapter 1, §§2–3, pp. 4–8, synopsis O-1.02. -/
+axis. Olver, Chapter 1, §§2–3, pp. 4–8. -/
 theorem isLittleO_ofReal_cpow_exp_atTop (a : ℂ) :
     (fun x : ℝ => (x : ℂ) ^ a) =o[atTop] Real.exp := by
   apply IsLittleO.of_norm_left
@@ -36,7 +36,7 @@ theorem isLittleO_ofReal_cpow_exp_atTop (a : ℂ) :
   exact (norm_cpow_eq_rpow_re_of_pos hx a).symm
 
 /-- The logarithm is smaller than a complex power of positive real part.
-Olver, Chapter 1, §§2–3, pp. 4–8, synopsis O-1.02. -/
+Olver, Chapter 1, §§2–3, pp. 4–8. -/
 theorem isLittleO_log_ofReal_cpow_atTop {a : ℂ} (ha : 0 < a.re) :
     Real.log =o[atTop] (fun x : ℝ => (x : ℂ) ^ a) := by
   apply IsLittleO.of_norm_right
@@ -49,7 +49,7 @@ end Complex
 namespace Real
 
 /-- Exponentiating equivalent functions need not preserve equivalence.
-Olver, Chapter 1, §§2–3, pp. 4–8, synopsis O-1.02. The explicit pair is `x+1,x`. -/
+Olver, Chapter 1, §§2–3, pp. 4–8. The explicit pair is `x+1,x`. -/
 theorem isEquivalent_add_one_and_not_exp :
     ((fun x : ℝ => x + 1) ~[atTop] (fun x : ℝ => x)) ∧
       ¬ ((fun x : ℝ => exp (x + 1)) ~[atTop] exp) := by

@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Integrals
-public import DLMF.Gamma.Inequalities
-public import DLMF.Hypergeometric.Saalschutz
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Gamma.Inequalities
+import DLMF.Hypergeometric.Saalschutz
+import DLMF.Gamma.Integrals.BarnesAndRamanujan
+import DLMF.Gamma.Integrals.BarnesIntegrals
+import DLMF.Gamma.Pochhammer
+import DLMF.Hypergeometric.Basic.CutPlane
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Barnes moments and continuous Hahn square integrals
@@ -53,6 +59,11 @@ namespace DLMF.OrthogonalPolynomials.HahnMoments
 def weight (a b c d : ℂ) (x : ℝ) : ℂ :=
   Gamma (a + I * x) * Gamma (b + I * x) * Gamma (c - I * x) * Gamma (d - I * x)
 
+/-- `weight` unfolds to its defining formula. -/
+theorem weight_def (a b c d : ℂ) (x : ℝ) :
+    weight a b c d x =
+      Gamma (a + I * x) * Gamma (b + I * x) * Gamma (c - I * x) * Gamma (d - I * x) := rfl
+
 /-- Absolute integrability of the four-Gamma Barnes weight. -/
 theorem integrable_weight {a b c d : ℂ}
     (ha : 0 < a.re) (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) :
@@ -95,6 +106,12 @@ theorem integral_weight {a b c d : ℂ}
 def fourGammaMoment (a b c d : ℂ) (k j : ℕ) : ℂ :=
   2 * Real.pi * (Gamma (a + c + k) * Gamma (a + d + j + k) * Gamma (b + c) *
     Gamma (b + d + j) / Gamma (a + b + c + d + j + k))
+
+/-- `fourGammaMoment` unfolds to its defining formula. -/
+theorem fourGammaMoment_def (a b c d : ℂ) (k j : ℕ) :
+    fourGammaMoment a b c d k j =
+      2 * Real.pi * (Gamma (a + c + k) * Gamma (a + d + j + k) * Gamma (b + c) *
+          Gamma (b + d + j) / Gamma (a + b + c + d + j + k)) := rfl
 
 /-- Multiplying the weight by Pochhammer factors shifts its first and fourth Gamma parameters. -/
 theorem pochhammer_mul_weight {a b c d : ℂ} (ha : 0 < a.re) (hd : 0 < d.re) (k j : ℕ) (x : ℝ) :
@@ -146,6 +163,15 @@ def hahnSum (a b c d : ℂ) (n : ℕ) (x : ℝ) : ℂ :=
     (pochhammer (-(n : ℂ)) k * pochhammer (n + a + b + c + d - 1) k /
       (pochhammer (a + c) k * pochhammer (a + d) k * k.factorial)) * pochhammer (a + I * x) k
 
+/-- `hahnSum` unfolds to its defining formula. -/
+theorem hahnSum_def (a b c d : ℂ) (n : ℕ) (x : ℝ) :
+    hahnSum a b c d n x =
+      ∑ k ∈ Finset.range (n + 1),
+          (pochhammer (-(n : ℂ)) k * pochhammer (n + a + b + c + d - 1) k /
+            (pochhammer (a + c) k * pochhammer (a + d) k * k.factorial)) *
+                pochhammer (a + I * x) k :=
+  rfl
+
 /-- Every continuous Hahn sum times a reversed rising factorial has an absolutely integrable weight.
 -/
 theorem integrable_hahnSum_basis {a b c d : ℂ}
@@ -167,10 +193,10 @@ theorem integral_hahnSum_basis {a b c d : ℂ}
         (pochhammer (b + c) n * pochhammer (-(j : ℂ)) n /
           (pochhammer (a + d) n * pochhammer (a + b + c + d + j) n)) := by
   have hA (k : ℕ) : pochhammer (a + c) k ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; linarith)) k
-  have hB : ∀ k : ℕ, a + d ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; linarith)) k
+  have hB : ∀ k : ℕ, a + d ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hS (k : ℕ) : pochhammer (a + b + c + d + j) k ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos (by simp; positivity)) k
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by simp; positivity)) k
   have hterm (k : ℕ) :
       (∫ x : ℝ, (pochhammer (-(n : ℂ)) k * pochhammer (n + a + b + c + d - 1) k /
         (pochhammer (a + c) k * pochhammer (a + d) k * k.factorial)) *

@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.General
-import Mathlib.Tactic
+import Mathlib.Algebra.Polynomial.Eval.SMul
 
 /-!
 # Rescaling and uniqueness of orthogonal polynomial families

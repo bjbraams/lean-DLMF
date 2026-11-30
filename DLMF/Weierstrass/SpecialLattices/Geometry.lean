@@ -5,15 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.Relations
-public import DLMF.Weierstrass.RealPaths
-public import DLMF.Theta.Identities
-public import DLMF.Elliptic.SpecialValues
-public import DLMF.Gamma.BetaFunction.ParameterIntegrals
-public import DLMF.EllipticIntegrals.EquianharmonicModulus
-public import DLMF.Theta.ImaginaryAxisMonotonicity
-public import DLMF.EllipticIntegrals.Quadratic
-public import DLMF.EllipticIntegrals.Connection.CompleteIntegrals
+public import DLMF.Weierstrass.Relations.JacobiIdentities
+public import DLMF.Elliptic.Basic.Integrals
+import DLMF.Elliptic.SpecialValues
+import DLMF.Theta.ImaginaryAxisMonotonicity
+import DLMF.Weierstrass.Addition.MultiplicationAndHomogeneity
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.Identities.Transformations
+import DLMF.Theta.Identities.AdditionAndLanden
+import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMF.Weierstrass.Basic.LatticesAndSigma
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 
 /-!
 # Real-valued Weierstrass functions and special lattices
@@ -64,9 +67,7 @@ noncomputable section
 
 namespace DLMF.Weierstrass
 
-open DLMF.EllipticIntegrals
-    (completeEllipticK completeEllipticKPrime completeEllipticK_singular_three_eq_integral
-  exp_pi_mul_I_div_twelve completeEllipticK_exp_pi_mul_I_div_six)
+open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
 section Conjugation
 open Filter Topology
@@ -147,11 +148,7 @@ theorem weierstrassP_real_iff (L : PeriodPair) :
       have := analyticAt_weierstrassP_sub L' (zero_mem _)
       simp only [sub_zero] at this; exact this
     have hR : Tendsto (fun t : ℝ => (t : ℂ)) (𝓝[≠] 0) (𝓝[≠] 0) := by
-      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-      · exact (Complex.continuous_ofReal.tendsto 0).mono_left nhdsWithin_le_nhds |>.congr
-          (fun _ => rfl) |> fun h => by simpa using h
-      · filter_upwards [self_mem_nhdsWithin] with t ht
-        simpa using ht
+      simpa using Complex.tendsto_ofReal_nhdsNE 0
     have heqR : ∀ᶠ t : ℝ in 𝓝[≠] (0 : ℝ),
         (fun w => ℘[L] w - 1 / w ^ 2) (t : ℂ) - (fun w => ℘[L'] w - 1 / w ^ 2) (t : ℂ) = 0 := by
       filter_upwards [hR.eventually (nhdsWithin_le_nhds
@@ -909,11 +906,16 @@ def rhombic (a b : ℝ) (ha : 0 < a) (hb : 0 < b) : HalfPeriods :=
   ⟨a, a / 2 + b * I, by exact_mod_cast ha.ne', by
     rw [Complex.div_ofReal_im]; simpa using div_pos hb ha⟩
 
-/-- DLMF §23.5(iv): for rhombic lattices with fixed `ω₁`, `e₁` is an increasing function of
-`ℑe₃`. -/
-@[dlmf 23.5.iv]
+/-- DLMF §23.5(iv): for rhombic lattices with fixed `ω₁ = a`, the real root `e₁` is a strictly
+increasing function of `b = ℑω₃`.
+
+The comparison is made in `ℑω₃`. As a function of `ℑe₃` the root `e₁` is not monotone, since
+`ℑe₃` itself is not monotone in `b`: for `a = 1`, `ℑe₃` is about `-0.19` at `b = 0.1` and
+`-4.00` at `b = 0.4`, while `e₁` increases from about `-41.1` to `-1.38`. DLMF prints "as a
+function of `ℑe₃`"; the monotonicity holds in `ℑω₃`. -/
+@[dlmf 23.5.iv "corrected: increasing in ℑω₃ (printed: in ℑe₃)"]
 theorem rhombic_e_one_monotone (a b₁ b₂ : ℝ) (ha : 0 < a) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂)
-    (h : ((rhombic a b₁ ha hb₁).e 3).im < ((rhombic a b₂ ha hb₂).e 3).im) :
+    (hb : b₁ < b₂) :
     ((rhombic a b₁ ha hb₁).e 1).re < ((rhombic a b₂ ha hb₂).e 1).re := by
   sorry
 

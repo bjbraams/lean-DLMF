@@ -20,7 +20,7 @@ public noncomputable section
 namespace DLMF.Gamma
 
 /-- Complex digamma restricts to real digamma at every regular real parameter.
-Duverney (2.1), synopsis DU-2.01. -/
+Duverney (2.1). -/
 theorem digamma_ofReal_of_not_neg_nat {x : ℝ} (hx : ∀ n : ℕ, x ≠ -(n : ℝ)) :
     Complex.digamma x = Real.digamma x := by
   have hxc : ∀ n : ℕ, (x : ℂ) ≠ -(n : ℂ) := by
@@ -38,7 +38,7 @@ theorem digamma_ofReal_of_not_neg_nat {x : ℝ} (hx : ∀ n : ℕ, x ≠ -(n : �
   rfl
 
 /-- The logarithm of the absolute Gamma value has derivative equal to digamma,
-including on the negative regular intervals. Duverney (2.1), synopsis DU-2.01. -/
+including on the negative regular intervals. Duverney (2.1). -/
 theorem Real.hasDerivAt_log_abs_Gamma {x : ℝ} (hx : ∀ n : ℕ, x ≠ -(n : ℝ)) :
     HasDerivAt (fun t : ℝ => _root_.Real.log |(_root_.Real.Gamma t)|) (Real.digamma x) x := by
   simpa only [_root_.Real.log_abs, Real.digamma] using
@@ -46,7 +46,7 @@ theorem Real.hasDerivAt_log_abs_Gamma {x : ℝ} (hx : ∀ n : ℕ, x ≠ -(n : �
       (_root_.Real.Gamma_ne_zero hx)
 
 /-- The real digamma recurrence holds at every regular real parameter.
-Duverney (2.2), synopsis DU-2.01. -/
+Duverney (2.2). -/
 theorem Real.digamma_add_one_of_not_neg_nat {x : ℝ}
     (hx : ∀ n : ℕ, x ≠ -(n : ℝ)) :
     Real.digamma (x + 1) = Real.digamma x + x⁻¹ := by

@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.Deriv.Inverse
-public import DLMFMathlib.Topology.Order.ZeroEnumeration
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Inverse
+import DLMFMathlib.Topology.Order.ZeroEnumeration
 
 /-!
 # Zero counts in families of functions
@@ -32,7 +33,7 @@ zero crosses the ends.
   region `[b, ∞)` that is uniform in the parameter.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 
@@ -109,7 +110,7 @@ theorem SturmDeformation.local_pos (hΛ : IsOpen Λ) (hU : IsOpen U)
       (continuousAt_id.prodMk continuousAt_const)
   filter_upwards [hu, hcm.eventually (gt_mem_nhds h1), hcp.eventually (lt_mem_nhds h2)]
     with t ht htm htp
-  exact zcount_existsUnique_zero (by linarith)
+  exact existsUnique_mem_Ioo_eq_zero_of_strictMonoOn (by linarith)
     (fun x hx => (hd t (hgood t ht x hx).1 x (hgood t ht x hx).2.1).continuousAt.continuousWithinAt)
     (hmono t ht) htm htp
 

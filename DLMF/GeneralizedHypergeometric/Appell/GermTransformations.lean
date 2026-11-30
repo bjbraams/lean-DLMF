@@ -5,11 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Appell.EulerIntegrals
+import DLMF.GeneralizedHypergeometric.Appell.EulerIntegrals
 public import Carlson.TwoVariable.AppellF1
-public import Carlson.R.Homogeneity
-public import Carlson.Elliptic.ReductionRelations
-public import Carlson.TwoVariable.RPolynomial.Hypergeometric
+public import DLMF.GeneralizedHypergeometric.Appell.Basic.Series
+import Carlson.Elliptic.ReductionRelations
+import Carlson.TwoVariable.RPolynomial.Hypergeometric
+import DLMF.GeneralizedHypergeometric.Appell.SeriesAndDifferentialEquations
+import DLMF.GeneralizedHypergeometric.Appell.Series
+import DLMF.Hypergeometric.Continuation
 
 /-!
 # Germ transformations and reductions of Appell functions (DLMF §16.16)

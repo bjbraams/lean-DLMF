@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Spheroidal.Spectrum.EntireEigenfunctions
+public import DLMF.Spheroidal.Spectrum.FrobeniusSeries
 public import DLMF.Spheroidal.Spectrum.ParameterDependence
 
 /-!

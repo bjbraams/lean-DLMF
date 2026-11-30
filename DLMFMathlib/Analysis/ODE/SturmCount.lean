@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import DLMFMathlib.Analysis.ODE.SturmComparison
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import DLMFMathlib.Analysis.ODE.SturmComparison
 
 /-!
 # Elementary zero counting for second-order equations
@@ -46,7 +47,7 @@ homogeneous equations `y'' = q y` and to inhomogeneous ones such as the Scorer e
   `t₀ < ⋯ < t_m` and none at the interior points gives exactly `m` zeros.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 

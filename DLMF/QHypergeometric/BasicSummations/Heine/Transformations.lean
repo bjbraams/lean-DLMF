@@ -5,19 +5,26 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Calculus
-public import DLMFMathlib.Analysis.Complex.GeometricNewtonSeries
-public import DLMFMathlib.Analysis.Complex.SeparatingContour
-public import Mathlib.Analysis.Analytic.IsolatedZeros
-public import DLMF.QHypergeometric.BasicSummations.OnePhiZero
-public import DLMF.QHypergeometric.BasicSummations.RogersFine
-public import DLMF.QHypergeometric.BasicSummations.FirstFine
-public import DLMF.QSeries.RamanujanPsi
-public import DLMF.QSeries.Saalschutz
-public import DLMF.QHypergeometric.Transformations
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+import DLMF.QHypergeometric.BasicSummations.RogersFine
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QSeries.Saalschutz
+import DLMF.QHypergeometric.Transformations
 import DLMF.QHypergeometric.BasicSummations.QGauss
 import DLMF.QHypergeometric.BasicSummations.Heine.MixedBase
 import DLMF.QHypergeometric.Integrals
+import DLMF.QSeries.Heine
+import DLMF.QSeries.Identities
+import DLMF.QSeries.Pochhammer
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QHypergeometric.Basic.SeriesProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Heine transformations and two-phi-one summations
@@ -51,18 +58,42 @@ def qHeineJacksonValue (q : ℝ) (a b c z : ℂ) : ℂ :=
   qGamma q c/(qGamma q b*qGamma q (c-b))*
     jacksonIntegral q 1 (fun t =>
         t^(b-1)*qPochhammerOrder (t*q) q (c-b-1)/qPochhammerOrder (z*t) q a)
+
+/-- The defining formula of `qHeineJacksonValue`. -/
+theorem qHeineJacksonValue_def (q : ℝ) (a b c z : ℂ) :
+    qHeineJacksonValue q a b c z = qGamma q c/(qGamma q b*qGamma q (c-b))*
+        jacksonIntegral q 1 (fun t =>
+            t^(b-1)*qPochhammerOrder (t*q) q (c-b-1)/qPochhammerOrder (z*t) q a) := rfl
+
 /-- The integrand in the Mellin–Barnes representation of two-phi-one. -/
 @[expose]
 def qHeineBarnesKernel (a b c q z s : ℂ) : ℂ :=
   qPochhammerListInf [q^(1+s),c*q^s] q/qPochhammerListInf [a*q^s,b*q^s] q*
     π*(-z)^s/Complex.sin (π*s)
+
+/-- The defining formula of `qHeineBarnesKernel`. -/
+theorem qHeineBarnesKernel_def (a b c q z s : ℂ) :
+    qHeineBarnesKernel a b c q z s =
+      qPochhammerListInf [q^(1+s),c*q^s] q/qPochhammerListInf [a*q^s,b*q^s] q*
+          π*(-z)^s/Complex.sin (π*s) := rfl
+
 /-- The denominator-pole set on the logarithmic q-plane in the Barnes representation. -/
 @[expose]
 def qHeineBarnesLeft (a b q : ℂ) : Set ℂ :=
   {s | qPochhammerListInf [a*q^s,b*q^s] q=0}
+
+/-- The defining formula of `qHeineBarnesLeft`. -/
+theorem qHeineBarnesLeft_def (a b q : ℂ) :
+    qHeineBarnesLeft a b q = {s | qPochhammerListInf [a*q^s,b*q^s] q=0} := rfl
+
 /-- The nonnegative-integer poles belonging to the right side of the Barnes contour. -/
 @[expose]
 def qHeineBarnesRight : Set ℂ := Set.range (fun n : ℕ => (n:ℂ))
+
+/-- The defining formula of `qHeineBarnesRight`. -/
+theorem qHeineBarnesRight_def :
+    qHeineBarnesRight = Set.range (fun n : ℕ => (n:ℂ)) := rfl
+
 /-- `(x;q)_∞ (-x;q)_∞ = (x²;q²)_∞` for `|q| < 1`. -/
 theorem qPochhammerInf_mul_qPochhammerInf_neg {x q : ℂ} (hq : ‖q‖<1) :
     qPochhammerInf x q*qPochhammerInf (-x) q = qPochhammerInf (x^2) (q^2) := by
@@ -282,7 +313,8 @@ private lemma summable_norm_twoOne {α β γ q w : ℂ} (hq : ‖q‖<1) (hγ : 
 
 /-- Heine's third transformation, proved by the `q`-binomial theorem, a Cauchy product and the
 `q`-Pfaff–Saalschütz sum. -/
-private theorem heine_third_aux {a b c q z : ℂ} (ha : a≠0) (hb : b≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
+private theorem heine_third_of_ne_zero {a b c q z : ℂ} (ha : a≠0) (hb : b≠0) (hq : ‖q‖<1)
+    (hz : ‖z‖<1)
     (hc0 : c≠0) (habz : ‖a*b*z‖<‖c‖) (hc : QDenominatorRegular [c] q) :
     qPhi [a,b] [c] q z=qPochhammerInf (a*b*z/c) q/qPochhammerInf z q*
       qPhi [c/a,c/b] [c] q (a*b*z/c) := by
@@ -423,7 +455,7 @@ theorem heine_second {a b c q z : ℂ} (hq : ‖q‖<1) (hz : ‖z‖<1) (hc0 : 
     have habz' : ‖a*b*z/c‖<1 := by
       rw [norm_div, div_lt_one (norm_pos_iff.mpr hc0)]; exact habz
     have habz0 : a*b*z/c≠0 := by simp [ha0, hb0, hz0, hc0]
-    rw [heine_third_aux ha0 hb0 hq hz hc0 habz (fun x hx => hc x (by simp_all))]
+    rw [heine_third_of_ne_zero ha0 hb0 hq hz hc0 habz (fun x hx => hc x (by simp_all))]
     rw [qPhi_two_one_swap (a*b*z/c) b, heine_first hq hcb' habz' habz0 (by
       intro x hx n
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -453,7 +485,7 @@ theorem heine_third {a b c q z : ℂ} (ha : a≠0) (hb : b≠0) (hq : ‖q‖<1)
     (hc0 : c≠0) (habz : ‖a*b*z‖<‖c‖) (hc : QDenominatorRegular [c] q) :
     qPhi [a,b] [c] q z=qPochhammerInf (a*b*z/c) q/qPochhammerInf z q*
       qPhi [c/a,c/b] [c] q (a*b*z/c) :=
-  heine_third_aux ha hb hq hz hc0 habz hc
+  heine_third_of_ne_zero ha hb hq hz hc0 habz hc
 
 /-- Fine's second expansion: `(1-z) 2φ1(q,aq;bq;q,z)` as a series in `(b/a;q)_n (-az)^n
 q^(n(n+1)/2)` (DLMF 17.6.E10). -/
@@ -488,7 +520,7 @@ theorem heine_fine_expansion_second {a b q z : ℂ} (ha : a≠0) (hq : ‖q‖<1
     · intro h
       have := norm_mul_pow_lt_one hz hq n
       rw [h] at this; simp at this
-  have h := qPhi2_to_qPhi2_2' q (a*q) (b*q) q z hq (by simp [ha, hq0]) hden hz
+  have h := two_phi_one_eq_two_phi_two' q (a*q) (b*q) q z hq (by simp [ha, hq0]) hden hz
   rw [h]
   have hzq : qProductRatioInf [z*q] [z] q = (1-z)⁻¹ := by
     have h1 := qPochhammerInf_shift (a := z) hq

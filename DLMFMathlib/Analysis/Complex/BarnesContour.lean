@@ -6,9 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 /-!
 # Barnes contours with finite deformations and vertical tails

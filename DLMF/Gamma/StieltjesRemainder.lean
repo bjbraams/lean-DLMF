@@ -5,11 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic
 public import DLMF.Gamma.Asymptotics.Stirling
 public import DLMFMathlib.Analysis.EulerMaclaurin
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Log
 
+import DLMF.Gamma.ComplexBinet
 import DLMFMathlib.Analysis.Integral.BoundedPowerKernel
 import DLMFMathlib.Analysis.PeriodicBernoulliCalculus
 import DLMFMathlib.Analysis.Complex.ShiftedNorm

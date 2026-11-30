@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.AlgebraicAnalytic.Complex.Functions
-
+public import DLMF.AlgebraicAnalytic.Complex.LaurentAndResidues
 /-!
 # Infinite products, partial fractions and generating functions (DLMF §1.10(ix)–(xi))
 
@@ -192,7 +192,7 @@ theorem prod_mtest {a : ℕ → ℂ → ℂ} {D : Set ℂ} (hD : IsOpen D)
   classical
   let p : ℂ → ℂ := fun z => ∏' n : ℕ, (1 + a (n + 1) z)
   by_cases hne : D.Nonempty
-  · letI : Nonempty D := hne.to_subtype
+  · let : Nonempty D := hne.to_subtype
     have hM0 (n : ℕ) : 0 ≤ M n := by
       obtain ⟨z, hz⟩ := hne
       exact (norm_nonneg (a n z)).trans (hM n z hz)
@@ -222,14 +222,14 @@ theorem prod_mtest {a : ℕ → ℂ → ℂ} {D : Set ℂ} (hD : IsOpen D)
         (fun n => hM (n + 1) z hz)
     have hPeq (z : D) : (∏' n : ℕ, (1 + A n)) z = p z := by
       apply tendsto_nhds_unique (hAu.tendsto_at z)
-      simpa only [BoundedContinuousFunction.prod_apply, BoundedContinuousFunction.add_apply,
-        BoundedContinuousFunction.coe_one, Pi.one_apply, hAapply] using hpoint z z.2
+      simpa only [prod_apply, add_apply,
+        FunLike.coe_one, Pi.one_apply, hAapply] using hpoint z z.2
     have hu : TendstoUniformlyOn (fun n z => ∏ i ∈ Finset.Icc 1 n, (1 + a i z)) p atTop D := by
       rw [tendstoUniformlyOn_iff_tendstoUniformly_comp_coe]
       convert hAu using 1
       · ext n z
-        simp only [BoundedContinuousFunction.prod_apply, BoundedContinuousFunction.add_apply,
-          BoundedContinuousFunction.coe_one, Pi.one_apply, hAapply]
+        simp only [prod_apply, add_apply,
+          FunLike.coe_one, Pi.one_apply, hAapply]
         exact (hprod n z).symm
       · ext z
         exact (hPeq z).symm

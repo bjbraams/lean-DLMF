@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Solutions
-public import DLMF.Hypergeometric.FurtherTransformations
+public import DLMF.Hypergeometric.Basic.GaussEquation
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Hypergeometric.FurtherTransformations.Cubic
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Riemann's differential equation (DLMF §15.11)
@@ -259,9 +263,11 @@ theorem riemann_hypergeometric_solution {α β γ a₁ a₂ b₁ b₂ c₁ c₂ 
     ordinaryHypergeometric_ode hc hz
   rw [heq, hode, mul_zero]
 
-/-- Identity under the stated parameter and domain assumptions: `riemannNormalOperator (a₁ + l)
-(a₂ + l) (b₁ + m) (b₂ + m) (c₁ - l - m) (c₂ - l - m) (fun w => w ^ l * (1 - w) ^ m * f w) z =
-0`. -/
+/-- Gauge transformation of Riemann's equation, DLMF 15.11.8: if `f` solves the normalized Riemann
+equation with exponent pairs `(a₁, a₂)` at `0`, `(b₁, b₂)` at `1` and `(c₁, c₂)` at `∞` satisfying
+the Fuchs relation, then `z^λ (1 - z)^μ f(z)` solves the one with exponents `(a₁ + λ, a₂ + λ)`,
+`(b₁ + μ, b₂ + μ)` and `(c₁ - λ - μ, c₂ - λ - μ)`, at points `z` off the cuts `(-∞, 0]` and
+`[1, ∞)`. -/
 @[dlmf 15.11.E8]
 theorem riemann_gauge_shift {a₁ a₂ b₁ b₂ c₁ c₂ l m z : ℂ} {f : ℂ → ℂ}
     (hfuchs : a₁ + a₂ + b₁ + b₂ + c₁ + c₂ = 1) (hf : ContDiffAt ℂ 2 f z)
@@ -326,8 +332,11 @@ theorem riemann_gauge_shift {a₁ a₂ b₁ b₂ c₁ c₂ l m z : ℂ} {f : ℂ
   field_simp at hode ⊢
   linear_combination P * hode
 
-/-- Identity under the stated parameter and domain assumptions: `riemannOperator α β γ a₁ a₂ b₁ b₂
-c₁ c₂ (fun w => f ((κ * w + l) / (μ * w + ν))) z = 0`. -/
+/-- Möbius covariance of Riemann's equation, DLMF 15.11.5–15.11.6: if `f` solves Riemann's equation
+with singular points the images of distinct `α, β, γ` under `w ↦ (κw + λ)/(μw + ν)`
+(`κν - λμ = 1`) and given exponents satisfying the Fuchs relation, then `f ∘ (Möbius map)` solves
+Riemann's equation with singular points `α, β, γ` and the same exponents, at every `z` off the
+singular points and the pole of the map. -/
 @[dlmf 15.11.E5, dlmf 15.11.E6]
 theorem riemann_mobius_covariance {α β γ a₁ a₂ b₁ b₂ c₁ c₂ κ l μ ν z : ℂ} {f : ℂ → ℂ}
     (hdet : κ * ν - l * μ = 1) (hfuchs : a₁ + a₂ + b₁ + b₂ + c₁ + c₂ = 1)

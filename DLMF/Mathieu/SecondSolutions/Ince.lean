@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.SecondSolutionContinuity
+public import DLMF.Mathieu.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.FourierSeries
+import DLMF.Mathieu.Properties.Floquet
+import DLMF.Mathieu.Properties.FloquetExponents
+import DLMFMathlib.Analysis.Fourier.EntirePeriodic
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
 
 /-!
 # Noncoexistence and second Mathieu solutions

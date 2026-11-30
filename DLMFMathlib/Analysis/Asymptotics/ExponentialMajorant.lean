@@ -6,19 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Complex.Exponential
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Topology.Order.Real
+import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
 # Uniform inverse-parameter and vanishing exponential majorants
 
-Olver, *Asymptotics and Special Functions*, Chapter 6, §5, pp. 203–206,
-synopsis O-6.07. These elementary transfers apply simultaneously to the
+Olver, *Asymptotics and Special Functions*, Chapter 6, §5, pp. 203–206.
+These elementary transfers apply simultaneously to the
 relative error and its normalized derivative, on bounded or unbounded index sets.
 The control variation may itself depend on the large parameter.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -26,7 +25,7 @@ open scoped Topology
 namespace Real
 
 /-- A computable inverse-parameter bound for a nonnegative exponential control.
-Olver, Chapter 6, §5, synopsis O-6.07. -/
+Olver, Chapter 6, §5. -/
 theorem exp_div_sub_one_le_two_div {V u : ℝ} (hV : 0 ≤ V) (hu : max 1 V ≤ u) :
     exp (V / u) - 1 ≤ 2 * V / u := by
   have hu' : 0 < u := lt_of_lt_of_le zero_lt_one (le_trans (le_max_left _ _) hu)
@@ -39,7 +38,7 @@ theorem exp_div_sub_one_le_two_div {V u : ℝ} (hV : 0 ≤ V) (hu : max 1 V ≤ 
     _ = 2 * V / u := by rw [abs_of_nonneg hVu]; ring
 
 /-- A bounded error-control variation gives a bound uniform in an arbitrary index set.
-Olver, Chapter 6, §5, synopsis O-6.07. -/
+Olver, Chapter 6, §5. -/
 theorem norm_le_inv_parameter_of_exp_control {X E : Type*} [SeminormedAddCommGroup E]
     {ε : ℝ → X → E} {V : ℝ → ℝ} {C u₀ : ℝ}
     (hV : ∀ u ≥ u₀, 0 ≤ V u ∧ V u ≤ C)
@@ -58,7 +57,7 @@ theorem norm_le_inv_parameter_of_exp_control {X E : Type*} [SeminormedAddCommGro
 
 /-- Sublinear parameter-dependent variation gives uniformly vanishing errors on an
 arbitrary index set. The quotient condition is precisely `V(u)=o(u)` as `u→∞`.
-Olver, Chapter 6, §5, synopsis O-6.07. -/
+Olver, Chapter 6, §5. -/
 theorem eventually_norm_lt_of_exp_control {X E : Type*} [SeminormedAddCommGroup E]
     {ε : ℝ → X → E} {V : ℝ → ℝ} {S : Set X}
     (hV : Tendsto (fun u => V u / u) atTop (𝓝 0))

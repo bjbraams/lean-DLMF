@@ -6,6 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.BaileySixRootless
+import DLMF.QHypergeometric.FiniteBilateralTransformations
+import DLMF.Bailey
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Paired-root cancellation in Bailey's six-psi-six series

@@ -5,13 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.IntegralRepresentations
-public import DLMF.Hypergeometric.Boundary
-public import DLMF.Gamma.BetaFunction.ParameterIntegrals
-public import DLMF.Confluent.Basic.KummerContiguous
-public import DLMF.Confluent.Integrals.Stieltjes
-public import DLMFMathlib.MeasureTheory.Integral.FractionalSubstitution
-public import Mathlib.Analysis.Complex.Convex
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMFMathlib.MeasureTheory.Integral.FractionalSubstitution
+import DLMF.Hypergeometric.Boundary
+import DLMF.Hypergeometric.Saalschutz
+import DLMF.Gamma.BetaFunction.ParameterIntegrals
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMFMathlib.Analysis.Complex.StieltjesTransform
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # A self-Stieltjes transform of the symmetric Gauss function
@@ -24,6 +29,14 @@ Pfaff's transformation and beta-weighted Gauss moments evaluate the resolvent mo
 A geometric expansion proves the identity near zero; the holomorphy of the Stieltjes
 transform and analytic uniqueness extend it throughout the positive real axis. All
 Gauss functions use their principal branch, and the displayed integral converges absolutely.
+
+## Main definitions
+
+* `squareCoeff`: The squared-numerator Gauss coefficient `(a)ₙ²/(n!)²`
+* `stieltjesBase`: The weighted principal Gauss kernel `F̃(a,1-a;1;-u)/(1+u)`, totalized for real
+  `u`
+* `stieltjesTransform`: The totalized positive-half-line Stieltjes transform of the principal Gauss
+  kernel
 -/
 
 public noncomputable section
@@ -60,7 +73,7 @@ lemma norm_regularized_coefficient (a : ℂ) {r : ℝ} (hr : 0 < r) (n : ℕ) :
     ‖pochhammer a n * pochhammer (conj a) n /
       ((n.factorial:ℂ)*Gamma (((r+1:ℝ):ℂ)+n))‖ =
     ‖pochhammer a n‖^2 / ((n.factorial:ℝ)*Real.Gamma ((n:ℝ)+1+r)) := by
-  rw [←DLMF.Confluent.conj_pochhammer,norm_div,norm_mul,norm_mul,norm_conj,norm_natCast,
+  rw [←DLMF.Hypergeometric.conj_pochhammer,norm_div,norm_mul,norm_mul,norm_conj,norm_natCast,
     show ((r+1:ℝ):ℂ)+(n:ℂ) = (((n:ℝ)+1+r:ℝ):ℂ) by push_cast; ring,
     Gamma_ofReal,norm_real,Real.norm_of_nonneg (Real.Gamma_pos_of_pos (by positivity)).le]
   ring
@@ -294,11 +307,11 @@ lemma stieltjesTransform_eq_small {a : ℂ} (ha0 : 0 < a.re) (ha1 : a.re < 1)
           rw [symmetric_gauss_moment ha0 ha1]
           have hGa : Gamma (a+n) = pochhammer a n * Gamma a :=
             (div_eq_iff (Gamma_ne_zero_of_re_pos ha0)).mp
-              (Gamma_add_nat_div_Gamma_eq (n := n) a (not_neg_nat_of_re_pos ha0))
+              (Gamma_add_nat_div_Gamma_eq (n := n) a (Complex.ne_neg_natCast_of_re_pos ha0))
           have hb : 0 < (1-a).re := by simp;linarith
           have hGb : Gamma (1-a+n) = pochhammer (1-a) n * Gamma (1-a) :=
             (div_eq_iff (Gamma_ne_zero_of_re_pos hb)).mp
-              (Gamma_add_nat_div_Gamma_eq (n := n) (1-a) (not_neg_nat_of_re_pos hb))
+              (Gamma_add_nat_div_Gamma_eq (n := n) (1-a) (Complex.ne_neg_natCast_of_re_pos hb))
           rw [hGa,hGb,show (1:ℂ)+n = (n:ℂ)+1 by ring,Gamma_nat_eq_factorial]
           ring
     simp_rw [hterm] at hs
@@ -350,7 +363,7 @@ lemma integrable_stieltjes_kernel {a : ℂ} (ha0 : 0 < a.re) (ha1 : a.re < 1)
 lemma differentiableOn_stieltjesTransform {a : ℂ} (ha0 : 0 < a.re) (ha1 : a.re < 1) :
     DifferentiableOn ℂ (stieltjesTransform a) {z : ℂ | 0 < z.re} := by
   have hg := integrable_stieltjesBase ha0 ha1
-  have hS := DLMF.Confluent.KummerIntegrals.differentiableOn_stieltjes
+  have hS := Complex.differentiableOn_stieltjes
     (g := fun u : ℝ => regularizedGaussHypergeometric a (1-a) 1 (-(u:ℂ)))
     (by
       convert hg using 1

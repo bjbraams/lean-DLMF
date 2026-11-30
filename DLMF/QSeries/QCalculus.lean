@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic.CalculusProperties
-public import DLMF.QSeries.Pochhammer
+public import DLMF.QSeries.Basic.Calculus
+public import DLMF.QSeries.Basic.Pochhammer
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # The `q`-derivative and the `q`-fundamental theorem (Duverney §10.1.2)

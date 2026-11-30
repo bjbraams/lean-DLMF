@@ -5,15 +5,30 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Asymptotics
-public import DLMF.Bessel.Lommel
-public import DLMF.Bessel.NeumannSeries
-public import DLMF.Confluent.Growth
-public import DLMF.Confluent.KummerDecay
-public import DLMF.Confluent.TricomiLaplace
-public import DLMF.Hypergeometric.Boundary
-public import DLMF.Hypergeometric.Identities
-public import Mathlib.Tactic.Monotonicity.Lemmas
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Confluent.Basic.Tricomi
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.Growth
+import DLMF.Confluent.TricomiLaplace
+import DLMF.Hypergeometric.Boundary
+import DLMF.Hypergeometric.Identities.CarlsonTools
+import DLMF.Confluent.Continuation
+import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
+import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMF.Hypergeometric.IntegralRepresentations
+import DLMF.Confluent.Recurrence.Derivatives
+import DLMF.Confluent.Recurrence.TricomiDerivatives
+import DLMF.Gamma.BetaFunction.ParameterIntegrals
+import DLMF.Gamma.IntegralRepresentations.HankelAndGaussian
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import TauCeti.Analysis.SpecialFunctions.Beta.Basic
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Laplace and Mellin transforms of Kummer and Tricomi functions
@@ -66,8 +81,8 @@ noncomputable section
 
 namespace DLMF.Confluent
 
-/-- Identity under the stated parameter and domain assumptions: `deriv (regularizedHGFun {a - 1}
-{b - 1}) z = (a - 1) * regularizedHGFun {a} {b} z`. -/
+/-- `(d/dz) 𝐌(a-1, b-1, z) = (a - 1) 𝐌(a, b, z)` for `a ≠ 1` (DLMF 13.10.1 form), with Olver's
+regularized function `𝐌 = regularizedHGFun`. -/
 @[dlmf 13.10.E1]
 theorem deriv_regularizedHGFun_shift {a b z : ℂ} (ha : a ≠ 1) :
     deriv (regularizedHGFun {a - 1} {b - 1}) z = (a - 1) * regularizedHGFun {a} {b} z := by
@@ -138,7 +153,7 @@ theorem laplace_regularizedHGFun_of_norm_lt {a b c k z : ℂ}
       (Measurable.aestronglyMeasurable (by dsimp [F]; fun_prop))
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     rw [hnorm n t ht]
-    simp only [one_mul, neg_mul, le_refl]
+    simp only [neg_mul, le_refl]
   have hInorm (n : ℕ) : (∫ t : ℝ in Set.Ioi 0, ‖F n t‖) =
       ‖e n‖ * (r ^ (b.re + n) * Real.Gamma (b.re + n)) := by
     rw [setIntegral_congr_fun measurableSet_Ioi (fun t ht => hnorm n t ht), integral_const_mul,
@@ -146,7 +161,7 @@ theorem laplace_regularizedHGFun_of_norm_lt {a b c k z : ℂ}
     simp only [r, one_div]
   have hGnorm (n : ℕ) : Real.Gamma (b.re + n) =
       ‖pochhammer (b.re : ℂ) n‖ * Real.Gamma b.re := by
-    have hp : ∀ k : ℕ, (b.re : ℂ) ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by simpa using hb)
+    have hp : ∀ k : ℕ, (b.re : ℂ) ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by simpa using hb)
     have hG := (div_eq_iff (Gamma_ne_zero hp)).mp
       (Gamma_add_nat_div_Gamma_eq (n := n) (b.re : ℂ) hp)
     have h := congrArg norm hG
@@ -171,7 +186,7 @@ theorem laplace_regularizedHGFun_of_norm_lt {a b c k z : ℂ}
       (Gamma b * z ^ (-b)) * ((ascPochhammer ℂ n).eval a *
         (ascPochhammer ℂ n).eval b * (k / z) ^ n / n.factorial * (Gamma (c + n))⁻¹) := by
     rw [integral_const_mul, DLMF.Gamma.integral_cpow_mul_exp_neg_mul_Ioi (hbn n) hzpos]
-    have hp := not_neg_nat_of_re_pos hb
+    have hp := Complex.ne_neg_natCast_of_re_pos hb
     have hGb := (div_eq_iff (Gamma_ne_zero hp)).mp (Gamma_add_nat_div_Gamma_eq (n := n) b hp)
     rw [hGb, show -(b + (n : ℂ)) = -b + -(n : ℂ) by ring, cpow_add _ _ hz0]
     simp only [cpow_neg, cpow_natCast, e, regularizedHGFunCoeff_singleton, div_pow]
@@ -185,7 +200,7 @@ theorem laplace_regularizedHGFun_of_norm_lt {a b c k z : ℂ}
     dsimp [F, e]
     rw [show b + n - 1 = (b - 1) + n by ring,
       cpow_add _ _ (ofReal_ne_zero.mpr ht.ne'), cpow_natCast, mul_pow]
-    ring
+    ring_nf
   have hs := hasSum_integral_of_summable_integral_norm hFi hsum
   have harg : ‖k / z‖ < 1 := by
     rw [norm_div]
@@ -260,8 +275,8 @@ theorem laplace_regularizedHGFun {a b c k z : ℂ}
   exact hL.eqOn_of_preconnected_of_eventuallyEq hR
     (convex_halfSpace_re_gt (max 0 k.re)).isPreconnected hw₀ heq (max_lt hz0 hz)
 
-/-- Identity under the stated parameter and domain assumptions: `∫ t : ℝ in Set.Ioi 0, exp (-z *
-t) * (t : ℂ) ^ (b - 1) * regularizedHGFun {a} {b} t = z ^ (-b) * (1 - z⁻¹) ^ (-a)`. -/
+/-- The Laplace transform (DLMF 13.10.4): for `Re b > 0` and `Re z > 1`,
+`∫₀^∞ e^{-zt} t^{b-1} 𝐌(a,b,t) dt = z^{-b} (1 - 1/z)^{-a}`. -/
 @[dlmf 13.10.E4]
 theorem laplace_regularizedHGFun_self {a b z : ℂ} (hb : 0 < b.re) (hz : 1 < z.re) :
     ∫ t : ℝ in Set.Ioi 0,
@@ -271,7 +286,7 @@ theorem laplace_regularizedHGFun_self {a b z : ℂ} (hb : 0 < b.re) (hz : 1 < z.
   have harg : ‖z⁻¹‖ < 1 := by
     rw [norm_inv, inv_lt_one₀ (norm_pos_iff.mpr hz0)]
     exact hz.trans_le (re_le_norm z)
-  have hc := not_neg_nat_of_re_pos hb
+  have hc := Complex.ne_neg_natCast_of_re_pos hb
   have h := laplace_regularizedHGFun_of_norm_lt (a := a) (b := b) (c := b) (k := 1)
     hb (by linarith) (by simpa using hz)
   simp only [one_mul, one_div] at h
@@ -299,7 +314,7 @@ theorem summable_kummer_gamma_moments (a c : ℂ) {b : ℝ} (hb : 0 < b)
       Real.norm_of_nonneg (Real.Gamma_pos_of_pos (by positivity : 0 < b + n)).le]
     rw [show (n : ℂ) + c = c + n by ring]
     field_simp [norm_ne_zero_iff.mpr (Gamma_ne_zero ha)]
-  · push_neg at ha
+  · push Not at ha
     obtain ⟨m, rfl⟩ := ha
     apply (summable_nat_add_iff (m + 1)).mp
     have he : (fun n : ℕ => ‖regularizedHGFunCoeff {-(m : ℂ)} {c} (n + (m + 1))‖ *
@@ -310,9 +325,8 @@ theorem summable_kummer_gamma_moments (a c : ℂ) {b : ℝ} (hb : 0 < b)
     rw [he]
     exact summable_zero
 
-/-- Identity under the stated parameter and domain assumptions: `∫ t : ℝ in Set.Ioi 0, exp (-(t :
-ℂ)) * (t : ℂ) ^ (b - 1) * regularizedHGFun {a} {c} t = Gamma b * Gamma (c - a - b) / (Gamma (c
-- a) * Gamma (c - b))`. -/
+/-- The integral (DLMF 13.10.5): for `0 < Re b < Re(c - a)`,
+`∫₀^∞ e^{-t} t^{b-1} 𝐌(a,c,t) dt = Γ(b)Γ(c-a-b)/(Γ(c-a)Γ(c-b))`. -/
 @[dlmf 13.10.E5]
 theorem mellin_regularizedHGFun_exp {a b c : ℂ}
     (hb : 0 < b.re) (h : b.re < (c - a).re) :
@@ -351,8 +365,8 @@ theorem mellin_regularizedHGFun_exp {a b c : ℂ}
     have hi := DLMF.Gamma.integral_cpow_mul_exp_neg_mul_Ioi (hbn n) (z := 1) (by simp)
     simp only [one_mul, one_cpow, mul_one] at hi
     rw [hi]
-    have hg := (div_eq_iff (Gamma_ne_zero (not_neg_nat_of_re_pos hb))).mp
-      (Gamma_add_nat_div_Gamma_eq (n := n) b (not_neg_nat_of_re_pos hb))
+    have hg := (div_eq_iff (Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hb))).mp
+      (Gamma_add_nat_div_Gamma_eq (n := n) b (Complex.ne_neg_natCast_of_re_pos hb))
     rw [hg]
     dsimp only [e]
     rw [regularizedHGFunCoeff_singleton]
@@ -401,9 +415,8 @@ theorem laplace_kummerU {a b c z : ℂ}
   rw [hp, hs]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `∫ t : ℝ in Set.Ioi 0, (t : ℂ) ^
-(lam - 1) * regularizedHGFun {a} {b} (-t) = Gamma lam * Gamma (a - lam) / (Gamma a * Gamma (b
-- lam))`. -/
+/-- The Mellin transform (DLMF 13.10.10): for `0 < Re λ < Re a`,
+`∫₀^∞ t^{λ-1} 𝐌(a,b,-t) dt = Γ(λ)Γ(a-λ)/(Γ(a)Γ(b-λ))`. -/
 @[dlmf 13.10.E10]
 theorem mellin_regularizedHGFun {a b lam : ℂ} (hlam : 0 < lam.re) (ha : lam.re < a.re) :
     ∫ t : ℝ in Set.Ioi 0, (t : ℂ) ^ (lam - 1) * regularizedHGFun {a} {b} (-t) =
@@ -436,7 +449,7 @@ private lemma integrable_mellin_kummerU_kernel {a b lam : ℂ}
       show 1 + (u : ℂ) = ((1 + u : ℝ) : ℂ) by push_cast; rfl,
       norm_cpow_eq_rpow_re_of_pos (by positivity), Complex.norm_exp]
     simp only [sub_re, one_re, neg_re, mul_re, ofReal_re, ofReal_im]
-    ring
+    ring_nf
   have hbase (u : ℝ) (hu : 0 < u) :
       IntegrableOn (fun t : ℝ => t ^ (lam.re - 1) * Real.exp (-(u * t))) (Set.Ioi 0) := by
     simpa only [Real.rpow_one, neg_mul] using
@@ -484,9 +497,8 @@ theorem mellin_kummerU_integrable {a b lam : ℂ}
   rw [show -(u : ℂ) * t = -(t : ℂ) * u by ring]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `∫ t : ℝ in Set.Ioi 0, (t : ℂ) ^
-(lam - 1) * kummerU a b t = Gamma lam * Gamma (a - lam) * Gamma (lam - b + 1) / (Gamma a *
-Gamma (a - b + 1))`. -/
+/-- The Mellin transform of `U` (DLMF 13.10.11): for `max(0, Re b - 1) < Re λ < Re a`,
+`∫₀^∞ t^{λ-1} U(a,b,t) dt = Γ(λ)Γ(a-λ)Γ(λ-b+1)/(Γ(a)Γ(a-b+1))`. -/
 @[dlmf 13.10.E11]
 theorem mellin_kummerU {a b lam : ℂ}
     (hlam0 : (b - 1).re < lam.re) (hlam1 : 0 < lam.re) (ha : lam.re < a.re) :

@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.ParabolicCylinder.UniformLG2.PositiveParameterEstimates
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Algebra of reciprocal-power expansions for parabolic cylinder functions
@@ -76,8 +77,7 @@ def CylinderUniformExpansion.signTwist (a : ℕ → ℂ) (n : ℕ) : ℂ := (-1)
 @[expose]
 def CylinderUniformExpansion.unitSeq (n : ℕ) : ℂ := if n = 0 then 1 else 0
 
-/-- Formula under the stated hypotheses:
-`(CylinderUniformExpansion.truncPoly N a).eval ((u:ℂ)⁻¹) = ∑ s ∈ Finset.range N, a s / (u:ℂ)^s`. -/
+/-- Evaluating the truncation polynomial at `1/u` gives the partial sum `∑_{s<N} aₛ u^{-s}`. -/
 lemma CylinderUniformExpansion.truncPoly_eval (N : ℕ) (a : ℕ → ℂ) {u : ℝ} :
     (CylinderUniformExpansion.truncPoly N a).eval ((u:ℂ)⁻¹) = ∑ s ∈ Finset.range N,
         a s / (u:ℂ)^s := by
@@ -85,8 +85,7 @@ lemma CylinderUniformExpansion.truncPoly_eval (N : ℕ) (a : ℕ → ℂ) {u : �
   refine Finset.sum_congr rfl fun s _ => ?_
   simp [div_eq_mul_inv, inv_pow]
 
-/-- Estimate under the stated parameter and domain assumptions:
-`(CylinderUniformExpansion.truncPoly N a).coeff n = if n < N then a n else 0`. -/
+/-- The coefficients of the truncation polynomial are `aₙ` for `n < N` and `0` otherwise. -/
 lemma CylinderUniformExpansion.truncPoly_coeff (N : ℕ) (a : ℕ → ℂ) (n : ℕ) :
     (CylinderUniformExpansion.truncPoly N a).coeff n = if n < N then a n else 0 := by
   rw [CylinderUniformExpansion.truncPoly, finsetSum_coeff]

@@ -5,9 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Asymptotics
+import DLMF.Bessel.Asymptotics
 public import DLMFMathlib.Analysis.ODE.Volterra
-public import DLMF.OrthogonalPolynomials.Classical
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Confluent.Continuation
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.RealPochhammer
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Oscillator comparison for Kummer functions at large negative parameter

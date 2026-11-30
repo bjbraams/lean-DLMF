@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Algebra.Polynomial.Binomial
+import DLMFMathlib.Algebra.Polynomial.Binomial
 public import Mathlib.NumberTheory.Padics.PadicNorm
-import Mathlib.Tactic
+public import Mathlib.RingTheory.Binomial
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # p-adic bounds for polynomial functionals

@@ -5,11 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic.PochhammerProperties
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import Mathlib.Analysis.SpecialFunctions.Log.Summable
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.RCLike.Lemmas
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The `q`-binomial theorem and zeros of the infinite product

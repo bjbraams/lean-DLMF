@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.TurningPoint
-public import DLMF.ParabolicCylinder.Weber
+public import DLMF.ParabolicCylinder.Uniform.ExpansionData
+public import DLMF.ParabolicCylinder.Weber.Solutions
+public import DLMF.Airy.Basic.Definitions
+import DLMF.ParabolicCylinder.TurningPoint
 
 /-!
 # Uniform expansions of the Weber function `W(a,x)` (DLMF §12.14)
@@ -36,8 +38,7 @@ open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv 2 (fun t : ℂ =>
-pcfW (μ^2/2) (μ*t*Real.sqrt 2)) z=(μ:ℂ)^4*(1-z^2)*pcfW (μ^2/2) (μ*z*Real.sqrt 2)`. -/
+/-- DLMF 12.14.24: `w(t) = W(μ²/2, μt√2)` satisfies `w'' = μ⁴ (1 - t²) w`. -/
 @[dlmf 12.14.E24]
 theorem pcfW_parameter_scaling (μ : ℝ) (z : ℂ) :
     iteratedDeriv 2 (fun t : ℂ => pcfW (μ^2/2) (μ*t*Real.sqrt 2)) z=(μ:ℂ)^4*(1-z^2)*pcfW (μ^2/2)
@@ -85,9 +86,12 @@ def IsCylinderLNormalizer (l : ℝ → ℂ) (c : ℕ → ℂ) : Prop :=
       (fun μ : ℝ => l μ/(2^(1/4:ℂ)*(μ:ℂ)^(-1/2:ℂ))-∑ s ∈ Finset.range N, c s/(μ:ℂ)^(4*s)) =O[atTop]
       (fun μ : ℝ => (μ:ℂ)^(-(4*N:ℤ)))
 
-/-- Estimate under the stated parameter and domain assumptions: `∃ g : ℂ → ℂ, ∃ c : ℕ → ℂ,
-IsCylinderGNormalizer (fun μ : ℝ => g μ) ∧ IsCylinderLNormalizer (pcfWOlverL g) c ∧ ∀ δ : ℝ, 0
-< δ → δ < 1 → let l`. -/
+/-- DLMF 12.14.25–12.14.26, 12.14.31, 12.14.34–12.14.35: the uniform expansions of `W(±μ²/2, ±μt√2)`
+and of `W'(-μ²/2, μt√2)` for large `μ`, in terms of elementary functions: in `t ≥ 1 + δ` with the
+phase `σ(μ, t)` and the coefficients `Aₖ(t)`; in `-1 + δ ≤ t ≤ 1 - δ` with `e^{μ²η(t)}` and `Ãₛ(t)`;
+and for all real `t` with negative parameter, with `σ̄(μ, t)` and the polynomials `ūₖ`, `v̄ₖ`. Each
+remainder after `N` terms is `O(μ^{-2N})` uniformly, with the normalizing constants `l(μ)` of DLMF
+12.14.28. -/
 @[dlmf 12.14.E25, dlmf 12.14.E26, dlmf 12.14.E31, dlmf 12.14.E34, dlmf 12.14.E35]
 theorem pcfW_elementary_uniform  :
     ∃ g : ℂ → ℂ, ∃ c : ℕ → ℂ, IsCylinderGNormalizer (fun μ : ℝ => g μ) ∧
@@ -121,9 +125,10 @@ theorem pcfW_elementary_uniform  :
 
 open DLMF.Airy
 
-/-- Estimate under the stated parameter and domain assumptions: `∃ g : ℂ → ℂ, ∃ c : ℕ → ℂ,
-IsCylinderGNormalizer (fun μ : ℝ => g μ) ∧ IsCylinderLNormalizer (pcfWOlverL g) c ∧ ∀ δ : ℝ, 0
-< δ → δ < 2 → ∀ N : ℕ, let l`. -/
+/-- DLMF 12.14.32–12.14.33: the Airy-type uniform expansions of `W(μ²/2, ±μt√2)` and of their
+derivatives for large `μ`, uniformly in `t ≥ -1 + δ` (`0 < δ < 2`): `W` is approximated by
+`Bi(-μ^{4/3}ζ) ∑ₖ (-1)ᵏ Aₖ(ζ)/μ^{4k} + Bi'(-μ^{4/3}ζ) μ^{-8/3} ∑ₖ (-1)ᵏ Bₖ(ζ)/μ^{4k}`, with
+remainders `O(μ^{-4N})` relative to the Airy envelope. -/
 @[dlmf 12.14.E32, dlmf 12.14.E33]
 theorem pcfW_airy_uniform  :
     ∃ g : ℂ → ℂ, ∃ c : ℕ → ℂ, IsCylinderGNormalizer (fun μ : ℝ => g μ) ∧

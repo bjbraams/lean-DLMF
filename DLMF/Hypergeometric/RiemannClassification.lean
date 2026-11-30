@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Riemann
-public import DLMFMathlib.Analysis.ODE.FuchsianClassification
+public import DLMFMathlib.Analysis.ODE.Singularities
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Identifying a three-singularity equation from its exponent data
@@ -17,6 +17,11 @@ is the Papperitz operator, and the normalized triple `0,1,infinity` is Gauss's
 equation. Sources: Kristensson, *Second Order Differential Equations*, Chapter 4,
 §4.3, pp. 49–55; Olver, *Asymptotics and Special Functions*, Chapter 5,
 Theorem 8.1, pp. 156–158.
+
+## Main results
+
+* `coefficients_eq_gauss_of_regularSingular`: Finite regular singularities at zero and one with the
+  Gauss indicial data and a regular infinity give exactly the Gauss coefficients
 -/
 
 public noncomputable section

@@ -8,10 +8,12 @@ module
 public import DLMF.Airy.Basic.ModulusPhase
 public import DLMF.Airy.Bessel
 public import DLMF.Airy.Asymptotics.LaplaceSectors
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 import DLMF.Airy.IntegralTools
 import DLMFMathlib.Analysis.Asymptotics.Isometry
+import DLMF.Airy.ModulusTools
+import DLMF.Airy.Asymptotics.RealRemainders
 
+import DLMF.Airy.Asymptotics.BinomialRemainders
 /-!
 # Leading real Airy asymptotics
 

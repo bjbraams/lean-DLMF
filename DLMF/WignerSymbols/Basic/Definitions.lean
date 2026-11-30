@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.Basic.SpinMatrices
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 /-!
 # Wigner `3j`, `6j` and `9j` symbols: definitions
@@ -76,16 +75,28 @@ namespace DLMF.WignerSymbols
 @[expose]
 def IsNatQ (x : ℚ) : Prop := ∃ n : ℕ, x = n
 
+/-- The defining property of `IsNatQ`. -/
+theorem isNatQ_iff (x : ℚ) :
+    IsNatQ x ↔ ∃ n : ℕ, x = n := Iff.rfl
+
 /-- An angular momentum (DLMF §34.1): `j` is a nonnegative integer or a nonnegative integer
 plus one half, that is `2j ∈ ℕ`. -/
 @[expose]
 def IsAngularMomentum (j : ℚ) : Prop := IsNatQ (2 * j)
+
+/-- The defining property of `IsAngularMomentum`. -/
+theorem isAngularMomentum_iff (j : ℚ) :
+    IsAngularMomentum j ↔ IsNatQ (2 * j) := Iff.rfl
 
 /-- DLMF 34.2.2: `m` is one of the projective quantum numbers `-j, -j + 1, …, j - 1, j`
 of the angular momentum `j`; equivalently `j - m` and `j + m` are nonnegative integers. -/
 @[expose,
   dlmf 34.2.E2]
 def IsProjection (j m : ℚ) : Prop := IsNatQ (j - m) ∧ IsNatQ (j + m)
+
+/-- The defining property of `IsProjection`. -/
+theorem isProjection_iff (j m : ℚ) :
+    IsProjection j m ↔ IsNatQ (j - m) ∧ IsNatQ (j + m) := Iff.rfl
 
 /-- DLMF 34.2.1 together with the parity condition of §34.2: `j₁, j₂, j₃` are angular momenta
 (all integers, or one integer and two half-odd integers) forming the sides of a possibly
@@ -96,11 +107,22 @@ nonnegative integers (see `isTriad_iff` for the equivalence with DLMF's wording)
 def IsTriad (j₁ j₂ j₃ : ℚ) : Prop :=
   IsNatQ (j₁ + j₂ - j₃) ∧ IsNatQ (j₁ - j₂ + j₃) ∧ IsNatQ (-j₁ + j₂ + j₃)
 
+/-- The defining property of `IsTriad`. -/
+theorem isTriad_def (j₁ j₂ j₃ : ℚ) :
+    IsTriad j₁ j₂ j₃ ↔
+      IsNatQ (j₁ + j₂ - j₃) ∧ IsNatQ (j₁ - j₂ + j₃) ∧ IsNatQ (-j₁ + j₂ + j₃) := Iff.rfl
+
 /-- The conditions 34.2.1–34.2.3 under which the `3j` symbol is given by 34.2.4. -/
 @[expose]
 def IsAdmissible3j (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) : Prop :=
   IsTriad j₁ j₂ j₃ ∧ IsProjection j₁ m₁ ∧ IsProjection j₂ m₂ ∧ IsProjection j₃ m₃ ∧
     m₁ + m₂ + m₃ = 0
+
+/-- The defining property of `IsAdmissible3j`. -/
+theorem isAdmissible3j_iff (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) :
+    IsAdmissible3j j₁ j₂ j₃ m₁ m₂ m₃ ↔
+      IsTriad j₁ j₂ j₃ ∧ IsProjection j₁ m₁ ∧ IsProjection j₂ m₂ ∧ IsProjection j₃ m₃ ∧
+        m₁ + m₂ + m₃ = 0 := Iff.rfl
 
 /-- The four triangle conditions of the `6j` symbol (the triads of the four `3j` symbols in
 34.4.1). -/
@@ -108,12 +130,21 @@ def IsAdmissible3j (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) : Prop :=
 def IsAdmissible6j (j₁ j₂ j₃ l₁ l₂ l₃ : ℚ) : Prop :=
   IsTriad j₁ j₂ j₃ ∧ IsTriad j₁ l₂ l₃ ∧ IsTriad l₁ j₂ l₃ ∧ IsTriad l₁ l₂ j₃
 
+/-- The defining property of `IsAdmissible6j`. -/
+theorem isAdmissible6j_def (j₁ j₂ j₃ l₁ l₂ l₃ : ℚ) :
+    IsAdmissible6j j₁ j₂ j₃ l₁ l₂ l₃ ↔
+      IsTriad j₁ j₂ j₃ ∧ IsTriad j₁ l₂ l₃ ∧ IsTriad l₁ j₂ l₃ ∧ IsTriad l₁ l₂ j₃ := Iff.rfl
+
 /-! ## Factorials and signs of rational arguments -/
 
 /-- The factorial `x!` of a rational argument, `⌊x⌋.toNat !`. Only used where `x` is a
 nonnegative integer. -/
 @[expose]
 def ratFactorial (x : ℚ) : ℝ := ((⌊x⌋).toNat.factorial : ℝ)
+
+/-- The defining formula of `ratFactorial`. -/
+theorem ratFactorial_def (x : ℚ) :
+    ratFactorial x = ((⌊x⌋).toNat.factorial : ℝ) := rfl
 
 /-- The reciprocal factorial `1/x!` of a rational argument, `0` for `x < 0` (the convention
 `1/Γ(1 + x) = 0` at negative integers). It implements DLMF's "summation over all
@@ -124,6 +155,10 @@ def ratInvFactorial (x : ℚ) : ℝ := if 0 ≤ x then (ratFactorial x)⁻¹ els
 /-- The sign `(-1)^x`, as `(-1)^⌊x⌋`. Only used where `x` is an integer. -/
 @[expose]
 def signPow (x : ℚ) : ℝ := (-1 : ℝ) ^ ⌊x⌋
+
+/-- The defining formula of `signPow`. -/
+theorem signPow_def (x : ℚ) :
+    signPow x = (-1 : ℝ) ^ ⌊x⌋ := rfl
 
 /-! ## The `3j` symbol -/
 
@@ -136,6 +171,13 @@ def triangleDelta (j₁ j₂ j₃ : ℚ) : ℝ :=
       ratFactorial (-j₁ + j₂ + j₃) /
     ratFactorial (j₁ + j₂ + j₃ + 1))
 
+/-- The defining formula of `triangleDelta`. -/
+theorem triangleDelta_def (j₁ j₂ j₃ : ℚ) :
+    triangleDelta j₁ j₂ j₃ =
+      Real.sqrt (ratFactorial (j₁ + j₂ - j₃) * ratFactorial (j₁ - j₂ + j₃) *
+          ratFactorial (-j₁ + j₂ + j₃) /
+        ratFactorial (j₁ + j₂ + j₃ + 1)) := rfl
+
 /-- The summand of Racah's formula 34.2.4 at the summation index `s`. -/
 @[expose]
 def racahTerm3j (j₁ j₂ j₃ m₁ m₂ : ℚ) (s : ℕ) : ℝ :=
@@ -143,6 +185,14 @@ def racahTerm3j (j₁ j₂ j₃ m₁ m₂ : ℚ) (s : ℕ) : ℝ :=
       ratInvFactorial (j₁ - m₁ - s) *
     ratInvFactorial (j₂ + m₂ - s) * ratInvFactorial (j₃ - j₂ + m₁ + s) *
         ratInvFactorial (j₃ - j₁ - m₂ + s)
+
+/-- The defining formula of `racahTerm3j`. -/
+theorem racahTerm3j_def (j₁ j₂ j₃ m₁ m₂ : ℚ) (s : ℕ) :
+    racahTerm3j j₁ j₂ j₃ m₁ m₂ s =
+      (-1 : ℝ) ^ s * ratInvFactorial s * ratInvFactorial (j₁ + j₂ - j₃ - s) *
+          ratInvFactorial (j₁ - m₁ - s) *
+        ratInvFactorial (j₂ + m₂ - s) * ratInvFactorial (j₃ - j₂ + m₁ + s) *
+            ratInvFactorial (j₃ - j₁ - m₂ + s) := rfl
 
 /-- DLMF 34.2.4: the Wigner `3j` symbol
 `(j₁ j₂ j₃; m₁ m₂ m₃)`, by Racah's finite sum. The summation index `s` runs over the
@@ -167,6 +217,11 @@ def wigner3j (j₁ j₂ j₃ m₁ m₂ m₃ : ℚ) : ℝ := by
   dlmf 34.1.E1]
 def clebschGordan (j₁ m₁ j₂ m₂ j₃ m₃ : ℚ) : ℝ :=
   signPow (j₁ - j₂ + m₃) * Real.sqrt (2 * (j₃ : ℝ) + 1) * wigner3j j₁ j₂ j₃ m₁ m₂ (-m₃)
+
+/-- The defining formula of `clebschGordan`. -/
+theorem clebschGordan_def (j₁ m₁ j₂ m₂ j₃ m₃ : ℚ) :
+    clebschGordan j₁ m₁ j₂ m₂ j₃ m₃ =
+      signPow (j₁ - j₂ + m₃) * Real.sqrt (2 * (j₃ : ℝ) + 1) * wigner3j j₁ j₂ j₃ m₁ m₂ (-m₃) := rfl
 
 /-- Racah's sum 34.2.4 in symmetric form: `∑_s (-1)^s / ∏ᵢ (xᵢ - s)! ∏ₖ (s - yₖ)!` over all
 integers `s` (finitely many nonzero terms; `ratInvFactorial` vanishes at negative arguments). A
@@ -211,6 +266,12 @@ def sixJRecursionE (j₂ j₃ l₂ l₃ j : ℚ) : ℝ :=
   Real.sqrt (((j ^ 2 - (j₂ - j₃) ^ 2) * ((j₂ + j₃ + 1) ^ 2 - j ^ 2) * (j ^ 2 - (l₂ - l₃) ^ 2) *
     ((l₂ + l₃ + 1) ^ 2 - j ^ 2) : ℚ) : ℝ)
 
+/-- The defining formula of `sixJRecursionE`. -/
+theorem sixJRecursionE_def (j₂ j₃ l₂ l₃ j : ℚ) :
+    sixJRecursionE j₂ j₃ l₂ l₃ j =
+      Real.sqrt (((j ^ 2 - (j₂ - j₃) ^ 2) * ((j₂ + j₃ + 1) ^ 2 - j ^ 2) * (j ^ 2 - (l₂ - l₃) ^ 2) *
+        ((l₂ + l₃ + 1) ^ 2 - j ^ 2) : ℚ) : ℝ) := rfl
+
 /-! ## The `9j` symbol -/
 
 /-- DLMF 34.6.2: the Wigner `9j` symbol
@@ -236,11 +297,21 @@ when `j < 0`). -/
 def projections (j : ℚ) : Finset ℚ :=
   (range (⌊2 * j⌋.toNat + 1)).image fun k : ℕ => -j + k
 
+/-- The defining formula of `projections`. -/
+theorem projections_def (j : ℚ) :
+    projections j =
+      (range (⌊2 * j⌋.toNat + 1)).image fun k : ℕ => -j + k := rfl
+
 /-- The nonnegative integers and half-odd integers `0, 1/2, 1, …` up to `x`, as a finite
 set: the range of an angular momentum summation bounded by `x`. -/
 @[expose]
 def halfIntegersUpTo (x : ℚ) : Finset ℚ :=
   (range (⌊2 * x⌋.toNat + 1)).image fun t : ℕ => (t : ℚ) / 2
+
+/-- The defining formula of `halfIntegersUpTo`. -/
+theorem halfIntegersUpTo_def (x : ℚ) :
+    halfIntegersUpTo x =
+      (range (⌊2 * x⌋.toNat + 1)).image fun t : ℕ => (t : ℚ) / 2 := rfl
 
 /-! ## Large parameters -/
 
@@ -251,6 +322,12 @@ def halfIntegersUpTo (x : ℚ) : Finset ℚ :=
 def largeParameterAngle (j₁ j₂ j₃ : ℝ) : ℝ :=
   Real.arccos ((j₁ * (j₁ + 1) + j₂ * (j₂ + 1) - j₃ * (j₃ + 1)) /
     (2 * Real.sqrt (j₁ * (j₁ + 1) * j₂ * (j₂ + 1))))
+
+/-- The defining formula of `largeParameterAngle`. -/
+theorem largeParameterAngle_def (j₁ j₂ j₃ : ℝ) :
+    largeParameterAngle j₁ j₂ j₃ =
+      Real.arccos ((j₁ * (j₁ + 1) + j₂ * (j₂ + 1) - j₃ * (j₃ + 1)) /
+        (2 * Real.sqrt (j₁ * (j₁ + 1) * j₂ * (j₂ + 1)))) := rfl
 
 /-! ## API for the rational factorials and signs -/
 

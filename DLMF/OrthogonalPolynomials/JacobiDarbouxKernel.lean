@@ -5,11 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import DLMFMathlib.Analysis.Complex.BoundarySquareRoot
-import Mathlib.Tactic
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Puiseux coordinates for the Jacobi generating kernel
@@ -39,6 +41,7 @@ For nonzero `w`, the two algebraic branch points are `w` and `w⁻¹`. -/
 def generatingKernel (w a b z : ℂ) : ℂ :=
   let R := (1 - z / w) ^ (1 / 2 : ℂ) * (1 - w * z) ^ (1 / 2 : ℂ)
   (2 : ℂ) ^ (a + b) / (R * (1 - z + R) ^ a * (1 + z + R) ^ b)
+
 /-- The defining principal-power quotient of the factored Jacobi kernel. -/
 theorem generatingKernel_def (w a b z : ℂ) : generatingKernel w a b z =
     let R := (1 - z / w) ^ (1 / 2 : ℂ) * (1 - w * z) ^ (1 / 2 : ℂ)
@@ -52,6 +55,7 @@ def localKernel (w a b u : ℂ) : ℂ :=
   let Z := w * (1 - u ^ 2)
   let V := (1 - w ^ 2 * (1 - u ^ 2)) ^ (1 / 2 : ℂ)
   (2 : ℂ) ^ (a + b) / (V * (1 - Z + u * V) ^ a * (1 + Z + u * V) ^ b)
+
 /-- The defining analytic-coordinate quotient of the local Jacobi numerator. -/
 theorem localKernel_def (w a b u : ℂ) : localKernel w a b u =
     let Z := w * (1 - u ^ 2)
@@ -253,6 +257,88 @@ theorem analyticAt_generatingKernel {w z : ℂ} (hw : ‖w‖ = 1) (hz : ‖z‖
     analyticAt_const.fun_div hd (mul_ne_zero (mul_ne_zero hR0 hA0) hB0)
   exact hq
 
+/-- Polar form of `1 ∓ e^{iθ}`: `1 - e^{iθ} = 2 sin(θ/2) e^{i(θ/2 - π/2)}` and
+`1 + e^{iθ} = 2 cos(θ/2) e^{iθ/2}`. -/
+theorem one_sub_exp_and_one_add_exp_polar (θ : ℝ) :
+    (1 - exp ((θ : ℂ) * I) =
+      ((2 * Real.sin (θ / 2) : ℝ) : ℂ) * exp (((θ / 2 - Real.pi / 2 : ℝ) : ℂ) * I)) ∧
+    (1 + exp ((θ : ℂ) * I) =
+      ((2 * Real.cos (θ / 2) : ℝ) : ℂ) * exp (((θ / 2 : ℝ) : ℂ) * I)) := by
+  let E : ℂ := exp (((θ / 2 : ℝ) : ℂ) * I)
+  let Em : ℂ := exp (-((θ / 2 : ℝ) : ℂ) * I)
+  have hEm : Em * E = 1 := by
+    dsimp only [Em, E]
+    rw [← exp_add, neg_mul, neg_add_cancel, exp_zero]
+  have hE : E ^ 2 = exp ((θ : ℂ) * I) := by
+    rw [← exp_nat_mul]
+    congr 1
+    push_cast
+    ring
+  have hsin : ((2 * Real.sin (θ / 2) : ℝ) : ℂ) = (Em - E) * I := by
+    rw [ofReal_mul, ofReal_ofNat, ofReal_sin, Complex.two_sin]
+  have hcos : ((2 * Real.cos (θ / 2) : ℝ) : ℂ) = E + Em := by
+    rw [ofReal_mul, ofReal_ofNat, ofReal_cos, Complex.two_cos]
+  have hphase : exp (((θ / 2 - Real.pi / 2 : ℝ) : ℂ) * I) = E * (-I) := by
+    rw [ofReal_sub, sub_mul, sub_eq_add_neg, exp_add]
+    congr 1
+    have he : -(((Real.pi / 2 : ℝ) : ℂ) * I) = -(Real.pi : ℂ) / 2 * I := by
+      push_cast
+      ring
+    rw [he, exp_neg_pi_div_two_mul_I]
+  constructor
+  · rw [hsin, hphase]
+    symm
+    calc
+      _ = (Em - E) * E * (I * (-I)) := by ring
+      _ = (Em - E) * E := by simp only [mul_neg, I_mul_I, neg_neg, mul_one]
+      _ = _ := by rw [sub_mul, hEm, ← pow_two, hE]
+  · rw [hcos]
+    rw [add_mul, hEm, ← pow_two, hE]
+    ring
+
+/-- A principal real power of a polar point `r e^{iχ}` with `χ ∈ (-π, π]`. -/
+theorem ofReal_mul_exp_cpow_ofReal {r χ : ℝ} (hr : 0 < r) (hχ : χ ∈ Ioc (-Real.pi) Real.pi)
+    (γ : ℝ) :
+    ((r : ℂ) * exp ((χ : ℂ) * I)) ^ (γ : ℂ) =
+      ((r ^ γ : ℝ) : ℂ) * exp (((χ * γ : ℝ) : ℂ) * I) := by
+  have hPower : ((r : ℂ) * exp ((χ : ℂ) * I)) ^ (γ : ℂ) =
+      (r : ℂ) ^ (γ : ℂ) * exp (((χ : ℂ) * I) * γ) := by
+    have hrC : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr.ne'
+    rw [cpow_def_of_ne_zero (mul_ne_zero hrC (exp_ne_zero _)), log_ofReal_mul hr (exp_ne_zero _),
+      log_exp (by simpa only [mul_im, ofReal_re, I_im, ofReal_im, I_re, mul_one, mul_zero,
+        add_zero] using hχ.1) (by simpa only [mul_im, ofReal_re, I_im, ofReal_im, I_re,
+        mul_one, mul_zero, add_zero] using hχ.2), add_mul, exp_add,
+      cpow_def_of_ne_zero hrC, ← ofReal_log hr.le]
+  rw [hPower, ← ofReal_cpow hr.le γ]
+  congr 1
+  congr 1
+  push_cast
+  ring
+
+/-- The positive angular Jacobi amplitude cancels the three polar moduli. -/
+private theorem jacobi_polar_amplitude {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi) (a b : ℝ) :
+    (2 * Real.sin θ) ^ (1 / 2 : ℝ) * (2 * Real.sin (θ / 2)) ^ a *
+      (2 * Real.cos (θ / 2)) ^ b =
+    2 * (2 : ℝ) ^ (a + b) *
+      (Real.sin (θ / 2) ^ (a + 1 / 2) * Real.cos (θ / 2) ^ (b + 1 / 2)) := by
+  have hs : 0 < Real.sin (θ / 2) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have hc : 0 < Real.cos (θ / 2) := Real.cos_pos_of_mem_Ioo
+    ⟨by linarith [Real.pi_pos], by linarith⟩
+  have hd : 2 * Real.sin θ = 4 * Real.sin (θ / 2) * Real.cos (θ / 2) := by
+    have h := Real.sin_two_mul (θ / 2)
+    rw [show 2 * (θ / 2) = θ by ring] at h
+    rw [h]
+    ring
+  have hfour : (4 : ℝ) ^ (1 / 2 : ℝ) = 2 := by
+    rw [← Real.sqrt_eq_rpow]
+    norm_num
+  rw [hd, Real.mul_rpow (mul_nonneg (by norm_num) hs.le) hc.le,
+    Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 4) hs.le, hfour,
+    Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hs.le,
+    Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hc.le,
+    Real.rpow_add (by norm_num : (0 : ℝ) < 2), Real.rpow_add hs, Real.rpow_add hc]
+  ring
+
 /-- The local leading coefficient has the normalized real angular modulus and phase. -/
 theorem localKernel_zero_exp {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi)
     (a b : ℝ) :
@@ -260,77 +346,6 @@ theorem localKernel_zero_exp {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi)
       exp (-(((a + b + 1) / 2 * θ - (a + 1 / 2) * Real.pi / 2 : ℝ) : ℂ) * I) /
         ((2 * (Real.sin (θ / 2) ^ (a + 1 / 2) *
           Real.cos (θ / 2) ^ (b + 1 / 2)) : ℝ) : ℂ) := by
-  /- Polar form of the two elementary factors at a circular branch root. -/
-  have hPolar (θ : ℝ) :
-      (1 - exp ((θ : ℂ) * I) =
-        ((2 * Real.sin (θ / 2) : ℝ) : ℂ) * exp (((θ / 2 - Real.pi / 2 : ℝ) : ℂ) * I)) ∧
-      (1 + exp ((θ : ℂ) * I) =
-        ((2 * Real.cos (θ / 2) : ℝ) : ℂ) * exp (((θ / 2 : ℝ) : ℂ) * I)) := by
-    let E : ℂ := exp (((θ / 2 : ℝ) : ℂ) * I)
-    let Em : ℂ := exp (-((θ / 2 : ℝ) : ℂ) * I)
-    have hEm : Em * E = 1 := by
-      dsimp only [Em, E]
-      rw [← exp_add, neg_mul, neg_add_cancel, exp_zero]
-    have hE : E ^ 2 = exp ((θ : ℂ) * I) := by
-      rw [← exp_nat_mul]
-      congr 1
-      push_cast
-      ring
-    have hsin : ((2 * Real.sin (θ / 2) : ℝ) : ℂ) = (Em - E) * I := by
-      rw [ofReal_mul, ofReal_ofNat, ofReal_sin, Complex.two_sin]
-    have hcos : ((2 * Real.cos (θ / 2) : ℝ) : ℂ) = E + Em := by
-      rw [ofReal_mul, ofReal_ofNat, ofReal_cos, Complex.two_cos]
-    have hphase : exp (((θ / 2 - Real.pi / 2 : ℝ) : ℂ) * I) = E * (-I) := by
-      rw [ofReal_sub, sub_mul, sub_eq_add_neg, exp_add]
-      congr 1
-      have he : -(((Real.pi / 2 : ℝ) : ℂ) * I) = -(Real.pi : ℂ) / 2 * I := by
-        push_cast
-        ring
-      rw [he, exp_neg_pi_div_two_mul_I]
-    constructor
-    · rw [hsin, hphase]
-      symm
-      calc
-        _ = (Em - E) * E * (I * (-I)) := by ring
-        _ = (Em - E) * E := by simp only [mul_neg, I_mul_I, neg_neg, mul_one]
-        _ = _ := by rw [sub_mul, hEm, ← pow_two, hE]
-    · rw [hcos]
-      rw [add_mul, hEm, ← pow_two, hE]
-      ring
-  /- A principal power of a polar point has the expected phase within the principal range. -/
-  have hPower {r φ : ℝ} (hr : 0 < r) (hφ : φ ∈ Ioc (-Real.pi) Real.pi)
-      (a : ℂ) :
-      ((r : ℂ) * exp ((φ : ℂ) * I)) ^ a =
-        (r : ℂ) ^ a * exp (((φ : ℂ) * I) * a) := by
-    have hrC : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr.ne'
-    rw [cpow_def_of_ne_zero (mul_ne_zero hrC (exp_ne_zero _)), log_ofReal_mul hr (exp_ne_zero _),
-      log_exp (by simpa only [mul_im, ofReal_re, I_im, ofReal_im, I_re, mul_one, mul_zero,
-        add_zero] using hφ.1) (by simpa only [mul_im, ofReal_re, I_im, ofReal_im, I_re,
-        mul_one, mul_zero, add_zero] using hφ.2), add_mul, exp_add,
-      cpow_def_of_ne_zero hrC, ← ofReal_log hr.le]
-  /- The positive angular Jacobi amplitude cancels the three polar moduli. -/
-  have hAmplitude {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi) (a b : ℝ) :
-      (2 * Real.sin θ) ^ (1 / 2 : ℝ) * (2 * Real.sin (θ / 2)) ^ a *
-        (2 * Real.cos (θ / 2)) ^ b =
-      2 * (2 : ℝ) ^ (a + b) *
-        (Real.sin (θ / 2) ^ (a + 1 / 2) * Real.cos (θ / 2) ^ (b + 1 / 2)) := by
-    have hs : 0 < Real.sin (θ / 2) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
-    have hc : 0 < Real.cos (θ / 2) := Real.cos_pos_of_mem_Ioo
-      ⟨by linarith [Real.pi_pos], by linarith⟩
-    have hd : 2 * Real.sin θ = 4 * Real.sin (θ / 2) * Real.cos (θ / 2) := by
-      have h := Real.sin_two_mul (θ / 2)
-      rw [show 2 * (θ / 2) = θ by ring] at h
-      rw [h]
-      ring
-    have hfour : (4 : ℝ) ^ (1 / 2 : ℝ) = 2 := by
-      rw [← Real.sqrt_eq_rpow]
-      norm_num
-    rw [hd, Real.mul_rpow (mul_nonneg (by norm_num) hs.le) hc.le,
-      Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 4) hs.le, hfour,
-      Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hs.le,
-      Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hc.le,
-      Real.rpow_add (by norm_num : (0 : ℝ) < 2), Real.rpow_add hs, Real.rpow_add hc]
-    ring
   let r₀ : ℝ := 2 * Real.sin θ
   let r₁ : ℝ := 2 * Real.sin (θ / 2)
   let r₂ : ℝ := 2 * Real.cos (θ / 2)
@@ -354,14 +369,8 @@ theorem localKernel_zero_exp {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi)
   have hχ₂ : χ₂ ∈ Ioc (-Real.pi) Real.pi := by
     dsimp only [χ₂]
     constructor <;> linarith [Real.pi_pos]
-  have hp (r χ γ : ℝ) (hr : 0 < r) (hχ : χ ∈ Ioc (-Real.pi) Real.pi) :
-      ((r : ℂ) * exp ((χ : ℂ) * I)) ^ (γ : ℂ) =
-        ((r ^ γ : ℝ) : ℂ) * exp (((χ * γ : ℝ) : ℂ) * I) := by
-    rw [hPower hr hχ, ← ofReal_cpow hr.le γ]
-    congr 1
-    congr 1
-    push_cast
-    ring
+  have hp (r χ γ : ℝ) (hr : 0 < r) (hχ : χ ∈ Ioc (-Real.pi) Real.pi) :=
+    ofReal_mul_exp_cpow_ofReal hr hχ γ
   have hw₂ : exp ((θ : ℂ) * I) ^ 2 = exp (((2 * θ : ℝ) : ℂ) * I) := by
     rw [← exp_nat_mul]
     congr 1
@@ -369,11 +378,11 @@ theorem localKernel_zero_exp {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi)
     ring
   have hpol₀ : 1 - exp ((θ : ℂ) * I) ^ 2 = (r₀ : ℂ) * exp ((χ₀ : ℂ) * I) := by
     rw [hw₂]
-    simpa only [show 2 * θ / 2 = θ by ring] using (hPolar (2 * θ)).1
+    simpa only [show 2 * θ / 2 = θ by ring] using (one_sub_exp_and_one_add_exp_polar (2 * θ)).1
   have hpol₁ : 1 - exp ((θ : ℂ) * I) = (r₁ : ℂ) * exp ((χ₁ : ℂ) * I) :=
-    (hPolar θ).1
+    (one_sub_exp_and_one_add_exp_polar θ).1
   have hpol₂ : 1 + exp ((θ : ℂ) * I) = (r₂ : ℂ) * exp ((χ₂ : ℂ) * I) :=
-    (hPolar θ).2
+    (one_sub_exp_and_one_add_exp_polar θ).2
   have hpow₀ : (1 - exp ((θ : ℂ) * I) ^ 2) ^ (1 / 2 : ℂ) =
       ((r₀ ^ (1 / 2 : ℝ) : ℝ) : ℂ) * exp (((χ₀ * (1 / 2 : ℝ) : ℝ) : ℂ) * I) := by
     rw [hpol₀]
@@ -400,7 +409,7 @@ theorem localKernel_zero_exp {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < Real.pi)
     linear_combination (((r₀ ^ (1 / 2 : ℝ) : ℝ) : ℂ) * ((r₁ ^ a : ℝ) : ℂ) *
       ((r₂ ^ b : ℝ) : ℂ)) * hE
   have hAmp : r₀ ^ (1 / 2 : ℝ) * r₁ ^ a * r₂ ^ b = 2 * (2 : ℝ) ^ (a + b) * W :=
-    hAmplitude hθ hθπ a b
+    jacobi_polar_amplitude hθ hθπ a b
   have hNum : (2 : ℂ) ^ ((a : ℂ) + b) = (((2 : ℝ) ^ (a + b) : ℝ) : ℂ) := by
     rw [← ofReal_add, ofReal_cpow (by norm_num : (0 : ℝ) ≤ 2)]
     norm_num only [ofReal_ofNat]

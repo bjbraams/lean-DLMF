@@ -6,17 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Asymptotics.EulerTransformation
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Ordinary and Abel boundary forms of Euler transformation
 
 Olver, *Asymptotics and Special Functions*, Chapter 14, Theorem 6.1,
-pp. 537–539, synopsis O-14.05. Natural-order convergence is retained for
+pp. 537–539. Natural-order convergence is retained for
 alternating series instead of replacing it by an unconditional HasSum.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 open Filter
 open scoped Topology
 namespace Asymptotics

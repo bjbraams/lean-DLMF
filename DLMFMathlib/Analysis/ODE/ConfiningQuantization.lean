@@ -6,15 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.TurningPointCoordinates
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
 /-!
 # Confining bound states and differentiated power-tail potentials
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §9,
-(9.02)–(9.04) and §9.4, pp. 497–501, synopsis O-13.06. The source proves
+(9.02)–(9.04) and §9.4, pp. 497–501. The source proves
 an additive O(1/u) action error. For a varying potential this is not automatically
 O(1/n); the latter synopsis strengthening is kept for separate review.
 -/

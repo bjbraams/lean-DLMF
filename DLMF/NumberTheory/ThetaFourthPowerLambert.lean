@@ -5,9 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.Identities
 public import DLMF.NumberTheory.Basic.GeneratingFunctions
-public import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
+public import DLMF.Theta.Basic.Definitions
+import DLMF.Theta.Identities.AdditionAndLanden
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import DLMF.Theta.SeriesAndZeros
+import DLMF.Theta.Basic.Analytic
+import DLMF.Theta.Basic.Series
+import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 
 /-!
 # The fourth power of `ϑ` as a Lambert series (DLMF §27.13(iv))
@@ -48,10 +54,7 @@ private lemma tendsto_logDeriv_div {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     convert hS using 1; field_simp; ring
   have ht := hS'.tendsto_slope_zero
   have hmap : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 0) (𝓝[≠] 0) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-    · exact (continuous_ofReal.tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with x hx
-      simpa using hx
+    simpa using Complex.tendsto_ofReal_nhdsNE 0
   have := ht.comp hmap
   refine this.congr fun x => ?_
   simp [h1, div_eq_inv_mul, mul_comm]
@@ -170,10 +173,7 @@ theorem jacobiThetaThreeNullTau_pow_four_eq_lambert {τ : ℂ} (hτ : 0 < τ.im)
     have hd : HasDerivAt Complex.tan 1 0 := by
       simpa using Complex.hasDerivAt_tan (x := 0) (by simp)
     have hmap : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 0) (𝓝[≠] 0) := by
-      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-      · exact (continuous_ofReal.tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
-      · filter_upwards [self_mem_nhdsWithin] with x hx
-        simpa using hx
+      simpa using Complex.tendsto_ofReal_nhdsNE 0
     refine (hd.tendsto_slope_zero.comp hmap).congr fun x => ?_
     simp [div_eq_inv_mul]
   have L2 : deriv (deriv f2) 0 / f2 0 = (∑' k : ℕ, 4 * (-1 : ℂ) ^ (k + 1) *

@@ -5,7 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Recurrence
+public import DLMF.Confluent.Basic.Whittaker
+public import DLMFMathlib.Analysis.ODE.Wronskian
+import DLMF.Confluent.Recurrence.Derivatives
+import DLMF.Confluent.Recurrence.TricomiDerivatives
+import DLMF.Confluent.Whittaker
+import DLMF.Confluent.BasicProperties.Wronskians
+import DLMF.Confluent.BasicProperties.Continuity
+import DLMF.Confluent.Regularized
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Complex.NonInteger
 
 /-!
 # Wronskians from the connection formula 13.2.41
@@ -166,7 +175,7 @@ theorem wronskian_kummerU_kummerUReflected (a b : ℂ) {z : ℂ} (hz : z ∈ sli
     have hG : Gamma c ≠ 0 := Gamma_ne_zero hcn
     have h := (wronskian_connection_core c b hz hz' sign hsign).2
     have he : exp (ε * (b - c) * π * I) ≠ 0 := exp_ne_zero _
-    rw [← hε, div_mul_eq_mul_div, div_left_inj' hG] at h
+    rw [← hε, div_mul_eq_mul_div, div_left_inj₀ hG] at h
     rw [show ε * (c - b) * π * I = -(ε * (b - c) * π * I) by ring, mul_assoc, ← h, ← mul_assoc,
       ← exp_add, neg_add_cancel, exp_zero, one_mul]
 

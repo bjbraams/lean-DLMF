@@ -6,16 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bessel.LogarithmicAsymptotics
-public import DLMF.Bessel.ZeroAsymptotics
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
-public import Mathlib.RingTheory.PowerSeries.Derivative
 import DLMFMathlib.Analysis.Asymptotics.McMahonCoefficients
 
 /-!
 # Complete McMahon expansions with effective formal coefficients
 
 Olver, *Asymptotics and Special Functions*, Chapter 7, §6.5 and §7,
-pp. 247–249, synopsis O-7.11. The formal phase is the zero-constant
+pp. 247–249. The formal phase is the zero-constant
 primitive of `(P Q'-Q P')/(P²+Q²)`, hence `atan(Q/P)` as a formal germ.
 Generic McMahon reversion then determines every zero correction coefficient.
 Both enumerations are complete; Y indexing is continued from order one half
@@ -30,14 +27,14 @@ open scoped Real Topology
 namespace DLMF.Bessel
 
 /-- The even formal Hankel amplitude `P`, including its unit constant coefficient.
-Olver, Chapter 7, §6.5, synopsis O-7.11. -/
+Olver, Chapter 7, §6.5. -/
 @[expose]
 def hankelCosineSeries (ν : ℂ) : ℂ⟦X⟧ :=
   PowerSeries.mk fun n => if n % 2 = 0 then (-1 : ℂ) ^ (n / 2) * largeArgumentCoefficient ν n
     else 0
 
 /-- The odd formal Hankel amplitude `Q`.
-Olver, Chapter 7, §6.5, synopsis O-7.11. -/
+Olver, Chapter 7, §6.5. -/
 @[expose]
 def hankelSineSeries (ν : ℂ) : ℂ⟦X⟧ :=
   PowerSeries.mk fun n => if n % 2 = 1 then
@@ -45,7 +42,7 @@ def hankelSineSeries (ν : ℂ) : ℂ⟦X⟧ :=
 
 /-- The actual zero-constant arctangent phase coefficient algorithm, formed by a
 formal derivative and primitive. No analytic sum of this generally divergent series
-is used. Olver, Chapter 7, §6.5, synopsis O-7.11. -/
+is used. Olver, Chapter 7, §6.5. -/
 @[expose]
 def besselZeroPhaseSeries (ν : ℂ) : ℂ⟦X⟧ :=
   let P := hankelCosineSeries ν
@@ -56,7 +53,7 @@ def besselZeroPhaseSeries (ν : ℂ) : ℂ⟦X⟧ :=
       (n : ℂ)
 
 /-- The complete correction series obtained by formal McMahon inversion of the actual
-Bessel tangent equation. Olver, Chapter 7, §6.5, synopsis O-7.11. -/
+Bessel tangent equation. Olver, Chapter 7, §6.5. -/
 @[expose]
 def besselZeroCorrectionSeries (ν : ℂ) : ℂ⟦X⟧ := mcMahonSeries (besselZeroPhaseSeries ν)
 
@@ -131,7 +128,7 @@ theorem coeff_besselZeroPhaseSeries_le_three (ν : ℂ) :
 
 
 /-- The first four correction coefficients recover the printed McMahon terms.
-Olver, Chapter 7, §6.5, (6.03), pp. 247–248, synopsis O-7.11. -/
+Olver, Chapter 7, §6.5, (6.03), pp. 247–248. -/
 theorem coeff_besselZeroCorrectionSeries_le_three (ν : ℂ) :
     ![PowerSeries.coeff 0 (besselZeroCorrectionSeries ν),
       PowerSeries.coeff 1 (besselZeroCorrectionSeries ν),
@@ -169,7 +166,9 @@ theorem coeff_besselZeroCorrectionSeries_le_three (ν : ℂ) :
     ring
 
 /-- The full all-orders J-zero expansion for its complete ordered positive enumeration.
-Olver, Chapter 7, §6.5, pp. 247–248, synopsis O-7.11. -/
+Olver, Chapter 7, §6.5, pp. 247–248. -/
+@[dlmf 10.21.E19
+  "stronger than DLMF: complete series by McMahon inversion, -1 < ν in place of 0 ≤ ν"]
 theorem Real.hasAsymptoticPowerSeries_besselJ_positive_zeros {ν : ℝ} (hν : -1 < ν)
     (j : ℕ → ℝ) (hjpos : ∀ n, 0 < j n) (hjmono : StrictMono j)
     (hjrange : ∀ x : ℝ, 0 < x → (besselJ ν x = 0 ↔ ∃ n, j n = x))
@@ -181,7 +180,9 @@ theorem Real.hasAsymptoticPowerSeries_besselJ_positive_zeros {ν : ℝ} (hν : -
 
 /-- The full all-orders Y-zero expansion with its source-continuous positive indexing.
 The range `nu>-1/2` is the complete positive-zero component containing `nu=1/2`.
-Olver, Chapter 7, §§6.5–7.3, pp. 247–249, synopsis O-7.11. -/
+Olver, Chapter 7, §§6.5–7.3, pp. 247–249. -/
+@[dlmf 10.21.E19
+  "stronger than DLMF: complete series by McMahon inversion, -1/2 < ν in place of 0 ≤ ν"]
 theorem Real.hasAsymptoticPowerSeries_besselY_positive_zeros {ν : ℝ} (hν : -1 / 2 < ν)
     (y : ℕ → ℝ) (hypos : ∀ n, 0 < y n) (hymono : StrictMono y)
     (hyrange : ∀ x : ℝ, 0 < x → (besselY ν x = 0 ↔ ∃ n, y n = x))

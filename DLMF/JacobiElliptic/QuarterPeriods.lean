@@ -5,11 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.Basic.ThetaShifts
-
-public import DLMF.Theta.Identities
-public import DLMF.Elliptic.ThetaAGM
-public import Carlson.Elliptic.Addition
+public import DLMF.Elliptic.Basic.Integrals
+public import DLMF.JacobiElliptic.Basic.Definitions
+import Carlson.Elliptic.Addition
+import DLMF.QSeries.Identities
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Theta constants and elliptic quarter periods
@@ -333,7 +336,7 @@ theorem completeEllipticK_ofReal {k : ℝ} (hk : k ^ 2 < 1) :
     completeEllipticK k = (Real.completeEllipticKOfParameter (k ^ 2) : ℂ) := by
   rw [completeEllipticK, Real.completeEllipticKOfParameter, ← intervalIntegral.integral_ofReal]
   refine intervalIntegral.integral_congr fun θ _ => ?_
-  have hpos : 0 ≤ 1 - k ^ 2 * Real.sin θ ^ 2 := (one_sub_mul_sin_sq_pos hk θ).le
+  have hpos : 0 ≤ 1 - k ^ 2 * Real.sin θ ^ 2 := (TauCeti.one_sub_mul_sin_sq_pos hk θ).le
   rw [ofReal_cpow hpos]
   push_cast
   ring_nf
@@ -344,7 +347,7 @@ theorem completeEllipticKPrime_ofReal {k : ℝ} (hk : 0 < k ^ 2) :
   rw [completeEllipticKPrime, Real.completeEllipticKOfParameter, ← intervalIntegral.integral_ofReal]
   refine intervalIntegral.integral_congr fun θ _ => ?_
   have hpos : 0 ≤ 1 - (1 - k ^ 2) * Real.sin θ ^ 2 :=
-    (one_sub_mul_sin_sq_pos (by linarith) θ).le
+    (TauCeti.one_sub_mul_sin_sq_pos (by linarith) θ).le
   rw [ofReal_cpow hpos]
   push_cast
   ring_nf

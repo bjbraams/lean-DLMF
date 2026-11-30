@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elementary.Basic.Trigonometric
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.RCLike.Sqrt
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 /-!
 # Reciprocal and inverse hyperbolic functions
@@ -56,93 +59,152 @@ namespace DLMF.Elementary
   dlmf 4.28.E5]
 def csch (z : ℂ) : ℂ := (Complex.sinh z)⁻¹
 
+/-- The defining equation of `csch`. -/
+theorem csch_def (z : ℂ) :
+    csch z = (Complex.sinh z)⁻¹ := rfl
+
 /-- The hyperbolic secant, totalized at its poles. -/
 @[expose,
   dlmf 4.28.E6]
 def sech (z : ℂ) : ℂ := (Complex.cosh z)⁻¹
+
+/-- The defining equation of `sech`. -/
+theorem sech_def (z : ℂ) :
+    sech z = (Complex.cosh z)⁻¹ := rfl
 
 /-- The hyperbolic cotangent, totalized at its poles. -/
 @[expose,
   dlmf 4.28.E7]
 def coth (z : ℂ) : ℂ := Complex.cosh z/Complex.sinh z
 
+/-- The defining equation of `coth`. -/
+theorem coth_def (z : ℂ) :
+    coth z = Complex.cosh z/Complex.sinh z := rfl
+
 /-- The open principal domain of arcsinh (the imaginary rays beyond ±i are cut); it equals
 `arctanCutPlane` (`arcsinhDomain_eq_arctanCutPlane`). -/
 @[expose]
 def arcsinhDomain : Set ℂ := {z | z.re ≠ 0 ∨ |z.im| < 1}
 
+/-- Membership in `arcsinhDomain`. -/
+theorem mem_arcsinhDomain {z} :
+    z ∈ arcsinhDomain ↔ z.re ≠ 0 ∨ |z.im| < 1 := Iff.rfl
+
 /-- The open principal domain of arccosh, with the real ray up to 1 removed. -/
 @[expose]
 def arccoshDomain : Set ℂ := {z | z.im ≠ 0 ∨ 1 < z.re}
+
+/-- Membership in `arccoshDomain`. -/
+theorem mem_arccoshDomain {z} :
+    z ∈ arccoshDomain ↔ z.im ≠ 0 ∨ 1 < z.re := Iff.rfl
 
 /-- The open principal domain of arctanh (the real rays beyond ±1 are cut). -/
 @[expose]
 def arctanhDomain : Set ℂ := {z | z.im ≠ 0 ∨ |z.re| < 1}
 
+/-- Membership in `arctanhDomain`. -/
+theorem mem_arctanhDomain {z} :
+    z ∈ arctanhDomain ↔ z.im ≠ 0 ∨ |z.re| < 1 := Iff.rfl
+
 /-- The open principal domain of arccsch, obtained by inversion of the arcsinh domain. -/
 @[expose]
 def arccschDomain : Set ℂ := {z | z ≠ 0 ∧ z⁻¹ ∈ arcsinhDomain}
+
+/-- Membership in `arccschDomain`. -/
+theorem mem_arccschDomain {z} :
+    z ∈ arccschDomain ↔ z ≠ 0 ∧ z⁻¹ ∈ arcsinhDomain := Iff.rfl
 
 /-- The open principal domain of arcsech, obtained by inversion of the arccosh domain. -/
 @[expose]
 def arcsechDomain : Set ℂ := {z | z ≠ 0 ∧ z⁻¹ ∈ arccoshDomain}
 
+/-- Membership in `arcsechDomain`. -/
+theorem mem_arcsechDomain {z} :
+    z ∈ arcsechDomain ↔ z ≠ 0 ∧ z⁻¹ ∈ arccoshDomain := Iff.rfl
+
 /-- The open principal domain of arccoth, with the segment [-1,1] removed. -/
 @[expose]
 def arccothDomain : Set ℂ := {z | z.im ≠ 0 ∨ 1 < |z.re|}
+
+/-- Membership in `arccothDomain`. -/
+theorem mem_arccothDomain {z} :
+    z ∈ arccothDomain ↔ z.im ≠ 0 ∨ 1 < |z.re| := Iff.rfl
 
 /-- Principal inverse sinh; cut-side statements below remove the tie at the square-root cut. -/
 @[expose,
   dlmf 4.37.E16]
 def arcsinh (z : ℂ) : ℂ := Complex.log (Complex.sqrt (z^2+1)+z)
 
+/-- The defining equation of `arcsinh`. -/
+theorem arcsinh_def (z : ℂ) :
+    arcsinh z = Complex.log (Complex.sqrt (z^2+1)+z) := rfl
+
 /-- Principal inverse cosh, with the square roots factored to preserve the negative half-plane. -/
 @[expose]
 def arccosh (z : ℂ) : ℂ := Complex.log (z+Complex.sqrt (z-1)*Complex.sqrt (z+1))
+
+/-- The defining equation of `arccosh`. -/
+theorem arccosh_def (z : ℂ) :
+    arccosh z = Complex.log (z+Complex.sqrt (z-1)*Complex.sqrt (z+1)) := rfl
 
 /-- Principal inverse tanh off its poles, with the principal logarithm's cut convention. -/
 @[expose,
   dlmf 4.37.E24]
 def arctanh (z : ℂ) : ℂ := Complex.log ((1+z)/(1-z))/2
 
+/-- The defining equation of `arctanh`. -/
+theorem arctanh_def (z : ℂ) :
+    arctanh z = Complex.log ((1+z)/(1-z))/2 := rfl
+
 /-- Principal inverse hyperbolic cosecant. -/
 @[expose,
   dlmf 4.37.E7]
 def arccsch (z : ℂ) : ℂ := arcsinh z⁻¹
+
+/-- The defining equation of `arccsch`. -/
+theorem arccsch_def (z : ℂ) :
+    arccsch z = arcsinh z⁻¹ := rfl
 
 /-- Principal inverse hyperbolic secant. -/
 @[expose,
   dlmf 4.37.E8]
 def arcsech (z : ℂ) : ℂ := arccosh z⁻¹
 
+/-- The defining equation of `arcsech`. -/
+theorem arcsech_def (z : ℂ) :
+    arcsech z = arccosh z⁻¹ := rfl
+
 /-- Principal inverse hyperbolic cotangent; the value at zero is a cut-side value. -/
 @[expose]
 def arccoth (z : ℂ) : ℂ := if z=0 then π*I/2 else arctanh z⁻¹
 
-/-- Identity under the stated parameter and domain assumptions: `coth z=(Complex.tanh z)⁻¹`. -/
+/-- The defining equation of `arccoth`. -/
+theorem arccoth_def (z : ℂ) :
+    arccoth z = if z=0 then π*I/2 else arctanh z⁻¹ := rfl
+
+/-- DLMF 4.28.7: `coth z = 1 / tanh z` for every complex `z`; at the zeros of `sinh` and of `cosh`
+both sides are `0` by Lean's convention `x / 0 = 0`. -/
 @[dlmf 4.28.E7]
 theorem coth_eq_inv_tanh (z : ℂ) : coth z=(Complex.tanh z)⁻¹ := by
   simp [coth, Complex.tanh_eq_sinh_div_cosh, inv_div]
 
-/-- Identity under the stated parameter and domain assumptions: `(Complex.sin (I*z))⁻¹= -I*csch
-z`. -/
+/-- DLMF 4.28.11: `csc (i z) = -i csch z` for every complex `z`. -/
 @[dlmf 4.28.E11]
 theorem csc_mul_I (z : ℂ) : (Complex.sin (I*z))⁻¹= -I*csch z := by
   simp [mul_comm I z, Complex.sin_mul_I, csch, mul_inv_rev, Complex.inv_I, mul_comm]
 
-/-- Identity under the stated parameter and domain assumptions: `(Complex.cos (I*z))⁻¹=sech z`. -/
+/-- DLMF 4.28.12: `sec (i z) = sech z` for every complex `z`. -/
 @[dlmf 4.28.E12]
 theorem sec_mul_I (z : ℂ) : (Complex.cos (I*z))⁻¹=sech z := by
   rw [mul_comm I z, Complex.cos_mul_I]; rfl
 
-/-- Identity under the stated parameter and domain assumptions: `(Complex.tan (I*z))⁻¹= -I*coth
-z`. -/
+/-- DLMF 4.28.13: `cot (i z) = -i coth z` for every complex `z`. -/
 @[dlmf 4.28.E13]
 theorem cot_mul_I (z : ℂ) : (Complex.tan (I*z))⁻¹= -I*coth z := by
   simp [mul_comm I z, Complex.tan_mul_I, coth_eq_inv_tanh, mul_inv_rev, Complex.inv_I, mul_comm]
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sinh z=0 ↔ ∃ k : ℤ,
-z=(k:ℂ)*π*I`. -/
+/-- The zeros of `sinh` (DLMF 4.28 and Table 4.31.1): `sinh z = 0` if and only if `z = kπi` for an
+integer `k`. -/
 theorem sinh_zeros (z : ℂ) : Complex.sinh z=0 ↔ ∃ k : ℤ, z=(k:ℂ)*π*I := by
   constructor
   · intro h
@@ -151,7 +213,7 @@ theorem sinh_zeros (z : ℂ) : Complex.sinh z=0 ↔ ∃ k : ℤ, z=(k:ℂ)*π*I 
     refine ⟨-k,?_⟩
     have hh:=congrArg (fun w:ℂ=>w*(-I)) hk
     simp [mul_assoc] at hh
-    convert hh using 1 <;> push_cast <;> ring
+    convert hh using 1; push_cast; ring
   · rintro ⟨k,rfl⟩
     have hs:Complex.sin (((k:ℂ)*π*I)*I)=0 := by
       rw [mul_assoc,Complex.I_mul_I,mul_neg_one]
@@ -159,8 +221,8 @@ theorem sinh_zeros (z : ℂ) : Complex.sinh z=0 ↔ ∃ k : ℤ, z=(k:ℂ)*π*I 
     rw [Complex.sin_mul_I] at hs
     exact (mul_eq_zero.mp hs).resolve_right Complex.I_ne_zero
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cosh z=0 ↔ ∃ k : ℤ,
-z=((k:ℂ)+1/2)*π*I`. -/
+/-- The zeros of `cosh` (DLMF 4.28 and Table 4.31.1): `cosh z = 0` if and only if `z = (k + 1/2)πi`
+for an integer `k`. -/
 theorem cosh_zeros (z : ℂ) : Complex.cosh z=0 ↔ ∃ k : ℤ, z=((k:ℂ)+1/2)*π*I := by
   constructor
   · intro h
@@ -169,13 +231,12 @@ theorem cosh_zeros (z : ℂ) : Complex.cosh z=0 ↔ ∃ k : ℤ, z=((k:ℂ)+1/2)
     refine ⟨-k-1,?_⟩
     have hh:=congrArg (fun w:ℂ=>w*(-I)) hk
     simp [mul_assoc] at hh
-    convert hh using 1 <;> push_cast <;> ring
+    convert hh using 1; push_cast; ring
   · rintro ⟨k,rfl⟩
     rw [← Complex.cos_mul_I]
     apply Complex.cos_eq_zero_iff.mpr
     refine ⟨-k-1,?_⟩
     simp [mul_assoc]
-    push_cast
     ring
 
 /-- At `z`, the function `Complex.tanh` has derivative `(sech z^2)`. -/
@@ -193,7 +254,7 @@ theorem hasDerivAt_csch {z : ℂ} (hz : Complex.sinh z≠0) : HasDerivAt csch (-
   convert (Complex.hasDerivAt_sinh z).inv hz using 1
   · rfl
   · simp only [csch, coth]
-    field_simp <;> ring
+    field_simp
 
 /-- At `z`, the function `sech` has derivative `(-sech z*Complex.tanh z)`. -/
 @[dlmf 4.34.E5]
@@ -202,14 +263,14 @@ theorem hasDerivAt_sech {z : ℂ} (hz : Complex.cosh z≠0) :
   convert (Complex.hasDerivAt_cosh z).inv hz using 1
   · rfl
   · simp only [sech, Complex.tanh_eq_sinh_div_cosh]
-    field_simp <;> ring
+    field_simp
 
 /-- At `z`, the function `coth` has derivative `(-csch z^2)`. -/
 @[dlmf 4.34.E6]
 theorem hasDerivAt_coth {z : ℂ} (hz : Complex.sinh z≠0) : HasDerivAt coth (-csch z^2) z := by
   convert (Complex.hasDerivAt_cosh z).div (Complex.hasDerivAt_sinh z) hz using 1
   · rfl
-  · simp only [coth, csch]
+  · simp only [csch]
     field_simp
     linear_combination (Complex.cosh_sq_sub_sinh_sq z)
 

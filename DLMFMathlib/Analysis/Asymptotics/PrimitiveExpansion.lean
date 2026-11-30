@@ -5,25 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import DLMFMathlib.Analysis.Asymptotics.IntegralPowerSeries
 import DLMFMathlib.Analysis.Asymptotics.IntegralMajorants
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Algebra.BigOperators.Intervals
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Integrated inverse-power expansions with their integration constant
 
-Olver, *Asymptotics and Special Functions*, Chapter 1, §8.2, pp. 20–21,
-synopsis O-1.14. The inverse-linear coefficient contributes a logarithm.
+Olver, *Asymptotics and Special Functions*, Chapter 1, §8.2, pp. 20–21.
+The inverse-linear coefficient contributes a logarithm.
 The constant is the convergent tail of the remainder after the first two terms,
 minus the two initial primitive values. Mathlib's real-power tail integrals and
 finite-sum integration evaluate every later truncation.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory Asymptotics Finset
 open scoped Topology
@@ -31,7 +30,7 @@ open scoped Topology
 namespace Asymptotics
 
 /-- Termwise indefinite integration preserves a full expansion after adding its uniquely
-specified integration constant and logarithmic term. Olver, Chapter 1, §8.2, synopsis O-1.14. -/
+specified integration constant and logarithmic term. Olver, Chapter 1, §8.2. -/
 theorem HasAsymptoticExpansion.exists_intervalIntegral_inv_pow {f : ℝ → ℂ}
     {a : ℕ → ℂ} {x₀ : ℝ} (hx₀ : 0 < x₀)
     (hi : ∀ b, x₀ ≤ b → IntervalIntegrable f volume x₀ b)

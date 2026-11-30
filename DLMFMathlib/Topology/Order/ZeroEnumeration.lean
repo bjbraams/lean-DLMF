@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Data.Set.Card
-public import Mathlib.Data.EReal.Operations
-public import Mathlib.Topology.MetricSpace.Bounded
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 
 /-!
 # Enumerating the positive zeros of a real function
@@ -20,18 +21,19 @@ the zeros of the cosine and sine integrals (DLMF §6.13) are specified.
 
 ## Main results
 
-* `zcount_existsUnique_zero`: a continuous strictly increasing function changing sign on `[a, b]`
-  has exactly one zero in `(a, b)`.
-* `zcount_enum`: from a separating sequence to the enumeration by number of smaller zeros.
+* `existsUnique_mem_Ioo_eq_zero_of_strictMonoOn`: a continuous strictly increasing function changing
+  sign on `[a, b]` has exactly one zero in `(a, b)`.
+* `exists_strictMono_enumeration_of_existsUnique_Ioo`: from a separating sequence to the enumeration
+  by number of smaller zeros.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter
 
 /-- A continuous strictly increasing function that is negative at `a` and positive at `b` has
 exactly one zero in `(a, b)`. -/
-theorem zcount_existsUnique_zero {G : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+theorem existsUnique_mem_Ioo_eq_zero_of_strictMonoOn {G : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hc : ContinuousOn G (Icc a b)) (hm : StrictMonoOn G (Icc a b)) (ha : G a < 0)
     (hb : 0 < G b) : ∃! x, x ∈ Ioo a b ∧ G x = 0 := by
   obtain ⟨x, hx, hx0⟩ := intermediate_value_Ioo hab hc ⟨ha, hb⟩
@@ -42,7 +44,8 @@ theorem zcount_existsUnique_zero {G : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
 one point of each `(tₙ, tₙ₊₁)` and at none of the `tₙ₊₁`, then the `k`-th positive point of `P`
 (the one with exactly `k` smaller positive points) is well defined, lies in `(t_k, t_{k+1})`, and
 these points are strictly increasing and exhaust the positive points of `P`. -/
-theorem zcount_enum {P : ℝ → Prop} {t : ℕ → ℝ} (ht0 : t 0 = 0) (htm : StrictMono t)
+theorem exists_strictMono_enumeration_of_existsUnique_Ioo {P : ℝ → Prop} {t : ℕ → ℝ}
+    (ht0 : t 0 = 0) (htm : StrictMono t)
     (htu : ∀ x, ∃ n, x ≤ t n) (hu : ∀ n, ∃! x, x ∈ Ioo (t n) (t (n + 1)) ∧ P x)
     (he : ∀ n, ¬ P (t (n + 1))) :
     ∃ z : ℕ → ℝ, StrictMono z ∧ (∀ n, z n ∈ Ioo (t n) (t (n + 1))) ∧

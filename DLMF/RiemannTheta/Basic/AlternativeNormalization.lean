@@ -5,9 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.RiemannTheta.Basic.Analytic
-public import DLMF.RiemannTheta.Basic.Periodicity
-import Mathlib.Tactic
+public import DLMF.RiemannTheta.Basic.Definitions
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import DLMF.RiemannTheta.Basic.Analytic
+import DLMF.RiemannTheta.Basic.Periodicity
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.Calculus.FDeriv.Add
 
 /-!
 # Theta functions in the negative-real-part normalization

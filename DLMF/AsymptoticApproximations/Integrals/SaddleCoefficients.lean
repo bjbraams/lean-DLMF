@@ -5,13 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Integrals.Laplace
+public import DLMF.AsymptoticApproximations.Integrals.Basic
+import DLMF.AsymptoticApproximations.Integrals.Laplace
 
 /-!
 # The normalized first saddle correction
 
 Olver, *Asymptotics and Special Functions*, Chapter 4, §7.3,
-p. 127, synopsis O-4.11. The existing undivided coefficients remain valid
+p. 127. The existing undivided coefficients remain valid
 when the amplitude vanishes; normalization requires its nonzero value.
 -/
 
@@ -22,7 +23,7 @@ open Complex
 namespace DLMF.AsymptoticApproximations
 
 /-- The first normalized saddle coefficient, from the exact undivided b0 and b2 formulas.
-Olver, Chapter 4, §7.3, synopsis O-4.11. -/
+Olver, Chapter 4, §7.3 -/
 theorem saddle_coefficient_normalized (P Q : ℕ → ℂ) (L : ℂ)
     (hP : P 2 ≠ 0) (hQ : Q 0 ≠ 0)
     (hL : exp L = P 2 / 2) :

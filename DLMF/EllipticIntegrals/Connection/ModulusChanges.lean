@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Connection.CompleteIntegrals
+public import DLMF.EllipticIntegrals.Basic.Legendre
+import DLMF.EllipticIntegrals.Connection.CompleteIntegrals
+import DLMF.EllipticIntegrals.SpecialCases.CompleteAndFirstKinds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 /-!
 # Changes of modulus in incomplete elliptic integrals (DLMF §19.7(ii))
@@ -19,9 +22,9 @@ stated for the real amplitudes on which DLMF states them.
 
 ## Main results
 
-* `incEllInt_reciprocal_modulus`: the reciprocal-modulus transformation for real `0 < k < 1`
-  (DLMF 19.7.4).
-* `incEllInt_imaginary_modulus`: the imaginary-modulus transformation for real `k`
+* `incompleteElliptic_reciprocal_modulus`: the reciprocal-modulus transformation for real
+  `0 < k < 1` (DLMF 19.7.4).
+* `incompleteElliptic_imaginary_modulus`: the imaginary-modulus transformation for real `k`
   (DLMF 19.7.5, 19.7.6).
 
 ## References
@@ -43,8 +46,7 @@ open DLMF.JacobiElliptic
 
 /-! ### Helpers for 19.7.4 (substitution `θ = arcsin (k sin ψ)`) -/
 
-/-- Identity under the stated parameter and domain assumptions: `(x : ℂ) ^ (-(1 / 2 : ℂ)) =
-((Real.sqrt x)⁻¹ : ℝ) ∧ (x : ℂ) ^ (1 / 2 : ℂ) = (Real.sqrt x : ℝ)`. -/
+/-- For `x ≥ 0`, the principal powers `x^{∓1/2}` are the real `1/√x` and `√x`. -/
 private lemma ofReal_cpow_half_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
     (x : ℂ) ^ (-(1 / 2 : ℂ)) = ((Real.sqrt x)⁻¹ : ℝ) ∧ (x : ℂ) ^ (1 / 2 : ℂ) =
         (Real.sqrt x : ℝ) := by
@@ -54,8 +56,7 @@ private lemma ofReal_cpow_half_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
   · rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring, ← ofReal_cpow hx,
       ← Real.sqrt_eq_rpow]
 
-/-- Estimate under the stated parameter and domain assumptions: `Real.sin x ^ 2 ≤ Real.sin y ^ 2`.
--/
+/-- `sin²` is monotone on `[0, π/2]`. -/
 private lemma sin_sq_le_sin_sq_of_le {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ π / 2) :
     Real.sin x ^ 2 ≤ Real.sin y ^ 2 := by
   have h1 : Real.sin x ≤ Real.sin y :=
@@ -114,11 +115,9 @@ private lemma integral_arcsin_mul_sin_subst {k β : ℝ} (hk0 : 0 < k) (hk1 : k 
   simp only [Real.sin_zero, mul_zero, Real.arcsin_zero, real_smul, Function.comp] at h
   exact h.symm
 
-/-- Identity under the stated parameter and domain assumptions:
-`incompleteEllipticF φ (1 / k : ℝ) = k * incompleteEllipticF β k ∧ incompleteEllipticE φ (1 / k : ℝ)
-= (incompleteEllipticE β k - (1 - k ^ 2 : ℝ) * incompleteEllipticF β k) / k ∧ incompleteEllipticPi φ
-α2 (1 / k : ℝ) = k * incompleteEllipticPi β (k ^ 2 * α2 : ℝ) k`. -/
-private lemma incEllInt_reciprocal_modulus_of_arcsin {k β φ α2 : ℝ} (hk0 : 0 < k)
+/-- DLMF 19.7.4 with the amplitude given through `sin φ = k sin β`, `0 ≤ β ≤ π/2`: the
+reciprocal-modulus transformation of `F`, `E` and `Π` for real `0 < k < 1`. -/
+private lemma incompleteElliptic_reciprocal_modulus_of_arcsin {k β φ α2 : ℝ} (hk0 : 0 < k)
     (hk1 : k < 1) (hβ0 : 0 ≤ β)
     (hβ1 : β ≤ π / 2) (hφ : Real.arcsin (k * Real.sin β) = φ) (hα : α2 * Real.sin φ ^ 2 < 1) :
     incompleteEllipticF φ (1 / k : ℝ) = k * incompleteEllipticF β k ∧
@@ -235,7 +234,7 @@ private lemma incEllInt_reciprocal_modulus_of_arcsin {k β φ α2 : ℝ} (hk0 : 
 `α²` with `α² sin²φ < 1`,
 `F(φ, k₁) = kF(β, k)`, `E(φ, k₁) = (E(β, k) - k'²F(β, k))/k`, `Π(φ, α², k₁) = kΠ(β, k²α², k)`. -/
 @[dlmf 19.7.E4]
-theorem incEllInt_reciprocal_modulus {k φ α2 : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hφ0 : 0 ≤ φ)
+theorem incompleteElliptic_reciprocal_modulus {k φ α2 : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hφ0 : 0 ≤ φ)
     (hφ1 : φ ≤ π / 2) (hφk : Real.sin φ ≤ k) (hα : α2 * Real.sin φ ^ 2 < 1) :
     let β := Real.arcsin (Real.sin φ / k)
     incompleteEllipticF φ (1 / k : ℝ) = k * incompleteEllipticF β k ∧
@@ -251,7 +250,7 @@ theorem incEllInt_reciprocal_modulus {k φ α2 : ℝ} (hk0 : 0 < k) (hk1 : k < 1
   have hφ : Real.arcsin (k * Real.sin β) = φ := by
     rw [Real.sin_arcsin (by linarith) hu1, mul_div_cancel₀ _ hk0.ne',
       Real.arcsin_sin (by linarith [Real.pi_pos]) hφ1]
-  exact incEllInt_reciprocal_modulus_of_arcsin hk0 hk1 hβ0 hβ1 hφ hα
+  exact incompleteElliptic_reciprocal_modulus_of_arcsin hk0 hk1 hβ0 hβ1 hφ hα
 
 /-! ### Helpers for 19.7.5–19.7.6 (substitution `tan θ = √(1+k²) tan u`) -/
 
@@ -260,20 +259,19 @@ theorem incEllInt_reciprocal_modulus {k φ α2 : ℝ} (hk0 : 0 < k) (hk1 : k < 1
 noncomputable def imagModulusAmplitude (k u : ℝ) : ℝ :=
   Real.arcsin (Real.sqrt (1 + k ^ 2) * Real.sin u / Real.sqrt (1 + k ^ 2 * Real.sin u ^ 2))
 
-/-- Estimate under the stated parameter and domain assumptions: `0 < 1 + k ^ 2 * Real.sin u ^ 2`. -/
+/-- `1 + k² sin²u > 0`. -/
 private lemma one_add_sq_mul_sin_sq_pos (k u : ℝ) : 0 < 1 + k ^ 2 * Real.sin u ^ 2 := by positivity
 
-/-- Estimate under the stated parameter and domain assumptions: `(Real.sqrt (1 + k ^ 2) * Real.sin
-u / Real.sqrt (1 + k ^ 2 * Real.sin u ^ 2)) ^ 2 ≤ 1`. -/
+/-- The argument `√(1 + k²) sin u / √(1 + k² sin²u)` of the arcsine defining the imaginary-modulus
+amplitude has square at most `1`. -/
 private lemma imagModulusAmplitude_arg_sq_le_one (k u : ℝ) :
     (Real.sqrt (1 + k ^ 2) * Real.sin u / Real.sqrt (1 + k ^ 2 * Real.sin u ^ 2)) ^ 2 ≤ 1 := by
   rw [div_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity),
     div_le_one (by positivity)]
   nlinarith [Real.sin_sq_le_one u, sq_nonneg k, sq_nonneg (Real.sin u)]
 
-/-- Identity under the stated parameter and domain assumptions:
-`Real.sin (imagModulusAmplitude k u) = Real.sqrt (1 + k ^ 2) * Real.sin u / Real.sqrt (1 + k ^ 2 *
-Real.sin u ^ 2)`. -/
+/-- The sine of the imaginary-modulus amplitude (DLMF 19.7.5):
+`sin θ = √(1 + k²) sin u / √(1 + k² sin²u)`. -/
 private lemma sin_imagModulusAmplitude (k u : ℝ) :
     Real.sin (imagModulusAmplitude k u) =
       Real.sqrt (1 + k ^ 2) * Real.sin u / Real.sqrt (1 + k ^ 2 * Real.sin u ^ 2) := by
@@ -283,8 +281,7 @@ private lemma sin_imagModulusAmplitude (k u : ℝ) :
     Real.sqrt (1 + k ^ 2 * Real.sin u ^ 2) + 1)]) (by nlinarith [sq_nonneg (Real.sqrt (1 + k ^ 2) *
     Real.sin u / Real.sqrt (1 + k ^ 2 * Real.sin u ^ 2) - 1)])]
 
-/-- Identity under the stated parameter and domain assumptions:
-`imagModulusAmplitude k u = Real.arctan (Real.sqrt (1 + k ^ 2) * Real.tan u)`. -/
+/-- On `(-π/2, π/2)`, the imaginary-modulus amplitude is `arctan(√(1 + k²) tan u)`. -/
 private lemma imagModulusAmplitude_eq_arctan (k : ℝ) {u : ℝ} (hu : u ∈ Ioo (-(π / 2)) (π / 2)) :
     imagModulusAmplitude k u = Real.arctan (Real.sqrt (1 + k ^ 2) * Real.tan u) := by
   have hc := Real.cos_pos_of_mem_Ioo hu
@@ -325,9 +322,8 @@ private lemma continuous_imagModulusAmplitude (k : ℝ) : Continuous (imagModulu
   exact Continuous.div (by fun_prop) (by fun_prop) fun u =>
       (Real.sqrt_pos.2 (one_add_sq_mul_sin_sq_pos k u)).ne'
 
-/-- Identity under the stated parameter and domain assumptions:
-`∫ θ in (0 : ℝ)..(imagModulusAmplitude k φ), g θ = ∫ u in (0 : ℝ)..φ, ((Real.sqrt (1 + k ^ 2) / (1 +
-k ^ 2 * Real.sin u ^ 2) : ℝ) : ℂ) * g (imagModulusAmplitude k u)`. -/
+/-- Change of variables along the imaginary-modulus amplitude for `0 ≤ φ ≤ π/2`, with Jacobian
+`√(1 + k²)/(1 + k² sin²u)`. -/
 private lemma integral_imagModulusAmplitude_subst (k : ℝ) {φ : ℝ} (hφ0 : 0 ≤ φ)
     (hφ1 : φ ≤ π / 2) (g : ℝ → ℂ) :
     ∫ θ in (0 : ℝ)..(imagModulusAmplitude k φ), g θ =
@@ -379,9 +375,8 @@ private lemma imagModulus_cpow_pointwise (k u : ℝ) :
   push_cast
   exact ⟨rfl, rfl, rfl, rfl⟩
 
-/-- Identity under the stated parameter and domain assumptions: `(1 - α2 * s ^ 2)⁻¹ * W⁻¹ = (1 /
-c) / ((α2 + k ^ 2) / (1 + k ^ 2)) * ((k / c) ^ 2 * (c * W⁻¹) + ((1 / c) ^ 2 * α2) * (c * W /
-(1 - α2 * s ^ 2)))`. -/
+/-- The algebraic identity behind the third-kind part of DLMF 19.7.5: the integrand of `Π` in the
+original variables as a combination of those of `F` and `Π` in the transformed ones. -/
 private lemma imagModulus_Pi_integrand_identity {k α2 c W s : ℝ} (hc : 0 < c) (hW : 0 < W)
     (hc2 : c ^ 2 = 1 + k ^ 2)
     (hW2 : W ^ 2 = 1 + k ^ 2 * s ^ 2) (hd : 1 - α2 * s ^ 2 ≠ 0) (hαk : α2 + k ^ 2 ≠ 0) :
@@ -391,26 +386,24 @@ private lemma imagModulus_Pi_integrand_identity {k α2 c W s : ℝ} (hc : 0 < c)
   field_simp
   linear_combination (-(α2)) * hW2
 
-/-- Identity under the stated parameter and domain assumptions: `(1 + k ^ 2) * J - k ^ 2 * sc / Wφ
-= (1 / (1 / c)) * (c * J - X)`. -/
+/-- The algebraic identity behind the second-kind part of DLMF 19.7.5. -/
 private lemma imagModulus_E_identity {k c J X Wφ sc : ℝ} (hc2 : c ^ 2 = 1 + k ^ 2)
     (hc : 0 < c) (hW : 0 < Wφ)
     (hX : X = k ^ 2 * sc / (c * Wφ)) :
     (1 + k ^ 2) * J - k ^ 2 * sc / Wφ = (1 / (1 / c)) * (c * J - X) := by
   rw [hX, ← hc2]; field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `c / a * w = c * w⁻¹`. -/
+/-- For `w > 0` with `w² = a`, `c/a · w = c w⁻¹`. -/
 private lemma div_mul_sqrt_eq_mul_inv {a w : ℝ} (hw : 0 < w) (h : w ^ 2 = a) (c : ℝ) : c / a *
     w = c * w⁻¹ := by
   rw [← h]; field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `c / a * w⁻¹ = c * (w ^ 3)⁻¹`. -/
+/-- For `w > 0` with `w² = a`, `c/a · w⁻¹ = c w⁻³`. -/
 private lemma div_mul_inv_sqrt_eq_mul_inv_cube {a w : ℝ} (hw : 0 < w) (h : w ^ 2 = a) (c : ℝ) :
     c / a * w⁻¹ = c * (w ^ 3)⁻¹ := by
   rw [← h]; field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `c / (1 + k ^ 2 * s ^ 2) * ((1 -
-(α2 + k ^ 2) / (1 + k ^ 2) * (c * s / W) ^ 2)⁻¹ * W) = c * W / (1 - α2 * s ^ 2)`. -/
+/-- The Jacobian factor of the third-kind integrand under the imaginary-modulus amplitude. -/
 private lemma imagModulus_Pi_jacobian_identity {k α2 c W s : ℝ}
     (hc2 : c ^ 2 = 1 + k ^ 2) (hW : 0 < W)
     (hW2 : W ^ 2 = 1 + k ^ 2 * s ^ 2) (hd : 1 - α2 * s ^ 2 ≠ 0) :
@@ -424,10 +417,8 @@ private lemma imagModulus_Pi_jacobian_identity {k α2 c W s : ℝ}
   rw [h1, ← hW2]
   field_simp
 
-/-- Identity under the stated parameter and domain assumptions: `(k / Real.sqrt (1 + k ^ 2)) ^ 2 *
-Real.sin (imagModulusAmplitude k φ) * Real.cos (imagModulusAmplitude k φ) / Real.sqrt (1 - (k /
-Real.sqrt (1 + k ^ 2)) ^ 2 * Real.sin (imagModulusAmplitude k φ) ^ 2) = k ^ 2 * (Real.sin φ *
-Real.cos φ) / (Real.sqrt (1 + k ^ 2) * Real.sqrt (1 + k ^ 2 * Real.sin φ ^ 2))`. -/
+/-- The boundary term `κ² sin θ cos θ / √(1 - κ² sin²θ)` of DLMF 19.7.5 at the transformed
+amplitude, with `κ = k/√(1 + k²)`, in terms of the original amplitude `φ ∈ [0, π/2]`. -/
 private lemma imagModulus_sin_cos_term_eq (k : ℝ) {φ : ℝ} (hφ1 : φ ≤ π / 2) (hφ0 : 0 ≤ φ) :
     (k / Real.sqrt (1 + k ^ 2)) ^ 2 * Real.sin (imagModulusAmplitude k φ) *
         Real.cos (imagModulusAmplitude k φ) /
@@ -468,8 +459,8 @@ private lemma imagModulus_sin_cos_term_eq (k : ℝ) {φ : ℝ} (hφ1 : φ ≤ π
 `E(φ, ik) = (1/κ')(E(θ, κ) - κ² sin θ cos θ (1 - κ² sin²θ)^{-1/2})`,
 `Π(φ, α², ik) = (κ'/α₁²)(κ²F(θ, κ) + κ'²α²Π(θ, α₁², κ))`. -/
 @[dlmf 19.7.E5, dlmf 19.7.E6]
-theorem incEllInt_imaginary_modulus {k φ α2 : ℝ} (hφ0 : 0 ≤ φ) (hφ1 : φ ≤ π / 2) (hα : α2 < 1)
-    (hαk : α2 + k ^ 2 ≠ 0) :
+theorem incompleteElliptic_imaginary_modulus {k φ α2 : ℝ} (hφ0 : 0 ≤ φ) (hφ1 : φ ≤ π / 2)
+    (hα : α2 < 1) (hαk : α2 + k ^ 2 ≠ 0) :
     let κ := k / Real.sqrt (1 + k ^ 2)
     let κ' := 1 / Real.sqrt (1 + k ^ 2)
     let θ := Real.arcsin (Real.sqrt (1 + k ^ 2) * Real.sin φ /
@@ -525,7 +516,7 @@ theorem incEllInt_imaginary_modulus {k φ α2 : ℝ} (hφ0 : 0 ≤ φ) (hφ1 : �
       have : (1 - (I * (k : ℂ)) ^ 2) = ((1 + k ^ 2 : ℝ) : ℂ) := by
         rw [mul_pow, I_sq]; push_cast; ring
       rw [this]; exact ofReal_mem_slitPlane.2 (by positivity)
-    have hcube := integral_inv_ellDelta_cube hslit φ
+    have hcube := integral_inv_ellipticDelta_cube hslit φ
     set J := ∫ u in (0 : ℝ)..φ, ((W u ^ 3)⁻¹ : ℝ) with hJ
     have hJ' : (∫ θ in (0 : ℝ)..φ, (1 - (I * (k : ℂ)) ^ 2 * (Real.sin θ : ℂ) ^ 2)⁻¹ *
         (1 - (I * (k : ℂ)) ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ))) = (J : ℂ) := by
@@ -538,7 +529,7 @@ theorem incEllInt_imaginary_modulus {k φ α2 : ℝ} (hφ0 : 0 ≤ φ) (hφ1 : �
       congr 1
       have := (hW0 u).ne'
       field_simp
-    have hΔφ : ellDelta (I * k) φ = (W φ : ℂ) := (hpt φ).2.1
+    have hΔφ : ellipticDelta (I * k) φ = (W φ : ℂ) := (hpt φ).2.1
     have hEφ : incompleteEllipticE φ (I * k) =
         (((1 + k ^ 2) * J - k ^ 2 * (Real.sin φ * Real.cos φ) / W φ : ℝ) : ℂ) := by
       have h1k : (1 : ℂ) - (I * k) ^ 2 = ((1 + k ^ 2 : ℝ) : ℂ) := by

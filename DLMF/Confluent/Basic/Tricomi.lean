@@ -6,10 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Basic.KummerM
-public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 public import Mathlib.Analysis.Complex.IntegerCompl
-public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
-public import Mathlib.Analysis.Complex.AbsMax
 
 /-!
 # Tricomi's function `U`
@@ -44,17 +41,27 @@ open DLMF.Hypergeometric
 
 namespace DLMF.Confluent
 
-/-- The connection formula for Tricomi's function at noninteger second parameter.
-At integers, totalized Gamma factors do not give the continued value. -/
+/-- The connection formula `Γ(1-b)/Γ(a-b+1) M(a,b,z) + Γ(b-1)/Γ(a) z^{1-b} M(a-b+1,2-b,z)` for
+Tricomi's function at noninteger `b` (DLMF 13.2.42), with the principal power. At integer `b`
+the totalized Gamma factors do not give the continued value. -/
 @[expose]
 def kummerUConnection (a b z : ℂ) : ℂ :=
   Gamma (1 - b) / Gamma (a - b + 1) * kummerM a b z +
     Gamma (b - 1) / Gamma a * z ^ (1 - b) * kummerM (a - b + 1) (2 - b) z
 
-/-- Tricomi's principal-branch function, with integer second parameters assigned
-by limits of the connection formula along noninteger parameters.
-The definition alone does not establish existence of these limits; a `Tendsto`
-theorem is required when using the integer branch. -/
+/-- The defining formula of `kummerUConnection`. -/
+theorem kummerUConnection_def (a b z : ℂ) :
+    kummerUConnection a b z =
+      Gamma (1 - b) / Gamma (a - b + 1) * kummerM a b z +
+        Gamma (b - 1) / Gamma a * z ^ (1 - b) * kummerM (a - b + 1) (2 - b) z := rfl
+
+/-- Tricomi's confluent hypergeometric function `U(a,b,z)` on the principal branch
+`|ph z| < π` (DLMF 13.2.42), for all complex `a`, `b`: at noninteger `b` it is the connection
+formula `Γ(1-b)/Γ(a-b+1) M(a,b,z) + Γ(b-1)/Γ(a) z^{1-b} M(a-b+1,2-b,z)`
+(`kummerU_eq_connection`), and at integer `b` it is the limit of that formula as the second
+parameter tends to `b` through nonintegers (`kummerU_of_int`). The definition does not assert
+that this limit exists; where it does not, `limUnder` gives an unspecified junk value, so the
+integer case needs a `Tendsto` theorem. -/
 @[expose,
   dlmf 13.2.E42]
 def kummerU (a b z : ℂ) : ℂ := by
@@ -88,6 +95,13 @@ DLMF 13.2.42 is a noninteger-parameter formula. -/
 theorem kummerU_eq_connection (a b z : ℂ) (hb : ∀ k : ℤ, b ≠ k) :
     kummerU a b z = kummerUConnection a b z := by
   simp [kummerU, hb]
+
+/-- At an integer second parameter `b = k`, Tricomi's function is the limit of the connection
+formula along noninteger parameters (this is the definition; existence of the limit is a separate
+theorem). -/
+theorem kummerU_of_int (a z : ℂ) (k : ℤ) :
+    kummerU a k z = limUnder (𝓝[integerComplement] (k : ℂ)) (fun c => kummerUConnection a c z) := by
+  simp [kummerU]
 
 /-- Compatibility spelling for the noninteger logarithmic connection expression. -/
 @[deprecated kummerUConnectionOnLog (since := "2026-11-14")]

@@ -5,7 +5,6 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.Basic
 public import DLMF.Hypergeometric.Basic.PrincipalBranch
 
 /-!
@@ -35,6 +34,10 @@ namespace DLMF.Legendre
   dlmf 14.3.E6]
 def legendreP (ν z : ℂ) : ℂ := regularizedGaussHypergeometric (-ν) (ν + 1) 1 ((1 - z) / 2)
 
+/-- The defining equation of `legendreP`. -/
+theorem legendreP_def (ν z : ℂ) :
+    legendreP ν z = regularizedGaussHypergeometric (-ν) (ν + 1) 1 ((1 - z) / 2) := rfl
+
 /-- The Ferrers function of the first kind on `(-1, 1)`,
 `𝖯^μ_ν(x) = ((1+x)/(1-x))^{μ/2} 𝐅(ν+1, -ν; 1-μ; (1-x)/2)` (DLMF 14.3.1). -/
 @[expose,
@@ -42,6 +45,12 @@ def legendreP (ν z : ℂ) : ℂ := regularizedGaussHypergeometric (-ν) (ν + 1
 def ferrersP (ν μ : ℂ) (x : ℝ) : ℂ :=
   (((1 + x) / (1 - x) : ℝ) : ℂ) ^ (μ / 2) *
       regularizedGaussHypergeometric (ν + 1) (-ν) (1 - μ) ((1 - x) / 2)
+
+/-- The defining equation of `ferrersP`. -/
+theorem ferrersP_def (ν μ : ℂ) (x : ℝ) :
+    ferrersP ν μ x =
+      (((1 + x) / (1 - x) : ℝ) : ℂ) ^ (μ / 2) *
+          regularizedGaussHypergeometric (ν + 1) (-ν) (1 - μ) ((1 - x) / 2) := rfl
 
 /-- Legendre function of the second kind
 `Q_ν(z) = √π Γ(ν+1) (2z)^{-ν-1} 𝐅((ν+2)/2, (ν+1)/2; ν+3/2; 1/z²)`, analytic off `(-∞, 1]`
@@ -52,5 +61,12 @@ def legendreQ (ν z : ℂ) : ℂ :=
   (Real.sqrt π * Gamma (ν + 1) * 2 ^ (-(ν + 1))) *
     (z ^ (-(ν + 1)) * regularizedGaussHypergeometric ((ν + 2) / 2) ((ν + 1) / 2)
         (ν + 3 / 2) (1 / z ^ 2))
+
+/-- The defining equation of `legendreQ`. -/
+theorem legendreQ_def (ν z : ℂ) :
+    legendreQ ν z =
+      (Real.sqrt π * Gamma (ν + 1) * 2 ^ (-(ν + 1))) *
+        (z ^ (-(ν + 1)) * regularizedGaussHypergeometric ((ν + 2) / 2) ((ν + 1) / 2)
+            (ν + 3 / 2) (1 / z ^ 2)) := rfl
 
 end DLMF.Legendre

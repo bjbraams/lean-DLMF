@@ -5,16 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 import DLMFMathlib.Analysis.Integral.HilbertKernel
 import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Tactic
+import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
 /-!
 # Principal values and conjugate-Poisson regularization

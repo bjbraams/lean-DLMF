@@ -20,9 +20,10 @@ sequences.
 * `contFrac`: DLMF's continued fraction in DLMF's indexing (DLMF 1.12.1–1.12.3).
 * `contFracTail`: the nested tails of the approximants.
 * `contFracApprox`: the approximants `C_n(w)` (DLMF 1.12.20).
-* `ContFracEquiv`, `contFracUnitFactor`: equivalence of continued fractions (§1.12(ii), 1.12.17).
+* `ContinuedFractionEquiv`, `contFracUnitFactor`: equivalence of continued fractions
+  (§1.12(ii), 1.12.17).
 * `IsContraction`: contractions and extensions (§1.12(iv)).
-* `ContFracConverges`: convergence (§1.12(v)).
+* `ContinuedFractionConverges`: convergence (§1.12(v)).
 * `evenPartA`, `evenPartB`, `oddPartA`, `oddPartB`: the elements of the even and odd parts
   (DLMF 1.12.23–1.12.24).
 
@@ -55,12 +56,21 @@ indexing (partial numerators `a n`, `n ≥ 1`; partial denominators `b n`, `n �
 def contFrac [DivisionRing K] (a b : ℕ → K) : GenContFract K :=
   GenContFract.ofFun (b 0) (fun k => a (k + 1)) (fun k => b (k + 1))
 
+/-- The defining formula of `contFrac`. -/
+theorem contFrac_def [DivisionRing K] (a b : ℕ → K) :
+    contFrac a b = GenContFract.ofFun (b 0) (fun k => a (k + 1)) (fun k => b (k + 1)) := rfl
+
 /-- The `k`-th nested tail `b_k + a_{k+1}/(b_{k+1} + ⋯ + a_n/b_n)` of the `n`-th approximant,
 the nested finite fraction of the shifted sequences. The nested form of the `n`-th approximant
 is meaningful (no division by zero) when the tails with `1 ≤ k ≤ n` do not vanish. -/
 @[expose]
 def contFracTail [DivisionRing K] (a b : ℕ → K) (k n : ℕ) : K :=
   (contFrac (fun j => a (j + k)) (fun j => b (j + k))).convs' (n - k)
+
+/-- The defining formula of `contFracTail`. -/
+theorem contFracTail_def [DivisionRing K] (a b : ℕ → K) (k n : ℕ) :
+    contFracTail a b k n =
+      (contFrac (fun j => a (j + k)) (fun j => b (j + k))).convs' (n - k) := rfl
 
 /-- DLMF 1.12.20: the approximant `C_n(w) = b₀ + a₁/(b₁ + ⋯ + a_n/(b_n + w))`, the nested
 fraction with `b_n` replaced by `b_n + w`. -/
@@ -69,12 +79,21 @@ fraction with `b_n` replaced by `b_n + w`. -/
 def contFracApprox [DivisionRing K] (a b : ℕ → K) (n : ℕ) (w : K) : K :=
   (contFrac a (Function.update b n (b n + w))).convs' n
 
+/-- The defining formula of `contFracApprox`. -/
+theorem contFracApprox_def [DivisionRing K] (a b : ℕ → K) (n : ℕ) (w : K) :
+    contFracApprox a b n w = (contFrac a (Function.update b n (b n + w))).convs' n := rfl
+
 /-- DLMF §1.12(ii): two continued fractions are **equivalent** if they have the same
 convergents. -/
 @[expose,
   dlmf 1.12.ii]
-def ContFracEquiv [DivisionRing K] (a b a' b' : ℕ → K) : Prop :=
+def ContinuedFractionEquiv [DivisionRing K] (a b a' b' : ℕ → K) : Prop :=
   ∀ n, (contFrac a b).convs n = (contFrac a' b').convs n
+
+/-- The defining condition of `ContinuedFractionEquiv`. -/
+theorem continuedFractionEquiv_iff [DivisionRing K] (a b a' b' : ℕ → K) :
+    ContinuedFractionEquiv a b a' b' ↔ ∀ n, (contFrac a b).convs n = (contFrac a' b').convs n :=
+  Iff.rfl
 
 /-- DLMF 1.12.17: the factors `d_n` of the equivalence transformation to unit partial numerators,
 `d₀ = 1`, `d_n = 1/(a_n d_{n-1})`, so that `d_n d_{n-1} a_n = 1`
@@ -93,12 +112,20 @@ convergents of `C'` form a subsequence of those of `C`. -/
 def IsContraction [DivisionRing K] (C' C : GenContFract K) : Prop :=
   ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ n, C'.convs n = C.convs (φ n)
 
+/-- The defining condition of `IsContraction`. -/
+theorem isContraction_iff [DivisionRing K] (C' C : GenContFract K) :
+    IsContraction C' C ↔ ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ n, C'.convs n = C.convs (φ n) := Iff.rfl
+
 /-- DLMF §1.12(v): a continued fraction **converges** if its convergents `C_n` tend to a finite
 limit. -/
 @[expose,
   dlmf 1.12.v]
-def ContFracConverges [NormedField K] (a b : ℕ → K) : Prop :=
+def ContinuedFractionConverges [NormedField K] (a b : ℕ → K) : Prop :=
   ∃ C, Tendsto (contFrac a b).convs atTop (𝓝 C)
+
+/-- The defining condition of `ContinuedFractionConverges`. -/
+theorem continuedFractionConverges_iff [NormedField K] (a b : ℕ → K) :
+    ContinuedFractionConverges a b ↔ ∃ C, Tendsto (contFrac a b).convs atTop (𝓝 C) := Iff.rfl
 
 /-- DLMF 1.12.23: the partial numerators `a'_k` of the even part,
 `a'₁ = a₁b₂`, `a'₂ = -a₂a₃b₄`, `a'_k = -a_{2k-2}a_{2k-1}b_{2k-4}b_{2k}` (`k ≥ 3`). -/

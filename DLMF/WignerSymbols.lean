@@ -23,7 +23,9 @@ public import DLMF.WignerSymbols.Basic
 public import DLMF.WignerSymbols.Basic.TriangleConditions
 public import DLMF.WignerSymbols.FactorialHelpers
 public import DLMF.WignerSymbols.ThreeJ
+public import DLMF.WignerSymbols.ThreeJSymmetric
 public import DLMF.WignerSymbols.SixJ
+public import DLMF.WignerSymbols.SixJDefinition
 public import DLMF.WignerSymbols.NineJ
 public import DLMF.WignerSymbols.ThreeJLegendre
 public import DLMF.WignerSymbols.LargeParameters

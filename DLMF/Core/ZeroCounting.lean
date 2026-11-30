@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Core.Basic
-public import TauCeti.Analysis.Complex.Conformal.Rouche
-public import Mathlib.Analysis.Convex.Contractible
+public import Mathlib.Analysis.Analytic.Order
+import TauCeti.Analysis.Complex.Conformal.Rouche
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # Zero enumerations by modulus and one-zero-per-disc criteria
@@ -356,11 +357,11 @@ theorem existsUnique_zero_of_rouche' {f g : ℂ → ℂ} {c : ℂ} {R : ℝ}
   refine existsUnique_of_count_eq_one hf ?_
   rw [← TauCeti.rouche hg hf (fun z hz => by rw [norm_sub_rev]; exact hs z hz), hcount]
 
-set_option linter.unusedVariables false in
+-- `_hR` is a hypothesis of the source statement; the proof does not use it.
 /-- **Rouché transfer of a single zero.** If `f` and `g` are analytic on `closedBall c R`,
 `‖f z - g z‖ < ‖g z‖` on the bounding circle, and `g` has zero count `1` in the open disc, then
 `f` has exactly one zero in the open disc. -/
-theorem existsUnique_zero_of_rouche {f g : ℂ → ℂ} {c : ℂ} {R : ℝ} (hR : 0 < R)
+theorem existsUnique_zero_of_rouche {f g : ℂ → ℂ} {c : ℂ} {R : ℝ} (_hR : 0 < R)
     (hf : AnalyticOnNhd ℂ f (closedBall c R)) (hg : AnalyticOnNhd ℂ g (closedBall c R))
     (hs : ∀ z ∈ sphere c R, ‖f z - g z‖ < ‖g z‖)
     (hcount : (∑ᶠ z ∈ ball c R, analyticOrderNatAt g z) = 1) :

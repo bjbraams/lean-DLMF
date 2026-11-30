@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.MeasureTheory.Covering.Besicovitch
 
 /-!
 # Fourier coefficients and Lebesgue constants: definitions (DLMF §1.8)
@@ -44,6 +42,10 @@ namespace DLMF.AlgebraicAnalytic
 def fourierCosCoeff (f : ℝ → ℂ) (n : ℕ) : ℂ :=
   (1 / π : ℂ) * ∫ x in (-π)..π, f x * (Real.cos (n * x) : ℂ)
 
+/-- The defining formula of `fourierCosCoeff`. -/
+theorem fourierCosCoeff_def (f : ℝ → ℂ) (n : ℕ) :
+    fourierCosCoeff f n = (1 / π : ℂ) * ∫ x in (-π)..π, f x * (Real.cos (n * x) : ℂ) := rfl
+
 /-- DLMF 1.8.2 (second formula): the sine Fourier coefficient
 `b_n = π⁻¹ ∫_{-π}^{π} f(x) sin(nx) dx` of `f : ℝ → ℂ`, `n = 1, 2, …` (the value at `n = 0`
 is `0`). -/
@@ -52,12 +54,21 @@ is `0`). -/
 def fourierSinCoeff (f : ℝ → ℂ) (n : ℕ) : ℂ :=
   (1 / π : ℂ) * ∫ x in (-π)..π, f x * (Real.sin (n * x) : ℂ)
 
+/-- The defining formula of `fourierSinCoeff`. -/
+theorem fourierSinCoeff_def (f : ℝ → ℂ) (n : ℕ) :
+    fourierSinCoeff f n = (1 / π : ℂ) * ∫ x in (-π)..π, f x * (Real.sin (n * x) : ℂ) := rfl
+
 /-- DLMF 1.8.4: the exponential Fourier coefficient
 `c_n = (2π)⁻¹ ∫_{-π}^{π} f(x) e^{-inx} dx`, `n ∈ ℤ`. -/
 @[expose,
   dlmf 1.8.E4]
 def fourierExpCoeff (f : ℝ → ℂ) (n : ℤ) : ℂ :=
   (1 / (2 * π) : ℂ) * ∫ x in (-π)..π, f x * Complex.exp (-(Complex.I * n * x))
+
+/-- The defining formula of `fourierExpCoeff`. -/
+theorem fourierExpCoeff_def (f : ℝ → ℂ) (n : ℤ) :
+    fourierExpCoeff f n =
+      (1 / (2 * π) : ℂ) * ∫ x in (-π)..π, f x * Complex.exp (-(Complex.I * n * x)) := rfl
 
 /-- DLMF 1.8.8: the Lebesgue constants
 `L_n = π⁻¹ ∫_0^π |sin((n + ½)t)| / sin(½t) dt`, `n = 0, 1, …`. The integrand is bounded
@@ -66,5 +77,10 @@ def fourierExpCoeff (f : ℝ → ℂ) (n : ℤ) : ℂ :=
   dlmf 1.8.E8]
 def lebesgueConstant (n : ℕ) : ℝ :=
   (1 / π) * ∫ t in (0 : ℝ)..π, |Real.sin ((n + 1 / 2) * t)| / Real.sin (t / 2)
+
+/-- The defining formula of `lebesgueConstant`. -/
+theorem lebesgueConstant_def (n : ℕ) :
+    lebesgueConstant n =
+      (1 / π) * ∫ t in (0 : ℝ)..π, |Real.sin ((n + 1 / 2) * t)| / Real.sin (t / 2) := rfl
 
 end DLMF.AlgebraicAnalytic

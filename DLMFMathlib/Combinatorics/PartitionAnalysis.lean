@@ -17,7 +17,7 @@ so extraction involves a finite sum. `invOfUnit` uses the known unit constant
 coefficient of the displayed rational denominators.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Classical
@@ -27,8 +27,8 @@ noncomputable section
 namespace LaurentPolynomial
 
 /-- Retain nonnegative Laurent exponents and evaluate the auxiliary variable at one.
-Andrews–Askey–Roy, *Special Functions*, §11.2 (synopsis AAR-11.1.1–11.3.1). -/
-def nonnegativeCoefficientSum {R : Type*} [Semiring R] (f : LaurentPolynomial R) : R :=
+Andrews–Askey–Roy, *Special Functions*, §11.2. -/
+@[expose] def nonnegativeCoefficientSum {R : Type*} [Semiring R] (f : LaurentPolynomial R) : R :=
   f.coeff.sum fun k a => if 0 ≤ k then a else 0
 
 /-- The finite nonnegative-exponent extraction formula. -/
@@ -41,9 +41,9 @@ end LaurentPolynomial
 namespace MvPowerSeries
 
 /-- Omega extraction in one auxiliary Laurent variable, coefficientwise in all size
-variables. Andrews–Askey–Roy, *Special Functions*, §11.2
-(synopsis AAR-11.1.1–11.3.1). Iteration handles several auxiliary variables. -/
-def omegaNonnegative {σ R : Type*} [Semiring R]
+variables. Andrews–Askey–Roy, *Special Functions*, §11.2.
+Iteration handles several auxiliary variables. -/
+@[expose] def omegaNonnegative {σ R : Type*} [Semiring R]
     (f : MvPowerSeries σ (LaurentPolynomial R)) : MvPowerSeries σ R :=
   fun n => LaurentPolynomial.nonnegativeCoefficientSum (coeff n f)
 
@@ -54,7 +54,7 @@ theorem coeff_omegaNonnegative {σ R : Type*} [Semiring R]
   rfl
 
 /-- The elementary two-factor Omega elimination. Andrews–Askey–Roy,
-*Special Functions*, Lemma 11.2.1 (synopsis AAR-11.1.1–11.3.1). -/
+*Special Functions*, Lemma 11.2.1. -/
 theorem omegaNonnegative_geometric_two {R : Type*} [CommRing R] :
     omegaNonnegative
       (invOfUnit ((1 - C (LaurentPolynomial.T 1) * X (0 : Fin 2)) *
@@ -64,8 +64,8 @@ theorem omegaNonnegative_geometric_two {R : Type*} [CommRing R] :
   sorry
 
 /-- Omega extraction after a nonnegative negative Laurent shift.
-Andrews–Askey–Roy, *Special Functions*, Lemmas 11.2.1–11.2.3
-(synopsis AAR-11.1.1–11.3.1). -/
+Andrews–Askey–Roy, *Special Functions*, Lemmas 11.2.1–11.2.3.
+-/
 theorem omegaNonnegative_geometric_two_shift {R : Type*} [CommRing R] (a : ℕ) :
     omegaNonnegative
       (C (LaurentPolynomial.T (-(a : ℤ))) *
@@ -77,8 +77,8 @@ theorem omegaNonnegative_geometric_two_shift {R : Type*} [CommRing R] (a : ℕ) 
   sorry
 
 /-- One positive geometric factor and arbitrarily many negative geometric factors.
-Andrews–Askey–Roy, *Special Functions*, Proposition 11.3.1
-(synopsis AAR-11.1.1–11.3.1). -/
+Andrews–Askey–Roy, *Special Functions*, Proposition 11.3.1.
+-/
 theorem omegaNonnegative_geometric_many {R : Type*} [CommRing R] (r : ℕ) :
     omegaNonnegative
       (invOfUnit ((1 - C (LaurentPolynomial.T 1) * X (0 : Fin (r + 1))) *
@@ -89,8 +89,8 @@ theorem omegaNonnegative_geometric_many {R : Type*} [CommRing R] (r : ℕ) :
   sorry
 
 /-- The three-factor Omega elimination with two positive auxiliary powers.
-Andrews–Askey–Roy, *Special Functions*, Proposition 11.3.1
-(synopsis AAR-11.1.1–11.3.1). -/
+Andrews–Askey–Roy, *Special Functions*, Proposition 11.3.1.
+-/
 theorem omegaNonnegative_geometric_three {R : Type*} [CommRing R] :
     omegaNonnegative
       (invOfUnit ((1 - C (LaurentPolynomial.T 1) * X (0 : Fin 3)) *
@@ -103,7 +103,7 @@ theorem omegaNonnegative_geometric_three {R : Type*} [CommRing R] :
   sorry
 
 /-- The quadratic-negative-power Omega elimination. Andrews–Askey–Roy,
-*Special Functions*, Proposition 11.3.1 (synopsis AAR-11.1.1–11.3.1). -/
+*Special Functions*, Proposition 11.3.1. -/
 theorem omegaNonnegative_geometric_three_square {R : Type*} [CommRing R] :
     omegaNonnegative
       (invOfUnit ((1 - C (LaurentPolynomial.T 1) * X (0 : Fin 3)) *

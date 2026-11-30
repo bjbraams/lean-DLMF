@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bailey
-public import DLMF.QHypergeometric.Transformations
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QHypergeometric.SearsTransformation
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.Saalschutz
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Finite bilateral transformations
@@ -375,6 +383,11 @@ finite bilateral interval `[-N,N]`. -/
 def RegularThrough (a b : List ℂ) (q : ℂ) (N : ℕ) : Prop :=
   (∀ x ∈ b, qPochhammer x q N ≠ 0) ∧
     (∀ x ∈ a, qPochhammer (x / q ^ N) q N ≠ 0)
+
+/-- The defining condition of `RegularThrough`. -/
+theorem regularThrough_iff (a b : List ℂ) (q : ℂ) (N : ℕ) :
+    RegularThrough a b q N ↔ (∀ x ∈ b, qPochhammer x q N ≠ 0) ∧
+        (∀ x ∈ a, qPochhammer (x / q ^ N) q N ≠ 0) := Iff.rfl
 
 /-- Full bilateral regularity implies regularity on each finite interval. -/
 lemma regularThrough_of_qBilateralRegular {a b : List ℂ} {q : ℂ} (hq0 : q ≠ 0)

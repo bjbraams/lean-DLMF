@@ -4,11 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.GeneralizedHypergeometric.Basic
+
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
 import DLMF.GeneralizedHypergeometric.Thomae
 import DLMF.Hypergeometric.Identities.Dixon
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Tactic
+import DLMF.GeneralizedHypergeometric.UnitParameterAnalyticity
+import DLMF.GeneralizedHypergeometric.AnalyticProperties
+import DLMF.GeneralizedHypergeometric.Convergence
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+
 /-!
 # Whipple summation at unit argument
 
@@ -323,7 +331,7 @@ lemma generalizedHypergeometric_eq_of_terminates {a c d : ℂ} {N : ℕ}
     dsimp [c₀]
     norm_num [mul_re]
     nlinarith [le_abs_self d.re, abs_nonneg d.re]
-  have hc₀U : c₀ ∈ U := not_neg_nat_of_re_pos he₀
+  have hc₀U : c₀ ∈ U := Complex.ne_neg_natCast_of_re_pos he₀
   have hEq : L =ᶠ[𝓝 c₀] R := by
     have hp : ∀ᶠ z : ℂ in 𝓝 c₀, 0 < z.re :=
       continuous_re.continuousAt.eventually (Ioi_mem_nhds hc₀)
@@ -332,7 +340,7 @@ lemma generalizedHypergeometric_eq_of_terminates {a c d : ℂ} {N : ℕ}
         (Ioi_mem_nhds he₀)
     filter_upwards [hp, he] with z hz hze
     have hdz : LowerParametersRegular {d, 2 * z - d + 1} :=
-      hlow (not_neg_nat_of_re_pos hze)
+      hlow (Complex.ne_neg_natCast_of_re_pos hze)
     have H := generalizedHypergeometric_eq_of_re_pos (a := a) hz hdz
     rw [generalizedHypergeometric_eq_finite hdz (hNt z) 1] at H
     exact H

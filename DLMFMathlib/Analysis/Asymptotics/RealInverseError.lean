@@ -8,19 +8,18 @@ module
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Quantitative error in an asymptotic real inverse
 
-Olver, *Asymptotics and Special Functions*, Chapter 1, Theorem 5.1, p. 13,
-synopsis O-1.07. An eventual error constant `k` transfers to any strictly
+Olver, *Asymptotics and Special Functions*, Chapter 1, Theorem 5.1, p. 13.
+An eventual error constant `k` transfers to any strictly
 larger inverse error constant, with a common sufficiently large threshold. Mathlib's
 intermediate-value theorem gives the inverse on a ray; continuity of real powers and
 `t / f(t) → 1` transfer the quantitative bound without differentiability assumptions.
 -/
 
-@[expose] public section
+public section
 
 open Filter Asymptotics Set
 open scoped Topology
@@ -29,7 +28,7 @@ namespace Real
 
 /-- A continuous strictly increasing map asymptotic to the identity has a unique large
 inverse, with the quantitative transferred error bound. Olver, Chapter 1,
-Theorem 5.1, p. 13, synopsis O-1.07. The error power may be any fixed real number. -/
+Theorem 5.1, p. 13. The error power may be any fixed real number. -/
 theorem existsUnique_root_and_error_le_of_isEquivalent {a k l p : ℝ}
     (ha : 0 < a) (hk : 0 ≤ k) (hkl : k < l) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Set.Ici a)) (hmono : StrictMonoOn f (Set.Ici a))

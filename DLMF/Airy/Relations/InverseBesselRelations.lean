@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Relations.BesselRepresentations
+public import DLMF.Airy.Framework
+public import DLMF.Confluent.Basic.Whittaker
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Airy.Relations.BesselRepresentations
+import DLMF.Airy.Relations.BesselIJRepresentations
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
+import DLMF.Bessel.RegularizedSeries
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Airy.Basic.Maclaurin
+import DLMF.Airy.Basic.Properties
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Bessel functions expressed through Airy functions
@@ -357,11 +367,11 @@ theorem airyBi_eq_kummerM {z : ℂ} (hz : z ≠ 0) :
           exp ((2 / 3) * airyLogZeta z - airyZetaComplex z) *
         kummerM (5 / 6) (5 / 3) (2 * airyZetaComplex z) := by
   rw [kummerM_two_mul_eq (ν := -1 / 3) (c := 2 / 3) (by norm_num) (by norm_num) (by norm_num)
-      (Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
-          (Hypergeometric.not_neg_nat_of_re_pos (by norm_num)),
+      (Complex.ne_neg_natCast_of_re_pos (by norm_num))
+          (Complex.ne_neg_natCast_of_re_pos (by norm_num)),
     kummerM_two_mul_eq (ν := 1 / 3) (c := 4 / 3) (by norm_num) (by norm_num) (by norm_num)
-      (Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
-          (Hypergeometric.not_neg_nat_of_re_pos (by norm_num)),
+      (Complex.ne_neg_natCast_of_re_pos (by norm_num))
+          (Complex.ne_neg_natCast_of_re_pos (by norm_num)),
     two_airyZetaComplex_sq_div, sub_eq_add_neg, exp_add, exp_mul_airyLogZeta]
   have ez : exp (3 / 2 * (2 / 3) * log z) = z := by
     rw [show (3 / 2 * (2 / 3) * log z) = log z by ring, exp_log hz]
@@ -401,11 +411,11 @@ theorem airyBiDeriv_eq_kummerM {z : ℂ} (hz : z ≠ 0) :
           exp ((4 / 3) * airyLogZeta z - airyZetaComplex z) *
         kummerM (7 / 6) (7 / 3) (2 * airyZetaComplex z) := by
   rw [kummerM_two_mul_eq (ν := -2 / 3) (c := 1 / 3) (by norm_num) (by norm_num) (by norm_num)
-      (Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
+      (Complex.ne_neg_natCast_of_re_pos (by norm_num))
           (by convert neg_one_third_ne_neg_nat using 2; norm_num),
     kummerM_two_mul_eq (ν := 2 / 3) (c := 5 / 3) (by norm_num) (by norm_num) (by norm_num)
-      (Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
-          (Hypergeometric.not_neg_nat_of_re_pos (by norm_num)),
+      (Complex.ne_neg_natCast_of_re_pos (by norm_num))
+          (Complex.ne_neg_natCast_of_re_pos (by norm_num)),
     two_airyZetaComplex_sq_div, sub_eq_add_neg, exp_add, exp_mul_airyLogZeta]
   have ez : exp (3 / 2 * (4 / 3) * log z) = z ^ 2 := by
     rw [show (3 / 2 * (4 / 3) * log z) = ((2 : ℕ) : ℂ) * log z by push_cast; ring, exp_nat_mul,
@@ -563,11 +573,11 @@ theorem airyAi_eq_kummerU_onLog {z : ℂ} (hz : z ≠ 0) :
       exp ((2 / 3) * airyLogZeta z - airyZetaComplex z) *
         kummerUConnectionOnLog (5 / 6) (5 / 3) (log 2 + airyLogZeta z) := by
   have k1 := kummerM_two_mul_eq (ν := -1 / 3) (a := 1 / 6) (b := 1 / 3) (c := 2 / 3) (by norm_num)
-    (by norm_num) (by norm_num) (Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
-    (Hypergeometric.not_neg_nat_of_re_pos (by norm_num)) (2 * airyZetaComplex z)
+    (by norm_num) (by norm_num) (Complex.ne_neg_natCast_of_re_pos (by norm_num))
+    (Complex.ne_neg_natCast_of_re_pos (by norm_num)) (2 * airyZetaComplex z)
   have k2 := kummerM_two_mul_eq (ν := 1 / 3) (a := 5 / 6) (b := 5 / 3) (c := 4 / 3) (by norm_num)
-    (by norm_num) (by norm_num) (Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
-    (Hypergeometric.not_neg_nat_of_re_pos (by norm_num)) (2 * airyZetaComplex z)
+    (by norm_num) (by norm_num) (Complex.ne_neg_natCast_of_re_pos (by norm_num))
+    (Complex.ne_neg_natCast_of_re_pos (by norm_num)) (2 * airyZetaComplex z)
   rw [kummerUConnectionOnLog_five_sixths, exp_log_two_add_airyLogZeta hz, k1, k2,
     two_airyZetaComplex_sq_div, sub_eq_add_neg, exp_add, exp_mul_airyLogZeta]
   have ez : exp (3 / 2 * (2 / 3) * log z) = z := by
@@ -648,11 +658,11 @@ theorem airyAiDeriv_eq_kummerU_onLog {z : ℂ} (hz : z ≠ 0) :
       exp ((4 / 3) * airyLogZeta z - airyZetaComplex z) *
         kummerUConnectionOnLog (7 / 6) (7 / 3) (log 2 + airyLogZeta z) := by
   have k1 := kummerM_two_mul_eq (ν := -2 / 3) (a := -1 / 6) (b := -1 / 3) (c := 1 / 3) (by norm_num)
-    (by norm_num) (by norm_num) (Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
+    (by norm_num) (by norm_num) (Complex.ne_neg_natCast_of_re_pos (by norm_num))
     (by convert neg_one_third_ne_neg_nat using 2; norm_num) (2 * airyZetaComplex z)
   have k2 := kummerM_two_mul_eq (ν := 2 / 3) (a := 7 / 6) (b := 7 / 3) (c := 5 / 3) (by norm_num)
-    (by norm_num) (by norm_num) (Hypergeometric.not_neg_nat_of_re_pos (by norm_num))
-    (Hypergeometric.not_neg_nat_of_re_pos (by norm_num)) (2 * airyZetaComplex z)
+    (by norm_num) (by norm_num) (Complex.ne_neg_natCast_of_re_pos (by norm_num))
+    (Complex.ne_neg_natCast_of_re_pos (by norm_num)) (2 * airyZetaComplex z)
   rw [kummerUConnectionOnLog_seven_sixths, exp_log_two_add_airyLogZeta hz, k1, k2,
     two_airyZetaComplex_sq_div, sub_eq_add_neg, exp_add, exp_mul_airyLogZeta]
   have ez : exp (3 / 2 * (4 / 3) * log z) = z ^ 2 := by

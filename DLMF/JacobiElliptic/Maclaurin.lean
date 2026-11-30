@@ -5,7 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.JacobiODE
+public import DLMF.Elliptic.Basic.Integrals
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.JacobiElliptic.JacobiODE
+import DLMF.JacobiElliptic.SpecialValues.DerivativesAndResidues
+import DLMF.JacobiElliptic.SpecialValues.SpecialDerivatives
+import DLMF.JacobiElliptic.SpecialValues.ThetaValues
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.JacobiElliptic.Derivatives.ThetaWronskians
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.SeriesAndZeros
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Maclaurin series of the Jacobian elliptic functions (DLMF §22.10)
@@ -195,7 +207,7 @@ private lemma exists_hasFPowerSeriesOnBall_of_differentiableOn {f : ℂ → ℂ}
     rw [Metric.mem_closedBall, dist_zero_right] at hw
     rw [Metric.mem_eball, edist_zero_right]
     refine lt_of_le_of_lt ?_ hr'
-    rw [enorm_eq_nnnorm, ENNReal.coe_le_coe, ← NNReal.coe_le_coe, coe_nnnorm]; exact hw
+    rw [eNorm_eq_nnNorm, ENNReal.coe_le_coe, ← NNReal.coe_le_coe, coe_nnNorm]; exact hw
   obtain ⟨r0, h0, h0r⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp hr
   have h := hsub r0 h0r (by exact_mod_cast h0)
   refine ⟨cauchyPowerSeries f 0 r0, ?_⟩
@@ -292,9 +304,9 @@ theorem jacobi_hasFPowerSeriesOnBall {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1) :
       jacobiLetterTheta .n (jacobiThetaArgument z κ) (jacobiTau κ) ≠ 0 := by
     intro z hz
     refine jacobiLetterTheta_n_ne_zero_of_norm_lt hk0 hk1 ?_
-    rw [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm] at hz
+    rw [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm] at hz
     have h1 : (‖z‖₊ : ℝ≥0∞) = ENNReal.ofReal ‖z‖ := by
-      rw [ofReal_norm, enorm_eq_nnnorm]
+      rw [ofReal_norm, eNorm_eq_nnNorm]
     rw [h1, ENNReal.ofReal_lt_ofReal_iff_of_nonneg (norm_nonneg _)] at hz
     exact lt_of_lt_of_le hz (min_le_right _ _)
   exact ⟨exists_hasFPowerSeriesOnBall_of_differentiableOn hr fun z hz =>

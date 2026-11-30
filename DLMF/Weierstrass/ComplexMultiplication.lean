@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification
-public import DLMFMathlib.Analysis.Complex.LatticeMultipliers
-import Mathlib.Tactic
+public import TauCeti.Analysis.Complex.UpperHalfPlane.PeriodPair
+import TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification
 
 /-!
 # Automorphisms of complex lattices

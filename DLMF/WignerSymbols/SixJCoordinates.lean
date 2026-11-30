@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.WignerSymbols.SixJ
+import DLMF.WignerSymbols.SixJ
+import DLMF.WignerSymbols.SixJDefinition
 public import DLMF.GeneralizedHypergeometric.Basic.ParametersAndSeries
-public import Mathlib.Data.Fin.VecNotation
+public import DLMF.WignerSymbols.Basic.Definitions
 
 /-!
 # Bargmann–Shelepin coordinates and all finite hypergeometric forms
@@ -15,6 +16,37 @@ public import Mathlib.Data.Fin.VecNotation
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
 §§6.2–6.5, (6.28)–(6.120). Permuting the four face sums and three
 quadrilateral sums specifies all 144 Regge transformations.
+
+## Main definitions
+
+* `alpha`: the four triangular sums for labels `(a,b,c,d,e,f)` and symbol `{a b e; d c f}`,
+  Rao–Lakshminarayanan (6.26).
+* `beta`: the three quadrilateral sums, Rao–Lakshminarayanan (6.27).
+* `labels`: the inverse linear parameter map on the hyperplane `Σα=Σβ`, Rao–Lakshminarayanan
+  (6.100)–(6.120).
+* `array`: the nonnegative integer Bargmann–Shelepin array at admissible labels,
+  Rao–Lakshminarayanan (6.61)–(6.67).
+
+## Main results
+
+* `labels_alpha_beta`: recovering the six spins from the seven sums, Rao–Lakshminarayanan
+  (6.100)–(6.120).
+* `sum_alpha_eq_sum_beta`: the sums of the two coordinate blocks agree, Rao–Lakshminarayanan
+  (6.100)–(6.120).
+* `alpha_labels`: the inverse gives the prescribed triangular coordinates on the balanced
+  hyperplane, Rao–Lakshminarayanan (6.100)–(6.120).
+* `beta_labels`: the inverse gives the prescribed quadrilateral coordinates on the balanced
+  hyperplane, Rao–Lakshminarayanan (6.100)–(6.120).
+* `array_rectangle`: opposite rectangle sums coincide in the Bargmann–Shelepin array,
+  Rao–Lakshminarayanan (6.61)–(6.67).
+* `isNatQ_array`: the twelve factorial arguments in the triangle coefficients are the array entries.
+* `wigner6j_permute`: the four triangle factors combine as the factorial product over the array.
+* `isAdmissible6j_permute`: the 144 parameter actions preserve admissibility, Rao–Lakshminarayanan
+  (6.100)–(6.120).
+* `wigner6j_set_one`: all three set-I representations, choosing any minimal quadrilateral sum,
+  Rao–Lakshminarayanan (6.28), (6.31)–(6.42).
+* `wigner6j_set_two`: all four set-II representations, choosing any maximal triangular sum,
+  Rao–Lakshminarayanan (6.29), (6.47)–(6.56).
 -/
 
 public noncomputable section
@@ -22,19 +54,19 @@ open Finset DLMF.Hypergeometric
 namespace DLMF.WignerSymbols.SixJCoordinates
 
 /-- The four triangular sums for labels `(a,b,c,d,e,f)` and symbol `{a b e; d c f}`,
-Rao–Lakshminarayanan (6.26), synopsis RL-6.02 and RL-6.08. -/
+Rao–Lakshminarayanan (6.26). -/
 @[expose]
 def alpha (v : Fin 6 → ℚ) : Fin 4 → ℚ :=
   ![v 0 + v 1 + v 4, v 2 + v 3 + v 4,
     v 0 + v 2 + v 5, v 1 + v 3 + v 5]
 
-/-- The three quadrilateral sums, Rao–Lakshminarayanan (6.27), RL-6.08. -/
+/-- The three quadrilateral sums, Rao–Lakshminarayanan (6.27). -/
 @[expose]
 def beta (v : Fin 6 → ℚ) : Fin 3 → ℚ :=
   ![v 0 + v 1 + v 2 + v 3, v 0 + v 3 + v 4 + v 5, v 1 + v 2 + v 4 + v 5]
 
 /-- The inverse linear parameter map on the hyperplane `Σα=Σβ`,
-Rao–Lakshminarayanan (6.100)–(6.120), synopsis RL-6.08. -/
+Rao–Lakshminarayanan (6.100)–(6.120). -/
 @[expose]
 def labels (α : Fin 4 → ℚ) (β : Fin 3 → ℚ) : Fin 6 → ℚ :=
   ![(α 0 + α 2 - β 2) / 2, (α 0 + α 3 - β 1) / 2,
@@ -42,41 +74,42 @@ def labels (α : Fin 4 → ℚ) (β : Fin 3 → ℚ) : Fin 6 → ℚ :=
     (α 0 + α 1 - β 0) / 2, (α 2 + α 3 - β 0) / 2]
 
 /-- The nonnegative integer Bargmann–Shelepin array at admissible labels,
-Rao–Lakshminarayanan (6.61)–(6.67), synopsis RL-6.07. -/
+Rao–Lakshminarayanan (6.61)–(6.67). -/
 @[expose]
 def array (v : Fin 6 → ℚ) (i : Fin 4) (k : Fin 3) : ℚ := beta v k - alpha v i
 
-/-- The four explicit triangular sums of RL-6.08. -/
+/-- The four explicit triangular sums of Rao–Lakshminarayanan (6.100)–(6.120). -/
 theorem alpha_def (v : Fin 6 → ℚ) : alpha v =
     ![v 0 + v 1 + v 4, v 2 + v 3 + v 4,
       v 0 + v 2 + v 5, v 1 + v 3 + v 5] := rfl
 
-/-- The three explicit quadrilateral sums of RL-6.08. -/
+/-- The three explicit quadrilateral sums of Rao–Lakshminarayanan (6.100)–(6.120). -/
 theorem beta_def (v : Fin 6 → ℚ) : beta v =
     ![v 0 + v 1 + v 2 + v 3, v 0 + v 3 + v 4 + v 5, v 1 + v 2 + v 4 + v 5] := rfl
 
-/-- The inverse-map formula of RL-6.08. -/
+/-- The inverse-map formula of Rao–Lakshminarayanan (6.100)–(6.120). -/
 theorem labels_def (α : Fin 4 → ℚ) (β : Fin 3 → ℚ) : labels α β =
     ![(α 0 + α 2 - β 2) / 2, (α 0 + α 3 - β 1) / 2,
       (α 1 + α 2 - β 1) / 2, (α 1 + α 3 - β 2) / 2,
       (α 0 + α 1 - β 0) / 2, (α 2 + α 3 - β 0) / 2] := rfl
 
-/-- Each array entry is a quadrilateral sum minus a triangular sum, RL-6.07. -/
+/-- Each array entry is a quadrilateral sum minus a triangular sum, Rao–Lakshminarayanan
+(6.61)–(6.67). -/
 theorem array_def (v : Fin 6 → ℚ) (i : Fin 4) (k : Fin 3) :
     array v i k = beta v k - alpha v i := rfl
 
-/-- Recovering the six spins from the seven sums, Rao–Lakshminarayanan RL-6.08. -/
+/-- Recovering the six spins from the seven sums, Rao–Lakshminarayanan (6.100)–(6.120). -/
 theorem labels_alpha_beta (v : Fin 6 → ℚ) : labels (alpha v) (beta v) = v := by
   funext i
   fin_cases i <;> simp [labels, alpha, beta] <;> ring
 
-/-- The sums of the two coordinate blocks agree, Rao–Lakshminarayanan RL-6.08. -/
+/-- The sums of the two coordinate blocks agree, Rao–Lakshminarayanan (6.100)–(6.120). -/
 theorem sum_alpha_eq_sum_beta (v : Fin 6 → ℚ) : ∑ i, alpha v i = ∑ k, beta v k := by
   simp [alpha, beta, Fin.sum_univ_succ]
   ring
 
 /-- The inverse gives the prescribed triangular coordinates on the balanced hyperplane,
-Rao–Lakshminarayanan RL-6.08. -/
+Rao–Lakshminarayanan (6.100)–(6.120). -/
 theorem alpha_labels (α : Fin 4 → ℚ) (β : Fin 3 → ℚ)
     (h : ∑ i, α i = ∑ k, β k) : alpha (labels α β) = α := by
   have h' : α 0 + α 1 + α 2 + α 3 = β 0 + β 1 + β 2 := by
@@ -85,7 +118,7 @@ theorem alpha_labels (α : Fin 4 → ℚ) (β : Fin 3 → ℚ)
   fin_cases i <;> simp [alpha, labels] <;> linarith
 
 /-- The inverse gives the prescribed quadrilateral coordinates on the balanced hyperplane,
-Rao–Lakshminarayanan RL-6.08. -/
+Rao–Lakshminarayanan (6.100)–(6.120). -/
 theorem beta_labels (α : Fin 4 → ℚ) (β : Fin 3 → ℚ)
     (h : ∑ i, α i = ∑ k, β k) : beta (labels α β) = β := by
   have h' : α 0 + α 1 + α 2 + α 3 = β 0 + β 1 + β 2 := by
@@ -94,7 +127,7 @@ theorem beta_labels (α : Fin 4 → ℚ) (β : Fin 3 → ℚ)
   fin_cases i <;> simp [beta, labels] <;> linarith
 
 /-- Opposite rectangle sums coincide in the Bargmann–Shelepin array,
-Rao–Lakshminarayanan (6.61)–(6.67), synopsis RL-6.07. -/
+Rao–Lakshminarayanan (6.61)–(6.67). -/
 theorem array_rectangle (v : Fin 6 → ℚ) (i l : Fin 4) (j k : Fin 3) :
     array v i j + array v l k = array v i k + array v l j := by
   simp only [array]
@@ -110,7 +143,7 @@ private theorem isAdmissible6j_iff_array (v : Fin 6 → ℚ) :
   tauto
 
 /-- Admissible angular momenta give nonnegative integer array entries,
-Rao–Lakshminarayanan (6.61)–(6.67), synopsis RL-6.07. -/
+Rao–Lakshminarayanan (6.61)–(6.67). -/
 theorem isNatQ_array (v : Fin 6 → ℚ)
     (hv : IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5))
     (i : Fin 4) (k : Fin 3) : IsNatQ (array v i k) := by
@@ -139,7 +172,7 @@ private lemma racahTerm6j_eq_coordinate_product (v : Fin 6 → ℚ) (s : ℕ) :
   ring_nf
 
 /-- Arbitrary independent block permutations preserve the 6-j symbol,
-Rao–Lakshminarayanan (6.100)–(6.120), synopsis RL-6.08. -/
+Rao–Lakshminarayanan (6.100)–(6.120). -/
 theorem wigner6j_permute (v : Fin 6 → ℚ) (ρ : Equiv.Perm (Fin 4))
     (π : Equiv.Perm (Fin 3)) :
     let w := labels (alpha v ∘ ρ) (beta v ∘ π)
@@ -186,7 +219,7 @@ theorem wigner6j_permute (v : Fin 6 → ℚ) (ρ : Equiv.Perm (Fin 4))
     simp only [hracah]
   · exact (wigner6j_of_not hv).trans (wigner6j_of_not (mt had.mpr hv)).symm
 
-/-- The 144 parameter actions preserve admissibility, Rao–Lakshminarayanan RL-6.08. -/
+/-- The 144 parameter actions preserve admissibility, Rao–Lakshminarayanan (6.100)–(6.120). -/
 theorem isAdmissible6j_permute (v : Fin 6 → ℚ)
     (hv : IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5))
     (ρ : Equiv.Perm (Fin 4)) (π : Equiv.Perm (Fin 3)) :
@@ -202,7 +235,7 @@ theorem isAdmissible6j_permute (v : Fin 6 → ℚ)
   exact isNatQ_array v hv (ρ i) (π k)
 
 /-- All three set-I representations, choosing any minimal quadrilateral sum,
-Rao–Lakshminarayanan (6.28), (6.31)–(6.42), synopsis RL-6.04.
+Rao–Lakshminarayanan (6.28), (6.31)–(6.42).
 The truncation includes all nonzero terms even if another upper parameter terminates first. -/
 theorem wigner6j_set_one (v : Fin 6 → ℚ)
     (hv : IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5))
@@ -220,7 +253,7 @@ theorem wigner6j_set_one (v : Fin 6 → ℚ)
   sorry
 
 /-- All four set-II representations, choosing any maximal triangular sum,
-Rao–Lakshminarayanan (6.29), (6.47)–(6.56), synopsis RL-6.05. -/
+Rao–Lakshminarayanan (6.29), (6.47)–(6.56). -/
 theorem wigner6j_set_two (v : Fin 6 → ℚ)
     (hv : IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5))
     (l : Fin 4) (hl : ∀ i, alpha v i ≤ alpha v l) :

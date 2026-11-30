@@ -25,6 +25,7 @@ public import DLMF.Airy.ModulusPhase
 public import DLMF.Airy.Zeros
 public import DLMF.Airy.Scorer
 public import DLMF.Airy.ScorerAsymptotics
+public import DLMF.Airy.ScorerTwoScale
 public import DLMF.Airy.IntegralTools
 public import DLMF.Airy.RealAsymptotics
 public import DLMF.Airy.Integrals
@@ -39,6 +40,7 @@ public import DLMF.Airy.SquareTools
 public import DLMF.Airy.Scorer.ShiftedMoments
 
 public import DLMF.Airy.MaclaurinRecurrence
+public import DLMF.Airy.MathlibCoverage
 
 public import DLMF.Airy.RealOrderProperties
 

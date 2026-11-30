@@ -5,11 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.ParabolicCylinder
 public import DLMF.Core.Basic
-public import DLMFMathlib.Analysis.Calculus.DoubleZeroSqrt
-public import DLMFMathlib.Analysis.Calculus.InverseSeries
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import DLMF.Gamma.Asymptotics.ShiftedStirling
 
 /-!
 # Phases and Olver coefficient polynomials for parabolic cylinder functions
@@ -43,7 +40,7 @@ constant, and existence and uniqueness are proved separately.
 
 public noncomputable section
 
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
+open Complex Filter Set MeasureTheory Asymptotics DLMF
 
 open scoped Real Topology Nat
 
@@ -256,18 +253,16 @@ theorem CylinderLiouvilleGreen.gammaCoeff_eq (s : ℕ) : pcfGammaCoeff s =
     CylinderLiouvilleGreen.stirlingExpCoeff s :=
   CylinderLiouvilleGreen.asymptoticCoeff_eq CylinderLiouvilleGreen.gamma_expansion s
 
-/-- Asymptotic bound with the indicated comparison function: `(fun z : ℝ => Gamma
-(1/2+z)/((Real.sqrt (2*π):ℂ)*exp (-z)*(z:ℂ)^(z:ℂ))-∑ s ∈ Finset.range N, pcfGammaCoeff
-s/(z:ℂ)^s) =O[atTop] (fun z : ℝ => (z:ℂ)^(-(N:ℤ)))`. -/
+/-- DLMF 12.10.16: `Γ(1/2 + z)/(√(2π) e^{-z} z^z) ~ ∑ₛ γₛ z^{-s}` as `z → +∞`, with the coefficients
+`γₛ = pcfGammaCoeff s`; the remainder after `N` terms is `O(z^{-N})`. -/
 @[dlmf 12.10.E16]
 theorem pcfGammaCoeff_expansion (N : ℕ) :
     (fun z : ℝ => Gamma (1/2+z)/((Real.sqrt (2*π):ℂ)*exp (-z)*(z:ℂ)^(z:ℂ))-∑ s ∈ Finset.range N,
         pcfGammaCoeff s/(z:ℂ)^s) =O[atTop] (fun z : ℝ => (z:ℂ)^(-(N:ℤ))) := by
   simp only [CylinderLiouvilleGreen.gammaCoeff_eq]; exact CylinderLiouvilleGreen.gamma_expansion N
 
-/-- Identity under the stated parameter and domain assumptions: `pcfGammaCoeff 0=1 ∧ pcfGammaCoeff
-1=-1/24 ∧ pcfGammaCoeff 2=1/1152 ∧ pcfGammaCoeff 3=1003/414720 ∧ pcfGammaCoeff
-4=-4027/39813120`. -/
+/-- DLMF 12.10.17: `γ₀ = 1`, `γ₁ = -1/24`, `γ₂ = 1/1152`, `γ₃ = 1003/414720`, `γ₄ = -4027/39813120`.
+-/
 @[dlmf 12.10.E17]
 theorem pcfGammaCoeff_initial  :
     pcfGammaCoeff 0=1 ∧ pcfGammaCoeff 1=-1/24 ∧ pcfGammaCoeff 2=1/1152 ∧
@@ -580,28 +575,28 @@ theorem CylinderLiouvilleGreen.olver_exists {k : ℕ} (hk : 1 ≤ k) {r : Polyno
 def HasParityDegreeSupport (e D : ℕ) (f : Polynomial ℝ) : Prop :=
   ∀ n, f.coeff n ≠ 0 → Even (n + e) ∧ n ≤ D
 
-/-- The stated relation follows from the given hypotheses: `HasParityDegreeSupport e D' f`. -/
+/-- Parity-degree support is monotone in the degree bound. -/
 theorem HasParityDegreeSupport.mono {e D D' : ℕ} {f : Polynomial ℝ} (h : D ≤ D')
     (hf : HasParityDegreeSupport e D f) :
     HasParityDegreeSupport e D' f := fun n hn => ⟨(hf n hn).1, (hf n hn).2.trans h⟩
 
-/-- The stated relation follows from the given hypotheses: `HasParityDegreeSupport e D f`. -/
+/-- Parity-degree support with parity `e + 2` gives parity `e`. -/
 theorem HasParityDegreeSupport.of_add_two {e D : ℕ} {f : Polynomial ℝ}
     (hf : HasParityDegreeSupport (e+2) D f) :
     HasParityDegreeSupport e D f := fun n hn => by
   obtain ⟨⟨j, hj⟩, h2⟩ := hf n hn; exact ⟨⟨j-1, by omega⟩, h2⟩
 
-/-- The stated relation follows from the given hypotheses: `HasParityDegreeSupport (e+2) D f`. -/
+/-- Parity-degree support with parity `e` gives parity `e + 2`. -/
 theorem HasParityDegreeSupport.add_two {e D : ℕ} {f : Polynomial ℝ}
     (hf : HasParityDegreeSupport e D f) :
     HasParityDegreeSupport (e+2) D f := fun n hn => by
   obtain ⟨⟨j, hj⟩, h2⟩ := hf n hn; exact ⟨⟨j+1, by omega⟩, h2⟩
 
-/-- The stated relation follows from the given hypotheses: `HasParityDegreeSupport e D 0`. -/
+/-- The zero polynomial has every parity-degree support. -/
 theorem HasParityDegreeSupport.zero (e D : ℕ) : HasParityDegreeSupport e D 0 :=
     fun n hn => by simp at hn
 
-/-- The stated relation follows from the given hypotheses: `HasParityDegreeSupport e D (f + g)`. -/
+/-- Parity-degree support is closed under addition. -/
 theorem HasParityDegreeSupport.add {e D : ℕ} {f g : Polynomial ℝ}
     (hf : HasParityDegreeSupport e D f)
     (hg : HasParityDegreeSupport e D g) : HasParityDegreeSupport e D (f + g) := fun n hn => by
@@ -610,22 +605,20 @@ theorem HasParityDegreeSupport.add {e D : ℕ} {f g : Polynomial ℝ}
   · rw [h, zero_add] at hn; exact hg n hn
   · exact hf n h
 
-/-- The stated relation follows from the given hypotheses: `HasParityDegreeSupport e D (C a * f)`.
--/
+/-- Parity-degree support is closed under multiplication by constants. -/
 theorem HasParityDegreeSupport.C_mul {e D : ℕ} {f : Polynomial ℝ} (a : ℝ)
     (hf : HasParityDegreeSupport e D f) :
     HasParityDegreeSupport e D (C a * f) := fun n hn => by
   rw [coeff_C_mul] at hn; exact hf n (right_ne_zero_of_mul hn)
 
-/-- The stated relation follows from the given hypotheses: `HasParityDegreeSupport e D (f - g)`. -/
+/-- Parity-degree support is closed under subtraction. -/
 theorem HasParityDegreeSupport.sub {e D : ℕ} {f g : Polynomial ℝ}
     (hf : HasParityDegreeSupport e D f)
     (hg : HasParityDegreeSupport e D g) : HasParityDegreeSupport e D (f - g) := by
   rw [sub_eq_add_neg, ← neg_one_mul, show (-1 : Polynomial ℝ) = C (-1) by simp]
   exact HasParityDegreeSupport.add hf (HasParityDegreeSupport.C_mul _ hg)
 
-/-- The stated relation follows from the given hypotheses:
-`HasParityDegreeSupport (e+1) (D+1) (X * f)`. -/
+/-- Multiplication by `X` shifts the parity and the degree bound by one. -/
 theorem HasParityDegreeSupport.X_mul {e D : ℕ} {f : Polynomial ℝ}
     (hf : HasParityDegreeSupport e D f) :
     HasParityDegreeSupport (e+1) (D+1) (X * f) := fun n hn => by
@@ -634,8 +627,7 @@ theorem HasParityDegreeSupport.X_mul {e D : ℕ} {f : Polynomial ℝ}
   · rw [coeff_X_mul] at hn
     obtain ⟨⟨j, hj⟩, h2⟩ := hf n hn; exact ⟨⟨j+1, by omega⟩, by omega⟩
 
-/-- The stated relation follows from the given hypotheses:
-`HasParityDegreeSupport (e+1) D (derivative f)`. -/
+/-- Differentiation shifts the parity by one and lowers the degree bound by one. -/
 theorem HasParityDegreeSupport.derivative {e D : ℕ} {f : Polynomial ℝ}
     (hf : HasParityDegreeSupport e (D+1) f) :
     HasParityDegreeSupport (e+1) D (derivative f) := fun n hn => by
@@ -720,9 +712,8 @@ theorem CylinderLiouvilleGreen.olverPair_inv (s : ℕ) :
     rw [hpair]
     exact ⟨hpg, HasParityDegreeSupport.add_two (HasParityDegreeSupport.mono (by omega) hrg)⟩
 
-/-- Estimate under the stated parameter and domain assumptions: `(X^2-1)*derivative (pcfOlverU
-(s+1))-C (3*(s+1:ℝ))*X*pcfOlverU (s+1)=pcfOlverR s ∧ (pcfOlverU (s+1)).natDegree ≤ if Even
-(s+1) then 3*(s+1)-2 else 3*(s+1)`. -/
+/-- DLMF 12.10.11: the polynomials `uₛ(t)` satisfy `(t² - 1) u'_{s+1}(t) - 3(s + 1) t u_{s+1}(t) =
+rₛ(t)`, with `deg u_{s+1} ≤ 3(s + 1)`, and `≤ 3(s + 1) - 2` for `s + 1` even. -/
 @[dlmf 12.10.E11]
 theorem pcfOlverU_spec (s : ℕ) :
     (X^2-1)*derivative (pcfOlverU (s+1))-C (3*(s+1:ℝ))*X*pcfOlverU (s+1)=pcfOlverR s ∧
@@ -776,9 +767,8 @@ theorem pcfOlverU_two : pcfOlverU 2 = (-C 9*X^4+C 249*X^2+C 145)*C (1/1152:ℝ) 
     norm_num at hd
     exact olver_homog_six hq hd
 
-/-- Identity under the stated parameter and domain assumptions: `pcfOlverU 0=1 ∧ pcfOlverU
-1=X*(X^2-C 6)*C (1/24:ℝ) ∧ pcfOlverU 2=(-C 9*X^4+C 249*X^2+C 145)*C (1/1152:ℝ) ∧ pcfOlverV 0=1
-∧ pcfOlverV 1=X*(X^2+C 6)*C (1/24:ℝ) ∧ pcfOlverV 2=(C 15*X^4-C 327*X^2-C 143)*C (1/1152:ℝ)`. -/
+/-- DLMF 12.10.9–12.10.10: `u₀ = 1`, `u₁(t) = t(t² - 6)/24`, `u₂(t) = (-9t⁴ + 249t² + 145)/1152`,
+`v₀ = 1`, `v₁(t) = t(t² + 6)/24`, `v₂(t) = (15t⁴ - 327t² - 143)/1152`. -/
 @[dlmf 12.10.E9, dlmf 12.10.E10]
 theorem pcfOlverUV_initial  :
     pcfOlverU 0=1 ∧ pcfOlverU 1=X*(X^2-C 6)*C (1/24:ℝ) ∧

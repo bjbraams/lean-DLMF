@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import DLMF.QSeries.Basic.Calculus
+public import DLMF.QSeries.Basic.Pochhammer
 import DLMF.QSeries.QCalculus
+import DLMF.QSeries.Basic.CalculusProperties
 
 /-!
 # Jackson integration by parts and classical q limits
@@ -28,8 +29,7 @@ noncomputable section
 namespace DLMF.QSeries
 
 /-- Jackson integration by parts between nonnegative real endpoints.
-Andrews–Askey–Roy, *Special Functions*, §10.1
-(synopsis AAR-10.1–10.2.4). -/
+Andrews–Askey–Roy, *Special Functions*, §10.1. -/
 theorem jacksonIntegral_integration_by_parts {q a b : ℝ}
     (hq₀ : 0 < q) (hq₁ : q < 1) (ha : 0 ≤ a) (hab : a < b)
     (f g : ℂ → ℂ) (hf : ContinuousAt (fun x : ℝ => f x) 0)
@@ -97,8 +97,7 @@ theorem jacksonIntegral_integration_by_parts {q a b : ℝ}
   linear_combination heb - hea
 
 /-- Jackson integrals of continuous functions tend to ordinary integrals as q tends to one.
-Andrews–Askey–Roy, *Special Functions*, §10.1
-(synopsis AAR-10.1–10.2.4). -/
+Andrews–Askey–Roy, *Special Functions*, §10.1. -/
 theorem tendsto_jacksonIntegral_one {a : ℝ} (ha : 0 ≤ a) (f : ℂ → ℂ)
     (hf : ContinuousOn (fun x : ℝ => f x) (Set.Icc 0 a)) :
     Tendsto (fun q : ℝ => jacksonIntegral q a f) (𝓝[<] 1)
@@ -106,8 +105,7 @@ theorem tendsto_jacksonIntegral_one {a : ℝ} (ha : 0 ≤ a) (f : ℂ → ℂ)
   sorry
 
 /-- Uniform q-binomial product-ratio convergence on the closed unit disk.
-Andrews–Askey–Roy, *Special Functions*, Theorem 10.2.4
-(synopsis AAR-10.1–10.2.4). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 10.2.4. -/
 theorem tendstoUniformlyOn_qPochhammerInf_ratio {lam mu : ℝ}
     (horder : lam ≤ mu) (hsum : 1 ≤ mu + lam) :
     TendstoUniformlyOn (fun q : ℝ => fun z : ℂ =>
@@ -118,8 +116,7 @@ theorem tendstoUniformlyOn_qPochhammerInf_ratio {lam mu : ℝ}
   sorry
 
 /-- For arbitrary real exponents the product-ratio limit is locally uniform away from one.
-Andrews–Askey–Roy, *Special Functions*, Theorem 10.2.4
-(synopsis AAR-10.1–10.2.4). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 10.2.4. -/
 theorem tendstoLocallyUniformlyOn_qPochhammerInf_ratio (lam mu : ℝ) :
     TendstoLocallyUniformlyOn (fun q : ℝ => fun z : ℂ =>
       qPochhammerInf (((q ^ lam : ℝ) : ℂ) * z) q /

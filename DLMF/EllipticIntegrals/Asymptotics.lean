@@ -5,12 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Legendre
-public import DLMF.EllipticIntegrals.LogarithmicExpansions
-public import DLMF.EllipticIntegrals.ThirdKindLogarithmicAsymptotics
-public import DLMF.EllipticIntegrals.Symmetric
-public import DLMF.EllipticIntegrals.Relations
-public import DLMF.EllipticIntegrals.LegendreIdentities
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+import DLMF.EllipticIntegrals.Relations
+import DLMF.EllipticIntegrals.LegendreIdentities
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Asymptotic approximations of elliptic integrals (DLMF §19.12)
@@ -21,14 +20,14 @@ tends to `0` or `∞`.
 
 ## Main definitions
 
-* `compEllIntLogCoeff`: the coefficients `d(m) = ψ(1 + m) - ψ(½ + m)` of DLMF 19.12.3.
+* `completeEllipticLogCoefficient`: the coefficients `d(m) = ψ(1 + m) - ψ(½ + m)` of DLMF 19.12.3.
 * `smallRatioFilter`, `largeRatioFilter`: the two-variable limits `x/y → 0` and `y/x → 0`
   of DLMF 19.12.6 and 19.12.7.
 
 ## Main results
 
-* `compEllIntLogCoeff_zero`, `compEllIntLogCoeff_succ`: `d(0) = 2 ln 2` and the recurrence
-  for `d(m)` (DLMF 19.12.3).
+* `completeEllipticLogCoefficient_zero`, `completeEllipticLogCoefficient_succ`: `d(0) = 2 ln 2`
+  and the recurrence for `d(m)` (DLMF 19.12.3).
 * `completeEllipticK_hasSum_log`, `completeEllipticE_hasSum_log`: the logarithmic expansions of
   `K(k)` and `E(k)` in powers of `k'` (DLMF 19.12.1, 19.12.2).
 * `completeEllipticPi_isBigO_log`, `completeEllipticPi_isBigO_log_of_one_lt`: `Π(α², k)` as

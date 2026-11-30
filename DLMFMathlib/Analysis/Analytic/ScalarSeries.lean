@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
+
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Analytic.ChangeOrigin
-import Mathlib.Tactic
 
 /-!
 # Scalar power series from absolute convergence
@@ -38,8 +38,8 @@ public theorem hasFPowerSeriesOnBall_tsum_mul_pow_of_summable_norm
     simpa only [ofScalars_norm] using ha r r.coe_nonneg (ENNReal.coe_lt_ofReal.mp hrR)
   refine ⟨hrad, ENNReal.ofReal_pos.mpr hR, fun {z} hz => ?_⟩
   have hzR : ‖z‖ < R := by
-    simpa only [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm,
-      ENNReal.coe_lt_ofReal, coe_nnnorm] using hz
+    simpa only [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm,
+      ENNReal.coe_lt_ofReal, coe_nnNorm] using hz
   have hnorm : Summable (fun n => ‖a n * z ^ n‖) := by
     simpa only [norm_mul, norm_pow] using ha ‖z‖ (norm_nonneg _) hzR
   have hs : Summable (fun n => a n * z ^ n) := hnorm.of_norm

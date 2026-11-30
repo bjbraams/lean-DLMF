@@ -5,12 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Whittaker
-public import DLMF.Confluent.WhittakerBuchholz
-public import DLMF.Bessel.RegularizedSeries
-public import DLMF.Bessel.NeumannSeries
+import DLMF.Bessel.NeumannSeries
 public import Mathlib.RingTheory.PowerSeries.Derivative
-public import Mathlib.RingTheory.PowerSeries.Exp
+public import DLMF.Confluent.Basic.Whittaker
+public import DLMF.Bessel.Basic.Definitions
+import Mathlib.RingTheory.PowerSeries.Exp
+import DLMF.Gamma.RecipGammaDeriv
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Bessel-function expansions of confluent hypergeometric functions
@@ -258,10 +261,9 @@ theorem tsum_kummerBesselISeriesCoeff_besselI {a b z : ℂ} (hz : z ≠ 0) (σ :
   simp_rw [h, tsum_mul_left, ← mul_assoc, cpow_neg]
   rw [inv_mul_cancel₀ (by rw [cpow_def_of_ne_zero hw]; exact exp_ne_zero _), one_mul]
 
-/-- Identity under the stated parameter and domain assumptions: `kummerM a b z = Gamma (a - 1 / 2)
-* exp (z / 2) * (z / 4) ^ (1 / 2 - a) * ∑' s : ℕ, pochhammer (2 * a - 1) s * pochhammer (2 * a - b)
-  s /
-(pochhammer b s * s.factorial) * (a - 1 / 2 + s) * besselI (a - 1 / 2 + s) (z / 2)`. -/
+/-- The expansion of `M(a,b,z)` in modified Bessel functions `I_{a-1/2+s}(z/2)` (DLMF 13.11.1),
+for `a + 1/2 ∉ -ℕ`, `a ≠ 1/2`, `b ∉ -ℕ` and `z` in the slit plane, with the prefactor
+`Γ(a - 1/2) e^{z/2} (z/4)^{1/2-a}`. -/
 @[dlmf 13.11.E1]
 theorem kummerM_besselI_series {a b z : ℂ}
     (ha : ∀ k : ℕ, a + 1 / 2 ≠ -k) (ha0 : a ≠ 1 / 2) (hb : ∀ k : ℕ, b ≠ -k) (hz : z ∈ slitPlane) :
@@ -284,11 +286,9 @@ theorem kummerM_besselI_series {a b z : ℂ}
   simp only [kummerBesselISeriesCoeff]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `kummerM a b z = Gamma (b - a - 1
-/ 2) * exp (z / 2) * (z / 4) ^ (a - b + 1 / 2) * ∑' s : ℕ, (-1 : ℂ) ^ s * pochhammer (2 * b - 2 * a
-- 1) s * pochhammer (b - 2 * a) s * (b - a - 1 / 2 + s) / (pochhammer b s * s.factorial) * besselI
-  (b - a
-- 1 / 2 + s) (z / 2)`. -/
+/-- The companion Bessel-function expansion of `M(a,b,z)` (DLMF 13.11.2), in `I_{b-a-1/2+s}(z/2)`,
+for `b - a + 1/2 ∉ -ℕ`, `b - a ≠ 1/2`, `b ∉ -ℕ` and `z` in the slit plane, with the prefactor
+`Γ(b - a - 1/2) e^{z/2} (z/4)^{a-b+1/2}`. -/
 @[dlmf 13.11.E2]
 theorem kummerM_besselI_series_complement {a b z : ℂ}
     (hab : ∀ k : ℕ, b - a + 1 / 2 ≠ -k) (hab0 : b - a ≠ 1 / 2) (hb : ∀ k : ℕ, b ≠ -k)
@@ -781,10 +781,9 @@ theorem regularizedHGFun_besselJ_series {a b z : ℂ} (hz : z ≠ 0) (hba0 : b -
 
 end BesselExpansion
 
-/-- Identity under the stated parameter and domain assumptions: `whittakerM κ μ z = Gamma (κ + μ)
-* (2 : ℂ) ^ (2 * κ + 2 * μ) * z ^ (1 / 2 - κ) * ∑' s : ℕ, (-1 : ℂ) ^ s * pochhammer (2 * κ + 2 * μ)
-s * pochhammer (2 * κ) s / (pochhammer (1 + 2 * μ) s * s.factorial) * (κ + μ + s) * besselI (κ + μ +
-s) (z / 2)`. -/
+/-- The expansion of `M_{κ,μ}(z)` in modified Bessel functions (DLMF 13.24.1), for `2μ ∉ -ℕ - 1`,
+`κ + μ ∉ -ℕ - 1`, `κ + μ ≠ 0` and `z` in the slit plane, with the prefactor
+`Γ(κ + μ) 2^{2κ+2μ} z^{1/2-κ}`. -/
 @[dlmf 13.24.E1]
 theorem whittakerM_besselI_series {κ μ z : ℂ}
     (hμ : ∀ k : ℕ, 2 * μ ≠ -k - 1) (hκ : ∀ k : ℕ, κ + μ ≠ -k - 1) (hκμ : κ + μ ≠ 0)

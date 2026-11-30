@@ -4,9 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import Mathlib.Analysis.Convex.Slope
-public import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Tactic
+
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Analysis.Convex.Slope
+import Mathlib.Analysis.Normed.Order.Lattice
+
 /-!
 # Uniqueness for convex unit-step recurrences
 

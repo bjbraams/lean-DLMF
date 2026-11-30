@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Integrals.PrimitivesAndLaplace
+public import DLMF.IncompleteGamma.Basic.Definitions
+public import DLMF.Airy.Basic.Definitions
+import DLMF.Airy.Integrals.PrimitivesAndLaplace
+import DLMF.Airy.ModulusTools
+import DLMF.IncompleteGamma.ContinuedProperties
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMF.Airy.Basic.Properties
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # One-sided Laplace transforms of the Airy functions
@@ -17,7 +27,8 @@ in the transform parameter. The main results are `airyAi_laplace`,
 
 public noncomputable section
 
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
+open Complex
+open Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confluent
 
 open scoped Real Topology
 
@@ -39,7 +50,7 @@ theorem LaplaceTransforms.pochhammer_succ_left (a : ℂ) (n : ℕ) : pochhammer 
 theorem LaplaceTransforms.coeff {a : ℂ} (ha : 0 < a.re) (n : ℕ) :
     kummerMCoeff a (a + 1) n = a / ((a + n) * n !) := by
   have h1 : pochhammer (a + 1) n ≠ 0 := pochhammer_ne_zero_of_not_neg_nat
-    (Hypergeometric.not_neg_nat_of_re_pos (by simp; linarith)) n
+    (Complex.ne_neg_natCast_of_re_pos (by simp; linarith)) n
   have h2 := Complex.add_natCast_ne_zero_of_re_pos ha n
   have hf : (n ! : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
   have e : pochhammer a n * (a + n) = a * pochhammer (a + 1) n := by
@@ -55,8 +66,8 @@ theorem LaplaceTransforms.kummer_identity {a : ℂ} (ha : 0 < a.re) (z : ℂ) :
       a * exp z := by
   have ha1 : 0 < (a + 1).re := by simp; linarith
   have ha2 : 0 < (a + 1 + 1).re := by simp; linarith
-  have S1 := (hasSum_kummerM (a := a) (Hypergeometric.not_neg_nat_of_re_pos ha1) z).mul_left a
-  have S2 := ((hasSum_kummerM (a := a + 1) (Hypergeometric.not_neg_nat_of_re_pos ha2) z).mul_left
+  have S1 := (hasSum_kummerM (a := a) (Complex.ne_neg_natCast_of_re_pos ha1) z).mul_left a
+  have S2 := ((hasSum_kummerM (a := a + 1) (Complex.ne_neg_natCast_of_re_pos ha2) z).mul_left
     (z * (a / (a + 1))))
   set g : ℕ → ℂ := fun n => if n = 0 then 0 else
     z * (a / (a + 1)) * (kummerMCoeff (a + 1) (a + 1 + 1) (n - 1) * z ^ (n - 1))
@@ -87,7 +98,7 @@ theorem LaplaceTransforms.kummer_identity {a : ℂ} (ha : 0 < a.re) (z : ℂ) :
 theorem LaplaceTransforms.hasDerivAt_E1 (p : ℂ) :
     HasDerivAt (fun p : ℂ => p * kummerM (1 / 3) (4 / 3) (p ^ 3 / 3)) (exp (p ^ 3 / 3)) p := by
   have ha : (0 : ℝ) < (1 / 3 : ℂ).re := by norm_num
-  have hb : ∀ k : ℕ, (4 / 3 : ℂ) ≠ -k := Hypergeometric.not_neg_nat_of_re_pos (by norm_num)
+  have hb : ∀ k : ℕ, (4 / 3 : ℂ) ≠ -k := Complex.ne_neg_natCast_of_re_pos (by norm_num)
   have hK := (hasDerivAt_kummerM_shift (a := 1 / 3) hb (p ^ 3 / 3)).comp p
     ((hasDerivAt_pow 3 p).div_const 3)
   have h : HasDerivAt (fun p : ℂ => p * kummerM (1 / 3) (4 / 3) (p ^ 3 / 3))
@@ -106,7 +117,7 @@ theorem LaplaceTransforms.hasDerivAt_E2 (p : ℂ) :
     HasDerivAt (fun p : ℂ => p ^ 2 * kummerM (2 / 3) (5 / 3) (p ^ 3 / 3) / 2)
       (p * exp (p ^ 3 / 3)) p := by
   have ha : (0 : ℝ) < (2 / 3 : ℂ).re := by norm_num
-  have hb : ∀ k : ℕ, (5 / 3 : ℂ) ≠ -k := Hypergeometric.not_neg_nat_of_re_pos (by norm_num)
+  have hb : ∀ k : ℕ, (5 / 3 : ℂ) ≠ -k := Complex.ne_neg_natCast_of_re_pos (by norm_num)
   have hK := (hasDerivAt_kummerM_shift (a := 2 / 3) hb (p ^ 3 / 3)).comp p
     ((hasDerivAt_pow 3 p).div_const 3)
   have h : HasDerivAt (fun p : ℂ => p ^ 2 * kummerM (2 / 3) (5 / 3) (p ^ 3 / 3) / 2)
@@ -156,7 +167,7 @@ theorem LaplaceTransforms.pos_dominating (R : ℝ) : ∃ K, 0 ≤ K ∧ ∀ q : 
 
 /-- The one-sided Laplace transform `L(p) = ∫₀^∞ e^{-pt} Ai(t) dt`. -/
 @[expose]
-noncomputable def airyLapL (p : ℂ) : ℂ := ∫ t : ℝ in Ioi 0, exp (-p * t) * airyAi t
+noncomputable def airyAiLaplace (p : ℂ) : ℂ := ∫ t : ℝ in Ioi 0, exp (-p * t) * airyAi t
 
 /-- Integrability of `e^{-pt} Ai(t)` and `t e^{-pt} Ai(t)` on `(0, ∞)`, for every `p`. -/
 theorem LaplaceTransforms.integrableOn (p : ℂ) :
@@ -183,8 +194,8 @@ theorem LaplaceTransforms.integrableOn (p : ℂ) :
     nlinarith [norm_nonneg (exp (-(p * t)) * airyAi t)]
 
 /-- `L'(p) = -∫₀^∞ t e^{-pt} Ai(t) dt`. -/
-theorem hasDerivAt_airyLapL (p : ℂ) :
-    HasDerivAt airyLapL (-∫ t : ℝ in Ioi 0, (t : ℂ) * (exp (-p * t) * airyAi t)) p := by
+theorem hasDerivAt_airyAiLaplace (p : ℂ) :
+    HasDerivAt airyAiLaplace (-∫ t : ℝ in Ioi 0, (t : ℂ) * (exp (-p * t) * airyAi t)) p := by
   obtain ⟨K, hK0, hK⟩ := LaplaceTransforms.pos_dominating (‖p‖ + 1)
   have hI := (exp_neg_integrableOn_Ioi 0 one_pos).const_mul K
   have hball : Metric.ball p 1 ∈ 𝓝 p := Metric.ball_mem_nhds p one_pos
@@ -216,8 +227,8 @@ theorem hasDerivAt_airyLapL (p : ℂ) :
     ring
 
 /-- **The transform equation**: `L'(p) = -p² L(p) + Ai'(0) + p Ai(0)`. -/
-theorem airyLapL_ode (p : ℂ) :
-    HasDerivAt airyLapL (-p ^ 2 * airyLapL p + airyAiDeriv 0 + p * airyAi 0) p := by
+theorem airyAiLaplace_ode (p : ℂ) :
+    HasDerivAt airyAiLaplace (-p ^ 2 * airyAiLaplace p + airyAiDeriv 0 + p * airyAi 0) p := by
   obtain ⟨K, hK0, hK⟩ := LaplaceTransforms.pos_dominating ‖p‖
   obtain ⟨i1, i2⟩ := LaplaceTransforms.integrableOn p
   have hint : IntegrableOn
@@ -254,20 +265,21 @@ theorem airyLapL_ode (p : ℂ) :
     funext t; ring
   rw [e, integral_sub i2 (i1.const_mul _), integral_const_mul] at hftc
   simp only [ofReal_zero, mul_zero, Complex.exp_zero, one_mul, zero_sub] at hftc
-  refine (hasDerivAt_airyLapL p).congr_deriv ?_
-  rw [airyLapL]
+  refine (hasDerivAt_airyAiLaplace p).congr_deriv ?_
+  rw [airyAiLaplace]
   linear_combination -hftc
 
 /-- The closed form of 9.10.14 before rewriting the constants. -/
 @[expose]
-noncomputable def airyLapR (p : ℂ) : ℂ :=
+noncomputable def airyAiLaplaceClosedForm (p : ℂ) : ℂ :=
   exp (-p ^ 3 / 3) * (1 / 3 + airyAiDeriv 0 * (p * kummerM (1 / 3) (4 / 3) (p ^ 3 / 3)) +
     airyAi 0 * (p ^ 2 * kummerM (2 / 3) (5 / 3) (p ^ 3 / 3) / 2))
 
 /-- The closed form `R(p)` of 9.10.14 satisfies `R' = -p² R + Ai'(0) + p Ai(0)`, the equation
 satisfied by the Laplace transform of `Ai`. -/
-theorem airyLapR_ode (p : ℂ) :
-    HasDerivAt airyLapR (-p ^ 2 * airyLapR p + airyAiDeriv 0 + p * airyAi 0) p := by
+theorem airyAiLaplaceClosedForm_ode (p : ℂ) :
+    HasDerivAt airyAiLaplaceClosedForm
+        (-p ^ 2 * airyAiLaplaceClosedForm p + airyAiDeriv 0 + p * airyAi 0) p := by
   have h2 : HasDerivAt (fun q : ℂ => exp (-q ^ 3 / 3)) (exp (-p ^ 3 / 3) * (-p ^ 2)) p := by
     have := (((hasDerivAt_pow 3 p).neg).div_const 3).cexp
     convert this using 1; simp only [Pi.neg_apply]; ring
@@ -276,26 +288,26 @@ theorem airyLapR_ode (p : ℂ) :
     ((LaplaceTransforms.hasDerivAt_E2 p).const_mul (airyAi 0)))
   refine h.congr_deriv ?_
   simp only [Pi.add_apply]
-  rw [airyLapR]
+  rw [airyAiLaplaceClosedForm]
   have : exp (-p ^ 3 / 3) * exp (p ^ 3 / 3) = 1 := by rw [← Complex.exp_add]; ring_nf; simp
   linear_combination (airyAiDeriv 0 + p * airyAi 0) * this
 
 /-- **9.10.14 (proof)**: `L = R` by uniqueness for the first-order equation. -/
-theorem airyLapL_eq (p : ℂ) : airyLapL p = airyLapR p := by
-  set D : ℂ → ℂ := fun q => (airyLapL q - airyLapR q) * exp (q ^ 3 / 3)
+theorem airyAiLaplace_eq (p : ℂ) : airyAiLaplace p = airyAiLaplaceClosedForm p := by
+  set D : ℂ → ℂ := fun q => (airyAiLaplace q - airyAiLaplaceClosedForm q) * exp (q ^ 3 / 3)
   have hD : ∀ q, HasDerivAt D 0 q := by
     intro q
     have h3 : HasDerivAt (fun q : ℂ => exp (q ^ 3 / 3)) (exp (q ^ 3 / 3) * q ^ 2) q := by
       have := ((hasDerivAt_pow 3 q).div_const 3).cexp
       convert this using 1; ring
-    have := ((airyLapL_ode q).sub (airyLapR_ode q)).mul h3
+    have := ((airyAiLaplace_ode q).sub (airyAiLaplaceClosedForm_ode q)).mul h3
     refine this.congr_deriv ?_
     simp only [Pi.sub_apply]
     ring
   have hc := is_const_of_deriv_eq_zero (fun q => (hD q).differentiableAt)
     (fun q => (hD q).deriv) p 0
   have h0 : D 0 = 0 := by
-    simp only [D, airyLapL, airyLapR]
+    simp only [D, airyAiLaplace, airyAiLaplaceClosedForm]
     simp only [neg_zero, zero_mul, Complex.exp_zero, one_mul, mul_zero,
       add_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div, neg_zero,
       mul_one]
@@ -336,8 +348,8 @@ theorem LaplaceTransforms.laplace (p : ℂ) :
           ((3 : ℂ) ^ (4 / 3 : ℂ) * Gamma (4 / 3)) +
           p ^ 2 * kummerM (2 / 3) (5 / 3) (p ^ 3 / 3) /
           ((3 : ℂ) ^ (5 / 3 : ℂ) * Gamma (5 / 3))) := by
-  have h := airyLapL_eq p
-  rw [airyLapL, airyLapR, airyAiDeriv_zero, airyAi_zero] at h
+  have h := airyAiLaplace_eq p
+  rw [airyAiLaplace, airyAiLaplaceClosedForm, airyAiDeriv_zero, airyAi_zero] at h
   rw [h, LaplaceTransforms.const_identities.1, LaplaceTransforms.const_identities.2]
   ring
 
@@ -402,7 +414,7 @@ theorem LaplaceTransforms.exp_w {p : ℂ} (hp : p ≠ 0) :
 /-- `∫₀^∞ e^{-pt} Ai(-t) dt = e^{p³/3} - L(-p)` for `Re p > 0`, with integrability. -/
 theorem LaplaceTransforms.neg_eq {p : ℂ} (hp : 0 < p.re) :
     IntegrableOn (fun t : ℝ => exp (-p * t) * airyAi (-t)) (Ioi 0) ∧
-      (∫ t : ℝ in Ioi 0, exp (-p * t) * airyAi (-t)) = exp (p ^ 3 / 3) - airyLapL (-p) := by
+      (∫ t : ℝ in Ioi 0, exp (-p * t) * airyAi (-t)) = exp (p ^ 3 / 3) - airyAiLaplace (-p) := by
   obtain ⟨Cn, hCn0, hCn⟩ := LaplaceTransforms.neg_bound
   constructor
   · refine ((exp_neg_integrableOn_Ioi 0 hp).const_mul Cn).mono'
@@ -425,21 +437,23 @@ theorem LaplaceTransforms.neg_eq {p : ℂ} (hp : 0 < p.re) :
       rw [show (Iic (0 : ℝ)) = Iic (-0) by simp, ← integral_comp_neg_Ioi]
       refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
       push_cast; ring_nf
-    have e3 : airyLapL (-p) = ∫ t : ℝ in Ioi 0, exp (p * t) * airyAi t := by
-      rw [airyLapL]; simp only [neg_neg]
-    rw [e2, e3, ← LaplaceTransforms.bilateral hp, airyLapF, e]
+    have e3 : airyAiLaplace (-p) = ∫ t : ℝ in Ioi 0, exp (p * t) * airyAi t := by
+      rw [airyAiLaplace]; simp only [neg_neg]
+    rw [e2, e3, ← LaplaceTransforms.bilateral hp, airyAiBilateralLaplace, e]
     ring
 
-/-- DLMF 9.10.15 expresses the Laplace transform of `Ai(-t)` for `Re p > 0`
-in terms of two upper incomplete Gamma functions on the logarithmic plane. -/
+/-- For `Re p > 0`, `∫₀^∞ e^{-pt} Ai(-t) dt =
+(e^{p³/3}/3)(Γ(1/3, p³/3)/Γ(1/3) + Γ(2/3, p³/3)/Γ(2/3))`, with the incomplete Gamma functions
+continued on the logarithmic plane at `log(p³/3) = 3 log p - log 3` (DLMF 9.10.15). -/
 theorem LaplaceTransforms.negative_laplace {p : ℂ} (hp : 0 < p.re) :
     (∫ t : ℝ in Ioi 0, exp (-p * t) * airyAi (-t)) = exp (p ^ 3 / 3) / 3 *
       (upperIncompleteGammaOnLog (1 / 3) (3 * log p - log 3) / Gamma (1 / 3) +
         upperIncompleteGammaOnLog (2 / 3) (3 * log p - log 3) / Gamma (2 / 3)) := by
   have hp0 : p ≠ 0 := by intro h; rw [h] at hp; simp at hp
-  rw [(LaplaceTransforms.neg_eq hp).2, airyLapL_eq, airyLapR, airyAiDeriv_zero, airyAi_zero]
-  have h13 : ∀ n : ℕ, (1 / 3 : ℂ) ≠ -n := Hypergeometric.not_neg_nat_of_re_pos (by norm_num)
-  have h23 : ∀ n : ℕ, (2 / 3 : ℂ) ≠ -n := Hypergeometric.not_neg_nat_of_re_pos (by norm_num)
+  rw [(LaplaceTransforms.neg_eq hp).2, airyAiLaplace_eq, airyAiLaplaceClosedForm, airyAiDeriv_zero,
+      airyAi_zero]
+  have h13 : ∀ n : ℕ, (1 / 3 : ℂ) ≠ -n := Complex.ne_neg_natCast_of_re_pos (by norm_num)
+  have h23 : ∀ n : ℕ, (2 / 3 : ℂ) ≠ -n := Complex.ne_neg_natCast_of_re_pos (by norm_num)
   rw [LaplaceTransforms.upperGamma_eq h13, LaplaceTransforms.upperGamma_eq h23]
   obtain ⟨e0, e1, e2⟩ := LaplaceTransforms.exp_w hp0
   rw [e0, e1, e2, show (1 / 3 : ℂ) + 1 = 4 / 3 by norm_num, show (2 / 3 : ℂ) + 1 =
@@ -472,7 +486,7 @@ theorem airyAi_negative_laplace {p : ℂ} (hp : 0 < p.re) :
 section AiryLaplaceNegBi
 
 /-- `|Bi(-s)| ≤ C` and `|Bi'(-s)| ≤ C (1 + s)` for `s ≥ 0`. -/
-theorem airyLapB_bound : ∃ C, 0 ≤ C ∧ ∀ s : ℝ, 0 ≤ s →
+theorem exists_airyBi_neg_bound : ∃ C, 0 ≤ C ∧ ∀ s : ℝ, 0 ≤ s →
     ‖airyBi (-(s : ℂ))‖ ≤ C ∧ ‖airyBiDeriv (-(s : ℂ))‖ ≤ C * (1 + s) := by
   obtain ⟨c1, hc1⟩ := IntegralRepresentation.bi_neg_isBigO.bound
   obtain ⟨c2, hc2⟩ := IntegralRepresentation.biDeriv_neg_isBigO.bound
@@ -519,14 +533,14 @@ theorem airyLapB_bound : ∃ C, 0 ≤ C ∧ ∀ s : ℝ, 0 ≤ s →
 
 /-- `∫₀^∞ e^{-qt} Bi(-t) dt`. -/
 @[expose]
-noncomputable def airyLapNB (q : ℂ) : ℂ := ∫ t : ℝ in Ioi 0, exp (-q * t) * airyBi (-t)
+noncomputable def airyBiNegLaplace (q : ℂ) : ℂ := ∫ t : ℝ in Ioi 0, exp (-q * t) * airyBi (-t)
 
 /-- Domination for `Re q ≥ a > 0`: `(1+t) |e^{-qt} Bi(-t)|, |e^{-qt} Bi'(-t)| ≤ K e^{-(a/2) t}`. -/
-theorem exists_airyLapB_exp_bound {a : ℝ} (ha : 0 < a) :
+theorem exists_airyBi_neg_exp_bound {a : ℝ} (ha : 0 < a) :
     ∃ K, 0 ≤ K ∧ ∀ q : ℂ, a ≤ q.re → ∀ t : ℝ, 0 ≤ t →
     (1 + t) * ‖exp (-q * t) * airyBi (-t)‖ ≤ K * Real.exp (-(a / 2) * t) ∧
       ‖exp (-q * t) * airyBiDeriv (-t)‖ ≤ K * Real.exp (-(a / 2) * t) := by
-  obtain ⟨C, hC0, hC⟩ := airyLapB_bound
+  obtain ⟨C, hC0, hC⟩ := exists_airyBi_neg_bound
   have hc : 0 < min (a / 2) 1 := by positivity
   refine ⟨C * (min (a / 2) 1)⁻¹, by positivity, fun q hq t ht => ?_⟩
   obtain ⟨hB, hD⟩ := hC t ht
@@ -552,10 +566,10 @@ theorem exists_airyLapB_exp_bound {a : ℝ} (ha : 0 < a) :
       _ ≤ _ := by gcongr
 
 /-- Integrability of `e^{-pt} Bi(-t)` and `t e^{-pt} Bi(-t)` on `(0, ∞)` for `Re p > 0`. -/
-theorem airyLapB_integrableOn {p : ℂ} (hp : 0 < p.re) :
+theorem integrableOn_exp_mul_airyBi_neg {p : ℂ} (hp : 0 < p.re) :
     IntegrableOn (fun t : ℝ => exp (-p * t) * airyBi (-t)) (Ioi 0) ∧
       IntegrableOn (fun t : ℝ => (t : ℂ) * (exp (-p * t) * airyBi (-t))) (Ioi 0) := by
-  obtain ⟨K, hK0, hK⟩ := exists_airyLapB_exp_bound hp
+  obtain ⟨K, hK0, hK⟩ := exists_airyBi_neg_exp_bound hp
   have hI := (exp_neg_integrableOn_Ioi 0 (by positivity : 0 < p.re / 2)).const_mul K
   have hBc : Continuous fun t : ℝ => airyBi (-(t : ℂ)) :=
     differentiable_airyBi.continuous.comp continuous_ofReal.neg
@@ -575,9 +589,9 @@ theorem airyLapB_integrableOn {p : ℂ} (hp : 0 < p.re) :
     nlinarith [norm_nonneg (exp (-p * t) * airyBi (-t))]
 
 /-- `N_B'(p) = -∫₀^∞ t e^{-pt} Bi(-t) dt` on `Re p > 0`. -/
-theorem airyLapNB_hasDerivAt {p : ℂ} (hp : 0 < p.re) :
-    HasDerivAt airyLapNB (-∫ t : ℝ in Ioi 0, (t : ℂ) * (exp (-p * t) * airyBi (-t))) p := by
-  obtain ⟨K, hK0, hK⟩ := exists_airyLapB_exp_bound (a := p.re / 2) (by positivity)
+theorem hasDerivAt_airyBiNegLaplace {p : ℂ} (hp : 0 < p.re) :
+    HasDerivAt airyBiNegLaplace (-∫ t : ℝ in Ioi 0, (t : ℂ) * (exp (-p * t) * airyBi (-t))) p := by
+  obtain ⟨K, hK0, hK⟩ := exists_airyBi_neg_exp_bound (a := p.re / 2) (by positivity)
   have hI := (exp_neg_integrableOn_Ioi 0 (by positivity : 0 < p.re / 2 / 2)).const_mul K
   have hball : Metric.ball p (p.re / 2) ∈ 𝓝 p := Metric.ball_mem_nhds p (by positivity)
   have hBc : Continuous fun t : ℝ => airyBi (-(t : ℂ)) :=
@@ -587,7 +601,7 @@ theorem airyLapNB_hasDerivAt {p : ℂ} (hp : 0 < p.re) :
     (F' := fun q (t : ℝ) => -((t : ℂ) * (exp (-q * t) * airyBi (-t))))
     (Eventually.of_forall fun q => (by fun_prop : Continuous fun t : ℝ =>
       exp (-q * t) * airyBi (-t)).aestronglyMeasurable)
-    (airyLapB_integrableOn hp).1
+    (integrableOn_exp_mul_airyBi_neg hp).1
     ((by fun_prop : Continuous fun t : ℝ =>
       -((t : ℂ) * (exp (-p * t) * airyBi (-t)))).aestronglyMeasurable)
     ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht q hq => ?_)) hI
@@ -611,10 +625,10 @@ theorem airyLapNB_hasDerivAt {p : ℂ} (hp : 0 < p.re) :
     ring
 
 /-- **The transform equation for `Bi(-t)`**: `N_B' = p² N_B + Bi'(0) - p Bi(0)`. -/
-theorem airyLapNB_ode {p : ℂ} (hp : 0 < p.re) :
-    HasDerivAt airyLapNB (p ^ 2 * airyLapNB p + airyBiDeriv 0 - p * airyBi 0) p := by
-  obtain ⟨K, hK0, hK⟩ := exists_airyLapB_exp_bound hp
-  obtain ⟨i1, i2⟩ := airyLapB_integrableOn hp
+theorem airyBiNegLaplace_ode {p : ℂ} (hp : 0 < p.re) :
+    HasDerivAt airyBiNegLaplace (p ^ 2 * airyBiNegLaplace p + airyBiDeriv 0 - p * airyBi 0) p := by
+  obtain ⟨K, hK0, hK⟩ := exists_airyBi_neg_exp_bound hp
+  obtain ⟨i1, i2⟩ := integrableOn_exp_mul_airyBi_neg hp
   have hint : IntegrableOn (fun t : ℝ => exp (-p * t) * ((-(t : ℂ) - p ^ 2) * airyBi (-t)))
       (Ioi 0) := by
     refine ((i2.neg).sub (i1.const_mul (p ^ 2))).congr_fun (fun t _ => ?_) measurableSet_Ioi
@@ -664,19 +678,20 @@ theorem airyLapNB_ode {p : ℂ} (hp : 0 < p.re) :
     (g := fun t : ℝ => p ^ 2 * (exp (-p * t) * airyBi (-t))) i2.neg (i1.const_mul _),
     integral_neg, integral_const_mul] at hftc
   simp only [ofReal_zero, mul_zero, Complex.exp_zero, one_mul, zero_sub, neg_zero] at hftc
-  refine (airyLapNB_hasDerivAt hp).congr_deriv ?_
-  rw [airyLapNB]
+  refine (hasDerivAt_airyBiNegLaplace hp).congr_deriv ?_
+  rw [airyBiNegLaplace]
   linear_combination hftc
 
 /-- The closed form of 9.10.16 before rewriting the constants. -/
 @[expose]
-noncomputable def airyLapRB (p : ℂ) : ℂ :=
+noncomputable def airyBiNegLaplaceClosedForm (p : ℂ) : ℂ :=
   exp (p ^ 3 / 3) * (airyBiDeriv 0 * (p * kummerM (1 / 3) (4 / 3) (-(p ^ 3 / 3))) -
     airyBi 0 * (p ^ 2 * kummerM (2 / 3) (5 / 3) (-(p ^ 3 / 3)) / 2))
 
 /-- The closed form `R_B(p)` of 9.10.16 satisfies `R_B' = p² R_B + Bi'(0) - p Bi(0)`. -/
-theorem airyLapRB_ode (p : ℂ) :
-    HasDerivAt airyLapRB (p ^ 2 * airyLapRB p + airyBiDeriv 0 - p * airyBi 0) p := by
+theorem airyBiNegLaplaceClosedForm_ode (p : ℂ) :
+    HasDerivAt airyBiNegLaplaceClosedForm
+        (p ^ 2 * airyBiNegLaplaceClosedForm p + airyBiDeriv 0 - p * airyBi 0) p := by
   have h2 : HasDerivAt (fun q : ℂ => exp (q ^ 3 / 3)) (exp (p ^ 3 / 3) * p ^ 2) p := by
     have := ((hasDerivAt_pow 3 p).div_const 3).cexp
     convert this using 1; ring
@@ -701,12 +716,12 @@ theorem airyLapRB_ode (p : ℂ) :
   have h := h2.mul ((hG1.const_mul (airyBiDeriv 0)).sub (hG2.const_mul (airyBi 0)))
   refine h.congr_deriv ?_
   simp only [Pi.sub_apply]
-  rw [airyLapRB]
+  rw [airyBiNegLaplaceClosedForm]
   have : exp (p ^ 3 / 3) * exp (-p ^ 3 / 3) = 1 := by rw [← Complex.exp_add]; ring_nf; simp
   linear_combination (airyBiDeriv 0 - p * airyBi 0) * this
 
 /-- The real-power identities `√3 · 3^{1/3} · 3^{1/6} = 3` and `√3² · 3^{1/3} · 3^{2/3} = 9`. -/
-theorem airyLapB_consts :
+theorem three_rpow_one_sixth_and_two_thirds :
     (((3 : ℝ) ^ (1 / 6 : ℝ) : ℝ) : ℂ) = 3 /
         ((Real.sqrt 3 : ℝ) * (((3 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ)) ∧
       (((3 : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ) =
@@ -728,18 +743,19 @@ theorem airyLapB_consts :
   · field_simp; linear_combination h2c
 
 /-- The closed form `R_B` agrees with the printed right-hand side of 9.10.16. -/
-theorem airyLapRB_eq_printed {p : ℂ} (hp0 : p ≠ 0) :
-    airyLapRB p = exp (p ^ 3 / 3) / Real.sqrt 3 *
+theorem airyBiNegLaplaceClosedForm_eq_printed {p : ℂ} (hp0 : p ≠ 0) :
+    airyBiNegLaplaceClosedForm p = exp (p ^ 3 / 3) / Real.sqrt 3 *
       (upperIncompleteGammaOnLog (2 / 3) (3 * log p - log 3) / Gamma (2 / 3) -
         upperIncompleteGammaOnLog (1 / 3) (3 * log p - log 3) / Gamma (1 / 3)) := by
-  have h13 : ∀ n : ℕ, (1 / 3 : ℂ) ≠ -n := Hypergeometric.not_neg_nat_of_re_pos (by norm_num)
-  have h23 : ∀ n : ℕ, (2 / 3 : ℂ) ≠ -n := Hypergeometric.not_neg_nat_of_re_pos (by norm_num)
-  rw [airyLapRB, airyBiDeriv_zero, airyBi_zero, LaplaceTransforms.upperGamma_eq h13,
+  have h13 : ∀ n : ℕ, (1 / 3 : ℂ) ≠ -n := Complex.ne_neg_natCast_of_re_pos (by norm_num)
+  have h23 : ∀ n : ℕ, (2 / 3 : ℂ) ≠ -n := Complex.ne_neg_natCast_of_re_pos (by norm_num)
+  rw [airyBiNegLaplaceClosedForm, airyBiDeriv_zero, airyBi_zero,
+      LaplaceTransforms.upperGamma_eq h13,
       LaplaceTransforms.upperGamma_eq h23]
   obtain ⟨e0, e1, e2⟩ := LaplaceTransforms.exp_w hp0
   rw [e0, e1, e2, show (1 / 3 : ℂ) + 1 = 4 / 3 by norm_num, show (2 / 3 : ℂ) + 1 =
                                                     5 / 3 by norm_num,
-    airyLapB_consts.1, airyLapB_consts.2]
+    three_rpow_one_sixth_and_two_thirds.1, three_rpow_one_sixth_and_two_thirds.2]
   have hg1 : Gamma (1 / 3 : ℂ) ≠ 0 := Complex.Gamma_ne_zero h13
   have hg2 : Gamma (2 / 3 : ℂ) ≠ 0 := Complex.Gamma_ne_zero h23
   have hq : (Real.sqrt 3 : ℂ) ≠ 0 := by rw [Complex.ofReal_ne_zero]; positivity
@@ -786,16 +802,17 @@ theorem LaplaceTransforms.upperIncompleteGamma_tendsto {a : ℂ} (ha : 0 < a.re)
   rw [e]; simp only [f]; ring
 
 /-- **9.10.16 (proof)**: `N_B = R_B` on `Re p > 0`. -/
-theorem airyLapNB_eq {p : ℂ} (hp : 0 < p.re) : airyLapNB p = airyLapRB p := by
+theorem airyBiNegLaplace_eq {p : ℂ} (hp : 0 < p.re) : airyBiNegLaplace p =
+    airyBiNegLaplaceClosedForm p := by
   set U := {c : ℂ | 0 < c.re}
   have hU : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
-  set D : ℂ → ℂ := fun q => (airyLapNB q - airyLapRB q) * exp (-q ^ 3 / 3)
+  set D : ℂ → ℂ := fun q => (airyBiNegLaplace q - airyBiNegLaplaceClosedForm q) * exp (-q ^ 3 / 3)
   have hD : ∀ z ∈ U, HasDerivAt D 0 z := by
     intro z hz
     have h3 : HasDerivAt (fun q : ℂ => exp (-q ^ 3 / 3)) (exp (-z ^ 3 / 3) * (-z ^ 2)) z := by
       have := (((hasDerivAt_pow 3 z).neg).div_const 3).cexp
       convert this using 1; simp only [Pi.neg_apply]; ring
-    have := ((airyLapNB_ode hz).sub (airyLapRB_ode z)).mul h3
+    have := ((airyBiNegLaplace_ode hz).sub (airyBiNegLaplaceClosedForm_ode z)).mul h3
     refine this.congr_deriv ?_
     simp only [Pi.sub_apply]; ring
   have hc : ∀ x : ℝ, 0 < x → D x = D p := fun x hx =>
@@ -804,9 +821,9 @@ theorem airyLapNB_eq {p : ℂ} (hp : 0 < p.re) : airyLapNB p = airyLapRB p := by
       (fun z hz => (hD z hz).deriv) (show (0 : ℝ) < ((x : ℂ)).re by simpa using hx) hp
   -- `D(x) → 0` as `x → +∞`
   have hlim : Tendsto (fun x : ℝ => D x) atTop (𝓝 0) := by
-    obtain ⟨K, hK0, hK⟩ := exists_airyLapB_exp_bound (a := 1) one_pos
+    obtain ⟨K, hK0, hK⟩ := exists_airyBi_neg_exp_bound (a := 1) one_pos
     have hI := (exp_neg_integrableOn_Ioi 0 (by norm_num : (0 : ℝ) < 1 / 2)).const_mul K
-    have hNb : ∀ x : ℝ, 1 ≤ x → ‖airyLapNB x‖ ≤ ∫ t in Ioi (0 : ℝ), K *
+    have hNb : ∀ x : ℝ, 1 ≤ x → ‖airyBiNegLaplace x‖ ≤ ∫ t in Ioi (0 : ℝ), K *
         Real.exp (-(1 / 2) * t) := by
       intro x hx
       refine norm_integral_le_of_norm_le hI ((ae_restrict_iff' measurableSet_Ioi).2
@@ -820,12 +837,13 @@ theorem airyLapNB_eq {p : ℂ} (hp : 0 < p.re) : airyLapNB p = airyLapRB p := by
           ((tendsto_pow_atTop (by norm_num : (3 : ℕ) ≠ 0)).atTop_div_const (by norm_num)))
       refine this.congr fun x => ?_
       rw [Complex.norm_exp]; congr 1; simp [pow_succ]; ring
-    have hN : Tendsto (fun x : ℝ => airyLapNB x * exp (-(x : ℂ) ^ 3 / 3)) atTop (𝓝 0) := by
+    have hN : Tendsto (fun x : ℝ => airyBiNegLaplace x * exp (-(x : ℂ) ^ 3 / 3)) atTop (𝓝 0) := by
       refine squeeze_zero_norm' ?_
           (he.norm.const_mul (∫ t in Ioi (0 : ℝ), K * Real.exp (-(1 / 2) * t)) |>.trans (by simp))
       filter_upwards [eventually_ge_atTop 1] with x hx
       rw [norm_mul]; gcongr; exact hNb x hx
-    have hR : Tendsto (fun x : ℝ => airyLapRB x * exp (-(x : ℂ) ^ 3 / 3)) atTop (𝓝 0) := by
+    have hR : Tendsto (fun x : ℝ => airyBiNegLaplaceClosedForm x * exp (-(x : ℂ) ^ 3 / 3)) atTop
+        (𝓝 0) := by
       have hy : Tendsto (fun x : ℝ => x ^ 3 / 3) atTop atTop :=
         (tendsto_pow_atTop (by norm_num : (3 : ℕ) ≠ 0)).atTop_div_const (by norm_num)
       have g1 := (LaplaceTransforms.upperIncompleteGamma_tendsto (a := 1 / 3) (by norm_num)).comp hy
@@ -837,7 +855,7 @@ theorem airyLapNB_eq {p : ℂ} (hp : 0 < p.re) : airyLapNB p = airyLapRB p := by
       filter_upwards [eventually_gt_atTop 0] with x hx
       have hx0 : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
       simp only [Function.comp]
-      rw [airyLapRB_eq_printed hx0, LaplaceTransforms.upperGamma_real _ hx,
+      rw [airyBiNegLaplaceClosedForm_eq_printed hx0, LaplaceTransforms.upperGamma_real _ hx,
           LaplaceTransforms.upperGamma_real _ hx]
       have : exp ((x : ℂ) ^ 3 / 3) * exp (-(x : ℂ) ^ 3 / 3) = 1 := by
         rw [← Complex.exp_add]; ring_nf; simp
@@ -871,6 +889,7 @@ theorem airyBi_negative_laplace {p : ℂ} (hp : 0 < p.re) :
           (upperIncompleteGammaOnLog (2 / 3) (3 * log p - log 3) / Gamma (2 / 3) -
           upperIncompleteGammaOnLog (1 / 3) (3 * log p - log 3) / Gamma (1 / 3)) := by
   have hp0 : p ≠ 0 := by intro h; rw [h] at hp; simp at hp
-  exact ⟨(airyLapB_integrableOn hp).1, (airyLapNB_eq hp).trans (airyLapRB_eq_printed hp0)⟩
+  exact ⟨(integrableOn_exp_mul_airyBi_neg hp).1,
+      (airyBiNegLaplace_eq hp).trans (airyBiNegLaplaceClosedForm_eq_printed hp0)⟩
 
 end DLMF.Airy

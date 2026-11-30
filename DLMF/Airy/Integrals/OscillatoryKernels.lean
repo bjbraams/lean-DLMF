@@ -5,10 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Integrals.HalfLineLaplace
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import DLMF.Core.Basic
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import DLMF.Airy.Basic.Definitions
 import DLMFMathlib.Analysis.Asymptotics.IntegralComparison
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Airy.Integrals.HalfLineLaplace.MellinStieltjesAndTails
+import DLMF.Airy.Integrals.RepeatedTailTools
+import DLMF.Airy.Basic.Properties
+import Mathlib.MeasureTheory.Integral.Asymptotics
+import TauCeti.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Iterated oscillatory Airy integrals
@@ -134,7 +140,7 @@ theorem hasIntegralAtTop_airyAi_neg_mul {f : ℝ → ℂ}
   have hAl : A =O[atTop] (fun t : ℝ => t ^ (-(3 / 4) : ℝ)) :=
     isBigO_firstTail_scaled hx
   have hdL : d =o[atTop] (fun t : ℝ => t ^ ((3 / 4 : ℝ) - 1)) :=
-    hdO.trans_isLittleO (isLittleO_rpow_rpow_atTop (by linarith))
+    hdO.trans_isLittleO (TauCeti.isLittleO_rpow_rpow_atTop (by linarith))
   have hfL := IsLittleO.of_hasDerivAt_rpow (by norm_num : (0 : ℝ) < 3 / 4) hd hc hdL
   have haf : Tendsto (fun t : ℝ => A t * f t) atTop (𝓝 0) := by
     have h := hAl.mul_isLittleO hfL
@@ -393,7 +399,7 @@ theorem airyAi_neg_kernel_expansion {f : ℝ → ℂ}
     | zero =>
       obtain ⟨δ, hδ, hO⟩ := hdO 1 le_rfl
       have hdL : d 1 =o[atTop] (fun t : ℝ => t ^ ((3 / 4 : ℝ) - 1)) :=
-        hO.trans_isLittleO (isLittleO_rpow_rpow_atTop (by push_cast; linarith))
+        hO.trans_isLittleO (TauCeti.isLittleO_rpow_rpow_atTop (by push_cast; linarith))
       have hL := IsLittleO.of_hasDerivAt_rpow (by norm_num : (0 : ℝ) < 3 / 4)
         (hD 0) (hd 1) hdL
       refine (hscale.mul_isLittleO hL).congr' EventuallyEq.rfl ?_
@@ -403,7 +409,7 @@ theorem airyAi_neg_kernel_expansion {f : ℝ → ℂ}
     | succ n =>
       obtain ⟨δ, hδ, hO⟩ := hdO (n + 1) (by omega)
       have hLt : (fun t : ℝ => t ^ (-3 / 2 - δ / 4)) =o[atTop] (fun _ : ℝ => (1 : ℝ)) :=
-        (isLittleO_rpow_rpow_atTop (show -3 / 2 - δ / 4 < (0 : ℝ) by linarith)).congr
+        (TauCeti.isLittleO_rpow_rpow_atTop (show -3 / 2 - δ / 4 < (0 : ℝ) by linarith)).congr
           (fun _ => rfl) Real.rpow_zero
       refine ((hscale.mul hO).congr' EventuallyEq.rfl ?_).trans_isLittleO hLt
       filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht

@@ -5,13 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Classical
 public import DLMF.SphericalHarmonics.Basic
-public import DLMF.SphericalHarmonics.ZonalTools
+import DLMF.SphericalHarmonics.ZonalTools
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Spin.Real.Three
-public import TauCeti.LinearAlgebra.CliffordAlgebra.Spin.Real.Basic
+import TauCeti.LinearAlgebra.CliffordAlgebra.Spin.Real.Basic
 public import TauCeti.LinearAlgebra.QuadraticForm.SpecialOrthogonal.WeightedSumSquares
 public import TauCeti.Analysis.PDE.PoissonIntegral.Ball
+public import TauCeti.LinearAlgebra.CliffordAlgebra.Spin.Kernel
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.Integrals.ConvolutionsAndFourier
+import DLMF.OrthogonalPolynomials.Integrals.WeightedConvolutions
+import DLMF.OrthogonalPolynomials.Integrals.GegenbauerAndLegendre
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Basic.Classical
 
 /-!
 # Addition theorems, Funk–Hecke, Poisson and `SU(2)` (AAR §§9.6–9.16)
@@ -385,7 +393,7 @@ private lemma GegenbauerAddition.ultrasphericalPolynomial_addition (n : ℕ) : �
   have hρc : Continuous ρ := Complex.continuous_ofReal.comp
     ((Real.continuous_rpow_const (by linarith)).comp Real.continuous_sin)
   have hmρ : ∫ s : ℝ in (0 : ℝ)..π, ρ s = mC := by
-    rw [intervalIntegral.integral_ofReal, (integral_sin_rpow_aux hlam0).2]
+    rw [intervalIntegral.integral_ofReal, (integral_sin_rpow_two_mul_sub_one hlam0).2]
   have h1 : ultrasphericalPolynomial lam (n + 1) 1 ≠ 0 := by
     rw [ultrasphericalPolynomial_at_one]
     exact div_ne_zero (pochhammer_ne_zero_of_re_pos (by simp; linarith) _)
@@ -466,6 +474,10 @@ Euclidean inner product. The denominator intended there is `1 - 2r(α·η) + r²
 @[expose]
 def poissonKernelBall {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
   (1 - ∑ i, x i ^ 2) / (∑ i, (x i - y i) ^ 2) ^ (n / 2 : ℝ)
+
+/-- The defining equation of `poissonKernelBall`. -/
+theorem poissonKernelBall_def {n : ℕ} (x y : Fin n → ℝ) :
+    poissonKernelBall x y = (1 - ∑ i, x i ^ 2) / (∑ i, (x i - y i) ^ 2) ^ (n / 2 : ℝ) := rfl
 
 /-- The Poisson extension of existing harmonic boundary data is the original function. -/
 theorem ballPoissonIntegral_reproduces {n : ℕ} (hn : n ≠ 0)

@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Identities
-public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
+public import DLMF.QSeries.Basic.Series
+import DLMF.QSeries.Identities
+import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # The quintuple product identity (DLMF 17.8.3)
@@ -436,6 +440,11 @@ private lemma qPochhammerInf_eq_mul_sq_base {a q : ℂ} (hq : ‖q‖ < 1) :
 def productSide (q z : ℂ) : ℂ :=
   qPochhammerInf q q * qPochhammerInf (-z) q * qPochhammerInf (-q / z) q *
     (qPochhammerInf (q * z ^ 2) (q ^ 2) * qPochhammerInf (q / z ^ 2) (q ^ 2))
+
+/-- The defining formula of `productSide`. -/
+theorem productSide_def (q z : ℂ) :
+    productSide q z = qPochhammerInf q q * qPochhammerInf (-z) q * qPochhammerInf (-q / z) q *
+        (qPochhammerInf (q * z ^ 2) (q ^ 2) * qPochhammerInf (q / z ^ 2) (q ^ 2)) := rfl
 
 /-- `Θ(z) P(z) = (q;q)_∞ Θ(z²)`. -/
 private lemma theta_mul_productSide {q z : ℂ} (hq : ‖q‖ < 1) (hz : z ≠ 0) :

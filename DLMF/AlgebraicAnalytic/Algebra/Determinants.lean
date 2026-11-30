@@ -6,11 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Algebra.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import DLMFMathlib.Analysis.Matrix.InfiniteDeterminant
-public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.Vandermonde
-public import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
+import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Determinants (DLMF §1.3(i)–(iii))

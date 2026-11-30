@@ -6,15 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.ThreeReferenceLiouvilleGreen
-public import DLMFMathlib.Analysis.Complex.AmplitudePhaseError
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Real connection formulas extracted from the canonical complex network
 
 Olver, *Asymptotics and Special Functions*, Chapter 13, §§14.1–14.3,
-pp. 510–513, synopsis O-13.11. The actual canonical solutions and their
+pp. 510–513. The actual canonical solutions and their
 source endpoint vanishing conditions are retained. Schwarz symmetry is used
 only with the explicit branch and reference normalizations. Amplitude and phase
 bounds reuse `Complex.exists_amplitude_phase_error`.
@@ -58,7 +55,7 @@ structure IsRealGeometry {u : ℝ} (D : Data (u : ℂ)) : Prop where
 /-- The complex three-solution relation gives the exact real amplitude-two connection,
 its endpoint constant, and the source sharp amplitude/phase inequalities. The vanishing
 hypotheses are actual relative errors of the canonical family, as in §14.1.
-Olver, Chapter 13, (14.02)–(14.10), synopsis O-13.11. -/
+Olver, Chapter 13, (14.02)–(14.10). -/
 theorem real_connection_of_canonical_family {u : ℝ} (hu : 0 < u)
     {D : Data (u : ℂ)} (hreal : IsRealGeometry D) {W : Fin 3 → ℂ → ℂ}
     (hW : D.IsCanonicalFamily W)
@@ -94,7 +91,7 @@ theorem real_connection_of_canonical_family {u : ℝ} (hu : 0 < u)
 /-- The selected real cosine solution has the exact growing-side relative error and
 negative-side cosine phase. Its growing asymptotic alone would permit adding a recessive
 solution; the definition here fixes that choice using the canonical complex solution.
-Olver, Chapter 13, (14.11)–(14.13), synopsis O-13.11. -/
+Olver, Chapter 13, (14.11)–(14.13). -/
 theorem cosine_connection_of_canonical_family {u : ℝ} (hu : 0 < u)
     {D : Data (u : ℂ)} (hreal : IsRealGeometry D) {W : Fin 3 → ℂ → ℂ}
     (hW : D.IsCanonicalFamily W)

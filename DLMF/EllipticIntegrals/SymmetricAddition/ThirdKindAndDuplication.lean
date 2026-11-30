@@ -6,8 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.SymmetricAddition.FirstAndSecondKinds
-public import DLMF.EllipticIntegrals.SymmetricAddition.ThirdKindAddition
+public import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.SymmetricAddition.ThirdKindAddition
 import DLMF.EllipticIntegrals.SymmetricPrincipalValue
+import Carlson.Elliptic.ZeroVariable
+import DLMF.EllipticIntegrals.LegendreIdentities
+import Carlson.TwoVariable.Reduction
+import DLMF.EllipticIntegrals.Symmetric
+import Carlson.TwoVariable.R.ElementaryValues
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Symmetric elliptic addition: third kind and duplication
@@ -424,15 +431,14 @@ theorem symmetricEllipticRF_duplication_zero {y z : ℂ} (hy : y ∈ slitPlane) 
     symmetricEllipticRF_zero_eq_pi_div_two_mul_carlsonRK hy hz,
     symmetricEllipticRF_eq_carlsonRF (hadd y z hy hz) hz' hm, Carlson.carlsonRK_duplication hy hz]
 
-/-- Formula under the stated hypotheses: `a / 4 ∈ slitPlane`. -/
+/-- The slit plane `ℂ \ (-∞, 0]` is closed under division by `4`. -/
 private lemma div_four_mem_slitPlane {a : ℂ} (ha : a ∈ slitPlane) : a / 4 ∈ slitPlane := by
   rw [mem_slitPlane_iff] at ha ⊢
   rcases ha with h | h
   · left; simp only [div_re]; norm_num; positivity
   · right; simp only [div_im]; norm_num; exact h
 
-/-- Identity under the stated parameter and domain assumptions: `((1 / 4 : ℝ) : ℂ) ^ (-1 / 2 : ℂ)
-= 2`. -/
+/-- `(1/4)^{-1/2} = 2`. -/
 private lemma one_quarter_cpow_neg_half : ((1 / 4 : ℝ) : ℂ) ^ (-1 / 2 : ℂ) = 2 := by
   rw [show (-1 / 2 : ℂ) = ((-1 / 2 : ℝ) : ℂ) by push_cast; ring,
     ← ofReal_cpow (by norm_num : (0 : ℝ) ≤ 1 / 4)]

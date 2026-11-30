@@ -5,11 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.Analysis.Normed.Field.Basic
-import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 import Mathlib.Algebra.Field.GeomSum
-import Mathlib.Tactic
+import Mathlib.Analysis.RCLike.Basic
+import Mathlib.Analysis.Normed.Group.InfiniteSum
 
 /-!
 # Two boundary waves of an oscillatory Cauchy product

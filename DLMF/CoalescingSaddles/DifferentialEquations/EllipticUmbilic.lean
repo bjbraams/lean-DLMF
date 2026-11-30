@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.DifferentialEquations.HyperbolicUmbilic
+public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.CoalescingSaddles.DifferentialEquations.HyperbolicUmbilic
+import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
+public import DLMF.CoalescingSaddles.DifferentialEquations.UmbilicWeightedIntegrals
 
 /-!
 # Differential equations for the umbilic integrals
@@ -19,8 +23,6 @@ the moments of `DLMF.CoalescingSaddles.DifferentialEquations.HyperbolicUmbilic`.
 
 ## Main definitions
 
-* `ellipticUmbilicWeightedIntegral`: the moment `(i/2) ∑ ε_{jk} ∫_{ρ_j × ρ_k} W exp(iΦ^{(E)}) da db`
-  of `Ψ^{(E)}` with a polynomially bounded weight `W(a, b)` (`IsPolyBounded`).
 * `ellipticUmbilicPotentialDerivA`, `ellipticUmbilicPotentialDerivB`: the partial derivatives
   of the elliptic umbilic potential in `a` and `b`.
 
@@ -43,332 +45,16 @@ open scoped Real Topology
 
 namespace DLMF.CoalescingSaddles
 
-/-! ### Helpers: the elliptic umbilic integral with polynomial weights
-
-The elliptic umbilic integral is an integral over the 2-cycle `∑ ε_{jk} ρ_j × ρ_k` in the
-coordinates `a = s + it`, `b = s - it` (`ellipticUmbilicIntegral`). For a continuous,
-polynomially bounded weight `W(a, b)`, `ellipticUmbilicWeightedIntegral W` is the corresponding
-moment. On `ρ_j × ρ_k` the integrand is bounded by `A e^{-r} e^{-q}` uniformly for bounded
-parameters, so the moments may be differentiated under the integral sign
-(`hasDerivAt_ellipticUmbilicWeightedIntegral_line`), and integration by parts along a ray in `a` (or
-`b`) leaves a boundary term at `a = 0` (or `b = 0`) independent of `j` (or `k`); these cancel
-because the columns (rows) of `ε` sum to zero (`ellipticUmbilicWeightedIntegral_derivA`,
-`ellipticUmbilicWeightedIntegral_derivB`). -/
-
-/-- A weight `W(a, b)` that is continuous and polynomially bounded. -/
-@[expose]
-def IsPolyBounded (W : ℂ → ℂ → ℂ) : Prop :=
-  Continuous (fun p : ℂ × ℂ => W p.1 p.2) ∧
-    ∃ C : ℝ, 0 ≤ C ∧ ∃ N : ℕ, ∀ a b, ‖W a b‖ ≤ C * (1 + ‖a‖ + ‖b‖) ^ N
-
-/-- Constant weights are polynomially bounded. -/
-private lemma isPolyBounded_const (c : ℂ) : IsPolyBounded fun _ _ => c :=
-  ⟨continuous_const, ‖c‖, norm_nonneg _, 0, fun a b => by simp⟩
-
-/-- The weight `(a, b) ↦ a` is polynomially bounded. -/
-private lemma isPolyBounded_fst : IsPolyBounded fun a _ => a :=
-  ⟨continuous_fst, 1, zero_le_one, 1, fun a b => by
-    simp only [pow_one, one_mul]; linarith [norm_nonneg b]⟩
-
-/-- The weight `(a, b) ↦ b` is polynomially bounded. -/
-private lemma isPolyBounded_snd : IsPolyBounded fun _ b => b :=
-  ⟨continuous_snd, 1, zero_le_one, 1, fun a b => by
-    simp only [pow_one, one_mul]; linarith [norm_nonneg a]⟩
-
-/-- `1 ≤ 1 + ‖a‖ + ‖b‖`. -/
-private lemma one_le_one_add_norm_add_norm (a b : ℂ) : 1 ≤ 1 + ‖a‖ + ‖b‖ := by
-  linarith [norm_nonneg a, norm_nonneg b]
-
-/-- Sums of polynomially bounded weights are polynomially bounded. -/
-private lemma isPolyBounded_add {W₁ W₂ : ℂ → ℂ → ℂ} (h₁ : IsPolyBounded W₁)
-    (h₂ : IsPolyBounded W₂) :
-    IsPolyBounded fun a b => W₁ a b + W₂ a b := by
-  obtain ⟨c₁, C₁, hC₁, N₁, hb₁⟩ := h₁
-  obtain ⟨c₂, C₂, hC₂, N₂, hb₂⟩ := h₂
-  refine ⟨c₁.add c₂, C₁ + C₂, by positivity, N₁ + N₂, fun a b => ?_⟩
-  have h1 := one_le_one_add_norm_add_norm a b
-  have e1 : (1 + ‖a‖ + ‖b‖) ^ N₁ ≤ (1 + ‖a‖ + ‖b‖) ^ (N₁ + N₂) :=
-    pow_le_pow_right₀ h1 (by omega)
-  have e2 : (1 + ‖a‖ + ‖b‖) ^ N₂ ≤ (1 + ‖a‖ + ‖b‖) ^ (N₁ + N₂) :=
-    pow_le_pow_right₀ h1 (by omega)
-  calc ‖W₁ a b + W₂ a b‖ ≤ ‖W₁ a b‖ + ‖W₂ a b‖ := norm_add_le _ _
-    _ ≤ C₁ * (1 + ‖a‖ + ‖b‖) ^ N₁ + C₂ * (1 + ‖a‖ + ‖b‖) ^ N₂ := add_le_add (hb₁ a b) (hb₂ a b)
-    _ ≤ C₁ * (1 + ‖a‖ + ‖b‖) ^ (N₁ + N₂) + C₂ * (1 + ‖a‖ + ‖b‖) ^ (N₁ + N₂) :=
-        add_le_add (mul_le_mul_of_nonneg_left e1 hC₁) (mul_le_mul_of_nonneg_left e2 hC₂)
-    _ = (C₁ + C₂) * (1 + ‖a‖ + ‖b‖) ^ (N₁ + N₂) := by ring
-
-/-- Products of polynomially bounded weights are polynomially bounded. -/
-private lemma isPolyBounded_mul {W₁ W₂ : ℂ → ℂ → ℂ} (h₁ : IsPolyBounded W₁)
-    (h₂ : IsPolyBounded W₂) :
-    IsPolyBounded fun a b => W₁ a b * W₂ a b := by
-  obtain ⟨c₁, C₁, hC₁, N₁, hb₁⟩ := h₁
-  obtain ⟨c₂, C₂, hC₂, N₂, hb₂⟩ := h₂
-  refine ⟨c₁.mul c₂, C₁ * C₂, by positivity, N₁ + N₂, fun a b => ?_⟩
-  rw [norm_mul, pow_add]
-  calc ‖W₁ a b‖ * ‖W₂ a b‖ ≤ (C₁ * (1 + ‖a‖ + ‖b‖) ^ N₁) * (C₂ * (1 + ‖a‖ + ‖b‖) ^ N₂) :=
-        mul_le_mul (hb₁ a b) (hb₂ a b) (norm_nonneg _) (by positivity)
-    _ = _ := by ring
-
-/-- The elliptic umbilic ray directions have modulus `1`. -/
-private lemma norm_ellipticUmbilicRayDir (j : Fin 3) : ‖ellipticUmbilicRayDir j‖ = 1 := by
-  rw [ellipticUmbilicRayDir]; exact norm_exp_ofReal_mul_I _
-
-/-- The elliptic umbilic ray directions are nonzero. -/
-private lemma ellipticUmbilicRayDir_ne_zero (j : Fin 3) : ellipticUmbilicRayDir j ≠ 0 := by
-  intro h; have := norm_ellipticUmbilicRayDir j; rw [h, norm_zero] at this; exact zero_ne_one this
-
-/-- The phase of the elliptic umbilic integrand on a product of rays. -/
-private lemma re_I_mul_ellipticUmbilicPotentialAB_rays_le (x y z : ℝ) {C : ℝ}
-    (hC : |x| + |y| + |z| ≤ C) (j k : Fin 3)
-    {r q : ℝ} (hr : 0 ≤ r) (hq : 0 ≤ q) :
-    (I * ellipticUmbilicPotentialAB ((r : ℂ) * ellipticUmbilicRayDir j)
-      ((q : ℂ) * ellipticUmbilicRayDir k) x y z).re ≤
-      -(r ^ 3 + q ^ 3) / 2 + C * (r * q + r + q) := by
-  set ej := ellipticUmbilicRayDir j
-  set ek := ellipticUmbilicRayDir k
-  have hej : ‖ej‖ = 1 := norm_ellipticUmbilicRayDir j
-  have hek : ‖ek‖ = 1 := norm_ellipticUmbilicRayDir k
-  rw [ellipticUmbilicPotentialAB_eq]
-  have hc : ((r : ℂ) * ej) ^ 3 = (r : ℂ) ^ 3 * I := by rw [mul_pow, ellipticUmbilicRayDir_pow_three]
-  have hd : ((q : ℂ) * ek) ^ 3 = (q : ℂ) ^ 3 * I := by rw [mul_pow, ellipticUmbilicRayDir_pow_three]
-  set R := (z : ℂ) * ((r : ℂ) * ej) * ((q : ℂ) * ek) + (x - I * y) / 2 * ((r : ℂ) * ej) +
-    (x + I * y) / 2 * ((q : ℂ) * ek) with hR
-  have hsplit : I * ((((r : ℂ) * ej) ^ 3 + ((q : ℂ) * ek) ^ 3) / 2 + (z : ℂ) * ((r : ℂ) * ej) *
-      ((q : ℂ) * ek) + (x - I * y) / 2 * ((r : ℂ) * ej) + (x + I * y) / 2 * ((q : ℂ) * ek)) =
-      (((-(r ^ 3 + q ^ 3) / 2 : ℝ)) : ℂ) + I * R := by
-    rw [hc, hd, hR]; push_cast; linear_combination (((r : ℂ) ^ 3 + (q : ℂ) ^ 3) / 2) * I_sq
-  rw [hsplit, add_re, ofReal_re]
-  have hxy1 : ‖((x : ℂ) - I * y) / 2‖ ≤ (|x| + |y|) / 2 := by
-    rw [norm_div, Complex.norm_two]
-    have := norm_sub_le (x : ℂ) (I * y)
-    simp only [norm_mul, norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs] at this
-    linarith
-  have hxy2 : ‖((x : ℂ) + I * y) / 2‖ ≤ (|x| + |y|) / 2 := by
-    rw [norm_div, Complex.norm_two]
-    have := norm_add_le (x : ℂ) (I * y)
-    simp only [norm_mul, norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs] at this
-    linarith
-  have hRn : ‖R‖ ≤ |z| * (r * q) + (|x| + |y|) / 2 * r + (|x| + |y|) / 2 * q := by
-    rw [hR]
-    refine (norm_add_le _ _).trans ?_
-    refine add_le_add ((norm_add_le _ _).trans (add_le_add ?_ ?_)) ?_
-    · simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, hej, hek, abs_of_nonneg hr,
-        abs_of_nonneg hq]; nlinarith
-    · rw [norm_mul]; simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, hej,
-        abs_of_nonneg hr]
-      nlinarith
-    · rw [norm_mul]; simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, hek,
-        abs_of_nonneg hq]
-      nlinarith
-  have hIR : (I * R).re ≤ ‖R‖ := by
-    calc (I * R).re ≤ ‖I * R‖ := re_le_norm _
-      _ = ‖R‖ := by rw [norm_mul, norm_I, one_mul]
-  have hx := abs_nonneg x; have hy := abs_nonneg y; have hz := abs_nonneg z
-  have hrq := mul_nonneg hr hq
-  nlinarith
-
-/-- The cubic decay of the integrand beats any polynomial and the quadratic phase terms. -/
-private lemma cubic_decay_add_linear_le {C : ℝ} (hC : 0 ≤ C) {r q : ℝ} (hr : 0 ≤ r) (hq : 0 ≤ q) :
-    -(r ^ 3 + q ^ 3) / 2 + C * (r * q + r + q) + 2 * (r + q) + 1 ≤
-      256 * (C + 2) ^ 3 + 16 * (C + 2) ^ 2 + 1 := by
-  set u := r + q with hu
-  set D := C + 2 with hD
-  have hu0 : 0 ≤ u := by positivity
-  have hD2 : 2 ≤ D := by linarith
-  have h3 : u ^ 3 / 4 ≤ r ^ 3 + q ^ 3 := by
-    have : r ^ 3 + q ^ 3 - u ^ 3 / 4 = 3 / 4 * u * (r - q) ^ 2 := by rw [hu]; ring
-    nlinarith [mul_nonneg hu0 (sq_nonneg (r - q))]
-  have h2 : r * q ≤ u ^ 2 / 4 := by rw [hu]; nlinarith [sq_nonneg (r - q)]
-  have hle : -(r ^ 3 + q ^ 3) / 2 + C * (r * q + r + q) + 2 * (r + q) + 1 ≤
-      -u ^ 3 / 8 + D * u ^ 2 + D * u + 1 := by
-    have : C * (r * q) ≤ D * u ^ 2 := by
-      calc C * (r * q) ≤ C * (u ^ 2 / 4) := mul_le_mul_of_nonneg_left h2 hC
-        _ ≤ D * u ^ 2 := by nlinarith [sq_nonneg u]
-    have e : C * (r * q + r + q) + 2 * (r + q) = C * (r * q) + D * u := by rw [hu, hD]; ring
-    nlinarith
-  refine hle.trans ?_
-  rcases le_or_gt u (16 * D) with h | h
-  · have hu2 : D * u ^ 2 ≤ 256 * D ^ 3 := by
-      have : u ^ 2 ≤ (16 * D) ^ 2 := pow_le_pow_left₀ hu0 h 2
-      nlinarith
-    have hu1 : D * u ≤ 16 * D ^ 2 := by nlinarith
-    nlinarith [pow_nonneg hu0 3]
-  · have hu1 : 1 ≤ u := by linarith
-    have e1 : D * u ^ 2 ≤ u ^ 3 / 16 := by nlinarith [sq_nonneg u]
-    have e2 : D * u ≤ u ^ 3 / 16 := by nlinarith [sq_nonneg u]
-    nlinarith [pow_pos (by linarith : (0 : ℝ) < D) 3, sq_nonneg D]
-
-/-- Polynomial weights times the elliptic umbilic decay are bounded by `A e^{-r} e^{-q}`. -/
-private lemma pow_mul_exp_ellipticUmbilic_decay_le {C : ℝ} (hC : 0 ≤ C) (N : ℕ) {r q : ℝ}
-    (hr : 0 ≤ r) (hq : 0 ≤ q) :
-    (1 + r + q) ^ N * Real.exp (-(r ^ 3 + q ^ 3) / 2 + C * (r * q + r + q)) ≤
-      (N.factorial * Real.exp (256 * (C + 2) ^ 3 + 16 * (C + 2) ^ 2 + 1)) *
-        Real.exp (-r) * Real.exp (-q) := by
-  have h1 : (1 + r + q) ^ N ≤ N.factorial * Real.exp (1 + r + q) := by
-    have := Real.pow_div_factorial_le_exp (1 + r + q) (by positivity) N
-    rw [div_le_iff₀ (by positivity)] at this
-    linarith
-  have hpoly := cubic_decay_add_linear_le hC hr hq
-  calc (1 + r + q) ^ N * Real.exp (-(r ^ 3 + q ^ 3) / 2 + C * (r * q + r + q))
-      ≤ (N.factorial * Real.exp (1 + r + q)) *
-          Real.exp (-(r ^ 3 + q ^ 3) / 2 + C * (r * q + r + q)) :=
-        mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
-    _ = N.factorial * Real.exp ((-(r ^ 3 + q ^ 3) / 2 + C * (r * q + r + q) + 2 * (r + q) + 1)
-          + (-r) + (-q)) := by
-        rw [mul_assoc, ← Real.exp_add]; congr 2; ring
-    _ ≤ N.factorial * Real.exp ((256 * (C + 2) ^ 3 + 16 * (C + 2) ^ 2 + 1) + (-r) + (-q)) := by
-        gcongr
-    _ = _ := by rw [Real.exp_add, Real.exp_add]; ring
-
-/-- The weighted integrand `e_j e_k W(a, b) exp(iΦ^{(E)})` on the product of rays `ρ_j × ρ_k`,
-`a = r e_j`, `b = q e_k`. -/
-@[expose]
-def ellipticUmbilicWeightedIntegrand (W : ℂ → ℂ → ℂ) (x y z : ℝ) (j k : Fin 3) (p : ℝ × ℝ) : ℂ :=
-  ellipticUmbilicRayDir j * ellipticUmbilicRayDir k *
-    W ((p.1 : ℂ) * ellipticUmbilicRayDir j) ((p.2 : ℂ) * ellipticUmbilicRayDir k) *
-    exp (I * ellipticUmbilicPotentialAB ((p.1 : ℂ) * ellipticUmbilicRayDir j)
-      ((p.2 : ℂ) * ellipticUmbilicRayDir k) x y z)
-
-/-- The weighted quadrant integral `∫_{ρ_j × ρ_k} W exp(iΦ^{(E)}) da db`. -/
-@[expose]
-def ellipticUmbilicWeightedQuadrant (W : ℂ → ℂ → ℂ) (x y z : ℝ) (j k : Fin 3) : ℂ :=
-  ∫ p : ℝ × ℝ in Ioi 0 ×ˢ Ioi 0, ellipticUmbilicWeightedIntegrand W x y z j k p
-
-/-- The weighted elliptic umbilic integral `(i/2) ∑ ε_{jk} ∫_{ρ_j × ρ_k} W exp(iΦ^{(E)}) da db`,
-the moment of `Ψ^{(E)}` with weight `W(a, b)`. -/
-@[expose]
-def ellipticUmbilicWeightedIntegral (W : ℂ → ℂ → ℂ) (x y z : ℝ) : ℂ :=
-  I / 2 * ∑ j : Fin 3, ∑ k : Fin 3, (ellipticUmbilicCycle j k : ℂ) *
-      ellipticUmbilicWeightedQuadrant W x y z j k
-
-/-- With weight `1` the weighted elliptic umbilic integral is `Ψ^{(E)}`. -/
-private lemma ellipticUmbilicWeightedIntegral_one (x y z : ℝ) : ellipticUmbilicWeightedIntegral
-    (fun _ _ => 1) x y z = ellipticUmbilicIntegral x y z := by
-  simp [ellipticUmbilicWeightedIntegral, ellipticUmbilicWeightedQuadrant,
-      ellipticUmbilicWeightedIntegrand, ellipticUmbilicIntegral, ellipticUmbilicQuadrant]
-
-/-- The elliptic umbilic potential on the product of rays `ρ_j × ρ_k` is continuous. -/
-private lemma continuous_ellipticUmbilicPotentialAB_rays (x y z : ℝ) (j k : Fin 3) :
-    Continuous fun p : ℝ × ℝ => ellipticUmbilicPotentialAB ((p.1 : ℂ) * ellipticUmbilicRayDir j)
-      ((p.2 : ℂ) * ellipticUmbilicRayDir k) x y z := by
-  simp only [ellipticUmbilicPotentialAB_eq]; fun_prop
-
-/-- The weighted integrand on `ρ_j × ρ_k` is continuous. -/
-private lemma continuous_ellipticUmbilicWeightedIntegrand {W : ℂ → ℂ → ℂ} (hW : IsPolyBounded W)
-    (x y z : ℝ) (j k : Fin 3) :
-    Continuous (ellipticUmbilicWeightedIntegrand W x y z j k) := by
-  have h1 : Continuous fun p : ℝ × ℝ =>
-      W ((p.1 : ℂ) * ellipticUmbilicRayDir j) ((p.2 : ℂ) * ellipticUmbilicRayDir k) :=
-    hW.1.comp (by fun_prop : Continuous fun p : ℝ × ℝ =>
-      ((p.1 : ℂ) * ellipticUmbilicRayDir j, (p.2 : ℂ) * ellipticUmbilicRayDir k))
-  have h2 := continuous_ellipticUmbilicPotentialAB_rays x y z j k
-  unfold ellipticUmbilicWeightedIntegrand
-  exact (continuous_const.mul h1).mul (continuous_exp.comp (continuous_const.mul h2))
-
-/-- Uniform bound `A e^{-r} e^{-q}` for the weighted integrand, for `|x| + |y| + |z| ≤ C`. -/
-private lemma norm_ellipticUmbilicWeightedIntegrand_le {W : ℂ → ℂ → ℂ} (hW : IsPolyBounded W)
-    {C : ℝ} (hC : 0 ≤ C) :
-    ∃ A : ℝ, ∀ x y z : ℝ, |x| + |y| + |z| ≤ C → ∀ (j k : Fin 3) (p : ℝ × ℝ), 0 ≤ p.1 → 0 ≤ p.2 →
-      ‖ellipticUmbilicWeightedIntegrand W x y z j k p‖ ≤ A * Real.exp (-p.1) * Real.exp (-p.2) := by
-  obtain ⟨-, CW, hCW, N, hb⟩ := hW
-  refine ⟨CW * (N.factorial * Real.exp (256 * (C + 2) ^ 3 + 16 * (C + 2) ^ 2 + 1)),
-    fun x y z hxyz j k p hr hq => ?_⟩
-  have hn1 : ‖(p.1 : ℂ) * ellipticUmbilicRayDir j‖ = p.1 := by
-    rw [norm_mul, norm_ellipticUmbilicRayDir, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg hr, mul_one]
-  have hn2 : ‖(p.2 : ℂ) * ellipticUmbilicRayDir k‖ = p.2 := by
-    rw [norm_mul, norm_ellipticUmbilicRayDir, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg hq, mul_one]
-  have hWb := hb ((p.1 : ℂ) * ellipticUmbilicRayDir j) ((p.2 : ℂ) * ellipticUmbilicRayDir k)
-  rw [hn1, hn2] at hWb
-  have hE : ‖exp (I * ellipticUmbilicPotentialAB ((p.1 : ℂ) * ellipticUmbilicRayDir j)
-      ((p.2 : ℂ) * ellipticUmbilicRayDir k) x y z)‖ ≤
-      Real.exp (-(p.1 ^ 3 + p.2 ^ 3) / 2 + C * (p.1 * p.2 + p.1 + p.2)) := by
-    rw [norm_exp]; exact Real.exp_le_exp.mpr
-        (re_I_mul_ellipticUmbilicPotentialAB_rays_le x y z hxyz j k hr hq)
-  have hP := pow_mul_exp_ellipticUmbilic_decay_le hC N hr hq
-  unfold ellipticUmbilicWeightedIntegrand
-  rw [norm_mul, norm_mul, norm_mul, norm_ellipticUmbilicRayDir, norm_ellipticUmbilicRayDir,
-      one_mul, one_mul]
-  calc _ ≤ (CW * (1 + p.1 + p.2) ^ N) *
-        Real.exp (-(p.1 ^ 3 + p.2 ^ 3) / 2 + C * (p.1 * p.2 + p.1 + p.2)) :=
-        mul_le_mul hWb hE (norm_nonneg _) (by positivity)
-    _ = CW * ((1 + p.1 + p.2) ^ N *
-        Real.exp (-(p.1 ^ 3 + p.2 ^ 3) / 2 + C * (p.1 * p.2 + p.1 + p.2))) := by ring
-    _ ≤ CW * ((N.factorial * Real.exp (256 * (C + 2) ^ 3 + 16 * (C + 2) ^ 2 + 1)) *
-        Real.exp (-p.1) * Real.exp (-p.2)) := mul_le_mul_of_nonneg_left hP hCW
-    _ = _ := by ring
-
-/-- `A e^{-p₁} e^{-p₂}` is integrable on the open positive quadrant. -/
-private lemma integrableOn_mul_exp_neg_mul_exp_neg_quadrant (A : ℝ) :
-    IntegrableOn (fun p : ℝ × ℝ => A * Real.exp (-p.1) * Real.exp (-p.2)) (Ioi 0 ×ˢ Ioi 0) := by
-  have h1 : IntegrableOn (fun r : ℝ => Real.exp (-r)) (Ioi 0) := by
-    simpa using exp_neg_integrableOn_Ioi 0 (b := 1) one_pos
-  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict]
-  exact (h1.const_mul A).mul_prod h1
-
-/-- The weighted integrand is integrable on the positive quadrant. -/
-private lemma integrableOn_ellipticUmbilicWeightedIntegrand {W : ℂ → ℂ → ℂ} (hW : IsPolyBounded W)
-    (x y z : ℝ) (j k : Fin 3) :
-    IntegrableOn (ellipticUmbilicWeightedIntegrand W x y z j k) (Ioi 0 ×ˢ Ioi 0) := by
-  obtain ⟨A, hA⟩ := norm_ellipticUmbilicWeightedIntegrand_le hW (C := |x| + |y| + |z|)
-      (by positivity)
-  refine (integrableOn_mul_exp_neg_mul_exp_neg_quadrant A).mono'
-    (continuous_ellipticUmbilicWeightedIntegrand hW x y z j k).aestronglyMeasurable ?_
-  refine ae_restrict_of_forall_mem (measurableSet_Ioi.prod measurableSet_Ioi) fun p hp => ?_
-  exact hA x y z le_rfl j k p (le_of_lt hp.1) (le_of_lt hp.2)
-
-/-- The quadrant integral is additive in the weight. -/
-private lemma ellipticUmbilicWeightedQuadrant_add {W₁ W₂ : ℂ → ℂ → ℂ} (h₁ : IsPolyBounded W₁)
-    (h₂ : IsPolyBounded W₂)
-    (x y z : ℝ) (j k : Fin 3) :
-    ellipticUmbilicWeightedQuadrant (fun a b => W₁ a b + W₂ a b) x y z j k =
-      ellipticUmbilicWeightedQuadrant W₁ x y z j k +
-          ellipticUmbilicWeightedQuadrant W₂ x y z j k := by
-  unfold ellipticUmbilicWeightedQuadrant
-  rw [← integral_add (integrableOn_ellipticUmbilicWeightedIntegrand h₁ x y z j k)
-      (integrableOn_ellipticUmbilicWeightedIntegrand h₂ x y z j k)]
-  congr 1; funext p; unfold ellipticUmbilicWeightedIntegrand; ring
-
-/-- The quadrant integral is homogeneous in the weight. -/
-private lemma ellipticUmbilicWeightedQuadrant_const_mul (c : ℂ) (W : ℂ → ℂ → ℂ) (x y z : ℝ)
-    (j k : Fin 3) :
-    ellipticUmbilicWeightedQuadrant (fun a b => c * W a b) x y z j k = c *
-        ellipticUmbilicWeightedQuadrant W x y z j k := by
-  unfold ellipticUmbilicWeightedQuadrant
-  rw [← integral_const_mul]
-  congr 1; funext p; unfold ellipticUmbilicWeightedIntegrand; ring
-
-/-- The weighted elliptic umbilic integral is additive in the weight. -/
-private lemma ellipticUmbilicWeightedIntegral_add {W₁ W₂ : ℂ → ℂ → ℂ} (h₁ : IsPolyBounded W₁)
-    (h₂ : IsPolyBounded W₂) (x y z : ℝ) :
-    ellipticUmbilicWeightedIntegral (fun a b => W₁ a b + W₂ a b) x y z =
-        ellipticUmbilicWeightedIntegral W₁ x y z + ellipticUmbilicWeightedIntegral W₂ x y z := by
-  simp only [ellipticUmbilicWeightedIntegral, ellipticUmbilicWeightedQuadrant_add h₁ h₂, mul_add,
-      Finset.sum_add_distrib]
-
-/-- The weighted elliptic umbilic integral is homogeneous in the weight. -/
-private lemma ellipticUmbilicWeightedIntegral_const_mul (c : ℂ) (W : ℂ → ℂ → ℂ) (x y z : ℝ) :
-    ellipticUmbilicWeightedIntegral (fun a b => c * W a b) x y z = c *
-        ellipticUmbilicWeightedIntegral W x y z := by
-  simp only [ellipticUmbilicWeightedIntegral, ellipticUmbilicWeightedQuadrant_const_mul,
-      Finset.mul_sum]
-  congr 1; ext j; congr 1; ext k; ring
-
-/-- The `w`-derivative of the elliptic umbilic potential along `x = x₀ + w dx`, etc. -/
-@[expose]
-def ellipticUmbilicPotentialSlope (dx dy dz : ℝ) (a b : ℂ) : ℂ :=
-  dz * a * b + (dx - I * dy) / 2 * a + (dx + I * dy) / 2 * b
-
 /-- The linear form `ellipticUmbilicPotentialSlope dx dy dz` is polynomially bounded. -/
-private lemma isPolyBounded_ellipticUmbilicPotentialSlope (dx dy dz : ℝ) : IsPolyBounded
+private lemma hasPolynomialGrowth_ellipticUmbilicPotentialSlope (dx dy dz : ℝ) : HasPolynomialGrowth
     (ellipticUmbilicPotentialSlope dx dy dz) := by
   unfold ellipticUmbilicPotentialSlope
-  refine isPolyBounded_add (isPolyBounded_add ?_ ?_) ?_
-  · exact isPolyBounded_mul (isPolyBounded_mul (isPolyBounded_const _) isPolyBounded_fst)
-        isPolyBounded_snd
-  · exact isPolyBounded_mul (isPolyBounded_const _) isPolyBounded_fst
-  · exact isPolyBounded_mul (isPolyBounded_const _) isPolyBounded_snd
+  refine hasPolynomialGrowth_add (hasPolynomialGrowth_add ?_ ?_) ?_
+  · exact hasPolynomialGrowth_mul
+      (hasPolynomialGrowth_mul (hasPolynomialGrowth_const _) hasPolynomialGrowth_fst)
+      hasPolynomialGrowth_snd
+  · exact hasPolynomialGrowth_mul (hasPolynomialGrowth_const _) hasPolynomialGrowth_fst
+  · exact hasPolynomialGrowth_mul (hasPolynomialGrowth_const _) hasPolynomialGrowth_snd
 
 /-- `Φ^{(E)}` is affine along the line `(x₀, y₀, z₀) + w (dx, dy, dz)` with slope
 `ellipticUmbilicPotentialSlope dx dy dz`.
@@ -381,18 +67,19 @@ private lemma ellipticUmbilicPotentialAB_add_mul (a b : ℂ) (x₀ y₀ z₀ dx 
       push_cast; ring
 
 /-- Differentiation under the integral sign along an affine path in the parameters. -/
-private lemma hasDerivAt_ellipticUmbilicWeightedQuadrant_line {W : ℂ → ℂ → ℂ} (hW : IsPolyBounded W)
-    (x₀ y₀ z₀ dx dy dz w₀ : ℝ)
+private lemma hasDerivAt_ellipticUmbilicWeightedQuadrant_line {W : ℂ → ℂ → ℂ}
+    (hW : HasPolynomialGrowth W) (x₀ y₀ z₀ dx dy dz w₀ : ℝ)
     (j k : Fin 3) :
     HasDerivAt (fun w : ℝ =>
         ellipticUmbilicWeightedQuadrant W (x₀ + w * dx) (y₀ + w * dy) (z₀ + w * dz) j k)
       (ellipticUmbilicWeightedQuadrant
           (fun a b => W a b * (I * ellipticUmbilicPotentialSlope dx dy dz a b))
         (x₀ + w₀ * dx) (y₀ + w₀ * dy) (z₀ + w₀ * dz) j k) w₀ := by
-  have hW' : IsPolyBounded fun a b => W a b * (I * ellipticUmbilicPotentialSlope dx dy dz a b) :=
-    isPolyBounded_mul hW
-        (isPolyBounded_mul (isPolyBounded_const I)
-        (isPolyBounded_ellipticUmbilicPotentialSlope dx dy dz))
+  have hW' : HasPolynomialGrowth
+      fun a b => W a b * (I * ellipticUmbilicPotentialSlope dx dy dz a b) :=
+    hasPolynomialGrowth_mul hW
+        (hasPolynomialGrowth_mul (hasPolynomialGrowth_const I)
+        (hasPolynomialGrowth_ellipticUmbilicPotentialSlope dx dy dz))
   set C := |x₀| + |y₀| + |z₀| + (|w₀| + 1) * (|dx| + |dy| + |dz|) with hCdef
   have hC : 0 ≤ C := by positivity
   obtain ⟨A, hA⟩ := norm_ellipticUmbilicWeightedIntegrand_le hW' hC
@@ -445,8 +132,8 @@ private lemma hasDerivAt_ellipticUmbilicWeightedQuadrant_line {W : ℂ → ℂ �
     |>.comp_ofReal
 
 /-- Differentiation of the weighted elliptic umbilic integral along an affine path. -/
-private lemma hasDerivAt_ellipticUmbilicWeightedIntegral_line {W : ℂ → ℂ → ℂ} (hW : IsPolyBounded W)
-    (x₀ y₀ z₀ dx dy dz w₀ : ℝ) :
+private lemma hasDerivAt_ellipticUmbilicWeightedIntegral_line {W : ℂ → ℂ → ℂ}
+    (hW : HasPolynomialGrowth W) (x₀ y₀ z₀ dx dy dz w₀ : ℝ) :
     HasDerivAt (fun w : ℝ =>
         ellipticUmbilicWeightedIntegral W (x₀ + w * dx) (y₀ + w * dy) (z₀ + w * dz))
       (ellipticUmbilicWeightedIntegral
@@ -458,7 +145,7 @@ private lemma hasDerivAt_ellipticUmbilicWeightedIntegral_line {W : ℂ → ℂ �
 
 /-- Differentiation under the integral sign in `x` for the weighted elliptic umbilic integral. -/
 private lemma hasDerivAt_ellipticUmbilicWeightedIntegral_x {W : ℂ → ℂ → ℂ}
-    (hW : IsPolyBounded W) (x y z : ℝ) :
+    (hW : HasPolynomialGrowth W) (x y z : ℝ) :
     HasDerivAt (fun s : ℝ => ellipticUmbilicWeightedIntegral W s y z)
       (ellipticUmbilicWeightedIntegral
           (fun a b => W a b * (I * ellipticUmbilicPotentialSlope 1 0 0 a b)) x y z) x := by
@@ -468,7 +155,7 @@ private lemma hasDerivAt_ellipticUmbilicWeightedIntegral_x {W : ℂ → ℂ → 
 
 /-- Differentiation under the integral sign in `y` for the weighted elliptic umbilic integral. -/
 private lemma hasDerivAt_ellipticUmbilicWeightedIntegral_y {W : ℂ → ℂ → ℂ}
-    (hW : IsPolyBounded W) (x y z : ℝ) :
+    (hW : HasPolynomialGrowth W) (x y z : ℝ) :
     HasDerivAt (fun t : ℝ => ellipticUmbilicWeightedIntegral W x t z)
       (ellipticUmbilicWeightedIntegral
           (fun a b => W a b * (I * ellipticUmbilicPotentialSlope 0 1 0 a b)) x y z) y := by
@@ -478,7 +165,7 @@ private lemma hasDerivAt_ellipticUmbilicWeightedIntegral_y {W : ℂ → ℂ → 
 
 /-- Differentiation under the integral sign in `z` for the weighted elliptic umbilic integral. -/
 private lemma hasDerivAt_ellipticUmbilicWeightedIntegral_z {W : ℂ → ℂ → ℂ}
-    (hW : IsPolyBounded W) (x y z : ℝ) :
+    (hW : HasPolynomialGrowth W) (x y z : ℝ) :
     HasDerivAt (fun w : ℝ => ellipticUmbilicWeightedIntegral W x y w)
       (ellipticUmbilicWeightedIntegral
           (fun a b => W a b * (I * ellipticUmbilicPotentialSlope 0 0 1 a b)) x y z) z := by
@@ -489,11 +176,12 @@ private lemma hasDerivAt_ellipticUmbilicWeightedIntegral_z {W : ℂ → ℂ → 
 /-- Multiplying a polynomially bounded weight by `i ellipticUmbilicPotentialSlope dx dy dz` keeps it
 polynomially bounded.
 -/
-private lemma isPolyBounded_mul_I_mul_slope {W : ℂ → ℂ → ℂ} (hW : IsPolyBounded W) (dx dy dz : ℝ) :
-    IsPolyBounded fun a b => W a b * (I * ellipticUmbilicPotentialSlope dx dy dz a b) :=
-  isPolyBounded_mul hW
-      (isPolyBounded_mul (isPolyBounded_const I)
-      (isPolyBounded_ellipticUmbilicPotentialSlope dx dy dz))
+private lemma hasPolynomialGrowth_mul_I_mul_slope {W : ℂ → ℂ → ℂ} (hW : HasPolynomialGrowth W)
+    (dx dy dz : ℝ) :
+    HasPolynomialGrowth fun a b => W a b * (I * ellipticUmbilicPotentialSlope dx dy dz a b) :=
+  hasPolynomialGrowth_mul hW
+      (hasPolynomialGrowth_mul (hasPolynomialGrowth_const I)
+      (hasPolynomialGrowth_ellipticUmbilicPotentialSlope dx dy dz))
 
 /-- Integration by parts along a ray `r ↦ r e`, `r > 0`, for `exp(iP)` decaying at infinity. -/
 private lemma integral_Ioi_ray_deriv_mul_exp {P P' : ℂ → ℂ}
@@ -518,7 +206,7 @@ private lemma integral_Ioi_ray_deriv_mul_exp {P P' : ℂ → ℂ}
 
 /-- Slices of the weighted integrand are integrable. -/
 private lemma integrableOn_ellipticUmbilicWeightedIntegrand_fst {W : ℂ → ℂ → ℂ}
-    (hW : IsPolyBounded W) (x y z : ℝ) (j k : Fin 3)
+    (hW : HasPolynomialGrowth W) (x y z : ℝ) (j k : Fin 3)
     {q : ℝ} (hq : 0 ≤ q) :
     IntegrableOn (fun r : ℝ => ellipticUmbilicWeightedIntegrand W x y z j k (r, q)) (Ioi 0) := by
   obtain ⟨A, hA⟩ := norm_ellipticUmbilicWeightedIntegrand_le hW (C := |x| + |y| + |z|)
@@ -534,7 +222,7 @@ private lemma integrableOn_ellipticUmbilicWeightedIntegrand_fst {W : ℂ → ℂ
 
 /-- For fixed `r ≥ 0` the weighted integrand is integrable in the second ray variable. -/
 private lemma integrableOn_ellipticUmbilicWeightedIntegrand_snd {W : ℂ → ℂ → ℂ}
-    (hW : IsPolyBounded W) (x y z : ℝ) (j k : Fin 3)
+    (hW : HasPolynomialGrowth W) (x y z : ℝ) (j k : Fin 3)
     {r : ℝ} (hr : 0 ≤ r) :
     IntegrableOn (fun q : ℝ => ellipticUmbilicWeightedIntegrand W x y z j k (r, q)) (Ioi 0) := by
   obtain ⟨A, hA⟩ := norm_ellipticUmbilicWeightedIntegrand_le hW (C := |x| + |y| + |z|)
@@ -552,7 +240,7 @@ private lemma norm_exp_I_mul_ellipticUmbilicPotentialAB_rays_le (x y z : ℝ) (j
     ∃ A : ℝ, ∀ r q : ℝ, 0 ≤ r → 0 ≤ q →
       ‖exp (I * ellipticUmbilicPotentialAB ((r : ℂ) * ellipticUmbilicRayDir j)
         ((q : ℂ) * ellipticUmbilicRayDir k) x y z)‖ ≤ A * Real.exp (-r) * Real.exp (-q) := by
-  obtain ⟨A, hA⟩ := norm_ellipticUmbilicWeightedIntegrand_le (isPolyBounded_const 1)
+  obtain ⟨A, hA⟩ := norm_ellipticUmbilicWeightedIntegrand_le (hasPolynomialGrowth_const 1)
       (C := |x| + |y| + |z|)
     (by positivity)
   refine ⟨A, fun r q hr hq => ?_⟩
@@ -584,9 +272,9 @@ private lemma tendsto_exp_I_mul_ellipticUmbilicPotentialAB_snd (x y z : ℝ) (j 
   exact hA r q hr hq
 
 /-- Polynomial boundedness transfers along pointwise equality of weights. -/
-private lemma isPolyBounded_congr {W W' : ℂ → ℂ → ℂ} (h : IsPolyBounded W)
+private lemma hasPolynomialGrowth_congr {W W' : ℂ → ℂ → ℂ} (h : HasPolynomialGrowth W)
     (e : ∀ a b, W a b = W' a b) :
-    IsPolyBounded W' := by
+    HasPolynomialGrowth W' := by
   have : W = W' := funext fun a => funext fun b => e a b
   exact this ▸ h
 
@@ -595,27 +283,43 @@ private lemma isPolyBounded_congr {W W' : ℂ → ℂ → ℂ} (h : IsPolyBounde
 def ellipticUmbilicPotentialDerivA (x y z : ℝ) (a b : ℂ) : ℂ := 3 * a ^ 2 / 2 + z * b +
     (x - I * y) / 2
 
+/-- Defining equation of `ellipticUmbilicPotentialDerivA`. -/
+theorem ellipticUmbilicPotentialDerivA_def (x y z : ℝ) (a b : ℂ) :
+    ellipticUmbilicPotentialDerivA x y z a b =
+      3 * a ^ 2 / 2 + z * b +
+        (x - I * y) / 2 :=
+  rfl
+
 /-- `∂Φ^{(E)}/∂b = 3b²/2 + za + (x + iy)/2`. -/
 @[expose]
 def ellipticUmbilicPotentialDerivB (x y z : ℝ) (a b : ℂ) : ℂ := 3 * b ^ 2 / 2 + z * a +
     (x + I * y) / 2
 
+/-- Defining equation of `ellipticUmbilicPotentialDerivB`. -/
+theorem ellipticUmbilicPotentialDerivB_def (x y z : ℝ) (a b : ℂ) :
+    ellipticUmbilicPotentialDerivB x y z a b =
+      3 * b ^ 2 / 2 + z * a +
+        (x + I * y) / 2 :=
+  rfl
+
 /-- The weight `∂Φ^{(E)}/∂a` is polynomially bounded. -/
-private lemma isPolyBounded_ellipticUmbilicPotentialDerivA (x y z : ℝ) : IsPolyBounded
+private lemma hasPolynomialGrowth_ellipticUmbilicPotentialDerivA (x y z : ℝ) : HasPolynomialGrowth
     (ellipticUmbilicPotentialDerivA x y z) := by
-  refine isPolyBounded_congr (isPolyBounded_add (isPolyBounded_add (isPolyBounded_mul
-    (isPolyBounded_const (3 / 2)) (isPolyBounded_mul isPolyBounded_fst isPolyBounded_fst))
-    (isPolyBounded_mul (isPolyBounded_const (z : ℂ)) isPolyBounded_snd))
-    (isPolyBounded_const (((x : ℂ) - I * y) / 2))) fun a b => ?_
+  have hsq := hasPolynomialGrowth_mul hasPolynomialGrowth_fst hasPolynomialGrowth_fst
+  refine hasPolynomialGrowth_congr (hasPolynomialGrowth_add (hasPolynomialGrowth_add
+    (hasPolynomialGrowth_mul (hasPolynomialGrowth_const (3 / 2)) hsq)
+    (hasPolynomialGrowth_mul (hasPolynomialGrowth_const (z : ℂ)) hasPolynomialGrowth_snd))
+    (hasPolynomialGrowth_const (((x : ℂ) - I * y) / 2))) fun a b => ?_
   simp only [ellipticUmbilicPotentialDerivA]; ring
 
 /-- The weight `∂Φ^{(E)}/∂b` is polynomially bounded. -/
-private lemma isPolyBounded_ellipticUmbilicPotentialDerivB (x y z : ℝ) : IsPolyBounded
+private lemma hasPolynomialGrowth_ellipticUmbilicPotentialDerivB (x y z : ℝ) : HasPolynomialGrowth
     (ellipticUmbilicPotentialDerivB x y z) := by
-  refine isPolyBounded_congr (isPolyBounded_add (isPolyBounded_add (isPolyBounded_mul
-    (isPolyBounded_const (3 / 2)) (isPolyBounded_mul isPolyBounded_snd isPolyBounded_snd))
-    (isPolyBounded_mul (isPolyBounded_const (z : ℂ)) isPolyBounded_fst))
-    (isPolyBounded_const (((x : ℂ) + I * y) / 2))) fun a b => ?_
+  have hsq := hasPolynomialGrowth_mul hasPolynomialGrowth_snd hasPolynomialGrowth_snd
+  refine hasPolynomialGrowth_congr (hasPolynomialGrowth_add (hasPolynomialGrowth_add
+    (hasPolynomialGrowth_mul (hasPolynomialGrowth_const (3 / 2)) hsq)
+    (hasPolynomialGrowth_mul (hasPolynomialGrowth_const (z : ℂ)) hasPolynomialGrowth_fst))
+    (hasPolynomialGrowth_const (((x : ℂ) + I * y) / 2))) fun a b => ?_
   simp only [ellipticUmbilicPotentialDerivB]; ring
 
 /-- The `a`-derivative of `Φ^{(E)}` is `ellipticUmbilicPotentialDerivA`. -/
@@ -644,7 +348,7 @@ private lemma hasDerivAt_ellipticUmbilicPotentialAB_snd (x y z : ℝ) (a u : ℂ
 
 /-- The weighted integrand is integrable for the product of the restricted measures. -/
 private lemma integrable_ellipticUmbilicWeightedIntegrand_prod {W : ℂ → ℂ → ℂ}
-    (hW : IsPolyBounded W) (x y z : ℝ) (j k : Fin 3) :
+    (hW : HasPolynomialGrowth W) (x y z : ℝ) (j k : Fin 3) :
     Integrable (ellipticUmbilicWeightedIntegrand W x y z j k)
       ((volume.restrict (Ioi (0 : ℝ))).prod (volume.restrict (Ioi (0 : ℝ)))) := by
   have h := integrableOn_ellipticUmbilicWeightedIntegrand hW x y z j k
@@ -660,7 +364,7 @@ private lemma ellipticUmbilicWeightedQuadrant_derivA (x y z : ℝ) (j k : Fin 3)
   rw [Measure.volume_eq_prod, ← Measure.prod_restrict,
     integral_prod_symm _
         (integrable_ellipticUmbilicWeightedIntegrand_prod
-        (isPolyBounded_ellipticUmbilicPotentialDerivA x y z) x y z j k)]
+        (hasPolynomialGrowth_ellipticUmbilicPotentialDerivA x y z) x y z j k)]
   refine setIntegral_congr_fun measurableSet_Ioi fun q hq => ?_
   set ej := ellipticUmbilicRayDir j
   set ek := ellipticUmbilicRayDir k
@@ -674,7 +378,7 @@ private lemma ellipticUmbilicWeightedQuadrant_derivA (x y z : ℝ) (j k : Fin 3)
   have hint : IntegrableOn (fun r : ℝ => ej * P' ((r : ℂ) * ej) * exp (I * P ((r : ℂ) * ej)))
       (Ioi 0) := by
     have h := (integrableOn_ellipticUmbilicWeightedIntegrand_fst
-        (isPolyBounded_ellipticUmbilicPotentialDerivA x y z) x y z j k
+        (hasPolynomialGrowth_ellipticUmbilicPotentialDerivA x y z) x y z j k
       (le_of_lt (mem_Ioi.mp hq))).const_mul ek⁻¹
     refine IntegrableOn.congr_fun h (fun r _ => ?_) measurableSet_Ioi
     have hek : ek ≠ 0 := ellipticUmbilicRayDir_ne_zero k
@@ -693,7 +397,7 @@ private lemma ellipticUmbilicWeightedQuadrant_derivB (x y z : ℝ) (j k : Fin 3)
   unfold ellipticUmbilicWeightedQuadrant
   rw [Measure.volume_eq_prod, ← Measure.prod_restrict,
     integral_prod _ (integrable_ellipticUmbilicWeightedIntegrand_prod
-        (isPolyBounded_ellipticUmbilicPotentialDerivB x y z) x y z j k)]
+        (hasPolynomialGrowth_ellipticUmbilicPotentialDerivB x y z) x y z j k)]
   refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
   set ej := ellipticUmbilicRayDir j
   set ek := ellipticUmbilicRayDir k
@@ -707,7 +411,7 @@ private lemma ellipticUmbilicWeightedQuadrant_derivB (x y z : ℝ) (j k : Fin 3)
   have hint : IntegrableOn (fun q : ℝ => ek * P' ((q : ℂ) * ek) * exp (I * P ((q : ℂ) * ek)))
       (Ioi 0) := by
     have h := (integrableOn_ellipticUmbilicWeightedIntegrand_snd
-        (isPolyBounded_ellipticUmbilicPotentialDerivB x y z) x y z j k
+        (hasPolynomialGrowth_ellipticUmbilicPotentialDerivB x y z) x y z j k
       (le_of_lt (mem_Ioi.mp hr))).const_mul ej⁻¹
     refine IntegrableOn.congr_fun h (fun q _ => ?_) measurableSet_Ioi
     have hej : ej ≠ 0 := ellipticUmbilicRayDir_ne_zero j
@@ -736,7 +440,7 @@ private lemma ellipticUmbilicWeightedIntegral_derivB (x y z : ℝ) : ellipticUmb
 /-- The `x`-derivative of the weighted elliptic umbilic integral multiplies the weight by
 `i ellipticUmbilicPotentialSlope 1 0 0`. -/
 private lemma deriv_ellipticUmbilicWeightedIntegral_x {W : ℂ → ℂ → ℂ}
-    (hW : IsPolyBounded W) (y z : ℝ) :
+    (hW : HasPolynomialGrowth W) (y z : ℝ) :
     deriv (fun s : ℝ => ellipticUmbilicWeightedIntegral W s y z) =
       fun x => ellipticUmbilicWeightedIntegral
           (fun a b => W a b * (I * ellipticUmbilicPotentialSlope 1 0 0 a b)) x y z :=
@@ -745,7 +449,7 @@ private lemma deriv_ellipticUmbilicWeightedIntegral_x {W : ℂ → ℂ → ℂ}
 /-- The `y`-derivative of the weighted elliptic umbilic integral multiplies the weight by
 `i ellipticUmbilicPotentialSlope 0 1 0`. -/
 private lemma deriv_ellipticUmbilicWeightedIntegral_y {W : ℂ → ℂ → ℂ}
-    (hW : IsPolyBounded W) (x z : ℝ) :
+    (hW : HasPolynomialGrowth W) (x z : ℝ) :
     deriv (fun t : ℝ => ellipticUmbilicWeightedIntegral W x t z) =
       fun y => ellipticUmbilicWeightedIntegral
           (fun a b => W a b * (I * ellipticUmbilicPotentialSlope 0 1 0 a b)) x y z :=
@@ -754,7 +458,7 @@ private lemma deriv_ellipticUmbilicWeightedIntegral_y {W : ℂ → ℂ → ℂ}
 /-- The `z`-derivative of the weighted elliptic umbilic integral multiplies the weight by
 `i ellipticUmbilicPotentialSlope 0 0 1`. -/
 private lemma deriv_ellipticUmbilicWeightedIntegral_z {W : ℂ → ℂ → ℂ}
-    (hW : IsPolyBounded W) (x y : ℝ) :
+    (hW : HasPolynomialGrowth W) (x y : ℝ) :
     deriv (fun w : ℝ => ellipticUmbilicWeightedIntegral W x y w) =
       fun z => ellipticUmbilicWeightedIntegral
           (fun a b => W a b * (I * ellipticUmbilicPotentialSlope 0 0 1 a b)) x y z :=
@@ -768,8 +472,9 @@ private lemma ellipticUmbilicWeightedIntegral_congr {W W' : ℂ → ℂ → ℂ}
   rw [this]
 
 /-- Scalar multiples of polynomially bounded weights are polynomially bounded. -/
-private lemma isPolyBounded_const_mul {W : ℂ → ℂ → ℂ} (hW : IsPolyBounded W) (c : ℂ) :
-    IsPolyBounded fun a b => c * W a b := isPolyBounded_mul (isPolyBounded_const c) hW
+private lemma hasPolynomialGrowth_const_mul {W : ℂ → ℂ → ℂ} (hW : HasPolynomialGrowth W) (c : ℂ) :
+    HasPolynomialGrowth fun a b => c * W a b :=
+  hasPolynomialGrowth_mul (hasPolynomialGrowth_const c) hW
 
 /-- The combination `i(∂Φ/∂a - ∂Φ/∂b) = ∂Φ/∂t` integrates to zero. -/
 private lemma ellipticUmbilicWeightedIntegral_derivT (x y z : ℝ) :
@@ -777,8 +482,8 @@ private lemma ellipticUmbilicWeightedIntegral_derivT (x y z : ℝ) :
         (fun a b => I * ellipticUmbilicPotentialDerivA x y z a b + (-I) *
         ellipticUmbilicPotentialDerivB x y z a b) x y z = 0 := by
   rw [ellipticUmbilicWeightedIntegral_add
-      (isPolyBounded_const_mul (isPolyBounded_ellipticUmbilicPotentialDerivA x y z) _)
-    (isPolyBounded_const_mul (isPolyBounded_ellipticUmbilicPotentialDerivB x y z) _),
+      (hasPolynomialGrowth_const_mul (hasPolynomialGrowth_ellipticUmbilicPotentialDerivA x y z) _)
+    (hasPolynomialGrowth_const_mul (hasPolynomialGrowth_ellipticUmbilicPotentialDerivB x y z) _),
         ellipticUmbilicWeightedIntegral_const_mul, ellipticUmbilicWeightedIntegral_const_mul,
     ellipticUmbilicWeightedIntegral_derivA, ellipticUmbilicWeightedIntegral_derivB]
   ring
@@ -788,9 +493,10 @@ private lemma ellipticUmbilicWeightedIntegral_derivS (x y z : ℝ) :
     ellipticUmbilicWeightedIntegral
         (fun a b => ellipticUmbilicPotentialDerivA x y z a b +
         ellipticUmbilicPotentialDerivB x y z a b) x y z = 0 := by
-  rw [ellipticUmbilicWeightedIntegral_add (isPolyBounded_ellipticUmbilicPotentialDerivA x y z)
-      (isPolyBounded_ellipticUmbilicPotentialDerivB x y z), ellipticUmbilicWeightedIntegral_derivA,
-      ellipticUmbilicWeightedIntegral_derivB]
+  rw [ellipticUmbilicWeightedIntegral_add
+      (hasPolynomialGrowth_ellipticUmbilicPotentialDerivA x y z)
+      (hasPolynomialGrowth_ellipticUmbilicPotentialDerivB x y z),
+    ellipticUmbilicWeightedIntegral_derivA, ellipticUmbilicWeightedIntegral_derivB]
   ring
 
 /-! ### §36.10(iii)–(iv): umbilics
@@ -809,19 +515,19 @@ theorem ellipticUmbilicIntegral_pde_xy (x y z : ℝ) :
     6 * deriv (fun s => deriv (fun t => ellipticUmbilicIntegral s t z) y) x -
       2 * I * z * deriv (fun t => ellipticUmbilicIntegral x t z) y +
       y * ellipticUmbilicIntegral x y z = 0 := by
-  have h1 := isPolyBounded_const (1 : ℂ)
-  have hy := isPolyBounded_mul_I_mul_slope h1 0 1 0
-  have hyx := isPolyBounded_mul_I_mul_slope hy 1 0 0
+  have h1 := hasPolynomialGrowth_const (1 : ℂ)
+  have hy := hasPolynomialGrowth_mul_I_mul_slope h1 0 1 0
+  have hyx := hasPolynomialGrowth_mul_I_mul_slope hy 1 0 0
   simp only [← ellipticUmbilicWeightedIntegral_one, deriv_ellipticUmbilicWeightedIntegral_y h1,
       deriv_ellipticUmbilicWeightedIntegral_x hy]
-  have e := ellipticUmbilicWeightedIntegral_add (isPolyBounded_const_mul hyx 6)
-    (isPolyBounded_add (isPolyBounded_const_mul hy (-(2 * I * z)))
-        (isPolyBounded_const_mul h1 y)) x y z
+  have e := ellipticUmbilicWeightedIntegral_add (hasPolynomialGrowth_const_mul hyx 6)
+    (hasPolynomialGrowth_add (hasPolynomialGrowth_const_mul hy (-(2 * I * z)))
+        (hasPolynomialGrowth_const_mul h1 y)) x y z
   rw [ellipticUmbilicWeightedIntegral_const_mul 6
       (fun a b => 1 * (I * ellipticUmbilicPotentialSlope 0 1 0 a b) *
       (I * ellipticUmbilicPotentialSlope 1 0 0 a b)),
-    ellipticUmbilicWeightedIntegral_add (isPolyBounded_const_mul hy _)
-        (isPolyBounded_const_mul h1 _),
+    ellipticUmbilicWeightedIntegral_add (hasPolynomialGrowth_const_mul hy _)
+        (hasPolynomialGrowth_const_mul h1 _),
     ellipticUmbilicWeightedIntegral_const_mul (-(2 * I * z))
         (fun a b => 1 * (I * ellipticUmbilicPotentialSlope 0 1 0 a b)),
     ellipticUmbilicWeightedIntegral_const_mul (y : ℂ) (fun _ _ => 1)] at e
@@ -843,29 +549,30 @@ theorem ellipticUmbilicIntegral_pde_xx_yy (x y z : ℝ) :
         iteratedDeriv 2 (fun t => ellipticUmbilicIntegral x t z) y) +
       2 * I * z * deriv (fun s => ellipticUmbilicIntegral s y z) x -
       x * ellipticUmbilicIntegral x y z = 0 := by
-  have h1 := isPolyBounded_const (1 : ℂ)
-  have hx := isPolyBounded_mul_I_mul_slope h1 1 0 0
-  have hy := isPolyBounded_mul_I_mul_slope h1 0 1 0
-  have hxx := isPolyBounded_mul_I_mul_slope hx 1 0 0
-  have hyy := isPolyBounded_mul_I_mul_slope hy 0 1 0
+  have h1 := hasPolynomialGrowth_const (1 : ℂ)
+  have hx := hasPolynomialGrowth_mul_I_mul_slope h1 1 0 0
+  have hy := hasPolynomialGrowth_mul_I_mul_slope h1 0 1 0
+  have hxx := hasPolynomialGrowth_mul_I_mul_slope hx 1 0 0
+  have hyy := hasPolynomialGrowth_mul_I_mul_slope hy 0 1 0
   simp only [← ellipticUmbilicWeightedIntegral_one, iteratedDeriv_succ, iteratedDeriv_zero,
       deriv_ellipticUmbilicWeightedIntegral_x h1,
     deriv_ellipticUmbilicWeightedIntegral_y h1, deriv_ellipticUmbilicWeightedIntegral_x hx,
         deriv_ellipticUmbilicWeightedIntegral_y hy]
-  have e := ellipticUmbilicWeightedIntegral_add (isPolyBounded_const_mul hxx 3)
-    (isPolyBounded_add (isPolyBounded_const_mul hyy (-3))
-      (isPolyBounded_add (isPolyBounded_const_mul hx (2 * I * z))
-          (isPolyBounded_const_mul h1 (-x)))) x y z
+  have e := ellipticUmbilicWeightedIntegral_add (hasPolynomialGrowth_const_mul hxx 3)
+    (hasPolynomialGrowth_add (hasPolynomialGrowth_const_mul hyy (-3))
+      (hasPolynomialGrowth_add (hasPolynomialGrowth_const_mul hx (2 * I * z))
+          (hasPolynomialGrowth_const_mul h1 (-x)))) x y z
   rw [ellipticUmbilicWeightedIntegral_const_mul 3
       (fun a b => 1 * (I * ellipticUmbilicPotentialSlope 1 0 0 a b) *
       (I * ellipticUmbilicPotentialSlope 1 0 0 a b)),
-    ellipticUmbilicWeightedIntegral_add (isPolyBounded_const_mul hyy _)
-      (isPolyBounded_add (isPolyBounded_const_mul hx _) (isPolyBounded_const_mul h1 _)),
+    ellipticUmbilicWeightedIntegral_add (hasPolynomialGrowth_const_mul hyy _)
+      (hasPolynomialGrowth_add (hasPolynomialGrowth_const_mul hx _)
+        (hasPolynomialGrowth_const_mul h1 _)),
     ellipticUmbilicWeightedIntegral_const_mul (-3)
         (fun a b => 1 * (I * ellipticUmbilicPotentialSlope 0 1 0 a b) *
         (I * ellipticUmbilicPotentialSlope 0 1 0 a b)),
-    ellipticUmbilicWeightedIntegral_add (isPolyBounded_const_mul hx _)
-        (isPolyBounded_const_mul h1 _),
+    ellipticUmbilicWeightedIntegral_add (hasPolynomialGrowth_const_mul hx _)
+        (hasPolynomialGrowth_const_mul h1 _),
     ellipticUmbilicWeightedIntegral_const_mul (2 * I * z)
         (fun a b => 1 * (I * ellipticUmbilicPotentialSlope 1 0 0 a b)),
     ellipticUmbilicWeightedIntegral_const_mul (-(x : ℂ)) (fun _ _ => 1)] at e
@@ -917,16 +624,16 @@ theorem ellipticUmbilicIntegral_pde_z (x y z : ℝ) :
     I * deriv (fun w => ellipticUmbilicIntegral x y w) z =
       iteratedDeriv 2 (fun s => ellipticUmbilicIntegral s y z) x +
         iteratedDeriv 2 (fun t => ellipticUmbilicIntegral x t z) y := by
-  have h1 := isPolyBounded_const (1 : ℂ)
+  have h1 := hasPolynomialGrowth_const (1 : ℂ)
   simp only [← ellipticUmbilicWeightedIntegral_one, iteratedDeriv_succ, iteratedDeriv_zero,
       deriv_ellipticUmbilicWeightedIntegral_x h1,
     deriv_ellipticUmbilicWeightedIntegral_y h1, deriv_ellipticUmbilicWeightedIntegral_z h1,
-        deriv_ellipticUmbilicWeightedIntegral_x (isPolyBounded_mul_I_mul_slope h1 1 0 0),
-    deriv_ellipticUmbilicWeightedIntegral_y (isPolyBounded_mul_I_mul_slope h1 0 1 0)]
+        deriv_ellipticUmbilicWeightedIntegral_x (hasPolynomialGrowth_mul_I_mul_slope h1 1 0 0),
+    deriv_ellipticUmbilicWeightedIntegral_y (hasPolynomialGrowth_mul_I_mul_slope h1 0 1 0)]
   rw [← ellipticUmbilicWeightedIntegral_const_mul,
       ← ellipticUmbilicWeightedIntegral_add
-      (isPolyBounded_mul_I_mul_slope (isPolyBounded_mul_I_mul_slope h1 1 0 0) 1 0 0)
-    (isPolyBounded_mul_I_mul_slope (isPolyBounded_mul_I_mul_slope h1 0 1 0) 0 1 0)]
+      (hasPolynomialGrowth_mul_I_mul_slope (hasPolynomialGrowth_mul_I_mul_slope h1 1 0 0) 1 0 0)
+    (hasPolynomialGrowth_mul_I_mul_slope (hasPolynomialGrowth_mul_I_mul_slope h1 0 1 0) 0 1 0)]
   refine ellipticUmbilicWeightedIntegral_congr (fun a b => ?_) x y z
   simp only [ellipticUmbilicPotentialSlope]; push_cast
   linear_combination (-I ^ 2 * (a - b) ^ 2 / 4) * I_sq

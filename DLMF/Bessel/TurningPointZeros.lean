@@ -8,7 +8,6 @@ module
 public import DLMF.Bessel.TurningPointExpansion
 public import DLMF.Bessel.FourierBessel
 public import DLMF.Airy.Zeros.RealAndAi
-public import Mathlib.Analysis.Asymptotics.Defs
 
 /-!
 # Large-order Bessel zeros and Airy inversion
@@ -31,6 +30,7 @@ namespace DLMF.Bessel
 /-- The fixed-index first three terms of a positive `J_nu` zero, including the
 source's exact powers of two and the complete enumeration convention.
 Olver, Chapter 11, §6, pp. 407–408. -/
+@[dlmf 10.21.E32 "special case: first three terms of the expansion of j_{ν,m}, O(ν^{-1}) error"]
 theorem Real.isBigO_besselJ_fixed_zero_turningPoint
     (j : ℝ → ℕ → ℝ) (hj : ∀ ν : ℝ, 0 < ν → IsPositiveBesselZeroSequence ν (j ν)) (n : ℕ) :
     (fun ν : ℝ => j ν n - ν + DLMF.Airy.airyAiZero (n + 1) * (ν / 2) ^ (1 / 3 : ℝ) -

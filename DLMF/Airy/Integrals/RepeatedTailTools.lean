@@ -5,12 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Asymptotics.DerivativeErrorBounds
-public import DLMF.Core.Basic
+public import DLMF.Airy.Asymptotics.LaplaceSectors
+import DLMF.Airy.Asymptotics.DerivativeErrorBounds
 import DLMF.Airy.ErrorBoundTools
 import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
-import Mathlib.Analysis.Calculus.ParametricIntegral
 import TauCeti.MeasureTheory.Integral.Exp.Decay
+import DLMF.Airy.Asymptotics.SectorRemainders
+import DLMF.Airy.Asymptotics.RealRemainders
+import DLMF.Airy.Asymptotics.BinomialRemainders
+import DLMF.Airy.Basic.Connections
+import DLMF.Airy.Basic.Properties
 
 /-!
 # Repeated tails of the Airy function on the negative axis

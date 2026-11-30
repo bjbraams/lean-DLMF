@@ -25,7 +25,7 @@ These adapters connect the polynomial evaluation API for Pochhammer symbols to
   coefficient in Euler–Maclaurin.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Polynomial
 

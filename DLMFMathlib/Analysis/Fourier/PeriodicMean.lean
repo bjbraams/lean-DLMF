@@ -6,17 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 
-public import Mathlib.Analysis.Fourier.AddCircleMulti
+import Mathlib.Analysis.Fourier.AddCircleMulti
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
-import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Tactic
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Complex translation invariance of periodic means

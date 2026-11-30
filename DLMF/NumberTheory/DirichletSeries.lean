@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.NumberTheory.Functions
-public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
+public import DLMF.NumberTheory.Basic.Functions
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+import DLMF.NumberTheory.Functions
+import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 
 /-!
 # Euler products and Dirichlet series (DLMF §27.4)
@@ -15,8 +17,9 @@ Euler products and the Dirichlet series of the classical arithmetic functions (D
 
 ## Main results
 
-* `eulerProduct_multiplicative`, `eulerProduct_completelyMultiplicative`: Euler products
-  DLMF 27.4.1 and 27.4.2.
+* `eulerProduct_multiplicative`: the Euler product DLMF 27.4.1; DLMF 27.4.2 is Mathlib's
+  `EulerProduct.eulerProduct_completely_multiplicative_hasProd` (pointer in
+  `DLMF.NumberTheory.MathlibCoverage`).
 * `riemannZeta_hasSum_hasProd`: `ζ(s) = ∑ n^{-s} = ∏_p (1 - p^{-s})⁻¹` (DLMF 27.4.3).
 * `LSeriesHasSum_moebius`, `LSeriesHasSum_totient`, `LSeriesHasSum_liouville`,
   `LSeriesHasSum_abs_moebius`, `LSeriesHasSum_two_pow_cardDistinctFactors`: DLMF 27.4.5–27.4.9.
@@ -56,13 +59,6 @@ theorem eulerProduct_multiplicative (f : ArithmeticFunction ℂ) (hf : f.IsMulti
     hsum.of_norm.comp_injective (Nat.pow_right_injective p.prop.two_le)
   rw [hs.tsum_eq_zero_add]
   simp [hf.1]
-
-/-- DLMF 27.4.2: for completely multiplicative `f` with `∑ |f(n)| < ∞`,
-`∑_{n≥1} f(n) = ∏_p (1 - f(p))⁻¹`. -/
-@[dlmf 27.4.E2]
-theorem eulerProduct_completelyMultiplicative (f : ℕ →*₀ ℂ) (hsum : Summable fun n ↦ ‖f n‖) :
-    HasProd (fun p : Nat.Primes ↦ (1 - f p)⁻¹) (∑' n, f n) :=
-  EulerProduct.eulerProduct_completely_multiplicative_hasProd hsum
 
 /-- DLMF 27.4.3: `ζ(s) = ∑_{n≥1} n^{-s} = ∏_p (1 - p^{-s})⁻¹`, `ℜs > 1`. -/
 @[dlmf 27.4.E3]

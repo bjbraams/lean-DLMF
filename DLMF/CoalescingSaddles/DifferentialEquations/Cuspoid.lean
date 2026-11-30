@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.Basic.AuxiliaryData
-public import DLMF.CoalescingSaddles.CanonicalIntegrals
+public import DLMF.CoalescingSaddles.AuxiliaryData
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.CoalescingSaddles.CanonicalIntegrals.OscillatoryRepresentations
+import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
 
 /-!
 # Differential equations for cuspoid integrals

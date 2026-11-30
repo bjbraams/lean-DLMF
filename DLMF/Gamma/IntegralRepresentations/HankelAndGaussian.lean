@@ -5,12 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Digamma
 public import DLMF.Gamma.Stirling
-public import Mathlib.Analysis.SpecialFunctions.FrullaniIntegral
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
 # Laplace-type, Hankel-loop and Gaussian representations of the Gamma function (DLMF 5.9.1–5.9.3)

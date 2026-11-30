@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.BasicSummations.Heine
+public import DLMF.QSeries.RamanujanPsi
+public import DLMF.QHypergeometric.Basic.Series
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.QHypergeometric.BasicSummations.Heine.Transformations
+import DLMF.QHypergeometric.SearsTransformation
+import DLMF.QHypergeometric.Convergence
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Analytic continuation for Bailey's bilateral summation
@@ -40,6 +50,10 @@ namespace DLMF.QHypergeometric.BaileyBilateral
 @[expose]
 def reversedProduct (d q x : ℂ) (n : ℕ) : ℂ :=
   ∏ j ∈ range n, (x - d * q ^ j)
+
+/-- The defining formula of `reversedProduct`. -/
+theorem reversedProduct_def (d q x : ℂ) (n : ℕ) :
+    reversedProduct d q x n = ∏ j ∈ range n, (x - d * q ^ j) := rfl
 
 /-- The polynomial form of a shifted factorial with reciprocal parameter. -/
 lemma reversedProduct_eq {d q x : ℂ} (hx : x ≠ 0) (n : ℕ) :
@@ -90,6 +104,13 @@ def positiveTerm (a b q x : ℂ) (n : ℕ) : ℂ :=
     qPochhammerInf (a * q * x * q ^ n) q *
     qPochhammerInf (q * x) q * qPochhammerInf (-a * q * x / b) q * (-a * q / b) ^ n
 
+/-- The defining formula of `positiveTerm`. -/
+theorem positiveTerm_def (a b q x : ℂ) (n : ℕ) :
+    positiveTerm a b q x n = qPochhammer b q n * reversedProduct 1 q x n *
+        qPochhammerInf (a * q / b * q ^ n) q *
+        qPochhammerInf (a * q * x * q ^ n) q *
+        qPochhammerInf (q * x) q * qPochhammerInf (-a * q * x / b) q * (-a * q / b) ^ n := rfl
+
 /-- The denominator-cleared negative terms, with negative index `-n`. -/
 @[expose]
 def negativeTerm (a b q x : ℂ) (n : ℕ) : ℂ :=
@@ -98,6 +119,13 @@ def negativeTerm (a b q x : ℂ) (n : ℕ) : ℂ :=
     qPochhammerInf (q * x * q ^ n) q * qPochhammerInf (-a * q * x / b) q *
     (qPochhammer (q / b) q n)⁻¹ * (-a * q / b) ^ n
 
+/-- The defining formula of `negativeTerm`. -/
+theorem negativeTerm_def (a b q x : ℂ) (n : ℕ) :
+    negativeTerm a b q x n = qPochhammer (b / a) q n * reversedProduct (1 / a) q x n *
+        qPochhammerInf (a * q / b) q * qPochhammerInf (a * q * x) q *
+        qPochhammerInf (q * x * q ^ n) q * qPochhammerInf (-a * q * x / b) q *
+        (qPochhammer (q / b) q n)⁻¹ * (-a * q / b) ^ n := rfl
+
 /-- The entire product obtained by clearing Bailey's quotient. -/
 @[expose]
 def productSide (a b q x : ℂ) : ℂ :=
@@ -105,11 +133,22 @@ def productSide (a b q x : ℂ) : ℂ :=
     qPochhammerListInf [a * q ^ 2 / b ^ 2, a * q ^ 2 * x ^ 2, q ^ 2, a * q, q / a] (q ^ 2) /
       qPochhammerInf (q / b) q
 
+/-- The defining formula of `productSide`. -/
+theorem productSide_def (a b q x : ℂ) :
+    productSide a b q x = qPochhammerInf (a * q * x / b) q *
+        qPochhammerListInf [a * q ^ 2 / b ^ 2, a * q ^ 2 * x ^ 2, q ^ 2, a * q, q / a] (q ^ 2) /
+          qPochhammerInf (q / b) q := rfl
+
 /-- The common clearing product for the two halves of the bilateral series. -/
 @[expose]
 def denominator (a b q x : ℂ) : ℂ :=
   qPochhammerInf (a * q / b) q * qPochhammerInf (a * q * x) q *
     qPochhammerInf (q * x) q * qPochhammerInf (-a * q * x / b) q
+
+/-- The defining formula of `denominator`. -/
+theorem denominator_def (a b q x : ℂ) :
+    denominator a b q x = qPochhammerInf (a * q / b) q * qPochhammerInf (a * q * x) q *
+        qPochhammerInf (q * x) q * qPochhammerInf (-a * q * x / b) q := rfl
 
 /-- The cleared bilateral term, polynomial in the reciprocal parameter. -/
 @[expose]
@@ -402,6 +441,13 @@ def shiftFactor (a b q : ℂ) (m : ℕ) : ℂ :=
     qPochhammerInf (-q ^ (m + 1) / b) q /
     (qPochhammer (b / q ^ m) q m * qPochhammer (a / q ^ (2 * m)) q m *
       (-q ^ (m + 1) / b) ^ m)
+
+/-- The defining formula of `shiftFactor`. -/
+theorem shiftFactor_def (a b q : ℂ) (m : ℕ) :
+    shiftFactor a b q m = qPochhammerInf q q * qPochhammerInf (q ^ (m + 1) / a) q *
+        qPochhammerInf (-q ^ (m + 1) / b) q /
+        (qPochhammer (b / q ^ m) q m * qPochhammer (a / q ^ (2 * m)) q m *
+          (-q ^ (m + 1) / b) ^ m) := rfl
 
 /-- At `x = qᵐ/a`, the cleared bilateral summand shifts to a cleared Bailey–Daum summand. -/
 lemma term_pow_shift {a b q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)

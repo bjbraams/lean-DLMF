@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Fourier.HyperbolicSecantLog
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 /-!
 # An integrable hyperbolic comparison remainder
@@ -20,7 +23,7 @@ inequalities `u ≤ sinh u ≤ u cosh u`.
 
 open Filter Set MeasureTheory
 open scoped Real Topology
-@[expose] public noncomputable section
+public noncomputable section
 namespace Real
 
 /-- For nonnegative argument, `sinh u ≤ u cosh u`. -/

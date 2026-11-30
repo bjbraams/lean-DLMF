@@ -5,7 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.RestrictedPartitions
+public import DLMF.Combinatorics.Basic.Partitions
+public import Mathlib.Basic.Rel
+import TauCeti.Combinatorics.Enumerative.Partition.Basic
+meta import Lean.Meta.Tactic.NormCast
+import Mathlib.Logic.Equiv.PartialEquiv
+import Mathlib.Order.SuccPred.Nat
+import Mathlib.GroupTheory.GroupAction.Ring
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.Ring.RingNF
+import Mathlib.Algebra.Order.Ring.Int
 
 /-!
 # The staircase bijection for partitions with parts differing by at least `k`
@@ -50,32 +59,28 @@ def DominatesStaircase (k s : ℕ) : List ℕ → Prop
   | [] => True
   | a :: t => k * t.length + s ≤ a ∧ DominatesStaircase k s t
 
-/-- Identity under the stated parameter and domain assumptions: `(staircaseSub k s l).length =
-l.length`. -/
+/-- Subtracting the staircase preserves the length of the list. -/
 @[simp] lemma length_staircaseSub (k s : ℕ) (l : List ℕ) : (staircaseSub k s l).length
     = l.length := by
   induction l with
   | nil => rfl
   | cons a t ih => simp [staircaseSub, ih]
 
-/-- Identity under the stated parameter and domain assumptions: `(staircaseAdd k s l).length =
-l.length`. -/
+/-- Adding the staircase preserves the length of the list. -/
 @[simp] lemma length_staircaseAdd (k s : ℕ) (l : List ℕ) : (staircaseAdd k s l).length
     = l.length := by
   induction l with
   | nil => rfl
   | cons a t ih => simp [staircaseAdd, ih]
 
-/-- Identity under the stated parameter and domain assumptions:
-`staircaseSub k s (staircaseAdd k s l) = l`. -/
+/-- Subtracting the staircase undoes adding it. -/
 private lemma staircaseSub_staircaseAdd (k s : ℕ) (l : List ℕ) : staircaseSub k s
     (staircaseAdd k s l) = l := by
   induction l with
   | nil => rfl
   | cons a t ih => simp [staircaseSub, staircaseAdd, ih]
 
-/-- Identity under the stated parameter and domain assumptions:
-`staircaseAdd k s (staircaseSub k s l) = l`. -/
+/-- On a list that dominates the staircase, adding the staircase undoes subtracting it. -/
 private lemma staircaseAdd_staircaseSub (k s : ℕ) {l : List ℕ} (h : DominatesStaircase k s l) :
     staircaseAdd k s (staircaseSub k s l) = l := by
   induction l with
@@ -85,9 +90,7 @@ private lemma staircaseAdd_staircaseSub (k s : ℕ) {l : List ℕ} (h : Dominate
     simp only [staircaseSub, staircaseAdd, length_staircaseSub, ih h.2, List.cons.injEq, and_true]
     omega
 
-/-- Identity under the stated parameter and domain assumptions:
-`(staircaseAdd k s l).sum = l.sum + (k
-* l.length.choose 2 + s * l.length)`. -/
+/-- Adding the staircase to a list of length `m` raises its sum by `k C(m, 2) + s m`. -/
 private lemma sum_staircaseAdd (k s : ℕ) (l : List ℕ) :
     (staircaseAdd k s l).sum = l.sum + (k * l.length.choose 2 + s * l.length) := by
   induction l with
@@ -97,24 +100,23 @@ private lemma sum_staircaseAdd (k s : ℕ) (l : List ℕ) :
       Nat.choose_one_right]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `(staircaseSub k s l).sum + (k *
-l.length.choose 2 + s * l.length) = l.sum`. -/
+/-- Subtracting the staircase from a dominating list of length `m` lowers its sum by
+`k C(m, 2) + s m`. -/
 private lemma sum_staircaseSub_add (k s : ℕ) {l : List ℕ} (h : DominatesStaircase k s l) :
     (staircaseSub k s l).sum + (k * l.length.choose 2 + s * l.length) = l.sum := by
   have := sum_staircaseAdd k s (staircaseSub k s l)
   rw [staircaseAdd_staircaseSub k s h, length_staircaseSub] at this
   exact this.symm
 
-/-- The stated relation follows from the given hypotheses:
-`DominatesStaircase k s (staircaseAdd k s l)`.
--/
+/-- A list with the staircase added dominates the staircase. -/
 private lemma dominatesStaircase_staircaseAdd (k s : ℕ) (l : List ℕ) : DominatesStaircase k s
     (staircaseAdd k s l) := by
   induction l with
   | nil => trivial
   | cons a t ih => exact ⟨by simp, ih⟩
 
-/-- The stated relation follows from the given hypotheses: `DominatesStaircase k s l`. -/
+/-- A list whose consecutive entries drop by at least `k` and whose entries are at least `s`
+dominates the staircase. -/
 private lemma dominatesStaircase_of_isChain (k s : ℕ) {l : List ℕ}
     (hc : l.IsChain (fun a b => b + k ≤ a))
     (hs : ∀ x ∈ l, s ≤ x) : DominatesStaircase k s l := by
@@ -143,8 +145,8 @@ private lemma isChain_staircaseSub (k s : ℕ) {l : List ℕ} (hc : l.IsChain (f
       have : k * (t'.length + 1) = k * t'.length + k := by ring
       omega
 
-/-- Estimate under the stated parameter and domain assumptions:
-`(staircaseAdd k s l).IsChain (fun a b => b + k ≤ a)`. -/
+/-- Adding the staircase to a weakly decreasing list gives a list whose consecutive entries drop by
+at least `k`. -/
 private lemma isChain_staircaseAdd (k s : ℕ) {l : List ℕ} (hc : l.IsChain (fun a b => b ≤ a)) :
     (staircaseAdd k s l).IsChain (fun a b => b + k ≤ a) := by
   induction l with
@@ -158,8 +160,8 @@ private lemma isChain_staircaseAdd (k s : ℕ) {l : List ℕ} (hc : l.IsChain (f
       have : k * (t'.length + 1) = k * t'.length + k := by ring
       omega
 
-/-- Estimate under the stated parameter and domain assumptions: `l.Pairwise (fun a b => b + k ≤
-a)`. -/
+/-- A weakly decreasing list whose distinct-position entries differ by at least `k` has every later
+entry at least `k` below every earlier one. -/
 private lemma pairwise_add_le_of_parts_differ (k : ℕ) {l : List ℕ} (hsort : l.Pairwise (· ≥ ·))
     (h : ∀ a ∈ l, ∀ b ∈ l.erase a, a + k ≤ b ∨ b + k ≤ a) :
     l.Pairwise (fun a b => b + k ≤ a) := by
@@ -174,8 +176,8 @@ private lemma pairwise_add_le_of_parts_differ (k : ℕ) {l : List ℕ} (hsort : 
     · exact h a (List.mem_cons_of_mem c ha) b
         (((List.sublist_cons_self c t).erase a).subset hb)
 
-/-- Estimate under the stated parameter and domain assumptions: `∀ a ∈ l, ∀ b ∈ l.erase a, a + k ≤
-b ∨ b + k ≤ a`. -/
+/-- If every later entry is at least `k` below every earlier one, entries at distinct positions
+differ by at least `k`. -/
 private lemma parts_differ_of_pairwise_add_le (k : ℕ) {l : List ℕ}
     (h : l.Pairwise (fun a b => b + k ≤ a)) :
     ∀ a ∈ l, ∀ b ∈ l.erase a, a + k ≤ b ∨ b + k ≤ a := by
@@ -197,8 +199,7 @@ private lemma parts_differ_of_pairwise_add_le (k : ℕ) {l : List ℕ}
       · exact Or.inl (h.1 a ha')
       · exact ih h.2 a ha' b hb
 
-/-- Estimate under the stated parameter and domain assumptions: `L.filter (fun x => 0 < x) ++
-List.replicate (L.length - (L.filter (fun x => 0 < x)).length) 0 = L`. -/
+/-- A weakly decreasing list of naturals is its positive entries followed by zeros. -/
 private lemma filter_pos_append_replicate_zero {L : List ℕ} (hL : L.Pairwise (· ≥ ·)) :
     L.filter (fun x => 0 < x) ++
       List.replicate (L.length - (L.filter (fun x => 0 < x)).length) 0 = L := by
@@ -219,8 +220,7 @@ private lemma filter_pos_append_replicate_zero {L : List ℕ} (hL : L.Pairwise (
       rw [hf, List.nil_append, List.length_nil, Nat.sub_zero]
       exact (List.eq_replicate_iff.mpr ⟨rfl, h0⟩).symm
 
-/-- Estimate under the stated parameter and domain assumptions: `(L.filter (fun x => 0 < x)).sum =
-L.sum`. -/
+/-- Removing zeros does not change the sum of a list of naturals. -/
 private lemma sum_filter_pos (L : List ℕ) : (L.filter (fun x => 0 < x)).sum = L.sum := by
   induction L with
   | nil => rfl
@@ -233,32 +233,29 @@ private lemma sum_filter_pos (L : List ℕ) : (L.filter (fun x => 0 < x)).sum = 
 @[expose]
 def partsSortDesc {n : ℕ} (p : n.Partition) : List ℕ := p.parts.sort (· ≥ ·)
 
-/-- The stated relation follows from the given hypotheses: `(partsSortDesc p).Pairwise (· ≥ ·)`. -/
+/-- The parts of a partition sorted in decreasing order form a weakly decreasing list. -/
 private lemma pairwise_partsSortDesc {n : ℕ} (p : n.Partition) :
     (partsSortDesc p).Pairwise (· ≥ ·) :=
   Multiset.pairwise_sort _ _
 
-/-- Identity under the stated parameter and domain assumptions: `(↑(partsSortDesc p) : Multiset ℕ)
-= p.parts`. -/
+/-- The parts of a partition sorted in decreasing order give back the multiset of parts. -/
 private lemma coe_partsSortDesc {n : ℕ} (p : n.Partition) :
     (↑(partsSortDesc p) : Multiset ℕ) = p.parts :=
   Multiset.sort_eq _ _
 
-/-- Identity under the stated parameter and domain assumptions: `(↑L : Multiset ℕ).sort (· ≥ ·) =
-L`. -/
+/-- Sorting a weakly decreasing list in decreasing order gives the list back. -/
 private lemma sort_coe_of_pairwise_ge {L : List ℕ} (hL : L.Pairwise (· ≥ ·)) :
     (↑L : Multiset ℕ).sort (· ≥ ·) = L := by
   rw [Multiset.coe_sort]; exact List.mergeSort_eq_self _ hL
 
-/-- Estimate under the stated parameter and domain assumptions: `l.Pairwise (fun a b => b + k ≤
-a)`. -/
+/-- For the relation "at least `k` below", a chain is pairwise. -/
 private lemma pairwise_add_le_of_isChain (k : ℕ) {l : List ℕ}
     (h : l.IsChain (fun a b => b + k ≤ a)) : l.Pairwise (fun a b => b + k ≤ a) := by
   have : Trans (fun a b : ℕ => b + k ≤ a) (fun a b : ℕ => b + k ≤ a)
       (fun a b : ℕ => b + k ≤ a) := ⟨fun h1 h2 => by omega⟩
   exact h.pairwise
 
-/-- Estimate under the stated parameter and domain assumptions: `s ≤ x`. -/
+/-- Every entry of a list with the staircase added is at least `s`. -/
 private lemma le_of_mem_staircaseAdd (k s : ℕ) {L : List ℕ} {x : ℕ}
     (hx : x ∈ staircaseAdd k s L) : s ≤ x := by
   induction L with
@@ -396,7 +393,7 @@ theorem card_partsDiffer_ge_eq_sum (k s n : ℕ) (hs : 1 ≤ s) :
       ∑ m ∈ range (n + 1) with k * m.choose 2 + s * m ≤ n,
         partitionCountAtMostParts m (n - (k * m.choose 2 + s * m)) := by
   rw [card_eq_sum_card_fiberwise (f := fun p : n.Partition => p.parts.card) (t := range (n + 1))
-    (fun p _ => by simpa [Nat.lt_succ_iff] using card_parts_le p), sum_filter]
+    (fun p _ => by simpa [Nat.lt_succ_iff] using p.card_parts_le), sum_filter]
   refine sum_congr rfl fun m _ => ?_
   rw [filter_filter]
   split_ifs with h

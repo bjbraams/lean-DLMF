@@ -9,11 +9,6 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Connected.PathConnected
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Analysis.Convex.PathConnected
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
 
 /-!
 # Path connectivity of slit discs

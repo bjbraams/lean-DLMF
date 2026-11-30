@@ -6,23 +6,22 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
 # Turán's strict sine-transform positivity criterion
 
 Andrews, Askey and Roy, *Special Functions*, Theorem 7.5.1,
-pp. 383–385, synopsis AAR-7.4.1–7.6.4. The hypothesis is an actual
+pp. 383–385. The hypothesis is an actual
 absolutely summable infinite half-integer sine series.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace Real
 
 /-- A nonzero absolutely summable half-integer sine series that is nonnegative on the closed
 half-period has a strictly positive integrated integer-frequency sine series inside it.
-Andrews–Askey–Roy, Theorem 7.5.1, synopsis AAR-7.4.1–7.6.4. -/
+Andrews–Askey–Roy, Theorem 7.5.1. -/
 theorem tsum_sin_div_pos_of_tsum_half_shift_sin_nonneg {a : ℕ → ℝ}
     (ha : Summable (fun n => |a n|)) (hne : ∃ n, a n ≠ 0)
     (hpositive : ∀ φ ∈ Set.Icc (0 : ℝ) Real.pi,

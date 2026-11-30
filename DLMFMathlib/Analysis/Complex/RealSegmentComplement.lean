@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.Convex
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Complex.Convex
 
 /-!
 # Complements of closed real segments in the complex plane

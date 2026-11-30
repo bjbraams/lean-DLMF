@@ -6,7 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.SearsTransformation
-public import DLMF.QHypergeometric.BasicSummations.RogersFine
+import DLMF.QSeries.QExponential
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Nonterminating limits of Sears' finite transformation
@@ -30,11 +34,20 @@ open SearsTransformation
 @[expose]
 def movingParameter (z q : ℂ) (N : ℕ) : ℂ := q * q⁻¹ ^ N / z
 
+/-- The defining formula of `movingParameter`. -/
+theorem movingParameter_def (z q : ℂ) (N : ℕ) :
+    movingParameter z q N = q * q⁻¹ ^ N / z := rfl
+
 /-- The ratio of the two moving shifted factorials in the terminating Sears sum. -/
 @[expose]
 def ratio (z q : ℂ) (N k : ℕ) : ℂ :=
   if k ≤ N then z ^ k * qPochhammer (q ^ (N + 1 - k)) q k /
     qPochhammer (z * q ^ (N - k)) q k else 0
+
+/-- The defining formula of `ratio`. -/
+theorem ratio_def (z q : ℂ) (N k : ℕ) :
+    ratio z q N k = if k ≤ N then z ^ k * qPochhammer (q ^ (N + 1 - k)) q k /
+        qPochhammer (z * q ^ (N - k)) q k else 0 := rfl
 
 /-- Reversal gives the normalized moving-parameter ratio on its finite support. -/
 lemma ratio_eq {z q : ℂ} (hz0 : z ≠ 0) (hq0 : q ≠ 0) {N k : ℕ} (hk : k ≤ N) :
@@ -144,6 +157,11 @@ lemma tendsto_ratio {z q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) :
 def coefficient (a b c d e q : ℂ) (k : ℕ) : ℂ :=
   qPochhammer a q k * qPochhammer b q k * qPochhammer c q k /
     (qPochhammer d q k * qPochhammer e q k * qPochhammer q q k)
+
+/-- The defining formula of `coefficient`. -/
+theorem coefficient_def (a b c d e q : ℂ) (k : ℕ) :
+    coefficient a b c d e q k = qPochhammer a q k * qPochhammer b q k * qPochhammer c q k /
+        (qPochhammer d q k * qPochhammer e q k * qPochhammer q q k) := rfl
 
 /-- The three-phi-two series has no residual integer phase. -/
 lemma qPhi_eq_tsum (a b c d e q z : ℂ) :

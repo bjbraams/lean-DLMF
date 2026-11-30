@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.InceParity
+public import DLMF.Mathieu.Hill.Basic
+import DLMF.Mathieu.Basic.InceParity
 
 /-!
 # Mixed double orthogonality of paraboloidal wave functions

@@ -5,14 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.EllipticIntegrals.Basic.Symmetric
 import DLMF.EllipticIntegrals.LogarithmicExpansions
 import DLMFMathlib.Analysis.Integral.SquareRootPairRegularization
-public import DLMF.EllipticIntegrals.Symmetric
-public import Carlson.Elliptic.Asymptotic
-public import DLMF.EllipticIntegrals.SymmetricAddition
-public import DLMF.EllipticIntegrals.SymmetricSpecialCasesRD
-public import DLMF.EllipticIntegrals.SymmetricInequalities
-public import DLMF.EllipticIntegrals.SymmetricThirdKindParameterBounds
+import Carlson.Elliptic.Asymptotic
+import DLMF.EllipticIntegrals.SymmetricSpecialCasesRD
+import DLMF.EllipticIntegrals.SymmetricInequalities
+import DLMF.EllipticIntegrals.SymmetricAddition.ThirdKindAndDuplication
+import DLMF.EllipticIntegrals.LegendreSymmetricForms
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Asymptotic approximations of the symmetric elliptic integrals (DLMF §19.27)
@@ -23,9 +24,9 @@ arguments when some arguments are much smaller than the others, with relative or
 
 ## Main definitions
 
-* `ellAsymA`, `ellAsymB`, `ellAsymC`, `ellAsymF`, `ellAsymG`, `ellAsymH`: the means
+* `meanXY`, `meanYZ`, `meanXYZ`, `geometricMeanXYZ`, `geometricMeanXY`, `geometricMeanYZ`: the means
   `a, b, c, f, g, h` of DLMF 19.27.1.
-* `ellAsymPair`, `ellAsymTriple`: the approach sets for two or three small arguments.
+* `smallPair`, `smallTriple`: the approach sets for two or three small arguments.
 
 ## Main results
 
@@ -221,35 +222,35 @@ private lemma symmetricEllipticRF_duplication_sqrt {x y z : ℝ} (hx : 0 ≤ x)
 /-- DLMF 19.27.1: `a = (x + y)/2`. -/
 @[expose,
   dlmf 19.27.E1]
-def ellAsymA (x y : ℝ) : ℝ := (x + y) / 2
+def meanXY (x y : ℝ) : ℝ := (x + y) / 2
 
 /-- DLMF 19.27.1: `b = (y + z)/2`. -/
 @[expose,
   dlmf 19.27.E1]
-def ellAsymB (y z : ℝ) : ℝ := (y + z) / 2
+def meanYZ (y z : ℝ) : ℝ := (y + z) / 2
 
 /-- DLMF 19.27.1: `c = (x + y + z)/3`. -/
 @[expose,
   dlmf 19.27.E1]
-def ellAsymC (x y z : ℝ) : ℝ := (x + y + z) / 3
+def meanXYZ (x y z : ℝ) : ℝ := (x + y + z) / 3
 
 /-- DLMF 19.27.1: `g = (xy)^{1/2}`. -/
 @[expose,
   dlmf 19.27.E1]
-def ellAsymG (x y : ℝ) : ℝ := √(x * y)
+def geometricMeanXY (x y : ℝ) : ℝ := √(x * y)
 
 /-- DLMF 19.27.1: `h = (yz)^{1/2}`. -/
 @[expose,
   dlmf 19.27.E1]
-def ellAsymH (y z : ℝ) : ℝ := √(y * z)
+def geometricMeanYZ (y z : ℝ) : ℝ := √(y * z)
 
 /-- The approach set for two small nonnegative arguments, not both zero. -/
 @[expose]
-def ellAsymPair : Set (ℝ × ℝ) := {q | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q ≠ 0}
+def smallPair : Set (ℝ × ℝ) := {q | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q ≠ 0}
 
 /-- The approach set for three small nonnegative arguments, at most one of them zero. -/
 @[expose]
-def ellAsymTriple : Set (ℝ × ℝ × ℝ) :=
+def smallTriple : Set (ℝ × ℝ × ℝ) :=
   {q | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ 0 ≤ q.2.2 ∧
     (q.1 = 0 → q.2.1 ≠ 0 ∧ q.2.2 ≠ 0) ∧ (q.2.1 = 0 → q.2.2 ≠ 0)}
 
@@ -260,8 +261,8 @@ fixed `y, z > 0`, as `x → 0+`. -/
 @[dlmf 19.27.E3]
 theorem symmetricEllipticRF_asymp_small_x {y z : ℝ} (hy : 0 < y) (hz : 0 < z) :
     (fun x : ℝ => symmetricEllipticRF x y z - symmetricEllipticRF 0 y z +
-        ((√(x / ellAsymH y z) / √(ellAsymH y z) : ℝ) : ℂ)) =O[𝓝[≥] 0]
-      (fun x : ℝ => ((x / ellAsymH y z / √(ellAsymH y z) : ℝ) : ℂ)) := by
+        ((√(x / geometricMeanYZ y z) / √(geometricMeanYZ y z) : ℝ) : ℂ)) =O[𝓝[≥] 0]
+      (fun x : ℝ => ((x / geometricMeanYZ y z / √(geometricMeanYZ y z) : ℝ) : ℂ)) := by
   let r := √y * √z
   let k := √y + √z
   let l : ℂ → ℂ := fun t => (r : ℂ) + (k : ℂ) * t
@@ -324,21 +325,21 @@ theorem symmetricEllipticRF_asymp_small_x {y z : ℝ} (hy : 0 < y) (hz : 0 < z) 
   have he0 : F 0 = symmetricEllipticRF 0 y z := by simpa using hF 0 le_rfl
   have he : (fun x : ℝ => F (√x : ℂ) - F 0 - (-((√(y*z))⁻¹ : ℂ)) * (√x : ℂ))
       =ᶠ[𝓝[≥] 0] fun x : ℝ => symmetricEllipticRF x y z - symmetricEllipticRF 0 y z +
-        ((√(x / ellAsymH y z) / √(ellAsymH y z) : ℝ) : ℂ) := by
+        ((√(x / geometricMeanYZ y z) / √(geometricMeanYZ y z) : ℝ) : ℂ) := by
     filter_upwards [self_mem_nhdsWithin] with x hx
     rw [hF x hx, he0]
-    have hh : 0 < ellAsymH y z := by dsimp only [ellAsymH]; positivity
-    have hcor : √(x / ellAsymH y z) / √(ellAsymH y z) = √x / ellAsymH y z := by
+    have hh : 0 < geometricMeanYZ y z := by dsimp only [geometricMeanYZ]; positivity
+    have hcor : √(x / geometricMeanYZ y z) / √(geometricMeanYZ y z) = √x / geometricMeanYZ y z := by
       rw [Real.sqrt_div hx, div_div, ← pow_two, Real.sq_sqrt hh.le]
     rw [hcor]
-    simp only [ellAsymH, ofReal_div]
+    simp only [geometricMeanYZ, ofReal_div]
     ring
   refine (HH.congr' he Filter.EventuallyEq.rfl).trans ?_
-  apply IsBigO.of_bound (√(ellAsymH y z) * ellAsymH y z)
+  apply IsBigO.of_bound (√(geometricMeanYZ y z) * geometricMeanYZ y z)
   filter_upwards [self_mem_nhdsWithin] with x hx
   dsimp only [Function.comp_apply]
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-  have hh : 0 < ellAsymH y z := by dsimp only [ellAsymH]; positivity
+  have hh : 0 < geometricMeanYZ y z := by dsimp only [geometricMeanYZ]; positivity
   have hhS := Real.sqrt_pos.mpr hh
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt hx,
     Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (div_nonneg (div_nonneg hx hh.le) hhS.le)]
@@ -351,7 +352,8 @@ asymptotic equivalence (weaker than DLMF's relative `O(a/z)`). -/
 @[dlmf 19.27.E2]
 theorem symmetricEllipticRF_isEquivalent_atTop {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     IsEquivalent atTop (fun z : ℝ => symmetricEllipticRF x y z)
-      (fun z : ℝ => ((Real.log (8 * z / (ellAsymA x y + ellAsymG x y)) / (2 * √z) : ℝ) : ℂ)) := by
+      (fun z : ℝ =>
+        ((Real.log (8 * z / (meanXY x y + geometricMeanXY x y)) / (2 * √z) : ℝ) : ℂ)) := by
   have H := Carlson.isEquivalent_carlsonRF_atTop hx hy
   have hl : (fun z : ℝ => Carlson.carlsonRF x y z) =ᶠ[atTop] fun z : ℝ =>
       symmetricEllipticRF x y z := by
@@ -359,14 +361,15 @@ theorem symmetricEllipticRF_isEquivalent_atTop {x y : ℝ} (hx : 0 < x) (hy : 0 
     rw [symmetricEllipticRF_eq_carlsonRF (ofReal_mem_slitPlane.mpr hx) (ofReal_mem_slitPlane.mpr hy)
       (ofReal_mem_slitPlane.mpr hz)]
   have hr : (fun z : ℝ => ((Real.log (4 * √z / (√x + √y)) / √z : ℝ) : ℂ)) =ᶠ[atTop]
-      fun z : ℝ => ((Real.log (8 * z / (ellAsymA x y + ellAsymG x y)) / (2 * √z) : ℝ) : ℂ) := by
+      fun z : ℝ =>
+        ((Real.log (8 * z / (meanXY x y + geometricMeanXY x y)) / (2 * √z) : ℝ) : ℂ) := by
     filter_upwards [eventually_gt_atTop 0] with z hz
     have hsx := Real.sqrt_pos.mpr hx
     have hsy := Real.sqrt_pos.mpr hy
     have hsz := Real.sqrt_pos.mpr hz
     have hsum : 0 < √x + √y := by positivity
-    have e : 8 * z / (ellAsymA x y + ellAsymG x y) = (4 * √z / (√x + √y)) ^ 2 := by
-      simp only [ellAsymA, ellAsymG]
+    have e : 8 * z / (meanXY x y + geometricMeanXY x y) = (4 * √z / (√x + √y)) ^ 2 := by
+      simp only [meanXY, geometricMeanXY]
       rw [Real.sqrt_mul hx.le, div_pow, mul_pow, Real.sq_sqrt hz.le]
       have : (√x + √y) ^ 2 = x + y + 2 * (√x * √y) := by
         rw [add_sq, Real.sq_sqrt hx.le, Real.sq_sqrt hy.le]; ring
@@ -418,7 +421,7 @@ theorem symmetricEllipticRF_zero_isEquivalent {z : ℝ} (hz : 0 < z) :
 @[dlmf 19.27.E5]
 theorem symmetricEllipticRG_asymp_small_x {y z : ℝ} (hy : 0 < y) (hz : 0 < z) :
     (fun x : ℝ => symmetricEllipticRG x y z - symmetricEllipticRG 0 y z) =O[𝓝[≥] 0]
-      (fun x : ℝ => ((√x * √(x / ellAsymH y z) : ℝ) : ℂ)) := by
+      (fun x : ℝ => ((√x * √(x / geometricMeanYZ y z) : ℝ) : ℂ)) := by
   let r := √y * √z
   let k := √y + √z
   let l : ℂ → ℂ := fun t => (r : ℂ) + (k : ℂ) * t
@@ -539,9 +542,9 @@ theorem symmetricEllipticRG_asymp_small_x {y z : ℝ} (hy : 0 < y) (hz : 0 < z) 
     filter_upwards [self_mem_nhdsWithin] with x hx
     rw [hF x hx, h0]; ring
   refine (HH.congr' he Filter.EventuallyEq.rfl).trans ?_
-  apply IsBigO.of_bound (√(ellAsymH y z))
+  apply IsBigO.of_bound (√(geometricMeanYZ y z))
   filter_upwards [self_mem_nhdsWithin] with x hx
-  have hh : 0 < ellAsymH y z := by dsimp only [ellAsymH]; positivity
+  have hh : 0 < geometricMeanYZ y z := by dsimp only [geometricMeanYZ]; positivity
   have hhS := Real.sqrt_pos.mpr hh
   dsimp only [Function.comp_apply]
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), Complex.norm_real, Real.norm_eq_abs,
@@ -621,7 +624,7 @@ theorem symmetricEllipticRD_asymp_small_z {x y : ℝ} (hx : 0 < x) (hy : 0 < y) 
     (fun z : ℝ => symmetricEllipticRD x y z -
         (((3 / √(x * y * z) : ℝ) : ℂ) - 6 / (x * y : ℝ) * symmetricEllipticRG x y 0)) =O[𝓝[>] 0]
       (fun z : ℝ => 6 / (x * y : ℝ) * symmetricEllipticRG x y 0 *
-          ((√(z / ellAsymG x y) : ℝ) : ℂ)) := by
+          ((√(z / geometricMeanXY x y) : ℝ) : ℂ)) := by
   let r : ℝ := √x * √y
   let k : ℝ := √x + √y
   let l : ℂ → ℂ := fun t => (r : ℂ) + (k : ℂ) * t
@@ -766,8 +769,9 @@ theorem symmetricEllipticRD_asymp_small_z {x y : ℝ} (hx : 0 < x) (hy : 0 < y) 
     exact lt_irrefl _ hpos
   have hc : (6 : ℂ) / (x * y : ℝ) * symmetricEllipticRG x y 0 ≠ 0 :=
     mul_ne_zero (div_ne_zero (by norm_num) (ofReal_ne_zero.mpr (mul_pos hx hy).ne')) hg
-  have hG : 0 < ellAsymG x y := by dsimp [ellAsymG]; positivity
-  apply IsBigO.of_bound ((√(ellAsymG x y)) * ‖(6 : ℂ) / (x * y : ℝ) * symmetricEllipticRG x y 0‖⁻¹)
+  have hG : 0 < geometricMeanXY x y := by dsimp [geometricMeanXY]; positivity
+  apply IsBigO.of_bound
+    ((√(geometricMeanXY x y)) * ‖(6 : ℂ) / (x * y : ℝ) * symmetricEllipticRG x y 0‖⁻¹)
   filter_upwards [self_mem_nhdsWithin] with z hz
   simp only [Function.comp_def, sub_zero, norm_mul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (Real.sqrt_nonneg _)]
@@ -782,8 +786,9 @@ fixed `y, z > 0`, as `x → 0+`. -/
 @[dlmf 19.27.E10]
 theorem symmetricEllipticRD_asymp_small_x {y z : ℝ} (hy : 0 < y) (hz : 0 < z) :
     (fun x : ℝ => symmetricEllipticRD x y z - symmetricEllipticRD 0 y z +
-        ((3 * √x / (ellAsymH y z * z) : ℝ) : ℂ)) =O[𝓝[≥] 0]
-      (fun x : ℝ => ((3 * √x / (ellAsymH y z * z) * √(x / ellAsymH y z) : ℝ) : ℂ)) := by
+        ((3 * √x / (geometricMeanYZ y z * z) : ℝ) : ℂ)) =O[𝓝[≥] 0]
+      (fun x : ℝ =>
+        ((3 * √x / (geometricMeanYZ y z * z) * √(x / geometricMeanYZ y z) : ℝ) : ℂ)) := by
   let r := √y * √z
   let k := √y + √z
   let l : ℂ → ℂ := fun t => (r : ℂ) + (k : ℂ) * t
@@ -900,19 +905,19 @@ theorem symmetricEllipticRD_asymp_small_x {y z : ℝ} (hy : 0 < y) (hz : 0 < z) 
   have h0 : F 0 = symmetricEllipticRD 0 y z := by simpa using hF 0 le_rfl
   have he : (fun x : ℝ => F (√x : ℂ) - F 0 - (-(3 / ((r : ℂ) * z))) * (√x : ℂ)) =ᶠ[𝓝[≥] 0]
       fun x : ℝ => symmetricEllipticRD x y z - symmetricEllipticRD 0 y z +
-          ((3 * √x / (ellAsymH y z * z) : ℝ) : ℂ) := by
+          ((3 * √x / (geometricMeanYZ y z * z) : ℝ) : ℂ) := by
     filter_upwards [self_mem_nhdsWithin] with x hx
     rw [hF x hx, h0]
-    simp only [ellAsymH, Real.sqrt_mul hy.le, ofReal_div, ofReal_mul, ofReal_ofNat]
+    simp only [geometricMeanYZ, Real.sqrt_mul hy.le, ofReal_div, ofReal_mul, ofReal_ofNat]
     dsimp only [r]
     push_cast
     ring
   refine (HH.congr' he Filter.EventuallyEq.rfl).trans ?_
-  have hh : 0 < ellAsymH y z := by dsimp only [ellAsymH]; positivity
-  have hC : 0 < 3 / (ellAsymH y z * z * √(ellAsymH y z)) := by positivity
+  have hh : 0 < geometricMeanYZ y z := by dsimp only [geometricMeanYZ]; positivity
+  have hC : 0 < 3 / (geometricMeanYZ y z * z * √(geometricMeanYZ y z)) := by positivity
   have HId : (fun x : ℝ => ‖(√x : ℂ)‖ ^ 2) =O[𝓝[≥] 0]
-      fun x : ℝ => ((3 * √x / (ellAsymH y z * z) * √(x / ellAsymH y z) : ℝ) : ℂ) := by
-    apply IsBigO.of_bound ((3 / (ellAsymH y z * z * √(ellAsymH y z)))⁻¹)
+      fun x : ℝ => ((3 * √x / (geometricMeanYZ y z * z) * √(x / geometricMeanYZ y z) : ℝ) : ℂ) := by
+    apply IsBigO.of_bound ((3 / (geometricMeanYZ y z * z * √(geometricMeanYZ y z)))⁻¹)
     filter_upwards [self_mem_nhdsWithin] with x hx
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt hx,

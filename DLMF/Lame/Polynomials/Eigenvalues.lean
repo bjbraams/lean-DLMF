@@ -5,9 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.JacobiElliptic.SpecialValues
-public import DLMF.Lame.Eigenvalues
-public import DLMF.Lame.Polynomials.DifferentialEquation
+public import DLMF.Lame.Polynomials.Basic
+public import DLMF.Lame.Basic.SpectralData
+import DLMF.Lame.Eigenvalues
+import DLMF.Lame.Existence
+import DLMF.Lame.Polynomials.DifferentialEquation.GreenIdentities
+import DLMF.Lame.Polynomials.DifferentialEquation.PolynomialOperator
+import DLMF.Lame.Polynomials.Basis
+import DLMFMathlib.Analysis.ODE.SturmOscillation
+import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+import DLMF.JacobiElliptic.SpecialValues.RealBridges
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.Elliptic.Basic.Jacobi
 
 /-!
 # Lamé polynomials as Lamé eigenfunctions: eigenvalues (DLMF 29.15.7 and analogues)

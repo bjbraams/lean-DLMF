@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.SymmetricSecondKindAsymptotics
-public import DLMFMathlib.Analysis.Integral.QuadraticSquareRootSubstitution
+public import DLMF.EllipticIntegrals.SymmetricAsymptotics
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import DLMF.EllipticIntegrals.SymmetricSecondKindAsymptotics
+import DLMFMathlib.Analysis.Integral.QuadraticSquareRootSubstitution
+import DLMF.EllipticIntegrals.SpecialCases.ThirdKindAndPrincipalValues
+import DLMF.EllipticIntegrals.SymmetricPrincipalValue
+import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Large-first-node asymptotics of the third symmetric elliptic integral
@@ -31,14 +37,14 @@ namespace SymmetricLargeNodeEndpoint
 
 /-- The pair-root integral is an elementary quadratic tail of `R_C`. -/
 theorem symmetricEllipticRC_eq_pair_root_integral {y z p : ℝ} (hy : 0 ≤ y) (hz : 0 ≤ z)
-    (hp : 0 < p) (ha : 0 < ellAsymB y z) :
+    (hp : 0 < p) (ha : 0 < meanYZ y z) :
     IntegrableOn (fun t : ℝ => 1 / (√(t + y) * √(t + z) * (t + p))) (Ioi 0) ∧
-      symmetricEllipticRC ((ellAsymH y z + p) ^ 2 : ℝ)
-          (2 * (ellAsymB y z + ellAsymH y z) * p : ℝ) =
+      symmetricEllipticRC ((geometricMeanYZ y z + p) ^ 2 : ℝ)
+          (2 * (meanYZ y z + geometricMeanYZ y z) * p : ℝ) =
         (1 / 2 : ℂ) * ((∫ t in Ioi (0 : ℝ),
           1 / (√(t + y) * √(t + z) * (t + p)) : ℝ) : ℂ) := by
-  let h : ℝ := ellAsymH y z
-  let b : ℝ := ellAsymB y z
+  let h : ℝ := geometricMeanYZ y z
+  let b : ℝ := meanYZ y z
   let X : ℝ := (h + p) ^ 2
   let Y : ℝ := 2 * (b + h) * p
   let φ : ℝ → ℝ := QuadraticSquareRoot.substitution y z p
@@ -63,7 +69,7 @@ theorem symmetricEllipticRC_eq_pair_root_integral {y z p : ℝ} (hy : 0 ≤ y) (
     have H := QuadraticSquareRoot.jacobian_div_quadratic hy hz ht0 htp.ne'
     rw [Real.sqrt_mul hty.le] at H
     have HC := congrArg (fun v : ℝ => (v : ℂ)) H
-    dsimp only [G, φ, X, Y, h, b, ellAsymH, ellAsymB]
+    dsimp only [G, φ, X, Y, h, b, geometricMeanYZ, meanYZ]
     simp only [Complex.real_smul]
     push_cast at HC ⊢
     simp only [div_eq_mul_inv, mul_inv] at HC ⊢
@@ -98,7 +104,7 @@ theorem root_product_inv_eq_ofReal {x y z t : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
 
 /-- Real integral representations on the nonnegative two-node domain. -/
 theorem real_kernel_representations {x y z p : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
-    (hz : 0 ≤ z) (ha : 0 < ellAsymB y z) (hp : 0 < p) :
+    (hz : 0 ≤ z) (ha : 0 < meanYZ y z) (hp : 0 < p) :
     IntegrableOn (fun t : ℝ => 1 / (√(t + x) * √(t + y) * √(t + z))) (Ioi 0) ∧
     IntegrableOn (fun t : ℝ => 1 / (√(t + x) * √(t + y) * √(t + z) * (t + p)))
       (Ioi 0) ∧
@@ -107,7 +113,7 @@ theorem real_kernel_representations {x y z p : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
     symmetricEllipticRJ x y z p = (3 / 2 : ℂ) * ((∫ t in Ioi (0 : ℝ),
       1 / (√(t + x) * √(t + y) * √(t + z) * (t + p)) : ℝ) : ℂ) := by
   have hyz : y = 0 → z ≠ 0 := by
-    intro h h'; dsimp only [ellAsymB] at ha; rw [h, h'] at ha; norm_num at ha
+    intro h h'; dsimp only [meanYZ] at ha; rw [h, h'] at ha; norm_num at ha
   obtain ⟨hF, hJ⟩ := integrableOn_carlsonRootProduct_inv_of_nonneg hx hy hz hyz hp
   have heF (t : ℝ) (ht : t ∈ Ioi (0 : ℝ)) := root_product_inv_eq_ofReal hx hy hz ht
   have heJ (t : ℝ) (ht : t ∈ Ioi (0 : ℝ)) :
@@ -137,10 +143,10 @@ theorem real_kernel_representations {x y z p : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
 
 /-- The exact quadratic-tail approximation has a first-kind remainder bound uniform in `p`. -/
 theorem norm_symmetricEllipticRJ_sub_quadratic_tail_le {x y z p : ℝ}
-    (hx : 0 < x) (hy : 0 ≤ y) (hz : 0 ≤ z) (hp : 0 < p) (ha : 0 < ellAsymB y z) :
+    (hx : 0 < x) (hy : 0 ≤ y) (hz : 0 ≤ z) (hp : 0 < p) (ha : 0 < meanYZ y z) :
     ‖symmetricEllipticRJ x y z p - 3 / (√x : ℝ) *
-      symmetricEllipticRC ((ellAsymH y z + p) ^ 2 : ℝ)
-        (2 * (ellAsymB y z + ellAsymH y z) * p : ℝ)‖ ≤
+      symmetricEllipticRC ((geometricMeanYZ y z + p) ^ 2 : ℝ)
+        (2 * (meanYZ y z + geometricMeanYZ y z) * p : ℝ)‖ ≤
       (3 / x) * ‖symmetricEllipticRF x y z‖ := by
   obtain ⟨hF, hJ, hRF, hRJ⟩ := real_kernel_representations hx hy hz ha hp
   obtain ⟨hW, hRC⟩ := symmetricEllipticRC_eq_pair_root_integral hy hz hp ha
@@ -170,8 +176,8 @@ theorem norm_symmetricEllipticRJ_sub_quadratic_tail_le {x y z p : ℝ}
       nlinarith [Real.sq_sqrt hx.le, Real.sq_sqrt (show 0 ≤ t + x by linarith),
         mul_nonneg (sub_nonneg.mpr hle) (show 0 ≤ √x * √(t + x) by positivity)]
   have he : symmetricEllipticRJ x y z p - 3 / (√x : ℝ) *
-      symmetricEllipticRC ((ellAsymH y z + p) ^ 2 : ℝ)
-        (2 * (ellAsymB y z + ellAsymH y z) * p : ℝ) =
+      symmetricEllipticRC ((geometricMeanYZ y z + p) ^ 2 : ℝ)
+        (2 * (meanYZ y z + geometricMeanYZ y z) * p : ℝ) =
       -(3 / 2 : ℂ) * ((∫ t in Ioi (0 : ℝ), w t / √x - j t : ℝ) : ℂ) := by
     rw [hRJ, hRC, integral_sub (hW.div_const _) hJ, integral_div]
     push_cast
@@ -200,7 +206,7 @@ open SymmetricLogarithmicEndpoint
 theorem tendsto_pair_of_triple :
     Tendsto (fun q : ℝ × ℝ × ℝ => (q.1, q.2.1))
       (𝓝[{q | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ (q.1, q.2.1) ≠ 0 ∧ 0 < q.2.2}] 0)
-      (𝓝[ellAsymPair] 0) := by
+      (𝓝[smallPair] 0) := by
   apply tendsto_nhdsWithin_iff.mpr
   constructor
   · have H : Continuous (fun q : ℝ × ℝ × ℝ => (q.1, q.2.1)) := by fun_prop
@@ -210,20 +216,20 @@ theorem tendsto_pair_of_triple :
 
 /-- Adding the geometric mean does not change the logarithmic endpoint scale. -/
 theorem log_mean_isBigO_log_mean_add_geom {x : ℝ} (hx : 0 < x) :
-    (fun q : ℝ × ℝ => (Real.log (x / ellAsymB q.1 q.2) : ℂ)) =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => (Real.log (x / (ellAsymB q.1 q.2 + ellAsymH q.1 q.2)) : ℂ)) := by
+    (fun q : ℝ × ℝ => (Real.log (x / meanYZ q.1 q.2) : ℂ)) =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => (Real.log (x / (meanYZ q.1 q.2 + geometricMeanYZ q.1 q.2)) : ℂ)) := by
   refine isBigO_iff.mpr ⟨2, ?_⟩
   filter_upwards [self_mem_nhdsWithin,
     tendsto_arithmeticMean_zero.eventually (eventually_lt_nhds (by linarith : 0 < x / 4))]
     with q hq hsmall
-  let b := ellAsymB q.1 q.2
-  let h := ellAsymH q.1 q.2
+  let b := meanYZ q.1 q.2
+  let h := geometricMeanYZ q.1 q.2
   have hb : 0 < b := arithmeticMean_pos_of_mem hq
   have hh : 0 ≤ h := Real.sqrt_nonneg _
   have hhb : h ≤ b := by
     have H := (comparisonParameter_bounds hq.1 hq.2.1).2
-    dsimp only [comparisonParameter, ellAsymA, ellAsymG] at H
-    dsimp only [h, b, ellAsymB, ellAsymH]
+    dsimp only [comparisonParameter, meanXY, geometricMeanXY] at H
+    dsimp only [h, b, meanYZ, geometricMeanYZ]
     linarith
   change b < x / 4 at hsmall
   have hbh : 0 < b + h := by positivity
@@ -247,42 +253,42 @@ theorem log_mean_isBigO_log_mean_add_geom {x : ℝ} (hx : 0 < x) :
 /-- The uniform third-kind remainder has logarithmic arithmetic-mean order. -/
 theorem symmetricEllipticRJ_remainder_isBigO_log_mean {x : ℝ} (hx : 0 < x) :
     (fun q : ℝ × ℝ × ℝ => symmetricEllipticRJ x q.1 q.2.1 q.2.2 -
-        3 / (√x : ℝ) * symmetricEllipticRC ((ellAsymH q.1 q.2.1 + q.2.2) ^ 2 : ℝ)
-          (2 * (ellAsymB q.1 q.2.1 + ellAsymH q.1 q.2.1) * q.2.2 : ℝ))
+        3 / (√x : ℝ) * symmetricEllipticRC ((geometricMeanYZ q.1 q.2.1 + q.2.2) ^ 2 : ℝ)
+          (2 * (meanYZ q.1 q.2.1 + geometricMeanYZ q.1 q.2.1) * q.2.2 : ℝ))
       =O[𝓝[{q | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ (q.1, q.2.1) ≠ 0 ∧ 0 < q.2.2}] 0]
-      (fun q : ℝ × ℝ × ℝ => (Real.log (x / ellAsymB q.1 q.2.1) : ℂ)) := by
+      (fun q : ℝ × ℝ × ℝ => (Real.log (x / meanYZ q.1 q.2.1) : ℂ)) := by
   have H := (SymmetricSecondKindEndpoint.symmetricEllipticRF_isBigO_log hx).comp_tendsto
     tendsto_pair_of_triple
   obtain ⟨C, hC⟩ := isBigO_iff.mp H
   refine isBigO_iff.mpr ⟨(3 / x) * C, ?_⟩
   filter_upwards [hC, self_mem_nhdsWithin] with q hq hdom
-  have ha : 0 < ellAsymB q.1 q.2.1 :=
+  have ha : 0 < meanYZ q.1 q.2.1 :=
     arithmeticMean_pos_of_mem ⟨hdom.1, hdom.2.1, hdom.2.2.1⟩
   calc _ ≤ (3 / x) * ‖symmetricEllipticRF x q.1 q.2.1‖ :=
       norm_symmetricEllipticRJ_sub_quadratic_tail_le hx hdom.1 hdom.2.1 hdom.2.2.2 ha
     _ = (3 / x) * ‖symmetricEllipticRF q.1 q.2.1 x‖ := by
       rw [← symmetricEllipticRF_comm_left (x : ℂ) (q.1 : ℂ) (q.2.1 : ℂ),
         ← symmetricEllipticRF_comm_right (q.1 : ℂ) (x : ℂ) (q.2.1 : ℂ)]
-    _ ≤ (3 / x) * (C * ‖(Real.log (x / ellAsymB q.1 q.2.1) : ℂ)‖) :=
+    _ ≤ (3 / x) * (C * ‖(Real.log (x / meanYZ q.1 q.2.1) : ℂ)‖) :=
       mul_le_mul_of_nonneg_left hq (by positivity)
     _ = _ := by ring
 
 /-- Setting the third-kind parameter to the repeated node makes the quadratic tail elementary. -/
 theorem quadratic_tail_repeated_node {x y z : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (hz : 0 < z) :
-    3 / (√x : ℝ) * symmetricEllipticRC ((ellAsymH y z + z) ^ 2 : ℝ)
-        (2 * (ellAsymB y z + ellAsymH y z) * z : ℝ) =
+    3 / (√x : ℝ) * symmetricEllipticRC ((geometricMeanYZ y z + z) ^ 2 : ℝ)
+        (2 * (meanYZ y z + geometricMeanYZ y z) * z : ℝ) =
       ((3 / (√(x * z) * (√y + √z)) : ℝ) : ℂ) := by
-  have hh : 0 ≤ ellAsymH y z := Real.sqrt_nonneg _
-  have hsum : 0 < ellAsymH y z + z := by positivity
-  have hargs : 2 * (ellAsymB y z + ellAsymH y z) * z = (ellAsymH y z + z) ^ 2 := by
-    dsimp only [ellAsymB, ellAsymH]
+  have hh : 0 ≤ geometricMeanYZ y z := Real.sqrt_nonneg _
+  have hsum : 0 < geometricMeanYZ y z + z := by positivity
+  have hargs : 2 * (meanYZ y z + geometricMeanYZ y z) * z = (geometricMeanYZ y z + z) ^ 2 := by
+    dsimp only [meanYZ, geometricMeanYZ]
     nlinarith [Real.sq_sqrt (mul_nonneg hy hz.le)]
-  have hRC := symmetricEllipticRC_special.1 ((ellAsymH y z + z) ^ 2 : ℝ)
+  have hRC := symmetricEllipticRC_special.1 ((geometricMeanYZ y z + z) ^ 2 : ℝ)
     (ofReal_mem_slitPlane.mpr (sq_pos_of_pos hsum))
   rw [cpow_neg, Carlson.ofReal_cpow_half (sq_nonneg _), Real.sqrt_sq hsum.le] at hRC
-  have hden : √(x * z) * (√y + √z) = √x * (ellAsymH y z + z) := by
+  have hden : √(x * z) * (√y + √z) = √x * (geometricMeanYZ y z + z) := by
     rw [Real.sqrt_mul hx.le]
-    dsimp only [ellAsymH]
+    dsimp only [geometricMeanYZ]
     rw [Real.sqrt_mul hy]
     calc _ = √x * (√y * √z + (√z) ^ 2) := by ring
       _ = _ := by rw [Real.sq_sqrt hz.le]
@@ -294,15 +300,15 @@ theorem quadratic_tail_repeated_node {x y z : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (
 /-- The relative second-kind error scale dominates the logarithmic absolute error scale. -/
 theorem repeated_node_error_scale_le {x y z : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (hz : 0 < z) :
     (1 / (x * √x)) ≤
-      3 / (√(x * z) * (√y + √z)) * (ellAsymB y z / x) := by
+      3 / (√(x * z) * (√y + √z)) * (meanYZ y z / x) := by
   have hu : 0 < √x := Real.sqrt_pos.mpr hx
   have hv : 0 < √z := Real.sqrt_pos.mpr hz
   have hw : 0 ≤ √y := Real.sqrt_nonneg _
-  have hmean : √y * √z ≤ ellAsymB y z := by
-    dsimp only [ellAsymB]
+  have hmean : √y * √z ≤ meanYZ y z := by
+    dsimp only [meanYZ]
     nlinarith [sq_nonneg (√y - √z), Real.sq_sqrt hy, Real.sq_sqrt hz.le]
-  have hden : √z * (√y + √z) ≤ 3 * ellAsymB y z := by
-    dsimp only [ellAsymB] at hmean ⊢
+  have hden : √z * (√y + √z) ≤ 3 * meanYZ y z := by
+    dsimp only [meanYZ] at hmean ⊢
     nlinarith [Real.sq_sqrt hz.le]
   rw [Real.sqrt_mul hx.le]
   rw [div_mul_div_comm]
@@ -321,9 +327,9 @@ theorem symmetricEllipticRD_asymp_large_x {x : ℝ} (hx : 0 < x) :
     (fun q : ℝ × ℝ => symmetricEllipticRD x q.1 q.2 -
         ((3 / (√(x * q.2) * (√q.1 + √q.2)) : ℝ) : ℂ)) =O[𝓝[{q | 0 ≤ q.1 ∧ 0 < q.2}] 0]
       (fun q : ℝ × ℝ => ((3 / (√(x * q.2) * (√q.1 + √q.2)) *
-        (ellAsymB q.1 q.2 / x * Real.log (x / ellAsymB q.1 q.2)) : ℝ) : ℂ)) := by
+        (meanYZ q.1 q.2 / x * Real.log (x / meanYZ q.1 q.2)) : ℝ) : ℂ)) := by
   have ht : Tendsto (fun q : ℝ × ℝ => q) (𝓝[{q | 0 ≤ q.1 ∧ 0 < q.2}] 0)
-      (𝓝[ellAsymPair] 0) := by
+      (𝓝[smallPair] 0) := by
     apply tendsto_nhdsWithin_iff.mpr
     refine ⟨tendsto_id.mono_left nhdsWithin_le_nhds, ?_⟩
     filter_upwards [self_mem_nhdsWithin] with q hq
@@ -338,10 +344,10 @@ theorem symmetricEllipticRD_asymp_large_x {x : ℝ} (hx : 0 < x) :
     with q hq hdom hsmall
   have hy := hdom.1
   have hz := hdom.2
-  have hb : 0 < ellAsymB q.1 q.2 := by dsimp only [ellAsymB]; positivity
-  change ellAsymB q.1 q.2 < x at hsmall
+  have hb : 0 < meanYZ q.1 q.2 := by dsimp only [meanYZ]; positivity
+  change meanYZ q.1 q.2 < x at hsmall
   have hu : 0 < √x := Real.sqrt_pos.mpr hx
-  have hlog : 0 ≤ Real.log (x / ellAsymB q.1 q.2) :=
+  have hlog : 0 ≤ Real.log (x / meanYZ q.1 q.2) :=
     Real.log_nonneg ((le_div_iff₀ hb).mpr (by linarith))
   have hE := norm_symmetricEllipticRJ_sub_quadratic_tail_le hx hdom.1 hdom.2.le hdom.2 hb
   rw [quadratic_tail_repeated_node hx hdom.1 hdom.2] at hE
@@ -352,20 +358,20 @@ theorem symmetricEllipticRD_asymp_large_x {x : ℝ} (hx : 0 < x) :
       ← symmetricEllipticRF_comm_right (q.1 : ℂ) (x : ℂ) (q.2 : ℂ)]
   rw [hperm] at hE
   have hRF : ‖symmetricEllipticRF q.1 q.2 x‖ ≤
-      C * Real.log (x / ellAsymB q.1 q.2) := by
+      C * Real.log (x / meanYZ q.1 q.2) := by
     change ‖symmetricEllipticRF q.1 q.2 x‖ ≤
-      C * ‖(Real.log (x / ellAsymB q.1 q.2) : ℂ)‖ at hq
+      C * ‖(Real.log (x / meanYZ q.1 q.2) : ℂ)‖ at hq
     simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hlog] using hq
   have hscale := repeated_node_error_scale_le hx hdom.1 hdom.2
   have href : 0 ≤ 3 / (√(x * q.2) * (√q.1 + √q.2)) *
-      (ellAsymB q.1 q.2 / x * Real.log (x / ellAsymB q.1 q.2)) := by positivity
+      (meanYZ q.1 q.2 / x * Real.log (x / meanYZ q.1 q.2)) := by positivity
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg href]
-  calc _ ≤ (3 / x) * (C * Real.log (x / ellAsymB q.1 q.2)) :=
+  calc _ ≤ (3 / x) * (C * Real.log (x / meanYZ q.1 q.2)) :=
       hE.trans (mul_le_mul_of_nonneg_left hRF (by positivity))
     _ = (3 * √x * C) * ((1 / (x * √x)) *
-        Real.log (x / ellAsymB q.1 q.2)) := by field_simp
+        Real.log (x / meanYZ q.1 q.2)) := by field_simp
     _ ≤ (3 * √x * C) * ((3 / (√(x * q.2) * (√q.1 + √q.2)) *
-        (ellAsymB q.1 q.2 / x)) * Real.log (x / ellAsymB q.1 q.2)) :=
+        (meanYZ q.1 q.2 / x)) * Real.log (x / meanYZ q.1 q.2)) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hscale hlog) (by positivity)
     _ = _ := by ring
 
@@ -375,11 +381,11 @@ theorem symmetricEllipticRD_asymp_large_x {x : ℝ} (hx : 0 < x) :
 @[dlmf 19.27.E16]
 theorem symmetricEllipticRJ_asymp_large_x {x : ℝ} (hx : 0 < x) :
     (fun q : ℝ × ℝ × ℝ => symmetricEllipticRJ x q.1 q.2.1 q.2.2 -
-        3 / (√x : ℝ) * symmetricEllipticRC ((ellAsymH q.1 q.2.1 + q.2.2) ^ 2 : ℝ)
-          (2 * (ellAsymB q.1 q.2.1 + ellAsymH q.1 q.2.1) * q.2.2 : ℝ))
+        3 / (√x : ℝ) * symmetricEllipticRC ((geometricMeanYZ q.1 q.2.1 + q.2.2) ^ 2 : ℝ)
+          (2 * (meanYZ q.1 q.2.1 + geometricMeanYZ q.1 q.2.1) * q.2.2 : ℝ))
       =O[𝓝[{q | 0 ≤ q.1 ∧ 0 ≤ q.2.1 ∧ (q.1, q.2.1) ≠ 0 ∧ 0 < q.2.2}] 0]
       (fun q : ℝ × ℝ × ℝ => ((x ^ (-(3 / 2) : ℝ) *
-        Real.log (x / (ellAsymB q.1 q.2.1 + ellAsymH q.1 q.2.1)) : ℝ) : ℂ)) := by
+        Real.log (x / (meanYZ q.1 q.2.1 + geometricMeanYZ q.1 q.2.1)) : ℝ) : ℂ)) := by
   simp only [ofReal_mul]
   apply (isBigO_const_mul_right_iff (ofReal_ne_zero.mpr
     (Real.rpow_pos_of_pos hx (-(3 / 2) : ℝ)).ne')).mpr

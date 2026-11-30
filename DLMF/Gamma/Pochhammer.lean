@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.SpecialValues
-public import DLMF.Hypergeometric.Basic.RealPochhammer
+public import DLMF.Hypergeometric.Basic.Pochhammer
 
 /-!
 # Pochhammer identities (DLMF §5.2)

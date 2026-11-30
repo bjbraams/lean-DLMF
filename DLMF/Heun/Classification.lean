@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Heun.Basic.Definitions
-public import DLMFMathlib.Analysis.ODE.FuchsianClassification
+import DLMFMathlib.Analysis.ODE.FuchsianClassification
 
+import DLMFMathlib.Analysis.ODE.FuchsianSingularities
 /-!
 # Classification of the normalized four-singularity equation
 
@@ -164,7 +165,7 @@ theorem existsUnique_heun_coefficients_of_regularSingular
   have hA : z - A ≠ 0 := sub_ne_zero.mpr fun h => hz (by simp [h])
   have h' := (hacc z hz).2.symm.trans (hsolution z hz).2
   dsimp only [heunCoeffR] at h'
-  simp only [div_left_inj' (mul_ne_zero (mul_ne_zero h₀ h₁) hA)] at h'
+  simp only [div_left_inj₀ (mul_ne_zero (mul_ne_zero h₀ h₁) hA)] at h'
   linear_combination -h'
 
 end DLMF.Heun

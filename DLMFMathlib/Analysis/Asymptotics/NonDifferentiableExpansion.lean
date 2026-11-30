@@ -5,17 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import DLMFMathlib.Analysis.Asymptotics.ExactRemainders
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # A null expansion whose derivative has no null expansion
 
-Andrews, Askey and Roy, *Special Functions*, Appendix C, pp. 612–614
-(synopsis AAR-C.1.1–C.2.2). The explicit smooth function
+Andrews, Askey and Roy, *Special Functions*, Appendix C, pp. 612–614.
+The explicit smooth function
 `exp(-x) sin(exp x)` is smaller than every inverse power, while its derivative
 has an oscillating term of order one. A differentiable real expansion therefore
 cannot in general be differentiated term by term. The null expansion reuses the proved
@@ -23,7 +24,7 @@ flat-exponential comparison. The derivative obstruction evaluates along the exac
 `log((n + 1) * 2π)`, using Mathlib's logarithmic limits and trigonometric special values.
 -/
 
-@[expose] public section
+public section
 
 open Filter Asymptotics Set
 open scoped Topology
@@ -31,8 +32,8 @@ open scoped Topology
 namespace Real
 
 /-- The exponentially damped oscillatory function has every inverse-power coefficient zero.
-Andrews–Askey–Roy, *Special Functions*, Appendix C, pp. 612–614
-(synopsis AAR-C.1.1–C.2.2). -/
+Andrews–Askey–Roy, *Special Functions*, Appendix C, pp. 612–614.
+-/
 theorem hasAsymptoticExpansion_exp_neg_mul_sin_exp :
     HasAsymptoticExpansion atTop (fun n (x : ℝ) => x⁻¹ ^ n)
       (fun _ => (0 : ℝ)) (fun x : ℝ => exp (-x) * sin (exp x)) := by
@@ -50,8 +51,8 @@ theorem hasAsymptoticExpansion_exp_neg_mul_sin_exp :
   exact hb.trans hflat
 
 /-- The derivative of the explicit null-expansion example.
-Andrews–Askey–Roy, *Special Functions*, Appendix C, pp. 612–614
-(synopsis AAR-C.1.1–C.2.2). -/
+Andrews–Askey–Roy, *Special Functions*, Appendix C, pp. 612–614.
+-/
 theorem hasDerivAt_exp_neg_mul_sin_exp (x : ℝ) :
     HasDerivAt (fun t : ℝ => exp (-t) * sin (exp t))
       (cos (exp x) - exp (-x) * sin (exp x)) x := by
@@ -64,8 +65,8 @@ theorem hasDerivAt_exp_neg_mul_sin_exp (x : ℝ) :
     ring
 
 /-- The derivative is not little-oh of one, despite all original coefficients vanishing.
-Andrews–Askey–Roy, *Special Functions*, Appendix C, pp. 612–614
-(synopsis AAR-C.1.1–C.2.2). -/
+Andrews–Askey–Roy, *Special Functions*, Appendix C, pp. 612–614.
+-/
 theorem not_deriv_exp_neg_mul_sin_exp_isLittleO_one :
     ¬ (fun x : ℝ => deriv (fun t : ℝ => exp (-t) * sin (exp t)) x)
       =o[atTop] (fun _ => (1 : ℝ)) := by

@@ -12,12 +12,14 @@ public import Mathlib.NumberTheory.LSeries.Nonvanishing
 public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 public import Mathlib.NumberTheory.Harmonic.Defs
 public import Mathlib.NumberTheory.GaussSum
+public import TauCeti.Analysis.SpecialFunctions.Polylogarithm.Basic
 
 /-!
-# DLMF §§25.11–25.15: results already in Mathlib
+# DLMF §§25.11–25.15: results already in Mathlib and Tau Ceti
 
-`dlmf_upstream` pointers from DLMF §§25.11–25.15 to Mathlib: the Hurwitz zeta function, the
-periodic zeta function (`HurwitzZeta.expZeta`, DLMF's `F(x, s)`) and Dirichlet `L`-functions
+`dlmf_upstream` pointers from DLMF §§25.11–25.15 to Mathlib and Tau Ceti: the Hurwitz zeta
+function, the integer-weight polylogarithm (Tau Ceti's `TauCeti.Polylog.polylog`), the periodic
+zeta function (`HurwitzZeta.expZeta`, DLMF's `F(x, s)`) and Dirichlet `L`-functions
 (`DirichletCharacter.LFunction`). The pointers for 25.11.1 and 25.11.2 are in
 `DLMF.Core.UpstreamElementary`.
 
@@ -36,6 +38,14 @@ dlmf_upstream 25.11.i HurwitzZeta.hurwitzZeta_residue_one
 dlmf_upstream 25.11.E14 HurwitzZeta.hurwitzZeta_neg_nat
   "special case: n ≥ 1, real 0 ≤ a ≤ 1 (Mathlib's parameter mod 1)"
 dlmf_upstream 25.11.E33 harmonic "exact: Hₙ as a rational number"
+
+/-! ### §25.12 Polylogarithms -/
+
+dlmf_upstream 25.12.ii TauCeti.Polylog.polylog
+  "partial: integer order only, principal branch; equal to DLMF.Zeta.polylog n on ℂ minus [1, ∞) \
+  for n ≤ 1 (DLMF.Zeta.polylog_intCast_eq_tauCetiPolylog); orders n ≥ 2 by a radial integral"
+dlmf_upstream 25.12.E10 TauCeti.Polylog.hasSum_polylog_one
+  "special case: order 1, |z| < 1"
 
 /-! ### §25.13 Periodic zeta function -/
 

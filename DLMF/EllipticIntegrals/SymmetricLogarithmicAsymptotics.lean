@@ -6,8 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.SymmetricAsymptotics
-public import DLMFMathlib.Analysis.Integral.LogarithmicSquareRootKernel
-public import Mathlib.Analysis.Complex.Asymptotics
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import DLMFMathlib.Analysis.Integral.LogarithmicSquareRootKernel
+import DLMF.EllipticIntegrals.SymmetricPrincipalValue
+import DLMF.EllipticIntegrals.SymmetricLegendreConnection
+import DLMF.EllipticIntegrals.LegendreIdentities
+import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Logarithmic asymptotics for the symmetric elliptic integrals
@@ -32,46 +37,46 @@ namespace SymmetricLogarithmicEndpoint
 
 /-- The comparison parameter determined by the arithmetic and geometric means. -/
 @[expose]
-def comparisonParameter (x y : ℝ) : ℝ := (ellAsymA x y + ellAsymG x y) / 2
+def comparisonParameter (x y : ℝ) : ℝ := (meanXY x y + geometricMeanXY x y) / 2
 
 /-- The comparison parameter is the squared mean of the two square roots. -/
 theorem comparisonParameter_eq_sq {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     comparisonParameter x y = (√x + √y) ^ 2 / 4 := by
-  dsimp only [comparisonParameter, ellAsymA, ellAsymG]
+  dsimp only [comparisonParameter, meanXY, geometricMeanXY]
   rw [Real.sqrt_mul hx]
   nlinarith [Real.sq_sqrt hx, Real.sq_sqrt hy]
 
 /-- The comparison parameter lies between half the arithmetic mean and that mean. -/
 theorem comparisonParameter_bounds {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    ellAsymA x y / 2 ≤ comparisonParameter x y ∧ comparisonParameter x y ≤ ellAsymA x y := by
-  have hg : 0 ≤ ellAsymG x y := Real.sqrt_nonneg _
-  have hga : ellAsymG x y ≤ ellAsymA x y := by
-    dsimp only [ellAsymG, ellAsymA]
+    meanXY x y / 2 ≤ comparisonParameter x y ∧ comparisonParameter x y ≤ meanXY x y := by
+  have hg : 0 ≤ geometricMeanXY x y := Real.sqrt_nonneg _
+  have hga : geometricMeanXY x y ≤ meanXY x y := by
+    dsimp only [geometricMeanXY, meanXY]
     nlinarith [Real.sq_sqrt (mul_nonneg hx hy), sq_nonneg (x - y), Real.sqrt_nonneg (x * y)]
   unfold comparisonParameter
   constructor <;> linarith
 
 /-- The comparison parameter is positive whenever the arithmetic mean is positive. -/
-theorem comparisonParameter_pos {x y : ℝ} (ha : 0 < ellAsymA x y) :
+theorem comparisonParameter_pos {x y : ℝ} (ha : 0 < meanXY x y) :
     0 < comparisonParameter x y := by
-  dsimp only [comparisonParameter, ellAsymG]
+  dsimp only [comparisonParameter, geometricMeanXY]
   linarith [Real.sqrt_nonneg (x * y)]
 
 /-- The comparison parameter is symmetric. -/
 theorem comparisonParameter_comm (x y : ℝ) : comparisonParameter x y = comparisonParameter y x := by
-  simp only [comparisonParameter, ellAsymA, ellAsymG, add_comm, mul_comm]
+  simp only [comparisonParameter, meanXY, geometricMeanXY, add_comm, mul_comm]
 
 /-- The regularized pair-root kernel is integrable on the nonnegative domain. -/
 theorem integrableOn_comparison_kernel {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (ha : 0 < ellAsymA x y) :
+    (ha : 0 < meanXY x y) :
     IntegrableOn (fun t : ℝ => 1 / (√(t + x) * √(t + y)) -
       1 / (t + comparisonParameter x y)) (Ioi 0) := by
   have hp := comparisonParameter_pos ha
   have hpa := (comparisonParameter_bounds hx hy).2
   rcases hx.eq_or_lt with hx0 | hx0
-  · have hy' : 0 < y := by dsimp only [ellAsymA] at ha; linarith
+  · have hy' : 0 < y := by dsimp only [meanXY] at ha; linarith
     have hpa' : comparisonParameter x y ≤ (y + x) / 2 := by
-      simpa only [ellAsymA, add_comm] using hpa
+      simpa only [meanXY, add_comm] using hpa
     have H := LogarithmicSquareRoot.integrableOn_inv_sqrt_product_sub_inv hy' hx hp hpa'
     convert H using 1
     ext t
@@ -80,7 +85,7 @@ theorem integrableOn_comparison_kernel {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
 
 /-- The first-kind difference is exactly the weighted pair-root comparison. -/
 theorem symmetricEllipticRF_sub_symmetricEllipticRC_eq_integral {x y z : ℝ}
-    (hx : 0 ≤ x) (hy : 0 ≤ y) (ha : 0 < ellAsymA x y) (hz : 0 < z) :
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (ha : 0 < meanXY x y) (hz : 0 < z) :
     symmetricEllipticRF x y z - symmetricEllipticRC z (comparisonParameter x y) =
       (1 / 2 : ℂ) * ((∫ t in Ioi (0 : ℝ),
         (1 / (√(t + x) * √(t + y)) - 1 / (t + comparisonParameter x y)) /
@@ -88,7 +93,7 @@ theorem symmetricEllipticRF_sub_symmetricEllipticRC_eq_integral {x y z : ℝ}
   have hp := comparisonParameter_pos ha
   have hF : IntegrableOn (fun t => (carlsonRootProduct x y z t)⁻¹) (Ioi 0) := by
     have H := (integrableOn_carlsonRootProduct_inv_of_nonneg hz hx hy
-      (fun h => by dsimp only [ellAsymA] at ha; intro h'; rw [h, h'] at ha; norm_num at ha)
+      (fun h => by dsimp only [meanXY] at ha; intro h'; rw [h, h'] at ha; norm_num at ha)
       (p := 1) (by norm_num)).1
     simpa only [carlsonRootProduct, mul_comm, mul_left_comm, mul_assoc] using H
   have hRC := integrableOn_symmetricEllipticRC_integrand
@@ -116,7 +121,7 @@ theorem symmetricEllipticRF_sub_symmetricEllipticRC_eq_integral {x y z : ℝ}
 
 /-- Zero comparison mass removes the constant outer square-root weight. -/
 theorem symmetricEllipticRF_sub_symmetricEllipticRC_eq_regularized_integral {x y z : ℝ}
-    (hx : 0 ≤ x) (hy : 0 ≤ y) (ha : 0 < ellAsymA x y) (haz : ellAsymA x y < z) :
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (ha : 0 < meanXY x y) (haz : meanXY x y < z) :
     symmetricEllipticRF x y z - symmetricEllipticRC z (comparisonParameter x y) =
       -(1 / 2 : ℂ) * ((∫ t in Ioi (0 : ℝ),
         (1 / (√(t + x) * √(t + y)) - 1 / (t + comparisonParameter x y)) *
@@ -239,11 +244,11 @@ theorem symmetricEllipticRC_sub_logarithmicTerm_isBigO {z : ℝ} (hz : 0 < z) :
 
 /-- The rational comparison gives a uniform relative logarithmic error. -/
 theorem norm_symmetricEllipticRF_sub_symmetricEllipticRC_le {x y z : ℝ}
-    (hx : 0 ≤ x) (hy : 0 ≤ y) (ha : 0 < ellAsymA x y) (hz : 0 < z)
-    (haz : ellAsymA x y ≤ z / 2) :
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (ha : 0 < meanXY x y) (hz : 0 < z)
+    (haz : meanXY x y ≤ z / 2) :
     ‖symmetricEllipticRF x y z - symmetricEllipticRC z (comparisonParameter x y)‖ ≤
-      8 * (ellAsymA x y / z * logarithmicTerm z (comparisonParameter x y)) := by
-  let a : ℝ := ellAsymA x y
+      8 * (meanXY x y / z * logarithmicTerm z (comparisonParameter x y)) := by
+  let a : ℝ := meanXY x y
   let s : ℝ := comparisonParameter x y
   have hs : 0 < s := comparisonParameter_pos ha
   have hsa : s ≤ a := (comparisonParameter_bounds hx hy).2
@@ -271,33 +276,33 @@ theorem norm_symmetricEllipticRF_sub_symmetricEllipticRC_le {x y z : ℝ}
     _ = 8 * (a / z * logarithmicTerm z s) := by dsimp only [logarithmicTerm]; ring
 
 /-- Positivity of the arithmetic mean on the punctured nonnegative quadrant. -/
-theorem arithmeticMean_pos_of_mem {q : ℝ × ℝ} (hq : q ∈ ellAsymPair) :
-    0 < ellAsymA q.1 q.2 := by
+theorem arithmeticMean_pos_of_mem {q : ℝ × ℝ} (hq : q ∈ smallPair) :
+    0 < meanXY q.1 q.2 := by
   rcases hq with ⟨hx, hy, hq⟩
   have hxy : 0 < q.1 + q.2 := by
     by_contra h
     have hx0 : q.1 = 0 := by linarith
     have hy0 : q.2 = 0 := by linarith
     exact hq (Prod.ext hx0 hy0)
-  dsimp only [ellAsymA]
+  dsimp only [meanXY]
   positivity
 
 /-- The arithmetic mean tends to zero on the two-node approach domain. -/
 theorem tendsto_arithmeticMean_zero :
-    Tendsto (fun q : ℝ × ℝ => ellAsymA q.1 q.2) (𝓝[ellAsymPair] 0) (𝓝 0) := by
-  have H : Continuous (fun q : ℝ × ℝ => ellAsymA q.1 q.2) := by unfold ellAsymA; fun_prop
-  simpa only [ellAsymA, Prod.fst_zero, Prod.snd_zero, zero_add, zero_div] using
+    Tendsto (fun q : ℝ × ℝ => meanXY q.1 q.2) (𝓝[smallPair] 0) (𝓝 0) := by
+  have H : Continuous (fun q : ℝ × ℝ => meanXY q.1 q.2) := by unfold meanXY; fun_prop
+  simpa only [meanXY, Prod.fst_zero, Prod.snd_zero, zero_add, zero_div] using
     (H.tendsto (0 : ℝ × ℝ)).mono_left nhdsWithin_le_nhds
 
 /-- The comparison parameter approaches zero through positive values. -/
 theorem tendsto_comparisonParameter_zero :
-    Tendsto (fun q : ℝ × ℝ => comparisonParameter q.1 q.2) (𝓝[ellAsymPair] 0) (𝓝[>] 0) := by
+    Tendsto (fun q : ℝ × ℝ => comparisonParameter q.1 q.2) (𝓝[smallPair] 0) (𝓝[>] 0) := by
   apply tendsto_nhdsWithin_iff.mpr
   constructor
   · have H : Continuous (fun q : ℝ × ℝ => comparisonParameter q.1 q.2) := by
-      unfold comparisonParameter ellAsymA ellAsymG
+      unfold comparisonParameter meanXY geometricMeanXY
       fun_prop
-    simpa [comparisonParameter, ellAsymA, ellAsymG] using
+    simpa [comparisonParameter, meanXY, geometricMeanXY] using
       (H.tendsto (0 : ℝ × ℝ)).mono_left nhdsWithin_le_nhds
   · filter_upwards [self_mem_nhdsWithin] with q hq
     exact comparisonParameter_pos (arithmeticMean_pos_of_mem hq)
@@ -312,8 +317,8 @@ theorem logarithmicTerm_nonneg {z s : ℝ} (hz : 0 < z) (hs : 0 < s) (hsz : s �
 /-- The two-small-node comparison with `R_C` has relative arithmetic-mean error. -/
 theorem symmetricEllipticRF_sub_symmetricEllipticRC_isBigO {z : ℝ} (hz : 0 < z) :
     (fun q : ℝ × ℝ => symmetricEllipticRF q.1 q.2 z -
-      symmetricEllipticRC z (comparisonParameter q.1 q.2)) =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ((ellAsymA q.1 q.2 / z *
+      symmetricEllipticRC z (comparisonParameter q.1 q.2)) =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => ((meanXY q.1 q.2 / z *
         logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) := by
   refine isBigO_iff.mpr ⟨8, ?_⟩
   filter_upwards [self_mem_nhdsWithin,
@@ -329,7 +334,7 @@ theorem symmetricEllipticRF_sub_symmetricEllipticRC_isBigO {z : ℝ} (hz : 0 < z
 /-- The DLMF arithmetic-geometric leading term is the comparison logarithm. -/
 theorem logarithmicTerm_comparisonParameter (x y z : ℝ) :
     logarithmicTerm z (comparisonParameter x y) =
-      Real.log (8 * z / (ellAsymA x y + ellAsymG x y)) / (2 * √z) := by
+      Real.log (8 * z / (meanXY x y + geometricMeanXY x y)) / (2 * √z) := by
   dsimp only [logarithmicTerm, comparisonParameter]
   rw [div_div_eq_mul_div]
   congr 2
@@ -343,15 +348,15 @@ open SymmetricLogarithmicEndpoint
 @[dlmf 19.27.E2]
 theorem symmetricEllipticRF_asymp_large_z {z : ℝ} (hz : 0 < z) :
     (fun q : ℝ × ℝ => symmetricEllipticRF q.1 q.2 z -
-        ((Real.log (8 * z / (ellAsymA q.1 q.2 + ellAsymG q.1 q.2)) / (2 * √z) : ℝ) : ℂ))
-            =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ((ellAsymA q.1 q.2 / z *
-        (Real.log (8 * z / (ellAsymA q.1 q.2 + ellAsymG q.1 q.2)) / (2 * √z)) : ℝ) : ℂ)) := by
-  have hsmall : ∀ᶠ q : ℝ × ℝ in 𝓝[ellAsymPair] 0, ellAsymA q.1 q.2 < z / 2 :=
+        ((Real.log (8 * z / (meanXY q.1 q.2 + geometricMeanXY q.1 q.2)) / (2 * √z) : ℝ) : ℂ))
+            =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => ((meanXY q.1 q.2 / z *
+        (Real.log (8 * z / (meanXY q.1 q.2 + geometricMeanXY q.1 q.2)) / (2 * √z)) : ℝ) : ℂ)) := by
+  have hsmall : ∀ᶠ q : ℝ × ℝ in 𝓝[smallPair] 0, meanXY q.1 q.2 < z / 2 :=
     tendsto_arithmeticMean_zero.eventually (eventually_lt_nhds (half_pos hz))
   have hcompare : (fun q : ℝ × ℝ => ((comparisonParameter q.1 q.2 *
-      logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) =O[𝓝[ellAsymPair] 0]
-      (fun q : ℝ × ℝ => ((ellAsymA q.1 q.2 / z *
+      logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) =O[𝓝[smallPair] 0]
+      (fun q : ℝ × ℝ => ((meanXY q.1 q.2 / z *
         logarithmicTerm z (comparisonParameter q.1 q.2) : ℝ) : ℂ)) := by
     refine isBigO_iff.mpr ⟨z, ?_⟩
     filter_upwards [self_mem_nhdsWithin, hsmall] with q hq hhalf
@@ -363,9 +368,9 @@ theorem symmetricEllipticRF_asymp_large_z {z : ℝ} (hz : 0 < z) :
       Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (mul_nonneg (div_nonneg ha.le hz.le) hL)]
     calc
-      _ ≤ ellAsymA q.1 q.2 * logarithmicTerm z (comparisonParameter q.1 q.2) :=
+      _ ≤ meanXY q.1 q.2 * logarithmicTerm z (comparisonParameter q.1 q.2) :=
         mul_le_mul_of_nonneg_right hsa hL
-      _ = z * (ellAsymA q.1 q.2 / z * logarithmicTerm z (comparisonParameter q.1 q.2)) := by
+      _ = z * (meanXY q.1 q.2 / z * logarithmicTerm z (comparisonParameter q.1 q.2)) := by
         field_simp
   have hRC := ((symmetricEllipticRC_sub_logarithmicTerm_isBigO hz).comp_tendsto
     tendsto_comparisonParameter_zero).trans hcompare

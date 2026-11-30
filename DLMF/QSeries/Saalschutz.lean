@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.QBinomial
+public import DLMF.QSeries.Basic.Calculus
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.QBinomial
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # The `q`-Pfaff–Saalschütz sum (AAR §10.?, Gasper–Rahman (II.12))

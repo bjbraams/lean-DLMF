@@ -5,10 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-import Mathlib.Analysis.SpecialFunctions.Log.Sum
+import TauCeti.NumberTheory.Chebyshev.Mertens
 
 public import DLMF.NumberTheory.Asymptotics.DivisorSums
-public import DLMF.NumberTheory.Asymptotics.MoebiusSums
+public import DLMF.NumberTheory.Basic.Functions
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+import DLMF.NumberTheory.Asymptotics.MoebiusSums
+import DLMFMathlib.NumberTheory.PrimeNumberTheorem
+import Mathlib.NumberTheory.LSeries.PrimesInAP
+import Mathlib.Analysis.SumIntegralComparisons
 
 /-!
 # Asymptotic formulas for arithmetic and prime sums (DLMF §27.11)
@@ -16,11 +21,6 @@ public import DLMF.NumberTheory.Asymptotics.MoebiusSums
 The asymptotic formulas of DLMF §27.11 for divisor and totient sums, sums of `σ_α`, sums over
 primes (also in arithmetic progressions) and sums of the Möbius function. The conventions for
 partial sums and error terms are described in `DLMF.NumberTheory.Asymptotics`.
-
-## Main definitions
-
-* `primeLogDivSum`: `P(n) = ∑_{p ≤ n} (ln p)/p`.
-* `mertensBound`: the constant bounding `|∑_{p ≤ N} (ln p)/p - ln N|`.
 
 ## Main results
 
@@ -31,8 +31,9 @@ partial sums and error terms are described in `DLMF.NumberTheory.Asymptotics`.
 * `sum_totient_asymptotic`, `sum_totient_div_asymptotic`: DLMF 27.11.6 and 27.11.7.
 * `sum_prime_inv_asymptotic`, `sum_prime_inv_ap_asymptotic`: Mertens' sum of `1/p`, also over an
   arithmetic progression (DLMF 27.11.8 and 27.11.9).
-* `sum_log_prime_div_asymptotic`, `sum_log_prime_div_ap_asymptotic`: the sums of `(ln p)/p`
-  (DLMF 27.11.10 and 27.11.11).
+* `sum_log_prime_div_ap_asymptotic`: the sum of `(ln p)/p` over an arithmetic progression
+  (DLMF 27.11.11); DLMF 27.11.10 is `Chebyshev.isBigO_sum_primesLE_log_div_sub_log` (pointer in
+  `DLMF.NumberTheory.MathlibCoverage`).
 * `infinite_primes_mod`: Dirichlet's theorem on primes in arithmetic progressions.
 * `sum_moebius_isBigO`, `tendsto_sum_moebius_div`, `tendsto_sum_moebius_div_self`,
   `tendsto_sum_moebius_log_div`: the Möbius sums DLMF 27.11.12–27.11.15.
@@ -41,8 +42,10 @@ partial sums and error terms are described in `DLMF.NumberTheory.Asymptotics`.
 
 ## Upstream results
 
-The proof of `DLMF.NumberTheory.sum_Ioc_log_eq_log_factorial` uses `Real.sum_log_eq_log_factorial`
-from `Mathlib.Analysis.SpecialFunctions.Log.Sum`.
+Mertens' theorems DLMF 27.11.8 and 27.11.10 are Tau Ceti's
+`Chebyshev.exists_abs_sum_primesLE_one_div_sub_log_log_sub_le` (Mertens' second theorem with an
+explicit bound for `x ≥ 2`) and `Chebyshev.isBigO_sum_primesLE_log_div_sub_log` (Mertens' first
+theorem), from `TauCeti.NumberTheory.Chebyshev.Mertens`.
 
 -/
 
@@ -56,439 +59,6 @@ namespace DLMF.NumberTheory
 
 section Helpers
 open scoped ArithmeticFunction.zeta
-
-/-- `∑_{n ≤ N} Λ(n)/n` as a double sum over primes and exponents (after Mathlib's
-`Chebyshev.psi_eq_sum_mul_log_prime`). -/
-private lemma sum_vonMangoldt_div_eq_sum_primesLE (n : ℕ) :
-    ∑ m ∈ Ioc 0 n, Λ m / m =
-      ∑ p ∈ Nat.primesLE n, ∑ k ∈ Icc 1 (Nat.log p n), Real.log p / (p : ℝ) ^ k := by
-  have hI : Ioc 0 n = Icc 1 n := by ext; simp only [mem_Ioc, mem_Icc]; omega
-  calc ∑ m ∈ Ioc 0 n, Λ m / m
-    _ = ∑ m ∈ ((Icc 1 n).filter Nat.Prime).biUnion
-            fun p ↦ image (p ^ ·) (Icc 1 (Nat.log p n)), Λ m / m := by
-        rw [hI]
-        refine (sum_subset (fun q hq ↦ ?_) fun x hx hnot ↦ ?_).symm
-        · simp only [mem_biUnion, mem_filter, mem_Icc, mem_image] at hq ⊢
-          obtain ⟨p, _, k, ⟨_, hk⟩, rfl⟩ := hq
-          exact ⟨by grind, Nat.pow_le_of_le_log (by linarith) hk⟩
-        · suffices Λ x = 0 by rw [this, zero_div]
-          rw [vonMangoldt_eq_zero_iff, isPrimePow_nat_iff]
-          rintro ⟨p, k, hp, hk, rfl⟩
-          simp only [mem_Icc] at hx
-          have hpn : p ≤ n := (Nat.le_of_dvd (by lia) (dvd_pow_self p hk.ne')).trans hx.2
-          apply hnot
-          simp only [mem_biUnion, mem_filter, mem_Icc, mem_image]
-          exact ⟨p, ⟨⟨hp.one_le, hpn⟩, hp⟩, k, ⟨by lia, Nat.le_log_of_pow_le hp.one_lt hx.2⟩,
-            rfl⟩
-    _ = ∑ p ∈ Icc 1 n with p.Prime, ∑ q ∈ image (fun k ↦ p ^ k) (Icc 1 (Nat.log p n)),
-            Λ q / q := by
-        rw [sum_biUnion <| by rw [pairwiseDisjoint_iff]; grind [Nat.Prime.pow_inj']]
-    _ = ∑ p ∈ Nat.primesLE n, ∑ k ∈ Icc 1 (Nat.log p n), Λ (p ^ k) / ((p ^ k : ℕ) : ℝ) := by
-        refine sum_congr (Nat.primesLE_eq_filter_Icc_one n).symm fun p hp ↦ ?_
-        exact sum_image fun a _ b _ hab ↦
-          Nat.pow_right_injective (Nat.two_le_of_mem_primesLE hp) hab
-    _ = _ := by
-        refine sum_congr rfl fun p hp ↦ sum_congr rfl fun k hk ↦ ?_
-        rw [vonMangoldt_apply_pow (by grind), vonMangoldt_apply_prime <|
-          Nat.prime_of_mem_primesLE hp, Nat.cast_pow]
-
-/-- `1/p ≤ ∑_{k=1}^K p^{-k} ≤ 1/(p-1)` for `p ≥ 2`, `K ≥ 1`. -/
-private lemma sum_Icc_one_div_pow_bounds {p : ℝ} (hp : 2 ≤ p) {K : ℕ} (hK : 1 ≤ K) :
-    1 / p ≤ ∑ k ∈ Icc 1 K, 1 / p ^ k ∧ ∑ k ∈ Icc 1 K, 1 / p ^ k ≤ 1 / (p - 1) := by
-  have hp0 : 0 < p := by linarith
-  have hr : ∀ K : ℕ, (∑ k ∈ Icc 1 K, 1 / p ^ k) * (p - 1) = 1 - 1 / p ^ K := by
-    intro K
-    induction K with
-    | zero => simp
-    | succ K ih =>
-      rw [sum_Icc_succ_top (by omega), add_mul, ih]
-      field_simp; ring
-  constructor
-  · have := single_le_sum (f := fun k ↦ 1 / p ^ k) (fun k _ ↦ by positivity)
-      (show 1 ∈ Icc 1 K by simp [hK])
-    simpa using this
-  · rw [le_div_iff₀ (by linarith), hr]
-    have : 0 < 1 / p ^ K := by positivity
-    linarith
-
-/-- `∑_{n ≤ N} ln n = ln N!`. -/
-private lemma sum_Ioc_log_eq_log_factorial (N : ℕ) :
-    ∑ n ∈ Ioc 0 N, Real.log n = Real.log N.factorial := by
-  apply_rules [Real.sum_log_eq_log_factorial]
-
-
-/-- `N ln N - N ≤ ln N! ≤ N ln N`. -/
-private lemma log_factorial_bounds (N : ℕ) :
-    N * Real.log N - N ≤ Real.log N.factorial ∧ Real.log N.factorial ≤ N * Real.log N := by
-  rw [← sum_Ioc_log_eq_log_factorial]
-  constructor
-  · rw [sum_Ioc_log_eq_log_factorial]
-    have h := Real.pow_div_factorial_le_exp (x := (N : ℝ)) (by positivity) N
-    have hf : (0 : ℝ) < N.factorial := by exact_mod_cast N.factorial_pos
-    rcases Nat.eq_zero_or_pos N with rfl | hN
-    · simp
-    have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-    have := Real.log_le_log (by positivity) h
-    rw [Real.log_exp, Real.log_div (by positivity) hf.ne', Real.log_pow] at this
-    linarith
-  · calc ∑ n ∈ Ioc 0 N, Real.log n ≤ ∑ n ∈ Ioc 0 N, Real.log N := by
-          refine sum_le_sum fun n hn ↦ ?_
-          obtain ⟨h1, h2⟩ := mem_Ioc.mp hn
-          exact Real.log_le_log (by exact_mod_cast h1) (by exact_mod_cast h2)
-      _ = N * Real.log N := by rw [sum_const, Nat.card_Ioc, nsmul_eq_mul, Nat.sub_zero]
-
-/-- `ln N - 1 ≤ ∑_{n ≤ N} Λ(n)/n ≤ ln N + ln 4 + 4` for `N ≥ 1`. -/
-private lemma sum_vonMangoldt_div_bounds {N : ℕ} (hN : 1 ≤ N) :
-    Real.log N - 1 ≤ ∑ m ∈ Ioc 0 N, Λ m / m ∧
-      ∑ m ∈ Ioc 0 N, Λ m / m ≤ Real.log N + (Real.log 4 + 4) := by
-  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  have hleg : ∑ n ∈ Ioc 0 N, Real.log n = ∑ d ∈ Ioc 0 N, Λ d * ((N / d : ℕ) : ℝ) := by
-    rw [← sum_Ioc_mul_zeta_eq_sum, vonMangoldt_mul_zeta]
-    rfl
-  rw [sum_Ioc_log_eq_log_factorial] at hleg
-  set E := ∑ d ∈ Ioc 0 N, Λ d * ((N : ℝ) / d - ((N / d : ℕ) : ℝ))
-  have hE : N * ∑ m ∈ Ioc 0 N, Λ m / m - E = Real.log N.factorial := by
-    rw [hleg, mul_sum, ← sum_sub_distrib]
-    refine sum_congr rfl fun d _ ↦ ?_
-    ring
-  have hE0 : 0 ≤ E := sum_nonneg fun d hd ↦ by
-    have := (natCast_div_le_and_lt_add_one N d (mem_Ioc.mp hd).1).1
-    exact mul_nonneg vonMangoldt_nonneg (by linarith)
-  have hE1 : E ≤ (Real.log 4 + 4) * N := by
-    calc E ≤ ∑ d ∈ Ioc 0 N, Λ d := sum_le_sum fun d hd ↦ by
-          have := (natCast_div_le_and_lt_add_one N d (mem_Ioc.mp hd).1).2
-          exact mul_le_of_le_one_right vonMangoldt_nonneg (by linarith)
-      _ = Chebyshev.psi N := by rw [Chebyshev.psi, Nat.floor_natCast]
-      _ ≤ _ := Chebyshev.psi_le_const_mul_self (by positivity)
-  obtain ⟨hf1, hf2⟩ := log_factorial_bounds N
-  set A := ∑ m ∈ Ioc 0 N, Λ m / m
-  have hA : A = (Real.log N.factorial + E) / N := by
-    rw [eq_div_iff hN'.ne']; linarith
-  rw [hA]
-  constructor
-  · rw [le_div_iff₀ hN']; nlinarith
-  · rw [div_le_iff₀ hN']; nlinarith
-
-/-- `0 ≤ ∑_{n ≤ N} Λ(n)/n - ∑_{p ≤ N} (ln p)/p ≤ ∑' e`. -/
-private lemma sum_vonMangoldt_div_sub_sum_log_prime_div_bounds (N : ℕ) :
-    0 ≤ ∑ m ∈ Ioc 0 N, Λ m / m - ∑ p ∈ Nat.primesLE N, Real.log p / p ∧
-      ∑ m ∈ Ioc 0 N, Λ m / m - ∑ p ∈ Nat.primesLE N, Real.log p / p ≤
-        ∑' a, logDivTelescopeError a := by
-  rw [sum_vonMangoldt_div_eq_sum_primesLE, ← sum_sub_distrib]
-  have hterm : ∀ p ∈ Nat.primesLE N,
-      0 ≤ ∑ k ∈ Icc 1 (Nat.log p N), Real.log p / (p : ℝ) ^ k - Real.log p / p ∧
-      ∑ k ∈ Icc 1 (Nat.log p N), Real.log p / (p : ℝ) ^ k - Real.log p / p ≤
-        logDivTelescopeError p := by
-    intro p hp
-    have hpp := Nat.prime_of_mem_primesLE hp
-    have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hpp.two_le
-    have hpN : p ≤ N := Nat.le_of_mem_primesLE hp
-    have hK : 1 ≤ Nat.log p N := Nat.le_log_of_pow_le hpp.one_lt (by simpa using hpN)
-    obtain ⟨g1, g2⟩ := sum_Icc_one_div_pow_bounds hp2 hK
-    have hl : 0 ≤ Real.log p := Real.log_nonneg (by linarith)
-    have he : ∑ k ∈ Icc 1 (Nat.log p N), Real.log p / (p : ℝ) ^ k =
-        Real.log p * ∑ k ∈ Icc 1 (Nat.log p N), 1 / (p : ℝ) ^ k := by
-      rw [mul_sum]; exact sum_congr rfl fun k _ ↦ by ring
-    rw [he]
-    constructor
-    · have := mul_le_mul_of_nonneg_left g1 hl
-      rw [mul_one_div] at this; linarith
-    · have := mul_le_mul_of_nonneg_left g2 hl
-      unfold logDivTelescopeError
-      have hp1 : (0 : ℝ) < p - 1 := by linarith
-      have h1 : Real.log p * (1 / ((p : ℝ) - 1)) - Real.log p / p =
-          Real.log p / (p * ((p : ℝ) - 1)) := by field_simp; ring
-      have h2 : 0 ≤ 1 / ((p : ℝ) - 1) ^ 2 := by positivity
-      linarith
-  constructor
-  · exact sum_nonneg fun p hp ↦ (hterm p hp).1
-  · calc _ ≤ ∑ p ∈ Nat.primesLE N, logDivTelescopeError p := sum_le_sum fun p hp ↦ (hterm p hp).2
-      _ ≤ _ := summable_logDivTelescopeError.sum_le_tsum _ fun a _ ↦ logDivTelescopeError_nonneg a
-
-/-- DLMF 27.11.10 (proof). -/
-private lemma isBigO_sum_log_prime_div_sub_log :
-    (fun x : ℝ ↦ ∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p / p - Real.log x) =O[atTop]
-      fun _ ↦ (1 : ℝ) := by
-  refine IsBigO.of_bound (∑' a, logDivTelescopeError a + 10) ?_
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
-  have hx0 : 0 < x := by linarith
-  set N := ⌊x⌋₊
-  have hN1 : 1 ≤ N := Nat.le_floor (by exact_mod_cast hx)
-  have hN1' : (1 : ℝ) ≤ N := by exact_mod_cast hN1
-  have hNx : (N : ℝ) ≤ x := Nat.floor_le hx0.le
-  have hxN : x < N + 1 := Nat.lt_floor_add_one x
-  have hlN : Real.log N ≤ Real.log x := Real.log_le_log (by positivity) hNx
-  have hdiff : Real.log x - Real.log N ≤ 1 := by
-    rw [← Real.log_div hx0.ne' (by positivity)]
-    refine (Real.log_le_sub_one_of_pos (by positivity)).trans ?_
-    rw [div_sub_one (by positivity), div_le_one (by positivity)]
-    linarith
-  obtain ⟨a1, a2⟩ := sum_vonMangoldt_div_bounds hN1
-  obtain ⟨b1, b2⟩ := sum_vonMangoldt_div_sub_sum_log_prime_div_bounds N
-  have hl4 : Real.log 4 < 2 := by
-    rw [Real.log_lt_iff_lt_exp (by norm_num)]
-    have := Real.exp_one_gt_d9
-    calc (4 : ℝ) < 2.7182818283 ^ 2 := by norm_num
-      _ < Real.exp 1 ^ 2 := by gcongr
-      _ = Real.exp 2 := by rw [← Real.exp_nat_mul]; norm_num
-  have hC0 : 0 ≤ ∑' a, logDivTelescopeError a := tsum_nonneg logDivTelescopeError_nonneg
-  rw [norm_one, mul_one, Real.norm_eq_abs, abs_le]
-  constructor <;> linarith
-
-/-- The constant bounding `|∑_{p ≤ N} (ln p)/p - ln N|`. -/
-@[expose]
-noncomputable def mertensBound : ℝ := ∑' a, logDivTelescopeError a + 6
-
-/-- Estimate under the stated parameter and domain assumptions: `0 ≤ mertensBound`. -/
-private lemma mertensBound_nonneg : 0 ≤ mertensBound := by
-  have : 0 ≤ ∑' a, logDivTelescopeError a := tsum_nonneg logDivTelescopeError_nonneg
-  unfold mertensBound; linarith
-
-/-- `|∑_{p ≤ N} (ln p)/p - ln N| ≤ C` for `N ≥ 1`. -/
-private lemma abs_sum_log_prime_div_sub_log_le {N : ℕ} (hN : 1 ≤ N) :
-    |∑ p ∈ Nat.primesLE N, Real.log p / p - Real.log N| ≤ mertensBound := by
-  obtain ⟨a1, a2⟩ := sum_vonMangoldt_div_bounds hN
-  obtain ⟨b1, b2⟩ := sum_vonMangoldt_div_sub_sum_log_prime_div_bounds N
-  have hl4 : Real.log 4 < 2 := by
-    rw [Real.log_lt_iff_lt_exp (by norm_num)]
-    have := Real.exp_one_gt_d9
-    calc (4 : ℝ) < 2.7182818283 ^ 2 := by norm_num
-      _ < Real.exp 1 ^ 2 := by gcongr
-      _ = Real.exp 2 := by rw [← Real.exp_nat_mul]; norm_num
-  have hC0 : 0 ≤ ∑' a, logDivTelescopeError a := tsum_nonneg logDivTelescopeError_nonneg
-  unfold mertensBound
-  rw [abs_le]
-  constructor <;> linarith
-
-/-- Sums over `primesLE` as sums over `range` with an indicator. -/
-private lemma sum_primesLE_eq_sum_range_ite (h : ℕ → ℝ) (N : ℕ) :
-    ∑ p ∈ Nat.primesLE N, h p = ∑ m ∈ range (N + 1), if m.Prime then h m else 0 := by
-  rw [← sum_filter]; rfl
-
-/-- `P(n) = ∑_{p ≤ n} (ln p)/p`. -/
-@[expose]
-noncomputable def primeLogDivSum (n : ℕ) : ℝ := ∑ p ∈ Nat.primesLE n, Real.log p / p
-
-/-- `f(n) = 1/ln n` (with `f 0 = f 1 = 0`). -/
-@[expose]
-noncomputable def invLogNat (n : ℕ) : ℝ := 1 / Real.log n
-
-/-- Abel summation: `∑_{p ≤ N} 1/p = P(N) f(N) + ∑_{n < N} P(n) (f(n) - f(n+1))`. -/
-private lemma sum_primesLE_inv_eq_abel_summation (N : ℕ) :
-    ∑ p ∈ Nat.primesLE N, (1 / p : ℝ) =
-      primeLogDivSum N * invLogNat N + ∑ n ∈ range N, primeLogDivSum n *
-          (invLogNat n - invLogNat (n + 1)) := by
-  have hP : ∀ n, primeLogDivSum n = ∑ m ∈ range (n + 1), if m.Prime then Real.log m / m else 0 :=
-    fun n ↦ sum_primesLE_eq_sum_range_ite _ n
-  rw [sum_primesLE_eq_sum_range_ite]
-  induction N with
-  | zero => simp [hP, invLogNat]
-  | succ N ih =>
-    rw [sum_range_succ, ih, sum_range_succ _ N, hP (N + 1), sum_range_succ, ← hP N]
-    have : (if (N + 1).Prime then (1 / ((N + 1 : ℕ) : ℝ)) else 0) =
-        (if (N + 1).Prime then Real.log ((N + 1 : ℕ) : ℝ) / ((N + 1 : ℕ) : ℝ) else 0) *
-          invLogNat (N + 1) := by
-      split_ifs with hp
-      · have : Real.log ((N + 1 : ℕ) : ℝ) ≠ 0 := by
-          have := Real.log_pos (show (1 : ℝ) < ((N + 1 : ℕ) : ℝ) by exact_mod_cast hp.one_lt)
-          exact this.ne'
-        simp only [invLogNat]; field_simp
-      · simp
-    rw [this]; ring
-
-/-- `G(n) = P(n)(f(n) - f(n+1)) - (ln ln (n+1) - ln ln n)`. -/
-@[expose]
-noncomputable def mertensAbelError (n : ℕ) : ℝ :=
-  primeLogDivSum n * (invLogNat n - invLogNat (n + 1)) -
-    (Real.log (Real.log ((n + 1 : ℕ) : ℝ)) - Real.log (Real.log n))
-
-/-- Estimate under the stated parameter and domain assumptions: `0 ≤ invLogNat n`. -/
-private lemma invLogNat_nonneg (n : ℕ) : 0 ≤ invLogNat n := by
-  unfold invLogNat
-  have : 0 ≤ Real.log n := by
-    rcases Nat.eq_zero_or_pos n with rfl | h
-    · simp
-    · exact Real.log_nonneg (by exact_mod_cast h)
-  positivity
-
-/-- For `n ≥ 2`: `0 ≤ f(n) - f(n+1)` and `|G(n)| ≤ (C + 1)(f(n) - f(n+1))`. -/
-private lemma abs_mertensAbelError_le {n : ℕ} (hn : 2 ≤ n) :
-    0 ≤ invLogNat n - invLogNat (n + 1) ∧
-      |mertensAbelError n| ≤ (mertensBound + 1) * (invLogNat n - invLogNat (n + 1)) := by
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  set L0 := Real.log n with hL0
-  set L1 := Real.log ((n + 1 : ℕ) : ℝ) with hL1
-  have hc : ((n + 1 : ℕ) : ℝ) = n + 1 := by push_cast; ring
-  have hL0p : 0 < L0 := Real.log_pos (by linarith)
-  have hL01 : L0 ≤ L1 := Real.log_le_log hn0 (by rw [hc]; linarith)
-  have hL1p : 0 < L1 := lt_of_lt_of_le hL0p hL01
-  have hd : L1 - L0 ≤ 1 / n := by
-    rw [hL1, hL0, ← Real.log_div (by positivity) hn0.ne']
-    refine (Real.log_le_sub_one_of_pos (by positivity)).trans (le_of_eq ?_)
-    rw [hc]; field_simp; ring
-  have hd1 : L1 - L0 ≤ 1 := hd.trans (by rw [div_le_one hn0]; linarith)
-  have hh : invLogNat n - invLogNat (n + 1) = (L1 - L0) / (L0 * L1) := by
-    simp only [invLogNat]
-    rw [← hL0, show Real.log ((n + 1 : ℕ) : ℝ) = L1 from rfl]
-    field_simp
-  have hh0 : 0 ≤ (L1 - L0) / (L0 * L1) := div_nonneg (by linarith) (by positivity)
-  refine ⟨hh ▸ hh0, ?_⟩
-  -- D = ln(L1/L0)
-  have hD : Real.log L1 - Real.log L0 = Real.log (L1 / L0) := (Real.log_div hL1p.ne' hL0p.ne').symm
-  have hDu : Real.log (L1 / L0) ≤ (L1 - L0) / L0 := by
-    refine (Real.log_le_sub_one_of_pos (by positivity)).trans (le_of_eq ?_)
-    field_simp
-  have hDl : (L1 - L0) / L1 ≤ Real.log (L1 / L0) := by
-    have := Real.log_le_sub_one_of_pos (show 0 < L0 / L1 by positivity)
-    rw [Real.log_div hL0p.ne' hL1p.ne'] at this
-    rw [Real.log_div hL1p.ne' hL0p.ne']
-    have he : L0 / L1 - 1 = -((L1 - L0) / L1) := by field_simp; ring
-    linarith
-  have hR := abs_sum_log_prime_div_sub_log_le (show 1 ≤ n by omega)
-  set R := primeLogDivSum n - L0 with hRdef
-  have hPe : primeLogDivSum n = L0 + R := by rw [hRdef]; ring
-  have hGe : mertensAbelError n = R * ((L1 - L0) / (L0 * L1)) +
-      ((L1 - L0) / L1 - Real.log (L1 / L0)) := by
-    unfold mertensAbelError
-    rw [hh, hPe, ← hL0, ← hD]
-    have : L0 * ((L1 - L0) / (L0 * L1)) = (L1 - L0) / L1 := by field_simp
-    rw [← hL1]
-    linear_combination this
-  have hgap : Real.log (L1 / L0) - (L1 - L0) / L1 ≤ (L1 - L0) / (L0 * L1) := by
-    have : (L1 - L0) / L0 - (L1 - L0) / L1 = (L1 - L0) * ((L1 - L0) / (L0 * L1)) := by
-      field_simp
-    have h2 : (L1 - L0) * ((L1 - L0) / (L0 * L1)) ≤ (L1 - L0) / (L0 * L1) :=
-      mul_le_of_le_one_left hh0 hd1
-    linarith
-  have hRb : |R * ((L1 - L0) / (L0 * L1))| ≤ mertensBound * ((L1 - L0) / (L0 * L1)) := by
-    rw [abs_mul, abs_of_nonneg hh0]
-    exact mul_le_mul_of_nonneg_right (by simpa [hRdef, primeLogDivSum] using hR) hh0
-  rw [hGe, hh]
-  rw [abs_le] at hRb ⊢
-  constructor <;> nlinarith
-
-/-- Telescoped tail bound: `∑_{i < M} |G(i + N)| ≤ (C + 1) f(N)` for `N ≥ 2`. -/
-private lemma sum_abs_mertensAbelError_tail_le {N : ℕ} (hN : 2 ≤ N) (M : ℕ) :
-    ∑ i ∈ range M, |mertensAbelError (i + N)| ≤ (mertensBound + 1) * invLogNat N := by
-  calc ∑ i ∈ range M, |mertensAbelError (i + N)|
-      ≤ ∑ i ∈ range M, (mertensBound + 1) * (invLogNat (i + N) - invLogNat (i + 1 + N)) := by
-        refine sum_le_sum fun i _ ↦ ?_
-        have := (abs_mertensAbelError_le (show 2 ≤ i + N by omega)).2
-        rwa [show i + N + 1 = i + 1 + N by ring] at this
-    _ = (mertensBound + 1) * (invLogNat N - invLogNat (M + N)) := by
-        rw [← mul_sum, sum_range_sub' (fun i ↦ invLogNat (i + N)), zero_add]
-    _ ≤ (mertensBound + 1) * invLogNat N := by
-        have := invLogNat_nonneg (M + N)
-        have := mertensBound_nonneg
-        nlinarith
-
-/-- The series with terms `mertensAbelError` is summable. -/
-private lemma summable_mertensAbelError : Summable mertensAbelError := by
-  rw [← summable_nat_add_iff 2]
-  refine Summable.of_abs ?_
-  exact summable_of_sum_range_le (fun _ ↦ abs_nonneg _) (sum_abs_mertensAbelError_tail_le le_rfl)
-
-/-- Mertens 27.11.8 for integer `N ≥ 2`. -/
-private lemma abs_sum_primesLE_inv_sub_log_log_le {N : ℕ} (hN : 2 ≤ N) :
-    |∑ p ∈ Nat.primesLE N, (1 / p : ℝ) - (Real.log (Real.log N) + (1 + ∑' n, mertensAbelError n))| ≤
-      (2 * mertensBound + 1) * invLogNat N := by
-  have habel := sum_primesLE_inv_eq_abel_summation N
-  have htel : ∑ n ∈ range N, primeLogDivSum n * (invLogNat n - invLogNat (n + 1)) =
-      ∑ n ∈ range N, mertensAbelError n + Real.log (Real.log N) := by
-    unfold mertensAbelError
-    rw [sum_sub_distrib]
-    have := sum_range_sub (fun n ↦ Real.log (Real.log n)) N
-    simp only [Nat.cast_zero, Real.log_zero, sub_zero] at this
-    push_cast at this ⊢
-    rw [this]; ring
-  have hsplit := summable_mertensAbelError.sum_add_tsum_nat_add N
-  have htail : |∑' i, mertensAbelError (i + N)| ≤ (mertensBound + 1) * invLogNat N := by
-    have hs : Summable fun i ↦ |mertensAbelError (i + N)| :=
-      summable_of_sum_range_le (fun _ ↦ abs_nonneg _) (sum_abs_mertensAbelError_tail_le hN)
-    calc |∑' i, mertensAbelError (i + N)| ≤ ∑' i, |mertensAbelError (i + N)| := by
-          rw [← Real.norm_eq_abs]
-          exact norm_tsum_le_tsum_norm (by simpa [Real.norm_eq_abs] using hs)
-      _ ≤ _ := Real.tsum_le_of_sum_range_le (fun _ ↦ abs_nonneg _)
-          (sum_abs_mertensAbelError_tail_le hN)
-  have hN1 : 1 ≤ N := by omega
-  have hR := abs_sum_log_prime_div_sub_log_le hN1
-  have hlogN : 0 < Real.log N := Real.log_pos (by exact_mod_cast (show 1 < N by omega))
-  have hPf : primeLogDivSum N * invLogNat N = 1 + (primeLogDivSum N - Real.log N) *
-      invLogNat N := by
-    simp only [invLogNat]; field_simp; ring
-  have hRf : |(primeLogDivSum N - Real.log N) * invLogNat N| ≤ mertensBound * invLogNat N := by
-    rw [abs_mul, abs_of_nonneg (invLogNat_nonneg N)]
-    exact mul_le_mul_of_nonneg_right hR (invLogNat_nonneg N)
-  rw [habel, htel, hPf, ← hsplit]
-  have he : 1 + (primeLogDivSum N - Real.log N) * invLogNat N + (∑ n ∈ range N, mertensAbelError n +
-      Real.log (Real.log N)) - (Real.log (Real.log N) + (1 + (∑ i ∈ range N, mertensAbelError i +
-        ∑' i, mertensAbelError (i + N)))) = (primeLogDivSum N - Real.log N) * invLogNat N - ∑' i,
-            mertensAbelError (i + N) := by
-    ring
-  rw [he]
-  calc _ ≤ |(primeLogDivSum N - Real.log N) * invLogNat N| + |∑' i,
-         mertensAbelError (i + N)| := abs_sub _ _
-    _ ≤ _ := by linarith
-
-/-- DLMF 27.11.8 (proof). -/
-private lemma exists_isBigO_sum_prime_inv_sub_log_log :
-    ∃ A : ℝ, (fun x : ℝ ↦ ∑ p ∈ Nat.primesLE ⌊x⌋₊, (1 / p : ℝ) - (Real.log (Real.log x) + A))
-      =O[atTop] fun x ↦ 1 / Real.log x := by
-  refine ⟨1 + ∑' n, mertensAbelError n, IsBigO.of_bound (2 * (2 * mertensBound + 2)) ?_⟩
-  filter_upwards [eventually_ge_atTop (2 : ℝ)] with x hx
-  have hx0 : 0 < x := by linarith
-  set N := ⌊x⌋₊
-  have hN2 : 2 ≤ N := Nat.le_floor (by exact_mod_cast hx)
-  have hN2' : (2 : ℝ) ≤ N := by exact_mod_cast hN2
-  have hNx : (N : ℝ) ≤ x := Nat.floor_le hx0.le
-  have hxN : x < N + 1 := Nat.lt_floor_add_one x
-  have hcore := abs_sum_primesLE_inv_sub_log_log_le hN2
-  have hlN : 0 < Real.log N := Real.log_pos (by linarith)
-  have hlNx : Real.log N ≤ Real.log x := Real.log_le_log (by positivity) hNx
-  have hlx : 0 < Real.log x := lt_of_lt_of_le hlN hlNx
-  have hdiff : Real.log x - Real.log N ≤ 1 / N := by
-    rw [← Real.log_div hx0.ne' (by positivity)]
-    refine (Real.log_le_sub_one_of_pos (by positivity)).trans ?_
-    rw [div_sub_one (by positivity), div_le_div_iff_of_pos_right (by positivity)]
-    linarith
-  have hl2 : 1 / 2 ≤ Real.log N := by
-    have := Real.log_two_gt_d9
-    have := Real.log_le_log (by norm_num) hN2'
-    linarith
-  have h1N : 1 / (N : ℝ) ≤ 1 / 2 := by
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
-  have hlx2 : Real.log x ≤ 2 * Real.log N := by linarith
-  -- ln ln x - ln ln N
-  have hll0 : 0 ≤ Real.log (Real.log x) - Real.log (Real.log N) := by
-    have := Real.log_le_log hlN hlNx; linarith
-  have hll1 : Real.log (Real.log x) - Real.log (Real.log N) ≤ invLogNat N := by
-    rw [← Real.log_div hlx.ne' hlN.ne']
-    refine (Real.log_le_sub_one_of_pos (by positivity)).trans ?_
-    rw [div_sub_one hlN.ne', invLogNat, div_le_div_iff_of_pos_right hlN]
-    linarith
-  have hfN : invLogNat N ≤ 2 * (1 / Real.log x) := by
-    rw [invLogNat, div_le_iff₀ hlN, mul_comm, ← mul_assoc, mul_one_div, mul_comm,
-      le_div_iff₀ hlx]
-    linarith
-  have hC := mertensBound_nonneg
-  have hf0 := invLogNat_nonneg N
-  rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
-  have he : ∑ p ∈ Nat.primesLE N, (1 / p : ℝ) -
-      (Real.log (Real.log x) + (1 + ∑' n, mertensAbelError n)) =
-      (∑ p ∈ Nat.primesLE N, (1 / p : ℝ) -
-          (Real.log (Real.log N) + (1 + ∑' n, mertensAbelError n))) -
-        (Real.log (Real.log x) - Real.log (Real.log N)) := by ring
-  rw [he]
-  calc _ ≤ |∑ p ∈ Nat.primesLE N, (1 / p : ℝ) - (Real.log (Real.log N) +
-        (1 + ∑' n, mertensAbelError n))| + |Real.log (Real.log x) -
-            Real.log (Real.log N)| := abs_sub _ _
-    _ ≤ (2 * mertensBound + 1) * invLogNat N + invLogNat N := by
-        rw [abs_of_nonneg hll0]; linarith
-    _ = (2 * mertensBound + 2) * invLogNat N := by ring
-    _ ≤ (2 * mertensBound + 2) * (2 * (1 / Real.log x)) :=
-        mul_le_mul_of_nonneg_left hfN (by linarith)
-    _ = _ := by ring
 
 /-- Mean-value bounds for `t ↦ t^(α+1)`: `p u^α (v-u) ≤ v^p - u^p ≤ p v^α (v-u)`. -/
 private lemma rpow_add_one_sub_rpow_add_one_bounds {α : ℝ} (hα : 0 < α) {u v : ℝ} (hu : 0 ≤ u)
@@ -789,7 +359,7 @@ private lemma exists_abs_sum_sum_divisors_rpow_sub_le {α : ℝ} (hα : 0 < α) 
           linarith
       _ = _ := by ring
 
-/-- Estimate under the stated parameter and domain assumptions: `0 ≤ realZetaSucc α`. -/
+/-- `realZetaSucc α = ∑' d, (d^{α+1})⁻¹` is nonnegative for every real `α`. -/
 private lemma realZetaSucc_nonneg (α : ℝ) : 0 ≤ realZetaSucc α := tsum_nonneg fun d ↦ by positivity
 
 /-- `ζ(α + 1) = Z` for real `α > 0`. -/
@@ -934,7 +504,13 @@ theorem sum_totient_div_asymptotic :
 theorem sum_prime_inv_asymptotic :
     ∃ A : ℝ, (fun x : ℝ ↦ ∑ p ∈ Nat.primesLE ⌊x⌋₊, (1 / p : ℝ) - (Real.log (Real.log x) + A))
       =O[atTop] fun x ↦ 1 / Real.log x :=
-  exists_isBigO_sum_prime_inv_sub_log_log
+  let ⟨B, hB⟩ := Chebyshev.exists_abs_sum_primesLE_one_div_sub_log_log_sub_le
+  ⟨B, IsBigO.of_bound (2 * (Real.log 4 + 4)) <| by
+    filter_upwards [eventually_ge_atTop (2 : ℝ)] with x hx
+    have hlx : 0 < Real.log x := Real.log_pos (by linarith)
+    rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity), ← mul_div_assoc, mul_one,
+      ← sub_sub]
+    exact hB x hx⟩
 
 /-- DLMF 27.11.9: for `(h, k) = 1`, `k > 0`, there is a constant `B` (depending on `h, k`) with
 `∑_{p≤x, p≡h (mod k)} 1/p = (1/φ(k)) ln ln x + B + O(1/ln x)`. -/
@@ -943,13 +519,6 @@ theorem sum_prime_inv_ap_asymptotic {h k : ℕ} (hk : 0 < k) (hhk : h.Coprime k)
     ∃ B : ℝ, (fun x : ℝ ↦ ∑ p ∈ (Nat.primesLE ⌊x⌋₊).filter (fun p ↦ p ≡ h [MOD k]), (1 / p : ℝ)
       - (Real.log (Real.log x) / k.totient + B)) =O[atTop] fun x ↦ 1 / Real.log x := by
   sorry
-
-/-- DLMF 27.11.10 (Mertens): `∑_{p≤x} (ln p)/p = ln x + O(1)`. -/
-@[dlmf 27.11.E10]
-theorem sum_log_prime_div_asymptotic :
-    (fun x : ℝ ↦ ∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p / p - Real.log x) =O[atTop]
-      fun _ ↦ (1 : ℝ) :=
-  isBigO_sum_log_prime_div_sub_log
 
 /-- DLMF 27.11.11: for `(h, k) = 1`, `k > 0`,
 `∑_{p≤x, p≡h (mod k)} (ln p)/p = (1/φ(k)) ln x + O(1)`. -/

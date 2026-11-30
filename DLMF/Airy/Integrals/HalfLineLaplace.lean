@@ -3,7 +3,7 @@ Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
-module
+module -- shake: keep-all
 
 public import DLMF.Airy.Integrals.HalfLineLaplace.LaplaceTransforms
 public import DLMF.Airy.Integrals.HalfLineLaplace.MellinStieltjesAndTails
@@ -18,13 +18,13 @@ The Mellin evaluation uses the Bessel K moment and the Gamma multiplication form
 
 ## Main definitions
 
-* `airyLapL`: `L(p) = ∫₀^∞ e^{-pt} Ai(t) dt`.
-* `airyLapNB`: `∫₀^∞ e^{-qt} Bi(-t) dt`.
+* `airyAiLaplace`: `L(p) = ∫₀^∞ e^{-pt} Ai(t) dt`.
+* `airyBiNegLaplace`: `∫₀^∞ e^{-qt} Bi(-t) dt`.
 * `airyRepeatedTail`: repeated upper improper integrals.
 
 ## Main results
 
-* `airyLapL_ode`: the transform equation `L'(p) = -p² L(p) + Ai'(0) + p Ai(0)`.
+* `airyAiLaplace_ode`: the transform equation `L'(p) = -p² L(p) + Ai'(0) + p Ai(0)`.
 * `airyAi_laplace`: DLMF 9.10.14.
 * `airyAi_negative_laplace`: DLMF 9.10.15.
 * `airyBi_negative_laplace`: DLMF 9.10.16.

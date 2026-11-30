@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Combinatorics.Enumerative.Pentagonal.Basic
-public import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.Linarith.Frontend
 
 /-!
 # A bound for generalized pentagonal numbers
@@ -17,7 +18,7 @@ public import Mathlib.Tactic.Linarith
   `|k|`.
 -/
 
-@[expose] public section
+public section
 
 /-- The generalized pentagonal number of `k` is at least `|k|`. -/
 theorem Int.natAbs_le_pentagonal (k : ℤ) : k.natAbs ≤ pentagonal k := by

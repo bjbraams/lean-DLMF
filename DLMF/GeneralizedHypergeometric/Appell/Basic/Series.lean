@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.Basic
-public import DLMF.Hypergeometric.Basic.AppellF4
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
 
 /-!
 # Appell and Horn series, domains and differential operators
@@ -38,6 +38,10 @@ namespace DLMF.Hypergeometric
 @[expose]
 def AppellRegular (c : ℂ) : Prop := ∀ n : ℕ,c≠ -(n:ℂ)
 
+/-- The defining property of `AppellRegular`. -/
+theorem appellRegular_iff (c : ℂ) :
+    AppellRegular c ↔ ∀ n : ℕ,c≠ -(n:ℂ) := Iff.rfl
+
 /-- Bidisc of absolute convergence for F1 and F3. -/
 @[expose]
 def appellBidisc : Set (ℂ × ℂ) := {p | ‖p.1‖<1 ∧ ‖p.2‖<1}
@@ -54,17 +58,33 @@ def appellF4Domain : Set (ℂ × ℂ) := {p | Real.sqrt ‖p.1‖+Real.sqrt ‖p
 @[expose]
 def appellDx (f : ℂ→ℂ→ℂ) (x y : ℂ) : ℂ := deriv (fun t => f t y) x
 
+/-- The defining equation of `appellDx`. -/
+theorem appellDx_def (f : ℂ→ℂ→ℂ) (x y : ℂ) :
+    appellDx f x y = (deriv (fun t => f t y) x : ℂ) := rfl
+
 /-- The second-variable derivative of a bivariate complex function. -/
 @[expose]
 def appellDy (f : ℂ→ℂ→ℂ) (x y : ℂ) : ℂ := deriv (f x) y
+
+/-- The defining equation of `appellDy`. -/
+theorem appellDy_def (f : ℂ→ℂ→ℂ) (x y : ℂ) :
+    appellDy f x y = (deriv (f x) y : ℂ) := rfl
 
 /-- The first Euler operator in two variables. -/
 @[expose]
 def appellThetaX (f : ℂ→ℂ→ℂ) : ℂ→ℂ→ℂ := fun x y => x*appellDx f x y
 
+/-- The defining equation of `appellThetaX`. -/
+theorem appellThetaX_def (f : ℂ→ℂ→ℂ) :
+    appellThetaX f = (fun x y => x*appellDx f x y : ℂ→ℂ→ℂ) := rfl
+
 /-- The second Euler operator in two variables. -/
 @[expose]
 def appellThetaY (f : ℂ→ℂ→ℂ) : ℂ→ℂ→ℂ := fun x y => y*appellDy f x y
+
+/-- The defining equation of `appellThetaY`. -/
+theorem appellThetaY_def (f : ℂ→ℂ→ℂ) :
+    appellThetaY f = (fun x y => y*appellDy f x y : ℂ→ℂ→ℂ) := rfl
 
 /-- Analytic continuation of a two-variable germ along a continuous parameterized path.
 This is the two-variable domain analogue of TauCeti.IsAnalyticContinuationAlong. -/

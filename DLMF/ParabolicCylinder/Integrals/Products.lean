@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.Integrals.Representations
+public import DLMF.ParabolicCylinder.Basic.Functions
+public import DLMF.Core.Basic
+import DLMF.ParabolicCylinder.Integrals.Representations
+import DLMF.ParabolicCylinder.ContourTools
+import DLMF.ParabolicCylinder.ElementaryProperties
+import DLMF.ParabolicCylinder.EquationAndIntegrals
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 
 /-!
 # Integral products of parabolic cylinder functions
@@ -26,7 +32,7 @@ namespace DLMF.Confluent
 (-t^2/4)*(t:ℂ)^(μ-1)*parabolicCylinderU a t) 0 (Real.sqrt π*2^(-(μ+a+1/2)/2)*Gamma μ/Gamma
 ((μ+a+3/2)/2))`. -/
 @[dlmf 12.12.E1]
-theorem pcf_integral_1 {μ : ℂ} (hμ : 0 < μ.re) (a : ℂ) :
+theorem hasIntegralAtTop_exp_mul_cpow_mul_parabolicCylinderU {μ : ℂ} (hμ : 0 < μ.re) (a : ℂ) :
     HasIntegralAtTop (fun t : ℝ => exp (-t^2/4)*(t:ℂ)^(μ-1)*parabolicCylinderU a t) 0
         (Real.sqrt π*2^(-(μ+a+1/2)/2)*Gamma μ/Gamma ((μ+a+3/2)/2)) := by
   obtain ⟨hI, hV⟩ := laplace_kummerU_gauss (a := a/2+1/4) (b := μ/2) (c := 1/2) (z := 1)
@@ -35,7 +41,7 @@ theorem pcf_integral_1 {μ : ℂ} (hμ : 0 < μ.re) (a : ℂ) :
   set C : ℂ := (2:ℂ)^(-(1/4)-a/2) * (2:ℂ)^(μ/2-1)
   have heq : EqOn (fun t : ℝ => C * ((t:ℂ) * tricomiLaplaceKernel (a/2+1/4) (μ/2) (1/2) 1 (t^2/2)))
       (fun t : ℝ => exp (-t^2/4)*(t:ℂ)^(μ-1)*parabolicCylinderU a t) (Ioi 0) :=
-    fun t ht => (CylinderIntegrals.integrand_1 μ a ht).symm
+    fun t ht => (CylinderIntegrals.integrand_exp_neg_sq_div_four_eq μ a ht).symm
   have H := IntegrableOn.congr_fun (hI2.const_mul C) heq measurableSet_Ioi
   have T := hasIntegralAtTop_of_integrableOn H
   rw [← setIntegral_congr_fun measurableSet_Ioi heq, integral_const_mul, hV2, hV, sub_self,
@@ -59,7 +65,7 @@ theorem pcf_integral_1 {μ : ℂ} (hμ : 0 < μ.re) (a : ℂ) :
 (-3*t^2/4)*(t:ℂ)^(-a-3/2)*parabolicCylinderU a t) 0 (2^(1/4+a/2)*Gamma (-a-1/2)*cos
 ((a/4+1/8)*π))`. -/
 @[dlmf 12.12.E2]
-theorem pcf_integral_2 {a : ℂ} (ha : a.re < -1/2) :
+theorem hasIntegralAtTop_exp_three_mul_cpow_mul_parabolicCylinderU {a : ℂ} (ha : a.re < -1/2) :
     HasIntegralAtTop (fun t : ℝ => exp (-3*t^2/4)*(t:ℂ)^(-a-3/2)*parabolicCylinderU a t) 0
         (2^(1/4+a/2)*Gamma (-a-1/2)*cos ((a/4+1/8)*π)) := by
   set μ : ℂ := -a-1/2 with hμ
@@ -72,7 +78,7 @@ theorem pcf_integral_2 {a : ℂ} (ha : a.re < -1/2) :
   have heq : EqOn (fun t : ℝ => C * ((t:ℂ) * tricomiLaplaceKernel (a/2+1/4) (μ/2) (1/2) 2 (t^2/2)))
       (fun t : ℝ => exp (-3*t^2/4)*(t:ℂ)^(-a-3/2)*parabolicCylinderU a t) (Ioi 0) := fun t ht => by
     rw [show -a-3/2 = μ - 1 by rw [hμ]; ring]
-    exact (CylinderIntegrals.integrand_2 μ a ht).symm
+    exact (CylinderIntegrals.integrand_exp_neg_three_sq_div_four_eq μ a ht).symm
   have H := IntegrableOn.congr_fun (hI2.const_mul C) heq measurableSet_Ioi
   have T := hasIntegralAtTop_of_integrableOn H
   rw [← setIntegral_congr_fun measurableSet_Ioi heq, integral_const_mul, hV2, hab,
@@ -133,7 +139,7 @@ theorem CylinderContour.U_cos {a : ℂ} (ha : a.re < 1/2) (t : ℝ) :
           (norm_nonneg _)
       congr 2; simp
   refine ⟨hI, ?_⟩
-  have h4 := parabolicCylinderU_integral_4 ha (t:ℂ)
+  have h4 := hasIntegralAtTop_parabolicCylinderU_cos ha (t:ℂ)
   have hT := intervalIntegral_tendsto_integral_Ioi 0
     (hI.const_mul ((Real.sqrt (2/π):ℂ)*exp ((t:ℂ)^2/4))) tendsto_id
   have hU := tendsto_nhds_unique h4.tendsto (hT.congr fun R => by
@@ -367,7 +373,8 @@ theorem CylinderContour.integral_3_all {a : ℂ} (ha : a.re < 1/2) {x : ℝ} (hx
 (-t^2/4)*(t:ℂ)^(-a-1/2)/(x^2+t^2:ℂ)*parabolicCylinderU a t) 0 ((Real.sqrt (π/2):ℂ)*Gamma
 (1/2-a)*(x:ℂ)^(-a-3/2)*exp (x^2/4)*parabolicCylinderU (-a) x)`. -/
 @[dlmf 12.12.E3]
-theorem pcf_integral_3 {a : ℂ} (ha : a.re < 1/2) {x : ℝ} (hx : 0 < x) :
+theorem hasIntegralAtTop_div_sq_add_sq_mul_parabolicCylinderU {a : ℂ} (ha : a.re < 1/2) {x : ℝ}
+    (hx : 0 < x) :
     HasIntegralAtTop (fun t : ℝ => exp (-t^2/4)*(t:ℂ)^(-a-1/2)/(x^2+t^2:ℂ)*parabolicCylinderU a t) 0
         ((Real.sqrt (π/2):ℂ)*Gamma (1/2-a)*(x:ℂ)^(-a-3/2)*exp
             (x^2/4)*parabolicCylinderU (-a) x) := by

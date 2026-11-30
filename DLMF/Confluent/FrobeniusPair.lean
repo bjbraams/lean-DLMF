@@ -5,17 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Basic
-
+public import DLMF.Confluent.Basic.KummerM
 import DLMFMathlib.Analysis.ODE.EulerEquation
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # The second nonresonant Kummer Frobenius solution
 
-Andrews, Askey and Roy, *Special Functions*, §4.1, pp. 188–190,
-synopsis AAR-4.1–4.4. The principal slit fixes the power z^(1-c), while
+Andrews, Askey and Roy, *Special Functions*, §4.1, pp. 188–190. The principal slit fixes the power
+z^(1-c), while
 noninteger c makes both ordinary Kummer denominators regular. The common
 power substitution also applies to the confluent limit equation. Mathlib's
 Leibniz rule and the principal power derivatives give the transformed operator.
@@ -52,7 +51,7 @@ theorem confluent_operator_cpow_mul (a c d : ℂ) {f : ℂ → ℂ} {z : ℂ}
   ring
 
 /-- The shifted-power Kummer function solves the original confluent equation.
-Andrews–Askey–Roy, §4.1, synopsis AAR-4.1–4.4. Together with the existing nonzero
+Andrews–Askey–Roy, §4.1. Together with the existing nonzero
 `wronskian_kummerM_pair` this is the second Frobenius solution. -/
 theorem kummerM_shifted_frobenius_ode (a c : ℂ) (hc : ∀ n : ℤ, c ≠ n)
     {z : ℂ} (hz : z ∈ slitPlane) :

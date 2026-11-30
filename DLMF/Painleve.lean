@@ -19,8 +19,10 @@ public import DLMF.Painleve.Hamiltonian
 public import DLMF.Painleve.Isomonodromy
 public import DLMF.Painleve.Basic.Solutions
 public import DLMF.Painleve.RationalDLMF
+public import DLMF.Painleve.RationalPII
 public import DLMF.Painleve.ElementarySolutions
 public import DLMF.Painleve.SpecialSolutions
+public import DLMF.Painleve.SpecialSolutionsPII
 public import DLMF.Painleve.RealAsymptotics
 public import DLMF.Painleve.Reductions
 public import DLMF.Painleve.Combinatorics

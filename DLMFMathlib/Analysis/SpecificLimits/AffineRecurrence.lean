@@ -4,9 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
+
 public import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Topology.Order.LiminfLimsup
-import Mathlib.Order.Filter.AtTopBot.Finset
 
 /-!
 # Affine recurrences with a vanishing coefficient

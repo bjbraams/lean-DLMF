@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Basic.RiemannProperties
+public import DLMF.Zeta.Basic.Riemann
 
 /-!
 # Reflection formulas for the Riemann zeta function (DLMF §25.4)

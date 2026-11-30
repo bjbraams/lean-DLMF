@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Basic.ShiftedFactorials
-public import DLMF.QSeries.QBinomial
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # A finite telescoping recurrence for the q-Whipple sum
@@ -29,6 +29,12 @@ def kernel (e x q N : ℂ) (k : ℕ) : ℂ :=
   qPochhammer N⁻¹ q k * qPochhammer (N * q) q k * qPochhammer x (q ^ 2) k /
     (qPochhammer e q k * qPochhammer (x * q / e) q k *
       qPochhammer (q ^ 2) (q ^ 2) k) * q ^ k
+
+/-- The defining formula of `kernel`. -/
+theorem kernel_def (e x q N : ℂ) (k : ℕ) :
+    kernel e x q N k = qPochhammer N⁻¹ q k * qPochhammer (N * q) q k * qPochhammer x (q ^ 2) k /
+        (qPochhammer e q k * qPochhammer (x * q / e) q k *
+          qPochhammer (q ^ 2) (q ^ 2) k) * q ^ k := rfl
 
 /-- Interchanging a block of length two with an arbitrary shifted-factorial block. -/
 lemma pochhammer_two_shift (a q : ℂ) (k : ℕ) :
@@ -82,13 +88,27 @@ def certificateFactor (e x q N t : ℂ) : ℂ :=
     (1 - e * t / q) * (1 - x * t / e) * (1 - t ^ 2) /
       (t * (1 - N * q * t) * (1 - N * q ^ 2 * t))
 
+/-- The defining formula of `certificateFactor`. -/
+theorem certificateFactor_def (e x q N t : ℂ) :
+    certificateFactor e x q N t = e * N * q ^ 2 * (N ^ 2 * q ^ 3 - 1) *
+        (1 - e * t / q) * (1 - x * t / e) * (1 - t ^ 2) /
+          (t * (1 - N * q * t) * (1 - N * q ^ 2 * t)) := rfl
+
 /-- The coefficient of the sum at truncation `n+2`. -/
 @[expose]
 def nextFactor (e x q N : ℂ) : ℂ := (1 - e * N * q) * (e - x * N * q ^ 2)
 
+/-- The defining formula of `nextFactor`. -/
+theorem nextFactor_def (e x q N : ℂ) :
+    nextFactor e x q N = (1 - e * N * q) * (e - x * N * q ^ 2) := rfl
+
 /-- The coefficient of the sum at truncation `n`. -/
 @[expose]
 def currentFactor (e x q N : ℂ) : ℂ := (e - N * q ^ 2) * (x - e * N * q)
+
+/-- The defining formula of `currentFactor`. -/
+theorem currentFactor_def (e x q N : ℂ) :
+    currentFactor e x q N = (e - N * q ^ 2) * (x - e * N * q) := rfl
 
 /-- The summand has its rational index ratio, also at totalized lower parameters. -/
 lemma kernel_succ (e x q N : ℂ) (k : ℕ) :
@@ -157,10 +177,19 @@ lemma kernel_contiguous {e x q N : ℂ} (he : e ≠ 0) (hq0 : q ≠ 0) (hN : N �
 def finiteSum (e x q : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (n + 1), kernel e x q (q ^ n) k
 
+/-- The defining formula of `finiteSum`. -/
+theorem finiteSum_def (e x q : ℂ) (n : ℕ) :
+    finiteSum e x q n = ∑ k ∈ range (n + 1), kernel e x q (q ^ n) k := rfl
+
 /-- The telescoping certificate at natural powers of the base. -/
 @[expose]
 def certificate (e x q : ℂ) (n k : ℕ) : ℂ :=
   certificateFactor e x q (q ^ n) (q ^ k) * kernel e x q (q ^ n * q ^ 2) k
+
+/-- The defining formula of `certificate`. -/
+theorem certificate_def (e x q : ℂ) (n k : ℕ) :
+    certificate e x q n k =
+      certificateFactor e x q (q ^ n) (q ^ k) * kernel e x q (q ^ n * q ^ 2) k := rfl
 
 /-- The upper reciprocal power truncates the summand even at totalized lower parameters. -/
 lemma kernel_pow_eq_zero {e x q : ℂ} (hq0 : q ≠ 0) {n k : ℕ} (hk : n < k) :

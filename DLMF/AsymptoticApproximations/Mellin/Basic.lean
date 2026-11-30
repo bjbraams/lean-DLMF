@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 /-!
 # Mellin transform methods: definitions (DLMF §2.5)
@@ -41,6 +40,10 @@ namespace DLMF.AsymptoticApproximations
 def mellinTruncLow (f : ℝ → ℂ) : ℝ → ℂ :=
   (Iic (1 : ℝ)).indicator f
 
+/-- The defining formula of `mellinTruncLow`. -/
+theorem mellinTruncLow_def (f : ℝ → ℂ) :
+    mellinTruncLow f = (Iic (1 : ℝ)).indicator f := rfl
+
 /-- DLMF 2.5.22, 2.5.24: `f₂(t) = f(t) - f₁(t)`. -/
 @[expose,
   dlmf 2.5.E22, dlmf 2.5.E24]
@@ -62,11 +65,21 @@ def besselSqMellinKernel (ν : ℝ) (z : ℂ) : ℂ :=
   (2 : ℂ) ^ (z - 1) * Gamma (ν + z / 2) * (Gamma (1 - z / 2))⁻¹ ^ 2 *
     (Gamma (1 + ν - z / 2))⁻¹ * (Gamma z)⁻¹
 
+/-- The defining formula of `besselSqMellinKernel`. -/
+theorem besselSqMellinKernel_def (ν : ℝ) (z : ℂ) :
+    besselSqMellinKernel ν z =
+      (2 : ℂ) ^ (z - 1) * Gamma (ν + z / 2) * (Gamma (1 - z / 2))⁻¹ ^ 2 *
+      (Gamma (1 + ν - z / 2))⁻¹ * (Gamma z)⁻¹ := rfl
+
 /-- DLMF 2.5.12: `aₙ = 2^{n-1} Γ(ν + n/2) / (Γ²(1 - n/2) Γ(1 + ν - n/2) Γ(n))`. -/
 @[expose,
   dlmf 2.5.E12]
 def besselSqMellinA (ν : ℝ) (n : ℕ) : ℂ :=
   besselSqMellinKernel ν n
+
+/-- The defining formula of `besselSqMellinA`. -/
+theorem besselSqMellinA_def (ν : ℝ) (n : ℕ) :
+    besselSqMellinA ν n = besselSqMellinKernel ν n := rfl
 
 /-- DLMF 2.5.13: `bₙ = -A'(n)`, where `A = besselSqMellinKernel ν`, so that the residue 2.5.11 of
 `x^{-z} A(z) π²/sin²(πz)` at `z = n` is `-(aₙ ln x + bₙ) x^{-n}` (see `BesselExample`). Where all
@@ -78,5 +91,9 @@ because a reciprocal Gamma function vanishes and DLMF's product is of the form `
   dlmf 2.5.E13]
 def besselSqMellinB (ν : ℝ) (n : ℕ) : ℂ :=
   -deriv (besselSqMellinKernel ν) n
+
+/-- The defining formula of `besselSqMellinB`. -/
+theorem besselSqMellinB_def (ν : ℝ) (n : ℕ) :
+    besselSqMellinB ν n = -deriv (besselSqMellinKernel ν) n := rfl
 
 end DLMF.AsymptoticApproximations

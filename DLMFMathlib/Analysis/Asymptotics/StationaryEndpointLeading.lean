@@ -5,19 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.SingularFourierRemainders
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Topology.Instances.EReal.Lemmas
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
 /-!
 # Leading stationary-endpoint asymptotic with finite variation tails
 
 Olver, *Asymptotics and Special Functions*, Chapter 3, Theorem 13.1,
-pp. 100–102, synopsis O-3.14. Only two differentiated phase equivalents and
+pp. 100–102. Only two differentiated phase equivalents and
 one differentiated amplitude equivalent are required. The right endpoint may be infinite.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory Complex Asymptotics
 open scoped Topology ENNReal
@@ -27,7 +26,7 @@ namespace Asymptotics
 /-- The leading oscillatory endpoint term under the source's weak regularity and variation
 hypotheses. Zero differentiated leading coefficients are expressed as limits to zero, so
 exponents equal to one cause no false nonzero equivalent. Olver, Chapter 3,
-Theorem 13.1, synopsis O-3.14. -/
+Theorem 13.1. -/
 theorem exists_stationaryEndpoint_leading_limit {a μ lam P : ℝ} {b : EReal} {Q : ℂ}
     (hab : (a : EReal) < b) (hμ : 0 < μ) (hlam : 0 < lam) (hlamμ : lam < μ)
     (hP : 0 < P) (hQ : Q ≠ 0) {p : ℝ → ℝ} {q : ℝ → ℂ}

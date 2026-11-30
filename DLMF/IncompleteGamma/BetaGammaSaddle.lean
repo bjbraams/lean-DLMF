@@ -6,11 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.IncompleteGamma.BetaAsymptotics
-public import DLMF.IncompleteGamma.BetaRealTransition
 public import DLMFMathlib.Analysis.Analytic.QuadraticInverse
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import DLMFMathlib.Algebra.BigOperators.BinomialTransform
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # The beta-to-gamma saddle contour and complete coefficient algorithm
@@ -35,30 +33,30 @@ namespace DLMF.Statistical
 def Real.betaGammaPhaseConstant (μ : ℝ) : ℝ :=
   (1 + μ) * _root_.Real.log (1 + μ) - μ
 
-/-- The principal beta saddle phase, Temme (11.47), synopsis TEM-11-15. -/
+/-- The principal beta saddle phase, Temme (11.47). -/
 @[expose]
 def betaGammaBetaPhase (μ : ℝ) (t : ℂ) : ℂ := -log t - μ * log (1 - t)
 
-/-- The principal gamma saddle phase, Temme (11.47), synopsis TEM-11-15. -/
+/-- The principal gamma saddle phase, Temme (11.47). -/
 @[expose]
 def betaGammaGammaPhase (μ : ℝ) (s : ℂ) : ℂ := s - μ * log s
 
 /-- The branch of the inverse phase map whose real derivative is negative at the saddle.
-Temme (11.47)–(11.49), synopsis TEM-11-15. -/
+Temme (11.47)–(11.49). -/
 @[expose]
 def betaGammaLocalInverse (μ : ℝ) : ℂ → ℂ :=
   analyticSaddleMap (betaGammaBetaPhase μ) (betaGammaGammaPhase μ)
     μ (1 / (1 + μ)) (-((1 + μ) ^ (-(3 / 2 : ℝ)) : ℝ))
 
 /-- The upward Hankel deformation through `μ`, with the removable value at zero
-provided by `sinc 0 = 1`. Temme (11.50)–(11.51), synopsis TEM-11-15. -/
+provided by `sinc 0 = 1`. Temme (11.50)–(11.51). -/
 @[expose]
 def betaGammaHankelPoint (μ θ : ℝ) : ℂ :=
   (μ / _root_.Real.sinc θ : ℝ) * exp (I * θ)
 
 /-- A continuation of the normalized inverse germ along the specified Hankel contour
 and positive axis. The principal phase equation and the germ fix its branch.
-Temme (11.47)–(11.51), synopsis TEM-11-15. -/
+Temme (11.47)–(11.51). -/
 @[expose]
 def IsBetaGammaContinuation (μ : ℝ) (t : ℂ → ℂ) : Prop :=
   ∃ U : Set ℂ, IsOpen U ∧ IsConnected U ∧
@@ -71,13 +69,13 @@ def IsBetaGammaContinuation (μ : ℝ) (t : ℂ → ℂ) : Prop :=
 
 /-- The analytic continuation of the normalized saddle inverse.
 Only its values and derivatives on the prescribed continuation domain are used.
-Temme (11.47)–(11.51), synopsis TEM-11-15. -/
+Temme (11.47)–(11.51). -/
 @[expose]
 def betaGammaContinuation (μ : ℝ) : ℂ → ℂ :=
   Classical.epsilon (IsBetaGammaContinuation μ)
 
 /-- The pole-subtracted amplitude of the beta-to-gamma contour, filled by its
-removable limit at `s=η`. Temme (11.50)–(11.53), synopsis TEM-11-15. -/
+removable limit at `s=η`. Temme (11.50)–(11.53). -/
 @[expose]
 def betaGammaAmplitude (μ x : ℝ) (s : ℂ) : ℂ :=
   let η := Real.betaZeta μ x
@@ -86,26 +84,26 @@ def betaGammaAmplitude (μ x : ℝ) (s : ℂ) : ℂ :=
   if s = η then limUnder (𝓝[≠] s) raw else raw s
 
 /-- The actual Taylor coefficient `h_n=h⁽ⁿ⁾(μ)/n!`.
-Temme (11.53), synopsis TEM-11-15. -/
+Temme (11.53). -/
 @[expose]
 def betaGammaContourCoefficient (n : ℕ) (μ x : ℝ) : ℂ :=
   iteratedDeriv n (betaGammaAmplitude μ x) μ / n.factorial
 
 /-- The explicit falling-factorial polynomial `Φ_n(q)`.
-Temme (11.54)–(11.58), synopsis TEM-11-15; the corrected value is `Φ₂=-q`. -/
+Temme (11.54)–(11.58); the corrected value is `Φ₂=-q`. -/
 @[expose]
 def betaGammaMomentCoefficient (n : ℕ) (q : ℂ) : ℂ :=
   ∑ j ∈ range (n + 1), (n.choose j : ℂ) * (-q) ^ (n - j) *
     (descPochhammer ℂ j).eval q
 
 /-- The pullback of `e^(ps)s^(-q-1)` times an amplitude along the actual Hankel curve.
-Temme (11.50)–(11.58), synopsis TEM-11-15. -/
+Temme (11.50)–(11.58). -/
 @[expose]
 def betaGammaContourKernel (p q μ : ℝ) (h : ℂ → ℂ) (θ : ℝ) : ℂ :=
   let s := betaGammaHankelPoint μ θ
   exp (p * s) * s ^ (-(q : ℂ) - 1) * h s * deriv (betaGammaHankelPoint μ) θ
 
-/-- The exact transformed prefactor, Temme (11.50), synopsis TEM-11-15. -/
+/-- The exact transformed prefactor, Temme (11.50). -/
 @[expose]
 def betaGammaContourPrefactor (p q x : ℝ) : ℂ :=
   (x : ℂ) ^ (p : ℂ) * (1 - x : ℂ) ^ (q : ℂ) *
@@ -244,7 +242,7 @@ theorem betaGammaGammaPhase_derivatives {μ : ℝ} {w : ℂ} (hw : w ∈ slitPla
   rw [hd.deriv]
   ring
 /-- The normalized local phase map exists with its prescribed decreasing branch.
-Temme (11.47)–(11.49), synopsis TEM-11-15. -/
+Temme (11.47)–(11.49). -/
 theorem betaGammaLocalInverse_spec {μ : ℝ} (hμ : 0 < μ) :
     IsAnalyticSaddleMap (betaGammaBetaPhase μ) (betaGammaGammaPhase μ)
       μ (1 / (1 + μ)) (-((1 + μ) ^ (-(3 / 2 : ℝ)) : ℝ))
@@ -295,37 +293,37 @@ theorem betaGammaLocalInverse_spec {μ : ℝ} (hμ : 0 < μ) :
     ring
 
 /-- The normalized saddle germ continues along the specified Hankel deformation.
-Temme (11.47)–(11.51), synopsis TEM-11-15. -/
+Temme (11.47)–(11.51). -/
 theorem exists_isBetaGammaContinuation {μ : ℝ} (hμ : 0 < μ) :
     ∃ t : ℂ → ℂ, IsBetaGammaContinuation μ t := by
   sorry
 
 /-- The canonical continuation has its defining branch, phase and analytic domain.
-Temme (11.47)–(11.51), synopsis TEM-11-15. -/
+Temme (11.47)–(11.51). -/
 theorem betaGammaContinuation_spec {μ : ℝ} (hμ : 0 < μ) :
     IsBetaGammaContinuation μ (betaGammaContinuation μ) := by
   exact Classical.epsilon_spec (exists_isBetaGammaContinuation hμ)
 
 /-- The complex continuation restricts to the canonical decreasing real inverse.
-Temme (11.47)–(11.49), synopsis TEM-11-15. -/
+Temme (11.47)–(11.49). -/
 theorem betaGammaContinuation_ofReal {μ s : ℝ} (hμ : 0 < μ) (hs : 0 < s) :
     betaGammaContinuation μ s = (Real.betaGeneralX μ s : ℂ) := by
   sorry
 
 /-- The continued amplitude is analytic at the saddle, including the transition.
-Temme (11.50)–(11.53), synopsis TEM-11-15. -/
+Temme (11.50)–(11.53). -/
 theorem analyticAt_betaGammaAmplitude {μ x : ℝ} (hμ : 0 < μ)
     (hx : 0 < x) (hx1 : x < 1) : AnalyticAt ℂ (betaGammaAmplitude μ x) μ := by
   sorry
 
 /-- The first two moment-polynomial initial conditions.
-Temme (11.54)–(11.58), synopsis TEM-11-15. -/
+Temme (11.54)–(11.58). -/
 theorem betaGammaMomentCoefficient_initial (q : ℂ) :
     betaGammaMomentCoefficient 0 q = 1 ∧ betaGammaMomentCoefficient 1 q = 0 := by
   simp [betaGammaMomentCoefficient, sum_range_succ]
 
 /-- The complete moment-polynomial recursion, including the corrected sign of `Φ₂`.
-Temme (11.54)–(11.58), synopsis TEM-11-15. -/
+Temme (11.54)–(11.58). -/
 theorem betaGammaMomentCoefficient_recurrence (n : ℕ) (q : ℂ) :
     betaGammaMomentCoefficient (n + 2) q = -((n : ℂ) + 1) *
       (betaGammaMomentCoefficient (n + 1) q + q * betaGammaMomentCoefficient n q) := by
@@ -337,14 +335,14 @@ theorem betaGammaMomentCoefficient_recurrence (n : ℕ) (q : ℂ) :
   ring
 
 /-- The second moment polynomial is `-q`, correcting the printed value `2q`.
-Temme (11.58), synopsis TEM-11-15 and erratum TEM-E11. -/
+Temme (11.58) and erratum TEM-E11. -/
 @[simp] theorem betaGammaMomentCoefficient_two (q : ℂ) :
     betaGammaMomentCoefficient 2 q = -q := by
   norm_num [betaGammaMomentCoefficient, sum_range_succ, descPochhammer_succ_right]
   ring
 
 /-- Each polynomial-weighted Hankel moment is absolutely integrable.
-Temme (11.54)–(11.58), synopsis TEM-11-15. -/
+Temme (11.54)–(11.58). -/
 theorem integrableOn_betaGammaContour_monomial {p q : ℝ} (hp : 0 < p) (hq : 0 < q)
     (n : ℕ) :
     IntegrableOn (betaGammaContourKernel p q (q / p)
@@ -352,7 +350,7 @@ theorem integrableOn_betaGammaContour_monomial {p q : ℝ} (hp : 0 < p) (hq : 0 
   sorry
 
 /-- Exact evaluation of every centered Hankel moment.
-Temme (11.54)–(11.58), synopsis TEM-11-15. -/
+Temme (11.54)–(11.58). -/
 theorem integral_betaGammaContour_monomial {p q : ℝ} (hp : 0 < p) (hq : 0 < q)
     (n : ℕ) :
     (2 * π * I : ℂ)⁻¹ * (∫ θ in Ioo (-π) π,
@@ -362,7 +360,7 @@ theorem integral_betaGammaContour_monomial {p q : ℝ} (hp : 0 < p) (hq : 0 < q)
   sorry
 
 /-- The exact finite Taylor remainder of the continued amplitude is contour-integrable.
-Temme (11.50)–(11.58), synopsis TEM-11-15. -/
+Temme (11.50)–(11.58). -/
 theorem integrableOn_betaGammaContour_taylor_remainder {p q x : ℝ}
     (hp : 0 < p) (hq : 0 < q) (hx : 0 < x) (hx1 : x < 1) (N : ℕ) :
     IntegrableOn (betaGammaContourKernel p q (q / p) (fun s =>
@@ -371,7 +369,7 @@ theorem integrableOn_betaGammaContour_taylor_remainder {p q x : ℝ}
   sorry
 
 /-- The gamma term and exact finite Taylor-remainder contour represent the beta ratio.
-Temme (11.50)–(11.58), synopsis TEM-11-15. No variable-parameter asymptotic scale is assumed. -/
+Temme (11.50)–(11.58). No variable-parameter asymptotic scale is assumed. -/
 theorem regularizedIncompleteBeta_eq_gamma_sub_finite_contour {p q x : ℝ}
     (hp : 0 < p) (hq : 0 < q) (hx : 0 < x) (hx1 : x < 1) (N : ℕ) :
     regularizedIncompleteBeta p q x =
@@ -387,7 +385,7 @@ theorem regularizedIncompleteBeta_eq_gamma_sub_finite_contour {p q x : ℝ}
 
 /-- The finite-truncation error is bounded by the integral of the actual contour
 remainder's norm, uniformly as an exact identity for every positive pair `p,q`.
-Temme (11.50)–(11.58), synopsis TEM-11-15. -/
+Temme (11.50)–(11.58). -/
 theorem norm_regularizedIncompleteBeta_sub_gamma_sum_le_contour {p q x : ℝ}
     (hp : 0 < p) (hq : 0 < q) (hx : 0 < x) (hx1 : x < 1) (N : ℕ) :
     ‖regularizedIncompleteBeta p q x -

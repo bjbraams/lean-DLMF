@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.ClausenLaurentPolynomial
-public import DLMF.QHypergeometric.PfaffSaalschutz
-public import DLMF.QHypergeometric.FiniteDifferencePolynomial
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QHypergeometric.PfaffSaalschutz
+import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Finite Laurent forms of the q-Clausen series
@@ -27,6 +28,11 @@ namespace DLMF.QHypergeometric.ClausenLaurentPolynomial
 @[expose]
 def pairCoefficient (A D : List ℂ) (q : ℂ) (k : ℕ) : ℂ :=
   qPochhammerList A q k / (qPochhammerList D q k * qPochhammer q q k) * q ^ k
+
+/-- The defining formula of `pairCoefficient`. -/
+theorem pairCoefficient_def (A D : List ℂ) (q : ℂ) (k : ℕ) :
+    pairCoefficient A D q k =
+      qPochhammerList A q k / (qPochhammerList D q k * qPochhammer q q k) * q ^ k := rfl
 
 /-- Termination in an unpaired upper parameter leaves a finite Laurent sum. -/
 lemma qPhi_eq_pair_sum {q : ℂ} (hq0 : q ≠ 0) (A D : List ℂ)

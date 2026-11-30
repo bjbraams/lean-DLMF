@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
-public import Mathlib.Topology.Defs.Filter
 
 /-!
 # Poisson summation for bounded variation with jumps
@@ -17,7 +16,7 @@ uses the mean of the two one-sided limits and is absolutely convergent. The
 Fourier sum is a symmetric ordered limit, not an unconditional sum.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory
 open scoped Topology
@@ -25,8 +24,8 @@ open scoped Topology
 namespace Real
 
 /-- Bounded-variation Poisson summation with a positive even decreasing integrable envelope.
-Andrews–Askey–Roy, *Special Functions*, Theorem D.4.1, pp. 623–627
-(synopsis AAR-D.4.1). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem D.4.1, pp. 623–627.
+-/
 theorem tendsto_sum_Icc_fourier_of_boundedVariationOn_dominated (g : ℝ → ℂ)
     (hg : Integrable g) (hbv : BoundedVariationOn g Set.univ)
     (h : ℝ → ℝ) (hpos : ∀ t : ℝ, 0 < h t) (heven : ∀ t : ℝ, h (-t) = h t)

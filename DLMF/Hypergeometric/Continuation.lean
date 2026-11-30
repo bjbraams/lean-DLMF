@@ -5,13 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Derivatives
-public import DLMF.Hypergeometric.Basic.ParameterAnalyticity
-public import DLMF.Hypergeometric.Transformations
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMF.Hypergeometric.Derivatives
+import DLMF.Hypergeometric.Transformations
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
-public import Mathlib.Analysis.Complex.AbelLimit
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Complex.AbelLimit
+import DLMF.Hypergeometric.Contiguous
+import DLMF.Hypergeometric.EulerIntegral
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Regularized contiguous relations and transformations (DLMF §§15.2(ii), 15.5, 15.8)
@@ -232,7 +239,7 @@ theorem regularizedGaussHypergeometricFun_euler (a b c : ℂ) {z : ℂ} (hz : �
   have step1 : ∀ c : ℂ, 0 < c.re → ∀ b : ℂ, regularizedGaussHGFun a b c z =
       (1 - z) ^ (c - a - b) * regularizedGaussHGFun (c - a) (c - b) c z := by
     intro c hc b
-    have hcpole : ∀ k : ℕ, c ≠ -(k : ℂ) := not_neg_nat_of_re_pos hc
+    have hcpole : ∀ k : ℕ, c ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos hc
     have hf : AnalyticOnNhd ℂ (fun b => regularizedGaussHGFun a b c z) univ :=
       analyticOnNhd_regularizedGaussHypergeometricFun_b a c hz
     have hg : AnalyticOnNhd ℂ (fun b => (1 - z) ^ (c - a - b) *
@@ -283,7 +290,7 @@ theorem regularizedGaussHypergeometricFun_pfaff (a b c : ℂ) {z : ℂ} (hz : �
   have step1 : ∀ c : ℂ, 0 < c.re → ∀ b : ℂ, regularizedGaussHGFun a b c z =
       (1 - z) ^ (-a) * regularizedGaussHGFun a (c - b) c (z / (z - 1)) := by
     intro c hc b
-    have hcpole : ∀ k : ℕ, c ≠ -(k : ℂ) := not_neg_nat_of_re_pos hc
+    have hcpole : ∀ k : ℕ, c ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos hc
     have hf : AnalyticOnNhd ℂ (fun b => regularizedGaussHGFun a b c z) univ :=
       analyticOnNhd_regularizedGaussHypergeometricFun_b a c hz
     have hg : AnalyticOnNhd ℂ (fun b => (1 - z) ^ (-a) *

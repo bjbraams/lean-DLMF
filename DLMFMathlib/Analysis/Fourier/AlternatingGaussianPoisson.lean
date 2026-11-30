@@ -6,11 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-public import Mathlib.Order.Filter.AtTopBot.Interval
+import Mathlib.Order.Filter.AtTopBot.Interval
 import DLMFMathlib.Algebra.BigOperators
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic
 
 /-!
 # Alternating Gaussian Poisson summation

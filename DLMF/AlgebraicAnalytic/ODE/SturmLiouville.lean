@@ -8,8 +8,6 @@ module
 public import DLMF.AlgebraicAnalytic.ODE.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -23,7 +21,8 @@ The Sturm–Liouville equation 1.13.26 `(p u')' + (λρ - q) u = 0` on `[a, b]` 
 
 ## Main results
 
-* `regularSL_eigenvalues`: the eigenvalues of a regular system form a sequence tending to `+∞`.
+* `regularSturmLiouville_eigenvalues`: the eigenvalues of a regular system form a sequence
+  tending to `+∞`.
 * `liouville_normal_form`: the Liouville transformation 1.13.30 `t = ∫_a^x √(ρ/p)`,
   `w(t) = u(x) (pρ)^{1/4}` to the normal form 1.13.29 `ẅ + (λ - q̂(t)) w = 0` with `q̂` as in
   1.13.31.
@@ -54,18 +53,18 @@ class `C¹`, `q`, `ρ` continuous and `p, ρ > 0` on `[a, b]`, has infinitely ma
 they are bounded below and only finitely many lie below any given bound, so they form a
 sequence `λ₀ < λ₁ < ⋯ → ∞`. -/
 @[dlmf 1.13.viii]
-theorem regularSL_eigenvalues {p q ρ : ℝ → ℝ} {a b α α' β β' : ℝ} (hab : a < b)
+theorem regularSturmLiouville_eigenvalues {p q ρ : ℝ → ℝ} {a b α α' β β' : ℝ} (hab : a < b)
     (hp : ContDiffOn ℝ 1 p (Icc a b)) (hq : ContinuousOn q (Icc a b))
     (hρ : ContinuousOn ρ (Icc a b)) (hpos : ∀ x ∈ Icc a b, 0 < p x ∧ 0 < ρ x)
     (hα : α ≠ 0 ∨ α' ≠ 0) (hβ : β ≠ 0 ∨ β' ≠ 0) :
-    {lam | IsRegularSLEigenvalue p q ρ a b α α' β β' lam}.Infinite ∧
-      BddBelow {lam | IsRegularSLEigenvalue p q ρ a b α α' β β' lam} ∧
-      ∀ c, ({lam | IsRegularSLEigenvalue p q ρ a b α α' β β' lam} ∩ Iio c).Finite := by
+    {lam | IsRegularSturmLiouvilleEigenvalue p q ρ a b α α' β β' lam}.Infinite ∧
+      BddBelow {lam | IsRegularSturmLiouvilleEigenvalue p q ρ a b α α' β β' lam} ∧
+      ∀ c, ({lam | IsRegularSturmLiouvilleEigenvalue p q ρ a b α α' β β' lam} ∩ Iio c).Finite := by
   sorry
 
 -- The continuity of q is part of the stated regularity assumptions. The flux identity
 -- uses the equation pointwise.
-set_option linter.unusedVariables false in
+-- `_hq` is a hypothesis of the source statement (DLMF 1.13.E29); the proof does not use it.
 /-- DLMF 1.13.29–1.13.31 (Liouville normal form): let `p, ρ > 0` be of class `C²` and `q`
 continuous on `(a, b)`, let `T` be a primitive of `√(ρ/p)` on `(a, b)` with `X` its inverse
 (`T(X t) = t`, `X t ∈ (a, b)` for `t ∈ T '' (a, b)`), and `m = (pρ)^{1/4}`. If `u` solves
@@ -74,7 +73,7 @@ continuous on `(a, b)`, let `T` be a primitive of `√(ρ/p)` on `(a, b)` with `
 @[dlmf 1.13.E29, dlmf 1.13.E30, dlmf 1.13.E31]
 theorem liouville_normal_form {p q ρ T X u : ℝ → ℝ} {a b lam : ℝ}
     (hp : ContDiffOn ℝ 2 p (Ioo a b)) (hρ : ContDiffOn ℝ 2 ρ (Ioo a b))
-    (hq : ContinuousOn q (Ioo a b)) (hpos : ∀ x ∈ Ioo a b, 0 < p x ∧ 0 < ρ x)
+    (_hq : ContinuousOn q (Ioo a b)) (hpos : ∀ x ∈ Ioo a b, 0 < p x ∧ 0 < ρ x)
     (hT : ∀ x ∈ Ioo a b, HasDerivAt T (Real.sqrt (ρ x / p x)) x)
     (hX : ∀ t ∈ T '' Ioo a b, X t ∈ Ioo a b ∧ T (X t) = t)
     (hu : IsSturmLiouvilleSolutionOn p q ρ lam u (Ioo a b)) :
@@ -244,7 +243,7 @@ transformation (with `p, ρ` of class `C²`, `q` continuous, `p, ρ > 0` on `[a,
 `γ = α/m(a) - α' m'(a)/m(a)²`, `γ' = α' √(ρ(a)/p(a))/m(a)` and similarly at `b`, have the same
 eigenvalues. The coefficients are taken `C²` and positive on all of `ℝ` (any `C²` positive
 data on `[a, b]` extend so), so that the two-sided derivatives at `a`, `b` used by
-`IsRegularSLEigenvalue` and `X = T⁻¹` near `0` and `c` are meaningful. -/
+`IsRegularSturmLiouvilleEigenvalue` and `X = T⁻¹` near `0` and `c` are meaningful. -/
 @[dlmf 1.13.viii]
 theorem liouville_eigenvalues_unmixed {p q ρ T X qhat : ℝ → ℝ} {a b α α' β β' : ℝ}
     (hab : a < b) (hp : ContDiff ℝ 2 p) (hρ : ContDiff ℝ 2 ρ)
@@ -256,8 +255,8 @@ theorem liouville_eigenvalues_unmixed {p q ρ T X qhat : ℝ → ℝ} {a b α α
       ((p (X t) * ρ (X t)) ^ (1 / 4 : ℝ))⁻¹ *
         iteratedDeriv 2 (fun s => (p (X s) * ρ (X s)) ^ (1 / 4 : ℝ)) t) (lam : ℝ) :
     let m : ℝ → ℝ := fun x => (p x * ρ x) ^ (1 / 4 : ℝ)
-    IsRegularSLEigenvalue p q ρ a b α α' β β' lam ↔
-      IsRegularSLEigenvalue (fun _ => 1) qhat (fun _ => 1) 0 (T b)
+    IsRegularSturmLiouvilleEigenvalue p q ρ a b α α' β β' lam ↔
+      IsRegularSturmLiouvilleEigenvalue (fun _ => 1) qhat (fun _ => 1) 0 (T b)
         (α / m a - α' * deriv m a / m a ^ 2) (α' * Real.sqrt (ρ a / p a) / m a)
         (β / m b - β' * deriv m b / m b ^ 2) (β' * Real.sqrt (ρ b / p b) / m b) lam := by
   sorry
@@ -279,8 +278,8 @@ theorem liouville_eigenvalues_periodic {p q ρ T X qhat : ℝ → ℝ} {a b : �
     (hma' : deriv (fun x => (p x * ρ x) ^ (1 / 4 : ℝ)) a =
       deriv (fun x => (p x * ρ x) ^ (1 / 4 : ℝ)) b)
     (hra : ρ a / p a = ρ b / p b) (lam : ℝ) :
-    IsPeriodicSLEigenvalue p q ρ a b lam ↔
-      IsPeriodicSLEigenvalue (fun _ => 1) qhat (fun _ => 1) 0 (T b) lam := by
+    IsPeriodicSturmLiouvilleEigenvalue p q ρ a b lam ↔
+      IsPeriodicSturmLiouvilleEigenvalue (fun _ => 1) qhat (fun _ => 1) 0 (T b) lam := by
   sorry
 
 end DLMF.AlgebraicAnalytic

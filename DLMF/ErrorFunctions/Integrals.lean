@@ -8,9 +8,11 @@ module -- shake: keep-all
 public import DLMF.ErrorFunctions.Integrals.GammaTail
 
 public import DLMF.ErrorFunctions.Integrals.GaussianAndCauchy
+public import DLMF.ErrorFunctions.Integrals.GaussianTools
 public import DLMF.ErrorFunctions.Integrals.FresnelTransforms
+public import DLMF.ErrorFunctions.Integrals.FresnelMellinBarnes
 public import DLMF.ErrorFunctions.Integrals.ReciprocalLaplace
-
+public import DLMF.ErrorFunctions.Integrals.LaplaceTools
 /-!
 # Integral representations and transforms of error functions (DLMF §§7.7, 7.14)
 

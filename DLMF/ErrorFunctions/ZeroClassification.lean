@@ -5,8 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ErrorFunctions.Integrals
-public import DLMF.Core.ZeroCounting
+public import DLMF.ErrorFunctions.Basic.Functions
+import DLMF.Core.ZeroCounting
+import DLMF.ErrorFunctions.Integrals.GaussianAndCauchy
+import DLMF.ErrorFunctions.Integrals.GaussianTools
+import DLMF.ErrorFunctions.BoundsAsymptotics.GaussianRemainders
+import DLMF.ErrorFunctions.BoundsAsymptotics.ContinuedFractions
+import DLMF.ErrorFunctions.Relations
+import DLMF.ErrorFunctions.AnalyticProperties
+import DLMF.ErrorFunctions.Basic.Properties
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Where the zeros of `erf`, `erfc` and the Fresnel integrals can lie (DLMF §7.13(i)–(ii))
@@ -136,7 +146,7 @@ theorem ZeroClassification.erfc_ne_zero_of_re_eq_zero {z : ℂ} (hz : z.re = 0) 
     apply Complex.ext <;> simp [hz]
   have hre : (erf z).re = 0 := by
     have h := ZeroClassification.erf_conj z
-    rw [hc, erf_negative] at h
+    rw [hc, erf_neg] at h
     have := congrArg Complex.re h
     simp at this
     linarith
@@ -237,7 +247,7 @@ theorem ZeroClassification.erfc_zero_arg {z : ℂ} (h0 : erfc z = 0) :
         exact Real.cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩
       positivity
     have hle := ZeroClassification.norm_erfc_le_one_of_nonneg hre' hre2
-    have h2 : erfc (-z) = 2 := by rw [erfc_negative, h0, sub_zero]
+    have h2 : erfc (-z) = 2 := by rw [erfc_neg, h0, sub_zero]
     rw [h2] at hle
     norm_num at hle
 

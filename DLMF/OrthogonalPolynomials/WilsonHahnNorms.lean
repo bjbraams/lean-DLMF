@@ -6,11 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.AskeyScheme
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import DLMF.OrthogonalPolynomials.Hahn.HahnAndMeixner
 import DLMF.OrthogonalPolynomials.WilsonMoments
 import DLMF.Hypergeometric.Basic.CutPlane
-import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Wilson and continuous Hahn squared norms, and Wilson parameter symmetry
@@ -32,8 +34,7 @@ noncomputable section
 namespace DLMF.OrthogonalPolynomials
 
 /-- Wilson's full orthogonality norm on the positive real axis.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.8.2
-(synopsis AAR-3.6.1–3.8.2); degree zero is Theorem 3.6.2. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.8.2; degree zero is Theorem 3.6.2. -/
 theorem wilson_integral_mul {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hc : 0 < c) (hd : 0 < d) (m n : ℕ) :
     (∫ x : ℝ in Set.Ioi 0,
@@ -102,18 +103,16 @@ private theorem differentiable_wilsonClearedSum {u : ℂ → Fin 4 → ℂ}
   intro j _
   exact (((hu 0).add_const _).pow 2).add_const x
 
-/-- Positive real parts ensure all Pochhammer denominators in the Wilson sum are nonzero. -/
+/-- If all four parameters have positive real part, then every Pochhammer symbol
+`(u i + u j)_k` is nonzero, so the denominators in the Wilson sum are nonzero. -/
 private theorem wilson_regular_of_re_pos {u : Fin 4 → ℂ}
-    (hu : ∀ i, 0 < (u i).re) (n : ℕ) :
-    ∀ i j : Fin 4, i ≠ j → ∀ k ≤ n, pochhammer (u i + u j) k ≠ 0 := by
-  intro i j _ k _
-  refine pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos ?_) k
+    (hu : ∀ i, 0 < (u i).re) (i j : Fin 4) (k : ℕ) : pochhammer (u i + u j) k ≠ 0 := by
+  refine pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos ?_) k
   rw [add_re]
   exact add_pos (hu i) (hu j)
 
 /-- Wilson polynomials are invariant under every parameter permutation on the finite
-regular domain. Andrews–Askey–Roy, *Special Functions*, Definition 3.8.1
-(synopsis AAR-3.6.1–3.8.2). -/
+regular domain. Andrews–Askey–Roy, *Special Functions*, Definition 3.8.1. -/
 theorem wilson_parameter_permutation (u : Fin 4 → ℂ) (σ : Equiv.Perm (Fin 4))
     (n : ℕ) (x : ℂ)
     (hreg : ∀ i j : Fin 4, i ≠ j → ∀ k ≤ n, pochhammer (u i + u j) k ≠ 0) :
@@ -137,8 +136,10 @@ theorem wilson_parameter_permutation (u : Fin 4 → ℂ) (σ : Equiv.Perm (Fin 4
   have hnear : F =ᶠ[𝓝 (0 : ℂ)] G := by
     filter_upwards [hpos] with t ht
     change wilsonClearedSum (p t ∘ σ) n x = wilsonClearedSum (p t) n x
-    have hreg' := wilson_regular_of_re_pos (u := p t ∘ σ) (fun i => ht (σ i)) n
-    rw [wilsonClearedSum_eq hreg', wilsonClearedSum_eq (wilson_regular_of_re_pos ht n)]
+    have hreg' : ∀ i j : Fin 4, i ≠ j → ∀ k ≤ n, pochhammer ((p t ∘ σ) i + (p t ∘ σ) j) k ≠ 0 :=
+      fun i j _ k _ => wilson_regular_of_re_pos (u := p t ∘ σ) (fun i => ht (σ i)) i j k
+    rw [wilsonClearedSum_eq hreg',
+      wilsonClearedSum_eq (fun i j _ k _ => wilson_regular_of_re_pos ht i j k)]
     exact WilsonOrthogonality.wilson_parameter_permutation_of_re_pos (p t) σ ht n x
   have h := hF.eqOn_of_preconnected_of_eventuallyEq hG isPreconnected_univ
     (Set.mem_univ 0) hnear (Set.mem_univ 1)
@@ -152,7 +153,7 @@ theorem wilson_parameter_permutation (u : Fin 4 → ℂ) (σ : Equiv.Perm (Fin 4
 
 /-- The full continuous Hahn orthogonality norm, with its degree-zero Gamma quotient
 canceled at the exceptional value A=1. Andrews–Askey–Roy, *Special Functions*,
-§6.10 (synopsis AAR-6.10–6.11). -/
+§6.10. -/
 theorem continuousHahn_integral_mul {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
     (m n : ℕ) :
     (∫ x : ℝ, continuousHahn a b (star a) (star b) m x *

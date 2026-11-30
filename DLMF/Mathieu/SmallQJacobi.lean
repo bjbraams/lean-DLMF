@@ -5,12 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Algebra.Order.Field.Power
-public import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Analysis.Asymptotics.Lemmas
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Data.EReal.Inv
 public import Mathlib.Data.Nat.Dist
+public import Mathlib.Analysis.Asymptotics.Defs
 
 /-!
 # Three-term recurrences of Mathieu type
@@ -60,6 +59,10 @@ def recurrenceLower (β : ℂ) (A : ℕ → ℂ) : ℕ → ℂ
 def recurrenceOperator (d : ℕ → ℂ) (β q : ℂ) (v : ℕ → ℂ) (i : ℕ) : ℂ :=
   d i * v i + q * (recurrenceLower β v i + v (i + 1))
 
+/-- The defining formula of `recurrenceOperator`. -/
+theorem recurrenceOperator_def (d : ℕ → ℂ) (β q : ℂ) (v : ℕ → ℂ) (i : ℕ) :
+    recurrenceOperator d β q v i = d i * v i + q * (recurrenceLower β v i + v (i + 1)) := rfl
+
 /-- A tridiagonal Mathieu operator vanishes beyond the one-step enlargement of the support. -/
 private lemma recurrenceOperator_eq_zero_of_support {d : ℕ → ℂ} {β q : ℂ} {v : ℕ → ℂ} {k i : ℕ}
     (hki : k < i) (hv : ∀ j, k ≤ j → v j = 0) : recurrenceOperator d β q v i = 0 := by
@@ -98,9 +101,17 @@ lemma isBigO_residual_of_finite_rows {d : ℝ → ℕ → ℂ} {β : ℂ}
 def SolvesRecurrence (d : ℕ → ℂ) (β q a : ℂ) (A : ℕ → ℂ) : Prop :=
   ∀ i, recurrenceOperator d β q A i = a * A i
 
+/-- `SolvesRecurrence` holds exactly when its defining condition holds. -/
+theorem solvesRecurrence_iff (d : ℕ → ℂ) (β q a : ℂ) (A : ℕ → ℂ) :
+    SolvesRecurrence d β q a A ↔ ∀ i, recurrenceOperator d β q A i = a * A i := Iff.rfl
+
 /-- The symmetrizing weights `w₀ = β`, `w_i = 1`. -/
 @[expose]
 def recurrenceWeight (β : ℂ) (i : ℕ) : ℂ := if i = 0 then β else 1
+
+/-- The defining formula of `recurrenceWeight`. -/
+theorem recurrenceWeight_def (β : ℂ) (i : ℕ) :
+    recurrenceWeight β i = if i = 0 then β else 1 := rfl
 
 /-- Telescoped Green identity: `∑_{i≤N} w_i (A_i (Lv)_i - (LA)_i v_i)` equals the boundary
 term `w_N q (A_N v_{N+1} - A_{N+1} v_N)`. -/

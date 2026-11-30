@@ -5,7 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.SecondSolutions.PeriodicParts
+public import DLMF.Mathieu.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.SecondSolutions.PeriodicParts
+import DLMF.Mathieu.SecondSolutions.Ince
+import DLMF.Mathieu.SecondSolutionContinuity
+import DLMF.Mathieu.SpectralContinuity
+import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Mathieu.Properties.Spectra
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.Floquet
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Normalization, uniqueness and limits of second Mathieu solutions

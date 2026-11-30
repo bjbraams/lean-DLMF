@@ -5,12 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.Classical
-public import DLMF.OrthogonalPolynomials.JacobiDiscriminant
-public import DLMF.Selberg.ContinuationAndAomoto
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Selberg.ContinuationAndAomoto
 public import Mathlib.NumberTheory.GaussSum
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
-public import Mathlib.RingTheory.Trace.Defs
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import DLMF.Selberg.Basic.Integrands
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+
+import DLMF.Gamma.Pochhammer
+import DLMF.Selberg.IntegrationByParts
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 /-!
 # Applications of the Selberg integral (AAR §§8.5–8.11)
@@ -44,7 +51,6 @@ public section
 
 open Complex
 open scoped Real Nat
-open DLMF.OrthogonalPolynomials
 open DLMF.Hypergeometric
 
 noncomputable section
@@ -57,15 +63,31 @@ def siegelP (n : ℕ) (t : ℝ) : ℝ :=
   1 / (n.factorial : ℝ) *
     ∏ k ∈ Finset.range (n - 1), ((t + k) / ((n : ℝ) - k)) ^ (n - k - 1)
 
+/-- The defining formula of `siegelP`. -/
+theorem siegelP_def (n : ℕ) (t : ℝ) :
+    siegelP n t =
+      1 / (n.factorial : ℝ) *
+        ∏ k ∈ Finset.range (n - 1), ((t + k) / ((n : ℝ) - k)) ^ (n - k - 1) := rfl
+
 /-- The rational function `Q_n(t)` in AAR (8.6.3), p. 420. -/
 @[expose]
 def siegelQ (n : ℕ) (t : ℝ) : ℝ :=
   ∏ k ∈ Finset.Icc 1 (n - 1), (1 + ((n : ℝ) - k) / (t + k - 1))
 
+/-- The defining formula of `siegelQ`. -/
+theorem siegelQ_def (n : ℕ) (t : ℝ) :
+    siegelQ n t =
+      ∏ k ∈ Finset.Icc 1 (n - 1), (1 + ((n : ℝ) - k) / (t + k - 1)) := rfl
+
 /-- The squared Vandermonde product `Δ` used in AAR §8.6, p. 420. -/
 @[expose]
 def siegelDiscriminant {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   ∏ i : Fin n, ∏ j : Fin n, if i.val < j.val then (x i - x j) ^ 2 else 1
+
+/-- The defining formula of `siegelDiscriminant`. -/
+theorem siegelDiscriminant_def {n : ℕ} (x : Fin n → ℝ) :
+    siegelDiscriminant x =
+      ∏ i : Fin n, ∏ j : Fin n, if i.val < j.val then (x i - x j) ^ 2 else 1 := rfl
 
 /-- Siegel's refinement of the arithmetic–geometric mean inequality, AAR Theorem 8.6.2,
 p. 420. The positive parameter `μ` satisfies (8.6.4). -/
@@ -127,7 +149,7 @@ theorem sub_pow_eq_sum_pochhammer (x y : ℂ) (n : ℕ) :
   push_cast
   field_simp
 
-/-- For `x > 0`, multiplying the Selberg selbergWeight by `xᵖ` shifts `a` to `a + p`. -/
+/-- For `x > 0`, multiplying the Selberg weight by `xᵖ` shifts `a` to `a + p`. -/
 theorem selbergWeight_mul_pow_eq {a b : ℂ} (p : ℕ) {x : ℝ} (hx : 0 < x) :
     selbergWeight a b x * (x : ℂ) ^ p = selbergWeight (a + p) b x := by
   have hx0 : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
@@ -363,6 +385,11 @@ theorem hasse_davenport {F E : Type*} [Field F] [Fintype F] [Field E] [Fintype E
 @[expose]
 def selbergMonicPolynomial {F : Type*} [Field F] {n : ℕ} (v : Fin n → F) : Polynomial F :=
   Polynomial.X ^ n + ∑ i, Polynomial.C (v i) * Polynomial.X ^ (i : ℕ)
+
+/-- The defining formula of `selbergMonicPolynomial`. -/
+theorem selbergMonicPolynomial_def {F : Type*} [Field F] {n : ℕ} (v : Fin n → F) :
+    selbergMonicPolynomial v =
+      Polynomial.X ^ n + ∑ i, Polynomial.C (v i) * Polynomial.X ^ (i : ℕ) := rfl
 
 /-- Finite-field Selberg evaluation, AAR Theorem 8.11.2, with the sum (8.11.7).
 AAR §8.10 specifies only a nontrivial multiplicative character, but §8.11 uses

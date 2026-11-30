@@ -5,28 +5,31 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.AnalyticProperties
-public import DLMF.GeneralizedHypergeometric.GHATools
-public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
-public import DLMF.GeneralizedHypergeometric.Basic
-public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
-public import Mathlib.RingTheory.PowerSeries.Basic
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMF.Hypergeometric.Solutions
-public import DLMF.Hypergeometric.Clausen
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+import DLMF.GeneralizedHypergeometric.AnalyticProperties
+import DLMF.GeneralizedHypergeometric.Convergence
+import DLMF.GeneralizedHypergeometric.GHATools
 import DLMF.GeneralizedHypergeometric.GeneralSquare
 import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.Elementary.ElementaryValueTools
 import DLMF.Hypergeometric.TerminatingSummations
+import DLMF.Hypergeometric.Saalschutz
+import DLMF.Gamma.Pochhammer
+import DLMF.Hypergeometric.EulerIntegral
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Transformations, expansions and products of `ₚF_q` (DLMF §§16.6, 16.10, 16.12)
 
 ## Main definitions
 
-* `genQuadraticDomain`, `genCubicDomain`: simultaneous principal domains of the variable
-  transformations.
-* `genFieldsWimpCoeff`, `genFieldsWimpTerm`, `genFieldsWimpDoubleTerm`: the terms of the
-  Fields–Wimp expansion.
+* `generalizedQuadraticDomain`, `generalizedCubicDomain`: simultaneous principal domains of the
+  variable transformations.
+* `generalizedFieldsWimpCoeff`, `generalizedFieldsWimpTerm`, `generalizedFieldsWimpDoubleTerm`: the
+  terms of the Fields–Wimp expansion.
 
 ## Main results
 
@@ -62,33 +65,33 @@ namespace DLMF.Hypergeometric
 
 /-- Simultaneous principal domain for the quadratic variable transformation. -/
 @[expose]
-def genQuadraticDomain : Set ℂ := connectedComponentIn
+def generalizedQuadraticDomain : Set ℂ := connectedComponentIn
   {z : ℂ | z ∈ cutPlane ∧ 1 - z ∈ Complex.slitPlane ∧ -4 * z / (1 - z) ^ 2 ∈ cutPlane} 0
 
 /-- Simultaneous principal domain for the cubic variable transformation. -/
 @[expose]
-def genCubicDomain : Set ℂ := connectedComponentIn
+def generalizedCubicDomain : Set ℂ := connectedComponentIn
   {z : ℂ | z / 4 ∈ cutPlane ∧ 1 - z ∈ Complex.slitPlane ∧
     -27 * z / (4 * (1 - z) ^ 3) ∈ cutPlane} 0
 
 /-- Fields–Wimp prefactor with the power of z removed. -/
 @[expose]
-def genFieldsWimpCoeff (a b : Multiset ℂ) (α β γ : ℂ) (k : ℕ) : ℂ :=
+def generalizedFieldsWimpCoeff (a b : Multiset ℂ) (α β γ : ℂ) (k : ℕ) : ℂ :=
   pochhammerProduct a k * pochhammer α k * pochhammer β k * (-1 : ℂ) ^ k /
     (pochhammerProduct b k * pochhammer (γ + k) k * k.factorial)
 
 /-- The kth Fields–Wimp summand, including its terminating auxiliary polynomial. -/
 @[expose]
-def genFieldsWimpTerm (a b c d : Multiset ℂ) (α β γ z ζ : ℂ) (k : ℕ) : ℂ :=
-  genFieldsWimpCoeff a b α β γ k * z ^ k *
+def generalizedFieldsWimpTerm (a b c d : Multiset ℂ) (α β γ z ζ : ℂ) (k : ℕ) : ℂ :=
+  generalizedFieldsWimpCoeff a b α β γ k * z ^ k *
     generalizedHypergeometric ((α + k) ::ₘ (β + k) ::ₘ shiftParameters a k)
       ((γ + 2 * k + 1) ::ₘ shiftParameters b k) z *
     generalizedHypergeometricTruncated k ((-k : ℂ) ::ₘ (γ + k) ::ₘ c) (α ::ₘ β ::ₘ d) ζ
 
 /-- The expanded two-index Fields–Wimp term used for its convergence condition. -/
 @[expose]
-def genFieldsWimpDoubleTerm (a b c d : Multiset ℂ) (α β γ z ζ : ℂ) (kn : ℕ × ℕ) : ℂ :=
-  genFieldsWimpCoeff a b α β γ kn.1 * z ^ kn.1 *
+def generalizedFieldsWimpDoubleTerm (a b c d : Multiset ℂ) (α β γ z ζ : ℂ) (kn : ℕ × ℕ) : ℂ :=
+  generalizedFieldsWimpCoeff a b α β γ kn.1 * z ^ kn.1 *
     generalizedHypergeometricCoeff ((α + kn.1) ::ₘ (β + kn.1) ::ₘ shiftParameters a kn.1)
       ((γ + 2 * kn.1 + 1) ::ₘ shiftParameters b kn.1) kn.2 * z ^ kn.2 *
     generalizedHypergeometricTruncated kn.1 ((-kn.1 : ℂ) ::ₘ (γ + kn.1) ::ₘ c) (α ::ₘ β ::ₘ d) ζ
@@ -272,7 +275,7 @@ set_option maxHeartbeats 500000 in
 @[dlmf 16.6.E1]
 theorem generalizedHypergeometric_quadratic_transformation (a b c : ℂ)
     (hb : LowerParametersRegular {a - b + 1, a - c + 1})
-    {z : ℂ} (hz : z ∈ genQuadraticDomain) :
+    {z : ℂ} (hz : z ∈ generalizedQuadraticDomain) :
     generalizedHypergeometric {a, b, c} {a - b + 1, a - c + 1} z = (1 - z) ^ (-a) *
       generalizedHypergeometric {a - b - c + 1, a / 2, (a + 1) / 2}
         {a - b + 1, a - c + 1} (-4 * z / (1 - z) ^ 2) := by
@@ -280,12 +283,12 @@ theorem generalizedHypergeometric_quadratic_transformation (a b c : ℂ)
   let f := generalizedHypergeometric {a, b, c} {a - b + 1, a - c + 1}
   let g := generalizedHypergeometric {a - b - c + 1, a / 2, (a + 1) / 2}
     {a - b + 1, a - c + 1}
-  have hmem (w : ℂ) (hw : w ∈ genQuadraticDomain) :
+  have hmem (w : ℂ) (hw : w ∈ generalizedQuadraticDomain) :
       w ∈ cutPlane ∧ 1 - w ∈ slitPlane ∧ t w ∈ cutPlane :=
     connectedComponentIn_subset _ _ hw
-  have hf : AnalyticOnNhd ℂ f genQuadraticDomain := fun w hw =>
+  have hf : AnalyticOnNhd ℂ f generalizedQuadraticDomain := fun w hw =>
     generalizedHypergeometric_principal_analytic (by simp) w (hmem w hw).1
-  have hg : AnalyticOnNhd ℂ (fun w => (1 - w) ^ (-a) * g (t w)) genQuadraticDomain := by
+  have hg : AnalyticOnNhd ℂ (fun w => (1 - w) ^ (-a) * g (t w)) generalizedQuadraticDomain := by
     intro w hw
     obtain ⟨hw₀, hw₁, hw₂⟩ := hmem w hw
     have hp : AnalyticAt ℂ (fun u : ℂ => 1 - u) w := by fun_prop
@@ -295,7 +298,7 @@ theorem generalizedHypergeometric_quadratic_transformation (a b c : ℂ)
       fun_prop
     exact (hp.cpow analyticAt_const hw₁).mul
       ((generalizedHypergeometric_principal_analytic (by simp) _ hw₂).comp ht)
-  have hzero : (0 : ℂ) ∈ genQuadraticDomain := by
+  have hzero : (0 : ℂ) ∈ generalizedQuadraticDomain := by
     apply mem_connectedComponentIn
     simp [cutPlane]
   have hnear : f =ᶠ[𝓝 0] fun w => (1 - w) ^ (-a) * g (t w) := by
@@ -436,7 +439,7 @@ set_option maxHeartbeats 500000 in
 @[dlmf 16.6.E2]
 theorem generalizedHypergeometric_cubic_transformation (a b : ℂ)
     (hb : LowerParametersRegular {b, a - b + 3 / 2})
-    {z : ℂ} (hz : z ∈ genCubicDomain) :
+    {z : ℂ} (hz : z ∈ generalizedCubicDomain) :
     generalizedHypergeometric {a, 2 * b - a - 1, 2 - 2 * b + a} {b, a - b + 3 / 2} (z / 4) =
       (1 - z) ^ (-a) * generalizedHypergeometric {a / 3, a / 3 + 1 / 3, a / 3 + 2 / 3}
         {b, a - b + 3 / 2} (-27 * z / (4 * (1 - z) ^ 3)) := by
@@ -445,17 +448,17 @@ theorem generalizedHypergeometric_cubic_transformation (a b : ℂ)
     {b, a - b + 3 / 2} (w / 4)
   let g := generalizedHypergeometric {a / 3, a / 3 + 1 / 3, a / 3 + 2 / 3}
     {b, a - b + 3 / 2}
-  have hmem (w : ℂ) (hw : w ∈ genCubicDomain) :
+  have hmem (w : ℂ) (hw : w ∈ generalizedCubicDomain) :
       w / 4 ∈ cutPlane ∧ 1 - w ∈ slitPlane ∧ t w ∈ cutPlane :=
     connectedComponentIn_subset _ _ hw
-  have hf : AnalyticOnNhd ℂ f genCubicDomain := by
+  have hf : AnalyticOnNhd ℂ f generalizedCubicDomain := by
     intro w hw
     have hfa : AnalyticAt ℂ (generalizedHypergeometric {a, 2 * b - a - 1, 2 - 2 * b + a}
         {b, a - b + 3 / 2}) (w / 4) :=
       generalizedHypergeometric_principal_analytic (by simp) _ (hmem w hw).1
     have hdiv : AnalyticAt ℂ (fun u : ℂ => u / 4) w := by fun_prop
     exact hfa.comp_of_eq hdiv rfl
-  have hg : AnalyticOnNhd ℂ (fun w => (1 - w) ^ (-a) * g (t w)) genCubicDomain := by
+  have hg : AnalyticOnNhd ℂ (fun w => (1 - w) ^ (-a) * g (t w)) generalizedCubicDomain := by
     intro w hw
     obtain ⟨hw₀, hw₁, hw₂⟩ := hmem w hw
     have hp : AnalyticAt ℂ (fun u : ℂ => 1 - u) w := by fun_prop
@@ -466,7 +469,7 @@ theorem generalizedHypergeometric_cubic_transformation (a b : ℂ)
       fun_prop
     exact (hp.cpow analyticAt_const hw₁).mul
       ((generalizedHypergeometric_principal_analytic (by simp) _ hw₂).comp ht)
-  have hzero : (0 : ℂ) ∈ genCubicDomain := by
+  have hzero : (0 : ℂ) ∈ generalizedCubicDomain := by
     apply mem_connectedComponentIn
     simp [cutPlane]
   have hnear : f =ᶠ[𝓝 0] fun w => (1 - w) ^ (-a) * g (t w) := by
@@ -628,7 +631,7 @@ only `α, β` and `γ + 1` need to avoid the nonpositive integers. -/
 theorem generalizedHypergeometric_fields_wimp_coeff' (a b c d : Multiset ℂ) (α β γ ζ : ℂ)
     (hαβ : LowerParametersRegular {α, β}) (hγ : LowerParametersRegular {γ + 1}) (N : ℕ) :
     generalizedHypergeometricCoeff (a + c) (b + d) N * ζ ^ N =
-      ∑ k ∈ range (N + 1), genFieldsWimpCoeff a b α β γ k *
+      ∑ k ∈ range (N + 1), generalizedFieldsWimpCoeff a b α β γ k *
         generalizedHypergeometricCoeff ((α + k) ::ₘ (β + k) ::ₘ shiftParameters a k)
           ((γ + 2 * k + 1) ::ₘ shiftParameters b k) (N - k) *
         generalizedHypergeometricTruncated k ((-k : ℂ) ::ₘ (γ + k) ::ₘ c) (α ::ₘ β ::ₘ d) ζ := by
@@ -642,7 +645,7 @@ theorem generalizedHypergeometric_fields_wimp_coeff' (a b c d : Multiset ℂ) (�
         (pochhammer α j * pochhammer β j * pochhammerProduct d j * j.factorial)) * ζ ^ j
   let B : ℕ → ℕ → ℂ := fun k j => (-1 : ℂ) ^ k * pochhammer (-(k : ℂ)) j * pochhammer (γ + k) j /
       (pochhammer (γ + k) k * pochhammer (γ + 2 * k + 1) (N - k) * k.factorial * (N - k).factorial)
-  have hterm : ∀ k ∈ range (N + 1), genFieldsWimpCoeff a b α β γ k *
+  have hterm : ∀ k ∈ range (N + 1), generalizedFieldsWimpCoeff a b α β γ k *
         generalizedHypergeometricCoeff ((α + k) ::ₘ (β + k) ::ₘ shiftParameters a k)
           ((γ + 2 * k + 1) ::ₘ shiftParameters b k) (N - k) *
         generalizedHypergeometricTruncated k ((-k : ℂ) ::ₘ (γ + k) ::ₘ c) (α ::ₘ β ::ₘ d) ζ =
@@ -654,7 +657,8 @@ theorem generalizedHypergeometric_fields_wimp_coeff' (a b c d : Multiset ℂ) (�
     · refine sum_congr rfl fun j _ => ?_
       obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hkN
       rw [show k + n - k = n by omega]
-      simp only [A, B, genFieldsWimpCoeff, generalizedHypergeometricCoeff, pochhammerProduct_cons,
+      simp only [A, B, generalizedFieldsWimpCoeff, generalizedHypergeometricCoeff,
+          pochhammerProduct_cons,
           pochhammerProduct_add_shift,
         pochhammer_add, show k + n - k = n by omega]
       ring
@@ -678,7 +682,7 @@ theorem generalizedHypergeometric_fields_wimp_coeff (a b c d : Multiset ℂ) (α
     (_hb : LowerParametersRegular (b + d)) (hαβ : LowerParametersRegular {α, β})
     (hγ : ∀ k : ℕ, pochhammer (γ + k) k ≠ 0 ∧ LowerParametersRegular {γ + 2 * k + 1}) (N : ℕ) :
     generalizedHypergeometricCoeff (a + c) (b + d) N * ζ ^ N =
-      ∑ k ∈ range (N + 1), genFieldsWimpCoeff a b α β γ k *
+      ∑ k ∈ range (N + 1), generalizedFieldsWimpCoeff a b α β γ k *
         generalizedHypergeometricCoeff ((α + k) ::ₘ (β + k) ::ₘ shiftParameters a k)
           ((γ + 2 * k + 1) ::ₘ shiftParameters b k) (N - k) *
         generalizedHypergeometricTruncated k ((-k : ℂ) ::ₘ (γ + k) ::ₘ c) (α ::ₘ β ::ₘ d) ζ :=
@@ -697,34 +701,34 @@ theorem generalizedHypergeometric_fields_wimp_hasSum' (a b c d : Multiset ℂ) (
           ((γ + 2 * k + 1) ::ₘ shiftParameters b k) n * z ^ n)
       (generalizedHypergeometric ((α + k) ::ₘ (β + k) ::ₘ shiftParameters a k)
         ((γ + 2 * k + 1) ::ₘ shiftParameters b k) z))
-    (habs : Summable (fun kn : ℕ × ℕ => ‖genFieldsWimpDoubleTerm a b c d α β γ z ζ kn‖)) :
-    HasSum (genFieldsWimpTerm a b c d α β γ z ζ)
+    (habs : Summable (fun kn : ℕ × ℕ => ‖generalizedFieldsWimpDoubleTerm a b c d α β γ z ζ kn‖)) :
+    HasSum (generalizedFieldsWimpTerm a b c d α β γ z ζ)
         (generalizedHypergeometric (a + c) (b + d) (z * ζ)) := by
-  have hf : Summable (genFieldsWimpDoubleTerm a b c d α β γ z ζ) := habs.of_norm
-  have h1 : HasSum (genFieldsWimpTerm a b c d α β γ z ζ)
-      (∑' kn, genFieldsWimpDoubleTerm a b c d α β γ z ζ kn) :=
+  have hf : Summable (generalizedFieldsWimpDoubleTerm a b c d α β γ z ζ) := habs.of_norm
+  have h1 : HasSum (generalizedFieldsWimpTerm a b c d α β γ z ζ)
+      (∑' kn, generalizedFieldsWimpDoubleTerm a b c d α β γ z ζ kn) :=
     hf.hasSum.prod_fiberwise fun k => by
-      have := (hinner k).mul_left (genFieldsWimpCoeff a b α β γ k * z ^ k *
+      have := (hinner k).mul_left (generalizedFieldsWimpCoeff a b α β γ k * z ^ k *
         generalizedHypergeometricTruncated k ((-k : ℂ) ::ₘ (γ + k) ::ₘ c) (α ::ₘ β ::ₘ d) ζ)
       convert this using 1
-      · funext n; simp only [genFieldsWimpDoubleTerm]; ring
-      · simp only [genFieldsWimpTerm]; ring
+      · funext n; simp only [generalizedFieldsWimpDoubleTerm]; ring
+      · simp only [generalizedFieldsWimpTerm]; ring
   have h2 : HasSum (fun N => generalizedHypergeometricCoeff (a + c) (b + d) N * (z * ζ) ^ N)
-      (∑' kn, genFieldsWimpDoubleTerm a b c d α β γ z ζ kn) := by
+      (∑' kn, generalizedFieldsWimpDoubleTerm a b c d α β γ z ζ kn) := by
     have hs := (Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd (A := ℕ)).hasSum_iff.mpr
       hf.hasSum
     refine hs.sigma fun N => ?_
     convert hasSum_fintype _ using 1
-    change _ = ∑ x : antidiagonal N, genFieldsWimpDoubleTerm a b c d α β γ z ζ (x : ℕ × ℕ)
+    change _ = ∑ x : antidiagonal N, generalizedFieldsWimpDoubleTerm a b c d α β γ z ζ (x : ℕ × ℕ)
     rw [Finset.sum_coe_sort (antidiagonal N)
-      (fun x => genFieldsWimpDoubleTerm a b c d α β γ z ζ x),
+      (fun x => generalizedFieldsWimpDoubleTerm a b c d α β γ z ζ x),
       Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
       show generalizedHypergeometricCoeff (a + c) (b + d) N * (z * ζ) ^ N =
         z ^ N * (generalizedHypergeometricCoeff (a + c) (b + d) N * ζ ^ N) by ring,
       generalizedHypergeometric_fields_wimp_coeff' a b c d α β γ ζ hαβ hγ N, mul_sum]
     refine sum_congr rfl fun k hk => ?_
     have hkN : k ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    simp only [genFieldsWimpDoubleTerm]
+    simp only [generalizedFieldsWimpDoubleTerm]
     rw [show z ^ N = z ^ k * z ^ (N - k) by rw [← pow_add, Nat.add_sub_cancel' hkN]]
     ring
   rwa [h2.unique hleft] at h1
@@ -742,8 +746,8 @@ theorem generalizedHypergeometric_fields_wimp_hasSum (a b c d : Multiset ℂ) (�
           ((γ + 2 * k + 1) ::ₘ shiftParameters b k) n * z ^ n)
       (generalizedHypergeometric ((α + k) ::ₘ (β + k) ::ₘ shiftParameters a k)
         ((γ + 2 * k + 1) ::ₘ shiftParameters b k) z))
-    (habs : Summable (fun kn : ℕ × ℕ => ‖genFieldsWimpDoubleTerm a b c d α β γ z ζ kn‖)) :
-    HasSum (genFieldsWimpTerm a b c d α β γ z ζ)
+    (habs : Summable (fun kn : ℕ × ℕ => ‖generalizedFieldsWimpDoubleTerm a b c d α β γ z ζ kn‖)) :
+    HasSum (generalizedFieldsWimpTerm a b c d α β γ z ζ)
         (generalizedHypergeometric (a + c) (b + d) (z * ζ)) :=
   generalizedHypergeometric_fields_wimp_hasSum' a b c d α β γ z ζ hαβ (by simpa using (hγ 0).2)
       hleft hinner habs

@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.NumberTheory.PrimeNumberTheorem
-public import Mathlib.NumberTheory.Harmonic.Bounds
-public import Mathlib.Analysis.SpecialFunctions.Log.Sum
-public import Mathlib.Algebra.Order.Floor.Semifield
+public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+public import Mathlib.Analysis.Asymptotics.Defs
+import DLMFMathlib.NumberTheory.PrimeNumberTheorem
+import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.Analysis.SpecialFunctions.Log.Sum
+import Mathlib.Algebra.Order.Floor.Semifield
 
 /-!
 # The Möbius partial sums (DLMF 27.11.13, 27.11.14)
@@ -36,8 +38,8 @@ which derives it from TauCeti's prime ideal theorem for `ℚ` (`TauCeti.primeIde
 
 public noncomputable section
 
-open Filter Asymptotics Finset ArithmeticFunction Chebyshev IsDedekindDomain
-open scoped NumberField ArithmeticFunction.Moebius ArithmeticFunction.zeta
+open Filter Asymptotics Finset ArithmeticFunction Chebyshev
+open scoped ArithmeticFunction.Moebius ArithmeticFunction.zeta
 
 namespace DLMF.NumberTheory
 
@@ -49,7 +51,7 @@ private lemma sum_moebius_mul_log_eq_neg_sum_psi (N : ℕ) :
   have hfz : f * (ζ : ArithmeticFunction ℝ) = -Λ := by
     ext n
     rw [coe_mul_zeta_apply, hf]
-    simp only [pmul_apply, intCoe_apply, log_apply, ArithmeticFunction.neg_apply]
+    simp only [pmul_apply, intCoe_apply, log_apply, neg_apply]
     exact ArithmeticFunction.sum_moebius_mul_log_eq
   have hf' : f = -(Λ * (μ : ArithmeticFunction ℝ)) := by
     calc f = f * ((ζ : ArithmeticFunction ℝ) * (μ : ArithmeticFunction ℝ)) := by
@@ -58,7 +60,7 @@ private lemma sum_moebius_mul_log_eq_neg_sum_psi (N : ℕ) :
       _ = -(Λ * (μ : ArithmeticFunction ℝ)) := neg_mul Λ (μ : ArithmeticFunction ℝ)
   have h1 : ∀ n, (μ n : ℝ) * Real.log n = f n := fun n => by
     simp [hf, pmul_apply, log_apply]
-  simp_rw [h1, hf', ArithmeticFunction.neg_apply, sum_neg_distrib, mul_comm Λ,
+  simp_rw [h1, hf', neg_apply, sum_neg_distrib, mul_comm Λ,
     sum_Ioc_mul_eq_sum_sum]
   congr 1
   refine sum_congr rfl fun d _ => ?_
@@ -73,7 +75,7 @@ private lemma sum_moebius_mul_div (N : ℕ) (hN : 1 ≤ N) :
   rw [← sum_congr rfl fun d _ => by rw [← intCoe_apply (R := ℝ)], ← h]
   rw [sum_eq_single 1]
   · simp
-  · intro b _ hb; simp [one_apply, hb]
+  · intro b _ hb; simp [hb]
   · intro h1; exact absurd (mem_Ioc.mpr ⟨one_pos, hN⟩) h1
 
 /-- `∑_{n ≤ N} log(N/n) ≤ N`. -/

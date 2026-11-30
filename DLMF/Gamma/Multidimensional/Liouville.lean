@@ -5,9 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Multidimensional.SelbergLimits
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.LinearAlgebra.Matrix.Diagonal
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
@@ -30,7 +28,7 @@ noncomputable section
 namespace DLMF.Gamma
 
 /-- The weighted power-coordinate Dirichlet integral. Andrews–Askey–Roy,
-*Special Functions*, Corollaries 1.8.2–1.8.4 (synopsis AAR-1.8.1–1.8.6).
+*Special Functions*, Corollaries 1.8.2–1.8.4.
 All powers of positive real coordinates use the principal complex power. -/
 theorem integral_power_simplex {n : ℕ} (a p : Fin n → ℝ) (α : Fin n → ℂ)
     (ha : ∀ i, 0 < a i) (hp : ∀ i, 0 < p i) (hα : ∀ i, 0 < (α i).re)
@@ -45,8 +43,7 @@ theorem integral_power_simplex {n : ℕ} (a p : Fin n → ℝ) (α : Fin n → �
   sorry
 
 /-- Liouville's reduction of a continuous radial-shell integral to one dimension.
-Andrews–Askey–Roy, *Special Functions*, Theorem 1.8.5
-(synopsis AAR-1.8.1–1.8.6). The number of coordinates is positive. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 1.8.5. The number of coordinates is positive. -/
 theorem integral_liouville {n : ℕ} (hn : 0 < n) (a p : Fin n → ℝ)
     (α : Fin n → ℂ) (ha : ∀ i, 0 < a i) (hp : ∀ i, 0 < p i)
     (hα : ∀ i, 0 < (α i).re) {t₁ t₂ : ℝ} (ht₁ : 0 ≤ t₁) (ht : t₁ < t₂)
@@ -65,8 +62,7 @@ theorem integral_liouville {n : ℕ} (hn : 0 < n) (a p : Fin n → ℝ)
   sorry
 
 /-- The measurable, absolutely integrable extension of Liouville's formula.
-Andrews–Askey–Roy, *Special Functions*, Theorem 1.8.5
-(synopsis AAR-1.8.1–1.8.6). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 1.8.5. -/
 theorem integral_liouville_of_integrable {n : ℕ} (hn : 0 < n)
     (a p : Fin n → ℝ) (α : Fin n → ℂ) (ha : ∀ i, 0 < a i)
     (hp : ∀ i, 0 < p i) (hα : ∀ i, 0 < (α i).re)
@@ -88,7 +84,7 @@ theorem integral_liouville_of_integrable {n : ℕ} (hn : 0 < n)
   sorry
 
 /-- The volume of a coordinate ellipsoid. Andrews–Askey–Roy, *Special Functions*,
-Corollary 1.8.4 (synopsis AAR-1.8.1–1.8.6). -/
+Corollary 1.8.4. -/
 theorem volume_ellipsoid {n : ℕ} (a : Fin n → ℝ) (ha : ∀ i, 0 < a i) :
     volume {x : Fin n → ℝ | ∑ i, (x i / a i) ^ 2 < 1} =
       ENNReal.ofReal (Real.pi ^ ((n : ℝ) / 2) * (∏ i, a i) /

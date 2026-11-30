@@ -5,15 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.ImproperIntegrals
-public import DLMF.ExpIntegrals.Basic
-public import DLMF.ExpIntegrals.Basic.Properties
+import DLMF.ExpIntegrals.Basic.Properties
 
-public import DLMF.Confluent.ExpIntegral
-public import DLMF.Confluent.Integrals
-public import DLMF.Core.Basic
-public import DLMFMathlib.Analysis.Complex.FactorialSeries
+import DLMF.Confluent.ExpIntegral
+import DLMFMathlib.Analysis.Complex.FactorialSeries
 public import TauCeti.Analysis.SpecialFunctions.LogIntegral
+public import DLMF.Confluent.TricomiRotated
+public import DLMF.ExpIntegrals.Basic.Functions
+public import DLMF.Confluent.Basic.ExponentialIntegrals
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Confluent.Integrals.Stieltjes
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Confluent.Continuation
+import DLMF.Confluent.BasicProperties.IntegerParametersAndLimits
+import DLMF.Confluent.ParameterDerivatives
+import DLMF.Confluent.Regularized
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Analytic properties of exponential, trigonometric and hyperbolic integrals (DLMF §§6.2, 6.5–6.6)
@@ -43,8 +51,7 @@ open DLMF.Core
 
 namespace DLMF.Confluent
 
-/-- Identity under the stated parameter and domain assumptions: `expIntegralE 1 z = exp (-z) * ∫ t :
-ℝ in Ioi 0, exp (-t : ℂ)/(t+z)`. -/
+/-- DLMF 6.2.2: for `z` in the slit plane, `E₁(z) = e^{-z} ∫₀^∞ e^{-t}/(t + z) dt`. -/
 @[dlmf 6.2.E2]
 theorem expIntE1_stieltjes {z : ℂ} (hz : z ∈ slitPlane) :
     expIntegralE 1 z = exp (-z) * ∫ t : ℝ in Ioi 0, exp (-t : ℂ)/(t+z) := by
@@ -66,7 +73,7 @@ theorem regularizedConfluent_zero_upper (b z : ℂ) :
   · simp [regularizedHGFunCoeff_singleton, pochhammer_zero]
   · intro n hn
     obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
-    simp [regularizedHGFunCoeff_singleton, pochhammer_succ_left]
+    simp [regularizedHGFunCoeff_singleton]
 
 /-- The parameter derivative of the regularized lower-Gamma Kummer series identifies Ein. -/
 theorem hasDerivAt_regularizedConfluent_Ein (z : ℂ) :
@@ -98,7 +105,7 @@ theorem hasDerivAt_regularizedConfluent_Ein (z : ℂ) :
     have h' : HasDerivAt (fun w : ℂ => pochhammer w (k+1)*(-z)^(k+1)/(k+1).factorial*
         (Gamma (w+1+(k+1:ℕ)))⁻¹) _ 0 := h.congr_of_eventuallyEq (Eventually.of_forall fun w => rfl)
     rw [h'.deriv]
-    simp only [show pochhammer (0:ℂ) (k+1)=0 by simp [pochhammer_succ_left], zero_add,
+    simp only [show pochhammer (0:ℂ) (k+1)=0 by simp, zero_add,
       zero_mul, zero_div, add_zero, he, Gamma_nat_eq_factorial]
     field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k),
       Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (k+1))]
@@ -129,8 +136,7 @@ theorem hasDerivAt_regularizedConfluent_Ein (z : ℂ) :
   refine hd.congr_deriv ?_
   linear_combination heq
 
-/-- Identity under the stated parameter and domain assumptions:
-`expIntegralE 1 z = expIntegralEin z - log z - Real.eulerMascheroniConstant`. -/
+/-- DLMF 6.2.4: for `z ≠ 0`, `E₁(z) = Ein(z) - Log z - γ`, with the principal logarithm. -/
 @[dlmf 6.2.E4]
 theorem expIntE1_eq_Ein_complex {z : ℂ} (hz : z ≠ 0) :
     expIntegralE 1 z = expIntegralEin z - log z - Real.eulerMascheroniConstant := by
@@ -152,9 +158,9 @@ theorem expIntE1_eq_Ein_complex {z : ℂ} (hz : z ≠ 0) :
       (exp z*(Real.eulerMascheroniConstant-expIntegralEin z+log z)) 1 := by
     refine (hd.congr_of_eventuallyEq (Eventually.of_forall heq)).congr_deriv ?_
     simp only [Function.comp_apply, Pi.sub_apply, id_eq, sub_self, zero_add, mul_one, cpow_zero,
-        one_mul, neg_one_mul,
-      regularizedConfluent_zero_upper, show (2:ℂ)-1=1 by norm_num, Gamma_one, inv_one, sub_zero,
-                                                           mul_zero, add_zero]
+        one_mul,
+      regularizedConfluent_zero_upper, show (2:ℂ)-1=1 by norm_num, Gamma_one, inv_one,
+                                                           mul_zero]
     ring
   rw [expIntegralE_eq_exp_mul_kummerU 1 hz]
   norm_num
@@ -186,8 +192,7 @@ theorem hasIntegralAtTop_exp_neg_div {ε : ℝ} (hε : 0 < ε) :
   rw [expIntegralE_one_eq_integral hε, ← integral_complex_ofReal, he]
   exact h
 
-/-- Identity under the stated parameter and domain assumptions: `HasPrincipalValueIoi (fun t : ℝ
-=> exp (-t : ℂ)/(t : ℂ)) (-x) 0 (-Real.expIntegralEi x)`. -/
+/-- DLMF 6.2.5: for `x > 0`, the principal value `⨍_{-x}^∞ e^{-t}/t dt` equals `-Ei(x)`. -/
 @[dlmf 6.2.E5]
 theorem Real.expIntegralEi_principalValue {x : ℝ} (hx : 0 < x) :
     HasPrincipalValueIoi (fun t : ℝ => exp (-t : ℂ)/(t : ℂ)) (-x) 0 (-Real.expIntegralEi x) := by
@@ -237,7 +242,7 @@ theorem Real.expIntegralEi_principalValue {x : ℝ} (hx : 0 < x) :
     push_cast
     ring_nf
   refine Tendsto.congr' (EventuallyEq.symm hclosed) ?_
-  have hc : Continuous DLMF.Confluent.expIntegralEin := expIntegralEin_entire.continuous
+  have hc : Continuous DLMF.Confluent.expIntegralEin := differentiable_expIntegralEin.continuous
   have h0 : Tendsto (fun ε : ℝ => DLMF.Confluent.expIntegralEin (ε:ℂ)) (𝓝[>] 0) (𝓝 0) := by
     have := (hc.comp Complex.continuous_ofReal).tendsto 0
     simpa [DLMF.Confluent.expIntegralEin, Function.comp_def] using this.mono_left nhdsWithin_le_nhds
@@ -254,8 +259,7 @@ theorem Real.expIntegralEi_principalValue {x : ℝ} (hx : 0 < x) :
   simp only [Complex.ofReal_re]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `(Real.expIntegralEi (-x) : ℂ) =
--expIntegralE 1 x`. -/
+/-- DLMF 6.2.6: for `x > 0`, `Ei(-x) = -E₁(x)`. -/
 @[dlmf 6.2.E6]
 theorem Real.expIntegralEi_negative {x : ℝ} (hx : 0 < x) :
     (Real.expIntegralEi (-x) : ℂ) = -expIntegralE 1 x := by
@@ -266,8 +270,7 @@ theorem Real.expIntegralEi_negative {x : ℝ} (hx : 0 < x) :
   push_cast
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `(Real.expIntegralEi (ε*x) : ℂ) =
--expIntegralEin (-ε*x) + Real.log x + Real.eulerMascheroniConstant`. -/
+/-- DLMF 6.2.7: for `x > 0` and `ε = ±1`, `Ei(εx) = -Ein(-εx) + ln x + γ`. -/
 @[dlmf 6.2.E7]
 theorem Real.expIntegralEi_Ein {x : ℝ} (hx : 0 < x) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     (Real.expIntegralEi (ε*x) : ℂ) = -expIntegralEin (-ε*x) + Real.log x +
@@ -275,7 +278,7 @@ theorem Real.expIntegralEi_Ein {x : ℝ} (hx : 0 < x) {ε : ℝ} (hε : ε=1 ∨
   rw [Real.expIntegralEi]
   have he : -((ε*x:ℝ):ℂ)=-(ε:ℂ)*x := by push_cast; ring
   have hEin : DLMF.Confluent.expIntegralEin (-(ε:ℂ)*x)=(Real.expIntegralEin (-ε*x):ℂ) := by
-    convert DLMF.Confluent.expIntegralEin_ofReal (-ε*x) using 1 <;> push_cast <;> ring
+    convert DLMF.Confluent.expIntegralEin_ofReal (-ε*x) using 1; push_cast; ring
   rw [he, hEin]
   have habs : |ε*x|=x := by rcases hε with rfl | rfl <;> simp [abs_of_pos hx]
   rw [habs]
@@ -407,7 +410,7 @@ theorem LogIntegralPrincipalValue.tendsto_sub :
     have hc : Continuous Real.expIntegralEin := by
       have : Real.expIntegralEin = fun y : ℝ => (expIntegralEin (y : ℂ)).re := by
         funext y; rw [expIntegralEin_ofReal, ofReal_re]
-      rw [this]; exact Complex.continuous_re.comp (expIntegralEin_entire.continuous.comp
+      rw [this]; exact Complex.continuous_re.comp (differentiable_expIntegralEin.continuous.comp
         continuous_ofReal)
     have hg : ∀ σ : ℝ, Tendsto (fun ε : ℝ => Real.expIntegralEin (-Real.log (1 + σ * ε))) (𝓝[>] 0)
         (𝓝 (Real.expIntegralEin (-Real.log (1 + σ * 0)))) := by
@@ -435,8 +438,8 @@ theorem LogIntegralPrincipalValue.tendsto_sub :
   refine Tendsto.congr' (EventuallyEq.symm hev) ?_
   simpa using hL.sub hE
 
-/-- The map `(fun ε : ℝ => (∫ t in (0 : ℝ)..(1-ε), 1/Real.log t) + ∫ t in (1+ε)..x, 1/Real.log t)`
-tends to `(𝓝 (Real.logIntegralLi x))` along `(𝓝[>] (0 : ℝ))`. -/
+/-- DLMF 6.2.8 and 4.10.7: for `x > 1`, `li(x) = ⨍₀^x dt/ln t`, the principal value at `t = 1`, that
+is `lim_{ε → 0⁺} (∫₀^{1-ε} + ∫_{1+ε}^x) dt/ln t = li(x)`. -/
 @[dlmf 6.2.E8, dlmf 4.10.E7]
 theorem Real.logIntegralLi_principalValue {x : ℝ} (hx : 1 < x) :
     Tendsto (fun ε : ℝ => (∫ t in (0 : ℝ)..(1-ε), 1/Real.log t) + ∫ t in (1+ε)..x, 1/Real.log t)
@@ -505,8 +508,7 @@ theorem log_quarter_turn {z : ℂ} (hz : 0 < z.re) :
         (by simp only [arg_neg_I, Set.mem_Ioc]; constructor <;> linarith [Real.pi_pos]), log_neg_I]
     ring
 
-/-- Identity under the stated parameter and domain assumptions: `sinIntegral z = I/2*(expIntegralE 1
-(-I*z)-expIntegralE 1 (I*z))+π/2`. -/
+/-- DLMF 6.5.5: for `ℜz > 0`, `Si(z) = (i/2)(E₁(-iz) - E₁(iz)) + π/2`. -/
 @[dlmf 6.5.E5]
 theorem sinIntegral_eq_E1 {z : ℂ} (hz : 0 < z.re) :
     sinIntegral z = I/2*(expIntegralE 1 (-I*z)-expIntegralE 1 (I*z))+π/2 := by
@@ -517,10 +519,9 @@ theorem sinIntegral_eq_E1 {z : ℂ} (hz : 0 < z.re) :
   rw [expIntegralEin_mul_I, hlog.1] at hp
   rw [show -I*z=I*(-z) by ring, expIntegralEin_mul_I, sinIntegral_odd, cosIntegralCin_even] at hm
   rw [show I*(-z)=-I*z by ring, hlog.2] at hm
-  linear_combination (norm := ring_nf) -I/2*(hm-hp) <;> simp [I_sq] <;> ring
+  linear_combination (norm := ring_nf) -I/2*(hm-hp); simp [I_sq]
 
-/-- Identity under the stated parameter and domain assumptions: `cosIntegral z = -(expIntegralE 1
-(I*z)+expIntegralE 1 (-I*z))/2`. -/
+/-- DLMF 6.5.6: for `ℜz > 0`, `Ci(z) = -½ (E₁(iz) + E₁(-iz))`. -/
 @[dlmf 6.5.E6]
 theorem cosIntegral_eq_E1 {z : ℂ} (hz : 0 < z.re) :
     cosIntegral z = -(expIntegralE 1 (I*z)+expIntegralE 1 (-I*z))/2 := by
@@ -534,8 +535,8 @@ theorem cosIntegral_eq_E1 {z : ℂ} (hz : 0 < z.re) :
   unfold cosIntegral
   linear_combination (hp+hm)/2
 
-/-- Identity under the stated parameter and domain assumptions:
-`sinIntegralAuxiliaryG z + ε*I*sinIntegralAuxiliaryF z = expIntegralE 1 (-ε*I*z)*exp (-ε*I*z)`. -/
+/-- DLMF 6.5.7: for `ℜz > 0` and `ε = ±1`, `g(z) + εi f(z) = E₁(-εiz) e^{-εiz}`, with the auxiliary
+functions `f`, `g`. -/
 @[dlmf 6.5.E7]
 theorem ExpIntegralAuxiliary.eq_E1 {z : ℂ} (hz : 0 < z.re) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
     sinIntegralAuxiliaryG z + ε*I*sinIntegralAuxiliaryF z =
@@ -546,9 +547,9 @@ theorem ExpIntegralAuxiliary.eq_E1 {z : ℂ} (hz : 0 < z.re) {ε : ℝ} (hε : �
   have hp : exp (-I*z)=cos z-I*sin z := by
     rw [show -I*z=(-z)*I by ring, Complex.exp_mul_I]; simp [mul_comm, sub_eq_add_neg]
   have hm : exp (I*z)=cos z+I*sin z := by
-    rw [show I*z=z*I by ring, Complex.exp_mul_I]; simp [mul_comm, sub_eq_add_neg]
+    rw [show I*z=z*I by ring, Complex.exp_mul_I]; simp [mul_comm]
   rcases hε with rfl | rfl
-  · simp only [Complex.ofReal_one, one_mul, neg_mul, neg_neg]
+  · simp only [Complex.ofReal_one, one_mul, neg_mul]
     rw [show -(I*z)=-I*z by ring, hp]
     unfold sinIntegralAuxiliaryF sinIntegralAuxiliaryG sinIntegralTail
     rw [hs,hc]
@@ -815,7 +816,7 @@ theorem cosIntegral_horizontal_integral {z : ℂ} (hz : z ∈ slitPlane) :
   have h := hasIntegralAtTop_of_hasDerivAt_of_tendsto hd hc (tendsto_cosIntegral_add_ofReal z)
   simpa using h
 
-/-- The map `(fun x : ℝ => cosIntegral x)` tends to `(𝓝 0)` along `atTop`. -/
+/-- DLMF 6.2.14: `Ci(x) → 0` as `x → +∞`. -/
 @[dlmf 6.2.E14]
 theorem cosIntegral_tendsto_atTop  :
     Tendsto (fun x : ℝ => cosIntegral x) atTop (𝓝 0) := by

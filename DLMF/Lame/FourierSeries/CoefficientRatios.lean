@@ -6,7 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Lame.Polynomials.Eigenvalues
-public import DLMFMathlib.Analysis.SpecificLimits.PoincarePerron
+import DLMFMathlib.Analysis.SpecificLimits.PoincarePerron
+import DLMF.Lame.Polynomials.Basis
+import DLMF.Lame.Eigenvalues
+import DLMF.Lame.Existence
+import DLMF.Elliptic.Basic.Jacobi
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.Data.List.GetD
 
 /-!
 # Ratio limits of the Fourier coefficients of Lamé functions

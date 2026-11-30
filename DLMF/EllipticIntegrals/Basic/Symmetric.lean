@@ -5,11 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import Mathlib.Tactic.CrossRefAttribute
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Definitions of the symmetric elliptic integrals
@@ -50,6 +47,10 @@ namespace DLMF.EllipticIntegrals
   dlmf 19.16.i]
 def IsCarlsonArgument (x : ℂ) : Prop := x ∈ slitPlane ∨ x = 0
 
+/-- The defining property of `IsCarlsonArgument`. -/
+theorem isCarlsonArgument_iff (x : ℂ) :
+    IsCarlsonArgument x ↔ x ∈ slitPlane ∨ x = 0 := Iff.rfl
+
 /-- DLMF §19.16(i): the domain of `R_F(x, y, z)` and of the first three arguments of `R_J`:
 admissible arguments, at most one of them zero. -/
 @[expose,
@@ -58,10 +59,20 @@ def CarlsonRFDomain (x y z : ℂ) : Prop :=
   IsCarlsonArgument x ∧ IsCarlsonArgument y ∧ IsCarlsonArgument z ∧
     (x = 0 → y ≠ 0 ∧ z ≠ 0) ∧ (y = 0 → z ≠ 0)
 
+/-- The defining property of `CarlsonRFDomain`. -/
+theorem carlsonRFDomain_iff (x y z : ℂ) :
+    CarlsonRFDomain x y z ↔
+      IsCarlsonArgument x ∧ IsCarlsonArgument y ∧ IsCarlsonArgument z ∧ (x = 0 → y ≠ 0 ∧ z ≠ 0) ∧
+        (y = 0 → z ≠ 0) := Iff.rfl
+
 /-- `p` is a negative real number (the case `p < 0` of DLMF, where principal values are
 taken). -/
 @[expose]
 def IsNegReal (p : ℂ) : Prop := p.im = 0 ∧ p.re < 0
+
+/-- The defining property of `IsNegReal`. -/
+theorem isNegReal_iff (p : ℂ) :
+    IsNegReal p ↔ p.im = 0 ∧ p.re < 0 := Iff.rfl
 
 /-- The Cauchy principal value of `∫₀^∞ f` about an interior singular point `c > 0`:
 `lim_{ε → 0+} ∫_{(0,∞) \ [c-ε, c+ε]} f`. Used for `R_J` with `p < 0` (DLMF §19.16(i)) and
@@ -70,6 +81,11 @@ def IsNegReal (p : ℂ) : Prop := p.im = 0 ∧ p.re < 0
 @[expose]
 def principalValueIoi (f : ℝ → ℂ) (c : ℝ) : ℂ :=
   limUnder (𝓝[>] (0 : ℝ)) fun ε => ∫ t in Ioi (0 : ℝ) \ Icc (c - ε) (c + ε), f t
+
+/-- The defining equation of `principalValueIoi`. -/
+theorem principalValueIoi_def (f : ℝ → ℂ) (c : ℝ) :
+    principalValueIoi f c =
+      limUnder (𝓝[>] (0 : ℝ)) fun ε => ∫ t in Ioi (0 : ℝ) \ Icc (c - ε) (c + ε), f t := rfl
 
 /-! ### The symmetric integrals -/
 
@@ -87,6 +103,10 @@ def carlsonRootProduct (x y z : ℂ) (t : ℝ) : ℂ :=
 def symmetricEllipticRF (x y z : ℂ) : ℂ :=
   (1 / 2) * ∫ t in Ioi (0 : ℝ), (carlsonRootProduct x y z t)⁻¹
 
+/-- The defining equation of `symmetricEllipticRF`. -/
+theorem symmetricEllipticRF_def (x y z : ℂ) :
+    symmetricEllipticRF x y z = (1 / 2) * ∫ t in Ioi (0 : ℝ), (carlsonRootProduct x y z t)⁻¹ := rfl
+
 /-- DLMF 19.16.2: Carlson's symmetric integral of the third kind
 `R_J(x, y, z, p) = (3/2) ∫₀^∞ dt / (s(t) (t + p))`, `p ≠ 0`, with `x, y, z` as for `R_F`.
 **When `p` is real and negative the Cauchy principal value is taken** (about `t = -p`). -/
@@ -98,6 +118,14 @@ def symmetricEllipticRJ (x y z p : ℂ) : ℂ := by
     if IsNegReal p then
       principalValueIoi (fun t => (carlsonRootProduct x y z t * ((t : ℂ) + p))⁻¹) (-p.re)
     else ∫ t in Ioi (0 : ℝ), (carlsonRootProduct x y z t * ((t : ℂ) + p))⁻¹
+
+open Classical in
+/-- The defining equation of `symmetricEllipticRJ`. -/
+theorem symmetricEllipticRJ_def (x y z p : ℂ) :
+    symmetricEllipticRJ x y z p = (3 / 2) *
+      if IsNegReal p then
+        principalValueIoi (fun t => (carlsonRootProduct x y z t * ((t : ℂ) + p))⁻¹) (-p.re)
+      else ∫ t in Ioi (0 : ℝ), (carlsonRootProduct x y z t * ((t : ℂ) + p))⁻¹ := rfl
 
 /-- DLMF 19.16.2_5: Carlson's symmetric integral of the second kind
 `R_G(x, y, z) = (1/4) ∫₀^∞ s(t)⁻¹ (x/(t+x) + y/(t+y) + z/(t+z)) t dt`, for admissible
@@ -113,6 +141,10 @@ def symmetricEllipticRG (x y z : ℂ) : ℂ :=
   dlmf 19.16.E5]
 def symmetricEllipticRD (x y z : ℂ) : ℂ := symmetricEllipticRJ x y z z
 
+/-- The defining equation of `symmetricEllipticRD`. -/
+theorem symmetricEllipticRD_def (x y z : ℂ) :
+    symmetricEllipticRD x y z = symmetricEllipticRJ x y z z := rfl
+
 /-- DLMF 19.2.17: `R_C(x, y) = (1/2) ∫₀^∞ dt / (√(t + x) (t + y))` for `x ∈ ℂ \ (-∞, 0)`,
 `y ≠ 0`; **the Cauchy principal value is taken if `y < 0`**. -/
 @[expose]
@@ -122,5 +154,13 @@ def symmetricEllipticRC (x y : ℂ) : ℂ := by
     if IsNegReal y then
       principalValueIoi (fun t => (((t : ℂ) + x) ^ (1 / 2 : ℂ) * ((t : ℂ) + y))⁻¹) (-y.re)
     else ∫ t in Ioi (0 : ℝ), (((t : ℂ) + x) ^ (1 / 2 : ℂ) * ((t : ℂ) + y))⁻¹
+
+open Classical in
+/-- The defining equation of `symmetricEllipticRC`. -/
+theorem symmetricEllipticRC_def (x y : ℂ) :
+    symmetricEllipticRC x y = (1 / 2) *
+      if IsNegReal y then
+        principalValueIoi (fun t => (((t : ℂ) + x) ^ (1 / 2 : ℂ) * ((t : ℂ) + y))⁻¹) (-y.re)
+      else ∫ t in Ioi (0 : ℝ), (((t : ℂ) + x) ^ (1 / 2 : ℂ) * ((t : ℂ) + y))⁻¹ := rfl
 
 end DLMF.EllipticIntegrals

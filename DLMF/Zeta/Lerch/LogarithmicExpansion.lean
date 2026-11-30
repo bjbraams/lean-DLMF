@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Lerch.LogarithmicContinuation
+public import DLMF.Zeta.Basic.LerchProperties
+public import DLMF.Zeta.Basic.Hurwitz
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.Lerch.LogarithmicContinuation
+import DLMF.Zeta.Hurwitz.SeriesAndContinuation
 
 /-!
 # Lerch's logarithmic expansion on the principal cut plane
@@ -14,6 +18,10 @@ The right-half-plane expansion extends to all admissible parameters by the finit
 parameter-shift recurrence. The corresponding Hurwitz shift and the exponential series
 supply the finite correction, preserving the principal powers of each shifted parameter.
 This proves DLMF 25.14.3_1.
+
+## Main results
+
+* `hasSum_lerchPhi_log`: the regular logarithmic expansion for all admissible parameters.
 -/
 
 public noncomputable section

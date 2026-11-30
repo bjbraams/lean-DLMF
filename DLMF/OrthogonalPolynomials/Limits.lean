@@ -5,8 +5,28 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.LargeA
-public import DLMF.OrthogonalPolynomials.Differential
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Confluent.LargeA.OscillatorComparison
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.Explicit
+import DLMF.OrthogonalPolynomials.Hahn.CharlierAndConnections
+import DLMF.Gamma.Asymptotics.Stirling
+import DLMF.Bessel.RegularizedSeries
+import DLMF.Confluent.KummerProperties
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+
 /-!
 # Limits between families and Mehler–Heine formulas
 
@@ -113,7 +133,7 @@ theorem jacobi_limit_alpha {β : ℂ} (n : ℕ) (x : ℂ) :
   refine hlim.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with a ha
   have ha' : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
-  have hc : ∀ k : ℕ, (a : ℂ) + 1 ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
+  have hc : ∀ k : ℕ, (a : ℂ) + 1 ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hp : pochhammer ((a : ℂ) + 1) n / n ! ≠ 0 :=
     div_ne_zero (pochhammer_ne_zero_of_not_neg_nat hc n) (Nat.cast_ne_zero.mpr n.factorial_ne_zero)
   have h0 : ₂F₁ (-(n : ℂ)) (n + a + β + 1) (a + 1) (0 : ℂ) = 1 := by
@@ -135,7 +155,7 @@ theorem jacobi_limit_alpha {β : ℂ} (n : ℕ) (x : ℂ) :
 theorem jacobi_limit_beta {α : ℂ} (hα : -1 < α.re) (n : ℕ) (x : ℂ) :
     Tendsto (fun b : ℝ => jacobiPolynomialP α b n x / jacobiPolynomialP α b n (-1)) atTop
         (𝓝 (((1 - x) / 2) ^ n)) := by
-  have hc : ∀ k : ℕ, α + 1 ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
+  have hc : ∀ k : ℕ, α + 1 ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hG : pochhammer (-(n : ℂ)) n / (pochhammer (α + 1) n * n !) ≠ 0 := by
     refine div_ne_zero ?_ (mul_ne_zero (pochhammer_ne_zero_of_not_neg_nat hc n)
       (Nat.cast_ne_zero.mpr n.factorial_ne_zero))
@@ -176,8 +196,8 @@ theorem ultrasphericalPolynomial_limit_monomial (n : ℕ) (x : ℂ) :
   refine hlim.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with a ha
   have ha' : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
-  have h2a : ∀ k : ℕ, 2 * (a : ℂ) ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
-  have hc : ∀ k : ℕ, (a : ℂ) + 1 / 2 ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
+  have h2a : ∀ k : ℕ, 2 * (a : ℂ) ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
+  have hc : ∀ k : ℕ, (a : ℂ) + 1 / 2 ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hp : pochhammer (2 * (a : ℂ)) n / n ! ≠ 0 :=
     div_ne_zero (pochhammer_ne_zero_of_not_neg_nat h2a n) (Nat.cast_ne_zero.mpr n.factorial_ne_zero)
   unfold ultrasphericalPolynomial
@@ -212,7 +232,7 @@ theorem laguerrePolynomialL_limit_monomial (n : ℕ) (x : ℂ) :
   refine hlim.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with a ha
   have ha' : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
-  have hα : ∀ k : ℕ, (a : ℂ) + 1 ≠ -k := not_neg_nat_of_re_pos (by simp; linarith)
+  have hα : ∀ k : ℕ, (a : ℂ) + 1 ≠ -k := Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
   have hp : pochhammer ((a : ℂ) + 1) n / n ! ≠ 0 :=
     div_ne_zero (pochhammer_ne_zero_of_not_neg_nat hα n) (Nat.cast_ne_zero.mpr n.factorial_ne_zero)
   unfold laguerrePolynomialL
@@ -734,7 +754,7 @@ private lemma jacobi_eq_Gamma_mul_scaled_series {α : ℝ} (hα : -1 < α) (β :
   have ha : 0 < ((α : ℂ) + 1).re := by simp; linarith
   have hG : Gamma ((α : ℂ) + 1) ≠ 0 := Gamma_ne_zero_of_re_pos ha
   have hp (k : ℕ) : pochhammer ((α : ℂ) + 1) k ≠ 0 :=
-    pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos ha) k
+    pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos ha) k
   have hGn : Gamma ((n : ℂ) + α + 1) = pochhammer ((α : ℂ) + 1) n * Gamma ((α : ℂ) + 1) := by
     rw [show (n : ℂ) + α + 1 = ((α : ℂ) + 1) + n by ring]
     exact DLMF.Hypergeometric.Gamma_add_nat_eq_pochhammer_mul_Gamma ha n

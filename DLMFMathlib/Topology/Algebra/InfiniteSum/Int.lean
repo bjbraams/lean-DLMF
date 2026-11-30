@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-public import Mathlib.Analysis.Normed.Group.InfiniteSum
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import Mathlib.Analysis.Normed.Group.Defs
+import Mathlib.Analysis.Normed.Group.Uniform
 
 /-!
 # Splitting integer sums into two natural-index sums
@@ -15,7 +16,7 @@ An integer-index family with summable nonnegative and nonpositive halves is
 the sum of those halves, with its value at zero subtracted once.
 -/
 
-@[expose] public section
+public section
 
 /-- The two natural-index halves of an integer sum overlap exactly at zero. -/
 theorem tsum_int_eq_tsum_natCast_add_tsum_neg_natCast_sub {E : Type*}

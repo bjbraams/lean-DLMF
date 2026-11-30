@@ -6,6 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ContinuedFraction.Convergence
+public import DLMFMathlib.Analysis.ContinuedFraction.ConvergenceCriteria
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
 # Divergent partial sums under a ratio limit, and a Pincherle criterion
@@ -30,7 +33,7 @@ Unlike `GenContFract.tendsto_norm_sum_of_ratio_ge`, `tendsto_norm_sum_of_tendsto
 growth factor `q > 2`: the partial sums are compared with `ρ T_n/(ρ-1)`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset
 open scoped Topology

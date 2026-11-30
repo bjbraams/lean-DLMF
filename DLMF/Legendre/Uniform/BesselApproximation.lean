@@ -7,7 +7,11 @@ module
 
 public import DLMF.Legendre.Uniform.HyperbolicEquation
 public import DLMF.Legendre.IntegralRepresentations.Ferrers
-public import DLMF.Bessel.ModifiedComparison.Asymptotics
+public import DLMF.Bessel.ModifiedComparison
+import DLMF.Bessel.ModifiedComparison.Asymptotics
+import DLMFMathlib.Analysis.Integral.HyperbolicComparison
+import DLMF.Legendre.IntegralTools.FractionalAndLaplace.FiniteMoments
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # A uniform modified-Bessel approximation for associated Legendre P
@@ -57,7 +61,7 @@ lemma potential_eq (ν μ : ℝ) {u : ℝ} (hu : 0 < u) :
   have hs : (Real.sinh u : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sinh_pos_iff.mpr hu).ne'
   have hu0 : (u : ℂ) ≠ 0 := ofReal_ne_zero.mpr hu.ne'
   simp only [perturbation, ofReal_add, ofReal_sub, ofReal_pow, ofReal_mul, ofReal_div,
-    ofReal_neg, ofReal_inv, ofReal_one, ofReal_ofNat]
+    ofReal_inv, ofReal_one, ofReal_ofNat]
   field_simp
   ring
 /-- The real coordinate `u = arcoth x` is positive for `x > 1`. -/
@@ -81,6 +85,10 @@ lemma coth_coordinate {x : ℝ} (hx : 1 < x) :
 @[expose]
 noncomputable def normalization (μ : ℝ) : ℂ :=
   Gamma (1+μ) * (Real.sqrt π / Real.sqrt 2 / Real.sqrt μ : ℝ)
+
+/-- The defining equation of `normalization`. -/
+theorem normalization_def (μ : ℝ) :
+    normalization μ = Gamma (1+μ) * (Real.sqrt π / Real.sqrt 2 / Real.sqrt μ : ℝ) := rfl
 /-- The comparison normalization is nonzero for positive order magnitude. -/
 lemma normalization_ne_zero {μ : ℝ} (hμ : 0 < μ) : normalization μ ≠ 0 := by
   have hr : ∀ k : ℕ, (1+(μ : ℂ)) ≠ -(k : ℂ) := by
@@ -118,7 +126,7 @@ lemma normalization_mul_leading {μ u : ℝ} (hμ : 0 < μ) (hu : 0 < u) (ν : �
   calc _ = ((Real.sqrt π / Real.sqrt 2 / Real.sqrt μ : ℂ) *
       (2*μ*u/π : ℂ)^(1/2 : ℂ)) * DLMF.Bessel.besselK (ν+1/2) (μ*u) := by
         field_simp
-    _ = _ := by rw [he]; congr 2 <;> push_cast <;> ring
+    _ = _ := by rw [he]; congr 2; push_cast; ring
 /-- A uniform relative-error bound for positive order exceeding `max 1 (4|ν(ν+1)|)`. -/
 lemma norm_ratio_le {ν μ u : ℝ} (hν : -1/2 ≤ ν)
     (hμ : max 1 (4*|ν*(ν+1)|) < μ) (hu : 0 < u) :

@@ -5,15 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Asymptotics.LogarithmicSector
-public import DLMF.Confluent.BasicProperties.Wronskians
-public import DLMF.AsymptoticApproximations.ODE.Basic
+import DLMF.Confluent.Asymptotics.LogarithmicSector
+import DLMF.Confluent.BasicProperties.Wronskians
+public import DLMF.Core.Basic
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+public import DLMF.Confluent.Basic.TricomiLogarithmic
+import DLMF.Confluent.Regularized
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # The full two-exponential regularized Kummer expansion on lifted sectors
 
 Olver, *Asymptotics and Special Functions*, Chapter 7, §§9–10,
-pp. 255–262, synopsis O-7.16–O-7.17. Each exact connection identity
+pp. 255–262. Each exact connection identity
 continues globally in the logarithmic coordinate. Its two corresponding
 closed sectors retain both absolute remainder scales, including exceptional
 parameters where either reciprocal-Gamma coefficient vanishes.
@@ -28,7 +33,7 @@ namespace DLMF.Confluent
 
 /-- Both continued upper/lower Tricomi connection identities hold on the entire
 logarithmic plane, with correlated shifts rather than principal reevaluation at `-z`.
-Olver, Chapter 7, §9, synopsis O-7.16. -/
+Olver, Chapter 7, §9. -/
 theorem regularizedConfluent_eq_tricomi_continued (a b w : ℂ) (upper : Bool) :
     let s : ℂ := if upper then 1 else -1
     regularizedHGFun {a} {b} (exp w) =
@@ -99,13 +104,13 @@ theorem regularizedConfluent_eq_tricomi_continued (a b w : ℂ) (upper : Bool) :
 
 /-- Full two-exponential asymptotics on either lifted sector of opening `2π-2δ`.
 The bound is absolute relative to both exponential scales and remains valid at zeros
-of the combined leading expression. Olver, Chapter 7, §9, synopsis O-7.17. -/
+of the combined leading expression. Olver, Chapter 7, §9. -/
 theorem isBigO_regularizedConfluentOnLog_two_exponentials (a b : ℂ) (upper : Bool)
     {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) (N : ℕ) :
     let s : ℂ := if upper then 1 else -1
     let l := if upper then
-        DLMF.AsymptoticApproximations.logSectorFilter (-π / 2 + δ) (3 * π / 2 - δ) 0
-      else DLMF.AsymptoticApproximations.logSectorFilter (-3 * π / 2 + δ) (π / 2 - δ) 0
+        DLMF.Core.logSectorFilter (-π / 2 + δ) (3 * π / 2 - δ) 0
+      else DLMF.Core.logSectorFilter (-3 * π / 2 + δ) (π / 2 - δ) 0
     (fun w : ℂ => regularizedHGFun {a} {b} (exp w) -
       (exp (exp w + (a - b) * w) / Gamma a *
         ∑ n ∈ Finset.range N, pochhammer (1 - a) n * pochhammer (b - a) n /

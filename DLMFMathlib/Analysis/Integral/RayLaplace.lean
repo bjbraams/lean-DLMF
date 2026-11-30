@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import DLMFMathlib.Analysis.Complex.RotateRay
 
 /-!
 # Laplace transforms on rotated rays in logarithmic coordinates
@@ -28,6 +30,13 @@ def rayLaplace (q : ℂ → ℂ) (θ : ℝ) (ζ : ℂ) : ℂ :=
   exp (θ * I) * ∫ r in Ioi (0 : ℝ),
     exp (-(exp (ζ + θ * I) * r)) * q (r * exp (θ * I))
 
+/-- The defining formula of `rayLaplace`. -/
+theorem rayLaplace_def (q : ℂ → ℂ) (θ : ℝ) (ζ : ℂ) :
+    rayLaplace q θ ζ =
+      exp (θ * I) * ∫ r in Ioi (0 : ℝ),
+      exp (-(exp (ζ + θ * I) * r)) * q (r * exp (θ * I)) := by
+  unfold rayLaplace; rfl
+
 /-- The strip on the logarithmic plane where the ray has the chosen branch and its
 Laplace kernel dominates growth of exponential rate `σ`. -/
 def rayLaplaceDomain (σ θ : ℝ) : Set ℂ :=
@@ -40,10 +49,19 @@ def HasRayLaplaceBounds (q : ℂ → ℂ) (σ ρ : ℝ) (angles : Set ℝ) : Pro
     (∀ r : ℝ, 0 < r → r ≤ 1 → ‖q (r * exp (y * I))‖ ≤ C * r ^ (ρ - 1)) ∧
     (∀ r : ℝ, 1 ≤ r → ‖q (r * exp (y * I))‖ ≤ C * Real.exp (σ * r))
 
+/-- The defining characterization of `HasRayLaplaceBounds`. -/
+theorem hasRayLaplaceBounds_iff (q : ℂ → ℂ) (σ ρ : ℝ) (angles : Set ℝ) :
+    HasRayLaplaceBounds q σ ρ angles ↔
+      ∀ θ ∈ angles, ∀ θ' ∈ angles, ∃ C : ℝ, 0 ≤ C ∧ ∀ y ∈ uIcc θ θ',
+      (∀ r : ℝ, 0 < r → r ≤ 1 → ‖q (r * exp (y * I))‖ ≤ C * r ^ (ρ - 1)) ∧
+      (∀ r : ℝ, 1 ≤ r → ‖q (r * exp (y * I))‖ ≤ C * Real.exp (σ * r)) := by
+  unfold HasRayLaplaceBounds; exact Iff.rfl
+
+-- `_ha` is a hypothesis of the source statement; the proof does not use it.
 /-- On a compact annular sector a continuous function is bounded by a positive continuous
 radial weight. -/
 theorem exists_bound_on_ray_rectangle {q : ℂ → ℂ} {a b θ θ' : ℝ} {w : ℝ → ℝ}
-    (ha : 0 < a)
+    (_ha : 0 < a)
     (hq : ∀ r ∈ Icc a b, ∀ y ∈ uIcc θ θ', ContinuousAt q (r * exp (y * I)))
     (hw : ContinuousOn w (Icc a b)) (hwpos : ∀ r ∈ Icc a b, 0 < w r) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Icc a b, ∀ y ∈ uIcc θ θ',
@@ -215,10 +233,11 @@ theorem min_re_exp_add_mul_I_le {ζ : ℂ} {θ θ' y : ℝ}
         (abs_nonneg (ζ.im + y)) (by linarith [Real.pi_pos]) hyabs
     exact (min_le_left _ _).trans (by rw [hre, hre]; gcongr)
 
+-- `_hC` is a hypothesis of the source statement; the proof does not use it.
 /-- Laplace integrals along two rays agree on the overlap of their logarithmic convergence
 strips, under uniform endpoint bounds and holomorphy between the rays. -/
 theorem rayLaplace_eq_of_bounds {q : ℂ → ℂ} {σ ρ θ θ' C : ℝ} {ζ : ℂ}
-    (hσ : 0 ≤ σ) (hρ : 0 < ρ) (hC : 0 ≤ C)
+    (hσ : 0 ≤ σ) (hρ : 0 < ρ) (_hC : 0 ≤ C)
     (hζ : ζ ∈ rayLaplaceDomain σ θ) (hζ' : ζ ∈ rayLaplaceDomain σ θ')
     (hqd : ∀ r : ℝ, 0 < r → ∀ y ∈ uIcc θ θ',
       DifferentiableAt ℂ q (r * exp (y * I)))
@@ -438,7 +457,7 @@ theorem rayLaplace_cpow {α ζ : ℂ} {θ : ℝ} (hα : 0 < α.re)
     ring
   have hlog : log (exp (ζ + θ * I)) = ζ + θ * I := by
     apply log_exp <;> simp only [add_im, ofReal_im, mul_im, ofReal_re, I_im, mul_one,
-      I_re, mul_zero, sub_zero] <;> linarith [(abs_lt.mp hζ.1).1, (abs_lt.mp hζ.1).2,
+      I_re, mul_zero] <;> linarith [(abs_lt.mp hζ.1).1, (abs_lt.mp hζ.1).2,
         Real.pi_pos]
   unfold rayLaplace
   rw [hi, cpow_def_of_ne_zero (exp_ne_zero _), hlog]

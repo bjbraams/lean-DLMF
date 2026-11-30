@@ -5,10 +5,27 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Modified.BesselSeries
-public import DLMF.Bessel.Asymptotics
+public import DLMF.Mathieu.Modified.RadialSeries.SeriesEquation
+public import DLMFMathlib.Analysis.ODE.Wronskian
+import DLMF.Mathieu.Modified.BesselSeries
+import DLMF.Bessel.Asymptotics
 
 import DLMFMathlib.Analysis.ODE.FundamentalPair
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Mathieu.Modified.RadialSeries.IntegerCrossProducts
+import DLMF.Mathieu.Noninteger.Fourier
+import DLMF.Mathieu.Noninteger.Properties
+import DLMF.Mathieu.FourierSeries
+import ToMathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMF.Bessel.Basic.Equation
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import DLMF.Bessel.Basic.RegularizedSeries
+import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 /-!
 # The radial Mathieu fundamental pair
@@ -34,7 +51,7 @@ solutions at the corresponding characteristic value.
   (for `ν ∉ ℤ`, `h²` is normal along the segment).
 * `mathieuMeCoeff_modMathieuIndex_ne_zero`: the normalizing coefficient `c^ν_{2n}(h²)` is
   nonzero for real `ν ∉ ℤ` and real `h`.
-* `complexWronskian_modMathieuM_one_two`: `𝒲{M^{(1)}_ν, M^{(2)}_ν} = 2/π` (DLMF 28.20.21).
+* `wronskian_modMathieuM_one_two`: `𝒲{M^{(1)}_ν, M^{(2)}_ν} = 2/π` (DLMF 28.20.21).
 * `modMathieuM_isBigO_exp_neg_half`, `IsModMathieuSolution.isBigO_exp_neg_half`: real-axis decay
   `O(e^{-x/2})` for the radial fundamental pair and all solutions at real characteristic order.
 -/
@@ -277,6 +294,12 @@ def crossSeriesTailConst (Cc K C : ℝ) (β : ℤ) : ℝ :=
   Cc * Real.exp 1 * (2 * C) * (2 * (4 * C)) ^ β.natAbs * (β.natAbs ! : ℝ) *
     ∑' ℓ : ℤ, (2 * K * 1 * (4 * C)) ^ ℓ.natAbs / (ℓ.natAbs ! : ℝ)
 
+/-- The defining formula of `crossSeriesTailConst`. -/
+theorem crossSeriesTailConst_def (Cc K C : ℝ) (β : ℤ) :
+    crossSeriesTailConst Cc K C β =
+      Cc * Real.exp 1 * (2 * C) * (2 * (4 * C)) ^ β.natAbs * (β.natAbs ! : ℝ) *
+        ∑' ℓ : ℤ, (2 * K * 1 * (4 * C)) ^ ℓ.natAbs / (ℓ.natAbs ! : ℝ) := rfl
+
 /-- **Tail bounds** for the shifted cross-product series at real `x`: with `u = h e^{-x} ≤ 2`,
 `|F_{α,β}(x)| ≤ L U` and `|F_{α,β}(x) - (term ℓ = -α)| ≤ L U u/2`, where `U` bounds
 `|𝒞_{ν-1}|, |𝒞_ν|, |𝒞_{ν+1}|` at `h e^x`. -/
@@ -384,7 +407,7 @@ private lemma tendsto_besselJExp_zero_neg_atTop (h : ℂ) :
   have h1 : regularizedHGFun (∅ : Multiset ℂ) {1} 0 = 1 := by
     have := DLMF.Bessel.besselJ_eq_regularized 0 0
     rw [DLMF.Bessel.besselJ_zero_zero] at this
-    simpa using this.symm
+    simp
   have hc := DLMF.Bessel.continuous_regularized0F1.comp
     (continuous_const.prodMk (((continuous_const.mul Complex.continuous_ofReal).pow 2).div_const
       4).neg : Continuous fun t : ℝ => ((0 : ℂ) + 1, -((h * (t : ℂ)) ^ 2 / 4)))
@@ -517,11 +540,25 @@ def derivCrossSeries (j : ℕ) (ν h : ℂ) (c : ℤ → ℂ) (n : ℤ) (z : ℂ
     h * Complex.exp z / 2 *
         (crossSeries j ν h c (-n) (n - 1) z - crossSeries j ν h c (-n) (n + 1) z)
 
+/-- The defining formula of `derivCrossSeries`. -/
+theorem derivCrossSeries_def (j : ℕ) (ν h : ℂ) (c : ℤ → ℂ) (n : ℤ) (z : ℂ) :
+    derivCrossSeries j ν h c n z =
+      -(h * Complex.exp (-z) / 2) *
+          (crossSeries j ν h c (-n - 1) n z - crossSeries j ν h c (-n + 1) n z) +
+        h * Complex.exp z / 2 *
+            (crossSeries j ν h c (-n) (n - 1) z - crossSeries j ν h c (-n) (n + 1) z) := rfl
+
 /-- The Wronskian of `F^{(1)}_{-n,n}` and `F^{(2)}_{-n,n}`. -/
 @[expose]
 def crossSeriesWronskian (ν h : ℂ) (c : ℤ → ℂ) (n : ℤ) (z : ℂ) : ℂ :=
   crossSeries 1 ν h c (-n) n z * derivCrossSeries 2 ν h c n z - derivCrossSeries 1 ν h c n z *
       crossSeries 2 ν h c (-n) n z
+
+/-- The defining formula of `crossSeriesWronskian`. -/
+theorem crossSeriesWronskian_def (ν h : ℂ) (c : ℤ → ℂ) (n : ℤ) (z : ℂ) :
+    crossSeriesWronskian ν h c n z =
+      crossSeries 1 ν h c (-n) n z * derivCrossSeries 2 ν h c n z - derivCrossSeries 1 ν h c n z *
+          crossSeries 2 ν h c (-n) n z := rfl
 
 /-- The Wronskian of the dominant terms. -/
 private lemma crossTerm_dominant_wronskian (ν : ℂ) {h : ℝ} (hh : 0 < h) (c : ℤ → ℂ)
@@ -681,7 +718,7 @@ private lemma tendsto_crossSeriesWronskian {ν h : ℝ} (hh : 0 < h) (n : ℤ) :
   simpa using T3.add T1
 
 /-- **DLMF 28.20.21** (first identity): `𝒲{M^{(1)}_ν, M^{(2)}_ν} = 2/π`, real `ν`, `h > 0`. -/
-theorem complexWronskian_modMathieuM_one_two {ν h : ℝ} (hh : 0 < h) (z : ℂ) :
+theorem wronskian_modMathieuM_one_two {ν h : ℝ} (hh : 0 < h) (z : ℂ) :
     ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) z = 2 / π := by
   have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
   have hadm := modMathieuAdmissible_ofReal ν h
@@ -821,7 +858,7 @@ theorem IsModMathieuSolution.isBigO_exp_neg_half {ν h : ℝ} (hh : 0 < h) {w : 
   have hM₂ := isModMathieuSolution_modMathieuM' 2 (by norm_num) (by norm_num)
     (modMathieuAdmissible_ofReal ν h) hh'
   have hW : ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) 0 ≠ 0 := by
-    rw [complexWronskian_modMathieuM_one_two hh]
+    rw [wronskian_modMathieuM_one_two hh]
     exact div_ne_zero two_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero)
   obtain ⟨A, hA, _⟩ := ODE.existsUnique_linearCombination_of_analytic_of_wronskian_ne_zero
     (p := fun _ => 0) (q := V) isOpen_univ isPreconnected_univ

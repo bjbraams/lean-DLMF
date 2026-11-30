@@ -6,7 +6,9 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Legendre.UniformCoordinates.TurningPointMaps
+public import DLMF.Legendre.UniformCoordinates.OrderMaps
 public import DLMF.Legendre.UniformCoordinates.InverseCoordinates
+public import DLMF.Legendre.UniformCoordinates.DegreeAmplitude
 public import DLMF.Legendre.UniformCoordinates.CylinderCrossing
 
 /-!

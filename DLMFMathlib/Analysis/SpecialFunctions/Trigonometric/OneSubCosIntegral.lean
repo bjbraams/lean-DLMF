@@ -5,11 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # The integral of `(1 - cos x) / x²`
@@ -29,7 +28,7 @@ On `[0, T]`, `(1 - cos x) / x² = sin x / x - h'(x)` with `h(x) = (1 - cos x) / 
 Dirichlet integral `TauCeti.Contour.tendsto_integral_sin_div_atTop` gives the limit `π/2`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter
 open scoped Topology

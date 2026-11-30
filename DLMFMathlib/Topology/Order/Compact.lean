@@ -5,11 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Topology.Order.Compact
-public import Mathlib.Topology.Instances.Real.Lemmas
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Compact regions between continuous graphs
@@ -25,7 +22,7 @@ The region is the continuous image of the base times the unit interval. No separ
 metrizability assumption is needed on the base space, and the two bounds may coincide.
 -/
 
-@[expose] public section
+public section
 
 open Set
 

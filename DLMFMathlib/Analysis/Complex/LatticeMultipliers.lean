@@ -6,9 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
 public import TauCeti.Algebra.Ring.Subgroup
-import Mathlib.Tactic
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
 
 /-!
 # Multipliers of a complex lattice
@@ -24,7 +23,7 @@ Chapter 1, §5, pp. 19–20, and Koecher–Krieg, *Elliptic Functions and Modula
 Chapter I, §7. The lattice and basis APIs are Mathlib's `PeriodPair`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace PeriodPair
 

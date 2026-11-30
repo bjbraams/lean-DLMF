@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.ContinuedFractions.Basic
+import Mathlib.Algebra.ContinuedFractions.ContinuantsRecurrence
+import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
 # Convergents of continued fractions (DLMF §§1.12(ii)–1.12(iv))
@@ -23,7 +25,8 @@ transformation and the even and odd parts.
 * `contFrac_det`: the determinant formula (DLMF 1.12.7).
 * `contFrac_convs_sub`, `contFrac_convs_eq_sum`, `contFrac_a_eq`, `contFrac_a_eq_convs`,
   `contFrac_b_eq`, `contFrac_b_eq_convs`, `contFrac_initial_elements`: DLMF 1.12.8–1.12.14.
-* `contFracEquiv_of_scale`, `contFracEquiv_unit_denominators`, `contFracEquiv_unit_numerators`:
+* `continuedFractionEquiv_of_scale`, `continuedFractionEquiv_unit_denominators`,
+  `continuedFractionEquiv_unit_numerators`:
   equivalence transformations (DLMF 1.12.15–1.12.17).
 * `contFrac_euler_series`, `contFrac_power_series`: Euler's series fraction
   (DLMF 1.12.18–1.12.19).
@@ -327,9 +330,10 @@ theorem contFrac_congr {a a' b b' : ℕ → K} (ha : ∀ k, 1 ≤ k → a k = a'
 /-- DLMF 1.12.15–1.12.16: if `d₀ = 1`, `d_n ≠ 0`, `a'_n = d_n d_{n-1} a_n` (`n ≥ 1`) and
 `b'_n = d_n b_n` (`n ≥ 0`), then `b'₀ + a'₁/(b'₁ + ⋯)` is equivalent to `b₀ + a₁/(b₁ + ⋯)`. -/
 @[dlmf 1.12.E15, dlmf 1.12.E16]
-theorem contFracEquiv_of_scale (d : ℕ → K) (hd0 : d 0 = 1) (hd : ∀ n, d n ≠ 0) {a' b' : ℕ → K}
-    (ha' : ∀ n, 1 ≤ n → a' n = d n * d (n - 1) * a n) (hb' : ∀ n, b' n = d n * b n) :
-    ContFracEquiv a b a' b' := by
+theorem continuedFractionEquiv_of_scale (d : ℕ → K) (hd0 : d 0 = 1) (hd : ∀ n, d n ≠ 0)
+    {a' b' : ℕ → K} (ha' : ∀ n, 1 ≤ n → a' n = d n * d (n - 1) * a n)
+    (hb' : ∀ n, b' n = d n * b n) :
+    ContinuedFractionEquiv a b a' b' := by
   intro n
   have hA : (fun k => a' (k + 1)) =
       fun k => (if k = 0 then d (0 + 1) else d (k - 1 + 1) * d (k + 1)) * a (k + 1) := by
@@ -350,10 +354,10 @@ theorem contFracEquiv_of_scale (d : ℕ → K) (hd0 : d 0 = 1) (hd : ∀ n, d n 
 `b₀ + a₁/(b₁ + a₂/(b₂ + ⋯))` is equivalent to
 `b₀ + (a₁/b₁)/(1 + (a₂/(b₁b₂))/(1 + ⋯ (a_n/(b_{n-1}b_n))/(1 + ⋯)))`. -/
 @[dlmf 1.12.E17]
-theorem contFracEquiv_unit_denominators (hb : ∀ n, 1 ≤ n → b n ≠ 0) :
-    ContFracEquiv a b (fun n => if n = 1 then a 1 / b 1 else a n / (b (n - 1) * b n))
+theorem continuedFractionEquiv_unit_denominators (hb : ∀ n, 1 ≤ n → b n ≠ 0) :
+    ContinuedFractionEquiv a b (fun n => if n = 1 then a 1 / b 1 else a n / (b (n - 1) * b n))
       (fun n => if n = 0 then b 0 else 1) := by
-  refine contFracEquiv_of_scale a b (fun n => if n = 0 then 1 else 1 / b n) (by simp)
+  refine continuedFractionEquiv_of_scale a b (fun n => if n = 0 then 1 else 1 / b n) (by simp)
     (fun n => ?_) (fun n hn => ?_) (fun n => ?_)
   · rcases n with _ | n
     · simp
@@ -385,9 +389,10 @@ private lemma contFracUnitFactor_ne_zero (ha : ∀ n, 1 ≤ n → a n ≠ 0) (n 
 `b₀ + 1/(d₁b₁ + 1/(d₂b₂ + ⋯))` with `d_n = contFracUnitFactor a n`
 (`d₁ = 1/a₁`, `d₂ = a₁/a₂`, `d₃ = a₂/(a₁a₃)`, `d₄ = a₁a₃/(a₂a₄)`, …). -/
 @[dlmf 1.12.E17]
-theorem contFracEquiv_unit_numerators (ha : ∀ n, 1 ≤ n → a n ≠ 0) :
-    ContFracEquiv a b (fun _ => 1) (fun n => contFracUnitFactor a n * b n) := by
-  refine contFracEquiv_of_scale a b (contFracUnitFactor a) rfl (contFracUnitFactor_ne_zero a ha)
+theorem continuedFractionEquiv_unit_numerators (ha : ∀ n, 1 ≤ n → a n ≠ 0) :
+    ContinuedFractionEquiv a b (fun _ => 1) (fun n => contFracUnitFactor a n * b n) := by
+  refine continuedFractionEquiv_of_scale a b (contFracUnitFactor a) rfl
+    (contFracUnitFactor_ne_zero a ha)
     (fun n hn => ?_) (fun n => rfl)
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have h1 := ha (m + 1) (by omega)

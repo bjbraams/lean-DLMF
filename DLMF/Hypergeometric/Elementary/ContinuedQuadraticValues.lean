@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.CutPlane
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.Elementary.AlgebraicValues
-import DLMFMathlib.Analysis.Complex.NonInteger
 import TauCeti.Analysis.Complex.Sqrt
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMFMathlib.Analysis.Complex.NonInteger
 
 /-!
 # Continued regularized quadratic binomial values
@@ -20,6 +22,13 @@ analytic continuation in the argument.
 
 The branch check uses `Complex.sqrt_re_pos_iff` from the pinned
 `TauCeti.Analysis.Complex.Sqrt`.
+
+## Main results
+
+* `regularizedGaussHypergeometric_quadratic_binomial`: DLMF 15.4.17
+* `regularizedGaussHypergeometric_quadratic_binomial_derivative`: The regularized principal
+  continuation of DLMF 15.4.18 holds on the entire cut plane, with no exclusion of lower-parameter
+  poles
 -/
 
 public noncomputable section

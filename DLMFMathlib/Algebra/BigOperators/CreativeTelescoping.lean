@@ -6,10 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Interval
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Group.Finset.Interval
 
 /-!
 # Creative telescoping for finite and infinite supports
@@ -21,15 +18,15 @@ conditionally convergent sum by an unconditional sum.
 The finite-support and interval telescope identities are used directly from Mathlib.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter
 
 namespace Finset
 
 /-- A finitely supported telescoping certificate gives a recurrence of the definite sums.
-Andrews–Askey–Roy, *Special Functions*, §3.11, pp. 166–172
-(synopsis AAR-3.10–3.12). Order one with coefficients `(-1,1)` is the WZ
+Andrews–Askey–Roy, *Special Functions*, §3.11, pp. 166–172.
+Order one with coefficients `(-1,1)` is the WZ
 constant-sum theorem. -/
 theorem sum_finsum_eq_zero_of_telescoping_certificate
     {K E : Type*} [CommRing K] [AddCommGroup E] [Module K E]
@@ -53,8 +50,8 @@ theorem sum_finsum_eq_zero_of_telescoping_certificate
 
 /-- An infinite telescoping certificate gives the sum recurrence when each ordered
 symmetric partial sum converges and the total boundary difference tends to zero.
-Andrews–Askey–Roy, *Special Functions*, §3.11, pp. 166–172
-(synopsis AAR-3.10–3.12). -/
+Andrews–Askey–Roy, *Special Functions*, §3.11, pp. 166–172.
+-/
 theorem sum_eq_zero_of_tendsto_telescoping_certificate
     {K E : Type*} [NormedField K] [NormedAddCommGroup E] [NormedSpace K E]
     (r : ℕ) (P : ℕ → Fin (r + 1) → K) (F G : ℕ → ℤ → E) (S : ℕ → E)

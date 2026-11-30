@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Struve.Asymptotics.IntegratedKernels
+public import DLMF.Struve.Asymptotics.Watson
+import DLMF.Struve.Asymptotics.IntegratedKernels
+import DLMF.Struve.Representations.PoissonAndBarnesLoop
+import DLMF.Struve.Representations.Poisson
+import DLMF.Struve.SeriesAndEquations
+import DLMFMathlib.Analysis.Complex.SegmentPrimitive
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import Mathlib.Tactic.NormNum.RealSqrt
+import DLMF.Bessel.Basic.RegularizedSeries
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Asymptotic expansions of integrated Struve functions (DLMF 11.6.3–11.6.4)
@@ -33,7 +43,7 @@ open DLMF.Core
 
 namespace DLMF.Struve
 
-open DLMF.Bessel DLMF.Airy
+open DLMF.Bessel
 
 section StruvePrimitive
 
@@ -145,7 +155,7 @@ theorem struveK_primitive_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π)
     (fun z : ℂ => DLMF.Core.primitive (struveK 0) z -
         2/π*(log (2*z)+Real.eulerMascheroniConstant)-2/π*∑ j ∈ Finset.range N, let k:=j+1;
         (-1)^(k+1)*((2*k).factorial:ℂ)*(2*k-1).factorial/((k.factorial:ℂ)^2*(2*z)^(2*k)))
-        =O[sector (π-δ)] (fun z : ℂ => z^(-(2*(N+1):ℤ))) := by
+        =O[sector (π - δ)] (fun z : ℂ => z ^ (-(2 * (N + 1):ℤ))) := by
   set c : ℕ → ℂ → ℂ := fun j w => 2 / π * ((-1) ^ (j + 1 + 1) * ((2 * (j + 1)).factorial : ℂ) *
       (2 * (j + 1) - 1).factorial / (((j + 1).factorial : ℂ) ^ 2 * (2 * w) ^ (2 * (j + 1)))) with hc
   have hGeq : (fun z : ℂ => DLMF.Core.primitive (struveK 0) z -
@@ -594,11 +604,11 @@ theorem IntegratedStruve.tendsto_M_ofReal :
 k:=j+1; 1*((2*k).factorial:ℂ)*(2*k-1).factorial/((k.factorial:ℂ)^2*(2*z)^(2*k))) =O[sector
 (π/2-δ)] (fun z : ℂ => z^(-(2*(N+1):ℤ)))`. -/
 @[dlmf 11.6.E4]
-theorem struveM_primitive_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π/2) (N : ℕ) :
+theorem struveM_primitive_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) (N : ℕ) :
     (fun z : ℂ => DLMF.Core.primitive (struveM 0) z +
         2/π*(log (2*z)+Real.eulerMascheroniConstant)-2/π*∑ j ∈ Finset.range N, let k:=j+1;
         1*((2*k).factorial:ℂ)*(2*k-1).factorial/((k.factorial:ℂ)^2*(2*z)^(2*k))) =O[sector (π/2-δ)]
-        (fun z : ℂ => z^(-(2*(N+1):ℤ))) := by
+        (fun z : ℂ => z ^ (-(2 * (N + 1):ℤ))) := by
   set c : ℕ → ℂ → ℂ := fun j w => 2 / π * ((-1) ^ (j + 1 + 1) * ((2 * (j + 1)).factorial : ℂ) *
       (2 * (j + 1) - 1).factorial / (((j + 1).factorial : ℂ) ^ 2 * (2 * w) ^ (2 * (j + 1)))) with hc
   have hsq : ∀ j : ℕ, ((-1 : ℂ) ^ (j + 1 + 1)) * (-1) ^ (j + 1 + 1) = 1 := fun j => by

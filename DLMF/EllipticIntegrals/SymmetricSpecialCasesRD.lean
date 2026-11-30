@@ -5,7 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.SymmetricSpecialCases
+public import DLMF.EllipticIntegrals.SymmetricSeries
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.EllipticIntegrals.SymmetricSpecialCases
+import DLMF.EllipticIntegrals.SymmetricSpecialValues
+import DLMF.EllipticIntegrals.SymmetricRelations.SpecialFunctionConnections
+import Carlson.RPolynomial.Appell
+import DLMF.EllipticIntegrals.SymmetricLegendreConnection
+import Carlson.Elliptic.Addition
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Symmetric elliptic integrals: special cases of `R_D` and `R_{-a}` (DLMF §19.20(iv)–(v))

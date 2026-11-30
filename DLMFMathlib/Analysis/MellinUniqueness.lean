@@ -14,13 +14,13 @@ Andrews, Askey and Roy, *Special Functions*, Lemma 10.12.4. Only the positive
 half-line is determined by a Mellin transform.
 -/
 
-@[expose] public section
+public section
 
 namespace MeasureTheory
 
 /-- An absolutely Mellin-integrable function with zero transform on one whole vertical
 line vanishes almost everywhere on the positive ray. Andrews–Askey–Roy,
-*Special Functions*, Lemma 10.12.4 (synopsis AAR-10.12.1–10.12.8). -/
+*Special Functions*, Lemma 10.12.4. -/
 theorem ae_eq_zero_of_mellin_vertical_eq_zero {f : ℝ → ℂ} {σ : ℝ}
     (hf : MellinConvergent f (σ : ℂ))
     (hzero : ∀ t : ℝ, mellin f ((σ : ℂ) + t * Complex.I) = 0) :

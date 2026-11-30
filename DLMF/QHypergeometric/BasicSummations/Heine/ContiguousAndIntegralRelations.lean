@@ -6,6 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.BasicSummations.Heine.Transformations
+public import DLMF.QHypergeometric.BasicSummations.OnePhiZero
+public import DLMFMathlib.Analysis.Complex.SeparatingContour
+public import TauCeti.Analysis.Complex.Conformal.Continuation.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import DLMF.QHypergeometric.Convergence
+import DLMF.QSeries.RamanujanPsi
+import DLMF.QSeries.Pochhammer
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Contiguous, differential and integral relations for two-phi-one
@@ -234,7 +246,7 @@ theorem heine_contiguous_23 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz
     generalize qPochhammer b q n = B
     generalize qPochhammer c q n = C at hcc ⊢
     generalize qPochhammer q q n = P at hqq ⊢
-    try simp only [pow_succ q n]
+    simp only [pow_succ q n]
     generalize q^n = Q at hcn hqn ⊢
     generalize hD0 : 1-q*Q = D0 at hqn ⊢
     generalize hD1 : 1-c*Q = D1 at hcn ⊢
@@ -777,17 +789,28 @@ theorem heine_jackson_integral {q : ℝ} (hq0 : 0<q) (hq1 : q<1) {a b c z : ℂ}
   generalize qPochhammerInf (q:ℂ) q = PQ at hQI ⊢
   field_simp
 
-/-- The q-Mellin–Barnes integral representation of `2φ1(a,b;c;q,z)` (DLMF 17.6.E29). -/
-@[dlmf 17.6.E29]
-theorem heine_mellin_barnes {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz0 : z≠0) (hz : ‖z‖<1)
-    (harg : |Complex.arg (-z)|<π) (hc : QDenominatorRegular [c] q)
+/-- The q-Mellin–Barnes integral representation of `2φ1(a,b;c;q,z)` (DLMF 17.6.E29): for a real
+base `0 < q < 1`, `0 < |z| < 1` with `|arg(-z)| < π`, `c` off the lattice `q^{-n}`, and a `C¹`
+contour `L` with vertical tails that separates the poles `a q^s, b q^s ∈ q^{-ℕ}` from the poles
+`s ∈ ℕ` and stays a positive distance from both sets, the kernel
+`(q^{1+s}, c q^s; q)_∞ / (a q^s, b q^s; q)_∞ · π (-z)^s / sin(π s)` is integrable along `L` and
+`2φ1(a,b;c;q,z) = -(a,b;q)_∞ / (2πi (q,c;q)_∞) ∫_L (kernel) ds`.
+
+DLMF states 17.6.29 under the chapter convention `|q| < 1` (§17.1); the formula needs a real
+base. For non-real `q` the factor `q^s` grows exponentially along a vertical line, so the kernel
+is not integrable (for `q = i/2`, `a = b = 0`, `c = 3/10`, `z = 1/2` the numerator
+`(q^{1+s}, c q^s; q)_∞` grows like `exp(const · t²)` along `s = -1/2 + it`). -/
+@[dlmf 17.6.E29 "condition 0 < q < 1 added; DLMF has |q| < 1"]
+theorem heine_mellin_barnes {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) {a b c z : ℂ} (hz0 : z ≠ 0)
+    (hz : ‖z‖ < 1) (harg : |Complex.arg (-z)| < π) (hc : QDenominatorRegular [c] q)
     (L : ℝ → ℂ) (hL : ContDiff ℝ 1 L) (htail : Complex.HasVerticalTails L)
     (hsep : Complex.SeparatesPoleSets L (qHeineBarnesLeft a b q) qHeineBarnesRight)
     (hleft : Complex.StaysAwayFrom L (qHeineBarnesLeft a b q))
     (hright : Complex.StaysAwayFrom L qHeineBarnesRight) :
-    Integrable (fun t : ℝ => qHeineBarnesKernel a b c q z (L t)*deriv L t) ∧
-    qPhi [a,b] [c] q z= -1/(2*π*I)*qPochhammerListInf [a,b] q/qPochhammerListInf [q,c] q*
-      ∫ t : ℝ, qHeineBarnesKernel a b c q z (L t)*deriv L t := by
+    Integrable (fun t : ℝ => qHeineBarnesKernel a b c q z (L t) * deriv L t) ∧
+    qPhi [a, b] [c] q z = -1 / (2 * π * I) * qPochhammerListInf [a, b] q /
+      qPochhammerListInf [(q : ℂ), c] q *
+      ∫ t : ℝ, qHeineBarnesKernel a b c q z (L t) * deriv L t := by
   sorry
 
 /-- The one-phi-zero product gives continuation of the actual series germ from zero. -/

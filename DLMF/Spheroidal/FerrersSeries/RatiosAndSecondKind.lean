@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Spheroidal.FerrersSeries.RecurrencesAndConvergence
+public import DLMF.Spheroidal.Basic.Ferrers
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Spheroidal.FerrersSeries.RecurrencesAndConvergence
+import DLMF.Spheroidal.FerrersSeries.Recurrences
+import DLMF.Spheroidal.Angular.FirstKind
+import DLMF.Spheroidal.FerrersTools
+import DLMF.Spheroidal.Existence
 
 /-!
 # Ratio asymptotics of spheroidal coefficients and the expansion of `𝖰s` (DLMF §30.8)

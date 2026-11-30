@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.RegularizedSeries
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerProperties
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import DLMF.Bessel.Basic.RegularizedSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-! # Sonine's integral and Gamma-weighted integrals of regularized `₀F₁`
 
@@ -56,7 +62,7 @@ theorem integral_regularized0F1_gamma {c w : ℂ} (hc : 0 < c.re) :
     dsimp only [d]
     have hp : pochhammer (c.re : ℂ) n = Gamma ((c.re : ℂ) + n) / Gamma (c.re : ℂ) :=
       (Gamma_add_nat_div_Gamma_eq (n := n) (c.re : ℂ)
-        (not_neg_nat_of_re_pos (by simpa using hc))).symm
+        (Complex.ne_neg_natCast_of_re_pos (by simpa using hc))).symm
     rw [regularizedHGFunCoeff_singleton, regularizedHGFunCoeff_empty, hp]
     field_simp [Gamma_ne_zero_of_re_pos (show 0 < (c.re : ℂ).re by simpa using hc)]
   have hnorm' (n : ℕ) : (∫ t : ℝ in Ioi 0, ‖F n t‖) =

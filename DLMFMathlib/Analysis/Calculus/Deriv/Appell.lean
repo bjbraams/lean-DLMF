@@ -5,11 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Analysis.Calculus.Deriv.Add
-public import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # An antiderivative from an Appell family
@@ -19,7 +19,7 @@ If `F₀' = g` and `Fₖ₊₁' = (k+1) Fₖ`, the alternating binomial combinat
 This is the finite telescoping identity behind repeated integration by parts.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 

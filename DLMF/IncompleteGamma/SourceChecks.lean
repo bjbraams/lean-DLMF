@@ -5,12 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.BetaEndpointBounds
+public import DLMF.IncompleteGamma.BetaEndpointData
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.IncompleteGamma.BetaEndpointBounds
 
-public import DLMF.IncompleteGamma.RealIntegrals
-public import DLMF.IncompleteGamma.BetaAsymptotics
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.IncompleteGamma.RealIntegrals
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.Confluent.IncompleteGamma
+import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 
 /-!
 # Source checks for incomplete Gamma and Beta formulas

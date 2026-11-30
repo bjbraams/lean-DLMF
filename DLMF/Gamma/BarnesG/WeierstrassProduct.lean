@@ -5,13 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.PSeriesComplex
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import DLMF.Gamma.Basic.BarnesG
-public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
-public import Mathlib.Analysis.SpecialFunctions.Stirling
-public import DLMF.Gamma.IntegralRepresentations
+import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+import DLMF.Gamma.Basic.Definitions
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
+import Mathlib.NumberTheory.Harmonic.GammaDeriv
 
 /-!
 # The Barnes G-function: the integral formula and the Glaisher–Kinkelin constant (DLMF §5.17)

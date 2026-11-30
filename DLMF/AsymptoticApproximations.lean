@@ -22,6 +22,7 @@ public import DLMF.AsymptoticApproximations.Distributional.Basic
 public import DLMF.AsymptoticApproximations.Distributional.FractionalIntegrals
 public import DLMF.AsymptoticApproximations.Distributional.MathlibCoverage
 public import DLMF.AsymptoticApproximations.Distributional.Stieltjes
+public import DLMF.AsymptoticApproximations.Distributional.DivergentIntegrals
 public import DLMF.AsymptoticApproximations.Integrals.Coalescing
 public import DLMF.AsymptoticApproximations.Integrals.Basic
 public import DLMF.AsymptoticApproximations.Integrals.Laplace
@@ -37,6 +38,7 @@ public import DLMF.AsymptoticApproximations.Mellin.Basic
 public import DLMF.AsymptoticApproximations.Mellin.SmallParameter
 public import DLMF.AsymptoticApproximations.Mellin.SmallParameterPowers
 public import DLMF.AsymptoticApproximations.Mellin.Transforms
+public import DLMF.AsymptoticApproximations.Mellin.Convolution
 public import DLMF.AsymptoticApproximations.Mellin.ContinuedExamples
 public import DLMF.AsymptoticApproximations.Mellin.OscillatoryExamples
 public import DLMF.AsymptoticApproximations.Mellin.ContinuationResidues
@@ -48,6 +50,7 @@ public import DLMF.Gamma.VerticalStrips
 public import DLMF.AsymptoticApproximations.ODE.Basic
 public import DLMF.AsymptoticApproximations.ODE.BesselEnvelopes
 public import DLMF.AsymptoticApproximations.ODE.AiryEnvelopes
+public import DLMF.AsymptoticApproximations.ODE.AiryEnvelopeData
 public import DLMF.AsymptoticApproximations.ODE.RealAiryPerturbation
 public import DLMF.AsymptoticApproximations.ODE.RealAiryExpansion
 public import DLMF.AsymptoticApproximations.ODE.ComplexAiryExpansion
@@ -67,27 +70,16 @@ public import DLMF.AsymptoticApproximations.Sums.Darboux
 public import DLMF.AsymptoticApproximations.Sums.LegendreDarboux
 public import DLMF.AsymptoticApproximations.Sums.Basic
 public import DLMF.AsymptoticApproximations.Sums.EulerMaclaurin
+public import DLMF.AsymptoticApproximations.Sums.EulerMaclaurinFormula
 public import DLMF.AsymptoticApproximations.Sums.MathlibCoverage
 
-
-
-
-
 public import DLMF.AsymptoticApproximations.Sums.LegendreDarbouxComplete
-
 
 public import DLMF.AsymptoticApproximations.Integrals.BleisteinMoments
 
 public import DLMF.AsymptoticApproximations.Integrals.CosineEndpoint
 
-
-
-
-
-
-
 public import DLMF.AsymptoticApproximations.ODE.RealBesselExpansion
-
 
 public import DLMF.AsymptoticApproximations.Integrals.SaddleCoefficients
 
@@ -96,7 +88,6 @@ public import DLMF.AsymptoticApproximations.ODE.ComplexBesselEnvelopes
 public import DLMF.AsymptoticApproximations.ODE.RadialScattering
 
 public import DLMF.AsymptoticApproximations.ODE.RealAiryZeros
-
 
 public import DLMF.AsymptoticApproximations.ODE.RealBesselZeros
 

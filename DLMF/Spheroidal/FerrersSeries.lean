@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Spheroidal.FerrersSeries.RecurrencesAndConvergence
+public import DLMF.Spheroidal.FerrersSeries.Recurrences
 public import DLMF.Spheroidal.FerrersSeries.RatiosAndSecondKind
 
 /-!

@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.PositiveZeroSequence
-public import DLMF.Bessel.Basic.SecondKind
+public import DLMF.Bessel.Basic.Definitions
+import DLMF.Bessel.PositiveZeroSequence
+import DLMF.Bessel.SturmZeros
+import DLMFMathlib.Analysis.ODE.SturmComparison
 
 /-!
 # Consecutive-zero gaps and McMahon expansions
@@ -22,7 +24,7 @@ open scoped Real Topology Nat
 namespace DLMF.Bessel
 
 /-- Sharp comparison of consecutive `J`-zero gaps with `π`, Temme Theorem 9.3,
-(9.58)–(9.59), synopsis TEM-09-12. -/
+(9.58)–(9.59). -/
 theorem Real.besselJ_consecutive_zero_gap {ν a b : ℝ} (ha : 0 < a) (hab : a < b)
     (hJa : besselJ ν a = 0) (hJb : besselJ ν b = 0)
     (hnext : ∀ x ∈ Set.Ioo a b, besselJ ν x ≠ 0) :
@@ -99,9 +101,13 @@ theorem Real.besselJ_consecutive_zero_gap {ν a b : ℝ} (ha : 0 < a) (hab : a <
     exact besselJ_pi_lt_sub hνsq ha hab hJa hJb hnext
 
 
-/-- McMahon's first two corrections for every complete increasing `J`-zero sequence,
-Temme (9.57), synopsis TEM-09-14. Index zero denotes the first positive zero. -/
-theorem Real.besselJ_positive_zeros_mcmahon {ν : ℝ} (hν : -1 < ν) (j : ℕ → ℝ)
+/-- McMahon's expansion of the positive zeros of `J_ν` (Temme (9.57), DLMF 10.21.19) to three
+terms, stronger than DLMF, which assumes `ν ≥ 0`: for `ν > -1` and the complete increasing
+enumeration `j 0 < j 1 < ⋯` of the positive zeros, with `β_n = (n + 1 + ν/2 - 1/4)π` and
+`μ = 4ν²`, `j n = β_n - (μ - 1)/(8β_n) - 4(μ - 1)(7μ - 31)/(3(8β_n)³) + O(n^{-5})`.
+Index `0` is the first positive zero, DLMF's `m = 1`. -/
+@[dlmf 10.21.E19 "stronger than DLMF: -1 < ν in place of 0 ≤ ν; three terms with O(m^{-5}) error"]
+theorem Real.besselJ_positive_zeros_mcmahon' {ν : ℝ} (hν : -1 < ν) (j : ℕ → ℝ)
     (hjpos : ∀ n, 0 < j n) (hjmono : StrictMono j)
     (hjrange : ∀ x : ℝ, 0 < x → (besselJ ν x = 0 ↔ ∃ n, j n = x))
     (hjlim : Tendsto j atTop atTop) :
@@ -112,8 +118,27 @@ theorem Real.besselJ_positive_zeros_mcmahon {ν : ℝ} (hν : -1 < ν) (j : ℕ 
       =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-5 : ℝ)) := by
   sorry
 
-/-- McMahon's second-kind zero expansion, Temme Exercise 9.5,
-p. 250, synopsis TEM-09-14. -/
+/-- McMahon's expansion of the positive zeros of `J_ν` (DLMF 10.21.19, Temme (9.57)) to three
+terms, for `ν ≥ 0` as in DLMF: with `β_n = (n + 1 + ν/2 - 1/4)π` and `μ = 4ν²`,
+`j n = β_n - (μ - 1)/(8β_n) - 4(μ - 1)(7μ - 31)/(3(8β_n)³) + O(n^{-5})` for the complete
+increasing enumeration of the positive zeros. -/
+@[dlmf 10.21.E19 "special case: j_{ν,m}, three terms with O(m^{-5}) error"]
+theorem Real.besselJ_positive_zeros_mcmahon {ν : ℝ} (hν : 0 ≤ ν) (j : ℕ → ℝ)
+    (hjpos : ∀ n, 0 < j n) (hjmono : StrictMono j)
+    (hjrange : ∀ x : ℝ, 0 < x → (besselJ ν x = 0 ↔ ∃ n, j n = x))
+    (hjlim : Tendsto j atTop atTop) :
+    let μ := 4 * ν ^ 2
+    let β : ℕ → ℝ := fun n => ((n : ℝ) + 1 + ν / 2 - 1 / 4) * Real.pi
+    (fun n : ℕ => j n - β n + (μ - 1) / (8 * β n) +
+      4 * (μ - 1) * (7 * μ - 31) / (3 * (8 * β n) ^ 3))
+      =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-5 : ℝ)) :=
+  Real.besselJ_positive_zeros_mcmahon' (by linarith) j hjpos hjmono hjrange hjlim
+
+/-- McMahon's expansion of the positive zeros of `Y_ν` (DLMF 10.21.19, Temme Exercise 9.5,
+p. 250) to three terms, for `ν ≥ 0`: with `β_n = (n + 1 + ν/2 - 3/4)π` and `μ = 4ν²`,
+`y n = β_n - (μ - 1)/(8β_n) - 4(μ - 1)(7μ - 31)/(3(8β_n)³) + O(n^{-5})` for the complete
+increasing enumeration of the positive zeros. -/
+@[dlmf 10.21.E19 "special case: y_{ν,m}, three terms with O(m^{-5}) error"]
 theorem Real.besselY_positive_zeros_mcmahon {ν : ℝ} (hν : 0 ≤ ν) (y : ℕ → ℝ)
     (hypos : ∀ n, 0 < y n) (hymono : StrictMono y)
     (hyrange : ∀ x : ℝ, 0 < x → (besselY ν x = 0 ↔ ∃ n, y n = x))

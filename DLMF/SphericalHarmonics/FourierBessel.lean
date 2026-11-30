@@ -5,11 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.SphericalHarmonics.Basic
-public import DLMF.Bessel.Basic.Definitions
-public import DLMF.Hypergeometric.Basic
 public import TauCeti.RingTheory.MvPolynomial.Harmonic
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bessel
 
 /-!
 # Fourier–Bessel reduction in arbitrary dimension
@@ -30,8 +30,8 @@ noncomputable section
 namespace DLMF.SphericalHarmonics
 
 /-- The spherical exponential transform of a harmonic polynomial.
-Andrews–Askey–Roy, *Special Functions*, Lemma 9.10.2
-(synopsis AAR-9.10.2–9.10.6), with unnormalized surface measure. The entire
+Andrews–Askey–Roy, *Special Functions*, Lemma 9.10.2,
+with unnormalized surface measure. The entire
 normalized Bessel form includes every complex frequency, including zero. -/
 theorem integral_sphere_exp_mul_harmonic {n k : ℕ} (hn : 2 ≤ n)
     {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
@@ -47,11 +47,11 @@ theorem integral_sphere_exp_mul_harmonic {n k : ℕ} (hn : 2 ≤ n)
   sorry
 
 /-- Radial harmonic Fourier–Bessel reduction with the positive Fourier sign.
-Andrews–Askey–Roy, *Special Functions*, Theorem 9.10.3
-(synopsis AAR-9.10.2–9.10.6). A nonzero harmonic makes the assumed full-space
-integrability equivalent to weighted radial integrability. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 9.10.3.
+For `P ≠ 0` the full-space integrability hypothesis is
+equivalent to integrability of `s ↦ s^{n-1} f(s)` on `(0, ∞)`; for `P = 0` both sides vanish. -/
 theorem fourierInv_radial_mul_surface_harmonic {n k : ℕ} (hn : 2 ≤ n)
-    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k) (hP₀ : P ≠ 0)
+    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
     (f : ℝ → ℂ) (hf : Measurable f)
     (hint : Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
       f ‖x‖ * eval (fun i => (x i / ‖x‖ : ℂ)) P))
@@ -67,9 +67,9 @@ theorem fourierInv_radial_mul_surface_harmonic {n k : ℕ} (hn : 2 ≤ n)
   sorry
 
 /-- Solid harmonic Fourier–Bessel reduction. Andrews–Askey–Roy, *Special Functions*,
-Theorem 9.10.5 (synopsis AAR-9.10.2–9.10.6). -/
+Theorem 9.10.5. -/
 theorem fourierInv_radial_mul_solid_harmonic {n k : ℕ} (hn : 2 ≤ n)
-    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k) (hP₀ : P ≠ 0)
+    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
     (f : ℝ → ℂ) (hf : Measurable f)
     (hint : Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
       f ‖x‖ * eval (fun i => (x i : ℂ)) P))
@@ -84,8 +84,8 @@ theorem fourierInv_radial_mul_solid_harmonic {n k : ℕ} (hn : 2 ≤ n)
   sorry
 
 /-- The Gaussian times a solid harmonic is a Fourier eigenfunction.
-Andrews–Askey–Roy, *Special Functions*, Theorem 9.10.6
-(synopsis AAR-9.10.2–9.10.6), with the positive Fourier sign. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 9.10.6,
+with the positive Fourier sign. -/
 theorem fourierInv_gaussian_mul_harmonic {n k : ℕ} (hn : 1 ≤ n)
     {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
     (y : EuclideanSpace ℝ (Fin n)) :
@@ -97,7 +97,7 @@ theorem fourierInv_gaussian_mul_harmonic {n k : ℕ} (hn : 1 ≤ n)
 
 /-- The homogeneous harmonic Fourier identity as equality against every Schwartz test
 function, hence as tempered distributions. Andrews–Askey–Roy, *Special Functions*,
-Corollary 9.10.4 (synopsis AAR-9.10.2–9.10.6). Both tested integrals converge absolutely. -/
+Corollary 9.10.4. Both tested integrals converge absolutely. -/
 theorem integral_homogeneous_harmonic_fourierInv {n k : ℕ} (hn : 2 ≤ n)
     {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
     {lam : ℂ} (hlam : 0 < lam.re) (hlam₁ : lam.re < n)
@@ -113,12 +113,12 @@ theorem integral_homogeneous_harmonic_fourierInv {n k : ℕ} (hn : 2 ≤ n)
 
 
 /-- The zero-frequency value of the radial surface-harmonic transform.
-Andrews–Askey–Roy, *Special Functions*, Theorems 9.10.3–9.10.5
-(synopsis AAR-9.10.2–9.10.6). It is zero in positive harmonic degree;
+Andrews–Askey–Roy, *Special Functions*, Theorems 9.10.3–9.10.5.
+It is zero in positive harmonic degree;
 in degree zero it is the radial mass times the constant harmonic. -/
 theorem fourierInv_radial_mul_surface_harmonic_zero {n k : ℕ} (hn : 2 ≤ n)
     {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
-    (hP₀ : P ≠ 0) (f : ℝ → ℂ) (hf : Measurable f)
+    (f : ℝ → ℂ) (hf : Measurable f)
     (hint : Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
       f ‖x‖ * eval (fun i => (x i / ‖x‖ : ℂ)) P)) :
     FourierTransform.fourierInv

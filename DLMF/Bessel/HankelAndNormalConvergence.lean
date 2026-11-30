@@ -5,15 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Elementary
-public import DLMF.Bessel.HankelRepresentation
-public import DLMFMathlib.Topology.Algebra.InfiniteSum.EvenInt
+import DLMF.Bessel.Elementary
+import DLMFMathlib.Topology.Algebra.InfiniteSum.EvenInt
 public import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.Bessel.SphericalSeriesTools
 import DLMF.Bessel.ClassicalIntegralTransforms
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.Normed.Group.FunctionSeries
+import DLMF.Struve.Poisson
+import DLMF.Bessel.RegularizedSeries
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Hankel representation and normal convergence of Bessel series
@@ -65,7 +67,7 @@ theorem norm_besselJ_int_le_of_norm_le (m : ℤ) {R : ℝ} (hR : 0 ≤ R) {z : �
 
 
 /-- The bilateral generating series is absolutely normally convergent jointly in both variables.
-Olver, Chapter 2, (9.06), synopsis O-2.22. -/
+Olver, Chapter 2, (9.06). -/
 theorem summableLocallyUniformlyOn_besselJ_generating :
     SummableLocallyUniformlyOn
       (fun n : ℤ => fun p : ℂ × ℂ => besselJ n p.1 * p.2 ^ n) {p | p.2 ≠ 0} := by
@@ -112,7 +114,7 @@ theorem summableLocallyUniformlyOn_besselJ_generating :
     _ = b n := by dsimp [b]; rw [show R * T / 2 = R / 2 * T by ring, mul_pow]; ring
 
 /-- The bilateral addition series is absolutely normally convergent in both arguments.
-Olver, Chapter 2, Exercise 9.2, synopsis O-2.23. -/
+Olver, Chapter 2, Exercise 9.2. -/
 theorem summableLocallyUniformly_besselJ_add (n : ℤ) :
     SummableLocallyUniformlyOn
       (fun k : ℤ => fun p : ℂ × ℂ => besselJ k p.1 * besselJ (n - k) p.2) univ := by
@@ -153,7 +155,7 @@ theorem summableLocallyUniformly_besselJ_add (n : ℤ) :
   exact mul_le_mul hx hy (norm_nonneg _) (by positivity)
 
 /-- Poisson's sharp complex-argument bound, including the endpoint order `-1/2`.
-Olver, Chapter 2, Exercise 9.6, synopsis O-2.23. -/
+Olver, Chapter 2, Exercise 9.6. -/
 theorem norm_besselJ_le_exp_abs_im {ν : ℝ} (hν : -(1 / 2 : ℝ) ≤ ν)
     {z : ℂ} (hz : z ≠ 0) :
     ‖besselJ ν z‖ ≤ (‖z‖ / 2) ^ ν * Real.exp |z.im| / Real.Gamma (ν + 1) := by
@@ -242,7 +244,7 @@ theorem norm_besselJ_le_exp_abs_im {ν : ℝ} (hν : -(1 / 2 : ℝ) ≤ ν)
     (Real.rpow_nonneg (by positivity : 0 ≤ ‖z‖ / 2) ν)
 
 /-- The modified bilateral generating series is absolutely normally convergent jointly.
-Olver, Chapter 2, §10, synopsis O-2.24. -/
+Olver, Chapter 2, §10. -/
 theorem summableLocallyUniformlyOn_besselI_generating :
     SummableLocallyUniformlyOn
       (fun n : ℤ => fun p : ℂ × ℂ => besselI n p.1 * p.2 ^ n) {p | p.2 ≠ 0} := by
@@ -263,7 +265,7 @@ theorem summableLocallyUniformlyOn_besselI_generating :
   ring
 
 /-- The bilateral sum of the integer-order Bessel squares is one.
-Olver, Chapter 2, Exercise 9.2, synopsis O-2.23. -/
+Olver, Chapter 2, Exercise 9.2. -/
 theorem hasSum_besselJ_int_sq (z : ℂ) : HasSum (fun m : ℤ => besselJ m z ^ 2) 1 := by
   convert hasSum_besselJ_add 0 z (-z) using 1
   · funext m
@@ -271,7 +273,7 @@ theorem hasSum_besselJ_int_sq (z : ℂ) : HasSum (fun m : ℤ => besselJ m z ^ 2
   · simp [Complex.besselJ_zero]
 
 /-- Pairing equal positive/negative orders gives the one-sided sum of Bessel squares.
-Olver, Chapter 2, Exercise 9.2, synopsis O-2.23. -/
+Olver, Chapter 2, Exercise 9.2. -/
 theorem hasSum_besselJ_nat_succ_sq (z : ℂ) :
     HasSum (fun n : ℕ => besselJ (n + 1) z ^ 2) ((1 - besselJ 0 z ^ 2) / 2) := by
   have heven (m : ℤ) : besselJ (-m) z ^ 2 = besselJ m z ^ 2 := by

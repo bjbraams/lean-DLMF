@@ -5,8 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.Transforms.MellinHilbertStieltjes
-public import DLMF.Gamma.MellinBarnes
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import DLMF.AlgebraicAnalytic.Transforms.MellinHilbertStieltjes
+import DLMF.Gamma.MellinBarnes
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # The Stieltjes transform of a power
@@ -98,9 +103,8 @@ theorem integral_cpow_sub_one_div_add {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re < 1
     (((differentiableAt_id.cpow_const hw).const_mul _).div_const _).differentiableWithinAt
   have hfreq : ∃ᶠ w in 𝓝[≠] (1 : ℂ), stieltjesTransform (fun t : ℝ => (t : ℂ) ^ (s - 1)) w =
       Real.pi * w ^ (s - 1) / Complex.sin (s * Real.pi) := by
-    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) :=
-      continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx => by
-        simpa using hx
+    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) := by
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     refine ht.frequently (Eventually.frequently ?_)
     filter_upwards [eventually_nhdsWithin_of_eventually_nhds (lt_mem_nhds one_pos)] with c hc
     exact integral_cpow_sub_one_div_ofReal_add hs0 hs1 hc

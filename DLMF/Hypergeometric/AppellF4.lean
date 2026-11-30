@@ -6,9 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Basic.AppellF4
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
-public import DLMF.Hypergeometric.Saalschutz
-public import Mathlib.Data.Nat.Choose.Cast
+import DLMF.Hypergeometric.Saalschutz
+import Mathlib.Data.Nat.Choose.Cast
+import DLMF.Hypergeometric.EulerIntegral
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Appell's function `F₄` and Bailey's product formula (DLMF 16.16.6)
@@ -355,9 +362,10 @@ theorem appellF4_bailey {a b c c' : ℂ} (hcc : c + c' = a + b + 1) (hc : 0 < c.
   have hQ0 : 0 < Q := by linarith
   have hQ20 : 0 ≤ Q2 := by rw [hQ2]; positivity
   refine ⟨1 / (16 * Q ^ 2), by positivity, fun X Y hX hY => ?_⟩
-  have hpc : ∀ k, pochhammer c k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos hc)
+  have hpc : ∀ k, pochhammer c k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat
+      (Complex.ne_neg_natCast_of_re_pos hc)
   have hpc' : ∀ k, pochhammer c' k ≠ 0 :=
-      pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_re_pos hc')
+      pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos hc')
   have hsq : ∀ W : ℂ, ‖W‖ < 1 / (16 * Q ^ 2) → Real.sqrt ‖W‖ < 1 / (4 * Q) := by
     intro W hW
     rw [show 1 / (4 * Q) = Real.sqrt (1 / (16 * Q ^ 2)) by

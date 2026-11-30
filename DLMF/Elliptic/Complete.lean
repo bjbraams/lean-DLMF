@@ -6,7 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Elliptic.Basic.Integrals
-public import DLMF.Hypergeometric.Identities
+public import DLMF.Hypergeometric.Identities.Whipple
+import DLMF.Elliptic.Basic.LegendreBridges
+import TauCeti.Analysis.SpecialFunctions.EllipticIntegral.Relation
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # Complete elliptic integrals (Temme §12.1, DLMF §§19.2–19.7)
@@ -15,8 +19,8 @@ With the parameter `m = k²`,
 `K(m) = ∫₀^{π/2} (1 - m sin²θ)^{-1/2} dθ` and `E(m) = ∫₀^{π/2} (1 - m sin²θ)^{1/2} dθ`.
 The integrals are differentiated under the integral sign; one integration by parts,
 `(1-m) ∫₀^{π/2} (1 - m sin²θ)^{-3/2} dθ = E(m)`, gives the derivatives (DLMF 19.4.1–19.4.2).
-Legendre's relation (19.7.1) follows because its left side has zero derivative on `(0, 1)` and
-tends to `π/2` as `m → 0⁺`: `E(m) - K(m) = O(m)` while `K(1-m) = O(m^{-1/2})`. Euler's integral
+Legendre's relation (19.7.1) is TauCeti's `TauCeti.Real.legendre_relation`, transferred to the
+parameter form through `DLMF.Elliptic.Basic.LegendreBridges`. Euler's integral
 gives the hypergeometric forms (19.5.1–19.5.2).
 
 ## Main results
@@ -94,7 +98,7 @@ theorem hasDerivAt_integral_one_sub_mul_sin_sq_rpow (p : ℝ) {m₀ : ℝ} (hm :
         _ = |p| * (δ ^ (p - 1) + R ^ (p - 1)) := by ring)
     intervalIntegrable_const
     (Eventually.of_forall fun θ _ m hm => by
-      have hpos := one_sub_mul_sin_sq_pos (hmem m hm) θ
+      have hpos := TauCeti.one_sub_mul_sin_sq_pos (hmem m hm) θ
       have h := ((hasDerivAt_id m).mul_const (sin θ ^ 2)).const_sub 1
       have h2 := h.rpow_const (p := p) (Or.inl hpos.ne')
       exact h2.congr_deriv (by simp only [id]; ring))
@@ -124,7 +128,7 @@ theorem one_sub_mul_integral_rpow_neg_three_halves {m : ℝ} (hm : m < 1) :
       (1 - m * sin θ ^ 2) ^ (-(1 / 2) - 1 : ℝ))
   have hG : ∀ θ, HasDerivAt G (G' θ) θ := by
     intro θ
-    have hpos := one_sub_mul_sin_sq_pos hm θ
+    have hpos := TauCeti.one_sub_mul_sin_sq_pos hm θ
     have h1 := (hasDerivAt_sin θ).mul (hasDerivAt_cos θ)
     have h2 : HasDerivAt (fun θ => 1 - m * sin θ ^ 2) (-(m * (2 * sin θ * cos θ))) θ := by
       have := ((hasDerivAt_sin θ).pow 2).const_mul m |>.const_sub 1
@@ -141,7 +145,7 @@ theorem one_sub_mul_integral_rpow_neg_three_halves {m : ℝ} (hm : m < 1) :
   have hpt : ∀ θ, m * G' θ = (1 - m * sin θ ^ 2) ^ (1 / 2 : ℝ) -
       (1 - m) * (1 - m * sin θ ^ 2) ^ (-(3 / 2) : ℝ) := by
     intro θ
-    have hpos := one_sub_mul_sin_sq_pos hm θ
+    have hpos := TauCeti.one_sub_mul_sin_sq_pos hm θ
     have hr := rpow_neg_half_sq_mul hpos
     have hc : cos θ ^ 2 = 1 - sin θ ^ 2 := by rw [cos_sq']
     simp only [G']
@@ -168,7 +172,7 @@ theorem Real.hasDerivAt_completeEllipticEOfParameter {m : ℝ} (hm : m < 1) (hm0
   have hpt : ∀ θ, m * (-(1 / 2) * sin θ ^ 2 * (1 - m * sin θ ^ 2) ^ (1 / 2 - 1 : ℝ)) =
       ((1 - m * sin θ ^ 2) ^ (1 / 2 : ℝ) - (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ)) / 2 := by
     intro θ
-    have hpos := one_sub_mul_sin_sq_pos hm θ
+    have hpos := TauCeti.one_sub_mul_sin_sq_pos hm θ
     rw [show (1 / 2 - 1 : ℝ) = -(1 / 2) by norm_num, rpow_half_eq_mul hpos]
     ring
   have hint : m * ∫ θ in (0 : ℝ)..(π / 2),
@@ -195,7 +199,7 @@ theorem Real.hasDerivAt_completeEllipticKOfParameter {m : ℝ} (hm : m < 1) (hm0
   have hpt : ∀ θ, m * (-(-(1 / 2)) * sin θ ^ 2 * (1 - m * sin θ ^ 2) ^ (-(1 / 2) - 1 : ℝ)) =
       ((1 - m * sin θ ^ 2) ^ (-(3 / 2) : ℝ) - (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ)) / 2 := by
     intro θ
-    have hpos := one_sub_mul_sin_sq_pos hm θ
+    have hpos := TauCeti.one_sub_mul_sin_sq_pos hm θ
     have hr := rpow_neg_half_sq_mul hpos
     rw [show (-(1 / 2) - 1 : ℝ) = -(3 / 2) by norm_num, rpow_neg_three_halves_eq hpos]
     generalize (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ) = r at *
@@ -281,7 +285,7 @@ theorem Real.abs_completeEllipticEOfParameter_sub_completeEllipticKOfParameter_l
   have h := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := π / 2)
     (C := 2 * m) (f := fun θ => (1 - m * sin θ ^ 2) ^ (1 / 2 : ℝ) -
       (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ)) (fun θ _ => by
-      have hpos := one_sub_mul_sin_sq_pos hm1 θ
+      have hpos := TauCeti.one_sub_mul_sin_sq_pos hm1 θ
       have hs := sin_sq_le_one θ
       have hs0 := sq_nonneg (sin θ)
       have hb : 1 / 2 ≤ 1 - m * sin θ ^ 2 := by nlinarith
@@ -304,91 +308,22 @@ theorem Real.abs_completeEllipticEOfParameter_sub_completeEllipticKOfParameter_l
   linarith
 
 /-- **Legendre's relation** in the parameter `m = k²`:
-`E(m) K(1-m) + E(1-m) K(m) - K(m) K(1-m) = π/2` for `0 < m < 1` (DLMF 19.7.1). -/
+`E(m) K(1-m) + E(1-m) K(m) - K(m) K(1-m) = π/2` for `0 < m < 1` (DLMF 19.7.1). Derived from
+TauCeti's modulus form `TauCeti.Real.legendre_relation` with `k = √m`. -/
 @[dlmf 19.7.E1]
 theorem legendre_relation {m : ℝ} (hm0 : 0 < m) (hm1 : m < 1) :
     Real.completeEllipticEOfParameter m * Real.completeEllipticKOfParameter (1 - m) +
       Real.completeEllipticEOfParameter (1 - m) * Real.completeEllipticKOfParameter m -
       Real.completeEllipticKOfParameter m * Real.completeEllipticKOfParameter (1 - m) = π / 2 := by
-  set L : ℝ → ℝ := fun m => Real.completeEllipticEOfParameter m *
-      Real.completeEllipticKOfParameter (1 - m) +
-      Real.completeEllipticEOfParameter (1 - m) * Real.completeEllipticKOfParameter m -
-      Real.completeEllipticKOfParameter m * Real.completeEllipticKOfParameter (1 - m) with hL
-  have hderiv : ∀ x ∈ Ioo (0 : ℝ) 1, HasDerivAt L 0 x := by
-    intro x hx
-    have ha := hx.1; have hb := hx.2
-    have hb0 : 1 - x ≠ 0 := by linarith
-    have hEa := Real.hasDerivAt_completeEllipticEOfParameter hb ha.ne'
-    have hKa := Real.hasDerivAt_completeEllipticKOfParameter hb ha.ne'
-    have hEb := (Real.hasDerivAt_completeEllipticEOfParameter (by linarith : 1 - x < 1) hb0).comp x
-      ((hasDerivAt_id x).const_sub 1)
-    have hKb := (Real.hasDerivAt_completeEllipticKOfParameter (by linarith : 1 - x < 1) hb0).comp x
-      ((hasDerivAt_id x).const_sub 1)
-    have h := ((hEa.mul hKb).add (hEb.mul hKa)).sub (hKa.mul hKb)
-    refine h.congr_deriv ?_
-    simp only [Function.comp_apply, sub_sub_cancel]
-    field_simp
-    ring
-  have hconst : ∀ x ∈ Ioo (0 : ℝ) 1, L x = L m := fun x hx =>
-    isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
-      (fun y hy => (hderiv y hy).differentiableAt.differentiableWithinAt)
-      (fun y hy => (hderiv y hy).deriv) hx ⟨hm0, hm1⟩
-  -- the limit as `x → 0⁺`
-  have hlim : Tendsto L (𝓝[>] 0) (𝓝 (π / 2)) := by
-    have hE0 : Tendsto Real.completeEllipticEOfParameter (𝓝[>] 0) (𝓝 (π / 2)) := by
-      rw [← Real.completeEllipticEOfParameter_zero]
-      exact Real.continuous_completeEllipticEOfParameter.continuousAt.tendsto.mono_left
-        nhdsWithin_le_nhds
-    have hK0 : Tendsto Real.completeEllipticKOfParameter (𝓝[>] 0) (𝓝 (π / 2)) := by
-      rw [← Real.completeEllipticKOfParameter_zero]
-      exact (Real.continuousAt_completeEllipticKOfParameter (by norm_num)).tendsto.mono_left
-        nhdsWithin_le_nhds
-    have hE1 : Tendsto (fun x => Real.completeEllipticEOfParameter (1 - x)) (𝓝[>] 0) (𝓝 1) := by
-      have : Tendsto (fun x : ℝ => 1 - x) (𝓝 0) (𝓝 1) := by
-        simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_id (x := 𝓝 (0 : ℝ)))
-      have h := (Real.continuous_completeEllipticEOfParameter.continuousAt.tendsto.comp
-          this).mono_left
-        (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
-      rwa [Real.completeEllipticEOfParameter_one] at h
-    -- `(E(x) - K(x)) K(1-x) → 0`
-    have hsmall : Tendsto
-        (fun x => (Real.completeEllipticEOfParameter x - Real.completeEllipticKOfParameter x) *
-            Real.completeEllipticKOfParameter (1 - x))
-        (𝓝[>] 0) (𝓝 0) := by
-      have hb : Tendsto (fun x : ℝ => π * x * (π / 2 * x ^ (-(1 / 2) : ℝ))) (𝓝[>] 0) (𝓝 0) := by
-        have h1 : Tendsto (fun x : ℝ => x ^ (1 / 2 : ℝ)) (𝓝[>] 0) (𝓝 0) := by
-          have := (continuous_rpow_const (by norm_num : (0 : ℝ) ≤ 1 / 2)).tendsto 0
-          rw [zero_rpow (by norm_num)] at this
-          exact this.mono_left nhdsWithin_le_nhds
-        have h2 := h1.const_mul (π * (π / 2))
-        rw [mul_zero] at h2
-        refine h2.congr' ?_
-        filter_upwards [self_mem_nhdsWithin] with x hx
-        have hx : (0 : ℝ) < x := hx
-        rw [show x ^ (1 / 2 : ℝ) = x * x ^ (-(1 / 2) : ℝ) from rpow_half_eq_mul hx]
-        ring
-      refine squeeze_zero_norm' ?_ hb
-      filter_upwards [self_mem_nhdsWithin, Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 2 by norm_num)]
-        with x hx hx2
-      have hx : (0 : ℝ) < x := hx
-      have h1 := Real.abs_completeEllipticEOfParameter_sub_completeEllipticKOfParameter_le hx.le
-          hx2.2.le
-      have h2 := Real.completeEllipticKOfParameter_one_sub_le hx (by linarith [hx2.2])
-      have h3 : 0 ≤ Real.completeEllipticKOfParameter (1 - x) := by
-        rw [Real.completeEllipticKOfParameter]
-        exact intervalIntegral.integral_nonneg (by positivity) fun θ _ =>
-          rpow_nonneg (one_sub_mul_sin_sq_pos (by linarith) θ).le _
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h3]
-      exact mul_le_mul h1 h2 h3 (by positivity)
-    have := ((hsmall.add (hE1.mul hK0)))
-    refine (this.congr' (Eventually.of_forall fun x => ?_)).trans ?_
-    · simp only [hL]; ring
-    · simp
-  have hev : L =ᶠ[𝓝[>] 0] fun _ => L m := by
-    filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with x hx
-    exact hconst x hx
-  have := tendsto_nhds_unique (hlim.congr' hev) tendsto_const_nhds
-  exact this.symm
+  have h := TauCeti.Real.legendre_relation (Real.sqrt_pos.mpr hm0)
+    (by rw [Real.sqrt_lt' one_pos, one_pow]; exact hm1)
+  rw [Real.sq_sqrt hm0.le] at h
+  have h1 : (0 : ℝ) ≤ 1 - m := by linarith
+  rw [Real.completeEllipticEOfParameter_eq_legendreEc_sqrt hm0.le,
+    Real.completeEllipticEOfParameter_eq_legendreEc_sqrt h1,
+    Real.completeEllipticKOfParameter_eq_legendreK_sqrt hm0.le,
+    Real.completeEllipticKOfParameter_eq_legendreK_sqrt h1]
+  exact h
 
 open Complex in
 /-- `∫₀^{π/2} (1 - m sin²θ)^{-a} dθ = (π/2) ₂F₁(a, 1/2; 1; m)` for `|m| < 1`. -/
@@ -411,7 +346,7 @@ theorem ofReal_integral_eq_ordinaryHypergeometric (a : ℝ) {m : ℝ} (hm : |m| 
   have hpt : ∀ θ : ℝ, (((1 - m * Real.sin θ ^ 2) ^ (-a) : ℝ) : ℂ) =
       (1 - (m : ℂ) * ((Real.sin θ ^ 2 : ℝ) : ℂ)) ^ (-(a : ℂ)) := by
     intro θ
-    rw [ofReal_cpow (one_sub_mul_sin_sq_pos hm1 θ).le]
+    rw [ofReal_cpow (TauCeti.one_sub_mul_sin_sq_pos hm1 θ).le]
     push_cast; ring_nf
   simp_rw [hpt]
   have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero

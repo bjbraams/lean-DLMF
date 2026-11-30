@@ -6,6 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Algebra.EuclideanDomain.Int
+import Mathlib.Algebra.EuclideanDomain.Basic
 
 /-!
 # Basic properties of the general basic hypergeometric series

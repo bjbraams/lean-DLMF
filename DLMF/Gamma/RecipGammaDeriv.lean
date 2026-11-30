@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.SpecialValues
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Derivatives of the reciprocal Gamma function
@@ -47,10 +48,6 @@ namespace DLMF.Gamma
 
 open DLMF.Hypergeometric
 
-/-- `1/Γ` is entire (Mathlib's `differentiable_one_div_Gamma`, in the `⁻¹` form). -/
-theorem differentiable_recip_Gamma : Differentiable ℂ fun z : ℂ => (Gamma z)⁻¹ := by
-  simpa [one_div] using differentiable_one_div_Gamma
-
 /-- The `n`-th derivative of the reciprocal Gamma function, an entire function. -/
 @[expose]
 def recipGammaDeriv (n : ℕ) (z : ℂ) : ℂ :=
@@ -74,7 +71,7 @@ theorem recipGammaDeriv_one_eq_deriv (z : ℂ) :
 
 /-- Each `recipGammaDeriv n` is entire. -/
 theorem differentiable_recipGammaDeriv (n : ℕ) : Differentiable ℂ (recipGammaDeriv n) := by
-  have h := (differentiable_recip_Gamma.contDiff (n := ⊤)).differentiable_iteratedDeriv n
+  have h := (Complex.differentiable_one_div_Gamma.contDiff (n := ⊤)).differentiable_iteratedDeriv n
     (by exact_mod_cast WithTop.coe_lt_top _)
   exact h
 
@@ -109,7 +106,7 @@ theorem isOpen_setOf_Gamma_ne_zero : IsOpen {z : ℂ | Gamma z ≠ 0} := by
   have : {z : ℂ | Gamma z ≠ 0} = (fun z : ℂ => (Gamma z)⁻¹) ⁻¹' {0}ᶜ := by
     ext z; simp
   rw [this]
-  exact isOpen_compl_singleton.preimage differentiable_recip_Gamma.continuous
+  exact isOpen_compl_singleton.preimage Complex.differentiable_one_div_Gamma.continuous
 
 /-- `Γ(z) ≠ 0` if and only if `z` is not a nonpositive integer. -/
 theorem Gamma_ne_zero_iff {z : ℂ} : Gamma z ≠ 0 ↔ ∀ m : ℕ, z ≠ -(m : ℂ) := by

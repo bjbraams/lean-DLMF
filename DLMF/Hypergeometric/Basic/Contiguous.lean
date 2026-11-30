@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.CutPlane
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # Contiguous shifts of the principal Gauss function
@@ -13,6 +15,13 @@ public import DLMF.Hypergeometric.Basic.CutPlane
 The shifts in the lower parameter and in the second upper parameter hold on the complete
 principal cut plane. Mathlib's analytic identity principle extends the series identities from
 the unit disk. These two identities reduce parameter continuity to Euler's integral region.
+
+## Main results
+
+* `regularizedGaussHypergeometric_contiguous_c`: `regularizedGaussHypergeometricFun_contiguous_c` on
+  the cut plane
+* `regularizedGaussHypergeometric_contiguous_shift_b`:
+  `regularizedGaussHypergeometricFun_contiguous_shift_b` on the cut plane
 -/
 
 public noncomputable section

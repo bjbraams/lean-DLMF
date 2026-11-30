@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Complex.CauchyIntegral
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 
 /-!
 # Entire solutions of linear second-order ODEs with entire coefficients
@@ -17,8 +20,8 @@ Together with `ODE.eqOn_of_ode` this solution is unique.
 
 ## Main definitions
 
-* `linearOdeTaylorCoeff`: the Taylor coefficients `w⁽ⁿ⁾(z₀)` of the solution, computed from the
-  derivatives of `p` and `q` at `z₀`.
+* `linearODETaylorCoefficient`: the Taylor coefficients `w⁽ⁿ⁾(z₀)` of the solution, computed from
+  the derivatives of `p` and `q` at `z₀`.
 
 ## Main results
 
@@ -44,31 +47,30 @@ namespace ODE
 
 /-- The Taylor coefficients `w⁽ⁿ⁾(z₀)` of the solution of `w'' = p w' + q w` with
 `w(z₀) = a`, `w'(z₀) = b`, given the derivatives `P i = p⁽ⁱ⁾(z₀)`, `Q i = q⁽ⁱ⁾(z₀)`. -/
-def linearOdeTaylorCoeff (P Q : ℕ → ℂ) (a b : ℂ) : ℕ → ℂ
+def linearODETaylorCoefficient (P Q : ℕ → ℂ) (a b : ℂ) : ℕ → ℂ
   | 0 => a
   | 1 => b
   | n + 2 => ∑ i : Fin (n + 1), (n.choose i : ℂ) *
-      (P i * linearOdeTaylorCoeff P Q a b (n - i + 1) + Q i * linearOdeTaylorCoeff P Q a b (n - i))
+      (P i * linearODETaylorCoefficient P Q a b (n - i + 1) + Q i * linearODETaylorCoefficient P Q
+          a b (n - i))
 
-/-- Formula under the stated hypotheses:
-`linearOdeTaylorCoeff P Q a b (n + 2) = ∑ i ∈ Finset.range (n + 1), (n.choose i : ℂ) * (P i *
-linearOdeTaylorCoeff P Q a b (n - i + 1) + Q i * linearOdeTaylorCoeff P Q a b (n
-- i))`. -/
-private lemma linearOdeTaylorCoeff_add_two_eq_sum (P Q : ℕ → ℂ) (a b : ℂ) (n : ℕ) :
-    linearOdeTaylorCoeff P Q a b (n + 2) = ∑ i ∈ Finset.range (n + 1), (n.choose i : ℂ) *
-      (P i * linearOdeTaylorCoeff P Q a b (n - i + 1) + Q i *
-          linearOdeTaylorCoeff P Q a b (n - i)) := by
-  rw [linearOdeTaylorCoeff]
+/-- The recursion for the Taylor coefficients, with the sum over `Fin (n + 1)` written over
+`Finset.range (n + 1)`. -/
+private lemma linearODETaylorCoefficient_add_two_eq_sum (P Q : ℕ → ℂ) (a b : ℂ) (n : ℕ) :
+    linearODETaylorCoefficient P Q a b (n + 2) = ∑ i ∈ Finset.range (n + 1), (n.choose i : ℂ) *
+      (P i * linearODETaylorCoefficient P Q a b (n - i + 1) + Q i *
+          linearODETaylorCoefficient P Q a b (n - i)) := by
+  rw [linearODETaylorCoefficient]
   exact Fin.sum_univ_eq_sum_range (fun i => (n.choose i : ℂ) *
-      (P i * linearOdeTaylorCoeff P Q a b (n - i + 1) + Q i *
-          linearOdeTaylorCoeff P Q a b (n - i))) (n + 1)
+      (P i * linearODETaylorCoefficient P Q a b (n - i + 1) + Q i *
+          linearODETaylorCoefficient P Q a b (n - i))) (n + 1)
 
 /-- The majorant estimate: if `‖P i‖, ‖Q i‖ ≤ A i! (s/2)ⁱ`, then `‖d n‖ ≤ K n! sⁿ`. -/
-private lemma exists_norm_linearOdeTaylorCoeff_le {P Q : ℕ → ℂ} (a b : ℂ) {s A : ℝ}
+private lemma exists_norm_linearODETaylorCoefficient_le {P Q : ℕ → ℂ} (a b : ℂ) {s A : ℝ}
     (hs : 0 < s) (hA : 0 ≤ A)
     (hP : ∀ i, ‖P i‖ ≤ A * i ! * (s / 2) ^ i) (hQ : ∀ i, ‖Q i‖ ≤ A * i ! * (s / 2) ^ i) :
-    ∃ K, ∀ n, ‖linearOdeTaylorCoeff P Q a b n‖ ≤ K * n ! * s ^ n := by
-  set d := linearOdeTaylorCoeff P Q a b
+    ∃ K, ∀ n, ‖linearODETaylorCoefficient P Q a b n‖ ≤ K * n ! * s ^ n := by
+  set d := linearODETaylorCoefficient P Q a b
   obtain ⟨N, hN⟩ := exists_nat_ge (2 * A * (s + 1) / s ^ 2)
   have hN' : 2 * A * (s + 1) ≤ N * s ^ 2 := by
     rwa [div_le_iff₀ (by positivity)] at hN
@@ -129,7 +131,7 @@ private lemma exists_norm_linearOdeTaylorCoeff_le {P Q : ℕ → ℂ} (a b : ℂ
   have hgeo := sum_geometric_two_le (m + 1)
   have hB : 0 ≤ A * K * m ! * ((m + 1) * s ^ (m + 1) + s ^ m) := by positivity
   have h3 : ‖d (m + 2)‖ ≤ A * K * m ! * ((m + 1) * s ^ (m + 1) + s ^ m) * 2 := by
-    rw [show d (m + 2) = _ from linearOdeTaylorCoeff_add_two_eq_sum P Q a b m]
+    rw [show d (m + 2) = _ from linearODETaylorCoefficient_add_two_eq_sum P Q a b m]
     exact hsum.trans (mul_le_mul_of_nonneg_left hgeo hB)
   refine h3.trans ?_
   have hfac : ((m + 2)! : ℝ) = (m + 2) * (m + 1) * m ! := by
@@ -183,7 +185,7 @@ theorem exists_entire_solution_linear_ode {p q : ℂ → ℂ} (hp : Differentiab
       (∀ z, deriv (deriv w) z = p z * deriv w z + q z * w z) ∧ w z₀ = w₀ ∧ deriv w z₀ = w₁ := by
   set P : ℕ → ℂ := fun i => iteratedDeriv i p z₀
   set Q : ℕ → ℂ := fun i => iteratedDeriv i q z₀
-  set d := linearOdeTaylorCoeff P Q w₀ w₁
+  set d := linearODETaylorCoefficient P Q w₀ w₁
   set c : ℕ → ℂ := fun n => d n / (n !)
   set S := FormalMultilinearSeries.ofScalars ℂ c
   have hrad : S.radius = ⊤ := by
@@ -191,7 +193,7 @@ theorem exists_entire_solution_linear_ode {p q : ℂ → ℂ} (hp : Differentiab
     have hs : (0 : ℝ) < 1 / ((r : ℝ) + 1) := by positivity
     obtain ⟨A₁, hA₁, hP⟩ := exists_norm_iteratedDeriv_le_factorial_mul_pow hp z₀ hs
     obtain ⟨A₂, hA₂, hQ⟩ := exists_norm_iteratedDeriv_le_factorial_mul_pow hq z₀ hs
-    obtain ⟨K, hK⟩ := exists_norm_linearOdeTaylorCoeff_le (P := P) (Q := Q) w₀ w₁ hs
+    obtain ⟨K, hK⟩ := exists_norm_linearODETaylorCoefficient_le (P := P) (Q := Q) w₀ w₁ hs
         (le_max_left 0 (max A₁ A₂))
       (fun i => (hP i).trans (by gcongr; exact (le_max_left _ _).trans (le_max_right _ _)))
       (fun i => (hQ i).trans (by gcongr; exact (le_max_right _ _).trans (le_max_right _ _)))
@@ -224,7 +226,7 @@ theorem exists_entire_solution_linear_ode {p q : ℂ → ℂ} (hp : Differentiab
   have hloc := eventually_ode_of_iteratedDeriv (han z₀) (hp.analyticAt z₀) (hq.analyticAt z₀)
     (fun n => by
       simp only [hD]
-      exact linearOdeTaylorCoeff_add_two_eq_sum P Q w₀ w₁ n)
+      exact linearODETaylorCoefficient_add_two_eq_sum P Q w₀ w₁ n)
   have hg : AnalyticOnNhd ℂ (fun z => deriv (deriv w) z - (p z * deriv w z + q z * w z))
       univ := fun z _ =>
     ((han z).deriv.deriv).sub (((hp.analyticAt z).mul (han z).deriv).add
@@ -233,8 +235,8 @@ theorem exists_entire_solution_linear_ode {p q : ℂ → ℂ} (hp : Differentiab
     (mem_univ z₀) (by filter_upwards [hloc] with z hz; simp [hz])
   refine ⟨w, fun z => (han z).differentiableAt, fun z => ?_, ?_, ?_⟩
   · have := hzero (mem_univ z); simpa [sub_eq_zero] using this
-  · have := hD 0; simpa [d, linearOdeTaylorCoeff] using this
-  · have := hD 1; simpa [d, linearOdeTaylorCoeff] using this
+  · have := hD 0; simpa [d, linearODETaylorCoefficient] using this
+  · have := hD 1; simpa [d, linearODETaylorCoefficient] using this
 
 /-- **Existence of entire solutions** (`HasDerivAt` form): for entire `p`, `q` there is an entire
 `w` whose derivative is entire with `(w')' = p w' + q w` everywhere, `w(z₀) = w₀`,

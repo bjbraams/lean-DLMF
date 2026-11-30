@@ -6,16 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
-public import Mathlib.Analysis.Meromorphic.Complex
-public import DLMF.Gamma.Inequalities
-public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+import DLMF.Gamma.Inequalities
 import TauCeti.Analysis.SpecialFunctions.Gamma.Order
 
 /-!
 # Simple poles of the digamma function
 
-Olver, *Asymptotics and Special Functions*, Chapter 2, §2, pp. 39–40,
-synopsis O-2.06. The punctured limit records the residue despite totalization at the pole.
+Olver, *Asymptotics and Special Functions*, Chapter 2, §2, pp. 39–40. The punctured limit records
+the residue despite totalization at the pole.
 The reciprocal-Gamma derivative is reused from pinned TauCeti's
 `Complex.hasDerivAt_inv_Gamma_neg_nat`; Mathlib's simple-zero logarithmic-residue
 theorem then gives the digamma residue.
@@ -29,12 +27,12 @@ open scoped Topology
 namespace DLMF.Gamma
 
 /-- The digamma function is meromorphic at every complex point.
-Olver, Chapter 2, §2, synopsis O-2.06. -/
+Olver, Chapter 2, §2. -/
 theorem meromorphicAt_digamma (z : ℂ) : MeromorphicAt Complex.digamma z :=
   (Meromorphic.Gamma z).logDeriv
 
 /-- Every nonpositive integer is a simple digamma pole of residue `-1`.
-Olver, Chapter 2, §2, synopsis O-2.06. -/
+Olver, Chapter 2, §2. -/
 theorem tendsto_mul_digamma_neg_nat (n : ℕ) :
     Tendsto (fun z : ℂ => (z + n) * Complex.digamma z) (𝓝[≠] (-(n : ℂ))) (𝓝 (-1)) := by
   have hd := Complex.hasDerivAt_inv_Gamma_neg_nat n
@@ -52,7 +50,7 @@ theorem tendsto_mul_digamma_neg_nat (n : ℕ) :
   simpa only [sub_neg_eq_add, he, neg_mul, mul_neg] using hlim.neg
 
 /-- The positive real Gamma function has a unique global minimizer, lying strictly between
-one and two. Olver, Chapter 2, §2, synopsis O-2.06. The proof combines the Mathlib minimum
+one and two. Olver, Chapter 2, §2. The proof combines the Mathlib minimum
 with the proved strict convexity of its logarithm. -/
 theorem Real.existsUnique_isMinOn_Gamma_Ioi :
     ∃! x : ℝ, x ∈ Ioo 1 2 ∧ IsMinOn _root_.Real.Gamma (Ioi 0) x := by

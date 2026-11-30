@@ -6,10 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.ODE.Basic
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenExpansion
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenFinite
-public import DLMF.Bessel.Basic.SecondKind
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenFinite
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import DLMF.Bessel.Basic.Equation
 
 /-!
 # Differential equations with a parameter (DLMF §2.8)
@@ -19,15 +20,16 @@ Uniform asymptotic solutions of `w'' = (u² f(z) + g(z)) w` (2.8.1) for large `u
 ## Main results
 
 * `liouville_transformation`: the Liouville transformation (DLMF 2.8.2–2.8.4).
-* `liouville_caseI`, `liouville_caseII`, `liouville_caseIII`: the normalizations of the three
-  cases (DLMF 2.8.5–2.8.8).
+* `liouville_noTurningPoint`, `liouville_simpleTurningPoint`, `liouville_simplePole`: the
+  normalizations of the three cases (DLMF 2.8.5–2.8.8).
 * `bessel_approximating_equation`: the Case III approximating equation (DLMF 2.8.9).
-* `caseI_dominant_expansion`, `caseI_recessive_expansion`: Case I, no transition points
-  (DLMF 2.8.10–2.8.13).
-* `caseII_airy_expansion`, `caseII_airy_envelope`: Case II, a simple turning point, with Airy
-  functions (DLMF 2.8.14–2.8.18, 2.8.22–2.8.23).
-* `caseIII_bessel_expansion_pos`, `caseIII_bessel_expansion_neg`, `caseIII_bessel_envelope`:
-  Case III, a simple pole, with Bessel functions (DLMF 2.8.24–2.8.31, 2.8.35–2.8.36).
+* `exists_dominant_expansion_noTurningPoint`, `exists_recessive_expansion_noTurningPoint`:
+  Case I, no transition points (DLMF 2.8.10–2.8.13).
+* `exists_airy_turningPoint_expansion`, `exists_airy_turningPoint_envelope_bound`: Case II, a
+  simple turning point, with Airy functions (DLMF 2.8.14–2.8.18, 2.8.22–2.8.23).
+* `exists_bessel_simplePole_expansion_pos`, `exists_bessel_simplePole_expansion_neg`,
+  `exists_bessel_simplePole_envelope_bound`: Case III, a simple pole, with Bessel functions
+  (DLMF 2.8.24–2.8.31, 2.8.35–2.8.36).
 
 ## Implementation notes
 
@@ -105,7 +107,7 @@ theorem liouville_transformation {u : ℝ} {f g w w' Z Z' Z'' A' A'' : ℝ → �
 and `ξ'(z) = d`, then `ż² f(z) = 1` with `ż = 1/d`; the transformed equation is 2.8.8 with
 `m = 0`. -/
 @[dlmf 2.8.E5, dlmf 2.8.E8, dlmf 2.8.i]
-theorem liouville_caseI {f ξ : ℝ → ℝ} {z d : ℝ} (hf : 0 < f z) (hξ : HasDerivAt ξ d z)
+theorem liouville_noTurningPoint {f ξ : ℝ → ℝ} {z d : ℝ} (hf : 0 < f z) (hξ : HasDerivAt ξ d z)
     (hF : HasDerivAt ξ (√(f z)) z) :
     d⁻¹ ^ 2 * f z = 1 := by
   rw [hξ.unique hF, inv_pow, Real.sq_sqrt hf.le, inv_mul_cancel₀ hf.ne']
@@ -114,7 +116,7 @@ theorem liouville_caseI {f ξ : ℝ → ℝ} {z d : ℝ} (hf : 0 < f z) (hξ : H
 derivative `f^{1/2}` in `z`, and `ξ > 0` with `ξ'(z) = d`, then `ż² f(z) = ξ` with
 `ż = 1/d`; the transformed equation is 2.8.8 with `m = 1`. -/
 @[dlmf 2.8.E6, dlmf 2.8.E8]
-theorem liouville_caseII {f ξ : ℝ → ℝ} {z d : ℝ} (hf : 0 < f z) (hξp : 0 < ξ z)
+theorem liouville_simpleTurningPoint {f ξ : ℝ → ℝ} {z d : ℝ} (hf : 0 < f z) (hξp : 0 < ξ z)
     (hξ : HasDerivAt ξ d z)
     (hF : HasDerivAt (fun z => 2 / 3 * ξ z ^ (3 / 2 : ℝ)) (√(f z)) z) :
     d⁻¹ ^ 2 * f z = ξ z := by
@@ -135,7 +137,7 @@ theorem liouville_caseII {f ξ : ℝ → ℝ} {z d : ℝ} (hf : 0 < f z) (hξp :
 derivative `f^{1/2}` in `z`, and `ξ > 0` with `ξ'(z) = d`, then `ż² f(z) = 1/ξ` with `ż = 1/d`;
 the transformed equation is 2.8.8 with `m = -1`. -/
 @[dlmf 2.8.E7, dlmf 2.8.E8]
-theorem liouville_caseIII {f ξ : ℝ → ℝ} {z d : ℝ} (hf : 0 < f z) (hξp : 0 < ξ z)
+theorem liouville_simplePole {f ξ : ℝ → ℝ} {z d : ℝ} (hf : 0 < f z) (hξp : 0 < ξ z)
     (hξ : HasDerivAt ξ d z)
     (hF : HasDerivAt (fun z => 2 * ξ z ^ (1 / 2 : ℝ)) (√(f z)) z) :
     d⁻¹ ^ 2 * f z = 1 / ξ z := by
@@ -406,8 +408,8 @@ satisfy `A_{s+1}' = -½ A_s'' + ½ ψ A_s` (2.8.13 differentiated). Then for `u 
 `|ε| ≤ u^{-n} 𝒱_{α₁,ξ}(A_n) exp(𝒱_{α₁,ξ}(ψ)/(2u))`; in particular `ε = O(u^{-n})` uniformly
 where the variations are bounded. Stronger than DLMF (explicit error bound). -/
 @[dlmf 2.8.E10, dlmf 2.8.E11, dlmf 2.8.E13, dlmf 2.8.ii]
-theorem caseI_dominant_expansion {S : Set ℝ} {α₁ u : ℝ} (hS : IsOpen S) (hSc : S.OrdConnected)
-    (ha : α₁ ∈ S) (hu : 0 < u) {ψ : ℝ → ℝ} (hψ : ContinuousOn ψ S) {n : ℕ}
+theorem exists_dominant_expansion_noTurningPoint {S : Set ℝ} {α₁ u : ℝ} (hS : IsOpen S)
+    (hSc : S.OrdConnected) (ha : α₁ ∈ S) (hu : 0 < u) {ψ : ℝ → ℝ} (hψ : ContinuousOn ψ S) {n : ℕ}
     {As Ad Ad2 : ℕ → ℝ → ℝ}
     (hAs : ∀ s < n, ∀ x ∈ S, HasDerivAt (As s) (Ad s x) x)
     (hAd : ∀ s < n, ∀ x ∈ S, HasDerivAt (Ad s) (Ad2 s x) x)
@@ -441,7 +443,7 @@ the equation `W'' = (u² + ψ) W` on `(a, ∞)` has a solution
 `W_{n,2}(u, ξ) = e^{-uξ} (∑_{s<n} (-1)^s A_s(ξ)/u^s + ε(u, ξ))` with
 `|ε| ≤ u^{-n} 𝒱_{ξ,∞}(A_n) exp(𝒱_{ξ,∞}(ψ)/(2u))`. Stronger than DLMF (explicit bound). -/
 @[dlmf 2.8.E12, dlmf 2.8.E13, dlmf 2.8.ii]
-theorem caseI_recessive_expansion {a u : ℝ} (hu : 0 < u) {ψ : ℝ → ℝ}
+theorem exists_recessive_expansion_noTurningPoint {a u : ℝ} (hu : 0 < u) {ψ : ℝ → ℝ}
     (hψ : ContinuousOn ψ (Ioi a)) (hψi : ∀ c, a < c → IntegrableOn (fun t => |ψ t|) (Ioi c))
     {n : ℕ} {As Ad Ad2 : ℕ → ℝ → ℝ}
     (hAs : ∀ s < n, ∀ x, a < x → HasDerivAt (As s) (Ad s x) x)
@@ -481,7 +483,7 @@ variations `𝒱(|ξ|^{1/2} B_0)`, `𝒱(|ξ|^{1/2} B_{n-1})`, there are solutio
   + Ai'(u^{2/3}ξ)(∑_{s<n-1} B_s u^{-2s-4/3} + O(u^{1-2n}))`
 and the same with `Bi` (`W_{n,2}`), uniformly in `ξ`. -/
 @[dlmf 2.8.E14, dlmf 2.8.E15, dlmf 2.8.E16, dlmf 2.8.E17, dlmf 2.8.E18, dlmf 2.8.iii]
-theorem caseII_airy_expansion {α₁ α₂ : ℝ} (h₁ : α₁ < 0) (h₂ : 0 < α₂) {ψ : ℝ → ℝ}
+theorem exists_airy_turningPoint_expansion {α₁ α₂ : ℝ} (h₁ : α₁ < 0) (h₂ : 0 < α₂) {ψ : ℝ → ℝ}
     (hψ : ContDiffOn ℝ (⊤ : ℕ∞) ψ (Ioo α₁ α₂)) {A Ad Ad2 B Bd Bd2 : ℕ → ℝ → ℝ}
     (hc : IsAiryCoeffs ψ α₁ α₂ A Ad Ad2 B Bd Bd2) {n : ℕ} (hn : 1 ≤ n)
     (hV : ∀ s ∈ ({0, n - 1} : Finset ℕ), IntegrableOn
@@ -505,11 +507,11 @@ theorem caseII_airy_expansion {α₁ α₂ : ℝ} (h₁ : α₁ < 0) (h₂ : 0 <
   sorry
 
 /-- DLMF 2.8.22–2.8.23 (Case II with envelope functions): with the solutions of
-`caseII_airy_expansion`, as `u → ∞` uniformly in `ξ ∈ (α₁, α₂)`,
+`exists_airy_turningPoint_expansion`, as `u → ∞` uniformly in `ξ ∈ (α₁, α₂)`,
 `W_{n,1} = Ai(u^{2/3}ξ) ∑_{s<n} A_s u^{-2s} + Ai'(u^{2/3}ξ) ∑_{s<n-1} B_s u^{-2s-4/3}
   + envelopeAi(u^{2/3}ξ) O(u^{1-2n})`, and the same with `Bi`, `envelopeBi`. -/
 @[dlmf 2.8.E22, dlmf 2.8.E23]
-theorem caseII_airy_envelope {α₁ α₂ : ℝ} (h₁ : α₁ < 0) (h₂ : 0 < α₂) {ψ : ℝ → ℝ}
+theorem exists_airy_turningPoint_envelope_bound {α₁ α₂ : ℝ} (h₁ : α₁ < 0) (h₂ : 0 < α₂) {ψ : ℝ → ℝ}
     (hψ : ContDiffOn ℝ (⊤ : ℕ∞) ψ (Ioo α₁ α₂)) {A Ad Ad2 B Bd Bd2 : ℕ → ℝ → ℝ}
     (hc : IsAiryCoeffs ψ α₁ α₂ A Ad Ad2 B Bd Bd2) {n : ℕ} (hn : 1 ≤ n)
     (hV : ∀ s ∈ ({0, n - 1} : Finset ℕ), IntegrableOn
@@ -541,7 +543,8 @@ and finite variations `𝒱_{0,α₂}(ξ^{1/2} B_0)`, `𝒱_{0,α₂}(ξ^{1/2} B
 `W_{n,2} = ξ^{1/2} K_ν(uξ^{1/2}) ∑ A_s u^{-2s} - ξ K_{ν+1}(uξ^{1/2}) ∑ B_s u^{-2s-1}
   + ξ^{1/2} K_ν(uξ^{1/2}) O(u^{1-2n})`, uniformly in `ξ ∈ (0, α₂)`. -/
 @[dlmf 2.8.E24, dlmf 2.8.E25, dlmf 2.8.E26, dlmf 2.8.E27, dlmf 2.8.E28, dlmf 2.8.iv]
-theorem caseIII_bessel_expansion_pos {α₁ α₂ ν : ℝ} (h₁ : α₁ < 0) (h₂ : 0 < α₂) (hν : 0 ≤ ν)
+theorem exists_bessel_simplePole_expansion_pos {α₁ α₂ ν : ℝ} (h₁ : α₁ < 0) (h₂ : 0 < α₂)
+    (hν : 0 ≤ ν)
     {ψ : ℝ → ℝ} (hψ : ContDiffOn ℝ (⊤ : ℕ∞) ψ (Ioo α₁ α₂)) {A Ad B Bd Bd2 : ℕ → ℝ → ℝ}
     (hc : IsBesselCoeffs ψ ν α₁ α₂ A Ad B Bd Bd2) {n : ℕ} (hn : 1 ≤ n)
     (hV : ∀ s ∈ ({0, n - 1} : Finset ℕ), IntegrableOn
@@ -571,7 +574,8 @@ finite variations `𝒱_{α₁,0}(|ξ|^{1/2} B_0)`, `𝒱_{α₁,0}(|ξ|^{1/2} B
   - |ξ| J_{ν+1}(u|ξ|^{1/2}) (∑_{s<n-1} B_s u^{-2s-1} + O(u^{2-2n}))`
 and the same with `Y_ν`, `Y_{ν+1}` (`W_{n,4}`), uniformly in `ξ ∈ (α₁, 0)`. -/
 @[dlmf 2.8.E29, dlmf 2.8.E30, dlmf 2.8.E31]
-theorem caseIII_bessel_expansion_neg {α₁ α₂ ν : ℝ} (h₁ : α₁ < 0) (h₂ : 0 < α₂) (hν : 0 ≤ ν)
+theorem exists_bessel_simplePole_expansion_neg {α₁ α₂ ν : ℝ} (h₁ : α₁ < 0) (h₂ : 0 < α₂)
+    (hν : 0 ≤ ν)
     {ψ : ℝ → ℝ} (hψ : ContDiffOn ℝ (⊤ : ℕ∞) ψ (Ioo α₁ α₂)) {A Ad B Bd Bd2 : ℕ → ℝ → ℝ}
     (hc : IsBesselCoeffs ψ ν α₁ α₂ A Ad B Bd Bd2) {n : ℕ} (hn : 1 ≤ n)
     (hV : ∀ s ∈ ({0, n - 1} : Finset ℕ), IntegrableOn
@@ -597,11 +601,12 @@ theorem caseIII_bessel_expansion_neg {α₁ α₂ ν : ℝ} (h₁ : α₁ < 0) (
   sorry
 
 /-- DLMF 2.8.35–2.8.36 (Case III, `ξ ∈ (α₁, 0)`, with envelope functions): with the solutions of
-`caseIII_bessel_expansion_neg`, uniformly in `ξ ∈ (α₁, 0)` as `u → ∞`,
+`exists_bessel_simplePole_expansion_neg`, uniformly in `ξ ∈ (α₁, 0)` as `u → ∞`,
 `W_{n,3} = |ξ|^{1/2} J_ν(u|ξ|^{1/2}) ∑ A_s u^{-2s} - |ξ| J_{ν+1}(u|ξ|^{1/2}) ∑ B_s u^{-2s-1}
   + |ξ|^{1/2} env J_ν(u|ξ|^{1/2}) O(u^{1-2n})`, and the same with `Y`, `env Y_ν`. -/
 @[dlmf 2.8.E35, dlmf 2.8.E36]
-theorem caseIII_bessel_envelope {α₁ α₂ ν : ℝ} (h₁ : α₁ < 0) (h₂ : 0 < α₂) (hν : 0 ≤ ν)
+theorem exists_bessel_simplePole_envelope_bound {α₁ α₂ ν : ℝ} (h₁ : α₁ < 0) (h₂ : 0 < α₂)
+    (hν : 0 ≤ ν)
     {ψ : ℝ → ℝ} (hψ : ContDiffOn ℝ (⊤ : ℕ∞) ψ (Ioo α₁ α₂)) {A Ad B Bd Bd2 : ℕ → ℝ → ℝ}
     (hc : IsBesselCoeffs ψ ν α₁ α₂ A Ad B Bd Bd2) {n : ℕ} (hn : 1 ≤ n)
     (hV : ∀ s ∈ ({0, n - 1} : Finset ℕ), IntegrableOn

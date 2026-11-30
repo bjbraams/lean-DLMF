@@ -9,12 +9,16 @@ public import DLMF.Core.Upstream
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
 public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+public import TauCeti.Analysis.SpecialFunctions.Hypergeometric.ChuVandermonde
+public import TauCeti.Analysis.SpecialFunctions.Hypergeometric.EulerIntegral
+public import TauCeti.Analysis.SpecialFunctions.OrdinaryHypergeometric
 
 /-!
-# DLMF Chapter 15 results already in Mathlib
+# DLMF Chapter 15 results already in Mathlib and TauCeti
 
 The `dlmf_upstream` commands below are checked pointers to Mathlib declarations (DLMF 15.2.1,
-15.2.2, §15.2(i) and 15.12.6), deliberately not duplicated as local theorems (see also
+15.2.2, §15.2(i) and 15.12.6) and TauCeti declarations (DLMF 15.4.24, 15.6.1, 15.10.1),
+deliberately not duplicated as local theorems (see also
 `DLMF.Hypergeometric.AnalyticProperties`).
 
 Mathlib's `ordinaryHypergeometric` (`₂F₁`) and `Complex.regularizedGaussHGFun` are sums of
@@ -54,3 +58,18 @@ dlmf_upstream 15.2.i ordinaryHypergeometric_radius_top_of_neg_nat₂
 -- DLMF 15.12.6, used directly in `large_opposite_parameters_bessel`.
 dlmf_upstream 15.12.E6 Real.arcosh
   "special case: real z ≥ 1, where Real.arcosh z = log(z + √(z²-1)) is the principal arccosh"
+
+-- DLMF 15.4.24 (TauCeti): the Chu–Vandermonde sum, derived from it in `chu_vandermonde`.
+dlmf_upstream 15.4.E24 TauCeti.ordinaryHypergeometric_neg_nat_one
+  "exact: ₂F₁(-n, b; c; 1) = (c - b)_n / (c)_n when (c)_n ≠ 0, over any topological field of \
+  characteristic zero"
+
+-- DLMF 15.6.1 (TauCeti): Euler's integral, bridged by
+-- `regularizedGaussHypergeometricIntegral_eq_eulerIntegral`.
+dlmf_upstream 15.6.E1 Complex.eulerIntegral
+  "different convention: the totalized normalized Euler integral for all parameters; it is the \
+  regularized ₂F₁ only for 0 < re b < re c and 1 - z in the slit plane"
+
+-- DLMF 15.10.1 (TauCeti): the Gauss equation, derived from it in `ordinaryHypergeometric_ode`.
+dlmf_upstream 15.10.E1 TauCeti.ordinaryHypergeometric_gaussEquation_of_norm_lt_one
+  "special case: the series ₂F₁ on the open unit disk, c ∉ -ℕ, over any RCLike field"

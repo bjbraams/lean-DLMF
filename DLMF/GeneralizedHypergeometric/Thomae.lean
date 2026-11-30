@@ -4,13 +4,17 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.GeneralizedHypergeometric.UnitParameterAnalyticity
+
+import DLMF.GeneralizedHypergeometric.UnitParameterAnalyticity
 public import Carlson.TwoVariable.ThreeFTwoExercises
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+import DLMF.GeneralizedHypergeometric.AnalyticProperties
+import DLMF.GeneralizedHypergeometric.Convergence
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+
 /-!
 # Thomae transformation at unit argument
 
@@ -99,8 +103,8 @@ lemma generalizedHypergeometric_eq_of_re_pos {a b c d e : ℂ} (hd : ∀ n : ℕ
   have hsumR : 0 < (d+(d+e-b-c)-(d-b)-(d-c)-a).re := by
     convert hea using 1;congr 1;ring
   have H := betaIntegral_mul_threeFTwo_eq hd ha hea hs
-  rw [threeFTwo_eq_generalizedHypergeometric hd (not_neg_nat_of_re_pos heR) hsumL,
-    threeFTwo_eq_generalizedHypergeometric hd (not_neg_nat_of_re_pos hDR) hsumR] at H
+  rw [threeFTwo_eq_generalizedHypergeometric hd (Complex.ne_neg_natCast_of_re_pos heR) hsumL,
+    threeFTwo_eq_generalizedHypergeometric hd (Complex.ne_neg_natCast_of_re_pos hDR) hsumR] at H
   have hleft : ({b,c,a}:Multiset ℂ)={a,b,c} := by
     simp only [Multiset.insert_eq_cons,← Multiset.cons_zero]
     rw [Multiset.cons_swap c a,Multiset.cons_swap b a]
@@ -236,10 +240,10 @@ lemma generalizedHypergeometric_eq {a b c d e : ℂ} (hb : LowerParametersRegula
       (mul_ne_zero (Gamma_ne_zero_of_re_pos hx) (Gamma_ne_zero hz.2))).mul hF
   have hone : (1:ℂ) ∈ U := by
     constructor
-    · apply not_neg_nat_of_re_pos
+    · apply Complex.ne_neg_natCast_of_re_pos
       simp only [add_re,one_re]
       linarith
-    · apply not_neg_nat_of_re_pos
+    · apply Complex.ne_neg_natCast_of_re_pos
       simp only [add_re,one_re]
       linarith
   have hEq : L =ᶠ[𝓝 (1:ℂ)] R := by

@@ -6,14 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Distributions.Basic
-public import DLMF.AlgebraicAnalytic.Transforms.Fourier
-public import DLMF.AlgebraicAnalytic.Fourier.Series
-public import Mathlib.MeasureTheory.Integral.PeakFunction
-public import Mathlib.Algebra.BigOperators.Group.Finset.Interval
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
-public import DLMF.Airy.Properties
+import DLMF.AlgebraicAnalytic.Transforms.Fourier
+import DLMF.AlgebraicAnalytic.Fourier.Series
+import Mathlib.MeasureTheory.Integral.PeakFunction
+import Mathlib.Algebra.BigOperators.Group.Finset.Interval
 public import DLMF.Coulomb.Energy.Basic
-public import DLMF.Legendre.Harmonics
+public import DLMF.Legendre.Basic.Harmonics
+public import DLMF.Bessel.Basic.Definitions
+public import DLMF.Airy.Basic.Definitions
+import DLMFMathlib.Analysis.Fourier.DirichletKernel
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Integral and series representations of the Dirac delta (DLMF §1.17)
@@ -65,7 +67,7 @@ theorem delta_apply_eq_zero_of_notMem_tsupport {Ω : TopologicalSpace.Opens ℝ}
   rw [Distribution.delta_apply]
   exact image_eq_zero_of_notMem_tsupport h
 
-/-- Identity under the stated parameter and domain assumptions: `∫ x, normalizedGaussian x = 1`. -/
+/-- The normalized Gaussian `π^{-1/2} e^{-x²}` has total integral `1`. -/
 private lemma integral_normalizedGaussian : ∫ x, normalizedGaussian x = 1 := by
   have h := integral_gaussian 1
   simp only [neg_mul, one_mul, div_one] at h
@@ -171,7 +173,7 @@ theorem tendsto_gaussian_integral_of_growth {φ : ℝ → ℂ} {a : ℝ} (n₀ :
     rw [← Real.sqrt_mul (by positivity)]
     congr 1
     field_simp
-  simp only [gaussianDeltaSeq, Nat.cast_add, ψ, he, Function.comp_apply]
+  simp only [gaussianDeltaSeq, Nat.cast_add, he, Function.comp_apply]
   have hsc := congrArg (fun t : ℝ => (t : ℂ)) hs
   simp only [ofReal_mul] at hsc ⊢
   linear_combination (↑(Real.exp (-((n : ℝ) * (x - a) ^ 2))) *
@@ -585,8 +587,10 @@ theorem tendsto_sphericalBessel_kernel (ℓ : ℕ) {φ : ℝ → ℂ} (hφ : IsT
   sorry
 
 /-- DLMF 1.17.15: `δ(x - a) = ∫_0^∞ s(x, ℓ; r) s(a, ℓ; r) dr` for energies `x, a > 0`, with the
-energy-normalized Coulomb function `coulombEnergyS` (DLMF 33.14.9). The normalization is that of
-Seaton (2002a); not verified numerically during acquisition. -/
+energy-normalized Coulomb function `coulombEnergyS` (DLMF 33.14.9). Its amplitude
+`(π x^{1/2})^{-1/2}` at large `r` (the energy normalization of DLMF §33.14) makes the kernel
+represent `δ(x - a)` in the energy variable. The limit is tested against a test function `φ`
+on `(0, ∞)`. -/
 @[dlmf 1.17.E15]
 theorem tendsto_coulomb_kernel (ℓ : ℕ) {φ : ℝ → ℂ} (hφ : IsTestFunctionOn (Ioi 0) φ)
     {a : ℝ} (ha : 0 < a) :
@@ -595,8 +599,10 @@ theorem tendsto_coulomb_kernel (ℓ : ℕ) {φ : ℝ → ℂ} (hφ : IsTestFunct
       (𝓝 (φ a)) := by
   sorry
 
-/-- DLMF 1.17.16: `δ(x - a) = ∫_{-∞}^{∞} Ai(t - x) Ai(t - a) dt`. The integral converges only
-conditionally at `-∞`; it is taken as `lim_{R→∞} ∫_{-R}^{R}`. -/
+/-- DLMF 1.17.16: `δ(x - a) = ∫_{-∞}^{∞} Ai(t - x) Ai(t - a) dt`, in the weak sense: the
+truncated kernels `∫_{-R}^{R} Ai(t - x) Ai(t - a) dt`, tested against a test function `φ` on `ℝ`,
+tend to `φ(a)` as `R → ∞`. For `x ≠ a` the truncated kernel itself oscillates boundedly as
+`R → ∞` and has no limit, so only the tested limit is asserted. -/
 @[dlmf 1.17.E16]
 theorem tendsto_airy_kernel {φ : ℝ → ℂ} (hφ : IsTestFunctionOn univ φ) (a : ℝ) :
     Tendsto (fun R : ℝ => ∫ x : ℝ, (∫ t in -R..R,
@@ -780,13 +786,15 @@ theorem tendsto_hermite_kernel {φ : ℝ → ℂ} (hφ : IsTestFunctionOn univ �
   sorry
 
 /-- DLMF 1.17.25: `δ(cos θ₁ - cos θ₂) δ(φ₁ - φ₂) = Σ_ℓ Σ_{m=-ℓ}^{ℓ} Y_{ℓ,m}(θ₁, φ₁)
-conj(Y_{ℓ,m}(θ₂, φ₂))`, tested against smooth functions `f(θ, φ)` on the sphere (`2π`-periodic
-in `φ`, smooth as functions of the point of the sphere) with the surface measure
-`sin θ dθ dφ`, at a point with `0 < θ₂ < π`. -/
+conj(Y_{ℓ,m}(θ₂, φ₂))`, tested against smooth functions `f(θ, φ)` on the sphere with the
+surface measure `sin θ dθ dφ`, at a point with `0 < θ₂ < π`. Smoothness on the sphere is
+expressed through the degree-zero homogeneous extension `p ↦ f(arccos(p₃/‖p‖), arg(p₁ + i p₂))`,
+which is required to be smooth on `ℝ³ \ {0}`; it is never continuous at `0` unless `f` is
+constant. The function `f` is `2π`-periodic in `φ`. -/
 @[dlmf 1.17.E25]
 theorem tendsto_sphericalHarmonic_kernel {f : ℝ × ℝ → ℂ}
-    (hf : ContDiff ℝ (⊤ : ℕ∞) fun p : EuclideanSpace ℝ (Fin 3) =>
-      f (Real.arccos (p 2 / ‖p‖), Complex.arg (p 0 + p 1 * I)))
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : EuclideanSpace ℝ (Fin 3) =>
+      f (Real.arccos (p 2 / ‖p‖), Complex.arg (p 0 + p 1 * I))) {p | p ≠ 0})
     (hper : ∀ θ φ, f (θ, φ + 2 * Real.pi) = f (θ, φ)) {θ₂ φ₂ : ℝ}
     (hθ₂ : θ₂ ∈ Ioo 0 Real.pi) (hφ₂ : φ₂ ∈ Ioo (-Real.pi) Real.pi) :
     Tendsto (fun L : ℕ => ∫ θ₁ in (0 : ℝ)..Real.pi, ∫ φ₁ in -Real.pi..Real.pi,

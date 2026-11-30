@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Basics.Transcendental
-public import DLMF.AsymptoticApproximations.Basics.OrderSymbols
+public import DLMF.AsymptoticApproximations.Basics.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+import DLMF.AsymptoticApproximations.Basics.Transcendental
+import DLMF.AsymptoticApproximations.Basics.OrderSymbols
 
 /-!
 # Rational examples of Poincaré expansion and reversion
@@ -69,9 +72,9 @@ theorem rational_reversion_sub_isBigO {𝕜 : Type*} [NormedField 𝕜] [CharZer
   have h0 : fc 0 = a := by simp [fc, P, PowerSeries.coeff_X]
   have h1 : fc 1 = b := by simp [fc, P, PowerSeries.coeff_X]
   have h2 : fc 2 = 0 := by simp [fc, P, PowerSeries.coeff_X]
-  have hr := lagrange_reversion_of_isEquivalent hf hx hxy 3
+  have hr := (lagrange_reversion_of_isEquivalent hf hx hxy).isBigO 3
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, smul_eq_mul,
-    pow_zero, inv_one, one_mul, pow_one, hc.1, hc.2.1, hc.2.2, h0, h1, h2,
+    pow_zero, one_mul, pow_one, hc.1, hc.2.1, hc.2.2, h0, h1, h2,
     zero_add] at hr
   refine hr.congr' (Eventually.of_forall fun y => ?_) (Eventually.of_forall fun y => ?_)
   · dsimp only

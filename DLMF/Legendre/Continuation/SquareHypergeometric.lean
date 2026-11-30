@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Continuation.LogarithmicBranches
+public import DLMF.Legendre.Basic.Associated
+import DLMF.Legendre.Continuation.LogarithmicBranches
+import DLMF.Legendre.Connections
+import DLMF.Legendre.Associated.QuadraticFerrers
+import DLMF.Legendre.Integer
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # The square-argument hypergeometric form of `P^{-μ}_ν` on `(1, ∞)` (DLMF 14.3.17)
@@ -79,11 +86,7 @@ private lemma ferrersPCont_neg_eq (ν μ : ℂ) {z : ℂ} (hz : z ∈ Metric.bal
   have h0 : ((0:ℝ):ℂ) ∈ Metric.ball (0:ℂ) 1 := by simp
   refine (ferrersPCont_analytic ν (-μ)).eqOn_of_preconnected_of_frequently_eq hR
     (convex_ball _ _).isPreconnected h0 ?_ hz
-  have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (0:ℝ)) (𝓝[≠] ((0:ℝ) : ℂ)) := by
-    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-    · exact (continuous_ofReal.tendsto _).mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with r hr
-      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff, ofReal_inj] using hr
+  have ht := Complex.tendsto_ofReal_nhdsNE 0
   apply ht.frequently
   have hI : Ioo (-1:ℝ) 1 ∈ 𝓝 (0:ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
   refine Filter.Eventually.frequently (nhdsWithin_le_nhds (Filter.mem_of_superset hI ?_))

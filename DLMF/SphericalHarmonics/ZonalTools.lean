@@ -8,8 +8,15 @@ module
 public import DLMF.SphericalHarmonics.Basic
 public import DLMF.Legendre.IntegerTheory
 public import TauCeti.Analysis.PDE.PoissonIntegral.Ball
-public import TauCeti.Analysis.InnerProductSpace.Laplacian.Comparison
-public import DLMF.OrthogonalPolynomials.Legendre
+import TauCeti.Analysis.InnerProductSpace.Laplacian.Comparison
+import DLMF.OrthogonalPolynomials.Legendre
+import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
+import DLMF.OrthogonalPolynomials.Series.HermiteGenerating
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import Mathlib.Topology.ContinuousMap.Weierstrass
 
 /-!
 # Zonal harmonics, Funk–Hecke and the spherical addition theorem

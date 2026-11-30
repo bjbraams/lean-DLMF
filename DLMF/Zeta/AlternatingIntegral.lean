@@ -5,18 +5,39 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Hurwitz.SeriesAndContinuation
-public import DLMFMathlib.Analysis.SpecialFunctions.Pow.ComplexReal
-public import DLMFMathlib.Analysis.Complex.PuncturedHalfPlane
-public import DLMF.Zeta.LerchContinuation
-public import DLMFMathlib.Analysis.Integral.ImproperFourier
-public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+public import DLMF.Zeta.Basic.LerchContinuation
+public import DLMF.Zeta.Basic.Hurwitz
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Zeta.Hurwitz.SeriesAndContinuation
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.ComplexReal
+import DLMFMathlib.Analysis.Complex.PuncturedHalfPlane
+import DLMFMathlib.Analysis.Integral.ImproperFourier
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import TauCeti.MeasureTheory.Integral.RpowLaplace
+import DLMF.Zeta.DirichletTest
+import DLMFMathlib.Analysis.Integral.Improper
+import DLMF.Zeta.Basic.HurwitzProperties
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMFMathlib.Analysis.Complex.NonInteger
 
 /-!
 # Boundary convergence of the alternating Hurwitz integral
 
 The integral kernel for DLMF 25.11.35 splits into a Gamma Fourier kernel and an
 absolutely integrable remainder when the shift parameter lies on the imaginary axis.
+
+## Main results
+
+* `integrableOn`, `exists_tendsto_integral`: absolute and conditional convergence of the
+  alternating Laplace integral.
+* `one_div_Gamma_mul_lerchIntegral_neg_one`: the alternating Hurwitz integral (DLMF 25.11.35,
+  integral form).
+* `tendsto_integral`: the same, including the conditionally convergent boundary.
+
+## Upstream results
+
+The integrability of the Gamma kernel `x^{σ-1} e^{-βx}` on `(0, ∞)` is
+`TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi` (`TauCeti.MeasureTheory.Integral.RpowLaplace`).
 -/
 
 public noncomputable section
@@ -152,8 +173,10 @@ private lemma differentiableOn_lerchIntegral_neg_one {a : ℂ} (ha : 0 < a.re) :
     have hδ : 0 < δ := by simp only [δ]; linarith
     refine ⟨Metric.ball s₀ δ, Metric.ball_mem_nhds _ hδ, fun x =>
       (x ^ ((s₀.re - δ) - 1) + x ^ ((s₀.re + δ) - 1)) * Real.exp (-(a.re * x)), ?_, ?_⟩
-    · have h1 := integrableOn_rpow_mul_exp_neg (σ := s₀.re - δ) (by simp only [δ]; linarith) ha
-      have h2 := integrableOn_rpow_mul_exp_neg (σ := s₀.re + δ) (by simp only [δ]; linarith) ha
+    · have h1 := TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi (a := s₀.re - δ)
+        (by simp only [δ]; linarith) ha
+      have h2 := TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi (a := s₀.re + δ)
+        (by simp only [δ]; linarith) ha
       exact (h1.add h2).congr_fun (fun x _ => by simp only [Pi.add_apply]; ring)
         measurableSet_Ioi
     · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx s hs

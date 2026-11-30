@@ -5,8 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.Zeros
-public import DLMF.Zeta.HurwitzEulerMaclaurin
+public import DLMF.Zeta.Basic.Hurwitz
+public import DLMF.IncompleteGamma.Basic.Definitions
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+import DLMF.IncompleteGamma.SpecialValues
+import DLMF.Confluent.Integrals.Laplace
+import DLMF.Confluent.TricomiLaplace
+import DLMF.Confluent.IncompleteGamma
+import DLMF.Confluent.Continuation
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Transforms, sums and approximations of incomplete Gamma functions
@@ -33,7 +47,8 @@ The inherited logarithms and a right-half-plane domain are explicit in the Fouri
 -/
 
 public noncomputable section
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
+open Complex
+open Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent
 
@@ -92,7 +107,7 @@ theorem upperIncompleteGamma_laplace {a b : ℂ} (ha : -1 < a.re) (hb : -1 < b.r
     regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricIntegral (by norm_num)
         (by norm_num) hcut]
   simp only [regularizedGaussHypergeometricIntegral,eulerKernel,sub_self,cpow_zero,one_mul,
-    show (2:ℂ)-1-1=0 by ring,show (2:ℂ)-1=1 by ring,Gamma_one,inv_one]
+    show (2:ℂ)-1=1 by ring,Gamma_one,inv_one]
   simp_rw [show ∀ t : ℝ, 1-(-a)*(t:ℂ)=1+a*t by intro t; ring]
   have hslit (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : 1+a*(t:ℂ)∈slitPlane := by
     left
@@ -108,10 +123,10 @@ theorem upperIncompleteGamma_laplace {a b : ℂ} (ha : -1 < a.re) (hb : -1 < b.r
   by_cases ha0 : a=0
   · subst a
     simp
-  rw [if_neg ha0]
+  rw [ite_eq_right ha0]
   by_cases hb0 : b=0
   · subst b
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     norm_num only [zero_add,Gamma_one,one_mul,neg_add_rev,neg_zero,add_zero] at *
     have hd (t : ℝ) (ht : t∈uIcc (0:ℝ) 1) :
         HasDerivAt (fun u : ℝ => log (1+a*(u:ℂ))/a) ((1+a*(t:ℂ))^(-1:ℂ)) t := by
@@ -123,7 +138,7 @@ theorem upperIncompleteGamma_laplace {a b : ℂ} (ha : -1 < a.re) (hb : -1 < b.r
       field_simp
     have hh := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hint
     simpa using hh
-  rw [if_neg hb0]
+  rw [ite_eq_right hb0]
   have hd (t : ℝ) (ht : t∈uIcc (0:ℝ) 1) :
       HasDerivAt (fun u : ℝ => (1+a*(u:ℂ))^(-b)/(-a*b)) ((1+a*(t:ℂ))^(-(b+1))) t := by
     have ht' : t∈Icc (0:ℝ) 1 := by simpa using ht
@@ -145,7 +160,7 @@ theorem upperIncompleteGamma_laplace {a b : ℂ} (ha : -1 < a.re) (hb : -1 < b.r
 theorem lowerIncompleteGamma_mellin {a b : ℂ} (ha : a.re < 0) (hab : 0 < (a+b).re) :
     (∫ x : ℝ in Ioi 0, (x : ℂ)^(a-1)*lowerIncompleteGamma b x) = -Gamma (a+b)/a := by
   have hbpos : 0<b.re := by simp only [add_re] at hab; linarith
-  have hb := not_neg_nat_of_re_pos hbpos
+  have hb := Complex.ne_neg_natCast_of_re_pos hbpos
   have hi : (∫ x : ℝ in Ioi 0, (x:ℂ)^(a-1)*lowerIncompleteGamma b x)=Gamma b*
       ∫ x : ℝ in Ioi 0, exp (-(x:ℂ))*(x:ℂ)^((a+b)-1)*regularizedHGFun {1} {b+1} x := by
     rw [← integral_const_mul]
@@ -175,13 +190,14 @@ theorem upperIncompleteGamma_mellin {a b : ℂ} (ha : 0 < a.re) (hab : 0 < (a+b)
     apply setIntegral_congr_fun measurableSet_Ioi
     intro x hx
     dsimp only
-    simp only [upperIncompleteGamma,tricomiLaplaceKernel,one_mul]
+    simp only [upperIncompleteGamma,tricomiLaplaceKernel]
     ring
   rw [hi,hm]
   rw [show a-(1-b)+1=a+b by ring, show 1-b+a-(1-b)+1=a+1 by ring]
   simp only [sub_self]
   rw [regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ (by simp)]
-  rw [regularizedGaussHypergeometricFun_eq_div_Gamma (not_neg_nat_of_re_pos (by simp; linarith))]
+  rw [regularizedGaussHypergeometricFun_eq_div_Gamma
+      (Complex.ne_neg_natCast_of_re_pos (by simp; linarith))]
   simp only [ordinaryHypergeometric_zero]
   rw [Gamma_add_one a (ne_zero_of_re_pos ha)]
   field_simp [Gamma_ne_zero_of_re_pos ha]

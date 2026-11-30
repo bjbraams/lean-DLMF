@@ -6,9 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.SphericalHarmonics.Basic
-public import DLMF.OrthogonalPolynomials.Basic
-public import TauCeti.Analysis.MvPolynomial.Sphere
-public import TauCeti.RingTheory.MvPolynomial.Harmonic.Orthogonal
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
 
 /-!
 # Zonal harmonics and addition in arbitrary dimension
@@ -29,8 +27,8 @@ noncomputable section
 namespace DLMF.SphericalHarmonics
 
 /-- The polynomial-coordinate spherical Laplacian eigenvalue identity for a homogeneous
-harmonic polynomial. Andrews–Askey–Roy, *Special Functions*, §9.5
-(synopsis AAR-9.1–9.5). The expression is the tangential Laplacian on the unit sphere. -/
+harmonic polynomial. Andrews–Askey–Roy, *Special Functions*, §9.5.
+The expression is the tangential Laplacian on the unit sphere. -/
 theorem spherical_laplacian_eigenvalue {n k : ℕ} (hn : 2 ≤ n)
     {P : MvPolynomial (Fin n) ℝ} (hP : IsHarmonicHomogeneous k P)
     (x : Fin n → ℝ) (hx : ∑ i, x i ^ 2 = 1) :
@@ -41,8 +39,8 @@ theorem spherical_laplacian_eigenvalue {n k : ℕ} (hn : 2 ≤ n)
   sorry
 
 /-- Zonal harmonics invariant under the stabilizer of a unit vector form a line.
-Andrews–Askey–Roy, *Special Functions*, Lemma 9.6.1, p. 454
-(synopsis AAR-9.6.1–9.8.1). Invariance is polynomial invariance, including all radii. -/
+Andrews–Askey–Roy, *Special Functions*, Lemma 9.6.1, p. 454.
+Invariance is polynomial invariance, including all radii. -/
 theorem exists_zonal_generator {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     (η : Fin n → ℝ) (hη : ∑ i, η i ^ 2 = 1) :
     ∃ Z : MvPolynomial (Fin n) ℝ, IsHarmonicHomogeneous k Z ∧ Z ≠ 0 ∧
@@ -57,8 +55,8 @@ theorem exists_zonal_generator {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
   sorry
 
 /-- A set of as many sphere points as the harmonic dimension determines every harmonic
-of a fixed degree. Andrews–Askey–Roy, *Special Functions*, Theorem 9.6.4, p. 458
-(synopsis AAR-9.6.1–9.8.1). This is the evaluation-functional form of the zonal basis result. -/
+of a fixed degree. Andrews–Askey–Roy, *Special Functions*, Theorem 9.6.4, p. 458.
+This is the evaluation-functional form of the zonal basis result. -/
 theorem exists_unisolvent_sphere_points {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     ∃ η : Fin (harmonicHomogeneousDim n k) →
         Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
@@ -67,8 +65,8 @@ theorem exists_unisolvent_sphere_points {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
   sorry
 
 /-- The addition formula for an orthonormal real harmonic basis in any dimension at least
-three. Andrews–Askey–Roy, *Special Functions*, Theorem 9.6.3, p. 456
-(synopsis AAR-9.6.1–9.8.1). The coefficient uses unnormalized surface area. -/
+three. Andrews–Askey–Roy, *Special Functions*, Theorem 9.6.3, p. 456.
+The coefficient uses unnormalized surface area. -/
 theorem spherical_addition_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     (S : Fin (harmonicHomogeneousDim n k) → MvPolynomial (Fin n) ℝ)
     (hS : ∀ j, IsHarmonicHomogeneous k (S j))
@@ -83,8 +81,8 @@ theorem spherical_addition_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
   sorry
 
 /-- Funk–Hecke in arbitrary dimension, for the actual surface measure of the sphere.
-Andrews–Askey–Roy, *Special Functions*, Theorem 9.7.1, p. 460
-(synopsis AAR-9.6.1–9.8.1). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 9.7.1, p. 460.
+-/
 theorem funk_hecke_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     {f : ℝ → ℂ} (hf : ContinuousOn f (Set.Icc (-1) 1))
     (P : MvPolynomial (Fin n) ℝ) (hP : IsHarmonicHomogeneous k P)

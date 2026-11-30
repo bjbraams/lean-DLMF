@@ -7,9 +7,10 @@ module
 
 public import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
 public import DLMF.Gamma.Basic.ScaledGamma
-public import Mathlib.MeasureTheory.Function.Floor
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import Mathlib.MeasureTheory.Function.Floor
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 public import TauCeti.Analysis.SpecialFunctions.Gamma.Log
 
 /-!
@@ -432,9 +433,8 @@ theorem Gamma_eq_exp_binetExponent {z : ℂ} (hz : z ∈ slitPlane) :
     filter_upwards [nhdsWithin_le_nhds (lt_mem_nhds one_pos)] with x hx
     rw [binetExponent_ofReal hx, ← ofReal_exp, Real.exp_log (Real.Gamma_pos_of_pos hx),
       Complex.Gamma_ofReal]
-  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) :=
-    Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx => by
-      simpa using hx
+  have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) := by
+    simpa using Complex.tendsto_ofReal_nhdsNE 1
   simpa using ht.frequently hev.frequently
 
 /-- TauCeti's normalized holomorphic logarithm of Gamma equals Binet's exponent

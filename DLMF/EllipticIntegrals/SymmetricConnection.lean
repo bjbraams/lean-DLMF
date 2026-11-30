@@ -5,8 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.SymmetricPrincipalValue
-public import DLMF.EllipticIntegrals.SymmetricRelations
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Analytic.Basic
+import DLMF.EllipticIntegrals.SymmetricPrincipalValue
+import DLMF.EllipticIntegrals.SymmetricRelations.SpecialFunctionConnections
+import DLMF.EllipticIntegrals.SymmetricRelations.LegendreAndBulirsch
+import DLMF.EllipticIntegrals.SpecialCases.ThirdKindAndPrincipalValues
+import DLMF.EllipticIntegrals.SymmetricLegendreConnection
+import DLMF.EllipticIntegrals.LegendreSymmetricForms
+import DLMF.Elliptic.Complete
+import Carlson.TwoVariable.R.ElementaryValues
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
 /-!
 # Symmetric elliptic integrals: connection formulas (DLMF §19.21)
@@ -271,17 +281,31 @@ theorem symmetricEllipticRG_zero_connection {z : ℂ} (hz : z.im ≠ 0) :
             symmetricEllipticRF 0 z 1 := by
   sorry
 
-/-- DLMF 19.21.6: for positive distinct `y, z, p` with `y` not between `z` and `p`,
-`r = (y - p)/(y - z) > 0`,
-`(√(rp)/z) R_J(0, y, z, p) = (r - 1) R_F(0, y, z) R_D(p, rz, z) + R_D(0, y, z) R_F(p, rz, z)`. -/
-@[dlmf 19.21.E6]
-theorem symmetricEllipticRJ_zero_eq_RF_RD {y z p : ℝ} (hy : 0 < y) (hz : 0 < z) (hp : 0 < p)
-    (hyz : y ≠ z) (hyp : y ≠ p) (hzp : z ≠ p) (hr : 0 < (y - p) / (y - z)) :
+/-- DLMF 19.21.6, stronger than DLMF, which assumes `y, z, p` pairwise distinct: for positive
+`y, z, p` with `r = (y - p)/(y - z) > 0`,
+`(√(rp)/z) R_J(0, y, z, p) = (r - 1) R_F(0, y, z) R_D(p, rz, z) + R_D(0, y, z) R_F(p, rz, z)`.
+The hypothesis `r > 0` forces `y ≠ z` (otherwise `r = 0` by Lean's `x / 0 = 0`) and `y ≠ p`; at
+`z = p` one has `r = 1` and both sides equal `R_D(0, y, z)/√z`. -/
+@[dlmf 19.21.E6 "stronger than DLMF: `z = p` allowed, distinctness implied by `r > 0`"]
+theorem symmetricEllipticRJ_zero_eq_RF_RD' {y z p : ℝ} (hy : 0 < y) (hz : 0 < z) (hp : 0 < p)
+    (hr : 0 < (y - p) / (y - z)) :
     let r : ℝ := (y - p) / (y - z)
     (Real.sqrt (r * p) / z : ℝ) * symmetricEllipticRJ 0 y z p =
       ((r - 1 : ℝ) : ℂ) * symmetricEllipticRF 0 y z * symmetricEllipticRD p (r * z : ℝ) z +
         symmetricEllipticRD 0 y z * symmetricEllipticRF p (r * z : ℝ) z := by
   sorry
+
+/-- DLMF 19.21.6: for positive distinct `y, z, p` with `y` not between `z` and `p`, so that
+`r = (y - p)/(y - z) > 0`,
+`(√(rp)/z) R_J(0, y, z, p) = (r - 1) R_F(0, y, z) R_D(p, rz, z) + R_D(0, y, z) R_F(p, rz, z)`. -/
+@[dlmf 19.21.E6]
+theorem symmetricEllipticRJ_zero_eq_RF_RD {y z p : ℝ} (hy : 0 < y) (hz : 0 < z) (hp : 0 < p)
+    (_hyz : y ≠ z) (_hyp : y ≠ p) (_hzp : z ≠ p) (hr : 0 < (y - p) / (y - z)) :
+    let r : ℝ := (y - p) / (y - z)
+    (Real.sqrt (r * p) / z : ℝ) * symmetricEllipticRJ 0 y z p =
+      ((r - 1 : ℝ) : ℂ) * symmetricEllipticRF 0 y z * symmetricEllipticRD p (r * z : ℝ) z +
+        symmetricEllipticRD 0 y z * symmetricEllipticRF p (r * z : ℝ) z :=
+  symmetricEllipticRJ_zero_eq_RF_RD' hy hz hp hr
 
 /-! ### §19.21(ii) Incomplete integrals -/
 
@@ -343,12 +367,12 @@ theorem six_mul_symmetricEllipticRG_eq {x y z : ℂ} (hx : x ∈ slitPlane) (hy 
 (principal values for negative `p, q`). -/
 @[dlmf 19.21.E12, dlmf 19.21.E13]
 theorem symmetricEllipticRJ_change_parameter {x y z p q : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (hz : 0 ≤ z)
-    (hyz : y = 0 → z ≠ 0) (hp : p ≠ 0) (hq : q ≠ 0) (hpx : p ≠ x) (hqx : q ≠ x)
+    (hyz : y = 0 → z ≠ 0) (hp : p ≠ 0) (hq : q ≠ 0) (_hpx : p ≠ x) (_hqx : q ≠ x)
     (hpq : (p - x) * (q - x) = (y - x) * (z - x)) :
     ((p - x : ℝ) : ℂ) * symmetricEllipticRJ x y z p + ((q - x : ℝ) : ℂ) *
         symmetricEllipticRJ x y z q =
-      3 * symmetricEllipticRF x y z - 3 * symmetricEllipticRC (y * z / x : ℝ) (p * q / x : ℝ) := by
-  exact symmetricEllipticRJ_change_parameter' hx hy hz hyz hp hq hpq
+      3 * symmetricEllipticRF x y z - 3 * symmetricEllipticRC (y * z / x : ℝ) (p * q / x : ℝ) :=
+  symmetricEllipticRJ_change_parameter' hx hy hz hyz hp hq hpq
 
 /-- DLMF 19.21.14: under (19.21.13) (with `x ≠ y`, `x ≠ z`, `p, q ≠ x`),
 `η - ξ = p + q - y - z = (p-y)(p-z)/(p-x) = (q-y)(q-z)/(q-x) = (p-y)(q-y)/(x-y)

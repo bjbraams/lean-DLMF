@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.DiffEq
 public import DLMFMathlib.Analysis.Calculus.DifferentialOperators
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import DLMF.Hypergeometric.Contiguous
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Higher derivatives and contiguous relations (DLMF §15.5)
@@ -44,8 +52,8 @@ noncomputable section
 
 namespace DLMF.Hypergeometric
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv n (₂F₁ a b c) z =
-pochhammer a n * pochhammer b n / pochhammer c n * ₂F₁ (a + n) (b + n) (c + n) z`. -/
+/-- Higher derivatives of the Gauss series, DLMF 15.5.2: for `c` not a non-positive integer and
+`‖z‖ < 1`, `dⁿ/dzⁿ ₂F₁(a, b; c; z) = (a)ₙ (b)ₙ/(c)ₙ ₂F₁(a + n, b + n; c + n; z)`. -/
 @[dlmf 15.5.E2]
 theorem iteratedDeriv_hypergeometric
     {a b c z : ℂ}
@@ -112,8 +120,9 @@ private lemma deriv_cpow_mul_hg_lower {a b c z : ℂ}
   simp only [sub_add_cancel] at hd
   linear_combination z ^ (c - 1 - 1) * ha - z ^ (c - 1 - 1) * hd
 
-/-- Identity under the stated parameter and domain assumptions: `(mulDerivMul^[n]) (fun w => w ^
-(a - 1) * ₂F₁ a b c w) z = pochhammer a n * z ^ (a + n - 1) * ₂F₁ (a + n) b c z`. -/
+/-- DLMF 15.5.3: for `c` not a non-positive integer and `‖z‖ < 1` off the cut `(-∞, 0]`,
+the `n`-fold iterate of `f ↦ z (z f)'` (`mulDerivMul`) maps `z^(a-1) ₂F₁(a, b; c; z)` to
+`(a)ₙ z^(a+n-1) ₂F₁(a + n, b; c; z)`. -/
 @[dlmf 15.5.E3]
 theorem iterate_mulDerivMul
     {a b c z : ℂ}
@@ -142,8 +151,8 @@ theorem iterate_mulDerivMul
         simp only [pochhammer_succ, Nat.cast_add, Nat.cast_one]
         ring
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv n (fun w => w ^ (c
-- 1) * ₂F₁ a b c w) z = pochhammer (c - n) n * z ^ (c - n - 1) * ₂F₁ a b (c - n) z`. -/
+/-- DLMF 15.5.4: for `c` and `c - n` not non-positive integers and `‖z‖ < 1` off the cut `(-∞, 0]`,
+`dⁿ/dzⁿ (z^(c-1) ₂F₁(a, b; c; z)) = (c - n)ₙ z^(c-n-1) ₂F₁(a, b; c - n; z)`. -/
 @[dlmf 15.5.E4]
 theorem iteratedDeriv_mul_cpow
     {a b c z : ℂ}
@@ -240,8 +249,8 @@ theorem iterate_mulDerivMul_eq (n : ℕ) {f : ℂ → ℂ} (hf : ContDiff ℂ �
       _ = z ^ (n + 1) * iteratedDeriv (n + 1) (fun w => w ^ (n + 1) * f w) z := by
         rw [hleib]; ring
 
-/-- Identity under the stated parameter and domain assumptions: `(b - a) * ₂F₁ a b c z + a * ₂F₁
-(a + 1) b c z - b * ₂F₁ a (b + 1) c z = 0`. -/
+/-- Gauss's contiguous relation DLMF 15.5.12: for `c` not a non-positive integer and `‖z‖ < 1`,
+`(b - a) F + a F(a + 1) - b F(b + 1) = 0`, where `F = ₂F₁(a, b; c; z)` and `F(a + 1)` shifts `a`. -/
 @[dlmf 15.5.E12]
 theorem contiguous_ab {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (hz : ‖z‖ < 1)  :
     (b - a) * ₂F₁ a b c z + a * ₂F₁ (a + 1) b c z - b * ₂F₁ a (b + 1) c z = 0 := by
@@ -250,8 +259,8 @@ theorem contiguous_ab {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (hz :
   simp only [ordinaryHypergeometric_symm b a c, ordinaryHypergeometric_symm (b + 1) a c] at hb
   linear_combination hb - ha
 
-/-- Identity under the stated parameter and domain assumptions: `(c - a - b) * ₂F₁ a b c z + a *
-(1 - z) * ₂F₁ (a + 1) b c z - (c - b) * ₂F₁ a (b - 1) c z = 0`. -/
+/-- Gauss's contiguous relation DLMF 15.5.13: for `c` not a non-positive integer and `‖z‖ < 1`,
+`(c - a - b) F + a (1 - z) F(a + 1) - (c - b) F(b - 1) = 0`. -/
 @[dlmf 15.5.E13]
 theorem contiguous_a_b_pred {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (hz : ‖z‖ < 1)  :
     (c - a - b) * ₂F₁ a b c z + a * (1 - z) * ₂F₁ (a + 1) b c z - (c - b) *
@@ -304,8 +313,8 @@ theorem contiguous_antidiagonal {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : �
     (2 * (a - b + 1) * (a - b + 2) * (a - b + 3) * (a - c + 2)) * h3 +
     (2 * a * (a - b + 1) * (a - c + 2) * (b - c - 1)) * h4
 
-/-- Identity under the stated parameter and domain assumptions: `c * (1 - z) * deriv (₂F₁ a b c) z
-= (c - a) * (c - b) * ₂F₁ a b (c + 1) z + c * (a + b - c) * ₂F₁ a b c z`. -/
+/-- DLMF 15.5.21: for `c` not a non-positive integer and `‖z‖ < 1`,
+`c (1 - z) F'(z) = (c - a)(c - b) F(c + 1) + c (a + b - c) F`, with `F = ₂F₁(a, b; c; z)`. -/
 @[dlmf 15.5.E21]
 theorem deriv_contiguous_c_succ {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (hz : ‖z‖ < 1) :
     c * (1 - z) * deriv (₂F₁ a b c) z =
@@ -359,8 +368,8 @@ theorem contiguous_c_succ_shift {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : �
     field_simp
   linear_combination h - (1 - z) * hd
 
-/-- Identity under the stated parameter and domain assumptions: `c * (a + (b - c) * z) * ₂F₁ a b c
-z - a * c * (1 - z) * ₂F₁ (a + 1) b c z + (c - a) * (c - b) * z * ₂F₁ a b (c + 1) z = 0`. -/
+/-- Gauss's contiguous relation DLMF 15.5.14: for `c` not a non-positive integer and `‖z‖ < 1`,
+`c (a + (b - c) z) F - a c (1 - z) F(a + 1) + (c - a)(c - b) z F(c + 1) = 0`. -/
 @[dlmf 15.5.E14]
 theorem contiguous_a_c_succ {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (hz : ‖z‖ < 1)  :
     c * (a + (b - c) * z) * ₂F₁ a b c z - a * c * (1 - z) * ₂F₁ (a + 1) b c z + (c - a) *
@@ -370,8 +379,8 @@ theorem contiguous_a_c_succ {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ))
   have hd := deriv_contiguous_c_succ (a := a) (b := b) hc hz
   linear_combination c * (1 - z) * ha - z * hd
 
-/-- Identity under the stated parameter and domain assumptions: `(c - a - 1) * ₂F₁ a b c z + a *
-₂F₁ (a + 1) b c z - (c - 1) * ₂F₁ a b (c - 1) z = 0`. -/
+/-- Gauss's contiguous relation DLMF 15.5.15: for `c - 1` not a non-positive integer and `‖z‖ < 1`,
+`(c - a - 1) F + a F(a + 1) - (c - 1) F(c - 1) = 0`. -/
 @[dlmf 15.5.E15]
 theorem contiguous_a_succ_c_pred
     {a b c z : ℂ}
@@ -382,8 +391,8 @@ theorem contiguous_a_succ_c_pred
   simp only [sub_add_cancel] at h
   linear_combination -h
 
-/-- Identity under the stated parameter and domain assumptions: `c * (1 - z) * ₂F₁ a b c z - c *
-₂F₁ (a - 1) b c z + (c - b) * z * ₂F₁ a b (c + 1) z = 0`. -/
+/-- Gauss's contiguous relation DLMF 15.5.16: for `c` not a non-positive integer and `‖z‖ < 1`,
+`c (1 - z) F - c F(a - 1) + (c - b) z F(c + 1) = 0`. -/
 @[dlmf 15.5.E16]
 theorem contiguous_a_pred_c_succ {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (hz : ‖z‖ < 1)  :
     c * (1 - z) * ₂F₁ a b c z - c * ₂F₁ (a - 1) b c z + (c - b) * z * ₂F₁ a b (c + 1) z = 0 := by
@@ -395,8 +404,8 @@ theorem contiguous_a_pred_c_succ {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : 
       ordinaryHypergeometric_symm (b + 1) a (c + 1)] at hc'
   linear_combination -hs - z * hc'
 
-/-- Identity under the stated parameter and domain assumptions: `(a - 1 + (b + 1 - c) * z) * ₂F₁ a
-b c z + (c - a) * ₂F₁ (a - 1) b c z - (c - 1) * (1 - z) * ₂F₁ a b (c - 1) z = 0`. -/
+/-- Gauss's contiguous relation DLMF 15.5.17: for `c` and `c - 1` not non-positive integers and
+`‖z‖ < 1`, `(a - 1 + (b + 1 - c) z) F + (c - a) F(a - 1) - (c - 1)(1 - z) F(c - 1) = 0`. -/
 @[dlmf 15.5.E17]
 theorem contiguous_a_pred_c_pred
     {a b c z : ℂ}
@@ -410,9 +419,9 @@ theorem contiguous_a_pred_c_pred
   have h₂ := contiguous_a_succ_c_pred (a := a) (b := b) hz hcm
   linear_combination h₁ + (1 - z) * h₂
 
-/-- Identity under the stated parameter and domain assumptions: `c * (c - 1) * (z - 1) * ₂F₁ a b
-(c - 1) z + c * (c - 1 - (2 * c - a - b - 1) * z) * ₂F₁ a b c z + (c - a) * (c - b) * z * ₂F₁
-a b (c + 1) z = 0`. -/
+/-- Gauss's contiguous relation DLMF 15.5.18 in `c`: for `c` and `c - 1` not non-positive integers
+and `‖z‖ < 1`, `c (c - 1)(z - 1) F(c - 1) + c (c - 1 - (2c - a - b - 1) z) F
++ (c - a)(c - b) z F(c + 1) = 0`. -/
 @[dlmf 15.5.E18]
 theorem contiguous_c_three
     {a b c z : ℂ}
@@ -427,9 +436,9 @@ theorem contiguous_c_three
   have h₃ := contiguous_a_pred_c_pred (a := a) (b := b) hc hz hcm
   linear_combination h₁ - c * h₂ + c * h₃
 
-/-- Identity under the stated parameter and domain assumptions: `z * (1 - z) * (a + 1) * (b + 1) *
-₂F₁ (a + 2) (b + 2) (c + 2) z + (c - (a + b + 1) * z) * (c + 1) * ₂F₁ (a + 1) (b + 1) (c + 1)
-z - c * (c + 1) * ₂F₁ a b c z = 0`. -/
+/-- DLMF 15.5.19, the Gauss equation written with the shifted functions: for `c` not a
+non-positive integer and `‖z‖ < 1`, `z (1 - z)(a + 1)(b + 1) F(a + 2, b + 2; c + 2)
++ (c - (a + b + 1) z)(c + 1) F(a + 1, b + 1; c + 1) - c (c + 1) F(a, b; c) = 0`. -/
 @[dlmf 15.5.E19]
 theorem contiguous_diagonal {a b c z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (hz : ‖z‖ < 1)  :
     z * (1 - z) * (a + 1) * (b + 1) * ₂F₁ (a + 2) (b + 2) (c + 2) z +
@@ -487,9 +496,9 @@ private lemma deriv_cpow_mul_one_sub_cpow_mul_hg {a b c z : ℂ} (s t : ℂ)
   rw [h, hF.deriv]
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `(mulDerivMul^[n]) (fun w => w ^
-(c - a - 1) * (1 - w) ^ (a + b - c) * ₂F₁ a b c w) z = pochhammer (c - a) n * z ^ (c - a + n - 1) *
-(1 - z) ^ (a - n + b - c) * ₂F₁ (a - n) b c z`. -/
+/-- DLMF 15.5.5: for `c` not a non-positive integer and `‖z‖ < 1` off the cut `(-∞, 0]`,
+the `n`-fold iterate of `f ↦ z (z f)'` maps `z^(c-a-1) (1 - z)^(a+b-c) ₂F₁(a, b; c; z)` to
+`(c - a)ₙ z^(c-a+n-1) (1 - z)^(a-n+b-c) ₂F₁(a - n, b; c; z)`. -/
 @[dlmf 15.5.E5]
 theorem iterate_mulDerivMul_euler
     {a b c z : ℂ}
@@ -528,10 +537,9 @@ theorem iterate_mulDerivMul_euler
     linear_combination
       (pochhammer (c - a) n * z * z ^ (c - a + n - 1) * (1 - z) ^ (a - n + b - c - 1)) * hd
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv n (fun w => (1 - w)
-^ (a + b - c) * ₂F₁ a b c w) z = pochhammer (c - a) n * pochhammer (c - b) n / pochhammer c n * (1 -
-z) ^ (a + b
-- c - n) * ₂F₁ a b (c + n) z`. -/
+/-- DLMF 15.5.6: for `c` not a non-positive integer and `‖z‖ < 1`,
+`dⁿ/dzⁿ ((1 - z)^(a+b-c) ₂F₁(a, b; c; z))
+= (c - a)ₙ (c - b)ₙ/(c)ₙ (1 - z)^(a+b-c-n) ₂F₁(a, b; c + n; z)`. -/
 @[dlmf 15.5.E6]
 theorem iteratedDeriv_euler {a b c z : ℂ} (n : ℕ) (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (hz : ‖z‖ < 1)  :
     iteratedDeriv n (fun w => (1 - w) ^ (a + b - c) * ₂F₁ a b c w) z =
@@ -608,10 +616,9 @@ private lemma mul_one_sub_deriv_eq_shift_down_two {a b c z : ℂ}
   apply mul_left_cancel₀ hc0
   linear_combination c * h1 - c * h2 - (c - a) * h3 - (a - 1) * h4 - (a - 1) * z * h5
 
-/-- Identity under the stated parameter and domain assumptions: `(oneSubMulDerivMul^[n]) (fun w =>
-(1 - w) ^ (a - 1) * ₂F₁ a b c w) z = (-1 : ℂ) ^ n * pochhammer a n * pochhammer (c - b) n /
-pochhammer c n * (1
-- z) ^ (a + n - 1) * ₂F₁ (a + n) b (c + n) z`. -/
+/-- DLMF 15.5.7: for `c` not a non-positive integer and `‖z‖ < 1`, the `n`-fold iterate of
+`f ↦ (1 - z)((1 - z) f)'` (`oneSubMulDerivMul`) maps `(1 - z)^(a-1) ₂F₁(a, b; c; z)` to
+`(-1)ⁿ (a)ₙ (c - b)ₙ/(c)ₙ (1 - z)^(a+n-1) ₂F₁(a + n, b; c + n; z)`. -/
 @[dlmf 15.5.E7]
 theorem iterate_oneSubMulDerivMul
     {a b c z : ℂ}
@@ -650,9 +657,9 @@ theorem iterate_oneSubMulDerivMul
     field_simp
     linear_combination (pochhammer a n * pochhammer (c - b) n * (1 - z) ^ (a + n - 1)) * hd
 
-/-- Identity under the stated parameter and domain assumptions: `(oneSubMulDerivMul^[n]) (fun w =>
-w ^ (c - 1) * (1 - w) ^ (b - c) * ₂F₁ a b c w) z = pochhammer (c - n) n * z ^ (c - n - 1) * (1 - z)
-^ (b - c + n) * ₂F₁ (a - n) b (c - n) z`. -/
+/-- DLMF 15.5.8: for `c - n` not a non-positive integer and `‖z‖ < 1` off the cut `(-∞, 0]`,
+the `n`-fold iterate of `f ↦ (1 - z)((1 - z) f)'` maps `z^(c-1) (1 - z)^(b-c) ₂F₁(a, b; c; z)` to
+`(c - n)ₙ z^(c-n-1) (1 - z)^(b-c+n) ₂F₁(a - n, b; c - n; z)`. -/
 @[dlmf 15.5.E8]
 theorem iterate_oneSubMulDerivMul_cpow
     {a b c z : ℂ}
@@ -710,9 +717,9 @@ theorem iterate_oneSubMulDerivMul_cpow
     linear_combination (pochhammer (c - n) n * z ^ (c - n - 1 - 1) *
       (1 - z) ^ (b - c + n + 1 - 1) * (1 - z)) * hd
 
-/-- Identity under the stated parameter and domain assumptions: `iteratedDeriv n (fun w => w ^ (c
-- 1) * (1 - w) ^ (a + b - c) * ₂F₁ a b c w) z = pochhammer (c - n) n * z ^ (c - n - 1) * (1 - z) ^
-(a + b - c - n) * ₂F₁ (a - n) (b - n) (c - n) z`. -/
+/-- DLMF 15.5.9: for `c` and `c - n` not non-positive integers and `‖z‖ < 1` off the cut `(-∞, 0]`,
+`dⁿ/dzⁿ (z^(c-1) (1 - z)^(a+b-c) ₂F₁(a, b; c; z))
+= (c - n)ₙ z^(c-n-1) (1 - z)^(a+b-c-n) ₂F₁(a - n, b - n; c - n; z)`. -/
 @[dlmf 15.5.E9]
 theorem iteratedDeriv_two_cpow
     {a b c z : ℂ}

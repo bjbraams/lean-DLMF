@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Recurrence
+public import DLMF.Confluent.Basic.KummerM
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # Analytic continuation of Kummer's function in its parameters
@@ -78,6 +84,23 @@ theorem iteratedDeriv_regularizedConfluent (a b : ℂ) (n : ℕ) (z : ℂ) :
 
 /-! ### Regularized contiguous relations (all parameters) -/
 
+/-- Off the poles of `Γ`, the shifted parameter `b + 1` is off the poles too, `b ≠ 0`,
+`Γ(b) ≠ 0` and `Γ(b + 1) = b Γ(b)`. -/
+private lemma gamma_facts_of_not_neg_nat {b : ℂ} (hb : ∀ k : ℕ, b ≠ -(k : ℂ)) :
+    (∀ k : ℕ, b + 1 ≠ -(k : ℂ)) ∧ b ≠ 0 ∧ Gamma b ≠ 0 ∧ Gamma (b + 1) = b * Gamma b := by
+  have hb0 : b ≠ 0 := by simpa using hb 0
+  exact ⟨by simpa using not_neg_nat_add_nat hb 1, hb0, Gamma_ne_zero hb, Gamma_add_one b hb0⟩
+
+/-- If `b - 1` is off the poles of `Γ`, then so is `b`, `b - 1 ≠ 0`,
+`Γ(b) = (b - 1) Γ(b - 1)` and `Γ(b - 1) ≠ 0`. -/
+private lemma gamma_facts_of_not_neg_nat_sub_one {b : ℂ} (hbm : ∀ k : ℕ, b - 1 ≠ -(k : ℂ)) :
+    (∀ k : ℕ, b ≠ -(k : ℂ)) ∧ b - 1 ≠ 0 ∧ Gamma b = (b - 1) * Gamma (b - 1) ∧
+      Gamma (b - 1) ≠ 0 := by
+  have hbm0 : b - 1 ≠ 0 := by simpa using hbm 0
+  refine ⟨by simpa using not_neg_nat_add_nat hbm 1, hbm0, ?_, Gamma_ne_zero hbm⟩
+  have := Gamma_add_one (b - 1) hbm0
+  rwa [sub_add_cancel] at this
+
 /-- 13.3.1 (`kummerM_contiguous_a`) for the regularized function, valid for all parameters. -/
 theorem regularizedConfluent_contiguous_a (a b z : ℂ) :
     (b - a) * regularizedHGFun {a - 1} {b} z + (2 * a - b + z) * regularizedHGFun {a} {b} z - a *
@@ -88,10 +111,7 @@ theorem regularizedConfluent_contiguous_a (a b z : ℂ) :
     (g := fun b => 0) (by intro b _; fun_prop) (by intro b _; fun_prop) ?_
   · exact congrFun key b
   intro b hb
-  have hb1 : ∀ k : ℕ, b + 1 ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hb 1
-  have hb0 : b ≠ 0 := by simpa using hb 0
-  have hΓ0 : Gamma b ≠ 0 := Gamma_ne_zero hb
-  have hΓ1 : Gamma (b + 1) = b * Gamma b := Gamma_add_one b hb0
+  obtain ⟨hb1, -, hΓ0, hΓ1⟩ := gamma_facts_of_not_neg_nat hb
   have h := kummerM_contiguous_a (a := a) (z := z) hb
   simp only [regularizedConfluent_eq_div_Gamma hb]
   field_simp
@@ -107,16 +127,8 @@ theorem regularizedConfluent_contiguous_b (a b z : ℂ) :
     (g := fun b => 0) (by intro b _; fun_prop) (by intro b _; fun_prop) ?_
   · exact congrFun key b
   intro b hbm
-  have hb : ∀ k : ℕ, b ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hbm 1
-  have hbm0 : b - 1 ≠ 0 := by simpa using hbm 0
-  have hΓm : Gamma b = (b - 1) * Gamma (b - 1) := by
-    have := Gamma_add_one (b - 1) hbm0
-    rwa [sub_add_cancel] at this
-  have hΓm0 : Gamma (b - 1) ≠ 0 := Gamma_ne_zero hbm
-  have hb1 : ∀ k : ℕ, b + 1 ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hb 1
-  have hb0 : b ≠ 0 := by simpa using hb 0
-  have hΓ0 : Gamma b ≠ 0 := Gamma_ne_zero hb
-  have hΓ1 : Gamma (b + 1) = b * Gamma b := Gamma_add_one b hb0
+  obtain ⟨hb, hbm0, hΓm, hΓm0⟩ := gamma_facts_of_not_neg_nat_sub_one hbm
+  obtain ⟨hb1, hb0, hΓ0, hΓ1⟩ := gamma_facts_of_not_neg_nat hb
   have h := kummerM_contiguous_b (a := a) (z := z) hbm
   simp only [regularizedConfluent_eq_div_Gamma hb, regularizedConfluent_eq_div_Gamma hbm,
       regularizedConfluent_eq_div_Gamma hb1, hΓ1, hΓm]
@@ -133,16 +145,8 @@ theorem regularizedConfluent_contiguous_a_b (a b z : ℂ) :
     (g := fun b => 0) (by intro b _; fun_prop) (by intro b _; fun_prop) ?_
   · exact congrFun key b
   intro b hbm
-  have hb : ∀ k : ℕ, b ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hbm 1
-  have hbm0 : b - 1 ≠ 0 := by simpa using hbm 0
-  have hΓm : Gamma b = (b - 1) * Gamma (b - 1) := by
-    have := Gamma_add_one (b - 1) hbm0
-    rwa [sub_add_cancel] at this
-  have hΓm0 : Gamma (b - 1) ≠ 0 := Gamma_ne_zero hbm
-  have hb1 : ∀ k : ℕ, b + 1 ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hb 1
-  have hb0 : b ≠ 0 := by simpa using hb 0
-  have hΓ0 : Gamma b ≠ 0 := Gamma_ne_zero hb
-  have hΓ1 : Gamma (b + 1) = b * Gamma b := Gamma_add_one b hb0
+  obtain ⟨hb, hbm0, hΓm, hΓm0⟩ := gamma_facts_of_not_neg_nat_sub_one hbm
+  obtain ⟨hb1, -, hΓ0, hΓ1⟩ := gamma_facts_of_not_neg_nat hb
   have h := kummerM_contiguous_a_b (a := a) (z := z) hbm
   simp only [regularizedConfluent_eq_div_Gamma hb, regularizedConfluent_eq_div_Gamma hbm, hΓm]
   field_simp
@@ -158,10 +162,7 @@ theorem regularizedConfluent_contiguous_shift_a (a b z : ℂ) :
     (g := fun b => 0) (by intro b _; fun_prop) (by intro b _; fun_prop) ?_
   · exact congrFun key b
   intro b hb
-  have hb1 : ∀ k : ℕ, b + 1 ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hb 1
-  have hb0 : b ≠ 0 := by simpa using hb 0
-  have hΓ0 : Gamma b ≠ 0 := Gamma_ne_zero hb
-  have hΓ1 : Gamma (b + 1) = b * Gamma b := Gamma_add_one b hb0
+  obtain ⟨hb1, hb0, hΓ0, hΓ1⟩ := gamma_facts_of_not_neg_nat hb
   have h := kummerM_contiguous_shift_a (a := a) (z := z) hb
   simp only [regularizedConfluent_eq_div_Gamma hb, regularizedConfluent_eq_div_Gamma hb1, hΓ1]
   field_simp
@@ -177,10 +178,7 @@ theorem regularizedConfluent_contiguous_mixed (a b z : ℂ) :
     (g := fun b => 0) (by intro b _; fun_prop) (by intro b _; fun_prop) ?_
   · exact congrFun key b
   intro b hb
-  have hb1 : ∀ k : ℕ, b + 1 ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hb 1
-  have hb0 : b ≠ 0 := by simpa using hb 0
-  have hΓ0 : Gamma b ≠ 0 := Gamma_ne_zero hb
-  have hΓ1 : Gamma (b + 1) = b * Gamma b := Gamma_add_one b hb0
+  obtain ⟨hb1, hb0, hΓ0, hΓ1⟩ := gamma_facts_of_not_neg_nat hb
   have h := kummerM_contiguous_mixed (a := a) (z := z) hb
   simp only [regularizedConfluent_eq_div_Gamma hb, regularizedConfluent_eq_div_Gamma hb1, hΓ1]
   field_simp
@@ -196,16 +194,8 @@ theorem regularizedConfluent_contiguous_down (a b z : ℂ) :
     (g := fun b => 0) (by intro b _; fun_prop) (by intro b _; fun_prop) ?_
   · exact congrFun key b
   intro b hbm
-  have hb : ∀ k : ℕ, b ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hbm 1
-  have hbm0 : b - 1 ≠ 0 := by simpa using hbm 0
-  have hΓm : Gamma b = (b - 1) * Gamma (b - 1) := by
-    have := Gamma_add_one (b - 1) hbm0
-    rwa [sub_add_cancel] at this
-  have hΓm0 : Gamma (b - 1) ≠ 0 := Gamma_ne_zero hbm
-  have hb1 : ∀ k : ℕ, b + 1 ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hb 1
-  have hb0 : b ≠ 0 := by simpa using hb 0
-  have hΓ0 : Gamma b ≠ 0 := Gamma_ne_zero hb
-  have hΓ1 : Gamma (b + 1) = b * Gamma b := Gamma_add_one b hb0
+  obtain ⟨hb, hbm0, hΓm, hΓm0⟩ := gamma_facts_of_not_neg_nat_sub_one hbm
+  obtain ⟨hb1, -, hΓ0, hΓ1⟩ := gamma_facts_of_not_neg_nat hb
   have h := kummerM_contiguous_down (a := a) (z := z) hbm
   simp only [regularizedConfluent_eq_div_Gamma hb, regularizedConfluent_eq_div_Gamma hbm, hΓm]
   field_simp
@@ -220,10 +210,7 @@ theorem regularizedConfluent_contiguous_shift_b_succ (a b z : ℂ) :
         (by intro b _; fun_prop) (by intro b _; fun_prop) ?_
   · exact congrFun key b
   intro b hb
-  have hb1 : ∀ k : ℕ, b + 1 ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hb 1
-  have hb0 : b ≠ 0 := by simpa using hb 0
-  have hΓ0 : Gamma b ≠ 0 := Gamma_ne_zero hb
-  have hΓ1 : Gamma (b + 1) = b * Gamma b := Gamma_add_one b hb0
+  obtain ⟨hb1, hb0, hΓ0, hΓ1⟩ := gamma_facts_of_not_neg_nat hb
   have h := kummerM_contiguous_shift_b_succ (a := a) (z := z) hb
   simp only [regularizedConfluent_eq_div_Gamma hb, regularizedConfluent_eq_div_Gamma hb1, hΓ1]
   field_simp
@@ -239,16 +226,8 @@ theorem regularizedConfluent_contiguous_mixed_b_pred (a b z : ℂ) :
     (g := fun b => 0) (by intro b _; fun_prop) (by intro b _; fun_prop) ?_
   · exact congrFun key b
   intro b hbm
-  have hb : ∀ k : ℕ, b ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hbm 1
-  have hbm0 : b - 1 ≠ 0 := by simpa using hbm 0
-  have hΓm : Gamma b = (b - 1) * Gamma (b - 1) := by
-    have := Gamma_add_one (b - 1) hbm0
-    rwa [sub_add_cancel] at this
-  have hΓm0 : Gamma (b - 1) ≠ 0 := Gamma_ne_zero hbm
-  have hb1 : ∀ k : ℕ, b + 1 ≠ -(k : ℂ) := by simpa using not_neg_nat_add_nat hb 1
-  have hb0 : b ≠ 0 := by simpa using hb 0
-  have hΓ0 : Gamma b ≠ 0 := Gamma_ne_zero hb
-  have hΓ1 : Gamma (b + 1) = b * Gamma b := Gamma_add_one b hb0
+  obtain ⟨hb, hbm0, hΓm, hΓm0⟩ := gamma_facts_of_not_neg_nat_sub_one hbm
+  obtain ⟨hb1, hb0, hΓ0, hΓ1⟩ := gamma_facts_of_not_neg_nat hb
   have h := kummerM_contiguous_mixed_b_pred (a := a) (z := z) hbm
   simp only [regularizedConfluent_eq_div_Gamma hb, regularizedConfluent_eq_div_Gamma hbm,
       regularizedConfluent_eq_div_Gamma hb1, hΓ1, hΓm]

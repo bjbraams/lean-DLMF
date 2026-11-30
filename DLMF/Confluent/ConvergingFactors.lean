@@ -5,16 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Basic
 public import DLMFMathlib.Algebra.Polynomial.DerivativeResolvent
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.Confluent.Basic.Tricomi
 
 /-!
 # Growing-index converging factors for Tricomi U
 
 Olver, *Asymptotics and Special Functions*, Chapter 14, §5,
-pp. 531–536, synopsis O-14.04. The exact remainder quotient, beta-Taylor
+pp. 531–536. The exact remainder quotient, beta-Taylor
 integral, differential equation, polynomial coefficient algorithm and actual uniform
 expansion are separate statements. Nonnegative integral b has an exact finite sum
 and is excluded from a quotient whose omitted term vanishes.

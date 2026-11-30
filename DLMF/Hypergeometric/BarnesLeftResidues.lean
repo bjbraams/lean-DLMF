@@ -6,16 +6,27 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.BarnesContours
-public import DLMF.Hypergeometric.PrincipalConnections
-public import Mathlib.MeasureTheory.Integral.CircleIntegral
+public import DLMF.Hypergeometric.Basic.Pochhammer
 
 /-!
 # Left Barnes residues and logarithmic coalescence
 
 Olver, *Asymptotics and Special Functions*, Chapter 8, §6,
-pp. 299–302, synopsis O-8.08. The residue series converges outside the
+pp. 299–302. The residue series converges outside the
 unit circle. At integral upper differences the two families must be combined
 before a parameter limit; differentiating the cleared expression generates logs.
+
+## Main results
+
+* `leftResidueCoefficient_def`: The defining explicit left-pole coefficient
+* `circleIntegral_barnesIntegrand_left`: A sufficiently small positively oriented circle isolates
+  the normalized Barnes left residue, including possible zeros of reciprocal Gamma
+* `hasSum_leftResidueCoefficient`: Closing the Barnes contour to the left gives both full convergent
+  residue families
+* `tendstoLocallyUniformlyOn_sum_leftResidueCoefficient`: Both left-pole series converge normally on
+  compact subsets of their exterior principal-cut domain
+* `connectionNumerator_def`: The explicit sine-cleared numerator
+* `regularizedGaussHypergeometric_eq_connectionNumerator_deriv`
 -/
 
 public noncomputable section

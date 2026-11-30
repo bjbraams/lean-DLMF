@@ -26,7 +26,7 @@ its open-disk geometric bound, retaining all convergent points of the unit circl
   the closed disk.
 -/
 
-@[expose] public section
+public section
 open Filter Set MeasureTheory intervalIntegral
 open scoped Topology
 namespace Complex

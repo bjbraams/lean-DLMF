@@ -5,8 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.SecondKind
-public import DLMF.OrthogonalPolynomials.Legendre
+public import DLMF.Legendre.Basic.Functions
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+import DLMF.OrthogonalPolynomials.Legendre
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
+import DLMF.Hypergeometric.ArgumentContinuation
+import ComplexAnalysis.HalfPlane
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 
 /-!
 # Laplace's integral for `P_ν` (Temme §8.6)
@@ -109,11 +120,7 @@ theorem legendreP_eq_cpow_mul (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
         (by fun_prop (disch := exact pow_ne_zero 2 hw0)) rfl)
   have hx0 : ((6 / 5 : ℝ) : ℂ) ∈ U := by simp [U]
   refine hf.eqOn_of_preconnected_of_frequently_eq hg hU hx0 ?_ hz
-  have ht : Tendsto (fun r : ℝ => (r : ℂ)) (𝓝[≠] (6 / 5 : ℝ)) (𝓝[≠] ((6 / 5 : ℝ) : ℂ)) := by
-    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-    · exact (continuous_ofReal.tendsto _).mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with r hr
-      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff, ofReal_inj] using hr
+  have ht := Complex.tendsto_ofReal_nhdsNE (6 / 5)
   apply ht.frequently
   apply Eventually.frequently
   filter_upwards [nhdsWithin_le_nhds (Ioo_mem_nhds (show (1 : ℝ) < 6 / 5 by norm_num)

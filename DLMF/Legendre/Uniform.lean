@@ -5,11 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.UniformCoordinates
 public import DLMF.Legendre.Uniform.BesselApproximation
-public import DLMF.Legendre.IntegralRepresentations
-public import DLMF.Hypergeometric.Identities.CarlsonTools
-public import DLMF.Hypergeometric.Saalschutz
+public import DLMF.Legendre.UniformCoordinates.InverseCoordinates
+import DLMF.Hypergeometric.Identities.CarlsonTools
+import DLMF.Hypergeometric.Saalschutz
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.Analysis.PSeries
 
 /-!
 # Uniform asymptotic approximations of Legendre functions
@@ -206,6 +207,13 @@ def legendreOrderPrefactor (ν μ x : ℝ) : ℂ :=
   let α:=legendreOrderAlpha ν μ
   1/Gamma (μ+1)*(1-α^2:ℂ)^(-(μ:ℂ)/2)*((1-α)/(1+α):ℂ)^((ν:ℂ)/2+1/4)
     *(α^2*x^2+1-α^2:ℂ)^(-1/4:ℂ)*exp (-μ*legendreOrderRho α x)
+
+/-- The defining equation of `legendreOrderPrefactor`. -/
+theorem legendreOrderPrefactor_def (ν μ x : ℝ) :
+    legendreOrderPrefactor ν μ x =
+      let α:=legendreOrderAlpha ν μ
+      1/Gamma (μ+1)*(1-α^2:ℂ)^(-(μ:ℂ)/2)*((1-α)/(1+α):ℂ)^((ν:ℂ)/2+1/4)
+        *(α^2*x^2+1-α^2:ℂ)^(-1/4:ℂ)*exp (-μ*legendreOrderRho α x) := rfl
 
 /-- DLMF 14.15.4: for fixed `δ ∈ (0,1)`, `𝖯^{−μ}_ν(x) = legendreOrderPrefactor ν μ x · (1 + O(1/μ))`
 as `μ → ∞`, uniformly for `-1 < x < 1` and `0 ≤ ν + 1/2 ≤ (1−δ)μ`. -/

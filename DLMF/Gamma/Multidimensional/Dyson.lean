@@ -5,7 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Multidimensional.SelbergLimits
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import TauCeti.Analysis.SpecialFunctions.Gamma.Multiplication
+import DLMF.Gamma.BetaFunction.Vertical
+import DLMF.Hypergeometric.Basic.CutPlane
+import ToMathlib.Analysis.Complex.Carlson
+import DLMF.Selberg.ContinuationAndAomoto
+import DLMF.Selberg.DimensionAndParameters
+import DLMF.Selberg.AomotoRecurrence
+import Mathlib.LinearAlgebra.Lagrange
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Dyson's circular integral (DLMF 5.14.7)
@@ -707,9 +716,9 @@ theorem differentiableOn_circRHS {n : ℕ} (hn : 0 < n) :
   refine DifferentiableAt.differentiableWithinAt ?_
   unfold circRHS
   refine DifferentiableAt.div ?_ ?_ (pow_ne_zero _ (Complex.Gamma_ne_zero_of_re_pos h2))
-  · exact (Complex.differentiableAt_Gamma _ (DLMF.Hypergeometric.not_neg_nat_of_re_pos h1)).comp b
+  · exact (Complex.differentiableAt_Gamma _ (Complex.ne_neg_natCast_of_re_pos h1)).comp b
       (by fun_prop)
-  · exact ((Complex.differentiableAt_Gamma _ (DLMF.Hypergeometric.not_neg_nat_of_re_pos h2)).comp b
+  · exact ((Complex.differentiableAt_Gamma _ (Complex.ne_neg_natCast_of_re_pos h2)).comp b
       (by fun_prop)).pow n
 
 /-- `Γ(w+a)/Γ(w+1)` is bounded on the closed right half-plane for `0 < a ≤ 1`, by the Beta
@@ -763,7 +772,7 @@ theorem exists_norm_circRHS_le {n : ℕ} (hn : 0 < n) :
   refine ⟨‖(2 * π : ℂ) ^ ((1 - n : ℂ) / 2)‖ * Real.sqrt n * ∏ k, K k,
     mul_nonneg (by positivity) (Finset.prod_nonneg fun k _ => hK0 k), fun w hw => ?_⟩
   have hnC : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hmul := Gamma.Gamma_mul_nat hn (w + 1 / n)
+  have hmul := Complex.Gamma_natCast_mul hn (w + 1 / n)
   rw [show (n : ℂ) * (w + 1 / n) = 1 + w * n by field_simp; ring] at hmul
   have hprod : ∏ k ∈ Finset.range n, Complex.Gamma (w + 1 / n + k / n) =
       ∏ k ∈ Finset.range n, Complex.Gamma (w + (((k : ℝ) + 1) / n : ℝ)) :=

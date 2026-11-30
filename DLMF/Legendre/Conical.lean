@@ -7,8 +7,23 @@ module
 
 public import DLMF.Legendre.Basic.Associated
 public import DLMF.Legendre.Conical.Stieltjes
-public import DLMF.Legendre.Toroidal
-public import DLMF.Legendre.IntegralRepresentations.Ferrers
+public import DLMFMathlib.Analysis.ODE.Wronskian
+public import DLMF.Hypergeometric.Basic.Pochhammer
+import DLMF.Legendre.IntegralRepresentations.Ferrers
+import DLMF.Legendre.Singularities
+import DLMF.Legendre.BoundaryAsymptotics
+import DLMF.Legendre.BoundaryLimits
+import DLMF.Legendre.Connections
+import DLMF.Legendre.AssociatedRecurrences
+import DLMF.Legendre.HypergeometricRecurrences
+import DLMF.Legendre.Associated.BoundaryAndConnections
+import DLMF.Legendre.Associated.Wronskians
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Hypergeometric.Saalschutz
+import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Conical functions, Mehler–Fock transforms and special identities
@@ -290,10 +305,10 @@ theorem conical_associated_connection {τ μ : ℝ} (hτ : 0 < τ) {x : ℝ} (hx
   linear_combination (-I)*h12' + ((Real.sinh (τ*π):ℂ)*associatedP (-1/2+I*τ) (-μ) x*
     (Gamma (μ+1/2+I*τ)*Gamma (μ+1/2-I*τ)))*I_sq
 
-/-! ### Boundary behaviour at `x = 1⁻` (prefix `legCon_`) -/
+/-! ### Boundary behaviour at `x = 1⁻` -/
 
 /-- `π sin(μπ)/Γ(1-μ) = Γ(μ) sin²(μπ)` for `μ > 0`, including integer `μ`. -/
-theorem legCon_reflect {μ : ℝ} (hμ : 0 < μ) :
+theorem ConicalBoundary.pi_mul_sin_div_Gamma_one_sub {μ : ℝ} (hμ : 0 < μ) :
     π * Real.sin (μ*π) * (Real.Gamma (1-μ))⁻¹ = Real.Gamma μ * Real.sin (μ*π)^2 := by
   by_cases h : Real.Gamma (1-μ) = 0
   · obtain ⟨m, hm⟩ := (Real.Gamma_eq_zero_iff _).mp h
@@ -312,7 +327,7 @@ theorem legCon_reflect {μ : ℝ} (hμ : 0 < μ) :
     linear_combination -hr
 
 /-- `(1-x²)^{μ/2} 𝖯^μ_ν(x) → 2^μ/Γ(1-μ)` as `x → 1⁻`, for every `μ`. -/
-theorem legCon_tendsto_P (ν μ : ℂ) :
+theorem ConicalBoundary.tendsto_ferrersP (ν μ : ℂ) :
     Tendsto (fun x : ℝ => (1-(x:ℂ)^2)^(μ/2) * ferrersP ν μ x) (𝓝[<] 1)
       (𝓝 ((2:ℂ)^μ * (Gamma (1-μ))⁻¹)) := by
   have hc : ContinuousAt (fun x : ℝ => (1+(x:ℂ))^μ *
@@ -338,7 +353,7 @@ theorem legCon_tendsto_P (ν μ : ℂ) :
   push_cast; ring_nf
 
 /-- `(1-x²)^{μ/2} 𝖯^{-μ}_ν(-x) → 2^μ Γ(μ)/(Γ(μ-ν)Γ(μ+ν+1))` as `x → 1⁻`, for `Re μ > 0`. -/
-theorem legCon_tendsto_P_neg (ν : ℂ) {μ : ℝ} (hμ : 0 < μ) :
+theorem ConicalBoundary.tendsto_ferrersP_neg (ν : ℂ) {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun x : ℝ => (1-(x:ℂ)^2)^((μ:ℂ)/2) * ferrersP ν (-(μ:ℂ)) (-x)) (𝓝[<] 1)
       (𝓝 ((2:ℂ)^(μ:ℂ) * (Gamma (μ:ℂ) * ((Gamma ((μ:ℂ)-ν))⁻¹ * (Gamma ((μ:ℂ)+ν+1))⁻¹)))) := by
   have hF := BoundaryAsymptotics.tendsto_regularizedGaussHypergeometric_one (a := ν+1) (b := -ν)
@@ -382,7 +397,7 @@ theorem conical_singular_7 {τ μ : ℝ} (hμ : 0 < μ) :
   have hreg : LegendreQRegular ν (μ:ℂ) := fun n hn => by
     have := congrArg Complex.re hn; simp [hνdef] at this; linarith [(n.cast_nonneg : (0:ℝ) ≤ n)]
   have hQ := BoundaryAsymptotics.ferrersQ_tendsto hreg (by simpa using hμ)
-  have hP := legCon_tendsto_P ν μ
+  have hP := ConicalBoundary.tendsto_ferrersP ν μ
   set E : ℂ := exp ((((-1*μ)*π:ℝ):ℂ)*I)
   set c : ℂ := ((π/2*Real.sin (μ*π):ℝ):ℂ)
   have hF : Tendsto (fun x : ℝ => (((E * ((1-(x:ℂ)^2)^((μ:ℂ)/2) * ferrersQ ν μ x)).re:ℝ):ℂ) +
@@ -405,7 +420,7 @@ theorem conical_singular_7 {τ μ : ℝ} (hμ : 0 < μ) :
       mul_comm E, re_ofReal_mul, exp_ofReal_mul_I_re]
     have h2 : (2:ℝ)^μ = 2 * 2^(μ-1) := by
       rw [show μ = (μ-1)+1 by ring, Real.rpow_add (by norm_num), Real.rpow_one]; ring_nf
-    have hr := legCon_reflect hμ
+    have hr := ConicalBoundary.pi_mul_sin_div_Gamma_one_sub hμ
     have hr' : (π:ℂ) * sin ((μ:ℂ)*π) * ((Real.Gamma (1-μ):ℝ):ℂ)⁻¹ =
         ((Real.Gamma μ:ℝ):ℂ) * sin ((μ:ℂ)*π)^2 := by
       have := congrArg (fun r : ℝ => (r:ℂ)) hr; push_cast at this; exact this
@@ -461,7 +476,7 @@ theorem conical_singular_8 {τ μ : ℝ} (hτ : 0 ≤ τ) (hμ : 0 < μ) (hex : 
       (τ*π))/(2*((Real.cosh (τ*π))^2-(Real.sin (μ*π))^2))
   -- first term tends to zero
   have h1 : Tendsto (fun x : ℝ => (1-(x:ℂ)^2)^((μ:ℂ)/2) * conicalP τ μ x) (𝓝[<] 1) (𝓝 0) := by
-    have hP := legCon_tendsto_P ν (-(μ:ℂ))
+    have hP := ConicalBoundary.tendsto_ferrersP ν (-(μ:ℂ))
     have hz : Tendsto (fun x : ℝ => (((1-x^2)^μ:ℝ):ℂ)) (𝓝[<] 1) (𝓝 0) := by
       have : ContinuousAt (fun x : ℝ => (((1-x^2)^μ:ℝ):ℂ)) 1 :=
         continuous_ofReal.continuousAt.comp ((Real.continuousAt_rpow_const _ _ (Or.inr hμ.le)).comp
@@ -478,7 +493,7 @@ theorem conical_singular_8 {τ μ : ℝ} (hτ : 0 ≤ τ) (hμ : 0 < μ) (hex : 
     rw [show (1-(x:ℂ)^2) = ((1-x^2:ℝ):ℂ) by push_cast; ring, Complex.ofReal_cpow_eq_exp h0,
       Complex.ofReal_cpow_eq_exp h0, ofReal_cpow h0.le, Complex.ofReal_cpow_eq_exp h0, ← exp_add]
     congr 1; ring
-  have h2 := legCon_tendsto_P_neg ν hμ
+  have h2 := ConicalBoundary.tendsto_ferrersP_neg ν hμ
   have hsum : Tendsto (fun x : ℝ => (1-(x:ℂ)^2)^((μ:ℂ)/2) * conicalQHat τ (1*μ) x) (𝓝[<] 1)
       (𝓝 (A*0 + B*((2:ℂ)^(μ:ℂ) *
           (Gamma (μ:ℂ) * ((Gamma ((μ:ℂ)-ν))⁻¹ * (Gamma ((μ:ℂ)+ν+1))⁻¹))))) := by
@@ -533,7 +548,7 @@ theorem conical_singular_8 {τ μ : ℝ} (hτ : 0 ≤ τ) (hμ : 0 < μ) (hex : 
   have hg : Gamma ((μ:ℂ)-ν) * Gamma ((μ:ℂ)+ν+1) = (‖Gamma ((μ:ℂ)+1/2+I*τ)‖:ℂ)^2 := by
     rw [show (μ:ℂ)+ν+1 = (μ:ℂ)+1/2+I*τ by rw [hνdef]; ring,
       show (μ:ℂ)-ν = (starRingEnd ℂ) ((μ:ℂ)+1/2+I*τ) by
-        apply Complex.ext <;> (simp [hνdef]; try norm_num),
+        apply Complex.ext <;> simp [hνdef]; norm_num,
       Complex.Gamma_conj, Complex.conj_mul']
   have h2 : (2:ℂ)^(μ:ℂ) ≠ 0 := by simp
   simp only
@@ -668,12 +683,22 @@ def mehlerFockTransform (μ : ℝ) (g : ℝ → ℂ) (τ : ℝ) : ℂ :=
   τ/π*Real.sinh (τ*π)*Gamma (1/2-μ+I*τ)*Gamma (1/2-μ-I*τ)*improperAtTop
       (fun x : ℝ => associatedP (-1/2+I*τ) μ x*g x) 1
 
+/-- The defining equation of `mehlerFockTransform`. -/
+theorem mehlerFockTransform_def (μ : ℝ) (g : ℝ → ℂ) (τ : ℝ) :
+    mehlerFockTransform μ g τ =
+      τ/π*Real.sinh (τ*π)*Gamma (1/2-μ+I*τ)*Gamma (1/2-μ-I*τ)*improperAtTop
+          (fun x : ℝ => associatedP (-1/2+I*τ) μ x*g x) 1 := rfl
+
 /-- DLMF 14.20.12: the inverse Mehler–Fock transform `g(x) = ∫₀^∞ P^μ_{-1/2+iτ}(x) f(τ) dτ`, taken
 as an improper integral at `+∞`. -/
 @[expose,
   dlmf 14.20.E12]
 def mehlerFockInverse (μ : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   improperAtTop (fun τ : ℝ => associatedP (-1/2+I*τ) μ x*f τ) 0
+
+/-- The defining equation of `mehlerFockInverse`. -/
+theorem mehlerFockInverse_def (μ : ℝ) (f : ℝ → ℂ) (x : ℝ) :
+    mehlerFockInverse μ f x = improperAtTop (fun τ : ℝ => associatedP (-1/2+I*τ) μ x*f τ) 0 := rfl
 
 /-- DLMF 14.20.13: for real `τ` and `x > 1`, the improper integral `(cosh(τπ)/π) ∫₁^∞
 P_{-1/2+iτ}(t)/(x+t) dt` converges to `P_{-1/2+iτ}(x)`. -/

@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.Algebra.Means
+import DLMF.AlgebraicAnalytic.Algebra.Means
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Algebra.Exponential
 
 /-!
 # Matrices, vectors, scalar products and norms (DLMF §1.2(v)–(vi))

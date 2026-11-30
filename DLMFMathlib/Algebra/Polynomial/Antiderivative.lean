@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Algebra.Polynomial.Derivative
-public import Mathlib.Algebra.Field.Basic
-import Mathlib.Tactic
 
 /-!
 # Polynomial antiderivatives

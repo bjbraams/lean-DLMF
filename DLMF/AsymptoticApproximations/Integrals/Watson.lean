@@ -6,15 +6,18 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Transforms.Basic
-public import DLMF.AlgebraicAnalytic.Transforms.Fourier
+import DLMF.AlgebraicAnalytic.Transforms.Fourier
 public import DLMF.AsymptoticApproximations.Integrals.Basic
-public import DLMFMathlib.Analysis.Asymptotics.WatsonKernel
-public import DLMFMathlib.Analysis.Fourier.DirichletKernel
-public import DLMFMathlib.Analysis.Asymptotics.WatsonLog
+import DLMFMathlib.Analysis.Asymptotics.WatsonKernel
+import DLMFMathlib.Analysis.Fourier.DirichletKernel
+import DLMFMathlib.Analysis.Asymptotics.WatsonLog
 public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
-public import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
-public import DLMFMathlib.Analysis.Complex.LaplaceInversion
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import DLMFMathlib.Analysis.Complex.LaplaceInversion
 public import Mathlib.Analysis.MellinTransform
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Watson's lemma and inverse Laplace transforms (DLMF §§2.3(ii), 2.4(i)–(ii))
@@ -101,8 +104,7 @@ theorem hasAsymptoticExpansion_integral_exp_smul_rpow_seq {F : ℝ → E} {a : �
   simp_rw [smul_smul]
   rw [integral_smul_const, integral_exp_neg_mul_mul_rpow_sub_one (he n) hz0, mul_comm]
 
-/-- Identity under the stated parameter and domain assumptions: `(s + lam - mu) / mu = (s + lam) /
-mu - 1`. -/
+/-- `(s + λ - μ)/μ = (s + λ)/μ - 1` for `μ > 0`. -/
 private lemma add_sub_div_eq_div_sub_one {lam mu : ℝ} (hmu : 0 < mu) (s : ℝ) :
     (s + lam - mu) / mu = (s + lam) / mu - 1 := by
   field_simp
@@ -321,7 +323,7 @@ theorem watson_lemma_rotate {q : ℂ → V} {a : ℕ → V} {lam : ℂ} {mu c δ
     refine ⟨fun h0 => by simp [h0] at hz, Complex.abs_arg_add_lt_of_re_mul_exp_pos hθ hz⟩
   refine (((hW.smul_scale (κ := fun s => exp (θ * I * (-(((s : ℂ) + lam) / mu))))
     (ψ := fun (s : ℕ) (z : ℂ) => z ^ (-(((s : ℂ) + lam) / mu))) fun s => ?_)).congr_coeff
-      ?_).congr' ?_
+      (congrFun ?_)).congr' ?_
   · filter_upwards [hev] with z hz
     rw [Complex.cpow_mul_exp_ofReal_mul_I hz.1 (by linarith [(abs_lt.mp hz.2).1, Real.pi_pos])
       (by linarith [(abs_lt.mp hz.2).2, Real.pi_pos])]
@@ -687,7 +689,7 @@ theorem inverseLaplace_of_hasAsymptoticExpansion {Q : ℂ → ℂ} {a : ℕ → 
     (hexp : HasAsymptoticExpansion (comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z | c ≤ z.re})
       (fun (s : ℕ) (z : ℂ) => z ^ (-(((s : ℂ) + lam) / mu)))
       (fun s => Complex.Gamma (((s : ℂ) + lam) / mu) * a s) Q)
-    (hexp' : HasAsymptoticExpansion (comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z | c ≤ z.re})
+    (_hexp' : HasAsymptoticExpansion (comap (fun z : ℂ => ‖z‖) atTop ⊓ 𝓟 {z | c ≤ z.re})
       (fun (s : ℕ) (z : ℂ) => z ^ (-(((s : ℂ) + lam) / mu) - 1))
       (fun s => -(((s : ℂ) + lam) / mu) * Complex.Gamma (((s : ℂ) + lam) / mu) * a s)
       (deriv Q)) :

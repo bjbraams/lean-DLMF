@@ -6,6 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Zeta.Lerch.HermiteKernel
+public import DLMF.Zeta.Basic.LerchContinuation
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import DLMF.Zeta.Basic.LerchProperties
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
 
 /-!
 # Lerch's Hermite representation in the initial half-plane
@@ -13,6 +17,11 @@ public import DLMF.Zeta.Lerch.HermiteKernel
 For negative real logarithmic arguments and orders with positive real part, the
 Gamma–Laplace interchanges express Lerch's integral as its elementary endpoint term,
 its ray integral and the Hermite correction.
+
+## Main results
+
+* `lerchPhi_exp_eq_of_real_pos_order`: Lerch's Hermite identity for a negative real
+  logarithmic argument and `Re s > 0`.
 -/
 
 public noncomputable section

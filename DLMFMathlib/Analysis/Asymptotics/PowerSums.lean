@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.SumIntegralComparisons
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SumIntegralComparisons
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Bounds for partial sums of real powers
@@ -25,7 +26,7 @@ case stated separately. These estimates do not require an asymptotic expansion.
   `p > -1`, and a bound valid on both sides of the summability threshold.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Finset Set Asymptotics MeasureTheory
 open scoped Topology

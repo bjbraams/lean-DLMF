@@ -4,8 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.Hypergeometric.Basic.Pochhammer
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+
 public import Carlson.TwoVariable.ThreeFTwoExercises
 import DLMF.Hypergeometric.EulerIntegral
 

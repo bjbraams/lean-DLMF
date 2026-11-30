@@ -5,7 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.SeriesRecurrences
+public import DLMF.Statistical.Basic.IncompleteGamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.IncompleteGamma.SeriesRecurrences
+import DLMF.IncompleteGamma.IncrementSeries
+import DLMF.IncompleteGamma.ContinuedProperties
+import DLMF.Statistical.IncompleteGamma
+import DLMF.Confluent.Regularized
+import DLMF.Hypergeometric.Basic.RealPochhammer
+import DLMF.Confluent.Basic.KummerProperties
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Real and parameter zeros of the incomplete Gamma function, DLMF §8.13
@@ -39,18 +48,21 @@ opposite endpoint signs this proves the exact negative-argument parameter-zero c
 -/
 
 public noncomputable section
-open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
+open Complex
+open Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
 open scoped Real Topology Nat
 namespace DLMF.Confluent
 
 open DLMF.Statistical
 
-/-- The negative x-zero when it exists. -/
+/-- The negative zero `x < 0` of `x ↦ γ*(a, x)` (DLMF 8.13(i)), chosen by `Classical.epsilon`;
+when no negative zero exists the value is an unspecified real. -/
 @[expose]
 def Real.scIncGammaNegativeZero (a : ℝ) : ℝ :=
   Classical.epsilon (fun x : ℝ => x < 0 ∧ tricomiIncompleteGamma a x=0)
 
-/-- The positive x-zero when it exists. -/
+/-- The positive zero `x > 0` of `x ↦ γ*(a, x)` (DLMF 8.13(i)), chosen by `Classical.epsilon`;
+when no positive zero exists the value is an unspecified real. -/
 @[expose]
 def Real.scIncGammaPositiveZero (a : ℝ) : ℝ :=
   Classical.epsilon (fun x : ℝ => 0 < x ∧ tricomiIncompleteGamma a x=0)
@@ -190,8 +202,7 @@ theorem IncompleteGammaZeros.hasSum_real (a x : ℝ) :
   refine ⟨hre, ?_⟩
   exact hr.unique (Complex.hasSum_ofReal.mpr hre)
 
-/-- Identity under the stated parameter and domain assumptions:
-`IncompleteGammaZeros.expScaled a 0 = (Real.Gamma (a + 1))⁻¹`. -/
+/-- The scaled function `U_a(x) = e^x γ*(a, x)` takes the value `U_a(0) = 1/Γ(a + 1)`. -/
 theorem IncompleteGammaZeros.expScaled_zero (a : ℝ) : IncompleteGammaZeros.expScaled a 0 =
     (Real.Gamma (a + 1))⁻¹ := by
   have h := (IncompleteGammaZeros.hasSum_real a 0).1
@@ -201,24 +212,21 @@ theorem IncompleteGammaZeros.expScaled_zero (a : ℝ) : IncompleteGammaZeros.exp
     simp
   linarith [h0.unique h]
 
-/-- Identity under the stated parameter and domain assumptions:
-`tricomiIncompleteGamma a x = exp (-(x : ℂ)) * (IncompleteGammaZeros.expScaled a x : ℂ)`. -/
+/-- For real `a` and `x`, `γ*(a, x) = e^{-x} U_a(x)`, where `U_a = expScaled a` is real-valued. -/
 theorem IncompleteGammaZeros.tricomiIncompleteGamma_eq_exp_mul (a x : ℝ) : tricomiIncompleteGamma a
     x = exp (-(x : ℂ)) *
     (IncompleteGammaZeros.expScaled a x : ℂ) := by
   rw [tricomiIncompleteGamma, (IncompleteGammaZeros.hasSum_real a x).2]
 
-/-- Identity under the stated parameter and domain assumptions:
-`tricomiIncompleteGamma a x = 0 ↔ IncompleteGammaZeros.expScaled a x = 0`. -/
+/-- For real `a` and `x`, `γ*(a, x) = 0` if and only if `U_a(x) = 0`, since `e^{-x} ≠ 0`. -/
 theorem IncompleteGammaZeros.tricomiIncompleteGamma_eq_zero_iff (a x : ℝ) :
     tricomiIncompleteGamma a x = 0 ↔
     IncompleteGammaZeros.expScaled a x = 0 := by
   rw [IncompleteGammaZeros.tricomiIncompleteGamma_eq_exp_mul, mul_eq_zero, ofReal_eq_zero];
       simp [exp_ne_zero]
 
-/-- Identity under the stated parameter and domain assumptions:
-`∃ d : ℝ, HasDerivAt (IncompleteGammaZeros.expScaled a) d x ∧ x * d = (x - a) *
-IncompleteGammaZeros.expScaled a x + (Real.Gamma a)⁻¹`. -/
+/-- For real `a ∉ {0, -1, -2, …}`, `U_a = expScaled a` is differentiable at every real `x`, with
+derivative `d` satisfying the first-order equation `x d = (x - a) U_a(x) + 1/Γ(a)`. -/
 theorem IncompleteGammaZeros.exists_hasDerivAt_expScaled {a : ℝ} (ha : ∀ n : ℕ, (a : ℂ) ≠ -n)
     (x : ℝ) :
     ∃ d : ℝ, HasDerivAt (IncompleteGammaZeros.expScaled a) d x ∧ x * d = (x - a) *
@@ -298,8 +306,7 @@ theorem IncompleteGammaZeros.nonInteger {a : ℝ} (ha : ∀ n : ℤ, a ≠ n) : 
   intro n h
   exact ha (-n) (by exact_mod_cast congrArg re h |>.trans (by simp))
 
-/-- Estimate under the stated parameter and domain assumptions:
-`∀ᶠ y in atTop, 0 < IncompleteGammaZeros.expScaled a y`. -/
+/-- For every real `a`, `U_a(y) > 0` for all sufficiently large `y`. -/
 theorem IncompleteGammaZeros.expScaled_atTop (a : ℝ) : ∀ᶠ y in atTop, 0 <
     IncompleteGammaZeros.expScaled a y := by
   refine IncompleteGammaZeros.eventually_pos (c := fun k => (Real.Gamma (a + k + 1))⁻¹) (⌈|a|⌉₊)
@@ -333,8 +340,7 @@ theorem IncompleteGammaZeros.hasSum_alternating {a : ℝ} (ha : ∀ n : ℤ, a �
   · funext k; field_simp
   · simp only [neg_neg]; ring
 
-/-- Estimate under the stated parameter and domain assumptions: `∀ᶠ x in atBot, 0 < Real.Gamma a *
-IncompleteGammaZeros.expScaled a x`. -/
+/-- For real non-integral `a`, `Γ(a) U_a(x) > 0` for all sufficiently negative `x`. -/
 theorem IncompleteGammaZeros.expScaled_atBot {a : ℝ} (ha : ∀ n : ℤ, a ≠ n) :
     ∀ᶠ x in atBot, 0 < Real.Gamma a * IncompleteGammaZeros.expScaled a x := by
   have ha' := IncompleteGammaZeros.nonInteger ha
@@ -388,8 +394,8 @@ theorem IncompleteGammaZeros.mono_pos {a : ℝ} (ha : ∀ n : ℤ, a ≠ n) :
     exact mul_pos (Real.rpow_pos_of_pos ht _) (Real.exp_pos _)
   exact hm
 
-/-- Identity under the stated parameter and domain assumptions: `StrictAntiOn (fun t : ℝ =>
-Real.Gamma a * ((-t) ^ a * Real.exp (-t) * IncompleteGammaZeros.expScaled a t)) (Iio 0)`. -/
+/-- For real non-integral `a`, the function `t ↦ Γ(a) (-t)^a e^{-t} U_a(t)` is strictly decreasing
+on `(-∞, 0)`; this gives the uniqueness of the negative zero. -/
 theorem IncompleteGammaZeros.mono_neg {a : ℝ} (ha : ∀ n : ℤ, a ≠ n) :
     StrictAntiOn (fun t : ℝ => Real.Gamma a *
         ((-t) ^ a * Real.exp (-t) * IncompleteGammaZeros.expScaled a t)) (Iio 0) := by
@@ -422,14 +428,16 @@ theorem IncompleteGammaZeros.mono_neg {a : ℝ} (ha : ∀ n : ℤ, a ≠ n) :
     exact mul_pos (Real.rpow_pos_of_pos (by simpa using ht) _) (Real.exp_pos _)
   exact hm
 
-/-- Identity under the stated parameter and domain assumptions: `x = y`. -/
+/-- For real non-integral `a`, `U_a` has at most one positive zero: two positive zeros `x`, `y`
+are equal. -/
 theorem IncompleteGammaZeros.unique_pos {a : ℝ} (ha : ∀ n : ℤ, a ≠ n) {x y : ℝ}
     (hx : 0 < x) (hy : 0 < y)
     (hUx : IncompleteGammaZeros.expScaled a x = 0)
         (hUy : IncompleteGammaZeros.expScaled a y = 0) : x = y :=
   (IncompleteGammaZeros.mono_pos ha).injOn hx hy (by simp only [hUx, hUy, mul_zero])
 
-/-- Identity under the stated parameter and domain assumptions: `x = y`. -/
+/-- For real non-integral `a`, `U_a` has at most one negative zero: two negative zeros `x`, `y`
+are equal. -/
 theorem IncompleteGammaZeros.unique_neg {a : ℝ} (ha : ∀ n : ℤ, a ≠ n) {x y : ℝ}
     (hx : x < 0) (hy : y < 0)
     (hUx : IncompleteGammaZeros.expScaled a x = 0)
@@ -477,8 +485,8 @@ theorem IncompleteGammaZeros.exp_series (y : ℝ) : HasSum (fun k : ℕ => y ^ k
     (Real.exp y) := by
   rw [Real.exp_eq_exp_ℝ]; exact NormedSpace.expSeries_div_hasSum_exp y
 
-/-- Estimate under the stated parameter and domain assumptions: `Real.scIncGammaNegativeZero a < 0
-∧ ∀ x : ℝ, tricomiIncompleteGamma a x=0 ↔ x=Real.scIncGammaNegativeZero a`. -/
+/-- DLMF 8.13(i): for `n ≥ 1` and `1 - 2n < a < 2 - 2n`, the function `x ↦ γ*(a, x)` has exactly
+one real zero, and it is negative; it is `Real.scIncGammaNegativeZero a`. -/
 theorem tricomiIncompleteGamma_one_negative_zero {n : ℕ} (hn : 1 ≤ n) {a : ℝ}
     (ha0 : 1-2*(n : ℝ) < a)
     (ha1 : a < 2-2*(n : ℝ)) :
@@ -526,9 +534,9 @@ theorem tricomiIncompleteGamma_one_negative_zero {n : ℕ} (hn : 1 ≤ n) {a : �
   exact ⟨hx0, fun x =>
       (IncompleteGammaZeros.tricomiIncompleteGamma_eq_zero_iff a x).trans (hzero x)⟩
 
-/-- Estimate under the stated parameter and domain assumptions: `Real.scIncGammaNegativeZero a < 0
-∧ 0 < Real.scIncGammaPositiveZero a ∧ ∀ x : ℝ, tricomiIncompleteGamma a x=0 ↔
-x=Real.scIncGammaNegativeZero a ∨ x=Real.scIncGammaPositiveZero a`. -/
+/-- DLMF 8.13(i): for `n ≥ 1` and `-2n < a < 1 - 2n`, the function `x ↦ γ*(a, x)` has exactly
+two real zeros, one negative (`Real.scIncGammaNegativeZero a`) and one positive
+(`Real.scIncGammaPositiveZero a`). -/
 theorem tricomiIncompleteGamma_two_real_zeros {n : ℕ} (hn : 1 ≤ n) {a : ℝ} (ha0 : -2*(n : ℝ) < a)
     (ha1 : a < 1-2*(n : ℝ)) :
     Real.scIncGammaNegativeZero a < 0 ∧ 0 < Real.scIncGammaPositiveZero a ∧ ∀ x : ℝ,
@@ -640,8 +648,8 @@ theorem Real.scIncGammaNegativeZero_strictAnti  :
       mul_one]
     exact (inv_lt_inv_of_neg ha2.2 ha1.2).mpr h12
 
-/-- Estimate under the stated parameter and domain assumptions: `1+1/a <
-Real.scIncGammaNegativeZero a ∧ Real.scIncGammaNegativeZero a < Real.log |a|`. -/
+/-- DLMF 8.13.1: for `-1 < a < 0` the negative zero `x₋(a)` of `γ*(a, ·)` satisfies
+`1 + 1/a < x₋(a) < ln |a|`. -/
 @[dlmf 8.13.E1]
 theorem Real.scIncGammaNegativeZero_bounds {a : ℝ} (ha0 : -1 < a) (ha1 : a < 0) :
     1+1/a < Real.scIncGammaNegativeZero a ∧ Real.scIncGammaNegativeZero a < Real.log |a| := by
@@ -832,14 +840,18 @@ theorem IncompleteGammaZeros.existsUnique_parameter_zero_negative_x (m : ℕ) {x
   refine ⟨a, ⟨ha.1, ha.2, hza⟩, fun b hb => ?_⟩
   exact IncompleteGammaZeros.unique_parameter_zero_negative_x m hx ⟨hb.1, hb.2.1⟩ ha hb.2.2 hza
 
-/-- The double parameter-zero pair (a_n*,x_n*). -/
+/-- The double parameter zero `(a_n*, x_n*)` of DLMF 8.13(ii): a point with
+`-2n < a_n* < 1 - 2n` and `x_n* > 0` at which `γ*(a, x)` and `∂γ*(a, x)/∂a` both vanish, so that
+the two real `a`-zeros of `γ*(·, x)` in `(-2n, 2 - 2n)` coalesce. It is chosen by
+`Classical.epsilon`; when no such point exists (for example for `n = 0`) the value is an
+unspecified pair of reals, and when several exist it is one of them. -/
 @[expose]
 def scIncGammaDoubleZero (n : ℕ) : ℝ × ℝ :=
   Classical.epsilon (fun p : ℝ × ℝ => -2*(n : ℝ) < p.1 ∧ p.1 < 1-2*(n : ℝ) ∧ 0 < p.2 ∧
       tricomiIncompleteGamma p.1 p.2=0 ∧ deriv (fun a : ℂ => tricomiIncompleteGamma a p.2) p.1=0)
 
-/-- Estimate under the stated parameter and domain assumptions: `({a : ℝ | -2*(n : ℝ) < a ∧ a <
-2-2*(n : ℝ) ∧ tricomiIncompleteGamma a x=0} : Set ℝ).ncard=2`. -/
+/-- DLMF 8.13(ii): for `n ≥ 1` and fixed `x < 0`, the function `a ↦ γ*(a, x)` has exactly two real
+zeros in `(-2n, 2 - 2n)`. -/
 theorem tricomiIncompleteGamma_two_parameter_zeros_negative_x {n : ℕ} (hn : 1 ≤ n)
     {x : ℝ} (hx : x < 0) :
     ({a : ℝ | -2*(n : ℝ) < a ∧ a < 2-2*(n : ℝ) ∧ tricomiIncompleteGamma a x=0} : Set
@@ -857,7 +869,7 @@ theorem tricomiIncompleteGamma_two_parameter_zeros_negative_x {n : ℕ} (hn : 1 
   have hs : {c : ℝ | -2*(n:ℝ) < c ∧ c < 2-2*(n:ℝ) ∧
       tricomiIncompleteGamma c x = 0} = {a,b} := by
     ext c
-    simp only [Set.mem_setOf_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
     constructor
     · rintro ⟨hc0, hc1, hcz⟩
       rcases lt_trichotomy c (1-2*(n:ℝ)) with hc | hc | hc
@@ -873,8 +885,9 @@ theorem tricomiIncompleteGamma_two_parameter_zeros_negative_x {n : ℕ} (hn : 1 
   rw [hs]
   exact Set.ncard_pair hab
 
-/-- Estimate under the stated parameter and domain assumptions: `({a : ℝ | -2*(n : ℝ) < a ∧ a <
-1-2*(n : ℝ) ∧ tricomiIncompleteGamma a x=0} : Set ℝ).ncard=2`. -/
+/-- DLMF 8.13(ii): for `n ≥ 1` and `0 < x < x_n*`, where `x_n*` is the second component of the
+double zero `scIncGammaDoubleZero n`, the function `a ↦ γ*(a, x)` has exactly two real zeros in
+`(-2n, 1 - 2n)`. -/
 theorem tricomiIncompleteGamma_two_parameter_zeros_positive_x {n : ℕ} (hn : 1 ≤ n)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < (scIncGammaDoubleZero n).2) :
@@ -891,8 +904,7 @@ theorem tricomiIncompleteGamma_double_parameter_zero {n : ℕ} (hn : 1 ≤ n) :
             ℝ).ncard=1 := by
   sorry
 
-/-- Estimate under the stated parameter and domain assumptions:
-`tricomiIncompleteGamma a 0=0 ↔ ∃ n : ℕ, 1 ≤ n ∧ a = -(n : ℝ)`. -/
+/-- DLMF 8.13(ii): at `x = 0`, `γ*(a, 0) = 1/Γ(a + 1)` vanishes exactly at `a = -1, -2, -3, …`. -/
 theorem tricomiIncompleteGamma_parameter_zeros_at_x_zero (a : ℝ) :
     tricomiIncompleteGamma a 0=0 ↔ ∃ n : ℕ, 1 ≤ n ∧ a = -(n : ℝ) := by
   have h := tricomiIncompleteGamma_hasSum_exponential (a:ℂ) 0
@@ -913,11 +925,10 @@ theorem tricomiIncompleteGamma_parameter_zeros_at_x_zero (a : ℝ) :
     refine ⟨n-1, ?_⟩
     rw [Nat.cast_sub hn]; push_cast; ring
 
-/-- Estimate under the stated parameter and domain assumptions: `∃ δ : ℝ, 0 < δ ∧ ∃ f : ℝ → ℂ,
-ContinuousOn f (Icc (scIncGammaDoubleZero n).2 ((scIncGammaDoubleZero n).2+δ)) ∧ f
-(scIncGammaDoubleZero n).2=(scIncGammaDoubleZero n).1 ∧ ∀ x ∈ Ioo (scIncGammaDoubleZero n).2
-((scIncGammaDoubleZero n).2+δ), 0 < (f x).im ∧ tricomiIncompleteGamma (f x) x=0 ∧
-tricomiIncompleteGamma (star (f x)) x=0`. -/
+/-- DLMF 8.13(ii): for `n ≥ 1`, as `x` increases beyond `x_n*` the two real parameter zeros that
+meet at the double zero `(a_n*, x_n*)` become a pair of complex conjugate zeros: there are
+`δ > 0` and a continuous `f` on `[x_n*, x_n* + δ]` with `f(x_n*) = a_n*` and, for
+`x_n* < x < x_n* + δ`, `Im f(x) > 0` and `γ*(f(x), x) = γ*(conj f(x), x) = 0`. -/
 theorem tricomiIncompleteGamma_conjugate_zero_trajectories {n : ℕ} (hn : 1 ≤ n) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ f : ℝ → ℂ,
         ContinuousOn f (Icc (scIncGammaDoubleZero n).2 ((scIncGammaDoubleZero n).2+δ)) ∧

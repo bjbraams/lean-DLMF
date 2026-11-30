@@ -5,10 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Integrals.HalfLineLaplace.LaplaceTransforms
-public import DLMF.Airy.Integrals.StieltjesRepresentation
-public import DLMF.Airy.Integrals.RepeatedTailTools
+public import DLMF.Airy.Bessel
+public import DLMF.Airy.Framework
+import DLMF.Airy.Integrals.StieltjesRepresentation
+import DLMF.Airy.Integrals.RepeatedTailTools
 import DLMF.Core.PrincipalValue
+import DLMF.Airy.Integrals.PrimitivesAndLaplace
+import DLMF.Bessel.KMellin
+import DLMFMathlib.Analysis.Integral.PrincipalValue
+import TauCeti.Analysis.SpecialFunctions.Gamma.Multiplication
+import DLMF.Airy.Basic.Properties
+import Mathlib.Analysis.Complex.RemovableSingularity
 
 /-!
 # Airy Mellin and Stieltjes transforms and repeated tails
@@ -76,7 +83,7 @@ theorem airyAi_mellin {α : ℂ} (hα : 0 < α.re) :
   rw [mellin_comp_rpow, show g = fun t => f (2 / 3 * t) from rfl,
     mellin_comp_mul_left f _ (a := 2 / 3) (by norm_num), ← hw, DLMF.Bessel.mellin_besselK hwre]
   have hw' : w = (2 * α + 1) / 3 := by rw [hw]; push_cast; field_simp
-  have hG := Gamma.Gamma_prod_add_div (m := 3) (by norm_num) (α / 3)
+  have hG := Complex.prod_Gamma_add_div (m := 3) (by norm_num) (α / 3)
   simp only [Finset.prod_range_succ, Finset.prod_range_zero] at hG
   push_cast at hG
   norm_num at hG
@@ -154,7 +161,7 @@ theorem airyAi_stieltjes {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < 2 * π / 3) :
 
 /-- For a solution `w` of Airy's equation on the real line,
 `∫₀ˣ ∫₀ᵛ w = x ∫₀ˣ w - w'(x) + w'(0)`. -/
-theorem airySol_double_integral {w w' : ℂ → ℂ} (hw : IsAirySolution w w') (x : ℝ) :
+theorem IsAirySolution.integral_integral_eq {w w' : ℂ → ℂ} (hw : IsAirySolution w w') (x : ℝ) :
     (∫ v : ℝ in 0..x, ∫ t : ℝ in 0..v, w t) =
       (x : ℂ) * (∫ t : ℝ in 0..x, w t) - w' x + w' 0 := by
   have hc : Continuous fun t : ℝ => w t :=
@@ -180,14 +187,14 @@ theorem airySol_double_integral {w w' : ℂ → ℂ} (hw : IsAirySolution w w') 
 theorem airyAi_double_integral (x : ℝ) :
     (∫ v : ℝ in 0..x, ∫ t : ℝ in 0..v, airyAi t) =
       (x : ℂ) * (∫ t : ℝ in 0..x, airyAi t) - airyAiDeriv x + airyAiDeriv 0 := by
-  exact airySol_double_integral isAirySolution_airyAi x
+  exact IsAirySolution.integral_integral_eq isAirySolution_airyAi x
 
 /-- `∫₀^x ∫₀^v Bi(t) dt dv = x ∫₀^x Bi - Bi'(x) + Bi'(0)` (DLMF 9.10.21). -/
 @[dlmf 9.10.E21]
 theorem airyBi_double_integral (x : ℝ) :
     (∫ v : ℝ in 0..x, ∫ t : ℝ in 0..v, airyBi t) =
       (x : ℂ) * (∫ t : ℝ in 0..x, airyBi t) - airyBiDeriv x + airyBiDeriv 0 := by
-  exact airySol_double_integral isAirySolution_airyBi x
+  exact IsAirySolution.integral_integral_eq isAirySolution_airyBi x
 
 /-- Repeated upper ordinary improper integrals, including the unintegrated base function. -/
 @[expose]

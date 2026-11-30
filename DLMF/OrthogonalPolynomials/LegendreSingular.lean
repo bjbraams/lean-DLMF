@@ -5,7 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.LegendreAddition
+public import DLMF.OrthogonalPolynomials.Basic.Definitions
+import DLMF.OrthogonalPolynomials.LegendreAddition
+import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.OrthogonalPolynomials.Basic.Classical
 
 /-!
 # The singular integral of a Legendre polynomial
@@ -37,16 +41,23 @@ open scoped Nat Topology
 open DLMF.Hypergeometric
 noncomputable section
 
-open DLMF.Core
 
 namespace DLMF.OrthogonalPolynomials.LegendreSingular
 /-- The signed kernel of the split singular integral. -/
 @[expose]
 def signKernel (x t : ℝ) : ℂ := (x-t : ℝ) / (|x-t| : ℝ)
+
+/-- `signKernel` unfolds to its defining formula. -/
+theorem signKernel_def (x t : ℝ) :
+    signKernel x t = (x-t : ℝ) / (|x-t| : ℝ) := rfl
 /-- The divided difference with its totalized diagonal value. -/
 @[expose]
 def dq (n : ℕ) (x t : ℝ) : ℂ :=
   (legendrePolynomialP n x-legendrePolynomialP n t) / (|x-t| : ℝ)
+
+/-- `dq` unfolds to its defining formula. -/
+theorem dq_def (n : ℕ) (x t : ℝ) :
+    dq n x t = (legendrePolynomialP n x-legendrePolynomialP n t) / (|x-t| : ℝ) := rfl
 /-- The divided difference extends continuously on either side of the diagonal. -/
 theorem continuous_dslope (n : ℕ) (x : ℝ) :
     Continuous (dslope (fun t : ℝ => legendrePolynomialP n t) x) := by
@@ -143,6 +154,10 @@ theorem endpoints (n : ℕ) : legendrePolynomialP n 1 = 1 ∧ legendrePolynomial
 @[expose]
 def primitive (n : ℕ) (t : ℝ) : ℂ :=
   (legendrePolynomialP (n+2) t-legendrePolynomialP n t)/(2*n+3)
+
+/-- `primitive` unfolds to its defining formula. -/
+theorem primitive_def (n : ℕ) (t : ℝ) :
+    primitive n t = (legendrePolynomialP (n+2) t-legendrePolynomialP n t)/(2*n+3) := rfl
 /-- Its endpoint values vanish. -/
 theorem primitive_endpoints (n : ℕ) : primitive n (-1) = 0 ∧ primitive n 1 = 0 := by
   simp [primitive, (endpoints _).1, (endpoints _).2, pow_add]
@@ -190,6 +205,10 @@ theorem dq_recurrence (n : ℕ) (x t : ℝ) :
 /-- Finite harmonic sums in the normalization of the stated singular integral. -/
 @[expose]
 def harmonicSum (n : ℕ) : ℂ := ∑ k ∈ Finset.range n, (k+1 : ℂ)⁻¹
+
+/-- `harmonicSum` unfolds to its defining formula. -/
+theorem harmonicSum_def (n : ℕ) :
+    harmonicSum n = ∑ k ∈ Finset.range n, (k+1 : ℂ)⁻¹ := rfl
 /-- Adding the next reciprocal to the finite harmonic sum. -/
 theorem harmonicSum_succ (n : ℕ) : harmonicSum (n+1) = harmonicSum n+(n+1 : ℂ)⁻¹ := by
   exact Finset.sum_range_succ _ _

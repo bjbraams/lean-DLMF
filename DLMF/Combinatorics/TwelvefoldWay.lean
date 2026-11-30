@@ -5,9 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Combinatorics.RestrictedPartitions
-public import DLMFMathlib.Combinatorics.Surjections
-public import Mathlib.Data.Sym.Card
+public import DLMF.Combinatorics.Basic.Partitions
+public import Mathlib.RingTheory.Polynomial.Pochhammer
+public import Mathlib.Combinatorics.Enumerative.Stirling
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.Continuity
+import DLMFMathlib.Combinatorics.Surjections
+import Mathlib.Data.Sym.Card
+import TauCeti.Data.Fintype.Fiber
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Data.Fintype.CardEmbedding
+import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
 # The twelvefold way (DLMF §26.17, Table 26.17.1)
@@ -448,7 +456,7 @@ private lemma image_ofSym_symOfMap_filter {n k : ℕ} (P : ℕ → Prop) [Decida
     exact ⟨(card_le_univ _).trans (by simp), hf⟩
   · rintro ⟨hk, hP⟩
     obtain ⟨s, rfl⟩ := exists_ofSym_eq p hk
-    obtain ⟨f, hf⟩ := Multiset.exists_map_univ_eq s.1 s.2
+    obtain ⟨f, hf⟩ := Multiset.exists_map_univ_eq s.1 (s.2.trans (Fintype.card_fin _).symm)
     have hs : symOfMap f = s := Sym.ext hf
     refine ⟨f, ?_, by rw [hs]⟩
     rw [← card_parts_ofSym_symOfMap, hs]; exact hP
@@ -498,7 +506,7 @@ theorem twelvefoldCount_UL_unrestricted (n k : ℕ) :
     rw [twelvefoldRel_unlabeled_labeled_iff, ← Multiset.map_univ_eq_map_univ_iff]
     exact ⟨fun h => Sym.ext h, fun h => congrArg Sym.toMultiset h⟩
   · intro s
-    obtain ⟨f, hf⟩ := Multiset.exists_map_univ_eq s.1 s.2
+    obtain ⟨f, hf⟩ := Multiset.exists_map_univ_eq s.1 (s.2.trans (Fintype.card_fin _).symm)
     exact ⟨⟨f, trivial⟩, Sym.ext hf⟩
 
 /-- Table 26.17.1, unlabeled balls, labeled boxes, `f` one-to-one: `C(k, n)`. -/
@@ -518,7 +526,7 @@ theorem twelvefoldCount_UL_injective (n k : ℕ) :
         ← Finset.val_inj, himg _ a.2,
       himg _ b.2]
   · rintro ⟨T, hT⟩
-    obtain ⟨f, hf⟩ := Multiset.exists_map_univ_eq T.val hT
+    obtain ⟨f, hf⟩ := Multiset.exists_map_univ_eq T.val (hT.trans (Fintype.card_fin _).symm)
     have hinj : Function.Injective f := by
       have hnd : (univ.val.map f).Nodup := hf ▸ T.nodup
       exact fun a b h => Multiset.inj_on_of_nodup_map hnd a (mem_univ a) b (mem_univ b) h
@@ -554,8 +562,8 @@ theorem twelvefoldCount_UL_surjective {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n)
         congrArg Sym.toMultiset h
       rw [← Multiset.sub_add_cancel (hle _ a.2), h', Multiset.sub_add_cancel (hle _ b.2)]
   · intro s
-    obtain ⟨f, hf⟩ := Multiset.exists_map_univ_eq (n := n) (s.1 + (univ : Finset (Fin k)).val)
-      (by rw [Multiset.card_add, s.2]; simp; omega)
+    obtain ⟨f, hf⟩ := Multiset.exists_map_univ_eq (X := Fin n) (s.1 + (univ : Finset (Fin k)).val)
+      (by rw [Multiset.card_add, s.2, Fintype.card_fin]; simp; omega)
     have hsurj : Function.Surjective f := by
       intro j
       have : j ∈ univ.val.map f := by rw [hf]; exact Multiset.mem_add.mpr (Or.inr (mem_univ j))

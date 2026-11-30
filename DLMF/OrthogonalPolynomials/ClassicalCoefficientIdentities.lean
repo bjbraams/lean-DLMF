@@ -5,11 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.OrthogonalPolynomials.PolynomialContinuation
-public import DLMF.Hypergeometric.Basic.GaussSeries
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.OrthogonalPolynomials.PolynomialContinuation
+import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMF.OrthogonalPolynomials.GegenbauerSeries
 import DLMF.OrthogonalPolynomials.ClassicalInstances
+import DLMF.OrthogonalPolynomials.LaguerreSeries
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Classical polynomial normalization and positive connection coefficients
@@ -89,7 +93,7 @@ theorem eq_jacobiExtended_of_orthogonal_and_endpoint {alpha beta : ℝ}
       DLMF.Hypergeometric.pochhammer ((alpha : ℂ) + 1) n / n.factorial) :
     ∀ x : ℂ, p.aeval x = jacobiExtended alpha beta n x := by
   let μ := jacobiMeasure alpha beta
-  let P := jacobiPolyPR alpha beta
+  let P := jacobiRealPolynomial alpha beta
   have h : IsOrthogonalPolynomials μ P := jacobi_isOrthogonalPolynomials halpha hbeta
   have hw : Measurable (jacobiWeight alpha beta) := by
     unfold jacobiWeight
@@ -135,7 +139,7 @@ theorem eq_jacobiExtended_of_orthogonal_and_endpoint {alpha beta : ℝ}
       _ = C (h.basis.repr p n) * P n := by
         rw [Finset.sum_range_succ, hz, zero_add, smul_eq_C_mul]
   have hPone : (((P n).eval 1 : ℝ) : ℂ) = pochhammer ((alpha : ℂ) + 1) n / n.factorial := by
-    rw [eval_jacobiPolyPR halpha, show ((1 : ℝ) : ℂ) = 1 by rfl, jacobiPolynomialP_one]
+    rw [eval_jacobiRealPolynomial halpha, show ((1 : ℝ) : ℂ) = 1 by rfl, jacobiPolynomialP_one]
   have hPne : (P n).eval 1 ≠ 0 := by
     intro hz
     have hnz : pochhammer ((alpha : ℂ) + 1) n / n.factorial ≠ 0 :=
@@ -152,7 +156,7 @@ theorem eq_jacobiExtended_of_orthogonal_and_endpoint {alpha beta : ℝ}
   rw [hp, hc, C_1, one_mul]
   intro x
   rw [jacobiExtended_eq_jacobiPolynomialP (by simpa using halpha)]
-  simpa only [eval_map, aeval_def] using eval_map_jacobiPolyPR halpha beta n x
+  simpa only [eval_map, aeval_def] using eval_map_jacobiRealPolynomial halpha beta n x
 
 /-- Every Gegenbauer connection coefficient is nonnegative when the numerator parameter
 is at least the positive basis parameter. Andrews–Askey–Roy, Theorems 7.1.4–7.1.4′.

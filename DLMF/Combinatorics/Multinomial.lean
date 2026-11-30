@@ -7,11 +7,11 @@ module
 
 public import DLMF.Combinatorics.Basic
 public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.GroupTheory.Perm.Cycle.Type
-public import Mathlib.GroupTheory.Perm.Centralizer
+import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.Order.Partition.Finpartition
-public import DLMFMathlib.Combinatorics.Finpartition
-public import DLMFMathlib.Combinatorics.Surjections
+import DLMFMathlib.Combinatorics.Finpartition
+import DLMFMathlib.Combinatorics.Surjections
+import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
 # Lattice paths: multinomial coefficients and set partitions
@@ -177,7 +177,7 @@ private lemma card_boxPlacements_of_sum_eq (N : ℕ) : ∀ {k : ℕ} (n : Fin k 
       · simp only [Function.update_of_ne hl, Ne.symm hl, ite_false, add_zero]
     · simp only [mem_filter, mem_univ, true_and, not_lt, Nat.le_zero] at hj
       refine sum_eq_zero fun g _ => ?_
-      rw [if_neg]
+      rw [ite_eq_right]
       intro h
       have := h j
       rw [sum_consEquiv_ite_eq] at this
@@ -347,7 +347,7 @@ theorem card_perm_partition_eq {n : ℕ} (p : n.Partition) :
   have hmul := Equiv.Perm.card_of_cycleType_mul_eq (α := Fin n) m
   have hc : m.sum ≤ n ∧ ∀ a ∈ m, 2 ≤ a :=
     ⟨by omega, fun a ha => (Multiset.mem_filter.mp ha).2⟩
-  rw [Fintype.card_fin, ite_cond_eq_true _ _ (eq_true hc)] at hmul
+  rw [Fintype.card_fin, ite_eq_left_of_eq_true _ _ (eq_true hc)] at hmul
   have hD : (((n - m.sum).factorial * m.prod * ∏ x ∈ m.toFinset, (m.count x).factorial : ℕ) : ℚ) =
       ∏ j ∈ range (n + 1), ((j : ℚ) ^ p.parts.count j * (p.parts.count j).factorial) := by
     have hDn : (n - m.sum).factorial * m.prod * ∏ x ∈ m.toFinset, (m.count x).factorial =

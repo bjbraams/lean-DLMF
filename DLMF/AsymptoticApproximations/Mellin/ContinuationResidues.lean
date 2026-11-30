@@ -6,8 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Mellin.Transforms
-public import DLMFMathlib.Analysis.Complex.VerticalResidues
-public import DLMFMathlib.Analysis.Complex.MeromorphicUniqueness
+public import TauCeti.Analysis.Contour.Residue.Basic
+import DLMFMathlib.Analysis.Complex.VerticalResidues
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Meromorphic finite Mellin continuations and their residues
@@ -86,7 +88,7 @@ theorem residue_mellinContinuationAtZero {f : ℝ → ℂ} {a α : ℕ → ℂ} 
     exact (show DifferentiableOn ℂ _ {z : ℂ | -(α N).re < z.re ∧ z.re < b} from
       fun z hz => (mellinContinuationAtZero_sub_principalParts_differentiableAt hfc hf hb N
         hz.1 hz.2).differentiableWithinAt).analyticOnNhd hU _
-          (by simpa only [mem_setOf_eq, neg_re] using And.intro (neg_lt_neg (hα hk)) hkb)
+          (by simpa only [mem_ofPred_eq, neg_re] using And.intro (neg_lt_neg (hα hk)) hkb)
   apply Complex.residue_eq_of_analyticAt_sub_sum_div (range N) (fun k => -α k) a hp
     (mem_range.mpr hk)
   simpa only [sub_neg_eq_add] using hreg

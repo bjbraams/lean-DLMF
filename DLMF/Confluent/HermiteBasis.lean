@@ -6,10 +6,10 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Basic.KummerM
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import DLMF.Confluent.Basic.KummerProperties
 import DLMF.Hypergeometric.Basic.CutPlane
 import DLMFMathlib.Analysis.ODE.FundamentalPair
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # A Kummer basis for Hermite's differential equation
@@ -26,7 +26,7 @@ open Complex DLMF.Hypergeometric
 namespace DLMF.Confluent.Real
 
 /-- Unique coordinates in the even and odd Kummer basis characterize all real `C²`
-solutions of Hermite's equation. Duverney Exercise 6.9, equation (6.27), synopsis DU-6.10. -/
+solutions of Hermite's equation. Duverney Exercise 6.9, equation (6.27). -/
 theorem hermite_equation_iff_existsUnique_kummer_coordinates (ν : ℝ) {y : ℝ → ℝ}
     (hy : ContDiff ℝ 2 y) :
     (∀ x : ℝ, iteratedDeriv 2 y x - 2 * x * deriv y x + 2 * ν * y x = 0) ↔
@@ -38,9 +38,9 @@ theorem hermite_equation_iff_existsUnique_kummer_coordinates (ν : ℝ) {y : ℝ
   let M := kummerM (-(ν : ℂ) / 2) (1 / 2)
   let N := kummerM ((1 - (ν : ℂ)) / 2) (3 / 2)
   have hM (z : ℂ) : AnalyticAt ℂ M z :=
-    analyticOnNhd_kummerM (not_neg_nat_of_re_pos (by norm_num)) z (Set.mem_univ z)
+    analyticOnNhd_kummerM (Complex.ne_neg_natCast_of_re_pos (by norm_num)) z (Set.mem_univ z)
   have hN (z : ℂ) : AnalyticAt ℂ N z :=
-    analyticOnNhd_kummerM (not_neg_nat_of_re_pos (by norm_num)) z (Set.mem_univ z)
+    analyticOnNhd_kummerM (Complex.ne_neg_natCast_of_re_pos (by norm_num)) z (Set.mem_univ z)
   have hcompose {u : ℂ → ℂ} (z : ℂ) (hu : DifferentiableAt ℂ u (z ^ 2)) :
       HasDerivAt (fun t => u (t ^ 2)) (2 * z * deriv u (z ^ 2)) z := by
     have h := hu.hasDerivAt.comp_of_eq z (hasDerivAt_pow 2 z) rfl
@@ -56,7 +56,7 @@ theorem hermite_equation_iff_existsUnique_kummer_coordinates (ν : ℝ) {y : ℝ
       (hcompose z (hM (z ^ 2)).deriv.differentiableAt)
     refine hd.congr_deriv ?_
     have hode := kummerM_ode (a := -(ν : ℂ) / 2) (z := z ^ 2)
-      (not_neg_nat_of_re_pos (show 0 < ((1 / 2 : ℂ)).re by norm_num))
+      (Complex.ne_neg_natCast_of_re_pos (show 0 < ((1 / 2 : ℂ)).re by norm_num))
     simp only [iteratedDeriv_succ, iteratedDeriv_zero] at hode
     dsimp only [F, F', M, id]
     linear_combination 4 * hode
@@ -70,7 +70,7 @@ theorem hermite_equation_iff_existsUnique_kummer_coordinates (ν : ℝ) {y : ℝ
           (hcompose z (hN (z ^ 2)).deriv.differentiableAt))
       refine hd.congr_deriv ?_
       have hode := kummerM_ode (a := (1 - (ν : ℂ)) / 2) (z := z ^ 2)
-        (not_neg_nat_of_re_pos (show 0 < ((3 / 2 : ℂ)).re by norm_num))
+        (Complex.ne_neg_natCast_of_re_pos (show 0 < ((3 / 2 : ℂ)).re by norm_num))
       simp only [iteratedDeriv_succ, iteratedDeriv_zero] at hode
       dsimp only [G, G', N]
       norm_num

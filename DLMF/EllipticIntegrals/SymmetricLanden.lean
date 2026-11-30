@@ -5,13 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+public import DLMF.EllipticIntegrals.Basic.Symmetric
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
-import Carlson.Elliptic.LandenExercises
 import DLMF.EllipticIntegrals.LegendreIdentities
 import DLMF.EllipticIntegrals.SymmetricLegendreConnection
 import DLMF.EllipticIntegrals.SymmetricRCAddition
 import DLMF.EllipticIntegrals.SymmetricSpecialCases
+import DLMF.EllipticIntegrals.SymmetricSpecialValues
+import Carlson.Elliptic.Landen
+import Carlson.Elliptic.CompleteK
+import DLMF.EllipticIntegrals.SymmetricBounds
+import Carlson.Elliptic.ReductionTables
+import Carlson.RPolynomial.GeneratingIdentities
 
 /-!
 # Landen and Gauss transformations of Carlson integrals

@@ -7,26 +7,18 @@ module
 
 public import DLMF.AsymptoticApproximations.ODE.ComplexBesselEnvelopes
 public import DLMFMathlib.Analysis.ODE.SimplePoleCoefficients
-public import DLMF.Bessel.LogarithmicMonodromy
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+import DLMF.Bessel.Basic.LogarithmicCalculus
 
 /-!
 # Complex simple-pole expansions on the logarithmic cover
 
-The independent variable is `w=log(zeta)`. The comparison functions, Green kernel,
-truncation residual and adaptive-weight constants are actual expressions. A fixed
+The independent variable is `w = log ζ`. The comparison functions, the Green kernel, the
+truncation residual and the adaptive-weight constants are given in closed form. A fixed
 radius-ratio relaxation is allowed, with its dependence retained in the constant.
 Source: Olver, *Asymptotics and Special Functions*, Chapter 12,
 Theorem 9.1 and §10, pp. 458–462.
@@ -51,7 +43,7 @@ theorem radiusWeightRatio_def (ν r : ℝ) : radiusWeightRatio ν r =
     sSup {a : ℝ | ∃ z t : ℂ, 0 ≤ t.re ∧ t.re ≤ z.re ∧ z ≠ 0 ∧ t ≠ 0 ∧
       ‖t‖ ≤ r * ‖z‖ ∧ a = (weight ν t / weight ν z) ^ 2} := rfl
 
-/-- The actual complex simple-pole error constant; `r` measures the ratio of
+/-- The complex simple-pole error constant; `r` measures the ratio of
 `abs(zeta)`, so its square root enters the Bessel-argument ratio.
 Olver, Chapter 12, §9 and §10, pp. 458–461. -/
 @[expose]
@@ -225,7 +217,7 @@ theorem greenKernel_def (ν : ℝ) (u w v : ℂ) : greenKernel ν u w v =
     -2 * (comparison 0 ν u v * comparison 1 ν u w -
       comparison 1 ν u v * comparison 0 ν u w) := rfl
 
-/-- The actual finite compound expression on the logarithmic cover. -/
+/-- The finite compound expression on the logarithmic cover. -/
 @[expose]
 def partialSum (A B : ℕ → ℂ → ℂ) (k : Fin 2) (ν : ℝ) (u : ℂ) (n : ℕ) (w : ℂ) : ℂ :=
   simplePolePartialSum (fun s t => A s (exp t)) (fun s t => B s (exp t))
@@ -253,7 +245,7 @@ theorem envelope_def (k : Fin 2) (ν : ℝ) (u w : ℂ) : envelope k ν u w =
 /-- The explicit derivative-kernel majorant after inserting the known
 function-error bound into the Volterra equation. Prefix variations are used, so
 there is no unknown error under this integral. `k=0` uses an origin tail and
-`k=1` a finite initial point. Olver, Chapter12 §9 and Chapter6 §10. -/
+`k=1` a finite initial point. Olver, Chapter 12 §9 and Chapter 6 §10. -/
 @[expose]
 def derivativeMajorant (ψ : ℂ → ℂ) (B : ℕ → ℂ → ℂ)
     (k : Fin 2) (ν : ℝ) (u : ℂ) (r : ℝ) (n : ℕ) (γ : ℝ → ℂ) : ℝ :=
@@ -507,10 +499,12 @@ theorem exists_complex_simplePole_I_expansion
         ‖deriv ε (γ 1) / exp (γ 1)‖ ≤ derivativeMajorant ψ B 0 ν u r n γ := by
   sorry
 
-/-- A convergent recessive infinity tail also supplies a `K` reference. All later
-paths retain that same tail germ, so changing the sheet at infinity is not
-silently treated as the same solution. The full prefix variations include the
-infinite endpoint. Olver, Chapter12 Theorem9.1 and §10, pp. 458–462. -/
+/-- The `K`-type simple-pole expansion with the reference point at a progressive infinity: a
+path `tail` on the logarithmic cover along which `ℜ(u e^{tail/2}) → +∞` monotonically selects an
+analytic error term `ε` of the compound Bessel expansion, with the error and derivative bounds
+of Olver's Theorem 9.1, whose variations are taken over the whole path including the infinite
+endpoint. Different tails at infinity may select different solutions. Olver, Chapter 12,
+Theorem 9.1 and §10, pp. 458–462. -/
 theorem exists_complex_simplePole_K_endpoint_expansion
     {D : Set ℂ} (hD : IsOpen D) (hstar : StarConvex ℝ 0 D) (hzero : 0 ∈ D)
     {ψ : ℂ → ℂ} {A B : ℕ → ℂ → ℂ} {ν : ℝ} (hν : 0 ≤ ν)

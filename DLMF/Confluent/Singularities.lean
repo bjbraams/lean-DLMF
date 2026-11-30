@@ -5,11 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.RegularizedSeries
+import DLMF.Bessel.Basic.RegularizedSeries
 public import DLMFMathlib.Analysis.ODE.Singularities
 public import DLMFMathlib.Analysis.ODE.Wronskian
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 import DLMFMathlib.Analysis.ODE.FuchsianClassification
+import DLMFMathlib.Analysis.ODE.FuchsianSingularities
 import DLMF.Confluent.FrobeniusPair
 import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 

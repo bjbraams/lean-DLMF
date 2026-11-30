@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Confluent.Basic.ExponentialIntegrals
-public import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 /-!
 # Real exponential, sine and cosine integrals: series and derivatives

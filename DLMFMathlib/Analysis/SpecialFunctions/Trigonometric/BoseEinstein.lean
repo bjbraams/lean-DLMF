@@ -5,17 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-public import Mathlib.Analysis.PSeries
-public import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.PSeries
+import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import DLMFMathlib.Analysis.Integral.SeriesIntegrability
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
 # Bose–Einstein kernels and Fourier transforms
@@ -27,7 +25,7 @@ The logarithmic kernel `-log (1 - exp (-a t))` is integrable for every `a > 0`,
 as follows from its positive exponential series and a reciprocal-square majorant.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Complex Filter Set MeasureTheory
 open scoped Real Topology

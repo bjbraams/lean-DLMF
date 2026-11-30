@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Noninteger.Properties
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import DLMF.Mathieu.Noninteger.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.Noninteger.Eigenfunctions
+import DLMF.Mathieu.Noninteger.ExpSeries
 
 /-!
 # Fourier series of the Mathieu functions of noninteger order

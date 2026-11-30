@@ -166,14 +166,14 @@ theorem paraboloidal_isWhittakerHillSolution' {p m : ℕ}
     rw [hfun] at this
     exact this
 
-set_option linter.unusedVariables false in
 /-- **Differential equation of the paraboloidal wave functions** (DLMF 28.31.18):
 `w'' + (η - ⅛ξ² - (p+1)ξ cos 2z + ⅛ξ² cos 4z) w = 0` with `η = a_p^m(ξ)` for `hc_p^m` and
 `η = b_p^m(ξ)` for `hs_p^m`; this is the Whittaker–Hill equation 28.31.1 with
-`A = η - ξ²/8`, `B = -(p+1)ξ`, `k = iξ/2`, `c = 1`. -/
+`A = η - ξ²/8`, `B = -(p+1)ξ`, `k = iξ/2`, `c = 1`. The index conditions are DLMF's and are
+not needed (`paraboloidal_isWhittakerHillSolution'`). -/
 @[dlmf 28.31.E18]
-theorem paraboloidal_isWhittakerHillSolution {p m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2)
-    (ξ : ℝ) :
+theorem paraboloidal_isWhittakerHillSolution {p m : ℕ} (_hm : m ≤ p)
+    (_hpm : m % 2 = p % 2) (ξ : ℝ) :
     IsWhittakerHillSolution (inceA p m ξ - (ξ : ℂ) ^ 2 / 8) (-((p : ℂ) + 1) * ξ) (I * ξ / 2) 1
         (fun z => paraboloidalHc p m z ξ) ∧
       (1 ≤ m → IsWhittakerHillSolution (inceB p m ξ - (ξ : ℂ) ^ 2 / 8) (-((p : ℂ) + 1) * ξ)

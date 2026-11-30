@@ -5,16 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.Prime.Defs
-public import Mathlib.Data.Int.Basic
-public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.RingTheory.Coprime.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.NumberTheory.Multiplicity
-import Mathlib.RingTheory.Coprime.Lemmas
 import DLMFMathlib.Data.ZMod.BigOperators
 import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.Tactic
 
 /-!
 # Prime-power divisibility of power sums

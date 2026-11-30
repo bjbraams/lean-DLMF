@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Products
-public import DLMF.Gamma.SpecialValues
-public import DLMFMathlib.Analysis.Fourier.HorizontalStrip
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Gamma.Products
+import DLMF.Gamma.SpecialValues
+import DLMFMathlib.Analysis.Fourier.HorizontalStrip
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Bounds for the Gamma function on vertical lines

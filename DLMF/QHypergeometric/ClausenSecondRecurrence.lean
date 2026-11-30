@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.ClausenFirstRecurrence
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # The four-term recurrence of the q-Clausen square
@@ -25,18 +26,35 @@ namespace DLMF.QHypergeometric.ClausenRecurrence
 @[expose]
 def leadingFactor (β q N : ℂ) : ℂ := 1 - β ^ 2 * N * q
 
+/-- The defining formula of `leadingFactor`. -/
+theorem leadingFactor_def (β q N : ℂ) :
+    leadingFactor β q N = 1 - β ^ 2 * N * q := rfl
+
 /-- The middle factor independent of the symmetric sum of the upper parameters. -/
 @[expose]
 def middleFactor (β q N : ℂ) : ℂ := 1 - β * N * q
+
+/-- The defining formula of `middleFactor`. -/
+theorem middleFactor_def (β q N : ℂ) :
+    middleFactor β q N = 1 - β * N * q := rfl
 
 /-- The trailing factor of the three-term recurrence. -/
 @[expose]
 def lowerFactor (β q N : ℂ) : ℂ := β * (1 - N * q)
 
+/-- The defining formula of `lowerFactor`. -/
+theorem lowerFactor_def (β q N : ℂ) :
+    lowerFactor β q N = β * (1 - N * q) := rfl
+
 /-- The leading coefficient of the recurrence for the square. -/
 @[expose]
 def squareLeadingCoefficient (β q N : ℂ) : ℂ :=
   leadingFactor β q N * middleFactor β q N * (leadingFactor β q (N * q)) ^ 2
+
+/-- The defining formula of `squareLeadingCoefficient`. -/
+theorem squareLeadingCoefficient_def (β q N : ℂ) :
+    squareLeadingCoefficient β q N =
+      leadingFactor β q N * middleFactor β q N * (leadingFactor β q (N * q)) ^ 2 := rfl
 
 /-- The coefficient at the second latest index in the square recurrence. -/
 @[expose]
@@ -44,16 +62,34 @@ def squareNextCoefficient (S β q N : ℂ) : ℂ :=
   leadingFactor β q N * middleFactor β q N * S ^ 2 * (middleFactor β q (N * q)) ^ 2 -
     (leadingFactor β q N) ^ 2 * middleFactor β q (N * q) * lowerFactor β q (N * q)
 
+/-- The defining formula of `squareNextCoefficient`. -/
+theorem squareNextCoefficient_def (S β q N : ℂ) :
+    squareNextCoefficient S β q N =
+      leadingFactor β q N * middleFactor β q N * S ^ 2 * (middleFactor β q (N * q)) ^ 2 -
+          (leadingFactor β q N) ^ 2 * middleFactor β q (N * q) * lowerFactor β q (N * q) := rfl
+
 /-- The coefficient at the second index in the square recurrence. -/
 @[expose]
 def squareMiddleCoefficient (S β q N : ℂ) : ℂ :=
   leadingFactor β q N * middleFactor β q N * (lowerFactor β q (N * q)) ^ 2 -
     S ^ 2 * (middleFactor β q N) ^ 2 * middleFactor β q (N * q) * lowerFactor β q (N * q)
 
+/-- The defining formula of `squareMiddleCoefficient`. -/
+theorem squareMiddleCoefficient_def (S β q N : ℂ) :
+    squareMiddleCoefficient S β q N =
+      leadingFactor β q N * middleFactor β q N * (lowerFactor β q (N * q)) ^ 2 -
+          S ^ 2 * (middleFactor β q N) ^ 2 * middleFactor β q (N * q) * lowerFactor β q (N * q) :=
+  rfl
+
 /-- The coefficient at the earliest index in the square recurrence. -/
 @[expose]
 def squareCurrentCoefficient (β q N : ℂ) : ℂ :=
   middleFactor β q (N * q) * lowerFactor β q (N * q) * (lowerFactor β q N) ^ 2
+
+/-- The defining formula of `squareCurrentCoefficient`. -/
+theorem squareCurrentCoefficient_def (β q N : ℂ) :
+    squareCurrentCoefficient β q N =
+      middleFactor β q (N * q) * lowerFactor β q (N * q) * (lowerFactor β q N) ^ 2 := rfl
 
 /-- The certificate multiplier for the four-term recurrence of the second kernel. -/
 @[expose]
@@ -63,6 +99,15 @@ def secondCertificateFactor (β q N t : ℂ) : ℂ :=
     (1 - β ^ 2 * t / q) * (1 - β ^ 2 * t ^ 2 / q) * (1 + β * t / q) * (1 - t) /
       (t * (1 - β ^ 2 * N * t) * (1 - β ^ 2 * N * q * t) *
         (1 - β ^ 2 * N * q ^ 2 * t))
+
+/-- The defining formula of `secondCertificateFactor`. -/
+theorem secondCertificateFactor_def (β q N t : ℂ) :
+    secondCertificateFactor β q N t =
+      (-N * q ^ 3 * (N * β * q - 1) * (N * β * q ^ 2 - 1) * (N * β ^ 2 * q - 1) *
+          (N * β ^ 2 * q ^ 2 - 1) * (N ^ 2 * β ^ 2 * q ^ 3 - 1) / (N * q ^ 3 - 1)) *
+          (1 - β ^ 2 * t / q) * (1 - β ^ 2 * t ^ 2 / q) * (1 + β * t / q) * (1 - t) /
+            (t * (1 - β ^ 2 * N * t) * (1 - β ^ 2 * N * q * t) *
+              (1 - β ^ 2 * N * q ^ 2 * t)) := rfl
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 2000000 in
@@ -183,10 +228,19 @@ lemma second_certificate_algebra (S β q N t : ℂ)
 def secondSum (S β q : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ range (n + 1), secondKernel S β q (q ^ n) k
 
+/-- The defining formula of `secondSum`. -/
+theorem secondSum_def (S β q : ℂ) (n : ℕ) :
+    secondSum S β q n = ∑ k ∈ range (n + 1), secondKernel S β q (q ^ n) k := rfl
+
 /-- The finite certificate for the recurrence of the five-phi-four sum. -/
 @[expose]
 def secondCertificate (S β q : ℂ) (n k : ℕ) : ℂ :=
   secondCertificateFactor β q (q ^ n) (q ^ k) * secondKernel S β q (q ^ (n + 3)) k
+
+/-- The defining formula of `secondCertificate`. -/
+theorem secondCertificate_def (S β q : ℂ) (n k : ℕ) :
+    secondCertificate S β q n k =
+      secondCertificateFactor β q (q ^ n) (q ^ k) * secondKernel S β q (q ^ (n + 3)) k := rfl
 
 /-- The second certificate denominators avoid the fixed square-parameter lattice. -/
 lemma second_certificate_regular {β q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)

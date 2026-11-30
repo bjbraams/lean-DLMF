@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Basic.SeriesProperties
-public import DLMF.QHypergeometric.DixonFiniteSum
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QHypergeometric.DixonFiniteSum
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Jackson's terminating q-Dixon sum

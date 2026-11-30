@@ -6,8 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import TauCeti.MeasureTheory.Function.PolynomialMemLp
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Tactic
 
 /-!
 # Nondegenerate polynomial evaluation against measures

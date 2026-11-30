@@ -8,18 +8,13 @@ Authors: Yury G. Kudryashov, The Tau Ceti contributors, Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DistLEIntegral
 import TauCeti.Analysis.Calculus.Bilinear
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Module.RCLike.Real
-import Mathlib.Topology.Order.Compact
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Second-order remainders and the minimum test

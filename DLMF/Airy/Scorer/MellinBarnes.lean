@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Scorer.ExpansionsAndZeros
-public import DLMF.Gamma.Integrals.ExponentialMellin
-public import DLMFMathlib.Analysis.MellinCubicLaplace
-public import DLMFMathlib.Analysis.MellinParseval
+public import DLMF.Core.Basic
+public import DLMF.Airy.Basic.Scorer
+import DLMF.Gamma.Integrals.ExponentialMellin
+import DLMFMathlib.Analysis.MellinCubicLaplace
+import DLMFMathlib.Analysis.MellinParseval
+import DLMF.Airy.Scorer.Expansions
+import Mathlib.Analysis.Meromorphic.Complex
 
 /-!
 # Mellin–Barnes representation of the Scorer function Hi

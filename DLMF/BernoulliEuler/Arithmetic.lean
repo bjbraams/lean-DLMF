@@ -5,18 +5,20 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.BernoulliEuler.Explicit
+public import Mathlib.NumberTheory.Bernoulli
+public import DLMFMathlib.NumberTheory.EulerPolynomials
+import DLMF.BernoulliEuler.Explicit
+import DLMF.BernoulliEuler.EulerianSums
 import DLMFMathlib.NumberTheory.EulerCongruences
 import DLMFMathlib.NumberTheory.BernoulliCongruences
 import DLMFMathlib.NumberTheory.BernoulliRegularization
 import DLMFMathlib.NumberTheory.BernoulliMoments
 import DLMFMathlib.NumberTheory.PadicPolynomial
-import Mathlib.FieldTheory.Finite.Basic
 import DLMFMathlib.NumberTheory.PadicNorm
 import DLMFMathlib.NumberTheory.PowerSums
 import DLMFMathlib.Algebra.BigOperators
-import Mathlib.Data.Rat.Floor
-import Mathlib.Data.Nat.Factorization.Basic
+import DLMF.BernoulliEuler.Basic.GeneratingFunctions
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Bernoulli and Euler numbers: arithmetic properties

@@ -4,19 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
+
 public import DLMFMathlib.Analysis.EulerMaclaurin
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-public import DLMFMathlib.Analysis.Integral.BoundedPowerKernel
-import Mathlib.Topology.Algebra.Order.Floor
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import DLMFMathlib.Analysis.Integral.BoundedPowerKernel
 import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 import TauCeti.Analysis.Complex.SlitPlane
+
 /-!
 # Derivatives of periodic Bernoulli functions
 

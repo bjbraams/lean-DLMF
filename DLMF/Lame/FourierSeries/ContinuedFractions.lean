@@ -5,7 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Lame.FourierSeries.EigenfunctionSeries
+public import DLMF.Lame.Basic.RecurrenceData
+public import DLMF.Lame.Basic.SpectralData
+import DLMF.Lame.FourierSeries.EigenfunctionSeries
+import DLMF.Lame.FourierSeries.EcSeries
+import DLMF.Lame.FourierSeries.CoefficientRecurrences
+import DLMF.Lame.FourierSeries.CoefficientRatios
+import DLMFMathlib.Analysis.SpecificLimits.PoincarePerron
 
 /-!
 # The continued-fraction equation for Lamé eigenvalues (DLMF 29.3.10)

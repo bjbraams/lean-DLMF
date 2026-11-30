@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Legendre.Zeros.FerrersAndReal
+public import DLMF.Legendre.Zeros.FerrersWronskian
 public import DLMF.Legendre.Zeros.Exterior
 
 /-!

@@ -3,7 +3,7 @@ Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
-module
+module -- shake: keep-all
 
 public import DLMF.BernoulliEuler.Properties.DifferenceAndMultiplication
 public import DLMF.BernoulliEuler.Properties.SpecialValuesAndUmbral
@@ -32,12 +32,13 @@ multiplication formulas, special values and symbolic (umbral) operations, for co
   `eulerNumber_two_mul_eq_sum_bernoulli`, `eulerNumber_two_mul_eq_one_sub_sum_bernoulli`:
   finite expansions (DLMF 24.4.14–24.4.17).
 * `bernoulliPolyB_mul`, `eulerPolyE_mul_of_even`, `eulerPolyE_mul_of_odd`,
-  `eulerPolyE_eq_bernoulliPolyB_sub'`, `bernoulliPolyB_eq_half`,
+  `eulerPolyE_eq_two_div_mul_bernoulliPolyB_sub`, `bernoulliPolyB_eq_half`,
   `eulerPolyE_eq_bernoulliPolyB_sub`: multiplication formulas (DLMF 24.4.18–24.4.23).
 * `bernoulliPolyB_mul_eq_roots_of_unity`: DLMF 24.4.24, corrected.
-* `bernoulliPolyB_zero_one`, `eulerPolyE_zero_one`, `bernoulliPolyB_half`, `eulerPolyE_half'`,
-  `bernoulliPolyB_third`, `eulerPolyE_third`, `bernoulliPolyB_quarter`, `bernoulliPolyB_sixth`,
-  `eulerPolyE_sixth`: special values (DLMF 24.4.25–24.4.33).
+* `bernoulliPolyB_zero_one`, `eulerPolyE_zero_one`, `bernoulliPolyB_half`,
+  `eulerPolyE_half_eq_inv_two_pow_mul`, `bernoulliPolyB_third`, `eulerPolyE_third`,
+  `bernoulliPolyB_quarter`, `bernoulliPolyB_sixth`, `eulerPolyE_sixth`: special values
+  (DLMF 24.4.25–24.4.33).
 * `umbralBernoulli_comp_add_one_sub`, `umbralBernoulli_X_add_C_pow`,
   `umbralEuler_comp_add_one_add`, `umbralEuler_X_add_C_pow`: DLMF 24.4.36–24.4.39.
 

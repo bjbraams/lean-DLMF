@@ -5,10 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic.PochhammerProperties
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.Basic.PochhammerProperties
 import DLMF.QSeries.Basic.ProductAnalyticity
-import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 /-!
 # Paired shifted factorials
@@ -24,7 +25,7 @@ public noncomputable section
 open Complex DLMF.QSeries
 namespace DLMF.QHypergeometric
 /-- The paired infinite shifted factorial occurring in trigonometric beta integrals.
-Andrews–Askey–Roy, *Special Functions*, §10.8 (synopsis AAR-10.8.1–10.8.2). -/
+Andrews–Askey–Roy, *Special Functions*, §10.8. -/
 @[expose]
 def pairedShiftedFactorial (a q : ℂ) (θ : ℝ) : ℂ :=
   qPochhammerInf (a * Complex.exp (Complex.I * θ)) q *

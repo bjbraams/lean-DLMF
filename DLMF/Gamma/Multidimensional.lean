@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Gamma.Multidimensional.SelbergLimits
+public import DLMF.Gamma.Multidimensional.LaguerreSelbergLimit
 public import DLMF.Gamma.Multidimensional.Dyson
 public import DLMF.Gamma.Multidimensional.Liouville
 

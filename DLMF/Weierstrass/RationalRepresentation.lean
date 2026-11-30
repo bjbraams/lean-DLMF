@@ -5,15 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Weierstrass.Basic
-public import DLMFMathlib.Analysis.Complex.EllipticDivisors
-public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Rational representation of elliptic functions
 
-Temme, *Special Functions* (1996), Exercise 12.6, p. 331,
-synopsis TEM-12-10. A common polynomial denominator expresses the
+Temme, *Special Functions* (1996), Exercise 12.6, p. 331. A common polynomial denominator expresses
+the
 meromorphic identity without evaluating independently singular factors.
 -/
 
@@ -22,7 +21,7 @@ open Complex PeriodPair
 namespace DLMF.Weierstrass
 
 /-- Every elliptic function is rational in `℘` and `℘'`,
-Temme Exercise 12.6, synopsis TEM-12-10. The common regular locus is stated
+Temme Exercise 12.6. The common regular locus is stated
 explicitly because a meromorphic function's assigned values at its poles are arbitrary. -/
 theorem exists_polynomial_weierstrass_representation (L : PeriodPair) (f : ℂ → ℂ)
     (hf : Meromorphic f) (hper : ∀ w ∈ L.lattice, Function.Periodic f w) :

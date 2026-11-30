@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Asymptotics.LaplaceCoefficients
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.Analysis.Analytic.OfScalars
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Complex powers and logarithms of asymptotic power series
@@ -17,7 +18,7 @@ logarithm of that coefficient. Changing its logarithm by `2πi` records the chan
 These are the logarithm and power operations of DLMF §2.1(iii).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter PowerSeries
 open scoped Topology
@@ -46,7 +47,12 @@ end Complex
 namespace PowerSeries
 
 /-- The formal series for `log (1 + X)`, with constant coefficient zero. -/
-def logSeries : ℂ⟦X⟧ := mk fun n => (-1 : ℂ) ^ (n + 1) / (n : ℂ)
+@[expose] def logSeries : ℂ⟦X⟧ := mk fun n => (-1 : ℂ) ^ (n + 1) / (n : ℂ)
+
+/-- The `n`-th coefficient of the logarithm series is `(-1)^(n+1) / n` (and `0` for `n = 0`,
+by the convention `x / 0 = 0`). -/
+theorem coeff_logSeries (n : ℕ) : coeff n logSeries = (-1 : ℂ) ^ (n + 1) / (n : ℂ) :=
+  coeff_mk _ _
 
 /-- The principal logarithm at one has the coefficients of the formal logarithm series. -/
 theorem hasFPowerSeriesAt_log_one_add :

@@ -7,8 +7,8 @@ module
 
 public import DLMF.Hypergeometric.Riemann
 import DLMFMathlib.Analysis.ODE.BallInitialValue
-import Mathlib.Analysis.Complex.Convex
-import Mathlib.Tactic
+import DLMF.Hypergeometric.FurtherTransformations.Cubic
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 
 /-!
 # The quadratic pullback of Riemann's equation
@@ -83,11 +83,13 @@ theorem riemannNormalOperator_quadratic_iff' (b₁ b₂ c₁ c₂ : ℂ)
   rw [hscale, mul_eq_zero, or_iff_right (pow_ne_zero _ (mul_ne_zero (by norm_num) hu))]
 
 /-- Quadratic pullback identifies the two local Riemann solution equations.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.9.1
-(synopsis AAR-3.9.1). The exponent 1/2 at the branch value becomes ordinary,
-while the exponents at infinity double. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.9.1. The exponent 1/2 at the branch value becomes
+ordinary,
+while the exponents at infinity double. The Fuchs relation `_hfuchs` is AAR's hypothesis; the
+identity holds without it (`riemannNormalOperator_quadratic_iff'`). -/
+-- `_hfuchs` is the Fuchs relation stated in AAR Theorem 3.9.1; the proof does not need it.
 theorem riemannNormalOperator_quadratic_iff (b₁ b₂ c₁ c₂ : ℂ)
-    (hfuchs : 1 / 2 + c₁ + c₂ + b₁ + b₂ = 1)
+    (_hfuchs : 1 / 2 + c₁ + c₂ + b₁ + b₂ = 1)
     (f : ℂ → ℂ) {u : ℂ} (hu₀ : u ≠ 0) (hu₁ : u ≠ 1) (humid : u ≠ 1 / 2)
     (hf : ContDiffAt ℂ 2 f ((2 * u - 1) ^ 2)) :
     riemannNormalOperator 0 (1 / 2) b₁ b₂ c₁ c₂ f ((2 * u - 1) ^ 2) = 0 ↔
@@ -96,8 +98,7 @@ theorem riemannNormalOperator_quadratic_iff (b₁ b₂ c₁ c₂ : ℂ)
   riemannNormalOperator_quadratic_iff' b₁ b₂ c₁ c₂ f hu₀ hu₁ humid hf
 
 /-- The coefficients of the transformed equation are analytic at the former branch point.
-Andrews–Askey–Roy, *Special Functions*, Theorem 3.9.1
-(synopsis AAR-3.9.1). -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 3.9.1. -/
 theorem analyticAt_riemannQuadratic_coefficients (b₁ b₂ c₁ c₂ : ℂ) :
     AnalyticAt ℂ (fun u : ℂ =>
       (1 - b₁ - b₂) / u + (1 - b₁ - b₂) / (u - 1)) (1 / 2) ∧
@@ -115,7 +116,7 @@ private theorem riemannNormalOperator_congr_germ (a₁ a₂ b₁ b₂ c₁ c₂ 
 
 /-- A chosen analytic square-root branch gives a linear equivalence of the two local
 Riemann solution spaces. Andrews–Askey–Roy, *Special Functions*, Theorem 3.9.1,
-pp. 160–162 (synopsis AAR-3.9.1). The map is the actual quadratic pullback;
+pp. 160–162. The map is the actual quadratic pullback;
 zero extension outside the open domains removes irrelevant function values. -/
 theorem exists_linearMap_bijOn_riemannNormalSolutions_quadratic
     (b₁ b₂ c₁ c₂ : ℂ) (hfuchs : 1 / 2 + c₁ + c₂ + b₁ + b₂ = 1)
@@ -231,7 +232,7 @@ theorem exists_linearMap_bijOn_riemannNormalSolutions_quadratic
 
 /-- Every local solution at the exponent pair `0,1/2` pulls back to an analytic solution
 through the former quadratic branch point. Andrews–Askey–Roy, *Special Functions*,
-Theorem 3.9.1, pp. 160–162 (synopsis AAR-3.9.1). The positive-real-part
+Theorem 3.9.1, pp. 160–162. The positive-real-part
 half-neighborhood chooses the principal square-root sheet before continuation. -/
 theorem exists_analytic_quadratic_pullback (b₁ b₂ c₁ c₂ : ℂ)
     (hfuchs : 1 / 2 + c₁ + c₂ + b₁ + b₂ = 1)

@@ -5,12 +5,25 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
-public import DLMF.Bessel.Elementary
-public import DLMFMathlib.Analysis.ODE.SturmComparison
-public import ToMathlib.Analysis.SpecialFunctions.Pow
+import DLMF.Bessel.Elementary
+import DLMFMathlib.Analysis.ODE.SturmComparison
+import ToMathlib.Analysis.SpecialFunctions.Pow
 import DLMFMathlib.Analysis.ODE.AnalyticZeroUniqueness
+import DLMF.Bessel.Asymptotics
+import DLMF.Confluent.Relations
+import DLMF.Confluent.RelationsBessel
+import DLMF.Bessel.Theorems
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import DLMF.Bessel.Basic.Equation
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Convex.Contractible
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Zeros of Bessel functions and the large-argument behaviour of `I_ν`

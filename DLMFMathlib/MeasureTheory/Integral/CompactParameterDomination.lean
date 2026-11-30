@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
 /-!
 # Combining local integral majorants on a compact set
@@ -15,7 +14,7 @@ If a parameterized family admits a nonnegative integrable majorant near each poi
 compact set, finitely many such majorants give a single eventual bound on the whole set.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter
 open scoped Topology

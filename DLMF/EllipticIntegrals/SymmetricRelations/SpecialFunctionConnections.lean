@@ -5,7 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.SymmetricRelations.LegendreAndBulirsch
+public import DLMF.EllipticIntegrals.Symmetric
+public import DLMF.Elliptic.Basic.Amplitude
+public import DLMF.JacobiElliptic.Basic.Definitions
+public import DLMF.Weierstrass.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.EllipticIntegrals.SymmetricRelations.LegendreAndBulirsch
+import DLMF.Elliptic.SpecialValues
+import DLMF.EllipticIntegrals.LegendreIdentities
+import DLMF.EllipticIntegrals.LegendreSymmetricForms
+import DLMF.Elliptic.Complete
+import Carlson.TwoVariable.GaussHypergeometric
+import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+import DLMF.Elliptic.Basic.Jacobi
 
 /-!
 # Symmetric integral connections with elliptic and hypergeometric functions
@@ -43,23 +55,24 @@ def jacobiLetterNumerator : JacobiLetter → ℝ → ℝ → ℝ
 parameter `m = k²`), with `Δ(p, q) = -Δ(q, p)`. -/
 @[expose,
   dlmf 19.25.E28]
-def jacobiDeltam (p q : JacobiLetter) (u m : ℝ) : ℝ :=
+def jacobiSquareDifference (p q : JacobiLetter) (u m : ℝ) : ℝ :=
   (jacobiLetterNumerator p u m / DLMF.Elliptic.Real.jacobiSnOfParameter u m) ^ 2 -
     (jacobiLetterNumerator q u m / DLMF.Elliptic.Real.jacobiSnOfParameter u m) ^ 2
 
 /-- DLMF 19.25.28 (antisymmetry): `Δ(p, q) = -Δ(q, p)`. -/
 @[dlmf 19.25.E28]
-theorem jacobiDeltam_swap (p q : JacobiLetter) (u m : ℝ) :
-    jacobiDeltam p q u m = -jacobiDeltam q p u m := by
-  unfold jacobiDeltam; ring
+theorem jacobiSquareDifference_swap (p q : JacobiLetter) (u m : ℝ) :
+    jacobiSquareDifference p q u m = -jacobiSquareDifference q p u m := by
+  unfold jacobiSquareDifference; ring
 
 /-- DLMF 19.25.29: `Δ(n, d) = k²`, `Δ(d, c) = k'²`, `Δ(n, c) = 1`, for `k² < 1` and
 `sn(u, k) ≠ 0` (at the zeros of `sn` the squares `ps²` are poles); stronger than DLMF, which
 also assumes `0 ≤ k²`. -/
 @[dlmf 19.25.E29]
-theorem jacobiDeltam_values {u m : ℝ} (hm : m < 1)
+theorem jacobiSquareDifference_values {u m : ℝ} (hm : m < 1)
     (hs : DLMF.Elliptic.Real.jacobiSnOfParameter u m ≠ 0) :
-    jacobiDeltam .n .d u m = m ∧ jacobiDeltam .d .c u m = 1 - m ∧ jacobiDeltam .n .c u m = 1 := by
+    jacobiSquareDifference .n .d u m = m ∧ jacobiSquareDifference .d .c u m = 1 - m ∧
+      jacobiSquareDifference .n .c u m = 1 := by
   have hsc : DLMF.Elliptic.Real.jacobiSnOfParameter u m ^ 2 +
       DLMF.Elliptic.Real.jacobiCnOfParameter u m ^ 2 = 1 := by
     simp only [DLMF.Elliptic.Real.jacobiSnOfParameter, DLMF.Elliptic.Real.jacobiCnOfParameter,
@@ -73,13 +86,13 @@ theorem jacobiDeltam_values {u m : ℝ} (hm : m < 1)
     rw [DLMF.Elliptic.Real.jacobiDnOfParameter, ← Real.sqrt_eq_rpow, Real.sq_sqrt h1]
   have hs2 : DLMF.Elliptic.Real.jacobiSnOfParameter u m ^ 2 ≠ 0 := pow_ne_zero 2 hs
   refine ⟨?_, ?_, ?_⟩
-  · simp only [jacobiDeltam, jacobiLetterNumerator, div_pow]
+  · simp only [jacobiSquareDifference, jacobiLetterNumerator, div_pow]
     field_simp
     linear_combination (-1 : ℝ) * hd
-  · simp only [jacobiDeltam, jacobiLetterNumerator, div_pow]
+  · simp only [jacobiSquareDifference, jacobiLetterNumerator, div_pow]
     field_simp
     linear_combination hd - hsc
-  · simp only [jacobiDeltam, jacobiLetterNumerator, div_pow]
+  · simp only [jacobiSquareDifference, jacobiLetterNumerator, div_pow]
     field_simp
     linear_combination (-1 : ℝ) * hsc
 

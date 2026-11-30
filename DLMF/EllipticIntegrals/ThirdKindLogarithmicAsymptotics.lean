@@ -4,10 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bastiaan J Braams
 -/
 module
-public import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.SymmetricRelations
+
+public import DLMF.EllipticIntegrals.Basic.Legendre
+public import DLMF.EllipticIntegrals.Basic.Symmetric
 import DLMF.EllipticIntegrals.SymmetricThirdKindAsymptotics
-import Mathlib.Tactic
+import DLMF.EllipticIntegrals.LegendrePrincipalValue
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Logarithmic asymptotics of the complete third-kind elliptic integral

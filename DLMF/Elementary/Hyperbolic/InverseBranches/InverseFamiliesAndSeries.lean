@@ -5,11 +5,21 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Elementary.Hyperbolic.IdentitiesAndSeries
 import DLMFMathlib.Analysis.Complex.Sqrt
 
 import TauCeti.Analysis.Complex.Sqrt
-
-public import DLMF.Elementary.Hyperbolic.InverseBranches.PrincipalValues
+import DLMF.Elementary.Hyperbolic.Products
+import DLMF.Elementary.Trigonometric.InverseIdentities
+import DLMF.Elementary.Trigonometric.InverseValues
+import DLMFMathlib.Analysis.Complex.TrigSeriesExtension
+import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
+import Pochhammer.BinomialSeries
+import ToMathlib.Algebra.Polynomial.PochhammerIdentities
+import DLMF.Elementary.Basic.InverseHyperbolic
+import Mathlib.Analysis.Complex.SqrtDeriv
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Full inverse hyperbolic families and series
@@ -41,15 +51,15 @@ open scoped Real Topology
 
 namespace DLMF.Elementary
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.sinh w=z ↔ ∃ k : ℤ,
-w=(-1:ℂ)^k*arcsinh z+(k:ℂ)*π*I`. -/
+/-- DLMF 4.37.26 and 4.37.29: the solutions of `sinh w = z` are `w = (-1)^k arcsinh z + kπi` for
+integers `k`. -/
 @[dlmf 4.37.E26, dlmf 4.37.E29]
 theorem sinh_inverse_family (z w : ℂ) :
     Complex.sinh w=z ↔ ∃ k : ℤ, w=(-1:ℂ)^k*arcsinh z+(k:ℂ)*π*I := by
   simpa only [Hyperbolic.sinh_arcsinh] using Hyperbolic.sinh_fiber_forms (arcsinh z) w
 
-/-- Identity under the stated parameter and domain assumptions: `Complex.cosh w=z ↔ ∃ k : ℤ,
-w=arccosh z+2*(k:ℂ)*π*I ∨ w= -arccosh z+2*(k:ℂ)*π*I`. -/
+/-- DLMF 4.37.27 and 4.37.30: the solutions of `cosh w = z` are `w = ±arccosh z + 2kπi` for integers
+`k`. -/
 @[dlmf 4.37.E27, dlmf 4.37.E30]
 theorem cosh_inverse_family (z w : ℂ) :
     Complex.cosh w=z ↔ ∃ k : ℤ, w=arccosh z+2*(k:ℂ)*π*I ∨ w= -arccosh z+2*(k:ℂ)*π*I := by
@@ -85,7 +95,8 @@ lemma two_mul_exp_mul_cosh_and_sinh (w : ℂ) :
   · linear_combination h1
   · linear_combination -h1
 
-/-- Formula under the stated hypotheses: `w ∈ arctanhValues z ↔ ∃ k : ℤ, w=arctanh z+(k:ℂ)*π*I`. -/
+/-- DLMF 4.37.28 and 4.37.31: for `z ≠ ±1`, the values of the multivalued `arctanh z` are
+`arctanh z + kπi` for integers `k`. -/
 @[dlmf 4.37.E28, dlmf 4.37.E31]
 theorem tanh_inverse_family {z w : ℂ} (hz : z≠1 ∧ z≠ -1) :
     w ∈ arctanhValues z ↔ ∃ k : ℤ, w=arctanh z+(k:ℂ)*π*I := by
@@ -210,18 +221,18 @@ lemma mul_sqrt_inv_sub_one_mul_sqrt_inv_add_one {z : ℂ} (hz : z ∈ arcsechDom
     rw [show (1/2:ℂ)⁻¹-1 = 1 by norm_num, show (1/2:ℂ)⁻¹+1 = 3 by norm_num, h1, one_mul]
     symm
     apply Complex.sqrt_eq_of_sq_eq_of_re_pos
-    · rw [mul_pow, Trigonometric.complexSqrt_sq]; norm_num
+    · rw [mul_pow, Complex.sq_sqrt]; norm_num
     · have : 0 < (Complex.sqrt 3).re := by
         rw [Complex.sqrt, Complex.cpow_inv_two_re]
         apply Real.sqrt_pos.mpr; norm_num
-      simpa using this
+      simp
   refine eqOn_of_sq_eq_of_analyticOnNhd hVo hVc hr hs ?_ hhalf hanchor ?_ z hz
   · intro w hw
     have hw0 := hw.1
-    rw [mul_pow, mul_pow, Trigonometric.complexSqrt_sq, Trigonometric.complexSqrt_sq,
-        Trigonometric.complexSqrt_sq]; field_simp; ring
+    rw [mul_pow, mul_pow, Complex.sq_sqrt, Complex.sq_sqrt,
+        Complex.sq_sqrt]; field_simp; ring
   · intro h
-    have := Trigonometric.complexSqrt_sq (1-(1/2:ℂ)^2)
+    have := Complex.sq_sqrt (1-(1/2:ℂ)^2)
     rw [h] at this; norm_num at this
 
 /-- On the inverse-sech domain, `1-z²` lies in the slit plane. -/
@@ -242,7 +253,7 @@ theorem arcsech_arccoth_interrelation {a : ℂ} (hre : 0<a.re) (ha : a∈arcsech
     arcsech a=arccoth ((Complex.sqrt (1-a^2))⁻¹) := by
   have ha0 : a ≠ 0 := ha.1
   set q := Complex.sqrt (1-a^2) with hqdef
-  have hq2 : q^2 = 1-a^2 := Trigonometric.complexSqrt_sq _
+  have hq2 : q^2 = 1-a^2 := Complex.sq_sqrt _
   have hqre : 0 ≤ q.re := by
     rw [hqdef, Complex.sqrt, Complex.cpow_inv_two_re]; exact Real.sqrt_nonneg _
   have hq0 : q ≠ 0 := by
@@ -312,21 +323,25 @@ private lemma arccosh_half_right {z : ℂ} (hz : 0<z.re) :
     rw [Complex.add_re]
     linarith [(Complex.sqrt_re_pos_iff _).mpr (Or.inl hp), Complex.sqrt_re_nonneg ((z-1)/2)]
   have hlog := Complex.log_sq_of_re_pos hre
-  rw [hs, hs, add_sq, mul_pow, mul_pow, hc2, Trigonometric.complexSqrt_sq,
-      Trigonometric.complexSqrt_sq] at hlog
+  rw [hs, hs, add_sq, mul_pow, mul_pow, hc2, Complex.sq_sqrt,
+      Complex.sq_sqrt] at hlog
   unfold arccosh arcsinh
-  rw [Trigonometric.complexSqrt_sq,show (z-1)/2+1=(z+1)/2 by ring]
+  rw [Complex.sq_sqrt,show (z-1)/2+1=(z+1)/2 by ring]
   rw [hs,hs,← hlog]
   congr 1
   linear_combination -2*Complex.sqrt (z+1)*Complex.sqrt (z-1)*hc2
 
 /-- Central-binomial coefficient divided by 4^n, used in the inverse expansions. -/
 @[expose]
-def hyperbolicCentral (n : ℕ) : ℂ := (Nat.choose (2*n) n:ℂ)/(4:ℂ)^n
+def centralBinomDivFourPow (n : ℕ) : ℂ := (Nat.choose (2*n) n:ℂ)/(4:ℂ)^n
+
+/-- The defining equation of `centralBinomDivFourPow`. -/
+theorem centralBinomDivFourPow_def (n : ℕ) :
+    centralBinomDivFourPow n = (Nat.choose (2*n) n:ℂ)/(4:ℂ)^n := rfl
 /-- The central-binomial expansion of the principal inverse hyperbolic sine
 converges on the closed unit disk, including its two branch points. -/
 lemma hasSum_arcsinh_closed_disk {z : ℂ} (hz : ‖z‖≤1) :
-    HasSum (fun n : ℕ => (-1:ℂ)^n*hyperbolicCentral n/(2*n+1:ℂ)*z^(2*n+1))
+    HasSum (fun n : ℕ => (-1:ℂ)^n*centralBinomDivFourPow n/(2*n+1:ℂ)*z^(2*n+1))
       (arcsinh z) := by
   have hn : ‖-I*z‖≤1 := by simpa using hz
   have h := (hasSum_arcsin_principal hn).mul_left I
@@ -334,7 +349,7 @@ lemma hasSum_arcsinh_closed_disk {z : ℂ} (hz : ‖z‖≤1) :
   convert h using 1
   ext n
   rw [mul_pow, pow_add, pow_mul, pow_add, pow_mul, show (-I:ℂ)^2 = -1 by simp, pow_one]
-  dsimp only [hyperbolicCentral]
+  dsimp only [centralBinomDivFourPow]
   simp only [div_eq_mul_inv, mul_inv_rev]
   linear_combination ((2*n).choose n:ℂ)*(-1:ℂ)^n*z^(2*n)*z*(4^n:ℂ)⁻¹*(2*n+1:ℂ)⁻¹*Complex.I_sq
 
@@ -342,7 +357,7 @@ lemma hasSum_arcsinh_closed_disk {z : ℂ} (hz : ‖z‖≤1) :
 on the open unit disk, obtained by rotating the principal arcsine expansion. -/
 @[dlmf 4.38.E1]
 theorem hasSum_arcsinh {z : ℂ} (hz : ‖z‖<1) : HasSum
-    (fun n : ℕ => (-1:ℂ)^n*hyperbolicCentral n/(2*n+1:ℂ)*z^(2*n+1)) (arcsinh z) := by
+    (fun n : ℕ => (-1:ℂ)^n*centralBinomDivFourPow n/(2*n+1:ℂ)*z^(2*n+1)) (arcsinh z) := by
   exact hasSum_arcsinh_closed_disk hz.le
 
 /-- `(1/2)ₙ/n! = C(2n,n)/4ⁿ`. -/
@@ -370,7 +385,7 @@ private lemma re_sqrt_pos {w : ℂ} (hw : 0 < w.re) : 0 < (Complex.sqrt w).re :=
 
 /-- `-log((1 + √(1-v²))/2) = ∑ c_{n+1} v^{2n+2}/(2n+2)` on the unit disk. -/
 theorem hasSum_hyperbolicCentral_neg_log {v : ℂ} (hv : ‖v‖ < 1) :
-    HasSum (fun n : ℕ => hyperbolicCentral (n + 1) / (2 * n + 2 : ℂ) * v ^ (2 * n + 2))
+    HasSum (fun n : ℕ => centralBinomDivFourPow (n + 1) / (2 * n + 2 : ℂ) * v ^ (2 * n + 2))
       (-Complex.log ((1 + Complex.sqrt (1 - v ^ 2)) / 2)) := by
   set f : ℂ → ℂ := fun v => -Complex.log ((1 + Complex.sqrt (1 - v ^ 2)) / 2)
   have hre : ∀ w : ℂ, ‖w‖ < 1 → 0 < (1 - w ^ 2).re := by
@@ -408,7 +423,8 @@ theorem hasSum_hyperbolicCentral_neg_log {v : ℂ} (hv : ‖v‖ < 1) :
   have hdiff : DifferentiableOn ℂ f (Metric.ball 0 1) := fun w hw =>
     (hderiv w (by simpa using hw)).differentiableAt.differentiableWithinAt
   have hf0 : f 0 = 0 := by simp [f]
-  refine Complex.hasSum_odd_primitive_on_ball (f := f) (b := fun n => hyperbolicCentral (n + 1))
+  refine Complex.hasSum_odd_primitive_on_ball (f := f) (b := fun n => centralBinomDivFourPow (n +
+      1))
     one_pos hdiff hf0 (fun w hw => ?_) hv
   rw [(hderiv w hw).deriv]
   set q := Complex.sqrt (1 - w ^ 2)
@@ -432,7 +448,7 @@ theorem hasSum_hyperbolicCentral_neg_log {v : ℂ} (hv : ‖v‖ < 1) :
   have h := hs.div_const w
   convert h using 1
   · funext n
-    simp only [hyperbolicCentral]
+    simp only [centralBinomDivFourPow]
     rw [← pow_mul, show 2 * (n + 1) = 2 * n + 1 + 1 by ring, pow_succ]
     field_simp
     ring
@@ -633,11 +649,12 @@ private lemma arcsinh_sub_log_two_mul {z : ℂ} (hz : 0 < z.re) (hn : 1 < ‖z�
     congr 1; ring
   rw [harc, hlog2z, hlog1q]; ring
 
-/-- The series with terms `(fun n : ℕ => (-1:ℂ)^n*hyperbolicCentral (n+1)/((2*n+2:ℂ)*z^(2*n+2)))`
+/-- The series with terms
+    `(fun n : ℕ => (-1:ℂ)^n*centralBinomDivFourPow (n+1)/((2*n+2:ℂ)*z^(2*n+2)))`
 converges to `(arcsinh z-Complex.log (2*z))`. -/
 @[dlmf 4.38.E2]
 theorem hasSum_arcsinh_large {z : ℂ} (hz : 0<z.re) (hn : 1<‖z‖) : HasSum
-    (fun n : ℕ => (-1:ℂ)^n*hyperbolicCentral (n+1)/((2*n+2:ℂ)*z^(2*n+2)))
+    (fun n : ℕ => (-1:ℂ)^n*centralBinomDivFourPow (n+1)/((2*n+2:ℂ)*z^(2*n+2)))
     (arcsinh z-Complex.log (2*z)) := by
   have hz0 : z ≠ 0 := fun h => by rw [h, norm_zero] at hn; linarith
   have hv : ‖I / z‖ < 1 := by
@@ -652,11 +669,13 @@ theorem hasSum_arcsinh_large {z : ℂ} (hz : 0<z.re) (hn : 1<‖z‖) : HasSum
   rw [div_pow, hI]
   field_simp
 
-/-- The series with terms `(fun n : ℕ => hyperbolicCentral (n+1)/((2*n+2:ℂ)*z^(2*n+2)))` converges
+/-- The series with terms `(fun n : ℕ => centralBinomDivFourPow (n+1)/((2*n+2:ℂ)*z^(2*n+2)))`
+    converges
 to `(Complex.log (2*z)-arccosh z)`. -/
 @[dlmf 4.38.E3]
 theorem hasSum_arccosh_large {z : ℂ} (hn : 1<‖z‖) : HasSum
-    (fun n : ℕ => hyperbolicCentral (n+1)/((2*n+2:ℂ)*z^(2*n+2))) (Complex.log (2*z)-arccosh z) := by
+    (fun n : ℕ => centralBinomDivFourPow (n+1)/((2*n+2:ℂ)*z^(2*n+2))) (Complex.log (2*z)-arccosh z)
+        := by
   have hz0 : z ≠ 0 := fun h => by rw [h, norm_zero] at hn; linarith
   have hu : ‖1 / z‖ < 1 := by
     rw [norm_div, norm_one]; exact (div_lt_one (by linarith)).mpr hn
@@ -671,18 +690,18 @@ The series converges on the stated closed disk in the right half-plane, with
 its removable value at one assigned explicitly. -/
 @[dlmf 4.38.E4]
 theorem hasSum_arccosh_near_one {z : ℂ} (hz : 0<z.re) (hn : ‖z-1‖≤2) : HasSum
-    (fun n : ℕ => (-1:ℂ)^n*hyperbolicCentral n/((2:ℂ)^n*(2*n+1:ℂ))*(z-1)^n)
+    (fun n : ℕ => (-1:ℂ)^n*centralBinomDivFourPow n/((2:ℂ)^n*(2*n+1:ℂ))*(z-1)^n)
     (if z=1 then 1 else arccosh z/Complex.sqrt (2*(z-1))) := by
   by_cases hz1 : z=1
   · subst z
     convert hasSum_ite_eq (0:ℕ) (1:ℂ) using 1
     · funext n
       by_cases hn : n=0
-      · simp [hn,hyperbolicCentral]
+      · simp [hn,centralBinomDivFourPow]
       · simp [hn]
     · simp
   let w := Complex.sqrt ((z-1)/2)
-  have hw2 : w^2=(z-1)/2 := Trigonometric.complexSqrt_sq _
+  have hw2 : w^2=(z-1)/2 := Complex.sq_sqrt _
   have hw0 : w≠0 := by intro h; rw [h] at hw2; apply hz1; linear_combination -2*hw2
   have hwn : ‖w‖≤1 := by
     have he : ‖w‖^2=‖z-1‖/2 := by

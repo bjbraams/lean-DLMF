@@ -5,11 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Complex.VerticalLineShift
+import DLMFMathlib.Analysis.Complex.VerticalLineShift
 public import DLMFMathlib.Analysis.Complex.MellinBarnesSeries
-public import TauCeti.Analysis.Contour.Residue.Theorem
-public import Mathlib.Analysis.MellinInversion
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import TauCeti.Analysis.Contour.Residue.Basic
+public import Mathlib.Analysis.MellinTransform
+public import Mathlib.MeasureTheory.Integral.CircleIntegral
+import TauCeti.Analysis.Contour.Residue.Theorem
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Vertical contour shifts with Tau Ceti residues
@@ -20,7 +22,7 @@ is likewise expressed as a series of these residues. Line integrals use `dy`, gi
 factor `2π` in the residue formula.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set Filter Metric
 open scoped Topology Real

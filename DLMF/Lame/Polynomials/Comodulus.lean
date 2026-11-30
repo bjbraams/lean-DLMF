@@ -5,7 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Lame.Polynomials.Series
+public import DLMF.Lame.Polynomials.Zeros
+import DLMF.Lame.Polynomials.Series
+import DLMF.Lame.Eigenvalues
+import DLMF.Lame.Existence
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.Elliptic.Basic.Jacobi
 
 /-!
 # Lamé eigenvalues of complementary modulus (DLMF 29.3.7, 29.3.8)

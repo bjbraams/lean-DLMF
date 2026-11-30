@@ -5,13 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.EulerIntegral
-public import DLMF.Hypergeometric.Derivatives
-public import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
-public import DLMFMathlib.Analysis.Asymptotics.StieltjesRemainder
-public import TauCeti.Analysis.SpecialFunctions.Beta.Basic
-public import Mathlib.MeasureTheory.Integral.Gamma
-public import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import DLMFMathlib.Analysis.Asymptotics.StieltjesRemainder
+import TauCeti.Analysis.SpecialFunctions.Beta.Basic
+import Mathlib.MeasureTheory.Integral.Gamma
+import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
+import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.GaussSeries
 
 /-!
 # The binomial in Stieltjes–Euler form, for the Airy error bounds
@@ -51,6 +55,10 @@ namespace DLMF.Airy
 /-- The Euler weight `τ^{a-1} (1-τ)^{-a}`. -/
 @[expose]
 def StieltjesBounds.w (a τ : ℝ) : ℝ := τ ^ (a - 1) * (1 - τ) ^ (-a)
+
+/-- The defining equation of `w`. -/
+theorem StieltjesBounds.w_def (a τ : ℝ) :
+    StieltjesBounds.w a τ = τ ^ (a - 1) * (1 - τ) ^ (-a) := rfl
 
 /-- The Euler weight `τ^{a-1}(1-τ)^{-a}` is nonnegative on `(0,1)`. -/
 theorem StieltjesBounds.w_nonneg (a : ℝ) {τ : ℝ} (hτ : τ ∈ Ioo (0 : ℝ) 1) : 0 ≤
@@ -201,6 +209,11 @@ theorem StieltjesBounds.binom {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) {t : ℂ} (h
 def StieltjesBounds.coeff (a : ℝ) (k : ℕ) : ℝ :=
   (-1) ^ k * Real.Gamma (a + k) / (Real.Gamma a * Real.Gamma (k + 1))
 
+/-- The defining equation of `coeff`. -/
+theorem StieltjesBounds.coeff_def (a : ℝ) (k : ℕ) :
+    StieltjesBounds.coeff a k =
+      (-1) ^ k * Real.Gamma (a + k) / (Real.Gamma a * Real.Gamma (k + 1)) := rfl
+
 /-- **Exact remainder of the binomial expansion** in Stieltjes–Euler form. -/
 theorem StieltjesBounds.binom_remainder {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) {t : ℂ}
     (ht : 1 + t ∈ slitPlane)
@@ -255,6 +268,10 @@ theorem StieltjesBounds.binom_remainder {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) {t
 /-- The ray multiplier: `1` if `cos θ ≥ 0`, else `|csc θ|`. -/
 @[expose]
 def StieltjesBounds.rayMultiplier (θ : ℝ) : ℝ := if 0 ≤ Real.cos θ then 1 else |Real.sin θ|⁻¹
+
+/-- The defining equation of `rayMultiplier`. -/
+theorem StieltjesBounds.rayMultiplier_def (θ : ℝ) :
+    StieltjesBounds.rayMultiplier θ = if 0 ≤ Real.cos θ then 1 else |Real.sin θ|⁻¹ := rfl
 
 /-- The ray multiplier `M_θ` (`1` if `cos θ ≥ 0`, else `|csc θ|`) is positive for `|θ| < π`. -/
 theorem StieltjesBounds.rayMultiplier_pos {θ : ℝ} (hθ : |θ| < π) : 0 < StieltjesBounds.rayMultiplier
@@ -515,6 +532,10 @@ theorem StieltjesBounds.remainder_le_rayMultiplier {a b W θ : ℝ} (ha0 : 0 < a
 def StieltjesBounds.chi (m : ℝ) : ℝ := Real.sqrt π * Real.Gamma (m / 2 + 1) /
     Real.Gamma (m / 2 + 1 / 2)
 
+/-- The defining equation of `chi`. -/
+theorem StieltjesBounds.chi_def (m : ℝ) :
+    StieltjesBounds.chi m = Real.sqrt π * Real.Gamma (m / 2 + 1) / Real.Gamma (m / 2 + 1 / 2) := rfl
+
 /-- `Γ(m+1) ∫₀^∞ (W²+ρ²)^{-(m+1)/2} dρ = Γ(m) χ(m) W^{-m}`. -/
 theorem StieltjesBounds.chi_integral {m W : ℝ} (hm : 0 < m) (hW : 0 < W) :
     Real.Gamma (m + 1) * ∫ ρ in Ioi (0 : ℝ), (W ^ 2 + ρ ^ 2) ^ (-(m + 1) / 2) =
@@ -659,7 +680,7 @@ theorem laplaceChi_kernel {m W X θ : ℝ} (hm : 0 < m) (hW : 0 < W)
       (X + r * exp (θ * I))‖ ≤
       StieltjesBounds.chi m * ∫ r in Ioi (0 : ℝ), r ^ (m - 1) * Real.exp (-(W * r)) := by
   obtain ⟨β, hβ, hσ⟩ := StieltjesBounds.exists_rotation hsin
-  have h := StieltjesRemainder.chi_ray hm hW hX hβ hσ
+  have h := StieltjesRemainder.norm_integral_rpow_mul_exp_div_ray_le hm hW hX hβ hσ
   rw [StieltjesBounds.chi_integral hm hW] at h
   rw [Real.integral_rpow_mul_exp_neg_mul_Ioi hm hW]
   convert h using 1

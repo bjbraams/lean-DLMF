@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.Integrals
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import Mathlib.Analysis.SpecialFunctions.Bessel
+import DLMF.Confluent.Integrals.Laplace
+import DLMF.Confluent.Growth
+import DLMF.Bessel.RegularizedSeries
+import DLMF.Hypergeometric.FurtherTransformations.Quadratic
+import DLMF.Hypergeometric.Basic.Contiguous
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Bessel.Basic.RegularizedSeries
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # The regularized Laplace–Bessel transform
@@ -160,9 +170,9 @@ theorem besselLaplace_quadratic_complex {b c s w : ℂ} (hc : (1 / 2 : ℝ) < c.
       dsimp [u]
       field_simp [hz0, hA0]
       simp [I_sq]
-    have hc0 : ∀ k : ℕ, c ≠ -(k : ℂ) := not_neg_nat_of_re_pos (by linarith)
+    have hc0 : ∀ k : ℕ, c ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by linarith)
     have h2c : ∀ k : ℕ, 2 * (c - 1 / 2) ≠ -(k : ℂ) :=
-      not_neg_nat_of_re_pos (by simp; linarith)
+      Complex.ne_neg_natCast_of_re_pos (by simp; linarith)
     have hct : ∀ k : ℕ, c - 1 / 2 + 1 / 2 ≠ -(k : ℂ) := by simpa using hc0
     have hq := quadratic_double_denominator (a := b) (b := c - 1 / 2) h2c hct hu
     rw [show 2 * (c - 1 / 2) = 2 * c - 1 by ring,
@@ -213,8 +223,8 @@ theorem laplace_regularized0F1_kummer_complex {b c s w : ℂ}
           (2 * I * w / (s + I * w))) := by
   have hcpos : 0 < c.re := by linarith
   have h2cpos : 0 < (2 * c - 1).re := by simp; linarith
-  have hc0 := not_neg_nat_of_re_pos hcpos
-  have h2c0 := not_neg_nat_of_re_pos h2cpos
+  have hc0 := Complex.ne_neg_natCast_of_re_pos hcpos
+  have h2c0 := Complex.ne_neg_natCast_of_re_pos h2cpos
   let C : ℂ := Gamma (2 * c - 1) / Gamma c
   let K (t : ℝ) := exp (-(s + I * w) * t) * (t : ℂ) ^ (b - 1) *
     regularizedHGFun {c - 1 / 2} {2 * c - 1} ((2 * I * w) * t)
@@ -266,12 +276,10 @@ theorem laplace_regularized0F1_kummer_complex {b c s w : ℂ}
     rw [integral_const_mul, laplace_regularizedHGFun hb hgap hplus]
     dsimp only [C]
     ring
--- Keep the positive-frequency hypothesis in the established interface.
-set_option linter.unusedVariables false in
 /-- The quadratic Gauss transformation needed by the Kummer Laplace formula, continued
 throughout the right half-plane in the Laplace variable. -/
 private lemma besselLaplace_quadratic {b c s : ℂ} (hc : (1 / 2 : ℝ) < c.re)
-    (hs : 0 < s.re) {w : ℝ} (hw : 0 < w) :
+    (hs : 0 < s.re) {w : ℝ} :
     Gamma (2 * c - 1) / Gamma c * (s + I * w) ^ (-b) *
         regularizedGaussHypergeometric (c - 1 / 2) b (2 * c - 1) (2 * I * w / (s + I * w)) =
       s ^ (-b) * regularizedGaussHypergeometric (b / 2) ((b + 1) / 2) c (-(w : ℂ) ^ 2 / s ^ 2) := by
@@ -280,7 +288,7 @@ private lemma besselLaplace_quadratic {b c s : ℂ} (hc : (1 / 2 : ℝ) < c.re)
 /-- The nonsingular starting range for the regularized `₀F₁` Laplace transform. -/
 private lemma laplace_regularized0F1_of_re_pos {b c s : ℂ}
     (hb : 0 < b.re) (hc : (1 / 2 : ℝ) < c.re) (hs : 0 < s.re)
-    {w : ℝ} (hw : 0 < w) :
+    {w : ℝ} :
     IntegrableOn (fun t : ℝ => exp (-s * t) * (t : ℂ) ^ (b - 1) *
       regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2)) (Ioi 0) ∧
     (∫ t : ℝ in Ioi 0, exp (-s * t) * (t : ℂ) ^ (b - 1) *
@@ -290,7 +298,7 @@ private lemma laplace_regularized0F1_of_re_pos {b c s : ℂ}
   have h := laplace_regularized0F1_kummer_complex hb hc
     (s := s) (w := (w : ℂ)) (by simpa only [ofReal_im, abs_zero] using hs)
   refine ⟨h.1, ?_⟩
-  rw [h.2, besselLaplace_quadratic hc hs hw]
+  rw [h.2, besselLaplace_quadratic hc hs]
   ring
 
 /-- The contiguous relation that lowers a regularized Gauss denominator by one, without
@@ -422,10 +430,9 @@ theorem laplace_regularized0F1_complex {b c s w : ℂ} (hb : 0 < b.re) (hs : |w.
   obtain ⟨M, hM⟩ := exists_nat_gt (1 / 2 - c.re)
   exact hshift M c (by linarith) hb hs
 -- Keep the positive-frequency hypothesis in the established interface.
-set_option linter.unusedVariables false in
 /-- Lower the denominator by the regularized contiguous relations, transporting absolute
 integrability together with the evaluated integral. -/
-private lemma laplace0F1Formula_lower {c : ℂ} {w : ℝ} (hw : 0 < w)
+private lemma laplace0F1Formula_lower {c : ℂ} {w : ℝ}
     (h1 : Laplace0F1Formula (c + 1) w) (h2 : Laplace0F1Formula (c + 1 + 1) w) :
     Laplace0F1Formula c w := by
   intro b s hb hs
@@ -435,10 +442,11 @@ private lemma laplace0F1Formula_lower {c : ℂ} {w : ℝ} (hw : 0 < w)
     (fun hb hs => h2 hb (by simpa only [ofReal_im, abs_zero] using hs))
     hb (by simpa only [ofReal_im, abs_zero] using hs)
 
-/-- Absolute convergence and evaluation of the Laplace transform of regularized `₀F₁`
-on a negative quadratic ray, with every complex denominator parameter retained. -/
+/-- For `Re b > 0`, `Re s > 0`, every complex `c` and every real `w`, the Laplace transform
+`∫_0^∞ e^{-st} t^{b-1} ₀F̃₁(; c; -w²t²/4) dt` converges absolutely and equals
+`Γ(b) s^{-b} ₂F̃₁(b/2, (b+1)/2; c; -w²/s²)` (regularized functions, so no exceptional `c`). -/
 theorem laplace_regularized0F1 {b c s : ℂ} (hb : 0 < b.re) (hs : 0 < s.re)
-    {w : ℝ} (hw : 0 < w) :
+    {w : ℝ} :
     IntegrableOn (fun t : ℝ => exp (-s * t) * (t : ℂ) ^ (b - 1) *
       regularizedHGFun ∅ {c} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2)) (Ioi 0) ∧
     (∫ t : ℝ in Ioi 0, exp (-s * t) * (t : ℂ) ^ (b - 1) *
@@ -450,10 +458,10 @@ theorem laplace_regularized0F1 {b c s : ℂ} (hb : 0 < b.re) (hs : 0 < s.re)
     induction M with
     | zero =>
       intro c hc b s hb hs
-      exact laplace_regularized0F1_of_re_pos hb (by simpa using hc) hs hw
+      exact laplace_regularized0F1_of_re_pos hb (by simpa using hc) hs
     | succ M ih =>
       intro c hc
-      apply laplace0F1Formula_lower hw
+      apply laplace0F1Formula_lower
       · apply ih (c + 1)
         simp only [add_re, one_re, Nat.cast_add, Nat.cast_one] at hc ⊢
         linarith
@@ -487,7 +495,7 @@ theorem besselJ_laplace_integrable {μ ν s : ℂ} {w : ℝ}
     (hμν : 0 < (μ + ν).re) (hs : 0 < s.re) (hw : 0 < w) :
     IntegrableOn (fun t : ℝ => (t : ℂ) ^ (μ - 1) * exp (-s * t) * besselJ ν (w * t))
       (Ioi 0) := by
-  apply ((laplace_regularized0F1 (c := ν + 1) hμν hs hw).1.const_mul ((w / 2 : ℂ) ^ ν)).congr
+  apply ((laplace_regularized0F1 (c := ν + 1) (w := w) hμν hs).1.const_mul ((w / 2 : ℂ) ^ ν)).congr
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   exact (besselJ_laplaceKernel_eq μ ν s hw ht).symm
 
@@ -504,6 +512,6 @@ theorem besselJ_laplace_integral {μ ν s : ℂ} {w : ℝ}
         regularizedHGFun ∅ {ν + 1} (-(w : ℂ) ^ 2 / 4 * (t : ℂ) ^ 2) := by
       rw [← integral_const_mul]
       exact setIntegral_congr_fun measurableSet_Ioi fun t ht => besselJ_laplaceKernel_eq μ ν s hw ht
-    _ = _ := by rw [(laplace_regularized0F1 hμν hs hw).2]; ring
+    _ = _ := by rw [(laplace_regularized0F1 (w := w) hμν hs).2]; ring
 
 end DLMF.Bessel

@@ -5,17 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.LerchContinuation
-public import DLMF.Zeta.HurwitzContinuation
-public import DLMF.Zeta.DirichletTest
+import DLMF.Zeta.HurwitzContinuation
+import DLMF.Zeta.DirichletTest
 public import DLMFMathlib.Analysis.EulerMaclaurin
-public import Mathlib.Analysis.Complex.TaylorSeries
-public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
-public import Mathlib.NumberTheory.LSeries.ZMod
-public import Mathlib.NumberTheory.LSeries.Dirichlet
-public import DLMF.Gamma.Polygamma
+public import DLMF.Zeta.Basic.Hurwitz
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.RingTheory.Binomial
+import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Tactic.Basify
 import Mathlib.Tactic.ENatToNat
+import DLMF.Zeta.Basic.LerchContinuation
+import DLMF.Zeta.Basic.HurwitzProperties
+import Mathlib.MeasureTheory.Function.Floor
 
 /-!
 # Hurwitz zeta series and continuation
@@ -74,8 +76,16 @@ def hurwitzEMSeq (s z : ℂ) (N : ℕ) : ℂ :=
       (bernoulli (2 * k + 2) : ℂ) / (2 * k + 2).factorial * pochhammer s (2 * k + 1) *
         (z + N) ^ (-s - (2 * k + 1))
 
-/-- Identity under the stated parameter and domain assumptions: `hurwitzZetaComplex s z = limUnder
-atTop (hurwitzEMSeq s z)`. -/
+/-- The defining formula of `hurwitzEMSeq`. -/
+theorem hurwitzEMSeq_def (s z : ℂ) (N : ℕ) :
+    hurwitzEMSeq s z N =
+    (∑ n ∈ Finset.range N, (z + n) ^ (-s)) + (z + N) ^ (1 - s) / (s - 1) + (z + N) ^ (-s) / 2 +
+        ∑ k ∈ Finset.range (⌈(1 - s.re) / 2⌉₊ + 1),
+          (bernoulli (2 * k + 2) : ℂ) / (2 * k + 2).factorial * pochhammer s (2 * k + 1) *
+            (z + N) ^ (-s - (2 * k + 1)) :=
+  rfl
+
+/-- `ζ(s, z)` is the limit (`limUnder`) of the Euler–Maclaurin sequence `hurwitzEMSeq s z`. -/
 lemma hurwitzZetaComplex_eq_limUnder_hurwitzEMSeq (s z : ℂ) :
     hurwitzZetaComplex s z = limUnder atTop (hurwitzEMSeq s z) := rfl
 

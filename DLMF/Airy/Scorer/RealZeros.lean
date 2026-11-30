@@ -5,7 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Airy.Scorer.Expansions
+public import DLMF.Airy.Framework
+public import DLMF.Airy.Basic.Scorer
+public import DLMF.Airy.Basic.ModulusPhase
+import DLMF.Airy.Scorer.Expansions
+import DLMF.Airy.Scorer.Representations
+import DLMF.Airy.Zeros.RealAndAi
+import DLMF.Airy.ModulusPhase.PhaseExpansions
+import DLMF.Airy.ModulusTools
+import DLMFMathlib.Analysis.ODE.SturmCount
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Real zeros of the Scorer functions
@@ -36,6 +45,10 @@ def ScorerZeros.gi (x : ℝ) : ℝ := (scorerGi x).re
 /-- `Gi'` on the real axis. -/
 @[expose]
 def ScorerZeros.gi' (x : ℝ) : ℝ := (scorerGiDeriv x).re
+
+/-- The defining equation of `gi'`. -/
+theorem ScorerZeros.gi'_def (x : ℝ) : ScorerZeros.gi' x = (scorerGiDeriv x).re := rfl
+
 /-- `Hi` on the real axis, as a real Laplace integral. -/
 @[expose]
 def ScorerZeros.hi (x : ℝ) : ℝ := (∫ t in Ioi (0 : ℝ), Real.exp (-(t ^ 3 / 3) + x * t)) / π
@@ -88,12 +101,13 @@ theorem ScorerZeros.gi'_ofReal (x : ℝ) : scorerGiDeriv x = (ScorerZeros.gi' x 
 
 /-- The real function `Gi` has derivative `Gi'`. -/
 theorem ScorerZeros.hasDerivAt_gi (x : ℝ) : HasDerivAt ScorerZeros.gi (ScorerZeros.gi' x) x :=
-  ((isAiryInhomSol_scorerGi x).1).real_of_complex
+  ((isInhomogeneousAirySolution_scorerGi x).1).real_of_complex
 
 /-- The real function `Gi'` has derivative `x Gi(x) - 1/π` (the inhomogeneous Airy equation). -/
 theorem ScorerZeros.hasDerivAt_gi' (x : ℝ) :
     HasDerivAt ScorerZeros.gi' (x * ScorerZeros.gi x - 1 / π) x := by
-  have h : HasDerivAt ScorerZeros.gi' _ x := ((isAiryInhomSol_scorerGi x).2).real_of_complex
+  have h : HasDerivAt ScorerZeros.gi' _ x :=
+    ((isInhomogeneousAirySolution_scorerGi x).2).real_of_complex
   refine h.congr_deriv ?_
   rw [ScorerZeros.gi_ofReal]
   simp only [add_re, re_ofReal_mul, neg_re, div_ofReal_re, one_re]

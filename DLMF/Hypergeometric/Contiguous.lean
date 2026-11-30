@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.RealPochhammer
-public import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+public import DLMF.Hypergeometric.Basic.GaussCoefficients
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # Contiguous relations (AAR §2.5 and §3.7)
@@ -40,8 +42,9 @@ noncomputable section
 
 namespace DLMF.Hypergeometric
 
-/-- Helper lemma for AAR (2.5.5): the coefficient identity
-`n (a)_n = a ((a+1)_n - (a)_n)`. -/
+/-- Coefficient form of the contiguous relation AAR (2.5.5): for `c` not a non-positive integer,
+`n F_n(a, b; c) = a (F_n(a + 1, b; c) - F_n(a, b; c))`, where `F_n` is the `n`-th Gauss
+coefficient. -/
 theorem gaussHypergeometricCoeff_AAR_2_5_5 {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (n : ℕ) :
     (n : ℂ) * gaussHypergeometricCoeff a b c n =
       a * (gaussHypergeometricCoeff (a + 1) b c n - gaussHypergeometricCoeff a b c n) := by
@@ -85,7 +88,9 @@ theorem ordinaryHypergeometric_mul_deriv_eq_shift_a {a b c z : ℂ}
     simpa [mul_sub] using hR
   exact hL'.unique hR'
 
-/-- Helper lemma for AAR (2.5.8). -/
+/-- Coefficient form of the contiguous relation AAR (2.5.8): for `c` not a non-positive integer,
+`(n + 1) F_{n+1}(a, b; c) - n F_n(a, b; c) - (c - a) F_{n+1}(a - 1, b; c)
+- (a - c) F_{n+1}(a, b; c) - b F_n(a, b; c) = 0`, where `F_n` is the `n`-th Gauss coefficient. -/
 theorem gaussHypergeometricCoeff_AAR_2_5_8 {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (n : ℕ) :
     (n + 1 : ℂ) * gaussHypergeometricCoeff a b c (n + 1) - (n : ℂ) *
         gaussHypergeometricCoeff a b c n -

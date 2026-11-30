@@ -6,22 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenGeneralInterval.Data
-public import Mathlib.Data.Fin.VecNotation
 
-import DLMFMathlib.Analysis.ODE.GeneralWeightedVolterra
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import DLMFMathlib.Analysis.ODE.WeightedVolterra.SelfForcing
+import DLMFMathlib.Analysis.ODE.WeightedVolterra.Existence
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Oscillatory Liouville–Green kernels and endpoint error jets
@@ -31,7 +21,7 @@ The actual Volterra solution satisfies the exact error system, the sharp exponen
 variation bound and the prescribed finite or improper endpoint normalization. The
 coefficient is positive and twice continuously differentiable; the perturbation is complex
 and continuous. Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 2.2,
-pp. 196–198, synopsis O-6.04.
+pp. 196–198.
 -/
 
 @[expose] public noncomputable section
@@ -454,16 +444,9 @@ theorem exists_oscillatory_left {a b : EReal} (D : Data a b) {u : ℝ} (hu : u �
   have hEc : ContDiffOn ℝ 2 E S :=
     (contDiffOn_const.mul (Complex.ofRealCLM.contDiff.comp_contDiffOn D.contDiffOn_phase)).cexp
   have hwc : ContDiffOn ℝ 2 w S := (hAc.mul hEc).mul (contDiffOn_const.add hεc)
-  have hA₁ : ContDiffOn ℝ 1 (deriv D.amplitude) S := by
-    have ha := D.contDiffOn_amplitude
-    rw [show (2 : ℕ∞ω) = 1 + 1 from rfl, contDiffOn_succ_iff_deriv_of_isOpen hopen] at ha
-    exact ha.2.2
-  have hAd (x : ℝ) (hx : x ∈ S) : HasDerivAt A (A' x) x :=
-    ((D.contDiffOn_amplitude.contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by norm_num)).hasDerivAt.ofReal_comp
+  have hAd (x : ℝ) (hx : x ∈ S) : HasDerivAt A (A' x) x := D.hasDerivAt_ofReal_amplitude hx
   have hAdd (x : ℝ) (hx : x ∈ S) : HasDerivAt A' (A'' x) x :=
-    ((hA₁.contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by norm_num)).hasDerivAt.ofReal_comp
+    D.hasDerivAt_ofReal_deriv_amplitude hx
   have hAn (x : ℝ) (hx : x ∈ S) : A x ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (D.amplitude_pos hx).ne'
   have hEd (x : ℝ) (hx : x ∈ S) :

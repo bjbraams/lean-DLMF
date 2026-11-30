@@ -6,25 +6,32 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.NumberTheory.JacobiSum.Basic
-public import TauCeti.NumberTheory.GaussSum.Basic
+import TauCeti.NumberTheory.GaussSum.Basic
+import Mathlib.NumberTheory.LegendreSymbol.Complex
 
 /-!
 # The absolute value of a nondegenerate complex Jacobi sum
 
-Andrews, Askey and Roy, *Special Functions*, §1.10, pp. 39–42,
-synopsis AAR-1.10.1–1.10.11. The proof uses Mathlib's Jacobi/Gauss quotient
-and the proved TauCeti Gauss-sum absolute value.
+For nontrivial multiplicative characters `χ`, `φ` of a finite field `F` with `χ φ` nontrivial,
+`‖J(χ, φ)‖ = √|F|` (Andrews, Askey and Roy, *Special Functions*, §1.10, pp. 39–42). The proof
+uses Mathlib's expression of a Jacobi sum through Gauss sums and the TauCeti Gauss-sum absolute
+value.
+
+## Main results
+
+* `norm_jacobiSum`: `‖jacobiSum χ φ‖ = √(card F)`.
 -/
 
-@[expose] public section
+public section
 
-/-- Nontrivial characters with nontrivial product have Jacobi sum of magnitude sqrt(card F).
-Andrews–Askey–Roy, §1.10, synopsis AAR-1.10.1–1.10.11. A primitive additive character only
-supplies the Gauss-quotient proof; the Jacobi sum itself is independent of it. -/
+/-- For nontrivial complex multiplicative characters `χ`, `φ` of a finite field `F` with `χ φ`
+nontrivial, the Jacobi sum has absolute value `√|F|`. Andrews–Askey–Roy, §1.10, pp. 39–42.
+The proof writes the Jacobi sum as a quotient of Gauss sums for the primitive additive
+character `AddChar.FiniteField.primitiveChar_to_Complex`. -/
 theorem norm_jacobiSum {F : Type*} [Field F] [Fintype F] {χ φ : MulChar F ℂ}
-    (hχ : χ ≠ 1) (hφ : φ ≠ 1) (hχφ : χ * φ ≠ 1)
-    {ψ : AddChar F ℂ} (hψ : ψ.IsPrimitive) :
+    (hχ : χ ≠ 1) (hφ : φ ≠ 1) (hχφ : χ * φ ≠ 1) :
     ‖jacobiSum χ φ‖ = Real.sqrt (Fintype.card F) := by
+  have hψ := AddChar.FiniteField.primitiveChar_to_Complex_isPrimitive F
   have hc : (Fintype.card F : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   rw [jacobiSum_eq_gaussSum_mul_gaussSum_div_gaussSum hc hχφ hψ, norm_div, norm_mul,
     TauCeti.norm_gaussSum hχ hψ, TauCeti.norm_gaussSum hφ hψ,

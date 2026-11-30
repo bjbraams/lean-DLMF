@@ -5,12 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
-
-public import Mathlib.Tactic.CrossRefAttribute
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Real Legendre elliptic integrals
@@ -31,13 +28,11 @@ and third kinds for a real parameter `m = k²` (DLMF §19.2, Temme §12.2).
 
 ## Main results
 
-* `one_sub_mul_sin_sq_pos`: for `m < 1` the base `1 - m sin²θ` is positive.
 * `continuous_one_sub_mul_sin_sq_rpow`: continuity of the integrands `(1 - m sin²θ)^p`.
-
 
 ## Upstream results
 
-The proof of `DLMF.Elliptic.one_sub_mul_sin_sq_pos` uses `TauCeti.one_sub_mul_sin_sq_pos` from
+Positivity of the base, `0 < 1 - m sin²θ` for `m < 1`, is `TauCeti.one_sub_mul_sin_sq_pos` from
 `TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds`.
 
 -/
@@ -49,11 +44,6 @@ open scoped Topology
 
 namespace DLMF.Elliptic
 
-/-- For `m < 1` the base `1 - m sin²θ` is positive. -/
-theorem one_sub_mul_sin_sq_pos {m : ℝ} (hm : m < 1) (θ : ℝ) : 0 < 1 - m * sin θ ^ 2 := by
-  apply_rules [TauCeti.one_sub_mul_sin_sq_pos]
-
-
 /-- Upper bound for the base `1 - m sin²θ`. -/
 theorem one_sub_mul_sin_sq_le {m : ℝ} (θ : ℝ) : 1 - m * sin θ ^ 2 ≤ 1 + |m| := by
   nlinarith [sin_sq_le_one θ, sq_nonneg (sin θ), abs_nonneg m, neg_abs_le m, le_abs_self m]
@@ -62,7 +52,7 @@ theorem one_sub_mul_sin_sq_le {m : ℝ} (θ : ℝ) : 1 - m * sin θ ^ 2 ≤ 1 + 
 theorem continuous_one_sub_mul_sin_sq_rpow {m : ℝ} (hm : m < 1) (p : ℝ) :
     Continuous fun θ : ℝ => (1 - m * sin θ ^ 2) ^ p :=
   (by fun_prop : Continuous fun θ : ℝ => 1 - m * sin θ ^ 2).rpow_const
-    fun θ => Or.inl (one_sub_mul_sin_sq_pos hm θ).ne'
+    fun θ => Or.inl (TauCeti.one_sub_mul_sin_sq_pos hm θ).ne'
 
 /-- The complete elliptic integral of the first kind in Legendre's form, with parameter
 `m = k²`: `K(m) = ∫₀^{π/2} (1 - m sin²θ)^{-1/2} dθ` (DLMF 19.2.8). -/
@@ -71,12 +61,22 @@ theorem continuous_one_sub_mul_sin_sq_rpow {m : ℝ} (hm : m < 1) (p : ℝ) :
 def Real.completeEllipticKOfParameter (m : ℝ) : ℝ := ∫ θ in (0 : ℝ)..(π / 2),
     (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ)
 
+/-- The defining equation of `completeEllipticKOfParameter`. -/
+theorem Real.completeEllipticKOfParameter_def (m : ℝ) :
+    completeEllipticKOfParameter m =
+      ∫ θ in (0 : ℝ)..(π / 2), (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ) := rfl
+
 /-- The complete elliptic integral of the second kind, with parameter `m = k²`:
 `E(m) = ∫₀^{π/2} (1 - m sin²θ)^{1/2} dθ` (DLMF 19.2.8). -/
 @[expose,
   dlmf 19.2.E8]
 def Real.completeEllipticEOfParameter (m : ℝ) : ℝ := ∫ θ in (0 : ℝ)..(π / 2),
     (1 - m * sin θ ^ 2) ^ (1 / 2 : ℝ)
+
+/-- The defining equation of `completeEllipticEOfParameter`. -/
+theorem Real.completeEllipticEOfParameter_def (m : ℝ) :
+    completeEllipticEOfParameter m =
+      ∫ θ in (0 : ℝ)..(π / 2), (1 - m * sin θ ^ 2) ^ (1 / 2 : ℝ) := rfl
 
 /-- Legendre's incomplete integral of the first kind `F(φ|m) = ∫₀^φ (1 - m sin²θ)^{-1/2} dθ`
 (DLMF 19.2.4, Temme (12.15)). -/
@@ -85,6 +85,11 @@ def Real.completeEllipticEOfParameter (m : ℝ) : ℝ := ∫ θ in (0 : ℝ)..(�
 def Real.incompleteEllipticFOfParameter (φ m : ℝ) : ℝ := ∫ θ in (0 : ℝ)..φ,
     (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ)
 
+/-- The defining equation of `incompleteEllipticFOfParameter`. -/
+theorem Real.incompleteEllipticFOfParameter_def (φ m : ℝ) :
+    incompleteEllipticFOfParameter φ m =
+      ∫ θ in (0 : ℝ)..φ, (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ) := rfl
+
 /-- Legendre's incomplete integral of the second kind `E(φ|m) = ∫₀^φ (1 - m sin²θ)^{1/2} dθ`
 (DLMF 19.2.5, Temme (12.16)). -/
 @[expose,
@@ -92,9 +97,17 @@ def Real.incompleteEllipticFOfParameter (φ m : ℝ) : ℝ := ∫ θ in (0 : ℝ
 def Real.incompleteEllipticEOfParameter (φ m : ℝ) : ℝ := ∫ θ in (0 : ℝ)..φ,
     (1 - m * sin θ ^ 2) ^ (1 / 2 : ℝ)
 
+/-- The defining equation of `incompleteEllipticEOfParameter`. -/
+theorem Real.incompleteEllipticEOfParameter_def (φ m : ℝ) :
+    incompleteEllipticEOfParameter φ m = ∫ θ in (0 : ℝ)..φ, (1 - m * sin θ ^ 2) ^ (1 / 2 : ℝ) := rfl
+
 /-- The integrand `(1 - n sin²θ)⁻¹ (1 - m sin²θ)^{-1/2}` of the third kind. -/
 @[expose]
 def piIntegrand (n m θ : ℝ) : ℝ := (1 - n * sin θ ^ 2)⁻¹ * (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ)
+
+/-- The defining equation of `piIntegrand`. -/
+theorem piIntegrand_def (n m θ : ℝ) :
+    piIntegrand n m θ = (1 - n * sin θ ^ 2)⁻¹ * (1 - m * sin θ ^ 2) ^ (-(1 / 2) : ℝ) := rfl
 
 /-- Legendre's incomplete integral of the third kind in the parameter `m = k²`, with DLMF's
 argument order (amplitude, characteristic `n = α²`, parameter):
@@ -104,15 +117,28 @@ used here for `n < 1`, `m < 1` where no principal value is needed. -/
   dlmf 19.2.E7]
 def Real.incompleteEllipticPiOfParameter (φ n m : ℝ) : ℝ := ∫ θ in (0 : ℝ)..φ, piIntegrand n m θ
 
+/-- The defining equation of `incompleteEllipticPiOfParameter`. -/
+theorem Real.incompleteEllipticPiOfParameter_def (φ n m : ℝ) :
+    incompleteEllipticPiOfParameter φ n m = ∫ θ in (0 : ℝ)..φ, piIntegrand n m θ := rfl
+
 /-- The complete integral of the third kind `Π(n, m) = Π(π/2, n, m)` (DLMF 19.2.7). -/
 @[expose]
 def Real.completeEllipticPiOfParameter (n m : ℝ) : ℝ :=
     Real.incompleteEllipticPiOfParameter (π / 2) n m
+
+/-- The defining equation of `completeEllipticPiOfParameter`. -/
+theorem Real.completeEllipticPiOfParameter_def (n m : ℝ) :
+    completeEllipticPiOfParameter n m = Real.incompleteEllipticPiOfParameter (π / 2) n m := rfl
 
 /-- A smooth antiderivative of `(cos²φ + c² sin²φ)⁻¹`, equal to `arctan(c tan φ)/c` on
 `(-π/2, π/2)`. -/
 @[expose]
 def piZeroPrimitive (c φ : ℝ) : ℝ :=
   (φ - arctan ((1 - c) * sin φ * cos φ / (cos φ ^ 2 + c * sin φ ^ 2))) / c
+
+/-- The defining equation of `piZeroPrimitive`. -/
+theorem piZeroPrimitive_def (c φ : ℝ) :
+    piZeroPrimitive c φ =
+      (φ - arctan ((1 - c) * sin φ * cos φ / (cos φ ^ 2 + c * sin φ ^ 2))) / c := rfl
 
 end DLMF.Elliptic

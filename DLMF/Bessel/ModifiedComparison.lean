@@ -5,11 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Elementary
-public import DLMF.Bessel.KIntegralRep
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import DLMFMathlib.Analysis.ODE.LiouvilleGreenComparison
+public import DLMF.Bessel.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Bessel.Elementary
+import DLMF.Bessel.KIntegralRep
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenComparison
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.Equation
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Modified Bessel comparison kernels
@@ -32,7 +37,7 @@ lemma re_besselK_eq_integral_cosh (ν : ℝ) {x : ℝ} (hx : 0 < x) :
     (besselK ν x).re = ∫ t : ℝ in Ioi 0,
       Real.exp (-(x * Real.cosh t)) * Real.cosh (ν * t) := by
   rw [besselK_eq_integral_cosh _ (by simpa using hx)]
-  have he (t : ℝ) : exp (-((x : ℂ) * (Real.cosh t : ℂ))) * cosh ((ν : ℂ)*t) =
+  have he (t : ℝ) : exp (-((x : ℂ) * (Real.cosh t : ℂ))) * cosh ((ν : ℂ) * t) =
       ((Real.exp (-(x * Real.cosh t)) * Real.cosh (ν * t) : ℝ) : ℂ) := by
     push_cast
     rfl
@@ -92,10 +97,10 @@ lemma mul_re_besselI_mul_re_besselK_le_one {ν x : ℝ} (hν : 0 ≤ ν) (hx : 0
   have hmono := re_besselK_le_re_besselK_of_nonneg_of_le hν (by linarith : ν ≤ ν + 1) hx
   rw [hK, hK1, ofReal_re, ofReal_re] at hmono
   have hW := besselK_mul_besselI_succ_add (ν : ℂ) (z := x) (Or.inl (by simpa using hx))
-  rw [show (ν : ℂ)+1=((ν + 1 : ℝ):ℂ) by push_cast; ring, hI, hI1, hK, hK1] at hW
+  rw [show (ν : ℂ) + 1=((ν + 1 : ℝ):ℂ) by push_cast; ring, hI, hI1, hK, hK1] at hW
   have hw := congrArg Complex.re hW
   simp only [add_re, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero] at hw
-  have hw' : (k*i1+k1*i)*x=1 := by
+  have hw' : (k * i1 + k1 * i) * x=1 := by
     rw [hw]
     simp only [← ofReal_one, ← ofReal_div, ofReal_re]
     field_simp
@@ -122,7 +127,7 @@ lemma strictMonoOn_re_besselI_div_re_besselK {ν : ℝ} (hν : 0 ≤ ν) :
     obtain ⟨r, hr, he⟩ := besselK_ofReal_pos ν hx
     simp only [k, he, ofReal_re]
     exact hr
-  have hW (x : ℝ) (hx : 0 < x) : k x * di x - dk x * i x = 1/x := by
+  have hW (x : ℝ) (hx : 0 < x) : k x * di x - dk x * i x = 1 / x := by
     have hw := wronskian_besselK_besselI (ν : ℂ) (z := x) (Or.inl (by simpa using hx))
     obtain ⟨r, hr, he⟩ := besselK_ofReal_pos ν hx
     obtain ⟨r1, hr1, he1⟩ := besselI_ofReal_pos (ν := ν) (by linarith) hx
@@ -131,7 +136,7 @@ lemma strictMonoOn_re_besselI_div_re_besselK {ν : ℝ} (hν : 0 ≤ ν) :
     simpa only [i, k, di, dk, he, he1, sub_re, mul_re, ofReal_re, ofReal_im, mul_zero,
       sub_zero, zero_mul,←ofReal_one,←ofReal_div] using hreal
   have hd (x : ℝ) (hx : 0 < x) :
-      HasDerivAt (fun x => i x / k x) ((1/x) / k x^2) x := by
+      HasDerivAt (fun x => i x / k x) ((1 / x) / k x ^ 2) x := by
     convert (hi x hx).div (hk x hx) (hkpos x hx).ne' using 1
     rw [← hW x hx]
     ring
@@ -182,14 +187,14 @@ lemma norm_green_mul_le {ν μ x t : ℝ} (hν : 0 ≤ ν) (hμ : 0 < μ)
   rw [hc, norm_real, Real.norm_of_nonneg (by positivity)]
   have hs : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht.le
   rw [le_div_iff₀ hμ]
-  have hbound : (kx*it-ix*kt)*kt ≤ kx*(it*kt) := by
+  have hbound : (kx * it - ix * kt) * kt ≤ kx * (it * kt) := by
     nlinarith [mul_nonneg hix.le (sq_nonneg kt)]
-  calc Real.sqrt x * Real.sqrt t * (kx*it-ix*kt) * (Real.sqrt t * kt) * μ
-      = Real.sqrt x * ((kx*it-ix*kt)*kt) * (t*μ) := by
-        calc _ = Real.sqrt x * ((kx*it-ix*kt)*kt) * (Real.sqrt t ^ 2 * μ) := by ring
+  calc Real.sqrt x * Real.sqrt t * (kx * it - ix * kt) * (Real.sqrt t * kt) * μ
+      = Real.sqrt x * ((kx * it - ix * kt) * kt) * (t * μ) := by
+        calc _ = Real.sqrt x * ((kx * it - ix * kt) * kt) * (Real.sqrt t ^ 2 * μ) := by ring
           _ = _ := by rw [hs]
-    _ ≤ Real.sqrt x * (kx*(it*kt)) * (t*μ) := by gcongr
-    _ = Real.sqrt x * kx * (μ * t*it*kt) := by ring
+    _ ≤ Real.sqrt x * (kx * (it * kt)) * (t * μ) := by gcongr
+    _ = Real.sqrt x * kx * (μ * t * it * kt) := by ring
     _ ≤ Real.sqrt x * kx * 1 := by gcongr
     _ = _ := by ring
 

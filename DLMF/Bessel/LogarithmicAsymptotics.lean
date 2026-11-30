@@ -5,22 +5,23 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.Definitions
-public import DLMF.Bessel.Basic.AnalyticFamilies
-public import DLMF.Core.Basic
-public import DLMF.Hypergeometric.Basic.Pochhammer
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-public import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMF.Bessel.Basic.AnalyticFamilies
 import DLMF.Bessel.Asymptotics.RightHalfPlane
 import DLMF.Core.SectorLimits
 import DLMF.Bessel.Basic.LogarithmicCalculus
 import DLMFMathlib.Analysis.SpecialFunctions.Pow.Logarithmic
 public import DLMF.Confluent.TricomiRotated
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.Bessel.Asymptotics
+import DLMF.Confluent.Asymptotics.RightHalfPlane
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Full lifted-sector Bessel asymptotics
 
-Temme, *Special Functions* (1996), §9.7, (9.49)–(9.55), synopsis TEM-09-09.
+Temme, *Special Functions* (1996), §9.7, (9.49)–(9.55).
 The logarithmic variable preserves continuation beyond the principal cut. The Hankel sectors
 are centered at `±π/2`; principal-log bridges retain the integer-order limiting definitions.
 The full right-sector modified first-kind expansion follows from the Euler–Kummer expansion.
@@ -49,11 +50,11 @@ theorem largeArgumentCoefficient_def (ν : ℂ) (n : ℕ) :
       (-1 : ℂ) ^ n * pochhammer (ν + 1 / 2) n * pochhammer (1 / 2 - ν) n /
         (2 ^ n * n.factorial) := rfl
 
-/-- Initial Hankel coefficient, Temme (9.49), synopsis TEM-09-09. -/
+/-- Initial Hankel coefficient, Temme (9.49). -/
 @[simp] theorem largeArgumentCoefficient_zero (ν : ℂ) : largeArgumentCoefficient ν 0 = 1 := by
   simp [largeArgumentCoefficient, pochhammer]
 
-/-- The coefficient recurrence, Temme (9.49), synopsis TEM-09-09. -/
+/-- The coefficient recurrence, Temme (9.49). -/
 theorem largeArgumentCoefficient_succ (ν : ℂ) (n : ℕ) :
     largeArgumentCoefficient ν (n + 1) =
       (4 * ν ^ 2 - (2 * n + 1) ^ 2) /
@@ -64,7 +65,7 @@ theorem largeArgumentCoefficient_succ (ν : ℂ) (n : ℕ) :
   ring
 
 /-- The actual finite lifted Hankel expansion, with the same phase for both choices.
-Olver, Chapter 7, §5, pp. 239–241, synopsis O-7.07. -/
+Olver, Chapter 7, §5, pp. 239–241. -/
 @[expose]
 def hankelOnLogPartialSum (ν : ℂ) (first : Bool) (N : ℕ) (w : ℂ) : ℂ :=
   let sign : ℂ := if first then 1 else -1
@@ -115,11 +116,11 @@ theorem hasAsymptoticExpansion_besselI_sector_of_neg_half_lt_re {ν : ℂ} (hνr
       _ = 1 := by rw [hp, ← exp_add, neg_add_cancel, exp_zero, div_self hs]; ring
   have hM :=
     DLMF.Confluent.hasAsymptoticExpansion_regularizedConfluent_sector_of_re_pos ha hba hδ
-  have h := (hM.comp_tendsto (tendsto_two_mul_sectorAtTop δ)).mul_left
+  have h := (hM.comp_tendsto (tendsto_two_mul_sectorAtTop δ)).smul_left
     (fun z => A z * P z)
   have hs := h.smul_scale (κ := fun n => Gamma (ν + 1 / 2) / (2 : ℂ) ^ n)
     (ψ := fun (n : ℕ) (z : ℂ) => z ^ (-(n : ℤ))) (fun n => ?_)
-  · apply (hs.congr' ?_).congr_coeff ?_
+  · apply (hs.congr' ?_).congr_coeff (congrFun ?_)
     · refine eventually_sectorAtTop (R := 1) fun z hz hsector => ?_
       have hz0 : z ≠ 0 := by intro he; simp only [he, norm_zero] at hz; linarith
       have hzre : 0 < z.re := lt_of_lt_of_le (mul_pos hδ (by positivity : 0 < ‖z‖)) hsector
@@ -248,7 +249,7 @@ theorem hasAsymptoticExpansion_besselI_sector (ν : ℂ) {δ : ℝ} (hδ : 0 < �
   have hr := hrelation z
   linear_combination ((Real.sqrt π : ℂ) * (2 * z) ^ (1 / 2 : ℂ) * exp (-z)) * hr
 
-/-- Full lifted-sector `I` expansion, Temme (9.49)–(9.55), synopsis TEM-09-09. -/
+/-- Full lifted-sector `I` expansion, Temme (9.49)–(9.55). -/
 theorem hasAsymptoticExpansion_besselIOnLog (ν : ℂ) {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < Real.pi / 2) :
     HasAsymptoticExpansion (logSector (Real.pi / 2 - δ))
@@ -319,7 +320,7 @@ theorem hasAsymptoticExpansion_besselK_normalized_rotSector (ν : ℂ) {δ α : 
       (fun z : ℂ => (2 * z) ^ (1 / 2 : ℂ) / (Real.sqrt π : ℂ) * exp z * besselK ν z) := by
   have hs : (Real.sqrt π : ℂ) ≠ 0 :=
     ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
-  have h := (hasAsymptoticExpansion_besselK ν hδ hα).mul_left
+  have h := (hasAsymptoticExpansion_besselK ν hδ hα).smul_left
     (fun z : ℂ => (2 * z) ^ (1 / 2 : ℂ) / (Real.sqrt π : ℂ))
   have hscaled := h.smul_scale (κ := fun n => 1 / ((Real.sqrt π : ℂ) * (2 : ℂ) ^ n))
     (ψ := fun (n : ℕ) (z : ℂ) => z ^ (-(n : ℤ))) (fun n => ?_)
@@ -330,7 +331,7 @@ theorem hasAsymptoticExpansion_besselK_normalized_rotSector (ν : ℂ) {δ α : 
       simp only [smul_eq_mul, DLMF.Confluent.tricomiCoeff, largeArgumentCoefficient]
       rw [show ν + 1 / 2 - (2 * ν + 1) + 1 = 1 / 2 - ν by ring]
       field_simp [hs]
-    apply (hscaled.congr_coeff hcoeff).congr'
+    apply (hscaled.congr_coeff (congrFun hcoeff)).congr'
     exact Eventually.of_forall fun z => by simp only [smul_eq_mul]; ring
   · filter_upwards [eventually_mem_slitPlane_rotSectorAtTop hδ hα] with z hz
     have hz0 := slitPlane_ne_zero hz
@@ -494,7 +495,7 @@ theorem hasAsymptoticExpansion_besselKOnLog_of_tendsto_sub_pi_mul_I (ν : ℂ)
       ((-1 : ℂ) ^ n * largeArgumentCoefficient ν n)) = largeArgumentCoefficient ν := by
     funext n
     simp only [smul_eq_mul, ← mul_assoc, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_mul]
-  have hshift' := hshift.congr_coeff hcoeff
+  have hshift' := hshift.congr_coeff (congrFun hcoeff)
   have hα : |β| < Real.pi / 2 := by simpa only [abs_of_pos hβ.1] using hβ.2
   intro N
   have hsmall := (isLittleO_normalized_besselKOnLog_right ν (-(N : ℂ)) hα).comp_tendsto hmap
@@ -517,7 +518,7 @@ theorem hasAsymptoticExpansion_besselKOnLog_of_tendsto_sub_pi_mul_I (ν : ℂ)
   rw [hp]
   ring
 
-/-- Full lifted-sector `K` expansion, Temme (9.49)–(9.55), synopsis TEM-09-09. -/
+/-- Full lifted-sector `K` expansion, Temme (9.49)–(9.55). -/
 theorem hasAsymptoticExpansion_besselKOnLog (ν : ℂ) {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < 3 * Real.pi / 2) :
     HasAsymptoticExpansion (logSector (3 * Real.pi / 2 - δ))
@@ -741,7 +742,7 @@ theorem hasAsymptoticExpansion_hankelOnLog (ν : ℂ) (first : Bool) {δ : ℝ}
   simpa only [sign, v, l, smul_eq_mul] using hfinal
 
 /-- First Hankel expansion on `-π+δ ≤ Im w ≤ 2π-δ`,
-Temme (9.49)–(9.55), synopsis TEM-09-09. -/
+Temme (9.49)–(9.55). -/
 theorem hasAsymptoticExpansion_hankelH1OnLog (ν : ℂ) {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < 3 * Real.pi / 2) :
     HasAsymptoticExpansion
@@ -754,7 +755,7 @@ theorem hasAsymptoticExpansion_hankelH1OnLog (ν : ℂ) {δ : ℝ}
   simpa using hasAsymptoticExpansion_hankelOnLog ν true hδ hδπ
 
 /-- Second Hankel expansion on `-2π+δ ≤ Im w ≤ π-δ`,
-Temme (9.49)–(9.55), synopsis TEM-09-09. -/
+Temme (9.49)–(9.55). -/
 theorem hasAsymptoticExpansion_hankelH2OnLog (ν : ℂ) {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < 3 * Real.pi / 2) :
     HasAsymptoticExpansion
@@ -800,7 +801,7 @@ theorem isBigO_hankelOnLog_remainder (ν : ℂ) (first : Bool) {δ : ℝ}
         rw [hroot, ← exp_add, show (-w / 2 + sign * I * χ w) +
           (w / 2 - sign * I * χ w) = 0 by ring, exp_zero]
         simp only [one_mul]
-  have h := ((hasAsymptoticExpansion_hankelOnLog ν first hδ hδπ).mul_left g) N
+  have h := ((hasAsymptoticExpansion_hankelOnLog ν first hδ hδπ).smul_left g) N
   simp only [smul_eq_mul] at h
   have hleft (w : ℂ) : g w * ((Real.sqrt (π / 2) : ℂ) *
       exp (w / 2 - sign * I * χ w) *
@@ -925,7 +926,7 @@ theorem hankelOnLogPartialSum_eq_cos_add_sin (ν : ℂ) (first : Bool) (N : ℕ)
       ring
 
 /-- The ordinary first-kind expansion with the full complex-sector error scale,
-Temme (9.49)–(9.55), synopsis TEM-09-09. -/
+Temme (9.49)–(9.55). -/
 theorem isBigO_besselJOnLog_remainder (ν : ℂ) {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < Real.pi) (N : ℕ) :
     (fun w : ℂ => besselJOnLog ν w - Real.sqrt (2 / Real.pi) * exp (-w / 2) *
@@ -951,7 +952,7 @@ theorem isBigO_besselJOnLog_remainder (ν : ℂ) {δ : ℝ}
   ring
 
 /-- The ordinary second-kind expansion with the full complex-sector error scale,
-Temme (9.49)–(9.55), synopsis TEM-09-09. -/
+Temme (9.49)–(9.55). -/
 theorem isBigO_besselYOnLog_remainder (ν : ℂ) {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < Real.pi) (N : ℕ) :
     (fun w : ℂ => besselYOnLog ν w - Real.sqrt (2 / Real.pi) * exp (-w / 2) *

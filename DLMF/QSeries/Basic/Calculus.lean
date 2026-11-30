@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic.Pochhammer
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Gaussian coefficients, `q`-numbers and `q`-derivatives
@@ -19,8 +19,8 @@ public import DLMF.QSeries.Basic.Pochhammer
 
 public noncomputable section
 
-open Complex Finset Filter
-open scoped Real Topology
+open Complex
+open scoped Real
 
 namespace DLMF.QSeries
 
@@ -35,8 +35,16 @@ def qBinom (q : ℂ) : ℕ → ℕ → ℂ
 @[expose]
 def qDeriv (q : ℂ) (f : ℂ → ℂ) (x : ℂ) : ℂ := (f x - f (q * x)) / ((1 - q) * x)
 
+/-- The defining formula of `qDeriv`. -/
+theorem qDeriv_def (q : ℂ) (f : ℂ → ℂ) (x : ℂ) :
+    qDeriv q f x = (f x - f (q * x)) / ((1 - q) * x) := rfl
+
 /-- The `q`-number `[n]_q = (1 - qⁿ)/(1 - q)`. -/
 @[expose]
 def qNum (q : ℂ) (n : ℕ) : ℂ := (1 - q ^ n) / (1 - q)
+
+/-- The defining formula of `qNum`. -/
+theorem qNum_def (q : ℂ) (n : ℕ) :
+    qNum q n = (1 - q ^ n) / (1 - q) := rfl
 
 end DLMF.QSeries

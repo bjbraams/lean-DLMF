@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QHypergeometric.Basic
-public import DLMF.QSeries.Basic
+public import DLMF.QHypergeometric.Basic.Series
+import DLMF.QHypergeometric.Basic.ShiftedFactorials
+import DLMF.QSeries.Basic.SeriesProperties
+import DLMF.QSeries.Basic.CalculusProperties
+import DLMF.QSeries.Basic.PochhammerProperties
 
 /-!
 # Telescoping steps for the bilateral bibasic sum (DLMF 17.7.22)
@@ -15,7 +18,7 @@ Gasper's bilateral bibasic sum 17.7.22 is a telescoping sum: with `C` the consta
 right side, `F(n)` the product of shifted factorials at the upper end and `G(m)` the one at the
 lower end, every summand `t_k` is `C (T(k) - T(k-1))`, where `T(k) = F(k)` for `k ≥ 0` and
 `T(k) = G(-k-1)` for `k < 0`. This file proves these identities, term by term; the sum itself is
-`bibasic_bilateral_finite` in `DLMF.QHypergeometric.HigherSummations`.
+`bibasic_bilateral_finite` in `DLMF.QHypergeometric.HigherSummations.KarlssonMintonAndBibasic`.
 
 ## Main definitions
 
@@ -43,10 +46,22 @@ def summand (a b c d p q : ℂ) (k : ℤ) : ℂ :=
       qPochhammerListInt [a,b] p k*qPochhammerListInt [c,a*d^2/(b*c)] q k/
         (qPochhammerListInt [d*q,a*d*q/b] q k*qPochhammerListInt [a*d*p/c,b*c*p/d] p k)*q^k
 
+/-- The defining formula of `summand`. -/
+theorem summand_def (a b c d p q : ℂ) (k : ℤ) :
+    summand a b c d p q k = (1-a*d*p^k*q^k)*(1-b*p^k/(d*q^k))/((1-a*d)*(1-b/d))*
+          qPochhammerListInt [a,b] p k*qPochhammerListInt [c,a*d^2/(b*c)] q k/
+            (qPochhammerListInt [d*q,a*d*q/b] q k*qPochhammerListInt [a*d*p/c,b*c*p/d] p k)*q^k :=
+  rfl
+
 /-- The constant factor on the right side of DLMF 17.7.22. -/
 @[expose]
 def scale (a b c d : ℂ) : ℂ :=
   (1-a)*(1-b)*(1-c)*(1-a*d^2/(b*c))/(d*(1-a*d)*(1-b/d)*(1-c/d)*(1-a*d/(b*c)))
+
+/-- The defining formula of `scale`. -/
+theorem scale_def (a b c d : ℂ) :
+    scale a b c d = (1-a)*(1-b)*(1-c)*(1-a*d^2/(b*c))/(d*(1-a*d)*(1-b/d)*(1-c/d)*(1-a*d/(b*c))) :=
+  rfl
 
 /-- The upper partial product `F(n)` of the telescoping form of DLMF 17.7.22. -/
 @[expose]
@@ -54,11 +69,23 @@ def upperValue (a b c d p q : ℂ) (n : ℕ) : ℂ :=
   qPochhammerList [a*p,b*p] p n*qPochhammerList [c*q,a*d^2*q/(b*c)] q n/
         (qPochhammerList [d*q,a*d*q/b] q n*qPochhammerList [a*d*p/c,b*c*p/d] p n)
 
+/-- The defining formula of `upperValue`. -/
+theorem upperValue_def (a b c d p q : ℂ) (n : ℕ) :
+    upperValue a b c d p q n =
+      qPochhammerList [a*p,b*p] p n*qPochhammerList [c*q,a*d^2*q/(b*c)] q n/
+              (qPochhammerList [d*q,a*d*q/b] q n*qPochhammerList [a*d*p/c,b*c*p/d] p n) := rfl
+
 /-- The lower partial product `G(m)` of the telescoping form of DLMF 17.7.22. -/
 @[expose]
 def lowerValue (a b c d p q : ℂ) (m : ℕ) : ℂ :=
   qPochhammerList [c/(a*d),d/(b*c)] p (m+1)*qPochhammerList [1/d,b/(a*d)] q (m+1)/
         (qPochhammerList [1/c,b*c/(a*d^2)] q (m+1)*qPochhammerList [1/a,1/b] p (m+1))
+
+/-- The defining formula of `lowerValue`. -/
+theorem lowerValue_def (a b c d p q : ℂ) (m : ℕ) :
+    lowerValue a b c d p q m =
+      qPochhammerList [c/(a*d),d/(b*c)] p (m+1)*qPochhammerList [1/d,b/(a*d)] q (m+1)/
+              (qPochhammerList [1/c,b*c/(a*d^2)] q (m+1)*qPochhammerList [1/a,1/b] p (m+1)) := rfl
 
 /-- `(x;r)_0 = 1` at the integer index `0`. -/
 private lemma qPochhammerInt_zero (x r : ℂ) : qPochhammerInt x r 0 = 1 := rfl

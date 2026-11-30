@@ -6,16 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.ParabolicCylinder.UniformLG2.PositiveParameterEstimates
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenReal
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenVolterra
 
 /-!
 # Computable positive-parameter parabolic-cylinder error
 
-Olver, *Asymptotics and Special Functions*, Chapter 6, §6, pp. 206–208,
-synopsis O-6.08. The normalization is `U(u/2,√(2u)t)` and the existing
+Olver, *Asymptotics and Special Functions*, Chapter 6, §6, pp. 206–208. The normalization is
+`U(u/2,√(2u)t)` and the existing
 positive phase `pcfXiBar`. The full real line is retained in the parameter
 bound. Normalization at infinity identifies the canonical function with the
 Liouville–Green solution, giving the explicit exponential bound for the
@@ -74,7 +75,7 @@ private theorem posAmplitude_mul_posAmplitudeDeriv2_eq_density (t : ℝ) :
     Real.rpow_neg (by positivity : 0 ≤ t ^ 2 + 1), ← div_eq_mul_inv, add_comm (t ^ 2), div_div]
 
 /-- Substitution of the fourth-root amplitude gives the displayed density.
-Olver, Chapter 6, §6, synopsis O-6.08. -/
+Olver, Chapter 6, §6. -/
 theorem amplitude_mul_secondDeriv (t : ℝ) :
     CylinderUniformExpansion.posAmplitude t *
       iteratedDeriv 2 CylinderUniformExpansion.posAmplitude t = density t := by
@@ -257,7 +258,7 @@ private theorem abs_density_le {t : ℝ} (ht : 1 ≤ t) :
       norm_num
 
 /-- The variation is exactly computable on the full line and has a quadratic tail bound.
-Olver, Chapter 6, §6, synopsis O-6.08. -/
+Olver, Chapter 6, §6. -/
 theorem integrable_density_and_variation :
     Integrable density ∧
       (∫ t : ℝ, |density t|) = 4 / 3 * Real.sqrt (2 / 5) - 1 / 6 ∧
@@ -305,8 +306,121 @@ private theorem leadingFactor_eq_normalizer {μ : ℝ} (hμ : 0 < μ) (t : ℝ) 
   simp only [mul_inv, ← Real.rpow_neg h₂.le, ← Real.exp_neg, ← Real.rpow_neg hμ.le, neg_neg]
   ring_nf
 
+/-- The Liouville–Green solution of `w'' = (u² (1 + x²)) w` recessive at `+∞` on `(b, ∞)`, in the
+amplitude form `A e^{-u ξ̄} (1 + ε)` with the finite-variation bounds for `ε` and `ε'`. -/
+private theorem exists_lg_solution {u : ℝ} (hu : 0 < u) (b : ℝ) :
+    ∃ ε ε' W' : ℝ → ℝ, ∀ x, b < x →
+      HasDerivAt ε (ε' x) x ∧
+      HasDerivAt (fun y => CylinderUniformExpansion.posAmplitude y *
+        Real.exp (-(u * pcfXiBar y)) * (1 + ε y)) (W' x) x ∧
+      HasDerivAt W' (u ^ 2 * (CylinderUniformExpansion.posAmplitude x ^ 4)⁻¹ *
+        (CylinderUniformExpansion.posAmplitude x * Real.exp (-(u * pcfXiBar x)) * (1 + ε x))) x ∧
+      |ε x| ≤ Real.exp (tailVariation x / (2 * u)) - 1 ∧
+      |CylinderUniformExpansion.posAmplitude x ^ 2 * ε' x| ≤
+        2 * u * (Real.exp (tailVariation x / (2 * u)) - 1) := by
+  let A := CylinderUniformExpansion.posAmplitude
+  have hA (x : ℝ) : 0 < A x := CylinderUniformExpansion.posAmplitude_pos x
+  have hcont : Continuous CylinderUniformExpansion.posAmplitudeDeriv2 := by
+    unfold CylinderUniformExpansion.posAmplitudeDeriv2
+    exact Continuous.mul (by fun_prop) (Continuous.rpow_const (by fun_prop)
+      fun x => Or.inl (by positivity))
+  obtain ⟨ε, ε', W', he⟩ := LiouvilleGreen.exists_solution_exp (a := b) hu
+    (A := A) (ξ := pcfXiBar) (g := fun _ => 0)
+    (fun x _ => (hA x).ne') (fun x _ => CylinderUniformExpansion.hasDerivAt_posAmplitude x)
+    (fun x _ => CylinderUniformExpansion.hasDerivAt_posAmplitudeDeriv x)
+    hcont.continuousOn continuousOn_const
+    (fun x _ => by
+      simp only [A, CylinderUniformExpansion.posAmplitude_sq_recip]
+      exact CylinderUniformExpansion.hasDerivAt_xiBar x)
+    (fun _ _ => by
+      simpa only [zero_mul, sub_zero, A, posAmplitude_mul_posAmplitudeDeriv2_eq_density] using
+        integrable_density.abs.integrableOn)
+  simp only [zero_mul, sub_zero, add_zero] at he
+  refine ⟨ε, ε', W', fun x hx => ⟨(he x hx).1, (he x hx).2.1, (he x hx).2.2.1, ?_⟩⟩
+  simpa only [tailVariation_def, integral_Ici_eq_integral_Ioi, A,
+    posAmplitude_mul_posAmplitudeDeriv2_eq_density] using (he x hx).2.2.2
+
+/-- A function bounded by `exp(V(x)/(2u)) - 1` on `(b, ∞)` tends to `0` at `+∞`. -/
+private theorem tendsto_of_abs_le_tailVariation {u b : ℝ} {ε : ℝ → ℝ}
+    (hbound : ∀ x, b < x → |ε x| ≤ Real.exp (tailVariation x / (2 * u)) - 1) :
+    Tendsto ε atTop (𝓝 0) := by
+  refine squeeze_zero_norm' (a := fun x => Real.exp (tailVariation x / (2 * u)) - 1) ?_ ?_
+  · filter_upwards [eventually_gt_atTop b] with x hx
+    rw [Real.norm_eq_abs]
+    exact hbound x hx
+  · simp only [tailVariation_def, integral_Ici_eq_integral_Ioi]
+    have h := LiouvilleGreen.tendsto_exp_integral_Ioi_sub_one
+      (integrable_density.abs.integrableOn (s := Ioi b)) (1 / (2 * u))
+    simpa only [one_div, div_eq_mul_inv, one_mul, mul_comm] using h
+
+/-- The leading Liouville–Green factor `A(x) e^{-u ξ̄(x)}` tends to `0` at `+∞`. -/
+private theorem tendsto_leading {u : ℝ} (hu : 0 < u) :
+    Tendsto (fun x => CylinderUniformExpansion.posAmplitude x * Real.exp (-(u * pcfXiBar x))) atTop
+      (𝓝 0) := by
+  let A := CylinderUniformExpansion.posAmplitude
+  have hA (x : ℝ) : 0 < A x := CylinderUniformExpansion.posAmplitude_pos x
+  have hξm : Monotone pcfXiBar := by
+    apply monotone_of_deriv_nonneg
+    · exact fun x => (CylinderUniformExpansion.hasDerivAt_xiBar x).differentiableAt
+    · intro x
+      rw [(CylinderUniformExpansion.hasDerivAt_xiBar x).deriv]
+      positivity
+  refine squeeze_zero' (g := fun x => A x * Real.exp (-(u * pcfXiBar 0)))
+    (Eventually.of_forall fun x => (mul_pos (hA x) (Real.exp_pos _)).le) ?_ ?_
+  · filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
+    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
+      (by nlinarith [hξm hx])) (hA x).le
+  · simpa only [mul_zero, zero_mul] using
+      CylinderUniformExpansion.tendsto_posAmplitude.mul_const (Real.exp (-(u * pcfXiBar 0)))
+
+/-- **Recessive uniqueness on a half-line.** If `U` solves `U'' = q U` on `ℝ`, `W` is a real
+solution of `W'' = q W` on `(b, ∞)` that is eventually nonzero and tends to `0` at `+∞`, and
+`U / W → H`, then `U = H W` on `(b, ∞)`. -/
+theorem eqOn_mul_of_tendsto_div {b : ℝ} {q : ℝ → ℝ} (hq : Continuous q) {U U' : ℝ → ℂ}
+    {W W' : ℝ → ℝ} {H : ℂ} (hd : ∀ x, HasDerivAt U (U' x) x)
+    (hd' : ∀ x, HasDerivAt U' ((q x : ℂ) * U x) x)
+    (hdW : ∀ x, b < x → HasDerivAt W (W' x) x)
+    (hdW' : ∀ x, b < x → HasDerivAt W' (q x * W x) x)
+    (hWnz : ∀ᶠ x in atTop, W x ≠ 0) (hWt : Tendsto W atTop (𝓝 0))
+    (hrat : Tendsto (fun x => U x / (W x : ℂ)) atTop (𝓝 H)) :
+    EqOn U (fun x => H * W x) (Ioi b) := by
+  obtain ⟨c, hc⟩ := hWnz.exists_forall_of_atTop
+  let d := max b c
+  have hb' (x : ℝ) (hx : d < x) : b < x := (le_max_left b c).trans_lt hx
+  obtain ⟨k, hk⟩ := CylinderLiouvilleGreen.eq_mul_of_tendsto (b := d) (q := q)
+    (U := U) (U' := U') (W := W) (W' := W')
+    (fun x _ => hd x) (fun x _ => hd' x) (fun x hx => hdW x (hb' x hx))
+    (fun x hx => hdW' x (hb' x hx))
+    (fun x hx => hc x ((le_max_right b c).trans hx.le)) hWt hrat
+  have hlimk : Tendsto (fun x => U x / (W x : ℂ)) atTop (𝓝 k) := by
+    apply tendsto_const_nhds.congr'
+    filter_upwards [eventually_gt_atTop d, hWnz] with x hx hw
+    rw [hk x hx, mul_div_cancel_right₀ _ (by exact_mod_cast hw)]
+  rw [tendsto_nhds_unique hlimk hrat] at hk
+  let V : ℝ → ℂ := fun x => H * W x
+  let V' : ℝ → ℂ := fun x => H * W' x
+  have hdV (x : ℝ) (hx : b < x) : HasDerivAt V (V' x) x :=
+    ((hdW x hx).ofReal_comp).const_mul _
+  have hdV' (x : ℝ) (hx : b < x) : HasDerivAt V' ((q x : ℂ) * V x) x := by
+    simpa only [V, V', Complex.ofReal_mul, mul_left_comm H] using
+      ((hdW' x hx).ofReal_comp).const_mul H
+  have hbase : b < d + 1 := by
+    have : b ≤ d := le_max_left b c
+    linarith
+  have hdBase : d < d + 1 := by linarith
+  have hcDeriv : U' (d + 1) = V' (d + 1) :=
+    (hd _).unique ((hdV _ hbase).congr_of_eventuallyEq
+      (by filter_upwards [Ioi_mem_nhds hdBase] with x hx using hk x hx))
+  -- Uniqueness for the ODE carries the equality back to the entire half-line.
+  exact (ODE.eqOn_of_linear_ode (p := fun _ => (0 : ℝ)) isOpen_Ioi (convex_Ioi b).ordConnected
+      hbase continuousOn_const hq.continuousOn
+      (fun x _ => ⟨hd x, by simpa only [zero_smul, zero_add, Complex.real_smul] using hd' x⟩)
+      (fun x hx => ⟨hdV x hx, by
+        simpa only [zero_smul, zero_add, Complex.real_smul] using hdV' x hx⟩)
+      (hk _ hdBase) hcDeriv).1
+
 /-- Both canonical relative-error components satisfy the explicit finite-variation bound
-at every real point. Olver, Chapter 6, §6, synopsis O-6.08. -/
+at every real point. Olver, Chapter 6, §6. -/
 theorem norm_error_le {u : ℝ} (hu : 0 < u) (t : ℝ) :
     ‖error u t‖ ≤ Real.exp (tailVariation t / (2 * u)) - 1 ∧
       ‖deriv (error u) t‖ / (2 * u * Real.sqrt (1 + t ^ 2)) ≤
@@ -333,53 +447,12 @@ theorem norm_error_le {u : ℝ} (hu : 0 < u) (t : ℝ) :
     simp only [q, A, U, CylinderUniformExpansion.posAmplitude_pow_four_recip, ← hμu]
     push_cast
     ring
-  have hcont : Continuous CylinderUniformExpansion.posAmplitudeDeriv2 := by
-    unfold CylinderUniformExpansion.posAmplitudeDeriv2
-    exact Continuous.mul (by fun_prop) (Continuous.rpow_const (by fun_prop)
-      fun x => Or.inl (by positivity))
   -- Construct the Liouville–Green solution on a half-line containing the test point.
-  obtain ⟨ε, ε', W', he⟩ := LiouvilleGreen.exists_solution_exp (a := b) hu
-    (A := A) (ξ := pcfXiBar) (g := fun _ => 0)
-    (fun x _ => (hA x).ne') (fun x _ => CylinderUniformExpansion.hasDerivAt_posAmplitude x)
-    (fun x _ => CylinderUniformExpansion.hasDerivAt_posAmplitudeDeriv x)
-    hcont.continuousOn continuousOn_const
-    (fun x _ => by
-      simp only [A, CylinderUniformExpansion.posAmplitude_sq_recip]
-      exact CylinderUniformExpansion.hasDerivAt_xiBar x)
-    (fun _ _ => by
-      simpa only [zero_mul, sub_zero, A, posAmplitude_mul_posAmplitudeDeriv2_eq_density] using
-        integrable_density.abs.integrableOn)
+  obtain ⟨ε, ε', W', he⟩ := exists_lg_solution hu b
   let W : ℝ → ℝ := fun x => L x * (1 + ε x)
-  simp only [zero_mul, sub_zero, add_zero] at he
-  have hbound : ∀ x, b < x →
-      |ε x| ≤ Real.exp (tailVariation x / (2 * u)) - 1 ∧
-      |A x ^ 2 * ε' x| ≤ 2 * u * (Real.exp (tailVariation x / (2 * u)) - 1) := by
-    intro x hx
-    simpa only [tailVariation_def, integral_Ici_eq_integral_Ioi, A,
-      posAmplitude_mul_posAmplitudeDeriv2_eq_density] using (he x hx).2.2.2
-  have hε : Tendsto ε atTop (𝓝 0) := by
-    refine squeeze_zero_norm' (a := fun x => Real.exp (tailVariation x / (2 * u)) - 1) ?_ ?_
-    · filter_upwards [eventually_gt_atTop b] with x hx
-      rw [Real.norm_eq_abs]
-      exact (hbound x hx).1
-    · simp only [tailVariation_def, integral_Ici_eq_integral_Ioi]
-      have h := LiouvilleGreen.tendsto_exp_integral_Ioi_sub_one
-        (integrable_density.abs.integrableOn (s := Ioi b)) (1 / (2 * u))
-      simpa only [one_div, div_eq_mul_inv, one_mul, mul_comm] using h
-  have hξm : Monotone pcfXiBar := by
-    apply monotone_of_deriv_nonneg
-    · exact fun x => (CylinderUniformExpansion.hasDerivAt_xiBar x).differentiableAt
-    · intro x
-      rw [(CylinderUniformExpansion.hasDerivAt_xiBar x).deriv]
-      positivity
-  have hLt : Tendsto L atTop (𝓝 0) := by
-    refine squeeze_zero' (g := fun x => A x * Real.exp (-(u * pcfXiBar 0)))
-      (Eventually.of_forall fun x => (hL x).le) ?_ ?_
-    · filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
-      exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
-        (by nlinarith [hξm hx])) (hA x).le
-    · simpa only [mul_zero, zero_mul] using
-        CylinderUniformExpansion.tendsto_posAmplitude.mul_const (Real.exp (-(u * pcfXiBar 0)))
+  have hbound (x : ℝ) (hx : b < x) := (he x hx).2.2.2
+  have hε : Tendsto ε atTop (𝓝 0) := tendsto_of_abs_le_tailVariation fun x hx => (hbound x hx).1
+  have hLt : Tendsto L atTop (𝓝 0) := tendsto_leading hu
   have hε1 : Tendsto (fun x => 1 + ε x) atTop (𝓝 1) := by simpa using hε.const_add 1
   have hWt : Tendsto W atTop (𝓝 0) := by simpa only [zero_mul] using hLt.mul hε1
   have hUt : Tendsto (fun x => U x / (L x : ℂ)) atTop (𝓝 (H : ℂ)) := by
@@ -396,35 +469,6 @@ theorem norm_error_le {u : ℝ} (hu : 0 < u) (t : ℝ) :
   -- The solution is nonvanishing far to the right, where recessive uniqueness applies.
   have hWnz : ∀ᶠ x in atTop, W x ≠ 0 :=
     (hε1.eventually_ne one_ne_zero).mono fun x hx => mul_ne_zero (hL x).ne' hx
-  obtain ⟨c, hc⟩ := hWnz.exists_forall_of_atTop
-  let d := max b c
-  have hdW (x : ℝ) (hx : b < x) : HasDerivAt W (W' x) x := (he x hx).2.1
-  have hdW' (x : ℝ) (hx : b < x) : HasDerivAt W' (q x * W x) x := (he x hx).2.2.1
-  have hb' (x : ℝ) (hx : d < x) : b < x := (le_max_left b c).trans_lt hx
-  obtain ⟨k, hk⟩ := CylinderLiouvilleGreen.eq_mul_of_tendsto (b := d) (q := q)
-    (U := U) (U' := U') (W := W) (W' := W')
-    (fun x _ => hd x) (fun x _ => hd' x) (fun x hx => hdW x (hb' x hx))
-    (fun x hx => hdW' x (hb' x hx))
-    (fun x hx => hc x ((le_max_right b c).trans hx.le)) hWt hrat
-  have hlimk : Tendsto (fun x => U x / (W x : ℂ)) atTop (𝓝 k) := by
-    apply tendsto_const_nhds.congr'
-    filter_upwards [eventually_gt_atTop d, hWnz] with x hx hw
-    rw [hk x hx, mul_div_cancel_right₀ _ (by exact_mod_cast hw)]
-  rw [tendsto_nhds_unique hlimk hrat] at hk
-  let V : ℝ → ℂ := fun x => (H : ℂ) * W x
-  let V' : ℝ → ℂ := fun x => (H : ℂ) * W' x
-  have hdV (x : ℝ) (hx : b < x) : HasDerivAt V (V' x) x :=
-    ((hdW x hx).ofReal_comp).const_mul _
-  have hdV' (x : ℝ) (hx : b < x) : HasDerivAt V' ((q x : ℂ) * V x) x := by
-    simpa only [V, V', Complex.ofReal_mul, mul_left_comm (H : ℂ)] using
-      ((hdW' x hx).ofReal_comp).const_mul (H : ℂ)
-  have hbase : b < d + 1 := by
-    have : b ≤ d := le_max_left b c
-    linarith
-  have hdBase : d < d + 1 := by linarith
-  have hcDeriv : U' (d + 1) = V' (d + 1) :=
-    (hd _).unique ((hdV _ hbase).congr_of_eventuallyEq
-      (by filter_upwards [Ioi_mem_nhds hdBase] with x hx using hk x hx))
   have hq : Continuous q := by
     have hqeq : q = fun x => u ^ 2 * (x ^ 2 + 1) := by
       funext x
@@ -432,13 +476,8 @@ theorem norm_error_le {u : ℝ} (hu : 0 < u) (t : ℝ) :
     rw [hqeq]
     fun_prop
   -- Uniqueness for the ODE carries the equality back to the entire half-line.
-  have hUV : EqOn U V (Ioi b) :=
-    (ODE.eqOn_of_linear_ode (p := fun _ => (0 : ℝ)) isOpen_Ioi (convex_Ioi b).ordConnected
-      hbase continuousOn_const hq.continuousOn
-      (fun x _ => ⟨hd x, by simpa only [zero_smul, zero_add, Complex.real_smul] using hd' x⟩)
-      (fun x hx => ⟨hdV x hx, by
-        simpa only [zero_smul, zero_add, Complex.real_smul] using hdV' x hx⟩)
-      (hk _ hdBase) hcDeriv).1
+  have hUV : EqOn U (fun x => (H : ℂ) * W x) (Ioi b) := eqOn_mul_of_tendsto_div hq hd hd'
+    (fun x hx => (he x hx).2.1) (fun x hx => (he x hx).2.2.1) hWnz hWt hrat
   have harg : Real.sqrt (2 * u) = μ * Real.sqrt 2 := by
     rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
     exact mul_comm _ _
@@ -453,7 +492,7 @@ theorem norm_error_le {u : ℝ} (hu : 0 < u) (t : ℝ) :
     rw [error_def, harg, hUx, hlead, hUV (show x ∈ Ioi b from hx)]
     have hHL : (H : ℂ) * L x ≠ 0 := by
       simpa only [Complex.ofReal_mul] using Complex.ofReal_ne_zero.mpr (mul_pos hH (hL x)).ne'
-    simp only [V, W, Complex.ofReal_mul, Complex.ofReal_add, Complex.ofReal_one]
+    simp only [W, Complex.ofReal_mul, Complex.ofReal_add, Complex.ofReal_one]
     rw [← mul_assoc, mul_div_cancel_left₀ _ hHL, add_sub_cancel_left]
   have ht : b < t := by dsimp [b]; linarith
   have hderiv : HasDerivAt (error u) (ε' t : ℂ) t :=
@@ -471,7 +510,7 @@ theorem norm_error_le {u : ℝ} (hu : 0 < u) (t : ℝ) :
   simpa only [mul_comm] using (hbound t ht).2
 
 /-- The error is uniformly `O(1/u)` on the entire real line and is `O(t⁻²)` at fixed
-positive parameter. Olver, Chapter 6, §6, synopsis O-6.08. -/
+positive parameter. Olver, Chapter 6, §6. -/
 theorem error_uniform_parameter_and_tail :
     (∃ C > 0, ∀ u ≥ 1, ∀ t : ℝ, ‖error u t‖ ≤ C / u) ∧
       (∀ u > 0, (error u) =O[atTop] fun t : ℝ => t ^ (-(2 : ℤ))) := by

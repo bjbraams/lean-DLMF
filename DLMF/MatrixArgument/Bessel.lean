@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.MatrixArgument.Generalized
-public import DLMF.MatrixArgument.MatrixIntegrals
+public import DLMF.MatrixArgument.Basic
+public import Mathlib.Analysis.Matrix.Order
+import DLMF.MatrixArgument.Generalized
+import DLMF.MatrixArgument.MatrixIntegrals
+import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Integral
 
 /-!
 # Bessel functions of matrix argument (DLMF §35.5)
@@ -246,11 +249,16 @@ theorem matrixBesselB_neg {m : ℕ} (ν : ℂ) {T : Matrix (Fin m) (Fin m) ℝ} 
   ring
 
 
-/-- DLMF 35.5.7: for `ℜ(ν₁ + ν₂) > -1` and `S, T ∈ Ω`,
+/-- DLMF 35.5.7: for `ℜ ν₁ > -1`, `ℜ(ν₁ + ν₂) > -1` and `S, T ∈ Ω`,
 `∫_Ω A_{ν₁}(TX) B_{-ν₂}(SX) |X|^{ν₁} dX
-  = |S|^{ν₂} |T + S|^{-(ν₁+ν₂+(m+1)/2)} / A_{ν₁+ν₂}(0)`. -/
-@[dlmf 35.5.E7]
-theorem hasIntegralOn_matrixBesselA_mul_matrixBesselB {m : ℕ} {ν₁ ν₂ : ℂ} (hν : -1 < (ν₁ + ν₂).re)
+  = |S|^{ν₂} |T + S|^{-(ν₁+ν₂+(m+1)/2)} / A_{ν₁+ν₂}(0)`.
+
+DLMF states only `ℜ(ν₁ + ν₂) > -1`. The condition `ℜ ν₁ > -1` is missing there: when
+`ℜ ν₂ > 0` the integrand behaves like `A_{ν₁}(0) B_{-ν₂}(0) |X|^{ν₁}` near `X = 0`, which is
+not integrable for `ℜ ν₁ ≤ -1` (for `m = 1`, `ν₁ = -3/2`, `ν₂ = 2` it is of order `x^{-3/2}`). -/
+@[dlmf 35.5.E7 "condition ℜ ν₁ > -1 added; DLMF omits it"]
+theorem hasIntegralOn_matrixBesselA_mul_matrixBesselB {m : ℕ} {ν₁ ν₂ : ℂ} (hν₁ : -1 < ν₁.re)
+    (hν : -1 < (ν₁ + ν₂).re)
     {S T : Matrix (Fin m) (Fin m) ℝ} (hS : S.PosDef) (hT : T.PosDef) :
     HasIntegralOn (posDefCone m)
       (fun X => matrixBesselA ν₁ (CFC.sqrt X * T * CFC.sqrt X) *

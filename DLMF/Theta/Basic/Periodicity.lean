@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.Basic.Series
+public import DLMF.Theta.Basic.Definitions
+import DLMF.Theta.Basic.Series
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Theta functions: lattice quasi-periodicity and half-period translations (DLMF §20.2(ii)–(iii))

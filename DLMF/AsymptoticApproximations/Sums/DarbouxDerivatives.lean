@@ -6,8 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Sums.Basic
-public import DLMF.AlgebraicAnalytic.Complex.Functions
-public import DLMFMathlib.Analysis.Complex.CircleLaurent
+import DLMFMathlib.Analysis.Complex.CircleLaurent
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Laurent coefficient differentiation for Darboux's method

@@ -5,14 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Polylog.Dilog
-public import DLMF.Confluent.Relations
 public import DLMF.Core.Basic
-public import DLMF.IncompleteGamma.FractionTools
-public import DLMF.Elementary.OddContinuedFraction
-public import DLMF.Elementary.LogarithmContinuedFraction
-public import DLMF.Elementary.LogarithmContraction
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMF.IncompleteGamma.FractionTools
+import DLMF.Elementary.OddContinuedFraction
+import DLMF.Elementary.LogarithmContinuedFraction
+import DLMF.Elementary.LogarithmContraction
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMF.Polylog.Basic.Dilog
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # Continued fractions and integrals of logarithms and exponentials
@@ -265,6 +265,10 @@ exponential sum of DLMF 8.4.11). -/
   dlmf 4.9.E5, dlmf 8.4.E11]
 def expPartialSum (n : ℕ) (z : ℂ) : ℂ := ∑ k ∈ range (n + 1), z ^ k / k.factorial
 
+/-- The defining equation of `expPartialSum`. -/
+theorem expPartialSum_def (n : ℕ) (z : ℂ) :
+    expPartialSum n z = ∑ k ∈ range (n + 1), z ^ k / k.factorial := rfl
+
 /-- The full n-parameter remainder fraction for every complex argument. -/
 @[dlmf 4.9.E4]
 theorem exp_remainder_continuedFraction (n : ℕ) (hn : 1 ≤ n) (z : ℂ) :
@@ -337,8 +341,8 @@ theorem log_mul_primitive {z : ℂ} (hz : z ∈ Complex.slitPlane) :
   convert ((hasDerivAt_id z).mul (Complex.hasDerivAt_log hz)).sub (hasDerivAt_id z) using 1
   · ext w
     simp only [Pi.sub_apply, Pi.mul_apply, id_eq]
-  · simp only [id_eq, mul_one]
-    field_simp <;> ring
+  · simp only [id_eq]
+    field_simp; ring
 
 /-- The power-logarithm antiderivative with all complex exponents except minus one. -/
 @[dlmf 4.10.E3]

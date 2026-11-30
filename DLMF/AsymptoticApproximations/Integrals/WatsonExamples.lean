@@ -5,8 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Integrals.Watson
-public import DLMFMathlib.Analysis.Asymptotics.ElementaryPowerSeries
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import DLMFMathlib.Analysis.Asymptotics.ElementaryPowerSeries
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Asymptotics.WatsonSector
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Elementary Watson expansions

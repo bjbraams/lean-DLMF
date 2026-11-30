@@ -6,6 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.BernoulliEuler.Zeros.RealZeros
+import DLMF.BernoulliEuler.Asymptotics
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Limits of Bernoulli zeros from uniform convergence
@@ -214,23 +219,14 @@ private lemma mul_apply_bounds_near_simple_zero {g g' : ℝ → ℝ}
     rw [h']
     nlinarith
 
-/-- Zeros of a uniformly convergent sequence of polynomials: if `c_k P_k → g` and
-`c_k P_k' → g'` uniformly on bounded subsets of `[1/2, ∞)`, and the zeros of `g` in `[1/2, ∞)`
-are the simple zeros `z₁ < z₂ < ⋯`, then the `j`-th zero of `P_k` in `[1/2, ∞)` tends to `z_j`.
-(If `z₁ = 1/2` we require `P_k(1/2) = 0`.) -/
-private lemma tendsto_realZerosGE_getD (P : ℕ → ℝ[X]) (c : ℕ → ℝ) (hc : ∀ k, c k ≠ 0)
-    (g g' : ℝ → ℝ) (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
-    (z : ℕ → ℝ) (hz : StrictMono z) (hz1 : 1 / 2 ≤ z 1)
-    (hzero : ∀ x, 1 / 2 ≤ x → g x = 0 → ∃ i, 1 ≤ i ∧ x = z i)
-    (hgz : ∀ i, 1 ≤ i → g (z i) = 0) (hg'z : ∀ i, 1 ≤ i → g' (z i) ≠ 0)
-    (hhalf : z 1 = 1 / 2 → ∀ k, (P k).eval (1 / 2) = 0)
-    (hconv : ∀ M ε : ℝ, 0 < ε → ∀ᶠ k in atTop, ∀ x, 1 / 2 ≤ x → x ≤ M →
-      |c k * (P k).eval x - g x| < ε ∧ |c k * (P k).derivative.eval x - g' x| < ε)
-    {j : ℕ} (hj : 1 ≤ j) :
-    Tendsto (fun k => (realZerosGE (P k)).getD (j - 1) 0) atTop (𝓝 (z j)) := by
-  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  have hgcont : Continuous g := continuous_iff_continuousAt.mpr fun t => (hg t).continuousAt
-  -- choice of the radius `r`
+/-- A radius `r` separating the first `j + 1` simple zeros of `g`, smaller than `ε / 2` and `1`,
+on whose neighbourhoods `g'` stays within a quarter of its value at the zero. -/
+private lemma exists_zero_separating_radius {g' : ℝ → ℝ} (hg' : Continuous g')
+    {z : ℕ → ℝ} (hz : StrictMono z) (hz1 : 1 / 2 ≤ z 1) (hg'z : ∀ i, 1 ≤ i → g' (z i) ≠ 0)
+    (j : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ r, 0 < r ∧ r < ε / 2 ∧ r < 1 ∧ (z 1 ≠ 1 / 2 → r < z 1 - 1 / 2) ∧
+      (∀ i ∈ Finset.Icc 1 j, 2 * r < z (i + 1) - z i) ∧
+      (∀ i ∈ Finset.Icc 1 j, ∀ x, |x - z i| ≤ r → |g' x - g' (z i)| < |g' (z i)| / 4) := by
   have hev : ∀ᶠ r in 𝓝[>] (0 : ℝ), r < ε / 2 ∧ r < 1 ∧ (z 1 ≠ 1 / 2 → r < z 1 - 1 / 2) ∧
       (∀ i ∈ Finset.Icc 1 j, 2 * r < z (i + 1) - z i) ∧
       (∀ i ∈ Finset.Icc 1 j, ∀ x, |x - z i| ≤ r → |g' x - g' (z i)| < |g' (z i)| / 4) := by
@@ -257,8 +253,146 @@ private lemma tendsto_realZerosGE_getD (P : ℕ → ℝ[X]) (c : ℕ → ℝ) (h
       simpa [Metric.mem_ball, Real.dist_eq] using this
     filter_upwards [hlt (ε / 2) (by linarith), hlt 1 one_pos, e3, e4, e5] with r h1 h2 h3 h4 h5
     exact ⟨h1, h2, h3, h4, h5⟩
-  obtain ⟨r, ⟨hrε, hr1, hrz1, hgap, hg'r⟩, hr0⟩ := (hev.and self_mem_nhdsWithin).exists
-  have hr0 : (0 : ℝ) < r := hr0
+  obtain ⟨r, h, hr0⟩ := (hev.and self_mem_nhdsWithin).exists
+  exact ⟨r, hr0, h⟩
+
+/-- Near a simple zero `w` of `g`, a polynomial `p` with `c p` and `c p'` uniformly close to
+`g` and `g'` has exactly one root (with multiplicity) in `[max (1/2) (w - r), w + r)`. -/
+private lemma card_roots_filter_near_simple_zero {p : ℝ[X]} {c : ℝ} (hc : c ≠ 0)
+    {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g' x) x) {w r M : ℝ} (hr0 : 0 < r)
+    (hgw : g w = 0) (hs : 0 < |g' w|)
+    (hg'r : ∀ x, |x - w| ≤ r → |g' x - g' w| < |g' w| / 4) (hwM : w + r ≤ M)
+    (hbd : ∀ x, 1 / 2 ≤ x → x ≤ M →
+      |c * p.eval x - g x| < min (r * |g' w| / 2) (|g' w| / 4) ∧
+        |c * p.derivative.eval x - g' x| < min (r * |g' w| / 2) (|g' w| / 4))
+    (hstart : 1 / 2 ≤ w - r ∨ (w = 1 / 2 ∧ p.eval (1 / 2) = 0)) :
+    Multiset.card (p.roots.filter (fun x => 1 / 2 ≤ x ∧ w - r ≤ x ∧ x < w + r)) = 1 := by
+  set s := g' w
+  set F : ℝ → ℝ := fun x => c * p.eval x
+  set F' : ℝ → ℝ := fun x => c * p.derivative.eval x
+  have hF : ∀ x, HasDerivAt F (F' x) x := fun x => (p.hasDerivAt x).const_mul c
+  have hFc : Continuous F := continuous_iff_continuousAt.mpr fun t => (hF t).continuousAt
+  have hPF : ∀ x, p.eval x = 0 ↔ F x = 0 := fun x => by
+    simp only [F, mul_eq_zero, hc, false_or]
+  have hF'ne : ∀ x, 1 / 2 ≤ x → |x - w| ≤ r → F' x ≠ 0 := by
+    intro x hx1 hx2 h0
+    have h1 := (hbd x hx1 (by rw [abs_le] at hx2; linarith)).2
+    have h2 := hg'r x hx2
+    have hm := min_le_right (r * |s| / 2) (|s| / 4)
+    change |F' x - g' x| < _ at h1
+    rw [h0, zero_sub, abs_neg] at h1
+    have : |s| ≤ |g' x| + |g' x - s| := by
+      calc |s| = |g' x - (g' x - s)| := by ring_nf
+        _ ≤ |g' x| + |g' x - s| := abs_sub _ _
+    linarith
+  obtain ⟨ζ, hζ1, hζ2, hζ3, hζ0⟩ : ∃ ζ, 1 / 2 ≤ ζ ∧ w - r ≤ ζ ∧ ζ < w + r ∧ F ζ = 0 := by
+    rcases hstart with hzr | ⟨hzi, hhalf⟩
+    · obtain ⟨hp, hm⟩ := mul_apply_bounds_near_simple_zero hg hr0 hgw hg'r
+      have hb1 := (hbd (w + r) (by linarith) hwM).1
+      have hb2 := (hbd (w - r) hzr (by linarith)).1
+      have hmin := min_le_left (r * |s| / 2) (|s| / 4)
+      change |F (w + r) - g (w + r)| < _ at hb1
+      change |F (w - r) - g (w - r)| < _ at hb2
+      have e1 : |s * (F (w + r) - g (w + r))| < r * s ^ 2 / 2 := by
+        rw [abs_mul, ← sq_abs s]
+        nlinarith
+      have e2 : |s * (F (w - r) - g (w - r))| < r * s ^ 2 / 2 := by
+        rw [abs_mul, ← sq_abs s]
+        nlinarith
+      have f1 : 0 < s * F (w + r) := by
+        have := (abs_lt.mp e1).1; nlinarith
+      have f2 : s * F (w - r) < 0 := by
+        have := (abs_lt.mp e2).2; nlinarith
+      have hprod : F (w - r) * F (w + r) < 0 := by
+        have : (s * F (w - r)) * (s * F (w + r)) < 0 := mul_neg_of_neg_of_pos f2 f1
+        nlinarith [sq_nonneg s, sq_pos_of_pos hs, sq_abs s]
+      obtain ⟨ζ, hζ, hζ0⟩ := exists_Ioo_eq_zero_of_mul_neg hFc (by linarith) hprod
+      exact ⟨ζ, by linarith [hζ.1], hζ.1.le, hζ.2, hζ0⟩
+    · exact ⟨1 / 2, le_rfl, by linarith, by linarith, (hPF _).mp hhalf⟩
+  have hP0 : p ≠ 0 := fun h0 => hF'ne ζ hζ1 (by rw [abs_le]; constructor <;> linarith)
+    (by simp only [F', h0, derivative_zero, eval_zero, mul_zero])
+  have hIcc : ∀ x, 1 / 2 ≤ x → w - r ≤ x → x < w + r →
+      x ∈ Set.Icc (max (1 / 2) (w - r)) (w + r) := fun x h1 h2 h3 =>
+    ⟨max_le h1 h2, h3.le⟩
+  refine card_filter_roots_eq_one hP0 ⟨hζ1, hζ2, hζ3⟩ ((hPF ζ).mpr hζ0) ?_ ?_
+  · intro hd
+    exact hF'ne ζ hζ1 (by rw [abs_le]; constructor <;> linarith)
+      (by simp only [F', hd, mul_zero])
+  · rintro x ⟨hx1, hx2, hx3⟩ hx0
+    refine eq_of_zero_of_deriv_ne_zero hF (fun y hy => hF'ne y (le_of_max_le_left hy.1)
+      (by rw [abs_le]; constructor <;> linarith [le_of_max_le_right hy.1, hy.2]))
+      (hIcc x hx1 hx2 hx3) (hIcc ζ hζ1 hζ2 hζ3) ((hPF x).mp hx0) hζ0
+
+/-- If `p` has exactly one root near each of `z 1, …, z j` and none elsewhere in
+`[1/2, z j + r]`, then its `j`-th root in `[1/2, ∞)` lies in `[z j - r, z j + r)`. -/
+private lemma getD_realZerosGE_near_of_counts {p : ℝ[X]} {z : ℕ → ℝ} (hz : StrictMono z)
+    {j : ℕ} (hj : 1 ≤ j) {r : ℝ} (hr0 : 0 < r)
+    (hgap : ∀ i ∈ Finset.Icc 1 j, 2 * r < z (i + 1) - z i)
+    (hnoK : ∀ x, 1 / 2 ≤ x → x ≤ z j + r → (∀ i ∈ Finset.Icc 1 j, r ≤ |x - z i|) →
+      p.eval x ≠ 0)
+    (hone : ∀ i ∈ Finset.Icc 1 j, Multiset.card (p.roots.filter
+      (fun x => 1 / 2 ≤ x ∧ z i - r ≤ x ∧ x < z i + r)) = 1) :
+    z j - r ≤ (realZerosGE p).getD (j - 1) 0 ∧ (realZerosGE p).getD (j - 1) 0 < z j + r := by
+  have hzle : ∀ {a b}, a ≤ b → z a ≤ z b := fun h => hz.monotone h
+  have hzj : ∀ i ∈ Finset.Icc 1 j, z i ≤ z j := fun i hi => hzle (Finset.mem_Icc.mp hi).2
+  have hC0 : realZeroCountBelow p (z 1 - r) = 0 := by
+    refine card_filter_roots_eq_zero fun x ⟨hx1, hx2⟩ => hnoK x hx1 ?_ ?_
+    · linarith [hzj 1 (Finset.mem_Icc.mpr ⟨le_rfl, hj⟩)]
+    · intro l hl
+      have := hzle (Finset.mem_Icc.mp hl).1
+      rw [abs_sub_comm, abs_of_pos (by linarith)]; linarith
+  have hCgap : ∀ i, 1 ≤ i → i < j →
+      realZeroCountBelow p (z (i + 1) - r) = realZeroCountBelow p (z i + r) := by
+    intro i hi hij
+    have hg1 := hgap i (Finset.mem_Icc.mpr ⟨hi, hij.le⟩)
+    rw [realZeroCountBelow_eq_add (show z i + r ≤ z (i + 1) - r by linarith)]
+    have h0 : ∀ x, (1 / 2 ≤ x ∧ z i + r ≤ x ∧ x < z (i + 1) - r) → p.eval x ≠ 0 := by
+      rintro x ⟨hx1, hx2, hx3⟩
+      refine hnoK x hx1 ?_ ?_
+      · linarith [hzj (i + 1) (Finset.mem_Icc.mpr ⟨by omega, hij⟩)]
+      · intro l hl
+        rcases Nat.lt_or_ge i l with h | h
+        · have := hzle (show i + 1 ≤ l by omega)
+          rw [abs_sub_comm, abs_of_pos (by linarith)]; linarith
+        · have := hzle h
+          rw [abs_of_nonneg (by linarith)]; linarith
+    rw [card_filter_roots_eq_zero h0, add_zero]
+  have hCstep : ∀ i ∈ Finset.Icc 1 j,
+      realZeroCountBelow p (z i + r) = realZeroCountBelow p (z i - r) + 1 := by
+    intro i hi
+    rw [realZeroCountBelow_eq_add (show z i - r ≤ z i + r by linarith), hone i hi]
+  have hind : ∀ i, 1 ≤ i → i ≤ j → realZeroCountBelow p (z i - r) = i - 1 ∧
+      realZeroCountBelow p (z i + r) = i := by
+    intro i hi hij
+    induction i, hi using Nat.le_induction with
+    | base =>
+      exact ⟨hC0, by rw [hCstep 1 (Finset.mem_Icc.mpr ⟨le_rfl, hj⟩), hC0]⟩
+    | succ i hi ih =>
+      obtain ⟨_, h2⟩ := ih (by omega)
+      have h3 := hCgap i hi (by omega)
+      refine ⟨by rw [h3, h2]; omega, ?_⟩
+      rw [hCstep (i + 1) (Finset.mem_Icc.mpr ⟨by omega, hij⟩), h3, h2]
+  obtain ⟨hA, hB⟩ := hind j hj le_rfl
+  exact getD_realZerosGE_mem_Ico_of_count hj hA hB
+
+/-- Zeros of a uniformly convergent sequence of polynomials: if `c_k P_k → g` and
+`c_k P_k' → g'` uniformly on bounded subsets of `[1/2, ∞)`, and the zeros of `g` in `[1/2, ∞)`
+are the simple zeros `z₁ < z₂ < ⋯`, then the `j`-th zero of `P_k` in `[1/2, ∞)` tends to `z_j`.
+(If `z₁ = 1/2` we require `P_k(1/2) = 0`.) -/
+private lemma tendsto_realZerosGE_getD (P : ℕ → ℝ[X]) (c : ℕ → ℝ) (hc : ∀ k, c k ≠ 0)
+    (g g' : ℝ → ℝ) (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
+    (z : ℕ → ℝ) (hz : StrictMono z) (hz1 : 1 / 2 ≤ z 1)
+    (hzero : ∀ x, 1 / 2 ≤ x → g x = 0 → ∃ i, 1 ≤ i ∧ x = z i)
+    (hgz : ∀ i, 1 ≤ i → g (z i) = 0) (hg'z : ∀ i, 1 ≤ i → g' (z i) ≠ 0)
+    (hhalf : z 1 = 1 / 2 → ∀ k, (P k).eval (1 / 2) = 0)
+    (hconv : ∀ M ε : ℝ, 0 < ε → ∀ᶠ k in atTop, ∀ x, 1 / 2 ≤ x → x ≤ M →
+      |c k * (P k).eval x - g x| < ε ∧ |c k * (P k).derivative.eval x - g' x| < ε)
+    {j : ℕ} (hj : 1 ≤ j) :
+    Tendsto (fun k => (realZerosGE (P k)).getD (j - 1) 0) atTop (𝓝 (z j)) := by
+  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
+  have hgcont : Continuous g := continuous_iff_continuousAt.mpr fun t => (hg t).continuousAt
+  obtain ⟨r, hr0, hrε, hr1, hrz1, hgap, hg'r⟩ :=
+    exists_zero_separating_radius hg' hz hz1 hg'z j hε
   have hzle : ∀ {a b}, a ≤ b → z a ≤ z b := fun h => hz.monotone h
   have hzj : ∀ i ∈ Finset.Icc 1 j, z i ≤ z j := fun i hi => hzle (Finset.mem_Icc.mp hi).2
   -- the compact set where `g` has no zeros
@@ -288,128 +422,33 @@ private lemma tendsto_realZerosGE_getD (P : ℕ → ℝ[X]) (c : ℕ → ℝ) (h
         |c k * (P k).derivative.eval x - g' x| < min (r * |s i| / 2) (|s i| / 4) := fun i hi =>
     hconv _ _ (lt_min (by have := hs0 i hi; positivity) (by have := hs0 i hi; positivity))
   filter_upwards [hconv (z j + 1) η0 hη0, (eventually_all_finset _).mpr hk2] with k hk1 hk2
-  set F : ℝ → ℝ := fun x => c k * (P k).eval x
-  set F' : ℝ → ℝ := fun x => c k * (P k).derivative.eval x
-  have hF : ∀ x, HasDerivAt F (F' x) x := fun x => ((P k).hasDerivAt x).const_mul (c k)
-  have hFc : Continuous F := continuous_iff_continuousAt.mpr fun t => (hF t).continuousAt
-  have hPF : ∀ x, (P k).eval x = 0 ↔ F x = 0 := fun x => by
-    simp only [F, mul_eq_zero, hc k, false_or]
   have hnoK : ∀ x ∈ Kc, (P k).eval x ≠ 0 := by
     intro x hx h0
     have := (hk1 x hx.1.1 (by linarith [hx.1.2])).1
     rw [show c k * (P k).eval x = 0 by rw [h0, mul_zero], zero_sub, abs_neg] at this
     linarith [hη0K x hx]
-  -- one simple root near each `z i`
   have hone : ∀ i ∈ Finset.Icc 1 j, Multiset.card ((P k).roots.filter
       (fun x => 1 / 2 ≤ x ∧ z i - r ≤ x ∧ x < z i + r)) = 1 := by
     intro i hi
     have hi1 := (Finset.mem_Icc.mp hi).1
-    have hbd := hk2 i hi
-    have hF'ne : ∀ x, 1 / 2 ≤ x → |x - z i| ≤ r → F' x ≠ 0 := by
-      intro x hx1 hx2 h0
-      have h1 := (hbd x hx1 (by
-        have := hzj i hi; rw [abs_le] at hx2; linarith)).2
-      have h2 := hg'r i hi x hx2
-      have hm := min_le_right (r * |s i| / 2) (|s i| / 4)
-      change |F' x - g' x| < _ at h1
-      rw [h0, zero_sub, abs_neg] at h1
-      have : |s i| ≤ |g' x| + |g' x - s i| := by
-        calc |s i| = |g' x - (g' x - s i)| := by ring_nf
-          _ ≤ |g' x| + |g' x - s i| := abs_sub _ _
-      have h2' : |g' x - s i| < |s i| / 4 := h2
-      linarith [hs0 i hi]
-    obtain ⟨ζ, hζ1, hζ2, hζ3, hζ0⟩ : ∃ ζ, 1 / 2 ≤ ζ ∧ z i - r ≤ ζ ∧ ζ < z i + r ∧ F ζ = 0 := by
-      by_cases hzi : z i = 1 / 2
-      · have hi1' : i = 1 := by
-          by_contra hne
-          have : z 1 < z i := hz (by omega)
-          linarith
-        subst hi1'
-        refine ⟨1 / 2, le_rfl, by linarith, by linarith, (hPF _).mp (hhalf hzi k)⟩
-      · have hzr : 1 / 2 ≤ z i - r := by
-          rcases Nat.lt_or_ge i 2 with h | h
-          · have : i = 1 := by omega
-            subst this; linarith [hrz1 hzi]
-          · have h12 := hgap 1 (Finset.mem_Icc.mpr ⟨le_rfl, hj⟩)
-            have : z 2 ≤ z i := hzle h
-            linarith
-        obtain ⟨hp, hm⟩ := mul_apply_bounds_near_simple_zero hg hr0 (hgz i hi1) (hg'r i hi)
-        have hb1 := (hbd (z i + r) (by linarith) (by linarith [hzj i hi])).1
-        have hb2 := (hbd (z i - r) hzr (by linarith [hzj i hi])).1
-        have hmin := min_le_left (r * |s i| / 2) (|s i| / 4)
-        have hsi := hs0 i hi
-        change |F (z i + r) - g (z i + r)| < _ at hb1
-        change |F (z i - r) - g (z i - r)| < _ at hb2
-        have e1 : |s i * (F (z i + r) - g (z i + r))| < r * s i ^ 2 / 2 := by
-          rw [abs_mul, ← sq_abs (s i)]
-          nlinarith
-        have e2 : |s i * (F (z i - r) - g (z i - r))| < r * s i ^ 2 / 2 := by
-          rw [abs_mul, ← sq_abs (s i)]
-          nlinarith
-        have f1 : 0 < s i * F (z i + r) := by
-          have := (abs_lt.mp e1).1; nlinarith
-        have f2 : s i * F (z i - r) < 0 := by
-          have := (abs_lt.mp e2).2; nlinarith
-        have hprod : F (z i - r) * F (z i + r) < 0 := by
-          have : (s i * F (z i - r)) * (s i * F (z i + r)) < 0 := mul_neg_of_neg_of_pos f2 f1
-          nlinarith [sq_nonneg (s i), sq_pos_of_pos hsi, sq_abs (s i)]
-        obtain ⟨ζ, hζ, hζ0⟩ := exists_Ioo_eq_zero_of_mul_neg hFc (by linarith) hprod
-        exact ⟨ζ, by linarith [hζ.1], hζ.1.le, hζ.2, hζ0⟩
-    have hP0 : P k ≠ 0 := fun h0 => hF'ne ζ hζ1 (by rw [abs_le]; constructor <;> linarith)
-      (by simp only [F', h0, derivative_zero, eval_zero, mul_zero])
-    have hIcc : ∀ x, 1 / 2 ≤ x → z i - r ≤ x → x < z i + r →
-        x ∈ Set.Icc (max (1 / 2) (z i - r)) (z i + r) := fun x h1 h2 h3 =>
-      ⟨max_le h1 h2, h3.le⟩
-    refine card_filter_roots_eq_one hP0 ⟨hζ1, hζ2, hζ3⟩ ((hPF ζ).mpr hζ0) ?_ ?_
-    · intro hd
-      exact hF'ne ζ hζ1 (by rw [abs_le]; constructor <;> linarith)
-        (by simp only [F', hd, mul_zero])
-    · rintro x ⟨hx1, hx2, hx3⟩ hx0
-      refine eq_of_zero_of_deriv_ne_zero hF (fun y hy => hF'ne y (le_of_max_le_left hy.1)
-        (by rw [abs_le]; constructor <;> linarith [le_of_max_le_right hy.1, hy.2]))
-        (hIcc x hx1 hx2 hx3) (hIcc ζ hζ1 hζ2 hζ3) ((hPF x).mp hx0) hζ0
-  -- counting
-  have hC0 : realZeroCountBelow (P k) (z 1 - r) = 0 := by
-    refine card_filter_roots_eq_zero fun x ⟨hx1, hx2⟩ => hnoK x ⟨⟨hx1, ?_⟩, ?_⟩
-    · linarith [hzj 1 (Finset.mem_Icc.mpr ⟨le_rfl, hj⟩)]
-    · refine Set.mem_iInter₂.mpr fun l hl => ?_
-      have := hzle (Finset.mem_Icc.mp hl).1
-      show r ≤ |x - z l|
-      rw [abs_sub_comm, abs_of_pos (by linarith)]; linarith
-  have hCgap : ∀ i, 1 ≤ i → i < j →
-      realZeroCountBelow (P k) (z (i + 1) - r) = realZeroCountBelow (P k) (z i + r) := by
-    intro i hi hij
-    have hg1 := hgap i (Finset.mem_Icc.mpr ⟨hi, hij.le⟩)
-    rw [realZeroCountBelow_eq_add (show z i + r ≤ z (i + 1) - r by linarith)]
-    have h0 : ∀ x, (1 / 2 ≤ x ∧ z i + r ≤ x ∧ x < z (i + 1) - r) → (P k).eval x ≠ 0 := by
-      rintro x ⟨hx1, hx2, hx3⟩
-      refine hnoK x ⟨⟨hx1, ?_⟩, ?_⟩
-      · linarith [hzj (i + 1) (Finset.mem_Icc.mpr ⟨by omega, hij⟩)]
-      · refine Set.mem_iInter₂.mpr fun l hl => ?_
-        show r ≤ |x - z l|
-        rcases Nat.lt_or_ge i l with h | h
-        · have := hzle (show i + 1 ≤ l by omega)
-          rw [abs_sub_comm, abs_of_pos (by linarith)]; linarith
-        · have := hzle h
-          rw [abs_of_nonneg (by linarith)]; linarith
-    rw [card_filter_roots_eq_zero h0, add_zero]
-  have hCstep : ∀ i ∈ Finset.Icc 1 j,
-      realZeroCountBelow (P k) (z i + r) = realZeroCountBelow (P k) (z i - r) + 1 := by
-    intro i hi
-    rw [realZeroCountBelow_eq_add (show z i - r ≤ z i + r by linarith), hone i hi]
-  have hind : ∀ i, 1 ≤ i → i ≤ j → realZeroCountBelow (P k) (z i - r) = i - 1 ∧
-      realZeroCountBelow (P k) (z i + r) = i := by
-    intro i hi hij
-    induction i, hi using Nat.le_induction with
-    | base =>
-      exact ⟨hC0, by rw [hCstep 1 (Finset.mem_Icc.mpr ⟨le_rfl, hj⟩), hC0]⟩
-    | succ i hi ih =>
-      obtain ⟨_, h2⟩ := ih (by omega)
-      have h3 := hCgap i hi (by omega)
-      refine ⟨by rw [h3, h2]; omega, ?_⟩
-      rw [hCstep (i + 1) (Finset.mem_Icc.mpr ⟨by omega, hij⟩), h3, h2]
-  obtain ⟨hA, hB⟩ := hind j hj le_rfl
-  obtain ⟨h1, h2⟩ := getD_realZerosGE_mem_Ico_of_count hj hA hB
+    refine card_roots_filter_near_simple_zero (hc k) hg hr0 (hgz i hi1) (hs0 i hi) (hg'r i hi)
+      (by linarith [hzj i hi]) (hk2 i hi) ?_
+    by_cases hzi : z i = 1 / 2
+    · have hi1' : i = 1 := by
+        by_contra hne
+        have : z 1 < z i := hz (by omega)
+        linarith
+      subst hi1'
+      exact Or.inr ⟨hzi, hhalf hzi k⟩
+    · left
+      rcases Nat.lt_or_ge i 2 with h | h
+      · have : i = 1 := by omega
+        subst this; linarith [hrz1 hzi]
+      · have h12 := hgap 1 (Finset.mem_Icc.mpr ⟨le_rfl, hj⟩)
+        have : z 2 ≤ z i := hzle h
+        linarith
+  obtain ⟨h1, h2⟩ := getD_realZerosGE_near_of_counts hz hj hr0 hgap
+    (fun x h1 h2 h3 => hnoK x ⟨⟨h1, h2⟩, Set.mem_iInter₂.mpr h3⟩) hone
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
 

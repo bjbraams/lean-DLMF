@@ -5,20 +5,30 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.SecondKind
+import DLMF.Bessel.Basic.WeberAndHankel
 public import DLMFMathlib.Analysis.ODE.Wronskian
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import DLMF.Bessel.Basic.Definitions
 
 import DLMFMathlib.Analysis.ODE.EulerEquation
-import Mathlib.Analysis.Complex.RealDeriv
+import DLMF.Bessel.Basic.Equation
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Spherical radial bases at positive and zero frequency
 
-Temme, *Special Functions* (1996), §10.2.2, pp. 261–263,
-synopsis TEM-10-03. The normalization here is `r^(-1/2) J_(l+1/2)(k r)`
-and its Y counterpart. Wronskians retain the radius factor required for
-applying the existing generic fundamental-pair theorem.
+Temme, *Special Functions* (1996), §10.2.2, pp. 261–263. The radial equation
+`r² R'' + 2r R' + (k²r² - l(l+1)) R = 0` of the separated Helmholtz equation in spherical
+coordinates has the fundamental pair `r^{-1/2} J_{l+1/2}(kr)`, `r^{-1/2} Y_{l+1/2}(kr)` for
+`k > 0`, and `r^l`, `r^{-l-1}` for `k = 0`. The Wronskians keep the radius factor, in the form
+needed by the fundamental-pair theorem of `DLMFMathlib.Analysis.ODE.Wronskian`.
+
+## Main results
+
+* `spherical_radial_bessel_pair`: smoothness, the radial equation and the Wronskian
+  `2/(π r²)` of the Bessel pair.
+* `spherical_radial_power_pair`: the same for the power pair, with Wronskian
+  `-(2l + 1)/r²`.
 -/
 
 public noncomputable section
@@ -110,8 +120,7 @@ private lemma radialBessel_equation {F : ℂ → ℂ}
   ring
 
 /-- The positive-frequency spherical radial Bessel pair is smooth, solves the
-separated equation and has Wronskian `2/(π r²)`, Temme §10.2.2,
-synopsis TEM-10-03. -/
+separated equation and has Wronskian `2/(π r²)`, Temme §10.2.2. -/
 theorem spherical_radial_bessel_pair (l : ℕ) {k : ℝ} (hk : 0 < k) :
     let f : ℝ → ℂ := fun r => (r : ℂ) ^ (-1 / 2 : ℂ) *
       Complex.besselJ (l + 1 / 2) (k * r)
@@ -180,7 +189,7 @@ theorem spherical_radial_bessel_pair (l : ℕ) {k : ℝ} (hk : 0 < k) :
         field_simp
 
 /-- At zero frequency the spherical radial basis consists of two powers,
-Temme §10.2.2, synopsis TEM-10-03. Its Wronskian is nonzero at every positive
+Temme §10.2.2. Its Wronskian is nonzero at every positive
 radius, including degree zero. -/
 theorem spherical_radial_power_pair (l : ℕ) :
     let f : ℝ → ℂ := fun r => (r : ℂ) ^ l

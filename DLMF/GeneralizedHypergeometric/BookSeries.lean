@@ -5,13 +5,24 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.AnalyticProperties
-public import DLMF.GeneralizedHypergeometric.Derivatives
-public import DLMF.Gamma.Polygamma
-
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+import DLMF.GeneralizedHypergeometric.AnalyticProperties
+import DLMF.GeneralizedHypergeometric.Convergence
 import DLMF.Hypergeometric.Basic.PochhammerDerivatives
 import DLMFMathlib.Analysis.SpecialFunctions.Complex.Arctan
+import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
+import DLMF.Hypergeometric.Basic.SpecialValues
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.GaussEquation
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Bounds
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Recognition and parameter differentiation of hypergeometric series
@@ -23,6 +34,27 @@ the unrestricted complex argument when the upper count is at most the lower coun
 The empty-parameter identity uses Mathlib's `Complex.regularizedHGFun_zero_zero`.
 Termwise differentiation uses a fixed positive-real upper majorant and reciprocal-Gamma
 tail bounds for lower parameters.
+
+## Main results
+
+* `generalizedHypergeometric_empty_empty`: The empty hypergeometric function is the exponential
+* `generalizedHypergeometric_singleton_empty`: The principal binomial hypergeometric function on the
+  full cut plane
+* `mul_regularizedGaussHypergeometric_one_one_two`: The continued Gauss logarithm identity on the
+  full cut plane
+* `arctan_eq_regularizedGaussHypergeometric`: The arctangent hypergeometric identity on the entire
+  real axis, using the principal continuation rather than the totalized Gauss series outside its
+  disk
+* `eq_generalizedHypergeometric_of_coefficient_recurrence`: Recognition by a rational
+  consecutive-coefficient ratio, with the original radius retained
+* `hasDerivAt_generalizedHypergeometric_upper_parameter`: The explicit upper-parameter derivative
+  series, locally valid on the open convergence region
+* `summable_generalizedHypergeometric_upper_parameter_derivative`: Absolute convergence of the
+  upper-parameter derivative series
+* `hasDerivAt_generalizedHypergeometric_lower_parameter`: The explicit lower-parameter derivative
+  series, with the opposite digamma difference
+* `summable_generalizedHypergeometric_lower_parameter_derivative`: Absolute convergence of the
+  lower-parameter derivative series
 -/
 
 public noncomputable section
@@ -33,14 +65,14 @@ open scoped Topology
 namespace DLMF.Hypergeometric
 
 /-- The empty hypergeometric function is the exponential.
-Duverney (3.5), synopsis DU-3.04. -/
+Duverney (3.5). -/
 theorem generalizedHypergeometric_empty_empty (z : ℂ) :
     generalizedHypergeometric 0 0 z = exp z := by
   simp [generalizedHypergeometric, regularizedGeneralizedHypergeometric, gammaProduct,
     Complex.regularizedHGFun_zero_zero]
 
 /-- The principal binomial hypergeometric function on the full cut plane.
-Duverney (3.7), synopsis DU-3.04. -/
+Duverney (3.7). -/
 theorem generalizedHypergeometric_singleton_empty (a : ℂ) {z : ℂ} (hz : z ∈ cutPlane) :
     generalizedHypergeometric {a} 0 z = (1 - z) ^ (-a) := by
   have hf := analyticOnNhd_regularizedGeneralizedHypergeometric
@@ -57,7 +89,7 @@ theorem generalizedHypergeometric_singleton_empty (a : ℂ) {z : ℂ} (hz : z �
     Multiset.prod_zero, one_mul] using he hz
 
 /-- The continued Gauss logarithm identity on the full cut plane.
-Duverney (3.19), synopsis DU-3.04. -/
+Duverney (3.19). -/
 theorem mul_regularizedGaussHypergeometric_one_one_two {z : ℂ} (hz : z ∈ cutPlane) :
     z * regularizedGaussHypergeometric 1 1 2 z = -log (1 - z) := by
   have hf : AnalyticOnNhd ℂ
@@ -82,7 +114,7 @@ theorem mul_regularizedGaussHypergeometric_one_one_two {z : ℂ} (hz : z ∈ cut
 
 /-- The arctangent hypergeometric identity on the entire real axis, using the principal
 continuation rather than the totalized Gauss series outside its disk.
-Duverney (4.12), synopsis DU-4.03. -/
+Duverney (4.12). -/
 theorem arctan_eq_regularizedGaussHypergeometric (x : ℝ) :
     (Real.arctan x : ℂ) = x * Gamma (3 / 2) *
       regularizedGaussHypergeometric 1 (1 / 2) (3 / 2) (-(x : ℂ) ^ 2) := by
@@ -119,7 +151,7 @@ theorem arctan_eq_regularizedGaussHypergeometric (x : ℝ) :
   field_simp [Gamma_ne_zero_of_re_pos (show 0 < (3 / 2 : ℂ).re by norm_num)]
 
 /-- Recognition by a rational consecutive-coefficient ratio, with the original radius
-retained. Duverney Theorem 3.3, equations (3.10)–(3.11), synopsis DU-3.03. -/
+retained. Duverney Theorem 3.3, equations (3.10)–(3.11). -/
 theorem eq_generalizedHypergeometric_of_coefficient_recurrence
     (a b : Multiset ℂ) (hb : LowerParametersRegular b) {A : ℂ} (hA : A ≠ 0)
     {c : ℕ → ℂ} {f : ℂ → ℂ} {R : ℝ} (hR : 0 < R)
@@ -179,7 +211,7 @@ theorem eq_generalizedHypergeometric_of_coefficient_recurrence
         (by simpa [Complex.norm_real, abs_of_pos hρ] using hρR)).summable.norm
       have hbnd := (ofScalars ℂ (generalizedHypergeometricCoeff a b)).le_radius_of_summable
         (r := ‖A * (ρ : ℂ)‖₊)
-        (by simpa only [ofScalars_norm, coe_nnnorm, norm_mul, norm_pow] using hs)
+        (by simpa only [ofScalars_norm, coe_nnNorm, norm_mul, norm_pow] using hs)
       rw [hr] at hbnd
       have hbnd' : ‖A * (ρ : ℂ)‖ ≤ 1 := by exact_mod_cast hbnd
       have hle : ‖A‖ * ρ ≤ 1 := by
@@ -266,7 +298,7 @@ private lemma hasDerivAt_and_summable_generalizedHypergeometric_upper_parameter
     (Metric.isOpen_ball.mem_nhds hαR)).hasDerivAt, hD.summable⟩
 
 /-- The explicit upper-parameter derivative series, locally valid on the open convergence
-region. Duverney Chapter 3, Exercise 3.5, synopsis DU-3.16. -/
+region. Duverney Chapter 3, Exercise 3.5. -/
 theorem hasDerivAt_generalizedHypergeometric_upper_parameter
     (a b : Multiset ℂ) (hb : LowerParametersRegular b) {α z : ℂ}
     (hα : ∀ n : ℕ, α ≠ -(n : ℂ)) (hcount : a.card ≤ b.card)
@@ -278,7 +310,7 @@ theorem hasDerivAt_generalizedHypergeometric_upper_parameter
     a b hb hα hcount hz).1
 
 /-- Absolute convergence of the upper-parameter derivative series.
-Duverney Chapter 3, Exercise 3.5, synopsis DU-3.16. -/
+Duverney Chapter 3, Exercise 3.5. -/
 theorem summable_generalizedHypergeometric_upper_parameter_derivative
     (a b : Multiset ℂ) (hb : LowerParametersRegular b) {α z : ℂ}
     (hα : ∀ n : ℕ, α ≠ -(n : ℂ)) (hcount : a.card ≤ b.card)
@@ -362,7 +394,7 @@ private lemma hasDerivAt_and_summable_generalizedHypergeometric_lower_parameter
     have hs := ((p.summable_norm_mul_pow hzradius).mul_left C)
     apply ((summable_nat_add_iff N).mpr hs).congr
     intro n
-    simp only [u, show ¬n + N < N by omega, ↓reduceIte, coe_nnnorm]
+    simp only [u, show ¬n + N < N by omega, ↓reduceIte, coe_nnNorm]
   have hbound (n : ℕ) (w : ℂ) (hw : w ∈ U) : ‖T n w‖ ≤ u n := by
     obtain ⟨hΓw, hRew, hVw, hWw, hFw⟩ := hU w hw
     by_cases hn : n < N
@@ -378,7 +410,7 @@ private lemma hasDerivAt_and_summable_generalizedHypergeometric_lower_parameter
       rw [show (1 : ℂ) - N + n = ((n - N : ℕ) : ℂ) + 1 by
         push_cast [Nat.cast_sub hnN]; ring]
       exact Gamma_nat_eq_factorial _
-    have hG := norm_recip_Gamma_add_nat_le
+    have hG := norm_inv_Gamma_add_nat_le_inv_factorial_mul_inv
       (c := w) (N := N) (by simp only [Complex.add_re, Complex.natCast_re] at hre0 ⊢; linarith)
       hm (hV w hVw).le hnN
     have hform : T n w = Gamma w * gammaProduct b *
@@ -433,7 +465,7 @@ private lemma hasDerivAt_and_summable_generalizedHypergeometric_lower_parameter
   exact hd.congr_of_eventuallyEq heq.symm
 
 /-- The explicit lower-parameter derivative series, with the opposite digamma difference.
-Duverney Chapter 3, Exercise 3.5, synopsis DU-3.16. -/
+Duverney Chapter 3, Exercise 3.5. -/
 theorem hasDerivAt_generalizedHypergeometric_lower_parameter
     (a b : Multiset ℂ) {β z : ℂ} (hb : LowerParametersRegular (β ::ₘ b))
     (hcount : a.card ≤ b.card + 2) (hz : a.card ≤ b.card + 1 ∨ ‖z‖ < 1) :
@@ -444,7 +476,7 @@ theorem hasDerivAt_generalizedHypergeometric_lower_parameter
     a b hb hcount hz).1
 
 /-- Absolute convergence of the lower-parameter derivative series.
-Duverney Chapter 3, Exercise 3.5, synopsis DU-3.16. -/
+Duverney Chapter 3, Exercise 3.5. -/
 theorem summable_generalizedHypergeometric_lower_parameter_derivative
     (a b : Multiset ℂ) {β z : ℂ} (hb : LowerParametersRegular (β ::ₘ b))
     (hcount : a.card ≤ b.card + 2) (hz : a.card ≤ b.card + 1 ∨ ‖z‖ < 1) :

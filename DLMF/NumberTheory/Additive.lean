@@ -6,16 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.NumberTheory.Basic.GeneratingFunctions
-public import DLMF.NumberTheory.ThetaSquareLambert
-public import DLMF.NumberTheory.ThetaFourthPowerLambert
-public import DLMFMathlib.Analysis.Complex.ScalarSeries
-public import DLMFMathlib.RingTheory.PowerSeriesEvaluation
-public import Mathlib.CategoryTheory.Category.Init
-public import Mathlib.Combinatorics.Matroid.Init
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.ModularForms.JacobiTheta.OneVariable
-public import Mathlib.NumberTheory.SumFourSquares
+import DLMF.NumberTheory.ThetaSquareLambert
+import DLMF.NumberTheory.ThetaFourthPowerLambert
+import DLMFMathlib.Analysis.Complex.ScalarSeries
+import DLMFMathlib.RingTheory.PowerSeriesEvaluation
+import Mathlib.NumberTheory.SumFourSquares
 
 /-!
 # Functions of additive number theory (DLMF §27.13)
@@ -162,6 +157,22 @@ theorem waringSmallG_values :
 @[dlmf 27.13.E2]
 theorem waringSmallG_ge (k : ℕ) (hk : 2 ≤ k) : 2 ^ k + 3 ^ k / 2 ^ k - 2 ≤ waringSmallG k := by
   sorry
+
+/-- DLMF 27.13.2 for every `k`: `g(k) ≥ 2^k + ⌊3^k/2^k⌋ - 2`. This is stronger than DLMF,
+which assumes `k ≥ 2`: at `k = 0` the left side is `0`, and at `k = 1` it is `1 = g(1)`. -/
+@[dlmf 27.13.E2 "stronger than DLMF: all k, DLMF assumes k ≥ 2"]
+theorem waringSmallG_ge' (k : ℕ) : 2 ^ k + 3 ^ k / 2 ^ k - 2 ≤ waringSmallG k := by
+  rcases Nat.lt_or_ge k 2 with hk | hk
+  · interval_cases k
+    · simp
+    · have hne : {m | IsWaringNumber 1 m}.Nonempty := ⟨1, fun n _ ↦ ⟨fun _ ↦ n, by simp⟩⟩
+      have hmem : IsWaringNumber 1 (waringSmallG 1) := Nat.sInf_mem hne
+      norm_num
+      rw [Nat.one_le_iff_ne_zero]
+      intro h0
+      obtain ⟨x, hx⟩ := (h0 ▸ hmem : IsWaringNumber 1 0) 1 le_rfl
+      simp at hx
+  · exact waringSmallG_ge k hk
 
 /-- §27.13(iii) after 27.13.2: equality holds in 27.13.2 for `4 ≤ k ≤ 200000`. -/
 @[dlmf 27.13.E2]

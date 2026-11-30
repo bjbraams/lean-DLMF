@@ -5,7 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Struve.Representations.BarnesAndSonine
+public import DLMF.Struve.Basic.Functions
+public import DLMF.Core.Basic
+import DLMF.Struve.Representations.BarnesAndSonine
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Integral.Improper
+import DLMF.Struve.Properties
+import DLMF.Struve.Poisson
+import DLMF.Struve.SeriesAndEquations
+import DLMF.Bessel.Asymptotics
+import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Mellin transforms of Struve functions
@@ -552,7 +562,7 @@ theorem MellinTransform.integral_by_parts {μ : ℂ} (hμ0 : -1 < μ.re) (ν : �
     have ht0 : 0 < t := ht.1
     have htc : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht0.ne'
     have hs : (t : ℂ) ∈ slitPlane := ofReal_mem_slitPlane.mpr ht0
-    have hφ := (struveH_weighted_deriv_27 (ν + 1) hs).comp_ofReal
+    have hφ := (hasDerivAt_cpow_mul_struveH (ν + 1) hs).comp_ofReal
     simp only [one_mul, add_sub_cancel_right] at hφ
     have hψ : HasDerivAt (fun x : ℝ => (x : ℂ) ^ (μ - 2 * ν - 2))
         ((μ - 2 * ν - 2) * (t : ℂ) ^ (μ - 2 * ν - 2 - 1)) t := by
@@ -657,7 +667,7 @@ theorem MellinTransform.tendsto {μ ν : ℂ} (hμ0 : -1 < μ.re) (hμ1 : μ.re 
 (π*ν/2)/sin (π*ν/2))`. -/
 @[dlmf 11.7.E9]
 theorem struveH_integral_plain {ν : ℂ} (h0 : -2 < ν.re) (h1 : ν.re < 0) :
-    HasIntegralAtTop (fun t : ℝ => struveH ν t) 0 (-cos (π*ν/2)/sin (π*ν/2)) := by
+    HasIntegralAtTop (fun t : ℝ => struveH ν t) 0 (-cos (π * ν / 2) / sin (π * ν / 2)) := by
   have h := MellinTransform.tendsto (μ := ν + 1) (ν := ν) (by simp; linarith) (by simp; linarith)
     (by simp; linarith)
   have he : ∀ t : ℝ, (t : ℂ) ^ (ν + 1 - ν - 1) * struveH ν t = struveH ν t := fun t => by
@@ -696,7 +706,7 @@ theorem struveH_integral_plain {ν : ℂ} (h0 : -2 < ν.re) (h1 : ν.re < 0) :
 /-- Horizontal-ray integral representation: `HasIntegralAtTop (fun t : ℝ => (t:ℂ)^(-ν-1)*struveH ν
 t) 0 (π/(2^(ν+1)*Gamma (ν+1)))`. -/
 @[dlmf 11.7.E10]
-theorem struveH_integral_mellin_zero {ν : ℂ} (hν : -3/2 < ν.re) :
+theorem struveH_integral_mellin_zero {ν : ℂ} (hν : -3 / 2 < ν.re) :
     HasIntegralAtTop (fun t : ℝ => (t:ℂ)^(-ν-1)*struveH ν t) 0 (π/(2^(ν+1)*Gamma (ν+1))) := by
   have h := MellinTransform.tendsto (μ := 0) (ν := ν) (by norm_num) (by norm_num)
       (by simp; linarith)
@@ -709,9 +719,9 @@ theorem struveH_integral_mellin_zero {ν : ℂ} (hν : -3/2 < ν.re) :
 ν t) 0 (if μ=0 then π/(2^(ν+1)*Gamma (ν+1)) else Gamma (μ/2)*2^(μ-ν-1)*sin (π*μ/2)/(cos
 (π*μ/2)*Gamma (ν-μ/2+1)))`. -/
 @[dlmf 11.7.E11]
-theorem struveH_integral_mellin {μ ν : ℂ} (hμ : |μ.re| < 1) (hν : μ.re-3/2 < ν.re) :
-    HasIntegralAtTop (fun t : ℝ => (t:ℂ)^(μ-ν-1)*struveH ν t) 0
-        (if μ=0 then π/(2^(ν+1)*Gamma (ν+1)) else
+theorem struveH_integral_mellin {μ ν : ℂ} (hμ : |μ.re| < 1) (hν : μ.re - 3 / 2 < ν.re) :
+    HasIntegralAtTop (fun t : ℝ => (t:ℂ) ^ (μ - ν - 1) * struveH ν t) 0
+        (if μ=0 then π / (2 ^ (ν + 1) * Gamma (ν + 1)) else
         Gamma (μ/2)*2^(μ-ν-1)*sin (π*μ/2)/(cos (π*μ/2)*Gamma (ν-μ/2+1))) := by
   obtain ⟨h0, h1⟩ := abs_lt.mp hμ
   exact ⟨fun _ hR => MellinTransform.intervalIntegrable_struveH h0 ν hR,
@@ -722,26 +732,26 @@ integral then
 diverges, e.g. at `μ = 3`, `ν = -2` the integrand grows like `t^(1/2) cos(...)`. The cross terms
 `t^(-ν-3/2)` and `t^(-μ-3/2)` of the large-`t` expansion require `Re μ, Re ν > -3/2`. -/
 @[dlmf 11.7.E12]
-theorem struveH_integral_product {μ ν : ℂ} (h : 0 < (μ+ν).re) (hμ : -3/2 < μ.re)
-    (hν : -3/2 < ν.re) :
-    HasIntegralAtTop (fun t : ℝ => (t:ℂ)^(-μ-ν)*struveH μ t*struveH ν t) 0
+theorem struveH_integral_product {μ ν : ℂ} (h : 0 < (μ + ν).re) (hμ : -3 / 2 < μ.re)
+    (hν : -3 / 2 < ν.re) :
+    HasIntegralAtTop (fun t : ℝ => (t:ℂ) ^ (-μ - ν) * struveH μ t * struveH ν t) 0
         (Real.sqrt π*Gamma (μ+ν)/(2^(μ+ν)*Gamma (μ+ν+1/2)*Gamma (μ+1/2)*Gamma (ν+1/2))) := by
   sorry
 
 /-- Fubini for the Laplace transform of a Poisson-weighted integral. -/
 theorem laplace_poissonWeight {a : ℂ} {β : ℝ} (hβ : β < a.re) {k : ℝ → ℝ → ℂ}
     (hk : Continuous (Function.uncurry k))
-    (hkb : ∀ t s : ℝ, 0 < t → s ∈ Ioc (0:ℝ) 1 → ‖k t s‖ ≤ Real.exp (β*t)) :
-    IntegrableOn (fun t : ℝ => exp (-a*t) * ∫ s : ℝ in 0..1, (1-(s:ℂ)^2)^(-1/2:ℂ) * k t s)
+    (hkb : ∀ t s : ℝ, 0 < t → s ∈ Ioc (0:ℝ) 1 → ‖k t s‖ ≤ Real.exp (β * t)) :
+    IntegrableOn (fun t : ℝ => exp (-a * t) * ∫ s : ℝ in 0..1, (1 - (s:ℂ) ^ 2) ^ (-1 / 2:ℂ) * k t s)
       (Ioi 0) ∧
-    (∫ t : ℝ in Ioi 0, exp (-a*t) * ∫ s : ℝ in 0..1, (1-(s:ℂ)^2)^(-1/2:ℂ) * k t s) =
-      ∫ s : ℝ in 0..1, (1-(s:ℂ)^2)^(-1/2:ℂ) * ∫ t : ℝ in Ioi 0, exp (-a*t) * k t s := by
-  set w : ℝ → ℂ := fun s => (1-(s:ℂ)^2)^(-1/2:ℂ)
+    (∫ t : ℝ in Ioi 0, exp (-a * t) * ∫ s : ℝ in 0..1, (1 - (s:ℂ) ^ 2) ^ (-1 / 2:ℂ) * k t s) =
+      ∫ s : ℝ in 0..1, (1 - (s:ℂ) ^ 2) ^ (-1 / 2:ℂ) * ∫ t : ℝ in Ioi 0, exp (-a * t) * k t s := by
+  set w : ℝ → ℂ := fun s => (1 - (s:ℂ) ^ 2) ^ (-1 / 2:ℂ)
   have hw : IntegrableOn w (Ioc 0 1) := by
     have := intervalIntegrable_poissonWeight (ν := 0) (by norm_num)
     rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one] at this
     convert this using 3; norm_num
-  set F : ℝ × ℝ → ℂ := fun p => exp (-a*p.1) * (w p.2 * k p.1 p.2)
+  set F : ℝ × ℝ → ℂ := fun p => exp (-a * p.1) * (w p.2 * k p.1 p.2)
   have hwm : Measurable w := by
     simp only [w]; fun_prop
   have hFm : AEStronglyMeasurable F
@@ -751,7 +761,7 @@ theorem laplace_poissonWeight {a : ℂ} {β : ℝ} (hβ : β < a.re) {k : ℝ �
     have hk' : Measurable (fun p : ℝ × ℝ => k p.1 p.2) := hk.measurable
     have : Measurable (fun p : ℝ × ℝ => w p.2) := hwm.comp measurable_snd
     fun_prop
-  have hG : Integrable (fun p : ℝ × ℝ => Real.exp ((β - a.re)*p.1) * ‖w p.2‖)
+  have hG : Integrable (fun p : ℝ × ℝ => Real.exp ((β - a.re) * p.1) * ‖w p.2‖)
       ((volume.restrict (Ioi (0:ℝ))).prod (volume.restrict (Ioc (0:ℝ) 1))) :=
     (integrableOn_exp_mul_Ioi (by linarith) 0).mul_prod hw.norm
   have hF : Integrable F ((volume.restrict (Ioi (0:ℝ))).prod (volume.restrict (Ioc (0:ℝ) 1))) := by
@@ -761,12 +771,12 @@ theorem laplace_poissonWeight {a : ℂ} {β : ℝ} (hβ : β < a.re) {k : ℝ �
     obtain ⟨ht, hs⟩ := hp
     simp only [F, norm_mul, Complex.norm_exp]
     have h1 := hkb p.1 p.2 ht hs
-    have : (-a*(p.1:ℂ)).re = -a.re*p.1 := by simp
+    have : (-a * (p.1:ℂ)).re = -a.re * p.1 := by simp
     rw [this]
-    calc Real.exp (-a.re*p.1) * (‖w p.2‖ * ‖k p.1 p.2‖)
-        ≤ Real.exp (-a.re*p.1) * (‖w p.2‖ * Real.exp (β*p.1)) := by gcongr
-      _ = Real.exp ((β - a.re)*p.1) * ‖w p.2‖ := by
-        rw [show (β - a.re)*p.1 = -a.re*p.1 + β*p.1 by ring, Real.exp_add]; ring
+    calc Real.exp (-a.re * p.1) * (‖w p.2‖ * ‖k p.1 p.2‖)
+        ≤ Real.exp (-a.re * p.1) * (‖w p.2‖ * Real.exp (β * p.1)) := by gcongr
+      _ = Real.exp ((β - a.re) * p.1) * ‖w p.2‖ := by
+        rw [show (β - a.re) * p.1 = -a.re * p.1 + β * p.1 by ring, Real.exp_add]; ring
   have hswap := integral_integral_swap (f := fun t s => F (t, s)) hF
   have hint := hF.integral_prod_left
   constructor
@@ -785,11 +795,11 @@ theorem laplace_poissonWeight {a : ℂ} {β : ℝ} (hβ : β < a.re) {k : ℝ �
 
 /-- `∫₀^∞ e^{-at} e^{ct} dt = 1/(a-c)` for `Re c < Re a`. -/
 theorem integral_exp_neg_mul_exp_Ioi {a c : ℂ} (h : c.re < a.re) :
-    IntegrableOn (fun t : ℝ => exp (-a*t) * exp (c*t)) (Ioi 0) ∧
-    (∫ t : ℝ in Ioi 0, exp (-a*t) * exp (c*t)) = 1/(a-c) := by
-  have he : (fun t : ℝ => exp (-a*t) * exp (c*t)) = fun t : ℝ => exp ((c-a)*t) := by
+    IntegrableOn (fun t : ℝ => exp (-a * t) * exp (c * t)) (Ioi 0) ∧
+    (∫ t : ℝ in Ioi 0, exp (-a * t) * exp (c * t)) = 1 / (a - c) := by
+  have he : (fun t : ℝ => exp (-a * t) * exp (c * t)) = fun t : ℝ => exp ((c - a) * t) := by
     funext t; rw [← Complex.exp_add]; ring_nf
-  have hre : (c-a).re < 0 := by simp; linarith
+  have hre : (c - a).re < 0 := by simp; linarith
   have hne : a - c ≠ 0 := fun h0 => by
     have := congrArg Complex.re h0; simp at this; linarith
   rw [he]
@@ -802,33 +812,33 @@ theorem integral_exp_neg_mul_exp_Ioi {a c : ℂ} (h : c.re < a.re) :
 
 /-- Laplace transform of `sin(st)`. -/
 theorem laplace_sin_mul {a : ℂ} (ha : 0 < a.re) (s : ℝ) :
-    (∫ t : ℝ in Ioi 0, exp (-a*t) * sin ((t:ℂ)*s)) = s/(a^2+s^2) := by
-  have h1 := integral_exp_neg_mul_exp_Ioi (a := a) (c := I*s) (by simpa using ha)
-  have h2 := integral_exp_neg_mul_exp_Ioi (a := a) (c := -I*s) (by simpa using ha)
-  have hsin : ∀ t : ℝ, exp (-a*t) * sin ((t:ℂ)*s) =
-      (exp (-a*t) * exp (I*s*t) - exp (-a*t) * exp (-I*s*t)) / (2*I) := by
+    (∫ t : ℝ in Ioi 0, exp (-a * t) * sin ((t:ℂ) * s)) = s / (a ^ 2 + s ^ 2) := by
+  have h1 := integral_exp_neg_mul_exp_Ioi (a := a) (c := I * s) (by simpa using ha)
+  have h2 := integral_exp_neg_mul_exp_Ioi (a := a) (c := -I * s) (by simpa using ha)
+  have hsin : ∀ t : ℝ, exp (-a * t) * sin ((t:ℂ) * s) =
+      (exp (-a * t) * exp (I * s * t) - exp (-a * t) * exp (-I * s * t)) / (2 * I) := by
     intro t
-    have h2I : (2:ℂ)*I ≠ 0 := by simp
+    have h2I : (2:ℂ) * I ≠ 0 := by simp
     rw [eq_div_iff h2I, Complex.sin]
     ring_nf; rw [I_sq]; ring_nf
   simp_rw [hsin]
   rw [integral_div, integral_sub h1.1 h2.1, h1.2, h2.2]
-  have hp : a - I*s ≠ 0 := fun h0 => by
+  have hp : a - I * s ≠ 0 := fun h0 => by
     have := congrArg Complex.re h0; simp at this; linarith
-  have hm : a - -I*s ≠ 0 := fun h0 => by
+  have hm : a - -I * s ≠ 0 := fun h0 => by
     have := congrArg Complex.re h0; simp at this; linarith
-  have hprod : (a - I*s)*(a - -I*s) = a^2+s^2 := by ring_nf; rw [I_sq]; ring
-  have key : 1/(a - I*s) - 1/(a - -I*s) = (2*I) * (s/(a^2+s^2)) := by
+  have hprod : (a - I * s) * (a - -I * s) = a ^ 2 + s ^ 2 := by ring_nf; rw [I_sq]; ring
+  have key : 1 / (a - I * s) - 1 / (a - -I * s) = (2 * I) * (s / (a ^ 2 + s ^ 2)) := by
     rw [div_sub_div _ _ hp hm, hprod]; ring
-  rw [key, mul_div_cancel_left₀ _ (by simp : (2:ℂ)*I ≠ 0)]
+  rw [key, mul_div_cancel_left₀ _ (by simp : (2:ℂ) * I ≠ 0)]
 
 /-- Laplace transform of `sinh(st)`. -/
 theorem laplace_sinh_mul {a : ℂ} (ha : 1 < a.re) {s : ℝ} (hs : s ∈ Ioc (0:ℝ) 1) :
-    (∫ t : ℝ in Ioi 0, exp (-a*t) * sinh ((t:ℂ)*s)) = s/(a^2-s^2) := by
+    (∫ t : ℝ in Ioi 0, exp (-a * t) * sinh ((t:ℂ) * s)) = s / (a ^ 2 - s ^ 2) := by
   have h1 := integral_exp_neg_mul_exp_Ioi (a := a) (c := (s:ℂ)) (by simp; linarith [hs.2])
   have h2 := integral_exp_neg_mul_exp_Ioi (a := a) (c := -(s:ℂ)) (by simp; linarith [hs.1])
-  have hsinh : ∀ t : ℝ, exp (-a*t) * sinh ((t:ℂ)*s) =
-      (exp (-a*t) * exp (s*t) - exp (-a*t) * exp (-s*t)) / 2 := by
+  have hsinh : ∀ t : ℝ, exp (-a * t) * sinh ((t:ℂ) * s) =
+      (exp (-a * t) * exp (s * t) - exp (-a * t) * exp (-s * t)) / 2 := by
     intro t
     rw [Complex.sinh]
     ring_nf
@@ -838,8 +848,8 @@ theorem laplace_sinh_mul {a : ℂ} (ha : 1 < a.re) {s : ℝ} (hs : s ∈ Ioc (0:
     have := congrArg Complex.re h0; simp at this; linarith [hs.2]
   have hm : a - -(s:ℂ) ≠ 0 := fun h0 => by
     have := congrArg Complex.re h0; simp at this; linarith [hs.1]
-  have key : 1/(a - s) - 1/(a - -(s:ℂ)) = 2 * (s/(a^2-s^2)) := by
-    rw [div_sub_div _ _ hp hm, show (a - s)*(a - -(s:ℂ)) = a^2-s^2 by ring]; ring
+  have key : 1 / (a - s) - 1 / (a - -(s:ℂ)) = 2 * (s / (a ^ 2 - s ^ 2)) := by
+    rw [div_sub_div _ _ hp hm, show (a - s) * (a - -(s:ℂ)) = a ^ 2 - s ^ 2 by ring]; ring
   rw [key, mul_div_cancel_left₀ _ (by norm_num : (2:ℂ) ≠ 0)]
 
 end DLMF.Struve

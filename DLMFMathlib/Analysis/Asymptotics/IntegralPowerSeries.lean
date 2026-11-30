@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
-public import DLMFMathlib.Analysis.Asymptotics.IntegralComparison
+public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import DLMFMathlib.Analysis.Asymptotics.IntegralComparison
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Termwise integration of asymptotic inverse power series
@@ -16,7 +20,7 @@ expansion whose constant and inverse-linear coefficients vanish can be integrate
 from `x` to infinity. This is the convergent-tail case of DLMF §2.1(ii).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory Asymptotics Finset
 open scoped Topology
@@ -94,7 +98,6 @@ theorem HasAsymptoticExpansion.integral_Ioi_inv_pow {f : ℝ → ℂ} {a : ℕ �
   have he : (fun x : ℝ => x ^ (-((N : ℝ) + 2) + 1)) =ᶠ[atTop]
       fun x : ℝ => x⁻¹ ^ (N + 1) := by
     convert (hscale (N + 1)).symm using 1
-    congr 1
     push_cast
     ring
   refine hb.congr' ?_ he

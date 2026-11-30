@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ExpIntegrals.ConvergingFactors
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import DLMFMathlib.Analysis.Integral.PolynomialExponential
 import TauCeti.MeasureTheory.Integral.Exp.Decay
 
@@ -14,7 +14,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # Signed once- and twice-Euler-transformed E1 remainders
 
 Olver, *Asymptotics and Special Functions*, Chapter 14, §7,
-(7.05)–(7.07), pp. 541–543, synopsis O-14.07. The second expansion
+(7.05)–(7.07), pp. 541–543. The second expansion
 reexpands the residual denominator about t=3. Even truncation indices keep
 both centered powers nonnegative, giving the exact factors two and four.
 Polynomial Laplace integrability follows from the general polynomial-exponential

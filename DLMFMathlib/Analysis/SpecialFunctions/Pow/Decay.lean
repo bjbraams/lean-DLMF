@@ -6,7 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Bounds and summability for principal powers
@@ -17,7 +16,7 @@ powers admit a product majorant suited to summation, and polynomial times geomet
 are summable inside the unit disk.
 -/
 
-@[expose] public section
+public section
 
 open scoped Real
 

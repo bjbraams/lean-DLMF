@@ -5,8 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import DLMFMathlib.Analysis.Calculus.WeightedRayPrimitive
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
@@ -35,12 +36,10 @@ def turningPointDisplacement (φ : ℂ → ℂ) (z : ℂ) : ℂ :=
 theorem turningPointDisplacement_def (φ : ℂ → ℂ) (z : ℂ) :
     turningPointDisplacement φ z = MeasureTheory.weightedRayPrimitive (-1 / 2) φ z / 2 := rfl
 
--- Retain the original base-point hypothesis of this public API.
-set_option linter.unusedVariables false in
 /-- The displacement is analytic, including zero, and solves the exact linear
 normalizing equation. Olver, Chapter 11, (11.03), p. 427. -/
 theorem analytic_turningPointDisplacement {D : Set ℂ} (hD : IsOpen D)
-    (hstar : StarConvex ℝ 0 D) (hzero : 0 ∈ D) {φ : ℂ → ℂ}
+    (hstar : StarConvex ℝ 0 D) {φ : ℂ → ℂ}
     (hφ : AnalyticOnNhd ℂ φ D) :
     AnalyticOnNhd ℂ (turningPointDisplacement φ) D ∧
       ∀ z ∈ D, turningPointDisplacement φ z + 2 * z * deriv (turningPointDisplacement φ) z =
@@ -64,6 +63,11 @@ theorem analytic_turningPointDisplacement {D : Set ℂ} (hD : IsOpen D)
 No differentiation of the formal parameter is involved. -/
 def coefficientDerivative (S : PowerSeries (ℂ → ℂ)) : PowerSeries (ℂ → ℂ) :=
   PowerSeries.mk fun n => deriv (PowerSeries.coeff n S)
+
+/-- The defining formula of `coefficientDerivative`. -/
+theorem coefficientDerivative_def (S : PowerSeries (ℂ → ℂ)) :
+    coefficientDerivative S = PowerSeries.mk fun n => deriv (PowerSeries.coeff n S) := by
+  unfold coefficientDerivative; rfl
 
 /-- Coefficient extraction commutes with coefficient differentiation. -/
 @[simp] theorem coeff_coefficientDerivative (S : PowerSeries (ℂ → ℂ)) (n : ℕ) :

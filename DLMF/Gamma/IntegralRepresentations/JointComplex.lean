@@ -10,12 +10,13 @@ public import DLMF.Gamma.IntegralRepresentations.DigammaAndBinet
 import DLMF.Gamma.Asymptotics.ShiftedStirling
 import DLMF.Gamma.IntegralRepresentations.FrullaniAndMoments
 import DLMFMathlib.Analysis.Complex.ExponentialBounds
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 import DLMFMathlib.Analysis.Integral.Arctangent
 import DLMFMathlib.Analysis.Integral.ExponentialSubstitution
 import DLMFMathlib.Analysis.Integral.Frullani
-import Mathlib.Tactic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.BoseEinstein
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Joint complex integrals for digamma and logarithmic gamma
@@ -102,8 +103,7 @@ private theorem digamma_eq_log_sub_laplace_binetBeta {z : ℂ} (hz : 0 < z.re) :
   exact hLG.unique (hB.congr_of_eventuallyEq he)
 
 /-- The exponential-kernel joint integral for digamma in the right half-plane.
-Andrews–Askey–Roy, *Special Functions*, Theorem 1.6.1, p. 26
-(synopsis AAR-1.6.1–1.7.1); Temme, *Special Functions*, §3.8. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 1.6.1, p. 26; Temme, *Special Functions*, §3.8. -/
 theorem digamma_integral_exponential {z : ℂ} (hz : 0 < z.re) :
     IntegrableOn (fun t : ℝ => exp (-(t : ℂ)) / (t : ℂ) -
       exp (-z * t) / (1 - exp (-(t : ℂ)))) (Ioi 0) ∧
@@ -153,8 +153,7 @@ theorem digamma_integral_exponential {z : ℂ} (hz : 0 < z.re) :
   ring
 
 /-- The algebraic-kernel joint integral for digamma in the right half-plane.
-Andrews–Askey–Roy, *Special Functions*, Theorem 1.6.1, p. 26
-(synopsis AAR-1.6.1–1.7.1); Temme, *Special Functions*, §3.8. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 1.6.1, p. 26; Temme, *Special Functions*, §3.8. -/
 theorem digamma_integral_algebraic {z : ℂ} (hz : 0 < z.re) :
     IntegrableOn (fun t : ℝ =>
       (exp (-(t : ℂ)) - (1 + (t : ℂ)) ^ (-z)) / (t : ℂ)) (Ioi 0) ∧
@@ -448,8 +447,7 @@ private theorem malmsten_integral {z : ℂ} (hz : 0 < z.re) :
 end JointIntegral
 
 /-- Malmsten's joint integral for the analytic logarithmic gamma.
-Andrews–Askey–Roy, *Special Functions*, Theorem 1.6.2, p. 27
-(synopsis AAR-1.6.1–1.7.1); Temme, *Special Functions*, §3.8. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 1.6.2, p. 27; Temme, *Special Functions*, §3.8. -/
 theorem logGamma_integral_malmsten {z : ℂ} (hz : 0 < z.re) :
     IntegrableOn (fun t : ℝ => ((z - 1) * exp (-(t : ℂ)) -
       (exp (-(t : ℂ)) - exp (-z * t)) / (1 - exp (-(t : ℂ)))) / (t : ℂ)) (Ioi 0) ∧
@@ -459,8 +457,7 @@ theorem logGamma_integral_malmsten {z : ℂ} (hz : 0 < z.re) :
   exact JointIntegral.malmsten_integral hz
 
 /-- Binet's exponential integral for analytic logarithmic gamma on the right half-plane.
-Andrews–Askey–Roy, *Special Functions*, Theorem 1.6.3, p. 28
-(synopsis AAR-1.6.1–1.7.1); Temme, *Special Functions*, §3.8. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem 1.6.3, p. 28; Temme, *Special Functions*, §3.8. -/
 theorem logGamma_integral_binet_exponential {z : ℂ} (hz : 0 < z.re) :
     IntegrableOn (fun t : ℝ => (1 / 2 - 1 / (t : ℂ) + 1 / (exp (t : ℂ) - 1)) *
       exp (-z * t) / (t : ℂ)) (Ioi 0) ∧
@@ -484,8 +481,8 @@ theorem logGamma_integral_binet_exponential {z : ℂ} (hz : 0 < z.re) :
   ring
 
 /-- Binet's arctangent integral, on the analytic arctangent branch continued from positive
-real arguments. Andrews–Askey–Roy, *Special Functions*, Theorem 1.6.3, p. 28
-(synopsis AAR-1.6.1–1.7.1); Temme, *Special Functions*, §3.8. -/
+real arguments. Andrews–Askey–Roy, *Special Functions*, Theorem 1.6.3, p. 28; Temme, *Special
+Functions*, §3.8. -/
 theorem logGamma_integral_binet_arctan {z : ℂ} (hz : 0 < z.re) :
     IntegrableOn (fun t : ℝ => arctan ((t : ℂ) / z) /
       (exp (2 * Real.pi * t : ℂ) - 1)) (Ioi 0) ∧
@@ -538,8 +535,8 @@ theorem logGamma_integral_binet_arctan {z : ℂ} (hz : 0 < z.re) :
       rw [he]
       simp only [ofReal_div, ofReal_arctan, ofReal_sub, ofReal_exp,
         ofReal_mul, ofReal_ofNat, ofReal_one]
-    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) :=
-      continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun x hx => by simpa using hx
+    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) := by
+      simpa using Complex.tendsto_ofReal_nhdsNE 1
     exact ht.frequently hev.frequently
   refine ⟨IntegrableOn.congr_fun (hm.mul_arctan_div hz) (fun t _ => he z t)
     measurableSet_Ioi, ?_⟩

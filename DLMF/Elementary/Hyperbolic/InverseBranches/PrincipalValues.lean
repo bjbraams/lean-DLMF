@@ -5,10 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Elementary.Basic.Hyperbolic
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import TauCeti.Analysis.Complex.Sqrt
 import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
-public import DLMF.Elementary.Hyperbolic.InverseCalculus
-public import DLMFMathlib.Analysis.Complex.Sqrt
+import DLMFMathlib.Analysis.Complex.Sqrt
+import DLMF.Elementary.Hyperbolic.Products
+import DLMF.Elementary.Basic.InverseHyperbolic
+import Mathlib.Analysis.Complex.SqrtDeriv
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Principal inverse hyperbolic branches and cut values
@@ -43,7 +48,7 @@ namespace DLMF.Elementary
 private lemma complexSqrt_neg_of_im_pos {w : ℂ} (h : 0 < w.im) :
     Complex.sqrt (-w) = -I*Complex.sqrt w := by
   apply Complex.sqrt_eq_of_sq_eq_of_re_pos
-  · rw [mul_pow, Trigonometric.complexSqrt_sq]; simp
+  · rw [mul_pow, Complex.sq_sqrt]; simp
   · have him : (Complex.sqrt w).im = Real.sqrt ((‖w‖ - w.re)/2) := by
       rw [Complex.sqrt]; exact Complex.cpow_inv_two_im_eq_sqrt h.le
     have hlt : w.re < ‖w‖ := lt_of_le_of_lt (le_abs_self _) (Complex.abs_re_lt_norm.mpr h.ne')
@@ -55,7 +60,7 @@ private lemma complexSqrt_neg_of_im_pos {w : ℂ} (h : 0 < w.im) :
 private lemma complexSqrt_neg_of_im_neg {w : ℂ} (h : w.im < 0) :
     Complex.sqrt (-w) = I*Complex.sqrt w := by
   apply Complex.sqrt_eq_of_sq_eq_of_re_pos
-  · rw [mul_pow, Trigonometric.complexSqrt_sq]; simp
+  · rw [mul_pow, Complex.sq_sqrt]; simp
   · have him : (Complex.sqrt w).im = -Real.sqrt ((‖w‖ - w.re)/2) := by
       rw [Complex.sqrt]; exact Complex.cpow_inv_two_im_eq_neg_sqrt h
     have hlt : w.re < ‖w‖ := lt_of_le_of_lt (le_abs_self _) (Complex.abs_re_lt_norm.mpr h.ne)
@@ -139,8 +144,8 @@ theorem arcsech_neg {z : ℂ} (hz : z.im≠0) :
                                   (by linarith) hn.le)
     simp only [this, h, ↓reduceIte]; ring
 
-/-- Identity under the stated parameter and domain assumptions: `arcsinh z=Complex.log
-(Complex.sqrt (z^2+1)+z)`. -/
+/-- DLMF 4.37.16: the principal value `arcsinh z = log (√(z² + 1) + z)`, with the principal
+logarithm and square root; this is the definition of `arcsinh`. -/
 @[dlmf 4.37.E16]
 theorem arcsinh_log {z : ℂ} : arcsinh z=Complex.log (Complex.sqrt (z^2+1)+z) := by
   rfl
@@ -201,9 +206,8 @@ private lemma tendsto_ofReal_add_const {l : Filter ℝ} (hl : l ≤ 𝓝 0) (c :
     ((Complex.continuous_ofReal.add continuous_const).tendsto 0)
   simpa using this.mono_left hl
 
-/-- Limit formula in the specified filter: `Tendsto (fun ε : ℝ => arcsinh ((ε:ℂ)+I*y)) (𝓝[>] 0) (𝓝
-(π*I/2+(Real.log (Real.sqrt (y^2-1)+y):ℂ))) ∧ Tendsto (fun ε : ℝ => arcsinh ((ε:ℂ)+I*y)) (𝓝[<]
-0) (𝓝 (π*I/2-(Real.log (Real.sqrt (y^2-1)+y):ℂ)))`. -/
+/-- DLMF 4.37.17: for `y ≥ 1`, the boundary values of `arcsinh` on the upper cut `iy` are
+`πi/2 ± log (√(y² - 1) + y)`, the sign `+` from the right ( `ε → 0+`) and `-` from the left. -/
 @[dlmf 4.37.E17]
 theorem arcsinh_upper_cut {y : ℝ} (hy : 1≤y) :
     Tendsto (fun ε : ℝ => arcsinh ((ε:ℂ)+I*y)) (𝓝[>] 0)
@@ -247,9 +251,8 @@ theorem arcsinh_upper_cut {y : ℝ} (hy : 1≤y) :
       rw [← hr, hinv, Real.log_inv]; push_cast; ring
     rw [e]; exact this
 
-/-- Limit formula in the specified filter: `Tendsto (fun ε : ℝ => arcsinh ((ε:ℂ)+I*y)) (𝓝[>] 0) (𝓝
-(-π*I/2+(Real.log (Real.sqrt (y^2-1)-y):ℂ))) ∧ Tendsto (fun ε : ℝ => arcsinh ((ε:ℂ)+I*y))
-(𝓝[<] 0) (𝓝 (-π*I/2-(Real.log (Real.sqrt (y^2-1)-y):ℂ)))`. -/
+/-- DLMF 4.37.18: for `y ≤ -1`, the boundary values of `arcsinh` on the lower cut `iy` are
+`-πi/2 ± log (√(y² - 1) - y)`, the sign `+` from the right ( `ε → 0+`) and `-` from the left. -/
 @[dlmf 4.37.E18]
 theorem arcsinh_lower_cut {y : ℝ} (hy : y≤ -1) :
     Tendsto (fun ε : ℝ => arcsinh ((ε:ℂ)+I*y)) (𝓝[>] 0)
@@ -351,11 +354,11 @@ private lemma sqrt_sub_one_mul_sqrt_add_one_of_re_pos {z : ℂ} (hz : z ∈ arcc
       (by fun_prop : DifferentiableAt ℂ (fun w : ℂ => w^2-1) w)).differentiableWithinAt
   have h1 : Complex.sqrt 1 = 1 := by simp [Complex.sqrt]
   refine eqOn_of_sq_eq_of_analyticOnNhd hVo hVc hr hs ?_ h2V ?_ ?_ z ⟨hz, hre⟩
-  · intro w _; rw [mul_pow, Trigonometric.complexSqrt_sq, Trigonometric.complexSqrt_sq,
-        Trigonometric.complexSqrt_sq]; ring
+  · intro w _; rw [mul_pow, Complex.sq_sqrt, Complex.sq_sqrt,
+        Complex.sq_sqrt]; ring
   · norm_num [h1]
   · intro h
-    have := Trigonometric.complexSqrt_sq ((2:ℂ)^2-1)
+    have := Complex.sq_sqrt ((2:ℂ)^2-1)
     rw [h] at this; norm_num at this
 
 /-- The factored inverse-cosh root is `±√(z²-1)` according to the sign of `Re z`. -/
@@ -381,15 +384,15 @@ lemma sqrt_sub_one_mul_sqrt_add_one_eq_sign_mul_sqrt {z : ℂ} (hz : z ∈ arcco
       rw [← h]; linear_combination (Complex.sqrt (z-1)*Complex.sqrt (z+1))*Complex.I_sq
   · simp only [hpos, ↓reduceIte, one_mul]; exact sqrt_sub_one_mul_sqrt_add_one_of_re_pos hz hpos
 
-/-- Identity under the stated parameter and domain assumptions: `arccosh z=Complex.log ((if 0<z.re
-then 1 else -1)*Complex.sqrt (z^2-1)+z)`. -/
+/-- DLMF 4.37.19: on the domain of `arccosh` and off the imaginary axis,
+`arccosh z = log (±√(z² - 1) + z)`, with the sign of `Re z`. -/
 @[dlmf 4.37.E19]
 theorem arccosh_log {z : ℂ} (hz : z ∈ arccoshDomain) (hre : z.re≠0) :
     arccosh z=Complex.log ((if 0<z.re then 1 else -1)*Complex.sqrt (z^2-1)+z) := by
   rw [arccosh, sqrt_sub_one_mul_sqrt_add_one_eq_sign_mul_sqrt hz hre, add_comm]
 
-/-- Identity under the stated parameter and domain assumptions: `arccosh (I*y)=(if 0<y then 1 else
--1)*π*I/2+ (Real.log (Real.sqrt (y^2+1)+(if 0<y then y else -y)):ℂ)`. -/
+/-- DLMF 4.37.20: for real `y ≠ 0`, `arccosh (iy) = ±πi/2 + log (√(y² + 1) + |y|)`, with the sign of
+`y`. -/
 @[dlmf 4.37.E20]
 theorem arccosh_imaginary {y : ℝ} (hy : y≠0) :
     arccosh (I*y)=(if 0<y then 1 else -1)*π*I/2+
@@ -402,7 +405,7 @@ theorem arccosh_imaginary {y : ℝ} (hy : y≠0) :
     rw [hr, ← Real.sqrt_sq_eq_abs]; exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
   set S := Complex.sqrt (I*y-1)*Complex.sqrt (I*y+1) with hSdef
   have hS2 : S^2 = -((r:ℂ)^2) := by
-    rw [hSdef, mul_pow, Trigonometric.complexSqrt_sq, Trigonometric.complexSqrt_sq]
+    rw [hSdef, mul_pow, Complex.sq_sqrt, Complex.sq_sqrt]
     have : ((r:ℂ))^2 = ((y^2+1:ℝ):ℂ) := by rw [← Complex.ofReal_pow, hr2]
     rw [this]; push_cast; linear_combination (y:ℂ)^2*hI
   have hfac : (S - I*r)*(S + I*r) = 0 := by linear_combination hS2 - (r:ℂ)^2*hI
@@ -454,8 +457,7 @@ private lemma complexSqrt_div_two {w : ℂ} :
     div_eq_mul_inv] using hs
 
 
-/-- Identity under the stated parameter and domain assumptions: `arccosh z=2*Complex.log
-(Complex.sqrt ((z+1)/2)+Complex.sqrt ((z-1)/2))`. -/
+/-- DLMF 4.37.21: `arccosh z = 2 log (√((z + 1)/2) + √((z - 1)/2))` on the domain of `arccosh`. -/
 @[dlmf 4.37.E21]
 theorem arccosh_log_half {z : ℂ} (hz : z ∈ arccoshDomain) :
     arccosh z=2*Complex.log (Complex.sqrt ((z+1)/2)+Complex.sqrt ((z-1)/2)) := by
@@ -480,15 +482,14 @@ theorem arccosh_log_half {z : ℂ} (hz : z ∈ arccoshDomain) :
       · left; simpa using h
       · right; simp; linarith [show 0 < (z+1).re from h, show (z+1).re = z.re+1 by simp]))
     linarith [Complex.sqrt_re_nonneg ((z-1)/2)]
-  rw [← Complex.log_sq_of_re_pos hre, hsum, mul_pow, h2, add_sq, Trigonometric.complexSqrt_sq,
-      Trigonometric.complexSqrt_sq]
+  rw [← Complex.log_sq_of_re_pos hre, hsum, mul_pow, h2, add_sq, Complex.sq_sqrt,
+      Complex.sq_sqrt]
   unfold arccosh
   congr 1
   ring
 
-/-- Limit formula in the specified filter: `Tendsto (fun ε : ℝ => arccosh ((x:ℂ)+I*ε)) (𝓝[>] 0) (𝓝
-(Complex.log (I*Real.sqrt (1-x^2)+x))) ∧ Tendsto (fun ε : ℝ => arccosh ((x:ℂ)+I*ε)) (𝓝[<] 0)
-(𝓝 (-Complex.log (I*Real.sqrt (1-x^2)+x)))`. -/
+/-- DLMF 4.37.22: for `-1 < x ≤ 1`, the boundary values of `arccosh` on the cut at `x` are
+`± log (x + i√(1 - x²))`, the sign `+` from above ( `ε → 0+`) and `-` from below. -/
 @[dlmf 4.37.E22]
 theorem arccosh_inner_cut {x : ℝ} (hx : -1<x ∧ x≤1) :
     Tendsto (fun ε : ℝ => arccosh ((x:ℂ)+I*ε)) (𝓝[>] 0)
@@ -582,9 +583,8 @@ private lemma tendsto_complexLog_cut_lower {g : ℝ → ℂ} {l : Filter ℝ} {t
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_neg ht] at h
   exact h
 
-/-- Limit formula in the specified filter: `Tendsto (fun ε : ℝ => arccosh ((x:ℂ)+I*ε)) (𝓝[>] 0) (𝓝
-(π*I+(Real.log (Real.sqrt (x^2-1)-x):ℂ))) ∧ Tendsto (fun ε : ℝ => arccosh ((x:ℂ)+I*ε)) (𝓝[<]
-0) (𝓝 (-π*I+(Real.log (Real.sqrt (x^2-1)-x):ℂ)))`. -/
+/-- DLMF 4.37.23: for `x ≤ -1`, the boundary values of `arccosh` on the cut at `x` are
+`±(πi + log (√(x² - 1) - x))`, the sign `+` from above ( `ε → 0+`) and `-` from below. -/
 @[dlmf 4.37.E23]
 theorem arccosh_outer_cut {x : ℝ} (hx : x≤ -1) :
     Tendsto (fun ε : ℝ => arccosh ((x:ℂ)+I*ε)) (𝓝[>] 0)
@@ -675,15 +675,14 @@ theorem arccosh_outer_cut {x : ℝ} (hx : x≤ -1) :
       rw [← hr]; ring_nf
     rw [e]; exact this
 
-/-- Identity under the stated parameter and domain assumptions: `arctanh z=Complex.log
-((1+z)/(1-z))/2`. -/
+/-- DLMF 4.37.24: the principal value `arctanh z = (1/2) log ((1 + z)/(1 - z))`; this is the
+definition of `arctanh` (with Lean's `x / 0 = 0` at `z = 1`). -/
 @[dlmf 4.37.E24]
 theorem arctanh_log {z : ℂ} : arctanh z=Complex.log ((1+z)/(1-z))/2 := by
   rfl
 
-/-- Limit formula in the specified filter: `Tendsto (fun ε : ℝ => arctanh ((x:ℂ)+I*ε)) (𝓝[>] 0) (𝓝
-(π*I/2+(Real.log ((x+1)/(x-1)):ℂ)/2)) ∧ Tendsto (fun ε : ℝ => arctanh ((x:ℂ)+I*ε)) (𝓝[<] 0) (𝓝
-(-π*I/2+(Real.log ((x+1)/(x-1)):ℂ)/2))`. -/
+/-- DLMF 4.37.25: for real `|x| > 1`, the boundary values of `arctanh` on the cut at `x` are
+`±πi/2 + (1/2) log ((x + 1)/(x - 1))`, the sign `+` from above ( `ε → 0+`) and `-` from below. -/
 @[dlmf 4.37.E25]
 theorem arctanh_cut {x : ℝ} (hx : 1< |x|) :
     Tendsto (fun ε : ℝ => arctanh ((x:ℂ)+I*ε)) (𝓝[>] 0)

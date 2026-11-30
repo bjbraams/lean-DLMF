@@ -6,9 +6,6 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
 # A Barnes integral for the hypergeometric limit function
@@ -17,6 +14,14 @@ Kristensson, *Second Order Differential Equations*, Chapter 7, Theorem 7.3,
 pp. 134–135. Absolute convergence holds on the negative real argument axis for
 the stated vertical-line range; no open complex sector of absolute convergence
 is asserted for this `₀F₁` Barnes integrand.
+
+## Main results
+
+* `integrable_limitFunction_barnes`: Kristensson, Chapter 7, Theorem 7.3: absolute convergence of
+  the upward vertical-line Barnes integral when `(1-Re c)/2 < σ < 0` and `z<0`
+* `limitFunction_eq_barnes_integral`: Kristensson, Chapter 7, Theorem 7.3
+* `tendstoLocallyUniformlyOn_limitFunction_barnes`: Kristensson, Chapter 7, Theorem 7.3: the
+  symmetric truncated Barnes integrals converge locally uniformly for negative real arguments
 -/
 
 public section

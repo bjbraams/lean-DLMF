@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Theta.Products
-public import DLMF.Theta.Identities
+public import DLMF.Theta.Basic.Definitions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Theta.Identities.AdditionAndLanden
+import DLMF.Theta.Products.InfiniteProducts
+import DLMF.Theta.SeriesAndZeros
+import DLMF.Theta.Basic.Series
+import DLMF.QSeries.Basic.PochhammerProperties
+import DLMF.Elliptic.Basic.ThetaPeriodicity
+import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Theta functions: values at `z = 0` (DLMF §20.4)

@@ -7,18 +7,17 @@ module
 
 public import DLMFMathlib.Analysis.Asymptotics.LaplaceCoefficients
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Endpoint Laplace expansions with complex amplitude exponent
 
 Olver, *Asymptotics and Special Functions*, Chapter 3, Theorem 8.1,
-pp. 85–87, synopsis O-3.07. The coefficients are the finite formal-power
+pp. 85–87. The coefficients are the finite formal-power
 coefficients rather than an unspecified inverse-substitution sequence.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory Asymptotics Finset PowerSeries
 open scoped Topology
@@ -27,7 +26,7 @@ namespace Asymptotics
 
 /-- A separated endpoint minimum with differentiable phase expansion gives the full Laplace
 expansion, for arbitrary complex amplitude exponent of positive real part. Olver,
-Chapter 3, Theorem 8.1, synopsis O-3.07. The real phase is normalized to vanish at the
+Chapter 3, Theorem 8.1. The real phase is normalized to vanish at the
 endpoint; an arbitrary phase value is restored by multiplying by its exponential. -/
 theorem hasAsymptoticExpansion_integral_exp_of_endpoint_series
     {S : Set ℝ} (hS : MeasurableSet S) (hpositive : S ⊆ Ioi 0)
@@ -56,7 +55,7 @@ theorem hasAsymptoticExpansion_integral_exp_of_endpoint_series
   sorry
 
 /-- The leading endpoint Laplace limit needs only differentiable equivalents, not a complete
-asymptotic series. Olver, Chapter 3, Theorem 7.1, pp. 80–83, synopsis O-3.05. -/
+asymptotic series. Olver, Chapter 3, Theorem 7.1, pp. 80–83. -/
 theorem tendsto_rpow_mul_integral_exp_of_endpoint_equivalents
     {S : Set ℝ} (hS : MeasurableSet S) (hpositive : S ⊆ Ioi 0)
     {p : ℝ → ℝ} {q : ℝ → ℂ} {μ lam P δ x₀ : ℝ} {Q : ℂ}

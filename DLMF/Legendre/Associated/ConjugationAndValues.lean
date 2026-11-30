@@ -6,6 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Legendre.Associated.QuadraticFerrers
+import DLMF.Legendre.Integer
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Conjugation, analyticity and differential equations of associated Legendre functions
@@ -192,7 +199,7 @@ theorem associatedP_entire_order (ν : ℂ) :
         (by fun_prop) hw)
 
 /-- The logarithmic gauge derivative for associated P, before imposing its degree parameters. -/
-theorem hasDerivAt_associatedP_aux (a b c μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem hasDerivAt_associatedP_form (a b c μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     HasDerivAt (fun w : ℂ =>
         exp (μ/2*(log (w+1)-log (w-1)))*regularizedGaussHypergeometric a b c ((1-w)/2))
       (μ/(1-z^2)*(exp (μ/2*(log (z+1)-log (z-1)))*regularizedGaussHypergeometric a b c ((1-z)/2))-
@@ -221,7 +228,7 @@ associated Legendre equation `(1-z²) w'' - 2z w' + (ν(ν+1) - μ²/(1-z²)) w 
 theorem associatedP_ode (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     (1-z^2)*iteratedDeriv 2 (associatedP ν μ) z-2*z*deriv (associatedP ν μ)
         z+(ν*(ν+1)-μ^2/(1-z^2))*associatedP ν μ z=0 := by
-  have hd (w : ℂ) (hw : w-1 ∈ slitPlane) := hasDerivAt_associatedP_aux (ν+1) (-ν) (1-μ) μ hw
+  have hd (w : ℂ) (hw : w-1 ∈ slitPlane) := hasDerivAt_associatedP_form (ν+1) (-ν) (1-μ) μ hw
   have hev : deriv (associatedP ν μ) =ᶠ[𝓝 z] fun w =>
       μ/(1-w^2)*(exp (μ/2*(log (w+1)-log (w-1)))*regularizedGaussHypergeometric (ν+1) (-ν)
           (1-μ) ((1-w)/2))-
@@ -243,7 +250,7 @@ theorem associatedP_ode (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     · field_simp
       ring
   have h2 := (hq.mul (hd z hz)).sub
-    ((hasDerivAt_associatedP_aux (ν+1+1) (-ν+1) (1-μ+1) μ hz).const_mul ((ν+1)*(-ν)/2))
+    ((hasDerivAt_associatedP_form (ν+1+1) (-ν+1) (1-μ+1) μ hz).const_mul ((ν+1)*(-ν)/2))
   have h2' : HasDerivAt (fun w : ℂ =>
       μ/(1-w^2)*(exp (μ/2*(log (w+1)-log (w-1)))*regularizedGaussHypergeometric (ν+1) (-ν)
           (1-μ) ((1-w)/2))-

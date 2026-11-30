@@ -5,14 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AsymptoticApproximations.Distributional.HalfLineConvolution
-public import TauCeti.Analysis.SpecialFunctions.Beta.Basic
-public import DLMF.Gamma.IntegralRepresentations.FrullaniAndMoments
-public import DLMF.Gamma.Polygamma
-public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import DLMF.AsymptoticApproximations.Distributional.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.AsymptoticApproximations.Distributional.HalfLineConvolution
+import TauCeti.Analysis.SpecialFunctions.Beta.Basic
+import DLMF.Gamma.IntegralRepresentations.FrullaniAndMoments
+import DLMF.Gamma.Polygamma
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
+import DLMF.Gamma.BetaFunction.ParameterIntegrals
 
 /-!
 # Fractional integrals and regularization (DLMF §2.6(iii)–(iv))
@@ -240,13 +242,13 @@ private lemma kPlusPairing_eq_const_mul {f g : ℝ → ℂ} {c : ℂ}
   ring
 
 -- Keep the positive derivative order of DLMF in the public statement.
-set_option linter.unusedVariables false in
+-- `_hs` is a hypothesis of the source statement (DLMF 2.6.E38); the proof does not use it.
 /-- DLMF 2.6.38: for `μ > 0`, `μ ≠ 1, 2, …` and `s ≥ 1`,
 `t^{μ-1} ∗ δ^{(s-1)} = Γ(μ)/Γ(μ+1-s) · t^{μ-s}` as distributions on `t > 0`; here
 `δ^{(s-1)} = D^s H` is represented by `(s, 1)` and `t^{μ-s}` is `tPowPairing (μ - s)`. -/
 @[dlmf 2.6.E38]
 theorem kPlusPairing_powKernel_conv_delta {μ : ℝ} (hμ : 0 < μ) (hμn : ∀ k : ℕ, μ ≠ k + 1)
-    {s : ℕ} (hs : 1 ≤ s) {φ : ℝ → ℂ} (hφ : IsCompactTest φ) :
+    {s : ℕ} (_hs : 1 ≤ s) {φ : ℝ → ℂ} (hφ : IsCompactTest φ) :
     kPlusPairing s (halfLineConvolution (rpowKernel μ) fun _ => 1) φ =
       (Real.Gamma μ / Real.Gamma (μ + 1 - s) : ℝ) * tPowPairing (μ - s) φ := by
   have hn : ∀ k : ℕ, μ ≠ k := by
@@ -300,12 +302,12 @@ private lemma halfLineConvolution_powKernel_rpow {μ α x : ℝ}
   ring
 
 -- Keep the noninteger kernel parameter of DLMF in the public statement.
-set_option linter.unusedVariables false in
+-- `_hμn` is a hypothesis of the source statement (DLMF 2.6.E39); the proof does not use it.
 /-- DLMF 2.6.39: for `μ > 0`, `μ ≠ 1, 2, …`, `0 < α < 1` with `μ - α ∉ {0, 1, 2, …}`, and
 `s = 0, 1, 2, …`, `t^{μ-1} ∗ t^{-s-α} = Γ(μ)Γ(1-s-α)/Γ(μ+1-s-α) · t^{μ-s-α}`, where
 `t^{-s-α} = (-1)^s (α)_s⁻¹ D^s t^{-α}` (2.6.13). -/
 @[dlmf 2.6.E39]
-theorem kPlusPairing_powKernel_conv_rpow {μ α : ℝ} (hμ : 0 < μ) (hμn : ∀ k : ℕ, μ ≠ k + 1)
+theorem kPlusPairing_powKernel_conv_rpow {μ α : ℝ} (hμ : 0 < μ) (_hμn : ∀ k : ℕ, μ ≠ k + 1)
     (hα0 : 0 < α) (hα1 : α < 1) (hμα : ∀ k : ℕ, μ - α ≠ k) (s : ℕ) {φ : ℝ → ℂ}
     (hφ : IsCompactTest φ) :
     ((-1 : ℂ) ^ s * (((ascPochhammer ℝ s).eval α : ℝ) : ℂ)⁻¹) *

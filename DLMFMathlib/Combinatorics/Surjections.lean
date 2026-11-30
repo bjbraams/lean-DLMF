@@ -5,12 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Combinatorics.Enumerative.InclusionExclusion
+import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 public import Mathlib.Combinatorics.Enumerative.Stirling
-public import Mathlib.Data.Nat.Choose.Sum
-public import Mathlib.Logic.Equiv.Fintype
+import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Logic.Equiv.Fintype
 public import Mathlib.SetTheory.Cardinal.Finite
-public import Mathlib.Data.Fintype.Lattice
+import Mathlib.Data.Fintype.Lattice
 
 /-!
 # Counting surjections
@@ -28,7 +28,11 @@ by inclusion–exclusion, and the classification of maps up to permutations of t
 * `Nat.card_quot_eq_of_surjective`: classes of a relation counted by a complete invariant.
 * `Multiset.map_univ_eq_map_univ_iff`: two maps have the same multiset of values iff they
   differ by a permutation of the domain.
-* `Multiset.exists_map_univ_eq`, `Function.Injective.exists_perm_comp_eq`.
+* `Function.Injective.exists_perm_comp_eq`: two injections into a finite type differ by a
+  permutation of the target.
+
+The enumeration `Multiset.exists_map_univ_eq` of a multiset by a finite type of the same
+cardinality comes from TauCeti (`TauCeti.Data.Fintype.Fiber`) and is re-exported here.
 
 ## Implementation notes
 
@@ -37,7 +41,7 @@ by inclusion–exclusion, and the classification of maps up to permutations of t
 Mathlib's `Nat.pow_eq_sum_stirlingSecond_mul_descFactorial`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Equiv
 
@@ -200,15 +204,6 @@ theorem Multiset.map_univ_eq_map_univ_iff {α β : Type*} [Fintype α] [Decidabl
     rw [← Multiset.map_map]
     congr 1
     exact (Multiset.map_univ_val_equiv σ).symm
-
-/-- Every multiset of cardinality `n` is the multiset of values of a map on `Fin n`. -/
-theorem Multiset.exists_map_univ_eq {β : Type*} {n : ℕ} (s : Multiset β) (h : Multiset.card s = n) :
-    ∃ f : Fin n → β, univ.val.map f = s := by
-  obtain ⟨l, rfl⟩ := Quot.exists_rep s
-  change Multiset.card (l : Multiset β) = n at h
-  rw [Multiset.coe_card] at h
-  subst h
-  exact ⟨l.get, by rw [Fin.univ_val_map, List.ofFn_get]; rfl⟩
 
 /-- Two injections into a finite type differ by a permutation of the target. -/
 theorem Function.Injective.exists_perm_comp_eq {α β : Type*} [Fintype β] {a b : α → β}

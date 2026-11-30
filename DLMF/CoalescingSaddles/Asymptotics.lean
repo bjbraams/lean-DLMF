@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.Basic.AuxiliaryData
-public import DLMF.CoalescingSaddles.CanonicalIntegrals
+public import DLMF.CoalescingSaddles.AuxiliaryData
 public import DLMF.CoalescingSaddles.Asymptotics.Pearcey
+import DLMF.CoalescingSaddles.CanonicalIntegrals.OscillatoryRepresentations
+import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
 
 /-!
 # Leading-order asymptotics of the canonical integrals
@@ -28,7 +29,8 @@ stationary-phase approximation of the cuspoid integrals `Ψ_K(x)` far from the o
 * `cuspoidIntegral_three_y_conj`, `cuspoidIntegral_three_y_atTop`: the swallowtail integral on
   the `y`-axis (DLMF 36.11.5).
 * `cuspoidIntegral_three_z_atTop`, `cuspoidIntegral_three_z_atBot`: the swallowtail integral on
-  the `z`-axis (DLMF 36.11.6).
+  the `z`-axis (DLMF 36.11.6); `cuspoidIntegral_three_z_atTop'` is the stronger
+  `o(|z|^{-1/3})` form for `z → +∞`.
 * `ellipticUmbilicIntegral_z_atTop`, `ellipticUmbilicIntegral_z_atBot`: the elliptic umbilic
   integral on the `z`-axis (DLMF 36.11.7, corrected for `z → -∞`).
 * `hyperbolicUmbilicIntegral_z_atTop`, `hyperbolicUmbilicIntegral_z_atBot`: the hyperbolic
@@ -55,12 +57,13 @@ quadrature confirms this: `Ψ^{(E)}(0, 0, -6) = 0.75621 - 1.01820i` against the 
 `z → +∞` statements and 36.2.24.
 
 **36.11.6.** DLMF's `z → +∞` remainder `o(1)` is weaker than the size `|z|^{-1/3}` of the leading
-term; we state the stronger `o(|z|^{-1/3})` (stronger than DLMF), which numerical quadrature
-supports (relative error `3·10⁻⁵` at `z = 20` and `9·10⁻⁷` at `z = 60`).
+term; `cuspoidIntegral_three_z_atTop` is the DLMF form and `cuspoidIntegral_three_z_atTop'` the
+stronger `o(|z|^{-1/3})`, which numerical quadrature also supports (relative error `3·10⁻⁵` at
+`z = 20` and `9·10⁻⁷` at `z = 60`).
 
 36.11.3 for `y → +∞` (`cuspoidIntegral_two_zero_atTop`) is proved by the scaling `t = u/√y` and
 dominated convergence to a complex Gaussian integral. 36.11.6 for `z → +∞`
-(`cuspoidIntegral_three_z_atTop`) is proved by splitting `Ψ₃(0, 0, z) = 2 Re ∫_0^∞`, the
+(`cuspoidIntegral_three_z_atTop'`) is proved by splitting `Ψ₃(0, 0, z) = 2 Re ∫_0^∞`, the
 scaling `r = u/z^{1/3}`, dominated convergence to `∫_0^∞ e^{iπ/10} exp(i(ue^{iπ/10})³) du`, and
 rotation of that ray to the angle `π/6` (the `θ`-derivative of the ray integral vanishes), where
 it equals `e^{iπ/6} Γ(4/3)`.
@@ -102,6 +105,13 @@ open MeasureTheory Set
 def pearceySymmetryLineScaled (y u : ℝ) : ℂ :=
   exp (((π / 8 : ℝ) : ℂ) * I) *
     exp (-((u ^ 4 / y ^ 2 : ℝ) : ℂ) + I * exp (((π / 4 : ℝ) : ℂ) * I) * (u : ℂ) ^ 2)
+
+/-- Defining equation of `pearceySymmetryLineScaled`. -/
+theorem pearceySymmetryLineScaled_def (y u : ℝ) :
+    pearceySymmetryLineScaled y u =
+      exp (((π / 8 : ℝ) : ℂ) * I) *
+        exp (-((u ^ 4 / y ^ 2 : ℝ) : ℂ) + I * exp (((π / 4 : ℝ) : ℂ) * I) * (u : ℂ) ^ 2) :=
+  rfl
 
 /-- The Pearcey contour angle is `π/8`. -/
 private lemma cuspoidAngle_two : cuspoidAngle 2 = π / 8 := by
@@ -220,11 +230,24 @@ private lemma integral_pearceyGaussianLimit :
 def cubicRayIntegrand (θ r : ℝ) : ℂ :=
   exp ((θ : ℂ) * I) * exp (I * ((r : ℂ) * exp ((θ : ℂ) * I)) ^ 3)
 
+/-- Defining equation of `cubicRayIntegrand`. -/
+theorem cubicRayIntegrand_def (θ r : ℝ) :
+    cubicRayIntegrand θ r =
+      exp ((θ : ℂ) * I) * exp (I * ((r : ℂ) * exp ((θ : ℂ) * I)) ^ 3) :=
+  rfl
+
 /-- Its `θ`-derivative `i e^{iθ} exp(i (r e^{iθ})³) (1 + 3i (r e^{iθ})³)`. -/
 @[expose]
 def cubicRayIntegrandDeriv (θ r : ℝ) : ℂ :=
   I * exp ((θ : ℂ) * I) * exp (I * ((r : ℂ) * exp ((θ : ℂ) * I)) ^ 3) *
     (1 + 3 * I * ((r : ℂ) * exp ((θ : ℂ) * I)) ^ 3)
+
+/-- Defining equation of `cubicRayIntegrandDeriv`. -/
+theorem cubicRayIntegrandDeriv_def (θ r : ℝ) :
+    cubicRayIntegrandDeriv θ r =
+      I * exp ((θ : ℂ) * I) * exp (I * ((r : ℂ) * exp ((θ : ℂ) * I)) ^ 3) *
+        (1 + 3 * I * ((r : ℂ) * exp ((θ : ℂ) * I)) ^ 3) :=
+  rfl
 
 /-- The cubic ray integrand has `θ`-derivative `cubicRayIntegrandDeriv θ r`. -/
 private lemma hasDerivAt_cubicRayIntegrand (θ r : ℝ) :
@@ -361,6 +384,12 @@ private lemma norm_cubicRayIntegrand_le {θ r : ℝ} (h1 : π / 12 ≤ θ) (h2 :
 @[expose]
 def cubicRayIntegral (θ : ℝ) : ℂ := ∫ r in Ioi (0 : ℝ), cubicRayIntegrand θ r
 
+/-- Defining equation of `cubicRayIntegral`. -/
+theorem cubicRayIntegral_def (θ : ℝ) :
+    cubicRayIntegral θ =
+      ∫ r in Ioi (0 : ℝ), cubicRayIntegrand θ r :=
+  rfl
+
 /-- The cubic ray integral `G(θ)` has derivative `0` for `π/10 ≤ θ ≤ π/6` (Cauchy's theorem in
 differential form). -/
 private lemma hasDerivAt_cubicRayIntegral_zero {θ₀ : ℝ} (h1 : π / 10 ≤ θ₀) (h2 : θ₀ ≤ π / 6) :
@@ -436,6 +465,12 @@ private lemma cuspoidPotential_three_zAxis (z : ℝ) (t : ℂ) :
 def swallowtailZAxisIntegrand (z r : ℝ) : ℂ :=
   cuspoidContourDir 3 r * exp (I * cuspoidPotential 3 (cuspoidContour 3 r) ![0, 0, z])
 
+/-- Defining equation of `swallowtailZAxisIntegrand`. -/
+theorem swallowtailZAxisIntegrand_def (z r : ℝ) :
+    swallowtailZAxisIntegrand z r =
+      cuspoidContourDir 3 r * exp (I * cuspoidPotential 3 (cuspoidContour 3 r) ![0, 0, z]) :=
+  rfl
+
 /-- For `r ≥ 0` the swallowtail integrand on the `z`-axis is `e^{iπ/10} exp(i((r e^{iπ/10})⁵ + z (r
 e^{iπ/10})³))`. -/
 private lemma swallowtailZAxisIntegrand_of_nonneg (z : ℝ) {r : ℝ} (hr : 0 ≤ r) :
@@ -483,6 +518,13 @@ private lemma cuspoidIntegral_three_zAxis_eq_two_re (z : ℝ) :
 def swallowtailZAxisScaled (s u : ℝ) : ℂ :=
   exp (((π / 10 : ℝ) : ℂ) * I) *
     exp (-((u ^ 5 / s ^ 5 : ℝ) : ℂ) + I * ((u : ℂ) * exp (((π / 10 : ℝ) : ℂ) * I)) ^ 3)
+
+/-- Defining equation of `swallowtailZAxisScaled`. -/
+theorem swallowtailZAxisScaled_def (s u : ℝ) :
+    swallowtailZAxisScaled s u =
+      exp (((π / 10 : ℝ) : ℂ) * I) *
+        exp (-((u ^ 5 / s ^ 5 : ℝ) : ℂ) + I * ((u : ℂ) * exp (((π / 10 : ℝ) : ℂ) * I)) ^ 3) :=
+  rfl
 
 /-- `(e^{iπ/10})⁵ = i`. -/
 private lemma exp_pi_div_ten_mul_I_pow_five : exp (((π / 10 : ℝ) : ℂ) * I) ^ 5 = I := by
@@ -634,9 +676,9 @@ theorem cuspoidIntegral_three_y_atTop :
 
 /-- The swallowtail integral on the `z`-axis, `z → +∞` (DLMF 36.11.6):
 `Ψ₃(0, 0, z) = Γ(1/3)/(|z|^{1/3}√3) + o(|z|^{-1/3})`. Stronger than DLMF, which gives the
-remainder as `o(1)`. -/
-@[dlmf 36.11.E6]
-theorem cuspoidIntegral_three_z_atTop :
+remainder as `o(1)`; the DLMF form is `cuspoidIntegral_three_z_atTop`. -/
+@[dlmf 36.11.E6 "stronger than DLMF: remainder o(|z|^(-1/3)) in place of o(1)"]
+theorem cuspoidIntegral_three_z_atTop' :
     (fun z : ℝ => cuspoidIntegral 3 ![0, 0, z] -
         ((Real.Gamma (1 / 3) / (|z| ^ (1 / 3 : ℝ) * Real.sqrt 3) : ℝ) : ℂ)) =o[atTop]
       (fun z : ℝ => |z| ^ (-(1 / 3 : ℝ))) := by
@@ -675,6 +717,19 @@ theorem cuspoidIntegral_three_z_atTop :
   have hz' : ‖H - G‖ < c / 2 := hz
   have hsi : 0 < s⁻¹ := inv_pos.mpr hs
   nlinarith
+
+/-- The swallowtail integral on the `z`-axis, `z → +∞` (DLMF 36.11.6):
+`Ψ₃(0, 0, z) = Γ(1/3)/(|z|^{1/3}√3) + o(1)`. It follows from the stronger
+`cuspoidIntegral_three_z_atTop'`, since `|z|^{-1/3} ≤ 1` for `z ≥ 1`. -/
+@[dlmf 36.11.E6]
+theorem cuspoidIntegral_three_z_atTop :
+    (fun z : ℝ => cuspoidIntegral 3 ![0, 0, z] -
+        ((Real.Gamma (1 / 3) / (|z| ^ (1 / 3 : ℝ) * Real.sqrt 3) : ℝ) : ℂ)) =o[atTop]
+      (fun _ : ℝ => (1 : ℝ)) := by
+  refine cuspoidIntegral_three_z_atTop'.trans_isBigO (IsBigO.of_bound 1 ?_)
+  filter_upwards [eventually_ge_atTop 1] with z hz
+  rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg z) _), norm_one, one_mul]
+  exact Real.rpow_le_one_of_one_le_of_nonpos (hz.trans (le_abs_self z)) (by norm_num)
 
 /-- The swallowtail integral on the `z`-axis, `z → -∞` (DLMF 36.11.6):
 `Ψ₃(0, 0, z) = Γ(1/3)/(|z|^{1/3}√3) + (2√π 5^{1/4}/(3|z|)^{3/4})(cos((2/3)(3|z|/5)^{5/2} - π/4)

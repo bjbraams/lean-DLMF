@@ -5,9 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.RingTheory.PowerSeries.LagrangeBurmann
 public import Mathlib.RingTheory.PowerSeries.Binomial
-public import Mathlib.RingTheory.PowerSeries.WellKnown
+public import Mathlib.RingTheory.PowerSeries.Derivative
 
 /-!
 # Formal Lagrange, Lambert and four-series identities
@@ -17,7 +16,7 @@ pp. 629–635. All expressions are formal over a characteristic-zero field.
 Mathlib's `binomialSeries` is used directly, including at exceptional exponents.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Finset
 
@@ -26,14 +25,14 @@ namespace PowerSeries
 variable {K : Type*} [Field K] [CharZero K]
 
 /-- The implicit formal coordinate exists uniquely. Andrews–Askey–Roy,
-*Special Functions*, §E.1, pp. 629–630 (synopsis AAR-E.1–E.4.1). -/
+*Special Functions*, §E.1, pp. 629–630. -/
 theorem existsUnique_eq_X_mul_subst {φ : K⟦X⟧} (hφ : constantCoeff φ ≠ 0) :
     ∃! w : K⟦X⟧, constantCoeff w = 0 ∧ w = X * φ.subst w := by
   sorry
 
 /-- Lagrange–Bürmann coefficient extraction from the implicit formal coordinate.
-Andrews–Askey–Roy, *Special Functions*, §E.1, pp. 629–630
-(synopsis AAR-E.1–E.4.1). The positive degree avoids division by zero. -/
+Andrews–Askey–Roy, *Special Functions*, §E.1, pp. 629–630.
+The positive degree avoids division by zero. -/
 theorem natCast_mul_coeff_subst_of_eq_X_mul_subst
     {φ w : K⟦X⟧} (hφ : constantCoeff φ ≠ 0) (hw : constantCoeff w = 0)
     (heq : w = X * φ.subst w) (F : K⟦X⟧) {n : ℕ} (hn : 0 < n) :
@@ -41,8 +40,8 @@ theorem natCast_mul_coeff_subst_of_eq_X_mul_subst
   sorry
 
 /-- The first Lambert identity with its removable factors canceled.
-Andrews–Askey–Roy, *Special Functions*, §E.3, pp. 631–632
-(synopsis AAR-E.1–E.4.1). -/
+Andrews–Askey–Roy, *Special Functions*, §E.3, pp. 631–632.
+-/
 theorem coeff_lambert_binomial {w : K⟦X⟧} (hw : constantCoeff w = 0)
     (α β : K) (heq : w = X * (binomialSeries K β).subst w) (n : ℕ) :
     coeff (n + 1) ((binomialSeries K α).subst w) =
@@ -50,8 +49,8 @@ theorem coeff_lambert_binomial {w : K⟦X⟧} (hw : constantCoeff w = 0)
   sorry
 
 /-- Lambert's second generating-function identity.
-Andrews–Askey–Roy, *Special Functions*, §E.3, pp. 631–632
-(synopsis AAR-E.1–E.4.1). The inverse series has constant coefficient one. -/
+Andrews–Askey–Roy, *Special Functions*, §E.3, pp. 631–632.
+The inverse series has constant coefficient one. -/
 theorem coeff_lambert_binomial_div {w : K⟦X⟧} (hw : constantCoeff w = 0)
     (α β : K) (heq : w = X * (binomialSeries K β).subst w) (n : ℕ) :
     coeff n (((binomialSeries K (α + 1)).subst w) * (1 + C (1 - β) * w)⁻¹) =
@@ -60,7 +59,7 @@ theorem coeff_lambert_binomial_div {w : K⟦X⟧} (hw : constantCoeff w = 0)
 
 /-- The convolution consequence of Lambert's identities, including every removable
 parameter value by polynomial cancellation. Andrews–Askey–Roy, *Special Functions*,
-§E.3, p. 632 (synopsis AAR-E.1–E.4.1). The zero-index factor is one. -/
+§E.3, p. 632. The zero-index factor is one. -/
 theorem sum_lambert_binomial_convolution (α β γ : K) (n : ℕ) :
     ∑ k ∈ range (n + 1),
       (if k = 0 then 1 else
@@ -70,8 +69,8 @@ theorem sum_lambert_binomial_convolution (α β γ : K) (n : ℕ) :
   sorry
 
 /-- The four-series coefficient identity behind Whipple's terminating transformation.
-Andrews–Askey–Roy, *Special Functions*, Theorem E.4.1, p. 632
-(synopsis AAR-E.1–E.4.1). Rescaling the binomial series gives `(1-X)^(-α)`. -/
+Andrews–Askey–Roy, *Special Functions*, Theorem E.4.1, p. 632.
+Rescaling the binomial series gives `(1-X)^(-α)`. -/
 theorem coeff_mul_eq_of_binomial_weighted_subst
     (A B C D : K⟦X⟧) (α β γ : K) (n : ℕ)
     (hn : (n : K) * (β + 1) = 1 - α - γ)

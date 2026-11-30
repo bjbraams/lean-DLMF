@@ -5,10 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Basic
 public import DLMF.AlgebraicAnalytic.Complex.Basic
 public import DLMFMathlib.Analysis.Complex.LogarithmicLift
-public import Mathlib.Analysis.Complex.SqrtDeriv
+public import DLMF.Legendre.Basic.Associated
+public import Mathlib.Analysis.RCLike.Sqrt
 
 /-!
 # Schläfli contours for Legendre functions

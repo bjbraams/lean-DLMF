@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.Basic.Properties
-public import DLMF.Legendre.FirstKindProperties
-public import DLMF.Hypergeometric.Elementary
+public import DLMF.Legendre.Basic.Functions
+import DLMF.Legendre.Basic.Properties
+import DLMF.Hypergeometric.Elementary.AlgebraicValues
+import DLMF.Hypergeometric.Elementary.ElementaryValueTools
+import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
 # Legendre functions of the second kind (Temme §§8.2, 8.5; DLMF §14.3)

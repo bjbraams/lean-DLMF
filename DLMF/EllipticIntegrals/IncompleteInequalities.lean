@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.EllipticIntegrals.Inequalities
+public import DLMF.EllipticIntegrals.Basic.Legendre
+public import DLMF.Elementary.Basic.Gudermannian
+import DLMF.EllipticIntegrals.Inequalities
+import DLMF.EllipticIntegrals.InequalityTools
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Carlson.Mean.Bounds
+import Carlson.Elliptic.CapacityBound
+import DLMF.Elliptic.ThirdKind
 
 /-!
 # Inequalities for incomplete Legendre integrals (DLMF §19.9(ii))
@@ -41,7 +48,6 @@ open scoped Real Topology NNReal
 namespace DLMF.EllipticIntegrals
 
 open DLMF.JacobiElliptic
-open DLMF.Hypergeometric (pochhammer_ofReal hasSum_pochhammer_div_factorial)
 
 /-! ### §19.9(ii) Incomplete integrals -/
 
@@ -58,14 +64,14 @@ theorem incompleteEllipticF_bounds {φ k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hφ
   have hm0 : 0 ≤ k ^ 2 := sq_nonneg k
   rw [re_incompleteEllipticF_ofReal hk2.le, DLMF.Elliptic.Real.incompleteEllipticFOfParameter]
   have hc := DLMF.Elliptic.continuous_one_sub_mul_sin_sq_rpow hk2 (-(1 / 2))
-  have hΔ : 0 < 1 - k ^ 2 * Real.sin φ ^ 2 := DLMF.Elliptic.one_sub_mul_sin_sq_pos hk2 φ
+  have hΔ : 0 < 1 - k ^ 2 * Real.sin φ ^ 2 := TauCeti.one_sub_mul_sin_sq_pos hk2 φ
   refine ⟨?_, ?_, ?_⟩
   · have h := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) hφ0
       (continuous_const.intervalIntegrable 0 φ)
       (hc.intervalIntegrable 0 φ) (f := fun _ => (1 : ℝ)) (fun θ hθ => by
-        rw [rpow_neg_half_eq_inv_sqrt (DLMF.Elliptic.one_sub_mul_sin_sq_pos hk2 θ).le]
+        rw [rpow_neg_half_eq_inv_sqrt (TauCeti.one_sub_mul_sin_sq_pos hk2 θ).le]
         have h1 := one_sub_mul_sin_sq_le_one hm0 θ
-        have h2 := DLMF.Elliptic.one_sub_mul_sin_sq_pos hk2 θ
+        have h2 := TauCeti.one_sub_mul_sin_sq_pos hk2 θ
         rw [one_le_inv₀ (Real.sqrt_pos.mpr h2)]
         exact Real.sqrt_le_one.mpr h1)
     simpa using h
@@ -74,7 +80,7 @@ theorem incompleteEllipticF_bounds {φ k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hφ
       (continuous_const.intervalIntegrable 0 φ)
       (g := fun _ => (Real.sqrt (1 - k ^ 2 * Real.sin φ ^ 2))⁻¹)
       (fun θ hθ => by
-        rw [rpow_neg_half_eq_inv_sqrt (DLMF.Elliptic.one_sub_mul_sin_sq_pos hk2 θ).le]
+        rw [rpow_neg_half_eq_inv_sqrt (TauCeti.one_sub_mul_sin_sq_pos hk2 θ).le]
         exact inv_anti₀ (Real.sqrt_pos.mpr hΔ)
           (Real.sqrt_le_sqrt (one_sub_mul_sin_sq_le_of_le hm0 hθ.1 hθ.2 hφ1)))
     simpa [div_eq_mul_inv] using h
@@ -87,7 +93,7 @@ theorem incompleteEllipticF_bounds {φ k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hφ
       rw [uIcc_of_le hφ0]
       exact (Real.continuous_cos.continuousOn).inv₀ fun θ hθ => (hcos θ hθ).ne'
     · intro θ hθ
-      rw [rpow_neg_half_eq_inv_sqrt (DLMF.Elliptic.one_sub_mul_sin_sq_pos hk2 θ).le]
+      rw [rpow_neg_half_eq_inv_sqrt (TauCeti.one_sub_mul_sin_sq_pos hk2 θ).le]
       refine inv_anti₀ (hcos θ hθ) ?_
       rw [← Real.sqrt_sq (hcos θ hθ).le]
       exact Real.sqrt_le_sqrt (cos_sq_le_one_sub_mul_sin_sq hk2.le θ)
@@ -106,7 +112,7 @@ theorem incompleteEllipticE_bounds {φ k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hφ
   · have h := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) hφ0
       (Real.continuous_cos.intervalIntegrable 0 φ)
       (hc.intervalIntegrable 0 φ) (fun θ hθ => by
-        rw [rpow_half_eq_sqrt]
+        rw [← Real.sqrt_eq_rpow]
         have hcos : 0 ≤ Real.cos θ :=
           Real.cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2]⟩
         rw [← Real.sqrt_sq hcos]
@@ -116,13 +122,13 @@ theorem incompleteEllipticE_bounds {φ k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hφ
       (continuous_const.intervalIntegrable 0 φ)
       (hc.intervalIntegrable 0 φ) (f := fun _ => Real.sqrt (1 - k ^ 2 * Real.sin φ ^ 2))
       (fun θ hθ => by
-        rw [rpow_half_eq_sqrt]
+        rw [← Real.sqrt_eq_rpow]
         exact Real.sqrt_le_sqrt (one_sub_mul_sin_sq_le_of_le hm0 hθ.1 hθ.2 hφ1))
     simpa using h
   · have h := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) hφ0
       (hc.intervalIntegrable 0 φ)
       (continuous_const.intervalIntegrable 0 φ) (g := fun _ => (1 : ℝ)) (fun θ _ => by
-        rw [rpow_half_eq_sqrt]
+        rw [← Real.sqrt_eq_rpow]
         exact Real.sqrt_le_one.mpr (one_sub_mul_sin_sq_le_one hm0 θ))
     simpa using h
 
@@ -158,7 +164,7 @@ theorem incompleteEllipticPi_bounds {φ α2 k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
   rw [show (0 : ℝ) ^ 2 = 0 by norm_num, one_pow]
   have hcont : ∀ m : ℝ, m < 1 → Continuous (DLMF.Elliptic.piIntegrand α2 m) :=
     fun m hm => DLMF.Elliptic.continuous_piIntegrand hα hm
-  have hΔ : 0 < 1 - k ^ 2 * Real.sin φ ^ 2 := DLMF.Elliptic.one_sub_mul_sin_sq_pos hk2 φ
+  have hΔ : 0 < 1 - k ^ 2 * Real.sin φ ^ 2 := TauCeti.one_sub_mul_sin_sq_pos hk2 φ
   refine ⟨?_, ?_, ?_⟩
   · refine intervalIntegral.integral_mono_on hφ0 ((hcont 0 (by norm_num)).intervalIntegrable _ _)
       ((hcont _ hk2).intervalIntegrable _ _) fun θ _ => ?_
@@ -171,7 +177,7 @@ theorem incompleteEllipticPi_bounds {φ α2 k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     unfold DLMF.Elliptic.piIntegrand
     simp only [zero_mul, sub_zero, Real.one_rpow, mul_one]
     refine mul_le_mul_of_nonneg_left ?_ (inv_one_sub_mul_sin_sq_pos hα θ).le
-    rw [rpow_neg_half_eq_inv_sqrt (DLMF.Elliptic.one_sub_mul_sin_sq_pos hk2 θ).le]
+    rw [rpow_neg_half_eq_inv_sqrt (TauCeti.one_sub_mul_sin_sq_pos hk2 θ).le]
     exact inv_anti₀ (Real.sqrt_pos.mpr hΔ)
       (Real.sqrt_le_sqrt (one_sub_mul_sin_sq_le_of_le hm0 hθ.1 hθ.2 hφ1))
   · intro hφ2
@@ -187,7 +193,7 @@ theorem incompleteEllipticPi_bounds {φ α2 k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
       rw [uIcc_of_le hφ0]
       unfold DLMF.Elliptic.piIntegrand
       refine ContinuousOn.mul ((Continuous.inv₀ (by fun_prop)
-        fun θ => (DLMF.Elliptic.one_sub_mul_sin_sq_pos hα θ).ne').continuousOn) ?_
+        fun θ => (TauCeti.one_sub_mul_sin_sq_pos hα θ).ne').continuousOn) ?_
       · exact ContinuousOn.rpow_const (by fun_prop) fun θ hθ => Or.inl (hbase θ hθ).ne'
     · have hb := hbase θ hθ
       exact piIntegrand_le_piIntegrand_of_le hα hk2.le (by linarith)
@@ -247,7 +253,7 @@ theorem incompleteEllipticF_div_sin_bounds {φ k : ℝ} (hk0 : 0 < k) (hk1 : k <
   have hs : 0 < Real.sin φ := Real.sin_pos_of_pos_of_lt_pi hφ0 (by linarith [Real.pi_pos])
   have hc : 0 < Real.cos φ := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hφ1⟩
   have hx : 0 < Real.cos φ ^ 2 := sq_pos_of_pos hc
-  have hy : 0 < 1 - k ^ 2 * Real.sin φ ^ 2 := DLMF.Elliptic.one_sub_mul_sin_sq_pos hk φ
+  have hy : 0 < 1 - k ^ 2 * Real.sin φ ^ 2 := TauCeti.one_sub_mul_sin_sq_pos hk φ
   have hxy : ¬(Real.cos φ ^ 2 = 1 - k ^ 2 * Real.sin φ ^ 2 ∧ 1 - k ^ 2 * Real.sin φ ^ 2 = 1) := by
     intro he
     nlinarith [Real.sin_sq_add_cos_sq φ, sq_pos_of_pos hs]
@@ -351,8 +357,8 @@ private lemma hasDerivAt_artanh_of_mem_Ioo {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 
   field_simp
   ring
 
-/-- Identity under the stated parameter and domain assumptions: `∫ θ in (0 : ℝ)..φ, Real.cos θ /
-(1 - q ^ 2 * Real.sin θ ^ 2) = q⁻¹ * Real.artanh (q * Real.sin φ)`. -/
+/-- For `q > 0`, `0 ≤ φ < π/2` and `q sin φ < 1`,
+`∫₀^φ cos θ / (1 - q² sin²θ) dθ = q⁻¹ artanh(q sin φ)`. -/
 private lemma integral_cos_div_one_sub_sq_mul_sin_sq {q φ : ℝ} (hq : 0 < q) (hφ0 : 0 ≤ φ)
     (hφ1 : φ < π / 2)
     (hqs : q * Real.sin φ < 1) :
@@ -418,8 +424,8 @@ private lemma sq_integral_sqrt_mul_sqrt_le {f g : ℝ → ℝ} {a b : ℝ} (hab 
   rw [discrim] at this
   nlinarith
 
-/-- Estimate under the stated parameter and domain assumptions: `c / ((a + b) / 2) ≤ c * (a⁻¹ +
-b⁻¹) / 2`. -/
+/-- For `a, b > 0` and `c ≥ 0`, dividing by the arithmetic mean is bounded by the mean of the
+quotients: `c / ((a + b)/2) ≤ c (a⁻¹ + b⁻¹)/2`. -/
 private lemma div_avg_le_mul_avg_inv {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ c) :
     c / ((a + b) / 2) ≤ c * (a⁻¹ + b⁻¹) / 2 := by
   rw [div_le_iff₀ (by positivity)]
@@ -430,8 +436,7 @@ private lemma div_avg_le_mul_avg_inv {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc
     rw [le_div_iff₀ (by positivity)]; nlinarith [sq_nonneg (a - b)]
   nlinarith
 
-/-- Estimate under the stated parameter and domain assumptions: `c / ((c ^ 2 + b) / 2) ≤
-(Real.sqrt b)⁻¹`. -/
+/-- For `b, c > 0`, `c / ((c² + b)/2) ≤ 1/√b` (AM–GM). -/
 private lemma div_avg_sq_add_le_inv_sqrt {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
     c / ((c ^ 2 + b) / 2) ≤ (Real.sqrt b)⁻¹ := by
   have hsb := Real.sq_sqrt hb.le
@@ -439,8 +444,7 @@ private lemma div_avg_sq_add_le_inv_sqrt {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
   rw [div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ hsb0]
   nlinarith [sq_nonneg (c - Real.sqrt b)]
 
-/-- Identity under the stated parameter and domain assumptions: `Real.sqrt (c * ((c ^ 2)⁻¹ + b⁻¹)
-/ 2) * Real.sqrt (c / ((c ^ 2 + b) / 2)) = (Real.sqrt b)⁻¹`. -/
+/-- For `b, c > 0`, `√(c (c⁻² + b⁻¹)/2) · √(c / ((c² + b)/2)) = 1/√b`. -/
 private lemma sqrt_mul_sqrt_avg_eq_inv_sqrt {b c : ℝ} (hc : 0 < c) (hb : 0 < b) :
     Real.sqrt (c * ((c ^ 2)⁻¹ + b⁻¹) / 2) * Real.sqrt (c / ((c ^ 2 + b) / 2)) =
       (Real.sqrt b)⁻¹ := by
@@ -475,7 +479,7 @@ theorem incompleteEllipticF_arctanh_bounds {φ k : ℝ} (hk0 : 0 < k) (hk1 : k <
   have hc : ∀ θ ∈ Icc (0 : ℝ) φ, 0 < Real.cos θ := fun θ hθ =>
     Real.cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2]⟩
   have hb : ∀ θ : ℝ, 0 < 1 - k ^ 2 * Real.sin θ ^ 2 := fun θ =>
-    DLMF.Elliptic.one_sub_mul_sin_sq_pos hk2 θ
+    TauCeti.one_sub_mul_sin_sq_pos hk2 θ
   have hsq : ∀ θ : ℝ, 1 - Real.sin θ ^ 2 = Real.cos θ ^ 2 := fun θ => by
     nlinarith [Real.sin_sq_add_cos_sq θ]
   set A : ℝ → ℝ := fun θ => Real.cos θ * ((1 - Real.sin θ ^ 2)⁻¹ +

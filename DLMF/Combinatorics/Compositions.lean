@@ -6,8 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.Basic.Partitions
-public import Mathlib.Combinatorics.Enumerative.Composition
-public import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Nat.Fib.Basic
 

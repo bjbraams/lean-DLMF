@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.CoalescingSaddles.Basic.AuxiliaryData
-public import DLMF.CoalescingSaddles.CanonicalIntegrals
+public import DLMF.CoalescingSaddles.AuxiliaryData
+import DLMF.CoalescingSaddles.CanonicalIntegrals.ContoursAndSymmetries
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Zeros of the canonical integrals
@@ -14,7 +17,7 @@ public import DLMF.CoalescingSaddles.CanonicalIntegrals
 DLMF §36.7 describes the zeros of the canonical integrals, mostly through approximate formulas
 read off from the stationary-phase approximation and from numerical computation (Berry, Nye and
 Wright 1979). The approximate loci 36.7.1, 36.7.2, 36.7.4–36.7.7 are definitions in
-`DLMF.CoalescingSaddles.Basic.AuxiliaryData`. This file contains the exact statements.
+`DLMF.CoalescingSaddles.AuxiliaryData`. This file contains the exact statements.
 
 ## Main results
 

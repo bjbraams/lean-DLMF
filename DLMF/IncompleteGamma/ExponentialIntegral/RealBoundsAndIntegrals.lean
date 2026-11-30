@@ -6,6 +6,16 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.IncompleteGamma.ExponentialIntegral.RepresentationsAndContinuation
+public import DLMF.Hypergeometric.Basic.PrincipalBranch
+public import DLMF.Confluent.Basic.ErrorFunctions
+import DLMF.IncompleteGamma.SpecialValues
+import DLMF.ExpIntegrals.AnalyticProperties
+import DLMF.Confluent.Integrals.Laplace
+import DLMF.Confluent.ExpIntegral
+import DLMF.Hypergeometric.ArgumentContinuation
+import DLMF.Hypergeometric.Basic.CutPlane
+import Mathlib.MeasureTheory.Integral.Gamma
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Generalized exponential integral: real bounds and integrals

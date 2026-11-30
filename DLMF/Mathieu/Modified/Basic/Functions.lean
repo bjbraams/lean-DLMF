@@ -5,10 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.ODE.Wronskian
-
 public import DLMF.Mathieu.Noninteger.Basic
 public import DLMF.Bessel.Basic.Definitions
+
 /-!
 # Modified Mathieu functions, cylinder expansions and joining factors
 
@@ -97,6 +96,13 @@ def modMathieuCe (ν z q : ℂ) : ℂ :=
     (if q.im = 0 then mathieuCe h.choose (I * z) q.re else 0)
   else mathieuCeNu ν (I * z) q
 
+/-- The defining formula of `modMathieuCe`. -/
+theorem modMathieuCe_def (ν z q : ℂ) :
+    modMathieuCe ν z q =
+      if h : ∃ n : ℕ, (n : ℂ) = ν then
+        (if q.im = 0 then mathieuCe h.choose (I * z) q.re else 0)
+      else mathieuCeNu ν (I * z) q := rfl
+
 /-- The **modified Mathieu function** `Se_ν(z, q) = ∓ i se_ν(± i z, q)` (DLMF 28.20.4),
 `ν ≠ 0, -1, -2, …` (upper sign; both signs agree since `se_ν` is odd). For `ν = n ≥ 1` this is
 `-i se_n(iz, q)` (real `q`; junk `0` for nonreal `q`); otherwise `-i se_ν(iz, q)` of 28.12.13. -/
@@ -107,11 +113,22 @@ def modMathieuSe (ν z q : ℂ) : ℂ :=
     (if q.im = 0 then -I * mathieuSe h.choose (I * z) q.re else 0)
   else -I * mathieuSeNu ν (I * z) q
 
+/-- The defining formula of `modMathieuSe`. -/
+theorem modMathieuSe_def (ν z q : ℂ) :
+    modMathieuSe ν z q =
+      if h : ∃ n : ℕ, n ≠ 0 ∧ (n : ℂ) = ν then
+        (if q.im = 0 then -I * mathieuSe h.choose (I * z) q.re else 0)
+      else -I * mathieuSeNu ν (I * z) q := rfl
+
 /-- The **modified Mathieu function** `Me_ν(z, q) = me_ν(-iz, q)` (DLMF 28.20.5). -/
 @[expose,
   dlmf 28.20.E5]
 def modMathieuMe (ν z q : ℂ) : ℂ :=
   mathieuMe ν (-I * z) q
+
+/-- The defining formula of `modMathieuMe`. -/
+theorem modMathieuMe_def (ν z q : ℂ) :
+    modMathieuMe ν z q = mathieuMe ν (-I * z) q := rfl
 
 /-- The **modified Mathieu function** `Fe_n(z, q) = ∓ i fe_n(± i z, q)` (DLMF 28.20.6),
 `n = 0, 1, …`, real `q` (upper sign; `fe_n` is odd). -/
@@ -120,12 +137,20 @@ def modMathieuMe (ν z q : ℂ) : ℂ :=
 def modMathieuFe (n : ℕ) (z : ℂ) (q : ℝ) : ℂ :=
   -I * mathieuFe n (I * z) q
 
+/-- The defining formula of `modMathieuFe`. -/
+theorem modMathieuFe_def (n : ℕ) (z : ℂ) (q : ℝ) :
+    modMathieuFe n z q = -I * mathieuFe n (I * z) q := rfl
+
 /-- The **modified Mathieu function** `Ge_n(z, q) = ge_n(± i z, q)` (DLMF 28.20.7),
 `n = 1, 2, …`, real `q` (`ge_n` is even). -/
 @[expose,
   dlmf 28.20.E7]
 def modMathieuGe (n : ℕ) (z : ℂ) (q : ℝ) : ℂ :=
   mathieuGe n (I * z) q
+
+/-- The defining formula of `modMathieuGe`. -/
+theorem modMathieuGe_def (n : ℕ) (z : ℂ) (q : ℝ) :
+    modMathieuGe n z q = mathieuGe n (I * z) q := rfl
 
 /-! ### Cylinder functions continued in `z` (28.23.1) -/
 
@@ -137,6 +162,12 @@ def besselJExp (μ h z : ℂ) : ℂ :=
   (h / 2) ^ μ * Complex.exp (μ * z) *
     regularizedHGFun (∅ : Multiset ℂ) {μ + 1} (-((h * Complex.exp z) ^ 2 / 4))
 
+/-- The defining formula of `besselJExp`. -/
+theorem besselJExp_def (μ h z : ℂ) :
+    besselJExp μ h z =
+      (h / 2) ^ μ * Complex.exp (μ * z) *
+        regularizedHGFun (∅ : Multiset ℂ) {μ + 1} (-((h * Complex.exp z) ^ 2 / 4)) := rfl
+
 /-- `Y_μ(h e^z)` continued analytically in `z` (DLMF 10.2.3, integer orders by the limit in the
 order, as for `DLMF.Bessel.besselY`), built from `besselJExp`. -/
 @[expose]
@@ -145,6 +176,15 @@ def besselYExp (μ h z : ℂ) : ℂ :=
     Filter.limUnder (𝓝[≠] μ) (fun μ' =>
       (besselJExp μ' h z * Complex.cos (μ' * π) - besselJExp (-μ') h z) / Complex.sin (μ' * π))
   else (besselJExp μ h z * Complex.cos (μ * π) - besselJExp (-μ) h z) / Complex.sin (μ * π)
+
+/-- The defining formula of `besselYExp`. -/
+theorem besselYExp_def (μ h z : ℂ) :
+    besselYExp μ h z =
+      if ∃ k : ℤ, μ = k then
+        Filter.limUnder (𝓝[≠] μ) (fun μ' =>
+          (besselJExp μ' h z * Complex.cos (μ' * π) - besselJExp (-μ') h z) / Complex.sin (μ' * π))
+      else (besselJExp μ h z * Complex.cos (μ * π) - besselJExp (-μ) h z) / Complex.sin (μ * π) :=
+  rfl
 
 /-- The **cylinder functions** `𝒞^{(j)}_μ(h e^z)` of DLMF 28.23.1, continued analytically in
 `z`: `j = 1, 2, 3, 4` give `J_μ`, `Y_μ`, `H^{(1)}_μ = J_μ + i Y_μ`, `H^{(2)}_μ = J_μ - i Y_μ`
@@ -178,11 +218,19 @@ def mathieuCyl (j : ℕ) (μ w : ℂ) : ℂ :=
 def mathieuCylCosh (j : ℕ) (μ h z : ℂ) : ℂ :=
   mathieuCylExp j μ h (z + Complex.log (1 + Complex.exp (-2 * z)))
 
+/-- The defining formula of `mathieuCylCosh`. -/
+theorem mathieuCylCosh_def (j : ℕ) (μ h z : ℂ) :
+    mathieuCylCosh j μ h z = mathieuCylExp j μ h (z + Complex.log (1 + Complex.exp (-2 * z))) := rfl
+
 /-- `𝒞^{(j)}_μ(2h sinh z)` continued from the positive real axis through `Re z > 0`
 (DLMF 28.23.4, 28.23.7): `𝒞^{(j)}_μ(h e^{z'})` with `z' = z + log(1 - e^{-2z})`. -/
 @[expose]
 def mathieuCylSinh (j : ℕ) (μ h z : ℂ) : ℂ :=
   mathieuCylExp j μ h (z + Complex.log (1 - Complex.exp (-2 * z)))
+
+/-- The defining formula of `mathieuCylSinh`. -/
+theorem mathieuCylSinh_def (j : ℕ) (μ h z : ℂ) :
+    mathieuCylSinh j μ h z = mathieuCylExp j μ h (z + Complex.log (1 - Complex.exp (-2 * z))) := rfl
 
 /-! ### The functions `M^{(j)}_ν` (§28.20(iii), 28.24.1) -/
 
@@ -195,6 +243,12 @@ def ModMathieuAdmissible (ν h : ℂ) : Prop :=
   ((∀ m : ℤ, (m : ℂ) ≠ ν) ∧ MathieuNormalSegment ν (h ^ 2)) ∨
     ((∃ m : ℤ, (m : ℂ) = ν) ∧ (h ^ 2).im = 0)
 
+/-- `ModMathieuAdmissible` holds exactly when its defining condition holds. -/
+theorem modMathieuAdmissible_iff (ν h : ℂ) :
+    ModMathieuAdmissible ν h ↔
+      ((∀ m : ℤ, (m : ℂ) ≠ ν) ∧ MathieuNormalSegment ν (h ^ 2)) ∨
+        ((∃ m : ℤ, (m : ℂ) = ν) ∧ (h ^ 2).im = 0) := Iff.rfl
+
 /-- The `ℓ`-th term `(-1)^ℓ c^ν_{2ℓ}(h²) J_{ℓ-n}(h e^{-z}) 𝒞^{(j)}_{ν+n+ℓ}(h e^z)` of the
 cross-product series DLMF 28.24.1 with index `n`. -/
 @[expose]
@@ -202,12 +256,23 @@ def modMathieuTerm (j : ℕ) (ν z h : ℂ) (n ℓ : ℤ) : ℂ :=
   (-1 : ℂ) ^ ℓ * mathieuMeCoeff ν (h ^ 2) ℓ * besselJExp ((ℓ - n : ℤ) : ℂ) h (-z) *
     mathieuCylExp j (ν + n + ℓ) h z
 
+/-- The defining formula of `modMathieuTerm`. -/
+theorem modMathieuTerm_def (j : ℕ) (ν z h : ℂ) (n ℓ : ℤ) :
+    modMathieuTerm j ν z h n ℓ =
+      (-1 : ℂ) ^ ℓ * mathieuMeCoeff ν (h ^ 2) ℓ * besselJExp ((ℓ - n : ℤ) : ℂ) h (-z) *
+        mathieuCylExp j (ν + n + ℓ) h z := rfl
+
 /-- An index `n` with `c^ν_{2n}(h²) ≠ 0` (by choice; `0` if all coefficients vanish), used to
 normalize 28.24.1. DLMF 28.22.13 recommends, for computation, an index of maximal
 `|c^ν_{2n}(h²)|`; by 28.24.1 the value of `M^{(j)}_ν` does not depend on the index. -/
 @[expose]
 def modMathieuIndex (ν h : ℂ) : ℤ :=
   if hc : ∃ n : ℤ, mathieuMeCoeff ν (h ^ 2) n ≠ 0 then hc.choose else 0
+
+/-- The defining formula of `modMathieuIndex`. -/
+theorem modMathieuIndex_def (ν h : ℂ) :
+    modMathieuIndex ν h =
+      if hc : ∃ n : ℤ, mathieuMeCoeff ν (h ^ 2) n ≠ 0 then hc.choose else 0 := rfl
 
 /-- The **modified Mathieu functions** `M^{(j)}_ν(z, h)`, `j = 1, 2, 3, 4` (DLMF §28.20(iii)),
 `q = h²`, `a = λ_ν(q)`, defined by the cross-product series 28.24.1:
@@ -222,6 +287,12 @@ def modMathieuM (j : ℕ) (ν z h : ℂ) : ℂ :=
   (mathieuMeCoeff ν (h ^ 2) (modMathieuIndex ν h))⁻¹ *
     ∑' ℓ : ℤ, modMathieuTerm j ν z h (modMathieuIndex ν h) ℓ
 
+/-- The defining formula of `modMathieuM`. -/
+theorem modMathieuM_def (j : ℕ) (ν z h : ℂ) :
+    modMathieuM j ν z h =
+      (mathieuMeCoeff ν (h ^ 2) (modMathieuIndex ν h))⁻¹ *
+        ∑' ℓ : ℤ, modMathieuTerm j ν z h (modMathieuIndex ν h) ℓ := rfl
+
 /-- The **radial Mathieu function** `Mc^{(j)}_n(z, h) = M^{(j)}_n(z, h)`, `n = 0, 1, …`
 (DLMF 28.20.15). -/
 @[expose,
@@ -229,12 +300,20 @@ def modMathieuM (j : ℕ) (ν z h : ℂ) : ℂ :=
 def radialMathieuMc (j n : ℕ) (z h : ℂ) : ℂ :=
   modMathieuM j n z h
 
+/-- The defining formula of `radialMathieuMc`. -/
+theorem radialMathieuMc_def (j n : ℕ) (z h : ℂ) :
+    radialMathieuMc j n z h = modMathieuM j n z h := rfl
+
 /-- The **radial Mathieu function** `Ms^{(j)}_n(z, h) = (-1)^n M^{(j)}_{-n}(z, h)`,
 `n = 1, 2, …` (DLMF 28.20.16). -/
 @[expose,
   dlmf 28.20.E16]
 def radialMathieuMs (j n : ℕ) (z h : ℂ) : ℂ :=
   (-1 : ℂ) ^ n * modMathieuM j (-(n : ℂ)) z h
+
+/-- The defining formula of `radialMathieuMs`. -/
+theorem radialMathieuMs_def (j n : ℕ) (z h : ℂ) :
+    radialMathieuMs j n z h = (-1 : ℂ) ^ n * modMathieuM j (-(n : ℂ)) z h := rfl
 
 /-! ### `Ie_n`, `Io_n`, `Ke_n`, `Ko_n` (§28.20(v)) -/
 
@@ -244,11 +323,19 @@ def radialMathieuMs (j n : ℕ) (z h : ℂ) : ℂ :=
 def modMathieuIe (n : ℕ) (z h : ℂ) : ℂ :=
   I ^ (-(n : ℤ)) * radialMathieuMc 1 n z (I * h)
 
+/-- The defining formula of `modMathieuIe`. -/
+theorem modMathieuIe_def (n : ℕ) (z h : ℂ) :
+    modMathieuIe n z h = I ^ (-(n : ℤ)) * radialMathieuMc 1 n z (I * h) := rfl
+
 /-- `Io_n(z, h) = i^{-n} Ms^{(1)}_n(z, ih)` (DLMF 28.20.18). -/
 @[expose,
   dlmf 28.20.E18]
 def modMathieuIo (n : ℕ) (z h : ℂ) : ℂ :=
   I ^ (-(n : ℤ)) * radialMathieuMs 1 n z (I * h)
+
+/-- The defining formula of `modMathieuIo`. -/
+theorem modMathieuIo_def (n : ℕ) (z h : ℂ) :
+    modMathieuIo n z h = I ^ (-(n : ℤ)) * radialMathieuMs 1 n z (I * h) := rfl
 
 /-- `Ke_n(z, h)` (DLMF 28.20.19): `Ke_{2m} = (-1)^m (π i / 2) Mc^{(3)}_{2m}(z, ih)` and
 `Ke_{2m+1} = (-1)^{m+1} (π / 2) Mc^{(3)}_{2m+1}(z, ih)`. -/
@@ -258,6 +345,12 @@ def modMathieuKe (n : ℕ) (z h : ℂ) : ℂ :=
   if Even n then (-1 : ℂ) ^ (n / 2) * (π * I / 2) * radialMathieuMc 3 n z (I * h)
   else (-1 : ℂ) ^ (n / 2 + 1) * (π / 2) * radialMathieuMc 3 n z (I * h)
 
+/-- The defining formula of `modMathieuKe`. -/
+theorem modMathieuKe_def (n : ℕ) (z h : ℂ) :
+    modMathieuKe n z h =
+      if Even n then (-1 : ℂ) ^ (n / 2) * (π * I / 2) * radialMathieuMc 3 n z (I * h)
+      else (-1 : ℂ) ^ (n / 2 + 1) * (π / 2) * radialMathieuMc 3 n z (I * h) := rfl
+
 /-- `Ko_n(z, h)` (DLMF 28.20.20): `Ko_{2m} = (-1)^m (π i / 2) Ms^{(3)}_{2m}(z, ih)` and
 `Ko_{2m+1} = (-1)^{m+1} (π / 2) Ms^{(3)}_{2m+1}(z, ih)`. -/
 @[expose,
@@ -266,6 +359,12 @@ def modMathieuKo (n : ℕ) (z h : ℂ) : ℂ :=
   if Even n then (-1 : ℂ) ^ (n / 2) * (π * I / 2) * radialMathieuMs 3 n z (I * h)
   else (-1 : ℂ) ^ (n / 2 + 1) * (π / 2) * radialMathieuMs 3 n z (I * h)
 
+/-- The defining formula of `modMathieuKo`. -/
+theorem modMathieuKo_def (n : ℕ) (z h : ℂ) :
+    modMathieuKo n z h =
+      if Even n then (-1 : ℂ) ^ (n / 2) * (π * I / 2) * radialMathieuMs 3 n z (I * h)
+      else (-1 : ℂ) ^ (n / 2 + 1) * (π / 2) * radialMathieuMs 3 n z (I * h) := rfl
+
 /-! ### Regions and factors of §§28.20–28.24 -/
 
 /-- The filter `Re z → +∞` with `a ≤ Im z ≤ b`. -/
@@ -273,10 +372,9 @@ def modMathieuKo (n : ℕ) (z h : ℂ) : ℂ :=
 def reAtTopStrip (a b : ℝ) : Filter ℂ :=
   comap Complex.re atTop ⊓ 𝓟 {z : ℂ | a ≤ z.im ∧ z.im ≤ b}
 
-/-- The common scalar Wronskian in the DLMF normalization. -/
-@[deprecated ODE.wronskian +typeChanged (since := "2026-11-15")]
-abbrev complexWronskian (f g : ℂ → ℂ) (z : ℂ) : ℂ := ODE.wronskian f g z
-
+/-- The defining formula of `reAtTopStrip`. -/
+theorem reAtTopStrip_def (a b : ℝ) :
+    reAtTopStrip a b = comap Complex.re atTop ⊓ 𝓟 {z : ℂ | a ≤ z.im ∧ z.im ≤ b} := rfl
 
 /-- The convergence condition of the integer-order series in `2h cosh z` (DLMF 28.23, after
 28.23.13): for `j = 1` all `z` (except the zeros of `cosh z`, where `𝒞(2h cosh z)` is
@@ -285,16 +383,30 @@ continued), for `j = 2, 3, 4` the region `Re z > 0`, `|cosh z| > 1`. -/
 def ModMathieuCoshRegion (j : ℕ) (z : ℂ) : Prop :=
   (j = 1 ∧ Complex.cosh z ≠ 0) ∨ (0 < z.re ∧ 1 < ‖Complex.cosh z‖)
 
+/-- `ModMathieuCoshRegion` holds exactly when its defining condition holds. -/
+theorem modMathieuCoshRegion_iff (j : ℕ) (z : ℂ) :
+    ModMathieuCoshRegion j z ↔
+      (j = 1 ∧ Complex.cosh z ≠ 0) ∨ (0 < z.re ∧ 1 < ‖Complex.cosh z‖) := Iff.rfl
+
 /-- The convergence condition of the integer-order series in `2h sinh z` (DLMF 28.23, after
 28.23.13). -/
 @[expose]
 def ModMathieuSinhRegion (j : ℕ) (z : ℂ) : Prop :=
   (j = 1 ∧ Complex.sinh z ≠ 0) ∨ (0 < z.re ∧ 1 < ‖Complex.sinh z‖)
 
+/-- `ModMathieuSinhRegion` holds exactly when its defining condition holds. -/
+theorem modMathieuSinhRegion_iff (j : ℕ) (z : ℂ) :
+    ModMathieuSinhRegion j z ↔
+      (j = 1 ∧ Complex.sinh z ≠ 0) ∨ (0 < z.re ∧ 1 < ‖Complex.sinh z‖) := Iff.rfl
+
 /-- The factor `ε_s` of §28.24: `ε_0 = 2`, `ε_s = 1` for `s ≥ 1`. -/
 @[expose]
 def mathieuEpsilon (s : ℕ) : ℂ :=
   if s = 0 then 2 else 1
+
+/-- The defining formula of `mathieuEpsilon`. -/
+theorem mathieuEpsilon_def (s : ℕ) :
+    mathieuEpsilon s = if s = 0 then 2 else 1 := rfl
 
 /-! ### Joining factors (§28.22(i)) -/
 
@@ -311,6 +423,16 @@ def mathieuJoinGe (m : ℕ) (h : ℝ) : ℂ :=
     (-1 : ℂ) ^ (m / 2 + 1) * Real.sqrt (2 / π) *
       deriv (fun z => mathieuCe m z (h ^ 2)) (π / 2) / (h * mathieuFourierA m 1 (h ^ 2))
 
+/-- The defining formula of `mathieuJoinGe`. -/
+theorem mathieuJoinGe_def (m : ℕ) (h : ℝ) :
+    mathieuJoinGe m h =
+      if Even m then
+        (-1 : ℂ) ^ (m / 2) * Real.sqrt (2 / π) * mathieuCe m (π / 2) (h ^ 2) /
+          mathieuFourierA m 0 (h ^ 2)
+      else
+        (-1 : ℂ) ^ (m / 2 + 1) * Real.sqrt (2 / π) *
+          deriv (fun z => mathieuCe m z (h ^ 2)) (π / 2) / (h * mathieuFourierA m 1 (h ^ 2)) := rfl
+
 /-- The **joining factor** `g_{o,m}(h)` (DLMF 28.22.7–28.22.8), real `h`, `m ≥ 1`:
 `g_{o,2m+1} = (-1)^m √(2/π) se_{2m+1}(π/2, h²) / (h B^{2m+1}_1(h²))` and
 `g_{o,2m+2} = (-1)^{m+1} √(2/π) se'_{2m+2}(π/2, h²) / (h² B^{2m+2}_2(h²))`. -/
@@ -324,11 +446,27 @@ def mathieuJoinGo (m : ℕ) (h : ℝ) : ℂ :=
     (-1 : ℂ) ^ ((m - 2) / 2 + 1) * Real.sqrt (2 / π) *
       deriv (fun z => mathieuSe m z (h ^ 2)) (π / 2) / (h ^ 2 * mathieuFourierB m 2 (h ^ 2))
 
+/-- The defining formula of `mathieuJoinGo`. -/
+theorem mathieuJoinGo_def (m : ℕ) (h : ℝ) :
+    mathieuJoinGo m h =
+      if Odd m then
+        (-1 : ℂ) ^ (m / 2) * Real.sqrt (2 / π) * mathieuSe m (π / 2) (h ^ 2) /
+          (h * mathieuFourierB m 1 (h ^ 2))
+      else
+        (-1 : ℂ) ^ ((m - 2) / 2 + 1) * Real.sqrt (2 / π) *
+          deriv (fun z => mathieuSe m z (h ^ 2)) (π / 2) / (h ^ 2 * mathieuFourierB m 2 (h ^ 2)) :=
+  rfl
+
 /-- The **joining factor** `f_{e,m}(h) = -√(π/2) g_{e,m}(h) Mc^{(2)}_m(0, h)` (DLMF 28.22.9). -/
 @[expose,
   dlmf 28.22.E9]
 def mathieuJoinFe (m : ℕ) (h : ℝ) : ℂ :=
   -(Real.sqrt (π / 2) : ℂ) * mathieuJoinGe m h * radialMathieuMc 2 m 0 h
+
+/-- The defining formula of `mathieuJoinFe`. -/
+theorem mathieuJoinFe_def (m : ℕ) (h : ℝ) :
+    mathieuJoinFe m h =
+      -(Real.sqrt (π / 2) : ℂ) * mathieuJoinGe m h * radialMathieuMc 2 m 0 h := rfl
 
 /-- The **joining factor** `f_{o,m}(h) = -√(π/2) g_{o,m}(h) Ms^{(2)'}_m(0, h)` (DLMF 28.22.10),
 the prime denoting `d/dz`. -/
@@ -336,5 +474,11 @@ the prime denoting `d/dz`. -/
   dlmf 28.22.E10]
 def mathieuJoinFo (m : ℕ) (h : ℝ) : ℂ :=
   -(Real.sqrt (π / 2) : ℂ) * mathieuJoinGo m h * deriv (fun z => radialMathieuMs 2 m z h) 0
+
+/-- The defining formula of `mathieuJoinFo`. -/
+theorem mathieuJoinFo_def (m : ℕ) (h : ℝ) :
+    mathieuJoinFo m h =
+      -(Real.sqrt (π / 2) : ℂ) * mathieuJoinGo m h * deriv (fun z => radialMathieuMs 2 m z h) 0 :=
+  rfl
 
 end DLMF.Mathieu

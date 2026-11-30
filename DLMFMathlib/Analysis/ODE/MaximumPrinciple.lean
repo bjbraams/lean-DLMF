@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import DLMFMathlib.Analysis.ODE.SturmCount
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
 # A strict maximum principle on a half-line

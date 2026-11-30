@@ -6,22 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenGeneralInterval.Data
-public import Mathlib.Data.Fin.VecNotation
 
-import DLMFMathlib.Analysis.ODE.GeneralWeightedVolterra
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import DLMFMathlib.Analysis.ODE.WeightedVolterra.SelfForcing
+import DLMFMathlib.Analysis.ODE.WeightedVolterra.Existence
+import DLMFMathlib.Analysis.ODE.WeightedVolterra.Iteration
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Exponential Liouville–Green solutions with explicit error bounds
@@ -30,7 +21,7 @@ The phase-parametrized Volterra equation constructs solutions on arbitrary finit
 improper real intervals. Both error components obey the source's sharp exponential
 variation bound and vanish at the selected endpoint. Real perturbations give real
 solutions. Olver, *Asymptotics and Special Functions*, Chapter 6, Theorem 2.1 and §5,
-pp. 193–206, synopsis O-6.03 and O-6.07.
+pp. 193–206.
 -/
 
 @[expose] public noncomputable section
@@ -510,16 +501,9 @@ theorem exists_exponential_left {a b : EReal} (D : Data a b) {u : ℝ} (hu : 0 <
   have hEc : ContDiffOn ℝ 2 E S :=
     (contDiffOn_const.mul (Complex.ofRealCLM.contDiff.comp_contDiffOn D.contDiffOn_phase)).cexp
   have hwc : ContDiffOn ℝ 2 w S := (hAc.mul hEc).mul (contDiffOn_const.add hεc)
-  have hA₁ : ContDiffOn ℝ 1 (deriv D.amplitude) S := by
-    have ha := D.contDiffOn_amplitude
-    rw [show (2 : ℕ∞ω) = 1 + 1 from rfl, contDiffOn_succ_iff_deriv_of_isOpen hopen] at ha
-    exact ha.2.2
-  have hAd (x : ℝ) (hx : x ∈ S) : HasDerivAt A (A' x) x :=
-    ((D.contDiffOn_amplitude.contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by norm_num)).hasDerivAt.ofReal_comp
+  have hAd (x : ℝ) (hx : x ∈ S) : HasDerivAt A (A' x) x := D.hasDerivAt_ofReal_amplitude hx
   have hAdd (x : ℝ) (hx : x ∈ S) : HasDerivAt A' (A'' x) x :=
-    ((hA₁.contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by norm_num)).hasDerivAt.ofReal_comp
+    D.hasDerivAt_ofReal_deriv_amplitude hx
   have hAn (x : ℝ) (hx : x ∈ S) : A x ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (D.amplitude_pos hx).ne'
   have hEd (x : ℝ) (hx : x ∈ S) :
@@ -597,7 +581,7 @@ namespace LiouvilleGreen.RealInterval.Data
 variable {a b : EReal}
 /-- The exponential solution normalized at the endpoint from which its phase increases.
 Both error components have their source constants and tend to zero at that endpoint.
-Olver, Theorem 2.1 and §5, synopsis O-6.03 and O-6.07. -/
+Olver, Theorem 2.1 and §5. -/
 theorem exists_exponential (D : Data a b) {u : ℝ} (hu : 0 < u) (left : Bool)
     (hF : ∀ x ∈ ODE.WeightedVolterra.interval a b,
       IntegrableOn D.density (D.referenceSegment (if left then a else b) x)) :

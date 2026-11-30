@@ -5,8 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.RationalSeries
-public import DLMF.Gamma.Basic.RealDigamma
+public import DLMF.Gamma.Basic.Digamma
+public import Mathlib.Algebra.Polynomial.Derivative
 
 /-!
 # Rational-function series from polynomial residues
@@ -23,7 +23,7 @@ open Polynomial Finset
 namespace DLMF.Gamma
 
 /-- A rational series with distinct real poles is evaluated by digamma values at the
-negated poles. Duverney (2.30)–(2.35), synopsis DU-2.10.
+negated poles. Duverney (2.30)–(2.35).
 The polynomial factorization explicitly records all denominator roots with multiplicity one. -/
 theorem hasSum_polynomial_div_of_distinct_real_roots (P Q : ℝ[X]) (hQ : Q ≠ 0)
     {m : ℕ} (a : Fin m → ℝ) (ha : Function.Injective a)

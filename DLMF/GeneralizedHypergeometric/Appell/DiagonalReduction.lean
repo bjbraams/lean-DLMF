@@ -5,15 +5,22 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.GaussSeries
-import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import DLMF.Hypergeometric.Basic.Pochhammer
+public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 
 /-!
 # A combined-index double series reduces to a Gauss function
 
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018),
-(7.8)–(7.15), pp. 7-4–7-5, synopsis RL-7.02. Absolute convergence permits
+(7.8)–(7.15), pp. 7-4–7-5. Absolute convergence permits
 regrouping by total degree, where the binomial theorem gives `(x+y)^n`.
+
+## Main results
+
+* `hasSum_double_pochhammer_eq_ordinaryHypergeometric_add`: The combined-index double hypergeometric
+  series has the Gauss sum argument, Rao–Lakshminarayanan (7.8)–(7.15)
 -/
 
 public noncomputable section
@@ -24,7 +31,7 @@ open scoped Topology
 namespace DLMF.Hypergeometric
 
 /-- The combined-index double hypergeometric series has the Gauss sum argument,
-Rao–Lakshminarayanan (7.8)–(7.15), synopsis RL-7.02. The domain is the open
+Rao–Lakshminarayanan (7.8)–(7.15). The domain is the open
 absolute-convergence diamond, so `HasSum` has its usual unconditional meaning. -/
 theorem hasSum_double_pochhammer_eq_ordinaryHypergeometric_add {a b c x y : ℂ}
     (hc : ∀ n : ℕ, c ≠ -(n : ℂ)) (hxy : ‖x‖ + ‖y‖ < 1) :

@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import DLMFMathlib.MeasureTheory.Integral.PathParametric
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import DLMFMathlib.MeasureTheory.Integral.PathParametric
 public import DLMF.Heun.Basic.Definitions
+import Mathlib.Analysis.Calculus.Deriv.Mul
+
 /-!
 # Heun's operator along paths; the Type II integral equation (DLMF §31.10(ii))
 

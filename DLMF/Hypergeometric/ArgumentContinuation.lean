@@ -6,9 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Hypergeometric.Basic.PrincipalBranch
-
-public import DLMF.Hypergeometric.Continuation
-public import DLMF.Hypergeometric.Basic.Contiguous
+import DLMF.Hypergeometric.Continuation
+import DLMF.Hypergeometric.Basic.CutPlane
 
 /-!
 # Contiguous relations and Euler's transformation on the cut plane (DLMF §§15.5, 15.8)

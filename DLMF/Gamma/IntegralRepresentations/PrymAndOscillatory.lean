@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.IntegralRepresentations.HankelAndGaussian
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Prym's decomposition and oscillatory Gamma integrals (DLMF 5.9.4–5.9.9)

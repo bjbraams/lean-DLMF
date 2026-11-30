@@ -5,9 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Confluent.TricomiRotated
-public import Mathlib.Algebra.ContinuedFractions.ContinuantsRecurrence
-public import DLMF.Confluent.IncompleteGamma
+public import DLMF.Confluent.Basic.IncompleteGamma
+public import Mathlib.Algebra.ContinuedFractions.Basic
+import DLMF.Confluent.TricomiRotated
+import Mathlib.Algebra.ContinuedFractions.ContinuantsRecurrence
+import DLMF.Confluent.IncompleteGamma
+import Mathlib.Analysis.PSeries
 
 /-!
 # The continued fraction for `Γ(a,x)` (Temme §11.2.2; DLMF 8.9.2)
@@ -19,23 +22,29 @@ fraction `Γ(a,x) = x^a e^{-x}/(x + (1-a)/(1 + 1/(x + (2-a)/(1 + 2/(x + ⋯)))))
 ## Main definitions
 
 * `gammaTail`: the tail integrals `J_m(σ) = ∫₀^∞ t^m (1+t)^σ e^{-xt} dt`.
-* `posContFract`: the continued fraction `a₀/(b₀ + a₁/(b₁ + ⋯))` with zero integer part.
-* `cfScale`: the scaling that normalizes the continuants.
-* `gammaIncCFNum`, `gammaIncCFDen`, `gammaIncContFract`: the partial numerators, partial
-  denominators and the continued fraction of DLMF 8.9.2.
-* `gammaIncCFTail`: the positive backward solution.
+* `positiveContFract`: the continued fraction `a₀/(b₀ + a₁/(b₁ + ⋯))` with zero integer part.
+* `continuantScale`: the scaling `d₀ = 1`, `d₁ = a₀`, `d_{n+2} = a_{n+1} dₙ` that normalizes the
+  continuants.
+* `LegendreGammaContinuedFraction.numerator`, `LegendreGammaContinuedFraction.denominator`: the
+  partial numerators `x^a e^{-x}, 1-a, 1, 2-a, 2, …` and denominators `x, 1, x, 1, …` of
+  DLMF 8.9.2.
+* `legendreGammaContinuedFraction`: the continued fraction of DLMF 8.9.2.
+* `LegendreGammaContinuedFraction.tail`: its positive backward solution.
 
 ## Main results
 
 * `upperIncompleteGamma_eq_gammaTail`: `Γ(a,x) = x^a e^{-x} J₀(a-1)`.
 * `gammaTail_ibp`, `gammaTail_split`: `x J_m(σ) = 0^m + m J_{m-1}(σ) + σ J_m(σ-1)` and
   `J_n(σ) = J_n(σ-1) + J_{n+1}(σ-1)`.
-* `posContFract_det`, `posContFract_error`: the determinant formula and the error bound.
+* `positiveContFract_det`, `positiveContFract_error`: the determinant formula and the error
+  bound.
 * `tendsto_mul_of_seidelStern`: the Seidel–Stern growth lemma.
-* `posContFract_tendsto`: convergence of continued fractions with positive elements and a
-  positive backward solution.
-* `gammaInc_seidelStern_div`: the Seidel–Stern series of the `Γ(a,x)` fraction diverges.
-* `tendsto_gammaIncContFract`: the continued fraction for `Γ(a,x)` (DLMF 8.9.2).
+* `tendsto_convs_positiveContFract`: convergence of continued fractions with positive elements
+  and a positive backward solution.
+* `LegendreGammaContinuedFraction.tendsto_seidelSternSum`: the Seidel–Stern series of the
+  `Γ(a,x)` fraction diverges.
+* `tendsto_convs_legendreGammaContinuedFraction`: the continued fraction for `Γ(a,x)`
+  (DLMF 8.9.2) for real `a < 1` and `x > 0`.
 
 ## Implementation notes
 
@@ -47,8 +56,10 @@ denominators reduces this to the Seidel–Stern growth lemma, which needs the di
 `∑ b_k d_k / d_{k+1}`. For the `Γ(a,x)` fraction, `d_{2j}/d_{2j+1} ≥ c/(j+1)`, so the divergence
 follows from the harmonic series.
 
-DLMF states convergence for every complex `a` and `|ph z| < π`. The real case `a < 1`, `x > 0`
-proved here is the one where all elements are positive.
+DLMF states convergence for every complex `a` and `|ph z| < π`; that form is
+`DLMF.Confluent.upperIncompleteGamma_continuedFraction_complex`
+(`DLMF.IncompleteGamma.BoundsFractions`).
+The real case `a < 1`, `x > 0` proved here is the one where all elements are positive.
 -/
 
 public section
@@ -60,10 +71,15 @@ noncomputable section
 
 namespace DLMF.Statistical
 
-/-- The tail integrals `∫₀^∞ t^m (1+t)^σ e^{-xt} dt`. -/
+/-- The tail integrals `J_m(σ) = ∫₀^∞ t^m (1+t)^σ e^{-xt} dt`; they converge for `x > 0`
+(`integrableOn_gammaTail`). -/
 @[expose]
 def gammaTail (x σ : ℝ) (m : ℕ) : ℝ :=
   ∫ t in Ioi (0 : ℝ), t ^ m * (1 + t) ^ σ * Real.exp (-x * t)
+
+/-- The defining integral of `J_m(σ)`. -/
+theorem gammaTail_def (x σ : ℝ) (m : ℕ) :
+    gammaTail x σ m = ∫ t in Ioi (0 : ℝ), t ^ m * (1 + t) ^ σ * Real.exp (-x * t) := rfl
 
 /-- `(1+t)^σ ≤ (1+t)^{⌈|σ|⌉}` for `t ≥ 0`. -/
 theorem one_add_rpow_le_pow {t : ℝ} (ht : 0 ≤ t) (σ : ℝ) :
@@ -223,39 +239,50 @@ theorem upperIncompleteGamma_eq_gammaTail (a : ℝ) {x : ℝ} (hx : 0 < x) :
 
 /-! ### Positive continued fractions -/
 
-/-- The continued fraction `a₀/(b₀ + a₁/(b₁ + ⋯))` with zero integer part. -/
+/-- The generalized continued fraction `a₀/(b₀ + a₁/(b₁ + ⋯))` with zero integer part and
+partial numerators `aₖ`, partial denominators `bₖ`. It is used with positive elements, but
+defined for all real sequences. -/
 @[expose]
-def posContFract (a b : ℕ → ℝ) : GenContFract ℝ where
+def positiveContFract (a b : ℕ → ℝ) : GenContFract ℝ where
   h := 0
   s := Stream'.Seq.ofStream fun k => ⟨a k, b k⟩
 
+/-- The integer part of `positiveContFract a b` is `0`. -/
+@[simp] theorem positiveContFract_h (a b : ℕ → ℝ) : (positiveContFract a b).h = 0 := rfl
+
+/-- The `k`-th pair of `positiveContFract a b` is `⟨a k, b k⟩`. -/
+theorem positiveContFract_s_get? (a b : ℕ → ℝ) (k : ℕ) :
+    (positiveContFract a b).s.get? k = some ⟨a k, b k⟩ := rfl
+
 /-- `A₀ = 0`. -/
-theorem posContFract_nums_zero (a b : ℕ → ℝ) : (posContFract a b).nums 0 = 0 := rfl
+theorem positiveContFract_nums_zero (a b : ℕ → ℝ) : (positiveContFract a b).nums 0 = 0 := rfl
 /-- `B₀ = 1`. -/
-theorem posContFract_dens_zero (a b : ℕ → ℝ) : (posContFract a b).dens 0 = 1 :=
+theorem positiveContFract_dens_zero (a b : ℕ → ℝ) : (positiveContFract a b).dens 0 = 1 :=
   GenContFract.zeroth_den_eq_one
 
 /-- `A₁ = a₀`. -/
-theorem posContFract_nums_one (a b : ℕ → ℝ) : (posContFract a b).nums 1 = a 0 := by
-  rw [GenContFract.first_num_eq (g := posContFract a b) (gp := ⟨a 0, b 0⟩) rfl]
-  simp [posContFract]
+theorem positiveContFract_nums_one (a b : ℕ → ℝ) : (positiveContFract a b).nums 1 = a 0 := by
+  rw [GenContFract.first_num_eq (g := positiveContFract a b) (gp := ⟨a 0, b 0⟩) rfl]
+  simp [positiveContFract]
 
 /-- `B₁ = b₀`. -/
-theorem posContFract_dens_one (a b : ℕ → ℝ) : (posContFract a b).dens 1 = b 0 :=
-  GenContFract.first_den_eq (g := posContFract a b) (gp := ⟨a 0, b 0⟩) rfl
+theorem positiveContFract_dens_one (a b : ℕ → ℝ) : (positiveContFract a b).dens 1 = b 0 :=
+  GenContFract.first_den_eq (g := positiveContFract a b) (gp := ⟨a 0, b 0⟩) rfl
 
 /-- The numerator recurrence. -/
-theorem posContFract_nums_step (a b : ℕ → ℝ) (n : ℕ) :
-    (posContFract a b).nums (n + 2) =
-      b (n + 1) * (posContFract a b).nums (n + 1) + a (n + 1) * (posContFract a b).nums n :=
-  GenContFract.nums_recurrence (g := posContFract a b) (n := n)
+theorem positiveContFract_nums_step (a b : ℕ → ℝ) (n : ℕ) :
+    (positiveContFract a b).nums (n + 2) =
+      b (n + 1) * (positiveContFract a b).nums (n + 1) +
+        a (n + 1) * (positiveContFract a b).nums n :=
+  GenContFract.nums_recurrence (g := positiveContFract a b) (n := n)
     (gp := ⟨a (n + 1), b (n + 1)⟩) rfl rfl rfl
 
 /-- The denominator recurrence. -/
-theorem posContFract_dens_step (a b : ℕ → ℝ) (n : ℕ) :
-    (posContFract a b).dens (n + 2) =
-      b (n + 1) * (posContFract a b).dens (n + 1) + a (n + 1) * (posContFract a b).dens n :=
-  GenContFract.dens_recurrence (g := posContFract a b) (n := n)
+theorem positiveContFract_dens_step (a b : ℕ → ℝ) (n : ℕ) :
+    (positiveContFract a b).dens (n + 2) =
+      b (n + 1) * (positiveContFract a b).dens (n + 1) +
+        a (n + 1) * (positiveContFract a b).dens n :=
+  GenContFract.dens_recurrence (g := positiveContFract a b) (n := n)
     (gp := ⟨a (n + 1), b (n + 1)⟩) rfl rfl rfl
 
 
@@ -266,46 +293,46 @@ variable {a b w : ℕ → ℝ}
 
 /-- Pincherle-type invariants: a backward solution `w` of the recurrence pairs with the
 numerators and denominators. -/
-theorem posContFract_invariant (hw : ∀ k, w k = b k * w (k + 1) + a (k + 1) * w (k + 2))
+theorem positiveContFract_invariant (hw : ∀ k, w k = b k * w (k + 1) + a (k + 1) * w (k + 2))
     (m : ℕ) :
-    (posContFract a b).nums (m + 1) * w (m + 1) +
-        a (m + 1) * (posContFract a b).nums m * w (m + 2) = a 0 * w 1 ∧
-      (posContFract a b).dens (m + 1) * w (m + 1) +
-        a (m + 1) * (posContFract a b).dens m * w (m + 2) = w 0 := by
+    (positiveContFract a b).nums (m + 1) * w (m + 1) +
+        a (m + 1) * (positiveContFract a b).nums m * w (m + 2) = a 0 * w 1 ∧
+      (positiveContFract a b).dens (m + 1) * w (m + 1) +
+        a (m + 1) * (positiveContFract a b).dens m * w (m + 2) = w 0 := by
   induction m with
   | zero =>
-    rw [posContFract_nums_one, posContFract_nums_zero, posContFract_dens_one,
-      posContFract_dens_zero, hw 0]
+    rw [positiveContFract_nums_one, positiveContFract_nums_zero, positiveContFract_dens_one,
+      positiveContFract_dens_zero, hw 0]
     constructor <;> ring
   | succ m ih =>
-    rw [posContFract_nums_step, posContFract_dens_step]
+    rw [positiveContFract_nums_step, positiveContFract_dens_step]
     constructor
     · rw [← ih.1, hw (m + 1)]; ring
     · rw [← ih.2, hw (m + 1)]; ring
 
 /-- The determinant formula `N_{m+1} D_m - D_{m+1} N_m = (-1)^m ∏_{k ≤ m} a_k`. -/
-theorem posContFract_det (m : ℕ) :
-    (posContFract a b).nums (m + 1) * (posContFract a b).dens m -
-        (posContFract a b).dens (m + 1) * (posContFract a b).nums m =
+theorem positiveContFract_det (m : ℕ) :
+    (positiveContFract a b).nums (m + 1) * (positiveContFract a b).dens m -
+        (positiveContFract a b).dens (m + 1) * (positiveContFract a b).nums m =
       (-1) ^ m * ∏ k ∈ Finset.range (m + 1), a k := by
   induction m with
   | zero =>
-    rw [posContFract_nums_one, posContFract_nums_zero, posContFract_dens_one,
-      posContFract_dens_zero]
+    rw [positiveContFract_nums_one, positiveContFract_nums_zero, positiveContFract_dens_one,
+      positiveContFract_dens_zero]
     simp
   | succ m ih =>
-    rw [posContFract_nums_step, posContFract_dens_step, Finset.prod_range_succ]
+    rw [positiveContFract_nums_step, positiveContFract_dens_step, Finset.prod_range_succ]
     linear_combination (-a (m + 1)) * ih
 
 /-- With positive elements the denominators are positive. -/
-theorem posContFract_dens_pos (ha : ∀ k, 0 < a k) (hb : ∀ k, 0 < b k) (m : ℕ) :
-    0 < (posContFract a b).dens m := by
+theorem positiveContFract_dens_pos (ha : ∀ k, 0 < a k) (hb : ∀ k, 0 < b k) (m : ℕ) :
+    0 < (positiveContFract a b).dens m := by
   induction m using Nat.strong_induction_on with
   | _ m ih =>
     rcases m with _ | _ | m
-    · rw [posContFract_dens_zero]; norm_num
-    · rw [posContFract_dens_one]; exact hb 0
-    · rw [posContFract_dens_step]
+    · rw [positiveContFract_dens_zero]; norm_num
+    · rw [positiveContFract_dens_one]; exact hb 0
+    · rw [positiveContFract_dens_step]
       have := ih (m + 1) (by omega)
       have := ih m (by omega)
       have := ha (m + 1)
@@ -313,28 +340,30 @@ theorem posContFract_dens_pos (ha : ∀ k, 0 < a k) (hb : ∀ k, 0 < b k) (m : �
       positivity
 
 /-- The error of the `(m+1)`-st convergent is at most `∏_{k ≤ m} a_k / (D_{m+1} D_m)`. -/
-theorem posContFract_error (ha : ∀ k, 0 < a k) (hb : ∀ k, 0 < b k) (hwpos : ∀ k, 0 < w k)
+theorem positiveContFract_error (ha : ∀ k, 0 < a k) (hb : ∀ k, 0 < b k) (hwpos : ∀ k, 0 < w k)
     (hw : ∀ k, w k = b k * w (k + 1) + a (k + 1) * w (k + 2)) (m : ℕ) :
-    |a 0 * w 1 / w 0 - (posContFract a b).nums (m + 1) / (posContFract a b).dens (m + 1)| ≤
+    |a 0 * w 1 / w 0 -
+        (positiveContFract a b).nums (m + 1) / (positiveContFract a b).dens (m + 1)| ≤
       (∏ k ∈ Finset.range (m + 1), a k) /
-        ((posContFract a b).dens (m + 1) * (posContFract a b).dens m) := by
-  obtain ⟨h1, h2⟩ := posContFract_invariant hw m
-  have hdet := posContFract_det (a := a) (b := b) m
-  have hD1 := posContFract_dens_pos ha hb (m + 1)
-  have hD0 := posContFract_dens_pos ha hb m
+        ((positiveContFract a b).dens (m + 1) * (positiveContFract a b).dens m) := by
+  obtain ⟨h1, h2⟩ := positiveContFract_invariant hw m
+  have hdet := positiveContFract_det (a := a) (b := b) m
+  have hD1 := positiveContFract_dens_pos ha hb (m + 1)
+  have hD0 := positiveContFract_dens_pos ha hb m
   have hw0 := hwpos 0
   have hP : 0 < ∏ k ∈ Finset.range (m + 1), a k := Finset.prod_pos fun k _ => ha k
   -- the exact error
-  have herr : a 0 * w 1 / w 0 - (posContFract a b).nums (m + 1) / (posContFract a b).dens (m + 1) =
+  have herr : a 0 * w 1 / w 0 -
+      (positiveContFract a b).nums (m + 1) / (positiveContFract a b).dens (m + 1) =
       -(a (m + 1) * w (m + 2) * ((-1) ^ m * ∏ k ∈ Finset.range (m + 1), a k)) /
-        (w 0 * (posContFract a b).dens (m + 1)) := by
+        (w 0 * (positiveContFract a b).dens (m + 1)) := by
     rw [← hdet]
     field_simp
-    linear_combination -((posContFract a b).dens (m + 1)) * h1 +
-      (posContFract a b).nums (m + 1) * h2
-  have hbound : a (m + 1) * w (m + 2) ≤ w 0 / (posContFract a b).dens m := by
+    linear_combination -((positiveContFract a b).dens (m + 1)) * h1 +
+      (positiveContFract a b).nums (m + 1) * h2
+  have hbound : a (m + 1) * w (m + 2) ≤ w 0 / (positiveContFract a b).dens m := by
     rw [le_div_iff₀ hD0]
-    have := mul_pos (posContFract_dens_pos ha hb (m + 1)) (hwpos (m + 1))
+    have := mul_pos (positiveContFract_dens_pos ha hb (m + 1)) (hwpos (m + 1))
     nlinarith
   have habs : |(-1 : ℝ) ^ m * ∏ k ∈ Finset.range (m + 1), a k| =
       ∏ k ∈ Finset.range (m + 1), a k := by
@@ -386,69 +415,85 @@ theorem tendsto_mul_of_seidelStern {q β : ℕ → ℝ} (hβ : ∀ n, 0 ≤ β n
   refine Tendsto.const_mul_atTop (by positivity) (Tendsto.const_mul_atTop hc ?_)
   exact tendsto_atTop_add_const_right _ _ ((hdiv.comp (tendsto_add_atTop_nat 1)))
 
-/-- The scaling `d₀ = 1`, `d₁ = a₀`, `d_{n+2} = a_{n+1} d_n` that normalizes the continuants. -/
+/-- The scaling `d₀ = 1`, `d₁ = a₀`, `d_{n+2} = a_{n+1} d_n` that normalizes the continuants;
+`d_{m+1} d_m = ∏_{k ≤ m} a_k` (`continuantScale_mul`). -/
 @[expose]
-def cfScale (a : ℕ → ℝ) : ℕ → ℝ
+def continuantScale (a : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | 1 => a 0
-  | n + 2 => a (n + 1) * cfScale a n
+  | n + 2 => a (n + 1) * continuantScale a n
+
+/-- `d₀ = 1`. -/
+@[simp] theorem continuantScale_zero (a : ℕ → ℝ) : continuantScale a 0 = 1 := rfl
+
+/-- `d₁ = a₀`. -/
+@[simp] theorem continuantScale_one (a : ℕ → ℝ) : continuantScale a 1 = a 0 := rfl
+
+/-- `d_{n+2} = a_{n+1} d_n`. -/
+theorem continuantScale_add_two (a : ℕ → ℝ) (n : ℕ) :
+    continuantScale a (n + 2) = a (n + 1) * continuantScale a n := rfl
 
 /-- The scaling is positive for positive partial numerators. -/
-theorem cfScale_pos (ha : ∀ k, 0 < a k) (n : ℕ) : 0 < cfScale a n := by
+theorem continuantScale_pos (ha : ∀ k, 0 < a k) (n : ℕ) : 0 < continuantScale a n := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     rcases n with _ | _ | n
-    · simp [cfScale]
+    · simp [continuantScale]
     · exact ha 0
-    · have := ih n (by omega); have := ha (n + 1); simp only [cfScale]; positivity
+    · have := ih n (by omega); have := ha (n + 1); simp only [continuantScale]; positivity
 
 /-- `d_{m+1} d_m = ∏_{k ≤ m} a_k`. -/
-theorem cfScale_mul (a : ℕ → ℝ) (m : ℕ) :
-    cfScale a (m + 1) * cfScale a m = ∏ k ∈ Finset.range (m + 1), a k := by
+theorem continuantScale_mul (a : ℕ → ℝ) (m : ℕ) :
+    continuantScale a (m + 1) * continuantScale a m = ∏ k ∈ Finset.range (m + 1), a k := by
   induction m with
-  | zero => simp [cfScale]
-  | succ m ih => rw [Finset.prod_range_succ, ← ih]; simp only [cfScale]; ring
+  | zero => simp [continuantScale]
+  | succ m ih => rw [Finset.prod_range_succ, ← ih]; simp only [continuantScale]; ring
 
 /-- **Convergence of positive continued fractions** with a positive backward solution `w`:
 if `∑ bₙ dₙ/d_{n+1} = ∞` the convergents tend to `a₀ w₁ / w₀`. -/
-theorem posContFract_tendsto (ha : ∀ k, 0 < a k) (hb : ∀ k, 0 < b k) (hwpos : ∀ k, 0 < w k)
+theorem tendsto_convs_positiveContFract (ha : ∀ k, 0 < a k) (hb : ∀ k, 0 < b k)
+    (hwpos : ∀ k, 0 < w k)
     (hw : ∀ k, w k = b k * w (k + 1) + a (k + 1) * w (k + 2))
-    (hdiv : Tendsto (fun n => ∑ k ∈ Finset.range n, b k * cfScale a k / cfScale a (k + 1))
+    (hdiv : Tendsto (fun n => ∑ k ∈ Finset.range n,
+      b k * continuantScale a k / continuantScale a (k + 1))
       atTop atTop) :
-    Tendsto (posContFract a b).convs atTop (𝓝 (a 0 * w 1 / w 0)) := by
-  set q : ℕ → ℝ := fun n => (posContFract a b).dens n / cfScale a n
+    Tendsto (positiveContFract a b).convs atTop (𝓝 (a 0 * w 1 / w 0)) := by
+  set q : ℕ → ℝ := fun n => (positiveContFract a b).dens n / continuantScale a n
   have hq : ∀ n, 0 < q n := fun n =>
-    div_pos (posContFract_dens_pos ha hb n) (cfScale_pos ha n)
-  have hrec : ∀ n, q (n + 2) = b (n + 1) * cfScale a (n + 1) / cfScale a (n + 2) * q (n + 1) +
+    div_pos (positiveContFract_dens_pos ha hb n) (continuantScale_pos ha n)
+  have hrec : ∀ n, q (n + 2) =
+      b (n + 1) * continuantScale a (n + 1) / continuantScale a (n + 2) * q (n + 1) +
       q n := by
     intro n
-    have h1 := cfScale_pos ha n
-    have h2 := cfScale_pos ha (n + 1)
+    have h1 := continuantScale_pos ha n
+    have h2 := continuantScale_pos ha (n + 1)
     have h3 := ha (n + 1)
     simp only [q]
-    rw [posContFract_dens_step, show cfScale a (n + 2) = a (n + 1) * cfScale a n from rfl]
+    rw [positiveContFract_dens_step,
+      show continuantScale a (n + 2) = a (n + 1) * continuantScale a n from rfl]
     field_simp
   have hgrow := tendsto_mul_of_seidelStern (q := q)
-    (fun n => (div_pos (mul_pos (hb n) (cfScale_pos ha n)) (cfScale_pos ha (n + 1))).le)
+    (fun n => (div_pos (mul_pos (hb n) (continuantScale_pos ha n))
+      (continuantScale_pos ha (n + 1))).le)
     (hq 0) (hq 1) hrec hdiv
   have hinv : Tendsto (fun n => 1 / (q (n + 1) * q n)) atTop (𝓝 0) := by
     refine hgrow.inv_tendsto_atTop.congr fun n => ?_
     simp [one_div]
-  show Tendsto (fun n => (posContFract a b).convs n) atTop _
+  show Tendsto (fun n => (positiveContFract a b).convs n) atTop _
   rw [← tendsto_add_atTop_iff_nat 1]
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) hinv
-  have herr := posContFract_error ha hb hwpos hw n
+  have herr := positiveContFract_error ha hb hwpos hw n
   rw [Real.norm_eq_abs, abs_sub_comm]
-  have hconv : (posContFract a b).convs (n + 1) =
-      (posContFract a b).nums (n + 1) / (posContFract a b).dens (n + 1) := rfl
+  have hconv : (positiveContFract a b).convs (n + 1) =
+      (positiveContFract a b).nums (n + 1) / (positiveContFract a b).dens (n + 1) := rfl
   rw [hconv]
   refine herr.trans (le_of_eq ?_)
-  have h1 := cfScale_pos ha n
-  have h2 := cfScale_pos ha (n + 1)
-  have hD1 := posContFract_dens_pos ha hb (n + 1)
-  have hD0 := posContFract_dens_pos ha hb n
-  rw [← cfScale_mul]
+  have h1 := continuantScale_pos ha n
+  have h2 := continuantScale_pos ha (n + 1)
+  have hD1 := positiveContFract_dens_pos ha hb (n + 1)
+  have hD0 := positiveContFract_dens_pos ha hb n
+  rw [← continuantScale_mul]
   simp only [q]
   field_simp
 
@@ -467,94 +512,108 @@ theorem gammaTail_split {x : ℝ} (hx : 0 < x) (σ : ℝ) (n : ℕ) :
     rw [Real.rpow_sub_one (by linarith)]; field_simp
   rw [h1]; ring
 
-/-- Partial numerators of DLMF 8.9.2: `x^a e^{-x}, 1-a, 1, 2-a, 2, 3-a, 3, …`. -/
+namespace LegendreGammaContinuedFraction
+
+/-- The partial numerators `x^a e^{-x}, 1-a, 1, 2-a, 2, 3-a, 3, …` of Legendre's continued
+fraction for `Γ(a,x)` (DLMF 8.9.2): `a₀ = x^a e^{-x}`, `a_{2n+1} = n+1-a`, `a_{2n+2} = n+1`. -/
 @[expose]
-def gammaIncCFNum (α x : ℝ) (k : ℕ) : ℝ :=
+def numerator (α x : ℝ) (k : ℕ) : ℝ :=
   if k = 0 then x ^ α * Real.exp (-x)
   else if k % 2 = 1 then ((k / 2 : ℕ) : ℝ) + 1 - α else ((k / 2 : ℕ) : ℝ)
 
-/-- Partial denominators of DLMF 8.9.2: `x, 1, x, 1, …`. -/
+/-- The partial denominators `x, 1, x, 1, …` of Legendre's continued fraction for `Γ(a,x)`
+(DLMF 8.9.2). -/
 @[expose]
-def gammaIncCFDen (x : ℝ) (k : ℕ) : ℝ := if k % 2 = 0 then x else 1
+def denominator (x : ℝ) (k : ℕ) : ℝ := if k % 2 = 0 then x else 1
 
-/-- The continued fraction
-`Γ(a,x) = x^a e^{-x}/(x + (1-a)/(1 + 1/(x + (2-a)/(1 + 2/(x + ⋯)))))` (DLMF 8.9.2). -/
-@[expose]
-def gammaIncContFract (α x : ℝ) : GenContFract ℝ :=
-  posContFract (gammaIncCFNum α x) (gammaIncCFDen x)
+/-- The defining formula of the partial numerators. -/
+theorem numerator_def (α x : ℝ) (k : ℕ) :
+    numerator α x k = if k = 0 then x ^ α * Real.exp (-x)
+      else if k % 2 = 1 then ((k / 2 : ℕ) : ℝ) + 1 - α else ((k / 2 : ℕ) : ℝ) := rfl
 
-/-- The backward solution: `1, J₀(a-1), J₀(a-2), J₁(a-2)/1!, J₁(a-3)/1!, …`. -/
+/-- The defining formula of the partial denominators. -/
+theorem denominator_def (x : ℝ) (k : ℕ) : denominator x k = if k % 2 = 0 then x else 1 := rfl
+
+/-- `a₀ = x^a e^{-x}`. -/
+@[simp] theorem numerator_zero (α x : ℝ) : numerator α x 0 = x ^ α * Real.exp (-x) := rfl
+
+/-- The backward solution `w = (1, J₀(a-1), J₀(a-2), J₁(a-2)/1!, J₁(a-3)/1!, …)` of the
+three-term recurrence of the continued fraction (`tail_recurrence`); `Γ(a,x) = a₀ w₁/w₀`. -/
 @[expose]
-def gammaIncCFTail (α x : ℝ) : ℕ → ℝ
+def tail (α x : ℝ) : ℕ → ℝ
   | 0 => 1
   | k + 1 => if k % 2 = 0 then gammaTail x (α - 1 - (k / 2 : ℕ)) (k / 2) / (k / 2).factorial
       else gammaTail x (α - 2 - (k / 2 : ℕ)) (k / 2) / (k / 2).factorial
 
-/-- The backward solution is positive. -/
-theorem gammaIncCFTail_pos {α x : ℝ} (hx : 0 < x) (k : ℕ) : 0 < gammaIncCFTail α x k := by
+/-- `w₀ = 1`. -/
+@[simp] theorem tail_zero (α x : ℝ) : tail α x 0 = 1 := rfl
+
+/-- The backward solution is positive for `x > 0`. -/
+theorem tail_pos {α x : ℝ} (hx : 0 < x) (k : ℕ) : 0 < tail α x k := by
   rcases k with _ | k
-  · simp [gammaIncCFTail]
-  · simp only [gammaIncCFTail]
+  · simp [tail]
+  · simp only [tail]
     have := Nat.factorial_pos (k / 2)
     split_ifs <;> exact div_pos (gammaTail_pos hx _ _) (by exact_mod_cast this)
 
 /-- `w_{2n+1} = J_n(a-1-n)/n!`. -/
-theorem gammaIncCFTail_even (α x : ℝ) (n : ℕ) :
-    gammaIncCFTail α x (2 * n + 1) = gammaTail x (α - 1 - n) n / n.factorial := by
-  simp only [gammaIncCFTail]
+theorem tail_two_mul_add_one (α x : ℝ) (n : ℕ) :
+    tail α x (2 * n + 1) = gammaTail x (α - 1 - n) n / n.factorial := by
+  simp only [tail]
   rw [ite_eq_left_of_eq_true _ _ (eq_true (by omega)), show 2 * n / 2 = n by omega]
 
 /-- `w_{2n+2} = J_n(a-2-n)/n!`. -/
-theorem gammaIncCFTail_odd (α x : ℝ) (n : ℕ) :
-    gammaIncCFTail α x (2 * n + 2) = gammaTail x (α - 2 - n) n / n.factorial := by
+theorem tail_two_mul_add_two (α x : ℝ) (n : ℕ) :
+    tail α x (2 * n + 2) = gammaTail x (α - 2 - n) n / n.factorial := by
   rw [show 2 * n + 2 = (2 * n + 1) + 1 by ring]
-  simp only [gammaIncCFTail]
+  simp only [tail]
   rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega)), show (2 * n + 1) / 2 = n by omega]
 
 /-- `a_{2n+1} = n+1-a`. -/
-theorem gammaIncCFNum_odd (α x : ℝ) (n : ℕ) : gammaIncCFNum α x (2 * n + 1) = n + 1 - α := by
-  simp only [gammaIncCFNum]
+theorem numerator_two_mul_add_one (α x : ℝ) (n : ℕ) : numerator α x (2 * n + 1) = n + 1 - α := by
+  simp only [numerator]
   rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega)),
     ite_eq_left_of_eq_true _ _ (eq_true (by omega)), show (2 * n + 1) / 2 = n by omega]
 
 /-- `a_{2n+2} = n+1`. -/
-theorem gammaIncCFNum_even (α x : ℝ) (n : ℕ) : gammaIncCFNum α x (2 * n + 2) = n + 1 := by
-  simp only [gammaIncCFNum]
+theorem numerator_two_mul_add_two (α x : ℝ) (n : ℕ) : numerator α x (2 * n + 2) = n + 1 := by
+  simp only [numerator]
   rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega)),
     ite_eq_right_of_eq_false _ _ (eq_false (by omega)), show (2 * n + 2) / 2 = n + 1 by omega]
   push_cast; ring
 
 /-- `b_{2n} = x`. -/
-theorem gammaIncCFDen_even (x : ℝ) (n : ℕ) : gammaIncCFDen x (2 * n) = x := by
-  simp only [gammaIncCFDen]; rw [ite_eq_left_of_eq_true _ _ (eq_true (by omega))]
+theorem denominator_two_mul (x : ℝ) (n : ℕ) : denominator x (2 * n) = x := by
+  simp only [denominator]; rw [ite_eq_left_of_eq_true _ _ (eq_true (by omega))]
 
 /-- `b_{2n+1} = 1`. -/
-theorem gammaIncCFDen_odd (x : ℝ) (n : ℕ) : gammaIncCFDen x (2 * n + 1) = 1 := by
-  simp only [gammaIncCFDen]; rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega))]
+theorem denominator_two_mul_add_one (x : ℝ) (n : ℕ) : denominator x (2 * n + 1) = 1 := by
+  simp only [denominator]; rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega))]
 
 /-- The backward recurrence `w_k = b_k w_{k+1} + a_{k+1} w_{k+2}`, from integration by parts
 and `(1+t)^σ = (1+t)^{σ-1}(1+t)`. -/
-theorem gammaIncCFTail_rec {α x : ℝ} (hx : 0 < x) (k : ℕ) :
-    gammaIncCFTail α x k = gammaIncCFDen x k * gammaIncCFTail α x (k + 1) +
-      gammaIncCFNum α x (k + 1) * gammaIncCFTail α x (k + 2) := by
+theorem tail_recurrence {α x : ℝ} (hx : 0 < x) (k : ℕ) :
+    tail α x k = denominator x k * tail α x (k + 1) +
+      numerator α x (k + 1) * tail α x (k + 2) := by
   rcases Nat.even_or_odd' k with ⟨n, rfl | rfl⟩
   · rcases n with _ | m
     · -- `1 = x J₀(a-1) + (1-a) J₀(a-2)`
       have h := gammaTail_ibp hx (α - 1) 0
-      have h1 := gammaIncCFTail_even α x 0
-      have h2 := gammaIncCFTail_odd α x 0
-      have h3 := gammaIncCFNum_odd α x 0
-      have h4 := gammaIncCFDen_even x 0
+      have h1 := tail_two_mul_add_one α x 0
+      have h2 := tail_two_mul_add_two α x 0
+      have h3 := numerator_two_mul_add_one α x 0
+      have h4 := denominator_two_mul x 0
       simp only [mul_zero, zero_add] at h1 h2 h3 h4 ⊢
       rw [h1, h2, h3, h4]
-      simp only [gammaIncCFTail]
+      simp only [tail]
       norm_num at h ⊢
       rw [show α - 1 - 1 = α - 2 by ring] at h
       linarith
     · -- `k = 2m+2`: `(m+1) B_m = x A_{m+1} + (m+2-a) B_{m+1}`
       have h := gammaTail_ibp hx (α - 2 - m) (m + 1)
-      rw [gammaIncCFTail_odd α x (m + 1), gammaIncCFTail_even α x (m + 1), gammaIncCFNum_odd,
-        gammaIncCFDen_even, show 2 * (m + 1) = 2 * m + 2 by ring, gammaIncCFTail_odd]
+      rw [tail_two_mul_add_two α x (m + 1), tail_two_mul_add_one α x (m + 1),
+        numerator_two_mul_add_one,
+        denominator_two_mul, show 2 * (m + 1) = 2 * m + 2 by ring, tail_two_mul_add_two]
       rw [show (m + 1) - 1 = m by omega, pow_succ, mul_zero, zero_add] at h
       rw [Nat.factorial_succ]
       push_cast at h ⊢
@@ -565,8 +624,8 @@ theorem gammaIncCFTail_rec {α x : ℝ} (hx : 0 < x) (k : ℕ) :
   · -- `k = 2n+1`: `A_n = B_n + A_{n+1}`
     have h := gammaTail_split hx (α - 1 - n) n
     rw [show 2 * n + 1 + 1 = 2 * n + 2 by ring, show 2 * n + 1 + 2 = 2 * (n + 1) + 1 by ring,
-      gammaIncCFTail_even, gammaIncCFTail_odd, gammaIncCFTail_even, gammaIncCFNum_even,
-      gammaIncCFDen_odd, Nat.factorial_succ]
+      tail_two_mul_add_one, tail_two_mul_add_two, tail_two_mul_add_one, numerator_two_mul_add_two,
+      denominator_two_mul_add_one, Nat.factorial_succ]
     push_cast
     rw [show α - 1 - (n + 1) = α - 1 - n - 1 by ring, show α - 2 - n = α - 1 - n - 1 by ring]
     have hf : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
@@ -574,9 +633,9 @@ theorem gammaIncCFTail_rec {α x : ℝ} (hx : 0 < x) (k : ℕ) :
     linear_combination h
 
 /-- The partial numerators are positive for `a < 1`, `x > 0`. -/
-theorem gammaIncCFNum_pos {α x : ℝ} (hα : α < 1) (hx : 0 < x) (k : ℕ) : 0 <
-    gammaIncCFNum α x k := by
-  simp only [gammaIncCFNum]
+theorem numerator_pos {α x : ℝ} (hα : α < 1) (hx : 0 < x) (k : ℕ) : 0 <
+    numerator α x k := by
+  simp only [numerator]
   split_ifs with h0 h1
   · positivity
   · have := (k / 2 : ℕ).cast_nonneg (α := ℝ); linarith
@@ -584,33 +643,33 @@ theorem gammaIncCFNum_pos {α x : ℝ} (hα : α < 1) (hx : 0 < x) (k : ℕ) : 0
     exact_mod_cast this
 
 /-- The partial denominators are positive. -/
-theorem gammaIncCFDen_pos {x : ℝ} (hx : 0 < x) (k : ℕ) : 0 < gammaIncCFDen x k := by
-  simp only [gammaIncCFDen]; split_ifs <;> linarith
+theorem denominator_pos {x : ℝ} (hx : 0 < x) (k : ℕ) : 0 < denominator x k := by
+  simp only [denominator]; split_ifs <;> linarith
 
 /-- `d_{2j} = ∏_{i<j} (i+1-a)`. -/
-theorem cfScale_gammaInc_even (α x : ℝ) (j : ℕ) :
-    cfScale (gammaIncCFNum α x) (2 * j) = ∏ i ∈ Finset.range j, ((i : ℝ) + 1 - α) := by
+theorem continuantScale_numerator_two_mul (α x : ℝ) (j : ℕ) :
+    continuantScale (numerator α x) (2 * j) = ∏ i ∈ Finset.range j, ((i : ℝ) + 1 - α) := by
   induction j with
-  | zero => simp [cfScale]
+  | zero => simp [continuantScale]
   | succ j ih =>
-    rw [show 2 * (j + 1) = 2 * j + 2 by ring, show cfScale (gammaIncCFNum α x) (2 * j + 2) =
-      gammaIncCFNum α x (2 * j + 1) * cfScale (gammaIncCFNum α x) (2 * j) from rfl, ih,
-      gammaIncCFNum_odd, Finset.prod_range_succ]
+    rw [show 2 * (j + 1) = 2 * j + 2 by ring, show continuantScale (numerator α x) (2 * j + 2) =
+      numerator α x (2 * j + 1) * continuantScale (numerator α x) (2 * j) from rfl, ih,
+      numerator_two_mul_add_one, Finset.prod_range_succ]
     ring
 
 /-- `d_{2j+1} = x^a e^{-x} j!`. -/
-theorem cfScale_gammaInc_odd (α x : ℝ) (j : ℕ) :
-    cfScale (gammaIncCFNum α x) (2 * j + 1) = x ^ α * Real.exp (-x) * j.factorial := by
+theorem continuantScale_numerator_two_mul_add_one (α x : ℝ) (j : ℕ) :
+    continuantScale (numerator α x) (2 * j + 1) = x ^ α * Real.exp (-x) * j.factorial := by
   induction j with
-  | zero => simp [cfScale, gammaIncCFNum]
+  | zero => simp [continuantScale, numerator]
   | succ j ih =>
-    rw [show 2 * (j + 1) + 1 = 2 * j + 1 + 2 by ring, show cfScale (gammaIncCFNum α x)
-      (2 * j + 1 + 2) = gammaIncCFNum α x (2 * j + 2) * cfScale (gammaIncCFNum α x) (2 * j + 1)
-      from rfl, ih, gammaIncCFNum_even, Nat.factorial_succ]
+    rw [show 2 * (j + 1) + 1 = 2 * j + 1 + 2 by ring, show continuantScale (numerator α x)
+      (2 * j + 1 + 2) = numerator α x (2 * j + 2) * continuantScale (numerator α x) (2 * j + 1)
+      from rfl, ih, numerator_two_mul_add_two, Nat.factorial_succ]
     push_cast; ring
 
 /-- `∏_{i<j} (i+1-a)/(i+1) ≥ (1-a)/j` for `a ≤ 1`, `j ≥ 1`. -/
-theorem prod_ratio_ge {α : ℝ} (hα : α ≤ 1) (j : ℕ) :
+theorem div_le_prod_div_factorial {α : ℝ} (hα : α ≤ 1) (j : ℕ) :
     (1 - α) / (j + 1) ≤ (∏ i ∈ Finset.range (j + 1), ((i : ℝ) + 1 - α)) / (j + 1).factorial := by
   induction j with
   | zero => simp
@@ -632,13 +691,14 @@ theorem prod_ratio_ge {α : ℝ} (hα : α ≤ 1) (j : ℕ) :
       _ = _ := by field_simp
 
 /-- The Seidel–Stern series of the `Γ(a,x)` fraction diverges. -/
-theorem gammaInc_seidelStern_div {α x : ℝ} (hα : α < 1) (hx : 0 < x) :
-    Tendsto (fun n => ∑ k ∈ Finset.range n, gammaIncCFDen x k *
-      cfScale (gammaIncCFNum α x) k / cfScale (gammaIncCFNum α x) (k + 1)) atTop atTop := by
-  set β : ℕ → ℝ := fun k => gammaIncCFDen x k * cfScale (gammaIncCFNum α x) k /
-    cfScale (gammaIncCFNum α x) (k + 1)
-  have hβ : ∀ k, 0 ≤ β k := fun k => (div_pos (mul_pos (gammaIncCFDen_pos hx k)
-    (cfScale_pos (gammaIncCFNum_pos hα hx) k)) (cfScale_pos (gammaIncCFNum_pos hα hx) (k + 1))).le
+theorem tendsto_seidelSternSum {α x : ℝ} (hα : α < 1) (hx : 0 < x) :
+    Tendsto (fun n => ∑ k ∈ Finset.range n, denominator x k *
+      continuantScale (numerator α x) k / continuantScale (numerator α x) (k + 1)) atTop atTop := by
+  set β : ℕ → ℝ := fun k => denominator x k * continuantScale (numerator α x) k /
+    continuantScale (numerator α x) (k + 1)
+  have hβ : ∀ k, 0 ≤ β k := fun k => (div_pos (mul_pos (denominator_pos hx k)
+    (continuantScale_pos (numerator_pos hα hx) k))
+      (continuantScale_pos (numerator_pos hα hx) (k + 1))).le
   set c₀ := x ^ α * Real.exp (-x)
   have hc₀ : 0 < c₀ := by positivity
   set κ := min 1 (1 - α)
@@ -647,12 +707,13 @@ theorem gammaInc_seidelStern_div {α x : ℝ} (hα : α < 1) (hx : 0 < x) :
   have heven : ∀ j : ℕ, x * κ / c₀ * (1 / ((j : ℝ) + 1)) ≤ β (2 * j) := by
     intro j
     simp only [β]
-    rw [gammaIncCFDen_even, cfScale_gammaInc_even, cfScale_gammaInc_odd]
+    rw [denominator_two_mul, continuantScale_numerator_two_mul,
+      continuantScale_numerator_two_mul_add_one]
     have hf : (0 : ℝ) < j.factorial := by exact_mod_cast Nat.factorial_pos _
     have hr : κ / ((j : ℝ) + 1) ≤ (∏ i ∈ Finset.range j, ((i : ℝ) + 1 - α)) / j.factorial := by
       rcases j with _ | j
       · simp; exact min_le_left _ _
-      · have := prod_ratio_ge hα.le j
+      · have := div_le_prod_div_factorial hα.le j
         push_cast at this ⊢
         refine le_trans ?_ this
         have h1 : κ ≤ 1 - α := min_le_right _ _
@@ -683,24 +744,45 @@ theorem gammaInc_seidelStern_div {α x : ℝ} (hα : α < 1) (hx : 0 < x) :
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hn) fun k _ _ => hβ k
   linarith [hpair N]
 
+end LegendreGammaContinuedFraction
+
+open LegendreGammaContinuedFraction in
+/-- Legendre's continued fraction
+`Γ(a,x) = x^a e^{-x}/(x + (1-a)/(1 + 1/(x + (2-a)/(1 + 2/(x + ⋯)))))` (DLMF 8.9.2), for real
+`a` and `x`. -/
+@[expose]
+def legendreGammaContinuedFraction (α x : ℝ) : GenContFract ℝ :=
+  positiveContFract (numerator α x) (denominator x)
+
+open LegendreGammaContinuedFraction in
+/-- The defining partial numerators and denominators of Legendre's continued fraction. -/
+theorem legendreGammaContinuedFraction_def (α x : ℝ) :
+    legendreGammaContinuedFraction α x = positiveContFract (numerator α x) (denominator x) :=
+  rfl
+
+open LegendreGammaContinuedFraction in
 /-- **The continued fraction for `Γ(a,x)`** (DLMF 8.9.2, Temme (11.19)): for real `a < 1` and
 `x > 0`, the convergents of
-`x^a e^{-x}/(x + (1-a)/(1 + 1/(x + (2-a)/(1 + 2/(x + ⋯)))))` converge to `Γ(a,x)`. -/
-@[dlmf 8.9.E2]
-theorem tendsto_gammaIncContFract {α x : ℝ} (hα : α < 1) (hx : 0 < x) :
-    Tendsto (gammaIncContFract α x).convs atTop
+`x^a e^{-x}/(x + (1-a)/(1 + 1/(x + (2-a)/(1 + 2/(x + ⋯)))))` converge to `Γ(a,x)`. This is the
+special case of DLMF 8.9.2 with real `a < 1` and `z = x > 0`, where all elements are positive;
+the DLMF form for complex `a` and `|ph z| < π` is
+`DLMF.Confluent.upperIncompleteGamma_continuedFraction_complex`. -/
+@[dlmf 8.9.E2 "special case: real a < 1 and z = x > 0"]
+theorem tendsto_convs_legendreGammaContinuedFraction {α x : ℝ} (hα : α < 1) (hx : 0 < x) :
+    Tendsto (legendreGammaContinuedFraction α x).convs atTop
         (𝓝 (DLMF.Confluent.upperIncompleteGamma α x).re) := by
-  have h := posContFract_tendsto (gammaIncCFNum_pos hα hx) (gammaIncCFDen_pos hx)
-    (gammaIncCFTail_pos (α := α) hx) (gammaIncCFTail_rec hx) (gammaInc_seidelStern_div hα hx)
-  have hval : gammaIncCFNum α x 0 * gammaIncCFTail α x 1 / gammaIncCFTail α x 0 =
+  have h := tendsto_convs_positiveContFract (numerator_pos hα hx) (denominator_pos hx)
+    (tail_pos (α := α) hx) (tail_recurrence hx) (tendsto_seidelSternSum hα hx)
+  have hval : numerator α x 0 * tail α x 1 / tail α x 0 =
       (DLMF.Confluent.upperIncompleteGamma α x).re := by
     rw [upperIncompleteGamma_eq_gammaTail α hx, ofReal_re]
-    have h1 := gammaIncCFTail_even α x 0
+    have h1 := tail_two_mul_add_one α x 0
     simp only [mul_zero, zero_add] at h1
     rw [h1]
-    simp [gammaIncCFNum, gammaIncCFTail]
+    simp [numerator, tail]
   rw [← hval]
   exact h
+
 
 end DLMF.Statistical
 

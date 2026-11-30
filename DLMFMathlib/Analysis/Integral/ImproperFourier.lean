@@ -5,7 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Integral.Improper
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Conditional Fourier integrals of powers
@@ -16,7 +17,7 @@ the oscillatory integral of `t^(s-1) exp(-at)` converges when
 an assumption of absolute integrability.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open Filter Set MeasureTheory
 open scoped Topology

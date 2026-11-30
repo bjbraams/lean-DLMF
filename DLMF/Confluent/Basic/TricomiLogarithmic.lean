@@ -27,7 +27,7 @@ namespace DLMF.Confluent
 /-- Tricomi's function on the logarithmic argument plane, continued in its second
 parameter through whole connection-formula limits. The value is normalized by the
 principal connection formula when `|Im w|<π`. The definition itself does not establish
-existence of the integer-parameter limit. Temme (7.12)–(7.15), TEM-07-03 and TEM-07-04. -/
+existence of the integer-parameter limit. Temme (7.12)–(7.15). -/
 @[expose]
 def kummerUContinuedOnLog (a b w : ℂ) : ℂ :=
   if ∀ k : ℤ, b ≠ k then kummerUConnectionOnLog a b w else

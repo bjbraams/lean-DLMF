@@ -6,7 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
+public import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
 import DLMF.OrthogonalPolynomials.LegendreComplexLaplace
+import DLMF.OrthogonalPolynomials.Series.JacobiParameterSeries
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.Gamma.BetaFunction.ParameterIntegrals
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Laplace-type integrals for Gegenbauer, Legendre and Hermite polynomials
@@ -44,7 +51,6 @@ open DLMF.Hypergeometric
 
 open DLMF.Confluent
 
-open DLMF.Bessel
 
 open DLMF.Hypergeometric (Gamma_add_nat_eq_pochhammer_mul_Gamma)
 
@@ -60,7 +66,7 @@ open Set
 
 /-- `∫₀^π sin^{2λ-1} = √π Γ(λ)/Γ(λ+1/2)` for `λ > 0`, from the trigonometric Beta integral,
 together with the integrability of `sin^{2λ-1}` on `[0, π]`. -/
-theorem integral_sin_rpow_aux {lam : ℝ} (hlam : 0 < lam) :
+theorem integral_sin_rpow_two_mul_sub_one {lam : ℝ} (hlam : 0 < lam) :
     IntervalIntegrable (fun t : ℝ => Real.sin t ^ (2 * lam - 1)) volume 0 π ∧
     ∫ t in (0 : ℝ)..π, Real.sin t ^ (2 * lam - 1) =
       Real.sqrt π * Real.Gamma lam / Real.Gamma (lam + 1 / 2) := by
@@ -96,6 +102,12 @@ def gegenbauerLaplace (lam θ : ℝ) (n : ℕ) : ℂ :=
   ∫ t : ℝ in (0 : ℝ)..π, ((Real.cos θ : ℂ) + I * Real.sin θ * Real.cos t) ^ n *
     ((Real.sin t ^ (2 * lam - 1) : ℝ) : ℂ)
 
+/-- `gegenbauerLaplace` unfolds to its defining formula. -/
+theorem gegenbauerLaplace_def (lam θ : ℝ) (n : ℕ) :
+    gegenbauerLaplace lam θ n =
+      ∫ t : ℝ in (0 : ℝ)..π, ((Real.cos θ : ℂ) + I * Real.sin θ * Real.cos t) ^ n *
+          ((Real.sin t ^ (2 * lam - 1) : ℝ) : ℂ) := rfl
+
 /-- The weighted Laplace integrals satisfy the normalized Gegenbauer recurrence. -/
 theorem gegenbauerLaplace_recurrence {lam : ℝ} (hlam : 0 < lam) (θ : ℝ) (n : ℕ) :
     (n + 1 + 2 * lam : ℂ) * gegenbauerLaplace lam θ (n + 2) =
@@ -106,7 +118,7 @@ theorem gegenbauerLaplace_recurrence {lam : ℝ} (hlam : 0 < lam) (θ : ℝ) (n 
   set w : ℝ → ℂ := fun t => c + I * s * Real.cos t with hw
   set ρ : ℝ → ℂ := fun t => ((Real.sin t ^ (2 * lam - 1) : ℝ) : ℂ) with hρ
   have hρi : IntervalIntegrable ρ volume 0 π := by
-    have := (integral_sin_rpow_aux hlam).1
+    have := (integral_sin_rpow_two_mul_sub_one hlam).1
     exact ⟨this.1.ofReal, this.2.ofReal⟩
   have hU : uIcc (0 : ℝ) π = Icc 0 π := uIcc_of_le Real.pi_pos.le
   have hcs : c ^ 2 + s ^ 2 = 1 := by
@@ -171,17 +183,17 @@ theorem gegenbauerLaplace_recurrence {lam : ℝ} (hlam : 0 < lam) (θ : ℝ) (n 
   simp only [gegenbauerLaplace]
   linear_combination h0
 
-/-- Identity under the stated parameter and domain assumptions:
-`ultrasphericalPolynomial lam n (Real.cos θ) / ultrasphericalPolynomial lam n 1 = Gamma (lam + 1 / 2
-: ℂ) / (Real.sqrt Real.pi * Gamma (lam : ℂ)) * ∫ phi : ℝ in (0 : ℝ)..Real.pi, (Real.cos θ + I *
-Real.sin θ * Real.cos phi) ^ n * (Real.rpow (Real.sin phi) (2 * lam - 1) : ℂ)`. -/
+/-- Laplace's integral for normalized ultraspherical polynomials, for `0 < lam` (DLMF 18.10.4):
+`ultrasphericalPolynomial lam n (Real.cos θ) / ultrasphericalPolynomial lam n 1 = Gamma (lam + 1
+/ 2 : ℂ) / (Real.sqrt Real.pi * Gamma (lam : ℂ)) * ∫ phi : ℝ in (0 : ℝ)..Real.pi, (Real.cos θ +
+I * Real.sin θ * Real.cos phi) ^ n * (Real.rpow (Real.sin phi) (2 * lam - 1) : ℂ)`. -/
 @[dlmf 18.10.E4]
 theorem ultrasphericalPolynomial_laplace_integral {lam : ℝ} (hlam : 0 < lam) (n : ℕ) (θ : ℝ) :
     ultrasphericalPolynomial lam n (Real.cos θ) / ultrasphericalPolynomial lam n 1 =
       Gamma (lam + 1 / 2 : ℂ) / (Real.sqrt Real.pi * Gamma (lam : ℂ)) *
         ∫ phi : ℝ in (0 : ℝ)..Real.pi, (Real.cos θ + I * Real.sin θ * Real.cos phi) ^ n *
           (Real.rpow (Real.sin phi) (2 * lam - 1) : ℂ) := by
-  obtain ⟨hρi', hρint⟩ := integral_sin_rpow_aux hlam
+  obtain ⟨hρi', hρint⟩ := integral_sin_rpow_two_mul_sub_one hlam
   set K : ℂ := ((Real.sqrt π * Real.Gamma lam / Real.Gamma (lam + 1 / 2) : ℝ) : ℂ) with hK
   have hG1 : 0 < Real.Gamma (lam + 1 / 2) := Real.Gamma_pos_of_pos (by linarith)
   have hG2 : 0 < Real.Gamma lam := Real.Gamma_pos_of_pos hlam
@@ -265,6 +277,11 @@ end GegenbauerLaplace
 def legendreLaplace (θ : ℝ) (n : ℕ) : ℂ :=
   ∫ t : ℝ in (0 : ℝ)..π, ((Real.cos θ : ℂ) + I * Real.sin θ * Real.cos t) ^ n
 
+/-- `legendreLaplace` unfolds to its defining formula. -/
+theorem legendreLaplace_def (θ : ℝ) (n : ℕ) :
+    legendreLaplace θ n =
+      ∫ t : ℝ in (0 : ℝ)..π, ((Real.cos θ : ℂ) + I * Real.sin θ * Real.cos t) ^ n := rfl
+
 /-- The Laplace integrals satisfy the Legendre recurrence. -/
 theorem legendreLaplace_recurrence (θ : ℝ) (n : ℕ) :
     (n + 2 : ℂ) * legendreLaplace θ (n + 2) =
@@ -282,9 +299,9 @@ theorem legendreLaplace_recurrence (θ : ℝ) (n : ℕ) :
   simp_rw [hv]
   linear_combination (Real.pi : ℂ) * legendrePolynomialP_recurrence n (Real.cos θ)
 
-/-- Identity under the stated parameter and domain assumptions:
-`legendrePolynomialP n (Real.cos θ) = (Real.pi : ℂ)⁻¹ * ∫ phi : ℝ in (0 : ℝ)..Real.pi, (Real.cos θ +
-I * Real.sin θ * Real.cos phi) ^ n`. -/
+/-- Laplace's first integral for the Legendre polynomials (DLMF 18.10.5): `legendrePolynomialP n
+(Real.cos θ) = (Real.pi : ℂ)⁻¹ * ∫ phi : ℝ in (0 : ℝ)..Real.pi, (Real.cos θ + I * Real.sin θ *
+Real.cos phi) ^ n`. -/
 @[dlmf 18.10.E5]
 theorem legendre_laplace_integral (n : ℕ) (θ : ℝ) :
     legendrePolynomialP n (Real.cos θ) = (Real.pi : ℂ)⁻¹ *
@@ -345,38 +362,38 @@ theorem integrable_eval_mul_cexp_gauss (q : ℝ[X]) (z : ℂ) :
 
 /-- Repeated integration by parts against `e^{-xz}`. -/
 theorem integral_cexp_mul_hermite_gauss (z : ℂ) (n : ℕ) :
-    ∫ x : ℝ, cexp (-x * z) * (((hermitePolyHR n).eval x * Real.exp (-(x ^ 2)) : ℝ) : ℂ) =
+    ∫ x : ℝ, cexp (-x * z) * (((hermiteRealPolynomial n).eval x * Real.exp (-(x ^ 2)) : ℝ) : ℂ) =
       (-z) ^ n * ∫ x : ℝ, cexp (-x * z) * ((Real.exp (-(x ^ 2)) : ℝ) : ℂ) := by
   induction n with
-  | zero => simp [hermitePolyHR]
+  | zero => simp [hermiteRealPolynomial]
   | succ n ih =>
     have hu : ∀ x : ℝ, HasDerivAt (fun y : ℝ => cexp (-y * z)) (cexp (-x * z) * (-z)) x := by
       intro x
       have := ((hasDerivAt_id (x : ℂ)).neg.mul_const z).cexp.comp_ofReal (z := x)
       simpa using this
     have hv : ∀ x : ℝ,
-        HasDerivAt (fun y : ℝ => (((hermitePolyHR n).eval y * Real.exp (-(y ^ 2)) : ℝ) : ℂ))
-        (-((((hermitePolyHR (n + 1)).eval x * Real.exp (-(x ^ 2))) : ℝ) : ℂ)) x := by
+        HasDerivAt (fun y : ℝ => (((hermiteRealPolynomial n).eval y * Real.exp (-(y ^ 2)) : ℝ) : ℂ))
+        (-((((hermiteRealPolynomial (n + 1)).eval x * Real.exp (-(x ^ 2))) : ℝ) : ℂ)) x := by
       intro x
       have := (hasDerivAt_hermite_gauss n x).ofReal_comp
       simpa using this
     have hibp := integral_mul_deriv_eq_deriv_mul_of_integrable
       (fun x _ => hu x) (fun x _ => hv x)
-      ((integrable_eval_mul_cexp_gauss (hermitePolyHR (n + 1)) z).neg.congr
+      ((integrable_eval_mul_cexp_gauss (hermiteRealPolynomial (n + 1)) z).neg.congr
         (Eventually.of_forall fun x => by simp only [Pi.mul_apply, Pi.neg_apply]; ring))
-      (((integrable_eval_mul_cexp_gauss (hermitePolyHR n) z).const_mul (-z)).congr
+      (((integrable_eval_mul_cexp_gauss (hermiteRealPolynomial n) z).const_mul (-z)).congr
         (Eventually.of_forall fun x => by simp only [Pi.mul_apply]; ring))
-      (integrable_eval_mul_cexp_gauss (hermitePolyHR n) z)
+      (integrable_eval_mul_cexp_gauss (hermiteRealPolynomial n) z)
     have h1 : ∫ x : ℝ,
-        cexp (-x * z) * (((hermitePolyHR (n + 1)).eval x * Real.exp (-(x ^ 2)) : ℝ) : ℂ) =
+        cexp (-x * z) * (((hermiteRealPolynomial (n + 1)).eval x * Real.exp (-(x ^ 2)) : ℝ) : ℂ) =
         -∫ x : ℝ, cexp (-x * z)
-            * -((((hermitePolyHR (n + 1)).eval x * Real.exp (-(x ^ 2))) : ℝ) : ℂ) := by
+            * -((((hermiteRealPolynomial (n + 1)).eval x * Real.exp (-(x ^ 2))) : ℝ) : ℂ) := by
       rw [← integral_neg]; congr 1; funext x; ring
     rw [h1, hibp, neg_neg]
     have h2 : ∫ x : ℝ,
-        cexp (-x * z) * (-z) * (((hermitePolyHR n).eval x * Real.exp (-(x ^ 2)) : ℝ) : ℂ) =
+        cexp (-x * z) * (-z) * (((hermiteRealPolynomial n).eval x * Real.exp (-(x ^ 2)) : ℝ) : ℂ) =
         -z * ∫ x : ℝ,
-            cexp (-x * z) * (((hermitePolyHR n).eval x * Real.exp (-(x ^ 2)) : ℝ) : ℂ) := by
+            cexp (-x * z) * (((hermiteRealPolynomial n).eval x * Real.exp (-(x ^ 2)) : ℝ) : ℂ) := by
       rw [← integral_const_mul]; congr 1; funext x; ring
     rw [h2, ih, pow_succ]
     ring
@@ -403,8 +420,10 @@ theorem hermitePolynomialH_laplace_transform (n : ℕ) (z : ℂ) :
       Real.sqrt Real.pi * (-z) ^ n * exp (z ^ 2 / 4) := by
   have heq : ∀ x : ℝ, exp (-x * z) * (aeval (x : ℂ) (hermitePolynomialH n) : ℂ) *
       exp (-(x : ℂ) ^ 2) =
-      cexp (-x * z) * (((hermitePolyHR n).eval x * Real.exp (-(x ^ 2)) : ℝ) : ℂ) := fun x => by
-    have : (aeval (x : ℂ) (hermitePolynomialH n) : ℂ) = (((hermitePolyHR n).eval x : ℝ) : ℂ) := by
+      cexp (-x * z) * (((hermiteRealPolynomial n).eval x * Real.exp (-(x ^ 2)) : ℝ) : ℂ) :=
+          fun x => by
+    have : (aeval (x : ℂ) (hermitePolynomialH n) : ℂ) =
+        (((hermiteRealPolynomial n).eval x : ℝ) : ℂ) := by
       rw [← aeval_hermitePolynomialH_eq_eval]
       exact aeval_algebraMap_apply ℂ x (hermitePolynomialH n)
     rw [this, ofReal_mul, ofReal_exp]; push_cast; ring
@@ -464,9 +483,9 @@ theorem integral_t_mul_add_I_pow (x : ℂ) (n : ℕ) :
       (Eventually.of_forall fun t => ?_)
     simp only [Pi.mul_apply]; push_cast; ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`aeval x (hermitePolynomialH n) = (2 : ℂ) ^ n / Real.sqrt Real.pi * ∫ t : ℝ, (x + I * t) ^ n *
-Real.exp (-(t ^ 2))`. -/
+/-- A Gaussian integral representation of the Hermite polynomials (DLMF 18.10.7): `aeval x
+(hermitePolynomialH n) = (2 : ℂ) ^ n / Real.sqrt Real.pi * ∫ t : ℝ, (x + I * t) ^ n * Real.exp
+(-(t ^ 2))`. -/
 @[dlmf 18.10.E7]
 theorem hermitePolynomialH_laplace_integral (n : ℕ) (x : ℂ) :
     aeval x (hermitePolynomialH n) = (2 : ℂ) ^ n / Real.sqrt Real.pi *
@@ -621,9 +640,9 @@ theorem integral_K_one (x : ℝ) :
       funext t; push_cast; ring, integral_const_mul]
   ring
 
-/-- Identity under the stated parameter and domain assumptions:
-`(aeval (x : ℂ) (hermitePolynomialH n) : ℂ) = (-2 * I) ^ n * exp ((x : ℂ) ^ 2) / Real.sqrt Real.pi *
-∫ t : ℝ, Real.exp (-(t ^ 2)) * (t : ℂ) ^ n * exp (2 * I * x * t)`. -/
+/-- A Fourier integral representation of the Hermite polynomials (DLMF 18.10.10): `(aeval (x : ℂ)
+(hermitePolynomialH n) : ℂ) = (-2 * I) ^ n * exp ((x : ℂ) ^ 2) / Real.sqrt Real.pi * ∫ t : ℝ,
+Real.exp (-(t ^ 2)) * (t : ℂ) ^ n * exp (2 * I * x * t)`. -/
 @[dlmf 18.10.E10]
 theorem hermitePolynomialH_fourier_integral (n : ℕ) (x : ℝ) :
     (aeval (x : ℂ) (hermitePolynomialH n) : ℂ) = (-2 * I) ^ n * exp ((x : ℂ) ^ 2) /
@@ -719,10 +738,9 @@ theorem integral_cos_nat_pi {k : ℕ} (hk : 0 < k) :
   simpa only [mul_zero, sin_zero, zero_div, sub_zero, ← ofReal_natCast, ← ofReal_mul,
     ← ofReal_sin, Real.sin_nat_mul_pi, ofReal_zero, zero_div] using hh
 
-/-- Identity under the stated parameter and domain assumptions:
-`legendrePolynomialP n (Real.cos θ) * legendrePolynomialP n (Real.cos ψ) = (Real.pi : ℂ)⁻¹ * ∫ phi :
-ℝ in (0 : ℝ)..Real.pi, legendrePolynomialP n (Real.cos θ * Real.cos ψ + Real.sin θ * Real.sin ψ *
-Real.cos phi)`. -/
+/-- The product formula for Legendre polynomials (DLMF 18.17.6): `legendrePolynomialP n (Real.cos θ)
+* legendrePolynomialP n (Real.cos ψ) = (Real.pi : ℂ)⁻¹ * ∫ phi : ℝ in (0 : ℝ)..Real.pi,
+legendrePolynomialP n (Real.cos θ * Real.cos ψ + Real.sin θ * Real.sin ψ * Real.cos phi)`. -/
 @[dlmf 18.17.E6]
 theorem legendre_product_integral (n : ℕ) (θ ψ : ℝ) :
     legendrePolynomialP n (Real.cos θ) * legendrePolynomialP n (Real.cos ψ) = (Real.pi : ℂ)⁻¹ *

@@ -5,14 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.MeijerG
-public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
-public import DLMF.GeneralizedHypergeometric.Basic
-public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
-public import Mathlib.RingTheory.PowerSeries.Basic
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMF.Hypergeometric.Solutions
 public import TauCeti.Analysis.Complex.Conformal.Continuation.Basic
+public import DLMF.GeneralizedHypergeometric.Basic.MeijerG
+public import DLMF.GeneralizedHypergeometric.Basic.BilateralAndBarnes
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+public import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Meijer G expansions, identities and differential equations (DLMF §§16.17–16.25)
@@ -30,8 +28,8 @@ public import TauCeti.Analysis.Complex.Conformal.Continuation.Basic
   `meijerG_coalescing_residue_limit`, `meijerG_residue_continuation`: the residue expansion,
   DLMF 16.17.2.
 * `generalizedHypergeometric_meijerG`, `generalizedHypergeometric_meijerG_dual`,
-  `generalizedHypergeometric_meijerG_terminating_limit`, `genBarnes_meijerG`: `ₚF_q` as a Meijer G
-  function, DLMF 16.18.1.
+  `generalizedHypergeometric_meijerG_terminating_limit`, `generalizedBarnes_meijerG`: `ₚF_q` as a
+  Meijer G function, DLMF 16.18.1.
 * `meijerG_inversion`, `meijerG_parameter_shift`, `meijerG_cancel_parameter`,
   `meijerG_duplication`, `meijerG_log_derivative`, `meijerG_beta_convolution`:
   DLMF 16.19.1–16.19.6.
@@ -120,7 +118,11 @@ theorem meijerG_regularized_residue_expansion {P : MeijerGParameters} (hP : P.Va
     {w : ℂ} (hw : MeijerResidueRegion P w) : meijerGLog P w=meijerResidueExpansionLog P w := by
   sorry
 
-/-- 16.17.E2: meijerG ordinary residue expansion. -/
+/-- Residue expansion of the Meijer G function, DLMF 16.17.2: for valid parameters whose bottom
+poles
+`b₁, …, b_m` are simple, regular lower parameters of the residue series and `w` in the residue
+region, `G(e^w)` is the sum over `k < m` of the residue coefficients times
+`pF_{q-1}(…; ±e^w)`, the sign being `(-1)^(p-m-n)`. -/
 @[dlmf 16.17.E2]
 theorem meijerG_ordinary_residue_expansion {P : MeijerGParameters} (hP : P.Valid)
     (hs : P.SimpleBottom)
@@ -192,7 +194,9 @@ def meijerHypergeomBranch (A B : List ℂ) (z : ℂ) : ℂ :=
   if z=0 then 1 else gammaProduct (B:Multiset ℂ)/gammaProduct (A:Multiset ℂ)*
     meijerGLog (meijerHypergeomData A B) (Complex.log (-z))
 
-/-- 16.18.E1: generalizedHypergeometric meijerG. -/
+/-- DLMF 16.18.1: for `p ≤ q + 1`, regular parameters and `z ∈ ℂ ∖ [1, ∞)`, `pFq(a; b; z)` is the
+corresponding Meijer G function (`meijerHypergeomBranch A B z`), the Gamma-normalized
+`G^{1,p}_{p,q+1}(-z; 1 - a; 0, 1 - b)`. -/
 @[dlmf 16.18.E1]
 theorem generalizedHypergeometric_meijerG (A B : List ℂ) (hcount : A.length≤B.length+1)
     (hA : LowerParametersRegular (A:Multiset ℂ)) (hB : LowerParametersRegular (B:Multiset ℂ))
@@ -221,7 +225,7 @@ theorem generalizedHypergeometric_meijerG_terminating_limit (A B : List ℂ)
 
 /-- Divergent-series regimes use actual Barnes convergence, never the totalized native sum. -/
 @[dlmf 16.18.E1]
-theorem genBarnes_meijerG (A B : List ℂ) (hA : LowerParametersRegular (A:Multiset ℂ))
+theorem generalizedBarnes_meijerG (A B : List ℂ) (hA : LowerParametersRegular (A:Multiset ℂ))
     (hB : LowerParametersRegular (B:Multiset ℂ)) {w v : ℂ} {L : MeijerGContour}
     (hL : L.Admissible (meijerHypergeomData A B))
     (hw : MeijerGContourRegion (meijerHypergeomData A B) L.kind w)
@@ -230,27 +234,33 @@ theorem genBarnes_meijerG (A B : List ℂ) (hA : LowerParametersRegular (A:Multi
         (meijerHypergeomData A B) w := by
   sorry
 
-/-- 16.19.E1: meijerG inversion. -/
+/-- Inversion of the argument, DLMF 16.19.1: `G(1/z; a; b) = G(z; 1 - b; 1 - a)` with `m` and `n`
+exchanged, in the logarithmic variable (`z = e^w`), wherever both integrals converge. -/
 @[dlmf 16.19.E1]
 theorem meijerG_inversion {P : MeijerGParameters} {w : ℂ} (h : MeijerGConvergesLog P (-w))
     (hdual : MeijerGConvergesLog P.dual w) : meijerGLog P (-w)=meijerGLog P.dual w := by
   sorry
 
-/-- 16.19.E2: meijerG parameter shift. -/
+/-- Parameter shift, DLMF 16.19.2: `z^μ G(z; a; b) = G(z; a + μ; b + μ)` at `z = e^w`, wherever both
+integrals converge. -/
 @[dlmf 16.19.E2]
 theorem meijerG_parameter_shift {P : MeijerGParameters} (μ : ℂ) {w : ℂ}
     (h : MeijerGConvergesLog P w) (hshift : MeijerGConvergesLog (P.shift μ) w) :
     Complex.exp (μ*w)*meijerGLog P w=meijerGLog (P.shift μ) w := by
   sorry
 
-/-- 16.19.E3: meijerG cancel parameter. -/
+/-- Cancellation of a parameter pair, DLMF 16.19.3: adding the same parameter `a` to the upper and
+lower lists (as `cancelExtension a`) does not change `G(e^w)`, wherever both integrals converge. -/
 @[dlmf 16.19.E3]
 theorem meijerG_cancel_parameter {P : MeijerGParameters} (a : ℂ) {w : ℂ}
     (h : MeijerGConvergesLog P w) (hext : MeijerGConvergesLog (P.cancelExtension a) w) :
     meijerGLog (P.cancelExtension a) w=meijerGLog P w := by
   sorry
 
-/-- 16.19.E4: meijerG duplication. -/
+/-- Duplication formula, DLMF 16.19.4: `G(z; a; b)` equals
+`2^(p + 1 + Σb - m - n - Σa) π^(-(m + n - (p + q)/2))` times the Meijer G function with doubled
+parameter lists at `2^(2p - 2q) z²`, in the logarithmic variable, wherever both integrals
+converge. -/
 @[dlmf 16.19.E4]
 theorem meijerG_duplication {P : MeijerGParameters} {w : ℂ} (h : MeijerGConvergesLog P w)
     (hd : MeijerGConvergesLog P.double (2*w+((2*P.p:ℂ)-2*P.q)*Real.log 2)) :
@@ -278,7 +288,9 @@ def MeijerGBetaCertificate (P : MeijerGParameters) (w a b : ℂ) (L : MeijerGCon
   IntegrableOn (fun p : ℝ×ℝ => (p.1:ℂ)^(-a)*((1-p.1:ℝ):ℂ)^(a-b-1)*
     deriv L.path p.2*meijerGKernelLog P (w+Real.log p.1) (L.path p.2)) (Ioo (0:ℝ) 1×ˢuniv)
 
-/-- 16.19.E6: meijerG beta convolution. -/
+/-- Beta convolution, DLMF 16.19.6: under the integrability certificate `MeijerGBetaCertificate`,
+`t ↦ t^(-a) (1 - t)^(a-b-1) G(t e^w)` is integrable on `(0, 1)` and its integral is `Γ(a - b)`
+times the Meijer G function with the parameter extension `betaExtension a b`. -/
 @[dlmf 16.19.E6]
 theorem meijerG_beta_convolution {P : MeijerGParameters} {w a b : ℂ} {L : MeijerGContour}
     (h : MeijerGBetaCertificate P w a b L) :
@@ -345,7 +357,9 @@ def meijerGenericDeformation (P : MeijerGParameters) (t : ℂ) : MeijerGParamete
   ⟨P.a.zipIdx.map (fun p => p.1+((p.2+P.q+1:ℕ):ℂ)*t),
     P.b.zipIdx.map (fun p => p.1+(p.2:ℂ)*t),P.m,P.n⟩
 
-/-- 16.21.E1: meijerG log ode. -/
+/-- The Meijer G differential equation, DLMF 16.21.1: wherever its integral converges, `G(e^w)`
+satisfies the equation `MeijerLogEquation`, written in the logarithmic variable
+(`z d/dz = d/dw`). -/
 @[dlmf 16.21.E1]
 theorem meijerG_log_ode {P : MeijerGParameters} {w : ℂ} (h : MeijerGConvergesLog P w) :
     MeijerLogEquation P (meijerGLog P) w := by
@@ -372,7 +386,9 @@ private lemma meijerThetaCoeff_length (A : List ℂ) :
     have h1 := meijerThetaCoeff_eq_zero_of_length_lt A (A.length + 1) (by omega)
     simp [meijerThetaCoeff, h1, ih, pow_succ, mul_comm]
 
-/-- 16.21: meijerG equation order. -/
+/-- The order of the Meijer G equation, DLMF §16.21: its coefficient polynomials vanish beyond
+order `max(p, q)`, and the leading one is `-X^q` for `p < q`, `±X^(p+1)` for `p > q` and
+`(±X - 1) X^p` for `p = q`, the sign being `(-1)^(p-m-n)`. -/
 @[dlmf 16.21]
 theorem meijerG_equation_order (P : MeijerGParameters) :
     (∀ k : ℕ,max P.p P.q<k→meijerODECoeff P k=0) ∧
@@ -580,7 +596,9 @@ theorem meijerG_singularities {P : MeijerGParameters} (hpq : P.p≤P.q) (hq : 0<
       apply hzp heq
       linear_combination meijerParity P * h0 - z * hsq
 
-/-- 16.21.E2: meijerG fundamental frame. -/
+/-- Fundamental solutions of the Meijer G equation, DLMF 16.21.2: for valid parameters in generic
+position and `re w < 0` (`|z| < 1`), the `q` functions `meijerFundamentalTerm P j` are analytic
+solutions at `w` and their Wronskian matrix is invertible. -/
 @[dlmf 16.21.E2]
 theorem meijerG_fundamental_frame {P : MeijerGParameters} (hP : P.Valid) (hg : MeijerGenericFrame P)
     {w : ℂ} (hw : w.re<0) :

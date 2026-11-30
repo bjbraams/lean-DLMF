@@ -12,8 +12,15 @@ import DLMF.Weierstrass.Relations.JacobiIdentities
 import DLMF.Weierstrass.Series
 import DLMF.JacobiElliptic.Basic.EpsilonProperties
 import DLMF.JacobiElliptic.SpecialValues.RealAndHalfPeriods
+import DLMF.JacobiElliptic.SpecialValues.RealBridges
 import DLMF.Elliptic.Complete
-import Mathlib.Analysis.Complex.RealDeriv
+import DLMF.Weierstrass.EllipticFunctionsAndInvariants
+import DLMF.Elliptic.JacobiIdentities
+import DLMF.JacobiElliptic.ModulusInversion
+import DLMF.JacobiElliptic.QuarterPeriods
+import DLMF.Theta.SeriesAndZeros
+import DLMF.Elliptic.Basic.Jacobi
+import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
 # Hyperbolic series for the square of Jacobi's sine

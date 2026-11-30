@@ -5,9 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.PeakFunction
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.PeakFunction
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # The Poisson kernel of the upper half-plane on the real line
@@ -24,7 +25,7 @@ The proof splits off a step function with the same one-sided limits, whose integ
 * `Real.tendsto_integral_poissonKernelLine_mul`: the limit at a jump.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Filter Set Topology Complex
 open scoped Real
@@ -32,7 +33,7 @@ open scoped Real
 namespace Real
 
 /-- The Poisson kernel `ε/(π((t - σ)² + ε²))` of the half-plane at height `ε`. -/
-def poissonKernelLine (σ ε t : ℝ) : ℝ :=
+@[expose] def poissonKernelLine (σ ε t : ℝ) : ℝ :=
   ε / (π * ((t - σ) ^ 2 + ε ^ 2))
 
 /-- The Poisson kernel is nonnegative. -/

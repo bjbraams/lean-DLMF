@@ -6,12 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Summability.Basic
-public import DLMF.AlgebraicAnalytic.Summability.FubiniFractional
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Pochhammer.Gamma
-public import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+import DLMF.AlgebraicAnalytic.Summability.FubiniFractional
+import Pochhammer.Gamma
 
 /-!
 # Fractional integrals and derivatives (DLMF §1.15(vi)–(vii))
@@ -59,20 +55,6 @@ namespace DLMF.AlgebraicAnalytic
 @[dlmf 1.15.vi]
 theorem fractionalIntegral_eq_riemannLiouvilleIntegralFrom (α : ℂ) (f : ℝ → ℂ) (x : ℝ) :
     fractionalIntegral α f x = riemannLiouvilleIntegralFrom 0 α f x := rfl
-
-/-- `∫₀^t (t - u)^{b-1} du = t^b/b` for `b > 0`, `t ≥ 0`. -/
-private lemma integral_sub_rpow {b t : ℝ} (hb : 0 < b) :
-    ∫ u in (0 : ℝ)..t, (t - u) ^ (b - 1) = t ^ b / b := by
-  rw [intervalIntegral.integral_comp_sub_left (fun v => v ^ (b - 1)) t, sub_self, sub_zero,
-    integral_rpow (Or.inl (by linarith)), sub_add_cancel, Real.zero_rpow hb.ne', sub_zero]
-
-/-- `u ↦ (t - u)^{b-1}` is integrable on `(0, t]` for `b > 0`. -/
-private lemma integrableOn_sub_rpow {b t : ℝ} (hb : 0 < b) (ht : 0 ≤ t) :
-    IntegrableOn (fun u : ℝ => (t - u) ^ (b - 1)) (Ioc 0 t) := by
-  have h := (intervalIntegral.intervalIntegrable_rpow' (r := b - 1) (a := 0) (b := t)
-    (by linarith)).comp_sub_left t
-  rw [sub_self, sub_zero] at h
-  exact (intervalIntegrable_iff_integrableOn_Ioc_of_le ht).mp h.symm
 
 /-- The kernel `(x - t)^{a-1} (t - u)^{b-1} 1_{u < t}` is integrable on `(0, x)²`. -/
 private lemma integrable_betaKernel {a b x : ℝ} (ha : 0 < a) (hb : 0 < b) (hx : 0 < x) :
@@ -530,7 +512,7 @@ theorem fractionalDerivative_half_deriv_ne :
     filter_upwards [Ioi_mem_nhds (by norm_num : (0 : ℝ) < 1)] with x hx
     have h := fractionalIntegral_cpow (α := 1 / 2) (μ := 0) (by norm_num) (by norm_num) hx
     norm_num at h
-    convert h using 1 <;> norm_num
+    convert h using 1
   have hD : deriv (fun x : ℝ => (x : ℂ) ^ (1 / 2 : ℂ)) =ᶠ[𝓝 (1 : ℝ)]
       (fun x : ℝ => (1 / 2 : ℂ) * (x : ℂ) ^ (-(1 / 2) : ℂ)) := by
     filter_upwards [Ioi_mem_nhds (by norm_num : (0 : ℝ) < 1)] with x hx
@@ -541,7 +523,8 @@ theorem fractionalDerivative_half_deriv_ne :
       hD.deriv_eq]
     have h := (hasDerivAt_ofReal_cpow_const (x := (1 : ℝ)) (by norm_num)
       (r := -(1 / 2 : ℂ)) (by norm_num)).const_mul (1 / 2 : ℂ)
-    convert h.deriv using 1 <;> norm_num
+    convert h.deriv using 1
+    norm_num
   rw [hzero, fractionalDerivative, horder, hhalf, hI.iteratedDeriv_eq,
     iteratedDeriv_const_mul_field, hDD]
   exact Ne.symm (mul_ne_zero (inv_ne_zero (Complex.Gamma_ne_zero_of_re_pos

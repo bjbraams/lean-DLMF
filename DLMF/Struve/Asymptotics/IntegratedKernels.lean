@@ -5,8 +5,16 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Struve.Asymptotics.Watson
-public import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
+public import DLMF.Struve.Basic.Functions
+public import DLMF.Core.Basic
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import DLMF.Struve.Asymptotics.Watson
+import DLMF.Bessel.YIntegralRep
+import DLMF.Gamma.IntegralRepresentations.FrullaniAndMoments
+import DLMFMathlib.Analysis.Asymptotics.Watson
+import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Integral kernels for the integrated Struve expansions
@@ -39,7 +47,7 @@ open DLMF.Core
 
 namespace DLMF.Struve
 
-open DLMF.Bessel DLMF.Airy
+open DLMF.Bessel
 
 section StruvePrimitive
 
@@ -144,7 +152,7 @@ theorem IntegratedStruve.continuousOn : ContinuousOn (struveK 0) slitPlane :=
 theorem IntegratedStruve.continuousOn_ray {z : ℂ} (hz : z ∈ slitPlane) :
     ContinuousOn (fun t : ℝ => struveK 0 ((t : ℂ) * z)) (Ioi 0) :=
   IntegratedStruve.continuousOn.comp (by fun_prop) fun t ht =>
-      Complex.ofReal_mul_mem_slitPlane ht hz
+      TauCeti.ofReal_mul_mem_slitPlane ht hz
 
 /-- `t ↦ 𝐊₀(t z)` is interval integrable on `[0, 1]`. -/
 theorem IntegratedStruve.intervalIntegrable {z : ℂ} (hz : z ∈ slitPlane) :
@@ -174,7 +182,7 @@ theorem IntegratedStruve.differentiableOn :
   · rw [hI]
     refine (ae_restrict_iff' measurableSet_Ioc).mpr (Eventually.of_forall fun t ht => ?_)
     exact (DLMF.Bessel.analyticOnNhd_struveK 0).differentiableOn.comp (by fun_prop)
-      fun w hw => Complex.ofReal_mul_mem_slitPlane ht.1 hw
+      fun w hw => TauCeti.ofReal_mul_mem_slitPlane ht.1 hw
   · intro x hx
     obtain ⟨V, hV, C, hC⟩ := IntegratedStruve.local_bound hx
     refine ⟨V, hV, fun t => C * t ^ (-(1 / 2 : ℝ)), ?_, ?_⟩

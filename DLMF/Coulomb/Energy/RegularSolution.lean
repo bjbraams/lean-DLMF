@@ -6,11 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Coulomb.Energy.Basic
-public import DLMF.Confluent.Coulomb
-public import DLMF.Bessel.RegularizedSeries
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
-public import Mathlib.Analysis.Complex.TaylorSeries
-public import Mathlib.Algebra.Order.Ring.Star
+import DLMF.Coulomb.KummerRepresentation
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.Complex.TaylorSeries
+import DLMF.Confluent.Basic.KummerProperties
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # The regular Coulomb function `f(ε,ℓ;r)` as an entire function (DLMF 33.14.1, 33.19.1)
@@ -108,6 +108,12 @@ theorem coulombEnergyFKummer_neg (κ : ℂ) (ℓ : ℕ) (r : ℝ) :
 def coulombfKummerComplex (κ : ℂ) (ℓ : ℕ) (z : ℂ) : ℂ :=
   (2 * z) ^ (ℓ + 1) * exp (-z / κ) * kummerM (ℓ + 1 - κ) (2 * ℓ + 2) (2 * z / κ) / (2 * ℓ + 1)!
 
+/-- The defining formula of `coulombfKummerComplex`. -/
+theorem coulombfKummerComplex_def (κ : ℂ) (ℓ : ℕ) (z : ℂ) :
+    coulombfKummerComplex κ ℓ z =
+      (2 * z) ^ (ℓ + 1) * exp (-z / κ) * kummerM (ℓ + 1 - κ) (2 * ℓ + 2) (2 * z / κ) /
+        (2 * ℓ + 1)! := rfl
+
 /-- The Kummer form of `f(ε,ℓ;r)` is the restriction of its complex extension
 `coulombfKummerComplex`. -/
 private lemma coulombEnergyFKummer_eq_coulombfKummerComplex (κ : ℂ) (ℓ : ℕ) (r : ℝ) :
@@ -185,6 +191,11 @@ private lemma hasDerivAt_deriv_coulombfKummerComplex {κ : ℂ} (hκ : κ ≠ 0)
 @[expose]
 def coulombfZeroEnergyComplex (ℓ : ℕ) (z : ℂ) : ℂ :=
   (2 * z) ^ (ℓ + 1) * regularizedHGFun 0 {(2 * ℓ + 2 : ℂ)} (-(2 * z))
+
+/-- The defining formula of `coulombfZeroEnergyComplex`. -/
+theorem coulombfZeroEnergyComplex_def (ℓ : ℕ) (z : ℂ) :
+    coulombfZeroEnergyComplex ℓ z =
+      (2 * z) ^ (ℓ + 1) * regularizedHGFun 0 {(2 * ℓ + 2 : ℂ)} (-(2 * z)) := rfl
 
 /-- `d/dz (2z)ⁿ = 2n (2z)^{n-1}`. -/
 private lemma hasDerivAt_two_mul_pow (n : ℕ) (z : ℂ) :
@@ -379,12 +390,26 @@ private lemma hasSum_coulombAlpha_of_ode {ε : ℝ} {ℓ : ℕ} {Φ ψ : ℂ →
 def coulombfComplex (ε : ℝ) (ℓ : ℕ) (z : ℂ) : ℂ :=
   if ε = 0 then coulombfZeroEnergyComplex ℓ z else coulombfKummerComplex (coulombKappa ε 1) ℓ z
 
+/-- The defining formula of `coulombfComplex`. -/
+theorem coulombfComplex_def (ε : ℝ) (ℓ : ℕ) (z : ℂ) :
+    coulombfComplex ε ℓ z =
+      if ε = 0 then coulombfZeroEnergyComplex ℓ z
+      else coulombfKummerComplex (coulombKappa ε 1) ℓ z := rfl
+
 /-- `coulombfComplex ε ℓ z = z^{ℓ+1} coulombfReducedComplex ε ℓ z`. -/
 @[expose]
 def coulombfReducedComplex (ε : ℝ) (ℓ : ℕ) (z : ℂ) : ℂ :=
   if ε = 0 then 2 ^ (ℓ + 1) * regularizedHGFun 0 {(2 * ℓ + 2 : ℂ)} (-(2 * z))
   else 2 ^ (ℓ + 1) * exp (-z / coulombKappa ε 1) *
     kummerM (ℓ + 1 - coulombKappa ε 1) (2 * ℓ + 2) (2 * z / coulombKappa ε 1) / (2 * ℓ + 1)!
+
+/-- The defining formula of `coulombfReducedComplex`. -/
+theorem coulombfReducedComplex_def (ε : ℝ) (ℓ : ℕ) (z : ℂ) :
+    coulombfReducedComplex ε ℓ z =
+      if ε = 0 then 2 ^ (ℓ + 1) * regularizedHGFun 0 {(2 * ℓ + 2 : ℂ)} (-(2 * z))
+      else 2 ^ (ℓ + 1) * exp (-z / coulombKappa ε 1) *
+        kummerM (ℓ + 1 - coulombKappa ε 1) (2 * ℓ + 2) (2 * z / coulombKappa ε 1) /
+          (2 * ℓ + 1)! := rfl
 
 /-- `Φ(ε,ℓ;z) = z^{ℓ+1} Ψ(ε,ℓ;z)`. -/
 private lemma coulombfComplex_eq_pow_mul_coulombfReducedComplex (ε : ℝ) (ℓ : ℕ) : coulombfComplex ε
@@ -510,7 +535,7 @@ private lemma coulombAlpha_add_two_recurrence (ε : ℝ) (ℓ k : ℕ) :
   ring
 
 /-- `α₁(ε,ℓ) = -α₀(ε,ℓ)/(ℓ+1)`. -/
-private lemma coulombAlpha_one (ε : ℝ) (ℓ : ℕ) :
+private lemma coulombAlpha_one_eq_neg_zero_div (ε : ℝ) (ℓ : ℕ) :
     coulombAlpha ε ℓ 1 = -coulombAlpha ε ℓ 0 / (ℓ + 1) := rfl
 
 /-- `α₀(ε,ℓ+1) = α₀(ε,ℓ)/((ℓ+1)(2ℓ+3))`. -/
@@ -541,8 +566,8 @@ private lemma coulombAlpha_succ_raise (ε : ℝ) (ℓ j : ℕ) :
   | zero =>
     have R0 := coulombAlpha_add_two_recurrence ε ℓ 0
     have R1 := coulombAlpha_add_two_recurrence ε ℓ 1
-    have h1 := coulombAlpha_one ε ℓ
-    have h1' := coulombAlpha_one ε (ℓ + 1)
+    have h1 := coulombAlpha_one_eq_neg_zero_div ε ℓ
+    have h1' := coulombAlpha_one_eq_neg_zero_div ε (ℓ + 1)
     have h0' := coulombAlpha_succ_zero ε ℓ
     push_cast at R0 R1 h1' ⊢
     set a0 := coulombAlpha ε ℓ 0
@@ -588,7 +613,7 @@ private lemma coulombAlpha_lower (ε : ℝ) (m j : ℕ) :
       coulombAlpha ε (m + 1) (j + 1 + 1) - coulombAlpha ε (m + 1) (j + 1)) from (H j).1
   have Q0 : coulombAlpha ε m 1 = ((m : ℝ) + 1) * (2 * m + 4) * coulombAlpha ε (m + 1) 1 -
       coulombAlpha ε (m + 1) 0 := by
-    rw [coulombAlpha_one, coulombAlpha_one, h00]
+    rw [coulombAlpha_one_eq_neg_zero_div, coulombAlpha_one_eq_neg_zero_div, h00]
     push_cast
     field_simp
     ring
@@ -607,7 +632,7 @@ private lemma coulombAlpha_lower (ε : ℝ) (m j : ℕ) :
         ((0 + 2) * (0 + 2 + 2 * m + 1)) := by
       rw [eq_div_iff (by simpa using hN)]; linear_combination C0
     have hA1 : ((m : ℝ) + 2) * coulombAlpha ε (m + 1) 1 + coulombAlpha ε (m + 1) 0 = 0 := by
-      rw [coulombAlpha_one]; push_cast; field_simp; ring
+      rw [coulombAlpha_one_eq_neg_zero_div]; push_cast; field_simp; ring
     rw [this, div_eq_iff (by simpa using hN)]
     linear_combination (-((m : ℝ) + 1) * (2 + 2 * m + 1)) * A0 + 2 * hA1
   | succ j ih =>
@@ -672,7 +697,8 @@ theorem coulombfComplex_raise (ε : ℝ) (ℓ : ℕ) (z : ℂ) :
     · simp only [show ¬ (ℓ + (0 + 1) + 1 < ℓ + 1) by omega, show ¬ (ℓ + (0 + 1) < ℓ + 1) by omega,
         show ℓ + (0 + 1) < ℓ + 1 + 1 by omega, ↓reduceIte,
         show ℓ + (0 + 1) + 1 - (ℓ + 1) = 1 by omega, show ℓ + (0 + 1) - (ℓ + 1) = 0 by omega]
-      rw [coulombAlpha_one, show ℓ + (0 + 1) + 1 = (ℓ + 1) + 1 by omega, Nat.factorial_succ (ℓ + 1)]
+      rw [coulombAlpha_one_eq_neg_zero_div, show ℓ + (0 + 1) + 1 = (ℓ + 1) + 1 by omega,
+        Nat.factorial_succ (ℓ + 1)]
       have : ((ℓ : ℂ) + 1) ≠ 0 := by norm_cast
       push_cast
       field_simp
@@ -750,7 +776,7 @@ theorem coulombfComplex_three_term (ε : ℝ) (m : ℕ) (z : ℂ) :
         show m + 1 + (0 + 1) - (m + 1 + 1) = 0 by omega]
       have hl := congrArg (fun x : ℝ => (x : ℂ)) (coulombAlpha_lower ε m 0)
       have hA1 : ((m : ℝ) + 2) * coulombAlpha ε (m + 1) 1 + coulombAlpha ε (m + 1) 0 = 0 := by
-        rw [coulombAlpha_one]; push_cast; field_simp; ring
+        rw [coulombAlpha_one_eq_neg_zero_div]; push_cast; field_simp; ring
       have hA := congrArg (fun x : ℝ => (x : ℂ)) hA1
       push_cast at hl hA ⊢
       rw [hl]

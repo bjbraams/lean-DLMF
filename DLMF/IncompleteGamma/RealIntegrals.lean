@@ -5,7 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Statistical.IncompleteGamma
+public import DLMF.Confluent.Basic.IncompleteGamma
+import DLMF.Statistical.IncompleteGamma
+import DLMF.Confluent.IncompleteGamma
 
 /-!
 # Real integral forms of the incomplete Gamma functions

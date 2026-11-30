@@ -6,9 +6,12 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Spheroidal.Basic.Ferrers
-public import DLMF.AlgebraicAnalytic.ODE.SecondOrder
-public import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
-public import Mathlib.Analysis.Convex.Contractible
+public import DLMF.AlgebraicAnalytic.ODE.Basic
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import DLMF.AlgebraicAnalytic.ODE.SecondOrder
+import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # Solutions of the spheroidal equation on the cut plane
@@ -446,10 +449,7 @@ theorem eq_of_isSpheroidalSolutionOn_cutPlane_boundary {lam γ2 μ : ℂ} {F₁ 
     rw [mem_spheroidalDoubleCutPlane_iff]; right; norm_num
   have hfr : ∃ᶠ z in 𝓝[≠] (0 : ℂ), K₁ z = K₂ z := by
     have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 0) (𝓝[≠] 0) := by
-      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-      · exact (Complex.continuous_ofReal.tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
-      · filter_upwards [self_mem_nhdsWithin] with x hx
-        simpa using hx
+      simpa using Complex.tendsto_ofReal_nhdsNE 0
     refine ht.frequently (Filter.Eventually.frequently ?_)
     filter_upwards [nhdsWithin_le_nhds (Ioo_mem_nhds (show (-1 : ℝ) < 0 by norm_num)
       (show (0 : ℝ) < 1 by norm_num))] with x hx

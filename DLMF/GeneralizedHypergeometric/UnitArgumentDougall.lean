@@ -5,7 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.UnitArgument
+public import DLMF.GeneralizedHypergeometric.Basic.ParametersAndSeries
+import DLMF.QHypergeometric.HigherSummations
+import DLMF.QHypergeometric.Convergence
+import DLMF.QHypergeometric.ClassicalLimits.ShiftedFactorials
+import DLMF.Hypergeometric.Identities.Whipple
+import DLMF.Hypergeometric.Saalschutz
+import DLMF.Hypergeometric.Basic.ParameterAnalyticity
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Finite Dougall sums at unit argument (DLMF 16.4.9–16.4.10)

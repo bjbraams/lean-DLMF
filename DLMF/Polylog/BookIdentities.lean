@@ -5,13 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Zeta.Polylog
-public import DLMF.Zeta.AlternatingHurwitz
 public import DLMF.Polylog.Trilog
-public import DLMF.Constants.BBP
-public import DLMF.GeneralizedHypergeometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 public import Mathlib.NumberTheory.Real.GoldenRatio
+public import DLMF.Zeta.Basic.AlternatingHurwitz
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+public import DLMF.Constants.Basic
+import DLMF.Zeta.Basic.LerchProperties
+import DLMF.Zeta.Basic.PolylogProperties
 
 /-!
 # Polylogarithm identities from Duverney
@@ -33,7 +34,7 @@ open scoped Topology Real ComplexConjugate
 namespace DLMF.Polylog
 
 /-- Conjugation of principal polylogarithms at natural orders.
-Duverney (8.38), synopsis DU-8.08. -/
+Duverney (8.38). -/
 theorem polylog_natCast_conj (n : ℕ) {z : ℂ} (hz : z ∈ DLMF.Zeta.slitOne) :
     DLMF.Zeta.polylog n (conj z) = conj (DLMF.Zeta.polylog n z) := by
   let F : ℂ → ℂ := fun w => conj (DLMF.Zeta.polylog n (conj w))
@@ -54,7 +55,7 @@ theorem polylog_natCast_conj (n : ℕ) {z : ℂ} (hz : z ∈ DLMF.Zeta.slitOne) 
       Complex.cpow_natCast]
 
 /-- The real inverse polytangent, the imaginary part of the principal polylogarithm
-on the imaginary axis. Duverney (8.50)–(8.57), synopsis DU-8.13. -/
+on the imaginary axis. Duverney (8.50)–(8.57). -/
 @[expose]
 def Real.inversePolytangent (n : ℕ) (x : ℝ) : ℝ :=
   (DLMF.Zeta.polylog n (x * I)).im
@@ -114,7 +115,7 @@ private theorem hasDerivAt_inversePolytangent_zero (n : ℕ) :
   unfold Real.inversePolytangent
   simpa only [one_mul, Complex.I_im] using hasDerivAt_polylog_im_mul_I h
 
-/-- The rational initial inverse polytangent. Duverney (8.50), synopsis DU-8.13. -/
+/-- The rational initial inverse polytangent. Duverney (8.50). -/
 theorem Real.inversePolytangent_zero (x : ℝ) :
     Real.inversePolytangent 0 x = x / (1 + x ^ 2) := by
   rw [Real.inversePolytangent_def, Nat.cast_zero,
@@ -125,7 +126,7 @@ theorem Real.inversePolytangent_zero (x : ℝ) :
     Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im, Complex.normSq_apply]
   ring
 
-/-- Inverse polytangents are odd. Duverney (8.51), synopsis DU-8.13. -/
+/-- Inverse polytangents are odd. Duverney (8.51). -/
 theorem Real.inversePolytangent_neg (n : ℕ) (x : ℝ) :
     Real.inversePolytangent n (-x) = -Real.inversePolytangent n x := by
   rw [Real.inversePolytangent_def, Real.inversePolytangent_def]
@@ -134,7 +135,7 @@ theorem Real.inversePolytangent_neg (n : ℕ) (x : ℝ) :
   rw [← h, polylog_natCast_conj n (imaginary_mem_slitOne x), Complex.conj_im]
 
 /-- The derivative recursion for inverse polytangents.
-Duverney (8.51), synopsis DU-8.13. -/
+Duverney (8.51). -/
 theorem Real.hasDerivAt_inversePolytangent_succ (n : ℕ) (x : ℝ) :
     HasDerivAt (Real.inversePolytangent (n + 1))
       (dslope (Real.inversePolytangent n) 0 x) x := by
@@ -154,7 +155,7 @@ theorem Real.hasDerivAt_inversePolytangent_succ (n : ℕ) (x : ℝ) :
     simpa only [Nat.cast_add, Nat.cast_one] using hd
 
 /-- Integral recursion, with the removable quotient defined by `dslope`.
-Duverney (8.51), synopsis DU-8.13. -/
+Duverney (8.51). -/
 theorem Real.inversePolytangent_succ (n : ℕ) (x : ℝ) :
     Real.inversePolytangent (n + 1) x =
       ∫ t in (0 : ℝ)..x, dslope (Real.inversePolytangent n) 0 t := by
@@ -202,7 +203,7 @@ theorem Real.hasSum_inversePolytangent (n : ℕ) {x : ℝ} (hx : |x| < 1) :
   sorry
 
 /-- Hypergeometric representation of the inverse polytangent.
-Duverney (8.54), synopsis DU-8.13. -/
+Duverney (8.54). -/
 theorem Real.inversePolytangent_eq_hypergeometric (n : ℕ) {x : ℝ} (hx : |x| < 1) :
     (Real.inversePolytangent n x : ℂ) = x *
       DLMF.Hypergeometric.generalizedHypergeometric
@@ -211,7 +212,7 @@ theorem Real.inversePolytangent_eq_hypergeometric (n : ℕ) {x : ℝ} (hx : |x| 
   sorry
 
 /-- A polylogarithmic expression of the inverse polytangent valid on the entire real axis.
-Duverney (8.57), synopsis DU-8.13. -/
+Duverney (8.57). -/
 theorem Real.inversePolytangent_eq_polylog (n : ℕ) (x : ℝ) :
     (Real.inversePolytangent n x : ℂ) =
       (DLMF.Zeta.polylog n (x * I) - DLMF.Zeta.polylog n (-x * I)) / (2 * I) := by
@@ -224,27 +225,27 @@ theorem Real.inversePolytangent_eq_polylog (n : ℕ) (x : ℝ) :
   · simp [Complex.mul_im]
     ring
 
-/-- Mellin integral for inverse polytangents. Duverney (8.56), synopsis DU-8.13. -/
+/-- Mellin integral for inverse polytangents. Duverney (8.56). -/
 theorem Real.inversePolytangent_eq_integral {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
     Real.inversePolytangent n x = x / (n - 1).factorial *
       ∫ t in Ioi (0 : ℝ), Real.exp t * t ^ (n - 1) / (Real.exp (2 * t) + x ^ 2) := by
   sorry
 
 /-- The real trilogarithm agrees with the principal complex polylogarithm on `x < 1`.
-Duverney (8.1), (8.36), synopsis DU-8.01 and DU-8.08. -/
+Duverney (8.1), (8.36) and DU-8.08. -/
 theorem polylog_three_ofReal_eq_trilog {x : ℝ} (hx : x < 1) :
     DLMF.Zeta.polylog 3 x = (Real.trilog x : ℂ) := by
   sorry
 
 open scoped goldenRatio in
-/-- Golden-ratio trilogarithm. Duverney (8.35), synopsis DU-8.07. -/
+/-- Golden-ratio trilogarithm. Duverney (8.35). -/
 theorem Real.trilog_goldenRatio_inv_sq :
     (Real.trilog (φ⁻¹ ^ 2) : ℂ) = 4 / 5 * riemannZeta 3 -
       2 * π ^ 2 * Real.log φ / 15 + 2 * (Real.log φ : ℂ) ^ 3 / 3 := by
   sorry
 
 /-- The ordered closed-disk series, including the conditionally convergent order-one case.
-Duverney Theorem 8.5, equation (8.39), synopsis DU-8.09. -/
+Duverney Theorem 8.5, equation (8.39). -/
 theorem tendsto_sum_polylog_natCast_closed_disk {n : ℕ} (hn : 1 ≤ n) {z : ℂ}
     (hz : ‖z‖ ≤ 1) (hz1 : z ≠ 1) :
     Tendsto (fun N : ℕ => ∑ k ∈ range N, z ^ (k + 1) / ((k : ℂ) + 1) ^ n)
@@ -252,7 +253,7 @@ theorem tendsto_sum_polylog_natCast_closed_disk {n : ℕ} (hn : 1 ≤ n) {z : �
   sorry
 
 /-- Natural-order polylogarithms as generalized hypergeometric functions.
-Duverney (8.5), synopsis DU-8.01. -/
+Duverney (8.5). -/
 theorem polylog_natCast_eq_hypergeometric (n : ℕ) {x : ℝ} (hx : x < 1) :
     DLMF.Zeta.polylog n x = x *
       DLMF.Hypergeometric.generalizedHypergeometric
@@ -260,7 +261,7 @@ theorem polylog_natCast_eq_hypergeometric (n : ℕ) {x : ℝ} (hx : x < 1) :
   sorry
 
 /-- The logarithmic unit-interval integral for natural-order polylogarithms.
-Duverney (8.41), synopsis DU-8.10. -/
+Duverney (8.41). -/
 theorem polylog_natCast_eq_unit_integral {n : ℕ} (hn : 1 ≤ n) {z : ℂ}
     (hz : z ∈ DLMF.Zeta.slitOne) :
     DLMF.Zeta.polylog n z = (-1 : ℂ) ^ (n - 1) / (n - 1).factorial *
@@ -268,7 +269,7 @@ theorem polylog_natCast_eq_unit_integral {n : ℕ} (hn : 1 ≤ n) {z : ℂ}
   sorry
 
 /-- Duverney's complex Clausen composition has the polylogarithmic Fourier series.
-Duverney (8.42)–(8.45), synopsis DU-8.11. -/
+Duverney (8.42)–(8.45). -/
 theorem tendsto_sum_polylog_exp_mul_I {n : ℕ} (hn : 1 ≤ n) {θ : ℝ}
     (hθ : θ ∈ Ioo (0 : ℝ) (2 * π)) :
     Tendsto (fun N : ℕ => ∑ k ∈ range N,
@@ -277,7 +278,7 @@ theorem tendsto_sum_polylog_exp_mul_I {n : ℕ} (hn : 1 ≤ n) {θ : ℝ}
   sorry
 
 /-- The derivative of Duverney's complex Clausen composition.
-Duverney Theorem 8.10, equation (8.49), synopsis DU-8.12. -/
+Duverney Theorem 8.10, equation (8.49). -/
 theorem hasDerivAt_polylog_exp_mul_I (n : ℕ) {θ : ℝ}
     (hθ : θ ∈ Ioo (0 : ℝ) (2 * π)) :
     HasDerivAt (fun t : ℝ => DLMF.Zeta.polylog (n + 1) (exp (t * I)))
@@ -310,13 +311,13 @@ theorem hasDerivAt_polylog_exp_mul_I (n : ℕ) {θ : ℝ}
   exact mul_comm _ _
 
 /-- Quarter-period values of the complex Clausen composition.
-Duverney (8.46), synopsis DU-8.11. -/
+Duverney (8.46). -/
 theorem polylog_natCast_I {n : ℕ} (hn : 1 ≤ n) :
     DLMF.Zeta.polylog n I = -(2 : ℂ) ^ (-(n : ℤ)) *
       DLMF.Zeta.Real.alternatingHurwitzZeta n 1 + I * DLMF.Zeta.Real.dirichletBeta n := by
   sorry
 
-/-- The order-one quarter-period value. Duverney (8.47), synopsis DU-8.11. -/
+/-- The order-one quarter-period value. Duverney (8.47). -/
 theorem polylog_one_I : DLMF.Zeta.polylog 1 I = -Real.log 2 / 2 + I * π / 4 := by
   have hRe : 0 < (1 - I : ℂ).re := by simp
   have hne : 1 - I ≠ 0 := fun h => by simp [h] at hRe
@@ -330,19 +331,19 @@ theorem polylog_one_I : DLMF.Zeta.polylog 1 I = -Real.log 2 / 2 + I * π / 4 := 
   rw [DLMF.Zeta.polylog_one_eq_neg_log (by simp [DLMF.Zeta.slitOne])]
   linear_combination (1 / 2 : ℂ) * hlog
 
-/-- The order-two quarter-period value. Duverney (8.48), synopsis DU-8.11. -/
+/-- The order-two quarter-period value. Duverney (8.48). -/
 theorem polylog_two_I :
     DLMF.Zeta.polylog 2 I = -(π : ℂ) ^ 2 / 48 + I * DLMF.Constants.catalanConstant := by
   sorry
 
 /-- Double-integral representation of the real dilogarithm.
-Duverney (8.14), synopsis DU-8.04. -/
+Duverney (8.14). -/
 theorem Real.dilog_eq_double_integral {x : ℝ} (hx : x < 1) :
     Real.dilog x = x * ∫ t in (0 : ℝ)..1, ∫ u in (0 : ℝ)..1, (1 - x * t * u)⁻¹ := by
   sorry
 
 /-- The polynomial-weighted cotangent moment in terms of polylogarithms.
-Duverney (8.64)–(8.70), synopsis DU-8.15. -/
+Duverney (8.64)–(8.70). -/
 theorem integral_pow_mul_cot {p : ℕ} (hp : 1 ≤ p) {x : ℝ}
     (hx : x ∈ Ioo (0 : ℝ) π) :
     (∫ t in (0 : ℝ)..x, (t ^ p * Real.cot t : ℝ) : ℂ) =
@@ -352,19 +353,19 @@ theorem integral_pow_mul_cot {p : ℕ} (hp : 1 ≤ p) {x : ℝ}
           (-1 : ℂ) ^ (p + 1) * riemannZeta (p + 1)) := by
   sorry
 
-/-- A half-period cotangent moment. Duverney (8.69), synopsis DU-8.15. -/
+/-- A half-period cotangent moment. Duverney (8.69). -/
 theorem integral_mul_cot_pi_div_two :
     ∫ t in (0 : ℝ)..(π / 2), t * Real.cot t = π * Real.log 2 / 2 := by
   sorry
 
-/-- A quarter-period cotangent moment. Duverney (8.70), synopsis DU-8.15. -/
+/-- A quarter-period cotangent moment. Duverney (8.70). -/
 theorem integral_mul_cot_pi_div_four :
     ∫ t in (0 : ℝ)..(π / 4), t * Real.cot t =
       π * Real.log 2 / 8 + DLMF.Constants.catalanConstant / 2 := by
   sorry
 
 /-- Polynomial-weighted hyperbolic cotangent moments.
-Duverney (8.71)–(8.73), synopsis DU-8.16. -/
+Duverney (8.71)–(8.73). -/
 theorem integral_pow_mul_coth {p : ℕ} (hp : 1 ≤ p) {x : ℝ} (hx : 0 < x) :
     (∫ t in (0 : ℝ)..x, (t ^ p * (Real.cosh t / Real.sinh t) : ℝ) : ℂ) =
       (x : ℂ) ^ (p + 1) / (p + 1) + p.factorial / (2 : ℂ) ^ p *
@@ -374,7 +375,7 @@ theorem integral_pow_mul_coth {p : ℕ} (hp : 1 ≤ p) {x : ℝ} (hx : 0 < x) :
   sorry
 
 /-- The inverse-hyperbolic-square integral at the Apéry point.
-Duverney (8.77), synopsis DU-8.17. -/
+Duverney (8.77). -/
 theorem integral_arsinh_sq_div :
     (∫ t in (0 : ℝ)..(1 / 2), (Real.arsinh t ^ 2 / t : ℝ) : ℂ) =
       riemannZeta 3 / 10 := by

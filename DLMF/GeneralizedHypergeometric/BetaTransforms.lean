@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.GeneralizedHypergeometric.Basic
-public import DLMF.Gamma.BetaFunction
-public import DLMF.Hypergeometric.Basic
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+import DLMF.Hypergeometric.Basic.CutPlane
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Beta transforms of finite hypergeometric expressions
@@ -15,6 +15,19 @@ public import DLMF.Hypergeometric.Basic
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), Chapter 8,
 (8.7)–(8.14). The coefficient formula evaluates each finite transformed expression
 explicitly, including polynomial prefactors and powers of `1-t`.
+
+## Main results
+
+* `value_def`: The defining normalized integral of RL-8.06
+* `value_monomial_mul_one_sub`: Beta moments of two monomials, Rao–Lakshminarayanan (8.11)–(8.13),
+  RL-8.06
+* `value_polynomial`: Finite polynomial evaluation under the beta transform, Rao–Lakshminarayanan
+  (8.11)–(8.13)
+* `value_finite_hypergeometric`
+* `erdelyi_first`: Erdélyi's first product integral, Rao–Lakshminarayanan (8.7)
+* `erdelyi_second`: Erdélyi's second product integral, Rao–Lakshminarayanan (8.8)
+* `erdelyi_threeF2`: Erdélyi's `₃F₂` integral, Rao–Lakshminarayanan (8.9), with
+  the spurious factor involving an unbound parameter omitted as in the synopsis
 -/
 
 public noncomputable section
@@ -22,8 +35,8 @@ open Complex MeasureTheory Finset
 open scoped Nat
 namespace DLMF.Hypergeometric.BetaTransform
 
-/-- The normalized beta transform, Rao–Lakshminarayanan (8.11)–(8.13),
-synopsis RL-8.06. Its analytic domain is `0 < Re d < Re e` and the weighted
+/-- The normalized beta transform, Rao–Lakshminarayanan (8.11)–(8.13). Its analytic domain is `0 <
+Re d < Re e` and the weighted
 integrand must be integrable; the formula itself uses the totalized integral. -/
 @[expose]
 def value (d e : ℂ) (f : ℝ → ℂ) : ℂ :=
@@ -64,7 +77,7 @@ theorem value_monomial_mul_one_sub {d e : ℂ} (hd : 0 < d.re)
     ring
   have hp (x : ℂ) (hx : 0 < x.re) (n : ℕ) :
       pochhammer x n = Gamma (x + n) / Gamma x := by
-    rw [Gamma_add_nat_div_Gamma_eq x (not_neg_nat_of_re_pos hx)]
+    rw [Gamma_add_nat_div_Gamma_eq x (Complex.ne_neg_natCast_of_re_pos hx)]
   rw [value, hb, betaIntegral_eq_Gamma_mul_div _ _ hdk hedl, hsum, hp d hd,
      hp (e - d) hed, hp e hek]
   have hE := Gamma_ne_zero_of_re_pos hek
@@ -76,7 +89,7 @@ theorem value_monomial_mul_one_sub {d e : ℂ} (hd : 0 < d.re)
   field_simp [hE, hD, hED, hEkl]
 
 /-- Finite polynomial evaluation under the beta transform,
-Rao–Lakshminarayanan (8.11)–(8.13), synopsis RL-8.06. -/
+Rao–Lakshminarayanan (8.11)–(8.13). -/
 theorem value_polynomial {d e : ℂ} (hd : 0 < d.re) (hed : 0 < (e - d).re)
     (P : Polynomial ℂ) :
     value d e (fun t => P.eval (t : ℂ)) =
@@ -108,16 +121,19 @@ theorem value_polynomial {d e : ℂ} (hd : 0 < d.re) (hed : 0 < (e - d).re)
     P.coeff k * (Gamma e / (Gamma d * Gamma (e - d)) * (∫ t : ℝ in (0 : ℝ)..1, W t * (t : ℂ) ^ k))
   ring
 
--- Keep the source's regularity hypotheses in this public statement.
-set_option linter.unusedVariables false in
 /-- Master coefficient evaluation for every finite transformed expression,
-Rao–Lakshminarayanan §§8.4–8.5, synopsis RL-8.07. The endpoint inequality
-is imposed separately for every retained term. -/
+Rao–Lakshminarayanan §§8.4–8.5.07: the beta transform `value d e` of
+`P(t) (1 - t)^λ` times the truncated series `∑_{k ≤ N} c_k (κ t^r/(1 - t)^s)^k` is the double sum
+of `P_j κ^k c_k Γ(e) Γ(d + r k + j) Γ(e - d + λ - s k) /
+(Γ(d) Γ(e - d) Γ(e + λ + (r - s) k + j))`, for `0 < re d` and
+`0 < re (e - d + λ - s k)` for every `k ≤ N`.
+
+Stronger than Rao–Lakshminarayanan, who also assume `0 < re (e - d)` and that the lower
+Pochhammer products do not vanish; the identity of finite sums holds without them. -/
 theorem value_finite_hypergeometric (A B : Multiset ℂ) (P : Polynomial ℂ)
     (N r s : ℕ) (κ lam d e : ℂ)
-    (hd : 0 < d.re) (hed : 0 < (e - d).re)
-    (hint : ∀ k ≤ N, 0 < (e - d + lam - s * k).re)
-    (hreg : ∀ k ≤ N, pochhammerProduct B k ≠ 0) :
+    (hd : 0 < d.re)
+    (hint : ∀ k ≤ N, 0 < (e - d + lam - s * k).re) :
     value d e (fun t => P.eval (t : ℂ) * (1 - t : ℂ) ^ lam *
       generalizedHypergeometricTruncated N A B
         (κ * (t : ℂ) ^ r / (1 - t : ℂ) ^ s)) =
@@ -183,7 +199,7 @@ theorem value_finite_hypergeometric (A B : Multiset ℂ) (P : Polynomial ℂ)
   dsimp only [A₀]
   ring
 
-/-- Erdélyi's first product integral, Rao–Lakshminarayanan (8.7), synopsis RL-8.03.
+/-- Erdélyi's first product integral, Rao–Lakshminarayanan (8.7).
 All variable powers use the principal branch near the origin. -/
 theorem erdelyi_first (a b c m l : ℂ) {z : ℂ} (hz : ‖z‖ < 1 / 2)
     (hm : 0 < m.re) (hcm : 0 < (c - m).re)
@@ -195,7 +211,7 @@ theorem erdelyi_first (a b c m l : ℂ) {z : ℂ} (hz : ‖z‖ < 1 / 2)
           (z * (1 - t) / (1 - z * t))) := by
   sorry
 
-/-- Erdélyi's second product integral, Rao–Lakshminarayanan (8.8), synopsis RL-8.04. -/
+/-- Erdélyi's second product integral, Rao–Lakshminarayanan (8.8). -/
 theorem erdelyi_second (a b c m a' : ℂ) {z : ℂ} (hz : ‖z‖ < 1 / 2)
     (hm : 0 < m.re) (hcm : 0 < (c - m).re)
     (hreg : LowerParametersRegular {c, m, c - m}) :
@@ -204,7 +220,7 @@ theorem erdelyi_second (a b c m a' : ℂ) {z : ℂ} (hz : ‖z‖ < 1 / 2)
         ordinaryHypergeometric a' (b - m) (c - m) (z * (1 - t) / (1 - z * t))) := by
   sorry
 
-/-- Erdélyi's `₃F₂` integral, Rao–Lakshminarayanan (8.9), synopsis RL-8.05,
+/-- Erdélyi's `₃F₂` integral, Rao–Lakshminarayanan (8.9),
 with the spurious factor involving an unbound parameter omitted as in the synopsis. -/
 theorem erdelyi_threeF2 (a b c m l n : ℂ) {z : ℂ} (hz : ‖z‖ < 1)
     (hm : 0 < m.re) (hl : 0 < l.re) (hn : 0 < n.re)

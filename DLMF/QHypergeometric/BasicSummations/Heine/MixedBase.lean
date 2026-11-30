@@ -5,11 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.QSeries.Basic.ProductAnalyticity
-public import DLMF.QSeries.Pochhammer
+public import DLMF.QSeries.Basic.Pochhammer
+import DLMF.QSeries.Basic.ProductAnalyticity
+import DLMF.QSeries.Pochhammer
 import DLMF.QSeries.RamanujanPsi
 import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Convex.Topology
+import DLMF.QSeries.Basic.PochhammerProperties
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # Heine's transformation in bases `q` and `q²`

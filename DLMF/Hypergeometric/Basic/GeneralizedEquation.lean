@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Hypergeometric.Basic.RealPochhammer
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # The generalized hypergeometric differential equation (Temme (5.30), DLMF 16.8.3)
@@ -40,6 +42,10 @@ namespace DLMF.Hypergeometric
 @[expose,
   dlmf 16.8.E2]
 def eulerTheta (f : ℂ → ℂ) : ℂ → ℂ := fun z => z * deriv f z
+
+/-- The defining equation of `eulerTheta`. -/
+theorem eulerTheta_def (f : ℂ → ℂ) :
+    eulerTheta f = (fun z => z * deriv f z : ℂ → ℂ) := rfl
 
 /-- A polynomial in the Euler operator, `P(θ) f = ∑ₖ Pₖ θᵏ f`. -/
 @[expose]

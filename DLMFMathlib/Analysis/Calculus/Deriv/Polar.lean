@@ -5,8 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMFMathlib.Analysis.Calculus.Deriv.CompCurve
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import DLMFMathlib.Analysis.Calculus.Deriv.CompCurve
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Second derivatives in polar coordinates

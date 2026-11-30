@@ -5,8 +5,19 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ExpIntegrals.Asymptotics
-public import DLMF.ExpIntegrals.Representations
+public import DLMF.ExpIntegrals.Basic.Functions
+public import DLMF.Confluent.Basic.ExponentialIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+import DLMF.ExpIntegrals.Asymptotics
+import DLMF.ExpIntegrals.Representations
+import DLMF.ExpIntegrals.AnalyticProperties
+import DLMF.Confluent.ExpIntegral
+import DLMF.ExpIntegrals.Basic.Properties
+import Mathlib.Analysis.Real.Pi.Bounds
+import DLMF.Confluent.Basic.ExponentialIntegralSeries
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import ComplexAnalysis.HalfPlane
 
 /-!
 # Laplace and Fourier tools for exponential integrals
@@ -525,18 +536,6 @@ theorem ExpIntegralTransforms.integrable_unitInterval {a : ℂ} (ha : 0 < a.re) 
   simp only [Function.uncurry_apply_pair]
   rw [integral_const_mul, intervalIntegral.integral_of_le zero_le_one]
 
-/-- `a²` lies in the slit plane when `Re a > 0`. -/
-theorem ExpIntegralTransforms.sq_mem_slitPlane {a : ℂ} (ha : 0 < a.re) : a ^ 2 ∈ slitPlane := by
-  rw [mem_slitPlane_iff]
-  rcases eq_or_ne a.im 0 with h | h
-  · left; simp [sq, h]; positivity
-  · right; simp only [sq, mul_im]
-    intro h'
-    have : a.re * a.im = 0 := by linarith
-    rcases mul_eq_zero.1 this with h1 | h1
-    · linarith
-    · exact h h1
-
 /-- `log(a²) = 2 log a` for `Re a > 0` (principal branch). -/
 theorem ExpIntegralTransforms.log_sq {a : ℂ} (ha : 0 < a.re) : log (a ^ 2) = 2 * log a := by
   have ha0 : a ≠ 0 := fun h => by rw [h] at ha; simp at ha
@@ -555,7 +554,7 @@ theorem ExpIntegralTransforms.integral_ci_kernel {a : ℂ} (ha : 0 < a.re) :
   have hs1 : ∀ u : ℝ, 0 ≤ u → a + u ∈ slitPlane := fun u hu => by
     left; simp; linarith
   have hs2 : ∀ u : ℝ, a ^ 2 + (u:ℂ) ^ 2 ∈ slitPlane := fun u => by
-    have := add_ofReal_mem_slitPlane (ExpIntegralTransforms.sq_mem_slitPlane ha) (sq_nonneg u)
+    have := add_ofReal_mem_slitPlane (Complex.sq_mem_slitPlane_of_re_pos ha) (sq_nonneg u)
     simpa using this
   have hn1 : ∀ u : ℝ, 0 ≤ u → a + u ≠ 0 := fun u hu => slitPlane_ne_zero (hs1 u hu)
   have hn2 : ∀ u : ℝ, a ^ 2 + (u:ℂ) ^ 2 ≠ 0 := fun u => slitPlane_ne_zero (hs2 u)
@@ -644,7 +643,7 @@ theorem ExpIntegralTransforms.continuous_cosIntegralCin : Continuous Real.cosInt
   have h : Real.cosIntegralCin = fun x : ℝ => (cosIntegralCin (x:ℂ)).re := by
     funext x; rw [cosIntegralCin_ofReal]; simp
   rw [h]
-  exact Complex.continuous_re.comp (cosIntegralCin_entire.continuous.comp continuous_ofReal)
+  exact Complex.continuous_re.comp (differentiable_cosIntegralCin.continuous.comp continuous_ofReal)
 
 /-- `Ci(x) → 0` as `x → ∞`. -/
 theorem ExpIntegralTransforms.tendsto_cosIntegral_real : Tendsto Real.cosIntegral atTop (𝓝 0) := by
@@ -844,7 +843,7 @@ lemma ExpIntegralTransforms.norm_auxFG_le {x : ℝ} (hx : 0 < x) :
 theorem ExpIntegralTransforms.abs_cosIntegral_le {x : ℝ} (hx : 0 < x) : |Real.cosIntegral
     x| ≤ 2 / x := by
   obtain ⟨h1, h2⟩ := ExpIntegralTransforms.norm_auxFG_le hx
-  have h := cosIntegral_eq_aux (x:ℂ)
+  have h := cosIntegral_eq_auxiliary (x:ℂ)
   rw [cosIntegral_ofReal hx] at h
   rw [← Real.norm_eq_abs, ← Complex.norm_real, h]
   calc ‖sinIntegralAuxiliaryF x * sin x - sinIntegralAuxiliaryG x * cos x‖
@@ -861,7 +860,7 @@ theorem ExpIntegralTransforms.abs_sinIntegralTail_le {x : ℝ}
     (hx : 0 < x) : |Real.sinIntegral x - π /
     2| ≤ 2 / x := by
   obtain ⟨h1, h2⟩ := ExpIntegralTransforms.norm_auxFG_le hx
-  have h := sinIntegral_eq_aux (x:ℂ)
+  have h := sinIntegral_eq_auxiliary (x:ℂ)
   rw [sinIntegral_ofReal] at h
   have h' : ((Real.sinIntegral x - π / 2 : ℝ) : ℂ) = -(sinIntegralAuxiliaryF x * cos x) -
       sinIntegralAuxiliaryG x * sin x := by

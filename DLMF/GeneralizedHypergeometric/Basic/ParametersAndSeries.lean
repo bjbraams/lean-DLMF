@@ -5,9 +5,9 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Core.Basic
-public import DLMF.Hypergeometric.Basic.GaussCoefficients
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Hypergeometric.Basic.Pochhammer
 
 /-!
 # Parameter multisets, coefficients and finite hypergeometric series
@@ -45,9 +45,17 @@ def parametersOfFin {p : ℕ} (a : Fin p → ℂ) : Multiset ℂ := (List.ofFn a
 @[expose]
 def pochhammerProduct (a : Multiset ℂ) (n : ℕ) : ℂ := (a.map fun x => pochhammer x n).prod
 
+/-- The defining equation of `pochhammerProduct`. -/
+theorem pochhammerProduct_def (a : Multiset ℂ) (n : ℕ) :
+    pochhammerProduct a n = ((a.map fun x => pochhammer x n).prod : ℂ) := rfl
+
 /-- Product of parameter Gamma factors. -/
 @[expose]
 def gammaProduct (a : Multiset ℂ) : ℂ := (a.map Complex.Gamma).prod
+
+/-- The defining equation of `gammaProduct`. -/
+theorem gammaProduct_def (a : Multiset ℂ) :
+    gammaProduct a = ((a.map Complex.Gamma).prod : ℂ) := rfl
 
 /-- The ordinary generalized hypergeometric coefficient (16.2.1). -/
 @[expose,
@@ -59,9 +67,17 @@ def generalizedHypergeometricCoeff (a b : Multiset ℂ) (n : ℕ) : ℂ :=
 @[expose]
 def LowerParametersRegular (b : Multiset ℂ) : Prop := ∀ x ∈ b, ∀ n : ℕ, x ≠ -n
 
+/-- The defining property of `LowerParametersRegular`. -/
+theorem lowerParametersRegular_iff (b : Multiset ℂ) :
+    LowerParametersRegular b ↔ ∀ x ∈ b, ∀ n : ℕ, x ≠ -n := Iff.rfl
+
 /-- At least one upper parameter terminates the series. -/
 @[expose]
 def IsTerminating (a : Multiset ℂ) : Prop := ∃ x ∈ a, ∃ n : ℕ, x = -n
+
+/-- The defining property of `IsTerminating`. -/
+theorem isTerminating_iff (a : Multiset ℂ) :
+    IsTerminating a ↔ ∃ x ∈ a, ∃ n : ℕ, x = -n := Iff.rfl
 
 /-- The formal scalar series, meaningful even where the analytic series diverges. -/
 @[expose]
@@ -89,9 +105,17 @@ def HypergeometricSeriesAbsolutelyConverges (a b : Multiset ℂ) (z : ℂ) : Pro
   dlmf 16.2.E2]
 def parameterExcess (a b : Multiset ℂ) : ℂ := b.sum - a.sum
 
+/-- The defining equation of `parameterExcess`. -/
+theorem parameterExcess_def (a b : Multiset ℂ) :
+    parameterExcess a b = (b.sum - a.sum : ℂ) := rfl
+
 /-- Shifting every parameter by the same complex number. -/
 @[expose]
 def shiftParameters (a : Multiset ℂ) (t : ℂ) : Multiset ℂ := a.map (· + t)
+
+/-- The defining equation of `shiftParameters`. -/
+theorem shiftParameters_def (a : Multiset ℂ) (t : ℂ) :
+    shiftParameters a t = (a.map (· + t) : Multiset ℂ) := rfl
 
 /-- Well-poised parameter vectors, in exactly the indexing order of16.4.1. -/
 @[expose,

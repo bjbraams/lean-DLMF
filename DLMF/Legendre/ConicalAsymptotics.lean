@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Legendre.UniformCoordinates
-public import DLMF.Legendre.Conical
+public import DLMF.Legendre.UniformCoordinates.InverseCoordinates
+public import DLMF.Legendre.Basic.Associated
+import DLMFMathlib.Analysis.Calculus.DoubleZeroSqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Uniform conical asymptotics and coordinate maps
@@ -72,12 +75,20 @@ functions. -/
 def conicalAlpha (μ τ : ℝ) : ℝ :=
   μ/τ
 
+/-- The defining equation of `conicalAlpha`. -/
+theorem conicalAlpha_def (μ τ : ℝ) :
+    conicalAlpha μ τ = μ/τ := rfl
+
 /-- DLMF 14.20.20: the normalizing factor `σ(μ, τ) = exp(μ - τ arctan(μ/τ))/(μ²+τ²)^{μ/2}` of the
 uniform large-`τ` conical-function asymptotics. -/
 @[expose,
   dlmf 14.20.E20]
 def conicalSigma (μ τ : ℝ) : ℝ :=
   Real.exp (μ-τ*Real.arctan (conicalAlpha μ τ))/(μ^2+τ^2)^(μ/2)
+
+/-- The defining equation of `conicalSigma`. -/
+theorem conicalSigma_def (μ τ : ℝ) :
+    conicalSigma μ τ = Real.exp (μ-τ*Real.arctan (conicalAlpha μ τ))/(μ^2+τ^2)^(μ/2) := rfl
 
 /-- DLMF 14.20.21: the relation `√(α²+η) + (α/2) ln η - α ln(√(α²+η) + α) = arccos(x/√(1+α²)) +
 (α/2) ln((1+α²+(α²-1)x² - 2αx√(1+α²-x²))/((1+α²)(1-x²)))` defining the variable `η` of the uniform
@@ -89,6 +100,13 @@ def ConicalEtaRelation (α x η : ℝ) : Prop :=
       (x/Real.sqrt (1+α^2))+α/2*Real.log
       ((1+α^2+(α^2-1)*x^2-2*α*x*Real.sqrt (1+α^2-x^2))/((1+α^2)*(1-x^2)))
 
+/-- The defining property of `ConicalEtaRelation`. -/
+theorem conicalEtaRelation_iff (α x η : ℝ) :
+    ConicalEtaRelation α x η ↔
+      Real.sqrt (α^2+η)+α/2*Real.log η-α*Real.log (Real.sqrt (α^2+η)+α)=Real.arccos
+          (x/Real.sqrt (1+α^2))+α/2*Real.log
+          ((1+α^2+(α^2-1)*x^2-2*α*x*Real.sqrt (1+α^2-x^2))/((1+α^2)*(1-x^2))) := Iff.rfl
+
 /-- DLMF 14.20.21: the variable `η(α, x)`, chosen as a positive solution of the relation
 `ConicalEtaRelation α x η` (and characterized as the unique one by `conicalEta_spec`). -/
 @[expose,
@@ -96,10 +114,18 @@ def ConicalEtaRelation (α x η : ℝ) : Prop :=
 def conicalEta (α x : ℝ) : ℝ :=
   Classical.epsilon (fun η : ℝ => 0 < η ∧ ConicalEtaRelation α x η)
 
+/-- The defining equation of `conicalEta`. -/
+theorem conicalEta_def (α x : ℝ) :
+    conicalEta α x = Classical.epsilon (fun η : ℝ => 0 < η ∧ ConicalEtaRelation α x η) := rfl
+
 /-- The left side of DLMF 14.20.21 as a function of `η`. -/
 @[expose]
 noncomputable def ConicalEta.lhs (α η : ℝ) : ℝ :=
   Real.sqrt (α^2+η)+α/2*Real.log η-α*Real.log (Real.sqrt (α^2+η)+α)
+
+/-- The defining equation of `lhs`. -/
+theorem ConicalEta.lhs_def (α η : ℝ) :
+    lhs α η = Real.sqrt (α^2+η)+α/2*Real.log η-α*Real.log (Real.sqrt (α^2+η)+α) := rfl
 
 /-- `L'(η) = √(α²+η)/(2η)`. -/
 theorem ConicalEta.lhs_hasDerivAt {α η : ℝ} (hα : 0 ≤ α) (hη : 0 < η) :
@@ -198,6 +224,12 @@ theorem conicalEta_spec {α x : ℝ} (hα : 0 ≤ α) (hx : x ∈ Ioo (-1:ℝ) 1
 noncomputable def ConicalEta.rhs (α x : ℝ) : ℝ :=
   Real.arccos (x/Real.sqrt (1+α^2))+α/2*Real.log
       ((1+α^2+(α^2-1)*x^2-2*α*x*Real.sqrt (1+α^2-x^2))/((1+α^2)*(1-x^2)))
+
+/-- The defining equation of `rhs`. -/
+theorem ConicalEta.rhs_def (α x : ℝ) :
+    rhs α x =
+      Real.arccos (x/Real.sqrt (1+α^2))+α/2*Real.log
+          ((1+α^2+(α^2-1)*x^2-2*α*x*Real.sqrt (1+α^2-x^2))/((1+α^2)*(1-x^2))) := rfl
 
 /-- The argument of the logarithm in DLMF 14.20.21 is positive. -/
 theorem ConicalEta.logArg_pos {α x : ℝ} (hα : 0 < α) (hx : x ∈ Ioo (-1:ℝ) 1) :
@@ -424,6 +456,10 @@ functions. -/
 def conicalBeta (μ τ : ℝ) : ℝ :=
   τ/μ
 
+/-- The defining equation of `conicalBeta`. -/
+theorem conicalBeta_def (μ τ : ℝ) :
+    conicalBeta μ τ = τ/μ := rfl
+
 /-- DLMF 14.20.24: the variable `ρ(β, x) = (1/2) ln(((1-β²)x² + 1 + β² + 2x√(1+β²-β²x²))/(1-x²)) + β
 arctan(βx/√(1+β²-β²x²)) - (1/2) ln(1+β²)` of the uniform conical-function asymptotics. -/
 @[expose,
@@ -431,6 +467,12 @@ arctan(βx/√(1+β²-β²x²)) - (1/2) ln(1+β²)` of the uniform conical-funct
 def conicalRho (β x : ℝ) : ℝ :=
   Real.log (((1-β^2)*x^2+1+β^2+2*x*Real.sqrt (1+β^2-β^2*x^2))/(1-x^2))/2+β*Real.arctan
       (β*x/Real.sqrt (1+β^2-β^2*x^2))-Real.log (1+β^2)/2
+
+/-- The defining equation of `conicalRho`. -/
+theorem conicalRho_def (β x : ℝ) :
+    conicalRho β x =
+      Real.log (((1-β^2)*x^2+1+β^2+2*x*Real.sqrt (1+β^2-β^2*x^2))/(1-x^2))/2+β*Real.arctan
+          (β*x/Real.sqrt (1+β^2-β^2*x^2))-Real.log (1+β^2)/2 := rfl
 
 /-- `ρ'(x) = √(1+β²-β²x²)/(1-x²)` on `(-1, 1)`. -/
 theorem ConicalRho.hasDerivAt (β : ℝ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :

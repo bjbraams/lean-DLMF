@@ -5,9 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.IncompleteGamma.BetaEndpointData
+public import DLMF.Statistical.Basic.IncompleteBeta
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.IncompleteGamma.BetaEndpointData
 import DLMF.Gamma.Asymptotics.Stirling
-import Mathlib.Analysis.SpecificLimits.Basic
+import DLMF.IncompleteGamma.Beta
 
 /-!
 # Incomplete-Beta parameter growth and minimality
@@ -125,7 +127,7 @@ theorem regularizedIncompleteBeta_isEquivalent_leadingTerm {q x : ℝ}
     Complex.ofReal_sub, Complex.ofReal_one, ← Complex.Gamma_ofReal]
 
 /-- The incomplete-beta equivalent for an upper parameter growing through integers.
-Temme Chapter 13, Example 5, pages 340–341, synopsis TEM-13-06. -/
+Temme Chapter 13, Example 5, pages 340–341. -/
 theorem regularizedIncompleteBeta_add_nat_isEquivalent {p q x : ℝ}
     (hp : 0 < p) (hq : 0 < q) (hx : 0 < x) (hx1 : x < 1) :
     (fun n : ℕ => regularizedIncompleteBeta (p + n) q x) ~[atTop]
@@ -168,7 +170,7 @@ theorem regularizedIncompleteBeta_add_nat_isEquivalent {p q x : ℝ}
   simpa only [Function.comp_def, Complex.ofReal_add, Complex.ofReal_natCast] using hmain
 
 /-- The consecutive upper-parameter ratio tends to the fixed beta argument.
-Temme Chapter 13, Example 5, pages 340–341, synopsis TEM-13-06. -/
+Temme Chapter 13, Example 5, pages 340–341. -/
 theorem tendsto_regularizedIncompleteBeta_add_nat_ratio {p q x : ℝ}
     (hp : 0 < p) (hq : 0 < q) (hx : 0 < x) (hx1 : x < 1) :
     Tendsto (fun n : ℕ => regularizedIncompleteBeta (p + (n + 1 : ℕ)) q x /
@@ -226,7 +228,7 @@ theorem tendsto_regularizedIncompleteBeta_add_nat_ratio {p q x : ℝ}
   field_simp [hn, hn1, hF0]
 
 /-- Decay to zero is minimality against the constant solution of the beta recurrence.
-Temme Chapter 13, Example 5, pages 340–341, synopsis TEM-13-06. -/
+Temme Chapter 13, Example 5, pages 340–341. -/
 theorem tendsto_regularizedIncompleteBeta_add_nat_zero {p q x : ℝ}
     (hp : 0 < p) (hq : 0 < q) (hx : 0 < x) (hx1 : x < 1) :
     Tendsto (fun n : ℕ => regularizedIncompleteBeta (p + n) q x) atTop (𝓝 0) := by

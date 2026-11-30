@@ -5,14 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import TauCeti.Analysis.Green.IndexOne
+import TauCeti.Analysis.Green.IndexOne
 public import DLMF.AlgebraicAnalytic.Calculus.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.MeasureTheory.Covering.Besicovitch
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+public import TauCeti.Topology.FilledHull
+public import TauCeti.Analysis.Contour.Winding.Number.Basic
 import DLMF.AlgebraicAnalytic.Calculus.SeveralVariables
+import DLMF.AlgebraicAnalytic.Calculus.PartialDerivatives
 import TauCeti.Analysis.Calculus.DifferentialForm.Basic
 import TauCeti.Analysis.Calculus.DifferentialForm.Regularity
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 
 /-!

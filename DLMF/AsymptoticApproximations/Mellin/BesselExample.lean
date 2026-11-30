@@ -6,12 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Mellin.Basic
-public import DLMF.AsymptoticApproximations.Mellin.Residues
+import DLMF.AsymptoticApproximations.Mellin.Residues
 public import DLMF.AlgebraicAnalytic.Complex.Basic
-public import DLMF.Gamma.Asymptotics
 public import Mathlib.Analysis.SpecialFunctions.Bessel
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 import DLMF.Bessel.BookIntegralTransforms
+import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Vertical
+import DLMF.Gamma.MellinBarnes
+import DLMF.Gamma.Asymptotics.Stirling
 
 /-!
 # The Mellin-transform example of DLMF §2.5(i): `∫₀^∞ J_ν²(xt)/(1 + t) dt`
@@ -69,13 +74,13 @@ theorem mellin_inv_one_add_one_sub {z : ℂ} (h0 : 0 < z.re) (h1 : z.re < 1) :
   rw [h, mul_comm (Complex.Gamma (1 - z)), Complex.Gamma_mul_Gamma_one_sub]
 
 -- The original order bound follows from the strict inequalities for the Mellin strip.
-set_option linter.unusedVariables false in
+-- `_hν` is a hypothesis of the source statement; the proof does not use it.
 /-- DLMF 2.5.10: for `ν > -½` and `-2ν < ℜz < 1`, the Mellin transform of `h(t) = J_ν²(t)` is
 `2^{z-1}Γ(ν + z/2)Γ(1 - z)/(Γ²(1 - z/2)Γ(1 + ν - z/2))`. This equals DLMF's
 `2^{z-1}Γ(ν + z/2)/(Γ²(1 - z/2)Γ(1 + ν - z/2)Γ(z)) · π/sin(πz)` where `sin(πz) ≠ 0`
 (`mellin_besselJ_sq_eq_kernel`) and is the continuous extension of it to `z = 0`. -/
 @[dlmf 2.5.E10]
-theorem mellin_besselJ_sq {ν : ℝ} (hν : -1 / 2 < ν) {z : ℂ} (h0 : -2 * ν < z.re)
+theorem mellin_besselJ_sq {ν : ℝ} (_hν : -1 / 2 < ν) {z : ℂ} (h0 : -2 * ν < z.re)
     (h1 : z.re < 1) :
     mellin (fun t : ℝ => Complex.besselJ ν t ^ 2) z =
       2 ^ (z - 1) * Complex.Gamma (ν + z / 2) * Complex.Gamma (1 - z) /
@@ -119,18 +124,13 @@ theorem mellin_besselJ_sq_eq_kernel {ν : ℝ} (hν : -1 / 2 < ν) {z : ℂ} (h0
   simp only [div_eq_mul_inv, mul_inv, inv_pow]
   ring
 
-/-- `Γ` is holomorphic at points of positive real part. -/
-private lemma differentiableAt_Gamma_of_re_pos {s : ℂ} (hs : 0 < s.re) :
-    DifferentiableAt ℂ Gamma s :=
-  Complex.differentiableAt_Gamma s fun m h => by
-    rw [h] at hs; simp at hs; linarith [(m.cast_nonneg : (0 : ℝ) ≤ m)]
-
 /-- The kernel `A(z)` is holomorphic where `ℜ(ν + z/2) > 0`. -/
 private lemma besselSqMellinKernel_differentiableAt (ν : ℝ) {z : ℂ}
     (hz : 0 < (ν + z / 2 : ℂ).re) : DifferentiableAt ℂ (besselSqMellinKernel ν) z := by
   unfold besselSqMellinKernel
   have h1 : DifferentiableAt ℂ (fun z : ℂ => Gamma (ν + z / 2)) z :=
-    (differentiableAt_Gamma_of_re_pos hz).comp z (by fun_prop)
+    (Complex.differentiableAt_Gamma _ (Complex.ne_neg_natCast_of_re_pos hz)).comp z
+      (by fun_prop)
   have hi : ∀ w : ℂ → ℂ, DifferentiableAt ℂ w z →
       DifferentiableAt ℂ (fun z => (Gamma (w z))⁻¹) z := fun w hw =>
     (differentiable_one_div_Gamma (w z)).comp z hw |>.congr_of_eventuallyEq
@@ -325,156 +325,51 @@ theorem norm_Gamma_vertical_atBot (x : ℝ) :
       apply Complex.ext <;> simp, Complex.Gamma_conj, Complex.norm_conj]
   · simp [abs_neg]
 
-/-- The Stirling ratio on a vertical line as one exponential (Binet's formula), `y > 0`. -/
-private lemma norm_Gamma_vertical_ratio_eq (x : ℝ) {y : ℝ} (hy : 0 < y) :
-    ‖Complex.Gamma (x + I * y)‖ /
-        (Real.sqrt (2 * π) * |y| ^ (x - 1 / 2) * Real.exp (-π * |y| / 2)) =
-      Real.exp ((x - 1 / 2) * Real.log (‖(x : ℂ) + I * y‖ / y) +
-        (π * y / 2 - x - y * arg ((x : ℂ) + I * y)) +
-        (DLMF.Gamma.binetMu ((x : ℂ) + I * y)).re) := by
-  set z : ℂ := (x : ℂ) + I * y with hz
-  have hre : z.re = x := by simp [hz]
-  have him : z.im = y := by simp [hz]
-  have hzs : z ∈ slitPlane := mem_slitPlane_iff.2 (Or.inr (by rw [him]; exact hy.ne'))
-  have hr : 0 < ‖z‖ := norm_pos_iff.2 (slitPlane_ne_zero hzs)
-  rw [DLMF.Gamma.norm_Gamma_eq_binet hzs, hre, him, abs_of_pos hy,
-    Real.rpow_def_of_pos hr, Real.rpow_def_of_pos hy, Real.log_div hr.ne' hy.ne']
-  have hs : 0 < Real.sqrt (2 * π) := by positivity
-  rw [div_eq_iff (by positivity)]
-  simp only [mul_assoc, ← Real.exp_add]
-  rw [mul_left_comm, ← Real.exp_add]
-  congr 1
-  ring_nf
-
 /-- DLMF 2.5.14 (uniform form): `|Γ(x + iy)| = √(2π) e^{-π|y|/2} |y|^{x-1/2}(1 + o(1))` as
-`y → ±∞`, uniformly for `x` in a bounded interval `[a, b]`. -/
+`y → ±∞`, uniformly for `x` in a bounded interval `[a, b]`. This follows from the uniform
+vertical Stirling bound `TauCeti.exists_abs_log_norm_Gamma_vertical_sub_le` (DLMF 5.11.9) by
+exponentiating. -/
 @[dlmf 2.5.E14]
 theorem norm_Gamma_vertical_uniform (a b : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ y : ℝ in cocompact ℝ, ∀ x ∈ Icc a b,
       |‖Complex.Gamma (x + I * y)‖ /
         (Real.sqrt (2 * π) * |y| ^ (x - 1 / 2) * Real.exp (-π * |y| / 2)) - 1| < ε := by
-  set M : ℝ := |a| + |b| + 1 with hM
-  have hM0 : 0 < M := by positivity
-  have hxM : ∀ x ∈ Icc a b, |x| ≤ M := fun x hx => by
-    rw [abs_le]; constructor <;> cases abs_cases a <;> cases abs_cases b <;>
-      linarith [hx.1, hx.2, abs_nonneg a, abs_nonneg b]
-  set δ0 : ℝ := min 1 (ε / 2) with hδ0
-  have hδ0p : 0 < δ0 := lt_min one_pos (by positivity)
-  -- the `arcsin` estimate
-  have hd : HasDerivAt Real.arcsin 1 0 := by
-    simpa using Real.hasDerivAt_arcsin (x := 0) (by norm_num) (by norm_num)
-  have ho := hasDerivAt_iff_isLittleO_nhds_zero.1 hd
-  simp only [zero_add, Real.arcsin_zero, sub_zero, smul_eq_mul, mul_one] at ho
-  set δ' : ℝ := δ0 / (4 * M) with hδ'
-  have hδ'p : 0 < δ' := by positivity
-  obtain ⟨η, hη, hηs⟩ := Metric.eventually_nhds_iff.1 (ho.def hδ'p)
-  -- the bound for `y → +∞`
-  have hpos : ∀ᶠ y : ℝ in atTop, ∀ x ∈ Icc a b,
-      |‖Complex.Gamma (x + I * y)‖ /
-        (Real.sqrt (2 * π) * |y| ^ (x - 1 / 2) * Real.exp (-π * |y| / 2)) - 1| < ε := by
-    have t1 : Tendsto (fun y : ℝ => (M + 1) * M ^ 2 / y ^ 2 + M ^ 3 / y ^ 2) atTop (𝓝 0) := by
-      have h2 : Tendsto (fun y : ℝ => y ^ 2) atTop atTop :=
-        tendsto_pow_atTop (by norm_num)
-      simpa using (tendsto_const_nhds.div_atTop h2).add (tendsto_const_nhds.div_atTop h2)
-    have t2 : Tendsto (fun y : ℝ => 1 / (6 * (y - M))) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop (Tendsto.const_mul_atTop (by norm_num)
-        (tendsto_atTop_add_const_right _ _ tendsto_id))
-    have t3 : Tendsto (fun y : ℝ => M / y) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
-    filter_upwards [eventually_gt_atTop (M + 1), t1.eventually (gt_mem_nhds (by positivity :
-      (0 : ℝ) < δ0 / 2)), t2.eventually (gt_mem_nhds (by positivity : (0 : ℝ) < δ0 / 4)),
-      t3.eventually (gt_mem_nhds hη)] with y hyM h1 h2 h3 x hx
-    have hy : 0 < y := by linarith
-    have hx' := hxM x hx
-    set z : ℂ := (x : ℂ) + I * y with hz
-    set r : ℝ := ‖z‖ with hr
-    have hre : z.re = x := by simp [hz]
-    have him : z.im = y := by simp [hz]
-    have hr2 : r ^ 2 = x ^ 2 + y ^ 2 := by
-      rw [hr, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply, hre, him]; ring
-    have hry : y ≤ r := by
-      have := abs_im_le_norm z; rw [him, abs_of_pos hy] at this; exact this
-    have hrp : 0 < r := hy.trans_le hry
-    have hrmy : r - y = x ^ 2 / (r + y) := by
-      field_simp; nlinarith [hr2]
-    have hx2 : x ^ 2 ≤ M ^ 2 := by nlinarith [abs_nonneg x, sq_abs x]
-    have hrmy' : r - y ≤ M ^ 2 / y := by
-      rw [hrmy]
-      calc x ^ 2 / (r + y) ≤ M ^ 2 / (r + y) := by gcongr
-        _ ≤ M ^ 2 / y := by gcongr; linarith
-    rw [norm_Gamma_vertical_ratio_eq x hy]
-    set T := (x - 1 / 2) * Real.log (r / y) + (π * y / 2 - x - y * arg z) +
-      (DLMF.Gamma.binetMu z).re with hT
-    -- the three pieces
-    have hlog0 : 0 ≤ Real.log (r / y) := Real.log_nonneg ((one_le_div hy).2 hry)
-    have hlog1 : Real.log (r / y) ≤ M ^ 2 / y ^ 2 := by
-      refine (Real.log_le_sub_one_of_pos (by positivity)).trans ?_
-      rw [div_sub_one hy.ne', show M ^ 2 / y ^ 2 = (M ^ 2 / y) / y by ring]
-      gcongr
-    have hA : |(x - 1 / 2) * Real.log (r / y)| ≤ (M + 1) * M ^ 2 / y ^ 2 := by
-      rw [abs_mul, abs_of_nonneg hlog0, mul_div_assoc]
-      have : |x - 1 / 2| ≤ M + 1 := by
-        refine (abs_sub _ _).trans ?_; norm_num; linarith
-      exact mul_le_mul this hlog1 hlog0 (by positivity)
-    set u : ℝ := x / r with hu
-    have hu1 : |u| ≤ M / y := by
-      rw [hu, abs_div, abs_of_pos hrp]
-      calc |x| / r ≤ M / r := by gcongr
-        _ ≤ M / y := by gcongr
-    have heq : π * y / 2 - x - y * arg z = y * (Real.arcsin u - u) + x * (y / r - 1) := by
-      rw [arg_of_im_pos (by rw [him]; exact hy), Real.arccos_eq_pi_div_two_sub_arcsin, hre]
-      simp only [hu]
-      field_simp
-      ring
-    have hB1 : |y * (Real.arcsin u - u)| ≤ δ0 / 4 := by
-      have hs := hηs (show dist u 0 < η by rw [dist_zero_right]; exact lt_of_le_of_lt hu1 h3)
-      simp only [Real.norm_eq_abs] at hs
-      rw [abs_mul, abs_of_pos hy]
-      calc y * |Real.arcsin u - u| ≤ y * (δ' * |u|) := by gcongr
-        _ = δ' * (y * |u|) := by ring
-        _ ≤ δ' * M := by
-          gcongr
-          rw [hu, abs_div, abs_of_pos hrp, mul_div_assoc']
-          rw [div_le_iff₀ hrp]; nlinarith [abs_nonneg x]
-        _ = δ0 / 4 := by rw [hδ']; field_simp
-    have hB2 : |x * (y / r - 1)| ≤ M ^ 3 / y ^ 2 := by
-      have hyr : |y / r - 1| = (r - y) / r := by
-        rw [abs_sub_comm, show 1 - y / r = (r - y) / r by field_simp,
-          abs_of_nonneg (div_nonneg (by linarith) hrp.le)]
-      rw [abs_mul, hyr]
-      calc |x| * ((r - y) / r) ≤ M * ((M ^ 2 / y) / y) := by
-            gcongr
-          _ = M ^ 3 / y ^ 2 := by ring
-    have hC : |(DLMF.Gamma.binetMu z).re| ≤ 1 / (6 * (y - M)) := by
-      have hzs : z ∈ slitPlane := mem_slitPlane_iff.2 (Or.inr (by rw [him]; exact hy.ne'))
-      refine (abs_re_le_norm _).trans ((DLMF.Gamma.norm_binetMu_le hzs).trans ?_)
-      rw [hre]
-      have : y - M ≤ r + x := by linarith [neg_abs_le x]
-      gcongr
-      linarith
-    have hTb : |T| < δ0 := by
-      rw [hT, heq]
-      calc |(x - 1 / 2) * Real.log (r / y) + (y * (Real.arcsin u - u) + x * (y / r - 1)) +
-            (DLMF.Gamma.binetMu z).re|
-          ≤ |(x - 1 / 2) * Real.log (r / y)| + (|y * (Real.arcsin u - u)| +
-            |x * (y / r - 1)|) + |(DLMF.Gamma.binetMu z).re| := by
-            refine (abs_add_le _ _).trans ?_
-            gcongr
-            refine (abs_add_le _ _).trans ?_
-            gcongr
-            exact abs_add_le _ _
-        _ < δ0 := by linarith
-    have hT1 : |T| ≤ 1 := hTb.le.trans (min_le_left _ _)
-    calc |Real.exp T - 1| ≤ 2 * |T| := Real.abs_exp_sub_one_le hT1
-      _ < 2 * δ0 := by linarith
-      _ ≤ ε := by have := min_le_right 1 (ε / 2); linarith
-  rw [cocompact_eq_atBot_atTop, eventually_sup]
-  refine ⟨?_, hpos⟩
-  have hneg := tendsto_neg_atBot_atTop.eventually hpos
-  filter_upwards [hneg] with y hy x hx
-  have h := hy x hx
-  rw [show (x : ℂ) + I * ((-y : ℝ) : ℂ) = (starRingEnd ℂ) ((x : ℂ) + I * y) by
-    apply Complex.ext <;> simp, Complex.Gamma_conj, Complex.norm_conj, abs_neg] at h
-  exact h
+  obtain ⟨C, T, h⟩ := TauCeti.exists_abs_log_norm_Gamma_vertical_sub_le a b
+  set δ : ℝ := min 1 (ε / 3) with hδdef
+  have hδ : 0 < δ := lt_min one_pos (by positivity)
+  have hnorm := tendsto_norm_cocompact_atTop (E := ℝ)
+  filter_upwards [hnorm.eventually_ge_atTop (max T 1), hnorm.eventually_gt_atTop (|C| / δ)]
+    with y hyT hyC x hx
+  rw [Real.norm_eq_abs] at hyT hyC
+  have hy0 : 0 < |y| := lt_of_lt_of_le one_pos (le_trans (le_max_right T 1) hyT)
+  set s : ℂ := x + I * y with hs
+  have hre : s.re = x := by simp [hs]
+  have him : s.im = y := by simp [hs]
+  have hΓ : 0 < ‖Complex.Gamma s‖ := norm_pos_iff.2 <| Complex.Gamma_ne_zero fun m hm => by
+    have := congrArg Complex.im hm
+    rw [him] at this
+    simp only [neg_im, natCast_im, neg_zero] at this
+    exact hy0.ne' (by rw [this, abs_zero])
+  set D : ℝ := Real.log ‖Complex.Gamma s‖ -
+    ((x - 1 / 2) * Real.log |y| - π * |y| / 2 + Real.log (2 * π) / 2) with hD
+  have hDb : |D| < δ := by
+    have h1 := h s (by rw [hre]; exact hx) (by rw [him]; exact le_trans (le_max_left T 1) hyT)
+    rw [hre, him] at h1
+    refine lt_of_le_of_lt h1 ?_
+    rw [div_lt_iff₀ hy0]
+    calc C ≤ |C| := le_abs_self C
+      _ < δ * |y| := by rwa [div_lt_iff₀ hδ, mul_comm] at hyC
+  have hratio : ‖Complex.Gamma s‖ /
+      (Real.sqrt (2 * π) * |y| ^ (x - 1 / 2) * Real.exp (-π * |y| / 2)) = Real.exp D := by
+    rw [hD, Real.exp_sub, Real.exp_log hΓ, Real.sqrt_eq_rpow, Real.rpow_def_of_pos hy0,
+      Real.rpow_def_of_pos (by positivity), ← Real.exp_add, ← Real.exp_add]
+    congr 2
+    ring
+  rw [hratio]
+  calc |Real.exp D - 1| ≤ 2 * |D| := Real.abs_exp_sub_one_le (hDb.le.trans (min_le_left _ _))
+    _ < 2 * δ := by linarith
+    _ ≤ 2 * (ε / 3) := by gcongr; exact min_le_right _ _
+    _ < ε := by linarith
 
 /-- DLMF 2.5.8 and 2.5.15 (corrected sign; see the module docstring): for `ν > -½`,
 `I(x) = ∫₀^∞ J_ν²(xt)/(1 + t) dt` satisfies, for `n = 0, 1, 2, …` and `0 < ε < 1`,

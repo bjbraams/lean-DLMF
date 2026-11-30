@@ -5,9 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.Basic.SpectralExistence
-public import DLMF.Mathieu.Properties
-public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import DLMF.Mathieu.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.RingTheory.Polynomial.Pochhammer
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Mathieu.Properties.Floquet
+import DLMF.Mathieu.Properties.FloquetExponents
+import DLMFMathlib.Analysis.Fourier.EntirePeriodic
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # Fourier series of the Mathieu functions (DLMF §28.4)

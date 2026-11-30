@@ -5,7 +5,14 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Mathieu.SmallQSpectrum
+public import DLMF.Mathieu.SmallQJacobi
+public import DLMF.Mathieu.Basic.Functions
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMF.Mathieu.SmallQSpectrum
+import DLMF.Mathieu.FourierSeries
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import DLMF.Mathieu.Basic.Eigenfunctions
+import DLMF.Mathieu.Basic.FundamentalSolutions
 
 /-!
 # Expansions of `ce_n(z, q)`, `se_n(z, q)` near `q = 0` from trial vectors
@@ -281,6 +288,159 @@ private lemma isBigO_sub_one_of_sq_sub_one {r : ℝ → ℂ} {k : ℝ → ℝ}
     linarith
   nlinarith [norm_nonneg (r q - 1)]
 
+/-- For `K ≥ 1`, eventually as `q → 0`, `3|q| ≤ 1` and `C|q|^K ≤ 1`. -/
+private lemma eventually_three_mul_abs_le_one_and {C : ℝ} {K : ℕ} (hK : 1 ≤ K) :
+    ∀ᶠ q : ℝ in 𝓝 0, 3 * |q| ≤ 1 ∧ C * |q| ^ K ≤ 1 := by
+  have h1 := eventually_abs_le_nhds_zero (1 / 3) (by norm_num)
+  have h2 : Tendsto (fun q : ℝ => C * |q| ^ K) (𝓝 0) (𝓝 0) := by
+    have : Tendsto (fun q : ℝ => C * |q| ^ K) (𝓝 0) (𝓝 (C * |(0 : ℝ)| ^ K)) :=
+      ((continuous_abs.pow K).const_mul C).tendsto 0
+    simpa [zero_pow (by omega : K ≠ 0)] using this
+  filter_upwards [h1, h2.eventually (ge_mem_nhds one_pos)] with q hq1 hq2
+  exact ⟨by linarith, hq2⟩
+
+/-- **Normalization of the eigenvector.** From `∑ w_i A_i² = 1` and the estimates on
+`α_i = A_i / A_n`, `A_n⁻² = ∑_{i<N} w_i v_i² + O(q^K)`. -/
+private lemma isBigO_inv_sq_sub_sum_trial {A v : ℝ → ℕ → ℂ} {w : ℕ → ℂ} {n N K : ℕ} {C : ℝ}
+    (hC : 0 ≤ C) (hNK : N ≤ n + K) (hvN : ∀ q i, N ≤ i → v q i = 0) (hw : ∀ i, ‖w i‖ ≤ 2)
+    (hAn : ∀ᶠ q : ℝ in 𝓝 0, A q n ≠ 0)
+    (hdec : ∀ᶠ q : ℝ in 𝓝 0, ∀ i, ‖A q i / A q n‖ ≤ (3 * |q|) ^ Nat.dist i n)
+    (hunif : ∀ᶠ q : ℝ in 𝓝 0, ∀ i, ‖A q i / A q n - v q i‖ ≤ C * |q| ^ K)
+    (hsmall : ∀ᶠ q : ℝ in 𝓝 0, 3 * |q| ≤ 1 ∧ C * |q| ^ K ≤ 1)
+    (hsq : ∀ᶠ q : ℝ in 𝓝 0, HasSum (fun i => w i * A q i ^ 2) 1) :
+    (fun q => ((A q n) ^ 2)⁻¹ - ∑ i ∈ Finset.range N, w i * v q i ^ 2) =O[𝓝 0]
+      (fun q : ℝ => q ^ K) := by
+  set α : ℝ → ℕ → ℂ := fun q i => A q i / A q n with hαdef
+  have hvK : ∀ᶠ q : ℝ in 𝓝 0, ∀ i, n + K ≤ i → v q i = 0 :=
+    Eventually.of_forall fun q i hi => hvN q i (by omega)
+  have hαle : ∀ᶠ q : ℝ in 𝓝 0, ∀ i, ‖α q i‖ ≤ 1 := by
+    filter_upwards [hdec, hsmall] with q h1 h2 i
+    exact (h1 i).trans (pow_le_one₀ (by positivity) h2.1)
+  obtain ⟨_, _, hT2⟩ :=
+      eventually_norm_tail_le (g := fun q i => w i * (α q i + v q i)) (B := 6) (R := 1)
+    hC (by norm_num) le_rfl hdec hvK hunif (by
+      filter_upwards [hαle, hunif, hsmall] with q h1 h2 h3 i
+      rw [one_pow, mul_one, norm_mul]
+      have hvi : ‖v q i‖ ≤ 2 := by
+        have := norm_sub_le_norm_sub_add_norm_sub (v q i) (α q i) 0
+        rw [sub_zero, sub_zero, norm_sub_rev] at this
+        linarith [h1 i, h2 i, h3.2]
+      have := norm_add_le (α q i) (v q i)
+      have hw0 := hw i
+      nlinarith [norm_nonneg (w i), norm_nonneg (α q i + v q i), h1 i])
+  obtain ⟨-, hO2⟩ := summable_and_tsum_isBigO_of_norm_le hT2
+  refine hO2.congr' ?_ (EventuallyEq.refl _ _)
+  filter_upwards [hAn, hsq] with q h1 h2
+  have hα2 : HasSum (fun i => w i * α q i ^ 2) ((A q n) ^ 2)⁻¹ := by
+    have := h2.mul_left ((A q n) ^ 2)⁻¹
+    rw [mul_one] at this
+    convert this using 2 with i
+    simp only [hαdef, div_pow]; ring
+  have hv2 : HasSum (fun i => w i * v q i ^ 2) (∑ i ∈ Finset.range N, w i * v q i ^ 2) := by
+    refine hasSum_sum_of_ne_finset_zero fun i hi => ?_
+    rw [hvN q i (by simpa using hi)]; ring
+  rw [← (hα2.sub hv2).tsum_eq]
+  congr 1; ext i; ring
+
+/-- **The sign series.** If `|α_i| ≤ (3|q|)^{|i-n|}` with `α_i = A_i / A_n`, `u_n = 1` and
+`|u_i| ≤ B R^i`, then `∑ u_i α_i → 1` as `q → 0`. -/
+private lemma tendsto_tsum_mul_ratio_one {A : ℝ → ℕ → ℂ} {n : ℕ} {u : ℕ → ℂ} {Bu Ru : ℝ}
+    (hBu : 0 ≤ Bu) (hRu : 1 ≤ Ru) (hu : ∀ i, ‖u i‖ ≤ Bu * Ru ^ i) (hun : u n = 1)
+    (hAn : ∀ᶠ q : ℝ in 𝓝 0, A q n ≠ 0)
+    (hdec : ∀ᶠ q : ℝ in 𝓝 0, ∀ i, ‖A q i / A q n‖ ≤ (3 * |q|) ^ Nat.dist i n)
+    (hsmall : ∀ᶠ q : ℝ in 𝓝 0, 3 * |q| ≤ 1) :
+    Tendsto (fun q => ∑' i, u i * (A q i / A q n)) (𝓝 0) (𝓝 1) := by
+  set α : ℝ → ℕ → ℂ := fun q i => A q i / A q n with hαdef
+  set δ : ℝ → ℕ → ℂ := fun _ i => if i = n then 1 else 0 with hδ
+  obtain ⟨_, _, hT3⟩ :=
+      eventually_norm_tail_le (α := α) (v := δ) (g := fun _ i => u i) (K := 1) (C := 3)
+    (by norm_num) hBu hRu hdec (Eventually.of_forall fun q i hi => by
+      simp only [hδ, show i ≠ n by omega, ↓reduceIte]) (by
+      filter_upwards [hdec, hsmall, hAn] with q h1 h2 h3 i
+      by_cases hi : i = n
+      · subst hi; simp only [hδ, hαdef, ↓reduceIte, div_self h3, sub_self, norm_zero]
+        positivity
+      · simp only [hδ, hi, ↓reduceIte, sub_zero, pow_one]
+        refine (h1 i).trans ?_
+        have hd : 1 ≤ Nat.dist i n := by
+          unfold Nat.dist; omega
+        simpa using pow_le_pow_of_le_one (by positivity) h2 hd)
+    (Eventually.of_forall fun _ => hu)
+  obtain ⟨hS3, hO3⟩ := summable_and_tsum_isBigO_of_norm_le hT3
+  have h0 : Tendsto (fun q => ∑' i, (α q i - δ q i) * u i) (𝓝 0) (𝓝 0) :=
+    hO3.trans_tendsto (by simpa using ((continuous_pow 1).tendsto (0 : ℝ)))
+  have := h0.add_const 1
+  rw [zero_add] at this
+  refine this.congr' ?_
+  filter_upwards [hS3] with q h1
+  have hδs : HasSum (fun i => δ q i * u i) 1 := by
+    have : HasSum (fun i => δ q i * u i) (∑ i ∈ ({n} : Finset ℕ), δ q i * u i) :=
+      hasSum_sum_of_ne_finset_zero fun i hi => by
+        simp only [hδ, Finset.mem_singleton] at hi ⊢; simp only [hi, ↓reduceIte, zero_mul]
+    simpa [hδ, hun] using this
+  show ∑' i, (α q i - δ q i) * u i + 1 = ∑' i, u i * α q i
+  rw [← (h1.hasSum.add hδs).tsum_eq]
+  congr 1; ext i; ring
+
+/-- **The normalizing constant.** If `A_n⁻² = P + O(q^K)`, `c² P = 1 + O(q^K)`, `c → c₀ > 0`
+and `σ = s / A_n` with `s > 0` and `σ → 1`, then `A_n = c + O(q^K)` and `A_n = O(1)`. -/
+private lemma isBigO_sub_normalizing_of_inv_sq {an c P σ : ℝ → ℂ} {c₀ : ℝ} {K : ℕ}
+    (hK : 1 ≤ K) (hc₀ : 0 < c₀) (hc : Tendsto c (𝓝 0) (𝓝 (c₀ : ℂ)))
+    (hAn : ∀ᶠ q : ℝ in 𝓝 0, an q ≠ 0)
+    (hinv : (fun q => (an q ^ 2)⁻¹ - P q) =O[𝓝 0] (fun q : ℝ => q ^ K))
+    (hcn : (fun q => c q ^ 2 * P q - 1) =O[𝓝 0] (fun q : ℝ => q ^ K))
+    (hσt : Tendsto σ (𝓝 0) (𝓝 1)) (hσs : ∀ᶠ q : ℝ in 𝓝 0, ∃ s : ℝ, 0 < s ∧ σ q = s / an q) :
+    (fun q => an q - c q) =O[𝓝 0] (fun q : ℝ => q ^ K) ∧ an =O[𝓝 0] (fun _ => (1 : ℝ)) := by
+  have hcσ : Tendsto (fun q => c q * σ q) (𝓝 0) (𝓝 (c₀ : ℂ)) := by
+    simpa using hc.mul hσt
+  have hcσre : ∀ᶠ q : ℝ in 𝓝 0, 0 < (c q * σ q).re := by
+    have := (Complex.continuous_re.tendsto _).comp hcσ
+    rw [Complex.ofReal_re] at this
+    exact this.eventually (lt_mem_nhds hc₀)
+  set r : ℝ → ℂ := fun q => c q / an q with hr'
+  have hrre : ∀ᶠ q : ℝ in 𝓝 0, 0 < (r q).re := by
+    filter_upwards [hcσre, hσs] with q h1 h2
+    obtain ⟨s, hs, hσq⟩ := h2
+    have : r q = (c q * σ q) / (s : ℂ) := by
+      rw [hσq, hr']; simp only
+      have : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
+      field_simp
+    rw [this, Complex.div_ofReal_re]
+    positivity
+  have hcO : c =O[𝓝 0] (fun _ => (1 : ℝ)) := hc.isBigO_one ℝ
+  have hr2 : (fun q => r q ^ 2 - 1) =O[𝓝 0] (fun q : ℝ => q ^ K) := by
+    have h1 : (fun q => c q * c q * ((an q ^ 2)⁻¹ - P q)) =O[𝓝 0] (fun q : ℝ => q ^ K) := by
+      simpa using (hcO.mul hcO).mul hinv
+    refine (h1.add hcn).congr' ?_ (EventuallyEq.refl _ _)
+    filter_upwards [hAn] with q h1
+    simp only [hr']
+    field_simp
+    ring
+  have hr1 := isBigO_sub_one_of_sq_sub_one hrre hr2
+  have hqK : Tendsto (fun q : ℝ => q ^ K) (𝓝 0) (𝓝 0) := by
+    simpa [zero_pow (by omega : K ≠ 0)] using ((continuous_pow K).tendsto (0 : ℝ))
+  have hrt : Tendsto r (𝓝 0) (𝓝 1) := by
+    have := (hr1.trans_tendsto hqK).add_const 1
+    simpa using this
+  have hAnt : Tendsto an (𝓝 0) (𝓝 (c₀ : ℂ)) := by
+    have := hc.div hrt one_ne_zero
+    rw [div_one] at this
+    refine this.congr' ?_
+    filter_upwards [hAn, hrre] with q h1 h2
+    have : r q ≠ 0 := fun h => by rw [h, Complex.zero_re] at h2; exact lt_irrefl _ h2
+    have hcq : c q ≠ 0 := fun h => this (by simp [hr', h])
+    show c q / (c q / an q) = an q
+    field_simp
+  have hAnO : an =O[𝓝 0] (fun _ => (1 : ℝ)) := hAnt.isBigO_one ℝ
+  refine ⟨?_, hAnO⟩
+  have h1 : (fun q => an q * (r q - 1)) =O[𝓝 0] (fun q : ℝ => q ^ K) := by
+    simpa using hAnO.mul hr1
+  refine h1.neg_left.congr' ?_ (EventuallyEq.refl _ _)
+  filter_upwards [hAn] with q h1
+  simp only [hr']
+  field_simp
+  ring
+
 /-- **Expansion of the normalized eigenvector.** Under the hypotheses of `eigenvector_sub_trial_le`,
 with the normalization `∑ w_i A_i² = 1`, the sign condition `∑ u_i A_i > 0` (`u_n = 1`), and a
 normalizing function `c(q) → c₀ > 0` with `c² ∑_{i<N} w_i v_i² = 1 + O(q^K)`, every series
@@ -308,7 +468,7 @@ lemma tsum_eigenvector_mul_sub_trial_isBigO {d : ℝ → ℕ → ℂ} {β : ℂ}
     (fun q => ∑' i, A q i * g i - c q * ∑ i ∈ Finset.range N, v q i * g i) =O[𝓝 0]
       (fun q : ℝ => q ^ K) := by
   obtain ⟨C₀, hvb⟩ := eigenvector_sub_trial_le hβ hβ0 hnN hrec hA hne hgap hvN hvn hv hr
-  set C := max C₀ 0 with hCdef
+  set C := max C₀ 0
   have hC : 0 ≤ C := le_max_right _ _
   set α : ℝ → ℕ → ℂ := fun q i => A q i / A q n with hαdef
   have hAn : ∀ᶠ q : ℝ in 𝓝 0, A q n ≠ 0 := hvb.mono fun q h => h.1
@@ -326,136 +486,21 @@ lemma tsum_eigenvector_mul_sub_trial_isBigO {d : ℝ → ℕ → ℂ} {β : ℂ}
     summable_of_ne_finset_zero (s := Finset.range N) fun i hi => by
       rw [hvN q i (by simpa using hi), zero_mul]
   -- (T1) the series `∑ (α - v) g`
-  obtain ⟨D₁, hD₁, hT1⟩ := eventually_norm_tail_le (g := fun _ i => g i) hC hB hR hdec hvK hunif
+  obtain ⟨_, _, hT1⟩ := eventually_norm_tail_le (g := fun _ i => g i) hC hB hR hdec hvK hunif
     (Eventually.of_forall fun _ => hg)
   obtain ⟨hS1, hO1⟩ := summable_and_tsum_isBigO_of_norm_le hT1
-  -- small `q`
-  have hsmall : ∀ᶠ q : ℝ in 𝓝 0, 3 * |q| ≤ 1 ∧ C * |q| ^ K ≤ 1 := by
-    have h1 := eventually_abs_le_nhds_zero (1 / 3) (by norm_num)
-    have h2 : Tendsto (fun q : ℝ => C * |q| ^ K) (𝓝 0) (𝓝 0) := by
-      have : Tendsto (fun q : ℝ => C * |q| ^ K) (𝓝 0) (𝓝 (C * |(0 : ℝ)| ^ K)) :=
-        ((continuous_abs.pow K).const_mul C).tendsto 0
-      simpa [zero_pow (by omega : K ≠ 0)] using this
-    filter_upwards [h1, h2.eventually (ge_mem_nhds one_pos)] with q hq1 hq2
-    exact ⟨by linarith, hq2⟩
-  have hαle : ∀ᶠ q : ℝ in 𝓝 0, ∀ i, ‖α q i‖ ≤ 1 := by
-    filter_upwards [hdec, hsmall] with q h1 h2 i
-    exact (h1 i).trans (pow_le_one₀ (by positivity) h2.1)
-  -- (T2) the normalization
-  obtain ⟨D₂, hD₂, hT2⟩ :=
-      eventually_norm_tail_le (g := fun q i => w i * (α q i + v q i)) (B := 6) (R := 1)
-    hC (by norm_num) le_rfl hdec hvK hunif (by
-      filter_upwards [hαle, hunif, hsmall] with q h1 h2 h3 i
-      rw [one_pow, mul_one, norm_mul]
-      have hvi : ‖v q i‖ ≤ 2 := by
-        have := norm_sub_le_norm_sub_add_norm_sub (v q i) (α q i) 0
-        rw [sub_zero, sub_zero, norm_sub_rev] at this
-        linarith [h1 i, h2 i, h3.2]
-      have := norm_add_le (α q i) (v q i)
-      have hw0 := hw i
-      nlinarith [norm_nonneg (w i), norm_nonneg (α q i + v q i), h1 i])
-  obtain ⟨-, hO2⟩ := summable_and_tsum_isBigO_of_norm_le hT2
-  set P2 : ℝ → ℂ := fun q => ∑ i ∈ Finset.range N, w i * v q i ^ 2 with hP2
-  have hinv : (fun q => ((A q n) ^ 2)⁻¹ - P2 q) =O[𝓝 0] (fun q : ℝ => q ^ K) := by
-    refine hO2.congr' ?_ (EventuallyEq.refl _ _)
-    filter_upwards [hAn, hsq] with q h1 h2
-    have hα2 : HasSum (fun i => w i * α q i ^ 2) ((A q n) ^ 2)⁻¹ := by
-      have := h2.mul_left ((A q n) ^ 2)⁻¹
-      rw [mul_one] at this
-      convert this using 2 with i
-      simp only [hαdef, div_pow]; ring
-    have hv2 : HasSum (fun i => w i * v q i ^ 2) (P2 q) := by
-      refine hasSum_sum_of_ne_finset_zero fun i hi => ?_
-      rw [hvN q i (by simpa using hi)]; ring
-    rw [← (hα2.sub hv2).tsum_eq]
-    congr 1; ext i; ring
-  -- (T3) the sign
-  set δ : ℝ → ℕ → ℂ := fun _ i => if i = n then 1 else 0 with hδ
-  obtain ⟨D₃, hD₃, hT3⟩ :=
-      eventually_norm_tail_le (α := α) (v := δ) (g := fun _ i => u i) (K := 1) (C := 3)
-    (by norm_num) hBu hRu hdec (Eventually.of_forall fun q i hi => by
-      simp only [hδ, show i ≠ n by omega, ↓reduceIte]) (by
-      filter_upwards [hdec, hsmall, hAn] with q h1 h2 h3 i
-      by_cases hi : i = n
-      · subst hi; simp only [hδ, hαdef, ↓reduceIte, div_self h3, sub_self, norm_zero]
-        positivity
-      · simp only [hδ, hi, ↓reduceIte, sub_zero, pow_one]
-        refine (h1 i).trans ?_
-        have hd : 1 ≤ Nat.dist i n := by
-          unfold Nat.dist; omega
-        simpa using pow_le_pow_of_le_one (by positivity) h2.1 hd)
-    (Eventually.of_forall fun _ => hu)
-  obtain ⟨hS3, hO3⟩ := summable_and_tsum_isBigO_of_norm_le hT3
-  set σ : ℝ → ℂ := fun q => ∑' i, u i * α q i with hσ
-  have hσt : Tendsto σ (𝓝 0) (𝓝 1) := by
-    have h0 : Tendsto (fun q => ∑' i, (α q i - δ q i) * u i) (𝓝 0) (𝓝 0) :=
-      hO3.trans_tendsto (by simpa using ((continuous_pow 1).tendsto (0 : ℝ)))
-    have := h0.add_const 1
-    rw [zero_add] at this
-    refine this.congr' ?_
-    filter_upwards [hS3] with q h1
-    have hδs : HasSum (fun i => δ q i * u i) 1 := by
-      have : HasSum (fun i => δ q i * u i) (∑ i ∈ ({n} : Finset ℕ), δ q i * u i) :=
-        hasSum_sum_of_ne_finset_zero fun i hi => by
-          simp only [hδ, Finset.mem_singleton] at hi ⊢; simp only [hi, ↓reduceIte, zero_mul]
-      simpa [hδ, hun] using this
-    rw [hσ]; simp only
-    rw [← (h1.hasSum.add hδs).tsum_eq]
-    congr 1; ext i; ring
-  have hcσ : Tendsto (fun q => c q * σ q) (𝓝 0) (𝓝 (c₀ : ℂ)) := by
-    simpa using hc.mul hσt
-  have hcσre : ∀ᶠ q : ℝ in 𝓝 0, 0 < (c q * σ q).re := by
-    have := (Complex.continuous_re.tendsto _).comp hcσ
-    rw [Complex.ofReal_re] at this
-    exact this.eventually (lt_mem_nhds hc₀)
-  set r : ℝ → ℂ := fun q => c q / A q n with hr'
-  have hrre : ∀ᶠ q : ℝ in 𝓝 0, 0 < (r q).re := by
-    filter_upwards [hcσre, hsign, hAn] with q h1 h2 h3
+  have hsmall := eventually_three_mul_abs_le_one_and (C := C) hK
+  -- (T2) the normalization, (T3) the sign, and the normalizing constant
+  have hinv := isBigO_inv_sq_sub_sum_trial hC hNK hvN hw hAn hdec hunif hsmall hsq
+  have hσt := tendsto_tsum_mul_ratio_one hBu hRu hu hun hAn hdec (hsmall.mono fun _ h => h.1)
+  have hσs : ∀ᶠ q : ℝ in 𝓝 0, ∃ s : ℝ, 0 < s ∧ ∑' i, u i * (A q i / A q n) = s / A q n := by
+    filter_upwards [hsign] with q h2
     obtain ⟨s, hs, hsum⟩ := h2
-    have hσq : σ q = s / A q n := by
-      have := hsum.div_const (A q n)
-      rw [hσ]; simp only
-      rw [← this.tsum_eq]
-      congr 1; ext i; simp only [hαdef]; ring
-    have : r q = (c q * σ q) / (s : ℂ) := by
-      rw [hσq, hr']; simp only
-      have : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
-      field_simp
-    rw [this, Complex.div_ofReal_re]
-    positivity
-  have hcO : c =O[𝓝 0] (fun _ => (1 : ℝ)) := hc.isBigO_one ℝ
-  have hr2 : (fun q => r q ^ 2 - 1) =O[𝓝 0] (fun q : ℝ => q ^ K) := by
-    have h1 : (fun q => c q * c q * ((A q n ^ 2)⁻¹ - P2 q)) =O[𝓝 0] (fun q : ℝ => q ^ K) := by
-      simpa using (hcO.mul hcO).mul hinv
-    refine (h1.add hcn).congr' ?_ (EventuallyEq.refl _ _)
-    filter_upwards [hAn] with q h1
-    simp only [hr', hP2]
-    field_simp
-    ring
-  have hr1 := isBigO_sub_one_of_sq_sub_one hrre hr2
-  have hqK : Tendsto (fun q : ℝ => q ^ K) (𝓝 0) (𝓝 0) := by
-    simpa [zero_pow (by omega : K ≠ 0)] using ((continuous_pow K).tendsto (0 : ℝ))
-  have hrt : Tendsto r (𝓝 0) (𝓝 1) := by
-    have := (hr1.trans_tendsto hqK).add_const 1
-    simpa using this
-  have hAnt : Tendsto (fun q => A q n) (𝓝 0) (𝓝 (c₀ : ℂ)) := by
-    have := hc.div hrt one_ne_zero
-    rw [div_one] at this
-    refine this.congr' ?_
-    filter_upwards [hAn, hrre] with q h1 h2
-    have : r q ≠ 0 := fun h => by rw [h, Complex.zero_re] at h2; exact lt_irrefl _ h2
-    have hcq : c q ≠ 0 := fun h => this (by simp [hr', h])
-    show c q / (c q / A q n) = A q n
-    field_simp
-  have hAnO : (fun q => A q n) =O[𝓝 0] (fun _ => (1 : ℝ)) := hAnt.isBigO_one ℝ
-  have hAc : (fun q => A q n - c q) =O[𝓝 0] (fun q : ℝ => q ^ K) := by
-    have h1 : (fun q => A q n * (r q - 1)) =O[𝓝 0] (fun q : ℝ => q ^ K) := by
-      simpa using hAnO.mul hr1
-    refine h1.neg_left.congr' ?_ (EventuallyEq.refl _ _)
-    filter_upwards [hAn] with q h1
-    simp only [hr']
-    field_simp
-    ring
+    refine ⟨s, hs, ?_⟩
+    rw [← (hsum.div_const (A q n)).tsum_eq]
+    congr 1; ext i; ring
+  obtain ⟨hAc, hAnO⟩ := isBigO_sub_normalizing_of_inv_sq (an := fun q => A q n) hK hc₀ hc hAn
+    hinv hcn hσt hσs
   have hvgO : (fun q => ∑ i ∈ Finset.range N, v q i * g i) =O[𝓝 0] (fun _ => (1 : ℝ)) := by
     have hs := IsBigO.sum (A := fun i (q : ℝ) => v q i * g i) (g := fun _ : ℝ => (1 : ℝ))
       (l := 𝓝 0) (s := Finset.range N) fun i hi => by

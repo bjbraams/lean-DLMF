@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.JacobiElliptic.Basic.Definitions
-public import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMF.Elliptic.Basic.ThetaPeriodicity
 
 /-!
 # Jacobian elliptic functions: Glaisher's relations and parity (DLMF §22.2)
