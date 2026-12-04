@@ -627,6 +627,32 @@ theorem coulomb_wronskian_hf (ε : ℝ) (ℓ : ℕ) {r : ℝ} (hr : r ≠ 0) :
       2 / π := by
   sorry
 
+/-- The derivative of a real function viewed as a complex-valued function. -/
+theorem deriv_ofReal_comp_eq (f : ℝ → ℝ) (x : ℝ) :
+    deriv (fun y : ℝ => (f y : ℂ)) x = ((deriv f x : ℝ) : ℂ) := by
+  by_cases hf : DifferentiableAt ℝ f x
+  · exact hf.hasDerivAt.ofReal_comp.deriv
+  · rw [deriv_zero_of_not_differentiableAt hf, deriv_zero_of_not_differentiableAt, ofReal_zero]
+    intro h
+    have := reCLM.differentiableAt.comp x h
+    exact hf (this.congr_of_eventuallyEq (Eventually.of_forall fun y => by simp))
+
+/-- For real `B ≠ 0`, the principal powers `(2B)^{-1/2} (B/2)^{1/2}` multiply to `1/2`. -/
+theorem cpow_neg_half_mul_cpow_half {B : ℝ} (hB : B ≠ 0) :
+    ((2 * B : ℝ) : ℂ) ^ (-(1 / 2) : ℂ) * ((B / 2 : ℝ) : ℂ) ^ (1 / 2 : ℂ) = 1 / 2 := by
+  have h2B : ((2 * B : ℝ) : ℂ) ≠ 0 := by exact_mod_cast mul_ne_zero two_ne_zero hB
+  have hB2 : ((B / 2 : ℝ) : ℂ) = ((2 * B : ℝ) : ℂ) * ((1 / 4 : ℝ) : ℂ) := by
+    push_cast; ring
+  have h4 : ((2 * B : ℝ) : ℂ) * ((1 / 4 : ℝ) : ℂ) ≠ 0 := mul_ne_zero h2B (by norm_num)
+  rw [cpow_def_of_ne_zero h2B, cpow_def_of_ne_zero (hB2 ▸ h4), hB2,
+    log_mul_ofReal _ (by norm_num) _ h2B, ← exp_add]
+  rw [show log ((2 * B : ℝ) : ℂ) * -(1 / 2) + (((Real.log (1 / 4) : ℝ) : ℂ) +
+      log ((2 * B : ℝ) : ℂ)) * (1 / 2) = ((Real.log (1 / 4) / 2 : ℝ) : ℂ) by push_cast; ring,
+    ← ofReal_exp, show Real.log (1 / 4) / 2 = -Real.log 2 by
+      rw [show (1 / 4 : ℝ) = 2⁻¹ ^ 2 by norm_num, Real.log_pow, Real.log_inv]; push_cast; ring,
+    Real.exp_neg, Real.exp_log two_pos]
+  push_cast; ring
+
 /-- **DLMF 33.14.16**: `𝒲{c, s} = 1/π` for `r ≠ 0`, whenever `B(ε,ℓ) ≠ 0` (for `B < 0` both
 `s` and `c` are imaginary and the principal powers multiply to `1/2`). -/
 @[dlmf 33.14.E16]
@@ -634,6 +660,17 @@ theorem coulomb_wronskian_cs {ε : ℝ} {ℓ : ℕ} (hB : coulombBFactor ε ℓ 
     coulombEnergyC ε ℓ r * deriv (coulombEnergyS ε ℓ) r - deriv (coulombEnergyC ε ℓ) r *
         coulombEnergyS ε ℓ r =
       1 / π := by
-  sorry
+  have hS : coulombEnergyS ε ℓ = fun x => ((coulombBFactor ε ℓ / 2 : ℝ) : ℂ) ^ (1 / 2 : ℂ) *
+      ((coulombEnergyF ε ℓ x : ℝ) : ℂ) := rfl
+  have hC : coulombEnergyC ε ℓ = fun x => ((2 * coulombBFactor ε ℓ : ℝ) : ℂ) ^ (-(1 / 2) : ℂ) *
+      ((coulombEnergyH ε ℓ x : ℝ) : ℂ) := rfl
+  rw [hS, hC, deriv_const_mul_field', deriv_const_mul_field']
+  beta_reduce
+  rw [deriv_ofReal_comp_eq, deriv_ofReal_comp_eq]
+  have hK := cpow_neg_half_mul_cpow_half hB
+  have hW := congrArg (fun x : ℝ => (x : ℂ)) (coulomb_wronskian_hf ε ℓ hr)
+  push_cast at hW
+  linear_combination (((2 * coulombBFactor ε ℓ : ℝ) : ℂ) ^ (-(1 / 2) : ℂ) *
+    ((coulombBFactor ε ℓ / 2 : ℝ) : ℂ) ^ (1 / 2 : ℂ)) * hW + (2 / π : ℂ) * hK
 
 end DLMF.Coulomb

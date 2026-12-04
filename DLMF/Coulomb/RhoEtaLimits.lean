@@ -26,6 +26,7 @@ import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.PSeries
 import DLMF.Bessel.Basic.RegularizedSeries
 import DLMF.Coulomb.RhoEtaSmallRho
+import DLMF.Bessel.Elementary
 
 /-!
 # Coulomb functions: limiting forms
@@ -747,6 +748,277 @@ theorem tendsto_coulombHMinus_sub_exp (ℓ : ℕ) (η : ℝ) :
 
 /-! ### §33.10(ii) Large positive `η` -/
 
+/-- The factors of the Kummer series of `F_ℓ(η, c/η)`. -/
+private lemma coulomb_eta_factor_eq (ℓ j : ℕ) (c : ℝ) {η : ℝ} (hη : η ≠ 0) :
+    ((ℓ : ℂ) + 1 - I * η + j) * (2 * I * ((c / η : ℝ) : ℂ)) =
+      2 * c + 2 * I * c * (ℓ + 1 + j) * ((η⁻¹ : ℝ) : ℂ) := by
+  have hη' : (η : ℂ) ≠ 0 := ofReal_ne_zero.2 hη
+  push_cast
+  rw [div_eq_mul_inv]
+  linear_combination (-2 * c * η * (η : ℂ)⁻¹) * I_sq + 2 * c * (mul_inv_cancel₀ hη')
+
+/-- `‖∏ x_j - ∏ y_j‖ ≤ n A^n ε` when all factors have norm `≤ A` and `‖x_j - y_j‖ ≤ A ε`. -/
+private lemma norm_prod_range_sub_prod_le {x y : ℕ → ℂ} {A ε : ℝ} (hA : 0 ≤ A) (hε : 0 ≤ ε)
+    (hx : ∀ j, ‖x j‖ ≤ A) (hy : ∀ j, ‖y j‖ ≤ A) (hxy : ∀ j, ‖x j - y j‖ ≤ A * ε) (n : ℕ) :
+    ‖∏ j ∈ Finset.range n, x j - ∏ j ∈ Finset.range n, y j‖ ≤ n * A ^ n * ε := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.prod_range_succ, Finset.prod_range_succ,
+      show (∏ j ∈ Finset.range n, x j) * x n - (∏ j ∈ Finset.range n, y j) * y n =
+        (∏ j ∈ Finset.range n, x j) * (x n - y n) +
+          (∏ j ∈ Finset.range n, x j - ∏ j ∈ Finset.range n, y j) * y n by ring]
+    have hP : ‖∏ j ∈ Finset.range n, x j‖ ≤ A ^ n := by
+      rw [norm_prod]
+      calc _ ≤ ∏ _j ∈ Finset.range n, A := by gcongr with j; exact hx j
+        _ = A ^ n := by rw [Finset.prod_const, Finset.card_range]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul, norm_mul]
+    calc _ ≤ A ^ n * (A * ε) + n * A ^ n * ε * A := by gcongr; exacts [hxy n, hy n]
+      _ = _ := by push_cast; ring
+
+/-- `M(ℓ+1-iη, 2ℓ+2, 2ic/η) - ∑ₙ ∏_{j<n} 2c/(2ℓ+2+j) / n! = O(1/η)` as `1/η → 0`. -/
+private lemma isBigO_kummerM_coulomb_eta (ℓ : ℕ) (c : ℝ) {l : Filter ℝ}
+    (hl : Tendsto (fun η : ℝ => η⁻¹) l (𝓝 0)) (hl0 : ∀ᶠ η in l, η ≠ 0) :
+    (fun η : ℝ => kummerM ((ℓ : ℂ) + 1 - I * η) (2 * ℓ + 2) (2 * I * ((c / η : ℝ) : ℂ)) -
+      ∑' n : ℕ, (∏ j ∈ Finset.range n, ((2 * c : ℂ) / (2 * ℓ + 2 + j))) * (1 / n !))
+      =O[l] (fun η : ℝ => η⁻¹) := by
+  set g : ℝ → ℕ → ℂ := fun η n => (∏ j ∈ Finset.range n,
+    ((2 * c + 2 * I * c * (ℓ + 1 + j) * ((η⁻¹ : ℝ) : ℂ)) / (2 * ℓ + 2 + j))) * (1 / n !)
+  set g₀ : ℕ → ℂ := fun n => (∏ j ∈ Finset.range n, ((2 * c : ℂ) / (2 * ℓ + 2 + j))) * (1 / n !)
+  have hx : ∀ᶠ η in l, |η⁻¹| ≤ 1 := hl.eventually
+    (Metric.closedBall_mem_nhds (0 : ℝ) one_pos) |>.mono fun η h => by
+      simpa [Real.dist_eq] using h
+  have hpos (j : ℕ) : (0 : ℝ) < 2 * ℓ + 2 + j := by positivity
+  have hcast (j : ℕ) : (2 * (ℓ : ℂ) + 2 + j) = ((2 * ℓ + 2 + j : ℝ) : ℂ) := by push_cast; ring
+  have hy (j : ℕ) : ‖(2 * c : ℂ) / (2 * ℓ + 2 + j)‖ ≤ 2 * |c| := by
+    rw [hcast, norm_div, Complex.norm_real, Real.norm_of_nonneg (hpos j).le, div_le_iff₀ (hpos j),
+      norm_mul, Complex.norm_ofNat, Complex.norm_real, Real.norm_eq_abs]
+    have : (1 : ℝ) ≤ 2 * ℓ + 2 + j := by
+      have := (Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ); have := (Nat.cast_nonneg j : (0 : ℝ) ≤ j)
+      linarith
+    nlinarith [abs_nonneg c]
+  have hxy (u : ℝ) (j : ℕ) :
+      ‖(2 * c + 2 * I * c * (ℓ + 1 + j) * (u : ℂ)) / (2 * ℓ + 2 + j) -
+        (2 * c : ℂ) / (2 * ℓ + 2 + j)‖ ≤ 2 * |c| * |u| := by
+    rw [← sub_div, add_sub_cancel_left, hcast, norm_div, Complex.norm_real,
+      Real.norm_of_nonneg (hpos j).le, div_le_iff₀ (hpos j),
+      show (2 * I * c * (ℓ + 1 + j) * (u : ℂ)) = ((2 * c * (ℓ + 1 + j) * u : ℝ) : ℂ) * I by
+        push_cast; ring, norm_mul, norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs,
+      abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2),
+      abs_of_pos (by positivity : (0 : ℝ) < ℓ + 1 + j)]
+    have := mul_nonneg (abs_nonneg c) (abs_nonneg u)
+    nlinarith [(Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ)]
+  have hs : Summable (fun n : ℕ => (8 * |c|) ^ n / n !) := Real.summable_pow_div_factorial _
+  refine IsBigO.of_bound (∑' n : ℕ, (8 * |c|) ^ n / n !) ?_
+  filter_upwards [hl0, hx] with η hη hu
+  have hM : kummerM ((ℓ : ℂ) + 1 - I * η) (2 * ℓ + 2) (2 * I * ((c / η : ℝ) : ℂ)) =
+      ∑' n, g η n := by
+    unfold kummerM
+    refine tsum_congr fun n => ?_
+    rw [kummerM_term_eq_prod_ratio]
+    simp only [g, ← coulomb_eta_factor_eq ℓ _ c hη]
+    simp_rw [mul_div_right_comm _ (2 * I * ((c / η : ℝ) : ℂ))]
+    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range]
+    ring
+  have hxn {u : ℝ} (hu : |u| ≤ 1) (j : ℕ) :
+      ‖(2 * c + 2 * I * c * (ℓ + 1 + j) * (u : ℂ)) / (2 * ℓ + 2 + j)‖ ≤ 4 * |c| := by
+    have := norm_le_insert' ((2 * c + 2 * I * c * (ℓ + 1 + j) * (u : ℂ)) / (2 * ℓ + 2 + j))
+      ((2 * c : ℂ) / (2 * ℓ + 2 + j))
+    nlinarith [hy j, hxy u j, abs_nonneg c, mul_le_of_le_one_right (abs_nonneg c) hu]
+  have hb (n : ℕ) : ‖g η n - g₀ n‖ ≤ (8 * |c|) ^ n / n ! * |η⁻¹| := by
+    simp only [g, g₀]
+    rw [← sub_mul, norm_mul, norm_div, norm_one, Complex.norm_natCast]
+    have h1 := norm_prod_range_sub_prod_le (by positivity) (abs_nonneg _) (hxn hu)
+      (fun j => (hy j).trans (by linarith [abs_nonneg c]))
+      (fun j => (hxy _ j).trans (mul_le_mul_of_nonneg_right (by linarith [abs_nonneg c])
+        (abs_nonneg _))) n
+    have h2 : (n : ℝ) * (4 * |c|) ^ n ≤ (8 * |c|) ^ n := by
+      rw [show (8 : ℝ) * |c| = 2 * (4 * |c|) by ring, mul_pow (2 : ℝ) (4 * |c|) n]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast n.lt_two_pow_self.le) (by positivity)
+    calc _ ≤ n * (4 * |c|) ^ n * |η⁻¹| * (1 / n !) := by gcongr
+      _ ≤ (8 * |c|) ^ n * |η⁻¹| * (1 / n !) := by gcongr
+      _ = _ := by ring
+  have hgs (u : ℝ) (hu : |u| ≤ 1) : Summable (fun n : ℕ => (∏ j ∈ Finset.range n,
+      ((2 * c + 2 * I * c * (ℓ + 1 + j) * (u : ℂ)) / (2 * ℓ + 2 + j))) * (1 / n !)) := by
+    refine Summable.of_norm_bounded (Real.summable_pow_div_factorial (4 * |c|)) fun n => ?_
+    rw [norm_mul, norm_prod, norm_div, norm_one, Complex.norm_natCast, mul_one_div]
+    refine div_le_div_of_nonneg_right ?_ (by positivity)
+    calc _ ≤ ∏ _j ∈ Finset.range n, 4 * |c| := by gcongr with j; exact hxn hu j
+      _ = _ := by rw [Finset.prod_const, Finset.card_range]
+  have hg₀ : Summable g₀ := by simpa [g₀] using hgs 0 (by simp)
+  rw [hM, ← (hgs _ hu).tsum_sub hg₀, Real.norm_eq_abs (η⁻¹), ← tsum_mul_right]
+  exact tsum_of_norm_bounded (hs.mul_right _).hasSum hb
+
+/-- `∑ₙ ∏_{j<n} 2c/(2ℓ+2+j) / n! = (2ℓ+1)! ₀F̃₁(;2ℓ+2;2c)`. -/
+private lemma tsum_coulomb_eta_eq (ℓ : ℕ) (c : ℝ) :
+    ∑' n : ℕ, (∏ j ∈ Finset.range n, ((2 * c : ℂ) / (2 * ℓ + 2 + j))) * (1 / n !) =
+      (2 * ℓ + 1)! * regularizedHGFun (∅ : Multiset ℂ) {(2 * ℓ + 2 : ℂ)} (2 * c) := by
+  have hb : ∀ k : ℕ, (2 * ℓ + 2 : ℂ) ≠ -k := fun k h => by
+    have := congrArg re h
+    simp only [add_re, mul_re, re_ofNat, natCast_re, im_ofNat, natCast_im, mul_zero, sub_zero,
+      neg_re] at this
+    linarith [(Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ), (Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  have hΓ : Gamma (2 * ℓ + 2) = (2 * ℓ + 1)! := by
+    rw [show (2 * ℓ + 2 : ℂ) = ((2 * ℓ + 1 : ℕ) : ℂ) + 1 by push_cast; ring,
+      Gamma_nat_eq_factorial]
+  rw [regularized0F1_eq_tsum, ← tsum_mul_left]
+  refine tsum_congr fun n => ?_
+  have hp := Gamma_add_nat_div_Gamma_eq (n := n) _ hb
+  have hΓ0 : Gamma (2 * ℓ + 2) ≠ 0 := Gamma_ne_zero hb
+  have hΓn : Gamma (2 * ℓ + 2 + n) ≠ 0 := Gamma_ne_zero_of_re_pos (by
+    simp only [add_re, mul_re, re_ofNat, natCast_re, im_ofNat, natCast_im, mul_zero, sub_zero]
+    positivity)
+  rw [Finset.prod_div_distrib, Finset.prod_const, Finset.card_range,
+    ← pochhammer_eq_prod_range, Hypergeometric.pochhammer, ← hp, ← hΓ]
+  have hf : (n ! : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
+  field_simp [hΓ0, hΓn, hf]
+
+/-- `F_ℓ(η, c/η)/(C_ℓ(η) (c/η)^{ℓ+1}) - (2ℓ+1)! ₀F̃₁(;2ℓ+2;2c) = O(1/η)`. -/
+private lemma isBigO_coulombF_eta (ℓ : ℕ) {c : ℝ} (hc : c ≠ 0) {l : Filter ℝ}
+    (hl : Tendsto (fun η : ℝ => η⁻¹) l (𝓝 0)) (hl0 : ∀ᶠ η in l, η ≠ 0) :
+    (fun η : ℝ => (coulombF ℓ η (c / η) : ℂ) / ((coulombC ℓ η * (c / η) ^ (ℓ + 1) : ℝ) : ℂ) -
+      (2 * ℓ + 1)! * regularizedHGFun (∅ : Multiset ℂ) {(2 * ℓ + 2 : ℂ)} (2 * c))
+      =O[l] (fun η : ℝ => η⁻¹) := by
+  set S : ℂ := (2 * ℓ + 1)! * regularizedHGFun (∅ : Multiset ℂ) {(2 * ℓ + 2 : ℂ)} (2 * c)
+  have hρ : Tendsto (fun η : ℝ => ((c / η : ℝ) : ℂ)) l (𝓝 0) := by
+    have := (continuous_ofReal.tendsto 0).comp (by simpa [div_eq_mul_inv] using hl.const_mul c :
+      Tendsto (fun η : ℝ => c / η) l (𝓝 0))
+    rwa [ofReal_zero] at this
+  have hE1 : (fun η : ℝ => exp (-I * ((c / η : ℝ) : ℂ)) - 1) =O[l] (fun η : ℝ => η⁻¹) := by
+    refine IsBigO.of_bound (2 * |c|) ?_
+    have hsmall : ∀ᶠ η in l, ‖-I * ((c / η : ℝ) : ℂ)‖ ≤ 1 := by
+      have := ((hρ.const_mul (-I)).norm)
+      rw [mul_zero, norm_zero] at this
+      exact this.eventually (eventually_le_nhds one_pos)
+    filter_upwards [hsmall] with η hη
+    refine (norm_exp_sub_one_le hη).trans (le_of_eq ?_)
+    rw [norm_mul, norm_neg, norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+      Real.norm_eq_abs, div_eq_mul_inv, abs_mul]
+    ring
+  have hM := isBigO_kummerM_coulomb_eta ℓ c hl hl0
+  rw [tsum_coulomb_eta_eq] at hM
+  have h1 := ((tendsto_sub_nhds_zero_iff.1 (hE1.trans_tendsto hl)).isBigO_one ℝ).mul hM
+  have h2 := hE1.mul (isBigO_const_const S one_ne_zero l)
+  simp only [one_mul, mul_one] at h1 h2
+  refine (h1.add h2).congr' ?_ EventuallyEq.rfl
+  filter_upwards [hl0] with η hη
+  have hD : ((coulombC ℓ η * (c / η) ^ (ℓ + 1) : ℝ) : ℂ) ≠ 0 :=
+    ofReal_ne_zero.2 (mul_ne_zero (coulombC_pos ℓ η).ne' (pow_ne_zero _ (div_ne_zero hc hη)))
+  have hX : (coulombF ℓ η (c / η) : ℂ) / ((coulombC ℓ η * (c / η) ^ (ℓ + 1) : ℝ) : ℂ) =
+      exp (-I * ((c / η : ℝ) : ℂ)) *
+        kummerM ((ℓ : ℂ) + 1 - I * η) (2 * ℓ + 2) (2 * I * ((c / η : ℝ) : ℂ)) := by
+    rw [div_eq_iff hD, ofReal_coulombF, coulombWave]
+    push_cast
+    ring
+  rw [hX]
+  ring
+
+/-- `F_ℓ(η, c/η)/(C_ℓ(η) (c/η)^{ℓ+1}) → (2ℓ+1)! ₀F̃₁(;2ℓ+2;2c)` as `1/η → 0`. -/
+private lemma tendsto_coulombF_eta (ℓ : ℕ) {c : ℝ} (hc : c ≠ 0) {l : Filter ℝ}
+    (hl : Tendsto (fun η : ℝ => η⁻¹) l (𝓝 0)) (hl0 : ∀ᶠ η in l, η ≠ 0) :
+    Tendsto (fun η : ℝ => (coulombF ℓ η (c / η) : ℂ) /
+        ((coulombC ℓ η * (c / η) ^ (ℓ + 1) : ℝ) : ℂ)) l
+      (𝓝 ((2 * ℓ + 1)! * regularizedHGFun (∅ : Multiset ℂ) {(2 * ℓ + 2 : ℂ)} (2 * c))) :=
+  tendsto_sub_nhds_zero_iff.1 ((isBigO_coulombF_eta ℓ hc hl hl0).trans_tendsto hl)
+
+/-- `(2c)^{1/2} I_{2ℓ+1}((8c)^{1/2}) = (2c)^{ℓ+1} ₀F̃₁(;2ℓ+2;2c)` for `c > 0`. -/
+private lemma sqrt_mul_besselI_eq (ℓ : ℕ) {c : ℝ} (hc : 0 < c) :
+    (Real.sqrt (2 * c) : ℂ) * besselI (2 * ℓ + 1) (Real.sqrt (8 * c)) =
+      ((2 * c) ^ (ℓ + 1) : ℂ) * regularizedHGFun (∅ : Multiset ℂ) {(2 * ℓ + 2 : ℂ)} (2 * c) := by
+  have h8 : Real.sqrt (8 * c) = 2 * Real.sqrt (2 * c) := by
+    rw [show 8 * c = 2 ^ 2 * (2 * c) by ring, Real.sqrt_mul (by norm_num),
+      Real.sqrt_sq (by norm_num)]
+  have hs : (Real.sqrt (2 * c) : ℂ) ^ 2 = 2 * c := by
+    rw [← ofReal_pow, Real.sq_sqrt (by linarith)]; push_cast; ring
+  rw [besselI_def, h8, show (2 * (ℓ : ℂ) + 1 + 1) = 2 * ℓ + 2 by ring]
+  push_cast
+  rw [show (2 * (Real.sqrt (2 * c) : ℂ)) ^ 2 / 4 = 2 * c by rw [mul_pow, hs]; ring,
+    show 2 * (Real.sqrt (2 * c) : ℂ) / 2 = Real.sqrt (2 * c) by ring,
+    show (2 * (ℓ : ℂ) + 1) = ((2 * ℓ + 1 : ℕ) : ℂ) by push_cast; ring, cpow_natCast,
+    ← mul_assoc, ← pow_succ', show 2 * ℓ + 1 + 1 = 2 * (ℓ + 1) by ring, pow_mul, hs]
+
+/-- The contiguous relation `₀F̃₁(;b-1;w) = (b-1) ₀F̃₁(;b;w) + w ₀F̃₁(;b+1;w)`. -/
+private lemma regularized0F1_contiguous {b : ℂ} (hb : ∀ n : ℕ, b - 1 + n ≠ 0) (w : ℂ) :
+    regularizedHGFun (∅ : Multiset ℂ) {b - 1} w =
+      (b - 1) * regularizedHGFun (∅ : Multiset ℂ) {b} w +
+        w * regularizedHGFun (∅ : Multiset ℂ) {b + 1} w := by
+  have hs (c : ℂ) : HasSum (fun n : ℕ => 1 / (n ! * Gamma (c + n)) * w ^ n)
+      (regularizedHGFun (∅ : Multiset ℂ) {c} w) := by
+    simpa only [regularizedHGFunCoeff_empty] using hasSum_regularized0F1 c w
+  have h3 : HasSum (fun n : ℕ => (n : ℂ) * (1 / (n ! * Gamma (b + n)) * w ^ n))
+      (w * regularizedHGFun (∅ : Multiset ℂ) {b + 1} w) := by
+    refine (hasSum_nat_add_iff' 1).mp ?_
+    simp only [Finset.sum_range_one, Nat.cast_zero, zero_mul, sub_zero]
+    convert (hs (b + 1)).mul_left w using 1
+    funext n
+    have hn : ((n : ℂ) + 1) ≠ 0 := by exact_mod_cast n.succ_ne_zero
+    rw [Nat.factorial_succ]
+    push_cast
+    rw [show b + ((n : ℂ) + 1) = b + 1 + n by ring, pow_succ]
+    field_simp
+  refine (hs (b - 1)).unique ?_
+  convert ((hs b).mul_left (b - 1)).add h3 using 1
+  funext n
+  have hΓ : Gamma (b + n) = (b - 1 + n) * Gamma (b - 1 + n) := by
+    rw [show b + n = (b - 1 + n) + 1 by ring, Gamma_add_one _ (hb n)]
+  rw [hΓ]
+  have hf : (n ! : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
+  have := hb n
+  by_cases hg : Gamma (b - 1 + n) = 0
+  · simp [hg]
+  · field_simp
+
+/-- `F_0'(c/η) = C_0(η) ((1+c) X_0 - (1+η^{-2}) (c²/3) X_1)` with
+`X_ℓ = F_ℓ(η,c/η)/(C_ℓ(η) (c/η)^{ℓ+1})` (DLMF 33.4.4 at `ℓ = 0` and 33.13.2). -/
+private lemma deriv_coulombF_zero_eta_eq {c η : ℝ} (hc : c ≠ 0) (hη0 : η ≠ 0) (hρ : 0 < c / η) :
+    ((deriv (coulombF 0 η) (c / η) : ℝ) : ℂ) = (coulombC 0 η : ℂ) *
+      ((1 + c : ℂ) * ((coulombF 0 η (c / η) : ℂ) /
+        ((coulombC 0 η * (c / η) ^ (0 + 1) : ℝ) : ℂ)) - (1 + ((η⁻¹ : ℝ) : ℂ) ^ 2) *
+        ((c : ℂ) ^ 2 / 3) * ((coulombF 1 η (c / η) : ℂ) /
+        ((coulombC 1 η * (c / η) ^ (1 + 1) : ℝ) : ℂ))) := by
+  symm
+  have h0 := (coulombC_pos 0 η).ne'
+  have hR : coulombC 1 η = recurrenceR 1 η * coulombC 0 η / 3 := by
+    have := recurrenceR_eq_coulombC_div 0 η
+    rw [this]
+    field_simp
+    norm_num
+  have hR2 : ((recurrenceR 1 η : ℝ) : ℂ) ^ 2 = 1 + (η : ℂ) ^ 2 := by
+    rw [← ofReal_pow, recurrenceR_def, Real.sq_sqrt (by positivity)]
+    push_cast
+    ring
+  have hR0 : recurrenceR 1 η ≠ 0 := by
+    rw [recurrenceR_def]; exact (Real.sqrt_pos.2 (by positivity)).ne'
+  rw [deriv_coulombF_upper 0 η hρ, recurrenceS_def]
+  simp only [zero_add, Nat.cast_one, div_one, pow_one]
+  rw [hR]
+  have h0' : (coulombC 0 η : ℂ) ≠ 0 := ofReal_ne_zero.2 h0
+  have hR0' : (recurrenceR 1 η : ℂ) ≠ 0 := ofReal_ne_zero.2 hR0
+  have hη' : (η : ℂ) ≠ 0 := ofReal_ne_zero.2 hη0
+  have hc' : (c : ℂ) ≠ 0 := ofReal_ne_zero.2 hc
+  push_cast
+  field_simp
+  linear_combination (c : ℂ) * (coulombF 1 η (c / η) : ℂ) * hR2
+
+/-- `(1+c) 1! ₀F̃₁(;2;2c) - (c²/3) 3! ₀F̃₁(;4;2c) = ₀F̃₁(;1;2c)`. -/
+private lemma coulomb_eta_deriv_limit (c : ℝ) :
+    (1 + c : ℂ) * (((2 * 0 + 1)! : ℕ) * regularizedHGFun (∅ : Multiset ℂ)
+      {(2 * ((0 : ℕ) : ℂ) + 2 : ℂ)} (2 * c)) - (c : ℂ) ^ 2 / 3 * (((2 * 1 + 1)! : ℕ) *
+      regularizedHGFun (∅ : Multiset ℂ) {(2 * ((1 : ℕ) : ℂ) + 2 : ℂ)} (2 * c)) =
+      regularizedHGFun (∅ : Multiset ℂ) {(1 : ℂ)} (2 * c) := by
+  have e1 := regularized0F1_contiguous (b := 2) (fun n => by
+    rw [show (2 : ℂ) - 1 + n = ((1 + n : ℕ) : ℂ) by push_cast; ring]
+    exact_mod_cast (by omega : 1 + n ≠ 0)) (2 * c)
+  have e2 := regularized0F1_contiguous (b := 3) (fun n => by
+    rw [show (3 : ℂ) - 1 + n = ((2 + n : ℕ) : ℂ) by push_cast; ring]
+    exact_mod_cast (by omega : 2 + n ≠ 0)) (2 * c)
+  rw [show (2 : ℂ) - 1 = 1 by norm_num, show (2 : ℂ) + 1 = 3 by norm_num] at e1
+  rw [show (3 : ℂ) - 1 = 2 by norm_num, show (3 : ℂ) + 1 = 4 by norm_num] at e2
+  rw [Multiset.empty_eq_zero] at e1 e2
+  norm_num [Nat.factorial]
+  linear_combination c * e2 - e1
+
 /-- **DLMF 33.10.3**: as `η → ∞` with `ηρ = c > 0` fixed,
 `F_ℓ ∼ (2ℓ+1)! C_ℓ(η)/(2η)^{ℓ+1} (2ηρ)^{1/2} I_{2ℓ+1}((8ηρ)^{1/2})` and
 `G_ℓ ∼ 2(2η)^ℓ/((2ℓ+1)! C_ℓ(η)) (2ηρ)^{1/2} K_{2ℓ+1}((8ηρ)^{1/2})`. -/
@@ -758,7 +1030,50 @@ theorem coulomb_isEquivalent_eta_atTop (ℓ : ℕ) {c : ℝ} (hc : 0 < c) :
     (fun η : ℝ => (coulombG ℓ η (c / η) : ℂ)) ~[atTop]
       (fun η => (2 * (2 * η) ^ ℓ / ((2 * ℓ + 1)! * coulombC ℓ η) * Real.sqrt (2 * c) : ℝ) *
         besselK (2 * ℓ + 1) (Real.sqrt (8 * c))) := by
-  sorry
+  refine ⟨?_, sorry⟩
+  have hl0 : ∀ᶠ η : ℝ in atTop, η ≠ 0 := (eventually_gt_atTop 0).mono fun η h => h.ne'
+  have h := (tendsto_coulombF_eta ℓ hc.ne' tendsto_inv_atTop_zero hl0).const_mul
+    (((2 * c) ^ (ℓ + 1) : ℂ) / (2 * ℓ + 1)!)
+  have hf : ((2 * ℓ + 1)! : ℂ) ≠ 0 := by exact_mod_cast (2 * ℓ + 1).factorial_ne_zero
+  rw [← mul_assoc, div_mul_cancel₀ _ hf, ← sqrt_mul_besselI_eq ℓ hc] at h
+  set K : ℂ := (Real.sqrt (2 * c) : ℂ) * besselI (2 * ℓ + 1) (Real.sqrt (8 * c)) with hK
+  have hK0 : K ≠ 0 := by
+    obtain ⟨r, hr, hI⟩ := besselI_ofReal_pos (ν := 2 * ℓ + 1) (x := Real.sqrt (8 * c))
+      (by have := (Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ); linarith) (Real.sqrt_pos.2 (by positivity))
+    push_cast at hI
+    rw [hK, hI]
+    exact mul_ne_zero (ofReal_ne_zero.2 (Real.sqrt_pos.2 (by positivity)).ne')
+      (ofReal_ne_zero.2 hr.ne')
+  refine isEquivalent_of_tendsto_one ?_
+  have h' := h.div_const K
+  rw [div_self hK0] at h'
+  refine h'.congr' ?_
+  filter_upwards [hl0] with η hη
+  have := right_ne_zero_of_mul hK0
+  have := ofReal_ne_zero.2 (coulombC_pos ℓ η).ne'
+  have := ofReal_ne_zero.2 (Real.sqrt_pos.2 (by positivity : 0 < 2 * c)).ne'
+  have := ofReal_ne_zero.2 hc.ne'
+  have := ofReal_ne_zero.2 hη
+  simp only [Pi.div_apply, hK]
+  push_cast
+  field_simp
+  rw [div_pow, mul_pow, mul_pow]
+  field_simp
+
+/-- A real asymptotic equivalence `p ∼ q` gives `p K ∼ q K` for complex constants `K`. -/
+theorem isEquivalent_ofReal_mul_const {α : Type*} {l : Filter α} {p q : α → ℝ} (h : p ~[l] q)
+    (K : ℂ) : (fun x => (p x : ℂ) * K) ~[l] (fun x => (q x : ℂ) * K) := by
+  have h1 : (fun x => ((p x : ℂ) - (q x : ℂ))) =o[l] (fun x => (q x : ℂ)) := by
+    have := isLittleO_ofReal_left.2 (isLittleO_ofReal_right.2 h.isLittleO)
+    exact this.congr_left fun x => by simp
+  exact IsEquivalent.mul h1 IsEquivalent.refl
+
+/-- The square-root algebra behind DLMF 33.10.4. -/
+private lemma sqrt_two_pi_mul_sqrt_two_div {η c : ℝ} (hη : 0 < η) (hc : 0 < c) :
+    Real.sqrt (2 * π * η) * Real.sqrt (2 * c) / (2 * η) = Real.sqrt (π * (c / η)) := by
+  rw [← Real.sqrt_mul (by positivity), div_eq_iff (by positivity),
+    show 2 * π * η * (2 * c) = π * (c / η) * (2 * η) ^ 2 by field_simp,
+    Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
 
 /-- **DLMF 33.10.4**: as `η → ∞` with `ηρ = c > 0` fixed,
 `F_0 ∼ e^{-πη} (πρ)^{1/2} I_1((8ηρ)^{1/2})` and `G_0 ∼ 2 e^{πη} (ρ/π)^{1/2} K_1((8ηρ)^{1/2})`. -/
@@ -770,7 +1085,27 @@ theorem coulomb_zero_isEquivalent_eta_atTop {c : ℝ} (hc : 0 < c) :
     (fun η : ℝ => (coulombG 0 η (c / η) : ℂ)) ~[atTop]
       (fun η => (2 * Real.exp (π * η) * Real.sqrt (c / η / π) : ℝ) *
         besselK 1 (Real.sqrt (8 * c))) := by
-  sorry
+  obtain ⟨hF, hG⟩ := coulomb_isEquivalent_eta_atTop 0 hc
+  have hC := coulombC_zero_isEquivalent_atTop
+  simp only [CharP.cast_eq_zero, mul_zero, zero_add] at hF hG
+  refine ⟨hF.trans (isEquivalent_ofReal_mul_const ?_ _), hG.trans
+    (isEquivalent_ofReal_mul_const ?_ _)⟩
+  · refine (hC.mul (IsEquivalent.refl (u := fun η : ℝ => Real.sqrt (2 * c) / (2 * η)))).congr_left
+      ?_ |>.congr_right ?_
+    · exact Eventually.of_forall fun η => by simp only [Pi.mul_apply]; ring
+    · filter_upwards [eventually_gt_atTop 0] with η hη
+      simp only [Pi.mul_apply]
+      rw [← sqrt_two_pi_mul_sqrt_two_div hη hc]
+      ring
+  · refine (hC.inv.mul (IsEquivalent.refl (u := fun _ : ℝ => 2 * Real.sqrt (2 * c)))).congr_left
+      ?_ |>.congr_right ?_
+    · exact Eventually.of_forall fun η => by simp only [Pi.mul_apply, Pi.inv_apply]; ring
+    · filter_upwards [eventually_gt_atTop 0] with η hη
+      simp only [Pi.mul_apply, Pi.inv_apply]
+      rw [show c / η / π = 2 * c / (2 * π * η) by field_simp, Real.sqrt_div (by positivity),
+        show -π * η = -(π * η) by ring, Real.exp_neg]
+      have : 0 < Real.sqrt (2 * π * η) := Real.sqrt_pos.2 (by positivity)
+      field_simp
 
 /-- **DLMF 33.10.5**: as `η → ∞` with `ηρ = c > 0` fixed,
 `F_0' ∼ e^{-πη} (2πη)^{1/2} I_0((8ηρ)^{1/2})` and
@@ -783,7 +1118,41 @@ theorem coulomb_zero_deriv_isEquivalent_eta_atTop {c : ℝ} (hc : 0 < c) :
     (fun η : ℝ => ((deriv (coulombG 0 η) (c / η) : ℝ) : ℂ)) ~[atTop]
       (fun η => (-2 * Real.exp (π * η) * Real.sqrt (2 * η / π) : ℝ) *
         besselK 0 (Real.sqrt (8 * c))) := by
-  sorry
+  refine ⟨?_, sorry⟩
+  have hl0 : ∀ᶠ η : ℝ in atTop, η ≠ 0 := (eventually_gt_atTop 0).mono fun η h => h.ne'
+  have hX0 := tendsto_coulombF_eta 0 hc.ne' tendsto_inv_atTop_zero hl0
+  have hX1 := tendsto_coulombF_eta 1 hc.ne' tendsto_inv_atTop_zero hl0
+  have hr : Tendsto (fun η : ℝ => (1 : ℂ) + ((η⁻¹ : ℝ) : ℂ) ^ 2) atTop (𝓝 1) := by
+    simpa using (((continuous_ofReal.tendsto 0).comp tendsto_inv_atTop_zero).pow 2).const_add
+      (1 : ℂ)
+  set Q : ℝ → ℂ := fun η => (1 + c : ℂ) * ((coulombF 0 η (c / η) : ℂ) /
+      ((coulombC 0 η * (c / η) ^ (0 + 1) : ℝ) : ℂ)) - (1 + ((η⁻¹ : ℝ) : ℂ) ^ 2) *
+      ((c : ℂ) ^ 2 / 3) * ((coulombF 1 η (c / η) : ℂ) /
+      ((coulombC 1 η * (c / η) ^ (1 + 1) : ℝ) : ℂ))
+  have hI : besselI 0 (Real.sqrt (8 * c)) =
+      regularizedHGFun (∅ : Multiset ℂ) {(1 : ℂ)} (2 * c) := by
+    rw [besselI_def, cpow_zero, one_mul, zero_add, ← ofReal_pow, Real.sq_sqrt (by positivity)]
+    push_cast
+    ring_nf
+  have hQ : Tendsto Q atTop (𝓝 (besselI 0 (Real.sqrt (8 * c)))) := by
+    have := (hX0.const_mul (1 + c : ℂ)).sub ((hr.mul_const ((c : ℂ) ^ 2 / 3)).mul hX1)
+    convert this using 2
+    rw [hI, one_mul, coulomb_eta_deriv_limit]
+  have hQe : ∀ᶠ η in atTop, (coulombC 0 η : ℂ) * Q η = ((deriv (coulombF 0 η) (c / η) : ℝ) : ℂ) :=
+    (eventually_gt_atTop 0).mono fun η hη =>
+      (deriv_coulombF_zero_eta_eq hc.ne' hη.ne' (div_pos hc hη)).symm
+  have hC := coulombC_zero_isEquivalent_atTop
+  have hCc : (fun η => (coulombC 0 η : ℂ)) ~[atTop]
+      (fun η => ((Real.exp (-π * η) * Real.sqrt (2 * π * η) : ℝ) : ℂ)) := by
+    have := isEquivalent_ofReal_mul_const hC 1
+    simp only [mul_one] at this
+    exact this.congr_right (Eventually.of_forall fun η => by push_cast; ring)
+  have hI0 : besselI 0 (Real.sqrt (8 * c)) ≠ 0 := by
+    obtain ⟨r, hr, hI'⟩ := besselI_ofReal_pos (ν := 0) (x := Real.sqrt (8 * c)) (by norm_num)
+      (Real.sqrt_pos.2 (by positivity))
+    push_cast at hI'
+    exact hI' ▸ ofReal_ne_zero.2 hr.ne'
+  exact (hCc.mul ((isEquivalent_const_iff_tendsto hI0).2 hQ)).congr_left hQe
 
 /-- **DLMF 33.10.6**: `σ_0(η) = η(ln η - 1) + π/4 + o(1)` and `C_0(η) ∼ (2πη)^{1/2} e^{-πη}`
 as `η → ∞` (continuous branch of `σ_0`). -/
@@ -814,6 +1183,22 @@ private theorem isBigO_abs_rpow_neg_half_quarter_atBot :
   exact Real.rpow_le_rpow_of_exponent_le
     (by rw [abs_of_neg (by linarith : η < 0)]; linarith) (by norm_num)
 
+/-- `(-2c)^{1/2} J_{2ℓ+1}((-8c)^{1/2}) = (-2c)^{ℓ+1} ₀F̃₁(;2ℓ+2;2c)` for `c < 0`. -/
+private lemma sqrt_mul_besselJ_eq (ℓ : ℕ) {c : ℝ} (hc : c < 0) :
+    (Real.sqrt (-2 * c) : ℂ) * Complex.besselJ (2 * ℓ + 1) (Real.sqrt (-8 * c)) =
+      ((-2 * c) ^ (ℓ + 1) : ℂ) * regularizedHGFun (∅ : Multiset ℂ) {(2 * ℓ + 2 : ℂ)} (2 * c) := by
+  have h8 : Real.sqrt (-8 * c) = 2 * Real.sqrt (-2 * c) := by
+    rw [show -8 * c = 2 ^ 2 * (-2 * c) by ring, Real.sqrt_mul (by norm_num),
+      Real.sqrt_sq (by norm_num)]
+  have hs : (Real.sqrt (-2 * c) : ℂ) ^ 2 = -2 * c := by
+    rw [← ofReal_pow, Real.sq_sqrt (by linarith)]; push_cast; ring
+  rw [besselJ_eq_regularized, h8, show (2 * (ℓ : ℂ) + 1 + 1) = 2 * ℓ + 2 by ring]
+  push_cast
+  rw [show -((2 * (Real.sqrt (-2 * c) : ℂ)) ^ 2 / 4) = 2 * c by rw [mul_pow, hs]; ring,
+    show 2 * (Real.sqrt (-2 * c) : ℂ) / 2 = Real.sqrt (-2 * c) by ring,
+    show (2 * (ℓ : ℂ) + 1) = ((2 * ℓ + 1 : ℕ) : ℂ) by push_cast; ring, cpow_natCast,
+    ← mul_assoc, ← pow_succ', show 2 * ℓ + 1 + 1 = 2 * (ℓ + 1) by ring, pow_mul, hs]
+
 /-- Stronger than DLMF 33.10.7, which has the error `o(|η|^{1/4})`: as `η → -∞` with
 `ηρ = c < 0` fixed, `F_ℓ (-2η)^{ℓ+1}/((2ℓ+1)! C_ℓ(η)) → (-2c)^{1/2} J_{2ℓ+1}((-8c)^{1/2})` and
 `G_ℓ (2ℓ+1)! C_ℓ(η)/(-π(-2η)^ℓ) → (-2c)^{1/2} Y_{2ℓ+1}((-8c)^{1/2})`. -/
@@ -825,7 +1210,21 @@ theorem coulomb_eta_atBot' (ℓ : ℕ) {c : ℝ} (hc : c < 0) :
     Tendsto (fun η : ℝ => (coulombG ℓ η (c / η) : ℂ) /
         ((-π * (-2 * η) ^ ℓ / ((2 * ℓ + 1)! * coulombC ℓ η) : ℝ) : ℂ)) atBot
       (𝓝 (Real.sqrt (-2 * c) * besselY (2 * ℓ + 1) (Real.sqrt (-8 * c)))) := by
-  sorry
+  refine ⟨?_, sorry⟩
+  have hl0 : ∀ᶠ η : ℝ in atBot, η ≠ 0 := (eventually_lt_atBot 0).mono fun η h => h.ne
+  have h := (tendsto_coulombF_eta ℓ hc.ne tendsto_inv_atBot_zero hl0).const_mul
+    (((-2 * c) ^ (ℓ + 1) : ℂ) / (2 * ℓ + 1)!)
+  have hf : ((2 * ℓ + 1)! : ℂ) ≠ 0 := by exact_mod_cast (2 * ℓ + 1).factorial_ne_zero
+  rw [← mul_assoc, div_mul_cancel₀ _ hf] at h
+  rw [sqrt_mul_besselJ_eq ℓ hc]
+  refine h.congr' ?_
+  filter_upwards [hl0] with η hη
+  have := ofReal_ne_zero.2 (coulombC_pos ℓ η).ne'
+  have := ofReal_ne_zero.2 hc.ne
+  have := ofReal_ne_zero.2 hη
+  push_cast
+  rw [div_pow, mul_pow, mul_pow]
+  field_simp
 
 /-- **DLMF 33.10.7**: as `η → -∞` with `ηρ = c < 0` fixed,
 `F_ℓ = (2ℓ+1)! C_ℓ(η)/(-2η)^{ℓ+1} ((-2ηρ)^{1/2} J_{2ℓ+1}((-8ηρ)^{1/2}) + o(|η|^{1/4}))` and
@@ -849,6 +1248,51 @@ theorem coulomb_eta_atBot (ℓ : ℕ) {c : ℝ} (hc : c < 0) :
     ((isLittleO_one_iff ℝ).2 (tendsto_sub_nhds_zero_iff.2 hG)).trans_isBigO
       isBigO_one_abs_rpow_quarter_atBot⟩
 
+/-- If `u/D → L` with `D ∼ D₀` and `D₀ = O(w)`, then `u - D₀ L = o(w)`. -/
+private lemma sub_ofReal_mul_isLittleO {l : Filter ℝ} {u : ℝ → ℂ} {D D₀ w : ℝ → ℝ} {L : ℂ}
+    (hD : D ~[l] D₀) (hD₀ : D₀ =O[l] w) (hne : ∀ᶠ η in l, D η ≠ 0)
+    (hu : Tendsto (fun η => u η / D η) l (𝓝 L)) :
+    (fun η => u η - (D₀ η : ℂ) * L) =o[l] w := by
+  have h1 : (fun η => (D η : ℂ) * (u η / D η - L)) =o[l] (fun η => w η * 1) :=
+    (isBigO_ofReal_left.2 (hD.isBigO.trans hD₀)).mul_isLittleO
+      ((isLittleO_one_iff ℝ).2 (tendsto_sub_nhds_zero_iff.2 hu))
+  have h2 : (fun η => ((D η - D₀ η : ℝ) : ℂ) * L) =o[l] (fun η => w η * 1) :=
+    (isLittleO_ofReal_left.2 (hD.isLittleO.trans_isBigO hD₀)).mul_isBigO (isBigO_const_const _
+      one_ne_zero _)
+  simp only [mul_one] at h1 h2
+  refine (h1.add h2).congr' ?_ EventuallyEq.rfl
+  filter_upwards [hne] with η hη
+  have : (D η : ℂ) ≠ 0 := by exact_mod_cast hη
+  push_cast
+  field_simp
+  ring
+
+/-- `√(-2πη)/(-2η) = O(|η|^{-1/2})` as `η → -∞`. -/
+private lemma sqrt_div_isBigO_atBot :
+    (fun η : ℝ => Real.sqrt (-2 * π * η) / (-2 * η)) =O[atBot]
+      (fun η : ℝ => |η| ^ (-(1 / 2) : ℝ)) := by
+  refine IsBigO.of_bound (Real.sqrt (2 * π)) ?_
+  filter_upwards [eventually_lt_atBot 0] with η hη
+  have h0 : 0 < -η := by linarith
+  rw [abs_of_neg hη, Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_nonneg (Real.rpow_nonneg h0.le _), Real.rpow_neg h0.le, ← Real.sqrt_eq_rpow,
+    show -2 * π * η = 2 * π * -η by ring, Real.sqrt_mul (by positivity),
+    abs_of_nonneg (div_nonneg (by positivity) (by linarith))]
+  have hs : 0 < Real.sqrt (-η) := Real.sqrt_pos.2 h0
+  rw [div_le_iff₀ (by linarith), show -2 * η = 2 * (Real.sqrt (-η) * Real.sqrt (-η)) by
+    rw [Real.mul_self_sqrt h0.le]; ring]
+  field_simp
+  nlinarith [Real.sqrt_nonneg (2 * π)]
+
+/-- The square-root algebra behind DLMF 33.10.8. -/
+private lemma sqrt_div_mul_sqrt_atBot {η c : ℝ} (hη : η < 0) (hc : c < 0) :
+    Real.sqrt (-2 * π * η) / (-2 * η) * Real.sqrt (-2 * c) = Real.sqrt (π * (c / η)) := by
+  have h0 : 0 < -2 * η := by linarith
+  rw [div_mul_eq_mul_div, ← Real.sqrt_mul (by nlinarith [Real.pi_pos]), div_eq_iff h0.ne',
+    show -2 * π * η * (-2 * c) = π * (c / η) * (-2 * η) ^ 2 by field_simp,
+    Real.sqrt_mul (mul_nonneg Real.pi_pos.le (div_nonneg_of_nonpos hc.le hη.le)),
+    Real.sqrt_sq h0.le]
+
 /-- Stronger than DLMF 33.10.8, which has the error `o(|η|^{-1/4})`: as `η → -∞` with `ηρ = c < 0`
 fixed, `F_0 = (πρ)^{1/2} J_1((-8ηρ)^{1/2}) + o(|η|^{-1/2})` and
 `G_0 = -(πρ)^{1/2} Y_1((-8ηρ)^{1/2}) + o(|η|^{-1/2})`, so the error is smaller than the main
@@ -861,7 +1305,47 @@ theorem coulomb_zero_eta_atBot' {c : ℝ} (hc : c < 0) :
     (fun η : ℝ => (coulombG 0 η (c / η) : ℂ) +
         Real.sqrt (π * (c / η)) * besselY 1 (Real.sqrt (-8 * c)))
       =o[atBot] (fun η => |η| ^ (-(1 / 2) : ℝ)) := by
-  sorry
+  obtain ⟨hF, hG⟩ := coulomb_eta_atBot' 0 hc
+  have hC := coulombC_zero_isEquivalent_atBot
+  simp only [CharP.cast_eq_zero, mul_zero, zero_add] at hF hG
+  have hneg : ∀ᶠ η : ℝ in atBot, η < 0 := eventually_lt_atBot 0
+  constructor
+  · have hD : (fun η => (2 * 0 + 1)! * coulombC 0 η / (-2 * η) ^ (0 + 1)) ~[atBot]
+        (fun η => Real.sqrt (-2 * π * η) / (-2 * η)) :=
+      (hC.mul (IsEquivalent.refl (u := fun η : ℝ => 1 / (-2 * η)))).congr_left
+        (Eventually.of_forall fun η => by simp only [Pi.mul_apply]; ring) |>.congr_right
+        (Eventually.of_forall fun η => by simp only [Pi.mul_apply]; ring)
+    have h := sub_ofReal_mul_isLittleO hD sqrt_div_isBigO_atBot ?_ hF
+    · refine h.congr' ?_ EventuallyEq.rfl
+      filter_upwards [hneg] with η hη
+      rw [← mul_assoc, ← ofReal_mul, sqrt_div_mul_sqrt_atBot hη hc]
+    · filter_upwards [hneg] with η hη
+      have := coulombC_pos 0 η
+      have : 0 < -2 * η := by linarith
+      positivity
+  · have hE : (fun η => -π * (-2 * η) ^ 0 / ((2 * 0 + 1)! * coulombC 0 η)) ~[atBot]
+        (fun η => -(Real.sqrt (-2 * π * η) / (-2 * η))) := by
+      refine (hC.inv.mul (IsEquivalent.refl (u := fun _ : ℝ => -π))).congr_left
+        (Eventually.of_forall fun η => by simp only [Pi.mul_apply, Pi.inv_apply]; ring)
+        |>.congr_right ?_
+      filter_upwards [hneg] with η hη
+      simp only [Pi.mul_apply, Pi.inv_apply]
+      have hp : 0 < -2 * π * η := by nlinarith [Real.pi_pos]
+      have key : -2 * η = Real.sqrt (-2 * π * η) * Real.sqrt (-2 * π * η) / π := by
+        rw [Real.mul_self_sqrt hp.le]; field_simp
+      rw [key]
+      field_simp
+    have h := sub_ofReal_mul_isLittleO hE sqrt_div_isBigO_atBot.neg_left ?_ hG
+    · refine h.congr' ?_ EventuallyEq.rfl
+      filter_upwards [hneg] with η hη
+      rw [← mul_assoc, ← ofReal_mul, neg_mul, sqrt_div_mul_sqrt_atBot hη hc]
+      push_cast
+      ring
+    · filter_upwards with η
+      have := coulombC_pos 0 η
+      have := Real.pi_pos
+      simp
+      positivity
 
 /-- **DLMF 33.10.8**: as `η → -∞` with `ηρ = c < 0` fixed,
 `F_0 = (πρ)^{1/2} J_1((-8ηρ)^{1/2}) + o(|η|^{-1/4})` and
@@ -880,6 +1364,58 @@ theorem coulomb_zero_eta_atBot {c : ℝ} (hc : c < 0) :
   exact ⟨hF.trans_isBigO isBigO_abs_rpow_neg_half_quarter_atBot,
     hG.trans_isBigO isBigO_abs_rpow_neg_half_quarter_atBot⟩
 
+/-- `C_0(η) - (-2πη)^{1/2} → 0` as `η → -∞` (the difference is exponentially small). -/
+private lemma tendsto_coulombC_zero_sub_sqrt_atBot :
+    Tendsto (fun η => coulombC 0 η - Real.sqrt (-2 * π * η)) atBot (𝓝 0) := by
+  have hx : Tendsto (fun η : ℝ => -2 * π * η) atBot atTop :=
+    tendsto_id.const_mul_atBot_of_neg (by linarith [Real.pi_pos]) |>.congr fun η => rfl
+  have ha : Tendsto (fun η : ℝ => (1 + 2 * (-2 * π * η)) * Real.exp (-(-2 * π * η))) atBot
+      (𝓝 0) := by
+    have h0 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 0).comp hx
+    have h1 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp hx
+    have := h0.add (h1.const_mul 2)
+    rw [mul_zero, add_zero] at this
+    refine this.congr fun η => ?_
+    simp only [Function.comp, pow_zero, pow_one]
+    ring
+  refine squeeze_zero_norm' ?_ ha
+  filter_upwards [eventually_lt_atBot (-1)] with η hη
+  set x := -2 * π * η with hxdef
+  set q := Real.exp (-x) with hq
+  have hxpos : 1 ≤ x := by nlinarith [Real.two_le_pi]
+  have hq0 : 0 < q := Real.exp_pos _
+  have hq1 : q ≤ 1 / 2 := by
+    have : Real.exp (-x) ≤ Real.exp (-1) := Real.exp_le_exp.2 (by linarith)
+    have h2 : Real.exp (-1) < 1 / 2 := by
+      rw [Real.exp_neg, inv_lt_comm₀ (Real.exp_pos 1) (by norm_num)]
+      linarith [Real.exp_one_gt_two]
+    linarith
+  set C := coulombC 0 η
+  have hC : 0 < C := coulombC_pos 0 η
+  have hC2 : C ^ 2 * (1 - q) = x := by
+    have h := coulombC_zero_sq (show η ≠ 0 by linarith)
+    have he : Real.exp (π * η) ^ 2 = q := by
+      rw [← Real.exp_nat_mul, hq, hxdef]; congr 1; push_cast; ring
+    rw [he] at h
+    have hq1' : q - 1 ≠ 0 := by linarith
+    rw [h, hxdef]
+    field_simp
+    ring
+  set s := Real.sqrt x
+  have hs0 : 0 ≤ s := Real.sqrt_nonneg _
+  have hs2 : s ^ 2 = x := Real.sq_sqrt (by linarith)
+  have hCs : s ≤ C := by
+    have : x ≤ C ^ 2 := by nlinarith
+    calc s ≤ Real.sqrt (C ^ 2) := Real.sqrt_le_sqrt this
+      _ = C := Real.sqrt_sq hC.le
+  rw [Real.norm_eq_abs, abs_of_nonneg (by linarith)]
+  have h1 : C - s ≤ C * q := by
+    have : (C - s) * (C + s) = C ^ 2 * q := by nlinarith
+    nlinarith
+  have h2 : C ≤ 1 + 2 * x := by nlinarith
+  calc C - s ≤ C * q := h1
+    _ ≤ (1 + 2 * x) * q := by gcongr
+
 /-- **DLMF 33.10.9**: as `η → -∞` with `ηρ = c < 0` fixed,
 `F_0' = (-2πη)^{1/2} J_0((-8ηρ)^{1/2}) + o(|η|^{1/4})` and
 `G_0' = -(-2πη)^{1/2} Y_0((-8ηρ)^{1/2}) + o(|η|^{1/4})` (derivatives in `ρ` at `ρ = c/η`). -/
@@ -891,7 +1427,65 @@ theorem coulomb_zero_deriv_eta_atBot {c : ℝ} (hc : c < 0) :
     (fun η : ℝ => ((deriv (coulombG 0 η) (c / η) : ℝ) : ℂ) +
         Real.sqrt (-2 * π * η) * besselY 0 (Real.sqrt (-8 * c)))
       =o[atBot] (fun η => |η| ^ (1 / 4 : ℝ)) := by
-  sorry
+  refine ⟨?_, sorry⟩
+  have hl0 : ∀ᶠ η : ℝ in atBot, η ≠ 0 := (eventually_lt_atBot 0).mono fun η h => h.ne
+  have hX0 := isBigO_coulombF_eta 0 hc.ne tendsto_inv_atBot_zero hl0
+  have hX1 := isBigO_coulombF_eta 1 hc.ne tendsto_inv_atBot_zero hl0
+  have hT1 := tendsto_coulombF_eta 1 hc.ne tendsto_inv_atBot_zero hl0
+  set X0 : ℝ → ℂ := fun η => (coulombF 0 η (c / η) : ℂ) /
+    ((coulombC 0 η * (c / η) ^ (0 + 1) : ℝ) : ℂ)
+  set X1 : ℝ → ℂ := fun η => (coulombF 1 η (c / η) : ℂ) /
+    ((coulombC 1 η * (c / η) ^ (1 + 1) : ℝ) : ℂ)
+  set L0 : ℂ := ((2 * 0 + 1)! : ℕ) * regularizedHGFun (∅ : Multiset ℂ)
+    {(2 * ((0 : ℕ) : ℂ) + 2 : ℂ)} (2 * c) with hL0
+  set L1 : ℂ := ((2 * 1 + 1)! : ℕ) * regularizedHGFun (∅ : Multiset ℂ)
+    {(2 * ((1 : ℕ) : ℂ) + 2 : ℂ)} (2 * c) with hL1
+  set Jv : ℂ := Complex.besselJ 0 (Real.sqrt (-8 * c)) with hJv
+  have hJ : (1 + c : ℂ) * L0 - (c : ℂ) ^ 2 / 3 * L1 = Jv := by
+    have h8 : (Real.sqrt (-8 * c) : ℂ) ^ 2 = -8 * c := by
+      rw [← ofReal_pow, Real.sq_sqrt (by linarith)]; push_cast; ring
+    rw [hJv, besselJ_eq_regularized, cpow_zero, one_mul, zero_add, h8,
+      show -(-8 * (c : ℂ) / 4) = 2 * c by ring, hL0, hL1]
+    exact coulomb_eta_deriv_limit c
+  -- the rate `Q - J_0 = O(1/η)`
+  have hQ : (fun η : ℝ => ((1 + c : ℂ) * X0 η - (1 + ((η⁻¹ : ℝ) : ℂ) ^ 2) * ((c : ℂ) ^ 2 / 3) *
+      X1 η) - Jv) =O[atBot] (fun η : ℝ => η⁻¹) := by
+    have hinv : (fun η : ℝ => ((η⁻¹ : ℝ) : ℂ)) =O[atBot] (fun η : ℝ => η⁻¹) :=
+      isBigO_ofReal_left.2 (isBigO_refl _ _)
+    have h2 := hinv.mul ((((continuous_ofReal.tendsto 0).comp tendsto_inv_atBot_zero).mul
+      hT1).isBigO_one ℝ)
+    simp only [mul_one] at h2
+    have := ((hX0.const_mul_left (1 + c : ℂ)).sub (hX1.const_mul_left ((c : ℂ) ^ 2 / 3))).sub
+      (h2.const_mul_left ((c : ℂ) ^ 2 / 3))
+    refine this.congr' (Eventually.of_forall fun η => ?_) EventuallyEq.rfl
+    simp only [X0, X1, Function.comp_apply]
+    rw [← hJ]
+    ring
+  have hsq : Tendsto (fun η : ℝ => Real.sqrt (-2 * π * η) * η⁻¹) atBot (𝓝 0) := by
+    have h := (sqrt_div_isBigO_atBot.const_mul_left (-2)).trans_tendsto
+      ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).comp tendsto_abs_atBot_atTop)
+    refine h.congr' ?_
+    filter_upwards [eventually_lt_atBot 0] with η hη
+    have : -2 * η ≠ 0 := by linarith
+    field_simp
+  have hCd := tendsto_coulombC_zero_sub_sqrt_atBot
+  have hCinv : Tendsto (fun η : ℝ => coulombC 0 η * η⁻¹) atBot (𝓝 0) := by
+    simpa [sub_mul] using (hCd.mul tendsto_inv_atBot_zero).add hsq
+  have hmain : Tendsto (fun η : ℝ => ((deriv (coulombF 0 η) (c / η) : ℝ) : ℂ) -
+      Real.sqrt (-2 * π * η) * Jv) atBot (𝓝 0) := by
+    have hA : Tendsto (fun η : ℝ => (coulombC 0 η : ℂ) * ((1 + c : ℂ) * X0 η -
+        (1 + ((η⁻¹ : ℝ) : ℂ) ^ 2) * ((c : ℂ) ^ 2 / 3) * X1 η - Jv)) atBot (𝓝 0) :=
+      ((isBigO_ofReal_left.2 (isBigO_refl (fun η => coulombC 0 η) atBot)).mul hQ).trans_tendsto
+        hCinv
+    have hB : Tendsto (fun η : ℝ => ((coulombC 0 η - Real.sqrt (-2 * π * η) : ℝ) : ℂ) * Jv)
+        atBot (𝓝 0) := by simpa using ((continuous_ofReal.tendsto 0).comp hCd).mul_const Jv
+    refine (add_zero (0 : ℂ) ▸ hA.add hB).congr' ?_
+    filter_upwards [eventually_lt_atBot 0] with η hη
+    rw [deriv_coulombF_zero_eta_eq hc.ne hη.ne (div_pos_of_neg_of_neg hc hη)]
+    simp only [X0, X1]
+    push_cast
+    ring
+  exact ((isLittleO_one_iff ℝ).2 hmain).trans_isBigO isBigO_one_abs_rpow_quarter_atBot
 
 /-- **DLMF 33.10.10**: `σ_0(η) = η(ln(-η) - 1) - π/4 + o(1)` and `C_0(η) ∼ (-2πη)^{1/2}` as
 `η → -∞` (continuous branch of `σ_0`). -/

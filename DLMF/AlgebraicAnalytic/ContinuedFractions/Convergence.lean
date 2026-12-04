@@ -212,6 +212,102 @@ theorem vanVleck_arg_convs {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ) (hb0 : b 
   simp only [one_div]
   exact hinv (htail m (fun j => b (j + 1)) fun j => hb _ (by omega))
 
+/-- If `ℜ b_n > 0` for `n ≥ 1`, the denominators of `1/(b₁ + 1/(b₂ + ⋯))` do not vanish, and
+the ratios `B_{n+1}/B_n` have positive real part. -/
+theorem contFrac_dens_ne_zero_of_re_pos {b : ℕ → ℂ} (hb : ∀ n, 1 ≤ n → 0 < (b n).re) (n : ℕ) :
+    (contFrac (fun _ => 1) b).dens n ≠ 0 ∧
+      0 < ((contFrac (fun _ => 1) b).dens (n + 1) / (contFrac (fun _ => 1) b).dens n).re := by
+  have hinv {z : ℂ} (hz : 0 < z.re) : 0 < (z⁻¹).re := by
+    rw [Complex.inv_re]
+    exact div_pos hz (Complex.normSq_pos.mpr fun h => by simp [h] at hz)
+  induction n with
+  | zero =>
+    rw [contFrac_dens_zero, contFrac_dens_one, div_one]
+    exact ⟨one_ne_zero, hb 1 le_rfl⟩
+  | succ n ih =>
+    obtain ⟨-, hr⟩ := ih
+    have h1 : (contFrac (fun _ => 1) b).dens (n + 1) ≠ 0 := by
+      intro h; rw [h, zero_div, Complex.zero_re] at hr; exact lt_irrefl _ hr
+    refine ⟨h1, ?_⟩
+    have heq : (contFrac (fun _ => 1) b).dens (n + 2) / (contFrac (fun _ => 1) b).dens (n + 1) =
+        b (n + 2) + ((contFrac (fun _ => 1) b).dens (n + 1) /
+          (contFrac (fun _ => 1) b).dens n)⁻¹ := by
+      rw [contFrac_dens_step, inv_div]
+      field_simp
+    rw [heq, Complex.add_re]
+    exact add_pos (hb _ (by omega)) (hinv hr)
+
+/-- If `∑ |b_n| < ∞`, the denominators of `1/(b₁ + 1/(b₂ + ⋯))` are bounded by
+`∏_{k ≤ n} (1 + |b_k|) ≤ exp (∑ |b_k|)`. -/
+theorem norm_contFrac_dens_le_exp {b : ℕ → ℂ} (hs : Summable fun n => ‖b (n + 1)‖) (n : ℕ) :
+    ‖(contFrac (fun _ => 1) b).dens n‖ ≤ Real.exp (∑' k, ‖b (k + 1)‖) := by
+  let P (n : ℕ) : ℝ := ∏ k ∈ range n, (1 + ‖b (k + 1)‖)
+  have hP1 (n : ℕ) : 1 ≤ P n := one_le_prod₀ fun k _ => by linarith [norm_nonneg (b (k + 1))]
+  have hPs (n : ℕ) : P (n + 1) = P n * (1 + ‖b (n + 1)‖) := prod_range_succ _ _
+  have hmono (n : ℕ) : P n ≤ P (n + 1) := by
+    rw [hPs]
+    exact le_mul_of_one_le_right (by linarith [hP1 n]) (by linarith [norm_nonneg (b (n + 1))])
+  have key (n : ℕ) : ‖(contFrac (fun _ => 1) b).dens n‖ ≤ P n ∧
+      ‖(contFrac (fun _ => 1) b).dens (n + 1)‖ ≤ P (n + 1) := by
+    induction n with
+    | zero =>
+      refine ⟨by simp [P], ?_⟩
+      rw [contFrac_dens_one]
+      show ‖b 1‖ ≤ ∏ k ∈ range 1, (1 + ‖b (k + 1)‖)
+      rw [prod_range_one]
+      linarith
+    | succ n ih =>
+      refine ⟨ih.2, ?_⟩
+      rw [contFrac_dens_step, one_mul, hPs (n + 1)]
+      calc _ ≤ ‖b (n + 2)‖ * ‖(contFrac (fun _ => 1) b).dens (n + 1)‖ +
+            ‖(contFrac (fun _ => 1) b).dens n‖ := by
+            rw [← norm_mul]; exact norm_add_le _ _
+        _ ≤ ‖b (n + 2)‖ * P (n + 1) + P (n + 1) := by
+            gcongr
+            · exact ih.2
+            · exact ih.1.trans (hmono n)
+        _ = _ := by ring
+  refine (key n).1.trans ?_
+  calc P n ≤ ∏ k ∈ range n, Real.exp ‖b (k + 1)‖ := by
+        show ∏ k ∈ range n, (1 + ‖b (k + 1)‖) ≤ _
+        gcongr with k
+        linarith [Real.add_one_le_exp ‖b (k + 1)‖]
+    _ = Real.exp (∑ k ∈ range n, ‖b (k + 1)‖) := (Real.exp_sum _ _).symm
+    _ ≤ _ := Real.exp_le_exp.mpr (hs.sum_le_tsum _ fun k _ => norm_nonneg _)
+
+/-- DLMF 1.12.28, the easy direction (Stern–Stolz): under 1.12.26, if `1/(b₁ + 1/(b₂ + ⋯))`
+converges then `∑_{n ≥ 1} |b_n| = ∞`. -/
+theorem vanVleck_not_summable_of_converges {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ)
+    (hb : ∀ n, 1 ≤ n → b n ≠ 0 ∧ |(b n).arg| < Real.pi / 2 - δ)
+    (hC : ContinuedFractionConverges (fun _ => 1) b) : ¬ Summable fun n => ‖b (n + 1)‖ := by
+  intro hs
+  have hre (n : ℕ) (hn : 1 ≤ n) : 0 < (b n).re :=
+    (Complex.abs_arg_lt_pi_div_two_iff.mp ((hb n hn).2.trans (by linarith))).resolve_right
+      (hb n hn).1
+  set M := Real.exp (∑' k, ‖b (k + 1)‖)
+  have hM : 0 < M := Real.exp_pos _
+  obtain ⟨C, hC⟩ := hC
+  have hdiff : Tendsto (fun m => (contFrac (fun _ => 1) b).convs (m + 1) -
+      (contFrac (fun _ => 1) b).convs m) atTop (𝓝 0) := by
+    have h := (hC.comp (tendsto_add_atTop_nat 1)).sub hC
+    rw [sub_self] at h
+    exact h
+  obtain ⟨m, hm⟩ :=
+    (hdiff.eventually (Metric.ball_mem_nhds 0 (by positivity : 0 < 1 / M ^ 2))).exists
+  replace hm : ‖(contFrac (fun _ => 1) b).convs (m + 1) - (contFrac (fun _ => 1) b).convs m‖ <
+      1 / M ^ 2 := by simpa using hm
+  rw [contFrac_convs_sub _ _ m
+    (contFrac_dens_ne_zero_of_re_pos hre m).1 (contFrac_dens_ne_zero_of_re_pos hre (m + 1)).1]
+    at hm
+  simp only [prod_const_one, mul_one, norm_div, norm_pow, norm_neg, norm_one, one_pow,
+    norm_mul] at hm
+  have h0 := norm_pos_iff.mpr (contFrac_dens_ne_zero_of_re_pos hre m).1
+  have h1 := norm_pos_iff.mpr (contFrac_dens_ne_zero_of_re_pos hre (m + 1)).1
+  rw [one_div_lt_one_div (by positivity) (by positivity)] at hm
+  have := mul_le_mul (norm_contFrac_dens_le_exp hs m) (norm_contFrac_dens_le_exp hs (m + 1))
+    h1.le hM.le
+  nlinarith
+
 /-- DLMF §1.12(v) (Van Vleck's theorem, second part): under 1.12.26 the even and odd parts of
 `1/(b₁ + 1/(b₂ + ⋯))` converge to finite values, i.e. `C_{2n}` and `C_{2n+1}` converge. -/
 @[dlmf 1.12.v]

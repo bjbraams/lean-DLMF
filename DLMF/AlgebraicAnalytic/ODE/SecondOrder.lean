@@ -17,6 +17,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+public import DLMFMathlib.Analysis.ODE.LinearODEContinuation
 
 /-!
 # Linear second-order differential equations (DLMF §§1.13(i)–1.13(iii))
@@ -409,6 +410,21 @@ theorem isFundamentalPair_tfae (hD : IsOpen D) (hsc : IsSimplyConnected D)
 
 /-! ## Equations with a parameter (§1.13(ii)) -/
 
+/-- A solution of `w'' + f w' + g w = 0` on an open set `D`, viewed as a constant family along
+a path in `D`, is a continuation of solution germs along that path. -/
+theorem isLinearSecondOrderContinuation_of_isLinearODE2SolutionOn (hD : IsOpen D)
+    {f g w : ℂ → ℂ} (hw : IsLinearODE2SolutionOn f g 0 w D) {path : ℝ → ℂ}
+    (himage : ∀ t ∈ Icc (0 : ℝ) 1, path t ∈ D) :
+    Complex.IsLinearSecondOrderContinuation f g D path fun _ => w := by
+  have han : AnalyticOnNhd ℂ w D :=
+    DifferentiableOn.analyticOnNhd (fun z hz => (hw z hz).1.differentiableWithinAt) hD
+  refine ⟨fun t ht => ⟨himage t ht, han _ (himage t ht), ?_⟩,
+    fun t _ => Eventually.of_forall fun _ => EventuallyEq.rfl⟩
+  filter_upwards [hD.mem_nhds (himage t ht)] with z hz
+  refine ⟨hz, ?_⟩
+  rw [iteratedDeriv_succ, iteratedDeriv_one, (hw z hz).2.deriv, Pi.zero_apply]
+  ring
+
 /-- DLMF 1.13.7 and §1.13(ii): let `f(u, z)`, `g(u, z)` be continuous on `U × D`, analytic in
 `z` for fixed `u` and in `u` for fixed `z`, and let `w(u, ·)` solve
 `w'' + f(u, z) w' + g(u, z) w = 0` on `D` for each `u ∈ U`. If `w` and `∂w/∂z` are analytic in
@@ -428,7 +444,29 @@ theorem isLinearODE2SolutionOn_param_analytic {U : Set ℂ} (hU : IsOpen U) (hD 
     (h₁ : DifferentiableOn ℂ (fun u => deriv (w u) z₀) U) (z : ℂ) (hz : z ∈ D) :
     DifferentiableOn ℂ (fun u => w u z) U ∧ DifferentiableOn ℂ (fun u => deriv (w u) z) U ∧
       DifferentiableOn ℂ (fun u => deriv (deriv (w u)) z) U := by
-  sorry
+  obtain ⟨γ, hγ⟩ := ((hD.isConnected_iff_isPathConnected.mp ⟨⟨z₀, hz₀⟩, hDc⟩).joinedIn z₀ hz₀
+    z hz)
+  set p : ℝ → ℂ := ⇑γ.extend
+  have hpc : ContinuousOn p (Icc 0 1) := γ.continuous_extend.continuousOn
+  have himage (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : p t ∈ D := by
+    simp only [p, Path.extend_apply γ ht]; exact hγ _
+  have hp0 : p 0 = z₀ := Path.extend_zero γ
+  have hp1 : p 1 = z := Path.extend_one γ
+  obtain ⟨Fc, hFc, hAn⟩ := Complex.exists_linearSecondOrderContinuation_param_analytic hU hD
+    hF hG (fun z hz => (hFu z hz).analyticOnNhd hU) (fun z hz => (hGu z hz).analyticOnNhd hU)
+    (fun u hu => (hFz u hu).analyticOnNhd hD) (fun u hu => (hGz u hu).analyticOnNhd hD)
+    (h₀.analyticOnNhd hU) (h₁.analyticOnNhd hU) hpc himage
+  have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have key (j : ℕ) (hj : j ≤ 2) : DifferentiableOn ℂ (fun u => iteratedDeriv j (w u) z) U := by
+    refine (hAn 1 h1 j hj).differentiableOn.congr fun u hu => ?_
+    have heq := (hFc u hu).1.eventuallyEq ((hFz u hu).analyticOnNhd hD)
+      ((hGz u hu).analyticOnNhd hD) hpc
+      (isLinearSecondOrderContinuation_of_isLinearODE2SolutionOn hD (hw u hu) himage)
+      (by rw [(hFc u hu).2.1, hp0]) (by rw [(hFc u hu).2.2, hp0]) 1 h1
+    rw [hp1] at heq
+    rw [hp1]; exact (heq.iteratedDeriv_eq j).symm
+  refine ⟨by simpa using key 0 (by norm_num), by simpa using key 1 (by norm_num), ?_⟩
+  simpa [iteratedDeriv_succ] using key 2 le_rfl
 
 /-! ## Inhomogeneous equations (§1.13(iii)) -/
 
