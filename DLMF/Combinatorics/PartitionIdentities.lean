@@ -9,6 +9,7 @@ public import DLMF.Combinatorics.PartitionIdentities.RestrictedProducts
 public import DLMF.Combinatorics.PartitionIdentities.GaussIdentity
 public import DLMF.Combinatorics.PartitionIdentities.StaircaseAndPentagonal
 public import DLMF.Combinatorics.PartitionIdentities.RogersRamanujan
+public import DLMF.Combinatorics.PartitionIdentities.Schur
 
 /-!
 # Integer partitions: other restrictions (DLMF §26.10)

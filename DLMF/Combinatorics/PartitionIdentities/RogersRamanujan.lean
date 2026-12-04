@@ -13,6 +13,7 @@ import DLMF.Combinatorics.PartitionIdentities.RestrictedProducts
 import DLMF.Combinatorics.Staircase
 import DLMF.Bailey
 import DLMF.QSeries.Basic.PochhammerProperties
+import DLMF.Combinatorics.PartitionIdentities.Schur
 
 /-!
 # Rogers–Ramanujan identities and Schur's theorem (DLMF §26.10(iii)–(vi))
@@ -209,11 +210,58 @@ theorem partitionCountDiffTwoNoOne_eq (n : ℕ) :
   rw [he, DLMF.Bailey.rogers_ramanujan_second hq] at h
   exact h
 
+/-! ### Schur's theorem -/
+
+/-- For `n` a natural number, `n ∈ A_{1,6}` iff `n ≥ 1` and `n ≡ 1, 5 (mod 6)`. -/
+private lemma mem_residueSetPM_one_six (n : ℕ) :
+    n ∈ residueSetPM 1 6 ↔ 1 ≤ n ∧ (n % 6 = 1 ∨ n % 6 = 5) := by
+  simp only [residueSetPM, Set.mem_ofPred_eq, Int.ModEq]
+  omega
+
+/-- The product `∏_{j ∈ A_{1,6}} (1 - q^j)⁻¹ = 1/((q;q⁶)_∞ (q⁵;q⁶)_∞)`. -/
+private lemma hasProd_residueSetPM_one_six {q : ℂ} (hq : ‖q‖ < 1) :
+    HasProd (fun j : ℕ => if j + 1 ∈ residueSetPM 1 6 then (1 - q ^ (j + 1))⁻¹ else 1)
+      ((qPochhammerInf (q ^ 1) (q ^ 6))⁻¹ * (qPochhammerInf (q ^ 5) (q ^ 6))⁻¹) := by
+  have hpos : ∀ r : ℕ, 0 < r → ‖q ^ r‖ < 1 := fun r hr => norm_pow_lt_one hq hr.ne'
+  set ι : ℕ ⊕ ℕ → ℕ := Sum.elim (fun i => 6 * i) (fun i => 6 * i + 4) with hι
+  have hιinj : Function.Injective ι := by
+    rintro (i | i) (j | j) h <;> simp only [hι, Sum.elim_inl, Sum.elim_inr, Sum.inl.injEq,
+      Sum.inr.injEq, reduceCtorEq] at h ⊢ <;> omega
+  rw [← hιinj.hasProd_iff]
+  · apply HasProd.sum
+    · convert (hasProd_one_sub_mul_pow (w := q ^ 1) (hpos 6 (by norm_num))).inv₀
+        (qPochhammerInf_ne_zero_of_norm_lt_one (hpos 1 one_pos) (hpos 6 (by norm_num)))
+        using 1
+      ext i
+      simp only [Function.comp, hι, Sum.elim_inl]
+      rw [ite_eq_left ((mem_residueSetPM_one_six _).mpr ⟨by omega, Or.inl (by omega)⟩),
+        ← pow_mul, ← pow_add, show 6 * i + 1 = 1 + 6 * i by omega]
+    · convert (hasProd_one_sub_mul_pow (w := q ^ 5) (hpos 6 (by norm_num))).inv₀
+        (qPochhammerInf_ne_zero_of_norm_lt_one (hpos 5 (by norm_num)) (hpos 6 (by norm_num)))
+        using 1
+      ext i
+      simp only [Function.comp, hι, Sum.elim_inr]
+      rw [ite_eq_left ((mem_residueSetPM_one_six _).mpr ⟨by omega, Or.inr (by omega)⟩),
+        ← pow_mul, ← pow_add, show 6 * i + 4 + 1 = 5 + 6 * i by omega]
+  · intro j hj
+    refine ite_eq_right fun hS' => ?_
+    obtain ⟨-, h2⟩ := (mem_residueSetPM_one_six _).mp hS'
+    rcases h2 with h2 | h2
+    · exact hj ⟨Sum.inl ((j + 1) / 6), by simp only [hι, Sum.elim_inl]; omega⟩
+    · exact hj ⟨Sum.inr ((j + 1) / 6), by simp only [hι, Sum.elim_inr]; omega⟩
+
 /-- (26.10.15), Schur's theorem: `p(𝒟'3, n) = p(∈ A_{1,6}, n)`. -/
 @[dlmf 26.10.E15]
 theorem partitionCountSchur_eq (n : ℕ) :
     partitionCountSchur n = partitionCountIn (residueSetPM 1 6) n := by
-  sorry
+  refine congrFun (coeff_eq_of_hasSum_nat_mul_pow (F := fun q =>
+    1 / (qPochhammerInf (q ^ 1) (q ^ 6) * qPochhammerInf (q ^ 5) (q ^ 6))) (fun q hq => ?_)
+    (fun q hq => ?_)) n
+  · rw [← SchurSeries.qPochhammerInf_neg_mul_neg_eq hq]
+    exact hasSum_partitionCountSchur hq
+  · obtain ⟨h1, h2⟩ := hasSum_partitionCountIn hq (residueSetPM 1 6)
+    rw [h2.unique (hasProd_residueSetPM_one_six hq), ← mul_inv, ← one_div] at h1
+    exact h1
 
 /-- §26.10(iv): `p(𝒟'3, n) ≤ p(𝒟3, n)`. -/
 @[dlmf 26.10.iv]
