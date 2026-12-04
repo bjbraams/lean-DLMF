@@ -8,6 +8,8 @@ module
 public import DLMF.GeneralizedHypergeometric.TransformationGroups
 public import DLMF.GeneralizedHypergeometric.FiniteTransformationGroups
 public import Mathlib.Algebra.Field.ZMod
+import DLMF.GeneralizedHypergeometric.ClearedTerminating
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
 
 /-!
 # Whipple coordinates and the full terminating transformation action
@@ -234,6 +236,315 @@ theorem terminatingFactor_def (r : Fin 6 → ℂ) (l : Fin 6) :
     else ∏ k : Fin 3,
       Gamma (1 / 2 + (r 0 + r 1 + r 2 - r k.castSucc.castSucc.castSucc) + r l) := rfl
 
+/-- The two free upper parameters of a cleared terminating `₃F₂(1)` commute. -/
+private theorem clearedFiniteHG_swap_upper (N : ℕ) (a b : ℂ) (L : Multiset ℂ) :
+    generalizedClearedFiniteHG N {-(N : ℂ), a, b} L =
+      generalizedClearedFiniteHG N {-(N : ℂ), b, a} L := by
+  rw [Multiset.pair_comm a b]
+
+/-- The two lower parameters of a cleared terminating `₃F₂(1)` commute. -/
+private theorem clearedFiniteHG_swap_lower (N : ℕ) (U : Multiset ℂ) (d e : ℂ) :
+    generalizedClearedFiniteHG N U {d, e} = generalizedClearedFiniteHG N U {e, d} := by
+  rw [Multiset.pair_comm d e]
+
+/-- A terminating positive Whipple function, multiplied by its three Gamma factors shifted to
+the end of the sum, is the cleared terminating `₃F₂(1)`. -/
+private theorem mul_positive_eq_cleared (s : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) (N : ℕ)
+    (h3 : alpha s (p 3) (p 4) (p 5) = -N) (hreg : LowerParametersRegular (lower s p))
+    (hx : Gamma (alpha s (p 1) (p 2) (p 3)) ≠ 0) :
+    Gamma (alpha s (p 1) (p 2) (p 3)) *
+        (Gamma (beta s (p 4) (p 0) + N) * Gamma (beta s (p 5) (p 0) + N)) * positive s p =
+      generalizedClearedFiniteHG N {-(N : ℂ), alpha s (p 1) (p 4) (p 5),
+        alpha s (p 2) (p 4) (p 5)} {beta s (p 4) (p 0), beta s (p 5) (p 0)} := by
+  rw [lower_def] at hreg
+  have hshift := gammaProduct_shift_nat hreg N
+  have hpoch := pochhammerProduct_ne_zero hreg N
+  have hgam := gammaProduct_ne_zero hreg
+  simp only [gammaProduct, pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons,
+    Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton] at hshift hpoch hgam
+  have hup : upper s p = {-(N : ℂ), alpha s (p 1) (p 4) (p 5), alpha s (p 2) (p 4) (p 5)} := by
+    rw [upper_def, h3, Multiset.pair_comm _ (-(N : ℂ))]
+    simp only [Multiset.insert_eq_cons]
+    exact Multiset.cons_swap _ _ _
+  rw [positive_def, hup, lower_def,
+    generalizedHypergeometric_eq_finite hreg (m := N) (by simp) 1,
+    generalizedClearedFiniteHG_eq_mul _ _ (by
+      simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
+      rintro y (rfl | rfl)
+      · exact left_ne_zero_of_mul hpoch
+      · exact right_ne_zero_of_mul hpoch)]
+  simp only [pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons,
+    Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton]
+  rw [hshift]
+  field_simp
+  rw [div_eq_iff hgam]
+  ring
+
+
+/-- Sheppard's transformation of a cleared terminating `₃F₂(1)` with the new parameters given
+by equations. -/
+private theorem clearedFiniteHG_sheppard_step (N : ℕ) {Q P R D P' Q' R' D' : ℂ} (hP : P = P')
+    (hR : R = R') (hQ : R - Q = Q') (hD : 1 + P - D - N = D') :
+    generalizedClearedFiniteHG N {-(N : ℂ), Q, P} {R, D} =
+      (-1) ^ N * generalizedClearedFiniteHG N {-(N : ℂ), P', Q'} {R', D'} := by
+  subst hP hR hQ hD
+  exact generalizedClearedFiniteHG_sheppard N P Q R D
+
+/-- `mul_positive_eq_cleared` for a Gamma factor `T` given by an equation. -/
+private theorem factor_mul_positive (s : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) (N : ℕ) {T : ℂ}
+    (h3 : alpha s (p 3) (p 4) (p 5) = -N) (hreg : LowerParametersRegular (lower s p))
+    (hT : T = Gamma (alpha s (p 1) (p 2) (p 3)) *
+        (Gamma (beta s (p 4) (p 0) + N) * Gamma (beta s (p 5) (p 0) + N)))
+    (hT0 : T ≠ 0) :
+    T * positive s p =
+      generalizedClearedFiniteHG N {-(N : ℂ), alpha s (p 1) (p 4) (p 5),
+        alpha s (p 2) (p 4) (p 5)} {beta s (p 4) (p 0), beta s (p 5) (p 0)} := by
+  subst hT
+  exact mul_positive_eq_cleared s p N h3 hreg (left_ne_zero_of_mul hT0)
+
+/-- The terminating factor of an arrangement `l < 3`, written out. -/
+private theorem terminatingFactor_of_lt (r : Fin 6 → ℂ) (l : Fin 6) (hl : l.val < 3) :
+    terminatingFactor r l = Gamma (1 / 2 + (r 0 + r 1 + r 2 - r l) + r 3) *
+      Gamma (1 / 2 + (r 0 + r 1 + r 2 - r l) + r 4) *
+      Gamma (1 / 2 + (r 0 + r 1 + r 2 - r l) + r 5) := by
+  rw [terminatingFactor_def, ite_eq_left hl, show Icc (3 : Fin 6) 5 = {3, 4, 5} by decide,
+    prod_insert (by decide), prod_insert (by decide), prod_singleton, mul_assoc]
+
+/-- The terminating factor of an arrangement `l ≥ 3`, written out. -/
+private theorem terminatingFactor_of_ge (r : Fin 6 → ℂ) (l : Fin 6) (hl : 3 ≤ l.val) :
+    terminatingFactor r l = Gamma (1 / 2 + (r 0 + r 1 + r 2 - r 0) + r l) *
+      Gamma (1 / 2 + (r 0 + r 1 + r 2 - r 1) + r l) *
+      Gamma (1 / 2 + (r 0 + r 1 + r 2 - r 2) + r l) := by
+  rw [terminatingFactor_def, ite_eq_right (by omega), Fin.prod_univ_three]
+  rfl
+
+/-- A product of three Gamma values with arguments given by equations. -/
+private theorem gamma_mul_three {x₁ x₂ x₃ y₁ y₂ y₃ : ℂ} (h₁ : x₁ = y₁) (h₂ : x₂ = y₂)
+    (h₃ : x₃ = y₃) :
+    Gamma x₁ * Gamma x₂ * Gamma x₃ = Gamma y₁ * (Gamma y₂ * Gamma y₃) := by
+  rw [h₁, h₂, h₃, mul_assoc]
+
+/-- A product of three Gamma values with arguments given by equations, first two swapped. -/
+private theorem gamma_mul_three' {x₁ x₂ x₃ y₁ y₂ y₃ : ℂ} (h₁ : x₁ = y₂) (h₂ : x₂ = y₁)
+    (h₃ : x₃ = y₃) : Gamma x₁ * Gamma x₂ * Gamma x₃ = Gamma y₁ * (Gamma y₂ * Gamma y₃) := by
+  rw [h₁, h₂, h₃]
+  ring
+
+/-- A product of three Gamma values with arguments given by equations, rotated. -/
+private theorem gamma_mul_three'' {x₁ x₂ x₃ y₁ y₂ y₃ : ℂ} (h₁ : x₁ = y₃) (h₂ : x₂ = y₁)
+    (h₃ : x₃ = y₂) : Gamma x₁ * Gamma x₂ * Gamma x₃ = Gamma y₁ * (Gamma y₂ * Gamma y₃) := by
+  rw [h₁, h₂, h₃]
+  ring
+
+/-- The normalized arrangement `0` as a cleared terminating sum. -/
+private theorem factor_zero_mul_positive (N : ℕ) (r : Fin 6 → ℂ) (h2 : r 2 = N + 1 / 2 - r 0 - r 1)
+    (h5 : r 5 = -N - 1 / 2 - r 3 - r 4)
+    (hreg : LowerParametersRegular (lower r (arrangement 0)))
+    (hfac : terminatingFactor r 0 ≠ 0) :
+    terminatingFactor r 0 * positive r (arrangement 0) =
+      generalizedClearedFiniteHG N {-(N : ℂ), alpha r 1 4 5, alpha r 2 4 5}
+        {beta r 4 0, beta r 5 0} := by
+  obtain ⟨v0, v1, v2, v3, v4, v5⟩ : arrangement 0 0 = 0 ∧
+      arrangement 0 1 = 1 ∧ arrangement 0 2 = 2 ∧ arrangement 0 3 = 3 ∧
+      arrangement 0 4 = 4 ∧ arrangement 0 5 = 5 := by decide
+  have A := factor_mul_positive r (arrangement 0) N
+    (by rw [v3, v4, v5]; simp only [alpha, h5]; ring) hreg
+    (by
+      rw [v0, v1, v2, v3, v4, v5, terminatingFactor_of_lt r 0 (by decide)]
+      exact gamma_mul_three
+        (by simp only [alpha, h2]; ring)
+        (by simp only [beta, h2]; ring)
+        (by simp only [beta, h2, h5]; ring)) hfac
+  rwa [v0, v1, v2, v4, v5] at A
+
+/-- The terminating Whipple relation for the arrangement `1`. -/
+private theorem terminating_relation_one (N : ℕ) (r : Fin 6 → ℂ) (h2 : r 2 = N + 1 / 2 - r 0 - r 1)
+    (h5 : r 5 = -N - 1 / 2 - r 3 - r 4)
+    (hreg0 : LowerParametersRegular (lower r (arrangement 0)))
+    (hreg : LowerParametersRegular (lower r (arrangement 1)))
+    (hfac0 : terminatingFactor r 0 ≠ 0) (hfac : terminatingFactor r 1 ≠ 0) :
+    terminatingFactor r 0 * positive r (arrangement 0) =
+      terminatingFactor r 1 * positive r (arrangement 1) := by
+  obtain ⟨w0, w1, w2, w3, w4, w5⟩ : arrangement 1 0 = 1 ∧
+      arrangement 1 1 = 0 ∧ arrangement 1 2 = 2 ∧ arrangement 1 3 = 3 ∧
+      arrangement 1 4 = 4 ∧ arrangement 1 5 = 5 := by decide
+  have B := factor_mul_positive r (arrangement 1) N
+    (by rw [w3, w4, w5]; simp only [alpha, h5]; ring) hreg
+    (by
+      rw [w0, w1, w2, w3, w4, w5, terminatingFactor_of_lt r 1 (by decide)]
+      exact gamma_mul_three
+        (by simp only [alpha, h2]; ring)
+        (by simp only [beta, h2]; ring)
+        (by simp only [beta, h2, h5]; ring)) hfac
+  rw [w0, w1, w2, w4, w5] at B
+  rw [factor_zero_mul_positive N r h2 h5 hreg0 hfac0, B]
+  rw [clearedFiniteHG_sheppard_step N (Q := alpha r 1 4 5) (P := alpha r 2 4 5)
+      (R := beta r 4 0) (D := beta r 5 0)
+      (P' := alpha r 2 4 5) (Q' := alpha r 2 3 4)
+      (R' := beta r 4 0) (D' := beta r 4 1)
+      (rfl) (rfl)
+      (by simp only [alpha, beta, h2, h5]; ring)
+      (by simp only [alpha, beta, h2, h5]; ring),
+    clearedFiniteHG_swap_upper N (alpha r 2 4 5), clearedFiniteHG_swap_lower N _ (beta r 4 0),
+    clearedFiniteHG_sheppard_step N (Q := alpha r 2 3 4) (P := alpha r 2 4 5)
+      (R := beta r 4 1) (D := beta r 4 0)
+      (P' := alpha r 2 4 5) (Q' := alpha r 0 4 5)
+      (R' := beta r 4 1) (D' := beta r 5 1)
+      (rfl) (rfl)
+      (by simp only [alpha, beta, h2, h5]; ring)
+      (by simp only [alpha, beta, h2, h5]; ring),
+    clearedFiniteHG_swap_upper N (alpha r 0 4 5)]
+  rw [← mul_assoc, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_mul]
+
+/-- The terminating Whipple relation for the arrangement `2`. -/
+private theorem terminating_relation_two (N : ℕ) (r : Fin 6 → ℂ) (h2 : r 2 = N + 1 / 2 - r 0 - r 1)
+    (h5 : r 5 = -N - 1 / 2 - r 3 - r 4)
+    (hreg0 : LowerParametersRegular (lower r (arrangement 0)))
+    (hreg : LowerParametersRegular (lower r (arrangement 2)))
+    (hfac0 : terminatingFactor r 0 ≠ 0) (hfac : terminatingFactor r 2 ≠ 0) :
+    terminatingFactor r 0 * positive r (arrangement 0) =
+      terminatingFactor r 2 * positive r (arrangement 2) := by
+  obtain ⟨w0, w1, w2, w3, w4, w5⟩ : arrangement 2 0 = 2 ∧
+      arrangement 2 1 = 1 ∧ arrangement 2 2 = 0 ∧ arrangement 2 3 = 3 ∧
+      arrangement 2 4 = 4 ∧ arrangement 2 5 = 5 := by decide
+  have B := factor_mul_positive r (arrangement 2) N
+    (by rw [w3, w4, w5]; simp only [alpha, h5]; ring) hreg
+    (by
+      rw [w0, w1, w2, w3, w4, w5, terminatingFactor_of_lt r 2 (by decide)]
+      exact gamma_mul_three
+        (by simp only [alpha, h2]; ring)
+        (by simp only [beta, h2]; ring)
+        (by simp only [beta, h2, h5]; ring)) hfac
+  rw [w0, w1, w2, w4, w5] at B
+  rw [factor_zero_mul_positive N r h2 h5 hreg0 hfac0, B]
+  rw [clearedFiniteHG_swap_upper N (alpha r 1 4 5),
+    clearedFiniteHG_sheppard_step N (Q := alpha r 2 4 5) (P := alpha r 1 4 5)
+      (R := beta r 4 0) (D := beta r 5 0)
+      (P' := alpha r 1 4 5) (Q' := alpha r 1 3 4)
+      (R' := beta r 4 0) (D' := beta r 4 2)
+      (rfl) (rfl)
+      (by simp only [alpha, beta, h2, h5]; ring)
+      (by simp only [alpha, beta, h2, h5]; ring),
+    clearedFiniteHG_swap_upper N (alpha r 1 4 5), clearedFiniteHG_swap_lower N _ (beta r 4 0),
+    clearedFiniteHG_sheppard_step N (Q := alpha r 1 3 4) (P := alpha r 1 4 5)
+      (R := beta r 4 2) (D := beta r 4 0)
+      (P' := alpha r 1 4 5) (Q' := alpha r 0 4 5)
+      (R' := beta r 4 2) (D' := beta r 5 2)
+      (rfl) (rfl)
+      (by simp only [alpha, beta, h2, h5]; ring)
+      (by simp only [alpha, beta, h2, h5]; ring)]
+  rw [← mul_assoc, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_mul]
+
+/-- The terminating Whipple relation for the arrangement `3`. -/
+private theorem terminating_relation_three (N : ℕ) (r : Fin 6 → ℂ)
+    (h2 : r 2 = N + 1 / 2 - r 0 - r 1)
+    (h5 : r 5 = -N - 1 / 2 - r 3 - r 4)
+    (hreg0 : LowerParametersRegular (lower r (arrangement 0)))
+    (hreg : LowerParametersRegular (lower (-r) (arrangement 3)))
+    (hfac0 : terminatingFactor r 0 ≠ 0) (hfac : terminatingFactor r 3 ≠ 0) :
+    terminatingFactor r 0 * positive r (arrangement 0) =
+      terminatingFactor r 3 * ((-1 : ℂ) ^ N * negative r (arrangement 3)) := by
+  obtain ⟨w0, w1, w2, w3, w4, w5⟩ : arrangement 3 0 = 3 ∧
+      arrangement 3 1 = 4 ∧ arrangement 3 2 = 5 ∧ arrangement 3 3 = 0 ∧
+      arrangement 3 4 = 1 ∧ arrangement 3 5 = 2 := by decide
+  have B := factor_mul_positive (-r) (arrangement 3) N
+    (by rw [w3, w4, w5]; simp only [alpha, Pi.neg_apply, h2]; ring) hreg
+    (by
+      rw [w0, w1, w2, w3, w4, w5, terminatingFactor_of_ge r 3 (by decide)]
+      exact gamma_mul_three
+        (by simp only [alpha, Pi.neg_apply, h2, h5]; ring)
+        (by simp only [beta, Pi.neg_apply, h2]; ring)
+        (by simp only [beta, Pi.neg_apply, h2]; ring)) hfac
+  rw [w0, w1, w2, w4, w5] at B
+  rw [factor_zero_mul_positive N r h2 h5 hreg0 hfac0, negative_def, mul_left_comm, B]
+  rw [clearedFiniteHG_swap_upper N (alpha r 1 4 5),
+    clearedFiniteHG_sheppard_step N (Q := alpha r 2 4 5) (P := alpha r 1 4 5)
+      (R := beta r 4 0) (D := beta r 5 0)
+      (P' := alpha r 1 4 5) (Q' := alpha r 1 3 4)
+      (R' := beta r 4 0) (D' := beta r 4 2)
+      (rfl) (rfl)
+      (by simp only [alpha, beta, h2, h5]; ring)
+      (by simp only [alpha, beta, h2, h5]; ring),
+    clearedFiniteHG_swap_lower N _ (beta r 4 0),
+    clearedFiniteHG_sheppard_step N (Q := alpha r 1 4 5) (P := alpha r 1 3 4)
+      (R := beta r 4 2) (D := beta r 4 0)
+      (P' := alpha r 1 3 4) (Q' := alpha r 0 3 4)
+      (R' := beta r 4 2) (D' := beta r 3 2)
+      (rfl) (rfl)
+      (by simp only [alpha, beta, h2, h5]; ring)
+      (by simp only [alpha, beta, h2]; ring),
+    clearedFiniteHG_swap_lower N _ (beta r 4 2),
+    clearedFiniteHG_sheppard_step N (Q := alpha r 1 3 4) (P := alpha r 0 3 4)
+      (R := beta r 3 2) (D := beta r 4 2)
+      (P' := alpha (-r) 5 1 2) (Q' := alpha (-r) 4 1 2)
+      (R' := beta (-r) 2 3) (D' := beta (-r) 1 3)
+      (by simp only [alpha, Pi.neg_apply, h2, h5]; ring)
+      (by simp only [beta, Pi.neg_apply, h2]; ring)
+      (by simp only [alpha, beta, Pi.neg_apply, h2]; ring)
+      (by simp only [alpha, beta, Pi.neg_apply, h2]; ring),
+    clearedFiniteHG_swap_upper N (alpha (-r) 4 1 2), clearedFiniteHG_swap_lower N _ (beta (-r) 1 3)]
+  rw [← mul_assoc, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_mul]
+/-- The terminating Whipple relation for the arrangement `4`. -/
+private theorem terminating_relation_four (N : ℕ) (r : Fin 6 → ℂ) (h2 : r 2 = N + 1 / 2 - r 0 - r 1)
+    (h5 : r 5 = -N - 1 / 2 - r 3 - r 4)
+    (hreg0 : LowerParametersRegular (lower r (arrangement 0)))
+    (hreg : LowerParametersRegular (lower (-r) (arrangement 4)))
+    (hfac0 : terminatingFactor r 0 ≠ 0) (hfac : terminatingFactor r 4 ≠ 0) :
+    terminatingFactor r 0 * positive r (arrangement 0) =
+      terminatingFactor r 4 * ((-1 : ℂ) ^ N * negative r (arrangement 4)) := by
+  obtain ⟨w0, w1, w2, w3, w4, w5⟩ : arrangement 4 0 = 4 ∧
+      arrangement 4 1 = 3 ∧ arrangement 4 2 = 5 ∧ arrangement 4 3 = 1 ∧
+      arrangement 4 4 = 0 ∧ arrangement 4 5 = 2 := by decide
+  have B := factor_mul_positive (-r) (arrangement 4) N
+    (by rw [w3, w4, w5]; simp only [alpha, Pi.neg_apply, h2]; ring) hreg
+    (by
+      rw [w0, w1, w2, w3, w4, w5, terminatingFactor_of_ge r 4 (by decide)]
+      exact gamma_mul_three'
+        (by simp only [beta, Pi.neg_apply, h2]; ring)
+        (by simp only [alpha, Pi.neg_apply, h2, h5]; ring)
+        (by simp only [beta, Pi.neg_apply, h2]; ring)) hfac
+  rw [w0, w1, w2, w4, w5] at B
+  rw [factor_zero_mul_positive N r h2 h5 hreg0 hfac0, negative_def, mul_left_comm, B]
+  rw [clearedFiniteHG_swap_upper N (alpha r 1 4 5)]
+  exact clearedFiniteHG_sheppard_step N (Q := alpha r 2 4 5) (P := alpha r 1 4 5)
+      (R := beta r 4 0) (D := beta r 5 0)
+      (P' := alpha (-r) 3 0 2) (Q' := alpha (-r) 5 0 2)
+      (R' := beta (-r) 0 4) (D' := beta (-r) 2 4)
+      (by simp only [alpha, Pi.neg_apply, h2, h5]; ring) (by simp only [beta, Pi.neg_apply]; ring)
+      (by simp only [alpha, beta, Pi.neg_apply, h2, h5]; ring)
+      (by simp only [alpha, beta, Pi.neg_apply, h2, h5]; ring)
+/-- The terminating Whipple relation for the arrangement `5`. -/
+private theorem terminating_relation_five (N : ℕ) (r : Fin 6 → ℂ) (h2 : r 2 = N + 1 / 2 - r 0 - r 1)
+    (h5 : r 5 = -N - 1 / 2 - r 3 - r 4)
+    (hreg0 : LowerParametersRegular (lower r (arrangement 0)))
+    (hreg : LowerParametersRegular (lower (-r) (arrangement 5)))
+    (hfac0 : terminatingFactor r 0 ≠ 0) (hfac : terminatingFactor r 5 ≠ 0) :
+    terminatingFactor r 0 * positive r (arrangement 0) =
+      terminatingFactor r 5 * ((-1 : ℂ) ^ N * negative r (arrangement 5)) := by
+  obtain ⟨w0, w1, w2, w3, w4, w5⟩ : arrangement 5 0 = 5 ∧
+      arrangement 5 1 = 3 ∧ arrangement 5 2 = 4 ∧ arrangement 5 3 = 1 ∧
+      arrangement 5 4 = 2 ∧ arrangement 5 5 = 0 := by decide
+  have B := factor_mul_positive (-r) (arrangement 5) N
+    (by rw [w3, w4, w5]; simp only [alpha, Pi.neg_apply, h2]; ring) hreg
+    (by
+      rw [w0, w1, w2, w3, w4, w5, terminatingFactor_of_ge r 5 (by decide)]
+      exact gamma_mul_three''
+        (by simp only [beta, Pi.neg_apply, h2, h5]; ring)
+        (by simp only [alpha, Pi.neg_apply, h2, h5]; ring)
+        (by simp only [beta, Pi.neg_apply, h2, h5]; ring)) hfac
+  rw [w0, w1, w2, w4, w5] at B
+  rw [factor_zero_mul_positive N r h2 h5 hreg0 hfac0, negative_def, mul_left_comm, B]
+  rw [clearedFiniteHG_swap_upper N (alpha r 1 4 5), clearedFiniteHG_swap_lower N _ (beta r 4 0),
+    clearedFiniteHG_swap_lower N _ (beta (-r) 2 5)]
+  exact clearedFiniteHG_sheppard_step N (Q := alpha r 2 4 5) (P := alpha r 1 4 5)
+      (R := beta r 5 0) (D := beta r 4 0)
+      (P' := alpha (-r) 3 2 0) (Q' := alpha (-r) 4 2 0)
+      (R' := beta (-r) 0 5) (D' := beta (-r) 2 5)
+      (by simp only [alpha, Pi.neg_apply, h2, h5]; ring)
+      (by simp only [beta, Pi.neg_apply, h5]; ring)
+      (by simp only [alpha, beta, Pi.neg_apply, h2, h5]; ring)
+      (by simp only [alpha, beta, Pi.neg_apply, h2, h5]; ring)
+
 /-- The six normalized terminating Whipple functions agree with the prescribed sign,
 Rao–Lakshminarayanan (4.36)–(4.56), RL-4.06. This states the regular Gamma-factor
 locus; its exceptional finite extension is the denominator-cleared polynomial invariant. -/
@@ -246,7 +557,19 @@ theorem terminating_relations (N : ℕ) (r : Fin 6 → ℂ) (hr : ∑ i, r i = 0
       terminatingFactor r l *
         (if l.val < 3 then positive r (arrangement l)
           else (-1 : ℂ) ^ N * negative r (arrangement l)) := by
-  sorry
+  have hs : ∑ i, r i = 0 := hr
+  rw [Fin.sum_univ_six] at hs
+  have hN' : 1 / 2 + r 3 + r 4 + r 5 = -N := hN
+  have h2 : r 2 = N + 1 / 2 - r 0 - r 1 := by linear_combination hs - hN'
+  have h5 : r 5 = -N - 1 / 2 - r 3 - r 4 := by linear_combination hN'
+  have hreg0 : LowerParametersRegular (lower r (arrangement 0)) := hreg 0
+  fin_cases l
+  · rfl
+  · exact terminating_relation_one N r h2 h5 hreg0 (hreg 1) (hfac 0) (hfac 1)
+  · exact terminating_relation_two N r h2 h5 hreg0 (hreg 2) (hfac 0) (hfac 2)
+  · exact terminating_relation_three N r h2 h5 hreg0 (hreg 3) (hfac 0) (hfac 3)
+  · exact terminating_relation_four N r h2 h5 hreg0 (hreg 4) (hfac 0) (hfac 4)
+  · exact terminating_relation_five N r h2 h5 hreg0 (hreg 5) (hfac 0) (hfac 5)
 
 open DLMF.Hypergeometric.TransformationGroups
 

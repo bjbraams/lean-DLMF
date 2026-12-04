@@ -478,6 +478,249 @@ theorem generalizedHypergeometric_dougall_bilateral (a b c d : ℂ) (ha : ∀ k 
   rw [hπ, ← Complex.Gamma_mul_Gamma_one_sub a, ← Complex.Gamma_mul_Gamma_one_sub b]
   field_simp
 
+/-- `Γ(x + m) / Γ(x) = (x)_m` whenever `x + m` is not a pole, including the poles of `Γ(x)`. -/
+private theorem Gamma_add_nat_div_Gamma {x : ℂ} {m : ℕ} (hx : ∀ j : ℕ, x + m ≠ -j) :
+    Gamma (x + m) / Gamma x = pochhammer x m := by
+  have h : pochhammer x m * (Gamma (x + m))⁻¹ = (Gamma x)⁻¹ := by
+    clear hx
+    induction m with
+    | zero => simp [pochhammer_zero]
+    | succ r ih =>
+      have h := Complex.one_div_Gamma_eq_self_mul_one_div_Gamma_add_one (x + r)
+      rw [pochhammer_succ, Nat.cast_succ, ← add_assoc, mul_assoc, ← h, ih]
+  have hG := Complex.Gamma_ne_zero hx
+  rw [div_eq_mul_inv, ← h]
+  field_simp
+
+/-- A shift of a regular parameter by a natural number is regular. -/
+private theorem add_nat_ne_neg_nat {x : ℂ} (hx : ∀ j : ℕ, x ≠ -j) (m : ℕ) :
+    ∀ j : ℕ, x + m ≠ -j := fun j h => hx (j + m) (by push_cast; linear_combination h)
+
+/-- Whipple's transformation (16.4.15) when the third free upper parameter is `-m`. -/
+private theorem whipple_general_of_neg_nat (m : ℕ) (a b c d e : ℂ)
+    (hb : LowerParametersRegular {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1,
+      a - -(m : ℂ) + 1, d + e + -(m : ℂ) - a})
+    (hnum : LowerParametersRegular {a - d - e - -(m : ℂ) + 1}) :
+    generalizedHypergeometric {a, a / 2 + 1, b, c, d, e, -(m : ℂ)}
+      {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1, a - -(m : ℂ) + 1} 1 =
+      Gamma (a - d + 1) * Gamma (a - e + 1) * Gamma (a - -(m : ℂ) + 1) *
+      Gamma (a - d - e - -(m : ℂ) + 1) /
+      (Gamma (a + 1) * Gamma (a - d - e + 1) *
+        Gamma (a - d - -(m : ℂ) + 1) * Gamma (a - e - -(m : ℂ) + 1)) *
+      generalizedHypergeometric {a - b - c + 1, d, e, -(m : ℂ)}
+          {a - b + 1, a - c + 1, d + e + -(m : ℂ) - a} 1 := by
+  have hreg7 : LowerParametersRegular
+      {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1, a - -(m : ℂ) + 1} := fun x hx =>
+    hb x (by
+      simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hx ⊢
+      tauto)
+  have hreg3 : LowerParametersRegular {a - b + 1, a - c + 1, d + e + -(m : ℂ) - a} :=
+    fun x hx => hb x (by
+      simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hx ⊢
+      tauto)
+  rw [generalizedHypergeometric_eq_finite hreg7 (m := m) (by simp) 1,
+    generalizedHypergeometric_eq_finite hreg3 (m := m) (by simp) 1]
+  have hA : ∀ j : ℕ, a + m + 1 ≠ -j := by
+    have := hb (a - -(m : ℂ) + 1) (by simp)
+    intro j hj; exact this j (by linear_combination hj)
+  have hY : ∀ j : ℕ, d + e - a - m ≠ -j := by
+    have := hb (d + e + -(m : ℂ) - a) (by simp)
+    intro j hj; exact this j (by linear_combination hj)
+  have hW := whipple_7F6 (a := a) (b := b) (c := c) (d := d) (e := e) m (by
+    intro z hz
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hz
+    rcases hz with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact hb _ (by simp)
+    · exact hb _ (by simp)
+    · exact hb _ (by simp)
+    · exact hb _ (by simp)
+    · exact hb _ (by simp)
+    · exact hA
+    · exact hY)
+  have hd := hb (a - d + 1) (by simp)
+  have he := hb (a - e + 1) (by simp)
+  have hG : Gamma (a - d + 1) * Gamma (a - e + 1) * Gamma (a - -(m : ℂ) + 1) *
+      Gamma (a - d - e - -(m : ℂ) + 1) /
+      (Gamma (a + 1) * Gamma (a - d - e + 1) *
+        Gamma (a - d - -(m : ℂ) + 1) * Gamma (a - e - -(m : ℂ) + 1)) =
+      pochhammer (a + 1) m * pochhammer (a - d - e + 1) m /
+        (pochhammer (a - d + 1) m * pochhammer (a - e + 1) m) := by
+    rw [show a - -(m : ℂ) + 1 = a + 1 + m by ring,
+      show a - d - e - -(m : ℂ) + 1 = a - d - e + 1 + m by ring,
+      show a - d - -(m : ℂ) + 1 = a - d + 1 + m by ring,
+      show a - e - -(m : ℂ) + 1 = a - e + 1 + m by ring,
+      ← Gamma_add_nat_div_Gamma (x := a + 1) (fun j hj => hA j (by linear_combination hj)),
+      ← Gamma_add_nat_div_Gamma (x := a - d - e + 1) (fun j hj =>
+        hnum (a - d - e - -(m : ℂ) + 1) (by simp) j (by linear_combination hj)),
+      ← Gamma_add_nat_div_Gamma (add_nat_ne_neg_nat hd m),
+      ← Gamma_add_nat_div_Gamma (add_nat_ne_neg_nat he m)]
+    have h1 := Complex.Gamma_ne_zero hd
+    have h2 := Complex.Gamma_ne_zero he
+    field_simp
+  rw [hG]
+  unfold generalizedHypergeometricTruncated
+  convert hW using 2
+  · simp only [generalizedHypergeometricCoeff, pochhammerProduct, Multiset.insert_eq_cons,
+      Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton,
+      one_pow, mul_one]
+    rw [show a - -(m : ℂ) + 1 = a + m + 1 by ring]
+    ring
+  · refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [generalizedHypergeometricCoeff, pochhammerProduct, Multiset.insert_eq_cons,
+      Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton,
+      one_pow, mul_one]
+    rw [show d + e + -(m : ℂ) - a = d + e - a - m by ring]
+    ring
+/-- `(-1)^(k - j) = (-1)^k (-1)^j` for `j ≤ k`. -/
+private theorem neg_one_pow_sub_eq {k j : ℕ} (hj : j ≤ k) :
+    (-1 : ℂ) ^ (k - j) = (-1) ^ k * (-1) ^ j := by
+  obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hj
+  rw [Nat.add_sub_cancel_left, pow_add,
+    show (-1 : ℂ) ^ j * (-1) ^ i * (-1) ^ j = (-1) ^ i * ((-1) * (-1)) ^ j by rw [mul_pow]; ring]
+  norm_num
+
+/-- `(-k)_(k-j) / (k-j)! = (-1)^k (-k)_j / j!` for `j ≤ k`. -/
+private theorem pochhammer_neg_nat_div_factorial_reflect {k j : ℕ} (hj : j ≤ k) :
+    pochhammer (-(k : ℂ)) (k - j) / ((k - j).factorial : ℂ) =
+      (-1) ^ k * (pochhammer (-(k : ℂ)) j / (j.factorial : ℂ)) := by
+  have e1 : (((k - j).factorial : ℕ) : ℂ) * (k.descFactorial j : ℕ) = k.factorial := by
+    exact_mod_cast Nat.factorial_mul_descFactorial hj
+  have e2 : ((j.factorial : ℕ) : ℂ) * (k.descFactorial (k - j) : ℕ) = k.factorial := by
+    have h := Nat.factorial_mul_descFactorial (Nat.sub_le k j)
+    rw [Nat.sub_sub_self hj] at h
+    exact_mod_cast h
+  have f1 : ((k - j).factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+  have f2 : (j.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+  rw [pochhammer_neg_coe_nat, pochhammer_neg_coe_nat, mul_div_assoc', div_eq_div_iff f1 f2,
+    neg_one_pow_sub_eq hj]
+  linear_combination (-1 : ℂ) ^ k * (-1) ^ j * (e2 - e1)
+
+/-- The well-poised ratio `(u)_j / (1 - k - u)_j` under `j ↦ k - j`. -/
+private theorem pochhammer_ratio_reflect {k j : ℕ} (hj : j ≤ k) (u : ℂ)
+    (hu : ∀ n : ℕ, -(k : ℂ) - u + 1 ≠ -n) :
+    pochhammer u (k - j) / pochhammer (-(k : ℂ) - u + 1) (k - j) =
+      (-1) ^ k * (pochhammer u j / pochhammer (-(k : ℂ) - u + 1) j) := by
+  have p1 := pochhammer_ne_zero_of_not_neg_nat hu (k - j)
+  have p2 := pochhammer_ne_zero_of_not_neg_nat hu j
+  have h1 := pochhammer_one_sub_sub_mul (x := u) (m := k) hj
+  have h2 := pochhammer_one_sub_sub_mul (x := u) (m := k) (Nat.sub_le k j)
+  rw [Nat.sub_sub_self hj] at h2
+  rw [show 1 - u - (k : ℂ) = -(k : ℂ) - u + 1 by ring] at h1 h2
+  rw [neg_one_pow_sub_eq hj] at h1
+  have hk2 : (-1 : ℂ) ^ k * (-1) ^ k = 1 := by rw [← mul_pow]; norm_num
+  rw [mul_div_assoc', div_eq_div_iff p1 p2]
+  linear_combination h2 - (-1) ^ k * h1 - (-1) ^ j * pochhammer u k * hk2
+
+/-- `(x + 1)_j / (x)_j = (x + j) / x`. -/
+private theorem pochhammer_add_one_div {x : ℂ} (hx : x ≠ 0) (hx' : ∀ n : ℕ, x ≠ -n) (j : ℕ) :
+    pochhammer (x + 1) j / pochhammer x j = (x + j) / x := by
+  have p := pochhammer_ne_zero_of_not_neg_nat hx' j
+  have h1 := pochhammer_succ x j
+  have h2 := pochhammer_succ_left x j
+  rw [div_eq_div_iff p hx]
+  linear_combination h1 - h2
+
+/-- A terminating very-well-poised `₇F₆(1)` with `a = -k`, `k ≥ 1`, vanishes: its terms are
+antisymmetric under `j ↦ k - j`. -/
+private theorem veryWellPoised_sevenFSix_neg_nat (k : ℕ) (hk : k ≠ 0) (a b c d e f : ℂ)
+    (ha : a = -k)
+    (hb : LowerParametersRegular {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1, a - f + 1}) :
+    generalizedHypergeometric {a, a / 2 + 1, b, c, d, e, f}
+      {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1, a - f + 1} 1 = 0 := by
+  rw [generalizedHypergeometric_eq_finite hb (m := k) (by simp [ha]) 1]
+  subst ha
+  have hr (u : ℂ) (hu : -(k : ℂ) - u + 1 ∈ ({-(k : ℂ) / 2, -(k : ℂ) - b + 1, -(k : ℂ) - c + 1,
+      -(k : ℂ) - d + 1, -(k : ℂ) - e + 1, -(k : ℂ) - f + 1} : Multiset ℂ)) (j : ℕ) (hj : j ≤ k) :=
+    pochhammer_ratio_reflect hj u (hb _ hu)
+  have hx : -(k : ℂ) / 2 ≠ 0 := by simpa using hk
+  have hx' := hb (-(k : ℂ) / 2) (by simp)
+  let r (u : ℂ) (j : ℕ) := pochhammer u j / pochhammer (-(k : ℂ) - u + 1) j
+  let F (j : ℕ) := pochhammer (-(k : ℂ)) j / (j.factorial : ℂ) *
+    ((-(k : ℂ) / 2 + j) / (-(k : ℂ) / 2)) * r b j * r c j * r d j * r e j * r f j
+  have hF (j : ℕ) : generalizedHypergeometricCoeff {-(k : ℂ), -(k : ℂ) / 2 + 1, b, c, d, e, f}
+      {-(k : ℂ) / 2, -(k : ℂ) - b + 1, -(k : ℂ) - c + 1, -(k : ℂ) - d + 1, -(k : ℂ) - e + 1,
+        -(k : ℂ) - f + 1} j * 1 ^ j = F j := by
+    simp only [F, r, ← pochhammer_add_one_div hx hx' j, generalizedHypergeometricCoeff,
+      pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
+      Multiset.prod_cons, Multiset.prod_singleton, one_pow, mul_one]
+    ring
+  have h6 : ((-1 : ℂ) ^ k) ^ 6 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
+  have hrefl (j : ℕ) (hj : j ≤ k) : F (k - j) = -F j := by
+    simp only [F, r]
+    rw [pochhammer_neg_nat_div_factorial_reflect hj, hr b (by simp) j hj, hr c (by simp) j hj,
+      hr d (by simp) j hj, hr e (by simp) j hj, hr f (by simp) j hj, Nat.cast_sub hj]
+    linear_combination (-(pochhammer (-(k : ℂ)) j / (j.factorial : ℂ) *
+      ((-(k : ℂ) / 2 + j) / (-(k : ℂ) / 2)) * r b j * r c j * r d j * r e j * r f j)) * h6
+  unfold generalizedHypergeometricTruncated
+  simp only [hF]
+  have hS := Finset.sum_range_reflect F (k + 1)
+  have hS' : ∑ j ∈ range (k + 1), F (k + 1 - 1 - j) = -∑ j ∈ range (k + 1), F j := by
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [Nat.add_sub_cancel, hrefl j (by simpa [Nat.lt_succ_iff] using hj)]
+  linear_combination (hS' - hS) / 2
+
+/-- Whipple's transformation (16.4.15) when one of `d, e, f` is a nonpositive integer. -/
+private theorem whipple_general_of_def (a b c d e f : ℂ)
+    (hb : LowerParametersRegular {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1,
+      a - f + 1, d + e + f - a})
+    (hnum : LowerParametersRegular {a - d - e - f + 1})
+    (hdef : ∃ m : ℕ, d = -m ∨ e = -m ∨ f = -m) :
+    generalizedHypergeometric {a, a / 2 + 1, b, c, d, e, f}
+      {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1, a - f + 1} 1 =
+      Gamma (a - d + 1) * Gamma (a - e + 1) * Gamma (a - f + 1) *
+      Gamma (a - d - e - f + 1) /
+      (Gamma (a + 1) * Gamma (a - d - e + 1) *
+        Gamma (a - d - f + 1) * Gamma (a - e - f + 1)) *
+      generalizedHypergeometric {a - b - c + 1, d, e, f}
+          {a - b + 1, a - c + 1, d + e + f - a} 1 := by
+  obtain ⟨m, rfl | rfl | rfl⟩ := hdef
+  · rw [show -(m : ℂ) + e + f - a = e + f + -(m : ℂ) - a by ring] at hb
+    have h := whipple_general_of_neg_nat m a b c e f (fun x hx => hb x (by
+      simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hx ⊢
+      tauto)) (by
+        rw [show a - e - f - -(m : ℂ) + 1 = a - -(m : ℂ) - e - f + 1 by ring]; exact hnum)
+    have hU : ({a, a / 2 + 1, b, c, -(m : ℂ), e, f} : Multiset ℂ) =
+        {a, a / 2 + 1, b, c, e, f, -(m : ℂ)} := by
+      ext x; simp only [Multiset.insert_eq_cons, Multiset.count_cons, Multiset.count_singleton]
+      ring
+    have hL : ({a / 2, a - b + 1, a - c + 1, a - -(m : ℂ) + 1, a - e + 1, a - f + 1} :
+        Multiset ℂ) = {a / 2, a - b + 1, a - c + 1, a - e + 1, a - f + 1, a - -(m : ℂ) + 1} := by
+      ext x; simp only [Multiset.insert_eq_cons, Multiset.count_cons, Multiset.count_singleton]
+      ring
+    have hU4 : ({a - b - c + 1, -(m : ℂ), e, f} : Multiset ℂ) =
+        {a - b - c + 1, e, f, -(m : ℂ)} := by
+      ext x; simp only [Multiset.insert_eq_cons, Multiset.count_cons, Multiset.count_singleton]
+      ring
+    rw [hU, hL, hU4, h, show a - -(m : ℂ) - e - f + 1 = a - e - f - -(m : ℂ) + 1 by ring,
+      show a - -(m : ℂ) - e + 1 = a - e - -(m : ℂ) + 1 by ring,
+      show a - -(m : ℂ) - f + 1 = a - f - -(m : ℂ) + 1 by ring,
+      show -(m : ℂ) + e + f - a = e + f + -(m : ℂ) - a by ring]
+    ring
+  · rw [show d + -(m : ℂ) + f - a = d + f + -(m : ℂ) - a by ring] at hb
+    have h := whipple_general_of_neg_nat m a b c d f (fun x hx => hb x (by
+      simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hx ⊢
+      tauto)) (by
+        rw [show a - d - f - -(m : ℂ) + 1 = a - d - -(m : ℂ) - f + 1 by ring]; exact hnum)
+    have hU : ({a, a / 2 + 1, b, c, d, -(m : ℂ), f} : Multiset ℂ) =
+        {a, a / 2 + 1, b, c, d, f, -(m : ℂ)} := by
+      ext x; simp only [Multiset.insert_eq_cons, Multiset.count_cons, Multiset.count_singleton]
+      ring
+    have hL : ({a / 2, a - b + 1, a - c + 1, a - d + 1, a - -(m : ℂ) + 1, a - f + 1} :
+        Multiset ℂ) = {a / 2, a - b + 1, a - c + 1, a - d + 1, a - f + 1, a - -(m : ℂ) + 1} := by
+      ext x; simp only [Multiset.insert_eq_cons, Multiset.count_cons, Multiset.count_singleton]
+      ring
+    have hU4 : ({a - b - c + 1, d, -(m : ℂ), f} : Multiset ℂ) =
+        {a - b - c + 1, d, f, -(m : ℂ)} := by
+      ext x; simp only [Multiset.insert_eq_cons, Multiset.count_cons, Multiset.count_singleton]
+      ring
+    rw [hU, hL, hU4, h, show a - d - -(m : ℂ) - f + 1 = a - d - f - -(m : ℂ) + 1 by ring,
+      show a - -(m : ℂ) - f + 1 = a - f - -(m : ℂ) + 1 by ring,
+      show d + -(m : ℂ) + f - a = d + f + -(m : ℂ) - a by ring]
+    ring
+  · exact whipple_general_of_neg_nat m a b c d e hb hnum
+
+
 /-- Whipple transformation wherever the printed Gamma numerator is defined, including
 all terminating upper choices. Removable Gamma-pole cases with d,e,f terminating
 are covered by the proved finite Pochhammer form `whipple_7F6` and symmetry. -/
@@ -497,7 +740,41 @@ theorem generalizedHypergeometric_whipple_general (a b c d e f : ℂ)
         Gamma (a - d - f + 1) * Gamma (a - e - f + 1)) *
       generalizedHypergeometric {a - b - c + 1, d, e, f}
           {a - b + 1, a - c + 1, d + e + f - a} 1 := by
-  sorry
+  by_cases hdef : ∃ m : ℕ, d = -m ∨ e = -m ∨ f = -m
+  · exact whipple_general_of_def a b c d e f hb hnum hdef
+  obtain ⟨x, hx, n, rfl⟩ := hterm
+  simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hx
+  have hn : a - b - c + 1 = -n := by
+    rcases hx with hx | hx | hx | hx
+    · exact hx.symm
+    · exact (hdef ⟨n, Or.inl hx.symm⟩).elim
+    · exact (hdef ⟨n, Or.inr (Or.inl hx.symm)⟩).elim
+    · exact (hdef ⟨n, Or.inr (Or.inr hx.symm)⟩).elim
+  rcases hconv with hconv | ⟨y, hy, k, rfl⟩
+  · have hreg3 : LowerParametersRegular {a - b + 1, a - c + 1, d + e + f - a} := fun x hx =>
+      hb x (by
+        simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hx ⊢
+        tauto)
+    rw [generalizedHypergeometric_whipple_nonterminating_left n a b c d e f hn hb hconv,
+      generalizedHypergeometric_eq_finite hreg3 (m := n) (by simp [hn]) 1]
+  simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hy
+  rcases hy with hy | hy | hy | hy | hy | hy
+  · have hk : k ≠ 0 := by
+      rintro rfl
+      exact hb (a / 2) (by simp) 0 (by rw [← hy]; simp)
+    have hG : Gamma (a + 1) = 0 := by
+      obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
+      rw [← hy, show -((k' + 1 : ℕ) : ℂ) + 1 = -k' by push_cast; ring]
+      exact Complex.Gamma_neg_nat_eq_zero k'
+    rw [veryWellPoised_sevenFSix_neg_nat k hk a b c d e f hy.symm (fun x hx => hb x (by
+      simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hx ⊢
+      tauto)), hG]
+    simp
+  · exact (hb (a - c + 1) (by simp) (n + k) (by push_cast; linear_combination hn - hy)).elim
+  · exact (hb (a - b + 1) (by simp) (n + k) (by push_cast; linear_combination hn - hy)).elim
+  · exact (hdef ⟨k, Or.inl hy.symm⟩).elim
+  · exact (hdef ⟨k, Or.inr (Or.inl hy.symm)⟩).elim
+  · exact (hdef ⟨k, Or.inr (Or.inr hy.symm)⟩).elim
 
 /-- The Thomae expression supplies parameter continuation beyond the original unit
 series region; at Gamma poles its totalized value is not an assigned finite limit. -/
