@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The first two weighted moments of a finite coefficient family
@@ -49,7 +51,17 @@ nonzero difference of the two marked points. -/
 theorem weightedMomentPair_surjective {ι K : Type*} [Fintype ι] [Field K]
     (a : ι → K) {i j : ι} (hij : a i ≠ a j) :
     Function.Surjective (weightedMomentPair a) := by
-  sorry
+  classical
+  rintro ⟨u, v⟩
+  have hd : a j - a i ≠ 0 := sub_ne_zero.mpr (Ne.symm hij)
+  set β := (v - u * a i) / (a j - a i)
+  refine ⟨Pi.single i (u - β) + Pi.single j β, ?_⟩
+  simp only [weightedMomentPair_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib,
+    Finset.mem_univ, ite_true, Pi.single_apply, mul_ite, mul_zero,
+    Finset.sum_ite_eq']
+  refine Prod.ext (by simp) ?_
+  have hβ : β * (a j - a i) = v - u * a i := div_mul_cancel₀ _ hd
+  linear_combination hβ
 
 /-- The space of homogeneous residue corrections has exactly `card iota - 2`
 parameters when two marked points differ. Kristensson, Chapter 3, §§3.1–3.3;
@@ -57,7 +69,10 @@ the one-accessory-parameter Heun case is Chapter 4, §4.4. -/
 theorem finrank_ker_weightedMomentPair {ι K : Type*} [Fintype ι] [Field K]
     (a : ι → K) {i j : ι} (hij : a i ≠ a j) :
     Module.finrank K (weightedMomentPair a).ker = Fintype.card ι - 2 := by
-  sorry
+  have h := LinearMap.finrank_range_add_finrank_ker (weightedMomentPair a)
+  rw [LinearMap.range_eq_top.mpr (weightedMomentPair_surjective a hij), finrank_top,
+    Module.finrank_prod, Module.finrank_self, Module.finrank_fintype_fun_eq_card] at h
+  omega
 
 /-- Every prescribed pair of moments is attained once two weights differ. -/
 theorem exists_weightedMomentPair_eq {ι K : Type*} [Fintype ι] [Field K]

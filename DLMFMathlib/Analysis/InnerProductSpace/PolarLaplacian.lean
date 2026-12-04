@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
+import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
 /-!
 # Polar coordinates and orthogonal covariance of the Laplacian
@@ -44,7 +45,7 @@ Andrews–Askey–Roy, *Special Functions*, §9.4, pp. 451–453.
 The codomain may be any real normed space. -/
 theorem laplacian_comp_linearIsometryEquiv (U : E ≃ₗᵢ[ℝ] E)
     {f : E → F} {x : E} (hf : ContDiffAt ℝ 2 f (U x)) :
-    (Δ (fun y => f (U y))) x = (Δ f) (U x) := by
-  sorry
+    (Δ (fun y => f (U y))) x = (Δ f) (U x) :=
+  congrFun (TauCeti.laplacian_comp_linearIsometryEquiv_right U f) x
 
 end InnerProductSpace

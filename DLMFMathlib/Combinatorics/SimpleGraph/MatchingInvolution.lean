@@ -54,6 +54,32 @@ theorem toggleFirstInternalEdge_preserves_matching_and_negates_sign
     toggleFirstInternalEdge G M P ∈ matchingEdgeFinsets G ∧
       toggleFirstInternalEdge G M P ⊆ P ∧ toggleFirstInternalEdge G M P ≠ M ∧
       (-1 : ℤ) ^ (toggleFirstInternalEdge G M P).card = -((-1 : ℤ) ^ M.card) := by
-  sorry
+  rw [toggleFirstInternalEdge_def, dite_eq_left hinternal]
+  set e := (P ∩ G.edgeFinset).min' hinternal
+  have he : e ∈ P ∩ G.edgeFinset := min'_mem _ _
+  rw [mem_inter] at he
+  rw [mem_matchingEdgeFinsets_iff] at hM hP ⊢
+  by_cases heM : e ∈ M
+  · have hT : M ∆ {e} = M.erase e := by
+      ext f; by_cases hf : f = e <;> simp [mem_symmDiff, hf, heM]
+    rw [hT]
+    refine ⟨⟨(erase_subset _ _).trans hM.1, hM.2.mono (by simp)⟩,
+      (erase_subset _ _).trans hsubset, fun h => ?_, ?_⟩
+    · exact notMem_erase e M (h.symm ▸ heM)
+    · rw [← Finset.card_erase_add_one heM, pow_succ]
+      ring
+  · have hT : M ∆ {e} = insert e M := by
+      ext f; by_cases hf : f = e <;> simp [mem_symmDiff, hf, heM]
+    rw [hT]
+    refine ⟨⟨insert_subset he.2 hM.1, ?_⟩, insert_subset he.1 hsubset, fun h => ?_, ?_⟩
+    · rw [coe_insert]
+      refine hP.2.mono ?_
+      intro f hf
+      rcases hf with rfl | hf
+      · exact he.1
+      · exact hsubset hf
+    · exact heM (h ▸ mem_insert_self e M)
+    · rw [card_insert_of_notMem heM, pow_succ]
+      ring
 
 end SimpleGraph
