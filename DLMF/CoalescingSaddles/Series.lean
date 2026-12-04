@@ -17,6 +17,10 @@ import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import DLMF.Airy.Basic.Properties
+import DLMF.Airy.IntegralRepresentations.Oscillatory
+import Mathlib.Analysis.Calculus.Deriv.Star
+import DLMF.CoalescingSaddles.CanonicalIntegrals.ContourRotation
+import DLMF.CoalescingSaddles.DifferentialEquations.UmbilicWeightedIntegrals
 
 /-!
 # Convergent series for the canonical integrals
@@ -283,7 +287,6 @@ private lemma summable_norm_cuspoidSeriesCoeff_mul_pow (K : ℕ) (x : Fin K → 
     have h1 := norm_cuspoidSeriesCoeff_le K x n hR
     have h2 : ρ ^ n ≤ (2 * ρ + 1) ^ n * (1 / 2) ^ n := by
       rw [← mul_pow]; exact pow_le_pow_left₀ hρ (by linarith) n
-    have hpos : 0 < (2 * ρ + 1) ^ n := pow_pos hR n
     calc ‖cuspoidSeriesCoeff K x n‖ * ρ ^ n ≤ (M / (2 * ρ + 1) ^ n) * ((2 * ρ + 1) ^ n *
           (1 / 2) ^ n) := mul_le_mul h1 h2 (pow_nonneg hρ n) (by positivity)
       _ = M * (1 / 2) ^ n := by field_simp
@@ -408,7 +411,7 @@ private lemma cuspoidMoment_zero_eq (K n : ℕ) :
     cuspoidMoment K 0 n = (exp ((cuspoidAngle K : ℂ) * I) ^ (n + 1) +
       (-1) ^ n * cuspoidContourDir K (-1) ^ (n + 1)) *
         ((1 / ((K : ℝ) + 2) * Real.Gamma ((n + 1) / ((K : ℝ) + 2)) : ℝ) : ℂ) := by
-  set G : ℂ := ((1 / ((K : ℝ) + 2) * Real.Gamma ((n + 1) / ((K : ℝ) + 2)) : ℝ) : ℂ) with hG
+  set G : ℂ := ((1 / ((K : ℝ) + 2) * Real.Gamma ((n + 1) / ((K : ℝ) + 2)) : ℝ) : ℂ)
   have hf : ∀ r : ℝ, cuspoidContourDir K r * cuspoidContour K r ^ n *
       exp (I * cuspoidPotential K (cuspoidContour K r) 0) =
       cuspoidContourDir K r ^ (n + 1) * (r : ℂ) ^ n *
@@ -756,6 +759,538 @@ theorem hasSum_hyperbolicUmbilicIntegral (x y z : ℝ) :
   field_simp
   ring
 
+/-! ### Helpers for 36.8.4: termwise integration over the elliptic umbilic cycle
+
+On a quadrant `ρ_j × ρ_k` of the cycle defining `Ψ^{(E)}`, expanding `exp(izab)` and integrating
+termwise gives products of ray moments `M_j(n, c) = ∫₀^∞ ρ_j (rρ_j)ⁿ exp(i((rρ_j)³ + c rρ_j)/2) dr`
+(`hasSum_ellipticUmbilicQuadrant`). Differentiating under the integral sign,
+`∂_c M_j(n, c) = (i/2) M_j(n + 1, c)`, so the Airy combinations `M₁ - M₀` and `M₀ + M₁ - 2M₂` of
+36.2.20 (`ellipticUmbilicRayMoment_zero_comb`) give `Ai^{(n)}` and `Bi^{(n)}` in the form
+`cₙ F + dₙ F'` of 36.8.6 (`eq_umbilicSeries_comb_of_hasDerivAt`). -/
+
+section EllipticUmbilicSeries
+open MeasureTheory Set Filter
+open scoped Nat
+
+
+/-- A ray integral of the elliptic umbilic integrand at `z = 0` as an Airy ray integral:
+for `d = i e^{iθ}` and `β³ = 3/2`, `∫₀^∞ d exp(i((rd)³ + c rd)/2) dr = (i/β) P_θ(c/(2β))`. -/
+private lemma integral_ellipticUmbilic_ray_eq_rayIntegral (θ : ℝ) {d : ℂ} (hd : d = I * exp (θ * I))
+    (c : ℂ) {β : ℝ} (hβ : 0 < β)
+    (hβ3 : (β : ℂ) ^ 3 = 3 / 2) :
+    ∫ r in Ioi (0 : ℝ), d * exp (I * (((r : ℂ) * d) ^ 3 / 2 + c / 2 * ((r : ℂ) * d))) =
+      I * (β⁻¹ : ℝ) * DLMF.Airy.rayIntegral
+        (fun t => exp (t ^ 3 / 3 - c / (2 * β) * t)) θ 0 := by
+  have hβ0 : (β : ℂ) ≠ 0 := ofReal_ne_zero.mpr hβ.ne'
+  set g : ℝ → ℂ := fun ρ : ℝ => exp (θ * I) *
+    (fun t => exp (t ^ 3 / 3 - c / (2 * β) * t)) ((ρ : ℂ) * exp (θ * I)) with hg
+  have h1 : ∀ r ∈ Ioi (0 : ℝ), d * exp (I * (((r : ℂ) * d) ^ 3 / 2 + c / 2 * ((r : ℂ) * d))) =
+      I * g (β * r) := by
+    intro r _
+    simp only [hg, hd]
+    push_cast
+    set e := exp (θ * I)
+    have : I * ((r * (I * e)) ^ 3 / 2 + c / 2 * (r * (I * e))) =
+        ((β : ℂ) * r * e) ^ 3 / 3 - c / (2 * β) * ((β : ℂ) * r * e) := by
+      have hc : c / (2 * β) * ((β : ℂ) * r * e) = c / 2 * (r * e) := by field_simp
+      rw [hc]
+      linear_combination ((r : ℂ) ^ 3 * e ^ 3 * (I ^ 2 - 1) / 2 + c * r * e / 2) * I_sq -
+        ((r : ℂ) ^ 3 * e ^ 3 / 3) * hβ3
+    rw [this]; ring
+  rw [setIntegral_congr_fun measurableSet_Ioi h1, integral_const_mul,
+    integral_comp_mul_left_Ioi g 0 hβ, mul_zero, hg, DLMF.Airy.rayIntegral, Complex.real_smul]
+  ring
+
+/-- The three Airy ray integrals `P_θ(w) = ∫₀^∞ e^{iθ} exp((te^{iθ})³/3 - w t e^{iθ}) dt` at
+`θ = -π/3, π/3, π` give `Ai` and `Bi` (DLMF 9.5.4, 9.5.5). -/
+private lemma airyAi_airyBi_eq_rayIntegral (w : ℂ) :
+    2 * π * I * DLMF.Airy.airyAi w =
+        DLMF.Airy.rayIntegral (fun t => exp (t ^ 3 / 3 - w * t)) (π / 3) 0 -
+          DLMF.Airy.rayIntegral (fun t => exp (t ^ 3 / 3 - w * t)) (-π / 3) 0 ∧
+      2 * π * DLMF.Airy.airyBi w =
+        DLMF.Airy.rayIntegral (fun t => exp (t ^ 3 / 3 - w * t)) (π / 3) 0 +
+          DLMF.Airy.rayIntegral (fun t => exp (t ^ 3 / 3 - w * t)) (-π / 3) 0 -
+          2 * DLMF.Airy.rayIntegral (fun t => exp (t ^ 3 / 3 - w * t)) π 0 := by
+  set Kf : ℂ → ℂ := fun t => exp (t ^ 3 / 3 - w * t) with hKf
+  obtain ⟨G, hG⟩ := exists_hasDerivAt_primitive (f := Kf) (by rw [hKf]; fun_prop)
+  have hKc : Continuous Kf := by rw [hKf]; fun_prop
+  have i1 := DLMF.Airy.IntegralRepresentation.integrableOn_ray w
+      (DLMF.Airy.IntegralRepresentation.exp_three_mul (-π / 3) (-1)
+    (by push_cast; ring))
+  have i2 := DLMF.Airy.IntegralRepresentation.integrableOn_ray w
+      (DLMF.Airy.IntegralRepresentation.exp_three_mul (π / 3) 0
+    (by push_cast; ring))
+  have i3 := DLMF.Airy.IntegralRepresentation.integrableOn_ray w
+      (DLMF.Airy.IntegralRepresentation.exp_three_mul π 1
+    (by push_cast; ring))
+  have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+  constructor
+  · rw [DLMF.Airy.airyAi_contour_integral, ← hKf,
+      DLMF.Airy.IntegralRepresentation.contourIntegral_eq_rays hG hKc _ _ i1 i2]
+    field_simp; ring
+  · rw [DLMF.Airy.airyBi_contour_integral, ← hKf,
+      DLMF.Airy.IntegralRepresentation.contourIntegral_eq_rays hG hKc _ _ i3 i2,
+      DLMF.Airy.IntegralRepresentation.contourIntegral_eq_rays hG hKc _ _ i3 i1]
+    field_simp; ring
+
+/-- The constant `β = 12^{1/3}/2` of 36.2.20: `β > 0`, `β³ = 3/2`, `12^{1/3} = 2β` and
+`(2/3)^{2/3} = β⁻²`. -/
+private lemma ellipticUmbilic_beta_props {β : ℝ} (hβdef : β = (12 : ℝ) ^ (1 / 3 : ℝ) / 2) :
+    0 < β ∧ (β : ℂ) ^ 3 = 3 / 2 ∧ (((12 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ) = 2 * β ∧
+      (((2 / 3 : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ) = ((β⁻¹ : ℝ) : ℂ) ^ 2 := by
+  have hβ : 0 < β := by rw [hβdef]; positivity
+  have h12c : ((12 : ℝ) ^ (1 / 3 : ℝ)) ^ 3 = 12 := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+  have hβr : β ^ 3 = 3 / 2 := by rw [hβdef, div_pow, h12c]; norm_num
+  refine ⟨hβ, by rw [← ofReal_pow, hβr]; norm_num, by rw [hβdef]; push_cast; ring, ?_⟩
+  have : (2 / 3 : ℝ) ^ (2 / 3 : ℝ) = (β⁻¹) ^ 2 := by
+    have hpos : (0 : ℝ) ≤ (2 / 3 : ℝ) ^ (2 / 3 : ℝ) := by positivity
+    have hc1 : ((2 / 3 : ℝ) ^ (2 / 3 : ℝ)) ^ 3 = 4 / 9 := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num [Real.rpow_two]
+    have hc2 : (β⁻¹ ^ 2) ^ 3 = 4 / 9 := by
+      rw [inv_pow, inv_pow, ← pow_mul, show 2 * 3 = 3 * 2 by rfl, pow_mul, hβr]; norm_num
+    exact (pow_left_inj₀ hpos (by positivity) (by norm_num : (3 : ℕ) ≠ 0)).mp
+      (hc1.trans hc2.symm)
+  rw [this]; push_cast; ring
+
+/-- The elliptic umbilic ray directions as `ρ_j = i e^{iθ_j}` with `θ = (-π/3, π/3, π)`. -/
+private lemma ellipticUmbilicRayDir_eq_I_mul_exp (j : Fin 3) :
+    ellipticUmbilicRayDir j = I * exp ((((![-π / 3, π / 3, π] : Fin 3 → ℝ) j : ℝ) : ℂ) * I) := by
+  have hs3 : Real.sin (π / 3) = Real.sqrt 3 / 2 := Real.sin_pi_div_three
+  rw [ellipticUmbilicRayDir_eq, exp_mul_I, ← ofReal_cos, ← ofReal_sin]
+  fin_cases j
+  · simp only [Fin.zero_eta, Matrix.cons_val_zero, Real.cos_neg, Real.sin_neg,
+      Real.cos_pi_div_three, neg_div]
+    rw [hs3]; push_cast; linear_combination ((Real.sqrt 3 : ℂ) / 2) * I_sq
+  · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, Real.cos_pi_div_three]
+    rw [hs3]; push_cast; linear_combination (-(Real.sqrt 3 : ℂ) / 2) * I_sq
+  · simp
+
+
+/-- Cubic absorption: `-r³/2 + Kr + Lr² ≤ -r²/2 + B³ + B` with `B = (3(2K + 4L + 1) + 1)/2`,
+for `r, K, L ≥ 0`. -/
+private lemma neg_cube_half_add_le {r K L : ℝ} (hr : 0 ≤ r) (hK : 0 ≤ K) (hL : 0 ≤ L) :
+    -r ^ 3 / 2 + K * r + L * r ^ 2 ≤
+      -(1 / 2) * r ^ 2 + (((3 * (2 * K + 4 * L + 1) + 1) / 2) ^ 3 +
+        (3 * (2 * K + 4 * L + 1) + 1) / 2) := by
+  have h := quadratic_add_linear_le_cube_add hr (by positivity : 0 ≤ 2 * K + 4 * L + 1)
+  have hB : 0 ≤ ((3 * (2 * K + 4 * L + 1) + 1) / 2) ^ 3 + (3 * (2 * K + 4 * L + 1) + 1) / 2 := by
+    positivity
+  nlinarith [mul_nonneg hK (sq_nonneg r), mul_nonneg hL hr]
+
+/-- The elliptic umbilic ray factor `exp(i((rρ_j)³ + c rρ_j)/2)` is bounded by
+`exp(-r³/2 + ‖c‖r/2)` for `r ≥ 0`. -/
+private lemma norm_exp_ellipticUmbilicRay_le (j : Fin 3) (c : ℂ) {r : ℝ} (hr : 0 ≤ r) :
+    ‖exp (I * (((r : ℂ) * ellipticUmbilicRayDir j) ^ 3 / 2 +
+      c / 2 * ((r : ℂ) * ellipticUmbilicRayDir j)))‖ ≤ Real.exp (-r ^ 3 / 2 + ‖c‖ / 2 * r) := by
+  rw [norm_exp]
+  refine Real.exp_le_exp.mpr ?_
+  have hsplit : I * (((r : ℂ) * ellipticUmbilicRayDir j) ^ 3 / 2 +
+      c / 2 * ((r : ℂ) * ellipticUmbilicRayDir j)) =
+      ((-r ^ 3 / 2 : ℝ) : ℂ) + I * (c / 2 * ((r : ℂ) * ellipticUmbilicRayDir j)) := by
+    rw [mul_pow, ellipticUmbilicRayDir_pow_three]; push_cast
+    linear_combination ((r : ℂ) ^ 3 / 2) * I_sq
+  rw [hsplit, add_re, ofReal_re]
+  have : (I * (c / 2 * ((r : ℂ) * ellipticUmbilicRayDir j))).re ≤ ‖c‖ / 2 * r := by
+    refine (re_le_norm _).trans (le_of_eq ?_)
+    rw [norm_mul, norm_I, norm_mul, norm_div, norm_mul, norm_ellipticUmbilicRayDir,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr, Complex.norm_two]; ring
+  linarith
+
+/-- The ray moment `∫₀^∞ ρ_j (rρ_j)ⁿ exp(i((rρ_j)³ + c rρ_j)/2) dr` of the elliptic umbilic
+integrand. -/
+private def ellipticUmbilicRayMoment (j : Fin 3) (n : ℕ) (c : ℂ) : ℂ :=
+  ∫ r in Ioi (0 : ℝ), ellipticUmbilicRayDir j * ((r : ℂ) * ellipticUmbilicRayDir j) ^ n *
+    exp (I * (((r : ℂ) * ellipticUmbilicRayDir j) ^ 3 / 2 +
+      c / 2 * ((r : ℂ) * ellipticUmbilicRayDir j)))
+
+/-- `rⁿ exp(-r³/2 + Kr) ≤ e^M rⁿ e^{-r²/2}` and the right side is integrable on `(0, ∞)`. -/
+private lemma integrableOn_pow_mul_exp_neg_cube (n : ℕ) {K : ℝ} (hK : 0 ≤ K) :
+    IntegrableOn (fun r : ℝ => r ^ n * Real.exp (-r ^ 3 / 2 + K * r)) (Ioi 0) := by
+  set M := ((3 * (2 * K + 4 * 0 + 1) + 1) / 2) ^ 3 + (3 * (2 * K + 4 * 0 + 1) + 1) / 2 with hM
+  refine (((integrable_abs_pow_mul_exp_neg_half_sq n).const_mul (Real.exp M)).integrableOn).mono'
+    (by fun_prop) (ae_restrict_of_forall_mem measurableSet_Ioi fun r (hr : 0 < r) => ?_)
+  have h := neg_cube_half_add_le hr.le hK le_rfl (L := 0)
+  rw [← hM] at h
+  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), abs_of_pos hr]
+  calc r ^ n * Real.exp (-r ^ 3 / 2 + K * r) ≤ r ^ n * Real.exp (-(1 / 2) * r ^ 2 + M) := by
+        exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) (by positivity)
+    _ = Real.exp M * (r ^ n * Real.exp (-(1 / 2) * r ^ 2)) := by rw [Real.exp_add]; ring
+
+
+/-- The norm of the ray-moment integrand: `rⁿ ‖exp(i((rρ_j)³ + c rρ_j)/2)‖` for `r ≥ 0`. -/
+private lemma norm_ellipticUmbilicRayMoment_integrand_le (j : Fin 3) (n : ℕ) (c : ℂ) {r : ℝ}
+    (hr : 0 ≤ r) :
+    ‖ellipticUmbilicRayDir j * ((r : ℂ) * ellipticUmbilicRayDir j) ^ n *
+      exp (I * (((r : ℂ) * ellipticUmbilicRayDir j) ^ 3 / 2 +
+        c / 2 * ((r : ℂ) * ellipticUmbilicRayDir j)))‖ ≤
+      r ^ n * Real.exp (-r ^ 3 / 2 + ‖c‖ / 2 * r) := by
+  rw [norm_mul, norm_mul, norm_pow, norm_mul, norm_ellipticUmbilicRayDir, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg hr, mul_one, one_mul]
+  exact mul_le_mul_of_nonneg_left (norm_exp_ellipticUmbilicRay_le j c hr) (by positivity)
+
+/-- The ray-moment integrand is integrable on `(0, ∞)`. -/
+private lemma integrableOn_ellipticUmbilicRayMoment_integrand (j : Fin 3) (n : ℕ) (c : ℂ) :
+    IntegrableOn (fun r : ℝ => ellipticUmbilicRayDir j * ((r : ℂ) * ellipticUmbilicRayDir j) ^ n *
+      exp (I * (((r : ℂ) * ellipticUmbilicRayDir j) ^ 3 / 2 +
+        c / 2 * ((r : ℂ) * ellipticUmbilicRayDir j)))) (Ioi 0) :=
+  (integrableOn_pow_mul_exp_neg_cube n (by positivity : 0 ≤ ‖c‖ / 2)).mono'
+    (by fun_prop) (ae_restrict_of_forall_mem measurableSet_Ioi fun r (hr : 0 < r) =>
+      norm_ellipticUmbilicRayMoment_integrand_le j n c hr.le)
+
+/-- `∂_c M_j(n, c) = (i/2) M_j(n + 1, c)`: differentiation under the integral sign. -/
+private lemma hasDerivAt_ellipticUmbilicRayMoment (j : Fin 3) (n : ℕ) (c₀ : ℂ) :
+    HasDerivAt (ellipticUmbilicRayMoment j n) (I / 2 * ellipticUmbilicRayMoment j (n + 1) c₀)
+      c₀ := by
+  set ρ := ellipticUmbilicRayDir j
+  have hint := fun c => integrableOn_ellipticUmbilicRayMoment_integrand j n c
+  have hint' := integrableOn_ellipticUmbilicRayMoment_integrand j (n + 1) c₀
+  have hb := integrableOn_pow_mul_exp_neg_cube (n + 1) (by positivity : 0 ≤ (‖c₀‖ + 1) / 2)
+  have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict (Ioi 0))
+    (F := fun c r => ρ * ((r : ℂ) * ρ) ^ n *
+      exp (I * (((r : ℂ) * ρ) ^ 3 / 2 + c / 2 * ((r : ℂ) * ρ))))
+    (F' := fun c r => I / 2 * (ρ * ((r : ℂ) * ρ) ^ (n + 1) *
+      exp (I * (((r : ℂ) * ρ) ^ 3 / 2 + c / 2 * ((r : ℂ) * ρ)))))
+    (x₀ := c₀) (bound := fun r => 1 / 2 * (r ^ (n + 1) * Real.exp (-r ^ 3 / 2 +
+      (‖c₀‖ + 1) / 2 * r))) (Metric.ball_mem_nhds c₀ one_pos)
+    (Eventually.of_forall fun c => (hint c).aestronglyMeasurable)
+    (hint c₀) (hint'.const_mul _).aestronglyMeasurable ?_ (hb.const_mul _) ?_
+  · rw [integral_const_mul] at h
+    exact h.2
+  · refine ae_restrict_of_forall_mem measurableSet_Ioi fun r (hr : 0 < r) c hc => ?_
+    rw [norm_mul, norm_div, norm_I, Complex.norm_two]
+    refine mul_le_mul_of_nonneg_left ((norm_ellipticUmbilicRayMoment_integrand_le j (n + 1) c
+      hr.le).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)))
+      (by norm_num)
+    have : ‖c‖ ≤ ‖c₀‖ + 1 := by
+      have := norm_le_norm_add_norm_sub' c c₀
+      rw [Metric.mem_ball, dist_eq_norm] at hc
+      linarith
+    nlinarith
+  · refine ae_restrict_of_forall_mem measurableSet_Ioi fun r _ c _ => ?_
+    have he := ((((hasDerivAt_id' c).div_const 2).mul_const ((r : ℂ) * ρ)).const_add
+      (((r : ℂ) * ρ) ^ 3 / 2)).const_mul I |>.cexp
+    convert he.const_mul (ρ * ((r : ℂ) * ρ) ^ n) using 1
+    ring
+
+
+/-- For a solution `F` of the Airy equation (`F'' = wF`), the function `cₙ F + dₙ F'` (the
+polynomials of 36.8.6) has derivative `c_{n+1} F + d_{n+1} F'`. -/
+private lemma hasDerivAt_umbilicSeries_comb {F F' : ℂ → ℂ} (hF : ∀ w, HasDerivAt F (F' w) w)
+    (hF' : ∀ w, HasDerivAt F' (w * F w) w) (n : ℕ) (w : ℂ) :
+    HasDerivAt (fun w => (umbilicSeriesC n).eval w * F w + (umbilicSeriesD n).eval w * F' w)
+      ((umbilicSeriesC (n + 1)).eval w * F w + (umbilicSeriesD (n + 1)).eval w * F' w) w := by
+  have h := (((umbilicSeriesC n).hasDerivAt w).mul (hF w)).add
+    (((umbilicSeriesD n).hasDerivAt w).mul (hF' w))
+  convert h using 1
+  obtain ⟨-, -, hc, hd⟩ := umbilicSeries_recurrence
+  rw [hc, hd]
+  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X]
+  ring
+
+/-- The `n = 0` ray moments in terms of Airy functions: with `β = 12^{1/3}/2`,
+`M₁(0, c) - M₀(0, c) = -(2π/β) Ai(c/(2β))` and
+`M₀(0, c) + M₁(0, c) - 2M₂(0, c) = (2πi/β) Bi(c/(2β))`. -/
+private lemma ellipticUmbilicRayMoment_zero_comb (c : ℂ) {β : ℝ}
+    (hβdef : β = (12 : ℝ) ^ (1 / 3 : ℝ) / 2) :
+    ellipticUmbilicRayMoment 1 0 c - ellipticUmbilicRayMoment 0 0 c =
+        -(2 * π * ((β⁻¹ : ℝ) : ℂ)) * DLMF.Airy.airyAi (c / (2 * β)) ∧
+      ellipticUmbilicRayMoment 0 0 c + ellipticUmbilicRayMoment 1 0 c -
+          2 * ellipticUmbilicRayMoment 2 0 c =
+        2 * π * I * ((β⁻¹ : ℝ) : ℂ) * DLMF.Airy.airyBi (c / (2 * β)) := by
+  obtain ⟨hβ, hβ3, -, -⟩ := ellipticUmbilic_beta_props hβdef
+  have hm : ∀ j, ellipticUmbilicRayMoment j 0 c = I * (β⁻¹ : ℝ) * DLMF.Airy.rayIntegral
+      (fun t => exp (t ^ 3 / 3 - c / (2 * β) * t)) ((![-π / 3, π / 3, π] : Fin 3 → ℝ) j) 0 := by
+    intro j
+    rw [← integral_ellipticUmbilic_ray_eq_rayIntegral _ (ellipticUmbilicRayDir_eq_I_mul_exp j) c
+      hβ hβ3, ellipticUmbilicRayMoment]
+    simp only [pow_zero, mul_one]
+  obtain ⟨hA, hB⟩ := airyAi_airyBi_eq_rayIntegral (c / (2 * β))
+  simp only [hm, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons]
+  constructor
+  · linear_combination (I * (β⁻¹ : ℝ)) * hA.symm + (2 * π * (β⁻¹ : ℝ) *
+      DLMF.Airy.airyAi (c / (2 * β))) * I_sq
+  · linear_combination (I * (β⁻¹ : ℝ)) * hB.symm
+
+
+/-- A family `Gₙ` with `G_n' = (i/2) G_{n+1}` and `G₀(c) = κ F(ac)`, `F` a solution of the Airy
+equation, is `Gₙ(c) = κ (-2ia)ⁿ (cₙ F + dₙ F')(ac)`. -/
+private lemma eq_umbilicSeries_comb_of_hasDerivAt {G : ℕ → ℂ → ℂ} {F F' : ℂ → ℂ}
+    (hF : ∀ w, HasDerivAt F (F' w) w) (hF' : ∀ w, HasDerivAt F' (w * F w) w) (κ a : ℂ)
+    (hG : ∀ n c, HasDerivAt (G n) (I / 2 * G (n + 1) c) c) (h0 : ∀ c, G 0 c = κ * F (a * c))
+    (n : ℕ) (c : ℂ) :
+    G n c = κ * (-2 * I * a) ^ n * ((umbilicSeriesC n).eval (a * c) * F (a * c) +
+      (umbilicSeriesD n).eval (a * c) * F' (a * c)) := by
+  induction n generalizing c with
+  | zero =>
+    obtain ⟨hc, hd, -, -⟩ := umbilicSeries_recurrence
+    simp [hc, hd, h0]
+  | succ n ih =>
+    have hfun : G n = fun c => κ * (-2 * I * a) ^ n * ((umbilicSeriesC n).eval (a * c) *
+        F (a * c) + (umbilicSeriesD n).eval (a * c) * F' (a * c)) := funext ih
+    have h2 : HasDerivAt (G n) (κ * (-2 * I * a) ^ n *
+        (((umbilicSeriesC (n + 1)).eval (a * c) * F (a * c) +
+          (umbilicSeriesD (n + 1)).eval (a * c) * F' (a * c)) * (a * 1))) c := by
+      rw [hfun]
+      exact ((hasDerivAt_umbilicSeries_comb hF hF' n (a * c)).comp c
+        ((hasDerivAt_id' c).const_mul a)).const_mul (κ * (-2 * I * a) ^ n)
+    have h := (hG n c).unique h2
+    linear_combination (-2 * I) * h + (G (n + 1) c) * I_sq
+
+
+/-- The elliptic umbilic ray factor `ρ_j exp(i((rρ_j)³ + c rρ_j)/2)`. -/
+private lemma continuous_ellipticUmbilicRay (j : Fin 3) (n : ℕ) (c : ℂ) :
+    Continuous fun r : ℝ => ellipticUmbilicRayDir j * ((r : ℂ) * ellipticUmbilicRayDir j) ^ n *
+      exp (I * (((r : ℂ) * ellipticUmbilicRayDir j) ^ 3 / 2 +
+        c / 2 * ((r : ℂ) * ellipticUmbilicRayDir j))) := by
+  fun_prop
+
+/-- The majorant `‖e_j(r)‖ ‖e_k(q)‖ exp(|z| r q)` of the termwise-integrated quadrant series is
+integrable on the open positive quadrant. -/
+private lemma integrableOn_ellipticUmbilicQuadrant_majorant (j k : Fin 3) (c c' : ℂ) (z : ℝ) :
+    IntegrableOn (fun p : ℝ × ℝ =>
+      ‖exp (I * (((p.1 : ℂ) * ellipticUmbilicRayDir j) ^ 3 / 2 +
+        c / 2 * ((p.1 : ℂ) * ellipticUmbilicRayDir j)))‖ *
+      ‖exp (I * (((p.2 : ℂ) * ellipticUmbilicRayDir k) ^ 3 / 2 +
+        c' / 2 * ((p.2 : ℂ) * ellipticUmbilicRayDir k)))‖ *
+      Real.exp (|z| * |p.1| * |p.2|)) (Ioi 0 ×ˢ Ioi 0) := by
+  set e : ℝ → ℂ := fun r => exp (I * (((r : ℂ) * ellipticUmbilicRayDir j) ^ 3 / 2 +
+    c / 2 * ((r : ℂ) * ellipticUmbilicRayDir j)))
+  set e' : ℝ → ℂ := fun q => exp (I * (((q : ℂ) * ellipticUmbilicRayDir k) ^ 3 / 2 +
+    c' / 2 * ((q : ℂ) * ellipticUmbilicRayDir k)))
+  set M := ((3 * (2 * (‖c‖ / 2) + 4 * (|z| / 2) + 1) + 1) / 2) ^ 3 +
+    (3 * (2 * (‖c‖ / 2) + 4 * (|z| / 2) + 1) + 1) / 2 with hM
+  set M' := ((3 * (2 * (‖c'‖ / 2) + 4 * (|z| / 2) + 1) + 1) / 2) ^ 3 +
+    (3 * (2 * (‖c'‖ / 2) + 4 * (|z| / 2) + 1) + 1) / 2 with hM'
+  refine (((integrable_abs_pow_mul_exp_neg_half_sq_prod 0 0).const_mul
+    (Real.exp (M + M'))).integrableOn).mono' (by fun_prop)
+    (ae_restrict_of_forall_mem (measurableSet_Ioi.prod measurableSet_Ioi) fun p hp => ?_)
+  have hr : 0 ≤ p.1 := le_of_lt hp.1
+  have hq : 0 ≤ p.2 := le_of_lt hp.2
+  have h1 := norm_exp_ellipticUmbilicRay_le j c hr
+  have h2 := norm_exp_ellipticUmbilicRay_le k c' hq
+  have h3 := neg_cube_half_add_le hr (by positivity : 0 ≤ ‖c‖ / 2)
+    (by positivity : 0 ≤ |z| / 2)
+  have h4 := neg_cube_half_add_le hq (by positivity : 0 ≤ ‖c'‖ / 2)
+    (by positivity : 0 ≤ |z| / 2)
+  rw [← hM] at h3
+  rw [← hM'] at h4
+  have hzq : |z| * |p.1| * |p.2| ≤ |z| / 2 * p.1 ^ 2 + |z| / 2 * p.2 ^ 2 := by
+    rw [abs_of_nonneg hr, abs_of_nonneg hq]
+    nlinarith [mul_nonneg (abs_nonneg z) (sq_nonneg (p.1 - p.2))]
+  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), pow_zero, pow_zero, one_mul, one_mul]
+  calc ‖e p.1‖ * ‖e' p.2‖ * Real.exp (|z| * |p.1| * |p.2|)
+      ≤ Real.exp (-p.1 ^ 3 / 2 + ‖c‖ / 2 * p.1) * Real.exp (-p.2 ^ 3 / 2 + ‖c'‖ / 2 * p.2) *
+        Real.exp (|z| / 2 * p.1 ^ 2 + |z| / 2 * p.2 ^ 2) := by
+        gcongr
+    _ ≤ Real.exp ((-(1 / 2) * p.1 ^ 2 + M) + (-(1 / 2) * p.2 ^ 2 + M')) := by
+        rw [← Real.exp_add, ← Real.exp_add]
+        exact Real.exp_le_exp.mpr (by linarith)
+    _ = _ := by rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
+
+/-- Termwise integration of `exp(izab) = ∑ (izab)ⁿ/n!` over a quadrant `ρ_j × ρ_k`:
+`∫∫ exp(iΦ^{(E)}) = ∑ₙ (iz)ⁿ/n! M_j(n, x - iy) M_k(n, x + iy)`. -/
+private lemma hasSum_ellipticUmbilicQuadrant (x y z : ℝ) (j k : Fin 3) :
+    HasSum (fun n : ℕ => (I * z) ^ n / (n ! : ℂ) *
+      (ellipticUmbilicRayMoment j n ((x : ℂ) - I * y) *
+        ellipticUmbilicRayMoment k n ((x : ℂ) + I * y)))
+      (ellipticUmbilicQuadrant 1 x y z j k) := by
+  unfold ellipticUmbilicQuadrant
+  set c : ℂ := (x : ℂ) - I * y
+  set c' : ℂ := (x : ℂ) + I * y
+  set ρ := ellipticUmbilicRayDir j
+  set σ := ellipticUmbilicRayDir k
+  set e : ℝ → ℂ := fun r => exp (I * (((r : ℂ) * ρ) ^ 3 / 2 + c / 2 * ((r : ℂ) * ρ))) with he
+  set e' : ℝ → ℂ := fun q => exp (I * (((q : ℂ) * σ) ^ 3 / 2 + c' / 2 * ((q : ℂ) * σ)))
+    with he'
+  set F : ℕ → ℝ × ℝ → ℂ := fun n p => (ρ * ((p.1 : ℂ) * ρ) ^ n * e p.1) *
+    (σ * ((p.2 : ℂ) * σ) ^ n * e' p.2) * ((I * z) ^ n / (n ! : ℂ)) with hF
+  have hint : ∀ n, ∫ p in Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ), F n p = (I * z) ^ n / (n ! : ℂ) *
+      (ellipticUmbilicRayMoment j n c * ellipticUmbilicRayMoment k n c') := by
+    intro n
+    rw [hF, integral_mul_const, Measure.volume_eq_prod,
+      setIntegral_prod_mul (fun r : ℝ => ρ * ((r : ℂ) * ρ) ^ n * e r)
+        (fun q : ℝ => σ * ((q : ℂ) * σ) ^ n * e' q)]
+    simp only [ellipticUmbilicRayMoment, he, he']
+    ring
+  simp only [← hint]
+  have hnorm : ∀ n p, ‖F n p‖ = ‖e p.1‖ * ‖e' p.2‖ * ((|z| * |p.1| * |p.2|) ^ n / (n ! : ℝ)) := by
+    intro n p
+    rw [hF]
+    simp only [norm_mul, norm_div, norm_pow, norm_ellipticUmbilicRayDir, ρ, σ,
+      norm_I, Complex.norm_real, Real.norm_eq_abs, Complex.norm_natCast]
+    ring
+  have htsum : (fun p : ℝ × ℝ => ∑' n, ‖e p.1‖ * ‖e' p.2‖ *
+      ((|z| * |p.1| * |p.2|) ^ n / (n ! : ℝ))) = fun p => ‖e p.1‖ * ‖e' p.2‖ *
+        Real.exp (|z| * |p.1| * |p.2|) := by
+    funext p; rw [tsum_mul_left, (Real.hasSum_pow_div_factorial _).tsum_eq]
+  have hcont : ∀ n, Continuous (F n) := fun n => by
+    rw [hF]
+    exact (((continuous_ellipticUmbilicRay j n c).comp continuous_fst).mul
+      ((continuous_ellipticUmbilicRay k n c').comp continuous_snd)).mul continuous_const
+  refine hasSum_integral_of_dominated_convergence
+    (fun n p => ‖e p.1‖ * ‖e' p.2‖ * ((|z| * |p.1| * |p.2|) ^ n / (n ! : ℝ)))
+    (fun n => (hcont n).aestronglyMeasurable) (fun n => ae_of_all _ fun p => (hnorm n p).le)
+    (ae_of_all _ fun p => (Real.summable_pow_div_factorial _).mul_left _) ?_
+    (ae_of_all _ fun p => ?_)
+  · rw [htsum]
+    exact integrableOn_ellipticUmbilicQuadrant_majorant j k c c' z
+  · have h := (Complex.hasSum_pow_div_factorial
+      (I * z * ((p.1 : ℂ) * ρ) * ((p.2 : ℂ) * σ))).mul_left (ρ * e p.1 * (σ * e' p.2))
+    convert h using 1
+    · funext n; rw [hF]; simp only [mul_pow]; ring
+    · rw [ellipticUmbilicPotentialAB_eq, show ρ * e p.1 * (σ * e' p.2) *
+          exp (I * z * ((p.1 : ℂ) * ρ) * ((p.2 : ℂ) * σ)) =
+          ρ * σ * (e p.1 * e' p.2 * exp (I * z * ((p.1 : ℂ) * ρ) * ((p.2 : ℂ) * σ))) by ring,
+        he, he', ← exp_add, ← exp_add]
+      congr 2
+      push_cast
+      ring
+
+
+/-- The polynomials `cₙ`, `dₙ` of 36.8.6 have real coefficients. -/
+private lemma map_conj_umbilicSeries (n : ℕ) :
+    (umbilicSeriesC n).map (starRingEnd ℂ) = umbilicSeriesC n ∧
+      (umbilicSeriesD n).map (starRingEnd ℂ) = umbilicSeriesD n := by
+  obtain ⟨hc0, hd0, hc, hd⟩ := umbilicSeries_recurrence
+  induction n with
+  | zero => rw [hc0, hd0]; simp
+  | succ n ih =>
+    rw [hc, hd]
+    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_X,
+      ← Polynomial.derivative_map, ih.1, ih.2, and_self]
+
+/-- `conj (p(w)) = p(conj w)` for `p = cₙ, dₙ`. -/
+private lemma conj_eval_umbilicSeries (n : ℕ) (w : ℂ) :
+    conj ((umbilicSeriesC n).eval w) = (umbilicSeriesC n).eval (conj w) ∧
+      conj ((umbilicSeriesD n).eval w) = (umbilicSeriesD n).eval (conj w) := by
+  constructor
+  · conv_rhs => rw [← (map_conj_umbilicSeries n).1]
+    rw [Polynomial.eval_map, Polynomial.eval₂_at_apply]
+  · conv_rhs => rw [← (map_conj_umbilicSeries n).2]
+    rw [Polynomial.eval_map, Polynomial.eval₂_at_apply]
+
+/-- `Bi'` commutes with complex conjugation. -/
+private lemma airyBiDeriv_conj' (z : ℂ) :
+    Airy.airyBiDeriv (conj z) = conj (Airy.airyBiDeriv z) := by
+  have hd : HasDerivAt Airy.airyBi (conj (Airy.airyBiDeriv z)) (conj z) := by
+    simpa only [Function.comp_def, Airy.airyBi_conj, starRingEnd_self_apply]
+      using (Airy.hasDerivAt_airyBi z).conj_conj
+  exact (Airy.hasDerivAt_airyBi (conj z)).unique hd
+
+/-- The `n = 0` closed forms propagated to all `n`: with `a = (2β)⁻¹`,
+`M₁(n, w) - M₀(n, w) = -(2π/β)(-2ia)ⁿ Ai^{(n)}(aw)` and
+`M₀(n, w) + M₁(n, w) - 2M₂(n, w) = (2πi/β)(-2ia)ⁿ Bi^{(n)}(aw)`, the derivatives in the form
+`cₙ F + dₙ F'` of 36.8.6. -/
+private lemma ellipticUmbilicRayMoment_airy {β : ℝ} (hβdef : β = (12 : ℝ) ^ (1 / 3 : ℝ) / 2)
+    (n : ℕ) (w : ℂ) :
+    ellipticUmbilicRayMoment 1 n w - ellipticUmbilicRayMoment 0 n w =
+        -(2 * π * ((β⁻¹ : ℝ) : ℂ)) * (-2 * I * ((2 : ℂ) * β)⁻¹) ^ n *
+          ((umbilicSeriesC n).eval (((2 : ℂ) * β)⁻¹ * w) * Airy.airyAi (((2 : ℂ) * β)⁻¹ * w) +
+            (umbilicSeriesD n).eval (((2 : ℂ) * β)⁻¹ * w) *
+              Airy.airyAiDeriv (((2 : ℂ) * β)⁻¹ * w)) ∧
+      ellipticUmbilicRayMoment 0 n w + ellipticUmbilicRayMoment 1 n w -
+          2 * ellipticUmbilicRayMoment 2 n w =
+        2 * π * I * ((β⁻¹ : ℝ) : ℂ) * (-2 * I * ((2 : ℂ) * β)⁻¹) ^ n *
+          ((umbilicSeriesC n).eval (((2 : ℂ) * β)⁻¹ * w) * Airy.airyBi (((2 : ℂ) * β)⁻¹ * w) +
+            (umbilicSeriesD n).eval (((2 : ℂ) * β)⁻¹ * w) *
+              Airy.airyBiDeriv (((2 : ℂ) * β)⁻¹ * w)) := by
+  constructor
+  · refine eq_umbilicSeries_comb_of_hasDerivAt
+      (G := fun n w => ellipticUmbilicRayMoment 1 n w - ellipticUmbilicRayMoment 0 n w)
+      Airy.hasDerivAt_airyAi Airy.hasDerivAt_airyAiDeriv _ _ (fun n w => ?_) (fun w => ?_) n w
+    · convert (hasDerivAt_ellipticUmbilicRayMoment 1 n w).sub
+        (hasDerivAt_ellipticUmbilicRayMoment 0 n w) using 1
+      ring
+    · rw [(ellipticUmbilicRayMoment_zero_comb w hβdef).1, div_eq_inv_mul]
+  · refine eq_umbilicSeries_comb_of_hasDerivAt
+      (G := fun n w => ellipticUmbilicRayMoment 0 n w + ellipticUmbilicRayMoment 1 n w -
+        2 * ellipticUmbilicRayMoment 2 n w)
+      Airy.hasDerivAt_airyBi Airy.hasDerivAt_airyBiDeriv _ _ (fun n w => ?_) (fun w => ?_) n w
+    · convert ((hasDerivAt_ellipticUmbilicRayMoment 0 n w).add
+        (hasDerivAt_ellipticUmbilicRayMoment 1 n w)).sub
+        ((hasDerivAt_ellipticUmbilicRayMoment 2 n w).const_mul 2) using 1
+      ring
+    · rw [(ellipticUmbilicRayMoment_zero_comb w hβdef).2, div_eq_inv_mul]
+
+/-- The bilinear form of the elliptic umbilic cycle:
+`∑ ε_{jk} f_j g_k = ((f₁ - f₀)(g₀ + g₁ - 2g₂) + (f₀ + f₁ - 2f₂)(g₁ - g₀))/2`. -/
+private lemma ellipticUmbilicCycle_sum_mul (f g : Fin 3 → ℂ) :
+    ∑ j : Fin 3, ∑ k : Fin 3, (ellipticUmbilicCycle j k : ℂ) * (f j * g k) =
+      ((f 1 - f 0) * (g 0 + g 1 - 2 * g 2) + (f 0 + f 1 - 2 * f 2) * (g 1 - g 0)) / 2 := by
+  have e00 : ellipticUmbilicCycle 0 0 = -1 := rfl
+  have e01 : ellipticUmbilicCycle 0 1 = 0 := rfl
+  have e02 : ellipticUmbilicCycle 0 2 = 1 := rfl
+  have e10 : ellipticUmbilicCycle 1 0 = 0 := rfl
+  have e11 : ellipticUmbilicCycle 1 1 = 1 := rfl
+  have e12 : ellipticUmbilicCycle 1 2 = -1 := rfl
+  have e20 : ellipticUmbilicCycle 2 0 = 1 := rfl
+  have e21 : ellipticUmbilicCycle 2 1 = -1 := rfl
+  have e22 : ellipticUmbilicCycle 2 2 = 0 := rfl
+  simp only [Fin.sum_univ_three, e00, e01, e02, e10, e11, e12, e20, e21, e22]
+  push_cast
+  ring
+
+/-- The `n`-th term of 36.8.4 from the Airy forms of the ray moments: for `conj u = v`,
+`2π²β⁻²((-iβ⁻²z)ⁿ/n!) Re fₙ(u, ū)` equals `(i/2)((iz)ⁿ/n!)(A_v B_u + B_v A_u)/2` with
+`A_w = -(2π/β)Qₙ Ai^{(n)}(w)`, `B_w = (2πi/β)Qₙ Bi^{(n)}(w)`, `Qₙ = (-i/β)ⁿ`. -/
+private lemma ellipticUmbilicSeries_term_eq (n : ℕ) {β : ℝ} (hβ : 0 < β) (z : ℝ) {u v : ℂ}
+    (huv : conj u = v) :
+    2 * (π : ℂ) ^ 2 * ((β⁻¹ : ℝ) : ℂ) ^ 2 * ((-I * ((β⁻¹ : ℝ) : ℂ) ^ 2 * z) ^ n /
+        (n.factorial : ℂ)) * (((ellipticUmbilicSeriesF n u (conj u)).re : ℝ) : ℂ) =
+      I / 2 * ((I * z) ^ n / (n.factorial : ℂ)) *
+        ((-(2 * π * ((β⁻¹ : ℝ) : ℂ)) * (-2 * I * ((2 : ℂ) * β)⁻¹) ^ n *
+          ((umbilicSeriesC n).eval v * Airy.airyAi v + (umbilicSeriesD n).eval v *
+            Airy.airyAiDeriv v) *
+          (2 * π * I * ((β⁻¹ : ℝ) : ℂ) * (-2 * I * ((2 : ℂ) * β)⁻¹) ^ n *
+          ((umbilicSeriesC n).eval u * Airy.airyBi u + (umbilicSeriesD n).eval u *
+            Airy.airyBiDeriv u)) +
+          2 * π * I * ((β⁻¹ : ℝ) : ℂ) * (-2 * I * ((2 : ℂ) * β)⁻¹) ^ n *
+          ((umbilicSeriesC n).eval v * Airy.airyBi v + (umbilicSeriesD n).eval v *
+            Airy.airyBiDeriv v) *
+          (-(2 * π * ((β⁻¹ : ℝ) : ℂ)) * (-2 * I * ((2 : ℂ) * β)⁻¹) ^ n *
+          ((umbilicSeriesC n).eval u * Airy.airyAi u + (umbilicSeriesD n).eval u *
+            Airy.airyAiDeriv u))) / 2) := by
+  have hvu : conj v = u := by rw [← huv, conj_conj]
+  have hre : ∀ X : ℂ, ((X.re : ℝ) : ℂ) = (X + conj X) / 2 := by
+    intro X; rw [add_conj]; push_cast; ring
+  have hcC : ∀ w, conj ((umbilicSeriesC n).eval w) = (umbilicSeriesC n).eval (conj w) :=
+    fun w => (conj_eval_umbilicSeries n w).1
+  have hdC : ∀ w, conj ((umbilicSeriesD n).eval w) = (umbilicSeriesD n).eval (conj w) :=
+    fun w => (conj_eval_umbilicSeries n w).2
+  have hAC : ∀ w, conj (Airy.airyAi w) = Airy.airyAi (conj w) := fun w => (Airy.airyAi_conj w).symm
+  have hAd : ∀ w, conj (Airy.airyAiDeriv w) = Airy.airyAiDeriv (conj w) :=
+    fun w => (Airy.airyAiDeriv_conj w).symm
+  have hBC : ∀ w, conj (Airy.airyBi w) = Airy.airyBi (conj w) := fun w => (Airy.airyBi_conj w).symm
+  have hBdC : ∀ w, conj (Airy.airyBiDeriv w) = Airy.airyBiDeriv (conj w) :=
+    fun w => (airyBiDeriv_conj' w).symm
+  rw [hre]
+  unfold ellipticUmbilicSeriesF
+  simp only [map_add, map_mul, hcC, hdC, hAC, hBC, hAd, hBdC, huv, hvu]
+  have hP : (-2 * I * ((2 : ℂ) * β)⁻¹) ^ n * (-2 * I * ((2 : ℂ) * β)⁻¹) ^ n * (I * z) ^ n =
+      (-I * ((β⁻¹ : ℝ) : ℂ) ^ 2 * z) ^ n := by
+    rw [← mul_pow, ← mul_pow]
+    congr 1
+    have hβ0 : (β : ℂ) ≠ 0 := ofReal_ne_zero.mpr hβ.ne'
+    push_cast
+    field_simp
+    linear_combination (z : ℂ) * I_sq
+  generalize (umbilicSeriesC n).eval u = cu at *
+  generalize (umbilicSeriesC n).eval v = cv at *
+  generalize (umbilicSeriesD n).eval u = du at *
+  generalize (umbilicSeriesD n).eval v = dv at *
+  generalize (-2 * I * ((2 : ℂ) * β)⁻¹) ^ n = Q at *
+  generalize (I * (z : ℂ)) ^ n = Z at *
+  generalize (-I * ((β⁻¹ : ℝ) : ℂ) ^ 2 * z) ^ n = X at *
+  set S := (cu * Airy.airyAi u + du * Airy.airyAiDeriv u) * (cv * Airy.airyBi v +
+    dv * Airy.airyBiDeriv v) + (cv * Airy.airyAi v + dv * Airy.airyAiDeriv v) *
+    (cu * Airy.airyBi u + du * Airy.airyBiDeriv u)
+  linear_combination (-(π ^ 2 * ((β⁻¹ : ℝ) : ℂ) ^ 2 * S / (n.factorial : ℂ))) * hP +
+    (π ^ 2 * ((β⁻¹ : ℝ) : ℂ) ^ 2 * S * Q * Q * Z / (n.factorial : ℂ)) * I_sq
+
+end EllipticUmbilicSeries
+
 /-- The series of the elliptic umbilic canonical integral in `z` (DLMF 36.8.4):
 `Ψ^{(E)}(x) = 2π²(2/3)^{2/3} ∑ₙ (-i(2/3)^{2/3}z)ⁿ/n! Re fₙ(ζ, ζ̄)`, `ζ = (x + iy)/12^{1/3}`, with
 `fₙ` from 36.8.5 (`ellipticUmbilicSeriesF`). -/
@@ -766,6 +1301,33 @@ theorem hasSum_ellipticUmbilicIntegral (x y z : ℝ) :
         (((ellipticUmbilicSeriesF n ((x + I * y) / (((12 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ))
           (conj ((x + I * y) / (((12 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ)))).re : ℝ) : ℂ))
       (ellipticUmbilicIntegral x y z) := by
-  sorry
+  set β : ℝ := (12 : ℝ) ^ (1 / 3 : ℝ) / 2 with hβdef
+  obtain ⟨hβ, -, h2β, hβ2⟩ := ellipticUmbilic_beta_props hβdef
+  set a : ℂ := ((2 : ℂ) * β)⁻¹ with ha
+  set c : ℂ := (x : ℂ) - I * y with hc
+  set c' : ℂ := (x : ℂ) + I * y with hc'
+  have hS : HasSum (fun n : ℕ => I / 2 * ∑ j : Fin 3, ∑ k : Fin 3,
+      (ellipticUmbilicCycle j k : ℂ) * ((I * z) ^ n / (n.factorial : ℂ) *
+        (ellipticUmbilicRayMoment j n c * ellipticUmbilicRayMoment k n c')))
+      (ellipticUmbilicIntegral x y z) := by
+    unfold ellipticUmbilicIntegral
+    exact (hasSum_sum fun j _ => hasSum_sum fun k _ =>
+      (hasSum_ellipticUmbilicQuadrant x y z j k).mul_left _).mul_left _
+  convert hS using 1
+  funext n
+  have hcyc := ellipticUmbilicCycle_sum_mul (fun j => ellipticUmbilicRayMoment j n c)
+    (fun k => ellipticUmbilicRayMoment k n c')
+  simp only [mul_left_comm _ ((I * (z : ℂ)) ^ n / (n.factorial : ℂ)), ← Finset.mul_sum] at hcyc ⊢
+  obtain ⟨hA1, hB1⟩ := ellipticUmbilicRayMoment_airy hβdef n c
+  obtain ⟨hA2, hB2⟩ := ellipticUmbilicRayMoment_airy hβdef n c'
+  rw [hcyc, hA1, hB1, hA2, hB2]
+  have hz1 : ((x : ℂ) + I * y) / (((12 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ) = a * c' := by
+    rw [h2β, ha, hc', div_eq_inv_mul]
+  have hconj : conj (a * c') = a * c := by
+    rw [ha, hc, hc']
+    simp only [map_mul, map_inv₀, map_add, conj_ofReal, conj_I, map_ofNat]
+    ring
+  rw [hz1, hβ2]
+  linear_combination ellipticUmbilicSeries_term_eq n hβ z hconj
 
 end DLMF.CoalescingSaddles

@@ -13,6 +13,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 import TauCeti.RingTheory.MvPolynomial.Symmetric.Schur.Bialternant
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Logic.Equiv.PartialEquiv
+import Mathlib.Data.Set.Finite.List
 public import DLMF.Combinatorics.PlanePartitions.Tableaux
 
 /-!
@@ -401,13 +402,160 @@ theorem card_cyclicallySymmetric_planePartitionsIn (r : ℕ) :
         ∏ h ∈ Icc 1 r, ∏ j ∈ Ioc h r, ((h + 2 * j - 1 : ℚ) / (h + j - 1)) := by
   sorry
 
+namespace CyclicProduct
+
+section Generic
+
+variable {K : Type*} [Field K]
+
+/-- The generalized factorial `∏_{i=1}^m c(i)` of a sequence `c`. -/
+@[expose]
+def genFactorial (c : ℕ → K) (m : ℕ) : K := ∏ i ∈ range m, c (i + 1)
+
+/-- A generalized factorial of a sequence without zeros is nonzero. -/
+lemma genFactorial_ne_zero {c : ℕ → K} (hc : ∀ m, 1 ≤ m → c m ≠ 0) (m : ℕ) :
+    genFactorial c m ≠ 0 :=
+  prod_ne_zero_iff.2 fun i _ => hc _ (by omega)
+
+/-- `∏_{i<k} c(a + 1 + i) = [a + k]! / [a]!`. -/
+lemma prod_range_add_one_add {c : ℕ → K} (hc : ∀ m, 1 ≤ m → c m ≠ 0) (a k : ℕ) :
+    ∏ i ∈ range k, c (a + 1 + i) = genFactorial c (a + k) / genFactorial c a := by
+  rw [eq_div_iff (genFactorial_ne_zero hc a)]
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [prod_range_succ, mul_right_comm, ih, ← add_assoc, genFactorial, genFactorial,
+      prod_range_succ]
+    congr 2; omega
+
+/-- Pairing consecutive factors: `∏_{i<k} f(a+2i) f(a+2i+1) = ∏_{a ≤ m < a+2k} f(m)`. -/
+lemma prod_range_mul_succ_eq_prod_Ico (f : ℕ → K) (a k : ℕ) :
+    ∏ i ∈ range k, (f (a + 2 * i) * f (a + 2 * i + 1)) = ∏ m ∈ Ico a (a + 2 * k), f m := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [prod_range_succ, ih, show a + 2 * (k + 1) = a + 2 * k + 1 + 1 by ring,
+      prod_Ico_succ_top (by omega), prod_Ico_succ_top (by omega), mul_assoc]
+
+/-- The row products of (26.12.7) as quotients of generalized factorials. -/
+lemma prod_Icc_row {c : ℕ → K} (hc : ∀ m, 1 ≤ m → c m ≠ 0) {r h : ℕ} (h1 : 1 ≤ h)
+    (hr : h ≤ r) :
+    ∏ j ∈ Icc h r, (c (r + h + j - 1) / c (2 * h + j - 1)) =
+      (genFactorial c (2 * r + h - 1) / genFactorial c (r + 2 * h - 2)) /
+        (genFactorial c (r + 2 * h - 1) / genFactorial c (3 * h - 2)) := by
+  obtain ⟨h', rfl⟩ : ∃ h', h = h' + 1 := ⟨h - 1, by omega⟩
+  obtain ⟨d, rfl⟩ : ∃ d, r = h' + 1 + d := ⟨r - (h' + 1), by omega⟩
+  rw [← Ico_add_one_right_eq_Icc, prod_Ico_eq_prod_range, prod_div_distrib,
+    show h' + 1 + d + 1 - (h' + 1) = d + 1 by omega,
+    show 2 * (h' + 1 + d) + (h' + 1) - 1 = 3 * h' + d + 1 + (d + 1) by omega,
+    show h' + 1 + d + 2 * (h' + 1) - 2 = 3 * h' + d + 1 by omega,
+    show h' + 1 + d + 2 * (h' + 1) - 1 = 3 * h' + 1 + (d + 1) by omega,
+    show 3 * (h' + 1) - 2 = 3 * h' + 1 by omega, ← prod_range_add_one_add hc,
+    ← prod_range_add_one_add hc]
+  congr 1 <;> refine prod_congr rfl fun i _ => ?_ <;> congr 1 <;> omega
+
+/-- The column products of (26.12.6) as quotients of generalized factorials. -/
+lemma prod_Ico_column {c : ℕ → K} (hc : ∀ m, 1 ≤ m → c m ≠ 0) {j : ℕ} (hj : 1 ≤ j) :
+    ∏ h ∈ Ico 1 j, (c (h + 2 * j - 1) / c (h + j - 1)) =
+      (genFactorial c (3 * j - 2) / genFactorial c (2 * j - 1)) /
+        (genFactorial c (2 * j - 2) / genFactorial c (j - 1)) := by
+  obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+  rw [prod_Ico_eq_prod_range, prod_div_distrib, show j' + 1 - 1 = j' by omega,
+    show 3 * (j' + 1) - 2 = 2 * j' + 1 + j' by omega, show 2 * (j' + 1) - 1 = 2 * j' + 1 by omega,
+    show 2 * (j' + 1) - 2 = j' + j' by omega, ← prod_range_add_one_add hc,
+    ← prod_range_add_one_add hc]
+  congr 1 <;> refine prod_congr rfl fun i _ => ?_ <;> congr 1 <;> omega
+
+/-- The generalized-factorial products `∏_{1 ≤ h ≤ r} [2r+h-1]!/([r+2h-2]! [r+2h-1]!)` and
+`∏_{1 ≤ j ≤ r} [j-1]!/([2j-1]! [2j-2]!)` agree (both are `1/∏_{r ≤ m < 2r} [m]!`). -/
+lemma prod_genFactorial_eq {c : ℕ → K} (hc : ∀ m, 1 ≤ m → c m ≠ 0) (r : ℕ) :
+    ∏ h ∈ Icc 1 r, (genFactorial c (2 * r + h - 1) /
+        (genFactorial c (r + 2 * h - 2) * genFactorial c (r + 2 * h - 1))) =
+      ∏ j ∈ Icc 1 r, (genFactorial c (j - 1) /
+        (genFactorial c (2 * j - 1) * genFactorial c (2 * j - 2))) := by
+  set φ : ℕ → K := genFactorial c
+  have hpos : ∀ s : Finset ℕ, ∏ m ∈ s, φ m ≠ 0 := fun s =>
+    prod_ne_zero_iff.2 fun m _ => genFactorial_ne_zero hc m
+  rw [prod_div_distrib, prod_div_distrib, prod_mul_distrib, prod_mul_distrib]
+  rw [← Ico_add_one_right_eq_Icc, prod_Ico_eq_prod_range, prod_Ico_eq_prod_range,
+    prod_Ico_eq_prod_range, prod_Ico_eq_prod_range, prod_Ico_eq_prod_range,
+    prod_Ico_eq_prod_range, Nat.add_sub_cancel]
+  have a1 : ∏ i ∈ range r, φ (2 * r + (1 + i) - 1) = ∏ m ∈ Ico (2 * r) (3 * r), φ m := by
+    rw [prod_Ico_eq_prod_range, show 3 * r - 2 * r = r by omega]
+    exact prod_congr rfl fun i _ => by congr 1; omega
+  have a2 : (∏ i ∈ range r, φ (r + 2 * (1 + i) - 2)) * ∏ i ∈ range r, φ (r + 2 * (1 + i) - 1) =
+      ∏ m ∈ Ico r (r + 2 * r), φ m := by
+    rw [← prod_mul_distrib, ← prod_range_mul_succ_eq_prod_Ico]
+    exact prod_congr rfl fun i _ => by congr 2 <;> omega
+  have a3 : ∏ i ∈ range r, φ (1 + i - 1) = ∏ m ∈ Ico 0 r, φ m := by
+    rw [prod_Ico_eq_prod_range, Nat.sub_zero]
+    exact prod_congr rfl fun i _ => by congr 1; omega
+  have a4 : (∏ i ∈ range r, φ (2 * (1 + i) - 1)) * ∏ i ∈ range r, φ (2 * (1 + i) - 2) =
+      ∏ m ∈ Ico 0 (0 + 2 * r), φ m := by
+    rw [← prod_mul_distrib, ← prod_range_mul_succ_eq_prod_Ico]
+    exact prod_congr rfl fun i _ => by rw [mul_comm]; congr 2 <;> omega
+  rw [a1, a2, a3, a4, ← prod_Ico_consecutive _ (show r ≤ 2 * r by omega)
+      (show 2 * r ≤ r + 2 * r by omega), show r + 2 * r = 3 * r by ring,
+    ← prod_Ico_consecutive _ (show 0 ≤ r by omega) (show r ≤ 0 + 2 * r by omega),
+    show 0 + 2 * r = 2 * r by ring]
+  have := hpos (Ico r (2 * r)); have := hpos (Ico (2 * r) (3 * r)); have := hpos (Ico 0 r)
+  field_simp
+
+/-- The double products of (26.12.6) and (26.12.7) agree for every sequence `c` without zeros:
+`∏_{1≤h<j≤r} c(h+2j-1)/c(h+j-1) = ∏_{h=1}^r ∏_{j=h}^r c(r+h+j-1)/c(2h+j-1)`. -/
+lemma prod_Ioc_eq_prod_Icc {c : ℕ → K} (hc : ∀ m, 1 ≤ m → c m ≠ 0) (r : ℕ) :
+    ∏ h ∈ Icc 1 r, ∏ j ∈ Ioc h r, (c (h + 2 * j - 1) / c (h + j - 1)) =
+      ∏ h ∈ Icc 1 r, ∏ j ∈ Icc h r, (c (r + h + j - 1) / c (2 * h + j - 1)) := by
+  rw [prod_comm' (t' := Icc 1 r) (s' := fun j => Ico 1 j) (fun h j => by
+      simp only [mem_Icc, mem_Ioc, mem_Ico]; omega)]
+  rw [prod_congr rfl fun j hj => prod_Ico_column hc (mem_Icc.1 hj).1,
+    prod_congr rfl fun h hh => prod_Icc_row hc (mem_Icc.1 hh).1 (mem_Icc.1 hh).2]
+  have hφ := genFactorial_ne_zero hc
+  have e1 : ∀ j ∈ Icc 1 r, (genFactorial c (3 * j - 2) / genFactorial c (2 * j - 1)) /
+      (genFactorial c (2 * j - 2) / genFactorial c (j - 1)) = genFactorial c (3 * j - 2) *
+        (genFactorial c (j - 1) / (genFactorial c (2 * j - 1) * genFactorial c (2 * j - 2))) :=
+    fun j _ => by have := hφ (j - 1); have := hφ (2 * j - 1); have := hφ (2 * j - 2); field_simp
+  have e2 : ∀ h ∈ Icc 1 r, (genFactorial c (2 * r + h - 1) / genFactorial c (r + 2 * h - 2)) /
+      (genFactorial c (r + 2 * h - 1) / genFactorial c (3 * h - 2)) =
+        genFactorial c (3 * h - 2) * (genFactorial c (2 * r + h - 1) /
+          (genFactorial c (r + 2 * h - 2) * genFactorial c (r + 2 * h - 1))) :=
+    fun h _ => by
+      have := hφ (3 * h - 2); have := hφ (r + 2 * h - 2); have := hφ (r + 2 * h - 1)
+      field_simp
+  rw [prod_congr rfl e1, prod_congr rfl e2, prod_mul_distrib, prod_mul_distrib,
+    prod_genFactorial_eq hc]
+
+end Generic
+
+/-- The products of (26.12.6) and (26.12.7) agree. -/
+lemma prod_cyclicallySymmetric_eq (r : ℕ) :
+    (∏ h ∈ Icc 1 r, ((3 * h - 1 : ℚ) / (3 * h - 2))) *
+        ∏ h ∈ Icc 1 r, ∏ j ∈ Ioc h r, ((h + 2 * j - 1 : ℚ) / (h + j - 1)) =
+      ∏ h ∈ Icc 1 r, (((3 * h - 1 : ℚ) / (3 * h - 2)) *
+        ∏ j ∈ Icc h r, ((r + h + j - 1 : ℚ) / (2 * h + j - 1))) := by
+  rw [prod_mul_distrib]
+  congr 1
+  have key := prod_Ioc_eq_prod_Icc (c := fun m : ℕ => (m : ℚ))
+    (fun m hm => by exact_mod_cast (by omega : m ≠ 0)) r
+  refine (prod_congr rfl fun h hh => prod_congr rfl fun j hj => ?_).trans
+    (key.trans (prod_congr rfl fun h hh => prod_congr rfl fun j hj => ?_))
+  · simp only [mem_Icc, mem_Ioc] at hh hj
+    rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
+    push_cast; ring
+  · simp only [mem_Icc] at hh hj
+    rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
+    push_cast; ring
+
+end CyclicProduct
+
 /-- (26.12.7): the equivalent form `∏_{h=1}^r ((3h-1)/(3h-2) ∏_{j=h}^r (r+h+j-1)/(2h+j-1))`. -/
 @[dlmf 26.12.E7]
 theorem card_cyclicallySymmetric_planePartitionsIn' (r : ℕ) :
     ((planePartitionsIn r r r).filter IsCyclicallySymmetricPP).card =
       ∏ h ∈ Icc 1 r, (((3 * h - 1 : ℚ) / (3 * h - 2)) *
         ∏ j ∈ Icc h r, ((r + h + j - 1 : ℚ) / (2 * h + j - 1))) := by
-  sorry
+  rw [card_cyclicallySymmetric_planePartitionsIn,
+    CyclicProduct.prod_cyclicallySymmetric_eq]
 
 /-- (26.12.8): the number of totally symmetric plane partitions in `B(r, r, r)` is
 `∏_{1≤h≤j≤r} (h+j+r-1)/(h+2j-2)`. -/
@@ -529,6 +677,53 @@ theorem isDescendingPlanePartition_example : IsDescendingPlanePartition
   · intro i hi
     have hi3 : i < 3 := by simp at hi; omega
     interval_cases i <;> simp
+
+/-- Lists of bounded length with entries in a finite set form a finite set. -/
+lemma finite_setOf_length_le_forall_mem {α : Type*} {S : Set α} (hS : S.Finite) (n : ℕ) :
+    {l : List α | l.length ≤ n ∧ ∀ a ∈ l, a ∈ S}.Finite := by
+  have := hS.to_subtype
+  refine ((List.finite_length_le S n).image (List.map Subtype.val)).subset ?_
+  rintro l ⟨hl, hmem⟩
+  refine ⟨l.attach.map fun x => ⟨x.1, hmem x.1 x.2⟩, by simpa using hl, ?_⟩
+  simp [List.map_map, Function.comp_def]
+
+/-- In a descending plane partition with parts at most `r`, row `i` has fewer than `r - i`
+parts. -/
+lemma length_getElem_add_lt_of_descending {d : List (List ℕ)} {r : ℕ}
+    (hd : IsDescendingPlanePartition d) (hr : ∀ row ∈ d, ∀ a ∈ row, a ≤ r) :
+    ∀ i (hi : i < d.length), (d[i]).length + i < r := by
+  intro i
+  induction i with
+  | zero =>
+    intro hi
+    have h1 := (hd.2 0 hi).1
+    have hne := (hd.1.1 _ (List.getElem_mem hi)).1
+    obtain ⟨a, l, hl⟩ := List.exists_cons_of_ne_nil hne
+    have ha : a ≤ r := hr _ (List.getElem_mem hi) a (by rw [hl]; simp)
+    rw [hl] at h1 ⊢
+    simp only [List.headD_cons] at h1
+    omega
+  | succ i ih =>
+    intro hi
+    have := ih (by omega)
+    have := (hd.1.2 i hi).1
+    omega
+
+/-- There are finitely many descending plane partitions with parts at most `r`. -/
+instance (r : ℕ) : Finite (DescendingPlanePartitionIn r) := by
+  refine Set.Finite.to_subtype (s := {d | IsDescendingPlanePartition d ∧
+    ∀ row ∈ d, ∀ a ∈ row, a ≤ r}) ?_
+  have hrows := finite_setOf_length_le_forall_mem (Set.finite_Iic r) r
+  refine (finite_setOf_length_le_forall_mem hrows r).subset ?_
+  rintro d ⟨hd, hr⟩
+  have hlen := length_getElem_add_lt_of_descending hd hr
+  refine ⟨?_, fun row hrow => ⟨?_, fun a ha => hr row hrow a ha⟩⟩
+  · by_contra h
+    have := hlen (d.length - 1) (by omega)
+    omega
+  · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hrow
+    have := hlen i hi
+    omega
 
 /-- (26.12.19): the number of descending plane partitions in `B(r, r, r)` is
 `∏_{h=0}^{r-1} (3h+1)!/(r+h)!`. -/

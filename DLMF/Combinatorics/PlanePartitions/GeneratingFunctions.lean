@@ -714,6 +714,17 @@ theorem sum_symmetric_planePartitionsIn_pow {q : ℂ} (hq : ∀ m : ℕ, 0 < m �
           (1 - q ^ (2 * (h + j + t - 1))) / (1 - q ^ (2 * (h + j - 1))) := by
   sorry
 
+/-- The two products of (26.12.23) agree, for `q` not a root of unity. -/
+lemma prod_cyclicallySymmetric_pow_eq {q : ℂ} (hq : ∀ m : ℕ, 0 < m → q ^ m ≠ 1) (r : ℕ) :
+    (∏ h ∈ Icc 1 r, (1 - q ^ (3 * h - 1)) / (1 - q ^ (3 * h - 2))) *
+        ∏ h ∈ Icc 1 r, ∏ j ∈ Ioc h r,
+          (1 - q ^ (3 * (h + 2 * j - 1))) / (1 - q ^ (3 * (h + j - 1))) =
+      ∏ h ∈ Icc 1 r, ((1 - q ^ (3 * h - 1)) / (1 - q ^ (3 * h - 2)) *
+        ∏ j ∈ Icc h r, (1 - q ^ (3 * (r + h + j - 1))) / (1 - q ^ (3 * (2 * h + j - 1)))) := by
+  rw [prod_mul_distrib]
+  exact congrArg _ (CyclicProduct.prod_Ioc_eq_prod_Icc (c := fun m : ℕ => 1 - q ^ (3 * m))
+    (fun m hm => sub_ne_zero.2 (hq _ (by omega)).symm) r)
+
 /-- (26.12.23): `∑_{π ⊆ B(r,r,r) cyclically symmetric} q^{|π|}` equals
 `∏_{h=1}^r (1-q^{3h-1})/(1-q^{3h-2}) ∏_{1≤h<j≤r} (1-q^{3(h+2j-1)})/(1-q^{3(h+j-1)})` and
 `∏_{h=1}^r ((1-q^{3h-1})/(1-q^{3h-2}) ∏_{j=h}^r (1-q^{3(r+h+j-1)})/(1-q^{3(2h+j-1)}))`, for `q`

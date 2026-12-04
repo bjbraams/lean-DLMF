@@ -9,6 +9,8 @@ import Carlson.Elliptic.QuarticIntegral
 import DLMF.EllipticIntegrals.Symmetric
 public import DLMF.EllipticIntegrals.Reduction
 import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+import DLMF.EllipticIntegrals.LegendreSymmetricForms
+import DLMF.EllipticIntegrals.SymmetricSpecialCasesRD
 
 /-!
 # Algebraic identities for the reduction of elliptic integrals (DLMF §19.29)
@@ -746,6 +748,175 @@ theorem SymmetricReduction.integral_ratio5_s {a b : Fin 5 → ℂ} {x y : ℝ}
         2 * symmetricEllipticRC (pairSFive a b x y α β γ δ ^ 2) (pairQFiveSq a b x y α β γ δ) := by
   sorry
 
+namespace SymmetricReduction.GradshteynRyzhik
+
+/-- The substitution `t = b - (b - c) sin²θ` used for (19.29.10). -/
+def node (b c θ : ℝ) : ℝ := b - (b - c) * Real.sin θ ^ 2
+
+/-- `node b c` is strictly decreasing on `[0, π/2]` when `c < b`. -/
+lemma strictAntiOn_node {b c : ℝ} (hcb : c < b) : StrictAntiOn (node b c) (Icc 0 (π / 2)) := by
+  intro s hs t ht hst
+  have hs' : s ∈ Icc (-(π / 2)) (π / 2) := ⟨by linarith [hs.1, Real.pi_pos], hs.2⟩
+  have ht' : t ∈ Icc (-(π / 2)) (π / 2) := ⟨by linarith [ht.1, Real.pi_pos], ht.2⟩
+  have h1 := Real.strictMonoOn_sin hs' ht' hst
+  have h0 : 0 ≤ Real.sin s :=
+    Real.sin_nonneg_of_nonneg_of_le_pi hs.1 (by linarith [hs.2, Real.pi_pos])
+  have hsq : Real.sin s ^ 2 < Real.sin t ^ 2 := by gcongr
+  unfold node
+  nlinarith
+
+/-- `node b c` maps `(0, φ)` onto `(u, b)` when `node b c φ = u`, `0 < φ ≤ π/2`. -/
+lemma image_node {b c u φ : ℝ} (hcb : c < b) (hφ0 : 0 < φ) (hφ1 : φ ≤ π / 2)
+    (hφu : node b c φ = u) : node b c '' Ioo 0 φ = Ioo u b := by
+  have h0 : node b c 0 = b := by simp [node]
+  have hanti := (strictAntiOn_node hcb).mono (Icc_subset_Icc_right hφ1)
+  apply Subset.antisymm
+  · rintro _ ⟨θ, hθ, rfl⟩
+    exact ⟨hφu.symm.trans_lt (hanti (Ioo_subset_Icc_self hθ) ⟨hφ0.le, le_rfl⟩ hθ.2),
+      (hanti ⟨le_rfl, hφ0.le⟩ (Ioo_subset_Icc_self hθ) hθ.1).trans_eq h0⟩
+  · have hc : Continuous (node b c) := by unfold node; fun_prop
+    have := intermediate_value_Ioo' hφ0.le hc.continuousOn
+    rwa [h0, hφu] at this
+
+/-- The substitution `t = b - (b - c) sin²θ` in the integral of (19.29.10). -/
+lemma integral_eq_integral_node {a b c u φ : ℝ} (hab : b < a) (hcb : c < b) (hφ0 : 0 < φ)
+    (hφ1 : φ < π / 2) (hφu : node b c φ = u) :
+    ∫ t in Ioo u b, √((a - t) / ((b - t) * (t - c) ^ 3)) =
+      ∫ θ in Ioo 0 φ, 2 * √((a - b) + (b - c) * Real.sin θ ^ 2) /
+        ((b - c) * Real.cos θ ^ 2) := by
+  have hder : ∀ θ ∈ Ioo 0 φ, HasDerivWithinAt (node b c)
+      (-((b - c) * (2 * Real.sin θ * Real.cos θ))) (Ioo 0 φ) θ := fun θ _ => by
+    have h := (((Real.hasDerivAt_sin θ).pow 2).const_mul (b - c)).const_sub b
+    convert h.hasDerivWithinAt using 1
+    · funext t; simp [node]
+    · simp
+  rw [← image_node hcb hφ0 hφ1.le hφu, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
+    hder ((strictAntiOn_node hcb).injOn.mono (Ioo_subset_Icc_self.trans
+      (Icc_subset_Icc_right hφ1.le)))]
+  refine setIntegral_congr_fun measurableSet_Ioo fun θ hθ => ?_
+  have hs : 0 < Real.sin θ :=
+    Real.sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, Real.pi_pos])
+  have hc : 0 < Real.cos θ :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2]⟩
+  have hA : 0 < a - b + (b - c) * Real.sin θ ^ 2 := by nlinarith
+  have hcs := Real.sin_sq_add_cos_sq θ
+  have e : (a - node b c θ) / ((b - node b c θ) * (node b c θ - c) ^ 3) =
+      (√(a - b + (b - c) * Real.sin θ ^ 2) / ((b - c) ^ 2 * Real.sin θ * Real.cos θ ^ 3)) ^ 2 := by
+    rw [div_pow, Real.sq_sqrt hA.le, show node b c θ - c = (b - c) * Real.cos θ ^ 2 by
+      unfold node; linear_combination -(b - c) * hcs]
+    unfold node
+    field_simp
+    ring
+  rw [smul_eq_mul, e, Real.sqrt_sq (by positivity), abs_neg, abs_of_pos (by positivity)]
+  field_simp
+
+/-- Integration by parts for (19.29.10): with `H(θ) = tan θ √(A + B sin²θ)`,
+`∫₀^φ 2√(A + B sin²θ)/(B cos²θ) dθ = (2/B) H(φ) - 2 ∫₀^φ sin²θ/√(A + B sin²θ) dθ`. -/
+lemma integral_sqrt_div_cos_sq {A B φ : ℝ} (hA : 0 < A) (hB : 0 < B) (hφ0 : 0 < φ)
+    (hφ1 : φ < π / 2) :
+    ∫ θ in Ioo 0 φ, 2 * √(A + B * Real.sin θ ^ 2) / (B * Real.cos θ ^ 2) =
+      2 / B * (Real.sin φ / Real.cos φ * √(A + B * Real.sin φ ^ 2)) -
+        2 * ∫ θ in Ioo 0 φ, Real.sin θ ^ 2 / √(A + B * Real.sin θ ^ 2) := by
+  have hpos : ∀ θ, 0 < A + B * Real.sin θ ^ 2 := fun θ => by positivity
+  have hcos : ∀ θ ∈ Icc 0 φ, Real.cos θ ≠ 0 := fun θ hθ =>
+    (Real.cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2]⟩).ne'
+  have hsq : Continuous fun θ => √(A + B * Real.sin θ ^ 2) := by fun_prop
+  have hsq0 : ∀ θ, √(A + B * Real.sin θ ^ 2) ≠ 0 := fun θ => (Real.sqrt_pos.mpr (hpos θ)).ne'
+  have hc1 : ContinuousOn (fun θ => √(A + B * Real.sin θ ^ 2) / Real.cos θ ^ 2) (Icc 0 φ) :=
+    hsq.continuousOn.div (by fun_prop) fun θ hθ => pow_ne_zero 2 (hcos θ hθ)
+  have hc2 : Continuous fun θ => Real.sin θ ^ 2 / √(A + B * Real.sin θ ^ 2) :=
+    (by fun_prop : Continuous fun θ => Real.sin θ ^ 2).div hsq hsq0
+  have hderiv : ∀ θ ∈ Icc 0 φ, HasDerivAt (fun θ => Real.sin θ / Real.cos θ *
+      √(A + B * Real.sin θ ^ 2))
+      (√(A + B * Real.sin θ ^ 2) / Real.cos θ ^ 2 +
+        B * (Real.sin θ ^ 2 / √(A + B * Real.sin θ ^ 2))) θ := by
+    intro θ hθ
+    have h1 := ((Real.hasDerivAt_sin θ).div (Real.hasDerivAt_cos θ) (hcos θ hθ)).mul
+      (((((Real.hasDerivAt_sin θ).pow 2).const_mul B).const_add A).sqrt (hpos θ).ne')
+    convert h1 using 1
+    have hc := hcos θ hθ
+    have := hsq0 θ
+    have hcs := Real.sin_sq_add_cos_sq θ
+    simp only [Pi.div_apply, Pi.pow_apply]
+    field_simp
+    rw [Real.sq_sqrt (hpos θ).le]
+    simp only [Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl, pow_one]
+    linear_combination -2 * (A + B * Real.sin θ ^ 2) * hcs
+  have hF := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hφ0.le
+    (HasDerivAt.continuousOn fun θ hθ => hderiv θ hθ)
+    (fun θ hθ => hderiv θ (Ioo_subset_Icc_self hθ))
+    ((hc1.add (hc2.continuousOn.const_smul B)).intervalIntegrable_of_Icc hφ0.le)
+  rw [intervalIntegral.integral_add (hc1.intervalIntegrable_of_Icc hφ0.le)
+    ((hc2.const_mul B).intervalIntegrable _ _), intervalIntegral.integral_const_mul] at hF
+  simp only [Real.sin_zero, zero_div, zero_mul, sub_zero] at hF
+  rw [intervalIntegral.integral_of_le hφ0.le, intervalIntegral.integral_of_le hφ0.le,
+    integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo] at hF
+  have e : ∀ θ, 2 * √(A + B * Real.sin θ ^ 2) / (B * Real.cos θ ^ 2) =
+      2 / B * (√(A + B * Real.sin θ ^ 2) / Real.cos θ ^ 2) := fun θ => by
+    field_simp
+  simp only [e]
+  rw [integral_const_mul, ← hF]
+  field_simp
+  ring
+
+/-- The `R_D` of (19.29.10) as a Legendre integral (DLMF 19.25.13 with an imaginary modulus
+and homogeneity): with `sin²φ = (b - u)/(b - c)` and `m = (b - c)/(a - b)`,
+`R_D((a - b)(u - c), (b - c)(a - u), (a - b)(b - c)) =
+((a - b)(b - u))^{-3/2} · 3 ∫₀^φ sin²θ/√(1 + m sin²θ) dθ`. -/
+lemma symmetricEllipticRD_eq_integral {a b u c φ : ℝ} (hab : b < a) (hbu : u < b) (huc : c < u)
+    (hφ0 : 0 < φ) (hφ1 : φ < π / 2) (hsφ : Real.sin φ ^ 2 = (b - u) / (b - c)) :
+    symmetricEllipticRD ((a - b) * (u - c) : ℝ) ((b - c) * (a - u) : ℝ) ((a - b) * (b - c) : ℝ) =
+      ((((a - b) * (b - u)) ^ (-3 / 2 : ℝ) * (3 * ∫ θ in (0 : ℝ)..φ,
+        Real.sin θ ^ 2 / √(1 + (b - c) / (a - b) * Real.sin θ ^ 2)) : ℝ) : ℂ) := by
+  set m := (b - c) / (a - b) with hm
+  set μ := (a - b) * (b - u) with hμ
+  have hm0 : 0 < m := div_pos (by linarith) (by linarith)
+  have hμ0 : 0 < μ := mul_pos (by linarith) (by linarith)
+  have hs0 : 0 < Real.sin φ ^ 2 := by rw [hsφ]; exact div_pos (by linarith) (by linarith)
+  have hs1 : Real.sin φ ^ 2 < 1 := by
+    rw [hsφ, div_lt_one (by linarith)]; linarith
+  set k : ℂ := I * (√m : ℂ) with hk
+  have hk2 : k ^ 2 = -(m : ℂ) := by
+    rw [hk, mul_pow, I_sq, ← ofReal_pow, Real.sq_sqrt hm0.le]; ring
+  have L := symmetricEllipticRD_csc_sq_eq_integral hφ0 hφ1.le k
+  have hc1 : (0 : ℝ) < 1 / Real.sin φ ^ 2 - 1 := by
+    rw [sub_pos, lt_div_iff₀ hs0]; linarith
+  have e1 : (((1 / Real.sin φ ^ 2 : ℝ) : ℂ) - 1) = ((1 / Real.sin φ ^ 2 - 1 : ℝ) : ℂ) := by
+    push_cast; ring
+  have e2 : (((1 / Real.sin φ ^ 2 : ℝ) : ℂ) - k ^ 2) = ((1 / Real.sin φ ^ 2 + m : ℝ) : ℂ) := by
+    rw [hk2]; push_cast; ring
+  rw [e1, e2] at L
+  have hsm := symmetricEllipticRD_smul hμ0 (ofReal_mem_slitPlane.mpr hc1)
+    (ofReal_mem_slitPlane.mpr (by positivity : (0 : ℝ) < 1 / Real.sin φ ^ 2 + m))
+    (ofReal_mem_slitPlane.mpr (by positivity : (0 : ℝ) < 1 / Real.sin φ ^ 2))
+  rw [L] at hsm
+  have hb1 : (b - c) ≠ 0 := by linarith
+  have hb2 : (b - u) ≠ 0 := by linarith
+  have ha1 : (a - b) ≠ 0 := by linarith
+  have hcsc : 1 / Real.sin φ ^ 2 = (b - c) / (b - u) := by rw [hsφ]; field_simp
+  have f1 : ((a - b) * (u - c) : ℝ) = μ * (1 / Real.sin φ ^ 2 - 1) := by
+    rw [hcsc, hμ]; field_simp; ring
+  have f2 : ((b - c) * (a - u) : ℝ) = μ * (1 / Real.sin φ ^ 2 + m) := by
+    rw [hcsc, hμ, hm]; field_simp; ring
+  have f3 : ((a - b) * (b - c) : ℝ) = μ * (1 / Real.sin φ ^ 2) := by
+    rw [hcsc, hμ]; field_simp
+  rw [f1, f2, f3, ofReal_mul μ, ofReal_mul μ, ofReal_mul μ, hsm]
+  have hint : ∀ θ : ℝ, (Real.sin θ : ℂ) ^ 2 * (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) =
+      ((Real.sin θ ^ 2 / √(1 + m * Real.sin θ ^ 2) : ℝ) : ℂ) := fun θ => by
+    have hp : 0 < 1 + m * Real.sin θ ^ 2 := by positivity
+    rw [hk2, show (1 : ℂ) - -(m : ℂ) * (Real.sin θ : ℂ) ^ 2 =
+      ((1 + m * Real.sin θ ^ 2 : ℝ) : ℂ) by push_cast; ring,
+      show (-(1 / 2 : ℂ)) = ((-(1 / 2) : ℝ) : ℂ) by push_cast; ring, ← ofReal_cpow hp.le,
+      Real.rpow_neg hp.le, ← Real.sqrt_eq_rpow]
+    push_cast; ring
+  simp only [hint]
+  rw [intervalIntegral.integral_ofReal, show (-3 / 2 : ℂ) = ((-3 / 2 : ℝ) : ℂ) by push_cast; ring,
+    ← ofReal_cpow hμ0.le]
+  push_cast
+  ring
+
+end SymmetricReduction.GradshteynRyzhik
+
 /-- DLMF 19.29.10 (Gradshteyn–Ryzhik 3.142(2) as a cubic case of (19.29.7)): for real
 `a > b > u > c`,
 `∫_u^b √((a - t)/((b - t)(t - c)³)) dt = -(2/3)(a - b)(b - u)^{3/2}
@@ -758,6 +929,58 @@ theorem SymmetricReduction.gradshteynRyzhik_3_142 {a b u c : ℝ} (hab : b < a) 
           symmetricEllipticRD ((a - b) * (u - c) : ℝ) ((b - c) * (a - u) : ℝ)
               ((a - b) * (b - c) : ℝ) +
         ((2 / (b - c) * √((a - u) * (b - u) / (u - c)) : ℝ) : ℂ) := by
-  sorry
+  set q := (b - u) / (b - c) with hq
+  have hq0 : 0 < q := div_pos (by linarith) (by linarith)
+  have hq1 : q < 1 := by rw [hq, div_lt_one (by linarith)]; linarith
+  set φ := Real.arcsin √q with hφ
+  have hsin : Real.sin φ = √q :=
+    Real.sin_arcsin (by linarith [Real.sqrt_nonneg q]) (Real.sqrt_le_one.mpr hq1.le)
+  have hsφ : Real.sin φ ^ 2 = q := by rw [hsin, Real.sq_sqrt hq0.le]
+  have hcos : Real.cos φ = √(1 - q) := by rw [hφ, Real.cos_arcsin, Real.sq_sqrt hq0.le]
+  have hφ0 : 0 < φ := Real.arcsin_pos.mpr (Real.sqrt_pos.mpr hq0)
+  have hφ1 : φ < π / 2 := Real.arcsin_lt_pi_div_two.mpr
+    ((Real.sqrt_lt_sqrt hq0.le hq1).trans_eq Real.sqrt_one)
+  have hbc0 : b - c ≠ 0 := by linarith
+  have huc0 : u - c ≠ 0 := by linarith
+  have hnode : GradshteynRyzhik.node b c φ = u := by
+    unfold GradshteynRyzhik.node; rw [hsφ, hq]; field_simp; ring
+  have hA : 0 < a - b := by linarith
+  have hB : 0 < b - c := by linarith
+  rw [GradshteynRyzhik.integral_eq_integral_node hab (by linarith) hφ0 hφ1 hnode,
+    GradshteynRyzhik.integral_sqrt_div_cos_sq hA hB hφ0 hφ1,
+    GradshteynRyzhik.symmetricEllipticRD_eq_integral hab hbu huc hφ0 hφ1 hsφ]
+  set m := (b - c) / (a - b) with hm
+  have hJ : ∫ θ in Ioo 0 φ, Real.sin θ ^ 2 / √(a - b + (b - c) * Real.sin θ ^ 2) =
+      (√(a - b))⁻¹ * ∫ θ in (0 : ℝ)..φ, Real.sin θ ^ 2 / √(1 + m * Real.sin θ ^ 2) := by
+    rw [intervalIntegral.integral_of_le hφ0.le, integral_Ioc_eq_integral_Ioo,
+      ← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioo fun θ _ => ?_
+    rw [show a - b + (b - c) * Real.sin θ ^ 2 = (a - b) * (1 + m * Real.sin θ ^ 2) by
+      rw [hm]; field_simp, Real.sqrt_mul hA.le]
+    field_simp
+  rw [hJ, show (3 / 2 : ℂ) = ((3 / 2 : ℝ) : ℂ) by push_cast; ring,
+    ← ofReal_cpow (by linarith : (0 : ℝ) ≤ b - u)]
+  have hT : Real.sin φ / Real.cos φ * √(a - b + (b - c) * Real.sin φ ^ 2) =
+      √((a - u) * (b - u) / (u - c)) := by
+    rw [hsφ, hsin, hcos, ← Real.sqrt_div' _ (by linarith : 0 ≤ 1 - q),
+      ← Real.sqrt_mul (div_nonneg hq0.le (by linarith))]
+    congr 1
+    rw [hq, eq_div_iff huc0, show 1 - (b - u) / (b - c) = (u - c) / (b - c) by
+      field_simp; ring]
+    field_simp
+    ring
+  have hP : (a - b) * (b - u) ^ (3 / 2 : ℝ) * ((a - b) * (b - u)) ^ (-3 / 2 : ℝ) =
+      (√(a - b))⁻¹ := by
+    have hbu' : 0 < b - u := by linarith
+    rw [Real.mul_rpow hA.le hbu'.le, Real.sqrt_eq_rpow, ← Real.rpow_neg hA.le]
+    calc (a - b) * (b - u) ^ (3 / 2 : ℝ) * ((a - b) ^ (-3 / 2 : ℝ) * (b - u) ^ (-3 / 2 : ℝ))
+        = (a - b) ^ ((1 : ℝ) + -3 / 2) * (b - u) ^ ((3 / 2 : ℝ) + -3 / 2) := by
+          rw [Real.rpow_add hA, Real.rpow_add hbu', Real.rpow_one]; ring
+      _ = (a - b) ^ (-(1 / 2) : ℝ) := by norm_num
+  set J := ∫ θ in (0 : ℝ)..φ, Real.sin θ ^ 2 / √(1 + m * Real.sin θ ^ 2)
+  have hP' := congrArg (fun r : ℝ => (r : ℂ)) hP
+  rw [hT]
+  push_cast at hP' ⊢
+  linear_combination (2 * (J : ℂ)) * hP'
 
 end DLMF.EllipticIntegrals

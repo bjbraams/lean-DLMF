@@ -9,6 +9,7 @@ public import DLMF.CoalescingSaddles.AuxiliaryData
 public import DLMF.CoalescingSaddles.Asymptotics.Pearcey
 import DLMF.CoalescingSaddles.CanonicalIntegrals.OscillatoryRepresentations
 import DLMF.CoalescingSaddles.Basic.ContoursAndSymmetries
+import DLMF.Bessel.Asymptotics
 
 /-!
 # Leading-order asymptotics of the canonical integrals
@@ -67,6 +68,11 @@ dominated convergence to a complex Gaussian integral. 36.11.6 for `z → +∞`
 scaling `r = u/z^{1/3}`, dominated convergence to `∫_0^∞ e^{iπ/10} exp(i(ue^{iπ/10})³) du`, and
 rotation of that ray to the angle `π/6` (the `θ`-derivative of the ray integral vanishes), where
 it equals `e^{iπ/6} Γ(4/3)`.
+
+36.11.7 for `z → +∞` follows from the Bessel form 36.2.28 of `Ψ^{(E)}(0, 0, z)` and the
+large-argument behaviour `J_ν(w) = √(2/(πw)) cos(w - νπ/2 - π/4) + O(w^{-3/2})` (DLMF 10.7.8,
+`DLMF.Bessel.besselJ_sub_cos_isBigO`); 36.11.8 for `z → +∞` follows from 36.2.29 and the
+`z → -∞` form of 36.11.7.
 -/
 
 public noncomputable section
@@ -311,8 +317,7 @@ private lemma integrableOn_cubic_dominating :
     (by norm_num) (by norm_num) (by positivity)
   have h3 := integrableOn_rpow_mul_exp_neg_mul_rpow (s := 3) (p := 3) (b := Real.sqrt 2 / 2)
     (by norm_num) (by norm_num) (by positivity)
-  refine (h0.add (h3.const_mul 3)).congr_fun (fun r hr => ?_) measurableSet_Ioi
-  have hr' : (0 : ℝ) ≤ r := le_of_lt hr
+  refine (h0.add (h3.const_mul 3)).congr_fun (fun r _ => ?_) measurableSet_Ioi
   simp only [Pi.add_apply, Real.rpow_zero, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num,
     Real.rpow_natCast]
   push_cast; ring
@@ -425,7 +430,6 @@ private lemma hasDerivAt_cubicRayIntegral_zero {θ₀ : ℝ} (h1 : π / 10 ≤ �
 /-- The cubic ray integral `G(θ)` is constant on `[π/10, π/6]`. -/
 private lemma cubicRayIntegral_eq_pi_div_ten {θ : ℝ} (h1 : π / 10 ≤ θ) (h2 : θ ≤ π / 6) :
     cubicRayIntegral θ = cubicRayIntegral (π / 10) := by
-  have hle : π / 10 ≤ π / 6 := by linarith [Real.pi_pos]
   refine constant_of_has_deriv_right_zero (f := cubicRayIntegral) (a := π / 10) (b := π / 6)
     (fun x hx => (hasDerivAt_cubicRayIntegral_zero hx.1 hx.2).continuousAt.continuousWithinAt)
     (fun x hx => (hasDerivAt_cubicRayIntegral_zero hx.1 hx.2.le).hasDerivWithinAt) θ ⟨h1, h2⟩
@@ -618,7 +622,6 @@ theorem cuspoidIntegral_two_zero_atTop :
     have := tendsto_integral_pearceySymmetryLineScaled.sub_const L
     rwa [← hL, sub_self] at this
   have h1 := (isLittleO_one_iff ℝ).mpr hT
-  have hpi : 0 < Real.sqrt π := Real.sqrt_pos.mpr Real.pi_pos
   have h2 : (fun y : ℝ => ((1 / Real.sqrt y : ℝ) : ℂ)) =O[atTop]
       (fun y : ℝ => Real.sqrt (π / y)) := by
     refine IsBigO.of_bound (1 / Real.sqrt π) ?_
@@ -714,7 +717,6 @@ theorem cuspoidIntegral_three_z_atTop' :
   rw [hre, hL, ← mul_sub, ← mul_sub, abs_mul, abs_two, abs_mul, abs_of_pos (inv_pos.mpr hs)]
   have hHG : |H.re - G.re| ≤ ‖H - G‖ := by
     rw [← sub_re]; exact abs_re_le_norm _
-  have hz' : ‖H - G‖ < c / 2 := hz
   have hsi : 0 < s⁻¹ := inv_pos.mpr hs
   nlinarith
 
@@ -743,6 +745,51 @@ theorem cuspoidIntegral_three_z_atBot :
       (fun z : ℝ => 2 * Real.sqrt π * (5 : ℝ) ^ (1 / 4 : ℝ) / (3 * |z|) ^ (3 / 4 : ℝ)) := by
   sorry
 
+/-- The leading terms of the Bessel form of `Ψ^{(E)}(0, 0, z)`. -/
+private lemma ellipticUmbilicAxis_leading_eq {z : ℝ} (hz : 0 < z) :
+    2 * π * (Real.sqrt (π * z / 27) : ℂ) * exp (2 / 27 * I * (z : ℂ) ^ 3) *
+      ((Real.sqrt (2 / (π * (2 / 27 * z ^ 3))) : ℂ) *
+          cos (((2 / 27 * z ^ 3 : ℝ) : ℂ) - (-1 / 6 : ℂ) * π / 2 - π / 4) +
+        I * ((Real.sqrt (2 / (π * (2 / 27 * z ^ 3))) : ℂ) *
+          cos (((2 / 27 * z ^ 3 : ℝ) : ℂ) - (1 / 6 : ℂ) * π / 2 - π / 4))) =
+      π / z * (I + Real.sqrt 3 * exp (4 / 27 * I * z ^ 3)) := by
+  set w : ℝ := 2 / 27 * z ^ 3 with hw
+  have hsq : Real.sqrt (π * z / 27) * Real.sqrt (2 / (π * w)) = 1 / z := by
+    rw [← Real.sqrt_mul (by positivity), hw,
+      show π * z / 27 * (2 / (π * (2 / 27 * z ^ 3))) = (1 / z) ^ 2 by field_simp,
+      Real.sqrt_sq (by positivity)]
+  have e1 : ((-1 / 6 : ℂ) * π / 2 + π / 4) = ((π / 6 : ℝ) : ℂ) := by push_cast; ring
+  have e2 : ((1 / 6 : ℂ) * π / 2 + π / 4) = ((π / 3 : ℝ) : ℂ) := by push_cast; ring
+  rw [sub_sub, sub_sub, e1, e2, ← ofReal_sub, ← ofReal_sub, ← ofReal_cos, ← ofReal_cos,
+    Real.cos_sub, Real.cos_sub, Real.cos_pi_div_six, Real.sin_pi_div_six, Real.cos_pi_div_three,
+    Real.sin_pi_div_three]
+  have hE1 : exp (2 / 27 * I * (z : ℂ) ^ 3) = Real.cos w + Real.sin w * I := by
+    rw [show 2 / 27 * I * (z : ℂ) ^ 3 = (w : ℂ) * I by rw [hw]; push_cast; ring, exp_mul_I,
+      ofReal_cos, ofReal_sin]
+  have hE2 : exp (4 / 27 * I * (z : ℂ) ^ 3) =
+      (2 * Real.cos w ^ 2 - 1 : ℝ) + (2 * Real.sin w * Real.cos w : ℝ) * I := by
+    rw [show 4 / 27 * I * (z : ℂ) ^ 3 = ((2 * w : ℝ) : ℂ) * I by rw [hw]; push_cast; ring,
+      exp_mul_I, ← ofReal_cos, ← ofReal_sin, Real.cos_two_mul, Real.sin_two_mul]
+  rw [hE1, hE2]
+  have hsqC : (Real.sqrt (π * z / 27) : ℂ) * (Real.sqrt (2 / (π * w)) : ℂ) = 1 / z := by
+    exact_mod_cast hsq
+  have hpy : (Real.cos w : ℂ) ^ 2 + (Real.sin w : ℂ) ^ 2 = 1 := by
+    exact_mod_cast Real.cos_sq_add_sin_sq w
+  push_cast at hpy ⊢
+  linear_combination (2 * (π : ℂ) * (cos (w : ℂ) + sin (w : ℂ) * I) *
+      ((cos (w : ℂ) * ((Real.sqrt 3 : ℂ) / 2) + sin (w : ℂ) * (1 / 2)) +
+        I * (cos (w : ℂ) * (1 / 2) + sin (w : ℂ) * ((Real.sqrt 3 : ℂ) / 2)))) * hsqC +
+    ((π : ℂ) / z * (I - (Real.sqrt 3 : ℂ))) * hpy +
+    ((π : ℂ) * sin (w : ℂ) * (cos (w : ℂ) + (Real.sqrt 3 : ℂ) * sin (w : ℂ)) / z) * I_sq
+
+
+/-- `√(πz/27) = z⁻¹ √(π/2) √(2z³/27)` for `z > 0`. -/
+private lemma sqrt_pi_mul_div_27_eq {z : ℝ} (hz : 0 < z) :
+    Real.sqrt (π * z / 27) = 1 / z * (Real.sqrt (π / 2) * Real.sqrt (2 / 27 * z ^ 3)) := by
+  rw [← Real.sqrt_mul (by positivity), show π / 2 * (2 / 27 * z ^ 3) = z ^ 2 * (π * z / 27) by
+    ring, Real.sqrt_mul (by positivity), Real.sqrt_sq hz.le]
+  field_simp
+
 /-- The elliptic umbilic integral on the `z`-axis, `z → +∞` (DLMF 36.11.7):
 `Ψ^{(E)}(0, 0, z) = (π/z)(i + √3 exp(4iz³/27) + o(1))`. -/
 @[dlmf 36.11.E7]
@@ -750,7 +797,38 @@ theorem ellipticUmbilicIntegral_z_atTop :
     (fun z : ℝ => ellipticUmbilicIntegral 0 0 z -
         π / z * (I + Real.sqrt 3 * exp (4 / 27 * I * z ^ 3))) =o[atTop]
       (fun z : ℝ => 1 / z) := by
-  sorry
+  set w : ℝ → ℝ := fun z => 2 / 27 * z ^ 3 with hwdef
+  have hw : Tendsto w atTop atTop :=
+    (tendsto_pow_atTop (by norm_num : 3 ≠ 0)).const_mul_atTop (by norm_num)
+  set E : ℂ → ℝ → ℂ := fun ν x => (Complex.besselJ ν x -
+      (Real.sqrt (2 / (π * x)) : ℂ) * cos ((x : ℂ) - ν * π / 2 - π / 4)) * (Real.sqrt x : ℂ)
+    with hE
+  set T : ℝ → ℂ := fun z => E (-1 / 6) (w z) + I * E (1 / 6) (w z) with hT
+  have hT0 : Tendsto T atTop (𝓝 0) := by
+    have h := ((DLMF.Bessel.besselJ_sub_cos_mul_sqrt_tendsto_zero (-1 / 6)).comp hw).add
+      (((DLMF.Bessel.besselJ_sub_cos_mul_sqrt_tendsto_zero (1 / 6)).comp hw).const_mul I)
+    rw [mul_zero, add_zero] at h
+    exact h
+  set C : ℂ := 2 * π * (Real.sqrt (π / 2) : ℂ) with hC
+  have h1 : (fun z : ℝ => C * exp (2 / 27 * I * (z : ℂ) ^ 3) * T z) =o[atTop]
+      (fun _ => (1 : ℝ)) := by
+    have hb : (fun z : ℝ => C * exp (2 / 27 * I * (z : ℂ) ^ 3)) =O[atTop] (fun _ => (1 : ℝ)) :=
+      IsBigO.of_bound ‖C‖ (Eventually.of_forall fun z => by
+        rw [norm_mul, show 2 / 27 * I * (z : ℂ) ^ 3 = ((2 / 27 * z ^ 3 : ℝ) : ℂ) * I by
+          push_cast; ring, norm_exp_ofReal_mul_I]; simp)
+    simpa using hb.mul_isLittleO ((isLittleO_one_iff ℝ).mpr hT0)
+  have h2 : (fun z : ℝ => ((1 / z : ℝ) : ℂ)) =O[atTop] (fun z : ℝ => 1 / z) :=
+    IsBigO.of_bound 1 (Eventually.of_forall fun z => by simp)
+  refine (h2.mul_isLittleO h1).congr' ?_ (Eventually.of_forall fun z => mul_one _)
+  filter_upwards [eventually_gt_atTop 0] with z hz
+  rw [ellipticUmbilicIntegral_axis hz, ← ellipticUmbilicAxis_leading_eq hz,
+    sqrt_pi_mul_div_27_eq hz]
+  have hwz : (2 / 27 * (z : ℂ) ^ 3) = ((w z : ℝ) : ℂ) := by simp [hwdef]
+  rw [hwz, show Real.sqrt (2 / 27 * z ^ 3) = Real.sqrt (w z) from rfl,
+    show (2 / 27 * z ^ 3 : ℝ) = w z from rfl]
+  simp only [hT, hE, hC]
+  push_cast
+  ring
 
 /-- The elliptic umbilic integral on the `z`-axis, `z → -∞`: corrected form of DLMF 36.11.7,
 `Ψ^{(E)}(0, 0, z) = (π/z)(i - √3 exp(4iz³/27) + o(1))` (DLMF prints `+√3` for `z → ±∞`; see the
@@ -779,7 +857,48 @@ theorem hyperbolicUmbilicIntegral_z_atTop :
     (fun z : ℝ => hyperbolicUmbilicIntegral 0 0 z -
         2 * π / z * (1 - I / Real.sqrt 3 * exp (I * z ^ 3 / 27))) =o[atTop]
       (fun z : ℝ => 1 / z) := by
-  sorry
+  set a : ℝ := (2 : ℝ) ^ (1 / 3 : ℝ) with ha
+  set b : ℝ := (2 : ℝ) ^ (2 / 3 : ℝ) with hb
+  have hb0 : 0 < b := by positivity
+  have hab : a * b = 2 := by
+    rw [ha, hb, ← Real.rpow_add (by norm_num)]; norm_num
+  have hb3 : b ^ 3 = 4 := by
+    rw [hb, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+  have hg : Tendsto (fun z : ℝ => -z / b) atTop atBot := by
+    simp_rw [neg_div]
+    exact tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_div_const hb0)
+  have h := ellipticUmbilicIntegral_z_atBot.comp_tendsto hg
+  have hc : (fun z : ℝ => ((a : ℂ) / (Real.sqrt 3 : ℂ)) * exp (I * (z : ℂ) ^ 3 / 27)) =O[atTop]
+      (fun _ => (1 : ℝ)) :=
+    IsBigO.of_bound ‖(a : ℂ) / (Real.sqrt 3 : ℂ)‖ (Eventually.of_forall fun z => by
+      rw [norm_mul, show I * (z : ℂ) ^ 3 / 27 = ((z ^ 3 / 27 : ℝ) : ℂ) * I by push_cast; ring,
+        norm_exp_ofReal_mul_I]; simp)
+  have hinv : (fun z : ℝ => 1 / (-z / b)) =O[atTop] (fun z : ℝ => 1 / z) :=
+    IsBigO.of_bound b (Eventually.of_forall fun z => by
+      rw [one_div_div, norm_div, norm_div, norm_neg, Real.norm_of_nonneg hb0.le, norm_one]
+      exact le_of_eq (by ring))
+  refine ((hc.mul_isLittleO h).trans_isBigO ?_).congr' ?_ (Eventually.of_forall fun _ => rfl)
+  · simpa using hinv
+  filter_upwards [eventually_gt_atTop 0] with z hz
+  simp only [Function.comp_apply]
+  rw [hyperbolicUmbilicIntegral_axis, ← ha, ← hb]
+  have hE : exp (4 / 27 * I * (((-z / b : ℝ)) : ℂ) ^ 3) = (exp (I * (z : ℂ) ^ 3 / 27))⁻¹ := by
+    rw [← exp_neg]
+    congr 1
+    have hb3C : (b : ℂ) ^ 3 = 4 := by exact_mod_cast hb3
+    have hb0C : (b : ℂ) ≠ 0 := ofReal_ne_zero.mpr hb0.ne'
+    push_cast
+    field_simp
+    linear_combination (z : ℂ) ^ 3 * hb3C
+  rw [hE]
+  have habC : (a : ℂ) * (b : ℂ) = 2 := by exact_mod_cast hab
+  have hz0 : (z : ℂ) ≠ 0 := ofReal_ne_zero.mpr hz.ne'
+  have h3 : (Real.sqrt 3 : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
+  have hX : exp (I * (z : ℂ) ^ 3 / 27) ≠ 0 := exp_ne_zero _
+  generalize exp (I * (z : ℂ) ^ 3 / 27) = X at *
+  push_cast
+  field_simp
+  linear_combination (X * π * I - π * (Real.sqrt 3 : ℂ)) * habC
 
 /-- The hyperbolic umbilic integral on the `z`-axis, `z → -∞`: corrected form of DLMF 36.11.8,
 `Ψ^{(H)}(0, 0, z) = (2π/z)(-1 - (i/√3) exp(iz³/27) + o(1))` (DLMF prints `1 - …` for `z → ±∞`; see

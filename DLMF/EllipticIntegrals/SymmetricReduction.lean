@@ -9,6 +9,7 @@ import Carlson.Elliptic.QuarticIntegral
 import DLMF.EllipticIntegrals.Symmetric
 public import DLMF.EllipticIntegrals.Reduction
 import DLMF.EllipticIntegrals.Basic.SymmetricProperties
+import DLMF.EllipticIntegrals.SymmetricComplete
 public import DLMF.EllipticIntegrals.SymmetricReductionIdentities
 
 /-!
@@ -146,7 +147,17 @@ theorem SymmetricReduction.reductionIntegral_reduction {h n : ℕ} (hh : h = 3 �
             (a α + b α * x) ^ (1 / 2 : ℂ)) * P.eval (x : ℂ) / Q.eval (x : ℂ) -
           (∏ α ∈ Finset.univ.filter (fun α : Fin n => (α : ℕ) < h),
             (a α + b α * y) ^ (1 / 2 : ℂ)) * P.eval (y : ℂ) / Q.eval (y : ℂ)) := by
-  sorry
+  set sx := ∏ α ∈ Finset.univ.filter (fun α : Fin n => (α : ℕ) < h),
+    (a α + b α * x) ^ (1 / 2 : ℂ)
+  have hsx0 : sx ≠ 0 := Finset.prod_ne_zero_iff.mpr fun α _ => by
+    rw [Ne, cpow_eq_zero_iff, not_and_or]
+    exact Or.inl (hnz α x ⟨hxy.le, le_rfl⟩)
+  have hxy' : ((x : ℂ) - y) ≠ 0 := sub_ne_zero.mpr (ofReal_injective.ne hxy.ne')
+  refine ⟨∅, 0, Polynomial.C (reductionIntegral h a b x y m / (sx * (x - y))) *
+    (Polynomial.X - Polynomial.C (y : ℂ)), Polynomial.C 1, by simp, fun _ _ => by simp, ?_⟩
+  simp only [Finset.sum_empty, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_sub,
+    Polynomial.eval_X, sub_self, mul_zero, sub_zero, div_one, zero_add]
+  field_simp
 
 /-- A monomial with the exponent vector `q eⱼ` is `fⱼ^q`. -/
 private lemma prod_pow_single {n : ℕ} (f : Fin n → ℂ) (j : Fin n) (q : ℤ) :
@@ -415,6 +426,126 @@ theorem SymmetricReduction.quadratic_first_of_pos {a₁ b₁ a₂ b₂ x y : ℝ
             (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 : ℝ) :=
   integral_quadratic_product_eq_symmetricEllipticRF_of_pos hy hxy hQ
 
+namespace SymmetricReduction.Reciprocal
+
+/-- The `U` of (19.29.19) is invariant under `t ↦ 1/t` combined with the exchange `a_j ↔ b_j`:
+`U(b₁, a₁, b₂, a₂; 1/y, 1/x) = U(a₁, b₁, a₂, b₂; x, y)`. This reduces (19.29.21) to (19.29.20). -/
+lemma quadraticPairU_inv (a₁ b₁ a₂ b₂ : ℝ) {x y : ℝ} (hy : 0 < y) (hxy : y < x) :
+    quadraticPairU b₁ a₁ b₂ a₂ (1 / y) (1 / x) = quadraticPairU a₁ b₁ a₂ b₂ x y := by
+  have hx : 0 < x := hy.trans hxy
+  have e : ∀ z : ℝ, 0 < z → √((b₁ + a₁ * (1 / z) ^ 2) * (b₂ + a₂ * (1 / z) ^ 2)) =
+      √((a₁ + b₁ * z ^ 2) * (a₂ + b₂ * z ^ 2)) / z ^ 2 := fun z hz => by
+    rw [show (b₁ + a₁ * (1 / z) ^ 2) * (b₂ + a₂ * (1 / z) ^ 2) =
+        (a₁ + b₁ * z ^ 2) * (a₂ + b₂ * z ^ 2) / (z ^ 2) ^ 2 by field_simp; ring,
+      Real.sqrt_div' _ (by positivity), Real.sqrt_sq (by positivity)]
+  unfold quadraticPairU
+  rw [e x hx, e y hy]
+  have h1 : x ^ 2 - y ^ 2 ≠ 0 := by nlinarith
+  have h2 : (1 / y) ^ 2 - (1 / x) ^ 2 = (x ^ 2 - y ^ 2) / (x ^ 2 * y ^ 2) := by
+    field_simp
+  rw [h2]
+  field_simp
+  ring
+
+/-- `s ↦ 1/s` maps `(1/x, 1/y)` onto `(y, x)` for `0 < y < x`. -/
+lemma image_inv_Ioo {x y : ℝ} (hy : 0 < y) (hxy : y < x) :
+    (fun s : ℝ => s⁻¹) '' Ioo (1 / x) (1 / y) = Ioo y x := by
+  have hx : 0 < x := hy.trans hxy
+  ext t
+  simp only [mem_image, mem_Ioo]
+  constructor
+  · rintro ⟨s, ⟨h1, h2⟩, rfl⟩
+    have hs : 0 < s := (one_div_pos.mpr hx).trans h1
+    refine ⟨?_, ?_⟩
+    · rw [lt_inv_comm₀ hy hs]; simpa using h2
+    · rw [inv_lt_comm₀ hs hx]; simpa using h1
+  · rintro ⟨h1, h2⟩
+    have ht : 0 < t := hy.trans h1
+    refine ⟨t⁻¹, ⟨?_, ?_⟩, inv_inv t⟩
+    · rw [one_div]; exact inv_strictAnti₀ ht h2
+    · rw [one_div]; exact inv_strictAnti₀ hy h1
+
+/-- The integrand of (19.29.21) after `t = 1/s`, with the Jacobian `1/s²`, is the integrand of
+(19.29.20) with `a_j ↔ b_j`. -/
+lemma inv_sq_mul_sqrt_inv (a₁ b₁ a₂ b₂ : ℝ) {s : ℝ} (hs : 0 < s) :
+    |-(s ^ 2)⁻¹| • (1 / (s⁻¹ ^ 2 * √((a₁ + b₁ * s⁻¹ ^ 2) * (a₂ + b₂ * s⁻¹ ^ 2)))) =
+      s ^ 2 / √((b₁ + a₁ * s ^ 2) * (b₂ + a₂ * s ^ 2)) := by
+  have e : (a₁ + b₁ * s⁻¹ ^ 2) * (a₂ + b₂ * s⁻¹ ^ 2) =
+      (b₁ + a₁ * s ^ 2) * (b₂ + a₂ * s ^ 2) / (s ^ 2) ^ 2 := by field_simp; ring
+  simp only [smul_eq_mul, abs_neg, abs_inv, abs_pow, abs_of_pos hs]
+  rw [e, Real.sqrt_div' _ (by positivity), Real.sqrt_sq (by positivity)]
+  rcases eq_or_ne (√((b₁ + a₁ * s ^ 2) * (b₂ + a₂ * s ^ 2))) 0 with h0 | _
+  · simp [h0]
+  · field_simp
+
+/-- The derivative of `s ↦ 1/s` on `(1/x, 1/y)`, for the change of variables. -/
+lemma hasDerivWithinAt_inv {x y : ℝ} (hy : 0 < y) (hxy : y < x) :
+    ∀ s ∈ Ioo (1 / x) (1 / y), HasDerivWithinAt (fun s : ℝ => s⁻¹) (-(s ^ 2)⁻¹)
+      (Ioo (1 / x) (1 / y)) s := fun _ hs =>
+  (hasDerivAt_inv ((one_div_pos.mpr (hy.trans hxy)).trans hs.1).ne').hasDerivWithinAt
+
+/-- The substitution `t = 1/s` behind (19.29.21):
+`∫_y^x dt/(t² √(Q₁(t) Q₂(t))) = ∫_{1/x}^{1/y} s² ds/√((b₁ + a₁ s²)(b₂ + a₂ s²))`. -/
+lemma integral_inv_sq_mul_sqrt_eq (a₁ b₁ a₂ b₂ : ℝ) {x y : ℝ} (hy : 0 < y) (hxy : y < x) :
+    ∫ t in Ioo y x, 1 / (t ^ 2 * √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))) =
+      ∫ s in Ioo (1 / x) (1 / y), s ^ 2 / √((b₁ + a₁ * s ^ 2) * (b₂ + a₂ * s ^ 2)) := by
+  have hinj : InjOn (fun s : ℝ => s⁻¹) (Ioo (1 / x) (1 / y)) := fun s _ t _ h => inv_injective h
+  rw [← image_inv_Ioo hy hxy, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
+    (hasDerivWithinAt_inv hy hxy) hinj]
+  exact setIntegral_congr_fun measurableSet_Ioo fun s hs =>
+    inv_sq_mul_sqrt_inv a₁ b₁ a₂ b₂ ((one_div_pos.mpr (hy.trans hxy)).trans hs.1)
+
+/-- The integrability hypothesis of (19.29.21) gives that of (19.29.20) with `a_j ↔ b_j` on
+`(1/x, 1/y)`. -/
+lemma integrableOn_inv {a₁ b₁ a₂ b₂ x y : ℝ} (hy : 0 < y) (hxy : y < x)
+    (hint : IntegrableOn (fun t => 1 / (t ^ 2 * √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))))
+      (Ioo y x)) :
+    IntegrableOn (fun s => s ^ 2 / √((b₁ + a₁ * s ^ 2) * (b₂ + a₂ * s ^ 2)))
+      (Ioo (1 / x) (1 / y)) := by
+  have hinj : InjOn (fun s : ℝ => s⁻¹) (Ioo (1 / x) (1 / y)) := fun s _ t _ h => inv_injective h
+  rw [← image_inv_Ioo hy hxy, integrableOn_image_iff_integrableOn_abs_deriv_smul
+    measurableSet_Ioo (hasDerivWithinAt_inv hy hxy) hinj] at hint
+  exact hint.congr_fun (fun s hs =>
+    inv_sq_mul_sqrt_inv a₁ b₁ a₂ b₂ ((one_div_pos.mpr (hy.trans hxy)).trans hs.1))
+    measurableSet_Ioo
+
+/-- The positivity hypothesis of (19.29.21) gives that of (19.29.20) with `a_j ↔ b_j` on
+`(1/x, 1/y)`. -/
+lemma pos_inv {a₁ b₁ a₂ b₂ x y : ℝ} (hy : 0 < y) (hxy : y < x)
+    (hQ : ∀ t ∈ Ioo y x, 0 < a₁ + b₁ * t ^ 2 ∧ 0 < a₂ + b₂ * t ^ 2) :
+    ∀ s ∈ Ioo (1 / x) (1 / y), 0 < b₁ + a₁ * s ^ 2 ∧ 0 < b₂ + a₂ * s ^ 2 := by
+  intro s hs
+  have hs0 : 0 < s := (one_div_pos.mpr (hy.trans hxy)).trans hs.1
+  have h := hQ s⁻¹ (by rw [← image_inv_Ioo hy hxy]; exact mem_image_of_mem _ hs)
+  have e : ∀ c d : ℝ, c + d * s ^ 2 = s ^ 2 * (d + c * s⁻¹ ^ 2) := fun c d => by
+    field_simp; ring
+  rw [e b₁ a₁, e b₂ a₂]
+  exact ⟨mul_pos (by positivity) h.1, mul_pos (by positivity) h.2⟩
+
+/-- (19.29.21) from the instance of (19.29.20) with `a_j ↔ b_j` on `(1/x, 1/y)`: the `R_D`
+arguments agree up to the order of the first two (`R_D` is symmetric in them), and
+`(1/y)(1/x)/U = (xyU)⁻¹`. -/
+lemma quadratic_third_of_eq {a₁ b₁ a₂ b₂ x y : ℝ} (hy : 0 < y) (hxy : y < x)
+    (H : ((∫ s in Ioo (1 / x) (1 / y), s ^ 2 / √((b₁ + a₁ * s ^ 2) * (b₂ + a₂ * s ^ 2)) : ℝ) :
+        ℂ) =
+      1 / 3 * b₁ * b₂ * symmetricEllipticRD (quadraticPairU b₁ a₁ b₂ a₂ (1 / y) (1 / x) ^ 2 +
+          b₁ * a₂ : ℝ) (quadraticPairU b₁ a₁ b₂ a₂ (1 / y) (1 / x) ^ 2 + b₂ * a₁ : ℝ)
+              (quadraticPairU b₁ a₁ b₂ a₂ (1 / y) (1 / x) ^ 2 : ℝ) +
+        (((1 / y) * (1 / x) / quadraticPairU b₁ a₁ b₂ a₂ (1 / y) (1 / x) : ℝ) : ℂ)) :
+    ((∫ t in Ioo y x, 1 / (t ^ 2 * √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))) : ℝ) : ℂ) =
+      1 / 3 * b₁ * b₂ * symmetricEllipticRD (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 + a₁ * b₂ : ℝ)
+          (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 + a₂ * b₁ : ℝ)
+              (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 : ℝ) +
+        (((x * y * quadraticPairU a₁ b₁ a₂ b₂ x y)⁻¹ : ℝ) : ℂ) := by
+  rw [integral_inv_sq_mul_sqrt_eq a₁ b₁ a₂ b₂ hy hxy, H, quadraticPairU_inv a₁ b₁ a₂ b₂ hy hxy,
+    symmetricEllipticRD_comm]
+  congr 4
+  · ring
+  · ring
+  · field_simp
+
+end SymmetricReduction.Reciprocal
+
 /-- DLMF 19.29.20: with the hypotheses of (19.29.19) and `U ≠ 0`,
 `∫_y^x t² dt / √(Q₁(t) Q₂(t)) = (1/3) a₁ a₂ R_D(U² + a₁b₂, U² + a₂b₁, U²) + xy/U`. -/
 @[dlmf 19.29.E20]
@@ -445,6 +576,230 @@ theorem SymmetricReduction.quadratic_third {a₁ b₁ a₂ b₂ x y : ℝ} (hy :
         (((x * y * quadraticPairU a₁ b₁ a₂ b₂ x y)⁻¹ : ℝ) : ℂ) := by
   sorry
 
+namespace SymmetricReduction.Degenerate
+
+/-- The substitution of the degenerate case of (19.29.20), (19.29.21):
+`t(θ)² = y² + (x² - y²) sin²θ`, which maps `(0, π/2)` onto `(y, x)`. -/
+def radius (x y θ : ℝ) : ℝ := √(y ^ 2 + (x ^ 2 - y ^ 2) * Real.sin θ ^ 2)
+
+/-- The radicand of `radius` is at least `y²`. -/
+lemma sq_le_radicand {x y : ℝ} (hxy : y < x) (hy : 0 < y) (θ : ℝ) :
+    y ^ 2 ≤ y ^ 2 + (x ^ 2 - y ^ 2) * Real.sin θ ^ 2 := by
+  have : 0 ≤ x ^ 2 - y ^ 2 := by nlinarith
+  have := sq_nonneg (Real.sin θ)
+  nlinarith
+
+/-- `radius x y θ` is positive. -/
+lemma radius_pos {x y : ℝ} (hxy : y < x) (hy : 0 < y) (θ : ℝ) : 0 < radius x y θ :=
+  Real.sqrt_pos.mpr ((pow_pos hy 2).trans_le (sq_le_radicand hxy hy θ))
+
+/-- `radius x y θ² = y² + (x² - y²) sin²θ`. -/
+lemma radius_sq {x y : ℝ} (hxy : y < x) (hy : 0 < y) (θ : ℝ) :
+    radius x y θ ^ 2 = y ^ 2 + (x ^ 2 - y ^ 2) * Real.sin θ ^ 2 :=
+  Real.sq_sqrt ((sq_nonneg y).trans (sq_le_radicand hxy hy θ))
+
+/-- The derivative of `radius x y` is `(x² - y²) sin θ cos θ / radius x y θ`. -/
+lemma hasDerivAt_radius {x y : ℝ} (hxy : y < x) (hy : 0 < y) (θ : ℝ) :
+    HasDerivAt (radius x y)
+      ((x ^ 2 - y ^ 2) * Real.sin θ * Real.cos θ / radius x y θ) θ := by
+  have h := (((Real.hasDerivAt_sin θ).pow 2).const_mul (x ^ 2 - y ^ 2)).const_add (y ^ 2)
+  have h2 := h.sqrt ((pow_pos hy 2).trans_le (sq_le_radicand hxy hy θ)).ne'
+  convert h2 using 1
+  · funext t; simp only [radius, Pi.pow_apply]
+  · have := radius_pos hxy hy θ
+    simp only [radius, Pi.pow_apply] at this ⊢
+    field_simp
+    ring
+
+/-- `radius x y` is strictly increasing on `[0, π/2]`. -/
+lemma strictMonoOn_radius {x y : ℝ} (hxy : y < x) (hy : 0 < y) :
+    StrictMonoOn (radius x y) (Icc 0 (π / 2)) := by
+  intro s hs t ht hst
+  have hs' : s ∈ Icc (-(π / 2)) (π / 2) := ⟨by linarith [hs.1, Real.pi_pos], hs.2⟩
+  have ht' : t ∈ Icc (-(π / 2)) (π / 2) := ⟨by linarith [ht.1, Real.pi_pos], ht.2⟩
+  have h1 := Real.strictMonoOn_sin hs' ht' hst
+  have h0 : 0 ≤ Real.sin s :=
+    Real.sin_nonneg_of_nonneg_of_le_pi hs.1 (by linarith [hs.2, Real.pi_pos])
+  have hsq : Real.sin s ^ 2 < Real.sin t ^ 2 := by gcongr
+  have hd : 0 < x ^ 2 - y ^ 2 := by nlinarith
+  unfold radius
+  apply Real.sqrt_lt_sqrt (sq_le_radicand hxy hy s |>.trans' (sq_nonneg y))
+  nlinarith
+
+/-- `radius x y` maps `(0, π/2)` onto `(y, x)`. -/
+lemma image_radius {x y : ℝ} (hxy : y < x) (hy : 0 < y) :
+    radius x y '' Ioo 0 (π / 2) = Ioo y x := by
+  have h0 : radius x y 0 = y := by simp [radius, Real.sqrt_sq hy.le]
+  have h1 : radius x y (π / 2) = x := by
+    simp [radius, Real.sqrt_sq (hy.trans hxy).le]
+  have hmono := strictMonoOn_radius hxy hy
+  have hpi : (0 : ℝ) ≤ π / 2 := by positivity
+  apply Subset.antisymm
+  · rintro _ ⟨θ, hθ, rfl⟩
+    exact ⟨h0.symm.trans_lt (hmono ⟨le_rfl, hpi⟩ (Ioo_subset_Icc_self hθ) hθ.1),
+      (hmono (Ioo_subset_Icc_self hθ) ⟨hpi, le_rfl⟩ hθ.2).trans_eq h1⟩
+  · have := intermediate_value_Ioo hpi
+      (fun θ _ => (hasDerivAt_radius hxy hy θ).continuousAt.continuousWithinAt)
+    rwa [h0, h1] at this
+
+/-- `radius x y` is continuous. -/
+lemma continuous_radius {x y : ℝ} (hxy : y < x) (hy : 0 < y) : Continuous (radius x y) :=
+  continuous_iff_continuousAt.2 fun θ => (hasDerivAt_radius hxy hy θ).continuousAt
+
+/-- The primitive behind `integral_inv_radius_cube`:
+`(sin θ cos θ / t(θ))' = (x²y² t(θ)⁻³ - t(θ))/(x² - y²)`. -/
+lemma hasDerivAt_sin_mul_cos_div_radius {x y : ℝ} (hxy : y < x) (hy : 0 < y) (θ : ℝ) :
+    HasDerivAt (fun θ => Real.sin θ * Real.cos θ / radius x y θ)
+      ((x ^ 2 * y ^ 2 * (radius x y θ ^ 3)⁻¹ - radius x y θ) / (x ^ 2 - y ^ 2)) θ := by
+  have h := ((Real.hasDerivAt_sin θ).mul (Real.hasDerivAt_cos θ)).div (hasDerivAt_radius hxy hy θ)
+    (radius_pos hxy hy θ).ne'
+  convert h using 1
+  have hr := radius_pos hxy hy θ
+  have hr2 := radius_sq hxy hy θ
+  have hd : x ^ 2 - y ^ 2 ≠ 0 := by nlinarith
+  have hcs := Real.sin_sq_add_cos_sq θ
+  simp only [Pi.mul_apply]
+  field_simp
+  linear_combination (-Real.cos θ ^ 2 * x ^ 2 + Real.cos θ ^ 2 * y ^ 2 - radius x y θ ^ 2 - y ^ 2) *
+    hr2 - y ^ 2 * (x ^ 2 - y ^ 2) * hcs
+
+/-- `∫₀^{π/2} t(θ)⁻³ dθ = (x²y²)⁻¹ ∫₀^{π/2} t(θ) dθ`. -/
+lemma integral_inv_radius_cube {x y : ℝ} (hxy : y < x) (hy : 0 < y) :
+    ∫ θ in Ioo 0 (π / 2), (radius x y θ ^ 3)⁻¹ =
+      (x ^ 2 * y ^ 2)⁻¹ * ∫ θ in Ioo 0 (π / 2), radius x y θ := by
+  have hc := continuous_radius hxy hy
+  have hc3 : Continuous fun θ => (radius x y θ ^ 3)⁻¹ :=
+    (hc.pow 3).inv₀ fun θ => (pow_pos (radius_pos hxy hy θ) 3).ne'
+  have hpi : (0 : ℝ) ≤ π / 2 := by positivity
+  have hd : x ^ 2 - y ^ 2 ≠ 0 := by nlinarith
+  have hxy0 : x ^ 2 * y ^ 2 ≠ 0 := by have := hy.trans hxy; positivity
+  have hF := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun θ _ => hasDerivAt_sin_mul_cos_div_radius hxy hy θ)
+    ((((hc3.const_mul (x ^ 2 * y ^ 2)).sub hc).div_const (x ^ 2 - y ^ 2)).intervalIntegrable
+      0 (π / 2))
+  simp only [Real.sin_zero, Real.cos_pi_div_two, zero_mul, mul_zero, zero_div, sub_zero] at hF
+  rw [intervalIntegral.integral_div, intervalIntegral.integral_sub
+    ((hc3.const_mul _).intervalIntegrable _ _) (hc.intervalIntegrable _ _),
+    intervalIntegral.integral_const_mul, div_eq_zero_iff, sub_eq_zero] at hF
+  rcases hF with hF | hF
+  · rw [intervalIntegral.integral_of_le hpi, intervalIntegral.integral_of_le hpi,
+      integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo] at hF
+    rw [← hF, ← mul_assoc, inv_mul_cancel₀ hxy0, one_mul]
+  · exact absurd hF hd
+
+/-- The change of variables `t = radius x y θ` on `(0, π/2)`. -/
+lemma integral_Ioo_eq_integral_radius {x y : ℝ} (hxy : y < x) (hy : 0 < y) (g : ℝ → ℝ) :
+    ∫ t in Ioo y x, g t = ∫ θ in Ioo 0 (π / 2),
+      |(x ^ 2 - y ^ 2) * Real.sin θ * Real.cos θ / radius x y θ| • g (radius x y θ) := by
+  rw [← image_radius hxy hy]
+  exact integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
+    (fun θ _ => (hasDerivAt_radius hxy hy θ).hasDerivWithinAt)
+    ((strictMonoOn_radius hxy hy).injOn.mono Ioo_subset_Icc_self) g
+
+/-- With `Q₁(y) = Q₂(x) = 0`, `√(Q₁(t(θ)) Q₂(t(θ))) = √(-b₁b₂) (x² - y²) sin θ cos θ`. -/
+lemma sqrt_prod_radius {b₁ b₂ x y θ : ℝ} (hxy : y < x) (hy : 0 < y) (hb : 0 < -(b₁ * b₂))
+    (hθ : θ ∈ Ioo 0 (π / 2)) :
+    √((-(b₁ * y ^ 2) + b₁ * radius x y θ ^ 2) * (-(b₂ * x ^ 2) + b₂ * radius x y θ ^ 2)) =
+      √(-(b₁ * b₂)) * ((x ^ 2 - y ^ 2) * Real.sin θ * Real.cos θ) := by
+  have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, Real.pi_pos])
+  have hc : 0 < Real.cos θ := Real.cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, Real.pi_pos], hθ.2⟩
+  have hd : 0 < x ^ 2 - y ^ 2 := by nlinarith
+  rw [← Real.sqrt_sq (by positivity : 0 ≤ √(-(b₁ * b₂)) * ((x ^ 2 - y ^ 2) * Real.sin θ *
+    Real.cos θ))]
+  congr 1
+  rw [mul_pow, Real.sq_sqrt hb.le, radius_sq hxy hy]
+  linear_combination (b₁ * b₂ * (x ^ 2 - y ^ 2) ^ 2 * Real.sin θ ^ 2) * Real.sin_sq_add_cos_sq θ
+
+/-- The first degenerate integral, `∫_y^x t² dt / √(Q₁Q₂) = (-b₁b₂)^{-1/2} ∫₀^{π/2} t(θ) dθ`. -/
+lemma integral_sq_div_sqrt {b₁ b₂ x y : ℝ} (hxy : y < x) (hy : 0 < y) (hb : 0 < -(b₁ * b₂)) :
+    ∫ t in Ioo y x, t ^ 2 / √((-(b₁ * y ^ 2) + b₁ * t ^ 2) * (-(b₂ * x ^ 2) + b₂ * t ^ 2)) =
+      (√(-(b₁ * b₂)))⁻¹ * ∫ θ in Ioo 0 (π / 2), radius x y θ := by
+  rw [integral_Ioo_eq_integral_radius hxy hy, ← integral_const_mul]
+  refine setIntegral_congr_fun measurableSet_Ioo fun θ hθ => ?_
+  have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, Real.pi_pos])
+  have hc : 0 < Real.cos θ := Real.cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, Real.pi_pos], hθ.2⟩
+  have hd : 0 < x ^ 2 - y ^ 2 := by nlinarith
+  have hr := radius_pos hxy hy θ
+  simp only [sqrt_prod_radius hxy hy hb hθ, smul_eq_mul]
+  rw [abs_of_pos (by positivity)]
+  field_simp
+
+/-- The second degenerate integral,
+`∫_y^x dt / (t² √(Q₁Q₂)) = (-b₁b₂)^{-1/2} (x²y²)⁻¹ ∫₀^{π/2} t(θ) dθ`. -/
+lemma integral_inv_sq_mul_sqrt {b₁ b₂ x y : ℝ} (hxy : y < x) (hy : 0 < y)
+    (hb : 0 < -(b₁ * b₂)) :
+    ∫ t in Ioo y x, 1 / (t ^ 2 * √((-(b₁ * y ^ 2) + b₁ * t ^ 2) * (-(b₂ * x ^ 2) + b₂ * t ^ 2))) =
+      (√(-(b₁ * b₂)))⁻¹ * ((x ^ 2 * y ^ 2)⁻¹ * ∫ θ in Ioo 0 (π / 2), radius x y θ) := by
+  rw [← integral_inv_radius_cube hxy hy, integral_Ioo_eq_integral_radius hxy hy,
+    ← integral_const_mul]
+  refine setIntegral_congr_fun measurableSet_Ioo fun θ hθ => ?_
+  have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, Real.pi_pos])
+  have hc : 0 < Real.cos θ := Real.cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, Real.pi_pos], hθ.2⟩
+  have hd : 0 < x ^ 2 - y ^ 2 := by nlinarith
+  have hr := radius_pos hxy hy θ
+  simp only [sqrt_prod_radius hxy hy hb hθ, smul_eq_mul]
+  rw [abs_of_pos (by positivity)]
+  field_simp
+
+/-- `R_G(a₁b₂, a₂b₁, 0) = (1/2) √(-b₁b₂) ∫₀^{π/2} t(θ) dθ` when `Q₁(y) = Q₂(x) = 0`
+(DLMF 19.23.2). -/
+lemma symmetricEllipticRG_eq_integral_radius {b₁ b₂ x y : ℝ} (hxy : y < x) (hy : 0 < y)
+    (hb : 0 < -(b₁ * b₂)) :
+    symmetricEllipticRG (-(b₁ * y ^ 2) * b₂ : ℝ) (-(b₂ * x ^ 2) * b₁ : ℝ) 0 =
+      1 / 2 * ((√(-(b₁ * b₂)) * ∫ θ in Ioo 0 (π / 2), radius x y θ : ℝ) : ℂ) := by
+  have hx := hy.trans hxy
+  rw [symmetricEllipticRG_comm_right, symmetricEllipticRG_comm_left,
+    symmetricEllipticRG_zero_eq_integral_trig (by rw [ofReal_re]; nlinarith [pow_pos hy 2])
+      (by rw [ofReal_re]; nlinarith [pow_pos hx 2])]
+  have e : ∀ θ : ℝ, ((((-(b₁ * y ^ 2) * b₂ : ℝ) : ℂ) * (Real.cos θ : ℂ) ^ 2 +
+      ((-(b₂ * x ^ 2) * b₁ : ℝ) : ℂ) * (Real.sin θ : ℂ) ^ 2) ^ (1 / 2 : ℂ)) =
+      ((√(-(b₁ * b₂)) * radius x y θ : ℝ) : ℂ) := fun θ => by
+    have hreal : (-(b₁ * y ^ 2) * b₂) * Real.cos θ ^ 2 + (-(b₂ * x ^ 2) * b₁) * Real.sin θ ^ 2 =
+        (-(b₁ * b₂)) * (y ^ 2 + (x ^ 2 - y ^ 2) * Real.sin θ ^ 2) := by
+      linear_combination (-(b₁ * b₂) * y ^ 2) * Real.cos_sq_add_sin_sq θ
+    rw [show (((-(b₁ * y ^ 2) * b₂ : ℝ) : ℂ) * (Real.cos θ : ℂ) ^ 2 +
+        ((-(b₂ * x ^ 2) * b₁ : ℝ) : ℂ) * (Real.sin θ : ℂ) ^ 2) =
+        (((-(b₁ * y ^ 2) * b₂) * Real.cos θ ^ 2 + (-(b₂ * x ^ 2) * b₁) * Real.sin θ ^ 2 : ℝ) :
+          ℂ) by push_cast; ring, hreal,
+      Carlson.ofReal_cpow_half (mul_nonneg hb.le ((sq_nonneg y).trans (sq_le_radicand hxy hy θ))),
+      Real.sqrt_mul hb.le, radius]
+  simp only [e]
+  rw [intervalIntegral.integral_ofReal, intervalIntegral.integral_of_le (by positivity),
+    integral_Ioc_eq_integral_Ioo, integral_const_mul]
+
+/-- The degenerate case of (19.29.20), (19.29.21) when `Q₁(y) = 0` and `Q₂(x) = 0`. -/
+lemma quadratic_degenerate_of_left_right {a₁ b₁ a₂ b₂ x y : ℝ} (hy : 0 < y) (hxy : y < x)
+    (ha₁ : a₁ + b₁ * y ^ 2 = 0) (ha₂ : a₂ + b₂ * x ^ 2 = 0) (hb : 0 < -(b₁ * b₂)) :
+    ((∫ t in Ioo y x, t ^ 2 / √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2)) : ℝ) : ℂ) =
+        -2 / (b₁ * b₂) * symmetricEllipticRG (a₁ * b₂ : ℝ) (a₂ * b₁ : ℝ) 0 ∧
+      ((∫ t in Ioo y x, 1 / (t ^ 2 * √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))) : ℝ) : ℂ) =
+        -2 / (a₁ * a₂) * symmetricEllipticRG (a₁ * b₂ : ℝ) (a₂ * b₁ : ℝ) 0 := by
+  obtain rfl : a₁ = -(b₁ * y ^ 2) := by linarith
+  obtain rfl : a₂ = -(b₂ * x ^ 2) := by linarith
+  rw [integral_sq_div_sqrt hxy hy hb, integral_inv_sq_mul_sqrt hxy hy hb,
+    symmetricEllipticRG_eq_integral_radius hxy hy hb]
+  have hl := Real.sqrt_pos.mpr hb
+  have hl2 := Real.sq_sqrt hb.le
+  have hx := hy.trans hxy
+  have hb1 : b₁ ≠ 0 := by rintro rfl; simp at hb
+  have hb2 : b₂ ≠ 0 := by rintro rfl; simp at hb
+  have hl2c : ((√(-(b₁ * b₂)) : ℝ) : ℂ) ^ 2 = -((b₁ : ℂ) * b₂) := by exact_mod_cast hl2
+  have hb1' : (b₁ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hb1
+  have hb2' : (b₂ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hb2
+  have hx' : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
+  have hy' : (y : ℂ) ≠ 0 := ofReal_ne_zero.mpr hy.ne'
+  constructor
+  · push_cast
+    field_simp
+    rw [hl2c]
+    field_simp
+  · push_cast
+    field_simp
+    rw [hl2c]
+    field_simp
+
+end SymmetricReduction.Degenerate
+
 /-- DLMF 19.29.iii.p1: when both square roots in (19.29.22) vanish (`U = 0`), the integrals of
 (19.29.20) and (19.29.21) are `R_G(a₁b₂, a₂b₁, 0)` times `-2/(b₁b₂)` and `-2/(a₁a₂)`, by
 (19.27.8). Stated with `0 < y` (for the second integral) and `b₁ b₂ ≠ 0`, `a₁ a₂ ≠ 0`. -/
@@ -460,7 +815,30 @@ theorem SymmetricReduction.quadratic_degenerate {a₁ b₁ a₂ b₂ x y : ℝ} 
         -2 / (b₁ * b₂) * symmetricEllipticRG (a₁ * b₂ : ℝ) (a₂ * b₁ : ℝ) 0 ∧
       ((∫ t in Ioo y x, 1 / (t ^ 2 * √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))) : ℝ) : ℂ) =
         -2 / (a₁ * a₂) * symmetricEllipticRG (a₁ * b₂ : ℝ) (a₂ * b₁ : ℝ) 0 := by
-  sorry
+  have ht₀ : (x + y) / 2 ∈ Ioo y x := ⟨by linarith, by linarith⟩
+  obtain ⟨q₁, q₂⟩ := hQ _ ht₀
+  have hd₁ : y ^ 2 < ((x + y) / 2) ^ 2 := by nlinarith
+  have hd₂ : ((x + y) / 2) ^ 2 < x ^ 2 := by nlinarith
+  rcases mul_eq_zero.mp hy0 with h1 | h1
+  · have h2 : a₂ + b₂ * x ^ 2 = 0 := (mul_eq_zero.mp hx0).resolve_left fun h => by
+      apply hb; have : b₁ * (x ^ 2 - y ^ 2) = 0 := by linarith
+      simp [show x ^ 2 - y ^ 2 ≠ 0 by nlinarith] at this; simp [this]
+    have hb₁ : 0 < b₁ := by nlinarith
+    have hb₂ : b₂ < 0 := by nlinarith
+    exact Degenerate.quadratic_degenerate_of_left_right hy hxy h1 h2
+      (by nlinarith [mul_neg_of_pos_of_neg hb₁ hb₂])
+  · have h2 : a₁ + b₁ * x ^ 2 = 0 := (mul_eq_zero.mp hx0).resolve_right fun h => by
+      apply hb; have : b₂ * (x ^ 2 - y ^ 2) = 0 := by linarith
+      simp [show x ^ 2 - y ^ 2 ≠ 0 by nlinarith] at this; simp [this]
+    have hb₂ : 0 < b₂ := by nlinarith
+    have hb₁ : b₁ < 0 := by nlinarith
+    obtain ⟨H₁, H₂⟩ := Degenerate.quadratic_degenerate_of_left_right (a₁ := a₂) (b₁ := b₂)
+      (a₂ := a₁) (b₂ := b₁) hy hxy h1 h2 (by nlinarith [mul_neg_of_pos_of_neg hb₂ hb₁])
+    have e : ∀ t : ℝ, (a₂ + b₂ * t ^ 2) * (a₁ + b₁ * t ^ 2) =
+        (a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2) := fun t => mul_comm _ _
+    simp only [e] at H₁ H₂
+    rw [symmetricEllipticRG_comm_left] at H₁ H₂
+    exact ⟨by rw [H₁]; ring, by rw [H₂]; ring⟩
 
 /-- DLMF 19.29.23 (the case `x = ∞` of (19.29.19), `U` found by taking the limit): for
 `0 ≤ b ≤ y`, `0 < y`,
@@ -596,6 +974,30 @@ theorem SymmetricReduction.linear_quadratic {a₁ b₁ f₂ g₂ h₂ x y : ℝ}
   congr 1
   ring
 
+/-- The integrand `(t³ - a³)^{-1/2}` of (19.29.28) is integrable on `(y, x)` for
+`0 ≤ a ≤ y`, `0 < y < x` (an inverse square-root singularity at `t = a = y` at worst). -/
+theorem SymmetricReduction.integrableOn_inv_sqrt_cube_difference {a x y : ℝ} (ha : 0 ≤ a)
+    (hay : a ≤ y) (hy : 0 < y) (hxy : y < x) :
+    IntegrableOn (fun t => 1 / √((-a + 1 * t) * (a ^ 2 + a * t + 1 * t ^ 2))) (Ioo y x) := by
+  have h1 : IntegrableOn (fun t : ℝ => y⁻¹ * (t - a) ^ (-(1 / 2) : ℝ)) (Ioo y x) := by
+    have h := (intervalIntegral.intervalIntegrable_rpow' (a := y - a) (b := x - a)
+      (r := -(1 / 2)) (by norm_num)).comp_sub_right a
+    simp only [sub_add_cancel] at h
+    exact ((intervalIntegrable_iff_integrableOn_Ioc_of_le hxy.le).mp h).mono_set
+      Ioo_subset_Ioc_self |>.const_mul _
+  refine h1.mono' (Measurable.aestronglyMeasurable (by fun_prop)) ?_
+  refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun t ht => ?_)
+  have hta : 0 < t - a := by linarith [ht.1]
+  have ht0 : 0 < t := hy.trans ht.1
+  have hq : y ^ 2 ≤ a ^ 2 + a * t + 1 * t ^ 2 := by
+    nlinarith [mul_nonneg ha ht0.le, sq_nonneg a, ht.1]
+  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), Real.rpow_neg hta.le,
+    ← Real.sqrt_eq_rpow, show -a + 1 * t = t - a by ring, Real.sqrt_mul hta.le, one_div,
+    mul_inv, mul_comm]
+  gcongr
+  calc y = √(y ^ 2) := (Real.sqrt_sq hy.le).symm
+    _ ≤ _ := Real.sqrt_le_sqrt hq
+
 /-- DLMF 19.29.28 with 19.29.29: for `0 ≤ a ≤ y < x`,
 `∫_y^x dt / √(t³ - a³) = 4 R_F(U, U - 3a + 2√3 a, U - 3a - 2√3 a)`, where
 `(x - y)² U = (√(x - a) + √(y - a))² ((ξ + η)² - (x - y)²)`, `ξ = √(x² + ax + a²)`,
@@ -614,7 +1016,28 @@ theorem SymmetricReduction.cube_difference {a x y : ℝ} (ha : 0 ≤ a) (hay : a
         ((√(x - a) + √(y - a)) ^ 2 *
             ((√(x ^ 2 + a * x + a ^ 2) + √(y ^ 2 + a * y + a ^ 2)) ^ 2 - (x - y) ^ 2) /
               (x - y) ^ 2 - 3 * a - 2 * √3 * a : ℝ) := by
-  sorry
+  have hQ : ∀ t ∈ Ioo y x, 0 < -a + 1 * t ∧ 0 < a ^ 2 + a * t + 1 * t ^ 2 := fun t ht => by
+    have ht0 : 0 < t := hy.trans ht.1
+    exact ⟨by linarith [ht.1], by nlinarith [mul_pos ht0 ht0, mul_nonneg ha ht0.le, sq_nonneg a]⟩
+  have H := SymmetricReduction.linear_quadratic (a₁ := -a) (b₁ := 1) (f₂ := a ^ 2) (g₂ := a)
+    (h₂ := 1) hxy hQ (integrableOn_inv_sqrt_cube_difference ha hay hy hxy)
+  have e : ∀ t : ℝ, t ^ 3 - a ^ 3 = (-a + 1 * t) * (a ^ 2 + a * t + 1 * t ^ 2) :=
+    fun t => by ring
+  simp only [e]
+  rw [H]
+  have h12 : (2 * -a * 1 - 1 * a) ^ 2 - -1 ^ 2 * quadraticD (a ^ 2) a 1 (a ^ 2) a 1 =
+      (2 * √3 * a) ^ 2 := by
+    unfold quadraticD
+    rw [mul_pow, mul_pow, Real.sq_sqrt (by norm_num)]
+    ring
+  have hs : ((((2 * -a * 1 - 1 * a) ^ 2 - -1 ^ 2 * quadraticD (a ^ 2) a 1 (a ^ 2) a 1 : ℝ) :
+      ℂ)) ^ (1 / 2 : ℂ) = ((2 * √3 * a : ℝ) : ℂ) := by
+    rw [h12, Carlson.ofReal_cpow_half (sq_nonneg _), Real.sqrt_sq (by positivity)]
+  have e₁ : ∀ t : ℝ, -a + 1 * t = t - a := fun t => by ring
+  have e₂ : ∀ t : ℝ, a ^ 2 + a * t + 1 * t ^ 2 = t ^ 2 + a * t + a ^ 2 := fun t => by ring
+  simp only [quadraticRF, quadraticS, hs, e₁, e₂]
+  push_cast
+  ring_nf
 
 /-- DLMF 19.29.31: `(x - y)² U = (√Q(x²) + √Q(y²))² - h (x² - y²)²`, `Q(s) = f + g s + h s²`. -/
 @[expose,
@@ -622,6 +1045,177 @@ theorem SymmetricReduction.cube_difference {a x y : ℝ} (ha : 0 ≤ a) (hay : a
 def SymmetricReduction.biquadraticU (f g h x y : ℝ) : ℝ :=
   ((√(f + g * x ^ 2 + h * x ^ 4) + √(f + g * y ^ 2 + h * y ^ 4)) ^ 2 -
     h * (x ^ 2 - y ^ 2) ^ 2) / (x - y) ^ 2
+
+/-- The square root `√(4c) = 2√c` (principal complex square roots) for every real `c`. -/
+private lemma cpow_half_four_mul (c : ℝ) :
+    ((4 * c : ℝ) : ℂ) ^ (1 / 2 : ℂ) = 2 * ((c : ℝ) : ℂ) ^ (1 / 2 : ℂ) := by
+  have h4 : ((4 : ℝ) : ℂ) ^ (1 / 2 : ℂ) = 2 := by
+    rw [Carlson.ofReal_cpow_half (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+    norm_num
+  rw [ofReal_mul, mul_cpow (by simpa using arg_mem_Ioc (c : ℂ)), h4]
+
+/-- DLMF 19.29.30 for `0 ≤ y`, by the substitution `s = t²`, which turns the integral into
+`(1/2) ∫_{y²}^{x²} ds / √(s Q(s))`, an instance of (19.29.27). -/
+private lemma biquadratic_of_nonneg {f g h x y : ℝ} (hy : 0 ≤ y) (hxy : y < x)
+    (hQ : ∀ t ∈ Ioo y x, 0 < f + g * t ^ 2 + h * t ^ 4)
+    (hint : IntegrableOn (fun t => 1 / √(f + g * t ^ 2 + h * t ^ 4)) (Ioo y x)) :
+    ((∫ t in Ioo y x, 1 / √(f + g * t ^ 2 + h * t ^ 4) : ℝ) : ℂ) =
+      2 * symmetricEllipticRF (biquadraticU f g h x y : ℝ)
+        ((biquadraticU f g h x y - g : ℝ) + 2 * ((f * h : ℝ) : ℂ) ^ (1 / 2 : ℂ))
+        ((biquadraticU f g h x y - g : ℝ) - 2 * ((f * h : ℝ) : ℂ) ^ (1 / 2 : ℂ)) := by
+  set G : ℝ → ℝ := fun s => 1 / √((0 + 1 * s) * (f + g * s + h * s ^ 2)) with hG
+  have hx : 0 < x := hy.trans_lt hxy
+  have hsq : ∀ s ∈ Ioo (y ^ 2) (x ^ 2), √s ∈ Ioo y x := fun s hs => by
+    have hs0 : 0 < s := (sq_nonneg y).trans_lt hs.1
+    refine ⟨?_, ?_⟩
+    · rw [← Real.sqrt_sq hy]; exact Real.sqrt_lt_sqrt (sq_nonneg y) hs.1
+    · rw [← Real.sqrt_sq hx.le]; exact Real.sqrt_lt_sqrt hs0.le hs.2
+  have himg : (fun t : ℝ => t ^ 2) '' Ioo y x = Ioo (y ^ 2) (x ^ 2) := by
+    ext s
+    constructor
+    · rintro ⟨t, ht, rfl⟩
+      exact ⟨pow_lt_pow_left₀ ht.1 hy two_ne_zero,
+        pow_lt_pow_left₀ ht.2 (hy.trans ht.1.le) two_ne_zero⟩
+    · intro hs
+      exact ⟨√s, hsq s hs, Real.sq_sqrt ((sq_nonneg y).trans hs.1.le)⟩
+  have hder : ∀ t ∈ Ioo y x, HasDerivWithinAt (fun t : ℝ => t ^ 2) (2 * t) (Ioo y x) t :=
+    fun t _ => by simpa using (hasDerivAt_pow 2 t).hasDerivWithinAt
+  have hinj : InjOn (fun t : ℝ => t ^ 2) (Ioo y x) := fun s hs t ht hst =>
+    (pow_left_inj₀ (hy.trans hs.1.le) (hy.trans ht.1.le) two_ne_zero).mp hst
+  have hpt : ∀ t ∈ Ioo y x, |2 * t| • G (t ^ 2) = 2 * (1 / √(f + g * t ^ 2 + h * t ^ 4)) := by
+    intro t ht
+    have ht0 : 0 < t := hy.trans_lt ht.1
+    have e4 : (t ^ 2) ^ 2 = t ^ 4 := by ring
+    simp only [hG, smul_eq_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * t), zero_add, one_mul,
+      Real.sqrt_mul (sq_nonneg t), Real.sqrt_sq ht0.le, e4]
+    field_simp
+  have hint' : IntegrableOn G (Ioo (y ^ 2) (x ^ 2)) := by
+    rw [← himg, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo hder hinj]
+    exact IntegrableOn.congr_fun (hint.const_mul 2) (fun t ht => (hpt t ht).symm)
+      measurableSet_Ioo
+  have hQ' : ∀ s ∈ Ioo (y ^ 2) (x ^ 2), 0 < 0 + 1 * s ∧ 0 < f + g * s + h * s ^ 2 := by
+    intro s hs
+    have hs0 : 0 < s := (sq_nonneg y).trans_lt hs.1
+    refine ⟨by linarith, ?_⟩
+    have := hQ (√s) (hsq s hs)
+    rwa [show √s ^ 4 = (√s ^ 2) ^ 2 by ring, Real.sq_sqrt hs0.le] at this
+  have H := SymmetricReduction.linear_quadratic (a₁ := 0) (b₁ := 1) (f₂ := f) (g₂ := g)
+    (h₂ := h) (pow_lt_pow_left₀ hxy hy two_ne_zero) hQ' hint'
+  have hI : ∫ s in Ioo (y ^ 2) (x ^ 2), G s =
+      2 * ∫ t in Ioo y x, 1 / √(f + g * t ^ 2 + h * t ^ 4) := by
+    rw [← himg, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo hder hinj,
+      ← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioo hpt
+  rw [hI] at H
+  have hI2 : ((∫ t in Ioo y x, 1 / √(f + g * t ^ 2 + h * t ^ 4) : ℝ) : ℂ) =
+      quadraticRF ((√(0 + 1 * x ^ 2) + √(0 + 1 * y ^ 2)) ^ 2) (quadraticS f g h (x ^ 2) (y ^ 2))
+        (-1 ^ 2) (2 * 0 * h - 1 * g) (quadraticD f g h f g h) (x ^ 2) (y ^ 2) / 2 := by
+    rw [← H]; push_cast; ring
+  have hA : (√(0 + 1 * x ^ 2) + √(0 + 1 * y ^ 2)) ^ 2 * quadraticS f g h (x ^ 2) (y ^ 2) /
+      (x ^ 2 - y ^ 2) ^ 2 = biquadraticU f g h x y := by
+    have h1 : x - y ≠ 0 := sub_ne_zero.mpr hxy.ne'
+    have h2 : x + y ≠ 0 := by positivity
+    simp only [quadraticS, biquadraticU, zero_add, one_mul, Real.sqrt_sq hx.le, Real.sqrt_sq hy,
+      show (x ^ 2) ^ 2 = x ^ 4 by ring, show (y ^ 2) ^ 2 = y ^ 4 by ring,
+      show x ^ 2 - y ^ 2 = (x - y) * (x + y) by ring]
+    field_simp
+  have hD : (2 * 0 * h - 1 * g) ^ 2 - -1 ^ 2 * quadraticD f g h f g h = 4 * (f * h) := by
+    unfold quadraticD; ring
+  rw [hI2, quadraticRF, hA, hD, cpow_half_four_mul,
+    show biquadraticU f g h x y + (2 * 0 * h - 1 * g) = biquadraticU f g h x y - g by ring]
+  ring
+
+/-- DLMF 19.29.30 for `x ≤ 0`, from the case `0 ≤ y` by the reflection `t ↦ -t`. -/
+private lemma biquadratic_of_nonpos {f g h x y : ℝ} (hx : x ≤ 0) (hxy : y < x)
+    (hQ : ∀ t ∈ Ioo y x, 0 < f + g * t ^ 2 + h * t ^ 4)
+    (hint : IntegrableOn (fun t => 1 / √(f + g * t ^ 2 + h * t ^ 4)) (Ioo y x)) :
+    ((∫ t in Ioo y x, 1 / √(f + g * t ^ 2 + h * t ^ 4) : ℝ) : ℂ) =
+      2 * symmetricEllipticRF (biquadraticU f g h x y : ℝ)
+        ((biquadraticU f g h x y - g : ℝ) + 2 * ((f * h : ℝ) : ℂ) ^ (1 / 2 : ℂ))
+        ((biquadraticU f g h x y - g : ℝ) - 2 * ((f * h : ℝ) : ℂ) ^ (1 / 2 : ℂ)) := by
+  have himg : (fun t : ℝ => -t) '' Ioo (-x) (-y) = Ioo y x := by
+    ext s
+    constructor
+    · rintro ⟨t, ht, rfl⟩
+      exact ⟨by linarith [ht.2], by linarith [ht.1]⟩
+    · intro hs
+      exact ⟨-s, ⟨by linarith [hs.2], by linarith [hs.1]⟩, neg_neg s⟩
+  have hder : ∀ t ∈ Ioo (-x) (-y), HasDerivWithinAt (fun t : ℝ => -t) (-1) (Ioo (-x) (-y)) t :=
+    fun t _ => (hasDerivAt_neg t).hasDerivWithinAt
+  have hinj : InjOn (fun t : ℝ => -t) (Ioo (-x) (-y)) := fun s _ t _ hst => neg_inj.mp hst
+  have e : ∀ t : ℝ, |(-1 : ℝ)| • (1 / √(f + g * (-t) ^ 2 + h * (-t) ^ 4)) =
+      1 / √(f + g * t ^ 2 + h * t ^ 4) := fun t => by
+    rw [show (-t) ^ 2 = t ^ 2 by ring, show (-t) ^ 4 = t ^ 4 by ring]; simp
+  have hint' := (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo hder hinj
+    (fun t => 1 / √(f + g * t ^ 2 + h * t ^ 4))).mp (by rwa [himg])
+  simp only [e] at hint'
+  have hQ' : ∀ t ∈ Ioo (-x) (-y), 0 < f + g * t ^ 2 + h * t ^ 4 := fun t ht => by
+    have := hQ (-t) ⟨by linarith [ht.2], by linarith [ht.1]⟩
+    rwa [show (-t) ^ 2 = t ^ 2 by ring, show (-t) ^ 4 = t ^ 4 by ring] at this
+  have H := biquadratic_of_nonneg (neg_nonneg.mpr hx) (neg_lt_neg hxy) hQ' hint'
+  have hI := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo hder hinj
+    (fun t => 1 / √(f + g * t ^ 2 + h * t ^ 4))
+  simp only [e, himg] at hI
+  have hU : biquadraticU f g h (-y) (-x) = biquadraticU f g h x y := by
+    unfold biquadraticU; ring_nf
+  rw [hI, H, hU]
+
+/-- DLMF 19.29.30 for `y < 0 < x`: a function `f + g t² + h t⁴` monotonic on an interval around
+`0` is constant (`g = h = 0`), and both sides equal `(x - y)/√f`. -/
+private lemma biquadratic_of_neg_of_pos {f g h x y : ℝ} (hy : y < 0) (hx : 0 < x)
+    (hQ : ∀ t ∈ Ioo y x, 0 < f + g * t ^ 2 + h * t ^ 4)
+    (hmono : MonotoneOn (fun t => f + g * t ^ 2 + h * t ^ 4) (Ioo y x) ∨
+      AntitoneOn (fun t => f + g * t ^ 2 + h * t ^ 4) (Ioo y x)) :
+    ((∫ t in Ioo y x, 1 / √(f + g * t ^ 2 + h * t ^ 4) : ℝ) : ℂ) =
+      2 * symmetricEllipticRF (biquadraticU f g h x y : ℝ)
+        ((biquadraticU f g h x y - g : ℝ) + 2 * ((f * h : ℝ) : ℂ) ^ (1 / 2 : ℂ))
+        ((biquadraticU f g h x y - g : ℝ) - 2 * ((f * h : ℝ) : ℂ) ^ (1 / 2 : ℂ)) := by
+  set ε := min (-y) x
+  have hε0 : 0 < ε := lt_min (by linarith) hx
+  have hzero : ∀ t, 0 < t → t < ε → g * t ^ 2 + h * t ^ 4 = 0 := by
+    intro t ht0 htε
+    have h1 : t ∈ Ioo y x := ⟨by linarith [min_le_left (-y) x], by linarith [min_le_right (-y) x]⟩
+    have h2 : -t ∈ Ioo y x :=
+      ⟨by linarith [min_le_left (-y) x], by linarith [min_le_right (-y) x]⟩
+    have h0 : (0 : ℝ) ∈ Ioo y x := ⟨hy, hx⟩
+    rcases hmono with hm | hm
+    · have a1 := hm h2 h0 (by linarith)
+      have a2 := hm h0 h1 ht0.le
+      simp only at a1 a2
+      nlinarith
+    · have a1 := hm h2 h0 (by linarith)
+      have a2 := hm h0 h1 ht0.le
+      simp only at a1 a2
+      nlinarith
+  have z1 := hzero (ε / 2) (by positivity) (by linarith)
+  have z2 := hzero (ε / 4) (by positivity) (by linarith)
+  have hh : h = 0 := by
+    have : h * (ε ^ 4 * 3 / 64) = 0 := by linear_combination z1 - 4 * z2
+    exact (mul_eq_zero.mp this).resolve_right (by positivity)
+  have hg : g = 0 := by
+    subst hh
+    have : g * (ε ^ 2 / 4) = 0 := by linear_combination z1
+    exact (mul_eq_zero.mp this).resolve_right (by positivity)
+  subst hh hg
+  have hf : 0 < f := by simpa using hQ 0 ⟨hy, hx⟩
+  have hU : biquadraticU f 0 0 x y = (2 * √f / (x - y)) ^ 2 := by
+    have : x - y ≠ 0 := by linarith
+    unfold biquadraticU
+    field_simp
+    ring_nf
+  have hU0 : 0 < 2 * √f / (x - y) := div_pos (by positivity) (by linarith)
+  simp only [zero_mul, add_zero, mul_zero, sub_zero, ofReal_zero,
+    zero_cpow (by norm_num : (1 / 2 : ℂ) ≠ 0)]
+  have hmem : (((2 * √f / (x - y)) ^ 2 : ℝ) : ℂ) ∈ slitPlane :=
+    ofReal_mem_slitPlane.mpr (by positivity)
+  rw [hU, symmetricEllipticRF_eq_carlsonRF hmem hmem hmem, Carlson.carlsonRF_self hmem,
+    Carlson.ofReal_cpow_neg_half (sq_pos_of_pos hU0), Real.sqrt_sq hU0.le, setIntegral_const,
+    Real.volume_real_Ioo_of_le (by linarith)]
+  have : √f ≠ 0 := (Real.sqrt_pos.mpr hf).ne'
+  rw [smul_eq_mul]
+  push_cast
+  field_simp
 
 /-- DLMF 19.29.30: if `Q(t²) = f + g t² + h t⁴` is positive and monotonic for `y < t < x`, then
 `∫_y^x dt / √Q(t²) = 2 R_F(U, U - g + 2√(fh), U - g - 2√(fh))` with (19.29.31) (`√(fh)` the
@@ -636,7 +1230,11 @@ theorem SymmetricReduction.biquadratic {f g h x y : ℝ} (hxy : y < x)
       2 * symmetricEllipticRF (biquadraticU f g h x y : ℝ)
         ((biquadraticU f g h x y - g : ℝ) + 2 * ((f * h : ℝ) : ℂ) ^ (1 / 2 : ℂ))
         ((biquadraticU f g h x y - g : ℝ) - 2 * ((f * h : ℝ) : ℂ) ^ (1 / 2 : ℂ)) := by
-  sorry
+  rcases le_or_gt 0 y with hy | hy
+  · exact biquadratic_of_nonneg hy hxy hQ hint
+  rcases le_or_gt x 0 with hx | hx
+  · exact biquadratic_of_nonpos hx hxy hQ hint
+  exact biquadratic_of_neg_of_pos hy hx hQ hmono
 
 /-- DLMF 19.29.32 with 19.29.33: for `0 ≤ y < x` (DLMF: `0 ≤ y ≤ x`; `x = y` is excluded since
 `U` is then undefined) and `a ≠ 0` or `y > 0` (convergence),
